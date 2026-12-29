@@ -1735,7 +1735,7 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "`None`: the connection's"
-msgstr ""
+msgstr "`None`：连接的设置"
 
 #: docs/python/requests.md
 msgid "The longest the exchange of this request may take, in milliseconds; negative: no limit ([settings](1))."
@@ -1743,7 +1743,7 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "`None`: none is sent"
-msgstr ""
+msgstr "`None`：不发送"
 
 #: docs/python/requests.md
 msgid "The *Client Correlation Value* of the request header, a text a server may write in its logs ([settings](1))."

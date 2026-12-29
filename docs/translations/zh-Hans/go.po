@@ -3335,7 +3335,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "`Profile` method"
-msgstr ""
+msgstr "`Profile` 的方法"
 
 #: docs/go/settings.md
 msgid "The product in lower case with `_` between its words, which `FindProfile` also accepts, and the name of its function in Rust if it is built in: `\"cosmian_kms\"`."
@@ -3563,7 +3563,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "`nil`: the connection's"
-msgstr ""
+msgstr "`nil`：连接的设置"
 
 #: docs/go/settings.md
 msgid "A setting of a call comes before the connection's, which comes before its profile's ([profiles.md](1)). What belongs to the connection, which all its calls share, a call cannot change: TLS, the transport, the version and `Negotiation`."
@@ -4275,7 +4275,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "The pool cannot open the transport again: after a failure every request fails with `StatusConnection` without sending anything. Make a new pool over a new transport."
-msgstr ""
+msgstr "连接池不能再次打开该传输：失败之后，每个请求都以 `StatusConnection` 失败，不发送任何内容。请基于新的传输创建新的连接池。"
 
 #: docs/go/concurrency.md
 msgid "The `AsyncPool` exists only when the native library was built with its asynchronous pool (the default) and the package without the tag `kmipkit_no_async` ([build tags](1)). The background, and how it compares with the other languages, is in [connections.md](2)."
@@ -4383,11 +4383,11 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "returns `nil`"
-msgstr ""
+msgstr "返回 `nil`"
 
 #: docs/go/server-requests.md
 msgid "returns `&kmipkit.Refusal{Reason: ..., Message: ...}`"
-msgstr ""
+msgstr "返回 `&kmipkit.Refusal{Reason: ..., Message: ...}`"
 
 #: docs/go/server-requests.md
 msgid "*Operation Failed* with that *Result Reason* (a `kmipkit.ResultReason`; `0` is *General Failure*) and message."

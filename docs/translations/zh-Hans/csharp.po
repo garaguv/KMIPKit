@@ -3855,15 +3855,15 @@ msgstr "**通过回环接口上的 TLS 测试**，由 KMIPKit 自己的客户端
 
 #: docs/csharp/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in C#."
-msgstr ""
+msgstr "请求钩子是什么、它看到什么以及它的规则，在每种语言中都相同，在 [request-hook.md](1) 中统一说明；本页说明在 C# 中如何编写和给出它。"
 
 #: docs/csharp/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`KmipKit.Agility`](1) ([in C#](2)): it reads the file and gives the client its hook, `guard.Hook`, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**它是一个构件，而不是编写策略的地方。** 如果只想允许某些算法，或规定如何创建每个密钥，请为 [`KmipKit.Agility`](1) 编写策略文件（[在 C# 中](2)）：它读取该文件，并为客户端给出其钩子 `guard.Hook`，不需要你的任何代码。对于策略没有涵盖的内容，请自行编写钩子：你自己程序的规则，或它所发送内容的日志。"
 
 #: docs/csharp/request-hook.md
 msgid "A request hook is a `Func<Item, Verdict>`: it is given the request message as an `Item`, without the credentials of its header, and returns a `Verdict`:"
-msgstr ""
+msgstr "请求钩子是一个 `Func<Item, Verdict>`：它以 `Item` 形式得到请求消息（不含其头部的凭据），并返回 `Verdict`："
 
 #: docs/csharp/request-hook.md
 msgid "The call throws a `KmipLibraryException` of the kind `ErrorKind.Refused`, whose message carries `reason`; nothing is sent."
@@ -3871,7 +3871,7 @@ msgstr "调用抛出类别为 `ErrorKind.Refused` 的 `KmipLibraryException`，�
 
 #: docs/csharp/request-hook.md
 msgid "An exception thrown in the hook, or a null it returns, refuses the request too, with what went wrong as its reason: a request the rule could not judge is not sent."
-msgstr ""
+msgstr "在钩子中抛出的异常，或它所返回的 null，也会拒绝请求，并以所出的问题作为原因：规则无法判断的请求不会发送。"
 
 #: docs/csharp/request-hook.md
 msgid "The call throws `ErrorKind.Refused` (a `KmipLibraryException`, `NothingWasSent` true), and nothing is sent:"
@@ -3887,31 +3887,31 @@ msgstr "更改或去掉程序所写内容的消息，会使调用抛出 `ErrorKi
 
 #: docs/csharp/request-hook.md
 msgid "On a client that exists, `client.SetRequestHook(hook)` sets another from its next request, and `client.SetRequestHook(null)` stops asking. A client lent by a pool gets the pool's back when it is disposed."
-msgstr ""
+msgstr "对于已存在的客户端，`client.SetRequestHook(hook)` 从其下一个请求起设置另一个钩子，`client.SetRequestHook(null)` 则停止询问。由连接池借出的客户端在释放时恢复连接池的钩子。"
 
 #: docs/csharp/request-hook.md
 msgid "`pool.SetRequestHook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPool.Over`, without options, gets a hook."
-msgstr ""
+msgstr "对于 `AsyncPool` 使用 `pool.SetRequestHook(hook)`，可以在请求进行期间使用（[更改连接池](1)）：用 `AsyncPool.Over` 创建而没有选项的连接池，就是这样得到钩子的。"
 
 #: docs/csharp/request-hook.md
 msgid "The rules in C#"
-msgstr ""
+msgstr "C# 中的规则"
 
 #: docs/csharp/request-hook.md
 msgid "**With an `AsyncPool` it runs on the library's thread** (in `ValidateRequest` and `PreviewRequest`, on the one that calls them): it must not block, nor wait for a task of the pool. It is not an `async` function: a `Func<Item, Verdict>` answers before it returns."
-msgstr ""
+msgstr "**使用 `AsyncPool` 时，它在库的线程上运行**（在 `ValidateRequest` 和 `PreviewRequest` 中，则在调用它们的线程上）：它不得阻塞，也不得等待该连接池的任务。它不是 `async` 函数：`Func<Item, Verdict>` 在返回之前就要作出回答。"
 
 #: docs/csharp/request-hook.md
 msgid "**It cannot use the client it runs under**: that throws `InvalidOperationException`, which refuses the request."
-msgstr ""
+msgstr "**它不能使用自己所在的客户端**：这会抛出 `InvalidOperationException`，从而拒绝该请求。"
 
 #: docs/csharp/request-hook.md
 msgid "A rule for the keys the program asks the server to create: *Create* only with AES, and in a group; *Create Key Pair* never. **It is not a rule for every key**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* and *Join Split Key* also make keys, and this hook lets them through. A rule that has to be complete looks at them too. It runs against any server ([`RequestHookExample.cs`](1)), and against the [test server](2) it prints:"
-msgstr ""
+msgstr "规定程序要求服务器创建的密钥：*Create* 只能使用 AES，并放入一个组；绝不允许 *Create Key Pair*。**它不是适用于每个密钥的规则**：*Register*、*Import*、*Derive Key*、*Re-key*、*Re-key Key Pair*、*Create Split Key* 和 *Join Split Key* 也会创建密钥，而这个钩子会放行它们。必须完整的规则还要检查它们。它可以针对任何服务器运行（[`RequestHookExample.cs`](1)），针对[测试服务器](2)时输出："
 
 #: docs/csharp/envelope.md
 msgid "Part of the [C# guide](1). From 1.1.0 on. Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key with one of its keys. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). This page is the C# of it."
-msgstr ""
+msgstr "[C# 指南](1)的一部分。自 1.1.0 起。数据在程序中用自己的、只用一次的密钥密封，KMS 只用它的一个密钥加密该密钥。它是什么，何时使用、何时不使用，以及每个设置的代价，见 [envelope.md](2)；各字节见[格式](3)。本页讲述其 C# 部分。"
 
 #: docs/csharp/envelope.md
 msgid "It is synchronous only. The example is [`EnvelopeExample.cs`](1)."
@@ -3919,7 +3919,7 @@ msgstr "它只有同步方式。示例为 [`EnvelopeExample.cs`](1)。"
 
 #: docs/csharp/envelope.md
 msgid "`new Envelope(key)` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `Seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours, not stored, that must be the same to open. `Open` opens them with one *Decrypt*; the array it returns is yours to erase. `Dispose` frees the envelope and the data keys it kept, and `IsClosed` (from 1.3.0 on) says whether it was called."
-msgstr ""
+msgstr "`new Envelope(key)` 为该 KMS 密钥创建信封（即它的 *Unique Identifier*：*Active* 且可以 *Encrypt* 和 *Decrypt* 的 AES 密钥）。`Seal` 用客户端的一次 *Encrypt* 密封字节，并与*上下文*绑定：即你自己的字节，不会存储，解封时必须相同。`Open` 用一次 *Decrypt* 将其解封；它所返回的数组由你负责擦除。`Dispose` 释放信封及其所保留的数据密钥，`IsClosed`（自 1.3.0 起）说明是否调用过它。"
 
 #: docs/csharp/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, fail with a `KmipException` of kind `ErrorKind.Integrity`, with one message that does not say which. Data sealed with a KMS key the envelope does not accept fails with `ErrorKind.Configuration` before anything is sent."
@@ -3931,7 +3931,7 @@ msgstr "一个信封可由多个线程同时使用，每个线程使用自己的
 
 #: docs/csharp/envelope.md
 msgid "It is of one column, serves many threads at once, and asks the KMS only when it is opened. `Fingerprint` takes a text or a `byte[]`, and gives null for null; a text with half of a surrogate pair fails with `ErrorKind.InvalidArgument`."
-msgstr ""
+msgstr "它属于一列，可以同时供多个线程使用，并且只在打开时询问 KMS。`Fingerprint` 接受文本或 `byte[]`，对于 null 给出 null；含有半个代理对的文本以 `ErrorKind.InvalidArgument` 失败。"
 
 #: docs/csharp/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `TimeSpan`. Zero for either turns it off; less than a millisecond counts as one."
@@ -3947,7 +3947,7 @@ msgstr "负的数字或时间为 `ArgumentOutOfRangeException`。表中的数字
 
 #: docs/csharp/envelope.md
 msgid "`SealStream` and `OpenStream` read a `Stream` to its end and write another, a segment at a time; neither is closed. What a stream throws, the call throws."
-msgstr ""
+msgstr "`SealStream` 和 `OpenStream` 把一个 `Stream` 读取到结尾，并写入另一个，一次一段；两者都不会关闭。流所抛出的内容由该调用抛出。"
 
 #: docs/csharp/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `OpenStream` throws, discard everything it wrote."
@@ -3955,55 +3955,55 @@ msgstr "**解封流时，会在验证其结尾之前写出数据。** 每一段�
 
 #: docs/csharp/envelope.md
 msgid "`RewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `Failed` with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "`RewrapFiles`（自 1.2.0 起）就地把多个已密封的文件改为使用信封自己的密钥。已使用该密钥的文件保持不变；其他文件必须使用信封所接受的密钥。每次都会读取每个文件的头部，因此在停止之后，再次运行即可从停止的地方继续。失败的文件连同其异常位于报告的 `Failed` 中，其他文件仍会更改。文件保留什么，以及在销毁旧密钥之前应检查什么：[envelope.md](1)。"
 
 #: docs/csharp/envelope.md
 msgid "`Envelope.Info` (bytes) and `Envelope.InfoFile` (a path) read the header without the KMS: a `SealedInfo` with the KMS key it names, `SegmentSize`, `HeaderSize`, `SealedSize` and `PlaintextSize`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`Envelope.Info`（字节）和 `Envelope.InfoFile`（路径）读取头部，不需要 KMS：得到 `SealedInfo`，含有它所指明的 KMS 密钥、`SegmentSize`、`HeaderSize`、`SealedSize` 和 `PlaintextSize`。在解封数据之前，其中的任何内容都未经认证。"
 
 #: docs/csharp/field-encryption.md
 msgid "Encrypted columns with Entity Framework Core"
-msgstr ""
+msgstr "使用 Entity Framework Core 的加密列"
 
 #: docs/csharp/field-encryption.md
 msgid "From 1.2.0 on. A property that EF Core seals on write and opens on read, with the envelope of the application. What is stored, what cannot be done with a sealed column and how the context works are on the [page for every language](1): read it first."
-msgstr ""
+msgstr "自 1.2.0 起。由 EF Core 在写入时密封、在读取时解封的属性，使用应用程序的信封。存储什么、对已密封的列不能做什么以及上下文如何工作，见[适用于每种语言的页面](1)：请先阅读它。"
 
 #: docs/csharp/field-encryption.md
 msgid "`IsEncryptedWithKmip` is in the package [`KmipKit.AspNetCore`](1). It needs EF Core 8 or later, which the program references itself: the package does not bring it. Tested with EF Core 8.0.34 and 9.0.23 on .NET 8 and with 10.0.16 on .NET 10."
-msgstr ""
+msgstr "`IsEncryptedWithKmip` 位于软件包 [`KmipKit.AspNetCore`](1) 中。它需要 EF Core 8 或更高版本，由程序自行引用：软件包不带有它。使用 .NET 8 上的 EF Core 8.0.34 和 9.0.23，以及 .NET 10 上的 10.0.16 测试过。"
 
 #: docs/csharp/field-encryption.md
 msgid "Marking a property"
-msgstr ""
+msgstr "标记属性"
 
 #: docs/csharp/field-encryption.md
 msgid "Take the `Envelope` and the `Pool` that `AddKmipKit` registers in the constructor of the `DbContext`, and mark each `string` (a text column, in base64) or `byte[]` (a binary column) property with the context of its column:"
-msgstr ""
+msgstr "请在 `DbContext` 的构造函数中接受 `AddKmipKit` 所注册的 `Envelope` 和 `Pool`，并用其列的上下文标记每个 `string`（文本列，采用 base64）或 `byte[]`（二进制列）属性："
 
 #: docs/csharp/field-encryption.md
 msgid "Register it as any other, with `KmipKit:Envelope:Key` set:"
-msgstr ""
+msgstr "像其他任何内容一样注册它，并设置 `KmipKit:Envelope:Key`："
 
 #: docs/csharp/field-encryption.md
 msgid "EF Core builds the model once for each type of `DbContext` and keeps it: the envelope and the pool of the first instance serve all the others. With the singletons of `AddKmipKit` that is right. A test that makes several hosts in one process needs `options.EnableServiceProviderCaching(false)`, or the second host would use the closed pool of the first."
-msgstr ""
+msgstr "EF Core 为每种类型的 `DbContext` 构造一次模型并保留它：第一个实例的信封和连接池为其他所有实例服务。使用 `AddKmipKit` 的单例时，这是正确的。在一个进程中创建多个主机的测试需要 `options.EnableServiceProviderCaching(false)`，否则第二个主机会使用第一个主机的已关闭的连接池。"
 
 #: docs/csharp/field-encryption.md
 msgid "Two features of EF Core do not go with a sealed property:"
-msgstr ""
+msgstr "EF Core 有两项功能不能与已密封的属性一起使用："
 
 #: docs/csharp/field-encryption.md
 msgid "**`HasData`.** The seed values are written sealed in the migration and in its snapshot, not in clear, but each `dotnet ef migrations add` calls the KMS and seals them again, so every migration rewrites those rows, and from EF Core 9 on `Migrate` stops because the model changes each time it is built. Write such rows from the program instead, with `SaveChanges`."
-msgstr ""
+msgstr "**`HasData`。** 种子值以密封形式而不是明文写入迁移及其快照，但每次 `dotnet ef migrations add` 都会调用 KMS 并再次密封它们，因此每次迁移都会重写这些行；自 EF Core 9 起，`Migrate` 会停止，因为模型在每次构造时都会改变。请改为在程序中用 `SaveChanges` 写入这些行。"
 
 #: docs/csharp/field-encryption.md
 msgid "**Compiled models** (`dotnet ef dbcontext optimize`): the command fails with `Encountered a constant of unsupported type 'Envelope'`."
-msgstr ""
+msgstr "**编译的模型**（`dotnet ef dbcontext optimize`）：该命令以 `Encountered a constant of unsupported type 'Envelope'` 失败。"
 
 #: docs/csharp/field-encryption.md
 msgid "The conversion is synchronous, also under `SaveChangesAsync` and `ToListAsync`: the thread waits for the KMS."
-msgstr ""
+msgstr "转换是同步的，在 `SaveChangesAsync` 和 `ToListAsync` 之下也是如此：线程会等待 KMS。"
 
 #: docs/csharp/field-encryption.md
 msgid "The example is [`FieldEncryption`](1)."
@@ -4011,127 +4011,127 @@ msgstr "示例为 [`FieldEncryption`](1)。"
 
 #: docs/csharp/field-encryption.md
 msgid "Add a property that **returns the encrypted one and holds nothing**, and mark it with `IsFingerprintedWithKmip`. EF Core writes the fingerprint whenever the value changes, and a query compares it with the value itself:"
-msgstr ""
+msgstr "请增加一个**返回加密属性而自身不持有任何内容**的属性，并用 `IsFingerprintedWithKmip` 标记它。每当值改变时，EF Core 都会写入指纹，查询则用值本身与它比较："
 
 #: docs/csharp/field-encryption.md
 msgid "The key of the fingerprints, `IndexKey` here, is made once with `BlindIndex.NewKey(envelope, client)` or [the command line](1), and kept in the settings in base64. The KMS is asked for it with the first value, not when the model is built, so `dotnet ef migrations` needs no KMS."
-msgstr ""
+msgstr "指纹的密钥（这里为 `IndexKey`）用 `BlindIndex.NewKey(envelope, client)` 或[命令行](1)创建一次，并以 base64 保存在设置中。在处理第一个值时才向 KMS 请求它，而不是在构造模型时，因此 `dotnet ef migrations` 不需要 KMS。"
 
 #: docs/csharp/field-encryption.md
 msgid "A property with a value of its own (`{ get; set; }`) is refused with an `ArgumentException`: what is read from the column is the fingerprint."
-msgstr ""
+msgstr "具有自己的值的属性（`{ get; set; }`）会以 `ArgumentException` 遭到拒绝：从该列读取的是指纹。"
 
 #: docs/csharp/field-encryption.md
 msgid "`Select(each => each.IbanSearch)` gives the fingerprint, not the value."
-msgstr ""
+msgstr "`Select(each => each.IbanSearch)` 给出指纹，而不是值。"
 
 #: docs/csharp/field-encryption.md
 msgid "An encrypted `byte[]` has it too: the property is a `byte[]`, the column holds the same 64 digits, and `Select` gives the 32 bytes they are."
-msgstr ""
+msgstr "加密的 `byte[]` 也可以有它：属性为 `byte[]`，列中含有同样的 64 个数字，`Select` 给出它们所表示的 32 个字节。"
 
 #: docs/csharp/field-encryption.md
 msgid "**`ExecuteUpdate`, SQL by hand, and an entity attached with only `Iban` marked as modified** must set or mark both properties. So must a class that notifies its changes itself (`INotifyPropertyChanged`), for `IbanSearch` too."
-msgstr ""
+msgstr "**`ExecuteUpdate`、手工编写的 SQL，以及只把 `Iban` 标记为已修改而附加的实体**，都必须设置或标记两个属性。自行通知其更改的类（`INotifyPropertyChanged`）也必须针对 `IbanSearch` 这样做。"
 
 #: docs/csharp/field-encryption.md
 msgid "[The steps](1) are the same for both. Another key is another property, `IbanSearch2`, with its own column. The walk, with SQL, which does not go through the conversion:"
-msgstr ""
+msgstr "[各步骤](1)对两者都相同。另一个密钥就是另一个属性 `IbanSearch2`，有自己的列。用不经过转换的 SQL 逐行处理："
 
 #: docs/csharp/field-encryption.md
 msgid "The values here were normalised before they were sealed; if yours were not, normalise each one before its fingerprint. The index is `new BlindIndex(envelope, client, newKey, \"accounts.iban\"u8)`."
-msgstr ""
+msgstr "这里的值在密封之前已经过规范化；如果你的值没有，请在计算指纹之前将每个值规范化。索引为 `new BlindIndex(envelope, client, newKey, \"accounts.iban\"u8)`。"
 
 #: docs/csharp/field-encryption.md
 msgid "Add your own `Envelope` before `AddKmipKit`, which then uses it ([what each setting costs](1)):"
-msgstr ""
+msgstr "请在 `AddKmipKit` 之前加入自己的 `Envelope`，它就会使用该信封（[每个设置的代价](1)）："
 
 #: docs/csharp/field-encryption.md
 msgid "Put the former key in `KmipKit:Envelope:Accept`, then move the stored values with SQL, which does not go through the conversion ([why it is safe while the program runs](1)):"
-msgstr ""
+msgstr "请把以前的密钥放入 `KmipKit:Envelope:Accept`，然后用不经过转换的 SQL 更改已存储的值（[为什么在程序运行期间这样做是安全的](1)）："
 
 #: docs/csharp/field-encryption.md
 msgid "Call it outside a transaction: each value is then one of its own, and none waits for the KMS."
-msgstr ""
+msgstr "请在事务之外调用它：这样每个值都是自己的一个事务，没有任何事务会等待 KMS。"
 
 #: docs/csharp/field-encryption.md
 msgid "No error, and nothing EF Core writes to its log unless you call `EnableSensitiveDataLogging`, has the clear value when the KMS or the pool fails."
-msgstr ""
+msgstr "当 KMS 或连接池失败时，任何错误都不含有明文值；除非调用 `EnableSensitiveDataLogging`，否则 EF Core 写入其日志的任何内容也不含有。"
 
 #: docs/csharp/field-encryption.md
 msgid "`KmipKit:Envelope:Key: not set` when the `DbContext` is made"
-msgstr ""
+msgstr "创建 `DbContext` 时出现 `KmipKit:Envelope:Key: not set`"
 
 #: docs/csharp/field-encryption.md
 msgid "The envelope has no KMS key."
-msgstr ""
+msgstr "信封没有 KMS 密钥。"
 
 #: docs/csharp/field-encryption.md
 msgid "`IsEncryptedWithKmip` is not found"
-msgstr ""
+msgstr "找不到 `IsEncryptedWithKmip`"
 
 #: docs/csharp/field-encryption.md
 msgid "The program has no reference to EF Core, or no `using KmipKit.AspNetCore`."
-msgstr ""
+msgstr "程序没有引用 EF Core，或没有 `using KmipKit.AspNetCore`。"
 
 #: docs/csharp/field-encryption.md
 msgid "`KmipException` of kind `Integrity`"
-msgstr ""
+msgstr "类别为 `Integrity` 的 `KmipException`"
 
 #: docs/csharp/field-encryption.md
 msgid "`ArgumentException`, `the text is not valid Unicode`, when a row is written"
-msgstr ""
+msgstr "写入行时出现 `ArgumentException`，`the text is not valid Unicode`"
 
 #: docs/csharp/field-encryption.md
 msgid "`FormatException`, `the column does not hold a sealed value: it is not base64`, when a row is read"
-msgstr ""
+msgstr "读取行时出现 `FormatException`，`the column does not hold a sealed value: it is not base64`"
 
 #: docs/csharp/field-encryption.md
 msgid "`ObjectDisposedException` in a second host of the same process"
-msgstr ""
+msgstr "同一进程的第二个主机中出现 `ObjectDisposedException`"
 
 #: docs/csharp/field-encryption.md
 msgid "EF Core kept the model of the first: see above."
-msgstr ""
+msgstr "EF Core 保留了第一个主机的模型：见上文。"
 
 #: docs/csharp/field-encryption.md
 msgid "A query by the property finds nothing"
-msgstr ""
+msgstr "按该属性的查询没有找到任何内容"
 
 #: docs/csharp/aspnetcore.md
 msgid "From 1.1.0 on, the package `KmipKit.AspNetCore` ([`bindings/csharp-aspnetcore`](1)) sets KmipKit up in an ASP.NET Core application, or any program of the .NET generic host:"
-msgstr ""
+msgstr "自 1.1.0 起，软件包 `KmipKit.AspNetCore`（[`bindings/csharp-aspnetcore`](1)）在 ASP.NET Core 应用程序或任何使用 .NET 通用主机的程序中配置 KmipKit："
 
 #: docs/csharp/aspnetcore.md
 msgid "`services.AddKmipKit(configuration.GetSection(\"KmipKit\"))`: the [`ClientOptions`](1) of the section, with the same names as the [command line](2), checked when the host starts; a [`Pool`](3) of connections, which connects at its first use and is disposed with the host; the [`Envelope`](4) of `KmipKit:Envelope:Key`;"
-msgstr ""
+msgstr "`services.AddKmipKit(configuration.GetSection(\"KmipKit\"))`：该配置节的 [`ClientOptions`](1)，名称与[命令行](2)的相同，在主机启动时检查；一个连接的 [`Pool`](3)，在首次使用时进行连接，并随主机释放；`KmipKit:Envelope:Key` 的 [`Envelope`](4)；"
 
 #: docs/csharp/aspnetcore.md
 msgid "`AddHealthChecks().AddKmip()`: a health check of the server;"
-msgstr ""
+msgstr "`AddHealthChecks().AddKmip()`：服务器的健康检查；"
 
 #: docs/csharp/aspnetcore.md
 msgid "`AddDataProtection().ProtectKeysWithKmip()`: the key ring of Data Protection sealed with a KMS key;"
-msgstr ""
+msgstr "`AddDataProtection().ProtectKeysWithKmip()`：用 KMS 密钥密封的 Data Protection 密钥环；"
 
 #: docs/csharp/aspnetcore.md
 msgid "`Configuration.AddKmipSecrets(...)`: [secrets of the KMS](1) as settings of the program (from 1.3.0 on)."
-msgstr ""
+msgstr "`Configuration.AddKmipSecrets(...)`：作为程序设置的 [KMS 机密](1)（自 1.3.0 起）。"
 
 #: docs/csharp/aspnetcore.md
 msgid "Each service is added only when the program has not added its own before. The package is thin: it uses the public API of `KmipKit`, and the rest is in the shared framework `Microsoft.AspNetCore.App` (no other package). It targets **.NET 8** (ASP.NET Core 8.0 and later)."
-msgstr ""
+msgstr "只有当程序之前没有加入自己的服务时，才会加入每个服务。该软件包很薄：它使用 `KmipKit` 的公共 API，其余内容在共享框架 `Microsoft.AspNetCore.App` 中（没有其他软件包）。它以 **.NET 8**（ASP.NET Core 8.0 及更高版本）为目标。"
 
 #: docs/csharp/aspnetcore.md
 msgid "It brings `KmipKit`, which carries the C library ([install](1)). From a clone of the repository, for what is not released yet, reference the project `bindings/csharp-aspnetcore/src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj` and build the C library (`cargo build -p kmipkit-ffi`, then `KMIPKIT_LIBRARY=target/debug/libkmipkit_c.so`)."
-msgstr ""
+msgstr "它会带来 `KmipKit`，后者带有 C 库（[安装](1)）。要从克隆的仓库使用尚未发布的内容，请引用项目 `bindings/csharp-aspnetcore/src/KmipKit.AspNetCore/KmipKit.AspNetCore.csproj`，并构建 C 库（`cargo build -p kmipkit-ffi`，然后 `KMIPKIT_LIBRARY=target/debug/libkmipkit_c.so`）。"
 
 #: docs/csharp/aspnetcore.md
 msgid "A connection taken from the pool goes back with `Dispose()`. The example application, [`examples/Program.cs`](1), runs the health check and, with an envelope key, protects and unprotects a word with Data Protection, its key ring in a folder. From the root of the repository, against a server of yours:"
-msgstr ""
+msgstr "从连接池取得的连接用 `Dispose()` 归还。示例应用程序 [`examples/Program.cs`](1) 运行健康检查，并在有信封密钥时用 Data Protection 保护和取消保护一个单词，其密钥环位于一个文件夹中。在仓库的根目录中，针对你的服务器："
 
 #: docs/csharp/aspnetcore.md
 msgid "The settings come from the environment too: `KmipKit__Host`."
-msgstr ""
+msgstr "各设置也可以来自环境：`KmipKit__Host`。"
 
 #: docs/csharp/aspnetcore.md
 msgid "The client certificate and its key in one PKCS#12 archive, instead of `Cert` and `Key`, and its password. From 1.5.0 on."
@@ -4147,7 +4147,7 @@ msgstr "每次读取和每次写入以及整个 TLS 握手可以用多长时间�
 
 #: docs/csharp/aspnetcore.md
 msgid "How long opening the TCP connection may take, for each address of the host."
-msgstr ""
+msgstr "打开 TCP 连接可以用多长时间，针对主机的每个地址。"
 
 #: docs/csharp/aspnetcore.md
 msgid "The longest a thread waits for a connection when all are in use; then the call fails with the kind `PoolTimeout`. From 1.5.0 on."
@@ -4155,35 +4155,35 @@ msgstr "当全部连接都在使用中时，线程等待连接的最长时间；
 
 #: docs/csharp/aspnetcore.md
 msgid "`true`: metrics and activities of every call and of the pool, named `kmipkit` ([metrics and traces](1)): the trace of the options is `Telemetry.Record`, and the pool is observed as `kmipkit`. A `Client` delegate that sets its own trace replaces it. From 1.2.0 on."
-msgstr ""
+msgstr "`true`：每个调用和连接池的指标和 activity，名为 `kmipkit`（[指标和跟踪](1)）：选项的跟踪为 `Telemetry.Record`，并以 `kmipkit` 为名称观察连接池。设置自己跟踪的 `Client` 委托会替换它。自 1.2.0 起。"
 
 #: docs/csharp/aspnetcore.md
 msgid "Connect when the host starts, and fail the start if that fails."
-msgstr ""
+msgstr "在主机启动时进行连接，如果失败则启动失败。"
 
 #: docs/csharp/aspnetcore.md
 msgid "The settings of the program that take their value [from the KMS](1), with `AddKmipSecrets`. From 1.3.0 on."
-msgstr ""
+msgstr "使用 `AddKmipSecrets` 时，程序中[从 KMS](1) 取得其值的各设置。自 1.3.0 起。"
 
 #: docs/csharp/aspnetcore.md
 msgid "The KMS key of the `Envelope` and of Data Protection."
-msgstr ""
+msgstr "`Envelope` 和 Data Protection 的 KMS 密钥。"
 
 #: docs/csharp/aspnetcore.md
 msgid "Other KMS keys whose sealed data is opened too: the former keys (`Accept:0`, `Accept:1`)."
-msgstr ""
+msgstr "其已密封的数据也可以解封的其他 KMS 密钥：以前的密钥（`Accept:0`、`Accept:1`）。"
 
 #: docs/csharp/aspnetcore.md
 msgid "Not to verify the server's certificate is only in code (`InsecureSkipVerification`), on purpose: a setting of a test environment reaches production in a file or a variable, and then whoever answers gets your credentials and your keys. For a server with a certificate of its own, name its authority in `KmipKit:Ca`."
-msgstr ""
+msgstr "不验证服务器的证书只能在代码中设置（`InsecureSkipVerification`），这是有意为之：测试环境的设置会通过文件或变量进入生产环境，这时作出响应的任何一方都会得到你的凭据和密钥。对于具有自有证书的服务器，请在 `KmipKit:Ca` 中指明其 CA。"
 
 #: docs/csharp/aspnetcore.md
 msgid "The overload with a delegate gives them in code, and `Client` changes any other setting of [`ClientOptions`](1):"
-msgstr ""
+msgstr "带有委托的重载在代码中给出它们，`Client` 可以更改 [`ClientOptions`](1) 的其他任何设置："
 
 #: docs/csharp/aspnetcore.md
 msgid "A program that adds its own `ClientOptions`, `Pool` or `Envelope` before `AddKmipKit` gets it instead. The certificates and the key are read at the first connection and kept; with `KmipKit:CrlFile`, every file is read again for each connection. `KmipKitOptions.ToString()` never shows the password."
-msgstr ""
+msgstr "在 `AddKmipKit` 之前加入自己的 `ClientOptions`、`Pool` 或 `Envelope` 的程序，得到的是它自己的。证书和密钥在第一次连接时读取并保留；使用 `KmipKit:CrlFile` 时，每次连接都会重新读取每个文件。`KmipKitOptions.ToString()` 绝不显示密码。"
 
 #: docs/csharp/aspnetcore.md
 msgid "A wrong setting of TLS fails the start, by its name: a file of `KmipKit:Ca` or `KmipKit:CrlFile` that cannot be read or has something else, or a name in a list that OpenSSL does not have. One of the certificate or the key fails the first connection, which is at the start with `KmipKit:ConnectAtStart`. From 1.5.0 on."
@@ -4191,99 +4191,99 @@ msgstr "错误的 TLS 设置会使启动失败，并指明其名称：`KmipKit:C
 
 #: docs/csharp/aspnetcore.md
 msgid "From 1.3.0 on. `KmipKit:Secrets` lists the settings whose value is in the KMS, by the name of the object or by its Unique Identifier:"
-msgstr ""
+msgstr "自 1.3.0 起。`KmipKit:Secrets` 列出其值位于 KMS 中的各设置，按对象的名称或其 Unique Identifier："
 
 #: docs/csharp/aspnetcore.md
 msgid "Call it after the other sources, and before what reads the settings: the secrets are read there, and win over a setting of the same name. What an object may be, how it becomes text and how to change one: [secrets in a program's configuration](1)."
-msgstr ""
+msgstr "请在其他来源之后、在读取设置的任何内容之前调用它：各机密在那时读取，并优先于同名的设置。对象可以是什么、如何成为文本以及如何更换它：[程序配置中的机密](1)。"
 
 #: docs/csharp/aspnetcore.md
 msgid "A secret that cannot be read is an exception, and the program does not start. With `optional: true` it starts without the ones the KMS does not have, or without any if it does not answer. To have some optional and others not, call it twice, with two sections, each with its connection:"
-msgstr ""
+msgstr "无法读取的机密为异常，程序不会启动。使用 `optional: true` 时，程序在没有 KMS 所缺少的那些机密的情况下启动；如果 KMS 没有响应，则在没有任何机密的情况下启动。要使一些可选而另一些不可选，请用两个配置节调用两次，每个都有自己的连接："
 
 #: docs/csharp/aspnetcore.md
 msgid "**To read them again**, reload the configuration. Its reload token fires, and `IOptionsMonitor<T>` and `IOptionsSnapshot<T>` have the new value; `IOptions<T>` keeps the first. If one cannot be read, `Reload` throws and all stay as they were. Nothing calls it by itself:"
-msgstr ""
+msgstr "**要再次读取它们**，请重新加载配置。它的重新加载令牌会触发，`IOptionsMonitor<T>` 和 `IOptionsSnapshot<T>` 得到新的值；`IOptions<T>` 保留第一个值。如果其中一个无法读取，`Reload` 会抛出异常，全部保持原样。没有任何内容会自行调用它："
 
 #: docs/csharp/aspnetcore.md
 msgid "`GetDebugView()` shows `(hidden)` in place of these values. What the program reads itself has them: the indexer, `AsEnumerable()`. What tells the two apart is the stack of the call, which a program published with NativeAOT, or trimmed, may not have: that was not tried. Do not print `GetDebugView()` in one."
-msgstr ""
+msgstr "`GetDebugView()` 显示 `(hidden)` 来代替这些值。程序自己读取的内容则含有它们：索引器、`AsEnumerable()`。区分两者的依据是调用的栈，而用 NativeAOT 发布的或经过剪裁的程序可能没有它：没有试用过这种情况。在这样的程序中不要输出 `GetDebugView()`。"
 
 #: docs/csharp/aspnetcore.md
 msgid "`AddHealthChecks().AddKmip(name: \"kmip\", timeout: ..., failureStatus: ..., tags: ...)` takes a connection of the pool and asks the server a *Query* with the credential of this client. Healthy means that the KMS answered this client within the timeout (5 seconds by default):"
-msgstr ""
+msgstr "`AddHealthChecks().AddKmip(name: \"kmip\", timeout: ..., failureStatus: ..., tags: ...)` 从连接池取得一个连接，并用该客户端的凭据向服务器发送 *Query*。健康表示 KMS 在超时之内（默认 5 秒）对该客户端作出了响应："
 
 #: docs/csharp/aspnetcore.md
 msgid "Healthy"
-msgstr ""
+msgstr "健康"
 
 #: docs/csharp/aspnetcore.md
 msgid "In its data: `version`, the KMIP version this client speaks; `openssl`, that of the library; `fips`, whether [its FIPS module is in use](1)"
-msgstr ""
+msgstr "在其数据中：`version`，该客户端所使用的 KMIP 版本；`openssl`，库的 OpenSSL；`fips`，[它的 FIPS 模块是否在使用中](1)"
 
 #: docs/csharp/aspnetcore.md
 msgid "Healthy: it took the client"
-msgstr ""
+msgstr "健康：它接受了该客户端"
 
 #: docs/csharp/aspnetcore.md
 msgid "The failure status"
-msgstr ""
+msgstr "失败状态"
 
 #: docs/csharp/aspnetcore.md
 msgid "Its description: the reason, without the words of the server"
-msgstr ""
+msgstr "它的描述：原因，不含服务器的措辞"
 
 #: docs/csharp/aspnetcore.md
 msgid "The error, as its description"
-msgstr ""
+msgstr "错误，作为其描述"
 
 #: docs/csharp/aspnetcore.md
 msgid "Use it for readiness and not for liveness: restarting the application does not mend the KMS. Give it a tag (`tags: [\"ready\"]`) and leave it out of the endpoint of liveness (`MapHealthChecks` with a `Predicate`)."
-msgstr ""
+msgstr "请将其用于就绪检查，而不要用于存活检查：重新启动应用程序不能修复 KMS。请为它给出一个标签（`tags: [\"ready\"]`），并将其排除在存活检查的端点之外（带有 `Predicate` 的 `MapHealthChecks`）。"
 
 #: docs/csharp/aspnetcore.md
 msgid "It never shows the password or a key. A check still waiting for the server when the next one comes is not doubled: the next one waits for it."
-msgstr ""
+msgstr "它绝不显示密码或密钥。如果下一次检查到来时上一次仍在等待服务器，不会同时进行两次：下一次会等待上一次。"
 
 #: docs/csharp/aspnetcore.md
 msgid "Envelope and Data Protection"
-msgstr ""
+msgstr "信封和 Data Protection"
 
 #: docs/csharp/aspnetcore.md
 msgid "With `KmipKit:Envelope:Key`, inject `Envelope` and use it with a client of the pool ([envelope encryption](1)). Without it, asking for the `Envelope` throws `KmipKit:Envelope:Key: not set`. With Entity Framework Core, a column can be sealed on write and opened on read with it: [encrypted columns](2) (from 1.2.0 on)."
-msgstr ""
+msgstr "使用 `KmipKit:Envelope:Key` 时，请注入 `Envelope`，并与连接池的客户端一起使用（[信封加密](1)）。没有它时，请求 `Envelope` 会抛出 `KmipKit:Envelope:Key: not set`。使用 Entity Framework Core 时，可以用它在写入时密封列、在读取时解封列：[加密列](2)（自 1.2.0 起）。"
 
 #: docs/csharp/aspnetcore.md
 msgid "`AddDataProtection().ProtectKeysWithKmip()` seals each key of the key ring with that envelope, whatever store keeps the ring (`PersistKeysToFileSystem`, a database): the file holds an `encryptedKey` element with the sealed key, never the key. The seal is bound to a context of its own, so a value the envelope sealed for something else is not taken as a key of the ring. Data Protection makes the decryptor with the services, so it opens with the same pool and envelope. To change the KMS key, set the new one in `Envelope:Key` and the former in `Envelope:Accept`: the keys sealed before still open, and new keys are sealed with the new one."
-msgstr ""
+msgstr "无论由哪种存储保存密钥环（`PersistKeysToFileSystem`、数据库），`AddDataProtection().ProtectKeysWithKmip()` 都用该信封密封密钥环的每个密钥：文件含有带有已密封密钥的 `encryptedKey` 元素，绝不含有密钥本身。密封与自己的上下文绑定，因此信封为其他用途密封的值不会当作密钥环的密钥。Data Protection 用各服务创建解密器，因此它使用同样的连接池和信封进行解封。要更换 KMS 密钥，请在 `Envelope:Key` 中设置新的密钥，在 `Envelope:Accept` 中设置以前的密钥：之前密封的密钥仍可解封，新的密钥则用新的 KMS 密钥密封。"
 
 #: docs/csharp/aspnetcore.md
 msgid "Agility"
-msgstr ""
+msgstr "敏捷性"
 
 #: docs/csharp/aspnetcore.md
 msgid "`KmipKit.AspNetCore` does not depend on `KmipKit.Agility`, so that a program without policies does not carry its library. With it, give the guard's hook in the delegate:"
-msgstr ""
+msgstr "`KmipKit.AspNetCore` 不依赖 `KmipKit.Agility`，这样没有策略的程序就不会带有它的库。使用它时，请在委托中给出守卫的钩子："
 
 #: docs/csharp/aspnetcore.md
 msgid "([Crypto-agility in C#](1).)"
-msgstr ""
+msgstr "（[C# 中的密码敏捷性](1)。）"
 
 #: docs/csharp/aspnetcore.md
 msgid "An application that signs its own [tokens](1) reads its keys once and has an address for the JWK Set. The package does not bring them, since which keys and which tokens is the application's matter:"
-msgstr ""
+msgstr "签署自己的[令牌](1)的应用程序读取一次其各密钥，并有一个用于 JWK Set 的地址。该软件包不带有它们，因为使用哪些密钥和哪些令牌是应用程序的事："
 
 #: docs/csharp/aspnetcore.md
 msgid "If the application asks for a user everywhere, add `.AllowAnonymous()` to that address. The whole of it, with the signer of Microsoft.IdentityModel, is [`examples/Tokens`](1). The change of a key is a change of two settings, [one step at a time](2)."
-msgstr ""
+msgstr "如果应用程序在所有地方都要求用户，请为该地址加上 `.AllowAnonymous()`。完整的内容，包括 Microsoft.IdentityModel 的签名器，见 [`examples/Tokens`](1)。更换密钥就是更改两个设置，[每次一步](2)。"
 
 #: docs/csharp/aspnetcore.md
 msgid "Add your own `Pool` or `ClientOptions` before `AddKmipKit` to replace them, or leave `ConnectAtStart` off: nothing connects until a connection is taken, though the settings are still checked at the start. The package's own tests build hosts against the repository's test server, and restart one with the key ring on disk ([`bindings/csharp-aspnetcore/tests`](1))."
-msgstr ""
+msgstr "请在 `AddKmipKit` 之前加入自己的 `Pool` 或 `ClientOptions` 来替换它们，或使 `ConnectAtStart` 保持关闭：在取得连接之前不会进行任何连接，但启动时仍会检查各设置。该软件包自己的测试针对仓库的测试服务器构造主机，并在密钥环位于磁盘上的情况下重新启动其中一个（[`bindings/csharp-aspnetcore/tests`](1)）。"
 
 #: docs/csharp/aspnetcore.md
 msgid "The host does not start: `KmipKit:Host: not set` (or another setting)"
-msgstr ""
+msgstr "主机没有启动：`KmipKit:Host: not set`（或另一个设置）"
 
 #: docs/csharp/aspnetcore.md
 msgid "No object has that name, it was destroyed, or the certificate of `KmipKit:Cert` may not see it."
@@ -4291,27 +4291,27 @@ msgstr "没有对象具有该名称，该对象已销毁，或 `KmipKit:Cert` �
 
 #: docs/csharp/aspnetcore.md
 msgid "The KMS does not answer, and the secrets are not `optional`."
-msgstr ""
+msgstr "KMS 没有响应，而各机密不是 `optional`。"
 
 #: docs/csharp/aspnetcore.md
 msgid "The envelope, or Data Protection with `ProtectKeysWithKmip`, without a key."
-msgstr ""
+msgstr "使用信封，或使用带有 `ProtectKeysWithKmip` 的 Data Protection，而没有密钥。"
 
 #: docs/csharp/aspnetcore.md
 msgid "Data Protection cannot read a key after a change of the KMS key"
-msgstr ""
+msgstr "更换 KMS 密钥之后，Data Protection 无法读取某个密钥"
 
 #: docs/csharp/aspnetcore.md
 msgid "The former key is not in `KmipKit:Envelope:Accept`."
-msgstr ""
+msgstr "以前的密钥不在 `KmipKit:Envelope:Accept` 中。"
 
 #: docs/csharp/aspnetcore.md
 msgid "Unhealthy: `the server refused who the client is`"
-msgstr ""
+msgstr "不健康：`the server refused who the client is`"
 
 #: docs/csharp/aspnetcore.md
 msgid "Unhealthy: a timeout"
-msgstr ""
+msgstr "不健康：超时"
 
 #: docs/csharp/aspnetcore.md
 msgid "The server is slow or does not answer; the pool may also be busy (`PoolSize`)."
@@ -4319,51 +4319,51 @@ msgstr "服务器缓慢或没有响应；连接池也可能忙（`PoolSize`）�
 
 #: docs/csharp/aspnetcore.md
 msgid "No C library: a package before 1.1.0, or `KMIPKIT_LIBRARY` pointing nowhere ([install](1))."
-msgstr ""
+msgstr "没有 C 库：1.1.0 之前的软件包，或 `KMIPKIT_LIBRARY` 没有指向任何文件（[安装](1)）。"
 
 #: bindings/csharp-aspnetcore/README.md
 msgid "KmipKit.AspNetCore"
-msgstr ""
+msgstr "KmipKit.AspNetCore"
 
 #: bindings/csharp-aspnetcore/README.md
 msgid "KMIPKit in ASP.NET Core 8.0 and later: the section `KmipKit` of the configuration, a `Pool` of connections ready to inject, the [envelope](1), [encrypted columns](2) with Entity Framework Core (from 1.2.0 on), a health check, the key ring of Data Protection sealed with a KMS key, and [secrets of the KMS](3) as settings (from 1.3.0 on). It is thin: everything goes through the public API of the package `KmipKit` ([`bindings/csharp`](4)), and the rest is in the shared framework `Microsoft.AspNetCore.App`."
-msgstr ""
+msgstr "用于 ASP.NET Core 8.0 及更高版本的 KMIPKit：配置中的 `KmipKit` 节、可以直接注入的连接 `Pool`、[信封](1)、使用 Entity Framework Core 的[加密列](2)（自 1.2.0 起）、健康检查、用 KMS 密钥密封的 Data Protection 密钥环，以及作为设置的 [KMS 机密](3)（自 1.3.0 起）。它很薄：一切都通过软件包 `KmipKit` 的公共 API（[`bindings/csharp`](4)）进行，其余内容在共享框架 `Microsoft.AspNetCore.App` 中。"
 
 #: bindings/csharp-aspnetcore/README.md
 msgid "The guide: [ASP.NET Core](1). The example applications: [`examples/Program.cs`](2), [`examples/FieldEncryption`](3) (an encrypted column) and [`examples/Tokens`](4) (signed tokens and their JWK Set). The changes: [CHANGELOG.md](5). Licence: Apache-2.0."
-msgstr ""
+msgstr "指南：[ASP.NET Core](1)。示例应用程序：[`examples/Program.cs`](2)、[`examples/FieldEncryption`](3)（加密列）和 [`examples/Tokens`](4)（已签名的令牌及其 JWK Set）。更改内容：[CHANGELOG.md](5)。许可证：Apache-2.0。"
 
 #: docs/csharp/probe.md
 msgid "The probe from C#"
-msgstr ""
+msgstr "在 C# 中使用探测工具"
 
 #: docs/csharp/probe.md
 msgid "Part of the [C# guide](1). The probe measures what a KMIP server needs beyond standard KMIP and generates a ready-to-use [profile](2), leaving nothing of its own on the server that can be used. [The probe guide](3) explains the methodology, cleanup guarantees, permissions needed, and report format; this page covers the C# API."
-msgstr ""
+msgstr "[C# 指南](1)的一部分。探测工具实测 KMIP 服务器在标准 KMIP 之外需要什么，并生成可以直接使用的 [profile](2)，不会在服务器上留下任何属于它自己的可用内容。[探测工具的指南](3)说明其方法、清理保证、所需的权限和报告格式；本页讲述 C# API。"
 
 #: docs/csharp/probe.md
 msgid "There are two ways to run it from .NET:"
-msgstr ""
+msgstr "从 .NET 运行它有两种方式："
 
 #: docs/csharp/probe.md
 msgid "[`Probe.Run`](1) and `Probe.Cleanup` directly from C# code;"
-msgstr ""
+msgstr "直接从 C# 代码使用 [`Probe.Run`](1) 和 `Probe.Cleanup`；"
 
 #: docs/csharp/probe.md
 msgid "[`Probe.Command`](1), invoking the embedded `kmipkit-probe` CLI."
-msgstr ""
+msgstr "[`Probe.Command`](1)，调用内嵌的 `kmipkit-probe` 命令行。"
 
 #: docs/csharp/probe.md
 msgid "Both require a `kmipkit_c` built with the `probe` feature (`Kmip.HasProbe`; enabled in all release archives). Against a library built without it, they throw `NotSupportedException`."
-msgstr ""
+msgstr "两者都需要以 feature `probe` 构建的 `kmipkit_c`（`Kmip.HasProbe`；在所有发布归档中都已启用）。对构建时没有包括它的库，它们会抛出 `NotSupportedException`。"
 
 #: docs/csharp/probe.md
 msgid "`Probe.Command(string[] arguments, CancellationToken cancellationToken = default)` runs the `kmipkit-probe` CLI in-process and returns its exit code (`0`, `1`, or `2`), writing to the process's stdout and stderr:"
-msgstr ""
+msgstr "`Probe.Command(string[] arguments, CancellationToken cancellationToken = default)` 在进程内运行 `kmipkit-probe` 命令行，并返回其退出码（`0`、`1` 或 `2`），写到进程的标准输出和标准错误："
 
 #: docs/csharp/probe.md
 msgid "All CLI flags, environment variables (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), output files, and exit codes match the standalone [`kmipkit-probe`](1) command. Cancelling the `CancellationToken` (or Ctrl-C, or process exit) triggers clean object destruction before returning."
-msgstr ""
+msgstr "所有命令行标志、环境变量（`KMIPKIT_PROBE_PASSWORD`、`KMIPKIT_PROBE_PKCS12_PASSWORD`）、输出文件和退出码都与独立的 [`kmipkit-probe`](1) 命令相同。取消 `CancellationToken`（或 Ctrl-C，或进程退出）会在返回之前触发对各对象的正常销毁。"
 
 #: docs/csharp/probe.md
 msgid "Program: [`ProbeExample.cs`](1)."
@@ -4371,195 +4371,195 @@ msgstr "程序：[`ProbeExample.cs`](1)。"
 
 #: docs/csharp/probe.md
 msgid "`Probe.Run` opens its own connections and may take seconds to minutes. Invalid `ProbeOptions` throw `KmipLibraryException` (`ErrorKind.InvalidArgument`) before anything is sent; server refusals, unreachable transports, or cancellation are returned inside `ProbeResult` (`Exit` and `Problems`)."
-msgstr ""
+msgstr "`Probe.Run` 会打开自己的连接，可能需要几秒到几分钟。无效的 `ProbeOptions` 会在发送任何内容之前抛出 `KmipLibraryException`（`ErrorKind.InvalidArgument`）；服务器的拒绝、无法连接的传输方式或取消，则在 `ProbeResult` 中返回（`Exit` 和 `Problems`）。"
 
 #: docs/csharp/probe.md
 msgid "Property / fluent setter"
-msgstr ""
+msgstr "属性 / 链式设置方法"
 
 #: docs/csharp/probe.md
 msgid "Connection options (`Host`, TLS, timeouts, `MaxMessageSize`, `MaxDepth`, `WithCredential` (once for each), `HttpsPath`, `Versions`). Any other setting on `Connection` is refused because the probe controls it."
-msgstr ""
+msgstr "连接选项（`Host`、TLS、各超时、`MaxMessageSize`、`MaxDepth`、`WithCredential`（每个凭据一次）、`HttpsPath`、`Versions`）。`Connection` 上的其他任何设置都会遭到拒绝，因为它们由探测工具控制。"
 
 #: docs/csharp/probe.md
 msgid "KMIP-over-TLS and HTTPS ports."
-msgstr ""
+msgstr "基于 TLS 的 KMIP 和 HTTPS 的端口。"
 
 #: docs/csharp/probe.md
 msgid "`5696` both"
-msgstr ""
+msgstr "两者均为 `5696`"
 
 #: docs/csharp/probe.md
 msgid "Subset of `ProbeTransport.TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "`ProbeTransport.TtlvTls`、`TtlvHttps`、`JsonHttps`、`XmlHttps` 的子集。包括一个 TTLV 的方式可以说明更多内容：JSON 和 XML 会与它比较（[没有它时](1)）。"
 
 #: docs/csharp/probe.md
 msgid "All four."
-msgstr ""
+msgstr "全部四种。"
 
 #: docs/csharp/probe.md
 msgid "Vendor extension table name (e.g. `\"cosmian\"`) to probe `extension_names`."
-msgstr ""
+msgstr "用来探测 `extension_names` 的厂商扩展表的名称（例如 `\"cosmian\"`）。"
 
 #: docs/csharp/probe.md
 msgid "Override server identity fields written into the profile."
-msgstr ""
+msgstr "覆盖写入 profile 的服务器身份字段。"
 
 #: docs/csharp/probe.md
 msgid "From server's *Query*."
-msgstr ""
+msgstr "来自服务器的 *Query*。"
 
 #: docs/csharp/probe.md
 msgid "Run identifier embedded in temporary object names (alphanumeric, max 32)."
-msgstr ""
+msgstr "嵌入临时对象名称中的运行标识符（字母和数字，最多 32 个）。"
 
 #: docs/csharp/probe.md
 msgid "Generated."
-msgstr ""
+msgstr "自动生成。"
 
 #: docs/csharp/probe.md
 msgid "Date stamped into profile notes."
-msgstr ""
+msgstr "写入 profile 各说明的日期。"
 
 #: docs/csharp/probe.md
 msgid "Today UTC."
-msgstr ""
+msgstr "今天（UTC）。"
 
 #: docs/csharp/probe.md
 msgid "Path to the crash-recovery ledger file ([below](1))."
-msgstr ""
+msgstr "崩溃恢复台账文件的路径（[见下文](1)）。"
 
 #: docs/csharp/probe.md
 msgid "Send only read-only operations."
-msgstr ""
+msgstr "只发送只进行读取的操作。"
 
 #: docs/csharp/probe.md
 msgid "Capture a redacted transcript in `ProbeResult.Transcript`."
-msgstr ""
+msgstr "在 `ProbeResult.Transcript` 中记录隐去机密信息的交互记录。"
 
 #: docs/csharp/probe.md
 msgid "Replay a previously recorded transcript instead of contacting a server."
-msgstr ""
+msgstr "重放之前记录的交互记录，而不联系服务器。"
 
 #: docs/csharp/probe.md
 msgid "Callback invoked before each probe request with `(number, description)`. Exceptions thrown by the callback are dropped. It must not call `Environment.Exit`, which would wait for the run, and the run for it: cancel the token."
-msgstr ""
+msgstr "在每个探测请求之前以 `(number, description)` 调用的回调。回调所抛出的异常会丢弃。它不得调用 `Environment.Exit`，因为后者会等待该运行，而该运行又会等待它：请取消令牌。"
 
 #: docs/csharp/probe.md
 msgid "An immutable managed record with nothing to dispose:"
-msgstr ""
+msgstr "不可变的托管 record，没有需要释放的内容："
 
 #: docs/csharp/probe.md
 msgid "`ProbeExit.Done` (0), `ProbeExit.Failed` (1), or `ProbeExit.NeedsPerson` (2)."
-msgstr ""
+msgstr "`ProbeExit.Done`（0）、`ProbeExit.Failed`（1）或 `ProbeExit.NeedsPerson`（2）。"
 
 #: docs/csharp/probe.md
 msgid "`true` if stopped early via `CancellationToken` or process exit."
-msgstr ""
+msgstr "如果通过 `CancellationToken` 或进程退出而提前停止，则为 `true`。"
 
 #: docs/csharp/probe.md
 msgid "Identifier of the run."
-msgstr ""
+msgstr "该运行的标识符。"
 
 #: docs/csharp/probe.md
 msgid "Reasons the run did not finish with `Done`."
-msgstr ""
+msgstr "该运行没有以 `Done` 结束的各原因。"
 
 #: docs/csharp/probe.md
 msgid "Server identity strings."
-msgstr ""
+msgstr "服务器的身份字符串。"
 
 #: docs/csharp/probe.md
 msgid "`IReadOnlyList<ProbeLost>` (`Names`, `Why`) for objects whose final state could not be confirmed."
-msgstr ""
+msgstr "无法确认其最终状态的各对象的 `IReadOnlyList<ProbeLost>`（`Names`、`Why`）。"
 
 #: docs/csharp/probe.md
 msgid "Generated YAML profile text, or `null`."
-msgstr ""
+msgstr "所生成的 YAML profile 文本，或 `null`。"
 
 #: docs/csharp/probe.md
 msgid "Markdown report, or `null`."
-msgstr ""
+msgstr "Markdown 报告，或 `null`。"
 
 #: docs/csharp/probe.md
 msgid "Recorded redacted transcript when `Record` was `true`."
-msgstr ""
+msgstr "当 `Record` 为 `true` 时所记录的、隐去机密信息的交互记录。"
 
 #: docs/csharp/probe.md
 msgid "Details if a replayed run diverged from its transcript."
-msgstr ""
+msgstr "如果重放的运行与其交互记录有出入，则为详细信息。"
 
 #: docs/csharp/probe.md
 msgid "Enums used in `ProbeResult`:"
-msgstr ""
+msgstr "`ProbeResult` 中使用的枚举："
 
 #: docs/csharp/probe.md
 msgid "Whatever stops a probe run cleanly, temporary objects are destroyed first ([stopping a run](1)):"
-msgstr ""
+msgstr "无论什么使探测运行正常停止，都会先销毁各临时对象（[停止运行](1)）："
 
 #: docs/csharp/probe.md
 msgid "**`CancellationToken`**: `Probe.Run` and `Probe.Command` register the token against the native stop handle (`kmip_probe_stop_now`). When cancelled — including via `Console.CancelKeyPress` or a `CancellationTokenSource` timeout — the probe finishes any in-flight request, destroys all temporary objects it created, and returns a `ProbeResult` with `Stopped == true` and `Exit == ProbeExit.Failed` (it does **not** throw `OperationCanceledException`, so the cleanup report is preserved)."
-msgstr ""
+msgstr "**`CancellationToken`**：`Probe.Run` 和 `Probe.Command` 把该令牌与本机的停止句柄（`kmip_probe_stop_now`）关联。取消时，包括通过 `Console.CancelKeyPress` 或 `CancellationTokenSource` 超时取消，探测工具会完成进行中的请求，销毁它所创建的所有临时对象，并返回 `Stopped == true` 且 `Exit == ProbeExit.Failed` 的 `ProbeResult`（它**不会**抛出 `OperationCanceledException`，因此会保留清理报告）。"
 
 #: docs/csharp/probe.md
 msgid "**`AppDomain.CurrentDomain.ProcessExit`** (also what `SIGTERM` raises): while a probe is running, `Probe` attaches a `ProcessExit` handler that triggers `kmip_probe_stop_now` and waits for cleanup to finish before the process exits."
-msgstr ""
+msgstr "**`AppDomain.CurrentDomain.ProcessExit`**（`SIGTERM` 也会引发它）：在探测工具运行期间，`Probe` 附加一个 `ProcessExit` 处理程序，它触发 `kmip_probe_stop_now`，并在进程退出之前等待清理完成。"
 
 #: docs/csharp/probe.md
 msgid "**Ctrl-C (`SIGINT`)**: while a probe is running, it stops it and waits for its cleanup; then the signal does what it would have done, which is to end the process. A handler of the program comes first: if it was registered before the run and cancels the signal (`e.Cancel = true` in `Console.CancelKeyPress`), the run goes on until the program stops it, as with the token above."
-msgstr ""
+msgstr "**Ctrl-C（`SIGINT`）**：在探测工具运行期间，它会停止探测工具并等待其清理；然后该信号起原有的作用，即结束进程。程序的处理程序优先：如果它在运行之前注册并取消该信号（`Console.CancelKeyPress` 中的 `e.Cancel = true`），运行会继续，直到程序像上面那样用令牌停止它。"
 
 #: docs/csharp/probe.md
 msgid "If the process is killed"
-msgstr ""
+msgstr "如果进程被强行终止"
 
 #: docs/csharp/probe.md
 msgid "Hard termination (`kill -9`, power loss) prevents in-process cleanup. Pass `.WithLedger(\"kmipkit-probe.ledger\")` so every temporary object is recorded on disk before creation, and clean up later with `Probe.Cleanup`:"
-msgstr ""
+msgstr "强行终止（`kill -9`、断电）使进程内无法进行清理。请传入 `.WithLedger(\"kmipkit-probe.ledger\")`，使每个临时对象在创建之前都记录在磁盘上，并在之后用 `Probe.Cleanup` 清理："
 
 #: docs/csharp/probe.md
 msgid "`Probe.Cleanup` can be retried safely and destroys only objects recorded by the probe. Without a ledger, you can pass the original `.WithRun(runId)` to search by name prefix (`kmipkit-probe-`) on servers that support *Locate* by *Name*. Once nothing remains (`ProbeRemains.Left` is absent), you may delete the ledger file."
-msgstr ""
+msgstr "`Probe.Cleanup` 可以安全地重试，并且只销毁由探测工具记录的对象。没有台账时，可以传入原来的 `.WithRun(runId)`，在支持按 *Name* 进行 *Locate* 的服务器上按名称前缀（`kmipkit-probe-`）查找。在不再留有任何内容之后（没有 `ProbeRemains.Left`），可以删除台账文件。"
 
 #: docs/csharp/vendors.md
 msgid "Part of the [C# guide](1). KMIP allows vendors to define custom tags and enumeration values. Programs using only standard KMIP need nothing on this page. [vendors.md](2) explains the cross-language rules and [what is included](3) (currently Cosmian KMS)."
-msgstr ""
+msgstr "[C# 指南](1)的一部分。KMIP 允许厂商定义自有的标签和枚举值。只使用标准 KMIP 的程序不需要本页的任何内容。[vendors.md](2) 说明适用于各语言的规则以及[包括什么](3)（目前为 Cosmian KMS）。"
 
 #: docs/csharp/vendors.md
 msgid "Cosmian KMS tags and enumeration values as `uint` constants, plus `Cosmian.Product` (`\"Cosmian KMS\"`). Generated from `vendors/`."
-msgstr ""
+msgstr "Cosmian KMS 的标签和枚举值，为 `uint` 常量，以及 `Cosmian.Product`（`\"Cosmian KMS\"`）。由 `vendors/` 生成。"
 
 #: docs/csharp/vendors.md
 msgid "Declares that the server is this product (unversioned or at `major.minor.patch`)."
-msgstr ""
+msgstr "声明服务器是该产品（不指明版本，或为 `major.minor.patch` 版本）。"
 
 #: docs/csharp/vendors.md
 msgid "Registers the vendor product on a connection: a request that uses what the product's version does not have fails without being sent, and the product's names in JSON and XML are read; they are written only with `ExtensionNames.ByName` ([below](1))."
-msgstr ""
+msgstr "在连接上登记厂商产品：如果请求使用了产品的该版本所没有的内容，则不发送就失败，并会读取产品在 JSON 和 XML 中的名称；只有使用 `ExtensionNames.ByName` 时才会书写这些名称（[见下文](1)）。"
 
 #: docs/csharp/vendors.md
 msgid "Typed builder for Cosmian KMS's *Certificate Attributes* structure ([below](1))."
-msgstr ""
+msgstr "Cosmian KMS 的 *Certificate Attributes* 结构的类型化 builder（[见下文](1)）。"
 
 #: docs/csharp/vendors.md
 msgid "Adds a vendor attribute alongside standard attributes."
-msgstr ""
+msgstr "在标准属性之外加入厂商属性。"
 
 #: docs/csharp/vendors.md
 msgid "Queries or deletes a vendor attribute by *Attribute Reference* ([below](1))."
-msgstr ""
+msgstr "通过 *Attribute Reference* 查询或删除厂商属性（[见下文](1)）。"
 
 #: docs/csharp/vendors.md
 msgid "Appends a vendor field to a request payload (or `.WithExtensionField(item)` on a shortcut)."
-msgstr ""
+msgstr "在请求载荷中追加厂商字段（或在快捷方法上使用 `.WithExtensionField(item)`）。"
 
 #: docs/csharp/vendors.md
 msgid "Vendor extension items returned in a response."
-msgstr ""
+msgstr "响应中返回的厂商扩展条目。"
 
 #: docs/csharp/vendors.md
 msgid "Runtime vendor registry lookups."
-msgstr ""
+msgstr "在运行时查找厂商登记表。"
 
 #: docs/csharp/vendors.md
 msgid "Everything the product adds, each a `VendorEntry` with its number (`Value`), its names (`Name` for people, `WireName` in JSON and XML), the type of a tag (`ItemType`) or the enumeration of a value (`Enumeration`, and the `Tags` that hold it), and the versions of the product that have it (`Since`, `Until`; `Introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
@@ -4567,15 +4567,15 @@ msgstr "产品所增加的一切，各为一个 `VendorEntry`，含有它的编�
 
 #: docs/csharp/vendors.md
 msgid "JSON/XML encoding/decoding with vendor names for standalone `Item`s or `ListenerOptions`."
-msgstr ""
+msgstr "对独立的 `Item` 或 `ListenerOptions`，使用厂商名称进行 JSON/XML 编码和解码。"
 
 #: docs/csharp/vendors.md
 msgid "Because KMIP constants are `uint`, vendor constants pass directly into standard API calls:"
-msgstr ""
+msgstr "由于 KMIP 的常量是 `uint`，厂商的常量可以直接传入标准的 API 调用："
 
 #: docs/csharp/vendors.md
 msgid "Inside the class of the product, `Tag` has its tags (`Cosmian.Tag.CertificateAttributes`), and a class with the name of a standard enumeration has the values it adds to it (`Cosmian.CryptographicAlgorithm.Covercrypt`, `Cosmian.RecommendedCurve.CurveEd25519`). [`Certificate.cs`](1) shows sending a vendor attribute when `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`."
-msgstr ""
+msgstr "在产品的类内部，`Tag` 含有它的标签（`Cosmian.Tag.CertificateAttributes`），与标准枚举同名的类含有它为该枚举增加的值（`Cosmian.CryptographicAlgorithm.Covercrypt`、`Cosmian.RecommendedCurve.CurveEd25519`）。[`Certificate.cs`](1) 展示了在 `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` 时发送厂商属性。"
 
 #: docs/csharp/vendors.md
 msgid "A request with a list of attributes takes one with `.WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
@@ -4591,41 +4591,39 @@ msgstr "对于指定了另一个厂商的服务器，请写出这一对：`(\"ot
 
 #: docs/csharp/vendors.md
 msgid "Standard KMIP passes certificate subject and issuer fields as individual attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0 expects its own *Certificate Attributes* structure (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and issuer fields ([interop.md](1)). `Cosmian.CertificateAttributes` provides get/set properties and `With...` methods for all 24 fields (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) and `.ToItem()`:"
-msgstr ""
+msgstr "标准的 KMIP 把证书主体和签发者的各字段作为单独的属性传递（`Tag.CertificateSubjectCn`、`Tag.CertificateSubjectO`……）。Cosmian KMS 5.30.0 则要求自有的 *Certificate Attributes* 结构（`Cosmian.Tag.CertificateAttributes`，`0x540001`），其中含有主体和签发者的全部 24 个字段（[interop.md](1)）。`Cosmian.CertificateAttributes` 为全部 24 个字段（`SubjectCn` 到 `SubjectDnQualifier`、`IssuerCn` 到 `IssuerDnQualifier`）提供可读写的属性和 `With...` 方法，以及 `.ToItem()`："
 
 #: docs/csharp/vendors.md
 msgid "Against a standard KMIP server, send standard `Tag.CertificateSubject*` attributes instead ([keys](1))."
-msgstr ""
+msgstr "针对标准的 KMIP 服务器，请改为发送标准的 `Tag.CertificateSubject*` 属性（[密钥](1)）。"
 
 #: docs/csharp/vendors.md
 msgid "Tell the connection which vendor product it speaks via `ClientOptions.WithVendor` (or `WithProfile`, which registers the profile's vendor automatically), or later with `client.AddVendor`:"
-msgstr ""
+msgstr "请通过 `ClientOptions.WithVendor`（或会自动登记 profile 的厂商的 `WithProfile`），或之后通过 `client.AddVendor`，告知连接它在与哪个厂商产品通信："
 
 #: docs/csharp/vendors.md
 msgid "`Vendor.Of(\"cosmian\")` is accepted as well (resolved via `Kmip.VendorProduct`). Unknown product names fail with `KmipLibraryException` (`ErrorKind.InvalidArgument`)."
-msgstr ""
+msgstr "也接受 `Vendor.Of(\"cosmian\")`（通过 `Kmip.VendorProduct` 解析）。未知的产品名称以 `KmipLibraryException`（`ErrorKind.InvalidArgument`）失败。"
 
 #: docs/csharp/vendors.md
 msgid "Vendor attributes arrive inside `Attributes` alongside standard attributes, and vendor payload fields arrive in `response.Extensions`:"
-msgstr ""
+msgstr "厂商属性与标准属性一起出现在 `Attributes` 中，厂商的载荷字段出现在 `response.Extensions` 中："
 
 #: docs/csharp/vendors.md
 msgid "Wire names match what the vendor writes in JSON and XML ([`wire_name`](1) of its file). Unknown names return `0` (or `null` for `VendorProduct`)."
-msgstr ""
+msgstr "传输名称就是厂商在 JSON 和 XML 中书写的名称（其文件的 [`wire_name`](1)）。未知的名称返回 `0`（对于 `VendorProduct` 为 `null`）。"
 
 #: docs/csharp/vendors.md
 msgid "By default, vendor items are written in hexadecimal in JSON and XML ([vendors.md](1)). Enable vendor wire names on a connection with `ClientOptions.WithExtensionNames(ExtensionNames.ByName)` (or on a `Call`/`Batch`), or on standalone `Item.Encode`/`Item.Decode` with `Naming`:"
-msgstr ""
+msgstr "默认情况下，厂商的条目在 JSON 和 XML 中以十六进制书写（[vendors.md](1)）。要启用厂商的传输名称，请在连接上使用 `ClientOptions.WithExtensionNames(ExtensionNames.ByName)`（或在 `Call`/`Batch` 上），或在独立的 `Item.Encode`/`Item.Decode` 上使用 `Naming`："
 
 #: docs/csharp/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `Kmip.LoadVendor` reads for the rest of the program (`Kmip.LoadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
 msgstr "库所没有的产品在文件中描述，即采用[库自身的表的格式](1)的 `vendor.yaml`，由 `Kmip.LoadVendor` 为程序的其余部分读取（`Kmip.LoadVendorText` 读取其文本）。从那时起，凡是接受产品名称的地方，库都接受该产品的名称："
 
 #: docs/csharp/vendors.md
-#, fuzzy
-#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: a `KmipException` of the kind `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr "之后，JSON 和 XML 中的名称、供人阅读的文本以及对产品版本的检查，都与其他任何产品相同。再次加载同一个文件不会改变任何内容。如果文件不符合格式，或者其内容与库已有的该产品的表不一致，就会遭到拒绝，并给出原因以及不符合格式之处的行号：`InvalidArgument`。文件中的厂商属性会接受检查，但不会保留：它们不需要表（[按厂商和名称](1)）。自 1.5.0 起。要让库为所有人提供该产品的常量，参见[添加厂商](2)。"
+msgstr "之后，JSON 和 XML 中的名称、供人阅读的文本以及对产品版本的检查，都与其他任何产品相同。再次加载同一个文件不会改变任何内容。如果文件不符合格式，就会遭到拒绝，并在一个错误的文本中给出全部有误之处，每一处都带有行号以及应为什么内容（`kmipkit vendor check` 会[在程序运行之前](1)说明同样的内容）；如果其内容与库已有的该产品的表不一致，也会遭到拒绝：类别为 `InvalidArgument` 的 `KmipException`。文件中的厂商属性会接受检查，但不会保留：它们不需要表（[按厂商和名称](2)）。自 1.5.0 起；当时没有 `format` 的文件仍可加载。"
 
 #: docs/csharp/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.VendorValue(acme, Kmip.VendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
@@ -4641,155 +4639,155 @@ msgstr "它与其他任何调用一样：使用连接的版本、凭据和头部
 
 #: docs/csharp/vendors.md
 msgid "All limits in [vendors.md](1) apply. In C#, vendor constants are `uint` values, so the compiler does not prevent passing one vendor's constant to a connection targeting another vendor; the runtime validates active vendors before sending."
-msgstr ""
+msgstr "[vendors.md](1) 中的所有限制都适用。在 C# 中，厂商的常量是 `uint` 值，因此编译器不会阻止把一个厂商的常量传给针对另一个厂商的连接；由运行时在发送之前检查当前有效的厂商。"
 
 #: docs/csharp/diagnostics.md
 msgid "Part of the [C# guide](1). How to inspect what KMIPKit sends and receives, and how to diagnose failures: the tools of [diagnostics.md](2) as C# exposes them. Program: [`Diagnostics.cs`](3)."
-msgstr ""
+msgstr "[C# 指南](1)的一部分。如何查看 KMIPKit 发送和接收的内容，以及如何诊断失败：[diagnostics.md](2) 中的工具在 C# 中的形式。程序：[`Diagnostics.cs`](3)。"
 
 #: docs/csharp/diagnostics.md
 msgid "Server refusal vs library failure"
-msgstr ""
+msgstr "区分服务器的拒绝与库的失败"
 
 #: docs/csharp/diagnostics.md
 msgid "`catch (KmipServerException)` / `catch (KmipLibraryException)` ([exceptions](1))"
-msgstr ""
+msgstr "`catch (KmipServerException)` / `catch (KmipLibraryException)`（[异常](1)）"
 
 #: docs/csharp/diagnostics.md
 msgid "Error category"
-msgstr ""
+msgstr "错误类别"
 
 #: docs/csharp/diagnostics.md
 msgid "`error.Kind` ([exceptions](1))"
-msgstr ""
+msgstr "`error.Kind`（[异常](1)）"
 
 #: docs/csharp/diagnostics.md
 msgid "Actionable fix advice"
-msgstr ""
+msgstr "可以采取的解决建议"
 
 #: docs/csharp/diagnostics.md
 msgid "`error.Hint` ([below](1))"
-msgstr ""
+msgstr "`error.Hint`（[见下文](1)）"
 
 #: docs/csharp/diagnostics.md
 msgid "OpenSSL / OS / parse location"
-msgstr ""
+msgstr "OpenSSL / 操作系统 / 解析位置"
 
 #: docs/csharp/diagnostics.md
 msgid "`error.Detail` ([exceptions](1))"
-msgstr ""
+msgstr "`error.Detail`（[异常](1)）"
 
 #: docs/csharp/diagnostics.md
 msgid "Check or print a request without sending"
-msgstr ""
+msgstr "检查或输出请求而不发送"
 
 #: docs/csharp/diagnostics.md
 msgid "`client.ValidateRequest(request)`, `client.PreviewRequest(request)` ([below](1))"
-msgstr ""
+msgstr "`client.ValidateRequest(request)`、`client.PreviewRequest(request)`（[见下文](1)）"
 
 #: docs/csharp/diagnostics.md
 msgid "Observe every request, response, retry, and error"
-msgstr ""
+msgstr "观察每个请求、响应、重试和错误"
 
 #: docs/csharp/diagnostics.md
 msgid "`ClientOptions.WithTrace(...)`, `client.SetTrace(...)` ([below](1))"
-msgstr ""
+msgstr "`ClientOptions.WithTrace(...)`、`client.SetTrace(...)`（[见下文](1)）"
 
 #: docs/csharp/diagnostics.md
 msgid "Library-wide diagnostic logs"
-msgstr ""
+msgstr "整个库的诊断日志"
 
 #: docs/csharp/diagnostics.md
 msgid "`KMIPKIT_LOG=debug` or `Kmip.EnableLogging(...)` ([below](1))"
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug` 或 `Kmip.EnableLogging(...)`（[见下文](1)）"
 
 #: docs/csharp/diagnostics.md
 msgid "Raw wire bytes of a decoded response"
-msgstr ""
+msgstr "已解码的响应所传输的原始字节"
 
 #: docs/csharp/diagnostics.md
 msgid "`response.RawTtlv` / `RawJson` / `RawXml` ([below](1))"
-msgstr ""
+msgstr "`response.RawTtlv` / `RawJson` / `RawXml`（[见下文](1)）"
 
 #: docs/csharp/diagnostics.md
 msgid "Raw bytes of an unreadable server answer"
-msgstr ""
+msgstr "服务器的无法读取的响应的原始字节"
 
 #: docs/csharp/diagnostics.md
 msgid "`WithKeepUnreadAnswer(bytes)` and `error.UnreadAnswer` ([below](1))"
-msgstr ""
+msgstr "`WithKeepUnreadAnswer(bytes)` 和 `error.UnreadAnswer`（[见下文](1)）"
 
 #: docs/csharp/diagnostics.md
 msgid "Common first-run failures are listed in [troubleshooting](1)."
-msgstr ""
+msgstr "首次运行时常见的失败列在[故障排查](1)中。"
 
 #: docs/csharp/diagnostics.md
 msgid "Hints are translated from C ABI identifiers to C# identifiers via the embedded `c-names.txt` resource (`ClientOptions.CaFile`, `Client.Locate`). Print them for operators; do not match on their text programmatically ([exceptions](1))."
-msgstr ""
+msgstr "提示通过嵌入的 `c-names.txt` 资源从 C ABI 标识符转换为 C# 标识符（`ClientOptions.CaFile`、`Client.Locate`）。请将其输出给运维人员；不要在程序中对其文本进行匹配（[异常](1)）。"
 
 #: docs/csharp/diagnostics.md
 msgid "Neither method touches the network, though both require a connected `Client` or `AsyncPool` because validity depends on the negotiated KMIP version and active vendors/settings. A `Pool` has both too (from 1.4.0 on), and opens no connection: before the first one, the request is checked for the newest version the options allow. Both accept an optional `Call`. Shortcuts expose the same via `.Validate()` and `.Preview()` ([shortcuts](1))."
-msgstr ""
+msgstr "两个方法都不涉及网络，但都需要已连接的 `Client` 或 `AsyncPool`，因为是否有效取决于所协商的 KMIP 版本以及当前有效的厂商和设置。`Pool` 也具有两者（自 1.4.0 起），并且不打开连接：在第一个连接之前，按选项所允许的最新版本检查请求。两者都接受可选的 `Call`。快捷方法通过 `.Validate()` 和 `.Preview()` 提供同样的功能（[快捷方法](1)）。"
 
 #: docs/csharp/diagnostics.md
 msgid "Attach a trace callback on `ClientOptions` (or change it later via `client.SetTrace(callback)` / `client.SetTrace(null)`):"
-msgstr ""
+msgstr "请在 `ClientOptions` 上附加跟踪回调（或之后通过 `client.SetTrace(callback)` / `client.SetTrace(null)` 更改它）："
 
 #: docs/csharp/diagnostics.md
 msgid "Each callback receives an immutable `Event` record:"
-msgstr ""
+msgstr "每个回调都得到一个不可变的 `Event` record："
 
 #: docs/csharp/diagnostics.md
 msgid "Useful `Event` properties"
-msgstr ""
+msgstr "有用的 `Event` 属性"
 
 #: docs/csharp/diagnostics.md
 msgid "Before a request message is written."
-msgstr ""
+msgstr "在写出请求消息之前。"
 
 #: docs/csharp/diagnostics.md
 msgid "`Text`, `Message` (redacted message tree)."
-msgstr ""
+msgstr "`Text`、`Message`（隐去机密信息的消息树）。"
 
 #: docs/csharp/diagnostics.md
 msgid "After a response message is decoded."
-msgstr ""
+msgstr "在解码响应消息之后。"
 
 #: docs/csharp/diagnostics.md
 msgid "`Text`, `Message`, `ElapsedUs` (microseconds)."
-msgstr ""
+msgstr "`Text`、`Message`、`ElapsedUs`（微秒）。"
 
 #: docs/csharp/diagnostics.md
 msgid "When reopening a dropped connection."
-msgstr ""
+msgstr "重新打开已断开的连接时。"
 
 #: docs/csharp/diagnostics.md
 msgid "Before retrying a request or initial connect."
-msgstr ""
+msgstr "在重试请求或初始连接之前。"
 
 #: docs/csharp/diagnostics.md
 msgid "When an exchange fails."
-msgstr ""
+msgstr "某次交互失败时。"
 
 #: docs/csharp/diagnostics.md
 msgid "When a call ends, once, retries included ([metrics and traces](1)). From 1.2.0 on."
-msgstr ""
+msgstr "调用结束时一次，包括各次重试（[指标和跟踪](1)）。自 1.2.0 起。"
 
 #: docs/csharp/diagnostics.md
 msgid "When a call had to wait for a connection of a full pool. From 1.2.0 on."
-msgstr ""
+msgstr "当调用因连接池已满而必须等待连接时。自 1.2.0 起。"
 
 #: docs/csharp/diagnostics.md
 msgid "Later versions add kinds: a `switch` over `ev.Kind` needs a `default` that ignores what it does not know."
-msgstr ""
+msgstr "以后的版本会增加类别：针对 `ev.Kind` 的 `switch` 需要 `default`，以忽略它所不认识的内容。"
 
 #: docs/csharp/diagnostics.md
 msgid "**Zero logging dependencies.** Forward `ev.Text` to `ILogger`, `Serilog`, `NLog`, `Trace`, or `Console.Error` as you prefer."
-msgstr ""
+msgstr "**没有日志依赖项。** 请根据需要把 `ev.Text` 转发给 `ILogger`、`Serilog`、`NLog`、`Trace` 或 `Console.Error`。"
 
 #: docs/csharp/diagnostics.md
 msgid "**Thread and re-entry rules.** On `Client` and `Pool`, the trace runs on the caller's thread; on `AsyncPool`, it runs on the native worker thread and must be fast and non-blocking. Never re-enter or dispose the traced client/pool from inside the callback ([safety](1)); the trace of an `AsyncPool` may change the pool, not wait for it or close it. An exception thrown by a trace callback is written to `System.Diagnostics.Trace` (`a trace failed; the call goes on`), and the request proceeds."
-msgstr ""
+msgstr "**线程和重入规则。** 在 `Client` 和 `Pool` 上，跟踪在调用方的线程上运行；在 `AsyncPool` 上，它在本机工作线程上运行，必须很快且不阻塞。绝不要在回调内部重入或释放所跟踪的客户端或连接池（[安全](1)）；`AsyncPool` 的跟踪可以更改连接池，但不能等待它或关闭它。跟踪回调所抛出的异常会写到 `System.Diagnostics.Trace`（`a trace failed; the call goes on`），请求会继续。"
 
 #: docs/csharp/diagnostics.md
 msgid "**Changing it.** `SetTrace` of a `Client` changes it from its next request. That of an `AsyncPool` does it for the requests sent from then on; those sent before may still call the old function until they are answered."
