@@ -1471,7 +1471,7 @@ fn the_cbom_has_the_certificates() {
 fn a_certificate_of_another_key_does_not_take_the_name() {
     for (version, refers) in keys::servers() {
         let (mut client, shared) = connected(version);
-        shared.0.lock().unwrap().refers = refers;
+        keys::set_refers(&shared, refers);
         let old = id_of(&mut client, "web");
         let public = new_pair(&mut client);
         let ends = today() + 300 * DAY as i64;

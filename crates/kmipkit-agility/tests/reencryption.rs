@@ -8,7 +8,7 @@ use keys::{Answers, At, Lost, active, after, connected, over, sent, set, turns};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::operations::{DecryptRequest, EncryptRequest, EncryptResponse};
-use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, LinkType, Operation, Tag};
+use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, Operation, Tag};
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, Version};
 use kmipkit_agility::{Encrypted, Guard, KeyError, Mode, OldKey, Policy, ReencryptOptions};
@@ -763,12 +763,14 @@ fn an_old_key_is_given_with_the_parameters_of_its_data() {
 fn an_older_key_is_known_by_the_links_of_those_after_it() {
     for (version, refers) in keys::servers() {
         let (mut client, shared, guard, data) = encrypted(version);
-        shared.0.lock().unwrap().refers = refers;
+        keys::set_refers(&shared, refers);
         let mut data = data;
-        if refers {
+        if refers.0 {
             data.unique_identifier = Identifier::Reference(data.unique_identifier.to_string());
         }
+        let mut before = data.unique_identifier.clone();
         for _ in 0..2 {
+            before = guard.key(&mut client, "k").unwrap();
             let rotated = guard.rotate(&mut client, "dek", "k", Default::default());
             assert_eq!(rotated.unwrap().problems, []);
         }
@@ -776,21 +778,7 @@ fn an_older_key_is_known_by_the_links_of_those_after_it() {
         let new = guard.reencrypt(&mut client, "dek", "k", &data, &options);
         assert_eq!(open(&mut client, &new.unwrap().unwrap()), PLAIN);
         // One that cannot be read ends the line.
-        let key = guard.key(&mut client, "k").unwrap();
-        let link = |attribute: &Attribute| match attribute {
-            Attribute::Link(link) if link.link_type == LinkType::ReplacedObjectLink => {
-                Some(link.linked_object.to_string())
-            }
-            Attribute::ReplacedObjectLink(id) => Some(id.to_string()),
-            _ => None,
-        };
-        let wanted = match version {
-            Version::V3_0 => Tag::ReplacedObjectLink,
-            _ => Tag::Link,
-        };
-        let before = keys::read(&mut client, &key, wanted);
-        let before = before.iter().find_map(link).unwrap();
-        shared.0.lock().unwrap().unreadable.push(before);
+        shared.0.lock().unwrap().unreadable.push(before.to_string());
         let why = refused(&mut client, &shared, &guard, &data, &options);
         assert!(why.contains("no link of the server says"), "{why}");
     }

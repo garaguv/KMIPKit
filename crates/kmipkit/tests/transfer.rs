@@ -1837,7 +1837,7 @@ fn what_no_object_can_go_without_is_an_error() {
         assert_eq!(error.kind(), kmipkit::ErrorKind::Configuration);
         assert!(error.to_string().contains(why), "{error}");
         // Only the journal is read before either server is asked.
-        let journal = why.contains("journal") || why.contains("of the source `");
+        let journal = error.to_string().contains(&*pair.journal.to_string_lossy());
         assert_eq!(error.nothing_was_sent(), journal, "{error}");
         assert_eq!(pair.target(|target| target.stored()), 1);
     };
