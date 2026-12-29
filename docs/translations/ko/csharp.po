@@ -4139,7 +4139,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "A [profile file](1) to load first; `Profile` then names it."
-msgstr ""
+msgstr "먼저 불러올 [프로필 파일](1). 그다음 `Profile`로 그 이름을 지정합니다."
 
 #: docs/csharp/aspnetcore.md
 msgid "How long each read and each write may take, and the whole TLS handshake; connecting too, unless `KmipKit:ConnectTimeout` is set: `00:00:10`. It is not the limit of a whole request: that is `KmipKit:ExchangeTimeout`."
