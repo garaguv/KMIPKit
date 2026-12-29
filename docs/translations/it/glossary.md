@@ -30,6 +30,8 @@ parola che qui manca la aggiunge nella stessa modifica.
 - Le cifre e le unità restano come in inglese: 1.5.0, 200 ms, 5696.
 - *may* è «può»; *must*, «deve»; *should*, «dovrebbe» o «conviene». Non si
   scambiano: in un avviso, la differenza protegge delle chiavi.
+- *Does not have to* non è «non deve», che è un divieto: è «non serve» o «non ha
+  bisogno di».
 - *From 1.5.0 on* è «Dalla 1.5.0».
 
 ## Ciò che resta in inglese

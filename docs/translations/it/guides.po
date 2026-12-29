@@ -3803,7 +3803,7 @@ msgstr "Quanto aspetta `pool.get()` quando ogni connessione è in uso, prima di 
 
 #: docs/configuration.md
 msgid "A request should fail instead of queueing behind the others."
-msgstr "Una richiesta deve dare un errore invece di mettersi in coda dietro alle altre."
+msgstr "Una richiesta dovrebbe dare un errore invece di mettersi in coda dietro alle altre."
 
 #: docs/configuration.md
 msgid "One call can have its own `exchange_timeout`, instead of the connection's: `Call::timeout` and `Batch::timeout` in Rust, `exchange_timeout_ms` of `kmip_call` in C, `Call.exchangeTimeout` in Java, `Call.WithExchangeTimeout` in C#, `CallOptions::exchange_timeout` in C++, `Call.exchange_timeout_ms` in Python, `CallOptions.ExchangeTimeout` in Go and `exchangeTimeoutMs` of the `call` in Node.js. For a health check that must end in two seconds on a client whose other calls may take minutes, or for one slow operation. A transport of the program's own limits one exchange only if it can (`limit_next_exchange`, with the case of each language): over another, a call that asks for it fails before it is sent. An asynchronous transport needs nothing: the client ends an exchange over it after the time of the call, or after 120 seconds."
@@ -7379,7 +7379,7 @@ msgstr "La chiave che fa il wrapping delle altre"
 
 #: docs/transfer.md
 msgid "No key has to be in clear between the two servers if both have the same AES key to wrap with: the source wraps each object with it (AES Key Wrap with Padding, RFC 5649) and the target unwraps it."
-msgstr "Nessuna chiave deve stare in chiaro tra i due server se entrambi hanno la stessa chiave AES con cui fare il wrapping: l'origine fa con essa il wrapping di ogni oggetto (AES Key Wrap with Padding, RFC 5649) e la destinazione lo annulla."
+msgstr "Nessuna chiave ha bisogno di stare in chiaro tra i due server se entrambi hanno la stessa chiave AES con cui fare il wrapping: l'origine fa con essa il wrapping di ogni oggetto (AES Key Wrap with Padding, RFC 5649) e la destinazione lo annulla."
 
 #: docs/transfer.md
 msgid "In the source"
@@ -7427,7 +7427,7 @@ msgstr "Con ciò che hanno per questo i produttori dei due server: componenti, s
 
 #: docs/transfer.md
 msgid "*Register* of the same 32 random bytes in both, from a machine you trust, erased afterwards. That key was in clear once, and whoever saw it can open what was wrapped with it."
-msgstr "*Register* degli stessi 32 byte casuali in entrambi, da una macchina di cui ti fidi, cancellati subito dopo. Quella chiave è stata in chiaro una volta, e chi l'ha vista può aprire ciò di cui si è fatto il wrapping con essa."
+msgstr "*Register* degli stessi 32 byte casuali in entrambi, da una macchina di cui ti fidi, cancellati dopo. Quella chiave è stata in chiaro una volta, e chi l'ha vista può aprire ciò di cui si è fatto il wrapping con essa."
 
 #: docs/transfer.md
 msgid "Destroy it in both servers when you finish."
@@ -7435,7 +7435,7 @@ msgstr "Distruggila in entrambi i server quando hai finito."
 
 #: docs/transfer.md
 msgid "**Without a wrapping key nothing secret is moved**, unless you say `--allow-clear-material` (`allow_clear_material`). Then the keys pass in clear through the memory of the program, inside TLS on each side. They are erased after use, and are never in the journal, the report, a log or an error. Use it on a machine you would trust with all of your keys. Certificates and public keys are not secret, and are always moved."
-msgstr "**Senza una chiave di wrapping non si trasferisce nulla di segreto**, a meno che non lo dici con `--allow-clear-material` (`allow_clear_material`). Allora le chiavi passano in chiaro per la memoria del programma, dentro TLS da ogni lato. Si cancellano dopo l'uso, e non sono mai nel journal, nel rapporto, in un log o in un errore. Usalo su una macchina a cui affideresti tutte le tue chiavi. I certificati e le chiavi pubbliche non sono segreti, e si trasferiscono sempre."
+msgstr "**Senza una chiave di wrapping non si trasferisce nulla di segreto**, a meno che tu non lo dica con `--allow-clear-material` (`allow_clear_material`). Allora le chiavi passano in chiaro per la memoria del programma, dentro TLS da ogni lato. Si cancellano dopo l'uso, e non sono mai nel journal, nel rapporto, in un log o in un errore. Usalo su una macchina a cui affideresti tutte le tue chiavi. I certificati e le chiavi pubbliche non sono segreti, e si trasferiscono sempre."
 
 #: docs/transfer.md
 msgid "**A source that answers with a key in clear when it was asked for it wrapped stops the run**, in a rehearsal too. That key is erased and is not sent, but it did travel in clear inside TLS, and the others would. What it stores wrapped with another key is asked for as it is stored; if the first comes in clear, the rest are asked for wrapped with the wrapping key, or, without one and with `--allow-clear-material`, in clear. A *Sensitive* key is never sent in clear, nor asked for in clear. One that it says is wrapped with another key, or in another way than it was asked, is not sent: the object is told as not moved."
@@ -7955,7 +7955,7 @@ msgstr "Legge quello nuovo, e lo confronta: lo stesso soggetto, almeno gli stess
 
 #: docs/certificates.md
 msgid "It activates it if the server did not, and it does not have to wait (`offset`)."
-msgstr "Lo attiva se non l'ha fatto il server, e non deve aspettare (`offset`)."
+msgstr "Lo attiva se non l'ha fatto il server, e se non c'è da aspettare (`offset`)."
 
 #: docs/certificates.md
 msgid "It writes the links KMIP gives a replacement (*Replacement Object Link*, *Replaced Object Link*) if the server did not, and moves the names of the old one to it, so that a program that looks for the certificate by name finds the new one."
@@ -9155,7 +9155,7 @@ msgstr "Il payload: STREAM"
 
 #: docs/envelope/format.md
 msgid "In suite 1. The data is cut in segments of the segment size; the last has from 1 byte to the segment size, or is empty if the data is. A reader of suite 1 also accepts an empty last segment after full ones, although nothing that seals writes it: 1.x always did, and what it reads is read for ever. Suite 2 refuses it. Each segment is encrypted with AES-256-GCM:"
-msgstr "Nella suite 1. I dati si dividono in segmenti della dimensione del segmento; l'ultimo ha da 1 byte alla dimensione del segmento, o è vuoto se lo sono i dati. Un lettore della suite 1 accetta anche un ultimo segmento vuoto dopo segmenti pieni, anche se nulla di ciò che sigilla lo scrive: le versioni 1.x l'hanno sempre fatto, e ciò che si legge si legge per sempre. La suite 2 lo rifiuta. Ogni segmento si cifra con AES-256-GCM:"
+msgstr "Nella suite 1. I dati si dividono in segmenti della dimensione del segmento; l'ultimo ha da 1 byte alla dimensione del segmento, o è vuoto se lo sono i dati. Un lettore della suite 1 accetta anche un ultimo segmento vuoto dopo segmenti pieni, anche se nulla di ciò che sigilla lo scrive: le versioni 1.x l'hanno sempre accettato, e ciò che si legge si legge per sempre. La suite 2 lo rifiuta. Ogni segmento si cifra con AES-256-GCM:"
 
 #: docs/envelope/format.md
 msgid "**key**: the payload key;"
@@ -11923,7 +11923,7 @@ msgstr "Guarda il piano di un'importazione prima di applicarlo: se la configuraz
 
 #: docs/terraform.md
 msgid "Destroying a resource, or replacing it, revokes the object if it is *Active* (Deactivate in KMIP 3.0) and destroys it on the server. KMIP has no way back. A server may deny it over KMIP 3.0 and allow it over 2.1, as Utimaco ESKM 8.54.9 does: the object and the state stay as they were, and with `kmip_version = \"2.1\"` in the provider it is destroyed. The plan warns with the identifier of each object, and there are three ways not to:"
-msgstr "Distruggere una risorsa, o sostituirla, revoca l'oggetto se è *Active* (Deactivate in KMIP 3.0) e lo distrugge sul server. KMIP non ha modo di tornare indietro. Un server può negarlo su KMIP 3.0 e permetterlo su 2.1, come fa Utimaco ESKM 8.54.9: l'oggetto e lo stato restano com'erano, e con `kmip_version = \"2.1\"` nel provider si distrugge. Il piano avvisa con l'identificatore di ogni oggetto, e ci sono tre modi per non farlo:"
+msgstr "Distruggere una risorsa, o sostituirla, revoca l'oggetto se è *Active* (Deactivate in KMIP 3.0) e lo distrugge sul server. KMIP non ha modo di tornare indietro. Un server può negarlo su KMIP 3.0 e permetterlo su 2.1, come fa Utimaco ESKM 8.54.9: l'oggetto e lo stato restano com'erano, e con `kmip_version = \"2.1\"` nel provider si distrugge. Il piano avvisa con l'identificatore di ogni oggetto, e ci sono tre modi per non distruggerli:"
 
 #: docs/terraform.md
 msgid "Terraform refuses the whole plan."
@@ -12251,7 +12251,7 @@ msgstr "Con `Destroy`, la risorsa resta finché il KMS non ha distrutto l'oggett
 
 #: docs/kubernetes.md
 msgid "**Before you delete a namespace, delete its resources with `Destroy`**, and wait for them to go: `kubectl delete kmipobjects --all --namespace team`. Kubernetes deletes the contents of a namespace in no order, so the `KmipConnection`, its Secret and the RoleBinding are usually gone before the operator has used them, and nothing can be created again in a namespace that is being deleted. The object is then not destroyed, and the namespace stays in `Terminating` until each of those resources is set to `Retain`, which leaves the object in the KMS for you to destroy there."
-msgstr "**Prima di eliminare un namespace, elimina le sue risorse con `Destroy`**, e aspetta che se ne vadano: `kubectl delete kmipobjects --all --namespace team`. Kubernetes elimina il contenuto di un namespace senza nessun ordine, quindi il `KmipConnection`, il suo Secret e il RoleBinding di solito sono spariti prima che l'operatore li abbia usati, e in un namespace che si sta eliminando non si può creare di nuovo nulla. L'oggetto allora non si distrugge, e il namespace resta in `Terminating` finché ognuna di quelle risorse non si imposta a `Retain`, che lascia l'oggetto nel KMS perché lo distrugga tu lì."
+msgstr "**Prima di eliminare un namespace, elimina le sue risorse che hanno `Destroy`**, e aspetta che se ne vadano: `kubectl delete kmipobjects --all --namespace team`. Kubernetes elimina il contenuto di un namespace senza nessun ordine, quindi il `KmipConnection`, il suo Secret e il RoleBinding di solito sono spariti prima che l'operatore li abbia usati, e in un namespace che si sta eliminando non si può creare di nuovo nulla. L'oggetto allora non si distrugge, e il namespace resta in `Terminating` finché ognuna di quelle risorse non si imposta a `Retain`, che lascia l'oggetto nel KMS perché lo distrugga tu lì."
 
 #: docs/kubernetes.md
 msgid "`kubectl get kmipobjects` shows the condition `Ready` and its reason. The operator looks every `refreshSeconds` (3600; at least 10), when the resource or its connection changes, and, when something fails, sooner. To make it look now, change any annotation: `kubectl annotate kmipobject payments look=1`."
@@ -14807,7 +14807,7 @@ msgstr "Ciò che deve sapere un programma è poco:"
 
 #: docs/secrets.md
 msgid "Nothing has to be called. A key, a plaintext or a password held by the library is overwritten when the value that holds it is let go."
-msgstr "Non si deve chiamare nulla. Una chiave, un testo in chiaro o una password che tiene la libreria si sovrascrive quando si lascia il valore che la contiene."
+msgstr "Non serve chiamare nulla. Una chiave, un testo in chiaro o una password che tiene la libreria si sovrascrive quando si lascia il valore che la contiene."
 
 #: docs/secrets.md
 msgid "A copy the program makes is the program's to erase."
@@ -15667,7 +15667,7 @@ msgstr "**La libreria non la scarica mai.** Lo fa un'attività del sistema. Scri
 
 #: docs/tls-recipes.md
 msgid "**The file is read again for each connection that is opened**, with the other files of TLS, so nothing has to be restarted. A connection that is already open is not checked again: to stop using a KMS at once, close the client or the pool."
-msgstr "**Il file si rilegge per ogni connessione che si apre**, insieme agli altri file di TLS, quindi non si deve riavviare nulla. Una connessione già aperta non si controlla di nuovo: per smettere subito di usare un KMS, chiudi il client o il pool."
+msgstr "**Il file si rilegge per ogni connessione che si apre**, insieme agli altri file di TLS, quindi non serve riavviare nulla. Una connessione già aperta non si controlla di nuovo: per smettere subito di usare un KMS, chiudi il client o il pool."
 
 #: docs/tls-recipes.md
 msgid "**Lists in memory do not change.** They are those of the client, or of the pool, while it lives. For new ones, make another client. With both settings, the lists of both count."

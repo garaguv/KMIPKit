@@ -427,7 +427,7 @@ msgstr "Parte della [guida di Rust](1): [tutte le operazioni](2)."
 
 #: docs/rust/operations/create.md
 msgid "The server generates a symmetric key or a *Secret Data*, stores it and answers with its *Unique Identifier*. The key never has to leave the server: what is used afterwards is the identifier."
-msgstr "Il server genera una chiave simmetrica o un *Secret Data*, lo salva e risponde con il suo *Unique Identifier*. La chiave non deve mai lasciare il server: ciò che si usa dopo è l'identificatore."
+msgstr "Il server genera una chiave simmetrica o un *Secret Data*, lo salva e risponde con il suo *Unique Identifier*. La chiave non ha mai bisogno di lasciare il server: ciò che si usa dopo è l'identificatore."
 
 #: docs/rust/operations/create.md
 msgid "The attributes say what is made (*Cryptographic Algorithm*, *Cryptographic Length*) and what it may be used for (*Cryptographic Usage Mask*). A key is made in the state Pre-Active, unless the request gives an *Activation Date* that has come; it has to be Active to be used."
@@ -3267,7 +3267,7 @@ msgstr "**Obbligatorio.** *Interop Identifier*: il nome del caso di test."
 
 #: docs/rust/operations/interop.md
 msgid "**The server refuses it**: that is how it should be outside a test."
-msgstr "**Il server la rifiuta**: è così che deve essere fuori da un test."
+msgstr "**Il server la rifiuta**: è così che dovrebbe essere fuori da un test."
 
 #: docs/rust/operations/interop.md
 msgid "[Query](1), [Log](2)."
@@ -4003,7 +4003,7 @@ msgstr "Divide una chiave che il server ha già, in modo che 2 qualsiasi di 3 pe
 
 #: docs/c/operations/create-split-key.md
 msgid "The whole key is still in the server. If nobody should be able to use it alone, destroy it once the parts are safe ([Destroy](1))."
-msgstr "La chiave intera è ancora nel server. Se nessuno deve poterla usare da solo, distruggila quando le parti sono al sicuro ([Destroy](1))."
+msgstr "La chiave intera è ancora nel server. Se nessuno dovrebbe poterla usare da solo, distruggila quando le parti sono al sicuro ([Destroy](1))."
 
 #: docs/c/operations/create-split-key.md
 msgid "**Required.** *Object Type* to create: a split key. Values of `ObjectType`."
@@ -4151,7 +4151,7 @@ msgstr "Rende Active una nuova chiave, perché si possa usare."
 
 #: docs/c/operations/activate.md
 msgid "Makes a key and activates it in one message. It saves a round trip, and the program does not have to know the identifier between the two requests: *Activate* works on the *ID Placeholder*, the object that *Create* made."
-msgstr "Crea una chiave e la attiva in un solo messaggio. Risparmia un round trip, e il programma non deve conoscere l'identificatore tra le due richieste: *Activate* lavora sull'*ID Placeholder*, l'oggetto creato da *Create*."
+msgstr "Crea una chiave e la attiva in un solo messaggio. Risparmia un round trip, e il programma non ha bisogno di conoscere l'identificatore tra le due richieste: *Activate* lavora sull'*ID Placeholder*, l'oggetto creato da *Create*."
 
 #: docs/c/operations/activate.md
 msgid "An *Activation Date* in the attributes does the same with one request ([Create](1)). Use the batch when the server does not take that date."
@@ -4239,7 +4239,7 @@ msgstr "Archive (C)"
 
 #: docs/c/operations/archive.md
 msgid "Tells the server that a key does not have to be at hand any more."
-msgstr "Dice al server che una chiave non deve più essere a portata di mano."
+msgstr "Dice al server che non serve più che una chiave sia a portata di mano."
 
 #: docs/c/operations/archive.md
 msgid "Lists the symmetric keys that are in the archive, for example to find one that has to be brought back. *Locate* does not show them unless the *Storage Status Mask* asks for them."
@@ -5491,7 +5491,7 @@ msgstr "Il sale è casuale, di 16 byte o più, e diverso per ogni password. Non 
 
 #: docs/java/operations/derive-key.md
 msgid "One key for each customer from one master key, with HKDF. Nothing has to be stored for each customer: the same master key and the same customer always give the same key. The *Derivation Data* is what makes each key different."
-msgstr "Una chiave per ogni cliente da una sola chiave master, con HKDF. Non si deve salvare nulla per ogni cliente: la stessa chiave master e lo stesso cliente danno sempre la stessa chiave. Ciò che rende diversa ogni chiave sono i *Derivation Data*."
+msgstr "Una chiave per ogni cliente da una sola chiave master, con HKDF. Non serve salvare nulla per ogni cliente: la stessa chiave master e lo stesso cliente danno sempre la stessa chiave. Ciò che rende diversa ogni chiave sono i *Derivation Data*."
 
 #: docs/java/operations/derive-key.md
 msgid "The master key needs *Derive Key* in its *Cryptographic Usage Mask* and must be active. The other keys cannot be used to find it."
@@ -6635,7 +6635,7 @@ msgstr "Put, inviata dal server (Java)"
 
 #: docs/java/operations/server/put.md
 msgid "A handler that keeps the keys the server sends, in a map of the program. When the function returns, the server is told that the client has the object; nothing has to be written in the answer."
-msgstr "Un handler che conserva le chiavi che invia il server, in una mappa del programma. Quando la funzione ritorna, si dice al server che il client ha l'oggetto; nella risposta non si deve scrivere nulla."
+msgstr "Un handler che conserva le chiavi che invia il server, in una mappa del programma. Quando la funzione ritorna, si dice al server che il client ha l'oggetto; nella risposta non serve scrivere nulla."
 
 #: docs/java/operations/server/put.md
 msgid "Give the handler to a [listener](1) or to [`client.serve`](2). Its functions may run in several threads: use a map made for that, such as `ConcurrentHashMap`."
@@ -7299,7 +7299,7 @@ msgstr "Put, inviata dal server (C#)"
 
 #: docs/csharp/operations/server/put.md
 msgid "A handler that keeps the keys the server sends, in a dictionary of the program. When the callback returns, the server is told that the client has the object; nothing has to be written in the answer."
-msgstr "Un handler che conserva le chiavi che invia il server, in un dizionario del programma. Quando la callback ritorna, si dice al server che il client ha l'oggetto; nella risposta non si deve scrivere nulla."
+msgstr "Un handler che conserva le chiavi che invia il server, in un dizionario del programma. Quando la callback ritorna, si dice al server che il client ha l'oggetto; nella risposta non serve scrivere nulla."
 
 #: docs/csharp/operations/server/put.md
 msgid "Give the handler to a [listener](1) or to [`client.Serve`](2). Its callbacks may run on several threads: use a thread-safe collection such as `ConcurrentDictionary`."
@@ -8655,7 +8655,7 @@ msgstr "Divide una chiave che il server ha già, in modo che due qualsiasi di tr
 
 #: docs/python/operations/create-split-key.md
 msgid "The algorithm and the length are those of the key that is split. The server still has that key: take it out of use when the parts have been handed out, if nobody should have it whole."
-msgstr "L'algoritmo e la lunghezza sono quelli della chiave che si divide. Il server ha ancora quella chiave: ritirala dall'uso quando le parti sono state consegnate, se nessuno deve averla intera."
+msgstr "L'algoritmo e la lunghezza sono quelli della chiave che si divide. Il server ha ancora quella chiave: ritirala dall'uso quando le parti sono state consegnate, se nessuno dovrebbe averla intera."
 
 #: docs/python/operations/join-split-key.md
 msgid "Join Split Key (Python)"
@@ -9263,7 +9263,7 @@ msgstr "Da questo momento il vecchio certificato non è valido per il server. Le
 
 #: docs/python/operations/re-provision.md
 msgid "Changes the certificate of a client for one that an authority of yours has already issued. The program has the new file before it starts, so it does not have to read it from the server, and it closes the old connection only when another one works with the new certificate: the old certificate stops working once the server has answered, so that connection is the only way back in until the new one works."
-msgstr "Cambia il certificato di un client con uno che ha già emesso una tua autorità. Il programma ha il nuovo file prima di cominciare, quindi non deve leggerlo dal server, e chiude la vecchia connessione solo quando un'altra funziona con il nuovo certificato: il vecchio certificato smette di funzionare dopo che il server ha risposto, quindi quella connessione è l'unico modo di rientrare finché quello nuovo non funziona."
+msgstr "Cambia il certificato di un client con uno che ha già emesso una tua autorità. Il programma ha il nuovo file prima di cominciare, quindi non ha bisogno di leggerlo dal server, e chiude la vecchia connessione solo quando un'altra funziona con il nuovo certificato: il vecchio certificato smette di funzionare dopo che il server ha risposto, quindi quella connessione è l'unico modo di rientrare finché quello nuovo non funziona."
 
 #: docs/python/operations/re-provision.md
 msgid "Save the names of the new files where the program reads them, so that the next start uses them."
@@ -9535,7 +9535,7 @@ msgstr "`correlation_value` è arrivato con il [`Pending`](1) della richiesta."
 
 #: docs/python/operations/process.md
 msgid "Finishes everything that is waiting, before a maintenance stop for example. *Query Asynchronous Requests* says what there is, so the program does not need to have kept anything."
-msgstr "Finisce tutto ciò che è in attesa, per esempio prima di un arresto per manutenzione. *Query Asynchronous Requests* dice cosa c'è, quindi il programma non deve aver conservato nulla."
+msgstr "Finisce tutto ciò che è in attesa, per esempio prima di un arresto per manutenzione. *Query Asynchronous Requests* dice cosa c'è, quindi il programma non ha bisogno di aver conservato nulla."
 
 #: docs/python/operations/process.md
 msgid "After a *Process* the server finishes the request before it answers the *Poll*, so the whole list can take a long time: use a client with longer [time limits](1)."
@@ -10063,7 +10063,7 @@ msgstr "Riporta una chiave dall'archivio e la legge."
 
 #: docs/go/operations/recover.md
 msgid "For an archive that takes minutes: the request lets the server answer later, and the program asks from time to time. The connection is free meanwhile, and no timeout has to be raised."
-msgstr "Per un archivio che impiega minuti: la richiesta permette al server di rispondere più tardi, e il programma chiede di tanto in tanto. Nel frattempo la connessione è libera, e non si deve aumentare nessun timeout."
+msgstr "Per un archivio che impiega minuti: la richiesta permette al server di rispondere più tardi, e il programma chiede di tanto in tanto. Nel frattempo la connessione è libera, e non serve aumentare nessun timeout."
 
 #: docs/go/operations/recover.md
 msgid "Give it a context with a deadline (`context.WithTimeout`): it bounds the whole wait."
@@ -10307,7 +10307,7 @@ msgstr "Un HMAC-SHA256 di alcuni dati."
 
 #: docs/go/operations/mac.md
 msgid "The code of a stream, whose length is not known and that does not have to fit in memory. It is sent in parts, and the code comes with the last answer."
-msgstr "Il codice di uno stream, di cui non si conosce la lunghezza e che non deve stare in memoria. Si invia in parti, e il codice arriva con l'ultima risposta."
+msgstr "Il codice di uno stream, di cui non si conosce la lunghezza e che non ha bisogno di stare in memoria. Si invia in parti, e il codice arriva con l'ultima risposta."
 
 #: docs/go/operations/mac.md
 msgid "Not every server takes data in parts: PQCToday KMIP 0.17.0 does not."
