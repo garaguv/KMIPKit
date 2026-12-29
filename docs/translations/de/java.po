@@ -1919,7 +1919,7 @@ msgstr ""
 
 #: docs/java/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active."
-msgstr ""
+msgstr "Der Wrapping-Schlüssel braucht `CryptographicUsageMask.WRAP_KEY` und muss aktiv sein."
 
 #: docs/java/keys.md
 msgid "**In.** *Register* stores an object the program has. `Structures` builds the objects most programs register around a *Key Block* in the clear, and `register` reads the *Object Type* from the object:"
@@ -1987,7 +1987,7 @@ msgstr "Programm: [`Encrypt.java`](1)."
 
 #: docs/java/cryptography.md
 msgid "**Say the parameters.** Without `.parameters(...)` the server uses those stored with the key, or its own defaults, which differ between servers. Saying them in each request gives the same result on every server."
-msgstr ""
+msgstr "**Geben Sie die Parameter an.** Ohne `.parameters(...)` verwendet der Server die mit dem Schlüssel gespeicherten oder seine eigenen Voreinstellungen, die sich zwischen Servern unterscheiden. Sie in jeder Anfrage anzugeben ergibt auf jedem Server dasselbe Ergebnis."
 
 #: docs/java/cryptography.md
 msgid "**A field the server did not send is null.** `encrypted.ivCounterNonce()` is null for a mode without an IV, `authenticatedEncryptionTag()` for one that does not authenticate."
@@ -2047,11 +2047,11 @@ msgstr ""
 
 #: docs/java/errors.md
 msgid "**`KmipServerException`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`SERVER`), it is doing it later (`PENDING`), or it skipped it in a batch (`NOT_PERFORMED`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
-msgstr ""
+msgstr "**`KmipServerException`**: Der Server hat in KMIP geantwortet, und seine Antwort ist kein Erfolg. Er hat abgelehnt oder ist gescheitert (`SERVER`), er erledigt es später (`PENDING`), oder er hat es in einem Batch übersprungen (`NOT_PERFORMED`). Die Meldung beginnt mit `KMIP server: ` und nennt die Operation, den Grund und die eigenen Worte des Servers."
 
 #: docs/java/errors.md
 msgid "**`KmipLibraryException`**: there is no KMIP answer to act on. Every other kind: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request. The message starts with `KMIPKit: `."
-msgstr ""
+msgstr "**`KmipLibraryException`**: Es gibt keine KMIP-Antwort, mit der sich etwas anfangen ließe. Jede andere Art: eine Einstellung, das Netzwerk, TLS, ein Timeout, eine Antwort, die kein gültiges KMIP ist, der Pool, die eigene Ablehnung einer Anfrage durch die Bibliothek. Die Meldung beginnt mit `KMIPKit: `."
 
 #: docs/java/errors.md
 msgid "`catch (KmipException error)` still catches both, and `error.origin()` says which it is as a value, `Origin.SERVER` or `Origin.LIBRARY`, for a program that holds an exception instead of catching it (the one of a batch, the cause of a `CompletionException`). `new KmipException(kind, message)`, for a test double, keeps working: its origin is that of its kind. Which kind comes from where is the same in every language ([where an error comes from](1))."
@@ -2171,7 +2171,7 @@ msgstr ""
 
 #: docs/java/errors.md
 msgid "Every connection of the pool was in use for as long as `poolWait` allows."
-msgstr ""
+msgstr "Jede Verbindung des Pools war so lange in Verwendung, wie `poolWait` erlaubt."
 
 #: docs/java/errors.md
 msgid "`listener.accept()` or `listener.incoming()` on a listener that was closed (`listener.close()`), before or while it waited. Not a failure: the end of accepting."

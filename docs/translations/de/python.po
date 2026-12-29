@@ -2087,7 +2087,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this function, from [`config_secret.py`](2):"
-msgstr ""
+msgstr "Ein Passwort oder Token, das im KMS liegt und beim Start des Programms gelesen wird: Die Konfiguration enthält seinen Namen (`name=database-password`) oder seinen Unique Identifier. Welchen Regeln es folgt und wie ein Geheimnis geändert wird, steht in [Geheimnisse in der Konfiguration eines Programms](1). Die Funktion nimmt *Secret Data* an und kein anderes Objekt dieser Seite, und sie akzeptiert eines, dessen *State* das KMS nicht angibt. Kopieren Sie diese Funktion, aus [`config_secret.py`](2):"
 
 #: docs/python/keys.md
 msgid "It gives a `str`, which any library of settings takes:"
