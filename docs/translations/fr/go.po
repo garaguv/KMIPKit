@@ -2323,7 +2323,7 @@ msgstr "Méthode de `*Error`"
 
 #: docs/go/errors.md
 msgid "`OriginServer` or `OriginLibrary` ([above](1))."
-msgstr ""
+msgstr "`OriginServer` ou `OriginLibrary` ([ci-dessus](1))."
 
 #: docs/go/errors.md
 msgid "The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is; `\"\"` if there is nothing to add. Never a secret."
@@ -2415,11 +2415,11 @@ msgstr "Toutes les connexions du pool ont été occupées aussi longtemps que le
 
 #: docs/go/errors.md
 msgid "`listener.Accept()` or `listener.Incoming()` on a listener that was closed (`listener.Close()`), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "`listener.Accept()` ou `listener.Incoming()` sur un listener qui a été fermé (`listener.Close()`), avant ou pendant son attente. Pas un échec : la fin de l'acceptation."
 
 #: docs/go/errors.md
 msgid "The request hook (`Options.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "Le hook de requêtes (`Options.RequestHook`) a refusé la requête, ou en a rendu une qui change ce que le programme a écrit ; sa raison est dans le message ([vérifier les requêtes](1))."
 
 #: docs/go/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From `OpenBlindIndex`, also what is not a key that `NewBlindIndexKey` gave. From 1.1.0 on."
@@ -2511,7 +2511,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "A signature or MAC that does not verify: the call succeeds with `ValidityIndicator` equal to `kmipkit.ValidityIndicatorInvalid` ([cryptography](1))."
-msgstr ""
+msgstr "Une signature ou un MAC qui ne se vérifie pas : l'appel réussit avec `ValidityIndicator` à `kmipkit.ValidityIndicatorInvalid` ([cryptographie](1))."
 
 #: docs/go/errors.md
 msgid "*Locate* that finds nothing: an empty `UniqueIdentifiers`."
