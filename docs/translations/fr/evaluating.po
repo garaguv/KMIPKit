@@ -1399,123 +1399,123 @@ msgstr "**Ce qu'il n'y a pas :** du support payant, un contrat de support, des 
 
 #: docs/evaluating/governance.md
 msgid "If your policy requires a supplier with a contract behind a dependency, this project does not meet it today."
-msgstr ""
+msgstr "Si votre politique exige un fournisseur avec un contrat derrière une dépendance, ce projet n'y répond pas aujourd'hui."
 
 #: docs/evaluating/governance.md
 msgid "Which servers it is known to work with"
-msgstr ""
+msgstr "Avec quels serveurs on sait qu'elle fonctionne"
 
 #: docs/evaluating/governance.md
 msgid "Three: Cosmian KMS 5.30.0 (KMIP 2.0 and 2.1, TTLV and JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 and 3.0, TTLV) and the PQCToday KMIP server 0.17.0, a laboratory server (KMIP 3.0, TTLV), with every difference found written down ([interop](1)). Against any other server the library does what the standard says, and that server has not been tried. The program that did the verification is in the repository so that you can run it against yours before deciding: one command, a report ([`verifications/`](2))."
-msgstr ""
+msgstr "Trois : Cosmian KMS 5.30.0 (KMIP 2.0 et 2.1, TTLV et JSON), Utimaco ESKM 8.54.9 (KMIP 2.0, 2.1 et 3.0, TTLV) et le serveur PQCToday KMIP 0.17.0, un serveur de laboratoire (KMIP 3.0, TTLV), avec chaque différence trouvée mise par écrit ([interop](1)). Avec tout autre serveur, la bibliothèque fait ce que dit le standard, et ce serveur n'a pas été essayé. Le programme qui a fait la vérification est dans le dépôt pour que vous puissiez le lancer avec le vôtre avant de décider : une commande, un rapport ([`verifications/`](2))."
 
 #: docs/evaluating/governance.md
 msgid "Privacy and telemetry"
-msgstr ""
+msgstr "Vie privée et télémétrie"
 
 #: docs/evaluating/governance.md
 msgid "**No telemetry.** The library collects nothing and reports nothing, to the project or to anyone."
-msgstr ""
+msgstr "**Aucune télémétrie.** La bibliothèque ne collecte rien et ne rapporte rien, ni au projet ni à personne."
 
 #: docs/evaluating/governance.md
 msgid "**Network.** It opens connections to the host and port the program gives it, and to nothing else. It listens only if the program starts a listener, on the address the program gives. It makes no other request: no update check, no download."
-msgstr ""
+msgstr "**Réseau.** Elle ouvre des connexions vers l'hôte et le port que le programme lui donne, et vers rien d'autre. Elle n'écoute que si le programme démarre un listener, sur l'adresse que le programme donne. Elle ne fait aucune autre requête : pas de recherche de mise à jour, pas de téléchargement."
 
 #: docs/evaluating/governance.md
 msgid "**Files.** It reads and writes only files the program names: it reads the certificate, key and PKCS#12 files, and the [profiles](1) it is told to load (OpenSSL reads the system's authorities, if it is given no others); it reads and writes the files that [envelope encryption](2) seals, opens or rewraps (each result is written first in a temporary file beside it), and the journal of a [move of keys between servers](3). It also writes the file `KMIPKIT_LOG_FILE` names for its logs, if they are turned on, and, when a program runs [the probe](4), its ledger where the program says (its command writes the profile and the report too, in `--out`)."
-msgstr ""
+msgstr "**Fichiers.** Elle ne lit et n'écrit que les fichiers que le programme nomme : elle lit les fichiers de certificat, de clé et PKCS#12, et les [profils](1) qu'on lui dit de charger (OpenSSL lit les autorités du système, si on ne lui en donne pas d'autres) ; elle lit et écrit les fichiers que le [chiffrement d'enveloppe](2) scelle, ouvre ou réenveloppe (chaque résultat est d'abord écrit dans un fichier temporaire à côté), et le journal d'un [transfert de clés entre serveurs](3). Elle écrit aussi le fichier que nomme `KMIPKIT_LOG_FILE` pour ses logs, s'ils sont activés, et, quand un programme lance [la sonde](4), son registre là où le programme le dit (sa commande écrit aussi le profil et le rapport, dans `--out`)."
 
 #: docs/evaluating/governance.md
 msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
-msgstr ""
+msgstr "**Environnement.** La bibliothèque Rust ne lit d'elle-même aucune variable d'environnement. La bibliothèque C, et chaque langage à travers elle, lit `KMIPKIT_LOG` et `KMIPKIT_LOG_FILE`, qui activent ses logs ; la commande de la sonde lit ses options dans `KMIPKIT_PROBE_*`. Les bindings lisent ce qu'ils documentent pour trouver la bibliothèque native (par exemple `KMIPKIT_LIBRARY` en Python)."
 
 #: docs/evaluating/governance.md
 msgid "**Logs.** Off by default; turned on by the program or by `KMIPKIT_LOG`, they go to the program's logger, the standard error or a file, never over the network, and carry no key, password or data ([diagnostics](1)). What it gives a program to log hides key material ([security](2))."
-msgstr ""
+msgstr "**Logs.** Désactivés par défaut ; activés par le programme ou par `KMIPKIT_LOG`, ils vont au logger du programme, à la sortie d'erreur standard ou à un fichier, jamais par le réseau, et ne portent ni clé, ni mot de passe, ni donnée ([diagnostic](1)). Ce qu'elle donne à un programme pour ses logs cache le matériel de clé ([sécurité](2))."
 
 #: docs/evaluating/governance.md
 msgid "These can be checked in the source: all network access of the Rust library is in `crates/kmipkit/src/transport/`, and so is the reading of certificates and keys; the other files are in `profiles/loaded.rs`, `envelope.rs` and `transfer.rs` of `crates/kmipkit/src/`. The C library adds the file of the logs (`crates/kmipkit-probe/src/logs/`, which it shares) and the files of the probe (`crates/kmipkit-probe/src/`)."
-msgstr ""
+msgstr "Tout cela peut se vérifier dans les sources : tout l'accès au réseau de la bibliothèque Rust est dans `crates/kmipkit/src/transport/`, de même que la lecture des certificats et des clés ; les autres fichiers sont dans `profiles/loaded.rs`, `envelope.rs` et `transfer.rs` de `crates/kmipkit/src/`. La bibliothèque C ajoute le fichier des logs (`crates/kmipkit-probe/src/logs/`, qu'elle partage) et les fichiers de la sonde (`crates/kmipkit-probe/src/`)."
 
 #: docs/evaluating/governance.md
 msgid "The verification programs are different by purpose: they talk to the server you point them at and write a report in the directory you choose."
-msgstr ""
+msgstr "Les programmes de vérification sont différents par leur but : ils parlent au serveur que vous leur indiquez et écrivent un rapport dans le répertoire que vous choisissez."
 
 #: docs/performance.md
 msgid "Performance"
-msgstr ""
+msgstr "Performances"
 
 #: docs/performance.md
 msgid "How fast KMIPKit is, and where the time of a call goes: in the library, in TLS and the network, or in the server. Everything here was measured with `kmipkit-bench` (`crates/kmipkit-bench`), which anyone can run again ([below](1))."
-msgstr ""
+msgstr "À quelle vitesse va KMIPKit, et où passe le temps d'un appel : dans la bibliothèque, dans TLS et le réseau, ou dans le serveur. Tout ce qui est ici a été mesuré avec `kmipkit-bench` (`crates/kmipkit-bench`), que chacun peut relancer ([ci-dessous](1))."
 
 #: docs/performance.md
 msgid "**Measured on 2026-12-12 on two small machines of AWS** (us-east-1, one availability zone): the client a `c7i-flex.large` and the server a `m7i-flex.large`, 2 virtual processors each (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 built in release. Two runs gave the same numbers within a few percent. With 2 processors on each side, the rows with many connections at once show the limit of the machines, not of the library; [run it](1) on bigger ones to see more."
-msgstr ""
+msgstr "**Mesuré le 2026-12-12 sur deux petites machines d'AWS** (us-east-1, une seule zone de disponibilité) : le client une `c7i-flex.large` et le serveur une `m7i-flex.large`, 2 processeurs virtuels chacune (Intel Xeon Platinum 8488C), Ubuntu 24.04, KMIPKit 0.3.0 compilée en mode release. Deux exécutions ont donné les mêmes nombres à quelques pour cent près. Avec 2 processeurs de chaque côté, les lignes à beaucoup de connexions simultanées montrent la limite des machines, pas celle de la bibliothèque ; [lancez-le](1) sur de plus grandes pour en voir davantage."
 
 #: docs/performance.md
 msgid "Three ways of measuring"
-msgstr ""
+msgstr "Trois façons de mesurer"
 
 #: docs/performance.md
 msgid "A call to a KMS takes the time of the library, of TLS and the network, and of the server. To tell them apart, the same calls are measured three ways:"
-msgstr ""
+msgstr "Un appel à un KMS prend le temps de la bibliothèque, de TLS et du réseau, et du serveur. Pour les distinguer, les mêmes appels sont mesurés de trois façons :"
 
 #: docs/performance.md
 msgid "What answers"
-msgstr ""
+msgstr "Ce qui répond"
 
 #: docs/performance.md
 msgid "What is measured"
-msgstr ""
+msgstr "Ce qui est mesuré"
 
 #: docs/performance.md
 msgid "**Without a network**"
-msgstr ""
+msgstr "**Sans réseau**"
 
 #: docs/performance.md
 msgid "A server in the same process, which answers at once from a cache"
-msgstr ""
+msgstr "Un serveur dans le même processus, qui répond immédiatement depuis un cache"
 
 #: docs/performance.md
 msgid "The library alone: building the request, writing it, reading the response, checking it"
-msgstr ""
+msgstr "La bibliothèque seule : construire la requête, l'écrire, lire la réponse, la vérifier"
 
 #: docs/performance.md
 msgid "**An instant server**"
-msgstr ""
+msgstr "**Un serveur instantané**"
 
 #: docs/performance.md
 msgid "`kmipkit-bench`'s own server, over TLS, on the other machine, which answers at once from a cache"
-msgstr ""
+msgstr "Le serveur propre à `kmipkit-bench`, sur TLS, sur l'autre machine, qui répond immédiatement depuis un cache"
 
 #: docs/performance.md
 msgid "The library, TLS and the network: everything but a key manager"
-msgstr ""
+msgstr "La bibliothèque, TLS et le réseau : tout sauf un gestionnaire de clés"
 
 #: docs/performance.md
 msgid "**A real KMS**"
-msgstr ""
+msgstr "**Un vrai KMS**"
 
 #: docs/performance.md
 msgid "Cosmian KMS 5.30.0, in Docker on the other machine (SQLite)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, dans Docker sur l'autre machine (SQLite)"
 
 #: docs/performance.md
 msgid "What an application sees"
-msgstr ""
+msgstr "Ce que voit une application"
 
 #: docs/performance.md
 msgid "Each scenario warms up for a second, not counted, and is then measured for five. The times are of one call, from the moment the application makes it to the moment it has the typed response: the median (p50) and the 99th percentile."
-msgstr ""
+msgstr "Chaque scénario s'échauffe pendant une seconde, qui ne compte pas, puis est mesuré pendant cinq. Les temps sont ceux d'un appel, du moment où l'application le fait au moment où elle a la réponse typée : la médiane (p50) et le 99e centile."
 
 #: docs/performance.md
 msgid "In short"
-msgstr ""
+msgstr "En bref"
 
 #: docs/performance.md
 msgid "The library's own time for a *Get* of a key"
-msgstr ""
+msgstr "Le temps propre à la bibliothèque pour un *Get* d'une clé"
 
 #: docs/performance.md
 msgid "**3.3 µs**"
@@ -1523,59 +1523,59 @@ msgstr "**3.3 µs**"
 
 #: docs/performance.md
 msgid "*Get* from Cosmian KMS, one connection, one request after another"
-msgstr ""
+msgstr "*Get* de Cosmian KMS, une connexion, une requête après l'autre"
 
 #: docs/performance.md
 msgid "**3,300 per second**, p50 284 µs, p99 613 µs"
-msgstr ""
+msgstr "**3,300 par seconde**, p50 284 µs, p99 613 µs"
 
 #: docs/performance.md
 msgid "The same from the instant server: the library, TLS and the network"
-msgstr ""
+msgstr "La même chose du serveur instantané : la bibliothèque, TLS et le réseau"
 
 #: docs/performance.md
 msgid "**7,750 per second**, p50 120 µs, p99 359 µs"
-msgstr ""
+msgstr "**7,750 par seconde**, p50 120 µs, p99 359 µs"
 
 #: docs/performance.md
 msgid "From the instant server, in batches of 100"
-msgstr ""
+msgstr "Du serveur instantané, par lots de 100"
 
 #: docs/performance.md
 msgid "**207,000 *Get* per second**"
-msgstr ""
+msgstr "**207,000 *Get* par seconde**"
 
 #: docs/performance.md
 msgid "From the instant server, 64 connections at once"
-msgstr ""
+msgstr "Du serveur instantané, 64 connexions simultanées"
 
 #: docs/performance.md
 msgid "**91,000 *Get* per second** (the client's 2 processors are the limit)"
-msgstr ""
+msgstr "**91,000 *Get* par seconde** (les 2 processeurs du client sont la limite)"
 
 #: docs/performance.md
 msgid "A new TLS connection for every request"
-msgstr ""
+msgstr "Une nouvelle connexion TLS pour chaque requête"
 
 #: docs/performance.md
 msgid "2.4 ms each, against 120 µs on an open one"
-msgstr ""
+msgstr "2.4 ms chacune, contre 120 µs sur une connexion ouverte"
 
 #: docs/performance.md
 msgid "**The library is about 1% of a call to Cosmian KMS** (3.3 of 284 µs). The network and TLS take about 117 µs of it, and the server the rest."
-msgstr ""
+msgstr "**La bibliothèque représente environ 1% d'un appel à Cosmian KMS** (3.3 sur 284 µs). Le réseau et TLS en prennent environ 117 µs, et le serveur le reste."
 
 #: docs/performance.md
 msgid "Where the time goes"
-msgstr ""
+msgstr "Où passe le temps"
 
 #: docs/performance.md
 msgid "Call, without a network"
-msgstr ""
+msgstr "Appel, sans réseau"
 
 #: docs/performance.md
 msgid "*Get* of an AES-256 key"
-msgstr ""
+msgstr "*Get* d'une clé AES-256"
 
 #: docs/performance.md
 msgid "3.3 µs"
@@ -1583,7 +1583,7 @@ msgstr "3.3 µs"
 
 #: docs/performance.md
 msgid "*Create* of an AES-256 key"
-msgstr ""
+msgstr "*Create* d'une clé AES-256"
 
 #: docs/performance.md
 msgid "2.6 µs"
@@ -1591,7 +1591,7 @@ msgstr "2.6 µs"
 
 #: docs/performance.md
 msgid "*Encrypt* of 1 KiB"
-msgstr ""
+msgstr "*Encrypt* de 1 KiB"
 
 #: docs/performance.md
 msgid "4.1 µs"
@@ -1599,7 +1599,7 @@ msgstr "4.1 µs"
 
 #: docs/performance.md
 msgid "*Encrypt* of 64 KiB"
-msgstr ""
+msgstr "*Encrypt* de 64 KiB"
 
 #: docs/performance.md
 msgid "127 µs"
@@ -1607,39 +1607,39 @@ msgstr "127 µs"
 
 #: docs/performance.md
 msgid "A batch of 100 *Get*"
-msgstr ""
+msgstr "Un lot de 100 *Get*"
 
 #: docs/performance.md
 msgid "298 µs (3.0 µs each)"
-msgstr ""
+msgstr "298 µs (3.0 µs chacun)"
 
 #: docs/performance.md
 msgid "Most of a call is writing and reading the message. In TTLV, the encoding of KMIP, a *Get* response of 280 bytes is read in 0.6 µs; the rest of the 3.3 µs is building the typed request and response and checking them (identifiers, versions, the attributes of the answer)."
-msgstr ""
+msgstr "L'essentiel d'un appel est l'écriture et la lecture du message. En TTLV, l'encodage de KMIP, une réponse de *Get* de 280 octets se lit en 0.6 µs ; le reste des 3.3 µs est la construction de la requête et de la réponse typées et leur vérification (identifiants, versions, attributs de la réponse)."
 
 #: docs/performance.md
 msgid "The 64 KiB of *Encrypt* are copied a few times (into the request, the message, the response): about 125 µs, which a real server's encryption and network outweigh."
-msgstr ""
+msgstr "Les 64 KiB d'*Encrypt* sont copiés quelques fois (dans la requête, le message, la réponse) : environ 125 µs, que le chiffrement et le réseau d'un vrai serveur dépassent largement."
 
 #: docs/performance.md
 msgid "The transport and the encoding"
-msgstr ""
+msgstr "Le transport et l'encodage"
 
 #: docs/performance.md
 msgid "*Get*, one connection"
-msgstr ""
+msgstr "*Get*, une connexion"
 
 #: docs/performance.md
 msgid "Instant server, p50"
-msgstr ""
+msgstr "Serveur instantané, p50"
 
 #: docs/performance.md
 msgid "Cosmian KMS, p50"
-msgstr ""
+msgstr "Cosmian KMS, p50"
 
 #: docs/performance.md
 msgid "Cosmian KMS, per second"
-msgstr ""
+msgstr "Cosmian KMS, par seconde"
 
 #: docs/performance.md
 msgid "120 µs"
@@ -1651,7 +1651,7 @@ msgstr "294 µs"
 
 #: docs/performance.md
 msgid "TTLV over HTTPS"
-msgstr ""
+msgstr "TTLV sur HTTPS"
 
 #: docs/performance.md
 msgid "146 µs"
@@ -1663,7 +1663,7 @@ msgstr "327 µs"
 
 #: docs/performance.md
 msgid "JSON over HTTPS"
-msgstr ""
+msgstr "JSON sur HTTPS"
 
 #: docs/performance.md
 msgid "150 µs"
@@ -1675,7 +1675,7 @@ msgstr "397 µs"
 
 #: docs/performance.md
 msgid "XML over HTTPS"
-msgstr ""
+msgstr "XML sur HTTPS"
 
 #: docs/performance.md
 msgid "148 µs"
@@ -1683,31 +1683,31 @@ msgstr "148 µs"
 
 #: docs/performance.md
 msgid "(Cosmian has no XML)"
-msgstr ""
+msgstr "(Cosmian n'a pas XML)"
 
 #: docs/performance.md
 msgid "HTTPS adds its headers, about 25 µs over the network. On the client, JSON and XML cost about 20 µs more than TTLV for a *Get*: a text is longer and is parsed, and every name in it is looked up (the *Get* response is read in 12 µs from JSON, against 0.6 µs from TTLV). Against Cosmian KMS, JSON adds 70 µs, most of it the server's. Byte strings (keys, data) are written as hexadecimal: twice the size, and 64 KiB of data takes 0.1 to 0.3 ms to write, and as much to read."
-msgstr ""
+msgstr "HTTPS ajoute ses en-têtes, environ 25 µs sur le réseau. Sur le client, JSON et XML coûtent environ 20 µs de plus que TTLV pour un *Get* : un texte est plus long et doit être analysé, et chaque nom qu'il contient est recherché (la réponse de *Get* se lit en 12 µs depuis JSON, contre 0.6 µs depuis TTLV). Avec Cosmian KMS, JSON ajoute 70 µs, dont la plus grande partie est celle du serveur. Les chaînes d'octets (clés, données) s'écrivent en hexadécimal : le double de la taille, et 64 KiB de données prennent de 0.1 à 0.3 ms à écrire, et autant à lire."
 
 #: docs/performance.md
 msgid "**TTLV over TLS is the fastest. Use JSON or XML when the server needs them.**"
-msgstr ""
+msgstr "**TTLV sur TLS est le plus rapide. Utilisez JSON ou XML quand le serveur en a besoin.**"
 
 #: docs/performance.md
 msgid "A [profile](1) costs nothing that can be told from the noise: with the profile of Cosmian KMS 5.30.0 a *Get* takes the same time against the instant server, over every transport, and against Cosmian KMS within 5%, either way."
-msgstr ""
+msgstr "Un [profil](1) ne coûte rien qui puisse se distinguer du bruit : avec le profil de Cosmian KMS 5.30.0, un *Get* prend le même temps avec le serveur instantané, sur tous les transports, et avec Cosmian KMS à 5% près, dans un sens ou dans l'autre."
 
 #: docs/performance.md
 msgid "*Get*, TTLV over TLS"
-msgstr ""
+msgstr "*Get*, TTLV sur TLS"
 
 #: docs/performance.md
 msgid "Per second"
-msgstr ""
+msgstr "Par seconde"
 
 #: docs/performance.md
 msgid "The connection kept open (the default)"
-msgstr ""
+msgstr "La connexion gardée ouverte (la valeur par défaut)"
 
 #: docs/performance.md
 msgid "116 µs"
@@ -1719,7 +1719,7 @@ msgstr "287 µs"
 
 #: docs/performance.md
 msgid "A new connection for each request (`Connection::PerRequest`)"
-msgstr ""
+msgstr "Une nouvelle connexion pour chaque requête (`Connection::PerRequest`)"
 
 #: docs/performance.md
 msgid "2.37 ms"
@@ -1731,23 +1731,23 @@ msgstr "2.51 ms"
 
 #: docs/performance.md
 msgid "A new connection costs a TCP connection and a TLS handshake, two more round trips and the server's and client's cryptography. OpenSSL's context (the authorities, the client's certificate and key) is made once, on a client's first connection, and kept: until 2026-12-12 it was made again for each connection, reading the system's authorities each time, which cost about 3 ms more. **Keep the connection open** (the default), or use a pool; open one per request only when the network or the server does not keep idle connections."
-msgstr ""
+msgstr "Une nouvelle connexion coûte une connexion TCP et une négociation TLS, deux allers-retours de plus et la cryptographie du serveur et du client. Le contexte d'OpenSSL (les autorités, le certificat et la clé du client) est construit une seule fois, à la première connexion d'un client, et gardé : jusqu'au 2026-12-12, il était reconstruit à chaque connexion, en lisant à chaque fois les autorités du système, ce qui coûtait environ 3 ms de plus. **Gardez la connexion ouverte** (la valeur par défaut), ou utilisez un pool ; n'en ouvrez une par requête que quand le réseau ou le serveur ne garde pas les connexions inactives."
 
 #: docs/performance.md
 msgid "Instant server, time of the message"
-msgstr ""
+msgstr "Serveur instantané, temps du message"
 
 #: docs/performance.md
 msgid "*Get* per second"
-msgstr ""
+msgstr "*Get* par seconde"
 
 #: docs/performance.md
 msgid "Cosmian KMS, time of the message"
-msgstr ""
+msgstr "Cosmian KMS, temps du message"
 
 #: docs/performance.md
 msgid "1 per message"
-msgstr ""
+msgstr "1 par message"
 
 #: docs/performance.md
 msgid "125 µs"
@@ -1759,7 +1759,7 @@ msgstr "295 µs"
 
 #: docs/performance.md
 msgid "10 per message"
-msgstr ""
+msgstr "10 par message"
 
 #: docs/performance.md
 msgid "151 µs"
@@ -1771,7 +1771,7 @@ msgstr "1.06 ms"
 
 #: docs/performance.md
 msgid "100 per message"
-msgstr ""
+msgstr "100 par message"
 
 #: docs/performance.md
 msgid "465 µs"
@@ -1783,19 +1783,19 @@ msgstr "8.49 ms"
 
 #: docs/performance.md
 msgid "A batch pays the round trip once. **When an application has many requests ready at once, a batch is the cheapest way to send them**: Batches in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8). How much it gains then depends on the server: Cosmian KMS takes about 85 µs for each *Get* of a batch, so beyond 10 its batches gain little."
-msgstr ""
+msgstr "Un lot paie l'aller-retour une seule fois. **Quand une application a beaucoup de requêtes prêtes à la fois, un lot est la façon la moins chère de les envoyer** : les lots en [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) et [Node.js](8). Ce qu'on y gagne dépend ensuite du serveur : Cosmian KMS prend environ 85 µs pour chaque *Get* d'un lot, donc au-delà de 10 ses lots gagnent peu."
 
 #: docs/performance.md
 msgid "Concurrency"
-msgstr ""
+msgstr "Concurrence"
 
 #: docs/performance.md
 msgid "At once"
-msgstr ""
+msgstr "Simultanées"
 
 #: docs/performance.md
 msgid "Instant server, per second"
-msgstr ""
+msgstr "Serveur instantané, par seconde"
 
 #: docs/performance.md
 msgid "p50"
@@ -1807,7 +1807,7 @@ msgstr "p99"
 
 #: docs/performance.md
 msgid "Synchronous pool, threads"
-msgstr ""
+msgstr "Pool synchrone, threads"
 
 #: docs/performance.md
 msgid "118 µs"
@@ -1875,7 +1875,7 @@ msgstr "40.3 ms"
 
 #: docs/performance.md
 msgid "Asynchronous pool, tokio tasks"
-msgstr ""
+msgstr "Pool asynchrone, tâches tokio"
 
 #: docs/performance.md
 msgid "356 µs"
@@ -1931,171 +1931,171 @@ msgstr "43.2 ms"
 
 #: docs/performance.md
 msgid "Each worker has a connection of its own. Against the instant server, throughput grows with the connections until the client's 2 processors are busy, at about 90,000 per second. Cosmian KMS, on its 2 processors, gives about 6,600 per second from 4 connections on: past that, more connections only make each call wait longer. **The synchronous and the asynchronous pool do the same**, within a few percent."
-msgstr ""
+msgstr "Chaque travailleur a sa propre connexion. Avec le serveur instantané, le débit croît avec les connexions jusqu'à ce que les 2 processeurs du client soient occupés, vers 90,000 par seconde. Cosmian KMS, sur ses 2 processeurs, donne environ 6,600 par seconde à partir de 4 connexions : au-delà, plus de connexions font seulement attendre chaque appel plus longtemps. **Le pool synchrone et le pool asynchrone font la même chose**, à quelques pour cent près."
 
 #: docs/performance.md
 msgid "[Envelope encryption](1) of a value of 100 bytes, on one connection, with one call to the KMS for each value, and with the [data keys kept](2) (`reuse_data_key` of 1000 messages, `cache_data_keys`):"
-msgstr ""
+msgstr "[Chiffrement d'enveloppe](1) d'une valeur de 100 octets, sur une connexion, avec un appel au KMS pour chaque valeur, et avec les [clés de données gardées](2) (`reuse_data_key` de 1000 messages, `cache_data_keys`) :"
 
 #: docs/performance.md
 msgid "A data key each"
-msgstr ""
+msgstr "Une clé de données chacune"
 
 #: docs/performance.md
 msgid "Data keys kept"
-msgstr ""
+msgstr "Clés de données gardées"
 
 #: docs/performance.md
 msgid "Calls to the KMS with them kept"
-msgstr ""
+msgstr "Appels au KMS quand elles sont gardées"
 
 #: docs/performance.md
 msgid "Seal"
-msgstr ""
+msgstr "Sceller"
 
 #: docs/performance.md
 msgid "84 µs, 10,900 per second"
-msgstr ""
+msgstr "84 µs, 10,900 par seconde"
 
 #: docs/performance.md
 msgid "13 µs, 71,200 per second"
-msgstr ""
+msgstr "13 µs, 71,200 par seconde"
 
 #: docs/performance.md
 msgid "1 *Encrypt* for each 1000 values"
-msgstr ""
+msgstr "1 *Encrypt* pour 1000 valeurs"
 
 #: docs/performance.md
 msgid "Open"
-msgstr ""
+msgstr "Ouvrir"
 
 #: docs/performance.md
 msgid "68 µs, 13,600 per second"
-msgstr ""
+msgstr "68 µs, 13,600 par seconde"
 
 #: docs/performance.md
 msgid "12 µs, 82,500 per second"
-msgstr ""
+msgstr "12 µs, 82,500 par seconde"
 
 #: docs/performance.md
 msgid "1 *Decrypt* for each data key"
-msgstr ""
+msgstr "1 *Decrypt* pour chaque clé de données"
 
 #: docs/performance.md
 msgid "This was measured apart from the rest, on 2026-12-22, on a laptop (Intel Core i7-12700H, WSL 2) against the server of `kmipkit-bench` in the same process: three seconds each, the median time and the values per second of the first of two runs that agreed within 6%. No network and no key manager are in it, so it is the smallest gain there is: what is kept is the 12 µs of the encryption here, and what is saved is a whole call, which to a real KMS takes longer. To measure yours: `kmipkit-bench run --host ... --only Envelope`."
-msgstr ""
+msgstr "Ceci a été mesuré à part du reste, le 2026-12-22, sur un ordinateur portable (Intel Core i7-12700H, WSL 2) avec le serveur de `kmipkit-bench` dans le même processus : trois secondes chacun, le temps médian et les valeurs par seconde de la première de deux exécutions qui s'accordaient à 6% près. Il n'y a là ni réseau ni gestionnaire de clés : c'est donc le plus petit gain possible. Ce qui reste, ce sont ici les 12 µs du chiffrement, et ce qui est économisé est un appel entier, qui prend plus longtemps avec un vrai KMS. Pour mesurer le vôtre : `kmipkit-bench run --host ... --only Envelope`."
 
 #: docs/performance.md
 msgid "Keep connections open, and share them with a pool between threads or tasks: as many connections as the server can serve at once, not more."
-msgstr ""
+msgstr "Gardez les connexions ouvertes, et partagez-les entre threads ou tâches avec un pool : autant de connexions que le serveur peut en servir à la fois, pas plus."
 
 #: docs/performance.md
 msgid "Send requests that are ready together as a batch."
-msgstr ""
+msgstr "Envoyez comme un lot les requêtes qui sont prêtes ensemble."
 
 #: docs/performance.md
 msgid "When sealing or opening many small values with an envelope, let it keep data keys, after reading [what that costs in safety](1)."
-msgstr ""
+msgstr "Quand vous scellez ou ouvrez beaucoup de petites valeurs avec une enveloppe, laissez-la garder des clés de données, après avoir lu [ce que cela coûte en sûreté](1)."
 
 #: docs/performance.md
 msgid "Use TTLV over TLS unless the server needs HTTPS, JSON or XML."
-msgstr ""
+msgstr "Utilisez TTLV sur TLS, sauf si le serveur a besoin de HTTPS, de JSON ou de XML."
 
 #: docs/performance.md
 msgid "A profile can be used freely: it costs nothing measurable."
-msgstr ""
+msgstr "Un profil peut s'utiliser librement : il ne coûte rien de mesurable."
 
 #: docs/performance.md
 msgid "For the shortest latency, the network and the server are what matter: the library's 3 µs is about 1% of a call to a real KMS."
-msgstr ""
+msgstr "Pour la latence la plus courte, ce sont le réseau et le serveur qui comptent : les 3 µs de la bibliothèque sont environ 1% d'un appel à un vrai KMS."
 
 #: docs/performance.md
 msgid "Measuring it yourself"
-msgstr ""
+msgstr "Le mesurer vous-même"
 
 #: docs/performance.md
 msgid "`kmipkit-bench` is in the repository (it is not published):"
-msgstr ""
+msgstr "`kmipkit-bench` est dans le dépôt (il n'est pas publié) :"
 
 #: docs/performance.md
 msgid "measures the library without a network;"
-msgstr ""
+msgstr "mesure la bibliothèque sans réseau ;"
 
 #: docs/performance.md
 msgid "the scenarios against the instant server on the loopback interface; and"
-msgstr ""
+msgstr "les scénarios avec le serveur instantané sur l'interface de bouclage ; et"
 
 #: docs/performance.md
 msgid "the same against a KMS. `--help` lists the options: the window of each scenario, the transports, how many connections at once, the profile. `kmipkit-bench serve DIR` runs the instant server alone, to measure a client on another machine. The report is Markdown, with the machine it ran on."
-msgstr ""
+msgstr "la même chose avec un KMS. `--help` liste les options : la durée de chaque scénario, les transports, combien de connexions simultanées, le profil. `kmipkit-bench serve DIR` lance le serveur instantané seul, pour mesurer un client sur une autre machine. Le rapport est en Markdown, avec la machine sur laquelle il a été fait."
 
 #: docs/performance.md
 msgid "[`crates/kmipkit-bench/cloud/run.sh`](1) does all of it on two machines of a cloud, from yours: it builds there, starts Cosmian KMS and then the instant server on one, on the same ports (5696 and 9998, the only ones the client needs to reach), measures from the other, and brings the reports back."
-msgstr ""
+msgstr "[`crates/kmipkit-bench/cloud/run.sh`](1) fait tout cela sur deux machines d'un cloud, depuis la vôtre : il y compile, démarre Cosmian KMS puis le serveur instantané sur l'une, sur les mêmes ports (5696 et 9998, les seuls que le client a besoin d'atteindre), mesure depuis l'autre, et rapporte les rapports."
 
 #: docs/performance.md
 msgid "The reports"
-msgstr ""
+msgstr "Les rapports"
 
 #: docs/performance.md
 msgid "Report"
-msgstr ""
+msgstr "Rapport"
 
 #: docs/performance.md
 msgid "Measured against"
-msgstr ""
+msgstr "Mesuré avec"
 
 #: docs/performance.md
 msgid "Nothing: the library alone, on the client machine"
-msgstr ""
+msgstr "Rien : la bibliothèque seule, sur la machine du client"
 
 #: docs/performance.md
 msgid "[AWS: the instant server on the same machine](1)"
-msgstr ""
+msgstr "[AWS : le serveur instantané sur la même machine](1)"
 
 #: docs/performance.md
 msgid "The instant server, on the loopback interface of the client machine"
-msgstr ""
+msgstr "Le serveur instantané, sur l'interface de bouclage de la machine du client"
 
 #: docs/performance.md
 msgid "[AWS: the instant server on the other machine](1)"
-msgstr ""
+msgstr "[AWS : le serveur instantané sur l'autre machine](1)"
 
 #: docs/performance.md
 msgid "The instant server, over the network"
-msgstr ""
+msgstr "Le serveur instantané, par le réseau"
 
 #: docs/performance.md
 msgid "Cosmian KMS, over the network"
-msgstr ""
+msgstr "Cosmian KMS, par le réseau"
 
 #: docs/performance.md
 msgid "Nothing: the library alone, on a laptop (WSL 2, 20 logical cores)"
-msgstr ""
+msgstr "Rien : la bibliothèque seule, sur un ordinateur portable (WSL 2, 20 cœurs logiques)"
 
 #: docs/performance.md
 msgid "The instant server, on the same laptop"
-msgstr ""
+msgstr "Le serveur instantané, sur le même ordinateur portable"
 
 #: docs/performance/aws-codec.md
 msgid "KMIPKit performance without a network"
-msgstr ""
+msgstr "Performances de KMIPKit sans réseau"
 
 #: docs/performance/aws-codec.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:35 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**Fichier généré.** Écrit par `kmipkit-bench` (`crates/kmipkit-bench`) le 2026-12-12 09:35 UTC. Relancez-le plutôt que de le modifier."
 
 #: docs/performance/aws-codec.md
 msgid "nothing: a server in the same process"
-msgstr ""
+msgstr "rien : un serveur dans le même processus"
 
 #: docs/performance/aws-codec.md
 msgid "Processor"
-msgstr ""
+msgstr "Processeur"
 
 #: docs/performance/aws-codec.md
 msgid "Intel(R) Xeon(R) Platinum 8488C, 2 logical cores"
-msgstr ""
+msgstr "Intel(R) Xeon(R) Platinum 8488C, 2 cœurs logiques"
 
 #: docs/performance/aws-codec.md
 msgid "3.7 GB"
@@ -2103,43 +2103,43 @@ msgstr "3.7 GB"
 
 #: docs/performance/aws-codec.md
 msgid "Ubuntu 24.04.5 LTS, kernel 7.0.0-1021-aws"
-msgstr ""
+msgstr "Ubuntu 24.04.5 LTS, noyau 7.0.0-1021-aws"
 
 #: docs/performance/aws-codec.md
 msgid "0.3.0, built in release"
-msgstr ""
+msgstr "0.3.0, compilée en mode release"
 
 #: docs/performance/aws-codec.md
 msgid "Each scenario"
-msgstr ""
+msgstr "Chaque scénario"
 
 #: docs/performance/aws-codec.md
 msgid "1000.00 ms of warm-up, not counted, then 5000.00 ms measured"
-msgstr ""
+msgstr "1000.00 ms d'échauffement, non comptées, puis 5000.00 ms mesurées"
 
 #: docs/performance/aws-codec.md
 msgid "To measure it again:"
-msgstr ""
+msgstr "Pour le mesurer de nouveau :"
 
 #: docs/performance/aws-codec.md
 msgid "A call made against a server in the same process, which answers at once from a cache: what is left is the library, from the application's call to its typed response. Then each step of writing a request and of reading a response, on its own."
-msgstr ""
+msgstr "Un appel fait avec un serveur dans le même processus, qui répond immédiatement depuis un cache : ce qui reste est la bibliothèque, de l'appel de l'application à sa réponse typée. Ensuite, chaque étape de l'écriture d'une requête et de la lecture d'une réponse, séparément."
 
 #: docs/performance/aws-codec.md
 msgid "Whole calls"
-msgstr ""
+msgstr "Appels entiers"
 
 #: docs/performance/aws-codec.md
 msgid "Time of one call"
-msgstr ""
+msgstr "Temps d'un appel"
 
 #: docs/performance/aws-codec.md
 msgid "Calls per second, one thread"
-msgstr ""
+msgstr "Appels par seconde, un thread"
 
 #: docs/performance/aws-codec.md
 msgid "Get (AES-256 key)"
-msgstr ""
+msgstr "Get (clé AES-256)"
 
 #: docs/performance/aws-codec.md
 msgid "3.31 µs"
@@ -2147,7 +2147,7 @@ msgstr "3.31 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB"
-msgstr ""
+msgstr "Encrypt 1 KiB"
 
 #: docs/performance/aws-codec.md
 msgid "4.13 µs"
@@ -2155,7 +2155,7 @@ msgstr "4.13 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB"
-msgstr ""
+msgstr "Encrypt 64 KiB"
 
 #: docs/performance/aws-codec.md
 msgid "126.8 µs"
@@ -2163,7 +2163,7 @@ msgstr "126.8 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Create (AES-256 key)"
-msgstr ""
+msgstr "Create (clé AES-256)"
 
 #: docs/performance/aws-codec.md
 msgid "2.63 µs"
@@ -2171,7 +2171,7 @@ msgstr "2.63 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get"
-msgstr ""
+msgstr "Lot de 100 Get"
 
 #: docs/performance/aws-codec.md
 msgid "298.4 µs"
@@ -2179,19 +2179,19 @@ msgstr "298.4 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Steps"
-msgstr ""
+msgstr "Étapes"
 
 #: docs/performance/aws-codec.md
 msgid "TTLV size"
-msgstr ""
+msgstr "Taille en TTLV"
 
 #: docs/performance/aws-codec.md
 msgid "Throughput"
-msgstr ""
+msgstr "Débit"
 
 #: docs/performance/aws-codec.md
 msgid "Get, request"
-msgstr ""
+msgstr "Get, requête"
 
 #: docs/performance/aws-codec.md
 msgid "120 B"
@@ -2199,7 +2199,7 @@ msgstr "120 B"
 
 #: docs/performance/aws-codec.md
 msgid "typed message to tree"
-msgstr ""
+msgstr "message typé vers arbre"
 
 #: docs/performance/aws-codec.md
 msgid "0.20 µs"
@@ -2211,7 +2211,7 @@ msgstr "591 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to TTLV bytes"
-msgstr ""
+msgstr "arbre vers octets TTLV"
 
 #: docs/performance/aws-codec.md
 msgid "0.11 µs"
@@ -2223,7 +2223,7 @@ msgstr "1101 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to JSON text"
-msgstr ""
+msgstr "arbre vers texte JSON"
 
 #: docs/performance/aws-codec.md
 msgid "1.91 µs"
@@ -2235,7 +2235,7 @@ msgstr "63 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to XML text"
-msgstr ""
+msgstr "arbre vers texte XML"
 
 #: docs/performance/aws-codec.md
 msgid "2.30 µs"
@@ -2247,7 +2247,7 @@ msgstr "52 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Get, response"
-msgstr ""
+msgstr "Get, réponse"
 
 #: docs/performance/aws-codec.md
 msgid "280 B"
@@ -2255,7 +2255,7 @@ msgstr "280 B"
 
 #: docs/performance/aws-codec.md
 msgid "TTLV bytes to tree"
-msgstr ""
+msgstr "octets TTLV vers arbre"
 
 #: docs/performance/aws-codec.md
 msgid "0.64 µs"
@@ -2267,7 +2267,7 @@ msgstr "436 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "JSON text to tree"
-msgstr ""
+msgstr "texte JSON vers arbre"
 
 #: docs/performance/aws-codec.md
 msgid "11.9 µs"
@@ -2279,7 +2279,7 @@ msgstr "24 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "XML text to tree"
-msgstr ""
+msgstr "texte XML vers arbre"
 
 #: docs/performance/aws-codec.md
 msgid "10.0 µs"
@@ -2291,7 +2291,7 @@ msgstr "28 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to typed message"
-msgstr ""
+msgstr "arbre vers message typé"
 
 #: docs/performance/aws-codec.md
 msgid "0.45 µs"
@@ -2303,7 +2303,7 @@ msgstr "621 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB, request"
-msgstr ""
+msgstr "Encrypt 1 KiB, requête"
 
 #: docs/performance/aws-codec.md
 msgid "1152 B"
@@ -2343,7 +2343,7 @@ msgstr "152 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB, response"
-msgstr ""
+msgstr "Encrypt 1 KiB, réponse"
 
 #: docs/performance/aws-codec.md
 msgid "1184 B"
@@ -2383,7 +2383,7 @@ msgstr "2431 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB, request"
-msgstr ""
+msgstr "Encrypt 64 KiB, requête"
 
 #: docs/performance/aws-codec.md
 msgid "65664 B"
@@ -2423,7 +2423,7 @@ msgstr "197 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB, response"
-msgstr ""
+msgstr "Encrypt 64 KiB, réponse"
 
 #: docs/performance/aws-codec.md
 msgid "65696 B"
@@ -2455,7 +2455,7 @@ msgstr "4911 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get, request"
-msgstr ""
+msgstr "Lot de 100 Get, requête"
 
 #: docs/performance/aws-codec.md
 msgid "6472 B"
@@ -2495,7 +2495,7 @@ msgstr "58 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get, response"
-msgstr ""
+msgstr "Lot de 100 Get, réponse"
 
 #: docs/performance/aws-codec.md
 msgid "20888 B"
@@ -2535,27 +2535,27 @@ msgstr "420 MB/s"
 
 #: docs/performance/aws-local.md
 msgid "KMIPKit performance against a server"
-msgstr ""
+msgstr "Performances de KMIPKit avec un serveur"
 
 #: docs/performance/aws-local.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:38 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**Fichier généré.** Écrit par `kmipkit-bench` (`crates/kmipkit-bench`) le 2026-12-12 09:38 UTC. Relancez-le plutôt que de le modifier."
 
 #: docs/performance/aws-local.md
 msgid "the instant server of kmipkit-bench, in the same process, over the loopback interface"
-msgstr ""
+msgstr "le serveur instantané de kmipkit-bench, dans le même processus, sur l'interface de bouclage"
 
 #: docs/performance/aws-local.md
 msgid "*Operations per second* counts KMIP operations (a batch of 100 is 100). The times are of one call, from the moment the application makes it to the moment it has the typed response: the median (p50), the 95th and 99th percentiles, and the longest."
-msgstr ""
+msgstr "*Opérations par seconde* compte des opérations KMIP (un lot de 100 vaut 100). Les temps sont ceux d'un appel, du moment où l'application le fait au moment où elle a la réponse typée : la médiane (p50), les 95e et 99e centiles, et le plus long."
 
 #: docs/performance/aws-local.md
 msgid "Scenario"
-msgstr ""
+msgstr "Scénario"
 
 #: docs/performance/aws-local.md
 msgid "Operations/s"
-msgstr ""
+msgstr "Opérations/s"
 
 #: docs/performance/aws-local.md
 msgid "p95"
@@ -2563,15 +2563,15 @@ msgstr "p95"
 
 #: docs/performance/aws-local.md
 msgid "Longest"
-msgstr ""
+msgstr "Le plus long"
 
 #: docs/performance/aws-local.md
 msgid "Failed"
-msgstr ""
+msgstr "Échecs"
 
 #: docs/performance/aws-local.md
 msgid "TTLV/TLS"
-msgstr ""
+msgstr "TTLV/TLS"
 
 #: docs/performance/aws-local.md
 msgid "33.0 µs"
@@ -2591,7 +2591,7 @@ msgstr "450.0 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 64 bytes (AES-GCM)"
-msgstr ""
+msgstr "Encrypt 64 octets (AES-GCM)"
 
 #: docs/performance/aws-local.md
 msgid "32.0 µs"
@@ -2611,7 +2611,7 @@ msgstr "550.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 1 KiB (AES-GCM)"
-msgstr ""
+msgstr "Encrypt 1 KiB (AES-GCM)"
 
 #: docs/performance/aws-local.md
 msgid "34.1 µs"
@@ -2631,7 +2631,7 @@ msgstr "524.8 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 64 KiB (AES-GCM)"
-msgstr ""
+msgstr "Encrypt 64 KiB (AES-GCM)"
 
 #: docs/performance/aws-local.md
 msgid "214.3 µs"
@@ -2683,7 +2683,7 @@ msgstr "500.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "TTLV/HTTPS"
-msgstr ""
+msgstr "TTLV/HTTPS"
 
 #: docs/performance/aws-local.md
 msgid "40.4 µs"
@@ -2703,7 +2703,7 @@ msgstr "473.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "JSON/HTTPS"
-msgstr ""
+msgstr "JSON/HTTPS"
 
 #: docs/performance/aws-local.md
 msgid "63.4 µs"
@@ -2723,7 +2723,7 @@ msgstr "806.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "XML/HTTPS"
-msgstr ""
+msgstr "XML/HTTPS"
 
 #: docs/performance/aws-local.md
 msgid "59.3 µs"
@@ -2743,7 +2743,7 @@ msgstr "791.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, standard KMIP (no profile)"
-msgstr ""
+msgstr "Get, KMIP standard (sans profil)"
 
 #: docs/performance/aws-local.md
 msgid "33.2 µs"
@@ -2763,7 +2763,7 @@ msgstr "609.9 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, profile Cosmian KMS 5.30.0"
-msgstr ""
+msgstr "Get, profil Cosmian KMS 5.30.0"
 
 #: docs/performance/aws-local.md
 msgid "33.7 µs"
@@ -2875,7 +2875,7 @@ msgstr "462.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, connection kept open"
-msgstr ""
+msgstr "Get, connexion gardée ouverte"
 
 #: docs/performance/aws-local.md
 msgid "36.9 µs"
@@ -2891,7 +2891,7 @@ msgstr "475.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, a new connection per request"
-msgstr ""
+msgstr "Get, une nouvelle connexion par requête"
 
 #: docs/performance/aws-local.md
 msgid "2.14 ms"
@@ -2911,7 +2911,7 @@ msgstr "2.61 ms"
 
 #: docs/performance/aws-local.md
 msgid "Batch of 1 Get"
-msgstr ""
+msgstr "Lot de 1 Get"
 
 #: docs/performance/aws-local.md
 msgid "33.5 µs"
@@ -2927,7 +2927,7 @@ msgstr "581.6 µs"
 
 #: docs/performance/aws-local.md
 msgid "Batch of 10 Get"
-msgstr ""
+msgstr "Lot de 10 Get"
 
 #: docs/performance/aws-local.md
 msgid "59.6 µs"
@@ -2963,7 +2963,7 @@ msgstr "688.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, synchronous pool (threads)"
-msgstr ""
+msgstr "Get, pool synchrone (threads)"
 
 #: docs/performance/aws-local.md
 msgid "33.9 µs"
@@ -2979,7 +2979,7 @@ msgstr "546.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, asynchronous pool (tokio tasks)"
-msgstr ""
+msgstr "Get, pool asynchrone (tâches tokio)"
 
 #: docs/performance/aws-local.md
 msgid "35.8 µs"
@@ -3091,11 +3091,11 @@ msgstr "44.44 ms"
 
 #: docs/performance/aws-instant.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:44 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**Fichier généré.** Écrit par `kmipkit-bench` (`crates/kmipkit-bench`) le 2026-12-12 09:44 UTC. Relancez-le plutôt que de le modifier."
 
 #: docs/performance/aws-instant.md
 msgid "the instant server of kmipkit-bench, server m7i-flex.large at 172.31.90.41, client c7i-flex.large"
-msgstr ""
+msgstr "le serveur instantané de kmipkit-bench, serveur m7i-flex.large à 172.31.90.41, client c7i-flex.large"
 
 #: docs/performance/aws-instant.md
 msgid "122.0 µs"
@@ -3555,11 +3555,11 @@ msgstr "3.81 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:41 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**Fichier généré.** Écrit par `kmipkit-bench` (`crates/kmipkit-bench`) le 2026-12-12 09:41 UTC. Relancez-le plutôt que de le modifier."
 
 #: docs/performance/aws-cosmian.md
 msgid "Cosmian KMS 5.30.0 in Docker, server m7i-flex.large at 172.31.90.41, client c7i-flex.large"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 dans Docker, serveur m7i-flex.large à 172.31.90.41, client c7i-flex.large"
 
 #: docs/performance/aws-cosmian.md
 msgid "283.9 µs"
@@ -3907,11 +3907,11 @@ msgstr "101.58 ms"
 
 #: docs/performance/laptop-without-network.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 08:27 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**Fichier généré.** Écrit par `kmipkit-bench` (`crates/kmipkit-bench`) le 2026-12-12 08:27 UTC. Relancez-le plutôt que de le modifier."
 
 #: docs/performance/laptop-without-network.md
 msgid "12th Gen Intel(R) Core(TM) i7-12700H, 20 logical cores"
-msgstr ""
+msgstr "12th Gen Intel(R) Core(TM) i7-12700H, 20 cœurs logiques"
 
 #: docs/performance/laptop-without-network.md
 msgid "7.6 GB"
@@ -3919,11 +3919,11 @@ msgstr "7.6 GB"
 
 #: docs/performance/laptop-without-network.md
 msgid "Ubuntu 26.04.1 LTS, kernel 6.18.58.1-microsoft-standard-WSL2"
-msgstr ""
+msgstr "Ubuntu 26.04.1 LTS, noyau 6.18.58.1-microsoft-standard-WSL2"
 
 #: docs/performance/laptop-without-network.md
 msgid "500.00 ms of warm-up, not counted, then 2000.00 ms measured"
-msgstr ""
+msgstr "500.00 ms d'échauffement, non comptées, puis 2000.00 ms mesurées"
 
 #: docs/performance/laptop-without-network.md
 msgid "2.19 µs"
@@ -4183,7 +4183,7 @@ msgstr "550 MB/s"
 
 #: docs/performance/laptop-instant-server.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 08:52 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**Fichier généré.** Écrit par `kmipkit-bench` (`crates/kmipkit-bench`) le 2026-12-12 08:52 UTC. Relancez-le plutôt que de le modifier."
 
 #: docs/performance/laptop-instant-server.md
 msgid "47.2 µs"
@@ -4611,263 +4611,263 @@ msgstr "8.48 ms"
 
 #: docs/evaluating/security.md
 msgid "What KMIPKit is trusted with, who it defends against and how, what it reads from the network, where its `unsafe` code is, and what checks run on every change. To report a vulnerability, see [`SECURITY.md`](1)."
-msgstr ""
+msgstr "Ce qui est confié à KMIPKit, contre qui elle défend et comment, ce qu'elle lit du réseau, où est son code `unsafe`, et quels contrôles s'exécutent à chaque changement. Pour signaler une vulnérabilité, voyez [`SECURITY.md`](1)."
 
 #: docs/evaluating/security.md
 msgid "Vulnerability history"
-msgstr ""
+msgstr "Historique des vulnérabilités"
 
 #: docs/evaluating/security.md
 msgid "None reported, no advisory published. The history of the repository starts on 2026-12-07, so that says little yet."
-msgstr ""
+msgstr "Aucune signalée, aucun avis publié. L'historique du dépôt commence le 2026-12-07, donc cela ne dit encore que peu de chose."
 
 #: docs/evaluating/security.md
 msgid "Has it been audited?"
-msgstr ""
+msgstr "A-t-elle été auditée ?"
 
 #: docs/evaluating/security.md
 msgid "No. No external security audit, no penetration test, no bug bounty."
-msgstr ""
+msgstr "Non. Aucun audit de sécurité externe, aucun test d'intrusion, aucun programme de primes aux bugs."
 
 #: docs/evaluating/security.md
 msgid "What does it parse from the network?"
-msgstr ""
+msgstr "Qu'analyse-t-elle du réseau ?"
 
 #: docs/evaluating/security.md
 msgid "KMIP messages in TTLV (its own decoder), JSON (`serde_json`), XML (`roxmltree`, no DTDs), and HTTP/1.1 responses (its own reader). TLS records are OpenSSL's."
-msgstr ""
+msgstr "Des messages KMIP en TTLV (son propre décodeur), JSON (`serde_json`), XML (`roxmltree`, sans DTD), et des réponses HTTP/1.1 (son propre lecteur). Les enregistrements TLS sont l'affaire d'OpenSSL."
 
 #: docs/evaluating/security.md
 msgid "Is that fuzzed?"
-msgstr ""
+msgstr "Cela passe-t-il par le fuzzing ?"
 
 #: docs/evaluating/security.md
 msgid "Yes, all that `kmipkit` reads: twelve fuzzers, twenty seconds each on every pull request and every push to `main`, `release/*` and `hotfix/*`, and ten minutes each every night."
-msgstr ""
+msgstr "Oui, tout ce que lit `kmipkit` : douze fuzzers, vingt secondes chacun à chaque pull request et à chaque push vers `main`, `release/*` et `hotfix/*`, et dix minutes chacun toutes les nuits."
 
 #: docs/evaluating/security.md
 msgid "`unsafe` code"
-msgstr ""
+msgstr "Code `unsafe`"
 
 #: docs/evaluating/security.md
 msgid "Refused by the compiler in the Rust library, but in one file with the few calls to OpenSSL that the crate `openssl` does not have. Allowed in three crates, the C ABIs of the library and of crypto-agility and the PKCS#11 module, which are `unsafe` by nature."
-msgstr ""
+msgstr "Refusé par le compilateur dans la bibliothèque Rust, sauf dans un fichier avec les quelques appels à OpenSSL que la crate `openssl` n'a pas. Permis dans trois crates, les ABI C de la bibliothèque et de la crypto-agilité et le module PKCS#11, qui sont `unsafe` par nature."
 
 #: docs/evaluating/security.md
 msgid "Overwritten with zeros when freed, where the library controls the memory. A reduction, not a guarantee; the limits are listed."
-msgstr ""
+msgstr "Écrasés avec des zéros à leur libération, là où la bibliothèque contrôle la mémoire. Une réduction, pas une garantie ; les limites sont listées."
 
 #: docs/evaluating/security.md
 msgid "Secrets in logs"
-msgstr ""
+msgstr "Secrets dans les logs"
 
 #: docs/evaluating/security.md
 msgid "The library's own logs are off by default, and never carry a key, a password or the data of a cryptographic operation: a test runs a key's whole life at the most detailed level and looks for each secret, in every language. What it gives a program to log (traces, previews, `Debug` output, error messages) hides keys, passwords and every byte string. The logs do carry host names and the identifiers and names of objects ([diagnostics](1))."
-msgstr ""
+msgstr "Les logs de la bibliothèque elle-même sont désactivés par défaut, et ne portent jamais une clé, un mot de passe ni les données d'une opération cryptographique : un test parcourt la vie entière d'une clé au niveau le plus détaillé et cherche chaque secret, dans tous les langages. Ce qu'elle donne à un programme pour ses logs (traces, aperçus, sortie `Debug`, messages d'erreur) cache les clés, les mots de passe et toutes les chaînes d'octets. Les logs portent bien les noms d'hôtes ainsi que les identifiants et les noms des objets ([diagnostic](1))."
 
 #: docs/evaluating/security.md
 msgid "TLS defaults"
-msgstr ""
+msgstr "Valeurs par défaut de TLS"
 
 #: docs/evaluating/security.md
 msgid "TLS 1.2 or later; the server's certificate and name are verified. Turning verification off is a method with `insecure` in its name."
-msgstr ""
+msgstr "TLS 1.2 ou ultérieur ; le certificat et le nom du serveur sont vérifiés. Désactiver la vérification est une méthode qui a `insecure` dans son nom."
 
 #: docs/evaluating/security.md
 msgid "Telemetry"
-msgstr ""
+msgstr "Télémétrie"
 
 #: docs/evaluating/security.md
 msgid "None. The library connects to the server it is told and to nothing else."
-msgstr ""
+msgstr "Aucune. La bibliothèque se connecte au serveur qu'on lui indique et à rien d'autre."
 
 #: docs/evaluating/security.md
 msgid "Dependencies"
-msgstr ""
+msgstr "Dépendances"
 
 #: docs/evaluating/security.md
 msgid "[Supply chain](1): 15 crates linked, checked daily against the RustSec advisories."
-msgstr ""
+msgstr "[Chaîne d'approvisionnement](1) : 15 crates liées, vérifiées chaque jour avec les avis de RustSec."
 
 #: docs/evaluating/security.md
 msgid "What it is trusted with"
-msgstr ""
+msgstr "Ce qui lui est confié"
 
 #: docs/evaluating/security.md
 msgid "A KMIP client sits between an application and the server that holds its keys. What passes through KMIPKit, and so what an attacker would want from it:"
-msgstr ""
+msgstr "Un client KMIP est placé entre une application et le serveur qui détient ses clés. Ce qui passe par KMIPKit, et donc ce qu'un attaquant voudrait en obtenir :"
 
 #: docs/evaluating/security.md
 msgid "**Key material**, when the application asks for a key (*Get*, *Export*) or sends one (*Register*, *Import*), and the **plaintext** of what it asks the server to encrypt, decrypt or sign."
-msgstr ""
+msgstr "**Du matériel de clé**, quand l'application demande une clé (*Get*, *Export*) ou en envoie une (*Register*, *Import*), et le **texte en clair** de ce qu'elle demande au serveur de chiffrer, de déchiffrer ou de signer."
 
 #: docs/evaluating/security.md
 msgid "**Credentials**: the private key of the client's TLS certificate, and any password or ticket sent in a request."
-msgstr ""
+msgstr "**Des informations d'identification** : la clé privée du certificat TLS du client, et tout mot de passe ou ticket envoyé dans une requête."
 
 #: docs/evaluating/security.md
 msgid "**The authority to act**: whoever can send requests as this client can use, revoke or destroy the keys the server lets it touch."
-msgstr ""
+msgstr "**Le pouvoir d'agir** : quiconque peut envoyer des requêtes comme ce client peut utiliser, révoquer ou détruire les clés auxquelles le serveur le laisse toucher."
 
 #: docs/evaluating/security.md
 msgid "Who it defends against"
-msgstr ""
+msgstr "Contre qui elle défend"
 
 #: docs/evaluating/security.md
 msgid "Threat"
-msgstr ""
+msgstr "Menace"
 
 #: docs/evaluating/security.md
 msgid "**Someone on the network** reading or changing the traffic, or posing as the server"
-msgstr ""
+msgstr "**Quelqu'un sur le réseau** qui lit ou modifie le trafic, ou qui se fait passer pour le serveur"
 
 #: docs/evaluating/security.md
 msgid "Every connection is TLS (OpenSSL), 1.2 or later; KMIP allows nothing older and nothing older is offered. The server's certificate chain and host name are verified against the authorities given, or the system's. The library's own transports have no plaintext mode."
-msgstr ""
+msgstr "Chaque connexion est en TLS (OpenSSL), 1.2 ou ultérieur ; KMIP ne permet rien de plus ancien et rien de plus ancien n'est proposé. La chaîne de certificats et le nom d'hôte du serveur sont vérifiés avec les autorités données, ou avec celles du système. Les transports propres à la bibliothèque n'ont pas de mode en clair."
 
 #: docs/evaluating/security.md
 msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
-msgstr ""
+msgstr "Elle n'épingle pas les certificats. Elle ne regarde pas si le certificat du serveur a été révoqué, sauf si on lui donne les listes de révocation (`TlsConfig::crl_file`, à partir de la 1.5.0), et elle n'en télécharge jamais. Elle utilise les suites de chiffrement par défaut d'OpenSSL, sauf si on lui en indique d'autres (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` existe, pour les tests, et désactive la vérification pour celui qui l'appelle."
 
 #: docs/evaluating/security.md
 msgid "**A server that is hostile, compromised or just wrong**, sending anything at all"
-msgstr ""
+msgstr "**Un serveur hostile, compromis ou simplement dans l'erreur**, qui envoie n'importe quoi"
 
 #: docs/evaluating/security.md
 msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB or nested deeper than 64 levels is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth and the number of attributes of an XML are looked at before it is parsed, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
-msgstr ""
+msgstr "Rien de ce qui est lu de l'autre extrémité ne provoque de panic dans la bibliothèque ni ne la fait lire hors limites : cela finit par une erreur. Les décodeurs sont stricts (longueurs, tailles de padding, UTF-8, imbrication, pas d'octets en trop) et bornés : une réponse de plus de 16 MiB ou imbriquée sur plus de 64 niveaux est refusée (et aucun paramètre n'en laisse une s'imbriquer sur plus de 128, pour qu'aucune ne puisse faire déborder la pile : [ce qu'utilise chaque appel](1)), la profondeur et le nombre d'attributs d'un XML sont examinés avant qu'il soit analysé, une ligne HTTP de plus de 8 KiB ou plus de 100 en-têtes sont refusés, chaque lecture a un délai d'attente (30 secondes par défaut), et chaque échange dans son ensemble aussi (120 secondes par défaut, `exchange_timeout`), pour qu'un serveur qui répond un octet à la fois ne puisse pas retenir un appel pour toujours. Le [fuzzing](2) cherche les exceptions."
 
 #: docs/evaluating/security.md
 msgid "It cannot know that a well-formed answer is a lie. A hostile server can return the wrong key or say \"destroyed\" and keep it. Trust in the server is the premise of KMIP."
-msgstr ""
+msgstr "Elle ne peut pas savoir qu'une réponse bien formée est un mensonge. Un serveur hostile peut renvoyer la mauvaise clé, ou dire « détruite » et la garder. La confiance dans le serveur est le postulat de KMIP."
 
 #: docs/evaluating/security.md
 msgid "**Someone who gets the process's memory later**: a core dump, swap, a bug elsewhere that reads freed memory"
-msgstr ""
+msgstr "**Quelqu'un qui obtient la mémoire du processus plus tard** : un core dump, le swap, un bug ailleurs qui lit de la mémoire libérée"
 
 #: docs/evaluating/security.md
 msgid "Keys, passwords, plaintext and whole messages are overwritten with zeros when dropped ([secrets.md](1))."
-msgstr ""
+msgstr "Les clés, les mots de passe, les textes en clair et les messages entiers sont écrasés avec des zéros à leur libération ([secrets.md](1))."
 
 #: docs/evaluating/security.md
 msgid "It does not protect a running process from someone who can read its memory. OpenSSL's buffers, the JSON and XML parsers' copies and the copies the application makes are outside its control; [secrets.md](1) lists them."
-msgstr ""
+msgstr "Elle ne protège pas un processus en marche de quelqu'un qui peut lire sa mémoire. Les tampons d'OpenSSL, les copies des analyseurs JSON et XML et les copies que fait l'application sont hors de son contrôle ; [secrets.md](1) les liste."
 
 #: docs/evaluating/security.md
 msgid "**Secrets leaking through logs and error messages**"
-msgstr ""
+msgstr "**Des secrets qui fuient par les logs et les messages d'erreur**"
 
 #: docs/evaluating/security.md
 msgid "The library writes to no log, file or standard stream unless it is told to: its logs are off by default, turned on by the program or by `KMIPKIT_LOG`, and leave out every secret (a test in each language runs a key's whole life at `trace` and looks for each secret as text, hexadecimal and base64); `KMIPKIT_LOG_FILE` is created readable by its owner only. The `Debug` output of keys and credentials shows `<redacted>`. Traces and previews hide every byte string and big integer, and passwords ([diagnostics.md](1))."
-msgstr ""
+msgstr "La bibliothèque n'écrit dans aucun log, fichier ni flux standard, sauf si on le lui dit : ses logs sont désactivés par défaut, activés par le programme ou par `KMIPKIT_LOG`, et omettent tous les secrets (un test dans chaque langage parcourt la vie entière d'une clé au niveau `trace` et cherche chaque secret en texte, en hexadécimal et en base64) ; `KMIPKIT_LOG_FILE` est créé lisible par son propriétaire seulement. La sortie `Debug` des clés et des informations d'identification montre `<redacted>`. Les traces et les aperçus cachent toutes les chaînes d'octets, tous les grands entiers et les mots de passe ([diagnostics.md](1))."
 
 #: docs/evaluating/security.md
 msgid "Names and identifiers of objects, and host names, do appear in traces and logs. A response's raw message (`raw_ttlv`...) is the message, key included: it is erased when dropped, and it is the program's to keep out of logs."
-msgstr ""
+msgstr "Les noms et les identifiants des objets, et les noms d'hôtes, apparaissent bien dans les traces et les logs. Le message brut d'une réponse (`raw_ttlv`...) est le message, clé comprise : il est effacé à sa libération, et c'est au programme de le garder hors des logs."
 
 #: docs/evaluating/security.md
 msgid "**A request performed twice** because a connection dropped"
-msgstr ""
+msgstr "**Une requête exécutée deux fois** parce qu'une connexion a été coupée"
 
 #: docs/evaluating/security.md
 msgid "A request is sent again only if it only reads, if the program named its operation in `Retry` (`also`), or if the connection failed while opening, when nothing had been sent ([connections.md](1))."
-msgstr ""
+msgstr "Une requête n'est renvoyée que si elle ne fait que lire, si le programme a nommé son opération dans `Retry` (`also`), ou si la connexion a échoué à l'ouverture, quand rien n'avait été envoyé ([connections.md](1))."
 
 #: docs/evaluating/security.md
 msgid "**An incoming connection from anyone**, when the program listens for server-to-client requests"
-msgstr ""
+msgstr "**Une connexion entrante de n'importe qui**, quand le programme écoute les requêtes du serveur au client"
 
 #: docs/evaluating/security.md
 msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`."
-msgstr ""
+msgstr "Le listener est arrêté, sauf si le programme en démarre un. Il faut lui donner un certificat et l'autorité des serveurs qu'il accepte ; accepter n'importe qui est `insecure_accept_anyone()`."
 
 #: docs/evaluating/security.md
 msgid "Outside what the library defends: the security of the KMIP server; a host that is already compromised; the application's own handling of what it receives; timing and other side channels of the server's operations; vulnerabilities in OpenSSL, which is the system's to patch (except in the files of a release that carry OpenSSL built in, which a new release of KMIPKit patches: [which they are](1))."
-msgstr ""
+msgstr "Hors de ce que défend la bibliothèque : la sécurité du serveur KMIP ; un hôte déjà compromis ; ce que l'application elle-même fait de ce qu'elle reçoit ; le temps d'exécution et les autres canaux auxiliaires des opérations du serveur ; les vulnérabilités d'OpenSSL, que c'est au système de corriger (sauf dans les fichiers d'une version publiée qui portent un OpenSSL intégré, qu'une nouvelle version de KMIPKit corrige : [lesquels](1))."
 
 #: docs/evaluating/security.md
 msgid "**The caller is trusted.** The application, and in C the caller of the ABI, is inside the trust boundary: the library validates what comes from the network, not that a C program kept the rules of the header."
-msgstr ""
+msgstr "**L'appelant est de confiance.** L'application, et en C l'appelant de l'ABI, est à l'intérieur de la frontière de confiance : la bibliothèque valide ce qui vient du réseau, pas qu'un programme C a respecté les règles du header."
 
 #: docs/evaluating/security.md
 msgid "What is read from the network"
-msgstr ""
+msgstr "Ce qui est lu du réseau"
 
 #: docs/evaluating/security.md
 msgid "Everything a peer can make the library read, and what reads it:"
-msgstr ""
+msgstr "Tout ce que l'autre extrémité peut faire lire à la bibliothèque, et ce qui le lit :"
 
 #: docs/evaluating/security.md
 msgid "Input"
-msgstr ""
+msgstr "Entrée"
 
 #: docs/evaluating/security.md
 msgid "TLS records and certificates"
-msgstr ""
+msgstr "Enregistrements TLS et certificats"
 
 #: docs/evaluating/security.md
 msgid "Not KMIPKit's code."
-msgstr ""
+msgstr "Ce n'est pas le code de KMIPKit."
 
 #: docs/evaluating/security.md
 msgid "The framing of a message on a TLS stream"
-msgstr ""
+msgstr "La délimitation d'un message dans un flux TLS"
 
 #: docs/evaluating/security.md
 msgid "The 8-byte header says the length; a length over the limit is refused before anything is allocated for it."
-msgstr ""
+msgstr "L'en-tête de 8 octets dit la longueur ; une longueur au-dessus de la limite est refusée avant que quoi que ce soit soit alloué pour elle."
 
 #: docs/evaluating/security.md
 msgid "`ttlv::decode`, written for this library"
-msgstr ""
+msgstr "`ttlv::decode`, écrit pour cette bibliothèque"
 
 #: docs/evaluating/security.md
 msgid "Fixed lengths per type, sizes that are multiples of eight, booleans 0 or 1, valid UTF-8, children that end where their structure ends."
-msgstr ""
+msgstr "Des longueurs fixes par type, des tailles multiples de huit, des booléens à 0 ou 1, de l'UTF-8 valide, des enfants qui finissent là où finit leur structure."
 
 #: docs/evaluating/security.md
 msgid "`serde_json`, into `codec::json`"
-msgstr ""
+msgstr "`serde_json`, vers `codec::json`"
 
 #: docs/evaluating/security.md
 msgid "The depth is checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
-msgstr ""
+msgstr "La profondeur est vérifiée avant que le texte soit analysé, et aucun arbre du JSON n'est construit : chaque item est lu directement à sa place dans le message. Tout ce que les profils KMIP ne permettent pas (membres inconnus, nombres fractionnaires) est une erreur."
 
 #: docs/evaluating/security.md
 msgid "XML"
-msgstr ""
+msgstr "XML"
 
 #: docs/evaluating/security.md
 msgid "`roxmltree`, then `codec::xml`"
-msgstr ""
+msgstr "`roxmltree`, puis `codec::xml`"
 
 #: docs/evaluating/security.md
 msgid "DTDs are refused, and the parser has no external entities to resolve. Unknown attributes and stray text are errors."
-msgstr ""
+msgstr "Les DTD sont refusées, et l'analyseur n'a pas d'entités externes à résoudre. Les attributs inconnus et le texte égaré sont des erreurs."
 
 #: docs/evaluating/security.md
 msgid "HTTP/1.1 responses (and requests, in the listener)"
-msgstr ""
+msgstr "Réponses HTTP/1.1 (et requêtes, dans le listener)"
 
 #: docs/evaluating/security.md
 msgid "`transport/https.rs`, written for this library"
-msgstr ""
+msgstr "`transport/https.rs`, écrit pour cette bibliothèque"
 
 #: docs/evaluating/security.md
 msgid "Status line, headers, `Content-Length` and chunked bodies. Bounded lines and header counts. A head that two readers could understand in two ways is refused. No redirects, no cookies, no compression."
-msgstr ""
+msgstr "Ligne de statut, en-têtes, `Content-Length` et corps en morceaux (chunked). Longueur des lignes et nombre d'en-têtes bornés. Un en-tête que deux lecteurs pourraient comprendre de deux façons est refusé. Pas de redirections, pas de cookies, pas de compression."
 
 #: docs/evaluating/security.md
 msgid "KMIP messages, payloads, attributes, objects"
-msgstr ""
+msgstr "Messages, charges utiles, attributs et objets de KMIP"
 
 #: docs/evaluating/security.md
 msgid "Every field is checked against the version of the message; a field that is not understood is an error, not skipped. Unknown enumeration values and vendors' items are kept as they are, not interpreted."
-msgstr ""
+msgstr "Chaque champ est vérifié selon la version du message ; un champ qui n'est pas compris est une erreur, il n'est pas sauté. Les valeurs d'énumération inconnues et les items des fournisseurs sont gardés tels quels, sans être interprétés."
 
 #: docs/evaluating/security.md
 msgid "A server profile file is not read from the network, but a program may load one it was handed (`profiles::load_file`, feature `profile-files`, off by default), and the file of a vendor too (`vendors::load_file`): `saphyr-parser` reads their YAML as events, and `profiles/format.rs` refuses anchors, aliases, tags, keys given twice, more than four levels (five for a vendor), lists of more than 256 items, files over 64 KiB and every key and value the format does not have, with the line and the key. What the file of a vendor says of itself goes in the comments of generated code, so the reader takes only the characters that end no comment and no text in any language ([what each value may be](1)). A profile never sets TLS, credentials or where the server is ([format](2))."
-msgstr ""
+msgstr "Un fichier de profil de serveur n'est pas lu du réseau, mais un programme peut en charger un qu'on lui a remis (`profiles::load_file`, feature `profile-files`, désactivée par défaut), et le fichier d'un fournisseur aussi (`vendors::load_file`) : `saphyr-parser` lit leur YAML sous forme d'événements, et `profiles/format.rs` refuse les ancres, les alias, les tags, les clés données deux fois, plus de quatre niveaux (cinq pour un fournisseur), les listes de plus de 256 éléments, les fichiers de plus de 64 KiB et toute clé et toute valeur que le format n'a pas, avec la ligne et la clé. Ce que le fichier d'un fournisseur dit de lui-même va dans les commentaires de code généré : le lecteur n'accepte donc que les caractères qui ne terminent aucun commentaire ni aucun texte dans aucun langage ([ce que peut être chaque valeur](1)). Un profil ne fixe jamais TLS, ni les informations d'identification, ni où se trouve le serveur ([format](2))."
 
 #: docs/evaluating/security.md
 msgid "Two parsers are dependencies (`serde_json`, `roxmltree`), and a third with `profile-files` (`saphyr-parser`); the rest is in `crates/kmipkit/src`. A program that only uses TTLV over TLS never reaches the JSON, XML or HTTP code."
