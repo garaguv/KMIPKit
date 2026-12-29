@@ -2779,11 +2779,11 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase in `KeyPassphrase` ([connecting](1)). Nothing is asked on the terminal."
-msgstr ""
+msgstr "Der PEM-Schlüssel ist verschlüsselt: Geben Sie seine Passphrase in `KeyPassphrase` an ([verbinden](1)). Am Terminal wird nichts gefragt."
 
 #: docs/go/troubleshooting.md
 msgid "`KeyPassphrase` is not the key's, or the key file is not the one meant."
-msgstr ""
+msgstr "`KeyPassphrase` ist nicht die des Schlüssels, oder die Schlüsseldatei ist nicht die gemeinte."
 
 #: docs/go/troubleshooting.md
 msgid "A key from `crypto/tls`, an HSM or a cloud KMS (a `crypto.Signer`)"
@@ -2795,7 +2795,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `StatusConfiguration`: nothing was sent."
-msgstr ""
+msgstr "Der Host ist nur ein Name oder eine Adresse. Ein Port darin oder eine IPv6-Adresse in Klammern wird abgelehnt, bevor etwas aufgelöst wird, mit `StatusConfiguration`: Es wurde nichts gesendet."
 
 #: docs/go/troubleshooting.md
 msgid "Give the port apart (`Options.Port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
