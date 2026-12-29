@@ -7867,135 +7867,135 @@ msgstr "Eine Antwort, die größer als `max_message_size` (16 MiB) oder tiefer a
 
 #: docs/c/safety.md
 msgid "A response that is not valid KMIP is `KMIP_STATUS_INVALID_RESPONSE`, never skipped over in silence."
-msgstr ""
+msgstr "Eine Antwort, die kein gültiges KMIP ist, ist `KMIP_STATUS_INVALID_RESPONSE` und wird nie stillschweigend übergangen."
 
 #: docs/c/safety.md
 msgid "The server's certificate is verified, and its name, unless the program sets `insecure_skip_verification`."
-msgstr ""
+msgstr "Das Zertifikat des Servers wird geprüft, und auch sein Name, es sei denn, das Programm setzt `insecure_skip_verification`."
 
 #: docs/c/safety.md
 msgid "The parsers are the Rust library's, and are fuzzed ([what is read from the network](1))."
-msgstr ""
+msgstr "Die Parser sind die der Rust-Bibliothek und werden mit Fuzzing getestet ([was aus dem Netzwerk gelesen wird](1))."
 
 #: docs/c/safety.md
 msgid "What a program can make the library do"
-msgstr ""
+msgstr "Wozu ein Programm die Bibliothek bringen kann"
 
 #: docs/c/safety.md
 msgid "The library checks what it can of what it is given: a null pointer where one is required, a structure whose `size` is not set, text that is not UTF-8 and a number that names nothing are `KMIP_STATUS_INVALID_ARGUMENT`, not a crash. A function that sends checks all of them, the places for its answer too, before anything is sent: such a refusal never leaves a request half done on the server."
-msgstr ""
+msgstr "Die Bibliothek prüft an dem, was sie bekommt, was sie kann: Ein Nullzeiger, wo einer erforderlich ist, eine Struktur, deren `size` nicht gesetzt ist, Text, der kein UTF-8 ist, und eine Nummer, die nichts nennt, sind `KMIP_STATUS_INVALID_ARGUMENT`, kein Absturz. Eine Funktion, die sendet, prüft sie alle, auch die Stellen für ihre Antwort, bevor etwas gesendet wird: Eine solche Ablehnung lässt nie eine halb ausgeführte Anfrage auf dem Server zurück."
 
 #: docs/c/safety.md
 msgid "A panic inside the library (a defect) never reaches the program: every function of the header runs inside a guard that catches it, and returns what that function returns when it has nothing to work on."
-msgstr ""
+msgstr "Eine Panic in der Bibliothek (ein Fehler in ihr selbst) erreicht nie das Programm: Jede Funktion des Headers läuft in einem Schutz, der sie abfängt und zurückgibt, was diese Funktion zurückgibt, wenn sie nichts hat, womit sie arbeiten kann."
 
 #: docs/c/safety.md
 msgid "The function returns"
-msgstr ""
+msgstr "Die Funktion gibt zurück"
 
 #: docs/c/safety.md
 msgid "After a panic"
-msgstr ""
+msgstr "Nach einer Panic"
 
 #: docs/c/safety.md
 msgid "`KMIP_STATUS_INTERNAL`, with an error object (if `error` is not null) whose message says that the library panicked."
-msgstr ""
+msgstr "`KMIP_STATUS_INTERNAL`, mit einem Fehlerobjekt (wenn `error` nicht null ist), dessen Meldung sagt, dass die Bibliothek eine Panic ausgelöst hat."
 
 #: docs/c/safety.md
 msgid "A pointer (a handle, a text, an item)"
-msgstr ""
+msgstr "Einen Zeiger (ein Handle, einen Text, ein Item)"
 
 #: docs/c/safety.md
 msgid "A number, a `bool`, a `kmip_bytes`"
-msgstr ""
+msgstr "Eine Zahl, einen `bool`, ein `kmip_bytes`"
 
 #: docs/c/safety.md
 msgid "0, `false`, no bytes."
-msgstr ""
+msgstr "0, `false`, keine Bytes."
 
 #: docs/c/safety.md
 msgid "Nothing (a `_free`, `kmip_reply_set`...)"
-msgstr ""
+msgstr "Nichts (ein `_free`, `kmip_reply_set` …)"
 
 #: docs/c/safety.md
 msgid "It returns. What it had not done yet is not done: a `_free` leaves the rest of its object unfreed, never freed twice."
-msgstr ""
+msgstr "Sie kehrt zurück. Was sie noch nicht getan hatte, ist nicht getan: Ein `_free` lässt den Rest seines Objekts nicht freigegeben, nie zweimal freigegeben."
 
 #: docs/c/safety.md
 msgid "A request given to the asynchronous pool"
-msgstr ""
+msgstr "Eine dem asynchronen Pool gegebene Anfrage"
 
 #: docs/c/safety.md
 msgid "Its completion function is called with `KMIP_STATUS_INTERNAL`."
-msgstr ""
+msgstr "Ihre Abschlussfunktion wird mit `KMIP_STATUS_INTERNAL` aufgerufen."
 
 #: docs/c/safety.md
 msgid "The panic's own message goes to standard error, as Rust prints it. The object the function was working on may be left half changed: free it and make it again."
-msgstr ""
+msgstr "Die eigene Meldung der Panic geht auf die Standardfehlerausgabe, wie Rust sie ausgibt. Das Objekt, an dem die Funktion arbeitete, kann halb geändert zurückbleiben: Geben Sie es frei, und erzeugen Sie es neu."
 
 #: docs/c/safety.md
 msgid "It cannot check the rest, and this is where a C program can break it:"
-msgstr ""
+msgstr "Den Rest kann sie nicht prüfen, und hier kann ein C-Programm sie kaputtmachen:"
 
 #: docs/c/safety.md
 msgid "A pointer that is not null and does not point to what the function expects, or a `len` or `count` larger than what is there."
-msgstr ""
+msgstr "Ein Zeiger, der nicht null ist und nicht auf das zeigt, was die Funktion erwartet, oder ein `len` oder `count`, das größer ist als das, was da ist."
 
 #: docs/c/safety.md
 msgid "An object used after it was freed, or freed twice."
-msgstr ""
+msgstr "Ein nach der Freigabe verwendetes oder zweimal freigegebenes Objekt."
 
 #: docs/c/safety.md
 msgid "A handle or a request structure used by two threads at once."
-msgstr ""
+msgstr "Ein Handle oder eine Anfragestruktur, von zwei Threads zugleich verwendet."
 
 #: docs/c/safety.md
 msgid "A `response` argument that is not the response structure of that operation. `kmip_send` and the functions like it take `void *`, and trust the operation number; the functions named after the operation are checked by the compiler."
-msgstr ""
+msgstr "Ein `response`-Argument, das nicht die Antwortstruktur dieser Operation ist. `kmip_send` und ähnliche Funktionen nehmen `void *` und vertrauen der Nummer der Operation; die nach der Operation benannten Funktionen prüft der Compiler."
 
 #: docs/c/safety.md
 msgid "[Memory](1) says which tools find these."
-msgstr ""
+msgstr "[Speicher](1) sagt, welche Werkzeuge das finden."
 
 #: docs/c/safety.md
 msgid "The full account, with what is not erased, is [secrets.md](1). What a C program should know:"
-msgstr ""
+msgstr "Die vollständige Darstellung, mit dem, was nicht gelöscht wird, ist [secrets.md](1). Was ein C-Programm wissen sollte:"
 
 #: docs/c/safety.md
 msgid "**In memory.** The library overwrites with zeros what it allocated for key material, passwords and the data of cryptographic operations, when the response or the `kmip_buffer` that holds them is freed. It does not erase what `kmip_string_free` frees. What the program holds itself (the buffers it filled a request from, a copy of a field) is the program's to erase; the library copies what it is given and erases its own copy."
-msgstr ""
+msgstr "**Im Speicher.** Die Bibliothek überschreibt mit Nullen, was sie für Schlüsselmaterial, Passwörter und die Daten kryptografischer Operationen angefordert hat, wenn die Antwort oder der `kmip_buffer`, der es enthält, freigegeben wird. Was `kmip_string_free` freigibt, löscht sie nicht. Was das Programm selbst hält (die Puffer, aus denen es eine Anfrage ausgefüllt hat, eine Kopie eines Feldes), muss das Programm löschen; die Bibliothek kopiert, was sie bekommt, und löscht ihre eigene Kopie."
 
 #: docs/c/safety.md
 msgid "**In text.** A trace event, `kmip_request_preview` and `kmip_item_describe` show every Byte String and Big Integer as its size, and hide passwords. Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item."
-msgstr ""
+msgstr "**In Text.** Ein Trace-Ereignis, `kmip_request_preview` und `kmip_item_describe` zeigen jeden Byte String und jeden Big Integer als seine Größe und verbergen Passwörter. Namen und Kennungen werden gezeigt. Ein Text bleibt auf seiner Zeile: Ein Zeilenumbruch oder ein anderes Steuerzeichen wird maskiert geschrieben (`\\n`), damit ein Text nicht als ein anderes Item durchgehen kann."
 
 #: docs/c/safety.md
 msgid "**Complete, on purpose.** `raw_ttlv`, `raw_json` and `raw_xml` of a response, and what `kmip_item_encode` writes, have everything in them. So do `kmip_error_unread_answer` and `kmip_error_unread_answer_text`, when the program asked for an answer that cannot be read to be kept (`keep_unread_answer`, off by default): they are erased when the error is freed, and never in `kmip_error_message`, the hint, the detail, a trace or the library's logs, which show messages as a trace does ([diagnostics](1))."
-msgstr ""
+msgstr "**Vollständig, mit Absicht.** `raw_ttlv`, `raw_json` und `raw_xml` einer Antwort und was `kmip_item_encode` schreibt, enthalten alles. Ebenso `kmip_error_unread_answer` und `kmip_error_unread_answer_text`, wenn das Programm verlangt hat, eine Antwort, die sich nicht lesen lässt, zu behalten (`keep_unread_answer`, standardmäßig ausgeschaltet): Sie werden gelöscht, wenn der Fehler freigegeben wird, und stehen nie in `kmip_error_message`, dem Hinweis, dem Detail, einem Trace oder den Logs der Bibliothek, die Nachrichten so zeigen wie ein Trace ([Diagnose](1))."
 
 #: docs/c/stability.md
 msgid "Stability of the C ABI"
-msgstr ""
+msgstr "Stabilität der C-ABI"
 
 #: docs/c/stability.md
 msgid "Part of the [C guide](1). What can be relied on today, what can change, and how the header was written to grow. The project's releases and the promises that hold for every language are in [governance](2)."
-msgstr ""
+msgstr "Teil der [C-Anleitung](1). Worauf heute Verlass ist, was sich ändern kann und wie der Header dafür geschrieben wurde zu wachsen. Die Releases des Projekts und die Zusagen, die für jede Sprache gelten, stehen unter [Governance](2)."
 
 #: docs/c/stability.md
 msgid "`1.5.1`: `kmip_library_version()`, and `Version` in `kmipkit.pc`. Its own line, released as `c-vX.Y.Z` ([releases](1))."
-msgstr ""
+msgstr "`1.5.1`: `kmip_library_version()` und `Version` in `kmipkit.pc`. Ihre eigene Linie, veröffentlicht als `c-vX.Y.Z` ([Releases](1))."
 
 #: docs/c/stability.md
 msgid "ABI"
-msgstr ""
+msgstr "ABI"
 
 #: docs/c/stability.md
 msgid "`2` from 1.5.0 on, `1` before: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_abi_version()` in the library."
-msgstr ""
+msgstr "`2` ab 1.5.0, vorher `1`: `KMIP_ABI_VERSION` in `kmipkit.h`, `kmip_abi_version()` in der Bibliothek."
 
 #: docs/c/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, [`v1.5.1`](1). 1.5.0 and 1.5.1 are of ABI 2, and those before of ABI 1. Built by CI: an archive per platform with the headers, the shared and the static library and `kmipkit.pc`, with checksums, SBOM and provenance ([what a release contains](2)). The library can also be built from a clone ([building](3)). No package for a system."
-msgstr ""
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 und 1.5.1, [`v1.5.1`](1). 1.5.0 und 1.5.1 haben ABI 2 und die davor ABI 1. Von der CI gebaut: ein Archiv je Plattform mit den Headern, der dynamischen und der statischen Bibliothek und `kmipkit.pc`, mit Prüfsummen, SBOM und Herkunftsnachweis ([was ein Release enthält](2)). Die Bibliothek lässt sich auch aus einem Klon bauen ([bauen](3)). Kein Paket für ein System."
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
@@ -8003,295 +8003,295 @@ msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1): ein Abschnitt je Release; was au
 
 #: docs/c/stability.md
 msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. 1.5.0 is the one exception ([why](2), [what to change](3))."
-msgstr ""
+msgstr "Die ABI-Nummer, unten, und Semantic Versioning: Ab 1.0.0 macht nur eine MAJOR-Version ein Programm inkompatibel, in seiner API (Namen, was eine Funktion tut) oder in seiner ABI ([was eine Versionsnummer sagt](1)). Was veraltet ist, wird eine MINOR vor dem Entfernen gesagt. 1.5.0 ist die einzige Ausnahme ([warum](2), [was zu ändern ist](3))."
 
 #: docs/c/stability.md
 msgid "The ABI number"
-msgstr ""
+msgstr "Die ABI-Nummer"
 
 #: docs/c/stability.md
 msgid "`KMIP_ABI_VERSION` is the version of the binary interface the header describes, and `kmip_abi_version()` that of the library that runs. They are integers, and **the number changes only when a program compiled against the older header could misbehave with the newer library**: a function removed or with another signature, a structure changed other than by a field added at the end of one that starts with `size` (every structure a pointer is passed to does, but `kmip_sealed_info`), a number of `kmipkit.h` changed. Adding a function, a status, a constant or such a field keeps it. The rule in full is in [releases](1), and the reasons in [decision 0021](2)."
-msgstr ""
+msgstr "`KMIP_ABI_VERSION` ist die Version der Binärschnittstelle, die der Header beschreibt, und `kmip_abi_version()` die der laufenden Bibliothek. Es sind ganze Zahlen, und **die Nummer ändert sich nur, wenn sich ein gegen den älteren Header kompiliertes Programm mit der neueren Bibliothek falsch verhalten könnte**: eine Funktion entfernt oder mit anderer Signatur, eine Struktur anders geändert als durch ein Feld, das am Ende einer hinzugefügt wird, die mit `size` beginnt (jede Struktur, auf die ein Zeiger übergeben wird, tut es, außer `kmip_sealed_info`), eine Nummer von `kmipkit.h` geändert. Eine Funktion, einen Status, eine Konstante oder ein solches Feld hinzuzufügen behält sie bei. Die vollständige Regel steht unter [Releases](1) und die Gründe in [Entscheidung 0021](2)."
 
 #: docs/c/stability.md
 msgid "A program can check it before anything else:"
-msgstr ""
+msgstr "Ein Programm kann sie vor allem anderen prüfen:"
 
 #: docs/c/stability.md
 msgid "A program of ABI *N* runs with a library of ABI *N* that is the release its header came from or newer. On a 32-bit system, which the library is not released for, only with the library of the same release ([why](1)). An older library of the same ABI may lack a function the program calls (the loader refuses to start it) or not know a field it sets ([what it does then](2))."
-msgstr ""
+msgstr "Ein Programm der ABI *N* läuft mit einer Bibliothek der ABI *N*, die das Release ist, aus dem sein Header kam, oder neuer. Auf einem 32-Bit-System, für das die Bibliothek nicht veröffentlicht wird, nur mit der Bibliothek desselben Releases ([warum](1)). Einer älteren Bibliothek derselben ABI kann eine Funktion fehlen, die das Programm aufruft (der Lader weigert sich, es zu starten), oder sie kennt ein Feld nicht, das es setzt ([was sie dann tut](2))."
 
 #: docs/c/stability.md
 msgid "The installed shared library is named for the ABI: `make install` puts the library in `libkmipkit_c.so.2`, which is also its soname, with `libkmipkit_c.so` as a link to it (on macOS, `libkmipkit_c.2.dylib`). A program linked against it asks the system's loader for `libkmipkit_c.so.2`, so it never gets a library of another ABI; two releases of one ABI replace each other."
-msgstr ""
+msgstr "Die installierte dynamische Bibliothek ist nach der ABI benannt: `make install` legt die Bibliothek in `libkmipkit_c.so.2` ab, was auch ihr soname ist, mit `libkmipkit_c.so` als Link darauf (unter macOS `libkmipkit_c.2.dylib`). Ein dagegen gelinktes Programm verlangt vom Lader des Systems `libkmipkit_c.so.2`, bekommt also nie eine Bibliothek einer anderen ABI; zwei Releases einer ABI ersetzen einander."
 
 #: docs/c/stability.md
 msgid "What holds the number: `cargo xtask ffi` writes the interface as a list to `crates/kmipkit-ffi/abi.txt` (CI fails if it is not current, so every change of the ABI shows in review), and the release of the C library fails if that list breaks the one of the last release under the same number (`cargo xtask ffi --since`). The Java, C#, C++, Python, Go and Node.js bindings refuse a library of another ABI ([configuration](1))."
-msgstr ""
+msgstr "Was die Nummer absichert: `cargo xtask ffi` schreibt die Schnittstelle als Liste nach `crates/kmipkit-ffi/abi.txt` (die CI schlägt fehl, wenn sie nicht aktuell ist, jede Änderung der ABI zeigt sich also im Review), und das Release der C-Bibliothek schlägt fehl, wenn diese Liste die des letzten Releases unter derselben Nummer bricht (`cargo xtask ffi --since`). Die Bindings für Java, C#, C++, Python, Go und Node.js lehnen eine Bibliothek einer anderen ABI ab ([Konfiguration](1))."
 
 #: docs/c/stability.md
 msgid "The numbers of the statuses 1 to 15"
-msgstr ""
+msgstr "Die Nummern der Statuswerte 1 bis 15"
 
 #: docs/c/stability.md
 msgid "They are the numbers of the kinds of error of the library: never changed, never used again; a new kind gets the next number ([decision 0018](1)). A test holds the list."
-msgstr ""
+msgstr "Es sind die Nummern der Fehlerarten der Bibliothek: nie geändert, nie wieder verwendet; eine neue Art bekommt die nächste Nummer ([Entscheidung 0018](1)). Ein Test hält die Liste fest."
 
 #: docs/c/stability.md
 msgid "Which status comes from where (`kmip_status_origin`)"
-msgstr ""
+msgstr "Welcher Status woher kommt (`kmip_status_origin`)"
 
 #: docs/c/stability.md
 msgid "Part of the interface, as the numbers are ([decision 0032](1)). The words of a message, a hint, a detail or a line of the logs are not: they change between versions. Decide by the status and the result reason."
-msgstr ""
+msgstr "Teil der Schnittstelle, wie die Nummern ([Entscheidung 0032](1)). Die Worte einer Meldung, eines Hinweises, eines Details oder einer Zeile der Logs sind es nicht: Sie ändern sich zwischen Versionen. Entscheiden Sie nach dem Status und dem Result Reason."
 
 #: docs/c/stability.md
 msgid "The numbers and names of the constants of `kmipkit_constants.h`"
-msgstr ""
+msgstr "Die Nummern und Namen der Konstanten von `kmipkit_constants.h`"
 
 #: docs/c/stability.md
 msgid "They are KMIP's: generated from the tables of the specification, and named as it names them ([codegen.md](1)). They change only if the specification does."
-msgstr ""
+msgstr "Es sind die von KMIP: aus den Tabellen der Spezifikation generiert und benannt, wie sie sie nennt ([codegen.md](1)). Sie ändern sich nur, wenn die Spezifikation es tut."
 
 #: docs/c/stability.md
 msgid "The header and the library agree"
-msgstr ""
+msgstr "Der Header und die Bibliothek stimmen überein"
 
 #: docs/c/stability.md
 msgid "Both are generated from the same Rust source by `cargo xtask ffi`, and CI fails if the committed headers are not what it generates."
-msgstr ""
+msgstr "Beide werden von `cargo xtask ffi` aus demselben Rust-Quelltext generiert, und die CI schlägt fehl, wenn die eingecheckten Header nicht das sind, was es generiert."
 
 #: docs/c/stability.md
 msgid "The header is valid C99 and C++11"
-msgstr ""
+msgstr "Der Header ist gültiges C99 und C++11"
 
 #: docs/c/stability.md
 msgid "The tests compile it as C11, C++11 and C++17, with every warning an error. As C99 it was compiled by hand (`-std=c99 -Wpedantic`); no test does it."
-msgstr ""
+msgstr "Die Tests kompilieren ihn als C11, C++11 und C++17, wobei jede Warnung ein Fehler ist. Als C99 wurde er von Hand kompiliert (`-std=c99 -Wpedantic`); kein Test tut es."
 
 #: docs/c/stability.md
 msgid "What holds from the first release"
-msgstr ""
+msgstr "Was ab dem ersten Release gilt"
 
 #: docs/c/stability.md
 msgid "What [decision 0019](1) planned, kept by the ABI number: within one ABI,"
-msgstr ""
+msgstr "Was [Entscheidung 0019](1) geplant hat, durch die ABI-Nummer eingehalten: Innerhalb einer ABI"
 
 #: docs/c/stability.md
 msgid "the numbers of the statuses and of the constants never change;"
-msgstr ""
+msgstr "ändern sich die Nummern der Statuswerte und der Konstanten nie;"
 
 #: docs/c/stability.md
 msgid "a function keeps its name and its signature;"
-msgstr ""
+msgstr "behält eine Funktion ihren Namen und ihre Signatur;"
 
 #: docs/c/stability.md
 msgid "a structure only grows at its end, past the padding it had there, and only one that starts with `size` (every structure a pointer is passed to but `kmip_sealed_info`; that one and the values inside a structure, `kmip_bytes`, `kmip_id`, `kmip_data` and the lists, never change)."
-msgstr ""
+msgstr "wächst eine Struktur nur an ihrem Ende, hinter dem Padding, das sie dort hatte, und nur eine, die mit `size` beginnt (jede Struktur, auf die ein Zeiger übergeben wird, außer `kmip_sealed_info`; diese und die Werte in einer Struktur, `kmip_bytes`, `kmip_id`, `kmip_data` und die Listen, ändern sich nie)."
 
 #: docs/c/stability.md
 msgid "**Functions are added, not changed.** A new function is a MINOR release of the same ABI, as `kmip_openssl_version()` in 1.1.0: a program that calls it needs that release or a newer one."
-msgstr ""
+msgstr "**Funktionen werden hinzugefügt, nicht geändert.** Eine neue Funktion ist ein MINOR-Release derselben ABI, wie `kmip_openssl_version()` in 1.1.0: Ein Programm, das sie aufruft, braucht dieses Release oder ein neueres."
 
 #: docs/c/stability.md
 msgid "**Structures start with their size.** Every request, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor` (each element of a list of them too), `kmip_cryptographic_parameters`, `kmip_cosmian_certificate_attributes`, `kmip_transfer_options`, `kmip_probe_options` and the structures of functions, `kmip_transport`, `kmip_async_transport` and `kmip_handler`, has `size` as its first field, set by its `_INIT` macro. The library reads only as many bytes as `size` says and takes the rest as zero, and zero always means \"not given\". So a field added at the end of one of these structures does not break a program compiled before it existed."
-msgstr ""
+msgstr "**Strukturen beginnen mit ihrer Größe.** Jede Anfrage, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor` (auch jedes Element einer Liste davon), `kmip_cryptographic_parameters`, `kmip_cosmian_certificate_attributes`, `kmip_transfer_options`, `kmip_probe_options` und die Strukturen von Funktionen, `kmip_transport`, `kmip_async_transport` und `kmip_handler`, haben `size` als erstes Feld, von ihrem `_INIT`-Makro gesetzt. Die Bibliothek liest nur so viele Bytes, wie `size` sagt, und nimmt den Rest als null, und null bedeutet immer „nicht angegeben“. Ein am Ende einer dieser Strukturen hinzugefügtes Feld macht also ein Programm nicht inkompatibel, das kompiliert wurde, bevor es das Feld gab."
 
 #: docs/c/stability.md
 msgid "The other way round, a program built with a newer header than the library that runs: a field the library does not know and the program set is refused (`KMIP_STATUS_INVALID_ARGUMENT`, \"... sets a field this library does not know\"), and one left at zero costs nothing."
-msgstr ""
+msgstr "Umgekehrt, ein mit einem neueren Header als dem der laufenden Bibliothek gebautes Programm: Ein Feld, das die Bibliothek nicht kennt und das Programm gesetzt hat, wird abgelehnt (`KMIP_STATUS_INVALID_ARGUMENT`, „... sets a field this library does not know“), und eines, das auf 0 gelassen wurde, kostet nichts."
 
 #: docs/c/stability.md
 msgid "**So do the structures the library writes into.** Every response (`size`, then `owner`) and `kmip_buffer` start from their `_INIT` macro too (`KMIP_GET_RESPONSE_INIT`, `KMIP_BUFFER_INIT`). The library writes only the fields that fit in `size` and leaves every byte past it alone, so a response that gains a field, as responses do when KMIP adds one, does not write past the end of the shorter structure of a program compiled before. A `size` of 0 (what `= {0}` leaves) or one too small for what must be written is refused with `KMIP_STATUS_INVALID_ARGUMENT`, and nothing is written; for a response, nothing is sent either. The structures the library makes and lends, `kmip_event`, `kmip_error_values`, `kmip_profile_entry`, `kmip_vendor_entry`, `kmip_transferred_object`, `kmip_probe_finding`, `kmip_probe_observation`, `kmip_probe_object` and `kmip_probe_lost` (and a response given to a completion), have their `size` set by the library (and `kmip_profile_identity`, which the program starts from `KMIP_PROFILE_IDENTITY_INIT` and the library fills as a response): a program reads a field added later only if `size` reaches it ([decision 0023](1))."
-msgstr ""
+msgstr "**Ebenso die Strukturen, in die die Bibliothek schreibt.** Auch jede Antwort (`size`, dann `owner`) und `kmip_buffer` beginnen als ihr `_INIT`-Makro (`KMIP_GET_RESPONSE_INIT`, `KMIP_BUFFER_INIT`). Die Bibliothek schreibt nur die Felder, die in `size` passen, und lässt jedes Byte dahinter in Ruhe, eine Antwort, die ein Feld dazubekommt, wie Antworten es tun, wenn KMIP eines hinzufügt, schreibt also nicht über das Ende der kürzeren Struktur eines vorher kompilierten Programms hinaus. Eine `size` von 0 (was `= {0}` hinterlässt) oder eine, die für das zu Schreibende zu klein ist, wird mit `KMIP_STATUS_INVALID_ARGUMENT` abgelehnt, und nichts wird geschrieben; bei einer Antwort wird auch nichts gesendet. Bei den Strukturen, die die Bibliothek erzeugt und ausleiht, `kmip_event`, `kmip_error_values`, `kmip_profile_entry`, `kmip_vendor_entry`, `kmip_transferred_object`, `kmip_probe_finding`, `kmip_probe_observation`, `kmip_probe_object` und `kmip_probe_lost` (und einer Antwort, die einer Abschlussfunktion gegeben wird), setzt die Bibliothek ihre `size` (und bei `kmip_profile_identity`, die das Programm als `KMIP_PROFILE_IDENTITY_INIT` beginnt und die Bibliothek wie eine Antwort ausfüllt): Ein Programm liest ein später hinzugefügtes Feld nur, wenn `size` es erreicht ([Entscheidung 0023](1))."
 
 #: docs/c/stability.md
 msgid "**Statuses can be added.** A program should treat a status it does not know as a failure about which nothing is known ([errors](1))."
-msgstr ""
+msgstr "**Statuswerte können hinzukommen.** Ein Programm sollte einen Status, den es nicht kennt, als einen Fehler behandeln, über den nichts bekannt ist ([Fehler](1))."
 
 #: docs/c/stability.md
 msgid "**Constants can be added**, as KMIP adds tags and values. A field of a response can hold a number the header the program was compiled with has no name for."
-msgstr ""
+msgstr "**Konstanten können hinzukommen**, wie KMIP Tags und Werte hinzufügt. Ein Feld einer Antwort kann eine Nummer enthalten, für die der Header, mit dem das Programm kompiliert wurde, keinen Namen hat."
 
 #: docs/c/stability.md
 msgid "**Events can be added.** A trace function should ignore a `kind` it does not know."
-msgstr ""
+msgstr "**Ereignisse können hinzukommen.** Eine Trace-Funktion sollte eine `kind` ignorieren, die sie nicht kennt."
 
 #: docs/c/stability.md
 msgid "**The asynchronous pool and the probe are optional.** A library built without the first has none of the `kmip_async_*` functions, and a program that includes the header then defines `KMIP_NO_ASYNC`; without the second, none of `kmip_probe_*`, and the program defines `KMIP_NO_PROBE` ([building](1))."
-msgstr ""
+msgstr "**Der asynchrone Pool und die Sonde sind optional.** Eine ohne den ersten gebaute Bibliothek hat keine der Funktionen `kmip_async_*`, und ein Programm, das den Header einbindet, definiert dann `KMIP_NO_ASYNC`; ohne die zweite keine von `kmip_probe_*`, und das Programm definiert `KMIP_NO_PROBE` ([bauen](1))."
 
 #: docs/c/stability.md
 msgid "**The format of a server profile file is settled**: a file with `format: 1` will be read the same way by every later version ([format](1)). A new format would not be a change of the ABI number: the functions stay."
-msgstr ""
+msgstr "**Das Format einer Serverprofil-Datei steht fest**: Eine Datei mit `format: 1` wird von jeder späteren Version auf dieselbe Weise gelesen werden ([Format](1)). Ein neues Format wäre keine Änderung der ABI-Nummer: Die Funktionen bleiben."
 
 #: docs/c/stability.md
 msgid "**The texts of the probe are for people.** Of what [the probe](1) gives, decide by the numbers of an outcome, of what remains and of the exit, and by the names in `setting` and `value`. Its texts, its report and what its command prints change between versions ([what can change](2))."
-msgstr ""
+msgstr "**Die Texte der Sonde sind für Menschen.** Entscheiden Sie bei dem, was [die Sonde](1) liefert, nach den Nummern eines Ergebnisses, dessen, was bleibt, und des Exits und nach den Namen in `setting` und `value`. Ihre Texte, ihr Bericht und was ihr Befehl ausgibt, ändern sich zwischen Versionen ([was sich ändern kann](2))."
 
 #: docs/c/stability.md
 msgid "What is not protected today"
-msgstr ""
+msgstr "Was heute nicht geschützt ist"
 
 #: docs/c/stability.md
 msgid "Two things do not have what the structures above have:"
-msgstr ""
+msgstr "Zwei Dinge haben nicht, was die Strukturen oben haben:"
 
 #: docs/c/stability.md
 msgid "**The values inside a structure** (`kmip_bytes`, `kmip_id`, `kmip_data`, `kmip_u32_list` and the other lists) have no `size`. They are held by value inside a structure that has one, so a field added to one would move every field after it: a size of their own would not help. They are fixed; a change to one is a change of the ABI number."
-msgstr ""
+msgstr "**Die Werte in einer Struktur** (`kmip_bytes`, `kmip_id`, `kmip_data`, `kmip_u32_list` und die anderen Listen) haben keine `size`. Sie stehen als Wert in einer Struktur, die eine hat, ein einem davon hinzugefügtes Feld würde also jedes Feld dahinter verschieben: Eine eigene Größe würde nicht helfen. Sie stehen fest; eine Änderung an einem davon ist eine Änderung der ABI-Nummer."
 
 #: docs/c/stability.md
 msgid "**The `static inline` functions of `kmipkit_operations.h`** are compiled into the program. They only call `kmip_send`, `kmip_batch_add`, `kmip_batch_get` and `kmip_async_send` with the number of the operation, so they do not add to what can break."
-msgstr ""
+msgstr "**Die `static inline`-Funktionen von `kmipkit_operations.h`** werden in das Programm kompiliert. Sie rufen nur `kmip_send`, `kmip_batch_add`, `kmip_batch_get` und `kmip_async_send` mit der Nummer der Operation auf, fügen dem, was brechen kann, also nichts hinzu."
 
 #: docs/c/stability.md
 msgid "Between two commits of `main` the ABI may break more than once before the number moves (it moves once per release). A program built from a clone is still best compiled against the headers of the same commit as the library it runs with."
-msgstr ""
+msgstr "Zwischen zwei Commits von `main` kann die ABI mehr als einmal brechen, bevor sich die Nummer ändert (sie ändert sich einmal je Release). Ein aus einem Klon gebautes Programm wird weiterhin am besten gegen die Header desselben Commits kompiliert wie die Bibliothek, mit der es läuft."
 
 #: docs/c/stability.md
 msgid "From one release to the next:"
-msgstr ""
+msgstr "Von einem Release zum nächsten:"
 
 #: docs/c/stability.md
 msgid "Write down the version you have (`kmip_library_version()`), or, for a build from a clone, the commit (`git rev-parse HEAD`)."
-msgstr ""
+msgstr "Schreiben Sie auf, welche Version Sie haben (`kmip_library_version()`), oder bei einem Build aus einem Klon den Commit (`git rev-parse HEAD`)."
 
 #: docs/c/stability.md
 msgid "To move, read what changed: the sections of [`CHANGELOG.md`](1) between the two versions, which say what breaks a program under *Changed* and *Removed*, and whether the ABI number moved. Between two commits of `main`, its **Unreleased** section and `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` in the clone."
-msgstr ""
+msgstr "Um umzusteigen, lesen Sie, was sich geändert hat: die Abschnitte von [`CHANGELOG.md`](1) zwischen den beiden Versionen, die unter *Changed* und *Removed* sagen, was ein Programm inkompatibel macht, und ob sich die ABI-Nummer geändert hat. Zwischen zwei Commits von `main` dessen Abschnitt **Unreleased** und `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` im Klon."
 
 #: docs/c/stability.md
 msgid "See whether the binary interface broke: the release's `KMIP_ABI_VERSION` says it. Between two commits, keep the `abi.txt` of the old one and run `cargo xtask ffi --since <that abi.txt>` in the new one; it names every function and structure that changed in a way an older program would notice."
-msgstr ""
+msgstr "Sehen Sie nach, ob die Binärschnittstelle gebrochen ist: Die `KMIP_ABI_VERSION` des Releases sagt es. Zwischen zwei Commits bewahren Sie die `abi.txt` des alten auf und führen im neuen `cargo xtask ffi --since <that abi.txt>` aus; es nennt jede Funktion und jede Struktur, die sich so geändert hat, dass ein älteres Programm es merken würde."
 
 #: docs/c/stability.md
 msgid "Build the program again, against the headers of the library it runs with: the same release's archive, or the same commit. The compiler finds what was renamed or changed its signature. What it cannot find is a change of behaviour, and those are the entries to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "Bauen Sie das Programm neu, gegen die Header der Bibliothek, mit der es läuft: das Archiv desselben Releases oder denselben Commit. Der Compiler findet, was umbenannt wurde oder seine Signatur geändert hat. Was er nicht finden kann, ist eine Änderung des Verhaltens, und das sind die Einträge, die zu lesen sind: ein Standardwert, was wiederholt wird, was geprüft wird."
 
 #: docs/c/stability.md
 msgid "A program that keeps the library behind a few functions of its own has one place to change ([leaving](1))."
-msgstr ""
+msgstr "Ein Programm, das die Bibliothek hinter einigen eigenen Funktionen hält, hat nur eine Stelle zu ändern ([wechseln](1))."
 
 #: docs/c/stability.md
 msgid "The header has every operation, field, tag and value of KMIP 2.0, 2.1 and 3.0. KMIP 3.0 is still a draft at OASIS: what the library has of it follows the draft, and will follow the standard if it changes, which can change names and numbers of what only 3.0 has."
-msgstr ""
+msgstr "Der Header enthält jede Operation, jedes Feld, jedes Tag und jeden Wert von KMIP 2.0, 2.1 und 3.0. KMIP 3.0 ist bei OASIS noch ein Entwurf: Was die Bibliothek davon hat, folgt dem Entwurf und wird dem Standard folgen, wenn er sich ändert, was Namen und Nummern dessen ändern kann, was nur 3.0 hat."
 
 #: docs/c/stability.md
 msgid "Platforms and compilers"
-msgstr ""
+msgstr "Plattformen und Compiler"
 
 #: docs/c/stability.md
 msgid "What is built and tested, and where, is in [platforms](1); what a program needs is in [building](2)."
-msgstr ""
+msgstr "Was gebaut und getestet wird und wo, steht unter [Plattformen](1); was ein Programm braucht, unter [Bauen](2)."
 
 #: docs/c/stability.md
 msgid "A package for a system or for a C package manager (vcpkg, Conan); a CMake package to find the library with (`pkg-config` is what there is)."
-msgstr ""
+msgstr "Ein Paket für ein System oder für einen C-Paketmanager (vcpkg, Conan); ein CMake-Paket, um die Bibliothek zu finden (es gibt nur `pkg-config`)."
 
 #: docs/c/stability.md
 msgid "A symbol version script, or a way to have two versions of the library in one process."
-msgstr ""
+msgstr "Ein Symbol-Versionsskript oder ein Weg, zwei Versionen der Bibliothek in einem Prozess zu haben."
 
 #: docs/c/bindings.md
 msgid "For binding authors"
-msgstr ""
+msgstr "Für Autoren von Bindings"
 
 #: docs/c/bindings.md
 msgid "Part of the [C guide](1). What a person who writes a binding of KMIPKit for another language needs to know of the ABI, beyond what a C programmer does."
-msgstr ""
+msgstr "Teil der [C-Anleitung](1). Was jemand, der ein Binding von KMIPKit für eine andere Sprache schreibt, über die ABI wissen muss, über das hinaus, was ein C-Programmierer weiß."
 
 #: docs/c/bindings.md
 msgid "Six bindings are built this way in this repository. They are the models to read:"
-msgstr ""
+msgstr "Sechs Bindings sind in diesem Repository so gebaut. Sie sind die Vorbilder zum Lesen:"
 
 #: docs/c/bindings.md
 msgid "Reaches C through"
-msgstr ""
+msgstr "Erreicht C über"
 
 #: docs/c/bindings.md
 msgid "`[LibraryImport]` P/Invoke"
-msgstr ""
+msgstr "`[LibraryImport]` P/Invoke"
 
 #: docs/c/bindings.md
 msgid "The header itself"
-msgstr ""
+msgstr "Den Header selbst"
 
 #: docs/c/bindings.md
 msgid "Why they are shaped as they are is in [decision 0020](1)."
-msgstr ""
+msgstr "Warum sie so geformt sind, wie sie sind, steht in [Entscheidung 0020](1)."
 
 #: docs/c/bindings.md
 msgid "The rule they share: **a binding is on the C ABI and nothing else.** It does not read the Rust crate or reimplement any of it. What the ABI cannot do is added to the ABI, for every language."
-msgstr ""
+msgstr "Die Regel, die sie gemeinsam haben: **Ein Binding liegt über der C-ABI und über nichts anderem.** Es liest nicht das Rust-Crate und implementiert nichts davon neu. Was die ABI nicht kann, wird der ABI hinzugefügt, für jede Sprache."
 
 #: docs/c/bindings.md
 msgid "`libkmipkit_c.so` (Linux), `libkmipkit_c.dylib` (macOS), `kmipkit_c.dll` (Windows). Installed, a program asks the loader for `libkmipkit_c.so.2` (macOS: `libkmipkit_c.2.dylib`): the number is the ABI ([building](1))."
-msgstr ""
+msgstr "`libkmipkit_c.so` (Linux), `libkmipkit_c.dylib` (macOS), `kmipkit_c.dll` (Windows). Installiert, verlangt ein Programm vom Lader `libkmipkit_c.so.2` (macOS: `libkmipkit_c.2.dylib`): Die Nummer ist die ABI ([bauen](1))."
 
 #: docs/c/bindings.md
 msgid "`kmip_abi_version()` returns the number of the binary interface of the library: `KMIP_ABI_VERSION` in the header, today `2`. A binding records the number it was generated for and refuses a library of another when it loads it, as the six bindings do ([the ABI](1))."
-msgstr ""
+msgstr "`kmip_abi_version()` gibt die Nummer der Binärschnittstelle der Bibliothek zurück: `KMIP_ABI_VERSION` im Header, heute `2`. Ein Binding hält die Nummer fest, für die es generiert wurde, und lehnt beim Laden eine Bibliothek mit einer anderen ab, wie es die sechs Bindings tun ([die ABI](1))."
 
 #: docs/c/bindings.md
 msgid "Symbols"
-msgstr ""
+msgstr "Symbole"
 
 #: docs/c/bindings.md
 msgid "Plain C names, `kmip_*`, exported without decoration. [`abi.txt`](1) lists every one in its `function` lines; its `function-type` lines are the eight function-pointer types of the header."
-msgstr ""
+msgstr "Einfache C-Namen, `kmip_*`, ohne Dekoration exportiert. [`abi.txt`](1) führt jeden davon in seinen `function`-Zeilen auf; seine `function-type`-Zeilen sind die acht Funktionszeigertypen des Headers."
 
 #: docs/c/bindings.md
 msgid "Optional parts"
-msgstr ""
+msgstr "Optionale Teile"
 
 #: docs/c/bindings.md
 msgid "The `kmip_async_*` functions are the asynchronous pool, and the `kmip_probe_*` ones [the probe](1). A library built with `--no-default-features` has neither. A binding that loads functions by name can look for `kmip_async_pool_new` and `kmip_probe_run` to know which build it has, as the Python binding does."
-msgstr ""
+msgstr "Die Funktionen `kmip_async_*` sind der asynchrone Pool, und die `kmip_probe_*` [die Sonde](1). Eine mit `--no-default-features` gebaute Bibliothek hat keines von beiden. Ein Binding, das Funktionen über ihren Namen lädt, kann nach `kmip_async_pool_new` und `kmip_probe_run` suchen, um zu wissen, welchen Build es hat, wie es das Python-Binding tut."
 
 #: docs/c/bindings.md
 msgid "Initialisation"
-msgstr ""
+msgstr "Initialisierung"
 
 #: docs/c/bindings.md
 msgid "None: nothing to call first, nothing to call at exit. Two parts of a process share only the logs (`kmip_log_set`) and the server profiles it loads (`kmip_profile_load_file`)."
-msgstr ""
+msgstr "Keine: Zuerst ist nichts aufzurufen und beim Ende auch nichts. Zwei Teile eines Prozesses haben nur die Logs (`kmip_log_set`) und die Serverprofile gemeinsam, die er lädt (`kmip_profile_load_file`)."
 
 #: docs/c/bindings.md
 msgid "Calling convention"
-msgstr ""
+msgstr "Aufrufkonvention"
 
 #: docs/c/bindings.md
 msgid "The platform's C convention. Every function returns or takes only fixed-width integers, `bool`, `size_t`, pointers and the structures of the header."
-msgstr ""
+msgstr "Die C-Konvention der Plattform. Jede Funktion gibt nur Ganzzahlen fester Breite, `bool`, `size_t`, Zeiger und die Strukturen des Headers zurück oder nimmt sie."
 
 #: docs/c/bindings.md
 msgid "Panics"
-msgstr ""
+msgstr "Panics"
 
 #: docs/c/bindings.md
 msgid "Never cross: each function catches a panic. One that returns a status returns `KMIP_STATUS_INTERNAL`; one that returns a value returns an empty one (null, 0, `false`); one that returns nothing returns ([safety](1))."
-msgstr ""
+msgstr "Gelangen nie hinüber: Jede Funktion fängt eine Panic ab. Eine, die einen Status zurückgibt, gibt `KMIP_STATUS_INTERNAL` zurück; eine, die einen Wert zurückgibt, einen leeren (null, 0, `false`); eine, die nichts zurückgibt, kehrt zurück ([Sicherheit](1))."
 
 #: docs/c/bindings.md
 msgid "There is no standard place for the library: nothing is packaged for a system, and the archive of a release can be unpacked anywhere. So a binding should let its user say where it is. The six do it like this:"
-msgstr ""
+msgstr "Es gibt keinen Standardort für die Bibliothek: Für kein System gibt es ein Paket, und das Archiv eines Releases lässt sich überall entpacken. Ein Binding sollte seinen Benutzer also sagen lassen, wo sie ist. Die sechs machen es so:"
 
 #: docs/c/bindings.md
 msgid "Java, C#, Python and Node.js look at run time: first a path the user gives (the environment variable `KMIPKIT_LIBRARY`; in Java, also the system property `kmipkit.library.path`), then a copy carried inside the package, then the system's loader."
-msgstr ""
+msgstr "Java, C#, Python und Node.js suchen zur Laufzeit: zuerst einen Pfad, den der Benutzer angibt (die Umgebungsvariable `KMIPKIT_LIBRARY`; in Java auch die System-Property `kmipkit.library.path`), dann eine im Paket mitgeführte Kopie, dann der Lader des Systems."
 
 #: docs/c/bindings.md
 msgid "Go links it with pkg-config, and C++ with CMake, at build time."
-msgstr ""
+msgstr "Go linkt sie mit pkg-config und C++ mit CMake, beim Bauen."
 
 #: docs/c/bindings.md
 msgid "One function behind each family"
-msgstr ""
+msgstr "Eine Funktion hinter jeder Familie"
 
 #: docs/c/bindings.md
 msgid "The functions named after an operation (`kmip_create`, `kmip_get`) are `static inline` in `kmipkit_operations.h`: they are **not symbols of the library**, and a binding cannot call them. Each is one line that calls a generic function with the number of the operation, a `KMIP_OPERATION_*` constant (a `uint32_t`):"
-msgstr ""
+msgstr "Die nach einer Operation benannten Funktionen (`kmip_create`, `kmip_get`) sind `static inline` in `kmipkit_operations.h`: Sie sind **keine Symbole der Bibliothek**, und ein Binding kann sie nicht aufrufen. Jede ist eine Zeile, die eine generische Funktion mit der Nummer der Operation aufruft, einer Konstante `KMIP_OPERATION_*` (ein `uint32_t`):"
 
 #: docs/c/bindings.md
 msgid "Family"
