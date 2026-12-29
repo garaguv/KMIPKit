@@ -3986,10 +3986,8 @@ msgid "All the client can see"
 msgstr "クライアントから見えるものすべて"
 
 #: docs/rust/transfer.md
-#, fuzzy
-#| msgid "Only these objects, by their identifier in the source. An empty list moves none"
 msgid "Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so"
-msgstr "移送元での識別子で指定したオブジェクトだけ。空のリストを渡すと、何も移しません"
+msgstr "移送元での識別子で指定したオブジェクトだけ。空のリストを渡すと、何も移さず、レポートの注記でそのことが示されます"
 
 #: docs/rust/transfer.md
 msgid "None"
@@ -4453,11 +4451,11 @@ msgstr "タグ"
 
 #: docs/c/messages.md
 msgid "Every tag of KMIP 2.0, 2.1 and 3.0, in the order of their numbers. From 1.6.0 on."
-msgstr ""
+msgstr "KMIP 2.0、2.1、3.0 のすべてのタグ。番号の順です。1.6.0 以降。"
 
 #: docs/c/messages.md
 msgid "The same of a value of the enumeration, or of one bit of the mask. From 1.6.0 on."
-msgstr ""
+msgstr "列挙型の値、またはマスクの 1 つのビットについて、同じもの。1.6.0 以降。"
 
 #: docs/c/messages.md
 msgid "Every attribute by its name"
@@ -4489,7 +4487,7 @@ msgstr "**バージョンは尋ねません。** アイテムは KMIP 2.1 の書
 
 #: docs/c/messages.md
 msgid "The payload as an item"
-msgstr ""
+msgstr "アイテムとしてのペイロード"
 
 #: docs/c/memory.md
 msgid "What you give"
@@ -4904,10 +4902,8 @@ msgid "null: nothing is checked"
 msgstr "null: 何も確認しない"
 
 #: docs/c/server-requests.md
-#, fuzzy
-#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on"
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on."
-msgstr "接続してくる相手の証明書とそのチェーンを探す失効リスト。両方を指定すると、すべてのリストが対象になる。1.6.0 以降"
+msgstr "接続してくる相手の証明書とそのチェーンを探す失効リスト。指定したすべてのものの、どのリストも対象になる。1.6.0 以降。"
 
 #: docs/c/server-requests.md
 msgid "0: 64 and 16"
@@ -5679,7 +5675,7 @@ msgstr "`client.exchange` は、プログラムが TTLV でエンコードした
 
 #: docs/java/requests.md
 msgid "The payload that goes in such a message is made from the typed request, and the one of an answer is read as the typed response, both in the version of the message. From 1.6.0 on."
-msgstr ""
+msgstr "このようなメッセージに入れるペイロードは型付きのリクエストから作り、レスポンスのペイロードは型付きのレスポンスとして読み取ります。どちらも、メッセージのバージョンで行います。1.6.0 以降。"
 
 #: docs/java/requests.md
 msgid "The operation *Re-key Key Pair*"
@@ -5707,7 +5703,7 @@ msgstr "ショートカットの形"
 
 #: docs/java/shortcuts.md
 msgid "The other operations"
-msgstr ""
+msgstr "ほかの操作"
 
 #: docs/java/shortcuts.md
 msgid "The refinements"
@@ -5755,7 +5751,7 @@ msgstr "**KMIP 3.0 では、理由が何であっても、*Revoke* は常にオ�
 
 #: docs/java/keys.md
 msgid "`item.objectType()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
-msgstr ""
+msgstr "`item.objectType()` は、アイテムとして組み立てた管理対象オブジェクト（*Symmetric Key*、*Certificate* など）の *Object Type* を、そのタグから示します。1.6.0 以降。"
 
 #: docs/java/errors.md
 msgid "Exceptions"
@@ -5775,7 +5771,7 @@ msgstr "接続の KMIP バージョンにないものをリクエストが使っ
 
 #: docs/java/errors.md
 msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A list of `LoadProblem`."
-msgstr ""
+msgstr "拒否されたベンダーのファイル（[独自のベンダー](1)）の誤りすべてを、1 つずつ示します: 行、列、キー、誤りの内容。プロファイルについては、最初の誤りだけです。1.6.0 以降。`LoadProblem` のリストです。"
 
 #: docs/java/errors.md
 msgid "The answer that could not be read"
@@ -6071,7 +6067,7 @@ msgstr "サーバーの証明書チェーンにあるすべての認証局の失
 
 #: docs/java/settings.md
 msgid "More such files, each read again for each connection: the lists of all of them count. From 1.6.0 on."
-msgstr ""
+msgstr "さらに指定する同様のファイル。それぞれ、接続のたびに読み直します。すべてのファイルのリストが対象になります。1.6.0 以降。"
 
 #: docs/java/settings.md
 msgid "The same lists, in memory. With `crlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
@@ -6174,10 +6170,8 @@ msgid "The names of the servers accepted: host names or IP addresses ([who gets 
 msgstr "受け入れるサーバーの名前: ホスト名または IP アドレス（[誰を受け入れるか](1)）。1.6.0 以降。"
 
 #: docs/java/settings.md
-#, fuzzy
-#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file, read again for each connection, and the same in memory. From 1.6.0 on."
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file and more of them, read again for each connection, and the same in memory. From 1.6.0 on."
-msgstr "接続してくる相手の証明書とそのチェーンを探す失効リスト: 接続のたびに読み直す PEM ファイルと、メモリ上の同じもの。1.6.0 以降。"
+msgstr "接続してくる相手の証明書とそのチェーンを探す失効リスト: 接続のたびに読み直す PEM ファイルと、さらに指定する PEM ファイル、メモリ上の同じもの。1.6.0 以降。"
 
 #: docs/java/settings.md
 msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on."
@@ -7021,7 +7015,7 @@ msgstr "ペイロードとは別に、リクエストについてクライアン
 
 #: docs/csharp/settings.md
 msgid "`fields.Or(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on."
-msgstr ""
+msgstr "`fields.Or(others)` は、これらのフィールドと、これらが指定していないものについては `others` のフィールドを返します。1.6.0 以降。"
 
 #: docs/csharp/concurrency.md
 msgid "The old trace may still be called by the requests sent before `SetTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
@@ -7661,7 +7655,7 @@ msgstr "*Maximum Response Size* など、リクエストヘッダーのその他
 
 #: docs/python/requests.md
 msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `InvalidRequest`, and an item that is not the payload of that operation an `InvalidArgument`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
-msgstr ""
+msgstr "どの操作でも、両方の向きで使えます。リクエストをそのアイテムから得ることもできます。プログラムのトランスポートが受け取るリクエストや、[リクエストフック](1)が見るリクエストのためです。レスポンスのアイテムを得ることもでき、自分で応答するトランスポートのためです。レスポンスの `extensions` は一緒に入りますが、それを囲むほかのものは入りません。バージョンで表せないリクエストは `InvalidRequest` に、その操作のペイロードではないアイテムは `InvalidArgument` になります。メッセージの残り、つまりヘッダーとバッチの項目は、[タグで](2)扱います。"
 
 #: docs/python/shortcuts.md
 msgid "*Create* of a *Symmetric Key*"
