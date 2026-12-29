@@ -17,5 +17,10 @@ serde_json = "1"
 sha2 = "0.11.3"
 zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 
+[dev-dependencies]
+# The patterns of a schema, against the reader that they stand for
+# (src/vendor_format.rs).
+regex = "1"
+
 [lints]
 workspace = true

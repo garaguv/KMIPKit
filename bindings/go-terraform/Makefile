@@ -80,7 +80,7 @@ dist:
 	    -ldflags '-s -w -linkmode external -extldflags "$(link_$(SYSTEM))"' \
 	    -o dist/$(NAME)/$(PROGRAM) .
 	cp LICENSE CHANGELOG.md dist/$(NAME)/
-	source="$$(sed -n 's/^version = "\(300\.[0-9.]*+.*\)"$$/\1/p' $(ROOT)/Cargo.lock | head -n 1)"; \
+	source="$$(sed -n '/^name = "openssl-src"$$/{n;s/^version = "\(.*\)"$$/\1/p;}' $(ROOT)/Cargo.lock)"; \
 	    cp "$$(find "$${CARGO_HOME:-$$HOME/.cargo}/registry/src" -path "*/openssl-src-$$source/openssl/LICENSE.txt" | head -n 1)" \
 	    dist/$(NAME)/LICENSE-OpenSSL.txt
 	CGO_ENABLED=1 GOOS=$(SYSTEM) GOARCH=$(PROCESSOR) $(PYTHON) licenses.py > dist/$(NAME)/LICENSE-third-party.txt

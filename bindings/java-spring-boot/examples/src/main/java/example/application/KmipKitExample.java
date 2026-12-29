@@ -1,4 +1,4 @@
-package example;
+package example.application;
 
 import io.github.kmipkit.Client;
 import io.github.kmipkit.DiscoverVersionsRequest;

@@ -70,6 +70,14 @@
       },
       {
         "fileMatch": [
+          "*.kmip-vendor.yaml",
+          "*.kmip-vendor.yml",
+          "**/vendors/*/vendor.yaml"
+        ],
+        "url": "./schemas/kmip-vendor.schema.json"
+      },
+      {
+        "fileMatch": [
           "**/kmipkit/config.yaml"
         ],
         "url": "./schemas/kmipkit-cli.schema.json"

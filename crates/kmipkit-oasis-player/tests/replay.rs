@@ -104,14 +104,10 @@ impl Double {
 }
 
 /// The files the player cannot read: a part of the error, and the cases.
-/// They are the three names the cases use that KMIP does not define, which
+/// They are the two names the cases use that KMIP does not define, which
 /// the library's XML decoder refuses (the known deviations of
 /// `docs/testing.md`), and no other.
-const NOT_READ: [(&str, &[&str]); 3] = [
-    (
-        "write \"C_Initialize\" in hexadecimal",
-        &["PKCS11-M-1-20", "PKCS11-M-1-21", "PKCS11-M-1-30"],
-    ),
+const NOT_READ: [(&str, &[&str]); 2] = [
     (
         "unknown mask bit \"ContentCommitment\"",
         &[

@@ -108,6 +108,11 @@ servers:
   an answer arrive in time: they free the proxy from a server that does not answer.
 - **`pool`** is how many requests the KMIP server gets at once. The proxy works on as many as the machine has
   processors: the variable `TOKIO_WORKER_THREADS` of the proxy changes that. Give both about the same.
+- **`remember-labels: 5`**, from 1.6.0 on, if the KMIP server is slow for what AWS asks. The proxy looks for
+  the key by its name in every request; with this the module asks the server for it once every five seconds, which is
+  [half the work](#how-fast-it-was). It is not above because it has a price: for those seconds, a key that was
+  destroyed, or whose name was given to another, is still the one that is used
+  ([read this first](pkcs11.md#a-program-that-looks-its-key-up-each-time)).
 
 ### 4. The proxy
 
@@ -265,6 +270,10 @@ promises nothing of yours**: the network is missing, and it may be the greater p
   answer was over the 250 ms.
 - Each request of AWS is two of KMIP: one *Locate*, to find the key by its name, and one *Encrypt* or *Decrypt*. If
   the server does not say how many objects it found (*Located Items*), there is one *Locate* more. An encrypt that AWS asks to be checked, as those of the 20 clients were, has one more *Decrypt*.
+- With `remember-labels: 5` that *Locate* is almost gone: one in a run of 3641 requests of KMIP, where without it 2009 of
+  4696 were. With the test server behind a delay of 8 ms for each answer, one encrypt at a time went from 21 ms to 10, and
+  20 clients decrypting from 998 a second to 1948. Without the delay the difference is small: that server answers a
+  *Locate* at once. AWS's 49 tests pass with it as well.
 
 Measure your own before you count on it, above all if many services use one key.
 

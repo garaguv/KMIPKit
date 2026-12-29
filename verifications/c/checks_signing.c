@@ -240,6 +240,20 @@ static bool tls(session *s, const void *argument)
 
 void checks_signing(session *s)
 {
+    /* [signing-tokens/the-old-key-and-the-new-one-after]
+     * Of two pairs, before and after a change, both public keys are in one JWK Set, each with its
+     * own `kid`, and verify the tokens of theirs.
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Sign"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <CryptographicParameters>
+     *       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+     *       <DigitalSignatureAlgorithm type="Enumeration" value="ECDSAWithSHA256"/>
+     *       <CryptographicAlgorithm type="Enumeration" value="ECDSA"/>
+     *     </CryptographicParameters>
+     *     <Data type="ByteString" value="(41 bytes)"/>
+     *   </RequestPayload> */
     check_if(s, AREA_TOKENS, "JWK Set: the old key and the new one after a change",
              "two pairs of P-256, ES256",
              "Create Key Pair; Activate; Get the public key; Sign (for each pair)", NEEDS,
@@ -250,26 +264,111 @@ void checks_signing(session *s)
         {"Platform key: EC P-256", KMIP_CRYPTOGRAPHIC_ALGORITHM_EC, 256, 1, {0}},
     };
     for (size_t i = 0; i < sizeof rows / sizeof *rows; i++) {
+        /* [signing-platform-keys/a-message]
+         * A key of the KMS signs as a private key of the platform does: OpenSSL verifies the
+         * signature with the public key.
+         * It makes 2 checks: Platform key: RSA, PKCS#1 v1.5 and PSS | Platform key: EC P-256.
+         * It sends, in KMIP 2.1, for Platform key: RSA, PKCS#1 v1.5 and PSS (in the others change
+         * CryptographicAlgorithm, DigitalSignatureAlgorithm, PaddingMethod):
+         *   <Operation type="Enumeration" value="Sign"/>
+         *   <RequestPayload>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <CryptographicParameters>
+         *       <PaddingMethod type="Enumeration" value="PKCS1V1_5"/>
+         *       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+         *       <DigitalSignatureAlgorithm type="Enumeration" value="SHA_256WithRSAEncryption"/>
+         *       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+         *     </CryptographicParameters>
+         *     <Data type="ByteString" value="(41 bytes)"/>
+         *   </RequestPayload> */
         check_if(s, AREA_PLATFORM_KEYS, rows[i].row, "a message, with SHA-256",
                  "Create Key Pair; Activate; Get the public key; Sign (Data)", NEEDS,
                  signs_a_message, &rows[i]);
+        /* [signing-platform-keys/a-digest]
+         * The same with a digest that the program computed: the server does not hash it again.
+         * It makes 2 checks: Platform key: RSA, PKCS#1 v1.5 and PSS | Platform key: EC P-256.
+         * It sends, in KMIP 2.1, for Platform key: RSA, PKCS#1 v1.5 and PSS (in the others change
+         * CryptographicAlgorithm, DigitalSignatureAlgorithm, PaddingMethod):
+         *   <Operation type="Enumeration" value="Sign"/>
+         *   <RequestPayload>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <CryptographicParameters>
+         *       <PaddingMethod type="Enumeration" value="PKCS1V1_5"/>
+         *       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+         *       <DigitalSignatureAlgorithm type="Enumeration" value="SHA_256WithRSAEncryption"/>
+         *       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+         *     </CryptographicParameters>
+         *     <DigestedData type="ByteString" value="(32 bytes)"/>
+         *   </RequestPayload> */
         check_if(s, AREA_PLATFORM_KEYS, rows[i].row, "a digest made here, of SHA-256",
                  "Create Key Pair; Activate; Get the public key; Sign (Digested Data)", NEEDS,
                  signs_a_digest, &rows[i]);
     }
+    /* [signing-platform-keys/ed25519]
+     * An Ed25519 key of the KMS signs as a private key of the platform does: OpenSSL verifies the
+     * signature with the public key.
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Sign"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <Data type="ByteString" value="(41 bytes)"/>
+     *   </RequestPayload> */
     check_if(s, AREA_PLATFORM_KEYS, "Platform key: Ed25519", "a message",
              "Create Key Pair; Activate; Get the public key; Sign (Data)", NEEDS, ed25519, NULL);
     static const char *const to_decrypt[] = {"Create Key Pair", "Get", "Decrypt", NULL};
+    /* [signing-platform-keys/decrypts-rsa-oaep]
+     * A key of the KMS decrypts, as a private key of the platform does, what OpenSSL encrypted with
+     * the public one.
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Decrypt"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <CryptographicParameters>
+     *       <PaddingMethod type="Enumeration" value="OAEP"/>
+     *       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+     *       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+     *       <MaskGenerator type="Enumeration" value="MGF1"/>
+     *       <MaskGeneratorHashingAlgorithm type="Enumeration" value="SHA_256"/>
+     *     </CryptographicParameters>
+     *     <Data type="ByteString" value="(bytes)"/>
+     *   </RequestPayload> */
     check_if(s, AREA_PLATFORM_KEYS, "Platform key: decrypts RSA-OAEP",
              "SHA-256, of what OpenSSL encrypted here with the public key",
              "Create Key Pair (RSA-2048); Activate; Get the public key; Decrypt", to_decrypt,
              decrypts, NULL);
+    /* [signing-platform-keys/a-certificate-request]
+     * A key of the KMS signs a certificate request, and OpenSSL verifies it.
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Sign"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <CryptographicParameters>
+     *       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+     *       <DigitalSignatureAlgorithm type="Enumeration" value="ECDSAWithSHA256"/>
+     *       <CryptographicAlgorithm type="Enumeration" value="ECDSA"/>
+     *     </CryptographicParameters>
+     *     <Data type="ByteString" value="(bytes)"/>
+     *   </RequestPayload> */
     check_if(s, AREA_PLATFORM_KEYS, "Platform key: a certificate request",
              "PKCS#10 of a P-256 key, with SHA-256",
              "Create Key Pair; Activate; Get the public key; Sign (what the request signs)", NEEDS,
              certificate_request, NULL);
     static const char *const with_the_module[] = {"--pkcs11-module", "Create Key Pair", "Get",
                                                   "Sign", NULL};
+    /* [signing-platform-keys/a-tls-server]
+     * A TLS server on this machine, whose key does not leave the KMS, ends its handshake with a
+     * client.
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Sign"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <CryptographicParameters>
+     *       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+     *       <DigitalSignatureAlgorithm type="Enumeration" value="ECDSAWithSHA256"/>
+     *       <CryptographicAlgorithm type="Enumeration" value="ECDSA"/>
+     *     </CryptographicParameters>
+     *     <Data type="ByteString" value="(bytes)"/>
+     *   </RequestPayload> */
     check_if(s, AREA_PLATFORM_KEYS, "Platform key: a TLS server",
              "TLS 1.3 on this machine, with a P-256 key",
              "Create Key Pair; Activate; Get the public key; Sign (in the handshake)",

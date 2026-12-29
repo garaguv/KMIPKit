@@ -1150,6 +1150,24 @@ def test_common_listener_behind_a_balancer(
         assert said == [answers]
 
 
+@pytest.mark.parametrize("session", ["ticket-1.3", "ticket-1.2", "id-1.2"])
+def test_common_listener_whose_client_comes_back(servers: Servers, session: str) -> None:
+    """It has a TLS session of another server to offer."""
+    said: list[str] = []
+    certificates: list[bytes | None] = []
+    with Listener(listening(servers, https=True)) as listener:
+        port = listener.port
+        coming = threading.Thread(target=lambda: said.append(servers.posts(port, session)))
+        coming.start()
+        for _ in range(2):
+            with listener.accept() as connection:
+                certificates.append(connection.peer_certificate)
+                assert connection.serve(Handler()) == ServeEnd.CLOSED
+        coming.join(30)
+    assert said == ["200:application/octet-stream 200:application/octet-stream"]
+    assert certificates[0] and certificates[0] == certificates[1]
+
+
 def test_a_handler_closes_its_connection(servers: Servers) -> None:
     raised: list[BaseException] = []
     with (

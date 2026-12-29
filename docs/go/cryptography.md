@@ -231,5 +231,5 @@ earlier one without the program sending it again: `kmipkit.DataOutputOf(...)` an
 these, set the field of the request it built
 ([a field no shortcut covers](shortcuts.md#a-field-no-shortcut-covers)). `DataOutputOf` takes a `kmipkit.Data`
 (`DataEncrypt`, `DataDecrypt`, `DataHash`...): which output of the earlier
-request. To keep that output on the server too, mark the earlier request
+request. So that this output does not leave the server either, mark the earlier request
 ephemeral ([batches](batches.md#keeping-an-output-on-the-server-ephemeral)).

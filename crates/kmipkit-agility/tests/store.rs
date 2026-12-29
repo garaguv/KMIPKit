@@ -576,6 +576,46 @@ fn a_store_closed_by_its_own_listener_ends_quietly() {
     assert!(held.lock().unwrap().is_none());
 }
 
+/// Of the changes of one refresh, the listener that closes the store at the
+/// first is not told the second.
+#[test]
+fn a_listener_that_closes_its_store_is_told_nothing_more() {
+    let folder = folder("closes-at-the-first");
+    for name in ["a", "b", "first"] {
+        write(&folder, name, &common::policy(name, "DES", "AES"));
+    }
+    let store = Store::builder(Source::folder(&folder))
+        .every(Duration::from_millis(20))
+        .build();
+    let _guard = store.guard(Mode::Enforce).unwrap();
+    let held = std::sync::Arc::new(std::sync::Mutex::new(Some(store)));
+    let (told, heard) = mpsc::channel();
+    let (inside, both) = (std::sync::Arc::clone(&held), folder.clone());
+    held.lock()
+        .unwrap()
+        .as_ref()
+        .unwrap()
+        .on_change(move |change| {
+            told.send(change.policy.clone()).unwrap();
+            if change.policy == "first" {
+                // On the store's thread, whose next refresh finds the two.
+                for name in ["a", "b"] {
+                    write(&both, name, &common::policy(name, "DES, 3DES", "AES"));
+                }
+            } else if let Some(store) = inside.lock().unwrap().take() {
+                store.close();
+            }
+        });
+    write(
+        &folder,
+        "first",
+        &common::policy("first", "DES, 3DES", "AES"),
+    );
+    let wait = Duration::from_secs(5);
+    let heard: Vec<String> = std::iter::from_fn(|| heard.recv_timeout(wait).ok()).collect();
+    assert_eq!(heard, ["first", "a"]);
+}
+
 #[test]
 fn a_store_told_to_refuse_refuses_while_one_policy_of_a_folder_cannot_be_had() {
     let folder = folder("refuse-one");

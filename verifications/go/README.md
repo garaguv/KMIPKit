@@ -25,6 +25,7 @@ find them: with the `kmipkit.pc` and the `kmipkit_agility.pc` that `make` in
 make -C bindings/go-agility                           # the libraries, and their .pc in bindings/go/.pkgconfig
 export PKG_CONFIG_PATH=$PWD/bindings/go/.pkgconfig
 cd verifications/go && go build -o kmipkit-verify-go .
+go test ./...                                         # its own tests, without a server
 ```
 
 On macOS, with OpenSSL 3 from Homebrew, its `.pc` files are added:

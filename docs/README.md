@@ -10,9 +10,9 @@ another ([translating](translating.md)). The pages in English are the ones that 
 These pages describe the branch `main`, which can be ahead of the last
 release: the changelog of each package says, under *Unreleased*, what is not
 in a release yet. For the pages of a release, open its tag on GitHub
-(`rust-v1.5.0`, `c-v1.5.0`, `java-v1.5.0`, `csharp-v1.5.0`, `cpp-v1.5.0`,
-`python-v1.5.0`, `bindings/go/v1.5.0`, `node-v1.5.0`, `probe-v1.5.0`, `cli-v1.5.0`; for crypto-agility,
-`rust-agility-v1.5.0` and so on; [all of them](releases.md#each-package-has-its-own-version)).
+(`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`,
+`python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`; for crypto-agility,
+`rust-agility-v1.5.1` and so on; [all of them](releases.md#each-package-has-its-own-version)).
 
 The website has the same order: **Introduction**, a guide for each language
 (with its own introduction, the **basic** tasks, a page for each
@@ -97,6 +97,7 @@ guide says how its language spells it.
 | [jwt.md](jwt.md) | Signing JSON Web Tokens with a key that never leaves the KMS, and publishing its public key as a JWK Set: which algorithm, how the key is changed, how long the set may be cached, and what each token costs. |
 | [platform-keys.md](platform-keys.md) | A key that never leaves the KMS as a private key of each platform, for its TLS stack and its certificates: what it signs with, who hashes, what does not work and what to use then. |
 | [byok.md](byok.md) | Taking a key of the KMS to AWS KMS, Azure Key Vault or Google Cloud KMS, wrapped by the KMS: what each takes, its commands before and after, what a KMS has to support, what does not work. |
+| [tape.md](tape.md) | The keys of tapes, as the *Tape Library Client* profile asks: the barcode and the key identifier (KAD) as attributes of the key, the formats and their limits, and what is left to the program. |
 | [transfer.md](transfer.md) | Moving the keys of a KMIP server to another: a rehearsal, a run that can be stopped, what each way loses, the key that wraps the others, the table of old and new identifiers, what does not work. |
 | [certificates.md](certificates.md) | The certificates of the KMS: which end soon, from a program, a monitor or a metric; having them issued again for the same key or a new one, what to do with each problem, and with a server that cannot. |
 | [agility.md](agility.md) | Crypto-agility: policies outside the program that say how keys are made and what is refused, in every language. |
@@ -137,6 +138,7 @@ keeps it. The guides above say how to use them; these list everything.
 | [vendor-cases.md](vendor-cases.md) | How to write a case of your own for a KMS, a file with requests and right answers, without code. |
 | [oasis-player.md](oasis-player.md) | The program that sends the test cases OASIS publishes to a server and says which it passes, and what an answer may differ in. |
 | [Tested KMS servers](interop/README.md) | A page for each server KMIPKit has been run against, [Cosmian KMS 5.31.0](interop/cosmian-kms-5.31.0.md), [Utimaco ESKM 8.54.9](interop/utimaco-eskm-8.54.9.md) and [the PQCToday KMIP server 0.17.0](interop/pqctoday-kmip-0.17.0.md): what works with it, table by table, its profile, and the analysis of every difference. |
+| [verification-table.md](verification-table.md) | Every check of the verification programs, in the eight languages: which have passed against a real server, which one and when. |
 | [interop.md](interop.md) | Quick tests of the library against a real server, and the record of each server tested. |
 
 ## I am evaluating it
@@ -159,6 +161,7 @@ For those who approve a dependency: security, legal, architecture, risk.
 | [evaluating/governance.md](evaluating/governance.md) | Who maintains it, releases and stability, support, privacy. |
 | [releases.md](releases.md) | The versions of each package, the ABI of the C library, what a release contains and how to check a download. |
 | [upgrading-to-1.5.0.md](upgrading-to-1.5.0.md) | What a program written for 1.4.0 has to change, by language. |
+| [upgrading-to-1.5.1.md](upgrading-to-1.5.1.md) | What changes with the OpenSSL 4 that 1.5.1 has inside. |
 | [branching.md](branching.md) | The branches and their names, where each may be merged, how changes are reviewed, and what is protected. |
 | [`SECURITY.md`](../SECURITY.md) | How to report a vulnerability. |
 

@@ -122,7 +122,7 @@ type ProbeOptions struct {
 	// HTTPSPort is the port of KMIP over HTTPS. 0: 5696.
 	HTTPSPort uint16
 	// Transports are the ways of talking to the server to measure. None:
-	// the four. Keep one in TTLV: JSON and XML are compared with it.
+	// the four. One in TTLV says more: JSON and XML are compared with it.
 	Transports []ProbeTransport
 	// Vendor is the vendor tables of the product ("cosmian"):
 	// extension_names is measured with them. "": it is not.

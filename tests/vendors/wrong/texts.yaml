@@ -1,0 +1,22 @@
+format: 1
+product: "Acme \"KMS\""
+website: example.com
+tags:
+  evidence: "`grep`"
+  rows:
+    - { value: "54A001", name: A, type: Integer, description: "An <item>" }
+    - { value: "54A002", name: B, type: Integer, description: "Ends the comment */" }
+    - { value: "54A003", name: C, type: Integer, description: Posición }
+    - value: "54A004"
+      name: D
+      type: Integer
+      description: |
+        Two
+        lines
+#! 2:10 product: "Acme \"KMS\"" is not right
+#! 3:10 website: "example.com" is not right
+#! 5:13 tags.evidence: "`grep`" is not right
+#! 7:63 tags[0].description: "An <item>" is not right
+#! 8:63 tags[1].description: "Ends the comment */" is not right
+#! 9:63 tags[2].description: "Posición" is not right
+#! 13:20 tags[3].description: a text of one line

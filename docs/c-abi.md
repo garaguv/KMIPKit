@@ -27,7 +27,7 @@ kmip_response_free(&response);                      /* frees what its fields poi
 | **Building the library needs** | Nothing, with the archive of a release. From source: Rust 1.94 or later, OpenSSL 3.0 or later with its headers, a C compiler ([building](c/building.md#requirements)). |
 | **Systems** | Linux, macOS and Windows: CI builds the library and the examples on the three; the C tests run on Linux and macOS ([where it is tested](platforms.md#where-it-is-tested)). |
 | **Is not** | A KMIP server or proxy, a key store, or a cryptography library: the server makes and uses its keys, and what is computed in the program (TLS, [envelope encryption](c/envelope.md) and its blind index, the check of a signature) is OpenSSL's. For C++ there is a [binding](cpp.md) over it; C++ can include the C header too. |
-| **State** | Version 1.5.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](../crates/kmipkit-ffi/CHANGELOG.md) ([releases](releases.md)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](c/stability.md)). Tested against three real servers so far ([what was tested](interop.md)). |
+| **State** | Version 1.5.1 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`). Releases are tagged `c-vX.Y.Z` and carry prebuilt libraries for Linux, macOS and Windows on GitHub; no system package or C package manager has it. Each release has its section of the [changelog](../crates/kmipkit-ffi/CHANGELOG.md) ([releases](releases.md)); the ABI number changes only when a program built against an older header could no longer use the library ([stability](c/stability.md)). Tested against three real servers so far ([what was tested](interop.md)). |
 | **License** | Apache-2.0. |
 
 Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](rust.md),
@@ -36,21 +36,21 @@ Using it from Rust, Java, C#, C++, Python, Go or Node.js: [rust.md](rust.md),
 ## Installation
 
 The GitHub release
-[`v1.5.0`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0),
-has a prebuilt archive per platform: `kmipkit_c-1.5.0-<platform>.tar.gz`
+[`v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1)
+has a prebuilt archive per platform: `kmipkit_c-1.5.1-<platform>.tar.gz`
 for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`,
-and `kmipkit_c-1.5.0-windows-x86_64.zip`. Each holds the three headers,
+and `kmipkit_c-1.5.1-windows-x86_64.zip`. Each holds the three headers,
 the shared and the static library and, except on Windows,
 `lib/pkgconfig/kmipkit.pc` ([what it holds, and the systems it runs
 on](releases.md#what-a-release-contains)). No Rust is needed. On Linux
 x86-64:
 
 ```bash
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.5.0/kmipkit_c-1.5.0-linux-x86_64.tar.gz
-curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.5.0/SHA256SUMS-c-1.5.0
-sha256sum --check --ignore-missing SHA256SUMS-c-1.5.0
-tar -xzf kmipkit_c-1.5.0-linux-x86_64.tar.gz
-KMIPKIT=$PWD/kmipkit_c-1.5.0-linux-x86_64
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.5.1/kmipkit_c-1.5.1-linux-x86_64.tar.gz
+curl -LO https://github.com/garaguv/KMIPKit/releases/download/v1.5.1/SHA256SUMS-c-1.5.1
+sha256sum --check --ignore-missing SHA256SUMS-c-1.5.1
+tar -xzf kmipkit_c-1.5.1-linux-x86_64.tar.gz
+KMIPKIT=$PWD/kmipkit_c-1.5.1-linux-x86_64
 ```
 
 A program is then built with what pkg-config says. The archive's
@@ -437,6 +437,7 @@ of it is needed to start.
 | Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set (from 1.3.0 on) | [Signing JSON Web Tokens](c/jwt.md) | [`jwt.c`](../crates/kmipkit-ffi/examples/jwt.c) |
 | Give a TLS library a private key that stays in the KMS (from 1.3.0 on) | [A key of the KMS as a private key](c/platform-keys.md) | [`signing_key.c`](../crates/kmipkit-ffi/examples/signing_key.c), [`tls_key.c`](../crates/kmipkit-ffi/examples/tls_key.c) |
 | Take a key of the KMS to AWS, Azure or Google, wrapped for their import (from 1.3.0 on) | [Taking a key to a cloud](c/byok.md) | [`byok.c`](../crates/kmipkit-ffi/examples/byok.c) |
+| Name the key of a tape, and find it by what the tape says, as the *Tape Library Client* profile asks (from 1.6.0 on) | [The keys of tapes](c/tape.md) | [`tape.c`](../crates/kmipkit-ffi/examples/tape.c) |
 | Move the keys of a server to another (from 1.3.0 on) | [Moving keys to another server](c/transfer.md) | [`transfer.c`](../crates/kmipkit-ffi/examples/transfer.c) |
 | Know which certificates of the KMS end soon, and have them issued again (from 1.2.0 of `kmipkit_agility_c` on) | [Certificates that expire, and their renewal](c/agility.md#certificates-that-expire-and-their-renewal) | [`certificate_expiry.c`](../crates/kmipkit-agility-ffi/examples/certificate_expiry.c) |
 | Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.3.0 of `kmipkit_agility_c` on) | [What is in the KMS, without policies](c/agility.md#what-is-in-the-kms-without-policies) | [`kms_cbom.c`](../crates/kmipkit-agility-ffi/examples/kms_cbom.c) |
@@ -494,6 +495,7 @@ one file of the library ([where it is](evaluating/security.md#unsafe-and-the-bou
 | `src/envelope.rs`, `src/blind_index.rs` | Envelope encryption and the blind index. |
 | `src/signing.rs`, `src/jws.rs` | A private key of the KMS that signs for other libraries; tokens. |
 | `src/byok.rs`, `src/transfer.rs` | A key wrapped for a cloud; moving keys to another server. |
+| `src/tape.rs` | The attributes of the keys of tapes. |
 | `src/detect.rs`, `src/probe.rs` | Which profile a server needs; the profile probe. |
 | `src/logs.rs` | The logger behind `kmip_log_set` and `KMIPKIT_LOG`. |
 | `src/stack.rs` | The stack of the caller's thread, made ready on Windows ([decision 0034](decisions/0034-the-stack-of-the-callers-thread.md)). |

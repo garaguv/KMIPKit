@@ -16,9 +16,10 @@ use std::path::Path;
 use crate::codegen::{Spec, TAG_VALUE_OVERRIDES, Table, hex};
 use crate::ident;
 
-/// The library's reader of `vendor.yaml`.
+// The library's reader of `vendor.yaml`. Not a doc comment: with one here,
+// rustdoc looks up the links of that file's own documentation in this module.
 #[path = "../../kmipkit/src/vendors/format.rs"]
-mod format;
+pub(crate) mod format;
 
 use format::{Attribute, FILE_NAME, Life, Room, Standard, Tag, Value, alike};
 
@@ -54,7 +55,6 @@ fn item_type(name: &str) -> Result<(&'static str, &'static str, &'static str), S
         .ok_or_else(|| format!("no reader for the item type {name:?}"))
 }
 
-/// The generated files: `(path from the repository root, source)`.
 /// The directories of `vendors/`, in order: one per vendor.
 fn modules(root: &Path) -> Result<Vec<String>, String> {
     let dir = root.join(VENDORS_DIR);
@@ -71,15 +71,42 @@ fn modules(root: &Path) -> Result<Vec<String>, String> {
     Ok(modules)
 }
 
-pub fn generate(root: &Path, spec: &Spec) -> Result<Vec<(String, String)>, String> {
+/// Every vendor, in the order of their directories; or all that is wrong in
+/// their files.
+fn all(root: &Path, spec: &Spec) -> Result<Vec<Vendor>, String> {
     let dir = root.join(VENDORS_DIR);
-    let modules = modules(root)?;
+    let mut vendors: Vec<Vendor> = Vec::new();
+    let mut problems = Vec::new();
+    let mut known = Vec::new();
+    for module in modules(root)? {
+        match Vendor::load(&dir.join(&module), &module, spec, &known) {
+            Ok(vendor) => {
+                known.push((module, vendor.product.clone()));
+                vendors.push(vendor);
+            }
+            Err(problem) => problems.push(problem),
+        }
+    }
+    match problems.is_empty() {
+        true => Ok(vendors),
+        false => Err(problems.join("\n")),
+    }
+}
 
+/// The short name and the product of every vendor.
+pub(crate) fn names(root: &Path, spec: &Spec) -> Result<Vec<(String, String)>, String> {
+    let vendors = all(root, spec)?.into_iter();
+    Ok(vendors.map(|one| (one.module, one.product)).collect())
+}
+
+/// The generated files: `(path from the repository root, source)`.
+pub fn generate(root: &Path, spec: &Spec) -> Result<Vec<(String, String)>, String> {
+    let vendors = all(root, spec)?;
     let mut files = Vec::new();
     let mut index = String::from(HEADER);
     index.push_str("//! The vendors this library has tables for.\n\n");
-    for module in &modules {
-        let vendor = Vendor::load(&dir.join(module), module, spec)?;
+    for vendor in &vendors {
+        let module = &vendor.module;
         let _ = writeln!(index, "pub mod {module};");
         let by_hand = root
             .join(STRUCTURES_DIR)
@@ -94,10 +121,10 @@ pub fn generate(root: &Path, spec: &Spec) -> Result<Vec<(String, String)>, Strin
         index,
         "\n/// Every vendor this library has tables for.\n\
          pub static ALL: [&crate::vendors::Vendor; {}] = [{}];",
-        modules.len(),
-        modules
+        vendors.len(),
+        vendors
             .iter()
-            .map(|module| format!("&{module}::VENDOR"))
+            .map(|vendor| format!("&{}::VENDOR", vendor.module))
             .collect::<Vec<_>>()
             .join(", ")
     );
@@ -111,14 +138,23 @@ pub struct Constants {
     pub module: String,
     /// The name of its product.
     pub product: String,
-    /// Its tags: name and value.
-    pub tags: Vec<(String, u32)>,
-    /// Its enumeration values and its bits of masks: table, name and value.
-    pub values: Vec<(String, String, u32)>,
+    /// Its tags.
+    pub tags: Vec<Constant>,
+    /// Its enumeration values and its bits of masks, each with its table.
+    pub values: Vec<(String, Constant)>,
     /// The *Vendor Identification* of its attributes; empty without any.
     pub vendor_identification: String,
     /// Its *Vendor Attributes*, by name.
     pub attributes: Vec<AttributeConstant>,
+}
+
+/// A number of a vendor, for a constant.
+pub struct Constant {
+    /// What the constant is named after.
+    pub name: String,
+    pub value: u32,
+    /// What it is, in plain text of one line that begins with its name.
+    pub doc: String,
 }
 
 /// The name of a vendor attribute, for a constant.
@@ -133,12 +169,12 @@ pub struct AttributeConstant {
 
 impl Constants {
     /// Its values by the enumeration or mask they extend, in alphabetical order.
-    pub fn enumerations(&self) -> Vec<(&str, Vec<(&str, u32)>)> {
-        let mut all: Vec<(&str, Vec<(&str, u32)>)> = Vec::new();
-        for (enumeration, name, value) in &self.values {
+    pub fn enumerations(&self) -> Vec<(&str, Vec<&Constant>)> {
+        let mut all: Vec<(&str, Vec<&Constant>)> = Vec::new();
+        for (enumeration, value) in &self.values {
             match all.last_mut() {
-                Some((last, values)) if last == enumeration => values.push((name, *value)),
-                _ => all.push((enumeration, vec![(name, *value)])),
+                Some((last, values)) if last == enumeration => values.push(value),
+                _ => all.push((enumeration, vec![value])),
             }
         }
         all
@@ -147,26 +183,59 @@ impl Constants {
 
 /// What each vendor adds, in the order of their directories.
 pub fn constants(root: &Path, spec: &Spec) -> Result<Vec<Constants>, String> {
-    let mut all = Vec::new();
-    for module in modules(root)? {
-        let vendor = Vendor::load(&root.join(VENDORS_DIR).join(&module), &module, spec)?;
-        let tags = vendor.tags.iter();
-        let enumerations = vendor.enumerations.iter();
-        all.push(Constants {
-            tags: tags.map(|tag| (tag.name.clone(), tag.value)).collect(),
-            values: enumerations
-                .flat_map(|(name, enumeration)| {
-                    let values = enumeration.values.iter();
-                    values.map(move |value| (name.clone(), value.name.clone(), value.value))
-                })
-                .collect(),
-            attributes: vendor.attributes.iter().map(Attribute::constant).collect(),
-            vendor_identification: vendor.vendor_identification,
-            product: vendor.product,
-            module,
-        });
+    Ok((all(root, spec)?.into_iter())
+        .map(Vendor::constants)
+        .collect())
+}
+
+/// `lead; in every version. What it is.`: the text of a constant.
+fn sentence(lead: &str, life: &Life, description: &str) -> String {
+    let mut text = format!("{lead}; {}.", life.text());
+    if !description.is_empty() {
+        let _ = write!(text, " {}.", description.trim_end_matches('.'));
     }
-    Ok(all)
+    // What would end, or begin, a comment in the middle of it: an *Attribute
+    // Name* may have it.
+    text.replace("*/", "* /").replace("/*", "/ *")
+}
+
+fn article(noun: &str) -> &'static str {
+    match noun.starts_with(['I', 'E']) {
+        true => "an",
+        false => "a",
+    }
+}
+
+impl Tag {
+    fn constant(&self) -> Constant {
+        let Tag {
+            name, item_type, ..
+        } = self;
+        let inside = match self.fields.is_empty() {
+            true => String::new(),
+            false => format!(" with {} inside", self.fields.join(", ")),
+        };
+        let lead = format!(
+            "{name}, a tag of {} {item_type}{inside}",
+            article(item_type)
+        );
+        Constant {
+            name: name.clone(),
+            value: self.value,
+            doc: sentence(&lead, &self.life, &self.description),
+        }
+    }
+}
+
+impl Value {
+    fn constant(&self, table: &str) -> Constant {
+        let lead = format!("{}, a value of {table}", self.name);
+        Constant {
+            name: self.name.clone(),
+            value: self.value,
+            doc: sentence(&lead, &self.life, &self.description),
+        }
+    }
 }
 
 impl Attribute {
@@ -174,31 +243,24 @@ impl Attribute {
         AttributeConstant {
             name: self.name.clone(),
             attribute_name: self.attribute_name.clone(),
-            doc: format!("{}.", self.text()),
+            doc: self.text(),
         }
     }
 
-    /// `` `tag`, a Text String that a client sets, verified in...: note ``.
+    /// `` `tag`, a Text String that a client sets, verified in...: what it is. ``.
     fn text(&self) -> String {
         let item_type = &self.item_type;
-        let article = match item_type.starts_with(['I', 'E']) {
-            true => "an",
-            false => "a",
-        };
-        let mut text = format!(
-            "`{}`, {article} {item_type} that a client {}; {}",
+        let lead = format!(
+            "`{}`, {} {item_type} that a client {}",
             self.attribute_name,
+            article(item_type),
             if self.client_sets {
                 "sets"
             } else {
                 "only reads"
             },
-            self.life.text()
         );
-        if !self.note.is_empty() {
-            let _ = write!(text, ". {}", self.note);
-        }
-        text
+        sentence(&lead, &self.life, &self.description)
     }
 }
 
@@ -208,7 +270,7 @@ enum Kind {
     /// Values of an enumeration of the specification.
     Enumeration,
     /// Values of an enumeration the specification has no value of, only the
-    /// range for vendors: plain numbers.
+    /// range for vendors, or of one of the vendor's own: plain numbers.
     Numbers,
     /// Bits of a mask.
     Mask,
@@ -222,10 +284,10 @@ struct Enumeration {
     values: Vec<Value>,
 }
 
-struct Vendor {
+pub(crate) struct Vendor {
     module: String,
     product: String,
-    source: String,
+    website: String,
     tags: Vec<Tag>,
     enumerations: BTreeMap<String, Enumeration>,
     /// The *Vendor Identification* of the attributes; empty without any.
@@ -234,21 +296,24 @@ struct Vendor {
 }
 
 impl Vendor {
-    fn load(dir: &Path, module: &str, spec: &Spec) -> Result<Vendor, String> {
-        let is_module = !module.is_empty()
-            && module.starts_with(|c: char| c.is_ascii_lowercase())
-            && module
-                .chars()
-                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_');
-        if !is_module {
-            return Err(format!(
-                "{VENDORS_DIR}/{module}: a vendor's directory is named in lower case, digits and `_`"
-            ));
-        }
+    /// The vendor of the directory `module`, whose product and name are not
+    /// those of the vendors in `known`.
+    fn load(
+        dir: &Path,
+        module: &str,
+        spec: &Spec,
+        known: &[(String, String)],
+    ) -> Result<Vendor, String> {
         let path = dir.join(FILE_NAME);
         let text = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         let at = format!("{VENDORS_DIR}/{module}/{FILE_NAME}");
-        let file = format::parse(&text, spec).map_err(|problem| format!("{at}: {problem}"))?;
+        let file = checked(&at, &text, spec, known)?;
+        if file.short_name != module {
+            return Err(format!(
+                "{at}: the directory of {} is {VENDORS_DIR}/{}/, as its short name",
+                file.product, file.short_name
+            ));
+        }
         let mut enumerations = BTreeMap::new();
         for (table, values) in file.tables {
             let kind = match spec.room(&table) {
@@ -262,12 +327,28 @@ impl Vendor {
         Ok(Vendor {
             module: module.to_string(),
             product: file.product,
-            source: file.source,
+            website: file.website,
             tags: file.tags,
             enumerations,
             vendor_identification: file.vendor_identification,
             attributes: file.attributes,
         })
+    }
+
+    fn constants(self) -> Constants {
+        Constants {
+            tags: self.tags.iter().map(Tag::constant).collect(),
+            values: (self.enumerations.iter())
+                .flat_map(|(table, enumeration)| {
+                    let values = enumeration.values.iter();
+                    values.map(|value| (table.clone(), value.constant(table)))
+                })
+                .collect(),
+            attributes: self.attributes.iter().map(Attribute::constant).collect(),
+            vendor_identification: self.vendor_identification,
+            product: self.product,
+            module: self.module,
+        }
     }
 
     /// The module of the vendor; `by_hand` if it has structures written by
@@ -276,12 +357,16 @@ impl Vendor {
         let Vendor {
             module, product, ..
         } = self;
+        let website = match self.website.is_empty() {
+            true => String::new(),
+            false => format!(" Its page is <{}>.", self.website),
+        };
         let mut out = String::from(HEADER);
         let _ = writeln!(
             out,
             "//! {product}: the tags and enumeration values it adds to KMIP.\n\
              //!\n\
-             //! From `vendors/{module}/`; the tables come from <{}>.\n\n\
+             //! From `vendors/{module}/`.{website}\n\n\
              #[allow(unused_imports)]\n\
              use crate::protocol::{{self, Enumerated}};\n\
              #[allow(unused_imports)]\n\
@@ -297,8 +382,7 @@ impl Vendor {
              /// {product} at this version, to tell a client what it talks to.\n\
              pub const fn version(major: u16, minor: u16, patch: u16) -> Product {{\n\
              \x20   Product::at(&VENDOR, ProductVersion::new(major, minor, patch))\n\
-             }}\n",
-            self.source
+             }}\n"
         );
         self.write_tags(&mut out)?;
         self.write_values(&mut out)?;
@@ -348,16 +432,13 @@ impl Vendor {
              pub enum Tag {{"
         );
         for (tag, variant) in self.tags.iter().zip(&variants) {
-            let _ = writeln!(
-                out,
-                "    /// `{}` (`{}`, `{}`), a {}; {}.\n    ///\n    /// Source: {}.\n    {variant},",
-                tag.name,
-                hex(tag.value),
-                tag.wire_name,
-                tag.item_type,
-                tag.life.text(),
-                tag.source
+            let doc = rustdoc(
+                &tag.constant().doc,
+                tag.value,
+                &tag.wire_name,
+                &tag.evidence,
             );
+            let _ = writeln!(out, "{doc}    {variant},");
         }
         let _ = writeln!(
             out,
@@ -425,15 +506,9 @@ impl Vendor {
                  pub enum {name} {{"
             );
             for (value, variant) in enumeration.values.iter().zip(&variants) {
-                let _ = writeln!(
-                    out,
-                    "    /// `{}` (`{}`, `{}`); {}.\n    ///\n    /// Source: {}.\n    {variant},",
-                    value.name,
-                    hex(value.value),
-                    value.wire_name,
-                    value.life.text(),
-                    value.source
-                );
+                let doc = value.constant(table).doc;
+                let doc = rustdoc(&doc, value.value, &value.wire_name, &value.evidence);
+                let _ = writeln!(out, "{doc}    {variant},");
             }
             let all = variants
                 .iter()
@@ -530,12 +605,9 @@ impl Vendor {
              pub enum Attribute {{"
         );
         for (one, variant) in self.attributes.iter().zip(&variants) {
-            let _ = writeln!(
-                out,
-                "    /// {}.\n    ///\n    /// Source: {}.\n    {variant},",
-                one.text(),
-                one.source
-            );
+            let doc = plain(&one.text());
+            let evidence = evidence(&one.evidence);
+            let _ = writeln!(out, "    /// {doc}\n{evidence}    {variant},");
         }
         let all: Vec<String> = variants.iter().map(|v| format!("Self::{v}")).collect();
         let _ = writeln!(
@@ -624,6 +696,113 @@ impl Vendor {
     }
 }
 
+/// The documentation of a variant: what it is, its number and its name in JSON
+/// and XML, and what shows it.
+fn rustdoc(doc: &str, value: u32, wire_name: &str, shown: &str) -> String {
+    let wire = match wire_name {
+        "" => String::new(),
+        name => format!(", `{name}` in JSON and XML"),
+    };
+    let (doc, evidence) = (plain(doc), evidence(shown));
+    format!(
+        "    /// {doc}\n    ///\n    /// `{}`{wire}.\n{evidence}",
+        hex(value)
+    )
+}
+
+/// Text as Markdown has it: an address in it is a link.
+fn plain(text: &str) -> String {
+    let words = text.split(' ').map(|word| {
+        let address = word.trim_end_matches(['.', ',', ';', ':', ')']);
+        match address.contains("://") {
+            true => format!("<{address}>{}", &word[address.len()..]),
+            false => word.to_string(),
+        }
+    });
+    words.collect::<Vec<_>>().join(" ")
+}
+
+fn evidence(text: &str) -> String {
+    match text {
+        "" => String::new(),
+        text => format!("    ///\n    /// Evidence: `{text}`.\n"),
+    }
+}
+
+/// The table of the products there are, and one of the attributes of each, for
+/// `docs/vendors.md`.
+pub(crate) fn included(root: &Path, spec: &Spec) -> Result<String, String> {
+    let mut out = String::from(
+        "| Product | In code | Tags | Values of enumerations | Bits of masks | Vendor attributes |\n\
+         |---|---|---|---|---|---|\n",
+    );
+    let mut attributes = String::new();
+    for vendor in all(root, spec)? {
+        let product = match vendor.website.is_empty() {
+            true => vendor.product.clone(),
+            false => format!("[{}]({})", vendor.product, vendor.website),
+        };
+        let count = |masks: bool| {
+            let tables = vendor.enumerations.values();
+            let tables = tables.filter(|table| (table.kind == Kind::Mask) == masks);
+            tables.fold((0, 0), |(rows, tables), table| {
+                (rows + table.values.len(), tables + 1)
+            })
+        };
+        let ((values, enumerations), (bits, masks)) = (count(false), count(true));
+        let cell = |rows: usize, tables: usize, what: &str| match rows {
+            0 => "0".to_string(),
+            rows => format!("{rows}, in {tables} {what}"),
+        };
+        let _ = writeln!(
+            out,
+            "| {product} | `{}` | {} | {} | {} | {} |",
+            vendor.module,
+            vendor.tags.len(),
+            cell(values, enumerations, "enumerations"),
+            cell(bits, masks, "masks"),
+            vendor.attributes.len()
+        );
+        if vendor.attributes.is_empty() {
+            continue;
+        }
+        let _ = writeln!(
+            attributes,
+            "\n### The vendor attributes of {}\n\nTheir *Vendor Identification* is `{}`.\n\n\
+             | Name | *Attribute Name* | Type | The client | Versions | What it is |\n\
+             |---|---|---|---|---|---|",
+            vendor.product, vendor.vendor_identification
+        );
+        for one in &vendor.attributes {
+            let _ = writeln!(
+                attributes,
+                "| {} | `{}` | {} | {} it | {} | {} |",
+                one.name,
+                one.attribute_name.replace('|', "\\|"),
+                one.item_type,
+                if one.client_sets { "sets" } else { "reads" },
+                one.life.text(),
+                one.description
+            );
+        }
+    }
+    Ok(out + &attributes)
+}
+
+/// The file of a vendor in `text`, `at` being its name; or all that is wrong in
+/// it, a line for each.
+pub(crate) fn checked(
+    at: &str,
+    text: &str,
+    spec: &Spec,
+    known: &[(String, String)],
+) -> Result<format::File, String> {
+    format::check(text, spec, known).map_err(|problems| {
+        let lines = problems.iter().map(|problem| format!("{at}: {problem}"));
+        lines.collect::<Vec<_>>().join("\n")
+    })
+}
+
 impl Life {
     /// The `Life` expression.
     fn literal(&self) -> String {
@@ -632,7 +811,7 @@ impl Life {
         };
         format!(
             "Life {{ since: {}, since_is: Since::{}, until: {} }}",
-            version(self.since),
+            version(self.since.unwrap_or_default()),
             if self.introduced {
                 "Introduced"
             } else {
@@ -647,14 +826,12 @@ impl Life {
 
     /// For documentation: `introduced in 5.30.0, removed after 6.0.0`.
     fn text(&self) -> String {
-        let version = |[major, minor, patch]: [u16; 3]| format!("{major}.{minor}.{patch}");
-        let since = if self.introduced {
-            format!("introduced in {}", version(self.since))
-        } else {
-            format!(
-                "verified in {} (earlier versions not checked)",
-                version(self.since)
-            )
+        let version = crate::profiles::format::version_text;
+        let since = match self.since.map(version) {
+            None if self.until.is_some() => "in the first versions".to_string(),
+            None => "in every version".to_string(),
+            Some(since) if self.introduced => format!("introduced in {since}"),
+            Some(since) => format!("verified in {since} (earlier versions not checked)"),
         };
         match self.until {
             Some(until) => format!("{since}, removed after {}", version(until)),
@@ -682,8 +859,8 @@ pub(crate) fn tags_of(spec: &Spec, table: &str) -> Vec<String> {
 }
 
 impl Standard for Spec {
-    fn is_extension_tag(&self, tag: u32) -> bool {
-        (self.extension_tags.0..=self.extension_tags.1).contains(&tag)
+    fn has_tag(&self, name: &str) -> bool {
+        self.tags.entries.values().any(|entry| entry.name == name)
     }
 
     fn has_tag_named(&self, wire_name: &str) -> bool {
@@ -698,6 +875,13 @@ impl Standard for Spec {
             None => return None,
         };
         (!tags_of(self, table).is_empty()).then_some(room)
+    }
+
+    fn tables(&self) -> Vec<&str> {
+        let tables = self.extensible.iter().chain(self.mask_extensions.keys());
+        let mut tables: Vec<&str> = tables.map(String::as_str).collect();
+        tables.retain(|table| self.room(table).is_some());
+        tables
     }
 
     fn has_value_named(&self, table: &str, wire_name: &str) -> bool {
@@ -732,248 +916,167 @@ fn unique<T: Ord + std::fmt::Debug>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::vendor_format::{MINIMAL, example};
+
+    fn spec() -> (std::path::PathBuf, Spec) {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = Spec::load(&root.join("spec")).unwrap();
+        (root, spec)
+    }
+
+    /// The Rust of the file of a vendor.
+    fn code(text: &str, spec: &Spec) -> Result<(Constants, String), String> {
+        let name = format::check(text, spec, &[]).map_or_else(|_| "acme".into(), |f| f.short_name);
+        let dir = std::env::temp_dir().join(format!(
+            "xtask-vendor-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir(&dir).unwrap();
+        fs::write(dir.join(FILE_NAME), text).unwrap();
+        let vendor = Vendor::load(&dir, &name, spec, &[]);
+        fs::remove_dir_all(&dir).unwrap();
+        let vendor = vendor?;
+        let source = vendor.source(false)?;
+        Ok((vendor.constants(), source))
+    }
 
     #[test]
-    fn a_row_needs_the_version_it_exists_since() {
-        assert!(Life::parse("", "", "verified").is_err());
-        assert!(Life::parse("5.30", "", "verified").is_err());
-        assert!(Life::parse("5.30.0", "", "maybe").is_err());
-        assert!(Life::parse("5.30.0", "5.29.0", "introduced").is_err());
-        let life = Life::parse("5.30.0", "6.1.2", "introduced").unwrap();
+    fn a_row_says_the_versions_it_exists_in() {
+        let life = |since, until, introduced| Life {
+            since,
+            until,
+            introduced,
+        };
+        let both = life(Some([5, 30, 0]), Some([6, 1, 2]), true);
         assert_eq!(
-            life.literal(),
+            both.literal(),
             "Life { since: ProductVersion::new(5, 30, 0), since_is: Since::Introduced, \
              until: Some(ProductVersion::new(6, 1, 2)) }"
         );
-        assert_eq!(life.text(), "introduced in 5.30.0, removed after 6.1.2");
-    }
-
-    #[test]
-    fn wire_names_are_plain_identifiers() {
-        assert!(format::check_wire_name("CertificateAttributes").is_ok());
-        assert!(format::check_wire_name("FPE_FF1").is_ok());
-        assert!(format::check_wire_name("0x540001").is_err());
-        assert!(format::check_wire_name("With Space").is_err());
-        assert!(format::check_wire_name("").is_ok());
-        for reserved in ["TTLV", "x420001", "XABCDEF"] {
-            assert!(format::check_wire_name(reserved).is_err(), "{reserved}");
-        }
-        assert!(format::check_wire_name("x4200010").is_ok());
-    }
-
-    /// Rows that would be read as something else, or that no table of the
-    /// specification has room for.
-    #[test]
-    fn a_row_that_is_not_an_extension_is_refused() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let spec = Spec::load(&root.join("spec")).unwrap();
-        let dir = std::env::temp_dir().join(format!("xtask-vendor-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir(&dir).unwrap();
-        let generate = |tables: &str| {
-            let about = "product: Acme\nsource: here\nsince: \"1.0.0\"\nsince_is: verified\n";
-            fs::write(dir.join(FILE_NAME), format!("{about}{tables}")).unwrap();
-            Vendor::load(&dir, "acme", &spec).and_then(|vendor| vendor.source(false))
-        };
-        let load = |table: &str, rows: &[&str]| {
-            let rows: String = (rows.iter())
-                .map(|row| format!("      - {{ {row} }}\n"))
-                .collect();
-            generate(&format!(
-                "enumerations:\n  {table}:\n    source: there\n    rows:\n{rows}"
-            ))
-        };
-        let algorithm = "Cryptographic Algorithm";
-        let good = "value: \"80000001\", name: A, wire_name: Acme";
-        let source = load(algorithm, &[good]).unwrap();
-        assert!(
-            source.contains("verified in 1.0.0") && source.contains("Source: there."),
-            "{source}"
-        );
-        // What a row says is instead of what its table or the file says.
-        let own =
-            "since: \"1.2.0\", since_is: introduced, until: \"1.3.0\", source: a page, note: seen";
-        let source = load(algorithm, &[&format!("{good}, {own}")]).unwrap();
-        assert!(
-            source.contains("introduced in 1.2.0, removed after 1.3.0")
-                && source.contains("Source: a page; seen."),
-            "{source}"
-        );
-        // It has only the row of the extensions.
-        assert!(load("Opaque Data Type", &[good]).is_ok());
-        let other = |value: &str, name: &str, wire_name: &str| {
-            format!("value: \"{value}\", name: {name}, wire_name: {wire_name}")
-        };
-        for (table, rows, why) in [
+        for (life, text) in [
+            (both, "introduced in 5.30.0, removed after 6.1.2"),
             (
-                algorithm,
-                vec![other("80000001", "A", "A_ES")],
-                "name of a value of KMIP",
+                life(Some([5, 30, 0]), None, false),
+                "verified in 5.30.0 (earlier versions not checked)",
             ),
+            (life(None, None, true), "in every version"),
             (
-                algorithm,
-                vec![other("90000001", "A", "Acme")],
-                "extension values",
-            ),
-            ("Server Name", vec![good.into()], "not an enumeration"),
-            (
-                algorithm,
-                vec![format!("{good}, source: \"a\\nb\"")],
-                "a text of one line",
-            ),
-            (algorithm, vec![format!("{good}, nmae: B")], "no such key"),
-            (
-                algorithm,
-                vec![format!("{good}, type: Integer")],
-                "no such key",
-            ),
-            (algorithm, vec![format!("{good}, name: B")], "given twice"),
-            (algorithm, vec!["name: A".into()], "is required"),
-            (
-                algorithm,
-                vec![format!("{good}, since: \"1.0\"")],
-                "`since` must be a version",
-            ),
-            (
-                algorithm,
-                vec![good.into(), other("80000001", "B", "Bcme")],
-                "appears twice",
-            ),
-            (
-                algorithm,
-                vec![good.into(), other("80000002", "A", "Bcme")],
-                "appears twice",
-            ),
-            (
-                algorithm,
-                vec![good.into(), other("80000002", "B", "Acme")],
-                "appears twice",
+                life(None, Some([2, 0, 0]), true),
+                "in the first versions, removed after 2.0.0",
             ),
         ] {
-            let rows: Vec<&str> = rows.iter().map(String::as_str).collect();
-            let error = load(table, &rows).unwrap_err();
-            assert!(error.contains(why), "{error}");
+            assert_eq!(life.text(), text);
         }
-        for (tables, why) in [
-            ("tasg: {}\n", "no such key"),
-            ("tags:\n  rows: []\n  row: 1\n", "no such key"),
-            (
-                "tags:\n  rows:\n    - { value: \"540001\", name: A, type: Integer }\n",
-                "`source`",
-            ),
-            (
-                "tags:\n  source: x\n  rows:\n    - { value: \"420001\", name: A, type: Integer }\n",
-                "range of extension tags",
-            ),
-            (
-                "tags:\n  source: x\n  rows:\n    - { value: \"540001\", name: A, type: Number }\n",
-                "unknown item type",
-            ),
-        ] {
-            let error = generate(tables).unwrap_err();
-            assert!(error.contains(why), "{error}");
-        }
-        fs::remove_dir_all(dir).unwrap();
     }
 
-    /// The example of the guide (docs/vendors.md, "Adding a vendor") has one of
-    /// each thing a table can say, and the library takes it as it is.
+    /// What a row says of itself is in the documentation of its constant.
     #[test]
-    fn the_example_of_the_guide_is_a_vendor() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let spec = Spec::load(&root.join("spec")).unwrap();
-        let example = fs::read_to_string(root.join("vendors/example.yaml")).unwrap();
-        let dir = std::env::temp_dir().join(format!("xtask-example-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir(&dir).unwrap();
-        let load = |text: &str| {
-            fs::write(dir.join(FILE_NAME), text).unwrap();
-            Vendor::load(&dir, "acme_kms", &spec).and_then(|vendor| {
-                let source = vendor.source(false)?;
-                Ok((vendor, source))
-            })
-        };
-        let (vendor, source) = load(&example).unwrap();
-        assert_eq!((vendor.tags.len(), vendor.attributes.len()), (1, 2));
-        for name in ["Operation", "ObjectType", "CryptographicUsageMask"] {
-            assert!(source.contains(&format!("pub enum {name} {{")), "{name}");
-        }
-        // A bit of a mask is one of those the specification leaves to vendors.
-        let bit = "value: \"01000000\"";
-        assert_eq!(example.matches(bit).count(), 1);
-        for wrong in ["00800000", "00000001", "03000000", "00000000"] {
-            let error = load(&example.replace(bit, &format!("value: \"{wrong}\""))).err();
-            let error = error.unwrap_or_else(|| panic!("{wrong} was taken"));
-            assert!(error.contains("not one of the bits"), "{error}");
-        }
-        let other = example.replace("  Cryptographic Usage Mask:", "  Operation:");
-        assert!(load(&other).err().unwrap().contains("not a mask"));
-        fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
-    fn the_attributes_of_a_vendor_are_names() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let spec = Spec::load(&root.join("spec")).unwrap();
-        let dir = std::env::temp_dir().join(format!("xtask-attributes-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        fs::create_dir(&dir).unwrap();
-        let load = |vendor: &str, rows: &[&str]| {
-            let rows: String = rows
-                .iter()
-                .map(|row| format!("    - {{ {row} }}\n"))
-                .collect();
-            fs::write(
-                dir.join(FILE_NAME),
-                format!(
-                    "product: Acme\nsource: here\nsince: \"1.0.0\"\nsince_is: verified\n\
-                     attributes:\n  vendor_identification: {vendor}\n  source: there\n  rows:\n{rows}"
-                ),
-            )
-            .unwrap();
-            let vendor = Vendor::load(&dir, "acme", &spec)?;
-            vendor.source(false)?;
-            let docs = vendor.attributes.iter().map(|one| one.constant().doc);
-            Ok::<_, String>(docs.collect::<Vec<_>>())
-        };
-        let tier = "attribute_name: tier, name: Tier, type: Text String, client: sets";
+    fn the_code_says_what_the_file_does() {
+        let (_, spec) = spec();
+        let (constants, source) = code(&example().unwrap(), &spec).unwrap();
         assert_eq!(
-            load("acme.kms_1", &[&format!("{tier}, note: gold or silver")]).unwrap(),
-            [
-                "`tier`, a Text String that a client sets; verified in 1.0.0 (earlier versions \
-                 not checked). gold or silver."
-            ]
+            (&*constants.module, &*constants.product),
+            ("acme", "Acme KMS")
         );
-        assert!(
-            load("ac-me", &[tier])
-                .unwrap_err()
-                .contains("must be letters")
-        );
-        assert!(load("\"\"", &[tier]).is_err());
-        let other = "attribute_name: other, name: Tier, type: Integer, client: reads";
-        for (rows, why) in [
-            (
-                vec!["attribute_name: \"a b\", name: T, type: Integer, client: sets"],
-                "visible ASCII",
-            ),
-            (
-                vec!["attribute_name: tier, name: T, type: Text, client: sets"],
-                "unknown item type",
-            ),
-            (
-                vec!["attribute_name: tier, name: T, type: Integer, client: both"],
-                "`client` is",
-            ),
-            (
-                vec!["attribute_name: tier, type: Integer, client: sets"],
-                "name",
-            ),
-            (vec![tier, tier], "twice"),
-            (vec![tier, other], "twice"),
+        for text in [
+            "Its page is <https://example.com/acme-kms>.",
+            "/// Rack Position, a tag of an Integer; verified in 2.1.0 (earlier versions not checked). \
+             Where the unit is, counted from the bottom of the rack.\n    ///\n    /// `0x0054_A001`, \
+             `RackPosition` in JSON and XML.\n    ///\n    /// Evidence: `Administration guide, \
+             2026-03, page 12`.\n    RackPosition,",
+            "/// Rack Location, a tag of a Structure with Rack Name, Rack Color, Unique Identifier \
+             inside;",
+            "introduced in 2.2.0, removed after 3.4.0.",
+            "/// Detokenize, a value of Operation; introduced in 2.2.0.",
+            // Of an enumeration of the vendor's own.
+            "pub enum RackColor {",
+            "ValueEntry { enumeration: \"Rack Color\", tags: &[], value: 0x8000_0001,",
+            "impl From<RackColor> for u32 {",
+            "/// `rack-room`, a Text String that a client sets; verified in 2.1.0",
         ] {
-            let error = load("acme", &rows).unwrap_err();
-            assert!(error.contains(why), "{error}");
+            assert!(source.contains(text), "{text:?} is not in\n{source}");
         }
-        fs::remove_dir_all(&dir).unwrap();
+        // Every type of KMIP has a reader.
+        assert_eq!(constants.tags.len(), format::ITEM_TYPES.len());
+        let readers = ITEM_TYPES.iter().map(|(_, _, reader)| *reader);
+        for reader in readers {
+            assert!(source.contains(&format!("read::{reader}(self")), "{reader}");
+        }
+        // The least a file can say.
+        let (constants, source) = code(MINIMAL, &spec).unwrap();
+        assert_eq!(constants.module, "acme_kms");
+        assert!(
+            source.contains("a tag of an Integer; in every version."),
+            "{source}"
+        );
+    }
+
+    /// An *Attribute Name* may have what ends a comment, and a description an
+    /// address.
+    #[test]
+    fn a_text_does_not_end_its_comment() {
+        let (_, spec) = spec();
+        let text = "format: 1\nproduct: Acme\nattributes:\n  vendor_identification: acme\n  rows:\n    \
+                    - { attribute_name: \"a*/b\", name: A, type: Integer, client: sets, \
+                    description: See https://example.com/a. }\n";
+        let (constants, source) = code(text, &spec).unwrap();
+        assert_eq!(
+            constants.attributes[0].doc,
+            "`a* /b`, an Integer that a client sets; in every version. See https://example.com/a."
+        );
+        assert!(source.contains("See <https://example.com/a>."), "{source}");
+        assert!(source.contains("Self::A => \"a*/b\""), "{source}");
+    }
+
+    /// The same files, and the same problems, as in the library
+    /// (`crates/kmipkit/src/vendors/tests.rs`): the two know KMIP by other means.
+    #[test]
+    fn a_wrong_file_is_told_all_that_is_wrong() {
+        let (root, spec) = spec();
+        let known = names(&root, &spec).unwrap();
+        let mut files = 0;
+        for entry in fs::read_dir(root.join("tests/vendors/wrong")).unwrap() {
+            let path = entry.unwrap().path();
+            let text = fs::read_to_string(&path).unwrap();
+            let problems = format::check(&text, &spec, &known).unwrap_err();
+            let told: Vec<String> = (problems.iter())
+                .map(|one| format!("{}:{} {}: {}", one.line, one.column, one.key, one.message))
+                .collect();
+            let expected: Vec<&str> = (text.lines())
+                .filter_map(|line| line.strip_prefix("#! "))
+                .collect();
+            let same = (told.iter().zip(&expected)).all(|(told, start)| told.starts_with(start));
+            assert!(
+                same && told.len() == expected.len() && !told.is_empty(),
+                "{}:\n{}",
+                path.display(),
+                told.join("\n")
+            );
+            files += 1;
+        }
+        assert!(files >= 28, "{files}");
+    }
+
+    /// The numbers of the format are those of the specification.
+    #[test]
+    fn the_numbers_are_those_kmip_leaves_to_vendors() {
+        let (root, spec) = spec();
+        assert_eq!(spec.extension_tags, (0x54_0000, 0x54_FFFF));
+        for version in crate::VERSIONS {
+            let file = root.join(format!("spec/{version}/enumerations.csv"));
+            let rows = crate::csv::read(
+                &fs::read_to_string(file).unwrap(),
+                &["enumeration", "name", "value"],
+            );
+            for row in rows.unwrap().iter().filter(|row| row[1] == "Extensions") {
+                assert_eq!(row[2], "8XXXXXXX", "{version} {}", row[0]);
+            }
+        }
+        // Each name of KMIP that a vendor may add to is one that code can have.
+        for table in spec.tables() {
+            assert!(ident::camel(table, table).is_ok(), "{table}");
+        }
     }
 }

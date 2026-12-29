@@ -104,9 +104,8 @@ is in
 [diagnostics.md](../diagnostics.md#checking-and-previewing-a-request).
 
 Both take `*CallOptions` as a second argument (`nil` for none), and a
-`Pool` and an `AsyncPool` have both too: a `Pool`'s take one of its
-connections for the check and send nothing on it; an `AsyncPool`'s need
-no connection and send nothing. The preview is the whole message as text,
+`Pool` and an `AsyncPool` have both too: those of a `Pool` and
+of an `AsyncPool` take no connection and send nothing. The preview is the whole message as text,
 credentials included, without its secrets
 ([what a trace never shows](../diagnostics.md#what-a-trace-never-shows)).
 
@@ -366,7 +365,7 @@ These need no connection at all:
 
 ```go
 func withoutAServer() {
-	fmt.Println(kmipkit.LibraryVersion())          // the native library linked: 1.5.0
+	fmt.Println(kmipkit.LibraryVersion())          // the native library linked: 1.5.1
 	fmt.Println(kmipkit.TagCryptographicLength)     // Cryptographic Length
 	fmt.Println(kmipkit.StatePreActive)             // Pre-Active
 	name, _ := kmipkit.ValueName(kmipkit.TagState, 2) // the same from numbers: Active

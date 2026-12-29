@@ -412,7 +412,7 @@ A batch has its settings as functions:
 `kmip_batch_set_call`, which takes the `asynchronous` and the settings of a
 `kmip_call` (and its `exchange_timeout_ms` and
 `client_correlation_value`) for the message of the batch, and its
-`values_as_given`, from 1.5.0 on, for every request in it. Its `extensions` must
+`values_as_given`, from 1.5.0 on, for the requests added after. Its `extensions` must
 be empty: they belong to each request, and `kmip_batch_set_extensions` gives them
 to one ([batches](batches.md)).
 
