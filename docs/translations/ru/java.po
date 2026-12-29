@@ -1827,7 +1827,7 @@ msgstr ""
 
 #: docs/java/keys.md
 msgid "Program: [`KeyLifecycle.java`](1)."
-msgstr ""
+msgstr "Программа: [`KeyLifecycle.java`](1)."
 
 #: docs/java/keys.md
 msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
@@ -1903,7 +1903,7 @@ msgstr ""
 
 #: docs/java/keys.md
 msgid "Program: [`WrapExport.java`](1)."
-msgstr ""
+msgstr "Программа: [`WrapExport.java`](1)."
 
 #: docs/java/keys.md
 msgid "`got.object()` is the managed object as an `Item`: a *Symmetric Key* with a *Key Block* inside, which has the format, the algorithm and the length. `client.keyBytes(object)` gives the key when it came as bytes (the Raw, PKCS#1, PKCS#8, X.509 formats...), and throws a `KmipException` when the object has none, as a wrapped key has not. `.keyFormat(KeyFormatType.PKCS_8)` asks for a format."
@@ -1919,7 +1919,7 @@ msgstr ""
 
 #: docs/java/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active."
-msgstr ""
+msgstr "Обёртывающему ключу нужна `CryptographicUsageMask.WRAP_KEY`, и он должен быть активным."
 
 #: docs/java/keys.md
 msgid "**In.** *Register* stores an object the program has. `Structures` builds the objects most programs register around a *Key Block* in the clear, and `register` reads the *Object Type* from the object:"
@@ -1943,7 +1943,7 @@ msgstr ""
 
 #: docs/java/keys.md
 msgid "Program: [`Certificate.java`](1)."
-msgstr ""
+msgstr "Программа: [`Certificate.java`](1)."
 
 #: docs/java/keys.md
 msgid "A certificate is a managed object like a key. *Certify* has the server issue one for a public key it holds (or for a certificate request); *Get* returns it in DER."
@@ -1983,11 +1983,11 @@ msgstr ""
 
 #: docs/java/cryptography.md
 msgid "Program: [`Encrypt.java`](1)."
-msgstr ""
+msgstr "Программа: [`Encrypt.java`](1)."
 
 #: docs/java/cryptography.md
 msgid "**Say the parameters.** Without `.parameters(...)` the server uses those stored with the key, or its own defaults, which differ between servers. Saying them in each request gives the same result on every server."
-msgstr ""
+msgstr "**Указывайте параметры.** Без `.parameters(...)` сервер использует те, что хранятся вместе с ключом, или собственные значения по умолчанию, которые у серверов различаются. Если указывать их в каждом запросе, результат на каждом сервере один и тот же."
 
 #: docs/java/cryptography.md
 msgid "**A field the server did not send is null.** `encrypted.ivCounterNonce()` is null for a mode without an IV, `authenticatedEncryptionTag()` for one that does not authenticate."
@@ -2011,7 +2011,7 @@ msgstr ""
 
 #: docs/java/cryptography.md
 msgid "Program: [`Sign.java`](1)."
-msgstr ""
+msgstr "Программа: [`Sign.java`](1)."
 
 #: docs/java/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. The JCA provider says them by itself ([keys of the platform](1))."
@@ -2047,11 +2047,11 @@ msgstr ""
 
 #: docs/java/errors.md
 msgid "**`KmipServerException`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`SERVER`), it is doing it later (`PENDING`), or it skipped it in a batch (`NOT_PERFORMED`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
-msgstr ""
+msgstr "**`KmipServerException`**: сервер ответил по KMIP, и его ответ — не успех. Он отказал или не смог (`SERVER`), сделает это позже (`PENDING`) или пропустил это в батче (`NOT_PERFORMED`). Сообщение начинается с `KMIP server: ` и называет операцию, причину и слова самого сервера."
 
 #: docs/java/errors.md
 msgid "**`KmipLibraryException`**: there is no KMIP answer to act on. Every other kind: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request. The message starts with `KMIPKit: `."
-msgstr ""
+msgstr "**`KmipLibraryException`**: ответа KMIP, на который можно опереться, нет. Все остальные виды: настройка, сеть, TLS, тайм-аут, ответ, который не является допустимым KMIP, пул, отказ самой библиотеки отправить запрос. Сообщение начинается с `KMIPKit: `."
 
 #: docs/java/errors.md
 msgid "`catch (KmipException error)` still catches both, and `error.origin()` says which it is as a value, `Origin.SERVER` or `Origin.LIBRARY`, for a program that holds an exception instead of catching it (the one of a batch, the cause of a `CompletionException`). `new KmipException(kind, message)`, for a test double, keeps working: its origin is that of its kind. Which kind comes from where is the same in every language ([where an error comes from](1))."
@@ -2171,7 +2171,7 @@ msgstr ""
 
 #: docs/java/errors.md
 msgid "Every connection of the pool was in use for as long as `poolWait` allows."
-msgstr ""
+msgstr "Все соединения пула были заняты дольше, чем допускает `poolWait`."
 
 #: docs/java/errors.md
 msgid "`listener.accept()` or `listener.incoming()` on a listener that was closed (`listener.close()`), before or while it waited. Not a failure: the end of accepting."
@@ -2531,11 +2531,11 @@ msgstr ""
 
 #: docs/java/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with the kind `CONFIGURATION`: nothing was sent."
-msgstr ""
+msgstr "Хост — это только имя или адрес. Порт в нём или адрес IPv6 в квадратных скобках отклоняется до разрешения имени, с видом `CONFIGURATION`: ничего не отправлено."
 
 #: docs/java/troubleshooting.md
 msgid "Give the port apart (`ClientOptions.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "Порт указывайте отдельно (`ClientOptions.port`), а адрес IPv6 — как `::1` или `fe80::1%eth0`."
 
 #: docs/java/troubleshooting.md
 msgid "The first is a wrong port, a server that is not running, or a firewall that refuses. The second is a host name that does not resolve. In both, nothing left the program: `nothingWasSent()` is true. A firewall that drops packets without refusing gives neither: `Client.connect` waits for the connection timeout (30 seconds unless told otherwise) and fails with the kind `TIMEOUT`; `.connectTimeout(Duration.ofSeconds(2))` makes that shorter. The JVM's proxy settings (`https.proxyHost`, `socksProxyHost`) do not apply: the connection is made by the native library."
@@ -2547,11 +2547,11 @@ msgstr ""
 
 #: docs/java/troubleshooting.md
 msgid "Sends HTTPS (`.https(true)`)"
-msgstr ""
+msgstr "Отправляет HTTPS (`.https(true)`)"
 
 #: docs/java/troubleshooting.md
 msgid "Sends JSON or XML (`.encoding(...)`)"
-msgstr ""
+msgstr "Отправляет JSON или XML (`.encoding(...)`)"
 
 #: docs/java/troubleshooting.md
 msgid "The hint of the first names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer. Find out from the server's documentation which port takes what, and say it ([connecting](1)):"
@@ -3259,7 +3259,7 @@ msgstr ""
 
 #: docs/java/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `ClientOptions.maxMessageSize`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: сколько байт TTLV самое большее может принять программа. Сервер, который ответил бы большим объёмом, вместо этого отказывает (`ResultReason.RESPONSE_TOO_LARGE`). Оно никогда не берётся из `ClientOptions.maxMessageSize`: там сказано, что читает библиотека. 0 отклоняется."
 
 #: docs/java/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `timeStampAt(Instant)`."
@@ -3383,7 +3383,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "Program: [`BatchExample.java`](1)."
-msgstr ""
+msgstr "Программа: [`BatchExample.java`](1)."
 
 #: docs/java/batches.md
 msgid "Against the test server of the repository, the program prints:"
@@ -3399,7 +3399,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "**`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** is the *ID Placeholder*: the object of the last request of the batch that had one. The server keeps it; the client never sees the identifier in between."
-msgstr ""
+msgstr "**`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** — это *ID Placeholder*: объект последнего запроса батча, у которого он был. Его хранит сервер; промежуточного идентификатора клиент не видит."
 
 #: docs/java/batches.md
 msgid "**Data, too.** `OperationData.outputOf(Data.ENCRYPT)` in place of the bytes of `.data(...)`, or of the shortcut (`client.sign(key, output)`, from 1.3.0 on), is the output of an earlier *Encrypt* of the batch (`io.github.kmipkit.spec.Data` has the others), and `OperationData.index(n)` is the nth data of the batch, counting from 0; a negative number counts back."
@@ -3447,7 +3447,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "`STOP` is what happens when nothing is said; `CONTINUE` goes on with the next request; `UNDO` asks the server to undo the ones already performed, where the server can."
-msgstr ""
+msgstr "`STOP` — это то, что происходит, если ничего не сказано; `CONTINUE` переходит к следующему запросу; `UNDO` просит сервер отменить уже выполненные, если он это умеет."
 
 #: docs/java/batches.md
 msgid "**A `Call` does not go into a batch.** `batch.add` takes the request alone, and what `.call(...)`, `.asynchronous(...)` and `.extensionField(...)` gave a shortcut is not in it; `batch.asynchronous(...)` says for the whole batch whether the server may answer later, and the batch's own setters say how its message is written ([below](1)). `batch.valuesAsGiven()`, from 1.5.0 on, sends the enumeration values of every request in it as given."
@@ -3459,7 +3459,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "**The raw message.** `results.rawTtlv()` (or `rawJson()`, `rawXml()`) is the response message as it arrived, readable even when no request succeeded."
-msgstr ""
+msgstr "**Необработанное сообщение.** `results.rawTtlv()` (или `rawJson()`, `rawXml()`) — это сообщение ответа, каким оно пришло; прочитать его можно, даже если не удался ни один запрос."
 
 #: docs/java/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal ([interop.md](1)), which its profile does (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). In TTLV it does."
@@ -3479,7 +3479,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "Program: [`ReencryptExample.java`](1)."
-msgstr ""
+msgstr "Программа: [`ReencryptExample.java`](1)."
 
 #: docs/java/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData.outputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -3491,7 +3491,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.anyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind.INVALID_REQUEST`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Сервер выполняет запросы в том порядке, в каком они добавлены. `Batch.anyOrder` позволяет ему выбирать порядок (*Batch Order Option*, false), когда ни один не называет объект другого. Только KMIP 2.0 и 2.1: в 3.0 такого поля нет, и отправка батча — это `ErrorKind.INVALID_REQUEST`, ничего не отправлено. Начиная с 1.4.0."
 
 #: docs/java/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `ErrorKind.INVALID_RESPONSE`, with `IdentifierCheck.OFF` too: the order of the answers says nothing here."
@@ -3503,7 +3503,7 @@ msgstr ""
 
 #: docs/java/batches.md
 msgid "not said, or `PROHIBITED`"
-msgstr ""
+msgstr "не сказано или `PROHIBITED`"
 
 #: docs/java/batches.md
 msgid "may answer *Operation Pending*: the call throws a `KmipException` of the kind `PENDING`, with the *Asynchronous Correlation Value* in `correlationValue()`."
@@ -3615,7 +3615,7 @@ msgstr ""
 
 #: docs/java/concurrency.md
 msgid "Program: [`PoolExample.java`](1)."
-msgstr ""
+msgstr "Программа: [`PoolExample.java`](1)."
 
 #: docs/java/concurrency.md
 msgid "`Pool.open(options, size)` gives up to `size` connections, opened when first needed and lent to whichever thread asks:"
@@ -3695,7 +3695,7 @@ msgstr ""
 
 #: docs/java/concurrency.md
 msgid "Program: [`AsyncPoolExample.java`](1)."
-msgstr ""
+msgstr "Программа: [`AsyncPoolExample.java`](1)."
 
 #: docs/java/concurrency.md
 msgid "An `AsyncPool` sends a request and returns at once with a `CompletableFuture` of its response. All the requests in flight advance on one thread the library owns: a thousand requests are one thread, not a thousand. It has every operation `Client` has, with the same names (the interface `AsyncOperations`), and the same [shortcuts](1) (the interface `AsyncShortcuts`), whose `send()` returns the future; `pool.retire(id, reason).send()` too ([retiring](2)), and `pool.detectProfile()`, the future of `Client.detectProfile()` ([a server's profile](3))."

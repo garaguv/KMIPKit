@@ -2087,7 +2087,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this function, from [`config_secret.py`](2):"
-msgstr ""
+msgstr "Пароль или токен, который находится в KMS и читается при запуске программы: в конфигурации — его имя (`name=database-password`) или Unique Identifier. Правила, которым это следует, и как сменить секрет, описаны в разделе [секреты в конфигурации программы](1). Принимается *Secret Data* и никакой другой объект с той страницы, и принимается такой, о *State* которого KMS не сообщает. Скопируйте эту функцию из [`config_secret.py`](2):"
 
 #: docs/python/keys.md
 msgid "It gives a `str`, which any library of settings takes:"
@@ -2695,7 +2695,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "Give the port apart (`Options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "Порт указывайте отдельно (`Options.port`), а адрес IPv6 — как `::1` или `fe80::1%eth0`."
 
 #: docs/python/troubleshooting.md
 msgid "A name that cannot be resolved reads `KMIPKit: could not find the address of kms.example.com`, and its hint says to check the name and the DNS. Check the spelling of `host`, and that the machine can resolve it (`getent hosts kms.example.com`). In both cases nothing left the program: `nothing_was_sent` is true."
@@ -2743,7 +2743,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(unique_identifier=key_id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
-msgstr ""
+msgstr "Пользователю (по его сертификату или учётным данным) нельзя делать это с этим объектом, или объект принадлежит другому пользователю; или в этом состоянии объекта это запрещает политика сервера: Cosmian KMS 5.30.0 отказывает в *Get* ключа Deactivated, который остаётся после каждого *Re-key*, а отдаёт его через `client.export(unique_identifier=key_id)` ([D17](1)). Подсказка называет обе причины. Какую из этих двух причин сервер называет для состояния, бывает по-разному."
 
 #: docs/python/troubleshooting.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `kmipkit.vendors.Cosmian.CertificateAttributes(...).to_item()`, given as an attribute ([vendors](1)). The hint says so, and names the profile if the connection has none."
@@ -2799,7 +2799,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "To see what the server answered, as items, `client.send_raw(request)` sends the request as always and gives the payload unread. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](1)):"
-msgstr ""
+msgstr "Чтобы увидеть, что ответил сервер, в виде элементов, `client.send_raw(request)` отправляет запрос как обычно, а полезную нагрузку возвращает без разбора. Ничто не откладывается и не переписывается, что бы ни говорил `unreadable_attributes` ([профили](1)):"
 
 #: docs/python/troubleshooting.md
 msgid "`await async_pool.send_raw(request)` of an `AsyncPool` does the same, with the same guarantee."
@@ -3435,7 +3435,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.max_message_size`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: сколько байт TTLV самое большее может принять программа. Сервер, который ответил бы большим объёмом, вместо этого отказывает (`ResultReason.RESPONSE_TOO_LARGE`). Оно никогда не берётся из `Options.max_message_size`: там сказано, что читает библиотека. 0 отклоняется."
 
 #: docs/python/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `time_stamp_at`."
@@ -3603,7 +3603,7 @@ msgstr ""
 
 #: docs/python/batches.md
 msgid "Program: [`reencrypt.py`](1)."
-msgstr ""
+msgstr "Программа: [`reencrypt.py`](1)."
 
 #: docs/python/batches.md
 msgid "Each request of a batch answers with its output, so in `encrypt_twice` above the first ciphertext comes back too. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `DataSource.output_of`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -3619,7 +3619,7 @@ msgstr ""
 
 #: docs/python/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch(client, any_order=True)` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Сервер выполняет запросы в том порядке, в каком они добавлены. `Batch(client, any_order=True)` позволяет ему выбирать порядок (*Batch Order Option*, false), когда ни один не называет объект другого. Только KMIP 2.0 и 2.1: в 3.0 такого поля нет, и отправка батча — это `InvalidRequest`, ничего не отправлено. Начиная с 1.4.0."
 
 #: docs/python/batches.md
 msgid "A request sent with `Call(asynchronous=AsynchronousIndicator.OPTIONAL)` (or `MANDATORY`) lets the server answer later. If it does, the call raises `Pending`, which is not a failure: its `correlation_value` is what *Poll* and *Cancel* take."
@@ -3915,7 +3915,7 @@ msgstr ""
 
 #: docs/python/concurrency.md
 msgid "[`examples/async_pool.py`](1) is a complete program."
-msgstr ""
+msgstr "[`examples/async_pool.py`](1) — целая программа."
 
 #: docs/python/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `await pool.acquire()` gives an `AsyncClient`. The end of its `async with` gives the connection back. (`pool.get` is the operation *Get*.) From 1.5.0 on."

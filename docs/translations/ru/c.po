@@ -4249,7 +4249,7 @@ msgstr ""
 
 #: docs/c/troubleshooting.md
 msgid "Give the port apart (`kmip_options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "Порт указывайте отдельно (`kmip_options.port`), а адрес IPv6 — как `::1` или `fe80::1%eth0`."
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONNECTION`: `could not connect to <host>:<port> (connection refused)`, or `could not find the address of <host>` for a host name that does not resolve (its hint says to check the name and the DNS). In both, nothing left the program: `kmip_error_nothing_was_sent` is true. To a port where nothing listens:"
@@ -5313,11 +5313,11 @@ msgstr ""
 
 #: docs/c/batches.md
 msgid "`kmip_batch_send` fails only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses is not a failure of `kmip_batch_send`: its error is what `kmip_batch_get_<operation>` returns for that request."
-msgstr ""
+msgstr "`kmip_batch_send` завершается ошибкой, только если не удалось обменяться сообщением или ответ не является допустимым KMIP. Запрос, который отклонил сервер, — не сбой `kmip_batch_send`: его ошибку для этого запроса возвращает `kmip_batch_get_<operation>`."
 
 #: docs/c/batches.md
 msgid "`kmip_batch_get_<operation>` returns"
-msgstr ""
+msgstr "Что возвращает `kmip_batch_get_<operation>`"
 
 #: docs/c/batches.md
 msgid "The server performed it: the response is filled."
@@ -5381,11 +5381,11 @@ msgstr ""
 
 #: docs/c/batches.md
 msgid "Program: [`reencrypt.c`](1)."
-msgstr ""
+msgstr "Программа: [`reencrypt.c`](1)."
 
 #: docs/c/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`KMIP_DATA_OUTPUT_OF`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Запрос из батча может попросить сервер сохранить его *Data*, а не возвращать (*Ephemeral*), а более поздний запрос того же батча может вместо байтов назвать этот результат (`KMIP_DATA_OUTPUT_OF`). Так данные переходят на новый ключ или новый алгоритм, а открытый текст ни разу не попадает в программу:"
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_set_ephemeral(batch, receipt, &error)`** marks a request already added. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a null `data`."

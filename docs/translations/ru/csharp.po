@@ -1675,7 +1675,7 @@ msgstr ""
 
 #: docs/csharp/keys.md
 msgid "Program: [`KeyLifecycle.cs`](1)."
-msgstr ""
+msgstr "Программа: [`KeyLifecycle.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(id, reason)` does the right thing in every state (below)."
@@ -1755,7 +1755,7 @@ msgstr ""
 
 #: docs/csharp/keys.md
 msgid "Program: [`WrapExport.cs`](1)."
-msgstr ""
+msgstr "Программа: [`WrapExport.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "**Out, in the clear.** *Get* returns the managed object. Servers only release raw key material if the key is extractable and not sensitive:"
@@ -1803,7 +1803,7 @@ msgstr ""
 
 #: docs/csharp/keys.md
 msgid "Program: [`Certificate.cs`](1)."
-msgstr ""
+msgstr "Программа: [`Certificate.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "*Certify* issues a certificate for a public key (or CSR) on the server, and *Get* retrieves it in DER format:"
@@ -1843,7 +1843,7 @@ msgstr ""
 
 #: docs/csharp/cryptography.md
 msgid "Program: [`Encrypt.cs`](1)."
-msgstr ""
+msgstr "Программа: [`Encrypt.cs`](1)."
 
 #: docs/csharp/cryptography.md
 msgid "**State the parameters.** Without `.WithParameters(...)` the server falls back to attributes stored on the key or its own defaults, which vary across KMS products. Passing `CryptographicParameters` explicitly keeps behavior consistent."
@@ -1871,7 +1871,7 @@ msgstr ""
 
 #: docs/csharp/cryptography.md
 msgid "Program: [`Sign.cs`](1)."
-msgstr ""
+msgstr "Программа: [`Sign.cs`](1)."
 
 #: docs/csharp/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. A `KmipRsa` says them by itself ([keys of the platform](1))."
@@ -3027,7 +3027,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.ResponseTooLarge`). It is never taken from `ClientOptions.MaxMessageSize`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: сколько байт TTLV самое большее может принять программа. Сервер, который ответил бы большим объёмом, вместо этого отказывает (`ResultReason.ResponseTooLarge`). Оно никогда не берётся из `ClientOptions.MaxMessageSize`: там сказано, что читает библиотека. 0 отклоняется."
 
 #: docs/csharp/settings.md
 msgid "*Time Stamp*: `TimeStamp.Omitted`, `TimeStamp.Now`, or `TimeStamp.At` with `TimeStampAt`."
@@ -3183,7 +3183,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "Program: [`BatchExample.cs`](1)."
-msgstr ""
+msgstr "Программа: [`BatchExample.cs`](1)."
 
 #: docs/csharp/batches.md
 msgid "**`client.Batch()`** creates an empty `Batch` (implementing `IDisposable`). It is sent once: after that `Add`, `Send` and its settings throw, and another batch has to be made. If the exception says that nothing was sent (`NothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
@@ -3207,7 +3207,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "Program: [`ReencryptExample.cs`](1)."
-msgstr ""
+msgstr "Программа: [`ReencryptExample.cs`](1)."
 
 #: docs/csharp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData.OutputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -3315,7 +3315,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.WithAnyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind.InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Сервер выполняет запросы в том порядке, в каком они добавлены. `Batch.WithAnyOrder` позволяет ему выбирать порядок (*Batch Order Option*, false), когда ни один не называет объект другого. Только KMIP 2.0 и 2.1: в 3.0 такого поля нет, и отправка батча — это `ErrorKind.InvalidRequest`, ничего не отправлено. Начиная с 1.4.0."
 
 #: docs/csharp/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `ErrorKind.InvalidResponse`, with `IdentifierCheck.Off` too: the order of the answers says nothing here."
@@ -3439,7 +3439,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "Program: [`PoolExample.cs`](1)."
-msgstr ""
+msgstr "Программа: [`PoolExample.cs`](1)."
 
 #: docs/csharp/concurrency.md
 msgid "`Pool.Open(options, size)` manages up to `size` connections opened on demand:"
@@ -3487,7 +3487,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "Program: [`AsyncPoolExample.cs`](1)."
-msgstr ""
+msgstr "Программа: [`AsyncPoolExample.cs`](1)."
 
 #: docs/csharp/concurrency.md
 msgid "In `async`/`await` code (ASP.NET Core, background services, high fan-out), prefer `AsyncPool` over `Pool` so you never block .NET thread-pool threads on native I/O or wait locks."
@@ -4367,7 +4367,7 @@ msgstr ""
 
 #: docs/csharp/probe.md
 msgid "Program: [`ProbeExample.cs`](1)."
-msgstr ""
+msgstr "Программа: [`ProbeExample.cs`](1)."
 
 #: docs/csharp/probe.md
 msgid "`Probe.Run` opens its own connections and may take seconds to minutes. Invalid `ProbeOptions` throw `KmipLibraryException` (`ErrorKind.InvalidArgument`) before anything is sent; server refusals, unreachable transports, or cancellation are returned inside `ProbeResult` (`Exit` and `Problems`)."

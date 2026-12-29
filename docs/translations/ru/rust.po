@@ -1131,151 +1131,151 @@ msgstr "Только в Rust: форма с запросом"
 
 #: docs/rust/shortcuts.md
 msgid "a *Name* for each key: in KMIP a name is of one object only"
-msgstr ""
+msgstr "*Name* для каждого ключа: в KMIP имя принадлежит только одному объекту"
 
 #: docs/rust/shortcuts.md
 msgid "the same, and `create_key_pair` (for both keys)"
-msgstr ""
+msgstr "то же, и `create_key_pair` (для обоих ключей)"
 
 #: docs/rust/shortcuts.md
 msgid "one more attribute"
-msgstr ""
+msgstr "ещё один атрибут"
 
 #: docs/rust/shortcuts.md
 msgid "a [vendor attribute](1), by its name"
-msgstr ""
+msgstr "[атрибут производителя](1), по имени"
 
 #: docs/rust/shortcuts.md
 msgid "*Cryptographic Usage Mask*"
-msgstr ""
+msgstr "*Cryptographic Usage Mask*"
 
 #: docs/rust/shortcuts.md
 msgid "a usage mask for each key"
-msgstr ""
+msgstr "маска использования для каждого ключа"
 
 #: docs/rust/shortcuts.md
 msgid "an attribute for one key"
-msgstr ""
+msgstr "атрибут для одного ключа"
 
 #: docs/rust/shortcuts.md
 msgid "*Maximum Items*, *Offset Items*"
-msgstr ""
+msgstr "*Maximum Items*, *Offset Items*"
 
 #: docs/rust/shortcuts.md
 msgid "*Key Format Type*, *Key Wrap Type*, *Key Compression Type*, *Key Wrapping Specification*"
-msgstr ""
+msgstr "*Key Format Type*, *Key Wrap Type*, *Key Compression Type*, *Key Wrapping Specification*"
 
 #: docs/rust/shortcuts.md
 msgid "one more *Attribute Reference*"
-msgstr ""
+msgstr "ещё одна *Attribute Reference*"
 
 #: docs/rust/shortcuts.md
 msgid "*Compromise Occurrence Date*"
-msgstr ""
+msgstr "*Compromise Occurrence Date*"
 
 #: docs/rust/shortcuts.md
 msgid "*Current Attribute*"
-msgstr ""
+msgstr "*Current Attribute*"
 
 #: docs/rust/shortcuts.md
 msgid "*IV/Counter/Nonce*"
-msgstr ""
+msgstr "*IV/Counter/Nonce*"
 
 #: docs/rust/shortcuts.md
 msgid "*Authenticated Encryption Additional Data*"
-msgstr ""
+msgstr "*Authenticated Encryption Additional Data*"
 
 #: docs/rust/shortcuts.md
 msgid "*Authenticated Encryption Tag*"
-msgstr ""
+msgstr "*Authenticated Encryption Tag*"
 
 #: docs/rust/shortcuts.md
 msgid "the same six"
-msgstr ""
+msgstr "те же шесть"
 
 #: docs/rust/shortcuts.md
 msgid "*Init Indicator*, *Correlation Value*, *Final Indicator*"
-msgstr ""
+msgstr "*Init Indicator*, *Correlation Value*, *Final Indicator*"
 
 #: docs/rust/shortcuts.md
 msgid "`.asynchronous(indicator)`, `.extension_field(item)`, `.message_extension(extension)`, `.client_correlation_value(text)`, a setting of the call (`.mask_names(...)`...)"
-msgstr ""
+msgstr "`.asynchronous(indicator)`, `.extension_field(item)`, `.message_extension(extension)`, `.client_correlation_value(text)`, настройка вызова (`.mask_names(...)`...)"
 
 #: docs/rust/shortcuts.md
 msgid "what the message says besides the request ([profiles.md](1))"
-msgstr ""
+msgstr "то, что говорит сообщение, кроме запроса ([profiles.md](1))"
 
 #: docs/rust/shortcuts.md
 msgid "all, as each binding gives what a request is sent with"
-msgstr ""
+msgstr "все, так, как каждый биндинг указывает, с чем отправляется запрос"
 
 #: docs/rust/shortcuts.md
 msgid "nothing: how long this exchange may take ([connecting](1))"
-msgstr ""
+msgstr "ничего: сколько может длиться этот обмен ([подключение](1))"
 
 #: docs/rust/shortcuts.md
 msgid "nothing: they check, show, give or send the request"
-msgstr ""
+msgstr "ничего: они проверяют, показывают, отдают или отправляют запрос"
 
 #: docs/rust/shortcuts.md
 msgid "all, as each binding validates, previews and sends a request"
-msgstr ""
+msgstr "все, так, как каждый биндинг проверяет, показывает до отправки и отправляет запрос"
 
 #: docs/rust/shortcuts.md
 msgid "one method per attribute (`.extractable(false)`, `.contact_information(...)`; the trait `WithAttributes`)"
-msgstr ""
+msgstr "по одному методу на атрибут (`.extractable(false)`, `.contact_information(...)`; трейт `WithAttributes`)"
 
 #: docs/rust/shortcuts.md
 msgid "that attribute"
-msgstr ""
+msgstr "этот атрибут"
 
 #: docs/rust/shortcuts.md
 msgid "Rust only: the bindings add attributes with `Attributes` by tag, or `.attribute(item)`"
-msgstr ""
+msgstr "Только в Rust: биндинги добавляют атрибуты через `Attributes` по тегу или через `.attribute(item)`"
 
 #: docs/rust/shortcuts.md
 msgid "`.name(text)` and `.attribute(attribute)` on `import`, `derive_key`, `create_split_key`, `join_split_key`, `re_certify`, `create_user`, `create_group` and `create_credential`, `.parameters(...)` on `encapsulate` and `decapsulate`, `.first_part()`, `.next_part(value)` and `.last_part()` on `hash`, `.key_format`... on `export`, `.replace_existing()` on `import`, `.usage(mask)` on `check` and `derive_key`, `.of(id)` on `create_split_key`, `.by(amount)` on `adjust_attribute`, `.lease_time(...)` and `.request_count(n)` on the logins, `.input(...)` and `.correlation_value(...)` on `pkcs11`"
-msgstr ""
+msgstr "`.name(text)` и `.attribute(attribute)` у `import`, `derive_key`, `create_split_key`, `join_split_key`, `re_certify`, `create_user`, `create_group` и `create_credential`, `.parameters(...)` у `encapsulate` и `decapsulate`, `.first_part()`, `.next_part(value)` и `.last_part()` у `hash`, `.key_format`... у `export`, `.replace_existing()` у `import`, `.usage(mask)` у `check` и `derive_key`, `.of(id)` у `create_split_key`, `.by(amount)` у `adjust_attribute`, `.lease_time(...)` и `.request_count(n)` у входов, `.input(...)` и `.correlation_value(...)` у `pkcs11`"
 
 #: docs/rust/shortcuts.md
 msgid "the calls that are Rust only"
-msgstr ""
+msgstr "вызовы, которые есть только в Rust"
 
 #: docs/rust/shortcuts.md
 msgid "their field"
-msgstr ""
+msgstr "их поле"
 
 #: docs/rust/shortcuts.md
 msgid "Rust only"
-msgstr ""
+msgstr "Только в Rust"
 
 #: docs/rust/shortcuts.md
 msgid "A batch takes requests: in Rust `call.into_request()`, in each binding the request its shortcut builds (each guide shows how)."
-msgstr ""
+msgstr "Батч принимает запросы: в Rust — `call.into_request()`, в каждом биндинге — запрос, который строит его краткий вызов (как — показано в каждом руководстве)."
 
 #: docs/rust/shortcuts.md
 msgid "`client.retire(id, reason)` is not the shortcut of one request: it sends up to three, each in a message of its own (*Get Attributes* of the *State*; *Revoke* only if the object is Active, or in KMIP 3.0 *Deactivate* unless the reason is a compromise; *Destroy*), and returns the *Destroy* response. `.state(state)` gives the state the program knows and saves the first. `kmipkit::aio::Client` has it too, with each request awaited. It has no request to put in a batch. The equivalents are `kmip_retire` in C, `client.retire` in Java, C++, Python and Node.js, and `client.Retire` in C# and Go. The example and what each state does are in [the life of a key](1); why it exists, in [shortcuts.md](2)."
-msgstr ""
+msgstr "`client.retire(id, reason)` — это не краткий вызов для одного запроса: он отправляет до трёх, каждый отдельным сообщением (*Get Attributes* для *State*; *Revoke*, только если объект Active, а в KMIP 3.0 — *Deactivate*, если причина не компрометация; *Destroy*), и возвращает ответ *Destroy*. `.state(state)` сообщает состояние, которое программа знает, и избавляет от первого. Он есть и у `kmipkit::aio::Client`, с ожиданием каждого запроса. Запроса, который можно поместить в батч, у него нет. Аналоги — `kmip_retire` в C, `client.retire` в Java, C++, Python и Node.js и `client.Retire` в C# и Go. Пример и что происходит в каждом состоянии — в разделе [жизненный цикл ключа](1); зачем он нужен — в [shortcuts.md](2)."
 
 #: docs/rust/keys.md
 msgid "Part of the [Rust guide](1). The fragments below use a `client` that is already connected ([Connecting](2)); each section names the complete program it comes from."
-msgstr ""
+msgstr "Часть [руководства по Rust](1). Фрагменты ниже используют уже подключённый `client` ([Подключение](2)); в каждом разделе названа целая программа, из которой они взяты."
 
 #: docs/rust/keys.md
 msgid "[Finding objects: Locate](1)"
-msgstr ""
+msgstr "[Поиск объектов: Locate](1)"
 
 #: docs/rust/keys.md
 msgid "Program: [`key_lifecycle.rs`](1)."
-msgstr ""
+msgstr "Программа: [`key_lifecycle.rs`](1)."
 
 #: docs/rust/keys.md
 msgid "An object on a KMIP server has a *state*, and KMIP has the server enforce the order: a key is created Pre-Active, must be activated before it is used, and must be taken out of use before it is destroyed. KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active key is taken out of use first: *Revoke*, or *Deactivate* in KMIP 3.0. The library does not check the state; the server does, and a server may not enforce the rule. Cosmian KMS 5.30.0:"
-msgstr ""
+msgstr "У объекта на сервере KMIP есть *состояние*, и по KMIP за порядком следит сервер: ключ создаётся в состоянии Pre-Active, должен быть активирован до использования и должен быть выведен из использования до уничтожения. KMIP уничтожает объект только в состоянии Pre-Active или Deactivated (KMIP 2.1 §6.1.15), а Compromised становится Destroyed Compromised (модель состояний, §4.57), поэтому ключ Active сначала выводят из использования: *Revoke* или, в KMIP 3.0, *Deactivate*. Библиотека состояния не проверяет; это делает сервер, а он может и не следить за этим правилом. Cosmian KMS 5.30.0:"
 
 #: docs/rust/keys.md
 msgid "`client.retire(&key, reason)` does the right thing in every state (below)."
-msgstr ""
+msgstr "`client.retire(&key, reason)` в каждом состоянии делает то, что нужно (ниже)."
 
 #: docs/rust/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.deactivate(id)`), which 2.0 and 2.1 do not have. `client.retire(id, reason)` sends the one that is due in the version of the connection."
@@ -1283,175 +1283,175 @@ msgstr "**В KMIP 3.0 *Revoke* всегда переводит объект в �
 
 #: docs/rust/keys.md
 msgid "Cosmian KMS 5.30.0 also refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(&key)` gives the key ([D17](1))."
-msgstr ""
+msgstr "Кроме того, Cosmian KMS 5.30.0 отклоняет *Get* ключа Deactivated, а значит, и старого ключа после каждого Re-key: *Permission Denied*, `DENIED`. Это политика сервера, а не то, кто такой клиент, и подсказка ошибки называет обе причины; ключ отдаёт `client.export(&key)` ([D17](1))."
 
 #: docs/rust/keys.md
 msgid "stateDiagram-v2\n    direction LR\n    [*] --> PreActive: create, register\n    PreActive --> Active: activate\n    PreActive --> Destroyed: destroy\n    Active --> Deactivated: revoke\n    Active --> Compromised: revoke (compromise)\n    Deactivated --> Destroyed: destroy\n    Deactivated --> Compromised: revoke (compromise)\n    Compromised --> DestroyedCompromised: destroy\n"
-msgstr ""
+msgstr "stateDiagram-v2\n    direction LR\n    [*] --> PreActive: create, register\n    PreActive --> Active: activate\n    PreActive --> Destroyed: destroy\n    Active --> Deactivated: revoke\n    Active --> Compromised: revoke (компрометация)\n    Deactivated --> Destroyed: destroy\n    Deactivated --> Compromised: revoke (компрометация)\n    Compromised --> DestroyedCompromised: destroy\n"
 
 #: docs/rust/keys.md
 msgid "**Retire, whatever the state.** `client.retire(id, reason)` is a convenience of this library over standard operations, not an operation of KMIP. It sends, each in a message of its own: *Get Attributes* of the object's *State* (only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say); *Revoke* with the reason, only if the state is *Active* (in KMIP 3.0, *Deactivate*, unless the reason is a compromise); and *Destroy*, whose response it returns. `.state(..)` gives the state the program knows and saves the *Get Attributes*. The first request that fails ends the call with its error, and what was done stays done ([retiring an object](1))."
-msgstr ""
+msgstr "**Retire, каким бы ни было состояние.** `client.retire(id, reason)` — это удобство библиотеки поверх стандартных операций, а не операция KMIP. Он отправляет, каждый отдельным сообщением: *Get Attributes* для *State* объекта (читается только состояние: атрибут ответа, который библиотека не может прочитать, откладывается, что бы ни говорили параметры); *Revoke* с причиной, только если состояние — *Active* (в KMIP 3.0 — *Deactivate*, если причина не компрометация); и *Destroy*, ответ которого возвращает. `.state(..)` сообщает состояние, которое программа знает, и избавляет от *Get Attributes*. Первый запрос, который не удался, завершает вызов своей ошибкой, а сделанное остаётся сделанным ([вывод объекта из эксплуатации](1))."
 
 #: docs/rust/keys.md
 msgid "The identifier (`unique_identifier`) is the server's choice. It is an `Identifier`; it prints as its text, and every call takes `&key`, a `String` or a `&str`."
-msgstr ""
+msgstr "Идентификатор (`unique_identifier`) выбирает сервер. Это `Identifier`; он печатается как свой текст, и каждый вызов принимает `&key`, `String` или `&str`."
 
 #: docs/rust/keys.md
 msgid "A *Revocation Reason Code* of `KeyCompromise` or `CaCompromise` takes the object to Compromised instead of Deactivated; `.compromised_at(seconds_since_the_epoch)` on the call says when."
-msgstr ""
+msgstr "*Revocation Reason Code* `KeyCompromise` или `CaCompromise` переводит объект в Compromised, а не в Deactivated; когда это произошло, говорит `.compromised_at(seconds_since_the_epoch)` вызова."
 
 #: docs/rust/keys.md
 msgid "KMIP 3.0 adds *Deactivate* (`client.deactivate(&key)`) and *Obliterate* (`client.obliterate(&key)`). On a 2.x connection they are refused before anything is sent."
-msgstr ""
+msgstr "KMIP 3.0 добавляет *Deactivate* (`client.deactivate(&key)`) и *Obliterate* (`client.obliterate(&key)`). На соединении 2.x они отклоняются до отправки чего бы то ни было."
 
 #: docs/rust/keys.md
 msgid "`client.archive(&key)` and `client.recover(&key)` move an object to offline storage and back, where the server has such a thing."
-msgstr ""
+msgstr "`client.archive(&key)` и `client.recover(&key)` перемещают объект в автономное хранилище и обратно, если такое есть у сервера."
 
 #: docs/rust/keys.md
 msgid "If the connection is lost during a `create`, the library does **not** send it again: the server may have made the key. What to do then is in [connections.md](1)."
-msgstr ""
+msgstr "Если соединение потеряно во время `create`, библиотека **не** отправляет его снова: сервер мог создать ключ. Что тогда делать, сказано в [connections.md](1)."
 
 #: docs/rust/keys.md
 msgid "`create_aes_key(bits)` is a shortcut. The general forms:"
-msgstr ""
+msgstr "`create_aes_key(bits)` — это краткий вызов. Общие формы:"
 
 #: docs/rust/keys.md
 msgid "Related calls, all of the same shape: `re_key_key_pair`, `derive_key`, `create_split_key` and `join_split_key`. They are listed with their arguments in [operations.md](1)."
-msgstr ""
+msgstr "Родственные вызовы такого же вида: `re_key_key_pair`, `derive_key`, `create_split_key` и `join_split_key`. Вместе с аргументами они перечислены в [operations.md](1)."
 
 #: docs/rust/keys.md
 msgid "Everything a server knows about an object besides its bytes is an attribute: its name, state, algorithm, length, usage mask, dates, links to other objects. `Attribute` has one variant per attribute of KMIP, with a Rust value inside."
-msgstr ""
+msgstr "Всё, что сервер знает об объекте, кроме его байтов, — это атрибуты: имя, состояние, алгоритм, длина, маска использования, даты, связи с другими объектами. В `Attribute` — по варианту на каждый атрибут KMIP, со значением Rust внутри."
 
 #: docs/rust/keys.md
 msgid "**Giving attributes to a new object.** The calls that create, register or look for objects take attributes in two ways, which can be mixed:"
-msgstr ""
+msgstr "**Как задать атрибуты новому объекту.** Вызовы, которые создают, регистрируют или ищут объекты, принимают атрибуты двумя способами, которые можно сочетать:"
 
 #: docs/rust/keys.md
 msgid "**Links.** A link to another object is a *Link* with a *Link Type* in KMIP 2.0 and 2.1, and in 3.0 an attribute of its own for each kind of link (*Replacement Object Link*...). `Link` writes and reads both:"
-msgstr ""
+msgstr "**Связи.** Связь с другим объектом в KMIP 2.0 и 2.1 — это *Link* с *Link Type*, а в 3.0 — отдельный атрибут для каждого вида связи (*Replacement Object Link*...). `Link` записывает и читает оба:"
 
 #: docs/rust/keys.md
 msgid "`Link::tag` is `None` for a type KMIP 3.0 does not have; `as_link` reads either form, and is `None` for the links only 3.0 has (*Group Link*...)."
-msgstr ""
+msgstr "`Link::tag` — `None` для типа, которого нет в KMIP 3.0; `as_link` читает любую форму и равен `None` для связей, которые есть только в 3.0 (*Group Link*...)."
 
 #: docs/rust/keys.md
 msgid "What may be changed, and when, is the server's to decide: most attributes that describe the key itself (algorithm, length) are read-only, and a server answers *Attribute Read Only* or *Permission Denied*."
-msgstr ""
+msgstr "Что и когда можно менять, решает сервер: большинство атрибутов, которые описывают сам ключ (алгоритм, длина), доступны только для чтения, и сервер отвечает *Attribute Read Only* или *Permission Denied*."
 
 #: docs/rust/keys.md
 msgid "**An attribute the library cannot read.** An attribute with a tag the library does not know is kept whole, as `Attribute::Other`; a vendor's *Attribute* structure is `Attribute::Vendor`, read with its trait ([vendors](1)). One that KMIP does not have in the version of the response, or that is not encoded as KMIP says, makes the response fail, unless the client was built with `.unreadable_attributes(UnreadableAttributes::Keep)` ([interop.md](2))."
-msgstr ""
+msgstr "**Атрибут, который библиотека не может прочитать.** Атрибут с неизвестным библиотеке тегом сохраняется целиком, как `Attribute::Other`; структура *Attribute* производителя — это `Attribute::Vendor`, которая читается через его трейт ([производители](1)). Атрибут, которого нет в KMIP той версии, что у ответа, или закодированный не так, как говорит KMIP, приводит к ошибке ответа, если клиент не создан с `.unreadable_attributes(UnreadableAttributes::Keep)` ([interop.md](2))."
 
 #: docs/rust/keys.md
 msgid "Without attributes, *Locate* returns every object the client may see. `located_items`, when the server sends it, is how many objects match in all. The fields of the request that have no method of their own are reached with `with`: `.with(|request| request.storage_status_mask = ...)`."
-msgstr ""
+msgstr "Без атрибутов *Locate* возвращает все объекты, которые может видеть клиент. `located_items`, если сервер его отправляет, — это сколько объектов подходит всего. До полей запроса, у которых нет собственного метода, добираются через `with`: `.with(|request| request.storage_status_mask = ...)`."
 
 #: docs/rust/keys.md
 msgid "Program: [`wrap_export.rs`](1)."
-msgstr ""
+msgstr "Программа: [`wrap_export.rs`](1)."
 
 #: docs/rust/keys.md
 msgid "`key_bytes()` is the key when it came as bytes (the Raw, PKCS#1, PKCS#8, X.509 formats...). `key_format(..)` on the call asks for a format; `got.object.key_block()` has the format, the algorithm, the length and, for the *Transparent* formats, each number of the key as a field."
-msgstr ""
+msgstr "`key_bytes()` — это ключ, если он пришёл байтами (форматы Raw, PKCS#1, PKCS#8, X.509...). Формат запрашивает `key_format(..)` вызова; в `got.object.key_block()` есть формат, алгоритм, длина и, для форматов *Transparent*, каждое число ключа отдельным полем."
 
 #: docs/rust/keys.md
 msgid "**Out, wrapped.** The server encrypts the key with another key before returning it, so it never travels or rests in the clear:"
-msgstr ""
+msgstr "**Наружу, обёрнутым.** Сервер перед возвратом шифрует ключ другим ключом, поэтому он никогда не передаётся и не хранится в открытом виде:"
 
 #: docs/rust/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask::WRAP_KEY`, and must be active."
-msgstr ""
+msgstr "Обёртывающему ключу нужна `CryptographicUsageMask::WRAP_KEY`, и он должен быть активным."
 
 #: docs/rust/keys.md
 msgid "**In.** *Register* stores an object the program has:"
-msgstr ""
+msgstr "**Внутрь.** *Register* сохраняет объект, который есть у программы:"
 
 #: docs/rust/keys.md
 msgid "`KeyBlock::raw` takes the bytes over and erases them when the request is dropped. `ManagedObject` has a variant for each kind of object: keys, certificates, secret data, opaque objects, split keys, PGP keys. Each structure has a constructor for what it requires and a method for each optional field, so that no field is spelled out that the program does not set. A password, as *Secret Data*:"
-msgstr ""
+msgstr "`KeyBlock::raw` забирает байты и стирает их при уничтожении запроса. В `ManagedObject` — по варианту на каждый вид объекта: ключи, сертификаты, секретные данные, непрозрачные объекты, разделённые ключи, ключи PGP. У каждой структуры есть конструктор для обязательного и метод для каждого необязательного поля, чтобы не писать поле, которое программа не задаёт. Пароль в виде *Secret Data*:"
 
 #: docs/rust/keys.md
 msgid "`KeyBlock::opaque` is the *Opaque* format, without algorithm or length (`.cryptographic_algorithm(..)` and `.cryptographic_length(..)` add them); `KeyBlock::new(format, material)` takes any format. A certificate is `Certificate::new(CertificateType::X509, der)`."
-msgstr ""
+msgstr "`KeyBlock::opaque` — это формат *Opaque*, без алгоритма и длины (их добавляют `.cryptographic_algorithm(..)` и `.cryptographic_length(..)`); `KeyBlock::new(format, material)` принимает любой формат. Сертификат — это `Certificate::new(CertificateType::X509, der)`."
 
 #: docs/rust/keys.md
 msgid "**From one server to another.** *Export* returns an object with all its attributes, and *Import* stores it elsewhere under the identifier it had:"
-msgstr ""
+msgstr "**С одного сервера на другой.** *Export* возвращает объект со всеми его атрибутами, а *Import* сохраняет его в другом месте под тем же идентификатором:"
 
 #: docs/rust/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). It takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy this function, from [`config_secret.rs`](2):"
-msgstr ""
+msgstr "Пароль или токен, который находится в KMS и читается при запуске программы: в конфигурации — его имя (`name=database-password`) или Unique Identifier. Правила, которым это следует, и как сменить секрет, описаны в разделе [секреты в конфигурации программы](1). Принимается *Secret Data* и никакой другой объект с той страницы, и принимается такой, о *State* которого KMS не сообщает. Скопируйте эту функцию из [`config_secret.rs`](2):"
 
 #: docs/rust/keys.md
 msgid "It gives a `String`, which any library of settings takes: `set_override` of `config`, a `Serialized` provider of `figment`, or a field of your own structure. Do not derive `Debug` for a structure that has it: it would print the value. If the secret cannot be read it is an error, and the program should end there: do not go on with an empty password. For a new value, restart the program."
-msgstr ""
+msgstr "Она возвращает `String`, которую принимает любая библиотека настроек: `set_override` из `config`, провайдер `Serialized` из `figment` или поле вашей структуры. Не выводите (derive) `Debug` для структуры, в которой она есть: он напечатал бы значение. Если секрет не удалось прочитать, это ошибка, и на этом программе следует завершиться: не продолжайте с пустым паролем. Чтобы взять новое значение, перезапустите программу."
 
 #: docs/rust/keys.md
 msgid "To do it without code, [`kmipkit run`](1) gives the secret to the program in an environment variable."
-msgstr ""
+msgstr "Чтобы сделать это без кода, [`kmipkit run`](1) передаёт секрет программе в переменной окружения."
 
 #: docs/rust/keys.md
 msgid "Program: [`certificate.rs`](1)."
-msgstr ""
+msgstr "Программа: [`certificate.rs`](1)."
 
 #: docs/rust/keys.md
 msgid "A certificate is a managed object like a key. *Certify* has the server issue one for a public key it holds (or for a certificate request object); *Get* returns it in DER."
-msgstr ""
+msgstr "Сертификат — такой же управляемый объект, как ключ. *Certify* просит сервер выпустить его для открытого ключа, который у него есть (или по объекту запроса на сертификат); *Get* возвращает его в DER."
 
 #: docs/rust/keys.md
 msgid "`client.re_certify(&certificate)` renews one. `client.validate()` asks the server to validate a chain, given with `with` as certificates or as identifiers."
-msgstr ""
+msgstr "`client.re_certify(&certificate)` продлевает его. `client.validate()` просит сервер проверить цепочку, которую передают через `with` сертификатами или идентификаторами."
 
 #: docs/rust/keys.md
 msgid "A certificate you already have is stored with `register`, as `ManagedObject::Certificate`."
-msgstr ""
+msgstr "Сертификат, который у вас уже есть, сохраняется через `register`, как `ManagedObject::Certificate`."
 
 #: docs/rust/keys.md
 msgid "How a server reads the subject varies. Cosmian KMS 5.30.0 reads it only from a structure of its own; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendors](1) explains it."
-msgstr ""
+msgstr "Как сервер читает субъект, бывает по-разному. Cosmian KMS 5.30.0 читает его только из собственной структуры; программа показывает и эту форму (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), а объясняет её раздел [производители](1)."
 
 #: docs/rust/cryptography.md
 msgid "Part of the [Rust guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing that runs the program can leak the key, and the server decides who may use it."
-msgstr ""
+msgstr "Часть [руководства по Rust](1). Программа отправляет данные и получает результат; ключ никогда не покидает сервер. Для этого и нужен сервер управления ключами: ничто из того, что выполняет программу, не может допустить утечку ключа, а кому можно им пользоваться, решает сервер."
 
 #: docs/rust/cryptography.md
 msgid "Every operation on this page is a request to the server: the library only sends it and reads the answer. To encrypt in the program with a key that the server protects, see [envelope encryption](1). What algorithms and modes exist is the server's to say (`client.query(..)`, in [Connecting](2))."
-msgstr ""
+msgstr "Каждая операция на этой странице — это запрос к серверу: библиотека только отправляет его и читает ответ. Чтобы шифровать в программе ключом, который защищает сервер, см. [конвертное шифрование](1). Какие есть алгоритмы и режимы, говорит сервер (`client.query(..)`, в разделе [Подключение](2))."
 
 #: docs/rust/cryptography.md
 msgid "The fragments use a connected `client` and a `key` that is active ([the life of a key](1))."
-msgstr ""
+msgstr "Фрагменты используют подключённый `client` и активный `key` ([жизненный цикл ключа](1))."
 
 #: docs/rust/cryptography.md
 msgid "Program: [`encrypt.rs`](1): AES-GCM with additional authenticated data."
-msgstr ""
+msgstr "Программа: [`encrypt.rs`](1): AES-GCM с дополнительными аутентифицируемыми данными."
 
 #: docs/rust/cryptography.md
 msgid "**Say the parameters.** Without `.parameters(..)` the server uses those stored with the key, or its own defaults, which differ between servers. Saying them in each request gives the same result on every server."
-msgstr ""
+msgstr "**Указывайте параметры.** Без `.parameters(..)` сервер использует те, что хранятся вместе с ключом, или собственные значения по умолчанию, которые у серверов различаются. Если указывать их в каждом запросе, результат на каждом сервере один и тот же."
 
 #: docs/rust/cryptography.md
 msgid "**The data is a `Secret`**, in both directions: erased from memory when dropped and never printed by `{:?}`. It reads like a `Vec<u8>` (`plaintext.len()`, `&plaintext[..]`); `to_vec()` makes a copy that is yours to erase ([secrets.md](1))."
-msgstr ""
+msgstr "**Данные — это `Secret`**, в обе стороны: стираются из памяти при уничтожении и никогда не печатаются через `{:?}`. Читается он как `Vec<u8>` (`plaintext.len()`, `&plaintext[..]`); `to_vec()` создаёт копию, стирать которую должны вы ([secrets.md](1))."
 
 #: docs/rust/cryptography.md
 msgid "**The IV.** `random_iv(true)` in the parameters asks the server to make it, and the answer has it. Without that, and without an IV in the request, some servers choose one and others refuse (Utimaco ESKM 8.54.9 does). `.iv(..)` on `encrypt` gives one instead."
-msgstr ""
+msgstr "**IV.** `random_iv(true)` в параметрах просит сервер создать его, и он есть в ответе. Без этого и без IV в запросе одни серверы выбирают его сами, а другие отказывают (так делает Utimaco ESKM 8.54.9). Свой указывает `.iv(..)` у `encrypt`."
 
 #: docs/rust/cryptography.md
 msgid "**A wrong tag or other additional data** makes the server refuse the decryption: an error of the kind `Server`."
-msgstr ""
+msgstr "**При неверном теге или других дополнительных данных** сервер отказывается расшифровывать: это ошибка вида `Server`."
 
 #: docs/rust/cryptography.md
 msgid "**Not sent again.** If the connection is lost during an *Encrypt*, the library does not repeat it by itself: each use may count against the key's usage limits. A program for which repeating is harmless says so with `Retry::also` ([connections.md](1))."
-msgstr ""
+msgstr "**Снова не отправляется.** Если соединение потеряно во время *Encrypt*, сама библиотека его не повторяет: каждое использование может учитываться в лимитах использования ключа. Программа, для которой повтор безвреден, говорит об этом через `Retry::also` ([connections.md](1))."
 
 #: docs/rust/cryptography.md
 msgid "Program: [`sign.rs`](1): an RSA key pair, RSASSA-PSS with SHA-256."
-msgstr ""
+msgstr "Программа: [`sign.rs`](1): пара ключей RSA, RSASSA-PSS с SHA-256."
 
 #: docs/rust/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. A `SigningKey` says them by itself ([keys of the platform](1))."
@@ -1459,831 +1459,831 @@ msgstr "Укажите маску, её хеш и соль, а не только
 
 #: docs/rust/cryptography.md
 msgid "A signature that does not match is **not an error**: the call succeeds and `validity_indicator` is `Invalid`. Check it. The private key needs `CryptographicUsageMask::SIGN` and the public key `VERIFY` ([other key types](1)); the public key can also be fetched with `get` and used locally."
-msgstr ""
+msgstr "Подпись, которая не совпадает, — **не ошибка**: вызов завершается успешно, а `validity_indicator` — `Invalid`. Проверяйте его. Закрытому ключу нужна `CryptographicUsageMask::SIGN`, а открытому — `VERIFY` ([другие типы ключей](1)); открытый ключ можно и получить через `get` и использовать локально."
 
 #: docs/rust/cryptography.md
 msgid "KMIP 3.0 adds key encapsulation: `client.encapsulate(&public_key)` and `client.decapsulate(&private_key, encapsulated)`."
-msgstr ""
+msgstr "KMIP 3.0 добавляет инкапсуляцию ключей: `client.encapsulate(&public_key)` и `client.decapsulate(&private_key, encapsulated)`."
 
 #: docs/rust/cryptography.md
 msgid "Each response has the ciphertext of what the server could process so far. `decrypt`, `sign`, `signature_verify`, `mac`, `mac_verify` and `hash` have the same three methods. Not every server streams: a *Query* with `QueryFunction::QueryCapabilities` answers `streaming_capability`, where the server says it. The largest message the library reads is a setting, 16 MiB by default ([configuration.md](1))."
-msgstr ""
+msgstr "В каждом ответе есть шифртекст того, что сервер уже смог обработать. Те же три метода есть у `decrypt`, `sign`, `signature_verify`, `mac`, `mac_verify` и `hash`. Не каждый сервер принимает данные по частям: *Query* с `QueryFunction::QueryCapabilities` возвращает `streaming_capability`, если сервер об этом сообщает. Самое большое сообщение, которое читает библиотека, — это настройка, по умолчанию 16 MiB ([configuration.md](1))."
 
 #: docs/rust/errors.md
 msgid "Errors in Rust"
-msgstr ""
+msgstr "Ошибки в Rust"
 
 #: docs/rust/errors.md
 msgid "Part of the [Rust guide](1). Every call returns `Result<_, kmipkit::Error>`. This page is how a Rust program reads that error. The fifteen kinds, what causes each and what to do about it are the same in every language and live in [diagnostics.md](2); hints, previews and traces in Rust are in [diagnostics](3)."
-msgstr ""
+msgstr "Часть [руководства по Rust](1). Каждый вызов возвращает `Result<_, kmipkit::Error>`. Эта страница — о том, как программа на Rust читает эту ошибку. Пятнадцать видов, причины каждого и что с ним делать одинаковы на каждом языке и описаны в [diagnostics.md](2); подсказки, просмотр запросов и трассировки в Rust — в разделе [диагностика](3)."
 
 #: docs/rust/errors.md
 msgid "**`Origin::Server`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`ErrorKind::Server`), it is doing it later (`Pending`), or it skipped it in a batch (`NotPerformed`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
-msgstr ""
+msgstr "**`Origin::Server`**: сервер ответил по KMIP, и его ответ — не успех. Он отказал или не смог (`ErrorKind::Server`), сделает это позже (`Pending`) или пропустил это в батче (`NotPerformed`). Сообщение начинается с `KMIP server: ` и называет операцию, причину и слова самого сервера."
 
 #: docs/rust/errors.md
 msgid "**`Origin::Library`**: there is no KMIP answer to act on. Every other kind: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request. The message starts with `KMIPKit: `."
-msgstr ""
+msgstr "**`Origin::Library`**: ответа KMIP, на который можно опереться, нет. Все остальные виды: настройка, сеть, TLS, тайм-аут, ответ, который не является допустимым KMIP, пул, отказ самой библиотеки отправить запрос. Сообщение начинается с `KMIPKit: `."
 
 #: docs/rust/errors.md
 msgid "`error.is_server()` and `error.is_library()` ask one of the two, and `ErrorKind::origin()` says it of a kind. `Origin` is `#[non_exhaustive]`, so a `match` needs a `_` arm. Which kind comes from where is the same in every language ([where an error comes from](1))."
-msgstr ""
+msgstr "`error.is_server()` и `error.is_library()` спрашивают об одном из двух, а для вида это говорит `ErrorKind::origin()`. `Origin` — это `#[non_exhaustive]`, поэтому в `match` нужна ветвь `_`. Какой вид откуда берётся, одинаково на каждом языке ([откуда ошибка](1))."
 
 #: docs/rust/errors.md
 msgid "`error.detail()` has what is technical, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is. It is `None` when there is nothing to add, and never has a secret. `{:?}` of the error is for the programmer of the library; a log for whoever diagnoses has the message, the hint and the detail."
-msgstr ""
+msgstr "В `error.detail()` — техническое, отдельно от сообщения: что сказали OpenSSL или операционная система, в каком месте ответа сервера ошибка. Если добавить нечего — `None`; секретов в нём никогда нет. `{:?}` ошибки предназначен для программиста библиотеки; в лог для того, кто диагностирует, идут сообщение, подсказка и подробности."
 
 #: docs/rust/errors.md
 msgid "`ErrorKind` is the stable part: fifteen kinds, each with a number that never changes (`kind.code()`), the same in every language. Decide by the kind first; look inside the error only for what the kind does not say."
-msgstr ""
+msgstr "`ErrorKind` — это стабильная часть: пятнадцать видов, каждый с номером, который никогда не меняется (`kind.code()`), одинаковые на каждом языке. Сначала решайте по виду; внутрь ошибки смотрите только за тем, чего вид не говорит."
 
 #: docs/rust/errors.md
 msgid "`error.nothing_was_sent()` is what the kind says (`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), and also true of a connection that never opened: nothing listened at the address, the host name has no address, or connecting or the TLS handshake took too long. Those are of the kind `Connection` or `Timeout`, like a connection lost half way, which may have carried the request. It is true too of every call of a client made with `Client::over` after an earlier failure closed its connection. It is never true of `Error::Byok`, whatever its kind: the requests before the one that failed may have been sent."
-msgstr ""
+msgstr "`error.nothing_was_sent()` — это то, что говорит вид (`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), и, кроме того, true для соединения, которое так и не открылось: по адресу никто не слушал, у имени хоста нет адреса либо подключение или рукопожатие TLS заняло слишком много времени. Такие ошибки — вида `Connection` или `Timeout`, как и соединение, потерянное на полпути, которое могло донести запрос. True оно и для каждого вызова клиента, созданного через `Client::over`, после того как прежний сбой закрыл его соединение. И никогда не true для `Error::Byok`, какого бы вида она ни была: запросы до неудавшегося могли быть отправлены."
 
 #: docs/rust/errors.md
 msgid "The library already repeats what is safe to repeat ([connections.md](1)): an error that reaches the program is one it did not, or could not, retry."
-msgstr ""
+msgstr "То, что повторять безопасно, библиотека уже повторяет ([connections.md](1)): ошибка, которая дошла до программы, — это та, которую она не повторила или повторить не могла."
 
 #: docs/rust/errors.md
 msgid "When the server understood the request and refused it, the error is `Error::Server` with the three things KMIP returns, and a fourth of the library's: `sent`, how the request was written (the encoding, the settings of the call and the connection, the server's profile), which `error.hint()` reads to say whether a setting of JSON and XML or the profile may be what is missing ([hints](1)):"
-msgstr ""
+msgstr "Если сервер понял запрос и отклонил его, ошибка — это `Error::Server` с тремя вещами, которые возвращает KMIP, и четвёртой — от библиотеки: `sent`, как был записан запрос (кодировка, настройки вызова и соединения, профиль сервера); его читает `error.hint()`, чтобы сказать, не может ли не хватать настройки JSON и XML или профиля ([подсказки](1)):"
 
 #: docs/rust/errors.md
 msgid "A *Result Reason* is `Enumerated<ResultReason>`: `Known(..)` for the ones KMIP defines, `Unknown(number)` for a vendor's. KMIP has more than one reason for some failures (an object that is not there can be *Item Not Found* or *Object Not Found*), so match the reasons the server you use really sends; a [trace](1) shows them."
-msgstr ""
+msgstr "*Result Reason* — это `Enumerated<ResultReason>`: `Known(..)` для тех, что определяет KMIP, `Unknown(number)` — для причин производителя. Для некоторых сбоев в KMIP больше одной причины (об отсутствующем объекте может быть сказано *Item Not Found* или *Object Not Found*), поэтому сопоставляйте те, которые действительно отправляет ваш сервер; их показывает [трассировка](1)."
 
 #: docs/rust/errors.md
 msgid "Error variants"
-msgstr ""
+msgstr "Варианты ошибки"
 
 #: docs/rust/errors.md
 msgid "`Error` is `#[non_exhaustive]`: a `match` needs a `_` arm, and a variant can be added without breaking programs."
-msgstr ""
+msgstr "`Error` — это `#[non_exhaustive]`: в `match` нужна ветвь `_`, и вариант можно добавить, не ломая программ."
 
 #: docs/rust/errors.md
 msgid "A setting of TLS cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses. `setting` says which, by [a word that is the same in every language](1). From 1.5.0 on."
-msgstr ""
+msgstr "Настройку TLS использовать нельзя: файл, который не удалось прочитать, сертификат или ключ не в PEM, список шифров, который отклоняет OpenSSL. Какую именно, говорит `setting`, [словом, одинаковым на каждом языке](1). Начиная с 1.5.0."
 
 #: docs/rust/errors.md
 msgid "Another setting cannot be used: a host that is not a name or an address alone (`kms.example.com:5696`)."
-msgstr ""
+msgstr "Другую настройку использовать нельзя: хост, который не является просто именем или адресом (`kms.example.com:5696`)."
 
 #: docs/rust/errors.md
 msgid "`Connection`, or `Timeout` when the `io::Error` is `TimedOut` or `WouldBlock`"
-msgstr ""
+msgstr "`Connection` или `Timeout`, если `io::Error` — это `TimedOut` или `WouldBlock`"
 
 #: docs/rust/errors.md
 msgid "The connection could not be opened, was lost, or the server did not answer in time. `is_connection_failure()` is true for these, also inside `Byok`, and for no other."
-msgstr ""
+msgstr "Соединение не удалось открыть, оно потеряно или сервер не ответил вовремя. Для таких, в том числе внутри `Byok`, `is_connection_failure()` равно true, а для других — нет."
 
 #: docs/rust/errors.md
 msgid "What arrived does not start like a KMIP message on this port (TTLV spoken to an HTTPS port), or is larger than the limit."
-msgstr ""
+msgstr "То, что пришло, не начинается как сообщение KMIP на этом порту (TTLV отправлен на порт HTTPS) или больше предела."
 
 #: docs/rust/errors.md
 msgid "The request cannot be written in the connection's JSON or XML: XML cannot hold control characters but tab, line feed and carriage return. Nothing was sent; TTLV holds every request."
-msgstr ""
+msgstr "Запрос нельзя записать в JSON или XML соединения: в XML не может быть управляющих символов, кроме табуляции, перевода строки и возврата каретки. Ничего не отправлено; в TTLV помещается любой запрос."
 
 #: docs/rust/errors.md
 msgid "A listener was closed (`Listener::close`), perhaps while `accept` waited in another thread. Nothing was sent: stop accepting ([answering the server](1))."
-msgstr ""
+msgstr "Слушатель закрыт (`Listener::close`), возможно, пока в другом потоке ждал `accept`. Ничего не отправлено: перестаньте принимать ([ответы серверу](1))."
 
 #: docs/rust/errors.md
 msgid "The request hook ([`ClientBuilder::request_hook`](1)) refused the request, with this reason, or gave back one that changes what the program wrote. Nothing was sent."
-msgstr ""
+msgstr "Хук запросов ([`ClientBuilder::request_hook`](1)) отклонил запрос с этой причиной или вернул такой, который меняет написанное программой. Ничего не отправлено."
 
 #: docs/rust/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is another, or it is not sealed data. From 1.1.0 on."
-msgstr ""
+msgstr "Запечатанные данные [конвертного шифрования](1) не открываются: они изменены, контекст или ключ KMS другой либо это не запечатанные данные. Начиная с 1.1.0."
 
 #: docs/rust/errors.md
 msgid "An envelope cannot do what was asked: a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. From 1.1.0 on."
-msgstr ""
+msgstr "Конверт не может сделать то, о чём просят: настройка вне допустимых границ, ключ KMS, который он не принимает, файл или поток данных, который он не может прочитать или записать. Начиная с 1.1.0."
 
 #: docs/rust/errors.md
 msgid "The key read to [sign tokens](1) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](2), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](3) does not import. From 1.3.0 on."
-msgstr ""
+msgstr "Ключ, прочитанный, чтобы [подписывать токены](1), для этого не подходит: это не открытый ключ, в JOSE для него нет алгоритма или он слишком короткий. Относится и к [`SigningKey`](2), в том числе когда у него просят хеш или дополнение, которых у него нет, и к ключу, который не импортирует [облако](3). Начиная с 1.3.0."
 
 #: docs/rust/errors.md
 msgid "That of `error`"
-msgstr ""
+msgstr "Тот, что у `error`"
 
 #: docs/rust/errors.md
 msgid "Wrapping a key [for a cloud](1) stopped at one of its requests. `step` says which, and what is left in the KMS, if anything; `error` is what failed, and `cause()` gives it. From 1.3.0 on."
-msgstr ""
+msgstr "Обёртывание ключа [для облака](1) остановилось на одном из запросов. `step` говорит, на каком и что осталось в KMS, если что-то осталось; `error` — что не удалось, его даёт и `cause()`. Начиная с 1.3.0."
 
 #: docs/rust/errors.md
 msgid "[Moving the objects of a server to another](1) cannot begin: the name of the source, the journal or the wrapping key cannot be used, or the target makes no objects. From 1.3.0 on."
-msgstr ""
+msgstr "[Перенос объектов с одного сервера на другой](1) не может начаться: имя источника, журнал или обёртывающий ключ использовать нельзя, или приёмник не создаёт объектов. Начиная с 1.3.0."
 
 #: docs/rust/errors.md
 msgid "The request cannot be written in the connection's KMIP version. `protocol::Error::NotInVersion` says what the version lacks."
-msgstr ""
+msgstr "Запрос нельзя записать в версии KMIP соединения. Чего в ней нет, говорит `protocol::Error::NotInVersion`."
 
 #: docs/rust/errors.md
 msgid "The request is too large or too deeply nested to encode."
-msgstr ""
+msgstr "Запрос слишком велик или слишком глубоко вложен, чтобы его закодировать."
 
 #: docs/rust/errors.md
 msgid "The request uses something of a vendor that the declared version of its product does not have ([vendors.md](1))."
-msgstr ""
+msgstr "Запрос использует что-то от производителя, чего нет в объявленной версии его продукта ([vendors.md](1))."
 
 #: docs/rust/errors.md
 msgid "The response is not valid KMIP in the connection's version."
-msgstr ""
+msgstr "Ответ не является допустимым KMIP в версии соединения."
 
 #: docs/rust/errors.md
 msgid "The response would be valid without these attributes, which are not as KMIP defines them. `UnreadableAttributes::Keep` reads it without them."
-msgstr ""
+msgstr "Ответ был бы допустимым без этих атрибутов, которые не таковы, какими их определяет KMIP. Без них его читает `UnreadableAttributes::Keep`."
 
 #: docs/rust/errors.md
 msgid "The response is not valid TTLV. `answer` is its start as it arrived, if the call was told to keep it ([below](1))."
-msgstr ""
+msgstr "Ответ не является допустимым TTLV. `answer` — его начало, каким оно пришло, если вызову велено его сохранять ([ниже](1))."
 
 #: docs/rust/errors.md
 msgid "The response arrived whole, in JSON or XML, and is not KMIP in that encoding: a value by a name KMIP does not define, a document that is not JSON or XML. `error.path` says where (`ResponseMessage/BatchItem/...`); `answer` as for `Decode`."
-msgstr ""
+msgstr "Ответ пришёл целиком, в JSON или XML, и в этой кодировке он не является KMIP: значение названо именем, которого KMIP не определяет, или документ — не JSON и не XML. Где именно, говорит `error.path` (`ResponseMessage/BatchItem/...`); `answer` — как у `Decode`."
 
 #: docs/rust/errors.md
 msgid "Valid KMIP, but not an answer to the request."
-msgstr ""
+msgstr "Допустимый KMIP, но не ответ на этот запрос."
 
 #: docs/rust/errors.md
 msgid "The response is about another object than the one the request named: KMIP says it names the request's. The server may have done the request to either; check that object. `.identifier_check(IdentifierCheck::Off)` stops the comparison ([decision 0029](1))."
-msgstr ""
+msgstr "Ответ относится не к тому объекту, который назван в запросе, а по KMIP он называет объект запроса. Сервер мог выполнить запрос над любым из двух; проверьте этот объект. Сравнение прекращает `.identifier_check(IdentifierCheck::Off)` ([решение 0029](1))."
 
 #: docs/rust/errors.md
 msgid "The server refused or failed. `sent` (`Option<Box<client::Sent>>`) is how a client of this library wrote the request: `None` for an error made otherwise."
-msgstr ""
+msgstr "Сервер отказал или не смог. `sent` (`Option<Box<client::Sent>>`) — как клиент этой библиотеки записал запрос: `None` для ошибки, созданной иначе."
 
 #: docs/rust/errors.md
 msgid "Every connection of the pool was in use for as long as `pool_wait` allows."
-msgstr ""
+msgstr "Все соединения пула были заняты дольше, чем допускает `pool_wait`."
 
 #: docs/rust/errors.md
 msgid "The pool, or the one that lent the client, was closed with `Pool::close`. From 1.5.0 on."
-msgstr ""
+msgstr "Пул, из него самого или из того, который выдал клиента, закрыт через `Pool::close`. Начиная с 1.5.0."
 
 #: docs/rust/errors.md
 msgid "The server offers none of the KMIP versions the client may speak. `server` is what it offers."
-msgstr ""
+msgstr "Сервер не предлагает ни одной из версий KMIP, на которых может говорить клиент. Что он предлагает, сказано в `server`."
 
 #: docs/rust/errors.md
 msgid "The text in `Configuration`, `Setting`, `Handshake` and `Encoding` is one line with everything there is to say: what failed and, after `: error:`, its technical detail, which for a handshake is what OpenSSL said (`...: error:0A000086:SSL routines:...`). A client's error gives the two apart, the first in its message and the second in `detail()`. The words are for a person and can change."
-msgstr ""
+msgstr "Текст в `Configuration`, `Setting`, `Handshake` и `Encoding` — это одна строка со всем, что можно сказать: что не удалось и, после `: error:`, технические подробности, для рукопожатия — то, что сказала OpenSSL (`...: error:0A000086:SSL routines:...`). Ошибка клиента даёт их раздельно: первое — в сообщении, второе — в `detail()`. Слова предназначены для человека и могут меняться."
 
 #: docs/rust/errors.md
 msgid "`transport::Error` is `#[non_exhaustive]` too: a `match` on it needs a `_` arm. A listener's accept timeout is `transport::Error::Io` (kind `Timeout`), told apart from a read that timed out by `listener::is_accept_timeout`: it is not a failure, and a loop that serves accepts again."
-msgstr ""
+msgstr "`transport::Error` — тоже `#[non_exhaustive]`: в `match` по ней нужна ветвь `_`. Тайм-аут приёма у слушателя — это `transport::Error::Io` (вида `Timeout`), а от чтения, у которого вышло время, его отличает `listener::is_accept_timeout`: это не сбой, и цикл, который обслуживает серверы, принимает снова."
 
 #: docs/rust/errors.md
 msgid "A transport used on its own (`Transport::exchange`) reports a JSON or XML message it cannot read as `transport::Error::DecodeText` (with the start of the answer, up to `UnreadAnswer::MAX`, in its `answer`); a client turns that into `Error::DecodeText`, keeping of the answer only what its setting says, so a response that cannot be read is never a `Transport` error. A request the server sends to `Client::serve` that cannot be read keeps the transport's error, `Transport(transport::Error::DecodeText { .. })`, of kind `InvalidResponse`."
-msgstr ""
+msgstr "Транспорт, который используется отдельно (`Transport::exchange`), о сообщении JSON или XML, которое не может прочитать, сообщает как о `transport::Error::DecodeText` (с началом ответа, до `UnreadAnswer::MAX`, в `answer`); клиент превращает это в `Error::DecodeText`, сохраняя от ответа только то, что говорит его настройка, поэтому ответ, который не удалось прочитать, никогда не бывает ошибкой `Transport`. Запрос, который сервер отправил в `Client::serve` и который не удалось прочитать, сохраняет ошибку транспорта, `Transport(transport::Error::DecodeText { .. })`, вида `InvalidResponse`."
 
 #: docs/rust/errors.md
 msgid "Finding or loading a profile has an error of its own, `profiles::Error` (`#[non_exhaustive]`), not a `client::Error`: nothing is sent."
-msgstr ""
+msgstr "У поиска и загрузки профиля своя ошибка, `profiles::Error` (`#[non_exhaustive]`), а не `client::Error`: ничего не отправляется."
 
 #: docs/rust/errors.md
 msgid "`profiles::find` knows no profile of that product, built in or loaded."
-msgstr ""
+msgstr "`profiles::find` не знает профиля для этого продукта, ни встроенного, ни загруженного."
 
 #: docs/rust/errors.md
 msgid "The version is not `major.minor.patch`."
-msgstr ""
+msgstr "Версия — не `major.minor.patch`."
 
 #: docs/rust/errors.md
 msgid "The profile was not prepared for that version; `known` are the versions it was. A newer server may have fixed what the profile works around, or broken something else: the message suggests the nearest older version, to ask for explicitly."
-msgstr ""
+msgstr "Профиль для этой версии не подготовлен; `known` — версии, для которых подготовлен. В более новом сервере могли исправить то, что обходит профиль, или сломать что-то другое: сообщение предлагает ближайшую более старую версию, которую нужно запросить явно."
 
 #: docs/rust/errors.md
 msgid "A profile file or text was refused, or could not be read (`load_file`, `load_str`, `Profile::from_file`; feature `profile-files`). `LoadError` has the file, and, for what is wrong in its text, the line, the column and the key ([loading a profile](1))."
-msgstr ""
+msgstr "Файл или текст профиля отклонён или не удалось его прочитать (`load_file`, `load_str`, `Profile::from_file`; feature `profile-files`). В `LoadError` есть файл, а для ошибки в тексте — строка, столбец и ключ ([загрузка профиля](1))."
 
 #: docs/rust/errors.md
 msgid "`Decode` and `DecodeText` say what is wrong and where, and nothing else shows the answer: a trace is made of messages that were read, and a raw send fails the same way in the same encoding. A connection or a call told to keep it (`keep_unread_answer(bytes)`, off by default, [configuration](1)) puts its start in the error, and `error.unread_answer()` gives it (what is kept and why it is off by default: [diagnostics](2)):"
-msgstr ""
+msgstr "`Decode` и `DecodeText` говорят, что не так и где, а больше ничто этот ответ не показывает: трассировка состоит из прочитанных сообщений, а необработанная отправка в той же кодировке завершается так же. Соединение или вызов, которым велено его сохранять (`keep_unread_answer(bytes)`, по умолчанию выключено, [настройка](1)), помещает его начало в ошибку, и его даёт `error.unread_answer()` (что сохраняется и почему по умолчанию это выключено: [диагностика](2)):"
 
 #: docs/rust/errors.md
 msgid "The start of the answer, exactly as it arrived."
-msgstr ""
+msgstr "Начало ответа, в точности такое, каким оно пришло."
 
 #: docs/rust/errors.md
 msgid "Whether only its start was kept (the answer was longer than the limit)."
-msgstr ""
+msgstr "Сохранено ли только начало (ответ был длиннее предела)."
 
 #: docs/rust/errors.md
 msgid "The encoding it arrived in."
-msgstr ""
+msgstr "Кодировка, в которой он пришёл."
 
 #: docs/rust/errors.md
 msgid "A `Secret<String>` for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only the start was kept."
-msgstr ""
+msgstr "`Secret<String>` для человека: JSON и XML — как есть, TTLV — в шестнадцатеричном виде, а если сохранено только начало — последняя строка `[truncated: 12 of 93 bytes kept]`."
 
 #: docs/rust/errors.md
 msgid "**It can hold secrets** (keys, passwords, plaintext), as the server sent them: neither `{}` nor `{:?}` of the error shows it (`{:?}` gives its sizes and `bytes: <redacted>`), nor the hint or the trace. It is erased from memory when the error is dropped ([secrets](1)). `UnreadAnswer::MAX`, 1 MiB, is the most kept whatever the limit. `tests/https.rs` and `tests/client.rs` check it, for JSON, XML and TTLV."
-msgstr ""
+msgstr "**В нём могут быть секреты** (ключи, пароли, открытый текст) в том виде, в каком их отправил сервер: ни `{}`, ни `{:?}` ошибки его не показывают (`{:?}` даёт размеры и `bytes: <redacted>`), как и подсказка и трассировка. При уничтожении ошибки он стирается из памяти ([секреты](1)). Больше `UnreadAnswer::MAX`, 1 MiB, не сохраняется никогда, каким бы ни был предел. Это проверяют `tests/https.rs` и `tests/client.rs`, для JSON, XML и TTLV."
 
 #: docs/rust/errors.md
 msgid "`Error` implements `std::error::Error`; `source()` is the error below it (the `transport::Error`, and under that the `std::io::Error`). It is `Send`, `Sync` and `'static`, so it goes into `Box<dyn Error + Send + Sync>` and into the error types built on that."
-msgstr ""
+msgstr "`Error` реализует `std::error::Error`; `source()` — это ошибка под ней (`transport::Error`, а под той — `std::io::Error`). Она `Send`, `Sync` и `'static`, поэтому помещается в `Box<dyn Error + Send + Sync>` и в типы ошибок, построенные на нём."
 
 #: docs/rust/errors.md
 msgid "`error.hint()` is advice for the person who writes or runs the program: a setting to check, an option to turn on. It is not part of `Display`, so that the message of an error stays what happened; print it next to the error, as the examples do (`report` in [`examples/common/mod.rs`](1)). It is `None` when there is nothing to add. Its text is for people and may change between versions: do not match on it."
-msgstr ""
+msgstr "`error.hint()` — это совет тому, кто пишет или запускает программу: какую настройку проверить, какой параметр включить. В `Display` он не входит, чтобы сообщение ошибки оставалось тем, что произошло; печатайте его рядом с ошибкой, как это делают примеры (`report` в [`examples/common/mod.rs`](1)). Если добавить нечего — `None`. Его текст предназначен для людей и может меняться от версии к версии: не сопоставляйте по нему."
 
 #: docs/rust/errors.md
 msgid "A hint of a refusal fits the connection it came on: the error carries how the request was written (`sent`). When the server could not read a value, the hint names a setting of JSON and XML only on a connection in JSON or XML whose request was written that way (`.mask_names(MaskNames::Number)`, `.enumeration_names(EnumerationNames::Hexadecimal)`), and the server's profile only on a connection that has none. Over TTLV, a value of an enumeration the server does not know (*Unknown Enumeration*) is just that: the hint says to check the values given. When the server sends something KMIP does not define (`UnreadableAttributes`, `InvalidResponse`, an answer in JSON or XML that cannot be read), the hint names the setting that reads past it and the profiles: a profile sets everything a known server needs ([profiles](1))."
-msgstr ""
+msgstr "Подсказка к отказу соответствует соединению, по которому он пришёл: ошибка несёт то, как был записан запрос (`sent`). Если сервер не смог прочитать значение, подсказка называет настройку JSON и XML только на соединении в JSON или XML, запрос на котором был записан именно так (`.mask_names(MaskNames::Number)`, `.enumeration_names(EnumerationNames::Hexadecimal)`), а профиль сервера — только на соединении, у которого его нет. Через TTLV неизвестное серверу значение перечисления (*Unknown Enumeration*) — это именно оно: подсказка советует проверить заданные значения. Если сервер отправляет то, чего KMIP не определяет (`UnreadableAttributes`, `InvalidResponse`, ответ в JSON или XML, который не удалось прочитать), подсказка называет настройку, с которой он всё же читается, и профили: профиль задаёт всё, что нужно известному серверу ([профили](1))."
 
 #: docs/rust/errors.md
 msgid "Some refusals have a hint of their own, whatever the encoding: *Wrong Key Lifecycle State* says what each state allows and names `client.revoke()` and `client.retire()`; *Permission Denied* names both causes, the client's identity and the object's state (Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, and gives it with `client.export()`); Cosmian KMS's refusal of a *Certify* subject names `cosmian::CertificateAttributes`, and the profile if the connection has none ([troubleshooting](1)). A mask refused by name is recognised whether it has one bit (`Encrypt`) or several (`Encrypt|Decrypt`)."
-msgstr ""
+msgstr "У некоторых отказов есть собственная подсказка, какой бы ни была кодировка: *Wrong Key Lifecycle State* говорит, что допускает каждое состояние, и называет `client.revoke()` и `client.retire()`; *Permission Denied* называет обе причины — кто такой клиент и состояние объекта (Cosmian KMS 5.30.0 отказывает в *Get* ключа Deactivated, а отдаёт его через `client.export()`); отказ Cosmian KMS принять субъект в *Certify* называет `cosmian::CertificateAttributes`, а если у соединения нет профиля — и его ([устранение неполадок](1)). Маска, отклонённая из-за имён, распознаётся и с одним битом (`Encrypt`), и с несколькими (`Encrypt|Decrypt`)."
 
 #: docs/rust/errors.md
 msgid "A request refused as malformed (*Invalid Message*, *Invalid Field*, or no reason) on a connection in JSON or XML without a profile, when nothing more precise is known, has a hint that says servers differ in the forms they read and to ask the server which profile it needs: `client.detect_profile()`, which names the product and its profile ([profiles](1)). Every hint that names the profiles says the same, and names the profiles loaded at run time with those built in (`profiles::find(\"Acme KMS\", \"2.4.1\")` for a loaded one)."
-msgstr ""
+msgstr "У запроса, отклонённого как неправильно сформированный (*Invalid Message*, *Invalid Field* или без причины) на соединении в JSON или XML без профиля, если ничего точнее не известно, подсказка говорит, что серверы различаются в том, какие формы читают, и советует спросить сервер, какой профиль ему нужен: `client.detect_profile()`, который называет продукт и его профиль ([профили](1)). То же говорит каждая подсказка, которая называет профили, причём загруженные во время выполнения — вместе со встроенными (для загруженного — `profiles::find(\"Acme KMS\", \"2.4.1\")`)."
 
 #: docs/rust/errors.md
 msgid "A signature or MAC that does not verify: the call succeeds with `validity_indicator` set to `Invalid` ([cryptography](1))."
-msgstr ""
+msgstr "Подпись или MAC, которые не прошли проверку: вызов завершается успешно, а `validity_indicator` — `Invalid` ([криптография](1))."
 
 #: docs/rust/errors.md
 msgid "*Locate* that finds nothing: an empty `unique_identifiers`."
-msgstr ""
+msgstr "*Locate*, который ничего не нашёл: пустые `unique_identifiers`."
 
 #: docs/rust/errors.md
 msgid "A request of a batch that failed: `batch.send()` succeeds, and `results.get(..)` returns that request's error."
-msgstr ""
+msgstr "Запрос из батча, который не удался: `batch.send()` завершается успешно, а ошибку этого запроса возвращает `results.get(..)`."
 
 #: docs/rust/troubleshooting.md
 msgid "Part of the [Rust guide](1). The things that go wrong first, in the order they tend to: building, connecting, the first request, the requests after it. Each entry has what is seen and what to do."
-msgstr ""
+msgstr "Часть [руководства по Rust](1). То, что не получается в первую очередь, в том порядке, в каком это обычно бывает: сборка, подключение, первый запрос, следующие запросы. В каждом разделе — что видно и что делать."
 
 #: docs/rust/troubleshooting.md
 msgid "Every error and hint shown here is what the library printed when the case was reproduced, with OpenSSL 3.5 on Linux, against the test server of this repository. The text that starts with `error:` is OpenSSL's (its code, its part, its function and its reason, as OpenSSL writes them, without the file and line of its source) and changes with its version; the rest is the library's."
-msgstr ""
+msgstr "Каждая ошибка и подсказка здесь — это то, что напечатала библиотека, когда случай воспроизвели, с OpenSSL 3.5 в Linux и тестовым сервером этого репозитория. Текст, который начинается с `error:`, — от OpenSSL (её код, часть, функция и причина, как их пишет OpenSSL, без файла и строки исходного кода) и меняется вместе с её версией; остальное — от библиотеки."
 
 #: docs/rust/troubleshooting.md
 msgid "Print both the error and its hint, as [`quickstart.rs`](1) does. The hint is often the answer:"
-msgstr ""
+msgstr "Печатайте и ошибку, и её подсказку, как это делает [`quickstart.rs`](1). Часто ответ — в подсказке:"
 
 #: docs/rust/troubleshooting.md
 msgid "A message that starts with `KMIP server: ` is the server's refusal; one that starts with `KMIPKit: ` had no KMIP answer behind it ([which is which](1)). What OpenSSL or the system said is in `error.detail()`. To see what the library did before it failed, **turn on its logs**: with `env_logger` in the program, run it again with `RUST_LOG=kmipkit=debug` ([the library's logs](2))."
-msgstr ""
+msgstr "Сообщение, которое начинается с `KMIP server: `, — это отказ сервера; за тем, которое начинается с `KMIPKit: `, ответа KMIP не было ([как их различать](1)). Что сказали OpenSSL или система, — в `error.detail()`. Чтобы увидеть, что библиотека делала до сбоя, **включите её логи**: с `env_logger` в программе запустите её снова с `RUST_LOG=kmipkit=debug` ([логи библиотеки](2))."
 
 #: docs/rust/troubleshooting.md
 msgid "`Could not find directory of OpenSSL installation` when building"
-msgstr ""
+msgstr "`Could not find directory of OpenSSL installation` при сборке"
 
 #: docs/rust/troubleshooting.md
 msgid "The first request waits and then fails, or `the server did not answer in time`, `the other end closed the connection`, `404 Not Found`"
-msgstr ""
+msgstr "Первый запрос ждёт, а затем завершается ошибкой, или `the server did not answer in time`, `the other end closed the connection`, `404 Not Found`"
 
 #: docs/rust/troubleshooting.md
 msgid "A response that cannot be read (`InvalidResponse`, `UnreadableAttributes`, `the server's answer is not KMIP in JSON`)"
-msgstr ""
+msgstr "Ответ, который не удалось прочитать (`InvalidResponse`, `UnreadableAttributes`, `the server's answer is not KMIP in JSON`)"
 
 #: docs/rust/troubleshooting.md
 msgid "`no server connected to the listener in time` from `listener.accept()`"
-msgstr ""
+msgstr "`no server connected to the listener in time` из `listener.accept()`"
 
 #: docs/rust/troubleshooting.md
 msgid "`the listener was closed` from `listener.accept()`"
-msgstr ""
+msgstr "`the listener was closed` из `listener.accept()`"
 
 #: docs/rust/troubleshooting.md
 msgid "The listener was closed: [stop accepting](1)"
-msgstr ""
+msgstr "Слушатель закрыт: [перестаньте принимать](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "`no method named extractable found`, `could not find aio in kmipkit` when compiling"
-msgstr ""
+msgstr "`no method named extractable found`, `could not find aio in kmipkit` при компиляции"
 
 #: docs/rust/troubleshooting.md
 msgid "[It does not compile](1)"
-msgstr ""
+msgstr "[Не компилируется](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "The build stops in the crate `openssl-sys`, with a message that starts `Could not find directory of OpenSSL installation`. The library links to the system's OpenSSL and needs its headers ([platforms.md](1))."
-msgstr ""
+msgstr "Сборка останавливается в крейте `openssl-sys`, с сообщением, которое начинается с `Could not find directory of OpenSSL installation`. Библиотека линкуется с OpenSSL системы, и ей нужны заголовочные файлы ([platforms.md](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "Debian, Ubuntu"
-msgstr ""
+msgstr "Debian, Ubuntu"
 
 #: docs/rust/troubleshooting.md
 msgid "`brew install openssl@3`; the `openssl` crate looks in Homebrew by itself"
-msgstr ""
+msgstr "`brew install openssl@3`; в Homebrew крейт `openssl` заглядывает сам"
 
 #: docs/rust/troubleshooting.md
 msgid "Install an OpenSSL build and set `OPENSSL_LIB_DIR` and `OPENSSL_INCLUDE_DIR` to its `lib` and `include` directories, as [`ci.yml`](1) does"
-msgstr ""
+msgstr "Установите сборку OpenSSL и задайте `OPENSSL_LIB_DIR` и `OPENSSL_INCLUDE_DIR`, указав её каталоги `lib` и `include`, как это делает [`ci.yml`](1)"
 
 #: docs/rust/troubleshooting.md
 msgid "Anywhere, OpenSSL in an unusual place"
-msgstr ""
+msgstr "Где угодно, если OpenSSL находится в необычном месте"
 
 #: docs/rust/troubleshooting.md
 msgid "Set `OPENSSL_DIR` to the directory that has `lib` and `include`"
-msgstr ""
+msgstr "Задайте `OPENSSL_DIR`, указав каталог, в котором есть `lib` и `include`"
 
 #: docs/rust/troubleshooting.md
 msgid "The variables are the `openssl` crate's, and [its documentation](1) has them all. Its `vendored` feature builds OpenSSL from source and puts it inside the program ([installation](2)). No test of this project runs with it: only the release workflow builds with it, for the prebuilt C libraries of macOS and Windows and the Python wheels."
-msgstr ""
+msgstr "Эти переменные — из крейта `openssl`, и все они описаны в [его документации](1). Его feature `vendored` собирает OpenSSL из исходного кода и помещает её внутрь программы ([установка](2)). Ни один тест этого проекта с ней не выполняется: с ней собирает только workflow релиза — готовые библиотеки C для macOS и Windows и wheel для Python."
 
 #: docs/rust/troubleshooting.md
 msgid "The words in parentheses are OpenSSL's reason. `self-signed certificate in certificate chain` and `unable to get local issuer certificate` mean that the authority that signed the server's certificate is not one the client trusts. Without `ca_file` the client trusts the system's authorities, and a KMIP server's certificate is usually signed by a private one. Give it:"
-msgstr ""
+msgstr "Слова в скобках — это причина от OpenSSL. `self-signed certificate in certificate chain` и `unable to get local issuer certificate` означают, что клиент не доверяет центру, который подписал сертификат сервера. Без `ca_file` клиент доверяет центрам системы, а сертификат сервера KMIP обычно подписан частным. Укажите его:"
 
 #: docs/rust/troubleshooting.md
 msgid "To see the certificate the server presents:"
-msgstr ""
+msgstr "Чтобы увидеть сертификат, который предъявляет сервер:"
 
 #: docs/rust/troubleshooting.md
 msgid "`insecure_skip_verification()` makes the error go away by not checking who the server is. It is for a test with throwaway certificates ([Connecting](1))."
-msgstr ""
+msgstr "С `insecure_skip_verification()` ошибка исчезает, потому что не проверяется, кто такой сервер. Это для теста с одноразовыми сертификатами ([Подключение](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "`IP address mismatch` or `hostname mismatch`: the certificate is trusted but was issued for another name than the one the client connected to. This is usual when connecting by IP address or through a tunnel. Say which name the certificate has:"
-msgstr ""
+msgstr "`IP address mismatch` или `hostname mismatch`: сертификату доверяют, но выпущен он для другого имени, а не для того, к которому подключился клиент. Так обычно бывает при подключении по IP-адресу или через туннель. Скажите, какое имя в сертификате:"
 
 #: docs/rust/troubleshooting.md
 msgid "The server asks every client for a certificate and this one sent none, or sent one the server does not trust (`alert unknown ca`, `alert bad certificate`, `alert certificate expired`). Most KMIP servers know the user by that certificate:"
-msgstr ""
+msgstr "Сервер запрашивает сертификат у каждого клиента, а этот не отправил никакого или отправил такой, которому сервер не доверяет (`alert unknown ca`, `alert bad certificate`, `alert certificate expired`). Большинство серверов KMIP узнают пользователя именно по этому сертификату:"
 
 #: docs/rust/troubleshooting.md
 msgid "With TLS 1.3 the server's refusal arrives after the handshake, with the first message, so the kind of this error is `Connection` and not `Tls`. If the server has closed the connection before the client reads, the same failure reads `the other end closed the connection`."
-msgstr ""
+msgstr "С TLS 1.3 отказ сервера приходит после рукопожатия, с первым сообщением, поэтому вид этой ошибки — `Connection`, а не `Tls`. Если сервер закрыл соединение раньше, чем клиент начал читать, тот же сбой выглядит как `the other end closed the connection`."
 
 #: docs/rust/troubleshooting.md
 msgid "If the certificate is right and the server still refuses, the server's own log says why: the library sees only the alert."
-msgstr ""
+msgstr "Если сертификат верен, а сервер всё равно отказывает, причину говорит собственный лог сервера: библиотека видит только alert."
 
 #: docs/rust/troubleshooting.md
 msgid "They are read when connecting, and the error is of the kind `Configuration`: nothing was sent. `TlsConfig::check` says it before ([how](1))."
-msgstr ""
+msgstr "Они читаются при подключении, а ошибка — вида `Configuration`: ничего не отправлено. Раньше об этом говорит `TlsConfig::check` ([как](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "The path is wrong or the program may not read the file. A relative path is relative to where the program runs."
-msgstr ""
+msgstr "Путь неверен, или программе нельзя читать файл. Относительный путь отсчитывается от того места, где работает программа."
 
 #: docs/rust/troubleshooting.md
 msgid "The file is not a PEM private key: the certificate was given twice, or the key is in DER. Convert it with `openssl pkey -inform DER -in key.der -out key.pem`."
-msgstr ""
+msgstr "Файл — не закрытый ключ PEM: дважды указан сертификат, или ключ в DER. Преобразуйте его: `openssl pkey -inform DER -in key.der -out key.pem`."
 
 #: docs/rust/troubleshooting.md
 msgid "The two files of `identity_files` are not a pair."
-msgstr ""
+msgstr "Два файла из `identity_files` не составляют пару."
 
 #: docs/rust/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase with `TlsConfig::key_passphrase` ([Connecting](1)). Nothing is asked on the terminal."
-msgstr ""
+msgstr "Ключ PEM зашифрован: укажите его парольную фразу через `TlsConfig::key_passphrase` ([Подключение](1)). В терминале ничего не запрашивается."
 
 #: docs/rust/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with the kind `Configuration`: nothing was sent."
-msgstr ""
+msgstr "Хост — это только имя или адрес. Порт в нём или адрес IPv6 в квадратных скобках отклоняется до разрешения имени, с видом `Configuration`: ничего не отправлено."
 
 #: docs/rust/troubleshooting.md
 msgid "Give the port apart (`ClientBuilder::port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "Порт указывайте отдельно (`ClientBuilder::port`), а адрес IPv6 — как `::1` или `fe80::1%eth0`."
 
 #: docs/rust/troubleshooting.md
 msgid "The first is a wrong port, a server that is not running, or a firewall that refuses. The second is a host name that does not resolve (the error is of the `io::ErrorKind` `NotFound`; what the system said is in `error.detail()`). In both, nothing was sent: `error.nothing_was_sent()` is true, and asking again is safe whatever the operation. A firewall that drops packets without refusing gives neither: `connect()` waits for the connection timeout (30 seconds unless told otherwise) and fails with the kind `Timeout`. `connect_timeout` makes that shorter ([configuration.md](1))."
-msgstr ""
+msgstr "Первое — это неверный порт, сервер, который не запущен, или межсетевой экран, который отклоняет. Второе — имя хоста, которое не разрешается (`io::ErrorKind` ошибки — `NotFound`; что сказала система, — в `error.detail()`). В обоих случаях ничего не отправлено: `error.nothing_was_sent()` равно true, и спрашивать снова безопасно, какой бы ни была операция. Межсетевой экран, который отбрасывает пакеты, не отклоняя, не даёт ни того, ни другого: `connect()` ждёт в течение тайм-аута подключения (30 секунд, если не сказано иное) и завершается с видом `Timeout`. Сделать его короче позволяет `connect_timeout` ([configuration.md](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "The client and the server do not speak the same thing on that port. KMIP travels in two ways, each usually on its own port, and in three encodings:"
-msgstr ""
+msgstr "Клиент и сервер говорят на этом порту по-разному. KMIP передаётся двумя способами, обычно каждый на своём порту, и в трёх кодировках:"
 
 #: docs/rust/troubleshooting.md
 msgid "Nothing, until the timeout (30 seconds by default): `the server did not answer in time`, kind `Timeout`. The server is waiting for an HTTP request."
-msgstr ""
+msgstr "Ничего, до тайм-аута (по умолчанию 30 секунд): `the server did not answer in time`, вид `Timeout`. Сервер ждёт запроса HTTP."
 
 #: docs/rust/troubleshooting.md
 msgid "Sends HTTPS (`.https()`)"
-msgstr ""
+msgstr "Отправляет HTTPS (`.https()`)"
 
 #: docs/rust/troubleshooting.md
 msgid "Sends JSON or XML (`.encoding(..)`)"
-msgstr ""
+msgstr "Отправляет JSON или XML (`.encoding(..)`)"
 
 #: docs/rust/troubleshooting.md
 msgid "`the HTTPS exchange failed: the server answered 404 Not Found`, kind `Http`"
-msgstr ""
+msgstr "`the HTTPS exchange failed: the server answered 404 Not Found`, вид `Http`"
 
 #: docs/rust/troubleshooting.md
 msgid "The hint of the first case names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer."
-msgstr ""
+msgstr "Подсказка в первом случае называет и тайм-аут, и HTTPS: если тайм-аут наступает уже при самом первом запросе к серверу, сначала посмотрите на порт и транспорт, а потом увеличивайте тайм-аут."
 
 #: docs/rust/troubleshooting.md
 msgid "What to do: find out from the server's documentation which port takes what, and say it in the builder ([Connecting](1)):"
-msgstr ""
+msgstr "Что делать: узнайте из документации сервера, какой порт что принимает, и укажите это в построителе ([Подключение](1)):"
 
 #: docs/rust/troubleshooting.md
 msgid "A connection that the server closes on the first request can also be a client certificate it wanted and did not get ([above](1))."
-msgstr ""
+msgstr "Если сервер закрывает соединение при первом запросе, причина может быть и в клиентском сертификате, который он ждал и не получил ([выше](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "`connect()` asks the server which versions it speaks (*Discover Versions*) and takes the first of its list that the client has too. A server that speaks only KMIP 1.x cannot be used with this library. If the builder was limited with `.versions([...])`, widen it. A server that does not answer *Discover Versions* can be told the version instead, which asks nothing:"
-msgstr ""
+msgstr "`connect()` спрашивает сервер, на каких версиях он говорит (*Discover Versions*), и берёт первую из его списка, которая есть и у клиента. Сервер, который говорит только на KMIP 1.x, с этой библиотекой использовать нельзя. Если построитель ограничен через `.versions([...])`, расширьте список. Для сервера, который не отвечает на *Discover Versions*, версию можно указать, и тогда ничего не спрашивается:"
 
 #: docs/rust/troubleshooting.md
 msgid "(The message above is the library's, shown with the versions a KMIP 1.x server would offer; that case was not reproduced against a server.)"
-msgstr ""
+msgstr "(Сообщение выше — от библиотеки, с версиями, которые предложил бы сервер KMIP 1.x; на сервере этот случай не воспроизводился.)"
 
 #: docs/rust/troubleshooting.md
 msgid "Nothing was sent (kind `InvalidRequest`). The library knows what each KMIP version has, and refuses to send a request the agreed version does not define instead of letting the server answer something obscure. `client.version()` says which version the connection speaks; [operations.md](1) marks the calls that are not in all three. A program that must work with servers of several versions asks before:"
-msgstr ""
+msgstr "Ничего не отправлено (вид `InvalidRequest`). Библиотека знает, что есть в каждой версии KMIP, и отказывается отправлять запрос, которого согласованная версия не определяет, вместо того чтобы сервер ответил что-то невнятное. На какой версии говорит соединение, сообщает `client.version()`; вызовы, которые есть не во всех трёх, отмечены в [operations.md](1). Программа, которая должна работать с серверами нескольких версий, спрашивает заранее:"
 
 #: docs/rust/troubleshooting.md
 msgid "The kind is `Server`: the request arrived, was understood and was refused. The message names the operation and KMIP's *Result Reason*, and quotes the server's own message."
-msgstr ""
+msgstr "Вид — `Server`: запрос дошёл, был понят и отклонён. Сообщение называет операцию и *Result Reason* из KMIP и приводит сообщение самого сервера."
 
 #: docs/rust/troubleshooting.md
 msgid "No server has every operation. [Ask it](1) what it has."
-msgstr ""
+msgstr "Всех операций нет ни у одного сервера. [Спросите его](1), что у него есть."
 
 #: docs/rust/troubleshooting.md
 msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
-msgstr ""
+msgstr "Пользователю (по его сертификату или учётным данным) нельзя делать это с этим объектом, или объект принадлежит другому пользователю; или в этом состоянии объекта это запрещает политика сервера: Cosmian KMS 5.30.0 отказывает в *Get* ключа Deactivated, который остаётся после каждого *Re-key*, а отдаёт его через `client.export(id)` ([D17](1)). Подсказка называет обе причины. Какую из этих двух причин сервер называет для состояния, бывает по-разному."
 
 #: docs/rust/troubleshooting.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `vendors::cosmian::CertificateAttributes`, given as an attribute (`.attribute(subject)`) ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 читает субъект в *Certify* только из собственной структуры, `vendors::cosmian::CertificateAttributes`, заданной как атрибут (`.attribute(subject)`) ([производители](1)). Подсказка об этом говорит, а если у соединения нет профиля — называет его."
 
 #: docs/rust/troubleshooting.md
 msgid "How to read the reason in code is in [errors](1)."
-msgstr ""
+msgstr "Как прочитать причину в коде, сказано в разделе [ошибки](1)."
 
 #: docs/rust/troubleshooting.md
 msgid "The kind `InvalidResponse` (`Error::InvalidResponse`, `UnreadableAttributes`, `Decode`, `DecodeText`): the answer is not what KMIP defines for that request. The server may have done what was asked."
-msgstr ""
+msgstr "Вид `InvalidResponse` (`Error::InvalidResponse`, `UnreadableAttributes`, `Decode`, `DecodeText`): ответ — не то, что определяет KMIP для этого запроса. Сервер мог выполнить то, о чём его просили."
 
 #: docs/rust/troubleshooting.md
 msgid "Turn on [a trace](1) and look at the message. A message that does not give a tree (`Decode`, `DecodeText`) is not in it: the trace has only the failure, and the error says where in the message and what was found. To see such an answer, `.keep_unread_answer(4096)` on the builder or the call keeps its start in the error: `error.unread_answer()` ([errors](2)). It can hold secrets: turn it on only while diagnosing."
-msgstr ""
+msgstr "Включите [трассировку](1) и посмотрите на сообщение. Сообщения, из которого не получается дерево (`Decode`, `DecodeText`), в ней нет: в трассировке есть только сбой, а ошибка говорит, в каком месте сообщения и что найдено. Чтобы увидеть такой ответ, `.keep_unread_answer(4096)` у построителя или вызова сохраняет его начало в ошибке: `error.unread_answer()` ([ошибки](2)). В нём могут быть секреты: включайте это только на время диагностики."
 
 #: docs/rust/troubleshooting.md
 msgid "If the error is `UnreadableAttributes`, its hint names the setting: `.unreadable_attributes(UnreadableAttributes::Keep)` reads the rest and keeps those attributes as they arrived. If the error is `DecodeText`, the message is JSON or XML that is not KMIP, and the hint says what may cause it. A server that writes names of its own is read with its profile (`ClientBuilder::profile`, [profiles](1)). The same request over TTLV, which has no names, may be read, and there `Client::send_raw` (below) shows what the server answered; in JSON or XML a raw send cannot read this answer either."
-msgstr ""
+msgstr "Если ошибка — `UnreadableAttributes`, её подсказка называет настройку: `.unreadable_attributes(UnreadableAttributes::Keep)` читает остальное, а эти атрибуты сохраняет, какими они пришли. Если ошибка — `DecodeText`, сообщение — это JSON или XML, который не является KMIP, а что может быть причиной, говорит подсказка. Сервер, который пишет собственные имена, читают с его профилем (`ClientBuilder::profile`, [профили](1)). Тот же запрос через TTLV, где имён нет, может прочитаться, и там `Client::send_raw` (ниже) показывает, что ответил сервер; в JSON или XML этот ответ не может прочитать и необработанная отправка."
 
 #: docs/rust/troubleshooting.md
 msgid "Over JSON or XML, a server that does not read every enumeration by name may take `.enumeration_names(EnumerationNames::Hexadecimal)`, and one that refuses masks by name, `.mask_names(MaskNames::Number)`. When the server's refusal says so, the hint of the error names the setting and the profiles."
-msgstr ""
+msgstr "Через JSON или XML серверу, который читает по имени не каждое перечисление, может подойти `.enumeration_names(EnumerationNames::Hexadecimal)`, а тому, который отклоняет маски по именам, — `.mask_names(MaskNames::Number)`. Если отказ сервера об этом говорит, подсказка ошибки называет настройку и профили."
 
 #: docs/rust/troubleshooting.md
 msgid "To see what the server answered, as items, `Client::send_raw` sends the request as always and gives the payload unread. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](1)):"
-msgstr ""
+msgstr "Чтобы увидеть, что ответил сервер, в виде элементов, `Client::send_raw` отправляет запрос как обычно, а полезную нагрузку возвращает без разбора. Ничто не откладывается и не переписывается, что бы ни говорил `unreadable_attributes` ([профили](1)):"
 
 #: docs/rust/troubleshooting.md
 msgid "The asynchronous client has the same, `kmipkit::aio::Client::send_raw`, with the same guarantee: `client.send_raw(&request, &options).await`."
-msgstr ""
+msgstr "У асинхронного клиента есть то же, `kmipkit::aio::Client::send_raw`, с той же гарантией: `client.send_raw(&request, &options).await`."
 
 #: docs/rust/troubleshooting.md
 msgid "These settings are off by default because the default is what KMIP says; the server's profile (`ClientBuilder::profile`) sets those it needs, and [profiles.md](1) lists every point where servers differ. `client.detect_profile()` asks the server what it is and names its profile, if the library has one; a server it has none for gets one as a file, loaded at run time ([profiles](2)). [interop.md](3) has the rule and what each tested server needed."
-msgstr ""
+msgstr "По умолчанию эти настройки выключены, потому что значение по умолчанию — это то, что говорит KMIP; те, что нужны серверу, задаёт его профиль (`ClientBuilder::profile`), а все места, где серверы различаются, перечислены в [profiles.md](1). `client.detect_profile()` спрашивает сервер, что он такое, и называет его профиль, если он есть в библиотеке; сервер, для которого его нет, получает профиль файлом, который загружается во время выполнения ([профили](2)). Правило и то, что понадобилось каждому проверенному серверу, — в [interop.md](3)."
 
 #: docs/rust/troubleshooting.md
 msgid "`Error::IdentifierMismatch`, of kind `InvalidResponse`:"
-msgstr ""
+msgstr "`Error::IdentifierMismatch`, вида `InvalidResponse`:"
 
 #: docs/rust/troubleshooting.md
 msgid "KMIP says the response to an operation on one object (*Get*, *Activate*, *Destroy*, *Encrypt*...) names that object, and this one names another. The request was sent: the server may have mixed it up with another and done it to either object. Check that object before going on."
-msgstr ""
+msgstr "По KMIP ответ на операцию над одним объектом (*Get*, *Activate*, *Destroy*, *Encrypt*...) называет этот объект, а этот ответ называет другой. Запрос отправлен: сервер мог спутать его с другим и выполнить над любым из двух объектов. Проверьте этот объект, прежде чем продолжать."
 
 #: docs/rust/troubleshooting.md
 msgid "A server that writes the identifier in a form of its own (the same object, spelled another way) is told apart with `.identifier_check(IdentifierCheck::Off)`, on the builder for the connection or on one call ([configuration](1), [decision 0029](2))."
-msgstr ""
+msgstr "Для сервера, который пишет идентификатор в собственной форме (тот же объект, записанный по-другому), это отключает `.identifier_check(IdentifierCheck::Off)`, в построителе — для соединения или для одного вызова ([настройка](1), [решение 0029](2))."
 
 #: docs/rust/troubleshooting.md
 msgid "This happens only when `pool_wait` was set: by default `pool.get()` waits for as long as it takes. A client goes back to the pool when it is dropped, so the usual cause is a client kept in a variable across work that does not use it ([A pool for several threads](1))."
-msgstr ""
+msgstr "Так бывает, только если задан `pool_wait`: по умолчанию `pool.get()` ждёт сколько потребуется. Клиент возвращается в пул при уничтожении, поэтому обычная причина — клиент, который остаётся в переменной во время работы, где он не нужен ([Пул для нескольких потоков](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "It does not compile"
-msgstr ""
+msgstr "Не компилируется"
 
 #: docs/rust/troubleshooting.md
 msgid "The compiler says"
-msgstr ""
+msgstr "Что говорит компилятор"
 
 #: docs/rust/troubleshooting.md
 msgid "No method named `extractable` (or `sensitive`, `comment`, `cryptographic_usage_mask`...) for a call"
-msgstr ""
+msgstr "У вызова нет метода `extractable` (или `sensitive`, `comment`, `cryptographic_usage_mask`...)"
 
 #: docs/rust/troubleshooting.md
 msgid "The methods named after an attribute come from a trait: add `use kmipkit::client::WithAttributes;`."
-msgstr ""
+msgstr "Методы, названные по атрибуту, находятся в трейте: добавьте `use kmipkit::client::WithAttributes;`."
 
 #: docs/rust/troubleshooting.md
 msgid "No method named `name` for `create_key_pair`"
-msgstr ""
+msgstr "У `create_key_pair` нет метода `name`"
 
 #: docs/rust/troubleshooting.md
 msgid "One name would go to both keys. Give each its own, with `private_key_attribute` and `public_key_attribute` ([why](1))."
-msgstr ""
+msgstr "Одно имя получили бы оба ключа. Дайте каждому своё, через `private_key_attribute` и `public_key_attribute` ([почему](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "It cannot find `aio` in `kmipkit`, or `connect_async` in `ClientBuilder`"
-msgstr ""
+msgstr "Не находит `aio` в `kmipkit` или `connect_async` в `ClientBuilder`"
 
 #: docs/rust/troubleshooting.md
 msgid "The asynchronous client is behind a feature: `features = [\"tokio\"]` in `Cargo.toml`."
-msgstr ""
+msgstr "Асинхронный клиент включается через feature: `features = [\"tokio\"]` в `Cargo.toml`."
 
 #: docs/rust/troubleshooting.md
 msgid "A call cannot be sent to another thread, or `client` is borrowed"
-msgstr ""
+msgstr "Вызов нельзя отправить в другой поток, или `client` заимствован"
 
 #: docs/rust/troubleshooting.md
 msgid "A call borrows its client until `send`. One client is one connection, used by one thread at a time: use a pool ([safety](1))."
-msgstr ""
+msgstr "Вызов заимствует своего клиента до `send`. Один клиент — это одно соединение, которым в каждый момент пользуется один поток: используйте пул ([безопасность](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "`` non-exhaustive patterns: `_` not covered `` on a `match` of `ErrorKind`, `transport::Error`, `End` or another enum of the library, or `cannot create non-exhaustive struct using struct expression` for `Limits`, `Naming`..."
-msgstr ""
+msgstr "`` non-exhaustive patterns: `_` not covered `` для `match` по `ErrorKind`, `transport::Error`, `End` или другому enum библиотеки либо `cannot create non-exhaustive struct using struct expression` для `Limits`, `Naming`..."
 
 #: docs/rust/troubleshooting.md
 msgid "Those types are `#[non_exhaustive]`: add a `_` arm, and build the struct from `default()` (or `new`) and change its fields ([stability](1))."
-msgstr ""
+msgstr "Эти типы — `#[non_exhaustive]`: добавьте ветвь `_`, а структуру создавайте из `default()` (или `new`) и меняйте её поля ([стабильность](1))."
 
 #: docs/rust/troubleshooting.md
 msgid "`?` cannot convert the error in `main`"
-msgstr ""
+msgstr "`?` не может преобразовать ошибку в `main`"
 
 #: docs/rust/troubleshooting.md
 msgid "`kmipkit::Error` implements `std::error::Error`: return `Result<(), Box<dyn std::error::Error>>` or `Result<(), kmipkit::Error>`."
-msgstr ""
+msgstr "`kmipkit::Error` реализует `std::error::Error`: возвращайте `Result<(), Box<dyn std::error::Error>>` или `Result<(), kmipkit::Error>`."
 
 #: docs/rust/troubleshooting.md
 msgid "[Diagnostics](1): validating and previewing a request without a server, and a trace of every message sent and received."
-msgstr ""
+msgstr "[Диагностика](1): проверка и просмотр запроса без сервера и трассировка каждого отправленного и полученного сообщения."
 
 #: docs/rust/troubleshooting.md
 msgid "[`examples/diagnostics.rs`](1) does both."
-msgstr ""
+msgstr "И то, и другое делает [`examples/diagnostics.rs`](1)."
 
 #: docs/rust/troubleshooting.md
 msgid "The issue tracker of the repository. Say the server and its version, the KMIP version of the connection (`client.version()`), the error, its hint and its detail, and the library's logs at `debug` or the trace of the exchange. Neither shows key material ([what a trace never shows](1)), but read it before posting it: it has identifiers and names."
-msgstr ""
+msgstr "Трекер issue репозитория. Укажите сервер и его версию, версию KMIP соединения (`client.version()`), ошибку, её подсказку и подробности, а также логи библиотеки на уровне `debug` или трассировку обмена. Ни то, ни другое не показывает ключевого материала ([чего трассировка не показывает никогда](1)), но прочитайте их, прежде чем публиковать: в них есть идентификаторы и имена."
 
 #: docs/rust/settings.md
 msgid "Part of the [Rust guide](1). Every setting of the Rust client, which type it belongs to, and where it is given. What each setting decides, its default, and when to change it is the same in every language and is in [configuration.md](2), which names the settings as Rust does."
-msgstr ""
+msgstr "Часть [руководства по Rust](1). Все настройки клиента Rust, какому типу принадлежит каждая и где задаётся. Что определяет каждая, её значение по умолчанию и когда его менять, одинаково на каждом языке и описано в [configuration.md](2), где настройки названы так же, как в Rust."
 
 #: docs/rust/settings.md
 msgid "Everything about a connection to a server: made by `Client::builder(host)`."
-msgstr ""
+msgstr "Всё о соединении с сервером: создаёт `Client::builder(host)`."
 
 #: docs/rust/settings.md
 msgid "TLS: whom to trust, who the client is, the server's name, TLS versions and cipher suites, and the three timeouts."
-msgstr ""
+msgstr "TLS: кому доверять, кто такой клиент, имя сервера, версии TLS и наборы шифров и три тайм-аута."
 
 #: docs/rust/settings.md
 msgid "When a request, or connecting, is tried again after the connection failed."
-msgstr ""
+msgstr "Когда запрос или подключение пробуется снова после сбоя соединения."
 
 #: docs/rust/settings.md
 msgid "Whether the connection stays open between requests."
-msgstr ""
+msgstr "Остаётся ли соединение открытым между запросами."
 
 #: docs/rust/settings.md
 msgid "The largest and most deeply nested message read."
-msgstr ""
+msgstr "Самое большое и самое глубоко вложенное сообщение, которое читается."
 
 #: docs/rust/settings.md
 msgid "A KMIP credential sent with every request."
-msgstr ""
+msgstr "Учётные данные KMIP, которые отправляются с каждым запросом."
 
 #: docs/rust/settings.md
 msgid "A server product at a version, whose settings the library keeps: built in, or loaded from a file ([format](1)). `client.detect_profile()` says which one a server needs."
-msgstr ""
+msgstr "Продукт определённой версии, настройки для которого хранит библиотека: встроенный или загруженный из файла ([формат](1)). Какой нужен серверу, говорит `client.detect_profile()`."
 
 #: docs/rust/settings.md
 msgid "The settings of [server compatibility](1) as one value."
-msgstr ""
+msgstr "Настройки [совместимости с серверами](1) одним значением."
 
 #: docs/rust/settings.md
 msgid "`.settings(s)` of the builder, of a call, of a batch and of `CallOptions`; `Client::set_settings`"
-msgstr ""
+msgstr "`.settings(s)` у построителя, вызова, батча и `CallOptions`; `Client::set_settings`"
 
 #: docs/rust/settings.md
 msgid "What a request built by hand is sent with besides its fields, and its own settings."
-msgstr ""
+msgstr "С чем, кроме полей, отправляется запрос, собранный вручную, и его собственные настройки."
 
 #: docs/rust/settings.md
 msgid "Where servers connect to, and how the answers are written."
-msgstr ""
+msgstr "Куда подключаются серверы и как записываются ответы."
 
 #: docs/rust/settings.md
 msgid "`Listener::bind` ([answering the server](1))"
-msgstr ""
+msgstr "`Listener::bind` ([ответы серверу](1))"
 
 #: docs/rust/settings.md
 msgid "The builder"
-msgstr ""
+msgstr "Построитель"
 
 #: docs/rust/settings.md
 msgid "Every setting of a connection is set once, on `Client::builder(host)`, where the client is made. The asynchronous client (`connect_async`, `pool_async`) takes the same builder, and every setting means the same for it."
-msgstr ""
+msgstr "Каждая настройка соединения задаётся один раз, в `Client::builder(host)`, где создаётся клиент. Асинхронный клиент (`connect_async`, `pool_async`) принимает тот же построитель, и каждая настройка значит для него то же самое."
 
 #: docs/rust/settings.md
 msgid "A builder is `Clone`, `Send` and `Sync`: it can be kept and connected from several times ([safety](1))."
-msgstr ""
+msgstr "Построитель — `Clone`, `Send` и `Sync`: его можно хранить и подключаться с ним несколько раз ([безопасность](1))."
 
 #: docs/rust/settings.md
 msgid "TLS settings and the builder"
-msgstr ""
+msgstr "Настройки TLS и построитель"
 
 #: docs/rust/settings.md
 msgid "`TlsConfig::timeout`, `TlsConfig::connect_timeout` and `TlsConfig::exchange_timeout` are the same three settings as the builder's, for a transport used on its own ([timeouts](1)). On a builder, what the builder is told counts over what its `TlsConfig` says, whichever is called first; what the builder is not told comes from the `TlsConfig`, and what neither is told is the default."
-msgstr ""
+msgstr "`TlsConfig::timeout`, `TlsConfig::connect_timeout` и `TlsConfig::exchange_timeout` — это те же три настройки, что у построителя, для транспорта, который используется отдельно ([тайм-ауты](1)). У построителя сказанное ему самому важнее того, что говорит его `TlsConfig`, что бы ни вызвали первым; то, чего ему не сказали, берётся из `TlsConfig`, а то, чего не сказали никому, — значение по умолчанию."
 
 #: docs/rust/settings.md
 msgid "How to say whom to trust and who the client is, with examples, is in [connecting](1)."
-msgstr ""
+msgstr "Как сказать, кому доверять и кто такой клиент, с примерами, — в разделе [подключение](1)."
 
 #: docs/rust/settings.md
 msgid "`Limits` is `#[non_exhaustive]`, so that a bound added later is not a breaking change: start from `Limits::default()` (16 MiB, 64 levels) and change the fields wanted. A field of 0 is its default, from 1.4.0 on (before, nothing was read with it). No depth above `Limits::DEEPEST` (128) is accepted: a larger `max_depth` is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "`Limits` — это `#[non_exhaustive]`, чтобы ограничение, добавленное позже, не было несовместимым изменением: начинайте с `Limits::default()` (16 MiB, 64 уровня) и меняйте нужные поля. Поле, равное 0, — это значение по умолчанию, начиная с 1.4.0 (раньше с ним ничего не читалось). Глубина больше `Limits::DEEPEST` (128) не принимается: больший `max_depth` считается равным 128, чтобы ни одно сообщение не могло переполнить стек потока, который его читает."
 
 #: docs/rust/settings.md
 msgid "Per-call and per-batch settings"
-msgstr ""
+msgstr "Настройки вызова и батча"
 
 #: docs/rust/settings.md
 msgid "The settings of how the library behaves with a server can be said at three levels: the server's profile, the connection, and one call or batch, each over the one before ([profiles.md](1)). A call and a batch (`client.batch().mask_names(..)`, [batches](2)) have one method per setting, with the builder's names:"
-msgstr ""
+msgstr "Настройки того, как библиотека ведёт себя с сервером, можно задать на трёх уровнях: профиль сервера, соединение и отдельный вызов или батч, каждый из которых важнее предыдущего ([profiles.md](1)). У вызова и батча (`client.batch().mask_names(..)`, [батчи](2)) есть по методу на настройку, с теми же именами, что у построителя:"
 
 #: docs/rust/settings.md
 msgid "`Settings::or` joins two: what the first says, and the second for what it does not. `keep_unread_answer(bytes)` is a setting of a call too, for one request while diagnosing ([diagnostics](1)). 0 keeps nothing, whatever the connection says."
-msgstr ""
+msgstr "`Settings::or` объединяет два: то, что говорит первый, а чего он не говорит — из второго. `keep_unread_answer(bytes)` — это тоже настройка вызова, для одного запроса при диагностике ([диагностика](1)). 0 не сохраняет ничего, что бы ни говорило соединение."
 
 #: docs/rust/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientBuilder::header_fields`), for a call (`Call::header_fields`, or `CallOptions::header_fields`) or for a batch (`Batch::header_fields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "Библиотека пишет в *Request Header* то, что знает сама: версию, учётные данные, число запросов. Эти поля может сказать только программа: для соединения (`ClientBuilder::header_fields`), для вызова (`Call::header_fields` или `CallOptions::header_fields`) или для батча (`Batch::header_fields`); для каждого поля учитывается ближайший уровень, который его называет. Начиная с 1.4.0."
 
 #: docs/rust/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason::ResponseTooLarge`). It is never taken from `ClientBuilder::limits`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: сколько байт TTLV самое большее может принять программа. Сервер, который ответил бы большим объёмом, вместо этого отказывает (`ResultReason::ResponseTooLarge`). Оно никогда не берётся из `ClientBuilder::limits`: там сказано, что читает библиотека. 0 отклоняется."
 
 #: docs/rust/settings.md
 msgid "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now` or `TimeStamp::At(seconds)`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now` или `TimeStamp::At(seconds)`."
 
 #: docs/rust/settings.md
 msgid "`aio::Client` and `aio::Pool` have the same methods; on the pool they hold for the clients taken from then on ([changing the pool](1))."
-msgstr ""
+msgstr "У `aio::Client` и `aio::Pool` те же методы; у пула они действуют для клиентов, взятых с этого момента ([изменение пула](1))."
 
 #: docs/rust/settings.md
 msgid "Changes"
-msgstr ""
+msgstr "Что меняет"
 
 #: docs/rust/settings.md
 msgid "The settings of the connection from now on, over those it had; a call still comes first. `client.settings()` gives what the connection has, its profile's included."
-msgstr ""
+msgstr "Настройки соединения с этого момента, поверх прежних; вызов по-прежнему важнее всего. `client.settings()` даёт то, что есть у соединения, включая настройки профиля."
 
 #: docs/rust/settings.md
 msgid "A credential sent with every request from now on."
-msgstr ""
+msgstr "Учётные данные, которые с этого момента отправляются с каждым запросом."
 
 #: docs/rust/settings.md
 msgid "Stops sending a credential equal to `c`, added or given to the builder; whether there was one."
-msgstr ""
+msgstr "Перестаёт отправлять учётные данные, равные `c`, добавленные или заданные построителю; возвращает, были ли такие."
 
 #: docs/rust/settings.md
 msgid "Which product the server is, with the same effect as `ClientBuilder::vendor`, JSON and XML names included ([vendors](1))."
-msgstr ""
+msgstr "Какой это продукт, с тем же действием, что у `ClientBuilder::vendor`, включая имена в JSON и XML ([производители](1))."
 
 #: docs/rust/settings.md
 msgid "The same as the builder's `unreadable_attributes`."
-msgstr ""
+msgstr "То же, что `unreadable_attributes` построителя."
 
 #: docs/rust/settings.md
 msgid "`client.set_trace(function)`, `client.clear_trace()` (from 1.3.0 on)"
-msgstr ""
+msgstr "`client.set_trace(function)`, `client.clear_trace()` (начиная с 1.3.0)"
 
 #: docs/rust/settings.md
 msgid "Who is told about every exchange from now on, or nobody ([diagnostics](1))."
-msgstr ""
+msgstr "Кому с этого момента сообщается о каждом обмене — или никому ([диагностика](1))."
 
 #: docs/rust/settings.md
 msgid "The function asked about every request from now on, or none, as the builder's `request_hook` ([checking requests](1))."
-msgstr ""
+msgstr "Функция, которую с этого момента спрашивают о каждом запросе, или никакая, как `request_hook` построителя ([проверка запросов](1))."
 
 #: docs/rust/settings.md
 msgid "They apply to the calls that start after them, and to the connections the client opens again. On a client lent by a pool they last until it goes back to the pool, which lends it again as its builder says ([safety](1)). The version is not among them: it is agreed once, when the connection opens."
-msgstr ""
+msgstr "Они действуют для вызовов, которые начинаются после них, и для соединений, которые клиент открывает снова. У клиента, выданного пулом, — пока он не вернётся в пул, который снова выдаёт его таким, как говорит построитель ([безопасность](1)). Версии среди них нет: она согласуется один раз, при открытии соединения."
 
 #: docs/rust/settings.md
 msgid "None. The library reads no environment variable by itself: `KMIPKIT_LOG` only when the program calls `kmipkit::logging::env_level()` ([the library's logs](1), [configuration.md](2)); the examples read `KMIP_HOST` and its like, and OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities."
-msgstr ""
+msgstr "Никаких. Сама библиотека переменных окружения не читает: `KMIPKIT_LOG` — только когда программа вызывает `kmipkit::logging::env_level()` ([логи библиотеки](1), [configuration.md](2)); примеры читают `KMIP_HOST` и подобные, а OpenSSL — свои (`SSL_CERT_FILE`, `SSL_CERT_DIR`), чтобы найти центры сертификации системы."
 
 #: docs/rust/batches.md
 msgid "Part of the [Rust guide](1). Two things that are said about the message rather than about one request: several requests in one message, and a server that answers later."
-msgstr ""
+msgstr "Часть [руководства по Rust](1). О двух вещах, которые говорятся о сообщении, а не об одном запросе: несколько запросов в одном сообщении и сервер, который отвечает позже."
 
 #: docs/rust/batches.md
 msgid "Program: [`batch.rs`](1)."
-msgstr ""
+msgstr "Программа: [`batch.rs`](1)."
 
 #: docs/rust/batches.md
 msgid "**`batch.add`** gives a receipt that remembers the operation, so **`results.get(&receipt)`** returns that operation's response type."
-msgstr ""
+msgstr "**`batch.add`** возвращает квитанцию, которая помнит операцию, поэтому **`results.get(&receipt)`** возвращает тип ответа именно этой операции."
 
 #: docs/rust/batches.md
 msgid "**`Identifier::placeholder()`** is the *ID Placeholder*: the object of the last request of the batch that had one. The server keeps it; the client never sees the identifier in between."
-msgstr ""
+msgstr "**`Identifier::placeholder()`** — это *ID Placeholder*: объект последнего запроса батча, у которого он был. Его хранит сервер; промежуточного идентификатора клиент не видит."
 
 #: docs/rust/batches.md
 msgid "**`add` fails at once** if the request cannot be written in the KMIP version of the connection: nothing was sent, and the batch keeps the others."
-msgstr ""
+msgstr "**`add` сразу завершается ошибкой**, если запрос нельзя записать в версии KMIP соединения: ничего не отправлено, и остальные в батче остаются."
 
 #: docs/rust/batches.md
 msgid "**A batch is sent once.** After that, adding to it and sending it again are an `Error::InvalidRequest`: make another. If the error of sending it says that nothing was sent (`Error::nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "**Батч отправляется один раз.** После этого добавлять в него и отправлять его снова — это `Error::InvalidRequest`: создайте другой. Если ошибка отправки говорит, что ничего не отправлено (`Error::nothing_was_sent`: батч без запросов, хук запросов, который отклонил, недоступный сервер), батч остаётся как был, и его можно отправить снова."
 
 #: docs/rust/batches.md
 msgid "`batch.send()` fails only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses is not a failure of `send`: its error is what `results.get` returns for that request."
-msgstr ""
+msgstr "`batch.send()` завершается ошибкой, только если не удалось обменяться сообщением или ответ не является допустимым KMIP. Запрос, который отклонил сервер, — не сбой `send`: его ошибку для этого запроса возвращает `results.get`."
 
 #: docs/rust/batches.md
 msgid "`results.get(&receipt)` returns"
-msgstr ""
+msgstr "Что возвращает `results.get(&receipt)`"
 
 #: docs/rust/batches.md
 msgid "The server answered it about another object than the request named; for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared ([decision 0029](1)). `client.batch().identifier_check(IdentifierCheck::Off)` does not compare."
-msgstr ""
+msgstr "Сервер ответил о другом объекте, а не о том, который назван в запросе; для запроса по плейсхолдеру — об объекте, которого не было в ответе ни на один предыдущий запрос батча; запрос, который продолжает операцию из нескольких частей по её *Correlation Value*, не сравнивается ([решение 0029](1)). `client.batch().identifier_check(IdentifierCheck::Off)` не сравнивает."
 
 #: docs/rust/batches.md
 msgid "`results.payload(&receipt)` is the payload of the answer as the server sent it, with every field it has, also when `get` cannot read it."
-msgstr ""
+msgstr "`results.payload(&receipt)` — полезная нагрузка ответа, какой её отправил сервер, со всеми полями, даже если `get` не может её прочитать."
 
 #: docs/rust/batches.md
 msgid "What the server does with the rest of a batch when a request fails is said on the batch:"
-msgstr ""
+msgstr "Что сервер делает с остальным батчем, когда запрос не удался, говорится в батче:"
 
 #: docs/rust/batches.md
 msgid "`Stop` is what happens when nothing is said; `Continue` goes on with the next request; `Undo` asks the server to undo the ones already performed, where the server can."
-msgstr ""
+msgstr "`Stop` — это то, что происходит, если ничего не сказано; `Continue` переходит к следующему запросу; `Undo` просит сервер отменить уже выполненные, если он это умеет."
 
 #: docs/rust/batches.md
 msgid "**Vendor fields.** A field added to a call with `extension_field` belongs to the call: `into_request()` does not carry it into a batch. Give it to the request in the batch: `batch.extensions(&receipt, vec![item])` sends it after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**Поля производителя.** Поле, добавленное в вызов через `extension_field`, принадлежит вызову: `into_request()` в батч его не переносит. Дайте его запросу в батче: `batch.extensions(&receipt, vec![item])` отправляет его после полей этого запроса и никакого другого. Повторный вызов добавляет. Начиная с 1.4.0 ([производители](1))."
 
 #: docs/rust/batches.md
 msgid "**The raw message.** `results.raw_ttlv()` (or `raw_json`, `raw_xml`) is the response message as it arrived, readable even when no request succeeded."
-msgstr ""
+msgstr "**Необработанное сообщение.** `results.raw_ttlv()` (или `raw_json`, `raw_xml`) — это сообщение ответа, каким оно пришло; прочитать его можно, даже если не удался ни один запрос."
 
 #: docs/rust/batches.md
 msgid "**Time limit.** `client.batch().timeout(Some(d))` limits the exchange of the batch instead of the connection's `exchange_timeout`, as `Call::timeout` does for one request."
-msgstr ""
+msgstr "**Ограничение по времени.** `client.batch().timeout(Some(d))` ограничивает обмен батча вместо `exchange_timeout` соединения, как `Call::timeout` — для одного запроса."
 
 #: docs/rust/batches.md
 msgid "**Correlation with the server's logs.** `Batch::client_correlation_value` puts a text of the program's own in the header of the batch, as `Call::client_correlation_value` does for one request."
-msgstr ""
+msgstr "**Сопоставление с логами сервера.** `Batch::client_correlation_value` помещает в заголовок батча собственный текст программы, как `Call::client_correlation_value` — для одного запроса."
 
 #: docs/rust/batches.md
 msgid "**Settings of the message.** A batch takes the settings of a call (`client.batch().mask_names(MaskNames::Number)`), before those of the connection and its profile; the settings of the calls put in it are not carried ([profiles.md](1))."
-msgstr ""
+msgstr "**Настройки сообщения.** Батч принимает настройки вызова (`client.batch().mask_names(MaskNames::Number)`), и они важнее настроек соединения и его профиля; настройки вызовов, помещённых в него, не переносятся ([profiles.md](1))."
 
 #: docs/rust/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal, which its profile does ([interop.md](1)). In TTLV it does."
-msgstr ""
+msgstr "**JSON и один сервер.** Cosmian KMS 5.30.0 не читает плейсхолдер в JSON, если клиент не записывает перечисления в шестнадцатеричном виде, а это делает его профиль ([interop.md](1)). В TTLV читает."
 
 #: docs/rust/batches.md
 msgid "Program: [`reencrypt.rs`](1)."
-msgstr ""
+msgstr "Программа: [`reencrypt.rs`](1)."
 
 #: docs/rust/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`Data::OutputOf`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Запрос из батча может попросить сервер сохранить его *Data*, а не возвращать (*Ephemeral*), а более поздний запрос того же батча может вместо байтов назвать этот результат (`Data::OutputOf`). Так данные переходят на новый ключ или новый алгоритм, а открытый текст ни разу не попадает в программу:"
 
 #: docs/rust/batches.md
 msgid "The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned (AES-GCM has both), and the new ciphertext is kept with its own: without them neither opens."
-msgstr ""
+msgstr "*Decrypt* получает обратно IV и тег, которые вернул первый *Encrypt* (в AES-GCM есть оба), а новый шифртекст хранится со своими: без них не открывается ни тот, ни другой."
 
 #: docs/rust/batches.md
 msgid "**`batch.ephemeral(&receipt)`** marks a request already added. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The answer to that request has `data: None`."
-msgstr ""
+msgstr "**`batch.ephemeral(&receipt)`** помечает уже добавленный запрос. KMIP 2.0 и 2.1 записывают это логическим значением true, KMIP 3.0 — значением *Data* перечисления *Ephemeral*; и то, и другое означает «результат Data этой операции не возвращается». В ответе на такой запрос — `data: None`."
 
 #: docs/rust/batches.md
 msgid "**`Data::OutputOf(operation)`** is the output of the last request of that operation earlier in the batch (*Decrypt*, *Encrypt*, *Hash*, *Sign*, ...). `Data::Index(n)` names one by its place."
-msgstr ""
+msgstr "**`Data::OutputOf(operation)`** — это результат последнего запроса этой операции раньше в батче (*Decrypt*, *Encrypt*, *Hash*, *Sign*, ...). `Data::Index(n)` называет результат по месту."
 
 #: docs/rust/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: their answer to an ephemeral request fails to decode. Use it with those whose output another request takes."
-msgstr ""
+msgstr "**Ответ операций, в котором обязательно должна быть *Data*** (*RNG Retrieve*, *Encapsulate*), без неё прочитать нельзя: их ответ на запрос с ephemeral не декодируется. Используйте это с теми, результат которых берёт другой запрос."
 
 #: docs/rust/batches.md
 msgid "With the asynchronous client a batch is the same, with `.await` after `send()`."
-msgstr ""
+msgstr "С асинхронным клиентом батч такой же, с `.await` после `send()`."
 
 #: docs/rust/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch::any_order` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `Error::InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Сервер выполняет запросы в том порядке, в каком они добавлены. `Batch::any_order` позволяет ему выбирать порядок (*Batch Order Option*, false), когда ни один не называет объект другого. Только KMIP 2.0 и 2.1: в 3.0 такого поля нет, и отправка батча — это `Error::InvalidRequest`, ничего не отправлено. Начиная с 1.4.0."
 
 #: docs/rust/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `Error::UnexpectedResponse`, with `IdentifierCheck::Off` too: the order of the answers says nothing here."
@@ -2291,183 +2291,183 @@ msgstr "Тогда каждый ответ должен говорить, к к�
 
 #: docs/rust/batches.md
 msgid "A server may take a request and perform it later (*asynchronous operations*, which have nothing to do with `async` in Rust: both clients have them). It does so only when the request lets it:"
-msgstr ""
+msgstr "Сервер может принять запрос и выполнить его позже (*асинхронные операции*, которые не имеют ничего общего с `async` в Rust: они есть у обоих клиентов). Делает он это, только если запрос позволяет:"
 
 #: docs/rust/batches.md
 msgid "not said, or `Prohibited`"
-msgstr ""
+msgstr "не сказано или `Prohibited`"
 
 #: docs/rust/batches.md
 msgid "may answer *Operation Pending*: `send` returns `Error::Pending` with the *Asynchronous Correlation Value*."
-msgstr ""
+msgstr "может ответить *Operation Pending*: `send` возвращает `Error::Pending` с *Asynchronous Correlation Value*."
 
 #: docs/rust/batches.md
 msgid "With the correlation value: `client.poll(value)` asks for the result, `client.cancel(value)` asks the server to stop, and, from KMIP 2.1, `client.process(value)` asks it to start without waiting and `client.query_asynchronous_requests()` lists what is pending."
-msgstr ""
+msgstr "С этим значением: `client.poll(value)` запрашивает результат, `client.cancel(value)` просит сервер остановиться, а начиная с KMIP 2.1 `client.process(value)` просит его начать без ожидания и `client.query_asynchronous_requests()` перечисляет то, что ожидает."
 
 #: docs/rust/batches.md
 msgid "`error.kind()` of a pending request is `ErrorKind::Pending`. It is not a failure: the answer comes later."
-msgstr ""
+msgstr "`error.kind()` ожидающего запроса — `ErrorKind::Pending`. Это не сбой: ответ придёт позже."
 
 #: docs/rust/concurrency.md
 msgid "Threads, pools and asynchronous code"
-msgstr ""
+msgstr "Потоки, пулы и асинхронный код"
 
 #: docs/rust/concurrency.md
 msgid "Part of the [Rust guide](1). How to use a server from several threads or tasks, and from `async` code. What happens to the connection itself (reconnecting, retries, what is sent again) is the same in every language and is in [connections.md](2); which types are `Send` and `Sync`, and what cancelling a future does, is in [safety](3). The programs are [`pool.rs`](4) and [`async_pool.rs`](5)."
-msgstr ""
+msgstr "Часть [руководства по Rust](1). Как пользоваться сервером из нескольких потоков или задач и из кода `async`. Что происходит с самим соединением (повторное подключение, повторы, что отправляется снова), одинаково на каждом языке и описано в [connections.md](2); какие типы — `Send` и `Sync` и что делает отмена future, сказано в разделе [безопасность](3). Программы — [`pool.rs`](4) и [`async_pool.rs`](5)."
 
 #: docs/rust/concurrency.md
 msgid "Shared by threads or tasks"
-msgstr ""
+msgstr "Общий для потоков или задач"
 
 #: docs/rust/concurrency.md
 msgid "no: one at a time, every call takes `&mut self`; it can be moved to another thread"
-msgstr ""
+msgstr "нет: по одному за раз, каждый вызов принимает `&mut self`; его можно передать в другой поток"
 
 #: docs/rust/concurrency.md
 msgid "the thread is blocked"
-msgstr ""
+msgstr "поток блокируется"
 
 #: docs/rust/concurrency.md
 msgid "yes: up to *n* at once; clones are the same pool"
-msgstr ""
+msgstr "да: до *n* сразу; клоны — это тот же пул"
 
 #: docs/rust/concurrency.md
 msgid "the thread that sent it is blocked"
-msgstr ""
+msgstr "поток, который его отправил, блокируется"
 
 #: docs/rust/concurrency.md
 msgid "One connection, with the feature `tokio`"
-msgstr ""
+msgstr "Одно соединение, с feature `tokio`"
 
 #: docs/rust/concurrency.md
 msgid "no: one at a time, as `Client`"
-msgstr ""
+msgstr "нет: по одному за раз, как `Client`"
 
 #: docs/rust/concurrency.md
 msgid "the task waits; no thread is blocked"
-msgstr ""
+msgstr "задача ждёт; ни один поток не блокируется"
 
 #: docs/rust/concurrency.md
 msgid "Up to *n* connections for tasks"
-msgstr ""
+msgstr "До *n* соединений для задач"
 
 #: docs/rust/concurrency.md
 msgid "A client is one connection and serves one request at a time. It can be handed from one thread to another, but two threads cannot use it at once: the compiler holds this, because every call takes `&mut self` and `Client` is `Send` ([what is safe](1)). To use the server from several threads at once, use a [pool](2), not a `Mutex<Client>`."
-msgstr ""
+msgstr "Клиент — это одно соединение, и он обслуживает по одному запросу за раз. Его можно передать из одного потока в другой, но пользоваться им одновременно два потока не могут: за этим следит компилятор, потому что каждый вызов принимает `&mut self`, а `Client` — `Send` ([что безопасно](1)). Чтобы пользоваться сервером из нескольких потоков сразу, берите [пул](2), а не `Mutex<Client>`."
 
 #: docs/rust/concurrency.md
 msgid "`ClientBuilder::pool(size)` gives a `Pool`: up to `size` connections, opened when first needed and lent to whichever thread asks. Clones of a pool share its connections, and it is `Send + Sync`."
-msgstr ""
+msgstr "`ClientBuilder::pool(size)` возвращает `Pool`: до `size` соединений, которые открываются, когда впервые понадобятся, и выдаются тому потоку, который попросит. Клоны пула делят его соединения, и он `Send + Sync`."
 
 #: docs/rust/concurrency.md
 msgid "`get` waits for a connection; `try_get` returns `None` instead. `ClientBuilder::pool_wait` bounds the wait: past it, `get` fails with `Error::PoolTimeout`."
-msgstr ""
+msgstr "`get` ждёт соединения; `try_get` вместо этого возвращает `None`. Ожидание ограничивает `ClientBuilder::pool_wait`: по его истечении `get` завершается с `Error::PoolTimeout`."
 
 #: docs/rust/concurrency.md
 msgid "`pool.send(&request)` and `pool.send_with(&request, &options)` send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the calls of a client (`client.encrypt(...)`), take a client. The pool of [`aio`](1) has both too, to await. From 1.5.0 on."
-msgstr ""
+msgstr "`pool.send(&request)` и `pool.send_with(&request, &options)` отправляют один запрос, не беря клиента: пул берёт его сам и в конце получает обратно. Для нескольких запросов подряд или для вызовов клиента (`client.encrypt(...)`) возьмите клиента. Оба есть и у пула [`aio`](1), с ожиданием. Начиная с 1.5.0."
 
 #: docs/rust/concurrency.md
 msgid "A `size` of 0 is refused, here and in `pool_async`."
-msgstr ""
+msgstr "`size`, равный 0, отклоняется, здесь и в `pool_async`."
 
 #: docs/rust/concurrency.md
 msgid "`pool.close()` closes the pool, for all its clones, and the clients it lent, each after the call it is in (from 1.5.0 on). From then on `get`, one that waits too, and every call of those clients fail with `Error::PoolClosed`, and nothing is sent. The connection of a client that is lent is closed when the client is dropped. `pool.is_closed()` says it. Dropping every clone closes the pool too, but a client that is lent goes on working until it is dropped."
-msgstr ""
+msgstr "`pool.close()` закрывает пул, для всех его клонов, и выданных им клиентов, каждого — после вызова, который он выполняет (начиная с 1.5.0). С этого момента `get`, в том числе уже ожидающий, и каждый вызов этих клиентов завершаются с `Error::PoolClosed`, и ничего не отправляется. Соединение выданного клиента закрывается при уничтожении клиента. Об этом говорит `pool.is_closed()`. Уничтожение всех клонов тоже закрывает пул, но выданный клиент продолжает работать, пока его не уничтожат."
 
 #: docs/rust/concurrency.md
 msgid "What holds for every pool, in every language (the first connection agrees the version, a broken connection is opened again, a client is held for one unit of work) is in [connections.md](1)."
-msgstr ""
+msgstr "То, что верно для каждого пула на каждом языке (версию согласует первое соединение, оборванное открывается снова, клиента держат на одну единицу работы), описано в [connections.md](1)."
 
 #: docs/rust/concurrency.md
 msgid "[`crates/kmipkit/examples/pool.rs`](1) is a complete program."
-msgstr ""
+msgstr "[`crates/kmipkit/examples/pool.rs`](1) — целая программа."
 
 #: docs/rust/concurrency.md
 msgid "Asynchronous code"
-msgstr ""
+msgstr "Асинхронный код"
 
 #: docs/rust/concurrency.md
 msgid "On tokio, with the feature `tokio`, there is a second client that does not block a thread while a request is in flight, `kmipkit::aio::Client` ([decision 0015](1)):"
-msgstr ""
+msgstr "На tokio, с feature `tokio`, есть второй клиент, который не блокирует поток, пока запрос выполняется, `kmipkit::aio::Client` ([решение 0015](1)):"
 
 #: docs/rust/concurrency.md
 msgid "(`cargo add kmipkit --features tokio` writes it; from Git or a clone the feature is given the same way: [installation](1).)"
-msgstr ""
+msgstr "(Её записывает `cargo add kmipkit --features tokio`; из Git или клона feature указывается так же: [установка](1).)"
 
 #: docs/rust/concurrency.md
 msgid "It is the same client with `.await` after `send()`. Everything in [connections.md](1) holds for it, because it is the same code: the builder and its options, reconnection, what `Retry` repeats and what it never does, connections per request, the trace. What differs:"
-msgstr ""
+msgstr "Это тот же клиент, с `.await` после `send()`. Для него верно всё, что сказано в [connections.md](1), потому что это тот же код: построитель и его параметры, повторное подключение, что повторяет `Retry` и чего он не делает никогда, соединения на каждый запрос, трассировка. Что отличается:"
 
 #: docs/rust/concurrency.md
 msgid "Synchronous"
-msgstr ""
+msgstr "Синхронный"
 
 #: docs/rust/concurrency.md
 msgid "Asynchronous"
-msgstr ""
+msgstr "Асинхронный"
 
 #: docs/rust/concurrency.md
 msgid "`.pool_async(n)`, `pool.get().await`: waiting for a connection does not block a thread"
-msgstr ""
+msgstr "`.pool_async(n)`, `pool.get().await`: ожидание соединения не блокирует поток"
 
 #: docs/rust/concurrency.md
 msgid "Waiting before a retry"
-msgstr ""
+msgstr "Ожидание перед повтором"
 
 #: docs/rust/concurrency.md
 msgid "sleeps the thread"
-msgstr ""
+msgstr "усыпляет поток"
 
 #: docs/rust/concurrency.md
 msgid "sleeps the task"
-msgstr ""
+msgstr "усыпляет задачу"
 
 #: docs/rust/concurrency.md
 msgid "Timeout (`timeout`, the builder's or `TlsConfig`'s)"
-msgstr ""
+msgstr "Тайм-аут (`timeout`, построителя или `TlsConfig`)"
 
 #: docs/rust/concurrency.md
 msgid "of each read and write on the socket"
-msgstr ""
+msgstr "каждого чтения и записи в сокете"
 
 #: docs/rust/concurrency.md
 msgid "of each step: connecting, the handshake, writing a request, each part of reading its response"
-msgstr ""
+msgstr "каждого шага: подключение, рукопожатие, запись запроса, чтение каждой части ответа"
 
 #: docs/rust/concurrency.md
 msgid "`aio::AsyncTransport`, `aio::Client::over`; `aio::Pool::over` for several tasks"
-msgstr ""
+msgstr "`aio::AsyncTransport`, `aio::Client::over`; для нескольких задач — `aio::Pool::over`"
 
 #: docs/rust/concurrency.md
 msgid "Changing it once made"
-msgstr ""
+msgstr "Изменение после создания"
 
 #: docs/rust/concurrency.md
 msgid "a `Client`; not a `Pool`"
-msgstr ""
+msgstr "`Client`; но не `Pool`"
 
 #: docs/rust/concurrency.md
 msgid "an `aio::Client`, and [an `aio::Pool`](1)"
-msgstr ""
+msgstr "`aio::Client` и [`aio::Pool`](1)"
 
 #: docs/rust/concurrency.md
 msgid "The payload unread (`send_raw`)"
-msgstr ""
+msgstr "Полезная нагрузка без разбора (`send_raw`)"
 
 #: docs/rust/concurrency.md
 msgid "`client.send_raw(&request, &options).await`, with the same guarantee ([profiles](1))"
-msgstr ""
+msgstr "`client.send_raw(&request, &options).await`, с той же гарантией ([профили](1))"
 
 #: docs/rust/concurrency.md
 msgid "Answering the server's requests (`serve`, `s2c`)"
-msgstr ""
+msgstr "Ответы на запросы сервера (`serve`, `s2c`)"
 
 #: docs/rust/concurrency.md
 msgid "not yet"
-msgstr ""
+msgstr "пока нет"
 
 #: docs/rust/concurrency.md
 msgid "A client serves one request at a time; tasks that talk to the server at once share an `aio::Pool`. `pool_async` opens the first connection, so a server that cannot be reached fails there."
@@ -2507,7 +2507,7 @@ msgstr ""
 
 #: docs/rust/concurrency.md
 msgid "[`crates/kmipkit/examples/async_pool.rs`](1) is a complete program."
-msgstr ""
+msgstr "[`crates/kmipkit/examples/async_pool.rs`](1) — целая программа."
 
 #: docs/rust/concurrency.md
 msgid "Other runtimes, or no `tokio` feature"
@@ -2551,7 +2551,7 @@ msgstr ""
 
 #: docs/rust/server-requests.md
 msgid "Program: [`listener.rs`](1)."
-msgstr ""
+msgstr "Программа: [`listener.rs`](1)."
 
 #: docs/rust/server-requests.md
 msgid "That is what it printed when a peer pushed a key and a notification, and another connected without a certificate. The first peer was the library's own client playing the server: no KMIP server that sends these requests was at hand ([Limits](1))."
