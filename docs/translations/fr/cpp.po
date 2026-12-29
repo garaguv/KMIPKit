@@ -1847,7 +1847,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "Les groupes d'échange de clés à proposer, au format d'OpenSSL (`\"X25519MLKEM768:x25519\"`) ; `Client::tls_details` dit lequel a été convenu ([TLS post-quantique](1))."
 
 #: docs/cpp/settings.md
 msgid "none: nothing is checked"
@@ -2099,7 +2099,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept()`). From 1.2.0 on."
-msgstr ""
+msgstr "Le TLS le plus ancien accepté de celui qui se connecte. Avec `TlsVersion::Tls1_3`, celui qui ne propose que TLS 1.2 échoue à la négociation (`TlsError` d'`accept()`). À partir de la 1.2.0."
 
 #: docs/cpp/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener::bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."

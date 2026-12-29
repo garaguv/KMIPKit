@@ -2595,7 +2595,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "Negative (`TimeSpan.FromSeconds(-1)`)"
-msgstr ""
+msgstr "Négative (`TimeSpan.FromSeconds(-1)`)"
 
 #: docs/csharp/settings.md
 msgid "Wait forever (no timeout bound)."
@@ -3023,7 +3023,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientOptions.HeaderFields`), for a call (`Call.HeaderFields`) or for a batch (`Batch.WithHeaderFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "La bibliothèque écrit dans le *Request Header* ce que c'est à elle de savoir : la version, les informations d'identification, le nombre de requêtes. Ces champs-ci, seul le programme peut les dire, pour une connexion (`ClientOptions.HeaderFields`), pour un appel (`Call.HeaderFields`) ou pour un lot (`Batch.WithHeaderFields`) ; c'est le plus proche qui en dit un qui est écouté, champ par champ. À partir de la 1.4.0."
 
 #: docs/csharp/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.ResponseTooLarge`). It is never taken from `ClientOptions.MaxMessageSize`, which is what the library reads. 0 is refused."
@@ -3095,11 +3095,11 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.Tls1_3`, one that offers only TLS 1.2 fails the handshake (`ErrorKind.Tls` from `Accept`). From 1.2.0 on."
-msgstr ""
+msgstr "Le TLS le plus ancien accepté de celui qui se connecte. Avec `TlsVersion.Tls1_3`, celui qui ne propose que TLS 1.2 échoue à la négociation (`ErrorKind.Tls` d'`Accept`). À partir de la 1.2.0."
 
 #: docs/csharp/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `ErrorKind.Configuration` from `Listener.Bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "Les suites de chiffrement TLS 1.2 acceptées et celles de TLS 1.3, chacune dans la syntaxe d'OpenSSL : deux paramètres, comme dans `ClientOptions`. Celui qui n'en partage aucune échoue à la négociation ; une liste qu'OpenSSL n'accepte pas est `ErrorKind.Configuration` de `Listener.Bind`. KMIP Profiles 2.1 (3.1.2) exige `\"AES256-SHA256:AES128-SHA256\"` pour TLS 1.2, ce que la valeur par défaut omet. À partir de la 1.2.0."
 
 #: docs/csharp/settings.md
 msgid "Timeout for `Listener.Accept()`. `TimeSpan.Zero` does not wait: it takes a server that has already connected. Negative waits forever."

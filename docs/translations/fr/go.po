@@ -3087,7 +3087,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "Negative (`-1`)"
-msgstr ""
+msgstr "Négative (`-1`)"
 
 #: docs/go/settings.md
 msgid "Waits forever (for `ExchangeTimeout`, no bound beyond `Timeout`)."
@@ -3235,11 +3235,11 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The newest TLS offered: `TLS12` to see whether a server accepts TLS 1.2."
-msgstr ""
+msgstr "Le TLS le plus récent proposé : `TLS12` pour voir si un serveur accepte TLS 1.2."
 
 #: docs/go/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `Client.TLSDetails` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "Les groupes d'échange de clés à proposer, au format d'OpenSSL (`\"X25519MLKEM768:x25519\"`) ; `Client.TLSDetails` dit lequel a été convenu ([TLS post-quantique](1))."
 
 #: docs/go/settings.md
 msgid "The same lists, in memory. With `CRLFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
@@ -3259,31 +3259,31 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or in hexadecimal (`EnumerationNamesHexadecimal`). Both are always read."
-msgstr ""
+msgstr "En JSON et en XML, si les valeurs d'énumération s'écrivent par leur nom ou en hexadécimal (`EnumerationNamesHexadecimal`). Les deux sont toujours lues."
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a mask is written by the names of its bits (`\"Encrypt\\|Decrypt\"`) or as its number (`MaskNamesNumber`: `12`). Both are always read."
-msgstr ""
+msgstr "En JSON et en XML, si un masque s'écrit par les noms de ses bits (`\"Encrypt\\|Decrypt\"`) ou comme son nombre (`MaskNamesNumber` : `12`). Les deux sont toujours lus."
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether KMIP's tags are written by name or in hexadecimal (`TagNamesHexadecimal`: `\"0x420001\"`)."
-msgstr ""
+msgstr "En JSON et en XML, si les tags de KMIP s'écrivent par leur nom ou en hexadécimal (`TagNamesHexadecimal` : `\"0x420001\"`)."
 
 #: docs/go/settings.md
 msgid "In JSON, whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are JSON numbers or hexadecimal strings (`JSONNumbersHexadecimal`)."
-msgstr ""
+msgstr "En JSON, si les valeurs Integer, Long Integer, Interval, Date-Time Extended et Boolean sont des nombres JSON ou des chaînes hexadécimales (`JSONNumbersHexadecimal`)."
 
 #: docs/go/settings.md
 msgid "In JSON, whether Date-Time values are ISO 8601 text or hexadecimal (`JSONDateTimesHexadecimal`)."
-msgstr ""
+msgstr "En JSON, si les valeurs Date-Time sont du texte ISO 8601 ou de l'hexadécimal (`JSONDateTimesHexadecimal`)."
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a structure says its type (`StructureTypesWritten`)."
-msgstr ""
+msgstr "En JSON et en XML, si une structure dit son type (`StructureTypesWritten`)."
 
 #: docs/go/settings.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XMLNamespaceWritten`)."
-msgstr ""
+msgstr "En XML, si le message est dans `urn:oasis:tc:kmip:xmlns` (`XMLNamespaceWritten`)."
 
 #: docs/go/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReadingStrict` reads only the forms of the KMIP Profiles."
@@ -3303,7 +3303,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a vendor's items are written in hexadecimal or by the product's names (`ExtensionNamesByName`)."
-msgstr ""
+msgstr "En JSON et en XML, si les items d'un fournisseur s'écrivent en hexadécimal ou par les noms du produit (`ExtensionNamesByName`)."
 
 #: docs/go/settings.md
 msgid "Whether a response must be about the object its request named; `IdentifierCheckOff` does not compare ([below](1))."
@@ -3623,7 +3623,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`Options.HeaderFields`), for a call (`CallOptions.HeaderFields`) or for a batch (`Batch.HeaderFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "La bibliothèque écrit dans le *Request Header* ce que c'est à elle de savoir : la version, les informations d'identification, le nombre de requêtes. Ces champs-ci, seul le programme peut les dire, pour une connexion (`Options.HeaderFields`), pour un appel (`CallOptions.HeaderFields`) ou pour un lot (`Batch.HeaderFields`) ; c'est le plus proche qui en dit un qui est écouté, champ par champ. À partir de la 1.4.0."
 
 #: docs/go/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReasonResponseTooLarge`). It is never taken from `Options.MaxMessageSize`, which is what the library reads. 0 is not given."
@@ -3663,7 +3663,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "none: an encrypted key is `StatusConfiguration` from `Listen`"
-msgstr ""
+msgstr "aucune : une clé chiffrée est `StatusConfiguration` de `Listen`"
 
 #: docs/go/settings.md
 msgid "Whether messages arrive as HTTPS `POST` requests, each in the encoding its `Content-Type` says."
@@ -3691,11 +3691,11 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake (`StatusTLS` from `Accept`). From 1.2.0 on."
-msgstr ""
+msgstr "Le TLS le plus ancien accepté de celui qui se connecte. Avec `kmipkit.TLS13`, celui qui ne propose que TLS 1.2 échoue à la négociation (`StatusTLS` d'`Accept`). À partir de la 1.2.0."
 
 #: docs/go/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `Listen`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "Les suites de chiffrement TLS 1.2 acceptées et celles de TLS 1.3, chacune dans la syntaxe d'OpenSSL : deux paramètres, comme dans `Options`. Celui qui n'en partage aucune échoue à la négociation ; une liste qu'OpenSSL n'accepte pas est `StatusConfiguration` de `Listen`. KMIP Profiles 2.1 (3.1.2) exige `\"AES256-SHA256:AES128-SHA256\"` pour TLS 1.2, ce que la valeur par défaut omet. À partir de la 1.2.0."
 
 #: docs/go/settings.md
 msgid "`nil`: the forms of the standard, KMIP's names only"
