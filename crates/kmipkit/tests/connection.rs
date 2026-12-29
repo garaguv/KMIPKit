@@ -340,6 +340,8 @@ fn a_connection_for_each_request_is_closed_after_a_failure() {
         .connection(Connection::PerRequest)
         .connect()
         .unwrap();
+    // The server counts it on its own thread, maybe after the client has connected.
+    servers::wait_for(&connections, 1);
     for connection in 2..=3 {
         let unread = client.create_aes_key(256).send().unwrap_err();
         assert_eq!(unread.kind(), ErrorKind::InvalidResponse, "{unread:?}");

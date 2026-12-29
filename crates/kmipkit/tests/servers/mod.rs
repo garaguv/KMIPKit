@@ -60,11 +60,16 @@ impl Server {
 
     /// Waits until the server has closed `connections` in all.
     pub fn wait_closed(&self, connections: usize) {
-        let started = std::time::Instant::now();
-        while self.closed.load(Ordering::SeqCst) < connections {
-            assert!(started.elapsed().as_secs() < 10, "it closes nothing");
-            thread::sleep(std::time::Duration::from_millis(1));
-        }
+        wait_for(&self.closed, connections);
+    }
+}
+
+/// Waits until the server has counted `many`.
+pub fn wait_for(count: &AtomicUsize, many: usize) {
+    let started = std::time::Instant::now();
+    while count.load(Ordering::SeqCst) < many {
+        assert!(started.elapsed().as_secs() < 10, "it is never {many}");
+        thread::sleep(std::time::Duration::from_millis(1));
     }
 }
 
