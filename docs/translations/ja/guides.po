@@ -12695,7 +12695,7 @@ msgstr "ラベルを持つオブジェクトが *ない* ことは覚えませ�
 
 #: docs/pkcs11.md
 msgid "**For that time, a program may use a key that it should not.** When the name is given to another key (a *Re-key* does it), or the key is revoked or destroyed, the label still finds the old one until the seconds end, and never longer. If the KMS still lets it be used, what is encrypted meanwhile is encrypted with it. So before you destroy a key whose name you gave to another, wait for more than that time, and look for what was encrypted in it. Give a few seconds. To stop a key at once, revoke it: that, the KMS looks at in each use."
-msgstr "**その間、プログラムは、使うべきでない鍵を使うことがあります。** 名前が別の鍵に移ったとき（*Re-key* がそうします）や、鍵が失効または破棄されたとき、その秒数が過ぎるまで、ラベルでは古い鍵が見つかります。それより長く続くことは決してありません。KMS が、まだその鍵の使用を許可していれば、その間に暗号化したものは、その鍵で暗号化されます。そのため、名前を別の鍵に移した鍵を破棄する前に、その時間より長く待ち、その間に暗号化されたものがないかを調べてください。秒数は短くしてください。鍵をすぐに止めるには、失効させます。失効は、使うたびに KMS が確認します。"
+msgstr "**その間、プログラムは、使うべきでない鍵を使うことがあります。** 名前が別の鍵に移ったとき（*Re-key* がそうします）や、鍵が失効または破棄されたとき、その秒数が過ぎるまで、ラベルでは古い鍵が見つかります。それより長く続くことは決してありません。KMS が、まだその鍵の使用を許可していれば、その間に暗号化したものは、その鍵で暗号化されます。そのため、名前を別の鍵に移した鍵を破棄する前に、その時間より長く待ち、その間に暗号化されたものがないかを調べてください。指定するのは数秒にしてください。鍵をすぐに止めるには、失効させます。失効は、使うたびに KMS が確認します。"
 
 #: docs/pkcs11.md
 msgid "The PIN"

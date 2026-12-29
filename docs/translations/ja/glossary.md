@@ -74,6 +74,7 @@
 | argument | 引数 |
 | asynchronous | 非同期 |
 | attacker | 攻撃者 |
+| attestation（KMIP の） | アテステーション |
 | attribute | 属性 |
 | audit | 監査 |
 | authentication tag | 認証タグ |
@@ -103,6 +104,7 @@
 | client | クライアント |
 | clone | クローン |
 | command line | コマンドライン |
+| commitment, key commitment（エンベロープの） | コミットメント、鍵コミットメント |
 | compromise, compromised（*Revoke* の理由） | 危殆化。状態の名前は Compromised |
 | connection | 接続 |
 | context（シールしたデータの） | コンテキスト |
@@ -121,6 +123,7 @@
 | diagnostics | 診断 |
 | directory, folder | ディレクトリ、フォルダー |
 | draft | ドラフト |
+| drift（Terraform、Kubernetes） | ドリフト |
 | drop（Rust の値） | ドロップする |
 | encoding | エンコーディング |
 | encrypt, decrypt | 暗号化する、復号する（「復号化」とは書かない） |
@@ -139,6 +142,7 @@
 | external key store | 外部キーストア（AWS の正式な訳） |
 | extractable | 抽出可能 |
 | failure | 失敗、障害（接続やサーバーの） |
+| fake server（テストの） | 偽のサーバー |
 | feature（ライブラリの、Cargo の） | 機能、feature |
 | field | フィールド |
 | file | ファイル |
@@ -168,6 +172,7 @@
 | key identifier（テープの） | 鍵識別子 |
 | key material | 鍵マテリアル |
 | key, key pair | 鍵、鍵ペア |
+| KMS key（AWS のもの） | KMS キー（AWS の正式な訳）。自分の KMS の鍵は「KMS の鍵」 |
 | known gap | 未対応の事項 |
 | lease | リース |
 | ledger（プローブの） | 台帳 |
@@ -186,6 +191,7 @@
 | migration（アルゴリズムの） | 移行 |
 | mutual TLS | 相互 TLS |
 | nesting | ネスト |
+| not given, left out（設定、引数） | 未指定、指定しない |
 | object | オブジェクト |
 | on, off | 有効、無効 |
 | on the wire | 通信 |
@@ -193,10 +199,12 @@
 | option | オプション |
 | outcome | 結果 |
 | padding | パディング |
+| passed over | 無視される |
 | passphrase, password | パスフレーズ、パスワード |
 | payload | ペイロード |
 | peer | 相手 |
 | perform（サーバーが） | 実行する |
+| player（OASIS のテストケースの） | プレーヤー。動詞は「再生する」 |
 | policy | ポリシー |
 | pool, connection pool | プール、接続プール |
 | post-quantum | 耐量子 |
@@ -230,6 +238,7 @@
 | round trip | 往復 |
 | run（プローブ、検証の） | 実行 |
 | run time | 実行時 |
+| salt | ソルト |
 | sample | サンプル |
 | scheme（署名の） | 方式 |
 | seal, sealed data | シールする、シールしたデータ |
@@ -250,6 +259,8 @@
 | split key, share | 分割鍵、シェア |
 | standards（PCI DSS、ENS） | 規格 |
 | state | 状態 |
+| state（Terraform の） | ステート |
+| statically linked, linked whole | 静的リンクされた |
 | store（ポリシーの） | ストア |
 | straight over TLS | TLS で直接 |
 | stream | ストリーム |
@@ -267,7 +278,9 @@
 | threat model | 脅威モデル |
 | throwaway（証明書） | 使い捨ての |
 | throw, raise（例外） | スローする |
+| thumbprint（JWK の） | 拇印 |
 | timeout | タイムアウト |
+| to come（コマンドラインの表） | 今後 |
 | token | トークン |
 | trace | トレース |
 | transcript（プローブの） | トランスクリプト |
