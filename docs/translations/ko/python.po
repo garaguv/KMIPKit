@@ -4991,7 +4991,7 @@ msgstr ""
 
 #: docs/python/transfer.md
 msgid "`None`: all the client can see"
-msgstr ""
+msgstr "`None`: 클라이언트가 볼 수 있는 모든 것"
 
 #: docs/python/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way, as a pair: its identifier in the source and that in the target"
