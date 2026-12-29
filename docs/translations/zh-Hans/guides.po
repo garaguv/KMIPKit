@@ -598,10 +598,8 @@ msgid "Everything written about KMIPKit, by who reads it. The [README](1) at the
 msgstr "关于 KMIPKit 的全部文档，按读者分类。根目录的 [README](1) 是一分钟版本。同样的页面在网站上也有，带侧边栏和搜索：<https://garaguv.github.io/KMIPKit/>（[网站如何生成](2)）。网站还提供其他九种语言版本：用顶栏的菜单切换（[翻译](3)）。英文是源文本，一切以英文页面为准：目前还没有母语读者审阅过译文。"
 
 #: docs/README.md
-#, fuzzy
-#| msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet. For the pages of a release, open its tag on GitHub (`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`; for crypto-agility, `rust-agility-v1.5.1` and so on; [all of them](1))."
 msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet, with [the files of `docs/changes`](1), which the website shows there too. For the pages of a release, open its tag on GitHub (`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`; for crypto-agility, `rust-agility-v1.5.1` and so on; [all of them](2))."
-msgstr "这些页面描述的是 `main` 分支，它可能领先于最新的发布版本：各包的变更日志在 *Unreleased* 下列出尚未发布的内容。要查看某个发布版本的页面，请在 GitHub 上打开它的标签（`rust-v1.5.1`、`c-v1.5.1`、`java-v1.5.1`、`csharp-v1.5.1`、`cpp-v1.5.1`、`python-v1.5.1`、`bindings/go/v1.5.1`、`node-v1.5.1`、`probe-v1.5.1`、`cli-v1.5.1`；密码敏捷性则是 `rust-agility-v1.5.1` 等；[全部标签](1)）。"
+msgstr "这些页面描述的是 `main` 分支，它可能领先于最新的发布版本：各包的变更日志在 *Unreleased* 下列出尚未发布的内容，[`docs/changes` 中的文件](1)也是如此，网站同样会在那里显示它们。要查看某个发布版本的页面，请在 GitHub 上打开它的标签（`rust-v1.5.1`、`c-v1.5.1`、`java-v1.5.1`、`csharp-v1.5.1`、`cpp-v1.5.1`、`python-v1.5.1`、`bindings/go/v1.5.1`、`node-v1.5.1`、`probe-v1.5.1`、`cli-v1.5.1`；密码敏捷性则是 `rust-agility-v1.5.1` 等；[全部标签](2)）。"
 
 #: docs/README.md
 msgid "The website has the same order: **Introduction**, a guide for each language (with its own introduction, the **basic** tasks, a page for each **operation** and the **advanced** ones), what is advanced and the same in every language, and **others**: the servers tested, evaluating, releases, contributing. Straight to what is yours:"
@@ -3564,10 +3562,8 @@ msgid "A cancelled call told from one that ran out of time: `async_pool_after_a_
 msgstr "区分已取消的调用与超时的调用：`async_pool_after_a_cancel`。"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "A hook that sees, fills or refuses each request: `hook_refuses`, `later_request_refused`, `hook_that_throws`."
 msgid "A hook that sees, fills or refuses each request: `hook_refuses`, `later_request_refused`, `hook_that_throws`, `agility_later_request_refused`."
-msgstr "能查看、填写或拒绝每个请求的钩子：`hook_refuses`、`later_request_refused`、`hook_that_throws`。"
+msgstr "能查看、填写或拒绝每个请求的钩子：`hook_refuses`、`later_request_refused`、`hook_that_throws`、`agility_later_request_refused`。"
 
 #: docs/languages.md
 msgid "A log, and an event for each call and each wait: `trace_that_throws`."
@@ -10118,10 +10114,8 @@ msgid "**Do not lose it.** The values would still open, but nothing would be fou
 msgstr "**不要丢失它。** 丢失后值仍能解封，但在[重新计算](1)所有指纹之前，什么都找不到。"
 
 #: docs/blind-index.md
-#, fuzzy
-#| msgid "**Opening it is one *Decrypt*** for each column, when the program starts. After that a fingerprint is computed in memory, in microseconds, and the KMS is not asked. If the KMS key is revoked, a program that is running goes on finding rows, though it opens none; one that starts does not."
 msgid "**Opening it is one *Decrypt*** for each column, when the program starts (none if the envelope has the data key [in its cache](1)). After that a fingerprint is computed in memory, in microseconds, and the KMS is not asked. If the KMS key is revoked, a program that is running goes on finding rows, though it opens none; one that starts does not."
-msgstr "**解封它是一次 *Decrypt***，每列一次，在程序启动时进行。之后，指纹在内存中计算，只需几微秒，不询问 KMS。如果 KMS 密钥已吊销，正在运行的程序仍能找到行，尽管无法解封任何内容；新启动的程序则不能。"
+msgstr "**解封它是一次 *Decrypt***，每列一次，在程序启动时进行（如果信封的[缓存中](1)已有该数据密钥，则一次也不需要）。之后，指纹在内存中计算，只需几微秒，不询问 KMS。如果 KMS 密钥已吊销，正在运行的程序仍能找到行，尽管无法解封任何内容；新启动的程序则不能。"
 
 #: docs/blind-index.md
 msgid "**When the KMS key is rotated**, [`rewrap`](1) the sealed key as any other sealed value. The fingerprints stay as they are."
@@ -10808,10 +10802,8 @@ msgid "How many more times it is tried when the connection cannot be opened or i
 msgstr "无法打开连接或连接丢失时再尝试多少次，分别在 1 秒、2 秒、4 秒……之后，每次绝不超过 30 秒；或以 SECONDS 作为第一次等待的时间（`5,0`：不等待）。可能已经更改了内容的请求不会发送两次。默认：一次，并且只针对原本已打开的连接；`0`：从不。自 1.6.0 起。"
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal without echo (on Windows the prompt echoes it: use the variable or the file there). Without a terminal and without those, no password is sent. If `--server NAME` names a server of the configuration file that has its own `password-file`, a `KMIP_PASSWORD` may be that of another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the *Device* password, and for a `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins."
 msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal without echo, and not asked if the terminal cannot stop the echo (on Windows the prompt echoes it: use the variable or the file there). Without a terminal and without those, no password is sent. If `--server NAME` names a server of the configuration file that has its own `password-file`, a `KMIP_PASSWORD` or a `KMIP_PASSWORD_FILE` may be that of another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the *Device* password, and for a `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins."
-msgstr "**密码**绝不能作为标志，也绝不能写在配置文件中：机器上的每个用户都能看到标志（`ps`），而配置文件会被复制和共享。它来自 `KMIP_PASSWORD`；否则来自密码文件，该文件必须只有所有者可读（`chmod 600`；否则该工具会拒绝它）；再否则在终端上询问，不回显（在 Windows 上，提示时会回显：在那里请使用变量或文件）。如果没有终端，也没有前两者，就不发送密码。如果 `--server NAME` 指明了配置文件中具有自己 `password-file` 的服务器，那么 `KMIP_PASSWORD` 可能是另一台服务器的，因此两者都有时，命令会停止，两个都不发送（自 1.6.0 起；对于 *Device* 密码，以及 `KMIP_CREDENTIAL_FILE` 与具有自己 `credential-file` 的服务器，也是如此）。请取消设置该变量，或用 `KMIP_SERVER` 指明服务器：这时变量优先。"
+msgstr "**密码**绝不能作为标志，也绝不能写在配置文件中：机器上的每个用户都能看到标志（`ps`），而配置文件会被复制和共享。它来自 `KMIP_PASSWORD`；否则来自密码文件，该文件必须只有所有者可读（`chmod 600`；否则该工具会拒绝它）；再否则在终端上询问，不回显；如果终端无法关闭回显，则不询问（在 Windows 上，提示时会回显：在那里请使用变量或文件）。如果没有终端，也没有前两者，就不发送密码。如果 `--server NAME` 指明了配置文件中具有自己 `password-file` 的服务器，那么 `KMIP_PASSWORD` 或 `KMIP_PASSWORD_FILE` 可能是另一台服务器的，因此两者都有时，命令会停止，两个都不发送（自 1.6.0 起；对于 *Device* 密码，以及 `KMIP_CREDENTIAL_FILE` 与具有自己 `credential-file` 的服务器，也是如此）。请取消设置该变量，或用 `KMIP_SERVER` 指明服务器：这时变量优先。"
 
 #: docs/cli.md
 msgid "The other three secrets are the same, but nobody asks for them on the terminal: `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files."
@@ -11010,24 +11002,20 @@ msgid "From 1.6.0 on, a command whose operand is `ID|-` is done for each line of
 msgstr "自 1.6.0 起，操作数为 `ID|-` 的命令在给出 `-` 时，会通过一个连接对标准输入的每一行执行："
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "One that fails does not stop the others: the output says why, and the exit status is 1. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`."
 msgid "Each line is an identifier as it is, its spaces too; an empty one is nothing. One that fails, or that is wrong, does not stop the others: the output says why, and the exit status is 1, whatever its place. It is 2 only if every one is wrong usage: nothing was done. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`, or `--dry-run`."
-msgstr "其中一个失败不会使其他的停止：输出会说明原因，退出状态为 1。如果服务器不再响应，其余的不再尝试，并会说明这一点。需要输入 `yes` 确认的命令在这种情况下无法询问：必须加 `--yes`。"
+msgstr "每行是一个标识符，按原样使用，包括其中的空格；空行会忽略。其中一个失败或有错误，不会使其他的停止：输出会说明原因，无论它在什么位置，退出状态都为 1。只有当每一个都是用法错误时才为 2：这时什么都没有执行。如果服务器不再响应，其余的不再尝试，并会说明这一点。需要输入 `yes` 确认的命令在这种情况下无法询问：必须加 `--yes` 或 `--dry-run`。"
 
 #: docs/cli.md
 msgid "An object whose identifier is `-` is named in the same way: `echo - | kmipkit key show -`. Where the operand is `FILE|-`, `-` is the standard input too, and a file called `-` is `./-`. Until 1.5, `-` was for the commands of keys an identifier, and for `key import` a file."
-msgstr ""
+msgstr "标识符为 `-` 的对象也用同样的方式指明：`echo - | kmipkit key show -`。在操作数为 `FILE|-` 的地方，`-` 也是标准输入，而名为 `-` 的文件写作 `./-`。在 1.5 及之前，`-` 对于密钥的各命令是标识符，对于 `key import` 是文件。"
 
 #: docs/cli.md
 msgid "Trying it first: `--dry-run`"
 msgstr "先试一试：`--dry-run`"
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "A command that changes something has `--dry-run` (from 1.6.0 on; before, only `transfer` and `policy rotate`, which say what they would do with each key). It does what it does until the first request that would change the server. That one is shown, without its secrets, and not sent. The exit status is 0. What the policies of `--policy` refuse is refused here too."
 msgid "A command that changes something has `--dry-run` (from 1.6.0 on; before, only `transfer` and `policy rotate`, which say what they would do with each key). It does what it does until the first request that would change the server. That one is shown, without its secrets, and not sent. The exit status is 0. What the policies of `--policy` refuse is refused here too, and so is what fails before that request. With [identifiers from the standard input](1), it is so for each."
-msgstr "会更改内容的命令都有 `--dry-run`（自 1.6.0 起；之前只有 `transfer` 和 `policy rotate`，它们会说明将对每个密钥做什么）。它照常执行，直到第一个会更改服务器的请求为止。该请求会显示出来，不含其中的机密信息，并且不发送。退出状态为 0。`--policy` 的策略所拒绝的内容，在这里同样会遭到拒绝。"
+msgstr "会更改内容的命令都有 `--dry-run`（自 1.6.0 起；之前只有 `transfer` 和 `policy rotate`，它们会说明将对每个密钥做什么）。它照常执行，直到第一个会更改服务器的请求为止。该请求会显示出来，不含其中的机密信息，并且不发送。退出状态为 0。`--policy` 的策略所拒绝的内容，在这里同样会遭到拒绝；在该请求之前就会失败的内容，在这里也同样会失败。使用[来自标准输入的标识符](1)时，对每一个都是如此。"
 
 #: docs/cli.md
 msgid "It does not say what the server would answer. A command that needs that answer to go on, as one that creates a key and then activates it, shows only its first request."
@@ -11114,10 +11102,8 @@ msgid "Done. (`run`: once the program runs, the status is the program's.)"
 msgstr "完成。（`run`：程序运行之后，状态就是该程序的状态。）"
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon; in `policy migrate`, a key not migrated). Or `not confirmed`."
 msgid "It failed: the server refused, the connection, a file, the standard output unless its reader went away (`\\| head`) (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon; in `policy migrate`, a key not migrated; in it and in `policy rotate`, a list of keys that is not complete). Or `not confirmed`."
-msgstr "失败：服务器拒绝、连接、文件（在 `rewrap-all` 中，至少一个文件；在 `transfer` 中，有对象未转移；在 `certificate expiring` 中，没有即将到期的证书，但有证书无法读取；在 `policy migrate` 中，有密钥未迁移）。或 `not confirmed`。"
+msgstr "失败：服务器拒绝、连接、文件、标准输出（除非是其读取方已离开，例如 `\\| head`）（在 `rewrap-all` 中，至少一个文件；在 `transfer` 中，有对象未转移；在 `certificate expiring` 中，没有即将到期的证书，但有证书无法读取；在 `policy migrate` 中，有密钥未迁移；在它和 `policy rotate` 中，密钥列表不完整）。或 `not confirmed`。"
 
 #: docs/cli.md
 msgid "The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done."
@@ -11225,21 +11211,19 @@ msgstr "**文件只有所有者可读**：含有机密的内容写入 `--out`，
 
 #: docs/cli.md
 msgid "**Nothing is left half written**: a file or a folder is there whole, or not at all. The table of `transfer`, the one file that is written over, is replaced once the new one is whole."
-msgstr ""
+msgstr "**绝不会留下只写了一半的内容**：文件或文件夹要么完整存在，要么完全不存在。`transfer` 的表是唯一会覆盖写入的文件，它在新表完整之后才会替换。"
 
 #: docs/cli.md
 msgid "**A list that may lack an object is not taken for all of them**: what looks for an object by its name, for the key of a tape or for the policies of a server asks for every page, and is an error if the server has more than it gives, or if that is not known."
-msgstr ""
+msgstr "**可能缺少对象的列表不会当作全部对象**：按名称查找对象、查找磁带的密钥或查找服务器的策略时，会请求每一页；如果服务器有的比它给出的多，或无法知道是否如此，则为错误。"
 
 #: docs/cli.md
 msgid "**No password on the command line or in the configuration file** ([above](1))."
 msgstr "**命令行和配置文件中没有密码**（[见上文](1)）。"
 
 #: docs/cli.md
-#, fuzzy
-#| msgid "**What a server or a file says stays on its line**: an identifier, a name, an error or what is wrong in a policy, with a line break, is shown with `\\n` in its place, and other control characters are escaped too. A hint that is a command to paste has the identifier in it only if it is of letters, digits and `-_.:`; if not, it says `ID` (from 1.6.0 on, in every command). With `--json` each text is whole."
 msgid "**What a server or a file says stays on its line**: an identifier, a name, an error or what is wrong in a policy, with a line break, is shown with `\\n` in its place; a tab, any other control character and the line separators of Unicode are escaped too. A hint that is a command to paste has the identifier in it only if it is of letters, digits and `-_.:`; if not, it says `ID` (from 1.6.0 on, in every command). With `--json` each text is whole."
-msgstr "**服务器或文件所说的内容保持在自己的一行**：标识符、名称、错误或策略中的问题如果含有换行，会以 `\\n` 代替显示，其他控制字符也会转义。如果提示是可供粘贴的命令，只有当标识符由字母、数字和 `-_.:` 组成时才含有它；否则写作 `ID`（自 1.6.0 起，适用于每个命令）。使用 `--json` 时，每个文本都是完整的。"
+msgstr "**服务器或文件所说的内容保持在自己的一行**：标识符、名称、错误或策略中的问题如果含有换行，会以 `\\n` 代替显示；制表符、其他任何控制字符和 Unicode 的行分隔符也会转义。如果提示是可供粘贴的命令，只有当标识符由字母、数字和 `-_.:` 组成时才含有它；否则写作 `ID`（自 1.6.0 起，适用于每个命令）。使用 `--json` 时，每个文本都是完整的。"
 
 #: docs/cli.md
 msgid "**What the configuration file says of a server is for its host alone** ([above](1))."
@@ -11310,10 +11294,8 @@ msgid "`{\"ok\": bool, \"settings\": {\"host\": {\"value\", \"from\": \"flag\"/\
 msgstr "`{\"ok\": bool, \"settings\": {\"host\": {\"value\", \"from\": \"flag\"/\"variable\"/\"file\"}, ...}, \"tls\": {\"version\", \"cipher_suite\", \"group\"} (from 1.5.0 on), \"server\": (as info), \"error\": {\"kind\", \"message\", \"hint\"}}`；使用 `--offline` 时，`tls` 和 `server` 为 null"
 
 #: docs/cli/server.md
-#, fuzzy
-#| msgid "`{\"versions\": [\"2.1\", ...], \"version\": \"2.1\", \"vendor\", \"server_name\", \"product_name\", \"server_version\", \"operations\": [...], \"object_types\": [...], \"profile\": \"Cosmian KMS 5.30.0\" or null, \"profile_exact\": bool, \"all\": with `--all`, an object with each thing said, by its name in KMIP (a list if it is said several times), \"not_answered\": with `--all`, the functions of *Query* without an answer}`; the last two, from 1.6.0 on, null without `--all`"
 msgid "``{\"versions\": [\"2.1\", ...], \"version\": \"2.1\", \"vendor\", \"server_name\", \"product_name\", \"server_version\", \"operations\": [...], \"object_types\": [...], \"profile\": \"Cosmian KMS 5.30.0\" or null, \"profile_exact\": bool, \"all\": with `--all`, an object with each thing said, by its name in KMIP (a list if it is said several times), \"not_answered\": with `--all`, the functions of Query without an answer}``; the last two, from 1.6.0 on, null without `--all`"
-msgstr "`{\"versions\": [\"2.1\", ...], \"version\": \"2.1\", \"vendor\", \"server_name\", \"product_name\", \"server_version\", \"operations\": [...], \"object_types\": [...], \"profile\": \"Cosmian KMS 5.30.0\" or null, \"profile_exact\": bool, \"all\": with `--all`, an object with each thing said, by its name in KMIP (a list if it is said several times), \"not_answered\": with `--all`, the functions of *Query* without an answer}`；最后两项自 1.6.0 起，没有 `--all` 时为 null"
+msgstr "``{\"versions\": [\"2.1\", ...], \"version\": \"2.1\", \"vendor\", \"server_name\", \"product_name\", \"server_version\", \"operations\": [...], \"object_types\": [...], \"profile\": \"Cosmian KMS 5.30.0\" or null, \"profile_exact\": bool, \"all\": with `--all`, an object with each thing said, by its name in KMIP (a list if it is said several times), \"not_answered\": with `--all`, the functions of Query without an answer}``；最后两项自 1.6.0 起，没有 `--all` 时为 null"
 
 #: docs/cli/server.md
 msgid "`{\"in_use\", \"openssl_version\", \"fips_by_default\", \"provider_loaded\", \"provider_name\", \"provider_version\"}`; the last two null when it is not loaded"
@@ -11592,10 +11574,8 @@ msgid "`--transport` and `--kmip-version` say the only ones to measure; without 
 msgstr "`--transport` 和 `--kmip-version` 指定只实测哪些；没有它们时会尝试全部。`--port` 是 `--transport` 的端口：基于 TLS 的 KMIP 的端口，或 HTTPS 的端口。如果服务器两者都有，另一个放在 `--` 之后：`-- --https-port 9998`。"
 
 #: docs/cli/profile.md
-#, fuzzy
-#| msgid "What goes after `--` cannot have `--host`: the password and the certificates are for the server of the connection."
 msgid "What goes after `--` cannot have `--host`: the password and the certificates are for the server of the connection. Nor `--password`, `--device-password` or `--pkcs12-password`: a password is never an option, and `--password-file` and the others before `--` name the file that has it."
-msgstr "`--` 之后的内容不能有 `--host`：密码和证书是用于该连接的服务器的。"
+msgstr "`--` 之后的内容不能有 `--host`：密码和证书是用于该连接的服务器的。也不能有 `--password`、`--device-password` 或 `--pkcs12-password`：密码绝不是选项，由 `--` 之前的 `--password-file` 等选项指明含有密码的文件。"
 
 #: docs/cli/profile.md
 msgid "`--profile`, `--setting` and `--retry` mean nothing here: it measures what they would say."
@@ -11650,10 +11630,8 @@ msgid "Its *Object Group*, which KMIP 3.0 does not have: with that version it is
 msgstr "它的 *Object Group*，KMIP 3.0 没有它：使用该版本时为错误"
 
 #: docs/cli/objects.md
-#, fuzzy
-#| msgid "From 1.6.0 on. Any other attribute, as many times as needed, [written so](1). Of a pair, it is of both keys. One that the command gives by itself, such as the usage, is the one given here"
 msgid "From 1.6.0 on. Any other attribute, as many times as needed, [written so](1). Of a pair, it is of both keys. One that the command gives by itself, such as the algorithm, the length or the usage, is the one given here; both here and with its own option is wrong usage"
-msgstr "自 1.6.0 起。其他任何属性，可以给出任意多次，[写法如此](1)。对于密钥对，它用于两个密钥。如果命令自身也会给出该属性，例如用途，则以此处所给的为准"
+msgstr "自 1.6.0 起。其他任何属性，可以给出任意多次，[写法如此](1)。对于密钥对，它用于两个密钥。如果命令自身也会给出该属性，例如算法、长度或用途，则以此处所给的为准；既在此处给出，又用它自己的选项给出，为用法错误"
 
 #: docs/cli/objects.md
 msgid "Makes it *Active*"
@@ -11661,7 +11639,7 @@ msgstr "使其成为 *Active*"
 
 #: docs/cli/objects.md
 msgid "With `--policy`: the key is the one the policy's recipe says, named `--name`. The recipe says all the rest, so `--algorithm`, `--length`, `--usage`, `--group` and `--attribute` do not go with it"
-msgstr ""
+msgstr "与 `--policy` 一起使用：密钥就是策略的配方所说的那种，名称为 `--name`。其余的一切都由配方说明，因此 `--algorithm`、`--length`、`--usage`、`--group` 和 `--attribute` 不能与它一起使用"
 
 #: docs/cli/objects.md
 msgid "Shows the request and does not send it"
@@ -11696,10 +11674,8 @@ msgid "Without `--wrapped-with`, a private key, a symmetric one or a secret is i
 msgstr "没有 `--wrapped-with` 时，私钥、对称密钥或机密在文件中为明文形式：读取该文件的人就得到了密钥，服务器也不再知道由谁使用它。"
 
 #: docs/cli/objects.md
-#, fuzzy
-#| msgid "What comes back is looked at before it is written: a server that was asked to wrap a key and gives it in clear, or says that it did it with another key, is an error, and there is no file."
 msgid "What comes back is looked at before it is written: a server that was asked to wrap a key and gives it in clear, or says that it did it with another key or in another way, is an error, and so is a key in another format than that of `--key-format`. There is no file then."
-msgstr "在写入之前会检查所返回的内容：如果要求服务器包装密钥，而它给出明文形式的密钥，或说明用另一个密钥进行了包装，则为错误，并且不会有文件。"
+msgstr "在写入之前会检查所返回的内容：如果要求服务器包装密钥，而它给出明文形式的密钥，或说明用另一个密钥或另一种方式进行了包装，则为错误；密钥的格式与 `--key-format` 的不同，也为错误。这时不会有文件。"
 
 #: docs/cli/objects.md
 msgid "From 1.3.0 on. Takes a key to a cloud (*bring your own key*): the server wraps it with the public key the cloud gave, and the program writes the file that the cloud's own command line imports. The key is never in clear here. [Its page](1) has the commands of AWS, Azure and Google before and after, and what the server has to support."
@@ -11831,7 +11807,7 @@ msgstr "最多 N 个（默认 100），并略去前 N 个"
 
 #: docs/cli/key.md
 msgid "Only the identifiers, one in each line, without asking for the attributes of each. If one is not a line of text (it is empty, or has a line break, a tab or another control character) it is an error: `--json` gives them all"
-msgstr ""
+msgstr "只给出标识符，每行一个，不请求每个对象的属性。如果某个标识符不是一行文本（为空，或含有换行、制表符或其他控制字符），则为错误：`--json` 会给出全部标识符"
 
 #: docs/cli/key.md
 msgid "What is given is asked of the server, all at once: an object is listed if it has all of it."
@@ -12050,10 +12026,8 @@ msgid "They are objects as the others: [`kmipkit key list`](1) finds them, `key 
 msgstr "它们与其他对象一样：[`kmipkit key list`](1) 可以找到它们，`key show`、`key revoke` 和 `key destroy` 也适用于它们，[`kmipkit key export`](2) 给出它们的字节。创建内容的命令都有 `--dry-run`，它显示请求但不发送；有 `--attribute NAME=VALUE`，[可以给出任意多次](3)；并且除密钥的份额之外，还有 `--name NAME`，即其 *Name*，以及 `--activate`：所创建的对象处于 *Pre-Active* 状态。"
 
 #: docs/cli/stored.md
-#, fuzzy
-#| msgid "The server makes a secret by itself, of random bytes (*Create*, of a *Secret Data*): a seed, or a password that no person chose. `--length BITS` is its length, 256 if it is not given. Its usage is *Derive Key*, unless `--attribute` says another."
 msgid "The server makes a secret by itself, of random bytes (*Create*, of a *Secret Data*): a seed, or a password that no person chose. `--length BITS` is its length, 256 if it is not given. Its usage is *Derive Key*, unless `--attribute` says another; the length may be said there too, but not in both."
-msgstr "服务器自行用随机字节创建一个机密（*Create*，*Secret Data*）：种子，或没有人挑选过的密码。`--length BITS` 是它的长度，没有给出时为 256。它的用途是 *Derive Key*，除非用 `--attribute` 指定另一种。"
+msgstr "服务器自行用随机字节创建一个机密（*Create*，*Secret Data*）：种子，或没有人挑选过的密码。`--length BITS` 是它的长度，没有给出时为 256。它的用途是 *Derive Key*，除非用 `--attribute` 指定另一种；长度也可以在那里指定，但不能两处都指定。"
 
 #: docs/cli/stored.md
 msgid "Keeps in the server the password or the seed of a file, or of the standard input if it is `-` (*Register*). `--type` says which it is: `password`, the default, or `seed`. It is kept byte for byte: a line end at the end of the file is of the secret too, so write it without one. The secret is never an argument of the command, which others could see in the list of processes."
@@ -12064,10 +12038,8 @@ msgid "[`kmipkit run`](1) then gives it to a program without a file."
 msgstr "之后 [`kmipkit run`](1) 可以把它交给程序，而不使用文件。"
 
 #: docs/cli/stored.md
-#, fuzzy
-#| msgid "Keeps any other file in the server, which does not look into it (*Register*, of an *Opaque Object*): a license, a keystore, a configuration with secrets. `--type NUMBER` is its *Opaque Data Type*: KMIP defines none, and each program chooses one from `0x80000000` on. The default is `0x80000001`. A server has a limit for the size of a message, and it is not the place for large files: for those, [`kmipkit encrypt`](1)."
 msgid "Keeps any other file in the server, which does not look into it (*Register*, of an *Opaque Object*): a license, a keystore, a configuration with secrets. `--type NUMBER` is its *Opaque Data Type*: KMIP defines none, and each program chooses one from `0x80000000` on. The default is `0x80123456`; `0x80000001` is that of the [policies](1) of KMIPKit. A server has a limit for the size of a message, and it is not the place for large files: for those, [`kmipkit encrypt`](2)."
-msgstr "在服务器中保存其他任何文件，服务器不查看其内容（*Register*，*Opaque Object*）：许可证、密钥库、含有机密的配置。`--type NUMBER` 是它的 *Opaque Data Type*：KMIP 没有定义任何类型，由每个程序从 `0x80000000` 起选择一个。默认为 `0x80000001`。服务器对消息的大小有限制，它不是存放大文件的地方：对于大文件，请使用 [`kmipkit encrypt`](1)。"
+msgstr "在服务器中保存其他任何文件，服务器不查看其内容（*Register*，*Opaque Object*）：许可证、密钥库、含有机密的配置。`--type NUMBER` 是它的 *Opaque Data Type*：KMIP 没有定义任何类型，由每个程序从 `0x80000000` 起选择一个。默认为 `0x80123456`；`0x80000001` 是 KMIPKit 的[策略](1)所用的类型。服务器对消息的大小有限制，它不是存放大文件的地方：对于大文件，请使用 [`kmipkit encrypt`](2)。"
 
 #: docs/cli/stored.md
 msgid "The server splits a key in parts, each an object of its own (*Create Split Key*): with as many as the threshold the key is had again, and with fewer nothing is known of it. With `split-key create ID`, a key it has; without an identifier, a new one, AES 256 unless `--algorithm` and `--length` say another."
@@ -12115,7 +12087,7 @@ msgstr "服务器用这另一个密钥包装对象的密钥，恢复它的人需
 
 #: docs/cli/stored.md
 msgid "How: as in [`key export`](1). If the server says that it did it in another way, there is no file"
-msgstr ""
+msgstr "方式：与 [`key export`](1) 相同。如果服务器说明它用了另一种方式，则不会有文件"
 
 #: docs/cli/stored.md
 msgid "The encoding of the file. `ttlv` if it is not given"
@@ -12150,10 +12122,8 @@ msgid "Show the request and do not send it"
 msgstr "显示请求但不发送"
 
 #: docs/cli/stored.md
-#, fuzzy
-#| msgid "Without `--replace`, an object that is there is not touched: the server refuses. A key that is wrapped in the file, the server unwraps with the other one before it keeps it. An attribute that the version of KMIP of the server does not have is left out: it is told, and the exit status is 3."
 msgid "Without `--replace`, whatever the file says, an object that is there is not touched: the server refuses. A key that is wrapped in the file, the server unwraps with the other one before it keeps it. An attribute that the version of KMIP of the server does not have is left out: it is told, and the exit status is 3."
-msgstr "没有 `--replace` 时，不会触及已存在的对象：服务器会拒绝。对于在文件中已包装的密钥，服务器会在保存之前用另一个密钥解包它。服务器的 KMIP 版本所没有的属性会略去：会说明这一点，退出状态为 3。"
+msgstr "没有 `--replace` 时，无论文件怎么说，都不会触及已存在的对象：服务器会拒绝。对于在文件中已包装的密钥，服务器会在保存之前用另一个密钥解包它。服务器的 KMIP 版本所没有的属性会略去：会说明这一点，退出状态为 3。"
 
 #: docs/cli/stored.md
 msgid "`--replace` cannot be undone: the object that the server had with that identifier is lost, and with it what only that key could open, if it was another. Make a backup of it before."
@@ -12372,10 +12342,8 @@ msgid "[In parts](1)"
 msgstr "[分段](1)"
 
 #: docs/cli/crypto.md
-#, fuzzy
-#| msgid "**Keep the IV and the tag** with the file: neither is secret, and without them the data are not decrypted."
 msgid "**Keep the IV and the tag** with the file: neither is secret, and without them the data are not decrypted. If the mode has a tag and the server gives none, or a shorter one than was asked for, it is an error and there is no file."
-msgstr "**请保存好 IV 和认证标签**，与文件放在一起：两者都不是机密，而没有它们就无法解密数据。"
+msgstr "**请保存好 IV 和认证标签**，与文件放在一起：两者都不是机密，而没有它们就无法解密数据。如果该模式有认证标签，而服务器没有给出，或给出的比所要求的短，则为错误，并且不会有文件。"
 
 #: docs/cli/crypto.md
 msgid "**Never give the same `--iv` twice with a key** in GCM, CCM or CTR: whoever has the two results learns about the data of both. Let the server make it."
@@ -12614,10 +12582,8 @@ msgid "The end of a line is not of the value. The rest is, and equal values have
 msgstr "行尾不属于值。其余内容都属于值，并且相等的值必须是[相同的字节](1)：不能多出空格，大小写也要与程序所用的相同。"
 
 #: docs/cli/tokens.md
-#, fuzzy
-#| msgid "`{\"id\", \"algorithm\", \"kid\", \"file\", \"token\": only with `--show`}`; null where there is none"
 msgid "``{\"id\", \"algorithm\", \"kid\", \"file\", \"token\": only with `--show`}``; null where there is none"
-msgstr "`{\"id\", \"algorithm\", \"kid\", \"file\", \"token\": only with `--show`}`；没有内容时为 null"
+msgstr "``{\"id\", \"algorithm\", \"kid\", \"file\", \"token\": only with `--show`}``；没有内容时为 null"
 
 #: docs/cli/tokens.md
 msgid "The JWK Set itself, `{\"keys\": [...]}`, with `--json` or without"
@@ -12684,10 +12650,8 @@ msgid "The identifier of the key of a tape, by the KAD that was read from it."
 msgstr "磁带密钥的标识符，按从磁带读取的 KAD 查找。"
 
 #: docs/cli/tape.md
-#, fuzzy
-#| msgid "The exit status is 0 only if there is one key. It is 3 if there is none, or if there are several, which are all listed: then a person has to say which is of the tape. An archived key is not found ([`key list --archived`](1))."
 msgid "The exit status is 0 only if there is one key. It is 3 if there is none, or if there are several, which are all listed: then a person has to say which is of the tape. It is 1 if the server may have another that it does not give. An archived key is not found ([`key list --archived`](1))."
-msgstr "只有当恰好有一个密钥时，退出状态才为 0。如果没有，或有多个（会全部列出），则为 3：这时必须由人说明哪一个属于该磁带。不会找到已归档的密钥（[`key list --archived`](1)）。"
+msgstr "只有当恰好有一个密钥时，退出状态才为 0。如果没有，或有多个（会全部列出），则为 3：这时必须由人说明哪一个属于该磁带。如果服务器可能还有另一个没有给出的密钥，则为 1。不会找到已归档的密钥（[`key list --archived`](1)）。"
 
 #: docs/cli/tape.md
 msgid "It does not take the barcode, and the profile forbids to look for the key of a tape by it: a cartridge that is written again has the same barcode and another key."
@@ -12750,10 +12714,8 @@ msgid "Uses each key once in both servers"
 msgstr "在两台服务器中各使用每个密钥一次"
 
 #: docs/cli/transfer.md
-#, fuzzy
-#| msgid "The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not. `--dry-run` does not write it"
 msgid "The old and new identifiers, as CSV. A table of an earlier run is replaced, once the new one is whole; another file is not, nor that of `--journal`. `--dry-run` does not write it"
-msgstr "新旧标识符，CSV 格式。之前运行写出的表会被覆盖；其他文件不会。`--dry-run` 不会写出它"
+msgstr "新旧标识符，CSV 格式。之前运行写出的表会在新表完整之后替换；其他文件不会，`--journal` 的文件也不会。`--dry-run` 不会写出它"
 
 #: docs/cli/transfer.md
 msgid "The exit status is 1 if an object was not moved, or is not the same in both, or if it stopped before the end; the report is printed all the same. Run it again to go on: after a connection that was lost it goes on where it was; a source that gave a key in clear, or that does not list all of its objects, stops it again until that is mended."
@@ -12773,7 +12735,7 @@ msgstr "服务器中有什么，以及[密码敏捷性](1)的策略对它们的�
 
 #: docs/cli/policy.md
 msgid "What a command sends follows the policies of its `PATH`, and those of `--policy` too if it is given: from 1.6.0 on, also the requests of `policy check`, `inventory` and `rotate`."
-msgstr ""
+msgstr "命令所发送的内容遵循其 `PATH` 的策略，给出了 `--policy` 时也遵循它的策略：自 1.6.0 起，`policy check`、`inventory` 和 `rotate` 的请求也是如此。"
 
 #: docs/cli/policy.md
 msgid "From 1.6.0 on: `policy sign`, `verify`, `fetch`, `migrate`, `sign-dual` and `verify-dual`."
@@ -12872,16 +12834,12 @@ msgid "The longest that reading them all may take. Default: 3600"
 msgstr "读取全部策略最多可以用的时间。默认：3600"
 
 #: docs/cli/policy.md
-#, fuzzy
-#| msgid "It reads 1024 objects at most, and 16 MiB of policies: more is an error."
 msgid "It reads 1024 objects at most, and 16 MiB of policies: more is an error. So is a server that has more objects than it gives, or of which that is not known, and two policies of the same name to write."
-msgstr "它最多读取 1024 个对象和 16 MiB 的策略：超过为错误。"
+msgstr "它最多读取 1024 个对象和 16 MiB 的策略：超过为错误。服务器有的对象比它给出的多，或无法知道是否如此，也为错误；要写入的策略中有两个同名，也为错误。"
 
 #: docs/cli/policy.md
-#, fuzzy
-#| msgid "If one is not good, nothing is written and the exit status is 3: a part of the policies would let through what the others refuse."
 msgid "If one is not good, nothing is written and the exit status is 3: a part of the policies would let through what the others refuse. The folder is there once it has them all. Of an object that is no policy it says the line, and not what is there: it may be a secret of another program."
-msgstr "如果有一个无效，则什么也不写入，退出状态为 3：只有一部分策略时，会放行其余策略所拒绝的内容。"
+msgstr "如果有一个无效，则什么也不写入，退出状态为 3：只有一部分策略时，会放行其余策略所拒绝的内容。文件夹在含有全部策略之后才会出现。对于不是策略的对象，只说明是哪一行，不说明那里的内容：它可能是另一个程序的机密。"
 
 #: docs/cli/policy.md
 msgid "Whether the KMS can make what each recipe of the policies asks ([Can the KMS do it](1)): `yes`, `no` or `unknown`, with why. Exit status 3 when one is not `yes`."
@@ -12900,10 +12858,8 @@ msgid "With `--format cbom`, `--certificates` puts the certificates of the serve
 msgstr "使用 `--format cbom` 时，`--certificates` 把服务器的证书也放入 CBOM（[对每个证书说明什么](1)）；自 1.4.0 起。与其他格式一起使用属于用法错误。不使用策略时，对应的命令是 [`kmipkit inventory`](2)。"
 
 #: docs/cli/policy.md
-#, fuzzy
-#| msgid "Rotates, by its recipe, every key that is due (its recipe's `rotate_every` has passed). It says which first and asks; `--dry-run` only says. `--time-limit` is for finding them, as [`inventory`](1), and not for rotating them."
 msgid "Rotates, by its recipe, every key that is due (its recipe's `rotate_every` has passed). It says which first and asks; `--dry-run` only says. `--time-limit` is for finding them, as [`inventory`](1), and not for rotating them. If the server does not give all its keys, those it gives are rotated, it says so, and the exit status is 1 (from 1.6.0 on)."
-msgstr "按配方轮换每个到期的密钥（已超过其配方的 `rotate_every`）。它先说明是哪些并询问；`--dry-run` 只说明。`--time-limit` 用于查找它们，与 [`inventory`](1) 相同，不用于轮换它们。"
+msgstr "按配方轮换每个到期的密钥（已超过其配方的 `rotate_every`）。它先说明是哪些并询问；`--dry-run` 只说明。`--time-limit` 用于查找它们，与 [`inventory`](1) 相同，不用于轮换它们。如果服务器没有给出其全部密钥，则轮换它给出的那些，说明这一点，并且退出状态为 1（自 1.6.0 起）。"
 
 #: docs/cli/policy.md
 msgid "**It may touch many keys.** Look at `--dry-run` first. What was encrypted with a key that is replaced needs that key: do not destroy it."
@@ -12938,10 +12894,8 @@ msgid "For a moment no key has the name: a program that asks for the key by its 
 msgstr "有一瞬间没有任何密钥具有该名称：按名称请求密钥的程序应再次尝试。"
 
 #: docs/cli/policy.md
-#, fuzzy
-#| msgid "The exit status is 1 if a key was not migrated, or its migration stopped. Run it again: it goes on with the same new key."
 msgid "The exit status is 1 if a key was not migrated, its migration stopped, or the server does not give all its keys. Run it again: it goes on with the same new key."
-msgstr "如果有密钥未迁移，或其迁移已停止，退出状态为 1。请再次运行：它会用同一个新密钥继续。"
+msgstr "如果有密钥未迁移、其迁移已停止，或服务器没有给出其全部密钥，退出状态为 1。请再次运行：它会用同一个新密钥继续。"
 
 #: docs/cli/policy.md
 msgid "A key migrated with a `problem` of another kind has its new name: read what it says."
@@ -13004,10 +12958,8 @@ msgid "`{\"policies\": [...]}`: per policy the report of the crate's `KmsReport:
 msgstr "`{\"policies\": [...]}`：每个策略是该 crate 的 `KmsReport::to_json` 的报告，并带有 `\"policy\"`"
 
 #: docs/cli/policy.md
-#, fuzzy
-#| msgid "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used"
 msgid "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"complete\" (from 1.6.0 on; false: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used"
-msgstr "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`；轮换后带有 `problems` 的密钥，退出状态仍为 **0**：请在使用新密钥之前查看它们"
+msgstr "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"complete\" (from 1.6.0 on; false: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`；轮换后带有 `problems` 的密钥，退出状态仍为 **0**：请在使用新密钥之前查看它们"
 
 #: docs/cli/policy.md
 msgid "`{\"to_migrate\": [{\"id\", \"name\", \"recipe\", \"why\"}], \"complete\", \"migrated\": [{\"name\", \"replaced\", \"id\", \"problems\", \"error\"}]}`; `replaced` and `id` are the old key and the new one, null with an `error`"
@@ -13154,10 +13106,8 @@ msgid "The words are explained in [the commands of the server](1)."
 msgstr "各个词的解释见[服务器的命令](1)。"
 
 #: docs/cli/central.md
-#, fuzzy
-#| msgid "Has the running server ask its programs whether their KMSs can make the keys of a policy, before you publish it ([what they answer](1)). The policy is not applied, and nothing is made. `--cn PATTERN` says which programs, by the Common Name of their certificate, `*` being any text; `--wait SECONDS`, how long to wait for them (30 by default). It asks through the state folder, so whoever runs it has to be able to write there."
 msgid "Has the running server ask its programs whether their KMSs can make the keys of a policy, before you publish it ([what they answer](1)). The policy is not applied, and nothing is made. `--cn PATTERN` says which programs, by the Common Name of their certificate, `*` being any text; `--wait SECONDS`, how long to wait for them (30 by default). It asks through the state folder, so whoever runs it has to be able to write there. With `--trusted`, a policy that none of those keys signed is not asked about."
-msgstr "在你发布策略之前，让正在运行的服务器询问其各程序，它们的 KMS 能否创建该策略的密钥（[它们如何响应](1)）。不会应用该策略，也不会创建任何内容。`--cn PATTERN` 按证书的 Common Name 说明询问哪些程序，`*` 表示任意文本；`--wait SECONDS` 说明等待它们多长时间（默认为 30）。它通过状态文件夹进行询问，因此运行它的人必须能够写入那里。"
+msgstr "在你发布策略之前，让正在运行的服务器询问其各程序，它们的 KMS 能否创建该策略的密钥（[它们如何响应](1)）。不会应用该策略，也不会创建任何内容。`--cn PATTERN` 按证书的 Common Name 说明询问哪些程序，`*` 表示任意文本；`--wait SECONDS` 说明等待它们多长时间（默认为 30）。它通过状态文件夹进行询问，因此运行它的人必须能够写入那里。使用 `--trusted` 时，对于没有由那些受信任密钥中任何一个签名的策略，不会进行询问。"
 
 #: docs/cli/central.md
 msgid "Exit status 3 when a program does not answer, one says *no*, or no program is like the pattern."
@@ -13196,10 +13146,8 @@ msgid "`kmipkit run -- PROGRAM [ARGUMENT...]` runs a program with secrets of the
 msgstr "`kmipkit run -- PROGRAM [ARGUMENT...]` 运行一个程序，其环境中带有 KMS 的机密（自 1.3.0 起）。值为 `kmip@name=NAME` 或 `kmip@ID` 的变量，会得到该对象的值；环境的其余部分原样传递。"
 
 #: docs/cli/run.md
-#, fuzzy
-#| msgid "It reads a *Secret Data*, an *Opaque Object* or a certificate, as text ([what is accepted](1)). If one cannot be read, the program does not run and the exit status is 1. After that, on Linux and macOS, `kmipkit` *becomes* the program: the same process, with its signals and its exit status. On Windows it waits for it and ends with its status. If no variable names a secret, the program runs and the KMS is not asked. Write the `--`: without it, the options of the program are taken for those of `kmipkit`."
 msgid "It reads a *Secret Data*, an *Opaque Object* or a certificate, as text ([what is accepted](1)). If one cannot be read, the program does not run and the exit status is 1. So it is if two objects have the name, or if the server has more with it than it gives, or it is not known that it has not: `kmip@ID` needs no search. After that, on Linux and macOS, `kmipkit` *becomes* the program: the same process, with its signals and its exit status. On Windows it waits for it and ends with its status. If no variable names a secret, the program runs and the KMS is not asked. Write the `--`: without it, the options of the program are taken for those of `kmipkit`."
-msgstr "它把 *Secret Data*、*Opaque Object* 或证书作为文本读取（[接受什么](1)）。如果有一个无法读取，程序不会运行，退出状态为 1。之后，在 Linux 和 macOS 上，`kmipkit` *变成*该程序：同一个进程，使用其信号和退出状态。在 Windows 上，它等待该程序，并以其状态结束。如果没有变量指定机密，程序照常运行，不询问 KMS。请写上 `--`：没有它，程序的选项会被当作 `kmipkit` 的选项。"
+msgstr "它把 *Secret Data*、*Opaque Object* 或证书作为文本读取（[接受什么](1)）。如果有一个无法读取，程序不会运行，退出状态为 1。如果有两个对象具有该名称，或服务器中具有该名称的对象比它给出的多，或无法知道是否没有更多，也是如此；使用 `kmip@ID` 则不需要查找。之后，在 Linux 和 macOS 上，`kmipkit` *变成*该程序：同一个进程，使用其信号和退出状态。在 Windows 上，它等待该程序，并以其状态结束。如果没有变量指定机密，程序照常运行，不询问 KMS。请写上 `--`：没有它，程序的选项会被当作 `kmipkit` 的选项。"
 
 #: docs/cli/run.md
 msgid "**What an environment variable exposes.** It can be read by the same user and by root while the program runs (`/proc/PID/environ`, `ps e`), every process the program starts inherits it, and many tools print it: error pages, crash reports, `env` in a script. It does not change until the program restarts. Prefer that the program reads the secret [itself](1), or a file only it can read (`kmipkit key export ID --out FILE`, for a *Secret Data* or a key; not for an *Opaque Object* or a certificate); use this for a program you cannot change that takes only variables. The variables `KMIP_...` go to the program too: for the password of the connection, use `--password-file`."
@@ -13326,10 +13274,8 @@ msgid "The answer of a *Get*, a *Decrypt* or an *Export* has a key or data: they
 msgstr "*Get*、*Decrypt* 或 *Export* 的响应含有密钥或数据：除非用 `--out` 或 `--show` 要求完整的响应，否则它们显示为 `(32 bytes, hidden)`。对于 *Request Payload*，这两个选项写出的是 *Response Payload*；对于其他情况，是 *Response Message*。"
 
 #: docs/cli/send.md
-#, fuzzy
-#| msgid "If the one operation asked for is refused, it is an error, as in any command. Of several, each says its own result, and the exit status is 1 if one failed."
 msgid "If the one operation asked for is refused, it is an error, as in any command. Of several, each says its own result, and the exit status is 1 if one failed. It is 1 too, with the reason on standard error, if the answer is not one of KMIP, has another number of results than operations were asked for, or a status that KMIP does not have."
-msgstr "如果只请求了一个操作而它遭到拒绝，就是一个错误，与任何命令一样。如果有多个，每个都说明自己的结果，有一个失败时退出状态为 1。"
+msgstr "如果只请求了一个操作而它遭到拒绝，就是一个错误，与任何命令一样。如果有多个，每个都说明自己的结果，有一个失败时退出状态为 1。如果响应不是 KMIP 的响应，结果的数量与所请求操作的数量不同，或含有 KMIP 没有的状态，退出状态也为 1，原因写到标准错误。"
 
 #: docs/cli/send.md
 msgid "**What names an object has another type in KMIP 3.0**: `Identifier` in the place of `TextString`, for the *Unique Identifier* and the links. The file is sent with the types you write, and a server refuses the wrong one (`kmipkit info` says the version of the connection)."
@@ -13344,10 +13290,8 @@ msgid "What asks"
 msgstr "哪些会询问"
 
 #: docs/cli/send.md
-#, fuzzy
-#| msgid "`send` asks before anything but what only reads, uses a key or makes a new object. So it asks for a *Destroy*, and for every operation of a vendor, since nobody here knows what it does. Without a terminal it needs `--yes`. `--dry-run` shows the message, whatever it is, and sends nothing."
 msgid "`send` asks before anything but what only reads, uses a key or makes a new object. So it asks for a *Destroy*, an *Activate*, an *Add Attribute*, and for every operation of a vendor, since nobody here knows what it does. Without a terminal it needs `--yes`. `--dry-run` shows the message, whatever it is, and does not send it: only the connection asks for the versions of the server, unless `--kmip-version` says it."
-msgstr "除了只读取、使用密钥或创建新对象的操作外，`send` 都会先询问。因此它会对 *Destroy* 询问，也会对厂商的每个操作询问，因为这里没有人知道它会做什么。没有终端时需要 `--yes`。`--dry-run` 显示消息，无论是什么消息，并且不发送任何内容。"
+msgstr "除了只读取、使用密钥或创建新对象的操作外，`send` 都会先询问。因此它会对 *Destroy*、*Activate*、*Add Attribute* 询问，也会对厂商的每个操作询问，因为这里没有人知道它会做什么。没有终端时需要 `--yes`。`--dry-run` 显示消息，无论是什么消息，并且不发送它：只有连接会询问服务器的版本，除非用 `--kmip-version` 指明。"
 
 #: docs/cli/send.md
 msgid "**It sends what you write.** *Set Defaults*, *Set Constraints*, *Set Endpoint Role* and *Re-Provision* change the server or the connection for everybody who uses them, and *Re-Provision* may leave your own credential without use. Try it first with `--dry-run`."
@@ -13366,16 +13310,12 @@ msgid "The same item in another encoding, `--as json`, `xml` or `ttlv`: to a new
 msgstr "把同一个条目转换为另一种编码，`--as json`、`xml` 或 `ttlv`：写入只有所有者可读的新文件（`--out FILE`），或用 `--show` 输出到终端，因为其中可能含有密钥。"
 
 #: docs/cli/send.md
-#, fuzzy
-#| msgid "`{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the *Response Payload* in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}`; null where there is none"
 msgid "``{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the Response Payload in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}``; null where there is none"
-msgstr "`{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the *Response Payload* in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}`；没有时为 null"
+msgstr "``{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the Response Payload in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}``；没有时为 null"
 
 #: docs/cli/send.md
-#, fuzzy
-#| msgid "`{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}`; null where there is none"
 msgid "``{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}``; null where there is none"
-msgstr "`{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}`；没有时为 null"
+msgstr "``{\"file\", \"out\", \"encoding\", \"bytes\", \"text\": with `--show`}``；没有时为 null"
 
 #: docs/cli/coverage.md
 msgid "What the library does, and with which command"
@@ -14015,7 +13955,7 @@ msgstr "或使用 `import` 块，它会先显示计划："
 
 #: docs/terraform.md
 msgid "A server of KMIP 3.0 may name its objects by a *Reference* and take nothing else back. From 1.6.0 on the provider keeps that with the state. Of an identifier that you write, or of a state of an earlier version, it asks for the *Identifier* and, if the server has none, for the *Reference*."
-msgstr ""
+msgstr "KMIP 3.0 的服务器可能用 *Reference* 指明其对象，并且之后不接受其他形式。自 1.6.0 起，provider 会把这一点与状态一起保存。对于你写入的标识符，或早期版本的状态中的标识符，它会请求 *Identifier*；如果服务器没有，则请求 *Reference*。"
 
 #: docs/terraform.md
 msgid "A search by name, here and in the data source `kmip_object`, asks the server for the objects with the name and reads each. From 1.6.0 on it is left after 20 minutes, or if the identifiers the server gives are more than 16 MiB: the error says to give the Unique Identifier, which needs no search."
@@ -14227,7 +14167,7 @@ msgstr "命名空间中有错误或缺少内容。消息会说明是什么"
 
 #: docs/kubernetes.md
 msgid "The server or the connection failed. The message is the library's ([diagnosing](1)). Of a refusal it has the operation, the *Result Reason* and what may fix it, and, from 1.6.0 on, not what the server says in words of its own: for those, ask it the same with the [command line](2)"
-msgstr ""
+msgstr "服务器或连接失败。消息是库的消息（[诊断](1)）。对于拒绝，它含有操作、*Result Reason* 和可能的解决办法；自 1.6.0 起，不含服务器用自己的话所说的内容：要查看这些内容，请用[命令行](2)向它提出同样的请求"
 
 #: docs/kubernetes.md
 msgid "The keys of the Secret are those cert-manager writes, so a `Certificate` can keep it renewed: each look at the KMS reads the Secret again."
@@ -14394,14 +14334,12 @@ msgid "The resource is being deleted with `Destroy`, and its object is in the KM
 msgstr "正在用 `Destroy` 删除资源，而它的对象在 KMS 中没有其名称：[删除资源时](1)"
 
 #: docs/kubernetes.md
-#, fuzzy
-#| msgid "The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000, or 4 MiB of identifiers. No object is made, since the one with that name may be among the others"
 msgid "The search for the name did not give every object: the KMS says that it has more than it gives; or, asked for the next ones, it gives the same again and does not say how many there are; or it gives more than 100,000, or 4 MiB of identifiers. No object is made or used, since another with that name may be among those it did not give"
-msgstr "按名称查找没有得到所有对象：KMS 说它有的比给出的多，或它给出了超过 100,000 个，或超过 4 MiB 的标识符。不会创建对象，因为具有该名称的对象可能就在其余的对象之中"
+msgstr "按名称查找没有得到所有对象：KMS 说它有的比给出的多；或请求后续对象时，它再次给出相同的对象，又不说明共有多少个；或它给出了超过 100,000 个，或超过 4 MiB 的标识符。不会创建或使用任何对象，因为具有该名称的另一个对象可能就在它没有给出的那些之中"
 
 #: docs/kubernetes.md
 msgid "Something is missing in the namespace. The message says what. A Secret that is there without the key of `valueFrom`, or with it empty, is `InvalidSecret` (from 1.6.0 on), and no object is made nor taken"
-msgstr ""
+msgstr "命名空间中缺少某项内容。消息会说明是什么。如果 Secret 存在，但没有 `valueFrom` 的键，或该键为空，则为 `InvalidSecret`（自 1.6.0 起），并且既不会创建对象，也不会采用已有的对象"
 
 #: docs/kubernetes.md
 msgid "The server refused who the client is: see [the connection](1)"
@@ -14413,7 +14351,7 @@ msgstr "KMS 没有及时响应，或[这次查看](1)已没有剩余时间"
 
 #: docs/kubernetes.md
 msgid "The server or the connection failed: as in [the connection](1)"
-msgstr ""
+msgstr "服务器或连接失败：与[连接](1)中相同"
 
 #: docs/kubernetes.md
 msgid "A message has 1024 characters at most, and so has an identifier that the KMS gives: a longer one is refused. What the object may do beyond what was declared is in `status.extraUsage`; it is not an error."
@@ -14428,10 +14366,8 @@ msgid "The operator makes the Secret `database` and keeps in it what the KMS has
 msgstr "operator 创建名为 `database` 的 Secret，并让其中的内容与 KMS 保持一致：机密数据，或服务器允许取出的密钥（它的 *Extractable* 属性，以及该客户端的权限）。该 Secret 属于该资源，并随它一起消失。已经存在而不属于它的 Secret 不会改动（`SecretNotOurs`）。"
 
 #: docs/kubernetes.md
-#, fuzzy
-#| msgid "**Rotation**: `name` leads to the object in use, so the Secret changes when the name moves to another object: at the next look, or at once if a `KmipObject` of the namespace declares that name and saw it first. `uniqueIdentifier`, in place of `name`, is always the same object."
 msgid "**Rotation**: `name` leads to the object in use, so the Secret changes when the name moves to another object: at the next look, or at once if a `KmipObject` of the namespace declares that name and saw it first. `uniqueIdentifier`, in place of `name`, is always the same object. A KMS of KMIP 3.0 that names its objects by a *Reference* (`status.uniqueIdentifierType` of a `KmipObject` says so) may not take what is written here, which is sent as an *Identifier*: use `name`."
-msgstr "**轮换**：`name` 指向正在使用的对象，因此当名称转移到另一个对象时，Secret 会随之更改：在下一次查看时；如果该命名空间中有 `KmipObject` 声明了该名称并先发现了变化，则立即更改。用 `uniqueIdentifier` 代替 `name` 时，始终是同一个对象。"
+msgstr "**轮换**：`name` 指向正在使用的对象，因此当名称转移到另一个对象时，Secret 会随之更改：在下一次查看时；如果该命名空间中有 `KmipObject` 声明了该名称并先发现了变化，则立即更改。用 `uniqueIdentifier` 代替 `name` 时，始终是同一个对象。用 *Reference* 指明其对象的 KMIP 3.0 KMS（由 `KmipObject` 的 `status.uniqueIdentifierType` 说明）可能不接受此处所写的内容，因为它以 *Identifier* 发送：请使用 `name`。"
 
 #: docs/kubernetes.md
 msgid "**Drift**: a Secret somebody changed or deleted is put back at the next look, and the status says `Restored` and when."
@@ -14442,10 +14378,8 @@ msgid "**If the KMS does not answer**, or the object that has the `name` was rev
 msgstr "**如果 KMS 没有响应**，或具有该 `name` 的对象已吊销，Secret 保持原样，状态会说明原因。"
 
 #: docs/kubernetes.md
-#, fuzzy
-#| msgid "**An object named by `uniqueIdentifier` is given also when it was revoked**, and, from 1.6.0 on, the resource says so: it is Ready with the reason `Revoked`, and the message says which key of the Secret it is, and whether it is *Deactivated* or *Compromised*. If the KMS does not let this client read the *State* of the object, nothing is said."
 msgid "**An object named by `uniqueIdentifier` is given also when it was revoked**, and, from 1.6.0 on, the resource says so: it is Ready with the reason `Revoked`, and the message says which key of the Secret it is, whether it is *Deactivated* or *Compromised*, and whether the Secret was put back too. If the KMS does not let this client read the *State* of the object, nothing is said."
-msgstr "**用 `uniqueIdentifier` 指明的对象，即使已吊销也会给出**，并且自 1.6.0 起资源会说明这一点：它为 Ready，原因为 `Revoked`，消息说明是 Secret 的哪个键，以及对象是 *Deactivated* 还是 *Compromised*。如果 KMS 不允许该客户端读取对象的 *State*，则不作任何说明。"
+msgstr "**用 `uniqueIdentifier` 指明的对象，即使已吊销也会给出**，并且自 1.6.0 起资源会说明这一点：它为 Ready，原因为 `Revoked`，消息说明是 Secret 的哪个键，对象是 *Deactivated* 还是 *Compromised*，以及 Secret 是否也已恢复。如果 KMS 不允许该客户端读取对象的 *State*，则不作任何说明。"
 
 #: docs/kubernetes.md
 msgid "**What it says**: `Synced`, `Restored`, `Revoked`, or `AsDeclared` after a failure; `NotFound` if no object has the name; and `TooLarge` if the objects have more bytes than a Secret holds ([how many](1)). The others are those of [a declared key](2)."
@@ -14868,10 +14802,8 @@ msgid "**A program that looks for a few keys can have much less**, as a TLS serv
 msgstr "**只查找少数密钥的程序可以设置得短得多**，例如 TLS 服务器或 SSH：使用 `object=web` 时，一次搜索约为五个请求。列出数千个对象的程序则需要它们所用的时间。"
 
 #: docs/pkcs11.md
-#, fuzzy
-#| msgid "The wait for a connection counts, but what ends it is `pool-wait`. A request that is lost is sent once more, with the time that was left to it, so a search may end somewhat later than this says."
 msgid "The wait for a connection counts, but what ends it is `pool-wait`: the search is then an error, also if it needed nothing more of the KMS. A request that is lost is sent once more, with the time that was left to it, so a search may end somewhat later than this says."
-msgstr "等待连接的时间也计算在内，但结束该等待的是 `pool-wait`。丢失的请求会再发送一次，使用它当时剩余的时间，因此搜索可能会比此处所说的稍晚结束。"
+msgstr "等待连接的时间也计算在内，但结束该等待的是 `pool-wait`：这时搜索为错误，即使它不再需要 KMS 的任何内容也是如此。丢失的请求会再发送一次，使用它当时剩余的时间，因此搜索可能会比此处所说的稍晚结束。"
 
 #: docs/pkcs11.md
 msgid "A module or a `kmipkit` older than 1.6.0 refuses a file that has `find-timeout`."
@@ -14946,10 +14878,8 @@ msgid "**`CKA_LABEL`** is the *Name* of the object. It is what `object=` is in a
 msgstr "**`CKA_LABEL`** 是对象的 *Name*。它就是 `pkcs11:` 地址中的 `object=`。有多个名称的对象，用其中任何一个都能找到。"
 
 #: docs/pkcs11.md
-#, fuzzy
-#| msgid "**`CKA_ID`** is the *Unique Identifier* of the private key, for the key, its public key and its certificate, so that a program finds the three with one. For an AES key it is its own. In a `pkcs11:` address, `id=` followed by it."
 msgid "**`CKA_ID`** is the *Unique Identifier* of the private key, for the key, its public key and its certificate, so that a program finds the three with one. For an AES key it is its own. In a `pkcs11:` address, `id=` followed by it. With a label too, the object must have both: which objects have the label is asked of the KMS, or [remembered](1). KMIP 3.0 has two kinds of identifier, an *Identifier* and a *Reference*, and `CKA_ID` is the text of either: of one that the module has not seen yet, it asks for the first and, if there is none, for the second."
-msgstr "**`CKA_ID`** 是私钥的 *Unique Identifier*，用于该私钥、其公钥和其证书，这样程序用一个值就能找到三者。对于 AES 密钥，它是密钥自己的标识符。在 `pkcs11:` 地址中，写成 `id=` 后接该值。"
+msgstr "**`CKA_ID`** 是私钥的 *Unique Identifier*，用于该私钥、其公钥和其证书，这样程序用一个值就能找到三者。对于 AES 密钥，它是密钥自己的标识符。在 `pkcs11:` 地址中，写成 `id=` 后接该值。如果同时有标签，对象必须两者都符合：哪些对象具有该标签，会向 KMS 查询，或使用[记住的结果](1)。KMIP 3.0 有两种标识符，*Identifier* 和 *Reference*，`CKA_ID` 是其中任意一种的文本：对于模块还没有见过的标识符，它先请求前者，如果没有，再请求后者。"
 
 #: docs/pkcs11.md
 msgid "A key must be *Active* to sign or encrypt. One that is *Deactivated* or *Compromised* only opens what it closed. Others are not shown, but for a public key, which verifies nothing until it is *Active*. If the KMS gives a *State* that cannot be read, the key is as one that is not *Active* yet, and the log says it."
@@ -19661,15 +19591,15 @@ msgstr "保留转移记录，或设置 `check_use`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A request that the program's own hook refuses, or the library, when the call had sent others before: `retire`, `rewrap`, `transfer`, wrapping a key for a cloud, and the tasks of crypto-agility"
-msgstr ""
+msgstr "在调用已经发送过其他请求之后，由程序自己的钩子或库拒绝的请求：`retire`、`rewrap`、`transfer`、为云包装密钥，以及密码敏捷性的任务"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before"
-msgstr ""
+msgstr "`nothing_was_sent` 为 false，而之前为 true；库自身给出的文本以 `(the call had sent others before)` 结尾。在 Rust 中，错误是 `Error::LaterRequest`，其中含有另一个错误。类别与之前相同"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Before the call is made again, look at what the first one did. In Rust, a `match` on the variant looks at `error.cause()`, or decides by `error.kind()`"
-msgstr ""
+msgstr "再次发出调用之前，请查看第一次调用做了什么。在 Rust 中，对变体的 `match` 应查看 `error.cause()`，或根据 `error.kind()` 决定"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A TLS handshake with a listener"
@@ -19809,15 +19739,15 @@ msgstr "查看指明这种字段的规则（[格式](1)）"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "An inventory, or the list of the certificates"
-msgstr ""
+msgstr "清单，或证书列表"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Takes an hour at most"
-msgstr ""
+msgstr "最多用一小时"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Give it another `time_limit`"
-msgstr ""
+msgstr "为它指定另一个 `time_limit`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Very large sources"
@@ -19924,16 +19854,12 @@ msgid "Write the other host as another server of the file ([a server is for its 
 msgstr "把另一台主机写成文件中的另一台服务器（[服务器只用于其主机](1)）"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "`KMIP_PASSWORD`, with `--server NAME` and a server that has its own `password-file`"
 msgid "`KMIP_PASSWORD` or `KMIP_PASSWORD_FILE`, with `--server NAME` and a server that has its own `password-file`"
-msgstr "`KMIP_PASSWORD`，与 `--server NAME` 以及具有自己 `password-file` 的服务器一起使用"
+msgstr "`KMIP_PASSWORD` 或 `KMIP_PASSWORD_FILE`，与 `--server NAME` 以及具有自己 `password-file` 的服务器一起使用"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "Is wrong usage, and no password is sent. The same for `KMIP_DEVICE_PASSWORD`"
 msgid "Is wrong usage, and no password is sent. The same for `KMIP_DEVICE_PASSWORD` and `KMIP_DEVICE_PASSWORD_FILE`"
-msgstr "为用法错误，并且不发送任何密码。`KMIP_DEVICE_PASSWORD` 也是如此"
+msgstr "为用法错误，并且不发送任何密码。`KMIP_DEVICE_PASSWORD` 和 `KMIP_DEVICE_PASSWORD_FILE` 也是如此"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins ([the connection](1))"
@@ -19941,95 +19867,95 @@ msgstr "取消设置该变量，或用 `KMIP_SERVER` 指明服务器：这时变
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`-` as the identifier of `key show`, `activate`, `revoke`, `destroy` and `rotate`, or as the file of `key import`"
-msgstr ""
+msgstr "`-` 作为 `key show`、`activate`、`revoke`、`destroy` 和 `rotate` 的标识符，或作为 `key import` 的文件"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is the standard input, as in most programs: the identifiers, one in each line, or the key. What destroys or revokes needs `--yes` with it"
-msgstr ""
+msgstr "为标准输入，与大多数程序相同：标识符（每行一个），或密钥。销毁或吊销的命令与它一起使用时必须加 `--yes`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A file called `-` is `./-`. An object whose identifier is `-`: `echo - \\| kmipkit key show -` ([more](1))"
-msgstr ""
+msgstr "名为 `-` 的文件写作 `./-`。标识符为 `-` 的对象：`echo - \\| kmipkit key show -`（[更多](1)）"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`kmipkit policy check`, `inventory` and `rotate`"
-msgstr ""
+msgstr "`kmipkit policy check`、`inventory` 和 `rotate`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "What they send follows the policies they are given, as with `--policy`: a request that a rule refuses is not sent"
-msgstr ""
+msgstr "它们发送的内容遵循所给出的策略，与使用 `--policy` 时相同：规则所拒绝的请求不会发送"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Look at the rule that the error names; `--policy-mode warn` sends it and says it"
-msgstr ""
+msgstr "查看错误所指明的规则；`--policy-mode warn` 会发送请求并说明这一点"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`kmipkit policy rotate`, if the server does not give all its keys"
-msgstr ""
+msgstr "`kmipkit policy rotate`，如果服务器没有给出其全部密钥"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The exit status is 1, and it says so. It rotates those it knows"
-msgstr ""
+msgstr "退出状态为 1，并会说明这一点。它会轮换已知的密钥"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Give the client a server or a user that lists them all, and run it again"
-msgstr ""
+msgstr "为客户端换用能列出全部密钥的服务器或用户，然后再次运行"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`kmipkit run` with `kmip@name=NAME`, if the server has more objects with that name than it gives, or does not look at *Offset Items* nor say how many there are"
-msgstr ""
+msgstr "使用 `kmip@name=NAME` 的 `kmipkit run`，如果服务器中具有该名称的对象比它给出的多，或服务器既不理会 *Offset Items*，也不说明共有多少个"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is an error, and the program does not run"
-msgstr ""
+msgstr "为错误，并且程序不会运行"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Name the object by its identifier: `kmip@ID`"
-msgstr ""
+msgstr "用标识符指明对象：`kmip@ID`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`kmipkit key create --recipe` with `--algorithm`, `--length`, `--usage` or `--group`"
-msgstr ""
+msgstr "`kmipkit key create --recipe`，与 `--algorithm`、`--length`、`--usage` 或 `--group` 一起使用"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is wrong usage: they did nothing, as the recipe says what the key is"
-msgstr ""
+msgstr "为用法错误：这些选项原本不起作用，因为密钥是什么样由配方说明"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Leave them out"
-msgstr ""
+msgstr "不使用这些选项"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`kmipkit transfer --table`, with the file of the journal, or with one that has only a part of the first line of a table"
-msgstr ""
+msgstr "`kmipkit transfer --table`，指定的是转移记录的文件，或只含有表的第一行的一部分的文件"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is an error, and the file is left as it was"
-msgstr ""
+msgstr "为错误，并且文件保持原样"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Another name, or delete the file"
-msgstr ""
+msgstr "换一个名称，或删除该文件"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A text of the server or of a file, in what a command writes for people"
-msgstr ""
+msgstr "命令写给人看的内容中，来自服务器或文件的文本"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Is on one line: a line break is `\\n`, and a tab is escaped too"
-msgstr ""
+msgstr "保持在一行：换行为 `\\n`，制表符也会转义"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Read `--json` in a script"
-msgstr ""
+msgstr "在脚本中读取 `--json`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "An output that cannot be written (a full disk)"
-msgstr ""
+msgstr "无法写入的输出（磁盘已满）"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The exit status is 1. A reader that went away, as `head`, is still 0"
-msgstr ""
+msgstr "退出状态为 1。读取方已离开的情况，例如 `head`，仍为 0"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "In one package only"
@@ -20073,27 +19999,27 @@ msgstr "使两者相同"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A `secretData` whose Secret is there, and has not its key or has it empty, has the reason `InvalidSecret`. It was `SecretNotFound`, which is now only of a Secret that is not there"
-msgstr ""
+msgstr "如果 `secretData` 的 Secret 存在，但没有它的键，或该键为空，原因为 `InvalidSecret`。之前为 `SecretNotFound`，它现在只用于 Secret 不存在的情况"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Look for both reasons, where a script or an alert looks for one"
-msgstr ""
+msgstr "如果脚本或告警只查找其中一个原因，请改为两个都查找"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A name is not used if the KMS may have more objects than it gives: asked for the next ones it gives the same again, and it does not say how many there are. The reason is `Incomplete`"
-msgstr ""
+msgstr "如果 KMS 有的对象可能比它给出的多，则不使用该名称：请求后续对象时，它再次给出相同的对象，又不说明共有多少个。原因为 `Incomplete`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Name the object by its `uniqueIdentifier`, or use a KMS that looks at *Offset Items* or gives *Located Items*"
-msgstr ""
+msgstr "用 `uniqueIdentifier` 指明对象，或使用会理会 *Offset Items* 或给出 *Located Items* 的 KMS"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The message of a request that the KMS refused has the operation, its *Result Reason* and what may fix it, and not the words of the KMS"
-msgstr ""
+msgstr "KMS 所拒绝的请求，其消息含有操作、*Result Reason* 和可能的解决办法，不含 KMS 自己所说的话"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Read those in the log of the KMS"
-msgstr ""
+msgstr "请在 KMS 的日志中查看这些内容"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "With `deletionPolicy: Destroy`, a resource stays while its object is in the KMS without its name: `Renamed`"
@@ -20105,15 +20031,15 @@ msgstr "销毁该对象，恢复其名称，或设置 `Retain`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Spring Boot and ASP.NET Core"
-msgstr ""
+msgstr "Spring Boot 和 ASP.NET Core"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "The search of a secret by its name takes 120 seconds at most, and then it is as if the KMS did not answer"
-msgstr ""
+msgstr "按名称查找机密最多用 120 秒，超过之后视同 KMS 没有响应"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "`kmipkit.exchange-timeout`, or `KmipKit:ExchangeTimeout`"
-msgstr ""
+msgstr "`kmipkit.exchange-timeout`，或 `KmipKit:ExchangeTimeout`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A secret with `#{` in it is an error in an `@Value` and in `Environment.getProperty`"
@@ -20133,11 +20059,11 @@ msgstr "使用没有零字节的文本。如果仍要发送这样的文本，请
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Bytes with a length and a null pointer are refused, as a list already was, and in crypto-agility a list too: before, a revocation list or a field given so was left out without a word"
-msgstr ""
+msgstr "有长度而指针为空的字节会遭到拒绝，列表原本就是如此；在密码敏捷性中，列表现在也会遭到拒绝：之前，以这种方式给出的吊销列表或字段会略去，而且没有任何提示"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Give 0 as the length of what is not given"
-msgstr ""
+msgstr "对于没有给出的内容，长度请给出 0"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Python and Node.js"
