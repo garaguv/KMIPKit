@@ -42,10 +42,8 @@ msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations 
 msgstr "순수한 Java, `KeyStore`, 모든 `Cipher`의 프로바이더가 아닙니다. 작업은 서버의 것입니다. JCA의 유일한 프로바이더인 [`KmipProvider`](1)는 KMS에 머무는 키로 서명하고, OAEP를 쓰는 RSA를 복호화합니다. 프로그램에서 계산하는 것은 [봉투 암호화와 블라인드 인덱스](2), 그리고 서명할 긴 메시지의 해시입니다. KMIP 서버도 아닙니다."
 
 #: docs/java.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.5.1`, tagged `java-v1.5.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.6.0`, tagged `java-v1.6.0`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0): Maven Central에 `io.github.kmipkit:kmipkit:1.5.1`로 있고, 태그는 `java-v1.5.1`이며, [변경 이력](1)이 있습니다. jar에는 별도로 `c-v1.5.1`로 릴리스한, 같은 ABI의 `kmipkit_c`가 필요합니다([릴리스](2)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 지금까지 실제 서버 세 개에서 테스트했습니다([테스트한 내용](4)). [안정성](5)을 참고하세요."
+msgstr "버전 1.6.0(첫 안정 릴리스는 1.0.0): Maven Central에 `io.github.kmipkit:kmipkit:1.6.0`로 있고, 태그는 `java-v1.6.0`이며, [변경 이력](1)이 있습니다. jar에는 별도로 `c-v1.6.0`로 릴리스한, 같은 ABI의 `kmipkit_c`가 필요합니다([릴리스](2)). MAJOR 버전만 프로그램의 호환성을 깹니다. 단, [MINOR가 더 엄격해질 수는 있습니다](3). 지금까지 실제 서버 세 개에서 테스트했습니다([테스트한 내용](4)). [안정성](5)을 참고하세요."
 
 #: docs/java.md
 msgid "Using it from another language: [Rust](1), [C](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
@@ -56,10 +54,8 @@ msgid "The jar from Maven Central, which from 1.1.0 on carries the native librar
 msgstr "Maven Central의 jar. 1.1.0부터 Linux(x86-64, arm64), macOS(arm64, x86-64), Windows(x86-64)용 네이티브 라이브러리가 들어 있습니다. Maven:"
 
 #: docs/java.md
-#, fuzzy
-#| msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
 msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
-msgstr "Gradle: `repositories { mavenCentral() }`와 함께 `implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`([둘 다, JVM 플래그와 함께](1))."
+msgstr "Gradle: `repositories { mavenCentral() }`와 함께 `implementation(\"io.github.kmipkit:kmipkit:1.6.0\")`([둘 다, JVM 플래그와 함께](1))."
 
 #: docs/java.md
 msgid "The JVM is allowed native access, and nothing else is needed:"
@@ -222,10 +218,8 @@ msgid "The Javadoc, below"
 msgstr "아래의 Javadoc"
 
 #: docs/java.md
-#, fuzzy
-#| msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.5.1-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.5.1`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
 msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.6.0-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.6.0`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
-msgstr "Javadoc은 검색할 레퍼런스입니다. 모든 작업은 `Client`의 메서드이고(인터페이스 `Operations`), 모든 단축 호출도 그렇습니다(인터페이스 `Shortcuts`와 그것이 반환하는 클래스). 모든 요청과 응답은 `io.github.kmipkit`의 클래스이며, 명세의 모든 태그, 열거형, 마스크는 `io.github.kmipkit.spec`의 상수입니다. jar와 함께 Maven Central에(그리고 GitHub 릴리스 `java-v1.5.1`에) `kmipkit-1.5.1-javadoc.jar`로 게시되며, IDE가 소스 jar처럼 스스로 연결합니다. 프로젝트가 호스팅하는 Javadoc 웹 사이트는 없습니다. 브라우저에서 읽으려면 복제본에서 빌드하고 `bindings/java/target/reports/apidocs/index.html`을 여세요:"
+msgstr "Javadoc은 검색할 레퍼런스입니다. 모든 작업은 `Client`의 메서드이고(인터페이스 `Operations`), 모든 단축 호출도 그렇습니다(인터페이스 `Shortcuts`와 그것이 반환하는 클래스). 모든 요청과 응답은 `io.github.kmipkit`의 클래스이며, 명세의 모든 태그, 열거형, 마스크는 `io.github.kmipkit.spec`의 상수입니다. jar와 함께 Maven Central에(그리고 GitHub 릴리스 `java-v1.6.0`에) `kmipkit-1.6.0-javadoc.jar`로 게시되며, IDE가 소스 jar처럼 스스로 연결합니다. 프로젝트가 호스팅하는 Javadoc 웹 사이트는 없습니다. 브라우저에서 읽으려면 복제본에서 빌드하고 `bindings/java/target/reports/apidocs/index.html`을 여세요:"
 
 #: docs/java.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`encrypt`, `decrypt`, `newKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
@@ -244,10 +238,8 @@ msgid "`Kmip.libraryVersion()` and `Kmip.openSslVersion()` say which library and
 msgstr "프로그램이 사용하는 라이브러리와 OpenSSL은 `Kmip.libraryVersion()`과 `Kmip.openSslVersion()`이 말합니다. jar 안에 있는 것과, 대신 자체 라이브러리를 사용하는 방법은 [아래](1)에 있습니다."
 
 #: docs/java/install.md
-#, fuzzy
-#| msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.5.1, the latest C library 1.5.1, of ABI 2."
 msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.6.0, the latest C library 1.6.0, of ABI 2."
-msgstr "바인딩은 두 부분입니다: Java 클래스(의존성은 `java.base` 모듈뿐. [`Telemetry`](1)에만 하나 필요하며 프로그램이 추가함)와, C ABI 뒤에 있는 Rust로 된 라이브러리 자체(Linux에서 `libkmipkit_c.so`, macOS에서 `libkmipkit_c.dylib`, Windows에서 `kmipkit_c.dll`)이며, 시스템과 프로세서마다 빌드가 하나씩 있습니다. jar에는 생성에 쓴 바이너리 인터페이스(ABI, `Kmip.abiVersion()`. [라이브러리와 jar](2))의 라이브러리가 필요합니다. 1.0.0까지 jar에는 라이브러리가 없었습니다. C 릴리스의 아카이브나 빌드에서 얻고 JVM에 위치를 지정했습니다([자체 라이브러리](3)). jar의 태그는 `java-vX.Y.Z`, C 라이브러리의 태그는 `c-vX.Y.Z`이며 각각 자체 버전이 있습니다. 최신 jar는 1.5.1, 최신 C 라이브러리는 ABI 2인 1.5.1입니다."
+msgstr "바인딩은 두 부분입니다: Java 클래스(의존성은 `java.base` 모듈뿐. [`Telemetry`](1)에만 하나 필요하며 프로그램이 추가함)와, C ABI 뒤에 있는 Rust로 된 라이브러리 자체(Linux에서 `libkmipkit_c.so`, macOS에서 `libkmipkit_c.dylib`, Windows에서 `kmipkit_c.dll`)이며, 시스템과 프로세서마다 빌드가 하나씩 있습니다. jar에는 생성에 쓴 바이너리 인터페이스(ABI, `Kmip.abiVersion()`. [라이브러리와 jar](2))의 라이브러리가 필요합니다. 1.0.0까지 jar에는 라이브러리가 없었습니다. C 릴리스의 아카이브나 빌드에서 얻고 JVM에 위치를 지정했습니다([자체 라이브러리](3)). jar의 태그는 `java-vX.Y.Z`, C 라이브러리의 태그는 `c-vX.Y.Z`이며 각각 자체 버전이 있습니다. 최신 jar는 1.6.0, 최신 C 라이브러리는 ABI 2인 1.6.0입니다."
 
 #: docs/java/install.md
 msgid "A Java runtime"
@@ -350,10 +342,8 @@ msgid "`--release` is the build to deploy: about a tenth of the size of the debu
 msgstr "`--release`가 배포할 빌드입니다. `cargo build -p kmipkit-ffi`가 `target/debug/`에 두는, Linux에서 100 MB가 넘는 디버그 빌드의 10분의 1 정도 크기입니다. 둘의 동작은 같습니다."
 
 #: docs/java/install.md
-#, fuzzy
-#| msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`):"
 msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`):"
-msgstr "`mvn install`은 클래스를 컴파일하고, `bindings/java/target/`에 jar 세 개를 만들고, 로컬 Maven 저장소(`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`)에 복사합니다:"
+msgstr "`mvn install`은 클래스를 컴파일하고, `bindings/java/target/`에 jar 세 개를 만들고, 로컬 Maven 저장소(`~/.m2/repository/io/github/kmipkit/kmipkit/1.6.0/`)에 복사합니다:"
 
 #: docs/java/install.md
 msgid "Its sources, for the IDE."
@@ -444,10 +434,8 @@ msgid "`argLine`, `jvmArgs`: [above](1)."
 msgstr "`argLine`, `jvmArgs`: [위](1)."
 
 #: docs/java/install.md
-#, fuzzy
-#| msgid "The manifest of `kmipkit-1.5.1.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
 msgid "The manifest of `kmipkit-1.6.0.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
-msgstr "`kmipkit-1.5.1.jar`의 매니페스트에도 `Enable-Native-Access: ALL-UNNAMED`가 있지만, Java는 `java -jar`에 준 jar에서만 그 속성을 읽습니다. jar의 명령([프로브](1))에는 도움이 되고, 클래스 경로에 있는 라이브러리로서는 아무것도 바꾸지 않습니다."
+msgstr "`kmipkit-1.6.0.jar`의 매니페스트에도 `Enable-Native-Access: ALL-UNNAMED`가 있지만, Java는 `java -jar`에 준 jar에서만 그 속성을 읽습니다. jar의 명령([프로브](1))에는 도움이 되고, 클래스 경로에 있는 라이브러리로서는 아무것도 바꾸지 않습니다."
 
 #: docs/java/install.md
 msgid "The library is loaded the first time a class of the binding needs it, once per JVM. It is looked for in this order:"
@@ -546,10 +534,8 @@ msgid "The jar is generated for one binary interface of the C library, its ABI (
 msgstr "jar는 C 라이브러리의 한 바이너리 인터페이스, 즉 ABI(`Abi.ABI_VERSION`, 현재 `2`)를 위해 생성됩니다. 라이브러리를 로드할 때 jar는 그 ABI를 묻고(`kmip_abi_version()`), 시스템 속성 `kmipkit.library.checkAbi`가 `false`가 아니면 다른 ABI의 것을 거부합니다([문제 해결](1)). 참고용으로 `Kmip.abiVersion()`은 로드한 라이브러리의 ABI를, `Kmip.libraryVersion()`은 그 버전을, `Kmip.libraryPath()`(1.3.0부터)는 그 파일을 줍니다([진단](2))."
 
 #: docs/java/install.md
-#, fuzzy
-#| msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.5.1` and the library of `c-v1.5.1` are such a pair, and so are a jar and a library built from the same commit."
 msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.6.0` and the library of `c-v1.6.0` are such a pair, and so are a jar and a library built from the same commit."
-msgstr "jar와 라이브러리는 ABI가 같고, 라이브러리가 jar의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([릴리스](1)). `java-v1.5.1`의 jar와 `c-v1.5.1`의 라이브러리가 그런 쌍이며, 같은 커밋에서 빌드한 jar와 라이브러리도 그렇습니다."
+msgstr "jar와 라이브러리는 ABI가 같고, 라이브러리가 jar의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([릴리스](1)). `java-v1.6.0`의 jar와 `c-v1.6.0`의 라이브러리가 그런 쌍이며, 같은 커밋에서 빌드한 jar와 라이브러리도 그렇습니다."
 
 #: docs/java/install.md
 msgid "The module path"
@@ -804,10 +790,8 @@ msgid "**The guide is [`docs/java.md`](1)**: what it needs, a first request in f
 msgstr "**가이드는 [`docs/java.md`](1)입니다**: 필요한 것, 5분 만에 하는 첫 요청, 작업마다의 페이지, 모든 설정, 모든 예외, 스레드, 문제 해결. 작업마다 프로그램이 하나씩 있는 예제는 [`examples`](2)에 있습니다."
 
 #: bindings/java/README.md
-#, fuzzy
-#| msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.5.1` (released as `java-v1.5.1`: [releases](1)):"
 msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.6.0` (released as `java-v1.6.0`: [releases](1)):"
-msgstr "jar는 Maven Central에 `io.github.kmipkit:kmipkit:1.5.1`로 있습니다(`java-v1.5.1`로 릴리스함: [릴리스](1)):"
+msgstr "jar는 Maven Central에 `io.github.kmipkit:kmipkit:1.6.0`로 있습니다(`java-v1.6.0`로 릴리스함: [릴리스](1)):"
 
 #: bindings/java/README.md
 msgid "From 1.1.0 on it carries the native library for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 the library came from the archive of a C release, or was built from source ([installing](1))."
@@ -858,10 +842,8 @@ msgid "One program per task."
 msgstr "작업마다 프로그램 하나."
 
 #: bindings/java/README.md
-#, fuzzy
-#| msgid "Licence: Apache-2.0. Version 1.5.1 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
 msgid "Licence: Apache-2.0. Version 1.6.0 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
-msgstr "라이선스: Apache-2.0. 버전 1.5.1(첫 안정 릴리스는 1.0.0)([안정성](1), [변경 이력](2)). jar에는 생성에 쓴 ABI(`Abi.ABI_VERSION`, 2)의 네이티브 라이브러리가 필요하며, 로드할 때 다른 ABI의 것을 거부합니다."
+msgstr "라이선스: Apache-2.0. 버전 1.6.0(첫 안정 릴리스는 1.0.0)([안정성](1), [변경 이력](2)). jar에는 생성에 쓴 ABI(`Abi.ABI_VERSION`, 2)의 네이티브 라이브러리가 필요하며, 로드할 때 다른 ABI의 것을 거부합니다."
 
 #: docs/java/connecting.md
 msgid "Part of the [Java guide](1). The program to start from is [`Connect.java`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
@@ -2188,10 +2170,8 @@ msgid "A setting cannot be used: a file that cannot be read, a certificate or ke
 msgstr "설정을 사용할 수 없습니다: 읽을 수 없는 파일, PEM이 아닌 인증서나 키, OpenSSL이 거부하는 암호 목록, 이름이나 주소만이 아닌 호스트(`kms.example.com:5696`)."
 
 #: docs/java/errors.md
-#, fuzzy
-#| msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothingWasSent()` says (from 1.6.0 on)."
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothingWasSent()` is false, whenever it came (from 1.6.0 on)."
-msgstr "아니요. 단, 서명하지 못하는 키, 여기에서 확인할 수 없는 서명, 첫 요청 뒤에 실패한 [봉투](1)나 [이전](2)은 예외입니다. `nothingWasSent()`가 알려 줍니다(1.6.0부터)."
+msgstr "아니요. 단, 서명하지 못하는 키, 여기에서 확인할 수 없는 서명, 첫 요청 뒤에 실패한 [봉투](1)나 [이전](2)은 예외입니다. 키, 봉투, 클라우드, 이전의 오류이면 언제 나온 것이든 `nothingWasSent()`가 거짓입니다(1.6.0부터)."
 
 #: docs/java/errors.md
 msgid "The connection could not be opened, or was lost while in use."
@@ -3710,10 +3690,8 @@ msgid "What is changed on a lent client (`setSettings`, `addCredential`, `addVen
 msgstr "빌린 클라이언트에서 바꾼 것(`setSettings`, `addCredential`, `addVendor`, `setTrace`, `setRequestHook`, `setUnreadableAttributes`)은 돌려줄 때까지 유지됩니다. 다음에 빌리는 쪽에는 풀의 설정이 적용됩니다. 풀 자체에는 연 뒤에 바꿀 설정이 없습니다. 스레드들이 설정을 함께 쓰며, 다른 설정이 필요한 요청은 `Call`로 지정합니다. `AsyncPool`은 [바꿀 수 있습니다](1)."
 
 #: docs/java/concurrency.md
-#, fuzzy
-#| msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many are open and not in use; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
 msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many nobody is using, closed and to be opened again or not; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
-msgstr "`pool.size()`는 있을 수 있는 최대 연결 수, `pool.idle()`은 열려 있고 사용 중이 아닌 수, `pool.inUse()`(1.2.0부터)는 빌려준 수입니다. 닫힌 풀에서는 셋 모두 `IllegalStateException`을 던집니다."
+msgstr "`pool.size()`는 있을 수 있는 최대 연결 수, `pool.idle()`은 아무도 사용하지 않는 연결의 수(닫혀 있어 다시 열어야 하는 것도 포함), `pool.inUse()`(1.2.0부터)는 빌려준 수입니다. 닫힌 풀에서는 셋 모두 `IllegalStateException`을 던집니다."
 
 #: docs/java/concurrency.md
 msgid "Closing the pool closes the clients it lent first, waiting for a request one of them is making. Using one afterwards throws `IllegalStateException`, and so does a `pool.get()` that waits in another thread when the pool is closed."
@@ -5836,16 +5814,12 @@ msgid "Part of the [Java guide](1). What can be relied on today, what can change
 msgstr "[Java 가이드](1)의 일부입니다. 지금 의지할 수 있는 것, 바뀔 수 있는 것, 이에 대처하는 방법을 설명합니다. 모든 언어에 적용되는 프로젝트의 릴리스, 버전, 약속은 [릴리스](2)와 [거버넌스](3)에 있습니다. 이 페이지는 Java 프로그램에 어떤 의미인지입니다."
 
 #: docs/java/stability.md
-#, fuzzy
-#| msgid "`1.5.1` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
 msgid "`1.6.0` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
-msgstr "`bindings/java/pom.xml`의 `1.5.1`. jar 자체의 것이며, C 라이브러리에는 자체 버전이 있습니다([릴리스](1))."
+msgstr "`bindings/java/pom.xml`의 `1.6.0`. jar 자체의 것이며, C 라이브러리에는 자체 버전이 있습니다([릴리스](1))."
 
 #: docs/java/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `java-v1.5.1`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0, tagged `java-v1.6.0`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
-msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1. 태그는 `java-v1.5.1`. 릴리스 워크플로가 각각 jar, 그 소스, 그 Javadoc, pom과 함께 빌드하고, 그 파일들에 서명해 Maven Central에 `io.github.kmipkit:kmipkit:X.Y.Z`로 게시합니다([릴리스](1)). Javadoc은 함께 게시되는 `-javadoc.jar`입니다. 프로젝트가 호스팅하는 Javadoc 웹 사이트는 없습니다."
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1, 1.6.0. 태그는 `java-v1.6.0`. 릴리스 워크플로가 각각 jar, 그 소스, 그 Javadoc, pom과 함께 빌드하고, 그 파일들에 서명해 Maven Central에 `io.github.kmipkit:kmipkit:X.Y.Z`로 게시합니다([릴리스](1)). Javadoc은 함께 게시되는 `-javadoc.jar`입니다. 프로젝트가 호스팅하는 Javadoc 웹 사이트는 없습니다."
 
 #: docs/java/stability.md
 msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
@@ -5864,10 +5838,8 @@ msgid "Two files, released apart. The jar is generated for one ABI of the C libr
 msgstr "따로 릴리스하는 두 파일입니다. jar는 C 라이브러리의 한 ABI(`Abi.ABI_VERSION`, `2`)를 위해 생성되며, 로드할 때 다른 ABI의 라이브러리를 거부합니다(`-Dkmipkit.library.checkAbi=false`로 끔). ABI가 같고 라이브러리가 jar의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([라이브러리와 jar](1))."
 
 #: docs/java/stability.md
-#, fuzzy
-#| msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.5.1 also says `1.5.1`. For such a build, the commit it was built from is what tells it apart from the release:"
 msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.6.0 also says `1.6.0`. For such a build, the commit it was built from is what tells it apart from the release:"
-msgstr "복제본에서 빌드한 jar는 `pom.xml`의 버전을 말하며, 이는 다음 릴리스를 준비할 때까지 마지막 릴리스의 것입니다. 1.5.1 뒤의 `main`을 빌드한 것도 `1.5.1`이라고 합니다. 이런 빌드를 릴리스와 구별하는 것은 빌드한 커밋입니다:"
+msgstr "복제본에서 빌드한 jar는 `pom.xml`의 버전을 말하며, 이는 다음 릴리스를 준비할 때까지 마지막 릴리스의 것입니다. 1.6.0 뒤의 `main`을 빌드한 것도 `1.6.0`이라고 합니다. 이런 빌드를 릴리스와 구별하는 것은 빌드한 커밋입니다:"
 
 #: docs/java/stability.md
 msgid "Write it down where a reviewer reads it (the project's README, the image's labels), since the jar in the local Maven repository does not carry it."

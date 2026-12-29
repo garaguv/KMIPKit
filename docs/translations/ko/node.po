@@ -58,10 +58,8 @@ msgid "A KMIP server or proxy. A package for the browser. A cryptography library
 msgstr "KMIP 서버나 프록시. 브라우저용 패키지. 암호 라이브러리: 계산은 서버가 하며, 프로그램에서 암호화하는 [봉투](1)는 예외입니다."
 
 #: docs/node.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.5.1`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
 msgid "Version 1.6.0 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.6.0`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
-msgstr "버전 1.5.1(첫 릴리스는 1.3.0): npm의 [`kmipkit`](1)([설치](2)), 태그 `node-v1.5.1`, [변경 이력](3). 우리가 아는 한 운영 환경에서 사용한 사람은 없습니다. 그 아래의 Rust 라이브러리는 1.0.0부터 안정 버전입니다([안정성](4))."
+msgstr "버전 1.6.0(첫 릴리스는 1.3.0): npm의 [`kmipkit`](1)([설치](2)), 태그 `node-v1.6.0`, [변경 이력](3). 우리가 아는 한 운영 환경에서 사용한 사람은 없습니다. 그 아래의 Rust 라이브러리는 1.0.0부터 안정 버전입니다([안정성](4))."
 
 #: docs/node.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7)."
@@ -388,10 +386,8 @@ msgid "**One package for every system.** It is about 35 MB to download and has t
 msgstr "**모든 시스템을 위한 패키지 하나입니다.** 내려받는 크기는 약 35 MB이고 다섯 플랫폼의 라이브러리가 있으므로, 한 시스템에서 만든 lock 파일, 캐시, `node_modules`를 다른 시스템에서 쓸 수 있습니다([이유](1)). 한 플랫폼을 위한 이미지는 `node_modules/kmipkit/prebuilt/`의 다른 폴더를 삭제해도 됩니다."
 
 #: docs/node/install.md
-#, fuzzy
-#| msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.5.1.tgz`, downloaded from the GitHub release [`v1.5.1`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
 msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.6.0.tgz`, downloaded from the GitHub release [`v1.6.0`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
-msgstr "npm에 연결하지 않거나 어디서 만들었는지 확인하려면 **릴리스의 파일**을 설치할 수도 있습니다: GitHub 릴리스 [`v1.5.1`](1)에서 내려받아 `npm install ./kmipkit-1.5.1.tgz`([확인하는 방법](2)). 같은 파일입니다. `kmipkit-agility`의 것도 거기에 있습니다."
+msgstr "npm에 연결하지 않거나 어디서 만들었는지 확인하려면 **릴리스의 파일**을 설치할 수도 있습니다: GitHub 릴리스 [`v1.6.0`](1)에서 내려받아 `npm install ./kmipkit-1.6.0.tgz`([확인하는 방법](2)). 같은 파일입니다. `kmipkit-agility`의 것도 거기에 있습니다."
 
 #: docs/node/install.md
 msgid "ES modules and CommonJS"
@@ -1878,10 +1874,8 @@ msgid "A setting cannot be used: a file that is not there, a key that cannot be 
 msgstr "설정을 사용할 수 없음: 없는 파일, 읽을 수 없는 키, 이름이나 주소만이 아닌 호스트"
 
 #: docs/node/errors.md
-#, fuzzy
-#| msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothingWasSent` is false, whenever it came (from 1.6.0 on)."
-msgstr "아니요. 단, 서명하지 못하는 키, 여기에서 확인할 수 없는 서명, 첫 요청 뒤에 실패한 [봉투](1)나 [이전](2)은 예외입니다. `nothing_was_sent`가 알려 줍니다(1.6.0부터)"
+msgstr "아니요. 단, 서명하지 못하는 키, 여기에서 확인할 수 없는 서명, 첫 요청 뒤에 실패한 [봉투](1)나 [이전](2)은 예외입니다. 키, 봉투, 클라우드, 이전의 오류이면 언제 나온 것이든 `nothingWasSent`가 거짓입니다(1.6.0부터)."
 
 #: docs/node/errors.md
 msgid "The server cannot be reached, or the connection broke"
@@ -1948,10 +1942,8 @@ msgid "The [request hook](1) refused the request; its reason is in the message"
 msgstr "[요청 훅](1)이 요청을 거부함. 그 사유는 메시지에 있음"
 
 #: docs/node/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothingWasSent` says (from 1.6.0 on)."
-msgstr "아니요. 단, 요청을 여러 개 보내는 호출(`retire`, `rewrap`, 이전, [암호 민첩성](1) 작업)이 첫 요청 뒤에 거부된 경우는 예외입니다. `nothing_was_sent`가 알려 줍니다(1.6.0부터)"
+msgstr "아니요. 단, 요청을 여러 개 보내는 호출(`retire`, `rewrap`, 이전, [암호 민첩성](1) 작업)이 첫 요청 뒤에 거부된 경우는 예외입니다. `nothingWasSent`가 알려 줍니다(1.6.0부터)."
 
 #: docs/node/errors.md
 msgid "Sealed data of the [envelope](1) does not open: it was changed, or the context or the key is another. One message for all, which does not say which."
@@ -4386,10 +4378,8 @@ msgid "**A library named by the environment** (`KMIPKIT_LIBRARY`) runs in the pr
 msgstr "**환경 변수로 지정한 라이브러리**(`KMIPKIT_LIBRARY`)는 프로세스 안에서 실행됩니다. 변수를 설정하거나 파일을 쓸 수 있는 사람은 원하는 것을 실행합니다. 시작한 사용자보다 권한이 많은 프로그램은 이 변수를 읽지 않습니다([라이브러리를 찾는 방법](1))."
 
 #: docs/node/stability.md
-#, fuzzy
-#| msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
 msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)), and 1.6.0 changed how two items [are compared](5). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
-msgstr "패키지는 새것입니다. 그 인터페이스는 첫 버전 1.3.0부터 Semantic Versioning을 따릅니다. MAJOR만 프로그램의 호환성을 깨며([버전 번호가 말하는 것](1)), 예외가 하나 있습니다. 프로그램이 더 안전해지는 곳에서는 MINOR가 라이브러리를 더 엄격하게 만들 수 있습니다([어디에서 그런지](2)). 이보다 더 나아간 버전은 1.5.0 하나입니다([이유](3), [바꿀 것](4)). 그 아래에 있는 Rust 라이브러리와 그 C ABI는 모든 바인딩이 사용하는 것이며 1.0.0부터 안정 버전입니다. JavaScript에는 다른 언어와 같은 테스트가 있지만, 우리가 아는 한 아직 운영 환경에서 사용한 사람은 없습니다. 메인테이너는 한 명입니다."
+msgstr "패키지는 새것입니다. 그 인터페이스는 첫 버전 1.3.0부터 Semantic Versioning을 따릅니다. MAJOR만 프로그램의 호환성을 깨며([버전 번호가 말하는 것](1)), 예외가 하나 있습니다. 프로그램이 더 안전해지는 곳에서는 MINOR가 라이브러리를 더 엄격하게 만들 수 있습니다([어디에서 그런지](2)). 이보다 더 나아간 버전은 1.5.0 하나입니다([이유](3), [바꿀 것](4)). 그리고 1.6.0은 두 항목을 [비교하는 방법](5)을 바꾸었습니다. 그 아래에 있는 Rust 라이브러리와 그 C ABI는 모든 바인딩이 사용하는 것이며 1.0.0부터 안정 버전입니다. JavaScript에는 다른 언어와 같은 테스트가 있지만, 우리가 아는 한 아직 운영 환경에서 사용한 사람은 없습니다. 메인테이너는 한 명입니다."
 
 #: docs/node/stability.md
 msgid "The classes of errors, their `code` and their `kind`"
