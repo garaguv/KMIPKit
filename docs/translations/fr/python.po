@@ -2105,7 +2105,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "`item.object_type()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
-msgstr ""
+msgstr "`item.object_type()` dit l'*Object Type* d'un objet géré construit comme un item (une *Symmetric Key*, un *Certificate*...), d'après son tag. À partir de la 1.6.0."
 
 #: docs/python/keys.md
 msgid "`maximum_items` and `offset_items` page through many results; `located_items` says how many there are, if the server tells."
@@ -3525,7 +3525,7 @@ msgstr "*Time Stamp* : `TimeStamp.OMITTED`, `TimeStamp.NOW`, ou `TimeStamp.AT` 
 
 #: docs/python/settings.md
 msgid "`fields.or_(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on."
-msgstr ""
+msgstr "`fields.or_(others)` donne ces champs, et ceux d'`others` pour ce que ceux-ci ne disent pas. À partir de la 1.6.0."
 
 #: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."

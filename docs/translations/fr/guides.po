@@ -3191,7 +3191,7 @@ msgstr "Un magasin avec un client du programme : sa trace, son hook de requête
 
 #: docs/languages.md
 msgid "A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility"
-msgstr "Un fournisseur ou un profil de serveur que le programme a chargé, dans la connexion d'un magasin : un fichier se charge une seule fois, pour le noyau et pour la crypto-agilité"
+msgstr "Un fournisseur ou un profil de serveur que le programme a chargé, dans la connexion d'un magasin : un fichier se charge une seule fois, pour la bibliothèque principale et pour la crypto-agilité"
 
 #: docs/languages.md
 msgid "Refusing or reporting what the policy does not allow; tagging what is made [(14)](1)"
@@ -3895,7 +3895,7 @@ msgstr "Un magasin avec un client du programme : `agility_store_with_a_client_o
 
 #: docs/languages.md
 msgid "A vendor or a server profile that the program loaded, in the connection of a store: a file is loaded once, for the core and for crypto-agility: `agility_vendor_of_the_program`."
-msgstr "Un fournisseur ou un profil de serveur que le programme a chargé, dans la connexion d'un magasin : un fichier se charge une seule fois, pour le noyau et pour la crypto-agilité : `agility_vendor_of_the_program`."
+msgstr "Un fournisseur ou un profil de serveur que le programme a chargé, dans la connexion d'un magasin : un fichier se charge une seule fois, pour la bibliothèque principale et pour la crypto-agilité : `agility_vendor_of_the_program`."
 
 #: docs/languages.md
 msgid "Refusing or reporting what the policy does not allow: `agility_listener_that_throws`."

@@ -1461,7 +1461,7 @@ msgstr "**Les informations d'identification du client ne sont pas ajoutées** :
 
 #: docs/csharp/requests.md
 msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `Extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `InvalidRequest`, and an item that is not the payload of that operation an `InvalidArgument`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
-msgstr ""
+msgstr "Cela marche pour toutes les opérations, dans les deux sens : une requête à partir de son item aussi, comme en reçoit une un transport du programme ou comme en voit une un [hook de requêtes](1), et l'item d'une réponse, pour un transport qui répond lui-même. Les `Extensions` d'une réponse vont avec, et rien d'autre de ce qui l'entoure. Une requête que la version ne peut pas dire est une `InvalidRequest`, et un item qui n'est pas la charge utile de cette opération, un `InvalidArgument`. Au reste du message, son en-tête et ses éléments du lot, on accède [par ses tags](2)."
 
 #: docs/csharp/requests.md
 msgid "All identifiers follow C# PascalCase derived from the KMIP specification:"
