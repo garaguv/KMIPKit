@@ -2331,11 +2331,11 @@ msgstr ""
 
 #: docs/python/errors.md
 msgid "`Listener.accept` or `Listener.incoming` on a listener that was closed (`Listener.close`), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "`Listener.accept` oder `Listener.incoming` auf einem Listener, der geschlossen wurde (`Listener.close`), bevor oder während es wartete. Kein Fehler: das Ende des Annehmens."
 
 #: docs/python/errors.md
 msgid "The request hook (`Options.request_hook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "Der Anfrage-Hook (`Options.request_hook`) hat die Anfrage abgelehnt oder eine zurückgegeben, die ändert, was das Programm geschrieben hat; sein Grund steht in der Meldung ([Anfragen prüfen](1))."
 
 #: docs/python/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing"

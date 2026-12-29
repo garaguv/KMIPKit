@@ -2323,7 +2323,7 @@ msgstr "Methode von `*Error`"
 
 #: docs/go/errors.md
 msgid "`OriginServer` or `OriginLibrary` ([above](1))."
-msgstr ""
+msgstr "`OriginServer` oder `OriginLibrary` ([oben](1))."
 
 #: docs/go/errors.md
 msgid "The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is; `\"\"` if there is nothing to add. Never a secret."
@@ -2415,11 +2415,11 @@ msgstr "Jede Verbindung des Pools war so lange in Verwendung, wie `Options.PoolW
 
 #: docs/go/errors.md
 msgid "`listener.Accept()` or `listener.Incoming()` on a listener that was closed (`listener.Close()`), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "`listener.Accept()` oder `listener.Incoming()` auf einem Listener, der geschlossen wurde (`listener.Close()`), bevor oder während es wartete. Kein Fehler: das Ende des Annehmens."
 
 #: docs/go/errors.md
 msgid "The request hook (`Options.RequestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "Der Anfrage-Hook (`Options.RequestHook`) hat die Anfrage abgelehnt oder eine zurückgegeben, die ändert, was das Programm geschrieben hat; sein Grund steht in der Meldung ([Anfragen prüfen](1))."
 
 #: docs/go/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From `OpenBlindIndex`, also what is not a key that `NewBlindIndexKey` gave. From 1.1.0 on."
@@ -2511,7 +2511,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "A signature or MAC that does not verify: the call succeeds with `ValidityIndicator` equal to `kmipkit.ValidityIndicatorInvalid` ([cryptography](1))."
-msgstr ""
+msgstr "Eine Signatur oder ein MAC, die sich nicht verifizieren lassen: Der Aufruf gelingt mit `ValidityIndicator` gleich `kmipkit.ValidityIndicatorInvalid` ([Kryptografie](1))."
 
 #: docs/go/errors.md
 msgid "*Locate* that finds nothing: an empty `UniqueIdentifiers`."

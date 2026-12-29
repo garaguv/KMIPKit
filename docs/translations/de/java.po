@@ -2003,11 +2003,11 @@ msgstr "**Ein falsches Tag oder andere zusätzliche Daten** lassen den Server di
 
 #: docs/java/cryptography.md
 msgid "**The plaintext is in Java's memory**, in the array given and the array returned. `toString()` of a request or response shows only how many bytes (`data=<20 bytes>`), and the library erases its own copies; the arrays are the program's to erase ([secrets](1))."
-msgstr ""
+msgstr "**Der Klartext ist im Speicher von Java**, im angegebenen und im zurückgegebenen Array. `toString()` einer Anfrage oder Antwort zeigt nur, wie viele Bytes es sind (`data=<20 bytes>`), und die Bibliothek löscht ihre eigenen Kopien; die Arrays muss das Programm löschen ([Geheimnisse](1))."
 
 #: docs/java/cryptography.md
 msgid "**Not sent again.** If the connection is lost during an *Encrypt*, the library does not repeat it by itself: each use may count against the key's usage limits. A program for which repeating is harmless says so in its `Retry` ([connections.md](1))."
-msgstr ""
+msgstr "**Nicht erneut gesendet.** Geht die Verbindung während eines *Encrypt* verloren, wiederholt die Bibliothek es nicht von selbst: Jede Verwendung kann auf die Usage Limits des Schlüssels angerechnet werden. Ein Programm, für das die Wiederholung harmlos ist, sagt es in seinem `Retry` ([connections.md](1))."
 
 #: docs/java/cryptography.md
 msgid "Program: [`Sign.java`](1)."
@@ -2015,35 +2015,35 @@ msgstr "Programm: [`Sign.java`](1)."
 
 #: docs/java/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. The JCA provider says them by itself ([keys of the platform](1))."
-msgstr ""
+msgstr "Geben Sie die Maske, ihren Hash und den Salt an und nicht nur das Padding: Für das, was fehlt, hat KMIP andere Werte, und die meisten Programme verifizieren diese Signatur nicht. Der JCA-Provider gibt sie von selbst an ([Schlüssel der Plattform](1))."
 
 #: docs/java/cryptography.md
 msgid "A signature that does not match is **not an exception**: the call succeeds and `validityIndicator()` is `ValidityIndicator.INVALID`. Check it. The private key needs `CryptographicUsageMask.SIGN` and the public key `VERIFY` ([other key types](1)); the public key can also be fetched with *Get* and used locally."
-msgstr ""
+msgstr "Eine Signatur, die nicht passt, ist **keine Exception**: Der Aufruf gelingt, und `validityIndicator()` ist `ValidityIndicator.INVALID`. Prüfen Sie ihn. Der private Schlüssel braucht `CryptographicUsageMask.SIGN` und der öffentliche `VERIFY` ([andere Schlüsseltypen](1)); der öffentliche Schlüssel lässt sich auch mit *Get* holen und lokal verwenden."
 
 #: docs/java/cryptography.md
 msgid "A digest the program computed is signed in the request form: a `SignRequest` with `.digestedData(bytes)` in place of `.data(bytes)`."
-msgstr ""
+msgstr "Ein Hash, den das Programm berechnet hat, wird in der Anfrageform signiert: ein `SignRequest` mit `.digestedData(bytes)` anstelle von `.data(bytes)`."
 
 #: docs/java/cryptography.md
 msgid "KMIP 3.0 adds key encapsulation: `client.encapsulate(...)` with a public key and `client.decapsulate(...)` with the private one."
-msgstr ""
+msgstr "KMIP 3.0 fügt Key Encapsulation hinzu: `client.encapsulate(...)` mit einem öffentlichen Schlüssel und `client.decapsulate(...)` mit dem privaten."
 
 #: docs/java/cryptography.md
 msgid "Each response has the ciphertext of what the server could process so far. The shortcuts of *Decrypt*, *Sign*, *Signature Verify*, *MAC* and *MAC Verify* have the same three methods; in the request form they are the setters `.initIndicator(true)`, `.correlationValue(bytes)` and `.finalIndicator(true)`, which `HashRequest` has too. Not every server streams; a *Query* with `QueryFunction.QUERY_CAPABILITIES` is where a server says whether it does. The largest message the library reads is a setting, 16 MiB by default ([settings](1))."
-msgstr ""
+msgstr "Jede Antwort enthält den Geheimtext dessen, was der Server bis dahin verarbeiten konnte. Die Kurzformen von *Decrypt*, *Sign*, *Signature Verify*, *MAC* und *MAC Verify* haben dieselben drei Methoden; in der Anfrageform sind es die Setter `.initIndicator(true)`, `.correlationValue(bytes)` und `.finalIndicator(true)`, die auch `HashRequest` hat. Nicht jeder Server verarbeitet Daten in Teilen; ein *Query* mit `QueryFunction.QUERY_CAPABILITIES` ist, wo ein Server sagt, ob er es tut. Die größte Nachricht, die die Bibliothek liest, ist eine Einstellung, standardmäßig 16 MiB ([Einstellungen](1))."
 
 #: docs/java/cryptography.md
 msgid "In a [batch](1), the data of a request can be the result of an earlier one, without the program sending it again: `OperationData.outputOf(...)` and `OperationData.index(n)` in place of the bytes. Each request still answers with its output, unless it is marked ephemeral ([batches](2))."
-msgstr ""
+msgstr "In einem [Batch](1) können die Daten einer Anfrage das Ergebnis einer früheren sein, ohne dass das Programm sie noch einmal sendet: `OperationData.outputOf(...)` und `OperationData.index(n)` anstelle der Bytes. Jede Anfrage antwortet trotzdem mit ihrer Ausgabe, es sei denn, sie ist als ephemeral gekennzeichnet ([Batches](2))."
 
 #: docs/java/errors.md
 msgid "Part of the [Java guide](1). Every failure of the library or of the server is a `KmipException`. It is unchecked (`RuntimeException`), so no method declares it; this page is where they are declared instead."
-msgstr ""
+msgstr "Teil der [Java-Anleitung](1). Jeder Fehler der Bibliothek oder des Servers ist eine `KmipException`. Sie ist unchecked (`RuntimeException`), keine Methode deklariert sie also; stattdessen werden sie auf dieser Seite deklariert."
 
 #: docs/java/errors.md
 msgid "A call that works returns its response. One that does not throws one of two exceptions, both a `KmipException`, and the first question is which:"
-msgstr ""
+msgstr "Ein Aufruf, der funktioniert, gibt seine Antwort zurück. Einer, der es nicht tut, wirft eine von zwei Exceptions, beide eine `KmipException`, und die erste Frage ist, welche:"
 
 #: docs/java/errors.md
 msgid "**`KmipServerException`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`SERVER`), it is doing it later (`PENDING`), or it skipped it in a batch (`NOT_PERFORMED`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
@@ -2055,11 +2055,11 @@ msgstr "**`KmipLibraryException`**: Es gibt keine KMIP-Antwort, mit der sich etw
 
 #: docs/java/errors.md
 msgid "`catch (KmipException error)` still catches both, and `error.origin()` says which it is as a value, `Origin.SERVER` or `Origin.LIBRARY`, for a program that holds an exception instead of catching it (the one of a batch, the cause of a `CompletionException`). `new KmipException(kind, message)`, for a test double, keeps working: its origin is that of its kind. Which kind comes from where is the same in every language ([where an error comes from](1))."
-msgstr ""
+msgstr "`catch (KmipException error)` fängt weiterhin beide, und `error.origin()` sagt als Wert, welche es ist, `Origin.SERVER` oder `Origin.LIBRARY`, für ein Programm, das eine Exception hält, statt sie zu fangen (die eines Batches, die Ursache einer `CompletionException`). `new KmipException(kind, message)`, für einen Testersatz, funktioniert weiterhin: Ihre Herkunft ist die ihrer Art. Welche Art woher kommt, ist in jeder Sprache gleich ([woher ein Fehler kommt](1))."
 
 #: docs/java/errors.md
 msgid "`ErrorKind` is the stable part: each kind has a number that never changes (`kind.number()`), the same in every language ([error kinds](1)). Decide by the kind first; look at the rest only for what the kind does not say."
-msgstr ""
+msgstr "`ErrorKind` ist der stabile Teil: Jede Art hat eine Nummer, die sich nie ändert (`kind.number()`), in jeder Sprache dieselbe ([Fehlerarten](1)). Entscheiden Sie zuerst nach der Art; sehen Sie sich den Rest nur für das an, was die Art nicht sagt."
 
 #: docs/java/errors.md
 msgid "The `ErrorKind`."
@@ -2067,99 +2067,99 @@ msgstr "Der `ErrorKind`."
 
 #: docs/java/errors.md
 msgid "`Origin.SERVER` or `Origin.LIBRARY` ([above](1))."
-msgstr ""
+msgstr "`Origin.SERVER` oder `Origin.LIBRARY` ([oben](1))."
 
 #: docs/java/errors.md
 msgid "Whether the origin is the one or the other."
-msgstr ""
+msgstr "Ob die Herkunft das eine oder das andere ist."
 
 #: docs/java/errors.md
 msgid "What happened, as text for a person. It starts with `KMIP server: ` or `KMIPKit: `."
-msgstr ""
+msgstr "Was geschehen ist, als Text für einen Menschen. Er beginnt mit `KMIP server: ` oder `KMIPKit: `."
 
 #: docs/java/errors.md
 msgid "The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is; null if there is nothing to add. Never a secret."
-msgstr ""
+msgstr "Das technische Detail, getrennt von der Meldung: was OpenSSL oder das Betriebssystem gesagt hat, wo in der Antwort des Servers das Problem ist; null, wenn nichts hinzuzufügen ist. Nie ein Geheimnis."
 
 #: docs/java/errors.md
 msgid "What the server said, for the kind `SERVER`; 0, 0 and null otherwise."
-msgstr ""
+msgstr "Was der Server gesagt hat, bei der Art `SERVER`; sonst 0, 0 und null."
 
 #: docs/java/errors.md
 msgid "For the kind `PENDING`, what to give to *Poll*; empty otherwise."
-msgstr ""
+msgstr "Bei der Art `PENDING`, was *Poll* anzugeben ist; sonst leer."
 
 #: docs/java/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`; `UNKNOWN` is one of a newer kmipkit_c), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is null, empty or 0 (`ttlvOffset` is then -1). Empty if the failure has none of them."
-msgstr ""
+msgstr "Was der Fehler als Werte weiß, ein `ErrorValues`, damit ein Programm sie nicht im Text sucht: `requestedIdentifier` und `answeredIdentifier` (eine Antwort zu einem anderen Objekt), `unreadableAttributes` (die Tags der nicht gelesenen Attribute), `serverVersions` (die, die der Server angeboten hat, wenn es keine gemeinsame gibt, als `\"1.4\"`), `waited` (auf einen Pool, dessen Verbindungen alle in Verwendung waren; in ganzen Millisekunden, was weniger als eine ist, wird weggelassen), `itemName` mit `kmipVersion` oder mit `product` und `productVersion` (was dieser Version von KMIP oder des Produkts eines Herstellers fehlt), `productVersions` (die, die ein Profil kennt, wenn es nach einer anderen gefragt wird), `tag`, `parentTag`, `expectedTag`, `expectedType` und `foundType` (das Item einer Nachricht, das nicht ist, wie KMIP es definiert, die Struktur, in der es steht, und was erwartet wurde), `missing` und `unexpected` (ob dieser Struktur das Item fehlt oder sie es hat und nicht haben sollte oder öfter, als KMIP erlaubt), `ttlvProblem` (ein `TtlvProblem`; `UNKNOWN` ist eines einer neueren kmipkit_c), `ttlvOffset` und `ttlvValue` (was am TTLV falsch ist, bei welchem Byte, und die Zahl, um die es geht), `itemPath` (wo ein JSON- oder XML-Dokument falsch ist), `problem` (was an einem Wert, einem Dokument oder einem Profil falsch ist, ohne wo), `step` (was das Verpacken eines Schlüssels für eine Cloud gerade tat) und `profileFile`, `profileLine`, `profileColumn` und `profileKey` (wo ein Profil falsch ist). `setting` ist die TLS-Einstellung, die sich nicht verwenden lässt, mit [einem Wort, das in jeder Sprache dasselbe ist](1) (ab 1.5.0). Was nicht zum Fehler gehört, ist null, leer oder 0 (`ttlvOffset` ist dann -1). Leer, wenn der Fehler nichts davon hat."
 
 #: docs/java/errors.md
 msgid "For the kind `INVALID_RESPONSE`, the start of the answer that could not be read, if the call was told to keep it ([below](1)); empty otherwise. It can hold secrets."
-msgstr ""
+msgstr "Bei der Art `INVALID_RESPONSE` der Anfang der Antwort, die sich nicht lesen ließ, wenn dem Aufruf gesagt wurde, ihn zu behalten ([unten](1)); sonst leer. Er kann Geheimnisse enthalten."
 
 #: docs/java/errors.md
 msgid "The number and short name of the kind (`7`, `\"SERVER\"`), as the C ABI has them."
-msgstr ""
+msgstr "Die Nummer und der Kurzname der Art (`7`, `\"SERVER\"`), wie die C-ABI sie hat."
 
 #: docs/java/errors.md
 msgid "`KmipServerException[SERVER]: the message (hint: the hint)`, for a log."
-msgstr ""
+msgstr "`KmipServerException[SERVER]: the message (hint: the hint)`, für ein Log."
 
 #: docs/java/errors.md
 msgid "An answer that arrived whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP) is an `INVALID_RESPONSE` whose message says what was found, and `detail()` where, not the answer. To have the answer, the call is told to keep its start: `keepUnreadAnswer(bytes)` on the options, on a `Call` or on a `Batch`, or in a `Settings` ([settings](1)). It is off unless a program turns it on."
-msgstr ""
+msgstr "Eine Antwort, die ganz ankam und sich nicht lesen lässt (TTLV, das nicht gültig ist, JSON oder XML, das kein KMIP ist), ist ein `INVALID_RESPONSE`, dessen Meldung sagt, was gefunden wurde, und `detail()`, wo, nicht die Antwort. Um die Antwort zu haben, wird dem Aufruf gesagt, ihren Anfang zu behalten: `keepUnreadAnswer(bytes)` an den Optionen, an einem `Call` oder an einem `Batch` oder in einem `Settings` ([Einstellungen](1)). Es ist ausgeschaltet, wenn kein Programm es einschaltet."
 
 #: docs/java/errors.md
 msgid "The start that was kept, exactly as it arrived: the object's own array, not a copy."
-msgstr ""
+msgstr "Der Anfang, der behalten wurde, genau wie er ankam: das eigene Array des Objekts, keine Kopie."
 
 #: docs/java/errors.md
 msgid "Whether only its start was kept: fewer bytes than `length()`."
-msgstr ""
+msgstr "Ob nur ihr Anfang behalten wurde: weniger Bytes als `length()`."
 
 #: docs/java/errors.md
 msgid "For a person: JSON and XML as they are (what is not UTF-8 as U+FFFD), TTLV in upper-case hexadecimal (`42007B01...`), and, if only the start was kept, a last line `[truncated: 9 of 93 bytes kept]`."
-msgstr ""
+msgstr "Für einen Menschen: JSON und XML, wie sie sind (was kein UTF-8 ist, als U+FFFD), TTLV hexadezimal in Großbuchstaben (`42007B01...`) und, wenn nur der Anfang behalten wurde, eine letzte Zeile `[truncated: 9 of 93 bytes kept]`."
 
 #: docs/java/errors.md
 msgid "Fills the bytes and the text it holds with zeros."
-msgstr ""
+msgstr "Füllt die Bytes und den Text, den es hält, mit Nullen."
 
 #: docs/java/errors.md
 msgid "The encoding and the sizes only: `UnreadAnswer[encoding=JSON, length=93, kept=9, bytes=<redacted>]`."
-msgstr ""
+msgstr "Nur die Kodierung und die Größen: `UnreadAnswer[encoding=JSON, length=93, kept=9, bytes=<redacted>]`."
 
 #: docs/java/errors.md
 msgid "The most bytes kept, 1 MiB (1048576): a larger limit keeps this many."
-msgstr ""
+msgstr "Die meisten behaltenen Bytes, 1 MiB (1048576): Eine größere Grenze behält so viele."
 
 #: docs/java/errors.md
 msgid "The answer can hold secrets: the key of a *Get*, a password. Nothing else shows it: not `getMessage()`, `hint()` or `toString()` of the exception, not a trace event. It is a field the serialization of the exception leaves out. What a program does with `bytes()` and `text()` is its own: do not log them; `erase()` when done, knowing that a `String` from `text()` cannot be erased ([secrets](1))."
-msgstr ""
+msgstr "Die Antwort kann Geheimnisse enthalten: den Schlüssel eines *Get*, ein Passwort. Nichts sonst zeigt sie: weder `getMessage()`, `hint()` oder `toString()` der Exception noch ein Trace-Ereignis. Sie ist ein Feld, das die Serialisierung der Exception auslässt. Was ein Programm mit `bytes()` und `text()` tut, ist seine Sache: Loggen Sie sie nicht; `erase()`, wenn Sie fertig sind, im Wissen, dass sich ein `String` aus `text()` nicht löschen lässt ([Geheimnisse](1))."
 
 #: docs/java/errors.md
 msgid "The library already repeats what is safe to repeat ([connections.md](1)): an exception that reaches the program is for a request it did not, or could not, retry."
-msgstr ""
+msgstr "Die Bibliothek wiederholt schon, was sich sicher wiederholen lässt ([connections.md](1)): Eine Exception, die das Programm erreicht, gehört zu einer Anfrage, bei der sie es nicht getan hat oder nicht konnte."
 
 #: docs/java/errors.md
 msgid "When the server understood the request and refused it, the kind is `SERVER` and the exception has the three things KMIP returns:"
-msgstr ""
+msgstr "Hat der Server die Anfrage verstanden und abgelehnt, ist die Art `SERVER`, und die Exception enthält die drei Dinge, die KMIP zurückgibt:"
 
 #: docs/java/errors.md
 msgid "`resultReason()` is a value of `io.github.kmipkit.spec.ResultReason`; `Kmip.valueName(Tag.RESULT_REASON, error.resultReason())` is its name. `resultMessage()` is the server's own text and differs between servers: decide by the reason. Two messages as they read:"
-msgstr ""
+msgstr "`resultReason()` ist ein Wert von `io.github.kmipkit.spec.ResultReason`; `Kmip.valueName(Tag.RESULT_REASON, error.resultReason())` ist sein Name. `resultMessage()` ist der eigene Text des Servers und unterscheidet sich zwischen Servern: Entscheiden Sie nach dem Grund. Zwei Meldungen, wie sie lauten:"
 
 #: docs/java/errors.md
 msgid "A setting cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses, a host that is not a name or an address alone (`kms.example.com:5696`)."
-msgstr ""
+msgstr "Eine Einstellung lässt sich nicht verwenden: eine Datei, die sich nicht lesen lässt, ein Zertifikat oder Schlüssel, der kein PEM ist, eine Chiffrenliste, die OpenSSL ablehnt, ein Host, der nicht nur ein Name oder eine Adresse ist (`kms.example.com:5696`)."
 
 #: docs/java/errors.md
 msgid "The connection could not be opened, or was lost while in use."
-msgstr ""
+msgstr "Die Verbindung ließ sich nicht öffnen oder ging während der Verwendung verloren."
 
 #: docs/java/errors.md
 msgid "The server did not answer in the time allowed. From `listener.accept()`: no server connected in the accept timeout (5 minutes by default); the listener is still usable, accept again."
-msgstr ""
+msgstr "Der Server hat nicht in der erlaubten Zeit geantwortet. Von `listener.accept()`: Im Timeout für das Annehmen hat sich kein Server verbunden (standardmäßig 5 Minuten); der Listener ist weiterhin verwendbar, nehmen Sie wieder an."
 
 #: docs/java/errors.md
 msgid "Perhaps (nothing, from `accept()`, or if it was the connection or its TLS handshake that took too long: `nothingWasSent()`)."
@@ -2167,7 +2167,7 @@ msgstr "Vielleicht (nichts bei `accept()` oder wenn es die Verbindung oder ihr T
 
 #: docs/java/errors.md
 msgid "What arrived is not a valid KMIP response to the request: not KMIP in the connection's version, an attribute not as KMIP defines it, or JSON or XML that arrived whole but is not KMIP in that encoding (`the server's answer is not KMIP in JSON: ...`), or a response about another object than the one the request named (`the server's answer is about the object ...`: the server may have done what was asked to either; `identifierCheck(IdentifierCheck.OFF)` on the options, a `Call` or a `Batch`, or in a `Settings` given to `ClientOptions.settings`, `Call.settings`, `Batch.settings` or `Client.setSettings`, stops the comparison: [settings](1), [decision 0029](2)). `client.sendRaw` shows what the server sent, over TTLV for JSON or XML that is not KMIP; `keepUnreadAnswer` keeps an answer that cannot be read in `unreadAnswer()` ([above](3), [troubleshooting](4))."
-msgstr ""
+msgstr "Was ankam, ist keine gültige KMIP-Antwort auf die Anfrage: kein KMIP in der Version der Verbindung, ein Attribut, das nicht ist, wie KMIP es definiert, oder JSON oder XML, das ganz ankam, aber in dieser Kodierung kein KMIP ist (`the server's answer is not KMIP in JSON: ...`), oder eine Antwort zu einem anderen Objekt als dem, das die Anfrage genannt hat (`the server's answer is about the object ...`: Der Server kann das Verlangte an jedem der beiden getan haben; `identifierCheck(IdentifierCheck.OFF)` an den Optionen, einem `Call` oder einem `Batch` oder in einem `Settings`, das `ClientOptions.settings`, `Call.settings`, `Batch.settings` oder `Client.setSettings` gegeben wird, beendet den Vergleich: [Einstellungen](1), [Entscheidung 0029](2)). `client.sendRaw` zeigt, was der Server gesendet hat, über TTLV bei JSON oder XML, das kein KMIP ist; `keepUnreadAnswer` behält eine Antwort, die sich nicht lesen lässt, in `unreadAnswer()` ([oben](3), [Fehlerbehebung](4))."
 
 #: docs/java/errors.md
 msgid "Every connection of the pool was in use for as long as `poolWait` allows."
@@ -2175,159 +2175,159 @@ msgstr "Jede Verbindung des Pools war so lange in Verwendung, wie `poolWait` erl
 
 #: docs/java/errors.md
 msgid "`listener.accept()` or `listener.incoming()` on a listener that was closed (`listener.close()`), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "`listener.accept()` oder `listener.incoming()` auf einem Listener, der geschlossen wurde (`listener.close()`), bevor oder während es wartete. Kein Fehler: das Ende des Annehmens."
 
 #: docs/java/errors.md
 msgid "The request hook (`ClientOptions.requestHook`) refused the request, or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "Der Anfrage-Hook (`ClientOptions.requestHook`) hat die Anfrage abgelehnt oder eine zurückgegeben, die ändert, was das Programm geschrieben hat; sein Grund steht in der Meldung ([Anfragen prüfen](1))."
 
 #: docs/java/errors.md
 msgid "The binding was given something it cannot pass on: no host in the options, a field the operation requires left out (`objectType: is required`, the setter's name), a text with a NUL character (U+0000) or half of a surrogate pair, an item whose tag is not one, a product the library has no tables for; a profile the library does not have, a version not written `major.minor.patch` (`Profile.find`), a profile file that cannot be read or is refused, or that lacks the version asked for (`Profile.fromFile`, `Profile.load`, `Profile.validate`)."
-msgstr ""
+msgstr "Dem Binding wurde etwas gegeben, was es nicht weitergeben kann: kein Host in den Optionen, ein weggelassenes Feld, das die Operation verlangt (`objectType: is required`, der Name des Setters), ein Text mit einem NUL-Zeichen (U+0000) oder der Hälfte eines Surrogatpaars, ein Item, dessen Tag keines ist, ein Produkt, für das die Bibliothek keine Tabellen hat; ein Profil, das die Bibliothek nicht hat, eine Version, die nicht als `major.minor.patch` geschrieben ist (`Profile.find`), eine Profildatei, die sich nicht lesen lässt, abgelehnt wird oder der die verlangte Version fehlt (`Profile.fromFile`, `Profile.load`, `Profile.validate`)."
 
 #: docs/java/errors.md
 msgid "A defect of the library: it panicked, and the panic was caught at the C boundary. Or the system gave the library no thread, for an `AsyncPool` or for the probe."
-msgstr ""
+msgstr "Ein Fehler in der Bibliothek selbst: Sie hat eine Panic ausgelöst, und die Panic wurde an der C-Grenze abgefangen. Oder das System hat der Bibliothek keinen Thread gegeben, für einen `AsyncPool` oder für die Sonde."
 
 #: docs/java/errors.md
 msgid "Not known after a panic; nothing if there was no thread (`nothingWasSent()`)."
-msgstr ""
+msgstr "Nach einer Panic nicht bekannt; nichts, wenn es keinen Thread gab (`nothingWasSent()`)."
 
 #: docs/java/errors.md
 msgid "The request was cancelled. No exception has it: a future that was cancelled ends with a `CancellationException` ([cancelling](1)), and `TIMEOUT` is only for a time that ran out. From 1.4.0 on."
-msgstr ""
+msgstr "Die Anfrage wurde abgebrochen. Keine Exception hat sie: Ein abgebrochenes Future endet mit einer `CancellationException` ([abbrechen](1)), und `TIMEOUT` ist nur für eine abgelaufene Zeit. Ab 1.4.0."
 
 #: docs/java/errors.md
 msgid "The first fifteen are the library's, the same in every language; what to do about each is in [diagnostics.md](1). The last three exist only across the C ABI. `INVALID_ARGUMENT` is a mistake of the program; `INTERNAL`, if its message says that the library panicked, is a bug to report ([troubleshooting](2))."
-msgstr ""
+msgstr "Die ersten fünfzehn sind die der Bibliothek, in jeder Sprache dieselben; was bei jeder zu tun ist, steht in [diagnostics.md](1). Die letzten drei gibt es nur über die C-ABI. `INVALID_ARGUMENT` ist ein Fehler des Programms; `INTERNAL` ist, wenn die Meldung sagt, dass die Bibliothek eine Panic ausgelöst hat, ein zu meldender Fehler ([Fehlerbehebung](2))."
 
 #: docs/java/errors.md
 msgid "A number this jar does not know (a kind added by a newer native library) is read as `INTERNAL`, and its number is not kept: one more reason to use the native library the jar was generated against (the same commit, or that release of `kmipkit_c`), not a newer one, when the kind matters."
-msgstr ""
+msgstr "Eine Nummer, die dieses Jar nicht kennt (eine von einer neueren nativen Bibliothek hinzugefügte Art), wird als `INTERNAL` gelesen, und ihre Nummer wird nicht behalten: ein Grund mehr, die native Bibliothek zu verwenden, gegen die das Jar generiert wurde (denselben Commit oder jenes Release von `kmipkit_c`), nicht eine neuere, wenn es auf die Art ankommt."
 
 #: docs/java/errors.md
 msgid "A few mistakes of the program are reported with Java's own exceptions, as Java programs expect:"
-msgstr ""
+msgstr "Einige Fehler des Programms werden mit den eigenen Exceptions von Java gemeldet, wie Java-Programme es erwarten:"
 
 #: docs/java/errors.md
 msgid "Using a `Client`, `Pool`, `AsyncPool`, `Batch`, `Listener`, `Incoming`, `Connection`, `Envelope` or `BlindIndex` after it was closed (`the client is closed`), except `listener.accept()` and `listener.incoming()`, which throw a `KmipException` of kind `LISTENER_CLOSED`. Using or closing an object from a function the library called during a call of that same object ([safety](1)). `batch.send()` on a batch of an `AsyncPool`, `sendAsync()` on one of a `Client`."
-msgstr ""
+msgstr "Einen `Client`, `Pool`, `AsyncPool`, `Batch`, `Listener`, `Incoming`, `Connection`, `Envelope` oder `BlindIndex` verwenden, nachdem er geschlossen wurde (`the client is closed`), außer `listener.accept()` und `listener.incoming()`, die eine `KmipException` der Art `LISTENER_CLOSED` werfen. Ein Objekt aus einer Funktion heraus verwenden oder schließen, die die Bibliothek während eines Aufrufs desselben Objekts aufgerufen hat ([Sicherheit](1)). `batch.send()` an einem Batch eines `AsyncPool`, `sendAsync()` an einem eines `Client`."
 
 #: docs/java/errors.md
 msgid "A null where a value is required: a null request, null options."
-msgstr ""
+msgstr "Ein null, wo ein Wert erforderlich ist: eine Anfrage, die null ist, Optionen, die null sind."
 
 #: docs/java/errors.md
 msgid "A `timeout`, `connectTimeout`, `exchangeTimeout`, `handshakeTimeout` or `messageTimeout` of zero; a negative `maxMessageSize`, `maxDepth` or size of a pool; a negative number or duration in the settings of an `Envelope`; a port outside 0 to 65535; a negative `keepUnreadAnswer`; a negative number or duration in a `Retry`; a `Receipt` given to the results of another batch; a certificate that is not of the key in `KmipKey.keyManager`, or none."
-msgstr ""
+msgstr "Ein `timeout`, `connectTimeout`, `exchangeTimeout`, `handshakeTimeout` oder `messageTimeout` von 0; eine negative `maxMessageSize`, `maxDepth` oder Größe eines Pools; eine negative Zahl oder Dauer in den Einstellungen eines `Envelope`; ein Port außerhalb von 0 bis 65535; ein negatives `keepUnreadAnswer`; eine negative Zahl oder Dauer in einem `Retry`; ein `Receipt`, der den Ergebnissen eines anderen Batches gegeben wird; ein Zertifikat, das nicht zum Schlüssel in `KmipKey.keyManager` gehört, oder keines."
 
 #: docs/java/errors.md
 msgid "`AsyncPool` or `Probe` with a native library built without the feature it belongs to ([troubleshooting](1))."
-msgstr ""
+msgstr "`AsyncPool` oder `Probe` mit einer nativen Bibliothek, die ohne das zugehörige Feature gebaut ist ([Fehlerbehebung](1))."
 
 #: docs/java/errors.md
 msgid "The native library cannot be used: it was not found, is not a file, cannot be loaded as a library, has another ABI than the jar ([troubleshooting](1)), or native access is denied ([troubleshooting](2)). Every use of the binding in that JVM throws the same, with the file and the reason."
-msgstr ""
+msgstr "Die native Bibliothek lässt sich nicht verwenden: Sie wurde nicht gefunden, ist keine Datei, lässt sich nicht als Bibliothek laden, hat eine andere ABI als das Jar ([Fehlerbehebung](1)), oder der native Zugriff wird verweigert ([Fehlerbehebung](2)). Jede Verwendung des Bindings in dieser JVM wirft denselben, mit der Datei und dem Grund."
 
 #: docs/java/errors.md
 msgid "From an `AsyncPool`, a `KmipException` arrives as the cause of a `CompletionException` (`join()`) or an `ExecutionException` (`get()`); `KmipException.from(failure)` unwraps it ([futures](1))."
-msgstr ""
+msgstr "Aus einem `AsyncPool` kommt eine `KmipException` als Ursache einer `CompletionException` (`join()`) oder einer `ExecutionException` (`get()`) an; `KmipException.from(failure)` packt sie aus ([Futures](1))."
 
 #: docs/java/errors.md
 msgid "`KmipRefusal` is not a failure of the library: it is what a function of a `Handler` throws to refuse a request of the server ([answering the server](1))."
-msgstr ""
+msgstr "`KmipRefusal` ist kein Fehler der Bibliothek: Eine Funktion eines `Handler` wirft sie, um eine Anfrage des Servers abzulehnen ([dem Server antworten](1))."
 
 #: docs/java/errors.md
 msgid "`error.hint()` is advice for the person who writes or runs the program: a setting to check, an option to turn on. It is not part of `getMessage()`, so that the message stays what happened; print it next to the message, as the examples do. It is null when there is nothing to add. Its text is for people and may change between versions: do not match on it."
-msgstr ""
+msgstr "`error.hint()` ist ein Rat für den, der das Programm schreibt oder ausführt: eine zu prüfende Einstellung, eine einzuschaltende Option. Er ist nicht Teil von `getMessage()`, damit die Meldung das bleibt, was geschehen ist; geben Sie ihn neben der Meldung aus, wie es die Beispiele tun. Er ist null, wenn nichts hinzuzufügen ist. Sein Text ist für Menschen und kann sich zwischen Versionen ändern: Vergleichen Sie nicht damit."
 
 #: docs/java/errors.md
 msgid "A hint of a refusal fits the connection it came on: a form of JSON or XML (`ClientOptions.maskNames(MaskNames.NUMBER)`) only on a connection in JSON or XML whose request was written that way, and the server's profile only on a connection that has none. A request refused as malformed (*Invalid Message*, *Invalid Field*, or no reason) on a connection in JSON or XML without a profile, when nothing more precise is known, has a hint that says servers differ in the forms they read. Every hint that names the profiles also names `Client.detectProfile()`, which asks the server which product it is and names its profile, built in or loaded ([detecting a server's profile](1))."
-msgstr ""
+msgstr "Ein Hinweis zu einer Ablehnung passt zu der Verbindung, auf der sie kam: eine Form von JSON oder XML (`ClientOptions.maskNames(MaskNames.NUMBER)`) nur auf einer Verbindung in JSON oder XML, deren Anfrage so geschrieben war, und das Profil des Servers nur auf einer Verbindung, die keines hat. Eine als fehlerhaft abgelehnte Anfrage (*Invalid Message*, *Invalid Field* oder kein Grund) auf einer Verbindung in JSON oder XML ohne Profil hat, wenn nichts Genaueres bekannt ist, einen Hinweis, der sagt, dass sich Server in den Formen unterscheiden, die sie lesen. Jeder Hinweis, der die Profile nennt, nennt auch `Client.detectProfile()`, das den Server fragt, welches Produkt er ist, und sein Profil nennt, eingebaut oder geladen ([das Profil eines Servers erkennen](1))."
 
 #: docs/java/errors.md
 msgid "The library writes its messages and hints once, for all languages, and the binding rewrites the names in them into Java's: a hint says `ClientOptions.caFile`, `ClientOptions.timeout`, `Client.locate`; the message of an `INVALID_ARGUMENT` names the field it is about by its setter (`objectType: is required`); a group of constants is its class (`not one of Encoding.*` for the C ABI's `KMIP_ENCODING_*`). A name with no Java equivalent stays as the C ABI has it (`kmip_...`); that is a gap to report, not a different error."
-msgstr ""
+msgstr "Die Bibliothek schreibt ihre Meldungen und Hinweise einmal, für alle Sprachen, und das Binding schreibt die Namen darin in die von Java um: Ein Hinweis sagt `ClientOptions.caFile`, `ClientOptions.timeout`, `Client.locate`; die Meldung eines `INVALID_ARGUMENT` nennt das Feld, um das es geht, mit seinem Setter (`objectType: is required`); eine Gruppe von Konstanten ist ihre Klasse (`not one of Encoding.*` für `KMIP_ENCODING_*` der C-ABI). Ein Name ohne Entsprechung in Java bleibt, wie die C-ABI ihn hat (`kmip_...`); das ist eine zu meldende Lücke, kein anderer Fehler."
 
 #: docs/java/errors.md
 msgid "A signature or MAC that does not verify: the call succeeds with `validityIndicator()` equal to `ValidityIndicator.INVALID` ([cryptography](1))."
-msgstr ""
+msgstr "Eine Signatur oder ein MAC, die sich nicht verifizieren lassen: Der Aufruf gelingt mit `validityIndicator()` gleich `ValidityIndicator.INVALID` ([Kryptografie](1))."
 
 #: docs/java/errors.md
 msgid "*Locate* that finds nothing: `uniqueIdentifiers()` is empty."
-msgstr ""
+msgstr "*Locate*, das nichts findet: `uniqueIdentifiers()` ist leer."
 
 #: docs/java/errors.md
 msgid "A request of a batch that failed: `batch.send()` succeeds, and `results.get(receipt)` throws that request's exception."
-msgstr ""
+msgstr "Eine fehlgeschlagene Anfrage eines Batches: `batch.send()` gelingt, und `results.get(receipt)` wirft die Exception dieser Anfrage."
 
 #: docs/java/errors.md
 msgid "An exception thrown by a trace function: it is logged on the logger `io.github.kmipkit` as `a trace failed; the call goes on`, and the request goes on."
-msgstr ""
+msgstr "Eine von einer Trace-Funktion geworfene Exception: Sie wird am Logger `io.github.kmipkit` als `a trace failed; the call goes on` geloggt, und die Anfrage läuft weiter."
 
 #: docs/java/errors.md
 msgid "`getMessage()`, `hint()`, `detail()` and `toString()` carry no key, data or password: the library writes them without ([secrets](1)), and they never show the answer `unreadAnswer()` gives. They do carry the server's *Result Message*, identifiers of objects, host names and paths of certificate files."
-msgstr ""
+msgstr "`getMessage()`, `hint()`, `detail()` und `toString()` enthalten keinen Schlüssel, keine Daten und kein Passwort: Die Bibliothek schreibt sie ohne ([Geheimnisse](1)), und sie zeigen nie die Antwort, die `unreadAnswer()` liefert. Sie enthalten aber die *Result Message* des Servers, Kennungen von Objekten, Hostnamen und Pfade von Zertifikatsdateien."
 
 #: docs/java/troubleshooting.md
 msgid "Part of the [Java guide](1). The things that go wrong first, in the order they tend to: building, starting the JVM, connecting, the first request, the requests after it, and the JVM itself. Each entry has what is seen and what to do."
-msgstr ""
+msgstr "Teil der [Java-Anleitung](1). Was zuerst schiefgeht, in der Reihenfolge, in der es meist geschieht: das Bauen, das Starten der JVM, das Verbinden, die erste Anfrage, die Anfragen danach und die JVM selbst. Jeder Eintrag enthält, was zu sehen und was zu tun ist."
 
 #: docs/java/troubleshooting.md
 msgid "Every message shown here was printed when the case was reproduced, on Linux with Java 25 and OpenSSL 3.5, against the test server of this repository. In parentheses, a failure of TLS or of the network has OpenSSL's or the system's reason, which can change with their versions; their whole text is in `error.detail()`. The rest is the library's or the JVM's. A test of the binding (`GuideTest`) reproduces the cases whose blocks are marked in this page's source, and fails if the library's hint (and, where nothing of the system is in it, its message) is no longer the one shown."
-msgstr ""
+msgstr "Jede hier gezeigte Meldung wurde ausgegeben, als der Fall nachgestellt wurde, unter Linux mit Java 25 und OpenSSL 3.5, gegen den Testserver dieses Repositorys. In Klammern steht bei einem Fehler von TLS oder des Netzwerks der Grund von OpenSSL oder des Systems, der sich mit deren Versionen ändern kann; ihr ganzer Text steht in `error.detail()`. Der Rest ist von der Bibliothek oder der JVM. Ein Test des Bindings (`GuideTest`) stellt die Fälle nach, deren Blöcke in der Quelle dieser Seite markiert sind, und schlägt fehl, wenn der Hinweis der Bibliothek (und, wo nichts vom System darin ist, ihre Meldung) nicht mehr der gezeigte ist."
 
 #: docs/java/troubleshooting.md
 msgid "Print both the error and its hint, as [`Quickstart.java`](1) does; the hint is often the answer ([exceptions](2)). A message that starts with `KMIP server: ` is the server's refusal; one that starts with `KMIPKit: ` had no KMIP answer behind it ([which is which](3)). To see what the library did before it failed, **turn on the logs**: run the program again with `KMIPKIT_LOG=debug`, or `-Dkmipkit.log=debug` ([the library's logs](4))."
-msgstr ""
+msgstr "Geben Sie den Fehler und seinen Hinweis aus, wie [`Quickstart.java`](1) es tut; der Hinweis ist oft die Antwort ([Exceptions](2)). Eine Meldung, die mit `KMIP server: ` beginnt, ist die Ablehnung des Servers; hinter einer, die mit `KMIPKit: ` beginnt, stand keine KMIP-Antwort ([was was ist](3)). Um zu sehen, was die Bibliothek getan hat, bevor sie fehlschlug, **schalten Sie die Logs ein**: Führen Sie das Programm noch einmal mit `KMIPKIT_LOG=debug` oder `-Dkmipkit.log=debug` aus ([die Logs der Bibliothek](4))."
 
 #: docs/java/troubleshooting.md
 msgid "`Could not find directory of OpenSSL installation` while building"
-msgstr ""
+msgstr "`Could not find directory of OpenSSL installation` beim Bauen"
 
 #: docs/java/troubleshooting.md
 msgid "[The Java is too old](1)"
-msgstr ""
+msgstr "[Das Java ist zu alt](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[UnsatisfiedLinkError: the library is not found](1)"
-msgstr ""
+msgstr "[UnsatisfiedLinkError: Die Bibliothek wird nicht gefunden](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The library inside the jar cannot be used](1)"
-msgstr ""
+msgstr "[Die Bibliothek im Jar lässt sich nicht verwenden](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[The native-access warning](1)"
-msgstr ""
+msgstr "[Die Warnung zum nativen Zugriff](1)"
 
 #: docs/java/troubleshooting.md
 msgid "[A library built without a feature](1)"
-msgstr ""
+msgstr "[Eine ohne ein Feature gebaute Bibliothek](1)"
 
 #: docs/java/troubleshooting.md
 msgid "`cannot read the file ...`, `the private key cannot be read as PEM`, a JKS key store"
-msgstr ""
+msgstr "`cannot read the file ...`, `the private key cannot be read as PEM`, ein JKS-Key-Store"
 
 #: docs/java/troubleshooting.md
 msgid "A JSON or XML request refused over a mask or an enumeration name (`invalid type: string \"Encrypt\\|Decrypt\"`, `Unknown enumeration value`)"
-msgstr ""
+msgstr "Eine wegen einer Maske oder eines Aufzählungsnamens abgelehnte JSON- oder XML-Anfrage (`invalid type: string \"Encrypt\\|Decrypt\"`, `Unknown enumeration value`)"
 
 #: docs/java/troubleshooting.md
 msgid "The file of a profile being loaded: the message says what is wrong, and where ([loading a profile](1), [the format](2))"
-msgstr ""
+msgstr "Die Datei eines gerade geladenen Profils: Die Meldung sagt, was falsch ist und wo ([ein Profil laden](1), [das Format](2))"
 
 #: docs/java/troubleshooting.md
 msgid "`listener.accept()` throws `TIMEOUT` after five minutes; `LISTENER_CLOSED`"
-msgstr ""
+msgstr "`listener.accept()` wirft nach fünf Minuten `TIMEOUT`; `LISTENER_CLOSED`"
 
 #: docs/java/troubleshooting.md
 msgid "[A thread waits forever](1), [answering the server](2)"
-msgstr ""
+msgstr "[Ein Thread wartet ewig](1), [dem Server antworten](2)"
 
 #: docs/java/troubleshooting.md
 msgid "Threads that do not wake up, a program that stops moving"
-msgstr ""
+msgstr "Threads, die nicht aufwachen, ein Programm, das sich nicht mehr bewegt"
 
 #: docs/java/troubleshooting.md
 msgid "[The JVM crashes](1)"
