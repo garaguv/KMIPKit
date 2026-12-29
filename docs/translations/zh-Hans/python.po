@@ -3,659 +3,659 @@ msgstr "Language: zh-Hans\nContent-Type: text/plain; charset=UTF-8\nContent-Tran
 
 #: docs/python.md
 msgid "KMIPKit for Python"
-msgstr ""
+msgstr "用于 Python 的 KMIPKit"
 
 #: docs/python.md
 msgid "`kmipkit` is a client library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A Python program uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written."
-msgstr ""
+msgstr "`kmipkit` 是用于 [KMIP](1) 的客户端库；KMIP 是密钥管理服务器（KMS、HSM 前端）所使用的 OASIS 协议。Python 程序用它让服务器创建、存储、提供和使用密钥、证书和机密，而不需要了解协议如何书写。"
 
 #: docs/python.md
 msgid "Every client-to-server operation of those versions is a method of `Client` ([the list](1)); the server-to-client ones are answered ([guide](2)). The shortcuts of the Rust client are there too, with the same names and arguments: `client.create_aes_key(256, name=\"backups\")` ([shortcuts](3))."
-msgstr ""
+msgstr "这些版本的每个客户端到服务器操作都是 `Client` 的一个方法（[列表](1)）；对服务器到客户端的操作作出响应（[指南](2)）。Rust 客户端的各快捷方法也在其中，名称和参数相同：`client.create_aes_key(256, name=\"backups\")`（[快捷方法](3)）。"
 
 #: docs/python.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by Python's `ssl` module."
-msgstr ""
+msgstr "TTLV、JSON 或 XML；直接基于 TLS（端口 5696）或作为 HTTPS 请求。TLS 1.2 和 1.3，由本机库内的 OpenSSL 提供，而不是由 Python 的 `ssl` 模块提供。"
 
 #: docs/python.md
 msgid "The default is what KMIP says. A server that reads only some of the forms KMIP allows gets them from a setting of its connection, of one call or of a batch, or from its **profile** (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`); a program that talks to several servers gives each its own, and never asks which one it talks to ([connecting](1), [profiles.md](2)). `client.detect_profile()` asks a server which profile it needs, and only suggests it; a profile the library does not have is loaded from a file at run time (`Profile.from_file`)."
-msgstr ""
+msgstr "默认值就是 KMIP 的规定。对于只能读取 KMIP 所允许的部分形式的服务器，通过其连接、单个调用或批处理的设置，或通过其 **profile**（`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`）使用这些形式；与多台服务器通信的程序为每台给出各自的 profile，从不询问自己在与哪台服务器通信（[连接](1)、[profiles.md](2)）。`client.detect_profile()` 询问服务器需要哪个 profile，并且只作建议；库所没有的 profile 在运行时从文件加载（`Profile.from_file`）。"
 
 #: docs/python.md
 msgid "A blocking `Client`, closed by a `with` block. A `Pool` for threads. An `AsyncPool` whose methods are coroutines, for `asyncio`."
-msgstr ""
+msgstr "阻塞式的 `Client`，由 `with` 块关闭。用于线程的 `Pool`。`AsyncPool`，其方法是协程，用于 `asyncio`。"
 
 #: docs/python.md
 msgid "The Rust library of this project behind its [C ABI](1), called through `ctypes`. The package is pure Python: no compiled extension, nothing to build at install time."
-msgstr ""
+msgstr "本项目的 Rust 库，位于其 [C ABI](1) 之后，通过 `ctypes` 调用。软件包是纯 Python 的：没有编译的扩展，安装时不需要构建任何内容。"
 
 #: docs/python.md
 msgid "Python 3.10 or later. The native library `kmipkit_c`: the wheels on PyPI carry it, with OpenSSL built in, for Linux (x86-64 and arm64, glibc 2.34 or newer), macOS 11 or newer (arm64 and x86-64) and Windows (x86-64) ([from PyPI](1)). Elsewhere it is built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](2)) and links to the system's OpenSSL 3."
-msgstr ""
+msgstr "Python 3.10 或更高版本。本机库 `kmipkit_c`：PyPI 上的 wheel 带有它，内置 OpenSSL，用于 Linux（x86-64 和 arm64，glibc 2.34 或更新的版本）、macOS 11 或更新的版本（arm64 和 x86-64）以及 Windows（x86-64）（[来自 PyPI](1)）。在其他系统上，从本仓库构建它（Rust 1.94、OpenSSL 3 及其头文件、C 编译器：[platforms.md](2)），并链接到系统的 OpenSSL 3。"
 
 #: docs/python.md
 msgid "Linux, macOS and Windows: the tests run on the three, with Python 3.10 and 3.15, on every change ([where it is tested](1))."
-msgstr ""
+msgstr "Linux、macOS 和 Windows：每次更改时，测试都在这三种系统上使用 Python 3.10 和 3.15 运行（[在哪里测试](1)）。"
 
 #: docs/python.md
 msgid "No Python dependency (`dependencies = []`): the standard library's `ctypes`. One native library, which, built from source, links to the system's OpenSSL; in a wheel it has OpenSSL built in ([which OpenSSL](1))."
-msgstr ""
+msgstr "没有 Python 依赖项（`dependencies = []`）：使用标准库的 `ctypes`。一个本机库，从源代码构建时链接到系统的 OpenSSL；在 wheel 中则内置 OpenSSL（[使用哪个 OpenSSL](1)）。"
 
 #: docs/python.md
 msgid "**Typed**"
-msgstr ""
+msgstr "**类型标注**"
 
 #: docs/python.md
 msgid "Yes: the package ships `py.typed`, and CI checks it, its tests and its examples with `mypy --strict`."
-msgstr ""
+msgstr "有：软件包提供 `py.typed`，CI 用 `mypy --strict` 检查软件包、它的测试和示例。"
 
 #: docs/python.md
 msgid "A KMIP server or proxy. A cryptography library: the server computes. What is computed in the program is [envelope encryption and the blind index](1), the check of each signature made for a [token](2) or with a [private key of the KMS](3), and the hash of a long message to sign. Pure Python all the way down: the protocol runs in native code."
-msgstr ""
+msgstr "KMIP 服务器或代理；密码库：由服务器进行计算。在程序中计算的是[信封加密和盲索引](1)、对为[令牌](2)或用 [KMS 的私钥](3)制作的每个签名的检查，以及要签名的长消息的哈希。完全用纯 Python 实现的内容：协议在本机代码中运行。"
 
 #: docs/python.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
-msgstr ""
+msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0）：在 PyPI 上为 `kmipkit`（`pip install kmipkit`），Git 标签为 `python-v1.5.1`，并有[变更日志](1)（[发布版本](2)）。只有 MAJOR 版本会破坏程序，1.5.0 是唯一的例外。目前针对三台真实的服务器测试过（[测试了什么](3)）。见[稳定性](4)。"
 
 #: docs/python.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."
-msgstr ""
+msgstr "从其他语言使用它：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Go](6)、[Node.js](7)。"
 
 #: docs/python.md
 msgid "Into the virtual environment of your project:"
-msgstr ""
+msgstr "安装到你项目的虚拟环境中："
 
 #: docs/python.md
 msgid "On Linux (x86-64 and arm64, glibc 2.34 or newer), macOS 11 or newer and Windows x86-64, pip takes a wheel that carries the native library, with OpenSSL built in: nothing else to install. Anywhere else it takes the sdist, which has no library: build it with cargo and point `KMIPKIT_LIBRARY` at it, as below ([from PyPI](1))."
-msgstr ""
+msgstr "在 Linux（x86-64 和 arm64，glibc 2.34 或更新的版本）、macOS 11 或更新的版本以及 Windows x86-64 上，pip 使用带有本机库并内置 OpenSSL 的 wheel：不需要安装其他内容。在其他任何系统上，它使用没有库的 sdist：请用 cargo 构建库，并用 `KMIPKIT_LIBRARY` 指向它，如下所示（[来自 PyPI](1)）。"
 
 #: docs/python.md
 msgid "**From a clone**, for a commit that is not released, or where no wheel fits: with Rust, OpenSSL's headers and a C compiler installed ([what that is on each system](1)),"
-msgstr ""
+msgstr "**从克隆的仓库**，用于尚未发布的提交，或没有合适的 wheel 时：在安装了 Rust、OpenSSL 的头文件和 C 编译器之后（[在每种系统上是什么](1)），"
 
 #: docs/python.md
 msgid "The package is found by `import` like any other; the native library is found through `KMIPKIT_LIBRARY`, a copy inside the package, or the system's loader ([in that order](1)). This says whether both are there:"
-msgstr ""
+msgstr "软件包像其他任何软件包一样通过 `import` 找到；本机库通过 `KMIPKIT_LIBRARY`、软件包内的副本或系统的加载器找到（[按此顺序](1)）。以下命令说明两者是否都已就绪："
 
 #: docs/python.md
 msgid "The package alone can also be installed from the repository at a commit, without a clone, with pip or uv:"
-msgstr ""
+msgstr "也可以不克隆仓库，用 pip 或 uv 从仓库的某个提交只安装软件包："
 
 #: docs/python.md
 msgid "That brings only the Python package: `import kmipkit` works, and the first call that needs the native library (a `Client`, `load_library()`) raises `OSError` until the library is built with cargo and found, through `KMIPKIT_LIBRARY` as above. [Installing and running](1) has the rest: the wheels and the sdist, what works and what does not, Windows, a build without the asynchronous pool, the systems tested."
-msgstr ""
+msgstr "这样只会得到 Python 软件包：`import kmipkit` 可以工作，而第一个需要本机库的调用（`Client`、`load_library()`）会引发 `OSError`，直到用 cargo 构建库并如上所述通过 `KMIPKIT_LIBRARY` 找到它。[安装和运行](1)含有其余内容：wheel 和 sdist、什么可以工作和什么不能工作、Windows、没有异步连接池的构建、测试过的系统。"
 
 #: docs/python.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart.py`](1); it uses nothing of the other examples, so it can be copied as the first file of a new project."
-msgstr ""
+msgstr "一个完整的程序：连接，让服务器创建一个密钥，读回它，销毁它。它就是 [`examples/quickstart.py`](1)；它不使用其他示例的任何内容，因此可以复制为新项目的第一个文件。"
 
 #: docs/python.md
 msgid "A server that follows KMIP needs nothing more. One the library has a **profile** for (Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9) reads only some of the forms KMIP allows, or writes some of its own: the program says which server it is (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`, what `KMIP_PROFILE` sets above) and the library writes what that server reads ([connecting](1))."
-msgstr ""
+msgstr "遵循 KMIP 的服务器不需要更多内容。库具有其 **profile** 的服务器（Cosmian KMS 5.30.0、Utimaco ESKM 8.50.0 和 8.54.9）只能读取 KMIP 所允许的部分形式，或书写一些自有的形式：由程序说明是哪台服务器（`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`，即上面的 `KMIP_PROFILE` 所设置的内容），库则书写该服务器能够读取的内容（[连接](1)）。"
 
 #: docs/python.md
 msgid "The repository has the one its tests use. It answers *Create*, *Get*, *Destroy* and *Discover Versions*, which is what this program needs, and *Register*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, the four that change attributes, *Re-key*, *Re-key Key Pair*, *Query*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), keeping its objects in memory ([which](1)). In the clone:"
-msgstr ""
+msgstr "仓库中有其测试所用的服务器。它响应 *Create*、*Get*、*Destroy* 和 *Discover Versions*，这就是该程序所需要的，此外还有 *Register*、*Get Attributes*、*Locate*、*Activate*、*Revoke*、*Deactivate*、四个更改属性的操作、*Re-key*、*Re-key Key Pair*、*Query*、*Encrypt* 和 *Decrypt*（是与密钥的 XOR，而不是加密算法），并把对象保存在内存中（[有哪些](1)）。在克隆的仓库中："
 
 #: docs/python.md
 msgid "**When it fails** the program prints the error and, when the library can tell, a hint of what to check. With `KMIP_CA` left out, the server's certificate is not trusted, and the hint names `ca_file` ([what that looks like](1)). The failures met first are in [troubleshooting](2)."
-msgstr ""
+msgstr "**失败时**，程序会输出错误，并在库能够判断时输出应检查什么的提示。没有给出 `KMIP_CA` 时，服务器的证书不受信任，提示会指明 `ca_file`（[显示的样子](1)）。最先遇到的失败见[故障排查](2)。"
 
 #: docs/python.md
 msgid "**`Client`** is one connection to one server, made from `Options`, where everything about the connection is said, once ([every setting](1)). It is a context manager."
-msgstr ""
+msgstr "**`Client`** 是到一台服务器的一个连接，根据 `Options` 创建，后者一次说明关于连接的一切（[每个设置](1)）。它是上下文管理器。"
 
 #: docs/python.md
 msgid "**A method** per operation, named as the specification names it in snake case (`re_key`, `get_attributes`; *Import* is `import_`), takes the fields of the request as keyword arguments, and `call=` ([what a call adds](1)). The 22 operations the Rust client has a shortcut for take the arguments of the Rust call first, in its order and required (`client.encrypt(key, data)`), and `name=` and `usage=` where Rust has `.name` and `.usage`; `create_symmetric_key` and `create_aes_key` are two more; and `operations.encrypt_request(key, data)`, one function per shortcut, gives the request without sending it ([shortcuts](2))."
-msgstr ""
+msgstr "每个操作一个**方法**，按规范的名称以 snake_case 形式命名（`re_key`、`get_attributes`；*Import* 为 `import_`），以关键字参数形式接受请求的各字段，以及 `call=`（[调用增加什么](1)）。对于 Rust 客户端有快捷方法的 22 个操作，方法先按 Rust 调用的顺序接受其参数，这些参数是必需的（`client.encrypt(key, data)`），并在 Rust 有 `.name` 和 `.usage` 的地方接受 `name=` 和 `usage=`；`create_symmetric_key` 和 `create_aes_key` 是另外两个；`operations.encrypt_request(key, data)` 等函数（每个快捷方法一个）给出请求而不发送它（[快捷方法](2)）。"
 
 #: docs/python.md
 msgid "**A response** is a frozen dataclass with the fields the specification gives that operation: `response.unique_identifier`, `response.object`, `response.data`. It is a copy in Python's memory and outlives the client."
-msgstr ""
+msgstr "**响应**是冻结的 dataclass，具有规范为该操作规定的字段：`response.unique_identifier`、`response.object`、`response.data`。它是 Python 内存中的副本，可以比客户端存在得更久。"
 
 #: docs/python.md
 msgid "**A failure** raises a `KmipError`: a `KmipServerError` if the server answered and refused, a `KmipLibraryError` if there was no answer to act on, with a subclass per kind under them (`ServerError`, `TlsError`, `TimeoutFailure`...). It says what happened, a hint of what may fix it and whether anything was sent ([exceptions](1)). A mistake of the program (a value of the wrong type or out of range) is a `TypeError` or `ValueError` raised before anything reaches the library."
-msgstr ""
+msgstr "**失败**会引发 `KmipError`：如果服务器作出响应并拒绝，则为 `KmipServerError`；如果没有可供处理的响应，则为 `KmipLibraryError`；在它们之下，每个类别有一个子类（`ServerError`、`TlsError`、`TimeoutFailure`……）。它说明发生了什么、可能的解决办法的提示，以及是否发送了内容（[异常](1)）。程序的错误（类型错误或超出范围的值）是在任何内容到达库之前引发的 `TypeError` 或 `ValueError`。"
 
 #: docs/python.md
 msgid "**A structure of KMIP** that is not a plain field (*Cryptographic Parameters*, a key, a certificate) is an `Item`; the ones built most have a class with named fields whose `to_item()` gives it (`CryptographicParameters(block_cipher_mode=...)`); the attributes of an object are `Attributes`; tags, enumeration values and mask bits are the enumerations of `kmipkit.constants` ([how KMIP looks in Python](1))."
-msgstr ""
+msgstr "**KMIP 的结构**如果不是普通字段（*Cryptographic Parameters*、密钥、证书），则为 `Item`；最常构造的那些有一个带有具名字段的类，由其 `to_item()` 给出条目（`CryptographicParameters(block_cipher_mode=...)`）；对象的属性是 `Attributes`；标签、枚举值和掩码位是 `kmipkit.constants` 的各枚举（[KMIP 在 Python 中的样子](1)）。"
 
 #: docs/python.md
 msgid "Each starts from a program of [`bindings/python/examples/`](1) that runs against any KMIP server; they are the Rust examples, written in Python."
-msgstr ""
+msgstr "每一项都从 [`bindings/python/examples/`](1) 的一个程序开始，它可以针对任何 KMIP 服务器运行；它们就是用 Python 编写的 Rust 示例。"
 
 #: docs/python.md
 msgid "Install the package and the library; how the library is found; wheels, Windows, the systems tested"
-msgstr ""
+msgstr "安装软件包和库；如何找到库；wheel、Windows、测试过的系统"
 
 #: docs/python.md
 msgid "[How KMIP looks in Python](1)"
-msgstr ""
+msgstr "[KMIP 在 Python 中的样子](1)"
 
 #: docs/python.md
 msgid "[`diagnostics.py`](1) (the request form)"
-msgstr ""
+msgstr "[`diagnostics.py`](1)（请求形式）"
 
 #: docs/python.md
 msgid "Write what a Rust program writes: `create_aes_key(256, name=...)`, `encrypt(key, data)`; each Rust call and refinement in Python"
-msgstr ""
+msgstr "编写 Rust 程序所写的内容：`create_aes_key(256, name=...)`、`encrypt(key, data)`；每个 Rust 调用和附加设置在 Python 中的写法"
 
 #: docs/python.md
 msgid "[Shortcuts: the Rust calls in Python](1)"
-msgstr ""
+msgstr "[快捷方法：用 Python 编写 Rust 的调用](1)"
 
 #: docs/python.md
 msgid "Build *Cryptographic Parameters*, a *Revocation Reason*, a key to register... from named fields"
-msgstr ""
+msgstr "根据具名字段构造 *Cryptographic Parameters*、*Revocation Reason*、要注册的密钥等"
 
 #: docs/python.md
 msgid "[Structures from named fields](1)"
-msgstr ""
+msgstr "[由具名字段构造的结构](1)"
 
 #: docs/python.md
 msgid "Find out why something fails; see an answer that cannot be read"
-msgstr ""
+msgstr "查明某项内容为什么失败；查看无法读取的响应"
 
 #: docs/python.md
 msgid "[Diagnostics](1), [the library's logs](2), [an answer that cannot be read](3), [Troubleshooting](4)"
-msgstr ""
+msgstr "[诊断](1)、[库的日志](2)、[无法读取的响应](3)、[故障排查](4)"
 
 #: docs/python.md
 msgid "Talk to a server that reads only some forms of KMIP, or to several servers at once: profiles and the settings of a connection, a call, a batch"
-msgstr ""
+msgstr "与只能读取 KMIP 部分形式的服务器通信，或同时与多台服务器通信：profile，以及连接、调用、批处理的设置"
 
 #: docs/python.md
 msgid "[Connecting: a server that is not strict](1), [every setting](2)"
-msgstr ""
+msgstr "[连接：不严格遵循标准的服务器](1)、[每个设置](2)"
 
 #: docs/python.md
 msgid "[Threads and asyncio: a pool](1)"
-msgstr ""
+msgstr "[线程和 asyncio：连接池](1)"
 
 #: docs/python.md
 msgid "Use it from `asyncio`"
-msgstr ""
+msgstr "从 `asyncio` 使用它"
 
 #: docs/python.md
 msgid "[Threads and asyncio: the asynchronous pool](1)"
-msgstr ""
+msgstr "[线程和 asyncio：异步连接池](1)"
 
 #: docs/python.md
 msgid "Measure what a server needs beyond the standard, and write its profile: `kmipkit.probe` and the command `kmipkit-probe`"
-msgstr ""
+msgstr "实测服务器在标准之外需要什么，并写出其 profile：`kmipkit.probe` 和命令 `kmipkit-probe`"
 
 #: docs/python.md
 msgid "Receive what a server sends: *Put*, *Notify*, *Query*; listen, serve several servers, stop a listener"
-msgstr ""
+msgstr "接收服务器所发送的内容：*Put*、*Notify*、*Query*；监听，为多台服务器提供服务，停止监听器"
 
 #: docs/python.md
 msgid "Mark a column of a database with SQLAlchemy, so that it is sealed on write and opened on read; find a row by its exact value (from 1.3.0 on)"
-msgstr ""
+msgstr "用 SQLAlchemy 标记数据库的列，使其在写入时密封、在读取时解封；按精确的值查找行（自 1.3.0 起）"
 
 #: docs/python.md
 msgid "Give `cryptography` a private key that stays in the KMS (from 1.3.0 on)"
-msgstr ""
+msgstr "为 `cryptography` 提供留在 KMS 中的私钥（自 1.3.0 起）"
 
 #: docs/python.md
 msgid "[Crypto-agility in Python](1), [the format of a policy](2)"
-msgstr ""
+msgstr "[Python 中的密码敏捷性](1)、[策略的格式](2)"
 
 #: docs/python.md
 msgid "Every setting, its default and when to change it"
-msgstr ""
+msgstr "每个设置、它的默认值以及何时更改它"
 
 #: docs/python.md
 msgid "[python/settings.md](1); what each decides, in every language: [configuration.md](2)"
-msgstr ""
+msgstr "[python/settings.md](1)；每个决定什么，适用于每种语言：[configuration.md](2)"
 
 #: docs/python.md
 msgid "Every exception, what causes it, what to do"
-msgstr ""
+msgstr "每个异常、它的原因以及应该怎么做"
 
 #: docs/python.md
 msgid "[python/errors.md](1); the kinds, in every language: [diagnostics.md](2)"
-msgstr ""
+msgstr "[python/errors.md](1)；各类别，适用于每种语言：[diagnostics.md](2)"
 
 #: docs/python.md
 msgid "Threads, the GIL, callbacks, `asyncio` and cancelling"
-msgstr ""
+msgstr "线程、GIL、回调、`asyncio` 和取消"
 
 #: docs/python.md
 msgid "[python/concurrency.md](1)"
-msgstr ""
+msgstr "[python/concurrency.md](1)"
 
 #: docs/python.md
 msgid "Closing, values checked before they cross, secrets, tracebacks, native code"
-msgstr ""
+msgstr "关闭、在跨越边界之前检查的值、机密信息、回溯信息、本机代码"
 
 #: docs/python.md
 msgid "[python/safety.md](1)"
-msgstr ""
+msgstr "[python/safety.md](1)"
 
 #: docs/python.md
 msgid "[secrets.md](1), and [in Python](2)"
-msgstr ""
+msgstr "[secrets.md](1)，以及[在 Python 中](2)"
 
 #: docs/python.md
 msgid "[python/operations.md](1)"
-msgstr ""
+msgstr "[python/operations.md](1)"
 
 #: docs/python.md
 msgid "Every shortcut of the Rust client and its Python"
-msgstr ""
+msgstr "Rust 客户端的每个快捷方法及其 Python 写法"
 
 #: docs/python.md
 msgid "[python/shortcuts.md](1); the list, in every language: [shortcuts.md](2)"
-msgstr ""
+msgstr "[python/shortcuts.md](1)；适用于每种语言的列表：[shortcuts.md](2)"
 
 #: docs/python.md
 msgid "What is stable, what may change, supported Pythons"
-msgstr ""
+msgstr "哪些是稳定的，哪些可能改变，所支持的 Python 版本"
 
 #: docs/python.md
 msgid "[python/stability.md](1)"
-msgstr ""
+msgstr "[python/stability.md](1)"
 
 #: docs/python.md
 msgid "How the package is made and tested"
-msgstr ""
+msgstr "如何构造和测试软件包"
 
 #: docs/python.md
 msgid "[python/internals.md](1)"
-msgstr ""
+msgstr "[python/internals.md](1)"
 
 #: docs/python.md
 msgid "Every class, function and constant"
-msgstr ""
+msgstr "每个类、函数和常量"
 
 #: docs/python.md
 msgid "The docstrings, below"
-msgstr ""
+msgstr "各文档字符串，见下文"
 
 #: docs/python.md
 msgid "Every module, class and method has a docstring: `help(kmipkit)`, `help(kmipkit.Client)`, `help(kmipkit.operations.EncryptRequest)` (which says what each field is), or an editor's hover. Each request class says what its fields are, from the same text as the Rust and C documentation. Python's own `pydoc` renders them as pages, with nothing to install and without the C library (the package loads it only when it is first used):"
-msgstr ""
+msgstr "每个模块、类和方法都有文档字符串：`help(kmipkit)`、`help(kmipkit.Client)`、`help(kmipkit.operations.EncryptRequest)`（它说明每个字段是什么），或编辑器的悬停提示。每个请求类都说明其字段是什么，使用与 Rust 和 C 文档相同的文本。Python 自带的 `pydoc` 将其呈现为页面，不需要安装任何内容，也不需要 C 库（软件包只在首次使用时才加载它）："
 
 #: docs/python.md
 msgid "No rendered reference is published with a release: the docstrings are the reference, and `pydoc` shows them as they are in the version installed."
-msgstr ""
+msgstr "发布版本不附带已呈现的参考文档：文档字符串就是参考，`pydoc` 会显示所安装版本中的内容。"
 
 #: docs/python.md
 msgid "A program that wants to be able to change library keeps `kmipkit` behind a few functions or a `Protocol` of its own (`encrypt`, `decrypt`, `new_key`...): nothing in the package works against that. The identifiers are `str`, keys and data come out as `bytes`, and there is no global state to unwind but the loaded library. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it ([adoption](1))."
-msgstr ""
+msgstr "如果程序希望能够更换库，可以把 `kmipkit` 放在自己的少数几个函数或 `Protocol` 之后（`encrypt`、`decrypt`、`new_key`……）：软件包中没有任何内容妨碍这样做。标识符是 `str`，密钥和数据以 `bytes` 给出，除所加载的库之外没有需要清理的全局状态。留在服务器那一侧的内容（密钥、它们的名称和属性）属于 KMIP，而不属于该库：其他任何 KMIP 客户端都能读取（[采用](1)）。"
 
 #: docs/python/install.md
 msgid "The package `kmipkit` is pure Python; what it calls is a native library, `kmipkit_c`, which is the Rust library of this project behind its C ABI. Both are on PyPI: `pip install kmipkit` takes the wheel of the platform, which carries the library ([from PyPI](1)). Elsewhere pip takes the sdist, which has no library, and the library is installed apart. A clone of the repository is the way to a commit that is not released."
-msgstr ""
+msgstr "软件包 `kmipkit` 是纯 Python 的；它所调用的是本机库 `kmipkit_c`，即位于 C ABI 之后的本项目的 Rust 库。两者都在 PyPI 上：`pip install kmipkit` 使用适用于该平台的、带有库的 wheel（[来自 PyPI](1)）。在其他系统上，pip 使用没有库的 sdist，库则单独安装。要使用尚未发布的提交，请使用克隆的仓库。"
 
 #: docs/python/install.md
 msgid "Know what is needed"
-msgstr ""
+msgstr "了解需要什么"
 
 #: docs/python/install.md
 msgid "Install the package from PyPI"
-msgstr ""
+msgstr "从 PyPI 安装软件包"
 
 #: docs/python/install.md
 msgid "[From PyPI](1)"
-msgstr ""
+msgstr "[来自 PyPI](1)"
 
 #: docs/python/install.md
 msgid "Build the native library"
-msgstr ""
+msgstr "构建本机库"
 
 #: docs/python/install.md
 msgid "[Building the library](1)"
-msgstr ""
+msgstr "[构建库](1)"
 
 #: docs/python/install.md
 msgid "Put the package in a project from a clone or from Git"
-msgstr ""
+msgstr "从克隆的仓库或 Git 把软件包放入项目"
 
 #: docs/python/install.md
 msgid "[Installing the package](1)"
-msgstr ""
+msgstr "[安装软件包](1)"
 
 #: docs/python/install.md
 msgid "Know where the library is looked for, and point at it"
-msgstr ""
+msgstr "了解在哪里查找库，并指向它"
 
 #: docs/python/install.md
 msgid "[How the library is found](1)"
-msgstr ""
+msgstr "[如何找到库](1)"
 
 #: docs/python/install.md
 msgid "Know which library a package can use"
-msgstr ""
+msgstr "了解软件包可以使用哪个库"
 
 #: docs/python/install.md
 msgid "[The package and the library](1)"
-msgstr ""
+msgstr "[软件包和库](1)"
 
 #: docs/python/install.md
 msgid "Ship the library inside the package"
-msgstr ""
+msgstr "把库放在软件包内分发"
 
 #: docs/python/install.md
 msgid "[Wheels](1)"
-msgstr ""
+msgstr "[wheel](1)"
 
 #: docs/python/install.md
 msgid "Install a wheel file you have"
-msgstr ""
+msgstr "安装你已有的 wheel 文件"
 
 #: docs/python/install.md
 msgid "[Installing a wheel file you have](1)"
-msgstr ""
+msgstr "[安装你已有的 wheel 文件](1)"
 
 #: docs/python/install.md
 msgid "Know what is tested"
-msgstr ""
+msgstr "了解测试了什么"
 
 #: docs/python/install.md
 msgid "[Where it is tested](1)"
-msgstr ""
+msgstr "[在哪里测试](1)"
 
 #: docs/python/install.md
 msgid "The package. It has no dependency outside the standard library."
-msgstr ""
+msgstr "软件包。除标准库之外没有依赖项。"
 
 #: docs/python/install.md
 msgid "Building the native library, once, when it does not come in a wheel. Not at run time."
-msgstr ""
+msgstr "当库不在 wheel 中时，构建一次本机库。运行时不需要。"
 
 #: docs/python/install.md
 msgid "3.0 or later, with its headers (and `pkg-config` on Linux and macOS)"
-msgstr ""
+msgstr "3.0 或更高版本，以及其头文件（在 Linux 和 macOS 上还有 `pkg-config`）"
 
 #: docs/python/install.md
 msgid "Building the library, which links to the system's OpenSSL; at run time, its shared libraries (`libssl`, `libcrypto`). A wheel needs neither: its library has OpenSSL built in ([wheels](1))."
-msgstr ""
+msgstr "构建库，它链接到系统的 OpenSSL；在运行时为其共享库（`libssl`、`libcrypto`）。wheel 两者都不需要：它的库内置 OpenSSL（[wheel](1)）。"
 
 #: docs/python/install.md
 msgid "The build of the `openssl-sys` crate."
-msgstr ""
+msgstr "crate `openssl-sys` 的构建。"
 
 #: docs/python/install.md
 msgid "With a wheel from PyPI, only the first line applies: OpenSSL is inside the wheel, on every system ([why](1)). On Debian and Ubuntu that is `sudo apt install build-essential pkg-config libssl-dev python3-venv` and Rust from <https://rustup.rs>. On macOS, OpenSSL is Homebrew's. What each system needs in detail is in [platforms.md](2); if the build does not find OpenSSL, see [the Rust troubleshooting](3)."
-msgstr ""
+msgstr "使用来自 PyPI 的 wheel 时，只有第一行适用：在每种系统上，OpenSSL 都在 wheel 内（[原因](1)）。在 Debian 和 Ubuntu 上，需要的是 `sudo apt install build-essential pkg-config libssl-dev python3-venv` 以及来自 <https://rustup.rs> 的 Rust。在 macOS 上，使用 Homebrew 的 OpenSSL。每种系统的详细要求见 [platforms.md](2)；如果构建找不到 OpenSSL，见 [Rust 故障排查](3)。"
 
 #: docs/python/install.md
 msgid "From PyPI"
-msgstr ""
+msgstr "来自 PyPI"
 
 #: docs/python/install.md
 msgid "Into the virtual environment of a project:"
-msgstr ""
+msgstr "安装到项目的虚拟环境中："
 
 #: docs/python/install.md
 msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.5.1 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
-msgstr ""
+msgstr "发布工作流随每个发布版本 `python-vX.Y.Z` 把软件包发布到 PyPI，第一个为 0.1.0，最新的为 1.5.1（[发布版本](1)）：包括 sdist 和五个 wheel。如果有适用于该机器的 wheel，pip 就使用它："
 
 #: docs/python/install.md
 msgid "Wheel tag"
-msgstr ""
+msgstr "wheel 标签"
 
 #: docs/python/install.md
 msgid "Linux x86-64, glibc 2.34 or newer"
-msgstr ""
+msgstr "Linux x86-64，glibc 2.34 或更新的版本"
 
 #: docs/python/install.md
 msgid "Linux arm64, glibc 2.34 or newer"
-msgstr ""
+msgstr "Linux arm64，glibc 2.34 或更新的版本"
 
 #: docs/python/install.md
 msgid "macOS 11 or newer, Apple silicon"
-msgstr ""
+msgstr "macOS 11 或更新的版本，Apple 芯片"
 
 #: docs/python/install.md
 msgid "macOS 11 or newer, Intel"
-msgstr ""
+msgstr "macOS 11 或更新的版本，Intel"
 
 #: docs/python/install.md
 msgid "Windows 10 or newer, x86-64"
-msgstr ""
+msgstr "Windows 10 或更新的版本，x86-64"
 
 #: docs/python/install.md
 msgid "Each wheel is `py3-none-<tag>`: one for every Python from 3.10 on. It carries `kmipkit_c` in `kmipkit/_lib/`, with OpenSSL built in: nothing else is installed, no cargo, no OpenSSL, no `KMIPKIT_LIBRARY` ([wheels](1)). The library inside is `kmipkit_c` built from the same commit as the package; `kmipkit.library_version()` and `kmipkit.abi_version()` give its version and ABI."
-msgstr ""
+msgstr "每个 wheel 都是 `py3-none-<tag>`：一个适用于 3.10 及之后的每个 Python 版本。它在 `kmipkit/_lib/` 中带有内置 OpenSSL 的 `kmipkit_c`：不需要安装其他内容，不需要 cargo、OpenSSL 或 `KMIPKIT_LIBRARY`（[wheel](1)）。其中的库是从与软件包相同的提交构建的 `kmipkit_c`；`kmipkit.library_version()` 和 `kmipkit.abi_version()` 给出其版本和 ABI。"
 
 #: docs/python/install.md
 msgid "The wheel's OpenSSL is the one built into its library, fixed only by a new release of the package; `kmipkit.openssl_version()` (from 1.1.0 on) says which it is. A wheel cannot carry a library linked to the system's OpenSSL, as the jars and the NuGet packages do on Linux: the `manylinux` rules do not let it link `libssl`. To use the system's OpenSSL (its updates, its configuration, [a FIPS provider](1)), point `KMIPKIT_LIBRARY` at a library that links it, as the Linux archive of a C release or one built from source does: it comes before the wheel's ([how the library is found](2))."
-msgstr ""
+msgstr "wheel 的 OpenSSL 是内置在其库中的，只有通过软件包的新发布版本才能修正；`kmipkit.openssl_version()`（自 1.1.0 起）说明是哪一个。wheel 不能像 Linux 上的 jar 和 NuGet 软件包那样带有链接到系统 OpenSSL 的库：`manylinux` 的规则不允许它链接 `libssl`。要使用系统的 OpenSSL（它的更新、配置、[FIPS provider](1)），请用 `KMIPKIT_LIBRARY` 指向链接到它的库，C 发布版本的 Linux 归档或从源代码构建的库就是如此：它优先于 wheel 的库（[如何找到库](2)）。"
 
 #: docs/python/install.md
 msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.5.1` for the package 1.5.1), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
-msgstr ""
+msgstr "在其他任何系统上（使用 musl 的 Linux、比 2.34 更旧的 glibc、其他处理器），pip 使用 sdist，即 `kmipkit-X.Y.Z.tar.gz`。它安装软件包而不安装库：`import kmipkit` 可以工作，而第一个 `Client` 或 `load_library()` 会引发 `OSError`，直到[找到](1)具有软件包的 ABI 的 `kmipkit_c`。C 发布版本的归档是为与 wheel 相同的系统构建的，因此在那里要从源代码构建库（[见下文](2)），使用发布版本的 Git 标签（对于软件包 1.5.1 为 `c-v1.5.1`），并由 `KMIPKIT_LIBRARY` 指明该文件（[软件包和库](3)）。"
 
 #: docs/python/install.md
 msgid "Building the library"
-msgstr ""
+msgstr "构建库"
 
 #: docs/python/install.md
 msgid "Without `--release` it goes to `target/debug/`: what the tests use, larger and slower. On Windows the build is told where OpenSSL is, as the continuous integration does with the runner's OpenSSL:"
-msgstr ""
+msgstr "没有 `--release` 时，它位于 `target/debug/`：测试使用的就是它，更大也更慢。在 Windows 上，要告知构建 OpenSSL 在哪里，持续集成对运行器的 OpenSSL 就是这样做的："
 
 #: docs/python/install.md
 msgid "and, because Python does not look for the DLLs a library needs in `PATH`, `libcrypto-3-x64.dll` and `libssl-3-x64.dll` are copied next to `kmipkit_c.dll` (the package adds that directory to the DLL search when it loads the library)."
-msgstr ""
+msgstr "并且，由于 Python 不在 `PATH` 中查找库所需的 DLL，要把 `libcrypto-3-x64.dll` 和 `libssl-3-x64.dll` 复制到 `kmipkit_c.dll` 旁边（软件包在加载库时会把该目录加入 DLL 搜索路径）。"
 
 #: docs/python/install.md
 msgid "`cargo build -p kmipkit-ffi --release --no-default-features` builds a library without its asynchronous pool and [the probe](1). The package loads it as well; only `AsyncPool` and `kmipkit.probe` then raise `RuntimeError` (`the KMIPKit library was built without its asynchronous pool`, `the KMIPKit library was built without the probe`)."
-msgstr ""
+msgstr "`cargo build -p kmipkit-ffi --release --no-default-features` 构建没有异步连接池和[探测工具](1)的库。软件包同样可以加载它；这时只有 `AsyncPool` 和 `kmipkit.probe` 会引发 `RuntimeError`（`the KMIPKit library was built without its asynchronous pool`、`the KMIPKit library was built without the probe`）。"
 
 #: docs/python/install.md
 msgid "Installing the package"
-msgstr ""
+msgstr "安装软件包"
 
 #: docs/python/install.md
 msgid "For a commit that is not released, into the virtual environment of a project, from the clone:"
-msgstr ""
+msgstr "对于尚未发布的提交，从克隆的仓库安装到项目的虚拟环境中："
 
 #: docs/python/install.md
 msgid "What else has been tried:"
-msgstr ""
+msgstr "还试用过的方式："
 
 #: docs/python/install.md
 msgid "A copy of the package; install again after pulling."
-msgstr ""
+msgstr "软件包的副本；拉取更改之后要再次安装。"
 
 #: docs/python/install.md
 msgid "Editable: the clone is what is imported. What the tests and the examples use."
-msgstr ""
+msgstr "可编辑安装：导入的就是克隆的仓库。测试和示例使用这种方式。"
 
 #: docs/python/install.md
 msgid "A line `./KMIPKit/bindings/python` in `requirements.txt`"
-msgstr ""
+msgstr "`requirements.txt` 中的一行 `./KMIPKit/bindings/python`"
 
 #: docs/python/install.md
 msgid "pip takes a directory as a requirement."
-msgstr ""
+msgstr "pip 接受目录作为依赖项。"
 
 #: docs/python/install.md
 msgid "Tried with pip 26.3 (Python 3.15, Git 2.53), in an empty virtual environment. pip clones with the system's `git`. It installs the package only: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` (`the KMIPKit C library (kmipkit_c) cannot be loaded; ...`) until the native library is [built with cargo](1) and [found](2)."
-msgstr ""
+msgstr "用 pip 26.3（Python 3.15、Git 2.53）在空的虚拟环境中试用过。pip 用系统的 `git` 克隆仓库。它只安装软件包：`import kmipkit` 可以工作，而第一个 `Client` 或 `load_library()` 会引发 `OSError`（`the KMIPKit C library (kmipkit_c) cannot be loaded; ...`），直到[用 cargo 构建](1)并[找到](2)本机库。"
 
 #: docs/python/install.md
 msgid "The same with `uv pip install`, or `uv add` (a `git` source in `[tool.uv.sources]`)"
-msgstr ""
+msgstr "使用 `uv pip install` 或 `uv add`（`[tool.uv.sources]` 中的 `git` 源）做同样的事"
 
 #: docs/python/install.md
 msgid "Tried with uv 0.13.13. The same: the package only."
-msgstr ""
+msgstr "用 uv 0.13.13 试用过。结果相同：只有软件包。"
 
 #: docs/python/install.md
 msgid "The same address with a commit, `...KMIPKit@<commit>#subdirectory=bindings/python`"
-msgstr ""
+msgstr "带有提交的同样地址，`...KMIPKit@<commit>#subdirectory=bindings/python`"
 
 #: docs/python/install.md
 msgid "Installs that commit. Tried with uv 0.13.13."
-msgstr ""
+msgstr "安装该提交。用 uv 0.13.13 试用过。"
 
 #: docs/python/install.md
 msgid "The same address with a release's tag, `...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
-msgstr ""
+msgstr "带有发布版本的 Git 标签的同样地址，`...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
 
 #: docs/python/install.md
 msgid "expected"
-msgstr ""
+msgstr "预期可以"
 
 #: docs/python/install.md
 msgid "Not tried: a tag is a Git reference as a commit is. PyPI is the simpler way to a release."
-msgstr ""
+msgstr "没有试用过：标签与提交一样是 Git 引用。要使用发布版本，PyPI 是更简单的方式。"
 
 #: docs/python/install.md
 msgid "Installed this way, a version is a commit: the package still says the version of the last release in its `pyproject.toml` until the next one is prepared. Note which commit (`git rev-parse HEAD` in the clone), or name it in the Git address (`@<commit>`; `uv add` records it in `uv.lock`), and move it on purpose ([stability](1)). A package installed from Git and a library built from a clone come from two places: build the library at the commit of the package ([the package and the library](2))."
-msgstr ""
+msgstr "以这种方式安装时，版本就是一个提交：在准备下一个发布版本之前，软件包仍显示其 `pyproject.toml` 中上一个发布版本的版本。请记下是哪个提交（在克隆的仓库中运行 `git rev-parse HEAD`），或在 Git 地址中指明它（`@<commit>`；`uv add` 将其记录在 `uv.lock` 中），并有意识地更换它（[稳定性](1)）。从 Git 安装的软件包和从克隆的仓库构建的库来自两处：请在软件包的提交上构建库（[软件包和库](2)）。"
 
 #: docs/python/install.md
 msgid "The package is generated for one binary interface of the library, its ABI (`2` today). When it loads the library, it checks:"
-msgstr ""
+msgstr "软件包是针对库的一个二进制接口，即其 ABI（目前为 `2`）生成的。加载库时，它会检查："
 
 #: docs/python/install.md
 msgid "that the library's ABI (`kmip_abi_version()`) is the package's, and refuses one of another (`<file>: it has ABI 1 of the KMIPKit library, and this package needs ABI 2: use a release of kmipkit_c with ABI 2 (docs/releases.md), or kmipkit.load_library(check_abi=False) to load it anyway`);"
-msgstr ""
+msgstr "库的 ABI（`kmip_abi_version()`）是否就是软件包的 ABI，并拒绝 ABI 不同的库（`<file>: it has ABI 1 of the KMIPKit library, and this package needs ABI 2: use a release of kmipkit_c with ABI 2 (docs/releases.md), or kmipkit.load_library(check_abi=False) to load it anyway`）；"
 
 #: docs/python/install.md
 msgid "that every function the package needs is there, and refuses a library that lacks one: `... has no function kmip_...: it is not the KMIPKit library this package was generated for`."
-msgstr ""
+msgstr "软件包所需的每个函数是否都存在，并拒绝缺少某个函数的库：`... has no function kmip_...: it is not the KMIPKit library this package was generated for`。"
 
 #: docs/python/install.md
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.5.1 (the C release `c-v1.5.1`, ABI 2) fits the package 1.5.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
-msgstr ""
+msgstr "当软件包和库的 ABI 相同，并且库是软件包生成时所针对的发布版本或更新的版本时，两者可以一起工作（[发布版本](1)）。两者各有自己的版本，不必相同。发布版本的 wheel 带有这样的库；对于 sdist，`kmipkit_c` 1.5.1（C 发布版本 `c-v1.5.1`，ABI 2）适用于软件包 1.5.1。使用克隆的仓库时，从同一个检出构建两者是做到这一点的简单方式。该检查无法发现声称具有软件包的 ABI 而某个结构的布局不同的库（从修改过的源代码单独构建的库）：请从同一个克隆的仓库构建两者。"
 
 #: docs/python/install.md
 msgid "The library is loaded the first time something needs it (the first `Client`, `Item`, `Attributes`...), once per process. It is looked for in this order. A path that was given (1 or 2) is the only one tried; without one, the first of 3 and 4 that loads is used:"
-msgstr ""
+msgstr "库在首次有内容需要它时加载（第一个 `Client`、`Item`、`Attributes`……），每个进程一次。按以下顺序查找它。如果给出了路径（第 1 项或第 2 项），则只尝试该路径；没有给出时，使用第 3 项和第 4 项中第一个能够加载的："
 
 #: docs/python/install.md
 msgid "The path given to `kmipkit.load_library(path)`, called before anything else of the package."
-msgstr ""
+msgstr "交给 `kmipkit.load_library(path)` 的路径，要在软件包的其他任何内容之前调用。"
 
 #: docs/python/install.md
 msgid "A copy inside the package, `kmipkit/_lib/` (what a [wheel](1) for one platform carries)."
-msgstr ""
+msgstr "软件包内的副本，`kmipkit/_lib/`（用于单个平台的 [wheel](1) 所带的内容）。"
 
 #: docs/python/install.md
 msgid "The system's loader: `ctypes.util.find_library(\"kmipkit_c\")`, then the bare file name (`libkmipkit_c.so` and `libkmipkit_c.so.2`, `libkmipkit_c.dylib` and `libkmipkit_c.2.dylib`, `kmipkit_c.dll`; the number is the package's ABI, the name `make install` gives the library), which the loader looks for where it always does (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, the directories of the system)."
-msgstr ""
+msgstr "系统的加载器：`ctypes.util.find_library(\"kmipkit_c\")`，然后是不带路径的文件名（`libkmipkit_c.so` 和 `libkmipkit_c.so.2`、`libkmipkit_c.dylib` 和 `libkmipkit_c.2.dylib`、`kmipkit_c.dll`；该数字是软件包的 ABI，即 `make install` 为库所用的名称），由加载器在其通常的位置查找（`LD_LIBRARY_PATH`、`DYLD_LIBRARY_PATH`、系统的各目录）。"
 
 #: docs/python/install.md
 msgid "When none loads, the error says what was tried and why each failed ([what that looks like](1))."
-msgstr ""
+msgstr "如果都无法加载，错误会说明尝试了什么以及每个失败的原因（[显示的样子](1)）。"
 
 #: docs/python/install.md
 msgid "`load_library()` with no argument loads it now from where it is looked for, so that a program finds out at start rather than at its first request; with a path, it uses that file and nothing else. Once loaded, the library stays for the life of the process: `load_library(path)` again raises `RuntimeError` (`the KMIPKit library is already loaded`), and `load_library()` again does nothing."
-msgstr ""
+msgstr "不带参数的 `load_library()` 立即从查找它的位置加载库，使程序在启动时就发现问题，而不是在第一个请求时；带有路径时，它只使用该文件而不使用其他任何内容。加载之后，库在进程的整个生命周期内保留：再次调用 `load_library(path)` 会引发 `RuntimeError`（`the KMIPKit library is already loaded`），再次调用 `load_library()` 则没有任何作用。"
 
 #: docs/python/install.md
 msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.5.1`; they are released apart and need not be."
-msgstr ""
+msgstr "`kmipkit.__version__` 是软件包的版本（即 `pyproject.toml` 中的版本），`library_version()` 是库的版本，`abi_version()` 是库的 ABI。这里两个版本相同，因为两者都为 `1.5.1`；它们分别发布，不必相同。"
 
 #: docs/python/install.md
 msgid "On Windows, the directory of the library is added to the DLL search path (`os.add_dll_directory`) before it is loaded, so that DLLs next to it (OpenSSL's) are found. A bare name (`kmipkit_c.dll`) has none, and it is not looked for in the working directory: give a path for that (`.\\kmipkit_c.dll`). On Linux and macOS the library finds OpenSSL as any program does."
-msgstr ""
+msgstr "在 Windows 上，加载库之前会把库所在的目录加入 DLL 搜索路径（`os.add_dll_directory`），这样可以找到它旁边的 DLL（OpenSSL 的）。不带路径的名称（`kmipkit_c.dll`）没有目录，也不会在工作目录中查找它：要这样做，请给出路径（`.\\kmipkit_c.dll`）。在 Linux 和 macOS 上，库像任何程序一样查找 OpenSSL。"
 
 #: docs/python/install.md
 msgid "Wheels"
-msgstr ""
+msgstr "wheel"
 
 #: docs/python/install.md
 msgid "A wheel for one platform carries the library in `kmipkit/_lib/`, where step 3 above finds it: `pip install` of the wheel is then all a program needs, with no cargo and no OpenSSL to install. The release workflow ([`release.yml`](1)) builds them for a Python release: the sdist (no library), and one wheel per platform, tagged `manylinux_2_34_x86_64`, `manylinux_2_34_aarch64`, `macosx_11_0_arm64`, `macosx_11_0_x86_64` and `win_amd64`. The library inside each has OpenSSL built in, as Python's packaging expects of a wheel ([OpenSSL in the prebuilt libraries](2)). The sdist and the wheels are published to PyPI, where `pip install kmipkit` chooses the wheel of the platform ([from PyPI](3)); the same files are in [the GitHub release](4), and a wheel can be installed from there with `pip install <url of the wheel>` ([releases](5))."
-msgstr ""
+msgstr "用于单个平台的 wheel 在 `kmipkit/_lib/` 中带有库，上面的第 3 步会在那里找到它：这样程序只需要对该 wheel 运行 `pip install`，不需要安装 cargo 或 OpenSSL。发布工作流（[`release.yml`](1)）为 Python 发布版本构建它们：sdist（没有库），以及每个平台一个 wheel，标签为 `manylinux_2_34_x86_64`、`manylinux_2_34_aarch64`、`macosx_11_0_arm64`、`macosx_11_0_x86_64` 和 `win_amd64`。按照 Python 打包对 wheel 的要求，每个 wheel 内的库都内置 OpenSSL（[预构建库中的 OpenSSL](2)）。sdist 和各 wheel 发布到 PyPI，在那里 `pip install kmipkit` 会选择适用于该平台的 wheel（[来自 PyPI](3)）；同样的文件也在 [GitHub 发布页](4)中，可以用 `pip install <url of the wheel>` 从那里安装 wheel（[发布版本](5)）。"
 
 #: docs/python/install.md
 msgid "A wheel built by hand from the clone works the same way: the library is copied to `src/kmipkit/_lib/` (listed in `.gitignore`), and `hatchling` includes that directory. `uv build --wheel` then tags the wheel `py3-none-any`, which says it fits every system while the library inside fits one; the release workflow gives it its platform's tag with `wheel tags --platform-tag`, and whoever builds one by hand has to do the same before sharing it."
-msgstr ""
+msgstr "从克隆的仓库手工构建的 wheel 以同样的方式工作：把库复制到 `src/kmipkit/_lib/`（列在 `.gitignore` 中），`hatchling` 会包括该目录。`uv build --wheel` 随后为 wheel 加上标签 `py3-none-any`，表示它适用于每种系统，而其中的库只适用于一种；发布工作流用 `wheel tags --platform-tag` 为它加上其平台的标签，手工构建 wheel 的人在共享它之前必须做同样的事。"
 
 #: docs/python/install.md
 msgid "Installing a wheel file you have"
-msgstr ""
+msgstr "安装你已有的 wheel 文件"
 
 #: docs/python/install.md
 msgid "A wheel is one file (`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
-msgstr ""
+msgstr "wheel 是一个文件（`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`）：来自发布版本、工作流的产物，或按上述方式构建。请按其路径安装到项目的虚拟环境中："
 
 #: docs/python/install.md
 msgid "(`uv pip install <file>.whl` and `uv add <file>.whl` do the same.) pip refuses a wheel whose platform tag is not the machine's (\"is not a supported wheel on this platform\"): take the one of your system."
-msgstr ""
+msgstr "（`uv pip install <file>.whl` 和 `uv add <file>.whl` 做同样的事。）如果 wheel 的平台标签与机器不符，pip 会拒绝它（“is not a supported wheel on this platform”）：请使用适用于你的系统的那个。"
 
 #: docs/python/install.md
 msgid "The wheel brings its own native library, `kmipkit/_lib/libkmipkit_c.so` (`.dylib`, `.dll`), and that library has its own OpenSSL inside: it is built with the feature `vendored-openssl` of `kmipkit-ffi`, so it does not load the system's `libssl` and needs nothing installed besides Python. No cargo, no `KMIPKIT_LIBRARY`. A `KMIPKIT_LIBRARY` left set from working with a clone still comes first ([how the library is found](1)): unset it to use the wheel's. To see which library was loaded:"
-msgstr ""
+msgstr "wheel 带有自己的本机库 `kmipkit/_lib/libkmipkit_c.so`（`.dylib`、`.dll`），该库内置自己的 OpenSSL：它以 `kmipkit-ffi` 的 feature `vendored-openssl` 构建，因此不加载系统的 `libssl`，除 Python 之外不需要安装任何内容。不需要 cargo，也不需要 `KMIPKIT_LIBRARY`。如果在使用克隆的仓库之后仍设置着 `KMIPKIT_LIBRARY`，它仍然优先（[如何找到库](1)）：要使用 wheel 的库，请取消设置它。查看加载了哪个库："
 
 #: docs/python/install.md
 msgid "The workflow [`python.yml`](1) runs on every pull request, on every push to `main` and to a release branch, and every week:"
-msgstr ""
+msgstr "工作流 [`python.yml`](1) 在每个拉取请求、每次推送到 `main` 和发布分支时以及每周运行："
 
 #: docs/python/install.md
 msgid "`cargo xtask python --check` (the generated modules are up to date); `ruff check`, `ruff format --check` and `mypy --strict` over the package, its tests and examples, and over the battery."
-msgstr ""
+msgstr "`cargo xtask python --check`（所生成的模块是最新的）；对软件包、它的测试和示例以及验证用例集运行 `ruff check`、`ruff format --check` 和 `mypy --strict`。"
 
 #: docs/python/install.md
 msgid "3.10 and 3.15"
-msgstr ""
+msgstr "3.10 和 3.15"
 
 #: docs/python/install.md
 msgid "The library built with cargo (on Windows, against the runner's OpenSSL, with its DLLs copied next to it); the package installed editable with `uv`; `pytest`: every test of the package, against the test servers."
-msgstr ""
+msgstr "用 cargo 构建的库（在 Windows 上针对运行器的 OpenSSL，并把其 DLL 复制到库旁边）；用 `uv` 以可编辑方式安装的软件包；`pytest`：软件包的每个测试，针对各测试服务器。"
 
 #: docs/python/install.md
 msgid "The battery of [`verifications/python`](1) installed, its own tests, its command line read, and its failure without a server checked."
-msgstr ""
+msgstr "安装 [`verifications/python`](1) 的验证用例集，运行它自己的测试，读取其命令行，并检查它在没有服务器时的失败。"
 
 #: docs/python/install.md
 msgid "Every package CI takes from PyPI is a wheel (`--only-binary :all:`, so that no setup script runs) at the version of a requirements file, checked against its SHA-256 there:"
-msgstr ""
+msgstr "CI 从 PyPI 取得的每个软件包都是 wheel（`--only-binary :all:`，因此不会运行任何安装脚本），使用依赖项文件中的版本，并对照其中的 SHA-256 检查："
 
 #: docs/python/install.md
 msgid "pytest, ruff and mypy, and what they need: `requirements-dev.txt` (one in `bindings/python`, one in `verifications/python`), installed with `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt`;"
-msgstr ""
+msgstr "pytest、ruff 和 mypy，以及它们所需的内容：`requirements-dev.txt`（一个在 `bindings/python` 中，一个在 `verifications/python` 中），用 `uv pip install --require-hashes --only-binary :all: -r requirements-dev.txt` 安装；"
 
 #: docs/python/install.md
 msgid "the battery's `cryptography`, and what it needs: `verifications/python/requirements.txt`, installed the same way;"
-msgstr ""
+msgstr "验证用例集的 `cryptography` 及其所需的内容：`verifications/python/requirements.txt`，以同样的方式安装；"
 
 #: docs/python/install.md
 msgid "the build backend, hatchling, and what it needs: `bindings/python/requirements-build.txt`, given to the editable install of the package with `--build-constraints`, which installs nothing else (`--no-deps`)."
-msgstr ""
+msgstr "构建后端 hatchling 及其所需的内容：`bindings/python/requirements-build.txt`，用 `--build-constraints` 交给软件包的可编辑安装，后者不安装其他任何内容（`--no-deps`）。"
 
 #: docs/python/install.md
 msgid "The command that made each file is at its top; Dependabot proposes their updates."
-msgstr ""
+msgstr "创建每个文件的命令在其开头；由 Dependabot 提出更新建议。"
 
 #: docs/python/install.md
 msgid "For a release, the release workflow also reads each Linux wheel with `auditwheel` and stops unless the wheel is consistent with its `manylinux_2_34` tag: no glibc symbol newer than 2.34, and no shared library that manylinux does not allow (as `libssl`). It installs the x86-64 one in a fresh virtual environment and imports it."
-msgstr ""
+msgstr "对于发布版本，发布工作流还会用 `auditwheel` 读取每个 Linux wheel，除非该 wheel 与其标签 `manylinux_2_34` 一致，否则会停止：没有比 2.34 更新的 glibc 符号，也没有 manylinux 不允许的共享库（例如 `libssl`）。它把 x86-64 的 wheel 安装到新的虚拟环境中并导入它。"
 
 #: docs/python/install.md
 msgid "The runners are GitHub's `ubuntu-latest` (x86-64), `macos-latest` (arm64) and `windows-latest` (x86-64). What is not tested (other processors, musl, other TLS libraries, PyPy) is listed in [platforms.md](1); PyPy is not run either. The tests are described in [How the package is made and tested](2)."
-msgstr ""
+msgstr "运行器为 GitHub 的 `ubuntu-latest`（x86-64）、`macos-latest`（arm64）和 `windows-latest`（x86-64）。没有测试的内容（其他处理器、musl、其他 TLS 库、PyPy）列在 [platforms.md](1) 中；也没有运行 PyPy。各测试的说明见[如何构造和测试软件包](2)。"
 
 #: bindings/python/examples/README.md
 msgid "Examples in Python"
-msgstr ""
+msgstr "Python 示例"
 
 #: bindings/python/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. They are the examples of the C library ([`crates/kmipkit-ffi/examples`](1)) and of the Rust library ([`crates/kmipkit/examples`](2)) written in Python: the same steps, the same output. The guide of the Python package ([`docs/python.md`](3)) shows seven of them whole. Of four it also shows what they print, and its tests run them and compare: `quickstart.py` in [`docs/python.md`](4), `batch.py` in [batches](5), `listener.py` in [answering the server](6) and `profiles.py` in [connecting](7). The others are `request_hook.py` in [the request hook](8), `telemetry.py` in [metrics and traces](9) and `field_encryption.py` in [encrypted columns](10). `profiles.py` is `profiles.rs`, `profiles.c`, `Profiles.java`, `Profiles.cs`, `profiles.cpp`, `profiles.ts` and `examples/profiles` in the other languages ([profiles.md](11))."
-msgstr ""
+msgstr "完整的程序，每项任务一个，可以针对任何 KMIP 服务器运行。每个都是单独的一个文件，用于从头到尾阅读和从中复制；都不需要了解协议。它们是用 Python 编写的 C 库示例（[`crates/kmipkit-ffi/examples`](1)）和 Rust 库示例（[`crates/kmipkit/examples`](2)）：步骤相同，输出相同。Python 软件包的指南（[`docs/python.md`](3)）完整展示了其中七个。对于其中四个，它还展示了输出的内容，并由其测试运行它们并进行比较：[`docs/python.md`](4) 中的 `quickstart.py`、[批处理](5)中的 `batch.py`、[响应服务器](6)中的 `listener.py` 和[连接](7)中的 `profiles.py`。其他的为[请求钩子](8)中的 `request_hook.py`、[指标和跟踪](9)中的 `telemetry.py` 和[加密列](10)中的 `field_encryption.py`。`profiles.py` 在其他语言中为 `profiles.rs`、`profiles.c`、`Profiles.java`、`Profiles.cs`、`profiles.cpp`、`profiles.ts` 和 `examples/profiles`（[profiles.md](11)）。"
 
 #: bindings/python/examples/README.md
 msgid "The asynchronous pool from `asyncio`: requests in flight without blocking the event loop."
-msgstr ""
+msgstr "从 `asyncio` 使用异步连接池：进行中的请求不会阻塞事件循环。"
 
 #: bindings/python/examples/README.md
 msgid "Accept the connections a server opens and answer its *Put* and *Notify* with a `Handler`. Runs until stopped (Ctrl+C): five minutes with no server is a `TimeoutFailure`, and it accepts again; in a program where another thread calls `listener.close()`, `ListenerClosed` ends the loop."
-msgstr ""
+msgstr "接受服务器所打开的连接，并用 `Handler` 对其 *Put* 和 *Notify* 作出响应。一直运行到停止（Ctrl+C）：五分钟没有服务器连接为 `TimeoutFailure`，之后它会再次接受连接；在由另一个线程调用 `listener.close()` 的程序中，`ListenerClosed` 会结束循环。"
 
 #: bindings/python/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the probe](1)); Ctrl-C stops it and nothing is left on the server. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR`, `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION`, `KMIP_PROBE_PRODUCT_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables."
-msgstr ""
+msgstr "从程序自己的代码中实测服务器在标准之外需要什么（[探测工具](1)）；Ctrl-C 会停止它，并且不会在服务器上留下任何内容。`KMIP_HTTPS_PORT`、`KMIP_PROBE_VENDOR`、`KMIP_PROBE_PRODUCT`、`KMIP_PROBE_PRODUCT_VERSION`、`KMIP_PROBE_PRODUCT_VENDOR` 和 `KMIP_PROBE_READ_ONLY` 是它自己的变量。"
 
 #: bindings/python/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_PYTHON` set for `kmipkit.enable_logging`). Written with the request form (`operations.CreateRequest`), the one example that is."
-msgstr ""
+msgstr "跟踪各消息，在发送之前预览和检查请求，区分服务器的错误和库的错误，读取错误的提示和详细信息，开启库的日志（`KMIPKIT_LOG=debug`，或为 `kmipkit.enable_logging` 设置 `KMIP_LOG_TO_PYTHON`）。以请求形式编写（`operations.CreateRequest`），只有这个示例如此。"
 
 #: bindings/python/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.request_hook`, [the guide](1))."
@@ -663,27 +663,27 @@ msgstr "在一处规定程序要求服务器创建的密钥：一个在每个请
 
 #: bindings/python/examples/README.md
 msgid "A column of a database sealed on write and opened on read, through SQLAlchemy (`kmipkit.sqlalchemy.EncryptedString`, [the guide](1)). It needs `kmipkit[sqlalchemy]`, and a server as `envelope.py` does. From 1.2.0 on."
-msgstr ""
+msgstr "通过 SQLAlchemy 在写入时密封、在读取时解封的数据库列（`kmipkit.sqlalchemy.EncryptedString`，[指南](1)）。它需要 `kmipkit[sqlalchemy]`，并与 `envelope.py` 一样需要服务器。自 1.2.0 起。"
 
 #: bindings/python/examples/README.md
 msgid "Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`kmipkit.telemetry.Telemetry`, [the guide](1)). It needs `kmipkit[otel]` and `opentelemetry-sdk`. From 1.2.0 on."
-msgstr ""
+msgstr "通过 OpenTelemetry 得到每个调用的指标和 span：每个操作的调用次数、耗时、按类别和原因区分的失败、连接池的连接（`kmipkit.telemetry.Telemetry`，[指南](1)）。它需要 `kmipkit[otel]` 和 `opentelemetry-sdk`。自 1.2.0 起。"
 
 #: bindings/python/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with PyJWT, which it needs (`pip install 'pyjwt[crypto]'`) ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "用从不离开 KMS 的密钥签名的 JSON Web Token，以及验证它们的 JWK Set，涵盖更换密钥的过程：使用 PyJWT，这是它所需要的（`pip install 'pyjwt[crypto]'`）（[指南](1)）。自 1.3.0 起"
 
 #: bindings/python/examples/README.md
 msgid "A certificate request and a certificate, each signed with a key that never leaves the KMS, with the package `cryptography`, which it needs (`pip install 'kmipkit[cryptography]'`) ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "一个证书请求和一个证书，各用从不离开 KMS 的密钥签名，使用软件包 `cryptography`，这是它所需要的（`pip install 'kmipkit[cryptography]'`）（[指南](1)）。自 1.3.0 起"
 
 #: bindings/python/examples/README.md
 msgid "The package and the C library it calls, from the root of the repository:"
-msgstr ""
+msgstr "软件包及其所调用的 C 库，在仓库的根目录中构建："
 
 #: bindings/python/examples/README.md
 msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then asks the system loader ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.5.1`): those of this directory on `main` may use what is not released yet."
-msgstr ""
+msgstr "`KMIPKIT_LIBRARY` 指明库文件（在 Windows 上为 `kmipkit_c.dll`，在 macOS 上为 `libkmipkit_c.dylib`）；没有它时，软件包会查找自己的副本，然后询问系统的加载器（[如何找到库](1)）。如果改用来自 PyPI 的软件包（`pip install kmipkit`，即内含库的 wheel），则不需要 cargo，也不需要 `KMIPKIT_LIBRARY`，但请从该发布版本的 Git 标签（`python-v1.5.1`）取得示例：`main` 上该目录中的示例可能使用尚未发布的内容。"
 
 #: bindings/python/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
