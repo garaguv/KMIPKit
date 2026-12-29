@@ -5563,7 +5563,7 @@ msgstr "トレースは、クライアントに渡すプログラムの関数で
 
 #: docs/diagnostics.md
 msgid "The text is made by `codec::describe`, which **hides every Byte String and Big Integer** (it shows their size), everything a *Credential Value* holds but who it is for (the *Username* and the identifiers of a device), and a text or a number that stands where a secret goes (*Password*, *Ticket Value*, *OTP Seed*, *Key Material*, *Data*...). A tree cannot tell a key from a certificate, so it hides them all: keys, plaintext, ciphertext, IVs, signatures, digests. Tags, enumeration values, numbers, dates, names and identifiers are shown."
-msgstr "テキストは `codec::describe` が作り、次のものを**隠します**。**すべての Byte String と Big Integer**（サイズを示します）、*Credential Value* が保持するもののうち誰のものかを示すもの（*Username* とデバイスの識別子）を除くすべて、シークレットが入る場所にあるテキストまたは数値（*Password*、*Ticket Value*、*OTP Seed*、*Key Material*、*Data* など）です。ツリーからは鍵と証明書を区別できないので、すべてを隠します。鍵、平文、暗号文、IV、署名、ダイジェストです。タグ、列挙型の値、数値、日付、名前、識別子は表示されます。"
+msgstr "テキストは `codec::describe` が作り、**すべての Byte String と Big Integer を隠します**（サイズを示します）。*Credential Value* が保持するもののうち誰のものかを示すもの（*Username* とデバイスの識別子）を除くすべてと、シークレットが入る場所にあるテキストまたは数値（*Password*、*Ticket Value*、*OTP Seed*、*Key Material*、*Data* など）も隠します。ツリーからは鍵と証明書を区別できないので、すべてを隠します。鍵、平文、暗号文、IV、署名、ダイジェストです。タグ、列挙型の値、数値、日付、名前、識別子は表示されます。"
 
 #: docs/diagnostics.md
 msgid "Each item is on a line of its own: a line break, a tab or another control character in a text is written escaped (`\\n`, `\\t`, `\\u{1b}`), and so a backslash is `\\\\`, so that a value the server sent cannot start a line that looks like another item in a log."
@@ -5723,7 +5723,7 @@ msgstr "`KMIPKIT_LOG=debug`、`KMIPKIT_LOG_FILE`。プログラムが最初に�
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG` takes `off`, `error`, `warn`, `info`, `debug` or `trace`, in any case. The native library reads it, and `KMIPKIT_LOG_FILE`, once, when it is first used (asking its version does not count; the two programs, when they start), and writes to the standard error or appends to the file, which it creates readable by its owner only. A value that is not a level leaves the logs off and says so in one line on the standard error (in Java's property, it leaves them as the variable says). **What the program sets wins** over the environment, and if it is the first thing the program does, the environment is not read at all: its file is not opened, and no line is written but where the program said."
-msgstr "`KMIPKIT_LOG` には、`off`、`error`、`warn`、`info`、`debug`、`trace` を、大文字と小文字を区別せずに指定できます。ネイティブライブラリは、最初に使うときに（バージョンを問い合わせることは含みません。2 つのプログラムでは起動時に）、これと `KMIPKIT_LOG_FILE` を 1 回だけ読み取り、標準エラー出力に書くか、ファイルに追記します。ファイルは、所有者だけが読み取れるように作成されます。レベルでない値を指定すると、ログは無効のままになり、そのことが標準エラー出力に 1 行で示されます（Java のプロパティでは、変数が指定するとおりのままになります）。**プログラムが設定したもの**は、環境変数より**優先されます**。それがプログラムの最初に行うことなら、環境変数はまったく読み取られません。そのファイルは開かれず、プログラムが指定した場所のほかには 1 行も書かれません。"
+msgstr "`KMIPKIT_LOG` には、`off`、`error`、`warn`、`info`、`debug`、`trace` を、大文字と小文字を区別せずに指定できます。ネイティブライブラリは、最初に使うときに（バージョンを問い合わせることは含みません。2 つのプログラムでは起動時に）、これと `KMIPKIT_LOG_FILE` を 1 回だけ読み取り、標準エラー出力に書くか、ファイルに追記します。ファイルは、所有者だけが読み取れるように作成されます。レベルでない値を指定すると、ログは無効のままになり、そのことが標準エラー出力に 1 行で示されます（Java のプロパティでは、変数が指定するとおりのままになります）。**プログラムが設定したものは、環境変数より優先されます。**それがプログラムの最初に行うことなら、環境変数はまったく読み取られません。そのファイルは開かれず、プログラムが指定した場所のほかには 1 行も書かれません。"
 
 #: docs/diagnostics.md
 msgid "**Turning them off or changing them.** When the call returns, no line is being written any more for what was set before: a line in flight goes to the logger it was for, and its call is waited for. So the call is not made holding a lock the logger needs. A logger may itself turn the logs off or change them while it is given a line, also when several threads do it at once: the change is made, and the lines other threads are writing are not waited for. The library holds no lock of its own while it calls a function of the program: a logger, a trace, a transport, a handler, the progress of a probe. At the end of the process the logs of Java, C# and Python end before the language does, and cannot be turned on again; C and Go need nothing. In Node.js, once the thread that turned them on ends (the program's, or a worker's), their lines go nowhere. A C++ program turns its logger off (or lets its `ScopedLogger` end) before what its function uses is destroyed."
@@ -6243,19 +6243,19 @@ msgstr "RSA とエドワーズ曲線には複数の名前があり、プログ�
 
 #: docs/jwt.md
 msgid "**An RSA key of less than 2048 bits is refused**, as RFC 7518 says."
-msgstr ""
+msgstr "**2048 ビット未満の RSA 鍵は、拒否されます。** RFC 7518 が定めるとおりです。"
 
 #: docs/jwt.md
 msgid "Any other key is refused too, such as secp256k1, which has a name in JOSE but is not meant for this."
-msgstr ""
+msgstr "ほかの鍵もすべて拒否されます。たとえば secp256k1 は、JOSE に名前がありますが、この用途のためのものではありません。"
 
 #: docs/jwt.md
 msgid "**Use an RSA key with one algorithm.** The `kid` is of the key, so a set with the same key under two algorithms has two entries with one `kid`."
-msgstr ""
+msgstr "**RSA 鍵は 1 つのアルゴリズムで使ってください。** `kid` は鍵のものなので、同じ鍵を 2 つのアルゴリズムで含むセットには、同じ `kid` の項目が 2 つできます。"
 
 #: docs/jwt.md
 msgid "ML-DSA needs a [KMIP 3.0 server](1), OpenSSL 3.5 or later in the program (to verify each signature), and a receiver that knows RFC 9964, of 2026: see that its library does. A token of ML-DSA-65 has 4,412 characters of signature."
-msgstr ""
+msgstr "ML-DSA には、[KMIP 3.0 のサーバー](1)、プログラム側の OpenSSL 3.5 以降（各署名を検証するため）、2026 年の RFC 9964 に対応する受信側が必要です。受信側のライブラリが対応していることを確認してください。ML-DSA-65 のトークンの署名は 4,412 文字です。"
 
 #: docs/jwt.md
 msgid "**`HS256` is not here.** It is a MAC: who verifies a token has the key that signs it, so there is nothing to publish, and the key would have to leave the KMS or the KMS be asked for each verification. A set is made only of `JwsKey`, which only a public key gives: **a symmetric or a private key cannot get into it**."
@@ -6263,1255 +6263,1255 @@ msgstr ""
 
 #: docs/jwt.md
 msgid "It is the thumbprint of the public key (RFC 7638, SHA-256): 43 characters that anybody can compute from the key itself, always the same. It is not the *Unique Identifier*, because a JWKS is public and that would tell strangers how the KMS names its objects."
-msgstr ""
+msgstr "公開鍵の拇印です（RFC 7638、SHA-256）。鍵そのものから誰でも計算できる 43 文字で、常に同じになります。*Unique Identifier* ではありません。JWKS は公開されるので、KMS がオブジェクトにどんな名前を付けるかを、知らない人に教えることになるためです。"
 
 #: docs/jwt.md
 msgid "Publishing the JWKS"
-msgstr ""
+msgstr "JWKS を公開する"
 
 #: docs/jwt.md
 msgid "The program answers `{\"keys\":[...]}` at an address its receivers know, `/.well-known/jwks.json` by custom, over HTTPS, as `application/jwk-set+json` (RFC 7517). The text is made once, when the program starts: publishing asks nothing of the KMS."
-msgstr ""
+msgstr "プログラムは、受信側が知っているアドレス（慣習では `/.well-known/jwks.json`）で、HTTPS を使い、`application/jwk-set+json` として `{\"keys\":[...]}` を返します（RFC 7517）。テキストは、プログラムの起動時に 1 回だけ作ります。公開するために KMS に依頼することは何もありません。"
 
 #: docs/jwt.md
 msgid "**Who can change what that address answers can sign tokens.** The set has no secret, but protect it as you would the key."
-msgstr ""
+msgstr "**そのアドレスの応答を変更できる人は、トークンに署名できます。** セットにシークレットは含まれませんが、鍵と同じように保護してください。"
 
 #: docs/jwt.md
 msgid "**Give it a `Cache-Control: public, max-age=...`** of minutes, not of days: 10 minutes is a good start. It is a balance:"
-msgstr ""
+msgstr "**`Cache-Control: public, max-age=...` を付けてください。** 日単位ではなく分単位にします。まずは 10 分がよいでしょう。次の 2 つのバランスになります。"
 
 #: docs/jwt.md
 msgid "longer, and a new key takes longer to be in use;"
-msgstr ""
+msgstr "長くすると、新しい鍵を使い始めるまでの時間が長くなります。"
 
 #: docs/jwt.md
 msgid "shorter, and a receiver notices sooner that the address is down, and asks more."
-msgstr ""
+msgstr "短くすると、受信側は、アドレスが停止していることに早く気付き、問い合わせの回数が増えます。"
 
 #: docs/jwt.md
 msgid "`max-age` is only what you ask. A receiver may keep the set longer: a library may read it again on a calendar of its own, or only when it sees a `kid` it does not know. Find out what yours do, and **count a day if you cannot**."
-msgstr ""
+msgstr "`max-age` は、こちらからの依頼にすぎません。受信側は、セットをもっと長く保持することがあります。ライブラリが独自の間隔で読み直すことも、知らない `kid` を見たときにだけ読み直すこともあります。自分の受信側がどう動作するかを調べてください。**わからなければ、1 日とみなしてください**。"
 
 #: docs/jwt.md
 msgid "Changing the key"
-msgstr ""
+msgstr "鍵を変更する"
 
 #: docs/jwt.md
 msgid "The new public key is published **before** it signs, and the old one stays **until its last token expires**. Four steps, and a wait between them:"
-msgstr ""
+msgstr "新しい公開鍵は、署名に使う**前に**公開し、古い公開鍵は、**その最後のトークンの期限が切れるまで**残します。4 つの手順があり、その間に待ち時間があります。"
 
 #: docs/jwt.md
 msgid "Then wait"
-msgstr ""
+msgstr "その後の待ち時間"
 
 #: docs/jwt.md
 msgid "Make the new pair. Publish both public keys; sign with the old one."
-msgstr ""
+msgstr "新しい鍵ペアを作ります。両方の公開鍵を公開し、古い鍵で署名します。"
 
 #: docs/jwt.md
 msgid "What the receivers keep the set for: `max-age`, or a day if you do not know"
-msgstr ""
+msgstr "受信側がセットを保持する時間: `max-age`、わからなければ 1 日"
 
 #: docs/jwt.md
 msgid "Sign with the new key. Publish both."
-msgstr ""
+msgstr "新しい鍵で署名します。両方を公開します。"
 
 #: docs/jwt.md
 msgid "The life of a token, and five minutes for the clocks"
-msgstr ""
+msgstr "トークンの有効期間に、時計のずれのための 5 分を加えた時間"
 
 #: docs/jwt.md
 msgid "Publish only the new key."
-msgstr ""
+msgstr "新しい鍵だけを公開します。"
 
 #: docs/jwt.md
 msgid "*Revoke* and *Destroy* the old pair."
-msgstr ""
+msgstr "古い鍵ペアを *Revoke* し、*Destroy* します。"
 
 #: docs/jwt.md
 msgid "Skipping the first wait has tokens refused for some minutes: a receiver does not have the key yet. Skipping the second refuses those still in use."
-msgstr ""
+msgstr "最初の待ち時間を省くと、数分間、トークンが拒否されます。受信側がまだその鍵を持っていないためです。2 つ目を省くと、まだ使用中のトークンが拒否されます。"
 
 #: docs/jwt.md
 msgid "With several copies of the program, each step ends when all of them have done it: one that signs with the new key while another still publishes only the old one is the first mistake again. In the settings, it is two values that change one at a time: the private key that signs, and the list of public keys that are published. A `JwsKey` does not change and has nothing to close, so a program that reads its settings again makes new ones, and the calls in progress end with the old."
-msgstr ""
+msgstr "プログラムが複数動いている場合、各手順は、そのすべてが済んだ時点で終わります。1 つが新しい鍵で署名し、別の 1 つがまだ古い鍵だけを公開していると、最初の誤りと同じことになります。設定では、一度に 1 つずつ変える 2 つの値になります。署名する秘密鍵と、公開する公開鍵のリストです。`JwsKey` は変化せず、閉じるものもありません。設定を読み直すプログラムは新しいものを作り、進行中の呼び出しは古いもので終わります。"
 
 #: docs/jwt.md
 msgid "**If a key was stolen or misused**, there is no wait: publish without it and revoke it at once. Its tokens stop being good when each receiver reads the set again, which is one more reason for a short `max-age`."
-msgstr ""
+msgstr "**鍵が盗まれた、または悪用された場合**は、待ちません。その鍵を除いて公開し、すぐに失効させてください。そのトークンが無効になるのは、各受信側がセットを読み直したときです。これも、`max-age` を短くする理由の 1 つです。"
 
 #: docs/jwt.md
 msgid "With the rotation of crypto-agility"
-msgstr ""
+msgstr "クリプトアジリティのローテーションと組み合わせる"
 
 #: docs/jwt.md
 msgid "[Rotation by name](1) is made for keys that encrypt: the name moves to the new key **at once**, and here the new key must be published first. So:"
-msgstr ""
+msgstr "[名前によるローテーション](1)は、暗号化する鍵のためのものです。名前は**すぐに**新しい鍵に移りますが、ここでは、新しい鍵を先に公開しなければなりません。そのため、次のようにします。"
 
 #: docs/jwt.md
 msgid "have the program use **identifiers**, not a name, for the key that signs;"
-msgstr ""
+msgstr "プログラムには、署名する鍵の名前ではなく、**識別子**を使わせます。"
 
 #: docs/jwt.md
 msgid "make the new pair with the recipe (*create key* of the package), as in step 1, and change the identifier in step 2. The policy still says which algorithm and which length, and `rotate_every` still says when it is due;"
-msgstr ""
+msgstr "手順 1 のように、レシピで新しい鍵ペアを作り（パッケージの *鍵の作成*）、手順 2 で識別子を変更します。どのアルゴリズムでどの長さかは、引き続きポリシーが示します。いつ期限になるかも、引き続き `rotate_every` が示します。"
 
 #: docs/jwt.md
 msgid "do not count on `rotate` with an *Offset* for the wait. The new key is not *Active* until it passes, which is right for this, but the name has moved already, and a server may stop the old key at once, as Cosmian KMS 5.30.0 does ([interop](1))."
-msgstr ""
+msgstr "待ち時間のために、*Offset* を指定した `rotate` に頼らないでください。新しい鍵は、それが過ぎるまで *Active* にならず、その点では適切です。しかし、名前はすでに移っていて、Cosmian KMS 5.30.0 のように、サーバーが古い鍵をすぐに使えなくすることがあります（[interop](1)）。"
 
 #: docs/jwt.md
 msgid "**One *Sign* for each token**, and nothing to publish or to verify. Each is a round trip to the KMS, which can make only so many signatures each second. Reading the public key is one *Get* when the program starts."
-msgstr ""
+msgstr "**トークンごとに 1 回の *Sign*** です。公開と検証には何もかかりません。それぞれが KMS との往復で、KMS が毎秒作れる署名の数には限りがあります。公開鍵の読み取りは、プログラムの起動時の 1 回の *Get* です。"
 
 #: docs/jwt.md
 msgid "That is fine for a sign-in, and often not for a token for each request between services. Then, in this order:"
-msgstr ""
+msgstr "サインインにはこれで十分ですが、サービス間のリクエストごとのトークンには十分でないことがよくあります。その場合は、次の順に検討してください。"
 
 #: docs/jwt.md
 msgid "**Use a token more than once.** A token for a service is good until it expires: keep it and ask for another shortly before. It is what most need."
-msgstr ""
+msgstr "**トークンを 2 回以上使う。** サービスのためのトークンは、期限が切れるまで有効です。保持しておき、期限の少し前に次のものを求めます。ほとんどの場合に必要なのは、これです。"
 
 #: docs/jwt.md
 msgid "**Make it last longer**, minutes and not seconds, knowing that a stolen one lasts as long."
-msgstr ""
+msgstr "**有効期間を長くする。** 秒単位ではなく分単位にします。盗まれたトークンも同じだけ有効であることを理解したうえで行ってください。"
 
 #: docs/jwt.md
 msgid "**A key of the program's own**, made in memory, that lives hours, whose public half goes into the JWKS as in any change of key. It costs no call, and it **gives up what this page is for**: that key is in the memory of the program, and whoever takes it signs until it is removed from the set. KMIPKit does not do it."
-msgstr ""
+msgstr "**プログラム自身の鍵を使う。** メモリの中で作り、数時間だけ使い、鍵を変更するときと同じように、公開する側の鍵を JWKS に入れます。呼び出しは必要ありませんが、**このページの目的を手放すことになります**。その鍵はプログラムのメモリにあり、手に入れた人は、セットから取り除かれるまで署名できます。KMIPKit は、これを行いません。"
 
 #: docs/jwt.md
 msgid "If the KMS cannot be reached, no token is signed. Those already given go on being verified."
-msgstr ""
+msgstr "KMS に到達できなければ、トークンには署名されません。すでに発行したものは、引き続き検証できます。"
 
 #: docs/jwt.md
 msgid "What the KMS is asked, and what is checked"
-msgstr ""
+msgstr "KMS に何を依頼し、何を検査するか"
 
 #: docs/jwt.md
 msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the identifier as the server gave it, which every language takes from 1.5.0 on."
-msgstr ""
+msgstr "KMIP 3.0 のサーバーは、鍵を *Reference* で名付け、それ以外を受け付けないことがあります。識別子は、サーバーが返したとおりに指定してください。1.5.0 以降、どの言語でも受け付けます。"
 
 #: docs/jwt.md
 msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
-msgstr ""
+msgstr "**KMS は、署名するテキストのダイジェストではなく、テキスト全体を受け取り**、ハッシュを計算します。KMIP には *Digested Data* がありますが、[レポート](1)の 3 つのサーバーのうち、1 つはダイジェストをもう一度ハッシュし（Utimaco ESKM の E5）、もう 1 つ（PQCToday）の署名も、メッセージの署名になりません。そのため、KMS は各トークンのクレームを見ることになります。"
 
 #: docs/jwt.md
 msgid "**ECDSA is given as JWS wants it**: R and S, each of the size of the curve. A server may answer in DER, with integers that are shorter or longer, or with R and S already: both are taken."
-msgstr ""
+msgstr "**ECDSA の署名は、JWS が求める形で返します**: R と S で、それぞれが曲線のサイズです。サーバーは、長さが前後する整数の DER で返すことも、すでに R と S にして返すこともありますが、どちらも受け付けます。"
 
 #: docs/jwt.md
 msgid "**Each signature is verified in the program before it is given**, with the public key it has already read. It costs no call. What fails: a private key that is not of that public key (a mistake in the settings), or a server that hashed twice or used another salt. The program gets an error, and not a token that everybody else refuses. If OpenSSL cannot check it here, the error says so (`Configuration`), and there is no token either."
-msgstr ""
+msgstr "**各署名は、返す前にプログラムの中で検証します。** すでに読み取った公開鍵を使うので、呼び出しは必要ありません。検証に失敗するのは、秘密鍵がその公開鍵のものでない場合（設定の誤り）と、サーバーが 2 回ハッシュしたか、別のソルトを使った場合です。プログラムは、ほかの誰もが拒否するトークンではなく、エラーを受け取ります。ここの OpenSSL で検査できない場合は、エラーがそのことを示し（`Configuration`）、この場合もトークンは得られません。"
 
 #: docs/jwt.md
 msgid "INTEROP: servers disagree on how the algorithm of a *Sign* is said. For RSA PKCS#1 v1.5 and ECDSA the request has both the *Digital Signature Algorithm* (the only one Cosmian KMS 5.30.0 takes for some) and the *Cryptographic Algorithm*, *Hashing Algorithm* and *Padding Method* (what PQCToday 0.17.0 reads); they say the same thing. PSS has the second form only, with its salt and its mask, since Utimaco ESKM 8.54.9 refuses the first. EdDSA and ML-DSA have none. Every algorithm of the table above but Ed448 and ML-DSA was tried on Cosmian KMS 5.30.0 on 2026-12-23, RSA with keys of 2048, 3072 and 4096 bits, and so was it on Utimaco ESKM 8.54.9, but for EdDSA. **On PQCToday these requests have not been measured**: they come from its report. The four rows `JWS:` of [the verifications](1) measure them on yours."
-msgstr ""
+msgstr "INTEROP: *Sign* のアルゴリズムをどう指定するかは、サーバーによって異なります。RSA PKCS#1 v1.5 と ECDSA では、リクエストに、*Digital Signature Algorithm*（一部については Cosmian KMS 5.30.0 が受け付ける唯一のもの）と、*Cryptographic Algorithm*、*Hashing Algorithm*、*Padding Method*（PQCToday 0.17.0 が読み取るもの）の両方を含めます。どちらも同じことを示します。PSS では、Utimaco ESKM 8.54.9 が前者を拒否するため、後者だけを、ソルトとマスクとともに指定します。EdDSA と ML-DSA では、どちらも指定しません。上の表のアルゴリズムのうち、Ed448 と ML-DSA を除くすべてを、2026-12-23 に Cosmian KMS 5.30.0 で試しました。RSA の鍵は 2048、3072、4096 ビットです。Utimaco ESKM 8.54.9 でも、EdDSA を除いて同じように試しました。**PQCToday では、これらのリクエストを測定していません**。そのレポートに基づくものです。[検証](1)の `JWS:` の 4 行で、自分のサーバーについて測定できます。"
 
 #: docs/jwt.md
 msgid "What those servers can sign with: Cosmian KMS, every key of the table above; Utimaco ESKM, RS256, RS384 and RS512, and ES256, ES384 and ES512 with an EC key that was registered, since it makes no EC pair. Not PS256, PS384 nor PS512: it signs with a salt of another size than RFC 7518 fixes ([E29](1)), and the library says that the signature is not one of the key. By its report, PQCToday, RSA and ML-DSA, and neither EC nor EdDSA."
-msgstr ""
+msgstr "これらのサーバーが署名できるもの: Cosmian KMS は、上の表のすべての鍵です。Utimaco ESKM は、RS256、RS384、RS512 と、登録した EC 鍵による ES256、ES384、ES512 です。EC の鍵ペアは作れません。PS256、PS384、PS512 はできません。RFC 7518 が定めるものとは異なるサイズのソルトで署名し（[E29](1)）、ライブラリは、署名がその鍵のものではないと示します。PQCToday は、そのレポートによれば RSA と ML-DSA で、EC も EdDSA もできません。"
 
 #: docs/jwt.md
 msgid "Not a public key, one JOSE has no algorithm for, not of the algorithm asked for, or an RSA key that is too short"
-msgstr ""
+msgstr "公開鍵でない、JOSE にアルゴリズムがない鍵、指定したアルゴリズムの鍵でない、または短すぎる RSA 鍵"
 
 #: docs/jwt.md
 msgid "The signature is not of the public key"
-msgstr ""
+msgstr "署名が、その公開鍵のものではない"
 
 #: docs/jwt.md
 msgid "The KMS refused (the key is not *Active*, or may not sign), or cannot be reached"
-msgstr ""
+msgstr "KMS が拒否した（鍵が *Active* でない、または署名を許可されていない）、または KMS に到達できない"
 
 #: docs/jwt.md
 msgid "Its own, as for [any call](1)"
-msgstr ""
+msgstr "[どの呼び出し](1)とも同じ、それぞれの種類"
 
 #: docs/jwt.md
 msgid "What there is not"
-msgstr ""
+msgstr "ないもの"
 
 #: docs/jwt.md
 msgid "Encrypted tokens (JWE), and verifying a token: the JWT libraries verify with the JWKS alone."
-msgstr ""
+msgstr "暗号化されたトークン（JWE）と、トークンの検証。JWT ライブラリは、JWKS だけで検証できます。"
 
 #: docs/jwt.md
 msgid "Certificates in the set (`x5c`)."
-msgstr ""
+msgstr "セットの中の証明書（`x5c`）。"
 
 #: docs/jwt.md
 msgid "An asynchronous version, but in Node.js, where every call gives a promise. Signing is on the synchronous client of each other language, as the [envelope](1) is: run it where the program runs its other blocking calls."
-msgstr ""
+msgstr "非同期版。ただし Node.js は、すべての呼び出しが Promise を返すので除きます。ほかの言語では、[エンベロープ](1)と同じく、同期クライアントで署名します。プログラムがほかのブロッキング呼び出しを実行するところで実行してください。"
 
 #: docs/platform-keys.md
 msgid "A key of the KMS as a private key of the platform"
-msgstr ""
+msgstr "KMS の鍵をプラットフォームの秘密鍵として使う"
 
 #: docs/platform-keys.md
 msgid "From 1.3.0 on. Most languages have an interface for private keys, and its TLS stack and its certificate library sign through it. KMIPKit gives a key of that interface whose private half stays in the KMS: the library that uses it does not know that KMIP is there, and **each signature is one *Sign***."
-msgstr ""
+msgstr "1.3.0 以降。ほとんどの言語には秘密鍵のためのインターフェイスがあり、その TLS スタックと証明書ライブラリは、それを通して署名します。KMIPKit は、秘密鍵が KMS に残る、そのインターフェイスの鍵を提供します。それを使うライブラリは、KMIP があることを知りません。**1 つの署名が 1 回の *Sign*** になります。"
 
 #: docs/platform-keys.md
 msgid "What you get"
-msgstr ""
+msgstr "得られるもの"
 
 #: docs/platform-keys.md
 msgid "TLS with it"
-msgstr ""
+msgstr "それを使った TLS"
 
 #: docs/platform-keys.md
 msgid "`SigningKey`, and an example with the traits of rustls to copy"
-msgstr ""
+msgstr "`SigningKey` と、コピーして使える rustls のトレイトのサンプル"
 
 #: docs/platform-keys.md
 msgid "Yes: rustls"
-msgstr ""
+msgstr "できる: rustls"
 
 #: docs/platform-keys.md
 msgid "`kmip_signing_key`, for the libraries that sign with a callback"
-msgstr ""
+msgstr "コールバックで署名するライブラリのための `kmip_signing_key`"
 
 #: docs/platform-keys.md
 msgid "Yes: BoringSSL, AWS-LC, and others that sign through a callback; OpenSSL on Linux, with [PKCS#11](1)"
-msgstr ""
+msgstr "できる: BoringSSL、AWS-LC など、コールバックで署名するもの。Linux の OpenSSL は [PKCS#11](1) で"
 
 #: docs/platform-keys.md
 msgid "A `PrivateKey`, a JCA provider and a `KeyManager`"
-msgstr ""
+msgstr "`PrivateKey`、JCA プロバイダー、`KeyManager`"
 
 #: docs/platform-keys.md
 msgid "Yes: `SSLContext`"
-msgstr ""
+msgstr "できる: `SSLContext`"
 
 #: docs/platform-keys.md
 msgid "`KmipRsa` and `KmipECDsa`, which are an `RSA` and an `ECDsa`; and `KmipEd25519`, a type of its own: .NET has no class for such a key"
-msgstr ""
+msgstr "`KmipRsa` と `KmipECDsa`。それぞれ `RSA` と `ECDsa` です。`KmipEd25519` は独自の型です。.NET には、このような鍵のクラスがありません"
 
 #: docs/platform-keys.md
 msgid "Yes: the TLS of Bouncy Castle. `SslStream` does not take these classes; on Linux it signs with [PKCS#11](1)"
-msgstr ""
+msgstr "できる: Bouncy Castle の TLS。`SslStream` は、これらのクラスを受け付けません。Linux では [PKCS#11](1) で署名します"
 
 #: docs/platform-keys.md
 msgid "`KmipKey`, as in C"
-msgstr ""
+msgstr "C と同じ `KmipKey`"
 
 #: docs/platform-keys.md
 msgid "As in C"
-msgstr ""
+msgstr "C と同じ"
 
 #: docs/platform-keys.md
 msgid "The private keys of `cryptography`, with `kmipkit[cryptography]`"
-msgstr ""
+msgstr "`kmipkit[cryptography]` による、`cryptography` の秘密鍵"
 
 #: docs/platform-keys.md
 msgid "On Linux, with [PKCS#11](1): `ssl` does not take these objects"
-msgstr ""
+msgstr "Linux で、[PKCS#11](1) を使って: `ssl` は、これらのオブジェクトを受け付けません"
 
 #: docs/platform-keys.md
 msgid "A `crypto.Signer` and `crypto.MessageSigner`, and of RSA a `crypto.Decrypter`"
-msgstr ""
+msgstr "`crypto.Signer` と `crypto.MessageSigner`。RSA では `crypto.Decrypter` も"
 
 #: docs/platform-keys.md
 msgid "Yes: `crypto/tls`"
-msgstr ""
+msgstr "できる: `crypto/tls`"
 
 #: docs/platform-keys.md
 msgid "`KmipKey`, a type of its own with a function that signs: Node.js has no interface for such a key"
-msgstr ""
+msgstr "`KmipKey`。署名する関数を持つ独自の型です。Node.js には、このような鍵のためのインターフェイスがありません"
 
 #: docs/platform-keys.md
 msgid "On Linux, with [PKCS#11](1): `node:tls` does not take it"
-msgstr ""
+msgstr "Linux で、[PKCS#11](1) を使って: `node:tls` は、これを受け付けません"
 
 #: docs/platform-keys.md
 msgid "In all of them certificates, certificate requests and revocation lists can be signed, if there is a library that makes them. The examples of Rust, C, C++, C#, Java and Go called `tls_key` (`TlsKeyExample` in C# and Java) are a TLS server, and print this:"
-msgstr ""
+msgstr "どの言語でも、証明書、証明書リクエスト、失効リストに署名できます。それらを作るライブラリがある場合に限ります。Rust、C、C++、C#、Java、Go のサンプル `tls_key`（C# と Java では `TlsKeyExample`）は TLS サーバーで、次のように表示します。"
 
 #: docs/platform-keys.md
 msgid "For JSON Web Tokens there is [another type](1), which also writes the public key as a JWK. Why it is made so: [decision 0060](2)."
-msgstr ""
+msgstr "JSON Web Token には[別の型](1)があり、公開鍵を JWK としても書きます。このようにした理由: [決定記録 0060](2)。"
 
 #: docs/platform-keys.md
 msgid "What it signs with"
-msgstr ""
+msgstr "何で署名するか"
 
 #: docs/platform-keys.md
 msgid "The same in every language:"
-msgstr ""
+msgstr "どの言語でも同じです。"
 
 #: docs/platform-keys.md
 msgid "Hash"
-msgstr ""
+msgstr "ハッシュ"
 
 #: docs/platform-keys.md
 msgid "Signature"
-msgstr ""
+msgstr "署名"
 
 #: docs/platform-keys.md
 msgid "RSA, 2048 bits or more, PKCS#1 v1.5"
-msgstr ""
+msgstr "RSA、2048 ビット以上、PKCS#1 v1.5"
 
 #: docs/platform-keys.md
 msgid "SHA-256, SHA-384, SHA-512"
-msgstr ""
+msgstr "SHA-256、SHA-384、SHA-512"
 
 #: docs/platform-keys.md
 msgid "As RFC 8017 says"
-msgstr ""
+msgstr "RFC 8017 のとおり"
 
 #: docs/platform-keys.md
 msgid "RSA, 2048 bits or more, PSS"
-msgstr ""
+msgstr "RSA、2048 ビット以上、PSS"
 
 #: docs/platform-keys.md
 msgid "The same, also for the mask (MGF1), and the salt as long as the hash"
-msgstr ""
+msgstr "同じ。マスク（MGF1）も同じハッシュ、ソルトはハッシュと同じ長さ"
 
 #: docs/platform-keys.md
 msgid "DER; in C#, R and S, which is what `ECDsa` has; in Java, either"
-msgstr ""
+msgstr "DER。C# では、`ECDsa` の形式である R と S。Java では、どちらでも"
 
 #: docs/platform-keys.md
 msgid "Ed25519 (in C#, from 1.4.0 on)"
-msgstr ""
+msgstr "Ed25519（C# では 1.4.0 以降）"
 
 #: docs/platform-keys.md
 msgid "64 bytes"
-msgstr ""
+msgstr "64 バイト"
 
 #: docs/platform-keys.md
 msgid "That is what TLS 1.2 and 1.3 and today's certificates use. Anything else is refused before it is sent: SHA-1, another salt, secp256k1, Ed448, ML-DSA. For those, use *Sign* itself, which has all that KMIP has."
-msgstr ""
+msgstr "TLS 1.2 と 1.3、現在の証明書が使うのは、これらです。ほかのものは、送信前に拒否されます: SHA-1、別のソルト、secp256k1、Ed448、ML-DSA。これらには、KMIP のすべてに対応する *Sign* そのものを使ってください。"
 
 #: docs/platform-keys.md
 msgid "Who hashes"
-msgstr ""
+msgstr "誰がハッシュを計算するか"
 
 #: docs/platform-keys.md
 msgid "**The KMS, whenever the library gives the message**: TLS in every language above (in Go, from Go 1.26 on), and the certificates of Java, C#, Python and Go (from Go 1.25 on). A message of more than 1 MiB is hashed in the program: a server may limit the size of a request."
-msgstr ""
+msgstr "**ライブラリがメッセージを渡す場合は、常に KMS**: 上のすべての言語の TLS（Go では Go 1.26 以降）と、Java、C#、Python、Go（Go 1.25 以降）の証明書です。1 MiB を超えるメッセージは、プログラムの中でハッシュします。サーバーがリクエストのサイズを制限していることがあるためです。"
 
 #: docs/platform-keys.md
 msgid "**The program, when the library gives only the digest**: `SignHash` in C#, `NONEwithECDSA` and the like in Java, `Prehashed` in Python, `Sign` in Go, `digested` in Node.js. It is sent as *Digested Data*, which means \"do not hash this again\". Not every server heeds it: Utimaco ESKM 8.54.9 hashes it again ([E5](1)). So with it neither those work nor a message of more than 1 MiB. Nor does PSS, whose salt it makes of another size ([E29](2)): for TLS, whose version 1.3 signs with PSS if the key is RSA, give it an EC key, which has to be registered. Tried on 2026-12-23 in Rust, Python and Go. Cosmian KMS 5.30.0 heeds it, with RSA, P-256, P-384 and P-521 and the three hashes."
-msgstr ""
+msgstr "**ライブラリがダイジェストだけを渡す場合は、プログラム**: C# の `SignHash`、Java の `NONEwithECDSA` など、Python の `Prehashed`、Go の `Sign`、Node.js の `digested` です。「もう一度ハッシュしない」ことを意味する *Digested Data* として送信します。すべてのサーバーがこれに従うわけではありません。Utimaco ESKM 8.54.9 は、もう一度ハッシュします（[E5](1)）。そのため、このサーバーでは、これらも、1 MiB を超えるメッセージも使えません。PSS も使えません。ソルトを別のサイズで作るためです（[E29](2)）。TLS 1.3 は、鍵が RSA なら PSS で署名するので、TLS には EC 鍵を使ってください。その鍵は登録する必要があります。2026-12-23 に、Rust、Python、Go で試しました。Cosmian KMS 5.30.0 は、RSA、P-256、P-384、P-521 と 3 つのハッシュで、これに従います。"
 
 #: docs/platform-keys.md
 msgid "**Every signature is checked in the program with the public key before it is given.** So a digest hashed twice, a private key of another pair or another salt are an error where they happen, and never a wrong signature. It costs no call."
-msgstr ""
+msgstr "**すべての署名は、返す前に、プログラムの中で公開鍵を使って検査します。** そのため、2 回ハッシュされたダイジェスト、別の鍵ペアの秘密鍵、別のソルトは、起こったところでエラーになり、間違った署名になることは決してありません。呼び出しは必要ありません。"
 
 #: docs/platform-keys.md
 msgid "It is made of two identifiers, that of the private key and that of the public one, which is read once with one *Get*. The private key has to be *Active*, with *Sign* in its *Cryptographic Usage Mask*. Nothing asks for its material, so it can be, and should be, *Sensitive* and not *Extractable*."
-msgstr ""
+msgstr "秘密鍵と公開鍵の 2 つの識別子から作ります。公開鍵は、1 回の *Get* で 1 回だけ読み取ります。秘密鍵は *Active* で、*Cryptographic Usage Mask* に *Sign* がなければなりません。鍵マテリアルを求めるものはないので、*Sensitive* で、*Extractable* でない鍵にでき、そうするべきです。"
 
 #: docs/platform-keys.md
 msgid "A certificate is not needed to make the key. To have one, sign a request (PKCS#10) with it and send that to your authority, or have [the KMS issue it](1)."
-msgstr ""
+msgstr "鍵を作るのに、証明書は必要ありません。証明書を用意するには、この鍵でリクエスト（PKCS#10）に署名して認証局に送るか、[KMS に発行させます](1)。"
 
 #: docs/platform-keys.md
 msgid "Threads, pools and time"
-msgstr ""
+msgstr "スレッド、プール、時間"
 
 #: docs/platform-keys.md
 msgid "In Java, C#, Python, Go and Node.js the key has a pool, and each signature takes a client of it: any number of threads, or of calls in Node.js, sign at once, and wait if every connection is in use. In Rust, C and C++ the call takes a client. The key does not change and has nothing to close (in C it is freed; in C# it is an `RSA` or an `ECDsa`, to dispose of as any other, which does not close the pool); **the pool is yours, and has to outlive it**."
-msgstr ""
+msgstr "Java、C#、Python、Go、Node.js では、鍵がプールを持ち、署名のたびにクライアントを 1 つ取り出します。任意の数のスレッド（Node.js では呼び出し）が同時に署名でき、すべての接続が使用中なら待ちます。Rust、C、C++ では、呼び出しにクライアントを渡します。鍵は変化せず、閉じるものもありません（C では解放します。C# では `RSA` または `ECDsa` なので、ほかのものと同じように破棄しますが、プールは閉じられません）。**プールは自分のもので、鍵より長く存続させなければなりません**。"
 
 #: docs/platform-keys.md
 msgid "A TLS server makes **one *Sign* for each full handshake**, not for each request nor for a resumed session. So:"
-msgstr ""
+msgstr "TLS サーバーは、リクエストごとでも、再開したセッションごとでもなく、**完全なハンドシェイクごとに 1 回の *Sign*** を行います。そのため、次のようになります。"
 
 #: docs/platform-keys.md
 msgid "the size of the pool is how many handshakes are signed at once: a few are enough for hundreds a second if the KMS answers in milliseconds;"
-msgstr ""
+msgstr "プールのサイズは、同時に署名できるハンドシェイクの数です。KMS がミリ秒単位で応答するなら、少ない数でも毎秒数百回に十分です。"
 
 #: docs/platform-keys.md
 msgid "[the timeouts](1) of the pool should be shorter than what a client of the server waits for;"
-msgstr ""
+msgstr "プールの[タイムアウト](1)は、サーバーのクライアントが待つ時間より短くしてください。"
 
 #: docs/platform-keys.md
 msgid "while the KMS does not answer there are no new handshakes. The connections that are open go on."
-msgstr ""
+msgstr "KMS が応答しない間は、新しいハンドシェイクができません。開いている接続は、そのまま続きます。"
 
 #: docs/platform-keys.md
 msgid "A *Sign* whose answer was lost is not sent again by itself, as any operation that is not only a read. It changes nothing in the server, so a program may allow it: [the policy of retries](1), with *Sign* in it."
-msgstr ""
+msgstr "レスポンスが失われた *Sign* は、読み取るだけではないほかの操作と同じく、自動では再送されません。サーバーでは何も変わらないので、プログラムがこれを許可してもかまいません。[再試行の方針](1)に *Sign* を含めます。"
 
 #: docs/platform-keys.md
 msgid "It is synchronous, but in Node.js, where `sign` gives a promise."
-msgstr ""
+msgstr "同期です。ただし Node.js では、`sign` が Promise を返します。"
 
 #: docs/platform-keys.md
 msgid "An RSA key also decrypts, **with OAEP only**, with one *Decrypt* of the KMS. The private key needs *Decrypt* in its *Cryptographic Usage Mask*, and whoever encrypts needs only the public key."
-msgstr ""
+msgstr "RSA 鍵は、**OAEP に限り**、KMS の 1 回の *Decrypt* で復号もできます。秘密鍵の *Cryptographic Usage Mask* に *Decrypt* が必要です。暗号化する側に必要なのは、公開鍵だけです。"
 
 #: docs/platform-keys.md
 msgid "[`SigningKey::decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`SigningKey::decrypt`](1)、1.4.0 以降"
 
 #: docs/platform-keys.md
 msgid "[`kmip_signing_key_decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`kmip_signing_key_decrypt`](1)、1.4.0 以降"
 
 #: docs/platform-keys.md
 msgid "[A `Cipher`, or `KmipKey.decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`Cipher`、または `KmipKey.decrypt`](1)、1.4.0 以降"
 
 #: docs/platform-keys.md
 msgid "[`Decrypt` of `KmipRsa`](1)"
-msgstr ""
+msgstr "[`KmipRsa` の `Decrypt`](1)"
 
 #: docs/platform-keys.md
 msgid "[`KmipKey::decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`KmipKey::decrypt`](1)、1.4.0 以降"
 
 #: docs/platform-keys.md
 msgid "[`decrypt` of the key](1)"
-msgstr ""
+msgstr "[鍵の `decrypt`](1)"
 
 #: docs/platform-keys.md
 msgid "[`KmipKey.decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`KmipKey.decrypt`](1)、1.4.0 以降"
 
 #: docs/platform-keys.md
 msgid "The hash is SHA-1, SHA-256, SHA-384 or SHA-512, and so is that of the mask (MGF1), which can be another: in C#, whose `RSAEncryptionPadding` has one hash for both, with `DecryptOaep` of `KmipRsa` (from 1.4.0 on). Both sides have to say the same: what was encrypted with other hashes is an error of the KMS."
-msgstr ""
+msgstr "ハッシュは SHA-1、SHA-256、SHA-384、SHA-512 です。マスク（MGF1）のハッシュも同じ範囲で、別のものにできます。C# の `RSAEncryptionPadding` は両方に 1 つのハッシュしか持たないので、`KmipRsa` の `DecryptOaep` を使います（1.4.0 以降）。両者が同じものを指定しなければなりません。別のハッシュで暗号化されたものは、KMS のエラーになります。"
 
 #: docs/platform-keys.md
 msgid "PKCS#1 v1.5 is refused: whoever can see whether it failed can decrypt what others encrypted, one question at a time, and a KMS says whether it failed. TLS only needs it for the RSA key exchange of TLS 1.2, which you should have turned off. OAEP with a label is refused too."
-msgstr ""
+msgstr "PKCS#1 v1.5 は拒否されます。失敗したかどうかがわかる人は、1 回ずつ問い合わせることで、ほかの人が暗号化したものを復号でき、KMS は失敗したかどうかを示すためです。TLS で必要なのは TLS 1.2 の RSA 鍵交換だけで、それは無効にしておくべきものです。ラベル付きの OAEP も拒否されます。"
 
 #: docs/platform-keys.md
 msgid "OpenSSL, and what uses it"
-msgstr ""
+msgstr "OpenSSL と、それを使うもの"
 
 #: docs/platform-keys.md
 msgid "OpenSSL takes no key from a program: its keys come from a *provider*. Everything over it is the same: the module `ssl` of Python and pyOpenSSL, `SslStream` of .NET on Linux, nginx, Node.js, a server in C with `SSL_CTX_use_PrivateKey`."
-msgstr ""
+msgstr "OpenSSL は、プログラムから鍵を受け取りません。その鍵は *プロバイダー* から来ます。OpenSSL を使うものは、すべて同じです: Python の `ssl` モジュールと pyOpenSSL、Linux の .NET の `SslStream`、nginx、Node.js、`SSL_CTX_use_PrivateKey` を使う C のサーバー。"
 
 #: docs/platform-keys.md
 msgid "The way is **the PKCS#11 module of KMIPKit** (`kmipkit-pkcs11`). From 1.4.0 on it is itself a [provider of OpenSSL](1), on Linux, macOS and Windows. The key is then a PEM file that has an address, `pkcs11:token=default;object=web;type=private`, which any program that reads its key from a file takes without knowing. It has RSA and EC keys, and not Ed25519. It is all configuration."
-msgstr ""
+msgstr "その方法は、**KMIPKit の PKCS#11 モジュール**（`kmipkit-pkcs11`）です。1.4.0 以降は、Linux、macOS、Windows で、モジュール自身が [OpenSSL のプロバイダー](1)になります。このとき鍵は、アドレス `pkcs11:token=default;object=web;type=private` を含む PEM ファイルになり、鍵をファイルから読み取るプログラムなら、どれでもそれと知らずに受け付けます。RSA と EC の鍵に対応し、Ed25519 には対応しません。すべて設定だけで済みます。"
 
 #: docs/platform-keys.md
 msgid ".NET and the command `openssl` want the address and not the file. They need [pkcs11-provider](1) between OpenSSL and the module, on Linux, where it is a package of the distribution. [Which one takes each program](2)."
-msgstr ""
+msgstr ".NET とコマンド `openssl` は、ファイルではなくアドレスを求めます。OpenSSL とモジュールの間に [pkcs11-provider](1) が必要です。Linux で使え、ディストリビューションのパッケージとして提供されています。[どのプログラムがどちらを使うか](2)。"
 
 #: docs/platform-keys.md
 msgid "Each guide says how: [Python](1), [Node.js](2), [C#](3) and [nginx](4)."
-msgstr ""
+msgstr "方法は、それぞれのガイドにあります: [Python](1)、[Node.js](2)、[C#](3)、[nginx](4)。"
 
 #: docs/platform-keys.md
 msgid "What needs the key itself"
-msgstr ""
+msgstr "鍵そのものが必要なもの"
 
 #: docs/platform-keys.md
 msgid "**Exporting it**, in any form: PEM, PKCS#8, PKCS#12, a `KeyStore` file, `pickle`."
-msgstr ""
+msgstr "**エクスポート**。どの形式でもできません: PEM、PKCS#8、PKCS#12、`KeyStore` ファイル、`pickle`。"
 
 #: docs/platform-keys.md
 msgid "**.NET, to join it to a certificate** (`CopyWithPrivateKey`): it copies the parameters of the private key. [What to do](1)."
-msgstr ""
+msgstr "**.NET で証明書と結び付けること**（`CopyWithPrivateKey`）: 秘密鍵のパラメーターをコピーするためです。[対処](1)。"
 
 #: docs/platform-keys.md
 msgid "**ECDH and the RSA key exchange of TLS 1.2**: these keys sign, and decrypt OAEP."
-msgstr ""
+msgstr "**ECDH と、TLS 1.2 の RSA 鍵交換**: これらの鍵ができるのは、署名と OAEP の復号です。"
 
 #: docs/platform-keys.md
 msgid "If TLS has no way in your language, end it in front of the program, in a proxy that takes the key by PKCS#11, such as nginx."
-msgstr ""
+msgstr "自分の言語の TLS で使う方法がなければ、nginx のように PKCS#11 で鍵を使えるプロキシをプログラムの前に置き、そこで TLS を終端してください。"
 
 #: docs/platform-keys.md
 msgid "Not a public key, or one that is not in the table above; a hash, a padding or a salt that is not either; the material of the key"
-msgstr ""
+msgstr "公開鍵でない、または上の表にない公開鍵。同じく表にないハッシュ、パディング、ソルト。鍵マテリアルの要求"
 
 #: docs/platform-keys.md
 msgid "`Configuration`: nothing was sent"
-msgstr ""
+msgstr "`Configuration`: 何も送信されていない"
 
 #: docs/platform-keys.md
 msgid "The signature is not of the public key: the private key is of another pair, or the server signs in another way"
-msgstr ""
+msgstr "署名が公開鍵のものではない: 秘密鍵が別の鍵ペアのものであるか、サーバーが別の方法で署名している"
 
 #: docs/platform-keys.md
 msgid "The signature could not be checked here, because OpenSSL failed: it says nothing of the server, and the signature is not given"
-msgstr ""
+msgstr "OpenSSL が失敗したため、ここで署名を検査できなかった: サーバーについては何もわからず、署名は返されない"
 
 #: docs/platform-keys.md
 msgid "Each platform wraps them in its own way: Java, in a `SignatureException` whose cause is the `KmipException`; TLS stacks, in the error of the handshake, and the other side sees only that it failed. In C#, asking for the material is a `CryptographicException`, as with any key that cannot be exported."
-msgstr ""
+msgstr "各プラットフォームは、それぞれの方法でこれらを包みます。Java では、原因が `KmipException` の `SignatureException` になります。TLS スタックでは、ハンドシェイクのエラーになり、相手側には失敗したことしかわかりません。C# では、鍵マテリアルを求めると、エクスポートできないほかの鍵と同じく `CryptographicException` になります。"
 
 #: docs/platform-keys.md
 msgid "Your server"
-msgstr ""
+msgstr "自分のサーバー"
 
 #: docs/platform-keys.md
 msgid "[The verifications](1) say whether yours works: the rows `JWS:` for a message, and the rows `Digested Data` for a digest."
-msgstr ""
+msgstr "自分のサーバーで動作するかどうかは、[検証](1)でわかります。メッセージについては `JWS:` の行、ダイジェストについては `Digested Data` の行です。"
 
 #: docs/byok.md
 msgid "Taking a key of the KMS to AWS, Azure or Google"
-msgstr ""
+msgstr "KMS の鍵を AWS、Azure、Google に持ち込む"
 
 #: docs/byok.md
 msgid "From 1.3.0 on. AWS KMS, Azure Key Vault and Google Cloud KMS let you *bring your own key* (BYOK): the key is made in your KMS, and a copy of it is imported in the cloud. The cloud gives a public key, your key is wrapped (encrypted) with it, and the cloud imports that. KMIPKit asks **the KMS** to wrap it and writes the file the cloud's own command line takes. The key is never in clear outside the KMS, nor in the memory of your program."
-msgstr ""
+msgstr "1.3.0 以降。AWS KMS、Azure Key Vault、Google Cloud KMS では、*独自の鍵を持ち込む*（BYOK）ことができます。鍵を自分の KMS で作り、そのコピーをクラウドにインポートします。クラウドが公開鍵を渡し、自分の鍵をそれでラップ（暗号化）し、クラウドがそれをインポートします。KMIPKit は、ラップを **KMS** に依頼し、クラウドのコマンドラインが受け付けるファイルを書きます。鍵が平文で KMS の外に出ることは決してなく、自分のプログラムのメモリに平文で置かれることもありません。"
 
 #: docs/byok.md
 msgid "The same in a program: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). If the key must not leave your KMS at all, AWS KMS can call it there instead: [an external key store](9). KMIPKit calls no cloud: the commands before and after are [below](10)."
-msgstr ""
+msgstr "同じことをプログラムで行うには: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。鍵を自分の KMS から一切出せない場合は、代わりに AWS KMS がそこにある鍵を呼び出せます: [外部キーストア](9)。KMIPKit は、どのクラウドも呼び出しません。前後に実行するコマンドは[下](10)にあります。"
 
 #: docs/byok.md
 msgid "**The import itself has not been tried in any cloud.** The project has no account in them. What is tested is that each file opens with OpenSSL as each provider's documentation says it opens it, and gives the key back. Try yours first with a key that protects nothing."
-msgstr ""
+msgstr "**インポートそのものは、どのクラウドでも試していません。** このプロジェクトは、クラウドのアカウントを持っていません。テストしているのは、各ファイルを、各プロバイダーのドキュメントが説明する開き方で OpenSSL によって開け、元の鍵が得られることです。まず、何も保護していない鍵で試してください。"
 
 #: docs/byok.md
 msgid "Why it is made so, and which pages of each provider it was read from: [decision 0061](1)."
-msgstr ""
+msgstr "このようにした理由と、各プロバイダーのどのページを参照したか: [決定記録 0061](1)。"
 
 #: docs/byok.md
 msgid "What each cloud takes"
-msgstr ""
+msgstr "各クラウドが受け付けるもの"
 
 #: docs/byok.md
 msgid "You choose the cloud; the kind of key decides how it is wrapped, and you have to tell the cloud the same thing:"
-msgstr ""
+msgstr "クラウドを選びます。ラップの方法は鍵の種類で決まり、クラウドにも同じものを指定しなければなりません。"
 
 #: docs/byok.md
 msgid "Key in the KMS"
-msgstr ""
+msgstr "KMS の鍵"
 
 #: docs/byok.md
 msgid "AWS KMS"
-msgstr ""
+msgstr "AWS KMS"
 
 #: docs/byok.md
 msgid "Azure Key Vault"
-msgstr ""
+msgstr "Azure Key Vault"
 
 #: docs/byok.md
 msgid "Google Cloud KMS"
-msgstr ""
+msgstr "Google Cloud KMS"
 
 #: docs/byok.md
 msgid "AES"
-msgstr ""
+msgstr "AES"
 
 #: docs/byok.md
 msgid "256 bits. `RSAES_OAEP_SHA_256`"
-msgstr ""
+msgstr "256 ビット。`RSAES_OAEP_SHA_256`"
 
 #: docs/byok.md
 msgid "128, 192 or 256 bits, only in a Managed HSM"
-msgstr ""
+msgstr "128、192、256 ビット。Managed HSM だけ"
 
 #: docs/byok.md
 msgid "128 or 256 bits. `rsa-oaep-3072-sha256`"
-msgstr ""
+msgstr "128 または 256 ビット。`rsa-oaep-3072-sha256`"
 
 #: docs/byok.md
 msgid "HMAC"
-msgstr ""
+msgstr "HMAC"
 
 #: docs/byok.md
 msgid "SHA-224 to SHA-512, from the length of the hash to 1024 bits. `RSAES_OAEP_SHA_256`"
-msgstr ""
+msgstr "SHA-224 から SHA-512、ハッシュの長さから 1024 ビットまで。`RSAES_OAEP_SHA_256`"
 
 #: docs/byok.md
 msgid "SHA-1 to SHA-512, exactly as long as the hash. `rsa-oaep-3072-sha256`"
-msgstr ""
+msgstr "SHA-1 から SHA-512、ハッシュとちょうど同じ長さ。`rsa-oaep-3072-sha256`"
 
 #: docs/byok.md
 msgid "RSA private key, 2048, 3072 or 4096 bits"
-msgstr ""
+msgstr "RSA の秘密鍵、2048、3072、4096 ビット"
 
 #: docs/byok.md
 msgid "EC private key"
-msgstr ""
+msgstr "EC の秘密鍵"
 
 #: docs/byok.md
 msgid "P-256, P-384, P-521, secp256k1. `RSA_AES_KEY_WRAP_SHA_256`"
-msgstr ""
+msgstr "P-256、P-384、P-521、secp256k1。`RSA_AES_KEY_WRAP_SHA_256`"
 
 #: docs/byok.md
 msgid "P-256, P-384, P-521, secp256k1"
-msgstr ""
+msgstr "P-256、P-384、P-521、secp256k1"
 
 #: docs/byok.md
 msgid "P-256, P-384, secp256k1. `rsa-oaep-3072-sha256-aes-256`"
-msgstr ""
+msgstr "P-256、P-384、secp256k1。`rsa-oaep-3072-sha256-aes-256`"
 
 #: docs/byok.md
 msgid "Ed25519 private key"
-msgstr ""
+msgstr "Ed25519 の秘密鍵"
 
 #: docs/byok.md
 msgid "Its public key to wrap with"
-msgstr ""
+msgstr "ラップに使うクラウドの公開鍵"
 
 #: docs/byok.md
 msgid "RSA 2048, 3072 or 4096"
-msgstr ""
+msgstr "RSA 2048、3072、4096"
 
 #: docs/byok.md
 msgid "RSA 3072 or 4096 (`-4096-` in the names above)"
-msgstr ""
+msgstr "RSA 3072 または 4096（上の名前では `-4096-`）"
 
 #: docs/byok.md
 msgid "Azure has one way for all of them, and takes no name for it. Any other key is refused after asking the KMS what it is, and before anything is made there."
-msgstr ""
+msgstr "Azure は、すべてに 1 つの方法を使い、その名前の指定を受け付けません。ほかの鍵は、それが何かを KMS に問い合わせた後、KMS で何かを作る前に拒否されます。"
 
 #: docs/byok.md
 msgid "There are two ways of wrapping:"
-msgstr ""
+msgstr "ラップの方法は 2 つあります。"
 
 #: docs/byok.md
 msgid "**RSA-OAEP** encrypts the key itself with the public key of the cloud. A private key does not fit in it."
-msgstr ""
+msgstr "**RSA-OAEP** は、クラウドの公開鍵で鍵そのものを暗号化します。秘密鍵は、大きすぎて入りません。"
 
 #: docs/byok.md
 msgid "**RSA AES key wrap** (`CKM_RSA_AES_KEY_WRAP` in PKCS#11) makes an AES key that is used once, wraps it with RSA-OAEP, wraps your key with it (AES Key Wrap with Padding, RFC 5649), and puts one after the other."
-msgstr ""
+msgstr "**RSA AES key wrap**（PKCS#11 の `CKM_RSA_AES_KEY_WRAP`）は、1 回だけ使う AES 鍵を作り、それを RSA-OAEP でラップし、自分の鍵をその AES 鍵でラップして（AES Key Wrap with Padding、RFC 5649）、2 つを順につなげます。"
 
 #: docs/byok.md
 msgid "The hash is SHA-256, also in the mask. For Azure it is **SHA-1**, because its specification says so and offers no other. SHA-1 is broken for signatures, and not known to be weak inside OAEP."
-msgstr ""
+msgstr "ハッシュは、マスクも含めて SHA-256 です。Azure では **SHA-1** になります。仕様がそう定めていて、ほかの選択肢がないためです。SHA-1 は、署名では破られていますが、OAEP の中で弱いとは知られていません。"
 
 #: docs/byok.md
 msgid "For a private key the wrapping algorithm is `RSA_AES_KEY_WRAP_SHA_256`. The regions of China do not have it."
-msgstr ""
+msgstr "秘密鍵では、ラップのアルゴリズムは `RSA_AES_KEY_WRAP_SHA_256` です。中国のリージョンでは使えません。"
 
 #: docs/byok.md
 msgid "Azure Key Vault and Managed HSM"
-msgstr ""
+msgstr "Azure Key Vault と Managed HSM"
 
 #: docs/byok.md
 msgid "`--kek-id` is that `kid`, with its version: Azure finds the KEK with it. For an EC key add `--kty EC --curve P-256` to the import. For a Managed HSM every command takes `--hsm-name` in place of `--vault-name`; an AES key also `--kty oct`. A vault needs the Premium tier."
-msgstr ""
+msgstr "`--kek-id` は、バージョンを含むその `kid` です。Azure は、これで KEK を見つけます。EC 鍵では、インポートに `--kty EC --curve P-256` を追加します。Managed HSM では、どのコマンドも `--vault-name` の代わりに `--hsm-name` を使い、AES 鍵では `--kty oct` も指定します。コンテナーには Premium レベルが必要です。"
 
 #: docs/byok.md
 msgid "Azure's pages say that this import is \"available only for supported HSMs\", and list their vendors. The file has the format they publish, and says in `generator` that KMIPKit made it. Whether Azure refuses it for that has not been tried."
-msgstr ""
+msgstr "Azure のページによれば、このインポートは \"available only for supported HSMs\"（対応する HSM だけで利用可能）で、そのベンダーの一覧があります。ファイルは、公開されている形式で、`generator` に KMIPKit が作ったことを示します。Azure がそれを理由に拒否するかどうかは、試していません。"
 
 #: docs/byok.md
 msgid "For a private key the import method is `rsa-oaep-3072-sha256-aes-256`, and `--algorithm` that of the key. After importing a symmetric key, make it the primary version with `gcloud kms keys set-primary-version`."
-msgstr ""
+msgstr "秘密鍵では、インポートの方法は `rsa-oaep-3072-sha256-aes-256` で、`--algorithm` は鍵のものです。共通鍵をインポートした後は、`gcloud kms keys set-primary-version` でプライマリバージョンにします。"
 
 #: docs/byok.md
 msgid "What happens in the KMS"
-msgstr ""
+msgstr "KMS で起こること"
 
 #: docs/byok.md
 msgid "*Get Attributes*: what the key is. If the cloud does not import it, it ends here."
-msgstr ""
+msgstr "*Get Attributes*: 鍵が何か。クラウドがインポートできないものなら、ここで終わります。"
 
 #: docs/byok.md
 msgid "*Register* of the public key of the cloud, to wrap with it, and *Activate*."
-msgstr ""
+msgstr "ラップに使うクラウドの公開鍵の *Register* と、*Activate*。"
 
 #: docs/byok.md
 msgid "For RSA AES key wrap, *Create* of an AES key of 256 bits that can only leave wrapped (*Sensitive*), and *Activate*. A KMS that makes its keys *Active* may refuse this one: with the reason *Wrong Key Lifecycle State*, as KMIP has it, that is no obstacle; with any other the function stops there, says so, and takes away what it made. Cosmian KMS 5.30.0 leaves the keys it makes *Pre-Active*."
-msgstr ""
+msgstr "RSA AES key wrap では、ラップしなければ取り出せない（*Sensitive*）256 ビットの AES 鍵の *Create* と、*Activate*。作った鍵を *Active* にする KMS は、この *Activate* を拒否することがあります。KMIP が定める理由 *Wrong Key Lifecycle State* であれば、問題にはなりません。ほかの理由なら、関数はそこで停止し、そのことを示し、作ったものを取り除きます。Cosmian KMS 5.30.0 は、作った鍵を *Pre-Active* のままにします。"
 
 #: docs/byok.md
 msgid "One *Get* of your key wrapped, or two: the AES key wrapped by the public key, and your key by the AES key."
-msgstr ""
+msgstr "ラップされた自分の鍵の *Get* が 1 回、または 2 回: 公開鍵でラップされた AES 鍵と、AES 鍵でラップされた自分の鍵。"
 
 #: docs/byok.md
 msgid "*Revoke* and *Destroy* of what was made, **also after an error**."
-msgstr ""
+msgstr "作ったものの *Revoke* と *Destroy*。**エラーの後でも行います**。"
 
 #: docs/byok.md
 msgid "Your key is not changed. The other two are named `kmipkit-byok-` and a random number, so that they can be found if the program is killed halfway."
-msgstr ""
+msgstr "自分の鍵は変更されません。ほかの 2 つの名前は `kmipkit-byok-` と乱数なので、プログラムが途中で強制終了されても見つけられます。"
 
 #: docs/byok.md
 msgid "What the KMS has to support"
-msgstr ""
+msgstr "KMS が対応しなければならないもの"
 
 #: docs/byok.md
 msgid "*Get* with a *Key Wrapping Specification*: *Encrypt*, *No Encoding*, with an RSA public key and RSA-OAEP. For RSA AES key wrap, also with an AES key and `AESKeyWrapPadding`, and private keys in PKCS#8."
-msgstr ""
+msgstr "*Key Wrapping Specification* を指定した *Get*: *Encrypt*、*No Encoding*、RSA の公開鍵、RSA-OAEP。RSA AES key wrap では、AES 鍵と `AESKeyWrapPadding`、および PKCS#8 の秘密鍵にも対応すること。"
 
 #: docs/byok.md
 msgid "*Register* of a public key in X.509, with *Wrap Key* as its usage."
-msgstr ""
+msgstr "用途が *Wrap Key* の、X.509 の公開鍵の *Register*。"
 
 #: docs/byok.md
 msgid "That your user may register, create, activate, revoke and destroy keys."
-msgstr ""
+msgstr "自分のユーザーが、鍵の登録、作成、アクティブ化、失効、破棄を許可されていること。"
 
 #: docs/byok.md
 msgid "**Of your key: that it is *Extractable*.** One made with *Extractable* false cannot be taken anywhere, wrapped or not, and that cannot be changed later: make another. *Sensitive* is no obstacle in KMIP, which only asks that it leaves wrapped."
-msgstr ""
+msgstr "**自分の鍵については、*Extractable* であること。** *Extractable* を false にして作った鍵は、ラップしてもしなくても、どこにも持ち出せず、後から変更することもできません。別の鍵を作ってください。*Sensitive* は、KMIP では妨げになりません。ラップして取り出すことを求めるだけです。"
 
 #: docs/byok.md
 msgid "Of the servers with [a report](1). This function was run on Cosmian KMS and Utimaco ESKM; of PQCToday, it is read from what it answered there:"
-msgstr ""
+msgstr "[レポート](1)のあるサーバーについてです。この機能は、Cosmian KMS と Utimaco ESKM で実行しました。PQCToday については、レポートでの応答から判断したものです。"
 
 #: docs/byok.md
 msgid "Able?"
-msgstr ""
+msgstr "できるか"
 
 #: docs/byok.md
 msgid "**Yes**, tried on 2026-12-23 for the three clouds with registered keys of AES, HMAC, RSA, P-256, P-384, P-521, secp256k1 and Ed25519, and for AWS with pairs the server made. Each file was opened here with the private key of the \"cloud\" and had the same key. It refuses a *Deactivated* key (*Permission Denied*)."
-msgstr ""
+msgstr "**できる**。2026-12-23 に、3 つのクラウド向けに、登録した AES、HMAC、RSA、P-256、P-384、P-521、secp256k1、Ed25519 の鍵で試し、AWS 向けにはサーバーが作った鍵ペアでも試しました。各ファイルを、「クラウド」の秘密鍵を使って手元で開き、同じ鍵が得られました。*Deactivated* の鍵は拒否します（*Permission Denied*）。"
 
 #: docs/byok.md
 msgid "**No**, tried on 2026-12-23 for the three clouds with AES, P-256 and RSA keys: it refuses to wrap with an RSA public key (*Cryptographic Failure*, `CRYPTO`). Over KMIP 3.0 it also refuses *Deactivate*, so what was made to wrap stays there: the error names it, and over KMIP 2.1 `kmipkit key revoke` and `kmipkit key destroy` remove it."
-msgstr ""
+msgstr "**できない**。2026-12-23 に、3 つのクラウド向けに、AES、P-256、RSA の鍵で試しました。RSA の公開鍵によるラップを拒否します（*Cryptographic Failure*、`CRYPTO`）。KMIP 3.0 では *Deactivate* も拒否するので、ラップのために作ったものがそこに残ります。エラーがその名前を示し、KMIP 2.1 での `kmipkit key revoke` と `kmipkit key destroy` で取り除けます。"
 
 #: docs/byok.md
 msgid "PQCToday KMIP 0.17.0"
-msgstr ""
+msgstr "PQCToday KMIP 0.17.0"
 
 #: docs/byok.md
 msgid "**No**: it refuses to wrap with an RSA public key."
-msgstr ""
+msgstr "**できない**: RSA の公開鍵によるラップを拒否します。"
 
 #: docs/byok.md
 msgid "**The KMS does not wrap with an RSA public key.** The error says so. There is no fallback, because every other way has the key, or one that opens it, in clear in this program."
-msgstr ""
+msgstr "**KMS が、RSA の公開鍵でラップできない。** エラーがそのことを示します。代替の手段はありません。ほかの方法では、どれも、鍵か、鍵を開けるものが、このプログラムの中で平文になるためです。"
 
 #: docs/byok.md
 msgid "Ask the maker of the KMS for its own tool for that cloud. Or use the cloud's service for external keys ([AWS XKS](1), Google EKM), where the key does not leave the KMS."
-msgstr ""
+msgstr "KMS の開発元に、そのクラウドのための専用のツールを求めてください。または、鍵が KMS から出ない、クラウドの外部鍵のサービス（[AWS XKS](1)、Google EKM）を使ってください。"
 
 #: docs/byok.md
 msgid "**The key is not *Extractable*.**"
-msgstr ""
+msgstr "**鍵が *Extractable* でない。**"
 
 #: docs/byok.md
 msgid "Make a new key that is, and use it for the cloud."
-msgstr ""
+msgstr "*Extractable* である新しい鍵を作り、クラウドにはそれを使ってください。"
 
 #: docs/byok.md
 msgid "ML-DSA and ML-KEM keys. AWS and Azure import none; Google does it in another way (HPKE)."
-msgstr ""
+msgstr "ML-DSA と ML-KEM の鍵。AWS と Azure はどれもインポートできず、Google は別の方法（HPKE）で行います。"
 
 #: docs/byok.md
 msgid "Google's own procedure."
-msgstr ""
+msgstr "Google 独自の手順。"
 
 #: docs/byok.md
 msgid "Google and P-521; Azure and HMAC or Ed25519; AWS and AES of 128 bits."
-msgstr ""
+msgstr "Google の P-521、Azure の HMAC と Ed25519、AWS の 128 ビットの AES。"
 
 #: docs/byok.md
 msgid "The cloud does not import them, whoever wraps them."
-msgstr ""
+msgstr "誰がラップしても、そのクラウドはインポートできません。"
 
 #: docs/byok.md
 msgid "Other algorithms of AWS and Google, such as those with SHA-1."
-msgstr ""
+msgstr "SHA-1 を使うものなど、AWS と Google のほかのアルゴリズム。"
 
 #: docs/byok.md
 msgid "Ask the cloud for those of the table: it is chosen there."
-msgstr ""
+msgstr "表のアルゴリズムを、クラウドに対して指定してください。選ぶのはクラウド側です。"
 
 #: docs/byok.md
 msgid "Asynchronous calls, but in Node.js, where it gives a promise."
-msgstr ""
+msgstr "非同期の呼び出し。ただし Node.js は、Promise を返すので除きます。"
 
 #: docs/byok.md
 msgid "It is done once for each key: call it from a thread."
-msgstr ""
+msgstr "鍵ごとに 1 回だけ行うものです。スレッドから呼び出してください。"
 
 #: docs/byok.md
 msgid "Keeping both copies the same. A key rotated in the KMS is not rotated in the cloud, and one destroyed in the KMS is still in the cloud."
-msgstr ""
+msgstr "両方のコピーを同じに保つこと。KMS でローテーションした鍵は、クラウドではローテーションされません。KMS で破棄した鍵は、クラウドにはまだあります。"
 
 #: docs/byok.md
 msgid "Import each new version, and delete the old one in the cloud."
-msgstr ""
+msgstr "新しいバージョンをそのたびにインポートし、古いものをクラウドで削除してください。"
 
 #: docs/byok.md
 msgid "The kind, the length or the curve is not one of [the table](1). Nothing was made."
-msgstr ""
+msgstr "種類、長さ、曲線が、[表](1)にあるものではない。何も作られていません。"
 
 #: docs/byok.md
 msgid "The file is not the public key of that cloud. That of AWS is in base64 inside JSON, and is decoded first."
-msgstr ""
+msgstr "ファイルが、そのクラウドの公開鍵ではない。AWS のものは JSON の中に base64 で入っているので、先にデコードします。"
 
 #: docs/byok.md
 msgid "The KMS's error, and `(while wrapping ...)`"
-msgstr ""
+msgstr "KMS のエラーと、`(while wrapping ...)`"
 
 #: docs/byok.md
 msgid "The step that failed. The hint says what the KMS lacks."
-msgstr ""
+msgstr "失敗した手順。KMS に何が足りないかを、ヒントが示します。"
 
 #: docs/byok.md
 msgid "The KMS did not heed the wrapping. The key was erased from memory and not given to you, but **it travelled in clear inside TLS**: decide whether it is still good."
-msgstr ""
+msgstr "KMS が、ラップの指定に従わなかった。鍵はメモリから消去され、渡されていませんが、**TLS の中を平文で通りました**。まだ使ってよい鍵かどうかを判断してください。"
 
 #: docs/byok.md
 msgid "What was made could not be destroyed. Destroy the objects it names."
-msgstr ""
+msgstr "作ったものを破棄できなかった。示されているオブジェクトを破棄してください。"
 
 #: docs/tape.md
 msgid "The keys of tapes"
-msgstr ""
+msgstr "テープの鍵"
 
 #: docs/tape.md
 msgid "From 1.6.0 on. An encrypted tape says which key it was written with in a few bytes of its own format, its *Key Associated Data* (KAD). KMIP has a profile for the program that makes those keys and finds them again, the *Tape Library Client* (KMIP Profiles, section 5.12, the same in KMIP 2.0, 2.1 and 3.0). Each key has to have the first of these attributes, and should have the second. KMIPKit writes both:"
-msgstr ""
+msgstr "1.6.0 以降。暗号化されたテープは、どの鍵で書かれたかを、その形式の中の数バイト、*Key Associated Data*（KAD）で示します。KMIP には、それらの鍵を作り、再び見つけるプログラムのためのプロファイル *Tape Library Client* があります（KMIP Profiles の 5.12 節、KMIP 2.0、2.1、3.0 で同じ）。各鍵には、次の属性のうち 1 つ目がなければならず、2 つ目もあるべきです。KMIPKit は両方を書きます。"
 
 #: docs/tape.md
 msgid "Attribute of the key"
-msgstr ""
+msgstr "鍵の属性"
 
 #: docs/tape.md
 msgid "What it is for"
-msgstr ""
+msgstr "何のためのものか"
 
 #: docs/tape.md
 msgid "*Alternative Name*, of the type *Uninterpreted Text String*"
-msgstr ""
+msgstr "種類が *Uninterpreted Text String* の *Alternative Name*"
 
 #: docs/tape.md
 msgid "The barcode of the cartridge, as a person reads it"
-msgstr ""
+msgstr "人が読むとおりの、カートリッジのバーコード"
 
 #: docs/tape.md
 msgid "The people who administer the KMS: which keys are of the cartridge that was lost"
-msgstr ""
+msgstr "KMS を管理する人: どの鍵が、紛失したカートリッジのものか"
 
 #: docs/tape.md
 msgid "*Application Specific Information*"
-msgstr ""
+msgstr "*Application Specific Information*"
 
 #: docs/tape.md
 msgid "A namespace, such as `LIBRARY-LTO6`, and the **key identifier**: the KAD as a text"
-msgstr ""
+msgstr "`LIBRARY-LTO6` のような名前空間と、**鍵識別子**: テキストにした KAD"
 
 #: docs/tape.md
 msgid "The program: which key is of the tape in the drive"
-msgstr ""
+msgstr "プログラム: どの鍵が、ドライブにあるテープのものか"
 
 #: docs/tape.md
 msgid "There are three functions. None asks the KMS: they give attributes, which the program adds to the *Create* (or the *Register*) and to the *Locate* that it sends."
-msgstr ""
+msgstr "関数は 3 つあります。KMS に問い合わせるものはなく、属性を返します。プログラムは、それを自身が送信する *Create*（または *Register*）と *Locate* に加えます。"
 
 #: docs/tape.md
 msgid "The key identifier"
-msgstr ""
+msgstr "鍵識別子"
 
 #: docs/tape.md
 msgid "To create the key"
-msgstr ""
+msgstr "鍵を作成するため"
 
 #: docs/tape.md
 msgid "To locate it"
-msgstr ""
+msgstr "鍵を検索するため"
 
 #: docs/tape.md
 msgid "KMIPKit does not speak to the tape drive. Your program writes the KAD on the tape and reads it back."
-msgstr ""
+msgstr "KMIPKit は、テープドライブとは通信しません。テープへの KAD の書き込みと読み取りは、自分のプログラムが行います。"
 
 #: docs/tape.md
 msgid "The KAD has two fields, one that the drive authenticates and one that it does not. The identifier is each byte as two hexadecimal digits in upper case, first those of the unauthenticated KAD and then those of the authenticated one:"
-msgstr ""
+msgstr "KAD には、ドライブが認証するフィールドと、認証しないフィールドの 2 つがあります。識別子は、各バイトを 2 桁の大文字の 16 進数にしたもので、認証されない KAD のバイトが先、認証される KAD のバイトが後になります。"
 
 #: docs/tape.md
 msgid "Unauthenticated KAD"
-msgstr ""
+msgstr "認証されない KAD"
 
 #: docs/tape.md
 msgid "Authenticated KAD"
-msgstr ""
+msgstr "認証される KAD"
 
 #: docs/tape.md
 msgid "Key identifier"
-msgstr ""
+msgstr "鍵識別子"
 
 #: docs/tape.md
 msgid "**Give each field with the length it has on the tape**, not filled with zeros up to its maximum: those are other bytes, so another identifier, and the key is not found."
-msgstr ""
+msgstr "**各フィールドは、テープ上での長さのまま指定してください。** 最大の長さまでゼロで埋めないでください。それは別のバイト列なので、別の識別子になり、鍵は見つかりません。"
 
 #: docs/tape.md
 msgid "One of the two can be empty."
-msgstr ""
+msgstr "2 つのうち 1 つは空でもかまいません。"
 
 #: docs/tape.md
 msgid "The same bytes in the other field give the same identifier if the other is empty. Which field they are in is not in the text."
-msgstr ""
+msgstr "一方が空なら、同じバイト列をどちらのフィールドに入れても、同じ識別子になります。どちらのフィールドにあるかは、テキストには表れません。"
 
 #: docs/tape.md
 msgid "The formats"
-msgstr ""
+msgstr "形式"
 
 #: docs/tape.md
 msgid "Namespace"
-msgstr ""
+msgstr "名前空間"
 
 #: docs/tape.md
 msgid "LTO-4"
-msgstr ""
+msgstr "LTO-4"
 
 #: docs/tape.md
 msgid "32 bytes at most"
-msgstr ""
+msgstr "最大 32 バイト"
 
 #: docs/tape.md
 msgid "12 bytes at most"
-msgstr ""
+msgstr "最大 12 バイト"
 
 #: docs/tape.md
 msgid "LTO-5"
-msgstr ""
+msgstr "LTO-5"
 
 #: docs/tape.md
 msgid "60 bytes at most"
-msgstr ""
+msgstr "最大 60 バイト"
 
 #: docs/tape.md
 msgid "LTO-6"
-msgstr ""
+msgstr "LTO-6"
 
 #: docs/tape.md
 msgid "LTO-7"
-msgstr ""
+msgstr "LTO-7"
 
 #: docs/tape.md
 msgid "the profile gives no limit"
-msgstr ""
+msgstr "プロファイルに制限の定めなし"
 
 #: docs/tape.md
 msgid "Any other, or any LTO"
-msgstr ""
+msgstr "そのほか、または任意の LTO"
 
 #: docs/tape.md
 msgid "KMIPKit checks the limits that the profile gives, and only those. In the last two **what the drive takes is for the program to know**. Look for a key in the namespace it was made in. In another one it is not found, and that is no error."
-msgstr ""
+msgstr "KMIPKit は、プロファイルが定める制限だけを検査します。最後の 2 つでは、**ドライブが何を受け付けるかは、プログラムが把握しておくことです**。鍵は、作ったときの名前空間で検索してください。別の名前空間では見つからず、エラーにもなりません。"
 
 #: docs/tape.md
 msgid "Before anything is sent, and as each language says that an argument is wrong:"
-msgstr ""
+msgstr "何かを送信する前に、引数の誤りを示す各言語の方法で、次のものを拒否します。"
 
 #: docs/tape.md
 msgid "a KAD longer than its format allows;"
-msgstr ""
+msgstr "形式が許すより長い KAD"
 
 #: docs/tape.md
 msgid "two empty KADs, which identify nothing;"
-msgstr ""
+msgstr "何も識別しない、両方とも空の KAD"
 
 #: docs/tape.md
 msgid "an empty barcode."
-msgstr ""
+msgstr "空のバーコード"
 
 #: docs/tape.md
 msgid "What is left to the program"
-msgstr ""
+msgstr "プログラムに任されていること"
 
 #: docs/tape.md
 msgid "**A KAD that is not repeated.** The profile asks that an identifier be unique in its namespace. If two keys have the same, *Locate* gives both and nothing says which one is of the tape: take more than one as an error."
-msgstr ""
+msgstr "**繰り返されない KAD。** プロファイルは、識別子が名前空間の中で一意であることを求めています。2 つの鍵の識別子が同じだと、*Locate* は両方を返し、どちらがそのテープのものかを示すものは何もありません。複数見つかった場合は、エラーとして扱ってください。"
 
 #: docs/tape.md
 msgid "**The attributes from the beginning.** The barcode has to be in the key the first time that it encrypts, so give both when you create it. The algorithm (AES, 256 bits), the usage and a *Name*, if you want one, are yours to add."
-msgstr ""
+msgstr "**最初からの属性。** バーコードは、鍵が初めて暗号化に使われるときには、すでに鍵になければなりません。そのため、作成するときに両方を指定してください。アルゴリズム（AES、256 ビット）、用途、必要なら *Name* は、自分で追加します。"
 
 #: docs/tape.md
 msgid "**Never look for a key by its barcode.** The profile forbids it: a cartridge that is written again has the same barcode and another key."
-msgstr ""
+msgstr "**バーコードで鍵を検索することは、決してしないでください。** プロファイルが禁じています。書き直されたカートリッジは、バーコードが同じで、鍵は別です。"
 
 #: docs/tape.md
 msgid "**Do not *Re-key* the key of a tape.** The new key takes the attributes of the old one, which keeps them too, and *Locate* finds both. What is written again has a new KAD, and so a new key, made with *Create*."
-msgstr ""
+msgstr "**テープの鍵を *Re-key* しないでください。** 新しい鍵は古い鍵の属性を引き継ぎ、古い鍵にも属性が残るので、*Locate* は両方を見つけます。書き直すものには新しい KAD が付き、したがって、*Create* で作る新しい鍵を使います。"
 
 #: docs/tape.md
 msgid "**An attribute of a vendor with the barcode** (`x-Barcode`), which the profile allows, is not written: the *Alternative Name* has it."
-msgstr ""
+msgstr "**バーコードを入れたベンダー属性**（`x-Barcode`）は、プロファイルが許可していますが、書きません。*Alternative Name* にあるためです。"
 
 #: docs/tape.md
 msgid "[Crypto-agility](1) writes its mark in another *Application Specific Information* of the key, with a namespace of its own. KMIP lets a key have several, but not every KMS does ([what each one does](2)): with one that does not, put the mark in another place."
-msgstr ""
+msgstr "[クリプトアジリティ](1)は、鍵の別の *Application Specific Information* に、独自の名前空間でマークを書きます。KMIP では 1 つの鍵に複数を付けられますが、すべての KMS ができるわけではありません（[それぞれの動作](2)）。できない KMS では、マークを別の場所に書いてください。"
 
 #: docs/tape.md
 msgid "What the KMS has to do"
-msgstr ""
+msgstr "KMS が行わなければならないこと"
 
 #: docs/tape.md
 msgid "Keep the two attributes, and find a key by its *Application Specific Information*. The servers that the project has measured do both ([interop](1)). These functions have been tried with the test server of the repository and, the example of Rust, with Cosmian KMS 5.31.0: it keeps the two attributes and finds the key by the second."
-msgstr ""
+msgstr "2 つの属性を保持し、*Application Specific Information* で鍵を検索できること。プロジェクトが測定したサーバーは、どちらもできます（[interop](1)）。これらの関数は、リポジトリのテストサーバーで試しました。Rust のサンプルは Cosmian KMS 5.31.0 でも試しました。2 つの属性を保持し、2 つ目で鍵を見つけます。"
 
 #: docs/tape.md
 msgid "The profile"
-msgstr ""
+msgstr "プロファイル"
 
 #: docs/tape.md
 msgid "A program that gives the key of each tape these attributes, and connects with the [TLS settings of the profiles](1), does what the profile asks of a client. [The client profiles](2) says which tests show it."
-msgstr ""
+msgstr "各テープの鍵にこれらの属性を付け、[プロファイルの TLS 設定](1)で接続するプログラムは、プロファイルがクライアントに求めることを満たします。どのテストがそれを示すかは、[クライアントプロファイル](2)にあります。"
 
 #: docs/transfer.md
 msgid "Moving the keys of a KMIP server to another"
-msgstr ""
+msgstr "KMIP サーバーの鍵を別のサーバーに移す"
 
 #: docs/transfer.md
 msgid "From 1.3.0 on. For a change of vendor, a consolidation of two servers or a copy for disaster recovery: every key, secret, certificate and other object of one server (the *source*) is made in another (the *target*), with its attributes, its state and its links. The end is a report and the table of old and new identifiers that your applications need."
-msgstr ""
+msgstr "1.3.0 以降。ベンダーの変更、2 つのサーバーの統合、災害復旧のためのコピーに使います。1 つのサーバー（*移送元*）のすべての鍵、シークレット、証明書などのオブジェクトを、属性、状態、リンクとともに、別のサーバー（*移送先*）に作ります。最後に、レポートと、アプリケーションに必要な、古い識別子と新しい識別子の表が得られます。"
 
 #: docs/transfer.md
 msgid "The same in a program: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "同じことをプログラムで行うには: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。"
 
 #: docs/transfer.md
 msgid "**Of the real servers, it has been run on Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 only, and never from one to the other**: between two connections to each, and between each and the test server of the project ([what each server does](1)). Begin with a rehearsal, then move two or three keys that protect nothing (`--only`), and look at them in the target."
-msgstr ""
+msgstr "**実際のサーバーで実行したのは、Cosmian KMS 5.30.0 と Utimaco ESKM 8.54.9 だけで、一方から他方へ移したことは一度もありません。** それぞれへの 2 つの接続の間と、それぞれとプロジェクトのテストサーバーの間で実行しました（[各サーバーの動作](1)）。まずリハーサルを行い、次に、何も保護していない鍵を 2 つか 3 つ移し（`--only`）、移送先で確認してください。"
 
 #: docs/transfer.md
 msgid "It is **not** the [migration of crypto-agility](1), which moves *data* from an old key to a new one, under a policy and in one server. Here the keys move, and the data stays as it is."
-msgstr ""
+msgstr "これは、[クリプトアジリティの移行](1)**ではありません**。そちらは、ポリシーに従い、1 つのサーバーの中で、*データ* を古い鍵から新しい鍵に移します。ここでは鍵が移り、データはそのままです。"
 
 #: docs/transfer.md
 msgid "Why it is made so: [decision 0062](1)."
-msgstr ""
+msgstr "このようにした理由: [決定記録 0062](1)。"
 
 #: docs/transfer.md
 msgid "For each object of the source that your user can see:"
-msgstr ""
+msgstr "移送元のオブジェクトのうち、自分のユーザーに見えるそれぞれについて、次のことを行います。"
 
 #: docs/transfer.md
 msgid "*Get Attributes*: what it is. What cannot be moved is told, and the rest goes on."
-msgstr ""
+msgstr "*Get Attributes*: それが何か。移せないものは報告され、残りは続行します。"
 
 #: docs/transfer.md
 msgid "It looks in the journal, and then in the target, for whether it was moved already."
-msgstr ""
+msgstr "すでに移したかどうかを、ジャーナルで、次に移送先で調べます。"
 
 #: docs/transfer.md
 msgid "*Export* or *Get*: its material, [wrapped](1)."
-msgstr ""
+msgstr "*Export* または *Get*: [ラップされた](1)鍵マテリアル。"
 
 #: docs/transfer.md
 msgid "*Import* or *Register* in the target, and what is missing after it: attributes, *Activate*, *Revoke* or *Deactivate*."
-msgstr ""
+msgstr "移送先での *Import* または *Register* と、その後に足りないもの: 属性、*Activate*、*Revoke* または *Deactivate*。"
 
 #: docs/transfer.md
 msgid "*Get Attributes* in the target: both servers are compared."
-msgstr ""
+msgstr "移送先での *Get Attributes*: 両方のサーバーを比べます。"
 
 #: docs/transfer.md
 msgid "At the end, the links between objects (public and private key, certificate, replaced and replacement, wrapping key...) are written with the new identifiers. In the source, everything it does only reads. One thing the source changes by itself: *Get*, asked of a source without *Export* and in a rehearsal too, makes the *Fresh* of a key false, as any *Get* does. A key that was not *Fresh* in the source is made so in the target."
-msgstr ""
+msgstr "最後に、オブジェクト間のリンク（公開鍵と秘密鍵、証明書、置き換えられたものと置き換えたもの、ラッピング鍵など）を、新しい識別子で書きます。移送元に対しては、読み取りしか行いません。ただし、移送元が自身で変えるものが 1 つあります。*Get* は、ほかの *Get* と同じく、鍵の *Fresh* を false にします。*Export* のない移送元では *Get* を使い、リハーサルでも同じです。移送元で *Fresh* でなかった鍵は、移送先でもそのようになります。"
 
 #: docs/transfer.md
 msgid "The two ways"
-msgstr ""
+msgstr "2 つの方法"
 
 #: docs/transfer.md
 msgid "It asks the target what it can do, and uses *Import* if it has it. `--register-only` (`register_only`) makes it use *Register* anyway, for [a server whose *Import* does less than it says](1)."
-msgstr ""
+msgstr "移送先に何ができるかを問い合わせ、*Import* があればそれを使います。[*Import* が、示しているより少ないことしか行わないサーバー](1)のために、`--register-only`（`register_only`）で、それでも *Register* を使わせることができます。"
 
 #: docs/transfer.md
 msgid "Identifier"
-msgstr ""
+msgstr "識別子"
 
 #: docs/transfer.md
 msgid "The same, unless another object of the target has it"
-msgstr ""
+msgstr "同じ。ただし、移送先の別のオブジェクトが使っている場合を除く"
 
 #: docs/transfer.md
 msgid "A new one. In KMIP 3.0 the same, if it is a UUID and is free"
-msgstr ""
+msgstr "新しいもの。KMIP 3.0 では、UUID で、使われていなければ同じ"
 
 #: docs/transfer.md
 msgid "The same, reached with *Activate*, *Revoke* or *Deactivate*"
-msgstr ""
+msgstr "同じ。*Activate*、*Revoke*、*Deactivate* でその状態にする"
 
 #: docs/transfer.md
 msgid "When it was made"
-msgstr ""
+msgstr "作られた日時"
 
 #: docs/transfer.md
 msgid "*Initial Date* is that of the run. The old one is written in *Original Creation Date*"
-msgstr ""
+msgstr "*Initial Date* は、実行した日時になる。古いものは *Original Creation Date* に書く"
 
 #: docs/transfer.md
 msgid "When it was deactivated or compromised"
-msgstr ""
+msgstr "非アクティブ化または危殆化した日時"
 
 #: docs/transfer.md
 msgid "That of the run. When the compromise happened (*Compromise Occurrence Date*) is kept"
-msgstr ""
+msgstr "実行した日時になる。危殆化が起こった日時（*Compromise Occurrence Date*）は保持される"
 
 #: docs/transfer.md
 msgid "Other attributes only a server sets: *Always Sensitive*, *Never Extractable*, *Revocation Reason*, *Rotate Generation*, counters"
-msgstr ""
+msgstr "サーバーだけが設定するほかの属性: *Always Sensitive*、*Never Extractable*、*Revocation Reason*、*Rotate Generation*、カウンター"
 
 #: docs/transfer.md
 msgid "The target's"
-msgstr ""
+msgstr "移送先のもの"
 
 #: docs/transfer.md
 msgid "*Usage Limits*"
-msgstr ""
+msgstr "*Usage Limits*"
 
 #: docs/transfer.md
 msgid "With its count"
-msgstr ""
+msgstr "カウントも含む"
 
 #: docs/transfer.md
 msgid "The count begins again at the total"
-msgstr ""
+msgstr "カウントは、合計から数え直しになる"
 
 #: docs/transfer.md
 msgid "A key that comes wrapped"
-msgstr ""
+msgstr "ラップされて届く鍵"
 
 #: docs/transfer.md
 msgid "The target unwraps it and stores the key"
-msgstr ""
+msgstr "移送先がアンラップし、鍵を保管する"
 
 #: docs/transfer.md
 msgid "**The target stores it wrapped**, and needs the wrapping key to use it"
-msgstr ""
+msgstr "**移送先は、ラップされたまま保管し**、使うにはラッピング鍵が必要になる"
 
 #: docs/transfer.md
 msgid "That is what KMIP says. What a server does is in the report: after each object, all that the source says and the target does not is under `lost`."
-msgstr ""
+msgstr "これは、KMIP が定めていることです。サーバーが実際に何をしたかは、レポートにあります。各オブジェクトの後で、移送元が示し、移送先が示さないものは、すべて `lost` に入ります。"
 
 #: docs/transfer.md
 msgid "The key that wraps the others"
-msgstr ""
+msgstr "ほかの鍵をラップする鍵"
 
 #: docs/transfer.md
 msgid "No key has to be in clear between the two servers if both have the same AES key to wrap with: the source wraps each object with it (AES Key Wrap with Padding, RFC 5649) and the target unwraps it."
-msgstr ""
+msgstr "ラップのための同じ AES 鍵が両方のサーバーにあれば、サーバーの間で鍵が平文になる必要はありません。移送元が各オブジェクトをそれでラップし（AES Key Wrap with Padding、RFC 5649）、移送先がアンラップします。"
 
 #: docs/transfer.md
 msgid "In the source"
-msgstr ""
+msgstr "移送元で"
 
 #: docs/transfer.md
 msgid "In the target"
-msgstr ""
+msgstr "移送先で"
 
 #: docs/transfer.md
 msgid "*Get* or *Export* with a *Key Wrapping Specification*"
-msgstr ""
+msgstr "*Key Wrapping Specification* を指定した *Get* または *Export*"
 
 #: docs/transfer.md
 msgid "*Import* with *Key Wrap Type* *Not Wrapped*"
-msgstr ""
+msgstr "*Key Wrap Type* が *Not Wrapped* の *Import*"
 
 #: docs/transfer.md
 msgid "AES, of 256 bits if it wraps any so long, Active, for *Wrap Key*"
-msgstr ""
+msgstr "AES。256 ビットの鍵をラップするなら 256 ビット。Active、用途は *Wrap Key*"
 
 #: docs/transfer.md
 msgid "The same, Active, for *Unwrap Key*"
-msgstr ""
+msgstr "同じ鍵。Active、用途は *Unwrap Key*"
 
 #: docs/transfer.md
 msgid "Its *Cryptographic Parameters*"
-msgstr ""
+msgstr "その *Cryptographic Parameters*"
 
 #: docs/transfer.md
 msgid "*Block Cipher Mode* `AESKeyWrapPadding`: the server refuses what the key does not say"
-msgstr ""
+msgstr "*Block Cipher Mode* が `AESKeyWrapPadding`: サーバーは、鍵が示していないものを拒否する"
 
 #: docs/transfer.md
 msgid "To have the same key in both:"
-msgstr ""
+msgstr "両方に同じ鍵を置くには、次の方法があります。"
 
 #: docs/transfer.md
 msgid "**Without it being in clear anywhere**: the target makes an RSA key pair, its public key is registered in the source, the source wraps a new AES key with it, and the target imports it. The source has to wrap with RSA-OAEP. [The example of Rust](1) does all of it."
-msgstr ""
+msgstr "**どこでも平文にしない方法**: 移送先が RSA の鍵ペアを作り、その公開鍵を移送元に登録し、移送元がそれで新しい AES 鍵をラップし、移送先がそれをインポートします。移送元は、RSA-OAEP でラップできなければなりません。[Rust のサンプル](1)が、このすべてを行います。"
 
 #: docs/transfer.md
 msgid "With what the makers of both servers have for this: components, smart cards, a PKCS#11 wrapping."
-msgstr ""
+msgstr "両方のサーバーの開発元が、このために用意しているもの: コンポーネント、スマートカード、PKCS#11 によるラップ。"
 
 #: docs/transfer.md
 msgid "*Register* of the same 32 random bytes in both, from a machine you trust, erased afterwards. That key was in clear once, and whoever saw it can open what was wrapped with it."
-msgstr ""
+msgstr "信頼できるマシンから、同じ 32 バイトの乱数を両方に *Register* し、その後で消去します。その鍵は一度は平文になっていて、それを見た人は、その鍵でラップしたものを開けます。"
 
 #: docs/transfer.md
 msgid "Destroy it in both servers when you finish."
-msgstr ""
+msgstr "終わったら、両方のサーバーでその鍵を破棄してください。"
 
 #: docs/transfer.md
 msgid "**Without a wrapping key nothing secret is moved**, unless you say `--allow-clear-material` (`allow_clear_material`). Then the keys pass in clear through the memory of the program, inside TLS on each side. They are erased after use, and are never in the journal, the report, a log or an error. Use it on a machine you would trust with all of your keys. Certificates and public keys are not secret, and are always moved."
-msgstr ""
+msgstr "**ラッピング鍵がなければ、シークレットは何も移されません。** ただし、`--allow-clear-material`（`allow_clear_material`）を指定した場合は除きます。その場合、鍵は平文でプログラムのメモリを通り、どちらの側でも TLS の中を通ります。使用後に消去され、ジャーナル、レポート、ログ、エラーに現れることは決してありません。自分のすべての鍵を任せられるほど信頼できるマシンで使ってください。証明書と公開鍵はシークレットではないので、常に移されます。"
 
 #: docs/transfer.md
 msgid "**A source that answers with a key in clear when it was asked for it wrapped stops the run**, in a rehearsal too. That key is erased and is not sent, but it did travel in clear inside TLS, and the others would. What it stores wrapped with another key is asked for as it is stored; if the first comes in clear, the rest are asked for wrapped with the wrapping key, or, without one and with `--allow-clear-material`, in clear. A *Sensitive* key is never sent in clear, nor asked for in clear. One that it says is wrapped with another key, or in another way than it was asked, is not sent: the object is told as not moved."
-msgstr ""
+msgstr "**ラップを求めたのに鍵を平文で返す移送元があれば、リハーサルでも実行を停止します。** その鍵は消去され、送信されませんが、TLS の中を平文で通りました。続ければ、ほかの鍵もそうなります。別の鍵でラップされて保管されているものは、保管されているままの形で求めます。最初のものが平文で届いた場合、残りはラッピング鍵でのラップを求めます。ラッピング鍵がなく `--allow-clear-material` を指定している場合は、平文で求めます。*Sensitive* の鍵を平文で送信することも、平文で求めることも決してありません。移送元が、別の鍵で、または求めたのとは別の方法でラップされていると示す鍵は、送信されません。そのオブジェクトは、移されなかったと報告されます。"
 
 #: docs/transfer.md
 msgid "The rehearsal"
-msgstr ""
+msgstr "リハーサル"
 
 #: docs/transfer.md
 msgid "`--dry-run` asks both servers and writes nothing: neither has a new object nor attribute, and no journal is written. It asks for the material of what goes wrapped, so that a refusal is known. Of what would go in clear it does not, and says so. `--table` is not written."
-msgstr ""
+msgstr "`--dry-run` は、両方のサーバーに問い合わせるだけで、何も書き込みません。どちらにも新しいオブジェクトや属性はできず、ジャーナルも書かれません。ラップして移すものについては、拒否されるかどうかがわかるように、鍵マテリアルを求めます。平文で移すことになるものについては求めず、そのことを示します。`--table` は書かれません。"
 
 #: docs/transfer.md
 msgid "It cannot know whether the target will take each object: only making it tells that."
-msgstr ""
+msgstr "移送先が各オブジェクトを受け付けるかどうかは、わかりません。それは、実際に作ってみるまでわかりません。"
 
 #: docs/transfer.md
 msgid "Stopping and going on"
-msgstr ""
+msgstr "停止と再開"
 
 #: docs/transfer.md
 msgid "Stop it as you like, also with the machine: run the same command again. The journal is a text file with the identifiers of what was begun and what was ended, and no key. On Unix only its owner can read it."
-msgstr ""
+msgstr "いつでも停止でき、マシンごと停止してもかまいません。同じコマンドをもう一度実行してください。ジャーナルは、始めたものと終えたものの識別子を記録したテキストファイルで、鍵は含みません。Unix では、所有者だけが読み取れます。"
 
 #: docs/transfer.md
 msgid "What was ended is compared and **not changed**, since it may be in use. Only the links to objects that were moved later are added."
-msgstr ""
+msgstr "終えたものは、使用中かもしれないので、比べるだけで**変更しません**。後から移したオブジェクトへのリンクだけを追加します。"
 
 #: docs/transfer.md
 msgid "What was cut in the middle is looked for in the target, and finished."
-msgstr ""
+msgstr "途中で中断したものは、移送先で探し、完了させます。"
 
 #: docs/transfer.md
 msgid "What somebody destroyed in the target is not made again."
-msgstr ""
+msgstr "移送先で誰かが破棄したものは、作り直しません。"
 
 #: docs/transfer.md
 msgid "**Without the journal**, an object is known by its *Alternative Name*, `kmipkit-transfer:NAME:OLD-IDENTIFIER`, where NAME is the name you gave the source. Use always the same name for the same server. Two sources into one target take two names and two journals; one source into two targets, two journals. If the target keeps the name, an object of the journal that does not have it is told as not moved."
-msgstr ""
+msgstr "**ジャーナルがない場合**、オブジェクトは *Alternative Name* `kmipkit-transfer:NAME:OLD-IDENTIFIER` で判別します。NAME は、移送元に付けた名前です。同じサーバーには、常に同じ名前を使ってください。2 つの移送元から 1 つの移送先へは、2 つの名前と 2 つのジャーナルを使います。1 つの移送元から 2 つの移送先へは、2 つのジャーナルを使います。移送先が名前を保持する場合、ジャーナルにあってその名前がないオブジェクトは、移されなかったと報告されます。"
 
 #: docs/transfer.md
 msgid "If the target does not keep the *Alternative Name*, the journal is all there is: do not lose it. If it keeps it and does not search by it, it depends on what it answers:"
-msgstr ""
+msgstr "移送先が *Alternative Name* を保持しない場合、手がかりはジャーナルだけです。失わないでください。保持するものの、それで検索できない場合は、移送先の応答によって異なります。"
 
 #: docs/transfer.md
 msgid "Other objects: every object of the target is asked once in each run for its *Alternative Name*, a request for each, to find the marks. If none gives one, they are asked once more for all their attributes, since a server may not give that one alone."
-msgstr ""
+msgstr "ほかのオブジェクト: 印を見つけるため、実行のたびに 1 回、移送先のすべてのオブジェクトに、1 つずつのリクエストで *Alternative Name* を問い合わせます。どれも返さなければ、もう 1 回、すべての属性を問い合わせます。サーバーが、その属性だけを返せないことがあるためです。"
 
 #: docs/transfer.md
 msgid "None, or a refusal: an object is known without the journal only where it kept its identifier, as *Import* does."
-msgstr ""
+msgstr "なし、または拒否: ジャーナルがなければ、オブジェクトを判別できるのは、*Import* のように識別子が保持された場合だけです。"
 
 #: docs/transfer.md
 msgid "An object of the target whose answer cannot be read does not stop the others. A note of the report says how many there are: any of them may be what an earlier run moved, so without the journal an object may be moved again."
-msgstr ""
+msgstr "移送先に、レスポンスを読み取れないオブジェクトがあっても、ほかのオブジェクトは止まりません。レポートの注記が、その数を示します。そのどれもが、以前の実行で移したものかもしれないので、ジャーナルがなければ、オブジェクトがもう一度移されることがあります。"
 
 #: docs/transfer.md
 msgid "What was cut goes last in the next run. It may then end as \"the target does not say whether it did\", if nothing else was moved that shows that the target keeps the names, or the identifiers: look for it there, and do what the reason says."
-msgstr ""
+msgstr "中断したものは、次の実行では最後になります。移送先が名前または識別子を保持することを示すものが、ほかに何も移されていなければ、「行ったかどうかを移送先が示さない」という結果で終わることがあります。移送先でそれを探し、理由に示されていることを行ってください。"
 
 #: docs/transfer.md
 msgid "The *Alternative Name* stays. When no other run is needed you may delete it with *Delete Attribute*."
-msgstr ""
+msgstr "*Alternative Name* は残ります。もう実行の必要がなくなったら、*Delete Attribute* で削除してもかまいません。"
 
 #: docs/transfer.md
 msgid "As text, as JSON (`--json`), and the table as CSV (`--table FILE`). Of each object:"
-msgstr ""
+msgstr "テキスト、JSON（`--json`）、表の CSV（`--table FILE`）で出力します。各オブジェクトについて、次のものがあります。"
 
 #: docs/transfer.md
 msgid "The old and the new identifier"
-msgstr ""
+msgstr "古い識別子と新しい識別子"
 
 #: docs/transfer.md
 msgid "`moved`; `already_there`, by an earlier run; `would_move`, in a rehearsal; `differs`: it is there, and the servers say different things of it or it could not be compared; `not_moved`"
-msgstr ""
+msgstr "`moved`。`already_there`: 以前の実行で移したもの。`would_move`: リハーサルの場合。`differs`: 移送先にあるが、両サーバーの示す内容が異なる、または比べられなかったもの。`not_moved`"
 
 #: docs/transfer.md
 msgid "`import` or `register`; `wrapped`, `as_stored` (the source keeps it wrapped), `public` or `clear`"
