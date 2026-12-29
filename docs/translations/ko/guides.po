@@ -843,7 +843,7 @@ msgstr "[transfer.md](1)"
 
 #: docs/README.md
 msgid "Moving the keys of a KMIP server to another: a rehearsal, a run that can be stopped, what each way loses, the key that wraps the others, the table of old and new identifiers, what does not work."
-msgstr "KMIP 서버의 키를 다른 서버로 이전하기: 모의 실행, 도중에 멈출 수 있는 실행, 방법마다 잃는 것, 다른 키를 래핑하는 키, 이전 식별자와 새 식별자의 표, 동작하지 않는 것."
+msgstr "KMIP 서버의 키를 다른 서버로 이전하기: 모의 실행, 도중에 멈출 수 있는 실행, 방법마다 잃는 것, 다른 키를 래핑하는 키, 기존 식별자와 새 식별자의 표, 동작하지 않는 것."
 
 #: docs/README.md
 msgid "[certificates.md](1)"
@@ -7251,7 +7251,7 @@ msgstr "KMIP 서버의 키를 다른 서버로 이전하기"
 
 #: docs/transfer.md
 msgid "From 1.3.0 on. For a change of vendor, a consolidation of two servers or a copy for disaster recovery: every key, secret, certificate and other object of one server (the *source*) is made in another (the *target*), with its attributes, its state and its links. The end is a report and the table of old and new identifiers that your applications need."
-msgstr "1.3.0부터. 벤더 변경, 두 서버의 통합, 재해 복구용 사본을 위한 기능입니다. 한 서버(*원본*)의 모든 키, 시크릿, 인증서, 그 밖의 객체를 다른 서버(*대상*)에 속성, 상태, 링크와 함께 만듭니다. 결과는 보고서와, 애플리케이션에 필요한 이전 식별자와 새 식별자의 표입니다."
+msgstr "1.3.0부터. 벤더 변경, 두 서버의 통합, 재해 복구용 사본을 위한 기능입니다. 한 서버(*원본*)의 모든 키, 시크릿, 인증서, 그 밖의 객체를 다른 서버(*대상*)에 속성, 상태, 링크와 함께 만듭니다. 결과는 보고서와, 애플리케이션에 필요한 기존 식별자와 새 식별자의 표입니다."
 
 #: docs/transfer.md
 msgid "The same in a program: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
@@ -7507,7 +7507,7 @@ msgstr "텍스트, JSON(`--json`), 그리고 CSV로 쓴 표(`--table FILE`)입�
 
 #: docs/transfer.md
 msgid "The old and the new identifier"
-msgstr "이전 식별자와 새 식별자"
+msgstr "기존 식별자와 새 식별자"
 
 #: docs/transfer.md
 msgid "`moved`; `already_there`, by an earlier run; `would_move`, in a rehearsal; `differs`: it is there, and the servers say different things of it or it could not be compared; `not_moved`"
@@ -10535,7 +10535,7 @@ msgstr "스크립트와 CI에서"
 
 #: docs/cli.md
 msgid "Without a terminal the tool never asks: a destructive command needs `--yes`, and a password comes from `KMIP_PASSWORD` or a password file."
-msgstr "터미널이 없으면 도구는 절대 묻지 않습니다. 되돌릴 수 없는 명령에는 `--yes`가 필요하고, 비밀번호는 `KMIP_PASSWORD`나 비밀번호 파일에서 가져옵니다."
+msgstr "터미널이 없으면 도구는 절대 묻지 않습니다. 파괴적인 명령에는 `--yes`가 필요하고, 비밀번호는 `KMIP_PASSWORD`나 비밀번호 파일에서 가져옵니다."
 
 #: docs/cli.md
 msgid "Safety"
@@ -10819,11 +10819,11 @@ msgstr "준비하는 방법은 [서버의 키를 다른 서버로 이전하기](
 
 #: docs/cli/transfer.md
 msgid "From 1.3.0 on. Moves the keys and other objects of a server to another, wrapped on the way, and says what each became and what it lost. [Its page](1) has what is moved, how to put the wrapping key in both servers and what does not work. Nothing is written in the old server."
-msgstr "1.3.0부터. 서버의 키와 그 밖의 객체를 도중에 래핑해서 다른 서버로 이전하고, 각각 무엇이 되었고 무엇을 잃었는지 알려 줍니다. [해당 페이지](1)에 무엇을 이전하는지, 두 서버에 래핑 키를 넣는 방법, 되지 않는 것이 있습니다. 이전 서버에는 아무것도 쓰지 않습니다."
+msgstr "1.3.0부터. 서버의 키와 그 밖의 객체를 도중에 래핑해서 다른 서버로 이전하고, 각각 무엇이 되었고 무엇을 잃었는지 알려 줍니다. [해당 페이지](1)에 무엇을 이전하는지, 두 서버에 래핑 키를 넣는 방법, 되지 않는 것이 있습니다. 기존 서버에는 아무것도 쓰지 않습니다."
 
 #: docs/cli/transfer.md
 msgid "`NAME` is a name you give the old server, and always the same one: it is how a later run knows what it made. The old server is that of [the connection](1). The new one is a server of the configuration file; no flag nor variable `KMIP_...` is for it, `KMIP_PASSWORD` neither: write its `password-file`, or it is asked for."
-msgstr "`NAME`은 이전 서버에 붙이는 이름이며 항상 같아야 합니다. 나중 실행이 무엇을 만들었는지 이것으로 압니다. 이전 서버는 [연결](1)의 서버입니다. 새 서버는 구성 파일에 있는 서버입니다. 어떤 플래그나 `KMIP_...` 변수도 새 서버에 적용되지 않으며, `KMIP_PASSWORD`도 마찬가지입니다. `password-file`을 쓰세요. 없으면 비밀번호를 묻습니다."
+msgstr "`NAME`은 기존 서버에 붙이는 이름이며 항상 같아야 합니다. 나중 실행이 무엇을 만들었는지 이것으로 압니다. 기존 서버는 [연결](1)의 서버입니다. 새 서버는 구성 파일에 있는 서버입니다. 어떤 플래그나 `KMIP_...` 변수도 새 서버에 적용되지 않으며, `KMIP_PASSWORD`도 마찬가지입니다. `password-file`을 쓰세요. 없으면 비밀번호를 묻습니다."
 
 #: docs/cli/transfer.md
 msgid "The new server, of the configuration file. Required"
@@ -10851,7 +10851,7 @@ msgstr "새 서버에 *Import*가 있어도 *Register*를 사용합니다"
 
 #: docs/cli/transfer.md
 msgid "Only these objects, by their old identifiers, separated by commas"
-msgstr "이전 식별자로 지정한 이 객체들만. 쉼표로 구분합니다"
+msgstr "기존 식별자로 지정한 이 객체들만. 쉼표로 구분합니다"
 
 #: docs/cli/transfer.md
 msgid "Uses each key once in both servers"
@@ -10859,7 +10859,7 @@ msgstr "키마다 두 서버에서 한 번씩 사용해 봅니다"
 
 #: docs/cli/transfer.md
 msgid "The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not. `--dry-run` does not write it"
-msgstr "CSV로 쓴 이전 식별자와 새 식별자. 앞선 실행의 표는 덮어쓰지만 다른 파일은 덮어쓰지 않습니다. `--dry-run`에서는 쓰지 않습니다"
+msgstr "CSV로 쓴 기존 식별자와 새 식별자. 앞선 실행의 표는 덮어쓰지만 다른 파일은 덮어쓰지 않습니다. `--dry-run`에서는 쓰지 않습니다"
 
 #: docs/cli/transfer.md
 msgid "The exit status is 1 if an object was not moved, or is not the same in both, or if it stopped before the end; the report is printed all the same. Run it again to go on: after a connection that was lost it goes on where it was; a source that gave a key in clear, or that does not list all of its objects, stops it again until that is mended."
@@ -11923,7 +11923,7 @@ msgstr "가져오기를 apply하기 전에 계획을 살펴보세요. 구성에 
 
 #: docs/terraform.md
 msgid "Destroying a resource, or replacing it, revokes the object if it is *Active* (Deactivate in KMIP 3.0) and destroys it on the server. KMIP has no way back. A server may deny it over KMIP 3.0 and allow it over 2.1, as Utimaco ESKM 8.54.9 does: the object and the state stay as they were, and with `kmip_version = \"2.1\"` in the provider it is destroyed. The plan warns with the identifier of each object, and there are three ways not to:"
-msgstr "리소스를 파기하거나 대체하면, 객체가 *Active*일 때 폐기하고(KMIP 3.0에서는 Deactivate) 서버에서 파기합니다. KMIP에는 되돌릴 방법이 없습니다. Utimaco ESKM 8.54.9처럼 서버가 KMIP 3.0에서는 거부하고 2.1에서는 허용할 수도 있습니다. 그때 객체와 상태(state)는 원래대로 남으며, 프로바이더에 `kmip_version = \"2.1\"`을 지정하면 파기됩니다. 계획은 객체마다 식별자와 함께 경고합니다. 파기하지 않는 방법은 세 가지입니다:"
+msgstr "리소스를 파기하거나 대체하면 서버에서 그 객체를 파기합니다. 객체가 *Active*이면 먼저 폐기합니다(KMIP 3.0에서는 Deactivate). KMIP에는 되돌릴 방법이 없습니다. Utimaco ESKM 8.54.9처럼 서버가 KMIP 3.0에서는 거부하고 2.1에서는 허용할 수도 있습니다. 그때 객체와 상태(state)는 원래대로 남으며, 프로바이더에 `kmip_version = \"2.1\"`을 지정하면 파기됩니다. 계획은 객체마다 식별자와 함께 경고합니다. 파기하지 않는 방법은 세 가지입니다:"
 
 #: docs/terraform.md
 msgid "Terraform refuses the whole plan."
@@ -12239,7 +12239,7 @@ msgstr "객체가 KMS에 그대로 남습니다"
 
 #: docs/kubernetes.md
 msgid "The object is revoked if it is Active and destroyed, **for ever**: what it encrypted can never be opened again"
-msgstr "객체가 Active이면 폐기한 뒤 **영원히** 파기합니다. 그 키로 암호화한 것은 다시는 절대 열 수 없습니다"
+msgstr "객체를 **영원히** 파기합니다. Active이면 먼저 폐기합니다. 그 키로 암호화한 것은 다시는 절대 열 수 없습니다"
 
 #: docs/kubernetes.md
 msgid "**`Destroy` deletes the key with the resource**, and with its namespace: what it encrypted is lost. Leave `Retain` for every key that protects data."

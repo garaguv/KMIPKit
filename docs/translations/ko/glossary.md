@@ -186,6 +186,7 @@
 | nesting | 중첩 |
 | nonce | 논스 |
 | object | 객체 |
+| old (identifier, server), in a transfer | 기존 (이전(移轉)과 헷갈리므로 "이전"을 쓰지 않음); 다른 곳에서는 "이전" |
 | on, off | 켜짐, 꺼짐 |
 | operation | 작업 |
 | operator (of Kubernetes) | 오퍼레이터 |
