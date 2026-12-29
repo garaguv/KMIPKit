@@ -2531,107 +2531,107 @@ msgstr "对针对单个对象的操作的响应，必须指明其请求所指明
 
 #: docs/node/settings.md
 msgid "What it changes, for the calls after it"
-msgstr ""
+msgstr "它为其后的各调用更改什么"
 
 #: docs/node/settings.md
 msgid "The settings above that a [`call`](1) has too; and what they are now"
-msgstr ""
+msgstr "[`call`](1) 也有的上述各设置；以及它们当前的值"
 
 #: docs/node/settings.md
 msgid "That one"
-msgstr ""
+msgstr "该设置"
 
 #: docs/node/settings.md
 msgid "The credentials sent with each request"
-msgstr ""
+msgstr "随每个请求发送的各凭据"
 
 #: docs/node/settings.md
 msgid "The products the server is"
-msgstr ""
+msgstr "服务器是哪些产品"
 
 #: docs/node/settings.md
 msgid "The trace and the hook; `null` for none"
-msgstr ""
+msgstr "跟踪和钩子；`null` 表示没有"
 
 #: docs/node/settings.md
 msgid "`Client` and `AsyncPool` have them: those of a client give a promise, and those of an `AsyncPool` act at once, without one. On a client lent by a `Pool`, they last until it is given back. The rest of the options (TLS, the version) belong to a connection that is open already."
-msgstr ""
+msgstr "`Client` 和 `AsyncPool` 有它们：客户端的给出 promise，`AsyncPool` 的则立即起作用，不给出 promise。在由 `Pool` 借出的客户端上，它们持续到归还该客户端。其余的选项（TLS、版本）属于已打开的连接。"
 
 #: docs/node/settings.md
 msgid "How many times more, at most. At 0 the other fields mean nothing: one that is given is refused"
-msgstr ""
+msgstr "最多再尝试多少次。为 0 时其他字段没有意义：给出其中之一会遭到拒绝"
 
 #: docs/node/settings.md
 msgid "at once"
-msgstr ""
+msgstr "立即"
 
 #: docs/node/settings.md
 msgid "How long to wait before the first"
-msgstr ""
+msgstr "第一次之前等待多久"
 
 #: docs/node/settings.md
 msgid "Operations sent again besides those that only read"
-msgstr ""
+msgstr "除只进行读取的操作之外，还要再次发送的操作"
 
 #: docs/node/settings.md
 msgid "What is sent again, and why the rest is not: [connections.md](1)."
-msgstr ""
+msgstr "什么会再次发送，以及为什么其余的不会：[connections.md](1)。"
 
 #: docs/node/settings.md
 msgid "`{ product: 'Cosmian KMS', version: [5, 30, 0] }`, or only the name. With a version, what that version does not have is refused before it is sent ([vendors](1))."
-msgstr ""
+msgstr "`{ product: 'Cosmian KMS', version: [5, 30, 0] }`，或只有名称。给出版本时，该版本所没有的内容会在发送之前遭到拒绝（[厂商](1)）。"
 
 #: docs/node/settings.md
 msgid "`Profile.find(product, version)` gives it, and [connecting](1) says how to load one and how to ask the server. What a `Profile` has:"
-msgstr ""
+msgstr "`Profile.find(product, version)` 给出它，[连接](1)说明如何加载 profile 以及如何询问服务器。`Profile` 含有："
 
 #: docs/node/settings.md
 msgid "The product whose extensions the connection is told, or `null`"
-msgstr ""
+msgstr "告知连接使用其扩展的产品，或 `null`"
 
 #: docs/node/settings.md
 msgid "What it sets, each a `ProfileEntry`: `setting`, `value`, `since` and `until` (the versions of the product that need it) and `note`, a `ProfileNote` with why"
-msgstr ""
+msgstr "它设置什么，每项为一个 `ProfileEntry`：`setting`、`value`、`since` 和 `until`（需要它的产品版本）以及 `note`，即说明原因的 `ProfileNote`"
 
 #: docs/node/settings.md
 msgid "The same, as [`Settings`](1), and what it says of the agreement on the version"
-msgstr ""
+msgstr "同样的内容，为 [`Settings`](1)，以及它对版本协商的指定"
 
 #: docs/node/settings.md
 msgid "Whether the library has it, where it was measured, and how the server is recognised (`ProfileIdentity`)"
-msgstr ""
+msgstr "库是否内置了它，它是在哪里实测的，以及如何识别服务器（`ProfileIdentity`）"
 
 #: docs/node/settings.md
 msgid "`Settings` is what a connection, a call and a profile have in common: the fields from `enumerationNames` to `identifierCheck` of [the table above](1). `withSettings(given, settings)` gives a copy of some `Options`, a `Call` or other settings with what `settings` says over it:"
-msgstr ""
+msgstr "`Settings` 是连接、调用和 profile 所共有的内容：[上表](1)中从 `enumerationNames` 到 `identifierCheck` 的各字段。`withSettings(given, settings)` 给出某个 `Options`、`Call` 或其他设置的副本，并由 `settings` 的指定覆盖："
 
 #: docs/node/settings.md
 msgid "What one request is sent with, in the field `call` of any operation:"
-msgstr ""
+msgstr "用什么发送单个请求，位于任何操作的字段 `call` 中："
 
 #: docs/node/settings.md
 msgid "nothing is said"
-msgstr ""
+msgstr "没有指定"
 
 #: docs/node/settings.md
 msgid "Whether the server may answer later ([batches](1))"
-msgstr ""
+msgstr "服务器是否可以稍后响应（[批处理](1)）"
 
 #: docs/node/settings.md
 msgid "Items with a vendor's tag, sent after the request's fields"
-msgstr ""
+msgstr "带有厂商标签的条目，在请求的各字段之后发送"
 
 #: docs/node/settings.md
 msgid "Send enumeration values without checking that the version has them"
-msgstr ""
+msgstr "发送枚举值，而不检查该版本是否具有它们"
 
 #: docs/node/settings.md
 msgid "The longest its exchange may take. When it passes, the connection is closed, and the server may still do what was asked. Over `Client.over` the call is refused before anything is sent, unless the transport has `limitNextExchange`. `AsyncPool.over` does."
-msgstr ""
+msgstr "它的交互最多可以用多长时间。超过时会关闭连接，服务器仍可能执行所请求的内容。基于 `Client.over` 时，除非传输有 `limitNextExchange`，否则调用会在发送任何内容之前遭到拒绝。`AsyncPool.over` 则可以限制它。"
 
 #: docs/node/settings.md
 msgid "A text of the program that a server may write in its logs"
-msgstr ""
+msgstr "服务器可以写入其日志的、程序的一段文本"
 
 #: docs/node/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `batch.messageExtensions` gives them to one request. From 1.5.0 on."
@@ -2639,19 +2639,19 @@ msgstr "厂商允许客户端在载荷之外为请求附加的内容（[vendors.
 
 #: docs/node/settings.md
 msgid "the fields of [`Settings`](1)"
-msgstr ""
+msgstr "[`Settings`](1) 的各字段"
 
 #: docs/node/settings.md
 msgid "Before those of the connection"
-msgstr ""
+msgstr "优先于连接的设置"
 
 #: docs/node/settings.md
 msgid "`client.batch({ ... })` takes the fields of a `Call` but `extensions`, `messageExtensions` and `signal` (which `asyncPool.sendBatch` takes), for its whole message (`valuesAsGiven`, from 1.5.0 on, for the requests added after it is set), and three of its own: `errorContinuation`, what the server does after a request fails (`BatchErrorContinuationOption.STOP`, `CONTINUE` or `UNDO`; KMIP's default is to stop); `anyOrder`, which lets it perform the requests in any order; and `keepPayloads` (`false`), which makes `BatchResults.payload` give the payload of every answer (from 1.5.0 on). `batch.extensions(receipt, items)` gives fields of a vendor to one request. [Batches](1)."
-msgstr ""
+msgstr "`client.batch({ ... })` 为其整条消息接受 `Call` 的各字段，但 `extensions`、`messageExtensions` 和 `signal`（由 `asyncPool.sendBatch` 接受）除外（`valuesAsGiven` 自 1.5.0 起提供，用于设置它之后加入的请求），还有自己的三个字段：`errorContinuation`，即服务器在某个请求失败之后做什么（`BatchErrorContinuationOption.STOP`、`CONTINUE` 或 `UNDO`；KMIP 的默认值为停止）；`anyOrder`，它允许服务器以任意顺序执行各请求；以及 `keepPayloads`（`false`），它使 `BatchResults.payload` 给出每个响应的载荷（自 1.5.0 起）。`batch.extensions(receipt, items)` 把厂商的字段交给一个请求。[批处理](1)。"
 
 #: docs/node/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. The fields of `HeaderFields` only the program can say, for a connection (`Options.headerFields`), for a call (`Call.headerFields`) or for a batch (`BatchOptions.headerFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "库在 *Request Header* 中写入由它自己掌握的内容：版本、凭据、请求的数量。`HeaderFields` 的各字段只有程序才能指定，可以针对连接（`Options.headerFields`）、调用（`Call.headerFields`）或批处理（`BatchOptions.headerFields`）；逐个字段以指定它的最近一级为准。自 1.4.0 起。"
 
 #: docs/node/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.maxMessageSize`, which is what the library reads. 0 is refused."
@@ -2663,131 +2663,131 @@ msgstr "*Time Stamp*：`TimeStamp.OMITTED`、`TimeStamp.NOW`，或使用 `timeSt
 
 #: docs/node/settings.md
 msgid "What `item.encode` and `Item.decode` take for JSON and XML; `true` means:"
-msgstr ""
+msgstr "`item.encode` 和 `Item.decode` 对 JSON 和 XML 所接受的内容；`true` 表示："
 
 #: docs/node/settings.md
 msgid "(A list of products.) Their names are understood when reading."
-msgstr ""
+msgstr "（产品的列表。）读取时理解它们的名称。"
 
 #: docs/node/settings.md
 msgid "Their items are written by name"
-msgstr ""
+msgstr "按名称书写它们的条目"
 
 #: docs/node/settings.md
 msgid "Enumeration values, and tags, are written in hexadecimal"
-msgstr ""
+msgstr "以十六进制书写枚举值和标签"
 
 #: docs/node/settings.md
 msgid "Masks are written as numbers"
-msgstr ""
+msgstr "把掩码写成数字"
 
 #: docs/node/settings.md
 msgid "In JSON, numbers and dates are hexadecimal strings"
-msgstr ""
+msgstr "在 JSON 中，数字和日期为十六进制字符串"
 
 #: docs/node/settings.md
 msgid "As the settings of these names"
-msgstr ""
+msgstr "与同名的设置相同"
 
 #: docs/node/settings.md
 msgid "Only the forms the KMIP Profiles define are read"
-msgstr ""
+msgstr "只读取 KMIP Profiles 所定义的各形式"
 
 #: docs/node/settings.md
 msgid "the package, when it loads the library"
-msgstr ""
+msgstr "软件包，在加载库时"
 
 #: docs/node/settings.md
 msgid "Which library ([installation](1))"
-msgstr ""
+msgstr "使用哪个库（[安装](1)）"
 
 #: docs/node/settings.md
 msgid "the library, once"
-msgstr ""
+msgstr "库，一次"
 
 #: docs/node/settings.md
 msgid "The level of its logs, and the file they go to ([diagnostics](1))"
-msgstr ""
+msgstr "其日志的级别，以及写入的文件（[诊断](1)）"
 
 #: docs/node/settings.md
 msgid "Its options ([the probe](1))"
-msgstr ""
+msgstr "它的选项（[探测工具](1)）"
 
 #: docs/node/settings.md
 msgid "The authorities of the system"
-msgstr ""
+msgstr "系统的 CA"
 
 #: docs/node/settings.md
 msgid "The examples read their own (`KMIP_HOST`, `KMIP_CA`...: [examples](1))."
-msgstr ""
+msgstr "各示例读取自己的变量（`KMIP_HOST`、`KMIP_CA`……：[示例](1)）。"
 
 #: docs/node/batches.md
 msgid "A KMIP message carries one or more requests, which the server performs in order and answers in one message. That saves round trips, and lets a request act on what the one before it made. The program is [`batch.ts`](1), which prints:"
-msgstr ""
+msgstr "KMIP 消息带有一个或多个请求，服务器按顺序执行它们，并在一条消息中响应。这样可以节省往返，并使请求能够作用于前一个请求所创建的内容。该程序为 [`batch.ts`](1)，它输出："
 
 #: docs/node/batches.md
 msgid "[Chaining requests](1)"
-msgstr ""
+msgstr "[链接各请求](1)"
 
 #: docs/node/batches.md
 msgid "Change the key under data without seeing the data"
-msgstr ""
+msgstr "在不查看数据的情况下更换其密钥"
 
 #: docs/node/batches.md
 msgid "A batch is one message. To send many requests at once, each with its own answer as soon as it comes, use an [`AsyncPool`](1)."
-msgstr ""
+msgstr "批处理是一条消息。要同时发送许多请求，并在每个响应到来时立即得到它，请使用 [`AsyncPool`](1)。"
 
 #: docs/node/batches.md
 msgid "`client.batch()` makes one; an `AsyncPool` has it too. Every operation is a method of it, which adds its request and gives a `Receipt`:"
-msgstr ""
+msgstr "`client.batch()` 创建批处理；`AsyncPool` 也有它。每个操作都是它的一个方法，加入其请求并给出 `Receipt`："
 
 #: docs/node/batches.md
 msgid "[Its settings](1), and `errorContinuation`: what the server does after a failure"
-msgstr ""
+msgstr "[它的设置](1)以及 `errorContinuation`：服务器在失败之后做什么"
 
 #: docs/node/batches.md
 msgid "Whether `results.payload` gives the payload of every answer, those `get` reads too, each then kept twice. Off by default; in `batch.options` too. From 1.5.0 on."
-msgstr ""
+msgstr "`results.payload` 是否给出每个响应的载荷，也包括 `get` 所读取的响应，这时每个载荷会保留两份。默认关闭；也在 `batch.options` 中。自 1.5.0 起。"
 
 #: docs/node/batches.md
 msgid "the operations, `batch.add(request)`"
-msgstr ""
+msgstr "各操作、`batch.add(request)`"
 
 #: docs/node/batches.md
 msgid "Add one request; give its `Receipt`"
-msgstr ""
+msgstr "加入一个请求；给出其 `Receipt`"
 
 #: docs/node/batches.md
 msgid "Sends fields of a vendor in that request, after its own, and in no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "在该请求中、在它自己的字段之后发送厂商的字段，不涉及其他任何请求。再次调用时会增加。自 1.4.0 起（[厂商](1)）。"
 
 #: docs/node/batches.md
 msgid "Sends it, once, and gives its `BatchResults`. The batch is of that client"
-msgstr ""
+msgstr "发送它（只发送一次），并给出其 `BatchResults`。该批处理属于该客户端"
 
 #: docs/node/batches.md
 msgid "The response of that request, with its type, or throws its error"
-msgstr ""
+msgstr "该请求的响应及其类型，或抛出它的错误"
 
 #: docs/node/batches.md
 msgid "The payload of an answer that `get` cannot read, as an `Item` with every field the server sent, and of the answer to a request of `addOperation` ([a payload you write yourself](1)). Throws the error of a request the server refused; for a response that was read, a `RangeError`, unless the batch says `keepPayloads`."
-msgstr ""
+msgstr "`get` 无法读取的响应的载荷，为 `Item`，含有服务器所发送的每个字段；也用于对 `addOperation` 请求的响应（[你自己编写的载荷](1)）。对于服务器拒绝的请求，抛出其错误；对于已读取的响应，则为 `RangeError`，除非批处理指定了 `keepPayloads`。"
 
 #: docs/node/batches.md
 msgid "Its error, or `null`"
-msgstr ""
+msgstr "它的错误，或 `null`"
 
 #: docs/node/batches.md
 msgid "The response message as it arrived"
-msgstr ""
+msgstr "到达时的响应消息"
 
 #: docs/node/batches.md
 msgid "A receipt of another batch is a `RangeError`."
-msgstr ""
+msgstr "属于另一个批处理的回执为 `RangeError`。"
 
 #: docs/node/batches.md
 msgid "A batch is sent once: after that, adding to it and sending it again are an `InvalidRequest`, and another has to be made. If the error of `sendBatch` says that nothing was sent (`error.nothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "批处理只发送一次：之后向它加入内容和再次发送它都是 `InvalidRequest`，必须创建另一个。如果 `sendBatch` 的错误表明没有发送任何内容（`error.nothingWasSent`：没有请求的批处理、请求钩子拒绝、无法连接的服务器），批处理会保持原样，并可以再次发送。"
 
 #: docs/node/batches.md
 msgid "A request is read when it is added. One that the KMIP version of the connection does not have, or that cannot be written, is refused there, and the batch keeps the others. An object can be changed and added again, and a `Buffer` of it can be erased at once."
@@ -2795,47 +2795,47 @@ msgstr "请求在加入时读取。连接的 KMIP 版本所没有的或无法书
 
 #: docs/node/batches.md
 msgid "`sendBatch` rejects only if the message could not be exchanged. A request that the server refuses is the error of that request alone, thrown by `results.get`: a `ServerError`, or `NotPerformed` if the server skipped it because an earlier one failed. **A program that does not call `get` or `error` for each receipt does not see that something failed.**"
-msgstr ""
+msgstr "`sendBatch` 只在无法交互该消息时拒绝 promise。服务器拒绝的请求只是该请求自己的错误，由 `results.get` 抛出：为 `ServerError`；如果服务器因先前的请求失败而略过它，则为 `NotPerformed`。**没有对每个回执调用 `get` 或 `error` 的程序，不会看到有内容失败。**"
 
 #: docs/node/batches.md
 msgid "KMIP's default is to stop at the first failure. `BatchErrorContinuationOption.CONTINUE` goes on, and `UNDO` asks the server to undo what was done."
-msgstr ""
+msgstr "KMIP 的默认值是在第一次失败时停止。`BatchErrorContinuationOption.CONTINUE` 会继续，`UNDO` 则要求服务器撤销已完成的内容。"
 
 #: docs/node/batches.md
 msgid "Chaining requests"
-msgstr ""
+msgstr "链接各请求"
 
 #: docs/node/batches.md
 msgid "A request can name what an earlier one of the same batch made:"
-msgstr ""
+msgstr "请求可以指明同一批处理中先前的请求所创建的内容："
 
 #: docs/node/batches.md
 msgid "The object of the request before"
-msgstr ""
+msgstr "前一个请求的对象"
 
 #: docs/node/batches.md
 msgid "The `n`th identifier of the batch, counting from 0; a negative number counts back"
-msgstr ""
+msgstr "批处理的第 `n` 个标识符，从 0 开始计数；负数往回计数"
 
 #: docs/node/batches.md
 msgid "What an earlier *Encrypt* gave (`Data.DECRYPT`, `Data.HASH`...)"
-msgstr ""
+msgstr "先前的 *Encrypt* 所给出的内容（`Data.DECRYPT`、`Data.HASH`……）"
 
 #: docs/node/batches.md
 msgid "The `n`th data of the batch, counting from 0; a negative number counts back"
-msgstr ""
+msgstr "批处理的第 `n` 个数据，从 0 开始计数；负数往回计数"
 
 #: docs/node/batches.md
 msgid "Not every server has these references: Cosmian KMS 5.30.0 takes the one to an earlier output for the data itself ([below](1)). The [battery](2) says what a server does with them."
-msgstr ""
+msgstr "并非每台服务器都有这些引用：Cosmian KMS 5.30.0 把对先前输出的引用当作数据自身（[见下文](1)）。[验证用例集](2)说明服务器如何处理它们。"
 
 #: docs/node/batches.md
 msgid "Each request answers with its output. `batch.ephemeral(receipt)` asks the server to keep the *Data* of that one, for a later request to name. So data moves to a new key without the plaintext ever reaching the program ([`reencrypt.ts`](1)):"
-msgstr ""
+msgstr "每个请求都以其输出响应。`batch.ephemeral(receipt)` 要求服务器保留该请求的 *Data*，由之后的请求指明它。这样，数据就可以改用新的密钥，而明文从不到达程序（[`reencrypt.ts`](1)）："
 
 #: docs/node/batches.md
 msgid "**Try it against each server with a test key first.** One that ignores *Ephemeral* returns the plaintext anyway, and one may encrypt something else, as Cosmian KMS 5.30.0 does ([D27](1))."
-msgstr ""
+msgstr "**请先用测试密钥针对每台服务器试用它。** 忽略 *Ephemeral* 的服务器仍会返回明文，也有服务器可能会加密其他内容，Cosmian KMS 5.30.0 就是如此（[D27](1)）。"
 
 #: docs/node/batches.md
 msgid "A server performs the requests in the order they were added in. `BatchOptions.anyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -2843,19 +2843,19 @@ msgstr "服务器按加入的顺序执行各请求。当没有请求指明另一
 
 #: docs/node/batches.md
 msgid "This is KMIP's word for a server that answers later; it has nothing to do with promises. With `asynchronous` in the [`call`](1) (or in the options of a batch), the server may leave the request pending. The call is then a `Pending` error, whose `correlationValue` is what *Poll* and *Cancel* take:"
-msgstr ""
+msgstr "这是 KMIP 用于稍后响应的服务器的词；它与 promise 无关。在 [`call`](1)（或批处理的选项）中使用 `asynchronous` 时，服务器可以使请求处于待处理状态。这时调用为 `Pending` 错误，其 `correlationValue` 就是 *Poll* 和 *Cancel* 所接受的内容："
 
 #: docs/node/batches.md
 msgid "Every response has `fromPoll`. `client.cancel({ asynchronousCorrelationValue })` gives up on it."
-msgstr ""
+msgstr "每个响应都有 `fromPoll`。`client.cancel({ asynchronousCorrelationValue })` 会放弃它。"
 
 #: docs/node/concurrency.md
 msgid "Pools and the event loop"
-msgstr ""
+msgstr "连接池和事件循环"
 
 #: docs/node/concurrency.md
 msgid "No call that waits for the server blocks the event loop: each gives a promise, and runs on a thread of the library. What a program chooses is how many connections it has."
-msgstr ""
+msgstr "等待服务器的调用都不会阻塞事件循环：每个都给出 promise，并在库的线程上运行。由程序选择的是它有多少个连接。"
 
 #: docs/node/concurrency.md
 msgid "A `Client`"
@@ -2871,87 +2871,87 @@ msgstr "`Pool`"
 
 #: docs/node/concurrency.md
 msgid "up to `size`"
-msgstr ""
+msgstr "最多 `size` 个"
 
 #: docs/node/concurrency.md
 msgid "Many requests at once"
-msgstr ""
+msgstr "同时进行许多请求"
 
 #: docs/node/concurrency.md
 msgid "one after the other, in the order of the calls"
-msgstr ""
+msgstr "逐个进行，按调用的顺序"
 
 #: docs/node/concurrency.md
 msgid "as many as `size` at once; the rest wait for their turn"
-msgstr ""
+msgstr "同时最多 `size` 个；其余的等待轮到自己"
 
 #: docs/node/concurrency.md
 msgid "one for each client lent"
-msgstr ""
+msgstr "每个借出的客户端一个"
 
 #: docs/node/concurrency.md
 msgid "A script, a job, a program with little to do"
-msgstr ""
+msgstr "脚本、作业、要做的事很少的程序"
 
 #: docs/node/concurrency.md
 msgid "**A server**, and anything with many requests"
-msgstr ""
+msgstr "**服务器**，以及有许多请求的任何内容"
 
 #: docs/node/concurrency.md
 msgid "Several requests that need the same connection, and the [envelope](1)'s fields"
-msgstr ""
+msgstr "需要同一个连接的多个请求，以及[信封](1)的字段"
 
 #: docs/node/concurrency.md
 msgid "Has"
-msgstr ""
+msgstr "具有"
 
 #: docs/node/concurrency.md
 msgid "every operation"
-msgstr ""
+msgstr "每个操作"
 
 #: docs/node/concurrency.md
 msgid "`get`, `tryGet` and `use`, which lend clients"
-msgstr ""
+msgstr "借出客户端的 `get`、`tryGet` 和 `use`"
 
 #: docs/node/concurrency.md
 msgid "[`async-pool.ts`](1) is a whole program."
-msgstr ""
+msgstr "[`async-pool.ts`](1) 是完整的程序。"
 
 #: docs/node/concurrency.md
 msgid "`AsyncPool.connect` opens the first connection and agrees on the version; the others are opened when they are needed, and opened again when they are lost."
-msgstr ""
+msgstr "`AsyncPool.connect` 打开第一个连接并协商版本；其他连接在需要时打开，并在丢失时重新打开。"
 
 #: docs/node/concurrency.md
 msgid "A few connections serve many requests: start with 4 to 8, and look at how long requests wait (`EventKind.POOL_WAITED` of the [trace](1), or the [metrics](2)) before asking for more. A server may limit how many it accepts."
-msgstr ""
+msgstr "少数几个连接就可以处理许多请求：请从 4 到 8 个开始，并在要求更多之前查看请求等待多久（[跟踪](1)的 `EventKind.POOL_WAITED`，或[指标](2)）。服务器可能会限制它所接受的连接数。"
 
 #: docs/node/concurrency.md
 msgid "A request waits for a connection without a limit, unless `poolWaitMs` says one: then it is a `PoolTimeout`."
-msgstr ""
+msgstr "请求等待连接时没有限制，除非由 `poolWaitMs` 指定：这时为 `PoolTimeout`。"
 
 #: docs/node/concurrency.md
 msgid "`size`, `idle`, `inUse` and `inFlight` say how the pool is now. `inFlight` can still count a request for a moment after its promise resolves: `close()` is what waits for all of them."
-msgstr ""
+msgstr "`size`、`idle`、`inUse` 和 `inFlight` 说明连接池当前的情况。在请求的 promise 完成之后的片刻，`inFlight` 可能仍会计入它：等待全部请求的是 `close()`。"
 
 #: docs/node/concurrency.md
 msgid "`sendBatch`, `send`, `sendRaw`, `retire`, `detectProfile`, `validateRequest` and `previewRequest` are there too. `serve` is not: it needs a connection of its own."
-msgstr ""
+msgstr "还有 `sendBatch`、`send`、`sendRaw`、`retire`、`detectProfile`、`validateRequest` 和 `previewRequest`。没有 `serve`：它需要自己的连接。"
 
 #: docs/node/concurrency.md
 msgid "`sendOperation` and `exchange` send [a payload you write yourself](1) and [a message already encoded](2), and `acquire` gives [one connection to keep](3)."
-msgstr ""
+msgstr "`sendOperation` 和 `exchange` 发送[你自己编写的载荷](1)和[已编码的消息](2)，`acquire` 给出[要保留的一个连接](3)。"
 
 #: docs/node/concurrency.md
 msgid "`close()` closes the clients taken with `acquire`, and waits for every request in flight."
-msgstr ""
+msgstr "`close()` 关闭用 `acquire` 取得的客户端，并等待每个进行中的请求。"
 
 #: docs/node/concurrency.md
 msgid "In `Promise.all`, the first request that fails rejects, and the others go on: `Promise.allSettled` tells the outcome of each."
-msgstr ""
+msgstr "在 `Promise.all` 中，第一个失败的请求会拒绝 promise，其他请求则会继续：`Promise.allSettled` 给出每个请求的结果。"
 
 #: docs/node/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `await pool.acquire()` gives an `AsyncClient`, and its `close()` gives the connection back. (`pool.get` is the operation *Get*.) From 1.5.0 on."
-msgstr ""
+msgstr "每个请求使用任意空闲的连接。对于必须通过同一个连接的多个请求，例如服务器与其连接绑定的会话，`await pool.acquire()` 给出 `AsyncClient`，其 `close()` 归还连接。（`pool.get` 是操作 *Get*。）自 1.5.0 起。"
 
 #: docs/node/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `acquire` waits for one, as long as `Options.poolWaitMs` says."
@@ -2959,35 +2959,35 @@ msgstr "在将其关闭之前，**其他请求可用的连接会少一个**。�
 
 #: docs/node/concurrency.md
 msgid "**A wait that is cancelled** (`pool.acquire({ signal })`) loses no connection: a client that was already on its way goes back by itself."
-msgstr ""
+msgstr "**取消等待**（`pool.acquire({ signal })`）不会丢失连接：已在交付途中的客户端会自行归还。"
 
 #: docs/node/concurrency.md
 msgid "**Closing it** gives the connection back once its requests in flight end, which is when the promise of `close()` is kept. Do not wait for it inside a request hook of the pool or of the client: it is a `StateError`. One that is lost without closing goes back when the garbage collector takes it."
-msgstr ""
+msgstr "**关闭它**会在其进行中的请求结束之后归还连接，这时 `close()` 的 promise 才会完成。不要在连接池或该客户端的请求钩子内部等待它：为 `StateError`。没有关闭而丢失的客户端，在垃圾收集器将其回收时归还。"
 
 #: docs/node/concurrency.md
 msgid "`setSettings`, `setUnreadableAttributes`, `addCredential`, `removeCredential`, `addVendor`, `setTrace` and `setRequestHook` act at once, without a promise, on the requests that take a connection after them. `settings()` gives the settings, without a promise too."
-msgstr ""
+msgstr "`setSettings`、`setUnreadableAttributes`、`addCredential`、`removeCredential`、`addVendor`、`setTrace` 和 `setRequestHook` 立即起作用，不给出 promise，适用于在它们之后取得连接的请求。`settings()` 给出各设置，同样不给出 promise。"
 
 #: docs/node/concurrency.md
 msgid "`AsyncPool.over(transport, version)`, with the same `Transport` as a client ([connecting](1)). It has one connection. The `signal` that `exchange` receives is aborted when nobody waits for the answer any more. An exchange may take 120 seconds, or the `exchangeTimeoutMs` of its call, which `limitNextExchange` is told before it. A `ConfigurationError` that `exchange` throws says that nothing was sent, and the transport stays for the next request."
-msgstr ""
+msgstr "`AsyncPool.over(transport, version)`，使用与客户端相同的 `Transport`（[连接](1)）。它只有一个连接。当不再有人等待响应时，`exchange` 所得到的 `signal` 会中止。交互可以用 120 秒，或其调用的 `exchangeTimeoutMs`，后者会在交互之前告知 `limitNextExchange`。`exchange` 所抛出的 `ConfigurationError` 表示没有发送任何内容，并为下一个请求保留该传输。"
 
 #: docs/node/concurrency.md
 msgid "A pool that lends clients"
-msgstr ""
+msgstr "借出客户端的连接池"
 
 #: docs/node/concurrency.md
 msgid "[`pool.ts`](1) is a whole program."
-msgstr ""
+msgstr "[`pool.ts`](1) 是完整的程序。"
 
 #: docs/node/concurrency.md
 msgid "`pool.get()` gives a client that `close()` gives back, and `pool.tryGet()` gives `null` instead of waiting. A client that is never closed is never given back: prefer `use`. What a program changes in a lent client lasts until it is given back."
-msgstr ""
+msgstr "`pool.get()` 给出由 `close()` 归还的客户端，`pool.tryGet()` 则给出 `null` 而不等待。从不关闭的客户端绝不会归还：请优先使用 `use`。程序在借出的客户端中所作的更改持续到归还它。"
 
 #: docs/node/concurrency.md
 msgid "`await pool.send(request, call)` (from 1.5.0 on) sends one request, made with the class of its operation (`new EncryptRequest({...})`), without taking a client: the pool takes one for it and has it back at the end."
-msgstr ""
+msgstr "`await pool.send(request, call)`（自 1.5.0 起）发送一个用其操作的类创建的请求（`new EncryptRequest({...})`），而不必取得客户端：连接池为它取得一个客户端，并在结束时收回。"
 
 #: docs/node/concurrency.md
 msgid "`await pool.validateRequest(request)` and `await pool.previewRequest(request)` (from 1.4.0 on) check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `Options.versions` ([diagnostics](1))."
@@ -2995,103 +2995,103 @@ msgstr "`await pool.validateRequest(request)` 和 `await pool.previewRequest(req
 
 #: docs/node/concurrency.md
 msgid "`pool.close()` closes the clients it lent, each after the call it is in, and waits for them. On a closed pool `size`, `idle` and `inUse` throw a `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is waiting for (a request hook): it is a `StateError`."
-msgstr ""
+msgstr "`pool.close()` 关闭它所借出的客户端，每个都在其所处的调用之后关闭，并等待它们。在已关闭的连接池上，`size`、`idle` 和 `inUse` 抛出 `StateError`；正在等待客户端的 `get` 以 `StateError` 拒绝。不要在某个调用所等待的函数（请求钩子）内部调用它或 `get`：为 `StateError`。"
 
 #: docs/node/concurrency.md
 msgid "One client from several places"
-msgstr ""
+msgstr "从多个地方使用一个客户端"
 
 #: docs/node/concurrency.md
 msgid "The calls of a client wait for each other, in the order they were made, so `Promise.all` over one client is correct and gains nothing. To change its [settings](1) for some requests while others use it, give them in the `call` of each request."
-msgstr ""
+msgstr "客户端的各调用按进行的顺序相互等待，因此对一个客户端使用 `Promise.all` 是正确的，但没有任何好处。要在其他请求使用它期间为某些请求更改其[设置](1)，请在每个请求的 `call` 中给出。"
 
 #: docs/node/concurrency.md
 msgid "`await client.setSettings(...)` waits for the calls before it, and holds for those after it."
-msgstr ""
+msgstr "`await client.setSettings(...)` 等待在它之前的调用，并对在它之后的调用有效。"
 
 #: docs/node/concurrency.md
 msgid "A request of an `AsyncPool` takes the `signal` of an `AbortController` in its call, and fails with a `CancelledError` when it is aborted, unless its answer arrived first:"
-msgstr ""
+msgstr "`AsyncPool` 的请求在其调用中接受 `AbortController` 的 `signal`，并在后者中止时以 `CancelledError` 失败，除非其响应先到达："
 
 #: docs/node/concurrency.md
 msgid "One that was waiting for a connection is not sent. The connection of one already sent is closed, and the next request opens another. A connection with nothing under way stays open. **The server may have done it all the same**: nothing is undone there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1))."
-msgstr ""
+msgstr "正在等待连接的请求不会发送。对于已经发送的请求，会关闭其连接，下一个请求会打开另一个。没有进行中内容的连接保持打开。**服务器仍可能已经执行了它**：不会撤销那里的任何内容。要查明，请在再次发送之前，按所给的名称用 *Locate* 查找它所创建的内容，或读取它所更改内容的状态（[是否发送了内容](1)）。"
 
 #: docs/node/concurrency.md
 msgid "A `CancelledError` is a `KmipError` of the kind `CANCELLED`. Its `nothingWasSent` says whether the request had not left, as when the signal was aborted before the call; and its `cause` is the `reason` of the signal: the `AbortError` of `abort()`, the `TimeoutError` of `AbortSignal.timeout`, or what the program gave `abort`. So an `AbortError` thrown as it is comes from something else that the program aborted with the same signal, a `fetch` for example, and not from this library. `retire`, `sendBatch` and `detectProfile` take the signal in an object of their own, as last argument: `asyncPool.sendBatch(batch, { signal })`."
-msgstr ""
+msgstr "`CancelledError` 是类别为 `CANCELLED` 的 `KmipError`。它的 `nothingWasSent` 说明请求是否尚未离开，例如在调用之前就已中止该信号时；它的 `cause` 是该信号的 `reason`：`abort()` 的 `AbortError`、`AbortSignal.timeout` 的 `TimeoutError`，或程序交给 `abort` 的内容。因此，直接抛出的 `AbortError` 来自程序用同一信号中止的其他内容，例如 `fetch`，而不是来自该库。`retire`、`sendBatch` 和 `detectProfile` 在自己的一个对象中接受该信号，作为最后一个参数：`asyncPool.sendBatch(batch, { signal })`。"
 
 #: docs/node/concurrency.md
 msgid "Nothing interrupts a request of a `Client`, nor of one lent by a `Pool`: a `signal` in its call is an error. What bounds it is its time, `exchangeTimeoutMs`, for the connection or in one `call`."
-msgstr ""
+msgstr "没有任何内容能够中断 `Client` 的请求，也不能中断由 `Pool` 借出的客户端的请求：在其调用中给出 `signal` 为错误。限制它的是时间，即 `exchangeTimeoutMs`，可以针对连接或单个 `call`。"
 
 #: docs/node/concurrency.md
 msgid "The package makes its own threads, one for each call in progress of a `Client`, and one for all the requests of an `AsyncPool`; a thread without work ends after ten seconds. Calls that wait for their turn in a client, or for a client of a `Pool`, have none: a list of thousands of values opened at once through a pool of 4 uses 4 threads. What has no such turn takes one for each call in progress, however many there are: the `accept()` of a listener, the `serve` of each connection, and `validateRequest` and `previewRequest` of an `AsyncPool`. A call for which the system gives no thread rejects, and nothing was sent. They are not those of libuv (`UV_THREADPOOL_SIZE` does not matter), so a slow KMS does not hold up files or DNS."
-msgstr ""
+msgstr "软件包创建自己的线程，`Client` 的每个正在进行的调用一个，`AsyncPool` 的所有请求共用一个；没有工作的线程在十秒之后结束。在客户端中等待轮到自己或等待 `Pool` 的客户端的调用不占用线程：通过大小为 4 的连接池同时解封数千个值的列表，只使用 4 个线程。不需要这样轮流的内容，无论有多少，每个正在进行的调用都占用一个线程：监听器的 `accept()`、每个连接的 `serve`，以及 `AsyncPool` 的 `validateRequest` 和 `previewRequest`。如果系统没有为某个调用提供线程，该调用会拒绝 promise，并且没有发送任何内容。它们不是 libuv 的线程（与 `UV_THREADPOOL_SIZE` 无关），因此缓慢的 KMS 不会耽误文件或 DNS。"
 
 #: docs/node/concurrency.md
 msgid "What runs on the event loop is short: checking and copying the arguments, and copying the answer. What asks nothing of the network is synchronous: `Item`, `Attributes`, `Envelope.info`, the profiles. So is what reads a small file: `Envelope.infoFile`, `Profile.fromFile`."
-msgstr ""
+msgstr "在事件循环上运行的内容很短：检查和复制参数，以及复制响应。不向网络请求任何内容的功能是同步的：`Item`、`Attributes`、`Envelope.info`、各 profile。读取小文件的功能也是如此：`Envelope.infoFile`、`Profile.fromFile`。"
 
 #: docs/node/concurrency.md
 msgid "**Worker threads.** Each loads the package for itself; the native library is one for the process. An object of the package cannot be sent to another thread: connect in each. Close what a worker opened before it ends. One that is terminated, or calls `process.exit()`, during a call does no harm to the rest of the process: the call goes on without it until it ends, a request hook or a transport of the worker counts as failed (a request it had not judged is not sent), and the connections it left open stay so until the process ends."
-msgstr ""
+msgstr "**Worker 线程。** 每个都自行加载软件包；本机库则由整个进程共用一个。软件包的对象不能发送到另一个线程：请在每个线程中进行连接。请在 worker 结束之前关闭它所打开的内容。在调用期间终止的或调用 `process.exit()` 的 worker 不会损害进程的其余部分：该调用会在没有它的情况下继续到结束，worker 的请求钩子或传输视为失败（它没有判断的请求不会发送），它所留下的打开的连接会保持到进程结束。"
 
 #: docs/node/concurrency.md
 msgid "**`cluster` and child processes.** Connect in the child: a connection is not shared."
-msgstr ""
+msgstr "**`cluster` 和子进程。** 请在子进程中进行连接：连接不会共用。"
 
 #: docs/node/concurrency.md
 msgid "When the process ends"
-msgstr ""
+msgstr "进程结束时"
 
 #: docs/node/concurrency.md
 msgid "An open client or pool does not keep the process running; a call in progress does, and so does a `Listener` that waits in `accept()`. Close the pool when the server stops, so that the requests in progress end:"
-msgstr ""
+msgstr "打开的客户端或连接池不会使进程继续运行；正在进行的调用会，在 `accept()` 中等待的 `Listener` 也会。请在服务器停止时关闭连接池，使正在进行的请求能够结束："
 
 #: docs/node/server-requests.md
 msgid "A KMIP server can send requests to a client: *Put* gives it an object, *Notify* tells it that attributes of an object changed, and *Query* and *Discover Versions* ask what it supports. The program says what to do with *Put* and *Notify* in a `Handler`; the library answers the rest and writes the responses. The requests arrive over a connection that the server opens to a `Listener` of the program, or over the client's own connection after the two exchange roles."
-msgstr ""
+msgstr "KMIP 服务器可以向客户端发送请求：*Put* 给它一个对象，*Notify* 告知它某个对象的属性已改变，*Query* 和 *Discover Versions* 询问它支持什么。程序在 `Handler` 中说明如何处理 *Put* 和 *Notify*；由库响应其余的内容并书写各响应。请求通过服务器向程序的 `Listener` 打开的连接到达，或在两者交换角色之后通过客户端自己的连接到达。"
 
 #: docs/node/server-requests.md
 msgid "To read them (from 1.5.0 on), set `onMessageExtensions` of the handler. It is called once for each request that has any, before any request of the message is performed, with the operation, the array of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or nothing. If it does not understand one that is critical, it throws `Refusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "要读取它们（自 1.5.0 起），请设置处理程序的 `onMessageExtensions`。对于每个带有扩展的请求，在执行该消息的任何请求之前调用它一次，并传入操作、其扩展的数组（每个都是 `MessageExtension`：*Vendor Identification*、*Criticality Indicator* 和 *Vendor Extension*）以及 KMIP 版本。它返回要放入响应的扩展，或不返回任何内容。如果它不理解某个关键的扩展，则抛出带有 `ResultReason.UNKNOWN_MESSAGE_EXTENSION` 的 `Refusal`，整条消息会遭到拒绝；如果没有任何扩展是关键的，同样的拒绝则表示忽略它们。其他任何拒绝都会拒绝整条消息。"
 
 #: docs/node/server-requests.md
 msgid "Know what the functions of a handler may do"
-msgstr ""
+msgstr "了解处理程序的各函数可以做什么"
 
 #: docs/node/server-requests.md
 msgid "Choose the address and certificates"
-msgstr ""
+msgstr "选择地址和证书"
 
 #: docs/node/server-requests.md
 msgid "[On the client's connection](1)"
-msgstr ""
+msgstr "[在客户端的连接上](1)"
 
 #: docs/node/server-requests.md
 msgid "[`examples/listener.ts`](1) accepts the connections a server opens and prints what it is sent. A loop that serves several servers at once, and ends when the listener is closed:"
-msgstr ""
+msgstr "[`examples/listener.ts`](1) 接受服务器所打开的连接，并输出发送给它的内容。同时为多台服务器提供服务、并在关闭监听器时结束的循环："
 
 #: docs/node/server-requests.md
 msgid "`accept()` does the TLS handshake and gives an `AcceptedConnection`, with `peer` (the address of the server) and `peerCertificate` (in DER)."
-msgstr ""
+msgstr "`accept()` 进行 TLS 握手，并给出 `AcceptedConnection`，含有 `peer`（服务器的地址）和 `peerCertificate`（采用 DER）。"
 
 #: docs/node/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecureAcceptAnyone`), the certificate, its dates and its authority are looked at each time. This is in the native library: the one inside the package does it, and one of your own ([which is used](1)) has to be `kmipkit_c` 1.5.1 or newer."
-msgstr ""
+msgstr "自 1.5.1 起，每个连接都进行完整的握手：监听器不保存 TLS 会话，也不为其给出票据。除非它接受任何人（`insecureAcceptAnyone`），否则每次都会查看证书、它的日期和它的 CA。这属于本机库：软件包内的库会这样做，而你自己的库（[使用哪一个](1)）必须是 `kmipkit_c` 1.5.1 或更新的版本。"
 
 #: docs/node/server-requests.md
 msgid "`incoming()`, from 1.4.0 on, only waits for a server to connect, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()` gives the `AcceptedConnection`. A loop that does not wait for `handshake()` accepts the next server meanwhile, so that a slow one holds no other. `close()` of one whose handshake was not made closes its connection, and `closed` says whether the handshake can no longer be made."
-msgstr ""
+msgstr "`incoming()`（自 1.4.0 起）只等待服务器连接，并给出 `Incoming`：它的 `peer` 是服务器的地址，它的 `handshake()` 给出 `AcceptedConnection`。不等待 `handshake()` 的循环会在此期间接受下一台服务器，这样缓慢的服务器就不会耽误其他服务器。如果没有进行握手，它的 `close()` 会关闭该连接，`closed` 说明是否已不能再进行握手。"
 
 #: docs/node/server-requests.md
 msgid "`serve(handler)` gives a `ServeEnd`: the server closed the connection (`CLOSED`), or gave the roles back (`ROLES_RESTORED`)."
-msgstr ""
+msgstr "`serve(handler)` 给出 `ServeEnd`：服务器关闭了连接（`CLOSED`），或交还了角色（`ROLES_RESTORED`）。"
 
 #: docs/node/server-requests.md
 msgid "`listener.close()` ends the `accept` that waits, and releases the port. The connections accepted before go on: `connection.close()` ends each. Its `serve` fails with a `ConnectionFailure` whose `closedHere` is true: the program closed the connection, it was not lost. A function of the handler may call it for its own connection: it does not wait, and `serve` fails when that function has ended. `listener.closed` and `connection.closed` say whether `close` was called."
-msgstr ""
+msgstr "`listener.close()` 结束正在等待的 `accept`，并释放端口。之前接受的连接会继续：由 `connection.close()` 结束每一个。其 `serve` 以 `closedHere` 为 true 的 `ConnectionFailure` 失败：连接是由程序关闭的，而不是丢失的。处理程序的函数可以对自己的连接调用它：它不等待，`serve` 在该函数结束之后失败。`listener.closed` 和 `connection.closed` 说明是否已调用 `close`。"
 
 #: docs/node/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeoutMs`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
@@ -3099,79 +3099,79 @@ msgstr "其中第一次读取会开始计算握手的时间（`handshakeTimeoutM
 
 #: docs/node/server-requests.md
 msgid "A `Handler` is an object, or an instance of a class, with a function for each operation to answer:"
-msgstr ""
+msgstr "`Handler` 是一个对象或类的实例，对要响应的每个操作有一个函数："
 
 #: docs/node/server-requests.md
 msgid "Is given"
-msgstr ""
+msgstr "得到"
 
 #: docs/node/server-requests.md
 msgid "a `PutRequest`: `uniqueIdentifier`, `putFunction` (`PutFunction.NEW` or `REPLACE`), `replacedUniqueIdentifier`, `object`, `attributes`"
-msgstr ""
+msgstr "一个 `PutRequest`：`uniqueIdentifier`、`putFunction`（`PutFunction.NEW` 或 `REPLACE`）、`replacedUniqueIdentifier`、`object`、`attributes`"
 
 #: docs/node/server-requests.md
 msgid "throw `new Refusal(reason, message)`"
-msgstr ""
+msgstr "抛出 `new Refusal(reason, message)`"
 
 #: docs/node/server-requests.md
 msgid "a `NotifyRequest`: `uniqueIdentifier`, `attributes` (those that changed), `deletedAttributes`"
-msgstr ""
+msgstr "一个 `NotifyRequest`：`uniqueIdentifier`、`attributes`（已改变的属性）、`deletedAttributes`"
 
 #: docs/node/server-requests.md
 msgid "a `QueryRequest`, the KMIP version, and the library's answer"
-msgstr ""
+msgstr "一个 `QueryRequest`、KMIP 版本以及库的响应"
 
 #: docs/node/server-requests.md
 msgid "return nothing, or another `QueryResponse`"
-msgstr ""
+msgstr "不返回任何内容，或返回另一个 `QueryResponse`"
 
 #: docs/node/server-requests.md
 msgid "the KMIP version of each message, before the others"
-msgstr ""
+msgstr "每条消息的 KMIP 版本，在其他函数之前"
 
 #: docs/node/server-requests.md
 msgid "nothing waits for it"
-msgstr ""
+msgstr "没有任何内容等待它"
 
 #: docs/node/server-requests.md
 msgid "the *Message Extensions* of a request, before the requests of the message"
-msgstr ""
+msgstr "请求的各 *Message Extensions*，在该消息的各请求之前"
 
 #: docs/node/server-requests.md
 msgid "nothing, or an array of those to answer with"
-msgstr ""
+msgstr "不返回任何内容，或用来响应的扩展的数组"
 
 #: docs/node/server-requests.md
 msgid "They may be asynchronous: the answer to the server waits for the promise."
-msgstr ""
+msgstr "它们可以是异步的：对服务器的响应会等待该 promise。"
 
 #: docs/node/server-requests.md
 msgid "A function that is not there is refused as not supported (*Put*, *Notify*) or answered by the library (*Query*)."
-msgstr ""
+msgstr "没有给出的函数，会以不支持予以拒绝（*Put*、*Notify*），或由库响应（*Query*）。"
 
 #: docs/node/server-requests.md
 msgid "What they are given is a copy, key material included: it may be kept, and is then the program's to erase (`request.object?.dispose()`)."
-msgstr ""
+msgstr "它们所得到的是副本，包括密钥材料：可以将其保留，这时由程序负责擦除（`request.object?.dispose()`）。"
 
 #: docs/node/server-requests.md
 msgid "`Refusal` answers with that *Result Reason* (`ResultReason`) and *Result Message*."
-msgstr ""
+msgstr "`Refusal` 以该 *Result Reason*（`ResultReason`）和 *Result Message* 响应。"
 
 #: docs/node/server-requests.md
 msgid "**Any other error** is answered as *General Failure* with a fixed message. Its own text is not sent, because it may tell the server what it should not know. It is a warning of the process (`KmipkitWarning`)."
-msgstr ""
+msgstr "**其他任何错误**都以 *General Failure* 和固定的消息响应。不发送错误自己的文本，因为它可能会向服务器透露不应知道的内容。它成为进程的警告（`KmipkitWarning`）。"
 
 #: docs/node/server-requests.md
 msgid "They cannot use the client or the connection that is serving: a `StateError`. They can close the connection."
-msgstr ""
+msgstr "它们不能使用正在提供服务的客户端或连接：为 `StateError`。它们可以关闭该连接。"
 
 #: docs/node/server-requests.md
 msgid "A batch of the server stops at the first request that fails, unless it asks to continue; one that asks to undo is refused whole."
-msgstr ""
+msgstr "服务器的批处理在第一个失败的请求处停止，除非它要求继续；要求撤销的批处理会整个遭到拒绝。"
 
 #: docs/node/server-requests.md
 msgid "Where to listen: `'0.0.0.0:5697'`, or `'127.0.0.1:0'` for any free port (`listener.port` says which, and `listener.address` gives the whole address, from 1.4.0 on)"
-msgstr ""
+msgstr "在哪里监听：`'0.0.0.0:5697'`，或对任何空闲端口使用 `'127.0.0.1:0'`（`listener.port` 说明是哪个，`listener.address` 给出完整的地址，自 1.4.0 起）"
 
 #: docs/node/server-requests.md
 msgid "`certificateFile` and `keyFile`, or `certificatePem` and `keyPem`, or `pkcs12` and `pkcs12Password`"
@@ -3179,11 +3179,11 @@ msgstr "`certificateFile` 和 `keyFile`，或 `certificatePem` 和 `keyPem`，�
 
 #: docs/node/server-requests.md
 msgid "The certificate the listener presents"
-msgstr ""
+msgstr "监听器所出示的证书"
 
 #: docs/node/server-requests.md
 msgid "The passphrase of the private key"
-msgstr ""
+msgstr "私钥的口令"
 
 #: docs/node/server-requests.md
 msgid "`caFile`, `caFiles` (a list) or `caPem`"
@@ -3191,27 +3191,27 @@ msgstr "`caFile`、`caFiles`（列表）或 `caPem`"
 
 #: docs/node/server-requests.md
 msgid "The authorities whose servers are accepted"
-msgstr ""
+msgstr "接受哪些 CA 的服务器"
 
 #: docs/node/server-requests.md
 msgid "Accept whoever connects. For tests only: what arrives is key material to trust. `verifiesClients(options)` says whether a listener with the options asks for a certificate: true unless this is set (from 1.4.0 on)."
-msgstr ""
+msgstr "接受任何连接的一方。只用于测试：到达的内容是要信任的密钥材料。`verifiesClients(options)` 说明使用这些选项的监听器是否要求证书：除非设置了此项，否则为 true（自 1.4.0 起）。"
 
 #: docs/node/server-requests.md
 msgid "What the servers speak. A path turns `https` on by itself"
-msgstr ""
+msgstr "服务器使用什么。给出路径自身就会开启 `https`"
 
 #: docs/node/server-requests.md
 msgid "How long to wait for a server to speak"
-msgstr ""
+msgstr "等待服务器发送内容多久"
 
 #: docs/node/server-requests.md
 msgid "How long `accept` waits before a `TimeoutFailure`; accept again. 0 does not wait: it takes a server that has already connected"
-msgstr ""
+msgstr "`accept` 在 `TimeoutFailure` 之前等待多久；请再次接受连接。0 表示不等待：只接受已经连接的服务器"
 
 #: docs/node/server-requests.md
 msgid "The longest a whole TLS handshake may take"
-msgstr ""
+msgstr "整个 TLS 握手最多可以用多长时间"
 
 #: docs/node/server-requests.md
 msgid "120 seconds, or `timeoutMs` if that is longer; none if that is off"
@@ -3219,155 +3219,155 @@ msgstr "120 秒；如果 `timeoutMs` 更长，则以它为准；如果它已关�
 
 #: docs/node/server-requests.md
 msgid "The longest a whole message may take, so that who sends a byte now and then cannot hold a connection"
-msgstr ""
+msgstr "一条完整消息最多可以用多长时间，这样偶尔发送一个字节的一方就无法一直占用连接"
 
 #: docs/node/server-requests.md
 msgid "Mozilla's \"intermediate\" list"
-msgstr ""
+msgstr "Mozilla 的 \"intermediate\" 列表"
 
 #: docs/node/server-requests.md
 msgid "The TLS 1.2 and TLS 1.3 suites accepted"
-msgstr ""
+msgstr "所接受的 TLS 1.2 和 TLS 1.3 套件"
 
 #: docs/node/server-requests.md
 msgid "The largest and most deeply nested message accepted"
-msgstr ""
+msgstr "所接受的最大消息和最深嵌套"
 
 #: docs/node/server-requests.md
 msgid "the standard's forms"
-msgstr ""
+msgstr "标准的各形式"
 
 #: docs/node/server-requests.md
 msgid "How the answers are written in JSON and XML ([`Naming`](1))"
-msgstr ""
+msgstr "在 JSON 和 XML 中如何书写响应（[`Naming`](1)）"
 
 #: docs/node/server-requests.md
 msgid "Whether the program is told of a request over HTTPS whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request`. From 1.5.0 on."
-msgstr ""
+msgstr "对于无法读取其 JSON 或 XML 的 HTTPS 请求，是否告知程序以便由它自行响应，而不是以 `400 Bad Request` 响应。自 1.5.0 起。"
 
 #: docs/node/server-requests.md
 msgid "A negative time is no limit. A time of 0 is refused, but in `acceptTimeoutMs`, where it does not wait."
-msgstr ""
+msgstr "负的时间表示没有限制。时间为 0 会遭到拒绝，但在 `acceptTimeoutMs` 中表示不等待。"
 
 #: docs/node/server-requests.md
 msgid "A server may ask a client for the roles to be exchanged (*Set Endpoint Role*), and then send its requests over the same connection. `client.serve(handler)` does that, and gives the `ServeEnd`. It needs a connection straight over TLS that stays open: over HTTPS, with `Connection.PER_REQUEST` or over a [transport of the program](1) without `receive` and `reply`, it is a `ConfigurationError` before anything is sent. Waiting for each request is subject to the client's timeout (30 seconds): connect with a negative `timeoutMs` to wait for as long as it takes."
-msgstr ""
+msgstr "服务器可以要求客户端交换角色（*Set Endpoint Role*），然后通过同一个连接发送其请求。`client.serve(handler)` 会这样做，并给出 `ServeEnd`。它需要直接基于 TLS 的、保持打开的连接：使用 HTTPS、`Connection.PER_REQUEST`，或基于没有 `receive` 和 `reply` 的[程序的传输](1)时，它会在发送任何内容之前为 `ConfigurationError`。对每个请求的等待受客户端超时（30 秒）的限制：要需要多久就等多久，请以负的 `timeoutMs` 连接。"
 
 #: docs/node/server-requests.md
 msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "`respond(handler, message)` 对一条请求消息（TTLV）作出响应，并给出 `response`，即要发回的消息，以及 `role`，即客户端在其后所具有的 `EndpointRole`：用于以自己的方式接收消息的程序。第三个参数 `RespondOptions` 含有 `timeStamp`，即响应的 *Time Stamp*，为自 1970 年起的秒数（没有给出时为当前时间），以及 `maxMessageSize` 和 `maxDepth`，即读取请求时的限制（没有给出时为 16 MiB 和 64 级）。对超出它们的请求，以 *Invalid Message* 响应。"
 
 #: docs/node/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` gives null when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "在监听器的连接上，`receive()` 和 `reply(response)` 做 `serve` 所做的事，但一次处理一条消息：用于在两条消息之间做其他事情的程序。当服务器关闭了连接时，`receive()` 给出 null。时间和限制与监听器的相同。"
 
 #: docs/node/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.handOverUnreadable`, `receive()` fails with an `InvalidResponse`, as it does without HTTPS, and the connection goes on: answer with `reply`, and receive again. `serve` ends with that error, unanswered; after `reply` it can be called again. The answer to give is that of `respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "对于无法读取其 JSON 或 XML 的 HTTPS 请求，以 `400 Bad Request` 响应，程序不会得知。使用 `ListenerOptions.handOverUnreadable` 时，`receive()` 会与没有 HTTPS 时一样以 `InvalidResponse` 失败，而连接会继续：请用 `reply` 响应，然后再次接收。`serve` 会以该错误结束，不作响应；在 `reply` 之后可以再次调用它。应给出的响应，就是 `respond` 对不是 KMIP 的内容所给出的响应，即 *Invalid Message*。"
 
 #: docs/node/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `receive()` and `serve` fail with an `HttpError`, and the connection is over: the next `receive()` gives null."
-msgstr ""
+msgstr "对于无法读取其 HTTP 头部的请求，以 `400 Bad Request` 响应；对于超过最大大小的请求，以 `413 Content Too Large` 响应。然后 `receive()` 和 `serve` 以 `HttpError` 失败，连接到此结束：下一个 `receive()` 给出 null。"
 
 #: docs/node/server-requests.md
 msgid "`respond` also serves to test a handler, without a network:"
-msgstr ""
+msgstr "`respond` 也可以用于在没有网络的情况下测试处理程序："
 
 #: docs/node/server-requests.md
 msgid "An `AsyncPool` does not answer the server's requests: use a listener, or a client of its own."
-msgstr ""
+msgstr "`AsyncPool` 不响应服务器的请求：请使用监听器，或单独的客户端。"
 
 #: docs/node/server-requests.md
 msgid "Credentials in the server's requests are not looked at: TLS authenticates the server when the connection is opened."
-msgstr ""
+msgstr "不会查看服务器请求中的凭据：打开连接时由 TLS 对服务器进行身份验证。"
 
 #: docs/node/server-requests.md
 msgid "Vendor fields in the server's requests are not kept ([vendors.md](1))."
-msgstr ""
+msgstr "不会保留服务器请求中的厂商字段（[vendors.md](1)）。"
 
 #: docs/node/server-requests.md
 msgid "**Tested without a real server.** No server that sends these requests was at hand: the tests play its part with the library's own client."
-msgstr ""
+msgstr "**没有使用真实的服务器测试。** 手边没有发送这些请求的服务器：由各测试用库自己的客户端扮演它。"
 
 #: docs/node/probe.md
 msgid "Part of the [Node.js guide](1). The probe measures what a KMIP server needs beyond the standard and writes it as a [profile](2), leaving nothing usable on the server. [Its guide](3) says how it measures, what its account needs and how its report is read; this page is how Node.js uses it."
-msgstr ""
+msgstr "[Node.js 指南](1)的一部分。探测工具实测 KMIP 服务器在标准之外需要什么，并将其写成 [profile](2)，不会在服务器上留下任何可以使用的内容。[它的指南](3)说明它如何进行实测、它的账户需要什么以及如何阅读其报告；本页说明 Node.js 如何使用它。"
 
 #: docs/node/probe.md
 msgid "The package brings `kmipkit-probe`:"
-msgstr ""
+msgstr "软件包带有 `kmipkit-probe`："
 
 #: docs/node/probe.md
 msgid "Its [options](1), files, output and exit codes are those of the command in every language. Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`), where other users do not see them. Ctrl+C and SIGTERM stop the measuring: it destroys what it made and ends ([the rule](2))."
-msgstr ""
+msgstr "它的[选项](1)、文件、输出和退出码与每种语言中的该命令相同。请在环境中给出密码（`KMIPKIT_PROBE_PASSWORD`），在那里其他用户看不到它们。Ctrl+C 和 SIGTERM 会停止实测：它销毁自己所创建的内容，然后结束（[规则](2)）。"
 
 #: docs/node/probe.md
 msgid "`probe.command(args, { signal })` runs it inside a program and gives its exit code. It writes on the file descriptors of the process, not on `process.stdout`."
-msgstr ""
+msgstr "`probe.command(args, { signal })` 在程序内部运行它，并给出其退出码。它写到进程的文件描述符，而不是 `process.stdout`。"
 
 #: docs/node/probe.md
 msgid "`import { run } from 'kmipkit/probe'` is the same. It lasts from some seconds to minutes, off the event loop. [`probe.ts`](1) is a whole program."
-msgstr ""
+msgstr "`import { run } from 'kmipkit/probe'` 与此相同。它持续几秒到几分钟，不在事件循环上运行。[`probe.ts`](1) 是完整的程序。"
 
 #: docs/node/probe.md
 msgid "**What is an error**: only options that cannot be, before anything is sent. A server that does not answer and a run that was stopped are results: `exit` says how it ended and `problems` why."
-msgstr ""
+msgstr "**什么是错误**：只有不可能成立的选项，在发送任何内容之前。不响应的服务器和已停止的运行都是结果：`exit` 说明它如何结束，`problems` 说明原因。"
 
 #: docs/node/probe.md
 msgid "`Options` with the host, TLS, the times, `maxMessageSize`, `maxDepth`, the credentials, `httpsPath`, and in `versions` those to measure. Any other field is refused, by its name: the probe decides it."
-msgstr ""
+msgstr "`Options`，含有主机、TLS、各时间、`maxMessageSize`、`maxDepth`、各凭据、`httpsPath`，并在 `versions` 中含有要实测的版本。其他任何字段都会遭到拒绝，并指明其名称：由探测工具决定它。"
 
 #: docs/node/probe.md
 msgid "The ports of KMIP over TLS and over HTTPS"
-msgstr ""
+msgstr "基于 TLS 的 KMIP 和基于 HTTPS 的 KMIP 的端口"
 
 #: docs/node/probe.md
 msgid "Which ways to measure: `ProbeTransport.TTLV_TLS`, `TTLV_HTTPS`, `JSON_HTTPS`, `XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "要实测哪些方式：`ProbeTransport.TTLV_TLS`、`TTLV_HTTPS`、`JSON_HTTPS`、`XML_HTTPS`。包括一个 TTLV 的方式可以说明更多内容：JSON 和 XML 会与它比较（[没有它时](1)）。"
 
 #: docs/node/probe.md
 msgid "The four"
-msgstr ""
+msgstr "全部四种"
 
 #: docs/node/probe.md
 msgid "The [vendor tables](1) of the product, `'cosmian'`"
-msgstr ""
+msgstr "产品的[厂商表](1)，`'cosmian'`"
 
 #: docs/node/probe.md
 msgid "What the profile says the product is"
-msgstr ""
+msgstr "profile 说明产品是什么"
 
 #: docs/node/probe.md
 msgid "What the server says"
-msgstr ""
+msgstr "服务器所说的内容"
 
 #: docs/node/probe.md
 msgid "The identifier of the run, in the names of its objects, and the date of the notes"
-msgstr ""
+msgstr "该运行的标识符，位于其各对象的名称中，以及各说明的日期"
 
 #: docs/node/probe.md
 msgid "New, today"
-msgstr ""
+msgstr "新的标识符，今天"
 
 #: docs/node/probe.md
 msgid "The file that lists the run's objects as it goes. It must not be there: if it is, nothing is measured and `exit` is `ProbeExit.FAILED`. The program removes it when a run ends well ([below](1))"
-msgstr ""
+msgstr "在运行进行时列出其各对象的文件。它不得已经存在：如果存在，则不会实测任何内容，`exit` 为 `ProbeExit.FAILED`。运行正常结束时，由程序将其移除（[见下文](1)）"
 
 #: docs/node/probe.md
 msgid "Send nothing that creates or changes anything"
-msgstr ""
+msgstr "不发送任何会创建或更改内容的请求"
 
 #: docs/node/probe.md
 msgid "Keep every exchange, without secrets, in `result.transcript`; or play one back"
-msgstr ""
+msgstr "在 `result.transcript` 中保留每次交互，不含机密信息；或回放一份记录"
 
 #: docs/node/probe.md
 msgid "A function told each request before it is sent"
-msgstr ""
+msgstr "在发送每个请求之前得知它的函数"
 
 #: docs/node/probe.md
 msgid "An `AbortSignal` that stops the run: its objects are destroyed first"
-msgstr ""
+msgstr "停止运行的 `AbortSignal`：会先销毁其各对象"
 
 #: docs/node/probe.md
 msgid "`ProbeExit.DONE`, `ProbeExit.FAILED` or `ProbeExit.NEEDS_PERSON`"
@@ -3375,15 +3375,15 @@ msgstr "`ProbeExit.DONE`、`ProbeExit.FAILED` 或 `ProbeExit.NEEDS_PERSON`"
 
 #: docs/node/probe.md
 msgid "Whether it was stopped, its identifier, and why it did not end with `DONE`"
-msgstr ""
+msgstr "它是否已停止、它的标识符，以及它为什么没有以 `DONE` 结束"
 
 #: docs/node/probe.md
 msgid "What the server said of itself"
-msgstr ""
+msgstr "服务器对自己的说明"
 
 #: docs/node/probe.md
 msgid "A `ProbeFinding` for each setting: `setting`, `outcome`, `value`, `why`, `text`, `evidence`, `details`"
-msgstr ""
+msgstr "每个设置一个 `ProbeFinding`：`setting`、`outcome`、`value`、`why`、`text`、`evidence`、`details`"
 
 #: docs/node/probe.md
 msgid "A `ProbeObservation` for what no setting changes: `subject`, `verdict`, `text`..."
