@@ -619,7 +619,7 @@ msgstr "Открывается снова после потери. По умол
 
 #: crates/kmipkit/README.md
 msgid "`kmipkit::envelope`: data sealed here with a key of its own that a KMS key protects; streams and files; rewrap for another KMS key ([the guide](1)). From 1.1.0 on. `kmipkit::blind_index`, from 1.3.0 on: an encrypted column searched by its exact value."
-msgstr "`kmipkit::envelope`: данные, запечатанные здесь отдельным ключом, который защищает ключ KMS; потоки данных и файлы; переобёртывание на другой ключ KMS ([руководство](1)). Начиная с 1.1.0. `kmipkit::blind_index`, начиная с 1.3.0: поиск в зашифрованном столбце по точному значению."
+msgstr "`kmipkit::envelope`: данные, запечатанные здесь отдельным ключом, который защищён ключом KMS; потоки данных и файлы; переобёртывание на другой ключ KMS ([руководство](1)). Начиная с 1.1.0. `kmipkit::blind_index`, начиная с 1.3.0: поиск в зашифрованном столбце по точному значению."
 
 #: crates/kmipkit/README.md
 msgid "One type, from the server or from the library, fifteen kinds with stable numbers, and a hint of what to check when the library can tell."
@@ -1419,7 +1419,7 @@ msgstr "Часть [руководства по Rust](1). Программа о�
 
 #: docs/rust/cryptography.md
 msgid "Every operation on this page is a request to the server: the library only sends it and reads the answer. To encrypt in the program with a key that the server protects, see [envelope encryption](1). What algorithms and modes exist is the server's to say (`client.query(..)`, in [Connecting](2))."
-msgstr "Каждая операция на этой странице — это запрос к серверу: библиотека только отправляет его и читает ответ. Чтобы шифровать в программе ключом, который защищает сервер, см. [конвертное шифрование](1). Какие есть алгоритмы и режимы, говорит сервер (`client.query(..)`, в разделе [Подключение](2))."
+msgstr "Каждая операция на этой странице — это запрос к серверу: библиотека только отправляет его и читает ответ. Чтобы шифровать в программе ключом, который защищён сервером, см. [конвертное шифрование](1). Какие есть алгоритмы и режимы, говорит сервер (`client.query(..)`, в разделе [Подключение](2))."
 
 #: docs/rust/cryptography.md
 msgid "The fragments use a connected `client` and a `key` that is active ([the life of a key](1))."

@@ -479,7 +479,7 @@ msgstr "**[Конвертное шифрование](1)**"
 
 #: docs/evaluating/adoption.md
 msgid "Data encrypted in the program, with a data key that the KMS protects."
-msgstr "Данные шифруются в программе ключом данных, который защищает KMS."
+msgstr "Данные шифруются в программе ключом данных, который защищён KMS."
 
 #: docs/evaluating/adoption.md
 msgid "**Rust, C, Java, C#, C++, Python, Go, Node.js**"
@@ -6383,7 +6383,7 @@ msgstr "3.5.1.1, хеши номеров карт вычисляются с кл
 
 #: docs/evaluating/audits.md
 msgid "[Blind indexes](1): HMAC-SHA-256 with a key of 256 bits that the KMS protects"
-msgstr "[Слепые индексы](1): HMAC-SHA-256 с ключом на 256 бит, который защищает KMS"
+msgstr "[Слепые индексы](1): HMAC-SHA-256 с ключом на 256 бит, который защищён KMS"
 
 #: docs/evaluating/audits.md
 msgid "Whether you need one at all; the management of that key"

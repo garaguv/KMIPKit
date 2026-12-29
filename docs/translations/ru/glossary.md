@@ -272,3 +272,5 @@
 | target (a file that is written) | файл назначения |
 | to cost (a setting, in time or calls) | стоить |
 | unread (an item, a payload) | без разбора |
+
+**Что чем защищено.** «Ключ, который защищает ключ KMS» читается в обе стороны: пишем «ключ, который защищён ключом KMS» (a key that a KMS key protects).

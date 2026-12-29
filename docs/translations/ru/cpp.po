@@ -451,7 +451,7 @@ msgstr "Несколько запросов в одном сообщении: с
 
 #: bindings/cpp/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused ([the guide](1))"
-msgstr "Конвертное шифрование: запечатать данные здесь собственным ключом, который защищает ключ KMS, открыть их и увидеть, что другой контекст отклоняется ([руководство](1))"
+msgstr "Конвертное шифрование: запечатать данные здесь собственным ключом, который защищён ключом KMS, открыть их и увидеть, что другой контекст отклоняется ([руководство](1))"
 
 #: bindings/cpp/examples/README.md
 msgid "Change the key under encrypted data without the plaintext reaching the program (`Batch::ephemeral`)"
@@ -607,7 +607,7 @@ msgstr "**API на C++20**: дескрипторы по принципу RAII (`
 
 #: bindings/cpp/README.md
 msgid "**Envelope encryption** (from 1.1.0 on): `kmipkit::Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again ([envelope encryption](1))."
-msgstr "**Конвертное шифрование** (начиная с 1.1.0): `kmipkit::Envelope` запечатывает данные в программе собственным ключом, который защищает ключ KMS, и ротирует ключ KMS, не шифруя данные снова ([конвертное шифрование](1))."
+msgstr "**Конвертное шифрование** (начиная с 1.1.0): `kmipkit::Envelope` запечатывает данные в программе собственным ключом, который защищён ключом KMS, и ротирует ключ KMS, не шифруя данные снова ([конвертное шифрование](1))."
 
 #: bindings/cpp/README.md
 msgid "**From 1.3.0 on**: [the keys of a server moved to another](1), [a key of the KMS taken to a cloud](2), [JSON Web Tokens signed in the KMS](3), [a key of the KMS for a TLS library](4) and [a row found by an encrypted value](5)."
@@ -1159,7 +1159,7 @@ msgstr "Часть [руководства по C++](1). Целые пример
 
 #: docs/cpp/cryptography.md
 msgid "Every operation on this page executes on the KMIP server; private and symmetric keys do not need to leave the KMS. To encrypt in the program, with a key that a key of the server protects, use the [envelope](1)."
-msgstr "Каждая операция на этой странице выполняется на сервере KMIP; закрытым и симметричным ключам не нужно покидать KMS. Чтобы шифровать в программе ключом, который защищает ключ сервера, используйте [конверт](1)."
+msgstr "Каждая операция на этой странице выполняется на сервере KMIP; закрытым и симметричным ключам не нужно покидать KMS. Чтобы шифровать в программе ключом, который защищён ключом сервера, используйте [конверт](1)."
 
 #: docs/cpp/cryptography.md
 msgid "`enc.data` and `dec.data` are `std::optional<Secret>` so decrypted plaintext is erased from memory automatically when `dec` leaves scope."

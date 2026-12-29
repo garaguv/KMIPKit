@@ -575,7 +575,7 @@ msgstr "Установка имеющегося файла wheel"
 
 #: docs/python/install.md
 msgid "A wheel is one file (`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`): from a release, from the workflow's artifacts, or built as above. Install it into the project's virtual environment by its path:"
-msgstr "Wheel — это один файл (`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`):"
+msgstr "Wheel — это один файл (`kmipkit-1.5.1-py3-none-manylinux_2_34_x86_64.whl`): из релиза, из артефактов workflow или собранный, как описано выше. Установите его в виртуальное окружение проекта, указав путь к нему:"
 
 #: docs/python/install.md
 msgid "(`uv pip install <file>.whl` and `uv add <file>.whl` do the same.) pip refuses a wheel whose platform tag is not the machine's (\"is not a supported wheel on this platform\"): take the one of your system."
@@ -779,7 +779,7 @@ msgstr "[Зонд](1): для сервера, профиля которого в
 
 #: bindings/python/README.md
 msgid "[Envelope encryption](1): from 1.1.0 on, `kmipkit.Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again."
-msgstr "[Конвертное шифрование](1): начиная с 1.1.0 `kmipkit.Envelope` запечатывает данные в программе собственным ключом, который защищает ключ KMS, и ротирует ключ KMS, не шифруя данные снова."
+msgstr "[Конвертное шифрование](1): начиная с 1.1.0 `kmipkit.Envelope` запечатывает данные в программе собственным ключом, который защищён ключом KMS, и ротирует ключ KMS, не шифруя данные снова."
 
 #: bindings/python/README.md
 msgid "`help(kmipkit)` and the docstrings: every request and response class says what each field is."
@@ -2119,7 +2119,7 @@ msgstr "Запрос не называет центра, и какой тогд�
 
 #: docs/python/cryptography.md
 msgid "The server encrypts, decrypts, signs, verifies, computes MACs and hashes and makes random bytes with keys that never leave it. On this page nothing is computed in Python or in the library: they send the data and return what the server answered. To encrypt in the program, with a key that a key of the server protects, use the [envelope](1). The programs are [`encrypt.py`](2) and [`sign.py`](3)."
-msgstr "Сервер шифрует, расшифровывает, подписывает, проверяет подписи, вычисляет MAC и хеши и создаёт случайные байты ключами, которые никогда его не покидают. Ничто на этой странице не вычисляется в Python или в библиотеке: они отправляют данные и возвращают ответ сервера. Чтобы шифровать в программе ключом, который защищает ключ сервера, используйте [конверт](1). Программы — [`encrypt.py`](2) и [`sign.py`](3)."
+msgstr "Сервер шифрует, расшифровывает, подписывает, проверяет подписи, вычисляет MAC и хеши и создаёт случайные байты ключами, которые никогда его не покидают. Ничто на этой странице не вычисляется в Python или в библиотеке: они отправляют данные и возвращают ответ сервера. Чтобы шифровать в программе ключом, который защищён ключом сервера, используйте [конверт](1). Программы — [`encrypt.py`](2) и [`sign.py`](3)."
 
 #: docs/python/cryptography.md
 msgid "[Encrypt and decrypt](1)"

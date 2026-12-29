@@ -1975,7 +1975,7 @@ msgstr "Часть [руководства по Java](1). Программа о�
 
 #: docs/java/cryptography.md
 msgid "Every operation on this page is a request to the server: neither the library nor `javax.crypto` computes any of it. To encrypt in the program with a key that the server protects, see [envelope encryption](1). What algorithms and modes exist is the server's to say (`client.query(...)`, in [Connecting](2))."
-msgstr "Каждая операция на этой странице — это запрос к серверу: ни библиотека, ни `javax.crypto` ничего из этого не вычисляют. Чтобы шифровать в программе ключом, который защищает сервер, см. [конвертное шифрование](1). Какие есть алгоритмы и режимы, говорит сервер (`client.query(...)`, в разделе [подключение](2))."
+msgstr "Каждая операция на этой странице — это запрос к серверу: ни библиотека, ни `javax.crypto` ничего из этого не вычисляют. Чтобы шифровать в программе ключом, который защищён сервером, см. [конвертное шифрование](1). Какие есть алгоритмы и режимы, говорит сервер (`client.query(...)`, в разделе [подключение](2))."
 
 #: docs/java/cryptography.md
 msgid "The fragments use a connected `client` and a `key` that is active ([the life of a key](1)). Each request starts with a [shortcut](2) named as the Rust client's call (`client.encrypt(key, data)`, Rust's `client.encrypt(key, data)`); the operations that have none (*Hash*, *RNG Retrieve*...) are written in the [request form](3)."

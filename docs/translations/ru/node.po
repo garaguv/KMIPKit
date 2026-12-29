@@ -171,7 +171,7 @@ msgstr "Менять алгоритмы, не меняя программу: п�
 
 #: docs/node.md
 msgid "Encrypt data and files here, with a key that a KMS key protects"
-msgstr "Шифровать здесь данные и файлы ключом, который защищает ключ KMS"
+msgstr "Шифровать здесь данные и файлы ключом, который защищён ключом KMS"
 
 #: docs/node.md
 msgid "Encrypt fields of a database; find a row by its exact value"
@@ -531,7 +531,7 @@ msgstr "Асинхронный пул: много выполняющихся з�
 
 #: bindings/node/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused; share a data key among many values; move files to a new KMS key ([the guide](1)). It needs a server that authenticates *Encrypt* with AES-GCM: the test server's `--identity` ports do."
-msgstr "Конвертное шифрование: запечатать здесь данные собственным ключом, который защищает ключ KMS, открыть их и увидеть, что с другим контекстом следует отказ; использовать один ключ данных для многих значений; перевести файлы на новый ключ KMS ([руководство](1)). Нужен сервер, который аутентифицирует *Encrypt* через AES-GCM: это делают порты тестового сервера с `--identity`."
+msgstr "Конвертное шифрование: запечатать здесь данные собственным ключом, который защищён ключом KMS, открыть их и увидеть, что с другим контекстом следует отказ; использовать один ключ данных для многих значений; перевести файлы на новый ключ KMS ([руководство](1)). Нужен сервер, который аутентифицирует *Encrypt* через AES-GCM: это делают порты тестового сервера с `--identity`."
 
 #: bindings/node/examples/README.md
 msgid "Accept the connections a server opens and answer its *Put* and *Notify* with a `Handler`. Runs until stopped (Ctrl+C): five minutes with no server is a `TimeoutFailure`, and it accepts again; Ctrl+C calls `listener.close()`, and `ListenerClosed` ends the loop."
@@ -711,7 +711,7 @@ msgstr "[Зонд](1): для сервера, профиля которого в
 
 #: bindings/node/README.md
 msgid "[Envelope encryption](1): `Envelope` seals data in the program, files and streams too, with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again; `BlindIndex` finds a row by the exact value of an encrypted column."
-msgstr "[Конвертное шифрование](1): `Envelope` запечатывает данные в программе, в том числе файлы и потоки данных, собственным ключом, который защищает ключ KMS, и ротирует ключ KMS, не шифруя данные снова; `BlindIndex` находит строку по точному значению зашифрованного столбца."
+msgstr "[Конвертное шифрование](1): `Envelope` запечатывает данные в программе, в том числе файлы и потоки данных, собственным ключом, который защищён ключом KMS, и ротирует ключ KMS, не шифруя данные снова; `BlindIndex` находит строку по точному значению зашифрованного столбца."
 
 #: bindings/node/README.md
 msgid "Keys that stay in the KMS and sign: [JSON Web Tokens](1) and [anything that asks for a signature](2). Keys that leave it wrapped: [to AWS, Azure or Google](3), or [to another KMIP server](4)."
@@ -1767,7 +1767,7 @@ msgstr "Запрос не называет центра, и какой тогд�
 
 #: docs/node/cryptography.md
 msgid "Part of the [Node.js guide](1). The server encrypts, decrypts, signs, verifies, computes MACs and hashes and makes random bytes with keys that never leave it. Nothing is computed in the program: it sends the data and gets the result. To encrypt in the program, with a key that a key of the server protects, use the [envelope](2). The programs are [`encrypt.ts`](3) and [`sign.ts`](4)."
-msgstr "Часть [руководства по Node.js](1). Сервер шифрует, расшифровывает, подписывает, проверяет подписи, вычисляет MAC и хеши и создаёт случайные байты ключами, которые никогда его не покидают. В программе ничего не вычисляется: она отправляет данные и получает результат. Чтобы шифровать в программе ключом, который защищает ключ сервера, используйте [конверт](2). Программы — [`encrypt.ts`](3) и [`sign.ts`](4)."
+msgstr "Часть [руководства по Node.js](1). Сервер шифрует, расшифровывает, подписывает, проверяет подписи, вычисляет MAC и хеши и создаёт случайные байты ключами, которые никогда его не покидают. В программе ничего не вычисляется: она отправляет данные и получает результат. Чтобы шифровать в программе ключом, который защищён ключом сервера, используйте [конверт](2). Программы — [`encrypt.ts`](3) и [`sign.ts`](4)."
 
 #: docs/node/cryptography.md
 msgid "How to compute is a *Cryptographic Parameters* structure ([structures from named fields](1)). Saying it in every request, and not relying on the defaults of the key, gives the same result on every server."

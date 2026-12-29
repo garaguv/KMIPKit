@@ -1147,7 +1147,7 @@ msgstr "Отказал ли сервер или у библиотеки не б�
 
 #: crates/kmipkit-ffi/README.md
 msgid "`kmip_envelope_*`: data sealed in the program with a key of its own that a KMS key protects; bytes, streams by callbacks and files by path; rewrap for another KMS key ([in C](1)). From 1.1.0 on."
-msgstr "`kmip_envelope_*`: данные, запечатанные в программе отдельным ключом, который защищает ключ KMS; байты, потоки данных через колбэки и файлы по пути; переобёртывание на другой ключ KMS ([в C](1)). Начиная с 1.1.0."
+msgstr "`kmip_envelope_*`: данные, запечатанные в программе отдельным ключом, который защищён ключом KMS; байты, потоки данных через колбэки и файлы по пути; переобёртывание на другой ключ KMS ([в C](1)). Начиная с 1.1.0."
 
 #: crates/kmipkit-ffi/README.md
 msgid "Everything else"
@@ -3467,7 +3467,7 @@ msgstr "Часть [руководства по C](1). Программа отп
 
 #: docs/c/cryptography.md
 msgid "Every operation on this page is a request to the server: the library only sends it and reads the answer. To encrypt in the program with a key that the server protects, see [envelope encryption](1). Which algorithms and modes exist is the server's to say ([what the server supports](2))."
-msgstr "Каждая операция на этой странице — это запрос к серверу: библиотека только отправляет его и читает ответ. Чтобы шифровать в программе ключом, который защищает сервер, см. [конвертное шифрование](1). Какие есть алгоритмы и режимы, говорит сервер ([что поддерживает сервер](2))."
+msgstr "Каждая операция на этой странице — это запрос к серверу: библиотека только отправляет его и читает ответ. Чтобы шифровать в программе ключом, который защищён сервером, см. [конвертное шифрование](1). Какие есть алгоритмы и режимы, говорит сервер ([что поддерживает сервер](2))."
 
 #: docs/c/cryptography.md
 msgid "In the fragments, `client` is a connection, `error` a `kmip_error *` that starts null, and `key`, `private_key` and `public_key` identifiers of objects that are active ([the life of a key](1)). Every fragment is compiled by the tests; the programs they come from were run against a real server ([which, and when](2)). The test server of the repository is no stand-in here: its *Encrypt* and *Decrypt* are the same XOR of the data with the key's bytes, which ignores the *Cryptographic Parameters* and returns no IV or tag (enough for the tests to see a round trip), and it has none of the other operations of this page ([what it does](3))."

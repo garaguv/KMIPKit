@@ -8335,7 +8335,7 @@ msgstr "**Асинхронный пул может сменить его во в
 
 #: docs/envelope.md
 msgid "From 1.1.0 on. Encrypt data in the program, with a key of its own that a key of the KMS protects. The KMS never sees the data, its key never leaves it, and changing that key does not mean encrypting the data again."
-msgstr "Начиная с 1.1.0. Шифруйте данные в программе собственным ключом, который защищает ключ KMS. KMS никогда не видит данных, его ключ никогда его не покидает, а смена этого ключа не означает, что данные нужно шифровать заново."
+msgstr "Начиная с 1.1.0. Шифруйте данные в программе собственным ключом, который защищён ключом KMS. KMS никогда не видит данных, его ключ никогда его не покидает, а смена этого ключа не означает, что данные нужно шифровать заново."
 
 #: docs/envelope.md
 msgid "**Sealing** makes a random *data key* (32 bytes, from OpenSSL), encrypts the data with it here (AES-256-GCM, in segments), and asks the KMS to encrypt the data key with the *KMS key* (one *Encrypt*). The sealed data holds both: the data encrypted, and the data key that only the KMS can open."
@@ -10735,7 +10735,7 @@ msgstr "Файлы, запечатанные конвертным шифрова
 
 #: docs/cli/envelope.md
 msgid "The data are encrypted here, in this machine, with a data key that a key of the KMS encrypts: any size, and only the data key travels ([Envelope encryption](1))."
-msgstr "Данные шифруются здесь, на этой машине, ключом данных, который шифрует ключ KMS: размер любой, а передаётся только ключ данных ([конвертное шифрование](1))."
+msgstr "Данные шифруются здесь, на этой машине, ключом данных, который зашифрован ключом KMS: размер любой, а передаётся только ключ данных ([конвертное шифрование](1))."
 
 #: docs/cli/envelope.md
 msgid "Seals a file with [envelope encryption](1): the KMS key `--key-id ID` encrypts a data key, the data key encrypts the file here. `--out FILE` is written whole or not at all, and **replaces a file of that name** without asking. `--context TEXT` binds the data to a text that must be given again to open it (a file name, a tenant). `--suite 2` (from 1.5.0 on) writes the [suite](2) for programs that must use approved cryptography; versions before 1.5.0 do not open it. The others need no option: they read the suite from the file, and `rewrap` keeps it."
