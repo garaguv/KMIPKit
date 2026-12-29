@@ -5203,7 +5203,7 @@ msgstr "`binascii.Error` при чтении строки"
 
 #: docs/python/field-encryption.md
 msgid "The text column holds something that is not base64, such as most values in clear. One that happens to be base64 is an `Integrity`."
-msgstr ""
+msgstr "В текстовом столбце — то, что не является base64, как большинство открытых значений. То, что случайно оказалось base64, — это `Integrity`."
 
 #: docs/python/field-encryption.md
 msgid "`ConnectionFailure`, `ServerError`, `PoolTimeout`... when a row is written or a query is made"
@@ -5303,7 +5303,7 @@ msgstr "Нативный объект освобождается один раз
 
 #: docs/python/safety.md
 msgid "A function the library is calling (a trace, a request hook, a transport, a handler) cannot close the object that is calling it, nor the `Pool` that lent it: `RuntimeError`. A handler can close its `Connection`, which ends when the handler's method returns. The `close` of a transport may call its client's: it does nothing more."
-msgstr ""
+msgstr "Функция, которую вызывает библиотека (трассировка, хук запросов, транспорт, обработчик), не может закрыть ни объект, который её вызывает, ни `Pool`, который его выдал: `RuntimeError`. Обработчик может закрыть своё `Connection`, и оно заканчивается, когда возвращается метод обработчика. Из `close` транспорта можно вызвать и тот же метод его клиента: он уже ничего не делает."
 
 #: docs/python/safety.md
 msgid "Items, `Attributes` and responses hold no connection: they are freed by the garbage collector like any object, with nothing to close."
@@ -5431,7 +5431,7 @@ msgstr "`bytes`, которые передаёт программа (`data=b\"..
 
 #: docs/python/safety.md
 msgid "No: an immutable `bytes` cannot be overwritten. Pass a `bytearray` and zero it after the call (`buffer[:] = bytes(len(buffer))`) to leave no copy of the package's."
-msgstr "Нет: неизменяемые `bytes` нельзя затереть. Чтобы не оставалось копии, доставшейся пакету, передавайте `bytearray` и после вызова обнуляйте его (`buffer[:] = bytes(len(buffer))`)."
+msgstr "Нет: неизменяемые `bytes` нельзя затереть. Чтобы от пакета не оставалось ни одной копии, передавайте `bytearray` и после вызова обнуляйте его (`buffer[:] = bytes(len(buffer))`)."
 
 #: docs/python/safety.md
 msgid "A `str`: `password`, `pkcs12_password`, `Item.text`"
