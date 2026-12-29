@@ -6531,7 +6531,7 @@ msgstr "Bricht das Erzeugen eines Schlüssels ab und lässt nichts zurück. Hatt
 
 #: docs/java/operations/cancel.md
 msgid "This needs a name that no other key has."
-msgstr ""
+msgstr "Das braucht einen Namen, den kein anderer Schlüssel hat."
 
 #: docs/java/operations/process.md
 msgid "Process (Java)"
@@ -6539,19 +6539,19 @@ msgstr "Process (Java)"
 
 #: docs/java/operations/process.md
 msgid "Asks the server to finish a request now, and then asks for the result. After *Process*, the server does not answer *Operation Pending* to the next *Poll*."
-msgstr ""
+msgstr "Bittet den Server, eine Anfrage jetzt fertigzustellen, und fragt dann nach dem Ergebnis. Nach *Process* antwortet der Server auf das nächste *Poll* nicht mit *Operation Pending*."
 
 #: docs/java/operations/process.md
 msgid "The fields are those of the answer to the request that was pending."
-msgstr ""
+msgstr "Die Felder sind die der Antwort auf die Anfrage, die ausstand."
 
 #: docs/java/operations/process.md
 msgid "Finishes all that is pending before the program stops, so that nothing is left without its result. The server says what is pending with [Query Asynchronous Requests](1)."
-msgstr ""
+msgstr "Stellt alles fertig, was aussteht, bevor das Programm endet, damit nichts ohne sein Ergebnis bleibt. Was aussteht, sagt der Server mit [Query Asynchronous Requests](1)."
 
 #: docs/java/operations/process.md
 msgid "The list may have requests of other programs that use the same identity."
-msgstr ""
+msgstr "Die Liste kann Anfragen anderer Programme enthalten, die dieselbe Identität verwenden."
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Java)"
@@ -6559,11 +6559,11 @@ msgstr "Query Asynchronous Requests (Java)"
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "Lists the requests that are not finished, or whose result nobody has asked for."
-msgstr ""
+msgstr "Listet die Anfragen auf, die nicht fertig sind oder nach deren Ergebnis niemand gefragt hat."
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "A program that starts again finds the creations it was waiting for. The request asks for *Create* only, and the answer has for each one its correlation value, which is what [Poll](1) needs, and its stage. The ones that are finished go to `ready`, to be polled now; the method returns the others."
-msgstr ""
+msgstr "Ein Programm, das wieder startet, findet die Erzeugungen, auf die es gewartet hat. Die Anfrage fragt nur nach *Create*, und die Antwort enthält für jede ihren Korrelationswert, den [Poll](1) braucht, und ihr Stadium. Die fertigen kommen nach `ready`, um jetzt abgefragt zu werden; die Methode gibt die anderen zurück."
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `Tag.ASYNCHRONOUS_CORRELATION_VALUES`."
@@ -6583,15 +6583,15 @@ msgstr "Create User (Java)"
 
 #: docs/java/operations/create-user.md
 msgid "A user with a name and a credential. `credential` is the identifier [Create Credential](1) gave."
-msgstr ""
+msgstr "Ein Benutzer mit einem Namen und Zugangsdaten. `credential` ist die Kennung, die [Create Credential](1) geliefert hat."
 
 #: docs/java/operations/create-user.md
 msgid "Everything a new person needs, in order: the credential, the group and the user with links to both. If a step fails, what was made before is removed, so there is never a credential without its user."
-msgstr ""
+msgstr "Alles, was eine neue Person braucht, der Reihe nach: die Zugangsdaten, die Gruppe und der Benutzer mit Verknüpfungen zu beiden. Schlägt ein Schritt fehl, wird entfernt, was vorher angelegt wurde, es gibt also nie Zugangsdaten ohne ihren Benutzer."
 
 #: docs/java/operations/create-user.md
 msgid "The password comes from the person or from a secret store, never from the code."
-msgstr ""
+msgstr "Das Passwort kommt von der Person oder aus einem Speicher für Geheimnisse, nie aus dem Code."
 
 #: docs/java/operations/create-group.md
 msgid "Create Group (Java)"
@@ -6599,15 +6599,15 @@ msgstr "Create Group (Java)"
 
 #: docs/java/operations/create-group.md
 msgid "A group with a name."
-msgstr ""
+msgstr "Eine Gruppe mit einem Namen."
 
 #: docs/java/operations/create-group.md
 msgid "Puts a key that exists in the group, and lists what the group has. The group does not know its members: each object has a *Group Link* to the group, and *Locate* finds the objects that have it."
-msgstr ""
+msgstr "Nimmt einen vorhandenen Schlüssel in die Gruppe auf und listet auf, was die Gruppe enthält. Die Gruppe kennt ihre Mitglieder nicht: Jedes Objekt hat einen *Group Link* auf die Gruppe, und *Locate* findet die Objekte, die ihn haben."
 
 #: docs/java/operations/create-group.md
 msgid "An object may be in several groups: each *Group Link* is one more value."
-msgstr ""
+msgstr "Ein Objekt kann in mehreren Gruppen sein: Jeder *Group Link* ist ein weiterer Wert."
 
 #: docs/java/operations/create-credential.md
 msgid "Create Credential (Java)"
@@ -6615,19 +6615,19 @@ msgstr "Create Credential (Java)"
 
 #: docs/java/operations/create-credential.md
 msgid "A password, which the program reads from the environment and not from the code."
-msgstr ""
+msgstr "Ein Passwort, das das Programm aus der Umgebung liest und nicht aus dem Code."
 
 #: docs/java/operations/create-credential.md
 msgid "It serves for nothing until a user [has a link to it](1)."
-msgstr ""
+msgstr "Es nützt nichts, bis ein Benutzer [eine Verknüpfung darauf hat](1)."
 
 #: docs/java/operations/create-credential.md
 msgid "A user who authenticates with a certificate, or with the codes of a device that changes them every 30 seconds (TOTP). The seed of the device comes in a file from its maker, and the server needs it to check the codes."
-msgstr ""
+msgstr "Ein Benutzer, der sich mit einem Zertifikat authentifiziert oder mit den Codes eines Geräts, das sie alle 30 Sekunden ändert (TOTP). Der Seed des Geräts kommt in einer Datei von dessen Hersteller, und der Server braucht ihn, um die Codes zu prüfen."
 
 #: docs/java/operations/create-credential.md
 msgid "TOTP devices use HMAC with SHA-1 unless their maker says another. The credential of a certificate is the *Certificate* itself."
-msgstr ""
+msgstr "TOTP-Geräte verwenden HMAC mit SHA-1, sofern ihr Hersteller nichts anderes sagt. Bei einem Zertifikat sind die Zugangsdaten das *Certificate* selbst."
 
 #: docs/java/operations/server/put.md
 msgid "Put, sent by the server (Java)"
@@ -6635,15 +6635,15 @@ msgstr "Put, vom Server gesendet (Java)"
 
 #: docs/java/operations/server/put.md
 msgid "A handler that keeps the keys the server sends, in a map of the program. When the function returns, the server is told that the client has the object; nothing has to be written in the answer."
-msgstr ""
+msgstr "Ein Handler, der die Schlüssel, die der Server sendet, in einer Map des Programms aufbewahrt. Wenn die Funktion zurückkehrt, erfährt der Server, dass der Client das Objekt hat; in die Antwort muss nichts geschrieben werden."
 
 #: docs/java/operations/server/put.md
 msgid "Give the handler to a [listener](1) or to [`client.serve`](2). Its functions may run in several threads: use a map made for that, such as `ConcurrentHashMap`."
-msgstr ""
+msgstr "Geben Sie den Handler einem [Listener](1) oder [`client.serve`](2). Seine Funktionen können in mehreren Threads laufen: Verwenden Sie eine dafür gemachte Map, etwa `ConcurrentHashMap`."
 
 #: docs/java/operations/server/put.md
 msgid "A handler that accepts symmetric keys only, knows when one takes the place of another, and stores each key before it answers. If the store fails, the server is told so and can send the key again."
-msgstr ""
+msgstr "Ein Handler, der nur symmetrische Schlüssel annimmt, weiß, wann einer an die Stelle eines anderen tritt, und jeden Schlüssel speichert, bevor er antwortet. Schlägt der Speicher fehl, erfährt der Server es und kann den Schlüssel noch einmal senden."
 
 #: docs/java/operations/server/notify.md
 msgid "Notify, sent by the server (Java)"
@@ -6651,19 +6651,19 @@ msgstr "Notify, vom Server gesendet (Java)"
 
 #: docs/java/operations/server/notify.md
 msgid "A handler that prints what changed in an object, and what was deleted."
-msgstr ""
+msgstr "Ein Handler, der ausgibt, was sich an einem Objekt geändert hat und was gelöscht wurde."
 
 #: docs/java/operations/server/notify.md
 msgid "`printing` goes to a [listener](1) or to [`client.serve`](2)."
-msgstr ""
+msgstr "`printing` geht an einen [Listener](1) oder an [`client.serve`](2)."
 
 #: docs/java/operations/server/notify.md
 msgid "A program that keeps copies of its keys. When the server says that a key changed, the handler only forgets the copy. The next time the key is needed, the program reads it again."
-msgstr ""
+msgstr "Ein Programm, das Kopien seiner Schlüssel behält. Wenn der Server sagt, dass sich ein Schlüssel geändert hat, vergisst der Handler nur die Kopie. Wenn der Schlüssel das nächste Mal gebraucht wird, liest das Programm ihn erneut."
 
 #: docs/java/operations/server/notify.md
 msgid "The handler does not call the server: the connection it runs on is busy with the notification. A notification may be lost while nobody listens, so a copy should also have an end ([Obtain Lease](1))."
-msgstr ""
+msgstr "Der Handler ruft den Server nicht auf: Die Verbindung, auf der er läuft, ist mit der Mitteilung belegt. Eine Mitteilung kann verloren gehen, während niemand lauscht, eine Kopie sollte also auch ein Ende haben ([Obtain Lease](1))."
 
 #: docs/java/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
@@ -6675,15 +6675,15 @@ msgstr "Query, vom Server gesendet (Java)"
 
 #: docs/java/operations/server/query.md
 msgid "There is nothing to write. A handler without `onQuery` answers with the operations the library accepts from a server and the object types of the KMIP version."
-msgstr ""
+msgstr "Es ist nichts zu schreiben. Ein Handler ohne `onQuery` antwortet mit den Operationen, die die Bibliothek von einem Server annimmt, und den Objekttypen der KMIP-Version."
 
 #: docs/java/operations/server/query.md
 msgid "The client says who it is, and says only what it does: this one takes new keys but has no use for a *Notify*. `onQuery` gets the answer of the library and returns the one to send."
-msgstr ""
+msgstr "Der Client sagt, wer er ist, und nennt nur, was er tut: Dieser nimmt neue Schlüssel an, hat aber keine Verwendung für ein *Notify*. `onQuery` bekommt die Antwort der Bibliothek und gibt die zurück, die gesendet werden soll."
 
 #: docs/java/operations/server/query.md
 msgid "Each `with...` method returns a copy of the answer with one field changed."
-msgstr ""
+msgstr "Jede `with...`-Methode gibt eine Kopie der Antwort zurück, in der ein Feld geändert ist."
 
 #: docs/java/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Java)"
@@ -6691,15 +6691,15 @@ msgstr "Discover Versions, vom Server gesendet (Java)"
 
 #: docs/java/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no function."
-msgstr ""
+msgstr "Es ist nichts zu schreiben. Jeder Handler antwortet, auch einer, der keine Funktion setzt."
 
 #: docs/java/operations/server/discover-versions.md
 msgid "Shows what the library answers, without a server: the program plays its part. This is useful in a test. `Client.over` sends the request to a function, and the function gives it to the handler."
-msgstr ""
+msgstr "Zeigt, was die Bibliothek antwortet, ohne einen Server: Das Programm spielt dessen Rolle. Das ist in einem Test nützlich. `Client.over` sendet die Anfrage an eine Funktion, und die Funktion gibt sie dem Handler."
 
 #: docs/java/operations/server/discover-versions.md
 msgid "The version the server uses in each message is told to [`onMessage`](1), before the functions for its requests; it is also the second argument of `onQuery`."
-msgstr ""
+msgstr "Die Version, die der Server in jeder Nachricht verwendet, erfährt [`onMessage`](1), vor den Funktionen für deren Anfragen; sie ist auch das zweite Argument von `onQuery`."
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Java)"
@@ -6707,27 +6707,27 @@ msgstr "Set Endpoint Role, vom Server gesendet (Java)"
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `serve` returns then, and the same client sends requests again."
-msgstr ""
+msgstr "Der Server beantwortet die Anfragen des Clients, dann tauschen sie die Rollen, und am Ende gibt der Server die Rolle zurück. `serve` kehrt dann zurück, und derselbe Client sendet wieder Anfragen."
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "A program that serves all day. Giving the role back and closing the connection are two different endings: after the first the client is still connected, and after the second the program makes a new one."
-msgstr ""
+msgstr "Ein Programm, das den ganzen Tag antwortet. Die Rolle zurückzugeben und die Verbindung zu schließen sind zwei verschiedene Enden: Nach dem ersten ist der Client noch verbunden, und nach dem zweiten baut das Programm eine neue Verbindung auf."
 
 #: docs/csharp/operations.md
 msgid "Part of the [C# guide](1). KMIP has an operation for each thing a client asks of a server. Each one has a page here, with a basic and an advanced example, its fields and what can go wrong."
-msgstr ""
+msgstr "Teil der [C#-Anleitung](1). KMIP hat eine Operation für jede Sache, die ein Client von einem Server verlangt. Jede hat hier eine Seite mit einem einfachen und einem fortgeschrittenen Beispiel, ihren Feldern und dem, was schiefgehen kann."
 
 #: docs/csharp/operations.md
 msgid "Every operation is a method of `Client` (`IOperations`) that takes its request and returns its response: *Create* is `client.Create(new CreateRequest()...)`, which returns a `CreateResponse`. The ones programs use most also start with a [shortcut](1), which fills the request and ends with `.Send()`:"
-msgstr ""
+msgstr "Jede Operation ist eine Methode von `Client` (`IOperations`), die ihre Anfrage nimmt und ihre Antwort zurückgibt: *Create* ist `client.Create(new CreateRequest()...)`, das eine `CreateResponse` zurückgibt. Die, die Programme am häufigsten verwenden, beginnen auch mit einer [Kurzform](1), die die Anfrage füllt und mit `.Send()` endet:"
 
 #: docs/csharp/operations.md
 msgid "Both throw a `KmipException` if something goes wrong ([errors](1)). `AsyncPool` has the same methods (`IAsyncOperations`, suffixed with `Async`, such as `CreateAsync`, `QueryAsync`), each returning a `Task<TResponse>`, as well as the 24 shortcuts (`IAsyncShortcuts`) whose `.Send()` returns `Task<TResponse>` ([the asynchronous pool](2))."
-msgstr ""
+msgstr "Beide werfen eine `KmipException`, wenn etwas schiefgeht ([Fehler](1)). `AsyncPool` hat dieselben Methoden (`IAsyncOperations`, mit der Endung `Async`, etwa `CreateAsync`, `QueryAsync`), jede gibt einen `Task<TResponse>` zurück, und auch die 24 Kurzformen (`IAsyncShortcuts`), deren `.Send()` einen `Task<TResponse>` zurückgibt ([der asynchrone Pool](2))."
 
 #: docs/csharp/operations.md
 msgid "In the tables, *KMIP* is the versions that have the operation. One that the version of the connection does not have is refused before anything is sent, with a `KmipLibraryException` whose `IsNotInVersion` is `true` ([versioning.md](1)). One that the server does not have is refused by the server (`KmipServerException`, kind `ErrorKind.Server`, reason `ResultReason.OperationNotSupported`)."
-msgstr ""
+msgstr "In den Tabellen steht unter *KMIP*, welche Versionen die Operation haben. Eine, die die Version der Verbindung nicht hat, wird abgelehnt, bevor etwas gesendet wird, mit einer `KmipLibraryException`, deren `IsNotInVersion` `true` ist ([versioning.md](1)). Eine, die der Server nicht hat, lehnt der Server ab (`KmipServerException`, Art `ErrorKind.Server`, Grund `ResultReason.OperationNotSupported`)."
 
 #: docs/csharp/operations.md
 msgid "Not methods of `IOperations`"
@@ -6743,35 +6743,35 @@ msgstr "`client.Batch()` ([Batches](1))"
 
 #: docs/csharp/operations.md
 msgid "`client.Retire(id, reason).Send()`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`client.Retire(id, reason).Send()`: *Get Attributes*, *Revoke*, falls Active (*Deactivate* in KMIP 3.0, es sei denn, es ist kompromittiert), *Destroy*, jedes in einer eigenen Nachricht ([Kurzformen](1))"
 
 #: docs/csharp/operations.md
 msgid "Any request, with a `Call` (asynchronous indicator, vendor fields, per-request settings)"
-msgstr ""
+msgstr "Eine beliebige Anfrage mit einem `Call` (Asynchronous Indicator, Herstellerfelder, Einstellungen für die einzelne Anfrage)"
 
 #: docs/csharp/operations.md
 msgid "`client.Send(request, call)` / `pool.SendAsync(request, call)` ([a call](1))"
-msgstr ""
+msgstr "`client.Send(request, call)` / `pool.SendAsync(request, call)` ([ein Aufruf](1))"
 
 #: docs/csharp/operations.md
 msgid "A response the library does not decode into a typed response"
-msgstr ""
+msgstr "Eine Antwort, die die Bibliothek nicht in eine typisierte Antwort dekodiert"
 
 #: docs/csharp/operations.md
 msgid "`client.SendRaw(request)` or `SendRaw(request, call)`, and `pool.SendRawAsync(...)` ([requests](1))"
-msgstr ""
+msgstr "`client.SendRaw(request)` oder `SendRaw(request, call)`, und `pool.SendRawAsync(...)` ([Anfragen](1))"
 
 #: docs/csharp/operations.md
 msgid "`client.SendOperation(number, fields)`, `pool.SendOperationAsync(...)` ([requests](1))"
-msgstr ""
+msgstr "`client.SendOperation(number, fields)`, `pool.SendOperationAsync(...)` ([Anfragen](1))"
 
 #: docs/csharp/operations.md
 msgid "`client.Exchange(message)`, `pool.ExchangeAsync(...)` ([requests](1))"
-msgstr ""
+msgstr "`client.Exchange(message)`, `pool.ExchangeAsync(...)` ([Anfragen](1))"
 
 #: docs/csharp/operations.md
 msgid "A check or preview without sending"
-msgstr ""
+msgstr "Eine Prüfung oder Vorschau, ohne zu senden"
 
 #: docs/csharp/operations.md
 msgid "`client.ValidateRequest(request)`, `client.PreviewRequest(request)` ([diagnostics](1))"
@@ -6791,7 +6791,7 @@ msgstr "Create (C#)"
 
 #: docs/csharp/operations/create.md
 msgid "Part of the [C# guide](1): [every operation](2)."
-msgstr ""
+msgstr "Teil der [C#-Anleitung](1): [alle Operationen](2)."
 
 #: docs/csharp/operations/create-key-pair.md
 msgid "Create Key Pair (C#)"
@@ -6807,7 +6807,7 @@ msgstr "Speichert einen AES-256-Schlüssel, den das Programm schon hat, in `mate
 
 #: docs/csharp/operations/register.md
 msgid "The program still has its copy of the key. Overwrite the array with zeros when it is no longer needed ([secrets](1))."
-msgstr ""
+msgstr "Das Programm hat seine Kopie des Schlüssels noch. Überschreiben Sie das Array mit Nullen, wenn es nicht mehr gebraucht wird ([Geheimnisse](1))."
 
 #: docs/csharp/operations/import.md
 msgid "Import (C#)"
@@ -6815,7 +6815,7 @@ msgstr "Import (C#)"
 
 #: docs/csharp/operations/import.md
 msgid "The key passes through the program in the clear. To avoid it, ask for it [wrapped](1)."
-msgstr ""
+msgstr "Der Schlüssel geht im Klartext durch das Programm. Um das zu vermeiden, verlangen Sie ihn [verpackt](1)."
 
 #: docs/csharp/operations/derive-key.md
 msgid "Derive Key (C#)"
@@ -7207,7 +7207,7 @@ msgstr "Get Constraints (C#)"
 
 #: docs/csharp/operations/get-constraints.md
 msgid "Checks a key before creating it. The program can then say what is wrong in its own words, and not only that the server refused the request. The answer is the problem an AES key of that length has, or null if it has none."
-msgstr ""
+msgstr "Prüft einen Schlüssel, bevor er erzeugt wird. Das Programm kann dann mit eigenen Worten sagen, was falsch ist, und nicht nur, dass der Server die Anfrage abgelehnt hat. Die Antwort ist das Problem, das ein AES-Schlüssel dieser Länge hat, oder null, wenn er keines hat."
 
 #: docs/csharp/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `Tag.Constraints`."
@@ -7299,11 +7299,11 @@ msgstr "Put, vom Server gesendet (C#)"
 
 #: docs/csharp/operations/server/put.md
 msgid "A handler that keeps the keys the server sends, in a dictionary of the program. When the callback returns, the server is told that the client has the object; nothing has to be written in the answer."
-msgstr ""
+msgstr "Ein Handler, der die Schlüssel, die der Server sendet, in einem Dictionary des Programms aufbewahrt. Wenn der Callback zurückkehrt, erfährt der Server, dass der Client das Objekt hat; in die Antwort muss nichts geschrieben werden."
 
 #: docs/csharp/operations/server/put.md
 msgid "Give the handler to a [listener](1) or to [`client.Serve`](2). Its callbacks may run on several threads: use a thread-safe collection such as `ConcurrentDictionary`."
-msgstr ""
+msgstr "Geben Sie den Handler einem [Listener](1) oder [`client.Serve`](2). Seine Callbacks können auf mehreren Threads laufen: Verwenden Sie eine threadsichere Collection, etwa `ConcurrentDictionary`."
 
 #: docs/csharp/operations/server/notify.md
 msgid "Notify, sent by the server (C#)"
@@ -7311,7 +7311,7 @@ msgstr "Notify, vom Server gesendet (C#)"
 
 #: docs/csharp/operations/server/notify.md
 msgid "`printing` goes to a [listener](1) or to [`client.Serve`](2)."
-msgstr ""
+msgstr "`printing` geht an einen [Listener](1) oder an [`client.Serve`](2)."
 
 #: docs/csharp/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag.AttributeReference`."
@@ -7323,15 +7323,15 @@ msgstr "Query, vom Server gesendet (C#)"
 
 #: docs/csharp/operations/server/query.md
 msgid "There is nothing to write. A handler without `OnQuery` answers with the operations the library accepts from a server and the object types of the KMIP version."
-msgstr ""
+msgstr "Es ist nichts zu schreiben. Ein Handler ohne `OnQuery` antwortet mit den Operationen, die die Bibliothek von einem Server annimmt, und den Objekttypen der KMIP-Version."
 
 #: docs/csharp/operations/server/query.md
 msgid "The client says who it is, and says only what it does: this one takes new keys but has no use for a *Notify*. `OnQuery` gets the answer of the library and returns the one to send."
-msgstr ""
+msgstr "Der Client sagt, wer er ist, und nennt nur, was er tut: Dieser nimmt neue Schlüssel an, hat aber keine Verwendung für ein *Notify*. `OnQuery` bekommt die Antwort der Bibliothek und gibt die zurück, die gesendet werden soll."
 
 #: docs/csharp/operations/server/query.md
 msgid "Each `With...` method returns a copy of the answer with one field changed."
-msgstr ""
+msgstr "Jede `With...`-Methode gibt eine Kopie der Antwort zurück, in der ein Feld geändert ist."
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C#)"
@@ -7339,15 +7339,15 @@ msgstr "Discover Versions, vom Server gesendet (C#)"
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no callback."
-msgstr ""
+msgstr "Es ist nichts zu schreiben. Jeder Handler antwortet, auch einer, der keinen Callback setzt."
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "Shows what the library answers, without a server: the program plays its part. This is useful in a test. `Client.Over` sends each request through an `ITransport`, and the transport passes it to the handler."
-msgstr ""
+msgstr "Zeigt, was die Bibliothek antwortet, ohne einen Server: Das Programm spielt dessen Rolle. Das ist in einem Test nützlich. `Client.Over` sendet jede Anfrage über einen `ITransport`, und der Transport gibt sie an den Handler weiter."
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "The version the server uses in its messages is passed to `OnMessage` (for every message) and as the second argument of `OnQuery`."
-msgstr ""
+msgstr "Die Version, die der Server in seinen Nachrichten verwendet, wird an `OnMessage` übergeben (bei jeder Nachricht) und als zweites Argument an `OnQuery`."
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C#)"
@@ -7355,43 +7355,43 @@ msgstr "Set Endpoint Role, vom Server gesendet (C#)"
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `Serve` returns then, and the same client sends requests again."
-msgstr ""
+msgstr "Der Server beantwortet die Anfragen des Clients, dann tauschen sie die Rollen, und am Ende gibt der Server die Rolle zurück. `Serve` kehrt dann zurück, und derselbe Client sendet wieder Anfragen."
 
 #: docs/cpp/operations.md
 msgid "Part of the [C++ guide](1). KMIP has an operation for each thing a client asks of a server. Each one has a page here, with a basic and an advanced example, its fields and what can go wrong."
-msgstr ""
+msgstr "Teil der [C++-Anleitung](1). KMIP hat eine Operation für jede Sache, die ein Client von einem Server verlangt. Jede hat hier eine Seite mit einem einfachen und einem fortgeschrittenen Beispiel, ihren Feldern und dem, was schiefgehen kann."
 
 #: docs/cpp/operations.md
 msgid "Every operation is a method of `kmipkit::Client` that takes its request struct and returns its response struct: *Create* is `client.create(req)`, which returns a `CreateResponse`. The ones programs use most also have a [shortcut](1) ending in `.send()`:"
-msgstr ""
+msgstr "Jede Operation ist eine Methode von `kmipkit::Client`, die ihre Anfragestruktur nimmt und ihre Antwortstruktur zurückgibt: *Create* ist `client.create(req)`, das eine `CreateResponse` zurückgibt. Die, die Programme am häufigsten verwenden, haben auch eine [Kurzform](1), die mit `.send()` endet:"
 
 #: docs/cpp/operations.md
 msgid "Both throw `kmipkit::Error` on failure ([errors](1)). `AsyncPool` has the same methods, each returning `std::future<Response>` ([concurrency](2))."
-msgstr ""
+msgstr "Beide werfen bei einem Fehler `kmipkit::Error` ([Fehler](1)). `AsyncPool` hat dieselben Methoden, jede gibt `std::future<Response>` zurück ([Nebenläufigkeit](2))."
 
 #: docs/cpp/operations.md
 msgid "In the tables, *KMIP* lists the protocol versions that define the operation. An operation not present in the negotiated version throws `InvalidRequestError` with `is_not_in_version() == true` before anything is sent ([versioning.md](1)). An operation the server does not implement throws `ServerError` with reason *Operation Not Supported*."
-msgstr ""
+msgstr "In den Tabellen steht unter *KMIP*, welche Protokollversionen die Operation definieren. Eine Operation, die es in der ausgehandelten Version nicht gibt, wirft `InvalidRequestError` mit `is_not_in_version() == true`, bevor etwas gesendet wird ([versioning.md](1)). Eine Operation, die der Server nicht implementiert, wirft `ServerError` mit dem Grund *Operation Not Supported*."
 
 #: docs/cpp/operations.md
 msgid "Two calls take what the program wrote itself: `client.send_operation(number, fields)`, [a payload](1) for an operation of KMIP or of a vendor, and `client.exchange(message)`, [a whole message already encoded](2)."
-msgstr ""
+msgstr "Zwei Aufrufe nehmen, was das Programm selbst geschrieben hat: `client.send_operation(number, fields)`, [ein Payload](1) für eine Operation von KMIP oder eines Herstellers, und `client.exchange(message)`, [eine ganze, schon kodierte Nachricht](2)."
 
 #: docs/cpp/operations.md
 msgid "Notes on naming"
-msgstr ""
+msgstr "Hinweise zu den Namen"
 
 #: docs/cpp/operations.md
 msgid "Three KMIP operation names cannot be the name of a method in C++, or are better not: `register` and `export` are keywords, and `import` has a meaning of its own since C++20. They are named:"
-msgstr ""
+msgstr "Drei Namen von KMIP-Operationen können in C++ kein Methodenname sein oder sind es besser nicht: `register` und `export` sind Schlüsselwörter, und `import` hat seit C++20 eine eigene Bedeutung. Sie heißen:"
 
 #: docs/cpp/operations.md
 msgid "On `Client` and `AsyncPool`"
-msgstr ""
+msgstr "An `Client` und `AsyncPool`"
 
 #: docs/cpp/operations.md
 msgid "On `Batch`"
-msgstr ""
+msgstr "An `Batch`"
 
 #: docs/cpp/operations/create.md
 msgid "Create (C++)"
@@ -7399,15 +7399,15 @@ msgstr "Create (C++)"
 
 #: docs/cpp/operations/create.md
 msgid "Part of the [C++ guide](1): [every operation](2)."
-msgstr ""
+msgstr "Teil der [C++-Anleitung](1): [alle Operationen](2)."
 
 #: docs/cpp/operations/create.md
 msgid "Create a 256-bit AES symmetric key using the shortcut:"
-msgstr ""
+msgstr "Erzeugt mit der Kurzform einen symmetrischen AES-Schlüssel mit 256 Bits:"
 
 #: docs/cpp/operations/create.md
 msgid "Create an AES-256 key via `CreateRequest` with explicit protection storage masks and non-extractable flag:"
-msgstr ""
+msgstr "Erzeugt über `CreateRequest` einen AES-256-Schlüssel mit ausdrücklich angegebenen Protection Storage Masks und dem Flag, dass er sich nicht extrahieren lässt:"
 
 #: docs/cpp/operations/create-key-pair.md
 msgid "Create Key Pair (C++)"
@@ -7415,11 +7415,11 @@ msgstr "Create Key Pair (C++)"
 
 #: docs/cpp/operations/create-key-pair.md
 msgid "Generate an RSA-2048 key pair using the shortcut. Each key gets a name of its own: in KMIP a name is of one object only."
-msgstr ""
+msgstr "Erzeugt mit der Kurzform ein RSA-2048-Schlüsselpaar. Jeder Schlüssel bekommt einen eigenen Namen: In KMIP gehört ein Name zu einem einzigen Objekt."
 
 #: docs/cpp/operations/create-key-pair.md
 msgid "Generate an ECDSA P-256 key pair with distinct private and public attributes using `CreateKeyPairRequest`:"
-msgstr ""
+msgstr "Erzeugt mit `CreateKeyPairRequest` ein ECDSA-P-256-Schlüsselpaar mit verschiedenen privaten und öffentlichen Attributen:"
 
 #: docs/cpp/operations/register.md
 msgid "Register (C++)"
@@ -7427,11 +7427,11 @@ msgstr "Register (C++)"
 
 #: docs/cpp/operations/register.md
 msgid "Register an existing 256-bit AES key using the shortcut (the method is `register_object`: `register` is a keyword of C++):"
-msgstr ""
+msgstr "Registriert mit der Kurzform einen vorhandenen AES-Schlüssel mit 256 Bits (die Methode heißt `register_object`: `register` ist ein Schlüsselwort von C++):"
 
 #: docs/cpp/operations/register.md
 msgid "Register an X.509 certificate with `RegisterRequest` and explicit protection storage masks:"
-msgstr ""
+msgstr "Registriert mit `RegisterRequest` und ausdrücklich angegebenen Protection Storage Masks ein X.509-Zertifikat:"
 
 #: docs/cpp/operations/import.md
 msgid "Import (C++)"
@@ -7439,15 +7439,15 @@ msgstr "Import (C++)"
 
 #: docs/cpp/operations/import.md
 msgid "Import an exported object with its identifier and attributes (the method is `import_object`: `import` has a meaning of its own in C++):"
-msgstr ""
+msgstr "Importiert ein exportiertes Objekt mit seiner Kennung und seinen Attributen (die Methode heißt `import_object`: `import` hat in C++ eine eigene Bedeutung):"
 
 #: docs/cpp/operations/import.md
 msgid "Copy an object from one server to another, with a client of each. If the other has an object with that identifier, the call fails: with `replace_existing = true` it would be replaced, and lost."
-msgstr ""
+msgstr "Kopiert ein Objekt von einem Server auf einen anderen, mit je einem Client. Hat der andere ein Objekt mit dieser Kennung, schlägt der Aufruf fehl: Mit `replace_existing = true` würde es ersetzt und ginge verloren."
 
 #: docs/cpp/operations/import.md
 msgid "*Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first. Values of `KeyWrapType`."
-msgstr ""
+msgstr "*Key Wrap Type*: wenn der Schlüssel verpackt ist, ob der Server ihn speichert, wie er ist, oder ihn vorher auspackt. Werte von `KeyWrapType`."
 
 #: docs/cpp/operations/derive-key.md
 msgid "Derive Key (C++)"
@@ -7455,11 +7455,11 @@ msgstr "Derive Key (C++)"
 
 #: docs/cpp/operations/derive-key.md
 msgid "Derive a 256-bit AES key with PBKDF2 from a key or a secret that the server has, which must have the usage *Derive Key*:"
-msgstr ""
+msgstr "Leitet mit PBKDF2 einen AES-Schlüssel mit 256 Bits aus einem Schlüssel oder einem Geheimnis ab, das der Server hat und das die Verwendung *Derive Key* haben muss:"
 
 #: docs/cpp/operations/derive-key.md
 msgid "Derive a key with HMAC-SHA256 specifying cryptographic parameters and usage mask on the derived key:"
-msgstr ""
+msgstr "Leitet mit HMAC-SHA256 einen Schlüssel ab und gibt dabei die kryptografischen Parameter und die Verwendungsmaske des abgeleiteten Schlüssels an:"
 
 #: docs/cpp/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag::DerivationParameters`."
@@ -7471,11 +7471,11 @@ msgstr "Create Split Key (C++)"
 
 #: docs/cpp/operations/create-split-key.md
 msgid "Generate a 256-bit AES key split into 5 shares with a threshold of 3:"
-msgstr ""
+msgstr "Erzeugt einen AES-Schlüssel mit 256 Bits, geteilt in 5 Teile mit einer Schwelle von 3:"
 
 #: docs/cpp/operations/create-split-key.md
 msgid "Split an existing key into 3 shares (threshold 2) with explicit storage protection masks. With XOR, every share is needed; a threshold below the number of shares needs polynomial sharing:"
-msgstr ""
+msgstr "Teilt einen vorhandenen Schlüssel in 3 Teile (Schwelle 2) mit ausdrücklich angegebenen Protection Storage Masks. Mit XOR wird jeder Teil gebraucht; eine Schwelle unter der Zahl der Teile braucht eine polynomiale Aufteilung:"
 
 #: docs/cpp/operations/join-split-key.md
 msgid "Join Split Key (C++)"
@@ -7483,15 +7483,15 @@ msgstr "Join Split Key (C++)"
 
 #: docs/cpp/operations/join-split-key.md
 msgid "Reconstruct a symmetric key from threshold shares stored on the server:"
-msgstr ""
+msgstr "Stellt einen symmetrischen Schlüssel aus so vielen auf dem Server gespeicherten Teilen wieder her, wie die Schwelle verlangt:"
 
 #: docs/cpp/operations/join-split-key.md
 msgid "Reconstruct a split key with new attributes and hardware protection masks:"
-msgstr ""
+msgstr "Stellt einen geteilten Schlüssel mit neuen Attributen und Masken für den Schutz in Hardware wieder her:"
 
 #: docs/cpp/operations/join-split-key.md
 msgid "*Secret Data Type*, when the parts form secret data. Values of `SecretDataType`."
-msgstr ""
+msgstr "*Secret Data Type*, wenn die Teile geheime Daten ergeben. Werte von `SecretDataType`."
 
 #: docs/cpp/operations/get.md
 msgid "Get (C++)"
@@ -7499,23 +7499,23 @@ msgstr "Get (C++)"
 
 #: docs/cpp/operations/get.md
 msgid "Retrieve an object from the server using the shortcut:"
-msgstr ""
+msgstr "Holt mit der Kurzform ein Objekt vom Server:"
 
 #: docs/cpp/operations/get.md
 msgid "Retrieve a private key in PKCS#8, wrapped under a Key Encryption Key, using `GetRequest`:"
-msgstr ""
+msgstr "Holt mit `GetRequest` einen privaten Schlüssel in PKCS#8, verpackt mit einem Key Encryption Key:"
 
 #: docs/cpp/operations/get.md
 msgid "*Key Format Type*: the format to return the key in. Values of `KeyFormatType`."
-msgstr ""
+msgstr "*Key Format Type*: das Format, in dem der Schlüssel zurückgegeben werden soll. Werte von `KeyFormatType`."
 
 #: docs/cpp/operations/get.md
 msgid "*Key Wrap Type*: whether to return a wrapped key as it was registered or unwrapped. Values of `KeyWrapType`."
-msgstr ""
+msgstr "*Key Wrap Type*: ob ein verpackter Schlüssel so zurückgegeben wird, wie er registriert wurde, oder ausgepackt. Werte von `KeyWrapType`."
 
 #: docs/cpp/operations/get.md
 msgid "*Key Compression Type*, for elliptic curve public keys. Values of `KeyCompressionType`."
-msgstr ""
+msgstr "*Key Compression Type*, für öffentliche Schlüssel auf elliptischen Kurven. Werte von `KeyCompressionType`."
 
 #: docs/cpp/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag::KeyWrappingSpecification`."
@@ -7527,11 +7527,11 @@ msgstr "Export (C++)"
 
 #: docs/cpp/operations/export.md
 msgid "Export an object together with all of its attributes (the method is `export_object`: `export` is a keyword of C++):"
-msgstr ""
+msgstr "Exportiert ein Objekt zusammen mit allen seinen Attributen (die Methode heißt `export_object`: `export` ist ein Schlüsselwort von C++):"
 
 #: docs/cpp/operations/export.md
 msgid "Export a key wrapped under a Key Encryption Key (KEK) so key material never travels in the clear:"
-msgstr ""
+msgstr "Exportiert einen Schlüssel, verpackt mit einem Key Encryption Key (KEK), damit Schlüsselmaterial nie im Klartext übertragen wird:"
 
 #: docs/cpp/operations/locate.md
 msgid "Locate (C++)"
@@ -7539,15 +7539,15 @@ msgstr "Locate (C++)"
 
 #: docs/cpp/operations/locate.md
 msgid "Find objects by name using the shortcut:"
-msgstr ""
+msgstr "Findet mit der Kurzform Objekte über den Namen:"
 
 #: docs/cpp/operations/locate.md
 msgid "Paginate through all online active AES-256 keys using `LocateRequest`:"
-msgstr ""
+msgstr "Geht mit `LocateRequest` seitenweise alle aktiven AES-256-Schlüssel durch, die online sind:"
 
 #: docs/cpp/operations/locate.md
 msgid "*Object Group Member*: which members of an object group to return. KMIP 2.x. Values of `ObjectGroupMember`."
-msgstr ""
+msgstr "*Object Group Member*: welche Mitglieder einer Objektgruppe zurückgegeben werden sollen. KMIP 2.x. Werte von `ObjectGroupMember`."
 
 #: docs/cpp/operations/check.md
 msgid "Check (C++)"
@@ -7555,11 +7555,11 @@ msgstr "Check (C++)"
 
 #: docs/cpp/operations/check.md
 msgid "Check whether a key permits encryption and decryption without performing an operation:"
-msgstr ""
+msgstr "Prüft, ob ein Schlüssel Ver- und Entschlüsseln erlaubt, ohne eine Operation auszuführen:"
 
 #: docs/cpp/operations/check.md
 msgid "Verify usage mask, remaining usage count, and lease time together, and inspect which constraints failed:"
-msgstr ""
+msgstr "Prüft Verwendungsmaske, verbleibende Verwendungszahl und Lease-Dauer zusammen und sieht nach, welche Bedingungen nicht erfüllt sind:"
 
 #: docs/cpp/operations/activate.md
 msgid "Activate (C++)"
@@ -7567,11 +7567,11 @@ msgstr "Activate (C++)"
 
 #: docs/cpp/operations/activate.md
 msgid "Move a newly created key from Pre-Active to Active using the shortcut:"
-msgstr ""
+msgstr "Bringt mit der Kurzform einen neu erzeugten Schlüssel von Pre-Active nach Active:"
 
 #: docs/cpp/operations/activate.md
 msgid "Activate a key in the same round trip as *Create* by chaining it inside a `Batch` with the ID placeholder:"
-msgstr ""
+msgstr "Aktiviert einen Schlüssel im selben Roundtrip wie *Create*, in einem `Batch` mit dem ID Placeholder verkettet:"
 
 #: docs/cpp/operations/revoke.md
 msgid "Revoke (C++)"
@@ -7579,11 +7579,11 @@ msgstr "Revoke (C++)"
 
 #: docs/cpp/operations/revoke.md
 msgid "Revoke an active key with *Cessation of Operation* using the shortcut:"
-msgstr ""
+msgstr "Widerruft mit der Kurzform einen aktiven Schlüssel mit *Cessation of Operation*:"
 
 #: docs/cpp/operations/revoke.md
 msgid "Revoke a compromised key with an explicit compromise occurrence timestamp via `RevokeRequest`:"
-msgstr ""
+msgstr "Widerruft über `RevokeRequest` einen kompromittierten Schlüssel mit ausdrücklich angegebenem Zeitpunkt der Kompromittierung:"
 
 #: docs/cpp/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag::RevocationReason`."
@@ -7595,11 +7595,11 @@ msgstr "Deactivate (C++)"
 
 #: docs/cpp/operations/deactivate.md
 msgid "Deactivate a key on a KMIP 3.0 server without marking it compromised:"
-msgstr ""
+msgstr "Deaktiviert einen Schlüssel auf einem KMIP-3.0-Server, ohne ihn als kompromittiert zu markieren:"
 
 #: docs/cpp/operations/deactivate.md
 msgid "Deactivate a key with an explicit reason and effective timestamp:"
-msgstr ""
+msgstr "Deaktiviert einen Schlüssel mit ausdrücklich angegebenem Grund und Zeitpunkt des Wirksamwerdens:"
 
 #: docs/cpp/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag::DeactivationReason`."
@@ -7611,11 +7611,11 @@ msgstr "Destroy (C++)"
 
 #: docs/cpp/operations/destroy.md
 msgid "Destroy the key material of a key that is *Pre-Active* or *Deactivated* using the shortcut:"
-msgstr ""
+msgstr "Vernichtet mit der Kurzform das Schlüsselmaterial eines Schlüssels, der *Pre-Active* oder *Deactivated* ist:"
 
 #: docs/cpp/operations/destroy.md
 msgid "Safely retire an object regardless of its current state (revokes if active, or deactivates in KMIP 3.0 when the reason is not a compromise, then destroys):"
-msgstr ""
+msgstr "Nimmt ein Objekt sicher außer Betrieb, in welchem Zustand es auch ist (widerruft es, wenn es aktiv ist, oder deaktiviert es in KMIP 3.0, wenn der Grund keine Kompromittierung ist, und vernichtet es dann):"
 
 #: docs/cpp/operations/obliterate.md
 msgid "Obliterate (C++)"
@@ -7623,11 +7623,11 @@ msgstr "Obliterate (C++)"
 
 #: docs/cpp/operations/obliterate.md
 msgid "Permanently remove a destroyed object and all of its metadata on a KMIP 3.0 server:"
-msgstr ""
+msgstr "Entfernt auf einem KMIP-3.0-Server ein vernichtetes Objekt und alle seine Metadaten endgültig:"
 
 #: docs/cpp/operations/obliterate.md
 msgid "Destroy a key and then obliterate its record. On a connection whose KMIP version has no *Obliterate* (2.0 and 2.1) nothing is sent, and the destroyed object stays:"
-msgstr ""
+msgstr "Vernichtet einen Schlüssel und entfernt dann seinen Eintrag mit *Obliterate*. Auf einer Verbindung, deren KMIP-Version kein *Obliterate* hat (2.0 und 2.1), wird nichts gesendet, und das vernichtete Objekt bleibt:"
 
 #: docs/cpp/operations/archive.md
 msgid "Archive (C++)"
@@ -7635,11 +7635,11 @@ msgstr "Archive (C++)"
 
 #: docs/cpp/operations/archive.md
 msgid "Tell the server that it may archive an object. When, and where to, the server decides:"
-msgstr ""
+msgstr "Teilt dem Server mit, dass er ein Objekt archivieren darf. Wann und wohin, entscheidet der Server:"
 
 #: docs/cpp/operations/archive.md
 msgid "Archive an object asynchronously and inspect whether the server queued it:"
-msgstr ""
+msgstr "Archiviert ein Objekt asynchron und sieht nach, ob der Server es in die Warteschlange gestellt hat:"
 
 #: docs/cpp/operations/recover.md
 msgid "Recover (C++)"
@@ -7647,11 +7647,11 @@ msgstr "Recover (C++)"
 
 #: docs/cpp/operations/recover.md
 msgid "Bring an archived object back to on-line storage:"
-msgstr ""
+msgstr "Holt ein archiviertes Objekt in den Online-Speicher zurück:"
 
 #: docs/cpp/operations/recover.md
 msgid "Recover an archived object asynchronously and poll if the restore is deferred:"
-msgstr ""
+msgstr "Holt ein archiviertes Objekt asynchron zurück und fragt mit *Poll*, wenn das Zurückholen verschoben ist:"
 
 #: docs/cpp/operations/re-key.md
 msgid "Re-key (C++)"
@@ -7659,11 +7659,11 @@ msgstr "Re-key (C++)"
 
 #: docs/cpp/operations/re-key.md
 msgid "Rotate a symmetric key using the shortcut:"
-msgstr ""
+msgstr "Rotiert mit der Kurzform einen symmetrischen Schlüssel:"
 
 #: docs/cpp/operations/re-key.md
 msgid "Rotate a symmetric key with a 1-hour activation offset and one more name using `ReKeyRequest`. The new key takes the names of the old one, which is left without them (KMIP 2.1 §6.1.46):"
-msgstr ""
+msgstr "Rotiert mit `ReKeyRequest` einen symmetrischen Schlüssel mit einem Aktivierungs-Offset von 1 Stunde und einem weiteren Namen. Der neue Schlüssel übernimmt die Namen des alten, der ohne sie zurückbleibt (KMIP 2.1 §6.1.46):"
 
 #: docs/cpp/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (C++)"
@@ -7671,11 +7671,11 @@ msgstr "Re-key Key Pair (C++)"
 
 #: docs/cpp/operations/re-key-key-pair.md
 msgid "Rotate an asymmetric key pair using the shortcut:"
-msgstr ""
+msgstr "Rotiert mit der Kurzform ein asymmetrisches Schlüsselpaar:"
 
 #: docs/cpp/operations/re-key-key-pair.md
 msgid "Rotate an asymmetric key pair with a delayed activation offset and one more name for each key. The new keys take the names of the old ones, which are left without them (KMIP 2.1 §6.1.47):"
-msgstr ""
+msgstr "Rotiert ein asymmetrisches Schlüsselpaar mit einem Offset für eine spätere Aktivierung und einem weiteren Namen für jeden Schlüssel. Die neuen Schlüssel übernehmen die Namen der alten, die ohne sie zurückbleiben (KMIP 2.1 §6.1.47):"
 
 #: docs/cpp/operations/obtain-lease.md
 msgid "Obtain Lease (C++)"
@@ -7683,11 +7683,11 @@ msgstr "Obtain Lease (C++)"
 
 #: docs/cpp/operations/obtain-lease.md
 msgid "Ask the server how long a locally cached copy of a key may be used:"
-msgstr ""
+msgstr "Fragt den Server, wie lange eine lokal zwischengespeicherte Kopie eines Schlüssels verwendet werden darf:"
 
 #: docs/cpp/operations/obtain-lease.md
 msgid "Combine *Obtain Lease* and *Get* in a single `Batch` to fetch a key together with its lease window:"
-msgstr ""
+msgstr "Verbindet *Obtain Lease* und *Get* in einem einzigen `Batch`, um einen Schlüssel zusammen mit seinem Lease-Zeitraum zu holen:"
 
 #: docs/cpp/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (C++)"
@@ -7695,11 +7695,11 @@ msgstr "Get Usage Allocation (C++)"
 
 #: docs/cpp/operations/get-usage-allocation.md
 msgid "Reserve 1,000 units of a key's *Usage Limits*: bytes or objects, as its *Usage Limits Unit* says:"
-msgstr ""
+msgstr "Reserviert 1,000 Einheiten der *Usage Limits* eines Schlüssels: Bytes oder Objekte, je nachdem, was seine *Usage Limits Unit* sagt:"
 
 #: docs/cpp/operations/get-usage-allocation.md
 msgid "Check whether the requested allocation is available before claiming it:"
-msgstr ""
+msgstr "Prüft, ob die verlangte Menge verfügbar ist, bevor es sie beansprucht:"
 
 #: docs/cpp/operations/get-attributes.md
 msgid "Get Attributes (C++)"
@@ -7707,11 +7707,11 @@ msgstr "Get Attributes (C++)"
 
 #: docs/cpp/operations/get-attributes.md
 msgid "Read all attributes of an object using the shortcut:"
-msgstr ""
+msgstr "Liest mit der Kurzform alle Attribute eines Objekts:"
 
 #: docs/cpp/operations/get-attributes.md
 msgid "Request only specific attributes (*State* and *Cryptographic Length*) and preserve any unreadable server attributes:"
-msgstr ""
+msgstr "Verlangt nur bestimmte Attribute (*State* und *Cryptographic Length*) und bewahrt unlesbare Attribute des Servers auf:"
 
 #: docs/cpp/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag::AttributeReference`."
@@ -7723,11 +7723,11 @@ msgstr "Get Attribute List (C++)"
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "List which attribute references exist on an object without fetching their values:"
-msgstr ""
+msgstr "Listet auf, welche Attributreferenzen es an einem Objekt gibt, ohne ihre Werte zu holen:"
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "Use the attribute list returned by *Get Attribute List* to fetch a filtered subset with *Get Attributes*:"
-msgstr ""
+msgstr "Verwendet die Attributliste, die *Get Attribute List* zurückgibt, um mit *Get Attributes* eine gefilterte Teilmenge zu holen:"
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `Tag::AttributeReference`."
@@ -7739,11 +7739,11 @@ msgstr "Add Attribute (C++)"
 
 #: docs/cpp/operations/add-attribute.md
 msgid "Add a comment attribute to an existing object with the shortcut:"
-msgstr ""
+msgstr "Fügt mit der Kurzform einem vorhandenen Objekt ein Kommentar-Attribut hinzu:"
 
 #: docs/cpp/operations/add-attribute.md
 msgid "Add a *Link* attribute connecting two objects using `AddAttributeRequest` and `Structures::link`:"
-msgstr ""
+msgstr "Fügt mit `AddAttributeRequest` und `Structures::link` ein *Link*-Attribut hinzu, das zwei Objekte verbindet:"
 
 #: docs/cpp/operations/set-attribute.md
 msgid "Set Attribute (C++)"
@@ -7751,11 +7751,11 @@ msgstr "Set Attribute (C++)"
 
 #: docs/cpp/operations/set-attribute.md
 msgid "Set a single-valued attribute on an object using the shortcut:"
-msgstr ""
+msgstr "Setzt mit der Kurzform ein Attribut mit einem einzigen Wert an einem Objekt:"
 
 #: docs/cpp/operations/set-attribute.md
 msgid "Say with `SetAttributeRequest` that the server may no longer give the key out (*Extractable*):"
-msgstr ""
+msgstr "Sagt mit `SetAttributeRequest`, dass der Server den Schlüssel nicht mehr herausgeben darf (*Extractable*):"
 
 #: docs/cpp/operations/modify-attribute.md
 msgid "Modify Attribute (C++)"
@@ -7763,11 +7763,11 @@ msgstr "Modify Attribute (C++)"
 
 #: docs/cpp/operations/modify-attribute.md
 msgid "Replace a comment attribute value using the shortcut:"
-msgstr ""
+msgstr "Ersetzt mit der Kurzform den Wert eines Kommentar-Attributs:"
 
 #: docs/cpp/operations/modify-attribute.md
 msgid "Replace one value with another by supplying both `current_attribute` and `new_attribute`, which an attribute with several values needs:"
-msgstr ""
+msgstr "Ersetzt einen Wert durch einen anderen, indem es sowohl `current_attribute` als auch `new_attribute` angibt, was ein Attribut mit mehreren Werten braucht:"
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "Delete Attribute (C++)"
@@ -7775,11 +7775,11 @@ msgstr "Delete Attribute (C++)"
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "Remove an attribute from an object by tag using the shortcut:"
-msgstr ""
+msgstr "Entfernt mit der Kurzform ein Attribut über sein Tag aus einem Objekt:"
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "Remove one value of an attribute, the one given in `current_attribute` of `DeleteAttributeRequest`, which an attribute with several values needs:"
-msgstr ""
+msgstr "Entfernt einen Wert eines Attributs, den in `current_attribute` von `DeleteAttributeRequest` angegebenen, was ein Attribut mit mehreren Werten braucht:"
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag::AttributeReference`."
@@ -7791,15 +7791,15 @@ msgstr "Adjust Attribute (C++)"
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "Make the *Protection Period* of a key one day longer, without reading it first:"
-msgstr ""
+msgstr "Verlängert die *Protection Period* eines Schlüssels um einen Tag, ohne sie vorher zu lesen:"
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "Make it 30 days shorter, with an option of the call, and read what is left, which the answer does not have:"
-msgstr ""
+msgstr "Verkürzt sie um 30 Tage, mit einer Option des Aufrufs, und liest, was übrig ist, was die Antwort nicht enthält:"
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "The type of the amount is that of the attribute: `Item::interval`, `Item::integer` or `Item::long_integer`. Without it the change is of 1. A Boolean attribute takes `AdjustmentType::Negate` and no amount."
-msgstr ""
+msgstr "Der Typ des Betrags ist der des Attributs: `Item::interval`, `Item::integer` oder `Item::long_integer`. Ohne ihn ändert sich der Wert um 1. Ein Boolean-Attribut nimmt `AdjustmentType::Negate` und keinen Betrag."
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag::AttributeReference`."
@@ -7815,11 +7815,11 @@ msgstr "Encrypt (C++)"
 
 #: docs/cpp/operations/encrypt.md
 msgid "Encrypt plaintext with AES-GCM using the shortcut. The server makes the IV:"
-msgstr ""
+msgstr "Verschlüsselt mit der Kurzform Klartext mit AES-GCM. Der Server erzeugt den IV:"
 
 #: docs/cpp/operations/encrypt.md
 msgid "Encrypt with AES-GCM, additional authenticated data, and a random server-generated IV via `EncryptRequest`:"
-msgstr ""
+msgstr "Verschlüsselt über `EncryptRequest` mit AES-GCM, zusätzlichen authentifizierten Daten und einem zufälligen, vom Server erzeugten IV:"
 
 #: docs/cpp/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag::CryptographicParameters`."
@@ -7831,11 +7831,11 @@ msgstr "Decrypt (C++)"
 
 #: docs/cpp/operations/decrypt.md
 msgid "Decrypt ciphertext with AES-GCM using the shortcut:"
-msgstr ""
+msgstr "Entschlüsselt mit der Kurzform ein Chiffrat mit AES-GCM:"
 
 #: docs/cpp/operations/decrypt.md
 msgid "Decrypt multi-part data with additional authenticated data using `DecryptRequest`:"
-msgstr ""
+msgstr "Entschlüsselt mit `DecryptRequest` mehrteilige Daten mit zusätzlichen authentifizierten Daten:"
 
 #: docs/cpp/operations/sign.md
 msgid "Sign (C++)"
@@ -7843,11 +7843,11 @@ msgstr "Sign (C++)"
 
 #: docs/cpp/operations/sign.md
 msgid "Sign data with a private key using SHA-256 via the shortcut:"
-msgstr ""
+msgstr "Signiert mit der Kurzform Daten mit einem privaten Schlüssel und SHA-256:"
 
 #: docs/cpp/operations/sign.md
 msgid "Sign a pre-computed digest with RSA-PSS parameters using `SignRequest`:"
-msgstr ""
+msgstr "Signiert mit `SignRequest` einen vorab berechneten Hash mit RSA-PSS-Parametern:"
 
 #: docs/cpp/operations/signature-verify.md
 msgid "Signature Verify (C++)"
@@ -7855,11 +7855,11 @@ msgstr "Signature Verify (C++)"
 
 #: docs/cpp/operations/signature-verify.md
 msgid "Verify a signature against a public key using the shortcut:"
-msgstr ""
+msgstr "Verifiziert mit der Kurzform eine Signatur gegen einen öffentlichen Schlüssel:"
 
 #: docs/cpp/operations/signature-verify.md
 msgid "Verify an RSA-PSS signature over a pre-computed digest using `SignatureVerifyRequest`:"
-msgstr ""
+msgstr "Verifiziert mit `SignatureVerifyRequest` eine RSA-PSS-Signatur über einen vorab berechneten Hash:"
 
 #: docs/cpp/operations/mac.md
 msgid "MAC (C++)"
@@ -7867,11 +7867,11 @@ msgstr "MAC (C++)"
 
 #: docs/cpp/operations/mac.md
 msgid "Compute a message authentication code on the server using the shortcut:"
-msgstr ""
+msgstr "Berechnet mit der Kurzform einen Message Authentication Code auf dem Server:"
 
 #: docs/cpp/operations/mac.md
 msgid "Compute a multi-part MAC across two chunks using `MACRequest`:"
-msgstr ""
+msgstr "Berechnet mit `MACRequest` einen mehrteiligen MAC über zwei Blöcke:"
 
 #: docs/cpp/operations/mac-verify.md
 msgid "MAC Verify (C++)"
@@ -7879,11 +7879,11 @@ msgstr "MAC Verify (C++)"
 
 #: docs/cpp/operations/mac-verify.md
 msgid "Verify an HMAC tag on the server using the shortcut:"
-msgstr ""
+msgstr "Verifiziert mit der Kurzform ein HMAC-Tag auf dem Server:"
 
 #: docs/cpp/operations/mac-verify.md
 msgid "Verify a MAC with explicit HMAC-SHA256 cryptographic parameters using `MACVerifyRequest`:"
-msgstr ""
+msgstr "Verifiziert mit `MACVerifyRequest` einen MAC mit ausdrücklich angegebenen kryptografischen Parametern für HMAC-SHA256:"
 
 #: docs/cpp/operations/hash.md
 msgid "Hash (C++)"
@@ -7891,11 +7891,11 @@ msgstr "Hash (C++)"
 
 #: docs/cpp/operations/hash.md
 msgid "Compute a SHA-256 digest on the server:"
-msgstr ""
+msgstr "Berechnet einen SHA-256-Hash auf dem Server:"
 
 #: docs/cpp/operations/hash.md
 msgid "Hash a stream in multiple chunks using `init_indicator`, `correlation_value`, and `final_indicator`:"
-msgstr ""
+msgstr "Hasht einen Stream in mehreren Blöcken mit `init_indicator`, `correlation_value` und `final_indicator`:"
 
 #: docs/cpp/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag::CryptographicParameters`."
@@ -7907,11 +7907,11 @@ msgstr "Encapsulate (C++)"
 
 #: docs/cpp/operations/encapsulate.md
 msgid "Encapsulate a fresh shared secret for a KEM public key on a KMIP 3.0 server:"
-msgstr ""
+msgstr "Kapselt auf einem KMIP-3.0-Server ein neues gemeinsames Geheimnis für einen öffentlichen KEM-Schlüssel:"
 
 #: docs/cpp/operations/encapsulate.md
 msgid "Encapsulate with ML-KEM parameters (the key decides the parameter set), and give the shared secret that the server keeps a name and the usage *Derive Key*:"
-msgstr ""
+msgstr "Kapselt mit ML-KEM-Parametern (der Schlüssel bestimmt den Parametersatz) und gibt dem gemeinsamen Geheimnis, das der Server behält, einen Namen und die Verwendung *Derive Key*:"
 
 #: docs/cpp/operations/decapsulate.md
 msgid "Decapsulate (C++)"
@@ -7919,11 +7919,11 @@ msgstr "Decapsulate (C++)"
 
 #: docs/cpp/operations/decapsulate.md
 msgid "Decapsulate a shared secret using a KEM private key on a KMIP 3.0 server:"
-msgstr ""
+msgstr "Entkapselt auf einem KMIP-3.0-Server ein gemeinsames Geheimnis mit einem privaten KEM-Schlüssel:"
 
 #: docs/cpp/operations/decapsulate.md
 msgid "Decapsulate with explicit ML-KEM parameters, and give the shared secret a name and the usage *Derive Key*, so that [Derive Key](1) can make a key from it:"
-msgstr ""
+msgstr "Entkapselt mit ausdrücklich angegebenen ML-KEM-Parametern und gibt dem gemeinsamen Geheimnis einen Namen und die Verwendung *Derive Key*, damit [Derive Key](1) daraus einen Schlüssel erzeugen kann:"
 
 #: docs/cpp/operations/rng-retrieve.md
 msgid "RNG Retrieve (C++)"
@@ -7931,11 +7931,11 @@ msgstr "RNG Retrieve (C++)"
 
 #: docs/cpp/operations/rng-retrieve.md
 msgid "Request 32 cryptographically random bytes from the server's RNG:"
-msgstr ""
+msgstr "Verlangt 32 kryptografisch zufällige Bytes vom RNG des Servers:"
 
 #: docs/cpp/operations/rng-retrieve.md
 msgid "Request random bytes asynchronously through `AsyncPool` and wipe the `Secret` buffer after use:"
-msgstr ""
+msgstr "Verlangt Zufallsbytes asynchron über `AsyncPool` und löscht den `Secret`-Puffer nach der Verwendung:"
 
 #: docs/cpp/operations/rng-seed.md
 msgid "RNG Seed (C++)"
@@ -7943,11 +7943,11 @@ msgstr "RNG Seed (C++)"
 
 #: docs/cpp/operations/rng-seed.md
 msgid "Contribute 32 bytes of external entropy to the server's random number generator:"
-msgstr ""
+msgstr "Steuert dem Zufallsgenerator des Servers 32 Bytes externe Entropie bei:"
 
 #: docs/cpp/operations/rng-seed.md
 msgid "Wipe the local seed buffer immediately after sending *RNG Seed*:"
-msgstr ""
+msgstr "Löscht den lokalen Seed-Puffer sofort nach dem Senden von *RNG Seed*:"
 
 #: docs/cpp/operations/certify.md
 msgid "Certify (C++)"
@@ -7955,15 +7955,15 @@ msgstr "Certify (C++)"
 
 #: docs/cpp/operations/certify.md
 msgid "Issue an X.509 certificate for a public key from a PKCS#10 CSR using the shortcut:"
-msgstr ""
+msgstr "Stellt mit der Kurzform aus einem PKCS#10-CSR ein X.509-Zertifikat für einen öffentlichen Schlüssel aus:"
 
 #: docs/cpp/operations/certify.md
 msgid "Certify a public key with explicit attributes and the subject as Cosmian KMS reads it (an attribute of its own) using `CertifyRequest`:"
-msgstr ""
+msgstr "Zertifiziert mit `CertifyRequest` einen öffentlichen Schlüssel mit ausdrücklich angegebenen Attributen und dem Subject so, wie Cosmian KMS es liest (ein eigenes Attribut):"
 
 #: docs/cpp/operations/certify.md
 msgid "*Certificate Request Type*, if the request carries a certificate request. Values of `CertificateRequestType`."
-msgstr ""
+msgstr "*Certificate Request Type*, wenn die Anfrage eine Zertifikatsanfrage enthält. Werte von `CertificateRequestType`."
 
 #: docs/cpp/operations/re-certify.md
 msgid "Re-certify (C++)"
@@ -7971,11 +7971,11 @@ msgstr "Re-certify (C++)"
 
 #: docs/cpp/operations/re-certify.md
 msgid "Renew an existing certificate with a new PKCS#10 CSR:"
-msgstr ""
+msgstr "Erneuert ein vorhandenes Zertifikat mit einem neuen PKCS#10-CSR:"
 
 #: docs/cpp/operations/re-certify.md
 msgid "Renew a certificate with an activation offset (1 hour) and one more name. The new certificate takes the names of the old one, which is left without them (KMIP 2.1 §6.1.45):"
-msgstr ""
+msgstr "Erneuert ein Zertifikat mit einem Aktivierungs-Offset (1 Stunde) und einem weiteren Namen. Das neue Zertifikat übernimmt die Namen des alten, das ohne sie zurückbleibt (KMIP 2.1 §6.1.45):"
 
 #: docs/cpp/operations/validate.md
 msgid "Validate (C++)"
@@ -7983,11 +7983,11 @@ msgstr "Validate (C++)"
 
 #: docs/cpp/operations/validate.md
 msgid "Validate a certificate stored on the server by its unique identifier:"
-msgstr ""
+msgstr "Prüft ein auf dem Server gespeichertes Zertifikat über seine eindeutige Kennung:"
 
 #: docs/cpp/operations/validate.md
 msgid "Validate an external X.509 certificate chain at a specific historical timestamp:"
-msgstr ""
+msgstr "Prüft eine externe X.509-Zertifikatskette zu einem bestimmten Zeitpunkt in der Vergangenheit:"
 
 #: docs/cpp/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `Tag::Certificate`."
@@ -7999,11 +7999,11 @@ msgstr "Re-Provision (C++)"
 
 #: docs/cpp/operations/re-provision.md
 msgid "Replace this client's authenticating certificate using a PKCS#10 CSR:"
-msgstr ""
+msgstr "Ersetzt mit einem PKCS#10-CSR das Zertifikat, mit dem sich dieser Client authentifiziert:"
 
 #: docs/cpp/operations/re-provision.md
 msgid "Re-provision with an already-issued X.509 certificate and inspect the returned unique identifier:"
-msgstr ""
+msgstr "Führt *Re-Provision* mit einem schon ausgestellten X.509-Zertifikat aus und sieht sich die zurückgegebene eindeutige Kennung an:"
 
 #: docs/cpp/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `Tag::CertificateRequest`."
@@ -8019,11 +8019,11 @@ msgstr "Discover Versions (C++)"
 
 #: docs/cpp/operations/discover-versions.md
 msgid "Ask the server which KMIP protocol versions it supports:"
-msgstr ""
+msgstr "Fragt den Server, welche Versionen des KMIP-Protokolls er unterstützt:"
 
 #: docs/cpp/operations/discover-versions.md
 msgid "Propose a specific preference list of protocol versions (2.1 and 2.0) to check mutual support:"
-msgstr ""
+msgstr "Schlägt eine bestimmte Rangliste von Protokollversionen vor (2.1 und 2.0), um zu prüfen, was beide unterstützen:"
 
 #: docs/cpp/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag::ProtocolVersion`."
@@ -8039,11 +8039,11 @@ msgstr "Query (C++)"
 
 #: docs/cpp/operations/query.md
 msgid "Ask the server which operations it supports and who it is:"
-msgstr ""
+msgstr "Fragt den Server, welche Operationen er unterstützt und wer er ist:"
 
 #: docs/cpp/operations/query.md
 msgid "Query server capabilities and pass the `QueryResponse` to `Profile::identify` to match a compatibility profile:"
-msgstr ""
+msgstr "Fragt die Fähigkeiten des Servers ab und übergibt die `QueryResponse` an `Profile::identify`, um ein passendes Kompatibilitätsprofil zu finden:"
 
 #: docs/cpp/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `Tag::ObjectGroups`."
@@ -8087,11 +8087,11 @@ msgstr "Ping (C++)"
 
 #: docs/cpp/operations/ping.md
 msgid "Verify that a KMIP 2.1+ server is reachable and answering requests:"
-msgstr ""
+msgstr "Prüft, dass ein Server ab KMIP 2.1 erreichbar ist und Anfragen beantwortet:"
 
 #: docs/cpp/operations/ping.md
 msgid "Run a health check with a tight per-call timeout using `CallOptions`:"
-msgstr ""
+msgstr "Führt mit `CallOptions` eine Zustandsprüfung mit einem knappen Timeout für diesen Aufruf aus:"
 
 #: docs/cpp/operations/log.md
 msgid "Log (C++)"
@@ -8099,11 +8099,11 @@ msgstr "Log (C++)"
 
 #: docs/cpp/operations/log.md
 msgid "Write an audit entry into the KMIP server's log:"
-msgstr ""
+msgstr "Schreibt einen Audit-Eintrag in das Log des KMIP-Servers:"
 
 #: docs/cpp/operations/log.md
 msgid "Include a log message inside a `Batch` alongside the key lifecycle operation it records:"
-msgstr ""
+msgstr "Nimmt eine Log-Nachricht in einen `Batch` auf, neben der Operation am Schlüssel, die sie festhält:"
 
 #: docs/cpp/operations/login.md
 msgid "Login (C++)"
@@ -8111,11 +8111,11 @@ msgstr "Login (C++)"
 
 #: docs/cpp/operations/login.md
 msgid "Obtain a session ticket from the server, and send it as the credential of the requests that follow:"
-msgstr ""
+msgstr "Holt vom Server ein Sitzungsticket und sendet es als Zugangsdaten der folgenden Anfragen:"
 
 #: docs/cpp/operations/login.md
 msgid "Request a bounded session ticket (300 seconds, 100 requests) and log out when finished:"
-msgstr ""
+msgstr "Verlangt ein begrenztes Sitzungsticket (300 Sekunden, 100 Anfragen) und meldet sich am Ende ab:"
 
 #: docs/cpp/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag::LeaseTime`."
@@ -8135,15 +8135,15 @@ msgstr "Delegated Login (C++)"
 
 #: docs/cpp/operations/delegated-login.md
 msgid "Obtain a ticket that can only encrypt, to give to another program:"
-msgstr ""
+msgstr "Holt ein Ticket, das nur verschlüsseln kann, um es einem anderen Programm zu geben:"
 
 #: docs/cpp/operations/delegated-login.md
 msgid "A field that is missing from a right does not limit it: without *Objects*, the ticket can encrypt with any key."
-msgstr ""
+msgstr "Ein Feld, das in einem Recht fehlt, begrenzt es nicht: Ohne *Objects* kann das Ticket mit jedem Schlüssel verschlüsseln."
 
 #: docs/cpp/operations/delegated-login.md
 msgid "A ticket for 10 requests in 10 minutes, to encrypt with one key, and the credential the client that uses it sends (here, the same client):"
-msgstr ""
+msgstr "Ein Ticket für 10 Anfragen in 10 Minuten, um mit einem Schlüssel zu verschlüsseln, und die Zugangsdaten, die der Client sendet, der es verwendet (hier derselbe Client):"
 
 #: docs/cpp/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `Tag::Rights`."
@@ -8155,11 +8155,11 @@ msgstr "Logout (C++)"
 
 #: docs/cpp/operations/logout.md
 msgid "Invalidate a session ticket obtained from *Login* or *Delegated Login*:"
-msgstr ""
+msgstr "Macht ein Sitzungsticket ungültig, das von *Login* oder *Delegated Login* stammt:"
 
 #: docs/cpp/operations/logout.md
 msgid "Remove the ticket from the client's attached credentials before calling *Logout*:"
-msgstr ""
+msgstr "Entfernt das Ticket aus den Zugangsdaten des Clients, bevor es *Logout* aufruft:"
 
 #: docs/cpp/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `Tag::Ticket`."
@@ -8171,11 +8171,11 @@ msgstr "Set Endpoint Role (C++)"
 
 #: docs/cpp/operations/set-endpoint-role.md
 msgid "Swap roles and answer what the server sends, with `client.serve(handler)`. It sends *Set Endpoint Role* itself:"
-msgstr ""
+msgstr "Tauscht die Rollen und beantwortet, was der Server sendet, mit `client.serve(handler)`. Es sendet *Set Endpoint Role* selbst:"
 
 #: docs/cpp/operations/set-endpoint-role.md
 msgid "The request alone is for a program that then reads and answers the messages of the server by itself. After it, nothing in `client` answers them, and `client.serve` must not follow:"
-msgstr ""
+msgstr "Die Anfrage allein ist für ein Programm da, das die Nachrichten des Servers danach selbst liest und beantwortet. Nach ihr beantwortet nichts in `client` sie, und `client.serve` darf nicht folgen:"
 
 #: docs/cpp/operations/get-constraints.md
 msgid "Get Constraints (C++)"
@@ -8183,11 +8183,11 @@ msgstr "Get Constraints (C++)"
 
 #: docs/cpp/operations/get-constraints.md
 msgid "Query the attribute constraints enforced by a KMIP 2.1+ server:"
-msgstr ""
+msgstr "Fragt die Attributbeschränkungen ab, die ein Server ab KMIP 2.1 durchsetzt:"
 
 #: docs/cpp/operations/get-constraints.md
 msgid "Inspect raw wire bytes of the *Get Constraints* response for auditing or profile diagnostics:"
-msgstr ""
+msgstr "Sieht sich für ein Audit oder die Diagnose eines Profils die Rohbytes der Antwort von *Get Constraints* an, wie sie auf der Leitung waren:"
 
 #: docs/cpp/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `Tag::Constraints`."
@@ -8199,11 +8199,11 @@ msgstr "Set Constraints (C++)"
 
 #: docs/cpp/operations/set-constraints.md
 msgid "Asks for 256 bits in every new symmetric key. This is for an administrator: the rules are for all the clients of the server."
-msgstr ""
+msgstr "Verlangt 256 Bits bei jedem neuen symmetrischen Schlüssel. Das ist für einen Administrator: Die Regeln gelten für alle Clients des Servers."
 
 #: docs/cpp/operations/set-constraints.md
 msgid "The rules in the request replace all the ones the server had."
-msgstr ""
+msgstr "Die Regeln in der Anfrage ersetzen alle, die der Server hatte."
 
 #: docs/cpp/operations/set-constraints.md
 msgid "Adds a rule and keeps the ones there are, read with *Get Constraints*:"
@@ -8519,11 +8519,11 @@ msgstr "`client.send_raw(request)`, `await pool.send_raw(request)` ([Diagnose](1
 
 #: docs/python/operations.md
 msgid "`client.send_operation(number, fields)`, `await pool.send_operation(...)` ([requests](1))"
-msgstr ""
+msgstr "`client.send_operation(number, fields)`, `await pool.send_operation(...)` ([Anfragen](1))"
 
 #: docs/python/operations.md
 msgid "`client.exchange(message)`, `await pool.exchange(...)` ([requests](1))"
-msgstr ""
+msgstr "`client.exchange(message)`, `await pool.exchange(...)` ([Anfragen](1))"
 
 #: docs/python/operations.md
 msgid "`client.validate_request(request)`, `client.preview_request(request)` ([diagnostics](1))"
