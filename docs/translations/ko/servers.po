@@ -2851,235 +2851,235 @@ msgstr "KMIP 서버는 읽는 JSON과 XML의 형식과, 쓰는 속성이 서로 
 
 #: crates/kmipkit-probe/README.md
 msgid "A server that does not say its name, its version or its vendor is not measured until you give them (`--product`, `--product-version`, `--product-vendor`): a profile is of one product at one version."
-msgstr ""
+msgstr "자신의 이름, 버전, 벤더를 말하지 않는 서버는 이를 지정할 때까지 측정하지 않습니다(`--product`, `--product-version`, `--product-vendor`). 프로필은 한 제품의 한 버전에 대한 것입니다."
 
 #: crates/kmipkit-probe/README.md
 msgid "It writes `<product>-<version>-profile.yaml`, which KMIPKit loads at run time in Rust, C, Java, C#, C++, Python, Go and Node.js, and `<product>-<version>-report.md`."
-msgstr ""
+msgstr "KMIPKit이 Rust, C, Java, C#, C++, Python, Go, Node.js에서 실행 중에 불러오는 `<product>-<version>-profile.yaml`과 `<product>-<version>-report.md`를 작성합니다."
 
 #: crates/kmipkit-probe/README.md
 msgid "The report also says what the server has and what departs from KMIP where no setting can help: each *Query Function*, the operations it lists and those it has, the versions, the attributes it writes otherwise."
-msgstr ""
+msgstr "보고서는 서버에 무엇이 있는지와, 어떤 설정으로도 도울 수 없는 곳에서 KMIP와 벗어나는 것도 말해 줍니다: *Query Function*마다, 나열하는 작업과 실제로 있는 작업, 버전, 다르게 쓰는 속성."
 
 #: crates/kmipkit-probe/README.md
 msgid "**What it leaves on the server.** Nine of the eleven settings are measured without creating anything. For the other two it makes objects of its own, named `kmipkit-probe-<run>-<n>`, destroys them whatever happens (an error, a panic, Ctrl-C, SIGTERM) and checks with the server that none can be used. It touches no other object: one that it finds by its name counts as its own only when the server says it has that name. `--read-only` makes none. KMIP cannot erase the record a server may keep of a destroyed object, nor its logs: [what that means](1)."
-msgstr ""
+msgstr "**서버에 남기는 것.** 설정 열한 개 중 아홉 개는 아무것도 만들지 않고 측정합니다. 나머지 두 개를 위해서는 `kmipkit-probe-<run>-<n>`이라는 이름의 자체 객체를 만들고, 무슨 일이 있어도(오류, 패닉, Ctrl-C, SIGTERM) 파기하며, 사용할 수 있는 것이 없는지 서버에 확인합니다. 다른 객체는 건드리지 않습니다. 이름으로 찾은 객체는 서버가 그 이름이 있다고 할 때만 자신의 것으로 봅니다. `--read-only`는 아무것도 만들지 않습니다. 서버가 보관할 수 있는 파기한 객체의 기록과 서버의 로그는 KMIP로 지울 수 없습니다: [무슨 뜻인지](1)."
 
 #: crates/kmipkit-probe/README.md
 msgid "Every setting was decided or says why it was not probed."
-msgstr ""
+msgstr "모든 설정을 정했거나, 왜 측정하지 않았는지 말합니다."
 
 #: crates/kmipkit-probe/README.md
 msgid "Something needs a person: no value of a setting works, two channels need different ones, or no profile could be written."
-msgstr ""
+msgstr "사람이 필요합니다: 설정의 어떤 값도 동작하지 않거나, 두 채널에 서로 다른 값이 필요하거나, 프로필을 작성할 수 없었습니다."
 
 #: crates/kmipkit-probe/README.md
 msgid "The run could not be done (nothing says which product it is, no channel answers...) or was interrupted, or an object of its own may be left."
-msgstr ""
+msgstr "실행할 수 없었거나(어떤 제품인지 아무것도 말해 주지 않음, 응답하는 채널이 없음...) 중단되었거나, 자체 객체가 남아 있을 수 있습니다."
 
 #: crates/kmipkit-probe/README.md
 msgid "[The guide](1) has every option, what the account needs, how each setting is measured and how to read the report. The crate is also a library, `kmipkit_probe::run`: [the probe from Rust](2), with a whole program, [`examples/probe.rs`](3)."
-msgstr ""
+msgstr "[가이드](1)에 모든 옵션, 계정에 필요한 것, 설정마다의 측정 방법, 보고서를 읽는 방법이 있습니다. 이 크레이트는 라이브러리 `kmipkit_probe::run`이기도 합니다: [Rust에서 쓰는 프로브](2). 완전한 프로그램은 [`examples/probe.rs`](3)입니다."
 
 #: crates/kmipkit-probe/README.md
 msgid "The crate needs Rust 1.94 or later and OpenSSL with its headers, as `kmipkit` does; with the feature `vendored-openssl` it compiles an OpenSSL in. The programs of the [releases](1) need no Rust."
-msgstr ""
+msgstr "이 크레이트에는 `kmipkit`과 마찬가지로 Rust 1.94 이상과, 헤더가 있는 OpenSSL이 필요합니다. `vendored-openssl` feature를 켜면 OpenSSL을 함께 컴파일해 넣습니다. [릴리스](1)의 프로그램에는 Rust가 필요 없습니다."
 
 #: crates/kmipkit-probe/README.md
 msgid "Licensed under the Apache License 2.0."
-msgstr ""
+msgstr "Apache License 2.0으로 배포합니다."
 
 #: docs/interop.md
 msgid "Interoperability: real servers"
-msgstr ""
+msgstr "상호 운용: 실제 서버"
 
 #: docs/interop.md
 msgid "A KMIP server implements the part of the standard it needs, and not always as the standard says. This page is about meeting real ones:"
-msgstr ""
+msgstr "KMIP 서버는 표준에서 자신에게 필요한 부분을 구현하며, 항상 표준에 있는 대로 하지는 않습니다. 이 페이지는 실제 서버를 만나는 것에 관한 것입니다:"
 
 #: docs/interop.md
 msgid "[Standard first, flexible on request](1): what the library does when a server is not strict."
-msgstr ""
+msgstr "[표준이 먼저, 유연함은 요청할 때](1): 서버가 엄격하지 않을 때 라이브러리가 하는 일."
 
 #: docs/interop.md
 msgid "[Quick tests against a real server](1): six tests of the library, and one more of its asynchronous client; a minute."
-msgstr ""
+msgstr "[실제 서버에서 하는 빠른 테스트](1): 라이브러리의 테스트 여섯 개와 비동기 클라이언트의 테스트 하나. 1분."
 
 #: docs/interop.md
 msgid "[Verifying a server completely](1): some 620 checks and a report."
-msgstr ""
+msgstr "[서버를 완전히 검증하기](1): 620개쯤의 검사와 보고서."
 
 #: docs/interop.md
 msgid "[Servers tested](1): the record. Three so far: Cosmian KMS 5.31.0 (first as 5.30.0), Utimaco ESKM 8.54.9 (first as 8.50.0) and the PQCToday KMIP server 0.17.0."
-msgstr ""
+msgstr "[테스트한 서버](1): 기록. 지금까지 세 개입니다: Cosmian KMS 5.31.0(처음에는 5.30.0), Utimaco ESKM 8.54.9(처음에는 8.50.0), PQCToday KMIP 서버 0.17.0."
 
 #: docs/interop.md
 msgid "[Marking code written for a server](1): the `INTEROP` note."
-msgstr ""
+msgstr "[한 서버를 위해 작성한 코드 표시하기](1): `INTEROP` 메모."
 
 #: docs/interop.md
 msgid "Standard first, flexible on request"
-msgstr ""
+msgstr "표준이 먼저, 유연함은 요청할 때"
 
 #: docs/interop.md
 msgid "The library does what KMIP says, and only that, unless it is told otherwise. What a server needs beyond that is a setting, never a change of the default, and the settings a known server needs are kept together in its **profile** ([profiles.md](1)):"
-msgstr ""
+msgstr "라이브러리는 달리 지시하지 않으면 KMIP가 정한 것을, 그것만 합니다. 서버에 그 이상 필요한 것은 설정이며, 절대 기본값을 바꾸지 않습니다. 알려진 서버에 필요한 설정은 그 **프로필**에 함께 보관합니다([profiles.md](1)):"
 
 #: docs/interop.md
 msgid "A program that talks to several servers gives each connection its server's profile and never asks which server it talks to. What the connection or a call says explicitly comes before the profile, and the profile before the standard ([decision 0022](1))."
-msgstr ""
+msgstr "여러 서버와 통신하는 프로그램은 연결마다 그 서버의 프로필을 지정하며, 어느 서버와 통신하는지 절대 묻지 않습니다. 연결이나 호출이 명시적으로 말하는 것은 프로필보다 우선하고, 프로필은 표준보다 우선합니다([결정 0022](1))."
 
 #: docs/interop.md
 msgid "Which profile a server needs can be asked of it: `client.detect_profile()` sends *Query* and names the product and its profile, without applying anything. A server the library has no profile for gets one as a file, loaded at run time (`Profile::from_file`, with the feature `profile-files`; the C library and the bindings always have it), in the [format of the built-in ones](1) ([decision 0031](2); [profiles.md](3))."
-msgstr ""
+msgstr "서버에 어떤 프로필이 필요한지는 서버에 물을 수 있습니다. `client.detect_profile()`은 *Query*를 보내고, 아무것도 적용하지 않은 채 제품과 그 프로필을 알려 줍니다. 라이브러리에 프로필이 없는 서버는 [내장된 것의 형식](1)으로 된 파일을 실행 중에 불러와 프로필을 얻습니다(`profile-files` feature가 있을 때 `Profile::from_file`. C 라이브러리와 바인딩에는 항상 있음)([결정 0031](2), [profiles.md](3))."
 
 #: docs/interop.md
 msgid "The settings that change what is written or read, each also on a call (`client.get(id).mask_names(MaskNames::Number)`) and on a batch:"
-msgstr ""
+msgstr "쓰거나 읽는 것을 바꾸는 설정입니다. 각각 호출(`client.get(id).mask_names(MaskNames::Number)`)과 배치에도 있습니다:"
 
 #: docs/interop.md
 msgid "Setting (`Client::builder`, a call, a batch)"
-msgstr ""
+msgstr "설정(`Client::builder`, 호출, 배치)"
 
 #: docs/interop.md
 msgid "Default: the standard"
-msgstr ""
+msgstr "기본값: 표준"
 
 #: docs/interop.md
 msgid "The alternative"
-msgstr ""
+msgstr "대안"
 
 #: docs/interop.md
 msgid "`ByName`: `\"SHA_256\"`, the form of KMIP's examples and test cases."
-msgstr ""
+msgstr "`ByName`: `\"SHA_256\"`. KMIP의 예와 테스트 케이스의 형식입니다."
 
 #: docs/interop.md
 msgid "`Hexadecimal`: `\"0x00000006\"`, the other form the Profiles define (2.1 §5.4.1.6.7, §5.5.1.6.7)."
-msgstr ""
+msgstr "`Hexadecimal`: `\"0x00000006\"`. Profiles가 정의하는 다른 형식입니다(2.1 §5.4.1.6.7, §5.5.1.6.7)."
 
 #: docs/interop.md
 msgid "A server that does not read every name in JSON or XML."
-msgstr ""
+msgstr "JSON이나 XML의 모든 이름을 읽지는 않는 서버."
 
 #: docs/interop.md
 msgid "`ByName`: `\"Encrypt\\|Decrypt\"` (XML: `\"Encrypt Decrypt\"`), the form of every mask of KMIP's test cases."
-msgstr ""
+msgstr "`ByName`: `\"Encrypt\\|Decrypt\"`(XML: `\"Encrypt Decrypt\"`). KMIP 테스트 케이스의 모든 마스크가 쓰는 형식입니다."
 
 #: docs/interop.md
 msgid "`Number`: `12`, the other form the Profiles define (2.1 §5.4.1.6.4, §5.5.1.6.4)."
-msgstr ""
+msgstr "`Number`: `12`. Profiles가 정의하는 다른 형식입니다(2.1 §5.4.1.6.4, §5.5.1.6.4)."
 
 #: docs/interop.md
 msgid "A server that reads masks only as numbers."
-msgstr ""
+msgstr "마스크를 숫자로만 읽는 서버."
 
 #: docs/interop.md
 msgid "`Fail`: a response with an attribute that is not as KMIP defines it is not read."
-msgstr ""
+msgstr "`Fail`: KMIP의 정의와 다른 속성이 있는 응답은 읽지 않습니다."
 
 #: docs/interop.md
 msgid "`Keep`: the response is read without those attributes, which stay, as they arrived, in its `unread_attributes` field."
-msgstr ""
+msgstr "`Keep`: 그 속성을 빼고 응답을 읽으며, 그 속성은 도착한 그대로 `unread_attributes` 필드에 남습니다."
 
 #: docs/interop.md
 msgid "A server whose attributes are not all as KMIP defines them."
-msgstr ""
+msgstr "속성이 모두 KMIP의 정의와 같지는 않은 서버."
 
 #: docs/interop.md
 msgid "`Hexadecimal`: a vendor's items have no name in KMIP."
-msgstr ""
+msgstr "`Hexadecimal`: 벤더의 항목은 KMIP에 이름이 없습니다."
 
 #: docs/interop.md
 msgid "`ByName`: the names of the declared vendors ([vendors.md](1))."
-msgstr ""
+msgstr "`ByName`: 선언한 벤더의 이름([vendors.md](1))."
 
 #: docs/interop.md
 msgid "A product that only reads its own items by name."
-msgstr ""
+msgstr "자체 항목을 이름으로만 읽는 제품."
 
 #: docs/interop.md
 msgid "The forms of KMIP's examples."
-msgstr ""
+msgstr "KMIP의 예에 있는 형식."
 
 #: docs/interop.md
 msgid "The other forms the Profiles define."
-msgstr ""
+msgstr "Profiles가 정의하는 다른 형식."
 
 #: docs/interop.md
 msgid "A server that reads only those ([profiles.md](1))."
-msgstr ""
+msgstr "그 형식만 읽는 서버([profiles.md](1))."
 
 #: docs/interop.md
 msgid "`Lenient`: also reads a name that differs from KMIP's only in underscores or in upper and lower case, and a short hexadecimal number."
-msgstr ""
+msgstr "`Lenient`: KMIP의 것과 밑줄이나 대소문자만 다른 이름과 짧은 16진수도 읽습니다."
 
 #: docs/interop.md
 msgid "`Strict`: only the forms the Profiles define."
-msgstr ""
+msgstr "`Strict`: Profiles가 정의한 형식만."
 
 #: docs/interop.md
 msgid "A test of a server's conformance."
-msgstr ""
+msgstr "서버의 적합성 테스트."
 
 #: docs/interop.md
 msgid "`.negotiation(Negotiation::...)`, the connection only"
-msgstr ""
+msgstr "`.negotiation(Negotiation::...)`, 연결에만"
 
 #: docs/interop.md
 msgid "`UnreadableIsRefusal`: an unreadable answer to *Discover Versions* is a refusal of that version."
-msgstr ""
+msgstr "`UnreadableIsRefusal`: *Discover Versions*에 대한 읽을 수 없는 응답은 그 버전의 거부로 봅니다."
 
 #: docs/interop.md
 msgid "`OnlyRefusals`: it ends the agreement with its error."
-msgstr ""
+msgstr "`OnlyRefusals`: 그 오류로 협상을 끝냅니다."
 
 #: docs/interop.md
 msgid "To see that error."
-msgstr ""
+msgstr "그 오류를 보려고 할 때."
 
 #: docs/interop.md
 msgid "Reading always accepts every form the Profiles define, whatever the settings say."
-msgstr ""
+msgstr "읽을 때는 설정이 무엇이든 항상 Profiles가 정의한 모든 형식을 받아들입니다."
 
 #: docs/interop.md
 msgid "Quick tests against a real server"
-msgstr ""
+msgstr "실제 서버에서 하는 빠른 테스트"
 
 #: docs/interop.md
 msgid "`crates/kmipkit/tests/interop.rs` runs the client against a real KMIP server. The tests are ignored by default (the checks of a change have no server); they run when asked for, with the server described in environment variables:"
-msgstr ""
+msgstr "`crates/kmipkit/tests/interop.rs`는 실제 KMIP 서버를 상대로 클라이언트를 실행합니다. 이 테스트는 기본적으로 무시되며(변경에 대한 검사에는 서버가 없습니다), 환경 변수에 서버를 설명하고 요청할 때 실행합니다:"
 
 #: docs/interop.md
 msgid "Variable (`KMIPKIT_INTEROP_...`)"
-msgstr ""
+msgstr "변수(`KMIPKIT_INTEROP_...`)"
 
 #: docs/interop.md
 msgid "Host name or address of the server. Required."
-msgstr ""
+msgstr "서버의 호스트 이름이나 주소. 필수."
 
 #: docs/interop.md
 msgid "A PKCS#12 archive with the client certificate and key, instead of `CERT` and `KEY`."
-msgstr ""
+msgstr "`CERT`와 `KEY` 대신, 클라이언트 인증서와 키가 있는 PKCS#12 아카이브."
 
 #: docs/interop.md
 msgid "The name in the server's certificate, when it is not `HOST`."
-msgstr ""
+msgstr "`HOST`와 다를 때, 서버의 인증서에 있는 이름."
 
 #: docs/interop.md
 msgid "`1`, `true`, `yes` or `on`: accept any server certificate."
-msgstr ""
+msgstr "`1`, `true`, `yes`, `on`: 어떤 서버 인증서든 받아들입니다."
 
 #: docs/interop.md
 msgid "TLS 1.2 cipher suites, in OpenSSL's format."
-msgstr ""
+msgstr "OpenSSL의 형식으로 쓴 TLS 1.2 암호 스위트."
 
 #: docs/interop.md
 msgid "OpenSSL's defaults"
-msgstr ""
+msgstr "OpenSSL의 기본값"
 
 #: docs/interop.md
 msgid "Use HTTPS, with this path (`/kmip`)."
-msgstr ""
+msgstr "이 경로(`/kmip`)로 HTTPS를 사용합니다."
 
 #: docs/interop.md
 msgid "`ttlv`, `json` or `xml`."
@@ -3087,635 +3087,635 @@ msgstr "`ttlv`, `json` 또는 `xml`."
 
 #: docs/interop.md
 msgid "negotiated with *Discover Versions*"
-msgstr ""
+msgstr "*Discover Versions*로 협상"
 
 #: docs/interop.md
 msgid "`cosmian`: tells the client the server is Cosmian KMS 5.30.0 ([vendors.md](1)) and runs the test of its extensions."
-msgstr ""
+msgstr "`cosmian`: 클라이언트에 서버가 Cosmian KMS 5.30.0이라고 알리고([vendors.md](1)) 그 확장의 테스트를 실행합니다."
 
 #: docs/interop.md
 msgid "no vendor"
-msgstr ""
+msgstr "벤더 없음"
 
 #: docs/interop.md
 msgid "`hexadecimal` or `names`: how vendor items are written in JSON and XML."
-msgstr ""
+msgstr "`hexadecimal` 또는 `names`: JSON과 XML에서 벤더 항목을 쓰는 방법."
 
 #: docs/interop.md
 msgid "`names` or `hexadecimal`: how KMIP's enumeration values are written in JSON and XML (`EnumerationNames`)."
-msgstr ""
+msgstr "`names` 또는 `hexadecimal`: JSON과 XML에서 KMIP의 열거형 값을 쓰는 방법(`EnumerationNames`)."
 
 #: docs/interop.md
 msgid "`persistent` or `per-request`: whether the connection stays open between requests or one is opened and closed for each (`Connection`)."
-msgstr ""
+msgstr "`persistent` 또는 `per-request`: 요청 사이에 연결을 열어 두는지, 요청마다 열고 닫는지(`Connection`)."
 
 #: docs/interop.md
 msgid "`fail` or `keep`: what to do with an attribute of a response that is not as KMIP defines it (`UnreadableAttributes`)."
-msgstr ""
+msgstr "`fail` 또는 `keep`: 응답에 KMIP의 정의와 다른 속성이 있을 때 할 일(`UnreadableAttributes`)."
 
 #: docs/interop.md
 msgid "`names` or `numbers`: how masks are written in JSON and XML (`MaskNames`)."
-msgstr ""
+msgstr "`names` 또는 `numbers`: JSON과 XML에서 마스크를 쓰는 방법(`MaskNames`)."
 
 #: docs/interop.md
 msgid "A server profile, the product and its version: `Cosmian KMS 5.30.0` ([profiles.md](1)). A variable above comes before it, unless it says its own default: that one does not undo what the profile sets."
-msgstr ""
+msgstr "서버 프로필, 즉 제품과 그 버전: `Cosmian KMS 5.30.0`([profiles.md](1)). 위의 변수는 이보다 우선하지만, 자신의 기본값을 말하는 변수는 예외입니다. 그런 변수는 프로필이 설정한 것을 되돌리지 않습니다."
 
 #: docs/interop.md
 msgid "What the tests do"
-msgstr ""
+msgstr "테스트가 하는 일"
 
 #: docs/interop.md
 msgid "Discover Versions, Query; prints the answers. Run it first."
-msgstr ""
+msgstr "Discover Versions, Query. 응답을 출력합니다. 먼저 실행하세요."
 
 #: docs/interop.md
 msgid "Create, Get, Get Attributes, Locate, Activate, Revoke, Destroy."
-msgstr ""
+msgstr "Create, Get, Get Attributes, Locate, Activate, Revoke, Destroy."
 
 #: docs/interop.md
 msgid "Register, Get, Destroy."
-msgstr ""
+msgstr "Register, Get, Destroy."
 
 #: docs/interop.md
 msgid "Create, Activate and Get in one message, the last two on the ID Placeholder."
-msgstr ""
+msgstr "메시지 하나에 넣은 Create, Activate, Get. 마지막 둘은 ID Placeholder에 대해 실행합니다."
 
 #: docs/interop.md
 msgid "Create, Activate, Encrypt, Decrypt (AES-GCM), Revoke, Destroy."
-msgstr ""
+msgstr "Create, Activate, Encrypt, Decrypt(AES-GCM), Revoke, Destroy."
 
 #: docs/interop.md
 msgid "Only with `VENDOR=cosmian`: Create Key Pair, Activate, Certify with the subject in Cosmian's own structure, Get; Create Key Pair (Ed25519), Get Attributes, whose curve is a value of Cosmian's. In JSON it needs `EXTENSION_NAMES=names` (see below)."
-msgstr ""
+msgstr "`VENDOR=cosmian`일 때만: Create Key Pair, Activate, Cosmian 자체의 구조체에 주체를 넣은 Certify, Get. Create Key Pair(Ed25519), 곡선이 Cosmian의 값인 Get Attributes. JSON에서는 `EXTENSION_NAMES=names`가 필요합니다(아래 참고)."
 
 #: docs/interop.md
 msgid "Only with `--features tokio`: the asynchronous client and its pool. Create, Get, Locate, Activate; Get Attributes and Get Attribute List in one message; Encrypt and Decrypt (AES-GCM) from six tasks over three connections; Revoke, Destroy."
-msgstr ""
+msgstr "`--features tokio`일 때만: 비동기 클라이언트와 그 풀. Create, Get, Locate, Activate. 메시지 하나에 넣은 Get Attributes와 Get Attribute List. 연결 세 개로 태스크 여섯 개에서 하는 Encrypt와 Decrypt(AES-GCM). Revoke, Destroy."
 
 #: docs/interop.md
 msgid "Each test creates the objects it uses, with names starting with `kmipkit-interop-`, and destroys them at the end. A test that fails halfway may leave its object behind."
-msgstr ""
+msgstr "테스트마다 사용하는 객체를 `kmipkit-interop-`으로 시작하는 이름으로 만들고 끝에 파기합니다. 중간에 실패한 테스트는 객체를 남길 수 있습니다."
 
 #: docs/interop.md
 msgid "Verifying a server completely"
-msgstr ""
+msgstr "서버를 완전히 검증하기"
 
 #: docs/interop.md
 msgid "The tests above are a quick look. The complete verification is a project of its own, [`verifications/`](1), so that the same checks run against any KMIP server and return the same document."
-msgstr ""
+msgstr "위의 테스트는 빠르게 살펴보는 것입니다. 전체 검증은 별도의 프로젝트인 [`verifications/`](1)이며, 어떤 KMIP 서버에 대해서든 같은 검사를 실행하고 같은 문서를 만듭니다."
 
 #: docs/interop.md
 msgid "Run it against a test server, never against the one with your keys. It creates, revokes and destroys objects."
-msgstr ""
+msgstr "⚠ 테스트 서버를 상대로 실행하고, 자신의 키가 있는 서버에는 절대 실행하지 마세요. 객체를 만들고, 폐기하고, 파기합니다."
 
 #: docs/interop.md
 msgid "**Constraints or defaults that the server has of its own change the results**: it may refuse or fill in what a check sends, so a failure may be theirs. The program asks for them before the first check, and warns on the screen and at the top of the report."
-msgstr ""
+msgstr "⚠ **서버에 자체 제약이나 기본값이 있으면 결과가 달라집니다.** 검사가 보내는 것을 거부하거나 채워 넣을 수 있으므로, 실패가 그 때문일 수 있습니다. 프로그램은 첫 검사 전에 이를 묻고, 화면과 보고서의 맨 위에 경고합니다."
 
 #: docs/interop.md
 msgid "**`--server-settings` changes them for every client** while some checks run. They are put back after each check, but not if the run is stopped (Ctrl-C). Without the option they are not touched."
-msgstr ""
+msgstr "⚠ **`--server-settings`는** 일부 검사를 실행하는 동안 **모든 클라이언트에 대해 이를 바꿉니다.** 검사마다 끝난 뒤 되돌리지만, 실행을 멈추면(Ctrl-C) 되돌리지 않습니다. 이 옵션이 없으면 건드리지 않습니다."
 
 #: docs/interop.md
 msgid "If at the end they are not those of before, the program says which there were, and ends with 1. It does not show a value that may say something of somebody: write yours down first, with *Get Constraints*, and *Query* with *Query Defaults Information*."
-msgstr ""
+msgstr "⚠ 끝났을 때 이전의 것과 다르면, 프로그램은 어떤 것이 있었는지 알리고 1로 끝납니다. 누군가에 대해 무언가를 드러낼 수 있는 값은 보여 주지 않습니다. *Get Constraints*와, *Query Defaults Information*을 쓴 *Query*로 먼저 자신의 것을 적어 두세요."
 
 #: docs/interop.md
 msgid "It tries everything KMIP defines (operations, messages, object types, key formats, algorithms, attributes: some 620 checks) in every KMIP version the server offers and over every transport asked for, and writes `<server>-results.md`: table by table, what the server does, and for every check that did not pass, what was sent and what came back. `cargo xtask server-pages --report <server>-results.md` copies it into the page of the server in `docs/interop/`."
-msgstr ""
+msgstr "서버가 제공하는 모든 KMIP 버전에서, 요청한 모든 전송 방식으로, KMIP가 정의하는 모든 것(작업, 메시지, 객체 타입, 키 형식, 알고리즘, 속성: 620개쯤의 검사)을 시험하고 `<server>-results.md`를 작성합니다. 표마다 서버가 하는 일이 있고, 통과하지 못한 검사마다 보낸 것과 돌아온 것이 있습니다. `cargo xtask server-pages --report <server>-results.md`는 이를 `docs/interop/`의 서버 페이지로 복사합니다."
 
 #: docs/interop.md
 msgid "Every check is tried two ways: first **the standard way** (the library as it is by default, strictly what KMIP says), and, only if that does not pass, **the flexible way** (with `EnumerationNames::Hexadecimal`, `MaskNames::Number` and `UnreadableAttributes::Keep` of [the section above](1), and the vendor's names when it is given). A check that passes either way counts as compatible, and the report says which; it fails only if both ways fail, and then the report shows the flexible way's outcome, the furthest the check got, with the standard way's failure as a note."
-msgstr ""
+msgstr "모든 검사는 두 가지 방식으로 시도합니다. 먼저 **표준 방식**(라이브러리의 기본값 그대로, 엄격하게 KMIP가 정한 대로)으로, 통과하지 못할 때만 **유연한 방식**([위의 절](1)의 `EnumerationNames::Hexadecimal`, `MaskNames::Number`, `UnreadableAttributes::Keep`, 그리고 벤더를 지정했으면 그 이름)으로 합니다. 어느 쪽으로든 통과한 검사는 호환되는 것으로 세며, 어느 쪽인지 보고서에 있습니다. 두 방식이 모두 실패할 때만 실패이며, 그때 보고서는 검사가 가장 멀리 간 유연한 방식의 결과를 보여 주고 표준 방식의 실패를 메모로 붙입니다."
 
 #: docs/interop.md
 msgid "The same verification exists in C, Java, C#, C++, Python, Go and Node.js, written with each language's library, with the same options and the same report: [`verifications/`](1) has them all, and `cargo xtask verify` with the same options runs the eight and compares them; with `--published`, on the packages that the registries serve."
-msgstr ""
+msgstr "같은 검증이 C, Java, C#, C++, Python, Go, Node.js에도 있습니다. 언어마다의 라이브러리로 작성했고 옵션과 보고서가 같습니다. [`verifications/`](1)에 모두 있습니다. 같은 옵션을 쓴 `cargo xtask verify`는 여덟 개를 실행해 비교하며, `--published`가 있으면 레지스트리가 제공하는 패키지로 합니다."
 
 #: docs/interop.md
 msgid "With `--profile FILE`, it takes the flexible way from a profile instead ([how](1)). The whole way with a server nobody has tried is in [adding-a-server.md](2)."
-msgstr ""
+msgstr "`--profile FILE`이 있으면 유연한 방식을 대신 프로필에서 가져옵니다([방법](1)). 아무도 시험하지 않은 서버에서의 전체 과정은 [adding-a-server.md](2)에 있습니다."
 
 #: docs/interop.md
 msgid "To find out which settings a server needs, and not everything it does, use [`kmipkit-probe`](1): it measures each setting, writes the server's profile, and destroys the few objects it makes. It is the same from every language, so one run is enough for all."
-msgstr ""
+msgstr "서버가 하는 모든 것이 아니라 서버에 필요한 설정만 알아내려면 [`kmipkit-probe`](1)를 사용하세요. 설정마다 측정하고, 서버의 프로필을 작성하고, 만든 몇 개의 객체를 파기합니다. 어느 언어에서나 같으므로 한 번 실행하면 모두에 충분합니다."
 
 #: docs/interop.md
 msgid "Servers tested"
-msgstr ""
+msgstr "테스트한 서버"
 
 #: docs/interop.md
 msgid "When a server is tested, a row is added here with the date, the server and its version, the KMIP version negotiated, the transports and encodings tried, and what failed. A difference between a server and the specification is recorded as a row first; whether and where the code accommodates it is decided afterwards."
-msgstr ""
+msgstr "서버를 테스트하면 여기에 날짜, 서버와 그 버전, 협상한 KMIP 버전, 시도한 전송 방식과 인코딩, 실패한 것이 있는 행을 추가합니다. 서버와 명세의 차이는 먼저 행으로 기록하고, 코드가 이를 수용할지, 어디에서 할지는 그 뒤에 정합니다."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0 (Docker, non-FIPS, mutual TLS)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0(Docker, FIPS 빌드가 아님, 상호 TLS)"
 
 #: docs/interop.md
 msgid "2.1 (negotiated), 2.0"
-msgstr ""
+msgstr "2.1(협상함), 2.0"
 
 #: docs/interop.md
 msgid "TTLV over TLS, port 5696"
-msgstr ""
+msgstr "TLS를 통한 TTLV, 포트 5696"
 
 #: docs/interop.md
 msgid "All four tests pass."
-msgstr ""
+msgstr "테스트 네 개가 모두 통과합니다."
 
 #: docs/interop.md
 msgid "TTLV over HTTPS, port 9998, `/kmip`"
-msgstr ""
+msgstr "HTTPS를 통한 TTLV, 포트 9998, `/kmip`"
 
 #: docs/interop.md
 msgid "JSON over HTTPS, port 9998, `/kmip`"
-msgstr ""
+msgstr "HTTPS를 통한 JSON, 포트 9998, `/kmip`"
 
 #: docs/interop.md
 msgid "XML over HTTPS; JSON over TLS"
-msgstr ""
+msgstr "HTTPS를 통한 XML. TLS를 통한 JSON"
 
 #: docs/interop.md
 msgid "Not offered by the server (HTTP 422; connection closed)."
-msgstr ""
+msgstr "서버가 제공하지 않습니다(HTTP 422, 연결이 닫힘)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, its extensions (`VENDOR=cosmian`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, 그 확장(`VENDOR=cosmian`)"
 
 #: docs/interop.md
 msgid "TTLV over TLS and over HTTPS"
-msgstr ""
+msgstr "TLS와 HTTPS를 통한 TTLV"
 
 #: docs/interop.md
 msgid "`cosmian_takes_and_gives_its_own_items` passes."
-msgstr ""
+msgstr "`cosmian_takes_and_gives_its_own_items`가 통과합니다."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, its extensions"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, 그 확장"
 
 #: docs/interop.md
 msgid "JSON over HTTPS, `EXTENSION_NAMES=names`"
-msgstr ""
+msgstr "HTTPS를 통한 JSON, `EXTENSION_NAMES=names`"
 
 #: docs/interop.md
 msgid "Passes: the server takes its structure by name and its curve name is read."
-msgstr ""
+msgstr "통과합니다. 서버가 구조체를 이름으로 받고, 그 곡선 이름을 읽습니다."
 
 #: docs/interop.md
 msgid "JSON over HTTPS, vendor items in hexadecimal"
-msgstr ""
+msgstr "HTTPS를 통한 JSON, 벤더 항목은 16진수"
 
 #: docs/interop.md
 msgid "*Certify* refused (\"the subject name is not found in the attributes\"): the server does not read its own tag written `0x540001`."
-msgstr ""
+msgstr "*Certify*가 거부됩니다(\"the subject name is not found in the attributes\"). 서버가 `0x540001`로 쓴 자신의 태그를 읽지 않습니다."
 
 #: docs/interop.md
 msgid "JSON over HTTPS, `ENUMERATION_NAMES=hexadecimal`, `UNREADABLE_ATTRIBUTES=keep`, `VENDOR=cosmian`, `EXTENSION_NAMES=names`"
-msgstr ""
+msgstr "HTTPS를 통한 JSON, `ENUMERATION_NAMES=hexadecimal`, `UNREADABLE_ATTRIBUTES=keep`, `VENDOR=cosmian`, `EXTENSION_NAMES=names`"
 
 #: docs/interop.md
 msgid "All six tests pass, the batch with the ID Placeholder included."
-msgstr ""
+msgstr "ID Placeholder가 있는 배치를 포함해 테스트 여섯 개가 모두 통과합니다."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, `CONNECTION=per-request`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, `CONNECTION=per-request`"
 
 #: docs/interop.md
 msgid "TTLV over TLS; TTLV and JSON over HTTPS (JSON with `ENUMERATION_NAMES=hexadecimal`, `EXTENSION_NAMES=names`)"
-msgstr ""
+msgstr "TLS를 통한 TTLV. HTTPS를 통한 TTLV와 JSON(JSON은 `ENUMERATION_NAMES=hexadecimal`, `EXTENSION_NAMES=names`)"
 
 #: docs/interop.md
 msgid "All six tests pass."
-msgstr ""
+msgstr "테스트 여섯 개가 모두 통과합니다."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the asynchronous client (`--features tokio`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, 비동기 클라이언트(`--features tokio`)"
 
 #: docs/interop.md
 msgid "TTLV over TLS (also with `CONNECTION=per-request`); TTLV and JSON over HTTPS (JSON with the flexible options)"
-msgstr ""
+msgstr "TLS를 통한 TTLV(`CONNECTION=per-request`로도). HTTPS를 통한 TTLV와 JSON(JSON은 유연한 옵션으로)"
 
 #: docs/interop.md
 msgid "`the_asynchronous_client_does_the_same` passes: the life of a key, a batch, and six tasks encrypting over a pool of three connections."
-msgstr ""
+msgstr "`the_asynchronous_client_does_the_same`이 통과합니다: 키의 수명 주기, 배치, 그리고 연결 세 개의 풀에서 암호화하는 태스크 여섯 개."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, measured by `kmipkit-probe` 0.1.0 (`--vendor cosmian`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, `kmipkit-probe` 0.1.0으로 측정(`--vendor cosmian`)"
 
 #: docs/interop.md
 msgid "TTLV over TLS; TTLV and JSON over HTTPS"
-msgstr ""
+msgstr "TLS를 통한 TTLV. HTTPS를 통한 TTLV와 JSON"
 
 #: docs/interop.md
 msgid "The same six settings as `profiles/cosmian-kms/profile.yaml`. Its five other settings: four work as the standard says, and `xml_namespace` cannot be measured without XML. [What was left on the server](1): the records of the six objects, *Destroyed*."
-msgstr ""
+msgstr "`profiles/cosmian-kms/profile.yaml`과 같은 설정 여섯 개입니다. 나머지 설정 다섯 개 중 네 개는 표준대로 동작하고, `xml_namespace`는 XML 없이 측정할 수 없습니다. [서버에 남은 것](1): 객체 여섯 개의 *Destroyed* 기록."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in Rust, C, Java, Python and Go, with the table *Crypto-agility* and TLS 1.3 with `X25519MLKEM768`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, Rust, C, Java, Python, Go로 한 전체 검증. *Crypto-agility* 표와 `X25519MLKEM768`을 쓴 TLS 1.3 포함"
 
 #: docs/interop.md
 msgid "2521 of 3588 checks pass (1756 the standard way), the same in the five languages. TLS 1.3 with `X25519MLKEM768` alone works; re-encrypting in one batch with *Ephemeral* does not (D27), nor *Rotate Automatic* as shipped (D28), and *Register* leaves no *Last Change Date* (D29)."
-msgstr ""
+msgstr "검사 3588개 중 2521개가 통과하며(표준 방식 1756개), 다섯 언어에서 같습니다. `X25519MLKEM768`만 쓴 TLS 1.3은 동작합니다. *Ephemeral*을 쓴 배치 하나로 하는 다시 암호화하기는 동작하지 않고(D27), 배포된 상태의 *Rotate Automatic*도 마찬가지이며(D28), *Register*는 *Last Change Date*를 남기지 않습니다(D29)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the five languages, with the checks of the mark of `kmipkit-agility`"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, 다섯 언어로 한 전체 검증. `kmipkit-agility`의 표시에 대한 검사 포함"
 
 #: docs/interop.md
 msgid "2545 of 3618 checks pass (1772 the standard way), the same in the five languages. One *Application Specific Information* is kept by *Create*, *Create Key Pair* (both keys), *Register* and *Re-key*, with 1024 characters of data; two in one request are refused (D30). [What it means for the mark](1)."
-msgstr ""
+msgstr "검사 3618개 중 2545개가 통과하며(표준 방식 1772개), 다섯 언어에서 같습니다. *Create*, *Create Key Pair*(두 키 모두), *Register*, *Re-key*는 데이터가 1024자인 *Application Specific Information* 하나를 보관합니다. 요청 하나에 두 개를 넣으면 거부됩니다(D30). [표시에 어떤 의미인지](1)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the rotation and the inventory of `kmipkit-agility` (example `policy_rotate`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, `kmipkit-agility`의 교체와 인벤토리(예제 `policy_rotate`)"
 
 #: docs/interop.md
 msgid "Works for a symmetric key and an RSA pair. The old key is deactivated at once, also with an *Offset*, which leaves no *Active* key until it passes. After a *Re-key* the *Rotate Interval* comes as a Long Integer (D7): the rotation and the inventory read the rest with `UnreadableAttributes::Keep` on their own calls, and take that attribute for unknown."
-msgstr ""
+msgstr "대칭 키와 RSA 키 쌍에서 동작합니다. 이전 키는 *Offset*이 있어도 바로 비활성화되므로, *Offset*이 지날 때까지 *Active*인 키가 하나도 없습니다. *Re-key* 뒤에 *Rotate Interval*이 Long Integer로 옵니다(D7). 교체와 인벤토리는 자체 호출에서 `UnreadableAttributes::Keep`으로 나머지를 읽고, 그 속성은 알 수 없는 것으로 봅니다."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the migration, the re-encryption and the two signatures of `kmipkit-agility` (example `policy_migrate`)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, `kmipkit-agility`의 이전, 다시 암호화하기, 서명 두 개(예제 `policy_migrate`)"
 
 #: docs/interop.md
 msgid "Works: AES-128 to AES-256, the links written by the client, the name moved with *Delete Attribute* and *Modify Attribute*, and signatures of RSA and Ed25519. The data is re-encrypted only through the client (D27). An object whose only name was deleted says a *Name* with nothing in it, which is taken for none; two keys may have the same name."
-msgstr ""
+msgstr "동작합니다: AES-128에서 AES-256으로, 클라이언트가 쓰는 링크, *Delete Attribute*와 *Modify Attribute*로 옮기는 이름, RSA와 Ed25519의 서명. 데이터는 클라이언트를 통해서만 다시 암호화합니다(D27). 유일한 이름을 삭제한 객체는 내용이 없는 *Name*을 말하며, 이는 이름이 없는 것으로 봅니다. 두 키의 이름이 같을 수 있습니다."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of policies (*Policy: ...*), done with the crypto-agility package of each"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, 일곱 언어로 한 전체 검증. 언어마다의 암호 민첩성 패키지로 하는 정책의 검사(*Policy: ...*) 포함"
 
 #: docs/interop.md
 msgid "2635 of 3714 checks pass (1834 the standard way), the same in the seven languages. Keys by recipe, rules, the mark, the inventory, rotation, migration and two signatures work; re-encrypting inside the server does not (D27), and through the program it does."
-msgstr ""
+msgstr "검사 3714개 중 2635개가 통과하며(표준 방식 1834개), 일곱 언어에서 같습니다. 레시피로 만드는 키, 규칙, 표시, 인벤토리, 교체, 이전, 서명 두 개가 동작합니다. 서버 안에서 하는 다시 암호화하기는 동작하지 않고(D27) 프로그램을 통해서는 동작합니다."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with stricter checks"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, 일곱 언어로 한 전체 검증. 더 엄격한 검사"
 
 #: docs/interop.md
 msgid "2635 of 3714 checks pass (1828 the standard way), the same in the seven languages. The six that changed pass over JSON only the flexible way: the checks of the *Login* ticket now create a key with it. Over HTTPS the server closes the connection after a *Validate* that answers Invalid ([D31](1))."
-msgstr ""
+msgstr "검사 3714개 중 2635개가 통과하며(표준 방식 1828개), 일곱 언어에서 같습니다. 바뀐 여섯 개는 JSON에서 유연한 방식으로만 통과합니다. *Login* 티켓의 검사가 이제 티켓으로 키를 만들기 때문입니다. HTTPS에서 서버는 Invalid로 응답하는 *Validate* 뒤에 연결을 닫습니다([D31](1))."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.50.0 (virtual appliance, mutual TLS), measured by `kmipkit-probe` 0.1.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.50.0(가상 어플라이언스, 상호 TLS), `kmipkit-probe` 0.1.0으로 측정"
 
 #: docs/interop.md
 msgid "3.0 (negotiated), 2.1, 2.0"
-msgstr ""
+msgstr "3.0(협상함), 2.1, 2.0"
 
 #: docs/interop.md
 msgid "One setting needed, in 2.0 and 2.1: `unreadable_attributes: keep` (the server sends *Object Class*, an attribute of 3.0). The record of its one object is left, *Destroyed*."
-msgstr ""
+msgstr "2.0과 2.1에서 설정 하나가 필요합니다: `unreadable_attributes: keep`(서버가 3.0의 속성인 *Object Class*를 보냄). 객체 하나의 *Destroyed* 기록이 남습니다."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.50.0, the complete verification in Rust, C, Java, Python and Go"
-msgstr ""
+msgstr "Utimaco ESKM 8.50.0, Rust, C, Java, Python, Go로 한 전체 검증"
 
 #: docs/interop.md
 msgid "339, 360 and 358 of 575 checks pass, the same in the five languages. The server offers no KMIP over HTTPS, JSON or XML. The report is in the history of the repository (commit `afc069d`)."
-msgstr ""
+msgstr "검사 575개 중 339, 360, 358개가 통과하며, 다섯 언어에서 같습니다. 서버는 HTTPS를 통한 KMIP, JSON, XML을 제공하지 않습니다. 보고서는 저장소의 이력에 있습니다(커밋 `afc069d`)."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9 (the same appliance, upgraded), measured by `kmipkit-probe` 0.1.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9(업그레이드한 같은 어플라이언스), `kmipkit-probe` 0.1.0으로 측정"
 
 #: docs/interop.md
 msgid "The same one setting, now the built-in profile `utimaco_eskm`."
-msgstr ""
+msgstr "같은 설정 하나이며, 이제 내장 프로필 `utimaco_eskm`입니다."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in the five languages, compared with what its guide documents"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9, 다섯 언어로 한 전체 검증. 그 가이드가 문서화한 것과 비교"
 
 #: docs/interop.md
 msgid "367, 389 and 384 of 582 checks pass, the same in the five languages; 184 of the 206 things the guide documents pass with every check."
-msgstr ""
+msgstr "검사 582개 중 367, 389, 384개가 통과하며, 다섯 언어에서 같습니다. 가이드가 문서화한 206가지 중 184가지가 모든 검사를 통과합니다."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in Rust, C, Java, C#, C++, Python and Go, with the table *Crypto-agility*"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9, Rust, C, Java, C#, C++, Python, Go로 한 전체 검증. *Crypto-agility* 표 포함"
 
 #: docs/interop.md
 msgid "396, 418 and 411 of 615 checks pass, the same in the seven languages. [Report and analysis](1)."
-msgstr ""
+msgstr "검사 615개 중 396, 418, 411개가 통과하며, 일곱 언어에서 같습니다. [보고서와 분석](1)."
 
 #: docs/interop.md
 msgid "PQCToday KMIP server 0.17.0, the complete verification in Rust, C, Java, C#, C++, Python and Go, with the table *Crypto-agility*"
-msgstr ""
+msgstr "PQCToday KMIP 서버 0.17.0, Rust, C, Java, C#, C++, Python, Go로 한 전체 검증. *Crypto-agility* 표 포함"
 
 #: docs/interop.md
 msgid "TTLV over TLS 1.3, port 5696, a connection for each request"
-msgstr ""
+msgstr "TLS 1.3을 통한 TTLV, 포트 5696, 요청마다 연결"
 
 #: docs/interop.md
 msgid "296 of 615 checks pass, the same in the seven languages. [Report and analysis](1)."
-msgstr ""
+msgstr "검사 615개 중 296개가 통과하며, 일곱 언어에서 같습니다. [보고서와 분석](1)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of envelope encryption (*Envelope: ...*), and what is new in 1.2.0"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, 일곱 언어로 한 전체 검증. 봉투 암호화의 검사(*Envelope: ...*)와 1.2.0에 새로 생긴 것 포함"
 
 #: docs/interop.md
 msgid "2659 of 3738 checks pass (1844 the standard way), the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, metrics and traces, the encrypted columns and the 98 runs of examples of crypto-agility and envelopes work."
-msgstr ""
+msgstr "검사 3738개 중 2659개가 통과하며(표준 방식 1844개), 일곱 언어에서 같습니다. 새로운 행 네 개만 바뀌었습니다. `kmipkit rewrap-all`, 네 가지 형식의 인벤토리, 메트릭과 트레이스, 암호화된 열, 그리고 암호 민첩성과 봉투의 예제 실행 98번이 동작합니다."
 
 #: docs/interop.md
 msgid "PQCToday KMIP server 0.17.0, the same"
-msgstr ""
+msgstr "PQCToday KMIP 서버 0.17.0, 같은 것"
 
 #: docs/interop.md
 msgid "300 of 619 checks pass, the same in the seven languages; only the four new rows changed. The same works, and the post-quantum examples; but not replacing a policy kept on the KMS ([P36](1))."
-msgstr ""
+msgstr "검사 619개 중 300개가 통과하며, 일곱 언어에서 같습니다. 새로운 행 네 개만 바뀌었습니다. 같은 것이 동작하고 포스트 퀀텀 예제도 동작하지만, KMS에 보관한 정책을 대체하는 것은 동작하지 않습니다([P36](1))."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in the seven languages, with the checks of envelope encryption, and what is new in 1.2.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9, 일곱 언어로 한 전체 검증. 봉투 암호화의 검사와 1.2.0에 새로 생긴 것 포함"
 
 #: docs/interop.md
 msgid "400, 422 and 415 of 619 checks pass, the same in the seven languages; only the four new rows changed. `kmipkit rewrap-all`, the inventory in its four formats, the envelope, metrics and traces, the encrypted columns, and 84 of the 91 runs of examples of crypto-agility work; the server has neither the post-quantum algorithms ([E11](1)) nor the Ed25519 that the second signature of the other seven needs."
-msgstr ""
+msgstr "검사 619개 중 400, 422, 415개가 통과하며, 일곱 언어에서 같습니다. 새로운 행 네 개만 바뀌었습니다. `kmipkit rewrap-all`, 네 가지 형식의 인벤토리, 봉투, 메트릭과 트레이스, 암호화된 열, 그리고 암호 민첩성의 예제 실행 91번 중 84번이 동작합니다. 서버에는 포스트 퀀텀 알고리즘([E11](1))도, 나머지 일곱 번의 두 번째 서명에 필요한 Ed25519도 없습니다."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in Rust and Python, with the ten checks of 1.3.0 (JWS, keys for a cloud, certificates, moving keys), and what is new in 1.3.0"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, Rust와 Python으로 한 전체 검증. 1.3.0의 검사 열 개(JWS, 클라우드용 키, 인증서, 키 이전)와 1.3.0에 새로 생긴 것 포함"
 
 #: docs/interop.md
 msgid "2713 of 3798 checks pass (1880 the standard way), the same in both; nothing that was there before changed. Of the new ones only *Certificates: one issued again* does not pass ([D32](1)). [Moving keys](2), [keys for a cloud](3), [JWT](4), [platform keys](5), secrets as settings, the envelope, the blind index and the [PKCS#11 module](6) work; Ed448 keys do not leave the server."
-msgstr ""
+msgstr "검사 3798개 중 2713개가 통과하며(표준 방식 1880개), 둘에서 같습니다. 전에 있던 것은 아무것도 바뀌지 않았습니다. 새로운 것 중 *Certificates: one issued again*만 통과하지 못합니다([D32](1)). [키 이전](2), [클라우드용 키](3), [JWT](4), [플랫폼 키](5), 설정으로 쓰는 시크릿, 봉투, 블라인드 인덱스, [PKCS#11 모듈](6)이 동작합니다. Ed448 키는 서버를 벗어나지 않습니다."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the complete verification in Rust and Python, with the same ten checks, and what is new in 1.3.0"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9, Rust와 Python으로 한 전체 검증. 같은 검사 열 개와 1.3.0에 새로 생긴 것 포함"
 
 #: docs/interop.md
 msgid "405, 427 and 420 of 629 checks pass, the same in both; nothing that was there before changed. Of the new ones five pass and five do not: a signature with RSASSA-PSS ([E29](1)), one of a digest with PKCS#1 v1.5 ([E5](2)), an EC pair made there (E6), Ed25519, and a key wrapped for a cloud (E4). [Moving keys](3), [JWT](4) and [platform keys](5) with RSA PKCS#1 v1.5 and registered EC keys, [certificates](6) and their renewal, secrets as settings, the envelope, the blind index and the [PKCS#11 module](7) work."
-msgstr ""
+msgstr "검사 629개 중 405, 427, 420개가 통과하며, 둘에서 같습니다. 전에 있던 것은 아무것도 바뀌지 않았습니다. 새로운 것 중 다섯 개는 통과하고 다섯 개는 통과하지 못합니다: RSASSA-PSS 서명([E29](1)), PKCS#1 v1.5로 한 다이제스트의 서명([E5](2)), 거기서 만든 EC 키 쌍(E6), Ed25519, 클라우드용으로 래핑한 키(E4). RSA PKCS#1 v1.5와 등록한 EC 키로 하는 [키 이전](3), [JWT](4), [플랫폼 키](5), [인증서](6)와 그 갱신, 설정으로 쓰는 시크릿, 봉투, 블라인드 인덱스, [PKCS#11 모듈](7)이 동작합니다."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (1.37.0) and PKCS#11 (a token with a PIN; `pkcs11-tool`, OpenSSL and nginx)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, Terraform(OpenTofu 1.13.13), Kubernetes(1.37.0), PKCS#11(PIN이 있는 토큰. `pkcs11-tool`, OpenSSL, nginx)용 1.3.0 릴리스 파일"
 
 #: docs/interop.md
 msgid "TTLV over TLS; the first two also JSON over HTTPS, with the profile"
-msgstr ""
+msgstr "TLS를 통한 TTLV. 앞의 둘은 프로필을 써서 HTTPS를 통한 JSON으로도"
 
 #: docs/interop.md
 msgid "[Terraform](1) and [Kubernetes](2) work, also when the KMS stops half way, and so do [the programs](3). The server takes [any PIN](4)."
-msgstr ""
+msgstr "[Terraform](1)과 [Kubernetes](2)는 KMS가 중간에 멈출 때도 동작하며, [프로그램들](3)도 동작합니다. 서버는 [어떤 PIN이든](4) 받아들입니다."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (the operator and the CSI provider without a cluster) and PKCS#11 (`pkcs11-tool`, OpenSSL and nginx)"
-msgstr ""
+msgstr "Utimaco ESKM 8.54.9, Terraform(OpenTofu 1.13.13), Kubernetes(클러스터 없이 오퍼레이터와 CSI 프로바이더), PKCS#11(`pkcs11-tool`, OpenSSL, nginx)용 1.3.0 릴리스 파일"
 
 #: docs/interop.md
 msgid "3.0 (negotiated), 2.1"
-msgstr ""
+msgstr "3.0(협상함), 2.1"
 
 #: docs/interop.md
 msgid "[Terraform](1) and [Kubernetes](2) work, but destroying needs KMIP 2.1 ([E10](3)) and there are no EC pairs (E6). A second change of a name leaves the old one ([E30](4)). [TLS](5) works with an EC key, not with RSA (E29)."
-msgstr ""
+msgstr "[Terraform](1)과 [Kubernetes](2)는 동작하지만, 파기에는 KMIP 2.1이 필요하고([E10](3)) EC 키 쌍은 없습니다(E6). 이름을 두 번째로 바꾸면 이전 이름이 남습니다([E30](4)). [TLS](5)는 EC 키로는 동작하고 RSA로는 동작하지 않습니다(E29)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the eight languages, with the check of the longest response a client takes (*Maximum Response Size*)"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0, 여덟 언어로 한 전체 검증. 클라이언트가 받는 가장 긴 응답(*Maximum Response Size*)의 검사 포함"
 
 #: docs/interop.md
 msgid "2719 of 3804 checks pass (1886 the standard way), the same in the eight languages; nothing that was there before changed."
-msgstr ""
+msgstr "검사 3804개 중 2719개가 통과하며(표준 방식 1886개), 여덟 언어에서 같습니다. 전에 있던 것은 아무것도 바뀌지 않았습니다."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.31.0, the complete verification in the eight languages, with the suites of KMIPKit 1.5.0"
-msgstr ""
+msgstr "Cosmian KMS 5.31.0, KMIPKit 1.5.0의 스위트를 써서 여덟 언어로 한 전체 검증"
 
 #: docs/interop.md
 msgid "2583 of 3336 checks of the suite `kmip` pass (1770 the standard way), and 135 of 141 of what it adds to KMIP. Rust did it all, and the eight said the same of KMIP 2.1 over TTLV on TLS. [What changed from 5.30.0, and the other suites](1)."
-msgstr ""
+msgstr "`kmip` 스위트의 검사 3336개 중 2583개가 통과하고(표준 방식 1770개), 서버가 KMIP에 추가하는 것의 검사는 141개 중 135개가 통과합니다. Rust가 전부 했으며, TLS를 통한 TTLV의 KMIP 2.1에 대해서는 여덟 개가 같은 결과를 냈습니다. [5.30.0에서 바뀐 것과 다른 스위트](1)."
 
 #: docs/interop.md
 msgid "319 of 614 checks of the suite `kmip` pass, the same in the eight languages. [What changed, and the other suites](1)."
-msgstr ""
+msgstr "`kmip` 스위트의 검사 614개 중 319개가 통과하며, 여덟 언어에서 같습니다. [바뀐 것과 다른 스위트](1)."
 
 #: docs/interop.md
 msgid "No other server has been tested."
-msgstr ""
+msgstr "다른 서버는 테스트하지 않았습니다."
 
 #: docs/interop.md
 msgid "The server supports KMIP 1.0 to 2.1, not 3.0. What it does differently from the specification, and what the library does about it is in the table below."
-msgstr ""
+msgstr "서버는 KMIP 1.0부터 2.1까지 지원하며 3.0은 지원하지 않습니다. 명세와 다르게 하는 것과, 라이브러리가 이에 대해 하는 일은 아래의 표에 있습니다."
 
 #: docs/interop.md
 msgid "The differences were reported to Cosmian (<https://github.com/Cosmian/kms/issues/1674>), which accepted most of them as defects of the server and asked nothing of the client: [what Cosmian answered](1) has the issue that tracks each. 5.31.0, run on 2026-12-27, has the first fixes: an *Asynchronous Indicator* Mandatory is refused, *Rotate Name* is read as KMIP 2.1 writes it, and a public key is given in X.509. None is of this table: every row is as it was, and 5.31.0 needs the same settings, those of the profile of 5.30.0. When a release no longer needs a setting, its row in `profiles/cosmian-kms/profile.yaml` gets an `until`. Two differences of this table are not in that report: masks as numbers in JSON, and the answer to KMIP 3.0."
-msgstr ""
+msgstr "차이는 Cosmian에 보고했으며(<https://github.com/Cosmian/kms/issues/1674>), Cosmian은 대부분을 서버의 결함으로 인정했고 클라이언트에는 아무것도 요청하지 않았습니다. 각각을 추적하는 이슈는 [Cosmian의 답변](1)에 있습니다. 2026-12-27에 실행한 5.31.0에는 첫 수정이 들어 있습니다: *Asynchronous Indicator* Mandatory를 거부하고, *Rotate Name*을 KMIP 2.1이 쓰는 대로 읽고, 공개 키를 X.509로 줍니다. 이 표에 있는 것은 하나도 없습니다. 모든 행이 그대로이며, 5.31.0에는 5.30.0의 프로필과 같은 설정이 필요합니다. 어떤 릴리스에 설정이 더 이상 필요 없게 되면 `profiles/cosmian-kms/profile.yaml`의 그 행에 `until`을 붙입니다. 이 표의 차이 중 두 가지는 그 보고에 없습니다: JSON에서 숫자로 된 마스크와, KMIP 3.0에 대한 응답."
 
 #: docs/interop.md
 msgid "Every setting below is in the profile `profiles::cosmian_kms(\"5.30.0\")` (`profiles/cosmian-kms/profile.yaml`, the row of the setting's name), with its date, change, reason, standard and test: a connection with the profile needs nothing else to be read. **It does not mend what the server does wrong and answers with *Success***: the first three rows."
-msgstr ""
+msgstr "아래의 모든 설정은 프로필 `profiles::cosmian_kms(\"5.30.0\")`(`profiles/cosmian-kms/profile.yaml`에서 설정 이름의 행)에 날짜, 변경, 이유, 표준, 테스트와 함께 있습니다. 프로필을 쓰는 연결은 읽기 위해 다른 것이 필요 없습니다. **서버가 잘못하고도 *Success*로 응답하는 것은 고쳐 주지 않습니다**: 처음 세 행입니다."
 
 #: docs/interop.md
 msgid "Difference"
-msgstr ""
+msgstr "차이"
 
 #: docs/interop.md
 msgid "Handling"
-msgstr ""
+msgstr "처리"
 
 #: docs/interop.md
 msgid "Profile row"
-msgstr ""
+msgstr "프로필의 행"
 
 #: docs/interop.md
 msgid "*Sign* with RSA and *Padding Method* PKCS#1 v1.5 gives a signature of another scheme, RSASSA-PSS, and says *Success* ([D10](1))."
-msgstr ""
+msgstr "RSA와, *Padding Method*가 PKCS#1 v1.5인 *Sign*이 다른 방식인 RSASSA-PSS의 서명을 주고 *Success*라고 말합니다([D10](1))."
 
 #: docs/interop.md
 msgid "Not detected in a *Sign* of the program: say the scheme with the *Digital Signature Algorithm*. [JWS](1) does, and checks what comes back."
-msgstr ""
+msgstr "프로그램의 *Sign*에서는 감지하지 않습니다. *Digital Signature Algorithm*으로 방식을 지정하세요. [JWS](1)는 그렇게 하고 돌아온 것을 확인합니다."
 
 #: docs/interop.md
 msgid "*Sign* with ECDSA P-384 or P-521 ignores the *Hashing Algorithm* and signs over SHA-256, and says *Success* ([D11](1))."
-msgstr ""
+msgstr "ECDSA P-384나 P-521을 쓰는 *Sign*이 *Hashing Algorithm*을 무시하고 SHA-256으로 서명한 뒤 *Success*라고 말합니다([D11](1))."
 
 #: docs/interop.md
 msgid "The same: the hash is honoured in the *Digital Signature Algorithm*."
-msgstr ""
+msgstr "같습니다. *Digital Signature Algorithm*에 있는 해시는 지킵니다."
 
 #: docs/interop.md
 msgid "*Locate* ignores the attributes it does not index, and gives objects that do not have them ([D12](1))."
-msgstr ""
+msgstr "*Locate*가 색인하지 않는 속성을 무시하고, 그 속성이 없는 객체를 줍니다([D12](1))."
 
 #: docs/interop.md
 msgid "Not detected. Before revoking or destroying what it gives, search by *Name*, *Object Group*, *Link*, *Application Specific Information* or *State*, which do filter, or read each object's attributes."
-msgstr ""
+msgstr "감지하지 않습니다. 찾은 것을 폐기하거나 파기하기 전에, 실제로 거르는 *Name*, *Object Group*, *Link*, *Application Specific Information*, *State*로 검색하거나 객체마다 속성을 읽으세요."
 
 #: docs/interop.md
 msgid "A request in KMIP 3.0 is answered with a message that says 3.0 in its header but has the 2.x layout (*Batch Count*); in JSON, with an unknown *Result Reason* name."
-msgstr ""
+msgstr "KMIP 3.0 요청에, 헤더에는 3.0이라고 하지만 2.x의 배치(*Batch Count*)인 메시지로 응답합니다. JSON에서는 알 수 없는 *Result Reason* 이름이 있습니다."
 
 #: docs/interop.md
 msgid "`Negotiation::UnreadableIsRefusal`, the default: an answer the client cannot read is a refusal of that version, and the next one is tried."
-msgstr ""
+msgstr "기본값인 `Negotiation::UnreadableIsRefusal`: 클라이언트가 읽을 수 없는 응답은 그 버전의 거부로 보고 다음 버전을 시도합니다."
 
 #: docs/interop.md
 msgid "In JSON, mask values written as bit names (`\"Encrypt\\|Decrypt\"`) are rejected; numbers are required."
-msgstr ""
+msgstr "JSON에서 비트 이름으로 쓴 마스크 값(`\"Encrypt\\|Decrypt\"`)을 거부하며 숫자를 요구합니다."
 
 #: docs/interop.md
 msgid "**Setting:** `MaskNames::Number` writes masks as numbers, the other form the Profiles define. The default writes names, the form of KMIP's test cases. Reading accepts both."
-msgstr ""
+msgstr "**설정:** `MaskNames::Number`는 Profiles가 정의하는 다른 형식인 숫자로 마스크를 씁니다. 기본값은 KMIP 테스트 케이스의 형식인 이름으로 씁니다. 읽을 때는 둘 다 받아들입니다."
 
 #: docs/interop.md
 msgid "In JSON, enumeration names do not follow the Profiles' normalization: `Invalid_Message`, `SHA256` (normalized: `InvalidMessage`, `SHA_256`)."
-msgstr ""
+msgstr "JSON에서 열거형 이름이 Profiles의 정규화를 따르지 않습니다: `Invalid_Message`, `SHA256`(정규화한 것: `InvalidMessage`, `SHA_256`)."
 
 #: docs/interop.md
 msgid "`TextReading::Lenient`, the default: the XML and JSON decoders accept a name that differs from one value's only in underscores or in upper and lower case. The encoders write the normalized name."
-msgstr ""
+msgstr "기본값인 `TextReading::Lenient`: XML과 JSON 디코더는 한 값의 이름과 밑줄이나 대소문자만 다른 이름을 받아들입니다. 인코더는 정규화한 이름을 씁니다."
 
 #: docs/interop.md
 msgid "In JSON, twelve tags of its answers are not in the Profiles' normalization: `CertificateSubjectCn` (normalized: `CertificateSubjectCN`), and so `OU`, `ST`, `UID`, `DC` and `DNQualifier`, of the subject and of the issuer. Every *Get Attributes* of a certificate has them ([D35](1))."
-msgstr ""
+msgstr "JSON에서 응답의 태그 열두 개가 Profiles의 정규화와 다릅니다: `CertificateSubjectCn`(정규화한 것: `CertificateSubjectCN`), 그리고 주체와 발급자의 `OU`, `ST`, `UID`, `DC`, `DNQualifier`도 마찬가지입니다. 인증서의 모든 *Get Attributes*에 있습니다([D35](1))."
 
 #: docs/interop.md
 msgid "The same setting: from 1.5.0 on it reads the names of tags too, and in any case. Before, the whole answer was refused: use TTLV."
-msgstr ""
+msgstr "같은 설정입니다. 1.5.0부터 태그의 이름도, 대소문자와 관계없이 읽습니다. 그 전에는 응답 전체를 거부했으므로 TTLV를 사용하세요."
 
 #: docs/interop.md
 msgid "In JSON, the server rejects every normalized enumeration name that has an underscore (`SHA_256`, `PKCS_8`, `X_509`, `P_256`): discrepancy D1 of the [full report](1). It reads the numbers."
-msgstr ""
+msgstr "JSON에서 서버는 밑줄이 있는 모든 정규화된 열거형 이름(`SHA_256`, `PKCS_8`, `X_509`, `P_256`)을 거부합니다: [전체 보고서](1)의 차이 D1. 숫자는 읽습니다."
 
 #: docs/interop.md
 msgid "**Setting:** `EnumerationNames::Hexadecimal` writes every enumeration value as its number in hexadecimal, which the Profiles define too."
-msgstr ""
+msgstr "**설정:** `EnumerationNames::Hexadecimal`은 모든 열거형 값을 16진수 번호로 씁니다. 이것도 Profiles가 정의합니다."
 
 #: docs/interop.md
 msgid "*Certify* reads the subject only from a structure with a tag of its own (`540001`, *Certificate Attributes*); in JSON, only when that tag is written by name, not in hexadecimal as the Profiles say. Its JSON responses name its own enumeration values (`CURVEED25519`)."
-msgstr ""
+msgstr "*Certify*는 자체 태그(`540001`, *Certificate Attributes*)가 있는 구조체에서만 주체를 읽습니다. JSON에서는 그 태그를 Profiles에 있는 대로 16진수가 아니라 이름으로 쓸 때만 읽습니다. JSON 응답에는 자체 열거형 값이 이름으로 나옵니다(`CURVEED25519`)."
 
 #: docs/interop.md
 msgid "Not an accommodation of the standard code: the items are in `vendors/cosmian/`, used through `vendors::cosmian` ([vendors.md](1)); `cosmian::CertificateAttributes` builds the structure with every field the server requires ([by name](2)), in every binding. In JSON, `.vendor(cosmian::version(5, 30, 0))` reads the names (the profile tells it) and `.extension_names(ExtensionNames::ByName)` writes them."
-msgstr ""
+msgstr "표준 코드가 수용하는 것이 아닙니다. 항목은 `vendors/cosmian/`에 있으며 `vendors::cosmian`으로 사용합니다([vendors.md](1)). `cosmian::CertificateAttributes`는 모든 바인딩에서, 서버가 요구하는 모든 필드가 있는 구조체를 만듭니다([이름으로](2)). JSON에서는 `.vendor(cosmian::version(5, 30, 0))`이 이름을 읽고(프로필이 이를 알려 줌) `.extension_names(ExtensionNames::ByName)`이 이름을 씁니다."
 
 #: docs/interop.md
 msgid "*Certify* of a public key, in a request that names no authority, gives a self-signed certificate: its issuer is its subject, and its signature is verified with its own public key. Not a difference from the standard: KMIP leaves to the server which authority signs then. Measured on 2026-12-25 over KMIP 2.1, TTLV over TLS, with `bindings/python/examples/certificate.py`."
-msgstr ""
+msgstr "인증 기관을 지정하지 않은 요청에서 공개 키의 *Certify*는 자체 서명 인증서를 줍니다. 발급자가 주체와 같고, 서명은 자신의 공개 키로 검증됩니다. 표준과의 차이는 아닙니다. KMIP는 그때 어느 인증 기관이 서명할지 서버에 맡깁니다. 2026-12-25에 KMIP 2.1, TLS를 통한 TTLV에서 `bindings/python/examples/certificate.py`로 측정했습니다."
 
 #: docs/interop.md
 msgid "Nothing. The certificate examples of Rust, C, Java, Python, Go and Node.js make that private key with *Certificate Sign*."
-msgstr ""
+msgstr "없음. Rust, C, Java, Python, Go, Node.js의 인증서 예제는 *Certificate Sign*이 있는 그 개인 키를 만듭니다."
 
 #: docs/interop.md
 msgid "none needed"
-msgstr ""
+msgstr "필요 없음"
 
 #: docs/interop.md
 msgid "The TLS port keeps the connection open after a response."
-msgstr ""
+msgstr "TLS 포트가 응답 뒤에 연결을 열어 둡니다."
 
 #: docs/interop.md
 msgid "Nothing: the client reuses it."
-msgstr ""
+msgstr "없음: 클라이언트가 연결을 다시 사용합니다."
 
 #: docs/interop.md
 msgid "In JSON, a *Unique Identifier* written as the Enumeration `IDPlaceholder` is taken for the text of an identifier (\"object not found for identifier IDPlaceholder\"). In TTLV the same request works, and in JSON so does leaving the identifier out (valid in KMIP 2.x only)."
-msgstr ""
+msgstr "JSON에서 Enumeration `IDPlaceholder`로 쓴 *Unique Identifier*를 식별자의 텍스트로 받아들입니다(\"object not found for identifier IDPlaceholder\"). TTLV에서는 같은 요청이 동작하고, JSON에서 식별자를 생략해도 동작합니다(KMIP 2.x에서만 유효)."
 
 #: docs/interop.md
 msgid "The same setting: with `EnumerationNames::Hexadecimal` the placeholder travels as `\"0x00000001\"` and the server takes it. By default `a_batch_creates_activates_and_reads_a_key` fails over JSON for this reason (discrepancy D2)."
-msgstr ""
+msgstr "같은 설정입니다. `EnumerationNames::Hexadecimal`이면 플레이스홀더가 `\"0x00000001\"`로 전송되고 서버가 받아들입니다. 기본값으로는 이 때문에 JSON에서 `a_batch_creates_activates_and_reads_a_key`가 실패합니다(차이 D2)."
 
 #: docs/interop.md
 msgid "Attributes that are not as KMIP defines them in the answer to an ordinary *Get Attributes* or *Export*: *Short Unique Identifier* as a Text String, *Rotate Interval* and others as a Long Integer, KMIP 2.1 attributes in a 2.0 response (D6, D7, D9)."
-msgstr ""
+msgstr "일반적인 *Get Attributes*나 *Export*의 응답에 KMIP의 정의와 다른 속성이 있습니다: Text String인 *Short Unique Identifier*, Long Integer인 *Rotate Interval* 등, 2.0 응답에 있는 KMIP 2.1 속성(D6, D7, D9)."
 
 #: docs/interop.md
 msgid "**Setting:** `UnreadableAttributes::Keep` reads the response without them and keeps them in `unread_attributes`. By default the response fails."
-msgstr ""
+msgstr "**설정:** `UnreadableAttributes::Keep`은 이들을 빼고 응답을 읽으며 `unread_attributes`에 보관합니다. 기본값이면 응답이 실패합니다."
 
 #: docs/interop.md
 msgid "An Ed25519 public key is given as a *Transparent EC Public Key* with a *Recommended Curve* of its own (`80000001`)."
-msgstr ""
+msgstr "Ed25519 공개 키를 자체 *Recommended Curve*(`80000001`)가 있는 *Transparent EC Public Key*로 줍니다."
 
 #: docs/interop.md
 msgid "None needed by the caller: [signing for other libraries](1) and [JWS](2) read the key by its *Cryptographic Algorithm* and its size."
-msgstr ""
+msgstr "호출하는 쪽에는 필요 없음: [다른 라이브러리를 위한 서명](1)과 [JWS](2)는 키를 *Cryptographic Algorithm*과 크기로 읽습니다."
 
 #: docs/interop.md
 msgid "*Get* of a symmetric key wrapped is refused if it names a *Key Format Type*, *Raw* included."
-msgstr ""
+msgstr "래핑한 대칭 키의 *Get*은 *Raw*를 포함해 *Key Format Type*을 지정하면 거부됩니다."
 
 #: docs/interop.md
 msgid "None needed by the caller: [taking a key to a cloud](1) names none for them, checks the one that comes, and names PKCS#8 for private keys."
-msgstr ""
+msgstr "호출하는 쪽에는 필요 없음: [키를 클라우드로 가져가기](1)는 대칭 키에는 형식을 지정하지 않고 돌아온 것을 확인하며, 개인 키에는 PKCS#8을 지정합니다."
 
 #: docs/interop.md
 msgid "The *Digest* of AES and RSA keys it makes, and of keys it keeps wrapped, is not that of the *Key Material* ([D33](1))."
-msgstr ""
+msgstr "서버가 만드는 AES와 RSA 키, 그리고 래핑된 채 보관하는 키의 *Digest*가 *Key Material*의 것이 아닙니다([D33](1))."
 
 #: docs/interop.md
 msgid "Moving keys to another server takes a key whose use was checked for the same one, whatever its *Digest* says, and with *Import* a wrapping key with another *Digest* is a note ([transfer.md](1))."
-msgstr ""
+msgstr "다른 서버로의 키 이전은 용도를 확인한 키를, *Digest*가 무엇이라고 하든 같은 키로 봅니다. *Import*에서 *Digest*가 다른 래핑 키는 메모로 남깁니다([transfer.md](1))."
 
 #: docs/interop.md
 msgid "An EC or ECDSA key that is registered or imported is said to be of ECDH ([D34](1))."
-msgstr ""
+msgstr "등록하거나 가져온 EC나 ECDSA 키를 ECDH의 것이라고 말합니다([D34](1))."
 
 #: docs/interop.md
 msgid "None: the key signs all the same. A pair that is [moved to it](1) is told as `differs`."
-msgstr ""
+msgstr "없음: 그래도 키는 서명합니다. 이 서버로 [이전한](1) 키 쌍은 `differs`로 나옵니다."
 
 #: docs/interop.md
 msgid "A key wrapped with AES-GCM has its IV inside, and that of *Key Wrapping Data* is not read ([D36](1))."
-msgstr ""
+msgstr "AES-GCM으로 래핑한 키는 IV가 안에 있으며, *Key Wrapping Data*의 IV는 읽지 않습니다([D36](1))."
 
 #: docs/interop.md
 msgid "None: the bytes are given as they come. Who unwraps takes the IV from the first 12, or uses AES Key Wrap with Padding."
-msgstr ""
+msgstr "없음: 바이트를 온 그대로 줍니다. 언래핑하는 쪽은 처음 12바이트에서 IV를 가져오거나, 패딩이 있는 AES Key Wrap을 사용합니다."
 
 #: docs/interop.md
 msgid "When the server refuses a request for one of these reasons, the hint of the error ([diagnostics](1)) names the setting and the profile; a request refused as malformed in JSON or XML on a connection without a profile, and every hint that names the profiles, also say to detect the server's (`client.detect_profile()`). The profile recognises the server by the *Vendor Identification* `cosmian` and the *Server Name* `Cosmian KMS` of its answer to *Query*, and the version by its *Server Version* (`5.30.0`; measured over TTLV and JSON on 2026-12-10)."
-msgstr ""
+msgstr "서버가 이런 이유 중 하나로 요청을 거부하면 오류의 힌트([진단](1))가 설정과 프로필을 알려 줍니다. 프로필 없는 연결에서 JSON이나 XML로 보낸 요청이 형식이 잘못되었다고 거부된 경우와, 프로필이 언급되는 모든 힌트는 서버의 프로필을 감지하라고도 알려 줍니다(`client.detect_profile()`). 프로필은 *Query*의 응답에 있는 *Vendor Identification* `cosmian`과 *Server Name* `Cosmian KMS`로 서버를, *Server Version*(`5.30.0`, 2026-12-10에 TTLV와 JSON으로 측정)으로 버전을 알아봅니다."
 
 #: docs/interop.md
 msgid "The quick tests do not exercise key pairs, signatures, MAC, certificates, attribute changes, *Export*/*Import*, *Re-key* or split keys against this server; the complete verification does."
-msgstr ""
+msgstr "빠른 테스트는 이 서버에서 키 쌍, 서명, MAC, 인증서, 속성 변경, *Export*/*Import*, *Re-key*, 분할 키를 시험하지 않습니다. 전체 검증은 시험합니다."
 
 #: docs/interop.md
 msgid "The complete verification"
-msgstr ""
+msgstr "전체 검증"
 
 #: docs/interop.md
 msgid "Each verified server has one page in `docs/interop/`, for Cosmian KMS [`cosmian-kms-5.31.0.md`](1):"
-msgstr ""
+msgstr "검증한 서버마다 `docs/interop/`에 페이지가 하나씩 있으며, Cosmian KMS의 것은 [`cosmian-kms-5.31.0.md`](1)입니다:"
 
 #: docs/interop.md
 msgid "the tables of what was measured, next to what Cosmian's documentation claims (`verifications/claims/cosmian-kms-5.30.0.claims`), with a comment on each row that does not pass: whose it is, and the difference that explains it. Generated, but for the analysis."
-msgstr ""
+msgstr "Cosmian의 문서가 주장하는 것(`verifications/claims/cosmian-kms-5.30.0.claims`) 옆에 놓은, 측정한 것의 표. 통과하지 못한 행마다 누구의 문제인지, 어떤 차이가 이를 설명하는지 설명이 있습니다. 분석을 제외하고 생성한 것입니다."
 
 #: docs/interop.md
 msgid "[the differences](1): each one, the evidence, what the standard says and whose it is."
-msgstr ""
+msgstr "[차이](1): 각각의 차이, 근거, 표준이 말하는 것, 누구의 문제인지."
 
 #: docs/interop.md
 msgid "[what to change, and where](1): what the library could change for this server, and what to report instead."
-msgstr ""
+msgstr "[무엇을 어디에서 바꿀지](1): 이 서버를 위해 라이브러리가 바꿀 수 있는 것과, 대신 보고할 것."
 
 #: docs/interop.md
 msgid "[every check](1): what was sent and what came back. Generated."
-msgstr ""
+msgstr "[모든 검사](1): 보낸 것과 돌아온 것. 생성한 것입니다."
 
 #: docs/interop.md
 msgid "To generate the first again (five minutes; 628 checks of the suite `kmip` and 25 of `vendor` in each of six configurations), with the server in a container ([`verifications/cosmian`](1)); the workflow `interop.yml` does the same every night, in the eight languages, and fails if the summary is not the published one:"
-msgstr ""
+msgstr "컨테이너에 있는 서버([`verifications/cosmian`](1))로 첫 번째 것을 다시 생성하려면(5분. 여섯 가지 구성마다 `kmip` 스위트의 검사 628개와 `vendor`의 25개) 다음을 실행하세요. `interop.yml` 워크플로가 매일 밤 여덟 언어로 같은 일을 하며, 요약이 게시된 것과 다르면 실패합니다:"
 
 #: docs/interop.md
 msgid "The second command copies the tables and the checks into the page, and the third takes from it what the server can make."
