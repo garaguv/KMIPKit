@@ -131,12 +131,14 @@ pub struct kmip_handler {
             *mut kmip_refusal,
         ) -> u32,
     >,
-    /// Whether a function that returns 0 accepts only if it called
-    /// `kmip_refusal_accept` before: without it the request is refused with
-    /// *General Failure*. It is for a language whose runtime may end a function
-    /// before its first line and leave anything as what it returned, 0 too, as
-    /// Python does when a signal arrives: the server is not told that a key was
-    /// taken by a program that never saw it. False: 0 is enough. From 1.6.0 on.
+    /// Whether what a function returns counts only if it said it before: a 0
+    /// with `kmip_refusal_accept`, and a reason with
+    /// `kmip_refusal_set_message`, whose message may be empty. Without it the
+    /// request is refused with *General Failure*. It is for a language whose
+    /// runtime may end a function before its first line and leave anything as
+    /// what it returned, 0 too, as Python does when a signal arrives: the server
+    /// is not told that a key was taken by a program that never saw it, nor a
+    /// reason that nobody gave. False: what it returns is enough. From 1.6.0 on.
     pub confirms: bool,
 }
 
@@ -147,7 +149,11 @@ struct Foreign {
 }
 
 fn refused(reason: u32, refusal: kmip_refusal, confirms: bool) -> Result<(), Refusal> {
-    if reason == 0 && confirms && !refusal.accepted {
+    let said = match reason {
+        0 => refusal.accepted,
+        _ => refusal.message.is_some(),
+    };
+    if confirms && !said {
         return Err(Refusal::new(
             ResultReason::GeneralFailure,
             "the client did not finish handling the request",
@@ -1358,28 +1364,41 @@ mod tests {
         assert_eq!(puts, 1, "only the one that is not critical");
     }
 
+    /// What a function returns, and whether it says so.
     unsafe extern "C" fn confirm(
         user: *mut c_void,
         _: *const kmip_put_request,
         refusal: *mut kmip_refusal,
     ) -> u32 {
-        // SAFETY: the flag of the test, and the refusal this was given.
+        // SAFETY: what the test gives, and the refusal this was given.
         unsafe {
-            if *user.cast::<bool>() {
-                kmip_refusal_accept(refusal);
+            let (returns, says) = *user.cast::<(u32, bool)>();
+            match returns {
+                _ if !says => {}
+                0 => kmip_refusal_accept(refusal),
+                _ => kmip_refusal_set_message(refusal, c"".as_ptr()),
             }
+            returns
         }
-        0
     }
 
     #[test]
-    fn a_zero_that_nobody_confirmed_is_a_refusal() {
-        for (confirms, accepts, enters) in [
-            (false, false, true),
-            (true, false, false),
-            (true, true, true),
+    fn what_nobody_confirmed_is_a_refusal_without_a_reason() {
+        let invalid = ResultReason::InvalidField;
+        for (confirms, returns, says, reason) in [
+            (false, 0, false, None),
+            (false, invalid.value(), false, Some(invalid)),
+            (true, 0, false, Some(ResultReason::GeneralFailure)),
+            (true, 0, true, None),
+            (
+                true,
+                invalid.value(),
+                false,
+                Some(ResultReason::GeneralFailure),
+            ),
+            (true, invalid.value(), true, Some(invalid)),
         ] {
-            let mut accepts = accepts;
+            let mut accepts = (returns, says);
             let mut foreign = Foreign {
                 handler: kmip_handler {
                     size: size_of::<kmip_handler>(),
@@ -1403,10 +1422,7 @@ mod tests {
                 }),
                 attributes: None,
             });
-            assert_eq!(answered.is_ok(), enters);
-            if let Err(refusal) = answered {
-                assert_eq!(refusal.reason, ResultReason::GeneralFailure);
-            }
+            assert_eq!(answered.err().map(|refusal| refusal.reason), reason);
         }
     }
 

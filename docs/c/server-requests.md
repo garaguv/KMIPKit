@@ -274,10 +274,11 @@ functions are called for its requests. The fifth, `on_message_extensions`, is
 explained at the start of this page.
 
 A program that makes these functions in another language may set `confirms`, from
-1.6.0 on. Then a 0 accepts only if the function called
-`kmip_refusal_accept(refusal)` before: without it the request is refused with
-*General Failure*. Some runtimes can end a function before its first line, as Python
-does when a signal arrives, and leave a 0 that nobody returned.
+1.6.0 on. Then what a function returns counts only if it said it before: a 0 with
+`kmip_refusal_accept(refusal)`, and a reason with `kmip_refusal_set_message`, whose message may
+be empty. Without it the request is refused with *General Failure*. Some runtimes can end a
+function before its first line, as Python does when a signal arrives, and leave a 0, or any
+other number, that nobody returned.
 
 ```c
 static uint32_t on_put(void *user, const kmip_put_request *put, kmip_refusal *refusal)
@@ -296,7 +297,7 @@ static uint32_t on_put(void *user, const kmip_put_request *put, kmip_refusal *re
 | | |
 |---|---|
 | Return 0 | The request is accepted: the server is told *Success* (with `confirms`, only after `kmip_refusal_accept`). |
-| Return a `KMIP_RESULT_REASON_*` | The request is refused with that *Result Reason*, and with the *Result Message* given to `kmip_refusal_set_message`, if any. |
+| Return a `KMIP_RESULT_REASON_*` | The request is refused with that *Result Reason*, and with the *Result Message* given to `kmip_refusal_set_message`, if any (with `confirms`, it has to be given one, which may be empty). |
 | The request (`put`, `notification`) | The same structure a client would fill to send that operation, filled by the library. It is lent: it and everything it points to live only during the call ([memory](memory.md#what-is-lent)). The key material of a *Put* is erased afterwards. |
 | To keep an object | `kmip_item_clone(put->object)`: a copy to free with `kmip_item_free`. |
 | The thread | The functions are called by the thread that is inside `kmip_connection_serve`, one at a time. |

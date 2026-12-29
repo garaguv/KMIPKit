@@ -5284,12 +5284,14 @@ typedef struct kmip_handler {
      */
     uint32_t (*on_message_extensions)(void *, uint32_t, const kmip_item *, uint32_t, kmip_item *, kmip_refusal *);
     /**
-     * Whether a function that returns 0 accepts only if it called
-     * `kmip_refusal_accept` before: without it the request is refused with
-     * *General Failure*. It is for a language whose runtime may end a function
-     * before its first line and leave anything as what it returned, 0 too, as
-     * Python does when a signal arrives: the server is not told that a key was
-     * taken by a program that never saw it. False: 0 is enough. From 1.6.0 on.
+     * Whether what a function returns counts only if it said it before: a 0
+     * with `kmip_refusal_accept`, and a reason with
+     * `kmip_refusal_set_message`, whose message may be empty. Without it the
+     * request is refused with *General Failure*. It is for a language whose
+     * runtime may end a function before its first line and leave anything as
+     * what it returned, 0 too, as Python does when a signal arrives: the server
+     * is not told that a key was taken by a program that never saw it, nor a
+     * reason that nobody gave. False: what it returns is enough. From 1.6.0 on.
      */
     bool confirms;
 } kmip_handler;

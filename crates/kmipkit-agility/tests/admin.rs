@@ -1171,11 +1171,11 @@ fn a_name_in_the_folder_is_one_line_of_the_log() {
     for file in ["one", "two"] {
         write(&folder, file, &format!("name: \"{quoted}\"\n"));
     }
-    std::fs::write(
-        folder.join(".state/checks/a\nforged-question.question.json"),
-        "{",
-    )
-    .unwrap();
+    // Windows has no file whose name has the end of a line: there it is a question like
+    // any other.
+    let end = if cfg!(windows) { "" } else { "\n" };
+    let question = format!(".state/checks/a{end}forged-question.question.json");
+    std::fs::write(folder.join(question), "{").unwrap();
     server.refresh();
     let logged = |what: &str| -> Vec<String> {
         let logged = LOGGED.lock().unwrap();

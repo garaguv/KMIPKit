@@ -144,7 +144,7 @@ class _Functions:
     """The C handler of a Python one, and what its answers point to, alive
     while it serves. Each function C calls returns a defined result whatever
     happens in it: 0 to accept, said also with `kmip_refusal_accept`, and a
-    *Result Reason* to refuse."""
+    *Result Reason* to refuse, said also with a message."""
 
     def __init__(self, handler: Handler) -> None:
         self.handler = handler
@@ -181,8 +181,9 @@ class _Functions:
             message = error.message
         else:
             _log.error("a handler failed; the request is refused", exc_info=error)
-        if refusal and message:
-            _lib().kmip_refusal_set_message(refusal, _refusal_message(message))
+        if refusal:
+            # Without a message, not even an empty one, the reason is not believed.
+            _lib().kmip_refusal_set_message(refusal, _refusal_message(message or ""))
         return reason
 
     def _answer(self, refusal: int | None, handle: Callable[[], Any]) -> int:
@@ -197,8 +198,8 @@ class _Functions:
                     raise TypeError("a method of a Handler returned an awaitable")
             except BaseException as error:  # noqa: BLE001 - nothing may cross back into C
                 return self._refuse(refusal, error)
-            # A 0 alone may also be what C finds when a signal ended the function
-            # before its first line.
+            # What C finds when a signal ended the function before its first line may be a
+            # 0 too, or any other number.
             _library.lib().kmip_refusal_accept(refusal)
             return 0
         except BaseException:  # noqa: BLE001 - not even from refusing

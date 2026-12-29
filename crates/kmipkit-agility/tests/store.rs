@@ -989,10 +989,8 @@ fn what_a_server_calls_an_object_is_on_one_line() {
 #[test]
 fn a_folder_has_so_many_policies_and_so_many_bytes() {
     let many = folder("very-many");
-    let text = many.join("text");
-    std::fs::write(&text, "x").unwrap();
     for number in 0..1025 {
-        std::fs::hard_link(&text, many.join(format!("{number}.yaml"))).unwrap();
+        std::fs::write(many.join(format!("{number}.yaml")), "x").unwrap();
     }
     let large = folder("very-large");
     let text = large.join("text");

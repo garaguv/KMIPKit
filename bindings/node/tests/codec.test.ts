@@ -348,14 +348,26 @@ test('printing an item and taking its children copy no more than what they give'
 test('the garbage collector is told how much an item keeps', () => {
   const size = 4 << 20;
   const item = Item.structure(Tag.KEY_VALUE, Item.bytes(Tag.KEY_MATERIAL, Buffer.alloc(size)));
-  const before = addon().kept(0);
-  const copies = [item.clone(), item.at(0)!, item.find(Tag.KEY_MATERIAL)!];
-  const during = addon().kept(0);
-  // The two Buffers that made the item may have gone meanwhile.
-  assert.ok(during - before > size / 2, `${during - before}`);
-  for (const each of copies) each.dispose();
-  copies[0]!.dispose();
-  assert.ok(during - addon().kept(0) >= 3 * size, `${during - addon().kept(0)}`);
+  // What it is told, and not the total it answers with: that has the Buffers of every test
+  // too, which come and go when the collector runs. An item it collects meanwhile is told
+  // as fewer, and only those of here have so many bytes.
+  const kept = mock.method(addon(), 'kept');
+  const told = () => {
+    const large = kept.mock.calls.map((call) => call.arguments[0]);
+    kept.mock.resetCalls();
+    return large.filter((bytes) => Math.abs(bytes) >= size);
+  };
+  try {
+    const copies = [item.clone(), item.at(0)!, item.find(Tag.KEY_MATERIAL)!];
+    const more = told().filter((bytes) => bytes > 0);
+    assert.equal(more.length, 3);
+    for (const each of copies) each.dispose();
+    copies[0]!.dispose();
+    const fewer = told().map((bytes) => -bytes);
+    for (const bytes of more) assert.ok(fewer.includes(bytes), `${bytes} of ${fewer.join()}`);
+  } finally {
+    mock.restoreAll();
+  }
 });
 
 test('a description that was cut is shown up to there', () => {

@@ -163,7 +163,8 @@ of the package (docs/releases.md).
 - Looking whether an open connection can be used again takes a second at most, whatever the
   server sends.
 - A request that arrives as a signal interrupts the program, before the method of the `Handler`
-  has begun, is refused with *General Failure*.
+  has begun, is refused with *General Failure*, whatever the interpreter leaves as what the
+  method returned.
 - The loop in the documentation of `Listener` goes on after a server that is not accepted, and
   after a connection that fails.
 - `ListenerOptions` prints the path of HTTPS without its query, which may have a token.

@@ -833,6 +833,10 @@ fn public_key(material: &KeyMaterial) -> Option<PKey<Public>> {
     }
 }
 
+/// The size of an [`Object`] where it is largest. A `CK_ULONG` has half the bytes on
+/// Windows: a token holds as many there, and reads them in the time that a search has.
+const OWN_SIZE: usize = 112;
+
 impl Object {
     /// The memory it takes, more or less: what the server chooses the length of, and
     /// the rest.
@@ -847,7 +851,7 @@ impl Object {
             _ => self.size(),
         };
         // The identifier is also in the places.
-        size_of::<Object>() + 2 * self.uid.len() + self.id.len() + names + certificate
+        OWN_SIZE + 2 * self.uid.len() + self.id.len() + names + certificate
     }
 
     /// The length of a signature: that of the modulus, or of `r` and `s`.
@@ -1168,6 +1172,7 @@ mod tests {
             names: vec!["web".into()],
             ..aes("40af5391-1ebe-4443-a243-f559cc30988b")
         };
+        assert!(size_of::<Object>() <= OWN_SIZE);
         let pairs = MOST_KEPT / (2 * half.bytes());
         assert_eq!(pairs / 100_000, 8, "some 850,000, as docs/pkcs11.md says");
         // Get Attributes of the private key and, twice, that and Get of the public one.

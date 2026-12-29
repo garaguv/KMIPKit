@@ -63,9 +63,9 @@ says so, and the heading of the release gives the new number.
   may be between connecting to a listener and the end of their TLS handshake at once, 64 in all
   and 16 from one address unless told otherwise. Who connects past it is closed, and the
   listener goes on.
-- `confirms` of `kmip_handler`, and `kmip_refusal_accept`: a function of the handler that returns
-  0 accepts only if it said so. It is for a language whose runtime can end a function before its
-  first line, and leave a 0 for it.
+- `confirms` of `kmip_handler`, and `kmip_refusal_accept`: what a function of the handler returns, 0
+  or a reason, counts only if it said so. It is for a language whose runtime can end a function
+  before its first line, and leave any number for it.
 - The sealed key of a blind index can be of one column: `kmip_blind_index_new_key_for` makes it
   with the name of the column, and it opens for no other. One that opens for any, as every one of
   1.5, is still read by `kmip_blind_index_open`, which says so in the logs;

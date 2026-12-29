@@ -974,11 +974,12 @@ def test_a_signal_before_the_handler_begins_refuses_the_request(
     assert answers == [ResultReason.GENERAL_FAILURE, "accepted"] and seen == ["kept"]
 
 
-def test_what_is_left_of_a_function_that_did_not_run_is_no_acceptance(
-    servers: Servers, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("left", [0, 16])
+def test_what_is_left_of_a_function_that_did_not_run_is_no_answer(
+    servers: Servers, monkeypatch: pytest.MonkeyPatch, left: int
 ) -> None:
-    """C receives what was in the place of its result: a 0, at times."""
-    monkeypatch.setattr("kmipkit.serve._Functions._put", lambda *_: 0)
+    """C receives what was in the place of its result: a 0, at times, or a reason."""
+    monkeypatch.setattr("kmipkit.serve._Functions._put", lambda *_: left)
     with Listener(listening(servers)) as listener:
         port = listener.port
 
