@@ -25,6 +25,8 @@ import (
 	"sync"
 	"time"
 	"unsafe"
+
+	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
 
 // abi is the binary interface this package was compiled for, that of the
@@ -38,6 +40,7 @@ func init() {
 	if problem := abiProblem(uint32(C.kmip_agility_abi_version())); problem != "" {
 		panic(problem)
 	}
+	kmipkit.LogsToo(unsafe.Pointer(C.kmip_agility_log_set))
 }
 
 // abiProblem is why a library of ABI found cannot be used, or "" if it can.

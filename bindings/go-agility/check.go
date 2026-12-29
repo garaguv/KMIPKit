@@ -275,6 +275,9 @@ func (p *Policy) CheckAnswer(answer *kmipkit.Item, version kmipkit.Version) (*KM
 // is and what it can do. The same name again replaces it. Only a store of
 // SourceCentral is ever asked.
 func (s *Store) CheckWith(name string, connection Connection) error {
+	if connection.needsAClient() {
+		return s.CheckWithFunc(name, connection.itself)
+	}
 	var texts cstrings
 	defer texts.free()
 	return connection.withC(&texts, func(c *C.kmip_agility_connection) error {

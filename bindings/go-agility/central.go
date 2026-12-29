@@ -102,7 +102,52 @@ type CentralOptions struct {
 	// Name; 0: 256. Past it, a new one is closed. The copies of a program that
 	// share a certificate are one client. From 1.6.0 on.
 	MaxConnectionsPerClient int
+	// CRLFile are the certificate revocation lists (CRL), a PEM file, in which the
+	// certificate of each client, and those of its chain, are looked for: a revoked
+	// one is not let in. The file is read again for each connection, and while it
+	// cannot be used, or its Next Update has passed, nobody is let in. "": nothing is
+	// looked for. From 1.6.0 on, as the three fields after it.
+	CRLFile string
+	// CRLPEM are the lists in memory, those of the server while it runs; with
+	// CRLFile, all count.
+	CRLPEM []byte
+	// ServerNames lets in only the clients whose certificate is for one of these
+	// names, a host name or an IP address; none: any that the authorities signed.
+	ServerNames []string
+	// MaxMessageItems is the most items of a message of a client, counting each
+	// structure and each field; 0: 16,384.
+	MaxMessageItems int
 }
+
+const (
+	// DefaultEvery is CentralOptions.Every, unless told otherwise.
+	DefaultEvery = time.Second
+	// DefaultPing is CentralOptions.PingEvery, unless told otherwise.
+	DefaultPing = 10 * time.Second
+	// DefaultHandshakes is CentralOptions.Handshakes, unless told otherwise.
+	DefaultHandshakes = 64
+	// DefaultHandshakesPerAddress is CentralOptions.HandshakesPerAddress, unless
+	// told otherwise.
+	DefaultHandshakesPerAddress = 8
+	// DefaultHandshakeTimeout is CentralOptions.HandshakeTimeout, unless told
+	// otherwise.
+	DefaultHandshakeTimeout = 5 * time.Second
+	// DefaultMaxConnections is CentralOptions.MaxConnections, unless told
+	// otherwise.
+	DefaultMaxConnections = 2048
+	// DefaultMaxConnectionsPerClient is CentralOptions.MaxConnectionsPerClient,
+	// unless told otherwise.
+	DefaultMaxConnectionsPerClient = 256
+	// DefaultMaxMessageSize is CentralOptions.MaxMessageSize, unless told
+	// otherwise.
+	DefaultMaxMessageSize = 2 * 1024 * 1024
+	// ClientsFile is the file of the assignments, in the folder of the policies.
+	ClientsFile = "clients.yaml"
+	// StateFolder is the state folder, in the folder of the policies.
+	StateFolder = ".state"
+	// StatusFile is the file of the status, in the state folder.
+	StatusFile = "status.json"
+)
 
 // CentralServer is a central server of policies
 // (docs/agility/central-server.md): it reads a folder, and gives each
@@ -145,6 +190,10 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 	if err != nil {
 		return nil, err
 	}
+	items, err := count("MaxMessageItems", options.MaxMessageItems)
+	if err != nil {
+		return nil, err
+	}
 	keys, release, err := signers(options.SignedBy, "SignedBy")
 	if err != nil {
 		return nil, err
@@ -154,6 +203,12 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 	defer free()
 	var texts cstrings
 	defer texts.free()
+	names := make([]*C.char, len(options.ServerNames))
+	for index, name := range options.ServerNames {
+		names[index] = texts.text(name)
+	}
+	serverNames, freeNames := pointers(names)
+	defer freeNames()
 	c := C.kmip_agility_central_options{
 		size:                   C.size_t(unsafe.Sizeof(C.kmip_agility_central_options{})),
 		folder:                 texts.of(options.Folder),
@@ -187,6 +242,12 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 		max_depth:              depth,
 
 		max_connections_per_client: perClient,
+
+		crl_file:           texts.of(options.CRLFile),
+		crl_pem:            texts.bytes(options.CRLPEM),
+		server_names:       serverNames,
+		server_names_count: C.size_t(len(names)),
+		max_message_items:  items,
 	}
 	if texts.err != nil {
 		return nil, texts.err

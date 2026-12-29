@@ -65,6 +65,10 @@ void kmipkit_go_handler(kmip_handler *handler, uintptr_t handle, int on_put, int
 /* kmip_log_set with the function that gives each line to Go's goLog; with
  * KMIP_LOG_OFF, no function. */
 void kmipkit_go_log_set(uint32_t level, uintptr_t handle);
+/* The same with the kmip_log_set of another library of KMIPKit. */
+void kmipkit_go_log_set_of(void *set, uint32_t level, uintptr_t handle);
+/* Has relay call goRelayClosed with handle once its client is not used any more. */
+void kmipkit_go_relay_close(kmip_relay *relay, uintptr_t handle);
 
 /* A number that only the calling thread has, while it lives; never 0. */
 uintptr_t kmipkit_go_thread(void);
