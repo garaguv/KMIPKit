@@ -15,7 +15,7 @@ use super::objects::{ATTRIBUTE, activated, given, made, unless_given};
 use super::{DRY_RUN, NAME, hexadecimal};
 use crate::args::{Args, Command, Flag, Run, command, flag};
 use crate::server::every_page;
-use crate::{Done, FINDINGS, Failure, OK, items};
+use crate::{Done, FINDINGS, Failure, OK, items, one_line};
 
 const FORMAT: Flag = flag(
     "format",
@@ -184,12 +184,12 @@ fn create_key(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Don
     let there = tape.keys(client)?;
     if !there.is_empty() {
         return Err(Failure::Other(
-            format!(
+            one_line(&format!(
                 "the server has a key with the identifier {} in {}: {}",
                 tape.key_identifier,
                 tape.namespace,
                 there.join(", ")
-            ),
+            )),
             Some("a tape that is written again has a new KAD, and a new key".into()),
         ));
     }
@@ -219,10 +219,7 @@ fn find(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
     json["ids"] = json!(ids);
     Ok(Done {
         json,
-        text: ids
-            .iter()
-            .map(|id| id.replace('\n', "\\n") + "\n")
-            .collect(),
+        text: ids.iter().map(|id| one_line(id) + "\n").collect(),
         code: if ids.len() == 1 { OK } else { FINDINGS },
     })
 }
