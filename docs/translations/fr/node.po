@@ -2791,7 +2791,7 @@ msgstr ""
 
 #: docs/node/batches.md
 msgid "A request is read when it is added. One that the KMIP version of the connection does not have, or that cannot be written, is refused there, and the batch keeps the others. An object can be changed and added again, and a `Buffer` of it can be erased at once."
-msgstr ""
+msgstr "Une requête est lue quand elle est ajoutée. Celle que n'a pas la version de KMIP de la connexion, ou qui ne peut pas être écrite, est refusée à ce moment, et le lot garde les autres. Un objet peut être changé et ajouté de nouveau, et un `Buffer` qu'il contient peut être effacé immédiatement."
 
 #: docs/node/batches.md
 msgid "`sendBatch` rejects only if the message could not be exchanged. A request that the server refuses is the error of that request alone, thrown by `results.get`: a `ServerError`, or `NotPerformed` if the server skipped it because an earlier one failed. **A program that does not call `get` or `error` for each receipt does not see that something failed.**"

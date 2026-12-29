@@ -3619,7 +3619,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "`BatchResults.Payload` gives the payload of every answer ([batches](1)). From 1.5.0 on."
-msgstr ""
+msgstr "`BatchResults.Payload` donne la charge utile de chaque réponse ([lots](1)). À partir de la 1.5.0."
 
 #: docs/go/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`Options.HeaderFields`), for a call (`CallOptions.HeaderFields`) or for a batch (`Batch.HeaderFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
