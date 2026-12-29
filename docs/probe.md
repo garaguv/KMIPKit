@@ -323,6 +323,9 @@ A ledger or a
 report that fails is said, and does not stop the others; the exit code is
 then 1. So it is if the directory has no ledger.
 
+An identifier that the server gave as a *Reference* of KMIP 3.0 is in the ledger as one, and a `kmipkit-probe` of
+before 1.6.0 does not read that ledger.
+
 **A ledger is not believed.** Time has passed and the file may have changed,
 so each object must be proved to be the probe's: the server must say that it
 has exactly the name in the ledger and no other, and the type. If it says

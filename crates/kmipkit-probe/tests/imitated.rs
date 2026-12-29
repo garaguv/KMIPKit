@@ -25,6 +25,7 @@ use std::{env, fs, thread};
 
 use certificates::Certificates;
 use deviant::{Deviant, Deviation, Fault};
+use kmipkit::Version;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::spec::Operation;
 use kmipkit::transport::tls::TlsConfig;
@@ -125,6 +126,28 @@ fn a_probe_sends_every_credential() {
     let probe = kmipkit_probe::run(&options);
     assert_eq!(probe.exit, Exit::Done, "{:?}", probe.problems);
     assert!(!probe.report.contains("hunter2"));
+}
+
+/// A server of KMIP 3.0 that names its objects by references takes nothing else back:
+/// the key of the probe is known, measured and destroyed, also by a cleanup.
+#[test]
+fn an_object_named_by_a_reference() {
+    let (server, options, certificates) = started(&[Deviation::ReadableAttributes]);
+    {
+        let mut state = server.state();
+        (state.versions, state.refers) = (vec![Version::V3_0], true);
+    }
+    let probe = kmipkit_probe::run(&options);
+    assert_eq!(probe.exit, Exit::Done, "{:?}", probe.problems);
+    assert!(!probe.objects.is_empty());
+    assert_eq!(server.state().live(), Vec::<String>::new());
+
+    // One whose answer was lost, found by its name.
+    server.lose(Operation::Create, Fault::Drop);
+    let probe = kmipkit_probe::run(&options);
+    assert!(probe.lost.is_empty(), "{:?}", probe.lost);
+    assert_eq!(server.state().live(), Vec::<String>::new());
+    drop(certificates);
 }
 
 /// The profile of Cosmian KMS comes out of a server that does what Cosmian

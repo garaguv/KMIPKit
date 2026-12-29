@@ -72,6 +72,7 @@ use std::time::Duration;
 use kmipkit::Version;
 use kmipkit::client::TextReading;
 use kmipkit::profiles::Setting;
+use kmipkit::protocol::Identifier;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::operations::QueryRequest;
 use kmipkit::spec::QueryFunction;
@@ -1103,7 +1104,7 @@ fn make_object(
     measure: &mut Measure<'_>,
     state: &mut State,
     ledger: &mut Ledger,
-) -> Option<String> {
+) -> Option<Identifier> {
     if options.read_only {
         state.no_object = Some("--read-only: it needs an object of the probe's own".into());
         return None;
@@ -1115,7 +1116,7 @@ fn make_object(
     let place = state.place?;
     match objects::make_key(measure.session, place, ledger) {
         Ok((id, name)) => {
-            measure.object = Some(name);
+            measure.made(name);
             Some(id)
         }
         Err(why) => {

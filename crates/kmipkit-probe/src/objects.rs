@@ -78,9 +78,20 @@ pub struct Made {
     /// Where it was made, and is destroyed; `None` if its ledger does not
     /// say.
     pub(crate) place: Option<Place>,
+    /// Whether the server gives `id` as a *Reference* of KMIP 3.0, and may take
+    /// nothing else back.
+    pub(crate) reference: bool,
 }
 
 impl Made {
+    /// `id` as the server gives it: what a request names the object by.
+    pub(crate) fn identifier(&self) -> Identifier {
+        match self.reference {
+            true => Identifier::Reference(self.id.clone()),
+            false => Identifier::Id(self.id.clone()),
+        }
+    }
+
     /// The type as a ledger writes it.
     pub(crate) fn kind_name(&self) -> &'static str {
         self.kind.map_or("Unknown", |kind| kind.wire_name())
@@ -118,13 +129,18 @@ pub(crate) struct Foreign {
 }
 
 /// The identifier of an object in the answer to a request that makes one,
-/// or empty if the server gave a name, a placeholder or a number in its
+/// or an empty one if the server gave a name, a placeholder or a number in its
 /// place: as text it might be the identifier of another object.
-pub(crate) fn literal(id: &Identifier) -> String {
+pub(crate) fn literal(id: &Identifier) -> Identifier {
     match id {
-        Identifier::Id(id) => id.clone(),
-        _ => String::new(),
+        Identifier::Id(_) | Identifier::Reference(_) => id.clone(),
+        _ => Identifier::Id(String::new()),
     }
+}
+
+/// Whether `id` is a *Reference* ([`Made::reference`]).
+pub(crate) fn is_reference(id: &Identifier) -> bool {
+    matches!(id, Identifier::Reference(_))
 }
 
 /// Whether an object can be made now, and told from the others there are.
@@ -148,7 +164,7 @@ pub(crate) fn make_key(
     session: &mut Session,
     place: Place,
     ledger: &mut Ledger,
-) -> Result<(String, String), String> {
+) -> Result<(Identifier, String), String> {
     may_make(session)?;
     let name = ledger.reserve(place)?;
     let request = CreateRequest {
@@ -177,11 +193,12 @@ pub(crate) fn make_key(
         Ok(response) => {
             let id = literal(&response.unique_identifier);
             let made = Made {
-                id: id.clone(),
+                id: id.to_string(),
                 name: name.clone(),
                 what: "an AES key of 128 bits".into(),
                 kind: Some(ObjectType::SymmetricKey),
                 place: Some(place),
+                reference: is_reference(&id),
             };
             claim(session, place, ledger, made, "Create")?;
             Ok((id, name))
@@ -199,7 +216,7 @@ pub(crate) fn make_key(
 /// What *Locate* gave.
 struct Located {
     /// The identifiers, each once.
-    ids: Vec<String>,
+    ids: Vec<Identifier>,
     /// How many more there are, which it did not give, or not as an
     /// identifier.
     more: usize,
@@ -219,9 +236,10 @@ impl Located {
         let mut given = HashSet::new();
         for id in &found.unique_identifiers {
             let id = literal(id);
-            if id.is_empty() {
+            let text = id.to_string();
+            if text.is_empty() {
                 located.more += 1;
-            } else if given.insert(id.clone()) {
+            } else if given.insert(text) {
                 located.ids.push(id);
             }
         }
@@ -311,11 +329,11 @@ impl Told {
 fn told_of(
     session: &mut Session,
     place: Place,
-    id: &str,
+    id: &Identifier,
     which: &str,
 ) -> (usize, Result<Told, Answer>) {
     let request = GetAttributesRequest {
-        unique_identifier: Some(id.to_string().into()),
+        unique_identifier: Some(id.clone()),
         attribute_references: [Tag::Name, Tag::ObjectType, Tag::State]
             .map(|tag| AttributeReference::Standard(tag.into()))
             .to_vec(),
@@ -388,7 +406,7 @@ pub(crate) fn claim(
     // asks the same.
     let written = ledger.record(made.clone());
     let which = format!("the object {operation} answered for {name}");
-    let (number, told) = told_of(session, place, &made.id, &which);
+    let (number, told) = told_of(session, place, &made.identifier(), &which);
     if let Some(why) = told.ok().and_then(|told| told.another(&made)) {
         let why = foreign(&format!("{why}, #{number}"));
         ledger.foreign(&made, why.clone());
@@ -411,7 +429,7 @@ pub(crate) enum Proved {
 /// if the server says so now.
 pub(crate) fn prove(session: &mut Session, place: Place, made: &Made) -> Proved {
     let which = format!("the object the ledger has for {}", made.name);
-    let (number, told) = told_of(session, place, &made.id, &which);
+    let (number, told) = told_of(session, place, &made.identifier(), &which);
     let told = match told {
         Ok(told) => told,
         Err(answer) if answer.says_gone() => {
@@ -446,7 +464,7 @@ pub(crate) fn prove(session: &mut Session, place: Place, made: &Made) -> Proved 
     }
     // A certificate is public: reading it is not reading key material.
     let request = GetRequest {
-        unique_identifier: Some(made.id.clone().into()),
+        unique_identifier: Some(made.identifier()),
         ..GetRequest::default()
     };
     let (read, result) = session.send(
@@ -626,8 +644,8 @@ fn search(
     let known: HashSet<&String> = (work.objects.iter().map(|made| &made.id))
         .chain(work.foreign.iter().map(|foreign| &foreign.id))
         .collect();
-    let others: Vec<&String> = (located.ids.iter())
-        .filter(|id| !known.contains(id))
+    let others: Vec<&Identifier> = (located.ids.iter())
+        .filter(|id| !known.contains(&id.to_string()))
         .collect();
     let count = others.len() + located.more;
     // Of those asked: proved to be the probe's, known to be another's (it
@@ -636,11 +654,12 @@ fn search(
     let mut of_others = 0;
     for (n, id) in others.iter().take(MAX_ASKED).enumerate() {
         let made = Made {
-            id: (*id).clone(),
+            id: id.to_string(),
             name: name.clone(),
             what: "an object found by its name".into(),
             kind: kind_of(name),
             place: Some(place),
+            reference: is_reference(id),
         };
         let which = format!("object {} of {count} that Locate gave", n + 1);
         match told_of(session, place, id, &which).1 {
@@ -838,7 +857,7 @@ pub(crate) fn clean(session: &mut Session, work: &ToClean<'_>) -> Cleaned {
 fn destroy(session: &mut Session, place: Place, made: &Made) -> (bool, String) {
     let id = &made.id;
     let destroy = DestroyRequest {
-        unique_identifier: Some(id.clone().into()),
+        unique_identifier: Some(made.identifier()),
     };
     let what = format!("Destroy ({id}, the probe's own)");
     let (number, first) = change(session, place, &what, &destroy);
@@ -868,7 +887,7 @@ fn destroy(session: &mut Session, place: Place, made: &Made) -> (bool, String) {
     }
     if revokes {
         let revoke = RevokeRequest {
-            unique_identifier: Some(id.clone().into()),
+            unique_identifier: Some(made.identifier()),
             revocation_reason: Some(RevocationReason::new(
                 RevocationReasonCode::CessationOfOperation,
             )),
@@ -920,7 +939,7 @@ fn remains(session: &mut Session, place: Place, made: &Made, destroyed: bool) ->
     let settings = place.choice.settings();
     let forms = place.choice.forms(place.channel);
     let get = GetRequest {
-        unique_identifier: Some(made.id.clone().into()),
+        unique_identifier: Some(made.identifier()),
         ..GetRequest::default()
     };
     let what = format!("Get ({}, after the cleanup)", made.id);
@@ -939,7 +958,7 @@ fn remains(session: &mut Session, place: Place, made: &Made, destroyed: bool) ->
         Err(error) => answer_of(&error),
     };
     let request = GetAttributesRequest {
-        unique_identifier: Some(made.id.clone().into()),
+        unique_identifier: Some(made.identifier()),
         attribute_references: vec![AttributeReference::Standard(Tag::State.into())],
     };
     let what = format!("Get Attributes ({}, its State, after the cleanup)", made.id);
@@ -1064,14 +1083,18 @@ mod tests {
     /// An identifier of another kind is not turned into one of an object.
     #[test]
     fn only_an_identifier_is_one() {
-        assert_eq!(literal(&Identifier::Id("7".into())), "7");
+        for id in [
+            Identifier::Id("7".into()),
+            Identifier::Reference("7".into()),
+        ] {
+            assert_eq!(literal(&id), id);
+        }
         for other in [
             Identifier::Index(7),
             Identifier::Name("7".into()),
-            Identifier::Reference("7".into()),
             Identifier::placeholder(),
         ] {
-            assert_eq!(literal(&other), "", "{other:?}");
+            assert_eq!(literal(&other), "".into(), "{other:?}");
         }
     }
 }

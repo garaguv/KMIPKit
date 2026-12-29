@@ -33,6 +33,8 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `--cleanup` ends with Ctrl-C or SIGTERM while no server has answered it. A server that opens connections and answers
   nothing is asked 13 times at most, and not in every other form of JSON and XML too.
 - A *Locate* that gives hundreds of thousands of objects takes no longer than its answer takes to read.
+- A server of KMIP 3.0 that names its objects by a *Reference* is measured with an object too, and the object is destroyed. A ledger
+  with such an identifier is not read by an earlier `kmipkit-probe`.
 - What `--cleanup` says of a ledger of another server has no digest of the query of the HTTPS path, and the `{:?}` of
   `Options` has not the query.
 
