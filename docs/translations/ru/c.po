@@ -1915,7 +1915,7 @@ msgstr "Те же имена, как они записаны в JSON и XML: `\"
 
 #: docs/c/messages.md
 msgid "Every value of the enumeration the tag holds, or every bit of its mask. False beyond the last. From 1.6.0 on."
-msgstr "Каждое значение перечисления, которое содержит тег, или каждый бит его маски. После последнего — false. Начиная с 1.6.0."
+msgstr "Каждое значение перечисления, содержащегося в теге, или каждый бит его маски. После последнего — false. Начиная с 1.6.0."
 
 #: docs/c/messages.md
 msgid "Every bit of a mask by name: `\"Encrypt \\| Decrypt\"`. To free with `kmip_string_free`."
@@ -5827,7 +5827,7 @@ msgstr "Создаёт пул и запускает его поток. Перв�
 
 #: docs/c/pools.md
 msgid "The same, and another thread can end it: it takes a `kmip_async_opening`, from `kmip_async_opening_new`. After `kmip_async_opening_cancel` it fails with `KMIP_STATUS_CANCELLED`, also if it is called later. While the system looks for the address of the host it returns once the system has answered. `kmip_async_opening_free` frees the opening, once `kmip_async_pool_open` has returned. From 1.6.0 on."
-msgstr "То же, но прервать открытие может другой поток: принимает `kmip_async_opening`, который создаёт `kmip_async_opening_new`. После `kmip_async_opening_cancel` завершается с `KMIP_STATUS_CANCELLED`, даже если вызвана позже. Пока система ищет адрес хоста, возвращает управление, только когда система ответит. `kmip_async_opening_free` освобождает этот объект, когда `kmip_async_pool_open` уже вернула управление. Начиная с 1.6.0."
+msgstr "То же, но прервать открытие может другой поток: принимает `kmip_async_opening`, который создаётся через `kmip_async_opening_new`. После `kmip_async_opening_cancel` завершается с `KMIP_STATUS_CANCELLED`, даже если вызвана позже. Пока система ищет адрес хоста, возвращает управление, только когда система ответит. `kmip_async_opening_free` освобождает этот объект, когда `kmip_async_pool_open` уже вернула управление. Начиная с 1.6.0."
 
 #: docs/c/pools.md
 msgid "The same over [a transport of yours](1)."
