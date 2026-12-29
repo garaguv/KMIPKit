@@ -1789,7 +1789,7 @@ msgstr "**Связи.** Связь с другим объектом в KMIP 2.0 
 
 #: docs/csharp/keys.md
 msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `Item.Link` takes an `Id` too (`Id.Name(\"new-key\")`), and `item.LinkedId()` gives the `Id`, with its kind. From 1.6.0 on."
-msgstr ""
+msgstr "В KMIP 3.0 связь может называть *Name* объекта вместо его идентификатора: `Item.Link` принимает и `Id` (`Id.Name(\"new-key\")`), а `item.LinkedId()` даёт `Id`, с его видом. Начиная с 1.6.0."
 
 #: docs/csharp/keys.md
 msgid "`item.ObjectType()` says the Object Type of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
@@ -4743,7 +4743,7 @@ msgstr "Имена в JSON и XML, текст для человека и про�
 
 #: docs/csharp/vendors.md
 msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `KmipException.Problems`. And `Kmip.ValidateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
-msgstr ""
+msgstr "Каждая из ошибок — это ещё и значение, со строкой, столбцом, ключом и описанием: `KmipException.Problems`. А `Kmip.ValidateVendor(text)` проверяет текст файла, не загружая его, как это делает `kmipkit vendor check`: при этом файл без `format` отклоняется. И то и другое — начиная с 1.6.0."
 
 #: docs/csharp/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP: `Kmip.VendorValue(acme, Kmip.VendorTag(acme, \"RackColor\"), \"DarkRed\")`. From 1.6.0 on."
