@@ -10423,7 +10423,7 @@ msgstr "サーバーにある証明書を、現時点で検証します。結果
 
 #: docs/go/operations/validate.md
 msgid "A chain that came with a signed document, checked at the date of the signature: the certificates may have expired since. The server does not need to have them, only the authority they end at."
-msgstr ""
+msgstr "署名された文書とともに届いたチェーンを、署名の日付で検証します。その後に証明書の期限が切れていることもあります。サーバーが証明書を持っている必要はなく、必要なのは、チェーンの終点である認証局だけです。"
 
 #: docs/go/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `TagCertificate`."
@@ -10435,11 +10435,11 @@ msgstr "Re-Provision（Go）"
 
 #: docs/go/operations/re-provision.md
 msgid "Asks for a new certificate for this client, with a certificate request (PKCS#10, in DER) for a key the program made."
-msgstr ""
+msgstr "プログラムが作った鍵のための証明書リクエスト（DER の PKCS#10）を使い、このクライアントの新しい証明書を求めます。"
 
 #: docs/go/operations/re-provision.md
 msgid "The whole change. The new certificate is stored in a file of its own, and the program connects with it before it lets go of the old connection: the old certificate stops working once the server has answered, so that connection is the only way back in until the new one works."
-msgstr ""
+msgstr "変更の全体です。新しい証明書を専用のファイルに保存し、古い接続を手放す前に、プログラムがそれを使って接続します。サーバーが応答すると古い証明書は使えなくなるので、新しいものが動作するまで、その接続が戻るための唯一の手段です。"
 
 #: docs/go/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `TagCertificateRequest`."
@@ -10455,15 +10455,15 @@ msgstr "Discover Versions（Go）"
 
 #: docs/go/operations/discover-versions.md
 msgid "Prints the versions of KMIP the server has, the one it prefers first."
-msgstr ""
+msgstr "サーバーが対応している KMIP のバージョンを、優先するものから順に表示します。"
 
 #: docs/go/operations/discover-versions.md
 msgid "A program that was tested with KMIP 3.0 and 2.1 only, and wants the first of those two that the server has. The answer follows the order of the server, so the program looks for its own."
-msgstr ""
+msgstr "KMIP 3.0 と 2.1 だけでテストされ、サーバーが対応している、その 2 つのうちの最初のものを使いたいプログラムです。レスポンスはサーバーの順序に従うので、プログラムは自身の順序で探します。"
 
 #: docs/go/operations/discover-versions.md
 msgid "To connect with that version, put it alone in `Options.Versions`. With the whole list there, the library agrees on one of them when it connects, but on the first of the server's list, not of yours."
-msgstr ""
+msgstr "そのバージョンで接続するには、それだけを `Options.Versions` に入れてください。リスト全体を入れると、ライブラリは接続するときにそのうちの 1 つに合意しますが、こちらのリストではなく、サーバーのリストの最初のものになります。"
 
 #: docs/go/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `TagProtocolVersion`."
@@ -10479,15 +10479,15 @@ msgstr "Query（Go）"
 
 #: docs/go/operations/query.md
 msgid "Asks for the operations the server has and for what it says of itself."
-msgstr ""
+msgstr "サーバーにある操作と、サーバーが自身について示すことを問い合わせます。"
 
 #: docs/go/operations/query.md
 msgid "A program that checks, when it starts, that the server has what it needs: some operations, an object type and a profile. It says everything that is missing at once, not at the first request that fails."
-msgstr ""
+msgstr "起動時に、必要なものがサーバーにあることを確認するプログラムです。いくつかの操作、オブジェクトの種類、プロファイルです。最初に失敗したリクエストで初めてわかるのではなく、足りないものをすべて一度に示します。"
 
 #: docs/go/operations/query.md
 msgid "A server may say nothing of its profiles (Cosmian KMS 5.30.0 does not): treat a missing profile as a warning if the program can work without it."
-msgstr ""
+msgstr "サーバーは、プロファイルについて何も示さないことがあります（Cosmian KMS 5.30.0 がそうです）。プログラムがそれなしで動作できるなら、プロファイルがないことは警告として扱ってください。"
 
 #: docs/go/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `TagObjectGroups`."
@@ -10531,11 +10531,11 @@ msgstr "Ping（Go）"
 
 #: docs/go/operations/ping.md
 msgid "Asks the server whether it answers."
-msgstr ""
+msgstr "サーバーが応答するかどうかを問い合わせます。"
 
 #: docs/go/operations/ping.md
 msgid "A health check for a monitor. It waits two seconds at most, and tells a server that does not answer from one that answers with an error: the second is running, and needs another kind of attention. The time limit is of this call only, so the check uses the program's connection."
-msgstr ""
+msgstr "監視のためのヘルスチェックです。最長 2 秒待ち、応答しないサーバーと、エラーで応答するサーバーを区別します。後者は動作していて、別の対処が必要です。制限時間はこの呼び出しだけのものなので、プログラムの接続を使って確認できます。"
 
 #: docs/go/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the connection (`ConnectTimeout`). A client over a transport of the program's own (`ClientOver`) limits one exchange only if it has `LimitNextExchange`: without it the call fails before anything is sent."
@@ -10547,7 +10547,7 @@ msgstr "Log（Go）"
 
 #: docs/go/operations/log.md
 msgid "Marks the start and the end of a job with an identifier, so that what the job did can be found in the log of the server. A server without *Log* does not stop the job."
-msgstr ""
+msgstr "ジョブが行ったことをサーバーのログで見つけられるように、ジョブの始まりと終わりを識別子とともに記録します。*Log* のないサーバーでも、ジョブは止まりません。"
 
 #: docs/go/operations/login.md
 msgid "Login (Go)"
@@ -10555,19 +10555,19 @@ msgstr "Login（Go）"
 
 #: docs/go/operations/login.md
 msgid "Gets a ticket and gives it to another client, which sends it with every request from then on."
-msgstr ""
+msgstr "チケットを取得し、別のクライアントに渡します。そのクライアントは、以後、すべてのリクエストとともにそれを送信します。"
 
 #: docs/go/operations/login.md
 msgid "A credential added to a client stays with it until it is closed."
-msgstr ""
+msgstr "クライアントに追加した認証情報は、クライアントが閉じられるまで残ります。"
 
 #: docs/go/operations/login.md
 msgid "A ticket for one task: it lasts ten minutes and 50 requests at most, and it ends with the task, also if the task fails or panics."
-msgstr ""
+msgstr "1 つのタスクのためのチケットです。最長 10 分、最大 50 リクエストで、タスクが失敗したりパニックを起こしたりした場合も含めて、タスクとともに終わります。"
 
 #: docs/go/operations/login.md
 msgid "`worker` can be used again after that, without the ticket."
-msgstr ""
+msgstr "その後、`worker` は、チケットなしでもう一度使えます。"
 
 #: docs/go/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `TagLeaseTime`."
@@ -10587,11 +10587,11 @@ msgstr "Delegated Login（Go）"
 
 #: docs/go/operations/delegated-login.md
 msgid "A ticket that may only encrypt, and only with one key."
-msgstr ""
+msgstr "1 つの鍵による暗号化だけができるチケットです。"
 
 #: docs/go/operations/delegated-login.md
 msgid "A ticket for a partner that has to encrypt up to 100 files with one key, and verify signatures with another without a limit. The partner uses it from its own client."
-msgstr ""
+msgstr "1 つの鍵で最大 100 個のファイルを暗号化し、別の鍵で制限なしに署名を検証しなければならない、パートナーのためのチケットです。パートナーは、自身のクライアントでそれを使います。"
 
 #: docs/go/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `TagRights`."
@@ -10603,7 +10603,7 @@ msgstr "Logout（Go）"
 
 #: docs/go/operations/logout.md
 msgid "For a `defer`: it ends the ticket whatever happened before. A ticket that had already expired is what was wanted, so it is not an error. Anything else is, because the ticket may still be good for who has it."
-msgstr ""
+msgstr "`defer` で使うためのものです。それまでに何が起こっても、チケットを終わらせます。すでに期限の切れていたチケットは、望んだとおりの状態なので、エラーではありません。ほかの場合はエラーです。チケットを持っている人が、まだ使えるかもしれないためです。"
 
 #: docs/go/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `TagTicket`."
@@ -10615,15 +10615,15 @@ msgstr "Set Endpoint Role（Go）"
 
 #: docs/go/operations/set-endpoint-role.md
 msgid "Lets the server send requests on this connection. `client.Serve` sends *Set Endpoint Role* and then answers with the handler, until the server ends its turn."
-msgstr ""
+msgstr "この接続で、サーバーがリクエストを送れるようにします。`client.Serve` は、*Set Endpoint Role* を送信し、その後、サーバーが自身の順番を終えるまで、ハンドラーを使って応答します。"
 
 #: docs/go/operations/set-endpoint-role.md
 msgid "A program behind a firewall that always wants to hear from the server. The turn of the server ends in two ways: it gives the roles back, and the same client can send again; or it closes the connection, and the program has to connect once more. The loop does both until the context ends. It waits for the server for as long as it takes: with the default `Timeout`, `Serve` would fail after 30 seconds without a request."
-msgstr ""
+msgstr "常にサーバーからの連絡を受け取りたい、ファイアウォールの内側のプログラムです。サーバーの順番が終わる場合は 2 つあります。役割を元に戻し、同じクライアントが再び送信できるようになる場合と、接続を閉じ、プログラムがもう一度接続しなければならない場合です。ループは、コンテキストが終わるまで両方に対処します。サーバーを必要なだけ待ちます。デフォルトの `Timeout` では、リクエストがないまま 30 秒が過ぎると `Serve` が失敗します。"
 
 #: docs/go/operations/set-endpoint-role.md
 msgid "`client.Serve` takes no context: while it waits for the server, the end of the context is not seen. Run it in a goroutine of its own."
-msgstr ""
+msgstr "`client.Serve` はコンテキストを受け取りません。サーバーを待っている間、コンテキストが終わっても気付きません。専用の goroutine で実行してください。"
 
 #: docs/go/operations/get-constraints.md
 msgid "Get Constraints (Go)"
@@ -10631,11 +10631,11 @@ msgstr "Get Constraints（Go）"
 
 #: docs/go/operations/get-constraints.md
 msgid "Prints what the server asks of the objects it makes or stores."
-msgstr ""
+msgstr "サーバーが、作成または保管するオブジェクトに求めるものを表示します。"
 
 #: docs/go/operations/get-constraints.md
 msgid "Looks at the constraints before making an AES key, to tell the user what the server wants instead of showing a refusal. KMIP does not say whether a length is the only one or the shortest one: this program takes it as the shortest."
-msgstr ""
+msgstr "拒否を表示する代わりに、サーバーが何を求めているかをユーザーに伝えられるように、AES の鍵を作る前に制約を確認します。KMIP は、長さが唯一の値なのか、最小値なのかを定めていません。このプログラムは最小値とみなします。"
 
 #: docs/go/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `TagConstraints`."
@@ -10647,19 +10647,19 @@ msgstr "Set Constraints（Go）"
 
 #: docs/go/operations/set-constraints.md
 msgid "Asks for AES keys of 256 bits, and no other constraint."
-msgstr ""
+msgstr "256 ビットの AES の鍵を求め、ほかの制約は設けません。"
 
 #: docs/go/operations/set-constraints.md
 msgid "KMIP does not say whether the server takes the length as the only one or as the shortest one: see what your server does."
-msgstr ""
+msgstr "KMIP は、サーバーが長さを唯一の値とみなすか、最小値とみなすかを定めていません。自分のサーバーの動作を確認してください。"
 
 #: docs/go/operations/set-constraints.md
 msgid "Adds a constraint and keeps those that are there: they are read, and all of them are written back. The second function removes every constraint."
-msgstr ""
+msgstr "制約を 1 つ追加し、すでにあるものを保ちます。読み取り、すべてを書き戻します。2 つ目の関数は、すべての制約を取り除きます。"
 
 #: docs/go/operations/set-constraints.md
 msgid "Nothing protects the time between reading and writing: two administrators at once can undo each other's change."
-msgstr ""
+msgstr "読み取りと書き込みの間を保護するものはありません。2 人の管理者が同時に行うと、互いの変更を取り消してしまうことがあります。"
 
 #: docs/go/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `TagConstraints`."
@@ -10671,11 +10671,11 @@ msgstr "Set Defaults（Go）"
 
 #: docs/go/operations/set-defaults.md
 msgid "Makes 256 bits the length of every symmetric key that is asked for without one."
-msgstr ""
+msgstr "長さを指定せずに求めた共通鍵の長さを、すべて 256 ビットにします。"
 
 #: docs/go/operations/set-defaults.md
 msgid "Changes the defaults of one object type and keeps those of the others. *Query* reads them, and all of them are written back."
-msgstr ""
+msgstr "1 つのオブジェクトの種類のデフォルトを変更し、ほかの種類のものを保ちます。*Query* で読み取り、すべてを書き戻します。"
 
 #: docs/go/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `TagDefaultsInformation`."
@@ -10687,15 +10687,15 @@ msgstr "PKCS#11（Go）"
 
 #: docs/go/operations/pkcs11.md
 msgid "Calls `C_Initialize` and looks at its return code."
-msgstr ""
+msgstr "`C_Initialize` を呼び出し、その戻り値を確認します。"
 
 #: docs/go/operations/pkcs11.md
 msgid "The number of a function is its place in the function list of PKCS#11, counted from 1: the `PKCS11Function` constants have them all."
-msgstr ""
+msgstr "関数の番号は、1 から数えた PKCS#11 の関数の一覧での位置です。`PKCS11Function` の定数に、すべてがあります。"
 
 #: docs/go/operations/pkcs11.md
 msgid "Several calls in a row: each sends the *Correlation Value* the server last gave, which is how the server knows that they belong together. The module is finalized at the end, also when a call in between fails."
-msgstr ""
+msgstr "続けて複数回呼び出します。毎回、サーバーが最後に返した *Correlation Value* を送ります。サーバーは、それによって、ひと続きのものであることを知ります。間の呼び出しが失敗した場合も、最後にモジュールの終了処理を行います。"
 
 #: docs/go/operations/interop.md
 msgid "Interop (Go)"
@@ -10703,11 +10703,11 @@ msgstr "Interop（Go）"
 
 #: docs/go/operations/interop.md
 msgid "Tells a test server where a test case begins and ends."
-msgstr ""
+msgstr "テストケースの始まりと終わりを、テストサーバーに伝えます。"
 
 #: docs/go/operations/interop.md
 msgid "A runner for a list of cases. Each one starts from an empty server, and is ended also when it fails, so that a case does not spoil the next."
-msgstr ""
+msgstr "ケースのリストのランナーです。1 つのケースが次のケースに影響しないように、それぞれは空のサーバーから始まり、失敗した場合も終わらせます。"
 
 #: docs/go/operations/poll.md
 msgid "Poll (Go)"
@@ -10715,19 +10715,19 @@ msgstr "Poll（Go）"
 
 #: docs/go/operations/poll.md
 msgid "Asks for a key pair without waiting for it, and then asks every second whether it is done."
-msgstr ""
+msgstr "待たずに鍵ペアを求め、その後、終わったかどうかを 1 秒ごとに問い合わせます。"
 
 #: docs/go/operations/poll.md
 msgid "`Into` (from 1.4.0 on) reads the answer as the response of the operation polled, whichever it is. `answer.Fields` has the same, as items."
-msgstr ""
+msgstr "`Into`（1.4.0 以降）は、どの操作であっても、レスポンスを、ポーリングした操作のものとして読み取ります。`answer.Fields` には、同じものがアイテムとしてあります。"
 
 #: docs/go/operations/poll.md
 msgid "A request that has two minutes to finish. The program asks less and less often, and when the time is over it cancels the request, so that the server does not go on with work nobody waits for."
-msgstr ""
+msgstr "2 分以内に終わらなければならないリクエストです。プログラムは、問い合わせの間隔をだんだん長くし、時間が過ぎると、誰も待っていない仕事をサーバーが続けることのないように、リクエストを取り消します。"
 
 #: docs/go/operations/poll.md
 msgid "If the cancellation says *Completed*, the key was made after all: [Cancel](1) shows what to do then."
-msgstr ""
+msgstr "取り消しの結果が *Completed* であれば、鍵は作られています。その場合の対処は [Cancel](1) にあります。"
 
 #: docs/go/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.Version()`, or `pool.Version()` of an asynchronous pool. The fields of a vendor that came with it are in the response (`Extensions`)."
@@ -10739,19 +10739,19 @@ msgstr "Cancel（Go）"
 
 #: docs/go/operations/cancel.md
 msgid "Cancels a request that is pending, and reads whether it was."
-msgstr ""
+msgstr "保留中のリクエストを取り消し、取り消されたかどうかを読み取ります。"
 
 #: docs/go/operations/cancel.md
 msgid "`correlation` is the `CorrelationValue` of the error of kind `StatusPending` ([Poll](1))."
-msgstr ""
+msgstr "`correlation` は、種類が `StatusPending` のエラーの `CorrelationValue` です（[Poll](1)）。"
 
 #: docs/go/operations/cancel.md
 msgid "Cancels the creation of a named key and leaves nothing behind. Each of the five results asks for something different, and when it was too late the key is looked for and destroyed."
-msgstr ""
+msgstr "名前付きの鍵の作成を取り消し、何も残しません。5 つの結果のそれぞれで対処は異なり、間に合わなかった場合は、鍵を探して破棄します。"
 
 #: docs/go/operations/cancel.md
 msgid "The name has to be one that only this key has."
-msgstr ""
+msgstr "その名前は、この鍵だけが持つものでなければなりません。"
 
 #: docs/go/operations/process.md
 msgid "Process (Go)"
@@ -10759,11 +10759,11 @@ msgstr "Process（Go）"
 
 #: docs/go/operations/process.md
 msgid "Asks the server to do a pending request now, and then collects its result."
-msgstr ""
+msgstr "保留中のリクエストを今実行するようサーバーに依頼し、その後で結果を受け取ります。"
 
 #: docs/go/operations/process.md
 msgid "Before a program stops, it finishes everything it left pending, also from earlier runs. *Query Asynchronous Requests* says what there is. One that fails does not stop the others."
-msgstr ""
+msgstr "プログラムが止まる前に、以前の実行のものも含めて、保留中のまま残したものをすべて完了させます。何があるかは *Query Asynchronous Requests* が示します。1 つが失敗しても、ほかは止まりません。"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Go)"
@@ -10771,15 +10771,15 @@ msgstr "Query Asynchronous Requests（Go）"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "Lists the requests of this client that the server keeps."
-msgstr ""
+msgstr "サーバーが保持している、このクライアントのリクエストを列挙します。"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "After a restart, the program has the correlation values it wrote to disk, and asks for those alone. It learns which can be collected with *Poll*, which are still being done, and which the server no longer knows."
-msgstr ""
+msgstr "再起動の後、プログラムは、ディスクに書いておいた相関値を持っていて、それだけを問い合わせます。*Poll* で受け取れるもの、まだ実行中のもの、サーバーがもう知らないものがわかります。"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "To ask by operation instead, fill `Operations` with a `kmipkit.Structure(kmipkit.TagOperations, ...)` of *Operation* items."
-msgstr ""
+msgstr "代わりに操作で問い合わせるには、*Operation* アイテムの `kmipkit.Structure(kmipkit.TagOperations, ...)` を `Operations` に入れてください。"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `TagAsynchronousCorrelationValues`."
@@ -10799,15 +10799,15 @@ msgstr "Create User（Go）"
 
 #: docs/go/operations/create-user.md
 msgid "A user with a name, linked to a credential that is already in the server."
-msgstr ""
+msgstr "すでにサーバーにある認証情報にリンクした、名前を持つユーザーです。"
 
 #: docs/go/operations/create-user.md
 msgid "A new person in a team: the credential first, then the user linked to it and to the group. If the user cannot be made, the credential is destroyed: one without an owner must not stay in the server."
-msgstr ""
+msgstr "チームの新しいメンバーです。先に認証情報を、次に、それとグループにリンクしたユーザーを作ります。ユーザーを作れない場合は、認証情報を破棄します。所有者のない認証情報をサーバーに残してはなりません。"
 
 #: docs/go/operations/create-user.md
 msgid "`password` comes from who is enrolled or from a generator, never from the source of the program."
-msgstr ""
+msgstr "`password` は、登録される本人または生成器から取得し、決してプログラムのソースには書きません。"
 
 #: docs/go/operations/create-group.md
 msgid "Create Group (Go)"
@@ -10815,7 +10815,7 @@ msgstr "Create Group（Go）"
 
 #: docs/go/operations/create-group.md
 msgid "Puts a key that exists in a group, and lists the members. A group does not have a list of them: each member has a *Group Link* to it, and *Locate* finds them by that."
-msgstr ""
+msgstr "既存の鍵をグループに入れ、メンバーを列挙します。グループにはメンバーのリストがありません。各メンバーにグループへの *Group Link* があり、*Locate* がそれを使って見つけます。"
 
 #: docs/go/operations/create-credential.md
 msgid "Create Credential (Go)"
@@ -10823,11 +10823,11 @@ msgstr "Create Credential（Go）"
 
 #: docs/go/operations/create-credential.md
 msgid "A password, which the program takes from its environment."
-msgstr ""
+msgstr "プログラムが環境変数から取得するパスワードです。"
 
 #: docs/go/operations/create-credential.md
 msgid "A certificate as the credential of a service, so that there is no password to keep. The certificate is the one the service shows in its TLS connections. Its end is also the end of the credential."
-msgstr ""
+msgstr "保管するべきパスワードがないように、証明書をサービスの認証情報にします。証明書は、サービスが TLS 接続で提示するものです。その期限が、認証情報の期限にもなります。"
 
 #: docs/go/operations/server/put.md
 msgid "Put, sent by the server (Go)"
@@ -10835,15 +10835,15 @@ msgstr "サーバーが送る Put（Go）"
 
 #: docs/go/operations/server/put.md
 msgid "A handler that stores the object and then answers. Returning `nil` tells the server that the client has it."
-msgstr ""
+msgstr "オブジェクトを保管し、その後で応答するハンドラーです。`nil` を返すと、クライアントがそれを持っていることがサーバーに伝わります。"
 
 #: docs/go/operations/server/put.md
 msgid "A store of keys that takes nothing else, and that respects the *Put Function*: an object that replaces another takes its place. Nothing is answered before the key is stored."
-msgstr ""
+msgstr "鍵だけを受け取り、*Put Function* に従う、鍵のストアです。別のものを置き換えるオブジェクトは、その場所に入ります。鍵を保管する前に応答することはありません。"
 
 #: docs/go/operations/server/put.md
 msgid "It is used with `&kmipkit.Handler{OnPut: store.onPut}`. A program that has to keep the keys after it stops writes them to disk, encrypted, before the `return nil`."
-msgstr ""
+msgstr "`&kmipkit.Handler{OnPut: store.onPut}` として使います。止まった後も鍵を保持しなければならないプログラムは、`return nil` の前に、暗号化してディスクに書き込みます。"
 
 #: docs/go/operations/server/notify.md
 msgid "Notify, sent by the server (Go)"
@@ -10851,15 +10851,15 @@ msgstr "サーバーが送る Notify（Go）"
 
 #: docs/go/operations/server/notify.md
 msgid "A handler that prints what changed."
-msgstr ""
+msgstr "何が変わったかを表示するハンドラーです。"
 
 #: docs/go/operations/server/notify.md
 msgid "Keeps a cache of keys up to date. The handler only drops the copy: it runs while the server waits for the answer, and the client it runs on cannot send a request meanwhile. The key is read again when it is next needed, with another client."
-msgstr ""
+msgstr "鍵のキャッシュを最新に保ちます。ハンドラーはコピーを捨てるだけです。サーバーがレスポンスを待っている間に動作し、その間、それが動作しているクライアントはリクエストを送信できないためです。鍵は、次に必要になったときに、別のクライアントでもう一度読み取ります。"
 
 #: docs/go/operations/server/notify.md
 msgid "A notification may be lost while nobody listens: after connecting again, empty the cache."
-msgstr ""
+msgstr "誰も受信していない間に、通知が失われることがあります。接続し直した後は、キャッシュを空にしてください。"
 
 #: docs/go/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `TagAttributeReference`."
@@ -10871,11 +10871,11 @@ msgstr "サーバーが送る Query（Go）"
 
 #: docs/go/operations/server/query.md
 msgid "There is nothing to write: an empty `Handler` gives the library's answer."
-msgstr ""
+msgstr "書くものはありません。空の `Handler` は、ライブラリのレスポンスを返します。"
 
 #: docs/go/operations/server/query.md
 msgid "Says who this client is, so that an administrator can tell one from another, and leaves *Notify* out of the operations, since the program has no use for it. The function gets the library's answer and changes it."
-msgstr ""
+msgstr "管理者が互いに区別できるように、このクライアントが誰であるかを示し、プログラムが使わない *Notify* を操作から除きます。関数は、ライブラリのレスポンスを受け取り、変更します。"
 
 #: docs/go/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Go)"
@@ -10883,11 +10883,11 @@ msgstr "サーバーが送る Discover Versions（Go）"
 
 #: docs/go/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the `Handler` has, the library answers this one by itself."
-msgstr ""
+msgstr "書くものはありません。`Handler` に何があっても、これにはライブラリが自分で応答します。"
 
 #: docs/go/operations/server/discover-versions.md
 msgid "Shows the answer without a server, for a test: `kmipkit.Respond` gives what a handler would answer to a message, and a client over it plays the server that asks."
-msgstr ""
+msgstr "テストのために、サーバーなしでレスポンスを示します。`kmipkit.Respond` は、ハンドラーがメッセージに応答するものを返し、それを使うクライアントが、問い合わせるサーバーの役を演じます。"
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Go)"
@@ -10895,47 +10895,47 @@ msgstr "サーバーが送る Set Endpoint Role（Go）"
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Serves on the client's own connection, and goes on as a client when the server gives the roles back."
-msgstr ""
+msgstr "クライアント自身の接続で応答を行い、サーバーが役割を元に戻すと、クライアントとして続けます。"
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "A program that has to go on as a client however the server ends its turn. If the roles came back, it uses the same connection; if the server closed it, it opens another. In both cases the caller gets a client that can send."
-msgstr ""
+msgstr "サーバーがどのように順番を終えても、クライアントとして続けなければならないプログラムです。役割が元に戻れば、同じ接続を使います。サーバーが接続を閉じれば、別の接続を開きます。どちらの場合も、呼び出し元は、送信できるクライアントを得ます。"
 
 #: docs/node/operations.md
 msgid "Part of the [Node.js guide](1). Each of the 66 operations of KMIP 2.0, 2.1 and 3.0 is a method of `Client`. It takes the fields of the request, sends it, and gives a promise of the response:"
-msgstr ""
+msgstr "[Node.js ガイド](1)の一部です。KMIP 2.0、2.1、3.0 の 66 個の操作は、それぞれが `Client` のメソッドです。リクエストのフィールドを受け取り、送信し、レスポンスの Promise を返します。"
 
 #: docs/node/operations.md
 msgid "**A method of `Client`**, with the name of the operation in camel case (`reKey`, `getAttributes`). Besides the fields of the request it takes `call` ([`Call`](1))."
-msgstr ""
+msgstr "**`Client` のメソッド**。名前は、操作の名前をキャメルケースにしたものです（`reKey`、`getAttributes`）。リクエストのフィールドのほかに、`call` を受け取ります（[`Call`](1)）。"
 
 #: docs/node/operations.md
 msgid "**The same method of `AsyncPool`**: `await pool.get(...)` ([pools](1))."
-msgstr ""
+msgstr "**`AsyncPool` の同じメソッド**: `await pool.get(...)`（[プール](1)）。"
 
 #: docs/node/operations.md
 msgid "**A request class and a response class** (`CreateRequest` and `CreateResponse` for *Create*), whose declarations say what each field is. `client.send(request)` sends a request built beforehand ([requests](1))."
-msgstr ""
+msgstr "**リクエストのクラスとレスポンスのクラス**（*Create* では `CreateRequest` と `CreateResponse`）。各フィールドが何であるかは、宣言にあります。`client.send(request)` は、先に組み立てたリクエストを送信します（[リクエスト](1)）。"
 
 #: docs/node/operations.md
 msgid "**A function that gives the request without sending it**, for the 24 methods of the shortcuts ([below](1)): named after the method with `Request` (`getRequest(key)`), with the same arguments. For the others, the request class is that."
-msgstr ""
+msgstr "ショートカットの 24 個のメソッドのための、**送信せずにリクエストを返す関数**（[下](1)）。名前はメソッドの名前に `Request` を付けたもので（`getRequest(key)`）、引数は同じです。ほかの操作では、リクエストのクラスがこれに当たります。"
 
 #: docs/node/operations.md
 msgid "Most methods take one object with the fields of the request. These 22, the ones used most, take the first ones before it ([shortcuts](1)):"
-msgstr ""
+msgstr "ほとんどのメソッドは、リクエストのフィールドを持つ 1 つのオブジェクトを受け取ります。最もよく使われる次の 22 個は、その前に、最初のほうのフィールドを受け取ります（[ショートカット](1)）。"
 
 #: docs/node/operations.md
 msgid "*Create* has two more methods: `createSymmetricKey(algorithm, length)` and `createAesKey(length)`. These two, `create`, `createKeyPair`, `register`, `reKey`, `certify` and `locate` take `name`; the ones that create or register take `usage` too ([what they fill](1))."
-msgstr ""
+msgstr "*Create* には、さらに 2 つのメソッドがあります: `createSymmetricKey(algorithm, length)` と `createAesKey(length)`。この 2 つと、`create`、`createKeyPair`、`register`、`reKey`、`certify`、`locate` は、`name` を受け取ります。作成または登録するものは `usage` も受け取ります（[設定するもの](1)）。"
 
 #: docs/node/operations.md
 msgid "Every other field may be left out, or be `null` or `undefined`: they are the same. What KMIP requires is checked by the library before the request is sent, in the version of the connection. A field the request does not have is a `TypeError`, not ignored."
-msgstr ""
+msgstr "ほかのすべてのフィールドは、省略しても、`null` または `undefined` にしてもかまいません。どれも同じ意味です。KMIP が必須としているものは、リクエストを送信する前に、ライブラリが接続のバージョンで検査します。リクエストにないフィールドは、無視されず、`TypeError` になります。"
 
 #: docs/node/operations.md
 msgid "**An operation that the server does not have** is refused by the server: none of the servers tested has all of them. *[Query](1)* with `QueryFunction.QUERY_OPERATIONS` asks it, and the [verification battery](2) tries them."
-msgstr ""
+msgstr "**サーバーにない操作**は、サーバーが拒否します。テストしたサーバーに、すべてがあるものはありません。`QueryFunction.QUERY_OPERATIONS` を指定した *[Query](1)* で問い合わせられ、[検証スイート](2)がそれらを試します。"
 
 #: docs/node/operations.md
 msgid "`client.sendBatch(batch)` ([batches](1))"
@@ -10955,11 +10955,11 @@ msgstr "`client.sendRaw(request)`、`pool.sendRaw(request)`（[診断](1)）"
 
 #: docs/node/operations.md
 msgid "`client.sendOperation(number, fields)`, also on an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.sendOperation(number, fields)`。`AsyncPool` でも使える（[リクエスト](1)）"
 
 #: docs/node/operations.md
 msgid "`client.exchange(message)`, also on an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.exchange(message)`。`AsyncPool` でも使える（[リクエスト](1)）"
 
 #: docs/node/operations/create.md
 msgid "Create (Node.js)"
@@ -10967,7 +10967,7 @@ msgstr "Create（Node.js）"
 
 #: docs/node/operations/create.md
 msgid "Part of the [Node.js guide](1): [every operation](2)."
-msgstr ""
+msgstr "[Node.js ガイド](1)の一部です: [すべての操作](2)。"
 
 #: docs/node/operations/create.md
 msgid "Makes an AES key of 256 bits that encrypts and decrypts. `createAesKey` is a [shortcut](1) of *Create*."
@@ -10991,7 +10991,7 @@ msgstr "Register（Node.js）"
 
 #: docs/node/operations/register.md
 msgid "The length (3072) is the one of the key in the file. The other objects are built in the same way: the [table of the guide](1) says with which function."
-msgstr ""
+msgstr "長さ（3072）は、ファイルの中の鍵のものです。ほかのオブジェクトも同じように組み立てます。どの関数を使うかは、[ガイドの表](1)にあります。"
 
 #: docs/node/operations/import.md
 msgid "Import (Node.js)"
@@ -10999,7 +10999,7 @@ msgstr "Import（Node.js）"
 
 #: docs/node/operations/import.md
 msgid "Copies an object from one server to another, with its identifier and its attributes. `source` and `target` are two connected clients."
-msgstr ""
+msgstr "オブジェクトを、識別子と属性とともに、サーバーから別のサーバーにコピーします。`source` と `target` は、接続済みの 2 つのクライアントです。"
 
 #: docs/node/operations/import.md
 msgid "With `restore(backup, true)` the key that was there is lost. Read it with *Export* first if something may still need it."
@@ -11011,7 +11011,7 @@ msgstr "Derive Key（Node.js）"
 
 #: docs/node/operations/derive-key.md
 msgid "Make the salt once, with `randomBytes(16)` of `node:crypto`, and keep it. It is not a secret, but without it the same key cannot be derived again."
-msgstr ""
+msgstr "ソルトは `node:crypto` の `randomBytes(16)` で 1 回だけ作り、保存しておいてください。シークレットではありませんが、なければ、同じ鍵をもう一度導出することはできません。"
 
 #: docs/node/operations/create-split-key.md
 msgid "Create Split Key (Node.js)"
@@ -11043,11 +11043,11 @@ msgstr "Check（Node.js）"
 
 #: docs/node/operations/check.md
 msgid "What *Check* was made for: find a key by its name, check it and read it, in one message. Each request works on the object of the one before (`Id.placeholder()`). If the check fails, the key is not sent: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
-msgstr ""
+msgstr "*Check* の本来の使い方です。1 つのメッセージで、鍵を名前で見つけ、検査し、読み取ります。各リクエストは、前のリクエストのオブジェクト（`Id.placeholder()`）を対象とします。検査に失敗すると、鍵は送られません。Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9、PQCToday KMIP 0.17.0 は、この *Check* を拒否します。KMIP には、許可しない用途に対する別の応答があります。許可しない値を示し、識別子のない成功で、その後の *Get* には読み取るオブジェクトがありません。鍵を使う前に、*Check* のレスポンスを確認してください。"
 
 #: docs/node/operations/check.md
 msgid "The last line throws an error if the server did not return the key: `NotPerformed`, if it stopped before it."
-msgstr ""
+msgstr "サーバーが鍵を返さなかった場合、最後の行はエラーをスローします。その前で止まった場合は `NotPerformed` です。"
 
 #: docs/node/operations/activate.md
 msgid "Activate (Node.js)"
@@ -11067,7 +11067,7 @@ msgstr "Destroy（Node.js）"
 
 #: docs/node/operations/destroy.md
 msgid "It sends up to three messages. If one fails, what was done before it stays done, and calling it again goes on from there. If the program knows the state, it is the third argument, which saves the first message: `client.retire(identifier, reason, State.ACTIVE)`."
-msgstr ""
+msgstr "送信するメッセージは最大 3 つです。1 つが失敗しても、それまでに行われたことは残り、もう一度呼び出すと、そこから続行します。プログラムが状態を知っている場合は、3 番目の引数に指定すると、最初のメッセージを省けます: `client.retire(identifier, reason, State.ACTIVE)`。"
 
 #: docs/node/operations/obliterate.md
 msgid "Obliterate (Node.js)"
@@ -11159,7 +11159,7 @@ msgstr "Decrypt（Node.js）"
 
 #: docs/node/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0 gives for other additional data). See which one your server gives before relying on it: with another, `decryptRow` throws. Whatever the reason, an error means that there is no data: never use a part of it."
-msgstr ""
+msgstr "KMIP は、*Decrypt* に定めている *Result Reason* のうち、間違ったタグがどれになるかを定めていません（*Cryptographic Failure* はその 1 つで、Cosmian KMS 5.30.0 が、異なる追加認証データに対して返すものです）。それに依存する前に、自分のサーバーがどれを返すかを確認してください。別のものでは、`decryptRow` がエラーをスローします。理由が何であっても、エラーはデータがないことを意味します。その一部を使うことは、決してしないでください。"
 
 #: docs/node/operations/sign.md
 msgid "Sign (Node.js)"
@@ -11183,7 +11183,7 @@ msgstr "Hash（Node.js）"
 
 #: docs/node/operations/hash.md
 msgid "Computes the digest of a file in parts. It is for a program that has to use the cryptography of the server (a certified module, for example); if not, `createHash` of `node:crypto` does the same without sending the file."
-msgstr ""
+msgstr "ファイルのダイジェストを分割して計算します。サーバーの暗号（たとえば認証されたモジュール）を使わなければならないプログラムのためのものです。そうでなければ、`node:crypto` の `createHash` で、ファイルを送らずに同じことができます。"
 
 #: docs/node/operations/encapsulate.md
 msgid "Encapsulate (Node.js)"
@@ -11203,7 +11203,7 @@ msgstr "RNG Retrieve（Node.js）"
 
 #: docs/node/operations/rng-retrieve.md
 msgid "Asks for many bytes, in blocks: a server may have a limit for one answer, and may return fewer than it was asked for."
-msgstr ""
+msgstr "多くのバイト列を、分割して求めます。サーバーには 1 回のレスポンスの制限があることがあり、求めたより少ない数を返すこともあります。"
 
 #: docs/node/operations/rng-seed.md
 msgid "RNG Seed (Node.js)"
@@ -11215,7 +11215,7 @@ msgstr "Certify（Node.js）"
 
 #: docs/node/operations/certify.md
 msgid "Who signs is the server's to say: Cosmian KMS 5.30.0 wants the issuer named in a *Link* to its private key, as here, and Utimaco ESKM 8.54.9 signs with an authority of its own. Read the certificate after issuing it, and look in the documentation of the server ([vendors](1))."
-msgstr ""
+msgstr "誰が署名するかは、サーバーが決めます。Cosmian KMS 5.30.0 は、ここでのように、秘密鍵への *Link* で発行者を示すことを求め、Utimaco ESKM 8.54.9 は自身の認証局で署名します。発行した後に証明書を読み取って確認し、サーバーのドキュメントを参照してください（[ベンダー](1)）。"
 
 #: docs/node/operations/re-certify.md
 msgid "Re-certify (Node.js)"
@@ -11251,7 +11251,7 @@ msgstr "Ping（Node.js）"
 
 #: docs/node/operations/ping.md
 msgid "If it does not answer, the call rejects."
-msgstr ""
+msgstr "応答しなければ、呼び出しの Promise が拒否されます。"
 
 #: docs/node/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the connection (`connectTimeoutMs`). A client over a transport of the program's own (`Client.over`) limits one exchange only if it has `limitNextExchange`: without it the call fails before anything is sent."
@@ -11271,7 +11271,7 @@ msgstr "チケットを取得し、別の接続のリクエストで、ユーザ
 
 #: docs/node/operations/login.md
 msgid "A session that ends by itself: the ticket is good for ten minutes and a hundred requests, and it is closed when `body` ends, whatever happens inside."
-msgstr ""
+msgstr "自動的に終わるセッションです。チケットは 10 分間、100 リクエストまで有効で、中で何が起こっても、`body` が終わると閉じられます。"
 
 #: docs/node/operations/delegated-login.md
 msgid "Delegated Login (Node.js)"
@@ -11291,11 +11291,11 @@ msgstr "`client.setEndpointRole(...)` は、リクエストだけを送信しま
 
 #: docs/node/operations/set-endpoint-role.md
 msgid "A program that receives the changes of the server while its other client goes on working. It tells a server that cannot do this from the two ways in which serving ends."
-msgstr ""
+msgstr "別のクライアントが仕事を続けている間に、サーバーの変更を受け取るプログラムです。これができないサーバーと、応答が終わる 2 つの場合を区別します。"
 
 #: docs/node/operations/set-endpoint-role.md
 msgid "This needs a connection over TLS that stays open: over HTTPS, `serve` rejects with `ConfigurationError`."
-msgstr ""
+msgstr "これには、開いたままの TLS 接続が必要です。HTTPS では、`serve` の Promise が `ConfigurationError` で拒否されます。"
 
 #: docs/node/operations/get-constraints.md
 msgid "Get Constraints (Node.js)"
@@ -11319,11 +11319,11 @@ msgstr "PKCS#11（Node.js）"
 
 #: docs/node/operations/pkcs11.md
 msgid "An error of PKCS#11 is in `returnCode`; it is not an error of the call."
-msgstr ""
+msgstr "PKCS#11 のエラーは `returnCode` にあり、呼び出しのエラーではありません。"
 
 #: docs/node/operations/pkcs11.md
 msgid "A whole session: initialize, ask who made the module, and finalize. The server gives a *Correlation Value* in its first answer, and each call has to send back the last one it gave."
-msgstr ""
+msgstr "セッション全体です。初期化し、モジュールの開発元を問い合わせ、終了処理を行います。サーバーは最初のレスポンスで *Correlation Value* を返し、各呼び出しでは、最後に返されたものを送り返さなければなりません。"
 
 #: docs/node/operations/interop.md
 msgid "Interop (Node.js)"
@@ -11339,7 +11339,7 @@ msgstr "すべてのレスポンスにある `fromPoll` は、レスポンスを
 
 #: docs/node/operations/poll.md
 msgid "If the operation failed, *Poll* rejects with its `ServerError`. The server may finish before it reads the *Cancel*: [Cancel](1) says what to do then."
-msgstr ""
+msgstr "操作が失敗していれば、*Poll* の Promise はその `ServerError` で拒否されます。サーバーは、*Cancel* を読み取る前に終えることがあります。その場合の対処は [Cancel](1) にあります。"
 
 #: docs/node/operations/cancel.md
 msgid "Cancel (Node.js)"
@@ -11387,7 +11387,7 @@ msgstr "サーバーが送るオブジェクトを保管するハンドラーで
 
 #: docs/node/operations/server/put.md
 msgid "If the disk fails, throwing is enough: the server gets a *General Failure*, without the text of the error, and can send the key again."
-msgstr ""
+msgstr "ディスクが失敗した場合は、例外をスローするだけで十分です。サーバーは、エラーのテキストなしで *General Failure* を受け取り、鍵を再び送ることができます。"
 
 #: docs/node/operations/server/notify.md
 msgid "Notify, sent by the server (Node.js)"
@@ -11403,7 +11403,7 @@ msgstr "書くものはありません。`onQuery` のないハンドラーも�
 
 #: docs/node/operations/server/query.md
 msgid "Change only what the server asked for: `operations` stays `null` if it did not ask for them, and the `if` leaves out the server information if it did not ask for that."
-msgstr ""
+msgstr "サーバーが求めたものだけを変更してください。操作を求められていなければ、`operations` は `null` のままです。サーバー情報を求められていなければ、`if` がそれを除きます。"
 
 #: docs/node/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Node.js)"
@@ -11411,7 +11411,7 @@ msgstr "サーバーが送る Discover Versions（Node.js）"
 
 #: docs/node/operations/server/discover-versions.md
 msgid "A handler is not told which versions were asked for. The version the server uses in each message is told to [`onMessage`](1), before the functions for its requests; `onQuery` receives it too."
-msgstr ""
+msgstr "どのバージョンを求められたかは、ハンドラーには伝えられません。サーバーが各メッセージで使うバージョンは、そのリクエストのための関数の前に、[`onMessage`](1) に伝えられます。`onQuery` もそれを受け取ります。"
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Node.js)"
@@ -11419,8 +11419,8 @@ msgstr "サーバーが送る Set Endpoint Role（Node.js）"
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. The promise of `serve` resolves when that happens."
-msgstr ""
+msgstr "サーバーが役割を元に戻すまでクライアントの接続で応答を行い、その後、クライアントとして続けます。そうなると `serve` の Promise が解決されます。"
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "After connecting again, ask the server for what may have changed in the meantime: it may not repeat what it could not send."
-msgstr ""
+msgstr "接続し直した後は、その間に変わった可能性のあるものをサーバーに問い合わせてください。サーバーは、送れなかったものを再び送らないことがあります。"
