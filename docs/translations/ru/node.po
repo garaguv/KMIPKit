@@ -1087,7 +1087,7 @@ msgstr "`maxMessageSize` и `maxDepth`"
 
 #: docs/node/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `messageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "Транспорт поверх потока данных читает первые 8 байт ответа, спрашивает у `messageLength(header)`, какой длины всё сообщение, и читает остальное. Она завершается ошибкой, если пришедшее — не начало сообщения KMIP или если сообщение больше переданного предела (если его нет — 16 MiB). Начиная с 1.4.0."
 
 #: docs/node/connecting.md
 msgid "`AsyncPool.over(transport, version)` is the same for a pool, whose requests then go one after the other."

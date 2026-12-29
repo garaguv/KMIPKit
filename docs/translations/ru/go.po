@@ -1079,7 +1079,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `StatusConfiguration` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`MinimumTLSVersion: kmipkit.TLS13`), and check the group agreed on (`client.TLSDetails()`)."
-msgstr ""
+msgstr "**Для гибридной группы нужна OpenSSL 3.5 или новее** на этой стороне и сервер, TLS которого знает гибриды ML-KEM. Имя, которого в этой OpenSSL нет, — это ошибка вида `StatusConfiguration` при подключении. Если указаны только гибридные группы, сервер, у которого нет ни одной, отклоняет TLS 1.3; но TLS 1.2, разрешённый по умолчанию, всё же может согласовать обмен ключами вообще без группы (RSA, Диффи — Хеллман над конечным полем), а он не постквантовый. Чтобы гибридная группа была обязательной, задайте ещё и наименьшую версию TLS 1.3 (`MinimumTLSVersion: kmipkit.TLS13`) и проверяйте согласованную группу (`client.TLSDetails()`)."
 
 #: docs/go/connecting.md
 msgid "An `AsyncPool` has it too (`pool.TLSDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
@@ -1319,7 +1319,7 @@ msgstr "Самый большой запрос, который может вер
 
 #: docs/go/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.MessageLength(header, 0)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
-msgstr ""
+msgstr "Транспорт поверх потока данных читает первые 8 байт ответа, спрашивает у `kmipkit.MessageLength(header, 0)`, какой длины всё сообщение, и читает остальное. Она завершается ошибкой, если пришедшее — не начало сообщения KMIP или если сообщение больше переданного предела (если его нет — 16 MiB). Начиная с 1.4.0."
 
 #: docs/go/connecting.md
 msgid "The same `Transport` serves an `AsyncPool`, with `kmipkit.AsyncPoolOver`. The pool keeps the time of each call itself, and tells it to `LimitNextExchange`, whose result does not matter there: [over a transport of your own](1)."
