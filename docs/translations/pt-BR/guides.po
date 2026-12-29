@@ -16099,511 +16099,511 @@ msgstr "O que um programa vê das diferenças"
 
 #: docs/versioning.md
 msgid "Nothing, most of the time: a call is written once, and the library writes the message as the connection's version wants it. *Name* is a structure in 2.x and a text in 3.0, and a batch is laid out differently in 3.0: the same `.name(\"backups\")` and the same `client.batch()` produce each."
-msgstr ""
+msgstr "Nada, na maioria das vezes: uma chamada é escrita uma vez, e a biblioteca escreve a mensagem como a versão da conexão a quer. *Name* é uma estrutura em 2.x e um texto em 3.0, e um lote é disposto de outra maneira em 3.0: o mesmo `.name(\"backups\")` e o mesmo `client.batch()` produzem cada um."
 
 #: docs/versioning.md
 msgid "What does show:"
-msgstr ""
+msgstr "O que se nota:"
 
 #: docs/versioning.md
 msgid "An operation the version does not have (*Ping* in 2.0, *Deactivate* before 3.0)"
-msgstr ""
+msgstr "Uma operação que a versão não tem (*Ping* em 2.0, *Deactivate* antes de 3.0)"
 
 #: docs/versioning.md
 msgid "The call fails before anything is sent: `Operation Deactivate does not exist in KMIP 2.1`. [Every call](1) says which versions have it."
-msgstr ""
+msgstr "A chamada falha antes de enviar qualquer coisa: `Operation Deactivate does not exist in KMIP 2.1`. [Todas as chamadas](1) diz quais versões a têm."
 
 #: docs/versioning.md
 msgid "A value the version does not have (an object type, an algorithm, a way to refer to an object by name)"
-msgstr ""
+msgstr "Um valor que a versão não tem (um tipo de objeto, um algoritmo, uma maneira de se referir a um objeto pelo nome)"
 
 #: docs/versioning.md
 msgid "The same: `a Name Reference does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "O mesmo: `a Name Reference does not exist in KMIP 2.1`."
 
 #: docs/versioning.md
 msgid "A value the library does not know (a newer version's, or a vendor's) in a response"
-msgstr ""
+msgstr "Um valor que a biblioteca não conhece (de uma versão mais nova, ou de um fabricante) em uma resposta"
 
 #: docs/versioning.md
 msgid "It is kept as its number; the response is read ([vendors.md](1))."
-msgstr ""
+msgstr "É guardado como seu número; a resposta é lida ([vendors.md](1))."
 
 #: docs/versioning.md
 msgid "The error is of the kind `InvalidRequest`: nothing was sent, and it says which version the thing does not exist in. `call.validate()` makes the same check without sending ([diagnostics.md](1))."
-msgstr ""
+msgstr "O erro é do tipo `InvalidRequest`: nada foi enviado, e diz em qual versão a coisa não existe. `call.validate()` faz a mesma verificação sem enviar ([diagnostics.md](1))."
 
 #: docs/versioning.md
 msgid "What exists in which version can be asked of the library itself, without a connection: [In code](1)."
-msgstr ""
+msgstr "O que existe em qual versão pode ser perguntado à própria biblioteca, sem uma conexão: [Em código](1)."
 
 #: docs/versioning.md
 msgid "The rest of this page is for contributors. Getting version handling wrong is the easiest way to make the code unreadable, so it sets firm rules. The reasoning is in [decision 0004](1)."
-msgstr ""
+msgstr "O resto desta página é para quem contribui. Tratar mal as versões é a maneira mais fácil de tornar o código ilegível, portanto fixam-se regras firmes. Os motivos estão na [decisão 0004](1)."
 
 #: docs/versioning.md
 msgid "The model"
-msgstr ""
+msgstr "O modelo"
 
 #: docs/versioning.md
 msgid "There is **one** type per KMIP concept, covering all versions: one `Tag` enum, one `ObjectType` enum, one `CreateRequest` struct. There are no per-version copies such as `v2_1::CreateRequest`."
-msgstr ""
+msgstr "Há **um** tipo por conceito do KMIP, que cobre todas as versões: um enum `Tag`, um enum `ObjectType`, uma struct `CreateRequest`. Não há cópias por versão como `v2_1::CreateRequest`."
 
 #: docs/versioning.md
 msgid "Every generated tag, enumeration value and mask bit carries a `VersionSet` saying in which versions it exists."
-msgstr ""
+msgstr "Toda tag, todo valor de enumeração e todo bit de máscara gerados levam um `VersionSet` que diz em quais versões existem."
 
 #: docs/versioning.md
 msgid "Every encode and decode function receives the `Version` it works for, as an explicit argument. There is no global or implicit \"current version\"."
-msgstr ""
+msgstr "Toda função que codifica ou decodifica recebe a `Version` para a qual trabalha, como um argumento explícito. Não há uma “versão atual” global nem implícita."
 
 #: docs/versioning.md
 msgid "Where each kind of difference lives"
-msgstr ""
+msgstr "Onde vive cada tipo de diferença"
 
 #: docs/versioning.md
 msgid "Kind of difference"
-msgstr ""
+msgstr "Tipo de diferença"
 
 #: docs/versioning.md
 msgid "Where it is handled"
-msgstr ""
+msgstr "Onde é tratada"
 
 #: docs/versioning.md
 msgid "A tag, value or mask bit exists only in some versions"
-msgstr ""
+msgstr "Uma tag, um valor ou um bit de máscara só existe em algumas versões"
 
 #: docs/versioning.md
 msgid "`ObjectType::User` is 3.0 only"
-msgstr ""
+msgstr "`ObjectType::User` é só de 3.0"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet`. Encoding a value outside its versions is an error."
-msgstr ""
+msgstr "`VersionSet` gerado. Codificar um valor fora de suas versões é um erro."
 
 #: docs/versioning.md
 msgid "A tag changes type between versions"
-msgstr ""
+msgstr "Uma tag muda de tipo entre versões"
 
 #: docs/versioning.md
 msgid "*Name* is a Structure in 2.x and a Text String in 3.0; *Unique Identifier* is a Text String in 2.x and an Identifier in 3.0"
-msgstr ""
+msgstr "*Name* é uma Structure em 2.x e um Text String em 3.0; *Unique Identifier* é um Text String em 2.x e um Identifier em 3.0"
 
 #: docs/versioning.md
 msgid "The type of that value in `protocol` (`attributes::Name`, `Identifier`), with an exhaustive `match` on `Version`. The specification's tag tables do not record types, so this is not generated."
-msgstr ""
+msgstr "O tipo desse valor em `protocol` (`attributes::Name`, `Identifier`), com um `match` exaustivo sobre `Version`. As tabelas de tags da especificação não registram os tipos, portanto isto não é gerado."
 
 #: docs/versioning.md
 msgid "A concept is modelled differently"
-msgstr ""
+msgstr "Um conceito é modelado de outra maneira"
 
 #: docs/versioning.md
 msgid "2.x has one *Link* attribute with a *Link Type*; 3.0 has one attribute per kind of link"
-msgstr ""
+msgstr "2.x tem um só atributo *Link* com um *Link Type*; 3.0 tem um atributo por tipo de link"
 
 #: docs/versioning.md
 msgid "Both models exist as they are in the specification (`Attribute::Link`, `Attribute::PublicKeyLink`, ...); each is only valid in its versions. Unifying them is the job of the fluent `client` layer."
-msgstr ""
+msgstr "Os dois modelos existem como estão na especificação (`Attribute::Link`, `Attribute::PublicKeyLink`, ...); cada um só é válido em suas versões. Unificá-los é trabalho da camada fluente `client`."
 
 #: docs/versioning.md
 msgid "An object exists only in some versions"
-msgstr ""
+msgstr "Um objeto só existe em algumas versões"
 
 #: docs/versioning.md
 msgid "The credential objects (*Password Credential*, ...) and the *Seed Private Key* key format are 3.0 only"
-msgstr ""
+msgstr "Os objetos de credencial (*Password Credential*, ...) e o formato de chave *Seed Private Key* são só de 3.0"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet` of the object's tag and of the *Key Format Type* value; `protocol::objects` has no version comparison of its own."
-msgstr ""
+msgstr "`VersionSet` gerado da tag do objeto e do valor de *Key Format Type*; `protocol::objects` não tem nenhuma comparação de versões própria."
 
 #: docs/versioning.md
 msgid "A tag becomes reserved"
-msgstr ""
+msgstr "Uma tag passa a ser reservada"
 
 #: docs/versioning.md
 msgid "*Batch Count* is reserved in 3.0"
-msgstr ""
+msgstr "*Batch Count* está reservada em 3.0"
 
 #: docs/versioning.md
 msgid "Generated `VersionSet` (the tag simply is not in 3.0). `fields::Reader` and `fields::Writer` refuse to read or write a tag outside its versions, so most such differences need no code at all."
-msgstr ""
+msgstr "`VersionSet` gerado (a tag simplesmente não está em 3.0). `fields::Reader` e `fields::Writer` se recusam a ler ou escrever uma tag fora de suas versões, portanto a maioria dessas diferenças não precisa de nenhum código."
 
 #: docs/versioning.md
 msgid "The message layout changes"
-msgstr ""
+msgstr "A disposição da mensagem muda"
 
 #: docs/versioning.md
 msgid "3.0 drops *Batch Count* and *Unique Batch Item ID* and matches batch items by position"
-msgstr ""
+msgstr "3.0 elimina *Batch Count* e *Unique Batch Item ID* e associa os itens do lote pela posição"
 
 #: docs/versioning.md
 msgid "`protocol::message`, and only there (its module documentation has the full table)."
-msgstr ""
+msgstr "`protocol::message`, e só ali (a documentação de seu módulo tem a tabela completa)."
 
 #: docs/versioning.md
 msgid "An operation's payload changes"
-msgstr ""
+msgstr "O conteúdo de uma operação muda"
 
 #: docs/versioning.md
 msgid "*Unique Identifier* is optional in the requests of 2.x (ID Placeholder) and required in 3.0"
-msgstr ""
+msgstr "*Unique Identifier* é opcional nas requisições de 2.x (ID Placeholder) e obrigatório em 3.0"
 
 #: docs/versioning.md
 msgid "A field *kind* with an exhaustive `match` on `Version`, used in that operation's table: `Target` in `protocol/layout.rs` for this rule, which many operations share; a kind local to the operation's file otherwise (`Reason` in `revoke.rs`)."
-msgstr ""
+msgstr "Um *kind* de campo com um `match` exaustivo sobre `Version`, usado na tabela dessa operação: `Target` em `protocol/layout.rs` para esta regra, que muitas operações compartilham; nos outros casos um kind local ao arquivo da operação (`Reason` em `revoke.rs`)."
 
 #: docs/versioning.md
 msgid "**No scattered version checks.** Do not write `if version.major() >= 3` in random places. Version logic goes in the location given by the table above."
-msgstr ""
+msgstr "**Nada de verificações de versão espalhadas.** Não escreva `if version.major() >= 3` em qualquer lugar. A lógica de versões vai no lugar que a tabela acima dá."
 
 #: docs/versioning.md
 msgid "**Match exhaustively.** When behaviour differs, `match` on `Version` and list every version. Adding a version must produce compile errors at every place that needs a decision."
-msgstr ""
+msgstr "**Comparar de forma exaustiva.** Quando o comportamento difere, faça `match` sobre `Version` e liste todas as versões. Acrescentar uma versão tem que produzir erros de compilação em todo lugar que precisa de uma decisão."
 
 #: docs/versioning.md
 msgid "**Cite every version.** Doc comments name the specification section for each version they implement."
-msgstr ""
+msgstr "**Citar cada versão.** Os comentários de documentação nomeiam a seção da especificação para cada versão que implementam."
 
 #: docs/versioning.md
 msgid "**Fail clearly.** Using something unavailable in the negotiated version returns an error that says what does not exist and in which version, for example `Operation Deactivate does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "**Falhar com clareza.** Usar algo que não está disponível na versão combinada devolve um erro que diz o que não existe e em qual versão, por exemplo `Operation Deactivate does not exist in KMIP 2.1`."
 
 #: docs/versioning.md
 msgid "**Unknown values are not fatal.** Servers may send values from newer versions or vendor extensions. Generated enums only list the values the specification defines (`ObjectType::from_value` returns `None` for others); the protocol layer keeps unknown values as raw numbers instead of failing to decode the whole message. Masks keep undefined bits."
-msgstr ""
+msgstr "**Os valores desconhecidos não são fatais.** Os servidores podem enviar valores de versões mais novas ou extensões de fabricante. Os enums gerados só listam os valores que a especificação define (`ObjectType::from_value` devolve `None` para os demais); a camada de protocolo guarda os valores desconhecidos como números em vez de falhar ao decodificar a mensagem inteira. As máscaras mantêm os bits não definidos."
 
 #: docs/versioning.md
 msgid "Adding a new KMIP version"
-msgstr ""
+msgstr "Acrescentar uma versão nova do KMIP"
 
 #: docs/versioning.md
 msgid "Add the variant to `Version` and fix every resulting compile error."
-msgstr ""
+msgstr "Acrescente a variante a `Version` e corrija cada erro de compilação que isso produza."
 
 #: docs/versioning.md
 msgid "Add the specification documents and extract the tables into `spec/`."
-msgstr ""
+msgstr "Acrescente os documentos da especificação e extraia as tabelas para `spec/`."
 
 #: docs/versioning.md
 msgid "Regenerate; review the diff of `VersionSet`s."
-msgstr ""
+msgstr "Gere de novo; revise as diferenças dos `VersionSet`."
 
 #: docs/versioning.md
 msgid "Walk through the specification's change log and update `protocol::message` and each affected operation."
-msgstr ""
+msgstr "Percorra o registro de mudanças da especificação e atualize `protocol::message` e cada operação afetada."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Upgrading from 1.4.0 to 1.5.0"
-msgstr ""
+msgstr "Atualizar da 1.4.0 para a 1.5.0"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What a program written for 1.4.0 has to change. 1.5.0 is the one MINOR version that breaks a program: it makes the eight languages do the same ([why](1)). This page has what most programs meet. **The whole list is in the changelog of each package**, under *Changed*, first word *Breaking*, with what to write now; each language below links to its own."
-msgstr ""
+msgstr "O que tem que mudar um programa escrito para a 1.4.0. A 1.5.0 é a única versão MINOR que quebra um programa: faz com que as oito linguagens façam o mesmo ([por quê](1)). Esta página tem o que a maioria dos programas encontra. **A lista completa está no changelog de cada pacote**, em *Changed*, primeira palavra *Breaking*, com o que escrever agora; cada linguagem abaixo leva ao seu."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What 1.x stored is still read: envelopes, sealed files and columns, journals of a transfer, signed policies."
-msgstr ""
+msgstr "O que a 1.x guardou continua sendo lido: envelopes, arquivos e colunas selados, diários de uma transferência, políticas assinadas."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Update every package of KMIPKit together, crypto-agility too: the C library has ABI 2, and what was made for ABI 1 refuses it."
-msgstr ""
+msgstr "Atualize todos os pacotes do KMIPKit juntos, também a agilidade criptográfica: a biblioteca C tem a ABI 2, e o que foi feito para a ABI 1 a recusa."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Compile, or run the type checker (`mypy`, `tsc`). It finds most of what is below."
-msgstr ""
+msgstr "Compile, ou execute o verificador de tipos (`mypy`, `tsc`). Ele encontra a maior parte do que está abaixo."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Look for what the compiler does not find: the next table."
-msgstr ""
+msgstr "Procure o que o compilador não encontra: a próxima tabela."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "What compiles and does another thing"
-msgstr ""
+msgstr "O que compila e faz outra coisa"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "In 1.4.0"
-msgstr ""
+msgstr "Na 1.4.0"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "In 1.5.0"
-msgstr ""
+msgstr "Na 1.5.0"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The port over HTTPS of the command line, the probe, the PKCS#11 module, the Terraform provider, the image for Kubernetes, Spring Boot and ASP.NET Core, if it is not said"
-msgstr ""
+msgstr "A porta sobre HTTPS da linha de comando, da sonda, do módulo PKCS#11, do provider do Terraform, da imagem para Kubernetes, do Spring Boot e do ASP.NET Core, se não é informada"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "5696, as KMIP's *Profiles* say"
-msgstr ""
+msgstr "5696, como dizem os *Profiles* do KMIP"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "For Cosmian KMS, write 9998."
-msgstr ""
+msgstr "Para o Cosmian KMS, escreva 9998."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An HTTPS path, with nothing that asks for HTTPS (not Rust)"
-msgstr ""
+msgstr "Um caminho HTTPS, sem nada que peça HTTPS (não em Rust)"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Ignored: TTLV over TLS"
-msgstr ""
+msgstr "Ignorado: TTLV sobre TLS"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Take the path out if you want TLS."
-msgstr ""
+msgstr "Retire o caminho se você quer TLS."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A list of one version (not Rust)"
-msgstr ""
+msgstr "Uma lista de uma versão (não em Rust)"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Spoken without asking"
-msgstr ""
+msgstr "Falada sem perguntar"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The server is asked"
-msgstr ""
+msgstr "Pergunta-se ao servidor"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Set `version`, and not `versions`."
-msgstr ""
+msgstr "Defina `version`, e não `versions`."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A port of 0 in Java, C#, C++, Python and Node.js; a time limit of 0 in Python and Node.js"
-msgstr ""
+msgstr "Uma porta de 0 em Java, C#, C++, Python e Node.js; um limite de tempo de 0 em Python e Node.js"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Not given: the default"
-msgstr ""
+msgstr "Não informado: o valor padrão"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Refused; a wait for a pool of 0 is no wait"
-msgstr ""
+msgstr "Recusado; uma espera por um pool de 0 é nenhuma espera"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Leave it out, also in the connection given to the probe."
-msgstr ""
+msgstr "Omita-o, também na conexão que se dá à sonda."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A TLS 1.3 suite that this OpenSSL does not have, misspelt or not in its FIPS provider, beside one that it has"
-msgstr ""
+msgstr "Um conjunto de TLS 1.3 que este OpenSSL não tem, mal escrito ou que não está em seu provider FIPS, ao lado de um que ele tem"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Passed over without a word"
-msgstr ""
+msgstr "Ignorado sem uma palavra"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Refused by its name, before connecting"
-msgstr ""
+msgstr "Recusado por seu nome, antes de conectar"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Correct it, or take it out of the list."
-msgstr ""
+msgstr "Corrija-o, ou tire-o da lista."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A batch, after it was sent"
-msgstr ""
+msgstr "Um lote, depois de enviado"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Python, Go and Node.js sent it again; C, Java and C# left it empty, to be filled again"
-msgstr ""
+msgstr "Python, Go e Node.js o enviavam de novo; C, Java e C# o deixavam vazio, para preenchê-lo de novo"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Make another."
-msgstr ""
+msgstr "Crie outro."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A batch of an asynchronous pool, sent through another pool of the same version of KMIP"
-msgstr ""
+msgstr "Um lote de um pool assíncrono, enviado através de outro pool da mesma versão do KMIP"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Sent"
-msgstr ""
+msgstr "Enviado"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An error, and nothing is sent"
-msgstr ""
+msgstr "Um erro, e nada é enviado"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Make it with the pool that sends it, or with a client taken from it."
-msgstr ""
+msgstr "Crie-o com o pool que o envia, ou com um cliente tomado dele."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A request that the version of KMIP does not have, in a batch (not Rust)"
-msgstr ""
+msgstr "Uma requisição que a versão do KMIP não tem, em um lote (não em Rust)"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An error when the batch is sent"
-msgstr ""
+msgstr "Um erro quando o lote é enviado"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An error when it is added"
-msgstr ""
+msgstr "Um erro quando ela é acrescentada"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Look at the error of adding it. In Go a `batch.Add(...)` alone still compiles, and loses it."
-msgstr ""
+msgstr "Olhe o erro de acrescentá-la. Em Go um `batch.Add(...)` sozinho ainda compila, e o perde."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The number of a request in a batch, in place of its receipt, in C and Go: `results.Err(0)`"
-msgstr ""
+msgstr "O número de uma requisição em um lote, em lugar de seu recibo, em C e Go: `results.Err(0)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The result in that place"
-msgstr ""
+msgstr "O resultado desse lugar"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Keep what adding the request gave."
-msgstr ""
+msgstr "Guarde o que foi devolvido ao acrescentar a requisição."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Transfer` with no list in `Only`, in Go"
-msgstr ""
+msgstr "`Transfer` sem nenhuma lista em `Only`, em Go"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Moved every object"
-msgstr ""
+msgstr "Movia todos os objetos"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Moves nothing"
-msgstr ""
+msgstr "Não move nada"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Set `Everything: true` to move all."
-msgstr ""
+msgstr "Defina `Everything: true` para mover todos."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Closing a pool in C and Go"
-msgstr ""
+msgstr "Fechar um pool em C e Go"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The clients it lent could go on"
-msgstr ""
+msgstr "Os clientes que ele emprestou podiam continuar"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "They are closed too"
-msgstr ""
+msgstr "Também são fechados"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Close it when their work is done."
-msgstr ""
+msgstr "Feche-o quando o trabalho deles estiver terminado."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A call that is stopped, in Go"
-msgstr ""
+msgstr "Uma chamada que é interrompida, em Go"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An `*Error` of kind `StatusCancelled`"
-msgstr ""
+msgstr "Um `*Error` do tipo `StatusCancelled`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`errors.Is(err, context.Canceled)`, which was right before too."
-msgstr ""
+msgstr "`errors.Is(err, context.Canceled)`, que antes também estava correto."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A call that is stopped, in C++"
-msgstr ""
+msgstr "Uma chamada que é interrompida, em C++"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A `TimeoutError`"
-msgstr ""
+msgstr "Um `TimeoutError`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A `CancelledError`, which is not one"
-msgstr ""
+msgstr "Um `CancelledError`, que não é um daqueles"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Catch `CancelledError`."
-msgstr ""
+msgstr "Capture `CancelledError`."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Client::over(transport)` and `AsyncPool::over(transport)` in C++, with no version"
-msgstr ""
+msgstr "`Client::over(transport)` e `AsyncPool::over(transport)` em C++, sem uma versão"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Spoke 2.1"
-msgstr ""
+msgstr "Falava 2.1"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The other end is asked, by a *Discover Versions*"
-msgstr ""
+msgstr "Pergunta-se ao outro lado, com um *Discover Versions*"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The handler of *Message Extensions* with its old name, in Python and in Node.js with JavaScript"
-msgstr ""
+msgstr "O handler de *Message Extensions* com seu nome antigo, em Python e em Node.js com JavaScript"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Called"
-msgstr ""
+msgstr "Chamado"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Never called, with no error"
-msgstr ""
+msgstr "Nunca é chamado, sem nenhum erro"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Rename it: `on_message_extensions`, `onMessageExtensions`. It takes and gives a list."
-msgstr ""
+msgstr "Renomeie-o: `on_message_extensions`, `onMessageExtensions`. Recebe e dá uma lista."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`id.equals(\"...\")`, and `contains` in a collection of texts, with an identifier of crypto-agility, `envelope.key()` or `privateKeyId()`, in Java"
-msgstr ""
+msgstr "`id.equals(\"...\")`, e `contains` em uma coleção de textos, com um identificador de agilidade criptográfica, `envelope.key()` ou `privateKeyId()`, em Java"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Compared the texts"
-msgstr ""
+msgstr "Comparava os textos"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Always false"
-msgstr ""
+msgstr "Sempre falso"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Use `id.text()`."
-msgstr ""
+msgstr "Use `id.text()`."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`printf(\"%s\", ...)` of an identifier in C: `kmip_envelope_key`, `kmip_signing_key_private_key`, the results of crypto-agility"
-msgstr ""
+msgstr "`printf(\"%s\", ...)` de um identificador em C: `kmip_envelope_key`, `kmip_signing_key_private_key`, os resultados da agilidade criptográfica"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The text"
-msgstr ""
+msgstr "O texto"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Undefined: only a warning"
-msgstr ""
+msgstr "Indefinido: só um aviso"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Write `->text`, or `key.unique_identifier.text`."
-msgstr ""
+msgstr "Escreva `->text`, ou `key.unique_identifier.text`."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_envelope_new(\"key\", ...)`, `kmip_retire` and others that took a text, in C before GCC 14"
-msgstr ""
+msgstr "`kmip_envelope_new(\"key\", ...)`, `kmip_retire` e outras que recebiam um texto, em C antes do GCC 14"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Build once with `-Werror=incompatible-pointer-types`."
-msgstr ""
+msgstr "Compile uma vez com `-Werror=incompatible-pointer-types`."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`builder.pool_async(8).await?`, which opens the first connection"
-msgstr ""
+msgstr "`builder.pool_async(8).await?`, que abre a primeira conexão"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`let mut batch = client.batch()`, to send it"
-msgstr ""
+msgstr "`let mut batch = client.batch()`, para enviá-lo"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`envelope.key()`, a `&str`"
-msgstr ""
+msgstr "`envelope.key()`, um `&str`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`match` on `transport::Error::Configuration`"
-msgstr ""
+msgstr "`match` sobre `transport::Error::Configuration`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`transport::Error::Setting` too, for the settings of TLS"
-msgstr ""
+msgstr "`transport::Error::Setting` também, para as configurações de TLS"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Event::Cancelled { operation, duration, sent }`, or `..`"
@@ -16611,15 +16611,15 @@ msgstr "`Event::Cancelled { operation, duration, sent }`, ou `..`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit`](1), [crypto-agility](2)."
-msgstr ""
+msgstr "Changelogs: [`kmipkit`](1), [agilidade criptográfica](2)."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`libkmipkit_c.so.2`: compile again"
-msgstr ""
+msgstr "`libkmipkit_c.so.2`: compile de novo"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_retire(client, id, ...)`, and the envelope, JWS, signing and BYOK functions"
-msgstr ""
+msgstr "`kmip_retire(client, id, ...)`, e as funções de envelope, JWS, assinatura e BYOK"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_retire(client, &(kmip_id){.text = id}, ...)`, or `&created.unique_identifier`"
@@ -16627,111 +16627,111 @@ msgstr "`kmip_retire(client, &(kmip_id){.text = id}, ...)`, ou `&created.unique_
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`on_message_extension` of `kmip_handler`"
-msgstr ""
+msgstr "`on_message_extension` de `kmip_handler`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmip_agility_step key = KMIP_AGILITY_STEP_INIT;` and `&key`; the identifier is `key.unique_identifier`"
-msgstr ""
+msgstr "`kmip_agility_step key = KMIP_AGILITY_STEP_INIT;` e `&key`; o identificador é `key.unique_identifier`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit_c`](1), [crypto-agility](2)."
-msgstr ""
+msgstr "Changelogs: [`kmipkit_c`](1), [agilidade criptográfica](2)."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A class compiled with 1.4.0"
-msgstr ""
+msgstr "Uma classe compilada com a 1.4.0"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Compile it again"
-msgstr ""
+msgstr "Compile-a de novo"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.text()` for the text"
-msgstr ""
+msgstr "`Id key = ...`, e `key.text()` para o texto"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`values.expectedTag() == 0`, and the other tags and types of `ErrorValues`"
-msgstr ""
+msgstr "`values.expectedTag() == 0`, e as outras tags e tipos de `ErrorValues`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`values.expectedTag() == null`; `int tag = values.tag()` still compiles, and fails if there is none"
-msgstr ""
+msgstr "`values.expectedTag() == null`; `int tag = values.tag()` ainda compila, e falha se não há nenhuma"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`kmipkit`](1), [crypto-agility](2), [Spring Boot](3)."
-msgstr ""
+msgstr "Changelogs: [`kmipkit`](1), [agilidade criptográfica](2), [Spring Boot](3)."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "An assembly compiled with 1.4.0"
-msgstr ""
+msgstr "Um assembly compilado com a 1.4.0"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.Text` for the text"
-msgstr ""
+msgstr "`Id key = ...`, e `key.Text` para o texto"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`values.ExpectedTag == 0`, and the other tags and types of `ErrorValues`"
-msgstr ""
+msgstr "`values.ExpectedTag == 0`, e as outras tags e tipos de `ErrorValues`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [`KmipKit`](1), [crypto-agility](2), [ASP.NET Core](3)."
-msgstr ""
+msgstr "Changelogs: [`KmipKit`](1), [agilidade criptográfica](2), [ASP.NET Core](3)."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`options.port = 5696`, with Visual C++ and `/W4`"
-msgstr ""
+msgstr "`options.port = 5696`, com o Visual C++ e `/W4`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`options.port = std::uint16_t{5696}`: the port is a `std::optional` now, and the compiler warns of the `int`"
-msgstr ""
+msgstr "`options.port = std::uint16_t{5696}`: a porta agora é um `std::optional`, e o compilador avisa do `int`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`catch` of `LibraryError`, or of `ServerError`, before the others"
-msgstr ""
+msgstr "`catch` de `LibraryError`, ou de `ServerError`, antes dos outros"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "After them: it is the class of all of them, and `ServerError` of `PendingError`"
-msgstr ""
+msgstr "Depois deles: é a classe de todos eles, e `ServerError` a de `PendingError`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.text` for the text"
-msgstr ""
+msgstr "`Id key = ...`, e `key.text` para o texto"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.destroy(None)`, in a batch"
-msgstr ""
+msgstr "`client.destroy(None)`, em um lote"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmipkit.WithName(\"signing\")` for a pair"
-msgstr ""
+msgstr "`kmipkit.WithName(\"signing\")` para um par"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`kmipkit.NewEnvelope(\"key\")`, and those of JWS, signing and BYOK"
-msgstr ""
+msgstr "`kmipkit.NewEnvelope(\"key\")`, e as de JWS, assinatura e BYOK"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`CryptographicLength: 256` in a `KeyBlock`"
-msgstr ""
+msgstr "`CryptographicLength: 256` em um `KeyBlock`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`CryptographicLength: &bits`, an `*int32`"
-msgstr ""
+msgstr "`CryptographicLength: &bits`, um `*int32`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`cosmian.TagCertificateAttributes`, of the package `kmipkit/cosmian`"
-msgstr ""
+msgstr "`cosmian.TagCertificateAttributes`, do pacote `kmipkit/cosmian`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`TransferOptions{Only: list}`; `Everything: true` moves all"
-msgstr ""
+msgstr "`TransferOptions{Only: list}`; `Everything: true` move todos"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`key, err := guard.Key(ctx, client, name)`, a `string`"
-msgstr ""
+msgstr "`key, err := guard.Key(ctx, client, name)`, um `string`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The same, an `ID`: `key.Text` for the text, `key.IsZero()` for none"
-msgstr ""
+msgstr "O mesmo, um `ID`: `key.Text` para o texto, `key.IsZero()` para nenhum"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.batch(options)`, or `asyncPool.batch(options)`"
@@ -16739,292 +16739,292 @@ msgstr "`client.batch(options)`, ou `asyncPool.batch(options)`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`client.destroy(null)`, in a batch"
-msgstr ""
+msgstr "`client.destroy(null)`, em um lote"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The programs"
-msgstr ""
+msgstr "Os programas"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Only the port over HTTPS, at the top of this page, changes for most of them. The health checks of Spring Boot and ASP.NET Core, and the *Ready* of Kubernetes, now need a credential that the KMS takes: one that was up with a wrong password is not any more."
-msgstr ""
+msgstr "Para a maioria só muda a porta sobre HTTPS, no começo desta página. As verificações de saúde do Spring Boot e do ASP.NET Core, e o *Ready* do Kubernetes, precisam agora de uma credencial que o KMS aceite: um que estava em ordem com uma senha errada não está mais."
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Changelogs: [command line](1), [probe](2), [PKCS#11 module](3), [Kubernetes](4), [Terraform](5)."
-msgstr ""
+msgstr "Changelogs: [linha de comando](1), [sonda](2), [módulo PKCS#11](3), [Kubernetes](4), [Terraform](5)."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Upgrading from 1.5.0 to 1.5.1"
-msgstr ""
+msgstr "Atualizar da 1.5.0 para a 1.5.1"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "1.5.1 changes the OpenSSL that KMIPKit carries inside: 4.0.4 in place of 3.6.3, whose line has no support ([why this one](1)). No function changes, nor what a program has to write. **Update every package of KMIPKit that a program uses.**"
-msgstr ""
+msgstr "A 1.5.1 muda o OpenSSL que o KMIPKit leva dentro: 4.0.4 em lugar de 3.6.3, cuja linha não tem suporte ([por que este](1)). Nenhuma função muda, nem o que um programa tem que escrever. **Atualize todos os pacotes do KMIPKit que um programa usa.**"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "It is for who uses a package that [has OpenSSL inside](1): the Python wheels; the Terraform provider, the image for Kubernetes and the PKCS#11 module, but for its archives `-system-openssl`; on macOS and Windows, everything prebuilt; and on Linux the packages of Java, C# and Node.js where the system has no OpenSSL 3, or with `KMIPKIT_OPENSSL=bundled`. The rest uses the OpenSSL of the system, which has its own updates. `openssl_version()`, in the form of each language, says which one a program runs with ([configuration](2))."
-msgstr ""
+msgstr "É para quem usa um pacote que [tem o OpenSSL dentro](1): os wheels de Python; o provider do Terraform, a imagem para Kubernetes e o módulo PKCS#11, salvo seus pacotes compactados `-system-openssl`; no macOS e no Windows, tudo o que vem já compilado; e no Linux os pacotes de Java, C# e Node.js onde o sistema não tem o OpenSSL 3, ou com `KMIPKIT_OPENSSL=bundled`. O resto usa o OpenSSL do sistema, que tem suas próprias atualizações. `openssl_version()`, na forma de cada linguagem, diz com qual um programa é executado ([configuração](2))."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What it corrects"
-msgstr ""
+msgstr "O que corrige"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "A [listener](1) of the program, and a central server of crypto-agility, let in a client that comes back with a TLS ticket of its last connection, which was refused. They give no tickets now, so every connection makes a whole handshake. A program changes nothing."
-msgstr ""
+msgstr "Um [listener](1) do programa, e um servidor central de agilidade criptográfica, deixam entrar um cliente que volta com um ticket TLS de sua última conexão, o que era recusado. Agora não dão tickets, portanto cada conexão faz um handshake completo. Um programa não muda nada."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "**The fix is in the native libraries.** Who installs `kmipkit_c` or `kmipkit_agility_c` apart, as in C, C++ and Go, or chooses the file by hand in any language ([`KMIPKIT_LIBRARY` and its like](1)), takes 1.5.1 of them too. Those of 1.5.0 have the same ABI: they load, without the fix."
-msgstr ""
+msgstr "**A correção está nas bibliotecas nativas.** Quem instala à parte `kmipkit_c` ou `kmipkit_agility_c`, como em C, C++ e Go, ou escolhe o arquivo à mão em qualquer linguagem ([`KMIPKIT_LIBRARY` e similares](1)), instala também a 1.5.1 delas. As da 1.5.0 têm a mesma ABI: carregam, sem a correção."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What a connection offers"
-msgstr ""
+msgstr "O que uma conexão oferece"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The versions of TLS, the suites and the least strength that OpenSSL asks for are the same. A program that does not set `groups` nor `signature_algorithms` offers what it did, **and four things more**:"
-msgstr ""
+msgstr "As versões do TLS, os conjuntos e a força mínima que o OpenSSL pede são os mesmos. Um programa que não define `groups` nem `signature_algorithms` oferece o que oferecia, **e mais quatro coisas**:"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "More than with 3.6.3"
-msgstr ""
+msgstr "A mais que com o 3.6.3"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "`SecP256r1MLKEM768` and `curveSM2MLKEM768`, after `X25519MLKEM768`; and `curveSM2`, after P-521"
-msgstr ""
+msgstr "`SecP256r1MLKEM768` e `curveSM2MLKEM768`, depois de `X25519MLKEM768`; e `curveSM2`, depois de P-521"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "`sm2sig_sm3`, the last"
-msgstr ""
+msgstr "`sm2sig_sm3`, o último"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The keys it sends first are of the same two groups, `X25519MLKEM768` and `x25519`. A server that has one of the new groups and prefers it can choose it: then the TLS details of the client give another group than before. Those of SM2 have no name there yet, and are a number: `0x11ee` is `curveSM2MLKEM768`, and `0x0029` is `curveSM2`."
-msgstr ""
+msgstr "As chaves que envia primeiro são dos mesmos dois grupos, `X25519MLKEM768` e `x25519`. Um servidor que tem um dos grupos novos e o prefere pode escolhê-lo: então os detalhes do TLS do cliente dão um grupo diferente do de antes. Os de SM2 ainda não têm nome ali, e são um número: `0x11ee` é `curveSM2MLKEM768`, e `0x0029` é `curveSM2`."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "To offer the groups that 1.5.0 did, and the same first keys, set `groups` to this, which is what OpenSSL 3.6.3 had by default (`?` leaves a group out if the provider in use does not have it):"
-msgstr ""
+msgstr "Para oferecer os grupos que a 1.5.0 oferecia, e as mesmas primeiras chaves, defina `groups` com isto, que é o que o OpenSSL 3.6.3 tinha por padrão (`?` deixa de fora um grupo se o provider em uso não o tem):"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What is not there any more"
-msgstr ""
+msgstr "O que não está mais ali"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "What OpenSSL 4 took out was not offered by default, and a program meets it only if it asked for it:"
-msgstr ""
+msgstr "O que o OpenSSL 4 retirou não era oferecido por padrão, e um programa só o encontra se o pedia:"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "In 1.5.1, with OpenSSL inside"
-msgstr ""
+msgstr "Na 1.5.1, com o OpenSSL dentro"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "A list of `groups` that names an old curve of TLS: P-192, P-224, `secp256k1`, `sect283k1` and the others that [RFC 8422](1) took out"
-msgstr ""
+msgstr "Uma lista de `groups` que nomeia uma curva antiga do TLS: P-192, P-224, `secp256k1`, `sect283k1` e as outras que a [RFC 8422](1) retirou"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Refused before connecting, by its name: `the key exchange group \"secp256k1\" is not one this OpenSSL has`"
-msgstr ""
+msgstr "Recusada antes de conectar, por seu nome: `the key exchange group \"secp256k1\" is not one this OpenSSL has`"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Take it out of the list. If the KMS has no other, use a library that links [the system's OpenSSL](1), while it has them. With the FIPS provider of an OpenSSL 3 the groups are those of that provider, which has P-224 and some `sect` curves still."
-msgstr ""
+msgstr "Tire-a da lista. Se o KMS não tem outra, use uma biblioteca que seja linkada com [o OpenSSL do sistema](1), enquanto ele as tiver. Com o provider FIPS de um OpenSSL 3 os grupos são os desse provider, que ainda tem P-224 e algumas curvas `sect`."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "A private key of the client, in PEM, on an elliptic curve written with its parameters and that is none of the known ones"
-msgstr ""
+msgstr "Uma chave privada do cliente, em PEM, em uma curva elíptica escrita com seus parâmetros e que não é nenhuma das conhecidas"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "Make another key. One with the parameters of a known curve, such as P-256, is read as before."
-msgstr ""
+msgstr "Crie outra chave. Uma com os parâmetros de uma curva conhecida, como P-256, é lida como antes."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "SSLv3"
-msgstr ""
+msgstr "SSLv3"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "KMIPKit speaks TLS 1.2 and 1.3 only, and never had it"
-msgstr ""
+msgstr "O KMIPKit só fala TLS 1.2 e 1.3, e nunca o teve"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "**A configuration of OpenSSL with a line `engines = ...`** (the file that `OPENSSL_CONF` names). OpenSSL 4 has no engines: it stops at that line, says nothing, and does not read what comes after it in the same section. If the lines of the FIPS provider or `alg_section` come after, **they no longer count**, and the program goes on without them. Take the line out. Then ask **from inside the program**, with [`fips_state()`](1) in its language, whether the module is in use. The command `kmipkit fips-state` speaks of its own OpenSSL, which on Linux is that of the system, and not of the one inside a Python wheel."
-msgstr ""
+msgstr "**Uma configuração do OpenSSL com uma linha `engines = ...`** (o arquivo que `OPENSSL_CONF` nomeia). O OpenSSL 4 não tem engines: para nessa linha, não diz nada, e não lê o que vem depois dela na mesma seção. Se as linhas do provider FIPS ou `alg_section` vêm depois, **não contam mais**, e o programa continua sem elas. Retire a linha. Depois pergunte **de dentro do programa**, com [`fips_state()`](1) em sua linguagem, se o módulo está em uso. O comando `kmipkit fips-state` fala de seu próprio OpenSSL, que no Linux é o do sistema, e não do que está dentro de um wheel de Python."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The FIPS provider of an OpenSSL 3 works with the OpenSSL 4 inside, with the [same limits as before](1): it serves one OpenSSL in each process, a static program loads none, and the PKCS#11 module with OpenSSL inside reads no configuration."
-msgstr ""
+msgstr "O provider FIPS de um OpenSSL 3 funciona com o OpenSSL 4 de dentro, com os [mesmos limites de antes](1): serve a um OpenSSL em cada processo, um programa estático não carrega nenhum, e o módulo PKCS#11 com o OpenSSL dentro não lê nenhuma configuração."
 
 #: bindings/README.md
 msgid "Language bindings"
-msgstr ""
+msgstr "Bindings de linguagens"
 
 #: bindings/README.md
 msgid "KMIPKit in other languages. Each binding has every operation of KMIP with all its fields, and nearly everything else the Rust library has ([what it has not](1)), with its guide, its examples and its verification of a server."
-msgstr ""
+msgstr "O KMIPKit em outras linguagens. Cada binding tem todas as operações do KMIP com todos os seus campos, e quase todo o resto que a biblioteca Rust tem ([o que não tem](1)), com seu guia, seus exemplos e sua verificação de um servidor."
 
 #: bindings/README.md
 msgid "Verification"
-msgstr ""
+msgstr "Verificação"
 
 #: bindings/README.md
 msgid "The Foreign Function & Memory API: no JNI"
-msgstr ""
+msgstr "A Foreign Function & Memory API: sem JNI"
 
 #: bindings/README.md
 msgid "Java 22 or later"
-msgstr ""
+msgstr "Java 22 ou posterior"
 
 #: bindings/README.md
 msgid "Source-generated `[LibraryImport]` P/Invoke (NativeAOT compatible)"
-msgstr ""
+msgstr "P/Invoke `[LibraryImport]` gerado ao compilar (compatível com NativeAOT)"
 
 #: bindings/README.md
 msgid ".NET 8 or later"
-msgstr ""
+msgstr ".NET 8 ou posterior"
 
 #: bindings/README.md
 msgid "C++20 compiler, CMake 3.21+"
-msgstr ""
+msgstr "Compilador de C++20, CMake 3.21+"
 
 #: bindings/README.md
 msgid "`ctypes`: pure Python"
-msgstr ""
+msgstr "`ctypes`: Python puro"
 
 #: bindings/README.md
 msgid "Go 1.24 or later, a C compiler"
-msgstr ""
+msgstr "Go 1.24 ou posterior, um compilador C"
 
 #: bindings/README.md
 msgid "Node.js 22.13 or later"
-msgstr ""
+msgstr "Node.js 22.13 ou posterior"
 
 #: bindings/README.md
 msgid "C uses the C ABI directly ([docs/c-abi.md](1)), in [`crates/kmipkit-ffi`](2)."
-msgstr ""
+msgstr "C usa a ABI de C diretamente ([docs/c-abi.md](1)), em [`crates/kmipkit-ffi`](2)."
 
 #: bindings/README.md
 msgid "Next to each is its package of [crypto-agility](1), `<language>-agility/`, with its own version, changelog and tag (`java-agility-vX.Y.Z`...)."
-msgstr ""
+msgstr "Ao lado de cada um está seu pacote de [agilidade criptográfica](1), `<language>-agility/`, com sua própria versão, seu changelog e sua tag (`java-agility-vX.Y.Z`...)."
 
 #: bindings/README.md
 msgid "Over the Java and C# bindings, two integrations with frameworks: [`java-spring-boot/`](1), the Spring Boot starter ([docs/java/spring-boot.md](2)), and [`csharp-aspnetcore/`](3), `KmipKit.AspNetCore` ([docs/csharp/aspnetcore.md](4)). Over the Go binding, [`go-terraform/`](5), the Terraform provider ([docs/terraform.md](6))."
-msgstr ""
+msgstr "Sobre os bindings de Java e C#, duas integrações com frameworks: [`java-spring-boot/`](1), o starter do Spring Boot ([docs/java/spring-boot.md](2)), e [`csharp-aspnetcore/`](3), `KmipKit.AspNetCore` ([docs/csharp/aspnetcore.md](4)). Sobre o binding de Go, [`go-terraform/`](5), o provider do Terraform ([docs/terraform.md](6))."
 
 #: bindings/README.md
 msgid "What only Rust has"
-msgstr ""
+msgstr "O que só Rust tem"
 
 #: bindings/README.md
 msgid "[What each language has](1) says it, row by row, and what there is instead: some types, and details of errors and of a connection. C has little more than its bindings, which can do what the C library can."
-msgstr ""
+msgstr "[O que cada linguagem tem](1) o diz, linha a linha, e o que há em seu lugar: alguns tipos, e detalhes dos erros e de uma conexão. C tem pouco mais que seus bindings, que podem fazer o que a biblioteca C pode."
 
 #: bindings/README.md
 msgid "All six are built the same way ([decision 0020](1)):"
-msgstr ""
+msgstr "Os seis são feitos do mesmo modo ([decisão 0020](1)):"
 
 #: bindings/README.md
 msgid "**On the C ABI and nothing else.** A binding loads the native library `kmipkit_c` and calls it. None reads the Rust crate or reimplements any of it: what the ABI cannot do is added to the ABI, for all."
-msgstr ""
+msgstr "**Sobre a ABI de C e nada mais.** Um binding carrega a biblioteca nativa `kmipkit_c` e a chama. Nenhum lê o crate Rust nem reimplementa parte alguma dele: o que a ABI não pode fazer é acrescentado à ABI, para todos."
 
 #: bindings/README.md
 msgid "**No dependency** outside the language's standard library, and no glue code to compile except what cgo needs: the addon of Node.js comes built in its package ([supply chain](1))."
-msgstr ""
+msgstr "**Nenhuma dependência** fora da biblioteca padrão da linguagem, e nenhum código de ligação a compilar salvo o que o cgo precisa: o addon de Node.js vem compilado em seu pacote ([cadeia de suprimentos](1))."
 
 #: bindings/README.md
 msgid "**What KMIP defines is generated**: the request and the response of each operation, the structures inside them, the tags, the enumerations, the masks and the vendors' constants, by `cargo xtask java`, `csharp`, `cpp`, `python`, `go` and `node`, from the C headers and `spec/`. Nothing of KMIP is typed by hand in a binding."
-msgstr ""
+msgstr "**O que o KMIP define é gerado**: a requisição e a resposta de cada operação, as estruturas que há dentro, as tags, as enumerações, as máscaras e as constantes dos fabricantes, com `cargo xtask java`, `csharp`, `cpp`, `python`, `go` e `node`, a partir dos headers de C e de `spec/`. Nada do KMIP é digitado à mão em um binding."
 
 #: bindings/README.md
 msgid "**What is written by hand is a small runtime** in the idiom of the language: finding the library, clients and pools that close, errors as the language's own, the asynchronous pool as `CompletableFuture`, `Task<T>`, `std::future`, `asyncio`, channels and promises."
-msgstr ""
+msgstr "**O que se escreve à mão é um runtime pequeno** no idioma da linguagem: encontrar a biblioteca, clientes e pools que se fecham, os erros como os da própria linguagem, o pool assíncrono como `CompletableFuture`, `Task<T>`, `std::future`, `asyncio`, canais e promises."
 
 #: bindings/README.md
 msgid "**The names are Rust's**, in the case of each language: `validate_request`, `validateRequest`, `ValidateRequest`."
-msgstr ""
+msgstr "**Os nomes são os de Rust**, na forma de cada linguagem: `validate_request`, `validateRequest`, `ValidateRequest`."
 
 #: bindings/README.md
 msgid "**Values are copied out of C.** Native memory lives inside one call, and what held a secret is erased. Only what stays open (a connection, a pool, an envelope) is a handle, which the program closes; in Python and Node.js an `Item` is one too, freed when it is collected."
-msgstr ""
+msgstr "**Os valores são copiados para fora de C.** A memória nativa vive dentro de uma chamada, e o que continha um segredo é apagado. Só o que fica aberto (uma conexão, um pool, um envelope) é um handle, que o programa fecha; em Python e Node.js um `Item` também é, liberado quando o coletor o recolhe."
 
 #: bindings/README.md
 msgid "**One ABI, checked when the library is loaded.** Each binding is generated for one binary interface of `kmipkit_c` (`KMIP_ABI_VERSION`) and refuses a library of another, naming the file and both numbers. A binding works with the release of the library it was generated against, or a newer one of the same ABI ([releases](1))."
-msgstr ""
+msgstr "**Uma única ABI, verificada quando a biblioteca é carregada.** Cada binding é gerado para uma interface binária de `kmipkit_c` (`KMIP_ABI_VERSION`) e recusa uma biblioteca de outra, nomeando o arquivo e os dois números. Um binding funciona com a release da biblioteca contra a qual foi gerado, ou com uma mais nova da mesma ABI ([releases](1))."
 
 #: bindings/README.md
 msgid "Each has its own version, changelog and tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The latest release of each is 1.5.1 ([registries](1)):"
-msgstr ""
+msgstr "Cada um tem sua própria versão, seu changelog e sua tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), publicada pela CI. A última release de cada um é a 1.5.1 ([registros](1)):"
 
 #: bindings/README.md
 msgid "Published as"
-msgstr ""
+msgstr "Publicado como"
 
 #: bindings/README.md
 msgid "`io.github.kmipkit:kmipkit:1.5.1` on Maven Central"
-msgstr ""
+msgstr "`io.github.kmipkit:kmipkit:1.5.1` no Maven Central"
 
 #: bindings/README.md
 msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "Dentro do jar, para as mesmas cinco plataformas que os wheels de Python; nas demais, um pacote compactado da release de C [`v1.5.1`](1), ou compilada a partir do código-fonte"
 
 #: bindings/README.md
 msgid "`KmipKit` 1.5.1 on NuGet"
-msgstr ""
+msgstr "`KmipKit` 1.5.1 no NuGet"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "Dentro do pacote, para as mesmas cinco plataformas; nas demais, um pacote compactado da release de C [`v1.5.1`](1), ou compilada a partir do código-fonte"
 
 #: bindings/README.md
 msgid "`kmipkit-cpp-1.5.1.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.5.1`](1)"
-msgstr ""
+msgstr "`kmipkit-cpp-1.5.1.tar.gz`, o código-fonte para CMake e `pkg-config`, na release do GitHub [`v1.5.1`](1)"
 
 #: bindings/README.md
 msgid "An archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "Um pacote compactado da release de C [`v1.5.1`](1), ou compilada a partir do código-fonte"
 
 #: bindings/README.md
 msgid "`kmipkit` 1.5.1 on PyPI"
-msgstr ""
+msgstr "`kmipkit` 1.5.1 no PyPI"
 
 #: bindings/README.md
 msgid "Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source"
-msgstr ""
+msgstr "Dentro do wheel no Linux (x86-64, arm64), no macOS (arm64, x86-64) e no Windows (x86-64); nas demais o pip toma o sdist, e a biblioteca é compilada a partir do código-fonte"
 
 #: bindings/README.md
 msgid "An archive of the C release, or built from source, found with pkg-config"
-msgstr ""
+msgstr "Um pacote compactado da release de C, ou compilada a partir do código-fonte, encontrada com pkg-config"
 
 #: bindings/README.md
 msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.5.1.tgz`, is on the GitHub release [`v1.5.1`](3)"
-msgstr ""
+msgstr "[`kmipkit`](1) no npm, a partir da 1.3.0 ([instalação](2)); o mesmo arquivo, `kmipkit-1.5.1.tgz`, está na release do GitHub [`v1.5.1`](3)"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, built from source, with the addon"
-msgstr ""
+msgstr "Dentro do pacote, para as mesmas cinco plataformas; nas demais, compilada a partir do código-fonte, com o addon"
 
 #: bindings/README.md
 msgid "Each guide has the details: [Java](1), [C#](2), [C++](3), [Python](4), [Go](5), [Node.js](6)."
-msgstr ""
+msgstr "Cada guia tem os detalhes: [Java](1), [C#](2), [C++](3), [Python](4), [Go](5), [Node.js](6)."
 
 #: bindings/README.md
 msgid "To work on a binding, or to use a commit that is not released, each is used from this repository, with the native library built first:"
-msgstr ""
+msgstr "Para trabalhar em um binding, ou usar um commit que não está publicado, cada um é usado a partir deste repositório, com a biblioteca nativa compilada antes:"
 
 #: bindings/README.md
 msgid "That leaves `libkmipkit_c.so` (`.dylib` on macOS, `kmipkit_c.dll` on Windows) in `target/debug/`; add `--release` for `target/release/`. It needs Rust and OpenSSL ([docs/platforms.md](1)). How a binding finds the library, and how it is built and tested, is in its guide."
-msgstr ""
+msgstr "Isso deixa `libkmipkit_c.so` (`.dylib` no macOS, `kmipkit_c.dll` no Windows) em `target/debug/`; acrescente `--release` para `target/release/`. Precisa do Rust e do OpenSSL ([docs/platforms.md](1)). Como um binding encontra a biblioteca, e como é compilado e testado, está em seu guia."
 
 #: bindings/README.md
 msgid "Changing a binding"
-msgstr ""
+msgstr "Mudar um binding"
 
 #: bindings/README.md
 msgid "The generated files are never edited: change the generator in `crates/xtask` and run `cargo xtask generate`. `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check`, `go --check` and `node --check` fail when a generated file is not what its sources generate; CI runs them."
-msgstr ""
+msgstr "Os arquivos gerados nunca são editados: mude o gerador em `crates/xtask` e execute `cargo xtask generate`. `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check`, `go --check` e `node --check` falham quando um arquivo gerado não é o que suas fontes geram; a CI os executa."
 
 #: bindings/README.md
 msgid "`cargo xtask generate` takes an operation or a constant to every binding without writing a line. A new function of the ABI gets a wrapper in each runtime, with its test."
-msgstr ""
+msgstr "`cargo xtask generate` leva uma operação ou uma constante a todos os bindings sem escrever uma linha. Uma função nova da ABI recebe um invólucro em cada runtime, com seu teste."
 
 #: bindings/README.md
 msgid "The tests of every binding run against the same program, `kmipkit-test-server` ([docs/testing.md](1))."
-msgstr ""
+msgstr "Os testes de todos os bindings são executados contra o mesmo programa, `kmipkit-test-server` ([docs/testing.md](1))."
