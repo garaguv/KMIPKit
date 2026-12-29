@@ -35,6 +35,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.FutureTask;
 import java.util.stream.Stream;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
@@ -55,6 +56,7 @@ import org.springframework.cloud.autoconfigure.ConfigurationPropertiesRebinderAu
 import org.springframework.cloud.autoconfigure.RefreshAutoConfiguration;
 import org.springframework.cloud.context.refresh.ContextRefresher;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.MutablePropertySources;
 
@@ -379,6 +381,47 @@ class KmipSecretsTest {
         // Without a limit it goes through all of them.
         assertThat(failure("kmip@name=" + name, settings[0], "--kmipkit.exchange-timeout=-1s"))
             .contains("the KMS has no such object");
+    }
+
+    /** Nor is an answer taken that comes after the limit, though each comes before it. */
+    @Test
+    void theLastObjectOfANameIsLookedAtInTheTimeThatIsLeft() throws Exception {
+        String name = unique("late");
+        int port = TestServer.get().anyName(750);
+        try (Client client = client(port)) {
+            client.register(secretData(new byte[] {1})).name(unique("another")).send();
+            client.register(secretData("value".getBytes(StandardCharsets.UTF_8))).name(name).send();
+        }
+        assertThat(failure("kmip@name=" + name, "--kmipkit.port=" + port, "--kmipkit.exchange-timeout=1s")).contains(
+            "the KMS gave 2 objects for that name, and to look at them took longer than kmipkit.exchange-timeout");
+        try (var context = start(Application.class, mail("kmip@name=" + name), "--kmipkit.port=" + port,
+                "--kmipkit.exchange-timeout=10s")) {
+            assertThat(context.getBean(Mail.class).getPassword()).isEqualTo("value");
+        }
+    }
+
+    /** A first read that ends later, and is told that the KMS does not answer, does not take away the value of another. */
+    @Test
+    void aFirstReadThatFailsDoesNotTakeAValueAway() throws Exception {
+        String name = unique("raced");
+        int port = TestServer.get().anyName(750);
+        try (Client client = client(port)) {
+            client.register(secretData(new byte[] {1})).name(unique("another")).send();
+            client.register(secretData("value".getBytes(StandardCharsets.UTF_8))).name(name).send();
+        }
+        try (ConfigurableApplicationContext context = start(Application.class, "mail:\n  password: none\n",
+                "--kmipkit.port=" + port, "--kmipkit.exchange-timeout=10s")) {
+            ConfigurableEnvironment environment = context.getEnvironment();
+            String asked = "${kmip-optional@name=" + name + ":none}";
+            FutureTask<String> first = new FutureTask<>(() -> environment.resolvePlaceholders(asked));
+            Thread.ofPlatform().start(first);
+            Thread.sleep(900);
+            environment.getPropertySources().addFirst(new MapPropertySource("less", Map.of("kmipkit.exchange-timeout", "1s")));
+            // The value, unless this one ended before the other.
+            assertThat(environment.resolvePlaceholders(asked)).isIn("value", "none");
+            assertThat(first.get()).isEqualTo("value");
+            assertThat(environment.resolvePlaceholders(asked)).isEqualTo("value");
+        }
     }
 
     /** Spring asks this source for every property that no other has. */

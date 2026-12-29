@@ -36,6 +36,7 @@ import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.FutureTask;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import org.hibernate.annotations.Immutable;
@@ -344,6 +345,32 @@ class FieldEncryptionTest {
                 KmipFieldEncryption.forget(envelope, pool);
             }
         });
+    }
+
+    /** What is forgotten while a thread waits to open an index gives it none that nobody would close. */
+    @Test
+    void anIndexOfWhatIsForgottenIsNotGiven() {
+        String[] key = new String[1];
+        runner().run(context -> key[0] = KmipKitAutoConfigurationTest.aesKey(context.getBean(Pool.class)));
+        runner().withPropertyValues("kmipkit.pool.size=1").run(spring -> {
+            Pool pool = spring.getBean(Pool.class);
+            Envelope envelope = new Envelope(key[0]);
+            FutureTask<BlindIndex> index = new FutureTask<>(() -> KmipFieldEncryption.index("customers.forgotten"));
+            try (Client client = pool.get()) {
+                KmipFieldEncryption.use(envelope, pool, List.of(BlindIndex.newKey(envelope, client)));
+                Thread waiting = Thread.ofPlatform().start(index);
+                while (waiting.isAlive() && !isAtThePool(waiting)) {
+                    Thread.sleep(10);
+                }
+                KmipFieldEncryption.forget(envelope, pool);
+            }
+            assertThatThrownBy(index::get).hasCauseInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("no envelope for the encrypted columns");
+        });
+    }
+
+    private static boolean isAtThePool(Thread waiting) {
+        return Stream.of(waiting.getStackTrace()).anyMatch(frame -> frame.getClassName().equals(Pool.class.getName()));
     }
 
     @Test
