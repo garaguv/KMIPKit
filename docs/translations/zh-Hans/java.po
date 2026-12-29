@@ -4371,87 +4371,87 @@ msgstr "该 jar 所不认识的、更新的本机库的事件。"
 
 #: docs/java/diagnostics.md
 msgid "`text()` says what."
-msgstr ""
+msgstr "`text()` 说明是什么。"
 
 #: docs/java/diagnostics.md
 msgid "**No logging framework.** A trace writes nothing anywhere by itself: send `event.text()` to `System.Logger`, SLF4J, Log4j or `java.util.logging` from the function; the binding depends on none of them. The library's own lines, for all its clients, are [its logs](1)."
-msgstr ""
+msgstr "**不使用日志框架。** 跟踪自身不会在任何地方写入任何内容：请在该函数中把 `event.text()` 发送到 `System.Logger`、SLF4J、Log4j 或 `java.util.logging`；绑定不依赖其中任何一个。库自己的各行涵盖它的所有客户端，即[它的日志](1)。"
 
 #: docs/java/diagnostics.md
 msgid "**Where it runs.** On the thread that called the client, inside the call. The clients of a `Pool` each call it, perhaps at the same time. The trace of an `AsyncPool` runs on the library's own thread, which every answer of the pool waits for: keep it quick ([which thread](1))."
-msgstr ""
+msgstr "**它在哪里运行。** 在调用客户端的线程上，处于该调用内部。`Pool` 的每个客户端都会调用它，可能同时调用。`AsyncPool` 的跟踪在库自己的线程上运行，连接池的每个响应都要等待该线程：请使它保持快速（[在哪个线程上](1)）。"
 
 #: docs/java/diagnostics.md
 msgid "**What it may do.** It cannot use the client it traces (the trace of an `AsyncPool` may change the pool, not wait for it or close it); what it throws is dropped and the request goes on ([safety](1))."
-msgstr ""
+msgstr "**它可以做什么。** 它不能使用所跟踪的客户端（`AsyncPool` 的跟踪可以更改连接池，但不能等待它或关闭它）；它所抛出的内容会丢弃，请求会继续（[安全](1)）。"
 
 #: docs/java/diagnostics.md
 msgid "**Changing it.** `client.setTrace(function)` replaces it on a client that is connected, and `client.setTrace(null)` removes it. On a client lent by a `Pool` that lasts until the client is given back. `setTrace` of an `AsyncPool` does it for the requests sent from then on; those sent before may still call the old function until they are answered."
-msgstr ""
+msgstr "**更改它。** `client.setTrace(function)` 在已连接的客户端上替换它，`client.setTrace(null)` 将其移除。在 `Pool` 借出的客户端上，这持续到归还该客户端。`AsyncPool` 的 `setTrace` 对从那时起发送的请求有效；之前发送的请求在得到响应之前仍可能调用旧的函数。"
 
 #: docs/java/diagnostics.md
 msgid "`Diagnostics.java` always traces, to standard error; the other examples trace when `KMIP_TRACE` is set to anything (`Common.java`)."
-msgstr ""
+msgstr "`Diagnostics.java` 始终进行跟踪，写到标准错误；其他示例在 `KMIP_TRACE` 设为任意值时进行跟踪（`Common.java`）。"
 
 #: docs/java/diagnostics.md
 msgid "**Without touching the program**, the environment variable `KMIPKIT_LOG` turns them on, to the standard error, or to the file `KMIPKIT_LOG_FILE` names (appended to, and readable by its owner only). The system property `kmipkit.log` does the same for one JVM, always to the standard error: it wins over both variables."
-msgstr ""
+msgstr "**不改动程序**时，环境变量 `KMIPKIT_LOG` 将其开启，写到标准错误，或写到 `KMIPKIT_LOG_FILE` 所指明的文件（以追加方式写入，只有其所有者可以读取）。系统属性 `kmipkit.log` 对单个 JVM 起同样的作用，始终写到标准错误：它优先于这两个变量。"
 
 #: docs/java/diagnostics.md
 msgid "**From the program**, `Kmip.enableLogging` gives each line to the Java platform's own logging, `System.Logger`, and the configuration of what is behind it (`java.util.logging`, or Log4j or SLF4J with their bridge) says where it goes:"
-msgstr ""
+msgstr "**在程序中**，`Kmip.enableLogging` 把每一行交给 Java 平台自己的日志功能 `System.Logger`，由其背后的实现（`java.util.logging`，或带有桥接的 Log4j 或 SLF4J）的配置说明写到哪里："
 
 #: docs/java/diagnostics.md
 msgid "(as the environment variable writes them; a `System.Logger` gives each its own date and format.)"
-msgstr ""
+msgstr "（这是使用环境变量时的写法；`System.Logger` 会为每一行加上自己的日期和格式。）"
 
 #: docs/java/diagnostics.md
 msgid "**Two levels.** The one given to `enableLogging` is what the library writes; the logger has one of its own, which the line must pass too. With `java.util.logging`, the default, that is `INFO` unless its configuration says otherwise, for the logger and for its handler (`io.github.kmipkit.level = FINE` and `java.util.logging.ConsoleHandler.level = FINE` in its file)."
-msgstr ""
+msgstr "**两个级别。** 交给 `enableLogging` 的级别决定库写出什么；日志记录器还有自己的级别，每一行也必须通过它。使用默认的 `java.util.logging` 时，除非其配置另行指定，日志记录器及其处理器的级别都是 `INFO`（在其文件中为 `io.github.kmipkit.level = FINE` 和 `java.util.logging.ConsoleHandler.level = FINE`）。"
 
 #: docs/java/diagnostics.md
 msgid "Each part of the library has its logger: `io.github.kmipkit.client`, `.transport`, `.pool`, `.profiles`, `.listener` and `.ffi`, all under `io.github.kmipkit`."
-msgstr ""
+msgstr "库的每个部分都有自己的日志记录器：`io.github.kmipkit.client`、`.transport`、`.pool`、`.profiles`、`.listener` 和 `.ffi`，都在 `io.github.kmipkit` 之下。"
 
 #: docs/java/diagnostics.md
 msgid "`Kmip.disableLogging()` turns the logs off: when it returns, no line is being given to a logger. `Kmip.loggingLevel()` is the level in force (`OFF` if they are off). The end of the JVM turns them off too, waiting at most two seconds for the lines being written; turning them on after that (a shutdown hook, another thread) does nothing."
-msgstr ""
+msgstr "`Kmip.disableLogging()` 关闭日志：在它返回时，没有任何一行正在交给日志记录器。`Kmip.loggingLevel()` 是当前有效的级别（关闭时为 `OFF`）。JVM 结束时也会将其关闭，最多用两秒等待正在写出的行；在此之后开启日志（关闭钩子、另一个线程）没有作用。"
 
 #: docs/java/diagnostics.md
 msgid "What the program sets wins over the property, and the property over `KMIPKIT_LOG`. A value that is not a level leaves the logs off, and one line on the standard error says so. The property is read once, when the native library is loaded, and the variables when it is first used: not at all if the property is there or `enableLogging` comes first."
-msgstr ""
+msgstr "程序所设置的内容优先于该属性，该属性优先于 `KMIPKIT_LOG`。如果值不是级别，日志保持关闭，并在标准错误上用一行说明这一点。该属性在加载本机库时读取一次，各变量在首次使用库时读取：如果有该属性，或先调用了 `enableLogging`，则完全不读取变量。"
 
 #: docs/java/diagnostics.md
 msgid "The logger is called inside the call the line is about, on its thread or on the library's, so a handler must not use the binding. Only `enableLogging` and `disableLogging` may be called there; the lines of other threads are then not waited for. Anywhere else they wait for them, so do not call them holding a lock the handler needs. `AsyncPool.close()` throws `IllegalStateException` there if the line is on the thread of an `AsyncPool`, for which it would wait. What a handler throws is dropped."
-msgstr ""
+msgstr "日志记录器在该行所涉及的调用内部被调用，位于该调用的线程或库的线程上，因此处理器不得使用绑定。在那里只能调用 `enableLogging` 和 `disableLogging`；这时不会等待其他线程的行。在其他任何地方，它们都会等待这些行，因此请不要在持有处理器所需的锁时调用它们。如果该行位于某个 `AsyncPool` 的线程上，在那里调用 `AsyncPool.close()` 会抛出 `IllegalStateException`，因为它会等待该线程。处理器所抛出的内容会丢弃。"
 
 #: docs/java/diagnostics.md
 msgid "Every response, and `BatchResults`, keeps the message it was read from, byte for byte, in the one of the three that is the connection's encoding; the other two are null. Unlike the trace, it has everything in it, the key of a *Get* included, and Java cannot erase it: it lives until the response is collected ([secrets](1)). Do not log it."
-msgstr ""
+msgstr "每个响应以及 `BatchResults` 都会保留读取时所依据的消息，逐字节相同，放在三者中与连接编码相应的那个里；另外两个为 null。与跟踪不同，其中含有一切，包括 *Get* 的密钥，而 Java 无法擦除它：它会一直存在到响应被回收（[机密信息](1)）。不要将其记入日志。"
 
 #: docs/java/diagnostics.md
 msgid "To read such a message, `Item.decode(Encoding.TTLV, bytes)` turns it into an item, and `item.describe()` gives the same text as the trace, secrets hidden. For a response the library refuses to read, the trace has already shown it: a message is traced before it is interpreted, as long as it is KMIP in its encoding. JSON or XML that is not KMIP (`the server's answer is not KMIP in JSON: ...`) gives no response event: the error says where and what was found, and over TTLV the same request may be read ([diagnostics](1)). `client.sendRaw` (and `AsyncPool.sendRaw`) returns the payload unread, every attribute in it ([requests](2))."
-msgstr ""
+msgstr "要读取这样的消息，`Item.decode(Encoding.TTLV, bytes)` 将其转换为条目，`item.describe()` 给出与跟踪相同的文本，隐藏机密信息。对于库拒绝读取的响应，跟踪已经显示过它：只要消息是其编码中的 KMIP，就会在解释之前跟踪它。不是 KMIP 的 JSON 或 XML（`the server's answer is not KMIP in JSON: ...`）没有响应事件：错误会说明位置以及发现了什么，而使用 TTLV 时可能可以读取同一个请求的响应（[诊断](1)）。`client.sendRaw`（以及 `AsyncPool.sendRaw`）返回未经读取的载荷，其中含有每个属性（[请求](2)）。"
 
 #: docs/java/diagnostics.md
 msgid "An answer that arrived whole and cannot be read, TTLV that is not valid or JSON or XML that is not KMIP, has no response to take it from, no trace event and no raw send that reads it. To see it, the client keeps its start in the exception, when told to:"
-msgstr ""
+msgstr "对于完整到达而无法读取的响应，即无效的 TTLV 或不是 KMIP 的 JSON 或 XML，没有可以从中取得它的响应，没有跟踪事件，也没有能够读取它的原始发送。要查看它，请要求客户端在异常中保留其开头："
 
 #: docs/java/diagnostics.md
 msgid "with `options.keepUnreadAnswer(4096)` when the client is made, or `new Call().keepUnreadAnswer(4096)` for one request ([settings](1)). `answer.text()` ends with a line `[truncated: 4096 of 15000 bytes kept]` when only the start was kept; `answer.bytes()` is that start as it arrived, and `answer.length()` the length of the whole answer ([exceptions](2))."
-msgstr ""
+msgstr "在创建客户端时使用 `options.keepUnreadAnswer(4096)`，或对单个请求使用 `new Call().keepUnreadAnswer(4096)`（[设置](1)）。如果只保留了开头，`answer.text()` 以一行 `[truncated: 4096 of 15000 bytes kept]` 结尾；`answer.bytes()` 是到达时的该开头，`answer.length()` 是整个响应的长度（[异常](2)）。"
 
 #: docs/java/diagnostics.md
 msgid "It is off by default because the answer can hold secrets, a key or a password, and nothing hides them in it as the trace does: the message, the hint and `toString()` of the exception never show it, and what the program prints from it is the program's. Turn it on while diagnosing a server, not in production; do not log `text()`, and `answer.erase()` when done ([secrets](1))."
-msgstr ""
+msgstr "它默认关闭，因为响应可能含有机密信息，即密钥或密码，并且没有任何内容会像跟踪那样在其中隐藏它们：异常的消息、提示和 `toString()` 绝不会显示它，而程序从中输出什么由程序负责。请在诊断服务器时开启，不要在生产环境中开启；不要把 `text()` 记入日志，使用完后调用 `answer.erase()`（[机密信息](1)）。"
 
 #: docs/java/diagnostics.md
 msgid "Three things need no connection at all:"
-msgstr ""
+msgstr "有三项内容完全不需要连接："
 
 #: docs/java/diagnostics.md
 msgid "`Kmip.libraryVersion()` is the first thing to print in a start-up log line or a bug report: it says which native library the JVM loaded, and `Kmip.abiVersion()` its binary interface (`2`) ([troubleshooting](1)). `Kmip.libraryPath()`, from 1.3.0 on, is the file it was loaded from: the copy of the jar's own, or the one the program names. For a library that Java or the system found it is only the name, since they do not say where it was. `Kmip.openSslVersion()` (from 1.1.0 on) says which OpenSSL that library runs with, the system's or its own, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](2))."
-msgstr ""
+msgstr "`Kmip.libraryVersion()` 是启动日志或缺陷报告中首先应输出的内容：它说明 JVM 加载了哪个本机库，`Kmip.abiVersion()` 说明其二进制接口（`2`）（[故障排查](1)）。`Kmip.libraryPath()`（自 1.3.0 起）是加载它的文件：jar 自己的库的副本，或程序所指明的文件。对于由 Java 或系统找到的库，它只是名称，因为两者都不说明库在哪里。`Kmip.openSslVersion()`（自 1.1.0 起）说明该库运行时使用哪个 OpenSSL，系统的或自带的，用于得知 OpenSSL 的某个安全公告是否涉及该程序（[OpenSSL](2)）。"
 
 #: docs/java/diagnostics.md
 msgid "From 1.5.0 on, `Kmip.fipsState()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
@@ -4459,51 +4459,51 @@ msgstr "自 1.5.0 起，`Kmip.fipsState()` 可以询问库运行时所用的 Ope
 
 #: docs/java/telemetry.md
 msgid "Metrics and traces in Java"
-msgstr ""
+msgstr "Java 中的指标和跟踪"
 
 #: docs/java/telemetry.md
 msgid "Every client gives its trace function ([diagnostics](1)) an event of kind `EventKind.CALL` when a call ends, and a pool one of kind `EventKind.POOL_WAITED` when a call waited for a connection. A `CALL` has `operation()` (`Create`, `Get`; `Batch`; `Message` for one already encoded), `durationMicros()`, `errorKind()` (null when it succeeded) and `resultReason()` (the server's *Result Reason*, or null); a `POOL_WAITED` has `durationMicros()`. `Pool.inUse()` and `AsyncPool.inUse()` say how many connections are lent, next to `idle()` and `size()`."
-msgstr ""
+msgstr "每个客户端在调用结束时，向其跟踪函数（[诊断](1)）给出类别为 `EventKind.CALL` 的事件；连接池在调用等待过连接时，给出类别为 `EventKind.POOL_WAITED` 的事件。`CALL` 含有 `operation()`（`Create`、`Get`；`Batch`；对于已编码的消息为 `Message`）、`durationMicros()`、`errorKind()`（成功时为 null）和 `resultReason()`（服务器的 *Result Reason*，或 null）；`POOL_WAITED` 含有 `durationMicros()`。`Pool.inUse()` 和 `AsyncPool.inUse()` 说明借出了多少个连接，此外还有 `idle()` 和 `size()`。"
 
 #: docs/java/telemetry.md
 msgid "`io.github.kmipkit.telemetry.Telemetry` turns those events into OpenTelemetry metrics and spans. It uses `io.opentelemetry:opentelemetry-api`, 1.32 or later, an optional dependency of the jar: a program that uses the class adds it (the Java agent and the SDK bring it), one that does not gets nothing."
-msgstr ""
+msgstr "`io.github.kmipkit.telemetry.Telemetry` 把这些事件转换为 OpenTelemetry 的指标和 span。它使用 `io.opentelemetry:opentelemetry-api` 1.32 或更高版本，是 jar 的可选依赖项：使用该类的程序要加入它（Java agent 和 SDK 会带来它），不使用的程序不会得到任何额外内容。"
 
 #: docs/java/telemetry.md
 msgid "With the BOM of OpenTelemetry or of Spring Boot, which gives the version, leave `<version>` out."
-msgstr ""
+msgstr "使用 OpenTelemetry 或 Spring Boot 的 BOM 时，由它给出版本，请省略 `<version>`。"
 
 #: docs/java/telemetry.md
 msgid "`new Telemetry(openTelemetry)`, or `Telemetry.global()` for `GlobalOpenTelemetry` (what the Java agent installs). Its meter and its tracer are named `kmipkit`, with the version of the library."
-msgstr ""
+msgstr "`new Telemetry(openTelemetry)`，或用于 `GlobalOpenTelemetry`（即 Java agent 所安装的）的 `Telemetry.global()`。它的 meter 和 tracer 名为 `kmipkit`，带有库的版本。"
 
 #: docs/java/telemetry.md
 msgid "It is a `Consumer<Event>`: give it as the trace, `options.trace(telemetry)`. To log the trace as well, call `telemetry.accept(event)` from your own function."
-msgstr ""
+msgstr "它是一个 `Consumer<Event>`：请将其作为跟踪给出，即 `options.trace(telemetry)`。如果还要把跟踪记入日志，请在你自己的函数中调用 `telemetry.accept(event)`。"
 
 #: docs/java/telemetry.md
 msgid "`observePool(name, pool)` and `observeAsyncPool(name, pool)` report the connections of a pool while it is open; closing what they return stops them."
-msgstr ""
+msgstr "`observePool(name, pool)` 和 `observeAsyncPool(name, pool)` 在连接池打开期间报告其连接；关闭它们所返回的内容会停止报告。"
 
 #: docs/java/telemetry.md
 msgid "The span of a call has as its parent the span that was current where the call was made. A `Client`, also one of a `Pool`, calls its trace in the thread of the call, where that span still is current."
-msgstr ""
+msgstr "调用的 span 以进行调用之处的当前 span 作为其父 span。`Client`，包括 `Pool` 的客户端，在该调用的线程中调用其跟踪，那时该 span 仍是当前 span。"
 
 #: docs/java/telemetry.md
 msgid "An `AsyncPool` calls its trace in a thread of the library. From 1.4.0 on, `Telemetry` gives it the OpenTelemetry `Context` that was current when the request was made: it is taken in the thread that calls `pool.get(...)` or `batch.sendAsync()`, kept until the request is answered, and current while its trace runs and while its future completes. So a request made in a `thenCompose` of another has the same parent. A request that is cancelled is measured too, with `error.type` `CANCELLED`."
-msgstr ""
+msgstr "`AsyncPool` 在库的线程中调用其跟踪。自 1.4.0 起，`Telemetry` 向它给出发出请求时的当前 OpenTelemetry `Context`：它在调用 `pool.get(...)` 或 `batch.sendAsync()` 的线程中取得，保留到请求得到响应，并在其跟踪运行期间以及其 future 完成期间作为当前上下文。因此，在另一个请求的 `thenCompose` 中发出的请求具有相同的父 span。已取消的请求也会计量，其 `error.type` 为 `CANCELLED`。"
 
 #: docs/java/telemetry.md
 msgid "A trace of your own that calls `telemetry.accept(event)` hides this from the pool. For an `AsyncPool`, give `options.trace` what `telemetry.andThen(event -> log(event))` returns: it keeps the context, and `log` runs in it too. For something else than OpenTelemetry (the MDC of a log, for one), a trace that also implements `TraceContext` says what is kept of the thread that makes a request, and puts it back."
-msgstr ""
+msgstr "你自己的、调用 `telemetry.accept(event)` 的跟踪，会使连接池看不到这一点。对于 `AsyncPool`，请把 `telemetry.andThen(event -> log(event))` 所返回的内容交给 `options.trace`：它会保留上下文，`log` 也在其中运行。对于 OpenTelemetry 之外的内容（例如日志的 MDC），同时实现 `TraceContext` 的跟踪会说明要保留发出请求的线程的哪些内容，并将其恢复。"
 
 #: docs/java/telemetry.md
 msgid "With the [Spring Boot starter](1) and `kmipkit.telemetry: true`, nothing is written in code: when `opentelemetry-api` is on the class path, the starter makes a `Telemetry` with the application's `OpenTelemetry` bean, or with the global one if there is none, sets it as the trace of the options, and observes the pool as `kmipkit`. The metrics need a meter provider in that `OpenTelemetry`, and the spans a tracer provider. It is off by default, because each call then also makes the events of the trace. A `KmipKitOptionsCustomizer` that sets a trace of its own replaces it: call the bean's `telemetry.accept(event)` from it to keep both."
-msgstr ""
+msgstr "使用 [Spring Boot starter](1) 和 `kmipkit.telemetry: true` 时，不需要在代码中编写任何内容：当 `opentelemetry-api` 位于类路径上时，starter 用应用程序的 `OpenTelemetry` bean（没有时用全局的）创建 `Telemetry`，将其设为选项的跟踪，并以 `kmipkit` 为名称观察连接池。指标需要该 `OpenTelemetry` 中有 meter provider，span 需要 tracer provider。它默认关闭，因为开启后每个调用还会产生跟踪的各事件。设置了自己跟踪的 `KmipKitOptionsCustomizer` 会替换它：要保留两者，请在其中调用该 bean 的 `telemetry.accept(event)`。"
 
 #: docs/java/post-quantum.md
 msgid "Post-quantum keys in Java"
-msgstr ""
+msgstr "Java 中的后量子密钥"
 
 #: docs/java/post-quantum.md
 msgid "The algorithm fixes the sizes, so the request has no length and `client.createKeyPair(algorithm, length)` is not used:"
@@ -4515,27 +4515,27 @@ msgstr "[`PostQuantumExample.java`](1) 完成全部内容，直到由一方加�
 
 #: docs/java/jwt.md
 msgid "Signing JSON Web Tokens in Java"
-msgstr ""
+msgstr "在 Java 中为 JSON Web Token 签名"
 
 #: docs/java/jwt.md
 msgid "An RSA key signs with RS256; for another algorithm of RSA, say which: `JwsKey.read(client, id, \"PS256\")`. An Ed25519 or Ed448 key says `EdDSA`, or its own name if you ask for it: `\"Ed25519\"`. A `JwsKey` has nothing to close, and many threads use one at once, each with a client of the [pool](1)."
-msgstr ""
+msgstr "RSA 密钥用 RS256 签名；要使用 RSA 的另一种算法，请指明：`JwsKey.read(client, id, \"PS256\")`。Ed25519 或 Ed448 密钥使用 `EdDSA`，或在你要求时使用它自己的名称：`\"Ed25519\"`。`JwsKey` 没有需要关闭的内容，多个线程可以同时使用同一个，各使用[连接池](1)的一个客户端。"
 
 #: docs/java/jwt.md
 msgid "With Nimbus JOSE + JWT"
-msgstr ""
+msgstr "使用 Nimbus JOSE + JWT"
 
 #: docs/java/jwt.md
 msgid "Nimbus takes any signer that implements its interface `JWSSigner`, whose `sign` is one line over `JwsKey.sign`: the class `KmsSigner` of [`JwtExample.java`](1), to copy. Then a `SignedJWT` is signed as always, `token.sign(signer)`. Anything built on Nimbus takes it too. KMIPKit does not depend on Nimbus."
-msgstr ""
+msgstr "Nimbus 接受任何实现其接口 `JWSSigner` 的签名器，它的 `sign` 只是基于 `JwsKey.sign` 的一行：即 [`JwtExample.java`](1) 的类 `KmsSigner`，可供复制。这样 `SignedJWT` 照常签名，即 `token.sign(signer)`。基于 Nimbus 构建的任何内容也接受它。KMIPKit 不依赖 Nimbus。"
 
 #: docs/java/jwt.md
 msgid "`current.jwk()` is the JSON of one key, with its `kid`, its `alg` and `\"use\":\"sig\"`. With Spring Boot, [the address is a few lines](1)."
-msgstr ""
+msgstr "`current.jwk()` 是一个密钥的 JSON，含有其 `kid`、`alg` 和 `\"use\":\"sig\"`。使用 Spring Boot 时，[该地址只需几行](1)。"
 
 #: docs/java/jwt.md
 msgid "From `read`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `sign`: OpenSSL could not check the signature here, and it is not given"
-msgstr ""
+msgstr "来自 `read`：它不是公钥，JOSE 没有适用于它的算法，它不属于所要求的算法，或它是不足 2048 位的 RSA 密钥。来自 `sign`：OpenSSL 无法在此处检查签名，因此不会给出签名"
 
 #: docs/java/jwt.md
 msgid "From `sign`: the signature is not right for the public key. The private key is of another pair, or the server signs in another way"
@@ -4543,107 +4543,107 @@ msgstr "来自 `sign`：签名与公钥不符。私钥属于另一个密钥对�
 
 #: docs/java/jwt.md
 msgid "[`JwtExample.java`](1) signs with Nimbus, verifies with it and changes the key. It needs `com.nimbusds:nimbus-jose-jwt` on the class path; how to run it is in the [README of the examples](2)."
-msgstr ""
+msgstr "[`JwtExample.java`](1) 用 Nimbus 签名，用它验证，并更换密钥。它需要类路径上有 `com.nimbusds:nimbus-jose-jwt`；如何运行它见[示例的 README](2)。"
 
 #: docs/java/platform-keys.md
 msgid "A key of the KMS as a PrivateKey, in Java"
-msgstr ""
+msgstr "在 Java 中把 KMS 的密钥作为 PrivateKey 使用"
 
 #: docs/java/platform-keys.md
 msgid "The key and the provider"
-msgstr ""
+msgstr "密钥和 provider"
 
 #: docs/java/platform-keys.md
 msgid "A `KmipKey` is a pair of the KMS. Its `privateKey()` is a `java.security.PrivateKey` without material (`getEncoded()` is `null`), and `KmipProvider` is the provider of the JCA that signs, and decrypts, with it. `privateKeyId()` is the `Id` of the private key, and `publicKey()` the `java.security.PublicKey` of the pair. Register the provider once:"
-msgstr ""
+msgstr "`KmipKey` 是 KMS 的一个密钥对。它的 `privateKey()` 是不含密钥材料的 `java.security.PrivateKey`（`getEncoded()` 为 `null`），`KmipProvider` 则是用它进行签名和解密的 JCA provider。`privateKeyId()` 是私钥的 `Id`，`publicKey()` 是该密钥对的 `java.security.PublicKey`。请注册该 provider 一次："
 
 #: docs/java/platform-keys.md
 msgid "`addProvider` puts it last, which is its place: Java gives each key to the first provider that takes it, and those of the JDK do not take this one. It takes no other key, so nothing else changes in the program. Its name is `KMIPKit`. It does not verify: use the public key with the provider of the JDK."
-msgstr ""
+msgstr "`addProvider` 将其放在最后，这正是它的位置：Java 把每个密钥交给第一个接受它的 provider，而 JDK 的各 provider 不接受这种密钥。它不接受其他任何密钥，因此程序中的其他内容都不会改变。它的名称为 `KMIPKit`。它不进行验证：请用 JDK 的 provider 使用公钥来验证。"
 
 #: docs/java/platform-keys.md
 msgid "RSA"
-msgstr ""
+msgstr "RSA"
 
 #: docs/java/platform-keys.md
 msgid "`RSASSA-PSS`, with a `PSSParameterSpec` whose salt is as long as the hash and whose mask uses the same hash"
-msgstr ""
+msgstr "`RSASSA-PSS`，使用 `PSSParameterSpec`，其盐值与哈希长度相同，其掩码使用同样的哈希"
 
 #: docs/java/platform-keys.md
 msgid "`SHA256withRSAandMGF1` and those of 384 and 512, as Bouncy Castle calls PSS"
-msgstr ""
+msgstr "`SHA256withRSAandMGF1` 以及 384 和 512 的相应名称，即 Bouncy Castle 对 PSS 的称呼"
 
 #: docs/java/platform-keys.md
 msgid "`SHA256withECDSA`, `SHA384withECDSA`, `SHA512withECDSA`; with `inP1363Format` after the name, R and S instead of DER"
-msgstr ""
+msgstr "`SHA256withECDSA`、`SHA384withECDSA`、`SHA512withECDSA`；名称后加 `inP1363Format` 时，给出 R 和 S 而不是 DER"
 
 #: docs/java/platform-keys.md
 msgid "EC"
-msgstr ""
+msgstr "EC"
 
 #: docs/java/platform-keys.md
 msgid "`NONEwithECDSA`, `NONEwithECDSAinP1363Format`: of a digest"
-msgstr ""
+msgstr "`NONEwithECDSA`、`NONEwithECDSAinP1363Format`：针对摘要"
 
 #: docs/java/platform-keys.md
 msgid "`NONEwithRSA`: of a `DigestInfo`"
-msgstr ""
+msgstr "`NONEwithRSA`：针对 `DigestInfo`"
 
 #: docs/java/platform-keys.md
 msgid "`NONEwithRSAandMGF1`, with a `PSSParameterSpec`: of a digest"
-msgstr ""
+msgstr "`NONEwithRSAandMGF1`，使用 `PSSParameterSpec`：针对摘要"
 
 #: docs/java/platform-keys.md
 msgid "**The `NONEwith...` are for who has only the digest**, of SHA-256, SHA-384 or SHA-512. The length of the digest says which one to `NONEwithECDSA`. `NONEwithRSA` takes what PKCS#1 pads, as that of the JDK: the `DigestInfo`, which is the digest with the name of its hash. When you can choose, use the others: the KMS hashes the message, and [some servers](1) do not sign a digest well. A message of more than 1 MiB is hashed in the program and sent as a digest too."
-msgstr ""
+msgstr "**`NONEwith...` 用于只有摘要的情况**，即 SHA-256、SHA-384 或 SHA-512 的摘要。对于 `NONEwithECDSA`，由摘要的长度说明是哪一种。`NONEwithRSA` 与 JDK 的相同，接受 PKCS#1 所填充的内容：即 `DigestInfo`，它是带有哈希名称的摘要。可以选择时，请使用其他名称：由 KMS 对消息进行哈希，而[有些服务器](1)不能很好地为摘要签名。大于 1 MiB 的消息也会在程序中进行哈希，并以摘要形式发送。"
 
 #: docs/java/platform-keys.md
 msgid "With `RSASSA-PSS` and `NONEwithRSAandMGF1`, call `initSign` before `setParameter`: until it has a key, Java does not know which provider it is for."
-msgstr ""
+msgstr "使用 `RSASSA-PSS` 和 `NONEwithRSAandMGF1` 时，请在 `setParameter` 之前调用 `initSign`：在有密钥之前，Java 不知道它用于哪个 provider。"
 
 #: docs/java/platform-keys.md
 msgid "An RSA key also decrypts, from 1.4.0 on, with [OAEP only](1). The same `Cipher` that encrypts with the public key, in the JDK, decrypts with the key of the KMS:"
-msgstr ""
+msgstr "自 1.4.0 起，RSA 密钥还可以解密，[只使用 OAEP](1)。在 JDK 中用公钥加密的同一种 `Cipher`，用 KMS 的密钥解密："
 
 #: docs/java/platform-keys.md
 msgid "The names are `RSA/ECB/OAEPWithSHA-256AndMGF1Padding`, those with `SHA-1`, `SHA-384` and `SHA-512`, and `RSA/ECB/OAEPPadding`, which is SHA-1. **Without parameters the mask has SHA-1**, whatever the name says, as in the JDK; most other libraries use one hash for both, so give the parameters."
-msgstr ""
+msgstr "各名称为 `RSA/ECB/OAEPWithSHA-256AndMGF1Padding`、使用 `SHA-1`、`SHA-384` 和 `SHA-512` 的相应名称，以及 `RSA/ECB/OAEPPadding`（即 SHA-1）。与 JDK 中一样，**没有给出参数时，掩码使用 SHA-1**，无论名称如何；其他大多数库对两者使用同一种哈希，因此请给出参数。"
 
 #: docs/java/platform-keys.md
 msgid "`Cipher.UNWRAP_MODE` gives a `SecretKey`, and no other kind of key."
-msgstr ""
+msgstr "`Cipher.UNWRAP_MODE` 给出 `SecretKey`，而不给出其他任何种类的密钥。"
 
 #: docs/java/platform-keys.md
 msgid "**The JDK of Oracle loads a `Cipher` only from a provider that they have signed**, and that of KMIPKit is not. There, call `key.decrypt`. OpenJDK (Temurin, Corretto, the packages of the distributions...) has no such limit."
-msgstr ""
+msgstr "**Oracle 的 JDK 只从由其签名的 provider 中加载 `Cipher`**，而 KMIPKit 的 provider 没有由其签名。在那里，请调用 `key.decrypt`。OpenJDK（Temurin、Corretto、各发行版的软件包……）没有这种限制。"
 
 #: docs/java/platform-keys.md
 msgid "`keyManager` is what `SSLContext` takes, for a server or for a client with a certificate. Give it the certificate of the key, and those of its authorities up to the root; if the first is not of this key, or there is none, it throws an `IllegalArgumentException`:"
-msgstr ""
+msgstr "`keyManager` 就是 `SSLContext` 所接受的内容，用于服务器或带有证书的客户端。请给出该密钥的证书，以及其各级 CA 直到根的证书；如果第一个证书不属于该密钥，或没有证书，则抛出 `IllegalArgumentException`："
 
 #: docs/java/platform-keys.md
 msgid "The `KmipProvider` must be registered: TLS asks the JCA for the signature. That context is what Tomcat, Jetty, Netty (with the provider `JDK` and not `OPENSSL`) and `HttpClient` take."
-msgstr ""
+msgstr "必须注册 `KmipProvider`：TLS 向 JCA 请求签名。Tomcat、Jetty、Netty（使用 provider `JDK` 而不是 `OPENSSL`）和 `HttpClient` 所接受的就是该上下文。"
 
 #: docs/java/platform-keys.md
 msgid "**A `KeyStore` file cannot have it**: there is nothing to write in it. A program that only takes a `KeyStore` in its configuration can use the provider of PKCS#11 of the JDK, `SunPKCS11`, with the PKCS#11 module of KMIPKit."
-msgstr ""
+msgstr "**`KeyStore` 文件不能含有它**：没有可以写入其中的内容。如果程序在其配置中只接受 `KeyStore`，可以使用 JDK 的 PKCS#11 provider `SunPKCS11`，以及 KMIPKit 的 PKCS#11 模块。"
 
 #: docs/java/platform-keys.md
 msgid "Java has no public class to make them. [Bouncy Castle](1) does, and takes the key as any other: `new JcaContentSignerBuilder(\"SHA256withECDSA\").build(key.privateKey())`. [The example](2) makes a certificate with it and serves TLS."
-msgstr ""
+msgstr "Java 没有用于制作它们的公共类。[Bouncy Castle](1) 有，并像接受其他任何密钥一样接受该密钥：`new JcaContentSignerBuilder(\"SHA256withECDSA\").build(key.privateKey())`。[示例](2)用它制作证书并提供 TLS 服务。"
 
 #: docs/java/platform-keys.md
 msgid "A `SignatureException` whose cause is the `KmipException`, which says the [kind](1); if the pool is closed, its cause is an `IllegalStateException`. In TLS, the `SSLException` of the handshake has it among its causes."
-msgstr ""
+msgstr "原因为 `KmipException` 的 `SignatureException`，前者说明[类别](1)；如果连接池已关闭，其原因为 `IllegalStateException`。在 TLS 中，握手的 `SSLException` 在其各原因中含有它。"
 
 #: docs/java/platform-keys.md
 msgid "A `Cipher` throws a `BadPaddingException` with the same causes, also when it is not the padding what failed, or an `InvalidKeyException` when it unwraps. `KmipKey.decrypt` throws the `KmipException` itself. Parameters that are not of OAEP with those hashes are an `InvalidAlgorithmParameterException`."
-msgstr ""
+msgstr "`Cipher` 抛出具有同样原因的 `BadPaddingException`，即使失败的不是填充也是如此；在解包时则为 `InvalidKeyException`。`KmipKey.decrypt` 抛出 `KmipException` 本身。不属于使用这些哈希的 OAEP 的参数为 `InvalidAlgorithmParameterException`。"
 
 #: docs/java/byok.md
 msgid "Taking a key of the KMS to a cloud, in Java"
-msgstr ""
+msgstr "把 KMS 的密钥带到云中（Java）"
 
 #: docs/java/byok.md
 msgid "`Byok.wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
@@ -4651,103 +4651,103 @@ msgstr "`Byok.wrap` 接收密钥在 KMS 中的标识符以及云平台所给的�
 
 #: docs/java/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs one argument more, `kekId`, the `kid` of the key exchange key, with its version: `Byok.wrap(client, key, Cloud.AZURE, wrappingKey, kekId)`"
-msgstr ""
+msgstr "密钥传输数据块，用于 `az keyvault key import --byok-file`。它还需要一个参数 `kekId`，即密钥交换密钥的 `kid`，包括其版本：`Byok.wrap(client, key, Cloud.AZURE, wrappingKey, kekId)`"
 
 #: docs/java/byok.md
 msgid "The `kid` is missing for Azure, or given for another. Nothing was sent"
-msgstr ""
+msgstr "对于 Azure 缺少 `kid`，或对于其他云给出了它。没有发送任何内容"
 
 #: docs/java/byok.md
 msgid "`Client` is of one call at a time; from a program with a [pool](1), take one of it. [The example](2) makes a key in the KMS and writes the file for AWS: `WRAPPING_KEY` names the file with the public key."
-msgstr ""
+msgstr "`Client` 一次用于一个调用；在使用[连接池](1)的程序中，请从中取得一个。[示例](2)在 KMS 中创建一个密钥，并为 AWS 写出文件：`WRAPPING_KEY` 指明含有公钥的文件。"
 
 #: docs/java/tape.md
 msgid "The keys of tapes, in Java"
-msgstr ""
+msgstr "磁带的密钥（Java）"
 
 #: docs/java/tape.md
 msgid "`Tape` has three functions. They ask nothing of the KMS: two of them give a list of attributes, to which the program adds the rest of the request:"
-msgstr ""
+msgstr "`Tape` 有三个函数。它们不向 KMS 请求任何内容：其中两个给出属性列表，由程序加入请求的其余内容："
 
 #: docs/java/tape.md
 msgid "A null argument is a `NullPointerException`: give an empty array for a KAD that the tape does not have. [The example](1) makes the key of a tape and finds it."
-msgstr ""
+msgstr "为 null 的参数会引起 `NullPointerException`：对于磁带所没有的 KAD，请给出空数组。[示例](1)创建磁带的密钥并查找它。"
 
 #: docs/java/transfer.md
 msgid "Moving the keys of a server to another, in Java"
-msgstr ""
+msgstr "把一台服务器的密钥转移到另一台（Java）"
 
 #: docs/java/transfer.md
 msgid "`Transfer.run` takes a client of each server, a name for the source that you choose and keep (1 to 64 letters, digits, `-`, `_` or `.`), the file of the journal and the options (null for the defaults), and gives a report:"
-msgstr ""
+msgstr "`Transfer.run` 接受每台服务器的一个客户端、由你选择并保存的源服务器名称（1 到 64 个字母、数字、`-`、`_` 或 `.`）、转移记录的文件以及选项（null 表示默认值），并给出一份报告："
 
 #: docs/java/transfer.md
 msgid "`TransferReport` has `objects()`, `notes()`, `complete()`, `stopped()`, `source()` (the name) and `dryRun()`, and as text `text()`, `json()` and `csv()`, the table of identifiers. Of each `TransferredObject` (null is what there is not):"
-msgstr ""
+msgstr "`TransferReport` 含有 `objects()`、`notes()`、`complete()`、`stopped()`、`source()`（名称）和 `dryRun()`，以及文本形式的 `text()`、`json()` 和标识符对照表 `csv()`。每个 `TransferredObject` 含有（null 表示没有）："
 
 #: docs/java/transfer.md
 msgid "A `TransferWay`: `IMPORT` or `REGISTER`"
-msgstr ""
+msgstr "一个 `TransferWay`：`IMPORT` 或 `REGISTER`"
 
 #: docs/java/transfer.md
 msgid "A `TransferMaterial`: `WRAPPED`, `AS_STORED`, `PUBLIC` or `CLEAR`"
-msgstr ""
+msgstr "一个 `TransferMaterial`：`WRAPPED`、`AS_STORED`、`PUBLIC` 或 `CLEAR`"
 
 #: docs/java/transfer.md
 msgid "What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `compared()` say that it is the same key"
-msgstr ""
+msgstr "两台服务器说法相同的内容，以及无法比较的内容。只有 `compared()` 中的 `Digest` 和 `Use` 才能说明是同一个密钥"
 
 #: docs/java/transfer.md
 msgid "Neither client serves another thread meanwhile. It can take long: call it in a thread of its own. [The example](1) rehearses and moves a key; it needs the wrapping key of each server, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`, and the second server in `KMIP_TARGET_HOST` ([the variables](2))."
-msgstr ""
+msgstr "在此期间，两个客户端都不用于其他线程。它可能需要很长时间：请在自己的线程中调用它。[示例](1)演练并转移一个密钥；它需要每台服务器的包装密钥，即 `KMIP_WRAPPING_KEY` 和 `KMIP_TARGET_WRAPPING_KEY`，以及 `KMIP_TARGET_HOST` 中的第二台服务器（[各变量](2)）。"
 
 #: docs/java/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in Java."
-msgstr ""
+msgstr "请求钩子是什么、它看到什么以及它的规则，在每种语言中都相同，在 [request-hook.md](1) 中统一说明；本页说明在 Java 中如何编写和给出它。"
 
 #: docs/java/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1) ([in Java](2)): it reads the file and gives the client its hook, `guard.hook()`, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**它是一个构件，而不是编写策略的地方。** 如果只想允许某些算法，或规定如何创建每个密钥，请为 [`kmipkit-agility`](1) 编写策略文件（[在 Java 中](2)）：它读取该文件，并为客户端给出其钩子 `guard.hook()`，不需要你的任何代码。对于策略没有涵盖的内容，请自行编写钩子：你自己程序的规则，或它所发送内容的日志。"
 
 #: docs/java/request-hook.md
 msgid "A request hook is a `RequestHook`: a function that is given the request message as an `Item`, without the credentials of its header, and returns a `Verdict`:"
-msgstr ""
+msgstr "请求钩子是一个 `RequestHook`：一个以 `Item` 形式得到请求消息（不含其头部的凭据）并返回 `Verdict` 的函数："
 
 #: docs/java/request-hook.md
 msgid "The call throws a `KmipLibraryException` of the kind `ErrorKind.REFUSED`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "调用抛出类别为 `ErrorKind.REFUSED` 的 `KmipLibraryException`，其消息带有 `reason`；不发送任何内容。"
 
 #: docs/java/request-hook.md
 msgid "An exception thrown in the hook, or a null it returns, refuses the request too, with what went wrong as its reason: a request the rule could not judge is not sent. `Verdict` is a sealed interface (`Verdict.Send`, `Verdict.Refuse`, `Verdict.Fill`), so a `switch` over one needs no `default`."
-msgstr ""
+msgstr "在钩子中抛出的异常，或它所返回的 null，也会拒绝请求，并以所出的问题作为原因：规则无法判断的请求不会发送。`Verdict` 是密封接口（`Verdict.Send`、`Verdict.Refuse`、`Verdict.Fill`），因此对它的 `switch` 不需要 `default`。"
 
 #: docs/java/request-hook.md
 msgid "The call throws `ErrorKind.REFUSED` (a `KmipLibraryException`, `nothingWasSent()` true), and nothing is sent:"
-msgstr ""
+msgstr "调用抛出 `ErrorKind.REFUSED`（即 `KmipLibraryException`，`nothingWasSent()` 为 true），不发送任何内容："
 
 #: docs/java/request-hook.md
 msgid "An `Item` cannot change. A hook that adds fields builds the message to send, keeping the parts it does not change, and returns it with `Verdict.fill`. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "`Item` 不能更改。加入字段的钩子会构造要发送的消息，保留它不更改的部分，并用 `Verdict.fill` 返回它。这个钩子把每个 *Create* 的密钥放入一个组，除非程序已指明一个（*Object Group*，KMIP 3.0 没有它：[带有它的请求会失败](1)）："
 
 #: docs/java/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call throw `ErrorKind.REFUSED` ([the rules](1))."
-msgstr ""
+msgstr "更改或去掉程序所写内容的消息，会使调用抛出 `ErrorKind.REFUSED`（[规则](1)）。"
 
 #: docs/java/request-hook.md
 msgid "On a client that exists, `client.setRequestHook(hook)` sets another from its next request, and `client.setRequestHook(null)` stops asking. A client lent by a pool gets the pool's back when it is closed. `pool.setRequestHook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPool.over`, without options, gets a hook."
-msgstr ""
+msgstr "对于已存在的客户端，`client.setRequestHook(hook)` 从其下一个请求起设置另一个钩子，`client.setRequestHook(null)` 则停止询问。由连接池借出的客户端在关闭时恢复连接池的钩子。对于 `AsyncPool` 使用 `pool.setRequestHook(hook)`，可以在请求进行期间使用（[更改连接池](1)）：用 `AsyncPool.over` 创建而没有选项的连接池，就是这样得到钩子的。"
 
 #: docs/java/request-hook.md
 msgid "The rules in Java"
-msgstr ""
+msgstr "Java 中的规则"
 
 #: docs/java/request-hook.md
 msgid "**With an `AsyncPool` it runs on the library's thread** (in `validateRequest` and `previewRequest`, on the one that calls them, perhaps at the same time): it must not block, nor wait for a future of the pool."
-msgstr ""
+msgstr "**使用 `AsyncPool` 时，它在库的线程上运行**（在 `validateRequest` 和 `previewRequest` 中，则在调用它们的线程上，可能同时运行）：它不得阻塞，也不得等待该连接池的 future。"
 
 #: docs/java/envelope.md
 msgid "Part of the [Java guide](1). From 1.1.0 on. Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key with one of its keys. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). This page is the Java of it."
-msgstr ""
+msgstr "[Java 指南](1)的一部分。自 1.1.0 起。数据在程序中用自己的、只用一次的密钥密封，KMS 只用它的一个密钥加密该密钥。它是什么，何时使用、何时不使用，以及每个设置的代价，见 [envelope.md](2)；各字节见[格式](3)。本页讲述其 Java 部分。"
 
 #: docs/java/envelope.md
 msgid "It is synchronous only. The example is [`EnvelopeExample.java`](1)."
@@ -4755,27 +4755,27 @@ msgstr "它只有同步方式。示例为 [`EnvelopeExample.java`](1)。"
 
 #: docs/java/envelope.md
 msgid "`new Envelope(key)` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours, not stored, that must be the same to open; null is none, as an empty array. `open` opens them with one *Decrypt*; the array it returns is yours to erase. `close` frees the envelope and the data keys it kept."
-msgstr ""
+msgstr "`new Envelope(key)` 为该 KMS 密钥创建信封（即它的 *Unique Identifier*：*Active* 且可以 *Encrypt* 和 *Decrypt* 的 AES 密钥）。`seal` 用客户端的一次 *Encrypt* 密封字节，并与*上下文*绑定：即你自己的字节，不会存储，解封时必须相同；null 表示没有，与空数组相同。`open` 用一次 *Decrypt* 将其解封；它所返回的数组由你负责擦除。`close` 释放信封及其所保留的数据密钥。"
 
 #: docs/java/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, fail with a `KmipException` of kind `ErrorKind.INTEGRITY`, with one message that does not say which. Data sealed with a KMS key the envelope does not accept fails with `ErrorKind.CONFIGURATION` before anything is sent."
-msgstr ""
+msgstr "已更改的数据，或不是密封时所用的上下文或 KMS 密钥，会以类别为 `ErrorKind.INTEGRITY` 的 `KmipException` 失败，使用同一条消息，不说明是哪一种。用信封所不接受的 KMS 密钥密封的数据，会在发送任何内容之前以 `ErrorKind.CONFIGURATION` 失败。"
 
 #: docs/java/envelope.md
 msgid "It is of one column, serves many threads at once, and asks the KMS only when it is opened. `fingerprint` takes a text or a `byte[]`, and gives null for null."
-msgstr ""
+msgstr "它属于一列，可以同时供多个线程使用，并且只在打开时询问 KMS。`fingerprint` 接受文本或 `byte[]`，对于 null 给出 null。"
 
 #: docs/java/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `Duration`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "一个数据密钥最多用于 `messages` 条消息（最多 2^32）和一个 `Duration`。其中任何一个为零都会将其关闭；不足一毫秒按一毫秒计。"
 
 #: docs/java/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for a `Duration`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "最多保留 `entries` 个已解开的数据密钥，每个保留一个 `Duration`。其中任何一个为零都会将其关闭；不足一毫秒按一毫秒计。"
 
 #: docs/java/envelope.md
 msgid "A negative number or time is an `IllegalArgumentException`. The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`. `envelope.key()` is the identifier of the KMS key it seals with, an `Id`. All are from 1.4.0 on."
-msgstr ""
+msgstr "负的数字或时间为 `IllegalArgumentException`。表中的数字为常量：`Envelope.SEGMENT_SIZE`、`MIN_SEGMENT_SIZE` 和 `MAX_SEGMENT_SIZE`（默认的段大小及其上下限）、`REUSE_BYTES`、`MAX_REUSE_MESSAGES` 和 `MAX_REUSE_BYTES`。`envelope.key()` 是它用来密封的 KMS 密钥的标识符，为 `Id`。这些都自 1.4.0 起提供。"
 
 #: docs/java/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clearDataKeys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
@@ -4783,15 +4783,15 @@ msgstr "**在重复使用或缓存数据密钥期间，已吊销的 KMS 密钥�
 
 #: docs/java/envelope.md
 msgid "`sealStream` and `openStream` read an `InputStream` to its end and write an `OutputStream`, a segment at a time; neither is closed. What a stream throws, the call throws, unchecked exceptions too (from 1.1.1 on). A stream can use neither the client of the call nor `close` and the settings of the envelope: `IllegalStateException` (up to 1.3.0, those two of the envelope waited for the call for ever). So it is in a trace or a request hook of that client."
-msgstr ""
+msgstr "`sealStream` 和 `openStream` 把 `InputStream` 读取到结尾，并写入 `OutputStream`，一次一段；两者都不会关闭。流所抛出的内容由该调用抛出，包括非受检异常（自 1.1.1 起）。流既不能使用该调用的客户端，也不能使用信封的 `close` 和各设置：为 `IllegalStateException`（在 1.3.0 及之前，信封的这两项会永远等待该调用）。在该客户端的跟踪或请求钩子中也是如此。"
 
 #: docs/java/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `openStream` throws, discard everything it wrote."
-msgstr ""
+msgstr "**解封流时，会在验证其结尾之前写出数据。** 每一段在写出之前都会经过认证，但被截短的数据只有在结尾才能发现：当 `openStream` 抛出异常时，请丢弃它所写出的一切。"
 
 #: docs/java/envelope.md
 msgid "`sealFile` and `openFile` take two paths. The target is written to a new file beside it and renamed only at the end; when opening, that file can be read only by its owner (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1)). A file that cannot be read or written is a `KmipException` of kind `ErrorKind.CONFIGURATION`, not an `IOException`."
-msgstr ""
+msgstr "`sealFile` 和 `openFile` 接受两个路径。目标先写到其旁边的新文件中，只在最后才重命名；解封时，只有其所有者可以读取该文件（在 Unix 上），失败会移除它，并使目标保持原样。有一种失败发生得更晚（在 Unix 上）：无法写入磁盘的重命名。其错误说明目标已被替换（[更多](1)）。无法读取或写入的文件为类别为 `ErrorKind.CONFIGURATION` 的 `KmipException`，而不是 `IOException`。"
 
 #: docs/java/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
@@ -4799,115 +4799,115 @@ msgstr "`rewrap` 为另一个 KMS 密钥给出同样的密封数据：KMS 用旧
 
 #: docs/java/envelope.md
 msgid "`rewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `failed` map with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "`rewrapFiles`（自 1.2.0 起）就地把多个已密封的文件改为使用信封自己的密钥。已使用该密钥的文件保持不变；其他文件必须使用信封所接受的密钥。每次都会读取每个文件的头部，因此在停止之后，再次运行即可从停止的地方继续。失败的文件连同其异常位于报告的 `failed` 映射中，其他文件仍会更改。文件保留什么，以及在销毁旧密钥之前应检查什么：[envelope.md](1)。"
 
 #: docs/java/envelope.md
 msgid "`Envelope.info` reads the header of bytes or of a file without the KMS: a `SealedInfo` with the KMS key it names, `segmentSize`, `headerSize`, `sealedSize` and `plaintextSize`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`Envelope.info` 读取字节或文件的头部，不需要 KMS：得到 `SealedInfo`，含有它所指明的 KMS 密钥、`segmentSize`、`headerSize`、`sealedSize` 和 `plaintextSize`。在解封数据之前，其中的任何内容都未经认证。"
 
 #: docs/java/field-encryption.md
 msgid "Encrypted columns with JPA"
-msgstr ""
+msgstr "使用 JPA 的加密列"
 
 #: docs/java/field-encryption.md
 msgid "From 1.2.0 on. A column that JPA seals on write and opens on read, with the envelope of the application. What is stored, what cannot be done with a sealed column and how the context works are on the [page for every language](1): read it first."
-msgstr ""
+msgstr "自 1.2.0 起。由 JPA 在写入时密封、在读取时解封的列，使用应用程序的信封。存储什么、对已密封的列不能做什么以及上下文如何工作，见[适用于每种语言的页面](1)：请先阅读它。"
 
 #: docs/java/field-encryption.md
 msgid "The converters are in the package `io.github.kmipkit.spring.jpa` of the [Spring Boot starter](1). They are standard JPA (3.0 or later), tested with Hibernate 7, alone and with the entity manager factory that Spring Boot 4.2 makes."
-msgstr ""
+msgstr "各转换器位于 [Spring Boot starter](1) 的软件包 `io.github.kmipkit.spring.jpa` 中。它们属于标准的 JPA（3.0 或更高版本），使用 Hibernate 7 测试过，包括单独使用以及使用 Spring Boot 4.2 所创建的实体管理器工厂。"
 
 #: docs/java/field-encryption.md
 msgid "Extend `EncryptedStringConverter` (a text column, in base64) or `EncryptedBytesConverter` (a binary column) once per column, with the context of the column, and name it in `@Convert`:"
-msgstr ""
+msgstr "请为每一列扩展一次 `EncryptedStringConverter`（文本列，采用 base64）或 `EncryptedBytesConverter`（二进制列），给出该列的上下文，并在 `@Convert` 中指明它："
 
 #: docs/java/field-encryption.md
 msgid "Set `kmipkit.envelope.key`, and that is all: the starter gives the converters its `Envelope` and `Pool` before any entity manager factory is made."
-msgstr ""
+msgstr "设置 `kmipkit.envelope.key` 就足够了：starter 会在创建任何实体管理器工厂之前，把其 `Envelope` 和 `Pool` 交给各转换器。"
 
 #: docs/java/field-encryption.md
 msgid "**With several `Envelope` beans** (one for each KMS key), mark the one of the encrypted columns `@Primary`. Without it the application starts, and the converters refuse to seal and to open: `no envelope for the encrypted columns`."
-msgstr ""
+msgstr "**有多个 `Envelope` bean 时**（每个 KMS 密钥一个），请把用于加密列的那个标记为 `@Primary`。没有标记时，应用程序会启动，而各转换器会拒绝密封和解封：`no envelope for the encrypted columns`。"
 
 #: docs/java/field-encryption.md
 msgid "With Hibernate, put `@Immutable` (`org.hibernate.annotations`) on the converter of a `byte[]`, and replace the array instead of changing it in place. Without it Hibernate copies the array through the converter, which seals and opens it again: more calls to the KMS for the same result."
-msgstr ""
+msgstr "使用 Hibernate 时，请在 `byte[]` 的转换器上加上 `@Immutable`（`org.hibernate.annotations`），并替换数组而不是就地更改它。没有它时，Hibernate 会通过转换器复制数组，从而再次将其密封和解封：结果相同，而对 KMS 的调用更多。"
 
 #: docs/java/field-encryption.md
 msgid "The example is [`FieldEncryptionExample.java`](1)."
-msgstr ""
+msgstr "示例为 [`FieldEncryptionExample.java`](1)。"
 
 #: docs/java/field-encryption.md
 msgid "Make the key of the fingerprints, once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and put it in the settings in base64: `kmipkit.envelope.index-keys`."
-msgstr ""
+msgstr "用 `BlindIndex.newKey(envelope, client)` 或[命令行](1)创建一次指纹的密钥，并以 base64 将其放入设置：`kmipkit.envelope.index-keys`。"
 
 #: docs/java/field-encryption.md
 msgid "Add the column to the entity, and compute it in a callback of JPA, which runs before each insert and each update of an entity that changed."
-msgstr ""
+msgstr "在实体中加入该列，并在 JPA 的回调中计算它；该回调在每次插入以及每次更新已更改的实体之前运行。"
 
 #: docs/java/field-encryption.md
 msgid "Compare it in the queries."
-msgstr ""
+msgstr "在查询中比较它。"
 
 #: docs/java/field-encryption.md
 msgid "`KmipFieldEncryption.index` gives the [`BlindIndex`](1) of a column. It asks the KMS the first time for each, and never again. Without Spring, give the keys to `KmipFieldEncryption.use(envelope, pool, indexKeys)`."
-msgstr ""
+msgstr "`KmipFieldEncryption.index` 给出列的 [`BlindIndex`](1)。它对每一列只在第一次时询问 KMS，之后不再询问。没有 Spring 时，请把各密钥交给 `KmipFieldEncryption.use(envelope, pool, indexKeys)`。"
 
 #: docs/java/field-encryption.md
 msgid "**The callbacks do not run** for an `UPDATE` in JPQL, a native query or a `StatelessSession`: those set both columns."
-msgstr ""
+msgstr "对于 JPQL 中的 `UPDATE`、本机查询或 `StatelessSession`，**各回调不会运行**：它们要自行设置两列。"
 
 #: docs/java/field-encryption.md
 msgid "[The steps](1) are the same for both. While the key is being changed, `index-keys` has two: the old one first. The entity has both columns, the second with `KmipFieldEncryption.index(\"customers.iban\", 1)`. The walk, with plain JDBC:"
-msgstr ""
+msgstr "[各步骤](1)对两者都相同。在更换密钥期间，`index-keys` 有两个密钥：旧的在前。实体有两列，第二列使用 `KmipFieldEncryption.index(\"customers.iban\", 1)`。用普通的 JDBC 逐行处理："
 
 #: docs/java/field-encryption.md
 msgid "At the end, `index-keys` has only the new key, and the entity only the second column, with `KmipFieldEncryption.index(\"customers.iban\")`."
-msgstr ""
+msgstr "最后，`index-keys` 只有新的密钥，实体只有第二列，使用 `KmipFieldEncryption.index(\"customers.iban\")`。"
 
 #: docs/java/field-encryption.md
 msgid "Make the `Envelope` bean yourself, and the starter uses it ([what each setting costs](1)):"
-msgstr ""
+msgstr "请自行创建 `Envelope` bean，starter 会使用它（[每个设置的代价](1)）："
 
 #: docs/java/field-encryption.md
 msgid "Without Spring"
-msgstr ""
+msgstr "没有 Spring 时"
 
 #: docs/java/field-encryption.md
 msgid "JPA makes the converters itself, so the envelope and the pool are set for the whole program, before the entity manager factory is used:"
-msgstr ""
+msgstr "各转换器由 JPA 自行创建，因此要在使用实体管理器工厂之前，为整个程序设置信封和连接池："
 
 #: docs/java/field-encryption.md
 msgid "`forget` also closes the indexes that `KmipFieldEncryption.index` made, which the program does not close. With Spring, the starter calls both."
-msgstr ""
+msgstr "`forget` 还会关闭 `KmipFieldEncryption.index` 所创建的索引，程序不关闭它们。使用 Spring 时，starter 会调用两者。"
 
 #: docs/java/field-encryption.md
 msgid "There is one envelope for all the converters of the program. In a program with several Spring contexts, it is that of the last one started, and when that one closes, that of the one before it."
-msgstr ""
+msgstr "程序的所有转换器使用同一个信封。在有多个 Spring 上下文的程序中，为最后启动的那个上下文的信封；当它关闭时，则为它之前那个上下文的信封。"
 
 #: docs/java/field-encryption.md
 msgid "Put the former key in `kmipkit.envelope.accept`, then move the stored values with plain JDBC ([why it is safe while the program runs](1)):"
-msgstr ""
+msgstr "请把以前的密钥放入 `kmipkit.envelope.accept`，然后用普通的 JDBC 更改已存储的值（[为什么在程序运行期间这样做是安全的](1)）："
 
 #: docs/java/field-encryption.md
 msgid "Call it with a connection in auto-commit, as JDBC opens them: each value is then a transaction of its own, and none waits for the KMS."
-msgstr ""
+msgstr "请用处于自动提交模式的连接调用它，JDBC 打开连接时就是这种模式：这样每个值都是自己的一个事务，没有任何事务会等待 KMS。"
 
 #: docs/java/field-encryption.md
 msgid "No error, and nothing Hibernate writes to its log at its default levels, has the clear value when the KMS or the pool fails."
-msgstr ""
+msgstr "当 KMS 或连接池失败时，任何错误，以及 Hibernate 在其默认级别下写入日志的任何内容，都不含有明文值。"
 
 #: docs/java/field-encryption.md
 msgid "No `kmipkit.envelope.key` and no `Envelope` bean, several and none `@Primary`, several `Pool` beans and none `@Primary`, or `KmipFieldEncryption.use` was not called."
-msgstr ""
+msgstr "没有 `kmipkit.envelope.key` 也没有 `Envelope` bean；有多个而没有一个为 `@Primary`；有多个 `Pool` bean 而没有一个为 `@Primary`；或没有调用过 `KmipFieldEncryption.use`。"
 
 #: docs/java/field-encryption.md
 msgid "`the text is not valid Unicode` when a row is written"
-msgstr ""
+msgstr "写入行时出现 `the text is not valid Unicode`"
 
 #: docs/java/field-encryption.md
 msgid "`the column does not hold a sealed value: it is not base64` when a row is read"
-msgstr ""
+msgstr "读取行时出现 `the column does not hold a sealed value: it is not base64`"
 
 #: docs/java/field-encryption.md
 msgid "`KmipException` of kind `INTEGRITY`, often as the cause of a `PersistenceException`"

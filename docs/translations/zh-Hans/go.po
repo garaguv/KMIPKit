@@ -4367,7 +4367,7 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "A `*kmipkit.Handler` says what to do with them. It serves in one of three places: connections a server opens to a `Listener`, the client's own connection (`client.Serve`), or message by message (`kmipkit.Respond`)."
-msgstr ""
+msgstr "`*kmipkit.Handler` 说明如何处理它们。它在三处之一提供服务：服务器向 `Listener` 打开的连接、客户端自己的连接（`client.Serve`），或逐条处理消息（`kmipkit.Respond`）。"
 
 #: docs/go/server-requests.md
 msgid "The program is [`examples/listener`](1). It needs a certificate to present and the authority that signed the servers it accepts:"
@@ -4495,7 +4495,7 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "For a program that carries the messages itself, `kmipkit.Respond(handler, request)` turns one request message, in TTLV, into its response message, without touching a connection:"
-msgstr ""
+msgstr "对于自行传送消息的程序，`kmipkit.Respond(handler, request)` 把一条采用 TTLV 的请求消息转换为它的响应消息，而不涉及连接："
 
 #: docs/go/server-requests.md
 msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
@@ -4551,7 +4551,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. [`examples/probe`](1) is a whole program."
-msgstr ""
+msgstr "它会打开自己的连接，因此接受选项而不是 `Client`，并持续几秒到几分钟。[`examples/probe`](1) 是一个完整的程序。"
 
 #: docs/go/probe.md
 msgid "**What is an error.** Only options that cannot be (`StatusInvalidArgument`, before anything is sent) and the end of the context. A setting the server refuses and a server that does not answer are results: `result.Exit` says how it ended and `result.Problems` why."
@@ -4575,7 +4575,7 @@ msgstr "服务器所说的内容。[如果它没有说明](1)，该次运行不�
 
 #: docs/go/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.Transcript`."
-msgstr ""
+msgstr "在 `result.Transcript` 中保留每次交互，不含凭据和密钥材料。"
 
 #: docs/go/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `Run` and the `Date` of its run."
@@ -4591,7 +4591,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "A `ProbeExit`: `ProbeExitDone` (0), `ProbeExitFailed` (1) or `ProbeExitNeedsPerson` (2), [the exit codes of the command](1)."
-msgstr ""
+msgstr "一个 `ProbeExit`：`ProbeExitDone`（0）、`ProbeExitFailed`（1）或 `ProbeExitNeedsPerson`（2），即[命令的退出码](1)。"
 
 #: docs/go/probe.md
 msgid "Whether the end of the context stopped it while it measured or cleaned up ([below](1))."
@@ -4683,7 +4683,7 @@ msgstr ""
 
 #: docs/go/vendors.md
 msgid "Everything the product adds, each a `kmipkit.VendorEntry` with its number (`Value`), its names (`Name` for people, `WireName` in JSON and XML), the type of a tag (`ItemType`) or the enumeration of a value (`Enumeration`, and the `Tags` that hold it), and the versions of the product that have it (`Since`, `Until`; `Introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "产品所增加的一切，各为一个 `kmipkit.VendorEntry`，含有它的编号（`Value`）、名称（供人阅读的 `Name`，以及 JSON 和 XML 中的 `WireName`）、标签的类型（`ItemType`）或值的枚举（`Enumeration`，以及含有它的 `Tags`），以及具有它的产品版本（`Since`、`Until`；`Introduced` 说明它是在第一个版本中出现的，还是该版本只是所检查的最旧版本）（自 1.4.0 起）。"
 
 #: docs/go/vendors.md
 msgid "Tells a client."
@@ -4747,7 +4747,7 @@ msgstr ""
 
 #: docs/go/vendors.md
 msgid "In JSON and XML a vendor's items are written in hexadecimal unless told otherwise, since KMIP gives them no names ([JSON and XML](1)). For a connection that is `Options.ExtensionNames: kmipkit.ExtensionNamesByName`; for an item encoded by hand it is a `*kmipkit.Naming`:"
-msgstr ""
+msgstr "在 JSON 和 XML 中，除非另行指定，厂商的条目以十六进制书写，因为 KMIP 没有为它们规定名称（[JSON 和 XML](1)）。对于连接，使用 `Options.ExtensionNames: kmipkit.ExtensionNamesByName`；对于手工编码的条目，使用 `*kmipkit.Naming`："
 
 #: docs/go/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `LoadVendor` reads for the rest of the program (`ParseVendor`, its text). From then on the library takes the name of the product wherever it takes one:"
@@ -4785,7 +4785,7 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`failure.Hint`: [below](1)"
-msgstr ""
+msgstr "`failure.Hint`：[见下文](1)"
 
 #: docs/go/diagnostics.md
 msgid "`failure.Detail()`: [errors](1)"
@@ -4793,11 +4793,11 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`client.ValidateRequest(request, nil)`, `client.PreviewRequest(request, nil)`: [below](1)"
-msgstr ""
+msgstr "`client.ValidateRequest(request, nil)`、`client.PreviewRequest(request, nil)`：[见下文](1)"
 
 #: docs/go/diagnostics.md
 msgid "`Options.Trace`: [below](1)"
-msgstr ""
+msgstr "`Options.Trace`：[见下文](1)"
 
 #: docs/go/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`, or `kmipkit.EnableLogging`: [below](1)"
@@ -4805,11 +4805,11 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`response.RawTTLV`: [below](1)"
-msgstr ""
+msgstr "`response.RawTTLV`：[见下文](1)"
 
 #: docs/go/diagnostics.md
 msgid "`Options.KeepUnreadAnswer`, then `failure.UnreadAnswer()`: [below](1)"
-msgstr ""
+msgstr "`Options.KeepUnreadAnswer`，然后 `failure.UnreadAnswer()`：[见下文](1)"
 
 #: docs/go/diagnostics.md
 msgid "The hint is advice for the person who writes or runs the program, `\"\"` when there is nothing to add. The library writes it once for every language; the binding puts Go's names in it (`Client.Locate`, `Options.CAFile`) in place of the C ABI's. It is not part of `Error()`, and its words may change between versions: print it, do not match on it ([errors](1))."
@@ -4841,15 +4841,15 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`Message`: the message alone."
-msgstr ""
+msgstr "`Message`：只有消息。"
 
 #: docs/go/diagnostics.md
 msgid "`Message`; `Elapsed`, how long the server took."
-msgstr ""
+msgstr "`Message`；`Elapsed`，服务器用了多久。"
 
 #: docs/go/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`ConnectRetry`)."
-msgstr ""
+msgstr "再次发送请求（[哪些会再次发送](1)），或再次尝试连接（`ConnectRetry`）。"
 
 #: docs/go/diagnostics.md
 msgid "An event of a newer native library that this package does not know has a `Kind` of its own number; its `Text` still says what."

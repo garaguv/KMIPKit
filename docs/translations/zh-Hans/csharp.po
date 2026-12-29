@@ -3555,7 +3555,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "`AsyncPool.Over(transport, version)` is [`Client.Over`](1) for an `AsyncPool`. The transport is an `IAsyncTransport`: `ExchangeAsync` starts sending the message and returns the `Task<byte[]>` of the answer."
-msgstr ""
+msgstr "`AsyncPool.Over(transport, version)` 就是用于 `AsyncPool` 的 [`Client.Over`](1)。传输为 `IAsyncTransport`：`ExchangeAsync` 开始发送消息，并返回响应的 `Task<byte[]>`。"
 
 #: docs/csharp/concurrency.md
 msgid "The pool has one connection: `ExchangeAsync` is called for one request at a time, on the library's thread, and must not block. The task may end at once or later, on any thread."
@@ -3587,7 +3587,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "Without a version (null), `AsyncPool.Over` asks the other end and waits for the answer: it must not need the thread that made the call."
-msgstr ""
+msgstr "没有给出版本（null）时，`AsyncPool.Over` 会询问对端并等待响应：它不得需要进行该调用的线程。"
 
 #: docs/csharp/concurrency.md
 msgid "Which thread runs your callbacks"
@@ -3615,7 +3615,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "A request hook (`ClientOptions.RequestHook`, `Client.SetRequestHook`) of a `Client` or `Pool`"
-msgstr ""
+msgstr "`Client` 或 `Pool` 的请求钩子（`ClientOptions.RequestHook`、`Client.SetRequestHook`）"
 
 #: docs/csharp/concurrency.md
 msgid "The thread calling the client, before the request is sent."
@@ -3747,7 +3747,7 @@ msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "To read them (from 1.5.0 on), set `OnMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or null for none. If it does not understand one that is critical, it throws `KmipRefusal` with `ResultReason.UnknownMessageExtension`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "要读取它们（自 1.5.0 起），请设置 `Handler` 的 `OnMessageExtensions`。对于每个带有扩展的请求，在执行该消息的任何请求之前调用它一次，并传入操作、其扩展的列表（每个都是 `MessageExtension`：*Vendor Identification*、*Criticality Indicator* 和 *Vendor Extension*）以及 KMIP 版本。它返回要放入响应的扩展，没有时返回 null。如果它不理解某个关键的扩展，则抛出带有 `ResultReason.UnknownMessageExtension` 的 `KmipRefusal`，整条消息会遭到拒绝；如果没有任何扩展是关键的，同样的拒绝则表示忽略它们。其他任何拒绝都会拒绝整条消息。"
 
 #: docs/csharp/server-requests.md
 msgid "`OnMessage` (`Action<KmipVersion>`) fires when each server message arrives, before its items are dispatched, so your `OnPut` callback knows the message's `KmipVersion`:"
@@ -3783,7 +3783,7 @@ msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "`Accept()` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`HandshakeTimeout`). From 1.4.0 on `Incoming()` only waits, and gives an `Incoming`: its `Peer` is the address of the server, and its `Handshake()`, in a thread of its own, gives the `Connection`:"
-msgstr ""
+msgstr "`Accept()` 做两件事：等待服务器连接，并与它进行 TLS 握手。如果服务器连接后什么也不发送，则在握手所允许的时间内（`HandshakeTimeout`）会一直占用该调用。自 1.4.0 起，`Incoming()` 只进行等待，并给出 `Incoming`：它的 `Peer` 是服务器的地址，它的 `Handshake()` 在自己的线程中给出 `Connection`："
 
 #: docs/csharp/server-requests.md
 msgid "`Incoming()` fails as `Accept()` does, but for the handshake. Disposing an `Incoming` whose handshake was not made closes its connection, and `IsClosed` says whether the handshake can no longer be made."
@@ -3827,7 +3827,7 @@ msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve` does, one message at a time: for a program that does something between two of them. `Receive()` returns null when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "在监听器的连接上，`Receive()` 和 `Reply(response)` 做 `Serve` 所做的事，但一次处理一条消息：用于在两条消息之间做其他事情的程序。当服务器关闭了连接时，`Receive()` 返回 null。时间和限制与监听器的相同。"
 
 #: docs/csharp/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions.HandOverUnreadable`, `Receive()` throws a `KmipException` with `ErrorKind.InvalidResponse`, as it does without HTTPS, and the connection goes on: answer with `Reply`, and receive again. `Serve` ends with that error, unanswered; after `Reply` it can be called again. The answer to give is that of `Kmip.Respond` to what is not KMIP, *Invalid Message*."
@@ -4563,7 +4563,7 @@ msgstr ""
 
 #: docs/csharp/vendors.md
 msgid "Everything the product adds, each a `VendorEntry` with its number (`Value`), its names (`Name` for people, `WireName` in JSON and XML), the type of a tag (`ItemType`) or the enumeration of a value (`Enumeration`, and the `Tags` that hold it), and the versions of the product that have it (`Since`, `Until`; `Introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "产品所增加的一切，各为一个 `VendorEntry`，含有它的编号（`Value`）、名称（供人阅读的 `Name`，以及 JSON 和 XML 中的 `WireName`）、标签的类型（`ItemType`）或值的枚举（`Enumeration`，以及含有它的 `Tags`），以及具有它的产品版本（`Since`、`Until`；`Introduced` 说明它是在第一个版本中出现的，还是该版本只是所检查的最旧版本）（自 1.4.0 起）。"
 
 #: docs/csharp/vendors.md
 msgid "JSON/XML encoding/decoding with vendor names for standalone `Item`s or `ListenerOptions`."
@@ -4579,7 +4579,7 @@ msgstr ""
 
 #: docs/csharp/vendors.md
 msgid "A request with a list of attributes takes one with `.WithVendorAttribute(name, value)`, and `Attributes` with `AddVendorAttribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
-msgstr ""
+msgstr "带有属性列表的请求用 `.WithVendorAttribute(name, value)` 接受它，`Attributes` 用 `AddVendorAttribute(name, value)`。Cosmian KMS 的名称是常量，每个都带有其厂商（[列表](1)）。有效期为一年的证书："
 
 #: docs/csharp/vendors.md
 msgid "`Item` with the tag `Tag.AttributeValue`"
@@ -4587,7 +4587,7 @@ msgstr "带有标签 `Tag.AttributeValue` 的 `Item`"
 
 #: docs/csharp/vendors.md
 msgid "For a server that was given another vendor, write the pair: `(\"other\", Cosmian.Attribute.Tag.AttributeName)`."
-msgstr ""
+msgstr "对于指定了另一个厂商的服务器，请写出这一对：`(\"other\", Cosmian.Attribute.Tag.AttributeName)`。"
 
 #: docs/csharp/vendors.md
 msgid "Standard KMIP passes certificate subject and issuer fields as individual attributes (`Tag.CertificateSubjectCn`, `Tag.CertificateSubjectO`...). Cosmian KMS 5.30.0 expects its own *Certificate Attributes* structure (`Cosmian.Tag.CertificateAttributes`, `0x540001`) containing all 24 subject and issuer fields ([interop.md](1)). `Cosmian.CertificateAttributes` provides get/set properties and `With...` methods for all 24 fields (`SubjectCn`..`SubjectDnQualifier`, `IssuerCn`..`IssuerDnQualifier`) and `.ToItem()`:"
@@ -4637,7 +4637,7 @@ msgstr "对于 KMIP 没有定义的操作（编号为 `0x80000000` 到 `0x8FFFFF
 
 #: docs/csharp/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.AddOperation`, whose answer `BatchResults.Payload` gives. From 1.4.0 on. The three take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "它与其他任何调用一样：使用连接的版本、凭据和头部，具有它的错误和跟踪。库无法知道该操作做什么，因此只有在完全没有发送过请求的任何内容时，才会再次发送请求。在批处理中为 `Batch.AddOperation`，其响应由 `BatchResults.Payload` 给出。自 1.4.0 起。这三个方法也接受 KMIP 操作的编号，用于程序自己的载荷（[请求](1)）。"
 
 #: docs/csharp/vendors.md
 msgid "All limits in [vendors.md](1) apply. In C#, vendor constants are `uint` values, so the compiler does not prevent passing one vendor's constant to a connection targeting another vendor; the runtime validates active vendors before sending."
