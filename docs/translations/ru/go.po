@@ -3619,7 +3619,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "`BatchResults.Payload` gives the payload of every answer ([batches](1)). From 1.5.0 on."
-msgstr ""
+msgstr "`BatchResults.Payload` даёт полезную нагрузку каждого ответа ([батчи](1)). Начиная с 1.5.0."
 
 #: docs/go/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`Options.HeaderFields`), for a call (`CallOptions.HeaderFields`) or for a batch (`Batch.HeaderFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
@@ -4563,7 +4563,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr ""
+msgstr "`Options` с `Host`, полями TLS, ожиданиями (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` и `Credentials`, `HTTPSPath`, а в `Versions` — измеряемые версии. Всё остальное зонд решает сам: любое другое заданное поле отклоняется, с указанием имени."
 
 #: docs/go/probe.md
 msgid "Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."

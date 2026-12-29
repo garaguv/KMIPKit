@@ -2791,7 +2791,7 @@ msgstr ""
 
 #: docs/node/batches.md
 msgid "A request is read when it is added. One that the KMIP version of the connection does not have, or that cannot be written, is refused there, and the batch keeps the others. An object can be changed and added again, and a `Buffer` of it can be erased at once."
-msgstr ""
+msgstr "Запрос читается при добавлении. Тот, которого нет в версии KMIP соединения или который нельзя записать, отклоняется тогда же, а остальные остаются в батче. Объект можно изменить и добавить снова, а его `Buffer` — сразу стереть."
 
 #: docs/node/batches.md
 msgid "`sendBatch` rejects only if the message could not be exchanged. A request that the server refuses is the error of that request alone, thrown by `results.get`: a `ServerError`, or `NotPerformed` if the server skipped it because an earlier one failed. **A program that does not call `get` or `error` for each receipt does not see that something failed.**"
@@ -3095,7 +3095,7 @@ msgstr ""
 
 #: docs/node/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshakeTimeoutMs`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
-msgstr ""
+msgstr "Первое из этих чтений начинает отсчёт времени рукопожатия (`handshakeTimeoutMs`), общего для них всех и самого рукопожатия. По истечении чтение завершается с `TimeoutFailure`; если другая сторона закроет соединение раньше — с `ConnectionFailure`. После любого из них соединение бесполезно: закройте его."
 
 #: docs/node/server-requests.md
 msgid "A `Handler` is an object, or an instance of a class, with a function for each operation to answer:"
@@ -3187,7 +3187,7 @@ msgstr ""
 
 #: docs/node/server-requests.md
 msgid "`caFile`, `caFiles` (a list) or `caPem`"
-msgstr ""
+msgstr "`caFile`, `caFiles` (список) или `caPem`"
 
 #: docs/node/server-requests.md
 msgid "The authorities whose servers are accepted"
