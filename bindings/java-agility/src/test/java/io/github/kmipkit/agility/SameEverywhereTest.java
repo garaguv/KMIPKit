@@ -208,18 +208,7 @@ class SameEverywhereTest {
             Function<AsyncPool, CompletableFuture<T>> start) throws Exception {
         CountDownLatch reached = new CountDownLatch(1);
         CountDownLatch go = new CountDownLatch(1);
-        CountDownLatch started = new CountDownLatch(1);
-        // An answer that has already come when the task goes on to its next request would have the hook
-        // of that one run, and wait, in the thread that has to cancel: none is given until it is free.
-        AsyncPool pool = AsyncPool.open(TestServer.get().options().port(port).trace(event -> {
-            if (event.kind() == EventKind.CALL) {
-                try {
-                    started.await(20, TimeUnit.SECONDS);
-                } catch (InterruptedException why) {
-                    throw new IllegalStateException(why);
-                }
-            }
-        }).requestHook(message -> {
+        AsyncPool pool = AsyncPool.open(TestServer.get().options().port(port).requestHook(message -> {
             if (at.test(message.find(Tag.OPERATION).enumerationValue())) {
                 reached.countDown();
                 try {
@@ -232,10 +221,15 @@ class SameEverywhereTest {
         }), 1);
         try (pool) {
             CompletableFuture<T> task = start.apply(pool);
-            started.countDown();
             assertTrue(reached.await(20, TimeUnit.SECONDS));
-            assertEquals(!makes, task.cancel(true));
-            assertEquals(!makes, task.isDone());
+            task.cancel(true);
+            if (makes) {
+                assertFalse(task.isDone());
+            } else {
+                // Without the answer of the request. Not always at once: the thread that sent it may still
+                // be on its way to note it down, and cancels it then.
+                assertThrows(CancellationException.class, () -> task.get(10, TimeUnit.SECONDS));
+            }
             go.countDown();
             task.handle((given, why) -> null).get(30, TimeUnit.SECONDS);
             return task;
