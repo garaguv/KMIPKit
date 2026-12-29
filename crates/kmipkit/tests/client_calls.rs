@@ -688,10 +688,7 @@ fn errors_say_what_may_fix_them() {
         "Name: character U+0001 cannot be written in XML".into(),
     ));
     let hint = unwritten.hint().unwrap();
-    assert!(
-        hint.contains("not sent") && hint.contains("TTLV"),
-        "{hint}"
-    );
+    assert!(hint.contains("not sent") && hint.contains("TTLV"), "{hint}");
     let unread = Error::DecodeText {
         encoding: transport::Encoding::Json,
         error: kmipkit::codec::Error::new(
