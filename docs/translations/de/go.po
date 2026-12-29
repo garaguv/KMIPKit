@@ -2983,7 +2983,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The server, its version, and the KMIP version of the connection (`client.Version()`)."
-msgstr ""
+msgstr "Den Server, seine Version und die KMIP-Version der Verbindung (`client.Version()`)."
 
 #: docs/go/troubleshooting.md
 msgid "The error with its kind, message, hint and detail (`failure.Kind`, `err.Error()`, `failure.Hint`, `failure.Detail()`)."
@@ -2999,7 +2999,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "For `INTERNAL` (`the library panicked: this is a defect, report it`), the request that caused it, as `client.PreviewRequest(request, nil)` prints it."
-msgstr ""
+msgstr "Bei `INTERNAL` (`the library panicked: this is a defect, report it`) die Anfrage, die es verursacht hat, wie `client.PreviewRequest(request, nil)` sie ausgibt."
 
 #: docs/go/settings.md
 msgid "Part of the [Go guide](1). Every field of `Options`, `Retry`, `Vendor`, `Profile`, `Settings`, `CallOptions`, `Batch`, `ListenerOptions` and `Naming`, with its default. The settings and their defaults are the same in every language: [configuration.md](2) says what each decides and when to change it, with the Rust names; this page is how Go spells them. A test of the binding fails if a field is missing from this page."
@@ -3039,7 +3039,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "none: an encrypted key is `StatusConfiguration` when connecting"
-msgstr ""
+msgstr "keine: Ein verschlüsselter Schlüssel ist beim Verbinden `StatusConfiguration`"
 
 #: docs/go/settings.md
 msgid "The passphrase of the PEM private key, if it is encrypted: a `SecretText`. Nothing asks for it on the terminal."
@@ -3087,7 +3087,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "Negative (`-1`)"
-msgstr ""
+msgstr "Negativ (`-1`)"
 
 #: docs/go/settings.md
 msgid "Waits forever (for `ExchangeTimeout`, no bound beyond `Timeout`)."
@@ -3235,11 +3235,11 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The newest TLS offered: `TLS12` to see whether a server accepts TLS 1.2."
-msgstr ""
+msgstr "Die neueste angebotene TLS-Version: `TLS12`, um zu sehen, ob ein Server TLS 1.2 akzeptiert."
 
 #: docs/go/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `Client.TLSDetails` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "Die anzubietenden Schlüsselaustauschgruppen, im Format von OpenSSL (`\"X25519MLKEM768:x25519\"`); `Client.TLSDetails` sagt, welche vereinbart wurde ([Post-Quanten-TLS](1))."
 
 #: docs/go/settings.md
 msgid "The same lists, in memory. With `CRLFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
@@ -3259,31 +3259,31 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or in hexadecimal (`EnumerationNamesHexadecimal`). Both are always read."
-msgstr ""
+msgstr "In JSON und XML, ob Werte von Enumerationen mit Namen oder hexadezimal (`EnumerationNamesHexadecimal`) geschrieben werden. Beides wird immer gelesen."
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a mask is written by the names of its bits (`\"Encrypt\\|Decrypt\"`) or as its number (`MaskNamesNumber`: `12`). Both are always read."
-msgstr ""
+msgstr "In JSON und XML, ob eine Maske mit den Namen ihrer Bits (`\"Encrypt\\|Decrypt\"`) oder als ihre Zahl (`MaskNamesNumber`: `12`) geschrieben wird. Beides wird immer gelesen."
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether KMIP's tags are written by name or in hexadecimal (`TagNamesHexadecimal`: `\"0x420001\"`)."
-msgstr ""
+msgstr "In JSON und XML, ob die Tags von KMIP mit Namen oder hexadezimal (`TagNamesHexadecimal`: `\"0x420001\"`) geschrieben werden."
 
 #: docs/go/settings.md
 msgid "In JSON, whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are JSON numbers or hexadecimal strings (`JSONNumbersHexadecimal`)."
-msgstr ""
+msgstr "In JSON, ob Werte vom Typ Integer, Long Integer, Interval, Date-Time Extended und Boolean JSON-Zahlen oder hexadezimale Zeichenketten (`JSONNumbersHexadecimal`) sind."
 
 #: docs/go/settings.md
 msgid "In JSON, whether Date-Time values are ISO 8601 text or hexadecimal (`JSONDateTimesHexadecimal`)."
-msgstr ""
+msgstr "In JSON, ob Werte vom Typ Date-Time Text nach ISO 8601 oder hexadezimal (`JSONDateTimesHexadecimal`) sind."
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a structure says its type (`StructureTypesWritten`)."
-msgstr ""
+msgstr "In JSON und XML, ob eine Struktur ihren Typ sagt (`StructureTypesWritten`)."
 
 #: docs/go/settings.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XMLNamespaceWritten`)."
-msgstr ""
+msgstr "In XML, ob die Nachricht in `urn:oasis:tc:kmip:xmlns` ist (`XMLNamespaceWritten`)."
 
 #: docs/go/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReadingStrict` reads only the forms of the KMIP Profiles."
@@ -3303,7 +3303,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a vendor's items are written in hexadecimal or by the product's names (`ExtensionNamesByName`)."
-msgstr ""
+msgstr "In JSON und XML, ob die Items eines Herstellers hexadezimal oder mit den Namen des Produkts (`ExtensionNamesByName`) geschrieben werden."
 
 #: docs/go/settings.md
 msgid "Whether a response must be about the object its request named; `IdentifierCheckOff` does not compare ([below](1))."

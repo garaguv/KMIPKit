@@ -3091,11 +3091,11 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether a structure says its type (`StructureTypes.WRITTEN`)."
-msgstr ""
+msgstr "In JSON und XML, ob eine Struktur ihren Typ sagt (`StructureTypes.WRITTEN`)."
 
 #: docs/python/settings.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XmlNamespace.WRITTEN`)."
-msgstr ""
+msgstr "In XML, ob die Nachricht in `urn:oasis:tc:kmip:xmlns` ist (`XmlNamespace.WRITTEN`)."
 
 #: docs/python/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReading.STRICT` reads only the Profiles' forms."
@@ -3243,7 +3243,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "Operations (`Operation`) sent again besides those that only read."
-msgstr ""
+msgstr "Operationen (`Operation`), die außer denen, die nur lesen, erneut gesendet werden."
 
 #: docs/python/settings.md
 msgid "`Options(retry=None)`, the default, is one more attempt at once; a `Retry` given replaces it, so `Retry()` with its own defaults is **never**. What is sent again, and why only what only reads: [connections.md](1)."

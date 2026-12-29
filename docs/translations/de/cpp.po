@@ -1847,7 +1847,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "Die anzubietenden Schlüsselaustauschgruppen, im Format von OpenSSL (`\"X25519MLKEM768:x25519\"`); `Client::tls_details` sagt, welche vereinbart wurde ([Post-Quanten-TLS](1))."
 
 #: docs/cpp/settings.md
 msgid "none: nothing is checked"

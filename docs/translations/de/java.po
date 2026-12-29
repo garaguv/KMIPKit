@@ -2727,239 +2727,239 @@ msgstr "Diese Bibliothek ist ab der Version, die [Entscheidung 0034](1) enthält
 
 #: docs/java/troubleshooting.md
 msgid "Another native library in the same process can still meet it. What is known, and from where:"
-msgstr ""
+msgstr "Eine andere native Bibliothek im selben Prozess kann trotzdem darauf stoßen. Was bekannt ist und woher:"
 
 #: docs/java/troubleshooting.md
 msgid "It is repaired in JDK 28 (commit `eb4e83bddc`, first in the build 28+24)."
-msgstr ""
+msgstr "Er ist in JDK 28 behoben (Commit `eb4e83bddc`, zuerst im Build 28+24)."
 
 #: docs/java/troubleshooting.md
 msgid "[openjdk/jdk, pull request 33729](1)"
-msgstr ""
+msgstr "[openjdk/jdk, Pull Request 33729](1)"
 
 #: docs/java/troubleshooting.md
 msgid "It is on Windows only, on x64 and ARM64. The repair for JDK 27 was proposed, and not integrated on 2026-12-11."
-msgstr ""
+msgstr "Es gibt ihn nur unter Windows, auf x64 und ARM64. Die Korrektur für JDK 27 wurde vorgeschlagen und war am 2026-12-11 nicht integriert."
 
 #: docs/java/troubleshooting.md
 msgid "[openjdk/jdk27u, pull request 206](1)"
-msgstr ""
+msgstr "[openjdk/jdk27u, Pull Request 206](1)"
 
 #: docs/java/troubleshooting.md
 msgid "JDK 22 and 25 have it, on Windows x64. No repair for a JDK between 22 and 26 was found on 2026-12-11."
-msgstr ""
+msgstr "JDK 22 und 25 haben ihn, unter Windows x64. Am 2026-12-11 wurde keine Korrektur für ein JDK zwischen 22 und 26 gefunden."
 
 #: docs/java/troubleshooting.md
 msgid "Measured, and looked for in their repositories, by this project"
-msgstr ""
+msgstr "Gemessen und in ihren Repositorys gesucht, von diesem Projekt"
 
 #: docs/java/troubleshooting.md
 msgid "The JVM's option `-XX:StackShadowPages=38` avoids it: the JVM then keeps 152 KB for native functions and not 32 KB."
-msgstr ""
+msgstr "Die Option `-XX:StackShadowPages=38` der JVM vermeidet ihn: Die JVM hält dann 152 KB für native Funktionen frei und nicht 32 KB."
 
 #: docs/java/troubleshooting.md
 msgid "Measured by this project with JDK 25; OpenJDK does not say it"
-msgstr ""
+msgstr "Von diesem Projekt mit JDK 25 gemessen; OpenJDK sagt es nicht"
 
 #: docs/java/troubleshooting.md
 msgid "The version of the jar (that of the dependency, or of its file name) and of the native library (`Kmip.libraryVersion()` and `Kmip.abiVersion()`, which say nothing of the jar), and the releases they came from or the commit both were built from (`git rev-parse HEAD` in the clone)."
-msgstr ""
+msgstr "Die Version des Jars (die der Abhängigkeit oder die seines Dateinamens) und der nativen Bibliothek (`Kmip.libraryVersion()` und `Kmip.abiVersion()`, die nichts über das Jar sagen) und die Releases, aus denen sie kamen, oder den Commit, aus dem beide gebaut wurden (`git rev-parse HEAD` im Klon)."
 
 #: docs/java/troubleshooting.md
 msgid "`java -version`, the system and processor, the OpenSSL the library runs with (`Kmip.openSslVersion()`; before 1.1.0, `openssl version` on the machine), and from 1.3.0 on the file that was loaded (`Kmip.libraryPath()`)."
-msgstr ""
+msgstr "`java -version`, das System und den Prozessor, das OpenSSL, mit dem die Bibliothek läuft (`Kmip.openSslVersion()`; vor 1.1.0 `openssl version` auf dem Rechner), und ab 1.3.0 die geladene Datei (`Kmip.libraryPath()`)."
 
 #: docs/java/troubleshooting.md
 msgid "The server, its version, and the KMIP version of the connection (`client.version()`)."
-msgstr ""
+msgstr "Den Server, seine Version und die KMIP-Version der Verbindung (`client.version()`)."
 
 #: docs/java/troubleshooting.md
 msgid "The exception with its kind, message and hint (`error.toString()` has the three), and its stack trace."
-msgstr ""
+msgstr "Die Exception mit ihrer Art, ihrer Meldung und ihrem Hinweis (`error.toString()` enthält die drei) und ihren Stacktrace."
 
 #: docs/java/troubleshooting.md
 msgid "For a crash, the `hs_err_pid*.log` file. It has the command line, the environment variables the JVM reads, the paths of every library loaded and the memory near the fault: read it before posting it, as it may hold values of your program."
-msgstr ""
+msgstr "Bei einem Absturz die Datei `hs_err_pid*.log`. Sie enthält die Befehlszeile, die Umgebungsvariablen, die die JVM liest, die Pfade jeder geladenen Bibliothek und den Speicher in der Nähe des Fehlers: Lesen Sie sie, bevor Sie sie veröffentlichen, da sie Werte Ihres Programms enthalten kann."
 
 #: docs/java/troubleshooting.md
 msgid "For `INTERNAL` (`the library panicked: this is a defect, report it`), the request that caused it, as `client.previewRequest(request)` prints it."
-msgstr ""
+msgstr "Bei `INTERNAL` (`the library panicked: this is a defect, report it`) die Anfrage, die es verursacht hat, wie `client.previewRequest(request)` sie ausgibt."
 
 #: docs/java/settings.md
 msgid "Part of the [Java guide](1). Every setter of `ClientOptions`, `ListenerOptions`, `Call`, `Batch` and `Naming`, with its default. The settings and their defaults are the same in every language: [configuration.md](2) says what each decides and when to change it, with the Rust names; this page is how Java spells them. A test of the binding fails if a setter of `ClientOptions`, `ListenerOptions` or `Call` is missing from this page."
-msgstr ""
+msgstr "Teil der [Java-Anleitung](1). Jeder Setter von `ClientOptions`, `ListenerOptions`, `Call`, `Batch` und `Naming`, mit seinem Standardwert. Die Einstellungen und ihre Standardwerte sind in jeder Sprache dieselben: [configuration.md](2) sagt, was jede entscheidet und wann sie zu ändern ist, mit den Rust-Namen; diese Seite ist, wie Java sie schreibt. Ein Test des Bindings schlägt fehl, wenn ein Setter von `ClientOptions`, `ListenerOptions` oder `Call` auf dieser Seite fehlt."
 
 #: docs/java/settings.md
 msgid "Each setter returns the options, so they chain. A setting that is not set is the library's default. The options are read when a `Client`, `Pool` or `AsyncPool` is made from them."
-msgstr ""
+msgstr "Jeder Setter gibt die Optionen zurück, sie lassen sich also verketten. Für eine nicht gesetzte Einstellung gilt der Standardwert der Bibliothek. Die Optionen werden gelesen, wenn daraus ein `Client`, `Pool` oder `AsyncPool` erzeugt wird."
 
 #: docs/java/settings.md
 msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (kind `CONFIGURATION`)."
-msgstr ""
+msgstr "Der Server: ein Name, eine IPv4-Adresse oder eine IPv6-Adresse ohne Klammern (`::1`, `fe80::1%eth0`). Nie mit einem Port, der eine eigene Einstellung ist: `kms.example.com:5696`, `[::1]` oder ein Host mit `/`, `?`, `#`, `@`, `\\`, `%` (außer für die Zone einer IPv6-Adresse), einem Leerzeichen oder einem Steuerzeichen wird vor dem Verbinden abgelehnt (Fehlerart `CONFIGURATION`)."
 
 #: docs/java/settings.md
 msgid "The certificate the client presents (with its chain) and its private key, PEM files."
-msgstr ""
+msgstr "Das Zertifikat, das der Client vorlegt (mit seiner Kette), und sein privater Schlüssel, PEM-Dateien."
 
 #: docs/java/settings.md
 msgid "The same as a PKCS#12 archive and its password (null if it has none)."
-msgstr ""
+msgstr "Dasselbe als PKCS#12-Archiv und dessen Passwort (null, wenn es keines hat)."
 
 #: docs/java/settings.md
 msgid "none: an encrypted key is `CONFIGURATION` when connecting"
-msgstr ""
+msgstr "keine: Ein verschlüsselter Schlüssel ist beim Verbinden `CONFIGURATION`"
 
 #: docs/java/settings.md
 msgid "The passphrase of the PEM private key, if it is encrypted. Nothing asks for it on the terminal."
-msgstr ""
+msgstr "Die Passphrase des privaten PEM-Schlüssels, wenn er verschlüsselt ist. Auf dem Terminal wird nicht danach gefragt."
 
 #: docs/java/settings.md
 msgid "A *Username and Password* credential sent with every request; the password may be null."
-msgstr ""
+msgstr "Zugangsdaten vom Typ *Username and Password*, die mit jeder Anfrage gesendet werden; das Passwort darf null sein."
 
 #: docs/java/settings.md
 msgid "One more credential of any type, a *Credential* structure, sent with every request ([how](1)). From 1.4.0 on."
-msgstr ""
+msgstr "Weitere Zugangsdaten beliebigen Typs, eine *Credential*-Struktur, die mit jeder Anfrage gesendet wird ([wie](1)). Ab 1.4.0."
 
 #: docs/java/settings.md
 msgid "How long to wait for each read and each write on the connection, and for the whole TLS handshake; also for the connection to open, unless `connectTimeout` is set."
-msgstr ""
+msgstr "Wie lange auf jedes Lesen und jedes Schreiben auf der Verbindung und auf den ganzen TLS-Handshake gewartet wird; auch darauf, dass sich die Verbindung öffnet, es sei denn, `connectTimeout` ist gesetzt."
 
 #: docs/java/settings.md
 msgid "How long to wait for the connection to open (TCP), each address of the host in turn."
-msgstr ""
+msgstr "Wie lange darauf gewartet wird, dass sich die Verbindung öffnet (TCP), bei jeder Adresse des Hosts nacheinander."
 
 #: docs/java/settings.md
 msgid "The longest a whole exchange may take: writing a request and reading its whole response. Opening the connection is not part of it. When it passes, the call fails with `TIMEOUT` and the connection is closed. One request can have its own: `Call.exchangeTimeout` ([a call](1))."
-msgstr ""
+msgstr "Wie lange ein ganzer Austausch höchstens dauern darf: eine Anfrage schreiben und ihre ganze Antwort lesen. Das Öffnen der Verbindung gehört nicht dazu. Ist die Zeit abgelaufen, schlägt der Aufruf mit `TIMEOUT` fehl, und die Verbindung wird geschlossen. Eine Anfrage kann ihren eigenen haben: `Call.exchangeTimeout` ([ein Aufruf](1))."
 
 #: docs/java/settings.md
 msgid "How long `pool.get()` waits when every connection is in use, before throwing `POOL_TIMEOUT`."
-msgstr ""
+msgstr "Wie lange `pool.get()` wartet, wenn jede Verbindung in Gebrauch ist, bevor es `POOL_TIMEOUT` wirft."
 
 #: docs/java/settings.md
 msgid "Which applies to what, and which wins:"
-msgstr ""
+msgstr "Welcher wofür gilt und welcher gewinnt:"
 
 #: docs/java/settings.md
 msgid "**Opening** the TCP connection waits `connectTimeout` when it is set, and `timeout` when it is not: the two never add up for this step. A host with several addresses gives each that long."
-msgstr ""
+msgstr "**Das Öffnen** der TCP-Verbindung wartet `connectTimeout`, wenn es gesetzt ist, und `timeout`, wenn nicht: Die beiden addieren sich bei diesem Schritt nie. Ein Host mit mehreren Adressen gibt jeder so viel Zeit."
 
 #: docs/java/settings.md
 msgid "**The TLS handshake**, as a whole, has `timeout`, however its reads and writes are spread."
-msgstr ""
+msgstr "**Der TLS-Handshake** als Ganzes hat `timeout`, wie sich seine Lese- und Schreibvorgänge auch verteilen."
 
 #: docs/java/settings.md
 msgid "**Every exchange** waits `timeout` for each read and each write, over TLS and over HTTPS alike. It bounds each step, not the whole request: a server that answers slowly, but keeps answering, can take longer in total. A timeout is the kind `TIMEOUT`, and the request may have reached the server ([timeouts](1))."
-msgstr ""
+msgstr "**Jeder Austausch** wartet `timeout` auf jedes Lesen und jedes Schreiben, über TLS und über HTTPS gleichermaßen. Es begrenzt jeden Schritt, nicht die ganze Anfrage: Ein Server, der langsam antwortet, aber weiter antwortet, kann insgesamt länger brauchen. Ein Timeout ist die Art `TIMEOUT`, und die Anfrage kann den Server erreicht haben ([Timeouts](1))."
 
 #: docs/java/settings.md
 msgid "**`exchangeTimeout`** bounds the whole exchange: writing the request and reading its whole response, each read and write still within `timeout`. When it passes, the request fails with the kind `TIMEOUT`, and is sent again only as `retry` says. It is 120 seconds unless set: without a bound, a server that answers a few bytes at a time could stretch a request for as long as each read stays within `timeout`. A negative duration sets no bound."
-msgstr ""
+msgstr "**`exchangeTimeout`** begrenzt den ganzen Austausch: das Schreiben der Anfrage und das Lesen ihrer ganzen Antwort, wobei jedes Lesen und Schreiben weiterhin innerhalb von `timeout` bleibt. Ist es abgelaufen, schlägt die Anfrage mit der Art `TIMEOUT` fehl und wird nur so erneut gesendet, wie `retry` es sagt. Es sind 120 Sekunden, wenn nichts gesetzt ist: Ohne Grenze könnte ein Server, der immer nur einige Bytes antwortet, eine Anfrage so lange ausdehnen, wie jedes Lesen innerhalb von `timeout` bleibt. Eine negative Dauer setzt keine Grenze."
 
 #: docs/java/settings.md
 msgid "**A retry** (`retry(Retry)`) is a new attempt with the same timeouts; the delays of the retry are added between attempts."
-msgstr ""
+msgstr "**Eine Wiederholung** (`retry(Retry)`) ist ein neuer Versuch mit denselben Timeouts; die Wartezeiten der Wiederholung kommen zwischen den Versuchen hinzu."
 
 #: docs/java/settings.md
 msgid "**`poolWait`** is only the wait for a free connection of a `Pool` or `AsyncPool`, before any of the above; a request then has its own timeouts."
-msgstr ""
+msgstr "**`poolWait`** ist nur das Warten auf eine freie Verbindung eines `Pool` oder `AsyncPool`, vor all dem oben; eine Anfrage hat danach ihre eigenen Timeouts."
 
 #: docs/java/settings.md
 msgid "These are settings of the connection: a `Call` or a profile does not change them. There is one of each, here; the Rust library's two places for the same timeout (`ClientBuilder` and `TlsConfig`) are one in Java."
-msgstr ""
+msgstr "Das sind Einstellungen der Verbindung: Ein `Call` oder ein Profil ändert sie nicht. Jede gibt es einmal, hier; die beiden Stellen der Rust-Bibliothek für denselben Timeout (`ClientBuilder` und `TlsConfig`) sind in Java eine."
 
 #: docs/java/settings.md
 msgid "A `Duration` here means:"
-msgstr ""
+msgstr "Eine `Duration` bedeutet hier:"
 
 #: docs/java/settings.md
 msgid "Negative (`Duration.ofSeconds(-1)`)"
-msgstr ""
+msgstr "Negativ (`Duration.ofSeconds(-1)`)"
 
 #: docs/java/settings.md
 msgid "Waits forever (`exchangeTimeout`: no bound beyond `timeout`)."
-msgstr ""
+msgstr "Wartet unbegrenzt (`exchangeTimeout`: keine Grenze außer `timeout`)."
 
 #: docs/java/settings.md
 msgid "Waits forever."
-msgstr ""
+msgstr "Wartet unbegrenzt."
 
 #: docs/java/settings.md
 msgid "Refused with `IllegalArgumentException`: every read would fail at once."
-msgstr ""
+msgstr "Mit `IllegalArgumentException` abgelehnt: Jedes Lesen würde sofort fehlschlagen."
 
 #: docs/java/settings.md
 msgid "Less than a millisecond"
-msgstr ""
+msgstr "Weniger als eine Millisekunde"
 
 #: docs/java/settings.md
 msgid "When a request is sent again after the connection failed."
-msgstr ""
+msgstr "Wann eine Anfrage erneut gesendet wird, nachdem die Verbindung fehlgeschlagen ist."
 
 #: docs/java/settings.md
 msgid "null: one attempt"
-msgstr ""
+msgstr "null: ein Versuch"
 
 #: docs/java/settings.md
 msgid "How many more times `Client.connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: for a server that is starting or restarting ([connecting to a server that is not ready](1)). `also` means nothing here."
-msgstr ""
+msgstr "Wie viele weitere Male `Client.connect` (und ein Pool, wenn er eine Verbindung öffnet) versucht, die erste Verbindung zu öffnen, und die Wartezeiten: für einen Server, der gerade startet oder neu startet ([sich mit einem Server verbinden, der nicht bereit ist](1)). `also` bedeutet hier nichts."
 
 #: docs/java/settings.md
 msgid "null: none"
-msgstr ""
+msgstr "null: keine"
 
 #: docs/java/settings.md
 msgid "`Retry` is a record: `new Retry(attempts, delay, backoff, maxDelay, also)`, or `Retry.of(attempts, delay)` for the usual case."
-msgstr ""
+msgstr "`Retry` ist ein Record: `new Retry(attempts, delay, backoff, maxDelay, also)`, oder `Retry.of(attempts, delay)` für den üblichen Fall."
 
 #: docs/java/settings.md
 msgid "Component"
-msgstr ""
+msgstr "Komponente"
 
 #: docs/java/settings.md
 msgid "How many more times, at most. 0 is never, and then saying anything else is refused."
-msgstr ""
+msgstr "Wie viele weitere Male höchstens. 0 ist nie, und dann etwas anderes anzugeben wird abgelehnt."
 
 #: docs/java/settings.md
 msgid "The wait before the first repetition. `Duration.ZERO` for none, and less than a millisecond is one; null is refused."
-msgstr ""
+msgstr "Die Wartezeit vor der ersten Wiederholung. `Duration.ZERO` für keine, und weniger als eine Millisekunde ist eine; null wird abgelehnt."
 
 #: docs/java/settings.md
 msgid "2 with `Retry.of`"
-msgstr ""
+msgstr "2 mit `Retry.of`"
 
 #: docs/java/settings.md
 msgid "By how much the wait is multiplied each time. 1 waits the same every time; 0 is refused."
-msgstr ""
+msgstr "By how much the wait is multiplied each time. 1 waits the same every time; 0 is refused."
 
 #: docs/java/settings.md
 msgid "null, which means 30 seconds"
-msgstr ""
+msgstr "null, was 30 Sekunden bedeutet"
 
 #: docs/java/settings.md
 msgid "The longest wait, however much it has grown. `Duration.ZERO`, from 1.5.0 on, is no wait, whatever `delay` says (it was 1 ms), and less than a millisecond is one."
-msgstr ""
+msgstr "Die längste Wartezeit, wie sehr sie auch gewachsen ist. `Duration.ZERO`, ab 1.5.0, ist keine Wartezeit, was auch immer `delay` sagt (vorher war es 1 ms), und weniger als eine Millisekunde ist eine."
 
 #: docs/java/settings.md
 msgid "an empty list"
-msgstr ""
+msgstr "eine leere Liste"
 
 #: docs/java/settings.md
 msgid "Operations (`io.github.kmipkit.spec.Operation`) sent again besides those that only read."
-msgstr ""
+msgstr "Operationen (`io.github.kmipkit.spec.Operation`), die außer denen, die nur lesen, erneut gesendet werden."
 
 #: docs/java/settings.md
 msgid "A negative number or duration is refused with `IllegalArgumentException`. What is sent again by default, and why nothing else is, is in [connections.md](1)."
-msgstr ""
+msgstr "Eine negative Zahl oder Dauer wird mit `IllegalArgumentException` abgelehnt. Was standardmäßig erneut gesendet wird und warum nichts anderes, steht in [connections.md](1)."
 
 #: docs/java/settings.md
 msgid "Whether the connection stays open between requests, or one is opened and closed for each (`PER_REQUEST`)."
-msgstr ""
+msgstr "Ob die Verbindung zwischen Anfragen offen bleibt oder für jede eine geöffnet und geschlossen wird (`PER_REQUEST`)."
 
 #: docs/java/settings.md
 msgid "The path of those requests. It turns HTTPS on by itself."
-msgstr ""
+msgstr "Der Pfad dieser Anfragen. Er schaltet HTTPS von selbst ein."
 
 #: docs/java/settings.md
 msgid "`TTLV`, `JSON` or `XML`."
@@ -2967,223 +2967,223 @@ msgstr "`TTLV`, `JSON` oder `XML`."
 
 #: docs/java/settings.md
 msgid "The size of a pool is the second argument of `Pool.open(options, size)` and `AsyncPool.open(options, size)`; the executor on which an asynchronous pool's futures complete, the third of `AsyncPool.open(options, size, executor)` (`ForkJoinPool.commonPool()` if not given)."
-msgstr ""
+msgstr "Die Größe eines Pools ist das zweite Argument von `Pool.open(options, size)` und `AsyncPool.open(options, size)`; der Executor, auf dem die Futures eines asynchronen Pools abgeschlossen werden, das dritte von `AsyncPool.open(options, size, executor)` (`ForkJoinPool.commonPool()`, wenn nicht angegeben)."
 
 #: docs/java/settings.md
 msgid "The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them."
-msgstr ""
+msgstr "Die KMIP-Versionen, auf die sich der Client mit dem Server einigen darf: die erste aus der Liste des Servers, seiner Rangfolge, die eine davon ist."
 
 #: docs/java/settings.md
 msgid "The largest response read, in bytes. 0 is the default."
-msgstr ""
+msgstr "Die größte Antwort, die gelesen wird, in Bytes. 0 ist der Standardwert."
 
 #: docs/java/settings.md
 msgid "The most deeply nested response read. 0 is the default. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "Die am tiefsten verschachtelte Antwort, die gelesen wird. 0 ist der Standardwert. Höchstens 128: Mehr gilt als 128, damit keine Nachricht den Stack des Threads, der sie liest, zum Überlauf bringen kann."
 
 #: docs/java/settings.md
 msgid "The oldest TLS accepted: `TLS_1_2` or `TLS_1_3`."
-msgstr ""
+msgstr "Das älteste akzeptierte TLS: `TLS_1_2` oder `TLS_1_3`."
 
 #: docs/java/settings.md
 msgid "The newest TLS offered: `TLS_1_2` to see whether a server accepts TLS 1.2."
-msgstr ""
+msgstr "Die neueste angebotene TLS-Version: `TLS_1_2`, um zu sehen, ob ein Server TLS 1.2 akzeptiert."
 
 #: docs/java/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `client.tlsDetails()` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "Die anzubietenden Schlüsselaustauschgruppen, im Format von OpenSSL (`\"X25519MLKEM768:x25519\"`); `client.tlsDetails()` sagt, welche vereinbart wurde ([Post-Quanten-TLS](1))."
 
 #: docs/java/settings.md
 msgid "Where KMIP servers differ, the default is what KMIP says ([interop.md](1)). What a known server needs is its **profile**; what the options say comes before the profile, and what a call or a batch says comes before the options ([profiles.md](2), the same in every language):"
-msgstr ""
+msgstr "Wo sich KMIP-Server unterscheiden, ist die Voreinstellung, was KMIP sagt ([interop.md](1)). Was ein bekannter Server braucht, ist sein **Profil**; was die Optionen sagen, kommt vor dem Profil, und was ein Aufruf oder ein Batch sagt, kommt vor den Optionen ([profiles.md](2), in jeder Sprache gleich):"
 
 #: docs/java/settings.md
 msgid "`Profile.find(product, version)` finds the profile of a product, named as people name it (`\"Cosmian KMS\"`, in any case) or by its name, in lower case with `_` between its words (`\"cosmian_kms\"`), at one version. A version the profile was not prepared for throws `KmipException` of kind `INVALID_ARGUMENT`, whose message names the versions it knows: a newer server may have fixed what the profile works around, or broken something else, so only the program can decide to use the profile of another version. `profile.product()` and `profile.version()` are what was found, with the product's own name whatever name was given (`\"Cosmian KMS\"` for `\"cosmian_kms\"`); `toString()` is `\"Cosmian KMS 5.30.0\"`."
-msgstr ""
+msgstr "`Profile.find(product, version)` findet das Profil eines Produkts, genannt, wie Menschen es nennen (`\"Cosmian KMS\"`, in beliebiger Groß- und Kleinschreibung), oder mit seinem Namen in Kleinbuchstaben mit `_` zwischen den Wörtern (`\"cosmian_kms\"`), in einer Version. Eine Version, für die das Profil nicht vorbereitet wurde, wirft eine `KmipException` der Art `INVALID_ARGUMENT`, deren Meldung die Versionen nennt, die es kennt: Ein neuerer Server kann behoben haben, was das Profil umgeht, oder etwas anderes kaputtgemacht haben, nur das Programm kann also entscheiden, das Profil einer anderen Version zu verwenden. `profile.product()` und `profile.version()` sind, was gefunden wurde, mit dem eigenen Namen des Produkts, welcher Name auch angegeben wurde (`\"Cosmian KMS\"` für `\"cosmian_kms\"`); `toString()` ist `\"Cosmian KMS 5.30.0\"`."
 
 #: docs/java/settings.md
 msgid "What a profile is, a program can read: every one of them, what each sets and why (the fields of the note the library keeps with each setting, [profiles.md](1)). Which one a server needs, the server can be asked (`client.detectProfile()`, only a suggestion), and a profile the library does not have is loaded from its file (`Profile.fromFile(path, version)`): both are in [connecting](2)."
-msgstr ""
+msgstr "Was ein Profil ist, kann ein Programm lesen: jedes davon, was jedes setzt und warum (die Felder der Notiz, die die Bibliothek zu jeder Einstellung führt, [profiles.md](1)). Welches ein Server braucht, lässt sich der Server fragen (`client.detectProfile()`, nur ein Vorschlag), und ein Profil, das die Bibliothek nicht hat, wird aus seiner Datei geladen (`Profile.fromFile(path, version)`): Beides steht unter [Verbinden](2)."
 
 #: docs/java/settings.md
 msgid "Every profile the library has, one per product and version: the built-in ones, then those [loaded](1), as they are when it is called."
-msgstr ""
+msgstr "Jedes Profil, das die Bibliothek hat, eines je Produkt und Version: die eingebauten, dann die [geladenen](1), wie sie beim Aufruf sind."
 
 #: docs/java/settings.md
 msgid "The product in lower case with `_` between its words, which `find` also accepts, and the name of its function in Rust for a built-in one: `\"cosmian_kms\"`."
-msgstr ""
+msgstr "Das Produkt in Kleinbuchstaben mit `_` zwischen seinen Wörtern, das auch `find` nimmt, und der Name seiner Funktion in Rust, wenn es eingebaut ist: `\"cosmian_kms\"`."
 
 #: docs/java/settings.md
 msgid "Whether it is built into the library (false: loaded), and where what it sets was measured (the `source` of its file)."
-msgstr ""
+msgstr "Ob es in die Bibliothek eingebaut ist (false: geladen), und wo gemessen wurde, was es setzt (die `source` seiner Datei)."
 
 #: docs/java/settings.md
 msgid "How the server says it is the product, in its answer to *Query*: a `Profile.Identifies` (`vendorIdentification()`, `serverName()`, `productName()`, `versionFrom()`), or null if the profile cannot be detected."
-msgstr ""
+msgstr "Woran der Server in seiner Antwort auf *Query* als das Produkt zu erkennen ist: ein `Profile.Identifies` (`vendorIdentification()`, `serverName()`, `productName()`, `versionFrom()`), oder null, wenn sich das Profil nicht erkennen lässt."
 
 #: docs/java/settings.md
 msgid "The product the connection is told, at the profile's version (`Vendor.of(\"Cosmian KMS\", 5, 30, 0)`), or null if the library has no extensions of it."
-msgstr ""
+msgstr "Das Produkt, das der Verbindung gesagt wird, in der Version des Profils (`Vendor.of(\"Cosmian KMS\", 5, 30, 0)`), oder null, wenn die Bibliothek keine Erweiterungen davon hat."
 
 #: docs/java/settings.md
 msgid "What it sets: a list of `Profile.Entry`, each `setting()` (`\"mask_names\"`), `value()` (the constant: `MaskNames.NUMBER`), `since()` and `until()` (the versions that need it; `until()` null for every later one the profile knows), and `note()`: a `Profile.Note` with `date()`, `change()`, `reason()`, `standard()` and `tested()`."
-msgstr ""
+msgstr "Was es setzt: eine Liste von `Profile.Entry`, jeder mit `setting()` (`\"mask_names\"`), `value()` (die Konstante: `MaskNames.NUMBER`), `since()` und `until()` (die Versionen, die es brauchen; `until()` null für jede spätere, die das Profil kennt) und `note()`: eine `Profile.Note` mit `date()`, `change()`, `reason()`, `standard()` und `tested()`."
 
 #: docs/java/settings.md
 msgid "The same as one [`Settings`](1), null where it says nothing."
-msgstr ""
+msgstr "Dasselbe als ein [`Settings`](1), null, wo es nichts sagt."
 
 #: docs/java/settings.md
 msgid "What it says of the agreement on the version, or null."
-msgstr ""
+msgstr "Was es über das Vereinbaren der Version sagt, oder null."
 
 #: docs/java/settings.md
 msgid "The settings below that one product at one version needs; the product is also told, as `vendor` would ([profiles.md](1))."
-msgstr ""
+msgstr "Die Einstellungen unten, die ein Produkt in einer Version braucht; auch das Produkt wird gesagt, wie `vendor` es täte ([profiles.md](1))."
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or in hexadecimal (`HEXADECIMAL`). Both are always read."
-msgstr ""
+msgstr "In JSON und XML, ob Werte von Enumerationen mit Namen oder hexadezimal (`HEXADECIMAL`) geschrieben werden. Beides wird immer gelesen."
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether a mask is written by the names of its bits (`\"Encrypt\\|Decrypt\"`) or as its number (`NUMBER`: `12`). Both are always read."
-msgstr ""
+msgstr "In JSON und XML, ob eine Maske mit den Namen ihrer Bits (`\"Encrypt\\|Decrypt\"`) oder als ihre Zahl (`NUMBER`: `12`) geschrieben wird. Beides wird immer gelesen."
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether KMIP's tags are written by name or in hexadecimal (`HEXADECIMAL`: `\"0x420001\"`)."
-msgstr ""
+msgstr "In JSON und XML, ob die Tags von KMIP mit Namen oder hexadezimal (`HEXADECIMAL`: `\"0x420001\"`) geschrieben werden."
 
 #: docs/java/settings.md
 msgid "In JSON, whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are JSON numbers or hexadecimal strings (`HEXADECIMAL`)."
-msgstr ""
+msgstr "In JSON, ob Werte vom Typ Integer, Long Integer, Interval, Date-Time Extended und Boolean JSON-Zahlen oder hexadezimale Zeichenketten (`HEXADECIMAL`) sind."
 
 #: docs/java/settings.md
 msgid "In JSON, whether Date-Time values are ISO 8601 text or hexadecimal (`HEXADECIMAL`)."
-msgstr ""
+msgstr "In JSON, ob Werte vom Typ Date-Time Text nach ISO 8601 oder hexadezimal (`HEXADECIMAL`) sind."
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether a structure says its type (`WRITTEN`)."
-msgstr ""
+msgstr "In JSON und XML, ob eine Struktur ihren Typ sagt (`WRITTEN`)."
 
 #: docs/java/settings.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`WRITTEN`)."
-msgstr ""
+msgstr "In XML, ob die Nachricht in `urn:oasis:tc:kmip:xmlns` ist (`WRITTEN`)."
 
 #: docs/java/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number (`STRICT`: only the forms of the Profiles)."
-msgstr ""
+msgstr "Ob eine Antwort in JSON oder XML auch einen Namen verwenden darf, der sich von dem in KMIP nur in Unterstrichen oder in Groß- und Kleinschreibung unterscheidet, oder eine kurze hexadezimale Zahl (`STRICT`: nur die Formen der Profiles)."
 
 #: docs/java/settings.md
 msgid "What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`KEEP`) is read without it, and the attribute is in `response.unreadAttributes()`."
-msgstr ""
+msgstr "Was mit einer Antwort geschieht, die ein Attribut hat, das nicht ist, wie KMIP es definiert: Die Antwort schlägt fehl, oder (`KEEP`) sie wird ohne es gelesen, und das Attribut steht in `response.unreadAttributes()`."
 
 #: docs/java/settings.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or ends the agreement (`ONLY_REFUSALS`). The connection's only: the version is agreed once."
-msgstr ""
+msgstr "Ob eine Antwort auf *Discover Versions*, die sich nicht lesen lässt, eine Ablehnung dieser Version ist (die nächste wird versucht) oder das Vereinbaren beendet (`ONLY_REFUSALS`). Nur an der Verbindung: Die Version wird einmal vereinbart."
 
 #: docs/java/settings.md
 msgid "Which product the server is. It adds one: call it once per product ([vendor extensions](1))."
-msgstr ""
+msgstr "Welches Produkt der Server ist. Es fügt eines hinzu: Rufen Sie es einmal je Produkt auf ([Herstellererweiterungen](1))."
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether a vendor's items are written in hexadecimal or by the product's names (`BY_NAME`)."
-msgstr ""
+msgstr "In JSON und XML, ob die Items eines Herstellers hexadezimal oder mit den Namen des Produkts (`BY_NAME`) geschrieben werden."
 
 #: docs/java/settings.md
 msgid "Whether a response to an operation on one object (Get, Activate, Revoke, Destroy, Encrypt, Decrypt, Sign, Get Attributes...) must carry the *Unique Identifier* its request named, as KMIP says: one about another object fails with `INVALID_RESPONSE`. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. `OFF` does not compare it, for a server known to write identifiers in a form of its own. Nothing changes on the wire, and no profile sets it ([decision 0029](1))."
-msgstr ""
+msgstr "Ob eine Antwort auf eine Operation an einem Objekt (Get, Activate, Revoke, Destroy, Encrypt, Decrypt, Sign, Get Attributes …) den *Unique Identifier* enthalten muss, den ihre Anfrage genannt hat, wie KMIP es sagt: Eine zu einem anderen Objekt schlägt mit `INVALID_RESPONSE` fehl. Eine Anfrage ohne Kennung, die eine mehrteilige Operation fortsetzt (sie hat einen *Correlation Value*), wird nicht verglichen: Ihr Schlüssel ist der der Operation, die sie fortsetzt. `OFF` vergleicht nicht, für einen Server, von dem bekannt ist, dass er Kennungen in einer eigenen Form schreibt. An dem, was übertragen wird, ändert sich nichts, und kein Profil setzt es ([Entscheidung 0029](1))."
 
 #: docs/java/settings.md
 msgid "Sets the eleven settings above that are not `profile`, `negotiation` or `vendor` at once, from one [`Settings`](1), and [`keepUnreadAnswer`](2): what it says over what was set."
-msgstr ""
+msgstr "Setzt die elf Einstellungen oben, die nicht `profile`, `negotiation` oder `vendor` sind, auf einmal, aus einem [`Settings`](1), und [`keepUnreadAnswer`](2): was es sagt, über das, was gesetzt war."
 
 #: docs/java/settings.md
 msgid "The default of each is what applies when neither a call, nor the options, nor the profile says anything; null leaves it to the next level. Each value is an enum with the number the C ABI gives it (`MaskNames.NUMBER.number()`, `MaskNames.of(2)`). Over TTLV only `unreadableAttributes`, `identifierCheck` and [`keepUnreadAnswer`](1) change anything: TTLV has one form."
-msgstr ""
+msgstr "Der jeweilige Standardwert gilt, wenn weder ein Aufruf noch die Optionen noch das Profil etwas sagt; null überlässt es der nächsten Ebene. Jeder Wert ist ein Enum mit der Nummer, die die C-ABI ihm gibt (`MaskNames.NUMBER.number()`, `MaskNames.of(2)`). Über TTLV ändern nur `unreadableAttributes`, `identifierCheck` und [`keepUnreadAnswer`](1) etwas: TTLV hat nur eine Form."
 
 #: docs/java/settings.md
 msgid "`Settings` holds the twelve settings that a connection, a call and a batch share (all of the table above but `profile`, `negotiation` and `vendor`, and [`keepUnreadAnswer`](1); no profile sets it or `identifierCheck`), for a program that reads them from its configuration or passes them around. It is immutable: `new Settings()` says nothing, and each wither returns a new value; the getters of the same names (`maskNames()`) give the value or null."
-msgstr ""
+msgstr "`Settings` enthält die zwölf Einstellungen, die eine Verbindung, ein Aufruf und ein Batch gemeinsam haben (alle aus der Tabelle oben außer `profile`, `negotiation` und `vendor`, und [`keepUnreadAnswer`](1); kein Profil setzt dieses oder `identifierCheck`), für ein Programm, das sie aus seiner Konfiguration liest oder herumreicht. Es ist unveränderlich: `new Settings()` sagt nichts, und jeder Wither gibt einen neuen Wert zurück; die Getter mit denselben Namen (`maskNames()`) liefern den Wert oder null."
 
 #: docs/java/settings.md
 msgid "Set what the settings say over what was set; what they do not say stays."
-msgstr ""
+msgstr "Setzen, was die Einstellungen sagen, über das, was gesetzt war; was sie nicht sagen, bleibt."
 
 #: docs/java/settings.md
 msgid "These settings, and those of `fallback` for what these do not say."
-msgstr ""
+msgstr "Diese Einstellungen und die von `fallback` für das, was diese nicht sagen."
 
 #: docs/java/settings.md
 msgid "The connection's, later ([below](1))."
-msgstr ""
+msgstr "Die der Verbindung, später ([unten](1))."
 
 #: docs/java/settings.md
 msgid "A function told about every exchange, reconnection and retry ([diagnostics](1))."
-msgstr ""
+msgstr "Eine Funktion, die von jedem Austausch, jedem Wiederaufbau der Verbindung und jeder Wiederholung erfährt ([Diagnose](1))."
 
 #: docs/java/settings.md
 msgid "A function asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](1))."
-msgstr ""
+msgstr "Eine Funktion, die zu jeder Anfrage befragt wird, bevor sie gesendet wird: senden, ablehnen oder mit ergänzten Feldern senden ([Anfragen prüfen](1))."
 
 #: docs/java/settings.md
 msgid "null: off"
-msgstr ""
+msgstr "null: aus"
 
 #: docs/java/settings.md
 msgid "Keeps up to this many bytes of an answer that arrived whole and cannot be read in the exception, for `unreadAnswer()` ([below](1)). 0 keeps nothing. It can hold secrets."
-msgstr ""
+msgstr "Behält bis zu so viele Bytes einer Antwort, die ganz ankam und sich nicht lesen lässt, in der Exception, für `unreadAnswer()` ([unten](1)). 0 behält nichts. Sie kann Geheimnisse enthalten."
 
 #: docs/java/settings.md
 msgid "When an answer arrives whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP), the exception says where and what was found, and nobody sees the answer: the trace is made of messages that were read, and `sendRaw` fails the same way. `keepUnreadAnswer(bytes)` keeps its start in the exception, where `error.unreadAnswer()` gives it ([exceptions](1)):"
-msgstr ""
+msgstr "Kommt eine Antwort ganz an und lässt sich nicht lesen (TTLV, das nicht gültig ist, JSON oder XML, das kein KMIP ist), sagt die Exception, wo und was gefunden wurde, und niemand sieht die Antwort: Der Trace besteht aus Nachrichten, die gelesen wurden, und `sendRaw` schlägt ebenso fehl. `keepUnreadAnswer(bytes)` behält ihren Anfang in der Exception, wo `error.unreadAnswer()` ihn liefert ([Exceptions](1)):"
 
 #: docs/java/settings.md
 msgid "null (the default)"
-msgstr ""
+msgstr "null (die Voreinstellung)"
 
 #: docs/java/settings.md
 msgid "What the next level says; at the connection, nothing."
-msgstr ""
+msgstr "Was die nächste Ebene sagt; an der Verbindung nichts."
 
 #: docs/java/settings.md
 msgid "Nothing, whatever the connection says: how a call turns it off."
-msgstr ""
+msgstr "Nichts, was auch immer die Verbindung sagt: So schaltet ein Aufruf es aus."
 
 #: docs/java/settings.md
 msgid "A number of bytes"
-msgstr ""
+msgstr "Eine Anzahl von Bytes"
 
 #: docs/java/settings.md
 msgid "Up to that many, the start of the answer. More than `UnreadAnswer.MAX` (1 MiB) keeps 1 MiB."
-msgstr ""
+msgstr "Bis zu so viele, den Anfang der Antwort. Mehr als `UnreadAnswer.MAX` (1 MiB) behält 1 MiB."
 
 #: docs/java/settings.md
 msgid "Negative"
-msgstr ""
+msgstr "Negativ"
 
 #: docs/java/settings.md
 msgid "Refused: `IllegalArgumentException`."
-msgstr ""
+msgstr "Abgelehnt: `IllegalArgumentException`."
 
 #: docs/java/settings.md
 msgid "It is off by default, and no profile turns it on, because the answer can hold secrets: a key the server sent, a password. Keeping it is a decision for someone diagnosing a server, not a property of the server. It applies to every answer read: those of the operations and of `send`, of `sendRaw`, of a batch, of an `AsyncPool`, and of the agreement on the version when connecting (with `negotiation(Negotiation.ONLY_REFUSALS)` an answer to *Discover Versions* that cannot be read fails the connection, and keeps it). A call, a batch and `Client.setSettings` say it over the connection; `client.settings().keepUnreadAnswer()` reads it back (null, 0 or the number). What is kept, and what never shows it, is in [secrets](1)."
-msgstr ""
+msgstr "Es ist standardmäßig ausgeschaltet, und kein Profil schaltet es ein, weil die Antwort Geheimnisse enthalten kann: einen vom Server gesendeten Schlüssel, ein Passwort. Sie zu behalten ist eine Entscheidung dessen, der einen Server diagnostiziert, keine Eigenschaft des Servers. Es gilt für jede gelesene Antwort: die der Operationen und von `send`, von `sendRaw`, eines Batches, eines `AsyncPool` und des Vereinbarens der Version beim Verbinden (mit `negotiation(Negotiation.ONLY_REFUSALS)` lässt eine Antwort auf *Discover Versions*, die sich nicht lesen lässt, die Verbindung fehlschlagen, und sie wird behalten). Ein Aufruf, ein Batch und `Client.setSettings` sagen es vor der Verbindung; `client.settings().keepUnreadAnswer()` liest es zurück (null, 0 oder die Zahl). Was behalten wird und was es nie zeigt, steht unter [Geheimnisse](1)."
 
 #: docs/java/settings.md
 msgid "Unless its logs are turned on ([from the program, or with `KMIPKIT_LOG` or `-Dkmipkit.log`](1)), the library writes nothing anywhere by itself: no standard output, no file. The one exception is the message of a panic of the library (a defect), on standard error ([safety](2)). It reads no system property and no environment variable to decide how to connect; OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities. (Finding the native library is the binding's own business, and does read one of each: [install](3).)"
-msgstr ""
+msgstr "Wenn ihre Logs nicht eingeschaltet sind ([aus dem Programm oder mit `KMIPKIT_LOG` oder `-Dkmipkit.log`](1)), schreibt die Bibliothek von sich aus nirgendwohin etwas: keine Standardausgabe, keine Datei. Die einzige Ausnahme ist die Meldung einer Panic der Bibliothek (ein Fehler in ihr selbst), auf der Standardfehlerausgabe ([Sicherheit](2)). Sie liest keine System-Property und keine Umgebungsvariable, um zu entscheiden, wie sie sich verbindet; OpenSSL liest seine eigenen (`SSL_CERT_FILE`, `SSL_CERT_DIR`), um die Zertifizierungsstellen des Systems zu finden. (Die native Bibliothek zu finden ist Sache des Bindings und liest sehr wohl je eine davon: [Installieren](3).)"
 
 #: docs/java/settings.md
 msgid "After `Client.connect`, these change the client from now on; a call or a batch still says otherwise for its own message. What belongs to the connection itself (TLS, the transport, the encoding, the version and `negotiation`) does not change."
-msgstr ""
+msgstr "Nach `Client.connect` ändern diese den Client von da an; ein Aufruf oder ein Batch sagt für seine eigene Nachricht weiterhin etwas anderes. Was zur Verbindung selbst gehört (TLS, der Transport, die Kodierung, die Version und `negotiation`), ändert sich nicht."
 
 #: docs/java/settings.md
 msgid "The settings of how the library behaves with a server: what it says over what the client had (its options, their profile, what it was told since); what it does not say stays."
-msgstr ""
+msgstr "Die Einstellungen dazu, wie sich die Bibliothek gegenüber einem Server verhält: was es sagt, über das, was der Client hatte (seine Optionen, deren Profil, was ihm seitdem gesagt wurde); was es nicht sagt, bleibt."
 
 #: docs/java/settings.md
 msgid "The settings of the connection: what it was told, and its profile's where it was told nothing. Null in it is the standard."
-msgstr ""
+msgstr "Die Einstellungen der Verbindung: was ihr gesagt wurde, und die ihres Profils, wo ihr nichts gesagt wurde. Ein null darin ist der Standard."
 
 #: docs/java/settings.md
 msgid "Stops sending a credential: every one equal to the item given is removed, added this way or given in the options. Returns whether there was one."
