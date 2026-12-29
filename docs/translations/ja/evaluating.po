@@ -5807,7 +5807,7 @@ msgstr "**OpenSSL を組み込むビルドだけが使うもの**: `openssl-src`
 
 #: docs/evaluating/supply-chain.md
 msgid "None of these but `openssl-src` is a dependency of a program that uses KMIPKit, and that one only through a library built with OpenSSL inside. The fuzzers are a separate project with their own `fuzz/Cargo.lock`, and so is [what runs in Kubernetes](1)."
-msgstr ""
+msgstr "これらのうち、KMIPKit を使うプログラムの依存関係になるのは `openssl-src` だけで、それも、OpenSSL を組み込んでビルドしたライブラリを通してだけです。ファザーは、独自の `fuzz/Cargo.lock` を持つ別のプロジェクトで、[Kubernetes で動作するもの](1)も同じです。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What each binding adds"
@@ -6183,660 +6183,660 @@ msgstr "**Maven Central 用を除く、独自の署名。** 来歴のアテス�
 
 #: docs/evaluating/supply-chain.md
 msgid "**Reproducible-build verification**, except for the crate and the jars. The registry jobs build the crate and the jars again from the tagged commit and stop if they differ from the release's (the crate: the same archive, or the same files in it); `cargo package` gives the same archive after the sources' timestamps change, and so does the jar build ([checked once, by hand](1)). Nobody has checked it for the C libraries or the wheels."
-msgstr ""
+msgstr "クレートと jar を除く、**再現可能なビルドの検証**。レジストリ用のジョブは、タグの付いたコミットからクレートと jar をもう一度ビルドし、リリースのものと異なれば止まります（クレートでは、同じアーカイブか、その中のファイルが同じであること）。`cargo package` は、ソースのタイムスタンプが変わっても同じアーカイブを作り、jar のビルドも同じです（[手作業で 1 回確認](1)）。C ライブラリと wheel については、誰も確認していません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**Independent review of the dependencies.** No `cargo vet` or `cargo crev` audits; the check is cargo-deny's advisories and licences."
-msgstr ""
+msgstr "**依存関係の独立したレビュー。** `cargo vet` や `cargo crev` の監査はありません。検査は、cargo-deny によるアドバイザリとライセンスのものです。"
 
 #: docs/evaluating/supply-chain.md
 msgid "**An advisory check of the bindings' build tools.** cargo-deny covers Rust. Maven's plugins are pinned in the pom; `hatchling`, pytest, ruff and mypy by version and SHA-256 in the `requirements-*.txt` files; Go needs none. Dependabot proposes their updates, but no job checks them against an advisory database."
-msgstr ""
+msgstr "**バインディングのビルドツールの、アドバイザリとの照合。** cargo-deny の対象は Rust です。Maven のプラグインは pom で、`hatchling`、pytest、ruff、mypy は `requirements-*.txt` ファイルでバージョンと SHA-256 により固定しています。Go には必要ありません。Dependabot が更新を提案しますが、アドバイザリデータベースと照合するジョブはありません。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Every release has its SBOM but those of the two editor plugins (`vscode` and `jetbrains`) up to 1.2.0; from 1.2.0 on, that of every package in every language ([what a release contains](1)). The notes of a release of 2026-12-24 or later say which files are its SBOMs and what each covers. For a commit that is not released, generate one from the lock file with your own tool (for example CycloneDX's cargo plugin, the one the release workflow uses); it will list the crates of this page."
-msgstr ""
+msgstr "1.2.0 までの 2 つのエディタープラグイン（`vscode` と `jetbrains`）のものを除き、すべてのリリースに SBOM があります。1.2.0 以降は、すべての言語のすべてのパッケージの SBOM です（[リリースに含まれるもの](1)）。2026-12-24 以降のリリースのノートには、どのファイルが SBOM で、それぞれが何を対象とするかが書かれています。リリースしていないコミットについては、自分のツール（たとえば、リリースのワークフローが使っている CycloneDX の cargo プラグイン）でロックファイルから生成してください。このページのクレートが一覧になります。"
 
 #: docs/evaluating/audits.md
 msgid "Preparing an audit"
-msgstr ""
+msgstr "監査の準備"
 
 #: docs/evaluating/audits.md
 msgid "For whoever has to show an auditor how a system with KMIPKit meets a standard. Each table says what the text asks, what the library gives and what stays with your organisation."
-msgstr ""
+msgstr "KMIPKit を使うシステムが規格をどのように満たすかを、監査人に示さなければならない人のためのページです。それぞれの表は、文書が何を求めるか、ライブラリが何を提供するか、組織に何が残るかを示します。"
 
 #: docs/evaluating/audits.md
 msgid "**None of these texts certifies a library, and KMIPKit complies with none of them by itself.** They are about an organisation, a system or a product. What is here saves you looking for the evidence: it is no assessment and no legal advice."
-msgstr ""
+msgstr "**これらの文書のどれも、ライブラリを認証するものではありません。また、KMIPKit は、それ自体ではどれにも準拠していません。** 対象は、組織、システム、または製品です。ここにあるものは、根拠を探す手間を省くためのもので、評価でも法的助言でもありません。"
 
 #: docs/evaluating/audits.md
 msgid "In all of them KMIPKit is the same thing: a component of your system, the client that asks a KMS for keys. It is no KMS, no HSM and no service, and no supplier with a contract is behind it."
-msgstr ""
+msgstr "どの文書でも、KMIPKit の位置付けは同じです。システムの構成要素の 1 つで、KMS に鍵を求めるクライアントです。KMS でも HSM でもサービスでもなく、背後に契約を結んだ供給者はいません。"
 
 #: docs/evaluating/audits.md
 msgid "Which texts were read, and which not:"
-msgstr ""
+msgstr "どの文書を読み、どれを読んでいないか:"
 
 #: docs/evaluating/audits.md
 msgid "PCI DSS v4.0.1, with no later version found on 2026-12-26"
-msgstr ""
+msgstr "PCI DSS v4.0.1。2026-12-26 の時点で、より新しいバージョンは見つからなかった"
 
 #: docs/evaluating/audits.md
 msgid "For the [pack of policies](1), on 2026-12-22, in a copy a university publishes. The numbers here are the pack's"
-msgstr ""
+msgstr "[ポリシーパック](1)のために、2026-12-22 に、ある大学が公開しているコピーで。ここの番号はパックのもの"
 
 #: docs/evaluating/audits.md
 msgid "Implementing Regulation (EU) 2024/2690 (NIS2), annex, points 5, 6 and 9"
-msgstr ""
+msgstr "施行規則 (EU) 2024/2690（NIS2）、附属書、第 5、6、9 項"
 
 #: docs/evaluating/audits.md
 msgid "Yes, at [EUR-Lex](1), 2026-12-26"
-msgstr ""
+msgstr "はい、[EUR-Lex](1) で、2026-12-26"
 
 #: docs/evaluating/audits.md
 msgid "Delegated Regulation (EU) 2024/1774 (DORA), article 7"
-msgstr ""
+msgstr "委任規則 (EU) 2024/1774（DORA）、第 7 条"
 
 #: docs/evaluating/audits.md
 msgid "ISO/IEC 27001 and 27002:2022"
-msgstr ""
+msgstr "ISO/IEC 27001 と 27002:2022"
 
 #: docs/evaluating/audits.md
 msgid "**No**: they are sold. Only the numbers and subjects of a few controls are used"
-msgstr ""
+msgstr "**いいえ**: 有償で販売されている。いくつかの管理策の番号と主題だけを使っている"
 
 #: docs/evaluating/audits.md
 msgid "Real Decreto 311/2022 (ENS), annex II"
-msgstr ""
+msgstr "Real Decreto 311/2022（ENS）、附属書 II"
 
 #: docs/evaluating/audits.md
 msgid "Yes, at the [BOE](1)"
-msgstr ""
+msgstr "はい、[BOE](1) で"
 
 #: docs/evaluating/audits.md
 msgid "Guide CCN-STIC 807"
-msgstr ""
+msgstr "ガイド CCN-STIC 807"
 
 #: docs/evaluating/audits.md
 msgid "**Not whole**, and not its edition of November 2026: [what the pack had of it](1)"
-msgstr ""
+msgstr "**全体は読んでおらず**、2026 年 11 月の版でもない: [パックが使ったもの](1)"
 
 #: docs/evaluating/audits.md
 msgid "Regulation (EU) 2024/2847 (Cyber Resilience Act)"
-msgstr ""
+msgstr "規則 (EU) 2024/2847（サイバーレジリエンス法）"
 
 #: docs/evaluating/audits.md
 msgid "Two pages of the Commission, and its guidance C(2026) 5252 of 27 July 2026 in a [transcription](1), section on open source. Not the regulation"
-msgstr ""
+msgstr "欧州委員会の 2 つのページと、2026 年 7 月 27 日のガイダンス C(2026) 5252 の[書き起こし](1)の、オープンソースについての節。規則そのものは読んでいない"
 
 #: docs/evaluating/audits.md
 msgid "FIPS 140 has [its own page](1), and so have the [TLS settings for CNSA 2.0, the European ACM, the BSI and ANSSI](2)."
-msgstr ""
+msgstr "FIPS 140 には[専用のページ](1)があり、[CNSA 2.0、欧州の ACM、BSI、ANSSI のための TLS 設定](2)にもあります。"
 
 #: docs/evaluating/audits.md
 msgid "The evidence it can give you"
-msgstr ""
+msgstr "ライブラリが提供できる根拠"
 
 #: docs/evaluating/audits.md
 msgid "Evidence"
-msgstr ""
+msgstr "根拠"
 
 #: docs/evaluating/audits.md
 msgid "What it does not"
-msgstr ""
+msgstr "示さないもの"
 
 #: docs/evaluating/audits.md
 msgid "[The log](1) and [the trace](2)"
-msgstr ""
+msgstr "[ログ](1)と[トレース](2)"
 
 #: docs/evaluating/audits.md
 msgid "Each connection, call and failure, without secrets. Off by default"
-msgstr ""
+msgstr "それぞれの接続、呼び出し、失敗。シークレットは含まない。デフォルトでは無効"
 
 #: docs/evaluating/audits.md
 msgid "Who did it: that is in the audit log of the KMS. They are not protected from changes"
-msgstr ""
+msgstr "誰が行ったか。それは KMS の監査ログにある。変更から保護されてはいない"
 
 #: docs/evaluating/audits.md
 msgid "How many calls of each operation, how long, which fail and why"
-msgstr ""
+msgstr "各操作の呼び出しの回数、かかった時間、どれがなぜ失敗したか"
 
 #: docs/evaluating/audits.md
 msgid "The TLS details of a client ([configuration](1))"
-msgstr ""
+msgstr "クライアントの TLS の詳細（[設定](1)）"
 
 #: docs/evaluating/audits.md
 msgid "The version, the suite and the group of a connection"
-msgstr ""
+msgstr "接続のバージョン、スイート、グループ"
 
 #: docs/evaluating/audits.md
 msgid "The signature; other connections of your system"
-msgstr ""
+msgstr "署名。システムのほかの接続"
 
 #: docs/evaluating/audits.md
 msgid "[The inventory](1)"
-msgstr ""
+msgstr "[インベントリ](1)"
 
 #: docs/evaluating/audits.md
 msgid "The keys of a KMS that the client may see, their state, and what your policies say of each"
-msgstr ""
+msgstr "クライアントから見える KMS の鍵、その状態、それぞれについてポリシーが何を述べているか"
 
 #: docs/evaluating/audits.md
 msgid "Keys anywhere else"
-msgstr ""
+msgstr "ほかの場所にある鍵"
 
 #: docs/evaluating/audits.md
 msgid "The same, [as a CBOM](1)"
-msgstr ""
+msgstr "同じものを [CBOM として](1)"
 
 #: docs/evaluating/audits.md
 msgid "Those keys, and [the certificates](1), in CycloneDX"
-msgstr ""
+msgstr "CycloneDX 形式の、それらの鍵と[証明書](1)"
 
 #: docs/evaluating/audits.md
 msgid "The cryptography of your program"
-msgstr ""
+msgstr "プログラムの暗号"
 
 #: docs/evaluating/audits.md
 msgid "[The SBOM of each release](1)"
-msgstr ""
+msgstr "[各リリースの SBOM](1)"
 
 #: docs/evaluating/audits.md
 msgid "What is in the file you use, in CycloneDX"
-msgstr ""
+msgstr "CycloneDX 形式の、使っているファイルに入っているもの"
 
 #: docs/evaluating/audits.md
 msgid "Your other components"
-msgstr ""
+msgstr "ほかの構成要素"
 
 #: docs/evaluating/audits.md
 msgid "[The provenance of each file](1)"
-msgstr ""
+msgstr "[各ファイルの来歴](1)"
 
 #: docs/evaluating/audits.md
 msgid "Which run of which workflow built it; [SLSA Build L2](1), by the project's own reading"
-msgstr ""
+msgstr "どのワークフローのどの実行がビルドしたか。プロジェクト自身の解釈では [SLSA Build L2](1)"
 
 #: docs/evaluating/audits.md
 msgid "That the code is right. npm and Go [are apart](1)"
-msgstr ""
+msgstr "コードが正しいこと。npm と Go は[別扱い](1)"
 
 #: docs/evaluating/audits.md
 msgid "PCI DSS v4.0.1"
-msgstr ""
+msgstr "PCI DSS v4.0.1"
 
 #: docs/evaluating/audits.md
 msgid "Requirement"
-msgstr ""
+msgstr "要件"
 
 #: docs/evaluating/audits.md
 msgid "What the library gives"
-msgstr ""
+msgstr "ライブラリが提供するもの"
 
 #: docs/evaluating/audits.md
 msgid "What stays with you"
-msgstr ""
+msgstr "利用者に残るもの"
 
 #: docs/evaluating/audits.md
 msgid "3.5.1.1, hashes of card numbers are keyed"
-msgstr ""
+msgstr "3.5.1.1、カード番号のハッシュは鍵付きである"
 
 #: docs/evaluating/audits.md
 msgid "[Blind indexes](1): HMAC-SHA-256 with a key of 256 bits that the KMS protects"
-msgstr ""
+msgstr "[ブラインドインデックス](1): KMS が保護する 256 ビットの鍵を使った HMAC-SHA-256"
 
 #: docs/evaluating/audits.md
 msgid "Whether you need one at all; the management of that key"
-msgstr ""
+msgstr "そもそも必要かどうか。その鍵の管理"
 
 #: docs/evaluating/audits.md
 msgid "3.6.1, 3.6.1.2, how keys are protected and in which form they are stored"
-msgstr ""
+msgstr "3.6.1、3.6.1.2、鍵をどう保護し、どの形で保存するか"
 
 #: docs/evaluating/audits.md
 msgid "[Envelope encryption](1): next to the data there is only a data key wrapped by an AES key of the KMS. The rule `wrapping-keys-256` of the [pack](2)"
-msgstr ""
+msgstr "[エンベロープ暗号化](1): データの隣にあるのは、KMS の AES の鍵でラップされたデータ鍵だけ。[パック](2)の規則 `wrapping-keys-256`"
 
 #: docs/evaluating/audits.md
 msgid "Where the KMS keeps its keys, and who has access (3.6.1.3)"
-msgstr ""
+msgstr "KMS が鍵をどこに保管するか、誰がアクセスできるか（3.6.1.3）"
 
 #: docs/evaluating/audits.md
 msgid "3.7.1, 3.7.4, 3.7.5, strong keys, cryptoperiods, replacement"
-msgstr ""
+msgstr "3.7.1、3.7.4、3.7.5、強い鍵、暗号期間、置き換え"
 
 #: docs/evaluating/audits.md
 msgid "[Policies](1) that refuse a weak key and give each a period; rotation; the [inventory](2) says which are due"
-msgstr ""
+msgstr "弱い鍵を拒否し、それぞれに期間を与える[ポリシー](1)。ローテーション。期限の来た鍵を示す[インベントリ](2)"
 
 #: docs/evaluating/audits.md
 msgid "The periods and their reasons; what is done with a compromised key"
-msgstr ""
+msgstr "期間とその理由。危殆化した鍵をどうするか"
 
 #: docs/evaluating/audits.md
 msgid "3.7.2, 3.7.3, 3.7.6 to 3.7.8, distribution, storage, custodians"
-msgstr ""
+msgstr "3.7.2、3.7.3、3.7.6 から 3.7.8、配布、保管、管理者"
 
 #: docs/evaluating/audits.md
 msgid "All of it"
-msgstr ""
+msgstr "すべて"
 
 #: docs/evaluating/audits.md
 msgid "4.2.1, strong cryptography in transit"
-msgstr ""
+msgstr "4.2.1、転送中の強力な暗号"
 
 #: docs/evaluating/audits.md
 msgid "TLS 1.2 or later, with the server's certificate checked, by default ([configuration](1)); [settings for a list of algorithms](2)"
-msgstr ""
+msgstr "デフォルトで、サーバーの証明書を検証する TLS 1.2 以降（[設定](1)）。[アルゴリズムの一覧のための設定](2)"
 
 #: docs/evaluating/audits.md
 msgid "Your own networks; not turning the check off"
-msgstr ""
+msgstr "自分のネットワーク。検証を無効にしないこと"
 
 #: docs/evaluating/audits.md
 msgid "6.3.2, an inventory of the components of your software"
-msgstr ""
+msgstr "6.3.2、ソフトウェアの構成要素のインベントリ"
 
 #: docs/evaluating/audits.md
 msgid "The [SBOM](1) of each release"
-msgstr ""
+msgstr "各リリースの [SBOM](1)"
 
 #: docs/evaluating/audits.md
 msgid "The inventory, with the rest"
-msgstr ""
+msgstr "ほかの構成要素も含めたインベントリ"
 
 #: docs/evaluating/audits.md
 msgid "12.3.3, review of the cryptography in use"
-msgstr ""
+msgstr "12.3.3、使用中の暗号の見直し"
 
 #: docs/evaluating/audits.md
 msgid "What TLS agreed on in a connection (`client.tls_details()`, [configuration](1)); the inventory of keys as a CycloneDX CBOM ([how](2))"
-msgstr ""
+msgstr "接続で TLS が合意したもの（`client.tls_details()`、[設定](1)）。CycloneDX の CBOM としての鍵のインベントリ（[方法](2)）"
 
 #: docs/evaluating/audits.md
 msgid "The inventory of suites and protocols, and its review every 12 months"
-msgstr ""
+msgstr "スイートとプロトコルのインベントリと、その 12 か月ごとの見直し"
 
 #: docs/evaluating/audits.md
 msgid "NIS2: Implementing Regulation (EU) 2024/2690"
-msgstr ""
+msgstr "NIS2: 施行規則 (EU) 2024/2690"
 
 #: docs/evaluating/audits.md
 msgid "It binds the kinds of provider its article 1 names (cloud, DNS, managed services, trust services and others). Point 9 of its annex is cryptography; 5 and 6 are suppliers, and buying and developing systems."
-msgstr ""
+msgstr "第 1 条が挙げる種類の事業者（クラウド、DNS、マネージドサービス、トラストサービスなど）を拘束します。附属書の第 9 項は暗号、第 5 項は供給者、第 6 項はシステムの調達と開発です。"
 
 #: docs/evaluating/audits.md
 msgid "5.1 and 6.1, the security of what you take from suppliers"
-msgstr ""
+msgstr "5.1 と 6.1、供給者から受け取るもののセキュリティ"
 
 #: docs/evaluating/audits.md
 msgid "The answers of [this section](1), the SBOM and the provenance"
-msgstr ""
+msgstr "[この節](1)の答え、SBOM、来歴"
 
 #: docs/evaluating/audits.md
 msgid "The judgement, and the risk of [one maintainer and no contract](1)"
-msgstr ""
+msgstr "判断と、[メンテナーが 1 人で契約がないこと](1)のリスク"
 
 #: docs/evaluating/audits.md
 msgid "9.1, a policy and procedures of cryptography"
-msgstr ""
+msgstr "9.1、暗号のポリシーと手順"
 
 #: docs/evaluating/audits.md
 msgid "[Policies as files](1), which can be signed, reviewed and kept in Git"
-msgstr ""
+msgstr "署名し、レビューし、Git に保管できる、[ファイルとしてのポリシー](1)"
 
 #: docs/evaluating/audits.md
 msgid "Writing the policy, and approving it"
-msgstr ""
+msgstr "ポリシーを書くことと、承認すること"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (a) and (b), strength, algorithms and protocols by the class of the asset, with cryptographic agility where appropriate"
-msgstr ""
+msgstr "9.2 (a) と (b)、資産の分類に応じた強度、アルゴリズム、プロトコル。適切な場合は暗号のアジリティ"
 
 #: docs/evaluating/audits.md
 msgid "Rules by the name and the use of the key; [replacing an algorithm](1) without changing the program"
-msgstr ""
+msgstr "鍵の名前と用途による規則。プログラムを変更しない[アルゴリズムの置き換え](1)"
 
 #: docs/evaluating/audits.md
 msgid "The classification, and the algorithms you approve"
-msgstr ""
+msgstr "分類と、承認するアルゴリズム"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (i), (v), (vii), (x), keys generated, changed, revoked, destroyed"
-msgstr ""
+msgstr "9.2 (c) (i)、(v)、(vii)、(x)、鍵の生成、変更、失効、破棄"
 
 #: docs/evaluating/audits.md
 msgid "*Create*, *Re-key*, *Revoke* and *Destroy* of KMIP ([operations](1)); [rotation](2)"
-msgstr ""
+msgstr "KMIP の *Create*、*Re-key*、*Revoke*、*Destroy*（[操作](1)）。[ローテーション](2)"
 
 #: docs/evaluating/audits.md
 msgid "When, and who may"
-msgstr ""
+msgstr "いつ行うか、誰が行えるか"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (ii), certificates of public keys"
-msgstr ""
+msgstr "9.2 (c) (ii)、公開鍵の証明書"
 
 #: docs/evaluating/audits.md
 msgid "*Certify*; [which end soon, and their renewal](1)"
-msgstr ""
+msgstr "*Certify*。[期限が近いものと、その更新](1)"
 
 #: docs/evaluating/audits.md
 msgid "The authority"
-msgstr ""
+msgstr "認証局"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (iii), (iv), distribution and storage"
-msgstr ""
+msgstr "9.2 (c) (iii)、(iv)、配布と保管"
 
 #: docs/evaluating/audits.md
 msgid "Mutual TLS with the KMS; [what is erased from memory](1)"
-msgstr ""
+msgstr "KMS との相互 TLS。[メモリから消去するもの](1)"
 
 #: docs/evaluating/audits.md
 msgid "The access rules of the KMS"
-msgstr ""
+msgstr "KMS のアクセス規則"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (vi), (viii), (ix), compromised keys, recovery, backup"
-msgstr ""
+msgstr "9.2 (c) (vi)、(viii)、(ix)、危殆化した鍵、復旧、バックアップ"
 
 #: docs/evaluating/audits.md
 msgid "*Revoke* with the reason *Key Compromise*; [moving the keys to another server](1)"
-msgstr ""
+msgstr "理由を *Key Compromise* とする *Revoke*。[別のサーバーへの鍵の移送](1)"
 
 #: docs/evaluating/audits.md
 msgid "The backup of the KMS and the procedure"
-msgstr ""
+msgstr "KMS のバックアップと手順"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (xi), logging and auditing"
-msgstr ""
+msgstr "9.2 (c) (xi)、ログと監査"
 
 #: docs/evaluating/audits.md
 msgid "[Metrics and traces](1) and logs without secrets, of the client"
-msgstr ""
+msgstr "クライアントの、シークレットを含まない[メトリクスとトレース](1)、ログ"
 
 #: docs/evaluating/audits.md
 msgid "The audit log of the KMS, which is the one that counts"
-msgstr ""
+msgstr "KMS の監査ログ。正式な記録はこちら"
 
 #: docs/evaluating/audits.md
 msgid "9.2 (c) (xii), dates of activation and deactivation"
-msgstr ""
+msgstr "9.2 (c) (xii)、アクティブ化と非アクティブ化の日付"
 
 #: docs/evaluating/audits.md
 msgid "*Activation Date* and *Deactivation Date*, which your program gives to the key; `rotate_every` in a [policy](1)"
-msgstr ""
+msgstr "プログラムが鍵に与える *Activation Date* と *Deactivation Date*。[ポリシー](1)の `rotate_every`"
 
 #: docs/evaluating/audits.md
 msgid "That the KMS enforces them: try it"
-msgstr ""
+msgstr "KMS がそれらを強制すること: 試して確かめる"
 
 #: docs/evaluating/audits.md
 msgid "9.3, review of the policy"
-msgstr ""
+msgstr "9.3、ポリシーの見直し"
 
 #: docs/evaluating/audits.md
 msgid "Policies with a version, and which one each key was made under ([how](1))"
-msgstr ""
+msgstr "バージョンのあるポリシーと、それぞれの鍵がどのポリシーの下で作られたか（[方法](1)）"
 
 #: docs/evaluating/audits.md
 msgid "The review"
-msgstr ""
+msgstr "見直し"
 
 #: docs/evaluating/audits.md
 msgid "DORA: Delegated Regulation (EU) 2024/1774, article 7"
-msgstr ""
+msgstr "DORA: 委任規則 (EU) 2024/1774、第 7 条"
 
 #: docs/evaluating/audits.md
 msgid "It binds financial entities. Article 6 asks for the policy of encryption that this one is part of."
-msgstr ""
+msgstr "金融事業体を拘束します。第 6 条が、これを一部として含む暗号化のポリシーを求めています。"
 
 #: docs/evaluating/audits.md
 msgid "Paragraph"
-msgstr ""
+msgstr "項"
 
 #: docs/evaluating/audits.md
 msgid "1, keys managed through their whole life"
-msgstr ""
+msgstr "1、ライフサイクル全体での鍵の管理"
 
 #: docs/evaluating/audits.md
 msgid "The operations of KMIP and [rotation](1)"
-msgstr ""
+msgstr "KMIP の操作と[ローテーション](1)"
 
 #: docs/evaluating/audits.md
 msgid "The policy"
-msgstr ""
+msgstr "ポリシー"
 
 #: docs/evaluating/audits.md
 msgid "2, controls against loss, misuse and exposure"
-msgstr ""
+msgstr "2、損失、誤用、漏洩に対する管理策"
 
 #: docs/evaluating/audits.md
 msgid "A key used for its data need not leave the KMS; [envelope encryption](1); policies that refuse a request before it leaves"
-msgstr ""
+msgstr "データに使う鍵を KMS の外に出す必要はない。[エンベロープ暗号化](1)。送信前にリクエストを拒否するポリシー"
 
 #: docs/evaluating/audits.md
 msgid "The KMS, its access rules and its backup"
-msgstr ""
+msgstr "KMS、そのアクセス規則とバックアップ"
 
 #: docs/evaluating/audits.md
 msgid "3, replacing keys lost, compromised or damaged"
-msgstr ""
+msgstr "3、失われた、危殆化した、または損傷した鍵の置き換え"
 
 #: docs/evaluating/audits.md
 msgid "[Replacing a key](1) and [encrypting again](2) what it protected"
-msgstr ""
+msgstr "[鍵の置き換え](1)と、それが保護していたものの[再暗号化](2)"
 
 #: docs/evaluating/audits.md
 msgid "The method, tried before it is needed"
-msgstr ""
+msgstr "必要になる前に試した方法"
 
 #: docs/evaluating/audits.md
 msgid "4, a register of certificates and of the devices that store them"
-msgstr ""
+msgstr "4、証明書と、それを保管する機器の登録簿"
 
 #: docs/evaluating/audits.md
 msgid "`kmipkit certificate expiring`, and the [certificates in the CBOM](1): those of one KMS"
-msgstr ""
+msgstr "`kmipkit certificate expiring` と [CBOM の証明書](1): 1 つの KMS のもの"
 
 #: docs/evaluating/audits.md
 msgid "The register: other certificates, and the devices"
-msgstr ""
+msgstr "登録簿: ほかの証明書と機器"
 
 #: docs/evaluating/audits.md
 msgid "5, certificates renewed in time"
-msgstr ""
+msgstr "5、証明書の期限内の更新"
 
 #: docs/evaluating/audits.md
 msgid "[A warning before the end, and the renewal](1)"
-msgstr ""
+msgstr "[期限が切れる前の警告と更新](1)"
 
 #: docs/evaluating/audits.md
 msgid "Running it, and installing the new one"
-msgstr ""
+msgstr "その実行と、新しい証明書のインストール"
 
 #: docs/evaluating/audits.md
 msgid "ISO/IEC 27001"
-msgstr ""
+msgstr "ISO/IEC 27001"
 
 #: docs/evaluating/audits.md
 msgid "It certifies the management system of an organisation. Its controls are explained in ISO/IEC 27002:2022. The texts were not read, so there is no line by line here: for control 8.24, use of cryptography, compare it yourself with the two tables above, which are about the same matters. What a reviewer usually wants to see:"
-msgstr ""
+msgstr "組織のマネジメントシステムを認証するものです。管理策は、ISO/IEC 27002:2022 で説明されています。文書を読んでいないので、ここに行ごとの対応はありません。管理策 8.24（暗号の使用）については、同じ事柄を扱う上の 2 つの表と、自分で比較してください。審査員が普通見たがるもの:"
 
 #: docs/evaluating/audits.md
 msgid "5.19 to 5.21, suppliers and what they supply"
-msgstr ""
+msgstr "5.19 から 5.21、供給者と、供給されるもの"
 
 #: docs/evaluating/audits.md
 msgid "The assessment of the supplier"
-msgstr ""
+msgstr "供給者の評価"
 
 #: docs/evaluating/audits.md
 msgid "8.24, rules on the use of cryptography, applied"
-msgstr ""
+msgstr "8.24、適用されている、暗号の使用の規則"
 
 #: docs/evaluating/audits.md
 msgid "[Policies](1), and the [ready ones for some standards](2)"
-msgstr ""
+msgstr "[ポリシー](1)と、[いくつかの規格のための既製のもの](2)"
 
 #: docs/evaluating/audits.md
 msgid "Your rules"
-msgstr ""
+msgstr "自分の規則"
 
 #: docs/evaluating/audits.md
 msgid "8.24, the life of the keys"
-msgstr ""
+msgstr "8.24、鍵のライフサイクル"
 
 #: docs/evaluating/audits.md
 msgid "The [inventory](1): each key, its state, its policy, whether it is due"
-msgstr ""
+msgstr "[インベントリ](1): それぞれの鍵、その状態、ポリシー、期限が来ているかどうか"
 
 #: docs/evaluating/audits.md
 msgid "The rest of the keys, outside the KMS"
-msgstr ""
+msgstr "KMS の外にある残りの鍵"
 
 #: docs/evaluating/audits.md
 msgid "ENS (Spain): Real Decreto 311/2022, annex II"
-msgstr ""
+msgstr "ENS（スペイン）: Real Decreto 311/2022、附属書 II"
 
 #: docs/evaluating/audits.md
 msgid "op.exp.10, protection of cryptographic keys"
-msgstr ""
+msgstr "op.exp.10、暗号鍵の保護"
 
 #: docs/evaluating/audits.md
 msgid "The [ENS pack](1); keys that stay in the KMS"
-msgstr ""
+msgstr "[ENS パック](1)。KMS に留まる鍵"
 
 #: docs/evaluating/audits.md
 msgid "The KMS, and the procedures of the life of the keys"
-msgstr ""
+msgstr "KMS と、鍵のライフサイクルの手順"
 
 #: docs/evaluating/audits.md
 msgid "mp.com.2, mp.com.3, protected communications"
-msgstr ""
+msgstr "mp.com.2、mp.com.3、通信の保護"
 
 #: docs/evaluating/audits.md
 msgid "Mutual TLS; [suites, groups and signatures can be set](1), and [revocation lists given](2)"
-msgstr ""
+msgstr "相互 TLS。[スイート、グループ、署名を設定でき](1)、[失効リストを渡せる](2)"
 
 #: docs/evaluating/audits.md
 msgid "The algorithms that CCN-STIC 807 authorises for your category: read the guide"
-msgstr ""
+msgstr "自分のカテゴリに CCN-STIC 807 が認めるアルゴリズム: ガイドを読むこと"
 
 #: docs/evaluating/audits.md
 msgid "mp.si.2, encrypted media"
-msgstr ""
+msgstr "mp.si.2、暗号化された媒体"
 
 #: docs/evaluating/audits.md
 msgid "[Envelope encryption](1) of files"
-msgstr ""
+msgstr "ファイルの[エンベロープ暗号化](1)"
 
 #: docs/evaluating/audits.md
 msgid "Which media; the category"
-msgstr ""
+msgstr "どの媒体か。カテゴリ"
 
 #: docs/evaluating/audits.md
 msgid "[Signing with a key of the KMS](1)"
-msgstr ""
+msgstr "[KMS の鍵による署名](1)"
 
 #: docs/evaluating/audits.md
 msgid "The certificate, the format, and whether the signature has to be qualified"
-msgstr ""
+msgstr "証明書、形式、署名が適格でなければならないかどうか"
 
 #: docs/evaluating/audits.md
 msgid "op.pl.5, certified components (categories MEDIA and ALTA)"
-msgstr ""
+msgstr "op.pl.5、認証された構成要素（カテゴリ MEDIA と ALTA）"
 
 #: docs/evaluating/audits.md
 msgid "**Nothing**: KMIPKit is not in the CPSTIC catalogue and has no certification"
-msgstr ""
+msgstr "**何もない**: KMIPKit は CPSTIC カタログになく、認証も受けていない"
 
 #: docs/evaluating/audits.md
 msgid "Whether your system needs one here, and which"
-msgstr ""
+msgstr "ここで自分のシステムに認証されたものが必要かどうかと、どれが必要か"
 
 #: docs/evaluating/audits.md
 msgid "The Cyber Resilience Act"
-msgstr ""
+msgstr "サイバーレジリエンス法"
 
 #: docs/evaluating/audits.md
 msgid "This is not legal advice. Have a lawyer confirm what matters to you."
-msgstr ""
+msgstr "これは法的助言ではありません。重要なことは、弁護士に確認してもらってください。"
 
 #: docs/evaluating/audits.md
 msgid "What the Commission's pages and its guidance say, read on 2026-12-26 (the numbers are paragraphs of the guidance):"
-msgstr ""
+msgstr "2026-12-26 に読んだ、欧州委員会のページとガイダンスの内容です（番号はガイダンスの段落）。"
 
 #: docs/evaluating/audits.md
 msgid "Manufacturers of products with digital elements report exploited vulnerabilities and severe incidents since 11 September 2026; the stewards of open-source software, from 11 December 2027 ([reporting](1))."
-msgstr ""
+msgstr "デジタル要素を持つ製品の製造業者は、2026 年 9 月 11 日から、悪用された脆弱性と重大なインシデントを報告しています。オープンソースソフトウェアのスチュワードは、2027 年 12 月 11 日からです（[報告](1)）。"
 
 #: docs/evaluating/audits.md
 msgid "Free and open-source software is covered when it is made available on the market, in a commercial activity; one that its maker does not monetise is not considered commercial (42, 43). A steward is a legal person (70, 71; [open source](1))."
-msgstr ""
+msgstr "自由なオープンソースソフトウェアは、商業活動の中で市場に提供される場合に対象となります。作り手が収益化しないものは、商業的とはみなされません（42、43）。スチュワードは法人です（70、71、[オープンソース](1)）。"
 
 #: docs/evaluating/audits.md
 msgid "Charging for the software makes one its manufacturer (51), and so do donations that work as a price (62). Plain donations do not (61)."
-msgstr ""
+msgstr "ソフトウェアに料金を課すと、その製造業者になります（51）。価格として機能する寄付でも同じです（62）。単なる寄付では、そうなりません（61）。"
 
 #: docs/evaluating/audits.md
 msgid "A manufacturer that puts free software in its product answers for that product, and owes due diligence on the component (88, on article 13(5))."
-msgstr ""
+msgstr "自由なソフトウェアを製品に入れる製造業者は、その製品に責任を負い、その構成要素についてデューデリジェンスの義務を負います（88、第 13 条 5 項について）。"
 
 #: docs/evaluating/audits.md
 msgid "**What this project understands of itself**, as it is today: it is neither a manufacturer nor a steward under the regulation, and so it gives no declaration of conformity and no CE marking. The reasons:"
-msgstr ""
+msgstr "今日の姿での、**このプロジェクト自身の理解**: 規則の下で、製造業者でもスチュワードでもなく、そのため、適合宣言も CE マーキングも提供しません。理由は次のとおりです。"
 
 #: docs/evaluating/audits.md
 msgid "Software under the Apache License 2.0, published by an individual, at no charge ([governance](1), [licensing](2))."
-msgstr ""
+msgstr "個人が無償で公開している、Apache License 2.0 のソフトウェアである（[ガバナンス](1)、[ライセンス](2)）。"
 
 #: docs/evaluating/audits.md
 msgid "With no support contract, paid version or company behind it ([support](1))."
-msgstr ""
+msgstr "サポート契約、有償版、背後の会社がない（[サポート](1)）。"
 
 #: docs/evaluating/audits.md
 msgid "Nobody outside the project has confirmed that reading. It would have to be looked at again if the project charged for anything, or if a company or a foundation took it over."
-msgstr ""
+msgstr "この解釈を、プロジェクトの外の誰かが確認したことはありません。プロジェクトが何かに料金を課すか、会社または財団が引き継ぐ場合は、もう一度検討しなければなりません。"
 
 #: docs/evaluating/audits.md
 msgid "If you put it in a product of yours, the due diligence is yours. These are what your own file may ask for:"
-msgstr ""
+msgstr "自分の製品に入れる場合、デューデリジェンスは自分の責任です。自分の書類に必要になりうるもの:"
 
 #: docs/evaluating/audits.md
 msgid "Asked"
-msgstr ""
+msgstr "求められるもの"
 
 #: docs/evaluating/audits.md
 msgid "The components"
-msgstr ""
+msgstr "構成要素"
 
 #: docs/evaluating/audits.md
 msgid "The [SBOM](1) of each release, in CycloneDX"
-msgstr ""
+msgstr "CycloneDX 形式の、各リリースの [SBOM](1)"
 
 #: docs/evaluating/audits.md
 msgid "Where the files come from"
-msgstr ""
+msgstr "ファイルの出所"
 
 #: docs/evaluating/audits.md
 msgid "Checksums and a provenance attestation of each ([how to check](1))"
-msgstr ""
+msgstr "それぞれのチェックサムと来歴のアテステーション（[確認方法](1)）"
 
 #: docs/evaluating/audits.md
 msgid "How a vulnerability is reported, and which versions get fixes"
-msgstr ""
+msgstr "脆弱性の報告方法と、修正を受けるバージョン"
 
 #: docs/evaluating/audits.md
 msgid "[`SECURITY.md`](1). It promises no time of answer"
-msgstr ""
+msgstr "[`SECURITY.md`](1)。応答時間は約束していない"
 
 #: docs/evaluating/audits.md
 msgid "What is known to be missing"
-msgstr ""
+msgstr "欠けていると分かっているもの"
 
 #: docs/evaluating/audits.md
 msgid "[Known gaps](1)"
-msgstr ""
+msgstr "[未対応の事項](1)"
