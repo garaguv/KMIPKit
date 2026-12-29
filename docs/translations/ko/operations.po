@@ -9323,11 +9323,11 @@ msgstr "Log (Python)"
 
 #: docs/python/operations/log.md
 msgid "Leaves a trace of a job in the log of the server, next to the operations it did. Each message has the identifier of the run. The job does not fail if the server cannot write the message."
-msgstr ""
+msgstr "작업(job)이 한 KMIP 작업 옆에, 서버의 로그에 그 흔적을 남깁니다. 메시지마다 실행의 식별자가 있습니다. 서버가 메시지를 쓸 수 없어도 작업(job)은 실패하지 않습니다."
 
 #: docs/python/operations/log.md
 msgid "Never put a key or a password in a message: other people read that log."
-msgstr ""
+msgstr "메시지에 키나 비밀번호를 절대 넣지 마세요. 다른 사람들이 그 로그를 읽습니다."
 
 #: docs/python/operations/login.md
 msgid "Login (Python)"
@@ -9335,19 +9335,19 @@ msgstr "Login (Python)"
 
 #: docs/python/operations/login.md
 msgid "Gets a ticket and uses it, in place of the user and the password, in the requests of another connection. `ticket_options` are the options of that connection, without `username` and `password`."
-msgstr ""
+msgstr "티켓을 받아, 다른 연결의 요청에서 사용자와 비밀번호 대신 사용합니다. `ticket_options`는 `username`과 `password`가 없는 그 연결의 옵션입니다."
 
 #: docs/python/operations/login.md
 msgid "From then on, every request of the new client has the ticket. Treat the ticket as a password."
-msgstr ""
+msgstr "그때부터 새 클라이언트의 모든 요청에 티켓이 있습니다. 티켓을 비밀번호처럼 다루세요."
 
 #: docs/python/operations/login.md
 msgid "A session that ends by itself: the ticket is good for ten minutes and a hundred requests, and it is closed at the end of the `with` block, whatever happens inside."
-msgstr ""
+msgstr "저절로 끝나는 세션입니다. 티켓은 10분 동안, 요청 100개까지 유효하며, 안에서 무슨 일이 있어도 `with` 블록 끝에서 닫습니다."
 
 #: docs/python/operations/login.md
 msgid "*Logout* is sent by the client that logged in, so it does not spend a request of the ticket."
-msgstr ""
+msgstr "*Logout*은 로그인한 클라이언트가 보내므로 티켓의 요청 횟수를 쓰지 않습니다."
 
 #: docs/python/operations/delegated-login.md
 msgid "Delegated Login (Python)"
@@ -9355,19 +9355,19 @@ msgstr "Delegated Login (Python)"
 
 #: docs/python/operations/delegated-login.md
 msgid "Gets a ticket that can only encrypt with one key, to give it to another program."
-msgstr ""
+msgstr "다른 프로그램에 줄, 키 하나로 암호화만 할 수 있는 티켓을 받습니다."
 
 #: docs/python/operations/delegated-login.md
 msgid "A field that is missing from a right does not limit it: without *Objects*, the ticket could encrypt with any key."
-msgstr ""
+msgstr "권한에 없는 필드는 권한을 제한하지 않습니다. *Objects*가 없으면 티켓으로 어떤 키로든 암호화할 수 있습니다."
 
 #: docs/python/operations/delegated-login.md
 msgid "A ticket for a job that runs on another machine: for one hour, it may decrypt with one key a thousand times at most, and read the attributes of two. The job uses the ticket from its own client."
-msgstr ""
+msgstr "다른 컴퓨터에서 실행하는 작업(job)용 티켓입니다. 한 시간 동안 키 하나로 최대 천 번 복호화하고, 키 두 개의 속성을 읽을 수 있습니다. 작업(job)은 자체 클라이언트에서 티켓을 사용합니다."
 
 #: docs/python/operations/delegated-login.md
 msgid "The order of the fields in a right counts: limits, operations, objects. To send the ticket to the other machine use a protected channel, as for a password."
-msgstr ""
+msgstr "권한에 있는 필드의 순서는 중요합니다: 한도, 작업, 객체. 티켓을 다른 컴퓨터로 보낼 때는 비밀번호처럼 보호된 경로를 사용하세요."
 
 #: docs/python/operations/logout.md
 msgid "Logout (Python)"
@@ -9375,15 +9375,15 @@ msgstr "Logout (Python)"
 
 #: docs/python/operations/logout.md
 msgid "Ends a ticket before its time."
-msgstr ""
+msgstr "티켓을 기한 전에 끝냅니다."
 
 #: docs/python/operations/logout.md
 msgid "Ends the ticket whatever happens in the work. If the ticket has already expired, that is what was wanted, so it is not an error."
-msgstr ""
+msgstr "일하는 동안 무슨 일이 있어도 티켓을 끝냅니다. 티켓이 이미 만료되었으면 원하던 결과이므로 오류가 아닙니다."
 
 #: docs/python/operations/logout.md
 msgid "*Logout* itself is sent with the credentials of `client`, not with the ticket. How another client uses the ticket is in [Login](1)."
-msgstr ""
+msgstr "*Logout* 자체는 티켓이 아니라 `client`의 자격 증명으로 보냅니다. 다른 클라이언트가 티켓을 사용하는 방법은 [Login](1)에 있습니다."
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Python)"
@@ -9391,19 +9391,19 @@ msgstr "Set Endpoint Role (Python)"
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "Lets the server send its requests over the connection of the client. `client.serve` sends *Set Endpoint Role* and then answers with the [handler](1) until the server ends."
-msgstr ""
+msgstr "클라이언트의 연결로 서버가 요청을 보낼 수 있게 합니다. `client.serve`는 *Set Endpoint Role*을 보낸 다음, 서버가 끝낼 때까지 [핸들러](1)로 응답합니다."
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "`client.set_endpoint_role(...)` sends the request alone. Use `serve`: it also does what comes after it."
-msgstr ""
+msgstr "`client.set_endpoint_role(...)`은 요청만 보냅니다. `serve`를 사용하세요. 그다음에 할 일까지 합니다."
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "A program that receives the changes of the server on a thread, while its other client goes on working. It tells a server that cannot do this from the two ways in which serving ends."
-msgstr ""
+msgstr "다른 클라이언트가 계속 일하는 동안 스레드에서 서버의 변경을 받는 프로그램입니다. 이를 할 수 없는 서버와, 처리가 끝나는 두 가지 방식을 구별합니다."
 
 #: docs/python/operations/set-endpoint-role.md
 msgid "This needs a connection over TLS that stays open: over HTTPS, `serve` raises `ConfigurationError`."
-msgstr ""
+msgstr "계속 열려 있는 TLS 연결이 필요합니다. HTTPS에서는 `serve`가 `ConfigurationError`를 발생시킵니다."
 
 #: docs/python/operations/get-constraints.md
 msgid "Get Constraints (Python)"
@@ -9411,15 +9411,15 @@ msgstr "Get Constraints (Python)"
 
 #: docs/python/operations/get-constraints.md
 msgid "Prints the rules that the server applies to new objects."
-msgstr ""
+msgstr "서버가 새 객체에 적용하는 규칙을 출력합니다."
 
 #: docs/python/operations/get-constraints.md
 msgid "Looks at the rules before creating a key, to say what is wrong instead of waiting for the refusal."
-msgstr ""
+msgstr "거부되기를 기다리지 않고 무엇이 잘못되었는지 알려 주기 위해, 키를 만들기 전에 규칙을 살펴봅니다."
 
 #: docs/python/operations/get-constraints.md
 msgid "This takes the length of a rule as the minimum. KMIP does not say if it is the minimum or the only length allowed: see what your server does."
-msgstr ""
+msgstr "규칙의 길이를 최솟값으로 봅니다. KMIP는 그것이 최솟값인지 허용되는 유일한 길이인지 정하지 않으므로, 서버가 어떻게 하는지 확인하세요."
 
 #: docs/python/operations/set-constraints.md
 msgid "Set Constraints (Python)"
@@ -9427,15 +9427,15 @@ msgstr "Set Constraints (Python)"
 
 #: docs/python/operations/set-constraints.md
 msgid "The rules in the request replace all the ones the server had. KMIP does not say if the length is the minimum or the only one allowed: see what your server does."
-msgstr ""
+msgstr "요청의 규칙은 서버에 있던 모든 규칙을 대체합니다. KMIP는 길이가 최솟값인지 허용되는 유일한 값인지 정하지 않으므로, 서버가 어떻게 하는지 확인하세요."
 
 #: docs/python/operations/set-constraints.md
 msgid "Changes one rule and keeps the rest: it reads them all, replaces the one for symmetric keys and writes them back. The second function removes them."
-msgstr ""
+msgstr "규칙 하나를 바꾸고 나머지는 유지합니다. 모두 읽고, 대칭 키의 규칙을 대체하고, 다시 씁니다. 두 번째 함수는 규칙을 제거합니다."
 
 #: docs/python/operations/set-constraints.md
 msgid "Nobody else should change the rules between the reading and the writing: what they wrote would be lost, because KMIP has no way to lock them."
-msgstr ""
+msgstr "읽기와 쓰기 사이에는 다른 누구도 규칙을 바꾸지 않는 것이 좋습니다. KMIP에는 규칙을 잠글 방법이 없으므로, 그 사이에 쓴 것은 잃게 됩니다."
 
 #: docs/python/operations/set-defaults.md
 msgid "Set Defaults (Python)"
@@ -9443,15 +9443,15 @@ msgstr "Set Defaults (Python)"
 
 #: docs/python/operations/set-defaults.md
 msgid "From now on, a symmetric key that is asked for without a length has 256 bits. This is for an administrator: it is for all the clients of the server."
-msgstr ""
+msgstr "이제부터 길이 없이 요청하는 대칭 키는 256비트입니다. 서버의 모든 클라이언트에 적용되므로 관리자를 위한 것입니다."
 
 #: docs/python/operations/set-defaults.md
 msgid "It replaces all the defaults there were. Without `defaults_information`, it removes them."
-msgstr ""
+msgstr "있던 모든 기본값을 대체합니다. `defaults_information`이 없으면 기본값을 제거합니다."
 
 #: docs/python/operations/set-defaults.md
 msgid "Adds the defaults of one type of object and keeps those of the others. *Query* reads the current ones; there is no other operation that does."
-msgstr ""
+msgstr "한 객체 타입의 기본값을 추가하고 나머지 타입의 것은 유지합니다. 현재 값은 *Query*로 읽습니다. 이를 하는 다른 작업은 없습니다."
 
 #: docs/python/operations/pkcs11.md
 msgid "PKCS#11 (Python)"
@@ -9459,19 +9459,19 @@ msgstr "PKCS#11 (Python)"
 
 #: docs/python/operations/pkcs11.md
 msgid "Calls `C_Initialize`, the first function of PKCS#11, and reads its return code. A function is given by its number, which is its place in the list of functions of PKCS#11: `Pkcs11Function` has them all."
-msgstr ""
+msgstr "PKCS#11의 첫 함수인 `C_Initialize`를 호출하고 반환 코드를 읽습니다. 함수는 PKCS#11의 함수 목록에서의 위치인 번호로 지정하며, `Pkcs11Function`에 모두 있습니다."
 
 #: docs/python/operations/pkcs11.md
 msgid "An error of PKCS#11 is in `return_code`; it does not raise an exception."
-msgstr ""
+msgstr "PKCS#11의 오류는 `return_code`에 있으며 예외를 발생시키지 않습니다."
 
 #: docs/python/operations/pkcs11.md
 msgid "Three calls in a row: initialize, ask who made the module, and finalize. Each sends the *Correlation Value* the server last gave, which is how the server knows that they belong together. The module is finalized at the end, also when the call in between fails."
-msgstr ""
+msgstr "연달아 하는 호출 세 개입니다. 초기화하고, 누가 모듈을 만들었는지 묻고, 종료합니다. 각각 서버가 마지막으로 준 *Correlation Value*를 보내며, 서버는 이것으로 호출들이 서로 이어진다는 것을 압니다. 중간의 호출이 실패해도 마지막에 모듈을 종료합니다."
 
 #: docs/python/operations/pkcs11.md
 msgid "How the parameters of each function are encoded is in the PKCS#11 profile of KMIP."
-msgstr ""
+msgstr "함수마다 매개변수를 인코딩하는 방법은 KMIP의 PKCS#11 프로필에 있습니다."
 
 #: docs/python/operations/interop.md
 msgid "Interop (Python)"
@@ -9479,11 +9479,11 @@ msgstr "Interop (Python)"
 
 #: docs/python/operations/interop.md
 msgid "A small program that runs several cases. Before each one it puts the server back as it was, and it sends the end of the case even if the case fails."
-msgstr ""
+msgstr "케이스 여러 개를 실행하는 작은 프로그램입니다. 케이스마다 그 전에 서버를 원래대로 되돌리고, 케이스가 실패해도 끝을 보냅니다."
 
 #: docs/python/operations/interop.md
 msgid "*Reset* puts the server as it was at the start of the test session, so it may delete what the server has. Never send it to a server that is used for anything but tests."
-msgstr ""
+msgstr "*Reset*은 서버를 테스트 세션이 시작될 때의 상태로 되돌리므로, 서버에 있는 것을 삭제할 수 있습니다. 테스트가 아닌 다른 용도로 쓰는 서버에는 절대 보내지 마세요."
 
 #: docs/python/operations/poll.md
 msgid "Poll (Python)"
@@ -9491,7 +9491,7 @@ msgstr "Poll (Python)"
 
 #: docs/python/operations/poll.md
 msgid "Asks for a key pair without waiting for it, and then asks until it is ready."
-msgstr ""
+msgstr "기다리지 않고 키 쌍을 요청한 다음, 준비될 때까지 묻습니다."
 
 #: docs/python/operations/poll.md
 msgid "`from_poll`, which every response has, reads the answer as that of the operation polled. `done.fields` has the same, as items."
@@ -9499,11 +9499,11 @@ msgstr "모든 응답에 있는 `from_poll`은 응답을 결과를 물은 작업
 
 #: docs/python/operations/poll.md
 msgid "Waits with a limit. The pause grows, so that a long operation does not fill the server with questions, and when the time is up the request is cancelled."
-msgstr ""
+msgstr "한도를 두고 기다립니다. 긴 작업 때문에 서버에 질문이 쌓이지 않도록 간격이 늘어나며, 시간이 다 되면 요청을 취소합니다."
 
 #: docs/python/operations/poll.md
 msgid "If the operation failed, *Poll* raises its `ServerError`. The server may finish before it reads the *Cancel*: [Cancel](1) says what to do then."
-msgstr ""
+msgstr "작업이 실패했으면 *Poll*이 그 `ServerError`를 발생시킵니다. 서버가 *Cancel*을 읽기 전에 끝낼 수도 있습니다. 그때 할 일은 [Cancel](1)에 있습니다."
 
 #: docs/python/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.version`, or `pool.version` of an asynchronous pool. The fields of a vendor that came with it are in the response (`extensions`)."
@@ -9515,11 +9515,11 @@ msgstr "Cancel (Python)"
 
 #: docs/python/operations/cancel.md
 msgid "Stops a request that the server has not finished. `correlation_value` came with the [`Pending`](1) of that request."
-msgstr ""
+msgstr "서버가 끝내지 않은 요청을 멈춥니다. `correlation_value`는 그 요청의 [`Pending`](1)과 함께 온 것입니다."
 
 #: docs/python/operations/cancel.md
 msgid "Cancels the creation of a key and does not leave a key behind. If the cancellation came too late, the answer of the request is read with *Poll* and the key is destroyed."
-msgstr ""
+msgstr "키 생성을 취소하고 키를 남기지 않습니다. 취소가 너무 늦었으면 *Poll*로 요청의 응답을 읽고 키를 파기합니다."
 
 #: docs/python/operations/process.md
 msgid "Process (Python)"
@@ -9527,19 +9527,19 @@ msgstr "Process (Python)"
 
 #: docs/python/operations/process.md
 msgid "Asks the server to finish now a request that it left for later, and reads its answer. After *Process*, the next *Poll* does not say \"pending\"."
-msgstr ""
+msgstr "나중으로 미룬 요청을 지금 끝내도록 서버에 요청하고 그 응답을 읽습니다. *Process* 뒤의 다음 *Poll*은 대기 중이라고 하지 않습니다."
 
 #: docs/python/operations/process.md
 msgid "`correlation_value` came with the [`Pending`](1) of the request."
-msgstr ""
+msgstr "`correlation_value`는 그 요청의 [`Pending`](1)과 함께 온 것입니다."
 
 #: docs/python/operations/process.md
 msgid "Finishes everything that is waiting, before a maintenance stop for example. *Query Asynchronous Requests* says what there is, so the program does not need to have kept anything."
-msgstr ""
+msgstr "예를 들어 점검을 위해 멈추기 전에, 대기 중인 모든 것을 끝냅니다. 무엇이 있는지는 *Query Asynchronous Requests*가 알려 주므로, 프로그램이 아무것도 보관해 두지 않았어도 됩니다."
 
 #: docs/python/operations/process.md
 msgid "After a *Process* the server finishes the request before it answers the *Poll*, so the whole list can take a long time: use a client with longer [time limits](1)."
-msgstr ""
+msgstr "*Process* 뒤에 서버는 *Poll*에 응답하기 전에 요청을 끝내므로, 목록 전체에 오래 걸릴 수 있습니다. [시간 제한](1)이 더 긴 클라이언트를 사용하세요."
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Python)"
@@ -9547,15 +9547,15 @@ msgstr "Query Asynchronous Requests (Python)"
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "Lists the requests that the server has not delivered yet."
-msgstr ""
+msgstr "서버가 아직 전달하지 않은 요청을 나열합니다."
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "After a restart, the program goes on with the keys it had asked for. It asks only for the *Create* requests, and it keeps those that have finished and those that are still running apart."
-msgstr ""
+msgstr "재시작한 뒤, 프로그램이 요청해 둔 키를 계속 처리합니다. *Create* 요청만 묻고, 끝난 것과 아직 실행 중인 것을 따로 둡니다."
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "If the program saved its correlation values, it can ask for those only, with `asynchronous_correlation_values=`."
-msgstr ""
+msgstr "프로그램이 상관 값을 저장해 두었으면 `asynchronous_correlation_values=`로 그것만 요청할 수 있습니다."
 
 #: docs/python/operations/create-user.md
 msgid "Create User (Python)"
@@ -9563,11 +9563,11 @@ msgstr "Create User (Python)"
 
 #: docs/python/operations/create-user.md
 msgid "Creates a user with a name, who enters with a credential the server already has ([Create Credential](1))."
-msgstr ""
+msgstr "서버에 이미 있는 자격 증명([Create Credential](1))으로 들어오는, 이름이 있는 사용자를 만듭니다."
 
 #: docs/python/operations/create-user.md
 msgid "Registers a new service: its password, its user and its group, in the order in which each one needs the one before. If a step fails, what was made is removed, so that no credential is left without an owner."
-msgstr ""
+msgstr "새 서비스를 등록합니다. 비밀번호, 사용자, 그룹을 각각 앞의 것이 필요한 순서대로 만듭니다. 한 단계가 실패하면 만든 것을 제거하므로, 주인 없는 자격 증명이 남지 않습니다."
 
 #: docs/python/operations/create-group.md
 msgid "Create Group (Python)"
@@ -9575,11 +9575,11 @@ msgstr "Create Group (Python)"
 
 #: docs/python/operations/create-group.md
 msgid "Creates a group with a name."
-msgstr ""
+msgstr "이름이 있는 그룹을 만듭니다."
 
 #: docs/python/operations/create-group.md
 msgid "Puts the keys of an application in a group and lists its members. A key is in a group when it has a *Group Link* to it."
-msgstr ""
+msgstr "애플리케이션의 키를 그룹에 넣고 구성원을 나열합니다. 키는 그룹으로 가는 *Group Link*가 있으면 그 그룹에 속합니다."
 
 #: docs/python/operations/create-credential.md
 msgid "Create Credential (Python)"
@@ -9587,11 +9587,11 @@ msgstr "Create Credential (Python)"
 
 #: docs/python/operations/create-credential.md
 msgid "Creates a password for a user. The program reads it from the environment, so it is not written in the code."
-msgstr ""
+msgstr "사용자의 비밀번호를 만듭니다. 프로그램이 환경에서 읽으므로 코드에 적혀 있지 않습니다."
 
 #: docs/python/operations/create-credential.md
 msgid "Creates the credential of a service that enters with a TLS certificate, and gives it to the user of that service. There is no secret to keep or to send: the certificate is public."
-msgstr ""
+msgstr "TLS 인증서로 들어오는 서비스의 자격 증명을 만들고 그 서비스의 사용자에게 줍니다. 보관하거나 보낼 비밀이 없습니다. 인증서는 공개된 것입니다."
 
 #: docs/python/operations/server/put.md
 msgid "Put, sent by the server (Python)"
@@ -9599,19 +9599,19 @@ msgstr "서버가 보내는 Put(Python)"
 
 #: docs/python/operations/server/put.md
 msgid "A handler that stores the object that the server sends. Returning from `on_put` accepts it: the library writes the answer."
-msgstr ""
+msgstr "서버가 보내는 객체를 저장하는 핸들러입니다. `on_put`에서 반환하면 받아들이는 것이며, 응답은 라이브러리가 씁니다."
 
 #: docs/python/operations/server/put.md
 msgid "`client.serve` uses the connection of the client. If it is the server that connects to the program, use a [listener](1) with the same handler."
-msgstr ""
+msgstr "`client.serve`는 클라이언트의 연결을 사용합니다. 서버가 프로그램에 연결해 온다면 같은 핸들러를 [리스너](1)와 함께 사용하세요."
 
 #: docs/python/operations/server/put.md
 msgid "A handler that accepts only symmetric keys, replaces the old key when the server says so, and answers only when the new one is on the disk. If it answered first and then failed, the server would believe that the client has the key."
-msgstr ""
+msgstr "대칭 키만 받아들이고, 서버가 그렇게 하라고 하면 이전 키를 대체하고, 새 키가 디스크에 있을 때만 응답하는 핸들러입니다. 먼저 응답한 다음 실패하면, 서버는 클라이언트에 키가 있다고 믿게 됩니다."
 
 #: docs/python/operations/server/put.md
 msgid "If the disk fails, the exception is enough: the server gets a *General Failure*, without the text of the error, and can send the key again."
-msgstr ""
+msgstr "디스크가 실패하면 예외만으로 충분합니다. 서버는 오류의 텍스트 없이 *General Failure*를 받으며, 키를 다시 보낼 수 있습니다."
 
 #: docs/python/operations/server/notify.md
 msgid "Notify, sent by the server (Python)"
@@ -9619,19 +9619,19 @@ msgstr "서버가 보내는 Notify(Python)"
 
 #: docs/python/operations/server/notify.md
 msgid "A handler that prints what changed in an object."
-msgstr ""
+msgstr "객체에서 바뀐 것을 출력하는 핸들러입니다."
 
 #: docs/python/operations/server/notify.md
 msgid "For a server that connects to the program, give the handler to a [listener](1)."
-msgstr ""
+msgstr "프로그램에 연결해 오는 서버라면 핸들러를 [리스너](1)에 넘기세요."
 
 #: docs/python/operations/server/notify.md
 msgid "Keeps in order a copy of the keys in memory. The handler only drops the key that changed, which takes no time, and the program reads it again the next time it needs it, with another connection."
-msgstr ""
+msgstr "메모리에 있는 키의 사본을 최신으로 유지합니다. 핸들러는 바뀐 키를 버리기만 하므로 시간이 걸리지 않으며, 프로그램은 다음에 그 키가 필요할 때 다른 연결로 다시 읽습니다."
 
 #: docs/python/operations/server/notify.md
 msgid "A change can be lost if the connection is down when it happens. Empty the cache when you connect again."
-msgstr ""
+msgstr "변경이 일어날 때 연결이 끊겨 있으면 변경을 놓칠 수 있습니다. 다시 연결할 때 캐시를 비우세요."
 
 #: docs/python/operations/server/query.md
 msgid "Query, sent by the server (Python)"
@@ -9639,15 +9639,15 @@ msgstr "서버가 보내는 Query(Python)"
 
 #: docs/python/operations/server/query.md
 msgid "There is nothing to write: a handler without `on_query` already answers *Query*. This one only cares about the keys it receives."
-msgstr ""
+msgstr "작성할 것이 없습니다. `on_query`가 없는 핸들러도 이미 *Query*에 응답합니다. 이 핸들러는 받는 키에만 관심이 있습니다."
 
 #: docs/python/operations/server/query.md
 msgid "Says which program is answering, for the administrator of a server with many clients, and does not offer *Notify*, which this program does not handle."
-msgstr ""
+msgstr "클라이언트가 많은 서버의 관리자를 위해 어떤 프로그램이 응답하는지 알리고, 이 프로그램이 처리하지 않는 *Notify*는 제공하지 않습니다."
 
 #: docs/python/operations/server/query.md
 msgid "Change only what the server asked for: that is what the two `if` are for."
-msgstr ""
+msgstr "서버가 요청한 것만 바꾸세요. 두 개의 `if`는 이를 위한 것입니다."
 
 #: docs/python/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Python)"
@@ -9655,15 +9655,15 @@ msgstr "서버가 보내는 Discover Versions(Python)"
 
 #: docs/python/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the handler does, the library answers with 3.0, 2.1 and 2.0, in that order."
-msgstr ""
+msgstr "작성할 것이 없습니다. 핸들러가 무엇을 하든 라이브러리가 3.0, 2.1, 2.0의 순서로 응답합니다."
 
 #: docs/python/operations/server/discover-versions.md
 msgid "Shows the answer without a server: a client and a handler in the same program, joined by `respond`. It is also a way to test a handler."
-msgstr ""
+msgstr "서버 없이 응답을 보여 줍니다. 같은 프로그램에 있는 클라이언트와 핸들러를 `respond`로 잇습니다. 핸들러를 테스트하는 방법이기도 합니다."
 
 #: docs/python/operations/server/discover-versions.md
 msgid "A handler is not told which versions were asked for. The version the server uses in each message is told to [`on_message`](1), before the methods for its requests; `on_query` receives it too."
-msgstr ""
+msgstr "핸들러는 어떤 버전을 요청받았는지 통지받지 않습니다. 서버가 메시지마다 사용하는 버전은 그 요청의 메서드들보다 먼저 [`on_message`](1)에 알리며, `on_query`도 이를 받습니다."
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Python)"
@@ -9671,63 +9671,63 @@ msgstr "서버가 보내는 Set Endpoint Role(Python)"
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. `serve` returns when that happens."
-msgstr ""
+msgstr "서버가 역할을 돌려줄 때까지 클라이언트의 연결에서 요청을 처리하고, 그다음 클라이언트로 계속합니다. 그때 `serve`가 반환됩니다."
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "A service that is always ready for the server. It goes on after the two ways in which a turn ends: the role given back, and the connection closed (a restart of the server, for example). In the second it connects again."
-msgstr ""
+msgstr "서버를 위해 항상 준비되어 있는 서비스입니다. 차례가 끝나는 두 가지 방식인, 역할을 돌려받는 것과 연결이 닫히는 것(예를 들어 서버의 재시작) 뒤에 모두 계속합니다. 두 번째 경우에는 다시 연결합니다."
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "After connecting again, ask the server for what may have changed in the meantime: KMIP does not say that a server sends again what it could not send."
-msgstr ""
+msgstr "다시 연결한 뒤 그 사이에 바뀌었을 수 있는 것을 서버에 물으세요. KMIP는 서버가 보내지 못한 것을 다시 보낸다고 정하지 않습니다."
 
 #: docs/go/operations.md
 msgid "Part of the [Go guide](1). Each operation of KMIP is a method, and has a page with a basic example, an advanced one, the fields of the request and of the response, and what can go wrong."
-msgstr ""
+msgstr "[Go 가이드](1)의 일부입니다. KMIP의 작업은 각각 메서드이며, 기본 예제와 고급 예제, 요청과 응답의 필드, 잘못될 수 있는 것이 있는 페이지가 있습니다."
 
 #: docs/go/operations.md
 msgid "Every method is `client.Name(ctx, &kmipkit.NameRequest{...})` and returns `(*kmipkit.NameResponse, error)`: *Create* is `client.Create(ctx, &kmipkit.CreateRequest{...})`, which returns a `*kmipkit.CreateResponse`. `Client`, `Pool` and `AsyncPool` have every one of them, with the same signature ([how calls work](1)). The 24 requests programs write most also have a [shortcut](2), which the examples use."
-msgstr ""
+msgstr "모든 메서드는 `client.Name(ctx, &kmipkit.NameRequest{...})`이며 `(*kmipkit.NameResponse, error)`를 반환합니다. *Create*는 `client.Create(ctx, &kmipkit.CreateRequest{...})`이고 `*kmipkit.CreateResponse`를 반환합니다. `Client`, `Pool`, `AsyncPool`에 모두 같은 시그니처로 있습니다([호출의 동작 방식](1)). 프로그램이 가장 많이 쓰는 요청 24개에는 [단축 호출](2)도 있으며, 예제는 이를 사용합니다."
 
 #: docs/go/operations.md
 msgid "What is the same in every operation"
-msgstr ""
+msgstr "모든 작업에 공통인 것"
 
 #: docs/go/operations.md
 msgid "**A required field that was left out**: the compiler does not see it. The library does, before sending: `client.Create(ctx, &kmipkit.CreateRequest{})` returns `KMIPKit: ObjectType: is required`, which names the field of the request. The page of each operation marks the required fields, and `go doc` of each request type says what each field is."
-msgstr ""
+msgstr "**빠진 필수 필드**: 컴파일러는 알지 못하지만 라이브러리가 보내기 전에 알아냅니다. `client.Create(ctx, &kmipkit.CreateRequest{})`는 요청의 필드 이름을 담은 `KMIPKit: ObjectType: is required`를 반환합니다. 필수 필드는 작업마다의 페이지에 표시되어 있고, 필드마다 무엇인지는 요청 타입의 `go doc`에 있습니다."
 
 #: docs/go/operations.md
 msgid "**An operation that the KMIP version of the connection does not have** is refused before anything is sent, with an `*Error` whose `NotInVersion` is true ([versioning.md](1))."
-msgstr ""
+msgstr "**연결의 KMIP 버전에 없는 작업**은 아무것도 보내기 전에 `NotInVersion`이 true인 `*Error`로 거부합니다([versioning.md](1))."
 
 #: docs/go/operations.md
 msgid "**An operation that the server does not have** is refused by the server (`StatusServer`, reason `ResultReasonOperationNotSupported`). [Query](1) says which ones it has."
-msgstr ""
+msgstr "**서버에 없는 작업**은 서버가 거부합니다(`StatusServer`, 사유 `ResultReasonOperationNotSupported`). 어떤 작업이 있는지는 [Query](1)가 알려 줍니다."
 
 #: docs/go/operations.md
 msgid "This page is complete by construction: a test of the binding (`TestDocumentationLists`) fails if a method is missing from it."
-msgstr ""
+msgstr "이 페이지는 만드는 방식 때문에 항상 완전합니다. 메서드가 하나라도 빠져 있으면 바인딩의 테스트(`TestDocumentationLists`)가 실패합니다."
 
 #: docs/go/operations.md
 msgid "What only a server sends"
-msgstr ""
+msgstr "서버만 보내는 것"
 
 #: docs/go/operations.md
 msgid "Usually needs"
-msgstr ""
+msgstr "보통 필요한 것"
 
 #: docs/go/operations.md
 msgid "[*Put*](1)"
-msgstr ""
+msgstr "[*Put*](1)"
 
 #: docs/go/operations.md
 msgid "[*Notify*](1)"
-msgstr ""
+msgstr "[*Notify*](1)"
 
 #: docs/go/operations.md
 msgid "Not methods named after an operation"
-msgstr ""
+msgstr "작업의 이름을 쓰지 않는 메서드"
 
 #: docs/go/operations.md
 msgid "`client.NewBatch()`, `client.SendBatch` ([batches](1))"
@@ -9735,11 +9735,11 @@ msgstr "`client.NewBatch()`, `client.SendBatch`([배치](1))"
 
 #: docs/go/operations.md
 msgid "`client.Retire(ctx, id, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([Destroy](1))"
-msgstr ""
+msgstr "`client.Retire(ctx, id, reason)`: *Get Attributes*, Active이면 *Revoke*(KMIP 3.0에서는 침해된 경우가 아니면 *Deactivate*), *Destroy*. 각각 별도의 메시지로 보냅니다([Destroy](1))"
 
 #: docs/go/operations.md
 msgid "Any request, with the response to fill"
-msgstr ""
+msgstr "채울 응답을 함께 넘기는 모든 요청"
 
 #: docs/go/operations.md
 msgid "`client.Send(ctx, request, response)` ([requests](1))"
@@ -9747,27 +9747,27 @@ msgstr "`client.Send(ctx, request, response)`([요청](1))"
 
 #: docs/go/operations.md
 msgid "Any request with `CallOptions` (asynchronous indicator, vendor fields)"
-msgstr ""
+msgstr "`CallOptions`를 함께 쓰는 모든 요청(비동기 표시, 벤더 필드)"
 
 #: docs/go/operations.md
 msgid "`client.SendWith(ctx, request, response, options)` ([more than the fields](1))"
-msgstr ""
+msgstr "`client.SendWith(ctx, request, response, options)`([필드 외에 지정하는 것](1))"
 
 #: docs/go/operations.md
 msgid "A response the library does not read into a struct"
-msgstr ""
+msgstr "라이브러리가 구조체로 읽지 않는 응답"
 
 #: docs/go/operations.md
 msgid "`client.SendRaw(ctx, request, options)`, `pool.SendRaw` and `pool.GoRaw` of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.SendRaw(ctx, request, options)`, `pool.SendRaw`, `AsyncPool`의 `pool.GoRaw`([요청](1))"
 
 #: docs/go/operations.md
 msgid "`client.SendOperation(ctx, number, fields, options)`, `pool.SendOperation` and `pool.GoOperation` ([requests](1))"
-msgstr ""
+msgstr "`client.SendOperation(ctx, number, fields, options)`, `pool.SendOperation`, `pool.GoOperation`([요청](1))"
 
 #: docs/go/operations.md
 msgid "`client.Exchange(ctx, message, options)`, `pool.Exchange` and `pool.GoExchange` ([requests](1))"
-msgstr ""
+msgstr "`client.Exchange(ctx, message, options)`, `pool.Exchange`, `pool.GoExchange`([요청](1))"
 
 #: docs/go/operations.md
 msgid "`client.ValidateRequest(request, options)`, `client.PreviewRequest(request, options)` ([diagnostics](1))"
@@ -9783,7 +9783,7 @@ msgstr "`kmipkit.UniqueIdentifierItem(tag, text, client.Version())`([항목](1))
 
 #: docs/go/operations.md
 msgid "`client.Serve(handler)`, `kmipkit.Listen`, `kmipkit.Respond` ([answering the server](1))"
-msgstr ""
+msgstr "`client.Serve(handler)`, `kmipkit.Listen`, `kmipkit.Respond`([서버에 응답하기](1))"
 
 #: docs/go/operations/create.md
 msgid "Create (Go)"
@@ -9791,19 +9791,19 @@ msgstr "Create (Go)"
 
 #: docs/go/operations/create.md
 msgid "Part of the [Go guide](1): [every operation](2)."
-msgstr ""
+msgstr "[Go 가이드](1)의 일부입니다: [모든 작업](2)."
 
 #: docs/go/operations/create.md
 msgid "An AES key of 256 bits with a name, that may encrypt and decrypt. The program keeps its identifier."
-msgstr ""
+msgstr "암호화하고 복호화할 수 있는, 이름이 있는 256비트 AES 키입니다. 프로그램은 그 식별자를 보관합니다."
 
 #: docs/go/operations/create.md
 msgid "A key that can be used at once and that never leaves the server in the clear, for a program that does all its cryptography on the server. These attributes have no shortcut of their own, so the request is written whole."
-msgstr ""
+msgstr "모든 암호 작업을 서버에서 하는 프로그램을 위한, 바로 사용할 수 있고 평문으로는 서버를 절대 벗어나지 않는 키입니다. 이 속성들에는 자체 단축 호출이 없으므로 요청을 전부 작성합니다."
 
 #: docs/go/operations/create.md
 msgid "If the clock of the server is behind the one of the program, the date has not come for the server and the key is Pre-Active for that time."
-msgstr ""
+msgstr "서버의 시계가 프로그램의 시계보다 늦으면, 서버에는 아직 그 날짜가 오지 않은 것이므로 그 시간 동안 키는 Pre-Active입니다."
 
 #: docs/go/operations/create-key-pair.md
 msgid "Create Key Pair (Go)"
@@ -9811,11 +9811,11 @@ msgstr "Create Key Pair (Go)"
 
 #: docs/go/operations/create-key-pair.md
 msgid "An RSA pair of 3072 bits: the private key signs and the public key verifies."
-msgstr ""
+msgstr "3072비트 RSA 키 쌍입니다. 개인 키로 서명하고 공개 키로 검증합니다."
 
 #: docs/go/operations/create-key-pair.md
 msgid "An elliptic curve pair. The curve goes in the *Cryptographic Domain Parameters*, and each key gets a name of its own, for servers where a name belongs to one object. Both keys are activated, so that they can be used."
-msgstr ""
+msgstr "타원 곡선 키 쌍입니다. 곡선은 *Cryptographic Domain Parameters*에 넣고, 이름이 객체 하나의 것인 서버를 위해 키마다 자체 이름을 붙입니다. 사용할 수 있도록 두 키를 모두 활성화합니다."
 
 #: docs/go/operations/register.md
 msgid "Register (Go)"
@@ -9823,19 +9823,19 @@ msgstr "Register (Go)"
 
 #: docs/go/operations/register.md
 msgid "An AES key of 32 bytes that the program already has."
-msgstr ""
+msgstr "프로그램에 이미 있는 32바이트 AES 키입니다."
 
 #: docs/go/operations/register.md
 msgid "`material` is still the program's: call `material.Wipe()` when it is no longer needed."
-msgstr ""
+msgstr "`material`은 여전히 프로그램의 것입니다. 더 이상 필요 없으면 `material.Wipe()`를 호출하세요."
 
 #: docs/go/operations/register.md
 msgid "A certificate read from a file in DER. It is parsed first, so that a wrong file is found before it is stored, and its common name is the *Name* of the object."
-msgstr ""
+msgstr "DER 파일에서 읽은 인증서입니다. 저장하기 전에 잘못된 파일을 찾아낼 수 있도록 먼저 해석하며, 그 일반 이름(common name)이 객체의 *Name*이 됩니다."
 
 #: docs/go/operations/register.md
 msgid "A private key is stored in the same way, with `kmipkit.PrivateKey` and `KeyFormatTypePKCS8` ([the other objects](1))."
-msgstr ""
+msgstr "개인 키도 `kmipkit.PrivateKey`와 `KeyFormatTypePKCS8`로 같은 방법으로 저장합니다([다른 객체](1))."
 
 #: docs/go/operations/import.md
 msgid "Import (Go)"
@@ -9843,11 +9843,11 @@ msgstr "Import (Go)"
 
 #: docs/go/operations/import.md
 msgid "Copies a key from one server to another, with its identifier and its attributes. `source` and `target` are two clients."
-msgstr ""
+msgstr "한 서버의 키를 식별자와 속성과 함께 다른 서버로 복사합니다. `source`와 `target`은 클라이언트 두 개입니다."
 
 #: docs/go/operations/import.md
 msgid "An object that may be there already, as when a copy is repeated. The first request does not replace anything. If the server says that the object exists, the program decides whether to send *Replace Existing*."
-msgstr ""
+msgstr "복사를 반복할 때처럼 이미 있을 수 있는 객체입니다. 첫 요청은 아무것도 대체하지 않습니다. 서버가 객체가 있다고 하면 *Replace Existing*을 보낼지 프로그램이 정합니다."
 
 #: docs/go/operations/derive-key.md
 msgid "Derive Key (Go)"
@@ -9855,15 +9855,15 @@ msgstr "Derive Key (Go)"
 
 #: docs/go/operations/derive-key.md
 msgid "An AES key from a password, with PBKDF2. The password is in the server as a *Secret Data*, Active and with the usage *Derive Key*."
-msgstr ""
+msgstr "PBKDF2로 비밀번호에서 만드는 AES 키입니다. 비밀번호는 서버에 Active이고 *Derive Key* 용도가 있는 *Secret Data*로 있습니다."
 
 #: docs/go/operations/derive-key.md
 msgid "`salt` is at least 16 random bytes, made once and kept: it is not secret. [Create](1) can also make the password."
-msgstr ""
+msgstr "`salt`는 한 번 만들어 보관하는 16바이트 이상의 난수이며 비밀이 아닙니다. 비밀번호는 [Create](1)로 만들 수도 있습니다."
 
 #: docs/go/operations/derive-key.md
 msgid "One key for each customer, all from one master key, with HKDF. The identifier of the customer is the derivation data, so a key that is lost can be made again, and what one customer's key protects is not readable with another's."
-msgstr ""
+msgstr "HKDF로 마스터 키 하나에서 고객마다 키를 하나씩 만듭니다. 고객의 식별자가 파생 데이터이므로 잃은 키를 다시 만들 수 있고, 한 고객의 키로 보호한 것은 다른 고객의 키로 읽을 수 없습니다."
 
 #: docs/go/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `TagDerivationParameters`."
@@ -9875,15 +9875,15 @@ msgstr "Create Split Key (Go)"
 
 #: docs/go/operations/create-split-key.md
 msgid "A new AES key in three parts, made with XOR: all three are needed to have the key again."
-msgstr ""
+msgstr "XOR로 조각 세 개로 나눈 새 AES 키입니다. 키를 다시 얻으려면 세 개가 모두 필요합니다."
 
 #: docs/go/operations/create-split-key.md
 msgid "A key the server already has, split so that any two of three people can rebuild it. XOR cannot do that: a polynomial method can. Each part is then marked with the person who answers for it."
-msgstr ""
+msgstr "서버에 이미 있는 키를 세 사람 중 아무 두 사람이나 다시 만들 수 있게 나눕니다. XOR로는 할 수 없고 다항식 방식으로는 할 수 있습니다. 그다음 조각마다 담당하는 사람을 표시합니다."
 
 #: docs/go/operations/create-split-key.md
 msgid "The key that was split is still whole in the server. If only the parts are to stay, destroy it ([Destroy](1)) after a test that [Join Split Key](2) rebuilds it."
-msgstr ""
+msgstr "나눈 키는 여전히 온전하게 서버에 있습니다. 조각만 남기려면, [Join Split Key](2)로 다시 만들어지는지 시험한 뒤에 파기하세요([Destroy](1))."
 
 #: docs/go/operations/join-split-key.md
 msgid "Join Split Key (Go)"
@@ -9891,15 +9891,15 @@ msgstr "Join Split Key (Go)"
 
 #: docs/go/operations/join-split-key.md
 msgid "Rebuilds an AES key from its three parts. The result is a new object."
-msgstr ""
+msgstr "조각 세 개에서 AES 키를 다시 만듭니다. 결과는 새 객체입니다."
 
 #: docs/go/operations/join-split-key.md
 msgid "A password that was kept in parts, rebuilt to be used again. It becomes a *Secret Data*, so the request says of which type. The parts are destroyed only when the new object is there."
-msgstr ""
+msgstr "조각으로 보관하던 비밀번호를 다시 사용하기 위해 다시 만듭니다. *Secret Data*가 되므로 요청에서 어떤 타입인지 지정합니다. 조각은 새 객체가 있을 때만 파기합니다."
 
 #: docs/go/operations/join-split-key.md
 msgid "Parts that were not in the request, when there are more than the threshold, have to be destroyed too: together they can still rebuild the secret."
-msgstr ""
+msgstr "조각이 임계값보다 많으면, 요청에 넣지 않은 조각도 파기해야 합니다. 그것들만 모아도 비밀을 다시 만들 수 있습니다."
 
 #: docs/go/operations/get.md
 msgid "Get (Go)"
@@ -9907,11 +9907,11 @@ msgstr "Get (Go)"
 
 #: docs/go/operations/get.md
 msgid "The key encrypted with another key of the server, the wrapping key. The key is never in the clear outside the server: who receives it needs the wrapping key to open it."
-msgstr ""
+msgstr "서버의 다른 키인 래핑 키로 암호화한 키입니다. 키는 서버 밖에서 절대 평문으로 있지 않습니다. 받는 쪽이 열려면 래핑 키가 필요합니다."
 
 #: docs/go/operations/get.md
 msgid "The wrapping key needs the usage *Wrap Key*, and has to be Active."
-msgstr ""
+msgstr "래핑 키에는 *Wrap Key* 용도가 필요하고, 키가 Active여야 합니다."
 
 #: docs/go/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `TagKeyWrappingSpecification`."
@@ -9923,11 +9923,11 @@ msgstr "Export (Go)"
 
 #: docs/go/operations/export.md
 msgid "Reads an object with all its attributes, and prints some."
-msgstr ""
+msgstr "객체를 모든 속성과 함께 읽고 그중 일부를 출력합니다."
 
 #: docs/go/operations/export.md
 msgid "Exports a key wrapped, for another server that has the same wrapping key under the same identifier. What travels between the two servers cannot be read on the way. The answer is ready for [Import](1)."
-msgstr ""
+msgstr "같은 식별자의 같은 래핑 키가 있는 다른 서버를 위해 키를 래핑해서 내보냅니다. 두 서버 사이에서 전송되는 것은 도중에 읽을 수 없습니다. 응답은 바로 [Import](1)에 쓸 수 있습니다."
 
 #: docs/go/operations/locate.md
 msgid "Locate (Go)"
@@ -9935,15 +9935,15 @@ msgstr "Locate (Go)"
 
 #: docs/go/operations/locate.md
 msgid "Finds a key by its name."
-msgstr ""
+msgstr "이름으로 키를 찾습니다."
 
 #: docs/go/operations/locate.md
 msgid "Every Active AES key made between two dates, for a report or a rotation. There may be thousands, so they are asked for in pages."
-msgstr ""
+msgstr "보고서나 교체를 위해, 두 날짜 사이에 만든 Active 상태의 모든 AES 키를 찾습니다. 수천 개일 수 있으므로 페이지로 나누어 요청합니다."
 
 #: docs/go/operations/locate.md
 msgid "The loop ends at an empty page, not at a short one: a server may return fewer objects than *Maximum Items* allows. If keys are made or retired meanwhile, one may be missed or appear twice; a range that ended in the past and no *State* avoid most of it."
-msgstr ""
+msgstr "서버가 *Maximum Items*가 허용하는 것보다 적게 반환할 수 있으므로, 반복은 짧은 페이지가 아니라 빈 페이지에서 끝납니다. 그동안 키를 만들거나 사용 종료하면 하나를 빠뜨리거나 두 번 나올 수 있습니다. 과거에 끝난 범위를 쓰고 *State*를 지정하지 않으면 대부분 피할 수 있습니다."
 
 #: docs/go/operations/check.md
 msgid "Check (Go)"
@@ -9951,11 +9951,11 @@ msgstr "Check (Go)"
 
 #: docs/go/operations/check.md
 msgid "Asks whether a key may encrypt. A server says no in one of two ways: with the mask in the answer, as KMIP says, or with an error."
-msgstr ""
+msgstr "키로 암호화할 수 있는지 묻습니다. 서버가 안 된다고 하는 방식은 두 가지입니다. KMIP가 정한 대로 응답에 마스크를 넣거나, 오류로 알립니다."
 
 #: docs/go/operations/check.md
 msgid "Finds a key by its name, checks it and reads it, in one message. Each request acts on the object of the one before it (the *ID Placeholder*). The batch stops at the first failure, so a key that may not be used is not returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
-msgstr ""
+msgstr "메시지 하나로 이름으로 키를 찾고, 확인하고, 읽습니다. 요청마다 앞선 요청의 객체(*ID Placeholder*)에 대해 작업합니다. 배치는 첫 실패에서 멈추므로, 사용할 수 없는 키는 반환되지 않습니다. Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 0.17.0은 이 *Check*를 거부합니다. 거부된 용도에 대해 KMIP에는 다른 응답도 있습니다. 거부된 값이 있고 식별자가 없는 성공이며, 그 뒤의 *Get*에는 읽을 객체가 없습니다. 키를 사용하기 전에 *Check*의 응답을 살펴보세요."
 
 #: docs/go/operations/activate.md
 msgid "Activate (Go)"
@@ -9963,15 +9963,15 @@ msgstr "Activate (Go)"
 
 #: docs/go/operations/activate.md
 msgid "Puts a key in use."
-msgstr ""
+msgstr "키를 사용하기 시작합니다."
 
 #: docs/go/operations/activate.md
 msgid "Makes a key and activates it in one message. It saves a round trip, and if the program stops or the connection fails in between, no key is left Pre-Active on the server."
-msgstr ""
+msgstr "메시지 하나로 키를 만들고 활성화합니다. 왕복이 한 번 줄고, 중간에 프로그램이 멈추거나 연결이 실패해도 서버에 Pre-Active인 키가 남지 않습니다."
 
 #: docs/go/operations/activate.md
 msgid "A key pair is two objects: send one *Activate* for each key."
-msgstr ""
+msgstr "키 쌍은 객체 두 개입니다. 키마다 *Activate*를 하나씩 보내세요."
 
 #: docs/go/operations/revoke.md
 msgid "Revoke (Go)"
@@ -9979,15 +9979,15 @@ msgstr "Revoke (Go)"
 
 #: docs/go/operations/revoke.md
 msgid "A key that is no longer needed. The reason is kept with the key, and the message is for who reads the records later."
-msgstr ""
+msgstr "더 이상 필요 없는 키입니다. 사유는 키와 함께 보관되고, 메시지는 나중에 기록을 읽을 사람을 위한 것입니다."
 
 #: docs/go/operations/revoke.md
 msgid "That leaves the key Deactivated in KMIP 2.0 and 2.1. In KMIP 3.0 it would be Compromised: use [Deactivate](1) there."
-msgstr ""
+msgstr "그러면 KMIP 2.0과 2.1에서 키는 Deactivated가 됩니다. KMIP 3.0에서는 Compromised가 되므로 거기서는 [Deactivate](1)를 사용하세요."
 
 #: docs/go/operations/revoke.md
 msgid "A key that somebody else may have. The request says since when, so that what was signed or encrypted before that date can still be trusted. The state is read after it, to be sure."
-msgstr ""
+msgstr "다른 누군가가 가지고 있을 수 있는 키입니다. 그 날짜 전에 서명하거나 암호화한 것을 여전히 신뢰할 수 있도록, 요청은 언제부터인지 알려 줍니다. 확인을 위해 그 뒤에 상태를 읽습니다."
 
 #: docs/go/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `TagRevocationReason`."
@@ -9999,11 +9999,11 @@ msgstr "Deactivate (Go)"
 
 #: docs/go/operations/deactivate.md
 msgid "Ends the use of a key."
-msgstr ""
+msgstr "키의 사용을 끝냅니다."
 
 #: docs/go/operations/deactivate.md
 msgid "With the reason, for who reads the records later, and a look at the state to be sure that the key is out of use."
-msgstr ""
+msgstr "나중에 기록을 읽을 사람을 위해 사유를 넣고, 키를 사용하지 않게 되었는지 상태를 확인합니다."
 
 #: docs/go/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `TagDeactivationReason`."
@@ -10015,15 +10015,15 @@ msgstr "Destroy (Go)"
 
 #: docs/go/operations/destroy.md
 msgid "Destroys a key that is Deactivated, or that was never activated."
-msgstr ""
+msgstr "Deactivated이거나 한 번도 활성화하지 않은 키를 파기합니다."
 
 #: docs/go/operations/destroy.md
 msgid "Takes keys out of use whatever their state. `client.Retire` is not an operation of KMIP: the library sends *Get Attributes* to read the *State*, then *Revoke* only if the key is Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), and then *Destroy*."
-msgstr ""
+msgstr "상태가 무엇이든 키를 사용하지 않게 합니다. `client.Retire`는 KMIP의 작업이 아닙니다. 라이브러리는 *State*를 읽기 위해 *Get Attributes*를 보내고, 키가 Active일 때만 *Revoke*를(KMIP 3.0에서는 사유가 침해가 아니면 *Deactivate*를), 그다음 *Destroy*를 보냅니다."
 
 #: docs/go/operations/destroy.md
 msgid "Each request is a message of its own. If *Destroy* fails after *Revoke*, the key stays revoked: call `Retire` again. When the program knows the state, `kmipkit.WithState(kmipkit.StateActive)` saves the first request."
-msgstr ""
+msgstr "요청마다 별도의 메시지입니다. *Revoke* 뒤에 *Destroy*가 실패하면 키는 폐기된 채로 남습니다. `Retire`를 다시 호출하세요. 프로그램이 상태를 알면 `kmipkit.WithState(kmipkit.StateActive)`로 첫 요청을 줄일 수 있습니다."
 
 #: docs/go/operations/obliterate.md
 msgid "Obliterate (Go)"
@@ -10031,11 +10031,11 @@ msgstr "Obliterate (Go)"
 
 #: docs/go/operations/obliterate.md
 msgid "Removes an object and the record that it existed."
-msgstr ""
+msgstr "객체와, 객체가 있었다는 기록을 제거합니다."
 
 #: docs/go/operations/obliterate.md
 msgid "Removes a key whatever its state, and checks that the server does not know it any more: for data that has to be erased by law or by contract."
-msgstr ""
+msgstr "상태가 무엇이든 키를 제거하고, 서버가 더 이상 키를 모르는지 확인합니다. 법이나 계약에 따라 지워야 하는 데이터를 위한 것입니다."
 
 #: docs/go/operations/archive.md
 msgid "Archive (Go)"
@@ -10043,15 +10043,15 @@ msgstr "Archive (Go)"
 
 #: docs/go/operations/archive.md
 msgid "Tells the server that a key may go to slower storage."
-msgstr ""
+msgstr "키를 더 느린 저장소로 옮겨도 된다고 서버에 알립니다."
 
 #: docs/go/operations/archive.md
 msgid "Lists the archived keys of a project. *Locate* leaves them out unless the *Storage Status Mask* asks for them."
-msgstr ""
+msgstr "프로젝트의 보관 처리된 키를 나열합니다. *Storage Status Mask*로 요청하지 않으면 *Locate*는 이를 뺍니다."
 
 #: docs/go/operations/archive.md
 msgid "For both kinds at once, combine it with `StorageStatusMaskOnLineStorage` (`|`). A key that *Archive* was sent for may still be online: the server chooses when to move it."
-msgstr ""
+msgstr "둘을 한꺼번에 찾으려면 `StorageStatusMaskOnLineStorage`와 합치세요(`|`). *Archive*를 보낸 키도 아직 온라인일 수 있습니다. 언제 옮길지는 서버가 정합니다."
 
 #: docs/go/operations/recover.md
 msgid "Recover (Go)"
@@ -10059,15 +10059,15 @@ msgstr "Recover (Go)"
 
 #: docs/go/operations/recover.md
 msgid "Brings a key back from the archive and reads it."
-msgstr ""
+msgstr "보관소에서 키를 다시 가져와 읽습니다."
 
 #: docs/go/operations/recover.md
 msgid "For an archive that takes minutes: the request lets the server answer later, and the program asks from time to time. The connection is free meanwhile, and no timeout has to be raised."
-msgstr ""
+msgstr "몇 분이 걸리는 보관소를 위한 것입니다. 요청은 서버가 나중에 응답하도록 허용하고, 프로그램은 가끔 묻습니다. 그동안 연결은 자유롭고, 타임아웃을 늘릴 필요가 없습니다."
 
 #: docs/go/operations/recover.md
 msgid "Give it a context with a deadline (`context.WithTimeout`): it bounds the whole wait."
-msgstr ""
+msgstr "기한이 있는 컨텍스트(`context.WithTimeout`)를 넘기세요. 전체 대기 시간을 제한합니다."
 
 #: docs/go/operations/re-key.md
 msgid "Re-key (Go)"
@@ -10075,15 +10075,15 @@ msgstr "Re-key (Go)"
 
 #: docs/go/operations/re-key.md
 msgid "Replaces a key. From now on the program encrypts with the new one."
-msgstr ""
+msgstr "키를 대체합니다. 이제부터 프로그램은 새 키로 암호화합니다."
 
 #: docs/go/operations/re-key.md
 msgid "A rotation announced in advance: the new key is made today and becomes Active later, when every program has learnt of it. The server works out the date from the *Offset*, in seconds."
-msgstr ""
+msgstr "미리 알리는 교체입니다. 새 키는 오늘 만들고, 모든 프로그램이 알게 된 나중에 Active가 됩니다. 서버가 초 단위의 *Offset*으로 날짜를 계산합니다."
 
 #: docs/go/operations/re-key.md
 msgid "Until that date, look the old key up by its identifier: its *Name* is already the new key's. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
-msgstr ""
+msgstr "그 날짜까지는 이전 키를 식별자로 찾으세요. *Name*은 이미 새 키의 것입니다. *Offset*이 있어도 Re-key 뒤에 이전 키를 Deactivated로 두는 서버가 있습니다(Cosmian KMS 5.30.0이 그렇습니다). 이런 서버에서는 *Offset*이 지날 때까지 Active인 키가 하나도 없습니다."
 
 #: docs/go/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (Go)"
@@ -10091,11 +10091,11 @@ msgstr "Re-key Key Pair (Go)"
 
 #: docs/go/operations/re-key-key-pair.md
 msgid "Replaces a pair. The request names the private key."
-msgstr ""
+msgstr "키 쌍을 대체합니다. 요청은 개인 키를 지정합니다."
 
 #: docs/go/operations/re-key-key-pair.md
 msgid "Moves a service from RSA 2048 to RSA 3072. The attributes of the request are those that change; the rest is copied from the old pair. The new public key then needs a certificate of its own."
-msgstr ""
+msgstr "서비스를 RSA 2048에서 RSA 3072로 옮깁니다. 요청의 속성은 바뀌는 것이며 나머지는 이전 키 쌍에서 복사합니다. 그다음 새 공개 키에는 자체 인증서가 필요합니다."
 
 #: docs/go/operations/obtain-lease.md
 msgid "Obtain Lease (Go)"
@@ -10103,11 +10103,11 @@ msgstr "Obtain Lease (Go)"
 
 #: docs/go/operations/obtain-lease.md
 msgid "Asks for how long a copy of a key may be used."
-msgstr ""
+msgstr "키의 사본을 얼마나 오래 사용할 수 있는지 묻습니다."
 
 #: docs/go/operations/obtain-lease.md
 msgid "A copy of a key in memory. While the lease lasts, no request is sent. When it ends, the program asks for another, and reads the key again only if it changed."
-msgstr ""
+msgstr "메모리에 있는 키의 사본입니다. 리스가 유효한 동안에는 요청을 보내지 않습니다. 끝나면 프로그램은 다른 리스를 요청하고, 키가 바뀌었을 때만 다시 읽습니다."
 
 #: docs/go/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (Go)"
@@ -10115,11 +10115,11 @@ msgstr "Get Usage Allocation (Go)"
 
 #: docs/go/operations/get-usage-allocation.md
 msgid "Reserves 1000 units of a key that has *Usage Limits*."
-msgstr ""
+msgstr "*Usage Limits*가 있는 키에서 1000단위를 예약합니다."
 
 #: docs/go/operations/get-usage-allocation.md
 msgid "A key for one gigabyte, used by a program that encrypts with its own copy. It reserves 16 MiB at a time, so it sends few requests and loses little if it stops. When the limit is spent, it has to change to another key."
-msgstr ""
+msgstr "자체 사본으로 암호화하는 프로그램이 쓰는 1기가바이트용 키입니다. 한 번에 16 MiB씩 예약하므로 요청이 적고, 멈추어도 잃는 것이 적습니다. 한도를 다 쓰면 다른 키로 바꿔야 합니다."
 
 #: docs/go/operations/get-attributes.md
 msgid "Get Attributes (Go)"
@@ -10127,11 +10127,11 @@ msgstr "Get Attributes (Go)"
 
 #: docs/go/operations/get-attributes.md
 msgid "Reads some attributes of a key, by their tags."
-msgstr ""
+msgstr "키의 일부 속성을 태그로 읽습니다."
 
 #: docs/go/operations/get-attributes.md
 msgid "Every attribute of an object, for an inventory or to find out why it cannot be used. One the library cannot read is set apart instead of failing the call. The second function reads an attribute of the program's own, named by its vendor and its name."
-msgstr ""
+msgstr "인벤토리를 만들거나 객체를 왜 사용할 수 없는지 알아보기 위해 모든 속성을 읽습니다. 라이브러리가 읽을 수 없는 속성은 호출을 실패시키지 않고 따로 둡니다. 두 번째 함수는 벤더와 이름으로 지정하는 프로그램 자체의 속성을 읽습니다."
 
 #: docs/go/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `TagAttributeReference`."
@@ -10143,11 +10143,11 @@ msgstr "Get Attribute List (Go)"
 
 #: docs/go/operations/get-attribute-list.md
 msgid "Prints which attributes an object has."
-msgstr ""
+msgstr "객체에 어떤 속성이 있는지 출력합니다."
 
 #: docs/go/operations/get-attribute-list.md
 msgid "Gives an object a contact only if nobody gave it one. The value that is there is not read and not replaced."
-msgstr ""
+msgstr "아무도 연락처를 지정하지 않았을 때만 객체에 연락처를 지정합니다. 이미 있는 값은 읽지도 대체하지도 않습니다."
 
 #: docs/go/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `TagAttributeReference`."
@@ -10159,11 +10159,11 @@ msgstr "Add Attribute (Go)"
 
 #: docs/go/operations/add-attribute.md
 msgid "`kmipkit.Name` writes the name in the form of the connection's version."
-msgstr ""
+msgstr "`kmipkit.Name`은 연결의 버전에 맞는 형식으로 이름을 씁니다."
 
 #: docs/go/operations/add-attribute.md
 msgid "An attribute of the program's own, for what KMIP has no attribute for. It is named by who defines it (the *Vendor Identification*) and by its name, so it does not clash with those of other programs."
-msgstr ""
+msgstr "KMIP에 해당하는 속성이 없는 것을 위한 프로그램 자체의 속성입니다. 정의한 쪽(*Vendor Identification*)과 이름으로 지정하므로 다른 프로그램의 것과 충돌하지 않습니다."
 
 #: docs/go/operations/set-attribute.md
 msgid "Set Attribute (Go)"
@@ -10171,11 +10171,11 @@ msgstr "Set Attribute (Go)"
 
 #: docs/go/operations/set-attribute.md
 msgid "Says who answers for a key. It does not matter whether it had a contact."
-msgstr ""
+msgstr "키를 누가 담당하는지 지정합니다. 연락처가 있었는지는 상관없습니다."
 
 #: docs/go/operations/set-attribute.md
 msgid "Makes a key expire in a year. A month before, it stops protecting new data (*Protect Stop Date*) and only decrypts, so that there is time to change to another key."
-msgstr ""
+msgstr "키가 1년 뒤에 만료되게 합니다. 다른 키로 바꿀 시간이 있도록, 한 달 전에 새 데이터를 보호하는 것을 멈추고(*Protect Stop Date*) 복호화만 합니다."
 
 #: docs/go/operations/modify-attribute.md
 msgid "Modify Attribute (Go)"
@@ -10183,15 +10183,15 @@ msgstr "Modify Attribute (Go)"
 
 #: docs/go/operations/modify-attribute.md
 msgid "Changes an attribute that has one value."
-msgstr ""
+msgstr "값이 하나인 속성을 바꿉니다."
 
 #: docs/go/operations/modify-attribute.md
 msgid "Changes one name of a key that has several. The current name says which one, so it also fails if another program changed it first: two programs do not overwrite each other."
-msgstr ""
+msgstr "이름이 여러 개인 키의 이름 하나를 바꿉니다. 현재 이름이 어느 것인지 지정하므로, 다른 프로그램이 먼저 바꾸었으면 실패합니다. 그래서 두 프로그램이 서로 덮어쓰지 않습니다."
 
 #: docs/go/operations/modify-attribute.md
 msgid "Any other error is returned as it is."
-msgstr ""
+msgstr "그 밖의 오류는 그대로 반환합니다."
 
 #: docs/go/operations/delete-attribute.md
 msgid "Delete Attribute (Go)"
@@ -10199,11 +10199,11 @@ msgstr "Delete Attribute (Go)"
 
 #: docs/go/operations/delete-attribute.md
 msgid "Removes an attribute, with every value it has, by its tag."
-msgstr ""
+msgstr "태그로 지정한 속성을 모든 값과 함께 제거합니다."
 
 #: docs/go/operations/delete-attribute.md
 msgid "Removes one name of a key and leaves the others. The value goes in *Current Attribute*, which the shortcut does not have. The names are read first, so that the key is not left without any."
-msgstr ""
+msgstr "키의 이름 하나를 제거하고 나머지는 남깁니다. 값은 단축 호출에 없는 *Current Attribute*에 넣습니다. 키에 이름이 하나도 남지 않는 일이 없도록 먼저 이름을 읽습니다."
 
 #: docs/go/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `TagAttributeReference`."
@@ -10215,19 +10215,19 @@ msgstr "Adjust Attribute (Go)"
 
 #: docs/go/operations/adjust-attribute.md
 msgid "Makes the *Protection Period* of a key 30 days longer. The server adds to the value it has."
-msgstr ""
+msgstr "키의 *Protection Period*를 30일 늘립니다. 서버가 가지고 있는 값에 더합니다."
 
 #: docs/go/operations/adjust-attribute.md
 msgid "The *Adjustment Value* has the type of the attribute: an interval here."
-msgstr ""
+msgstr "*Adjustment Value*의 타입은 속성의 타입과 같으며, 여기서는 간격입니다."
 
 #: docs/go/operations/adjust-attribute.md
 msgid "Takes some days off, and tells the value that is left. The answer of *Adjust Attribute* does not have it, so both requests go in one message: the second reads what the first left."
-msgstr ""
+msgstr "며칠을 빼고 남은 값을 알려 줍니다. *Adjust Attribute*의 응답에는 이 값이 없으므로 두 요청을 메시지 하나에 넣습니다. 두 번째 요청이 첫 번째가 남긴 것을 읽습니다."
 
 #: docs/go/operations/adjust-attribute.md
 msgid "A Boolean is changed with `AdjustmentTypeNegate` and no value."
-msgstr ""
+msgstr "Boolean은 값 없이 `AdjustmentTypeNegate`로 바꿉니다."
 
 #: docs/go/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `TagAttributeReference`."
@@ -10243,15 +10243,15 @@ msgstr "Encrypt (Go)"
 
 #: docs/go/operations/encrypt.md
 msgid "AES-GCM with an IV made by the server. The three things the answer brings are kept together."
-msgstr ""
+msgstr "서버가 만든 IV를 쓰는 AES-GCM입니다. 응답으로 오는 세 가지를 함께 보관합니다."
 
 #: docs/go/operations/encrypt.md
 msgid "A file too large for one message, sent in parts. The server ties the parts together with the *Correlation Value* it gives. The IV comes with the first answer and the tag with the last one."
-msgstr ""
+msgstr "메시지 하나에 담기에 너무 큰 파일을 부분으로 나누어 보냅니다. 서버는 자신이 주는 *Correlation Value*로 부분들을 잇습니다. IV는 첫 응답과 함께, 태그는 마지막 응답과 함께 옵니다."
 
 #: docs/go/operations/encrypt.md
 msgid "Not every server takes data in parts: PQCToday KMIP 0.17.0 does not. If it fails halfway, throw away what was written: without the tag it cannot be checked."
-msgstr ""
+msgstr "모든 서버가 데이터를 부분으로 받는 것은 아닙니다. PQCToday KMIP 0.17.0은 받지 않습니다. 중간에 실패하면 쓴 것을 버리세요. 태그가 없으면 확인할 수 없습니다."
 
 #: docs/go/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `TagCryptographicParameters`."
@@ -10263,15 +10263,15 @@ msgstr "Decrypt (Go)"
 
 #: docs/go/operations/decrypt.md
 msgid "Decrypts what [Encrypt](1) gave: the ciphertext, its IV and its tag, with the same parameters."
-msgstr ""
+msgstr "[Encrypt](1)가 준 암호문, IV, 태그를 같은 매개변수로 복호화합니다."
 
 #: docs/go/operations/decrypt.md
 msgid "A record encrypted with additional data: here the number of the customer, which is not secret but must not be changed. If the record was moved to another customer, or altered, the server refuses it, and the program must treat that apart from a server that does not answer."
-msgstr ""
+msgstr "추가 데이터와 함께 암호화한 레코드입니다. 여기서는 고객의 번호이며, 비밀은 아니지만 바뀌어서는 안 됩니다. 레코드가 다른 고객에게 옮겨졌거나 변경되었으면 서버가 거부합니다. 프로그램은 이를 응답하지 않는 서버와 구별해서 처리해야 합니다."
 
 #: docs/go/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* this gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0 gives for other additional data). See which one your server gives before relying on it: with another, `decryptRecord` returns the server's error as it is. Whatever the *Result Reason* is, there is no data to use."
-msgstr ""
+msgstr "KMIP는 *Decrypt*에 정한 *Result Reason* 중 이 경우에 어느 것을 쓰는지 정하지 않습니다(*Cryptographic Failure*가 그중 하나이며, 추가 데이터가 다를 때 Cosmian KMS 5.30.0이 주는 것입니다). 여기에 의존하기 전에 서버가 어느 것을 주는지 확인하세요. 다른 것이면 `decryptRecord`가 서버의 오류를 그대로 반환합니다. *Result Reason*이 무엇이든 사용할 수 있는 데이터는 없습니다."
 
 #: docs/go/operations/sign.md
 msgid "Sign (Go)"
@@ -10279,11 +10279,11 @@ msgstr "Sign (Go)"
 
 #: docs/go/operations/sign.md
 msgid "Signs data with an RSA key. The server computes the SHA-256."
-msgstr ""
+msgstr "RSA 키로 데이터에 서명합니다. SHA-256은 서버가 계산합니다."
 
 #: docs/go/operations/sign.md
 msgid "A large file: the program computes the digest and sends only that. The signature is RSA-PSS. The digest goes in *Digested Data*, so that the server does not hash it again."
-msgstr ""
+msgstr "큰 파일입니다. 프로그램이 다이제스트를 계산하고 그것만 보냅니다. 서명은 RSA-PSS입니다. 서버가 다시 해시하지 않도록 다이제스트는 *Digested Data*에 넣습니다."
 
 #: docs/go/operations/signature-verify.md
 msgid "Signature Verify (Go)"
@@ -10291,11 +10291,11 @@ msgstr "Signature Verify (Go)"
 
 #: docs/go/operations/signature-verify.md
 msgid "Verifies a signature with the public key. The result is the *Validity Indicator*, not the absence of an error."
-msgstr ""
+msgstr "공개 키로 서명을 검증합니다. 결과는 오류가 없다는 것이 아니라 *Validity Indicator*입니다."
 
 #: docs/go/operations/signature-verify.md
 msgid "An RSA-PSS signature of a file, of which only the digest is sent. A signature that is wrong, one the server cannot judge and a server that does not answer are three different things: only the first one says that the file was changed."
-msgstr ""
+msgstr "다이제스트만 보내는, 파일의 RSA-PSS 서명입니다. 잘못된 서명, 서버가 판단할 수 없는 서명, 응답하지 않는 서버는 서로 다른 세 가지입니다. 첫 번째만 파일이 바뀌었다는 뜻입니다."
 
 #: docs/go/operations/mac.md
 msgid "MAC (Go)"
@@ -10303,15 +10303,15 @@ msgstr "MAC (Go)"
 
 #: docs/go/operations/mac.md
 msgid "An HMAC-SHA256 of some data."
-msgstr ""
+msgstr "데이터의 HMAC-SHA256입니다."
 
 #: docs/go/operations/mac.md
 msgid "The code of a stream, whose length is not known and that does not have to fit in memory. It is sent in parts, and the code comes with the last answer."
-msgstr ""
+msgstr "길이를 알 수 없고 메모리에 모두 들어갈 필요가 없는 스트림의 코드입니다. 부분으로 나누어 보내며, 코드는 마지막 응답과 함께 옵니다."
 
 #: docs/go/operations/mac.md
 msgid "Not every server takes data in parts: PQCToday KMIP 0.17.0 does not."
-msgstr ""
+msgstr "모든 서버가 데이터를 부분으로 받는 것은 아닙니다. PQCToday KMIP 0.17.0은 받지 않습니다."
 
 #: docs/go/operations/mac-verify.md
 msgid "MAC Verify (Go)"
@@ -10319,11 +10319,11 @@ msgstr "MAC Verify (Go)"
 
 #: docs/go/operations/mac-verify.md
 msgid "Checks a code. The result is the *Validity Indicator*, not the absence of an error."
-msgstr ""
+msgstr "코드를 확인합니다. 결과는 오류가 없다는 것이 아니라 *Validity Indicator*입니다."
 
 #: docs/go/operations/mac-verify.md
 msgid "A token that comes from outside: the data followed by its code. It is accepted only if the server says that it is valid. Any doubt, such as a short token, an unknown result or no answer, is a refusal."
-msgstr ""
+msgstr "외부에서 온 토큰이며, 데이터 뒤에 그 코드가 있습니다. 서버가 유효하다고 할 때만 받아들입니다. 짧은 토큰, 알 수 없는 결과, 응답 없음처럼 의심스러운 것은 모두 거부입니다."
 
 #: docs/go/operations/hash.md
 msgid "Hash (Go)"
@@ -10331,11 +10331,11 @@ msgstr "Hash (Go)"
 
 #: docs/go/operations/hash.md
 msgid "The SHA-256 of some data."
-msgstr ""
+msgstr "데이터의 SHA-256입니다."
 
 #: docs/go/operations/hash.md
 msgid "The digest of a file, sent in parts. The parameters go with every one, and the digest comes with the last answer."
-msgstr ""
+msgstr "부분으로 나누어 보낸 파일의 다이제스트입니다. 매개변수는 모든 부분에 넣으며, 다이제스트는 마지막 응답과 함께 옵니다."
 
 #: docs/go/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `TagCryptographicParameters`."
@@ -10347,11 +10347,11 @@ msgstr "Encapsulate (Go)"
 
 #: docs/go/operations/encapsulate.md
 msgid "With an ML-KEM public key. The server keeps the shared secret, and the program sends the encapsulation to the holder of the private key."
-msgstr ""
+msgstr "ML-KEM 공개 키를 사용합니다. 공유 비밀은 서버가 보관하고, 프로그램은 캡슐화된 값을 개인 키를 가진 쪽에 보냅니다."
 
 #: docs/go/operations/encapsulate.md
 msgid "The whole exchange between two ends, each with its own client. ML-KEM gives no error when the two secrets differ, so the sender also sends a MAC made with the secret, and the receiver accepts the secret only if it verifies that MAC."
-msgstr ""
+msgstr "각자 자체 클라이언트가 있는 양쪽 사이의 교환 전체입니다. 두 비밀이 달라도 ML-KEM은 오류를 내지 않습니다. 그래서 보내는 쪽은 비밀로 만든 MAC도 보내고, 받는 쪽은 그 MAC이 검증될 때만 비밀을 받아들입니다."
 
 #: docs/go/operations/decapsulate.md
 msgid "Decapsulate (Go)"
@@ -10359,15 +10359,15 @@ msgstr "Decapsulate (Go)"
 
 #: docs/go/operations/decapsulate.md
 msgid "Recovers the secret from what the other end sent."
-msgstr ""
+msgstr "상대방이 보낸 것에서 비밀을 복원합니다."
 
 #: docs/go/operations/decapsulate.md
 msgid "Turns the secret into an AES key for the session, without any of them leaving the server. The other end does the same with its secret and gets the same key. The attributes of the request make the secret usable for that and for nothing else."
-msgstr ""
+msgstr "비밀도 키도 서버를 벗어나지 않은 채, 비밀을 세션용 AES 키로 바꿉니다. 상대방도 자신의 비밀로 같은 일을 해서 같은 키를 얻습니다. 요청의 속성은 비밀을 이 용도로만 쓸 수 있게 합니다."
 
 #: docs/go/operations/decapsulate.md
 msgid "Nothing has confirmed yet that the other end has the same key: the first message that decrypts with AES-GCM does, or a MAC ([the whole exchange](1))."
-msgstr ""
+msgstr "상대방의 키가 같은지는 아직 확인되지 않았습니다. AES-GCM으로 복호화되는 첫 메시지나 MAC이 이를 확인해 줍니다([교환 전체](1))."
 
 #: docs/go/operations/rng-retrieve.md
 msgid "RNG Retrieve (Go)"
@@ -10375,7 +10375,7 @@ msgstr "RNG Retrieve (Go)"
 
 #: docs/go/operations/rng-retrieve.md
 msgid "More bytes than a server gives at once, asked for in blocks. The server may return fewer than the request says, so the loop counts what arrived."
-msgstr ""
+msgstr "서버가 한 번에 주는 것보다 많은 바이트를 블록으로 나누어 요청합니다. 서버가 요청한 것보다 적게 반환할 수 있으므로, 반복문은 도착한 양을 셉니다."
 
 #: docs/go/operations/rng-seed.md
 msgid "RNG Seed (Go)"
@@ -10383,11 +10383,11 @@ msgstr "RNG Seed (Go)"
 
 #: docs/go/operations/rng-seed.md
 msgid "Gives the server random data of the program's own, and reads how much it used."
-msgstr ""
+msgstr "프로그램 자체의 난수 데이터를 서버에 주고, 얼마나 사용했는지 읽습니다."
 
 #: docs/go/operations/rng-seed.md
 msgid "Adds the output of a hardware generator to that of the server, and then asks for random bytes. A server that takes no seed still gives good random data, so zero bytes used, or an operation it does not have, do not stop the program."
-msgstr ""
+msgstr "하드웨어 생성기의 출력을 서버의 것에 더한 다음 난수 바이트를 요청합니다. 시드를 받지 않는 서버도 좋은 난수 데이터를 주므로, 0바이트를 사용했거나 이 작업이 없어도 프로그램은 멈추지 않습니다."
 
 #: docs/go/operations/certify.md
 msgid "Certify (Go)"
@@ -10395,11 +10395,11 @@ msgstr "Certify (Go)"
 
 #: docs/go/operations/certify.md
 msgid "A certificate for a public key of the server. The subject goes in the attributes. The certificate is then read, in DER."
-msgstr ""
+msgstr "서버의 공개 키에 대한 인증서입니다. 주체는 속성에 넣습니다. 그다음 인증서를 DER로 읽습니다."
 
 #: docs/go/operations/certify.md
 msgid "A certificate for a key that is not in the server, from a certificate request (PKCS#10, in DER) made where the key is. The attributes ask for 90 days. The certificate is checked before it is used: the server decides what it signs."
-msgstr ""
+msgstr "키가 있는 곳에서 만든 인증서 요청(PKCS#10, DER)으로 받는, 서버에 없는 키의 인증서입니다. 속성은 90일을 요청합니다. 무엇에 서명할지는 서버가 정하므로, 사용하기 전에 인증서를 확인합니다."
 
 #: docs/go/operations/re-certify.md
 msgid "Re-certify (Go)"
@@ -10407,11 +10407,11 @@ msgstr "Re-certify (Go)"
 
 #: docs/go/operations/re-certify.md
 msgid "Renews a certificate. The key is the same."
-msgstr ""
+msgstr "인증서를 갱신합니다. 키는 같습니다."
 
 #: docs/go/operations/re-certify.md
 msgid "Finds which certificate is the current one, when all the program has is the identifier of an old one, and renews that. Each renewed certificate has a link to the one that replaced it. An *Offset* of zero makes the new one start now and last as long as the old one did."
-msgstr ""
+msgstr "프로그램에 이전 인증서의 식별자만 있을 때 어느 것이 현재 것인지 찾아서 갱신합니다. 갱신된 인증서마다 이를 대체한 것으로 가는 링크가 있습니다. *Offset*이 0이면 새 인증서는 지금 시작해 이전 것만큼의 기간 동안 유효합니다."
 
 #: docs/go/operations/validate.md
 msgid "Validate (Go)"
@@ -10419,11 +10419,11 @@ msgstr "Validate (Go)"
 
 #: docs/go/operations/validate.md
 msgid "Checks a certificate the server has, as of now. The result is the *Validity Indicator*, not the absence of an error."
-msgstr ""
+msgstr "서버에 있는 인증서를 지금 기준으로 확인합니다. 결과는 오류가 없다는 것이 아니라 *Validity Indicator*입니다."
 
 #: docs/go/operations/validate.md
 msgid "A chain that came with a signed document, checked at the date of the signature: the certificates may have expired since. The server does not need to have them, only the authority they end at."
-msgstr ""
+msgstr "서명된 문서와 함께 온 체인을 서명한 날짜 기준으로 확인합니다. 그 뒤에 인증서가 만료되었을 수 있습니다. 서버에 이 인증서들이 있을 필요는 없으며, 체인이 끝나는 인증 기관만 있으면 됩니다."
 
 #: docs/go/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `TagCertificate`."
@@ -11267,7 +11267,7 @@ msgstr "Login (Node.js)"
 
 #: docs/node/operations/login.md
 msgid "Gets a ticket and uses it, in place of the user and the password, in the requests of another connection. `ticketOptions` are the options of that connection, without `username` and `password`."
-msgstr ""
+msgstr "티켓을 받아, 다른 연결의 요청에서 사용자와 비밀번호 대신 사용합니다. `ticketOptions`는 `username`과 `password`가 없는 그 연결의 옵션입니다."
 
 #: docs/node/operations/login.md
 msgid "A session that ends by itself: the ticket is good for ten minutes and a hundred requests, and it is closed when `body` ends, whatever happens inside."
@@ -11287,7 +11287,7 @@ msgstr "Set Endpoint Role (Node.js)"
 
 #: docs/node/operations/set-endpoint-role.md
 msgid "`client.setEndpointRole(...)` sends the request alone. Use `serve`: it also does what comes after it."
-msgstr ""
+msgstr "`client.setEndpointRole(...)`은 요청만 보냅니다. `serve`를 사용하세요. 그다음에 할 일까지 합니다."
 
 #: docs/node/operations/set-endpoint-role.md
 msgid "A program that receives the changes of the server while its other client goes on working. It tells a server that cannot do this from the two ways in which serving ends."
@@ -11311,7 +11311,7 @@ msgstr "Set Defaults (Node.js)"
 
 #: docs/node/operations/set-defaults.md
 msgid "It replaces all the defaults there were. Without `defaultsInformation`, it removes them."
-msgstr ""
+msgstr "있던 모든 기본값을 대체합니다. `defaultsInformation`이 없으면 기본값을 제거합니다."
 
 #: docs/node/operations/pkcs11.md
 msgid "PKCS#11 (Node.js)"
@@ -11347,7 +11347,7 @@ msgstr "Cancel (Node.js)"
 
 #: docs/node/operations/cancel.md
 msgid "Stops a request that the server has not finished. `correlationValue` came with the [`Pending`](1) of that request."
-msgstr ""
+msgstr "서버가 끝내지 않은 요청을 멈춥니다. `correlationValue`는 그 요청의 [`Pending`](1)과 함께 온 것입니다."
 
 #: docs/node/operations/process.md
 msgid "Process (Node.js)"
@@ -11355,7 +11355,7 @@ msgstr "Process (Node.js)"
 
 #: docs/node/operations/process.md
 msgid "`correlationValue` came with the [`Pending`](1) of the request."
-msgstr ""
+msgstr "`correlationValue`는 그 요청의 [`Pending`](1)과 함께 온 것입니다."
 
 #: docs/node/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Node.js)"
@@ -11363,7 +11363,7 @@ msgstr "Query Asynchronous Requests (Node.js)"
 
 #: docs/node/operations/query-asynchronous-requests.md
 msgid "If the program saved its correlation values, it can ask for those only, with `asynchronousCorrelationValues`."
-msgstr ""
+msgstr "프로그램이 상관 값을 저장해 두었으면 `asynchronousCorrelationValues`로 그것만 요청할 수 있습니다."
 
 #: docs/node/operations/create-user.md
 msgid "Create User (Node.js)"
@@ -11383,7 +11383,7 @@ msgstr "서버가 보내는 Put(Node.js)"
 
 #: docs/node/operations/server/put.md
 msgid "A handler that stores the object that the server sends. Returning from `onPut` accepts it: the library writes the answer."
-msgstr ""
+msgstr "서버가 보내는 객체를 저장하는 핸들러입니다. `onPut`에서 반환하면 받아들이는 것이며, 응답은 라이브러리가 씁니다."
 
 #: docs/node/operations/server/put.md
 msgid "If the disk fails, throwing is enough: the server gets a *General Failure*, without the text of the error, and can send the key again."
@@ -11399,7 +11399,7 @@ msgstr "서버가 보내는 Query(Node.js)"
 
 #: docs/node/operations/server/query.md
 msgid "There is nothing to write: a handler without `onQuery` already answers *Query*. This one only cares about the keys it receives."
-msgstr ""
+msgstr "작성할 것이 없습니다. `onQuery`가 없는 핸들러도 이미 *Query*에 응답합니다. 이 핸들러는 받는 키에만 관심이 있습니다."
 
 #: docs/node/operations/server/query.md
 msgid "Change only what the server asked for: `operations` stays `null` if it did not ask for them, and the `if` leaves out the server information if it did not ask for that."
