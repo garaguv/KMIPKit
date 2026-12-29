@@ -14263,23 +14263,23 @@ msgstr "**Nicht in einem Batch.** Ein Batch ist eine Nachricht, deren Anfragen d
 
 #: docs/shortcuts.md
 msgid "A tag or an Attribute Reference"
-msgstr ""
+msgstr "Ein Tag oder eine Attribute Reference"
 
 #: docs/shortcuts.md
 msgid "Rust's `delete_attribute(id, ...)` and `.attribute(...)` of `get_attributes` take an `impl Into<AttributeReference>`, and every binding takes the same three forms:"
-msgstr ""
+msgstr "`delete_attribute(id, ...)` von Rust und `.attribute(...)` von `get_attributes` nehmen ein `impl Into<AttributeReference>`, und jedes Binding nimmt dieselben drei Formen:"
 
 #: docs/shortcuts.md
 msgid "**a tag**: the *Attribute Reference* to the attribute of that tag, a standard one (*State*) or one with a tag of a vendor;"
-msgstr ""
+msgstr "**ein Tag**: die *Attribute Reference* auf das Attribut dieses Tags, ein Standardattribut (*State*) oder eines mit einem Tag eines Herstellers;"
 
 #: docs/shortcuts.md
 msgid "**the name of a vendor attribute**, its *Vendor Identification* and its *Attribute Name* ([vendors.md](1));"
-msgstr ""
+msgstr "**der Name eines Herstellerattributs**, seine *Vendor Identification* und sein *Attribute Name* ([vendors.md](1));"
 
 #: docs/shortcuts.md
 msgid "**an *Attribute Reference* item**, sent as it is."
-msgstr ""
+msgstr "**ein Item *Attribute Reference***, gesendet, wie es ist."
 
 #: docs/shortcuts.md
 msgid "A tag"
@@ -14287,667 +14287,667 @@ msgstr "Ein Tag"
 
 #: docs/shortcuts.md
 msgid "The name of a vendor attribute"
-msgstr ""
+msgstr "Der Name eines Herstellerattributs"
 
 #: docs/shortcuts.md
 msgid "An item"
-msgstr ""
+msgstr "Ein Item"
 
 #: docs/shortcuts.md
 msgid "built with `kmip_item_structure`"
-msgstr ""
+msgstr "mit `kmip_item_structure` gebaut"
 
 #: docs/shortcuts.md
 msgid "Where the shortcuts are tested"
-msgstr ""
+msgstr "Wo die Kurzformen getestet werden"
 
 #: docs/shortcuts.md
 msgid "Each binding but that of Node.js checks that the request every shortcut builds is the one the request form builds: `ShortcutsTest` in Java and C#, `tests/test_shortcuts.cpp` in C++ (some of them), `tests/test_shortcuts.py` in Python, `shortcuts_test.go` in Go, and the C tests of `crates/kmipkit-ffi` (`tests/c/abi.c`). Then it sends to the test server of the repository those of the operations that server carries out ([testing](1)). A shortcut of an operation it does not carry out (*Certify*, *Sign*, *MAC*...) is compared with the request form only, or sent and refused as not supported, which shows that the message went through. The tests of Node.js send some of them to that server, and compare none."
-msgstr ""
+msgstr "Jedes Binding außer dem von Node.js prüft, dass die Anfrage, die jede Kurzform baut, die ist, die die Form mit Anfrage baut: `ShortcutsTest` in Java und C#, `tests/test_shortcuts.cpp` in C++ (einige davon), `tests/test_shortcuts.py` in Python, `shortcuts_test.go` in Go und die C-Tests von `crates/kmipkit-ffi` (`tests/c/abi.c`). Dann sendet es an den Testserver des Repositorys die, deren Operationen dieser Server ausführt ([Testen](1)). Eine Kurzform einer Operation, die er nicht ausführt (*Certify*, *Sign*, *MAC*...), wird nur mit der Form mit Anfrage verglichen, oder gesendet und als nicht unterstützt abgelehnt, was zeigt, dass die Nachricht durchkam. Die Tests von Node.js senden einige davon an diesen Server und vergleichen keine."
 
 #: docs/shortcuts.md
 msgid "A shortcut is the same in every binding: it takes the arguments the Rust call takes, all of them required, and fills the same defaults. Where a language adds something, it is a convenience over the same request (an identifier as a string or an `Id` in Java and C#; `object_type=` for an object the library does not know, in Python); each binding's page says so. In one thing Go has less: the data of its cryptographic shortcuts is bytes. The output of an earlier request of a batch, which the other languages take there too, is given in the request the shortcut builds ([go/shortcuts.md](1))."
-msgstr ""
+msgstr "Eine Kurzform ist in jedem Binding dieselbe: Sie nimmt die Argumente, die der Aufruf in Rust nimmt, alle erforderlich, und ergänzt dieselben Standardwerte. Wo eine Sprache etwas hinzufügt, ist es eine Erleichterung über derselben Anfrage (eine Kennung als String oder als `Id` in Java und C#; `object_type=` für ein Objekt, das die Bibliothek nicht kennt, in Python); die Seite jedes Bindings sagt es. In einem Punkt hat Go weniger: Die Daten seiner kryptografischen Kurzformen sind Bytes. Die Ausgabe einer früheren Anfrage eines Batches, die die anderen Sprachen auch dort nehmen, wird in der Anfrage angegeben, die die Kurzform baut ([go/shortcuts.md](1))."
 
 #: docs/oasis-player.md
 msgid "The OASIS case player: `kmipkit-oasis-player`"
-msgstr ""
+msgstr "Der Player für die OASIS-Fälle: `kmipkit-oasis-player`"
 
 #: docs/oasis-player.md
 msgid "OASIS publishes 609 test cases with KMIP 2.0, 2.1 and 3.0: files of requests, each followed by the response a conformant server gives. They are in [`tests/vectors/oasis/`](1), unchanged. `kmipkit-oasis-player` sends the requests of a case to a running server and compares what comes back with the case. It says, case by case, whether the server passed, and where the first difference is."
-msgstr ""
+msgstr "OASIS veröffentlicht mit KMIP 2.0, 2.1 und 3.0 609 Testfälle: Dateien mit Anfragen, jede gefolgt von der Antwort, die ein konformer Server gibt. Sie liegen in [`tests/vectors/oasis/`](1), unverändert. `kmipkit-oasis-player` sendet die Anfragen eines Falls an einen laufenden Server und vergleicht, was zurückkommt, mit dem Fall. Er sagt Fall für Fall, ob der Server bestanden hat und wo der erste Unterschied ist."
 
 #: docs/oasis-player.md
 msgid "It measures a **server**. The other tests that read these files ([testing.md](1)) measure the library: that it reads and writes every message of them."
-msgstr ""
+msgstr "Er misst einen **Server**. Die anderen Tests, die diese Dateien lesen ([testing.md](1)), messen die Bibliothek: dass sie jede Nachricht daraus liest und schreibt."
 
 #: docs/oasis-player.md
 msgid "The crate is in the repository and is not published ([decision 0051](1))."
-msgstr ""
+msgstr "Das Crate ist im Repository und wird nicht veröffentlicht ([Entscheidung 0051](1))."
 
 #: docs/oasis-player.md
 msgid "[The report and the status](1)"
-msgstr ""
+msgstr "[Der Bericht und der Exit-Code](1)"
 
 #: docs/oasis-player.md
 msgid "[Cases that are known to fail](1)"
-msgstr ""
+msgstr "[Fälle, von denen bekannt ist, dass sie fehlschlagen](1)"
 
 #: docs/oasis-player.md
 msgid "[How a case is played](1)"
-msgstr ""
+msgstr "[Wie ein Fall abgespielt wird](1)"
 
 #: docs/oasis-player.md
 msgid "[How a response is compared](1)"
-msgstr ""
+msgstr "[Wie eine Antwort verglichen wird](1)"
 
 #: docs/oasis-player.md
 msgid "[What it cannot do](1)"
-msgstr ""
+msgstr "[Was er nicht kann](1)"
 
 #: docs/oasis-player.md
 msgid "[How it is tested](1)"
-msgstr ""
+msgstr "[Wie er getestet wird](1)"
 
 #: docs/oasis-player.md
 msgid "That plays the 49 mandatory cases of KMIP 2.1 of four server profiles: Baseline, Symmetric Key Lifecycle, Symmetric Key Foundry and Basic Cryptographic."
-msgstr ""
+msgstr "Das spielt die 49 verpflichtenden Fälle von KMIP 2.1 aus vier Serverprofilen ab: Baseline, Symmetric Key Lifecycle, Symmetric Key Foundry und Basic Cryptographic."
 
 #: docs/oasis-player.md
 msgid "The server. Required. Its certificate must be for this name."
-msgstr ""
+msgstr "Der Server. Erforderlich. Sein Zertifikat muss für diesen Namen sein."
 
 #: docs/oasis-player.md
 msgid "Its port, for TTLV over TLS or, with `--https`, for HTTPS. 5696 if not given."
-msgstr ""
+msgstr "Sein Port, für TTLV über TLS oder, mit `--https`, für HTTPS. 5696, wenn nicht angegeben."
 
 #: docs/oasis-player.md
 msgid "Over HTTPS, and not straight over TLS."
-msgstr ""
+msgstr "Über HTTPS, und nicht direkt über TLS."
 
 #: docs/oasis-player.md
 msgid "The same, on this path. `/kmip` if not given."
-msgstr ""
+msgstr "Dasselbe, auf diesem Pfad. `/kmip`, wenn nicht angegeben."
 
 #: docs/oasis-player.md
 msgid "`ttlv` (if not given), `json` or `xml`. The last two are over HTTPS. The answers in them are read only in the forms the Profiles define."
-msgstr ""
+msgstr "`ttlv` (wenn nicht angegeben), `json` oder `xml`. Die letzten beiden laufen über HTTPS. Die Antworten darin werden nur in den Formen gelesen, die die Profile definieren."
 
 #: docs/oasis-player.md
 msgid "The authority of the server's certificate, in PEM."
-msgstr ""
+msgstr "Die Zertifizierungsstelle des Zertifikats des Servers, in PEM."
 
 #: docs/oasis-player.md
 msgid "The client certificate and its key, in PEM. They go together."
-msgstr ""
+msgstr "Das Client-Zertifikat und sein Schlüssel, in PEM. Sie gehören zusammen."
 
 #: docs/oasis-player.md
 msgid "The cases: every `*.txt` in the folder and in the folders in it. Required."
-msgstr ""
+msgstr "Die Fälle: jede `*.txt` im Ordner und in den Ordnern darin. Erforderlich."
 
 #: docs/oasis-player.md
 msgid "Only the cases of this name. `*` is any text. Given several times, the cases of any of the patterns."
-msgstr ""
+msgstr "Nur die Fälle mit diesem Namen. `*` ist beliebiger Text. Mehrmals angegeben, die Fälle eines beliebigen der Muster."
 
 #: docs/oasis-player.md
 msgid "The cases that are known to fail ([below](1))."
-msgstr ""
+msgstr "Die Fälle, von denen bekannt ist, dass sie fehlschlagen ([siehe unten](1))."
 
 #: docs/oasis-player.md
 msgid "Write the report there too."
-msgstr ""
+msgstr "Den Bericht auch dorthin schreiben."
 
 #: docs/oasis-player.md
 msgid "The name of a case is the name of its file without `.txt`: `BL-M-1-21`. The cases are played in the order of their paths."
-msgstr ""
+msgstr "Der Name eines Falls ist der Name seiner Datei ohne `.txt`: `BL-M-1-21`. Die Fälle werden in der Reihenfolge ihrer Pfade abgespielt."
 
 #: docs/oasis-player.md
 msgid "The report and the status"
-msgstr ""
+msgstr "Der Bericht und der Exit-Code"
 
 #: docs/oasis-player.md
 msgid "One line for each case, then the counts. The same lines go to the standard output and to the file of `--report`."
-msgstr ""
+msgstr "Eine Zeile für jeden Fall, dann die Zählungen. Dieselben Zeilen gehen auf die Standardausgabe und in die Datei von `--report`."
 
 #: docs/oasis-player.md
 msgid "Line"
-msgstr ""
+msgstr "Zeile"
 
 #: docs/oasis-player.md
 msgid "Every response was the case's."
-msgstr ""
+msgstr "Jede Antwort war die des Falls."
 
 #: docs/oasis-player.md
 msgid "One was not. The line says the first: the step (the first request is step 1), the item, what the case expects and what the server sent. When the result of an operation differs, the server's reason and message follow."
-msgstr ""
+msgstr "Eine war es nicht. Die Zeile nennt die erste: den Schritt (die erste Anfrage ist Schritt 1), das Item, was der Fall erwartet und was der Server gesendet hat. Unterscheidet sich das Ergebnis einer Operation, folgen der Grund und die Meldung des Servers."
 
 #: docs/oasis-player.md
 msgid "It failed, and `--expect-fail` has it. The reason of the file is at the end. A case for which no connection could be opened was not played: it is a `FAIL`, whatever the file says."
-msgstr ""
+msgstr "Er ist fehlgeschlagen, und `--expect-fail` enthält ihn. Der Grund aus der Datei steht am Ende. Ein Fall, für den sich keine Verbindung öffnen ließ, wurde nicht abgespielt: Er ist ein `FAIL`, was auch immer die Datei sagt."
 
 #: docs/oasis-player.md
 msgid "It passed, and `--expect-fail` has it."
-msgstr ""
+msgstr "Er hat bestanden, und `--expect-fail` enthält ihn."
 
 #: docs/oasis-player.md
 msgid "A value is written as the library writes a tree: its type, then the value, with the names of KMIP. A report may hold what the server sent, key material too: the cases use test keys only."
-msgstr ""
+msgstr "Ein Wert wird geschrieben, wie die Bibliothek einen Baum schreibt: sein Typ, dann der Wert, mit den Namen von KMIP. Ein Bericht kann enthalten, was der Server gesendet hat, auch Schlüsselmaterial: Die Fälle verwenden nur Testschlüssel."
 
 #: docs/oasis-player.md
 msgid "The status of the program:"
-msgstr ""
+msgstr "Der Exit-Code des Programms:"
 
 #: docs/oasis-player.md
 msgid "Every case chosen passed, or failed and is in `--expect-fail`."
-msgstr ""
+msgstr "Jeder ausgewählte Fall hat bestanden, oder er ist fehlgeschlagen und steht in `--expect-fail`."
 
 #: docs/oasis-player.md
 msgid "A case failed. Or a case of `--expect-fail` passed: its line must be taken out of the file, so the file cannot go stale."
-msgstr ""
+msgstr "Ein Fall ist fehlgeschlagen. Oder ein Fall aus `--expect-fail` hat bestanden: Seine Zeile muss aus der Datei entfernt werden, damit die Datei nicht veralten kann."
 
 #: docs/oasis-player.md
 msgid "Nothing was played: a wrong option, a file that cannot be read, or no case with those names."
-msgstr ""
+msgstr "Es wurde nichts abgespielt: eine falsche Option, eine Datei, die sich nicht lesen lässt, oder kein Fall mit diesen Namen."
 
 #: docs/oasis-player.md
 msgid "Cases that are known to fail"
-msgstr ""
+msgstr "Fälle, von denen bekannt ist, dass sie fehlschlagen"
 
 #: docs/oasis-player.md
 msgid "`--expect-fail` takes a text file. Each line is the name of a case, a space, and why it fails. The reason is required. Empty lines and lines that start with `#` say nothing."
-msgstr ""
+msgstr "`--expect-fail` nimmt eine Textdatei. Jede Zeile ist der Name eines Falls, ein Leerzeichen und der Grund, warum er fehlschlägt. Der Grund ist erforderlich. Leere Zeilen und Zeilen, die mit `#` beginnen, sagen nichts."
 
 #: docs/oasis-player.md
 msgid "A case of the file that is not among those chosen is ignored, so one file serves runs with different `--only`."
-msgstr ""
+msgstr "Ein Fall aus der Datei, der nicht unter den ausgewählten ist, wird ignoriert, eine Datei dient also Läufen mit verschiedenem `--only`."
 
 #: docs/oasis-player.md
 msgid "How a case is played"
-msgstr ""
+msgstr "Wie ein Fall abgespielt wird"
 
 #: docs/oasis-player.md
 msgid "**One connection for each case**, opened before its first request and closed after its last."
-msgstr ""
+msgstr "**Eine Verbindung für jeden Fall**, geöffnet vor seiner ersten Anfrage und geschlossen nach seiner letzten."
 
 #: docs/oasis-player.md
 msgid "Each request is sent as the case has it, as a raw tree. The player does not use the typed requests of the library, so it can send what they would not write, and read an answer they would refuse."
-msgstr ""
+msgstr "Jede Anfrage wird gesendet, wie der Fall sie enthält, als roher Baum. Der Player verwendet nicht die typisierten Anfragen der Bibliothek, er kann also senden, was sie nicht schreiben würden, und eine Antwort lesen, die sie ablehnen würden."
 
 #: docs/oasis-player.md
 msgid "**Symbols.** The cases write `$UNIQUE_IDENTIFIER_0`, `$DATA_1` and such where a value differs from run to run. The first response that has a symbol gives it its value; a later request carries that value. A symbol in a request that no response has given yet (`$UNIQUE_IDENTIFIER_RANDOM_0`, the identifier a client chooses in *Import*) gets a value made for the run."
-msgstr ""
+msgstr "**Symbole.** Die Fälle schreiben `$UNIQUE_IDENTIFIER_0`, `$DATA_1` und Ähnliches, wo ein Wert von Lauf zu Lauf verschieden ist. Die erste Antwort, die ein Symbol enthält, gibt ihm seinen Wert; eine spätere Anfrage enthält diesen Wert. Ein Symbol in einer Anfrage, dem noch keine Antwort einen Wert gegeben hat (`$UNIQUE_IDENTIFIER_RANDOM_0`, die Kennung, die ein Client in *Import* wählt), bekommt einen für den Lauf erzeugten Wert."
 
 #: docs/oasis-player.md
 msgid "**Time.** `$NOW` is the second the case starts. `$NOW-3600` is an hour before it."
-msgstr ""
+msgstr "**Zeit.** `$NOW` ist die Sekunde, in der der Fall beginnt. `$NOW-3600` ist eine Stunde davor."
 
 #: docs/oasis-player.md
 msgid "**After a difference the rest of the case is still sent.** The last requests of a case revoke and destroy what it created; what is left on a server would be found by the *Locate* of the next case. The report has the first difference only, and the identifiers of that response are used as those of any other. If the connection fails, the case ends there."
-msgstr ""
+msgstr "**Nach einem Unterschied wird der Rest des Falls trotzdem gesendet.** Die letzten Anfragen eines Falls widerrufen und vernichten, was er erzeugt hat; was auf einem Server übrig bliebe, fände das *Locate* des nächsten Falls. Der Bericht enthält nur den ersten Unterschied, und die Kennungen dieser Antwort werden verwendet wie die jeder anderen. Fällt die Verbindung aus, endet der Fall dort."
 
 #: docs/oasis-player.md
 msgid "How a response is compared"
-msgstr ""
+msgstr "Wie eine Antwort verglichen wird"
 
 #: docs/oasis-player.md
 msgid "Item by item, in order: the same tag, the same type, the same value. KMIP Profiles 2.1, section 4.1 (*Permitted Test Case Variations*), lists what may differ and says that any other difference is not conformant. These are the rules, each with its words in the Profiles. They are the constants at the top of [`compare.rs`](1)."
-msgstr ""
+msgstr "Item für Item, der Reihe nach: dasselbe Tag, derselbe Typ, derselbe Wert. KMIP Profiles 2.1, Abschnitt 4.1 (*Permitted Test Case Variations*), listet auf, was abweichen darf, und sagt, dass jeder andere Unterschied nicht konform ist. Dies sind die Regeln, jede mit ihrem Wortlaut in den Profilen. Sie sind die Konstanten am Anfang von [`compare.rs`](1)."
 
 #: docs/oasis-player.md
 msgid "What may differ"
-msgstr ""
+msgstr "Was abweichen darf"
 
 #: docs/oasis-player.md
 msgid "The value of a symbol that names an object (`$UNIQUE_IDENTIFIER_0`, `$SHORT_UNIQUE_IDENTIFIER_0`)"
-msgstr ""
+msgstr "Der Wert eines Symbols, das ein Objekt benennt (`$UNIQUE_IDENTIFIER_0`, `$SHORT_UNIQUE_IDENTIFIER_0`)"
 
 #: docs/oasis-player.md
 msgid "The first response gives it. Every later one must have the same value."
-msgstr ""
+msgstr "Die erste Antwort gibt ihn vor. Jede spätere muss denselben Wert haben."
 
 #: docs/oasis-player.md
 msgid "4.1.1, *Unique Identifier*"
-msgstr ""
+msgstr "4.1.1, *Unique Identifier*"
 
 #: docs/oasis-player.md
 msgid "The value of any other symbol (`$DATA_0`, `$KEY_MATERIAL`, `$TICKET_VALUE`...)"
-msgstr ""
+msgstr "Der Wert jedes anderen Symbols (`$DATA_0`, `$KEY_MATERIAL`, `$TICKET_VALUE`...)"
 
 #: docs/oasis-player.md
 msgid "Any value of the type. The last one is what the next request carries: the cases use one name for several values."
-msgstr ""
+msgstr "Ein beliebiger Wert des Typs. Der letzte ist der, den die nächste Anfrage enthält: Die Fälle verwenden einen Namen für mehrere Werte."
 
 #: docs/oasis-player.md
 msgid "`$NOW` in a response"
-msgstr ""
+msgstr "`$NOW` in einer Antwort"
 
 #: docs/oasis-player.md
 msgid "Any date."
-msgstr ""
+msgstr "Ein beliebiges Datum."
 
 #: docs/oasis-player.md
 msgid "4.1.1, *Time Stamp*, and the dates \"not specified in the request\""
-msgstr ""
+msgstr "4.1.1, *Time Stamp*, und die Datumsangaben „not specified in the request“"
 
 #: docs/oasis-player.md
 msgid "`$NOW-3600` and the like in a response"
-msgstr ""
+msgstr "`$NOW-3600` und Ähnliches in einer Antwort"
 
 #: docs/oasis-player.md
 msgid "The second the request gave, if a request of the case carried the same symbol."
-msgstr ""
+msgstr "Die Sekunde, die die Anfrage angegeben hat, wenn eine Anfrage des Falls dasselbe Symbol enthielt."
 
 #: docs/oasis-player.md
 msgid "4.1.1: a date the request fixes does not vary"
-msgstr ""
+msgstr "4.1.1: Ein Datum, das die Anfrage festlegt, weicht nicht ab"
 
 #: docs/oasis-player.md
 msgid "*Time Stamp*, *Server Correlation Value*"
-msgstr ""
+msgstr "*Time Stamp*, *Server Correlation Value*"
 
 #: docs/oasis-player.md
 msgid "Any value. The item must be there."
-msgstr ""
+msgstr "Ein beliebiger Wert. Das Item muss da sein."
 
 #: docs/oasis-player.md
 msgid "*Result Message*, *Message Extension*"
-msgstr ""
+msgstr "*Result Message*, *Message Extension*"
 
 #: docs/oasis-player.md
 msgid "May be there or not, with any content."
-msgstr ""
+msgstr "Darf da sein oder nicht, mit beliebigem Inhalt."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"may or may not be included\""
-msgstr ""
+msgstr "4.1.1, „may or may not be included“"
 
 #: docs/oasis-player.md
 msgid "*Located Items*"
-msgstr ""
+msgstr "*Located Items*"
 
 #: docs/oasis-player.md
 msgid "May be there where the case has none."
-msgstr ""
+msgstr "Darf da sein, wo der Fall keines hat."
 
 #: docs/oasis-player.md
 msgid "*Server Information*, *Random Number Generator*"
-msgstr ""
+msgstr "*Server Information*, *Random Number Generator*"
 
 #: docs/oasis-player.md
 msgid "Any content. The item must be there."
-msgstr ""
+msgstr "Beliebiger Inhalt. Das Item muss da sein."
 
 #: docs/oasis-player.md
 msgid "*Vendor Identification* in the answer to *Query*"
-msgstr ""
+msgstr "*Vendor Identification* in der Antwort auf *Query*"
 
 #: docs/oasis-player.md
 msgid "Any value."
-msgstr ""
+msgstr "Ein beliebiger Wert."
 
 #: docs/oasis-player.md
 msgid "The attributes inside *Attributes*"
-msgstr ""
+msgstr "Die Attribute in *Attributes*"
 
 #: docs/oasis-player.md
 msgid "In any order, and with others than the case's. Each one of the case must be there."
-msgstr ""
+msgstr "In beliebiger Reihenfolge und mit anderen als denen des Falls. Jedes des Falls muss da sein."
 
 #: docs/oasis-player.md
 msgid "4.1.2, \"any permutation\", and 4.1.1, \"additional attributes\""
-msgstr ""
+msgstr "4.1.2, „any permutation“, und 4.1.1, „additional attributes“"
 
 #: docs/oasis-player.md
 msgid "The answer to *Query*"
-msgstr ""
+msgstr "Die Antwort auf *Query*"
 
 #: docs/oasis-player.md
 msgid "The items of the case, in any order, with others than the case's."
-msgstr ""
+msgstr "Die Items des Falls, in beliebiger Reihenfolge, mit anderen als denen des Falls."
 
 #: docs/oasis-player.md
 msgid "4.1.1: a server reports its own operations and object types. **The Profiles do not say that the order may vary: the cases do**, because they contradict each other. `SASED-M-1` has *Query*, *Locate* and *Destroy* in that order, and `QS-M-1` has the same ones by their names"
-msgstr ""
+msgstr "4.1.1: Ein Server meldet seine eigenen Operationen und Objekttypen. **Die Profile sagen nicht, dass die Reihenfolge abweichen darf: Die Fälle tun es**, weil sie einander widersprechen. `SASED-M-1` hat *Query*, *Locate* und *Destroy* in dieser Reihenfolge, und `QS-M-1` hat dieselben nach ihren Namen geordnet"
 
 #: docs/oasis-player.md
 msgid "The operations and object types in the answer to *Query*, in `MSGENC-HTTPS-M-1`, `MSGENC-XML-M-1` and `MSGENC-JSON-M-1` of the three versions"
-msgstr ""
+msgstr "Die Operationen und Objekttypen in der Antwort auf *Query*, in `MSGENC-HTTPS-M-1`, `MSGENC-XML-M-1` und `MSGENC-JSON-M-1` der drei Versionen"
 
 #: docs/oasis-player.md
 msgid "Any, but at least one of each."
-msgstr ""
+msgstr "Beliebige, aber von jedem mindestens eines."
 
 #: docs/oasis-player.md
 msgid "5.3.3, 5.4.4 and 5.5.4, in those cases and no other: \"The specific list of operations and object types returned in the response MAY vary\""
-msgstr ""
+msgstr "5.3.3, 5.4.4 und 5.5.4, in diesen Fällen und in keinem anderen: „The specific list of operations and object types returned in the response MAY vary“"
 
 #: docs/oasis-player.md
 msgid "The answer to *Discover Versions*"
-msgstr ""
+msgstr "Die Antwort auf *Discover Versions*"
 
 #: docs/oasis-player.md
 msgid "The versions of the case, in its order, with others between them."
-msgstr ""
+msgstr "Die Versionen des Falls, in seiner Reihenfolge, mit anderen dazwischen."
 
 #: docs/oasis-player.md
 msgid "The answer to *Get Attribute List*"
-msgstr ""
+msgstr "Die Antwort auf *Get Attribute List*"
 
 #: docs/oasis-player.md
 msgid "The names of the case, in any order, with others than the case's."
-msgstr ""
+msgstr "Die Namen des Falls, in beliebiger Reihenfolge, mit anderen als denen des Falls."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"additional attributes\". The cases give no order to keep: SKFF-M-9-30 has the same 26 names in one order, and SKFF-M-10-30, 11 and 12 in another"
-msgstr ""
+msgstr "4.1.1, „additional attributes“. Die Fälle geben keine Reihenfolge vor, an die man sich halten könnte: SKFF-M-9-30 hat dieselben 26 Namen in einer Reihenfolge und SKFF-M-10-30, 11 und 12 in einer anderen"
 
 #: docs/oasis-player.md
 msgid "A text that has the name of the case (the *Name* of an object)"
-msgstr ""
+msgstr "Ein Text, der den Namen des Falls enthält (der *Name* eines Objekts)"
 
 #: docs/oasis-player.md
 msgid "May have something before it: `tenant7/BL-M-1-21`."
-msgstr ""
+msgstr "Darf etwas davor haben: `tenant7/BL-M-1-21`."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"additional vendor or application prefixes\""
-msgstr ""
+msgstr "4.1.1, „additional vendor or application prefixes“"
 
 #: docs/oasis-player.md
 msgid "*Key Material*, *Digest Value*, *Data*, *Signature Data*, *MAC Data*, *IV/Counter/Nonce*, the authentication tag and a wrapped *Key Value*, **of a key the server generated**"
-msgstr ""
+msgstr "*Key Material*, *Digest Value*, *Data*, *Signature Data*, *MAC Data*, *IV/Counter/Nonce*, das Authentifizierungs-Tag und ein verpackter *Key Value*, **eines Schlüssels, den der Server erzeugt hat**"
 
 #: docs/oasis-player.md
 msgid "Any value ([below](1))."
-msgstr ""
+msgstr "Ein beliebiger Wert ([siehe unten](1))."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"generated by the server\""
-msgstr ""
+msgstr "4.1.1, „generated by the server“"
 
 #: docs/oasis-player.md
 msgid "*Data* in the answer to *RNG Retrieve*"
-msgstr ""
+msgstr "*Data* in der Antwort auf *RNG Retrieve*"
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"inherently contains variable output\""
-msgstr ""
+msgstr "4.1.1, „inherently contains variable output“"
 
 #: docs/oasis-player.md
 msgid "What *Encrypt* and *Sign* give when they draw a random number: RSA encryption, RSASSA-PSS, ECDSA, DSA, an IV of the server. The parameters may be those of the request or those the key was registered with."
-msgstr ""
+msgstr "Was *Encrypt* und *Sign* ergeben, wenn sie eine Zufallszahl ziehen: RSA-Verschlüsselung, RSASSA-PSS, ECDSA, DSA, ein IV des Servers. Die Parameter können die der Anfrage sein oder die, mit denen der Schlüssel registriert wurde."
 
 #: docs/oasis-player.md
 msgid "Any value: that it opens or is valid is for a later request of the case, if it has one."
-msgstr ""
+msgstr "Ein beliebiger Wert: Dass er sich öffnen lässt oder gültig ist, zeigt eine spätere Anfrage des Falls, wenn er eine hat."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"the operation inherently contains variable output\""
-msgstr ""
+msgstr "4.1.1, „the operation inherently contains variable output“"
 
 #: docs/oasis-player.md
 msgid "A *Big Integer*"
-msgstr ""
+msgstr "Ein *Big Integer*"
 
 #: docs/oasis-player.md
 msgid "Compared as a number: TTLV pads it to eight bytes."
-msgstr ""
+msgstr "Als Zahl verglichen: TTLV füllt ihn auf acht Bytes auf."
 
 #: docs/oasis-player.md
 msgid "not a variation"
-msgstr ""
+msgstr "keine Abweichung"
 
 #: docs/oasis-player.md
 msgid "A server that adds a *Client Correlation Value* or a *Server Correlation Value* to the header of its responses, or leaves one out, has that difference in the first step of every case. `play_with_any_correlation` plays a case without looking at those two, to see what comes after: it is not the conformance of the Profiles."
-msgstr ""
+msgstr "Ein Server, der dem Header seiner Antworten einen *Client Correlation Value* oder einen *Server Correlation Value* hinzufügt oder einen weglässt, hat diesen Unterschied im ersten Schritt jedes Falls. `play_with_any_correlation` spielt einen Fall ab, ohne auf diese beiden zu sehen, um zu sehen, was danach kommt: Das ist nicht die Konformität der Profile."
 
 #: docs/oasis-player.md
 msgid "Read strictly, where the Profiles leave room:"
-msgstr ""
+msgstr "Streng ausgelegt, wo die Profile Spielraum lassen:"
 
 #: docs/oasis-player.md
 msgid "an item whose value may vary must still be there (*Server Correlation Value* in the header of every response whose case has one);"
-msgstr ""
+msgstr "Ein Item, dessen Wert abweichen darf, muss trotzdem da sein (*Server Correlation Value* im Header jeder Antwort, deren Fall einen hat);"
 
 #: docs/oasis-player.md
 msgid "an attribute of the case must be in the response, also *Object Group* and the attributes of a vendor;"
-msgstr ""
+msgstr "ein Attribut des Falls muss in der Antwort sein, auch *Object Group* und die Attribute eines Herstellers;"
 
 #: docs/oasis-player.md
 msgid "*Key Format Type* and the *Hashing Algorithm* of a digest are compared."
-msgstr ""
+msgstr "*Key Format Type* und der *Hashing Algorithm* eines Digests werden verglichen."
 
 #: docs/oasis-player.md
 msgid "Keys the server generated"
-msgstr ""
+msgstr "Schlüssel, die der Server erzeugt hat"
 
 #: docs/oasis-player.md
 msgid "A case that creates a key on the server and then reads it has the key of the server the case was written with: SKFF-M-5-21 expects `ff52f70583d7321722c6d4e5e4605071`. No other server draws that key, and the Profiles let it vary. So does everything that comes of that key: its digest, and what *Encrypt*, *Sign* or *MAC* give with it."
-msgstr ""
+msgstr "Ein Fall, der auf dem Server einen Schlüssel erzeugt und ihn dann liest, enthält den Schlüssel des Servers, mit dem der Fall geschrieben wurde: SKFF-M-5-21 erwartet `ff52f70583d7321722c6d4e5e4605071`. Kein anderer Server zieht diesen Schlüssel, und die Profile lassen ihn abweichen. Ebenso alles, was aus diesem Schlüssel entsteht: seinen Digest und was *Encrypt*, *Sign* oder *MAC* damit ergeben."
 
 #: docs/oasis-player.md
 msgid "The player follows which objects the server generated: those that *Create*, *Create Key Pair*, *Re-key*, *Re-key Key Pair* and *Create Split Key* make, and a key that *Derive Key* makes from one of them. In a batch item that is about such an object (it names it, or its request does), the values of the row above are not compared. For an object the case registers, they are: its key is the case's, and so is its ciphertext."
-msgstr ""
+msgstr "Der Player verfolgt, welche Objekte der Server erzeugt hat: die, die *Create*, *Create Key Pair*, *Re-key*, *Re-key Key Pair* und *Create Split Key* erzeugen, und einen Schlüssel, den *Derive Key* aus einem davon ableitet. In einem Batch-Element, in dem es um ein solches Objekt geht (es nennt es, oder seine Anfrage tut es), werden die Werte der Zeile oben nicht verglichen. Bei einem Objekt, das der Fall registriert, werden sie es: Sein Schlüssel ist der des Falls, und sein Chiffrat auch."
 
 #: docs/oasis-player.md
 msgid "Fourteen of the 49 cases above need this rule: SKFF-M-5 to 12, SKLC-M-1 to 3 and CS-BC-M-1 to 3."
-msgstr ""
+msgstr "Vierzehn der 49 Fälle oben brauchen diese Regel: SKFF-M-5 bis 12, SKLC-M-1 bis 3 und CS-BC-M-1 bis 3."
 
 #: docs/oasis-player.md
 msgid "What it cannot do"
-msgstr ""
+msgstr "Was er nicht kann"
 
 #: docs/oasis-player.md
 msgid "**14 of the 609 cases are not read.** They use two names KMIP does not define, which the library's XML decoder refuses ([the known deviations](1)): `TC-CERTATTR-1` and `TC-PKCS12-1` in the three versions, `TC-PKCS12-3-30`, and seven `TC-DLOGIN` cases. None is a mandatory case. The player reports such a case as failed, with the reason."
-msgstr ""
+msgstr "**14 der 609 Fälle werden nicht gelesen.** Sie verwenden zwei Namen, die KMIP nicht definiert und die der XML-Decoder der Bibliothek ablehnt ([die bekannten Abweichungen](1)): `TC-CERTATTR-1` und `TC-PKCS12-1` in den drei Versionen, `TC-PKCS12-3-30` und sieben Fälle `TC-DLOGIN`. Keiner davon ist ein verpflichtender Fall. Der Player meldet einen solchen Fall als fehlgeschlagen, mit dem Grund."
 
 #: docs/oasis-player.md
 msgid "**It does not choose the encoding of a case.** Those of the HTTPS, JSON and XML profiles (`MSGENC-*`) are played as `--encoding` says, like the others: one run for each, with `--only`."
-msgstr ""
+msgstr "**Er wählt nicht die Kodierung eines Falls.** Die der Profile für HTTPS, JSON und XML (`MSGENC-*`) werden abgespielt, wie `--encoding` es sagt, wie die anderen: ein Lauf für jede, mit `--only`."
 
 #: docs/oasis-player.md
 msgid "**It does not prepare the server.** Some cases need objects, users or settings that exist before the first request."
-msgstr ""
+msgstr "**Er bereitet den Server nicht vor.** Manche Fälle brauchen Objekte, Benutzer oder Einstellungen, die es vor der ersten Anfrage gibt."
 
 #: docs/oasis-player.md
 msgid "**It sends the values of the case.** When a case encrypts with a generated key and then sends the ciphertext back in *Decrypt*, the player sends the ciphertext written in the case, not the one the server gave. With a mode that checks the ciphertext (padding, an authentication tag), such a case fails. None of the 49 above is one."
-msgstr ""
+msgstr "**Er sendet die Werte des Falls.** Verschlüsselt ein Fall mit einem erzeugten Schlüssel und sendet das Chiffrat dann in *Decrypt* zurück, sendet der Player das im Fall geschriebene Chiffrat, nicht das vom Server zurückgegebene. Mit einem Modus, der das Chiffrat prüft (Padding, ein Authentifizierungs-Tag), schlägt ein solcher Fall fehl. Keiner der 49 oben ist einer davon."
 
 #: docs/oasis-player.md
 msgid "**No user name and password.** The cases that need them carry them in their requests."
-msgstr ""
+msgstr "**Kein Benutzername und kein Passwort.** Die Fälle, die sie brauchen, enthalten sie in ihren Anfragen."
 
 #: docs/oasis-player.md
 msgid "In `crates/kmipkit-oasis-player`, with no server but the player's own:"
-msgstr ""
+msgstr "In `crates/kmipkit-oasis-player`, ohne Server außer dem des Players selbst:"
 
 #: docs/oasis-player.md
 msgid "**The replay double** (`replay`, in the library) answers a client what the case says, with a value of its own for each symbol. `tests/replay.rs` plays every case against it over TLS: the 595 that are read pass, the 49 above among them, and the double checks that each request was the case's too. The 14 that are not read are listed there with their reason, and a case that is read again fails the test until it is taken off the list."
-msgstr ""
+msgstr "**Das Wiedergabe-Double** (`replay`, in der Bibliothek) antwortet einem Client, was der Fall sagt, mit einem eigenen Wert für jedes Symbol. `tests/replay.rs` spielt jeden Fall über TLS dagegen ab: Die 595, die gelesen werden, bestehen, darunter die 49 oben, und das Double prüft, dass auch jede Anfrage die des Falls war. Die 14, die nicht gelesen werden, sind dort mit ihrem Grund aufgelistet, und ein Fall, der wieder gelesen wird, lässt den Test fehlschlagen, bis er von der Liste genommen ist."
 
 #: docs/oasis-player.md
 msgid "**A double that answers something else**: a result that is a failure, another identifier, another key, an item less, an item more. The case fails, and the test checks the step and the item the player names."
-msgstr ""
+msgstr "**Ein Double, das etwas anderes antwortet**: ein Ergebnis, das ein Fehler ist, eine andere Kennung, ein anderer Schlüssel, ein Item weniger, ein Item mehr. Der Fall schlägt fehl, und der Test prüft den Schritt und das Item, die der Player nennt."
 
 #: docs/oasis-player.md
 msgid "**Every item of every response**, changed and then left out, one at a time (`compare.rs`): some 78,000 answers that are not the case's are told apart, and the 6,600 the rules permit pass."
-msgstr ""
+msgstr "**Jedes Item jeder Antwort**, eines nach dem anderen geändert und dann weggelassen (`compare.rs`): Etwa 78,000 Antworten, die nicht die des Falls sind, werden erkannt, und die 6,600, die die Regeln erlauben, bestehen."
 
 #: docs/oasis-player.md
 msgid "**The library's client in the player's place**: `tests/client_profiles.rs` sends the mandatory cases of each client profile with typed requests ([the KMIP client profiles](1))."
-msgstr ""
+msgstr "**Der Client der Bibliothek an der Stelle des Players**: `tests/client_profiles.rs` sendet die verpflichtenden Fälle jedes Client-Profils mit typisierten Anfragen ([die KMIP-Client-Profile](1))."
 
 #: docs/oasis-player.md
 msgid "**The program**: its report, its status, `--expect-fail` in both directions, a run that plays nothing, and the cases of the HTTPS, JSON and XML profiles, each in its encoding."
-msgstr ""
+msgstr "**Das Programm**: sein Bericht, sein Exit-Code, `--expect-fail` in beide Richtungen, ein Lauf, der nichts abspielt, und die Fälle der Profile für HTTPS, JSON und XML, jeder in seiner Kodierung."
 
 #: docs/oasis-player.md
 msgid "The example is not built with those of the other pages, which are tests of the library: this crate is not one of its dependencies."
-msgstr ""
+msgstr "Das Beispiel wird nicht mit denen der anderen Seiten gebaut, die Tests der Bibliothek sind: Dieses Crate ist keine ihrer Abhängigkeiten."
 
 #: docs/oasis-player.md
 msgid "`play` takes any `kmipkit::transport::Transport`. `replay` is the replay double: it takes a `kmipkit::transport::Responder`, such as a connection a `kmipkit::transport::listener::Listener` accepted. `case_files` lists the cases of a folder."
-msgstr ""
+msgstr "`play` nimmt jeden `kmipkit::transport::Transport`. `replay` ist das Wiedergabe-Double: Es nimmt einen `kmipkit::transport::Responder`, etwa eine Verbindung, die ein `kmipkit::transport::listener::Listener` angenommen hat. `case_files` listet die Fälle eines Ordners auf."
 
 #: docs/secrets.md
 msgid "Freeing memory does not clear it. A key that the library held in a `Vec<u8>` stays in the process until something else overwrites it, and can end up in a core dump, in swap, or in the answer to a bug that reads memory it should not. KMIPKit overwrites with zeros the memory it controls that may hold a secret, using the [`zeroize`](1) crate so that the compiler cannot optimize the write away. The reasons are in [decision 0011](2)."
-msgstr ""
+msgstr "Speicher freizugeben leert ihn nicht. Ein Schlüssel, den die Bibliothek in einem `Vec<u8>` hielt, bleibt im Prozess, bis etwas anderes ihn überschreibt, und kann in einem Core-Dump landen, im Swap oder in der Antwort auf einen Fehler, der Speicher liest, den er nicht lesen sollte. KMIPKit überschreibt den Speicher, den es kontrolliert und der ein Geheimnis enthalten kann, mit Nullen, mit dem Crate [`zeroize`](1), damit der Compiler das Schreiben nicht wegoptimieren kann. Die Gründe stehen in [Entscheidung 0011](2)."
 
 #: docs/secrets.md
 msgid "This reduces how long a secret lives in memory. It does not make the process safe to inspect while it runs: see [What is not erased](1)."
-msgstr ""
+msgstr "Das verkürzt, wie lange ein Geheimnis im Speicher lebt. Es macht es nicht sicher, den Prozess zu untersuchen, während er läuft: siehe [Was nicht gelöscht wird](1)."
 
 #: docs/secrets.md
 msgid "It is the same in every language, because the memory is the library's. A binding copies a secret into its own language's memory when the program asks for it (a `byte[]`, a `bytes`), and that copy is the program's: each language's guide says what it offers for it."
-msgstr ""
+msgstr "Es ist in jeder Sprache dasselbe, weil der Speicher der der Bibliothek ist. Ein Binding kopiert ein Geheimnis in den Speicher seiner eigenen Sprache, wenn das Programm danach fragt (ein `byte[]`, ein `bytes`), und diese Kopie gehört dem Programm: Die Anleitung jeder Sprache sagt, was sie dafür bietet."
 
 #: docs/secrets.md
 msgid "What a program needs to know is short:"
-msgstr ""
+msgstr "Was ein Programm wissen muss, ist kurz:"
 
 #: docs/secrets.md
 msgid "Nothing has to be called. A key, a plaintext or a password held by the library is overwritten when the value that holds it is let go."
-msgstr ""
+msgstr "Es muss nichts aufgerufen werden. Ein Schlüssel, ein Klartext oder ein Passwort, das die Bibliothek hält, wird überschrieben, wenn der Wert, der es enthält, losgelassen wird."
 
 #: docs/secrets.md
 msgid "A copy the program makes is the program's to erase."
-msgstr ""
+msgstr "Eine Kopie, die das Programm macht, muss das Programm löschen."
 
 #: docs/secrets.md
 msgid "Secrets do not show in what the library prints: a `Secret` prints as `<redacted>`, and traces, previews and the library's own logs, at any level, leave out every byte string ([diagnostics.md](1)). Two things do show everything and are not for a log: the message as it arrived (`raw_ttlv`, `raw_json`, `raw_xml`) and, in Rust, the debug form of a raw tree ([what shows in logs](2)). A third does when a program asks for it: the answer that could not be read, kept in the error by `keep_unread_answer` (off by default) and given only by `unread_answer` ([below](3))."
-msgstr ""
+msgstr "Geheimnisse erscheinen nicht in dem, was die Bibliothek ausgibt: Ein `Secret` wird als `<redacted>` ausgegeben, und Traces, Vorschauen und die eigenen Logs der Bibliothek lassen auf jeder Stufe jeden Byte String aus ([diagnostics.md](1)). Zweierlei zeigt sehr wohl alles und ist nichts für ein Log: die Nachricht, wie sie ankam (`raw_ttlv`, `raw_json`, `raw_xml`), und, in Rust, die Debug-Form eines rohen Baums ([was in Logs erscheint](2)). Ein Drittes tut es, wenn ein Programm es verlangt: die Antwort, die sich nicht lesen ließ, durch `keep_unread_answer` im Fehler aufbewahrt (standardmäßig ausgeschaltet) und nur von `unread_answer` herausgegeben ([siehe unten](3))."
 
 #: docs/secrets.md
 msgid "An error never quotes a value that can be a key. When a JSON or XML message cannot be read, the error says where and why: for a Byte String or a Big Integer, its type, its length and the first character that is wrong, never the value; for any other value, the value only if it has at most 24 characters (twelve bytes in hexadecimal), and otherwise its length; text found where none belongs, only its length."
-msgstr ""
+msgstr "Ein Fehler zitiert nie einen Wert, der ein Schlüssel sein kann. Lässt sich eine JSON- oder XML-Nachricht nicht lesen, sagt der Fehler, wo und warum: bei einem Byte String oder Big Integer seinen Typ, seine Länge und das erste falsche Zeichen, nie den Wert; bei jedem anderen Wert den Wert nur, wenn er höchstens 24 Zeichen hat (zwölf Bytes hexadezimal), und sonst seine Länge; bei Text, wo keiner hingehört, nur dessen Länge."
 
 #: docs/secrets.md
 msgid "TTLV keeps fewer copies than JSON or XML ([below](1))."
-msgstr ""
+msgstr "TTLV hält weniger Kopien als JSON oder XML ([siehe unten](1))."
 
 #: docs/secrets.md
 msgid "What is erased, and when"
-msgstr ""
+msgstr "Was gelöscht wird, und wann"
 
 #: docs/secrets.md
 msgid "`protocol` types"
-msgstr ""
+msgstr "Typen von `protocol`"
 
 #: docs/secrets.md
 msgid "The fields listed below"
-msgstr ""
+msgstr "Die weiter unten aufgelisteten Felder"
 
 #: docs/secrets.md
 msgid "They are `Secret<Vec<u8>>` or `Secret<String>` (`src/secret.rs`), erased when dropped."
-msgstr ""
+msgstr "Sie sind `Secret<Vec<u8>>` oder `Secret<String>` (`src/secret.rs`), gelöscht beim Freigeben (Drop)."
 
 #: docs/secrets.md
 msgid "Every Byte String, Big Integer and string of every tree"
-msgstr ""
+msgstr "Jeder Byte String, Big Integer und Text jedes Baums"
 
 #: docs/secrets.md
 msgid "`impl Drop for Value`. A tree cannot tell a key from a certificate, so it erases them all."
-msgstr ""
+msgstr "`impl Drop for Value`. Ein Baum kann einen Schlüssel nicht von einem Zertifikat unterscheiden, also löscht er sie alle."
 
 #: docs/secrets.md
 msgid "Allocates the buffer once, at its final size: a buffer that grows leaves copies behind."
-msgstr ""
+msgstr "Reserviert den Puffer einmal, in seiner endgültigen Größe: Ein Puffer, der wächst, hinterlässt Kopien."
 
 #: docs/secrets.md
 msgid "The encoded request"
-msgstr ""
+msgstr "Die kodierte Anfrage"
 
 #: docs/secrets.md
 msgid "`Zeroizing<Vec<u8>>` in `Client::round_trip`."
-msgstr ""
+msgstr "`Zeroizing<Vec<u8>>` in `Client::round_trip`."
 
 #: docs/secrets.md
 msgid "The text of a trace or a preview ([diagnostics.md](1))"
-msgstr ""
+msgstr "Der Text eines Trace oder einer Vorschau ([diagnostics.md](1))"
 
 #: docs/secrets.md
 msgid "Not erased, because no secret is in it: `codec::describe` leaves out every Byte String and Big Integer, and what a credential holds."
-msgstr ""
+msgstr "Nicht gelöscht, weil kein Geheimnis darin ist: `codec::describe` lässt jeden Byte String und Big Integer aus, und was Zugangsdaten enthalten."
 
 #: docs/secrets.md
 msgid "The response message as the server sent it, which every response keeps in `raw_ttlv`, `raw_json` or `raw_xml`"
-msgstr ""
+msgstr "Die Antwortnachricht, wie der Server sie gesendet hat, die jede Antwort in `raw_ttlv`, `raw_json` oder `raw_xml` behält"
 
 #: docs/secrets.md
 msgid "`Raw` (`protocol/operations/raw.rs`) holds it in a shared `Secret`: erased when the last response read from that message is dropped. The copies made on the way (the TTLV a JSON or XML message is converted to, the HTTP body) are erased as soon as they are read."
-msgstr ""
+msgstr "`Raw` (`protocol/operations/raw.rs`) hält sie in einem gemeinsamen `Secret`: gelöscht, wenn die letzte aus dieser Nachricht gelesene Antwort freigegeben wird. Die unterwegs gemachten Kopien (das TTLV, in das eine JSON- oder XML-Nachricht umgewandelt wird, der HTTP-Body) werden gelöscht, sobald sie gelesen sind."
 
 #: docs/secrets.md
 msgid "The start of an answer that could not be read, kept in the error when the call was told to (`keep_unread_answer`)"
-msgstr ""
+msgstr "Der Anfang einer Antwort, die sich nicht lesen ließ, im Fehler aufbewahrt, wenn der Aufruf es verlangt hat (`keep_unread_answer`)"
 
 #: docs/secrets.md
 msgid "`UnreadAnswer` holds it in a `Secret<Vec<u8>>`, and `text()` returns a `Secret<String>` written once at its final size: erased when the error is dropped. Its `Debug` shows its encoding and sizes, and the bytes as redacted. In C, the `kmip_error` keeps the bytes and the text in `Secret`s, erased by `kmip_error_free`."
-msgstr ""
+msgstr "`UnreadAnswer` hält ihn in einem `Secret<Vec<u8>>`, und `text()` gibt einen `Secret<String>` zurück, einmal in seiner endgültigen Größe geschrieben: gelöscht, wenn der Fehler freigegeben wird. Sein `Debug` zeigt seine Kodierung und Größen, und die Bytes als geschwärzt. In C hält der `kmip_error` die Bytes und den Text in `Secret`s, gelöscht von `kmip_error_free`."
 
 #: docs/secrets.md
 msgid "The encoded request received from the server"
-msgstr ""
+msgstr "Die vom Server empfangene kodierte Anfrage"
 
 #: docs/secrets.md
 msgid "`Zeroizing<Vec<u8>>` in `s2c::serve`."
-msgstr ""
+msgstr "`Zeroizing<Vec<u8>>` in `s2c::serve`."
 
 #: docs/secrets.md
 msgid "What is read from the connection: a TTLV message, a JSON or XML document read from TLS, the body of an HTTP response or request"
-msgstr ""
+msgstr "Was von der Verbindung gelesen wird: eine TTLV-Nachricht, ein von TLS gelesenes JSON- oder XML-Dokument, der Body einer HTTP-Antwort oder -Anfrage"
 
 #: docs/secrets.md
 msgid "`Zeroizing<Vec<u8>>` from the first byte, also when reading fails or an asynchronous call is cancelled. A buffer that grows (a document, a chunked body) moves to a larger one through `transport::reserve_erasing`, which erases the old one, so it leaves no copy behind; a body whose length is known is allocated once."
-msgstr ""
+msgstr "`Zeroizing<Vec<u8>>` vom ersten Byte an, auch wenn das Lesen fehlschlägt oder ein asynchroner Aufruf abgebrochen wird. Ein Puffer, der wächst (ein Dokument, ein Body in Chunks), zieht über `transport::reserve_erasing` in einen größeren um, das den alten löscht, er hinterlässt also keine Kopie; ein Body, dessen Länge bekannt ist, wird einmal reserviert."
 
 #: docs/secrets.md
 msgid "What is written to the connection; the JSON or XML text received"
-msgstr ""
+msgstr "Was auf die Verbindung geschrieben wird; der empfangene JSON- oder XML-Text"
 
 #: docs/secrets.md
 msgid "`Encoding::write` returns `Zeroizing`; `Encoding::read` erases the text. A text that cannot be read is erased too; its start, up to 1 MiB, goes in `transport::Error::DecodeText` as an `UnreadAnswer`, which the client erases at once unless its setting keeps it (a listener and `Client::serve` never keep it)."
-msgstr ""
+msgstr "`Encoding::write` gibt `Zeroizing` zurück; `Encoding::read` löscht den Text. Ein Text, der sich nicht lesen lässt, wird auch gelöscht; sein Anfang, bis zu 1 MiB, geht als `UnreadAnswer` in `transport::Error::DecodeText`, das der Client sofort löscht, sofern seine Einstellung es nicht aufbewahrt (ein Listener und `Client::serve` bewahren es nie auf)."
 
 #: docs/secrets.md
 msgid "The PEM data and PKCS#12 archive of the TLS identity, its password, and the passphrase of an encrypted PEM key"
-msgstr ""
+msgstr "Die PEM-Daten und das PKCS#12-Archiv der TLS-Identität, sein Passwort und die Passphrase eines verschlüsselten PEM-Schlüssels"
 
 #: docs/secrets.md
 msgid "`Zeroizing` in `TlsConfig` and `ListenerConfig`, and in every copy read from them. `Debug` says only whether they are set."
-msgstr ""
+msgstr "`Zeroizing` in `TlsConfig` und `ListenerConfig`, und in jeder daraus gelesenen Kopie. `Debug` sagt nur, ob sie gesetzt sind."
 
 #: docs/secrets.md
 msgid "The secret fields"
-msgstr ""
+msgstr "Die geheimen Felder"
 
 #: docs/secrets.md
 msgid "A field is a `Secret` if its **tag** can hold a secret, whoever sends it:"
-msgstr ""
+msgstr "Ein Feld ist ein `Secret`, wenn sein **Tag** ein Geheimnis enthalten kann, wer auch immer es sendet:"
 
 #: docs/secrets.md
 msgid "`Bytes`; the private numbers of the transparent keys (`key`, `x`, `d`, `private_exponent`, `p` and `q` of RSA, `prime_exponent_p`, `prime_exponent_q`, `crt_coefficient`); `seed` and `key` of *Seed Private Key*. Public numbers and domain parameters are plain `Vec<u8>`."
-msgstr ""
+msgstr "`Bytes`; die privaten Zahlen der transparenten Schlüssel (`key`, `x`, `d`, `private_exponent`, `p` und `q` von RSA, `prime_exponent_p`, `prime_exponent_q`, `crt_coefficient`); `seed` und `key` von *Seed Private Key*. Öffentliche Zahlen und Domänenparameter sind einfache `Vec<u8>`."
 
 #: docs/secrets.md
 msgid "`password`, `salted_password`, `otp_seed`, both hashes"
-msgstr ""
+msgstr "`password`, `salted_password`, `otp_seed`, beide Hashes"
 
 #: docs/secrets.md
 msgid "every `password`, `one_time_password`, `hashed_password`, `ticket_value`"
-msgstr ""
+msgstr "jedes `password`, `one_time_password`, `hashed_password`, `ticket_value`"
 
 #: docs/secrets.md
 msgid "`Data` and every *Data* field of a payload"
-msgstr ""
+msgstr "`Data` und jedes Feld *Data* eines Payloads"
 
 #: docs/secrets.md
 msgid "the data of *Encrypt*, *Decrypt*, *Sign*, *MAC*, *Hash*, *RNG Retrieve*, *RNG Seed*, *Encapsulate*, *Decapsulate*... in both directions. A ciphertext is erased too: the tag does not say which it is."
-msgstr ""
+msgstr "die Daten von *Encrypt*, *Decrypt*, *Sign*, *MAC*, *Hash*, *RNG Retrieve*, *RNG Seed*, *Encapsulate*, *Decapsulate*... in beide Richtungen. Auch ein Chiffrat wird gelöscht: Das Tag sagt nicht, was davon es ist."
 
 #: docs/secrets.md
 msgid "the bytes of a wrapped key: with the *Wrapping Method* *MAC/sign* they are not encrypted"
-msgstr ""
+msgstr "die Bytes eines verpackten Schlüssels: Mit der *Wrapping Method* *MAC/sign* sind sie nicht verschlüsselt"
 
 #: docs/secrets.md
 msgid "the input and output parameters (they can carry a PIN)"
