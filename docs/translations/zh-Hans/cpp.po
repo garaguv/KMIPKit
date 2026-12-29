@@ -3195,72 +3195,72 @@ msgstr "从跨越 FFI 边界传递的 C++ 回调（`Handler`、`TraceCallback`�
 
 #: docs/cpp/safety.md
 msgid "Sensitive byte buffers (key material, plaintext, passwords, PEM private keys, PKCS#12 passphrases) are held in `kmipkit::Secret`. `Secret` zeroes its buffer with `secure_zero` on destruction, reassignment, or explicit `.wipe()`. An `Item` does the same with its text and bytes, and the raw bytes of a response are a `Secret`. The request a transport is handed is the library's own buffer, which it erases; a copy that the transport keeps is its own to erase. Plain copies are yours to erase: `Item::encode`, `Secret::to_utf8`, and a preview. Every request struct, response struct, `ClientOptions` and `ListenerOptions` has `.wipe()`, and `UnreadAnswer` has `.erase()`, to clear the secrets in place."
-msgstr ""
+msgstr "敏感的字节缓冲区（密钥材料、明文、密码、PEM 私钥、PKCS#12 口令）存放在 `kmipkit::Secret` 中。`Secret` 在析构、重新赋值或明确调用 `.wipe()` 时，用 `secure_zero` 将其缓冲区清零。`Item` 对其文本和字节做同样的事，响应的原始字节也是 `Secret`。交给传输的请求是库自己的缓冲区，由库擦除；传输所保留的副本由它自己负责擦除。普通的副本由你负责擦除：`Item::encode`、`Secret::to_utf8` 和预览。每个请求结构、响应结构、`ClientOptions` 和 `ListenerOptions` 都有 `.wipe()`，`UnreadAnswer` 有 `.erase()`，用于就地清除机密信息。"
 
 #: docs/cpp/stability.md
 msgid "Part of the [C++ guide](1). See also [versions and releases](2)."
-msgstr ""
+msgstr "[C++ 指南](1)的一部分。另见[版本和发布版本](2)。"
 
 #: docs/cpp/stability.md
 msgid "Version line"
-msgstr ""
+msgstr "版本线"
 
 #: docs/cpp/stability.md
 msgid "`kmipkit-cpp` has its own version line (`cpp-vX.Y.Z`), independent of the Rust crate and other bindings. The version is declared in `bindings/cpp/CMakeLists.txt` and exposed at compile time as `kmipkit::kBindingVersion`."
-msgstr ""
+msgstr "`kmipkit-cpp` 有自己的版本线（`cpp-vX.Y.Z`），与 Rust crate 和其他绑定无关。版本在 `bindings/cpp/CMakeLists.txt` 中声明，并在编译时以 `kmipkit::kBindingVersion` 提供。"
 
 #: docs/cpp/stability.md
 msgid "The first release is 1.0.0. From it on, Semantic Versioning says what a program can rely on ([what a version number says](1)):"
-msgstr ""
+msgstr "第一个发布版本为 1.0.0。从它起，由语义化版本说明程序可以依赖什么（[版本号说明什么](1)）："
 
 #: docs/cpp/stability.md
 msgid "**PATCH (`1.0.Z`)**: fixes only."
-msgstr ""
+msgstr "**PATCH（`1.0.Z`）**：只有修正。"
 
 #: docs/cpp/stability.md
 msgid "**MINOR (`1.Y.0`)**: additions, such as an operation, a setting or a field. A program builds again without a change. Name the fields when you make a request (`.unique_identifier = id`), so that one added later does not matter."
-msgstr ""
+msgstr "**MINOR（`1.Y.0`）**：增加内容，例如操作、设置或字段。程序不作更改即可再次构建。请在创建请求时指明字段的名称（`.unique_identifier = id`），这样以后增加的字段就不会有影响。"
 
 #: docs/cpp/stability.md
 msgid "**MAJOR (`2.0.0`)**: the only one that may remove, rename or change what a program uses. What is deprecated is said one MINOR before."
-msgstr ""
+msgstr "**MAJOR（`2.0.0`）**：唯一可以移除、重命名或更改程序所用内容的版本。弃用的内容会在此前的一个 MINOR 版本中说明。"
 
 #: docs/cpp/stability.md
 msgid "1.5.0 is the one MINOR that breaks a program ([why](1), [what to change](2))."
-msgstr ""
+msgstr "1.5.0 是唯一会破坏程序的 MINOR 版本（[原因](1)、[需要更改什么](2)）。"
 
 #: docs/cpp/stability.md
 msgid "The promise is about the source: the binding is compiled into the program, so build the program again with each release. The text of an error, a hint, a line of the logs or a report may change in any release: decide by the kind and the result reason."
-msgstr ""
+msgstr "该承诺针对的是源代码：绑定会编译到程序中，因此请用每个发布版本再次构建程序。错误、提示、日志行或报告的文本可能会在任何发布版本中改变：请依据类别和结果原因作出决定。"
 
 #: docs/cpp/stability.md
 msgid "C ABI compatibility"
-msgstr ""
+msgstr "C ABI 兼容性"
 
 #: docs/cpp/stability.md
 msgid "`kmipkit::cpp` checks compatibility against `kmipkit_c` via `kmipkit::kExpectedAbiVersion` (`2`) and `kmipkit::check_abi()`. It runs with the `kmipkit_c` whose headers it was built with, or a newer one of the same ABI."
-msgstr ""
+msgstr "`kmipkit::cpp` 通过 `kmipkit::kExpectedAbiVersion`（`2`）和 `kmipkit::check_abi()` 检查与 `kmipkit_c` 的兼容性。它与构建时所用头文件所属的 `kmipkit_c`，或具有相同 ABI 的更新版本一起运行。"
 
 #: docs/cpp/stability.md
 msgid "An older one of the same ABI may lack functions, and then the program does not start, or not know an option ([the rules](1)), which is refused: the call throws `InvalidArgumentError` with `the structure sets a field this library does not know`."
-msgstr ""
+msgstr "具有相同 ABI 的更旧的库可能缺少某些函数，这时程序不会启动；也可能不认识某个选项（[规则](1)），该选项会遭到拒绝：调用抛出带有 `the structure sets a field this library does not know` 的 `InvalidArgumentError`。"
 
 #: docs/cpp/stability.md
 msgid "Supported compilers and platforms"
-msgstr ""
+msgstr "所支持的编译器和平台"
 
 #: docs/cpp/stability.md
 msgid "**C++ standard**: C++20 (`cxx_std_20`)."
-msgstr ""
+msgstr "**C++ 标准**：C++20（`cxx_std_20`）。"
 
 #: docs/cpp/stability.md
 msgid "**Compilers**: one of C++20 with its standard library (the headers use `std::span` and `std::stop_token`). Every pull request builds and tests it with the GCC of `ubuntu-latest`, the Apple Clang of `macos-latest` and the MSVC of `windows-latest`; no older compiler is tested."
-msgstr ""
+msgstr "**编译器**：支持 C++20 并带有其标准库的编译器（头文件使用 `std::span` 和 `std::stop_token`）。每个拉取请求都使用 `ubuntu-latest` 的 GCC、`macos-latest` 的 Apple Clang 和 `windows-latest` 的 MSVC 构建和测试它；没有测试更旧的编译器。"
 
 #: docs/cpp/stability.md
 msgid "**CMake**: 3.21+."
-msgstr ""
+msgstr "**CMake**：3.21+。"
 
 #: docs/cpp/stability.md
 msgid "**Operating systems**: Linux, macOS and Windows, on those three runners of GitHub ([where it is tested](1)). `kmipkit_c` is released for Linux (x86-64, aarch64), macOS (arm64, x86-64) and Windows (x86-64): on the two that the runners are not, the binding is not tested."
-msgstr ""
+msgstr "**操作系统**：Linux、macOS 和 Windows，在 GitHub 的这三种运行器上（[在哪里测试](1)）。`kmipkit_c` 为 Linux（x86-64、aarch64）、macOS（arm64、x86-64）和 Windows（x86-64）发布：在不属于这些运行器的两种组合上，没有测试绑定。"
