@@ -458,10 +458,8 @@ msgid "it makes the code of the eight languages, and the table of [what is inclu
 msgstr "여덟 언어의 코드와 [포함된 것](1)의 표를 만듭니다."
 
 #: docs/vendors.md
-#, fuzzy
-#| msgid "it adds the line of each changelog, and commits all that, signed off by you."
 msgid "it writes the change for the changelogs in `docs/changes`, and commits all that, signed off by you."
-msgstr "변경 이력마다 줄을 추가하고, 실행한 사람의 서명과 함께 모두 커밋합니다."
+msgstr "변경 이력에 들어갈 변경 내용을 `docs/changes`에 쓰고, 실행한 사람의 서명과 함께 모두 커밋합니다."
 
 #: docs/vendors.md
 msgid "It pushes nothing. What it prints at the end is what is left: to push the branch and to open the pull request, which closes the vendor's."
@@ -2357,7 +2355,7 @@ msgstr "그 디렉터리의 생성 기록에 있는 것을 파기하고, 위와 
 
 #: docs/probe.md
 msgid "An identifier that the server gave as a *Reference* of KMIP 3.0 is in the ledger as one, and a `kmipkit-probe` of before 1.6.0 does not read that ledger."
-msgstr ""
+msgstr "서버가 KMIP 3.0의 *Reference*로 준 식별자는 생성 기록에도 *Reference*로 들어가며, 1.6.0 이전의 `kmipkit-probe`는 그 생성 기록을 읽지 못합니다."
 
 #: docs/probe.md
 msgid "**A ledger is not believed.** Time has passed and the file may have changed, so each object must be proved to be the probe's: the server must say that it has exactly the name in the ledger and no other, and the type. If it says another, none, one that cannot be read, or does not answer, the object is not touched, and the report has it under *Objects that may be left*. There is one exception: a certificate without a name, if the ledger says it is one, the server says so too, and its subject is the one the probe gives (`O=KMIPKit probe`, and the name as `CN`). Cosmian KMS 5.30.0 keeps no name of a certificate, so this is how those of a run are proved there; one made while that server did not read the subject cannot be, and has to be destroyed by hand."
@@ -2725,7 +2723,7 @@ msgstr "서버의 인증서와 그 체인을 찾아보는 [폐기 목록](1)(PEM
 
 #: docs/probe.md
 msgid "Make a whole TLS handshake for every connection, and not one that takes up [the session](1) of an earlier one. From 1.6.0 on."
-msgstr ""
+msgstr "연결마다 이전 연결의 [세션](1)을 재사용하지 않고 전체 TLS 핸드셰이크를 합니다. 1.6.0부터."
 
 #: docs/probe.md
 msgid "The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on."

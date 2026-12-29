@@ -1262,10 +1262,8 @@ msgid "`Listener::accept()` or `Listener::incoming()` returned because `close()`
 msgstr "`close()`가 호출되어 `Listener::accept()`나 `Listener::incoming()`이 반환했습니다."
 
 #: docs/cpp/errors.md
-#, fuzzy
-#| msgid "The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: nothing was sent, and its reason is in the message ([checking requests](1))."
 msgid "The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: that request was not sent, and its reason is in the message ([checking requests](1))."
-msgstr "요청 훅(`ClientOptions::request_hook`)이 요청을 거부했거나, 프로그램이 쓴 것을 바꾼 요청을 돌려주었습니다. 아무것도 보내지 않았으며, 이유는 메시지에 있습니다([요청 확인하기](1))."
+msgstr "요청 훅(`ClientOptions::request_hook`)이 요청을 거부했거나, 프로그램이 쓴 것을 바꾼 요청을 돌려주었습니다. 그 요청은 보내지 않았으며, 이유는 메시지에 있습니다([요청 확인하기](1))."
 
 #: docs/cpp/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong (`ErrorKind::Integrity`, from 1.1.0 on)."
@@ -1328,10 +1326,8 @@ msgid "`correlation_value()`: asynchronous correlation token on `PendingError`."
 msgstr "`correlation_value()`: `PendingError`의 비동기 상관 토큰."
 
 #: docs/cpp/errors.md
-#, fuzzy
-#| msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer) has sent one (from 1.6.0 on)."
 msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one (from 1.6.0 on)."
-msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: 재시도와 버전에 관한 술어. 첫 번째 것은 `ConfigurationError`에서는 키, 봉투, 이전이 첫 요청 뒤에 실패하면 false이고, 어떤 오류에서든 요청을 여러 개 보내는 호출(`retire`, `rewrap`, 이전)이 요청을 하나라도 보낸 뒤에는 false입니다(1.6.0부터)."
+msgstr "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: 재시도와 버전에 관한 술어. 첫 번째 것은 `ConfigurationError`에서는 키, 봉투, 이전이 첫 요청 뒤에 실패하면 false이고, 어떤 오류에서든 요청을 여러 개 보내는 호출(`retire`, `rewrap`, 이전, [암호 민첩성](1) 작업)이 요청을 하나라도 보낸 뒤에는 false입니다(1.6.0부터)."
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."

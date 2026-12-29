@@ -2098,10 +2098,8 @@ msgid "For the kind `PENDING`, what to give to *Poll*; empty otherwise."
 msgstr "종류가 `PENDING`이면 *Poll*에 줄 것. 아니면 비어 있습니다."
 
 #: docs/java/errors.md
-#, fuzzy
-#| msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
 msgid "Whether it is certain the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr "서버가 아무것도 받지 않았다는 것이 확실한지. 요청을 여러 개 보내는 호출(`retire`, `rewrap`, 이전)이 요청을 하나라도 보낸 뒤에는 무엇 때문에 멈추든 false입니다(1.6.0부터)."
+msgstr "서버가 아무것도 받지 않았다는 것이 확실한지. 요청을 여러 개 보내는 호출(`retire`, `rewrap`, 이전, [암호 민첩성](1) 작업)이 요청을 하나라도 보낸 뒤에는 무엇 때문에 멈추든 false입니다(1.6.0부터)."
 
 #: docs/java/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`; `UNKNOWN` is one of a newer kmipkit_c), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is null, empty or 0 (`ttlvOffset` is then -1). Empty if the failure has none of them."
@@ -2208,10 +2206,8 @@ msgid "The request hook (`ClientOptions.requestHook`) refused the request, or ga
 msgstr "요청 훅(`ClientOptions.requestHook`)이 요청을 거부했거나, 프로그램이 쓴 것을 바꾸는 요청을 돌려주었습니다. 그 이유는 메시지에 있습니다([요청 확인하기](1))."
 
 #: docs/java/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothingWasSent()` says (from 1.6.0 on)."
-msgstr "아니요. 단, 요청을 여러 개 보내는 호출(`retire`, `rewrap`, 이전)이 첫 요청 뒤에 거부된 경우는 예외입니다. `nothing_was_sent`가 알려 줍니다(1.6.0부터)"
+msgstr "아니요. 단, 요청을 여러 개 보내는 호출(`retire`, `rewrap`, 이전, [암호 민첩성](1) 작업)이 첫 요청 뒤에 거부된 경우는 예외입니다. `nothingWasSent()`가 알려 줍니다(1.6.0부터)."
 
 #: docs/java/errors.md
 msgid "The binding was given something it cannot pass on: no host in the options, a field the operation requires left out (`objectType: is required`, the setter's name), a text with a NUL character (U+0000) or half of a surrogate pair, an item whose tag is not one, a product the library has no tables for; a profile the library does not have, a version not written `major.minor.patch` (`Profile.find`), a profile file that cannot be read or is refused, or that lacks the version asked for (`Profile.fromFile`, `Profile.load`, `Profile.validate`)."
@@ -5826,10 +5822,8 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5
 msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1. 태그는 `java-v1.5.1`. 릴리스 워크플로가 각각 jar, 그 소스, 그 Javadoc, pom과 함께 빌드하고, 그 파일들에 서명해 Maven Central에 `io.github.kmipkit:kmipkit:X.Y.Z`로 게시합니다([릴리스](1)). Javadoc은 함께 게시되는 `-javadoc.jar`입니다. 프로젝트가 호스팅하는 Javadoc 웹 사이트는 없습니다."
 
 #: docs/java/stability.md
-#, fuzzy
-#| msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
 msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
-msgstr "[`bindings/java/CHANGELOG.md`](1): 릴리스마다 절 하나. 아직 릴리스되지 않은 것은 *Unreleased* 아래에 있습니다."
+msgstr "[`bindings/java/CHANGELOG.md`](1): 릴리스마다 절 하나. 아직 릴리스되지 않은 것은 *Unreleased* 아래와 [`docs/changes`](2)에 있습니다."
 
 #: docs/java/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). Between two releases, the interface of `main` can change from one commit to the next."

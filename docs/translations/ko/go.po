@@ -2330,10 +2330,8 @@ msgid "For `StatusPending`, what to give to *Poll*; `nil` otherwise."
 msgstr "`StatusPending`이면 *Poll*에 줄 것. 그 밖에는 `nil`."
 
 #: docs/go/errors.md
-#, fuzzy
-#| msgid "Whether it is certain the server received nothing. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
 msgid "Whether it is certain the server received nothing. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr "서버가 아무것도 받지 않았다는 것이 확실한지. 요청을 여러 개 보내는 호출(`Retire`, `Rewrap`, 이전)이 요청을 하나라도 보낸 뒤에는 무엇 때문에 멈추든 false입니다(1.6.0부터)."
+msgstr "서버가 아무것도 받지 않았다는 것이 확실한지. 요청을 여러 개 보내는 호출(`Retire`, `Rewrap`, 이전, [암호 민첩성](1) 작업)이 요청을 하나라도 보낸 뒤에는 무엇 때문에 멈추든 false입니다(1.6.0부터)."
 
 #: docs/go/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds: 0 if it was less than one, and negative for any other failure), `ItemName` with `KMIPVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TTLVProblem` (a `TTLVProblem`), `TTLVOffset` and `TTLVValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is empty or 0 (`TTLVOffset` is then -1). Nil if the failure has none of them."
@@ -5936,10 +5934,8 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5
 msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1. 릴리스 워크플로는 모듈에 `bindings/go/vX.Y.Z` 태그(하위 디렉터리에 있는 모듈에 Go가 요구하는 형식)를 붙이고, 어떤 `kmipkit_c`와 어떤 ABI가 필요한지 노트에 쓴 GitHub 릴리스를 만듭니다. `go get ...@vX.Y.Z`가 이를 가져오며, 레지스트리는 관여하지 않습니다. 태그 뒤에 워크플로는 proxy.golang.org에 새 버전을 요청해, 프록시가 이를 보관하고 pkg.go.dev가 알게 합니다([릴리스](1))."
 
 #: docs/go/stability.md
-#, fuzzy
-#| msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
 msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
-msgstr "[`bindings/go/CHANGELOG.md`](1): 릴리스마다 절 하나. 아직 릴리스되지 않은 것은 *Unreleased* 아래에 있습니다."
+msgstr "[`bindings/go/CHANGELOG.md`](1): 릴리스마다 절 하나. 아직 릴리스되지 않은 것은 *Unreleased* 아래와 [`docs/changes`](2)에 있습니다."
 
 #: docs/go/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing."
