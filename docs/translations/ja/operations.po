@@ -6435,7 +6435,7 @@ msgstr "1 つの制約を変更し、ほかを保ちます。プログラムは�
 
 #: docs/java/operations/set-constraints.md
 msgid "If two programs do this at the same time, the changes of one of them are lost."
-msgstr ""
+msgstr "2 つのプログラムが同時にこれを行うと、一方の変更が失われます。"
 
 #: docs/java/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `Tag.CONSTRAINTS`."
@@ -6447,15 +6447,15 @@ msgstr "Set Defaults（Java）"
 
 #: docs/java/operations/set-defaults.md
 msgid "An AES key whose request does not give a length has 256 bits from now on."
-msgstr ""
+msgstr "リクエストが長さを指定しない AES の鍵は、以後 256 ビットになります。"
 
 #: docs/java/operations/set-defaults.md
 msgid "This removes every other default the server had."
-msgstr ""
+msgstr "サーバーにあったほかのすべてのデフォルトを取り除きます。"
 
 #: docs/java/operations/set-defaults.md
 msgid "Adds a default for private keys and keeps the ones there are. [Query](1) returns the current ones, and the request has them all."
-msgstr ""
+msgstr "秘密鍵のデフォルトを追加し、すでにあるものを保ちます。[Query](1) が現在のものを返し、リクエストにはそのすべてを入れます。"
 
 #: docs/java/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag.DEFAULTS_INFORMATION`."
@@ -6467,15 +6467,15 @@ msgstr "PKCS#11（Java）"
 
 #: docs/java/operations/pkcs11.md
 msgid "Calls `C_Initialize`, the first function of PKCS#11. Functions are numbered by their place in the list of PKCS#11, from 1: `Pkcs11Function` has them all."
-msgstr ""
+msgstr "PKCS#11 の最初の関数 `C_Initialize` を呼び出します。関数の番号は、1 から始まる PKCS#11 の一覧での位置です。`Pkcs11Function` に、すべてがあります。"
 
 #: docs/java/operations/pkcs11.md
 msgid "A function that fails is not an exception: read the *Return Code*."
-msgstr ""
+msgstr "失敗した関数は例外になりません。*Return Code* を読み取ってください。"
 
 #: docs/java/operations/pkcs11.md
 msgid "Three calls in a row: start, ask who made the module, and end. Each sends the *Correlation Value* the server last gave, which is how the server knows that they belong together. The module is finalized at the end, also when the call in between fails."
-msgstr ""
+msgstr "続けて 3 回呼び出します。開始し、モジュールの開発元を問い合わせ、終了します。毎回、サーバーが最後に返した *Correlation Value* を送ります。サーバーは、それによって、ひと続きのものであることを知ります。間の呼び出しが失敗した場合も、最後にモジュールを終了します。"
 
 #: docs/java/operations/interop.md
 msgid "Interop (Java)"
@@ -6483,15 +6483,15 @@ msgstr "Interop（Java）"
 
 #: docs/java/operations/interop.md
 msgid "Tells the server under test that a test case begins, and that it ends."
-msgstr ""
+msgstr "テストケースの始まりと終わりを、テスト対象のサーバーに伝えます。"
 
 #: docs/java/operations/interop.md
 msgid "Runs a list of test cases. Before each one the server goes back to a known state, and the end is said also when the case fails, so that one failure does not spoil the next case."
-msgstr ""
+msgstr "テストケースのリストを実行します。それぞれの前にサーバーを既知の状態に戻し、1 つの失敗が次のケースに影響しないように、ケースが失敗した場合も終わりを伝えます。"
 
 #: docs/java/operations/interop.md
 msgid "*Reset* may delete what the server has. Never send it to a server that is used for anything but tests."
-msgstr ""
+msgstr "*Reset* は、サーバーにあるものを削除することがあります。テスト以外に使うサーバーには、決して送信しないでください。"
 
 #: docs/java/operations/poll.md
 msgid "Poll (Java)"
@@ -6499,23 +6499,23 @@ msgstr "Poll（Java）"
 
 #: docs/java/operations/poll.md
 msgid "Creates a key asynchronously and asks for the result until it is there. *Operation Pending* is an exception of the kind `PENDING`, and it is not a failure."
-msgstr ""
+msgstr "鍵を非同期で作成し、結果が得られるまで問い合わせます。*Operation Pending* は、種類が `PENDING` の例外ですが、失敗ではありません。"
 
 #: docs/java/operations/poll.md
 msgid "`fromPoll`, which every response has, reads the answer as that of the operation polled. `done.fields()` has the same, as items."
-msgstr ""
+msgstr "すべてのレスポンスにある `fromPoll` は、レスポンスを、ポーリングした操作のものとして読み取ります。`done.fields()` には、同じものがアイテムとしてあります。"
 
 #: docs/java/operations/poll.md
 msgid "Waits for a result, but not for ever. The pause grows up to a limit, so that the server is not asked too often. When the time is over, the program cancels the request, and takes the result if it came in the meantime."
-msgstr ""
+msgstr "結果を待ちますが、いつまでも待つわけではありません。サーバーに頻繁に問い合わせすぎないように、間隔を上限まで長くしていきます。時間が過ぎると、プログラムはリクエストを取り消し、その間に結果が届いていれば受け取ります。"
 
 #: docs/java/operations/poll.md
 msgid "[Cancel](1) shows what each result means."
-msgstr ""
+msgstr "それぞれの結果の意味は、[Cancel](1) にあります。"
 
 #: docs/java/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.version()`, or `pool.version()` of an asynchronous pool. The fields of a vendor that came with it are in the response (`extensions`)."
-msgstr ""
+msgstr "*Poll* のレスポンスは、どのバージョンで書かれているかを示さないので、プログラムが指定します。接続のバージョンである `client.version()`、または非同期プールの `pool.version()` です。付随していたベンダーのフィールドは、レスポンスにあります（`extensions`）。"
 
 #: docs/java/operations/cancel.md
 msgid "Cancel (Java)"
@@ -6523,15 +6523,15 @@ msgstr "Cancel（Java）"
 
 #: docs/java/operations/cancel.md
 msgid "Asks the server to stop a request it has not finished. `correlation` is the *Asynchronous Correlation Value* the program got with the `PENDING` exception."
-msgstr ""
+msgstr "まだ終わっていないリクエストを止めるよう、サーバーに依頼します。`correlation` は、プログラムが `PENDING` の例外とともに受け取った *Asynchronous Correlation Value* です。"
 
 #: docs/java/operations/cancel.md
 msgid "Cancels the creation of a key and leaves nothing behind. If the server had already made the key, the program looks for it by the name it gave it and destroys it."
-msgstr ""
+msgstr "鍵の作成を取り消し、何も残しません。サーバーがすでに鍵を作っていれば、プログラムは、付けた名前で鍵を探し、破棄します。"
 
 #: docs/java/operations/cancel.md
 msgid "This needs a name that no other key has."
-msgstr ""
+msgstr "これには、ほかの鍵が持たない名前が必要です。"
 
 #: docs/java/operations/process.md
 msgid "Process (Java)"
@@ -6539,19 +6539,19 @@ msgstr "Process（Java）"
 
 #: docs/java/operations/process.md
 msgid "Asks the server to finish a request now, and then asks for the result. After *Process*, the server does not answer *Operation Pending* to the next *Poll*."
-msgstr ""
+msgstr "リクエストを今完了するようサーバーに依頼し、その後で結果を求めます。*Process* の後、サーバーは、次の *Poll* に *Operation Pending* で応答しません。"
 
 #: docs/java/operations/process.md
 msgid "The fields are those of the answer to the request that was pending."
-msgstr ""
+msgstr "フィールドは、保留中だったリクエストに対するレスポンスのものです。"
 
 #: docs/java/operations/process.md
 msgid "Finishes all that is pending before the program stops, so that nothing is left without its result. The server says what is pending with [Query Asynchronous Requests](1)."
-msgstr ""
+msgstr "結果のないものが残らないように、プログラムが止まる前に、保留中のものをすべて完了させます。何が保留中かは、サーバーが [Query Asynchronous Requests](1) で示します。"
 
 #: docs/java/operations/process.md
 msgid "The list may have requests of other programs that use the same identity."
-msgstr ""
+msgstr "リストには、同じ識別情報を使うほかのプログラムのリクエストが含まれることがあります。"
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Java)"
@@ -6559,11 +6559,11 @@ msgstr "Query Asynchronous Requests（Java）"
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "Lists the requests that are not finished, or whose result nobody has asked for."
-msgstr ""
+msgstr "終わっていないリクエスト、または誰も結果を求めていないリクエストを列挙します。"
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "A program that starts again finds the creations it was waiting for. The request asks for *Create* only, and the answer has for each one its correlation value, which is what [Poll](1) needs, and its stage. The ones that are finished go to `ready`, to be polled now; the method returns the others."
-msgstr ""
+msgstr "再び始まったプログラムが、待っていた作成を見つけます。リクエストは *Create* だけを求め、レスポンスには、それぞれについて、[Poll](1) に必要な相関値と、その段階があります。終わっているものは、今ポーリングするために `ready` に入り、メソッドはほかのものを返します。"
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `Tag.ASYNCHRONOUS_CORRELATION_VALUES`."
@@ -6583,15 +6583,15 @@ msgstr "Create User（Java）"
 
 #: docs/java/operations/create-user.md
 msgid "A user with a name and a credential. `credential` is the identifier [Create Credential](1) gave."
-msgstr ""
+msgstr "名前と認証情報を持つユーザーです。`credential` は、[Create Credential](1) が返した識別子です。"
 
 #: docs/java/operations/create-user.md
 msgid "Everything a new person needs, in order: the credential, the group and the user with links to both. If a step fails, what was made before is removed, so there is never a credential without its user."
-msgstr ""
+msgstr "新しい人に必要なすべてを、順に作ります。認証情報、グループ、両方へのリンクを持つユーザーです。どれかの手順が失敗すると、それまでに作ったものを取り除くので、ユーザーのない認証情報が残ることは決してありません。"
 
 #: docs/java/operations/create-user.md
 msgid "The password comes from the person or from a secret store, never from the code."
-msgstr ""
+msgstr "パスワードは、本人またはシークレットストアから取得し、決してコードには書きません。"
 
 #: docs/java/operations/create-group.md
 msgid "Create Group (Java)"
@@ -6599,15 +6599,15 @@ msgstr "Create Group（Java）"
 
 #: docs/java/operations/create-group.md
 msgid "A group with a name."
-msgstr ""
+msgstr "名前を持つグループです。"
 
 #: docs/java/operations/create-group.md
 msgid "Puts a key that exists in the group, and lists what the group has. The group does not know its members: each object has a *Group Link* to the group, and *Locate* finds the objects that have it."
-msgstr ""
+msgstr "既存の鍵をグループに入れ、グループに何があるかを列挙します。グループはメンバーを知りません。各オブジェクトにグループへの *Group Link* があり、*Locate* がそれを持つオブジェクトを見つけます。"
 
 #: docs/java/operations/create-group.md
 msgid "An object may be in several groups: each *Group Link* is one more value."
-msgstr ""
+msgstr "オブジェクトは、複数のグループに属することができます。それぞれの *Group Link* は、値が 1 つ増えるだけです。"
 
 #: docs/java/operations/create-credential.md
 msgid "Create Credential (Java)"
@@ -6615,19 +6615,19 @@ msgstr "Create Credential（Java）"
 
 #: docs/java/operations/create-credential.md
 msgid "A password, which the program reads from the environment and not from the code."
-msgstr ""
+msgstr "プログラムが、コードではなく環境変数から読み取るパスワードです。"
 
 #: docs/java/operations/create-credential.md
 msgid "It serves for nothing until a user [has a link to it](1)."
-msgstr ""
+msgstr "ユーザーが[それへのリンクを持つ](1)まで、何の役にも立ちません。"
 
 #: docs/java/operations/create-credential.md
 msgid "A user who authenticates with a certificate, or with the codes of a device that changes them every 30 seconds (TOTP). The seed of the device comes in a file from its maker, and the server needs it to check the codes."
-msgstr ""
+msgstr "証明書、または 30 秒ごとにコードを変えるデバイス（TOTP）で認証するユーザーです。デバイスのシードは、開発元からファイルで提供され、サーバーがコードを検証するために必要です。"
 
 #: docs/java/operations/create-credential.md
 msgid "TOTP devices use HMAC with SHA-1 unless their maker says another. The credential of a certificate is the *Certificate* itself."
-msgstr ""
+msgstr "開発元が別のものを示していない限り、TOTP のデバイスは SHA-1 の HMAC を使います。証明書の認証情報は、*Certificate* そのものです。"
 
 #: docs/java/operations/server/put.md
 msgid "Put, sent by the server (Java)"
@@ -6635,15 +6635,15 @@ msgstr "サーバーが送る Put（Java）"
 
 #: docs/java/operations/server/put.md
 msgid "A handler that keeps the keys the server sends, in a map of the program. When the function returns, the server is told that the client has the object; nothing has to be written in the answer."
-msgstr ""
+msgstr "サーバーが送る鍵を、プログラムのマップに保管するハンドラーです。関数が戻ると、クライアントがオブジェクトを持っていることがサーバーに伝わります。レスポンスに書くものはありません。"
 
 #: docs/java/operations/server/put.md
 msgid "Give the handler to a [listener](1) or to [`client.serve`](2). Its functions may run in several threads: use a map made for that, such as `ConcurrentHashMap`."
-msgstr ""
+msgstr "ハンドラーを、[リスナー](1)または [`client.serve`](2) に渡してください。その関数は複数のスレッドで動作することがあるので、`ConcurrentHashMap` のような、そのためのマップを使ってください。"
 
 #: docs/java/operations/server/put.md
 msgid "A handler that accepts symmetric keys only, knows when one takes the place of another, and stores each key before it answers. If the store fails, the server is told so and can send the key again."
-msgstr ""
+msgstr "共通鍵だけを受け入れ、別の鍵を置き換えるものであるかどうかを判断し、応答する前にそれぞれの鍵を保管するハンドラーです。保管に失敗すると、サーバーにそのことが伝わり、サーバーは鍵を再び送ることができます。"
 
 #: docs/java/operations/server/notify.md
 msgid "Notify, sent by the server (Java)"
@@ -6651,19 +6651,19 @@ msgstr "サーバーが送る Notify（Java）"
 
 #: docs/java/operations/server/notify.md
 msgid "A handler that prints what changed in an object, and what was deleted."
-msgstr ""
+msgstr "オブジェクトで何が変わり、何が削除されたかを表示するハンドラーです。"
 
 #: docs/java/operations/server/notify.md
 msgid "`printing` goes to a [listener](1) or to [`client.serve`](2)."
-msgstr ""
+msgstr "`printing` は、[リスナー](1)または [`client.serve`](2) に渡します。"
 
 #: docs/java/operations/server/notify.md
 msgid "A program that keeps copies of its keys. When the server says that a key changed, the handler only forgets the copy. The next time the key is needed, the program reads it again."
-msgstr ""
+msgstr "自身の鍵のコピーを保持するプログラムです。鍵が変わったとサーバーが伝えると、ハンドラーはコピーを忘れるだけです。次に鍵が必要になったときに、プログラムがもう一度読み取ります。"
 
 #: docs/java/operations/server/notify.md
 msgid "The handler does not call the server: the connection it runs on is busy with the notification. A notification may be lost while nobody listens, so a copy should also have an end ([Obtain Lease](1))."
-msgstr ""
+msgstr "ハンドラーは、サーバーを呼び出しません。それが動作している接続は、通知の処理中です。誰も受信していない間に通知が失われることがあるので、コピーには期限も必要です（[Obtain Lease](1)）。"
 
 #: docs/java/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
@@ -6675,15 +6675,15 @@ msgstr "サーバーが送る Query（Java）"
 
 #: docs/java/operations/server/query.md
 msgid "There is nothing to write. A handler without `onQuery` answers with the operations the library accepts from a server and the object types of the KMIP version."
-msgstr ""
+msgstr "書くものはありません。`onQuery` のないハンドラーは、ライブラリがサーバーから受け付ける操作と、その KMIP バージョンのオブジェクトの種類を応答します。"
 
 #: docs/java/operations/server/query.md
 msgid "The client says who it is, and says only what it does: this one takes new keys but has no use for a *Notify*. `onQuery` gets the answer of the library and returns the one to send."
-msgstr ""
+msgstr "クライアントは、自身が誰であるかを示し、行うことだけを示します。このクライアントは新しい鍵を受け取りますが、*Notify* は使いません。`onQuery` は、ライブラリのレスポンスを受け取り、送信するものを返します。"
 
 #: docs/java/operations/server/query.md
 msgid "Each `with...` method returns a copy of the answer with one field changed."
-msgstr ""
+msgstr "それぞれの `with...` メソッドは、1 つのフィールドを変更した、レスポンスのコピーを返します。"
 
 #: docs/java/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Java)"
@@ -6691,15 +6691,15 @@ msgstr "サーバーが送る Discover Versions（Java）"
 
 #: docs/java/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no function."
-msgstr ""
+msgstr "書くものはありません。関数を 1 つも設定していないものも含めて、すべてのハンドラーが応答します。"
 
 #: docs/java/operations/server/discover-versions.md
 msgid "Shows what the library answers, without a server: the program plays its part. This is useful in a test. `Client.over` sends the request to a function, and the function gives it to the handler."
-msgstr ""
+msgstr "サーバーなしで、ライブラリが何を応答するかを示します。サーバーの役は、プログラムが演じます。テストに役立ちます。`Client.over` がリクエストを関数に送り、関数がそれをハンドラーに渡します。"
 
 #: docs/java/operations/server/discover-versions.md
 msgid "The version the server uses in each message is told to [`onMessage`](1), before the functions for its requests; it is also the second argument of `onQuery`."
-msgstr ""
+msgstr "サーバーが各メッセージで使うバージョンは、そのリクエストのための関数の前に、[`onMessage`](1) に伝えられます。`onQuery` の 2 番目の引数でもあります。"
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Java)"
@@ -6707,27 +6707,27 @@ msgstr "サーバーが送る Set Endpoint Role（Java）"
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `serve` returns then, and the same client sends requests again."
-msgstr ""
+msgstr "サーバーがクライアントのリクエストに応答し、その後、役割を入れ替え、最後にサーバーが役割を元に戻します。そのとき `serve` が戻り、同じクライアントが再びリクエストを送信します。"
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "A program that serves all day. Giving the role back and closing the connection are two different endings: after the first the client is still connected, and after the second the program makes a new one."
-msgstr ""
+msgstr "1 日中応答を行うプログラムです。役割を元に戻すことと、接続を閉じることは、2 つの異なる終わり方です。前者の後、クライアントはまだ接続していて、後者の後、プログラムは新しい接続を作ります。"
 
 #: docs/csharp/operations.md
 msgid "Part of the [C# guide](1). KMIP has an operation for each thing a client asks of a server. Each one has a page here, with a basic and an advanced example, its fields and what can go wrong."
-msgstr ""
+msgstr "[C# ガイド](1)の一部です。KMIP には、クライアントがサーバーに依頼することのそれぞれに操作があります。ここには操作ごとのページがあり、基本のサンプルと高度なサンプル、フィールド、起こりうる問題を示しています。"
 
 #: docs/csharp/operations.md
 msgid "Every operation is a method of `Client` (`IOperations`) that takes its request and returns its response: *Create* is `client.Create(new CreateRequest()...)`, which returns a `CreateResponse`. The ones programs use most also start with a [shortcut](1), which fills the request and ends with `.Send()`:"
-msgstr ""
+msgstr "すべての操作は、リクエストを受け取り、レスポンスを返す `Client`（`IOperations`）のメソッドです。*Create* は `client.Create(new CreateRequest()...)` で、`CreateResponse` を返します。プログラムが最もよく使うものは、[ショートカット](1)でも始められます。リクエストに値を入れ、`.Send()` で終わります。"
 
 #: docs/csharp/operations.md
 msgid "Both throw a `KmipException` if something goes wrong ([errors](1)). `AsyncPool` has the same methods (`IAsyncOperations`, suffixed with `Async`, such as `CreateAsync`, `QueryAsync`), each returning a `Task<TResponse>`, as well as the 24 shortcuts (`IAsyncShortcuts`) whose `.Send()` returns `Task<TResponse>` ([the asynchronous pool](2))."
-msgstr ""
+msgstr "問題があれば、どちらも `KmipException` をスローします（[エラー](1)）。`AsyncPool` にも同じメソッドがあり（`IAsyncOperations`。`CreateAsync`、`QueryAsync` のように、末尾に `Async` が付きます）、それぞれ `Task<TResponse>` を返します。24 個のショートカット（`IAsyncShortcuts`）もあり、その `.Send()` は `Task<TResponse>` を返します（[非同期プール](2)）。"
 
 #: docs/csharp/operations.md
 msgid "In the tables, *KMIP* is the versions that have the operation. One that the version of the connection does not have is refused before anything is sent, with a `KmipLibraryException` whose `IsNotInVersion` is `true` ([versioning.md](1)). One that the server does not have is refused by the server (`KmipServerException`, kind `ErrorKind.Server`, reason `ResultReason.OperationNotSupported`)."
-msgstr ""
+msgstr "表の *KMIP* は、その操作があるバージョンです。接続のバージョンにない操作は、何かを送信する前に、`IsNotInVersion` が `true` の `KmipLibraryException` で拒否されます（[versioning.md](1)）。サーバーにない操作は、サーバーが拒否します（`KmipServerException`、種類は `ErrorKind.Server`、理由は `ResultReason.OperationNotSupported`）。"
 
 #: docs/csharp/operations.md
 msgid "Not methods of `IOperations`"
@@ -6743,35 +6743,35 @@ msgstr "`client.Batch()`（[バッチ](1)）"
 
 #: docs/csharp/operations.md
 msgid "`client.Retire(id, reason).Send()`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`client.Retire(id, reason).Send()`: *Get Attributes*、Active の場合は *Revoke*（KMIP 3.0 では、危殆化の場合を除き *Deactivate*）、*Destroy* を、それぞれ別のメッセージで送信する（[ショートカット](1)）"
 
 #: docs/csharp/operations.md
 msgid "Any request, with a `Call` (asynchronous indicator, vendor fields, per-request settings)"
-msgstr ""
+msgstr "`Call` を使う任意のリクエスト（非同期の指定、ベンダーのフィールド、リクエストごとの設定）"
 
 #: docs/csharp/operations.md
 msgid "`client.Send(request, call)` / `pool.SendAsync(request, call)` ([a call](1))"
-msgstr ""
+msgstr "`client.Send(request, call)` / `pool.SendAsync(request, call)`（[呼び出し](1)）"
 
 #: docs/csharp/operations.md
 msgid "A response the library does not decode into a typed response"
-msgstr ""
+msgstr "ライブラリが、型付きのレスポンスにデコードしないレスポンス"
 
 #: docs/csharp/operations.md
 msgid "`client.SendRaw(request)` or `SendRaw(request, call)`, and `pool.SendRawAsync(...)` ([requests](1))"
-msgstr ""
+msgstr "`client.SendRaw(request)` または `SendRaw(request, call)`、および `pool.SendRawAsync(...)`（[リクエスト](1)）"
 
 #: docs/csharp/operations.md
 msgid "`client.SendOperation(number, fields)`, `pool.SendOperationAsync(...)` ([requests](1))"
-msgstr ""
+msgstr "`client.SendOperation(number, fields)`、`pool.SendOperationAsync(...)`（[リクエスト](1)）"
 
 #: docs/csharp/operations.md
 msgid "`client.Exchange(message)`, `pool.ExchangeAsync(...)` ([requests](1))"
-msgstr ""
+msgstr "`client.Exchange(message)`、`pool.ExchangeAsync(...)`（[リクエスト](1)）"
 
 #: docs/csharp/operations.md
 msgid "A check or preview without sending"
-msgstr ""
+msgstr "送信しない検査またはプレビュー"
 
 #: docs/csharp/operations.md
 msgid "`client.ValidateRequest(request)`, `client.PreviewRequest(request)` ([diagnostics](1))"
@@ -6791,7 +6791,7 @@ msgstr "Create（C#）"
 
 #: docs/csharp/operations/create.md
 msgid "Part of the [C# guide](1): [every operation](2)."
-msgstr ""
+msgstr "[C# ガイド](1)の一部です: [すべての操作](2)。"
 
 #: docs/csharp/operations/create-key-pair.md
 msgid "Create Key Pair (C#)"
@@ -6807,7 +6807,7 @@ msgstr "プログラムがすでに `material` に持っている AES-256 の鍵
 
 #: docs/csharp/operations/register.md
 msgid "The program still has its copy of the key. Overwrite the array with zeros when it is no longer needed ([secrets](1))."
-msgstr ""
+msgstr "プログラムには、まだ鍵のコピーがあります。必要がなくなったら、配列を上書きしてください（[シークレット](1)）。"
 
 #: docs/csharp/operations/import.md
 msgid "Import (C#)"
@@ -6815,7 +6815,7 @@ msgstr "Import（C#）"
 
 #: docs/csharp/operations/import.md
 msgid "The key passes through the program in the clear. To avoid it, ask for it [wrapped](1)."
-msgstr ""
+msgstr "鍵は、平文でプログラムを通ります。これを避けるには、[ラップした](1)ものを求めてください。"
 
 #: docs/csharp/operations/derive-key.md
 msgid "Derive Key (C#)"
@@ -7207,7 +7207,7 @@ msgstr "Get Constraints（C#）"
 
 #: docs/csharp/operations/get-constraints.md
 msgid "Checks a key before creating it. The program can then say what is wrong in its own words, and not only that the server refused the request. The answer is the problem an AES key of that length has, or null if it has none."
-msgstr ""
+msgstr "作成する前に鍵を検査します。プログラムは、サーバーがリクエストを拒否したことだけでなく、何が問題かを自身の言葉で示せます。戻り値は、その長さの AES の鍵にある問題で、なければ null です。"
 
 #: docs/csharp/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `Tag.Constraints`."
@@ -7243,15 +7243,15 @@ msgstr "Poll（C#）"
 
 #: docs/csharp/operations/poll.md
 msgid "Creates a key asynchronously and asks for the result until it is there. *Operation Pending* is an exception of the kind `ErrorKind.Pending`, and it is not a failure."
-msgstr ""
+msgstr "鍵を非同期で作成し、結果が得られるまで問い合わせます。*Operation Pending* は、種類が `ErrorKind.Pending` の例外ですが、失敗ではありません。"
 
 #: docs/csharp/operations/poll.md
 msgid "`FromPoll`, which every response has, reads the answer as that of the operation polled. `done.Fields` has the same, as items."
-msgstr ""
+msgstr "すべてのレスポンスにある `FromPoll` は、レスポンスを、ポーリングした操作のものとして読み取ります。`done.Fields` には、同じものがアイテムとしてあります。"
 
 #: docs/csharp/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.Version`, or `pool.Version` of an asynchronous pool. The fields of a vendor that came with it are in the response (`Extensions`)."
-msgstr ""
+msgstr "*Poll* のレスポンスは、どのバージョンで書かれているかを示さないので、プログラムが指定します。接続のバージョンである `client.Version`、または非同期プールの `pool.Version` です。付随していたベンダーのフィールドは、レスポンスにあります（`Extensions`）。"
 
 #: docs/csharp/operations/cancel.md
 msgid "Cancel (C#)"
@@ -7259,7 +7259,7 @@ msgstr "Cancel（C#）"
 
 #: docs/csharp/operations/cancel.md
 msgid "Asks the server to stop a request it has not finished. `correlation` is the *Asynchronous Correlation Value* the program got with the `ErrorKind.Pending` exception."
-msgstr ""
+msgstr "まだ終わっていないリクエストを止めるよう、サーバーに依頼します。`correlation` は、プログラムが `ErrorKind.Pending` の例外とともに受け取った *Asynchronous Correlation Value* です。"
 
 #: docs/csharp/operations/process.md
 msgid "Process (C#)"
@@ -7299,11 +7299,11 @@ msgstr "サーバーが送る Put（C#）"
 
 #: docs/csharp/operations/server/put.md
 msgid "A handler that keeps the keys the server sends, in a dictionary of the program. When the callback returns, the server is told that the client has the object; nothing has to be written in the answer."
-msgstr ""
+msgstr "サーバーが送る鍵を、プログラムの辞書に保管するハンドラーです。コールバックが戻ると、クライアントがオブジェクトを持っていることがサーバーに伝わります。レスポンスに書くものはありません。"
 
 #: docs/csharp/operations/server/put.md
 msgid "Give the handler to a [listener](1) or to [`client.Serve`](2). Its callbacks may run on several threads: use a thread-safe collection such as `ConcurrentDictionary`."
-msgstr ""
+msgstr "ハンドラーを、[リスナー](1)または [`client.Serve`](2) に渡してください。そのコールバックは複数のスレッドで動作することがあるので、`ConcurrentDictionary` のような、スレッドセーフなコレクションを使ってください。"
 
 #: docs/csharp/operations/server/notify.md
 msgid "Notify, sent by the server (C#)"
@@ -7311,7 +7311,7 @@ msgstr "サーバーが送る Notify（C#）"
 
 #: docs/csharp/operations/server/notify.md
 msgid "`printing` goes to a [listener](1) or to [`client.Serve`](2)."
-msgstr ""
+msgstr "`printing` は、[リスナー](1)または [`client.Serve`](2) に渡します。"
 
 #: docs/csharp/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag.AttributeReference`."
@@ -7323,15 +7323,15 @@ msgstr "サーバーが送る Query（C#）"
 
 #: docs/csharp/operations/server/query.md
 msgid "There is nothing to write. A handler without `OnQuery` answers with the operations the library accepts from a server and the object types of the KMIP version."
-msgstr ""
+msgstr "書くものはありません。`OnQuery` のないハンドラーは、ライブラリがサーバーから受け付ける操作と、その KMIP バージョンのオブジェクトの種類を応答します。"
 
 #: docs/csharp/operations/server/query.md
 msgid "The client says who it is, and says only what it does: this one takes new keys but has no use for a *Notify*. `OnQuery` gets the answer of the library and returns the one to send."
-msgstr ""
+msgstr "クライアントは、自身が誰であるかを示し、行うことだけを示します。このクライアントは新しい鍵を受け取りますが、*Notify* は使いません。`OnQuery` は、ライブラリのレスポンスを受け取り、送信するものを返します。"
 
 #: docs/csharp/operations/server/query.md
 msgid "Each `With...` method returns a copy of the answer with one field changed."
-msgstr ""
+msgstr "それぞれの `With...` メソッドは、1 つのフィールドを変更した、レスポンスのコピーを返します。"
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C#)"
@@ -7339,15 +7339,15 @@ msgstr "サーバーが送る Discover Versions（C#）"
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no callback."
-msgstr ""
+msgstr "書くものはありません。コールバックを 1 つも設定していないものも含めて、すべてのハンドラーが応答します。"
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "Shows what the library answers, without a server: the program plays its part. This is useful in a test. `Client.Over` sends each request through an `ITransport`, and the transport passes it to the handler."
-msgstr ""
+msgstr "サーバーなしで、ライブラリが何を応答するかを示します。サーバーの役は、プログラムが演じます。テストに役立ちます。`Client.Over` が各リクエストを `ITransport` を通して送り、トランスポートがそれをハンドラーに渡します。"
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "The version the server uses in its messages is passed to `OnMessage` (for every message) and as the second argument of `OnQuery`."
-msgstr ""
+msgstr "サーバーがメッセージで使うバージョンは、`OnMessage` に（すべてのメッセージについて）、また `OnQuery` の 2 番目の引数として渡されます。"
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C#)"
@@ -7355,43 +7355,43 @@ msgstr "サーバーが送る Set Endpoint Role（C#）"
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `Serve` returns then, and the same client sends requests again."
-msgstr ""
+msgstr "サーバーがクライアントのリクエストに応答し、その後、役割を入れ替え、最後にサーバーが役割を元に戻します。そのとき `Serve` が戻り、同じクライアントが再びリクエストを送信します。"
 
 #: docs/cpp/operations.md
 msgid "Part of the [C++ guide](1). KMIP has an operation for each thing a client asks of a server. Each one has a page here, with a basic and an advanced example, its fields and what can go wrong."
-msgstr ""
+msgstr "[C++ ガイド](1)の一部です。KMIP には、クライアントがサーバーに依頼することのそれぞれに操作があります。ここには操作ごとのページがあり、基本のサンプルと高度なサンプル、フィールド、起こりうる問題を示しています。"
 
 #: docs/cpp/operations.md
 msgid "Every operation is a method of `kmipkit::Client` that takes its request struct and returns its response struct: *Create* is `client.create(req)`, which returns a `CreateResponse`. The ones programs use most also have a [shortcut](1) ending in `.send()`:"
-msgstr ""
+msgstr "すべての操作は、リクエストの構造体を受け取り、レスポンスの構造体を返す `kmipkit::Client` のメソッドです。*Create* は `client.create(req)` で、`CreateResponse` を返します。プログラムが最もよく使うものには、`.send()` で終わる[ショートカット](1)もあります。"
 
 #: docs/cpp/operations.md
 msgid "Both throw `kmipkit::Error` on failure ([errors](1)). `AsyncPool` has the same methods, each returning `std::future<Response>` ([concurrency](2))."
-msgstr ""
+msgstr "失敗すると、どちらも `kmipkit::Error` をスローします（[エラー](1)）。`AsyncPool` にも同じメソッドがあり、それぞれ `std::future<Response>` を返します（[並行処理](2)）。"
 
 #: docs/cpp/operations.md
 msgid "In the tables, *KMIP* lists the protocol versions that define the operation. An operation not present in the negotiated version throws `InvalidRequestError` with `is_not_in_version() == true` before anything is sent ([versioning.md](1)). An operation the server does not implement throws `ServerError` with reason *Operation Not Supported*."
-msgstr ""
+msgstr "表の *KMIP* は、その操作を定義しているプロトコルのバージョンです。合意したバージョンにない操作は、何かを送信する前に、`is_not_in_version() == true` の `InvalidRequestError` をスローします（[versioning.md](1)）。サーバーが実装していない操作は、理由が *Operation Not Supported* の `ServerError` をスローします。"
 
 #: docs/cpp/operations.md
 msgid "Two calls take what the program wrote itself: `client.send_operation(number, fields)`, [a payload](1) for an operation of KMIP or of a vendor, and `client.exchange(message)`, [a whole message already encoded](2)."
-msgstr ""
+msgstr "2 つの呼び出しは、プログラムが自分で書いたものを受け取ります: KMIP またはベンダーの操作のための[ペイロード](1)を受け取る `client.send_operation(number, fields)` と、[エンコード済みのメッセージ全体](2)を受け取る `client.exchange(message)`。"
 
 #: docs/cpp/operations.md
 msgid "Notes on naming"
-msgstr ""
+msgstr "名前についての注記"
 
 #: docs/cpp/operations.md
 msgid "Three KMIP operation names cannot be the name of a method in C++, or are better not: `register` and `export` are keywords, and `import` has a meaning of its own since C++20. They are named:"
-msgstr ""
+msgstr "KMIP の 3 つの操作の名前は、C++ のメソッドの名前にできないか、しないほうがよいものです。`register` と `export` は予約語で、`import` は C++20 以降、独自の意味を持ちます。名前は次のとおりです。"
 
 #: docs/cpp/operations.md
 msgid "On `Client` and `AsyncPool`"
-msgstr ""
+msgstr "`Client` と `AsyncPool` で"
 
 #: docs/cpp/operations.md
 msgid "On `Batch`"
-msgstr ""
+msgstr "`Batch` で"
 
 #: docs/cpp/operations/create.md
 msgid "Create (C++)"
@@ -7399,15 +7399,15 @@ msgstr "Create（C++）"
 
 #: docs/cpp/operations/create.md
 msgid "Part of the [C++ guide](1): [every operation](2)."
-msgstr ""
+msgstr "[C++ ガイド](1)の一部です: [すべての操作](2)。"
 
 #: docs/cpp/operations/create.md
 msgid "Create a 256-bit AES symmetric key using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、256 ビットの AES の共通鍵を作成します。"
 
 #: docs/cpp/operations/create.md
 msgid "Create an AES-256 key via `CreateRequest` with explicit protection storage masks and non-extractable flag:"
-msgstr ""
+msgstr "`CreateRequest` を使い、ストレージの保護マスクを明示し、抽出可能でない AES-256 の鍵を作成します。"
 
 #: docs/cpp/operations/create-key-pair.md
 msgid "Create Key Pair (C++)"
@@ -7415,11 +7415,11 @@ msgstr "Create Key Pair（C++）"
 
 #: docs/cpp/operations/create-key-pair.md
 msgid "Generate an RSA-2048 key pair using the shortcut. Each key gets a name of its own: in KMIP a name is of one object only."
-msgstr ""
+msgstr "ショートカットを使って、RSA-2048 の鍵ペアを生成します。KMIP の名前は 1 つのオブジェクトだけのものなので、それぞれの鍵に専用の名前を付けます。"
 
 #: docs/cpp/operations/create-key-pair.md
 msgid "Generate an ECDSA P-256 key pair with distinct private and public attributes using `CreateKeyPairRequest`:"
-msgstr ""
+msgstr "`CreateKeyPairRequest` を使い、秘密鍵と公開鍵に別々の属性を指定して、ECDSA P-256 の鍵ペアを生成します。"
 
 #: docs/cpp/operations/register.md
 msgid "Register (C++)"
@@ -7427,11 +7427,11 @@ msgstr "Register（C++）"
 
 #: docs/cpp/operations/register.md
 msgid "Register an existing 256-bit AES key using the shortcut (the method is `register_object`: `register` is a keyword of C++):"
-msgstr ""
+msgstr "ショートカットを使って、既存の 256 ビットの AES の鍵を登録します（`register` は C++ の予約語なので、メソッドは `register_object` です）。"
 
 #: docs/cpp/operations/register.md
 msgid "Register an X.509 certificate with `RegisterRequest` and explicit protection storage masks:"
-msgstr ""
+msgstr "`RegisterRequest` を使い、ストレージの保護マスクを明示して、X.509 証明書を登録します。"
 
 #: docs/cpp/operations/import.md
 msgid "Import (C++)"
@@ -7439,15 +7439,15 @@ msgstr "Import（C++）"
 
 #: docs/cpp/operations/import.md
 msgid "Import an exported object with its identifier and attributes (the method is `import_object`: `import` has a meaning of its own in C++):"
-msgstr ""
+msgstr "エクスポートしたオブジェクトを、識別子と属性とともにインポートします（`import` は C++ で独自の意味を持つので、メソッドは `import_object` です）。"
 
 #: docs/cpp/operations/import.md
 msgid "Copy an object from one server to another, with a client of each. If the other has an object with that identifier, the call fails: with `replace_existing = true` it would be replaced, and lost."
-msgstr ""
+msgstr "それぞれのクライアントを使って、オブジェクトをサーバーから別のサーバーにコピーします。その識別子のオブジェクトが別のサーバーにあれば、呼び出しは失敗します。`replace_existing = true` を指定すると、置き換えられ、失われます。"
 
 #: docs/cpp/operations/import.md
 msgid "*Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first. Values of `KeyWrapType`."
-msgstr ""
+msgstr "*Key Wrap Type*: 鍵がラップされている場合に、サーバーがそのまま保管するか、先にアンラップするか。値は `KeyWrapType` のものです。"
 
 #: docs/cpp/operations/derive-key.md
 msgid "Derive Key (C++)"
@@ -7455,11 +7455,11 @@ msgstr "Derive Key（C++）"
 
 #: docs/cpp/operations/derive-key.md
 msgid "Derive a 256-bit AES key with PBKDF2 from a key or a secret that the server has, which must have the usage *Derive Key*:"
-msgstr ""
+msgstr "サーバーにある、用途が *Derive Key* でなければならない鍵またはシークレットから、PBKDF2 で 256 ビットの AES の鍵を導出します。"
 
 #: docs/cpp/operations/derive-key.md
 msgid "Derive a key with HMAC-SHA256 specifying cryptographic parameters and usage mask on the derived key:"
-msgstr ""
+msgstr "暗号パラメーターと、導出する鍵の用途マスクを指定して、HMAC-SHA256 で鍵を導出します。"
 
 #: docs/cpp/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag::DerivationParameters`."
@@ -7471,11 +7471,11 @@ msgstr "Create Split Key（C++）"
 
 #: docs/cpp/operations/create-split-key.md
 msgid "Generate a 256-bit AES key split into 5 shares with a threshold of 3:"
-msgstr ""
+msgstr "256 ビットの AES の鍵を生成し、しきい値 3 で 5 つのシェアに分割します。"
 
 #: docs/cpp/operations/create-split-key.md
 msgid "Split an existing key into 3 shares (threshold 2) with explicit storage protection masks. With XOR, every share is needed; a threshold below the number of shares needs polynomial sharing:"
-msgstr ""
+msgstr "既存の鍵を、ストレージの保護マスクを明示して、3 つのシェア（しきい値 2）に分割します。XOR ではすべてのシェアが必要です。しきい値をシェアの数より小さくするには、多項式による分割が必要です。"
 
 #: docs/cpp/operations/join-split-key.md
 msgid "Join Split Key (C++)"
@@ -7483,15 +7483,15 @@ msgstr "Join Split Key（C++）"
 
 #: docs/cpp/operations/join-split-key.md
 msgid "Reconstruct a symmetric key from threshold shares stored on the server:"
-msgstr ""
+msgstr "サーバーに保管された、しきい値の数のシェアから、共通鍵を復元します。"
 
 #: docs/cpp/operations/join-split-key.md
 msgid "Reconstruct a split key with new attributes and hardware protection masks:"
-msgstr ""
+msgstr "新しい属性とハードウェアの保護マスクを指定して、分割鍵を復元します。"
 
 #: docs/cpp/operations/join-split-key.md
 msgid "*Secret Data Type*, when the parts form secret data. Values of `SecretDataType`."
-msgstr ""
+msgstr "シェアがシークレットデータになる場合の *Secret Data Type*。値は `SecretDataType` のものです。"
 
 #: docs/cpp/operations/get.md
 msgid "Get (C++)"
@@ -7499,23 +7499,23 @@ msgstr "Get（C++）"
 
 #: docs/cpp/operations/get.md
 msgid "Retrieve an object from the server using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、サーバーからオブジェクトを取得します。"
 
 #: docs/cpp/operations/get.md
 msgid "Retrieve a private key in PKCS#8, wrapped under a Key Encryption Key, using `GetRequest`:"
-msgstr ""
+msgstr "`GetRequest` を使い、鍵暗号化鍵でラップされた、PKCS#8 の秘密鍵を取得します。"
 
 #: docs/cpp/operations/get.md
 msgid "*Key Format Type*: the format to return the key in. Values of `KeyFormatType`."
-msgstr ""
+msgstr "*Key Format Type*: 鍵を返す形式。値は `KeyFormatType` のものです。"
 
 #: docs/cpp/operations/get.md
 msgid "*Key Wrap Type*: whether to return a wrapped key as it was registered or unwrapped. Values of `KeyWrapType`."
-msgstr ""
+msgstr "*Key Wrap Type*: ラップされた鍵を、登録されたとおりに返すか、アンラップして返すか。値は `KeyWrapType` のものです。"
 
 #: docs/cpp/operations/get.md
 msgid "*Key Compression Type*, for elliptic curve public keys. Values of `KeyCompressionType`."
-msgstr ""
+msgstr "楕円曲線の公開鍵のための *Key Compression Type*。値は `KeyCompressionType` のものです。"
 
 #: docs/cpp/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag::KeyWrappingSpecification`."
@@ -7527,11 +7527,11 @@ msgstr "Export（C++）"
 
 #: docs/cpp/operations/export.md
 msgid "Export an object together with all of its attributes (the method is `export_object`: `export` is a keyword of C++):"
-msgstr ""
+msgstr "オブジェクトを、すべての属性とともにエクスポートします（`export` は C++ の予約語なので、メソッドは `export_object` です）。"
 
 #: docs/cpp/operations/export.md
 msgid "Export a key wrapped under a Key Encryption Key (KEK) so key material never travels in the clear:"
-msgstr ""
+msgstr "鍵マテリアルが決して平文で送られないように、鍵暗号化鍵（KEK）でラップした鍵をエクスポートします。"
 
 #: docs/cpp/operations/locate.md
 msgid "Locate (C++)"
@@ -7539,15 +7539,15 @@ msgstr "Locate（C++）"
 
 #: docs/cpp/operations/locate.md
 msgid "Find objects by name using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、名前でオブジェクトを見つけます。"
 
 #: docs/cpp/operations/locate.md
 msgid "Paginate through all online active AES-256 keys using `LocateRequest`:"
-msgstr ""
+msgstr "`LocateRequest` を使い、オンラインでアクティブなすべての AES-256 の鍵を、ページごとにたどります。"
 
 #: docs/cpp/operations/locate.md
 msgid "*Object Group Member*: which members of an object group to return. KMIP 2.x. Values of `ObjectGroupMember`."
-msgstr ""
+msgstr "*Object Group Member*: オブジェクトグループのどのメンバーを返すか。KMIP 2.x。値は `ObjectGroupMember` のものです。"
 
 #: docs/cpp/operations/check.md
 msgid "Check (C++)"
@@ -7555,11 +7555,11 @@ msgstr "Check（C++）"
 
 #: docs/cpp/operations/check.md
 msgid "Check whether a key permits encryption and decryption without performing an operation:"
-msgstr ""
+msgstr "操作を実行せずに、鍵が暗号化と復号を許可しているかどうかを検査します。"
 
 #: docs/cpp/operations/check.md
 msgid "Verify usage mask, remaining usage count, and lease time together, and inspect which constraints failed:"
-msgstr ""
+msgstr "用途マスク、残りの使用回数、リース時間をまとめて検査し、どの制約を満たさなかったかを調べます。"
 
 #: docs/cpp/operations/activate.md
 msgid "Activate (C++)"
@@ -7567,11 +7567,11 @@ msgstr "Activate（C++）"
 
 #: docs/cpp/operations/activate.md
 msgid "Move a newly created key from Pre-Active to Active using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、新しく作成した鍵を Pre-Active から Active に移します。"
 
 #: docs/cpp/operations/activate.md
 msgid "Activate a key in the same round trip as *Create* by chaining it inside a `Batch` with the ID placeholder:"
-msgstr ""
+msgstr "ID プレースホルダーを使って `Batch` の中でつなげ、*Create* と同じ往復で鍵をアクティブ化します。"
 
 #: docs/cpp/operations/revoke.md
 msgid "Revoke (C++)"
@@ -7579,11 +7579,11 @@ msgstr "Revoke（C++）"
 
 #: docs/cpp/operations/revoke.md
 msgid "Revoke an active key with *Cessation of Operation* using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、アクティブな鍵を *Cessation of Operation* で失効させます。"
 
 #: docs/cpp/operations/revoke.md
 msgid "Revoke a compromised key with an explicit compromise occurrence timestamp via `RevokeRequest`:"
-msgstr ""
+msgstr "`RevokeRequest` を使い、危殆化した日時を明示して、危殆化した鍵を失効させます。"
 
 #: docs/cpp/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag::RevocationReason`."
@@ -7595,11 +7595,11 @@ msgstr "Deactivate（C++）"
 
 #: docs/cpp/operations/deactivate.md
 msgid "Deactivate a key on a KMIP 3.0 server without marking it compromised:"
-msgstr ""
+msgstr "KMIP 3.0 のサーバーで、危殆化したものとせずに、鍵を非アクティブ化します。"
 
 #: docs/cpp/operations/deactivate.md
 msgid "Deactivate a key with an explicit reason and effective timestamp:"
-msgstr ""
+msgstr "理由と有効になる日時を明示して、鍵を非アクティブ化します。"
 
 #: docs/cpp/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag::DeactivationReason`."
@@ -7611,11 +7611,11 @@ msgstr "Destroy（C++）"
 
 #: docs/cpp/operations/destroy.md
 msgid "Destroy the key material of a key that is *Pre-Active* or *Deactivated* using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、*Pre-Active* または *Deactivated* の鍵の鍵マテリアルを破棄します。"
 
 #: docs/cpp/operations/destroy.md
 msgid "Safely retire an object regardless of its current state (revokes if active, or deactivates in KMIP 3.0 when the reason is not a compromise, then destroys):"
-msgstr ""
+msgstr "現在の状態にかかわらず、オブジェクトを安全に廃止します（アクティブなら失効させ、KMIP 3.0 で理由が危殆化でない場合は非アクティブ化し、その後で破棄します）。"
 
 #: docs/cpp/operations/obliterate.md
 msgid "Obliterate (C++)"
@@ -7623,11 +7623,11 @@ msgstr "Obliterate（C++）"
 
 #: docs/cpp/operations/obliterate.md
 msgid "Permanently remove a destroyed object and all of its metadata on a KMIP 3.0 server:"
-msgstr ""
+msgstr "KMIP 3.0 のサーバーで、破棄したオブジェクトとそのすべてのメタデータを、永久に取り除きます。"
 
 #: docs/cpp/operations/obliterate.md
 msgid "Destroy a key and then obliterate its record. On a connection whose KMIP version has no *Obliterate* (2.0 and 2.1) nothing is sent, and the destroyed object stays:"
-msgstr ""
+msgstr "鍵を破棄し、その後で記録を完全に取り除きます。KMIP バージョンに *Obliterate* がない接続（2.0 と 2.1）では、何も送信されず、破棄されたオブジェクトが残ります。"
 
 #: docs/cpp/operations/archive.md
 msgid "Archive (C++)"
@@ -7635,11 +7635,11 @@ msgstr "Archive（C++）"
 
 #: docs/cpp/operations/archive.md
 msgid "Tell the server that it may archive an object. When, and where to, the server decides:"
-msgstr ""
+msgstr "オブジェクトをアーカイブしてもよいことを、サーバーに伝えます。いつ、どこにアーカイブするかは、サーバーが決めます。"
 
 #: docs/cpp/operations/archive.md
 msgid "Archive an object asynchronously and inspect whether the server queued it:"
-msgstr ""
+msgstr "オブジェクトを非同期でアーカイブし、サーバーがそれをキューに入れたかどうかを調べます。"
 
 #: docs/cpp/operations/recover.md
 msgid "Recover (C++)"
@@ -7647,11 +7647,11 @@ msgstr "Recover（C++）"
 
 #: docs/cpp/operations/recover.md
 msgid "Bring an archived object back to on-line storage:"
-msgstr ""
+msgstr "アーカイブされたオブジェクトを、オンラインのストレージに戻します。"
 
 #: docs/cpp/operations/recover.md
 msgid "Recover an archived object asynchronously and poll if the restore is deferred:"
-msgstr ""
+msgstr "アーカイブされたオブジェクトを非同期で元に戻し、復元が後になる場合はポーリングします。"
 
 #: docs/cpp/operations/re-key.md
 msgid "Re-key (C++)"
@@ -7659,11 +7659,11 @@ msgstr "Re-key（C++）"
 
 #: docs/cpp/operations/re-key.md
 msgid "Rotate a symmetric key using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、共通鍵をローテーションします。"
 
 #: docs/cpp/operations/re-key.md
 msgid "Rotate a symmetric key with a 1-hour activation offset and one more name using `ReKeyRequest`. The new key takes the names of the old one, which is left without them (KMIP 2.1 §6.1.46):"
-msgstr ""
+msgstr "`ReKeyRequest` を使い、アクティブ化を 1 時間遅らせ、名前をもう 1 つ付けて、共通鍵をローテーションします。新しい鍵は古い鍵の名前を引き継ぎ、古い鍵には名前がなくなります（KMIP 2.1 §6.1.46）。"
 
 #: docs/cpp/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (C++)"
@@ -7671,11 +7671,11 @@ msgstr "Re-key Key Pair（C++）"
 
 #: docs/cpp/operations/re-key-key-pair.md
 msgid "Rotate an asymmetric key pair using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、非対称の鍵ペアをローテーションします。"
 
 #: docs/cpp/operations/re-key-key-pair.md
 msgid "Rotate an asymmetric key pair with a delayed activation offset and one more name for each key. The new keys take the names of the old ones, which are left without them (KMIP 2.1 §6.1.47):"
-msgstr ""
+msgstr "アクティブ化を遅らせ、それぞれの鍵に名前をもう 1 つ付けて、非対称の鍵ペアをローテーションします。新しい鍵は古い鍵の名前を引き継ぎ、古い鍵には名前がなくなります（KMIP 2.1 §6.1.47）。"
 
 #: docs/cpp/operations/obtain-lease.md
 msgid "Obtain Lease (C++)"
@@ -7683,11 +7683,11 @@ msgstr "Obtain Lease（C++）"
 
 #: docs/cpp/operations/obtain-lease.md
 msgid "Ask the server how long a locally cached copy of a key may be used:"
-msgstr ""
+msgstr "手元にキャッシュした鍵のコピーをどれだけの時間使ってよいかを、サーバーに問い合わせます。"
 
 #: docs/cpp/operations/obtain-lease.md
 msgid "Combine *Obtain Lease* and *Get* in a single `Batch` to fetch a key together with its lease window:"
-msgstr ""
+msgstr "*Obtain Lease* と *Get* を 1 つの `Batch` にまとめ、鍵を、そのリースの期間とともに取得します。"
 
 #: docs/cpp/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (C++)"
@@ -7695,11 +7695,11 @@ msgstr "Get Usage Allocation（C++）"
 
 #: docs/cpp/operations/get-usage-allocation.md
 msgid "Reserve 1,000 units of a key's *Usage Limits*: bytes or objects, as its *Usage Limits Unit* says:"
-msgstr ""
+msgstr "鍵の *Usage Limits* を 1,000 単位予約します。バイトかオブジェクトかは、その *Usage Limits Unit* が示します。"
 
 #: docs/cpp/operations/get-usage-allocation.md
 msgid "Check whether the requested allocation is available before claiming it:"
-msgstr ""
+msgstr "求める割り当てが残っているかどうかを、予約する前に検査します。"
 
 #: docs/cpp/operations/get-attributes.md
 msgid "Get Attributes (C++)"
@@ -7707,11 +7707,11 @@ msgstr "Get Attributes（C++）"
 
 #: docs/cpp/operations/get-attributes.md
 msgid "Read all attributes of an object using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、オブジェクトのすべての属性を読み取ります。"
 
 #: docs/cpp/operations/get-attributes.md
 msgid "Request only specific attributes (*State* and *Cryptographic Length*) and preserve any unreadable server attributes:"
-msgstr ""
+msgstr "特定の属性（*State* と *Cryptographic Length*）だけを求め、サーバーの読み取れない属性を保持します。"
 
 #: docs/cpp/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `Tag::AttributeReference`."
@@ -7723,11 +7723,11 @@ msgstr "Get Attribute List（C++）"
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "List which attribute references exist on an object without fetching their values:"
-msgstr ""
+msgstr "オブジェクトにどの属性の参照があるかを、値を取得せずに列挙します。"
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "Use the attribute list returned by *Get Attribute List* to fetch a filtered subset with *Get Attributes*:"
-msgstr ""
+msgstr "*Get Attribute List* が返した属性のリストを使い、絞り込んだ一部を *Get Attributes* で取得します。"
 
 #: docs/cpp/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `Tag::AttributeReference`."
@@ -7739,11 +7739,11 @@ msgstr "Add Attribute（C++）"
 
 #: docs/cpp/operations/add-attribute.md
 msgid "Add a comment attribute to an existing object with the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、既存のオブジェクトにコメントの属性を追加します。"
 
 #: docs/cpp/operations/add-attribute.md
 msgid "Add a *Link* attribute connecting two objects using `AddAttributeRequest` and `Structures::link`:"
-msgstr ""
+msgstr "`AddAttributeRequest` と `Structures::link` を使い、2 つのオブジェクトを結ぶ *Link* 属性を追加します。"
 
 #: docs/cpp/operations/set-attribute.md
 msgid "Set Attribute (C++)"
@@ -7751,11 +7751,11 @@ msgstr "Set Attribute（C++）"
 
 #: docs/cpp/operations/set-attribute.md
 msgid "Set a single-valued attribute on an object using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、オブジェクトに、値が 1 つだけの属性を設定します。"
 
 #: docs/cpp/operations/set-attribute.md
 msgid "Say with `SetAttributeRequest` that the server may no longer give the key out (*Extractable*):"
-msgstr ""
+msgstr "サーバーが鍵をもう外に渡してはならないことを（*Extractable*）、`SetAttributeRequest` で示します。"
 
 #: docs/cpp/operations/modify-attribute.md
 msgid "Modify Attribute (C++)"
@@ -7763,11 +7763,11 @@ msgstr "Modify Attribute（C++）"
 
 #: docs/cpp/operations/modify-attribute.md
 msgid "Replace a comment attribute value using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、コメントの属性の値を置き換えます。"
 
 #: docs/cpp/operations/modify-attribute.md
 msgid "Replace one value with another by supplying both `current_attribute` and `new_attribute`, which an attribute with several values needs:"
-msgstr ""
+msgstr "`current_attribute` と `new_attribute` の両方を指定して、1 つの値を別の値に置き換えます。複数の値を持つ属性では、これが必要です。"
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "Delete Attribute (C++)"
@@ -7775,11 +7775,11 @@ msgstr "Delete Attribute（C++）"
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "Remove an attribute from an object by tag using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、オブジェクトから、タグで指定した属性を削除します。"
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "Remove one value of an attribute, the one given in `current_attribute` of `DeleteAttributeRequest`, which an attribute with several values needs:"
-msgstr ""
+msgstr "`DeleteAttributeRequest` の `current_attribute` で指定した、属性の 1 つの値を削除します。複数の値を持つ属性では、これが必要です。"
 
 #: docs/cpp/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `Tag::AttributeReference`."
@@ -7791,15 +7791,15 @@ msgstr "Adjust Attribute（C++）"
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "Make the *Protection Period* of a key one day longer, without reading it first:"
-msgstr ""
+msgstr "先に読み取ることなく、鍵の *Protection Period* を 1 日長くします。"
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "Make it 30 days shorter, with an option of the call, and read what is left, which the answer does not have:"
-msgstr ""
+msgstr "呼び出しのオプションを使って 30 日短くし、レスポンスにはない残りを読み取ります。"
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "The type of the amount is that of the attribute: `Item::interval`, `Item::integer` or `Item::long_integer`. Without it the change is of 1. A Boolean attribute takes `AdjustmentType::Negate` and no amount."
-msgstr ""
+msgstr "量の型は、属性の型と同じです: `Item::interval`、`Item::integer`、`Item::long_integer`。指定しなければ、変化の量は 1 です。Boolean の属性には `AdjustmentType::Negate` を使い、量は指定しません。"
 
 #: docs/cpp/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `Tag::AttributeReference`."
@@ -7815,11 +7815,11 @@ msgstr "Encrypt（C++）"
 
 #: docs/cpp/operations/encrypt.md
 msgid "Encrypt plaintext with AES-GCM using the shortcut. The server makes the IV:"
-msgstr ""
+msgstr "ショートカットを使って、平文を AES-GCM で暗号化します。IV はサーバーが作ります。"
 
 #: docs/cpp/operations/encrypt.md
 msgid "Encrypt with AES-GCM, additional authenticated data, and a random server-generated IV via `EncryptRequest`:"
-msgstr ""
+msgstr "`EncryptRequest` を使い、追加認証データと、サーバーがランダムに生成する IV を指定して、AES-GCM で暗号化します。"
 
 #: docs/cpp/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `Tag::CryptographicParameters`."
@@ -7831,11 +7831,11 @@ msgstr "Decrypt（C++）"
 
 #: docs/cpp/operations/decrypt.md
 msgid "Decrypt ciphertext with AES-GCM using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、暗号文を AES-GCM で復号します。"
 
 #: docs/cpp/operations/decrypt.md
 msgid "Decrypt multi-part data with additional authenticated data using `DecryptRequest`:"
-msgstr ""
+msgstr "`DecryptRequest` を使い、追加認証データを指定して、分割したデータを復号します。"
 
 #: docs/cpp/operations/sign.md
 msgid "Sign (C++)"
@@ -7843,11 +7843,11 @@ msgstr "Sign（C++）"
 
 #: docs/cpp/operations/sign.md
 msgid "Sign data with a private key using SHA-256 via the shortcut:"
-msgstr ""
+msgstr "ショートカットを使い、SHA-256 を使って、秘密鍵でデータに署名します。"
 
 #: docs/cpp/operations/sign.md
 msgid "Sign a pre-computed digest with RSA-PSS parameters using `SignRequest`:"
-msgstr ""
+msgstr "`SignRequest` を使い、RSA-PSS のパラメーターで、計算済みのダイジェストに署名します。"
 
 #: docs/cpp/operations/signature-verify.md
 msgid "Signature Verify (C++)"
@@ -7855,11 +7855,11 @@ msgstr "Signature Verify（C++）"
 
 #: docs/cpp/operations/signature-verify.md
 msgid "Verify a signature against a public key using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、署名を公開鍵で検証します。"
 
 #: docs/cpp/operations/signature-verify.md
 msgid "Verify an RSA-PSS signature over a pre-computed digest using `SignatureVerifyRequest`:"
-msgstr ""
+msgstr "`SignatureVerifyRequest` を使い、計算済みのダイジェストに対する RSA-PSS 署名を検証します。"
 
 #: docs/cpp/operations/mac.md
 msgid "MAC (C++)"
@@ -7867,11 +7867,11 @@ msgstr "MAC（C++）"
 
 #: docs/cpp/operations/mac.md
 msgid "Compute a message authentication code on the server using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、サーバーでメッセージ認証コードを計算します。"
 
 #: docs/cpp/operations/mac.md
 msgid "Compute a multi-part MAC across two chunks using `MACRequest`:"
-msgstr ""
+msgstr "`MACRequest` を使い、2 つに分割したデータの MAC を計算します。"
 
 #: docs/cpp/operations/mac-verify.md
 msgid "MAC Verify (C++)"
@@ -7879,11 +7879,11 @@ msgstr "MAC Verify（C++）"
 
 #: docs/cpp/operations/mac-verify.md
 msgid "Verify an HMAC tag on the server using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使って、サーバーで HMAC のタグを検証します。"
 
 #: docs/cpp/operations/mac-verify.md
 msgid "Verify a MAC with explicit HMAC-SHA256 cryptographic parameters using `MACVerifyRequest`:"
-msgstr ""
+msgstr "`MACVerifyRequest` を使い、HMAC-SHA256 の暗号パラメーターを明示して、MAC を検証します。"
 
 #: docs/cpp/operations/hash.md
 msgid "Hash (C++)"
@@ -7891,11 +7891,11 @@ msgstr "Hash（C++）"
 
 #: docs/cpp/operations/hash.md
 msgid "Compute a SHA-256 digest on the server:"
-msgstr ""
+msgstr "サーバーで SHA-256 のダイジェストを計算します。"
 
 #: docs/cpp/operations/hash.md
 msgid "Hash a stream in multiple chunks using `init_indicator`, `correlation_value`, and `final_indicator`:"
-msgstr ""
+msgstr "`init_indicator`、`correlation_value`、`final_indicator` を使い、ストリームを複数に分割してハッシュします。"
 
 #: docs/cpp/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `Tag::CryptographicParameters`."
@@ -7907,11 +7907,11 @@ msgstr "Encapsulate（C++）"
 
 #: docs/cpp/operations/encapsulate.md
 msgid "Encapsulate a fresh shared secret for a KEM public key on a KMIP 3.0 server:"
-msgstr ""
+msgstr "KMIP 3.0 のサーバーで、KEM の公開鍵に対して、新しい共有シークレットをカプセル化します。"
 
 #: docs/cpp/operations/encapsulate.md
 msgid "Encapsulate with ML-KEM parameters (the key decides the parameter set), and give the shared secret that the server keeps a name and the usage *Derive Key*:"
-msgstr ""
+msgstr "ML-KEM のパラメーターを指定してカプセル化し（パラメーターセットは鍵が決めます）、サーバーが保管する共有シークレットに、名前と用途 *Derive Key* を付けます。"
 
 #: docs/cpp/operations/decapsulate.md
 msgid "Decapsulate (C++)"
@@ -7919,11 +7919,11 @@ msgstr "Decapsulate（C++）"
 
 #: docs/cpp/operations/decapsulate.md
 msgid "Decapsulate a shared secret using a KEM private key on a KMIP 3.0 server:"
-msgstr ""
+msgstr "KMIP 3.0 のサーバーで、KEM の秘密鍵を使って、共有シークレットをデカプセル化します。"
 
 #: docs/cpp/operations/decapsulate.md
 msgid "Decapsulate with explicit ML-KEM parameters, and give the shared secret a name and the usage *Derive Key*, so that [Derive Key](1) can make a key from it:"
-msgstr ""
+msgstr "ML-KEM のパラメーターを明示してデカプセル化し、[Derive Key](1) がそこから鍵を作れるように、共有シークレットに名前と用途 *Derive Key* を付けます。"
 
 #: docs/cpp/operations/rng-retrieve.md
 msgid "RNG Retrieve (C++)"
@@ -7931,11 +7931,11 @@ msgstr "RNG Retrieve（C++）"
 
 #: docs/cpp/operations/rng-retrieve.md
 msgid "Request 32 cryptographically random bytes from the server's RNG:"
-msgstr ""
+msgstr "サーバーの RNG に、暗号学的にランダムな 32 バイトを求めます。"
 
 #: docs/cpp/operations/rng-retrieve.md
 msgid "Request random bytes asynchronously through `AsyncPool` and wipe the `Secret` buffer after use:"
-msgstr ""
+msgstr "`AsyncPool` を通して非同期でランダムなバイト列を求め、使用後に `Secret` のバッファーを消去します。"
 
 #: docs/cpp/operations/rng-seed.md
 msgid "RNG Seed (C++)"
@@ -7943,11 +7943,11 @@ msgstr "RNG Seed（C++）"
 
 #: docs/cpp/operations/rng-seed.md
 msgid "Contribute 32 bytes of external entropy to the server's random number generator:"
-msgstr ""
+msgstr "サーバーの乱数生成器に、外部の 32 バイトのエントロピーを追加します。"
 
 #: docs/cpp/operations/rng-seed.md
 msgid "Wipe the local seed buffer immediately after sending *RNG Seed*:"
-msgstr ""
+msgstr "*RNG Seed* を送信した直後に、手元のシードのバッファーを消去します。"
 
 #: docs/cpp/operations/certify.md
 msgid "Certify (C++)"
@@ -7955,15 +7955,15 @@ msgstr "Certify（C++）"
 
 #: docs/cpp/operations/certify.md
 msgid "Issue an X.509 certificate for a public key from a PKCS#10 CSR using the shortcut:"
-msgstr ""
+msgstr "ショートカットを使い、PKCS#10 の CSR から、公開鍵の X.509 証明書を発行します。"
 
 #: docs/cpp/operations/certify.md
 msgid "Certify a public key with explicit attributes and the subject as Cosmian KMS reads it (an attribute of its own) using `CertifyRequest`:"
-msgstr ""
+msgstr "`CertifyRequest` を使い、属性と、Cosmian KMS が読み取る形（独自の属性）のサブジェクトを明示して、公開鍵の証明書を発行します。"
 
 #: docs/cpp/operations/certify.md
 msgid "*Certificate Request Type*, if the request carries a certificate request. Values of `CertificateRequestType`."
-msgstr ""
+msgstr "リクエストが証明書リクエストを含む場合の、*Certificate Request Type*。値は `CertificateRequestType` のものです。"
 
 #: docs/cpp/operations/re-certify.md
 msgid "Re-certify (C++)"
@@ -7971,11 +7971,11 @@ msgstr "Re-certify（C++）"
 
 #: docs/cpp/operations/re-certify.md
 msgid "Renew an existing certificate with a new PKCS#10 CSR:"
-msgstr ""
+msgstr "新しい PKCS#10 の CSR で、既存の証明書を更新します。"
 
 #: docs/cpp/operations/re-certify.md
 msgid "Renew a certificate with an activation offset (1 hour) and one more name. The new certificate takes the names of the old one, which is left without them (KMIP 2.1 §6.1.45):"
-msgstr ""
+msgstr "アクティブ化を遅らせ（1 時間）、名前をもう 1 つ付けて、証明書を更新します。新しい証明書は古い証明書の名前を引き継ぎ、古い証明書には名前がなくなります（KMIP 2.1 §6.1.45）。"
 
 #: docs/cpp/operations/validate.md
 msgid "Validate (C++)"
@@ -7983,11 +7983,11 @@ msgstr "Validate（C++）"
 
 #: docs/cpp/operations/validate.md
 msgid "Validate a certificate stored on the server by its unique identifier:"
-msgstr ""
+msgstr "サーバーに保管された証明書を、一意の識別子を指定して検証します。"
 
 #: docs/cpp/operations/validate.md
 msgid "Validate an external X.509 certificate chain at a specific historical timestamp:"
-msgstr ""
+msgstr "外部の X.509 証明書チェーンを、過去の特定の日時で検証します。"
 
 #: docs/cpp/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `Tag::Certificate`."
@@ -7999,11 +7999,11 @@ msgstr "Re-Provision（C++）"
 
 #: docs/cpp/operations/re-provision.md
 msgid "Replace this client's authenticating certificate using a PKCS#10 CSR:"
-msgstr ""
+msgstr "PKCS#10 の CSR を使って、このクライアントが認証に使う証明書を置き換えます。"
 
 #: docs/cpp/operations/re-provision.md
 msgid "Re-provision with an already-issued X.509 certificate and inspect the returned unique identifier:"
-msgstr ""
+msgstr "発行済みの X.509 証明書で置き換え、返された一意の識別子を調べます。"
 
 #: docs/cpp/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `Tag::CertificateRequest`."
@@ -8019,11 +8019,11 @@ msgstr "Discover Versions（C++）"
 
 #: docs/cpp/operations/discover-versions.md
 msgid "Ask the server which KMIP protocol versions it supports:"
-msgstr ""
+msgstr "サーバーがどの KMIP プロトコルバージョンに対応しているかを問い合わせます。"
 
 #: docs/cpp/operations/discover-versions.md
 msgid "Propose a specific preference list of protocol versions (2.1 and 2.0) to check mutual support:"
-msgstr ""
+msgstr "プロトコルバージョンの優先リスト（2.1 と 2.0）を示し、両方が対応しているものを確認します。"
 
 #: docs/cpp/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `Tag::ProtocolVersion`."
@@ -8039,11 +8039,11 @@ msgstr "Query（C++）"
 
 #: docs/cpp/operations/query.md
 msgid "Ask the server which operations it supports and who it is:"
-msgstr ""
+msgstr "サーバーがどの操作に対応していて、どのサーバーなのかを問い合わせます。"
 
 #: docs/cpp/operations/query.md
 msgid "Query server capabilities and pass the `QueryResponse` to `Profile::identify` to match a compatibility profile:"
-msgstr ""
+msgstr "サーバーの機能を問い合わせ、`QueryResponse` を `Profile::identify` に渡して、合う互換性プロファイルを見つけます。"
 
 #: docs/cpp/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `Tag::ObjectGroups`."
@@ -8087,11 +8087,11 @@ msgstr "Ping（C++）"
 
 #: docs/cpp/operations/ping.md
 msgid "Verify that a KMIP 2.1+ server is reachable and answering requests:"
-msgstr ""
+msgstr "KMIP 2.1 以降のサーバーに到達でき、リクエストに応答することを確認します。"
 
 #: docs/cpp/operations/ping.md
 msgid "Run a health check with a tight per-call timeout using `CallOptions`:"
-msgstr ""
+msgstr "`CallOptions` を使い、呼び出しごとの短いタイムアウトで、ヘルスチェックを行います。"
 
 #: docs/cpp/operations/log.md
 msgid "Log (C++)"
@@ -8099,11 +8099,11 @@ msgstr "Log（C++）"
 
 #: docs/cpp/operations/log.md
 msgid "Write an audit entry into the KMIP server's log:"
-msgstr ""
+msgstr "KMIP サーバーのログに、監査の記録を書きます。"
 
 #: docs/cpp/operations/log.md
 msgid "Include a log message inside a `Batch` alongside the key lifecycle operation it records:"
-msgstr ""
+msgstr "記録の対象である鍵のライフサイクルの操作とともに、`Batch` の中にログのメッセージを入れます。"
 
 #: docs/cpp/operations/login.md
 msgid "Login (C++)"
@@ -8111,11 +8111,11 @@ msgstr "Login（C++）"
 
 #: docs/cpp/operations/login.md
 msgid "Obtain a session ticket from the server, and send it as the credential of the requests that follow:"
-msgstr ""
+msgstr "サーバーからセッションのチケットを取得し、以後のリクエストの認証情報として送信します。"
 
 #: docs/cpp/operations/login.md
 msgid "Request a bounded session ticket (300 seconds, 100 requests) and log out when finished:"
-msgstr ""
+msgstr "制限のあるセッションのチケット（300 秒、100 リクエスト）を求め、終わったらログアウトします。"
 
 #: docs/cpp/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `Tag::LeaseTime`."
@@ -8135,15 +8135,15 @@ msgstr "Delegated Login（C++）"
 
 #: docs/cpp/operations/delegated-login.md
 msgid "Obtain a ticket that can only encrypt, to give to another program:"
-msgstr ""
+msgstr "別のプログラムに渡すための、暗号化だけができるチケットを取得します。"
 
 #: docs/cpp/operations/delegated-login.md
 msgid "A field that is missing from a right does not limit it: without *Objects*, the ticket can encrypt with any key."
-msgstr ""
+msgstr "権限に欠けているフィールドは、制限になりません。*Objects* がなければ、チケットはどの鍵でも暗号化できます。"
 
 #: docs/cpp/operations/delegated-login.md
 msgid "A ticket for 10 requests in 10 minutes, to encrypt with one key, and the credential the client that uses it sends (here, the same client):"
-msgstr ""
+msgstr "1 つの鍵で暗号化するための、10 分間に 10 リクエストのチケットと、それを使うクライアント（ここでは同じクライアント）が送信する認証情報です。"
 
 #: docs/cpp/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `Tag::Rights`."
@@ -8155,11 +8155,11 @@ msgstr "Logout（C++）"
 
 #: docs/cpp/operations/logout.md
 msgid "Invalidate a session ticket obtained from *Login* or *Delegated Login*:"
-msgstr ""
+msgstr "*Login* または *Delegated Login* で得たセッションのチケットを無効にします。"
 
 #: docs/cpp/operations/logout.md
 msgid "Remove the ticket from the client's attached credentials before calling *Logout*:"
-msgstr ""
+msgstr "*Logout* を呼び出す前に、クライアントに追加した認証情報からチケットを取り除きます。"
 
 #: docs/cpp/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `Tag::Ticket`."
@@ -8171,11 +8171,11 @@ msgstr "Set Endpoint Role（C++）"
 
 #: docs/cpp/operations/set-endpoint-role.md
 msgid "Swap roles and answer what the server sends, with `client.serve(handler)`. It sends *Set Endpoint Role* itself:"
-msgstr ""
+msgstr "`client.serve(handler)` で、役割を入れ替え、サーバーが送るものに応答します。*Set Endpoint Role* は、これが自分で送信します。"
 
 #: docs/cpp/operations/set-endpoint-role.md
 msgid "The request alone is for a program that then reads and answers the messages of the server by itself. After it, nothing in `client` answers them, and `client.serve` must not follow:"
-msgstr ""
+msgstr "リクエストだけの方法は、その後、サーバーのメッセージを自分で読み取って応答するプログラムのためのものです。その後、`client` にはそれらに応答するものがなく、続けて `client.serve` を使ってはなりません。"
 
 #: docs/cpp/operations/get-constraints.md
 msgid "Get Constraints (C++)"
@@ -8183,11 +8183,11 @@ msgstr "Get Constraints（C++）"
 
 #: docs/cpp/operations/get-constraints.md
 msgid "Query the attribute constraints enforced by a KMIP 2.1+ server:"
-msgstr ""
+msgstr "KMIP 2.1 以降のサーバーが適用する、属性の制約を問い合わせます。"
 
 #: docs/cpp/operations/get-constraints.md
 msgid "Inspect raw wire bytes of the *Get Constraints* response for auditing or profile diagnostics:"
-msgstr ""
+msgstr "監査またはプロファイルの診断のために、*Get Constraints* のレスポンスの、通信上の生のバイト列を調べます。"
 
 #: docs/cpp/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `Tag::Constraints`."
@@ -8199,19 +8199,19 @@ msgstr "Set Constraints（C++）"
 
 #: docs/cpp/operations/set-constraints.md
 msgid "Asks for 256 bits in every new symmetric key. This is for an administrator: the rules are for all the clients of the server."
-msgstr ""
+msgstr "すべての新しい共通鍵に 256 ビットを求めます。管理者のためのものです。この規則は、サーバーのすべてのクライアントに適用されます。"
 
 #: docs/cpp/operations/set-constraints.md
 msgid "The rules in the request replace all the ones the server had."
-msgstr ""
+msgstr "リクエストの規則は、サーバーにあったすべてのものを置き換えます。"
 
 #: docs/cpp/operations/set-constraints.md
 msgid "Adds a rule and keeps the ones there are, read with *Get Constraints*:"
-msgstr ""
+msgstr "規則を 1 つ追加し、*Get Constraints* で読み取った、すでにあるものを保ちます。"
 
 #: docs/cpp/operations/set-constraints.md
 msgid "A request with an empty `Constraints` removes every rule of the server."
-msgstr ""
+msgstr "空の `Constraints` を指定したリクエストは、サーバーのすべての規則を取り除きます。"
 
 #: docs/cpp/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `Tag::Constraints`."
@@ -8223,15 +8223,15 @@ msgstr "Set Defaults（C++）"
 
 #: docs/cpp/operations/set-defaults.md
 msgid "From now on, a symmetric key asked for without a length has 256 bits. This is for an administrator: it is for all the clients of a KMIP 2.1+ server."
-msgstr ""
+msgstr "以後、長さを指定せずに求めた共通鍵は 256 ビットになります。管理者のためのものです。KMIP 2.1 以降のサーバーの、すべてのクライアントに適用されます。"
 
 #: docs/cpp/operations/set-defaults.md
 msgid "It replaces all the defaults there were. Without `defaults_information`, or with an empty one, it removes them."
-msgstr ""
+msgstr "以前にあったすべてのデフォルトを置き換えます。`defaults_information` がない場合、または空の場合は、それらを取り除きます。"
 
 #: docs/cpp/operations/set-defaults.md
 msgid "Sets the defaults of one type of object and keeps those of the others, read with *Query*:"
-msgstr ""
+msgstr "1 つのオブジェクトの種類のデフォルトを設定し、*Query* で読み取ったほかの種類のものを保ちます。"
 
 #: docs/cpp/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag::DefaultsInformation`."
@@ -8243,11 +8243,11 @@ msgstr "PKCS#11（C++）"
 
 #: docs/cpp/operations/pkcs11.md
 msgid "Invoke a PKCS#11 function through the KMIP server:"
-msgstr ""
+msgstr "KMIP サーバーを通して、PKCS#11 の関数を呼び出します。"
 
 #: docs/cpp/operations/pkcs11.md
 msgid "Pass an explicit interface name and input parameter buffer to a PKCS#11 call and wipe sensitive output:"
-msgstr ""
+msgstr "PKCS#11 の呼び出しに、インターフェイスの名前と入力パラメーターのバッファーを明示して渡し、機密の出力を消去します。"
 
 #: docs/cpp/operations/interop.md
 msgid "Interop (C++)"
@@ -8255,11 +8255,11 @@ msgstr "Interop（C++）"
 
 #: docs/cpp/operations/interop.md
 msgid "Mark the start and end of an interoperability test case on a server under test:"
-msgstr ""
+msgstr "テスト対象のサーバーに、相互運用性テストケースの始まりと終わりを伝えます。"
 
 #: docs/cpp/operations/interop.md
 msgid "Reset server test state between independent interoperability scenarios:"
-msgstr ""
+msgstr "独立した相互運用性シナリオの間で、サーバーのテストの状態をリセットします。"
 
 #: docs/cpp/operations/poll.md
 msgid "Poll (C++)"
@@ -8267,15 +8267,15 @@ msgstr "Poll（C++）"
 
 #: docs/cpp/operations/poll.md
 msgid "Poll for the completion of an asynchronous request using its correlation value:"
-msgstr ""
+msgstr "相関値を使って、非同期リクエストの完了をポーリングします。"
 
 #: docs/cpp/operations/poll.md
 msgid "`from_poll`, which every response has, reads the answer as that of the operation polled. `fields` of the `PollResponse` has the same, as items."
-msgstr ""
+msgstr "すべてのレスポンスにある `from_poll` は、レスポンスを、ポーリングした操作のものとして読み取ります。`PollResponse` の `fields` には、同じものがアイテムとしてあります。"
 
 #: docs/cpp/operations/poll.md
 msgid "Ask up to five times, a second apart, while the server says it is not done (`PendingError`):"
-msgstr ""
+msgstr "まだ終わっていないとサーバーが示す間（`PendingError`）、1 秒おきに最大 5 回問い合わせます。"
 
 #: docs/cpp/operations/cancel.md
 msgid "Cancel (C++)"
@@ -8283,11 +8283,11 @@ msgstr "Cancel（C++）"
 
 #: docs/cpp/operations/cancel.md
 msgid "Cancel a pending asynchronous operation using the correlation value from `PendingError`:"
-msgstr ""
+msgstr "`PendingError` の相関値を使って、保留中の非同期の操作を取り消します。"
 
 #: docs/cpp/operations/cancel.md
 msgid "Check whether the server actually cancelled the operation or had already finished it:"
-msgstr ""
+msgstr "サーバーが実際に操作を取り消したか、すでに終えていたかを確認します。"
 
 #: docs/cpp/operations/process.md
 msgid "Process (C++)"
@@ -8295,11 +8295,11 @@ msgstr "Process（C++）"
 
 #: docs/cpp/operations/process.md
 msgid "Ask a KMIP 2.1+ server to execute a deferred asynchronous request immediately:"
-msgstr ""
+msgstr "後回しになっている非同期リクエストをすぐに実行するよう、KMIP 2.1 以降のサーバーに依頼します。"
 
 #: docs/cpp/operations/process.md
 msgid "Trigger *Process* and then collect the result with *Poll* if the server returns a correlation value:"
-msgstr ""
+msgstr "*Process* を実行させ、サーバーが相関値を返した場合は、その後 *Poll* で結果を受け取ります。"
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (C++)"
@@ -8307,11 +8307,11 @@ msgstr "Query Asynchronous Requests（C++）"
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "List all pending or uncollected asynchronous requests on a KMIP 2.1+ server:"
-msgstr ""
+msgstr "KMIP 2.1 以降のサーバーで、保留中の、または結果を受け取っていない非同期リクエストを、すべて列挙します。"
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "Filter pending asynchronous requests by a specific correlation value:"
-msgstr ""
+msgstr "保留中の非同期リクエストを、特定の相関値で絞り込みます。"
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `Tag::AsynchronousCorrelationValues`."
@@ -8331,11 +8331,11 @@ msgstr "Create User（C++）"
 
 #: docs/cpp/operations/create-user.md
 msgid "Create a user on a KMIP 3.0 server:"
-msgstr ""
+msgstr "KMIP 3.0 のサーバーでユーザーを作成します。"
 
 #: docs/cpp/operations/create-user.md
 msgid "Create a user with additional metadata attributes and check the returned identifier:"
-msgstr ""
+msgstr "追加のメタデータの属性を持つユーザーを作成し、返された識別子を確認します。"
 
 #: docs/cpp/operations/create-group.md
 msgid "Create Group (C++)"
@@ -8343,11 +8343,11 @@ msgstr "Create Group（C++）"
 
 #: docs/cpp/operations/create-group.md
 msgid "Create a group on a KMIP 3.0 server:"
-msgstr ""
+msgstr "KMIP 3.0 のサーバーでグループを作成します。"
 
 #: docs/cpp/operations/create-group.md
 msgid "Create a group with descriptive metadata and print the assigned identifier:"
-msgstr ""
+msgstr "説明のメタデータを持つグループを作成し、割り当てられた識別子を表示します。"
 
 #: docs/cpp/operations/create-credential.md
 msgid "Create Credential (C++)"
@@ -8355,11 +8355,11 @@ msgstr "Create Credential（C++）"
 
 #: docs/cpp/operations/create-credential.md
 msgid "Store a password credential on a KMIP 3.0 server:"
-msgstr ""
+msgstr "KMIP 3.0 のサーバーに、パスワードの認証情報を保管します。"
 
 #: docs/cpp/operations/create-credential.md
 msgid "Create a named credential with explicit attributes and wipe the request afterward:"
-msgstr ""
+msgstr "属性を明示して、名前付きの認証情報を作成し、その後でリクエストを消去します。"
 
 #: docs/cpp/operations/server/put.md
 msgid "Put, sent by the server (C++)"
@@ -8367,11 +8367,11 @@ msgstr "サーバーが送る Put（C++）"
 
 #: docs/cpp/operations/server/put.md
 msgid "Keep an object pushed by the server, in `Handler::on_put`. Returning tells the server it was delivered, so it is stored before:"
-msgstr ""
+msgstr "サーバーが送ってきたオブジェクトを、`Handler::on_put` で保管します。関数が戻ると、受け取ったことがサーバーに伝わるので、その前に保管します。"
 
 #: docs/cpp/operations/server/put.md
 msgid "Distinguish between new and replacement *Put* requests and refuse unexpected object types with `kmipkit::Refusal`:"
-msgstr ""
+msgstr "新しいものと置き換えの *Put* リクエストを区別し、想定外の種類のオブジェクトを `kmipkit::Refusal` で拒否します。"
 
 #: docs/cpp/operations/server/notify.md
 msgid "Notify, sent by the server (C++)"
@@ -8379,11 +8379,11 @@ msgstr "サーバーが送る Notify（C++）"
 
 #: docs/cpp/operations/server/notify.md
 msgid "Handle attribute change notifications pushed by the server via `Handler::on_notify`:"
-msgstr ""
+msgstr "サーバーが送ってくる属性の変更の通知を、`Handler::on_notify` で処理します。"
 
 #: docs/cpp/operations/server/notify.md
 msgid "Inspect updated and deleted attributes inside `on_notify` and serve a TLS `Listener` connection:"
-msgstr ""
+msgstr "更新された属性と削除された属性を `on_notify` の中で調べ、TLS の `Listener` の接続に応答します。"
 
 #: docs/cpp/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag::AttributeReference`."
@@ -8395,11 +8395,11 @@ msgstr "サーバーが送る Query（C++）"
 
 #: docs/cpp/operations/server/query.md
 msgid "Say who the client is, in the answer the library has made, with `Handler::on_query`:"
-msgstr ""
+msgstr "`Handler::on_query` を使い、ライブラリが作ったレスポンスで、クライアントが誰であるかを示します。"
 
 #: docs/cpp/operations/server/query.md
 msgid "Tailor the *Query* answer to the requested functions and the connection's KMIP version:"
-msgstr ""
+msgstr "求められた機能と接続の KMIP バージョンに合わせて、*Query* のレスポンスを調整します。"
 
 #: docs/cpp/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C++)"
@@ -8407,11 +8407,11 @@ msgstr "サーバーが送る Discover Versions（C++）"
 
 #: docs/cpp/operations/server/discover-versions.md
 msgid "The library answers server-sent *Discover Versions* automatically; `Handler::on_message` is told the KMIP version of each message that arrives:"
-msgstr ""
+msgstr "サーバーが送る *Discover Versions* には、ライブラリが自動的に応答します。`Handler::on_message` には、届いた各メッセージの KMIP バージョンが伝えられます。"
 
 #: docs/cpp/operations/server/discover-versions.md
 msgid "Process a raw server-sent *Discover Versions* message offline with `kmipkit::respond` (useful in tests):"
-msgstr ""
+msgstr "サーバーが送る *Discover Versions* の生のメッセージを、`kmipkit::respond` を使い、接続なしで処理します（テストに役立ちます）。"
 
 #: docs/cpp/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C++)"
@@ -8419,79 +8419,79 @@ msgstr "サーバーが送る Set Endpoint Role（C++）"
 
 #: docs/cpp/operations/server/set-endpoint-role.md
 msgid "When the server sends *Set Endpoint Role* (`Client`), `serve()` automatically ends and returns `ServeEnd::RolesRestored`:"
-msgstr ""
+msgstr "サーバーが *Set Endpoint Role*（`Client`）を送ると、`serve()` は自動的に終わり、`ServeEnd::RolesRestored` を返します。"
 
 #: docs/cpp/operations/server/set-endpoint-role.md
 msgid "A program that must always be ready for the server handles both endings. If the server gave the role back, it does its own work and serves again on the same connection. If the connection was closed or failed, it connects again after a pause."
-msgstr ""
+msgstr "常にサーバーに備えていなければならないプログラムは、両方の終わり方に対処します。サーバーが役割を元に戻した場合は、自身の仕事を行い、同じ接続で再び応答を行います。接続が閉じられたか失敗した場合は、少し待ってから接続し直します。"
 
 #: docs/cpp/operations/server/set-endpoint-role.md
 msgid "With no `timeout`, a server that disappears without closing the connection is not noticed. Give a limit that is longer than the silences you expect, if that matters: `serve` then throws `TimeoutError`."
-msgstr ""
+msgstr "`timeout` がなければ、接続を閉じずに消えたサーバーに気付きません。それが問題になる場合は、想定される沈黙より長い制限を指定してください。その場合、`serve` は `TimeoutError` をスローします。"
 
 #: docs/python/operations.md
 msgid "Part of the [Python guide](1). Each of the 66 operations of KMIP 2.0, 2.1 and 3.0 is a method of `Client`. It takes the fields of the request as arguments, sends it, and returns the response:"
-msgstr ""
+msgstr "[Python ガイド](1)の一部です。KMIP 2.0、2.1、3.0 の 66 個の操作は、それぞれが `Client` のメソッドです。リクエストのフィールドを引数として受け取り、送信し、レスポンスを返します。"
 
 #: docs/python/operations.md
 msgid "Each operation has a page, with a basic example, an advanced one, and the fields of its request and its response. The tables below have them all, by what they are for. What they do not say is the same for every operation, and it is [after them](1)."
-msgstr ""
+msgstr "各操作にはページがあり、基本のサンプル、高度なサンプル、リクエストとレスポンスのフィールドを示しています。下の表に、目的別にすべてを挙げています。表にないものは、すべての操作に共通で、[表の後](1)にあります。"
 
 #: docs/python/operations.md
 msgid "What every operation has"
-msgstr ""
+msgstr "すべての操作にあるもの"
 
 #: docs/python/operations.md
 msgid "**A method of `Client`**, with the name of the operation in lower case and `_` between the words (`import_` ends in `_`, because `import` is a keyword of Python). Besides the fields of the request it takes `call=` ([`Call`](1))."
-msgstr ""
+msgstr "**`Client` のメソッド**。名前は、操作の名前を小文字にし、語の間を `_` にしたものです（`import` は Python の予約語なので、`import_` は `_` で終わります）。リクエストのフィールドのほかに、`call=` を受け取ります（[`Call`](1)）。"
 
 #: docs/python/operations.md
 msgid "**A coroutine of `AsyncPool`** with the same name and arguments: `await pool.get(...)` ([concurrency](1))."
-msgstr ""
+msgstr "同じ名前と引数の、**`AsyncPool` のコルーチン**: `await pool.get(...)`（[並行処理](1)）。"
 
 #: docs/python/operations.md
 msgid "**A method of `Batch`** with the same name and arguments, which adds the request and returns its `Receipt` ([batches](1))."
-msgstr ""
+msgstr "同じ名前と引数の、**`Batch` のメソッド**。リクエストを追加し、その `Receipt` を返します（[バッチ](1)）。"
 
 #: docs/python/operations.md
 msgid "**A request class and a response class** in `kmipkit.operations` (`CreateRequest` and `CreateResponse` for *Create*), whose docstrings say what each field is. `client.send(request)` sends a request built beforehand ([requests](1))."
-msgstr ""
+msgstr "`kmipkit.operations` にある、**リクエストのクラスとレスポンスのクラス**（*Create* では `CreateRequest` と `CreateResponse`）。各フィールドが何であるかは、docstring にあります。`client.send(request)` は、先に組み立てたリクエストを送信します（[リクエスト](1)）。"
 
 #: docs/python/operations.md
 msgid "**A function of `kmipkit.operations`**, for the 24 methods of the shortcuts ([below](1)): named after the method with `_request`, with the same arguments, it returns the request without sending it (`operations.get_request(key)`). For the others, the request class is that."
-msgstr ""
+msgstr "ショートカットの 24 個のメソッドのための、**`kmipkit.operations` の関数**（[下](1)）。名前はメソッドの名前に `_request` を付けたもので、引数は同じです。送信せずにリクエストを返します（`operations.get_request(key)`）。ほかの操作では、リクエストのクラスがこれに当たります。"
 
 #: docs/python/operations.md
 msgid "Most methods take the fields of the request by name only. These 22, the ones used most, also take the first ones by position ([shortcuts](1)):"
-msgstr ""
+msgstr "ほとんどのメソッドは、リクエストのフィールドを名前だけで受け取ります。最もよく使われる次の 22 個は、最初のほうの引数を位置でも受け取ります（[ショートカット](1)）。"
 
 #: docs/python/operations.md
 msgid "Methods"
-msgstr ""
+msgstr "メソッド"
 
 #: docs/python/operations.md
 msgid "First arguments"
-msgstr ""
+msgstr "最初のほうの引数"
 
 #: docs/python/operations.md
 msgid "*Create* has two more methods: `create_symmetric_key(algorithm, length)` and `create_aes_key(length)`. These two, `create`, `create_key_pair`, `register`, `re_key`, `certify` and `locate` take `name=`; the ones that create or register take `usage=` too, and for `create_key_pair` each of the two is a pair, private then public ([what they fill](1))."
-msgstr ""
+msgstr "*Create* には、さらに 2 つのメソッドがあります: `create_symmetric_key(algorithm, length)` と `create_aes_key(length)`。この 2 つと、`create`、`create_key_pair`、`register`、`re_key`、`certify`、`locate` は、`name=` を受け取ります。作成または登録するものは `usage=` も受け取り、`create_key_pair` では、どちらも秘密鍵、公開鍵の順の組になります（[設定するもの](1)）。"
 
 #: docs/python/operations.md
 msgid "Every other argument is optional in Python, and one that is not given is `None`, or `0` for an enumeration. What KMIP requires is checked by the library before the request is sent, in the version of the connection."
-msgstr ""
+msgstr "Python では、ほかのすべての引数は任意で、指定しないものは `None`、列挙型では `0` です。KMIP が必須としているものは、リクエストを送信する前に、ライブラリが接続のバージョンで検査します。"
 
 #: docs/python/operations.md
 msgid "What a server has"
-msgstr ""
+msgstr "サーバーにあるもの"
 
 #: docs/python/operations.md
 msgid "**An operation that the KMIP version of the connection does not have** is refused before anything is sent. The column *KMIP* of the tables says which versions have it, from the tables of the specification in `spec/`."
-msgstr ""
+msgstr "**接続の KMIP バージョンにない操作**は、何かを送信する前に拒否されます。どのバージョンにあるかは、`spec/` にある仕様の表に基づき、表の *KMIP* の列が示します。"
 
 #: docs/python/operations.md
 msgid "**An operation that the server does not have** is refused by the server, and most servers have only a part of them. `client.query(query_functions=[QueryFunction.QUERY_OPERATIONS])` asks it ([Query](1)), and the [verification battery](2) tries them."
-msgstr ""
+msgstr "**サーバーにない操作**は、サーバーが拒否します。ほとんどのサーバーには、一部しかありません。`client.query(query_functions=[QueryFunction.QUERY_OPERATIONS])` で問い合わせられ（[Query](1)）、[検証スイート](2)がそれらを試します。"
 
 #: docs/python/operations.md
 msgid "`client.send_batch(batch)` ([batches](1))"
@@ -8503,15 +8503,15 @@ msgstr "`client.retire(unique_identifier, reason.to_item())`: *Get Attributes*�
 
 #: docs/python/operations.md
 msgid "A request built beforehand, with a `Call` (asynchronous indicator, vendor fields, the settings of that request)"
-msgstr ""
+msgstr "`Call` を使う、先に組み立てたリクエスト（非同期の指定、ベンダーのフィールド、そのリクエストの設定）"
 
 #: docs/python/operations.md
 msgid "`client.send(request, call=...)` ([requests](1))"
-msgstr ""
+msgstr "`client.send(request, call=...)`（[リクエスト](1)）"
 
 #: docs/python/operations.md
 msgid "A response the library does not read into a class"
-msgstr ""
+msgstr "ライブラリがクラスに読み取らないレスポンス"
 
 #: docs/python/operations.md
 msgid "`client.send_raw(request)`, `await pool.send_raw(request)` ([diagnostics](1))"
@@ -8519,11 +8519,11 @@ msgstr "`client.send_raw(request)`、`await pool.send_raw(request)`（[診断](1
 
 #: docs/python/operations.md
 msgid "`client.send_operation(number, fields)`, `await pool.send_operation(...)` ([requests](1))"
-msgstr ""
+msgstr "`client.send_operation(number, fields)`、`await pool.send_operation(...)`（[リクエスト](1)）"
 
 #: docs/python/operations.md
 msgid "`client.exchange(message)`, `await pool.exchange(...)` ([requests](1))"
-msgstr ""
+msgstr "`client.exchange(message)`、`await pool.exchange(...)`（[リクエスト](1)）"
 
 #: docs/python/operations.md
 msgid "`client.validate_request(request)`, `client.preview_request(request)` ([diagnostics](1))"
@@ -8531,11 +8531,11 @@ msgstr "`client.validate_request(request)`、`client.preview_request(request)`�
 
 #: docs/python/operations.md
 msgid "Answering what a server sends"
-msgstr ""
+msgstr "サーバーが送るものに応答する"
 
 #: docs/python/operations.md
 msgid "`client.serve(handler)`, a listener ([answering the server](1))"
-msgstr ""
+msgstr "`client.serve(handler)`、またはリスナー（[サーバーに応答する](1)）"
 
 #: docs/python/operations/create.md
 msgid "Create (Python)"
@@ -8543,23 +8543,23 @@ msgstr "Create（Python）"
 
 #: docs/python/operations/create.md
 msgid "Part of the [Python guide](1): [every operation](2)."
-msgstr ""
+msgstr "[Python ガイド](1)の一部です: [すべての操作](2)。"
 
 #: docs/python/operations/create.md
 msgid "Makes an AES key of 256 bits that encrypts and decrypts. `create_aes_key` is a [shortcut](1) of *Create*."
-msgstr ""
+msgstr "暗号化と復号を行う 256 ビットの AES の鍵を作ります。`create_aes_key` は *Create* の[ショートカット](1)です。"
 
 #: docs/python/operations/create.md
 msgid "Keep the identifier, or the name: *Locate* finds the key by it. For another algorithm there is `client.create_symmetric_key(algorithm, length)`."
-msgstr ""
+msgstr "識別子または名前を保存しておいてください。*Locate* は、名前で鍵を見つけます。ほかのアルゴリズムには `client.create_symmetric_key(algorithm, length)` があります。"
 
 #: docs/python/operations/create.md
 msgid "A key that can be used at once and that never leaves the server. It is the full request, with every attribute by hand: *Activation Date* (now), *Sensitive* and *Extractable*."
-msgstr ""
+msgstr "すぐに使え、決してサーバーから出ない鍵です。すべての属性を手で書いた、完全なリクエストです: *Activation Date*（現在）、*Sensitive*、*Extractable*。"
 
 #: docs/python/operations/create.md
 msgid "For a key that can leave the server, but only wrapped by another key, give *Sensitive* alone. If the clock of the server is behind yours, the key is Pre-Active until its clock reaches the date."
-msgstr ""
+msgstr "サーバーから取り出せるものの、別の鍵でラップした場合だけに限る鍵では、*Sensitive* だけを指定してください。サーバーの時計がこちらの時計より遅れている場合、サーバーの時計がその日時に達するまで、鍵は Pre-Active です。"
 
 #: docs/python/operations/create-key-pair.md
 msgid "Create Key Pair (Python)"
@@ -8567,15 +8567,15 @@ msgstr "Create Key Pair（Python）"
 
 #: docs/python/operations/create-key-pair.md
 msgid "Makes an RSA pair of 3072 bits: the private key signs and the public key verifies."
-msgstr ""
+msgstr "3072 ビットの RSA の鍵ペアを作ります。秘密鍵が署名し、公開鍵が検証します。"
 
 #: docs/python/operations/create-key-pair.md
 msgid "`usage=` has two masks: the one of the private key, then the one of the public key."
-msgstr ""
+msgstr "`usage=` には 2 つのマスクがあります。秘密鍵のもの、続いて公開鍵のものです。"
 
 #: docs/python/operations/create-key-pair.md
 msgid "A pair on the elliptic curve P-256, with a name for each key, so that *Locate* finds one or the other. The curve goes in the *Cryptographic Domain Parameters*, which are common to both keys."
-msgstr ""
+msgstr "楕円曲線 P-256 の鍵ペアです。*Locate* でどちらかを見つけられるように、それぞれの鍵に名前を付けます。曲線は、両方の鍵に共通の *Cryptographic Domain Parameters* に入れます。"
 
 #: docs/python/operations/register.md
 msgid "Register (Python)"
@@ -8583,19 +8583,19 @@ msgstr "Register（Python）"
 
 #: docs/python/operations/register.md
 msgid "Stores an AES key that the program already has. `material` is the key: 16, 24 or 32 bytes."
-msgstr ""
+msgstr "プログラムがすでに持っている AES の鍵を保管します。`material` が鍵で、16、24、32 バイトのどれかです。"
 
 #: docs/python/operations/register.md
 msgid "`register` reads the *Object Type* from the object. Like a key made by *Create*, the new one is Pre-Active until it is activated."
-msgstr ""
+msgstr "`register` は、*Object Type* をオブジェクトから読み取ります。*Create* で作った鍵と同じく、新しい鍵は、アクティブ化されるまで Pre-Active です。"
 
 #: docs/python/operations/register.md
 msgid "Stores a private key and its certificate, made by another tool and saved in two DER files: the key in PKCS#8 without a password, and the certificate in X.509."
-msgstr ""
+msgstr "ほかのツールで作り、2 つの DER ファイルに保存した秘密鍵とその証明書を保管します。鍵はパスワードなしの PKCS#8、証明書は X.509 です。"
 
 #: docs/python/operations/register.md
 msgid "The length (3072) is the one of the key in the file. The other objects are built in the same way: the [table of the guide](1) says with which class."
-msgstr ""
+msgstr "長さ（3072）は、ファイルの中の鍵のものです。ほかのオブジェクトも同じように組み立てます。どのクラスを使うかは、[ガイドの表](1)にあります。"
 
 #: docs/python/operations/import.md
 msgid "Import (Python)"
@@ -8603,19 +8603,19 @@ msgstr "Import（Python）"
 
 #: docs/python/operations/import.md
 msgid "Copies an object from one server to another, with its identifier and its attributes. `source` and `target` are two connected clients. (The method is `import_` because `import` is a keyword of Python.)"
-msgstr ""
+msgstr "オブジェクトを、識別子と属性とともに、サーバーから別のサーバーにコピーします。`source` と `target` は、接続済みの 2 つのクライアントです。（`import` は Python の予約語なので、メソッドは `import_` です。）"
 
 #: docs/python/operations/import.md
 msgid "If the target refuses some attribute (a *Link* to an object it does not have, for example), build an `Attributes` with only those you want to keep."
-msgstr ""
+msgstr "移送先がどれかの属性（たとえば、持っていないオブジェクトへの *Link*）を拒否する場合は、残したいものだけで `Attributes` を組み立ててください。"
 
 #: docs/python/operations/import.md
 msgid "Restores an object from a backup. If the server already has an object with that identifier, it is replaced only when the caller says so."
-msgstr ""
+msgstr "オブジェクトをバックアップから復元します。サーバーに同じ識別子のオブジェクトがすでにある場合は、呼び出し元が指定した場合に限り置き換えます。"
 
 #: docs/python/operations/import.md
 msgid "With `overwrite=True` the key that was there is lost. Read it with *Export* first if something may still need it."
-msgstr ""
+msgstr "`overwrite=True` を指定すると、そこにあった鍵は失われます。まだ必要とするものがある可能性があれば、先に *Export* で読み取ってください。"
 
 #: docs/python/operations/derive-key.md
 msgid "Derive Key (Python)"
@@ -8623,19 +8623,19 @@ msgstr "Derive Key（Python）"
 
 #: docs/python/operations/derive-key.md
 msgid "Makes an AES key from a password with PBKDF2. The password is a *Secret Data* that the server already has ([*Register*](1)), Active and with the usage *Derive Key*."
-msgstr ""
+msgstr "パスワードから、PBKDF2 で AES の鍵を作ります。パスワードは、すでにサーバーにある *Secret Data* で（[*Register*](1)）、Active で、用途は *Derive Key* です。"
 
 #: docs/python/operations/derive-key.md
 msgid "Make the salt once, with `os.urandom(16)`, and keep it. It is not a secret, but without it the same key cannot be derived again."
-msgstr ""
+msgstr "ソルトは `os.urandom(16)` で 1 回だけ作り、保存しておいてください。シークレットではありませんが、なければ、同じ鍵をもう一度導出することはできません。"
 
 #: docs/python/operations/derive-key.md
 msgid "One key for each customer, all from one master key, with HKDF. The server keeps the keys, and the program has nothing to store: the name of the customer is enough to find the key or to make it."
-msgstr ""
+msgstr "すべて 1 つのマスター鍵から、HKDF で顧客ごとに 1 つの鍵を作ります。鍵はサーバーが保管し、プログラムが保存するものはありません。顧客の名前だけで、鍵を見つけることも、作ることもできます。"
 
 #: docs/python/operations/derive-key.md
 msgid "The master key needs the usage *Derive Key* and has to be Active. If the key of a customer is lost, the same call makes it again, with the same bytes."
-msgstr ""
+msgstr "マスター鍵は、用途 *Derive Key* が必要で、Active でなければなりません。顧客の鍵を失っても、同じ呼び出しで、同じバイト列の鍵をもう一度作れます。"
 
 #: docs/python/operations/create-split-key.md
 msgid "Create Split Key (Python)"
@@ -8643,19 +8643,19 @@ msgstr "Create Split Key（Python）"
 
 #: docs/python/operations/create-split-key.md
 msgid "Makes a new AES key in three parts. With XOR, all three are needed to rebuild it."
-msgstr ""
+msgstr "3 つのシェアに分割した、新しい AES の鍵を作ります。XOR では、復元するのに 3 つすべてが必要です。"
 
 #: docs/python/operations/create-split-key.md
 msgid "The answer has the parts only. The whole key is not an object of the server until the parts are joined ([Join Split Key](1))."
-msgstr ""
+msgstr "レスポンスにあるのは、シェアだけです。シェアを結合するまで、鍵の全体はサーバーのオブジェクトではありません（[Join Split Key](1)）。"
 
 #: docs/python/operations/create-split-key.md
 msgid "Splits a key the server already has, so that any two of three people can recover it. One of them can be away, and none of them can do it alone."
-msgstr ""
+msgstr "すでにサーバーにある鍵を分割し、3 人のうちの任意の 2 人で復元できるようにします。1 人が不在でもよく、誰も 1 人では復元できません。"
 
 #: docs/python/operations/create-split-key.md
 msgid "The algorithm and the length are those of the key that is split. The server still has that key: take it out of use when the parts have been handed out, if nobody should have it whole."
-msgstr ""
+msgstr "アルゴリズムと長さは、分割する鍵のものです。その鍵は、まだサーバーにあります。誰も全体を持つべきでないなら、シェアを配った後で使えなくしてください。"
 
 #: docs/python/operations/join-split-key.md
 msgid "Join Split Key (Python)"
@@ -8663,19 +8663,19 @@ msgstr "Join Split Key（Python）"
 
 #: docs/python/operations/join-split-key.md
 msgid "Rebuilds an AES key from its parts. `parts` are the identifiers that *Create Split Key* returned."
-msgstr ""
+msgstr "シェアから AES の鍵を復元します。`parts` は、*Create Split Key* が返した識別子です。"
 
 #: docs/python/operations/join-split-key.md
 msgid "The result is a new object, with an identifier of its own. The parts stay on the server."
-msgstr ""
+msgstr "結果は、専用の識別子を持つ新しいオブジェクトです。シェアはサーバーに残ります。"
 
 #: docs/python/operations/join-split-key.md
 msgid "Recovers a seed that was split, stores it as a *Secret Data* with a name, and then destroys the parts. The order matters: the parts are destroyed only when the new object is on the server and can be found."
-msgstr ""
+msgstr "分割したシードを復元し、名前を付けて *Secret Data* として保管し、その後でシェアを破棄します。順序が重要です。シェアを破棄するのは、新しいオブジェクトがサーバーにあり、見つけられるようになってからだけです。"
 
 #: docs/python/operations/join-split-key.md
 msgid "Keep the parts instead if the seed will be taken out of the server again after its use."
-msgstr ""
+msgstr "使用後にシードをサーバーから再び取り除く場合は、代わりにシェアを残しておいてください。"
 
 #: docs/python/operations/get.md
 msgid "Get (Python)"
@@ -8683,15 +8683,15 @@ msgstr "Get（Python）"
 
 #: docs/python/operations/get.md
 msgid "For a certificate, the bytes are in `got.object.child(Tag.CERTIFICATE_VALUE)`, as [Certify](1) shows."
-msgstr ""
+msgstr "証明書では、[Certify](1) にあるように、バイト列は `got.object.child(Tag.CERTIFICATE_VALUE)` にあります。"
 
 #: docs/python/operations/get.md
 msgid "Reads the key wrapped (encrypted) by another key of the server, with AES Key Wrap. The key never crosses the network in the clear, and whoever has the wrapping key can open it. A *Sensitive* key is given only like this."
-msgstr ""
+msgstr "サーバーの別の鍵で、AES Key Wrap によってラップ（暗号化）された鍵を読み取ります。鍵が平文でネットワークを通ることは決してなく、ラッピング鍵を持つ人が開けます。*Sensitive* の鍵は、この方法でだけ渡されます。"
 
 #: docs/python/operations/get.md
 msgid "The wrapping key needs the usage *Wrap Key* and has to be Active."
-msgstr ""
+msgstr "ラッピング鍵は、用途 *Wrap Key* が必要で、Active でなければなりません。"
 
 #: docs/python/operations/export.md
 msgid "Export (Python)"
@@ -8699,19 +8699,19 @@ msgstr "Export（Python）"
 
 #: docs/python/operations/export.md
 msgid "Reads an object with all its attributes, and prints some of them."
-msgstr ""
+msgstr "オブジェクトをすべての属性とともに読み取り、その一部を表示します。"
 
 #: docs/python/operations/export.md
 msgid "`exported.object` has the key in the clear. `key_bytes` reads it, as after [*Get*](1)."
-msgstr ""
+msgstr "`exported.object` には、平文の鍵があります。[*Get*](1) の後と同じように、`key_bytes` で読み取ります。"
 
 #: docs/python/operations/export.md
 msgid "Moves a key to another server without showing it to the program: it travels wrapped by a key that both servers have, with the same identifier in both."
-msgstr ""
+msgstr "プログラムに見せずに、鍵を別のサーバーに移します。両方のサーバーが持つ、同じ識別子の鍵でラップして送ります。"
 
 #: docs/python/operations/export.md
 msgid "With `KeyWrapType.AS_REGISTERED`, the target stores the key as it arrives, still wrapped."
-msgstr ""
+msgstr "`KeyWrapType.AS_REGISTERED` を指定すると、移送先は、届いたとおりに、ラップされたまま鍵を保管します。"
 
 #: docs/python/operations/locate.md
 msgid "Locate (Python)"
@@ -8719,15 +8719,15 @@ msgstr "Locate（Python）"
 
 #: docs/python/operations/locate.md
 msgid "Finds the objects that have a name."
-msgstr ""
+msgstr "名前を持つオブジェクトを見つけます。"
 
 #: docs/python/operations/locate.md
 msgid "Lists the Active AES keys that were created between two dates, for example to know which ones are due for a change. There may be thousands, so they are read in pages."
-msgstr ""
+msgstr "2 つの日付の間に作成された Active の AES の鍵を列挙します。どれが変更の時期に来ているかを知る場合などに使います。数千ある可能性があるので、ページごとに読み取ります。"
 
 #: docs/python/operations/locate.md
 msgid "It goes on until a page is empty, because a server may return fewer than it was asked for. Do not change the objects while you read the pages (revoke them, for example): those that are left move to other pages. Make a list first."
-msgstr ""
+msgstr "サーバーは、求めたより少ない数を返すことがあるので、ページが空になるまで続けます。ページを読み取っている間は、オブジェクトを変更しないでください（失効させるなど）。残りが別のページに移ります。先にリストを作ってください。"
 
 #: docs/python/operations/check.md
 msgid "Check (Python)"
@@ -8735,15 +8735,15 @@ msgstr "Check（Python）"
 
 #: docs/python/operations/check.md
 msgid "Asks whether a key may encrypt, without encrypting anything."
-msgstr ""
+msgstr "何も暗号化せずに、鍵で暗号化してよいかどうかを問い合わせます。"
 
 #: docs/python/operations/check.md
 msgid "What *Check* was made for: find a key by its name, check it and read it, in one message. Each request works on the object of the one before (`Id.placeholder()`). The batch stops at the first failure, so a key that may not be used is not sent: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
-msgstr ""
+msgstr "*Check* の本来の使い方です。1 つのメッセージで、鍵を名前で見つけ、検査し、読み取ります。各リクエストは、前のリクエストのオブジェクト（`Id.placeholder()`）を対象とします。バッチは最初の失敗で止まるので、使ってはならない鍵は送られません。Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9、PQCToday KMIP 0.17.0 は、この *Check* を拒否します。KMIP には、許可しない用途に対する別の応答があります。許可しない値を示し、識別子のない成功で、その後の *Get* には読み取るオブジェクトがありません。鍵を使う前に、*Check* のレスポンスを確認してください。"
 
 #: docs/python/operations/check.md
 msgid "The last line raises an error if the server did not return the key: `NotPerformed`, if it stopped before it."
-msgstr ""
+msgstr "サーバーが鍵を返さなかった場合、最後の行はエラーをスローします。その前で止まった場合は `NotPerformed` です。"
 
 #: docs/python/operations/activate.md
 msgid "Activate (Python)"
@@ -8751,15 +8751,15 @@ msgstr "Activate（Python）"
 
 #: docs/python/operations/activate.md
 msgid "Makes a new key usable."
-msgstr ""
+msgstr "新しい鍵を使えるようにします。"
 
 #: docs/python/operations/activate.md
 msgid "Creates a key and activates it in one message instead of two. `Id.placeholder()` is the object of the request before, whose identifier the program does not know yet. Each request of the batch has its own result."
-msgstr ""
+msgstr "2 つではなく 1 つのメッセージで、鍵を作成し、アクティブ化します。`Id.placeholder()` は、プログラムがまだ識別子を知らない、前のリクエストのオブジェクトです。バッチの各リクエストには、それぞれの結果があります。"
 
 #: docs/python/operations/activate.md
 msgid "Another way, without a batch, is to give the *Activation Date* when the key is made ([Create](1))."
-msgstr ""
+msgstr "バッチを使わない別の方法は、鍵を作るときに *Activation Date* を指定することです（[Create](1)）。"
 
 #: docs/python/operations/revoke.md
 msgid "Revoke (Python)"
@@ -8767,19 +8767,19 @@ msgstr "Revoke（Python）"
 
 #: docs/python/operations/revoke.md
 msgid "Takes out of use a key that is no longer needed, and says why."
-msgstr ""
+msgstr "もう必要のない鍵を使えなくし、理由を示します。"
 
 #: docs/python/operations/revoke.md
 msgid "In KMIP 3.0 use [*Deactivate*](1) for this: there, *Revoke* says that the key is compromised, whatever the reason."
-msgstr ""
+msgstr "KMIP 3.0 では、これには [*Deactivate*](1) を使ってください。そこでの *Revoke* は、理由が何であっても、鍵が危殆化したことを示します。"
 
 #: docs/python/operations/revoke.md
 msgid "A laptop with a copy of the key was stolen. The request says since when the key is not to be trusted (*Compromise Occurrence Date*), so that what was protected after that moment can be looked at again."
-msgstr ""
+msgstr "鍵のコピーを入れたノートパソコンが盗まれました。リクエストは、いつから鍵を信頼してはならないかを示すので（*Compromise Occurrence Date*）、その時点より後に保護したものを見直せます。"
 
 #: docs/python/operations/revoke.md
 msgid "The *Compromise Occurrence Date* goes only with a reason that is a compromise."
-msgstr ""
+msgstr "*Compromise Occurrence Date* を指定できるのは、理由が危殆化の場合だけです。"
 
 #: docs/python/operations/deactivate.md
 msgid "Deactivate (Python)"
@@ -8787,11 +8787,11 @@ msgstr "Deactivate（Python）"
 
 #: docs/python/operations/deactivate.md
 msgid "Ends the use of a key that is not compromised."
-msgstr ""
+msgstr "危殆化していない鍵の使用を終わらせます。"
 
 #: docs/python/operations/deactivate.md
 msgid "Says why the key is taken out of use, and checks the result. The message stays with the key, for whoever asks later."
-msgstr ""
+msgstr "鍵を使えなくする理由を示し、結果を確認します。メッセージは、後で問い合わせる人のために、鍵とともに残ります。"
 
 #: docs/python/operations/destroy.md
 msgid "Destroy (Python)"
@@ -8799,15 +8799,15 @@ msgstr "Destroy（Python）"
 
 #: docs/python/operations/destroy.md
 msgid "Destroys a key that is already out of use (Deactivated)."
-msgstr ""
+msgstr "すでに使えなくなっている（Deactivated の）鍵を破棄します。"
 
 #: docs/python/operations/destroy.md
 msgid "Destroys the two keys of a pair, whatever their state. `client.retire` is not an operation of KMIP: it reads the *State*, takes the key out of use if it is Active (*Revoke*, or *Deactivate* in KMIP 3.0) and sends *Destroy*."
-msgstr ""
+msgstr "状態にかかわらず、鍵ペアの 2 つの鍵を破棄します。`client.retire` は KMIP の操作ではありません。*State* を読み取り、Active なら鍵を使えなくし（*Revoke*、KMIP 3.0 では *Deactivate*）、*Destroy* を送信します。"
 
 #: docs/python/operations/destroy.md
 msgid "It sends up to three messages. If one fails, what was done before it stays done, and calling it again goes on from there. If the program knows the state, `state=State.ACTIVE` saves the first message."
-msgstr ""
+msgstr "送信するメッセージは最大 3 つです。1 つが失敗しても、それまでに行われたことは残り、もう一度呼び出すと、そこから続行します。プログラムが状態を知っていれば、`state=State.ACTIVE` で最初のメッセージを省けます。"
 
 #: docs/python/operations/obliterate.md
 msgid "Obliterate (Python)"
@@ -8815,11 +8815,11 @@ msgstr "Obliterate（Python）"
 
 #: docs/python/operations/obliterate.md
 msgid "Removes everything the server still keeps of an object that was destroyed: its attributes too."
-msgstr ""
+msgstr "破棄したオブジェクトについてサーバーがまだ保持しているものを、属性も含めて、すべて取り除きます。"
 
 #: docs/python/operations/obliterate.md
 msgid "Removes the data of a customer for good: the key is destroyed, then obliterated, and then the server is asked for it, to be sure that it is not known any more."
-msgstr ""
+msgstr "顧客のデータを永久に取り除きます。鍵を破棄し、その後で完全に取り除き、もう知られていないことを確かめるために、サーバーに問い合わせます。"
 
 #: docs/python/operations/archive.md
 msgid "Archive (Python)"
@@ -8827,11 +8827,11 @@ msgstr "Archive（Python）"
 
 #: docs/python/operations/archive.md
 msgid "Moves to the archive a key that is seldom needed."
-msgstr ""
+msgstr "まれにしか必要のない鍵を、アーカイブに移します。"
 
 #: docs/python/operations/archive.md
 msgid "Lists what is in the archive. *Locate* looks only at the objects that are on line unless the request says otherwise, with *Storage Status Mask*."
-msgstr ""
+msgstr "アーカイブに何があるかを列挙します。リクエストが *Storage Status Mask* で指定しない限り、*Locate* はオンラインのオブジェクトだけを調べます。"
 
 #: docs/python/operations/recover.md
 msgid "Recover (Python)"
@@ -8839,11 +8839,11 @@ msgstr "Recover（Python）"
 
 #: docs/python/operations/recover.md
 msgid "Brings a key back from the archive and then reads it."
-msgstr ""
+msgstr "鍵をアーカイブから元に戻し、その後で読み取ります。"
 
 #: docs/python/operations/recover.md
 msgid "If the server has no asynchronous operations, give this call a longer limit of its own: `Call(exchange_timeout_ms=...)` ([call](1)). Each read still waits `timeout_ms` of `Options` at most ([timeouts](2))."
-msgstr ""
+msgstr "サーバーに非同期の操作がなければ、この呼び出しに専用の長い制限を指定してください: `Call(exchange_timeout_ms=...)`（[呼び出し](1)）。それでも、1 回ごとの読み取りが待つのは、最長で `Options` の `timeout_ms` です（[タイムアウト](2)）。"
 
 #: docs/python/operations/re-key.md
 msgid "Re-key (Python)"
@@ -8851,19 +8851,19 @@ msgstr "Re-key（Python）"
 
 #: docs/python/operations/re-key.md
 msgid "Replaces a key with a new one that has the same attributes."
-msgstr ""
+msgstr "鍵を、同じ属性を持つ新しい鍵で置き換えます。"
 
 #: docs/python/operations/re-key.md
 msgid "The *Name* moves to the new key, so a program that finds the key by its name gets the new one. Keep the old key to decrypt what it encrypted."
-msgstr ""
+msgstr "*Name* は新しい鍵に移るので、鍵を名前で見つけるプログラムは、新しい鍵を得ます。古い鍵は、それで暗号化したものを復号するために残しておいてください。"
 
 #: docs/python/operations/re-key.md
 msgid "Prepares the change of a key one week before. With *Offset*, the new key becomes Active by itself after that time, and the program follows the *Link* of the old key to find its replacement."
-msgstr ""
+msgstr "鍵の変更を 1 週間前に準備します。*Offset* を指定すると、新しい鍵は、その時間の後に自分で Active になり、プログラムは、古い鍵の *Link* をたどって、置き換える鍵を見つけます。"
 
 #: docs/python/operations/re-key.md
 msgid "*Offset* counts from the moment the new key is made (its *Initial Date*). Until the week passes the new key is Pre-Active, and the old one is the one to encrypt with. Some servers leave the old key Deactivated after the Re-key, also with an *Offset* (Cosmian KMS 5.30.0 does): with them no key is Active until the *Offset* passes."
-msgstr ""
+msgstr "*Offset* は、新しい鍵が作られた時点（*Initial Date*）から数えます。1 週間が過ぎるまで、新しい鍵は Pre-Active で、暗号化には古い鍵を使います。サーバーの中には、*Offset* を指定しても、Re-key の後に古い鍵を Deactivated にするものがあります（Cosmian KMS 5.30.0 がそうです）。このようなサーバーでは、*Offset* が過ぎるまで、Active の鍵がありません。"
 
 #: docs/python/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (Python)"
@@ -8871,15 +8871,15 @@ msgstr "Re-key Key Pair（Python）"
 
 #: docs/python/operations/re-key-key-pair.md
 msgid "Replaces a pair with a new one that has the same attributes. The request names the private key only."
-msgstr ""
+msgstr "鍵ペアを、同じ属性を持つ新しい鍵ペアで置き換えます。リクエストで指定するのは秘密鍵だけです。"
 
 #: docs/python/operations/re-key-key-pair.md
 msgid "Replaces a pair with a longer one and asks for the certificate of the new public key, because the old certificate is for the old key."
-msgstr ""
+msgstr "鍵ペアをより長いもので置き換え、新しい公開鍵の証明書を求めます。古い証明書は、古い鍵のものであるためです。"
 
 #: docs/python/operations/re-key-key-pair.md
 msgid "If the old pair was Active and its dates were copied, the new one may be Active already; a server can then refuse `activate`. Read the *State* first if you do not know which one it is."
-msgstr ""
+msgstr "古い鍵ペアが Active で、その日付がコピーされた場合、新しい鍵ペアはすでに Active かもしれません。その場合、サーバーは `activate` を拒否することがあります。どちらかわからなければ、先に *State* を読み取ってください。"
 
 #: docs/python/operations/obtain-lease.md
 msgid "Obtain Lease (Python)"
@@ -8887,11 +8887,11 @@ msgstr "Obtain Lease（Python）"
 
 #: docs/python/operations/obtain-lease.md
 msgid "Asks how long the program may go on using a key it has read."
-msgstr ""
+msgstr "読み取った鍵を、プログラムがどれだけの時間使い続けてよいかを問い合わせます。"
 
 #: docs/python/operations/obtain-lease.md
 msgid "A copy of the key in memory that respects the lease. While the lease lasts, nothing is sent. When it ends, the program asks for another, and reads the key again only if it changed in the meantime."
-msgstr ""
+msgstr "リースを守る、メモリの中の鍵のコピーです。リースが続く間は、何も送信しません。終わると、プログラムは別のリースを求め、その間に変わっている場合に限り、鍵をもう一度読み取ります。"
 
 #: docs/python/operations/obtain-lease.md
 msgid "If the server refuses the lease, the error goes out of `material` and the old copy is not used, which is what a lease is for."
@@ -9495,7 +9495,7 @@ msgstr ""
 
 #: docs/python/operations/poll.md
 msgid "`from_poll`, which every response has, reads the answer as that of the operation polled. `done.fields` has the same, as items."
-msgstr ""
+msgstr "すべてのレスポンスにある `from_poll` は、レスポンスを、ポーリングした操作のものとして読み取ります。`done.fields` には、同じものがアイテムとしてあります。"
 
 #: docs/python/operations/poll.md
 msgid "Waits with a limit. The pause grows, so that a long operation does not fill the server with questions, and when the time is up the request is cancelled."
@@ -9507,7 +9507,7 @@ msgstr ""
 
 #: docs/python/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.version`, or `pool.version` of an asynchronous pool. The fields of a vendor that came with it are in the response (`extensions`)."
-msgstr ""
+msgstr "*Poll* のレスポンスは、どのバージョンで書かれているかを示さないので、プログラムが指定します。接続のバージョンである `client.version`、または非同期プールの `pool.version` です。付随していたベンダーのフィールドは、レスポンスにあります（`extensions`）。"
 
 #: docs/python/operations/cancel.md
 msgid "Cancel (Python)"
@@ -9743,7 +9743,7 @@ msgstr ""
 
 #: docs/go/operations.md
 msgid "`client.Send(ctx, request, response)` ([requests](1))"
-msgstr ""
+msgstr "`client.Send(ctx, request, response)`（[リクエスト](1)）"
 
 #: docs/go/operations.md
 msgid "Any request with `CallOptions` (asynchronous indicator, vendor fields)"
@@ -10731,7 +10731,7 @@ msgstr ""
 
 #: docs/go/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.Version()`, or `pool.Version()` of an asynchronous pool. The fields of a vendor that came with it are in the response (`Extensions`)."
-msgstr ""
+msgstr "*Poll* のレスポンスは、どのバージョンで書かれているかを示さないので、プログラムが指定します。接続のバージョンである `client.Version()`、または非同期プールの `pool.Version()` です。付随していたベンダーのフィールドは、レスポンスにあります（`Extensions`）。"
 
 #: docs/go/operations/cancel.md
 msgid "Cancel (Go)"
@@ -10947,7 +10947,7 @@ msgstr "`client.retire(uniqueIdentifier, reason)`: *Get Attributes*、Active の
 
 #: docs/node/operations.md
 msgid "`client.send(request, call)` ([requests](1))"
-msgstr ""
+msgstr "`client.send(request, call)`（[リクエスト](1)）"
 
 #: docs/node/operations.md
 msgid "`client.sendRaw(request)`, `pool.sendRaw(request)` ([diagnostics](1))"
@@ -10971,11 +10971,11 @@ msgstr ""
 
 #: docs/node/operations/create.md
 msgid "Makes an AES key of 256 bits that encrypts and decrypts. `createAesKey` is a [shortcut](1) of *Create*."
-msgstr ""
+msgstr "暗号化と復号を行う 256 ビットの AES の鍵を作ります。`createAesKey` は *Create* の[ショートカット](1)です。"
 
 #: docs/node/operations/create.md
 msgid "Keep the identifier, or the name: *Locate* finds the key by it. For another algorithm there is `client.createSymmetricKey(algorithm, length)`."
-msgstr ""
+msgstr "識別子または名前を保存しておいてください。*Locate* は、名前で鍵を見つけます。ほかのアルゴリズムには `client.createSymmetricKey(algorithm, length)` があります。"
 
 #: docs/node/operations/create-key-pair.md
 msgid "Create Key Pair (Node.js)"
@@ -10983,7 +10983,7 @@ msgstr "Create Key Pair（Node.js）"
 
 #: docs/node/operations/create-key-pair.md
 msgid "`usage` has two masks: the one of the private key, then the one of the public key."
-msgstr ""
+msgstr "`usage` には 2 つのマスクがあります。秘密鍵のもの、続いて公開鍵のものです。"
 
 #: docs/node/operations/register.md
 msgid "Register (Node.js)"
@@ -11003,7 +11003,7 @@ msgstr ""
 
 #: docs/node/operations/import.md
 msgid "With `restore(backup, true)` the key that was there is lost. Read it with *Export* first if something may still need it."
-msgstr ""
+msgstr "`restore(backup, true)` を指定すると、そこにあった鍵は失われます。まだ必要とするものがある可能性があれば、先に *Export* で読み取ってください。"
 
 #: docs/node/operations/derive-key.md
 msgid "Derive Key (Node.js)"
@@ -11031,7 +11031,7 @@ msgstr "Export（Node.js）"
 
 #: docs/node/operations/export.md
 msgid "`exported.object` has the key in the clear. `keyBytes` reads it, as after [*Get*](1)."
-msgstr ""
+msgstr "`exported.object` には、平文の鍵があります。[*Get*](1) の後と同じように、`keyBytes` で読み取ります。"
 
 #: docs/node/operations/locate.md
 msgid "Locate (Node.js)"
@@ -11083,7 +11083,7 @@ msgstr "Recover（Node.js）"
 
 #: docs/node/operations/recover.md
 msgid "If the server has no asynchronous operations, give this call a longer limit of its own: `call: { exchangeTimeoutMs: 600_000 }` ([call](1)). Each read still waits `timeoutMs` of `Options` at most ([timeouts](2))."
-msgstr ""
+msgstr "サーバーに非同期の操作がなければ、この呼び出しに専用の長い制限を指定してください: `call: { exchangeTimeoutMs: 600_000 }`（[呼び出し](1)）。それでも、1 回ごとの読み取りが待つのは、最長で `Options` の `timeoutMs` です（[タイムアウト](2)）。"
 
 #: docs/node/operations/re-key.md
 msgid "Re-key (Node.js)"
@@ -11335,7 +11335,7 @@ msgstr "Poll（Node.js）"
 
 #: docs/node/operations/poll.md
 msgid "`fromPoll`, which every response has, reads the answer as that of the operation polled. `done.fields` has the same, as items."
-msgstr ""
+msgstr "すべてのレスポンスにある `fromPoll` は、レスポンスを、ポーリングした操作のものとして読み取ります。`done.fields` には、同じものがアイテムとしてあります。"
 
 #: docs/node/operations/poll.md
 msgid "If the operation failed, *Poll* rejects with its `ServerError`. The server may finish before it reads the *Cancel*: [Cancel](1) says what to do then."
