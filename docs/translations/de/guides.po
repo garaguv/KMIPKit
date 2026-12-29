@@ -8467,331 +8467,331 @@ msgstr "**Der Kontext**: die Tabelle, die Spalte und der eigene Schlüssel der Z
 
 #: docs/envelope.md
 msgid "**One call to the KMS per value**, to seal and to open. For many values at once, [reuse and cache](1) cut that, at a cost."
-msgstr ""
+msgstr "**Ein Aufruf des KMS je Wert**, zum Versiegeln und zum Öffnen. Für viele Werte auf einmal verringern [Wiederverwendung und Zwischenspeichern](1) das, zu einem Preis."
 
 #: docs/envelope.md
 msgid "To mark a column once and have it sealed and opened by JPA, Entity Framework Core, SQLAlchemy or `database/sql`: [encrypted columns](1) (from 1.2.0 on). To find a row by the exact value of one: [a blind index](2) (from 1.3.0 on), and what it reveals."
-msgstr ""
+msgstr "Um eine Spalte einmal zu markieren und sie von JPA, Entity Framework Core, SQLAlchemy oder `database/sql` versiegeln und öffnen zu lassen: [verschlüsselte Spalten](1) (ab 1.2.0). Um eine Zeile über den exakten Wert einer solchen zu finden: [ein Blind Index](2) (ab 1.3.0), und was er verrät."
 
 #: docs/envelope.md
 msgid "`seal_file` and `open_file` (with each language's spelling) take two paths, and stream: memory stays at two segments whatever the size."
-msgstr ""
+msgstr "`seal_file` und `open_file` (in der Schreibweise jeder Sprache) nehmen zwei Pfade und arbeiten als Stream: Der Speicherbedarf bleibt bei zwei Segmenten, was auch immer die Größe ist."
 
 #: docs/envelope.md
 msgid "The target is written to a new file beside it, with a random name, and renamed to the target only at the end: it is whole or untouched."
-msgstr ""
+msgstr "Das Ziel wird in eine neue Datei daneben geschrieben, mit zufälligem Namen, und erst am Ende in das Ziel umbenannt: Es ist ganz oder unberührt."
 
 #: docs/envelope.md
 msgid "Opening writes that new file with permissions for its owner only (on Unix; on Windows it gets those of its directory) and renames it only once the last segment is verified. A failure removes it and leaves the target as it was: no plaintext is left behind."
-msgstr ""
+msgstr "Das Öffnen schreibt diese neue Datei mit Berechtigungen nur für ihren Eigentümer (unter Unix; unter Windows bekommt sie die ihres Verzeichnisses) und benennt sie erst um, wenn das letzte Segment verifiziert ist. Ein Fehler entfernt sie und lässt das Ziel, wie es war: Kein Klartext bleibt zurück."
 
 #: docs/envelope.md
 msgid "One failure comes after the rename. On Unix the folder is then written to the disk, so that a power cut does not undo the rename. If that fails, the call fails and its error says that the target **was replaced** and is whole: what is not known is whether it outlasts a power cut. Sealing, opening or rewrapping again is safe."
-msgstr ""
+msgstr "Ein Fehler kommt nach dem Umbenennen. Unter Unix wird der Ordner dann auf den Datenträger geschrieben, damit ein Stromausfall das Umbenennen nicht rückgängig macht. Schlägt das fehl, schlägt der Aufruf fehl, und sein Fehler sagt, dass das Ziel **ersetzt wurde** und ganz ist: Nicht bekannt ist, ob es einen Stromausfall übersteht. Noch einmal zu versiegeln, zu öffnen oder neu zu verpacken ist gefahrlos."
 
 #: docs/envelope.md
 msgid "Windows does not replace a file that another program has open: from 1.3.0 on it is tried for a second, and then the call fails."
-msgstr ""
+msgstr "Windows ersetzt keine Datei, die ein anderes Programm geöffnet hat: Ab 1.3.0 wird es eine Sekunde lang versucht, dann schlägt der Aufruf fehl."
 
 #: docs/envelope.md
 msgid "Sealing writes its new file for its owner only too: a target that others could read is the owner's alone afterwards (`chmod` it again if a group must read the sealed file)."
-msgstr ""
+msgstr "Auch das Versiegeln schreibt seine neue Datei nur für ihren Eigentümer: Ein Ziel, das andere lesen konnten, gehört danach allein dem Eigentümer (führen Sie noch einmal `chmod` aus, wenn eine Gruppe die versiegelte Datei lesen muss)."
 
 #: docs/envelope.md
 msgid "Rewrapping keeps, from 1.2.0 on, what the target had: its permissions, its owner and its group (on Unix). Only root may give a file to another user, and another user only a group it is in: a file whose owner, or whose group if it has any permission on it, cannot be kept is **left as it was**, and the call fails (in `rewrap_files`, that file is among the failed) and says as whom to run it. Otherwise whoever used the file could not open it any more. Access lists and extended attributes are not kept. If the target is a link, the file it points to is the one replaced; a link to nothing is an error. A target that did not exist is its owner's alone."
-msgstr ""
+msgstr "Das neue Verpacken behält ab 1.2.0, was das Ziel hatte: seine Berechtigungen, seinen Eigentümer und seine Gruppe (unter Unix). Nur root darf eine Datei einem anderen Benutzer geben, und ein anderer Benutzer nur einer Gruppe, in der er ist: Eine Datei, deren Eigentümer, oder deren Gruppe, wenn sie irgendeine Berechtigung daran hat, sich nicht behalten lässt, bleibt, **wie sie war**, und der Aufruf schlägt fehl (in `rewrap_files` ist diese Datei unter den fehlgeschlagenen) und sagt, als wer er auszuführen ist. Sonst könnte, wer die Datei verwendet hat, sie nicht mehr öffnen. Zugriffslisten und erweiterte Attribute werden nicht behalten. Ist das Ziel ein Link, wird die Datei ersetzt, auf die er zeigt; ein Link ins Leere ist ein Fehler. Ein Ziel, das es nicht gab, gehört allein seinem Eigentümer."
 
 #: docs/envelope.md
 msgid "The streams (`seal_stream`, `open_stream`) are for data that is not a file: a socket, an upload. **Opening a stream writes data before its end is verified**: each segment is authenticated before it is written, but data cut short at a segment's edge is found only at the end. When it fails, discard everything it wrote."
-msgstr ""
+msgstr "Die Streams (`seal_stream`, `open_stream`) sind für Daten, die keine Datei sind: ein Socket, ein Upload. **Einen Stream zu öffnen schreibt Daten, bevor ihr Ende verifiziert ist**: Jedes Segment wird authentifiziert, bevor es geschrieben wird, aber Daten, die an der Grenze eines Segments abgeschnitten sind, fallen erst am Ende auf. Schlägt es fehl, verwerfen Sie alles, was es geschrieben hat."
 
 #: docs/envelope.md
 msgid "The KMS key can be replaced by a new one without stopping the programs that use it and without decrypting any data:"
-msgstr ""
+msgstr "Der KMS-Schlüssel lässt sich durch einen neuen ersetzen, ohne die Programme anzuhalten, die ihn verwenden, und ohne Daten zu entschlüsseln:"
 
 #: docs/envelope.md
 msgid "Make the new KMS key: `kmipkit key rotate OLD` ([command line](1)), *Re-key* from a program, or `rotate` of [crypto-agility](2), which does it by name. The old key stays in the KMS."
-msgstr ""
+msgstr "Erzeugen Sie den neuen KMS-Schlüssel: `kmipkit key rotate OLD` ([Kommandozeile](1)), *Re-key* aus einem Programm oder `rotate` der [Kryptoagilität](2), das es nach Namen tut. Der alte Schlüssel bleibt im KMS."
 
 #: docs/envelope.md
 msgid "Make the envelope with the new key and `accept` the old one, and deploy the programs: what they seal uses the new key, and they open what either key sealed."
-msgstr ""
+msgstr "Erzeugen Sie den Envelope mit dem neuen Schlüssel, lassen Sie ihn mit `accept` auch den alten akzeptieren, und verteilen Sie die Programme: Was sie versiegeln, verwendet den neuen Schlüssel, und sie öffnen, was einer der beiden Schlüssel versiegelt hat."
 
 #: docs/envelope.md
 msgid "Rewrap the stored data, when convenient. `rewrap(client, sealed, new_key)` asks the KMS to decrypt the data key with the old key and encrypt it with the new one. Only the key part changes: the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for one file, in place if asked. `rewrap_files(client, files)` (from 1.2.0 on) does it for many files, as the next part says."
-msgstr ""
+msgstr "Verpacken Sie die gespeicherten Daten neu, wann es passt. `rewrap(client, sealed, new_key)` bittet das KMS, den Datenschlüssel mit dem alten Schlüssel zu entschlüsseln und mit dem neuen zu verschlüsseln. Nur der Schlüsselteil ändert sich: Die Daten werden kopiert, nicht entschlüsselt, und der Kontext wird nicht gebraucht. `rewrap_file` tut es für eine Datei, auf Wunsch an Ort und Stelle. `rewrap_files(client, files)` (ab 1.2.0) tut es für viele Dateien, wie der nächste Teil sagt."
 
 #: docs/envelope.md
 msgid "Prove that nothing is left: rewrap everything again. It must find nothing to move. It reads the header of every file, every time, so its answer is about the files as they are now. If it moved one, a program still seals with the old key: find it, and repeat."
-msgstr ""
+msgstr "Weisen Sie nach, dass nichts übrig ist: Verpacken Sie alles noch einmal neu. Es darf nichts mehr zu übertragen finden. Es liest jedes Mal den Header jeder Datei, seine Antwort gilt also für die Dateien, wie sie jetzt sind. Hat es eine übertragen, versiegelt noch ein Programm mit dem alten Schlüssel: Finden Sie es, und wiederholen Sie."
 
 #: docs/envelope.md
 msgid "Revoke the old key in the KMS (`kmipkit key revoke OLD --reason superseded`) and stop accepting it. It becomes *Deactivated*: KMIP lets it decrypt but never encrypt, so nothing new is sealed with it. From a program, in KMIP 3.0 send *Deactivate* and not *Revoke*, which there makes the key *Compromised* whatever the reason is (`kmipkit key revoke` does it for you)."
-msgstr ""
+msgstr "Widerrufen Sie den alten Schlüssel im KMS (`kmipkit key revoke OLD --reason superseded`), und akzeptieren Sie ihn nicht mehr. Er wird *Deactivated*: KMIP lässt ihn entschlüsseln, aber nie verschlüsseln, es wird also nichts Neues damit versiegelt. Aus einem Programm senden Sie in KMIP 3.0 *Deactivate* und nicht *Revoke*, das den Schlüssel dort *Compromised* macht, was auch immer der Grund ist (`kmipkit key revoke` macht es für Sie richtig)."
 
 #: docs/envelope.md
 msgid "**Before you destroy the old key, repeat step 4**, over every place that holds sealed data: what was put back from a backup since then is under the old key again. Backups themselves are not rewrapped: keep the key while you may need one. What it sealed never opens again once it is destroyed."
-msgstr ""
+msgstr "**Bevor Sie den alten Schlüssel vernichten, wiederholen Sie Schritt 4**, über jeden Ort, der versiegelte Daten enthält: Was seitdem aus einem Backup zurückgespielt wurde, liegt wieder unter dem alten Schlüssel. Die Backups selbst werden nicht neu verpackt: Behalten Sie den Schlüssel, solange Sie eines brauchen könnten. Was er versiegelt hat, lässt sich nie wieder öffnen, sobald er vernichtet ist."
 
 #: docs/envelope.md
 msgid "The command line does steps 3 and 4 for files: [the whole rotation](1), command by command."
-msgstr ""
+msgstr "Die Kommandozeile erledigt die Schritte 3 und 4 für Dateien: [die ganze Rotation](1), Befehl für Befehl."
 
 #: docs/envelope.md
 msgid "`info(sealed)` and `info_file(path)` say which KMS key a piece of sealed data names, and its sizes, without the KMS: to find what is left to rewrap."
-msgstr ""
+msgstr "`info(sealed)` und `info_file(path)` sagen ohne das KMS, welchen KMS-Schlüssel versiegelte Daten nennen, und ihre Größen: um zu finden, was noch neu zu verpacken ist."
 
 #: docs/envelope.md
 msgid "`rewrap_files` takes a list of sealed files:"
-msgstr ""
+msgstr "`rewrap_files` nimmt eine Liste versiegelter Dateien:"
 
 #: docs/envelope.md
 msgid "The header of each file is read. A file that names the envelope's key is left alone and counted as already done; any other is rewrapped in place (to a new file beside it, renamed over it at the end), so its key must be one the envelope accepts. Nothing but the file itself says that it is done: files put back from a backup, a second rotation and paths relative to another folder are all seen as they are."
-msgstr ""
+msgstr "Der Header jeder Datei wird gelesen. Eine Datei, die den Schlüssel des Envelopes nennt, wird in Ruhe gelassen und als schon erledigt gezählt; jede andere wird an Ort und Stelle neu verpackt (in eine neue Datei daneben, die am Ende über sie umbenannt wird), ihr Schlüssel muss also einer sein, den der Envelope akzeptiert. Nur die Datei selbst sagt, dass sie erledigt ist: Dateien, die aus einem Backup zurückgespielt wurden, eine zweite Rotation und Pfade relativ zu einem anderen Ordner werden alle so gesehen, wie sie sind."
 
 #: docs/envelope.md
 msgid "If the run stops (the program killed, the machine restarted), run it again: each file is whole, under the old key or the new one, and those already moved cost one small read. On Unix the rename is written to the disk before the file is counted."
-msgstr ""
+msgstr "Bricht der Lauf ab (das Programm abgeschossen, die Maschine neu gestartet), führen Sie ihn noch einmal aus: Jede Datei ist ganz, unter dem alten oder dem neuen Schlüssel, und die schon übertragenen kosten ein kurzes Lesen. Unter Unix wird das Umbenennen auf den Datenträger geschrieben, bevor die Datei gezählt wird."
 
 #: docs/envelope.md
 msgid "A program killed while it writes leaves the new file, hidden and maybe half written: `.NAME.kmipkit-....tmp`. A program that walks a folder to make its list leaves those out, as `kmipkit rewrap-all` does; delete them when no run is going on."
-msgstr ""
+msgstr "Ein Programm, das beim Schreiben abgeschossen wird, hinterlässt die neue Datei, versteckt und womöglich halb geschrieben: `.NAME.kmipkit-....tmp`. Ein Programm, das einen Ordner durchläuft, um seine Liste zu bilden, lässt diese aus, wie `kmipkit rewrap-all` es tut; löschen Sie sie, wenn kein Lauf im Gange ist."
 
 #: docs/envelope.md
 msgid "A file that fails (not sealed data, under a key the envelope does not accept, refused by the KMS) is put in the report with its error and left as it was, unless its error says that it was replaced ([Files](1)); the other files still move."
-msgstr ""
+msgstr "Eine Datei, die fehlschlägt (keine versiegelten Daten, unter einem Schlüssel, den der Envelope nicht akzeptiert, vom KMS abgelehnt), kommt mit ihrem Fehler in den Bericht und bleibt, wie sie war, es sei denn, ihr Fehler sagt, dass sie ersetzt wurde ([Dateien](1)); die anderen Dateien werden trotzdem übertragen."
 
 #: docs/envelope.md
 msgid "The report says how many files were rewrapped and how many were already done, and lists each failure. Run again until it lists none and rewraps none."
-msgstr ""
+msgstr "Der Bericht sagt, wie viele Dateien neu verpackt wurden und wie viele schon erledigt waren, und listet jeden Fehlschlag auf. Führen Sie es wieder aus, bis er keinen auflistet und nichts neu verpackt."
 
 #: docs/envelope.md
 msgid "A link in the list is followed: the file it points to moves. A file with several hard links stops being shared: give every name of it, and each gets a copy of its own under the new key."
-msgstr ""
+msgstr "Einem Link in der Liste wird gefolgt: Die Datei, auf die er zeigt, wird übertragen. Eine Datei mit mehreren harten Links wird nicht mehr geteilt: Geben Sie jeden ihrer Namen an, und jeder bekommt eine eigene Kopie unter dem neuen Schlüssel."
 
 #: docs/envelope.md
 msgid "A path given twice to the call that takes many files is done, and counted, once."
-msgstr ""
+msgstr "Ein Pfad, der dem Aufruf für viele Dateien zweimal gegeben wird, wird einmal erledigt und gezählt."
 
 #: docs/envelope.md
 msgid "Do not rewrap a file while a program seals it again: the one that ends last wins, and that can be the old content."
-msgstr ""
+msgstr "Verpacken Sie keine Datei neu, während ein Programm sie noch einmal versiegelt: Es gewinnt, was zuletzt endet, und das kann der alte Inhalt sein."
 
 #: docs/envelope.md
 msgid "The same in every language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). From the terminal, `kmipkit rewrap-all` walks folders ([cli.md](9))."
-msgstr ""
+msgstr "Dasselbe in jeder Sprache: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). Vom Terminal aus durchläuft `kmipkit rewrap-all` Ordner ([cli.md](9))."
 
 #: docs/envelope.md
 msgid "The command line [`kmipkit`](1) (from 1.1.0 on) seals, opens, rewraps and inspects files in the same format:"
-msgstr ""
+msgstr "Die Kommandozeile [`kmipkit`](1) (ab 1.1.0) versiegelt, öffnet, verpackt neu und untersucht Dateien im selben Format:"
 
 #: docs/envelope.md
 msgid "Which keys it opens with"
-msgstr ""
+msgstr "Mit welchen Schlüsseln er öffnet"
 
 #: docs/envelope.md
 msgid "The identifier of the KMS key is written in the sealed data, and anyone who can write the data can change it. So an envelope opens only with its own key and those added with `accept`: data that names another fails before anything is sent (kind `Configuration`). `accept_any_key` opens with whatever key the data names, among those the client may use: for a program that only ever talks to a KMS whose keys are all for this."
-msgstr ""
+msgstr "Die Kennung des KMS-Schlüssels steht in den versiegelten Daten, und wer die Daten schreiben kann, kann sie ändern. Deshalb öffnet ein Envelope nur mit seinem eigenen Schlüssel und denen, die mit `accept` hinzugefügt wurden: Daten, die einen anderen nennen, schlagen fehl, bevor etwas gesendet wird (Fehlerart `Configuration`). `accept_any_key` öffnet mit jedem Schlüssel, den die Daten nennen, unter denen, die der Client verwenden darf: für ein Programm, das immer nur mit einem KMS spricht, dessen Schlüssel alle hierfür da sind."
 
 #: docs/envelope.md
 msgid "Reusing a data key and caching opened ones"
-msgstr ""
+msgstr "Einen Datenschlüssel wiederverwenden und geöffnete zwischenspeichern"
 
 #: docs/envelope.md
 msgid "By default every message has a data key of its own, and sealing or opening it is one call to the KMS. A busy program can keep data keys in memory, for a time, and call the KMS once for many messages. Two settings, both off by default:"
-msgstr ""
+msgstr "Standardmäßig hat jede Nachricht einen eigenen Datenschlüssel, und sie zu versiegeln oder zu öffnen ist ein Aufruf des KMS. Ein stark ausgelastetes Programm kann Datenschlüssel eine Zeit lang im Speicher behalten und das KMS einmal für viele Nachrichten aufrufen. Zwei Einstellungen, beide standardmäßig ausgeschaltet:"
 
 #: docs/envelope.md
 msgid "`reuse_data_key(messages, time)`: sealing uses one data key for up to `messages` messages, for up to `time`, and for up to 1 GiB of data (`reuse_data_key_bytes(bytes)` changes it, from 1.3.0 on). Whichever comes first, the next message gets a new one. It saves *Encrypt*."
-msgstr ""
+msgstr "`reuse_data_key(messages, time)`: Das Versiegeln verwendet einen Datenschlüssel für bis zu `messages` Nachrichten, bis zu `time` lang und für bis zu 1 GiB Daten (`reuse_data_key_bytes(bytes)` ändert das, ab 1.3.0). Was auch immer zuerst eintritt, die nächste Nachricht bekommt einen neuen. Es spart *Encrypt*."
 
 #: docs/envelope.md
 msgid "`cache_data_keys(entries, time)`: opening keeps up to `entries` data keys the KMS opened, each for up to `time`. It saves *Decrypt*, for values sealed with a reused data key or opened again and again."
-msgstr ""
+msgstr "`cache_data_keys(entries, time)`: Das Öffnen behält bis zu `entries` Datenschlüssel, die das KMS geöffnet hat, jeden bis zu `time` lang. Es spart *Decrypt*, für Werte, die mit einem wiederverwendeten Datenschlüssel versiegelt sind oder immer wieder geöffnet werden."
 
 #: docs/envelope.md
 msgid "**While a data key is kept, the KMS is not asked.** If the KMS key is revoked, destroyed or rotated, or the program's permission is withdrawn, an envelope with these settings **goes on sealing and opening until `time` passes**. `time` is that window: choose the longest you accept. To close it at once, call `clear_data_keys()` in every program (from 1.3.0 on), or restart them."
-msgstr ""
+msgstr "**Solange ein Datenschlüssel behalten wird, wird das KMS nicht gefragt.** Wird der KMS-Schlüssel widerrufen, vernichtet oder rotiert oder dem Programm die Berechtigung entzogen, **versiegelt und öffnet** ein Envelope mit diesen Einstellungen **weiter, bis `time` verstrichen ist**. `time` ist dieses Zeitfenster: Wählen Sie das längste, das Sie hinnehmen. Um es sofort zu schließen, rufen Sie in jedem Programm `clear_data_keys()` auf (ab 1.3.0), oder starten Sie die Programme neu."
 
 #: docs/envelope.md
 msgid "There is no default for the messages, the entries and the times: the program says them. A prudent start is 1000 messages, 100 entries and 5 minutes for both."
-msgstr ""
+msgstr "Für die Nachrichten, die Einträge und die Zeiten gibt es keinen Standardwert: Das Programm gibt sie an. Ein vorsichtiger Anfang sind 1000 Nachrichten, 100 Einträge und 5 Minuten für beide."
 
 #: docs/envelope.md
 msgid "Limit"
-msgstr ""
+msgstr "Limit"
 
 #: docs/envelope.md
 msgid "Not beyond"
-msgstr ""
+msgstr "Nicht über"
 
 #: docs/envelope.md
 msgid "Messages of a reused data key"
-msgstr ""
+msgstr "Nachrichten eines wiederverwendeten Datenschlüssels"
 
 #: docs/envelope.md
 msgid "2^32; more counts as 2^32"
-msgstr ""
+msgstr "2^32; mehr zählt als 2^32"
 
 #: docs/envelope.md
 msgid "[The arithmetic](1)."
-msgstr ""
+msgstr "[Die Rechnung](1)."
 
 #: docs/envelope.md
 msgid "Bytes of a reused data key"
-msgstr ""
+msgstr "Bytes eines wiederverwendeten Datenschlüssels"
 
 #: docs/envelope.md
 msgid "1 TiB; more counts as 1 TiB"
-msgstr ""
+msgstr "1 TiB; mehr zählt als 1 TiB"
 
 #: docs/envelope.md
 msgid "A data key that leaks opens all it sealed: 1 GiB bounds that, and one call per GiB is not noticed."
-msgstr ""
+msgstr "Ein Datenschlüssel, der geleakt wird, öffnet alles, was er versiegelt hat: 1 GiB begrenzt das, und ein Aufruf je GiB fällt nicht auf."
 
 #: docs/envelope.md
 msgid "Time of a reused or an opened data key"
-msgstr ""
+msgstr "Zeit eines wiederverwendeten oder eines geöffneten Datenschlüssels"
 
 #: docs/envelope.md
 msgid "It is the window above."
-msgstr ""
+msgstr "Sie ist das Zeitfenster von oben."
 
 #: docs/envelope.md
 msgid "Opened data keys"
-msgstr ""
+msgstr "Geöffnete Datenschlüssel"
 
 #: docs/envelope.md
 msgid "Memory: about 250 bytes each. When full, the oldest goes."
-msgstr ""
+msgstr "Speicher: etwa 250 Bytes für jeden. Ist er voll, weicht der älteste."
 
 #: docs/envelope.md
 msgid "Zero for any of them turns its setting off."
-msgstr ""
+msgstr "Eine 0 bei einem davon schaltet seine Einstellung aus."
 
 #: docs/envelope.md
 msgid "What it costs in safety, and what stays as it was:"
-msgstr ""
+msgstr "Was es an Sicherheit kostet, und was bleibt, wie es war:"
 
 #: docs/envelope.md
 msgid "**A leaked data key opens every message it sealed**, instead of one. It is in the program's memory while it is kept."
-msgstr ""
+msgstr "**Ein geleakter Datenschlüssel öffnet jede Nachricht, die er versiegelt hat**, statt einer. Er ist im Speicher des Programms, solange er behalten wird."
 
 #: docs/envelope.md
 msgid "**The KMS sees fewer calls**: its log no longer shows each message, and it cannot refuse one. Nor can a [policy or a request hook](1) of the client, which look at calls."
-msgstr ""
+msgstr "**Das KMS sieht weniger Aufrufe**: Sein Log zeigt nicht mehr jede Nachricht, und es kann keine einzelne ablehnen. Ebenso wenig können es eine [Richtlinie oder ein Anfrage-Hook](1) des Clients, die Aufrufe betrachten."
 
 #: docs/envelope.md
 msgid "**The cache is the envelope's, not the client's.** A data key opened with one client's credentials opens for every client the envelope is used with. If your clients have different rights, or talk to different servers, give each its own envelope."
-msgstr ""
+msgstr "**Der Zwischenspeicher gehört dem Envelope, nicht dem Client.** Ein Datenschlüssel, der mit den Zugangsdaten eines Clients geöffnet wurde, öffnet für jeden Client, mit dem der Envelope verwendet wird. Haben Ihre Clients verschiedene Rechte oder sprechen sie mit verschiedenen Servern, geben Sie jedem seinen eigenen Envelope."
 
 #: docs/envelope.md
 msgid "Each message still has an encryption key of its own, derived with a fresh random salt, and its context is checked every time: values that share a data key do not open in each other's place."
-msgstr ""
+msgstr "Jede Nachricht hat weiterhin ihren eigenen Schlüssel zum Verschlüsseln, mit einem frischen zufälligen Salt abgeleitet, und ihr Kontext wird jedes Mal geprüft: Werte, die sich einen Datenschlüssel teilen, lassen sich nicht einer an der Stelle des anderen öffnen."
 
 #: docs/envelope.md
 msgid "The format does not change: what is sealed with these settings opens without them, and, in suite 1, with 1.1.0 and 1.2.0."
-msgstr ""
+msgstr "Das Format ändert sich nicht: Was mit diesen Einstellungen versiegelt ist, lässt sich ohne sie öffnen, und in Suite 1 auch mit 1.1.0 und 1.2.0."
 
 #: docs/envelope.md
 msgid "Details that matter sometimes:"
-msgstr ""
+msgstr "Einzelheiten, auf die es manchmal ankommt:"
 
 #: docs/envelope.md
 msgid "**Bytes.** What `seal` and `seal_file` are given counts before it is sealed, so it never passes the limit: a message that does not fit gets a new data key. The size of a stream is known only at its end and counts then. Until then nothing else uses its data key, so only that one stream can pass the limit, and streams sealed at the same moment ask the KMS for a data key each (one *Encrypt*). A file that grows while it is sealed is sealed again as a stream."
-msgstr ""
+msgstr "**Bytes.** Was `seal` und `seal_file` bekommen, zählt, bevor es versiegelt wird, das Limit wird also nie überschritten: Eine Nachricht, die nicht hineinpasst, bekommt einen neuen Datenschlüssel. Die Größe eines Streams ist erst an seinem Ende bekannt und zählt dann. Bis dahin verwendet nichts anderes seinen Datenschlüssel, nur dieser eine Stream kann das Limit also überschreiten, und Streams, die im selben Moment versiegelt werden, verlangen vom KMS je einen Datenschlüssel (ein *Encrypt*). Eine Datei, die wächst, während sie versiegelt wird, wird noch einmal als Stream versiegelt."
 
 #: docs/envelope.md
 msgid "**Threads** share the kept keys. When a data key runs out, those sealing at that moment ask for one each, and one is kept."
-msgstr ""
+msgstr "**Threads** teilen sich die behaltenen Schlüssel. Ist ein Datenschlüssel aufgebraucht, verlangen die, die in diesem Moment versiegeln, je einen, und einer wird behalten."
 
 #: docs/envelope.md
 msgid "**Processes.** A process made with `fork` starts with no data key, whatever its parent had (from 1.3.0 on), so each limit is for one process. Call `fork` while no other thread uses the envelope, and give the child clients of its own."
-msgstr ""
+msgstr "**Prozesse.** Ein mit `fork` erzeugter Prozess beginnt ohne Datenschlüssel, was auch immer sein Elternprozess hatte (ab 1.3.0), jedes Limit gilt also für einen Prozess. Rufen Sie `fork` auf, während kein anderer Thread den Envelope verwendet, und geben Sie dem Kindprozess eigene Clients."
 
 #: docs/envelope.md
 msgid "**Erasing.** A data key is overwritten in memory when it is let go: replaced, pushed out, cleared, or the envelope freed. One past a limit is let go at the next seal or open with the envelope: a program that does neither for a while and must not hold it calls `clear_data_keys()`."
-msgstr ""
+msgstr "**Löschen.** Ein Datenschlüssel wird im Speicher überschrieben, wenn er losgelassen wird: ersetzt, verdrängt, geleert oder mit dem Envelope freigegeben. Einer über einem Limit wird beim nächsten Versiegeln oder Öffnen mit dem Envelope losgelassen: Ein Programm, das eine Weile keines von beiden tut und ihn nicht halten darf, ruft `clear_data_keys()` auf."
 
 #: docs/envelope.md
 msgid "**Sleep.** On Linux and macOS the time does not run while the machine is suspended."
-msgstr ""
+msgstr "**Ruhezustand.** Unter Linux und macOS läuft die Zeit nicht weiter, während die Maschine angehalten ist."
 
 #: docs/envelope.md
 msgid "**Rewrapping** always asks the KMS. Values that shared a data key each get a key part of their own, so opening them afterwards is one *Decrypt* for each, the first time."
-msgstr ""
+msgstr "**Das neue Verpacken** fragt immer das KMS. Werte, die sich einen Datenschlüssel geteilt haben, bekommen jeder einen eigenen Schlüsselteil, sie danach zu öffnen ist also beim ersten Mal ein *Decrypt* für jeden."
 
 #: docs/envelope.md
 msgid "How much it saves is in [performance.md](1); how many calls a program makes, in the [metrics](2) of *Encrypt* and *Decrypt*."
-msgstr ""
+msgstr "Wie viel es spart, steht in [performance.md](1); wie viele Aufrufe ein Programm macht, in den [Metriken](2) von *Encrypt* und *Decrypt*."
 
 #: docs/envelope.md
 msgid "The two suites"
-msgstr ""
+msgstr "Die beiden Suiten"
 
 #: docs/envelope.md
 msgid "From 1.5.0 on, sealed data can be written in two ways. Both encrypt with AES-256-GCM, and both are read by every language with no setting: which one it is, the data says."
-msgstr ""
+msgstr "Ab 1.5.0 lassen sich versiegelte Daten auf zwei Arten schreiben. Beide verschlüsseln mit AES-256-GCM, und jede Sprache liest beide ohne Einstellung: Welche es ist, sagen die Daten."
 
 #: docs/envelope.md
 msgid "Suite 1, the default"
-msgstr ""
+msgstr "Suite 1, die Voreinstellung"
 
 #: docs/envelope.md
 msgid "Suite 2"
-msgstr ""
+msgstr "Suite 2"
 
 #: docs/envelope.md
 msgid "The nonce of each segment"
-msgstr ""
+msgstr "Die Nonce jedes Segments"
 
 #: docs/envelope.md
 msgid "Made by KMIPKit: a prefix derived from the data key, and the number of the segment"
-msgstr ""
+msgstr "Von KMIPKit erzeugt: ein Präfix, das aus dem Datenschlüssel abgeleitet ist, und die Nummer des Segments"
 
 #: docs/envelope.md
 msgid "Made inside the cryptographic module of OpenSSL, at random, and written with the segment"
-msgstr ""
+msgstr "Im kryptografischen Modul von OpenSSL zufällig erzeugt und mit dem Segment geschrieben"
 
 #: docs/envelope.md
 msgid "Two equal nonces in one message"
-msgstr ""
+msgstr "Zwei gleiche Nonces in einer Nachricht"
 
 #: docs/envelope.md
 msgid "Cannot happen"
-msgstr ""
+msgstr "Kann nicht vorkommen"
 
 #: docs/envelope.md
 msgid "Can happen, by chance: less than 2^-49 for a message of 1 TiB"
-msgstr ""
+msgstr "Kann zufällig vorkommen: weniger als 2^-49 bei einer Nachricht von 1 TiB"
 
 #: docs/envelope.md
 msgid "1.1.0 and later"
-msgstr ""
+msgstr "1.1.0 und neuer"
 
 #: docs/envelope.md
 msgid "1.5.0 and later"
-msgstr ""
+msgstr "1.5.0 und neuer"
 
 #: docs/envelope.md
 msgid "Each segment adds"
-msgstr ""
+msgstr "Jedes Segment fügt hinzu"
 
 #: docs/envelope.md
 msgid "16 bytes"
-msgstr ""
+msgstr "16 Bytes"
 
 #: docs/envelope.md
 msgid "28 bytes"
-msgstr ""
+msgstr "28 Bytes"
 
 #: docs/envelope.md
 msgid "**When to choose suite 2.** When you have to work with a validated module (FIPS 140), whose rules want the module to make the nonce of AES-GCM: [what was measured](1). For anything else, stay with suite 1. Suite 2 is not safer: it is for who needs that approval."
-msgstr ""
+msgstr "**Wann Suite 2 zu wählen ist.** Wenn Sie mit einem validierten Modul (FIPS 140) arbeiten müssen, dessen Regeln wollen, dass das Modul die Nonce von AES-GCM erzeugt: [was gemessen wurde](1). Bleiben Sie für alles andere bei Suite 1. Suite 2 ist nicht sicherer: Sie ist für alle, die diese Zulassung brauchen."
 
 #: docs/envelope.md
 msgid "**How to choose it.** One setting of the envelope, which decides what it seals from then on:"
-msgstr ""
+msgstr "**Wie sie zu wählen ist.** Eine Einstellung des Envelopes, die entscheidet, was er von da an versiegelt:"
 
 #: docs/envelope.md
 msgid "`new Envelope(key, { suite: 2 })`, or `await envelope.suite(2)`"
@@ -8799,83 +8799,83 @@ msgstr "`new Envelope(key, { suite: 2 })` oder `await envelope.suite(2)`"
 
 #: docs/envelope.md
 msgid "Another number is refused when something is sealed, with the kind `Configuration`, and by the two frameworks when the envelope is made."
-msgstr ""
+msgstr "Eine andere Nummer wird abgelehnt, wenn etwas versiegelt wird, mit der Fehlerart `Configuration`, und von den beiden Frameworks, wenn der Envelope erzeugt wird."
 
 #: docs/envelope.md
 msgid "**Update every reader first.** A program with KMIPKit 1.1.0 to 1.4.0 does not open suite 2. It fails before asking the KMS, with the kind `Integrity` and this message:"
-msgstr ""
+msgstr "**Aktualisieren Sie zuerst alle, die lesen.** Ein Programm mit KMIPKit 1.1.0 bis 1.4.0 öffnet Suite 2 nicht. Es schlägt fehl, bevor es das KMS fragt, mit der Fehlerart `Integrity` und dieser Meldung:"
 
 #: docs/envelope.md
 msgid "So update every program that reads, then set the suite in those that write."
-msgstr ""
+msgstr "Aktualisieren Sie also jedes Programm, das liest, und setzen Sie dann die Suite in denen, die schreiben."
 
 #: docs/envelope.md
 msgid "**To move data from one suite to the other**, open it and seal it again. A [rewrap](1) changes the KMS key and leaves the data in the suite it has, whatever the setting says."
-msgstr ""
+msgstr "**Um Daten von einer Suite in die andere zu bringen**, öffnen Sie sie und versiegeln Sie sie noch einmal. Ein [neues Verpacken](1) wechselt den KMS-Schlüssel und lässt die Daten in der Suite, die sie haben, was auch immer die Einstellung sagt."
 
 #: docs/envelope.md
 msgid "**OpenSSL.** Suite 2 needs two things of it: a nonce that it makes itself, and the key derivation KBKDF. Every OpenSSL from 3.0 on has both, unless it was built without them. If the one in use does not, sealing and opening suite 2 fail with the kind `Configuration` and `the OpenSSL in use cannot do the envelope's suite 2`. Nothing is then sealed in another way, and suite 1 goes on working."
-msgstr ""
+msgstr "**OpenSSL.** Suite 2 braucht zweierlei davon: eine Nonce, die es selbst erzeugt, und die Schlüsselableitung KBKDF. Jedes OpenSSL ab 3.0 hat beides, es sei denn, es wurde ohne sie gebaut. Hat das verwendete sie nicht, schlagen Versiegeln und Öffnen mit Suite 2 mit der Fehlerart `Configuration` und `the OpenSSL in use cannot do the envelope's suite 2` fehl. Es wird dann nichts auf andere Weise versiegelt, und Suite 1 funktioniert weiter."
 
 #: docs/envelope.md
 msgid "**The limits.** Three keys take part, and each has its own:"
-msgstr ""
+msgstr "**Die Limits.** Drei Schlüssel sind beteiligt, und jeder hat sein eigenes:"
 
 #: docs/envelope.md
 msgid "What it encrypts"
-msgstr ""
+msgstr "Was er verschlüsselt"
 
 #: docs/envelope.md
 msgid "The key of the message"
-msgstr ""
+msgstr "Der Schlüssel der Nachricht"
 
 #: docs/envelope.md
 msgid "Its segments. Each message has another."
-msgstr ""
+msgstr "Ihre Segmente. Jede Nachricht hat einen anderen."
 
 #: docs/envelope.md
 msgid "2^32 segments. The probability that two of its nonces are equal is less than n² / 2^97 for n segments: with segments of 64 KiB, 2^-69 for 1 GiB and 2^-49 for 1 TiB. Larger segments make it smaller. Two equal ones would show the difference between two segments, and let them be forged."
-msgstr ""
+msgstr "2^32 Segmente. Die Wahrscheinlichkeit, dass zwei seiner Nonces gleich sind, ist kleiner als n² / 2^97 bei n Segmenten: mit Segmenten von 64 KiB 2^-69 bei 1 GiB und 2^-49 bei 1 TiB. Größere Segmente machen sie kleiner. Zwei gleiche würden den Unterschied zwischen zwei Segmenten zeigen und es ermöglichen, sie zu fälschen."
 
 #: docs/envelope.md
 msgid "The data key"
-msgstr ""
+msgstr "Der Datenschlüssel"
 
 #: docs/envelope.md
 msgid "Nothing: the others are derived from it"
-msgstr ""
+msgstr "Nichts: Die anderen werden aus ihm abgeleitet"
 
 #: docs/envelope.md
 msgid "Those of [reuse](1), as in suite 1."
-msgstr ""
+msgstr "Die der [Wiederverwendung](1), wie in Suite 1."
 
 #: docs/envelope.md
 msgid "The KMS key"
-msgstr ""
+msgstr "Der KMS-Schlüssel"
 
 #: docs/envelope.md
 msgid "The data keys, one for each message without reuse and one for each rewrap"
-msgstr ""
+msgstr "Die Datenschlüssel, einen für jede Nachricht ohne Wiederverwendung und einen für jedes neue Verpacken"
 
 #: docs/envelope.md
 msgid "2^32 in all, of all the programs that use it, as in suite 1. KMIPKit cannot count them: change the KMS key before."
-msgstr ""
+msgstr "2^32 insgesamt, von allen Programmen, die ihn verwenden, wie in Suite 1. KMIPKit kann sie nicht zählen: Wechseln Sie den KMS-Schlüssel vorher."
 
 #: docs/envelope.md
 msgid "Byte by byte: [the format](1). Why it is so: [decision 0071](2)."
-msgstr ""
+msgstr "Byte für Byte: [das Format](1). Warum es so ist: [Entscheidung 0071](2)."
 
 #: docs/envelope.md
 msgid "The data was changed, cut, reordered or extended; the context is another; the KMS key is another one the envelope accepts"
-msgstr ""
+msgstr "Die Daten wurden verändert, abgeschnitten, umgeordnet oder verlängert; der Kontext ist ein anderer; der KMS-Schlüssel ist ein anderer, den der Envelope akzeptiert"
 
 #: docs/envelope.md
 msgid "One text for all, which does not say which: \"the sealed data does not open: it was changed, or the context or the key is not the one it was sealed with\"."
-msgstr ""
+msgstr "Ein Text für alle, der nicht sagt, was davon zutrifft: „the sealed data does not open: it was changed, or the context or the key is not the one it was sealed with“."
 
 #: docs/envelope.md
 msgid "The part of the header the KMS opens (the wrapped data key, its IV or tag) was changed"
-msgstr ""
+msgstr "Der Teil des Headers, den das KMS öffnet (der verpackte Datenschlüssel, sein IV oder sein Tag), wurde verändert"
 
 #: docs/envelope.md
 msgid "`Integrity`, or `Server`"
@@ -8883,131 +8883,131 @@ msgstr "`Integrity` oder `Server`"
 
 #: docs/envelope.md
 msgid "`Integrity` with the same text when the KMS answers *Cryptographic Failure*, as Cosmian KMS does; a KMS that refuses with another reason gives its own, as for any call."
-msgstr ""
+msgstr "`Integrity` mit demselben Text, wenn das KMS mit *Cryptographic Failure* antwortet, wie Cosmian KMS es tut; ein KMS, das mit einem anderen Grund ablehnt, gibt seinen eigenen an, wie bei jedem Aufruf."
 
 #: docs/envelope.md
 msgid "It is not sealed data: another magic, an unknown version, suite, flag or wrapping method, a length out of bounds, a header cut short"
-msgstr ""
+msgstr "Es sind keine versiegelten Daten: eine andere Magic, eine unbekannte Version, Suite, ein unbekanntes Flag oder eine unbekannte Methode zum Verpacken, eine Länge außerhalb der Grenzen, ein abgeschnittener Header"
 
 #: docs/envelope.md
 msgid "\"this is not sealed data KMIPKit can open: ...\" with what."
-msgstr ""
+msgstr "„this is not sealed data KMIPKit can open: ...“ und was nicht stimmt."
 
 #: docs/envelope.md
 msgid "A KMS key the envelope does not accept; a segment size out of bounds; a suite that is not known, to seal; a file or stream that cannot be read or written"
-msgstr ""
+msgstr "Ein KMS-Schlüssel, den der Envelope nicht akzeptiert; eine Segmentgröße außerhalb der Grenzen; eine Suite zum Versiegeln, die nicht bekannt ist; eine Datei oder ein Stream, der sich nicht lesen oder schreiben lässt"
 
 #: docs/envelope.md
 msgid "What, and which."
-msgstr ""
+msgstr "Was, und welche."
 
 #: docs/envelope.md
 msgid "The OpenSSL in use lacks what suite 2 needs"
-msgstr ""
+msgstr "Dem verwendeten OpenSSL fehlt, was Suite 2 braucht"
 
 #: docs/envelope.md
 msgid "\"the OpenSSL in use cannot do the envelope's suite 2: ...\" with its reason."
-msgstr ""
+msgstr "„the OpenSSL in use cannot do the envelope's suite 2: ...“ mit seinem Grund."
 
 #: docs/envelope.md
 msgid "The KMS refused (a key that is not *Active*, not allowed to *Encrypt*)"
-msgstr ""
+msgstr "Das KMS hat abgelehnt (ein Schlüssel, der nicht *Active* ist oder nicht für *Encrypt* zugelassen)"
 
 #: docs/envelope.md
 msgid "The server's reason, as for any call."
-msgstr ""
+msgstr "Der Grund des Servers, wie bei jedem Aufruf."
 
 #: docs/envelope.md
 msgid "The request hook or a policy refused the *Encrypt* or *Decrypt*"
-msgstr ""
+msgstr "Der Anfrage-Hook oder eine Richtlinie hat das *Encrypt* oder *Decrypt* abgelehnt"
 
 #: docs/envelope.md
 msgid "The reason."
-msgstr ""
+msgstr "Der Grund."
 
 #: docs/envelope.md
 msgid "What does not open must not be used. `Integrity` from data that should open is worth an alert: data at rest was changed, or the program mixed contexts."
-msgstr ""
+msgstr "Was sich nicht öffnen lässt, darf nicht verwendet werden. `Integrity` bei Daten, die sich öffnen lassen sollten, ist einen Alarm wert: Gespeicherte Daten wurden verändert, oder das Programm hat Kontexte verwechselt."
 
 #: docs/envelope.md
 msgid "With crypto-agility policies"
-msgstr ""
+msgstr "Mit Richtlinien der Kryptoagilität"
 
 #: docs/envelope.md
 msgid "Sealing and opening are calls of the client like any other, so the [request hook and the policies](1) apply to them. What a policy must allow for an envelope to work:"
-msgstr ""
+msgstr "Versiegeln und Öffnen sind Aufrufe des Clients wie alle anderen, der [Anfrage-Hook und die Richtlinien](1) gelten also auch für sie. Was eine Richtlinie erlauben muss, damit ein Envelope funktioniert:"
 
 #: docs/envelope.md
 msgid "*Encrypt* and *Decrypt* on the KMS key, with *Cryptographic Algorithm* AES, *Block Cipher Mode* GCM, *Tag Length* 16 and *IV Length* 96, an *IV/Counter/Nonce* of 12 bytes chosen by the client, and *Authenticated Encryption Additional Data*."
-msgstr ""
+msgstr "*Encrypt* und *Decrypt* mit dem KMS-Schlüssel, mit *Cryptographic Algorithm* AES, *Block Cipher Mode* GCM, *Tag Length* 16 und *IV Length* 96, einem *IV/Counter/Nonce* von 12 Bytes, den der Client wählt, und *Authenticated Encryption Additional Data*."
 
 #: docs/envelope.md
 msgid "No rule that fills *Random IV* in those requests: the envelope gives its own IV."
-msgstr ""
+msgstr "Keine Regel, die in diesen Anfragen *Random IV* ergänzt: Der Envelope gibt seinen eigenen IV an."
 
 #: docs/envelope.md
 msgid "The KMS key's recipe with *Cryptographic Usage Mask* [Encrypt, Decrypt] (the KMS checks it)."
-msgstr ""
+msgstr "Das Rezept des KMS-Schlüssels mit der *Cryptographic Usage Mask* [Encrypt, Decrypt] (das KMS prüft sie)."
 
 #: docs/envelope.md
 msgid "A policy that refuses AES-GCM refuses envelopes; one that only reports (Warn) lets them through and says so. The data's own encryption, here in the program, is AES-256-GCM whatever the policy says: [the suite](1) is the envelope's setting, and a policy neither sees it nor changes it."
-msgstr ""
+msgstr "Eine Richtlinie, die AES-GCM ablehnt, lehnt Envelopes ab; eine, die nur meldet (Warn), lässt sie durch und sagt es. Die Verschlüsselung der Daten selbst, hier im Programm, ist AES-256-GCM, was auch immer die Richtlinie sagt: [Die Suite](1) ist die Einstellung des Envelopes, und eine Richtlinie sieht sie weder, noch ändert sie sie."
 
 #: docs/envelope.md
 msgid "Servers"
-msgstr ""
+msgstr "Server"
 
 #: docs/envelope.md
 msgid "The data key is wrapped by *Encrypt* with AES-GCM and additional data, and the IV chosen by the client, and with the *Tag Length* and the *IV Length* that KMIP 2.1 §4.16 has go with GCM. Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse additional data without an IV, and Cosmian KMS 5.30.0 takes either ([the interop reports](1)). AES Key Wrap is not offered: no server measured needs it. Each language's example is the check to run against a server."
-msgstr ""
+msgstr "Der Datenschlüssel wird durch *Encrypt* mit AES-GCM und zusätzlichen Daten verpackt, mit dem vom Client gewählten IV und mit der *Tag Length* und der *IV Length*, die nach KMIP 2.1 §4.16 zu GCM gehören. Utimaco ESKM 8.54.9 und PQCToday KMIP 0.17.0 lehnen zusätzliche Daten ohne IV ab, und Cosmian KMS 5.30.0 nimmt beides an ([die Berichte zur Interoperabilität](1)). AES Key Wrap wird nicht angeboten: Kein gemessener Server braucht es. Das Beispiel jeder Sprache ist die Prüfung, die gegen einen Server auszuführen ist."
 
 #: docs/envelope.md
 msgid "Sealing, opening and the refusal of another context were tried on Cosmian KMS 5.30.0 (KMIP 2.1), Utimaco ESKM 8.54.9 (2.1 and 3.0) and PQCToday KMIP 0.17.0 (3.0). Rewrapping to another key, one envelope and many files, was tried on the three."
-msgstr ""
+msgstr "Versiegeln, Öffnen und die Ablehnung eines anderen Kontexts wurden auf Cosmian KMS 5.30.0 (KMIP 2.1), Utimaco ESKM 8.54.9 (2.1 und 3.0) und PQCToday KMIP 0.17.0 (3.0) ausprobiert. Das neue Verpacken auf einen anderen Schlüssel, eines Envelopes und vieler Dateien, wurde auf allen dreien ausprobiert."
 
 #: docs/envelope.md
 msgid "The format is version 1, with [two suites](1): 1 (AES-256-GCM, HKDF-SHA-256) and 2 (AES-256-GCM, KBKDF with HMAC-SHA-256). Data sealed today keeps opening."
-msgstr ""
+msgstr "Das Format ist Version 1, mit [zwei Suiten](1): 1 (AES-256-GCM, HKDF-SHA-256) und 2 (AES-256-GCM, KBKDF mit HMAC-SHA-256). Heute versiegelte Daten lassen sich weiterhin öffnen."
 
 #: docs/envelope.md
 msgid "A message has at most 2^32 segments: 256 TiB with 64 KiB segments."
-msgstr ""
+msgstr "Eine Nachricht hat höchstens 2^32 Segmente: 256 TiB mit Segmenten von 64 KiB."
 
 #: docs/envelope.md
 msgid "One KMS key should protect at most 2^32 data keys (one for each message, without reuse): its IVs are random, and that is the limit NIST SP 800-38D gives for them. Change to a new KMS key before."
-msgstr ""
+msgstr "Ein KMS-Schlüssel sollte höchstens 2^32 Datenschlüssel schützen (einen für jede Nachricht, ohne Wiederverwendung): Seine IVs sind zufällig, und das ist das Limit, das NIST SP 800-38D dafür angibt. Wechseln Sie vorher auf einen neuen KMS-Schlüssel."
 
 #: docs/envelope.md
 msgid "Segments of 16 bytes to 16 MiB. The KMS key's identifier up to 1024 bytes."
-msgstr ""
+msgstr "Segmente von 16 Bytes bis 16 MiB. Die Kennung des KMS-Schlüssels bis 1024 Bytes."
 
 #: docs/envelope.md
 msgid "Synchronous only, except in Node.js."
-msgstr ""
+msgstr "Nur synchron, außer in Node.js."
 
 #: docs/envelope.md
 msgid "The opened bytes are erased where the language lets the library do it (Rust's `Secret`, C's `kmip_buffer`); a copy the program makes is its to erase ([secrets.md](1))."
-msgstr ""
+msgstr "Die geöffneten Bytes werden gelöscht, wo die Sprache es der Bibliothek erlaubt (`Secret` in Rust, `kmip_buffer` in C); eine Kopie, die das Programm macht, muss es selbst löschen ([secrets.md](1))."
 
 #: docs/envelope.md
 msgid "The threat model is in [what it protects against](1)."
-msgstr ""
+msgstr "Das Bedrohungsmodell steht unter [wogegen er schützt](1)."
 
 #: docs/envelope/format.md
 msgid "The format of sealed data"
-msgstr ""
+msgstr "Das Format der versiegelten Daten"
 
 #: docs/envelope/format.md
 msgid "What [envelope encryption](1) writes, byte by byte, version 1. Every number is big-endian. The code is [`crates/kmipkit/src/envelope.rs`](2); why it is so, [decision 0043](3). There are two suites: this page describes suite 1, and [suite 2](4) by what it changes."
-msgstr ""
+msgstr "Was die [Envelope-Verschlüsselung](1) schreibt, Byte für Byte, Version 1. Jede Zahl ist Big-Endian. Der Code ist [`crates/kmipkit/src/envelope.rs`](2); warum es so ist, [Entscheidung 0043](3). Es gibt zwei Suiten: Diese Seite beschreibt Suite 1 und [Suite 2](4) durch das, was sie ändert."
 
 #: docs/envelope/format.md
 msgid "The fixed part"
-msgstr ""
+msgstr "Der feste Teil"
 
 #: docs/envelope/format.md
 msgid "Magic"
-msgstr ""
+msgstr "Magic"
 
 #: docs/envelope/format.md
 msgid "1. Another is refused."
@@ -9015,11 +9015,11 @@ msgstr ""
 
 #: docs/envelope/format.md
 msgid "1: AES-256-GCM for the payload, HKDF-SHA-256 to derive its keys. 2, from 1.5.0 on: AES-256-GCM with nonces made by the module, KBKDF ([below](1)). Another is refused."
-msgstr ""
+msgstr "1: AES-256-GCM für den Payload, HKDF-SHA-256 zum Ableiten seiner Schlüssel. 2, ab 1.5.0: AES-256-GCM mit Nonces, die das Modul erzeugt, KBKDF ([siehe unten](1)). Eine andere wird abgelehnt."
 
 #: docs/envelope/format.md
 msgid "Flags"
-msgstr ""
+msgstr "Flags"
 
 #: docs/envelope/format.md
 msgid "0. Any bit set is refused."
@@ -9027,31 +9027,31 @@ msgstr ""
 
 #: docs/envelope/format.md
 msgid "Segment size"
-msgstr ""
+msgstr "Segmentgröße"
 
 #: docs/envelope/format.md
 msgid "Bytes of data per segment, 16 to 16 777 216 (16 MiB); 65 536 by default."
-msgstr ""
+msgstr "Bytes an Daten je Segment, 16 bis 16 777 216 (16 MiB); standardmäßig 65 536."
 
 #: docs/envelope/format.md
 msgid "Salt"
-msgstr ""
+msgstr "Salt"
 
 #: docs/envelope/format.md
 msgid "32 random bytes from OpenSSL, new for every message."
-msgstr ""
+msgstr "32 zufällige Bytes von OpenSSL, neu für jede Nachricht."
 
 #: docs/envelope/format.md
 msgid "Key commitment"
-msgstr ""
+msgstr "Bindung an den Schlüssel"
 
 #: docs/envelope/format.md
 msgid "32 bytes derived from the data key ([below](1))."
-msgstr ""
+msgstr "32 aus dem Datenschlüssel abgeleitete Bytes ([siehe unten](1))."
 
 #: docs/envelope/format.md
 msgid "The first 12 bytes (magic to segment size) are the **bound part**: the additional data of the KMS's encryption of the data key."
-msgstr ""
+msgstr "Die ersten 12 Bytes (von der Magic bis zur Segmentgröße) sind der **gebundene Teil**: die zusätzlichen Daten bei der Verschlüsselung des Datenschlüssels durch das KMS."
 
 #: docs/envelope/format.md
 msgid "The key part"
