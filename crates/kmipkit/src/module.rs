@@ -3,8 +3,8 @@
 //! AES-GCM with a nonce of the module's own, which has to be read
 //! afterwards, KBKDF (`docs/decisions/0071-envelope-suite-2.md`), a
 //! revocation list that is not in a file
-//! (`docs/decisions/0085-revocation-lists-from-memory.md`), and the ciphers
-//! a TLS context was left with. It is the only file of the library with `unsafe`, which `cargo xtask check`
+//! (`docs/decisions/0085-revocation-lists-from-memory.md`), the ciphers
+//! a TLS context was left with, and offering a TLS session. It is the only file of the library with `unsafe`, which `cargo xtask check`
 //! looks after. Every function called here is a public one of OpenSSL 3.0
 //! and later.
 #![allow(unsafe_code)]
@@ -16,7 +16,7 @@ use foreign_types::{ForeignType, ForeignTypeRef};
 use openssl::cipher::Cipher;
 use openssl::cipher_ctx::CipherCtx;
 use openssl::error::ErrorStack;
-use openssl::ssl::SslContextBuilder;
+use openssl::ssl::{SslContextBuilder, SslRef, SslSessionRef};
 use openssl::x509::X509CrlRef;
 use openssl::x509::store::X509StoreBuilderRef;
 use openssl_sys as ffi;
@@ -160,6 +160,15 @@ pub(crate) fn add_revocation_list(
         true => Ok(()),
         false => Err(ErrorStack::get()),
     }
+}
+
+/// Has the handshake of `ssl` offer `session`, one that a connection of the same
+/// context was given (`docs/decisions/0088-the-client-reuses-tls-sessions.md`).
+pub(crate) fn offer_session(ssl: &mut SslRef, session: &SslSessionRef) -> Result<(), ErrorStack> {
+    // SAFETY: a session has to be of the context of `ssl`. The only caller,
+    // transport/sessions.rs, takes it from what that very context keeps, where
+    // only its own connections put theirs.
+    unsafe { ssl.set_session(session) }
 }
 
 /// `data` encrypted with AES-256-GCM: a nonce, the ciphertext and the tag.

@@ -173,6 +173,11 @@
 //! they were changed, and whether they are now those of the start. It is what
 //! `verifications/check-settings.sh` runs every verification program against.
 //!
+//! The line `resumes` starts a new server each time, like the first, that gives TLS
+//! sessions and takes them up, and is answered with `resumes <port>`. `resumed <port>`
+//! is answered with `resumed <port> <n>`: how many of its connections took one up. It is what
+//! the tests of `disable_tls_session_reuse` ask.
+//!
 //! The line `posts <port> <what>` posts to the listener over HTTPS of a test,
 //! at `<port>` of this machine, what cannot be read (`unreadable`, `head` or
 //! `large`), or what comes after the header of a balancer (`balanced`, `cut` or
@@ -213,12 +218,14 @@ mod servers;
 
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::Ordering;
 use std::{env, fs, io};
 
 use fake::moving::Moves;
 use fake::wrapping::{CLOUD_KEY, Wraps};
 use kmipkit::spec::{Enumeration, Operation, Tag};
 use kmipkit_probe::options;
+use openssl::ssl::SslVersion;
 
 fn main() {
     const USAGE: &str = "usage: kmipkit-test-server <directory> [--echo] [--unreadable] \
@@ -447,6 +454,19 @@ fn main() {
                 let answer = format!("first-alone {}", server.port);
                 authorities.push(server);
                 answer
+            }
+            _ if line == "resumes" => {
+                let server = servers::serve_with_sessions(&certificates, SslVersion::TLS1_3);
+                let answer = format!("resumes {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            Some(("resumed", port)) => {
+                let server = authorities
+                    .iter()
+                    .find(|server| server.port.to_string() == port)
+                    .unwrap_or_else(|| panic!("no server at {port}"));
+                format!("resumed {port} {}", server.resumed.load(Ordering::SeqCst))
             }
             _ if line == "references" => {
                 let server = servers::serve_references(&certificates);

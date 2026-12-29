@@ -398,6 +398,7 @@ class kmip_options(Structure):
         ("version", c_uint32),
         ("ca_files", kmip_text_list),
         ("crl_pem", kmip_bytes),
+        ("disable_tls_session_reuse", c_bool),
     ]
 
 

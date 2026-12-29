@@ -48,6 +48,8 @@ public class KmipKitProperties {
      * Default: nothing is checked.
      */
     private Path crlFile;
+    /** Makes a whole TLS handshake for every connection. Default: a later one offers the TLS session of an earlier one. */
+    private boolean disableTlsSessionReuse;
     /** The KMIP version: 2.0, 2.1 or 3.0. Default: negotiated. */
     private String kmipVersion;
     /** The server's profile, product and version: "Cosmian KMS 5.30.0". Default: standard KMIP. */
@@ -515,6 +517,22 @@ public class KmipKitProperties {
      * @param crlFile its value
      */
     public void setCrlFile(Path crlFile) { this.crlFile = crlFile; }
+
+    /**
+     * Gives {@code kmipkit.disable-tls-session-reuse}.
+     *
+     * @return its value
+     */
+    public boolean isDisableTlsSessionReuse() { return disableTlsSessionReuse; }
+
+    /**
+     * Sets {@code kmipkit.disable-tls-session-reuse}.
+     *
+     * @param disableTlsSessionReuse its value
+     */
+    public void setDisableTlsSessionReuse(boolean disableTlsSessionReuse) {
+        this.disableTlsSessionReuse = disableTlsSessionReuse;
+    }
 
     /**
      * Gives {@code kmipkit.kmip-version}.

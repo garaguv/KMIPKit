@@ -21,6 +21,10 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
 
 ### Added
 
+- The connections of a client or a pool after the first offer the server the TLS session of an
+  earlier one, and the handshake is shorter: for five minutes at most, only with the same settings, and
+  never with `crlFile` or `crlPem`. `ClientOptions.disableTlsSessionReuse` makes a whole handshake for every
+  connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
 - `spec.Pkcs11ReturnCode`: the return codes of PKCS#11 (`Pkcs11ReturnCode.OK` is 0), for
   the return code of a *PKCS#11* answer.
 - A function and a return code of PKCS#11 are read by their names too in JSON and XML

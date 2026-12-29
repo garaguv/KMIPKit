@@ -19,6 +19,7 @@ import (
 	"regexp"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -604,6 +605,41 @@ func TestCommonRevocationListsFromText(t *testing.T) {
 	options.CRLFile, options.CRLPEM = "", read("revoked.crl")
 	_, err := kmipkit.Connect(options)
 	expect(t, errors.Is(err, kmipkit.StatusTLS) && strings.Contains(err.Error(), "certificate revoked"), "revoked")
+}
+
+func TestCommonTlsSessionReused(t *testing.T) {
+	s := needServer(t)
+	number := func(line string) int {
+		words := strings.Fields(s.ask(t, line))
+		value, err := strconv.Atoi(words[len(words)-1])
+		if err != nil {
+			t.Fatal(err)
+		}
+		return value
+	}
+	port := number("resumes")
+	resumed := func(options *kmipkit.Options, requests int) int {
+		options.Port = uint16(port)
+		client := s.connect(t, options)
+		defer client.Close()
+		for range requests {
+			if _, err := client.DiscoverVersions(ctx, &kmipkit.DiscoverVersionsRequest{}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return number(fmt.Sprintf("resumed %d", port))
+	}
+	options := s.options()
+	options.Connection = kmipkit.ConnectionPerRequest
+	reused := resumed(options, 3)
+	expect(t, reused > 0, "no session was reused")
+	options = s.options()
+	options.Connection, options.DisableTLSSessionReuse = kmipkit.ConnectionPerRequest, true
+	expect(t, resumed(options, 3) == reused, "a session was reused though told not to")
+	options = s.options()
+	options.CertificateFile, options.KeyFile = s.file("other.pem"), s.file("other.key")
+	options.Version = kmipkit.Version21
+	expect(t, resumed(options, 1) == reused, "a session of another client was reused")
 }
 
 func TestCommonTlsCheckedWithoutConnecting(t *testing.T) {

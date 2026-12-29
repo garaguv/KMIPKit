@@ -176,6 +176,10 @@ pub struct KmipConnectionSpec {
     /// The signature algorithms of the TLS handshake, of both sides, separated
     /// by colons: `ecdsa_secp384r1_sha384`. Default: OpenSSL's.
     pub signature_algorithms: Option<String>,
+    /// Makes a whole TLS handshake for every connection. Default: `false`, a
+    /// later connection offers the TLS session of an earlier one.
+    #[serde(default)]
+    pub disable_tls_session_reuse: bool,
     /// The KMIP version to speak: `2.0`, `2.1` or `3.0`. Default: what the
     /// server and KMIPKit agree on.
     #[serde(default)]

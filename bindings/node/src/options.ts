@@ -178,6 +178,11 @@ export interface Options extends Settings {
    * both count. They are those of the client, or of the pool, for as long as it lives: with new ones the
    * program makes another. From 1.5.0 on. */
   crlPem?: Uint8Array | null | undefined;
+  /** Make a whole TLS handshake for every connection. Not given: the connections of a client, or of a
+   * pool, after the first offer the server a TLS session of the ones before, for five minutes at most,
+   * and the handshake is shorter. A session is only for the same server and these same options, and with
+   * `crlFile` or `crlPem` none is offered. From 1.6.0 on. */
+  disableTlsSessionReuse?: boolean | undefined;
   /** `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2. */
   minimumTlsVersion?: TlsVersion | undefined;
   /** The newest TLS offered, to see whether a server accepts an older one. 0: the newest OpenSSL
@@ -267,7 +272,7 @@ const TEXTS = [
   'password',
 ] as const;
 const BYTES = ['caPem', 'certificatePem', 'keyPem', 'pkcs12', 'crlPem'] as const;
-const FLAGS = ['insecureSkipVerification', 'https'] as const;
+const FLAGS = ['insecureSkipVerification', 'disableTlsSessionReuse', 'https'] as const;
 const NUMBERS = {
   port: 'port',
   minimumTlsVersion: 'uint32_t',

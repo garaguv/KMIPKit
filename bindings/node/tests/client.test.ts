@@ -1193,6 +1193,22 @@ test('common_revocation_lists_from_text', async () => {
   });
 });
 
+test('common_tls_session_reused', async () => {
+  const port = await server.another('resumes');
+  const connection = k.Connection.PER_REQUEST;
+  const resumed = async (options: Partial<k.Options>, requests: number) => {
+    const one = await Client.connect(server.options({ port, ...options }));
+    for (let sent = 0; sent < requests; sent += 1) await one.discoverVersions();
+    await one.close();
+    return (await server.tell(`resumed ${port}`, 'resumed'))[1]!;
+  };
+  const reused = await resumed({ connection }, 3);
+  assert.ok(reused > 0);
+  assert.equal(await resumed({ connection, disableTlsSessionReuse: true }, 3), reused);
+  const other = { certificateFile: server.file('other.pem'), keyFile: server.file('other.key') };
+  assert.equal(await resumed({ ...other, version: k.Version.V2_1 }, 1), reused);
+});
+
 test('common_tls_checked_without_connecting', async () => {
   const none = server.file('no-such-file');
   const encrypted = server.file('client-encrypted.key');

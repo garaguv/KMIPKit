@@ -326,6 +326,12 @@ server test
 do Connects with the lists in memory: one that revokes nothing, the same and that of a file, and one that revokes the certificate of the server.
 then The first two connect. The last is a TLS error that says `certificate revoked`.
 
+case tls_session_reused
+row Reusing the TLS session of an earlier connection, or not
+server test
+do Sends three requests to a server that gives TLS sessions, over a connection each, and asks the test server how many connections took one up (`resumed`). Then the same with a client of `disable_tls_session_reuse`, and one request with a client that has the certificate `other.pem`.
+then Of the first client, some did. The two others add none.
+
 # Listeners.
 
 case listener_that_reads_what_it_cannot

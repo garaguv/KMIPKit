@@ -764,6 +764,7 @@ NAMES: dict[str, str] = {
     "kmip_options.credentials": "Options.credentials",
     "kmip_options.crl_file": "Options.crl_file",
     "kmip_options.crl_pem": "Options.crl_pem",
+    "kmip_options.disable_tls_session_reuse": "Options.disable_tls_session_reuse",
     "kmip_options.encoding": "Options.encoding",
     "kmip_options.enumeration_names": "Options.enumeration_names",
     "kmip_options.exchange_timeout_ms": "Options.exchange_timeout_ms",

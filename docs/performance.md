@@ -106,6 +106,18 @@ connection, reading the system's authorities each time, which cost about
 one per request only when the network or the server does not keep idle
 connections.
 
+From 1.6.0 on, a connection after the first [reuses the TLS session](tls-recipes.md#reusing-sessions) of an earlier one
+if the server gives them, and the figures above are of a whole handshake each time. On a laptop, a *Get* from the
+instant server over a new connection each time (2026-12-29, OpenSSL 3.5.5, client and server in one
+process, on a machine that was doing other work):
+
+| | p50 | Per second |
+|---|---:|---:|
+| A whole TLS handshake each time | 2.77 ms | 334 |
+| Reusing the session (the default) | 1.65 ms | 579 |
+
+`kmipkit-bench local --only "per request"` measures both.
+
 ### Batches
 
 | *Get*, one connection | Instant server, time of the message | *Get* per second | Cosmian KMS, time of the message | *Get* per second |

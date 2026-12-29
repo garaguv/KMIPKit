@@ -137,6 +137,14 @@ public sealed class ClientOptions
         set => _crlPem = value is null ? null : (byte[])value.Clone();
     }
 
+    /// <summary>
+    /// Makes a whole TLS handshake for every connection. By default, the connections of a client, or of a pool, after
+    /// the first offer the server a TLS session of the ones before, for five minutes at most, and the handshake is
+    /// shorter. A session is only for the same server and these same options, and with <see cref="CrlFile"/> or
+    /// <see cref="CrlPem"/> none is offered. From 1.6.0 on.
+    /// </summary>
+    public bool DisableTlsSessionReuse { get; set; }
+
     /// <summary>Minimum TLS version accepted (default: TLS 1.2).</summary>
     public TlsVersion? MinimumTlsVersion { get; set; }
 
@@ -338,6 +346,9 @@ public sealed class ClientOptions
 
     /// <summary>Sets <see cref="CrlPem"/>.</summary>
     public ClientOptions WithCrlPem(byte[]? pem) { CrlPem = pem; return this; }
+
+    /// <summary>Sets <see cref="DisableTlsSessionReuse"/>.</summary>
+    public ClientOptions WithDisableTlsSessionReuse(bool disable = true) { DisableTlsSessionReuse = disable; return this; }
 
     /// <summary>Sets <see cref="MinimumTlsVersion"/>.</summary>
     public ClientOptions WithMinimumTlsVersion(TlsVersion? version) { MinimumTlsVersion = version; return this; }
@@ -612,6 +623,7 @@ public sealed class ClientOptions
         o->SignatureAlgorithms = arena.WriteText(SignatureAlgorithms, "ClientOptions.SignatureAlgorithms");
         o->CrlFile = arena.WriteText(CrlFile, "ClientOptions.CrlFile");
         o->CrlPem = arena.WriteBytes(_crlPem);
+        o->DisableTlsSessionReuse = DisableTlsSessionReuse ? (byte)1 : (byte)0;
         o->MinimumTlsVersion = (uint)(MinimumTlsVersion ?? 0);
         o->MaximumTlsVersion = (uint)(MaximumTlsVersion ?? 0);
         o->Https = Https ? (byte)1 : (byte)0;
@@ -698,6 +710,7 @@ public sealed class ClientOptions
         "SignatureAlgorithms", SignatureAlgorithms,
         "CrlFile", CrlFile,
         "CrlPem", _crlPem,
+        "DisableTlsSessionReuse", DisableTlsSessionReuse ? true : null,
         "MinimumTlsVersion", MinimumTlsVersion,
         "MaximumTlsVersion", MaximumTlsVersion,
         "Https", Https ? true : null,

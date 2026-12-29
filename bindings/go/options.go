@@ -464,6 +464,13 @@ type Options struct {
 	// refused. They are those of the client, or of the pool, for as long as it
 	// lives: with new ones the program makes another. From 1.5.0 on.
 	CRLPEM []byte
+	// DisableTLSSessionReuse makes a whole TLS handshake for every connection.
+	// false: the connections of a client, or of a pool, after the first offer
+	// the server a TLS session of the ones before, for five minutes at most,
+	// and the handshake is shorter. A session is only for the same server and
+	// these same options, and with CRLFile or CRLPEM none is offered. From
+	// 1.6.0 on.
+	DisableTLSSessionReuse bool
 	// MinimumTLSVersion is the oldest TLS accepted. 0: TLS 1.2.
 	MinimumTLSVersion TLSVersion
 	// MaximumTLSVersion is the newest TLS offered, to see whether a server
@@ -743,6 +750,7 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.signature_algorithms = a.cTextOrNil(options.SignatureAlgorithms)
 	c.crl_file = a.cTextOrNil(options.CRLFile)
 	c.crl_pem = a.bytes(options.CRLPEM)
+	c.disable_tls_session_reuse = C.bool(options.DisableTLSSessionReuse)
 	c.minimum_tls_version = C.uint32_t(options.MinimumTLSVersion)
 	c.maximum_tls_version = C.uint32_t(options.MaximumTLSVersion)
 	c.https = C.bool(options.HTTPS)

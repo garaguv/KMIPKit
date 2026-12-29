@@ -11,6 +11,12 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The connections of the pool after the first offer the server the TLS session of an earlier one, and the
+  handshake is shorter. `kmipkit.disable-tls-session-reuse=true` makes a whole handshake for
+  every connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

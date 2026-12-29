@@ -13,6 +13,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- The connections of a command after the first offer the server the TLS session of an earlier one, and the
+  handshake is shorter. `--disable-tls-session-reuse true`, a variable and a setting of the file too, makes a whole handshake for
+  every connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
 - The configuration file can have `remember-labels`, a setting of the PKCS#11 module that the command line does
   nothing with.
 - `--dry-run` in every command that changes something in the server: it shows the first request that would

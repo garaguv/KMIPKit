@@ -288,6 +288,27 @@ public sealed class AspNetCoreTest
     }
 
     [Fact]
+    public void TheTlsSessionsAreReusedUnlessToldOtherwise()
+    {
+        string port = TestServer.Get().Say("resumes").Split(' ')[1];
+        foreach (string disabled in new[] { "true", "false" })
+        {
+            using IHost host = Host(new Dictionary<string, string?>
+            {
+                ["KmipKit:Port"] = port,
+                ["KmipKit:Connection"] = "per-request",
+                ["KmipKit:DisableTlsSessionReuse"] = disabled,
+            });
+            using (Client client = host.Services.GetRequiredService<Pool>().Get())
+            {
+                client.DiscoverVersions(new DiscoverVersionsRequest());
+                client.DiscoverVersions(new DiscoverVersionsRequest());
+            }
+            Assert.Equal(disabled == "true", TestServer.Get().Say($"resumed {port}").EndsWith(" 0", StringComparison.Ordinal));
+        }
+    }
+
+    [Fact]
     public void AnEncryptedKeyAndTheWaitOfThePool()
     {
         using IHost host = Host(new Dictionary<string, string?>

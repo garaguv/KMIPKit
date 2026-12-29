@@ -672,6 +672,8 @@ struct Ground {
     /// The one that posts to the listener of the program what cannot be read, or
     /// what comes after the header of a balancer, or comes back and offers a TLS session.
     posting_port: u16,
+    /// The one that gives TLS sessions.
+    sessions_port: u16,
     /// Those that answer *Query* as Cosmian KMS 5.30.0, Cosmian KMS 5.31.0
     /// and the product of the example profile, Example KMS 1.2.0.
     identified: [servers::Server; 3],
@@ -706,6 +708,9 @@ impl Ground {
         // `returning::come_back`.
         let asked = TcpListener::bind("127.0.0.1:0").unwrap();
         let posting_port = asked.local_addr().unwrap().port();
+        let sessions =
+            servers::serve_with_sessions(&certificates, openssl::ssl::SslVersion::TLS1_3);
+        let sessions_port = sessions.port;
         let its = certificates.clone();
         std::thread::spawn(move || {
             for stream in asked.incoming() {
@@ -716,6 +721,11 @@ impl Ground {
                 let port = port.parse().unwrap();
                 let answers = if returning::SESSIONS.contains(&what) {
                     returning::come_back(&its, port, what)
+                } else if what == "resumed" {
+                    sessions
+                        .resumed
+                        .load(std::sync::atomic::Ordering::SeqCst)
+                        .to_string()
                 } else {
                     servers::post_to(&its, port, what)
                 };
@@ -730,6 +740,10 @@ impl Ground {
         write("ca.pem", certificates.authority.certificate_pem());
         write("client.pem", certificates.client.certificate_pem());
         write("client.key", certificates.client.key_pem());
+        let other =
+            certificates::identity(servers::OTHER_CLIENT, Some(&certificates.authority), None);
+        write("other.pem", other.certificate_pem());
+        write("other.key", other.key_pem());
         write(
             "client-encrypted.key",
             certificates.client.encrypted_key_pem(),
@@ -754,6 +768,7 @@ impl Ground {
             other_identifier,
             trickling_port,
             posting_port,
+            sessions_port,
             identified,
             certificates,
             directory,
@@ -805,6 +820,9 @@ impl Ground {
             )
             .env("KMIP_TEST_TRICKLING_PORT", self.trickling_port.to_string())
             .env("KMIP_TEST_POSTING_PORT", self.posting_port.to_string())
+            .env("KMIP_TEST_SESSIONS_PORT", self.sessions_port.to_string())
+            .env("KMIP_TEST_OTHER_CERT", self.file("other.pem"))
+            .env("KMIP_TEST_OTHER_KEY", self.file("other.key"))
             .env(
                 "KMIP_TEST_COSMIAN_PORT",
                 self.identified[0].port.to_string(),

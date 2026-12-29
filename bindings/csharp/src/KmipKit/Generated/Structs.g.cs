@@ -311,6 +311,7 @@ internal unsafe struct KmipOptions
     public uint Version;
     public KmipTextList CaFiles;
     public KmipBytes CrlPem;
+    public byte DisableTlsSessionReuse;
 }
 
 [StructLayout(LayoutKind.Sequential)]

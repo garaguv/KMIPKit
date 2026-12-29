@@ -20,7 +20,7 @@ use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
 use kmipkit::spec::Operation;
 use kmipkit::transport::Encoding;
 use kmipkit::{Version, codec, ttlv};
-use openssl::ssl::{SslConnector, SslMethod, SslStream, SslVerifyMode, SslVersion};
+use openssl::ssl::{SslAcceptor, SslConnector, SslMethod, SslStream, SslVerifyMode, SslVersion};
 
 use crate::certificates::Certificates;
 use crate::fake::FakeServer;
@@ -33,6 +33,9 @@ pub struct Server {
     pub others: Arc<Mutex<Option<FakeServer>>>,
     /// How many connections it has accepted.
     pub connections: Arc<AtomicUsize>,
+    /// How many of them took up a TLS session of another: only those of a
+    /// server that gives sessions ([`serve_accepting`]).
+    pub resumed: Arc<AtomicUsize>,
     /// How many of them it has closed.
     closed: Arc<AtomicUsize>,
     /// How many more answers it will lose.
@@ -72,6 +75,12 @@ pub fn serve(certificates: &Certificates, requests_per_connection: usize) -> Ser
     serve_rewriting(certificates, requests_per_connection, |_, response| {
         response
     })
+}
+
+/// A server as [`serve`] makes, that gives TLS sessions and takes them up.
+pub fn serve_with_sessions(certificates: &Certificates, tls: SslVersion) -> Server {
+    let acceptor = certificates.acceptor_with_sessions(tls).build();
+    serve_accepting(move || acceptor.clone(), 0, |_, response| response)
 }
 
 /// A server as [`serve`] makes, whose answers name another object than
@@ -272,11 +281,22 @@ fn serve_rewriting(
     rewrite: fn(&[u8], Vec<u8>) -> Vec<u8>,
 ) -> Server {
     let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
+    serve_accepting(move || acceptor.clone(), requests_per_connection, rewrite)
+}
+
+/// The same, with the TLS that `acceptor` gives for each connection.
+pub fn serve_accepting(
+    acceptor: impl Fn() -> SslAcceptor + Send + 'static,
+    requests_per_connection: usize,
+    rewrite: fn(&[u8], Vec<u8>) -> Vec<u8>,
+) -> Server {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let state = Arc::new(Mutex::new(FakeServer::new(&[Version::V2_1])));
     let connections = Arc::new(AtomicUsize::new(0));
     let (shared, counter) = (Arc::clone(&state), Arc::clone(&connections));
+    let resumed = Arc::<AtomicUsize>::default();
+    let taken_up = Arc::clone(&resumed);
     let (closed, losing) = <(Arc<AtomicUsize>, Arc<AtomicUsize>)>::default();
     let (closing, to_lose) = (Arc::clone(&closed), Arc::clone(&losing));
     let giving = Arc::<AtomicUsize>::default();
@@ -291,9 +311,12 @@ fn serve_rewriting(
             // Counted before the handshake: a client that connects only to
             // see that the server is there may be gone before it ends.
             counter.fetch_add(1, Ordering::SeqCst);
-            let Ok(mut stream) = acceptor.accept(connection) else {
+            let Ok(mut stream) = acceptor().accept(connection) else {
                 continue;
             };
+            if stream.ssl().session_reused() {
+                taken_up.fetch_add(1, Ordering::SeqCst);
+            }
             let state = Arc::clone(&shared);
             let (closing, to_lose) = (Arc::clone(&closing), Arc::clone(&to_lose));
             let to_give = Arc::clone(&to_give);
@@ -334,6 +357,7 @@ fn serve_rewriting(
         state,
         others,
         connections,
+        resumed,
         closed,
         losing,
         giving,
@@ -437,9 +461,19 @@ pub fn serve_deep(certificates: &Certificates, levels: usize) -> u16 {
 pub fn serve_https_as(
     certificates: &Certificates,
     reply: Reply,
-    mut server: FakeServer,
+    server: FakeServer,
 ) -> (u16, Seen) {
     let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
+    serve_https_accepting(acceptor, reply, server)
+}
+
+/// The same, with this TLS. `Seen` then has `"resumed"` for a connection that
+/// took up a TLS session of another.
+pub fn serve_https_accepting(
+    acceptor: SslAcceptor,
+    reply: Reply,
+    mut server: FakeServer,
+) -> (u16, Seen) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let seen = Seen::default();
@@ -452,6 +486,9 @@ pub fn serve_https_as(
             let Ok(stream) = acceptor.accept(tcp) else {
                 continue;
             };
+            if stream.ssl().session_reused() {
+                log.lock().unwrap().push((connection, "resumed".into()));
+            }
             let mut stream = BufReader::new(stream);
             let mut idle = false;
             while let Some(request) = read_request(&mut stream) {

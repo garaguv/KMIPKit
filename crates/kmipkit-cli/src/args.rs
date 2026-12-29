@@ -185,6 +185,11 @@ pub const GLOBAL: &[Flag] = &[
         "The revocation lists (PEM) the server's certificate and its chain are looked for in. Variable KMIP_CRL_FILE.",
     ),
     flag(
+        "disable-tls-session-reuse",
+        "true|false",
+        "true makes a whole TLS handshake for every connection. Default: false, a later connection offers the session of an earlier one. Variable KMIP_DISABLE_TLS_SESSION_REUSE.",
+    ),
+    flag(
         "kmip-version",
         "X.Y",
         "The KMIP version: 2.0, 2.1 or 3.0. Default: negotiated. Variable KMIP_VERSION.",

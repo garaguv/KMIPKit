@@ -313,7 +313,8 @@ public class KmipKitAutoConfiguration {
         options.minimumTlsVersion(tlsVersion("kmipkit.minimum-tls-version", properties.getMinimumTlsVersion()))
             .maximumTlsVersion(tlsVersion("kmipkit.maximum-tls-version", properties.getMaximumTlsVersion()))
             .cipherList(properties.getCipherList()).cipherSuites(properties.getCipherSuites())
-            .groups(properties.getGroups()).signatureAlgorithms(properties.getSignatureAlgorithms());
+            .groups(properties.getGroups()).signatureAlgorithms(properties.getSignatureAlgorithms())
+            .disableTlsSessionReuse(properties.isDisableTlsSessionReuse());
         if (properties.getCrlFile() != null) {
             options.crlFile(properties.getCrlFile());
         }

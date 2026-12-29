@@ -9,7 +9,7 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use openssl::ssl::{SslOptions, SslSessionCacheMode, SslVersion};
+use openssl::ssl::SslVersion;
 use rustls::client::{Resumption, Tls12Resumption};
 use rustls::version::{TLS12, TLS13};
 use rustls::{ClientConfig, ClientConnection, HandshakeKind, RootCertStore, StreamOwned};
@@ -83,12 +83,7 @@ fn given_by_another(
     certificates: &Certificates,
     version: SslVersion,
 ) -> io::Result<()> {
-    let mut keeps = certificates.acceptor(version);
-    keeps.clear_options(SslOptions::NO_TICKET);
-    keeps.set_num_tickets(2)?;
-    keeps.set_session_cache_mode(SslSessionCacheMode::SERVER);
-    keeps.set_session_id_context(b"another")?;
-    let keeps = keeps.build();
+    let keeps = certificates.acceptor_with_sessions(version).build();
     let listener = TcpListener::bind("127.0.0.1:0")?;
     let port = listener.local_addr()?.port();
     thread::spawn(move || {

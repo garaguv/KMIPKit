@@ -151,6 +151,45 @@ of a file, and with `crl_pem` in those the program has in memory, for the certif
 | `crl_file` | `crlFile` | `CrlFile` | `CRLFile` |
 | `crl_pem` | `crlPem` | `CrlPem` | `CRLPEM` |
 
+## Reusing sessions
+
+From 1.6.0 on, a client does not make a whole TLS handshake for each connection. The server gives it a *session* in the first
+one, and the client offers it in the next: neither side signs nor sends its certificate again. It is for the connections of a pool,
+one opened again after it was lost, and those of a client that opens one for each request.
+
+The certificate of the KMS is not shown in such a handshake, so this is what holds of what a whole one checks:
+
+| What happens to the certificate after the first connection | What the client does |
+|---|---|
+| Nothing | It offers a session for five minutes from the last whole handshake, and then makes another whole one. |
+| It ends, or one of its chain does | It makes a whole handshake from then on, which refuses it. |
+| It is revoked, and the client has `crl_file` or `crl_pem` | It never offers a session: every connection looks the certificate up. |
+| It is revoked, and the client has no lists | Nothing, as always: [nobody looks](#revoked-certificates). |
+
+- **A session is only for the same settings.** It belongs to a client or a pool (in Rust, to a `ClientBuilder` and its copies), and to one host,
+  port and name of the server. A client with another certificate, key, authority or cipher has its own. A certificate that was
+  renewed on disk is used by a new client, whose first handshake is whole.
+- **A server that does not know the session**, because it was started again or is another one behind the same address, makes a whole
+  handshake in the same connection. The program does not notice. If the server fails instead, the client connects once more,
+  without a session, and offers it none again.
+- A ticket of TLS 1.3 is used once. No request is ever sent before the handshake ends (0-RTT).
+- With TLS 1.2 a connection that reuses a session has no key exchange of its own. If your policy asks for one in every
+  connection, turn reuse off or ask for TLS 1.3, which makes one each time.
+- A [listener](decisions/0088-the-client-reuses-tls-sessions.md) of KMIPKit gives no sessions: every client that calls it shows
+  its certificate.
+
+To make a whole handshake for every connection:
+
+| Rust | C, C++, Python | Java, Node.js | C# | Go |
+|---|---|---|---|---|
+| `TlsConfig::disable_session_reuse` | `disable_tls_session_reuse` | `disableTlsSessionReuse` | `DisableTlsSessionReuse` | `DisableTLSSessionReuse` |
+
+The [programs around the library](#without-code) have it too, but the probe, which never reuses one: `disable-tls-session-reuse` in the
+configuration file and `kmipkit.disable-tls-session-reuse` in Spring Boot, `KmipKit:DisableTlsSessionReuse`, `disableTlsSessionReuse` in
+Kubernetes and `disable_tls_session_reuse` in Terraform.
+
+The reasons are in [decision 0088](decisions/0088-the-client-reuses-tls-sessions.md).
+
 ## Which setting is wrong
 
 A certificate that cannot be read or a wrong passphrase fails when connecting. To know it before, for example when

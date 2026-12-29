@@ -530,6 +530,13 @@ pub struct kmip_options {
     /// the client, or of the pool, for as long as it lives: with new ones the program
     /// makes another. From 1.5.0 on.
     pub crl_pem: kmip_bytes,
+    /// Make a whole TLS handshake for every connection. false: the
+    /// connections of a client, or of a pool, after the first offer the server a
+    /// TLS session of the ones before, for five minutes at most, and the
+    /// handshake is shorter. A session is only for the same server and these
+    /// same options, and with `crl_file` or `crl_pem` none is offered. From
+    /// 1.6.0 on.
+    pub disable_tls_session_reuse: bool,
 }
 
 /// KMIP 2.0.
@@ -1936,6 +1943,9 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
     }
     if let Some(pem) = bytes(options.crl_pem) {
         tls = tls.crl_pem(pem);
+    }
+    if options.disable_tls_session_reuse {
+        tls = tls.disable_session_reuse();
     }
     tls = match options.minimum_tls_version {
         0 => tls,

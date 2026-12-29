@@ -39,6 +39,7 @@ from kmipkit.constants import (
     AsynchronousIndicator,
     AttestationType,
     BatchErrorContinuationOption,
+    Connection,
     CryptographicAlgorithm,
     Encoding,
     EventKind,
@@ -377,6 +378,26 @@ def test_common_revocation_lists_from_text(servers: Servers) -> None:
     Client(options(servers, crl_pem=nothing, crl_file=lists / "ca.crl")).close()
     with pytest.raises(kmipkit.TlsError, match="certificate revoked"):
         Client(options(servers, crl_pem=(lists / "revoked.crl").read_bytes()))
+
+
+def test_common_tls_session_reused(servers: Servers) -> None:
+    port = servers.another("resumes")
+    each = options(servers, port=port, connection=Connection.PER_REQUEST)
+
+    def resumed(using: Options, requests: int) -> int:
+        with Client(using) as client:
+            for _ in range(requests):
+                client.discover_versions()
+        return servers.another(f"resumed {port}")
+
+    reused = resumed(each, 3)
+    assert reused > 0
+    whole = dataclasses.replace(each, disable_tls_session_reuse=True)
+    assert resumed(whole, 3) == reused
+    files = servers.ca.parent
+    other = {"certificate_file": files / "other.pem", "key_file": files / "other.key"}
+    alone = options(servers, port=port, version=Version.V2_1, **other)
+    assert resumed(alone, 1) == reused
 
 
 ENCRYPTED_KEY_PASSPHRASE = "kmipkit test passphrase"

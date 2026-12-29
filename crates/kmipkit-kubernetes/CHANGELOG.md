@@ -12,6 +12,13 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The connections to a KMS after the first offer the server the TLS session of an earlier one, and the
+  handshake is shorter. `disableTlsSessionReuse: true` in a `KmipConnection` makes a whole handshake for
+  every connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
+- Apply `crds.yaml` again: `KmipConnection` has a new field.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

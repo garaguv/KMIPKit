@@ -23,6 +23,9 @@
  * KMIP_TEST_POSTING_PORT takes a line, `<port> <what>`, posts to the listener
  * over HTTPS at that port what cannot be read, or what comes after the header of
  * a balancer, and gives back the answers.
+ * KMIP_TEST_SESSIONS_PORT is one that gives TLS sessions; `<port> resumed`, to
+ * KMIP_TEST_POSTING_PORT, gives how many of its connections took one up.
+ * KMIP_TEST_OTHER_CERT and KMIP_TEST_OTHER_KEY are those of another client.
  * KMIP_TEST_COSMIAN_PORT, KMIP_TEST_COSMIAN_NEXT_PORT and
  * KMIP_TEST_EXAMPLE_PORT answer Query Server Information as Cosmian KMS
  * 5.30.0, Cosmian KMS 5.31.0 and Example KMS 1.2.0, the product of the
@@ -2663,6 +2666,39 @@ static void *post(void *argument)
     }
     close(fd);
     return NULL;
+}
+
+/* Three requests, and how many connections of the server took up a session then. */
+static int resumed_after(kmip_options asks)
+{
+    asks.port = (uint16_t)atoi(env("KMIP_TEST_SESSIONS_PORT"));
+    kmip_client *client = NULL;
+    OK(kmip_connect(&asks, &client, &error));
+    for (int sent = 0; sent < 3; sent++) {
+        kmip_discover_versions_request request = KMIP_DISCOVER_VERSIONS_REQUEST_INIT;
+        kmip_discover_versions_response response = KMIP_DISCOVER_VERSIONS_RESPONSE_INIT;
+        OK(kmip_discover_versions(client, &request, &response, &error));
+        kmip_response_free(&response);
+    }
+    kmip_client_free(client);
+    struct posting asked = {asks.port, "resumed", {0}};
+    post(&asked);
+    return atoi(asked.answers);
+}
+
+static void common_tls_session_reused(void)
+{
+    kmip_options asks = options();
+    asks.connection = KMIP_CONNECTION_PER_REQUEST;
+    int reused = resumed_after(asks);
+    CHECK(reused > 0);
+    asks.disable_tls_session_reuse = true;
+    CHECK(resumed_after(asks) == reused);
+    asks = options();
+    asks.version = KMIP_VERSION_2_1;
+    asks.certificate_file = env("KMIP_TEST_OTHER_CERT");
+    asks.key_file = env("KMIP_TEST_OTHER_KEY");
+    CHECK(resumed_after(asks) == reused);
 }
 
 static uint32_t encoding_in_handler;
@@ -7090,6 +7126,7 @@ int main(void)
     test_from_poll();
     test_listener();
     test_one_by_one();
+    common_tls_session_reused();
     common_listener_that_reads_what_it_cannot();
     common_listener_behind_a_balancer();
     common_listener_whose_client_comes_back();

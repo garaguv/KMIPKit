@@ -1617,6 +1617,7 @@ device_serial_number	DeviceSerialNumber
 digest_value	Digest.DigestValue
 digested_data	DigestedData
 digital_signature_algorithm	CryptographicParameters.DigitalSignatureAlgorithm
+disable_tls_session_reuse	ClientOptions.DisableTlsSessionReuse
 drbg_algorithm	RngParameters.DrbgAlgorithm
 encoding_option	EncodingOption
 encryption_key_information	EncryptionKeyInformation
@@ -2374,6 +2375,7 @@ kmip_options.connection	ClientOptions.Connection
 kmip_options.credentials	ClientOptions.Credentials
 kmip_options.crl_file	ClientOptions.CrlFile
 kmip_options.crl_pem	ClientOptions.CrlPem
+kmip_options.disable_tls_session_reuse	ClientOptions.DisableTlsSessionReuse
 kmip_options.encoding	ClientOptions.Encoding
 kmip_options.enumeration_names	ClientOptions.EnumerationNames
 kmip_options.exchange_timeout_ms	ClientOptions.ExchangeTimeout

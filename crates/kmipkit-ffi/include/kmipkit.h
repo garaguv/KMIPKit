@@ -2842,6 +2842,15 @@ typedef struct kmip_options {
      * makes another. From 1.5.0 on.
      */
     kmip_bytes crl_pem;
+    /**
+     * Make a whole TLS handshake for every connection. false: the
+     * connections of a client, or of a pool, after the first offer the server a
+     * TLS session of the ones before, for five minutes at most, and the
+     * handshake is shorter. A session is only for the same server and these
+     * same options, and with `crl_file` or `crl_pem` none is offered. From
+     * 1.6.0 on.
+     */
+    bool disable_tls_session_reuse;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */

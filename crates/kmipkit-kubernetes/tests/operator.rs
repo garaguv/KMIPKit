@@ -296,7 +296,7 @@ async fn the_settings_of_tls_reach_the_connection() {
         assert!(message.contains(says), "{spec}: {message}");
     };
     let good = json!({"minimumTlsVersion": "1.3", "cipherSuites": "TLS_AES_128_GCM_SHA256", "groups": "secp384r1",
-        "signatureAlgorithms": "ecdsa_secp256r1_sha256", "crl": text(list(&[]))});
+        "signatureAlgorithms": "ecdsa_secp256r1_sha256", "disableTlsSessionReuse": true, "crl": text(list(&[]))});
     tried(good, "Connected", "").await;
     tried(json!({"crl": text(revoked.clone())}), "KmipTls", "revoked").await;
     // That of the Secret, if the connection has none.

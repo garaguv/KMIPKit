@@ -63,6 +63,12 @@ public sealed class KmipKitOptions
     /// </summary>
     public string? CrlFile { get; set; }
 
+    /// <summary>
+    /// Makes a whole TLS handshake for every connection. Default: <c>false</c>, a later connection offers the TLS session
+    /// of an earlier one. From 1.6.0 on.
+    /// </summary>
+    public bool DisableTlsSessionReuse { get; set; }
+
     /// <summary>The KMIP version: 2.0, 2.1 or 3.0. Default: negotiated.</summary>
     public string? KmipVersion { get; set; }
 

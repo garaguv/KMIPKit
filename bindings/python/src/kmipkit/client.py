@@ -728,8 +728,14 @@ class Options:
         crl_pem: The same as `crl_file`, in memory: one list or several, one
             after another. With both, the lists of both count. They are those
             of the client, or of the pool, for as long as it lives: with new
-            ones the program makes another. From 1.5.0 on. minimum_tls_version:
-            `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2.
+            ones the program makes another. From 1.5.0 on.
+        disable_tls_session_reuse: Make a whole TLS handshake for every
+            connection. False: the connections of a client, or of a pool,
+            after the first offer the server a TLS session of the ones
+            before, for five minutes at most, and the handshake is shorter.
+            A session is only for the same server and these same options, and
+            with `crl_file` or `crl_pem` none is offered. From 1.6.0 on.
+        minimum_tls_version: `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2.
         maximum_tls_version: The newest TLS offered, to see whether a server
             accepts an older one. 0: the newest OpenSSL has. Older than
             `minimum_tls_version` is a `ConfigurationError`.
@@ -886,6 +892,7 @@ class Options:
     crl_file: str | os.PathLike[str] | None = None
     crl_pem: bytes | None = None
     version: int | None = None
+    disable_tls_session_reuse: bool = False
 
     def with_settings(self, settings: Settings) -> Options:
         """A copy of these options with what `settings` says over their own
@@ -1146,6 +1153,7 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
     c.keep_unread_answer = kept(options.keep_unread_answer, "Options.keep_unread_answer")
     for name in (
         "insecure_skip_verification",
+        "disable_tls_session_reuse",
         "minimum_tls_version",
         "maximum_tls_version",
         "https",

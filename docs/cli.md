@@ -100,6 +100,7 @@ configuration file. The first that says it wins.
 | `--groups LIST` | `KMIP_GROUPS` | `groups` | The key exchange groups, the first preferred. |
 | `--signature-algorithms LIST` | `KMIP_SIGNATURE_ALGORITHMS` | `signature-algorithms` | The signature algorithms of the handshake. |
 | `--crl-file FILE` | `KMIP_CRL_FILE` | `crl-file` | The [revocation lists](tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in. Default: nothing is checked. Read for each connection. |
+| `--disable-tls-session-reuse true` | `KMIP_DISABLE_TLS_SESSION_REUSE` | `disable-tls-session-reuse` | `true`: a whole TLS handshake for every connection. Default `false`: a later connection offers the server the [TLS session](tls-recipes.md#reusing-sessions) of an earlier one. From 1.6.0 on. |
 | `--kmip-version X.Y` | `KMIP_VERSION` | `kmip-version` | 2.0, 2.1 or 3.0. Default: negotiated. |
 | `--profile NAME` | `KMIP_PROFILE` | `profile` | The server's [profile](profiles.md), product and version: `"Cosmian KMS 5.30.0"`. Default: standard KMIP. |
 | `--profile-file FILE` | `KMIP_PROFILE_FILE` | `profile-file` | A [profile file](profiles/format.md) to load first; `--profile` then names it. |

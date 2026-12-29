@@ -16,6 +16,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Added
 
+- The connections of a client or a pool after the first offer the server the TLS session of an
+  earlier one, and the handshake is shorter: for five minutes at most, only with the same settings, and
+  never with `crl_file` or `crl_pem`. `TlsConfig::disable_session_reuse` makes a whole handshake for every
+  connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
 - `spec::Pkcs11ReturnCode`: the return codes of PKCS#11 (`Pkcs11ReturnCode::Ok` is 0),
   for the return code of a *PKCS#11* answer.
 - A function and a return code of PKCS#11 are read by their names too in JSON and XML

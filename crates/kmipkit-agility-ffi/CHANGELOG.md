@@ -10,6 +10,11 @@ A change to the library adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The connection of a store takes `kmip_options.disable_tls_session_reuse` (kmipkit_c 1.6.0): a
+  whole TLS handshake for every connection.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed
