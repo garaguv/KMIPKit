@@ -4863,7 +4863,7 @@ msgstr ""
 
 #: docs/python/post-quantum.md
 msgid "[`post_quantum.py`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "Всё это делает [`post_quantum.py`](1), вплоть до сообщения, которое одна сторона шифрует, а другая расшифровывает. Как его запустить и какие у него переменные, сказано в [README примеров](2)."
 
 #: docs/python/jwt.md
 msgid "Signing JSON Web Tokens in Python"
@@ -5459,7 +5459,7 @@ msgstr ""
 
 #: docs/python/safety.md
 msgid "`raw_ttlv`, `raw_json`, `raw_xml` of a response"
-msgstr ""
+msgstr "`raw_ttlv`, `raw_json`, `raw_xml` ответа"
 
 #: docs/python/safety.md
 msgid "No: `bytes`, with everything in the message, key material included."

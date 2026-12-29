@@ -4323,7 +4323,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of a `Client`"
-msgstr ""
+msgstr "`Transport.Exchange` для `Client`"
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of an `AsyncPool`"
@@ -5013,7 +5013,7 @@ msgstr ""
 
 #: docs/go/post-quantum.md
 msgid "[`examples/post_quantum`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "Всё это делает [`examples/post_quantum`](1), вплоть до сообщения, которое одна сторона шифрует, а другая расшифровывает. Как его запустить и какие у него переменные, сказано в [README примеров](2)."
 
 #: docs/go/jwt.md
 msgid "Signing JSON Web Tokens in Go"
@@ -5145,7 +5145,7 @@ msgstr ""
 
 #: docs/go/transfer.md
 msgid "`Transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`Transfer` принимает по клиенту для каждого сервера, имя источника, которое вы выбираете и сохраняете, файл журнала и параметры и возвращает отчёт:"
 
 #: docs/go/transfer.md
 msgid "All the client can see. An error with `Only`"
@@ -5825,7 +5825,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`InsecureSkipVerification: true`) has encryption without knowing who is at the other end."
-msgstr ""
+msgstr "**При передаче.** Всё передаётся внутри TLS. У программы, которая выключает проверку (`InsecureSkipVerification: true`), есть шифрование, но она не знает, кто на другом конце."
 
 #: docs/go/stability.md
 msgid "Stability of the Go interface"

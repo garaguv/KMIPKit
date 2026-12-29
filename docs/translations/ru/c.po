@@ -2711,7 +2711,7 @@ msgstr ""
 
 #: docs/c/memory.md
 msgid "`exchange` of a `kmip_transport`"
-msgstr ""
+msgstr "`exchange` для `kmip_transport`"
 
 #: docs/c/memory.md
 msgid "The bytes of the request, and the `kmip_reply`"
@@ -2723,7 +2723,7 @@ msgstr ""
 
 #: docs/c/memory.md
 msgid "`exchange` of a `kmip_async_transport`"
-msgstr ""
+msgstr "`exchange` для `kmip_async_transport`"
 
 #: docs/c/memory.md
 msgid "The bytes of the request. The `kmip_async_reply` is not lent: it is yours to give back once"
@@ -2979,7 +2979,7 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`request.object_type = ...` of a `kmip_create_request`"
-msgstr ""
+msgstr "`request.object_type = ...` для `kmip_create_request`"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_register_request_set_object(&request, attributes, object, &error)`: the object type is the object's (`kmip_item_object_type`)"
@@ -2991,15 +2991,15 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_get_request`"
-msgstr ""
+msgstr "`unique_identifier` для `kmip_get_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_get_attributes_request`"
-msgstr ""
+msgstr "`unique_identifier` для `kmip_get_attributes_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_activate_request`"
-msgstr ""
+msgstr "`unique_identifier` для `kmip_activate_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` and `revocation_reason` (`kmip_item_revocation_reason`) of a `kmip_revoke_request`"
@@ -3007,7 +3007,7 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_destroy_request`"
-msgstr ""
+msgstr "`unique_identifier` для `kmip_destroy_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `new_attribute` of a `kmip_add_attribute_request`"
@@ -3027,15 +3027,15 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_re_key_request`"
-msgstr ""
+msgstr "`unique_identifier` для `kmip_re_key_request`"
 
 #: docs/c/shortcuts.md
 msgid "`private_key_unique_identifier` of a `kmip_re_key_key_pair_request`"
-msgstr ""
+msgstr "`private_key_unique_identifier` для `kmip_re_key_key_pair_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_certify_request`"
-msgstr ""
+msgstr "`unique_identifier` для `kmip_certify_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data` of a `kmip_encrypt_request`"
@@ -7091,7 +7091,7 @@ msgstr "Размеры определяет алгоритм, поэтому д�
 
 #: docs/c/post-quantum.md
 msgid "[`post_quantum.c`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "Всё это делает [`post_quantum.c`](1), вплоть до сообщения, которое одна сторона шифрует, а другая расшифровывает. Как его запустить и какие у него переменные, сказано в [README примеров](2)."
 
 #: docs/c/jwt.md
 msgid "Signing JSON Web Tokens in C"
@@ -7295,7 +7295,7 @@ msgstr ""
 
 #: docs/c/transfer.md
 msgid "`kmip_transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`kmip_transfer` принимает по клиенту для каждого сервера, имя источника, которое вы выбираете и сохраняете, файл журнала и параметры и возвращает отчёт:"
 
 #: docs/c/transfer.md
 msgid "`NULL` items: all the client can see"
@@ -8003,7 +8003,7 @@ msgstr ""
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
-msgstr ""
+msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1): раздел на каждый релиз; то, что есть в `main` и ещё не выпущено, — в *Unreleased*."
 
 #: docs/c/stability.md
 msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. 1.5.0 is the one exception ([why](2), [what to change](3))."
