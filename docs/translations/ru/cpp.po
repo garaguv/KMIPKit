@@ -2111,7 +2111,7 @@ msgstr "Сколько `accept()` ждёт подключения сервера
 
 #: docs/cpp/settings.md
 msgid "`timeout`, and 30 seconds at most"
-msgstr ""
+msgstr "`timeout`, но не больше 30 секунд"
 
 #: docs/cpp/settings.md
 msgid "How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write."
