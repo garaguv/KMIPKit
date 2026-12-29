@@ -3211,7 +3211,7 @@ msgstr "프로그램: [`ReencryptExample.cs`](1)."
 
 #: docs/csharp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData.OutputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "배치의 요청마다 그 출력으로 응답합니다. 요청은 대신 서버에 *Data*를 보관하라고 요청할 수 있고(*Ephemeral*), 나중 요청이 `OperationData.OutputOf(...)`로 이를 지정합니다. 이렇게 하면 평문이 프로그램에 절대 도달하지 않고 데이터가 새 키나 새 알고리즘으로 옮겨집니다:"
 
 #: docs/csharp/batches.md
 msgid "**`batch.Ephemeral(receipt)`** marks a request already added and returns the batch; a receipt of another batch, or of one already sent, is an `ArgumentException`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a null `Data`."
@@ -3267,7 +3267,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "**`results.Payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `AddOperation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `ArgumentException`, unless the batch was told `WithKeepPayloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.Payload(receipt)`** 는 읽을 수 없었던 응답의 페이로드를 서버가 보낸 모든 필드가 있는 항목으로, 그리고 `AddOperation`의 요청에 대한 응답의 페이로드를 줍니다([직접 쓰는 페이로드](1)). 서버가 거부한 요청이면 그 오류를 던집니다. 읽은 응답이면 `ArgumentException`이지만, 1.5.0부터 보내기 전에 배치에 `WithKeepPayloads(true)`를 지정했으면 예외입니다. 그때는 모든 응답에 페이로드가 있으며, 두 번 보관됩니다."
 
 #: docs/csharp/batches.md
 msgid "`results.Succeeded(receipt)` checks without throwing, and `results.Error(receipt)`, from 1.5.0 on, gives the error, or null. Control what the server does after an item fails with `WithOnError`:"
@@ -3291,7 +3291,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "**Vendor fields** are given to one request: `batch.Extensions(receipt, [item])` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**벤더의 필드**는 요청 하나에 줍니다. `batch.Extensions(receipt, [item])`은 그 요청의 필드 뒤에만 보내고 다른 요청에는 보내지 않습니다. 다시 호출하면 추가합니다. 1.4.0부터([벤더](1))."
 
 #: docs/csharp/batches.md
 msgid "**Raw bytes.** `results.RawTtlv`, `results.RawJson`, `results.RawXml`, and `results.Raw(encoding)` return copies of the wire message even when items failed."
@@ -3451,11 +3451,11 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "`pool.Send(request)` and `pool.Send(request, call)` send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the short calls (`client.Encrypt(...)`), take a client. From 1.5.0 on."
-msgstr ""
+msgstr "`pool.Send(request)`와 `pool.Send(request, call)`은 클라이언트를 가져가지 않고 요청 하나를 보냅니다. 풀이 이를 위해 클라이언트를 가져가고 끝나면 되돌려 받습니다. 잇달아 여러 요청을 보내거나 짧은 호출(`client.Encrypt(...)`)을 쓰려면 클라이언트를 가져가세요. 1.5.0부터."
 
 #: docs/csharp/concurrency.md
 msgid "`pool.ValidateRequest(request)` and `pool.PreviewRequest(request)` check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of those the options allow. From 1.4.0 on ([diagnostics](1))."
-msgstr ""
+msgstr "`pool.ValidateRequest(request)`와 `pool.PreviewRequest(request)`는 풀의 클라이언트 없이 요청을 확인하고 보여 줍니다. 연결이 필요 없으며 아무것도 보내지 않습니다. 첫 연결이 협상한 KMIP 버전으로, 아직 연결이 없으면 옵션이 허용하는 것 중 최신으로 요청을 확인합니다. 1.4.0부터([진단](1))."
 
 #: docs/csharp/concurrency.md
 msgid "Disposing a borrowed `Client` returns the connection to the pool without closing the TCP/TLS session."
@@ -3547,7 +3547,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "What the options said can be changed while the pool is used, with the methods of a connected client: `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace` and `SetRequestHook` ([what each does](1)). To renew a ticket, for one:"
-msgstr ""
+msgstr "옵션이 말한 것은 풀을 사용하는 동안 연결된 클라이언트의 메서드로 바꿀 수 있습니다: `AddCredential`, `RemoveCredential`, `AddVendor`, `SetUnreadableAttributes`, `SetSettings`, `Settings`, `SetTrace`, `SetRequestHook`([각각 하는 일](1)). 예를 들어 티켓을 갱신하려면:"
 
 #: docs/csharp/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any thread may call them, the library's own (a trace, for one) included, and so may the request hook when `ValidateRequest` or `PreviewRequest` asks it. The hook cannot call those two itself: it throws `InvalidOperationException`."
@@ -3587,7 +3587,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "Without a version (null), `AsyncPool.Over` asks the other end and waits for the answer: it must not need the thread that made the call."
-msgstr ""
+msgstr "버전이 없으면(null) `AsyncPool.Over`가 상대방에 묻고 응답을 기다립니다. 응답에 호출한 스레드가 필요해서는 안 됩니다."
 
 #: docs/csharp/concurrency.md
 msgid "Which thread runs your callbacks"
@@ -3615,7 +3615,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "A request hook (`ClientOptions.RequestHook`, `Client.SetRequestHook`) of a `Client` or `Pool`"
-msgstr ""
+msgstr "`Client`나 `Pool`의 요청 훅(`ClientOptions.RequestHook`, `Client.SetRequestHook`)"
 
 #: docs/csharp/concurrency.md
 msgid "The thread calling the client, before the request is sent."
@@ -3747,7 +3747,7 @@ msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "To read them (from 1.5.0 on), set `OnMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or null for none. If it does not understand one that is critical, it throws `KmipRefusal` with `ResultReason.UnknownMessageExtension`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "이를 읽으려면(1.5.0부터) `Handler`의 `OnMessageExtensions`를 설정하세요. 메시지의 어떤 요청도 수행하기 전에, 확장이 있는 요청마다 한 번 호출됩니다. 작업, 확장의 목록(각각 *Vendor Identification*, *Criticality Indicator*, *Vendor Extension*이 있는 `MessageExtension`), KMIP 버전을 받고, 응답에 넣을 확장을, 없으면 null을 반환합니다. 필수(critical)인 것을 이해하지 못하면 `ResultReason.UnknownMessageExtension`이 있는 `KmipRefusal`을 던지며, 메시지 전체를 거부합니다. 필수인 것이 하나도 없을 때 같은 거부는 확장을 무시한다는 뜻입니다. 다른 거부는 메시지 전체를 거부합니다."
 
 #: docs/csharp/server-requests.md
 msgid "`OnMessage` (`Action<KmipVersion>`) fires when each server message arrives, before its items are dispatched, so your `OnPut` callback knows the message's `KmipVersion`:"
@@ -3783,7 +3783,7 @@ msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "`Accept()` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`HandshakeTimeout`). From 1.4.0 on `Incoming()` only waits, and gives an `Incoming`: its `Peer` is the address of the server, and its `Handshake()`, in a thread of its own, gives the `Connection`:"
-msgstr ""
+msgstr "`Accept()`는 두 가지를 합니다: 서버가 연결할 때까지 기다리고, TLS 핸드셰이크를 합니다. 연결하고 아무 말도 하지 않는 서버는 핸드셰이크에 걸릴 수 있는 시간(`HandshakeTimeout`)만큼 그 호출을 붙잡습니다. 1.4.0부터 `Incoming()`은 기다리기만 하고 `Incoming`을 줍니다. 그 `Peer`는 서버의 주소이고, 자체 스레드에서 호출하는 `Handshake()`가 `Connection`을 줍니다:"
 
 #: docs/csharp/server-requests.md
 msgid "`Incoming()` fails as `Accept()` does, but for the handshake. Disposing an `Incoming` whose handshake was not made closes its connection, and `IsClosed` says whether the handshake can no longer be made."

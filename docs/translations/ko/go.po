@@ -3855,7 +3855,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "**Vendor fields** are given to one request: `batch.Extensions(receipt, []*kmipkit.Item{item})` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**벤더의 필드**는 요청 하나에 줍니다. `batch.Extensions(receipt, []*kmipkit.Item{item})`은 그 요청의 필드 뒤에만 보내고 다른 요청에는 보내지 않습니다. 다시 호출하면 추가합니다. 1.4.0부터([벤더](1))."
 
 #: docs/go/batches.md
 msgid "**Each response names its object.** A response to a request on one object must name the object the request named, and one to a request by the ID placeholder an object an earlier request of the batch was answered with (one that goes on with a multi-part operation, by its *Correlation Value*, is not compared); otherwise `results.Err(receipt)` is an error of kind `StatusInvalidResponse`. `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` stops the comparison for the batch ([settings](1))."
@@ -3887,7 +3887,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `kmipkit.DataOutputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "배치의 요청마다 그 출력으로 응답합니다. 요청은 대신 서버에 *Data*를 보관하라고 요청할 수 있고(*Ephemeral*), 나중 요청이 `kmipkit.DataOutputOf(...)`로 이를 지정합니다. 이렇게 하면 평문이 프로그램에 절대 도달하지 않고 데이터가 새 키나 새 알고리즘으로 옮겨집니다:"
 
 #: docs/go/batches.md
 msgid "**`batch.Ephemeral(receipt)`** marks a request already added; a receipt the batch does not have is an error of the kind `StatusInvalidArgument`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a nil `Data`."
@@ -4367,7 +4367,7 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "A `*kmipkit.Handler` says what to do with them. It serves in one of three places: connections a server opens to a `Listener`, the client's own connection (`client.Serve`), or message by message (`kmipkit.Respond`)."
-msgstr ""
+msgstr "`*kmipkit.Handler`는 이들로 무엇을 할지 말합니다. 세 곳 중 하나에서 서비스합니다: 서버가 `Listener`로 여는 연결, 클라이언트 자체의 연결(`client.Serve`), 또는 메시지마다(`kmipkit.Respond`)."
 
 #: docs/go/server-requests.md
 msgid "The program is [`examples/listener`](1). It needs a certificate to present and the authority that signed the servers it accepts:"

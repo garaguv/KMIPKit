@@ -2207,7 +2207,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData::output_of(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "배치의 요청마다 그 출력으로 응답합니다. 요청은 대신 서버에 *Data*를 보관하라고 요청할 수 있고(*Ephemeral*), 나중 요청이 `OperationData::output_of(...)`로 이를 지정합니다. 이렇게 하면 평문이 프로그램에 절대 도달하지 않고 데이터가 새 키나 새 알고리즘으로 옮겨집니다:"
 
 #: docs/cpp/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not of this batch throws `InvalidArgumentError`, and so does `results.get` (from 1.4.0 on; before, one of another batch was not detected). KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has no `data`."
@@ -2363,7 +2363,7 @@ msgstr ""
 
 #: docs/cpp/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `get` waits for one, as long as `ClientOptions::pool_wait` says."
-msgstr ""
+msgstr "닫을 때까지 **나머지가 쓸 연결이 하나 줄어듭니다.** 모두 사용 중이면 `get`은 `ClientOptions::pool_wait`가 말하는 만큼 하나를 기다립니다."
 
 #: docs/cpp/concurrency.md
 msgid "**A `stop_token` that is stopped** ends the waiting and never loses a connection: if the client was already on its way, the future has it. If you have dropped the future, the client goes back by itself."

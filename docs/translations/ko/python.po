@@ -4379,7 +4379,7 @@ msgstr ""
 
 #: docs/python/server-requests.md
 msgid "`accept` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`handshake_timeout_ms`). From 1.4.0 on `listener.incoming()` only waits, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`:"
-msgstr ""
+msgstr "`accept`는 두 가지를 합니다: 서버가 연결할 때까지 기다리고, TLS 핸드셰이크를 합니다. 연결하고 아무 말도 하지 않는 서버는 핸드셰이크에 걸릴 수 있는 시간(`handshake_timeout_ms`)만큼 그 호출을 붙잡습니다. 1.4.0부터 `listener.incoming()`은 기다리기만 하고 `Incoming`을 줍니다. 그 `peer`는 서버의 주소이고, 자체 스레드에서 호출하는 `handshake()`가 `Connection`을 줍니다:"
 
 #: docs/python/server-requests.md
 msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `Incoming` whose handshake was not made closes its connection."
