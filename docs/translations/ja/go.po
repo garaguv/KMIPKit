@@ -1287,15 +1287,15 @@ msgstr "`EncodingJSON` または `EncodingXML`: `Exchange` はそのテキスト
 
 #: docs/go/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.TLSDetails()`. Asked each time that is."
-msgstr ""
+msgstr "トランスポートが開いた接続で TLS が合意したもの。`client.TLSDetails()` のためのもので、それが呼び出されるたびに尋ねられます。"
 
 #: docs/go/connecting.md
 msgid "Called before `Exchange` for a call with `CallOptions.ExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true."
-msgstr ""
+msgstr "`CallOptions.ExchangeTimeout` を指定した呼び出しで、`Exchange` の前に、そのやり取りにかけてよい時間とともに呼び出されます（負の値: 制限なし）。ライブラリは `Exchange` を中断できないので、トランスポートがそれを守り、true を返します。"
 
 #: docs/go/connecting.md
 msgid "Such a call fails with `StatusConfiguration`, nothing sent"
-msgstr ""
+msgstr "そのような呼び出しは、何も送信せずに `StatusConfiguration` で失敗します"
 
 #: docs/go/connecting.md
 msgid "`Receive() ([]byte, error)` and `Reply(response []byte) error`, the interface `Responder`"
@@ -1307,7 +1307,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`Serve` fails with `StatusConfiguration`, nothing sent"
-msgstr ""
+msgstr "`Serve` は、何も送信せずに `StatusConfiguration` で失敗します"
 
 #: docs/go/connecting.md
 msgid "`MaxMessageSize() int` and `MaxDepth() int`, beside `Receive`"
@@ -1763,7 +1763,7 @@ msgstr "**そのうち 2 つには `Tag` があります**。そのアイテム�
 
 #: docs/go/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `Options.Credentials` or `Client.AddCredential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OTPCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**リクエストのヘッダー用の認証情報** は、`CredentialDevice`、`CredentialAttestation`、`CredentialOneTimePassword`、`CredentialHashedPassword`、`CredentialTicket`、`CredentialUsernameAndPassword`、または KMIP 3.0 だけの `CredentialPassword` と `CredentialCertificate` です。そのアイテムを、`Options.Credentials` または `Client.AddCredential` に渡します。KMIP 3.0 がオブジェクトとして保管する認証情報は、`PasswordCredential`、`DeviceCredential`、`OTPCredential`、`HashedPasswordCredential` です。"
 
 #: docs/go/requests.md
 msgid "***Name* is `ObjectName`**, since `Name` is the function above."
@@ -1955,7 +1955,7 @@ msgstr ""
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.WithVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`kmipkit.WithVendorAttribute(name, value)`: [ベンダー属性](1)の名前とその値"
 
 #: docs/go/shortcuts.md
 msgid "create, symmetric and AES key, register"
@@ -2115,7 +2115,7 @@ msgstr "**KMIP 3.0 では、理由が何であっても、*Revoke* は常にオ�
 
 #: docs/go/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.Export` gives the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 は、Deactivated の鍵、つまりすべての Re-key の後の古い鍵の *Get* を拒否します: *Permission Denied*、`DENIED`。理由は、クライアントの身元ではなくサーバーのポリシーで、エラーのヒントが両方を示します。`client.Export` なら鍵を取得できます（[D17](1)）。"
 
 #: docs/go/keys.md
 msgid "`client.Retire` is a convenience of this library over standard operations, not an operation of KMIP: *Get Attributes* of the object's *State* (only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say), *Revoke* only if the state is *Active* (in KMIP 3.0, *Deactivate* unless the reason is a compromise), and *Destroy*, each in a message of its own. `kmipkit.WithState(kmipkit.StateDeactivated)` gives the state the program knows and saves the *Get Attributes*. The first request that fails is the error, and what was done stays done ([retiring an object](1))."

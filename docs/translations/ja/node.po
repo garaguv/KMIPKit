@@ -1223,7 +1223,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `fromItem` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "その名前の最初の属性が読み取られます。リストにないか、KMIP が定めるものとは別の型であれば `null` です。その場合も、アイテムはタグで取得できます。構造体のものは（[下記](1)）、`fromItem` と同じものをスローします。KMIP 3.0 のリンク（*Private Key Link*、*Next Link* など）は、それぞれ 3.0 だけにある属性です。*Link* は 2.0 と 2.1 のものです。"
 
 #: docs/node/requests.md
 msgid "An `Item` is a tag, a type and a value, or a structure of items: anything the specification defines."
@@ -1619,7 +1619,7 @@ msgstr ""
 
 #: docs/node/shortcuts.md
 msgid "`attributes: new Attributes().addVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`attributes: new Attributes().addVendorAttribute(name, value)`: [ベンダー属性](1)の名前とその値"
 
 #: docs/node/shortcuts.md
 msgid "`keyWrappingSpecification` ([keys](1))"

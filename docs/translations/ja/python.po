@@ -939,7 +939,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "A program that does not know which server it talks to can ask it. `client.detect_profile()` sends one *Query* (*Query Server Information*) and gives a `DetectedProfile`: what the server says it is, and the profile there is for it, built in or [loaded](1) ([profiles.md](2)). **It only suggests**: the connection goes on exactly as it was, no setting changes, and no connection ever asks this by itself. The program decides whether to connect again with the profile:"
-msgstr ""
+msgstr "どのサーバーと通信しているかを知らないプログラムは、サーバーに尋ねられます。`client.detect_profile()` は 1 つの *Query*（*Query Server Information*）を送信し、`DetectedProfile` を返します: サーバーが自身について述べることと、そのためのプロファイル。組み込みのものか、[読み込んだ](1)ものです（[profiles.md](2)）。**提案するだけです**。接続は以前とまったく同じままで、どの設定も変わらず、接続が自分でこれを尋ねることは決してありません。プロファイルを使ってもう一度接続するかどうかは、プログラムが決めます。"
 
 #: docs/python/connecting.md
 msgid "What the server wrote, without the spaces around it; `None` for what it did not say."
@@ -983,11 +983,11 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "**A loaded profile belongs to the library** for as long as the program runs: `Profile.find`, `Profile.all()` (after the built-in ones), `detect_profile()` and the hints of the errors see it as they see the built-in ones. It is never freed nor changed, and can be used from any thread."
-msgstr ""
+msgstr "プログラムが動作している間、**読み込んだプロファイルはライブラリに属します**。`Profile.find`、`Profile.all()`（組み込みのものの後）、`detect_profile()`、エラーのヒントは、組み込みのものと同じようにそれを扱います。決して解放も変更もされず、どのスレッドからでも使えます。"
 
 #: docs/python/connecting.md
 msgid "**A profile sets only the settings of [server compatibility](1)**: never TLS, credentials, the host, the port, `identifier_check` or `keep_unread_answer`."
-msgstr ""
+msgstr "**プロファイルが設定するのは、[サーバーとの互換性](1)の設定だけです**。TLS、認証情報、ホスト、ポート、`identifier_check`、`keep_unread_answer` は決して設定しません。"
 
 #: docs/python/connecting.md
 msgid "Every connection made with the options sends them: those of a `Pool` or an `AsyncPool`, and those opened again after a failure. `credentials` is in the options from 1.4.0 on. `add_credential` is for a credential the program gets later, such as the ticket of a *Login*."
@@ -1495,7 +1495,7 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `Options.credentials` or `client.add_credential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**リクエストのヘッダー用の認証情報** は、`CredentialDevice`、`CredentialAttestation`、`CredentialOneTimePassword`、`CredentialHashedPassword`、`CredentialTicket`、`CredentialUsernameAndPassword`、または KMIP 3.0 だけの `CredentialPassword` と `CredentialCertificate` です。そのアイテムを、`Options.credentials` または `client.add_credential` に渡します。KMIP 3.0 がオブジェクトとして保管する認証情報は、`PasswordCredential`、`DeviceCredential`、`OtpCredential`、`HashedPasswordCredential` です。"
 
 #: docs/python/requests.md
 msgid "**Secrets are not shown**: the `repr` leaves out the material of a key and the passwords ([secrets](1))."
@@ -1751,11 +1751,11 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `InvalidRequest`, and nothing is sent. `AsyncPool.send_operation` does it without waiting, and `Batch.add_operation` in a batch, whose answer `BatchResults.get` gives."
-msgstr ""
+msgstr "フィールドは、渡されたとおりに送信されます。ライブラリはどれも検査せず、何が誤っているかはサーバーが示します。残りは、その操作自身のリクエストと同じです: 認証情報、リクエストフック、再送するかどうか、レスポンスがペイロードの示すオブジェクトについてのものであること。接続の KMIP バージョンにない操作と、どの操作のものでもない番号は、`InvalidRequest` になり、何も送信されません。`AsyncPool.send_operation` は待たずに行い、`Batch.add_operation` はバッチの中で行います。後者のレスポンスは `BatchResults.get` が返します。"
 
 #: docs/python/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`Call.exchange_timeout_ms` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.exchange` does it without waiting."
-msgstr ""
+msgstr "**クライアントの認証情報は追加されません**。メッセージが独自のものを持つか、サーバーが証明書でクライアントを識別しなければなりません。メッセージはそのまま送信され、レスポンスは判定されません。サーバーの拒否も、ほかと同じレスポンスで、例外ではありません。接続に属するものは有効です: サイズの上限、時間制限（このメッセージには `Call.exchange_timeout_ms`）、エンコーディング（JSON または XML の接続は両方を変換します）、失われたときに開き直すこと、トレース。サーバーに届いた可能性のあるメッセージは、決して再送されません。[リクエストフック](1)にはこれが示され、フックは通すか拒否します。`AsyncPool.exchange` は、待たずに行います。"
 
 #: docs/python/requests.md
 msgid "`Client.over(transport, version)` makes a client that hands each message to an object of the program's ([connecting](1)). Over one that sends nothing, every request of every operation can be validated and previewed in any version: for tests, and for seeing what a request will look like before a server is at hand."
@@ -1875,7 +1875,7 @@ msgstr ""
 
 #: docs/python/shortcuts.md
 msgid "`attributes=Attributes().add_vendor_attribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`attributes=Attributes().add_vendor_attribute(name, value)`: [ベンダー属性](1)の名前とその値"
 
 #: docs/python/shortcuts.md
 msgid "`key_wrapping_specification=` ([keys](1))"
@@ -2007,7 +2007,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(unique_identifier=key_id)` gives the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 は、Deactivated の鍵、つまりすべての Re-key の後の古い鍵の *Get* を拒否します: *Permission Denied*、`DENIED`。理由は、クライアントの身元ではなくサーバーのポリシーで、エラーのヒントが両方を示します。`client.export(unique_identifier=key_id)` なら鍵を取得できます（[D17](1)）。"
 
 #: docs/python/keys.md
 msgid "Each call is a shortcut of the Rust client, with its name and its arguments ([shortcuts](1)): `create_aes_key` is a *Create* of a *Symmetric Key* whose attributes are *Cryptographic Algorithm* AES, *Cryptographic Length*, then the *Name* and the *Cryptographic Usage Mask*. `create_symmetric_key(algorithm, length)` is the same for any algorithm, and `create(object_type, attributes=...)` takes the attributes as a list ([how lists are built](2))."
@@ -2043,7 +2043,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with [*Register*](1). Split keys are `client.create_split_key` and `client.join_split_key`. Which algorithms, lengths and curves a server has is the server's to say: [what was tested](2) lists them for the servers this project tests against."
-msgstr ""
+msgstr "鍵ではないシークレット（パスワード、シード）は、[*Register*](1) で保管する *Secret Data* オブジェクトです。分割鍵は `client.create_split_key` と `client.join_split_key` です。サーバーにどのアルゴリズム、長さ、曲線があるかは、サーバーが示します。このプロジェクトがテストしているサーバーについては、[テストしたもの](2)に一覧があります。"
 
 #: docs/python/keys.md
 msgid "Attributes are given to *Create* and *Register* as an `Attributes` list ([how lists are built](1)). On an existing object they are read and changed one by one, each attribute an `Item`:"
