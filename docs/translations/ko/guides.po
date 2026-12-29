@@ -3,1091 +3,1091 @@ msgstr "Language: ko\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: README.md
 msgid "The documentation in **English** · [Español](1)"
-msgstr ""
+msgstr "문서 언어: **English** · [Español](1)"
 
 #: README.md
 msgid "A client library for **KMIP**, the OASIS Key Management Interoperability Protocol: the protocol key managers and HSMs speak, so that an application can create, find, use and retire keys that never leave the server ([what KMIP is, in one page](1))."
-msgstr ""
+msgstr "OASIS의 Key Management Interoperability Protocol인 **KMIP**의 클라이언트 라이브러리입니다. KMIP는 키 관리 서버와 HSM이 사용하는 프로토콜입니다. 애플리케이션은 이 프로토콜로 서버를 절대 떠나지 않는 키를 만들고, 찾고, 사용하고, 사용을 종료할 수 있습니다([한 페이지로 보는 KMIP](1))."
 
 #: README.md
 msgid "One library written in Rust, and the same library from **C**, **Java**, **C#**, **C++**, **Python**, **Go** and **Node.js**."
-msgstr ""
+msgstr "Rust로 작성한 라이브러리 하나를 **C**, **Java**, **C#**, **C++**, **Python**, **Go**, **Node.js**에서도 똑같이 사용합니다."
 
 #: README.md
 msgid "**Status: version 1.5.1; the first stable release was 1.0.0.** Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and publishes its releases ([versions and releases](1)); 1.3.0 is the first of Node.js. Every operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS test cases are read and written: they cover 56 of the 64 a client sends ([testing](2)); three real servers have been tested so far (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface is settled: only a MAJOR version breaks a program, but for 1.5.0, the one exception ([why](3), [what to change](4)). [What exists and what does not](5) is written down for those who have to approve it."
-msgstr ""
+msgstr "**상태: 버전 1.5.1이며, 첫 안정 릴리스는 1.0.0이었습니다.** 패키지(Rust, C, Java, C#, C++, Python, Go, Node.js)마다 버전, 변경 이력, 태그가 따로 있고, CI가 릴리스를 빌드하고 게시합니다([버전과 릴리스](1)). Node.js는 1.3.0이 첫 릴리스입니다. KMIP 2.0, 2.1, 3.0의 모든 작업을 구현하고 테스트했으며, OASIS 테스트 케이스를 읽고 씁니다. 이 케이스들은 클라이언트가 보내는 작업 64개 중 56개를 다룹니다([테스트](2)). 지금까지 실제 서버 세 가지를 테스트했습니다(Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, KMIP 3.0용 PQCToday KMIP 서버 0.17.0). 인터페이스는 확정되었습니다. MAJOR 버전만 프로그램의 호환성을 깨며, 유일한 예외는 1.5.0입니다([이유](3), [바꿀 것](4)). 승인해야 하는 사람을 위해 [있는 것과 없는 것](5)을 적어 두었습니다."
 
 #: README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). The client speaks the first version in the server's list, its order of preference, that it also has. KMIP 1.x is not supported."
-msgstr ""
+msgstr "2.0, 2.1, 3.0(3.0은 OASIS에서 아직 초안입니다). 클라이언트는 서버가 선호하는 순서로 나열한 버전 중 자신도 지원하는 첫 번째 버전을 사용합니다. KMIP 1.x는 지원하지 않습니다."
 
 #: README.md
 msgid "Every one in the specification: the 64 a client sends (*Create*, *Get*, *Locate*, *Encrypt*, *Sign*, *Re-key*, *Certify*...), and answering the 5 a server can send (*Notify*, *Put*, *Query*, *Discover Versions*, *Set Endpoint Role*)."
-msgstr ""
+msgstr "명세의 모든 작업을 지원합니다. 클라이언트가 보내는 64개(*Create*, *Get*, *Locate*, *Encrypt*, *Sign*, *Re-key*, *Certify*...)를 보내고, 서버가 보낼 수 있는 5개(*Notify*, *Put*, *Query*, *Discover Versions*, *Set Endpoint Role*)에 응답합니다."
 
 #: README.md
 msgid "Encodings"
-msgstr ""
+msgstr "인코딩"
 
 #: README.md
 msgid "TTLV (binary), JSON and XML."
-msgstr ""
+msgstr "TTLV(바이너리), JSON, XML."
 
 #: README.md
 msgid "TLS on port 5696, and HTTPS. TLS is OpenSSL's: TLS 1.2 and 1.3, mutual TLS, PEM and PKCS#12."
-msgstr ""
+msgstr "포트 5696의 TLS와 HTTPS. TLS는 OpenSSL이 처리합니다: TLS 1.2와 1.3, 상호 TLS, PEM과 PKCS#12."
 
 #: README.md
 msgid "Client"
-msgstr ""
+msgstr "클라이언트"
 
 #: README.md
 msgid "Blocking, and asynchronous on tokio. Reconnects, by default repeats only requests that only read, pools of connections, batches."
-msgstr ""
+msgstr "블로킹 방식과 tokio 기반 비동기 방식이 있습니다. 다시 연결하고, 기본적으로 읽기만 하는 요청만 반복하며, 연결 풀과 배치를 제공합니다."
 
 #: README.md
 msgid "From 1.1.0 on: bytes, fields of a database and files sealed in the program with a key of their own that a KMS key protects, bound to a context; the KMS key rotated without encrypting the data again. From 1.2.0 on, [columns of a database](1) sealed and opened by JPA, Entity Framework Core, SQLAlchemy or `database/sql`; from 1.3.0 on, their rows [found by an exact value](2), and what that reveals. A documented format with test vectors ([envelope encryption](3))."
-msgstr ""
+msgstr "1.1.0부터: 바이트, 데이터베이스의 필드, 파일을 KMS 키가 보호하는 고유한 키로 프로그램 안에서 봉인하고 컨텍스트에 묶습니다. 데이터를 다시 암호화하지 않고 KMS 키를 교체합니다. 1.2.0부터는 JPA, Entity Framework Core, SQLAlchemy, `database/sql`이 [데이터베이스의 컬럼](1)을 봉인하고 엽니다. 1.3.0부터는 [정확한 값으로 행을 찾을](2) 수 있으며, 그 방법이 무엇을 드러내는지도 설명합니다. 형식은 문서화되어 있고 테스트 벡터가 있습니다([봉투 암호화](3))."
 
 #: README.md
 msgid "Over KMIP 3.0: sign with ML-DSA and share a secret with ML-KEM, the private keys never leaving the server, with [an example in every language](1)."
-msgstr ""
+msgstr "KMIP 3.0에서 ML-DSA로 서명하고 ML-KEM으로 비밀을 공유합니다. 개인 키는 서버를 절대 떠나지 않습니다. [모든 언어의 예제](1)가 있습니다."
 
 #: README.md
 msgid "JSON Web Tokens"
-msgstr ""
+msgstr "JSON Web Tokens"
 
 #: README.md
 msgid "From 1.3.0 on: signed with a key that never leaves the KMS, through the JWT library the program already has where it takes a signer, and the public keys as a JWK Set, with [an example in every language](1)."
-msgstr ""
+msgstr "1.3.0부터: KMS를 절대 떠나지 않는 키로 서명합니다. 프로그램이 이미 사용하는 JWT 라이브러리가 서명자를 받을 수 있으면 그 라이브러리를 통해 서명합니다. 공개 키는 JWK Set으로 제공하며, [모든 언어의 예제](1)가 있습니다."
 
 #: README.md
 msgid "Keys for TLS and certificates"
-msgstr ""
+msgstr "TLS와 인증서용 키"
 
 #: README.md
 msgid "From 1.3.0 on: a private key that never leaves the KMS, as the platform wants one: `crypto.Signer` in Go, a JCA provider in Java, `RSA` and `ECDsa` in C# (and, from 1.4.0 on, a type for Ed25519), `cryptography` in Python, and [how in every language](1), with what does not work."
-msgstr ""
+msgstr "1.3.0부터: KMS를 절대 떠나지 않는 개인 키를 플랫폼이 요구하는 형태로 제공합니다. Go에서는 `crypto.Signer`, Java에서는 JCA 프로바이더, C#에서는 `RSA`와 `ECDsa`(1.4.0부터는 Ed25519용 타입도), Python에서는 `cryptography`입니다. [모든 언어에서의 방법](1)과 동작하지 않는 것도 설명합니다."
 
 #: README.md
 msgid "Keys for a cloud"
-msgstr ""
+msgstr "클라우드용 키"
 
 #: README.md
 msgid "From 1.3.0 on: a key of the KMS wrapped by the KMS itself in the form that AWS KMS, Azure Key Vault and Google Cloud KMS import ([bring your own key](1)). The import itself has not been tried in any of them."
-msgstr ""
+msgstr "1.3.0부터: KMS의 키를 KMS가 직접 래핑해서 AWS KMS, Azure Key Vault, Google Cloud KMS가 가져올 수 있는 형태로 만듭니다([직접 준비한 키 가져가기](1)). 가져오기 자체는 어느 클라우드에서도 시험하지 않았습니다."
 
 #: README.md
 msgid "Keys of tapes"
-msgstr ""
+msgstr "테이프의 키"
 
 #: README.md
 msgid "From 1.6.0 on: the barcode and the key identifier of a tape as attributes of its key, as the *Tape Library Client* profile of KMIP asks ([the keys of tapes](1))."
-msgstr ""
+msgstr "1.6.0부터: KMIP의 *Tape Library Client* 프로필이 요구하는 대로 테이프의 바코드와 키 식별자를 키의 속성으로 저장합니다([테이프의 키](1))."
 
 #: README.md
 msgid "Another server"
-msgstr ""
+msgstr "다른 서버"
 
 #: README.md
 msgid "From 1.3.0 on: every key of a KMIP server moved to another, wrapped on the way, in a run that can be rehearsed and stopped, with a report and the table of new identifiers ([moving keys](1)). Of the real servers, it has been run on Cosmian KMS and Utimaco ESKM."
-msgstr ""
+msgstr "1.3.0부터: KMIP 서버의 모든 키를 이동 중에 래핑해서 다른 서버로 이전합니다. 모의 실행을 할 수 있고 도중에 멈출 수 있으며, 보고서와 새 식별자 표를 만듭니다([키 이전하기](1)). 실제 서버 중에서는 Cosmian KMS와 Utimaco ESKM에서 실행했습니다."
 
 #: README.md
 msgid "From 1.3.0 on (1.2.0 of crypto-agility for Rust, C and Go): which of those in the KMS end soon, with an exit status for a monitor, and their renewal for the same key or a new one, the old one kept ([certificates](1))."
-msgstr ""
+msgstr "1.3.0부터(Rust, C, Go의 암호 민첩성 패키지는 1.2.0부터): KMS의 인증서 중 곧 만료되는 것을 모니터링에 쓸 수 있는 종료 코드와 함께 알려 줍니다. 같은 키나 새 키로 인증서를 갱신하고, 이전 인증서는 보관합니다([인증서](1))."
 
 #: README.md
 msgid "Every error says whether the server refused (`KMIP server: ...`) or the library had no answer to act on (`KMIPKit: ...`), its kind and, when the library can tell, a hint of what to check. Requests can be validated and previewed before they are sent; traces show every message without its secrets; the library's logs, off by default, show what it does ([diagnostics](1))."
-msgstr ""
+msgstr "모든 오류는 서버가 거부한 것인지(`KMIP server: ...`), 라이브러리에 처리할 응답이 없었던 것인지(`KMIPKit: ...`) 알려 줍니다. 오류의 종류와, 라이브러리가 알 수 있으면 무엇을 확인할지 힌트도 알려 줍니다. 요청은 보내기 전에 검사하고 미리 볼 수 있습니다. 트레이스는 시크릿을 뺀 모든 메시지를 보여 줍니다. 라이브러리의 로그는 기본적으로 꺼져 있으며, 라이브러리가 하는 일을 보여 줍니다([진단](1))."
 
 #: README.md
 msgid "Servers that are not strict"
-msgstr ""
+msgstr "표준을 엄격히 따르지 않는 서버"
 
 #: README.md
 msgid "The default is what KMIP says. What a particular server needs beyond that is a setting, off unless asked for, of the connection or of one call; a server's **profile** (`profiles::cosmian_kms(\"5.30.0\")`) sets those one product at one version needs; `client.detect_profile()` asks the server which profile it needs, without applying it, and a profile for a server the library does not have can be loaded from a file ([profiles](1), [the format](2)). Each vendor's additions are tables of their own."
-msgstr ""
+msgstr "기본값은 KMIP가 정한 것입니다. 특정 서버에 그 이상 필요한 것은 연결이나 호출 하나의 설정이며, 요청하지 않으면 꺼져 있습니다. 서버의 **프로필**(`profiles::cosmian_kms(\"5.30.0\")`)은 한 제품의 한 버전에 필요한 설정을 지정합니다. `client.detect_profile()`은 서버에 어떤 프로필이 필요한지 묻지만 적용하지는 않습니다. 라이브러리에 없는 서버의 프로필은 파일에서 불러올 수 있습니다([프로필](1), [형식](2)). 벤더마다 추가한 것은 별도의 표로 제공합니다."
 
 #: README.md
 msgid "It is a client. It is not a KMIP server or a proxy, and it contains no cryptographic algorithm of its own: keys are made and used by the server, and TLS is OpenSSL's. [Scope, and when not to use it](1)."
-msgstr ""
+msgstr "이것은 클라이언트입니다. KMIP 서버나 프록시가 아니며, 자체 암호 알고리즘을 포함하지 않습니다. 키는 서버가 만들고 사용하며, TLS는 OpenSSL이 처리합니다. [범위와 사용하지 않는 것이 좋은 경우](1)."
 
 #: README.md
 msgid "Languages"
-msgstr ""
+msgstr "언어"
 
 #: README.md
 msgid "Rust 1.94 or later, OpenSSL 3 with its headers"
-msgstr ""
+msgstr "Rust 1.94 이상, OpenSSL 3과 그 헤더"
 
 #: README.md
 msgid "`cargo add kmipkit` ([crates.io](1))"
-msgstr ""
+msgstr "`cargo add kmipkit`([crates.io](1))"
 
 #: README.md
 msgid "[docs/rust.md](1)"
-msgstr ""
+msgstr "[docs/rust.md](1)"
 
 #: README.md
 msgid "A C11 compiler"
-msgstr ""
+msgstr "C11 컴파일러"
 
 #: README.md
 msgid "A prebuilt archive of the [release `v1.5.1`](1)"
-msgstr ""
+msgstr "[릴리스 `v1.5.1`](1)의 미리 빌드된 아카이브"
 
 #: README.md
 msgid "[docs/c-abi.md](1)"
-msgstr ""
+msgstr "[docs/c-abi.md](1)"
 
 #: README.md
 msgid "Java 22 or later (no JNI)"
-msgstr ""
+msgstr "Java 22 이상(JNI 없음)"
 
 #: README.md
 msgid "`io.github.kmipkit:kmipkit` (Maven Central); from 1.1.0 on the C library is inside"
-msgstr ""
+msgstr "`io.github.kmipkit:kmipkit`(Maven Central). 1.1.0부터 C 라이브러리가 안에 들어 있습니다"
 
 #: README.md
 msgid "[docs/java.md](1)"
-msgstr ""
+msgstr "[docs/java.md](1)"
 
 #: README.md
 msgid "C# (.NET)"
-msgstr ""
+msgstr "C# (.NET)"
 
 #: README.md
 msgid ".NET 8 (LTS) or later (NativeAOT compatible)"
-msgstr ""
+msgstr ".NET 8(LTS) 이상(NativeAOT 호환)"
 
 #: README.md
 msgid "`dotnet add package KmipKit` ([NuGet](1)); from 1.1.0 on the C library is inside"
-msgstr ""
+msgstr "`dotnet add package KmipKit`([NuGet](1)). 1.1.0부터 C 라이브러리가 안에 들어 있습니다"
 
 #: README.md
 msgid "[docs/csharp.md](1)"
-msgstr ""
+msgstr "[docs/csharp.md](1)"
 
 #: README.md
 msgid "A C++20 compiler, CMake 3.21+"
-msgstr ""
+msgstr "C++20 컴파일러, CMake 3.21 이상"
 
 #: README.md
 msgid "The sources of the [release `v1.5.1`](1), built with CMake, and the C library (`-DKMIPKIT_CPP_FETCH_C=ON` fetches it, from 1.1.0 on)"
-msgstr ""
+msgstr "CMake로 빌드하는 [릴리스 `v1.5.1`](1)의 소스와 C 라이브러리(1.1.0부터 `-DKMIPKIT_CPP_FETCH_C=ON`이 내려받습니다)"
 
 #: README.md
 msgid "[docs/cpp.md](1)"
-msgstr ""
+msgstr "[docs/cpp.md](1)"
 
 #: README.md
 msgid "Python 3.10 or later"
-msgstr ""
+msgstr "Python 3.10 이상"
 
 #: README.md
 msgid "`pip install kmipkit` ([PyPI](1))"
-msgstr ""
+msgstr "`pip install kmipkit`([PyPI](1))"
 
 #: README.md
 msgid "[docs/python.md](1)"
-msgstr ""
+msgstr "[docs/python.md](1)"
 
 #: README.md
 msgid "Go 1.24 or later, with cgo"
-msgstr ""
+msgstr "Go 1.24 이상, cgo 필요"
 
 #: README.md
 msgid "`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`, and the C library (`go run .../cmd/kmipkit-library` fetches it, from 1.1.0 on)"
-msgstr ""
+msgstr "`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`과 C 라이브러리(1.1.0부터 `go run .../cmd/kmipkit-library`가 내려받습니다)"
 
 #: README.md
 msgid "[docs/go.md](1)"
-msgstr ""
+msgstr "[docs/go.md](1)"
 
 #: README.md
 msgid "Node.js 22.13 or later; ES modules or CommonJS, with the types of TypeScript"
-msgstr ""
+msgstr "Node.js 22.13 이상. ES 모듈이나 CommonJS, TypeScript 타입 포함"
 
 #: README.md
 msgid "`npm install kmipkit` (npm), new in 1.3.0; the C library is inside ([which systems](1))"
-msgstr ""
+msgstr "`npm install kmipkit`(npm), 1.3.0에서 추가됨. C 라이브러리가 안에 들어 있습니다([지원하는 시스템](1))"
 
 #: README.md
 msgid "[docs/node.md](1)"
-msgstr ""
+msgstr "[docs/node.md](1)"
 
 #: README.md
 msgid "Every language has every operation of KMIP with all its fields, its own guide and examples, and the same verification of a server. Of the rest of the Rust library each has nearly all: [what each language has](1) says it, row by row. C, Java, C#, C++, Python, Go and Node.js call one native library, `kmipkit_c`, which is the Rust library behind a C header; none of them adds a dependency beyond its language's standard library."
-msgstr ""
+msgstr "모든 언어에 KMIP의 모든 작업과 모든 필드, 자체 가이드와 예제, 똑같은 서버 검증이 있습니다. Rust 라이브러리의 나머지 기능도 각 언어에 거의 다 있습니다. [언어별 제공 기능](1)에 한 줄씩 정리되어 있습니다. C, Java, C#, C++, Python, Go, Node.js는 네이티브 라이브러리 하나인 `kmipkit_c`를 호출합니다. 이것은 C 헤더 뒤에 있는 Rust 라이브러리입니다. 어느 언어도 표준 라이브러리 외의 의존성을 추가하지 않습니다."
 
 #: README.md
 msgid "The C library is published as archives on GitHub, for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); the Python wheels for those five platforms carry it inside. Elsewhere, or for a commit that is not released, the library is built from this repository, which needs a Rust toolchain and OpenSSL with its headers. [Platforms and requirements](1) has the systems and versions that are tested; [versions and releases](2) what each release contains and how to check a download."
-msgstr ""
+msgstr "C 라이브러리는 GitHub에 Linux(x86-64, arm64), macOS(arm64, x86-64), Windows(x86-64)용 아카이브로 게시합니다. 이 다섯 플랫폼용 Python 휠에는 라이브러리가 들어 있습니다. 다른 플랫폼이나 릴리스되지 않은 커밋에서는 이 저장소에서 라이브러리를 빌드하며, Rust 툴체인과 OpenSSL, 그 헤더가 필요합니다. 테스트하는 시스템과 버전은 [플랫폼과 요구 사항](1)에, 릴리스마다 들어 있는 것과 내려받은 파일을 확인하는 방법은 [버전과 릴리스](2)에 있습니다."
 
 #: README.md
 msgid "[Crypto-agility](1), policies about keys and algorithms that are kept outside the program, is a package of its own in each of the eight languages, `kmipkit-agility`. It is optional."
-msgstr ""
+msgstr "[암호 민첩성](1)은 키와 알고리즘에 대한 정책을 프로그램 밖에 두는 것입니다. 여덟 언어 모두에서 `kmipkit-agility`라는 별도 패키지로 제공합니다. 선택 사항입니다."
 
 #: README.md
 msgid "The KMIP profiles it covers"
-msgstr ""
+msgstr "지원하는 KMIP 프로필"
 
 #: README.md
 msgid "A profile says which part of KMIP a client or a server has, and OASIS publishes test cases for each. These are the client profiles of *KMIP Profiles* 2.0, 2.1 and 3.0, and how many of the mandatory cases of each pass: the library sends the requests of the case with its own typed calls, over TLS, and reads the answers."
-msgstr ""
+msgstr "프로필은 클라이언트나 서버가 KMIP의 어떤 부분을 갖추었는지 나타내며, OASIS는 프로필마다 테스트 케이스를 발행합니다. 다음은 *KMIP Profiles* 2.0, 2.1, 3.0의 클라이언트 프로필과, 각 프로필의 필수 케이스 중 통과한 수입니다. 라이브러리는 케이스의 요청을 자체 타입이 있는 호출로 만들어 TLS로 보내고 응답을 읽습니다."
 
 #: README.md
 msgid "13 of 13"
-msgstr ""
+msgstr "13개 중 13개"
 
 #: README.md
 msgid "21 of 21"
-msgstr ""
+msgstr "21개 중 21개"
 
 #: README.md
 msgid "1 of 1"
-msgstr ""
+msgstr "1개 중 1개"
 
 #: README.md
 msgid "3 of 3"
-msgstr ""
+msgstr "3개 중 3개"
 
 #: README.md
 msgid "4 of 4"
-msgstr ""
+msgstr "4개 중 4개"
 
 #: README.md
 msgid "22 of 22"
-msgstr ""
+msgstr "22개 중 22개"
 
 #: README.md
 msgid "18 of 18"
-msgstr ""
+msgstr "18개 중 18개"
 
 #: README.md
 msgid "3 of 3, [with the attributes of tapes](1)"
-msgstr ""
+msgstr "3개 중 3개, [테이프 속성 포함](1)"
 
 #: README.md
 msgid "2 of 2"
-msgstr ""
+msgstr "2개 중 2개"
 
 #: README.md
 msgid "2 of 2, with OpenSSL 3.5 or later"
-msgstr ""
+msgstr "2개 중 2개, OpenSSL 3.5 이상 필요"
 
 #: README.md
 msgid "in part, 1 of 1"
-msgstr ""
+msgstr "일부, 1개 중 1개"
 
 #: README.md
 msgid "**It is what the tests of this project show, and not a certificate**: nobody else has checked it."
-msgstr ""
+msgstr "**이것은 이 프로젝트의 테스트가 보여 주는 결과이며 인증이 아닙니다.** 다른 누구도 확인하지 않았습니다."
 
 #: README.md
 msgid "It is with [these TLS settings](1). By default the client also offers cipher suites that the profiles do not list."
-msgstr ""
+msgstr "이 결과는 [이 TLS 설정](1)을 사용한 것입니다. 기본적으로 클라이언트는 프로필에 없는 암호 스위트도 제안합니다."
 
 #: README.md
 msgid "*In part*: something that the profile asks for is not there, or is for the program to do: [what, and why](1)."
-msgstr ""
+msgstr "*일부*: 프로필이 요구하는 것 중 없는 것이 있거나 프로그램이 해야 하는 것이 있습니다. [무엇이며 왜 그런지](1)."
 
 #: README.md
 msgid "The profiles of a server are not here: the library is a client."
-msgstr ""
+msgstr "서버 프로필은 여기에 없습니다. 이 라이브러리는 클라이언트이기 때문입니다."
 
 #: README.md
 msgid "[Clause by clause, with the test of each](1)."
-msgstr ""
+msgstr "[조항마다 해당하는 테스트](1)."
 
 #: README.md
 msgid "A first request"
-msgstr ""
+msgstr "첫 요청"
 
 #: README.md
 msgid "Connect with mutual TLS, have the server make an AES key, and encrypt with it. The key never leaves the server:"
-msgstr ""
+msgstr "상호 TLS로 연결하고, 서버가 AES 키를 만들게 하고, 그 키로 암호화합니다. 키는 서버를 절대 떠나지 않습니다:"
 
 #: README.md
 msgid "No tags, no TTLV, no batch items: every operation of the specification has a call of this shape. A first program in [C](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6) and [Node.js](7) is at the top of each guide."
-msgstr ""
+msgstr "태그도, TTLV도, 배치 항목도 없습니다. 명세의 모든 작업에 이런 형태의 호출이 있습니다. [C](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)의 첫 프로그램은 각 가이드의 맨 위에 있습니다."
 
 #: README.md
 msgid "Try it now, without a KMIP server"
-msgstr ""
+msgstr "KMIP 서버 없이 지금 시험해 보기"
 
 #: README.md
 msgid "The repository has the small server its own tests use. It answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, the four attribute operations, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not cryptography), *Discover Versions* and *Query* ([how](1)), and keeps its keys in memory: enough for a first request, not a server to keep keys in. You need Rust and OpenSSL's headers (on Debian and Ubuntu, the packages `libssl-dev` and `pkg-config`)."
-msgstr ""
+msgstr "저장소에는 테스트에서 사용하는 작은 서버가 있습니다. *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, 속성 작업 네 가지, *Re-key*, *Re-key Key Pair*, *Encrypt*와 *Decrypt*(키와의 XOR이며 암호가 아닙니다), *Discover Versions*, *Query*에 응답합니다([방법](1)). 키는 메모리에 보관합니다. 첫 요청을 해 보기에는 충분하지만, 키를 보관할 서버는 아닙니다. Rust와 OpenSSL 헤더가 필요합니다(Debian과 Ubuntu에서는 `libssl-dev`와 `pkg-config` 패키지)."
 
 #: README.md
 msgid "It wrote certificates in `/tmp/kmipkit-certs` and listens on the first port it printed (yours will be another) until its input is closed. In a second terminal, in the same directory, run [`quickstart.rs`](1), a whole program that connects, creates a key, reads it back and destroys it:"
-msgstr ""
+msgstr "이 서버는 `/tmp/kmipkit-certs`에 인증서를 만들고, 입력이 닫힐 때까지 출력한 첫 번째 포트에서 수신합니다(포트 번호는 여기와 다를 것입니다). 두 번째 터미널의 같은 디렉터리에서 [`quickstart.rs`](1)를 실행하세요. 연결하고, 키를 만들고, 다시 읽고, 파기하는 완전한 프로그램입니다:"
 
 #: README.md
 msgid "Against your own server, set `KMIP_HOST` and the three files to its own. From there:"
-msgstr ""
+msgstr "직접 운영하는 서버에서는 `KMIP_HOST`와 세 파일을 그 서버의 것으로 지정하세요. 다음으로 볼 것:"
 
 #: README.md
 msgid "The guide of your language starts from a program like this one and goes on to everything else: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "사용하는 언어의 가이드는 이런 프로그램에서 시작해 나머지 모든 것으로 이어집니다: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
 
 #: README.md
 msgid "Complete programs, one per task (connecting, the life of a key, encrypting, signing, exporting a wrapped key, certificates, pools, diagnostics), are in [`crates/kmipkit/examples/`](1), and in [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8)."
-msgstr ""
+msgstr "할 일마다 하나씩 있는 완전한 프로그램(연결, 키의 수명 주기, 암호화, 서명, 래핑된 키 내보내기, 인증서, 풀, 진단)은 [`crates/kmipkit/examples/`](1)에 있고, [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)에도 있습니다."
 
 #: README.md
 msgid "You"
-msgstr ""
+msgstr "하려는 일"
 
 #: README.md
 msgid "Start at"
-msgstr ""
+msgstr "시작할 곳"
 
 #: README.md
 msgid "Write Rust"
-msgstr ""
+msgstr "Rust로 작성하기"
 
 #: README.md
 msgid "Write C, or a binding for another language"
-msgstr ""
+msgstr "C로 작성하거나 다른 언어의 바인딩 만들기"
 
 #: README.md
 msgid "Write Java, C#, C++, Python, Go or JavaScript"
-msgstr ""
+msgstr "Java, C#, C++, Python, Go, JavaScript로 작성하기"
 
 #: README.md
 msgid "[docs/java.md](1), [docs/csharp.md](2), [docs/cpp.md](3), [docs/python.md](4), [docs/go.md](5), [docs/node.md](6)"
-msgstr ""
+msgstr "[docs/java.md](1), [docs/csharp.md](2), [docs/cpp.md](3), [docs/python.md](4), [docs/go.md](5), [docs/node.md](6)"
 
 #: README.md
 msgid "Look for one operation"
-msgstr ""
+msgstr "작업 하나 찾아보기"
 
 #: README.md
 msgid "Its page, with a basic and an advanced example, in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) or [Node.js](8)"
-msgstr ""
+msgstr "그 작업의 페이지. 기본 예제와 고급 예제가 있습니다: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)"
 
 #: README.md
 msgid "Have never used KMIP"
-msgstr ""
+msgstr "KMIP를 처음 사용함"
 
 #: README.md
 msgid "[What KMIP is](1) and the [glossary](2)"
-msgstr ""
+msgstr "[KMIP란](1)과 [용어집](2)"
 
 #: README.md
 msgid "Have to approve it as a dependency (security, legal, architecture, risk)"
-msgstr ""
+msgstr "의존성으로 승인해야 함(보안, 법무, 아키텍처, 위험)"
 
 #: README.md
 msgid "[docs/evaluating/](1): each question answered in a few lines, with the evidence"
-msgstr ""
+msgstr "[docs/evaluating/](1): 질문마다 몇 줄로 답하고 근거를 제시합니다"
 
 #: README.md
 msgid "Want to know what has passed against a real server, check by check, in your language"
-msgstr ""
+msgstr "실제 서버에서 무엇이 통과했는지 사용하는 언어의 검사별로 알아보기"
 
 #: README.md
 msgid "[The table of the verifications](1)"
-msgstr ""
+msgstr "[검증 표](1)"
 
 #: README.md
 msgid "Want to know what a server really does"
-msgstr ""
+msgstr "서버가 실제로 무엇을 하는지 알아보기"
 
 #: README.md
 msgid "[`verifications/`](1): some 620 checks against any KMIP server, written as a report. [The one of Cosmian KMS 5.31.0](2)"
-msgstr ""
+msgstr "[`verifications/`](1): 어떤 KMIP 서버든 약 620개의 검사를 실행하고 보고서로 만듭니다. [Cosmian KMS 5.31.0의 보고서](2)"
 
 #: README.md
 msgid "Use it in Spring Boot or ASP.NET Core"
-msgstr ""
+msgstr "Spring Boot나 ASP.NET Core에서 사용하기"
 
 #: README.md
 msgid "[The starter](1): `kmipkit.*` in `application.yml`, a pool, health; [`KmipKit.AspNetCore`](2): `AddKmipKit`, health, the Data Protection key ring sealed with a KMS key"
-msgstr ""
+msgstr "[스타터](1): `application.yml`의 `kmipkit.*`, 풀, 상태 확인. [`KmipKit.AspNetCore`](2): `AddKmipKit`, 상태 확인, KMS 키로 봉인한 Data Protection 키 링"
 
 #: README.md
 msgid "Manage the keys of a KMS as infrastructure"
-msgstr ""
+msgstr "KMS의 키를 인프라로 관리하기"
 
 #: README.md
 msgid "[Terraform](1): the provider `kmipkit/kmip`, for Terraform and OpenTofu, on any KMIP server"
-msgstr ""
+msgstr "[Terraform](1): 모든 KMIP 서버에서 쓸 수 있는 Terraform과 OpenTofu용 프로바이더 `kmipkit/kmip`"
 
 #: README.md
 msgid "Give pods keys and secrets of a KMS, or declare its keys in a cluster"
-msgstr ""
+msgstr "파드에 KMS의 키와 시크릿을 제공하거나, 클러스터에서 KMS의 키를 선언하기"
 
 #: README.md
 msgid "[Kubernetes](1): an operator, and a provider for the Secrets Store CSI Driver"
-msgstr ""
+msgstr "[Kubernetes](1): 오퍼레이터와 Secrets Store CSI Driver용 프로바이더"
 
 #: README.md
 msgid "Have OpenSSL, nginx, SSH or Java use the keys of a KMS"
-msgstr ""
+msgstr "OpenSSL, nginx, SSH, Java에서 KMS의 키 사용하기"
 
 #: README.md
 msgid "[PKCS#11](1): a module that turns PKCS#11 into KMIP; the keys never leave the KMS"
-msgstr ""
+msgstr "[PKCS#11](1): PKCS#11을 KMIP로 바꾸는 모듈. 키는 KMS를 절대 떠나지 않습니다"
 
 #: README.md
 msgid "Keep the root key of your data in AWS in your own KMIP server"
-msgstr ""
+msgstr "AWS에 있는 데이터의 루트 키를 자체 KMIP 서버에 보관하기"
 
 #: README.md
 msgid "[An external key store of AWS KMS](1), with the sample proxy of AWS and the PKCS#11 module"
-msgstr ""
+msgstr "[AWS KMS의 외부 키 저장소](1). AWS의 샘플 프록시와 PKCS#11 모듈을 사용합니다"
 
 #: README.md
 msgid "Write policies and code with help in the editor"
-msgstr ""
+msgstr "편집기의 도움을 받아 정책과 코드 작성하기"
 
 #: README.md
 msgid "[Editors](1): JSON Schemas for any editor, plugins for VS Code and the JetBrains IDEs"
-msgstr ""
+msgstr "[편집기](1): 모든 편집기에서 쓸 수 있는 JSON Schema, VS Code와 JetBrains IDE용 플러그인"
 
 #: README.md
 msgid "Take a password, a token or a certificate of the configuration from the KMS"
-msgstr ""
+msgstr "구성에 있는 비밀번호, 토큰, 인증서를 KMS에서 가져오기"
 
 #: README.md
 msgid "[Secrets in a program's configuration](1): Spring Boot, .NET, Python, Go, Node.js, or any program with `kmipkit run`"
-msgstr ""
+msgstr "[프로그램 구성에 들어 있는 시크릿](1): Spring Boot, .NET, Python, Go, Node.js, 또는 `kmipkit run`으로 실행하는 모든 프로그램"
 
 #: README.md
 msgid "Manage keys, encrypt files or check policies from a terminal or a script"
-msgstr ""
+msgstr "터미널이나 스크립트에서 키를 관리하고, 파일을 암호화하고, 정책을 검사하기"
 
 #: README.md
 msgid "[`kmipkit`](1), the command line: `kmipkit key create --name k --activate`, `--json` for scripts"
-msgstr ""
+msgstr "명령줄 [`kmipkit`](1): `kmipkit key create --name k --activate`, 스크립트에는 `--json`"
 
 #: README.md
 msgid "Have a server KMIPKit has no profile for"
-msgstr ""
+msgstr "KMIPKit에 프로필이 없는 서버를 사용함"
 
 #: README.md
 msgid "[`kmipkit-probe`](1): measures what it needs and writes its profile. A command and a function, in every language"
-msgstr ""
+msgstr "[`kmipkit-probe`](1): 서버에 필요한 것을 측정하고 프로필을 만듭니다. 명령과, 모든 언어의 함수로 제공합니다"
 
 #: README.md
 msgid "Want to change KMIPKit"
-msgstr ""
+msgstr "KMIPKit을 바꾸고 싶음"
 
 #: README.md
 msgid "[CONTRIBUTING.md](1), [docs/architecture.md](2) and [docs/branching.md](3); everyone follows the [code of conduct](4)"
-msgstr ""
+msgstr "[CONTRIBUTING.md](1), [docs/architecture.md](2), [docs/branching.md](3). 모두가 [행동 강령](4)을 따릅니다"
 
 #: README.md
 msgid "Found a vulnerability"
-msgstr ""
+msgstr "취약점을 발견함"
 
 #: README.md
 msgid "[SECURITY.md](1)"
-msgstr ""
+msgstr "[SECURITY.md](1)"
 
 #: README.md
 msgid "Everything else is in the index, [docs/README.md](1). The whole documentation, with a sidebar and search, is also a website, in English and in other languages: <https://garaguv.github.io/KMIPKit/>."
-msgstr ""
+msgstr "나머지는 모두 색인인 [docs/README.md](1)에 있습니다. 전체 문서는 사이드바와 검색이 있는 웹사이트로도 제공하며, 영어와 다른 언어로 볼 수 있습니다: <https://garaguv.github.io/KMIPKit/>."
 
 #: README.md
 msgid "What is in the repository"
-msgstr ""
+msgstr "저장소의 구성"
 
 #: README.md
 msgid "Contents"
-msgstr ""
+msgstr "내용"
 
 #: README.md
 msgid "The Rust library."
-msgstr ""
+msgstr "Rust 라이브러리."
 
 #: README.md
 msgid "The C ABI: the library `kmipkit_c`, its headers (generated from the Rust source) and the C examples."
-msgstr ""
+msgstr "C ABI: 라이브러리 `kmipkit_c`, Rust 소스에서 생성한 헤더, C 예제."
 
 #: README.md
 msgid "The [probe](1), which measures what a server needs and writes its profile: a crate and a program, and part of the C library."
-msgstr ""
+msgstr "[프로브](1). 서버에 필요한 것을 측정하고 프로필을 만듭니다. 크레이트이자 프로그램이며, C 라이브러리의 일부입니다."
 
 #: README.md
 msgid "The [command line](1) `kmipkit`, for administrators and scripts."
-msgstr ""
+msgstr "관리자와 스크립트를 위한 [명령줄](1) `kmipkit`."
 
 #: README.md
 msgid "The [PKCS#11 module](1)."
-msgstr ""
+msgstr "[PKCS#11 모듈](1)."
 
 #: README.md
 msgid "The [operator and the CSI provider](1) for Kubernetes."
-msgstr ""
+msgstr "Kubernetes용 [오퍼레이터와 CSI 프로바이더](1)."
 
 #: README.md
 msgid "[Crypto-agility](1): policies kept outside the program, a package of its own, and its C ABI."
-msgstr ""
+msgstr "[암호 민첩성](1): 프로그램 밖에 두는 정책. 별도 패키지와 그 C ABI입니다."
 
 #: README.md
 msgid "The Java, C#, C++, Python, Go and Node.js bindings, on the C ABI, those of crypto-agility, the Spring Boot starter, the package for ASP.NET Core and the [Terraform provider](1) (`go-terraform`)."
-msgstr ""
+msgstr "C ABI 위에 만든 Java, C#, C++, Python, Go, Node.js 바인딩, 암호 민첩성 바인딩, Spring Boot 스타터, ASP.NET Core 패키지, [Terraform 프로바이더](1)(`go-terraform`)."
 
 #: README.md
 msgid "The [plugins](1) for VS Code and the JetBrains IDEs."
-msgstr ""
+msgstr "VS Code와 JetBrains IDE용 [플러그인](1)."
 
 #: README.md
 msgid "Programs that verify what a KMIP server does and write it as a report: one per language, the same checks."
-msgstr ""
+msgstr "KMIP 서버가 하는 일을 검증하고 보고서로 만드는 프로그램. 언어마다 하나씩 있으며 검사는 같습니다."
 
 #: README.md
 msgid "Tables extracted from the OASIS specification: the one source of every protocol number, in every language."
-msgstr ""
+msgstr "OASIS 명세에서 추출한 표. 모든 언어에서 쓰는 모든 프로토콜 번호의 유일한 출처입니다."
 
 #: README.md
 msgid "Tables of what each vendor's product adds to KMIP."
-msgstr ""
+msgstr "벤더의 제품마다 KMIP에 추가한 것의 표."
 
 #: README.md
 msgid "The server profiles: what settings each product, at each version, needs, and why."
-msgstr ""
+msgstr "서버 프로필: 제품과 버전마다 어떤 설정이 필요한지, 그 이유는 무엇인지."
 
 #: README.md
 msgid "Fuzzers for everything the library reads from the network."
-msgstr ""
+msgstr "라이브러리가 네트워크에서 읽는 모든 것에 대한 퍼저."
 
 #: README.md
 msgid "The 609 test cases OASIS publishes with KMIP, unchanged."
-msgstr ""
+msgstr "OASIS가 KMIP와 함께 발행하는 테스트 케이스 609개. 바꾸지 않은 원본입니다."
 
 #: README.md
 msgid "The repository's tooling (code generation, checks) and the server of the tests."
-msgstr ""
+msgstr "저장소의 도구(코드 생성, 검사)와 테스트용 서버."
 
 #: README.md
 msgid "How fast the library is: the program behind [docs/performance.md](1)."
-msgstr ""
+msgstr "라이브러리의 속도: [docs/performance.md](1)에서 사용한 프로그램."
 
 #: README.md
 msgid "Plays the OASIS test cases against a server and says which pass ([docs/oasis-player.md](1))."
-msgstr ""
+msgstr "OASIS 테스트 케이스를 서버에서 실행하고 어떤 것이 통과하는지 알려 줍니다([docs/oasis-player.md](1))."
 
 #: README.md
 msgid "The guides, the pages for evaluators, the developer documentation and the decision records; `docs/website/`, how they become [the website](1)."
-msgstr ""
+msgstr "가이드, 평가자를 위한 페이지, 개발자 문서, 결정 기록. `docs/website/`에는 이것들로 [웹사이트](1)를 만드는 방법이 있습니다."
 
 #: README.md
 msgid "To build and test everything Rust in it (Rust 1.94 or later, OpenSSL):"
-msgstr ""
+msgstr "저장소의 Rust 코드를 모두 빌드하고 테스트하려면(Rust 1.94 이상, OpenSSL):"
 
 #: README.md
 msgid "[docs/testing.md](1) says what the tests check and how each binding is tested."
-msgstr ""
+msgstr "테스트가 무엇을 검사하고 바인딩마다 어떻게 테스트하는지는 [docs/testing.md](1)에 있습니다."
 
 #: README.md
 msgid "[Apache License, Version 2.0](1). The licenses of what it depends on, and what it contains itself, are in [docs/evaluating/licensing.md](2)."
-msgstr ""
+msgstr "[Apache License, Version 2.0](1). 의존하는 것과 직접 포함하는 것의 라이선스는 [docs/evaluating/licensing.md](2)에 있습니다."
 
 #: docs/README.md
 msgid "KMIPKit documentation"
-msgstr ""
+msgstr "KMIPKit 문서"
 
 #: docs/README.md
 msgid "Everything written about KMIPKit, by who reads it. The [README](1) at the root is the one-minute version. The same pages, with a sidebar and search, are on the website: <https://garaguv.github.io/KMIPKit/> ([how it is made](2)). It has them in other languages too: the menu of the bar changes from one to another ([translating](3)). The pages in English are the ones that count."
-msgstr ""
+msgstr "KMIPKit에 관해 쓴 모든 것을 읽는 사람별로 정리했습니다. 루트의 [README](1)는 1분 분량의 요약입니다. 같은 페이지를 사이드바와 검색이 있는 웹사이트에서도 볼 수 있습니다: <https://garaguv.github.io/KMIPKit/>([만드는 방법](2)). 웹사이트에는 다른 언어의 페이지도 있으며, 위쪽 막대의 메뉴로 언어를 바꿉니다([번역](3)). 기준이 되는 것은 영어 페이지입니다."
 
 #: docs/README.md
 msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet. For the pages of a release, open its tag on GitHub (`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`; for crypto-agility, `rust-agility-v1.5.1` and so on; [all of them](1))."
-msgstr ""
+msgstr "이 페이지들은 `main` 브랜치를 설명하며, 마지막 릴리스보다 앞서 있을 수 있습니다. 아직 릴리스에 없는 것은 패키지마다 변경 이력의 *Unreleased* 아래에 있습니다. 특정 릴리스의 페이지를 보려면 GitHub에서 그 태그를 여세요(`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`, 암호 민첩성은 `rust-agility-v1.5.1` 등. [모든 태그](1))."
 
 #: docs/README.md
 msgid "The website has the same order: **Introduction**, a guide for each language (with its own introduction, the **basic** tasks, a page for each **operation** and the **advanced** ones), what is advanced and the same in every language, and **others**: the servers tested, evaluating, releases, contributing. Straight to what is yours:"
-msgstr ""
+msgstr "웹사이트의 순서도 같습니다. **소개**, 언어마다의 가이드(자체 소개, **기본** 작업, 작업마다의 **작업** 페이지, **고급** 작업), 모든 언어에 공통인 고급 주제, **기타**(테스트한 서버, 평가, 릴리스, 기여)로 이루어집니다. 필요한 곳으로 바로 가려면:"
 
 #: docs/README.md
 msgid "Start here"
-msgstr ""
+msgstr "시작할 곳"
 
 #: docs/README.md
 msgid "write a program that uses keys of a server"
-msgstr ""
+msgstr "서버의 키를 사용하는 프로그램 작성하기"
 
 #: docs/README.md
 msgid "[Your language's guide](1), and its [page for each operation](2)"
-msgstr ""
+msgstr "[사용하는 언어의 가이드](1)와 [작업별 페이지](2)"
 
 #: docs/README.md
 msgid "run the server, or have to make it and the library agree"
-msgstr ""
+msgstr "서버를 운영하거나, 서버와 라이브러리가 서로 맞게 하기"
 
 #: docs/README.md
 msgid "[What a server does](1)"
-msgstr ""
+msgstr "[서버가 하는 일](1)"
 
 #: docs/README.md
 msgid "decide whether to use it: architecture, security, legal"
-msgstr ""
+msgstr "사용할지 결정하기: 아키텍처, 보안, 법무"
 
 #: docs/README.md
 msgid "[Evaluating it](1)"
-msgstr ""
+msgstr "[평가하기](1)"
 
 #: docs/README.md
 msgid "want to change it or fix something"
-msgstr ""
+msgstr "KMIPKit을 바꾸거나 고치기"
 
 #: docs/README.md
 msgid "[Working on it](1)"
-msgstr ""
+msgstr "[개발에 참여하기](1)"
 
 #: docs/README.md
 msgid "I am new to KMIP"
-msgstr ""
+msgstr "KMIP가 처음입니다"
 
 #: docs/README.md
 msgid "[What KMIP is, and why a client library](1)"
-msgstr ""
+msgstr "[KMIP란, 그리고 클라이언트 라이브러리가 필요한 이유](1)"
 
 #: docs/README.md
 msgid "The protocol in ten minutes: servers, objects, operations, versions, encodings."
-msgstr ""
+msgstr "10분 만에 보는 프로토콜: 서버, 객체, 작업, 버전, 인코딩."
 
 #: docs/README.md
 msgid "Every word of KMIP and of this project, one line each."
-msgstr ""
+msgstr "KMIP와 이 프로젝트의 모든 용어를 한 줄씩 설명합니다."
 
 #: docs/README.md
 msgid "I use it"
-msgstr ""
+msgstr "라이브러리를 사용합니다"
 
 #: docs/README.md
 msgid "Each guide starts from a program that runs and goes on to every task: first the basic ones (connecting, the life of a key, encrypting and signing, certificates, attributes), then the advanced ones (batches, pools, asynchronous use, answering a server, profiles, the probe)."
-msgstr ""
+msgstr "각 가이드는 실행되는 프로그램에서 시작해 모든 할 일로 이어집니다. 먼저 기본적인 것(연결, 키의 수명 주기, 암호화와 서명, 인증서, 속성), 그다음 고급(배치, 풀, 비동기 사용, 서버에 응답하기, 프로필, 프로브)입니다."
 
 #: docs/README.md
 msgid "In the repository"
-msgstr ""
+msgstr "저장소의 위치"
 
 #: docs/README.md
 msgid "[rust.md](1)"
-msgstr ""
+msgstr "[rust.md](1)"
 
 #: docs/README.md
 msgid "C, or to write a binding for another language"
-msgstr ""
+msgstr "C, 또는 다른 언어의 바인딩 만들기"
 
 #: docs/README.md
 msgid "Each operation of KMIP has a page in each language: what it is for, a basic and an advanced example, its fields and what can go wrong. They are in two groups: what the client sends to the server, and what the server sends to the client."
-msgstr ""
+msgstr "KMIP 작업마다 언어별로 페이지가 하나씩 있습니다. 용도, 기본 예제와 고급 예제, 필드, 발생할 수 있는 문제를 설명합니다. 클라이언트가 서버에 보내는 것과 서버가 클라이언트에 보내는 것, 두 묶음으로 나뉩니다."
 
 #: docs/README.md
 msgid "Sent by the client"
-msgstr ""
+msgstr "클라이언트가 보내는 작업"
 
 #: docs/README.md
 msgid "[operations](1)"
-msgstr ""
+msgstr "[작업](1)"
 
 #: docs/README.md
 msgid "[Put, Notify, Query...](1)"
-msgstr ""
+msgstr "[Put, Notify, Query...](1)"
 
 #: docs/README.md
 msgid "What a program can do with the library beyond the basic, which is the same in every language, is written once, in the pages below; each language's guide has the code, and its own page for each topic. Where these pages name a setting or a type, they use the Rust name, and each guide says how its language spells it."
-msgstr ""
+msgstr "라이브러리로 할 수 있는 기본 이상의 일은 모든 언어에서 같으며, 아래 페이지에 한 번만 설명합니다. 코드는 언어마다의 가이드에 있고, 주제마다 별도의 페이지가 있습니다. 이 페이지들은 설정이나 타입을 Rust 이름으로 부르며, 그 언어에서의 표기는 각 가이드에 있습니다."
 
 #: docs/README.md
 msgid "[platforms.md](1)"
-msgstr ""
+msgstr "[platforms.md](1)"
 
 #: docs/README.md
 msgid "What each language needs, and the systems and versions that are tested."
-msgstr ""
+msgstr "언어마다 필요한 것과 테스트하는 시스템, 버전."
 
 #: docs/README.md
 msgid "[languages.md](1)"
-msgstr ""
+msgstr "[languages.md](1)"
 
 #: docs/README.md
 msgid "What each language has and has not, row by row: the operations of KMIP and everything else in the library."
-msgstr ""
+msgstr "언어마다 있는 것과 없는 것을 한 줄씩 정리합니다. KMIP의 작업과 라이브러리의 나머지 기능입니다."
 
 #: docs/README.md
 msgid "[shortcuts.md](1)"
-msgstr ""
+msgstr "[shortcuts.md](1)"
 
 #: docs/README.md
 msgid "The short way to write the requests people write most (`create_aes_key(256).name(\"k\")`), in every language, and what each fills."
-msgstr ""
+msgstr "자주 쓰는 요청을 짧게 작성하는 방법(`create_aes_key(256).name(\"k\")`). 모든 언어에서의 이름과 각각이 채우는 것."
 
 #: docs/README.md
 msgid "[configuration.md](1)"
-msgstr ""
+msgstr "[configuration.md](1)"
 
 #: docs/README.md
 msgid "Every setting of a client, its default and when to change it."
-msgstr ""
+msgstr "클라이언트의 모든 설정과 기본값, 바꿔야 하는 경우."
 
 #: docs/README.md
 msgid "What happens when a connection drops, what is sent again and what never is, pools, threads, asynchronous code."
-msgstr ""
+msgstr "연결이 끊어지면 일어나는 일, 다시 보내는 것과 절대 다시 보내지 않는 것, 풀, 스레드, 비동기 코드."
 
 #: docs/README.md
 msgid "[diagnostics.md](1)"
-msgstr ""
+msgstr "[diagnostics.md](1)"
 
 #: docs/README.md
 msgid "Why something fails: whether the server refused or the library had no answer, the fifteen kinds of error, hints, validating and previewing a request, traces, the library's logs (`KMIPKIT_LOG`)."
-msgstr ""
+msgstr "실패하는 이유: 서버가 거부했는지 라이브러리에 응답이 없었는지, 열다섯 가지 오류 종류, 힌트, 요청의 검사와 미리 보기, 트레이스, 라이브러리의 로그(`KMIPKIT_LOG`)."
 
 #: docs/README.md
 msgid "[vendors.md](1)"
-msgstr ""
+msgstr "[vendors.md](1)"
 
 #: docs/README.md
 msgid "Using what a vendor's product adds to KMIP."
-msgstr ""
+msgstr "벤더의 제품이 KMIP에 추가한 것 사용하기."
 
 #: docs/README.md
 msgid "[profiles.md](1)"
-msgstr ""
+msgstr "[profiles.md](1)"
 
 #: docs/README.md
 msgid "Every point where servers differ, its default and its setting; the profile of each known server, and which setting wins; asking a server which profile it needs, and loading a profile from a file at run time."
-msgstr ""
+msgstr "서버마다 다른 모든 부분과 그 기본값, 설정. 알려진 서버의 프로필과 어떤 설정이 우선하는지. 서버에 필요한 프로필 묻기, 실행 중에 파일에서 프로필 불러오기."
 
 #: docs/README.md
 msgid "[profiles/format.md](1)"
-msgstr ""
+msgstr "[profiles/format.md](1)"
 
 #: docs/README.md
 msgid "The format of a profile file (YAML), what a reader refuses, and its JSON Schema."
-msgstr ""
+msgstr "프로필 파일(YAML)의 형식, 읽을 때 거부하는 것, 그 JSON Schema."
 
 #: docs/README.md
 msgid "[envelope.md](1)"
-msgstr ""
+msgstr "[envelope.md](1)"
 
 #: docs/README.md
 msgid "Envelope encryption: data sealed in the program with a key of its own that a KMS key protects; when to use it, rotating the KMS key, and [its format](1)."
-msgstr ""
+msgstr "봉투 암호화: KMS 키가 보호하는 고유한 키로 프로그램 안에서 데이터를 봉인합니다. 사용할 경우, KMS 키 교체, [형식](1)."
 
 #: docs/README.md
 msgid "[blind-index.md](1)"
-msgstr ""
+msgstr "[blind-index.md](1)"
 
 #: docs/README.md
 msgid "Finding a row by the exact value of an encrypted column, with a second column of keyed fingerprints: what it reveals, when not to use it, its key, and how to add it or change its key without stopping."
-msgstr ""
+msgstr "키를 사용해 만든 지문을 두 번째 컬럼에 두고, 암호화된 컬럼의 정확한 값으로 행 찾기. 드러나는 것, 사용하면 안 되는 경우, 그 키, 멈추지 않고 추가하거나 키를 바꾸는 방법."
 
 #: docs/README.md
 msgid "[field-encryption.md](1)"
-msgstr ""
+msgstr "[field-encryption.md](1)"
 
 #: docs/README.md
 msgid "Encrypted columns of a database: sealed on write and opened on read through JPA, Entity Framework Core, SQLAlchemy or `database/sql`; what is stored, why it cannot be searched, and rotating the KMS key."
-msgstr ""
+msgstr "데이터베이스의 암호화된 컬럼: JPA, Entity Framework Core, SQLAlchemy, `database/sql`을 통해 쓸 때 봉인하고 읽을 때 엽니다. 저장되는 것, 검색할 수 없는 이유, KMS 키 교체."
 
 #: docs/README.md
 msgid "[config-secrets.md](1)"
-msgstr ""
+msgstr "[config-secrets.md](1)"
 
 #: docs/README.md
 msgid "A password, a token or a certificate of the KMS in a program's configuration: Spring Boot and ASP.NET Core, a function to copy in every language, or any program with `kmipkit run`; how it is named, what is refused, how a new value arrives."
-msgstr ""
+msgstr "프로그램 구성에 있는 KMS의 비밀번호, 토큰, 인증서: Spring Boot와 ASP.NET Core, 모든 언어의 복사해서 쓰는 함수, `kmipkit run`으로 실행하는 모든 프로그램. 이름을 지정하는 방법, 거부하는 것, 새 값이 도착하는 방식."
 
 #: docs/README.md
 msgid "[post-quantum.md](1)"
-msgstr ""
+msgstr "[post-quantum.md](1)"
 
 #: docs/README.md
 msgid "Post-quantum keys in the server: sign and verify with ML-DSA, share a secret with ML-KEM; what needs KMIP 3.0 and what happens with 2.x."
-msgstr ""
+msgstr "서버의 양자 내성 키: ML-DSA로 서명하고 검증하기, ML-KEM으로 비밀 공유하기. KMIP 3.0이 필요한 것과 2.x에서 일어나는 일."
 
 #: docs/README.md
 msgid "[jwt.md](1)"
-msgstr ""
+msgstr "[jwt.md](1)"
 
 #: docs/README.md
 msgid "Signing JSON Web Tokens with a key that never leaves the KMS, and publishing its public key as a JWK Set: which algorithm, how the key is changed, how long the set may be cached, and what each token costs."
-msgstr ""
+msgstr "KMS를 절대 떠나지 않는 키로 JSON Web Token에 서명하고 그 공개 키를 JWK Set으로 공개하기: 어떤 알고리즘을 쓰는지, 키를 어떻게 바꾸는지, JWK Set을 얼마나 오래 캐시할 수 있는지, 토큰마다 드는 비용은 얼마인지."
 
 #: docs/README.md
 msgid "[platform-keys.md](1)"
-msgstr ""
+msgstr "[platform-keys.md](1)"
 
 #: docs/README.md
 msgid "A key that never leaves the KMS as a private key of each platform, for its TLS stack and its certificates: what it signs with, who hashes, what does not work and what to use then."
-msgstr ""
+msgstr "KMS를 절대 떠나지 않는 키를 각 플랫폼의 TLS 스택과 인증서용 개인 키로 사용하기: 무엇으로 서명하는지, 해시는 누가 계산하는지, 무엇이 동작하지 않고 그때 무엇을 써야 하는지."
 
 #: docs/README.md
 msgid "[byok.md](1)"
-msgstr ""
+msgstr "[byok.md](1)"
 
 #: docs/README.md
 msgid "Taking a key of the KMS to AWS KMS, Azure Key Vault or Google Cloud KMS, wrapped by the KMS: what each takes, its commands before and after, what a KMS has to support, what does not work."
-msgstr ""
+msgstr "KMS의 키를 KMS가 래핑해서 AWS KMS, Azure Key Vault, Google Cloud KMS로 가져가기: 클라우드마다 받는 것, 앞뒤로 실행할 클라우드의 명령, KMS가 지원해야 하는 것, 동작하지 않는 것."
 
 #: docs/README.md
 msgid "[tape.md](1)"
-msgstr ""
+msgstr "[tape.md](1)"
 
 #: docs/README.md
 msgid "The keys of tapes, as the *Tape Library Client* profile asks: the barcode and the key identifier (KAD) as attributes of the key, the formats and their limits, and what is left to the program."
-msgstr ""
+msgstr "*Tape Library Client* 프로필이 요구하는 방식의 테이프 키: 키의 속성으로 저장하는 바코드와 키 식별자(KAD), 형식과 한도, 프로그램에 맡겨진 것."
 
 #: docs/README.md
 msgid "[transfer.md](1)"
-msgstr ""
+msgstr "[transfer.md](1)"
 
 #: docs/README.md
 msgid "Moving the keys of a KMIP server to another: a rehearsal, a run that can be stopped, what each way loses, the key that wraps the others, the table of old and new identifiers, what does not work."
-msgstr ""
+msgstr "KMIP 서버의 키를 다른 서버로 이전하기: 모의 실행, 도중에 멈출 수 있는 실행, 방법마다 잃는 것, 다른 키를 래핑하는 키, 이전 식별자와 새 식별자의 표, 동작하지 않는 것."
 
 #: docs/README.md
 msgid "[certificates.md](1)"
-msgstr ""
+msgstr "[certificates.md](1)"
 
 #: docs/README.md
 msgid "The certificates of the KMS: which end soon, from a program, a monitor or a metric; having them issued again for the same key or a new one, what to do with each problem, and with a server that cannot."
-msgstr ""
+msgstr "KMS의 인증서: 프로그램, 모니터링, 메트릭에서 곧 만료되는 인증서를 알아내기. 같은 키나 새 키로 다시 발급받기, 문제마다의 해결 방법, 발급할 수 없는 서버에서 하는 방법."
 
 #: docs/README.md
 msgid "[agility.md](1)"
-msgstr ""
+msgstr "[agility.md](1)"
 
 #: docs/README.md
 msgid "Crypto-agility: policies outside the program that say how keys are made and what is refused, in every language."
-msgstr ""
+msgstr "암호 민첩성: 키를 만드는 방법과 거부할 것을 정하는 정책을 프로그램 밖에 둡니다. 모든 언어에서 사용할 수 있습니다."
 
 #: docs/README.md
 msgid "[java/spring-boot.md](1), [csharp/aspnetcore.md](2)"
-msgstr ""
+msgstr "[java/spring-boot.md](1), [csharp/aspnetcore.md](2)"
 
 #: docs/README.md
 msgid "KMIPKit in Spring Boot (settings in `application.yml`, a pool, health, the envelope, policies, secrets of the KMS in any setting) and in ASP.NET Core (`AddKmipKit`, health, the key ring of Data Protection sealed with a KMS key, secrets of the KMS in the configuration)."
-msgstr ""
+msgstr "Spring Boot에서 쓰는 KMIPKit(`application.yml`의 설정, 풀, 상태 확인, 봉투, 정책, 모든 설정에 넣을 수 있는 KMS의 시크릿)과 ASP.NET Core에서 쓰는 KMIPKit(`AddKmipKit`, 상태 확인, KMS 키로 봉인한 Data Protection 키 링, 구성에 있는 KMS의 시크릿)."
 
 #: docs/README.md
 msgid "[terraform.md](1)"
-msgstr ""
+msgstr "[terraform.md](1)"
 
 #: docs/README.md
 msgid "The Terraform provider `kmipkit/kmip`: symmetric keys, key pairs and secrets as resources; what `destroy` does and how to avoid it, drift, import, and what is in the state."
-msgstr ""
+msgstr "Terraform 프로바이더 `kmipkit/kmip`: 리소스로 다루는 대칭 키, 키 쌍, 시크릿. `destroy`가 하는 일과 피하는 방법, 드리프트, import, 상태에 들어 있는 것."
 
 #: docs/README.md
 msgid "[kubernetes.md](1)"
-msgstr ""
+msgstr "[kubernetes.md](1)"
 
 #: docs/README.md
 msgid "An operator and a provider for the Secrets Store CSI Driver: keys declared as objects of the cluster, Secrets kept in step with the KMS, and files in a pod; what each may read, and what happens on deletion."
-msgstr ""
+msgstr "오퍼레이터와 Secrets Store CSI Driver용 프로바이더: 클러스터의 객체로 선언한 키, KMS와 맞춰 유지하는 Secret, 파드 안의 파일. 각각이 읽을 수 있는 것과 삭제할 때 일어나는 일."
 
 #: docs/README.md
 msgid "[pkcs11.md](1)"
-msgstr ""
+msgstr "[pkcs11.md](1)"
 
 #: docs/README.md
 msgid "A PKCS#11 module whose tokens are KMIP servers: how to set up OpenSSL, nginx, Python, Node.js, SSH and Java with keys of the KMS; its functions and mechanisms, and what each error means."
-msgstr ""
+msgstr "토큰이 KMIP 서버인 PKCS#11 모듈: OpenSSL, nginx, Python, Node.js, SSH, Java에서 KMS의 키를 쓰도록 구성하는 방법, 함수와 메커니즘, 오류마다의 의미."
 
 #: docs/README.md
 msgid "[aws-external-key-store.md](1)"
-msgstr ""
+msgstr "[aws-external-key-store.md](1)"
 
 #: docs/README.md
 msgid "An external key store of AWS KMS (XKS) with the key in a KMIP server: AWS's sample proxy and the PKCS#11 module, how to try it without AWS, how fast it was, what happens when something is down."
-msgstr ""
+msgstr "키가 KMIP 서버에 있는 AWS KMS의 외부 키 저장소(XKS): AWS의 샘플 프록시와 PKCS#11 모듈, AWS 없이 시험하는 방법, 측정한 속도, 무언가 중단되었을 때 일어나는 일."
 
 #: docs/README.md
 msgid "[editors.md](1)"
-msgstr ""
+msgstr "[editors.md](1)"
 
 #: docs/README.md
 msgid "Help in the editor: JSON Schemas of policies, profiles and the tool's configuration for any editor; the plugins for VS Code and the JetBrains IDEs (snippets, validation of a policy as you save)."
-msgstr ""
+msgstr "편집기의 도움: 모든 편집기에서 쓸 수 있는 정책, 프로필, 도구 구성의 JSON Schema. VS Code와 JetBrains IDE용 플러그인(스니펫, 저장할 때 정책 검사)."
 
 #: docs/README.md
 msgid "[cli.md](1)"
-msgstr ""
+msgstr "[cli.md](1)"
 
 #: docs/README.md
 msgid "The command line `kmipkit`: keys, files sealed with envelope encryption and crypto-agility policies from a terminal or a script, and a program run with secrets of the KMS; its configuration file, `--json`, exit status and safety."
-msgstr ""
+msgstr "명령줄 `kmipkit`: 터미널이나 스크립트에서 다루는 키, 봉투 암호화로 봉인한 파일, 암호 민첩성 정책, KMS의 시크릿과 함께 실행하는 프로그램. 구성 파일, `--json`, 종료 코드, 안전성."
 
 #: docs/README.md
 msgid "[probe.md](1)"
-msgstr ""
+msgstr "[probe.md](1)"
 
 #: docs/README.md
 msgid "`kmipkit-probe`: measuring what a server needs, setting by setting, and writing its profile; what it leaves on the server; where it is in each language."
-msgstr ""
+msgstr "`kmipkit-probe`: 서버에 필요한 것을 설정마다 측정하고 프로필을 만듭니다. 서버에 남기는 것, 언어마다 있는 위치."
 
 #: docs/README.md
 msgid "[verifying-your-server.md](1)"
-msgstr ""
+msgstr "[verifying-your-server.md](1)"
 
 #: docs/README.md
 msgid "For the maker of a KMS: which suite to run against it, how to read the result and what to do with a failure."
-msgstr ""
+msgstr "KMS를 만드는 사람을 위한 안내: 어떤 테스트 모음을 실행하는지, 결과를 어떻게 읽는지, 실패하면 무엇을 해야 하는지."
 
 #: docs/README.md
 msgid "[adding-a-server.md](1)"
-msgstr ""
+msgstr "[adding-a-server.md](1)"
 
 #: docs/README.md
 msgid "From a server nobody has tried to its profile, its report and its analysis, step by step, and what usually goes wrong."
-msgstr ""
+msgstr "아무도 시험하지 않은 서버에서 시작해 프로필, 보고서, 분석까지 단계별로 설명하고, 흔히 생기는 문제를 알려 줍니다."
 
 #: docs/README.md
 msgid "[interop.md](1)"
-msgstr ""
+msgstr "[interop.md](1)"
 
 #: docs/README.md
 msgid "Servers that are not strict: the options that adapt the library, and the servers tested."
-msgstr ""
+msgstr "표준을 엄격히 따르지 않는 서버: 라이브러리를 맞추는 옵션과 테스트한 서버."
 
 #: docs/README.md
 msgid "API references"
-msgstr ""
+msgstr "API 레퍼런스"
 
 #: docs/README.md
 msgid "The reference of every type, function and constant, where each language keeps it. The guides above say how to use them; these list everything."
-msgstr ""
+msgstr "모든 타입, 함수, 상수의 레퍼런스로, 언어마다 두는 곳이 다릅니다. 사용 방법은 위의 가이드에 있고, 여기에는 모든 것이 나열되어 있습니다."
 
 #: docs/README.md
 msgid "[docs.rs/kmipkit](1), built for every version published on crates.io, with every feature"
-msgstr ""
+msgstr "[docs.rs/kmipkit](1). crates.io에 게시한 버전마다 모든 feature를 켜서 빌드합니다"
 
 #: docs/README.md
 msgid "The header, [`kmipkit.h`](1), and its guide: [every operation and its function](2), [every option](3)"
-msgstr ""
+msgstr "헤더 [`kmipkit.h`](1)와 그 가이드: [모든 작업과 그 함수](2), [모든 옵션](3)"
 
 #: docs/README.md
 msgid "The Javadoc, published with each version of the jar as `kmipkit-<version>-javadoc.jar` [on Maven Central](1), which an IDE attaches by itself ([reading it in a browser](2))"
-msgstr ""
+msgstr "Javadoc. jar 버전마다 `kmipkit-<version>-javadoc.jar`로 [Maven Central](1)에 게시하며, IDE가 자동으로 연결합니다([브라우저에서 읽기](2))"
 
 #: docs/README.md
 msgid "XML documentation (`KmipKit.xml`) bundled inside the `KmipKit` NuGet package for Visual Studio, Rider, and VS Code ([reference](1))"
-msgstr ""
+msgstr "`KmipKit` NuGet 패키지에 들어 있는 XML 문서(`KmipKit.xml`). Visual Studio, Rider, VS Code에서 사용합니다([레퍼런스](1))"
 
 #: docs/README.md
 msgid "The headers under [`bindings/cpp/include/kmipkit/`](1) and the guide: [every operation and its method](2), [every setting](3)"
-msgstr ""
+msgstr "[`bindings/cpp/include/kmipkit/`](1)의 헤더와 가이드: [모든 작업과 그 메서드](2), [모든 설정](3)"
 
 #: docs/README.md
 msgid "The guide: [every operation and its method](1); the package is typed, so an editor shows the rest"
-msgstr ""
+msgstr "가이드: [모든 작업과 그 메서드](1). 패키지에 타입 정보가 있으므로 나머지는 편집기가 보여 줍니다"
 
 #: docs/README.md
 msgid "[pkg.go.dev](1), for every tagged version, and `go doc`"
-msgstr ""
+msgstr "태그한 버전마다 [pkg.go.dev](1), 그리고 `go doc`"
 
 #: docs/README.md
 msgid "The guide: [every operation and its method](1); the package brings its TypeScript declarations, so an editor shows the rest"
-msgstr ""
+msgstr "가이드: [모든 작업과 그 메서드](1). 패키지에 TypeScript 선언이 있으므로 나머지는 편집기가 보여 줍니다"
 
 #: docs/README.md
 msgid "I want to know what a server does"
-msgstr ""
+msgstr "서버가 하는 일을 알고 싶습니다"
 
 #: docs/README.md
 msgid "The whole way, if it is a server KMIPKit does not know: preparing it, the probe, the verification, reading what they say."
-msgstr ""
+msgstr "KMIPKit이 모르는 서버일 때의 전체 과정: 준비, 프로브, 검증, 결과 읽기."
 
 #: docs/README.md
 msgid "The program that tries everything KMIP defines against a server and writes a report. One command. Other suites try what KMIPKit does with the server, and what a product adds to KMIP; which language has each."
-msgstr ""
+msgstr "KMIP가 정의하는 모든 것을 서버에서 시험하고 보고서를 만드는 프로그램. 명령 하나로 실행합니다. 다른 테스트 모음은 KMIPKit이 서버로 하는 일과 제품이 KMIP에 추가한 것을 시험합니다. 어떤 언어에 무엇이 있는지도 설명합니다."
 
 #: docs/README.md
 msgid "[vendor-cases.md](1)"
-msgstr ""
+msgstr "[vendor-cases.md](1)"
 
 #: docs/README.md
 msgid "How to write a case of your own for a KMS, a file with requests and right answers, without code."
-msgstr ""
+msgstr "KMS용 사용자 테스트 케이스를 코드 없이, 요청과 올바른 응답이 있는 파일로 작성하는 방법."
 
 #: docs/README.md
 msgid "[oasis-player.md](1)"
-msgstr ""
+msgstr "[oasis-player.md](1)"
 
 #: docs/README.md
 msgid "The program that sends the test cases OASIS publishes to a server and says which it passes, and what an answer may differ in."
-msgstr ""
+msgstr "OASIS가 발행하는 테스트 케이스를 서버에 보내고 어떤 것이 통과하는지 알려 주는 프로그램. 응답이 어디까지 달라도 되는지도 설명합니다."
 
 #: docs/README.md
 msgid "[Tested KMS servers](1)"
-msgstr ""
+msgstr "[테스트한 KMS 서버](1)"
 
 #: docs/README.md
 msgid "A page for each server KMIPKit has been run against, [Cosmian KMS 5.31.0](1), [Utimaco ESKM 8.54.9](2) and [the PQCToday KMIP server 0.17.0](3): what works with it, table by table, its profile, and the analysis of every difference."
-msgstr ""
+msgstr "KMIPKit을 실행해 본 서버마다의 페이지. [Cosmian KMS 5.31.0](1), [Utimaco ESKM 8.54.9](2), [PQCToday KMIP 서버 0.17.0](3)이 있습니다. 서버에서 동작하는 것을 표마다 정리하고, 프로필과 모든 차이의 분석을 싣습니다."
 
 #: docs/README.md
 msgid "[verification-table.md](1)"
-msgstr ""
+msgstr "[verification-table.md](1)"
 
 #: docs/README.md
 msgid "Every check of the verification programs, in the eight languages: which have passed against a real server, which one and when."
-msgstr ""
+msgstr "여덟 언어의 검증 프로그램에 있는 모든 검사: 실제 서버에서 무엇이, 어떤 서버에서, 언제 통과했는지."
 
 #: docs/README.md
 msgid "Quick tests of the library against a real server, and the record of each server tested."
-msgstr ""
+msgstr "실제 서버에서 하는 라이브러리의 빠른 테스트와, 테스트한 서버마다의 기록."
 
 #: docs/README.md
 msgid "I am evaluating it"
-msgstr ""
+msgstr "KMIPKit을 평가합니다"
 
 #: docs/README.md
 msgid "For those who approve a dependency: security, legal, architecture, risk."
-msgstr ""
+msgstr "의존성을 승인하는 사람을 위한 문서: 보안, 법무, 아키텍처, 위험."
 
 #: docs/README.md
 msgid "[evaluating/](1)"
-msgstr ""
+msgstr "[evaluating/](1)"
 
 #: docs/README.md
 msgid "**Start here.** Each reviewer's question answered in a few lines, with the evidence, and the list of what does not exist."
-msgstr ""
+msgstr "**여기서 시작하세요.** 검토자의 질문마다 몇 줄로 답하고 근거를 제시하며, 없는 것의 목록이 있습니다."
 
 #: docs/README.md
 msgid "[evaluating/adoption.md](1)"
-msgstr ""
+msgstr "[evaluating/adoption.md](1)"
 
 #: docs/README.md
 msgid "Scope and non-goals, when not to use it, how to wrap it, how to leave."
-msgstr ""
+msgstr "범위와 목표가 아닌 것, 사용하지 않는 것이 좋은 경우, 감싸서 쓰는 방법, 그만 쓰는 방법."
 
 #: docs/README.md
 msgid "[performance.md](1)"
-msgstr ""
+msgstr "[performance.md](1)"
 
 #: docs/README.md
 msgid "How fast it is: the library's own time, the transports, batches, connections and concurrency, measured with `kmipkit-bench`."
-msgstr ""
+msgstr "속도: 라이브러리 자체의 시간, 전송 방식, 배치, 연결, 동시성을 `kmipkit-bench`로 측정했습니다."
 
 #: docs/README.md
 msgid "[evaluating/security.md](1)"
-msgstr ""
+msgstr "[evaluating/security.md](1)"
 
 #: docs/README.md
 msgid "Threat model, what is parsed from the network, fuzzing, `unsafe`, what CI checks."
-msgstr ""
+msgstr "위협 모델, 네트워크에서 온 것 중 해석하는 것, 퍼징, `unsafe`, CI가 검사하는 것."
 
 #: docs/README.md
 msgid "What is erased from memory and when, and what is not."
-msgstr ""
+msgstr "메모리에서 무엇을 언제 지우는지, 무엇을 지우지 않는지."
 
 #: docs/README.md
 msgid "[fips.md](1)"
-msgstr ""
+msgstr "[fips.md](1)"
 
 #: docs/README.md
 msgid "Running a program with OpenSSL's FIPS provider: which are validated, what each package can use, what is not an approved service."
-msgstr ""
+msgstr "OpenSSL의 FIPS 프로바이더로 프로그램 실행하기: 어떤 것이 검증되었는지, 패키지마다 무엇을 쓸 수 있는지, 무엇이 승인된 서비스가 아닌지."
 
 #: docs/README.md
 msgid "[tls-recipes.md](1)"
