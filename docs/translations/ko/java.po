@@ -5701,7 +5701,7 @@ msgstr ""
 
 #: docs/java/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`insecureSkipVerification(true)`) has encryption without knowing who is at the other end."
-msgstr ""
+msgstr "**전송 중에.** 모든 것이 TLS 안에서 오갑니다. 검증을 끈 프로그램(`insecureSkipVerification(true)`)은 상대가 누구인지 모르는 채 암호화만 합니다."
 
 #: docs/java/stability.md
 msgid "Stability of the Java interface"
@@ -5745,7 +5745,7 @@ msgstr ""
 
 #: docs/java/stability.md
 msgid "The number of each `ErrorKind` (`kind.number()`)"
-msgstr ""
+msgstr "`ErrorKind`마다의 번호(`kind.number()`)"
 
 #: docs/java/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test of the library holds the list, and the Java enum is generated from the C header."

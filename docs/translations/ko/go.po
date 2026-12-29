@@ -4323,7 +4323,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of a `Client`"
-msgstr ""
+msgstr "`Client`의 `Transport.Exchange`"
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of an `AsyncPool`"
@@ -5825,7 +5825,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`InsecureSkipVerification: true`) has encryption without knowing who is at the other end."
-msgstr ""
+msgstr "**전송 중에.** 모든 것이 TLS 안에서 오갑니다. 검증을 끈 프로그램(`InsecureSkipVerification: true`)은 상대가 누구인지 모르는 채 암호화만 합니다."
 
 #: docs/go/stability.md
 msgid "Stability of the Go interface"

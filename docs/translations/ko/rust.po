@@ -3431,524 +3431,524 @@ msgstr "`rewrap_files(client, files)`(1.2.0부터)는 봉인한 많은 파일을
 
 #: docs/rust/envelope.md
 msgid "`envelope::info(&sealed)` and `envelope::info_file(path)` read the header without the KMS: an `Info` with `key` (the KMS key it names), `segment_size`, `header_size`, `sealed_size` and `plaintext_size`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`envelope::info(&sealed)`와 `envelope::info_file(path)`는 KMS 없이 헤더를 읽습니다. `key`(헤더가 지정하는 KMS 키), `segment_size`, `header_size`, `sealed_size`, `plaintext_size`가 있는 `Info`입니다. 데이터를 열기 전에는 어느 것도 인증되지 않습니다."
 
 #: docs/rust/safety.md
 msgid "What is safe: threads, closing, lifetimes, secrets"
-msgstr ""
+msgstr "안전한 것: 스레드, 닫기, 수명, 시크릿"
 
 #: docs/rust/safety.md
 msgid "Part of the [Rust guide](1). What a program may rely on, and what it may not."
-msgstr ""
+msgstr "[Rust 가이드](1)의 일부입니다. 프로그램이 의지할 수 있는 것과 의지할 수 없는 것입니다."
 
 #: docs/rust/safety.md
 msgid "One connection, one request at a time: every call takes `&mut self`, so the compiler does not let two threads use one at once. It is `Send`: it can be moved to another thread."
-msgstr ""
+msgstr "연결 하나, 한 번에 요청 하나입니다. 모든 호출이 `&mut self`를 받으므로 컴파일러가 두 스레드가 하나를 동시에 사용하게 두지 않습니다. `Send`이므로 다른 스레드로 옮길 수 있습니다."
 
 #: docs/rust/safety.md
 msgid "`Send`, `Sync` and `Clone`. Clones are the same pool; give one to each thread."
-msgstr ""
+msgstr "`Send`, `Sync`, `Clone`. 클론은 같은 풀입니다. 스레드마다 하나씩 주세요."
 
 #: docs/rust/safety.md
 msgid "A `Client` borrowed from a pool (`pool.get()?`), for one thread at a time. It goes back to the pool when dropped."
-msgstr ""
+msgstr "풀에서 빌린 `Client`(`pool.get()?`). 한 번에 한 스레드가 사용합니다. 드롭하면 풀로 돌아갑니다."
 
 #: docs/rust/safety.md
 msgid "The same, for tasks. The futures of the calls are `Send`, so they can be spawned."
-msgstr ""
+msgstr "태스크를 위한 같은 것. 호출의 future는 `Send`이므로 spawn할 수 있습니다."
 
 #: docs/rust/safety.md
 msgid "Requests, responses, `Error`, `Event`"
-msgstr ""
+msgstr "요청, 응답, `Error`, `Event`"
 
 #: docs/rust/safety.md
 msgid "Plain values: `Send`, and with no borrow of the client."
-msgstr ""
+msgstr "평범한 값: `Send`이며 클라이언트를 빌리지 않습니다."
 
 #: docs/rust/safety.md
 msgid "`Send`, `Sync`, `Clone`. A builder can be kept and connected from several times."
-msgstr ""
+msgstr "`Send`, `Sync`, `Clone`. 빌더는 보관해 두고 여러 번 연결할 수 있습니다."
 
 #: docs/rust/safety.md
 msgid "`Send` and `Sync`: share it in an `Arc`, so that one thread accepts and another closes it ([stopping](1))."
-msgstr ""
+msgstr "`Send`와 `Sync`: 한 스레드가 수락하고 다른 스레드가 닫도록 `Arc`로 공유하세요([멈추기](1))."
 
 #: docs/rust/safety.md
 msgid "A connection a server opened, for one thread at a time; `Send`, so each can be served on a thread of its own."
-msgstr ""
+msgstr "서버가 연 연결. 한 번에 한 스레드가 사용합니다. `Send`이므로 각각 자체 스레드에서 서비스할 수 있습니다."
 
 #: docs/rust/safety.md
 msgid "These are checked by the compiler in the fragment below, which is built with the tests:"
-msgstr ""
+msgstr "테스트와 함께 빌드하는 아래의 코드 조각에서 컴파일러가 이를 확인합니다:"
 
 #: docs/rust/safety.md
 msgid "To use the server from several threads, use a pool, not a `Mutex<Client>`: a pool opens more than one connection, and a thread that waits for the server does not hold the others back ([a pool for several threads](1))."
-msgstr ""
+msgstr "여러 스레드에서 서버를 사용하려면 `Mutex<Client>`가 아니라 풀을 사용하세요. 풀은 연결을 둘 이상 열며, 서버를 기다리는 스레드가 나머지를 붙잡아 두지 않습니다([여러 스레드를 위한 풀](1))."
 
 #: docs/rust/safety.md
 msgid "The functions given to `.trace(..)` and `.request_hook(..)` must be `Send + Sync`. They are called on the thread that makes the call, by every client of a pool, so they can be called from several threads at once."
-msgstr ""
+msgstr "`.trace(..)`와 `.request_hook(..)`에 주는 함수는 `Send + Sync`여야 합니다. 호출하는 스레드에서 풀의 모든 클라이언트가 부르므로 여러 스레드에서 동시에 호출될 수 있습니다."
 
 #: docs/rust/safety.md
 msgid "A thread that panics while it holds a `PooledClient` does not break the pool: the client goes back as the thread unwinds, and a poisoned lock is taken all the same (`client/pool.rs`), so the other threads go on."
-msgstr ""
+msgstr "`PooledClient`를 가지고 있는 동안 패닉한 스레드는 풀을 망가뜨리지 않습니다. 스레드가 되감기는(unwind) 동안 클라이언트가 돌아가고, 오염된(poisoned) 잠금도 그대로 얻으므로(`client/pool.rs`) 다른 스레드는 계속합니다."
 
 #: docs/rust/safety.md
 msgid "The synchronous client blocks its thread while a request is in flight. Each read and each write waits at most the timeout (30 seconds by default), so a call can take longer than one timeout: connecting, writing and reading are separate waits, and a retry starts again. A server that answers a few bytes at a time can keep each wait short and the exchange long, which is why `.exchange_timeout(..)` bounds each exchange, writing and reading, in both clients: 120 seconds unless set (`None` removes the bound); with `Retry::never()` that bounds the call once it is connected. The asynchronous client can also have a timeout of your own around the call (see cancelling, below). The settings are in [configuration.md](1)."
-msgstr ""
+msgstr "동기 클라이언트는 요청이 진행되는 동안 자신의 스레드를 블록합니다. 읽기와 쓰기는 각각 최대 타임아웃(기본값 30초)까지 기다리므로, 호출은 타임아웃 하나보다 오래 걸릴 수 있습니다. 연결, 쓰기, 읽기는 따로 기다리며, 재시도는 다시 시작합니다. 한 번에 몇 바이트씩 응답하는 서버는 기다림마다 짧게, 교환은 길게 만들 수 있습니다. 그래서 두 클라이언트 모두에서 `.exchange_timeout(..)`이 쓰기와 읽기를 합친 교환마다 제한합니다. 설정하지 않으면 120초이며(`None`은 제한을 없앰), `Retry::never()`와 함께 쓰면 연결된 뒤의 호출을 제한합니다. 비동기 클라이언트에서는 호출을 자체 타임아웃으로 감쌀 수도 있습니다(아래의 취소하기 참고). 설정은 [configuration.md](1)에 있습니다."
 
 #: docs/rust/safety.md
 msgid "From asynchronous code, do not call the synchronous client on a runtime thread: use `kmipkit::aio`, or `spawn_blocking` ([asynchronous code](1))."
-msgstr ""
+msgstr "비동기 코드에서는 런타임 스레드에서 동기 클라이언트를 호출하지 말고 `kmipkit::aio`나 `spawn_blocking`을 사용하세요([비동기 코드](1))."
 
 #: docs/rust/safety.md
 msgid "Lifetimes"
-msgstr ""
+msgstr "수명"
 
 #: docs/rust/safety.md
 msgid "**A call borrows its client** until it is sent or dropped (`Call<'_, _>`). Two calls cannot be prepared on one client at the same time; prepare, send, then prepare the next. To hold requests without the borrow, take them out with `into_request()` and send them later with `client.send(&request)` or in a batch."
-msgstr ""
+msgstr "**호출은** 보내거나 드롭할 때까지 **클라이언트를 빌립니다**(`Call<'_, _>`). 한 클라이언트에서 호출 두 개를 동시에 준비할 수 없습니다. 준비하고, 보내고, 그다음 것을 준비하세요. 빌리지 않고 요청을 가지고 있으려면 `into_request()`로 꺼내서 나중에 `client.send(&request)`나 배치로 보내세요."
 
 #: docs/rust/safety.md
 msgid "**A batch borrows its client** in the same way, from `client.batch()` to `send()`."
-msgstr ""
+msgstr "**배치도** 같은 방식으로 `client.batch()`부터 `send()`까지 **클라이언트를 빌립니다**."
 
 #: docs/rust/safety.md
 msgid "**A response borrows nothing.** It owns what the server sent and can outlive the client."
-msgstr ""
+msgstr "**응답은 아무것도 빌리지 않습니다.** 서버가 보낸 것을 소유하며 클라이언트보다 오래 남을 수 있습니다."
 
 #: docs/rust/safety.md
 msgid "**A `PooledClient` keeps its pool alive.** A pool's connections close when the last clone of the pool and the last client borrowed from it are gone."
-msgstr ""
+msgstr "**`PooledClient`는 풀을 살아 있게 합니다.** 풀의 연결은 풀의 마지막 클론과 풀에서 빌린 마지막 클라이언트가 없어질 때 닫힙니다."
 
 #: docs/rust/safety.md
 msgid "A client has no `close` to call and nothing to forget; dropping it is closing it. A listener has one, for another thread to stop an `accept`."
-msgstr ""
+msgstr "클라이언트에는 호출할 `close`도 잊어버릴 것도 없습니다. 드롭하는 것이 닫는 것입니다. 리스너에는 다른 스레드가 `accept`를 멈출 수 있도록 이것이 있습니다."
 
 #: docs/rust/safety.md
 msgid "Dropped"
-msgstr ""
+msgstr "드롭한 것"
 
 #: docs/rust/safety.md
 msgid "The connection is closed. The client says so first, as TLS asks (`close_notify`), without waiting for the server's answer."
-msgstr ""
+msgstr "연결이 닫힙니다. 클라이언트는 TLS가 요구하는 대로 먼저 이를 알리며(`close_notify`), 서버의 응답은 기다리지 않습니다."
 
 #: docs/rust/safety.md
 msgid "The connection is not closed: the client goes back to the pool. What the borrower changed on it (a trace, a credential, a vendor, its settings) does not reach the next borrower."
-msgstr ""
+msgstr "연결은 닫히지 않고 클라이언트가 풀로 돌아갑니다. 빌린 쪽이 거기서 바꾼 것(추적, 자격 증명, 벤더, 설정)은 다음에 빌리는 쪽에 전달되지 않습니다."
 
 #: docs/rust/safety.md
 msgid "`Pool` (the last clone)"
-msgstr ""
+msgstr "`Pool`(마지막 클론)"
 
 #: docs/rust/safety.md
 msgid "Its idle connections are closed."
-msgstr ""
+msgstr "유휴 연결이 닫힙니다."
 
 #: docs/rust/safety.md
 msgid "The socket is closed. A drop cannot wait, so the TLS notice is sent only when the client closes a connection itself (one connection per request, or after an error)."
-msgstr ""
+msgstr "소켓이 닫힙니다. 드롭은 기다릴 수 없으므로, TLS 알림은 클라이언트가 스스로 연결을 닫을 때만(요청마다 연결 하나, 또는 오류 뒤) 보냅니다."
 
 #: docs/rust/safety.md
 msgid "The port is released. `listener.close()`, from any thread, stops accepting without dropping it: an `accept` that waits returns `transport::Error::ListenerClosed` within about 10 ms, and so does every later one. The connections already accepted are not touched."
-msgstr ""
+msgstr "포트가 해제됩니다. 어느 스레드에서든 `listener.close()`는 리스너를 드롭하지 않고 수락을 멈춥니다. 기다리는 `accept`는 약 10밀리초 안에 `transport::Error::ListenerClosed`를 반환하고, 이후의 것도 모두 그렇습니다. 이미 수락한 연결은 건드리지 않습니다."
 
 #: docs/rust/safety.md
 msgid "The connection is closed, with the TLS notice."
-msgstr ""
+msgstr "TLS 알림과 함께 연결이 닫힙니다."
 
 #: docs/rust/safety.md
 msgid "A response, a request, a `Secret`"
-msgstr ""
+msgstr "응답, 요청, `Secret`"
 
 #: docs/rust/safety.md
 msgid "Their secret bytes are overwritten with zeros ([below](1))."
-msgstr ""
+msgstr "비밀인 바이트를 0으로 덮어씁니다([아래](1))."
 
 #: docs/rust/safety.md
 msgid "A program that ends without dropping its clients (`std::process::exit`, a panic that aborts) closes its sockets as any process does; the server sees the connection end."
-msgstr ""
+msgstr "클라이언트를 드롭하지 않고 끝나는 프로그램(`std::process::exit`, 중단하는 패닉)은 다른 모든 프로세스처럼 소켓을 닫습니다. 서버는 연결이 끝나는 것을 봅니다."
 
 #: docs/rust/safety.md
 msgid "Cancelling an asynchronous call"
-msgstr ""
+msgstr "비동기 호출 취소하기"
 
 #: docs/rust/safety.md
 msgid "Dropping the future of a call before it ends (a `select!`, a `tokio::time::timeout` around it) is allowed. It leaves the exchange half way: the connection is dropped with the call, so its answer never reaches another call; the client opens another connection for its next call, and whether the server performed the abandoned request is not known, as with any lost connection ([asynchronous code](1)). A client made with `aio::Client::over` has no way to open one: its next calls fail with kind `Connection` (nothing sent), and the program makes a new client. A pool lends its clients one connection each, so a cancelled call costs the pool that connection, and the next `get` opens another. For a request that must not be done twice, find out before sending it again ([errors](2))."
-msgstr ""
+msgstr "끝나기 전에 호출의 future를 드롭해도 됩니다(`select!`, 또는 `tokio::time::timeout`으로 감싸기). 그러면 교환이 도중에 남습니다. 연결을 호출과 함께 드롭하므로 그 응답은 다른 호출에 절대 도달하지 않습니다. 클라이언트는 다음 호출을 위해 다른 연결을 열며, 끊긴 다른 모든 연결에서처럼 서버가 포기한 요청을 수행했는지는 알 수 없습니다([비동기 코드](1)). `aio::Client::over`로 만든 클라이언트에는 연결을 열 방법이 없습니다. 다음 호출들이 종류 `Connection`으로 실패하며(아무것도 보내지 않음), 프로그램이 새 클라이언트를 만듭니다. 풀은 클라이언트마다 연결 하나를 빌려주므로, 취소된 호출은 풀에서 그 연결을 잃게 하고 다음 `get`이 다른 것을 엽니다. 두 번 해서는 안 되는 요청이면 다시 보내기 전에 알아보세요([오류](2))."
 
 #: docs/rust/safety.md
 msgid "Everything read from the network is bounded and parsed into errors:"
-msgstr ""
+msgstr "네트워크에서 읽는 모든 것에는 한도가 있으며, 파싱하지 못하면 오류가 됩니다:"
 
 #: docs/rust/safety.md
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`.limits(..)` changes both; no depth above 128 is accepted, whatever the limits say, so that a message cannot overflow the stack that reads it)."
-msgstr ""
+msgstr "16 MiB보다 크거나 64단계보다 깊이 중첩된 응답은 메모리를 확보하기 전에 거부합니다(`.limits(..)`로 둘 다 바꿈. 메시지가 읽는 스택을 넘치게 할 수 없도록, 한도가 무엇이든 128을 넘는 깊이는 받아들이지 않음)."
 
 #: docs/rust/safety.md
 msgid "A response that is not valid KMIP is an error (`ErrorKind::InvalidResponse`), never skipped over in silence."
-msgstr ""
+msgstr "유효한 KMIP가 아닌 응답은 오류이며(`ErrorKind::InvalidResponse`), 조용히 건너뛰는 일은 절대 없습니다."
 
 #: docs/rust/safety.md
 msgid "The parsers are fuzzed; what that covers and what it does not is in [security.md](1)."
-msgstr ""
+msgstr "파서는 퍼징합니다. 무엇을 다루고 무엇을 다루지 않는지는 [security.md](1)에 있습니다."
 
 #: docs/rust/safety.md
 msgid "The crate has one file with `unsafe` code, [`src/module.rs`](1) (from 1.5.0 on), which asks OpenSSL for the state of its FIPS module, for a nonce made inside it, for a key derivation and to add a revocation list that you give as text, and reads nothing of a server; the lint `unsafe_code = \"deny\"` refuses it anywhere else. The rest of OpenSSL, which is C, is reached through the `openssl` crate ([security.md](2))."
-msgstr ""
+msgstr "크레이트에서 `unsafe` 코드가 있는 파일은 [`src/module.rs`](1)(1.5.0부터) 하나입니다. OpenSSL에 FIPS 모듈의 상태, 모듈 안에서 만든 논스, 키 파생을 요청하고 텍스트로 준 폐기 목록을 추가하며, 서버의 것은 아무것도 읽지 않습니다. 다른 곳에서는 린트 `unsafe_code = \"deny\"`가 거부합니다. C로 된 OpenSSL의 나머지에는 `openssl` 크레이트를 통해 접근합니다([security.md](2))."
 
 #: docs/rust/safety.md
 msgid "The full account, with what is **not** erased, is [secrets.md](1). What a Rust program should know:"
-msgstr ""
+msgstr "지우지 **않는** 것까지 포함한 전체 설명은 [secrets.md](1)입니다. Rust 프로그램이 알아야 할 것:"
 
 #: docs/rust/safety.md
 msgid "**In memory.** Key material, passwords and the data of cryptographic operations are `Secret`s: overwritten with zeros when dropped. A copy the program makes (`to_vec()`, `to_string()`, `clone()` of what is inside) is the program's to erase."
-msgstr ""
+msgstr "**메모리에서.** 키 자료, 비밀번호, 암호 작업의 데이터는 `Secret`이며 드롭할 때 0으로 덮어씁니다. 프로그램이 만든 사본(`to_vec()`, `to_string()`, 안에 있는 것의 `clone()`)은 프로그램이 지워야 합니다."
 
 #: docs/rust/safety.md
 msgid "`{:?}` of a `Secret`, or of a request or response that has one"
-msgstr ""
+msgstr "`Secret`, 또는 이것이 있는 요청이나 응답의 `{:?}`"
 
 #: docs/rust/safety.md
 msgid "`<redacted>` in its place."
-msgstr ""
+msgstr "그 자리에 `<redacted>`."
 
 #: docs/rust/safety.md
 msgid "`{:?}` of a `Credential`, a `Ticket`, a `TlsConfig`"
-msgstr ""
+msgstr "`Credential`, `Ticket`, `TlsConfig`의 `{:?}`"
 
 #: docs/rust/safety.md
 msgid "No password, key or ticket value."
-msgstr ""
+msgstr "비밀번호, 키, 티켓 값은 없음."
 
 #: docs/rust/safety.md
 msgid "A trace event, `call.preview()`, `codec::describe(..)`"
-msgstr ""
+msgstr "추적의 이벤트, `call.preview()`, `codec::describe(..)`"
 
 #: docs/rust/safety.md
 msgid "Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item."
-msgstr ""
+msgstr "모든 바이트 문자열과 큰 정수는 크기로 보여 주고 비밀번호는 숨깁니다. 이름과 식별자는 보여 줍니다. 텍스트는 자신의 줄에 머뭅니다. 텍스트가 다른 항목처럼 보일 수 없도록, 줄 바꿈이나 다른 제어 문자는 이스케이프해서 씁니다(`\\n`)."
 
 #: docs/rust/safety.md
 msgid "A line of the library's logs, at any level ([diagnostics](1))"
-msgstr ""
+msgstr "모든 수준에서 라이브러리 로그의 줄([진단](1))"
 
 #: docs/rust/safety.md
 msgid "Messages as a trace shows them; hosts, names and identifiers."
-msgstr ""
+msgstr "추적이 보여 주는 대로의 메시지. 호스트, 이름, 식별자."
 
 #: docs/rust/safety.md
 msgid "`{}` of an `Error`, `error.hint()`, `error.detail()`"
-msgstr ""
+msgstr "`Error`의 `{}`, `error.hint()`, `error.detail()`"
 
 #: docs/rust/safety.md
 msgid "What was wrong (a tag, a type, an HTTP header line, OpenSSL's reason) and what the server said (its *Result Message*). Not the values of a request or a response."
-msgstr ""
+msgstr "잘못된 것(태그, 타입, HTTP 헤더 줄, OpenSSL의 이유)과 서버가 말한 것(그 *Result Message*). 요청이나 응답의 값은 없음."
 
 #: docs/rust/safety.md
 msgid "`{:?}` of an `Error`, of an `UnreadAnswer`"
-msgstr ""
+msgstr "`Error`, `UnreadAnswer`의 `{:?}`"
 
 #: docs/rust/safety.md
 msgid "The same, and of an answer kept because it could not be read only its encoding and sizes (`bytes: <redacted>`)."
-msgstr ""
+msgstr "같은 것. 읽을 수 없어서 보관한 응답은 인코딩과 크기만(`bytes: <redacted>`)."
 
 #: docs/rust/safety.md
 msgid "**Everything** the server sent, as it arrived: only when the call was told to keep it (`keep_unread_answer`, off by default). Erased when the error is dropped."
-msgstr ""
+msgstr "서버가 보낸 **모든 것**, 도착한 그대로: 호출에 보관하라고 지정했을 때만(`keep_unread_answer`, 기본적으로 꺼짐). 오류를 드롭할 때 지웁니다."
 
 #: docs/rust/safety.md
 msgid "`{:?}` of a `ttlv::Ttlv`"
-msgstr ""
+msgstr "`ttlv::Ttlv`의 `{:?}`"
 
 #: docs/rust/safety.md
 msgid "**Everything, bytes included** (in hexadecimal), with the names of tags and enumeration values. A raw tree does not know which of its bytes are a key."
-msgstr ""
+msgstr "태그와 열거형 값의 이름과 함께 **바이트까지 포함한 모든 것**(16진수로). 원시 트리는 어느 바이트가 키인지 모릅니다."
 
 #: docs/rust/safety.md
 msgid "`raw_ttlv.bytes()`, `raw_json.text()`, `raw_xml.text()` of a response"
-msgstr ""
+msgstr "응답의 `raw_ttlv.bytes()`, `raw_json.text()`, `raw_xml.text()`"
 
 #: docs/rust/safety.md
 msgid "So: log errors, events and typed values freely; never log a raw tree, a raw message or a kept unread answer. The raw trees of a response (its `extensions` and `unread_attributes`, and the `fields` of a `PollResponse`) and the payloads of a `RequestMessage` or a `ResponseMessage` (what a request hook is given) show in its `{:?}` with the size of each byte string and big integer in its place, and passwords hidden. A few other typed values hold raw trees that their `{:?}` shows whole: `Attribute::Vendor`, `Attribute::Other`, the `vendor_specific` items of a *Server Information* and the `extensions` of `CallOptions`. Print those, and any tree taken out of a response, with `kmipkit::codec::describe`, which hides what may be secret."
-msgstr ""
+msgstr "따라서 오류, 이벤트, 타입이 있는 값은 자유롭게 로그에 남기고, 원시 트리, 원시 메시지, 읽지 못해 보관한 응답은 절대 로그에 남기지 마세요. 응답의 원시 트리(`extensions`와 `unread_attributes`, 그리고 `PollResponse`의 `fields`)와 `RequestMessage`나 `ResponseMessage`(요청 훅이 받는 것)의 페이로드는 `{:?}`에서 바이트 문자열과 큰 정수마다 그 자리에 크기를 보여 주고 비밀번호는 숨깁니다. 원시 트리가 있고 `{:?}`가 이를 전부 보여 주는 타입 있는 값이 몇 개 더 있습니다: `Attribute::Vendor`, `Attribute::Other`, *Server Information*의 `vendor_specific` 항목, `CallOptions`의 `extensions`. 이들과 응답에서 꺼낸 트리는, 비밀일 수 있는 것을 숨기는 `kmipkit::codec::describe`로 출력하세요."
 
 #: docs/rust/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`insecure_skip_verification`) has encryption without knowing who is at the other end."
-msgstr ""
+msgstr "**전송 중에.** 모든 것이 TLS 안에서 오갑니다. 검증을 끈 프로그램(`insecure_skip_verification`)은 상대가 누구인지 모르는 채 암호화만 합니다."
 
 #: docs/rust/stability.md
 msgid "Stability of the Rust interface"
-msgstr ""
+msgstr "Rust 인터페이스의 안정성"
 
 #: docs/rust/stability.md
 msgid "Part of the [Rust guide](1). What can be relied on today, what can change, and how to live with that. The project's releases, versions and promises that hold for every language are in [releases](2) and [governance](3); this page is what they mean for a Rust program."
-msgstr ""
+msgstr "[Rust 가이드](1)의 일부입니다. 지금 의지할 수 있는 것, 바뀔 수 있는 것, 이에 대처하는 방법을 설명합니다. 모든 언어에 적용되는 프로젝트의 릴리스, 버전, 약속은 [릴리스](2)와 [거버넌스](3)에 있습니다. 이 페이지는 Rust 프로그램에 어떤 의미인지입니다."
 
 #: docs/rust/stability.md
 msgid "`1.5.1` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
-msgstr ""
+msgstr "`crates/kmipkit/Cargo.toml`의 `1.5.1`. 크레이트 자체의 것이며, C 라이브러리와 바인딩에는 각자의 버전이 있습니다([릴리스](1))."
 
 #: docs/rust/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
-msgstr ""
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1. 릴리스 워크플로가 각각 `rust-vX.Y.Z` 태그를 붙여 `.crate` 파일과 SBOM과 함께 빌드하고, 크레이트를 [crates.io](1)에 게시합니다([릴리스](2)). docs.rs는 거기에서 문서를 빌드합니다([docs.rs/kmipkit](3))."
 
 #: docs/rust/stability.md
 msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
-msgstr ""
+msgstr "[`crates/kmipkit/CHANGELOG.md`](1): 릴리스마다 절 하나. `main`에 있고 아직 릴리스되지 않은 것은 *Unreleased* 아래에 있습니다."
 
 #: docs/rust/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). On `main`, between two releases, the interface can change from one commit to the next."
-msgstr ""
+msgstr "호환성에 따른 Semantic Versioning. 1.0.0부터 MAJOR 버전만 프로그램의 호환성을 깹니다. MINOR는 추가하고, PATCH는 고치며, 사용 중단 예정인 것은 제거하기 한 MINOR 전에 알립니다([버전 번호의 의미](1)). 1.5.0이 유일한 예외입니다([이유](2), [바꿀 것](3)). `main`에서는 두 릴리스 사이에 커밋마다 인터페이스가 바뀔 수 있습니다."
 
 #: docs/rust/stability.md
 msgid "A program that takes the crate from crates.io has a version: `kmipkit = \"1\"` takes every later 1.x and never a 2.0, and `Cargo.lock` records the one it has. A program that takes what is on `main` and not released yet, as a `git` dependency or from a clone by path ([installation](1)), has a commit instead."
-msgstr ""
+msgstr "crates.io에서 크레이트를 가져오는 프로그램에는 버전이 있습니다. `kmipkit = \"1\"`은 이후의 모든 1.x를 받고 2.0은 절대 받지 않으며, `Cargo.lock`이 가지고 있는 것을 기록합니다. `main`에 있고 아직 릴리스되지 않은 것을 `git` 의존성이나 경로로 지정한 복제본으로 가져오는([설치](1)) 프로그램에는 대신 커밋이 있습니다."
 
 #: docs/rust/stability.md
 msgid "With a `git` dependency, `Cargo.lock` records the commit (`source = \"git+https://github.com/garaguv/KMIPKit#<commit>\"`), and the build stays there until `cargo update -p kmipkit` moves it to the newest commit of the branch. To make the commit part of `Cargo.toml` itself, where a reviewer reads it, name it:"
-msgstr ""
+msgstr "`git` 의존성이면 `Cargo.lock`이 커밋을 기록하고(`source = \"git+https://github.com/garaguv/KMIPKit#<commit>\"`), `cargo update -p kmipkit`이 브랜치의 최신 커밋으로 옮길 때까지 빌드는 거기에 머뭅니다. 검토하는 사람이 읽는 `Cargo.toml` 자체에 커밋을 넣으려면 지정하세요:"
 
 #: docs/rust/stability.md
 msgid "With a clone, the commit it is at is the version:"
-msgstr ""
+msgstr "복제본이면 현재 커밋이 버전입니다:"
 
 #: docs/rust/stability.md
 msgid "`Cargo.lock` does not record the commit of a path dependency, so write it down where a reviewer reads it, for example in the project's own README."
-msgstr ""
+msgstr "`Cargo.lock`은 경로 의존성의 커밋을 기록하지 않으므로, 예를 들어 프로젝트 자체의 README처럼 검토하는 사람이 읽는 곳에 적어 두세요."
 
 #: docs/rust/stability.md
 msgid "The number of each `ErrorKind` (`kind.code()`)"
-msgstr ""
+msgstr "`ErrorKind`마다의 번호(`kind.code()`)"
 
 #: docs/rust/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test holds the list."
-msgstr ""
+msgstr "번호는 절대 바뀌거나 다시 사용되지 않습니다. 새 종류는 다음 번호를 받습니다([결정 0018](1)). 테스트가 목록을 지킵니다."
 
 #: docs/rust/stability.md
 msgid "Which kind comes from where (`kind.origin()`)"
-msgstr ""
+msgstr "어느 종류가 어디에서 오는지(`kind.origin()`)"
 
 #: docs/rust/stability.md
 msgid "Part of the interface, as the numbers are ([decision 0032](1)). The words of a message, a hint, a detail or a line of the logs are not: they change between versions. Decide by the kind and the `ResultReason`."
-msgstr ""
+msgstr "번호처럼 인터페이스의 일부입니다([결정 0032](1)). 메시지, 힌트, 세부 정보, 로그 줄의 문구는 그렇지 않으며 버전에 따라 바뀝니다. 종류와 `ResultReason`으로 판단하세요."
 
 #: docs/rust/stability.md
 msgid "The names in `kmipkit::spec`"
-msgstr ""
+msgstr "`kmipkit::spec`의 이름"
 
 #: docs/rust/stability.md
 msgid "Tags, enumerations and masks are generated from the tables of the specification and are named as it names them ([codegen.md](1))."
-msgstr ""
+msgstr "태그, 열거형, 마스크는 명세의 표에서 생성하며 명세가 부르는 대로 이름을 붙입니다([codegen.md](1))."
 
 #: docs/rust/stability.md
 msgid "1.94: `rust-version` in `Cargo.toml`, built on every change by the job `msrv` of [`ci.yml`](1)."
-msgstr ""
+msgstr "1.94: `Cargo.toml`의 `rust-version`. 변경마다 [`ci.yml`](1)의 작업 `msrv`가 빌드합니다."
 
 #: docs/rust/stability.md
 msgid "Everything public of the crate stays as it is until a MAJOR release: the names of methods and types, what a builder takes, the fields of a response. A MINOR release adds to it, in the ways below. What may change in any release, because no program should decide by it, is the text of a message, a hint, a line of the logs or a report, and what `{:?}` prints."
-msgstr ""
+msgstr "크레이트의 공개된 모든 것은 MAJOR 릴리스까지 그대로 있습니다: 메서드와 타입의 이름, 빌더가 받는 것, 응답의 필드. MINOR 릴리스는 아래의 방식으로 여기에 추가합니다. 어떤 프로그램도 판단 기준으로 삼지 않는 것이 좋으므로 어느 릴리스에서든 바뀔 수 있는 것은 메시지, 힌트, 로그 줄, 보고서의 텍스트와 `{:?}`가 출력하는 것입니다."
 
 #: docs/rust/stability.md
 msgid "The public enumerations and structs that a later release can foreseeably grow are `#[non_exhaustive]`, so that a new variant or field is not a breaking change. A `match` on one of these enums needs a `_` arm; a struct among them cannot be written as a literal outside the crate, and is made from its constructor or `default()` and changed field by field:"
-msgstr ""
+msgstr "나중 릴리스에서 늘어날 것으로 예상되는 공개 열거형과 구조체는, 새 변형이나 필드가 호환성을 깨지 않도록 `#[non_exhaustive]`입니다. 이런 열거형에 대한 `match`에는 `_` 갈래가 필요합니다. 이런 구조체는 크레이트 밖에서 리터럴로 쓸 수 없으며, 생성자나 `default()`로 만들어 필드마다 바꿉니다:"
 
 #: docs/rust/stability.md
 msgid "A variant; a kind, with the next number; an origin."
-msgstr ""
+msgstr "변형. 다음 번호가 붙는 종류. 출처."
 
 #: docs/rust/stability.md
 msgid "`client::Sent` (made with `Sent::new`)"
-msgstr ""
+msgstr "`client::Sent`(`Sent::new`로 만듦)"
 
 #: docs/rust/stability.md
 msgid "Something more of how a refused request was written."
-msgstr ""
+msgstr "거부된 요청이 어떻게 쓰였는지에 대한 더 많은 것."
 
 #: docs/rust/stability.md
 msgid "An event of the trace."
-msgstr ""
+msgstr "추적의 이벤트."
 
 #: docs/rust/stability.md
 msgid "An answer of a request hook."
-msgstr ""
+msgstr "요청 훅의 답."
 
 #: docs/rust/stability.md
 msgid "A way for an exchange to fail (`ListenerClosed` was one)."
-msgstr ""
+msgstr "교환이 실패하는 방식(`ListenerClosed`가 그런 예였음)."
 
 #: docs/rust/stability.md
 msgid "`protocol::Error`, `codec::Error` (made with `codec::Error::new`), `profiles::{Error, LoadError}`"
-msgstr ""
+msgstr "`protocol::Error`, `codec::Error`(`codec::Error::new`로 만듦), `profiles::{Error, LoadError}`"
 
 #: docs/rust/stability.md
 msgid "A failure; a field."
-msgstr ""
+msgstr "실패. 필드."
 
 #: docs/rust/stability.md
 msgid "A failure; a TTLV type of a later KMIP."
-msgstr ""
+msgstr "실패. 이후 KMIP의 TTLV 타입."
 
 #: docs/rust/stability.md
 msgid "A bound or a setting (from `default()` / `CallOptions::new()`)."
-msgstr ""
+msgstr "한도나 설정(`default()` / `CallOptions::new()`에서 시작)."
 
 #: docs/rust/stability.md
 msgid "A KMIP version, a TLS version, an encoding."
-msgstr ""
+msgstr "KMIP 버전, TLS 버전, 인코딩."
 
 #: docs/rust/stability.md
 msgid "The settings enums (`TagNames`, `MaskNames`, `EnumerationNames`, `ExtensionNames`, `JsonNumbers`, `JsonDateTimes`, `StructureTypes`, `XmlNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck`, `Negotiation`) and `profiles::{Setting, Note, Entry, Table, Identifies, VersionFrom, Detected}`"
-msgstr ""
+msgstr "설정의 열거형(`TagNames`, `MaskNames`, `EnumerationNames`, `ExtensionNames`, `JsonNumbers`, `JsonDateTimes`, `StructureTypes`, `XmlNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck`, `Negotiation`)과 `profiles::{Setting, Note, Entry, Table, Identifies, VersionFrom, Detected}`"
 
 #: docs/rust/stability.md
 msgid "A form a server needs; a way a server names itself; what a detection finds."
-msgstr ""
+msgstr "서버에 필요한 형식. 서버가 자신을 부르는 방식. 감지가 찾는 것."
 
 #: docs/rust/stability.md
 msgid "A transport."
-msgstr ""
+msgstr "전송 방식."
 
 #: docs/rust/stability.md
 msgid "Something more of a connection."
-msgstr ""
+msgstr "연결에 대한 더 많은 것."
 
 #: docs/rust/stability.md
 msgid "Something more of sealed data, or of a run."
-msgstr ""
+msgstr "봉인한 데이터나 실행에 대한 더 많은 것."
 
 #: docs/rust/stability.md
 msgid "A cloud."
-msgstr ""
+msgstr "클라우드."
 
 #: docs/rust/stability.md
 msgid "A format of a tape."
-msgstr ""
+msgstr "테이프의 형식."
 
 #: docs/rust/stability.md
 msgid "An outcome, a way, a field of the report."
-msgstr ""
+msgstr "보고서의 결과, 방법, 필드."
 
 #: docs/rust/stability.md
 msgid "An end of a request a server sends; a field."
-msgstr ""
+msgstr "서버가 보내는 요청의 끝. 필드."
 
 #: docs/rust/stability.md
 msgid "A kind of credential, object, key material or attribute a later KMIP adds."
-msgstr ""
+msgstr "이후 KMIP가 추가하는 자격 증명, 객체, 키 자료, 속성의 종류."
 
 #: docs/rust/stability.md
 msgid "Every enumeration of `kmipkit::spec`, and `Tag` (generated)"
-msgstr ""
+msgstr "`kmipkit::spec`의 모든 열거형과 `Tag`(생성됨)"
 
 #: docs/rust/stability.md
 msgid "A value a later KMIP version adds."
-msgstr ""
+msgstr "이후 KMIP 버전이 추가하는 값."
 
 #: docs/rust/stability.md
 msgid "Left exhaustive on purpose, because a program builds them as literals or destructures them and what they hold is fixed:"
-msgstr ""
+msgstr "프로그램이 리터럴로 만들거나 구조 분해하며 담는 것이 정해져 있으므로, 일부러 exhaustive로 둔 것:"
 
 #: docs/rust/stability.md
 msgid "The request and response payload structs of `kmipkit::protocol`"
-msgstr ""
+msgstr "`kmipkit::protocol`의 요청과 응답 페이로드 구조체"
 
 #: docs/rust/stability.md
 msgid "Their fields are those of the specification's payload; a program reads them by field and destructures them, and the builders make them. They change only when KMIP changes a payload, which only a new KMIP version does. (1.5.0, the exception, gave every response `message_extensions`.) Supporting another version is a MINOR release when the payloads stay as they are ([releases](1)); a version that adds a field to an existing payload changes what a program sends and reads, and is released as a breaking change (MAJOR). `#[non_exhaustive]` would cost every program its struct literals and patterns to spare a break that such a version brings anyway."
-msgstr ""
+msgstr "필드는 명세의 페이로드의 것입니다. 프로그램은 필드로 읽고 구조 분해하며, 빌더가 이를 만듭니다. KMIP가 페이로드를 바꿀 때만 바뀌며, 이는 새 KMIP 버전에서만 일어납니다. (예외인 1.5.0은 모든 응답에 `message_extensions`를 추가했습니다.) 페이로드가 그대로이면 다른 버전을 지원하는 것은 MINOR 릴리스입니다([릴리스](1)). 기존 페이로드에 필드를 추가하는 버전은 프로그램이 보내고 읽는 것을 바꾸므로, 호환성을 깨는 변경(MAJOR)으로 릴리스합니다. `#[non_exhaustive]`를 쓰면 어차피 그런 버전에서 깨질 호환성을 아끼려고 모든 프로그램이 구조체 리터럴과 패턴을 잃게 됩니다."
 
 #: docs/rust/stability.md
 msgid "A value with a fixed shape (a known value or a raw number; bytes or a structure) that a program matches on both ways."
-msgstr ""
+msgstr "프로그램이 두 경우 모두를 비교하는, 형태가 정해진 값(아는 값이나 원시 숫자. 바이트나 구조체)."
 
 #: docs/rust/stability.md
 msgid "A tag, a type and a value: the TTLV item itself, which has no more parts."
-msgstr ""
+msgstr "태그, 타입, 값: 다른 부분이 없는 TTLV 항목 자체."
 
 #: docs/rust/stability.md
 msgid "The vendor tables (`vendors::{Vendor, TagEntry, ValueEntry, Life, Since}`) and the products they belong to (`vendors::{Product, ProductVersion}`)"
-msgstr ""
+msgstr "벤더의 표(`vendors::{Vendor, TagEntry, ValueEntry, Life, Since}`)와 그 표가 속한 제품(`vendors::{Product, ProductVersion}`)"
 
 #: docs/rust/stability.md
 msgid "Rows of generated tables, written as literals by the generator."
-msgstr ""
+msgstr "생성기가 리터럴로 쓰는, 생성된 표의 행."
 
 #: docs/rust/stability.md
 msgid "Adding to one of these is a breaking change, for a MAJOR release."
-msgstr ""
+msgstr "이들 중 하나에 추가하는 것은 MAJOR 릴리스에서 하는, 호환성을 깨는 변경입니다."
 
 #: docs/rust/stability.md
 msgid "The lists of every value (`ErrorKind::ALL`, `Version::ALL`, the `ALL` of the vendors' enumerations, `logging::TARGETS`) are arrays, so their length grows when a MINOR release adds one. Go through them with `for kind in ErrorKind::ALL`, and do not write their length in a type."
-msgstr ""
+msgstr "모든 값의 목록(`ErrorKind::ALL`, `Version::ALL`, 벤더 열거형의 `ALL`, `logging::TARGETS`)은 배열이므로 MINOR 릴리스가 하나를 추가하면 길이가 늘어납니다. `for kind in ErrorKind::ALL`로 순회하고, 타입에 길이를 쓰지 마세요."
 
 #: docs/rust/stability.md
 msgid "The asynchronous client, `kmipkit::aio`, and the crates `tokio` and `tokio-openssl`. Without it the crate has no asynchronous dependency."
-msgstr ""
+msgstr "비동기 클라이언트 `kmipkit::aio`와, 크레이트 `tokio`와 `tokio-openssl`. 없으면 크레이트에 비동기 의존성이 없습니다."
 
 #: docs/rust/stability.md
 msgid "Loading server profiles and the tables of vendors from files at run time (`profiles::load_file`, `vendors::load_file`), and the crate `saphyr-parser`."
-msgstr ""
+msgstr "실행 중에 파일에서 서버 프로필과 벤더의 표 불러오기(`profiles::load_file`, `vendors::load_file`)와, 크레이트 `saphyr-parser`."
 
 #: docs/rust/stability.md
 msgid "Metrics and spans of each call, `kmipkit::telemetry`, and the crate `opentelemetry`. From 1.2.0 on."
-msgstr ""
+msgstr "호출마다 메트릭과 스팬인 `kmipkit::telemetry`와, 크레이트 `opentelemetry`. 1.2.0부터."
 
 #: docs/rust/stability.md
 msgid "There is no other feature. The three encodings and both transports are always built."
-msgstr ""
+msgstr "다른 feature는 없습니다. 세 인코딩과 두 전송 방식은 항상 빌드합니다."
 
 #: docs/rust/stability.md
 msgid "Dependencies in the interface"
-msgstr ""
+msgstr "인터페이스에 있는 의존성"
 
 #: docs/rust/stability.md
 msgid "No type of `openssl`, `tokio`, `serde_json` or `roxmltree` appears in the public interface, so a new major version of one of them does not change it. The exceptions are `zeroize`, as `Secret<T>` asks `T: zeroize::Zeroize`; `log`, whose `LevelFilter` is how `kmipkit::logging` gives a level; and, with the feature `opentelemetry`, the crate `opentelemetry`, whose `MeterProvider` and `ObjectSafeTracerProvider` are what `Telemetry::with_providers` takes."
-msgstr ""
+msgstr "공개 인터페이스에는 `openssl`, `tokio`, `serde_json`, `roxmltree`의 타입이 나오지 않으므로, 이 중 하나의 새 메이저 버전이 인터페이스를 바꾸지 않습니다. 예외는 `Secret<T>`가 `T: zeroize::Zeroize`를 요구하는 `zeroize`, `LevelFilter`가 `kmipkit::logging`이 수준을 주는 방식인 `log`, 그리고 `opentelemetry` feature를 켰을 때 `MeterProvider`와 `ObjectSafeTracerProvider`를 `Telemetry::with_providers`가 받는 크레이트 `opentelemetry`입니다."
 
 #: docs/rust/stability.md
 msgid "What the crate brings into a build, and how that is kept small, is in [supply chain](1)."
-msgstr ""
+msgstr "크레이트가 빌드에 들여오는 것과 이를 작게 유지하는 방법은 [공급망](1)에 있습니다."
 
 #: docs/rust/stability.md
 msgid "Minimum supported Rust version"
-msgstr ""
+msgstr "지원하는 최소 Rust 버전"
 
 #: docs/rust/stability.md
 msgid "Rust 1.94, the edition 2024. It is checked on every change. When it may be raised is not decided: there is no policy yet, such as \"the last N stable versions\". Raising it changes `rust-version`, so cargo says so instead of failing in the middle of a build."
-msgstr ""
+msgstr "Rust 1.94, 에디션 2024. 변경마다 확인합니다. 언제 올릴 수 있는지는 정하지 않았습니다. \"마지막 안정 버전 N개\" 같은 정책은 아직 없습니다. 올리면 `rust-version`이 바뀌므로, 빌드 도중에 실패하는 대신 cargo가 이를 알려 줍니다."
 
 #: docs/rust/stability.md
 msgid "From 1.0 to 1.1"
-msgstr ""
+msgstr "1.0에서 1.1로"
 
 #: docs/rust/stability.md
 msgid "Nothing to change, unless a program names the type of `ErrorKind::ALL`: it has 15 kinds from 1.1.0 on, with `Integrity` (envelope encryption), so `[ErrorKind; 14]` becomes `[ErrorKind; 15]`. A `match` on `ErrorKind` or on `Error` already has its `_` arm: both are `#[non_exhaustive]`."
-msgstr ""
+msgstr "프로그램이 `ErrorKind::ALL`의 타입을 쓰지 않으면 바꿀 것이 없습니다. 1.1.0부터 `Integrity`(봉투 암호화)가 더해져 종류가 15개이므로 `[ErrorKind; 14]`는 `[ErrorKind; 15]`가 됩니다. `ErrorKind`나 `Error`에 대한 `match`에는 이미 `_` 갈래가 있습니다. 둘 다 `#[non_exhaustive]`입니다."
 
 #: docs/rust/stability.md
 msgid "The changelog says what each release changed or removed, under *Changed* and *Removed*. To move:"
-msgstr ""
+msgstr "변경 이력의 *Changed*와 *Removed*에 릴리스마다 바뀌거나 제거된 것이 있습니다. 옮기려면:"
 
 #: docs/rust/stability.md
 msgid "Read the changelog's sections between the version you have and the one you move to. From one commit of `main` to another, read `git log <old>..<new> -- crates/kmipkit` instead: the commit messages say what changed."
-msgstr ""
+msgstr "가지고 있는 버전과 옮겨 갈 버전 사이의 변경 이력 절을 읽으세요. `main`의 한 커밋에서 다른 커밋으로 갈 때는 대신 `git log <old>..<new> -- crates/kmipkit`을 읽으세요. 커밋 메시지가 바뀐 것을 말합니다."
 
 #: docs/rust/stability.md
 msgid "Change the version in `Cargo.toml` (`kmipkit = \"1\"`), or the commit, and write down which."
-msgstr ""
+msgstr "`Cargo.toml`의 버전(`kmipkit = \"1\"`)이나 커밋을 바꾸고, 어느 것인지 적어 두세요."
 
 #: docs/rust/stability.md
 msgid "Build. The compiler finds what was renamed. What it cannot find is a change of behaviour, and those are the commits to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "빌드하세요. 이름이 바뀐 것은 컴파일러가 찾습니다. 컴파일러가 찾을 수 없는 것은 동작의 변경이며, 그런 커밋을 읽어야 합니다: 기본값, 재시도하는 것, 검증하는 것."
 
 #: docs/rust/stability.md
 msgid "A program that keeps `kmipkit` behind an interface of its own has one place to change ([how](1))."
-msgstr ""
+msgstr "`kmipkit`을 자체 인터페이스 뒤에 두는 프로그램은 바꿀 곳이 하나입니다([방법](1))."
 
 #: docs/rust/stability.md
 msgid "A check of semantic versioning by a machine: no `cargo-semver-checks` or similar in CI. The rule is written ([releases](1)); it is kept by review."
-msgstr ""
+msgstr "기계가 하는 시맨틱 버전 확인: CI에 `cargo-semver-checks`나 비슷한 것이 없습니다. 규칙은 쓰여 있으며([릴리스](1)) 검토로 지킵니다."
 
 #: docs/rust/stability.md
 msgid "A policy for raising the minimum Rust version."
-msgstr ""
+msgstr "최소 Rust 버전을 올리는 정책."
