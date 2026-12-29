@@ -3495,331 +3495,331 @@ msgstr "**Die Verbindung ist in 2.0 oder 2.1**: Die Bibliothek lehnt es ab, bevo
 
 #: docs/rust/operations/create-group.md
 msgid "**The server refuses**: making groups may be for administrators."
-msgstr ""
+msgstr "**Der Server lehnt ab**: Gruppen anzulegen ist möglicherweise Sache von Administratoren."
 
 #: docs/rust/operations/create-group.md
 msgid "[Create User](1), [Create Credential](2), [Add Attribute](3)."
-msgstr ""
+msgstr "[Create User](1), [Create Credential](2), [Add Attribute](3)."
 
 #: docs/rust/operations/create-credential.md
 msgid "Create Credential (Rust)"
-msgstr ""
+msgstr "Create Credential (Rust)"
 
 #: docs/rust/operations/create-credential.md
 msgid "A password, a certificate or another credential, as an object a user is linked to. It is new in KMIP 3.0."
-msgstr ""
+msgstr "Ein Passwort, ein Zertifikat oder andere Zugangsdaten als Objekt, mit dem ein Benutzer verknüpft wird. Es ist neu in KMIP 3.0."
 
 #: docs/rust/operations/create-credential.md
 msgid "This stores a password as a credential. The password comes from the environment, not from the code."
-msgstr ""
+msgstr "Dies speichert ein Passwort als Zugangsdaten. Das Passwort kommt aus der Umgebung, nicht aus dem Code."
 
 #: docs/rust/operations/create-credential.md
 msgid "Link it to a user with [Create User](1)."
-msgstr ""
+msgstr "Verknüpfen Sie sie mit [Create User](1) mit einem Benutzer."
 
 #: docs/rust/operations/create-credential.md
 msgid "This makes a credential for one time passwords of six digits that change every 30 seconds (TOTP). The seed comes from the generator of the server, and the user puts the same seed in an authenticator program."
-msgstr ""
+msgstr "Dies erzeugt Zugangsdaten für Einmalpasswörter mit sechs Ziffern, die sich alle 30 Sekunden ändern (TOTP). Der Seed kommt aus dem Generator des Servers, und der Benutzer trägt denselben Seed in ein Authenticator-Programm ein."
 
 #: docs/rust/operations/create-credential.md
 msgid "HMAC-SHA1 is what most authenticator programs expect."
-msgstr ""
+msgstr "HMAC-SHA1 ist das, was die meisten Authenticator-Programme erwarten."
 
 #: docs/rust/operations/create-credential.md
 msgid "**Required.** *Credential Type* of the credential."
-msgstr ""
+msgstr "**Erforderlich.** *Credential Type* der Zugangsdaten."
 
 #: docs/rust/operations/create-credential.md
 msgid "*Attributes* to give the new object."
-msgstr ""
+msgstr "*Attributes*, die das neue Objekt bekommen soll."
 
 #: docs/rust/operations/create-credential.md
 msgid "**Required.** The credential: a *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* or *Certificate*."
-msgstr ""
+msgstr "**Erforderlich.** Die Zugangsdaten: ein *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* oder *Certificate*."
 
 #: docs/rust/operations/create-credential.md
 msgid "**The server refuses**: making credentials is for administrators."
-msgstr ""
+msgstr "**Der Server lehnt ab**: Zugangsdaten anzulegen ist Sache von Administratoren."
 
 #: docs/rust/operations/create-credential.md
 msgid "**The type and the credential have to agree**: the *Credential Type* says which structure follows."
-msgstr ""
+msgstr "**Der Typ und die Zugangsdaten müssen zusammenpassen**: Der *Credential Type* sagt, welche Struktur folgt."
 
 #: docs/rust/operations/create-credential.md
 msgid "[Create User](1), [Create Group](2), [Login](3)."
-msgstr ""
+msgstr "[Create User](1), [Create Group](2), [Login](3)."
 
 #: docs/rust/operations/server/put.md
 msgid "Put, sent by the server (Rust)"
-msgstr ""
+msgstr "Put, vom Server gesendet (Rust)"
 
 #: docs/rust/operations/server/put.md
 msgid "The server sends a key, a certificate or another object without being asked: a new one, or one that takes the place of another (*Put Function*). The client answers that it has it, with nothing else, or refuses it."
-msgstr ""
+msgstr "Der Server sendet einen Schlüssel, ein Zertifikat oder ein anderes Objekt, ohne gefragt zu werden: ein neues oder eines, das an die Stelle eines anderen tritt (*Put Function*). Der Client antwortet, dass er es hat, ohne etwas Weiteres, oder lehnt es ab."
 
 #: docs/rust/operations/server/put.md
 msgid "Who sends it"
-msgstr ""
+msgstr "Wer sendet es"
 
 #: docs/rust/operations/server/put.md
 msgid "The server; the client answers ([how](1))"
-msgstr ""
+msgstr "Der Server; der Client antwortet ([wie](1))"
 
 #: docs/rust/operations/server/put.md
 msgid "A handler receives each object that the server sends. `Ok(())` tells the server that the client has it."
-msgstr ""
+msgstr "Ein Handler bekommt jedes Objekt, das der Server sendet. `Ok(())` sagt dem Server, dass der Client es hat."
 
 #: docs/rust/operations/server/put.md
 msgid "A program that the server connects to uses the same handler with a [listener](1)."
-msgstr ""
+msgstr "Ein Programm, zu dem sich der Server verbindet, verwendet denselben Handler mit einem [Listener](1)."
 
 #: docs/rust/operations/server/put.md
 msgid "This keeps symmetric keys, refuses any other object, and takes out the key that the new one replaces. It answers only after the key is stored: if it answered before and then failed, the server would believe that the client has the key."
-msgstr ""
+msgstr "Dies behält symmetrische Schlüssel, lehnt jedes andere Objekt ab und entfernt den Schlüssel, den der neue ersetzt. Es antwortet erst, nachdem der Schlüssel gespeichert ist: Würde es vorher antworten und dann scheitern, glaubte der Server, dass der Client den Schlüssel hat."
 
 #: docs/rust/operations/server/put.md
 msgid "The server reads the *Result Reason* and the text of each `Refusal`. A store that writes to disk must also return a `Refusal` when the write fails."
-msgstr ""
+msgstr "Der Server liest den *Result Reason* und den Text jeder `Refusal`. Ein Speicher, der auf einen Datenträger schreibt, muss auch dann eine `Refusal` zurückgeben, wenn das Schreiben fehlschlägt."
 
 #: docs/rust/operations/server/put.md
 msgid "What the server sends"
-msgstr ""
+msgstr "Was der Server sendet"
 
 #: docs/rust/operations/server/put.md
 msgid "**Required.** *Unique Identifier* of the object."
-msgstr ""
+msgstr "**Erforderlich.** *Unique Identifier* des Objekts."
 
 #: docs/rust/operations/server/put.md
 msgid "**Required.** *Put Function*: whether the object is new or replaces another."
-msgstr ""
+msgstr "**Erforderlich.** *Put Function*: ob das Objekt neu ist oder ein anderes ersetzt."
 
 #: docs/rust/operations/server/put.md
 msgid "*Replaced Unique Identifier* of the object this one replaces. If the client does not have that object, this one is new to it."
-msgstr ""
+msgstr "*Replaced Unique Identifier* des Objekts, das dieses ersetzt. Hat der Client jenes Objekt nicht, ist dieses für ihn neu."
 
 #: docs/rust/operations/server/put.md
 msgid "*Attributes* the server sends with the object."
-msgstr ""
+msgstr "*Attributes*, die der Server mit dem Objekt sendet."
 
 #: docs/rust/operations/server/put.md
 msgid "What the client answers"
-msgstr ""
+msgstr "Was der Client antwortet"
 
 #: docs/rust/operations/server/put.md
 msgid "**Answering before storing it**: the server understands that the client has the object. Store it first."
-msgstr ""
+msgstr "**Antworten, bevor es gespeichert ist**: Der Server versteht, dass der Client das Objekt hat. Speichern Sie es zuerst."
 
 #: docs/rust/operations/server/put.md
 msgid "**Replacing one that is not there**: KMIP says to take it as new."
-msgstr ""
+msgstr "**Eines ersetzen, das nicht da ist**: KMIP sagt, dass es als neu zu behandeln ist."
 
 #: docs/rust/operations/server/put.md
 msgid "**It is key material from outside**: what arrives is trusted because of the certificate of who sends it. Never accept a server without one."
-msgstr ""
+msgstr "**Es ist Schlüsselmaterial von außen**: Was ankommt, gilt wegen des Zertifikats des Absenders als vertrauenswürdig. Nehmen Sie nie einen Server ohne Zertifikat an."
 
 #: docs/rust/operations/server/put.md
 msgid "[Notify](1), [Get](2), [Set Endpoint Role](3)."
-msgstr ""
+msgstr "[Notify](1), [Get](2), [Set Endpoint Role](3)."
 
 #: docs/rust/operations/server/notify.md
 msgid "Notify, sent by the server (Rust)"
-msgstr ""
+msgstr "Notify, vom Server gesendet (Rust)"
 
 #: docs/rust/operations/server/notify.md
 msgid "For a client that keeps a copy of what the server has: the notification has the identifier of the object, the attributes that changed, with their new values, and those that were deleted."
-msgstr ""
+msgstr "Für einen Client, der eine Kopie dessen behält, was der Server hat: Die Mitteilung enthält die Kennung des Objekts, die geänderten Attribute mit ihren neuen Werten und die, die gelöscht wurden."
 
 #: docs/rust/operations/server/notify.md
 msgid "This prints what changed in the objects of the server."
-msgstr ""
+msgstr "Dies gibt aus, was sich in den Objekten des Servers geändert hat."
 
 #: docs/rust/operations/server/notify.md
 msgid "A program that keeps copies of keys uses the notification to drop the copy. The next time that it needs the key, it reads it from the server again. The handler does not read it: while it runs, the connection belongs to the server."
-msgstr ""
+msgstr "Ein Programm, das Kopien von Schlüsseln behält, verwendet die Mitteilung, um die Kopie zu verwerfen. Wenn es den Schlüssel das nächste Mal braucht, liest es ihn wieder vom Server. Der Handler liest ihn nicht: Solange er läuft, gehört die Verbindung dem Server."
 
 #: docs/rust/operations/server/notify.md
 msgid "*Attributes* that changed, with their new values; the *Last Change Date* is among them."
-msgstr ""
+msgstr "*Attributes*, die sich geändert haben, mit ihren neuen Werten; das *Last Change Date* ist darunter."
 
 #: docs/rust/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted."
-msgstr ""
+msgstr "*Attribute Reference*, einmal für jedes Attribut, das gelöscht wurde."
 
 #: docs/rust/operations/server/notify.md
 msgid "**It does not bring the object**: if the key changed, read it with *Get*."
-msgstr ""
+msgstr "**Es bringt das Objekt nicht mit**: Hat sich der Schlüssel geändert, lesen Sie ihn mit *Get*."
 
 #: docs/rust/operations/server/notify.md
 msgid "**One may be lost** while the client is not listening: do not count on having seen them all."
-msgstr ""
+msgstr "**Eine kann verloren gehen**, während der Client nicht zuhört: Verlassen Sie sich nicht darauf, alle gesehen zu haben."
 
 #: docs/rust/operations/server/notify.md
 msgid "[Put](1), [Get Attributes](2), [Set Endpoint Role](3)."
-msgstr ""
+msgstr "[Put](1), [Get Attributes](2), [Set Endpoint Role](3)."
 
 #: docs/rust/operations/server/query.md
 msgid "Query, sent by the server (Rust)"
-msgstr ""
+msgstr "Query, vom Server gesendet (Rust)"
 
 #: docs/rust/operations/server/query.md
 msgid "The library answers by itself, with the operations it accepts from a server and the object types of the KMIP version. A program can change the answer, for example to say its name."
-msgstr ""
+msgstr "Die Bibliothek antwortet von sich aus, mit den Operationen, die sie von einem Server annimmt, und den Objekttypen der KMIP-Version. Ein Programm kann die Antwort ändern, zum Beispiel, um seinen Namen zu nennen."
 
 #: docs/rust/operations/server/query.md
 msgid "There is nothing to write: a handler that does not have `on_query` gives the default answer, the operations and the object types that the library accepts."
-msgstr ""
+msgstr "Es ist nichts zu schreiben: Ein Handler, der `on_query` nicht hat, gibt die Standardantwort, die Operationen und die Objekttypen, die die Bibliothek annimmt."
 
 #: docs/rust/operations/server/query.md
 msgid "This handler starts from the default answer, adds who the client is, and takes *Put* out of the operations, because this program only wants notifications. The server then knows it before it sends an object."
-msgstr ""
+msgstr "Dieser Handler geht von der Standardantwort aus, ergänzt, wer der Client ist, und nimmt *Put* aus den Operationen, weil dieses Programm nur Mitteilungen will. Der Server weiß es dann, bevor er ein Objekt sendet."
 
 #: docs/rust/operations/server/query.md
 msgid "**Saying more than is done**: the server will send what the answer lists."
-msgstr ""
+msgstr "**Mehr angeben, als getan wird**: Der Server wird senden, was die Antwort aufführt."
 
 #: docs/rust/operations/server/query.md
 msgid "[Put](1), [Notify](2), [Discover Versions](3)."
-msgstr ""
+msgstr "[Put](1), [Notify](2), [Discover Versions](3)."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Rust)"
-msgstr ""
+msgstr "Discover Versions, vom Server gesendet (Rust)"
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "The library answers by itself with 3.0, 2.1 and 2.0, or with those of the server's list that it has. There is nothing to write in the program."
-msgstr ""
+msgstr "Die Bibliothek antwortet von sich aus mit 3.0, 2.1 und 2.0 oder mit denen aus der Liste des Servers, die sie hat. Im Programm ist nichts zu schreiben."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "There is nothing to write. While the client serves, the library answers this operation and the handler does not see it."
-msgstr ""
+msgstr "Es ist nichts zu schreiben. Während der Client antwortet, beantwortet die Bibliothek diese Operation, und der Handler sieht sie nicht."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "A handler can learn in which version of KMIP the server writes each message: the library calls `on_message` before the requests of the message. Use it to write the version in a log, or to read vendor data that depends on it."
-msgstr ""
+msgstr "Ein Handler kann erfahren, in welcher KMIP-Version der Server jede Nachricht schreibt: Die Bibliothek ruft `on_message` vor den Anfragen der Nachricht auf. Verwenden Sie es, um die Version in ein Log zu schreiben oder um Herstellerdaten zu lesen, die davon abhängen."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "**No version in common**: the answer is an empty list, and the server has nothing to go on with."
-msgstr ""
+msgstr "**Keine gemeinsame Version**: Die Antwort ist eine leere Liste, und der Server hat nichts, womit er weitermachen könnte."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "[Query](1), [Put](2)."
-msgstr ""
+msgstr "[Query](1), [Put](2)."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Rust)"
-msgstr ""
+msgstr "Set Endpoint Role, vom Server gesendet (Rust)"
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "On a connection where the roles were exchanged, the server ends its turn with this operation. The library answers it, stops serving and tells the program, which can send requests again."
-msgstr ""
+msgstr "Auf einer Verbindung, auf der die Rollen getauscht wurden, beendet der Server mit dieser Operation seine Runde. Die Bibliothek beantwortet sie, hört auf, Anfragen zu beantworten, und teilt es dem Programm mit, das wieder Anfragen senden kann."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "`serve` returns when the server sends this operation. The same client then sends requests again, on the same connection."
-msgstr ""
+msgstr "`serve` kehrt zurück, wenn der Server diese Operation sendet. Derselbe Client sendet dann wieder Anfragen, auf derselben Verbindung."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "A program that must always be ready for the server handles both endings. If the server gave the role back, it serves again on the same connection. If the connection was closed or failed, it connects again after a pause."
-msgstr ""
+msgstr "Ein Programm, das immer für den Server bereit sein muss, behandelt beide Enden. Hat der Server die Rolle zurückgegeben, antwortet es auf derselben Verbindung weiter. Wurde die Verbindung geschlossen oder ist sie fehlgeschlagen, verbindet es sich nach einer Pause erneut."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "With `.timeout(None)`, a server that disappears without closing the connection is not noticed. Give a limit that is longer than the silences you expect, if that matters: `serve` then returns the error."
-msgstr ""
+msgstr "Mit `.timeout(None)` wird ein Server nicht bemerkt, der verschwindet, ohne die Verbindung zu schließen. Geben Sie ein Limit an, das länger ist als die erwarteten Pausen, wenn es darauf ankommt: `serve` gibt dann den Fehler zurück."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "**The server closes the connection instead**: the program is told that too, and it is another ending. Connect again."
-msgstr ""
+msgstr "**Der Server schließt stattdessen die Verbindung**: Auch das wird dem Programm mitgeteilt, und es ist ein anderes Ende. Verbinden Sie sich erneut."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "**On a connection the server opened** there is no role to give back: the client only answers there."
-msgstr ""
+msgstr "**Auf einer Verbindung, die der Server geöffnet hat**, gibt es keine Rolle zurückzugeben: Der Client antwortet dort nur."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "[Put](1), [Notify](2)."
-msgstr ""
+msgstr "[Put](1), [Notify](2)."
 
 #: docs/c/operations.md
 msgid "Part of the [C guide](1). KMIP 2.0, 2.1 and 3.0 have 66 operations between them, and each one is a function. A call fills a request, sends it, reads the response if the status is `KMIP_STATUS_OK`, and frees the response in every case:"
-msgstr ""
+msgstr "Teil der [C-Anleitung](1). KMIP 2.0, 2.1 und 3.0 haben zusammen 66 Operationen, und jede ist eine Funktion. Ein Aufruf füllt eine Anfrage, sendet sie, liest die Antwort, wenn der Status `KMIP_STATUS_OK` ist, und gibt die Antwort in jedem Fall frei:"
 
 #: docs/c/operations.md
 msgid "Each operation below has a page with a basic and an advanced example, its fields and what can go wrong. In the examples:"
-msgstr ""
+msgstr "Jede Operation unten hat eine Seite mit einem einfachen und einem fortgeschrittenen Beispiel, ihren Feldern und dem, was schiefgehen kann. In den Beispielen gilt:"
 
 #: docs/c/operations.md
 msgid "`client` is a connection that is open ([connecting](1))."
-msgstr ""
+msgstr "`client` ist eine offene Verbindung ([Verbinden](1))."
 
 #: docs/c/operations.md
 msgid "`error` is a `kmip_error *` that starts as `NULL`. After a failure, print it and free it as above: the examples do not repeat that part."
-msgstr ""
+msgstr "`error` ist ein `kmip_error *`, der als `NULL` beginnt. Geben Sie ihn nach einem Fehler wie oben aus und frei: Die Beispiele wiederholen diesen Teil nicht."
 
 #: docs/c/operations.md
 msgid "`key`, `private_key`, `public_key` and `id` are identifiers of objects that exist."
-msgstr ""
+msgstr "`key`, `private_key`, `public_key` und `id` sind Kennungen von Objekten, die existieren."
 
 #: docs/c/operations.md
 msgid "A function that returns a `kmip_status` gives its caller the status and, if a call of the library failed, its error ([errors](1)). When the example itself finds the problem, `error` stays `NULL`, and `kmip_error_message(NULL)` is `NULL`: print `kmip_status_name(status)` then."
-msgstr ""
+msgstr "Eine Funktion, die einen `kmip_status` zurückgibt, gibt ihrem Aufrufer den Status und, wenn ein Aufruf der Bibliothek fehlschlug, dessen Fehler ([Fehler](1)). Findet das Beispiel selbst das Problem, bleibt `error` `NULL`, und `kmip_error_message(NULL)` ist `NULL`: Geben Sie dann `kmip_status_name(status)` aus."
 
 #: docs/c/operations.md
 msgid "The header has the same set of names for each operation. For *Create Key Pair*:"
-msgstr ""
+msgstr "Der Header hat für jede Operation dieselbe Gruppe von Namen. Für *Create Key Pair*:"
 
 #: docs/c/operations.md
 msgid "The request, and how it starts"
-msgstr ""
+msgstr "Die Anfrage und wie sie beginnt"
 
 #: docs/c/operations.md
 msgid "Send it and wait"
-msgstr ""
+msgstr "Senden und warten"
 
 #: docs/c/operations.md
 msgid "Add it to a batch, and read its result"
-msgstr ""
+msgstr "Einem Batch hinzufügen und das Ergebnis lesen"
 
 #: docs/c/operations.md
 msgid "`kmip_batch_add_create_key_pair`, `kmip_batch_get_create_key_pair` ([batches](1))"
-msgstr ""
+msgstr "`kmip_batch_add_create_key_pair`, `kmip_batch_get_create_key_pair` ([batches](1))"
 
 #: docs/c/operations.md
 msgid "Send it without waiting"
-msgstr ""
+msgstr "Senden, ohne zu warten"
 
 #: docs/c/operations.md
 msgid "`kmip_async_create_key_pair` ([the asynchronous pool](1))"
-msgstr ""
+msgstr "`kmip_async_create_key_pair` ([der asynchrone Pool](1))"
 
 #: docs/c/operations.md
 msgid "Its number, for `kmip_send` and the like"
-msgstr ""
+msgstr "Ihre Nummer, für `kmip_send` und Ähnliches"
 
 #: docs/c/operations.md
 msgid "The name is the specification's in lower case, with `_` for a space or a hyphen: *Re-key Key Pair* is `kmip_re_key_key_pair`. One is irregular: *PKCS#11* is `kmip_pkcs11` (and `KMIP_PKCS11_REQUEST_INIT`), while its number is `KMIP_OPERATION_PKCS_11`."
-msgstr ""
+msgstr "Der Name ist der der Spezifikation in Kleinbuchstaben, mit `_` für ein Leerzeichen oder einen Bindestrich: *Re-key Key Pair* ist `kmip_re_key_key_pair`. Einer ist unregelmäßig: *PKCS#11* ist `kmip_pkcs11` (und `KMIP_PKCS11_REQUEST_INIT`), während seine Nummer `KMIP_OPERATION_PKCS_11` ist."
 
 #: docs/c/operations.md
 msgid "The fields of each request and response, with what each means, are in [`kmipkit_operations.h`](1); how each kind of field is written is in [how KMIP looks in C](2)."
-msgstr ""
+msgstr "Die Felder jeder Anfrage und Antwort, mit der Bedeutung jedes einzelnen, stehen in [`kmipkit_operations.h`](1); wie jede Art von Feld geschrieben wird, steht unter [Wie KMIP in C aussieht](2)."
 
 #: docs/c/operations.md
 msgid "An operation the connection's KMIP version does not have is refused before anything is sent (`KMIP_STATUS_INVALID_REQUEST`; [versioning.md](1)). An operation the server does not have is refused by the server (`KMIP_STATUS_SERVER`, with the *Result Reason* *Operation Not Supported*)."
-msgstr ""
+msgstr "Eine Operation, die die KMIP-Version der Verbindung nicht hat, wird abgelehnt, bevor etwas gesendet wird (`KMIP_STATUS_INVALID_REQUEST`; [versioning.md](1)). Eine Operation, die der Server nicht hat, lehnt der Server ab (`KMIP_STATUS_SERVER`, mit dem *Result Reason* *Operation Not Supported*)."
 
 #: docs/c/operations.md
 msgid "Three operations have a function that fills their request for the usual case: *Create* (`kmip_create_request_set_aes_key`, `kmip_create_request_set_symmetric_key`), *Create Key Pair* (`kmip_create_key_pair_request_set_algorithm`) and *Register* (`kmip_register_request_set_object`). For the others, fill the fields of the request ([shortcuts](1))."
-msgstr ""
+msgstr "Drei Operationen haben eine Funktion, die ihre Anfrage für den üblichen Fall füllt: *Create* (`kmip_create_request_set_aes_key`, `kmip_create_request_set_symmetric_key`), *Create Key Pair* (`kmip_create_key_pair_request_set_algorithm`) und *Register* (`kmip_register_request_set_object`). Füllen Sie bei den anderen die Felder der Anfrage ([Kurzformen](1))."
 
 #: docs/c/operations.md
 msgid "A client receives *Put* and *Notify*, and does not send them. `kmip_put` and `kmip_notify` exist because the structures do: the library's own tests use them to play the server's part."
-msgstr ""
+msgstr "Ein Client empfängt *Put* und *Notify* und sendet sie nicht. `kmip_put` und `kmip_notify` gibt es, weil es die Strukturen gibt: Die Tests der Bibliothek spielen damit die Seite des Servers."
 
 #: docs/c/operations.md
 msgid "This page is complete by construction: `cargo test -p kmipkit-ffi` fails if a `kmip_<operation>` function of the header is missing from the guide."
-msgstr ""
+msgstr "Diese Seite ist durch ihren Aufbau vollständig: `cargo test -p kmipkit-ffi` schlägt fehl, wenn eine Funktion `kmip_<operation>` des Headers in der Anleitung fehlt."
 
 #: docs/c/operations.md
 msgid "Not operations"
-msgstr ""
+msgstr "Keine Operationen"
 
 #: docs/c/operations.md
 msgid "`kmip_batch_new` ([batches](1))"
@@ -3827,43 +3827,43 @@ msgstr "`kmip_batch_new` ([Batches](1))"
 
 #: docs/c/operations.md
 msgid "`kmip_retire`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`kmip_retire`: *Get Attributes*, *Revoke*, falls Active (*Deactivate* in KMIP 3.0, es sei denn, der Grund ist eine Kompromittierung), *Destroy*, jedes in einer eigenen Nachricht ([Kurzformen](1))"
 
 #: docs/c/operations.md
 msgid "A request with an *Asynchronous Indicator*, or with fields of a vendor"
-msgstr ""
+msgstr "Eine Anfrage mit einem *Asynchronous Indicator* oder mit Feldern eines Herstellers"
 
 #: docs/c/operations.md
 msgid "`kmip_send_with` and a `kmip_call` ([more than the fields of a request](1))"
-msgstr ""
+msgstr "`kmip_send_with` und ein `kmip_call` ([mehr als die Felder einer Anfrage](1))"
 
 #: docs/c/operations.md
 msgid "The answer of *Poll*, read as the response of the operation polled"
-msgstr ""
+msgstr "Die Antwort von *Poll*, gelesen als Antwort der Operation, nach der gefragt wird"
 
 #: docs/c/operations.md
 msgid "`kmip_<operation>_from_poll` ([poll](1))"
-msgstr ""
+msgstr "`kmip_<operation>_from_poll` ([poll](1))"
 
 #: docs/c/operations.md
 msgid "The response as the server wrote it, unread"
-msgstr ""
+msgstr "Die Antwort, wie der Server sie geschrieben hat, ungelesen"
 
 #: docs/c/operations.md
 msgid "`kmip_send_raw`, or `kmip_async_send_raw` through an asynchronous pool ([diagnostics](1))"
-msgstr ""
+msgstr "`kmip_send_raw`, oder `kmip_async_send_raw` über einen asynchronen Pool ([Diagnose](1))"
 
 #: docs/c/operations.md
 msgid "An operation of a vendor, which has no structure in the header"
-msgstr ""
+msgstr "Eine Operation eines Herstellers, die im Header keine Struktur hat"
 
 #: docs/c/operations.md
 msgid "`kmip_send_operation`, `kmip_batch_add_operation`, or `kmip_async_send_operation` through an asynchronous pool ([vendors](1)). What a vendor adds *to* a standard operation is sent with `kmip_call.extensions`"
-msgstr ""
+msgstr "`kmip_send_operation`, `kmip_batch_add_operation` oder, über einen asynchronen Pool, `kmip_async_send_operation` ([Hersteller](1)). Was ein Hersteller einer Standardoperation *hinzufügt*, wird mit `kmip_call.extensions` gesendet"
 
 #: docs/c/operations.md
 msgid "More on each group"
-msgstr ""
+msgstr "Mehr zu jeder Gruppe"
 
 #: docs/c/operations/create.md
 msgid "Create (C)"
@@ -3871,31 +3871,31 @@ msgstr "Create (C)"
 
 #: docs/c/operations/create.md
 msgid "Part of the [C guide](1): [every operation](2)."
-msgstr ""
+msgstr "Teil der [C-Anleitung](1): [alle Operationen](2)."
 
 #: docs/c/operations/create.md
 msgid "An AES-256 key with a name, to encrypt and decrypt. `kmip_create_request_set_aes_key` fills the type, the algorithm and the length; the program adds the rest."
-msgstr ""
+msgstr "Ein AES-256-Schlüssel mit einem Namen, zum Verschlüsseln und Entschlüsseln. `kmip_create_request_set_aes_key` füllt den Typ, den Algorithmus und die Länge; das Programm fügt den Rest hinzu."
 
 #: docs/c/operations/create.md
 msgid "The text of the identifier belongs to the response: copy it before `kmip_response_free` to keep it."
-msgstr ""
+msgstr "Der Text der Kennung gehört der Antwort: Kopieren Sie ihn vor `kmip_response_free`, um ihn zu behalten."
 
 #: docs/c/operations/create.md
 msgid "A key that can be used at once and that the server never gives in clear. Use it when the program only works with the server's *Encrypt* and *Decrypt*. Here every attribute is written by hand."
-msgstr ""
+msgstr "Ein Schlüssel, der sofort verwendet werden kann und den der Server nie im Klartext herausgibt. Verwenden Sie ihn, wenn das Programm nur mit *Encrypt* und *Decrypt* des Servers arbeitet. Hier ist jedes Attribut von Hand geschrieben."
 
 #: docs/c/operations/create.md
 msgid "To let the key out wrapped, but never in clear, leave *Extractable* out or set it to true."
-msgstr ""
+msgstr "Damit der Schlüssel verpackt, aber nie im Klartext herauskommt, lassen Sie *Extractable* weg oder setzen es auf true."
 
 #: docs/c/operations/create.md
 msgid "**Required.** *Object Type*: what to create. Values of `ObjectType`."
-msgstr ""
+msgstr "**Erforderlich.** *Object Type*: was erzeugt werden soll. Werte von `ObjectType`."
 
 #: docs/c/operations/create.md
 msgid "*Object Type* of the object created. Values of `ObjectType`."
-msgstr ""
+msgstr "*Object Type* des erzeugten Objekts. Werte von `ObjectType`."
 
 #: docs/c/operations/create-key-pair.md
 msgid "Create Key Pair (C)"
@@ -3903,11 +3903,11 @@ msgstr "Create Key Pair (C)"
 
 #: docs/c/operations/create-key-pair.md
 msgid "An RSA-3072 pair: the private key signs and the public key verifies. What both keys share goes in the common attributes, and the usage of each one in its own."
-msgstr ""
+msgstr "Ein RSA-3072-Paar: Der private Schlüssel signiert, der öffentliche verifiziert. Was beide Schlüssel gemeinsam haben, steht in den gemeinsamen Attributen, und die Verwendung jedes einzelnen in seinen eigenen."
 
 #: docs/c/operations/create-key-pair.md
 msgid "An elliptic curve pair on P-256, with a name for each key so that other programs can find them with *Locate*. The curve goes in the *Cryptographic Domain Parameters*."
-msgstr ""
+msgstr "Ein Paar auf der elliptischen Kurve P-256, mit einem Namen für jeden Schlüssel, damit andere Programme sie mit *Locate* finden können. Die Kurve steht in den *Cryptographic Domain Parameters*."
 
 #: docs/c/operations/register.md
 msgid "Register (C)"
@@ -3915,23 +3915,23 @@ msgstr "Register (C)"
 
 #: docs/c/operations/register.md
 msgid "Stores a 32-byte AES key that the program already has, with its name and its usage."
-msgstr ""
+msgstr "Speichert einen AES-Schlüssel von 32 Bytes, den das Programm schon hat, mit seinem Namen und seiner Verwendung."
 
 #: docs/c/operations/register.md
 msgid "Stores an X.509 certificate read from a file in DER, for example one that another authority issued. A certificate has no key block: its bytes are the whole object."
-msgstr ""
+msgstr "Speichert ein X.509-Zertifikat, das aus einer DER-Datei gelesen wird, zum Beispiel eines, das eine andere Zertifizierungsstelle ausgestellt hat. Ein Zertifikat hat keinen Schlüsselblock: Seine Bytes sind das ganze Objekt."
 
 #: docs/c/operations/register.md
 msgid "A private key in PKCS#8 is registered in the same way, with `kmip_item_private_key` around a `kmip_item_key_block` of the format `KMIP_KEY_FORMAT_TYPE_PKCS_8`."
-msgstr ""
+msgstr "Ein privater Schlüssel in PKCS#8 wird auf dieselbe Weise registriert, mit `kmip_item_private_key` um einen `kmip_item_key_block` im Format `KMIP_KEY_FORMAT_TYPE_PKCS_8`."
 
 #: docs/c/operations/register.md
 msgid "**Required.** *Object Type* of the object. Values of `ObjectType`."
-msgstr ""
+msgstr "**Erforderlich.** *Object Type* des Objekts. Werte von `ObjectType`."
 
 #: docs/c/operations/register.md
 msgid "**Required.** The object. An item whose tag is the type of the object."
-msgstr ""
+msgstr "**Erforderlich.** Das Objekt. Ein Item, dessen Tag der Typ des Objekts ist."
 
 #: docs/c/operations/import.md
 msgid "Import (C)"
@@ -3939,23 +3939,23 @@ msgstr "Import (C)"
 
 #: docs/c/operations/import.md
 msgid "Copies an object from one server to another, under the same identifier. *Export* reads it with its attributes, and *Import* stores all of it."
-msgstr ""
+msgstr "Kopiert ein Objekt von einem Server auf einen anderen, unter derselben Kennung. *Export* liest es mit seinen Attributen, und *Import* speichert alles davon."
 
 #: docs/c/operations/import.md
 msgid "If the second server refuses an attribute, for example a *Link* to an object it does not have, send a list with only those it takes."
-msgstr ""
+msgstr "Lehnt der zweite Server ein Attribut ab, zum Beispiel einen *Link* auf ein Objekt, das er nicht hat, senden Sie eine Liste nur mit denen, die er annimmt."
 
 #: docs/c/operations/import.md
 msgid "Stores an object again when the server may already have it, for example when a copy is repeated. The first request does not replace anything. Only if the server says that the object exists, and the caller allows it, is it replaced."
-msgstr ""
+msgstr "Speichert ein Objekt noch einmal, wenn der Server es schon haben kann, zum Beispiel, wenn eine Kopie wiederholt wird. Die erste Anfrage ersetzt nichts. Nur wenn der Server sagt, dass das Objekt existiert, und der Aufrufer es erlaubt, wird es ersetzt."
 
 #: docs/c/operations/import.md
 msgid "Replacing is final: the object that was there, with its key, is gone."
-msgstr ""
+msgstr "Das Ersetzen ist endgültig: Das Objekt, das dort war, ist weg, mitsamt seinem Schlüssel."
 
 #: docs/c/operations/import.md
 msgid "*Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first. Values of `KeyWrapType`; 0 if absent."
-msgstr ""
+msgstr "*Key Wrap Type*: wenn der Schlüssel verpackt ist, ob der Server ihn speichert, wie er ist, oder ihn vorher auspackt. Werte von `KeyWrapType`; 0, wenn es fehlt."
 
 #: docs/c/operations/derive-key.md
 msgid "Derive Key (C)"
@@ -3963,31 +3963,31 @@ msgstr "Derive Key (C)"
 
 #: docs/c/operations/derive-key.md
 msgid "An AES-256 key from a password, with PBKDF2. The password is already in the server as a *Secret Data* that is Active and has the usage *Derive Key*; `id` is its identifier."
-msgstr ""
+msgstr "Ein AES-256-Schlüssel aus einem Passwort, mit PBKDF2. Das Passwort ist schon als *Secret Data* auf dem Server, das Active ist und die Verwendung *Derive Key* hat; `id` ist seine Kennung."
 
 #: docs/c/operations/derive-key.md
 msgid "[RNG Retrieve](1) gives the salt, and [Register](2) stores the password: its object is `kmip_item_secret_data(KMIP_SECRET_DATA_TYPE_PASSWORD, block)`."
-msgstr ""
+msgstr "[RNG Retrieve](1) liefert das Salt, und [Register](2) speichert das Passwort: Sein Objekt ist `kmip_item_secret_data(KMIP_SECRET_DATA_TYPE_PASSWORD, block)`."
 
 #: docs/c/operations/derive-key.md
 msgid "One key for each customer from a single master key, with HKDF. The customer's name goes in the *Derivation Data*, so each customer has a different key, and only the master key has to be backed up."
-msgstr ""
+msgstr "Ein Schlüssel für jeden Kunden aus einem einzigen Hauptschlüssel, mit HKDF. Der Name des Kunden steht in *Derivation Data*, jeder Kunde hat also einen anderen Schlüssel, und nur vom Hauptschlüssel muss es ein Backup geben."
 
 #: docs/c/operations/derive-key.md
 msgid "A derived key that is lost is derived again from the same master key and the same customer name."
-msgstr ""
+msgstr "Ein abgeleiteter Schlüssel, der verloren geht, wird aus demselben Hauptschlüssel und demselben Kundennamen erneut abgeleitet."
 
 #: docs/c/operations/derive-key.md
 msgid "**Required.** *Object Type* to create: a symmetric key or secret data. Values of `ObjectType`."
-msgstr ""
+msgstr "**Erforderlich.** *Object Type*, der erzeugt werden soll: ein symmetrischer Schlüssel oder geheime Daten. Werte von `ObjectType`."
 
 #: docs/c/operations/derive-key.md
 msgid "**Required.** *Derivation Method*. Values of `DerivationMethod`."
-msgstr ""
+msgstr "**Erforderlich.** *Derivation Method*. Werte von `DerivationMethod`."
 
 #: docs/c/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `KMIP_TAG_DERIVATION_PARAMETERS`."
-msgstr ""
+msgstr "**Erforderlich.** *Derivation Parameters*. Ein Item mit dem Tag `KMIP_TAG_DERIVATION_PARAMETERS`."
 
 #: docs/c/operations/create-split-key.md
 msgid "Create Split Key (C)"
@@ -3995,23 +3995,23 @@ msgstr "Create Split Key (C)"
 
 #: docs/c/operations/create-split-key.md
 msgid "A new AES-256 key in 3 parts with XOR: all three are needed to rebuild it."
-msgstr ""
+msgstr "Ein neuer AES-256-Schlüssel in 3 Teilen mit XOR: Alle drei werden gebraucht, um ihn wiederherzustellen."
 
 #: docs/c/operations/create-split-key.md
 msgid "Splits a key the server already has, so that any 2 of 3 people can rebuild it. A lost part is then not a lost key. The *Contact Information* of each part says who holds it."
-msgstr ""
+msgstr "Teilt einen Schlüssel, den der Server schon hat, sodass 2 beliebige von 3 Personen ihn wiederherstellen können. Ein verlorener Teil ist dann kein verlorener Schlüssel. Die *Contact Information* jedes Teils sagt, wer ihn hat."
 
 #: docs/c/operations/create-split-key.md
 msgid "The whole key is still in the server. If nobody should be able to use it alone, destroy it once the parts are safe ([Destroy](1))."
-msgstr ""
+msgstr "Der ganze Schlüssel ist noch auf dem Server. Wenn niemand ihn allein verwenden können soll, vernichten Sie ihn, sobald die Teile sicher verwahrt sind ([Destroy](1))."
 
 #: docs/c/operations/create-split-key.md
 msgid "**Required.** *Object Type* to create: a split key. Values of `ObjectType`."
-msgstr ""
+msgstr "**Erforderlich.** *Object Type*, der erzeugt werden soll: ein geteilter Schlüssel. Werte von `ObjectType`."
 
 #: docs/c/operations/create-split-key.md
 msgid "**Required.** *Split Key Method*. Values of `SplitKeyMethod`."
-msgstr ""
+msgstr "**Erforderlich.** *Split Key Method*. Werte von `SplitKeyMethod`."
 
 #: docs/c/operations/join-split-key.md
 msgid "Join Split Key (C)"
@@ -4019,19 +4019,19 @@ msgstr "Join Split Key (C)"
 
 #: docs/c/operations/join-split-key.md
 msgid "Rebuilds an AES key from its three parts."
-msgstr ""
+msgstr "Stellt einen AES-Schlüssel aus seinen drei Teilen wieder her."
 
 #: docs/c/operations/join-split-key.md
 msgid "Rebuilds a password, a *Secret Data*, from the parts that are at hand, gives it a name, and takes the parts out of use. Do this when the secret is needed whole again for good. If the parts go back to the people who hold them, leave the loop out."
-msgstr ""
+msgstr "Stellt ein Passwort, ein *Secret Data*, aus den Teilen wieder her, die zur Hand sind, gibt ihm einen Namen und nimmt die Teile außer Betrieb. Tun Sie das, wenn das Geheimnis auf Dauer wieder als Ganzes gebraucht wird. Gehen die Teile an die Personen zurück, die sie haben, lassen Sie die Schleife weg."
 
 #: docs/c/operations/join-split-key.md
 msgid "**Required.** *Object Type* to create from the parts. Values of `ObjectType`."
-msgstr ""
+msgstr "**Erforderlich.** *Object Type*, der aus den Teilen erzeugt werden soll. Werte von `ObjectType`."
 
 #: docs/c/operations/join-split-key.md
 msgid "*Secret Data Type*, when the parts form secret data. Values of `SecretDataType`; 0 if absent."
-msgstr ""
+msgstr "*Secret Data Type*, wenn die Teile geheime Daten ergeben. Werte von `SecretDataType`; 0, wenn er fehlt."
 
 #: docs/c/operations/get.md
 msgid "Get (C)"
@@ -4039,43 +4039,43 @@ msgstr "Get (C)"
 
 #: docs/c/operations/get.md
 msgid "Reads a symmetric key and takes its bytes out of the object."
-msgstr ""
+msgstr "Liest einen symmetrischen Schlüssel und nimmt seine Bytes aus dem Objekt."
 
 #: docs/c/operations/get.md
 msgid "Reads a key wrapped with another key of the server (AES Key Wrap). Use it to hand a key to a device that has the wrapping key: the key is never in clear in the network or in this program."
-msgstr ""
+msgstr "Liest einen Schlüssel, verpackt mit einem anderen Schlüssel des Servers (AES Key Wrap). Verwenden Sie es, um einem Gerät, das den Wrapping-Schlüssel hat, einen Schlüssel zu übergeben: Der Schlüssel ist weder im Netz noch in diesem Programm jemals im Klartext."
 
 #: docs/c/operations/get.md
 msgid "An AES-256 key gives 40 bytes: the 32 of the key and 8 that AES Key Wrap adds. The wrapping key has to be Active and have the usage *Wrap Key*."
-msgstr ""
+msgstr "Ein AES-256-Schlüssel ergibt 40 Bytes: die 32 des Schlüssels und 8, die AES Key Wrap hinzufügt. Der Wrapping-Schlüssel muss Active sein und die Verwendung *Wrap Key* haben."
 
 #: docs/c/operations/get.md
 msgid "*Unique Identifier* of the object to return. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, das zurückgegeben werden soll. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/get.md
 msgid "*Key Format Type*: the format to return the key in. Values of `KeyFormatType`; 0 if absent."
-msgstr ""
+msgstr "*Key Format Type*: das Format, in dem der Schlüssel zurückgegeben werden soll. Werte von `KeyFormatType`; 0, wenn er fehlt."
 
 #: docs/c/operations/get.md
 msgid "*Key Wrap Type*: whether to return a wrapped key as it was registered or unwrapped. Values of `KeyWrapType`; 0 if absent."
-msgstr ""
+msgstr "*Key Wrap Type*: ob ein verpackter Schlüssel so zurückgegeben wird, wie er registriert wurde, oder ausgepackt. Werte von `KeyWrapType`; 0, wenn er fehlt."
 
 #: docs/c/operations/get.md
 msgid "*Key Compression Type*, for elliptic curve public keys. Values of `KeyCompressionType`; 0 if absent."
-msgstr ""
+msgstr "*Key Compression Type*, für öffentliche Schlüssel auf elliptischen Kurven. Werte von `KeyCompressionType`; 0, wenn er fehlt."
 
 #: docs/c/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `KMIP_TAG_KEY_WRAPPING_SPECIFICATION`."
-msgstr ""
+msgstr "*Key Wrapping Specification*: den Schlüssel verpacken, bevor er zurückgegeben wird. Ein Item mit dem Tag `KMIP_TAG_KEY_WRAPPING_SPECIFICATION`."
 
 #: docs/c/operations/get.md
 msgid "*Object Type* of the object. Values of `ObjectType`."
-msgstr ""
+msgstr "*Object Type* des Objekts. Werte von `ObjectType`."
 
 #: docs/c/operations/get.md
 msgid "The object. An item whose tag is the type of the object."
-msgstr ""
+msgstr "Das Objekt. Ein Item, dessen Tag der Typ des Objekts ist."
 
 #: docs/c/operations/export.md
 msgid "Export (C)"
@@ -4083,19 +4083,19 @@ msgstr "Export (C)"
 
 #: docs/c/operations/export.md
 msgid "Reads an object with all its attributes, and prints its state and how many attributes there are."
-msgstr ""
+msgstr "Liest ein Objekt mit allen seinen Attributen und gibt seinen Zustand aus und wie viele Attribute es sind."
 
 #: docs/c/operations/export.md
 msgid "Reads a key wrapped, with its attributes, and stores it in another server that has the wrapping key. Use it to move keys between servers when nothing in between may see them."
-msgstr ""
+msgstr "Liest einen Schlüssel verpackt, mit seinen Attributen, und speichert ihn auf einem anderen Server, der den Wrapping-Schlüssel hat. Verwenden Sie es, um Schlüssel zwischen Servern zu übertragen, wenn nichts dazwischen sie sehen darf."
 
 #: docs/c/operations/export.md
 msgid "The wrapped key says which key wrapped it by its identifier in the first server, so the second one must have the wrapping key under the same identifier. *Import* keeps it ([Import](1))."
-msgstr ""
+msgstr "Der verpackte Schlüssel nennt den, der ihn verpackt hat, mit dessen Kennung auf dem ersten Server, der zweite muss den Wrapping-Schlüssel also unter derselben Kennung haben. *Import* behält sie ([Import](1))."
 
 #: docs/c/operations/export.md
 msgid "*Unique Identifier* of the object to export. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, das exportiert werden soll. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/locate.md
 msgid "Locate (C)"
@@ -4103,23 +4103,23 @@ msgstr "Locate (C)"
 
 #: docs/c/operations/locate.md
 msgid "Finds objects by name. No object found is not an error: the list is empty."
-msgstr ""
+msgstr "Findet Objekte über den Namen. Kein gefundenes Objekt ist kein Fehler: Die Liste ist leer."
 
 #: docs/c/operations/locate.md
 msgid "**Always look at `built`.** `kmip_attributes_add_*` returns `false`, and adds nothing, if it cannot use what it is given: a text that is null or not UTF-8, a null item. A *Locate* sent without that attribute finds more objects, and one without any attribute finds every object."
-msgstr ""
+msgstr "**Sehen Sie sich `built` immer an.** `kmip_attributes_add_*` gibt `false` zurück und fügt nichts hinzu, wenn es das Übergebene nicht verwenden kann: einen Text, der null oder kein UTF-8 ist, ein Item, das null ist. Ein *Locate*, das ohne dieses Attribut gesendet wird, findet mehr Objekte, und eines ohne jedes Attribut findet jedes Objekt."
 
 #: docs/c/operations/locate.md
 msgid "Lists the Active AES keys made between two dates, a hundred at a time. Use pages when there may be more objects than the server returns at once."
-msgstr ""
+msgstr "Listet die AES-Schlüssel auf, die Active sind und zwischen zwei Daten erzeugt wurden, hundert auf einmal. Verwenden Sie Seiten, wenn es mehr Objekte geben kann, als der Server auf einmal zurückgibt."
 
 #: docs/c/operations/locate.md
 msgid "A key made while the loop runs moves the others one place, because the newest comes first: one of them may then appear twice."
-msgstr ""
+msgstr "Ein Schlüssel, der während der Schleife erzeugt wird, verschiebt die anderen um einen Platz, weil der neueste zuerst kommt: Einer von ihnen kann dann zweimal erscheinen."
 
 #: docs/c/operations/locate.md
 msgid "*Object Group Member*: which members of an object group to return. KMIP 2.x. Values of `ObjectGroupMember`; 0 if absent."
-msgstr ""
+msgstr "*Object Group Member*: welche Mitglieder einer Objektgruppe zurückgegeben werden sollen. KMIP 2.x. Werte von `ObjectGroupMember`; 0, wenn es fehlt."
 
 #: docs/c/operations/check.md
 msgid "Check (C)"
@@ -4127,19 +4127,19 @@ msgstr "Check (C)"
 
 #: docs/c/operations/check.md
 msgid "Asks whether a key may be used to encrypt. A denial can be a success that returns the usage that is not allowed, or a refusal of the server."
-msgstr ""
+msgstr "Fragt, ob ein Schlüssel zum Verschlüsseln verwendet werden darf. Eine Verweigerung kann ein Erfolg sein, der die nicht erlaubte Verwendung zurückgibt, oder eine Ablehnung des Servers."
 
 #: docs/c/operations/check.md
 msgid "Finds a key by name, checks it and reads it, in one message. Each request works on the object of the one before it, the *ID Placeholder*, and the batch stops at the first failure: if the server refuses the *Check*, the key never reaches the program. Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse a *Check* of a use the key does not have. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read (KMIP 2.1 §6.1.7): the function looks at the answer to the *Check* and does not read the key."
-msgstr ""
+msgstr "Findet einen Schlüssel über den Namen, prüft ihn und liest ihn, in einer Nachricht. Jede Anfrage arbeitet mit dem Objekt der vorigen, dem *ID Placeholder*, und der Batch hält beim ersten Fehler an: Lehnt der Server das *Check* ab, erreicht der Schlüssel das Programm nie. Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 und PQCToday KMIP 0.17.0 lehnen ein *Check* einer Verwendung ab, die der Schlüssel nicht hat. KMIP kennt für eine verweigerte Verwendung noch eine andere Antwort, einen Erfolg mit den verweigerten Werten und ohne Kennung, nach dem das *Get* kein Objekt zu lesen hat (KMIP 2.1 §6.1.7): Die Funktion sieht sich die Antwort auf das *Check* an und liest den Schlüssel nicht."
 
 #: docs/c/operations/check.md
 msgid "It works only if one object has that name: with none or with several, the *ID Placeholder* is empty and *Check* is refused."
-msgstr ""
+msgstr "Es funktioniert nur, wenn genau ein Objekt diesen Namen hat: Bei keinem oder mehreren ist der *ID Placeholder* leer, und *Check* wird abgelehnt."
 
 #: docs/c/operations/check.md
 msgid "*Unique Identifier* of the object to check. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, das geprüft werden soll. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/activate.md
 msgid "Activate (C)"
@@ -4147,19 +4147,19 @@ msgstr "Activate (C)"
 
 #: docs/c/operations/activate.md
 msgid "Makes a new key Active, so that it can be used."
-msgstr ""
+msgstr "Macht einen neuen Schlüssel Active, damit er verwendet werden kann."
 
 #: docs/c/operations/activate.md
 msgid "Makes a key and activates it in one message. It saves a round trip, and the program does not have to know the identifier between the two requests: *Activate* works on the *ID Placeholder*, the object that *Create* made."
-msgstr ""
+msgstr "Erzeugt einen Schlüssel und aktiviert ihn in einer Nachricht. Das spart einen Roundtrip, und das Programm muss die Kennung zwischen den beiden Anfragen nicht kennen: *Activate* arbeitet mit dem *ID Placeholder*, dem Objekt, das *Create* erzeugt hat."
 
 #: docs/c/operations/activate.md
 msgid "An *Activation Date* in the attributes does the same with one request ([Create](1)). Use the batch when the server does not take that date."
-msgstr ""
+msgstr "Ein *Activation Date* in den Attributen tut dasselbe mit einer Anfrage ([Create](1)). Verwenden Sie den Batch, wenn der Server dieses Datum nicht annimmt."
 
 #: docs/c/operations/activate.md
 msgid "*Unique Identifier* of the object to activate. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, das aktiviert werden soll. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/revoke.md
 msgid "Revoke (C)"
@@ -4167,23 +4167,23 @@ msgstr "Revoke (C)"
 
 #: docs/c/operations/revoke.md
 msgid "Ends the use of a key that is no longer needed, and says why. In KMIP 2.0 and 2.1 the key becomes Deactivated."
-msgstr ""
+msgstr "Beendet die Verwendung eines Schlüssels, der nicht mehr gebraucht wird, und sagt, warum. In KMIP 2.0 und 2.1 wird der Schlüssel Deactivated."
 
 #: docs/c/operations/revoke.md
 msgid "In KMIP 3.0 use [Deactivate](1) for this: there, *Revoke* makes the key Compromised whatever the reason."
-msgstr ""
+msgstr "Verwenden Sie dafür in KMIP 3.0 [Deactivate](1): Dort macht *Revoke* den Schlüssel Compromised, was auch immer der Grund ist."
 
 #: docs/c/operations/revoke.md
 msgid "Marks a key as compromised, with the date since when it may have been known to others. Everything the key protected after that date is in doubt, so the date is worth giving. The *State* is read after, to be sure."
-msgstr ""
+msgstr "Markiert einen Schlüssel als kompromittiert, mit dem Datum, seit dem er anderen bekannt gewesen sein kann. Alles, was der Schlüssel nach diesem Datum geschützt hat, ist zweifelhaft, es lohnt sich also, das Datum anzugeben. Danach wird zur Sicherheit der *State* gelesen."
 
 #: docs/c/operations/revoke.md
 msgid "*Unique Identifier* of the object to revoke. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, das widerrufen werden soll. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `KMIP_TAG_REVOCATION_REASON`."
-msgstr ""
+msgstr "*Revocation Reason*. In KMIP 2.x erforderlich. Ein Item mit dem Tag `KMIP_TAG_REVOCATION_REASON`."
 
 #: docs/c/operations/deactivate.md
 msgid "Deactivate (C)"
@@ -4191,15 +4191,15 @@ msgstr "Deactivate (C)"
 
 #: docs/c/operations/deactivate.md
 msgid "Ends the use of a key that is no longer needed. Without a reason, the server takes it as *Unspecified*."
-msgstr ""
+msgstr "Beendet die Verwendung eines Schlüssels, der nicht mehr gebraucht wird. Ohne einen Grund nimmt der Server *Unspecified* an."
 
 #: docs/c/operations/deactivate.md
 msgid "Deactivates a key and leaves the reason in the server, for whoever looks at the key later. Then it reads the *State* to check that it changed."
-msgstr ""
+msgstr "Deaktiviert einen Schlüssel und hinterlässt den Grund auf dem Server, für alle, die sich den Schlüssel später ansehen. Dann liest es den *State*, um zu prüfen, dass er sich geändert hat."
 
 #: docs/c/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `KMIP_TAG_DEACTIVATION_REASON`."
-msgstr ""
+msgstr "*Deactivation Reason*. Ein Item mit dem Tag `KMIP_TAG_DEACTIVATION_REASON`."
 
 #: docs/c/operations/destroy.md
 msgid "Destroy (C)"
@@ -4207,19 +4207,19 @@ msgstr "Destroy (C)"
 
 #: docs/c/operations/destroy.md
 msgid "Destroys a key that is already Deactivated."
-msgstr ""
+msgstr "Vernichtet einen Schlüssel, der schon Deactivated ist."
 
 #: docs/c/operations/destroy.md
 msgid "Takes keys out of use whatever their state. `kmip_retire` reads the *State*, ends the use of the key if it is Active, and destroys it. It is a function of the library, not an operation of KMIP."
-msgstr ""
+msgstr "Nimmt Schlüssel außer Betrieb, in welchem Zustand sie auch sind. `kmip_retire` liest den *State*, beendet die Verwendung des Schlüssels, wenn er Active ist, und vernichtet ihn. Es ist eine Funktion der Bibliothek, keine Operation von KMIP."
 
 #: docs/c/operations/destroy.md
 msgid "For each key it sends *Get Attributes*; then, only if the key is Active, *Revoke*, or *Deactivate* in KMIP 3.0 when the reason is not a compromise; and then *Destroy*. The first one that fails ends the call, and what was done stays done."
-msgstr ""
+msgstr "Für jeden Schlüssel sendet es *Get Attributes*; dann, nur wenn der Schlüssel Active ist, *Revoke*, oder in KMIP 3.0 *Deactivate*, wenn der Grund keine Kompromittierung ist; und dann *Destroy*. Die erste Anfrage, die fehlschlägt, beendet den Aufruf, und was getan war, bleibt getan."
 
 #: docs/c/operations/destroy.md
 msgid "*Unique Identifier* of the object to destroy. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, das vernichtet werden soll. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/obliterate.md
 msgid "Obliterate (C)"
@@ -4227,11 +4227,11 @@ msgstr "Obliterate (C)"
 
 #: docs/c/operations/obliterate.md
 msgid "Removes an object and everything the server knows about it. The answer has no fields: the status is all there is."
-msgstr ""
+msgstr "Entfernt ein Objekt und alles, was der Server darüber weiß. Die Antwort hat keine Felder: Der Status ist alles, was es gibt."
 
 #: docs/c/operations/obliterate.md
 msgid "Destroys a Deactivated key, removes its record, and checks that the server does not know it any more. Use it when the names and dates of the object must not stay in the server either."
-msgstr ""
+msgstr "Vernichtet einen Schlüssel, der Deactivated ist, entfernt seinen Eintrag und prüft, dass der Server ihn nicht mehr kennt. Verwenden Sie es, wenn auch die Namen und Daten des Objekts nicht auf dem Server bleiben dürfen."
 
 #: docs/c/operations/archive.md
 msgid "Archive (C)"
@@ -4239,19 +4239,19 @@ msgstr "Archive (C)"
 
 #: docs/c/operations/archive.md
 msgid "Tells the server that a key does not have to be at hand any more."
-msgstr ""
+msgstr "Teilt dem Server mit, dass ein Schlüssel nicht mehr griffbereit sein muss."
 
 #: docs/c/operations/archive.md
 msgid "Lists the symmetric keys that are in the archive, for example to find one that has to be brought back. *Locate* does not show them unless the *Storage Status Mask* asks for them."
-msgstr ""
+msgstr "Listet die symmetrischen Schlüssel auf, die im Archiv sind, zum Beispiel, um einen zu finden, der zurückgeholt werden muss. *Locate* zeigt sie nicht, es sei denn, die *Storage Status Mask* verlangt sie."
 
 #: docs/c/operations/archive.md
 msgid "A key that was archived a moment ago may not be in the list yet: the server decides when it moves it."
-msgstr ""
+msgstr "Ein Schlüssel, der gerade erst archiviert wurde, ist vielleicht noch nicht in der Liste: Der Server entscheidet, wann er ihn verschiebt."
 
 #: docs/c/operations/archive.md
 msgid "*Unique Identifier* of the object to archive. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* des Objekts, das archiviert werden soll. Fehlt er, nur in KMIP 2.x, bedeutet das den ID Placeholder."
 
 #: docs/c/operations/recover.md
 msgid "Recover (C)"
@@ -4259,7 +4259,7 @@ msgstr "Recover (C)"
 
 #: docs/c/operations/recover.md
 msgid "Brings a key back from the archive, and then reads it."
-msgstr ""
+msgstr "Holt einen Schlüssel aus dem Archiv zurück und liest ihn dann."
 
 #: docs/c/operations/recover.md
 msgid "Recovers a key from a slow archive without keeping the connection waiting. The server may answer that it will do it later; then *Poll* asks until it is done."
@@ -5163,7 +5163,7 @@ msgstr ""
 
 #: docs/c/operations/create-credential.md
 msgid "Create Credential (C)"
-msgstr ""
+msgstr "Create Credential (C)"
 
 #: docs/c/operations/create-credential.md
 msgid "Makes a password credential. The password comes from the environment, and never from the code."
@@ -5191,7 +5191,7 @@ msgstr ""
 
 #: docs/c/operations/server/put.md
 msgid "Put, sent by the server (C)"
-msgstr ""
+msgstr "Put, vom Server gesendet (C)"
 
 #: docs/c/operations/server/put.md
 msgid "A function that stores the key that the server sends. What it returns is the answer: 0 accepts. It is given to the library as `on_put` of a `kmip_handler` ([how to listen](1))."
@@ -5207,7 +5207,7 @@ msgstr ""
 
 #: docs/c/operations/server/notify.md
 msgid "Notify, sent by the server (C)"
-msgstr ""
+msgstr "Notify, vom Server gesendet (C)"
 
 #: docs/c/operations/server/notify.md
 msgid "A function that prints what changed. It is given to the library as `on_notify` of a `kmip_handler` ([how to listen](1))."
@@ -5227,7 +5227,7 @@ msgstr ""
 
 #: docs/c/operations/server/query.md
 msgid "Query, sent by the server (C)"
-msgstr ""
+msgstr "Query, vom Server gesendet (C)"
 
 #: docs/c/operations/server/query.md
 msgid "There is nothing to write. A handler without `on_query` answers with what the library does; here it listens for one connection."
@@ -5239,7 +5239,7 @@ msgstr ""
 
 #: docs/c/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C)"
-msgstr ""
+msgstr "Discover Versions, vom Server gesendet (C)"
 
 #: docs/c/operations/server/discover-versions.md
 msgid "There is nothing to write: no function of `kmip_handler` is for this operation. Any program that listens answers it."
@@ -5255,7 +5255,7 @@ msgstr ""
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C)"
-msgstr ""
+msgstr "Set Endpoint Role, vom Server gesendet (C)"
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Answers the server on the client's own connection until the server gives the role back. The library answers this operation, and `kmip_client_serve` returns: the next request is the client's."
@@ -5499,7 +5499,7 @@ msgstr ""
 
 #: docs/java/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag.DERIVATION_PARAMETERS`."
-msgstr ""
+msgstr "**Erforderlich.** *Derivation Parameters*. Ein Item mit dem Tag `Tag.DERIVATION_PARAMETERS`."
 
 #: docs/java/operations/create-split-key.md
 msgid "Create Split Key (Java)"
@@ -5555,7 +5555,7 @@ msgstr ""
 
 #: docs/java/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag.KEY_WRAPPING_SPECIFICATION`."
-msgstr ""
+msgstr "*Key Wrapping Specification*: den Schlüssel verpacken, bevor er zurückgegeben wird. Ein Item mit dem Tag `Tag.KEY_WRAPPING_SPECIFICATION`."
 
 #: docs/java/operations/export.md
 msgid "Export (Java)"
@@ -5651,7 +5651,7 @@ msgstr ""
 
 #: docs/java/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag.REVOCATION_REASON`."
-msgstr ""
+msgstr "*Revocation Reason*. In KMIP 2.x erforderlich. Ein Item mit dem Tag `Tag.REVOCATION_REASON`."
 
 #: docs/java/operations/deactivate.md
 msgid "Deactivate (Java)"
@@ -5667,7 +5667,7 @@ msgstr ""
 
 #: docs/java/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag.DEACTIVATION_REASON`."
-msgstr ""
+msgstr "*Deactivation Reason*. Ein Item mit dem Tag `Tag.DEACTIVATION_REASON`."
 
 #: docs/java/operations/destroy.md
 msgid "Destroy (Java)"
@@ -6611,7 +6611,7 @@ msgstr ""
 
 #: docs/java/operations/create-credential.md
 msgid "Create Credential (Java)"
-msgstr ""
+msgstr "Create Credential (Java)"
 
 #: docs/java/operations/create-credential.md
 msgid "A password, which the program reads from the environment and not from the code."
@@ -6631,7 +6631,7 @@ msgstr ""
 
 #: docs/java/operations/server/put.md
 msgid "Put, sent by the server (Java)"
-msgstr ""
+msgstr "Put, vom Server gesendet (Java)"
 
 #: docs/java/operations/server/put.md
 msgid "A handler that keeps the keys the server sends, in a map of the program. When the function returns, the server is told that the client has the object; nothing has to be written in the answer."
@@ -6647,7 +6647,7 @@ msgstr ""
 
 #: docs/java/operations/server/notify.md
 msgid "Notify, sent by the server (Java)"
-msgstr ""
+msgstr "Notify, vom Server gesendet (Java)"
 
 #: docs/java/operations/server/notify.md
 msgid "A handler that prints what changed in an object, and what was deleted."
@@ -6671,7 +6671,7 @@ msgstr ""
 
 #: docs/java/operations/server/query.md
 msgid "Query, sent by the server (Java)"
-msgstr ""
+msgstr "Query, vom Server gesendet (Java)"
 
 #: docs/java/operations/server/query.md
 msgid "There is nothing to write. A handler without `onQuery` answers with the operations the library accepts from a server and the object types of the KMIP version."
@@ -6687,7 +6687,7 @@ msgstr ""
 
 #: docs/java/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Java)"
-msgstr ""
+msgstr "Discover Versions, vom Server gesendet (Java)"
 
 #: docs/java/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no function."
@@ -6703,7 +6703,7 @@ msgstr ""
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Java)"
-msgstr ""
+msgstr "Set Endpoint Role, vom Server gesendet (Java)"
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `serve` returns then, and the same client sends requests again."
@@ -6823,7 +6823,7 @@ msgstr "Derive Key (C#)"
 
 #: docs/csharp/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag.DerivationParameters`."
-msgstr ""
+msgstr "**Erforderlich.** *Derivation Parameters*. Ein Item mit dem Tag `Tag.DerivationParameters`."
 
 #: docs/csharp/operations/create-split-key.md
 msgid "Create Split Key (C#)"
@@ -6839,7 +6839,7 @@ msgstr "Get (C#)"
 
 #: docs/csharp/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag.KeyWrappingSpecification`."
-msgstr ""
+msgstr "*Key Wrapping Specification*: den Schlüssel verpacken, bevor er zurückgegeben wird. Ein Item mit dem Tag `Tag.KeyWrappingSpecification`."
 
 #: docs/csharp/operations/export.md
 msgid "Export (C#)"
@@ -6875,7 +6875,7 @@ msgstr "Revoke (C#)"
 
 #: docs/csharp/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag.RevocationReason`."
-msgstr ""
+msgstr "*Revocation Reason*. In KMIP 2.x erforderlich. Ein Item mit dem Tag `Tag.RevocationReason`."
 
 #: docs/csharp/operations/deactivate.md
 msgid "Deactivate (C#)"
@@ -6883,7 +6883,7 @@ msgstr "Deactivate (C#)"
 
 #: docs/csharp/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag.DeactivationReason`."
-msgstr ""
+msgstr "*Deactivation Reason*. Ein Item mit dem Tag `Tag.DeactivationReason`."
 
 #: docs/csharp/operations/destroy.md
 msgid "Destroy (C#)"
@@ -7291,11 +7291,11 @@ msgstr "Create Group (C#)"
 
 #: docs/csharp/operations/create-credential.md
 msgid "Create Credential (C#)"
-msgstr ""
+msgstr "Create Credential (C#)"
 
 #: docs/csharp/operations/server/put.md
 msgid "Put, sent by the server (C#)"
-msgstr ""
+msgstr "Put, vom Server gesendet (C#)"
 
 #: docs/csharp/operations/server/put.md
 msgid "A handler that keeps the keys the server sends, in a dictionary of the program. When the callback returns, the server is told that the client has the object; nothing has to be written in the answer."
@@ -7307,7 +7307,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/notify.md
 msgid "Notify, sent by the server (C#)"
-msgstr ""
+msgstr "Notify, vom Server gesendet (C#)"
 
 #: docs/csharp/operations/server/notify.md
 msgid "`printing` goes to a [listener](1) or to [`client.Serve`](2)."
@@ -7319,7 +7319,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/query.md
 msgid "Query, sent by the server (C#)"
-msgstr ""
+msgstr "Query, vom Server gesendet (C#)"
 
 #: docs/csharp/operations/server/query.md
 msgid "There is nothing to write. A handler without `OnQuery` answers with the operations the library accepts from a server and the object types of the KMIP version."
@@ -7335,7 +7335,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C#)"
-msgstr ""
+msgstr "Discover Versions, vom Server gesendet (C#)"
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no callback."
@@ -7351,7 +7351,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C#)"
-msgstr ""
+msgstr "Set Endpoint Role, vom Server gesendet (C#)"
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `Serve` returns then, and the same client sends requests again."
@@ -7463,7 +7463,7 @@ msgstr ""
 
 #: docs/cpp/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag::DerivationParameters`."
-msgstr ""
+msgstr "**Erforderlich.** *Derivation Parameters*. Ein Item mit dem Tag `Tag::DerivationParameters`."
 
 #: docs/cpp/operations/create-split-key.md
 msgid "Create Split Key (C++)"
@@ -7519,7 +7519,7 @@ msgstr ""
 
 #: docs/cpp/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag::KeyWrappingSpecification`."
-msgstr ""
+msgstr "*Key Wrapping Specification*: den Schlüssel verpacken, bevor er zurückgegeben wird. Ein Item mit dem Tag `Tag::KeyWrappingSpecification`."
 
 #: docs/cpp/operations/export.md
 msgid "Export (C++)"
@@ -7587,7 +7587,7 @@ msgstr ""
 
 #: docs/cpp/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag::RevocationReason`."
-msgstr ""
+msgstr "*Revocation Reason*. In KMIP 2.x erforderlich. Ein Item mit dem Tag `Tag::RevocationReason`."
 
 #: docs/cpp/operations/deactivate.md
 msgid "Deactivate (C++)"
@@ -7603,7 +7603,7 @@ msgstr ""
 
 #: docs/cpp/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag::DeactivationReason`."
-msgstr ""
+msgstr "*Deactivation Reason*. Ein Item mit dem Tag `Tag::DeactivationReason`."
 
 #: docs/cpp/operations/destroy.md
 msgid "Destroy (C++)"
@@ -8351,7 +8351,7 @@ msgstr ""
 
 #: docs/cpp/operations/create-credential.md
 msgid "Create Credential (C++)"
-msgstr ""
+msgstr "Create Credential (C++)"
 
 #: docs/cpp/operations/create-credential.md
 msgid "Store a password credential on a KMIP 3.0 server:"
@@ -8363,7 +8363,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/put.md
 msgid "Put, sent by the server (C++)"
-msgstr ""
+msgstr "Put, vom Server gesendet (C++)"
 
 #: docs/cpp/operations/server/put.md
 msgid "Keep an object pushed by the server, in `Handler::on_put`. Returning tells the server it was delivered, so it is stored before:"
@@ -8375,7 +8375,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/notify.md
 msgid "Notify, sent by the server (C++)"
-msgstr ""
+msgstr "Notify, vom Server gesendet (C++)"
 
 #: docs/cpp/operations/server/notify.md
 msgid "Handle attribute change notifications pushed by the server via `Handler::on_notify`:"
@@ -8391,7 +8391,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/query.md
 msgid "Query, sent by the server (C++)"
-msgstr ""
+msgstr "Query, vom Server gesendet (C++)"
 
 #: docs/cpp/operations/server/query.md
 msgid "Say who the client is, in the answer the library has made, with `Handler::on_query`:"
@@ -8403,7 +8403,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C++)"
-msgstr ""
+msgstr "Discover Versions, vom Server gesendet (C++)"
 
 #: docs/cpp/operations/server/discover-versions.md
 msgid "The library answers server-sent *Discover Versions* automatically; `Handler::on_message` is told the KMIP version of each message that arrives:"
@@ -8415,7 +8415,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C++)"
-msgstr ""
+msgstr "Set Endpoint Role, vom Server gesendet (C++)"
 
 #: docs/cpp/operations/server/set-endpoint-role.md
 msgid "When the server sends *Set Endpoint Role* (`Client`), `serve()` automatically ends and returns `ServeEnd::RolesRestored`:"
@@ -9583,7 +9583,7 @@ msgstr ""
 
 #: docs/python/operations/create-credential.md
 msgid "Create Credential (Python)"
-msgstr ""
+msgstr "Create Credential (Python)"
 
 #: docs/python/operations/create-credential.md
 msgid "Creates a password for a user. The program reads it from the environment, so it is not written in the code."
@@ -9595,7 +9595,7 @@ msgstr ""
 
 #: docs/python/operations/server/put.md
 msgid "Put, sent by the server (Python)"
-msgstr ""
+msgstr "Put, vom Server gesendet (Python)"
 
 #: docs/python/operations/server/put.md
 msgid "A handler that stores the object that the server sends. Returning from `on_put` accepts it: the library writes the answer."
@@ -9615,7 +9615,7 @@ msgstr ""
 
 #: docs/python/operations/server/notify.md
 msgid "Notify, sent by the server (Python)"
-msgstr ""
+msgstr "Notify, vom Server gesendet (Python)"
 
 #: docs/python/operations/server/notify.md
 msgid "A handler that prints what changed in an object."
@@ -9635,7 +9635,7 @@ msgstr ""
 
 #: docs/python/operations/server/query.md
 msgid "Query, sent by the server (Python)"
-msgstr ""
+msgstr "Query, vom Server gesendet (Python)"
 
 #: docs/python/operations/server/query.md
 msgid "There is nothing to write: a handler without `on_query` already answers *Query*. This one only cares about the keys it receives."
@@ -9651,7 +9651,7 @@ msgstr ""
 
 #: docs/python/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Python)"
-msgstr ""
+msgstr "Discover Versions, vom Server gesendet (Python)"
 
 #: docs/python/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the handler does, the library answers with 3.0, 2.1 and 2.0, in that order."
@@ -9667,7 +9667,7 @@ msgstr ""
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Python)"
-msgstr ""
+msgstr "Set Endpoint Role, vom Server gesendet (Python)"
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. `serve` returns when that happens."
@@ -9731,7 +9731,7 @@ msgstr ""
 
 #: docs/go/operations.md
 msgid "`client.NewBatch()`, `client.SendBatch` ([batches](1))"
-msgstr ""
+msgstr "`client.NewBatch()`, `client.SendBatch` ([batches](1))"
 
 #: docs/go/operations.md
 msgid "`client.Retire(ctx, id, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([Destroy](1))"
@@ -9867,7 +9867,7 @@ msgstr ""
 
 #: docs/go/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `TagDerivationParameters`."
-msgstr ""
+msgstr "**Erforderlich.** *Derivation Parameters*. Ein Item mit dem Tag `TagDerivationParameters`."
 
 #: docs/go/operations/create-split-key.md
 msgid "Create Split Key (Go)"
@@ -9915,7 +9915,7 @@ msgstr ""
 
 #: docs/go/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `TagKeyWrappingSpecification`."
-msgstr ""
+msgstr "*Key Wrapping Specification*: den Schlüssel verpacken, bevor er zurückgegeben wird. Ein Item mit dem Tag `TagKeyWrappingSpecification`."
 
 #: docs/go/operations/export.md
 msgid "Export (Go)"
@@ -9991,7 +9991,7 @@ msgstr ""
 
 #: docs/go/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `TagRevocationReason`."
-msgstr ""
+msgstr "*Revocation Reason*. In KMIP 2.x erforderlich. Ein Item mit dem Tag `TagRevocationReason`."
 
 #: docs/go/operations/deactivate.md
 msgid "Deactivate (Go)"
@@ -10007,7 +10007,7 @@ msgstr ""
 
 #: docs/go/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `TagDeactivationReason`."
-msgstr ""
+msgstr "*Deactivation Reason*. Ein Item mit dem Tag `TagDeactivationReason`."
 
 #: docs/go/operations/destroy.md
 msgid "Destroy (Go)"
@@ -10819,7 +10819,7 @@ msgstr ""
 
 #: docs/go/operations/create-credential.md
 msgid "Create Credential (Go)"
-msgstr ""
+msgstr "Create Credential (Go)"
 
 #: docs/go/operations/create-credential.md
 msgid "A password, which the program takes from its environment."
@@ -10831,7 +10831,7 @@ msgstr ""
 
 #: docs/go/operations/server/put.md
 msgid "Put, sent by the server (Go)"
-msgstr ""
+msgstr "Put, vom Server gesendet (Go)"
 
 #: docs/go/operations/server/put.md
 msgid "A handler that stores the object and then answers. Returning `nil` tells the server that the client has it."
@@ -10847,7 +10847,7 @@ msgstr ""
 
 #: docs/go/operations/server/notify.md
 msgid "Notify, sent by the server (Go)"
-msgstr ""
+msgstr "Notify, vom Server gesendet (Go)"
 
 #: docs/go/operations/server/notify.md
 msgid "A handler that prints what changed."
@@ -10867,7 +10867,7 @@ msgstr ""
 
 #: docs/go/operations/server/query.md
 msgid "Query, sent by the server (Go)"
-msgstr ""
+msgstr "Query, vom Server gesendet (Go)"
 
 #: docs/go/operations/server/query.md
 msgid "There is nothing to write: an empty `Handler` gives the library's answer."
@@ -10879,7 +10879,7 @@ msgstr ""
 
 #: docs/go/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Go)"
-msgstr ""
+msgstr "Discover Versions, vom Server gesendet (Go)"
 
 #: docs/go/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the `Handler` has, the library answers this one by itself."
@@ -10891,7 +10891,7 @@ msgstr ""
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Go)"
-msgstr ""
+msgstr "Set Endpoint Role, vom Server gesendet (Go)"
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Serves on the client's own connection, and goes on as a client when the server gives the roles back."
@@ -11375,11 +11375,11 @@ msgstr "Create Group (Node.js)"
 
 #: docs/node/operations/create-credential.md
 msgid "Create Credential (Node.js)"
-msgstr ""
+msgstr "Create Credential (Node.js)"
 
 #: docs/node/operations/server/put.md
 msgid "Put, sent by the server (Node.js)"
-msgstr ""
+msgstr "Put, vom Server gesendet (Node.js)"
 
 #: docs/node/operations/server/put.md
 msgid "A handler that stores the object that the server sends. Returning from `onPut` accepts it: the library writes the answer."
@@ -11391,11 +11391,11 @@ msgstr ""
 
 #: docs/node/operations/server/notify.md
 msgid "Notify, sent by the server (Node.js)"
-msgstr ""
+msgstr "Notify, vom Server gesendet (Node.js)"
 
 #: docs/node/operations/server/query.md
 msgid "Query, sent by the server (Node.js)"
-msgstr ""
+msgstr "Query, vom Server gesendet (Node.js)"
 
 #: docs/node/operations/server/query.md
 msgid "There is nothing to write: a handler without `onQuery` already answers *Query*. This one only cares about the keys it receives."
@@ -11407,7 +11407,7 @@ msgstr ""
 
 #: docs/node/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Node.js)"
-msgstr ""
+msgstr "Discover Versions, vom Server gesendet (Node.js)"
 
 #: docs/node/operations/server/discover-versions.md
 msgid "A handler is not told which versions were asked for. The version the server uses in each message is told to [`onMessage`](1), before the functions for its requests; `onQuery` receives it too."
@@ -11415,7 +11415,7 @@ msgstr ""
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Node.js)"
-msgstr ""
+msgstr "Set Endpoint Role, vom Server gesendet (Node.js)"
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. The promise of `serve` resolves when that happens."
