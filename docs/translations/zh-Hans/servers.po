@@ -3,791 +3,791 @@ msgstr "Language: zh-Hans\nContent-Type: text/plain; charset=UTF-8\nContent-Tran
 
 #: docs/vendors.md
 msgid "KMIP lets a vendor add things of its own, each in a range of its own:"
-msgstr ""
+msgstr "KMIP 允许厂商增加自己的内容，每种都有自己的范围："
 
 #: docs/vendors.md
 msgid "What KMIP leaves to vendors"
-msgstr ""
+msgstr "KMIP 留给厂商的内容"
 
 #: docs/vendors.md
 msgid "How it is written here"
-msgstr ""
+msgstr "在这里如何书写"
 
 #: docs/vendors.md
 msgid "A tag: a field of a payload or of the *Server Information*, or an attribute"
-msgstr ""
+msgstr "标签：载荷或 *Server Information* 的字段，或属性"
 
 #: docs/vendors.md
 msgid "`540000` to `54FFFF`"
-msgstr ""
+msgstr "`540000` 到 `54FFFF`"
 
 #: docs/vendors.md
 msgid "`tags` of the vendor's file: `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`. The fields go in, and come back in, the `extensions` of a call; those of the *Server Information*, in its own list"
-msgstr ""
+msgstr "厂商文件的 `tags`：`Cosmian.Tag.CERTIFICATE_ATTRIBUTES`。这些字段放入调用的 `extensions` 中，也从那里返回；*Server Information* 的字段则在它自己的列表中"
 
 #: docs/vendors.md
 msgid "A value of an enumeration: an algorithm, an object type, a result reason, a type of credential"
-msgstr ""
+msgstr "枚举的值：算法、对象类型、结果原因、凭据类型"
 
 #: docs/vendors.md
 msgid "`80000000` to `8FFFFFFF`"
-msgstr ""
+msgstr "`80000000` 到 `8FFFFFFF`"
 
 #: docs/vendors.md
 msgid "`enumerations`: `Cosmian.BlockCipherMode.GCM_SIV`, wherever the standard value goes"
-msgstr ""
+msgstr "`enumerations`：`Cosmian.BlockCipherMode.GCM_SIV`，用在标准值所在的任何位置"
 
 #: docs/vendors.md
 msgid "An enumeration of its own: the values of a tag of the vendor whose type is *Enumeration*"
-msgstr ""
+msgstr "厂商自己的枚举：类型为 *Enumeration* 的厂商标签的各个值"
 
 #: docs/vendors.md
 msgid "`enumerations`, under the name of the tag: `Acme.RackColor.DARK_RED`. A plain number, which goes in the item with that tag"
-msgstr ""
+msgstr "`enumerations`，在该标签的名称之下：`Acme.RackColor.DARK_RED`。它是普通的数字，放在带有该标签的条目中"
 
 #: docs/vendors.md
 msgid "An operation, which is a value of *Operation*"
-msgstr ""
+msgstr "操作，它是 *Operation* 的一个值"
 
 #: docs/vendors.md
 msgid "`enumerations`, under `Operation`; sent with `send_operation` and `add_operation` of a batch"
-msgstr ""
+msgstr "`enumerations`，在 `Operation` 之下；用 `send_operation` 和批处理的 `add_operation` 发送"
 
 #: docs/vendors.md
 msgid "A bit of a mask"
-msgstr ""
+msgstr "掩码的一个位"
 
 #: docs/vendors.md
 msgid "*Cryptographic Usage Mask* `XXX00000`; *Storage Status Mask* and *Protection Storage Mask* `XXXXXXX0`, and `XXXX0000` in 3.0; *Object Class Mask* `XXXX0000`"
-msgstr ""
+msgstr "*Cryptographic Usage Mask* 为 `XXX00000`；*Storage Status Mask* 和 *Protection Storage Mask* 为 `XXXXXXX0`，在 3.0 中为 `XXXX0000`；*Object Class Mask* 为 `XXXX0000`"
 
 #: docs/vendors.md
 msgid "`masks`: `Acme.CryptographicUsageMask.TOKENIZE`. Only the bits that no version of KMIP uses: `FF000000` of the first, `FFFF0000` of the others"
-msgstr ""
+msgstr "`masks`：`Acme.CryptographicUsageMask.TOKENIZE`。只能是没有任何 KMIP 版本使用的位：第一个为 `FF000000`，其他的为 `FFFF0000`"
 
 #: docs/vendors.md
 msgid "A *Vendor Attribute*: an attribute with a name in place of a tag"
-msgstr ""
+msgstr "*Vendor Attribute*：用名称代替标签的属性"
 
 #: docs/vendors.md
 msgid "Any name, beside the *Vendor Identification*"
-msgstr ""
+msgstr "任意名称，与 *Vendor Identification* 放在一起"
 
 #: docs/vendors.md
 msgid "`attributes`: `Cosmian.Attribute.REQUESTED_VALIDITY_DAYS` ([below](1))"
-msgstr ""
+msgstr "`attributes`：`Cosmian.Attribute.REQUESTED_VALIDITY_DAYS`（[见下文](1)）"
 
 #: docs/vendors.md
 msgid "A *Message Extension*: what goes beside the payload of a request or of its answer"
-msgstr ""
+msgstr "*Message Extension*：与请求的载荷或其响应的载荷放在一起的内容"
 
 #: docs/vendors.md
 msgid "Any fields, beside the *Vendor Identification*"
-msgstr ""
+msgstr "任意字段，与 *Vendor Identification* 放在一起"
 
 #: docs/vendors.md
 msgid "`message_extensions` of a call, of a request of a batch and of a response, in the vendors page of each language"
-msgstr ""
+msgstr "调用、批处理中的请求和响应的 `message_extensions`，见各语言的厂商页面"
 
 #: docs/vendors.md
 msgid "This library treats them as it treats the standard, with one difference that everything else follows from: **two vendors may use the same number for different things**, so a vendor's items are never merged with the specification's or with another vendor's."
-msgstr ""
+msgstr "本库对待它们与对待标准内容一样，只有一点不同，其他一切都由此而来：**两个厂商可能把同一个编号用于不同的内容**，因此厂商的条目绝不会与规范的条目或另一个厂商的条目合并。"
 
 #: docs/vendors.md
 msgid "A program that uses only what KMIP defines needs nothing of this page: no setting, no import. The page is for a program that uses what one product adds. To use it, read [Sending](1), [Receiving](2) and [What is included](3), then the vendors page of your language, which has the code ([Rust](4), [C](5), [Java](6), [C#](7), [C++](8), [Python](9), [Go](10), [Node.js](11)); the rest is how it is built and how to add a vendor. **If you make a KMS and want your product here, go to [Adding a vendor](12)**: you write one file."
-msgstr ""
+msgstr "只使用 KMIP 所定义内容的程序不需要本页的任何内容：没有设置，也没有导入。本页是为使用某个产品所增加内容的程序准备的。要使用它，请阅读[发送](1)、[接收](2)和[包括哪些内容](3)，然后阅读你的语言的厂商页面，那里有代码（[Rust](4)、[C](5)、[Java](6)、[C#](7)、[C++](8)、[Python](9)、[Go](10)、[Node.js](11)）；其余部分说明它如何构造以及如何增加厂商。**如果你制作 KMS，并希望你的产品出现在这里，请看[增加一个厂商](12)**：你只需写一个文件。"
 
 #: docs/vendors.md
 msgid "The decision and its reasons are in [decision 0012](1)."
-msgstr ""
+msgstr "该决策及其理由见[决策 0012](1)。"
 
 #: docs/vendors.md
 msgid "A vendor's tables are not a **server profile** ([profiles.md](1)): the tables say what a product adds to KMIP, a profile says how a connection talks to that product (the forms it reads, what it sends that is not KMIP). A profile may name its product's tables, and then a connection with the profile is told the product as `.vendor(..)` would (`profiles::cosmian_kms(\"5.30.0\")` declares `vendors::cosmian` at 5.30.0)."
-msgstr ""
+msgstr "厂商的表不是**服务器 profile**（[profiles.md](1)）：表说明产品为 KMIP 增加了什么，profile 说明连接如何与该产品通信（它读取哪些形式，它发送的哪些内容不是 KMIP）。profile 可以指明其产品的表，这时使用该 profile 的连接会像用 `.vendor(..)` 那样得知产品（`profiles::cosmian_kms(\"5.30.0\")` 声明 `vendors::cosmian`，版本为 5.30.0）。"
 
 #: docs/vendors.md
 msgid "**The code says whose an item is by the type it names.** `vendors::cosmian::RecommendedCurve::CurveEd25519` and another vendor's value with the same number are different Rust types. Nothing global is configured, and the connection stays generic."
-msgstr ""
+msgstr "**代码通过它所指明的类型来说明条目属于谁。** `vendors::cosmian::RecommendedCurve::CurveEd25519` 与另一个厂商编号相同的值是不同的 Rust 类型。没有任何全局配置，连接保持通用。"
 
 #: docs/vendors.md
 msgid "**Sending: the vendor's item goes where the standard one would.**"
-msgstr ""
+msgstr "**发送：厂商的条目放在标准条目所在的位置。**"
 
 #: docs/vendors.md
 msgid "**Receiving: nothing is interpreted until the caller asks.** A response arrives with a tag `540001` and the library cannot know whose it is. It keeps the item as it came; the caller reads it with the vendor's trait."
-msgstr ""
+msgstr "**接收：在调用方要求之前，不作任何解读。** 响应中带有标签 `540001` 时，库无法知道它属于谁。库按原样保留该条目；调用方用该厂商的 trait 读取它。"
 
 #: docs/vendors.md
 msgid "**A row may say the versions of the product it exists in**; one that says none exists in every version."
-msgstr ""
+msgstr "**一行可以说明它存在于产品的哪些版本**；没有说明的存在于每个版本。"
 
 #: docs/vendors.md
 msgid "A vendor's enumeration value goes wherever the standard one would: it is accepted wherever the standard enumeration is (as a number, for the enumerations KMIP defines no values for, like *Opaque Data Type*)."
-msgstr ""
+msgstr "厂商的枚举值放在标准值所在的任何位置：凡是接受标准枚举的地方都接受它（对于 KMIP 没有定义任何值的枚举，例如 *Opaque Data Type*，则以数字形式）。"
 
 #: docs/vendors.md
 msgid "An item with a vendor's tag goes as an attribute, with the same method as a KMIP attribute (`attribute` in Rust, Java and C++, `WithAttribute` in C# and Go, `add_item` and `addItem` of `Attributes` in Python and Node.js, `kmip_attributes_add_item` in C), or as a field of the request payload. Such a field belongs to the call, not to the request: a request put in a batch does not carry it. In a batch it is given to one request, by its receipt (`Batch::extensions`, `kmip_batch_set_extensions` in C)."
-msgstr ""
+msgstr "带有厂商标签的条目可以作为属性，使用与 KMIP 属性相同的方法（Rust、Java 和 C++ 中为 `attribute`，C# 和 Go 中为 `WithAttribute`，Python 和 Node.js 中为 `Attributes` 的 `add_item` 和 `addItem`，C 中为 `kmip_attributes_add_item`），也可以作为请求载荷的字段。这样的字段属于调用，而不属于请求：放入批处理的请求不会带有它。在批处理中，通过回执把它交给某个请求（`Batch::extensions`，C 中为 `kmip_batch_set_extensions`）。"
 
 #: docs/vendors.md
 msgid "KMIP has two ways for a vendor's attribute. One has a tag of the vendor (`cosmian::Tag::CertificateAttributes`), and is named by that tag where an *Attribute Reference* goes, as a standard attribute is. The other is a *Vendor Attribute*: an *Attribute* structure that names itself by its *Vendor Identification* and its *Attribute Name*, with a value of any type. Any program can make up one: many servers store what they do not know."
-msgstr ""
+msgstr "KMIP 有两种方式表示厂商的属性。一种有厂商的标签（`cosmian::Tag::CertificateAttributes`），在需要 *Attribute Reference* 的地方用该标签来指明，与标准属性一样。另一种是 *Vendor Attribute*：一个 *Attribute* 结构，用 *Vendor Identification* 和 *Attribute Name* 来指明自己，值可以是任何类型。任何程序都可以自行定义：很多服务器会存储它们不认识的内容。"
 
 #: docs/vendors.md
 msgid "Every language does the same four things with one, of any vendor, by the pair of its vendor and its name:"
-msgstr ""
+msgstr "每种语言都能对任何厂商的这种属性做同样的四件事，用厂商和名称这一对来指明："
 
 #: docs/vendors.md
 msgid "Set it"
-msgstr ""
+msgstr "设置它"
 
 #: docs/vendors.md
 msgid "`VendorAttribute::new(name, value)` where an attribute goes, and `.vendor_attribute(name, value)` of a request with a list of attributes"
-msgstr ""
+msgstr "在需要属性的地方使用 `VendorAttribute::new(name, value)`，以及带有属性列表的请求的 `.vendor_attribute(name, value)`"
 
 #: docs/vendors.md
 msgid "Ask for it"
-msgstr ""
+msgstr "请求它"
 
 #: docs/vendors.md
 msgid "Read its value"
-msgstr ""
+msgstr "读取它的值"
 
 #: docs/vendors.md
 msgid "`VendorAttribute::find(&attributes, name)`: that of the first with this name that has a value; nothing if none has"
-msgstr ""
+msgstr "`VendorAttribute::find(&attributes, name)`：具有该名称且有值的第一个属性的值；如果都没有，则什么也不返回"
 
 #: docs/vendors.md
 msgid "Delete it"
-msgstr ""
+msgstr "删除它"
 
 #: docs/vendors.md
 msgid "The code is in the page of each language ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)). The names of a product are constants, each with its vendor (`cosmian::Attribute::RequestedValidityDays`). None is ever sent unless the program gives it."
-msgstr ""
+msgstr "代码见各语言的页面（[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)）。产品的名称是常量，每个都带有其厂商（`cosmian::Attribute::RequestedValidityDays`）。除非程序给出，否则绝不会发送任何一个。"
 
 #: docs/vendors.md
 msgid "Those of each product are in [What is included](1). The ones of Cosmian KMS have the *Vendor Identification* `cosmian`, the server's default. A server started with another (`KMS_VENDOR_IDENTIFICATION`) takes that one instead, and the program then writes the pair itself."
-msgstr ""
+msgstr "每个产品的名称见[包括哪些内容](1)。Cosmian KMS 的 *Vendor Identification* 为 `cosmian`，即该服务器的默认值。以其他值启动的服务器（`KMS_VENDOR_IDENTIFICATION`）则改为接受那个值，这时由程序自己书写这一对。"
 
 #: docs/vendors.md
 msgid "Vendor structures by name"
-msgstr ""
+msgstr "按名称使用厂商的结构"
 
 #: docs/vendors.md
 msgid "**What a structure of a vendor has today** is its tag, as a constant of every language, and in the documentation of that constant the names of its fields (`fields` of the file). A program puts the fields in and reads them by their tags: `acme::Tag::RackLocation.structure(fields)` in Rust, `Item.structure(tag, ...)` in the others."
-msgstr ""
+msgstr "**厂商的结构目前具有的**是它的标签（在每种语言中是一个常量），以及该常量的文档中其字段的名称（文件的 `fields`）。程序放入字段，并按标签读取它们：Rust 中为 `acme::Tag::RackLocation.structure(fields)`，其他语言中为 `Item.structure(tag, ...)`。"
 
 #: docs/vendors.md
 msgid "A type with the fields by name is not made from the file: it is code, written by hand in the library, for a structure that many programs need. Cosmian KMS has one (`crates/kmipkit/src/vendors/structures/`): *Certificate Attributes*, the subject and issuer of *Certify*, with the 24 fields of KMIP 2.1 §4.6 by name. The server refuses the structure unless every field is in it, the empty ones too, and the type writes them all ([interop.md](1))."
-msgstr ""
+msgstr "按名称提供字段的类型不由该文件生成：它是在库中手工编写的代码，用于很多程序都需要的结构。Cosmian KMS 有一个（`crates/kmipkit/src/vendors/structures/`）：*Certificate Attributes*，即 *Certify* 的主体和签发者，按名称提供 KMIP 2.1 §4.6 的 24 个字段。除非每个字段都在其中，包括空的，否则服务器会拒绝该结构，而该类型会写出全部字段（[interop.md](1)）。"
 
 #: docs/vendors.md
 msgid "Every language has it: Rust `kmipkit::vendors::cosmian::CertificateAttributes` ([vendors](1)), C `kmip_item_cosmian_certificate_attributes` ([vendors](2)), Java `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](3)), C# `KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](4)), C++ `kmipkit::vendors::cosmian::CertificateAttributes` ([vendors](5)), Python `kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](6)), Go `cosmian.CertificateAttributes` ([vendors](7)) and Node.js `Cosmian.certificateAttributes` ([vendors](8))."
-msgstr ""
+msgstr "每种语言都有它：Rust `kmipkit::vendors::cosmian::CertificateAttributes`（[厂商](1)）、C `kmip_item_cosmian_certificate_attributes`（[厂商](2)）、Java `io.github.kmipkit.vendors.Cosmian.CertificateAttributes`（[厂商](3)）、C# `KmipKit.Vendors.Cosmian.CertificateAttributes`（[厂商](4)）、C++ `kmipkit::vendors::cosmian::CertificateAttributes`（[厂商](5)）、Python `kmipkit.vendors.Cosmian.CertificateAttributes`（[厂商](6)）、Go `cosmian.CertificateAttributes`（[厂商](7)）和 Node.js `Cosmian.certificateAttributes`（[厂商](8)）。"
 
 #: docs/vendors.md
 msgid "Every response keeps the fields of its payload whose tag is in the extension range, as they arrived (in Rust, its `extensions` field), instead of the error an unexpected field is. A field of KMIP that does not belong in the payload is still an error. An attribute the library cannot read as a KMIP attribute is kept whole, as it arrived."
-msgstr ""
+msgstr "每个响应都会按到达时的样子保留其载荷中标签位于扩展范围的字段（在 Rust 中为其 `extensions` 字段），而不会像意外的字段那样成为错误。不属于该载荷的 KMIP 字段仍是错误。库无法作为 KMIP 属性读取的属性，会按到达时的样子完整保留。"
 
 #: docs/vendors.md
 msgid "Nothing of it is interpreted until the program asks, with the vendor's reader: one per tag of the vendor, on responses and on attribute lists, and one per enumeration the vendor extends. A reader gives nothing if the item is not there, and fails if it is there with another type (which is what happens when the server is not that vendor's). Any item can also be read by its tag, for what no table has."
-msgstr ""
+msgstr "在程序用该厂商的读取方法要求之前，不对其中任何内容作解读：厂商的每个标签有一个，用于响应和属性列表；厂商所扩展的每个枚举有一个。如果条目不存在，读取方法什么也不返回；如果存在但类型不同（当服务器不属于该厂商时就会这样），则失败。对于没有任何表包含的内容，也可以按标签读取任何条目。"
 
 #: docs/vendors.md
 msgid "The version of the product"
-msgstr ""
+msgstr "产品的版本"
 
 #: docs/vendors.md
 msgid "A client may be told what it talks to (`.vendor(..)`; each language's page shows it). It is optional, and never changes what a request means."
-msgstr ""
+msgstr "可以告诉客户端它在与什么通信（`.vendor(..)`；各语言的页面有说明）。这是可选的，并且绝不改变请求的含义。"
 
 #: docs/vendors.md
 msgid "With a version, a request that uses something of that vendor which the version does not have fails with `Error::NotInProduct` (kind `InvalidRequest`), before anything is sent. \"Does not have\" means: older than a row marked `introduced`, or newer than its `until`. A row marked `verified` says nothing about older versions, so it never fails for them, and so one that says no version. Items of other vendors, and numbers no table has, are not judged."
-msgstr ""
+msgstr "给出版本时，如果请求使用了该厂商的某项内容而该版本没有它，会在发送任何内容之前以 `Error::NotInProduct`（类别 `InvalidRequest`）失败。“没有它”是指：比标记为 `introduced` 的行更旧，或比其 `until` 更新。标记为 `verified` 的行没有说明更旧版本的情况，因此从不会因更旧的版本而失败；没有说明版本的行也是如此。其他厂商的条目以及没有任何表包含的编号，不作判断。"
 
 #: docs/vendors.md
 msgid "The Profiles give no name to a vendor's item: it is written in hexadecimal (`{\"tag\":\"0x540001\", ...}`, `\"value\":\"0x80000001\"`), which is what this library writes by default. A product may write, and only read, its own names: Cosmian KMS 5.30.0 reads its *Certificate Attributes* only by name ([interop.md](1))."
-msgstr ""
+msgstr "Profiles 没有为厂商的条目规定名称：它用十六进制书写（`{\"tag\":\"0x540001\", ...}`、`\"value\":\"0x80000001\"`），这也是本库默认的写法。产品可能会写出自己的名称，并且只读取这些名称：Cosmian KMS 5.30.0 只按名称读取它的 *Certificate Attributes*（[interop.md](1)）。"
 
 #: docs/vendors.md
 msgid "**Reading.** The text is converted before anyone can say whose a name is, so this is the one thing a connection must know: with `.vendor(..)`, the names of that vendor are read, after those of KMIP. Hexadecimal is always read."
-msgstr ""
+msgstr "**读取。** 文本在任何人能够说明名称属于谁之前就要转换，因此这是连接必须知道的一件事：使用 `.vendor(..)` 时，会在 KMIP 的名称之后读取该厂商的名称。十六进制始终可以读取。"
 
 #: docs/vendors.md
 msgid "**Writing.** `.extension_names(ExtensionNames::ByName)` writes the items of the declared vendors by name; the default, `Hexadecimal`, is the standard form. A call or a batch may say it for its own message (`client.certify(..).extension_names(ExtensionNames::ByName)`), and the server's profile may say it for the connection."
-msgstr ""
+msgstr "**书写。** `.extension_names(ExtensionNames::ByName)` 按名称书写所声明厂商的条目；默认的 `Hexadecimal` 是标准形式。调用或批处理可以针对自己的消息指定它（`client.certify(..).extension_names(ExtensionNames::ByName)`），服务器的 profile 可以针对连接指定它。"
 
 #: docs/vendors.md
 msgid "A vendor's name that KMIP also uses stays with KMIP (the table leaves its `wire_name` empty, and generation fails otherwise): Cosmian KMS calls its `88800006` *X25519MLKEM768*, the name KMIP 3.0 gives to `0000005C`."
-msgstr ""
+msgstr "如果厂商的名称 KMIP 也在使用，它仍属于 KMIP（表中其 `wire_name` 留空，否则生成会失败）：Cosmian KMS 把它的 `88800006` 称为 *X25519MLKEM768*，而这是 KMIP 3.0 给 `0000005C` 的名称。"
 
 #: docs/vendors.md
 msgid "A transport built by hand, and an item encoded on its own, take the same choices as a *naming* (which also says which of the forms the Profiles allow KMIP's own items are written in: [profiles.md](1)); each language's vendors page says how."
-msgstr ""
+msgstr "手工构造的传输，以及单独编码的条目，以 *naming* 的形式接受同样的选择（它还说明 KMIP 自己的条目采用 Profiles 允许的哪种形式：[profiles.md](1)）；做法见各语言的厂商页面。"
 
 #: docs/vendors.md
 msgid "Adding a vendor"
-msgstr ""
+msgstr "增加一个厂商"
 
 #: docs/vendors.md
 msgid "For whoever makes a KMS, or knows one well. **You write one file and send it.** You need not know KMIPKit, nor any of its languages: the code of the eight is made from your file, by us. The example is a product that does not exist, Acme KMS."
-msgstr ""
+msgstr "写给制作 KMS 或熟悉某个 KMS 的人。**你写一个文件并发送它。** 你不需要了解 KMIPKit，也不需要了解它的任何一种语言：八种语言的代码由我们根据你的文件生成。示例是一个不存在的产品 Acme KMS。"
 
 #: docs/vendors.md
 msgid "flowchart LR\n  copy[\"Copy the example\"] --> fill[\"Fill it in\"] --> check[\"Check it:<br/>kmipkit vendor check\"] --> send[\"Send that file:<br/>a pull request\"]\n  send --> ours[\"We make the code<br/>from it, and test it\"] --> out[\"The next release,<br/>in eight languages\"]\n"
-msgstr ""
+msgstr "flowchart LR\n  copy[\"复制示例\"] --> fill[\"填写\"] --> check[\"检查：<br/>kmipkit vendor check\"] --> send[\"发送该文件：<br/>一个拉取请求\"]\n  send --> ours[\"我们根据它生成代码<br/>并进行测试\"] --> out[\"下一个发布版本，<br/>八种语言\"]\n"
 
 #: docs/vendors.md
 msgid "See first that it may be published"
-msgstr ""
+msgstr "先确认它可以公开"
 
 #: docs/vendors.md
 msgid "What is in the file is public for ever, under the licence of this repository. The numbers and the names of your own product are yours to publish. Those of documentation under a non-disclosure agreement are not, unless its owner says so in writing. A file that may not be published, or that you do not want public, is used all the same, from the program: [Defining your own vendor](1)."
-msgstr ""
+msgstr "文件中的内容会永远公开，适用本仓库的许可证。你自己产品的编号和名称由你决定是否公开。保密协议之下的文档中的编号和名称则不行，除非其所有者书面同意。不能公开或你不想公开的文件，同样可以使用，从程序中加载：[定义你自己的厂商](1)。"
 
 #: docs/vendors.md
 msgid "1. Copy the example"
-msgstr ""
+msgstr "1. 复制示例"
 
 #: docs/vendors.md
 msgid "[`vendors/example.yaml`](1) has everything a vendor can add, and explains each key where it is used: what it is, what happens without it, and a common mistake. Save it as `vendor.yaml`, anywhere."
-msgstr ""
+msgstr "[`vendors/example.yaml`](1) 有厂商可以增加的一切，并在使用每个键的地方加以说明：它是什么，没有它会怎样，以及常见的错误。请把它另存为 `vendor.yaml`，放在任何位置。"
 
 #: docs/vendors.md
 msgid "You will need much less. This is a whole file:"
-msgstr ""
+msgstr "你需要的内容会少得多。以下就是一个完整的文件："
 
 #: docs/vendors.md
 msgid "2. Fill it in"
-msgstr ""
+msgstr "2. 填写"
 
 #: docs/vendors.md
 msgid "Change what it says for what your product has, and delete the rest. [The page of the format](1) has every key in a table. With the first line of the example, an editor completes the keys and marks the mistakes while you write ([which editors](2))."
-msgstr ""
+msgstr "把其中的内容改为你的产品所具有的，并删除其余部分。[格式页面](1)用一张表列出了每个键。保留示例的第一行，编辑器就会在你书写时补全键并标出错误（[哪些编辑器](2)）。"
 
 #: docs/vendors.md
 msgid "Four things are easy to get wrong:"
-msgstr ""
+msgstr "有四处容易弄错："
 
 #: docs/vendors.md
 msgid "**`wire_name`** is the name your server writes in JSON and XML, to the letter. If it writes the number, or a name that KMIP gives to something else, leave it out."
-msgstr ""
+msgstr "**`wire_name`** 是你的服务器在 JSON 和 XML 中书写的名称，必须一字不差。如果它书写的是编号，或 KMIP 用于其他内容的名称，请不要写它。"
 
 #: docs/vendors.md
 msgid "**`since`** is the version where the thing appeared. If all you know is that it is in the oldest version you looked at, say so: `since_is: verified`."
-msgstr ""
+msgstr "**`since`** 是该内容出现的版本。如果你只知道它存在于你所查看的最旧版本中，请写明：`since_is: verified`。"
 
 #: docs/vendors.md
 msgid "**`client`** of a vendor attribute is `sets` if a client may send it, and `reads` if only the server writes it."
-msgstr ""
+msgstr "厂商属性的 **`client`**，如果客户端可以发送它则为 `sets`，如果只有服务器书写它则为 `reads`。"
 
 #: docs/vendors.md
 msgid "**`evidence`** is where a reader can see that it is so: a page of a manual and its date. It is for a file written by somebody who does not make the product; if the product is yours, leave it out. It never says where code goes: nothing in the file does."
-msgstr ""
+msgstr "**`evidence`** 是读者可以核实它的地方：手册的某一页及其日期。它用于由不制作该产品的人所写的文件；如果产品是你的，请不要写它。它绝不说明代码放在哪里：文件中没有任何内容说明这一点。"
 
 #: docs/vendors.md
 msgid "3. Check it"
-msgstr ""
+msgstr "3. 检查"
 
 #: docs/vendors.md
 msgid "[Install the command line](1) and run it on your file. It needs no server, nor a copy of this repository:"
-msgstr ""
+msgstr "[安装命令行](1)，并对你的文件运行它。它不需要服务器，也不需要本仓库的副本："
 
 #: docs/vendors.md
 msgid "It says all that is wrong at once, each with its line, what it must be, and an example of the right thing. When it says `valid`, the file is good for us."
-msgstr ""
+msgstr "它一次指出所有错误，每个都给出所在行、必须是什么，以及一个正确写法的示例。当它显示 `valid` 时，该文件对我们来说就可以了。"
 
 #: docs/vendors.md
 msgid "If you can, try it against your server too: [load the file in a program](1), and see that the server takes and gives what the file says. We do not have your server."
-msgstr ""
+msgstr "如果可以，也请针对你的服务器试用：[在程序中加载该文件](1)，看服务器是否接受并给出文件所说的内容。我们没有你的服务器。"
 
 #: docs/vendors.md
 msgid "4. Send it"
-msgstr ""
+msgstr "4. 发送"
 
 #: docs/vendors.md
 msgid "A pull request with that file and nothing else, in a folder of `vendors/` with the short name of the product: `vendors/acme/vendor.yaml`."
-msgstr ""
+msgstr "一个只含有该文件、没有其他内容的拉取请求，放在 `vendors/` 中以产品短名称命名的文件夹里：`vendors/acme/vendor.yaml`。"
 
 #: docs/vendors.md
 msgid "**From the browser**, with nothing installed:"
-msgstr ""
+msgstr "**在浏览器中**，不需要安装任何内容："
 
 #: docs/vendors.md
 msgid "Open <https://github.com/garaguv/KMIPKit/new/main/vendors>. GitHub makes a copy of the repository for you."
-msgstr ""
+msgstr "打开 <https://github.com/garaguv/KMIPKit/new/main/vendors>。GitHub 会为你创建仓库的副本。"
 
 #: docs/vendors.md
 msgid "Name the file `acme/vendor.yaml` and paste yours."
-msgstr ""
+msgstr "把文件命名为 `acme/vendor.yaml`，并粘贴你的内容。"
 
 #: docs/vendors.md
 msgid "*Commit changes*. In the description, write as the last line `Signed-off-by: Your Name <your address>`, with the address that GitHub shows as that of the commit: [what it says](1)."
-msgstr ""
+msgstr "选择 *Commit changes*。在说明中，最后一行写上 `Signed-off-by: Your Name <your address>`，地址要与 GitHub 显示的提交地址相同：[它的含义](1)。"
 
 #: docs/vendors.md
 msgid "*Propose changes*, and *Create pull request*. Say in it which version of the product you tried the file with, if you did."
-msgstr ""
+msgstr "选择 *Propose changes*，然后选择 *Create pull request*。如果你试用过该文件，请在其中说明使用的是产品的哪个版本。"
 
 #: docs/vendors.md
 msgid "**With git**: in a branch of your fork, whatever its name,"
-msgstr ""
+msgstr "**使用 git**：在你的分叉的一个分支中，名称任意，"
 
 #: docs/vendors.md
 msgid "What happens next"
-msgstr ""
+msgstr "接下来会发生什么"
 
 #: docs/vendors.md
 msgid "**A check runs on your pull request, `vendor file`.** It does what you did in step 3, makes the code of the eight languages from the file, and compiles it. It says what is wrong in its page, as the command does. If it is your first pull request here, it waits until the maintainer lets it run."
-msgstr ""
+msgstr "**你的拉取请求会运行一项检查 `vendor file`。** 它做的与你在第 3 步所做的相同，并根据该文件生成八种语言的代码并编译。它会像命令那样在其页面中说明错误。如果这是你在这里的第一个拉取请求，它会等待维护者允许才运行。"
 
 #: docs/vendors.md
 msgid "**GitHub also says that other checks are expected.** They are not for you: they are those of the code, which is not in your pull request. Yours is not merged as it is."
-msgstr ""
+msgstr "**GitHub 还会说需要其他检查。** 它们与你无关：那些是针对代码的检查，而你的拉取请求中没有代码。你的拉取请求不会原样合并。"
 
 #: docs/vendors.md
 msgid "**We review the file**: that it may be published, that each `wire_name` is what the server writes and each `since` what is known, and that the names are clear to somebody who does not know the product. We ask in the pull request."
-msgstr ""
+msgstr "**我们审阅该文件**：它是否可以公开，每个 `wire_name` 是否为服务器所写的内容，每个 `since` 是否为已知的情况，以及名称对不了解该产品的人是否清楚。我们会在拉取请求中提问。"
 
 #: docs/vendors.md
 msgid "**We make the code from it**, in another pull request that has your commit, with your name, and the code, the changelogs and [the table of this page](1). When that one is merged, yours is closed."
-msgstr ""
+msgstr "**我们根据它生成代码**，在另一个拉取请求中，其中有你的提交（带有你的名字）、代码、变更日志和[本页的表](1)。那个拉取请求合并之后，你的就会关闭。"
 
 #: docs/vendors.md
 msgid "**It comes out in the next release** of the eight packages. Until then your users load the same file from their programs, and when the release comes they delete that line."
-msgstr ""
+msgstr "**它会随八个包的下一个发布版本一同发布。** 在此之前，你的用户可以从自己的程序加载同一个文件；新版本发布后，删除那一行即可。"
 
 #: docs/vendors.md
 msgid "To change something later, send the file again. A row is not taken away when a version of the product drops it: it gets an `until`."
-msgstr ""
+msgstr "以后要更改某些内容，请再次发送该文件。当产品的某个版本去掉某项内容时，不会删除该行：而是加上 `until`。"
 
 #: docs/vendors.md
 msgid "What each block becomes"
-msgstr ""
+msgstr "每个块会变成什么"
 
 #: docs/vendors.md
 msgid "You do not need this to write the file: it is where each thing goes, for the curious. The names are those of the example."
-msgstr ""
+msgstr "编写文件不需要了解这些：这里只是为感兴趣的人说明每项内容放在哪里。名称采用示例中的名称。"
 
 #: docs/vendors.md
 msgid "Block"
-msgstr ""
+msgstr "块"
 
 #: docs/vendors.md
 msgid "Rust and C++"
-msgstr ""
+msgstr "Rust 和 C++"
 
 #: docs/vendors.md
 msgid "Java, Python and Node.js"
-msgstr ""
+msgstr "Java、Python 和 Node.js"
 
 #: docs/vendors.md
 msgid "`enumerations`, of KMIP"
-msgstr ""
+msgstr "KMIP 的 `enumerations`"
 
 #: docs/vendors.md
 msgid "`enumerations`, an operation"
-msgstr ""
+msgstr "`enumerations`，一个操作"
 
 #: docs/vendors.md
 msgid "`enumerations`, of your own"
-msgstr ""
+msgstr "你自己的 `enumerations`"
 
 #: docs/vendors.md
 msgid "Each goes where the one of KMIP would go. An operation is sent by its number: in Rust, `acme::Operation::Tokenize.value()`; in C++, `to_raw(acme::Operation::Tokenize)`; in the others, the constant itself. A vendor attribute is the pair of its *Vendor Identification* and its *Attribute Name*. The `description` of a row, its type, its versions and its fields are the documentation of the constant."
-msgstr ""
+msgstr "每一项都放在 KMIP 相应内容所在的位置。操作按编号发送：Rust 中为 `acme::Operation::Tokenize.value()`；C++ 中为 `to_raw(acme::Operation::Tokenize)`；其他语言中就是该常量本身。厂商属性是其 *Vendor Identification* 与 *Attribute Name* 组成的一对。一行的 `description`、类型、版本和字段就是该常量的文档。"
 
 #: docs/vendors.md
 msgid "The `type` of a tag, or of a vendor attribute, says how its value is written and read:"
-msgstr ""
+msgstr "标签或厂商属性的 `type` 说明如何书写和读取它的值："
 
 #: docs/vendors.md
 msgid "Rust, `Value::`"
-msgstr ""
+msgstr "Rust，`Value::`"
 
 #: docs/vendors.md
 msgid "C, `kmip_item_`"
-msgstr ""
+msgstr "C，`kmip_item_`"
 
 #: docs/vendors.md
 msgid "Java and Node.js, `Item.`"
-msgstr ""
+msgstr "Java 和 Node.js，`Item.`"
 
 #: docs/vendors.md
 msgid "C# and Go (`Item.` and `kmipkit.`)"
-msgstr ""
+msgstr "C# 和 Go（`Item.` 和 `kmipkit.`）"
 
 #: docs/vendors.md
 msgid "C++ and Python, `Item::` and `Item.`"
-msgstr ""
+msgstr "C++ 和 Python，`Item::` 和 `Item.`"
 
 #: docs/vendors.md
 msgid "Big Integer"
-msgstr ""
+msgstr "Big Integer"
 
 #: docs/vendors.md
 msgid "`bool`; in Node.js, `boolean`"
-msgstr ""
+msgstr "`bool`；在 Node.js 中为 `boolean`"
 
 #: docs/vendors.md
 msgid "`Bool`; in Go, `Boolean`"
-msgstr ""
+msgstr "`Bool`；在 Go 中为 `Boolean`"
 
 #: docs/vendors.md
 msgid "For the maintainer"
-msgstr ""
+msgstr "供维护者参考"
 
 #: docs/vendors.md
 msgid "A pull request with a vendor's file is never merged as it is: `main` would have a file without its code. Everything else ignores it (the workflows have `paths-ignore: vendors/*/vendor.yaml`), so the checks that `main` requires stay pending and GitHub does not let it in. From an up-to-date `main`, with nothing changed:"
-msgstr ""
+msgstr "含有厂商文件的拉取请求绝不原样合并：否则 `main` 会有文件而没有相应的代码。其他一切都会忽略它（各工作流有 `paths-ignore: vendors/*/vendor.yaml`），因此 `main` 所必需的检查会一直待定，GitHub 不会让它合入。在最新的 `main` 上，并且没有任何改动："
 
 #: docs/vendors.md
 msgid "`123` is the number of the pull request. It takes the file **as data**: nothing of the fork runs, and the generator is that of `main`. It refuses a pull request that touches anything but one `vendor.yaml`, a file that is not valid, and a commit without the sign-off of its author, and says what to answer to the vendor. Then, in a branch `feature/vendor-<short name>`:"
-msgstr ""
+msgstr "`123` 是拉取请求的编号。它把文件**当作数据**处理：不运行来自分叉的任何内容，生成器是 `main` 的。如果拉取请求涉及一个 `vendor.yaml` 之外的任何内容、文件无效，或提交没有其作者的签署，它会拒绝，并说明应该如何答复厂商。然后，在分支 `feature/vendor-<short name>` 中："
 
 #: docs/vendors.md
 msgid "it puts the vendor's commits, with their author and their sign-off;"
-msgstr ""
+msgstr "放入厂商的提交，保留其作者和签署；"
 
 #: docs/vendors.md
 msgid "it makes the code of the eight languages, and the table of [what is included](1);"
-msgstr ""
+msgstr "生成八种语言的代码，以及[包括哪些内容](1)的表；"
 
 #: docs/vendors.md
 msgid "it adds the line of each changelog, and commits all that, signed off by you."
-msgstr ""
+msgstr "在每个变更日志中加上一行，并提交全部内容，由你签署。"
 
 #: docs/vendors.md
 msgid "It pushes nothing. What it prints at the end is what is left: to push the branch and to open the pull request, which closes the vendor's."
-msgstr ""
+msgstr "它不推送任何内容。它在最后输出的是剩下的步骤：推送该分支并创建拉取请求，后者会关闭厂商的拉取请求。"
 
 #: docs/vendors.md
 msgid "In a clone, `cargo xtask vendor check` checks every file of `vendors/`, `cargo xtask generate` makes the code after a change, and CI fails if one is not as the other says ([code generation](1)). The generated module of Rust, `crates/kmipkit/src/vendors/generated/<short name>.rs`, has:"
-msgstr ""
+msgstr "在克隆的仓库中，`cargo xtask vendor check` 检查 `vendors/` 的每个文件，`cargo xtask generate` 在更改之后生成代码，如果两者不一致，CI 会失败（[代码生成](1)）。生成的 Rust 模块 `crates/kmipkit/src/vendors/generated/<short name>.rs` 含有："
 
 #: docs/vendors.md
 msgid "The tables as data (`Vendor`)."
-msgstr ""
+msgstr "以数据形式给出的表（`Vendor`）。"
 
 #: docs/vendors.md
 msgid "The product at a version (`Product`)."
-msgstr ""
+msgstr "某个版本的产品（`Product`）。"
 
 #: docs/vendors.md
 msgid "One variant per tag: `id()`, `entry()`, `item(value)`, `structure(fields)`."
-msgstr ""
+msgstr "每个标签一个变体：`id()`、`entry()`、`item(value)`、`structure(fields)`。"
 
 #: docs/vendors.md
 msgid "One enum per extended enumeration or mask, and per enumeration of the vendor's own"
-msgstr ""
+msgstr "每个扩展的枚举或掩码，以及厂商自己的每个枚举，各有一个 enum"
 
 #: docs/vendors.md
 msgid "`value()`, `from_value()`, `read()`, `entry()`, and the conversion into the standard `Enumerated`."
-msgstr ""
+msgstr "`value()`、`from_value()`、`read()`、`entry()`，以及转换为标准的 `Enumerated`。"
 
 #: docs/vendors.md
 msgid "One variant per vendor attribute: `name()`, and `Attribute::VENDOR_IDENTIFICATION`."
-msgstr ""
+msgstr "每个厂商属性一个变体：`name()`，以及 `Attribute::VENDOR_IDENTIFICATION`。"
 
 #: docs/vendors.md
 msgid "The trait with one reading method per tag, named `<short name>_<tag>`."
-msgstr ""
+msgstr "每个标签有一个读取方法的 trait，方法名为 `<short name>_<tag>`。"
 
 #: docs/vendors.md
 msgid "A program can use a product that KMIPKit does not have, or that may not be published, without waiting for anybody: it reads the same `vendor.yaml`, with the same checks, when it runs. A file that is refused says all that is wrong, each with its line, in the text of one error. The file goes with the program, or the program has its text inside."
-msgstr ""
+msgstr "程序可以使用 KMIPKit 没有的或不能公开的产品，而不必等待任何人：它在运行时读取同样的 `vendor.yaml`，进行同样的检查。遭到拒绝的文件会在一个错误的文本中指出所有错误，每个都带有所在行。文件可以随程序一起提供，也可以把其文本放在程序内部。"
 
 #: docs/vendors.md
 msgid "From a file"
-msgstr ""
+msgstr "从文件"
 
 #: docs/vendors.md
 msgid "From its text"
-msgstr ""
+msgstr "从文本"
 
 #: docs/vendors.md
 msgid "[Rust](1) (feature `profile-files`)"
-msgstr ""
+msgstr "[Rust](1)（feature `profile-files`）"
 
 #: docs/vendors.md
 msgid "It gives the name of the product, and from then on the library knows the product by that name as it knows Cosmian KMS: its names in JSON and XML, the text of a message for a person, the check of the version. What the program does not get is constants: it asks for a number by its name (`vendor_tag`, `vendor_value`), or writes its own. A Rust program can also describe the product with the types of the library, in its own code. A file written for KMIPKit 1.5.0 is still loaded ([the versions of the format](1))."
-msgstr ""
+msgstr "它给出产品的名称，从此库就用该名称识别这个产品，与识别 Cosmian KMS 一样：它在 JSON 和 XML 中的名称、供人阅读的消息文本、版本检查。程序得不到的是常量：它按名称请求编号（`vendor_tag`、`vendor_value`），或自己书写。Rust 程序也可以在自己的代码中用库的类型描述该产品。为 KMIPKit 1.5.0 编写的文件仍可加载（[格式的各个版本](1)）。"
 
 #: docs/vendors.md
 msgid "What is included"
-msgstr ""
+msgstr "包括哪些内容"
 
 #: docs/vendors.md
 msgid "Product"
-msgstr ""
+msgstr "产品"
 
 #: docs/vendors.md
 msgid "Tags"
-msgstr ""
+msgstr "标签"
 
 #: docs/vendors.md
 msgid "Values of enumerations"
-msgstr ""
+msgstr "枚举的值"
 
 #: docs/vendors.md
 msgid "Bits of masks"
-msgstr ""
+msgstr "掩码的位"
 
 #: docs/vendors.md
 msgid "Vendor attributes"
-msgstr ""
+msgstr "厂商属性"
 
 #: docs/vendors.md
 msgid "[Cosmian KMS](1)"
-msgstr ""
+msgstr "[Cosmian KMS](1)"
 
 #: docs/vendors.md
 msgid "26, in 7 enumerations"
-msgstr ""
+msgstr "26 个，分属 7 个枚举"
 
 #: docs/vendors.md
 msgid "The vendor attributes of Cosmian KMS"
-msgstr ""
+msgstr "Cosmian KMS 的厂商属性"
 
 #: docs/vendors.md
 msgid "Their *Vendor Identification* is `cosmian`."
-msgstr ""
+msgstr "它们的 *Vendor Identification* 为 `cosmian`。"
 
 #: docs/vendors.md
 msgid "*Attribute Name*"
-msgstr ""
+msgstr "*Attribute Name*"
 
 #: docs/vendors.md
 msgid "sets it"
-msgstr ""
+msgstr "设置它"
 
 #: docs/vendors.md
 msgid "verified in 5.30.0 (earlier versions not checked)"
-msgstr ""
+msgstr "已在 5.30.0 中确认（没有检查更早的版本）"
 
 #: docs/vendors.md
 msgid "A JSON array of texts; Get Attributes gives it only when it is asked for"
-msgstr ""
+msgstr "由文本组成的 JSON 数组；只有请求它时，Get Attributes 才会给出"
 
 #: docs/vendors.md
 msgid "X509 Extension"
-msgstr ""
+msgstr "X509 Extension"
 
 #: docs/vendors.md
 msgid "For Certify: a configuration file of OpenSSL with a section v3_ca"
-msgstr ""
+msgstr "用于 Certify：带有 v3_ca 一节的 OpenSSL 配置文件"
 
 #: docs/vendors.md
 msgid "Requested Validity Days"
-msgstr ""
+msgstr "Requested Validity Days"
 
 #: docs/vendors.md
 msgid "For Certify"
-msgstr ""
+msgstr "用于 Certify"
 
 #: docs/vendors.md
 msgid "Wrapping Key ID"
-msgstr ""
+msgstr "Wrapping Key ID"
 
 #: docs/vendors.md
 msgid "The key that wraps the new object"
-msgstr ""
+msgstr "用来包装新对象的密钥"
 
 #: docs/vendors.md
 msgid "PGP User ID"
-msgstr ""
+msgstr "PGP User ID"
 
 #: docs/vendors.md
 msgid "For Create Key Pair; not in the FIPS builds of the server"
-msgstr ""
+msgstr "用于 Create Key Pair；不在该服务器的 FIPS 构建中"
 
 #: docs/vendors.md
 msgid "Covercrypt Access Structure"
-msgstr ""
+msgstr "Covercrypt Access Structure"
 
 #: docs/vendors.md
 msgid "For Create Key Pair: JSON; not in the FIPS builds of the server"
-msgstr ""
+msgstr "用于 Create Key Pair：JSON；不在该服务器的 FIPS 构建中"
 
 #: docs/vendors.md
 msgid "Covercrypt Access Policy"
-msgstr ""
+msgstr "Covercrypt Access Policy"
 
 #: docs/vendors.md
 msgid "For Create: the policy as UTF-8 text; not in the FIPS builds of the server"
-msgstr ""
+msgstr "用于 Create：UTF-8 文本形式的策略；不在该服务器的 FIPS 构建中"
 
 #: docs/vendors.md
 msgid "Covercrypt Attributes"
-msgstr ""
+msgstr "Covercrypt Attributes"
 
 #: docs/vendors.md
 msgid "For Locate: a JSON array of texts; not in the FIPS builds of the server"
-msgstr ""
+msgstr "用于 Locate：由文本组成的 JSON 数组；不在该服务器的 FIPS 构建中"
 
 #: docs/vendors.md
 msgid "Covercrypt Rekey Action"
-msgstr ""
+msgstr "Covercrypt Rekey Action"
 
 #: docs/vendors.md
 msgid "For Re-key Key Pair: JSON; not in the FIPS builds of the server"
-msgstr ""
+msgstr "用于 Re-key Key Pair：JSON；不在该服务器的 FIPS 构建中"
 
 #: docs/vendors.md
 msgid "Crypto Officer Ceremony"
-msgstr ""
+msgstr "Crypto Officer Ceremony"
 
 #: docs/vendors.md
 msgid "For Create Split Key: the text true; its vendor is always cosmian"
-msgstr ""
+msgstr "用于 Create Split Key：文本 true；其厂商始终为 cosmian"
 
 #: docs/vendors.md
 msgid "Split Key Source"
-msgstr ""
+msgstr "Split Key Source"
 
 #: docs/vendors.md
 msgid "reads it"
-msgstr ""
+msgstr "读取它"
 
 #: docs/vendors.md
 msgid "On each share; its vendor is always cosmian"
-msgstr ""
+msgstr "在每个份额上；其厂商始终为 cosmian"
 
 #: docs/vendors.md
 msgid "Share Wrapping Key"
-msgstr ""
+msgstr "Share Wrapping Key"
 
 #: docs/vendors.md
 msgid "HSM Label"
-msgstr ""
+msgstr "HSM Label"
 
 #: docs/vendors.md
 msgid "introduced in 5.31.0"
-msgstr ""
+msgstr "在 5.31.0 中引入"
 
 #: docs/vendors.md
 msgid "On a key of an HSM"
-msgstr ""
+msgstr "在 HSM 的密钥上"
 
 #: docs/vendors.md
 msgid "Cosmian's rows are `verified` in 5.30.0: they were read from its sources at that tag and no older version was checked ([interop.md](1)). One vendor attribute, `hsm-label`, was `introduced` in 5.31.0."
-msgstr ""
+msgstr "Cosmian 的各行在 5.30.0 中为 `verified`：它们是从该 Git 标签的源代码中读取的，没有检查更早的版本（[interop.md](1)）。有一个厂商属性 `hsm-label` 是在 5.31.0 中 `introduced` 的。"
 
 #: docs/vendors.md
 msgid "Vendor items are kept at two places: the fields of a response payload and the attributes. A vendor field inside another structure of KMIP (a *Key Block*, for example) is still an unexpected field."
-msgstr ""
+msgstr "厂商的条目在两处保留：响应载荷的字段和属性。位于 KMIP 其他结构（例如 *Key Block*）内部的厂商字段，仍是意外的字段。"
 
 #: docs/vendors.md
 msgid "A request payload received by this library (server-to-client operations) does not keep vendor fields."
-msgstr ""
+msgstr "本库收到的请求载荷（服务器到客户端的操作）不保留厂商字段。"
 
 #: docs/vendors.md
 msgid "An operation of a vendor (a value `8XXXXXXX` of *Operation*) has no request of its own: it is asked for by its number and the fields of its payload, with `Client::send_operation` and `Batch::add_operation` (1.4.0). It can be neither checked nor previewed without sending it."
-msgstr ""
+msgstr "厂商的操作（*Operation* 的 `8XXXXXXX` 值）没有自己的请求：用其编号和载荷的字段来请求，使用 `Client::send_operation` 和 `Batch::add_operation`（1.4.0）。不发送就无法检查或预览它。"
 
 #: docs/vendors.md
 msgid "The standard *Vendor Attribute* structure (`Attribute::Vendor`) and *Message Extension* are part of KMIP, not of this: they work without any table. The version of the product declared for a connection does not refuse a vendor attribute that the version does not have."
-msgstr ""
+msgstr "标准的 *Vendor Attribute* 结构（`Attribute::Vendor`）和 *Message Extension* 属于 KMIP，而不属于这里所说的内容：它们不需要任何表就能工作。为连接声明的产品版本，不会拒绝该版本没有的厂商属性。"
 
 #: docs/vendors.md
 msgid "`send_raw` and `send_operation` send the *Message Extensions* of their call, and give the payload of the answer, without those of the answer. A critical one is an error there too."
-msgstr ""
+msgstr "`send_raw` 和 `send_operation` 会发送其调用的 *Message Extensions*，并给出响应的载荷，但不给出响应的 *Message Extensions*。其中如果有关键的，在那里同样是错误。"
 
 #: docs/vendors.md
 msgid "A `vendor.yaml` loaded by a program is known to the library that loaded it. The library of [crypto-agility](1) is another, with the tables built into it only. The key `vendor` of a profile file takes only those too: the program names a product it loaded in the vendors of the connection."
-msgstr ""
+msgstr "程序加载的 `vendor.yaml`，只有加载它的库才知道。[密码敏捷性](1)的库是另一个库，只有内置的表。profile 文件的键 `vendor` 也只接受内置的：程序加载的产品，要在连接的厂商中指明。"
 
 #: docs/profiles.md
 msgid "Server profiles and settings"
-msgstr ""
+msgstr "服务器 profile 和设置"
 
 #: docs/profiles.md
 msgid "KMIP servers differ: in the forms they read where KMIP allows two, and in what they do where they do not follow KMIP. This library does what KMIP says unless it is told otherwise, and keeps what each known server needs in a **profile**: the settings that make the client work with one product at one version, each with the reason."
-msgstr ""
+msgstr "各个 KMIP 服务器有所不同：在 KMIP 允许两种形式的地方，它们读取的形式不同；在不遵循 KMIP 的地方，它们的行为不同。除非另行指定，本库按 KMIP 的规定行事，并把每个已知服务器所需的内容保存在一个 **profile** 中：即使客户端能与某个产品的某个版本配合的各项设置，每项都附有理由。"
 
 #: docs/profiles.md
 msgid "The examples of this page use the profile of Cosmian KMS 5.30.0 because it was the first one written. Nothing here is particular to it: any profile, built in or loaded from a file, is used the same way."
-msgstr ""
+msgstr "本页的示例使用 Cosmian KMS 5.30.0 的 profile，因为它是最先编写的。这里没有任何内容是它特有的：任何 profile，无论是内置的还是从文件加载的，用法都相同。"
 
 #: docs/profiles.md
 msgid "[Three levels](1): the call, the connection, the profile, the standard."
-msgstr ""
+msgstr "[三个级别](1)：调用、连接、profile，以及标准。"
 
 #: docs/profiles.md
 msgid "[Profiles](1): which exist, how to choose one, and what an unknown version does."
-msgstr ""
+msgstr "[Profile](1)：有哪些，如何选择，以及遇到未知版本时怎么办。"
 
 #: docs/profiles.md
 msgid "[Detecting the profile of a server](1): asking the server what it is, and which profile there is for it."
-msgstr ""
+msgstr "[检测服务器的 profile](1)：询问服务器它是什么，以及有哪个适合它的 profile。"
 
 #: docs/profiles.md
 msgid "[Loading a profile at run time](1): a profile in a file, for a server the library has none for."
-msgstr ""
+msgstr "[在运行时加载 profile](1)：文件中的 profile，用于库没有相应 profile 的服务器。"
 
 #: docs/profiles.md
 msgid "[Making a profile with the probe](1): measuring a server there is no profile for."
-msgstr ""
+msgstr "[用探测工具制作 profile](1)：实测没有 profile 的服务器。"
 
 #: docs/profiles.md
 msgid "[Every point where servers differ](1): the inventory, with the default, the setting, and who may change it."
-msgstr ""
+msgstr "[服务器有所不同的每一处](1)：清单，包括默认值、设置，以及谁可以更改它。"
 
 #: docs/profiles.md
 msgid "[Adding a profile](1)."
-msgstr ""
+msgstr "[增加一个 profile](1)。"
 
 #: docs/profiles.md
 msgid "The decisions are [0022](1) and [0031](2); the format of a profile is [profiles/format.md](3); the program that writes one is [probe.md](4); what the library does for each server it was tested against is in [interop.md](5)."
-msgstr ""
+msgstr "相关决策为 [0022](1) 和 [0031](2)；profile 的格式见 [profiles/format.md](3)；写出 profile 的程序见 [probe.md](4)；库针对每个测试过的服务器做了什么，见 [interop.md](5)。"
 
 #: docs/profiles.md
 msgid "Three levels"
-msgstr ""
+msgstr "三个级别"
 
 #: docs/profiles.md
 msgid "What a message uses is decided, the most specific first, by:"
-msgstr ""
+msgstr "一条消息使用什么，由以下各级决定，最具体的在前："
 
 #: docs/profiles.md
 msgid "**The call**: `Call` (`client.create_aes_key(256).mask_names(MaskNames::Number)`), `Batch` (`client.batch().mask_names(..)`), and `CallOptions` for a request built by hand (`send_with`, `send_raw`, `validate_request`, `preview_request`); the asynchronous client has the same. In C, `kmip_call` and `kmip_batch_set_call`."
-msgstr ""
+msgstr "**调用**：`Call`（`client.create_aes_key(256).mask_names(MaskNames::Number)`）、`Batch`（`client.batch().mask_names(..)`），以及用于手工构造的请求的 `CallOptions`（`send_with`、`send_raw`、`validate_request`、`preview_request`）；异步客户端也有同样的内容。在 C 中为 `kmip_call` 和 `kmip_batch_set_call`。"
 
 #: docs/profiles.md
 msgid "**The connection**: `Client::builder(host)` and the pools made from it, or `Client::set_settings` later ([on a live connection](1)). In C, `kmip_options`, or `kmip_client_set_settings` later."
-msgstr ""
+msgstr "**连接**：`Client::builder(host)` 以及由它创建的连接池，或之后使用 `Client::set_settings`（[在活动的连接上](1)）。在 C 中为 `kmip_options`，或之后使用 `kmip_client_set_settings`。"
 
 #: docs/profiles.md
 msgid "**The server's profile**, if the connection has one (`ClientBuilder::profile`; in C, `profile_product` and `profile_version` of `kmip_options`)."
-msgstr ""
+msgstr "**服务器的 profile**，如果连接有 profile（`ClientBuilder::profile`；在 C 中为 `kmip_options` 的 `profile_product` 和 `profile_version`）。"
 
 #: docs/profiles.md
 msgid "**The standard**, for what none of them says."
-msgstr ""
+msgstr "**标准**，用于以上各级都没有说明的内容。"
 
 #: docs/profiles.md
 msgid "The result does not depend on the order in which a builder is told things: `.mask_names(..)` before or after `.profile(..)` comes first either way. `Settings` holds the same choices as values, for a program that reads them from its configuration (`ClientBuilder::settings`, `Call::settings`, `Settings::or` to merge two)."
-msgstr ""
+msgstr "结果不取决于向 builder 指定各项内容的顺序：`.mask_names(..)` 无论在 `.profile(..)` 之前还是之后，都优先。`Settings` 以值的形式保存同样的选择，供从配置中读取它们的程序使用（`ClientBuilder::settings`、`Call::settings`，用 `Settings::or` 合并两者）。"
 
 #: docs/profiles.md
 msgid "A program that talks to several servers makes one client for each, with that server's profile, and the same calls go to all of them: it never asks which server it is talking to."
-msgstr ""
+msgstr "与多台服务器通信的程序为每台创建一个客户端，使用该服务器的 profile，同样的调用可以发给所有服务器：它从不询问自己在与哪台服务器通信。"
 
 #: docs/profiles.md
 msgid "Every language has every setting, the profile, and the three levels; only the spelling changes. Each value is an enumeration of the language; what is not given (`null`, `None`, `0`) is left to the next level. The pages of each language say more: [C](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
-msgstr ""
+msgstr "每种语言都有每个设置、profile 和三个级别；只有写法不同。每个值都是该语言的一个枚举；没有给出的（`null`、`None`、`0`）交由下一级决定。详见各语言的页面：[C](1)、[Java](2)、[C#](3)、[C++](4)、[Python](5)、[Go](6)、[Node.js](7)。"
 
 #: docs/profiles.md
 msgid "Every profile, built in and loaded"
-msgstr ""
+msgstr "每个 profile，包括内置的和加载的"
 
 #: docs/profiles.md
 msgid "`profiles::tables()` (`profiles::ALL`: the built-in ones)"
-msgstr ""
+msgstr "`profiles::tables()`（`profiles::ALL`：内置的 profile）"
 
 #: docs/profiles.md
 msgid "A profile"
-msgstr ""
+msgstr "一个 profile"
 
 #: docs/profiles.md
 msgid "`kmip_profile_find(product, version, &profile, &error)`, or `kmip_profile_check`"
@@ -795,127 +795,127 @@ msgstr "`kmip_profile_find(product, version, &profile, &error)`，或 `kmip_prof
 
 #: docs/profiles.md
 msgid "...what it sets, and why"
-msgstr ""
+msgstr "……它设置什么，以及原因"
 
 #: docs/profiles.md
 msgid "...as settings"
-msgstr ""
+msgstr "……以设置的形式"
 
 #: docs/profiles.md
 msgid "...its name and product"
-msgstr ""
+msgstr "……它的名称和产品"
 
 #: docs/profiles.md
 msgid "...where it comes from"
-msgstr ""
+msgstr "……它来自哪里"
 
 #: docs/profiles.md
 msgid "Which profile a server needs"
-msgstr ""
+msgstr "服务器需要哪个 profile"
 
 #: docs/profiles.md
 msgid "`client.detect_profile()` (also `.await` on `aio::Client`), `profiles::identify(&answer)`: `Detected`"
-msgstr ""
+msgstr "`client.detect_profile()`（在 `aio::Client` 上也可用 `.await`）、`profiles::identify(&answer)`：`Detected`"
 
 #: docs/profiles.md
 msgid "A profile from a file"
-msgstr ""
+msgstr "来自文件的 profile"
 
 #: docs/profiles.md
 msgid "`Profile::from_file(path, version)`, `Profile::from_str(text, version)`, `profiles::load_file`, `load_str`, `validate` (feature `profile-files`)"
-msgstr ""
+msgstr "`Profile::from_file(path, version)`、`Profile::from_str(text, version)`、`profiles::load_file`、`load_str`、`validate`（feature `profile-files`）"
 
 #: docs/profiles.md
 msgid "...for a connection"
-msgstr ""
+msgstr "……用于连接"
 
 #: docs/profiles.md
 msgid "`profile_product`, `profile_version` of `kmip_options`"
-msgstr ""
+msgstr "`kmip_options` 的 `profile_product`、`profile_version`"
 
 #: docs/profiles.md
 msgid "`profile` of the `Options`"
-msgstr ""
+msgstr "`Options` 的 `profile`"
 
 #: docs/profiles.md
 msgid "The connection's settings"
-msgstr ""
+msgstr "连接的设置"
 
 #: docs/profiles.md
 msgid "fields of `kmip_options`"
-msgstr ""
+msgstr "`kmip_options` 的字段"
 
 #: docs/profiles.md
 msgid "`maskNames` of the `Options`"
-msgstr ""
+msgstr "`Options` 的 `maskNames`"
 
 #: docs/profiles.md
 msgid "A call's settings"
-msgstr ""
+msgstr "调用的设置"
 
 #: docs/profiles.md
 msgid "`client.create(..).mask_names(..)`, `CallOptions` for `send_with`, `send_raw`, `validate_request`, `preview_request`"
-msgstr ""
+msgstr "`client.create(..).mask_names(..)`；用于 `send_with`、`send_raw`、`validate_request`、`preview_request` 的 `CallOptions`"
 
 #: docs/profiles.md
 msgid "fields of `kmip_call`"
-msgstr ""
+msgstr "`kmip_call` 的字段"
 
 #: docs/profiles.md
 msgid "`Call.maskNames(..)`, given to `send`, `sendRaw`, `validateRequest`, `previewRequest` (of `Client` and `AsyncPool`)"
-msgstr ""
+msgstr "`Call.maskNames(..)`，传给 `send`、`sendRaw`、`validateRequest`、`previewRequest`（`Client` 和 `AsyncPool` 的）"
 
 #: docs/profiles.md
 msgid "`Call.WithMaskNames(..)`, given to `Send`, `SendRaw` (of `Client`), `SendAsync`, `SendRawAsync` (of `AsyncPool`), `ValidateRequest`, `PreviewRequest` (of both)"
-msgstr ""
+msgstr "`Call.WithMaskNames(..)`，传给 `Send`、`SendRaw`（`Client` 的）、`SendAsync`、`SendRawAsync`（`AsyncPool` 的）、`ValidateRequest`、`PreviewRequest`（两者的）"
 
 #: docs/profiles.md
 msgid "`CallOptions::mask_names`, given to `send`, `send_raw`, `validate_request`, `preview_request` (of `Client` and `AsyncPool`)"
-msgstr ""
+msgstr "`CallOptions::mask_names`，传给 `send`、`send_raw`、`validate_request`、`preview_request`（`Client` 和 `AsyncPool` 的）"
 
 #: docs/profiles.md
 msgid "`Call(mask_names=..)`, the `call=` of every operation and of `send`, `send_raw`, `validate_request`, `preview_request`"
-msgstr ""
+msgstr "`Call(mask_names=..)`，即每个操作以及 `send`、`send_raw`、`validate_request`、`preview_request` 的 `call=`"
 
 #: docs/profiles.md
 msgid "`CallOptions.MaskNames`, given to `SendWith`, `SendRaw`, `ValidateRequest`, `PreviewRequest`, and to `AsyncPool.Go`, `GoRaw`, `SendRaw`"
-msgstr ""
+msgstr "`CallOptions.MaskNames`，传给 `SendWith`、`SendRaw`、`ValidateRequest`、`PreviewRequest`，以及 `AsyncPool.Go`、`GoRaw`、`SendRaw`"
 
 #: docs/profiles.md
 msgid "`maskNames` of the `Call`: the `call` of every operation, and the last argument of `send`, `sendRaw`, `validateRequest`, `previewRequest` (of `Client` and `AsyncPool`)"
-msgstr ""
+msgstr "`Call` 的 `maskNames`：每个操作的 `call`，以及 `send`、`sendRaw`、`validateRequest`、`previewRequest` 的最后一个参数（`Client` 和 `AsyncPool` 的）"
 
 #: docs/profiles.md
 msgid "A batch's settings"
-msgstr ""
+msgstr "批处理的设置"
 
 #: docs/profiles.md
 msgid "The settings as one value"
-msgstr ""
+msgstr "把各项设置作为一个值"
 
 #: docs/profiles.md
 msgid "`Settings`, a plain object: `{ ...b, ...a }`"
-msgstr ""
+msgstr "`Settings`，一个普通对象：`{ ...b, ...a }`"
 
 #: docs/profiles.md
 msgid "...given to a connection, a call, a batch"
-msgstr ""
+msgstr "……传给连接、调用、批处理"
 
 #: docs/profiles.md
 msgid "`.settings(s)` of the builder, `Call`, `Batch`, `CallOptions`"
-msgstr ""
+msgstr "builder、`Call`、`Batch`、`CallOptions` 的 `.settings(s)`"
 
 #: docs/profiles.md
 msgid "the fields of `kmip_options`, `kmip_call`"
-msgstr ""
+msgstr "`kmip_options`、`kmip_call` 的字段"
 
 #: docs/profiles.md
 msgid "A client already connected"
-msgstr ""
+msgstr "已连接的客户端"
 
 #: docs/profiles.md
 msgid "A listener's forms"
-msgstr ""
+msgstr "监听器的形式"
 
 #: docs/profiles.md
 msgid "`naming` of `kmip_listener_options`"
@@ -923,75 +923,75 @@ msgstr "`kmip_listener_options` 的 `naming`"
 
 #: docs/profiles.md
 msgid "`naming` of the `ListenerOptions`"
-msgstr ""
+msgstr "`ListenerOptions` 的 `naming`"
 
 #: docs/profiles.md
 msgid "Two servers, one with a profile, and a call with a setting of its own"
-msgstr ""
+msgstr "两台服务器，其中一台使用 profile，以及一个带有自己设置的调用"
 
 #: docs/profiles.md
 msgid "The settings, with the values of each (the default first):"
-msgstr ""
+msgstr "各项设置，以及每项的值（默认值在前）："
 
 #: docs/profiles.md
 msgid "C constants"
-msgstr ""
+msgstr "C 常量"
 
 #: docs/profiles.md
 msgid "`negotiation` (the connection only): `Negotiation::{UnreadableIsRefusal, OnlyRefusals}`"
-msgstr ""
+msgstr "`negotiation`（只用于连接）：`Negotiation::{UnreadableIsRefusal, OnlyRefusals}`"
 
 #: docs/profiles.md
 msgid "`identifier_check` (no profile sets it): `IdentifierCheck::{Match, Off}`"
-msgstr ""
+msgstr "`identifier_check`（没有任何 profile 设置它）：`IdentifierCheck::{Match, Off}`"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer` (a number of bytes, for diagnosing; no profile sets it): `Some(0)` none, `Some(n)` up to n"
-msgstr ""
+msgstr "`keep_unread_answer`（字节数，用于诊断；没有任何 profile 设置它）：`Some(0)` 表示不保留，`Some(n)` 表示最多 n 个"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer`, `int64_t`: 0 nothing said, negative none, positive up to that"
-msgstr ""
+msgstr "`keep_unread_answer`，`int64_t`：0 表示没有指定，负数表示不保留，正数表示最多保留这么多"
 
 #: docs/profiles.md
 msgid "`keepUnreadAnswer`: `Integer`, `null` nothing said, 0 none"
-msgstr ""
+msgstr "`keepUnreadAnswer`：`Integer`，`null` 表示没有指定，0 表示不保留"
 
 #: docs/profiles.md
 msgid "`KeepUnreadAnswer`: `int?`, `null` nothing said, 0 none"
-msgstr ""
+msgstr "`KeepUnreadAnswer`：`int?`，`null` 表示没有指定，0 表示不保留"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer`: `std::optional<std::int64_t>`, empty nothing said, 0 none"
-msgstr ""
+msgstr "`keep_unread_answer`：`std::optional<std::int64_t>`，为空表示没有指定，0 表示不保留"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer`: `int`, `None` nothing said, 0 none"
-msgstr ""
+msgstr "`keep_unread_answer`：`int`，`None` 表示没有指定，0 表示不保留"
 
 #: docs/profiles.md
 msgid "`KeepUnreadAnswer`: `int`, 0 nothing said, negative none"
-msgstr ""
+msgstr "`KeepUnreadAnswer`：`int`，0 表示没有指定，负数表示不保留"
 
 #: docs/profiles.md
 msgid "`keepUnreadAnswer`: a number, left out nothing said, 0 none"
-msgstr ""
+msgstr "`keepUnreadAnswer`：数字，不写表示没有指定，0 表示不保留"
 
 #: docs/profiles.md
 msgid "In Go the constants join the type and the value: `MaskNamesNumber`, `JSONNumbersHexadecimal`, `NegotiationOnlyRefusals`. A `Naming` (for a listener, and for encoding an item by hand) says the same with flags, as `kmip_naming` does: `mask_numbers`, `hexadecimal_tags`... in each language's spelling."
-msgstr ""
+msgstr "在 Go 中，常量把类型和值连在一起：`MaskNamesNumber`、`JSONNumbersHexadecimal`、`NegotiationOnlyRefusals`。`Naming`（用于监听器以及手工编码条目）用标志表达同样的内容，与 `kmip_naming` 相同：`mask_numbers`、`hexadecimal_tags`……采用各语言的写法。"
 
 #: docs/profiles.md
 msgid "A value of an entry is the language's own: `Setting::MaskNames(MaskNames::Number)` in Rust, `KMIP_MASK_NAMES_NUMBER` (with `value_name` `\"Number\"`) in C, `MaskNames.NUMBER` in Java, Python and Node.js, `MaskNames.Number` in C#, `MaskNames::Number` in C++, `MaskNamesNumber` in Go. The note is the same text everywhere."
-msgstr ""
+msgstr "条目的值采用各语言自己的形式：Rust 中为 `Setting::MaskNames(MaskNames::Number)`，C 中为 `KMIP_MASK_NAMES_NUMBER`（`value_name` 为 `\"Number\"`），Java、Python 和 Node.js 中为 `MaskNames.NUMBER`，C# 中为 `MaskNames.Number`，C++ 中为 `MaskNames::Number`，Go 中为 `MaskNamesNumber`。说明文字在各处都相同。"
 
 #: docs/profiles.md
 msgid "Changing the settings of a live connection"
-msgstr ""
+msgstr "更改活动连接的设置"
 
 #: docs/profiles.md
 msgid "`set_settings` (in each language's spelling) changes the settings of one connection: what it says comes over what the connection had, what it does not say stays, and a call still comes first. It applies to the calls that start after it returns, and to the connections the client opens again."
-msgstr ""
+msgstr "`set_settings`（按各语言的写法）更改一个连接的设置：它指定的内容覆盖连接原有的，没有指定的保持不变，而调用仍然优先。它适用于在它返回之后开始的调用，以及客户端重新打开的连接。"
 
 #: docs/profiles.md
 msgid "**A client** serves one call at a time. In C the caller keeps that rule, as for every function that takes a `kmip_client`; Java, C#, C++, Python, Go and Node.js hold a lock, so a change made from another thread waits for the call in progress and is never seen half-way by one."
