@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 
 use certificates::Certificates;
 use common::{folder, policy, write};
+use kmipkit::client::CallOptions;
 use kmipkit::protocol::message::{
     MessageExtension, RequestBatchItem, RequestMessage, ResponseMessage,
 };
@@ -23,7 +24,8 @@ use kmipkit::transport::listener::ListenerConfig;
 use kmipkit::transport::tls::TlsTransport;
 use kmipkit::{Client, Version, ttlv};
 use kmipkit_agility::{
-    Answer, CentralServer, ChangeKind, ClientReport, Policy, Source, Store, WhenUnavailable,
+    Answer, CentralServer, ChangeKind, ClientReport, Policy, Source, Store, StoreError,
+    WhenUnavailable,
 };
 use serving::{builder, eventually, store, store_as};
 
@@ -1978,4 +1980,183 @@ fn nothing_is_sent_once_the_certificate_has_ended() {
     });
     let _ = serving.join().unwrap();
     assert_eq!(asked.load(Ordering::SeqCst), 0);
+}
+
+/// Without limits of its own a central server answers with 2 MiB at most, and with
+/// those that its program says, what they say.
+#[test]
+fn a_central_server_that_is_told_no_limit_has_that_of_every_language() {
+    use kmipkit::protocol::Identifier;
+    use kmipkit::protocol::operations::GetRequest;
+    use kmipkit_agility::DEFAULT_MAX_MESSAGE_SIZE;
+    let certificates = Certificates::new();
+    let folder = folder("two-mebibytes");
+    let mut large = policy("payments", "DES", "AES");
+    large.push_str(&format!("# {}\n", "x".repeat(1000)).repeat(200));
+    write(&folder, "payments", &large);
+    everyone(&folder, &["payments"]);
+    assert!(20 * large.len() > DEFAULT_MAX_MESSAGE_SIZE);
+    for (limits, answered) in [(None, false), (Some(ttlv::Limits::default()), true)] {
+        let mut listener = ListenerConfig::new()
+            .identity_pem(
+                certificates.server.certificate_pem(),
+                certificates.server.key_pem(),
+            )
+            .ca_pem(certificates.authority.certificate_pem());
+        if let Some(limits) = limits {
+            listener = listener.limits(limits);
+        }
+        let server = CentralServer::builder(&folder, listener);
+        let server = server.address("127.0.0.1:0").start().unwrap();
+        let get = GetRequest {
+            unique_identifier: Some(Identifier::from(version_of(&server, "payments"))),
+            ..GetRequest::default()
+        };
+        let get = RequestBatchItem::new(Operation::Get, get.encode(Version::V2_1).unwrap());
+        let message = RequestMessage::new(Version::V2_1, vec![get; 20]);
+        let port = server.local_addr().port();
+        let mut transport =
+            TlsTransport::connect("localhost", port, &certificates.config()).unwrap();
+        let answer = exchange(&mut transport, &message);
+        let whole = answer.batch_items.len() == 20;
+        assert_eq!(whole, answered, "{:?}", answer.batch_items.last());
+    }
+}
+
+#[test]
+fn common_agility_central_that_looks_at_who_comes() {
+    let certificates = Certificates::new();
+    let folder = folder("who-comes");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    assign(&folder, "  - cn: client\n    policies: [payments]\n");
+    let list = |revoked: &[_]| certificates.authority.revocation_list(revoked, 7);
+    let (none, with_client) = (list(&[]), list(&[&certificates.client]));
+    let file = |name: &str, list: &[u8]| {
+        let path = folder.join(name);
+        std::fs::write(&path, list).unwrap();
+        path
+    };
+    let (none_file, client_file) = (file("ca.crl", &none), file("revoked.crl", &with_client));
+    let mut two = ttlv::Limits::default();
+    two.max_message_items = 2;
+    let new = || {
+        ListenerConfig::new()
+            .identity_pem(
+                certificates.server.certificate_pem(),
+                certificates.server.key_pem(),
+            )
+            .ca_pem(certificates.authority.certificate_pem())
+    };
+    let elsewhere = || new().server_name("kms.example.com");
+    for (listener, let_in) in [
+        (elsewhere().server_name("client").crl_file(none_file), true),
+        (elsewhere(), false),
+        (new().crl_file(client_file), false),
+        (new().crl_pem(none), true),
+        (new().crl_pem(with_client), false),
+        (new().limits(two), false),
+    ] {
+        let server = CentralServer::builder(&folder, listener);
+        let server = server.address("localhost:0").start().unwrap();
+        let store = store(&certificates, &server).build();
+        let guard = store.guard(kmipkit_agility::Mode::Enforce);
+        assert_eq!(guard.is_ok(), let_in);
+        if let Err(error) = guard {
+            assert!(matches!(error, StoreError::Unavailable(_)), "{error}");
+        }
+    }
+}
+
+/// There is one list of vendors in Rust, that of the library.
+#[test]
+fn common_agility_vendor_of_the_program() {
+    let certificates = Certificates::new();
+    let folder = folder("vendor");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    let server = server(&certificates, &folder);
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../vendors/example.yaml");
+    let acme = kmipkit::vendors::load_file(path).unwrap();
+    let (port, config) = (server.local_addr().port(), certificates.config());
+    let store = Store::builder(Source::central(move || {
+        let builder = Client::builder("localhost").port(port);
+        builder.tls(config.clone()).vendor(acme).connect()
+    }));
+    let guard = store.build().guard(kmipkit_agility::Mode::Enforce).unwrap();
+    assert_eq!(guard.policies().len(), 1);
+    let refused = kmipkit::vendors::load_str("product: Acme KMS\n").unwrap_err();
+    assert!(!refused.to_string().is_empty());
+}
+
+/// A transport of the program: another client carries its messages.
+struct Through(Client);
+
+impl Transport for Through {
+    fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, kmipkit::transport::Error> {
+        let answer = self.0.exchange_message(request, &CallOptions::new());
+        let answer = answer.map_err(|error| std::io::Error::other(error.to_string()))?;
+        Ok(answer.to_vec())
+    }
+}
+
+#[test]
+fn common_agility_store_with_a_client_of_the_program() {
+    use kmipkit::client::{Event, Verdict};
+    let certificates = Certificates::new();
+    let folder = folder("own-client");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    let server = server(&certificates, &folder);
+    let (port, config) = (server.local_addr().port(), certificates.config());
+    let plain = move || {
+        Client::builder("localhost")
+            .port(port)
+            .tls(config.clone())
+            .connect()
+    };
+    let (gets, asked) = (Arc::new(AtomicU16::new(0)), Arc::new(AtomicU16::new(0)));
+    let connect = {
+        let (gets, asked, plain) = (Arc::clone(&gets), Arc::clone(&asked), plain.clone());
+        move || {
+            let (gets, asked) = (Arc::clone(&gets), Arc::clone(&asked));
+            let mut client = plain()?;
+            client.set_trace(move |event| {
+                if matches!(event, Event::Call { operation, .. } if operation == "Get") {
+                    gets.fetch_add(1, Ordering::SeqCst);
+                }
+            });
+            client.set_request_hook(move |_| {
+                asked.fetch_add(1, Ordering::SeqCst);
+                Verdict::Send
+            });
+            Ok(client)
+        }
+    };
+    let store = Store::builder(Source::central(connect)).build();
+    let guard = store.guard(kmipkit_agility::Mode::Enforce).unwrap();
+    assert_eq!(gets.load(Ordering::SeqCst), 1);
+    assert!(asked.load(Ordering::SeqCst) > 1);
+    eventually("the store listens", || listening(&server));
+    write(&folder, "payments", &policy("payments", "DES, RC4", "AES"));
+    server.refresh();
+    eventually("the change", || guard_refuses_rc4(&guard).then_some(()));
+
+    for refuses in [false, true] {
+        let plain = plain.clone();
+        let over = move || {
+            let under = plain()?;
+            let version = under.version();
+            let mut client = Client::over(Through(under), version);
+            if refuses {
+                client.set_request_hook(|message| match message.batch_items[0].operation.known() {
+                    Some(Operation::Get) => Verdict::Refuse("no Get today".into()),
+                    _ => Verdict::Send,
+                });
+            }
+            Ok(client)
+        };
+        let store = Store::builder(Source::kmip(over, ["payments"])).build();
+        match store.guard(kmipkit_agility::Mode::Enforce) {
+            Ok(guard) => assert!(!refuses && guard.policies().len() == 1),
+            Err(error) => assert!(refuses && error.to_string().contains("no Get today")),
+        }
+    }
 }
