@@ -94,6 +94,28 @@ pub fn listen() -> (u16, mpsc::IntoIter<TcpStream>) {
     (port, connections.into_iter())
 }
 
+/// A TLS server at [`listen`]'s port that waits `pause` before each handshake and
+/// hands each connection to `serve`, on a thread of its own: the port.
+pub fn serve_tls(
+    certificates: &Certificates,
+    pause: std::time::Duration,
+    serve: impl Fn(SslStream<TcpStream>) + Clone + Send + 'static,
+) -> u16 {
+    let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
+    let (port, connections) = listen();
+    thread::spawn(move || {
+        for tcp in connections {
+            thread::sleep(pause);
+            let Ok(stream) = acceptor.accept(tcp) else {
+                continue;
+            };
+            let serve = serve.clone();
+            thread::spawn(move || serve(stream));
+        }
+    });
+    port
+}
+
 /// Starts a server that serves every connection on a thread of its own and
 /// closes each after `requests_per_connection` requests, as a server does
 /// with a connection it considers idle. Zero means it never closes one.
@@ -743,39 +765,29 @@ fn vendor_to_ttlv(encoding: Encoding, text: &str) -> Option<Vec<u8>> {
 /// ([`fake::echo`](crate::fake::echo)), in the same encoding: what the tests
 /// of the forms of JSON and XML look at.
 pub fn serve_echo(certificates: &Certificates) -> u16 {
-    let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let (port, connections) = listen();
-    thread::spawn(move || {
-        for tcp in connections {
-            let Ok(mut stream) = acceptor.accept(tcp) else {
+    serve_tls(certificates, std::time::Duration::ZERO, |mut stream| {
+        let mut received = Vec::new();
+        let mut chunk = [0; 4096];
+        while let Ok(read @ 1..) = stream.read(&mut chunk) {
+            received.extend_from_slice(&chunk[..read]);
+            let text = String::from_utf8_lossy(&received).trim().to_string();
+            let encoding = if text.starts_with('{') {
+                Encoding::Json
+            } else {
+                Encoding::Xml
+            };
+            // A document that is not complete does not decode.
+            let Some(request) = vendor_to_ttlv(encoding, &text) else {
                 continue;
             };
-            thread::spawn(move || {
-                let mut received = Vec::new();
-                let mut chunk = [0; 4096];
-                while let Ok(read @ 1..) = stream.read(&mut chunk) {
-                    received.extend_from_slice(&chunk[..read]);
-                    let text = String::from_utf8_lossy(&received).trim().to_string();
-                    let encoding = if text.starts_with('{') {
-                        Encoding::Json
-                    } else {
-                        Encoding::Xml
-                    };
-                    // A document that is not complete does not decode.
-                    let Some(request) = vendor_to_ttlv(encoding, &text) else {
-                        continue;
-                    };
-                    let mut response = from_ttlv(encoding, crate::fake::echo(&request, &text));
-                    response.push(b'\n');
-                    if stream.write_all(&response).is_err() {
-                        break;
-                    }
-                    received.clear();
-                }
-            });
+            let mut response = from_ttlv(encoding, crate::fake::echo(&request, &text));
+            response.push(b'\n');
+            if stream.write_all(&response).is_err() {
+                break;
+            }
+            received.clear();
         }
-    });
-    port
+    })
 }
 
 /// What [`serve_unreadable`] answers in JSON: a message that arrives whole
@@ -797,60 +809,48 @@ pub const UNREADABLE_TTLV: &[u8] = &[
 /// request: [`UNREADABLE_TTLV`], [`UNREADABLE_JSON`] or [`UNREADABLE_XML`].
 /// What the tests of keeping such an answer in the error send to.
 pub fn serve_unreadable(certificates: &Certificates) -> u16 {
-    let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let (port, connections) = listen();
-    thread::spawn(move || {
-        for tcp in connections {
-            let Ok(mut stream) = acceptor.accept(tcp) else {
-                continue;
+    serve_tls(certificates, std::time::Duration::ZERO, |mut stream| {
+        let mut received = Vec::new();
+        let mut chunk = [0; 4096];
+        while let Ok(read @ 1..) = stream.read(&mut chunk) {
+            received.extend_from_slice(&chunk[..read]);
+            let answer = match received.first() {
+                Some(b'{') => UNREADABLE_JSON,
+                Some(b'<') => UNREADABLE_XML,
+                _ => UNREADABLE_TTLV,
             };
-            thread::spawn(move || {
-                let mut received = Vec::new();
-                let mut chunk = [0; 4096];
-                while let Ok(read @ 1..) = stream.read(&mut chunk) {
-                    received.extend_from_slice(&chunk[..read]);
-                    let answer = match received.first() {
-                        Some(b'{') => UNREADABLE_JSON,
-                        Some(b'<') => UNREADABLE_XML,
-                        _ => UNREADABLE_TTLV,
-                    };
-                    let whole = match received.first() {
-                        Some(b'{' | b'<') => {
-                            let encoding = if answer == UNREADABLE_JSON {
-                                Encoding::Json
-                            } else {
-                                Encoding::Xml
-                            };
-                            let text = String::from_utf8_lossy(&received).trim().to_string();
-                            vendor_to_ttlv(encoding, &text).is_some()
-                        }
-                        _ => received
-                            .get(..ttlv::HEADER_LEN)
-                            .and_then(|header| <&[u8; ttlv::HEADER_LEN]>::try_from(header).ok())
-                            .and_then(|header| {
-                                ttlv::message_length(header, &ttlv::Limits::default()).ok()
-                            })
-                            .is_some_and(|length| received.len() >= length),
-                    };
-                    if !whole {
-                        continue;
-                    }
-                    // A line break ends a text, as the other servers do;
-                    // after TTLV it would start the next message.
-                    let end: &[u8] = if answer == UNREADABLE_TTLV {
-                        b""
+            let whole = match received.first() {
+                Some(b'{' | b'<') => {
+                    let encoding = if answer == UNREADABLE_JSON {
+                        Encoding::Json
                     } else {
-                        b"\n"
+                        Encoding::Xml
                     };
-                    if stream.write_all(answer).is_err() || stream.write_all(end).is_err() {
-                        break;
-                    }
-                    received.clear();
+                    let text = String::from_utf8_lossy(&received).trim().to_string();
+                    vendor_to_ttlv(encoding, &text).is_some()
                 }
-            });
+                _ => received
+                    .get(..ttlv::HEADER_LEN)
+                    .and_then(|header| <&[u8; ttlv::HEADER_LEN]>::try_from(header).ok())
+                    .and_then(|header| ttlv::message_length(header, &ttlv::Limits::default()).ok())
+                    .is_some_and(|length| received.len() >= length),
+            };
+            if !whole {
+                continue;
+            }
+            // A line break ends a text, as the other servers do;
+            // after TTLV it would start the next message.
+            let end: &[u8] = if answer == UNREADABLE_TTLV {
+                b""
+            } else {
+                b"\n"
+            };
+            if stream.write_all(answer).is_err() || stream.write_all(end).is_err() {
+                break;
+            }
+            received.clear();
         }
-    });
-    port
+    })
 }
 
 /// Starts a server that answers every request a byte at a time, `pause`

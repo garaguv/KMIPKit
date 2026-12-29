@@ -29,12 +29,11 @@ use kmipkit::transport::tls::TlsTransport;
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::vendors::cosmian;
 use kmipkit::{Client, Version};
-use openssl::ssl::SslVersion;
 use serde_json::Value as Json;
 
 use crate::certificates::Certificates;
 use crate::fake::{FakeServer, NOW, NameSearch, failure};
-use crate::servers::{self, Request, from_ttlv, read_message, read_request};
+use crate::servers::{Request, from_ttlv, read_message, read_request, serve_tls};
 
 /// One way the server departs from KMIP, or is stricter than it asks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -247,9 +246,13 @@ impl Deviant {
             faulted: AtomicBool::new(false),
         });
         let (tls, https) = (Arc::clone(&shared), Arc::clone(&shared));
-        let slow = has(Deviation::Slow);
+        let pause = if has(Deviation::Slow) {
+            SLOW
+        } else {
+            Duration::ZERO
+        };
         Deviant {
-            tls_port: listen(certificates, slow, move |mut stream| {
+            tls_port: serve_tls(certificates, pause, move |mut stream| {
                 while let Some(request) = read_message(&mut stream) {
                     let Some(answer) = tls.answer(&request) else {
                         return;
@@ -259,7 +262,7 @@ impl Deviant {
                     }
                 }
             }),
-            https_port: listen(certificates, slow, move |stream| {
+            https_port: serve_tls(certificates, pause, move |stream| {
                 let mut stream = BufReader::new(stream);
                 while let Some(request) = read_request(&mut stream) {
                     let (status, body) = match https.answer_http(&request) {
@@ -417,33 +420,6 @@ impl Scenario {
         asked.dedup();
         format!("{others} {left} {records} {}", asked.join(","))
     }
-}
-
-type Stream = openssl::ssl::SslStream<std::net::TcpStream>;
-
-/// A TLS listener on a free loopback port, each connection on a thread of
-/// its own: the port.
-/// If `slow`, each waits [`SLOW`] before its handshake.
-fn listen(
-    certificates: &Certificates,
-    slow: bool,
-    serve: impl Fn(Stream) + Clone + Send + 'static,
-) -> u16 {
-    let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let (port, connections) = servers::listen();
-    thread::spawn(move || {
-        for tcp in connections {
-            if slow {
-                thread::sleep(SLOW);
-            }
-            let Ok(stream) = acceptor.accept(tcp) else {
-                continue;
-            };
-            let serve = serve.clone();
-            thread::spawn(move || serve(stream));
-        }
-    });
-    port
 }
 
 impl Shared {
