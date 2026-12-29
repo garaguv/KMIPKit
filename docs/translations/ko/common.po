@@ -519,7 +519,7 @@ msgstr "[클라우드로 키 가져가기](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The keys of tapes](1)"
-msgstr ""
+msgstr "[테이프의 키](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Moving keys to another server](1)"
@@ -775,11 +775,11 @@ msgstr "[명령줄: kmipkit](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The server and the connection](1)"
-msgstr ""
+msgstr "[서버와 연결](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The keys themselves: made, exported, imported](1)"
-msgstr ""
+msgstr "[키 자체: 만들기, 내보내기, 가져오기](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The life of a key](1)"
@@ -787,35 +787,35 @@ msgstr "[키의 수명 주기](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The certificates of the server](1)"
-msgstr ""
+msgstr "[서버의 인증서](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Files sealed with envelope encryption](1)"
-msgstr ""
+msgstr "[봉투 암호화로 봉인한 파일](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The objects of a server moved to another](1)"
-msgstr ""
+msgstr "[서버의 객체를 다른 서버로 이전하기](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The keys of the server and the policies](1)"
-msgstr ""
+msgstr "[서버의 키와 정책](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[A program with secrets of the server](1)"
-msgstr ""
+msgstr "[서버의 시크릿을 쓰는 프로그램](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The names of a vendor](1)"
-msgstr ""
+msgstr "[벤더의 이름](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Any operation of KMIP, and the messages themselves](1)"
-msgstr ""
+msgstr "[KMIP의 모든 작업과 메시지 자체](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[What the library does, and with which command](1)"
-msgstr ""
+msgstr "[라이브러리가 하는 일과 그 명령](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Its README](1)"
@@ -939,7 +939,7 @@ msgstr "[서버 한눈에 보기(영어)](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[What has passed against a real server](1)"
-msgstr ""
+msgstr "[실제 서버에서 통과한 것(영어)](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Cosmian KMS 5.31.0](1)"
@@ -1063,7 +1063,7 @@ msgstr "[1.4.0에서 1.5.0으로 업그레이드](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Upgrading from 1.5.0 to 1.5.1](1)"
-msgstr ""
+msgstr "[1.5.0에서 1.5.1로 업그레이드](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: Rust](1)"
@@ -1547,7 +1547,7 @@ msgstr "[0086. Crypto-agility does the same in the eight languages](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0087. The OpenSSL inside the packages is one that OpenSSL supports](1)"
-msgstr ""
+msgstr "[0087. The OpenSSL inside the packages is one that OpenSSL supports](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[0088. The documentation in several languages](1)"
@@ -1635,15 +1635,15 @@ msgstr "Node.js"
 
 #: README.md
 msgid "Client profile"
-msgstr ""
+msgstr "클라이언트 프로필"
 
 #: README.md
 msgid "KMIP 2.0"
-msgstr ""
+msgstr "KMIP 2.0"
 
 #: README.md
 msgid "KMIP 2.1"
-msgstr ""
+msgstr "KMIP 2.1"
 
 #: README.md
 msgid "KMIP 3.0"
@@ -1651,75 +1651,75 @@ msgstr "KMIP 3.0"
 
 #: README.md
 msgid "Baseline Client"
-msgstr ""
+msgstr "Baseline Client"
 
 #: README.md
 msgid "HTTPS Client"
-msgstr ""
+msgstr "HTTPS Client"
 
 #: README.md
 msgid "XML Client"
-msgstr ""
+msgstr "XML Client"
 
 #: README.md
 msgid "JSON Client"
-msgstr ""
+msgstr "JSON Client"
 
 #: README.md
 msgid "Symmetric Key Lifecycle Client"
-msgstr ""
+msgstr "Symmetric Key Lifecycle Client"
 
 #: README.md
 msgid "Basic Symmetric Key Foundry Client"
-msgstr ""
+msgstr "Basic Symmetric Key Foundry Client"
 
 #: README.md
 msgid "Intermediate Symmetric Key Foundry Client"
-msgstr ""
+msgstr "Intermediate Symmetric Key Foundry Client"
 
 #: README.md
 msgid "Advanced Symmetric Key Foundry Client"
-msgstr ""
+msgstr "Advanced Symmetric Key Foundry Client"
 
 #: README.md
 msgid "Asymmetric Key Lifecycle Client"
-msgstr ""
+msgstr "Asymmetric Key Lifecycle Client"
 
 #: README.md
 msgid "Basic Cryptographic Client"
-msgstr ""
+msgstr "Basic Cryptographic Client"
 
 #: README.md
 msgid "Advanced Cryptographic Client"
-msgstr ""
+msgstr "Advanced Cryptographic Client"
 
 #: README.md
 msgid "RNG Cryptographic Client"
-msgstr ""
+msgstr "RNG Cryptographic Client"
 
 #: README.md
 msgid "Opaque Managed Object Store Client"
-msgstr ""
+msgstr "Opaque Managed Object Store Client"
 
 #: README.md
 msgid "Storage Array with Self-Encrypting Drives Client"
-msgstr ""
+msgstr "Storage Array with Self-Encrypting Drives Client"
 
 #: README.md
 msgid "Tape Library Client"
-msgstr ""
+msgstr "Tape Library Client"
 
 #: README.md
 msgid "AES XTS Client"
-msgstr ""
+msgstr "AES XTS Client"
 
 #: README.md
 msgid "Quantum Safe Client"
-msgstr ""
+msgstr "Quantum Safe Client"
 
 #: README.md
 msgid "PKCS#11 Client"
-msgstr ""
+msgstr "PKCS#11 Client"
 
 #: README.md
 msgid "Where to go next"
@@ -2243,7 +2243,7 @@ msgstr "KMS의 키를 AWS, Azure, Google에서 가져올 수 있도록 래핑해
 
 #: docs/rust.md
 msgid "Name the key of a tape, and find it by what the tape says, as the *Tape Library Client* profile asks (from 1.6.0 on)"
-msgstr ""
+msgstr "*Tape Library Client* 프로필이 요구하는 대로 테이프의 키에 이름을 붙이고, 테이프가 알려 주는 내용으로 그 키를 찾기(1.6.0부터)"
 
 #: docs/rust.md
 msgid "Move the keys of a server to another (from 1.3.0 on)"
@@ -2399,7 +2399,7 @@ msgstr "KMS의 키를 AWS, Azure, Google용으로 KMS가 래핑하고, 클라우
 
 #: crates/kmipkit/examples/README.md
 msgid "The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](1)). From 1.6.0 on"
-msgstr ""
+msgstr "*Tape Library Client* 프로필이 요구하는 방식의 테이프 키입니다. 테이프의 바코드와 KAD로 키를 만들고, KAD로 찾습니다([가이드](1)). 1.6.0부터"
 
 #: crates/kmipkit/examples/README.md
 msgid "The other direction: listen for a server that connects to push objects (*Put*) and notices (*Notify*). It has its own variables, [below](1)."
@@ -2862,10 +2862,8 @@ msgid "Importing and exporting keys"
 msgstr "키 가져오기와 내보내기"
 
 #: docs/rust/keys.md
-#, fuzzy
-#| msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should be neither."
 msgid "**Out, in the clear.** *Get* returns the object. A server lets a key out only if it is extractable and not sensitive; many keys should never be let out."
-msgstr "**평문으로 꺼내기.** *Get*은 객체를 반환합니다. 서버는 키가 추출 가능(extractable)하고 민감(sensitive)하지 않을 때만 키를 내보냅니다. 많은 키는 두 조건 중 어느 쪽에도 해당하지 않는 것이 좋습니다."
+msgstr "**평문으로 꺼내기.** *Get*은 객체를 반환합니다. 서버는 키가 추출 가능(extractable)하고 민감(sensitive)하지 않을 때만 키를 내보냅니다. 많은 키는 절대 내보내지 않는 것이 좋습니다."
 
 #: docs/rust/keys.md
 msgid "A secret for the program's settings"
@@ -3873,11 +3871,11 @@ msgstr "`gcloud kms keys versions import`에 넣을 래핑된 키"
 
 #: docs/rust/tape.md
 msgid "From 1.6.0 on. What each attribute is for, what the profile gives as limits and what is left to your program are on the [page for every language](1)."
-msgstr ""
+msgstr "1.6.0부터 사용할 수 있습니다. 속성마다의 용도, 프로필이 정한 한도, 프로그램에 맡겨진 것은 [모든 언어 공통 페이지](1)에 있습니다."
 
 #: docs/rust/tape.md
 msgid "When the tape is back in the drive, its KAD finds the key:"
-msgstr ""
+msgstr "테이프가 다시 드라이브에 들어오면 테이프의 KAD로 키를 찾습니다:"
 
 #: docs/rust/tape.md
 msgid "Function"
@@ -3885,15 +3883,15 @@ msgstr "함수"
 
 #: docs/rust/tape.md
 msgid "Only the second"
-msgstr ""
+msgstr "두 번째 것만"
 
 #: docs/rust/tape.md
 msgid "The text that the second has, `6261636B75702D3030303432` here: for a log, or for the table of tapes of the program"
-msgstr ""
+msgstr "두 번째 것에 들어 있는 텍스트입니다. 여기서는 `6261636B75702D3030303432`입니다. 로그나 프로그램의 테이프 표에 사용합니다"
 
 #: docs/rust/tape.md
 msgid "`TapeFormat` is `Lto`, `Lto4`, `Lto5`, `Lto6` or `Lto7` ([the formats](1))."
-msgstr ""
+msgstr "`TapeFormat`은 `Lto`, `Lto4`, `Lto5`, `Lto6`, `Lto7` 중 하나입니다([형식](1))."
 
 #: docs/rust/transfer.md
 msgid "From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are on the [page for every language](1)."
@@ -4381,11 +4379,11 @@ msgstr "Date Time"
 
 #: docs/c/messages.md
 msgid "Date Time Extended"
-msgstr ""
+msgstr "Date Time Extended"
 
 #: docs/c/messages.md
 msgid "Interval"
-msgstr ""
+msgstr "Interval"
 
 #: docs/c/messages.md
 msgid "What to know of them ([decision 0065](1)):"
@@ -4881,7 +4879,7 @@ msgstr "응답만으로는 알 수 없습니다."
 
 #: docs/c/vendors.md
 msgid "To have the constants of the product in the library, for everybody: [adding a vendor](1)."
-msgstr ""
+msgstr "제품의 상수를 라이브러리에 넣어 모두가 쓸 수 있게 하려면 [벤더 추가하기](1)를 보세요."
 
 #: docs/c/diagnostics.md
 msgid "To find out"
@@ -5333,7 +5331,7 @@ msgstr "KMS의 키를 AWS, Azure, Google용으로 KMS가 래핑하고, 클라우
 
 #: bindings/java/examples/README.md
 msgid "The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](1)). From 1.6.0 on."
-msgstr ""
+msgstr "*Tape Library Client* 프로필이 요구하는 방식의 테이프 키입니다. 테이프의 바코드와 KAD로 키를 만들고, KAD로 찾습니다([가이드](1)). 1.6.0부터."
 
 #: bindings/java/examples/README.md
 msgid "The server is named with environment variables, the same ones as for the Rust and C examples:"
@@ -6345,19 +6343,19 @@ msgstr "KMS가 어떤 단계를 거부했습니다. 메시지에 그 단계가 �
 
 #: docs/java/tape.md
 msgid "The *Alternative Name* and the *Application Specific Information*"
-msgstr ""
+msgstr "*Alternative Name*과 *Application Specific Information*"
 
 #: docs/java/tape.md
 msgid "The text that the second has: for a log, or for the table of tapes of the program"
-msgstr ""
+msgstr "두 번째 것에 들어 있는 텍스트입니다. 로그나 프로그램의 테이프 표에 사용합니다"
 
 #: docs/java/tape.md
 msgid "`TapeFormat` is `LTO`, `LTO4`, `LTO5`, `LTO6` or `LTO7` ([the formats](1))."
-msgstr ""
+msgstr "`TapeFormat`은 `LTO`, `LTO4`, `LTO5`, `LTO6`, `LTO7` 중 하나입니다([형식](1))."
 
 #: docs/java/tape.md
 msgid "A KAD is longer than its format allows, both are empty, or the barcode is. The message says which. Nothing was sent"
-msgstr ""
+msgstr "KAD가 형식이 허용하는 것보다 길거나, 두 KAD가 모두 비어 있거나, 바코드가 비어 있습니다. 어느 경우인지는 메시지에 있습니다. 아무것도 보내지 않았습니다"
 
 #: docs/java/transfer.md
 msgid "Its identifier in each server"
@@ -6889,7 +6887,7 @@ msgstr "`Client`는 한 번에 호출 하나만 처리합니다. [풀](1)이 있
 
 #: docs/csharp/tape.md
 msgid "`Tape` has three functions. They ask nothing of the KMS: two of them give a list of attributes, to which the program adds the rest of the request. To make the key:"
-msgstr ""
+msgstr "`Tape`에는 함수가 세 개 있습니다. KMS에는 아무것도 묻지 않습니다. 그중 두 함수는 속성 목록을 돌려주며, 프로그램이 여기에 요청의 나머지를 추가합니다. 키를 만들려면:"
 
 #: docs/csharp/transfer.md
 msgid "Both clients are the same one, or only one identifier of the wrapping key is given. Nothing was sent"
@@ -7029,7 +7027,7 @@ msgstr "보고서"
 
 #: docs/cpp/vendors.md
 msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag, as those of KMIP are with the tag of KMIP. From 1.6.0 on."
-msgstr ""
+msgstr "제품 자체의 열거형은 그 태그와 이름이 같습니다. 열거형의 값은 그 태그로 찾습니다. KMIP의 값을 KMIP의 태그로 찾는 것과 같습니다. 1.6.0부터."
 
 #: docs/cpp/byok.md
 msgid "`kek_id` is missing for Azure, or given for another. Nothing was sent"
@@ -7804,10 +7802,8 @@ msgid "Sending and reading"
 msgstr "보내기와 읽기"
 
 #: docs/python/vendors.md
-#, fuzzy
-#| msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the constants of the product in the library, for everybody: [adding a vendor](2)."
 msgid "The names in JSON and XML, the text for a person and the check of the product's version are then those of any other product. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be, in the text of one error (`kmipkit vendor check` says the same [before a program does](1)); one that says something else than the tables the library has of that product is refused too: `InvalidArgument`. The vendor attributes of the file are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
-msgstr "그다음에는 JSON과 XML의 이름, 사람이 읽는 텍스트, 제품 버전 검사가 다른 제품과 똑같이 동작합니다. 같은 파일을 다시 불러와도 바뀌는 것은 없습니다. 파일이 형식에 맞지 않거나, 라이브러리에 있는 그 제품의 표와 내용이 다르면 이유와 함께 거부합니다(`InvalidArgument`). 형식에 맞지 않으면 해당하는 줄도 알려 줍니다. 파일의 벤더 속성은 검사만 하고 보관하지 않습니다. 벤더 속성에는 표가 필요 없기 때문입니다([벤더와 이름으로](1)). 1.5.0부터. 제품의 상수를 라이브러리에 넣어 모두가 쓸 수 있게 하려면 [벤더 추가하기](2)를 보세요."
+msgstr "그다음에는 JSON과 XML의 이름, 사람이 읽는 텍스트, 제품 버전 검사가 다른 제품과 똑같이 동작합니다. 같은 파일을 다시 불러와도 바뀌는 것은 없습니다. 형식에 맞지 않는 파일은 거부합니다. 이때 오류 하나의 텍스트에 잘못된 것을 모두 나열하고, 각각의 줄과 올바른 내용을 알려 줍니다(`kmipkit vendor check`는 [프로그램보다 먼저](1) 같은 내용을 알려 줍니다). 라이브러리에 있는 그 제품의 표와 내용이 다른 파일도 거부합니다: `InvalidArgument`. 파일의 벤더 속성은 검사만 하고 보관하지 않습니다. 벤더 속성에는 표가 필요 없기 때문입니다([벤더와 이름으로](2)). 1.5.0부터. `format`이 없는 당시의 파일도 여전히 불러옵니다."
 
 #: docs/python/diagnostics.md
 msgid "Also in the event"
@@ -7839,7 +7835,7 @@ msgstr "KMS가 어떤 단계를 거부했습니다. 메시지에 그 단계가 �
 
 #: docs/python/tape.md
 msgid "The *Alternative Name* and the *Application Specific Information*, as `Attributes`"
-msgstr ""
+msgstr "`Attributes`로 된 *Alternative Name*과 *Application Specific Information*"
 
 #: docs/python/transfer.md
 msgid "Another `KmipError`"
@@ -7971,7 +7967,7 @@ msgstr "Windows 10 이상"
 
 #: docs/node/settings.md
 msgid "[Below](1)"
-msgstr ""
+msgstr "[아래](1)"
 
 #: docs/node/settings.md
 msgid "Read by"
@@ -8031,7 +8027,7 @@ msgstr "Utimaco ESKM 8.54.9"
 
 #: docs/tape.md
 msgid "What is refused"
-msgstr ""
+msgstr "거부하는 것"
 
 #: docs/transfer.md
 msgid "State"
@@ -8099,7 +8095,7 @@ msgstr "실행하기"
 
 #: docs/agility/central-server.md
 msgid "Commands"
-msgstr ""
+msgstr "명령"
 
 #: docs/agility/central-server.md
 msgid "Command"
@@ -8135,7 +8131,7 @@ msgstr "JSON"
 
 #: docs/cli/coverage.md
 msgid "With"
-msgstr ""
+msgstr "명령"
 
 #: docs/terraform.md
 msgid "Destroying"
@@ -8155,7 +8151,7 @@ msgstr "실행하기"
 
 #: docs/vendors.md
 msgid "In code"
-msgstr ""
+msgstr "코드에서"
 
 #: docs/profiles.md
 msgid "Point"

@@ -54,8 +54,9 @@
 | 용어 | 이유 |
 |---|---|
 | 대문자로 시작하는 기울임: *Create*, *Unique Identifier*, *Active* | KMIP 표준의 이름입니다. 명세, 트레이스, 오류에 이 이름 그대로 나옵니다. |
+| KMIP 프로필의 이름: Baseline Client, Tape Library Client | 명세에 있는 이름입니다. |
 | `코드`로 쓴 모든 것, 명령, 설정 이름, 오류 문구 | 프로그램이 출력한 그대로 찾을 수 있어야 합니다. |
-| KMS, HSM, TTLV, TLS, mTLS, PKCS#11, JWT, JWK Set, KEM, MAC, IV, PEM, CRL, CBOM | 한국어 문서에서도 이렇게 씁니다. |
+| KMS, HSM, TTLV, TLS, mTLS, PKCS#11, JWT, JWK Set, KEM, MAC, IV, PEM, CRL, CBOM, KAD | 한국어 문서에서도 이렇게 씁니다. |
 | README, pull request, CI, feature(Cargo의 것), Task(C#의 것), future(C++의 것), Promise | 개발자가 영어로 쓰고 영어로 검색합니다. |
 | Rust, Java, Spring Boot, Terraform 등 언어와 제품의 이름 | 고유 이름입니다. |
 
@@ -82,6 +83,7 @@
 | authentication tag | 인증 태그 |
 | authority (that signs certificates) | 인증 기관 |
 | backup | 백업 |
+| barcode, cartridge (of a tape) | 바코드, 카트리지 |
 | batch, batch item | 배치, 배치 항목 |
 | binding | 바인딩 |
 | blind index | 블라인드 인덱스 |
@@ -172,6 +174,7 @@
 | measure, measured | 측정 |
 | memory, stack, heap | 메모리, 스택, 힙 |
 | message | 메시지 |
+| namespace | 네임스페이스 |
 | module | 모듈 |
 | mutual TLS | 상호 TLS |
 | nesting | 중첩 |
@@ -244,6 +247,7 @@
 | supply chain | 공급망 |
 | support, to take (what a server does) | 지원하다 |
 | tag (of KMIP; of Git) | 태그 |
+| tape, tape drive | 테이프, 테이프 드라이브 |
 | template | 템플릿 |
 | tenant | 테넌트 |
 | test, test vector; to try (a server) | 테스트, 테스트 벡터; 시험하다 |
