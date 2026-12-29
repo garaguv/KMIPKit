@@ -3155,7 +3155,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "`None`, the default"
-msgstr ""
+msgstr "`None`, по умолчанию"
 
 #: docs/python/settings.md
 msgid "What the next level says: a `Call` or `Batch` leaves it unset, and the connection decides; on `Options`, nothing."
@@ -3179,7 +3179,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "`0`, the default"
-msgstr ""
+msgstr "`0`, по умолчанию"
 
 #: docs/python/settings.md
 msgid "What the next level says: a `Call` or `Batch` leaves it unset, and the connection decides; on `Options`, `MATCH`."
