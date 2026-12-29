@@ -6125,7 +6125,7 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time."
-msgstr ""
+msgstr "Ab 1.5.1 macht jede Verbindung einen ganzen Handshake: Der Listener behält keine TLS-Session und gibt kein Ticket dafür aus. Wenn er nicht jeden akzeptiert (`insecure_accept_anyone`), werden das Zertifikat, seine Daten und seine Zertifizierungsstelle jedes Mal angesehen."
 
 #: docs/c/server-requests.md
 msgid "A server that is not accepted makes `kmip_listener_accept` fail with `KMIP_STATUS_TLS`, and an accept timeout with `KMIP_STATUS_TIMEOUT` (no other failure of `kmip_listener_accept` has that status, and its hint says \"accept again\"): the listener is still usable either way, and the example goes on to the next connection. A loop that serves treats both as \"accept again\", and `KMIP_STATUS_LISTENER_CLOSED` as the end. **Any other status is a failure of the listener itself**, such as no file descriptors left (`KMIP_STATUS_CONNECTION`): the next call would fail at once with the same, so a loop that ignores it spins. Say what happened and leave the loop, or wait before calling again."
@@ -6161,7 +6161,7 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `kmip_client_serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "Ein Server kann seine Anfragen auch auf einer Verbindung senden, die der Client geöffnet hat, nachdem die beiden mit *Set Endpoint Role* die Rollen getauscht haben. `kmip_client_serve` verlangt den Tausch und antwortet, bis der Server die Rolle zurückgibt oder schließt:"
 
 #: docs/c/server-requests.md
 msgid "It needs a persistent connection straight over TLS (the default): over HTTPS, or with `KMIP_CONNECTION_PER_REQUEST`, it fails with `KMIP_STATUS_CONFIGURATION` before anything is sent. Waiting for each request is subject to the client's timeout: connect with a negative `timeout_ms` to wait for as long as it takes."
@@ -6257,11 +6257,11 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "Which ways of talking to the server to measure: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "Welche Wege, mit dem Server zu sprechen, zu messen sind: `KMIP_PROBE_TRANSPORT_TTLV_TLS`, `KMIP_PROBE_TRANSPORT_TTLV_HTTPS`, `KMIP_PROBE_TRANSPORT_JSON_HTTPS`, `KMIP_PROBE_TRANSPORT_XML_HTTPS`. Einer in TTLV sagt mehr: JSON und XML werden damit verglichen ([ohne ihn](1))."
 
 #: docs/c/probe.md
 msgid "What the server says. [If it does not say it](1), the run measures nothing and ends with `KMIP_PROBE_EXIT_FAILED`."
-msgstr ""
+msgstr "Was der Server sagt. [Sagt er es nicht](1), misst der Lauf nichts und endet mit `KMIP_PROBE_EXIT_FAILED`."
 
 #: docs/c/probe.md
 msgid "Keep every exchange, without credentials or key material, for `kmip_probe_result_transcript`."
@@ -6285,7 +6285,7 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "`KMIP_PROBE_EXIT_DONE` (0), `KMIP_PROBE_EXIT_FAILED` (1) or `KMIP_PROBE_EXIT_NEEDS_PERSON` (2): [the exit codes of the command](1)."
-msgstr ""
+msgstr "`KMIP_PROBE_EXIT_DONE` (0), `KMIP_PROBE_EXIT_FAILED` (1) oder `KMIP_PROBE_EXIT_NEEDS_PERSON` (2): [die Exit-Codes des Befehls](1)."
 
 #: docs/c/probe.md
 msgid "Whether it was [told to stop](1), while it measured or cleaned up."
@@ -6349,7 +6349,7 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "With `ledger`, the run writes in that file the name of each object before it asks for it, and its identifier when it has it. After the process was killed, `kmip_probe_cleanup` destroys what the file lists, and nothing else:"
-msgstr ""
+msgstr "Mit `ledger` schreibt der Lauf in diese Datei den Namen jedes Objekts, bevor er es verlangt, und seine Kennung, wenn er sie hat. Nachdem der Prozess hart abgebrochen wurde, vernichtet `kmip_probe_cleanup`, was die Datei auflistet, und sonst nichts:"
 
 #: docs/c/probe.md
 msgid "`result` has the objects, what remains of them and a report. The server, the ports, `https_path`, `server_name` and `transports` must be those of the run. Of the other options the function reads only `ledger`, `run` and `read_only`, and it refuses a `read_only` that is set: a cleanup destroys objects. It can be repeated, and nothing stops it. What the server does not prove to be of the run [is not touched](1), and is in `kmip_probe_result_lost_at`."
@@ -6357,7 +6357,7 @@ msgstr ""
 
 #: docs/c/probe.md
 msgid "**Without a ledger**, a process that is killed leaves nothing that says what it had made. If the program knows the identifier of the run (it set `run` itself), `kmip_probe_cleanup` with `run` looks for the objects by their names, which works only on a server that looks objects up by name and says the *Name* of each. Without either, the objects have to be found with the tools of the server: their names start with `kmipkit-probe-`."
-msgstr ""
+msgstr "**Ohne ein Objektprotokoll** hinterlässt ein hart abgebrochener Prozess nichts, was sagt, was er erzeugt hatte. Kennt das Programm die Kennung des Laufs (es hat `run` selbst gesetzt), sucht `kmip_probe_cleanup` mit `run` die Objekte über ihre Namen, was nur auf einem Server funktioniert, der Objekte nach Namen sucht und den *Name* jedes einzelnen nennt. Ohne beides müssen die Objekte mit den Werkzeugen des Servers gefunden werden: Ihre Namen beginnen mit `kmipkit-probe-`."
 
 #: docs/c/probe.md
 msgid "The ledger is the only file a run writes (`kmip_probe_command` writes the files its options name), its owner's alone. The run needs a path where there is no file yet: if it cannot make the file, it measures nothing and ends with `KMIP_PROBE_EXIT_FAILED`. Once nothing is left the file can be deleted; the library does not."
