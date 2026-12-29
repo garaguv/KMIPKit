@@ -2967,715 +2967,715 @@ msgstr "Die Verbindungen eines Pools darin, und die Berichte eines Pools beendet
 
 #: docs/languages.md
 msgid "Its span for a call of a client, under the span of the program"
-msgstr ""
+msgstr "Sein Span für einen Aufruf eines Clients, unter dem Span des Programms"
 
 #: docs/languages.md
 msgid "The same for a call of an asynchronous pool"
-msgstr ""
+msgstr "Dasselbe für einen Aufruf eines asynchronen Pools"
 
 #: docs/languages.md
 msgid "Helpers"
-msgstr ""
+msgstr "Hilfsfunktionen"
 
 #: docs/languages.md
 msgid "Envelope encryption: values, files, streams, changing the key, data keys reused and kept [(15)](1) [(16)](2)"
-msgstr ""
+msgstr "Envelope-Verschlüsselung: Werte, Dateien, Streams, den Schlüssel wechseln, Datenschlüssel wiederverwendet und behalten [(15)](1) [(16)](2)"
 
 #: docs/languages.md
 msgid "Its limits as constants, and the key it seals with"
-msgstr ""
+msgstr "Ihre Grenzen als Konstanten, und der Schlüssel, mit dem sie versiegelt"
 
 #: docs/languages.md
 msgid "Envelope encryption with nonces made inside the cryptographic module (`suite` 2, from 1.5.0 on)"
-msgstr ""
+msgstr "Envelope-Verschlüsselung mit Nonces, die im kryptografischen Modul entstehen (`suite` 2, ab 1.5.0)"
 
 #: docs/languages.md
 msgid "Blind index"
-msgstr ""
+msgstr "Blind index"
 
 #: docs/languages.md
 msgid "Signing JWT and JWS, and the public keys as a JWK Set"
-msgstr ""
+msgstr "JWT und JWS signieren, und die öffentlichen Schlüssel als JWK Set"
 
 #: docs/languages.md
 msgid "Wrapping a key for AWS, Azure or Google (BYOK)"
-msgstr ""
+msgstr "Einen Schlüssel für AWS, Azure oder Google verpacken (BYOK)"
 
 #: docs/languages.md
 msgid "Those (envelope, tokens, keys of the platform, BYOK) and *retire* with the identifier the server gave, a *Reference* of KMIP 3.0 too"
-msgstr ""
+msgstr "Diese (Envelope, Tokens, Schlüssel der Plattform, BYOK) und *retire* mit der Kennung, die der Server vergeben hat, auch einer *Reference* von KMIP 3.0"
 
 #: docs/languages.md
 msgid "The attributes of the key of a tape, as the *Tape Library Client* profile asks (from 1.6.0 on)"
-msgstr ""
+msgstr "Die Attribute des Schlüssels eines Bandes, wie es das Profil *Tape Library Client* verlangt (ab 1.6.0)"
 
 #: docs/languages.md
 msgid "Moving keys from a server to another"
-msgstr ""
+msgstr "Schlüssel von einem Server auf einen anderen übertragen"
 
 #: docs/languages.md
 msgid "Retiring an object: *Revoke*, *Deactivate* and *Destroy*, as its version wants"
-msgstr ""
+msgstr "Ein Objekt außer Betrieb nehmen: *Revoke*, *Deactivate* und *Destroy*, wie es seine Version verlangt"
 
 #: docs/languages.md
 msgid "A key of the KMS that signs as a private key of the platform: RSA and EC"
-msgstr ""
+msgstr "Ein Schlüssel des KMS, der als privater Schlüssel der Plattform signiert: RSA und EC"
 
 #: docs/languages.md
 msgid "Decrypting with it: RSA, OAEP"
-msgstr ""
+msgstr "Damit entschlüsseln: RSA, OAEP"
 
 #: docs/languages.md
 msgid "The same, with another hash in the mask than for the data"
-msgstr ""
+msgstr "Dasselbe, mit einem anderen Hash in der Maske als für die Daten"
 
 #: docs/languages.md
 msgid "The same for signing: Ed25519 [(17)](1)"
-msgstr ""
+msgstr "Dasselbe zum Signieren: Ed25519 [(17)](1)"
 
 #: docs/languages.md
 msgid "A TLS server whose key stays in the KMS, on Linux [(18)](1)"
-msgstr ""
+msgstr "Ein TLS-Server, dessen Schlüssel im KMS bleibt, unter Linux [(18)](1)"
 
 #: docs/languages.md
 msgid "The same, on Windows and macOS [(19)](1)"
-msgstr ""
+msgstr "Dasselbe, unter Windows und macOS [(19)](1)"
 
 #: docs/languages.md
 msgid "Crypto-agility"
-msgstr ""
+msgstr "Kryptoagilität"
 
 #: docs/languages.md
 msgid "Policies in YAML, signed or not; from a file, a folder, a KMS or a central server; refreshed"
-msgstr ""
+msgstr "Richtlinien in YAML, signiert oder nicht; aus einer Datei, einem Ordner, einem KMS oder einem zentralen Server; aktualisiert"
 
 #: docs/languages.md
 msgid "Reading them from a KMS over any connection"
-msgstr ""
+msgstr "Sie über eine beliebige Verbindung aus einem KMS lesen"
 
 #: docs/languages.md
 msgid "A function of the program for each connection of a store, or of a check that a central server asks for: another password, certificate or host each time"
-msgstr ""
+msgstr "Eine Funktion des Programms für jede Verbindung eines Speichers oder einer Prüfung, die ein zentraler Server verlangt: jedes Mal ein anderes Passwort, Zertifikat oder ein anderer Host"
 
 #: docs/languages.md
 msgid "Refusing or reporting what the policy does not allow; tagging what is made [(14)](1)"
-msgstr ""
+msgstr "Ablehnen oder melden, was die Richtlinie nicht erlaubt; markieren, was erzeugt wird [(14)](1)"
 
 #: docs/languages.md
 msgid "Keys by recipe and by name; rotating, migrating, encrypting again, two signatures"
-msgstr ""
+msgstr "Schlüssel nach Rezept und nach Namen; rotieren, migrieren, erneut verschlüsseln, zwei Signaturen"
 
 #: docs/languages.md
 msgid "The inventory of keys, with policies or without; CSV and CBOM, with the certificates"
-msgstr ""
+msgstr "Das Inventar der Schlüssel, mit oder ohne Richtlinien; CSV und CBOM, mit den Zertifikaten"
 
 #: docs/languages.md
 msgid "The CSV and the CBOM of an inventory that the program filtered or changed [(20)](1)"
-msgstr ""
+msgstr "CSV und CBOM eines Inventars, das das Programm gefiltert oder geändert hat [(20)](1)"
 
 #: docs/languages.md
 msgid "The certificates that end soon, and renewing them"
-msgstr ""
+msgstr "Die Zertifikate, die bald ablaufen, und ihre Erneuerung"
 
 #: docs/languages.md
 msgid "These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits [(21)](1)"
-msgstr ""
+msgstr "Diese Aufgaben, die Zertifikate und die nächste Zeile eingeschlossen, über den asynchronen Pool, ohne einen wartenden Thread [(21)](1)"
 
 #: docs/languages.md
 msgid "A task that is cancelled once the server made the key says which [(22)](1)"
-msgstr ""
+msgstr "Eine Aufgabe, die abgebrochen wird, nachdem der Server den Schlüssel erzeugt hat, sagt, welchen [(22)](1)"
 
 #: docs/languages.md
 msgid "A task over the asynchronous pool that makes nothing: to cancel it ends the request under way"
-msgstr ""
+msgstr "Eine Aufgabe über den asynchronen Pool, die nichts erzeugt: Sie abzubrechen beendet die laufende Anfrage"
 
 #: docs/languages.md
 msgid "A store that the program lets go goes on while one of its guards is in use; closing it ends it, from its own listener too"
-msgstr ""
+msgstr "Ein Speicher, den das Programm loslässt, läuft weiter, solange einer seiner Guards verwendet wird; ihn zu schließen beendet ihn, auch aus seinem eigenen Listener"
 
 #: docs/languages.md
 msgid "The keys that a server of KMIP 3.0 names with a *Reference*: they say so in every result"
-msgstr ""
+msgstr "Die Schlüssel, die ein Server mit KMIP 3.0 mit einer *Reference* benennt: In jedem Ergebnis steht das so"
 
 #: docs/languages.md
 msgid "The key to verify, decrypt or renew with, as a *Reference* of KMIP 3.0, and the pairs of a server that names them so"
-msgstr ""
+msgstr "Der Schlüssel zum Verifizieren, Entschlüsseln oder Erneuern, als *Reference* von KMIP 3.0, und die Paare eines Servers, der sie so benennt"
 
 #: docs/languages.md
 msgid "Whether a server can make the keys of a policy"
-msgstr ""
+msgstr "Ob ein Server die Schlüssel einer Richtlinie erzeugen kann"
 
 #: docs/languages.md
 msgid "The central server of policies, its commands and its state"
-msgstr ""
+msgstr "Der zentrale Richtlinienserver, seine Befehle und sein Zustand"
 
 #: docs/languages.md
 msgid "Its certificate in PKCS#12 or from memory"
-msgstr ""
+msgstr "Sein Zertifikat in PKCS#12 oder aus dem Speicher"
 
 #: docs/languages.md
 msgid "Its limits: the time to read or write, to accept and for a whole message, each of them also without limit; the size and the depth of a message"
-msgstr ""
+msgstr "Seine Grenzen: die Zeit zum Lesen oder Schreiben, zum Annehmen und für eine ganze Nachricht, jede davon auch ohne Limit; Größe und Tiefe einer Nachricht"
 
 #: docs/languages.md
 msgid "Its status, field by field, and whether something in it needs a person [(23)](1)"
-msgstr ""
+msgstr "Sein Status, Feld für Feld, und ob etwas darin einen Menschen braucht [(23)](1)"
 
 #: docs/languages.md
 msgid "A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server and of an inventory"
-msgstr ""
+msgstr "Eine Zeit, eine Anzahl oder eine Größe von null ist der Standardwert, als wäre sie nicht angegeben, in den Optionen eines Speichers, eines zentralen Servers und eines Inventars"
 
 #: docs/languages.md
 msgid "All its reports: address of each client, whether it listens, the object of each delivery, the policies it gives and the version of each"
-msgstr ""
+msgstr "Alle seine Berichte: Adresse jedes Clients, ob er lauscht, das Objekt jeder Auslieferung, die Richtlinien, die er ausgibt, und die Version jeder einzelnen"
 
 #: docs/languages.md
 msgid "What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`)"
-msgstr ""
+msgstr "Was in einem Rezept steht; eine Richtlinie durch eine andere begrenzen (`Policy::under`); eine Richtlinie mit einem anderen Digest signieren (`sign_with`)"
 
 #: docs/languages.md
 msgid "The programs in the folder `examples` of each language, one for each thing."
-msgstr ""
+msgstr "Die Programme im Ordner `examples` jeder Sprache, eines für jedes Thema."
 
 #: docs/languages.md
 msgid "The same examples, doing the same: the first request, connecting, the life of a key, encrypting, signing, a wrapped key, a certificate, the two pools, a batch, diagnostics, profiles, the probe and the listener"
-msgstr ""
+msgstr "Dieselben Beispiele, die dasselbe tun: die erste Anfrage, verbinden, der Lebenszyklus eines Schlüssels, verschlüsseln, signieren, ein verpackter Schlüssel, ein Zertifikat, die beiden Pools, ein Batch, Diagnose, Profile, die Sonde und der Listener"
 
 #: docs/languages.md
 msgid "What plugs into the libraries of one language is not here: Spring Boot, ASP.NET Core, the [encrypted columns of a database](1) and the [secrets of a configuration](2)."
-msgstr ""
+msgstr "Was sich in die Bibliotheken einer einzelnen Sprache einfügt, steht hier nicht: Spring Boot, ASP.NET Core, die [verschlüsselten Spalten einer Datenbank](1) und die [Geheimnisse einer Konfiguration](2)."
 
 #: docs/languages.md
 msgid "What is done in another way"
-msgstr ""
+msgstr "Was auf andere Weise geschieht"
 
 #: docs/languages.md
 msgid "Every language does what the tables above say. Here is where the same call does not behave the same in all, and what to do about it. What a zero, an empty value or none means in each language is in the notes and in [Zero, and not given](1)."
-msgstr ""
+msgstr "Jede Sprache tut, was die Tabellen oben sagen. Hier steht, wo sich derselbe Aufruf nicht überall gleich verhält und was dann zu tun ist. Was eine Null, ein leerer Wert oder kein Wert in jeder Sprache bedeutet, steht in den Anmerkungen und unter [Null und ohne Angabe](1)."
 
 #: docs/languages.md
 msgid "In which languages"
-msgstr ""
+msgstr "In welchen Sprachen"
 
 #: docs/languages.md
 msgid "A mistake of the program: a value that cannot be, or an object that is closed"
-msgstr ""
+msgstr "Ein Fehler des Programms: ein Wert, den es nicht geben kann, oder ein geschlossenes Objekt"
 
 #: docs/languages.md
 msgid "Python and Node.js use the exceptions of the platform, which are no `KmipError`, for nearly all. Java and C# use them for an object that is closed and for a value out of its range, and a `KmipException` of the kind `InvalidArgument` for a field left out or a text that C cannot hold. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`; in C a pool that is closed, and the clients it lent, give `Configuration`. In Rust most do not compile."
-msgstr ""
+msgstr "Python und Node.js verwenden für fast alle die Exceptions der Plattform, die kein `KmipError` sind. Java und C# verwenden sie für ein geschlossenes Objekt und für einen Wert außerhalb seines Bereichs, und eine `KmipException` der Art `InvalidArgument` für ein weggelassenes Feld oder einen Text, den C nicht darstellen kann. In C, C++ und Go ist es ein Fehler der Bibliothek, der Art `InvalidArgument`; in C ergeben ein geschlossener Pool und die Clients, die er ausgeliehen hat, `Configuration`. In Rust kompilieren die meisten nicht."
 
 #: docs/languages.md
 msgid "Do not count on one class to catch them: the page of errors of each language has the list"
-msgstr ""
+msgstr "Verlassen Sie sich nicht auf eine einzige Klasse, um sie abzufangen: Die Fehlerseite jeder Sprache hat die Liste"
 
 #: docs/languages.md
 msgid "Where the library's log goes"
-msgstr ""
+msgstr "Wohin das Log der Bibliothek geht"
 
 #: docs/languages.md
 msgid "Rust: to the logger the program installs, and `KMIPKIT_LOG` does nothing. Java, Python and Go: to a logger of the platform. C, C++, C# and Node.js: to a function of the program."
-msgstr ""
+msgstr "Rust: an den Logger, den das Programm installiert, und `KMIPKIT_LOG` bewirkt nichts. Java, Python und Go: an einen Logger der Plattform. C, C++, C# und Node.js: an eine Funktion des Programms."
 
 #: docs/languages.md
 msgid "[The library's logs](1)"
-msgstr ""
+msgstr "[Die Logs der Bibliothek](1)"
 
 #: docs/languages.md
 msgid "A text with a zero byte, as an identifier, in a link or in an option"
-msgstr ""
+msgstr "Ein Text mit einem Nullbyte, als Kennung, in einem Link oder in einer Option"
 
 #: docs/languages.md
 msgid "Rust takes it, but for the key of an envelope and the settings of TLS. In C the text ends there. The rest refuse it, and the *text* of an answer that cannot be read ends there."
-msgstr ""
+msgstr "Rust nimmt ihn an, außer beim Schlüssel eines Envelopes und bei den TLS-Einstellungen. In C endet der Text dort. Die übrigen lehnen ihn ab, und der *text* einer nicht lesbaren Antwort endet dort."
 
 #: docs/languages.md
 msgid "Make the item, and read the bytes of that answer"
-msgstr ""
+msgstr "Erstellen Sie das Item, und lesen Sie die Bytes dieser Antwort"
 
 #: docs/languages.md
 msgid "Whether two items are equal"
-msgstr ""
+msgstr "Ob zwei Items gleich sind"
 
 #: docs/languages.md
 msgid "Python and Node.js compare them as TTLV writes them: a *Big Integer* `01` is equal to `00 01`, and an item that cannot be written is equal to no other. Rust, Java, C# and C++ compare the values as they are. C and Go have no function for it."
-msgstr ""
+msgstr "Python und Node.js vergleichen sie so, wie TTLV sie schreibt: Ein *Big Integer* `01` ist gleich `00 01`, und ein Item, das sich nicht schreiben lässt, ist keinem anderen gleich. Rust, Java, C# und C++ vergleichen die Werte, wie sie sind. C und Go haben keine Funktion dafür."
 
 #: docs/languages.md
 msgid "For a *Big Integer*, compare the numbers"
-msgstr ""
+msgstr "Vergleichen Sie bei einem *Big Integer* die Zahlen"
 
 #: docs/languages.md
 msgid "How many connections a pool has, after closing it"
-msgstr ""
+msgstr "Wie viele Verbindungen ein Pool hat, nachdem er geschlossen wurde"
 
 #: docs/languages.md
 msgid "Rust and C still say its size. C++ and Go give 0. Java, C#, Python and Node.js fail."
-msgstr ""
+msgstr "Rust und C nennen weiterhin seine Größe. C++ und Go liefern 0. Java, C#, Python und Node.js schlagen fehl."
 
 #: docs/languages.md
 msgid "Read it before closing"
-msgstr ""
+msgstr "Lesen Sie es vor dem Schließen"
 
 #: docs/languages.md
 msgid "The encoding of an answer that cannot be read"
-msgstr ""
+msgstr "Die Kodierung einer nicht lesbaren Antwort"
 
 #: docs/languages.md
 msgid "Rust always says it. The rest, only if the answer is kept."
-msgstr ""
+msgstr "Rust sagt sie immer. Die übrigen nur, wenn die Antwort behalten wird."
 
 #: docs/languages.md
 msgid "Set `keep_unread_answer`"
-msgstr ""
+msgstr "Setzen Sie `keep_unread_answer`"
 
 #: docs/languages.md
 msgid "The hash of the mask of RSA-OAEP, if nothing says it"
-msgstr ""
+msgstr "Der Hash der Maske von RSA-OAEP, wenn nichts ihn angibt"
 
 #: docs/languages.md
 msgid "The `Cipher` of Java uses SHA-1, as the JDK. Python asks for it. The rest use the hash of the data."
-msgstr ""
+msgstr "Der `Cipher` von Java verwendet SHA-1, wie das JDK. Python fragt danach. Die übrigen verwenden den Hash der Daten."
 
 #: docs/languages.md
 msgid "Say it: [Java](1)"
-msgstr ""
+msgstr "Geben Sie ihn an: [Java](1)"
 
 #: docs/languages.md
 msgid "A time of zero in the listener of a central server"
-msgstr ""
+msgstr "Eine Zeit von null im Listener eines zentralen Servers"
 
 #: docs/languages.md
 msgid "Rust, whose times are those of `ListenerConfig`: `timeout` and `message_timeout` are refused, and `accept_timeout` does not wait, which keeps a thread busy. The rest: the default."
-msgstr ""
+msgstr "Rust, dessen Zeiten die von `ListenerConfig` sind: `timeout` und `message_timeout` werden abgelehnt, und `accept_timeout` wartet nicht, was einen Thread beschäftigt hält. Die übrigen: der Standardwert."
 
 #: docs/languages.md
 msgid "Leave them out for the default"
-msgstr ""
+msgstr "Lassen Sie sie für den Standardwert weg"
 
 #: docs/languages.md
 msgid "When a guard or a store calls its listener"
-msgstr ""
+msgstr "Wann ein Guard oder ein Speicher seinen Listener aufruft"
 
 #: docs/languages.md
 msgid "Node.js: a moment after the call that caused it. The rest: before that call ends."
-msgstr ""
+msgstr "Node.js: einen Moment nach dem Aufruf, der es ausgelöst hat. Die übrigen: bevor dieser Aufruf endet."
 
 #: docs/languages.md
 msgid "Do not count on having been told when the call returns"
-msgstr ""
+msgstr "Verlassen Sie sich nicht darauf, dass Sie bei der Rückkehr des Aufrufs schon benachrichtigt sind"
 
 #: docs/languages.md
 msgid "The tests of each row"
-msgstr ""
+msgstr "Die Tests jeder Zeile"
 
 #: docs/languages.md
 msgid "The [common tests](1) are the same in the eight languages, under the same name. Those that any server will do for are checks of the eight [verification programs](2). These hold these rows; what the others say, each language tests in its own way."
-msgstr ""
+msgstr "Die [gemeinsamen Tests](1) sind in den acht Sprachen dieselben, unter demselben Namen. Die, für die jeder Server genügt, sind Prüfungen der acht [Verifikationsprogramme](2). Diese hier sichern die folgenden Zeilen ab; was die anderen sagen, testet jede Sprache auf ihre Weise."
 
 #: docs/languages.md
 msgid "*Re-Provision*: `request_of_re_provision`."
-msgstr ""
+msgstr "*Re-Provision*: `request_of_re_provision`."
 
 #: docs/languages.md
 msgid "One call for each operation, with the client and with the asynchronous pool: `async_pool_with_many_at_once`."
-msgstr ""
+msgstr "Ein Aufruf für jede Operation, mit dem Client und mit dem asynchronen Pool: `async_pool_with_many_at_once`."
 
 #: docs/languages.md
 msgid "A request sent by the blocking pool itself: `pool_sends_by_itself`."
-msgstr ""
+msgstr "Eine Anfrage, die der blockierende Pool selbst sendet: `pool_sends_by_itself`."
 
 #: docs/languages.md
 msgid "Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_is_empty`."
-msgstr ""
+msgstr "Mehrere Anfragen in einer Nachricht: `batch_each_request_has_its_answer`, `batch_that_is_empty`."
 
 #: docs/languages.md
 msgid "The payload of an answer of a batch that could not be read: `batch_answer_that_cannot_be_read`."
-msgstr ""
+msgstr "Das Payload einer Antwort eines Batches, die nicht gelesen werden konnte: `batch_answer_that_cannot_be_read`."
 
 #: docs/languages.md
 msgid "A receipt of another batch is refused: `batch_with_the_receipt_of_another`."
-msgstr ""
+msgstr "Eine Quittung eines anderen Batches wird abgelehnt: `batch_with_the_receipt_of_another`."
 
 #: docs/languages.md
 msgid "A batch has its requests as they were when they were added: `batch_with_the_request_as_it_was_added`."
-msgstr ""
+msgstr "Ein Batch enthält seine Anfragen so, wie sie beim Hinzufügen waren: `batch_with_the_request_as_it_was_added`."
 
 #: docs/languages.md
 msgid "A batch is sent once: `batch_is_sent_once`."
-msgstr ""
+msgstr "Ein Batch wird einmal gesendet: `batch_is_sent_once`."
 
 #: docs/languages.md
 msgid "An identifier that is an empty text is sent: `request_with_an_empty_identifier`."
-msgstr ""
+msgstr "Eine Kennung, die ein leerer Text ist, wird gesendet: `request_with_an_empty_identifier`."
 
 #: docs/languages.md
 msgid "An optional text that is given and empty is sent empty: `request_with_an_empty_text`."
-msgstr ""
+msgstr "Ein optionaler Text, der angegeben und leer ist, wird leer gesendet: `request_with_an_empty_text`."
 
 #: docs/languages.md
 msgid "A *Maximum Response Size* of zero, which no answer has, is never sent: `request_with_limits_of_zero`."
-msgstr ""
+msgstr "Eine *Maximum Response Size* von null, die keine Antwort hat, wird nie gesendet: `request_with_limits_of_zero`."
 
 #: docs/languages.md
 msgid "A time limit of zero for one call never sends a request that has no time for its answer: `request_with_limits_of_zero`."
-msgstr ""
+msgstr "Ein Zeitlimit von null für einen Aufruf sendet nie eine Anfrage, die keine Zeit für ihre Antwort hat: `request_with_limits_of_zero`."
 
 #: docs/languages.md
 msgid "A Message Extension of a request, and those of its answer: `message_extensions`."
-msgstr ""
+msgstr "Eine Message Extension einer Anfrage, und die ihrer Antwort: `message_extensions`."
 
 #: docs/languages.md
 msgid "An item read from TTLV, JSON or XML within limits: `item_read_within_limits`."
-msgstr ""
+msgstr "Ein Item, aus TTLV, JSON oder XML innerhalb von Grenzen gelesen: `item_read_within_limits`."
 
 #: docs/languages.md
 msgid "The same with no limit given: `item_read_within_limits`."
-msgstr ""
+msgstr "Dasselbe ohne angegebene Grenze: `item_read_within_limits`."
 
 #: docs/languages.md
 msgid "A function or a return code of PKCS#11 read by its name: `item_of_pkcs11_by_its_name`."
-msgstr ""
+msgstr "Eine Funktion oder ein Rückgabecode von PKCS#11, mit seinem Namen gelesen: `item_of_pkcs11_by_its_name`."
 
 #: docs/languages.md
 msgid "A 0 told from a value that is not there, in the length of a *Key Block*: `structure_with_a_zero`."
-msgstr ""
+msgstr "Eine 0, von einem fehlenden Wert unterschieden, in der Länge eines *Key Block*: `structure_with_a_zero`."
 
 #: docs/languages.md
 msgid "An item whose text has a zero character: `item_written_and_read`, `request_with_a_zero_in_a_text`."
-msgstr ""
+msgstr "Ein Item, dessen Text ein Nullzeichen enthält: `item_written_and_read`, `request_with_a_zero_in_a_text`."
 
 #: docs/languages.md
 msgid "Checking and showing a request without sending it: `secrets_are_not_shown`."
-msgstr ""
+msgstr "Eine Anfrage prüfen und anzeigen, ohne sie zu senden: `secrets_are_not_shown`."
 
 #: docs/languages.md
 msgid "The same with a pool for threads, without a connection: `pool_checks_without_a_connection`."
-msgstr ""
+msgstr "Dasselbe mit einem Pool für Threads, ohne Verbindung: `pool_checks_without_a_connection`."
 
 #: docs/languages.md
 msgid "A number KMIP does not define: `item_written_and_read`."
-msgstr ""
+msgstr "Eine Zahl, die KMIP nicht definiert: `item_written_and_read`."
 
 #: docs/languages.md
 msgid "A vendor attribute, by its name: `vendor_attribute_by_its_name`."
-msgstr ""
+msgstr "Ein Herstellerattribut, über seinen Namen: `vendor_attribute_by_its_name`."
 
 #: docs/languages.md
 msgid "Any object or structure, as items: `item_text_that_is_no_text`."
-msgstr ""
+msgstr "Jedes Objekt und jede Struktur, als Items: `item_text_that_is_no_text`."
 
 #: docs/languages.md
 msgid "The same: *Attribute Reference*: `attribute_reference_of_a_tag`."
-msgstr ""
+msgstr "Dasselbe: *Attribute Reference*: `attribute_reference_of_a_tag`."
 
 #: docs/languages.md
 msgid "Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`."
-msgstr ""
+msgstr "Niedrigste und höchste TLS-Version, Cipher-Suites, Gruppen: `tls_suite_that_openssl_does_not_have`."
 
 #: docs/languages.md
 msgid "Signature algorithms of TLS; the lists of revoked certificates: `revocation_lists_from_text`."
-msgstr ""
+msgstr "Signaturalgorithmen von TLS; die Listen der widerrufenen Zertifikate: `revocation_lists_from_text`."
 
 #: docs/languages.md
 msgid "Checking the settings of TLS without connecting: `tls_checked_without_connecting`, `tls_suite_that_openssl_does_not_have`."
-msgstr ""
+msgstr "Die TLS-Einstellungen prüfen, ohne zu verbinden: `tls_checked_without_connecting`, `tls_suite_that_openssl_does_not_have`."
 
 #: docs/languages.md
 msgid "A pool of connections: `pool_shared_by_threads`."
-msgstr ""
+msgstr "Ein Verbindungspool: `pool_shared_by_threads`."
 
 #: docs/languages.md
 msgid "An asynchronous pool: `async_pool_with_many_at_once`."
-msgstr ""
+msgstr "Ein asynchroner Pool: `async_pool_with_many_at_once`."
 
 #: docs/languages.md
 msgid "The version an asynchronous pool speaks: `async_pool_says_its_version`."
-msgstr ""
+msgstr "Die Version, die ein asynchroner Pool spricht: `async_pool_says_its_version`."
 
 #: docs/languages.md
 msgid "A pool of size zero is refused: `pool_of_size_zero`."
-msgstr ""
+msgstr "Ein Pool der Größe null wird abgelehnt: `pool_of_size_zero`."
 
 #: docs/languages.md
 msgid "Closing a pool closes the clients it lent: `pool_closed_with_a_client_lent`."
-msgstr ""
+msgstr "Das Schließen eines Pools schließt die Clients, die er ausgeliehen hat: `pool_closed_with_a_client_lent`."
 
 #: docs/languages.md
 msgid "The attempts of a retry, without a wait between them: `retry_without_a_wait`."
-msgstr ""
+msgstr "Die Versuche einer Wiederholung, ohne Wartezeit dazwischen: `retry_without_a_wait`."
 
 #: docs/languages.md
 msgid "Cancelling a request that is under way: `async_pool_after_a_cancel`."
-msgstr ""
+msgstr "Eine laufende Anfrage abbrechen: `async_pool_after_a_cancel`."
 
 #: docs/languages.md
 msgid "A transport of the program's own: `transport_that_throws`."
-msgstr ""
+msgstr "Ein eigener Transport des Programms: `transport_that_throws`."
 
 #: docs/languages.md
 msgid "A vendor the library does not know, from its file: `vendor_of_the_program`."
-msgstr ""
+msgstr "Ein Hersteller, den die Bibliothek nicht kennt, aus seiner Datei: `vendor_of_the_program`."
 
 #: docs/languages.md
 msgid "All that is wrong in the file of a vendor, in one error: `vendor_of_the_program`."
-msgstr ""
+msgstr "Alles, was in der Datei eines Herstellers falsch ist, in einem Fehler: `vendor_of_the_program`."
 
 #: docs/languages.md
 msgid "The values of an enumeration of a vendor's own, by name: `vendor_of_the_program`."
-msgstr ""
+msgstr "Die Werte einer eigenen Enumeration eines Herstellers, über ihren Namen: `vendor_of_the_program`."
 
 #: docs/languages.md
 msgid "Measuring what a server needs: `probe_scenarios`."
-msgstr ""
+msgstr "Messen, was ein Server braucht: `probe_scenarios`."
 
 #: docs/languages.md
 msgid "The encoding of each request of a listener over HTTPS: `listener_that_reads_what_it_cannot`."
-msgstr ""
+msgstr "Die Kodierung jeder Anfrage eines Listeners über HTTPS: `listener_that_reads_what_it_cannot`."
 
 #: docs/languages.md
 msgid "Reading what comes before the TLS handshake: `listener_behind_a_balancer`."
-msgstr ""
+msgstr "Lesen, was vor dem TLS-Handshake kommt: `listener_behind_a_balancer`."
 
 #: docs/languages.md
 msgid "A client that comes back to a listener and offers it a TLS session: `listener_whose_client_comes_back`."
-msgstr ""
+msgstr "Ein Client, der zu einem Listener zurückkommt und ihm eine TLS-Sitzung anbietet: `listener_whose_client_comes_back`."
 
 #: docs/languages.md
 msgid "The kind of error, whose it is: `nobody_listens`, `error_of_the_server`, `closed_says_so`."
-msgstr ""
+msgstr "Die Art des Fehlers, von wem er kommt: `nobody_listens`, `error_of_the_server`, `closed_says_so`."
 
 #: docs/languages.md
 msgid "Every detail as a field: `error_of_the_server`."
-msgstr ""
+msgstr "Jedes Detail als Feld: `error_of_the_server`."
 
 #: docs/languages.md
 msgid "Whether a field of a structure is missing or not expected: `structure_missing_or_unexpected`."
-msgstr ""
+msgstr "Ob ein Feld einer Struktur fehlt oder nicht erwartet wird: `structure_missing_or_unexpected`."
 
 #: docs/languages.md
 msgid "A cancelled call told from one that ran out of time: `async_pool_after_a_cancel`."
-msgstr ""
+msgstr "Ein abgebrochener Aufruf, von einem unterschieden, dessen Zeit abgelaufen ist: `async_pool_after_a_cancel`."
 
 #: docs/languages.md
 msgid "A hook that sees, fills or refuses each request: `hook_refuses`, `hook_that_throws`."
-msgstr ""
+msgstr "Ein Hook, der jede Anfrage sieht, ausfüllt oder ablehnt: `hook_refuses`, `hook_that_throws`."
 
 #: docs/languages.md
 msgid "A log, and an event for each call and each wait: `trace_that_throws`."
-msgstr ""
+msgstr "Ein Log, und ein Ereignis für jeden Aufruf und jedes Warten: `trace_that_throws`."
 
 #: docs/languages.md
 msgid "Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`."
-msgstr ""
+msgstr "Envelope-Verschlüsselung: Werte: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`."
 
 #: docs/languages.md
 msgid "Its limits as constants: `envelope_limits`."
-msgstr ""
+msgstr "Ihre Grenzen als Konstanten: `envelope_limits`."
 
 #: docs/languages.md
 msgid "Blind index: `blind_index_vectors`, `blind_index_with_a_new_key`."
-msgstr ""
+msgstr "Blind Index: `blind_index_vectors`, `blind_index_with_a_new_key`."
 
 #: docs/languages.md
 msgid "Signing JWT and JWS: `jwt_vectors`."
-msgstr ""
+msgstr "JWT und JWS signieren: `jwt_vectors`."
 
 #: docs/languages.md
 msgid "Those (envelope, tokens, keys of the platform, BYOK) and *retire*: `helpers_take_a_reference`."
-msgstr ""
+msgstr "Diese (Envelope, Tokens, Schlüssel der Plattform, BYOK) und *retire*: `helpers_take_a_reference`."
 
 #: docs/languages.md
 msgid "The attributes of the key of a tape: `tape_key_attributes`, `tape_key_refused`."
-msgstr ""
+msgstr "Die Attribute des Schlüssels eines Bandes: `tape_key_attributes`, `tape_key_refused`."
 
 #: docs/languages.md
 msgid "Moving keys from a server to another: `transfer_of_a_key`."
-msgstr ""
+msgstr "Schlüssel von einem Server auf einen anderen übertragen: `transfer_of_a_key`."
 
 #: docs/languages.md
 msgid "Policies in YAML: `agility_name_with_a_zero`."
-msgstr ""
+msgstr "Richtlinien in YAML: `agility_name_with_a_zero`."
 
 #: docs/languages.md
 msgid "Refusing or reporting what the policy does not allow: `agility_listener_that_throws`."
-msgstr ""
+msgstr "Ablehnen oder melden, was die Richtlinie nicht erlaubt: `agility_listener_that_throws`."
 
 #: docs/languages.md
 msgid "Keys by recipe and by name: `agility_two_policies_do_not_sign_together`."
-msgstr ""
+msgstr "Schlüssel nach Rezept und nach Namen: `agility_two_policies_do_not_sign_together`."
 
 #: docs/languages.md
 msgid "The CSV and the CBOM of an inventory that the program filtered: `agility_inventory_as_it_is_now`."
-msgstr ""
+msgstr "CSV und CBOM eines Inventars, das das Programm gefiltert hat: `agility_inventory_as_it_is_now`."
 
 #: docs/languages.md
 msgid "A task that is cancelled once the server made the key: `agility_cancelled_rotation_keeps_the_new_key`."
-msgstr ""
+msgstr "Eine Aufgabe, die abgebrochen wird, nachdem der Server den Schlüssel erzeugt hat: `agility_cancelled_rotation_keeps_the_new_key`."
 
 #: docs/languages.md
 msgid "A task over the asynchronous pool that makes nothing: `agility_cancelled_check_ends_its_request`."
-msgstr ""
+msgstr "Eine Aufgabe über den asynchronen Pool, die nichts erzeugt: `agility_cancelled_check_ends_its_request`."
 
 #: docs/languages.md
 msgid "The key to verify, decrypt or renew with: `agility_reference_stays_one`."
-msgstr ""
+msgstr "Der Schlüssel zum Verifizieren, Entschlüsseln oder Erneuern: `agility_reference_stays_one`."
 
 #: docs/languages.md
 msgid "Its status, field by field: `agility_status_that_needs_a_person`."
-msgstr ""
+msgstr "Sein Status, Feld für Feld: `agility_status_that_needs_a_person`."
 
 #: docs/languages.md
 msgid "A time, a number or a size of zero is the default: `agility_page_of_size_zero`."
-msgstr ""
+msgstr "Eine Zeit, eine Anzahl oder eine Größe von null ist der Standardwert: `agility_page_of_size_zero`."
 
 #: docs/languages.md
 msgid "What is inside a recipe: `agility_interval_of_a_recipe`."
-msgstr ""
+msgstr "Was in einem Rezept steht: `agility_interval_of_a_recipe`."
 
 #: docs/languages.md
 msgid "**(1)** It takes a client, sends, and gives it back, also after an error. In C it is `kmip_pool_send_with`, with the number of the operation, as `kmip_send_with`. In Go the pool also has a method for each operation. For several requests in a row, take a client."
-msgstr ""
+msgstr "**(1)** Er nimmt einen Client, sendet und gibt ihn zurück, auch nach einem Fehler. In C ist es `kmip_pool_send_with`, mit der Nummer der Operation, wie `kmip_send_with`. In Go hat der Pool außerdem eine Methode für jede Operation. Für mehrere Anfragen hintereinander nehmen Sie einen Client."
 
 #: docs/languages.md
 msgid "**(2)** In the others there is a method for each, on the client. In Go there is a function for each that makes the request, as `NewEncryptRequest`, and the method of its operation sends it ([shortcuts](1)). In C the program fills the structure of the request. There is a function for each one that fills more than its arguments ([shortcuts](2))."
-msgstr ""
+msgstr "**(2)** In den anderen gibt es für jede eine Methode am Client. In Go gibt es für jede eine Funktion, die die Anfrage erstellt, etwa `NewEncryptRequest`, und die Methode ihrer Operation sendet sie ([Kurzformen](1)). In C füllt das Programm die Struktur der Anfrage aus. Für jede, die mehr als ihre Argumente ausfüllt, gibt es eine Funktion ([Kurzformen](2))."
 
 #: docs/languages.md
 msgid "**(3)** In C++, Python and Node.js `get` gives it too, for a request added by the number of its operation. In the others only the function of the payload does."
-msgstr ""
+msgstr "**(3)** In C++, Python und Node.js liefert es auch `get`, bei einer Anfrage, die über die Nummer ihrer Operation hinzugefügt wurde. In den anderen tut es nur die Funktion für das Payload."
 
 #: docs/languages.md
 msgid "**(4)** In Rust and C, always. In the others, when the batch is told to keep them (`keep_payloads`, in the case of each language), as each is then read twice, which takes longer."
-msgstr ""
+msgstr "**(4)** In Rust und C immer. In den anderen, wenn dem Batch gesagt wird, dass er sie behalten soll (`keep_payloads`, in der Schreibweise jeder Sprache), denn dann wird jede zweimal gelesen, was länger dauert."
 
 #: docs/languages.md
 msgid "**(5)** One not given is another matter. In C a text left null, and in Go `ID{}`, is one not given: `ID{Text: \"\"}` in Go too, so write `TextID(\"\")`."
-msgstr ""
+msgstr "**(5)** Eine nicht angegebene ist etwas anderes. In C ist ein Text, der null bleibt, und in Go `ID{}` eine nicht angegebene: `ID{Text: \"\"}` in Go ebenfalls, schreiben Sie also `TextID(\"\")`."
 
 #: docs/languages.md
 msgid "**(6)** In C one not given is null. In Go it is \"\" in the options and in the header, so an empty one there is `kmipkit.EmptyText`; in the fields of a request that are a `*string`, one not given is nil."
-msgstr ""
+msgstr "**(6)** In C ist ein nicht angegebener null. In Go ist er \"\" in den Optionen und im Header, ein leerer ist dort also `kmipkit.EmptyText`; in den Feldern einer Anfrage, die ein `*string` sind, ist ein nicht angegebener nil."
 
 #: docs/languages.md
 msgid "**(7)** It is refused before anything is sent. In C and Go a zero is one not given: the request has the one of the connection, or none."
-msgstr ""
+msgstr "**(7)** Sie wird abgelehnt, bevor etwas gesendet wird. In C und Go ist eine 0 eine nicht angegebene: Die Anfrage hat die der Verbindung oder keine."
 
 #: docs/languages.md
 msgid "**(8)** It is refused before anything is sent. In C and Go a zero is one not given: the request has the time that the connection says."
-msgstr ""
+msgstr "**(8)** Es wird abgelehnt, bevor etwas gesendet wird. In C und Go ist eine 0 ein nicht angegebenes: Die Anfrage hat die Zeit, die die Verbindung angibt."
 
 #: docs/languages.md
 msgid "**(9)** A text that is not Unicode is refused in every language, and never changed for another. In Rust it cannot be made: a `String` is always UTF-8."
-msgstr ""
+msgstr "**(9)** Ein Text, der kein Unicode ist, wird in jeder Sprache abgelehnt und nie gegen einen anderen ausgetauscht. In Rust lässt er sich nicht erstellen: Ein `String` ist immer UTF-8."
 
 #: docs/languages.md
 msgid "**(10)** What is closed says so: a call of it fails with an error that has its name, and closing it twice is no error. In Rust and C a pool, a listener and a connection say it, and for the rest there is nothing to say it: a client or an envelope that is closed was moved or dropped in Rust, and the program does not compile; in C it was freed, and using it is a fault of the program."
-msgstr ""
+msgstr "**(10)** Was geschlossen ist, sagt es: Ein Aufruf darauf schlägt mit einem Fehler fehl, der seinen Namen enthält, und es zweimal zu schließen ist kein Fehler. In Rust und C sagen es ein Pool, ein Listener und eine Verbindung, und beim Rest gibt es nichts, was es sagen könnte: Ein geschlossener Client oder Envelope wurde in Rust verschoben oder verworfen, und das Programm kompiliert nicht; in C wurde er freigegeben, und ihn zu verwenden ist ein Fehler des Programms."
 
 #: docs/languages.md
 msgid "**(11)** With no `delay`, which is the default. A longest wait of zero says the same, but in C and Go, where a zero is one not given: 30 seconds."
-msgstr ""
+msgstr "**(11)** Ohne `delay`, was die Voreinstellung ist. Eine längste Wartezeit von null sagt dasselbe, außer in C und Go, wo eine 0 eine nicht angegebene ist: 30 Sekunden."
 
 #: docs/languages.md
 msgid "**(12)** Of the asynchronous pools (in Rust, of the asynchronous client), in the eight: the time limit of the exchange ends one of a blocking client. In no language is what the server did undone."
-msgstr ""
+msgstr "**(12)** Bei den asynchronen Pools (in Rust beim asynchronen Client), in allen acht: Eine Anfrage eines blockierenden Clients beendet das Zeitlimit des Austauschs. In keiner Sprache wird rückgängig gemacht, was der Server getan hat."
 
 #: docs/languages.md
 msgid "**(13)** Rust: the program that cancels drops the future, and the trace is told: `sent` of `Event::Cancelled`. Java: `AsyncPool.wasSent(future)` says it soon after `cancel`, which answers before the library knows. In Go it is `NothingWasSent` of the error: that of the `Pending` that `Cancel` ended, or that of a context that ended. In Python it is the `__cause__` of the `CancelledError`."
-msgstr ""
+msgstr "**(13)** Rust: Das Programm, das abbricht, verwirft das Future, und der Trace erfährt es: `sent` von `Event::Cancelled`. Java: `AsyncPool.wasSent(future)` sagt es kurz nach `cancel`, das antwortet, bevor die Bibliothek es weiß. In Go ist es `NothingWasSent` des Fehlers: dessen des `Pending`, das `Cancel` beendet hat, oder dessen eines Kontexts, der endete. In Python ist es die `__cause__` des `CancelledError`."
 
 #: docs/languages.md
 msgid "**(14)** In C a function of the program does not throw: the hook refuses with `kmip_verdict_refuse`, a transport fails with `kmip_reply_fail`, and the trace and the listener of findings return nothing. In the others, what a hook throws refuses the request, and what a trace or a listener throws does not touch the call."
-msgstr ""
+msgstr "**(14)** In C wirft eine Funktion des Programms keine Exception: Der Hook lehnt mit `kmip_verdict_refuse` ab, ein Transport schlägt mit `kmip_reply_fail` fehl, und der Trace und der Listener für Befunde geben nichts zurück. In den anderen lehnt eine Exception aus einem Hook die Anfrage ab, und eine aus einem Trace oder einem Listener berührt den Aufruf nicht."
 
 #: docs/languages.md
 msgid "**(15)** In Java, C# and Node.js a stream takes all it is given, or fails: it has no way to say that it took a part. In C the function that writes takes the whole piece or fails, by its contract."
-msgstr ""
+msgstr "**(15)** In Java, C# und Node.js nimmt ein Stream alles, was er bekommt, oder schlägt fehl: Er kann nicht sagen, dass er einen Teil genommen hat. In C nimmt die schreibende Funktion laut ihrem Vertrag das ganze Stück oder schlägt fehl."
 
 #: docs/languages.md
 msgid "**(16)** A time below zero is refused, except in Rust and C, where the type of a time has no negative ones. In C and C++ a time is a whole number of milliseconds, and in Rust it is as given; in the others one under a millisecond is rounded up, and never down to zero, which is off."
-msgstr ""
+msgstr "**(16)** Eine Zeit unter null wird abgelehnt, außer in Rust und C, wo der Typ einer Zeit keine negativen Werte hat. In C und C++ ist eine Zeit eine ganze Zahl von Millisekunden, und in Rust ist sie, wie angegeben; in den anderen wird eine unter einer Millisekunde aufgerundet, und nie auf null abgerundet, was ausgeschaltet bedeutet."
 
 #: docs/languages.md
 msgid "**(17)** .NET has no class for such a key, so in C# it is a type of KMIPKit. It signs data, certificates and revocation lists, and from .NET 10 on the requests and certificates of its own key; what takes an `RSA` or an `ECDsa` by its type, as `CmsSigner` and `SignedXml` do, has no place for it. For a JWT, `JwsKey`. [More](1)."
-msgstr ""
+msgstr "**(17)** .NET hat keine Klasse für einen solchen Schlüssel, in C# ist es also ein Typ von KMIPKit. Er signiert Daten, Zertifikate und Sperrlisten und ab .NET 10 die Requests und Zertifikate seines eigenen Schlüssels; was ein `RSA` oder ein `ECDsa` nach seinem Typ nimmt, wie `CmsSigner` und `SignedXml`, hat keinen Platz dafür. Für ein JWT gibt es `JwsKey`. [Mehr](1)."
 
 #: docs/languages.md
 msgid "**(18)** Rust, Java and Go, with the key above. C and C++, with it in the TLS libraries that sign through a callback, and with the [PKCS#11 module](1) in OpenSSL. C# (.NET 9 or later), Python and Node.js, with that module."
-msgstr ""
+msgstr "**(18)** Rust, Java und Go, mit dem Schlüssel oben. C und C++, mit ihm in den TLS-Bibliotheken, die über einen Callback signieren, und mit dem [PKCS#11-Modul](1) in OpenSSL. C# (.NET 9 oder neuer), Python und Node.js, mit diesem Modul."
 
 #: docs/languages.md
 msgid "**(19)** Rust, Java and Go, as on Linux. C and C++, with BoringSSL, whose key is a callback, and which the tests run there. C#, with the TLS of Bouncy Castle: `SslStream`, and so Kestrel and `HttpClient`, takes no such key on those systems. Python and Node.js, with the PKCS#11 module as a provider of their OpenSSL ([PKCS#11](1))."
-msgstr ""
+msgstr "**(19)** Rust, Java und Go, wie unter Linux. C und C++, mit BoringSSL, dessen Schlüssel ein Callback ist und das die Tests dort ausführen. C#, mit dem TLS von Bouncy Castle: `SslStream`, und damit Kestrel und `HttpClient`, nimmt auf diesen Systemen keinen solchen Schlüssel an. Python und Node.js, mit dem PKCS#11-Modul als Provider ihres OpenSSL ([PKCS#11](1))."
 
 #: docs/languages.md
 msgid "**(20)** In C an inventory is its JSON, which the program filters: `kmip_agility_inventory_export` writes the JSON it is given. In the others it writes the keys that the value has."
-msgstr ""
+msgstr "**(20)** In C ist ein Inventar sein JSON, das das Programm filtert: `kmip_agility_inventory_export` schreibt das JSON, das es bekommt. In den anderen schreibt es die Schlüssel, die der Wert hat."
 
 #: docs/languages.md
 msgid "**(21)** In C the program sends each request of the task with the pool, and gives its answer: `kmip_agility_steps_next` and `kmip_agility_steps_answer`. In the others one call does it."
-msgstr ""
+msgstr "**(21)** In C sendet das Programm jede Anfrage der Aufgabe mit dem Pool und übergibt ihre Antwort: `kmip_agility_steps_next` und `kmip_agility_steps_answer`. In den anderen erledigt das ein Aufruf."
 
 #: docs/languages.md
 msgid "**(22)** In a task that makes a key or a certificate the request under way is waited for, and the task gives its result, with what was left to do in its `problems`. In Python the error of the cancellation has it. In Rust a future that is dropped waits for nothing: the function given to `Guard::on_new_key` has the new key of a rotation or a migration once the server has answered it, and does not say what was left to do. Dropped before that answer, [nobody knows](1), and the key is looked for by its name."
-msgstr ""
+msgstr "**(22)** In einer Aufgabe, die einen Schlüssel oder ein Zertifikat erzeugt, wird auf die laufende Anfrage gewartet, und die Aufgabe liefert ihr Ergebnis, mit dem, was noch zu tun blieb, in ihren `problems`. In Python enthält es der Fehler des Abbruchs. In Rust wartet ein verworfenes Future auf nichts: Die an `Guard::on_new_key` übergebene Funktion hat den neuen Schlüssel einer Rotation oder einer Migration, sobald der Server geantwortet hat, und sagt nicht, was noch zu tun blieb. Vor dieser Antwort verworfen, [weiß es niemand](1), und der Schlüssel wird über seinen Namen gesucht."
 
 #: docs/languages.md
 msgid "**(23)** In C the status is its JSON, and `kmip_agility_status_has_trouble` says whether it needs a person."
-msgstr ""
+msgstr "**(23)** In C ist der Status sein JSON, und `kmip_agility_status_has_trouble` sagt, ob er einen Menschen braucht."
 
 #: docs/languages.md
 msgid "How it is known"
-msgstr ""
+msgstr "Woher das bekannt ist"
 
 #: docs/languages.md
 msgid "Checked whole on 2026-12-24 against the code of `main` (`a15f260f`), not against the documentation. What changed after was checked in the pull request that changed its row. On 2026-12-27 a second reader followed the rows that 1.5.0 added or changed, half of the others and every note to the function, its test and its page in each language."
-msgstr ""
+msgstr "Am 2026-12-24 vollständig gegen den Code von `main` (`a15f260f`) geprüft, nicht gegen die Dokumentation. Was sich danach änderte, wurde in dem Pull Request geprüft, der seine Zeile änderte. Am 2026-12-27 verfolgte eine zweite Person die Zeilen, die 1.5.0 hinzugefügt oder geändert hat, die Hälfte der übrigen und jede Anmerkung bis zur Funktion, ihrem Test und ihrer Seite in jeder Sprache."
 
 #: docs/languages.md
 msgid "**The operations, their fields, the tags and the values**: a script took them from the tables of [`spec/`](1) and from the Rust types, and looked for each one in the public source of the eight languages. None is missing."
-msgstr ""
+msgstr "**Die Operationen, ihre Felder, die Tags und die Werte**: Ein Skript nahm sie aus den Tabellen von [`spec/`](1) und aus den Rust-Typen und suchte jedes davon im öffentlichen Quellcode der acht Sprachen. Keines fehlt."
 
 #: docs/languages.md
 msgid "**That they go out**: the 66 requests were made with the Python binding and sent through the C library, which the seven languages share, to a transport that kept the bytes. Each had the number of its operation. The other languages were not run for this."
-msgstr ""
+msgstr "**Dass sie hinausgehen**: Die 66 Anfragen wurden mit dem Python-Binding erstellt und über die C-Bibliothek, die die sieben Sprachen gemeinsam haben, an einen Transport gesendet, der die Bytes behielt. Jede hatte die Nummer ihrer Operation. Die anderen Sprachen wurden dafür nicht ausgeführt."
 
 #: docs/languages.md
 msgid "**The behaviour of the rows [above](1)**: tests of the same name in the eight languages, or the same check in the eight verification programs ([the common tests](2))."
-msgstr ""
+msgstr "**Das Verhalten der Zeilen [oben](1)**: Tests gleichen Namens in den acht Sprachen oder dieselbe Prüfung in den acht Verifikationsprogrammen ([die gemeinsamen Tests](2))."
 
 #: docs/languages.md
 msgid "**The rest**: each row was looked for by name in the public source of each language, and what was not found was read by hand."
-msgstr ""
+msgstr "**Der Rest**: Jede Zeile wurde dem Namen nach im öffentlichen Quellcode jeder Sprache gesucht, und was sich nicht fand, wurde von Hand gelesen."
 
 #: docs/languages.md
 msgid "**The tasks of crypto-agility over the asynchronous pool, in Node.js**: on 2026-12-26, [a test](1) does each one with a pool and compares it with the client's, and counts that those of a key take no thread of the addon."
-msgstr ""
+msgstr "**Die Aufgaben der Kryptoagilität über den asynchronen Pool, in Node.js**: Am 2026-12-26 führt [ein Test](1) jede davon mit einem Pool aus, vergleicht sie mit der des Clients und zählt nach, dass die für einen Schlüssel keinen Thread des Addons belegen."
 
 #: docs/languages.md
 msgid "**What is done in another way**: on 2026-12-27 each row was read in the code of the languages it names."
-msgstr ""
+msgstr "**Was auf andere Weise geschieht**: Am 2026-12-27 wurde jede Zeile im Code der Sprachen gelesen, die sie nennt."
 
 #: docs/languages.md
 msgid "It does not say that a server was tried with each: that is in [interop](1) and in [`verifications/`](2)."
-msgstr ""
+msgstr "Es sagt nicht, dass mit jeder ein Server ausprobiert wurde: Das steht unter [Interop](1) und in [`verifications/`](2)."
 
 #: docs/languages.md
 msgid "The verification programs"
-msgstr ""
+msgstr "Die Verifikationsprogramme"
 
 #: docs/languages.md
 msgid "The eight programs of [`verifications/`](1) have the same options, the same suites and the same report, so that a server can be tried from any language. Four suites are only in the program of Rust: `oasis`, `security`, `load` and `tools`. They measure the server, or a program that is made in Rust, and the language that asks changes nothing in the answer: seven more copies would say the same ([decision 0082](2)). Above each check, in the eight, a comment says what it tries and the message it sends ([how to read it](3)). Which of them have passed against a real server, in which language and when, is in [the table of the verifications](4)."
-msgstr ""
+msgstr "Die acht Programme von [`verifications/`](1) haben dieselben Optionen, dieselben Suiten und denselben Bericht, sodass sich ein Server aus jeder Sprache ausprobieren lässt. Vier Suiten gibt es nur im Rust-Programm: `oasis`, `security`, `load` und `tools`. Sie messen den Server oder ein in Rust geschriebenes Programm, und die fragende Sprache ändert an der Antwort nichts: Sieben weitere Kopien würden dasselbe sagen ([Entscheidung 0082](2)). Über jeder Prüfung sagt in allen acht ein Kommentar, was sie ausprobiert und welche Nachricht sie sendet ([wie er zu lesen ist](3)). Welche davon gegen einen echten Server bestanden haben, in welcher Sprache und wann, steht in [der Tabelle der Verifikationen](4)."
 
 #: docs/configuration.md
 msgid "Configuration"
-msgstr ""
+msgstr "Konfiguration"
 
 #: docs/configuration.md
 msgid "Every setting of a client: what it decides, its default, and when to change it. The settings and their defaults are the same in every language; the names here are the Rust ones, and each language's settings page says how it spells them and where each is given ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8))."
-msgstr ""
+msgstr "Jede Einstellung eines Clients: was sie bestimmt, ihr Standardwert und wann man sie ändert. Die Einstellungen und ihre Standardwerte sind in jeder Sprache dieselben; die Namen hier sind die aus Rust, und die Einstellungsseite jeder Sprache sagt, wie sie dort geschrieben und wo sie jeweils angegeben werden ([Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8))."
 
 #: docs/configuration.md
 msgid "The library decides nothing for a program that the program cannot change. Everything that is the client's to decide (how long to wait, whether to try again, how many connections to keep) has a default meant to be reasonable for most programs, and a setting."
