@@ -3,71 +3,71 @@ msgstr "Language: de\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/node.md
 msgid "KMIPKit for Node.js"
-msgstr ""
+msgstr "KMIPKit für Node.js"
 
 #: docs/node.md
 msgid "`kmipkit` is a client library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A program in TypeScript or JavaScript uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written."
-msgstr ""
+msgstr "`kmipkit` ist eine Client-Bibliothek für [KMIP](1), das OASIS-Protokoll, das Schlüsselverwaltungsserver (KMS, HSM-Frontends) sprechen. Ein Programm in TypeScript oder JavaScript verwendet sie, um einen Server Schlüssel, Zertifikate und Geheimnisse erzeugen, aufbewahren, herausgeben und verwenden zu lassen, ohne zu wissen, wie das Protokoll geschrieben wird."
 
 #: docs/node.md
 msgid "Every client-to-server operation of those versions is a method of `Client` ([the list](1)); the server-to-client ones are answered ([guide](2)). The shortcuts of the Rust client are there too, with the same names and arguments ([shortcuts](3))."
-msgstr ""
+msgstr "Jede Operation vom Client zum Server in diesen Versionen ist eine Methode von `Client` ([die Liste](1)); die vom Server zum Client werden beantwortet ([Anleitung](2)). Auch die Kurzformen des Rust-Clients sind da, mit denselben Namen und Argumenten ([Kurzformen](3))."
 
 #: docs/node.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by the TLS of Node.js."
-msgstr ""
+msgstr "TTLV, JSON oder XML; direkt über TLS (Port 5696) oder als HTTPS-Anfragen. TLS 1.2 und 1.3, von OpenSSL in der nativen Bibliothek, nicht vom TLS von Node.js."
 
 #: docs/node.md
 msgid "**The event loop**"
-msgstr ""
+msgstr "**Die Ereignisschleife**"
 
 #: docs/node.md
 msgid "No call that waits for the server blocks it. Each one gives a promise and runs on another thread; there is no synchronous variant ([pools and the event loop](1))."
-msgstr ""
+msgstr "Kein Aufruf, der auf den Server wartet, blockiert sie. Jeder liefert ein Promise und läuft in einem anderen Thread; eine synchrone Variante gibt es nicht ([Pools und die Ereignisschleife](1))."
 
 #: docs/node.md
 msgid "The default is what KMIP says. A server that reads only some of the forms KMIP allows gets them from a setting of its connection, of one call or of a batch, or from its **profile** (`profile: Profile.find('Cosmian KMS', '5.30.0')`) ([connecting](1), [profiles.md](2)). `client.detectProfile()` asks a server which profile it needs, and only suggests it."
-msgstr ""
+msgstr "Die Voreinstellung ist, was KMIP sagt. Ein Server, der nur einige der von KMIP erlaubten Formen liest, bekommt sie durch eine Einstellung seiner Verbindung, eines Aufrufs oder eines Batches oder durch sein **Profil** (`profile: Profile.find('Cosmian KMS', '5.30.0')`) ([verbinden](1), [profiles.md](2)). `client.detectProfile()` fragt einen Server, welches Profil er braucht, und schlägt es nur vor."
 
 #: docs/node.md
 msgid "A `Client`, which does one call at a time. A `Pool` that lends clients. An `AsyncPool` that sends any number of requests at once."
-msgstr ""
+msgstr "Ein `Client`, der immer nur einen Aufruf macht. Ein `Pool`, der Clients ausleiht. Ein `AsyncPool`, der beliebig viele Anfragen zugleich sendet."
 
 #: docs/node.md
 msgid "The Rust library of this project behind its [C ABI](1), reached through an addon in C over Node-API ([internals](2))."
-msgstr ""
+msgstr "Die Rust-Bibliothek dieses Projekts hinter ihrer [C-ABI](1), über ein Addon in C und Node-API erreicht ([Interna](2))."
 
 #: docs/node.md
 msgid "Node.js 22.13 or later. The package carries the native library and the addon, for Linux (x86-64 and arm64, glibc 2.34 or newer), macOS 11 or newer (arm64 and x86-64) and Windows (x86-64). Nothing is compiled when it is installed, and no script runs."
-msgstr ""
+msgstr "Node.js 22.13 oder neuer. Das Paket enthält die native Bibliothek und das Addon, für Linux (x86-64 und arm64, glibc 2.34 oder neuer), macOS 11 oder neuer (arm64 und x86-64) und Windows (x86-64). Bei der Installation wird nichts kompiliert, und es läuft kein Skript."
 
 #: docs/node.md
 msgid "No dependency. `@opentelemetry/api` is an optional peer, only for `kmipkit/telemetry`."
-msgstr ""
+msgstr "Keine Abhängigkeit. `@opentelemetry/api` ist eine optionale Peer-Abhängigkeit, nur für `kmipkit/telemetry`."
 
 #: docs/node.md
 msgid "**Modules**"
-msgstr ""
+msgstr "**Module**"
 
 #: docs/node.md
 msgid "ES modules, with their TypeScript declarations. A CommonJS program loads them with `require` ([how](1))."
-msgstr ""
+msgstr "ES-Module, mit ihren TypeScript-Deklarationen. Ein CommonJS-Programm lädt sie mit `require` ([wie](1))."
 
 #: docs/node.md
 msgid "A KMIP server or proxy. A package for the browser. A cryptography library: the server computes, except for the [envelope](1), which encrypts in the program."
-msgstr ""
+msgstr "Ein KMIP-Server oder -Proxy. Ein Paket für den Browser. Eine Kryptografiebibliothek: Der Server rechnet, außer beim [Envelope](1), der im Programm verschlüsselt."
 
 #: docs/node.md
 msgid "Version 1.5.1 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.5.1`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
-msgstr ""
+msgstr "Version 1.5.1 (das erste Release war 1.3.0): auf npm als [`kmipkit`](1) ([Installieren](2)), mit dem Tag `node-v1.5.1`, mit einem [Changelog](3). Soweit wir wissen, hat es noch niemand in der Produktion verwendet. Die Rust-Bibliothek darunter ist seit 1.0.0 stabil ([Stabilität](4))."
 
 #: docs/node.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7)."
-msgstr ""
+msgstr "Aus einer anderen Sprache verwenden: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7)."
 
 #: docs/node.md
 msgid "On a system the package has no library for, build it [from a clone](1)."
-msgstr ""
+msgstr "Auf einem System, für das das Paket keine Bibliothek hat, bauen Sie sie [aus einem Klon](1)."
 
 #: docs/node.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart.ts`](1); it uses nothing of the other examples, so it can be copied as the first file of a new project."
@@ -75,467 +75,467 @@ msgstr "Ein ganzes Programm: verbinden, den Server einen Schlüssel erzeugen las
 
 #: docs/node.md
 msgid "Run it against your server. Node.js runs TypeScript as it is from 22.18 on; with an older one, compile it first."
-msgstr ""
+msgstr "Führen Sie es gegen Ihren Server aus. Node.js führt TypeScript ab 22.18 aus, wie es ist; mit einem älteren kompilieren Sie es zuerst."
 
 #: docs/node.md
 msgid "The repository has the one its tests use, which keeps its objects in memory ([what it answers](1)). In a clone, with the package [built](2):"
-msgstr ""
+msgstr "Das Repository enthält den, den seine Tests verwenden und der seine Objekte im Speicher hält ([was er beantwortet](1)). In einem Klon, mit dem [gebauten](2) Paket:"
 
 #: docs/node.md
 msgid "**When it fails** the program prints the error and, when the library can tell, a hint of what to check. The failures met first are in [troubleshooting](1)."
-msgstr ""
+msgstr "**Schlägt es fehl**, gibt das Programm den Fehler aus und, wenn die Bibliothek es erkennen kann, einen Hinweis, was zu prüfen ist. Die Fehler, denen man zuerst begegnet, stehen unter [Fehlerbehebung](1)."
 
 #: docs/node.md
 msgid "**`Client.connect(options)`** gives one connection to one server. Everything about the connection is said there, once ([every setting](1)). `close()` ends it."
-msgstr ""
+msgstr "**`Client.connect(options)`** liefert eine Verbindung zu einem Server. Alles über die Verbindung wird dort einmal gesagt ([jede Einstellung](1)). `close()` beendet sie."
 
 #: docs/node.md
 msgid "**A method** per operation, named as the specification names it, in camel case. A field the request does not have is a `TypeError`."
-msgstr ""
+msgstr "**Eine Methode** je Operation, benannt wie in der Spezifikation, in camelCase. Ein Feld, das die Anfrage nicht hat, ist ein `TypeError`."
 
 #: docs/node.md
 msgid "**A response** has the fields the specification gives that operation: `response.uniqueIdentifier`, `response.object`, `response.data`. One that did not come is `null`. It is a copy and outlives the client."
-msgstr ""
+msgstr "**Eine Antwort** hat die Felder, die die Spezifikation dieser Operation gibt: `response.uniqueIdentifier`, `response.object`, `response.data`. Eines, das nicht kam, ist `null`. Sie ist eine Kopie und überlebt den Client."
 
 #: docs/node.md
 msgid "**A failure** rejects with a `KmipError`: a `KmipServerError` if the server answered and refused, a `KmipLibraryError` if there was no answer to act on, with a class per kind under them (`ServerError`, `TlsError`, `TimeoutFailure`...). It says what happened, a hint of what may fix it and whether anything was sent ([errors](1)). A mistake of the program is a `TypeError` or a `RangeError`, before anything is sent."
-msgstr ""
+msgstr "**Ein Fehlschlag** lässt das Promise mit einem `KmipError` fehlschlagen: einem `KmipServerError`, wenn der Server geantwortet und abgelehnt hat, einem `KmipLibraryError`, wenn es keine Antwort gab, nach der man handeln könnte, mit einer Klasse je Art darunter (`ServerError`, `TlsError`, `TimeoutFailure` …). Er sagt, was geschehen ist, einen Hinweis, was ihn beheben kann, und ob etwas gesendet wurde ([Fehler](1)). Ein Fehler des Programms ist ein `TypeError` oder ein `RangeError`, bevor etwas gesendet wird."
 
 #: docs/node.md
 msgid "**A structure of KMIP** that is not a plain field (*Cryptographic Parameters*, a key, a certificate) is an `Item`; a function with named fields makes the ones built most (`cryptographicParameters({ ... })`). Attributes are `Attributes`; tags, enumeration values and mask bits are constants ([how KMIP looks here](1))."
-msgstr ""
+msgstr "**Eine Struktur von KMIP**, die kein einfaches Feld ist (*Cryptographic Parameters*, ein Schlüssel, ein Zertifikat), ist ein `Item`; eine Funktion mit benannten Feldern erzeugt die am häufigsten gebauten (`cryptographicParameters({ ... })`). Attribute sind `Attributes`; Tags, Aufzählungswerte und Maskenbits sind Konstanten ([wie KMIP hier aussieht](1))."
 
 #: docs/node.md
 msgid "Most start from a program of [`bindings/node/examples/`](1) that runs against any KMIP server."
-msgstr ""
+msgstr "Die meisten gehen von einem Programm aus [`bindings/node/examples/`](1) aus, das gegen jeden KMIP-Server läuft."
 
 #: docs/node.md
 msgid "Install the package; how the library is found; CommonJS, containers, a library of your own"
-msgstr ""
+msgstr "Das Paket installieren; wie die Bibliothek gefunden wird; CommonJS, Container, eine eigene Bibliothek"
 
 #: docs/node.md
 msgid "Write what a Rust program writes"
-msgstr ""
+msgstr "Schreiben, was ein Rust-Programm schreibt"
 
 #: docs/node.md
 msgid "Create a key, find it, activate it, rotate it, retire it; store one, take one out; certificates"
-msgstr ""
+msgstr "Einen Schlüssel erzeugen, finden, aktivieren, rotieren, außer Betrieb nehmen; einen speichern, einen herausholen; Zertifikate"
 
 #: docs/node.md
 msgid "Encrypt, sign, MAC, hash and get random bytes on the server"
-msgstr ""
+msgstr "Auf dem Server verschlüsseln, signieren, MACs und Hashes berechnen und Zufallsbytes holen"
 
 #: docs/node.md
 msgid "Know what failed and what to do"
-msgstr ""
+msgstr "Wissen, was fehlgeschlagen und was zu tun ist"
 
 #: docs/node.md
 msgid "[Errors](1), [Troubleshooting](2)"
-msgstr ""
+msgstr "[Fehler](1), [Fehlerbehebung](2)"
 
 #: docs/node.md
 msgid "See every setting, its default and when to change it"
-msgstr ""
+msgstr "Jede Einstellung sehen, ihren Standardwert und wann sie zu ändern ist"
 
 #: docs/node.md
 msgid "Send many requests at once"
-msgstr ""
+msgstr "Viele Anfragen zugleich senden"
 
 #: docs/node.md
 msgid "Talk to servers that read only some forms of KMIP; detect and load profiles"
-msgstr ""
+msgstr "Mit Servern sprechen, die nur einige Formen von KMIP lesen; Profile erkennen und laden"
 
 #: docs/node.md
 msgid "Receive what a server sends: *Put*, *Notify*, *Query*"
-msgstr ""
+msgstr "Empfangen, was ein Server sendet: *Put*, *Notify*, *Query*"
 
 #: docs/node.md
 msgid "See what is sent, the logs, an answer that cannot be read"
-msgstr ""
+msgstr "Sehen, was gesendet wird, die Logs, eine Antwort, die sich nicht lesen lässt"
 
 #: docs/node.md
 msgid "Send metrics and traces to an OpenTelemetry backend"
-msgstr ""
+msgstr "Metriken und Traces an ein OpenTelemetry-Backend senden"
 
 #: docs/node.md
 msgid "Sign with ML-DSA; share a secret with ML-KEM"
-msgstr ""
+msgstr "Mit ML-DSA signieren; ein Geheimnis mit ML-KEM teilen"
 
 #: docs/node.md
 msgid "Check every request before it leaves"
-msgstr ""
+msgstr "Jede Anfrage prüfen, bevor sie hinausgeht"
 
 #: docs/node.md
 msgid "Change algorithms without changing the program: policies, rotation, migration, a central server (a package of its own)"
-msgstr ""
+msgstr "Algorithmen ändern, ohne das Programm zu ändern: Richtlinien, Rotation, Migration, ein zentraler Server (ein eigenes Paket)"
 
 #: docs/node.md
 msgid "Encrypt data and files here, with a key that a KMS key protects"
-msgstr ""
+msgstr "Daten und Dateien hier verschlüsseln, mit einem Schlüssel, den ein KMS-Schlüssel schützt"
 
 #: docs/node.md
 msgid "Encrypt fields of a database; find a row by its exact value"
-msgstr ""
+msgstr "Felder einer Datenbank verschlüsseln; eine Zeile über ihren genauen Wert finden"
 
 #: docs/node.md
 msgid "Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set"
-msgstr ""
+msgstr "JSON Web Tokens mit einem Schlüssel des KMS signieren und sein JWK Set veröffentlichen"
 
 #: docs/node.md
 msgid "Sign with a private key that stays in the KMS, for a library that asks for the signature"
-msgstr ""
+msgstr "Mit einem privaten Schlüssel signieren, der im KMS bleibt, für eine Bibliothek, die die Signatur verlangt"
 
 #: docs/node.md
 msgid "Take a key of the KMS to AWS, Azure or Google, wrapped for their import"
-msgstr ""
+msgstr "Einen Schlüssel des KMS zu AWS, Azure oder Google bringen, verpackt für deren Import"
 
 #: docs/node.md
 msgid "Move the keys of a server to another"
-msgstr ""
+msgstr "Die Schlüssel eines Servers auf einen anderen übertragen"
 
 #: docs/node.md
 msgid "Know which certificates of the KMS end soon, and have them issued again"
-msgstr ""
+msgstr "Wissen, welche Zertifikate des KMS bald ablaufen, und sie neu ausstellen lassen"
 
 #: docs/node.md
 msgid "Guarantees and internals"
-msgstr ""
+msgstr "Garantien und Interna"
 
 #: docs/node.md
 msgid "Know what is closed, checked and erased, and what cannot be"
-msgstr ""
+msgstr "Wissen, was geschlossen, geprüft und gelöscht wird und was sich nicht so behandeln lässt"
 
 #: docs/node.md
 msgid "Know what may change, and which versions of Node.js are supported"
-msgstr ""
+msgstr "Wissen, was sich ändern kann und welche Versionen von Node.js unterstützt werden"
 
 #: docs/node.md
 msgid "Know how the package is made and tested"
-msgstr ""
+msgstr "Wissen, wie das Paket gemacht und getestet wird"
 
 #: docs/node.md
 msgid "[Internals](1)"
-msgstr ""
+msgstr "[Interna](1)"
 
 #: docs/node.md
 msgid "The declarations (`.d.ts`) have a comment on every class, function and field: an editor shows them. There is no reference published apart from them."
-msgstr ""
+msgstr "Die Deklarationen (`.d.ts`) haben einen Kommentar zu jeder Klasse, jeder Funktion und jedem Feld: Ein Editor zeigt sie. Außer ihnen wird keine Referenz veröffentlicht."
 
 #: docs/node.md
 msgid "A synchronous call to the server"
-msgstr ""
+msgstr "Ein synchroner Aufruf des Servers"
 
 #: docs/node.md
 msgid "It would stop the whole program"
-msgstr ""
+msgstr "Er würde das ganze Programm anhalten"
 
 #: docs/node.md
 msgid "`await`; at the top level of an ES module too"
-msgstr ""
+msgstr "`await`; auch auf der obersten Ebene eines ES-Moduls"
 
 #: docs/node.md
 msgid "A `Client` for many requests at once"
-msgstr ""
+msgstr "Ein `Client` für viele Anfragen zugleich"
 
 #: docs/node.md
 msgid "A connection has one request in flight: the others wait for their turn"
-msgstr ""
+msgstr "Eine Verbindung hat eine laufende Anfrage: Die anderen warten, bis sie an der Reihe sind"
 
 #: docs/node.md
 msgid "`AsyncPool` ([pools](1))"
-msgstr ""
+msgstr "`AsyncPool` ([Pools](1))"
 
 #: docs/node.md
 msgid "`sync` transformers of an ORM (the converters of TypeORM, Drizzle and Sequelize) with [encrypted fields](1)"
-msgstr ""
+msgstr "`sync`-Transformer eines ORM (die Konverter von TypeORM, Drizzle und Sequelize) mit [verschlüsselten Feldern](1)"
 
 #: docs/node.md
 msgid "Sealing asks the KMS, and gives a promise"
-msgstr ""
+msgstr "Das Versiegeln fragt das KMS und liefert ein Promise"
 
 #: docs/node.md
 msgid "Seal before the write and open after the read; Prisma's extensions may be asynchronous"
-msgstr ""
+msgstr "Vor dem Schreiben versiegeln und nach dem Lesen öffnen; die Erweiterungen von Prisma dürfen asynchron sein"
 
 #: docs/node.md
 msgid "`node:tls` and `node:https` with a private key that stays in the KMS"
-msgstr ""
+msgstr "`node:tls` und `node:https` mit einem privaten Schlüssel, der im KMS bleibt"
 
 #: docs/node.md
 msgid "They have no option for a function that signs"
-msgstr ""
+msgstr "Sie haben keine Option für eine Funktion, die signiert"
 
 #: docs/node.md
 msgid "A proxy in front that ends TLS, with the PKCS#11 module ([TLS](1))"
-msgstr ""
+msgstr "Ein vorgeschalteter Proxy, der TLS beendet, mit dem PKCS#11-Modul ([TLS](1))"
 
 #: docs/node.md
 msgid "`jose` and `jsonwebtoken` signing with a key of the KMS"
-msgstr ""
+msgstr "`jose` und `jsonwebtoken`, die mit einem Schlüssel des KMS signieren"
 
 #: docs/node.md
 msgid "They take the key itself"
-msgstr ""
+msgstr "Sie nehmen den Schlüssel selbst"
 
 #: docs/node.md
 msgid "[`JwsKey`](1) signs, in a few lines; the library verifies"
-msgstr ""
+msgstr "[`JwsKey`](1) signiert, in wenigen Zeilen; die Bibliothek verifiziert"
 
 #: docs/node.md
 msgid "The browser, and runtimes without Node-API addons (edge functions)"
-msgstr ""
+msgstr "Der Browser und Laufzeiten ohne Node-API-Addons (Edge Functions)"
 
 #: docs/node.md
 msgid "There is no native code there"
-msgstr ""
+msgstr "Dort gibt es keinen nativen Code"
 
 #: docs/node.md
 msgid "A service of yours, in Node.js, between them"
-msgstr ""
+msgstr "Ein eigener Dienst in Node.js dazwischen"
 
 #: docs/node.md
 msgid "Bun and Deno"
-msgstr ""
+msgstr "Bun und Deno"
 
 #: docs/node.md
 msgid "They have Node-API, but **the package was not tried on them**"
-msgstr ""
+msgstr "Sie haben Node-API, aber **das Paket wurde mit ihnen nicht ausprobiert**"
 
 #: docs/node.md
 msgid "Alpine and other systems with musl; Windows on arm64"
-msgstr ""
+msgstr "Alpine und andere Systeme mit musl; Windows auf arm64"
 
 #: docs/node.md
 msgid "The release builds no library for them"
-msgstr ""
+msgstr "Das Release baut für sie keine Bibliothek"
 
 #: docs/node.md
 msgid "A `glibc` image, or [build it](1)"
-msgstr ""
+msgstr "Ein Image mit `glibc`, oder [bauen Sie sie](1)"
 
 #: docs/node.md
 msgid "A bundler that puts everything in one file"
-msgstr ""
+msgstr "Ein Bundler, der alles in eine Datei legt"
 
 #: docs/node.md
 msgid "The package looks for its library and its addon next to its own files"
-msgstr ""
+msgstr "Das Paket sucht seine Bibliothek und sein Addon neben seinen eigenen Dateien"
 
 #: docs/node.md
 msgid "Mark `kmipkit` as external ([bundlers](1))"
-msgstr ""
+msgstr "`kmipkit` als extern kennzeichnen ([Bundler](1))"
 
 #: docs/node.md
 msgid "Erasing a password given as a `string`"
-msgstr ""
+msgstr "Ein als `string` angegebenes Passwort löschen"
 
 #: docs/node.md
 msgid "JavaScript cannot erase a string"
-msgstr ""
+msgstr "JavaScript kann eine Zeichenkette nicht löschen"
 
 #: docs/node.md
 msgid "`Buffer` where a setting takes one ([secrets](1))"
-msgstr ""
+msgstr "`Buffer`, wo eine Einstellung einen nimmt ([Geheimnisse](1))"
 
 #: docs/node.md
 msgid "A program that wants to be able to change library keeps `kmipkit` behind a few functions of its own (`encrypt`, `decrypt`, `newKey`...): nothing in the package works against that. Identifiers are strings, keys and data are `Buffer`s, and the only global state is the loaded library. What stays on the server (the keys, their names and attributes) is KMIP's: any other KMIP client reads it ([adoption](1))."
-msgstr ""
+msgstr "Ein Programm, das die Bibliothek wechseln können will, hält `kmipkit` hinter einigen eigenen Funktionen (`encrypt`, `decrypt`, `newKey` …): Nichts im Paket arbeitet dagegen. Kennungen sind Zeichenketten, Schlüssel und Daten sind `Buffer`s, und der einzige globale Zustand ist die geladene Bibliothek. Was auf dem Server bleibt (die Schlüssel, ihre Namen und Attribute), gehört zu KMIP: Jeder andere KMIP-Client liest es ([Einführung](1))."
 
 #: docs/node/install.md
 msgid "Part of the [Node.js guide](1)."
-msgstr ""
+msgstr "Teil der [Node.js-Anleitung](1)."
 
 #: docs/node/install.md
 msgid "The package has three pieces: the JavaScript with its type declarations, the native library `kmipkit_c` (the Rust library of this project behind its C ABI), and a small addon, `kmipkit.node`, that lets the first call the second. All three are in the npm package, for the systems below."
-msgstr ""
+msgstr "Das Paket hat drei Teile: das JavaScript mit seinen Typdeklarationen, die native Bibliothek `kmipkit_c` (die Rust-Bibliothek dieses Projekts hinter ihrer C-ABI) und ein kleines Addon, `kmipkit.node`, das das erste die zweite aufrufen lässt. Alle drei sind im npm-Paket, für die Systeme unten."
 
 #: docs/node/install.md
 msgid "22.13 or later. CI tests 22, 24 and 26."
-msgstr ""
+msgstr "22.13 oder neuer. Die CI testet 22, 24 und 26."
 
 #: docs/node/install.md
 msgid "x86-64 or arm64, glibc 2.34 or newer (RHEL 9, Debian 12, Ubuntu 22.04 and newer)"
-msgstr ""
+msgstr "x86-64 oder arm64, glibc 2.34 oder neuer (RHEL 9, Debian 12, Ubuntu 22.04 und neuer)"
 
 #: docs/node/install.md
 msgid "11 or newer, Apple silicon or Intel"
-msgstr ""
+msgstr "11 oder neuer, Apple Silicon oder Intel"
 
 #: docs/node/install.md
 msgid "10 or newer, x86-64"
-msgstr ""
+msgstr "10 oder neuer, x86-64"
 
 #: docs/node/install.md
 msgid "Nothing else: no compiler, no Python, no `node-gyp`. Any other system needs the package built [from a clone](1)."
-msgstr ""
+msgstr "Sonst nichts: kein Compiler, kein Python, kein `node-gyp`. Auf jedem anderen System muss das Paket [aus einem Klon](1) gebaut werden."
 
 #: docs/node/install.md
 msgid "From npm"
-msgstr ""
+msgstr "Von npm"
 
 #: docs/node/install.md
 msgid "The first version is 1.3.0:"
-msgstr ""
+msgstr "Die erste Version ist 1.3.0:"
 
 #: docs/node/install.md
 msgid "**No script runs** when it is installed: `npm install --ignore-scripts` gives the same result."
-msgstr ""
+msgstr "**Es läuft kein Skript** bei der Installation: `npm install --ignore-scripts` ergibt dasselbe."
 
 #: docs/node/install.md
 msgid "**One package for every system.** It is about 35 MB to download and has the libraries of the five platforms, so a lock file, a cache or a `node_modules` made on one system serves on another ([why](1)). An image for one platform may delete the other folders of `node_modules/kmipkit/prebuilt/`."
-msgstr ""
+msgstr "**Ein Paket für jedes System.** Der Download ist etwa 35 MB groß und enthält die Bibliotheken der fünf Plattformen, eine Lock-Datei, ein Cache oder ein `node_modules` von einem System taugt also auch für ein anderes ([warum](1)). Ein Image für eine Plattform darf die anderen Ordner von `node_modules/kmipkit/prebuilt/` löschen."
 
 #: docs/node/install.md
 msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.5.1.tgz`, downloaded from the GitHub release [`v1.5.1`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
-msgstr ""
+msgstr "**Auch die Datei eines Releases** lässt sich installieren, ohne Verbindung zu npm oder um zu prüfen, wo sie gemacht wurde: `npm install ./kmipkit-1.5.1.tgz`, vom GitHub-Release [`v1.5.1`](1) heruntergeladen ([wie sie zu prüfen ist](2)). Es ist dieselbe Datei. Die von `kmipkit-agility` ist auch dort."
 
 #: docs/node/install.md
 msgid "ES modules and CommonJS"
-msgstr ""
+msgstr "ES-Module und CommonJS"
 
 #: docs/node/install.md
 msgid "The package is an ES module. A CommonJS program loads it with `require`, which Node.js allows from 22.12 on:"
-msgstr ""
+msgstr "Das Paket ist ein ES-Modul. Ein CommonJS-Programm lädt es mit `require`, was Node.js ab 22.12 erlaubt:"
 
 #: docs/node/install.md
 msgid "There is one copy of the package whichever way it is loaded, so an error is an instance of the same class in both. In TypeScript, use `\"module\": \"nodenext\"` (or `\"node20\"`): with it the compiler reads the `exports` of the package."
-msgstr ""
+msgstr "Es gibt eine einzige Kopie des Pakets, wie es auch geladen wird, ein Fehler ist also in beiden eine Instanz derselben Klasse. Verwenden Sie in TypeScript `\"module\": \"nodenext\"` (oder `\"node20\"`): Damit liest der Compiler die `exports` des Pakets."
 
 #: docs/node/install.md
 msgid "Everything but what follows"
-msgstr ""
+msgstr "Alles außer dem Folgenden"
 
 #: docs/node/install.md
 msgid "The tags and enumerations only, which `kmipkit` has too: it does not load the native library"
-msgstr ""
+msgstr "Nur die Tags und Aufzählungen, die auch `kmipkit` hat: Es lädt die native Bibliothek nicht"
 
 #: docs/node/install.md
 msgid "The request and response classes, the structures of KMIP by their fields (`types` in `kmipkit`), the vendor extensions; `kmipkit` has them too"
-msgstr ""
+msgstr "Die Anfrage- und Antwortklassen, die Strukturen von KMIP über ihre Felder (`types` in `kmipkit`), die Herstellererweiterungen; auch `kmipkit` hat sie"
 
 #: docs/node/install.md
 msgid "[Metrics and traces](1); it needs `@opentelemetry/api`"
-msgstr ""
+msgstr "[Metriken und Traces](1); es braucht `@opentelemetry/api`"
 
 #: docs/node/install.md
 msgid "What `kmipkit-agility` uses. Not for programs: it changes without notice"
-msgstr ""
+msgstr "Was `kmipkit-agility` verwendet. Nicht für Programme: Es ändert sich ohne Ankündigung"
 
 #: docs/node/install.md
 msgid "The library is loaded the first time something needs it, once per process. It is looked for in this order:"
-msgstr ""
+msgstr "Die Bibliothek wird geladen, wenn etwas sie zum ersten Mal braucht, einmal je Prozess. Sie wird in dieser Reihenfolge gesucht:"
 
 #: docs/node/install.md
 msgid "The path given to `loadLibrary(path)`, called before anything else."
-msgstr ""
+msgstr "Der `loadLibrary(path)` gegebene Pfad, aufgerufen vor allem anderen."
 
 #: docs/node/install.md
 msgid "The one in the package, `prebuilt/<platform>-<arch>/`. On Linux there are two: the one linked to the system's OpenSSL 3 is tried first, so that the updates and the configuration of the system apply ([with a FIPS provider](1)); the one with OpenSSL built in is used where the first does not load. macOS and Windows have the second only."
-msgstr ""
+msgstr "Die im Paket, `prebuilt/<platform>-<arch>/`. Unter Linux gibt es zwei: Die gegen das OpenSSL 3 des Systems gelinkte wird zuerst versucht, damit die Updates und die Konfiguration des Systems gelten ([mit einem FIPS-Provider](1)); die mit eingebautem OpenSSL wird verwendet, wo sich die erste nicht laden lässt. macOS und Windows haben nur die zweite."
 
 #: docs/node/install.md
 msgid "One that an administrator installed. Linux: `libkmipkit_c.so` or `libkmipkit_c.so.2`, where the system's loader looks (`LD_LIBRARY_PATH`, the folders of `ldconfig`). macOS: `libkmipkit_c.dylib` or `libkmipkit_c.2.dylib` in `/usr/local/lib`. Windows: `kmipkit_c.dll` next to `node.exe` or in `System32`. Neither the working folder nor, on Windows, `PATH` is searched."
-msgstr ""
+msgstr "Eine, die ein Administrator installiert hat. Linux: `libkmipkit_c.so` oder `libkmipkit_c.so.2`, wo der Lader des Systems sucht (`LD_LIBRARY_PATH`, die Ordner von `ldconfig`). macOS: `libkmipkit_c.dylib` oder `libkmipkit_c.2.dylib` in `/usr/local/lib`. Windows: `kmipkit_c.dll` neben `node.exe` oder in `System32`. Weder der Arbeitsordner noch, unter Windows, `PATH` wird durchsucht."
 
 #: docs/node/install.md
 msgid "The first two name one file, and only that file is tried. When none loads, the `LibraryError` says each file that was tried and why it failed ([troubleshooting](1)). `KMIPKIT_OPENSSL=system` or `bundled` takes only that one of step 3 ([configuration](2))."
-msgstr ""
+msgstr "Die ersten beiden nennen eine Datei, und nur diese Datei wird versucht. Lässt sich keine laden, sagt der `LibraryError` jede versuchte Datei und warum sie fehlschlug ([Fehlerbehebung](1)). `KMIPKIT_OPENSSL=system` oder `bundled` nimmt nur diese eine von Schritt 3 ([Konfiguration](2))."
 
 #: docs/node/install.md
 msgid "`loadLibrary()` with no argument loads it now, so that a program finds out at start rather than at its first request:"
-msgstr ""
+msgstr "`loadLibrary()` ohne Argument lädt sie jetzt, damit ein Programm es beim Start erfährt und nicht bei seiner ersten Anfrage:"
 
 #: docs/node/install.md
 msgid "`libraryPath()` is the file it was loaded from, and `opensslVersion()` the OpenSSL it uses. It is never the one inside Node.js: the two are apart, and the options and variables of the OpenSSL of Node.js (`--openssl-config`) do nothing here."
-msgstr ""
+msgstr "`libraryPath()` ist die Datei, aus der sie geladen wurde, und `opensslVersion()` das OpenSSL, das sie verwendet. Es ist nie das in Node.js: Die beiden sind getrennt, und die Optionen und Variablen des OpenSSL von Node.js (`--openssl-config`) bewirken hier nichts."
 
 #: docs/node/install.md
 msgid "The package is made for one binary interface of the library, its ABI (`2` today). A library of another ABI is refused, with an error that names both numbers; `loadLibrary(path, { checkAbi: false })` loads it anyway, at your own risk. One that lacks a function of this package is refused too. A library built without the asynchronous pool or the probe is accepted: using what it lacks rejects with a `LibraryError` of code `ERR_KMIP_LIBRARY_FEATURE`."
-msgstr ""
+msgstr "Das Paket ist für eine Binärschnittstelle der Bibliothek gemacht, ihre ABI (heute `2`). Eine Bibliothek mit einer anderen ABI wird abgelehnt, mit einem Fehler, der beide Nummern nennt; `loadLibrary(path, { checkAbi: false })` lädt sie trotzdem, auf Ihr eigenes Risiko. Auch eine, der eine Funktion dieses Pakets fehlt, wird abgelehnt. Eine ohne den asynchronen Pool oder die Sonde gebaute Bibliothek wird akzeptiert: Zu verwenden, was ihr fehlt, schlägt mit einem `LibraryError` mit dem Code `ERR_KMIP_LIBRARY_FEATURE` fehl."
 
 #: docs/node/install.md
 msgid "Containers"
-msgstr ""
+msgstr "Container"
 
 #: docs/node/install.md
 msgid "An image with glibc 2.34 or newer works as it is: `node:22-slim`, `node:24-bookworm-slim`. `node:*-alpine` does not, because Alpine uses musl: take a Debian image, or build the library there [from a clone](1), which this project does not test."
-msgstr ""
+msgstr "Ein Image mit glibc 2.34 oder neuer funktioniert, wie es ist: `node:22-slim`, `node:24-bookworm-slim`. `node:*-alpine` nicht, weil Alpine musl verwendet: Nehmen Sie ein Debian-Image, oder bauen Sie die Bibliothek dort [aus einem Klon](1), was dieses Projekt nicht testet."
 
 #: docs/node/install.md
 msgid "A `-slim` image has no `libssl.so.3`: the library with OpenSSL built in is used, and its fixes come with a new version of the package. To have the system's instead, install `libssl3` in the image; `opensslVersion()` says which one is used."
-msgstr ""
+msgstr "Ein `-slim`-Image hat keine `libssl.so.3`: Die Bibliothek mit eingebautem OpenSSL wird verwendet, und deren Korrekturen kommen mit einer neuen Version des Pakets. Um stattdessen das des Systems zu haben, installieren Sie `libssl3` im Image; `opensslVersion()` sagt, welches verwendet wird."
 
 #: docs/node/install.md
 msgid "Bundlers"
-msgstr ""
+msgstr "Bundler"
 
 #: docs/node/install.md
 msgid "A bundler (esbuild, webpack, Rollup, Vite for a server) puts JavaScript in one file. This package reads its addon and its library from the folder it is in, so it has to stay a package: mark it as external and install it next to the bundle."
-msgstr ""
+msgstr "Ein Bundler (esbuild, webpack, Rollup, Vite für einen Server) legt JavaScript in eine Datei. Dieses Paket liest sein Addon und seine Bibliothek aus dem Ordner, in dem es ist, es muss also ein Paket bleiben: Kennzeichnen Sie es als extern, und installieren Sie es neben dem Bundle."
 
 #: docs/node/install.md
 msgid "For a commit that is not released, or a system without a library in the package. It needs Rust 1.94 or newer, a C compiler and OpenSSL 3 with its headers ([what that is on each system](1)):"
-msgstr ""
+msgstr "Für einen nicht veröffentlichten Commit oder ein System ohne Bibliothek im Paket. Es braucht Rust 1.94 oder neuer, einen C-Compiler und OpenSSL 3 mit seinen Headern ([was das auf jedem System ist](1)):"
 
 #: docs/node/install.md
 msgid "and in the project:"
-msgstr ""
+msgstr "und im Projekt:"
 
 #: docs/node/install.md
 msgid "(`libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows.) The library may also be copied to `prebuilt/<platform>-<arch>/`, as `libkmipkit_c-system.so` (Linux), `libkmipkit_c-bundled.dylib` or `kmipkit_c-bundled.dll`, and then the variable is not needed. Build the package and the library from the same commit."
-msgstr ""
+msgstr "(`libkmipkit_c.dylib` unter macOS, `kmipkit_c.dll` unter Windows.) Die Bibliothek lässt sich auch nach `prebuilt/<platform>-<arch>/` kopieren, als `libkmipkit_c-system.so` (Linux), `libkmipkit_c-bundled.dylib` oder `kmipkit_c-bundled.dll`, und dann ist die Variable nicht nötig. Bauen Sie das Paket und die Bibliothek aus demselben Commit."
 
 #: docs/node/install.md
 msgid "A library built without its asynchronous pool and [the probe](1) (`cargo build -p kmipkit-ffi --no-default-features`) loads too: only `AsyncPool` and `kmipkit/probe` are refused then."
-msgstr ""
+msgstr "Auch eine ohne ihren asynchronen Pool und [die Sonde](1) gebaute Bibliothek (`cargo build -p kmipkit-ffi --no-default-features`) lässt sich laden: Nur `AsyncPool` und `kmipkit/probe` werden dann abgelehnt."
 
 #: docs/node/install.md
 msgid "[`node.yml`](1), on every change:"
-msgstr ""
+msgstr "[`node.yml`](1), bei jeder Änderung:"
 
 #: docs/node/install.md
 msgid "The generated modules are up to date (`cargo xtask node --check`); the compiler, ESLint and Prettier over the two packages, their tests and examples, and the battery; a program compiled with the declarations of the built packages"
-msgstr ""
+msgstr "Die generierten Module sind aktuell (`cargo xtask node --check`); der Compiler, ESLint und Prettier über die beiden Pakete, ihre Tests und Beispiele und die Verifikation; ein mit den Deklarationen der gebauten Pakete kompiliertes Programm"
 
 #: docs/node/install.md
 msgid "22 and 26, and 24 on Linux"
-msgstr ""
+msgstr "22 und 26, und unter Linux 24"
 
 #: docs/node/install.md
 msgid "The library and the addon built, and every test of the two packages, against the test servers"
-msgstr ""
+msgstr "Die Bibliothek und das Addon gebaut und jeder Test der beiden Pakete, gegen die Testserver"
 
 #: docs/node/install.md
 msgid "The [battery](1): its command line, its tests, and its failure without a server"
-msgstr ""
+msgstr "Die [Verifikation](1): ihre Befehlszeile, ihre Tests und ihr Fehlschlag ohne Server"
 
 #: docs/node/install.md
 msgid "The runners are x86-64 (Linux, Windows) and arm64 (macOS). Each release also installs the packages in an empty project, with the oldest Node.js supported, on Linux x86-64 and arm64, macOS arm64 and Windows, before it publishes them. **Not tried**: Bun, Deno, musl, Windows on arm64, Electron."
-msgstr ""
+msgstr "Die Runner sind x86-64 (Linux, Windows) und arm64 (macOS). Jedes Release installiert die Pakete außerdem in einem leeren Projekt, mit dem ältesten unterstützten Node.js, unter Linux x86-64 und arm64, macOS arm64 und Windows, bevor es sie veröffentlicht. **Nicht ausprobiert**: Bun, Deno, musl, Windows auf arm64, Electron."
 
 #: bindings/node/examples/README.md
 msgid "Examples for Node.js"
-msgstr ""
+msgstr "Beispiele für Node.js"
 
 #: bindings/node/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. They are the examples of the C library ([`crates/kmipkit-ffi/examples`](1)) and of the Rust library ([`crates/kmipkit/examples`](2)) written in TypeScript: the same steps, the same output. Node.js runs them as they are, with no compiler. The guide of the Node.js package ([`docs/node.md`](3)) shows `quickstart.ts` whole, with what it prints, and what `batch.ts` and `reencrypt.ts` print is in [batches](4): its tests run the three and compare. `profiles.ts` is `profiles.rs`, `profiles.c`, `Profiles.java`, `Profiles.cs`, `profiles.cpp`, `profiles.py` and `examples/profiles` in the other languages ([profiles.md](5))."
-msgstr ""
+msgstr "Vollständige Programme, eines je Aufgabe, die gegen jeden KMIP-Server laufen. Jedes ist eine einzelne Datei, gedacht, von oben nach unten gelesen und kopiert zu werden; keines braucht Kenntnisse des Protokolls. Es sind die Beispiele der C-Bibliothek ([`crates/kmipkit-ffi/examples`](1)) und der Rust-Bibliothek ([`crates/kmipkit/examples`](2)), in TypeScript geschrieben: dieselben Schritte, dieselbe Ausgabe. Node.js führt sie aus, wie sie sind, ohne Compiler. Die Anleitung des Node.js-Pakets ([`docs/node.md`](3)) zeigt `quickstart.ts` ganz, mit dem, was es ausgibt, und was `batch.ts` und `reencrypt.ts` ausgeben, steht unter [Batches](4): Seine Tests führen die drei aus und vergleichen. `profiles.ts` ist in den anderen Sprachen `profiles.rs`, `profiles.c`, `Profiles.java`, `Profiles.cs`, `profiles.cpp`, `profiles.py` und `examples/profiles` ([profiles.md](5))."
 
 #: bindings/node/examples/README.md
 msgid "Share a pool of connections between the calls a program makes at once; retries."
-msgstr ""
+msgstr "Einen Verbindungspool zwischen den Aufrufen teilen, die ein Programm zugleich macht; Wiederholungen."
 
 #: bindings/node/examples/README.md
 msgid "The asynchronous pool: many requests in flight, over a few connections."
-msgstr ""
+msgstr "Der asynchrone Pool: viele laufende Anfragen, über wenige Verbindungen."
 
 #: bindings/node/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused; share a data key among many values; move files to a new KMS key ([the guide](1)). It needs a server that authenticates *Encrypt* with AES-GCM: the test server's `--identity` ports do."
-msgstr ""
+msgstr "Envelope-Verschlüsselung: Daten hier mit einem eigenen Schlüssel versiegeln, den ein KMS-Schlüssel schützt, sie öffnen und sehen, dass ein anderer Kontext abgelehnt wird; einen Datenschlüssel für viele Werte teilen; Dateien auf einen neuen KMS-Schlüssel umstellen ([die Anleitung](1)). Benötigt einen Server, der *Encrypt* mit AES-GCM authentifiziert: Die `--identity`-Ports des Testservers tun das."
 
 #: bindings/node/examples/README.md
 msgid "Accept the connections a server opens and answer its *Put* and *Notify* with a `Handler`. Runs until stopped (Ctrl+C): five minutes with no server is a `TimeoutFailure`, and it accepts again; Ctrl+C calls `listener.close()`, and `ListenerClosed` ends the loop."
-msgstr ""
+msgstr "Die Verbindungen annehmen, die ein Server öffnet, und sein *Put* und *Notify* mit einem `Handler` beantworten. Läuft, bis es beendet wird (Strg+C): Fünf Minuten ohne Server sind ein `TimeoutFailure`, und es nimmt wieder an; Strg+C ruft `listener.close()` auf, und `ListenerClosed` beendet die Schleife."
 
 #: bindings/node/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the probe](1)); Ctrl-C stops it and nothing is left on the server. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables."
