@@ -1335,7 +1335,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`register` ([keys](1))"
-msgstr ""
+msgstr "`register`（[密钥](1)）"
 
 #: docs/node/requests.md
 msgid "An enumeration takes any number, a vendor's too. A value of the wrong type is a `TypeError` that names the field; a field of KMIP 3.0 (`kemAlgorithm`, `deterministic`...) makes a request of an older version fail before anything leaves."
@@ -1623,7 +1623,7 @@ msgstr ""
 
 #: docs/node/shortcuts.md
 msgid "`keyWrappingSpecification` ([keys](1))"
-msgstr ""
+msgstr "`keyWrappingSpecification`（[密钥](1)）"
 
 #: docs/node/shortcuts.md
 msgid "the cryptographic ones"
