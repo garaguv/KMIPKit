@@ -71,7 +71,7 @@ msgstr ""
 
 #: docs/node.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart.ts`](1); it uses nothing of the other examples, so it can be copied as the first file of a new project."
-msgstr ""
+msgstr "Ein ganzes Programm: verbinden, den Server einen Schlüssel erzeugen lassen, ihn zurücklesen, ihn vernichten. Es ist [`examples/quickstart.ts`](1); es verwendet nichts von den anderen Beispielen, lässt sich also als erste Datei eines neuen Projekts kopieren."
 
 #: docs/node.md
 msgid "Run it against your server. Node.js runs TypeScript as it is from 22.18 on; with an older one, compile it first."
