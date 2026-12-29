@@ -287,6 +287,38 @@ pub(crate) fn enumeration_item<T: Enumeration>(
     item(tag, Value::Enumeration(value.value()), version)
 }
 
+/// Refuses a text of a request that has a zero byte: what is written in C ends
+/// it there, and would read the name of another object. What the program gives
+/// as an item is sent as it is: an item of a vendor, and the value of a vendor
+/// attribute.
+pub(crate) fn no_zero(items: &[Ttlv]) -> Result<()> {
+    for item in items {
+        if item.tag == Tag::AttributeValue || item.tag.is_extension() {
+            continue;
+        }
+        match &item.value {
+            Value::Structure(inside) => no_zero(inside)?,
+            Value::TextString(text)
+            | Value::Identifier(text)
+            | Value::Reference(text)
+            | Value::NameReference(text) => no_zero_in(item.tag, text)?,
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
+/// The same of one text, that of the item `tag`.
+pub(crate) fn no_zero_in(tag: impl Into<TagId>, text: &str) -> Result<()> {
+    if text.contains('\0') {
+        return Err(Error::Invalid {
+            tag: tag.into(),
+            reason: "the text has a zero byte: only an item can have one".into(),
+        });
+    }
+    Ok(())
+}
+
 /// Fails if `tag` does not exist in `version`.
 pub(crate) fn check_version(tag: Tag, version: Version) -> Result<()> {
     if tag.is_defined_in(version) {

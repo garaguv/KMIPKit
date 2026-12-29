@@ -453,9 +453,16 @@ func TestCommonAttributeReferenceOfATag(t *testing.T) {
 }
 
 func TestCommonRequestWithAZeroInAText(t *testing.T) {
+	const text = "a\x00b"
 	client, transport := commonInMemory(t)
-	_, err := client.Destroy(t.Context(), kmipkit.NewDestroyRequest(kmipkit.TextID("a\x00b")))
-	expect(t, kindOf(err) == kmipkit.StatusInvalidArgument && transport.exchanges == 0, fmt.Sprint(err))
+	_, identifier := client.Destroy(t.Context(), kmipkit.NewDestroyRequest(kmipkit.TextID(text)))
+	option := client.SendWith(t.Context(), kmipkit.NewDestroyRequest(kmipkit.TextID("a-key")), nil,
+		&kmipkit.CallOptions{ClientCorrelationValue: text})
+	_, link := kmipkit.LinkAttribute(kmipkit.LinkTypeReplacementObjectLink, text, kmipkit.Version21)
+	for _, err := range []error{identifier, option, link} {
+		expect(t, kindOf(err) == kmipkit.StatusInvalidArgument, fmt.Sprint(err))
+	}
+	expect(t, transport.exchanges == 0, "it was sent")
 }
 
 func TestCommonSecretsAreNotShown(t *testing.T) {

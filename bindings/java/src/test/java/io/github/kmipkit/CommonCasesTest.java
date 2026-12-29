@@ -400,7 +400,12 @@ class CommonCasesTest {
     @Test
     void commonRequestWithAZeroInAText() {
         try (InMemory on = new InMemory()) {
-            fails(ErrorKind.INVALID_ARGUMENT, () -> on.client.destroy("a\0b").send());
+            String text = "a\0b";
+            fails(ErrorKind.INVALID_ARGUMENT, () -> on.client.destroy(text).send());
+            fails(ErrorKind.INVALID_ARGUMENT, () -> on.client.send(
+                new DestroyRequest().uniqueIdentifier("a-key"), new Call().clientCorrelationValue(text)));
+            fails(ErrorKind.INVALID_ARGUMENT,
+                () -> Item.link(LinkType.REPLACEMENT_OBJECT_LINK, text, KmipVersion.V2_1));
             assertEquals(List.of(), on.sent);
         }
     }

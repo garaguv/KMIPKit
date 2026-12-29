@@ -56,6 +56,7 @@ from kmipkit.constants import (
     Encoding,
     EventKind,
     KeyFormatType,
+    LinkType,
     ObjectType,
     Operation,
     QueryFunction,
@@ -387,8 +388,17 @@ def test_common_attribute_reference_of_a_tag() -> None:
 
 def test_common_request_with_a_zero_in_a_text() -> None:
     client, sent = in_memory()
-    with client, pytest.raises(ValueError):
-        client.destroy("a\0b")
+    text = "a\0b"
+    with client:
+        for send in (
+            lambda: client.destroy(text),
+            lambda: client.destroy("a-key", call=Call(client_correlation_value=text)),
+            lambda: client.add_attribute(
+                "a-key", Item.link(LinkType.REPLACEMENT_OBJECT_LINK, text, Version.V2_1)
+            ),
+        ):
+            with pytest.raises(ValueError):
+                send()
     assert not sent
 
 

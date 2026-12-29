@@ -332,7 +332,16 @@ test('common_structure_with_a_zero', () => {
 
 test('common_request_with_a_zero_in_a_text', async () => {
   const { client, sent } = await inMemory();
-  await assert.rejects(client.destroy('a\0b'), RangeError);
+  const text = 'a\0b';
+  await assert.rejects(client.destroy(text), RangeError);
+  await assert.rejects(
+    client.destroy('a-key', { call: { clientCorrelationValue: text } }),
+    RangeError,
+  );
+  assert.throws(
+    () => Item.link(k.LinkType.REPLACEMENT_OBJECT_LINK, text, Version.V2_1),
+    RangeError,
+  );
   assert.equal(sent.length, 0);
   await client.close();
 });

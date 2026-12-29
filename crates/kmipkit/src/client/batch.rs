@@ -92,6 +92,8 @@ pub struct Requests {
     pub any_order: bool,
     /// [`Batch::values_as_given`].
     pub values_as_given: bool,
+    /// [`CallOptions::texts_as_given`](super::CallOptions::texts_as_given).
+    pub texts_as_given: bool,
 }
 
 // How the message of the batch is written and read where servers differ,
@@ -347,6 +349,7 @@ impl Requests {
             header_fields: HeaderFields::new(),
             any_order: false,
             values_as_given: false,
+            texts_as_given: false,
         }
     }
 
@@ -390,7 +393,12 @@ impl Requests {
     /// [`Batch::add`].
     pub fn add<O: Operation>(&mut self, request: &O) -> Result<Receipt<O>, Error> {
         self.not_sent()?;
-        let payload = written(request, self.version, self.values_as_given)?;
+        let payload = written(
+            request,
+            self.version,
+            self.values_as_given,
+            self.texts_as_given,
+        )?;
         self.push(O::OPERATION.into(), payload)
     }
 
