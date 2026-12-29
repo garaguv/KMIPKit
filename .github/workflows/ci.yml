@@ -69,7 +69,8 @@ jobs:
           RUSTDOCFLAGS: -D warnings
       - name: Repository rules
         run: cargo xtask check
-      # Every package whose code changed has a line more in its changelog:
+      # Every package whose code changed has a line more for its changelog
+      # (a file of docs/changes, docs/releases.md):
       # since the commit before the push, or the base of the pull request. Not
       # in main, which takes pull requests alone: each was looked at, and the
       # commit it makes there has not the `Changelog: none` of its commits.

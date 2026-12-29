@@ -118,7 +118,10 @@ interface, and it changes far less often than the library.
   next to its version. A change to a package adds its line under
   *Unreleased* in the same commit; a release moves them under a heading
   with the version and the date and bumps the version, in one commit to
-  `master`. `cargo xtask check` fails if a released package's version has
+  `master`. (Since 2026-12-29 the line goes in a file of its own in
+  `docs/changes`, which the release gathers, so that two pull requests do not
+  conflict: [releases](../releases.md#writing-down-a-change).)
+  `cargo xtask check` fails if a released package's version has
   no section, or if the two places that state the Python version differ.
 - **Releases are made by CI, from `master`.** The workflow `release.yml`
   waits until every required workflow (CI, Java, Python, Go, Dependencies)

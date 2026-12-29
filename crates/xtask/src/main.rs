@@ -87,8 +87,10 @@
 //!   (`check_comments.rs`).
 //! - `client-profiles [--check]`: writes the table of the client profiles of the
 //!   README from `docs/client-profiles.md` (`client_profiles.rs`).
-//! - `changelog --since <rev>`: every package whose shipped code changed
-//!   since `<rev>` has a line more in its changelog (`changelog.rs`).
+//! - `changelog --since <rev> | gather`: every package whose shipped code changed
+//!   since `<rev>` has a line more for its changelog, a file of `docs/changes`;
+//!   and what those files say, moved to the changelogs for a release
+//!   (`changelog.rs`).
 //! - `openssl`: whether the OpenSSL that the packages carry has support and is the
 //!   newest of its line, by OpenSSL's page (`supply_chain.rs`). The network can
 //!   make it fail, so `check` does not run it: `.github/workflows/openssl.yml` does.
@@ -320,7 +322,8 @@ fn print_help() {
          client-profiles [--check]\n                           \
          write the table of the client profiles of the README from docs/client-profiles.md (--check: fail if out of date)\n  \
          common-tests             write in docs/languages.md which common tests hold each row\n  \
-         changelog --since <rev>  every package whose code changed since <rev> has a line more in its changelog\n  \
+         changelog --since <rev>  every package whose code changed since <rev> has a line more for its changelog\n  \
+         changelog gather         move the changes of docs/changes to the changelogs, to prepare a release\n  \
          site [en] [<language>...]\n                           \
          build the website of the documentation in target/site/book, in English and in those languages, or in all, checking every link\n  \
          translations update [<language>...]\n                           \

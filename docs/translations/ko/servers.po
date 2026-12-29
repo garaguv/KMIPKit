@@ -458,7 +458,9 @@ msgid "it makes the code of the eight languages, and the table of [what is inclu
 msgstr "여덟 언어의 코드와 [포함된 것](1)의 표를 만듭니다."
 
 #: docs/vendors.md
-msgid "it adds the line of each changelog, and commits all that, signed off by you."
+#, fuzzy
+#| msgid "it adds the line of each changelog, and commits all that, signed off by you."
+msgid "it writes the change for the changelogs in `docs/changes`, and commits all that, signed off by you."
 msgstr "변경 이력마다 줄을 추가하고, 실행한 사람의 서명과 함께 모두 커밋합니다."
 
 #: docs/vendors.md

@@ -5826,7 +5826,9 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5
 msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 und 1.5.1, mit dem Tag `java-v1.5.1`. Der Release-Workflow baut jedes, mit dem Jar, seinen Quelltexten, seinem Javadoc und der pom, und veröffentlicht diese Dateien signiert auf Maven Central, als `io.github.kmipkit:kmipkit:X.Y.Z` ([Releases](1)). Das Javadoc ist das damit veröffentlichte `-javadoc.jar`; das Projekt betreibt keine Website mit dem Javadoc."
 
 #: docs/java/stability.md
-msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+#, fuzzy
+#| msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
 msgstr "[`bindings/java/CHANGELOG.md`](1): ein Abschnitt je Release, und was noch nicht veröffentlicht ist, steht unter *Unreleased*."
 
 #: docs/java/stability.md

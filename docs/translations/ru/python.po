@@ -5610,7 +5610,9 @@ msgid "Classifier"
 msgstr "Классификатор"
 
 #: docs/python/stability.md
-msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+#, fuzzy
+#| msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
 msgstr "[`bindings/python/CHANGELOG.md`](1): по разделу на релиз, а ещё не выпущенное — в *Unreleased*."
 
 #: docs/python/stability.md

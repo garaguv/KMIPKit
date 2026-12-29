@@ -5676,7 +5676,9 @@ msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.5.1`](1) is the latest). The release 
 msgstr "Mit dem Tag `csharp-vX.Y.Z` ([`csharp-v1.5.1`](1) ist das neueste). Der Release-Workflow baut `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), hängt es an das GitHub-Release an und veröffentlicht es auf NuGet ([Releases](2))."
 
 #: docs/csharp/stability.md
-msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased*."
+#, fuzzy
+#| msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased*."
+msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased* and in [`docs/changes`](2)."
 msgstr "[`bindings/csharp/CHANGELOG.md`](1): im Format von Keep a Changelog, mit nicht veröffentlichter Arbeit unter *Unreleased*."
 
 #: docs/csharp/stability.md

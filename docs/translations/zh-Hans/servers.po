@@ -458,7 +458,9 @@ msgid "it makes the code of the eight languages, and the table of [what is inclu
 msgstr "生成八种语言的代码，以及[包括哪些内容](1)的表；"
 
 #: docs/vendors.md
-msgid "it adds the line of each changelog, and commits all that, signed off by you."
+#, fuzzy
+#| msgid "it adds the line of each changelog, and commits all that, signed off by you."
+msgid "it writes the change for the changelogs in `docs/changes`, and commits all that, signed off by you."
 msgstr "在每个变更日志中加上一行，并提交全部内容，由你签署。"
 
 #: docs/vendors.md

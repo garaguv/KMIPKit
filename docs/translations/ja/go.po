@@ -5936,7 +5936,9 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5
 msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1。リリースのワークフローは、モジュールにタグ `bindings/go/vX.Y.Z`（サブディレクトリにあるモジュールに Go が求める形）を付け、GitHub のリリースを作ります。そのノートが、どの `kmipkit_c` とどの ABI が必要かを示します。`go get ...@vX.Y.Z` が取得し、レジストリは関係しません。タグの後、ワークフローは proxy.golang.org に新しいバージョンを求めるので、プロキシがそれを保持し、pkg.go.dev がそこから知ります（[リリース](1)）。"
 
 #: docs/go/stability.md
-msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+#, fuzzy
+#| msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
 msgstr "[`bindings/go/CHANGELOG.md`](1): リリースごとに 1 つの節。まだリリースされていないものは *Unreleased* の下にあります。"
 
 #: docs/go/stability.md

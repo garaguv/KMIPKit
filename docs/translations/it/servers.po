@@ -458,7 +458,9 @@ msgid "it makes the code of the eight languages, and the table of [what is inclu
 msgstr "crea il codice degli otto linguaggi, e la tabella di [ciò che è incluso](1);"
 
 #: docs/vendors.md
-msgid "it adds the line of each changelog, and commits all that, signed off by you."
+#, fuzzy
+#| msgid "it adds the line of each changelog, and commits all that, signed off by you."
+msgid "it writes the change for the changelogs in `docs/changes`, and commits all that, signed off by you."
 msgstr "aggiunge la riga di ogni changelog, e fa il commit di tutto questo, con il tuo sign-off."
 
 #: docs/vendors.md

@@ -5936,7 +5936,9 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5
 msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0 和 1.5.1。发布工作流为模块加上 Git 标签 `bindings/go/vX.Y.Z`（Go 对位于子目录中的模块所要求的形式），并创建 GitHub 发布页，其说明指明需要哪个 `kmipkit_c` 以及哪个 ABI。`go get ...@vX.Y.Z` 取得它；不涉及任何注册表。在加上标签之后，工作流向 proxy.golang.org 询问新的版本，这样代理会保留它，pkg.go.dev 会得知它（[发布版本](1)）。"
 
 #: docs/go/stability.md
-msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+#, fuzzy
+#| msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
 msgstr "[`bindings/go/CHANGELOG.md`](1)：每个发布版本一个部分，尚未发布的内容在 *Unreleased* 之下。"
 
 #: docs/go/stability.md

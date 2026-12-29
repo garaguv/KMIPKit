@@ -1278,7 +1278,9 @@ msgid "The crate `kmipkit` on crates.io, `io.github.kmipkit:kmipkit` on Maven Ce
 msgstr "Das Crate `kmipkit` auf crates.io, `io.github.kmipkit:kmipkit` auf Maven Central, `kmipkit` auf PyPI, `KmipKit` auf NuGet und die Kryptoagilität neben jedem, mit jedem Release vom Release-Workflow veröffentlicht, nachdem der Maintainer jeden Job freigegeben hat; `kmipkit` und `kmipkit-agility` auf npm, deren erste Version, 1.3.0, von Hand veröffentlicht wurde; das Image für Kubernetes auf `ghcr.io`; das Go-Modul wird über sein Tag geholt; die C-Bibliothek, die Quellen des C++-Bindings, der Terraform-Provider, das PKCS#11-Modul und die Editor-Plugins sind die Dateien ihrer GitHub-Releases ([Registries](1))."
 
 #: docs/evaluating/governance.md
-msgid "One per package, `CHANGELOG.md` next to its version: a section per release, and what is not released yet under *Unreleased*."
+#, fuzzy
+#| msgid "One per package, `CHANGELOG.md` next to its version: a section per release, and what is not released yet under *Unreleased*."
+msgid "One per package, `CHANGELOG.md` next to its version: a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](1)."
 msgstr "Eines je Paket, `CHANGELOG.md` neben seiner Version: ein Abschnitt je Release, und was noch nicht veröffentlicht ist, unter *Unreleased*."
 
 #: docs/evaluating/governance.md

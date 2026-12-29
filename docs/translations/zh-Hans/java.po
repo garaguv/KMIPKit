@@ -5826,7 +5826,9 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5
 msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0 和 1.5.1，Git 标签为 `java-v1.5.1`。发布工作流构建每个版本，包括 jar、它的源代码、Javadoc 和 pom，并把这些文件经签名后以 `io.github.kmipkit:kmipkit:X.Y.Z` 发布到 Maven Central（[发布版本](1)）。Javadoc 就是随之发布的 `-javadoc.jar`；项目没有提供 Javadoc 网站。"
 
 #: docs/java/stability.md
-msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+#, fuzzy
+#| msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
 msgstr "[`bindings/java/CHANGELOG.md`](1)：每个发布版本一个部分，尚未发布的内容在 *Unreleased* 之下。"
 
 #: docs/java/stability.md

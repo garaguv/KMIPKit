@@ -10,7 +10,8 @@ that count: no native reader has reviewed the translations yet.
 
 These pages describe the branch `main`, which can be ahead of the last
 release: the changelog of each package says, under *Unreleased*, what is not
-in a release yet. For the pages of a release, open its tag on GitHub
+in a release yet, with [the files of `docs/changes`](releases.md#writing-down-a-change), which
+the website shows there too. For the pages of a release, open its tag on GitHub
 (`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`,
 `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`; for crypto-agility,
 `rust-agility-v1.5.1` and so on; [all of them](releases.md#each-package-has-its-own-version)).

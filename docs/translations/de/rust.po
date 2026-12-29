@@ -3764,7 +3764,9 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5
 msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 und 1.5.1. Der Release-Workflow baut jedes, mit dem Tag `rust-vX.Y.Z`, mit der `.crate`-Datei und einer SBOM und veröffentlicht das Crate auf [crates.io](1) ([Releases](2)), woraus docs.rs seine Dokumentation baut ([docs.rs/kmipkit](3))."
 
 #: docs/rust/stability.md
-msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
+#, fuzzy
+#| msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
+msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](2)."
 msgstr "[`crates/kmipkit/CHANGELOG.md`](1): ein Abschnitt je Release; was auf `main` und noch nicht veröffentlicht ist, steht unter *Unreleased*."
 
 #: docs/rust/stability.md

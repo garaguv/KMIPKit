@@ -8094,8 +8094,10 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 
 msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1、[`v1.5.1`](1)。1.5.0 と 1.5.1 は ABI 2、それより前は ABI 1 です。CI がビルドします: ヘッダー、共有ライブラリと静的ライブラリ、`kmipkit.pc` を、チェックサム、SBOM、来歴とともに持つ、プラットフォームごとのアーカイブ（[リリースの内容](2)）。クローンからライブラリをビルドすることもできます（[ビルド](3)）。システムのパッケージはありません。"
 
 #: docs/c/stability.md
-msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
-msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1): リリースごとに 1 つの節。`main` にあり、まだリリースされていないものは *Unreleased* の下にあります。"
+#, fuzzy
+#| msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
+msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](2)."
+msgstr "[`crates/kmipkit/CHANGELOG.md`](1): リリースごとに 1 つの節。`main` にあり、まだリリースされていないものは *Unreleased* の下にあります。"
 
 #: docs/c/stability.md
 msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4))."
@@ -8254,7 +8256,9 @@ msgid "Write down the version you have (`kmip_library_version()`), or, for a bui
 msgstr "使っているバージョン（`kmip_library_version()`）、またはクローンからのビルドではコミット（`git rev-parse HEAD`）を書き留めてください。"
 
 #: docs/c/stability.md
-msgid "To move, read what changed: the sections of [`CHANGELOG.md`](1) between the two versions, which say what breaks a program under *Changed* and *Removed*, and whether the ABI number moved. Between two commits of `main`, its **Unreleased** section and `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` in the clone."
+#, fuzzy
+#| msgid "To move, read what changed: the sections of [`CHANGELOG.md`](1) between the two versions, which say what breaks a program under *Changed* and *Removed*, and whether the ABI number moved. Between two commits of `main`, its **Unreleased** section and `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` in the clone."
+msgid "To move, read what changed: the sections of [`CHANGELOG.md`](1) between the two versions, which say what breaks a program under *Changed* and *Removed*, and whether the ABI number moved. Between two commits of `main`, its **Unreleased** section, the files of `docs/changes` that name `c` and `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` in the clone."
 msgstr "移るには、何が変わったかを読んでください: 2 つのバージョンの間の [`CHANGELOG.md`](1) の節です。プログラムを壊すものは *Changed* と *Removed* に、ABI の番号が変わったかどうかも、そこにあります。`main` の 2 つのコミットの間では、その **Unreleased** の節と、クローンでの `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` です。"
 
 #: docs/c/stability.md

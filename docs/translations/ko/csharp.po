@@ -5676,7 +5676,9 @@ msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.5.1`](1) is the latest). The release 
 msgstr "태그는 `csharp-vX.Y.Z`입니다(최신은 [`csharp-v1.5.1`](1)). 릴리스 워크플로가 `KmipKit.X.Y.Z.nupkg`를 빌드하고(`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), GitHub 릴리스에 첨부하고, NuGet에 게시합니다([릴리스](2))."
 
 #: docs/csharp/stability.md
-msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased*."
+#, fuzzy
+#| msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased*."
+msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased* and in [`docs/changes`](2)."
 msgstr "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog 형식이며, 릴리스되지 않은 작업은 *Unreleased* 아래에 있습니다."
 
 #: docs/csharp/stability.md

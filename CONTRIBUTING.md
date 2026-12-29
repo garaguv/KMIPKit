@@ -11,8 +11,9 @@ In one screen: work on a branch named `feature/...`, `fix/...`,
 are refused: [branches](#branches-and-pull-requests)); sign off every commit,
 `git commit -s` ([the sign-off](#signing-off-commits-dco)); run the [local
 checks](#local-checks); add the change in every language it concerns, with
-its documentation and a line in each changed package's changelog ([hard
-rules](#hard-rules)). The pull request's template has the checklist.
+its documentation and a file in `docs/changes` that says it for the
+changelogs ([hard rules](#hard-rules)). The pull request's template has the
+checklist.
 
 ## Before you start
 
@@ -147,11 +148,13 @@ be accepted.
   needs a reason that outweighs what every user then has to review, and
   must pass [`deny.toml`](deny.toml). The bindings have none.
 - **A change says what it changes for users.** A change to a published
-  package ([the list](docs/releases.md#each-package-has-its-own-version)) adds its line under
-  *Unreleased* in that package's `CHANGELOG.md`, in the same commit
-  (`cargo xtask changelog --since <rev>` finds the packages whose code
-  changed and whose changelog has no line added; a commit whose change needs
-  no line says `Changelog: none` in its message, for itself only). A
+  package ([the list](docs/releases.md#each-package-has-its-own-version)) adds, in the same
+  commit, a new file to `docs/changes` with the heading, the packages and the
+  line for their changelogs ([how](docs/releases.md#writing-down-a-change)).
+  No `CHANGELOG.md` is edited: two pull requests would write in the same
+  place. `cargo xtask changelog --since <rev>` finds the packages whose code
+  changed and that no line was added for; a commit whose change needs
+  no line says `Changelog: none` in its message, for itself only. A
   change that breaks the binary interface of the C library (see
   [`docs/releases.md`](docs/releases.md#the-abi-of-the-c-library)) says so
   there, and the next C release gets a new `KMIP_ABI_VERSION`.
@@ -187,9 +190,10 @@ The whole way, from preparing the server to reading the results, is in
    [interop.md](docs/interop.md#servers-tested), and the report of the
    probe, and of the verification ([`verifications/`](verifications/README.md)),
    under `docs/interop/` if you can share them: read them first, they have
-   the names your server gives. Add a line to
-   the changelog of each package (`crates/kmipkit`, `crates/kmipkit-ffi`,
-   and the bindings, whose built-in profiles are the library's).
+   the names your server gives. Say it in
+   [a file of `docs/changes`](docs/releases.md#writing-down-a-change) that
+   names `rust`, `c` and the bindings, whose built-in profiles are the
+   library's.
 
 A server that needs something no setting does is not a profile: it is a
 new setting, with the standard as its default (see
@@ -273,7 +277,9 @@ GitHub release, then publishes to the registries
    A new version of a package of the core is
    also the one that what depends on it asks for
    ([where](docs/releases.md#what-asks-for-the-version-of-another)).
-2. In its `CHANGELOG.md`, move the lines under *Unreleased* to
+2. `cargo xtask changelog gather`: it moves the changes of `docs/changes`
+   under *Unreleased* of each package they name. Then, in the `CHANGELOG.md`
+   of each package to release, move the lines under *Unreleased* to
    `## [X.Y.Z] - YYYY-MM-DD`, and leave an empty *Unreleased*. For the
    crate and the Python package, the links of the page the registry shows
    name the release's tag: change `rust-vX.Y.Z` in

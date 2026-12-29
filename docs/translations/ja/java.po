@@ -5826,7 +5826,9 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5
 msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1。タグは `java-v1.5.1` です。リリースのワークフローが、jar、そのソース、Javadoc、pom とともにそれぞれをビルドし、署名して、`io.github.kmipkit:kmipkit:X.Y.Z` として Maven Central に公開します（[リリース](1)）。Javadoc は、一緒に公開される `-javadoc.jar` です。プロジェクトは Javadoc のウェブサイトを公開していません。"
 
 #: docs/java/stability.md
-msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+#, fuzzy
+#| msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
 msgstr "[`bindings/java/CHANGELOG.md`](1): リリースごとに 1 つの節。まだリリースされていないものは *Unreleased* の下にあります。"
 
 #: docs/java/stability.md

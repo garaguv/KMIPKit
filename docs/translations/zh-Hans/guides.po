@@ -598,7 +598,9 @@ msgid "Everything written about KMIPKit, by who reads it. The [README](1) at the
 msgstr "关于 KMIPKit 的全部文档，按读者分类。根目录的 [README](1) 是一分钟版本。同样的页面在网站上也有，带侧边栏和搜索：<https://garaguv.github.io/KMIPKit/>（[网站如何生成](2)）。网站还提供其他九种语言版本：用顶栏的菜单切换（[翻译](3)）。英文是源文本，一切以英文页面为准：目前还没有母语读者审阅过译文。"
 
 #: docs/README.md
-msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet. For the pages of a release, open its tag on GitHub (`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`; for crypto-agility, `rust-agility-v1.5.1` and so on; [all of them](1))."
+#, fuzzy
+#| msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet. For the pages of a release, open its tag on GitHub (`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`; for crypto-agility, `rust-agility-v1.5.1` and so on; [all of them](1))."
+msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet, with [the files of `docs/changes`](1), which the website shows there too. For the pages of a release, open its tag on GitHub (`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`; for crypto-agility, `rust-agility-v1.5.1` and so on; [all of them](2))."
 msgstr "这些页面描述的是 `main` 分支，它可能领先于最新的发布版本：各包的变更日志在 *Unreleased* 下列出尚未发布的内容。要查看某个发布版本的页面，请在 GitHub 上打开它的标签（`rust-v1.5.1`、`c-v1.5.1`、`java-v1.5.1`、`csharp-v1.5.1`、`cpp-v1.5.1`、`python-v1.5.1`、`bindings/go/v1.5.1`、`node-v1.5.1`、`probe-v1.5.1`、`cli-v1.5.1`；密码敏捷性则是 `rust-agility-v1.5.1` 等；[全部标签](1)）。"
 
 #: docs/README.md

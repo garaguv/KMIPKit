@@ -5936,7 +5936,9 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5
 msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 и 1.5.1. Workflow выпуска ставит модулю тег `bindings/go/vX.Y.Z` (такой вид Go требует от модуля в подкаталоге) и создаёт релиз на GitHub, в заметках которого сказано, какая нужна `kmipkit_c` и с каким ABI. Скачивает его `go get ...@vX.Y.Z`; никакой реестр не участвует. После создания тега workflow запрашивает новую версию у proxy.golang.org, чтобы прокси её сохранил, а pkg.go.dev о ней узнал ([релизы](1))."
 
 #: docs/go/stability.md
-msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+#, fuzzy
+#| msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
 msgstr "[`bindings/go/CHANGELOG.md`](1): по разделу на релиз, а ещё не выпущенное — в *Unreleased*."
 
 #: docs/go/stability.md

@@ -5936,7 +5936,9 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5
 msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 y 1.5.1. El workflow de publicación etiqueta el módulo como `bindings/go/vX.Y.Z` (la forma que exige Go a un módulo que está en un subdirectorio) y crea una versión publicada en GitHub cuyas notas dicen qué `kmipkit_c` y qué ABI necesita. `go get ...@vX.Y.Z` la descarga; no interviene ningún registro. Después de la etiqueta, el workflow pide la versión nueva a proxy.golang.org, para que el proxy la guarde y pkg.go.dev se entere de ella ([versiones](1))."
 
 #: docs/go/stability.md
-msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+#, fuzzy
+#| msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
 msgstr "[`bindings/go/CHANGELOG.md`](1): un apartado por versión, y lo que todavía no se ha publicado, en *Unreleased*."
 
 #: docs/go/stability.md

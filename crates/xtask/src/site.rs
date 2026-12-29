@@ -29,6 +29,8 @@ use std::process::Command;
 
 use sha2::{Digest, Sha256};
 
+use crate::changelog;
+use crate::release::PACKAGES;
 use crate::search;
 use crate::translations::{self, Catalogue};
 
@@ -243,6 +245,17 @@ fn sources(
     if language.catalogue.is_some() {
         return Ok(());
     }
+    // What waits in docs/changes is on the page of each changelog, as gathered.
+    let changes = changelog::changes(root).map_err(|wrong| wrong.join("\n"))?;
+    for file in PACKAGES.iter().map(|package| package.changelog) {
+        if changelog::waits(&changes, file) {
+            let text = fs::read_to_string(root.join(file)).map_err(|e| format!("{file}: {e}"))?;
+            write(
+                &to.join("src").join(file),
+                &changelog::gathered(&text, file, &changes)?,
+            )?;
+        }
+    }
     // The JSON Schemas, which editors read at a stable address
     // (docs/editors.md): mdBook copies what is not a page as it is.
     let schemas = to.join("src").join(SCHEMAS);
@@ -310,8 +323,9 @@ pub(crate) fn pages(root: &Path) -> Result<Vec<String>, String> {
 
 /// The Markdown files of the repository that are pages of the site: those
 /// git knows of or would add, but not the templates of `.github`, the
-/// instructions of `.claude` for Claude Code, the glossaries of the
-/// translators, nor the sidebar itself. Sorted, with `/` between components.
+/// instructions of `.claude` for Claude Code, the changes that wait for a
+/// release, the glossaries of the translators, nor the sidebar itself. Sorted,
+/// with `/` between components.
 fn markdown_files(root: &Path) -> Result<Vec<String>, String> {
     let output = Command::new("git")
         .args([
@@ -340,6 +354,7 @@ fn markdown_files(root: &Path) -> Result<Vec<String>, String> {
         if path.starts_with(".github/")
             || path.starts_with(".claude/")
             || path.starts_with(translations::DIR)
+            || path.starts_with(changelog::CHANGES)
             || path == summary
             || !root.join(path).is_file()
         {

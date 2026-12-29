@@ -8094,8 +8094,10 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 
 msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 et 1.5.1, [`v1.5.1`](1). La 1.5.0 et la 1.5.1 sont de l'ABI 2, et les précédentes de l'ABI 1. Compilées par la CI : une archive par plateforme avec les headers, la bibliothèque partagée et la statique et `kmipkit.pc`, avec sommes de contrôle, SBOM et provenance ([ce que contient une version publiée](2)). La bibliothèque peut aussi se compiler à partir d'un clone ([compiler](3)). Aucun paquet pour un système."
 
 #: docs/c/stability.md
-msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
-msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1) : une section par version publiée ; ce qui est sur `main` et pas encore publié est sous *Unreleased*."
+#, fuzzy
+#| msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
+msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](2)."
+msgstr "[`crates/kmipkit/CHANGELOG.md`](1) : une section par version publiée ; ce qui est sur `main` et pas encore publié est sous *Unreleased*."
 
 #: docs/c/stability.md
 msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4))."
@@ -8254,7 +8256,9 @@ msgid "Write down the version you have (`kmip_library_version()`), or, for a bui
 msgstr "Notez la version que vous avez (`kmip_library_version()`) ou, pour une compilation à partir d'un clone, le commit (`git rev-parse HEAD`)."
 
 #: docs/c/stability.md
-msgid "To move, read what changed: the sections of [`CHANGELOG.md`](1) between the two versions, which say what breaks a program under *Changed* and *Removed*, and whether the ABI number moved. Between two commits of `main`, its **Unreleased** section and `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` in the clone."
+#, fuzzy
+#| msgid "To move, read what changed: the sections of [`CHANGELOG.md`](1) between the two versions, which say what breaks a program under *Changed* and *Removed*, and whether the ABI number moved. Between two commits of `main`, its **Unreleased** section and `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` in the clone."
+msgid "To move, read what changed: the sections of [`CHANGELOG.md`](1) between the two versions, which say what breaks a program under *Changed* and *Removed*, and whether the ABI number moved. Between two commits of `main`, its **Unreleased** section, the files of `docs/changes` that name `c` and `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` in the clone."
 msgstr "Pour passer à une autre, lisez ce qui a changé : les sections du [`CHANGELOG.md`](1) entre les deux versions, qui disent ce qui casse un programme sous *Changed* et *Removed*, et si le numéro de l'ABI a changé. Entre deux commits de `main`, sa section **Unreleased** et `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` dans le clone."
 
 #: docs/c/stability.md

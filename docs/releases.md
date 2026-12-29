@@ -16,7 +16,7 @@ library handles the versions *of KMIP* is another page:
 | Versions | Each published package has its own. Today every one is `1.5.1`, but for the plugins of the editors, which are `1.5.0`: nothing of them changed. The first stable version was `1.0.0`. |
 | Releases | Built by CI ([`release.yml`](../.github/workflows/release.yml)). Rust, C, Java, Python and Go have 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, Rust 1.0.1, Java and Go 1.1.1; the [profile probe](probe.md) has 0.1.0, 0.2.0, 1.0.0, 1.1.0, 1.1.1, 1.5.0 and 1.5.1; C#, C++ and [crypto-agility](agility.md) in each language start at 1.0.0 (its crate has 1.0.1, 1.0.2, 1.1.0, 1.2.0, 1.3.0, 1.5.0 and 1.5.1, its C library and Go module 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.5.0 and 1.5.1, the others 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1); the [command line](cli.md), the [Spring Boot starter](java/spring-boot.md), [`KmipKit.AspNetCore`](csharp/aspnetcore.md) and the plugins of the [editors](editors.md) start at 1.1.0 (the starter and `KmipKit.AspNetCore` have 1.1.1, 1.2.0, 1.3.0, 1.3.1, 1.5.0 and 1.5.1, the command line 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, the plugins 1.2.0, 1.2.1 and 1.5.0); [Node.js](node.md), its crypto-agility, the [Terraform provider](terraform.md), the [image for Kubernetes](kubernetes.md) and the [PKCS#11 module](pkcs11.md) start at 1.3.0 (the provider and the image have 1.3.1, 1.5.0 and 1.5.1, the others 1.4.0, 1.5.0 and 1.5.1). The first release of a package is started by hand; the later ones start by themselves from their release commit. |
 | Registries | Published with each release: the crates [`kmipkit`](https://crates.io/crates/kmipkit), [`kmipkit-probe`](https://crates.io/crates/kmipkit-probe), `kmipkit-agility` and `kmipkit-cli` on crates.io; `io.github.kmipkit:kmipkit`, `kmipkit-agility` and `kmipkit-spring-boot-starter` on Maven Central; `KmipKit`, `KmipKit.Agility` and `KmipKit.AspNetCore` on NuGet; [`kmipkit`](https://pypi.org/project/kmipkit/) and `kmipkit-agility` on PyPI. npm has `kmipkit` and `kmipkit-agility` since 1.3.0, their first version, published [by hand](#the-first-release-of-the-nodejs-packages) on 2026-12-24. The image for Kubernetes goes to `ghcr.io`. The Terraform provider is [not in its registries yet](#the-first-release-of-the-terraform-provider): it is, as the PKCS#11 module, the files of its GitHub release. The Go modules are fetched by their tags; the C libraries and the C++ sources are the archives of their GitHub releases (of the C library, [`v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1)); the plugins of the editors are the files of their GitHub releases, and the job `marketplaces` publishes them where it is set up. |
-| Changelogs | One per package: a section per release, and what is not released yet under *Unreleased*. |
+| Changelogs | One per package: a section per release, and what is not released yet under *Unreleased* and in [the files of `docs/changes`](#writing-down-a-change). |
 | ABI of the C libraries | `2` from 1.5.0 on, and `1` before (`KMIP_ABI_VERSION`); the same of crypto-agility (`KMIP_AGILITY_ABI_VERSION`). |
 | On GitHub | Up to 1.3.0, a release for each version of each package (`java-v1.3.0`). From KMIPKit 1.4.0 on, [one for all of them](#one-release-for-every-package) (`v1.4.0`). |
 
@@ -58,12 +58,44 @@ for the tag `bindings/go/v1.5.1`. The other crates of the workspace
 workspace's version and are never tagged.
 
 `cargo xtask release versions` prints them, with `ready` when the changelog
-has the dated section of the version and `unreleased` when it has not: the
+has the dated section of the version, `unreleased` when it has not, and `ungathered` when
+it has but a change of the package still waits in `docs/changes`: the
 release workflow releases nothing that is not `ready`. `cargo xtask check`
 fails if the two versions of a Python package or of the C++ binding differ, if a
-released package's version has no dated section in its changelog, if what depends on a package does not
+released package's version has no dated section in its changelog, if a file of
+`docs/changes` is wrong, if what depends on a package does not
 ask for the version next to it, or if a link leads to a release of one package alone
 that does not exist.
+
+### Writing down a change
+
+A change adds **one new file** to `docs/changes`, and no line to a `CHANGELOG.md`: two
+pull requests that write in the same changelog conflict, and two new files do not. The
+file `docs/changes/listener-crl-file.md`:
+
+```markdown
+Fixed: java, csharp, go
+
+- A listener reads its revocation list again for each connection
+  ([certificates](../../docs/certificates.md)).
+```
+
+- **The first line** is the heading, *Added*, *Changed*, *Deprecated*, *Removed*, *Fixed* or
+  *Security*, and the packages, by their name in the table above. Those that get
+  the same words share a file; a package that needs others has its own.
+- **The rest** is the text as the changelog will have it: `- `, and two spaces in the lines
+  that follow. What breaks a program goes under *Changed*, first word *Breaking*.
+- **A link** begins with `../../`, the root of the repository both from here and from every
+  changelog, or is a whole address.
+- **The name** is the words of the change, in lower case with `-` between them, beginning with those
+  of the branch (`fix/listener-crl` has `listener-crl.md`, `listener-crl-go.md`), so that no
+  other branch has it. A number alone is refused.
+
+`cargo xtask check` says what is wrong in a file, and `cargo xtask changelog --since <rev>`
+which packages changed and have none. (A line added under *Unreleased* counts too.)
+Until the release, the website shows each change in the changelogs it is for.
+`cargo xtask changelog gather` puts them all there, under *Unreleased*, each at the end of its
+heading, and deletes the files: it is the first step of [a release](#making-a-release).
 
 ### What asks for the version of another
 
@@ -634,7 +666,9 @@ depends on its name:
 | `release/<any other name>` (`release/kmip-3.1`) | As `main`: every package whose version is bumped on it, each with the section of its version in its changelog. |
 | `hotfix/<package>-X.Y.Z` | That package only, once at X.Y.Z; it may be below the package's last release (a fix of an older line). |
 
-1. In that commit, for each package to release: its version bumped by
+1. In that commit, first `cargo xtask changelog gather`, which moves [the changes of
+   `docs/changes`](#writing-down-a-change) under *Unreleased* of every package they name,
+   released now or not. Then, for each package to release: its version bumped by
    SemVer (in [its file](#each-package-has-its-own-version); for Python, `pyproject.toml`
    and `__version__` together), and the lines under *Unreleased* in its
    changelog moved under `## [X.Y.Z] - YYYY-MM-DD`, with an empty
@@ -672,7 +706,9 @@ depends on its name:
 **A package without the dated section of its version is not released**, by
 itself or by hand: what is under *Unreleased* is still being written. A run
 by hand for that package with `publish` is an error; with `package=all` it
-is left out; a dry run builds it. A test of `xtask` runs the workflow's own
+is left out; a dry run builds it. If it has the section and a change of it is still in
+`docs/changes`, no package is released: run `cargo xtask changelog gather` and
+move that change to the section. A test of `xtask` runs the workflow's own
 decision with each of these cases.
 
 **The first release of a package** is not made by itself (a package that

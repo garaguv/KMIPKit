@@ -5936,7 +5936,9 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5
 msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1. 릴리스 워크플로는 모듈에 `bindings/go/vX.Y.Z` 태그(하위 디렉터리에 있는 모듈에 Go가 요구하는 형식)를 붙이고, 어떤 `kmipkit_c`와 어떤 ABI가 필요한지 노트에 쓴 GitHub 릴리스를 만듭니다. `go get ...@vX.Y.Z`가 이를 가져오며, 레지스트리는 관여하지 않습니다. 태그 뒤에 워크플로는 proxy.golang.org에 새 버전을 요청해, 프록시가 이를 보관하고 pkg.go.dev가 알게 합니다([릴리스](1))."
 
 #: docs/go/stability.md
-msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+#, fuzzy
+#| msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
+msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
 msgstr "[`bindings/go/CHANGELOG.md`](1): 릴리스마다 절 하나. 아직 릴리스되지 않은 것은 *Unreleased* 아래에 있습니다."
 
 #: docs/go/stability.md
