@@ -3842,7 +3842,9 @@ msgid "Gives the connection back."
 msgstr "연결을 돌려줍니다."
 
 #: docs/python/concurrency.md
-msgid "How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
+#, fuzzy
+#| msgid "How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
+msgid "How many connections it may have; how many nobody is using; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
 msgstr "있을 수 있는 연결의 수. 열려 있고 빌려주지 않은 수. 빌려준 수(1.2.0부터). 닫힌 풀에서는 `ClosedError`."
 
 #: docs/python/concurrency.md
@@ -3922,7 +3924,9 @@ msgid "As for a client, in the version the pool speaks. They need no connection:
 msgstr "풀이 쓰는 버전으로, 클라이언트에서와 같음. 연결이 필요 없습니다. 연결을 열지도 기다리지도 않고, 아무것도 보내지 않으며, 바로 반환합니다."
 
 #: docs/python/concurrency.md
-msgid "The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
+#, fuzzy
+#| msgid "The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
+msgid "The version agreed; the most connections; those nobody is using; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
 msgstr "협상한 버전. 최대 연결 수. 열려 있고 사용 중이 아닌 것. 요청에 빌려준 것(1.2.0부터). 받았고 아직 끝나지 않은 요청."
 
 #: docs/python/concurrency.md
