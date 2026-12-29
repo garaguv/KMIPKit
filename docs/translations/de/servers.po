@@ -2163,7 +2163,7 @@ msgstr "Die Anfragen über ein Objekt, das es nicht gibt, nennen es `kmipkit-pro
 
 #: docs/probe.md
 msgid "**It touches only what it made.** Its objects are named `kmipkit-probe-<run>-<n>`, with the random identifier of the run. It activates, revokes, destroys and reads the objects it made and no others: it never adds or changes an attribute, and never reads the key material of anyone. What the server says is not trusted: an answer may name the object of somebody else, and a server that does not read the *Name* it is asked for may answer *Locate* with every object the client can see. So:"
-msgstr "**Sie rührt nur an, was sie erzeugt hat.** Ihre Objekte heißen `kmipkit-probe-<run>-<n>`, mit der zufälligen Kennung des Laufs. Sie aktiviert, widerruft, vernichtet und liest die von ihr erzeugten Objekte und keine anderen: Sie fügt nie ein Attribut hinzu und ändert nie eines, und sie liest nie das Schlüsselmaterial von irgendjemandem. Dem, was der Server sagt, wird nicht vertraut: Eine Antwort kann das Objekt von jemand anderem nennen, und ein Server, der den *Name*, nach dem er gefragt wird, nicht liest, kann auf *Locate* mit jedem Objekt antworten, das der Client sehen darf. Deshalb:"
+msgstr "**Sie rührt nur an, was sie erzeugt hat.** Ihre Objekte heißen `kmipkit-probe-<run>-<n>`, mit der zufälligen Kennung des Laufs. Sie aktiviert, widerruft, vernichtet und liest die von ihr erzeugten Objekte und keine anderen: Sie fügt nie ein Attribut hinzu und ändert nie eines, und sie liest nie das Schlüsselmaterial von irgendjemandem. Dem, was der Server sagt, wird nicht vertraut: Eine Antwort kann das Objekt von jemand anderem nennen, und ein Server, der den *Name*, nach dem er gefragt wird, nicht liest, kann auf *Locate* mit jedem Objekt antworten, das der Client sehen kann. Deshalb:"
 
 #: docs/probe.md
 msgid "When the server has made an object, the first thing the probe asks is its *Name* and its *Object Type* (*Get Attributes*). With another name or another type, the identifier is of somebody else's object: it is not touched, and the name of the probe's is reported as one that may be left. With no name, or if the server does not answer that, the object is taken for the probe's, because the answer to its own request says so, unless the identifier is one that a *Locate* had shown before, or that another request had given. An identifier refused once stays refused: it is not taken later because it has the name looked for."
@@ -5191,7 +5191,7 @@ msgstr "`security` sucht, was ein Server durchlässt und nicht durchlassen darf.
 
 #: verifications/README.md
 msgid "**The server may stop.** A message that is too long or too deep is there for that: never on a server that others use."
-msgstr "**Der Server kann anhalten.** Eine Nachricht, die zu lang oder zu tief ist, ist dafür da: nie auf einem Server, den andere verwenden."
+msgstr "**Der Server kann zum Stillstand kommen.** Eine Nachricht, die zu lang oder zu tief ist, ist dafür da: nie auf einem Server, den andere verwenden."
 
 #: verifications/README.md
 msgid "**What fails goes to the maker of the server first, in private.** Do not publish the report."
@@ -5627,7 +5627,7 @@ msgstr "Ob er die Testfälle von OASIS so beantwortet, wie sie es sagen"
 
 #: docs/verifying-your-server.md
 msgid "Whether it refuses what it must: old TLS, other clients, wrong messages. **It may stop**, and what it finds is for you alone"
-msgstr "Ob er ablehnt, was er muss: altes TLS, andere Clients, falsche Nachrichten. **Er kann anhalten**, und was sie findet, ist nur für Sie bestimmt"
+msgstr "Ob er ablehnt, was er muss: altes TLS, andere Clients, falsche Nachrichten. **Er kann zum Stillstand kommen**, und was sie findet, ist nur für Sie bestimmt"
 
 #: docs/verifying-your-server.md
 msgid "How many operations a second"
