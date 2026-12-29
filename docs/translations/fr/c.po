@@ -1323,7 +1323,7 @@ msgstr "Le fichier a besoin de la liste de **chaque** autorité de la chaîne, r
 
 #: docs/c/connecting.md
 msgid "`kmip_options_check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`kmip_options_check_tls` lit les fichiers et donne tout à OpenSSL, comme le fait la connexion, et ne garde rien. Rien n'est envoyé et aucun nom n'est résolu : un programme peut donc dire à son démarrage ce qui est faux dans sa configuration :"
 
 #: docs/c/connecting.md
 msgid "KMIP travels in two ways, each usually on its own port of the server: straight over TLS (the default) or as HTTPS `POST` requests. The port is 5696 if it is not said, for both; Cosmian KMS has HTTPS on 9998. And in three encodings: TTLV (the default, which every KMIP server has), JSON or XML."
@@ -5381,7 +5381,7 @@ msgstr ""
 
 #: docs/c/batches.md
 msgid "Program: [`reencrypt.c`](1)."
-msgstr ""
+msgstr "Programme : [`reencrypt.c`](1)."
 
 #: docs/c/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`KMIP_DATA_OUTPUT_OF`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"

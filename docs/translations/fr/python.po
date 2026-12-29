@@ -895,7 +895,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`Options.check_tls` lit les fichiers et donne tout à OpenSSL, comme le fait la connexion, et ne garde rien. Rien n'est envoyé et aucun nom n'est résolu : un programme peut donc dire à son démarrage ce qui est faux dans sa configuration :"
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
@@ -3603,7 +3603,7 @@ msgstr ""
 
 #: docs/python/batches.md
 msgid "Program: [`reencrypt.py`](1)."
-msgstr ""
+msgstr "Programme : [`reencrypt.py`](1)."
 
 #: docs/python/batches.md
 msgid "Each request of a batch answers with its output, so in `encrypt_twice` above the first ciphertext comes back too. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `DataSource.output_of`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"

@@ -743,7 +743,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "`.WithInsecureSkipVerification(true)` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
-msgstr ""
+msgstr "`.WithInsecureSkipVerification(true)` accepte n'importe quel certificat. La connexion est alors chiffrée mais pas authentifiée : quiconque peut l'intercepter lit et change tous les messages. C'est pour des tests avec des serveurs aux certificats jetables, et pour rien d'autre."
 
 #: docs/csharp/connecting.md
 msgid "Without `KeyPassphrase`, an encrypted key fails with `KmipLibraryException` of kind `ErrorKind.Configuration` at once, with a hint naming the setting: nothing prompts on the terminal. An unencrypted key ignores it."
@@ -799,7 +799,7 @@ msgstr "`CrlPem` prend les mêmes listes en mémoire, pour un programme qui n'a 
 
 #: docs/csharp/connecting.md
 msgid "`ClientOptions.CheckTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`ClientOptions.CheckTls` lit les fichiers et donne tout à OpenSSL, comme le fait la connexion, et ne garde rien. Rien n'est envoyé et aucun nom n'est résolu : un programme peut donc dire à son démarrage ce qui est faux dans sa configuration :"
 
 #: docs/csharp/connecting.md
 msgid "The library sends any of the three encodings over either transport. Which combinations a server accepts depends on the server: Cosmian KMS 5.30.0, for example, accepts TTLV over both and JSON over HTTPS only ([interop.md](1)). An unsupported combination shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
@@ -1675,7 +1675,7 @@ msgstr ""
 
 #: docs/csharp/keys.md
 msgid "Program: [`KeyLifecycle.cs`](1)."
-msgstr ""
+msgstr "Programme : [`KeyLifecycle.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.Retire(id, reason)` does the right thing in every state (below)."
@@ -1755,7 +1755,7 @@ msgstr ""
 
 #: docs/csharp/keys.md
 msgid "Program: [`WrapExport.cs`](1)."
-msgstr ""
+msgstr "Programme : [`WrapExport.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "**Out, in the clear.** *Get* returns the managed object. Servers only release raw key material if the key is extractable and not sensitive:"
@@ -1803,7 +1803,7 @@ msgstr ""
 
 #: docs/csharp/keys.md
 msgid "Program: [`Certificate.cs`](1)."
-msgstr ""
+msgstr "Programme : [`Certificate.cs`](1)."
 
 #: docs/csharp/keys.md
 msgid "*Certify* issues a certificate for a public key (or CSR) on the server, and *Get* retrieves it in DER format:"
@@ -1843,7 +1843,7 @@ msgstr ""
 
 #: docs/csharp/cryptography.md
 msgid "Program: [`Encrypt.cs`](1)."
-msgstr ""
+msgstr "Programme : [`Encrypt.cs`](1)."
 
 #: docs/csharp/cryptography.md
 msgid "**State the parameters.** Without `.WithParameters(...)` the server falls back to attributes stored on the key or its own defaults, which vary across KMS products. Passing `CryptographicParameters` explicitly keeps behavior consistent."
@@ -1871,7 +1871,7 @@ msgstr ""
 
 #: docs/csharp/cryptography.md
 msgid "Program: [`Sign.cs`](1)."
-msgstr ""
+msgstr "Programme : [`Sign.cs`](1)."
 
 #: docs/csharp/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. A `KmipRsa` says them by itself ([keys of the platform](1))."
@@ -3183,7 +3183,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "Program: [`BatchExample.cs`](1)."
-msgstr ""
+msgstr "Programme : [`BatchExample.cs`](1)."
 
 #: docs/csharp/batches.md
 msgid "**`client.Batch()`** creates an empty `Batch` (implementing `IDisposable`). It is sent once: after that `Add`, `Send` and its settings throw, and another batch has to be made. If the exception says that nothing was sent (`NothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
@@ -3207,7 +3207,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "Program: [`ReencryptExample.cs`](1)."
-msgstr ""
+msgstr "Programme : [`ReencryptExample.cs`](1)."
 
 #: docs/csharp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData.OutputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -3439,7 +3439,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "Program: [`PoolExample.cs`](1)."
-msgstr ""
+msgstr "Programme : [`PoolExample.cs`](1)."
 
 #: docs/csharp/concurrency.md
 msgid "`Pool.Open(options, size)` manages up to `size` connections opened on demand:"
@@ -3487,7 +3487,7 @@ msgstr ""
 
 #: docs/csharp/concurrency.md
 msgid "Program: [`AsyncPoolExample.cs`](1)."
-msgstr ""
+msgstr "Programme : [`AsyncPoolExample.cs`](1)."
 
 #: docs/csharp/concurrency.md
 msgid "In `async`/`await` code (ASP.NET Core, background services, high fan-out), prefer `AsyncPool` over `Pool` so you never block .NET thread-pool threads on native I/O or wait locks."
@@ -4367,7 +4367,7 @@ msgstr ""
 
 #: docs/csharp/probe.md
 msgid "Program: [`ProbeExample.cs`](1)."
-msgstr ""
+msgstr "Programme : [`ProbeExample.cs`](1)."
 
 #: docs/csharp/probe.md
 msgid "`Probe.Run` opens its own connections and may take seconds to minutes. Invalid `ProbeOptions` throw `KmipLibraryException` (`ErrorKind.InvalidArgument`) before anything is sent; server refusals, unreachable transports, or cancellation are returned inside `ProbeResult` (`Exit` and `Problems`)."
