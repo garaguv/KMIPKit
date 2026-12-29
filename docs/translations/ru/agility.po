@@ -5747,7 +5747,7 @@ msgstr "Что проверяется при чтении политики"
 
 #: docs/agility/policy-format.md
 msgid "A policy is checked whole before it is used, and is not read at all if anything is wrong; the message says the line, the column, the key and why. For a first rule on *Block Cipher Mode* whose line 6 is `    deny: [ECB, ECD]`:"
-msgstr ""
+msgstr "Политика проверяется целиком до использования и не читается вообще, если что-то не так; сообщение называет строку, столбец, ключ и причину. Для первого правила о *Block Cipher Mode*, где строка 6 — это `    deny: [ECB, ECD]`:"
 
 #: docs/agility/policy-format.md
 msgid "the YAML is read strictly: anchors and aliases (`&a`, `*a`), tags (`!x`), a key given twice, a second document, more than 256 KiB, a nesting deeper than five levels and more than 1024 items in one list are refused. A policy may come from a server, and nothing in it is trusted;"
@@ -6619,147 +6619,147 @@ msgstr "Меньше 112 бит"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Disallowed"
-msgstr ""
+msgstr "Запрещена"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses"
-msgstr ""
+msgstr "Отклоняет"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 2048"
-msgstr ""
+msgstr "Меньше 2048"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 224"
-msgstr ""
+msgstr "Меньше 224"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Acceptable"
-msgstr ""
+msgstr "Допустима"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports"
-msgstr ""
+msgstr "Сообщает"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "2048 to 3071"
-msgstr ""
+msgstr "От 2048 до 3071"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "224 to 255"
-msgstr ""
+msgstr "От 224 до 255"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "128 or more"
-msgstr ""
+msgstr "128 или больше"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Lets pass"
-msgstr ""
+msgstr "Пропускает"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "3072 or more"
-msgstr ""
+msgstr "3072 или больше"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "256 or more"
-msgstr ""
+msgstr "256 или больше"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Nothing reads a date: before 2031, change the six `...-until-2030` rules from `warn` to `deny`."
-msgstr ""
+msgstr "Даты никто не читает: до 2031 замените в шести правилах `...-until-2030` `warn` на `deny`."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Suggested by table 1"
-msgstr ""
+msgstr "Что предлагает таблица 1"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years; a day or a week for large volumes"
-msgstr ""
+msgstr "До 2 лет; день или неделя для больших объёмов"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years"
-msgstr ""
+msgstr "До 2 лет"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "HMAC-SHA256, 256 bits"
-msgstr ""
+msgstr "HMAC-SHA256, 256 bits"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA 3072, signs"
-msgstr ""
+msgstr "RSA 3072, подписывает"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "1 to 3 years, the private key"
-msgstr ""
+msgstr "От 1 до 3 лет, закрытый ключ"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA 3072, wraps keys"
-msgstr ""
+msgstr "RSA 3072, обёртывает ключи"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years the private key, 1 to 2 the public one"
-msgstr ""
+msgstr "Закрытый ключ — до 2 лет, открытый — от 1 до 2"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The periods of table 1 are for protecting (the originator-usage period), and section 5.3.6 calls them \"rough order-of-magnitude guidelines\". For reading, it suggests up to three years more. 365 days is this pack's, at or under every one of them."
-msgstr ""
+msgstr "Периоды из таблицы 1 — для защиты данных (originator-usage period), а раздел 5.3.6 называет их \"rough order-of-magnitude guidelines\". Для чтения она предлагает до трёх лет больше. 365 дней — это выбор набора, не превышающий ни одного из них."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "\"Checked\" is in the text of the documents above."
-msgstr ""
+msgstr "«Проверено» — это есть в тексте документов, перечисленных выше."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "AES and HMAC only; not 3DES"
-msgstr ""
+msgstr "Только AES и HMAC; не 3DES"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 section 4.2; SP 800-131A tables 1, 6 and 9"
-msgstr ""
+msgstr "SP 800-57, раздел 4.2; SP 800-131A, таблицы 1, 6 и 9"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 2; FIPS 186-5 section 4; FIPS 203 to 205"
-msgstr ""
+msgstr "SP 800-57, таблица 2; FIPS 186-5, раздел 4; FIPS от 203 до 205"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A table 9"
-msgstr ""
+msgstr "SP 800-57, таблицы 2 и 4; SP 800-131A, таблица 9"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports 112 to 127"
-msgstr ""
+msgstr "Сообщает о длинах от 112 до 127"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 4"
-msgstr ""
+msgstr "SP 800-57, таблица 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses under 2048"
-msgstr ""
+msgstr "Отклоняет меньше 2048"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A tables 2, 4 and 5"
-msgstr ""
+msgstr "SP 800-57, таблицы 2 и 4; SP 800-131A, таблицы 2, 4 и 5"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4"
-msgstr ""
+msgstr "SP 800-57, таблицы 2 и 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses under 224"
-msgstr ""
+msgstr "Отклоняет меньше 224"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A table 2"
-msgstr ""
+msgstr "SP 800-57, таблицы 2 и 4; SP 800-131A, таблица 2"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "`ec-224`, by the curve's name"
-msgstr ""
+msgstr "`ec-224`, по имени кривой"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "`ec-until-2030`, by the curve's name"
-msgstr ""
+msgstr "`ec-until-2030`, по имени кривой"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "As `ec-until-2030`; the names are the pack's"
@@ -6767,15 +6767,15 @@ msgstr "Как `ec-until-2030`; имена выбраны в наборе"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 3; SP 800-131A table 8"
-msgstr ""
+msgstr "SP 800-57, таблица 3; SP 800-131A, таблица 8"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports a signature with a hash of 224 bits"
-msgstr ""
+msgstr "Сообщает о подписи с хешем на 224 бита"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 3 and 4"
-msgstr ""
+msgstr "SP 800-57, таблицы 3 и 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "As `hashes-until-2030`"
@@ -6783,475 +6783,475 @@ msgstr "Как `hashes-until-2030`"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses RSA encryption with PKCS #1 v1.5"
-msgstr ""
+msgstr "Отклоняет шифрование RSA с PKCS #1 v1.5"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-131A section 6, table 5"
-msgstr ""
+msgstr "SP 800-131A, раздел 6, таблица 5"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that wraps does nothing else"
-msgstr ""
+msgstr "Ключ, который обёртывает, больше ничего не делает"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 section 5.2"
-msgstr ""
+msgstr "SP 800-57, раздел 5.2"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that authenticates does nothing else"
-msgstr ""
+msgstr "Ключ, который аутентифицирует, больше ничего не делает"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that signs does nothing else"
-msgstr ""
+msgstr "Ключ, который подписывает, больше ничего не делает"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "DSA is out although Revision 5 of SP 800-57 has it: [FIPS 186-5](1) (February 2023, section 4) no longer approves it to sign, only to verify what was signed before. The rule looks at keys that are registered too: to bring in an old DSA public key, put `DSA` back in its list."
-msgstr ""
+msgstr "DSA исключён, хотя в Revision 5 документа SP 800-57 он есть: [FIPS 186-5](1) (февраль 2023, раздел 4) больше не одобряет его для подписи, а только для проверки того, что подписано раньше. Правило смотрит и на регистрируемые ключи: чтобы внести старый открытый ключ DSA, верните `DSA` в его список."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Not checked**, and said in the file: which curves SP 800-186 approves, so a curve that passes for its size may not be a NIST one. X25519 and X448 are refused because SP 800-57 does not name them."
-msgstr ""
+msgstr "**Не проверено**, и в файле об этом сказано: какие кривые одобряет SP 800-186, поэтому кривая, которая проходит по размеру, может не быть кривой NIST. X25519 и X448 отклоняются, потому что SP 800-57 их не называет."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Every cryptoperiod.** They depend on how much data, how exposed the key is and what it protects (sections 5.3.1 to 5.3.3)."
-msgstr ""
+msgstr "**Каждый криптопериод.** Они зависят от того, сколько данных, насколько открыт для угроз ключ и что он защищает (разделы от 5.3.1 до 5.3.3)."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**When to stop at 112 bits**: any day before 2031. Data that must stay secret beyond 2030 needs 128 bits now (section 5.6.3)."
-msgstr ""
+msgstr "**Когда отказаться от 112 бит**: в любой день до 2031. Данным, которые должны оставаться секретными после 2030, 128 бит нужны уже сейчас (раздел 5.6.3)."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Old 3DES keys**: to register one only to decrypt, take *Register* and *Import* out of `symmetric-algorithms`."
-msgstr ""
+msgstr "**Старые ключи 3DES**: чтобы зарегистрировать такой только для расшифрования, уберите *Register* и *Import* из `symmetric-algorithms`."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 is written for US federal agencies; anybody else may follow it, and nobody else has to."
-msgstr ""
+msgstr "SP 800-57 написан для федеральных ведомств США; следовать ему может любой другой, но никто другой не обязан."
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "How keys are generated, and the strength of the random bit generator; storage, backup, archive and destruction; validated modules (FIPS 140); how much data a key has protected; the age of keys not made by a recipe; people, roles, audit and recovery from a compromise. Parts 2 and 3 of SP 800-57 are not in it."
-msgstr ""
+msgstr "Как создаются ключи и стойкость генератора случайных битов; хранение, резервные копии, архив и уничтожение; модули, прошедшие валидацию (FIPS 140); сколько данных защитил ключ; возраст ключей, созданных не по рецепту; люди, роли, аудит и восстановление после компрометации. Частей 2 и 3 документа SP 800-57 в ней нет."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The policy for CNSA 2.0"
-msgstr ""
+msgstr "Политика для CNSA 2.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[`cnsa-2.0.yaml`](1): the quantum-resistant suite the NSA asks of US National Security Systems (NSS)."
-msgstr ""
+msgstr "[`cnsa-2.0.yaml`](1): набор алгоритмов, устойчивых к квантовому компьютеру, которого NSA требует от US National Security Systems (NSS)."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**A starting point, not a certification.** Passing it is not being CNSA 2.0 compliant. See [what it does not cover](1)."
-msgstr ""
+msgstr "**Отправная точка, а не сертификация.** Пройти её — не значит соответствовать CNSA 2.0. См. раздел [чего она не охватывает](1)."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The FAQ of the NSA was not read, and which edition is in force was not confirmed.** The sites of the NSA and of the Department of Defense refuse automated reading. The algorithms were checked in two other texts of the NSA; the dates were not. Read the FAQ before relying on the file."
-msgstr ""
+msgstr "**FAQ от NSA не читался, и какое издание действует, не подтверждено.** Сайты NSA и Министерства обороны США отказывают в автоматическом чтении. Алгоритмы проверены по двум другим текстам NSA; даты — нет. Прочитайте FAQ, прежде чем полагаться на файл."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**Checked on 2026-12-26 against**, for the algorithms, two Internet-Drafts by the NSA's Center for Cybersecurity Standards. They are drafts, not standards of the IETF:"
-msgstr ""
+msgstr "**Проверено 2026-12-26**, для алгоритмов, по двум Internet-Draft от Center for Cybersecurity Standards NSA. Это черновики, а не стандарты IETF:"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[the profile for certificates](1), version 08, 2 December 2026, whose list of the suite is ML-DSA-87, ML-KEM-1024, SHA-384 (or SHA-512), AES-256 and LMS/XMSS;"
-msgstr ""
+msgstr "[профиль для сертификатов](1), версия 08, 2 декабря 2026, где в списке набора — ML-DSA-87, ML-KEM-1024, SHA-384 (или SHA-512), AES-256 и LMS/XMSS;"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[the profile for TLS](1), version 07, 6 December 2026."
-msgstr ""
+msgstr "[профиль для TLS](1), версия 07, 6 декабря 2026."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The FAQ**, *The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ*, is at [media.defense.gov](1). The edition is in doubt:"
-msgstr ""
+msgstr "**FAQ**, *The Commercial National Security Algorithm Suite 2.0 and Quantum Computing FAQ*, находится на [media.defense.gov](1). Издание под вопросом:"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "the two drafts of the NSA cite the one of **December 2024** (2.1, say other pages);"
-msgstr ""
+msgstr "два черновика NSA ссылаются на издание от **декабря 2024** (2.1, как говорят другие страницы);"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "[Brandefense](1) and [KavachQ](2) cite a **version 2.2, October 2026**. Nothing of the NSA that says so was found."
-msgstr ""
+msgstr "[Brandefense](1) и [KavachQ](2) ссылаются на **версию 2.2, октябрь 2026**. Ничего от NSA, где это было бы сказано, не найдено."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The dates below are as those two pages give them. If the FAQ you read says another thing, it is right and the pack is not."
-msgstr ""
+msgstr "Даты ниже — такие, как на этих двух страницах. Если в FAQ, который вы читаете, сказано другое, прав он, а не набор."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The suite"
-msgstr ""
+msgstr "Набор алгоритмов"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Algorithm"
-msgstr ""
+msgstr "Алгоритм"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the pack"
-msgstr ""
+msgstr "В наборе политик"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Encryption"
-msgstr ""
+msgstr "Шифрование"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES with 256-bit keys"
-msgstr ""
+msgstr "AES с ключами на 256 бит"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Establishing keys"
-msgstr ""
+msgstr "Согласование ключей"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024"
-msgstr ""
+msgstr "ML-KEM-1024"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Yes, KMIP 3.0"
-msgstr ""
+msgstr "Да, KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Signatures"
-msgstr ""
+msgstr "Подписи"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-DSA-87"
-msgstr ""
+msgstr "ML-DSA-87"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Hashes"
-msgstr ""
+msgstr "Hashes"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "SHA-384 or SHA-512"
-msgstr ""
+msgstr "SHA-384 или SHA-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Signing software and firmware"
-msgstr ""
+msgstr "Подпись программ и прошивок"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "LMS or XMSS (ML-DSA-87 too)"
-msgstr ""
+msgstr "LMS или XMSS (а также ML-DSA-87)"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Only ML-DSA-87: KMIP has no name for LMS, and does not say the parameters of XMSS"
-msgstr ""
+msgstr "Только ML-DSA-87: для LMS в KMIP нет имени, а параметров XMSS он не называет"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Hashes inside hardware"
-msgstr ""
+msgstr "Хеши внутри оборудования"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "SHA3-384 or SHA3-512"
-msgstr ""
+msgstr "SHA3-384 или SHA3-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "No: a KMS client does not do it"
-msgstr ""
+msgstr "Нет: клиент KMS этого не делает"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Larger RSA or elliptic curve keys do not take their place. SLH-DSA, HashML-DSA and the smaller ML-KEM and ML-DSA are not in the suite."
-msgstr ""
+msgstr "Более длинные ключи RSA или эллиптических кривых их не заменяют. SLH-DSA, HashML-DSA и меньшие ML-KEM и ML-DSA в набор алгоритмов не входят."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The timeline"
-msgstr ""
+msgstr "Календарь"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "For NSS, \"unless otherwise noted\" (CNSSP 15, as those two pages say the FAQ gives it):"
-msgstr ""
+msgstr "Для NSS, \"unless otherwise noted\" (CNSSP 15, как, по словам этих двух страниц, говорит FAQ):"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "1 January 2027"
-msgstr ""
+msgstr "1 января 2027"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "New acquisitions are CNSA 2.0 compliant"
-msgstr ""
+msgstr "Новые закупки соответствуют CNSA 2.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "31 December 2030"
-msgstr ""
+msgstr "31 декабря 2030"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "What cannot support CNSA 2.0 is phased out"
-msgstr ""
+msgstr "То, что не может поддерживать CNSA 2.0, выведено из эксплуатации"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "31 December 2031"
-msgstr ""
+msgstr "31 декабря 2031"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "CNSA 2.0 is mandatory"
-msgstr ""
+msgstr "CNSA 2.0 обязателен"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The pack is the end of that road**: no new key outside the suite, from the first day. Using the classical keys you have is reported, not refused. Nothing reads a date, so to go step by step:"
-msgstr ""
+msgstr "**Этот набор — конец этого пути**: ни одного нового ключа вне набора алгоритмов, с первого дня. Об использовании классических ключей, которые у вас есть, сообщается, но оно не отклоняется. Даты никто не читает, поэтому, чтобы идти шаг за шагом:"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "put the guard in Warn, and see what would be refused; or"
-msgstr ""
+msgstr "поставьте guard в режим Warn и посмотрите, что было бы отклонено; или"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "take the algorithms you still need into `allow` of `key-pair-algorithms`, and add a `warn` for them; and"
-msgstr ""
+msgstr "добавьте алгоритмы, которые вам ещё нужны, в `allow` правила `key-pair-algorithms` и добавьте для них `warn`; и"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "by the end of 2031, make `classical-until-2031` and `classical-signatures-until-2031` a `deny`."
-msgstr ""
+msgstr "до конца 2031 замените в `classical-until-2031` и `classical-signatures-until-2031` действие на `deny`."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-DSA-87, signs; KMIP 3.0"
-msgstr ""
+msgstr "ML-DSA-87, подписывает; KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024; KMIP 3.0"
-msgstr ""
+msgstr "ML-KEM-1024; KMIP 3.0"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "No source was found that says CNSA 2.0 gives any cryptoperiod: 365 days is this pack's. [Post-quantum keys](1) says what servers can make them."
-msgstr ""
+msgstr "Источника, где говорилось бы, что CNSA 2.0 задаёт какой-либо криптопериод, не найдено: 365 дней — это выбор набора. Какие серверы могут их создавать, сказано в разделе [постквантовые ключи](1)."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES, and HMAC with SHA-384 or SHA-512, only"
-msgstr ""
+msgstr "Только AES и HMAC с SHA-384 или SHA-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The suite. HMAC is the pack's reading: the list names no MAC"
-msgstr ""
+msgstr "Набор алгоритмов. HMAC — это трактовка набора политик: список не называет ни одного MAC"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the profile for certificates, but for HMAC"
-msgstr ""
+msgstr "В профиле для сертификатов, кроме HMAC"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "AES with 256 bits"
-msgstr ""
+msgstr "AES на 256 бит"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "In the profile for certificates"
-msgstr ""
+msgstr "В профиле для сертификатов"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "ML-KEM-1024 and ML-DSA-87 only"
-msgstr ""
+msgstr "Только ML-KEM-1024 и ML-DSA-87"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "A *Sign*, a *Hash* or a *MAC* names SHA-384 or SHA-512"
-msgstr ""
+msgstr "*Sign*, *Hash* или *MAC* называет SHA-384 или SHA-512"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "Reports using a classical public key"
-msgstr ""
+msgstr "Сообщает об использовании классического открытого ключа"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The timeline of the FAQ"
-msgstr ""
+msgstr "Календарь из FAQ"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**No**"
-msgstr ""
+msgstr "**No**"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "The length of an HMAC key is not looked at, however short: no source was found that gives one for CNSA 2.0. If you make them, add a rule with yours."
-msgstr ""
+msgstr "Длина ключа HMAC не рассматривается, какой бы короткой она ни была: источника, который задавал бы её для CNSA 2.0, не найдено. Если вы создаёте такие ключи, добавьте правило со своей."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "`key-pair-algorithms` also refuses registering somebody else's classical public key. To verify old signatures with one, take *Register* and *Import* out of it."
-msgstr ""
+msgstr "`key-pair-algorithms` отклоняет и регистрацию чужого классического открытого ключа. Чтобы проверять им старые подписи, уберите из него *Register* и *Import*."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**Whether it applies to you at all**: it is asked of NSS. Others follow it by choice."
-msgstr ""
+msgstr "**Относится ли это к вам вообще**: этого требуют от NSS. Остальные следуют ему по своему выбору."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**How to go through the timeline**, and any waiver."
-msgstr ""
+msgstr "**Как пройти этот календарь** и любые исключения из него."
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "**The cryptoperiods.**"
-msgstr ""
+msgstr "**Криптопериоды.**"
 
 #: docs/agility/packs/cnsa-2.0.md
 msgid "TLS, IPsec and SSH. For the connection to the KMS there are [settings, tried](1). Nor does it cover validated products (NIAP, FIPS 140, CSfC); hybrids; LMS and XMSS; the age of keys not made by a recipe; people and procedures."
-msgstr ""
+msgstr "TLS, IPsec и SSH. Для соединения с KMS есть [проверенные настройки](1). Не охватывает она и продукты, прошедшие валидацию (NIAP, FIPS 140, CSfC); гибриды; LMS и XMSS; возраст ключей, созданных не по рецепту; людей и процедуры."
 
 #: docs/agility/packs/ens.md
 msgid "The policy for the ENS (Spain)"
-msgstr ""
+msgstr "Политика для ENS (Испания)"
 
 #: docs/agility/packs/ens.md
 msgid "[`ens.yaml`](1): the algorithms and parameters the CCN authorises for the *Esquema Nacional de Seguridad*."
-msgstr ""
+msgstr "[`ens.yaml`](1): алгоритмы и параметры, которые CCN разрешает для *Esquema Nacional de Seguridad*."
 
 #: docs/agility/packs/ens.md
 msgid "**A starting point, not an audit.** Passing it is not complying with the ENS. See [what it does not cover](1)."
-msgstr ""
+msgstr "**Отправная точка, а не аудит.** Пройти её — не значит соответствовать ENS. См. раздел [чего она не охватывает](1)."
 
 #: docs/agility/packs/ens.md
 msgid "**The guide was not read whole.** The site of the CCN refused to be read by the tool this pack was written with. What comes from the guide comes from passages of its text that a search engine shows; the table of rules says which. It refused again on 2026-12-26, and nothing here has changed since 2026-12-22. Read the guide before relying on the file."
-msgstr ""
+msgstr "**Руководство прочитано не целиком.** Сайт CCN отказал в чтении инструменту, с которым писался этот набор. То, что взято из руководства, взято из отрывков его текста, которые показывает поисковая система; что именно, сказано в таблице правил. 2026-12-26 он отказал снова, и с 2026-12-22 здесь ничего не изменилось. Прочитайте руководство, прежде чем полагаться на файл."
 
 #: docs/agility/packs/ens.md
 msgid "[Real Decreto 311/2022](1), of 3 May, annex II. Read at the BOE on 2026-12-22."
-msgstr ""
+msgstr "[Real Decreto 311/2022](1) от 3 мая, приложение II. Прочитан на сайте BOE 2026-12-22."
 
 #: docs/agility/packs/ens.md
 msgid "Guide [CCN-STIC 807](1), *Criptologia de empleo en el Esquema Nacional de Seguridad*, edition of November 2026, [announced on 14 December 2026](2). It is still the guide that applies."
-msgstr ""
+msgstr "Руководство [CCN-STIC 807](1), *Criptologia de empleo en el Esquema Nacional de Seguridad*, издание от ноября 2026, [объявленное 14 декабря 2026](2). Применяется по-прежнему оно."
 
 #: docs/agility/packs/ens.md
 msgid "Where the new edition was not seen, summaries of the one of May 2022: [GRCreal](1) and [Inza](2)."
-msgstr ""
+msgstr "Там, где новое издание увидеть не удалось, — изложения издания от мая 2022: [GRCreal](1) и [Inza](2)."
 
 #: docs/agility/packs/ens.md
 msgid "What the decree asks for"
-msgstr ""
+msgstr "Чего требует декрет"
 
 #: docs/agility/packs/ens.md
 msgid "The decree names no algorithm. It asks for \"algoritmos y parametros autorizados por el CCN\", and the guide says which:"
-msgstr ""
+msgstr "Декрет не называет алгоритмов. Он требует \"algoritmos y parametros autorizados por el CCN\", а какие они, говорит руководство:"
 
 #: docs/agility/packs/ens.md
 msgid "Where it asks for them"
-msgstr ""
+msgstr "Где он их требует"
 
 #: docs/agility/packs/ens.md
 msgid "op.exp.10, protection of keys"
-msgstr ""
+msgstr "op.exp.10, защита ключей"
 
 #: docs/agility/packs/ens.md
 msgid "Reinforcement R1: categories MEDIA and ALTA"
-msgstr ""
+msgstr "Усиление R1: категории MEDIA и ALTA"
 
 #: docs/agility/packs/ens.md
 msgid "mp.com.2, confidentiality of communications"
-msgstr ""
+msgstr "mp.com.2, конфиденциальность связи"
 
 #: docs/agility/packs/ens.md
 msgid "R1: MEDIA and ALTA"
-msgstr ""
+msgstr "R1: MEDIA и ALTA"
 
 #: docs/agility/packs/ens.md
 msgid "mp.com.3, integrity and authenticity of communications"
-msgstr ""
+msgstr "mp.com.3, целостность и подлинность связи"
 
 #: docs/agility/packs/ens.md
 msgid "R2: levels MEDIO and ALTO"
-msgstr ""
+msgstr "R2: уровни MEDIO и ALTO"
 
 #: docs/agility/packs/ens.md
 msgid "mp.si.2, media"
-msgstr ""
+msgstr "mp.si.2, носители"
 
 #: docs/agility/packs/ens.md
 msgid "Levels MEDIO and ALTO; backups, R2, ALTO"
-msgstr ""
+msgstr "Уровни MEDIO и ALTO; резервные копии — R2, ALTO"
 
 #: docs/agility/packs/ens.md
 msgid "R2, or a national or European scheme: levels MEDIO and ALTO"
-msgstr ""
+msgstr "R2 или национальная либо европейская схема: уровни MEDIO и ALTO"
 
 #: docs/agility/packs/ens.md
 msgid "**Not checked**: whether R1 of mp.com.2 is asked for by the category of the system, as this table says, or by a level (MEDIO, ALTO), as the measures below it. No rule of the pack depends on it."
-msgstr ""
+msgstr "**Не проверено**: требуется ли R1 для mp.com.2 по категории системы, как говорит эта таблица, или по уровню (MEDIO, ALTO), как у мер ниже. Ни одно правило набора от этого не зависит."
 
 #: docs/agility/packs/ens.md
 msgid "So in category BASICA this pack asks for more than op.exp.10 does."
-msgstr ""
+msgstr "Поэтому в категории BASICA этот набор требует больше, чем op.exp.10."
 
 #: docs/agility/packs/ens.md
 msgid "Recommended and Legacy"
-msgstr ""
+msgstr "Recomendado и Heredado"
 
 #: docs/agility/packs/ens.md
 msgid "The guide marks each mechanism *Recomendado* (R) or *Heredado*, Legacy (L). **The edition of November 2026 changed what they mean**: it calls Recommended only what resists a quantum computer. RSA and elliptic curves, Recommended in May 2022, are Legacy now."
-msgstr ""
+msgstr "Руководство помечает каждый механизм как *Recomendado* (R, рекомендуемый) или *Heredado*, Legacy (L, унаследованный). **Издание от ноября 2026 изменило их смысл**: рекомендуемым оно называет только то, что устойчиво к квантовому компьютеру. RSA и эллиптические кривые, рекомендуемые в мае 2022, теперь унаследованные."
 
 #: docs/agility/packs/ens.md
 msgid "Legacy is authorised; Recommended is advised."
-msgstr ""
+msgstr "Унаследованное разрешено; рекомендуемое советуют."
 
 #: docs/agility/packs/ens.md
 msgid "In systems of category ALTA, Legacy public-key mechanisms are authorised only **until 31 December 2027** (section 6 of the guide)."
-msgstr ""
+msgstr "В системах категории ALTA унаследованные механизмы с открытым ключом разрешены только **до 31 декабря 2027** (раздел 6 руководства)."
 
 #: docs/agility/packs/ens.md
 msgid "So the pack **reports** a new RSA or elliptic curve pair and does not refuse it. Nothing reads a date. For category ALTA, from 1 January 2028, change `legacy-public-key` and `legacy-signatures` from `warn` to `deny`, and take the recipe `ens-signing-pair-legacy` out, which the policy would then refuse."
-msgstr ""
+msgstr "Поэтому о новой паре RSA или эллиптической кривой набор **сообщает**, но не отклоняет её. Даты никто не читает. Для категории ALTA с 1 января 2028 замените в `legacy-public-key` и `legacy-signatures` `warn` на `deny` и уберите рецепт `ens-signing-pair-legacy`, который политика тогда отклоняла бы."
 
 #: docs/agility/packs/ens.md
 msgid "ML-DSA-65, signs: Recommended; KMIP 3.0"
-msgstr ""
+msgstr "ML-DSA-65, подписывает: рекомендуемый; KMIP 3.0"
 
 #: docs/agility/packs/ens.md
 msgid "RSA 3072, signs: Legacy, made and reported"
-msgstr ""
+msgstr "RSA 3072, подписывает: унаследованный, создаётся, и об этом сообщается"
 
 #: docs/agility/packs/ens.md
 msgid "The decree gives no cryptoperiod, and none was seen in the guide: 365 days is this pack's."
-msgstr ""
+msgstr "Декрет не задаёт криптопериода, и в руководстве его не видно: 365 дней — это выбор набора."
 
 #: docs/agility/packs/ens.md
 msgid "\"Seen\" is seen in a passage of the edition of November 2026. \"No\" is not seen there, or only in a summary of the edition of May 2022."
-msgstr ""
+msgstr "«Видели» — это видели в отрывке издания от ноября 2026. «Нет» — там не видели или видели только в изложении издания от мая 2022."
 
 #: docs/agility/packs/ens.md
 msgid "A new RSA or DH pair names its length"
-msgstr ""
+msgstr "Новая пара RSA или DH называет свою длину"
 
 #: docs/agility/packs/ens.md
 msgid "AES, ChaCha20-Poly1305 and HMAC with SHA-2 only"
-msgstr ""
+msgstr "Только AES, ChaCha20-Poly1305 и HMAC с SHA-2"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, sections 3.2 and 3.8, and the MAC"
-msgstr ""
+msgstr "Руководство, разделы 3.2 и 3.8 и MAC"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; that 3DES is out follows from the list, and refusing HMAC with SHA-1 (Legacy in May 2022) is the pack's choice"
-msgstr ""
+msgstr "Видели; что 3DES исключён, следует из списка, а отклонять HMAC с SHA-1 (унаследованный в мае 2022) — выбор набора"
 
 #: docs/agility/packs/ens.md
 msgid "RSA, DH, elliptic curves; ML-KEM-768 and 1024; ML-DSA-65 and 87; SLH-DSA of 192 and 256 bits"
-msgstr ""
+msgstr "RSA, DH, эллиптические кривые; ML-KEM-768 и 1024; ML-DSA-65 и 87; SLH-DSA на 192 и 256 бит"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, section 3"
-msgstr ""
+msgstr "Руководство, раздел 3"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; that ML-KEM-512, ML-DSA-44, SLH-DSA of 128 bits and DSA are out was not"
-msgstr ""
+msgstr "Видели; что ML-KEM-512, ML-DSA-44, SLH-DSA на 128 бит и DSA исключены — не видели"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a new classical pair"
-msgstr ""
+msgstr "Сообщает о новой классической паре"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, definition of R, and section 6"
-msgstr ""
+msgstr "Руководство, определение R и раздел 6"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses RSA and DH under 3072"
-msgstr ""
+msgstr "Отклоняет RSA и DH меньше 3072"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, encryption with RSA and Diffie-Hellman groups"
-msgstr ""
+msgstr "Руководство, шифрование с RSA и группы Диффи — Хеллмана"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses curves under 256"
-msgstr ""
+msgstr "Отклоняет кривые меньше 256"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, May 2022"
-msgstr ""
+msgstr "Руководство, май 2022"
 
 #: docs/agility/packs/ens.md
 msgid "The same, by the curve's name. That a curve passes does not mean the guide authorises it"
-msgstr ""
+msgstr "То же, по имени кривой. То, что кривая проходит, не значит, что её разрешает руководство"
 
 #: docs/agility/packs/ens.md
 msgid "As `ec-256`; the names are the pack's"
@@ -7259,11 +7259,11 @@ msgstr "Как `ec-256`; имена выбраны в наборе"
 
 #: docs/agility/packs/ens.md
 msgid "A *Sign*, a *Hash* or a *MAC* names SHA-2 or SHA-3"
-msgstr ""
+msgstr "*Sign*, *Hash* или *MAC* называет SHA-2 или SHA-3"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, hash functions"
-msgstr ""
+msgstr "Руководство, хеш-функции"
 
 #: docs/agility/packs/ens.md
 msgid "As `hashes`"
@@ -7271,27 +7271,27 @@ msgstr "Как `hashes`"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a hash of under 128 bits of strength"
-msgstr ""
+msgstr "Сообщает о хеше со стойкостью меньше 128 бит"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, hash functions; which they are, NIST SP 800-57 table 3"
-msgstr ""
+msgstr "Руководство, хеш-функции; какие именно — NIST SP 800-57, таблица 3"
 
 #: docs/agility/packs/ens.md
 msgid "Reports RSA with PKCS #1 v1.5"
-msgstr ""
+msgstr "Сообщает об RSA с PKCS #1 v1.5"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, encryption with RSA"
-msgstr ""
+msgstr "Руководство, шифрование с RSA"
 
 #: docs/agility/packs/ens.md
 msgid "Seen; for signatures, two passages do not agree"
-msgstr ""
+msgstr "Видели; для подписей два отрывка расходятся"
 
 #: docs/agility/packs/ens.md
 msgid "Reports a classical signature, by its name"
-msgstr ""
+msgstr "Сообщает о классической подписи, по её имени"
 
 #: docs/agility/packs/ens.md
 msgid "As `legacy-public-key`"
@@ -7299,103 +7299,103 @@ msgstr "Как `legacy-public-key`"
 
 #: docs/agility/packs/ens.md
 msgid "Refuses *Encrypt* in ECB"
-msgstr ""
+msgstr "Отклоняет *Encrypt* в ECB"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, section 3.2; the modes, May 2022"
-msgstr ""
+msgstr "Руководство, раздел 3.2; режимы — май 2022"
 
 #: docs/agility/packs/ens.md
 msgid "Reports CBC, CTR, CFB and OFB"
-msgstr ""
+msgstr "Сообщает о CBC, CTR, CFB и OFB"
 
 #: docs/agility/packs/ens.md
 msgid "Guide, sections 3.2, 3.7.1 and 3.8"
-msgstr ""
+msgstr "Руководство, разделы 3.2, 3.7.1 и 3.8"
 
 #: docs/agility/packs/ens.md
 msgid "An elliptic curve pair that names neither its length nor its curve is reported by `legacy-public-key` and passes: no rule can ask for one or the other."
-msgstr ""
+msgstr "О паре на эллиптической кривой, которая не называет ни длины, ни кривой, сообщает `legacy-public-key`, и она проходит: ни одно правило не может потребовать «то или другое»."
 
 #: docs/agility/packs/ens.md
 msgid "Trust service providers have annex 1 of the guide, which lets them sign with RSA of 1900 to 3000 bits until 31 December 2026: `modulus-3072` refuses those pairs."
-msgstr ""
+msgstr "Для поставщиков услуг доверия есть приложение 1 руководства, которое позволяет им подписывать с RSA от 1900 до 3000 бит до 31 декабря 2026: `modulus-3072` такие пары отклоняет."
 
 #: docs/agility/packs/ens.md
 msgid "**The category of the system**, and with it whether Legacy is refused from 2028."
-msgstr ""
+msgstr "**Категорию системы**, а с ней — отклоняется ли унаследованное с 2028."
 
 #: docs/agility/packs/ens.md
 msgid "**Whether to refuse what is only advised against** (Legacy) before you must."
-msgstr ""
+msgstr "**Отклонять ли то, чего лишь не советуют** (унаследованное), раньше, чем это станет обязательным."
 
 #: docs/agility/packs/ens.md
 msgid "The life of the keys, with their generation and archive apart from operation (op.exp.10.1 to 10.3); products of the CPSTIC catalogue (op.pl.5); VPN and TLS (mp.com); media and backups (mp.si); certificates and time stamps (mp.info.3, mp.info.4); the age of keys not made by a recipe; people and procedures."
-msgstr ""
+msgstr "Жизненный цикл ключей, с их созданием и архивом отдельно от эксплуатации (op.exp.10.1 — 10.3); продукты из каталога CPSTIC (op.pl.5); VPN и TLS (mp.com); носители и резервные копии (mp.si); сертификаты и метки времени (mp.info.3, mp.info.4); возраст ключей, созданных не по рецепту; людей и процедуры."
 
 #: docs/agility/central-server.md
 msgid "The central server of policies"
-msgstr ""
+msgstr "Центральный сервер политик"
 
 #: docs/agility/central-server.md
 msgid "A small server that holds the policies of many programs and pushes each new version to them as soon as it is written, over standard KMIP ([decision 0036](1), point 5, as [decision 0037](2) amends it). Each program is given the policies its line of [`clients.yaml`](3) says, by the Common Name of its certificate, and applies them all. Each program answers whether it put each version in force, and the server keeps the answer. It is optional: a program can read its policies from a folder, or from its KMS, without it ([the store](4))."
-msgstr ""
+msgstr "Небольшой сервер, который хранит политики многих программ и рассылает им каждую новую версию, как только она записана, по стандартному KMIP ([решение 0036](1), пункт 5, с поправками из [решения 0037](2)). Каждая программа получает политики, указанные в её строке [`clients.yaml`](3), по Common Name её сертификата, и применяет их все. Каждая программа отвечает, ввела ли она каждую версию в действие, и сервер хранит ответ. Он необязателен: и без него программа может читать политики из папки или из своего KMS ([хранилище](4))."
 
 #: docs/agility/central-server.md
 msgid "What happens, in KMIP"
-msgstr ""
+msgstr "Что происходит, в терминах KMIP"
 
 #: docs/agility/central-server.md
 msgid "The program's store opens a connection, with mutual TLS"
-msgstr ""
+msgstr "Хранилище программы открывает соединение, со взаимным TLS"
 
 #: docs/agility/central-server.md
 msgid "as any client"
-msgstr ""
+msgstr "как любой клиент"
 
 #: docs/agility/central-server.md
 msgid "It reads every policy the server gives it: only those its line of `clients.yaml` names"
-msgstr ""
+msgstr "Оно читает все политики, которые отдаёт ему сервер: только те, что названы в его строке `clients.yaml`"
 
 #: docs/agility/central-server.md
 msgid "*Locate* (the *Opaque Objects*), *Get Attributes* (*Name*, *Digest*), *Get*"
-msgstr ""
+msgstr "*Locate* (*Opaque Objects*), *Get Attributes* (*Name*, *Digest*), *Get*"
 
 #: docs/agility/central-server.md
 msgid "A program whose Common Name has no line is refused, and its connection closed"
-msgstr ""
+msgstr "Программе, для Common Name которой нет строки, отказано, а её соединение закрывается"
 
 #: docs/agility/central-server.md
 msgid "*Permission Denied*, with the reason"
-msgstr ""
+msgstr "*Permission Denied*, с причиной"
 
 #: docs/agility/central-server.md
 msgid "Then, on a connection of its own, it hands the server its turn"
-msgstr ""
+msgstr "Затем, по отдельному соединению, оно передаёт серверу свою очередь"
 
 #: docs/agility/central-server.md
 msgid "*Set Endpoint Role*: the roles swap, and the connection stays open"
-msgstr ""
+msgstr "*Set Endpoint Role*: роли меняются, а соединение остаётся открытым"
 
 #: docs/agility/central-server.md
 msgid "The server sends every version in force of what it gives the program, then each new one, and each policy given to it later"
-msgstr ""
+msgstr "Сервер отправляет каждую действующую версию того, что отдаёт программе, затем каждую новую и каждую политику, назначенную ей позже"
 
 #: docs/agility/central-server.md
 msgid "*Put*, the policy as an *Opaque Object* with its *Name*, *Digest* and *Last Change Date*; *Put Function* `New` the first time, `Replace` after"
-msgstr ""
+msgstr "*Put*, политика в виде *Opaque Object* с её *Name*, *Digest* и *Last Change Date*; *Put Function* — `New` в первый раз, `Replace` потом"
 
 #: docs/agility/central-server.md
 msgid "A policy no longer given to the program"
-msgstr ""
+msgstr "Политика, которая программе больше не отдаётся"
 
 #: docs/agility/central-server.md
 msgid "*Notify*, with the version last sent and a new *Last Change Date*: the program reads its set again, and stops applying it"
-msgstr ""
+msgstr "*Notify*, с последней отправленной версией и новой *Last Change Date*: программа заново читает свой набор и перестаёт её применять"
 
 #: docs/agility/central-server.md
 msgid "The store answers"
-msgstr ""
+msgstr "Хранилище отвечает"
 
 #: docs/agility/central-server.md
 msgid "success: in force (or already was); a failure with its reason and message: refused, and why"
