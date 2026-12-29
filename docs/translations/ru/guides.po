@@ -5851,1083 +5851,1083 @@ msgstr "Число вызовов и ошибок — это счётчик ги
 
 #: docs/telemetry.md
 msgid "**Spans.** Each call is a span of kind *client* named `KMIP` and the operation (`KMIP Create`), with the attributes of the measure, and the status *error* with the kind of error when it failed. It is made when the call ends, with its start time set back. The meter and the tracer are named `kmipkit`."
-msgstr ""
+msgstr "**Спаны.** Каждый вызов — это спан вида *client* с именем из `KMIP` и операции (`KMIP Create`), с атрибутами измерения и со статусом *error* и видом ошибки, если вызов завершился ошибкой. Он создаётся, когда вызов заканчивается, а время начала ставится задним числом. Meter и tracer называются `kmipkit`."
 
 #: docs/telemetry.md
 msgid "**The parent of the span is the span that was current where the call was made**, in every language, from 1.4.0 on:"
-msgstr ""
+msgstr "**Родитель спана — это спан, который был текущим там, где сделан вызов**, на всех языках, начиная с 1.4.0:"
 
 #: docs/telemetry.md
 msgid "A call of a client, of a pool of clients, a batch, and what makes calls through them (the envelope, moving keys, a signing key, a crypto-agility task): the trace function is called by the thread that makes the call, and the adapter finds the span of the program there. In Go it is the span of the `ctx` the call was given, or that of `WithContext` ([Go](1))."
-msgstr ""
+msgstr "Вызов клиента, пула клиентов, батч и то, что делает вызовы через них (конверт, перенос ключей, ключ подписи, задача криптогибкости): функцию трассировки вызывает тот же поток, который делает вызов, и адаптер находит спан программы там. В Go это спан того `ctx`, который передан вызову, или того, что задан через `WithContext` ([Go](1))."
 
 #: docs/telemetry.md
 msgid "A request of an asynchronous pool: its events are told on a thread of the library, so each binding takes the context where the request is made, keeps it with the request until its answer is delivered, and runs the trace function in it. Nothing is kept after the answer, and nothing is taken when no trace is set. In C, `kmip_otel_call` does it, which the program calls for each request ([C](1)). In Rust the trace is called in the task that made the call."
-msgstr ""
+msgstr "Запрос асинхронного пула: о его событиях сообщается в потоке библиотеки, поэтому каждый биндинг берёт контекст там, где сделан запрос, хранит его вместе с запросом, пока не будет доставлен ответ, и выполняет функцию трассировки в нём. После ответа ничего не хранится, а если трассировка не задана, ничего и не берётся. В C это делает `kmip_otel_call`, который программа вызывает для каждого запроса ([C](1)). В Rust трассировка вызывается в той задаче, которая сделала вызов."
 
 #: docs/telemetry.md
 msgid "How each language takes the context, and what a program that wraps the adapter in its own trace function does to keep it, is on its page."
-msgstr ""
+msgstr "Как каждый язык берёт контекст и что должна делать программа, которая оборачивает адаптер в собственную функцию трассировки, чтобы его не потерять, сказано на странице языка."
 
 #: docs/telemetry.md
 msgid "**Known differences from the conventions of OpenTelemetry** for the spans of an RPC client, kept because the names were released in 1.2.0:"
-msgstr ""
+msgstr "**Известные отличия от соглашений OpenTelemetry** для спанов клиента RPC; они сохранены, потому что имена выпущены в 1.2.0:"
 
 #: docs/telemetry.md
 msgid "The name of the span is `KMIP` and the operation. The conventions ask for the method alone (`Create`), which `rpc.method` has."
-msgstr ""
+msgstr "Имя спана — это `KMIP` и операция. Соглашения требуют только метод (`Create`), который есть в `rpc.method`."
 
 #: docs/telemetry.md
 msgid "The spans and the measures have no `server.address` nor `server.port`, which the conventions ask for when they are available: the events do not say which server the call went to."
-msgstr ""
+msgstr "У спанов и измерений нет `server.address` и `server.port`, которые по соглашениям указываются, если известны: события не говорят, к какому серверу был вызов."
 
 #: docs/telemetry.md
 msgid "The pool's gauges are given the name the program gives the pool, so that several pools can be told apart: give each its own, since a backend adds up those of one name. What `observePool` returns stops them, to put another pool under a name; in Rust, `stop_observing_pool` or dropping the pool does. In C and C++ it must be stopped before the pool goes. A pool is reported once: observed again, under its last name. Nothing is reported of a pool that is closed; in C, once its observation is freed. They do not keep the pool open, except in Go, which holds it until it is closed or the function `ObservePool` returned is called."
-msgstr ""
+msgstr "Датчики пула получают имя, которое пулу даёт программа, чтобы можно было различить несколько пулов: дайте каждому своё, потому что бэкенд суммирует датчики с одним именем. То, что возвращает `observePool`, их останавливает, чтобы под этим именем можно было наблюдать другой пул; в Rust это делает `stop_observing_pool` или уничтожение пула. В C и C++ их нужно остановить раньше, чем исчезнет пул. О пуле сообщается один раз: если начать наблюдать его снова, — под последним именем. О закрытом пуле не сообщается ничего; в C — после того как освобождено его наблюдение. Датчики не держат пул открытым, кроме Go, где он удерживается, пока не закрыт или пока не вызвана функция, которую вернула `ObservePool`."
 
 #: docs/telemetry.md
 msgid "The calls an envelope makes"
-msgstr ""
+msgstr "Вызовы, которые делает конверт"
 
 #: docs/telemetry.md
 msgid "[Envelope encryption](1) has no metric of its own. Sealing is one *Encrypt* and opening one *Decrypt*, counted as any call. With [data keys kept](2), a message that used one makes no call and is not counted: the calls that remain are the times there was none to use."
-msgstr ""
+msgstr "У [конвертного шифрования](1) нет собственной метрики. Запечатать — это один *Encrypt*, открыть — один *Decrypt*, и они считаются как любые вызовы. Когда [ключи данных сохраняются](2), сообщение, для которого взят такой ключ, вызова не делает и не считается: оставшиеся вызовы — это случаи, когда готового ключа не было."
 
 #: docs/telemetry.md
 msgid "What it costs"
-msgstr ""
+msgstr "Чего это стоит"
 
 #: docs/telemetry.md
 msgid "**Without a trace**: nothing that can be measured. A call reads the clock once more; no event is made."
-msgstr ""
+msgstr "**Без трассировки**: ничего, что можно измерить. Вызов лишний раз смотрит на часы; событий не создаётся."
 
 #: docs/telemetry.md
 msgid "**With the adapter**: the events of the trace are made, the request and the response as text too (a few microseconds a call), and passed to the adapter (across the C ABI, in the bindings). A histogram measure and a span are cheap next to a round trip to the server; with no OpenTelemetry provider installed they are thrown away."
-msgstr ""
+msgstr "**С адаптером**: события трассировки создаются, запрос и ответ — ещё и в виде текста (несколько микросекунд на вызов), и передаются адаптеру (в биндингах — через C ABI). Измерение гистограммы и спан дёшевы по сравнению с обменом с сервером; если провайдер OpenTelemetry не установлен, они отбрасываются."
 
 #: docs/post-quantum.md
 msgid "Post-quantum keys: ML-DSA and ML-KEM"
-msgstr ""
+msgstr "Постквантовые ключи: ML-DSA и ML-KEM"
 
 #: docs/post-quantum.md
 msgid "Two kinds of keys that a quantum computer is not known to break, made and used in the server:"
-msgstr ""
+msgstr "Два вида ключей, о взломе которых квантовым компьютером ничего не известно, создаются и используются на сервере:"
 
 #: docs/post-quantum.md
 msgid "**ML-DSA** (FIPS 204) signs and verifies, as RSA and ECDSA do."
-msgstr ""
+msgstr "**ML-DSA** (FIPS 204) подписывает и проверяет, как RSA и ECDSA."
 
 #: docs/post-quantum.md
 msgid "**ML-KEM** (FIPS 203) gives two parties the same secret. The sender uses the receiver's public key and gets a secret and some bytes to send; the receiver gets the same secret from those bytes with the private key."
-msgstr ""
+msgstr "**ML-KEM** (FIPS 203) даёт двум сторонам один и тот же секрет. Отправитель берёт открытый ключ получателя и получает секрет и несколько байтов для отправки; получатель из этих байтов закрытым ключом получает тот же секрет."
 
 #: docs/post-quantum.md
 msgid "The private keys and the secrets stay in the server. What a program sees is the signature and the bytes to send. The connection itself is another matter: a post-quantum key exchange in TLS is a setting of the connection (in [Rust](1), and in the page *Connecting* of each language)."
-msgstr ""
+msgstr "Закрытые ключи и секреты остаются на сервере. Программа видит только подпись и байты для отправки. Само соединение — отдельный вопрос: постквантовый обмен ключами в TLS — это настройка соединения (для [Rust](1), а для остальных языков — на странице *Connecting* каждого из них)."
 
 #: docs/post-quantum.md
 msgid "Every language does it with the ordinary operations, and has an example that does everything on this page:"
-msgstr ""
+msgstr "На каждом языке это делается обычными операциями, и для каждого есть пример, который выполняет всё, что описано на этой странице:"
 
 #: docs/post-quantum.md
 msgid "[rust/post-quantum.md](1)"
-msgstr ""
+msgstr "[rust/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[c/post-quantum.md](1)"
-msgstr ""
+msgstr "[c/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[java/post-quantum.md](1)"
-msgstr ""
+msgstr "[java/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[csharp/post-quantum.md](1)"
-msgstr ""
+msgstr "[csharp/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[cpp/post-quantum.md](1)"
-msgstr ""
+msgstr "[cpp/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[python/post-quantum.md](1)"
-msgstr ""
+msgstr "[python/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[go/post-quantum.md](1)"
-msgstr ""
+msgstr "[go/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[node/post-quantum.md](1)"
-msgstr ""
+msgstr "[node/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "All of them print this:"
-msgstr ""
+msgstr "Все они печатают вот что:"
 
 #: docs/post-quantum.md
 msgid "It needs KMIP 3.0"
-msgstr ""
+msgstr "Нужен KMIP 3.0"
 
 #: docs/post-quantum.md
 msgid "KMIP 2.0 and 2.1"
-msgstr ""
+msgstr "KMIP 2.0 и 2.1"
 
 #: docs/post-quantum.md
 msgid "The algorithms ML-DSA and ML-KEM"
-msgstr ""
+msgstr "Алгоритмы ML-DSA и ML-KEM"
 
 #: docs/post-quantum.md
 msgid "*Encapsulate* and *Decapsulate*"
-msgstr ""
+msgstr "*Encapsulate* и *Decapsulate*"
 
 #: docs/post-quantum.md
 msgid "*Create Key Pair*, *Sign*, *Signature Verify*, *Derive Key*"
-msgstr ""
+msgstr "*Create Key Pair*, *Sign*, *Signature Verify*, *Derive Key*"
 
 #: docs/post-quantum.md
 msgid "Yes, with other algorithms"
-msgstr ""
+msgstr "Да, с другими алгоритмами"
 
 #: docs/post-quantum.md
 msgid "With a server that only speaks 2.0 or 2.1, the library refuses the request and sends nothing. The error says why: `Cryptographic Algorithm ML-DSA-65 does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "Если сервер поддерживает только 2.0 или 2.1, библиотека отклоняет запрос и ничего не отправляет. Ошибка говорит почему: `Cryptographic Algorithm ML-DSA-65 does not exist in KMIP 2.1`."
 
 #: docs/post-quantum.md
 msgid "INTEROP: Cosmian KMS 5.30.0 speaks KMIP 2.1 and takes the numbers that KMIP 3.0 gives these algorithms, as an extension of its own (D22 of [its report](1)). The library lets a program send an algorithm as a bare number. That server has no *Encapsulate*. It is not KMIP 2.1, and another server may refuse it."
-msgstr ""
+msgstr "INTEROP: Cosmian KMS 5.30.0 говорит на KMIP 2.1 и принимает номера, которые KMIP 3.0 даёт этим алгоритмам, как собственное расширение (D22 в [его отчёте](1)). Библиотека позволяет программе отправить алгоритм просто числом. *Encapsulate* на этом сервере нет. Это не KMIP 2.1, и другой сервер может это отклонить."
 
 #: docs/post-quantum.md
 msgid "Making the keys"
-msgstr ""
+msgstr "Создание ключей"
 
 #: docs/post-quantum.md
 msgid "**No length.** `ML-DSA-65` and `ML-KEM-768` name a parameter set, which fixes the sizes. KMIP 3.0 asks for a *Cryptographic Length* only when the algorithm has more than one. So the request is written with its fields, and the shortcut that takes an algorithm and a length is not used. That is the only difference from an RSA pair, and why the library has no function of its own for these keys."
-msgstr ""
+msgstr "**Без длины.** `ML-DSA-65` и `ML-KEM-768` называют набор параметров, который задаёт размеры. KMIP 3.0 требует *Cryptographic Length*, только когда у алгоритма их больше одной. Поэтому запрос пишется с полями, а краткий вызов, который принимает алгоритм и длину, не используется. Это единственное отличие от пары RSA, и поэтому в библиотеке нет отдельной функции для этих ключей."
 
 #: docs/post-quantum.md
 msgid "**Usage.** ML-DSA: *Sign* on the private key, *Verify* on the public one. ML-KEM: KMIP has no usage for encapsulation; the examples give *Key Agreement* to both keys."
-msgstr ""
+msgstr "**Использование.** ML-DSA: *Sign* у закрытого ключа, *Verify* у открытого. ML-KEM: в KMIP нет значения использования для инкапсуляции; примеры дают обоим ключам *Key Agreement*."
 
 #: docs/post-quantum.md
 msgid "**Both keys start Pre-Active** and each is activated on its own."
-msgstr ""
+msgstr "**Оба ключа начинают в состоянии Pre-Active**, и каждый активируется отдельно."
 
 #: docs/post-quantum.md
 msgid "INTEROP: Utimaco ESKM 8.54.9 does not have these algorithms. Without a *Cryptographic Length*, which KMIP 3.0 does not ask for, it says that the length is missing; with one, tried on 2026-12-22, it says *Feature Not Supported* (E11 of [its report](1))."
-msgstr ""
+msgstr "INTEROP: в Utimaco ESKM 8.54.9 этих алгоритмов нет. Без *Cryptographic Length*, которого KMIP 3.0 не требует, он отвечает, что длины не хватает; с ним, как проверено 2026-12-22, — *Feature Not Supported* (E11 в [его отчёте](1))."
 
 #: docs/post-quantum.md
 msgid "Signing"
-msgstr ""
+msgstr "Подпись"
 
 #: docs/post-quantum.md
 msgid "*Sign* with the private key and *Signature Verify* with the public key, with no cryptographic parameters: the key says the algorithm. An altered document is not an error; the answer says *Invalid*. Compare the *Validity Indicator* with *Valid*, and take anything else as a refusal."
-msgstr ""
+msgstr "*Sign* закрытым ключом и *Signature Verify* открытым, без криптографических параметров: алгоритм определяет ключ. Изменённый документ — не ошибка; в ответе будет *Invalid*. Сравнивайте *Validity Indicator* с *Valid*, а всё остальное считайте отказом."
 
 #: docs/post-quantum.md
 msgid "Agreeing on a key"
-msgstr ""
+msgstr "Согласование ключа"
 
 #: docs/post-quantum.md
 msgid "The sender calls *Encapsulate* with the public key. The server keeps the secret as a *Secret Data* object and returns its identifier and the bytes to send."
-msgstr ""
+msgstr "Отправитель вызывает *Encapsulate* с открытым ключом. Сервер сохраняет секрет как объект *Secret Data* и возвращает его идентификатор и байты для отправки."
 
 #: docs/post-quantum.md
 msgid "The receiver calls *Decapsulate* with the private key and those bytes. The server keeps the same secret as another object. The two sides may use two servers."
-msgstr ""
+msgstr "Получатель вызывает *Decapsulate* с закрытым ключом и этими байтами. Сервер сохраняет тот же секрет как другой объект. Стороны могут использовать два разных сервера."
 
 #: docs/post-quantum.md
 msgid "Each side derives a key from its secret with *Derive Key*. The same method and the same *Derivation Data* give the same key."
-msgstr ""
+msgstr "Каждая сторона вырабатывает из своего секрета производный ключ с помощью *Derive Key*. Одинаковый метод и одинаковые *Derivation Data* дают один и тот же ключ."
 
 #: docs/post-quantum.md
 msgid "Give the secret the usage *Derive Key* and an *Activation Date*, in the attributes of steps 1 and 2; without the date it cannot be used until it is activated."
-msgstr ""
+msgstr "Дайте секрету использование *Derive Key* и *Activation Date* в атрибутах шагов 1 и 2; без этой даты им нельзя пользоваться, пока он не активирован."
 
 #: docs/post-quantum.md
 msgid "**Altered bytes give no error.** ML-KEM answers with another secret. The two sides find out when the key does not work, so use it with something that notices: AES-GCM, as the example does, or a MAC."
-msgstr ""
+msgstr "**Изменённые байты не дают ошибки.** ML-KEM отвечает другим секретом. Стороны узнают об этом, когда ключ не подходит, поэтому используйте его с тем, что это обнаружит: с AES-GCM, как в примере, или с MAC."
 
 #: docs/post-quantum.md
 msgid "**ML-KEM does not say who sent it.** Anyone with the public key can encapsulate. If it matters, sign the bytes, with ML-DSA for instance."
-msgstr ""
+msgstr "**ML-KEM не говорит, кто это отправил.** Инкапсулировать может любой, у кого есть открытый ключ. Если это важно, подпишите байты, например с помощью ML-DSA."
 
 #: docs/post-quantum.md
 msgid "The examples derive with HMAC (SHA-256), which the three servers of [the reports](1) take; HKDF, only Cosmian KMS 5.30.0."
-msgstr ""
+msgstr "Примеры вырабатывают ключ с HMAC (SHA-256), который принимают все три сервера из [отчётов](1); HKDF принимает только Cosmian KMS 5.30.0."
 
 #: docs/post-quantum.md
 msgid "Running the example"
-msgstr ""
+msgstr "Запуск примера"
 
 #: docs/post-quantum.md
 msgid "`KMIP_CONNECTION=per-request` opens a connection for each request, for a server that closes it after each answer."
-msgstr ""
+msgstr "`KMIP_CONNECTION=per-request` открывает соединение на каждый запрос — для сервера, который закрывает его после каждого ответа."
 
 #: docs/post-quantum.md
 msgid "Without a KMIP 3.0 server, the one of the tests does ML-DSA-65 and ML-KEM-768 with the program `openssl`, 3.5 or later: start it with `cargo run -p kmipkit-test-server -- /tmp/kmipkit-certs`, type `post-quantum`, and it answers with the port ([testing](1)). It is for tests only."
-msgstr ""
+msgstr "Если сервера KMIP 3.0 нет, ML-DSA-65 и ML-KEM-768 умеет тестовый, с помощью программы `openssl` версии 3.5 или новее: запустите его через `cargo run -p kmipkit-test-server -- /tmp/kmipkit-certs`, введите `post-quantum`, и он ответит номером порта ([тестирование](1)). Он только для тестов."
 
 #: docs/post-quantum.md
 msgid "On 2026-12-22 the examples, but that of Node.js, which came later, printed the lines above against PQCToday KMIP 0.17.0 over KMIP 3.0, with `KMIP_CONNECTION=per-request`. That server is a laboratory one."
-msgstr ""
+msgstr "2026-12-22 примеры, кроме примера для Node.js, который появился позже, напечатали строки, приведённые выше, с PQCToday KMIP 0.17.0 по KMIP 3.0, с `KMIP_CONNECTION=per-request`. Это лабораторный сервер."
 
 #: docs/jwt.md
 msgid "Signing JSON Web Tokens"
-msgstr ""
+msgstr "Подпись JSON Web Token"
 
 #: docs/jwt.md
 msgid "From 1.3.0 on. A program signs its tokens (JWT, compact JWS) with a private key that never leaves the KMS, and publishes the public keys as a JWK Set (JWKS), so that whoever receives a token can verify it."
-msgstr ""
+msgstr "Начиная с 1.3.0. Программа подписывает свои токены (JWT, компактный JWS) закрытым ключом, который никогда не покидает KMS, и публикует открытые ключи как JWK Set (JWKS), чтобы тот, кто получил токен, мог его проверить."
 
 #: docs/jwt.md
 msgid "KMIPKit does the two things a JWT library cannot do when the key is in a KMS, with one type, `JwsKey`:"
-msgstr ""
+msgstr "KMIPKit делает две вещи, которых не может библиотека JWT, когда ключ находится в KMS, и для них есть один тип, `JwsKey`:"
 
 #: docs/jwt.md
 msgid "**sign**: the signature of a token, as JWS writes it;"
-msgstr ""
+msgstr "**подпись** токена в том виде, в каком её записывает JWS;"
 
 #: docs/jwt.md
 msgid "**the public key**: as a JSON Web Key with `kid`, `alg` and `use`, and several as a JWK Set."
-msgstr ""
+msgstr "**открытый ключ**: в виде JSON Web Key с `kid`, `alg` и `use`, а несколько ключей — в виде JWK Set."
 
 #: docs/jwt.md
 msgid "**It is not a JWT library.** It does not write or read tokens, and it does not check an expiry date or an audience. The library a program already has does that, and KMIPKit is its signer:"
-msgstr ""
+msgstr "**Это не библиотека JWT.** Она не пишет и не читает токены и не проверяет срок действия или получателя (audience). Это делает библиотека, которая в программе уже есть, а KMIPKit для неё подписывает:"
 
 #: docs/jwt.md
 msgid "The example, and the library in it"
-msgstr ""
+msgstr "Пример и библиотека в нём"
 
 #: docs/jwt.md
 msgid "[rust/jwt.md](1)"
-msgstr ""
+msgstr "[rust/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.rs`](1): the token by hand, verified with josekit"
-msgstr ""
+msgstr "[`jwt.rs`](1): токен собран вручную, проверяется с помощью josekit"
 
 #: docs/jwt.md
 msgid "[c/jwt.md](1)"
-msgstr ""
+msgstr "[c/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.c`](1): the token by hand"
-msgstr ""
+msgstr "[`jwt.c`](1): токен собран вручную"
 
 #: docs/jwt.md
 msgid "[java/jwt.md](1)"
-msgstr ""
+msgstr "[java/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`JwtExample.java`](1): Nimbus JOSE + JWT"
-msgstr ""
+msgstr "[`JwtExample.java`](1): Nimbus JOSE + JWT"
 
 #: docs/jwt.md
 msgid "[csharp/jwt.md](1)"
-msgstr ""
+msgstr "[csharp/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`JwtExample.cs`](1): Microsoft.IdentityModel"
-msgstr ""
+msgstr "[`JwtExample.cs`](1): Microsoft.IdentityModel"
 
 #: docs/jwt.md
 msgid "[cpp/jwt.md](1)"
-msgstr ""
+msgstr "[cpp/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.cpp`](1): the token by hand"
-msgstr ""
+msgstr "[`jwt.cpp`](1): токен собран вручную"
 
 #: docs/jwt.md
 msgid "[python/jwt.md](1)"
-msgstr ""
+msgstr "[python/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt_tokens.py`](1): PyJWT"
-msgstr ""
+msgstr "[`jwt_tokens.py`](1): PyJWT"
 
 #: docs/jwt.md
 msgid "[go/jwt.md](1)"
-msgstr ""
+msgstr "[go/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt`](1): go-jose"
-msgstr ""
+msgstr "[`jwt`](1): go-jose"
 
 #: docs/jwt.md
 msgid "[node/jwt.md](1)"
-msgstr ""
+msgstr "[node/jwt.md](1)"
 
 #: docs/jwt.md
 msgid "[`jwt.ts`](1): the token by hand, verified with `node:crypto`"
-msgstr ""
+msgstr "[`jwt.ts`](1): токен собран вручную, проверяется с помощью `node:crypto`"
 
 #: docs/jwt.md
 msgid "[java/spring-boot.md](1)"
-msgstr ""
+msgstr "[java/spring-boot.md](1)"
 
 #: docs/jwt.md
 msgid "[`TokensExample.java`](1): Nimbus, and the address of the JWKS"
-msgstr ""
+msgstr "[`TokensExample.java`](1): Nimbus и адрес JWKS"
 
 #: docs/jwt.md
 msgid "[csharp/aspnetcore.md](1)"
-msgstr ""
+msgstr "[csharp/aspnetcore.md](1)"
 
 #: docs/jwt.md
 msgid "[`Tokens`](1): Microsoft.IdentityModel, and the address of the JWKS"
-msgstr ""
+msgstr "[`Tokens`](1): Microsoft.IdentityModel и адрес JWKS"
 
 #: docs/jwt.md
 msgid "The signer is some twenty lines in each example, to copy. The examples in Rust, Java, C#, Python, Go and Node.js print this; those in C and C++ print the sets and the tokens, for another library to verify:"
-msgstr ""
+msgstr "Подписывающий класс в каждом примере — это строк двадцать, которые можно скопировать. Примеры на Rust, Java, C#, Python, Go и Node.js печатают то, что ниже; примеры на C и C++ печатают наборы и токены, чтобы их проверила другая библиотека:"
 
 #: docs/jwt.md
 msgid "Why it is made so: [decision 0058](1)."
-msgstr ""
+msgstr "Почему это сделано так: [решение 0058](1)."
 
 #: docs/jwt.md
 msgid "Which algorithm"
-msgstr ""
+msgstr "Какой алгоритм"
 
 #: docs/jwt.md
 msgid "**The key says it, never a token.** The names are those of JOSE:"
-msgstr ""
+msgstr "**Его определяет ключ и никогда — токен.** Имена — из JOSE:"
 
 #: docs/jwt.md
 msgid "Defined in"
-msgstr ""
+msgstr "Где определён"
 
 #: docs/jwt.md
 msgid "EC P-256, P-384, P-521"
-msgstr ""
+msgstr "EC P-256, P-384, P-521"
 
 #: docs/jwt.md
 msgid "RFC 7518"
-msgstr ""
+msgstr "RFC 7518"
 
 #: docs/jwt.md
 msgid "`RS256`; `RS384`, `RS512`, `PS256`, `PS384`, `PS512` if the program asks"
-msgstr ""
+msgstr "`RS256`; `RS384`, `RS512`, `PS256`, `PS384`, `PS512`, если программа их запросит"
 
 #: docs/jwt.md
 msgid "Ed25519, Ed448"
-msgstr ""
+msgstr "Ed25519, Ed448"
 
 #: docs/jwt.md
 msgid "`EdDSA`; `Ed25519`, `Ed448` if the program asks"
-msgstr ""
+msgstr "`EdDSA`; `Ed25519`, `Ed448`, если программа их запросит"
 
 #: docs/jwt.md
 msgid "RFC 8037, RFC 9864"
-msgstr ""
+msgstr "RFC 8037, RFC 9864"
 
 #: docs/jwt.md
 msgid "ML-DSA-44, ML-DSA-65, ML-DSA-87"
-msgstr ""
+msgstr "ML-DSA-44, ML-DSA-65, ML-DSA-87"
 
 #: docs/jwt.md
 msgid "The same name"
-msgstr ""
+msgstr "То же имя"
 
 #: docs/jwt.md
 msgid "RFC 9964"
-msgstr ""
+msgstr "RFC 9964"
 
 #: docs/jwt.md
 msgid "RSA and the Edwards curves have more than one name, and the program chooses in its settings, when it reads the key. **If you have no reason for another, use P-256 (`ES256`)**: every library verifies it and its signatures are small. RFC 9864 replaces `EdDSA` by the name of the curve, but a library written before it knows only the old name, so that is what an unset name means."
-msgstr ""
+msgstr "У RSA и кривых Эдвардса имён больше одного, и программа выбирает его в настройках, когда читает ключ. **Если у вас нет причин для другого, берите P-256 (`ES256`)**: его проверяет любая библиотека, и подписи у него короткие. RFC 9864 заменяет `EdDSA` именем кривой, но библиотека, написанная раньше, знает только старое имя, поэтому незаданное имя означает именно его."
 
 #: docs/jwt.md
 msgid "**An RSA key of less than 2048 bits is refused**, as RFC 7518 says."
-msgstr ""
+msgstr "**Ключ RSA короче 2048 бит отклоняется**, как требует RFC 7518."
 
 #: docs/jwt.md
 msgid "Any other key is refused too, such as secp256k1, which has a name in JOSE but is not meant for this."
-msgstr ""
+msgstr "Любой другой ключ тоже отклоняется, например secp256k1, у которого есть имя в JOSE, но который для этого не предназначен."
 
 #: docs/jwt.md
 msgid "**Use an RSA key with one algorithm.** The `kid` is of the key, so a set with the same key under two algorithms has two entries with one `kid`."
-msgstr ""
+msgstr "**Используйте ключ RSA с одним алгоритмом.** `kid` принадлежит ключу, поэтому в наборе, где один ключ указан с двумя алгоритмами, будут две записи с одним `kid`."
 
 #: docs/jwt.md
 msgid "ML-DSA needs a [KMIP 3.0 server](1), OpenSSL 3.5 or later in the program (to verify each signature), and a receiver that knows RFC 9964, of 2026: see that its library does. A token of ML-DSA-65 has 4,412 characters of signature."
-msgstr ""
+msgstr "Для ML-DSA нужны [сервер KMIP 3.0](1), OpenSSL 3.5 или новее в программе (чтобы проверить каждую подпись) и получатель, который знает RFC 9964, вышедший в 2026 году: убедитесь, что его библиотека это умеет. У токена с ML-DSA-65 подпись занимает 4,412 символов."
 
 #: docs/jwt.md
 msgid "**`HS256` is not here.** It is a MAC: who verifies a token has the key that signs it, so there is nothing to publish, and the key would have to leave the KMS or the KMS be asked for each verification. A set is made only of `JwsKey`, which only a public key gives: **a symmetric or a private key cannot get into it**."
-msgstr ""
+msgstr "**`HS256` здесь нет.** Это MAC: у того, кто проверяет токен, есть ключ, которым он подписан, поэтому публиковать нечего, а ключу пришлось бы покидать KMS либо пришлось бы обращаться к KMS при каждой проверке. Набор состоит только из `JwsKey`, а его можно получить только из открытого ключа: **симметричный или закрытый ключ попасть в набор не может**."
 
 #: docs/jwt.md
 msgid "It is the thumbprint of the public key (RFC 7638, SHA-256): 43 characters that anybody can compute from the key itself, always the same. It is not the *Unique Identifier*, because a JWKS is public and that would tell strangers how the KMS names its objects."
-msgstr ""
+msgstr "Это отпечаток открытого ключа (RFC 7638, SHA-256): 43 символа, которые любой может вычислить по самому ключу, всегда одни и те же. Это не *Unique Identifier*, потому что JWKS публичен, и посторонние узнали бы из него, как KMS называет свои объекты."
 
 #: docs/jwt.md
 msgid "Publishing the JWKS"
-msgstr ""
+msgstr "Публикация JWKS"
 
 #: docs/jwt.md
 msgid "The program answers `{\"keys\":[...]}` at an address its receivers know, `/.well-known/jwks.json` by custom, over HTTPS, as `application/jwk-set+json` (RFC 7517). The text is made once, when the program starts: publishing asks nothing of the KMS."
-msgstr ""
+msgstr "Программа отвечает `{\"keys\":[...]}` по адресу, который знают получатели, обычно `/.well-known/jwks.json`, через HTTPS, как `application/jwk-set+json` (RFC 7517). Текст создаётся один раз, при запуске программы: публикация не требует обращений к KMS."
 
 #: docs/jwt.md
 msgid "**Who can change what that address answers can sign tokens.** The set has no secret, but protect it as you would the key."
-msgstr ""
+msgstr "**Тот, кто может изменить ответ по этому адресу, может подписывать токены.** Секретов в наборе нет, но защищайте его так же, как ключ."
 
 #: docs/jwt.md
 msgid "**Give it a `Cache-Control: public, max-age=...`** of minutes, not of days: 10 minutes is a good start. It is a balance:"
-msgstr ""
+msgstr "**Задайте ему `Cache-Control: public, max-age=...`** в минутах, а не в днях: 10 минут — хорошее начало. Это вопрос равновесия:"
 
 #: docs/jwt.md
 msgid "longer, and a new key takes longer to be in use;"
-msgstr ""
+msgstr "если больше, новый ключ дольше вводится в работу;"
 
 #: docs/jwt.md
 msgid "shorter, and a receiver notices sooner that the address is down, and asks more."
-msgstr ""
+msgstr "если меньше, получатель раньше замечает, что адрес недоступен, и чаще обращается."
 
 #: docs/jwt.md
 msgid "`max-age` is only what you ask. A receiver may keep the set longer: a library may read it again on a calendar of its own, or only when it sees a `kid` it does not know. Find out what yours do, and **count a day if you cannot**."
-msgstr ""
+msgstr "`max-age` — это только ваша просьба. Получатель может хранить набор дольше: библиотека может перечитывать его по собственному расписанию или только когда встретит `kid`, которого не знает. Выясните, что делают ваши, а **если не можете, закладывайте сутки**."
 
 #: docs/jwt.md
 msgid "Changing the key"
-msgstr ""
+msgstr "Смена ключа"
 
 #: docs/jwt.md
 msgid "The new public key is published **before** it signs, and the old one stays **until its last token expires**. Four steps, and a wait between them:"
-msgstr ""
+msgstr "Новый открытый ключ публикуется **до того**, как им начинают подписывать, а старый остаётся, **пока не истечёт последний подписанный им токен**. Четыре шага и ожидание между ними:"
 
 #: docs/jwt.md
 msgid "Then wait"
-msgstr ""
+msgstr "Затем подождите"
 
 #: docs/jwt.md
 msgid "Make the new pair. Publish both public keys; sign with the old one."
-msgstr ""
+msgstr "Создайте новую пару. Публикуйте оба открытых ключа; подписывайте старым."
 
 #: docs/jwt.md
 msgid "What the receivers keep the set for: `max-age`, or a day if you do not know"
-msgstr ""
+msgstr "Столько, сколько получатели хранят набор: `max-age` или сутки, если вы этого не знаете"
 
 #: docs/jwt.md
 msgid "Sign with the new key. Publish both."
-msgstr ""
+msgstr "Подписывайте новым ключом. Публикуйте оба."
 
 #: docs/jwt.md
 msgid "The life of a token, and five minutes for the clocks"
-msgstr ""
+msgstr "Срок жизни токена и пять минут на расхождение часов"
 
 #: docs/jwt.md
 msgid "Publish only the new key."
-msgstr ""
+msgstr "Публикуйте только новый ключ."
 
 #: docs/jwt.md
 msgid "*Revoke* and *Destroy* the old pair."
-msgstr ""
+msgstr "Выполните *Revoke* и *Destroy* для старой пары."
 
 #: docs/jwt.md
 msgid "Skipping the first wait has tokens refused for some minutes: a receiver does not have the key yet. Skipping the second refuses those still in use."
-msgstr ""
+msgstr "Если пропустить первое ожидание, токены несколько минут будут отклоняться: у получателя ещё нет ключа. Если пропустить второе, будут отклоняться те, которыми ещё пользуются."
 
 #: docs/jwt.md
 msgid "With several copies of the program, each step ends when all of them have done it: one that signs with the new key while another still publishes only the old one is the first mistake again. In the settings, it is two values that change one at a time: the private key that signs, and the list of public keys that are published. A `JwsKey` does not change and has nothing to close, so a program that reads its settings again makes new ones, and the calls in progress end with the old."
-msgstr ""
+msgstr "Когда у программы несколько экземпляров, каждый шаг заканчивается, когда его выполнили все: если один подписывает новым ключом, а другой ещё публикует только старый, это снова первая ошибка. В настройках это два значения, которые меняются по одному: закрытый ключ, которым подписывают, и список открытых ключей, которые публикуются. `JwsKey` не меняется, и закрывать в нём нечего, поэтому программа, которая перечитывает настройки, создаёт новые, а выполняющиеся вызовы заканчиваются со старым."
 
 #: docs/jwt.md
 msgid "**If a key was stolen or misused**, there is no wait: publish without it and revoke it at once. Its tokens stop being good when each receiver reads the set again, which is one more reason for a short `max-age`."
-msgstr ""
+msgstr "**Если ключ украли или им злоупотребили**, ждать нельзя: сразу публикуйте набор без него и отзовите его. Его токены перестанут приниматься, когда каждый получатель перечитает набор, и это ещё один довод в пользу небольшого `max-age`."
 
 #: docs/jwt.md
 msgid "With the rotation of crypto-agility"
-msgstr ""
+msgstr "Вместе с ротацией криптогибкости"
 
 #: docs/jwt.md
 msgid "[Rotation by name](1) is made for keys that encrypt: the name moves to the new key **at once**, and here the new key must be published first. So:"
-msgstr ""
+msgstr "[Ротация по имени](1) сделана для ключей шифрования: имя переходит к новому ключу **сразу**, а здесь новый ключ сначала нужно опубликовать. Поэтому:"
 
 #: docs/jwt.md
 msgid "have the program use **identifiers**, not a name, for the key that signs;"
-msgstr ""
+msgstr "пусть программа использует для ключа подписи **идентификаторы**, а не имя;"
 
 #: docs/jwt.md
 msgid "make the new pair with the recipe (*create key* of the package), as in step 1, and change the identifier in step 2. The policy still says which algorithm and which length, and `rotate_every` still says when it is due;"
-msgstr ""
+msgstr "создайте новую пару по рецепту (*create key* пакета), как в шаге 1, а идентификатор смените в шаге 2. Политика по-прежнему говорит, какой алгоритм и какая длина, а `rotate_every` — когда пора;"
 
 #: docs/jwt.md
 msgid "do not count on `rotate` with an *Offset* for the wait. The new key is not *Active* until it passes, which is right for this, but the name has moved already, and a server may stop the old key at once, as Cosmian KMS 5.30.0 does ([interop](1))."
-msgstr ""
+msgstr "не рассчитывайте получить это ожидание с помощью `rotate` с *Offset*. Новый ключ не станет *Active*, пока оно не пройдёт, и здесь это правильно, но имя уже перешло, а сервер может сразу остановить старый ключ, как делает Cosmian KMS 5.30.0 ([interop](1))."
 
 #: docs/jwt.md
 msgid "**One *Sign* for each token**, and nothing to publish or to verify. Each is a round trip to the KMS, which can make only so many signatures each second. Reading the public key is one *Get* when the program starts."
-msgstr ""
+msgstr "**Один *Sign* на каждый токен**, а публикация и проверка не стоят ничего. Каждый — это обмен с KMS, а тот может делать лишь ограниченное число подписей в секунду. Чтение открытого ключа — это один *Get* при запуске программы."
 
 #: docs/jwt.md
 msgid "That is fine for a sign-in, and often not for a token for each request between services. Then, in this order:"
-msgstr ""
+msgstr "Для входа пользователя этого достаточно, а для токена на каждый запрос между сервисами — часто нет. Тогда, в таком порядке:"
 
 #: docs/jwt.md
 msgid "**Use a token more than once.** A token for a service is good until it expires: keep it and ask for another shortly before. It is what most need."
-msgstr ""
+msgstr "**Используйте токен больше одного раза.** Токен для сервиса годится, пока не истёк: храните его и запрашивайте новый незадолго до этого. Большинству нужно именно это."
 
 #: docs/jwt.md
 msgid "**Make it last longer**, minutes and not seconds, knowing that a stolen one lasts as long."
-msgstr ""
+msgstr "**Сделайте срок его жизни длиннее** — минуты, а не секунды, — помня, что украденный проживёт столько же."
 
 #: docs/jwt.md
 msgid "**A key of the program's own**, made in memory, that lives hours, whose public half goes into the JWKS as in any change of key. It costs no call, and it **gives up what this page is for**: that key is in the memory of the program, and whoever takes it signs until it is removed from the set. KMIPKit does not do it."
-msgstr ""
+msgstr "**Собственный ключ программы**, созданный в памяти, который живёт несколько часов и открытая половина которого попадает в JWKS, как при любой смене ключа. Он не стоит ни одного вызова, но **отказывается от того, ради чего написана эта страница**: такой ключ находится в памяти программы, и тот, кто его заберёт, сможет подписывать, пока ключ не уберут из набора. KMIPKit этого не делает."
 
 #: docs/jwt.md
 msgid "If the KMS cannot be reached, no token is signed. Those already given go on being verified."
-msgstr ""
+msgstr "Если KMS недоступен, токены не подписываются. Уже выданные по-прежнему проверяются."
 
 #: docs/jwt.md
 msgid "What the KMS is asked, and what is checked"
-msgstr ""
+msgstr "О чём спрашивают KMS и что проверяется"
 
 #: docs/jwt.md
 msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the identifier as the server gave it, which every language takes from 1.5.0 on."
-msgstr ""
+msgstr "Сервер KMIP 3.0 может называть свои ключи с помощью *Reference* и ничего другого обратно не принимать: указывайте идентификатор таким, каким его дал сервер; начиная с 1.5.0 его принимают все языки."
 
 #: docs/jwt.md
 msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
-msgstr ""
+msgstr "**KMS получает весь подписываемый текст**, а не его хеш, и хеширует сам. В KMIP есть *Digested Data*, но из трёх серверов в [отчётах](1) один хеширует хеш ещё раз (E5 у Utimaco ESKM), а у другого (PQCToday) получается подпись тоже не самого сообщения. Поэтому KMS видит утверждения (claims) каждого токена."
 
 #: docs/jwt.md
 msgid "**ECDSA is given as JWS wants it**: R and S, each of the size of the curve. A server may answer in DER, with integers that are shorter or longer, or with R and S already: both are taken."
-msgstr ""
+msgstr "**ECDSA выдаётся так, как хочет JWS**: R и S, каждое размером с кривую. Сервер может ответить в DER, где целые числа короче или длиннее, или сразу парой R и S: принимается и то и другое."
 
 #: docs/jwt.md
 msgid "**Each signature is verified in the program before it is given**, with the public key it has already read. It costs no call. What fails: a private key that is not of that public key (a mistake in the settings), or a server that hashed twice or used another salt. The program gets an error, and not a token that everybody else refuses. If OpenSSL cannot check it here, the error says so (`Configuration`), and there is no token either."
-msgstr ""
+msgstr "**Каждая подпись проверяется в программе, прежде чем её выдать**, с уже прочитанным открытым ключом. Это не стоит ни одного вызова. Что не проходит: закрытый ключ не от этого открытого (ошибка в настройках) или сервер, который хешировал дважды либо взял другую соль. Программа получает ошибку, а не токен, который отклонят все остальные. Если OpenSSL не может проверить подпись здесь, ошибка так и говорит (`Configuration`), и токена тоже нет."
 
 #: docs/jwt.md
 msgid "INTEROP: servers disagree on how the algorithm of a *Sign* is said. For RSA PKCS#1 v1.5 and ECDSA the request has both the *Digital Signature Algorithm* (the only one Cosmian KMS 5.30.0 takes for some) and the *Cryptographic Algorithm*, *Hashing Algorithm* and *Padding Method* (what PQCToday 0.17.0 reads); they say the same thing. PSS has the second form only, with its salt and its mask, since Utimaco ESKM 8.54.9 refuses the first. EdDSA and ML-DSA have none. Every algorithm of the table above but Ed448 and ML-DSA was tried on Cosmian KMS 5.30.0 on 2026-12-23, RSA with keys of 2048, 3072 and 4096 bits, and so was it on Utimaco ESKM 8.54.9, but for EdDSA. **On PQCToday these requests have not been measured**: they come from its report. The four rows `JWS:` of [the verifications](1) measure them on yours."
-msgstr ""
+msgstr "INTEROP: серверы расходятся в том, как указывать алгоритм *Sign*. Для RSA PKCS#1 v1.5 и ECDSA в запросе есть и *Digital Signature Algorithm* (единственное, что Cosmian KMS 5.30.0 принимает для некоторых), и *Cryptographic Algorithm*, *Hashing Algorithm* и *Padding Method* (то, что читает PQCToday 0.17.0); они говорят одно и то же. Для PSS есть только вторая форма, с солью и маской, потому что Utimaco ESKM 8.54.9 отклоняет первую. Для EdDSA и ML-DSA нет ни одной. Все алгоритмы из таблицы выше, кроме Ed448 и ML-DSA, проверены на Cosmian KMS 5.30.0 2026-12-23, RSA — с ключами 2048, 3072 и 4096 бит; на Utimaco ESKM 8.54.9 — тоже, кроме EdDSA. **На PQCToday эти запросы не измерялись**: они взяты из его отчёта. Для вашего сервера их измеряют четыре строки `JWS:` из [верификаций](1)."
 
 #: docs/jwt.md
 msgid "What those servers can sign with: Cosmian KMS, every key of the table above; Utimaco ESKM, RS256, RS384 and RS512, and ES256, ES384 and ES512 with an EC key that was registered, since it makes no EC pair. Not PS256, PS384 nor PS512: it signs with a salt of another size than RFC 7518 fixes ([E29](1)), and the library says that the signature is not one of the key. By its report, PQCToday, RSA and ML-DSA, and neither EC nor EdDSA."
-msgstr ""
+msgstr "Чем могут подписывать эти серверы: Cosmian KMS — любым ключом из таблицы выше; Utimaco ESKM — RS256, RS384 и RS512, а также ES256, ES384 и ES512 с зарегистрированным ключом EC, потому что пар EC он не создаёт. Но не PS256, PS384 или PS512: он подписывает с солью не того размера, который задаёт RFC 7518 ([E29](1)), и библиотека говорит, что подпись сделана не этим ключом. PQCToday, согласно его отчёту, — RSA и ML-DSA, но не EC и не EdDSA."
 
 #: docs/jwt.md
 msgid "Not a public key, one JOSE has no algorithm for, not of the algorithm asked for, or an RSA key that is too short"
-msgstr ""
+msgstr "Это не открытый ключ, у JOSE нет для него алгоритма, он не для запрошенного алгоритма или это слишком короткий ключ RSA"
 
 #: docs/jwt.md
 msgid "The signature is not of the public key"
-msgstr ""
+msgstr "Подпись сделана не этим ключом"
 
 #: docs/jwt.md
 msgid "The KMS refused (the key is not *Active*, or may not sign), or cannot be reached"
-msgstr ""
+msgstr "KMS отказал (ключ не *Active* или ему нельзя подписывать) или недоступен"
 
 #: docs/jwt.md
 msgid "Its own, as for [any call](1)"
-msgstr ""
+msgstr "Её собственный, как у [любого вызова](1)"
 
 #: docs/jwt.md
 msgid "What there is not"
-msgstr ""
+msgstr "Чего здесь нет"
 
 #: docs/jwt.md
 msgid "Encrypted tokens (JWE), and verifying a token: the JWT libraries verify with the JWKS alone."
-msgstr ""
+msgstr "Зашифрованных токенов (JWE) и проверки токена: библиотеки JWT проверяют его, имея только JWKS."
 
 #: docs/jwt.md
 msgid "Certificates in the set (`x5c`)."
-msgstr ""
+msgstr "Сертификатов в наборе (`x5c`)."
 
 #: docs/jwt.md
 msgid "An asynchronous version, but in Node.js, where every call gives a promise. Signing is on the synchronous client of each other language, as the [envelope](1) is: run it where the program runs its other blocking calls."
-msgstr ""
+msgstr "Асинхронной версии, кроме Node.js, где каждый вызов возвращает promise. В остальных языках подпись есть у синхронного клиента, как и [конверт](1): выполняйте её там же, где программа выполняет другие блокирующие вызовы."
 
 #: docs/platform-keys.md
 msgid "A key of the KMS as a private key of the platform"
-msgstr ""
+msgstr "Ключ KMS как закрытый ключ платформы"
 
 #: docs/platform-keys.md
 msgid "From 1.3.0 on. Most languages have an interface for private keys, and its TLS stack and its certificate library sign through it. KMIPKit gives a key of that interface whose private half stays in the KMS: the library that uses it does not know that KMIP is there, and **each signature is one *Sign***."
-msgstr ""
+msgstr "Начиная с 1.3.0. В большинстве языков есть интерфейс для закрытых ключей, и через него подписывают стек TLS и библиотека сертификатов. KMIPKit даёт ключ с этим интерфейсом, закрытая половина которого остаётся в KMS: библиотека, которая его использует, не знает, что за ним стоит KMIP, и **каждая подпись — это один *Sign***."
 
 #: docs/platform-keys.md
 msgid "What you get"
-msgstr ""
+msgstr "Что вы получаете"
 
 #: docs/platform-keys.md
 msgid "TLS with it"
-msgstr ""
+msgstr "TLS с ним"
 
 #: docs/platform-keys.md
 msgid "`SigningKey`, and an example with the traits of rustls to copy"
-msgstr ""
+msgstr "`SigningKey` и пример с трейтами rustls, который можно скопировать"
 
 #: docs/platform-keys.md
 msgid "Yes: rustls"
-msgstr ""
+msgstr "Да: rustls"
 
 #: docs/platform-keys.md
 msgid "`kmip_signing_key`, for the libraries that sign with a callback"
-msgstr ""
+msgstr "`kmip_signing_key` для библиотек, которые подписывают через колбэк"
 
 #: docs/platform-keys.md
 msgid "Yes: BoringSSL, AWS-LC, and others that sign through a callback; OpenSSL on Linux, with [PKCS#11](1)"
-msgstr ""
+msgstr "Да: BoringSSL, AWS-LC и другие, которые подписывают через колбэк; OpenSSL в Linux — с [PKCS#11](1)"
 
 #: docs/platform-keys.md
 msgid "A `PrivateKey`, a JCA provider and a `KeyManager`"
-msgstr ""
+msgstr "`PrivateKey`, провайдер JCA и `KeyManager`"
 
 #: docs/platform-keys.md
 msgid "Yes: `SSLContext`"
-msgstr ""
+msgstr "Да: `SSLContext`"
 
 #: docs/platform-keys.md
 msgid "`KmipRsa` and `KmipECDsa`, which are an `RSA` and an `ECDsa`; and `KmipEd25519`, a type of its own: .NET has no class for such a key"
-msgstr ""
+msgstr "`KmipRsa` и `KmipECDsa`, то есть `RSA` и `ECDsa`; и `KmipEd25519`, отдельный тип: в .NET нет класса для такого ключа"
 
 #: docs/platform-keys.md
 msgid "Yes: the TLS of Bouncy Castle. `SslStream` does not take these classes; on Linux it signs with [PKCS#11](1)"
-msgstr ""
+msgstr "Да: TLS из Bouncy Castle. `SslStream` эти классы не принимает; в Linux он подписывает с [PKCS#11](1)"
 
 #: docs/platform-keys.md
 msgid "`KmipKey`, as in C"
-msgstr ""
+msgstr "`KmipKey`, как в C"
 
 #: docs/platform-keys.md
 msgid "As in C"
-msgstr ""
+msgstr "Как в C"
 
 #: docs/platform-keys.md
 msgid "The private keys of `cryptography`, with `kmipkit[cryptography]`"
-msgstr ""
+msgstr "Закрытые ключи `cryptography`, с `kmipkit[cryptography]`"
 
 #: docs/platform-keys.md
 msgid "On Linux, with [PKCS#11](1): `ssl` does not take these objects"
-msgstr ""
+msgstr "В Linux — с [PKCS#11](1): `ssl` эти объекты не принимает"
 
 #: docs/platform-keys.md
 msgid "A `crypto.Signer` and `crypto.MessageSigner`, and of RSA a `crypto.Decrypter`"
-msgstr ""
+msgstr "`crypto.Signer` и `crypto.MessageSigner`, а для RSA ещё и `crypto.Decrypter`"
 
 #: docs/platform-keys.md
 msgid "Yes: `crypto/tls`"
-msgstr ""
+msgstr "Да: `crypto/tls`"
 
 #: docs/platform-keys.md
 msgid "`KmipKey`, a type of its own with a function that signs: Node.js has no interface for such a key"
-msgstr ""
+msgstr "`KmipKey`, отдельный тип с функцией подписи: в Node.js нет интерфейса для такого ключа"
 
 #: docs/platform-keys.md
 msgid "On Linux, with [PKCS#11](1): `node:tls` does not take it"
-msgstr ""
+msgstr "В Linux — с [PKCS#11](1): `node:tls` его не принимает"
 
 #: docs/platform-keys.md
 msgid "In all of them certificates, certificate requests and revocation lists can be signed, if there is a library that makes them. The examples of Rust, C, C++, C#, Java and Go called `tls_key` (`TlsKeyExample` in C# and Java) are a TLS server, and print this:"
-msgstr ""
+msgstr "Во всех можно подписывать сертификаты, запросы на сертификат и списки отозванных, если есть библиотека, которая их создаёт. Примеры с именем `tls_key` на Rust, C, C++, C#, Java и Go (в C# и Java — `TlsKeyExample`) — это сервер TLS, и печатают они вот что:"
 
 #: docs/platform-keys.md
 msgid "For JSON Web Tokens there is [another type](1), which also writes the public key as a JWK. Why it is made so: [decision 0060](2)."
-msgstr ""
+msgstr "Для JSON Web Token есть [другой тип](1), который ещё и записывает открытый ключ как JWK. Почему это сделано так: [решение 0060](2)."
 
 #: docs/platform-keys.md
 msgid "What it signs with"
-msgstr ""
+msgstr "Чем он подписывает"
 
 #: docs/platform-keys.md
 msgid "The same in every language:"
-msgstr ""
+msgstr "Одно и то же на всех языках:"
 
 #: docs/platform-keys.md
 msgid "Hash"
-msgstr ""
+msgstr "Хеш"
 
 #: docs/platform-keys.md
 msgid "Signature"
-msgstr ""
+msgstr "Подпись"
 
 #: docs/platform-keys.md
 msgid "RSA, 2048 bits or more, PKCS#1 v1.5"
-msgstr ""
+msgstr "RSA, 2048 бит или больше, PKCS#1 v1.5"
 
 #: docs/platform-keys.md
 msgid "SHA-256, SHA-384, SHA-512"
-msgstr ""
+msgstr "SHA-256, SHA-384, SHA-512"
 
 #: docs/platform-keys.md
 msgid "As RFC 8017 says"
-msgstr ""
+msgstr "Как говорит RFC 8017"
 
 #: docs/platform-keys.md
 msgid "RSA, 2048 bits or more, PSS"
-msgstr ""
+msgstr "RSA, 2048 бит или больше, PSS"
 
 #: docs/platform-keys.md
 msgid "The same, also for the mask (MGF1), and the salt as long as the hash"
-msgstr ""
+msgstr "Те же, в том числе для маски (MGF1), а соль той же длины, что и хеш"
 
 #: docs/platform-keys.md
 msgid "DER; in C#, R and S, which is what `ECDsa` has; in Java, either"
-msgstr ""
+msgstr "DER; в C# — R и S, как принято в `ECDsa`; в Java — любая из двух форм"
 
 #: docs/platform-keys.md
 msgid "Ed25519 (in C#, from 1.4.0 on)"
-msgstr ""
+msgstr "Ed25519 (в C# — начиная с 1.4.0)"
 
 #: docs/platform-keys.md
 msgid "64 bytes"
-msgstr ""
+msgstr "64 байта"
 
 #: docs/platform-keys.md
 msgid "That is what TLS 1.2 and 1.3 and today's certificates use. Anything else is refused before it is sent: SHA-1, another salt, secp256k1, Ed448, ML-DSA. For those, use *Sign* itself, which has all that KMIP has."
-msgstr ""
+msgstr "Именно это используют TLS 1.2 и 1.3 и нынешние сертификаты. Всё остальное отклоняется до отправки: SHA-1, другая соль, secp256k1, Ed448, ML-DSA. Для них используйте сам *Sign*, где есть всё, что есть в KMIP."
 
 #: docs/platform-keys.md
 msgid "Who hashes"
-msgstr ""
+msgstr "Кто хеширует"
 
 #: docs/platform-keys.md
 msgid "**The KMS, whenever the library gives the message**: TLS in every language above (in Go, from Go 1.26 on), and the certificates of Java, C#, Python and Go (from Go 1.25 on). A message of more than 1 MiB is hashed in the program: a server may limit the size of a request."
-msgstr ""
+msgstr "**KMS — всегда, когда библиотека передаёт сообщение**: TLS на всех перечисленных языках (в Go — начиная с Go 1.26) и сертификаты в Java, C#, Python и Go (начиная с Go 1.25). Сообщение больше 1 MiB хешируется в программе: сервер может ограничивать размер запроса."
 
 #: docs/platform-keys.md
 msgid "**The program, when the library gives only the digest**: `SignHash` in C#, `NONEwithECDSA` and the like in Java, `Prehashed` in Python, `Sign` in Go, `digested` in Node.js. It is sent as *Digested Data*, which means \"do not hash this again\". Not every server heeds it: Utimaco ESKM 8.54.9 hashes it again ([E5](1)). So with it neither those work nor a message of more than 1 MiB. Nor does PSS, whose salt it makes of another size ([E29](2)): for TLS, whose version 1.3 signs with PSS if the key is RSA, give it an EC key, which has to be registered. Tried on 2026-12-23 in Rust, Python and Go. Cosmian KMS 5.30.0 heeds it, with RSA, P-256, P-384 and P-521 and the three hashes."
-msgstr ""
+msgstr "**Программа — когда библиотека передаёт только хеш**: `SignHash` в C#, `NONEwithECDSA` и подобные в Java, `Prehashed` в Python, `Sign` в Go, `digested` в Node.js. Он отправляется как *Digested Data*, что означает «больше не хешировать». Соблюдает это не каждый сервер: Utimaco ESKM 8.54.9 хеширует ещё раз ([E5](1)). Поэтому с ним не работает ни это, ни сообщение больше 1 MiB. Не работает и PSS, для которого он берёт соль другого размера ([E29](2)): для TLS, который в версии 1.3 с ключом RSA подписывает через PSS, дайте ему ключ EC, а такой ключ нужно зарегистрировать. Проверено 2026-12-23 на Rust, Python и Go. Cosmian KMS 5.30.0 это соблюдает — с RSA, P-256, P-384 и P-521 и тремя хешами."
 
 #: docs/platform-keys.md
 msgid "**Every signature is checked in the program with the public key before it is given.** So a digest hashed twice, a private key of another pair or another salt are an error where they happen, and never a wrong signature. It costs no call."
-msgstr ""
+msgstr "**Каждая подпись проверяется в программе открытым ключом, прежде чем её выдать.** Поэтому дважды хешированный хеш, закрытый ключ от другой пары или другая соль дают ошибку там, где это произошло, и никогда — неверную подпись. Это не стоит ни одного вызова."
 
 #: docs/platform-keys.md
 msgid "It is made of two identifiers, that of the private key and that of the public one, which is read once with one *Get*. The private key has to be *Active*, with *Sign* in its *Cryptographic Usage Mask*. Nothing asks for its material, so it can be, and should be, *Sensitive* and not *Extractable*."
-msgstr ""
+msgstr "Он создаётся из двух идентификаторов: закрытого ключа и открытого, который читается один раз одним *Get*. Закрытый ключ должен быть *Active*, и в его *Cryptographic Usage Mask* должен быть *Sign*. Его материал никто не запрашивает, поэтому он может, и ему следует, быть *Sensitive* и не *Extractable*."
 
 #: docs/platform-keys.md
 msgid "A certificate is not needed to make the key. To have one, sign a request (PKCS#10) with it and send that to your authority, or have [the KMS issue it](1)."
-msgstr ""
+msgstr "Чтобы создать такой ключ, сертификат не нужен. Чтобы его получить, подпишите этим ключом запрос (PKCS#10) и отправьте его в свой центр сертификации, или пусть [его выпустит KMS](1)."
 
 #: docs/platform-keys.md
 msgid "Threads, pools and time"
-msgstr ""
+msgstr "Потоки, пулы и время"
 
 #: docs/platform-keys.md
 msgid "In Java, C#, Python, Go and Node.js the key has a pool, and each signature takes a client of it: any number of threads, or of calls in Node.js, sign at once, and wait if every connection is in use. In Rust, C and C++ the call takes a client. The key does not change and has nothing to close (in C it is freed; in C# it is an `RSA` or an `ECDsa`, to dispose of as any other, which does not close the pool); **the pool is yours, and has to outlive it**."
-msgstr ""
+msgstr "В Java, C#, Python, Go и Node.js у ключа есть пул, и каждая подпись берёт из него клиента: сколько угодно потоков, а в Node.js — вызовов, подписывают одновременно и ждут, если заняты все соединения. В Rust, C и C++ клиента принимает сам вызов. Ключ не меняется, и закрывать в нём нечего (в C его освобождают; в C# это `RSA` или `ECDsa`, для которого вызывают Dispose, как для любого другого, и пул это не закрывает); **пул принадлежит вам и должен прожить дольше ключа**."
 
 #: docs/platform-keys.md
 msgid "A TLS server makes **one *Sign* for each full handshake**, not for each request nor for a resumed session. So:"
-msgstr ""
+msgstr "Сервер TLS делает **один *Sign* на каждое полное рукопожатие TLS**, а не на каждый запрос и не на возобновлённый сеанс. Поэтому:"
 
 #: docs/platform-keys.md
 msgid "the size of the pool is how many handshakes are signed at once: a few are enough for hundreds a second if the KMS answers in milliseconds;"
-msgstr ""
+msgstr "размер пула — это сколько рукопожатий подписывается одновременно: нескольких хватает на сотни в секунду, если KMS отвечает за миллисекунды;"
 
 #: docs/platform-keys.md
 msgid "[the timeouts](1) of the pool should be shorter than what a client of the server waits for;"
-msgstr ""
+msgstr "[тайм-ауты](1) пула должны быть короче, чем готов ждать клиент этого сервера;"
 
 #: docs/platform-keys.md
 msgid "while the KMS does not answer there are no new handshakes. The connections that are open go on."
-msgstr ""
+msgstr "пока KMS не отвечает, новых рукопожатий нет. Уже открытые соединения продолжают работать."
 
 #: docs/platform-keys.md
 msgid "A *Sign* whose answer was lost is not sent again by itself, as any operation that is not only a read. It changes nothing in the server, so a program may allow it: [the policy of retries](1), with *Sign* in it."
-msgstr ""
+msgstr "*Sign*, ответ на который потерян, сам не отправляется повторно, как любая операция, которая не только читает. На сервере он ничего не меняет, поэтому программа может это разрешить: [правила повторов](1), где указан *Sign*."
 
 #: docs/platform-keys.md
 msgid "It is synchronous, but in Node.js, where `sign` gives a promise."
-msgstr ""
+msgstr "Всё это синхронно, кроме Node.js, где `sign` возвращает promise."
 
 #: docs/platform-keys.md
 msgid "An RSA key also decrypts, **with OAEP only**, with one *Decrypt* of the KMS. The private key needs *Decrypt* in its *Cryptographic Usage Mask*, and whoever encrypts needs only the public key."
-msgstr ""
+msgstr "Ключ RSA также расшифровывает, **только с OAEP**, одним *Decrypt* в KMS. Закрытому ключу нужен *Decrypt* в *Cryptographic Usage Mask*, а тому, кто шифрует, нужен только открытый ключ."
 
 #: docs/platform-keys.md
 msgid "[`SigningKey::decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`SigningKey::decrypt`](1), начиная с 1.4.0"
 
 #: docs/platform-keys.md
 msgid "[`kmip_signing_key_decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`kmip_signing_key_decrypt`](1), начиная с 1.4.0"
 
 #: docs/platform-keys.md
 msgid "[A `Cipher`, or `KmipKey.decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`Cipher` или `KmipKey.decrypt`](1), начиная с 1.4.0"
 
 #: docs/platform-keys.md
 msgid "[`Decrypt` of `KmipRsa`](1)"
-msgstr ""
+msgstr "[`Decrypt` у `KmipRsa`](1)"
 
 #: docs/platform-keys.md
 msgid "[`KmipKey::decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`KmipKey::decrypt`](1), начиная с 1.4.0"
 
 #: docs/platform-keys.md
 msgid "[`decrypt` of the key](1)"
-msgstr ""
+msgstr "[`decrypt` у ключа](1)"
 
 #: docs/platform-keys.md
 msgid "[`KmipKey.decrypt`](1), from 1.4.0 on"
-msgstr ""
+msgstr "[`KmipKey.decrypt`](1), начиная с 1.4.0"
 
 #: docs/platform-keys.md
 msgid "The hash is SHA-1, SHA-256, SHA-384 or SHA-512, and so is that of the mask (MGF1), which can be another: in C#, whose `RSAEncryptionPadding` has one hash for both, with `DecryptOaep` of `KmipRsa` (from 1.4.0 on). Both sides have to say the same: what was encrypted with other hashes is an error of the KMS."
-msgstr ""
+msgstr "Хеш — SHA-1, SHA-256, SHA-384 или SHA-512, и такой же выбор для хеша маски (MGF1), который может быть другим: в C#, где `RSAEncryptionPadding` содержит один хеш для обоих, — через `DecryptOaep` у `KmipRsa` (начиная с 1.4.0). Обе стороны должны указать одно и то же: для зашифрованного с другими хешами KMS вернёт ошибку."
 
 #: docs/platform-keys.md
 msgid "PKCS#1 v1.5 is refused: whoever can see whether it failed can decrypt what others encrypted, one question at a time, and a KMS says whether it failed. TLS only needs it for the RSA key exchange of TLS 1.2, which you should have turned off. OAEP with a label is refused too."
-msgstr ""
+msgstr "PKCS#1 v1.5 отклоняется: тот, кто видит, завершилось ли расшифрование ошибкой, может расшифровать чужие данные, по одному вопросу за раз, а KMS об ошибке сообщает. В TLS он нужен только для обмена ключами RSA из TLS 1.2, который следует выключить. OAEP с меткой тоже отклоняется."
 
 #: docs/platform-keys.md
 msgid "OpenSSL, and what uses it"
-msgstr ""
+msgstr "OpenSSL и то, что её использует"
 
 #: docs/platform-keys.md
 msgid "OpenSSL takes no key from a program: its keys come from a *provider*. Everything over it is the same: the module `ssl` of Python and pyOpenSSL, `SslStream` of .NET on Linux, nginx, Node.js, a server in C with `SSL_CTX_use_PrivateKey`."
-msgstr ""
+msgstr "OpenSSL не принимает ключ от программы: её ключи приходят от *провайдера*. Для всего, что построено поверх неё, это тоже верно: для модуля `ssl` в Python и pyOpenSSL, `SslStream` в .NET в Linux, nginx, Node.js, сервера на C с `SSL_CTX_use_PrivateKey`."
 
 #: docs/platform-keys.md
 msgid "The way is **the PKCS#11 module of KMIPKit** (`kmipkit-pkcs11`). From 1.4.0 on it is itself a [provider of OpenSSL](1), on Linux, macOS and Windows. The key is then a PEM file that has an address, `pkcs11:token=default;object=web;type=private`, which any program that reads its key from a file takes without knowing. It has RSA and EC keys, and not Ed25519. It is all configuration."
-msgstr ""
+msgstr "Решение — **модуль PKCS#11 из KMIPKit** (`kmipkit-pkcs11`). Начиная с 1.4.0 он сам является [провайдером OpenSSL](1) в Linux, macOS и Windows. Ключ тогда — это файл PEM, в котором записан адрес, `pkcs11:token=default;object=web;type=private`, и любая программа, читающая ключ из файла, принимает его, ничего об этом не зная. Есть ключи RSA и EC, но не Ed25519. Всё это только конфигурация."
 
 #: docs/platform-keys.md
 msgid ".NET and the command `openssl` want the address and not the file. They need [pkcs11-provider](1) between OpenSSL and the module, on Linux, where it is a package of the distribution. [Which one takes each program](2)."
-msgstr ""
+msgstr ".NET и команде `openssl` нужен адрес, а не файл. Им нужен [pkcs11-provider](1) между OpenSSL и модулем, в Linux, где это пакет дистрибутива. [Что принимает каждая программа](2)."
 
 #: docs/platform-keys.md
 msgid "Each guide says how: [Python](1), [Node.js](2), [C#](3) and [nginx](4)."
-msgstr ""
+msgstr "Как это сделать, говорит каждое руководство: [Python](1), [Node.js](2), [C#](3) и [nginx](4)."
 
 #: docs/platform-keys.md
 msgid "What needs the key itself"
-msgstr ""
+msgstr "Чему нужен сам ключ"
 
 #: docs/platform-keys.md
 msgid "**Exporting it**, in any form: PEM, PKCS#8, PKCS#12, a `KeyStore` file, `pickle`."
-msgstr ""
+msgstr "**Экспорту** в любой форме: PEM, PKCS#8, PKCS#12, файл `KeyStore`, `pickle`."
 
 #: docs/platform-keys.md
 msgid "**.NET, to join it to a certificate** (`CopyWithPrivateKey`): it copies the parameters of the private key. [What to do](1)."
-msgstr ""
+msgstr "**.NET, чтобы соединить его с сертификатом** (`CopyWithPrivateKey`): он копирует параметры закрытого ключа. [Что делать](1)."
 
 #: docs/platform-keys.md
 msgid "**ECDH and the RSA key exchange of TLS 1.2**: these keys sign, and decrypt OAEP."
-msgstr ""
+msgstr "**ECDH и обмену ключами RSA из TLS 1.2**: эти ключи подписывают и расшифровывают OAEP."
 
 #: docs/platform-keys.md
 msgid "If TLS has no way in your language, end it in front of the program, in a proxy that takes the key by PKCS#11, such as nginx."
-msgstr ""
+msgstr "Если на вашем языке для TLS решения нет, завершайте его перед программой, в прокси, который берёт ключ через PKCS#11, например в nginx."
 
 #: docs/platform-keys.md
 msgid "Not a public key, or one that is not in the table above; a hash, a padding or a salt that is not either; the material of the key"
-msgstr ""
+msgstr "Это не открытый ключ или ключ не из таблицы выше; хеш, дополнение или соль тоже не из неё; запрошен материал ключа"
 
 #: docs/platform-keys.md
 msgid "`Configuration`: nothing was sent"
-msgstr ""
+msgstr "`Configuration`: ничего не отправлено"
 
 #: docs/platform-keys.md
 msgid "The signature is not of the public key: the private key is of another pair, or the server signs in another way"
-msgstr ""
+msgstr "Подпись сделана не этим ключом: закрытый ключ от другой пары, или сервер подписывает иначе"
 
 #: docs/platform-keys.md
 msgid "The signature could not be checked here, because OpenSSL failed: it says nothing of the server, and the signature is not given"
-msgstr ""
+msgstr "Подпись не удалось проверить здесь из-за ошибки OpenSSL: о сервере это ничего не говорит, и подпись не выдаётся"
 
 #: docs/platform-keys.md
 msgid "Each platform wraps them in its own way: Java, in a `SignatureException` whose cause is the `KmipException`; TLS stacks, in the error of the handshake, and the other side sees only that it failed. In C#, asking for the material is a `CryptographicException`, as with any key that cannot be exported."
-msgstr ""
+msgstr "Каждая платформа оборачивает их по-своему: Java — в `SignatureException`, причина которого — `KmipException`; стеки TLS — в ошибку рукопожатия TLS, и другая сторона видит только то, что оно не удалось. В C# запрос материала даёт `CryptographicException`, как и для любого ключа, который нельзя экспортировать."
 
 #: docs/platform-keys.md
 msgid "Your server"
-msgstr ""
+msgstr "Ваш сервер"
 
 #: docs/platform-keys.md
 msgid "[The verifications](1) say whether yours works: the rows `JWS:` for a message, and the rows `Digested Data` for a digest."
-msgstr ""
+msgstr "Работает ли ваш сервер, говорят [верификации](1): строки `JWS:` — для сообщения, строки `Digested Data` — для хеша."
 
 #: docs/byok.md
 msgid "Taking a key of the KMS to AWS, Azure or Google"
-msgstr ""
+msgstr "Передача ключа из KMS в AWS, Azure или Google"
 
 #: docs/byok.md
 msgid "From 1.3.0 on. AWS KMS, Azure Key Vault and Google Cloud KMS let you *bring your own key* (BYOK): the key is made in your KMS, and a copy of it is imported in the cloud. The cloud gives a public key, your key is wrapped (encrypted) with it, and the cloud imports that. KMIPKit asks **the KMS** to wrap it and writes the file the cloud's own command line takes. The key is never in clear outside the KMS, nor in the memory of your program."
-msgstr ""
+msgstr "Начиная с 1.3.0. AWS KMS, Azure Key Vault и Google Cloud KMS позволяют *принести свой ключ* (bring your own key, BYOK): ключ создаётся в вашем KMS, а его копия импортируется в облако. Облако выдаёт открытый ключ, ваш ключ обёртывается (шифруется) им, и облако импортирует результат. KMIPKit просит обернуть его **сам KMS** и записывает файл, который принимает собственная командная строка облака. Ключ никогда не бывает в открытом виде вне KMS, в том числе в памяти вашей программы."
 
 #: docs/byok.md
 msgid "The same in a program: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). If the key must not leave your KMS at all, AWS KMS can call it there instead: [an external key store](9). KMIPKit calls no cloud: the commands before and after are [below](10)."
-msgstr ""
+msgstr "То же в программе: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). Если ключ вообще не должен покидать ваш KMS, AWS KMS может вместо этого обращаться к нему там: [внешнее хранилище ключей](9). KMIPKit не обращается ни к одному облаку: команды «до» и «после» приведены [ниже](10)."
 
 #: docs/byok.md
 msgid "**The import itself has not been tried in any cloud.** The project has no account in them. What is tested is that each file opens with OpenSSL as each provider's documentation says it opens it, and gives the key back. Try yours first with a key that protects nothing."
-msgstr ""
+msgstr "**Сам импорт не пробовали ни в одном облаке.** У проекта нет в них учётных записей. Проверено то, что каждый файл открывается с помощью OpenSSL так, как описано в документации каждого провайдера, и возвращает ключ. Сначала попробуйте с ключом, который ничего не защищает."
 
 #: docs/byok.md
 msgid "Why it is made so, and which pages of each provider it was read from: [decision 0061](1)."
-msgstr ""
+msgstr "Почему это сделано так и какие страницы каждого провайдера были прочитаны: [решение 0061](1)."
 
 #: docs/byok.md
 msgid "What each cloud takes"
-msgstr ""
+msgstr "Что принимает каждое облако"
 
 #: docs/byok.md
 msgid "You choose the cloud; the kind of key decides how it is wrapped, and you have to tell the cloud the same thing:"
-msgstr ""
+msgstr "Облако выбираете вы; вид ключа определяет, как он обёртывается, и то же самое нужно сообщить облаку:"
 
 #: docs/byok.md
 msgid "Key in the KMS"
-msgstr ""
+msgstr "Ключ в KMS"
 
 #: docs/byok.md
 msgid "AWS KMS"
-msgstr ""
+msgstr "AWS KMS"
 
 #: docs/byok.md
 msgid "Azure Key Vault"
-msgstr ""
+msgstr "Azure Key Vault"
 
 #: docs/byok.md
 msgid "Google Cloud KMS"
-msgstr ""
+msgstr "Google Cloud KMS"
 
 #: docs/byok.md
 msgid "AES"
-msgstr ""
+msgstr "AES"
 
 #: docs/byok.md
 msgid "256 bits. `RSAES_OAEP_SHA_256`"
-msgstr ""
+msgstr "256 бит. `RSAES_OAEP_SHA_256`"
 
 #: docs/byok.md
 msgid "128, 192 or 256 bits, only in a Managed HSM"
-msgstr ""
+msgstr "128, 192 или 256 бит, только в Managed HSM"
 
 #: docs/byok.md
 msgid "128 or 256 bits. `rsa-oaep-3072-sha256`"
-msgstr ""
+msgstr "128 или 256 бит. `rsa-oaep-3072-sha256`"
 
 #: docs/byok.md
 msgid "HMAC"
-msgstr ""
+msgstr "HMAC"
 
 #: docs/byok.md
 msgid "SHA-224 to SHA-512, from the length of the hash to 1024 bits. `RSAES_OAEP_SHA_256`"
-msgstr ""
+msgstr "От SHA-224 до SHA-512, от длины хеша до 1024 бит. `RSAES_OAEP_SHA_256`"
 
 #: docs/byok.md
 msgid "SHA-1 to SHA-512, exactly as long as the hash. `rsa-oaep-3072-sha256`"
-msgstr ""
+msgstr "От SHA-1 до SHA-512, ровно той же длины, что и хеш. `rsa-oaep-3072-sha256`"
 
 #: docs/byok.md
 msgid "RSA private key, 2048, 3072 or 4096 bits"
-msgstr ""
+msgstr "Закрытый ключ RSA, 2048, 3072 или 4096 бит"
 
 #: docs/byok.md
 msgid "EC private key"
-msgstr ""
+msgstr "Закрытый ключ EC"
 
 #: docs/byok.md
 msgid "P-256, P-384, P-521, secp256k1. `RSA_AES_KEY_WRAP_SHA_256`"
-msgstr ""
+msgstr "P-256, P-384, P-521, secp256k1. `RSA_AES_KEY_WRAP_SHA_256`"
 
 #: docs/byok.md
 msgid "P-256, P-384, P-521, secp256k1"
-msgstr ""
+msgstr "P-256, P-384, P-521, secp256k1"
 
 #: docs/byok.md
 msgid "P-256, P-384, secp256k1. `rsa-oaep-3072-sha256-aes-256`"
-msgstr ""
+msgstr "P-256, P-384, secp256k1. `rsa-oaep-3072-sha256-aes-256`"
 
 #: docs/byok.md
 msgid "Ed25519 private key"
-msgstr ""
+msgstr "Закрытый ключ Ed25519"
 
 #: docs/byok.md
 msgid "Its public key to wrap with"
-msgstr ""
+msgstr "Его открытый ключ для обёртывания"
 
 #: docs/byok.md
 msgid "RSA 2048, 3072 or 4096"
-msgstr ""
+msgstr "RSA 2048, 3072 или 4096"
 
 #: docs/byok.md
 msgid "RSA 3072 or 4096 (`-4096-` in the names above)"
-msgstr ""
+msgstr "RSA 3072 или 4096 (`-4096-` в именах выше)"
 
 #: docs/byok.md
 msgid "Azure has one way for all of them, and takes no name for it. Any other key is refused after asking the KMS what it is, and before anything is made there."
-msgstr ""
+msgstr "В Azure для всех один способ, и названия для него не требуется. Любой другой ключ отклоняется после того, как у KMS спросили, что это за ключ, и до того, как там что-либо создано."
 
 #: docs/byok.md
 msgid "There are two ways of wrapping:"
-msgstr ""
+msgstr "Способов обёртывания два:"
 
 #: docs/byok.md
 msgid "**RSA-OAEP** encrypts the key itself with the public key of the cloud. A private key does not fit in it."
-msgstr ""
+msgstr "**RSA-OAEP** шифрует сам ключ открытым ключом облака. Закрытый ключ в него не помещается."
 
 #: docs/byok.md
 msgid "**RSA AES key wrap** (`CKM_RSA_AES_KEY_WRAP` in PKCS#11) makes an AES key that is used once, wraps it with RSA-OAEP, wraps your key with it (AES Key Wrap with Padding, RFC 5649), and puts one after the other."
-msgstr ""
+msgstr "**RSA AES key wrap** (`CKM_RSA_AES_KEY_WRAP` в PKCS#11) создаёт ключ AES, который используется один раз, обёртывает его с помощью RSA-OAEP, обёртывает им ваш ключ (AES Key Wrap with Padding, RFC 5649) и ставит одно за другим."
 
 #: docs/byok.md
 msgid "The hash is SHA-256, also in the mask. For Azure it is **SHA-1**, because its specification says so and offers no other. SHA-1 is broken for signatures, and not known to be weak inside OAEP."
-msgstr ""
+msgstr "Хеш — SHA-256, в том числе в маске. Для Azure это **SHA-1**, потому что так говорит его спецификация и другого не предлагает. SHA-1 сломан для подписей, но о его слабости внутри OAEP ничего не известно."
 
 #: docs/byok.md
 msgid "For a private key the wrapping algorithm is `RSA_AES_KEY_WRAP_SHA_256`. The regions of China do not have it."
-msgstr ""
+msgstr "Для закрытого ключа алгоритм обёртывания — `RSA_AES_KEY_WRAP_SHA_256`. В регионах Китая его нет."
 
 #: docs/byok.md
 msgid "Azure Key Vault and Managed HSM"
-msgstr ""
+msgstr "Azure Key Vault и Managed HSM"
 
 #: docs/byok.md
 msgid "`--kek-id` is that `kid`, with its version: Azure finds the KEK with it. For an EC key add `--kty EC --curve P-256` to the import. For a Managed HSM every command takes `--hsm-name` in place of `--vault-name`; an AES key also `--kty oct`. A vault needs the Premium tier."
-msgstr ""
+msgstr "`--kek-id` — это тот самый `kid` вместе с версией: по нему Azure находит KEK. Для ключа EC добавьте к импорту `--kty EC --curve P-256`. Для Managed HSM каждая команда принимает `--hsm-name` вместо `--vault-name`, а для ключа AES ещё и `--kty oct`. Хранилищу (vault) нужен уровень Premium."
 
 #: docs/byok.md
 msgid "Azure's pages say that this import is \"available only for supported HSMs\", and list their vendors. The file has the format they publish, and says in `generator` that KMIPKit made it. Whether Azure refuses it for that has not been tried."
-msgstr ""
+msgstr "На страницах Azure сказано, что этот импорт «available only for supported HSMs», и перечислены их производители. У файла тот формат, который они публикуют, а в `generator` сказано, что его создал KMIPKit. Отклонит ли Azure его из-за этого, не проверялось."
 
 #: docs/byok.md
 msgid "For a private key the import method is `rsa-oaep-3072-sha256-aes-256`, and `--algorithm` that of the key. After importing a symmetric key, make it the primary version with `gcloud kms keys set-primary-version`."
-msgstr ""
+msgstr "Для закрытого ключа метод импорта — `rsa-oaep-3072-sha256-aes-256`, а `--algorithm` — алгоритм ключа. После импорта симметричного ключа сделайте его основной версией с помощью `gcloud kms keys set-primary-version`."
 
 #: docs/byok.md
 msgid "What happens in the KMS"
-msgstr ""
+msgstr "Что происходит в KMS"
 
 #: docs/byok.md
 msgid "*Get Attributes*: what the key is. If the cloud does not import it, it ends here."
-msgstr ""
+msgstr "*Get Attributes*: что это за ключ. Если облако такой не импортирует, на этом всё заканчивается."
 
 #: docs/byok.md
 msgid "*Register* of the public key of the cloud, to wrap with it, and *Activate*."
-msgstr ""
+msgstr "*Register* открытого ключа облака, чтобы обёртывать им, и *Activate*."
 
 #: docs/byok.md
 msgid "For RSA AES key wrap, *Create* of an AES key of 256 bits that can only leave wrapped (*Sensitive*), and *Activate*. A KMS that makes its keys *Active* may refuse this one: with the reason *Wrong Key Lifecycle State*, as KMIP has it, that is no obstacle; with any other the function stops there, says so, and takes away what it made. Cosmian KMS 5.30.0 leaves the keys it makes *Pre-Active*."
-msgstr ""
+msgstr "Для RSA AES key wrap — *Create* ключа AES на 256 бит, который может покинуть KMS только обёрнутым (*Sensitive*), и *Activate*. KMS, который создаёт ключи сразу *Active*, может это отклонить: с причиной *Wrong Key Lifecycle State*, как говорит KMIP, это не помеха; с любой другой функция на этом останавливается, сообщает об этом и убирает то, что создала. Cosmian KMS 5.30.0 оставляет создаваемые ключи в состоянии *Pre-Active*."
 
 #: docs/byok.md
 msgid "One *Get* of your key wrapped, or two: the AES key wrapped by the public key, and your key by the AES key."
-msgstr ""
+msgstr "Один *Get* вашего ключа в обёрнутом виде или два: ключ AES, обёрнутый открытым ключом, и ваш ключ, обёрнутый ключом AES."
 
 #: docs/byok.md
 msgid "*Revoke* and *Destroy* of what was made, **also after an error**."
-msgstr ""
+msgstr "*Revoke* и *Destroy* того, что было создано, **в том числе после ошибки**."
 
 #: docs/byok.md
 msgid "Your key is not changed. The other two are named `kmipkit-byok-` and a random number, so that they can be found if the program is killed halfway."
-msgstr ""
+msgstr "Ваш ключ не меняется. Два других называются `kmipkit-byok-` и случайное число, чтобы их можно было найти, если программу прервут на полпути."
 
 #: docs/byok.md
 msgid "What the KMS has to support"
-msgstr ""
+msgstr "Что должен поддерживать KMS"
 
 #: docs/byok.md
 msgid "*Get* with a *Key Wrapping Specification*: *Encrypt*, *No Encoding*, with an RSA public key and RSA-OAEP. For RSA AES key wrap, also with an AES key and `AESKeyWrapPadding`, and private keys in PKCS#8."
