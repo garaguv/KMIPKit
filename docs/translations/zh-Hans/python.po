@@ -5311,7 +5311,7 @@ msgstr "条目、`Attributes` 和响应不持有连接：它们像任何对象�
 
 #: docs/python/safety.md
 msgid "Every call goes through `ctypes` to the C interface of the library (`kmipkit_c`), declared function by function from a table generated with the C header ([internals](1)). The library is Rust: a panic inside it is caught at the C boundary, not a crash. A call that returns a status raises `InternalError`; the few that return a value without a status (the count of idle connections, reading a field) give the empty value (0, `None`, no bytes) instead, and a request the asynchronous pool lost raises `InternalError` from its awaitable. A panic is a defect of the library: report it. What can still end the process is what ends any process with native code: a library that is not the one the package was generated for (refused when it is loaded, if its ABI is another or a function is missing; not detected if a signature changed with the same name: the version numbers of the package and the library are meant to move together), and a defect in the package or the library."
-msgstr "每个调用都通过 `ctypes` 进入库的 C 接口（`kmipkit_c`），后者根据与 C 头文件一起生成的表逐个函数声明（[内部结构](1)）。库是用 Rust 编写的：其内部的 panic 会在 C 边界上捕获，而不会崩溃。返回状态的调用会引发 `InternalError`；少数返回值而没有状态的调用（空闲连接的数量、读取字段）则给出空值（0、`None`、没有字节），异步连接池丢失的请求从其可等待对象引发 `InternalError`。panic 是库的缺陷：请报告它。仍可能结束进程的，是会结束任何带有本机代码的进程的内容：不是软件包生成时所针对的库（如果其 ABI 不同或缺少某个函数，会在加载时遭到拒绝；如果名称相同而签名改变，则检测不到：软件包和库的版本号应一起更新），以及软件包或库中的缺陷。"
+msgstr "每个调用都通过 `ctypes` 进入库的 C 接口（`kmipkit_c`），后者根据与 C 头文件一起生成的表逐个函数声明（[内部结构](1)）。库是用 Rust 编写的：其内部的 panic 会在 C 边界上捕获，而不会崩溃。返回状态的调用会引发 `InternalError`；少数返回值而没有状态的调用（空闲连接的数量、读取字段）则给出空值（0、`None`、没有字节），异步连接池丢失的请求从其可等待对象引发 `InternalError`。panic 是库的缺陷：请报告它。仍可能结束进程的，是会结束任何带有本机代码的进程的内容：不是软件包生成时所针对的库（如果其 ABI 不同或缺少某个函数，会在加载时遭到拒绝；如果名称相同而函数签名改变，则检测不到：软件包和库的版本号应一起更新），以及软件包或库中的缺陷。"
 
 #: docs/python/safety.md
 msgid "What holds a native object cannot be pickled, since a copy would be an address that means nothing once the original is gone or in another process: an `Item`, an `Attributes`, a response that holds one, `Client`, `Pool` and the others refuse with `TypeError`. `copy.copy` copies an `Item`, but not a `Client` nor what is closed as one. To move an item between processes, send `item.encode(Encoding.TTLV)` and `Item.decode` it there. Exceptions pickle correctly."
@@ -5543,7 +5543,7 @@ msgstr "[`bindings/python/CHANGELOG.md`](1)：每个发布版本一个部分，�
 
 #: docs/python/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
-msgstr "按兼容性采用语义化版本。自 1.0.0 起，只有 MAJOR 版本会破坏程序：MINOR 增加内容，PATCH 进行修正，弃用的内容会在移除之前的一个 MINOR 版本中说明（[版本号说明什么](1)）。1.5.0 是唯一的例外（[原因](2)、[需要更改什么](3)）。在两个发布版本之间，`main` 的名称、签名和行为可能在各提交之间改变。"
+msgstr "按兼容性采用语义化版本。自 1.0.0 起，只有 MAJOR 版本会破坏程序：MINOR 增加内容，PATCH 进行修正，弃用的内容会在移除之前的一个 MINOR 版本中说明（[版本号说明什么](1)）。1.5.0 是唯一的例外（[原因](2)、[需要更改什么](3)）。在两个发布版本之间，`main` 的名称、函数签名和行为可能在各提交之间改变。"
 
 #: docs/python/stability.md
 msgid "Maintainers"
