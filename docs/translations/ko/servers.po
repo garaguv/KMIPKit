@@ -1051,991 +1051,991 @@ msgstr "`profiles::find(product, version)`는 대소문자와 관계없이 제�
 
 #: docs/profiles.md
 msgid "**A profile knows only the versions it was prepared for.** Any other is an error, `profiles::Error::UnknownVersion`, that lists the known ones and, if there is an older one, says to ask for it explicitly:"
-msgstr ""
+msgstr "**프로필은 자신이 준비된 버전만 압니다.** 다른 버전은 모두 오류 `profiles::Error::UnknownVersion`입니다. 이 오류는 알려진 버전을 나열하고, 더 오래된 버전이 있으면 이를 명시적으로 요청하라고 알려 줍니다:"
 
 #: docs/profiles.md
 msgid "A newer server may have fixed what the profile works around, or broken something else: only the program can decide to use the profile of another version, and the library does not guess."
-msgstr ""
+msgstr "더 새로운 서버는 프로필이 우회하는 것을 고쳤거나 다른 것을 망가뜨렸을 수 있습니다. 다른 버전의 프로필을 사용할지는 프로그램만 정할 수 있으며, 라이브러리는 추측하지 않습니다."
 
 #: docs/profiles.md
 msgid "A profile is not about the items a vendor adds to KMIP, which are named by their type where they are used ([vendors.md](1)). It may name its product's vendor tables: the connection is then told the product, as `.vendor(..)` would, so that their names are read in JSON and XML."
-msgstr ""
+msgstr "프로필은 벤더가 KMIP에 추가하는 항목에 관한 것이 아닙니다. 그런 항목은 사용하는 곳에서 타입으로 지정합니다([vendors.md](1)). 프로필은 자기 제품의 벤더 표를 지정할 수 있으며, 그러면 `.vendor(..)`를 쓴 것처럼 연결이 제품을 알게 되어 JSON과 XML에서 그 이름을 읽습니다."
 
 #: docs/profiles.md
 msgid "What each profile sets, and why, is on the page of its server ([tested KMS servers](1))."
-msgstr ""
+msgstr "프로필마다 무엇을 왜 설정하는지는 해당 서버의 페이지에 있습니다([테스트한 KMS 서버](1))."
 
 #: docs/profiles.md
 msgid "A program that does not know which server it talks to can ask it. The server says who it is in its answer to *Query* (*Vendor Identification*, and the *Server Name*, *Product Name* and *Server Version* of *Server Information*); each profile says how its product names itself (`identifies` in [its file](1))."
-msgstr ""
+msgstr "어느 서버와 통신하는지 모르는 프로그램은 서버에 물을 수 있습니다. 서버는 *Query*의 응답에서 자신이 누구인지 말합니다(*Vendor Identification*, 그리고 *Server Information*의 *Server Name*, *Product Name*, *Server Version*). 프로필마다 제품이 스스로를 어떻게 부르는지 적혀 있습니다([파일](1)의 `identifies`)."
 
 #: docs/profiles.md
 msgid "**Detection only suggests.** It sends one *Query*, and the connection goes on exactly as it was: no setting changes, no profile is applied, and no connection ever asks the server what it is by itself. What it gives (`Detected`; `kmip_detected` in C, [in each language](1)):"
-msgstr ""
+msgstr "**감지는 제안만 합니다.** *Query* 하나를 보내며, 연결은 정확히 그대로 계속됩니다. 설정이 바뀌지도, 프로필이 적용되지도 않으며, 어떤 연결도 서버가 무엇인지 스스로 묻는 일은 절대 없습니다. 주는 것은 다음과 같습니다(`Detected`, C에서는 `kmip_detected`, [언어마다](1)):"
 
 #: docs/profiles.md
 msgid "What the server wrote, without the spaces around it."
-msgstr ""
+msgstr "서버가 쓴 것. 앞뒤의 공백은 뺍니다."
 
 #: docs/profiles.md
 msgid "The product a profile recognises in the answer, or none."
-msgstr ""
+msgstr "프로필이 응답에서 알아본 제품. 없으면 비어 있습니다."
 
 #: docs/profiles.md
 msgid "`profiles` (`profile()`, the first)"
-msgstr ""
+msgstr "`profiles`(`profile()`은 첫 번째)"
 
 #: docs/profiles.md
 msgid "The profiles prepared for that product at that version: those [loaded](1) first, then the built-in one. Mostly one."
-msgstr ""
+msgstr "그 제품의 그 버전을 위해 준비된 프로필. [불러온](1) 것이 먼저이고 내장된 것이 다음입니다. 대부분 하나입니다."
 
 #: docs/profiles.md
 msgid "When there is none for that version: the profile of the nearest **older** version known; of two for that version, the first in the order of `profiles` (loaded before built in). Never one for this server: a newer server may have fixed what it works around, or broken something else. Only the program can decide to try it, as with `UnknownVersion`."
-msgstr ""
+msgstr "그 버전의 것이 없을 때, 알려진 가장 가까운 **이전** 버전의 프로필. 그 버전의 것이 두 개면 `profiles`의 순서에서 첫 번째 것입니다(내장된 것보다 불러온 것이 먼저). 절대 이 서버를 위한 것이 아닙니다. 더 새로운 서버는 프로필이 우회하는 것을 고쳤거나 다른 것을 망가뜨렸을 수 있습니다. `UnknownVersion`과 마찬가지로 이를 시험할지는 프로그램만 정할 수 있습니다."
 
 #: docs/profiles.md
 msgid "Texts are compared whole, without regard to ASCII case. A server whose answer no profile recognises gives what it said, and no product. A refusal of *Query*, or an answer that cannot be read, is the error of that call. `profiles::identify(&answer)` does the same with an answer to *Query* the program already has: over the asynchronous client, a pool, or a *Query* of its own. The asynchronous client also has `detect_profile().await`, and so has the asynchronous pool of each language: `kmip_async_detect_profile` in C (its completion receives the `kmip_detected`), `pool.detectProfile()` in Java (a future), `await pool.DetectProfileAsync()` in C#, `pool.detect_profile()` in C++ (a future), `await pool.detect_profile()` in Python, `pool.DetectProfile(ctx)` in Go, `await pool.detectProfile()` in Node.js."
-msgstr ""
+msgstr "텍스트는 ASCII 대소문자를 구별하지 않고 전체를 비교합니다. 어떤 프로필도 응답을 알아보지 못하는 서버이면 서버가 말한 것만 주고 제품은 주지 않습니다. *Query*의 거부나 읽을 수 없는 응답은 그 호출의 오류입니다. `profiles::identify(&answer)`는 프로그램에 이미 있는 *Query*의 응답으로 같은 일을 합니다. 비동기 클라이언트, 풀, 직접 보낸 *Query*에서 온 응답이 그렇습니다. 비동기 클라이언트에도 `detect_profile().await`가 있고, 언어마다의 비동기 풀에도 있습니다: C의 `kmip_async_detect_profile`(완료 함수가 `kmip_detected`를 받음), Java의 `pool.detectProfile()`(future), C#의 `await pool.DetectProfileAsync()`, C++의 `pool.detect_profile()`(future), Python의 `await pool.detect_profile()`, Go의 `pool.DetectProfile(ctx)`, Node.js의 `await pool.detectProfile()`."
 
 #: docs/profiles.md
 msgid "The [hints](1) say to detect: a request refused as malformed (*Invalid Message*, *Invalid Field* or no reason) in JSON or XML, on a connection without a profile, and every hint that names the profiles, point to `client.detect_profile()`."
-msgstr ""
+msgstr "[힌트](1)가 감지하라고 알려 줍니다. 프로필 없는 연결에서 JSON이나 XML로 보낸 요청이 형식이 잘못되었다고(*Invalid Message*, *Invalid Field*, 또는 사유 없음) 거부된 경우와, 프로필이 언급되는 모든 힌트가 `client.detect_profile()`을 가리킵니다."
 
 #: docs/profiles.md
 msgid "In Rust this is the feature `profile-files` (off by default, so that a program that does not load profiles has no YAML parser); the C library and the bindings always have it. Every language has the same functions ([in each language](1))."
-msgstr ""
+msgstr "Rust에서는 `profile-files` feature입니다(프로필을 불러오지 않는 프로그램에 YAML 파서가 들어가지 않도록 기본적으로 꺼져 있음). C 라이브러리와 바인딩에는 항상 있습니다. 모든 언어에 같은 함수가 있습니다([언어마다](1))."
 
 #: docs/profiles.md
 msgid "**The file is checked as a built-in one is**, by the same code, and strictly: a file may come from anyone. A refusal names the file and, for what is wrong in its text, the line, the column and the key (`the profile acme-kms.yaml was refused: line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`). `validate` checks a text without loading it (and without comparing it with the profiles the library has)."
-msgstr ""
+msgstr "**파일은 내장된 것과 똑같이**, 같은 코드로 엄격하게 **확인합니다**. 파일은 누구에게서나 올 수 있기 때문입니다. 거부할 때는 파일의 이름과, 텍스트에서 잘못된 것의 줄, 열, 키를 알려 줍니다(`the profile acme-kms.yaml was refused: line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`). `validate`는 불러오지 않고(라이브러리에 있는 프로필과 비교하지도 않고) 텍스트를 확인합니다."
 
 #: docs/profiles.md
 msgid "**Loading at a version** (`Profile::from_file(path, version)`) loads the whole file first: if the file has no such version the call fails, and the profile stays loaded at the versions it has."
-msgstr ""
+msgstr "**버전을 지정해 불러오기**(`Profile::from_file(path, version)`)는 먼저 파일 전체를 불러옵니다. 파일에 그런 버전이 없으면 호출은 실패하고, 프로필은 가지고 있는 버전으로 불러온 채 남습니다."
 
 #: docs/profiles.md
 msgid "**A loaded profile belongs to the library**, for as long as the program runs: `find`, detection, the list of profiles and the hints see it as they see the built-in ones, and it is never freed nor changed. So a profile stays a small value that can be copied, and in C a pointer to it stays valid, from any thread."
-msgstr ""
+msgstr "**불러온 프로필은** 프로그램이 실행되는 동안 **라이브러리의 것입니다.** `find`, 감지, 프로필 목록, 힌트는 이를 내장된 것처럼 보며, 절대 해제하거나 바꾸지 않습니다. 그래서 프로필은 복사할 수 있는 작은 값으로 남고, C에서는 프로필을 가리키는 포인터가 어떤 스레드에서든 계속 유효합니다."
 
 #: docs/profiles.md
 msgid "**Loading the same profile twice gives the first.** The file of a built-in profile, loaded, gives the built-in profile."
-msgstr ""
+msgstr "**같은 프로필을 두 번 불러오면 첫 번째 것을 줍니다.** 내장 프로필의 파일을 불러오면 내장 프로필을 줍니다."
 
 #: docs/profiles.md
 msgid "**One profile per product and version.** A profile of a product and version the library already has (built in or loaded) is refused, unless it says exactly the same: a loaded profile never replaces one. Another version of the same product is another profile, found by the same name."
-msgstr ""
+msgstr "**제품과 버전마다 프로필은 하나입니다.** 라이브러리에 이미 있는(내장된 것이든 불러온 것이든) 제품과 버전의 프로필은 정확히 같은 내용이 아니면 거부합니다. 불러온 프로필이 기존 것을 대체하는 일은 절대 없습니다. 같은 제품의 다른 버전은 다른 프로필이며 같은 이름으로 찾습니다."
 
 #: docs/profiles.md
 msgid "**At most 256 profile files** are loaded in one program, since none is freed."
-msgstr ""
+msgstr "프로필은 하나도 해제되지 않으므로, 프로그램 하나에서 불러오는 **프로필 파일은 최대 256개입니다**."
 
 #: docs/profiles.md
 msgid "**A profile sets only the settings above**, never TLS, credentials, the host, the port, the path, `identifier_check` or `keep_unread_answer` ([what a profile never sets](1))."
-msgstr ""
+msgstr "**프로필은 위의 설정만 정합니다.** TLS, 자격 증명, 호스트, 포트, 경로, `identifier_check`, `keep_unread_answer`는 절대 정하지 않습니다([프로필이 절대 설정하지 않는 것](1))."
 
 #: docs/profiles.md
 msgid "Making a profile with the probe"
-msgstr ""
+msgstr "프로브로 프로필 만들기"
 
 #: docs/profiles.md
 msgid "[`kmipkit-probe`](1) measures a server setting by setting and writes its profile, ready to load, with a report of every request. Nine of the eleven settings are measured without creating anything on the server; for the other two it creates objects of its own and destroys them, and with `--read-only` it skips those two. It comes with KMIPKit in every language, as a command and as a function. [Its guide](2) says how to install and run it, what it leaves on the server and how to read what it writes."
-msgstr ""
+msgstr "[`kmipkit-probe`](1)는 설정을 하나씩 측정해 서버의 프로필을 바로 불러올 수 있게 작성하고, 모든 요청의 보고서도 만듭니다. 설정 열한 개 중 아홉 개는 서버에 아무것도 만들지 않고 측정합니다. 나머지 두 개를 위해서는 자체 객체를 만들고 파기하며, `--read-only`를 쓰면 이 두 개를 건너뜁니다. 모든 언어의 KMIPKit에 명령과 함수로 들어 있습니다. 설치하고 실행하는 방법, 서버에 남기는 것, 작성한 것을 읽는 방법은 [프로브 가이드](2)에 있습니다."
 
 #: docs/profiles.md
 msgid "Every point where servers differ"
-msgstr ""
+msgstr "서버마다 다른 모든 점"
 
 #: docs/profiles.md
 msgid "Every place where the client makes a choice that a server may need made otherwise. \"Per call\" says whether a call can change it; what belongs to the connection, which all its calls share, cannot. The C names are the fields of `kmip_options` and `kmip_call` of the same name, with the constants `KMIP_<SETTING>_<VALUE>` (`KMIP_MASK_NAMES_NUMBER`)."
-msgstr ""
+msgstr "클라이언트가 하는 선택 중 서버에 따라 달리해야 할 수 있는 모든 곳입니다. \"호출마다\"는 호출이 이를 바꿀 수 있는지 말합니다. 모든 호출이 함께 쓰는, 연결에 속하는 것은 호출이 바꿀 수 없습니다. C의 이름은 `kmip_options`와 `kmip_call`에 있는 같은 이름의 필드이며, 상수는 `KMIP_<SETTING>_<VALUE>`입니다(`KMIP_MASK_NAMES_NUMBER`)."
 
 #: docs/profiles.md
 msgid "How JSON and XML are written"
-msgstr ""
+msgstr "JSON과 XML을 쓰는 방법"
 
 #: docs/profiles.md
 msgid "The KMIP Profiles (2.1 §5.4 for XML, §5.5 for JSON) allow two forms of these; a server must read both. The default is the form of KMIP's own examples and test cases."
-msgstr ""
+msgstr "KMIP Profiles(XML은 2.1 §5.4, JSON은 §5.5)는 다음에 대해 두 가지 형식을 허용하며, 서버는 둘 다 읽어야 합니다. 기본값은 KMIP 자체의 예와 테스트 케이스의 형식입니다."
 
 #: docs/profiles.md
 msgid "Standard default"
-msgstr ""
+msgstr "표준 기본값"
 
 #: docs/profiles.md
 msgid "Example: the profile of Cosmian KMS 5.30.0"
-msgstr ""
+msgstr "예: Cosmian KMS 5.30.0의 프로필"
 
 #: docs/profiles.md
 msgid "Tags of KMIP (§5.4.1.3, §5.5.1.3)"
-msgstr ""
+msgstr "KMIP의 태그(§5.4.1.3, §5.5.1.3)"
 
 #: docs/profiles.md
 msgid "by name: `\"ActivationDate\"`"
-msgstr ""
+msgstr "이름으로: `\"ActivationDate\"`"
 
 #: docs/profiles.md
 msgid "`tag_names`: `TagNames::Hexadecimal` writes `\"0x420001\"`, in XML `<TTLV tag=\"0x420001\" ...>`"
-msgstr ""
+msgstr "`tag_names`: `TagNames::Hexadecimal`은 `\"0x420001\"`로 쓰고, XML에서는 `<TTLV tag=\"0x420001\" ...>`로 씀"
 
 #: docs/profiles.md
 msgid "Enumeration values (§5.4.1.6.7, §5.5.1.6.7)"
-msgstr ""
+msgstr "열거형 값(§5.4.1.6.7, §5.5.1.6.7)"
 
 #: docs/profiles.md
 msgid "by name: `\"SymmetricKey\"`"
-msgstr ""
+msgstr "이름으로: `\"SymmetricKey\"`"
 
 #: docs/profiles.md
 msgid "`enumeration_names`: `EnumerationNames::Hexadecimal` writes `\"0x00000002\"`"
-msgstr ""
+msgstr "`enumeration_names`: `EnumerationNames::Hexadecimal`은 `\"0x00000002\"`로 씀"
 
 #: docs/profiles.md
 msgid "Masks (§5.4.1.6.4, §5.5.1.6.4)"
-msgstr ""
+msgstr "마스크(§5.4.1.6.4, §5.5.1.6.4)"
 
 #: docs/profiles.md
 msgid "the names of the bits: `\"Encrypt\\|Decrypt\"`, in XML `\"Encrypt Decrypt\"`"
-msgstr ""
+msgstr "비트의 이름: `\"Encrypt\\|Decrypt\"`, XML에서는 `\"Encrypt Decrypt\"`"
 
 #: docs/profiles.md
 msgid "`mask_names`: `MaskNames::Number` writes `12`"
-msgstr ""
+msgstr "`mask_names`: `MaskNames::Number`는 `12`로 씀"
 
 #: docs/profiles.md
 msgid "A vendor's items (§5.4.1.3, §5.5.1.3: no name of their own)"
-msgstr ""
+msgstr "벤더의 항목(§5.4.1.3, §5.5.1.3: 자체 이름이 없음)"
 
 #: docs/profiles.md
 msgid "hexadecimal"
-msgstr ""
+msgstr "16진수"
 
 #: docs/profiles.md
 msgid "`extension_names`: `ExtensionNames::ByName` writes the names of the declared products"
-msgstr ""
+msgstr "`extension_names`: `ExtensionNames::ByName`은 선언한 제품의 이름으로 씀"
 
 #: docs/profiles.md
 msgid "JSON: Integer, Long Integer, Interval, Date-Time Extended, Boolean (§5.5.1.6)"
-msgstr ""
+msgstr "JSON: Integer, Long Integer, Interval, Date-Time Extended, Boolean(§5.5.1.6)"
 
 #: docs/profiles.md
 msgid "JSON numbers and booleans: `10`, `true`"
-msgstr ""
+msgstr "JSON 숫자와 불리언: `10`, `true`"
 
 #: docs/profiles.md
 msgid "`json_numbers`: `JsonNumbers::Hexadecimal` writes `\"0x0000000A\"`, `\"0x0000000000000001\"`"
-msgstr ""
+msgstr "`json_numbers`: `JsonNumbers::Hexadecimal`은 `\"0x0000000A\"`, `\"0x0000000000000001\"`로 씀"
 
 #: docs/profiles.md
 msgid "JSON: Date-Time (§5.5.1.6.11)"
-msgstr ""
+msgstr "JSON: Date-Time(§5.5.1.6.11)"
 
 #: docs/profiles.md
 msgid "ISO 8601 text in UTC"
-msgstr ""
+msgstr "UTC로 된 ISO 8601 텍스트"
 
 #: docs/profiles.md
 msgid "`json_date_times`: `JsonDateTimes::Hexadecimal` writes `\"0x000000003A505520\"`"
-msgstr ""
+msgstr "`json_date_times`: `JsonDateTimes::Hexadecimal`은 `\"0x000000003A505520\"`으로 씀"
 
 #: docs/profiles.md
 msgid "The type of a structure (§5.4.1.4, §5.5.1.4: optional)"
-msgstr ""
+msgstr "구조체의 타입(§5.4.1.4, §5.5.1.4: 선택 사항)"
 
 #: docs/profiles.md
 msgid "left out"
-msgstr ""
+msgstr "생략"
 
 #: docs/profiles.md
 msgid "`structure_types`: `StructureTypes::Written` writes `\"type\":\"Structure\"`, `type=\"Structure\"`"
-msgstr ""
+msgstr "`structure_types`: `StructureTypes::Written`은 `\"type\":\"Structure\"`, `type=\"Structure\"`를 씀"
 
 #: docs/profiles.md
 msgid "XML namespace (§5.4: \"if namespaces are required\")"
-msgstr ""
+msgstr "XML 네임스페이스(§5.4: \"if namespaces are required\")"
 
 #: docs/profiles.md
 msgid "`xml_namespace`: `XmlNamespace::Written` puts the root element in `urn:oasis:tc:kmip:xmlns`"
-msgstr ""
+msgstr "`xml_namespace`: `XmlNamespace::Written`은 루트 요소를 `urn:oasis:tc:kmip:xmlns`에 넣음"
 
 #: docs/profiles.md
 msgid "What allows two forms and is not a setting, and why:"
-msgstr ""
+msgstr "두 가지 형식이 허용되지만 설정이 아닌 것과 그 이유입니다:"
 
 #: docs/profiles.md
 msgid "Written"
-msgstr ""
+msgstr "쓰는 형식"
 
 #: docs/profiles.md
 msgid "Why not a setting"
-msgstr ""
+msgstr "설정이 아닌 이유"
 
 #: docs/profiles.md
 msgid "JSON: a Long Integer or Date-Time Extended beyond ±2^52"
-msgstr ""
+msgstr "JSON: ±2^52를 넘는 Long Integer나 Date-Time Extended"
 
 #: docs/profiles.md
 msgid "a hexadecimal string"
-msgstr ""
+msgstr "16진수 문자열"
 
 #: docs/profiles.md
 msgid "A JSON number cannot hold it exactly; the Profiles give the string for that case. With `JsonNumbers::Hexadecimal` every one is a string."
-msgstr ""
+msgstr "JSON 숫자는 이를 정확히 담을 수 없으며, Profiles는 그 경우에 문자열을 쓰게 합니다. `JsonNumbers::Hexadecimal`이면 모두 문자열입니다."
 
 #: docs/profiles.md
 msgid "JSON: Big Integer"
-msgstr ""
+msgstr "JSON: Big Integer"
 
 #: docs/profiles.md
 msgid "A JSON number cannot hold most of them exactly; the string is always valid."
-msgstr ""
+msgstr "JSON 숫자는 대부분을 정확히 담을 수 없으며, 문자열은 항상 유효합니다."
 
 #: docs/profiles.md
 msgid "JSON: an enumeration value as a JSON number"
-msgstr ""
+msgstr "JSON: JSON 숫자로 된 열거형 값"
 
 #: docs/profiles.md
 msgid "never: a name, or a hexadecimal string"
-msgstr ""
+msgstr "절대 쓰지 않음: 이름이나 16진수 문자열"
 
 #: docs/profiles.md
 msgid "The hexadecimal string is the form both encodings share, and every reader must read it."
-msgstr ""
+msgstr "16진수 문자열은 두 인코딩에 공통인 형식이며 모든 리더가 읽어야 합니다."
 
 #: docs/profiles.md
 msgid "The `name` that may go with a tag in hexadecimal"
-msgstr ""
+msgstr "16진수로 쓴 태그와 함께 쓸 수 있는 `name`"
 
 #: docs/profiles.md
 msgid "It repeats the tag; nothing reads it."
-msgstr ""
+msgstr "태그를 되풀이할 뿐이며 아무것도 읽지 않습니다."
 
 #: docs/profiles.md
 msgid "Hexadecimal digits"
-msgstr ""
+msgstr "16진수 숫자"
 
 #: docs/profiles.md
 msgid "upper case"
-msgstr ""
+msgstr "대문자"
 
 #: docs/profiles.md
 msgid "Both cases are KMIP's and every reader must read both."
-msgstr ""
+msgstr "대문자도 소문자도 KMIP의 것이며, 모든 리더가 둘 다 읽어야 합니다."
 
 #: docs/profiles.md
 msgid "XML: Integer and the other numbers"
-msgstr ""
+msgstr "XML: Integer와 다른 숫자"
 
 #: docs/profiles.md
 msgid "decimal, as XML Schema says"
-msgstr ""
+msgstr "XML Schema에 있는 대로 10진수"
 
 #: docs/profiles.md
 msgid "XML has one form."
-msgstr ""
+msgstr "XML에는 형식이 하나뿐입니다."
 
 #: docs/profiles.md
 msgid "Spaces and line breaks"
-msgstr ""
+msgstr "공백과 줄바꿈"
 
 #: docs/profiles.md
 msgid "none in JSON; one element per line in XML"
-msgstr ""
+msgstr "JSON에는 없음. XML에는 요소마다 한 줄"
 
 #: docs/profiles.md
 msgid "They mean nothing."
-msgstr ""
+msgstr "아무 의미도 없습니다."
 
 #: docs/profiles.md
 msgid "How a response is read"
-msgstr ""
+msgstr "응답을 읽는 방법"
 
 #: docs/profiles.md
 msgid "Whatever the settings say, every form the Profiles define is read."
-msgstr ""
+msgstr "설정이 무엇이든 Profiles가 정의한 모든 형식을 읽습니다."
 
 #: docs/profiles.md
 msgid "A name of a tag or of a value that differs from KMIP's only in underscores or in upper and lower case (`SHA256` for `SHA_256`, `CertificateSubjectCn` for `CertificateSubjectCN`), and a hexadecimal number with fewer digits than its width (`0x0000008`, as in the Profiles' own example of a mask)"
-msgstr ""
+msgstr "태그나 값의 이름이 KMIP의 것과 밑줄이나 대소문자만 다른 것(`SHA_256` 대신 `SHA256`, `CertificateSubjectCN` 대신 `CertificateSubjectCn`), 그리고 너비보다 자릿수가 적은 16진수(Profiles 자체의 마스크 예에 있는 `0x0000008`처럼)"
 
 #: docs/profiles.md
 msgid "read: neither can mean something else"
-msgstr ""
+msgstr "읽음: 어느 쪽도 다른 것을 뜻할 수 없음"
 
 #: docs/profiles.md
 msgid "`text_reading`: `TextReading::Strict` reads only the forms the Profiles define"
-msgstr ""
+msgstr "`text_reading`: `TextReading::Strict`는 Profiles가 정의한 형식만 읽음"
 
 #: docs/profiles.md
 msgid "An attribute not as KMIP defines it (a Text String where KMIP says Byte String, an attribute of another version)"
-msgstr ""
+msgstr "KMIP가 정의한 것과 다른 속성(KMIP가 Byte String이라고 하는 곳의 Text String, 다른 버전의 속성)"
 
 #: docs/profiles.md
 msgid "the response fails: it is not KMIP"
-msgstr ""
+msgstr "응답이 실패함: KMIP가 아님"
 
 #: docs/profiles.md
 msgid "`unreadable_attributes`: `UnreadableAttributes::Keep` reads the rest and keeps those as they arrived, in `unread_attributes`; a raw send is never changed ([below](1))"
-msgstr ""
+msgstr "`unreadable_attributes`: `UnreadableAttributes::Keep`은 나머지를 읽고 그 속성은 도착한 그대로 `unread_attributes`에 보관함. raw 전송은 절대 바뀌지 않음([아래](1))"
 
 #: docs/profiles.md
 msgid "`Lenient` is on by default because it only reads more: no server that follows KMIP writes those forms, and reading them harms none ([decision 0022](1))."
-msgstr ""
+msgstr "`Lenient`는 더 많이 읽기만 하므로 기본적으로 켜져 있습니다. KMIP를 따르는 서버는 그런 형식을 쓰지 않으며, 읽는다고 해가 되는 서버도 없습니다([결정 0022](1))."
 
 #: docs/profiles.md
 msgid "Not a point where servers differ either: KMIP says it, and a server that follows KMIP never trips it. It is carried by the same levels so that a server known to differ can be told apart:"
-msgstr ""
+msgstr "이것도 서버마다 다른 점은 아닙니다. KMIP가 정한 것이며, KMIP를 따르는 서버는 절대 여기에 걸리지 않습니다. 다르다고 알려진 서버를 구별할 수 있도록 같은 단계로 전달합니다:"
 
 #: docs/profiles.md
 msgid "The response to an operation on one object (Get, Activate, Destroy, Encrypt...) names another object than its request did"
-msgstr ""
+msgstr "객체 하나에 대한 작업(Get, Activate, Destroy, Encrypt...)의 응답이 요청과 다른 객체를 지정함"
 
 #: docs/profiles.md
 msgid "the call fails with `Error::IdentifierMismatch` (kind `InvalidResponse`); in a batch, that request's result"
-msgstr ""
+msgstr "호출이 `Error::IdentifierMismatch`(종류 `InvalidResponse`)로 실패함. 배치에서는 그 요청의 결과"
 
 #: docs/profiles.md
 msgid "`identifier_check`: `IdentifierCheck::Off` does not compare"
-msgstr ""
+msgstr "`identifier_check`: `IdentifierCheck::Off`는 비교하지 않음"
 
 #: docs/profiles.md
 msgid "yes, and per batch"
-msgstr ""
+msgstr "예, 그리고 배치마다"
 
 #: docs/profiles.md
 msgid "No profile sets it ([decision 0029](1))."
-msgstr ""
+msgstr "설정하는 프로필이 없습니다([결정 0029](1))."
 
 #: docs/profiles.md
 msgid "Seeing an answer that cannot be read"
-msgstr ""
+msgstr "읽을 수 없는 응답 보기"
 
 #: docs/profiles.md
 msgid "Not a point where servers differ, but carried by the same levels, so that a call can ask for it alone:"
-msgstr ""
+msgstr "서버마다 다른 점은 아니지만, 호출 하나만 이를 요청할 수 있도록 같은 단계로 전달합니다:"
 
 #: docs/profiles.md
 msgid "An answer that arrived whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP)"
-msgstr ""
+msgstr "온전히 도착했지만 읽을 수 없는 응답(유효하지 않은 TTLV, KMIP가 아닌 JSON이나 XML)"
 
 #: docs/profiles.md
 msgid "nothing of it is kept: the error says what is wrong and where"
-msgstr ""
+msgstr "아무것도 보관하지 않음: 오류가 무엇이 어디에서 잘못되었는지 알려 줌"
 
 #: docs/profiles.md
 msgid "`keep_unread_answer(bytes)`: keeps its start, up to 1 MiB, for `Error::unread_answer` ([diagnostics](1))"
-msgstr ""
+msgstr "`keep_unread_answer(bytes)`: `Error::unread_answer`를 위해 응답의 앞부분을 최대 1 MiB까지 보관함([진단](1))"
 
 #: docs/profiles.md
 msgid "**No profile sets it, and none can**: the reader of profiles refuses it, with why, both for a built-in profile (`cargo xtask codegen` fails) and for one loaded at run time. What it keeps can hold secrets, so keeping it is a decision of whoever diagnoses a server, never a property of the server ([decision 0024](1)). A raw send keeps it as any other call does, as the settings of the call or the connection say."
-msgstr ""
+msgstr "**설정하는 프로필이 없으며, 설정할 수도 없습니다.** 내장 프로필이든(`cargo xtask codegen`이 실패) 실행 중에 불러온 프로필이든, 프로필의 리더가 이유와 함께 거부합니다. 보관하는 것에 시크릿이 있을 수 있으므로, 보관은 서버를 진단하는 사람이 정할 일이며 절대 서버의 속성이 아닙니다([결정 0024](1)). raw 전송은 다른 호출처럼 호출이나 연결의 설정대로 보관합니다."
 
 #: docs/profiles.md
 msgid "What a raw send gives"
-msgstr ""
+msgstr "raw 전송이 주는 것"
 
 #: docs/profiles.md
 msgid "A raw send (`Client::send_raw` in Rust, `kmip_send_raw` in C, `Client.sendRaw` in Java and Node.js, `Client.SendRaw` in C# and Go, `Client::send_raw` in C++, `Client.send_raw` in Python, and without waiting `aio::Client::send_raw` in Rust, `kmip_async_send_raw` in C, `AsyncPool.sendRaw` in Java and Node.js, `AsyncPool.SendRawAsync` in C#, `AsyncPool::send_raw` in C++, `AsyncPool.send_raw` in Python, `AsyncPool.SendRaw` and `AsyncPool.GoRaw` in Go) gives the payload of the response as the server sent it, for a server the library will not read. No setting rewrites it, whoever says it (the call, the connection, the pool or its profile):"
-msgstr ""
+msgstr "raw 전송(Rust의 `Client::send_raw`, C의 `kmip_send_raw`, Java와 Node.js의 `Client.sendRaw`, C#과 Go의 `Client.SendRaw`, C++의 `Client::send_raw`, Python의 `Client.send_raw`, 그리고 기다리지 않는 것으로 Rust의 `aio::Client::send_raw`, C의 `kmip_async_send_raw`, Java와 Node.js의 `AsyncPool.sendRaw`, C#의 `AsyncPool.SendRawAsync`, C++의 `AsyncPool::send_raw`, Python의 `AsyncPool.send_raw`, Go의 `AsyncPool.SendRaw`와 `AsyncPool.GoRaw`)은 라이브러리가 읽지 않으려는 서버를 위해, 응답의 페이로드를 서버가 보낸 그대로 줍니다. 누가 지정하든(호출, 연결, 풀, 또는 그 프로필) 어떤 설정도 이를 다시 쓰지 않습니다:"
 
 #: docs/profiles.md
 msgid "In a raw send"
-msgstr ""
+msgstr "raw 전송에서"
 
 #: docs/profiles.md
 msgid "does not apply: `Keep` sets nothing apart, and every attribute is where the server put it"
-msgstr ""
+msgstr "적용되지 않음: `Keep`은 아무것도 따로 두지 않으며, 모든 속성이 서버가 넣은 곳에 있음"
 
 #: docs/profiles.md
 msgid "applies: it says how JSON and XML are read into items, and `Strict` refuses a form the Profiles do not define"
-msgstr ""
+msgstr "적용됨: JSON과 XML을 항목으로 읽는 방법을 말하며, `Strict`는 Profiles가 정의하지 않은 형식을 거부함"
 
 #: docs/profiles.md
 msgid "The settings of how JSON and XML are written (`tag_names` to `xml_namespace`)"
-msgstr ""
+msgstr "JSON과 XML을 쓰는 방법의 설정(`tag_names`부터 `xml_namespace`까지)"
 
 #: docs/profiles.md
 msgid "apply to the request, as in every call"
-msgstr ""
+msgstr "모든 호출과 마찬가지로 요청에 적용됨"
 
 #: docs/profiles.md
 msgid "not a setting of a call: it is used only when the version is agreed"
-msgstr ""
+msgstr "호출의 설정이 아님: 버전을 협상할 때만 사용됨"
 
 #: docs/profiles.md
 msgid "applies: the payload is not changed, but one about another object than the request named fails as in any other call"
-msgstr ""
+msgstr "적용됨: 페이로드는 바뀌지 않지만, 요청이 지정한 것과 다른 객체에 관한 것은 다른 모든 호출처럼 실패함"
 
 #: docs/profiles.md
 msgid "applies: an answer the raw send cannot read either (JSON or XML that is not KMIP, TTLV that is not valid) is kept in the error as the call or the connection says"
-msgstr ""
+msgstr "적용됨: raw 전송도 읽을 수 없는 응답(KMIP가 아닌 JSON이나 XML, 유효하지 않은 TTLV)은 호출이나 연결의 설정대로 오류에 보관함"
 
 #: docs/profiles.md
 msgid "So what a raw send gives differs from the message on the wire only by the decoding of its encoding: in TTLV it is the bytes the server sent, read as items; in JSON or XML, the items the text says. A text that does not say items of KMIP (a name KMIP does not define, a document that is not JSON or XML) fails in a raw send as in any other, with the same error (`the server's answer is not KMIP in JSON: ...`); `keep_unread_answer` keeps that answer in the error, and over TTLV, which has no names, a raw send of the same request shows what the server answered."
-msgstr ""
+msgstr "따라서 raw 전송이 주는 것은 인코딩을 디코딩했다는 점에서만 네트워크의 메시지와 다릅니다. TTLV에서는 서버가 보낸 바이트를 항목으로 읽은 것이고, JSON이나 XML에서는 텍스트가 말하는 항목입니다. KMIP의 항목을 말하지 않는 텍스트(KMIP가 정의하지 않은 이름, JSON이나 XML이 아닌 문서)는 raw 전송에서도 다른 호출과 마찬가지로 같은 오류로 실패합니다(`the server's answer is not KMIP in JSON: ...`). `keep_unread_answer`는 그 응답을 오류에 보관하며, 이름이 없는 TTLV로 같은 요청을 raw 전송하면 서버가 무엇을 응답했는지 볼 수 있습니다."
 
 #: docs/profiles.md
 msgid "How the version is agreed"
-msgstr ""
+msgstr "버전을 협상하는 방법"
 
 #: docs/profiles.md
 msgid "The versions the client may agree on"
-msgstr ""
+msgstr "클라이언트가 협상할 수 있는 버전"
 
 #: docs/profiles.md
 msgid "2.0, 2.1 and 3.0: the first of the server's list that is one of them"
-msgstr ""
+msgstr "2.0, 2.1, 3.0: 서버의 목록에서 이 중 하나인 첫 번째 것"
 
 #: docs/profiles.md
 msgid "`versions([..])`, or `version(v)` without asking"
-msgstr ""
+msgstr "`versions([..])`, 또는 묻지 않고 `version(v)`"
 
 #: docs/profiles.md
 msgid "no: the version is agreed once, for the connection"
-msgstr ""
+msgstr "아니요: 버전은 연결에 대해 한 번 정함"
 
 #: docs/profiles.md
 msgid "An answer to *Discover Versions* that cannot be read"
-msgstr ""
+msgstr "*Discover Versions*에 대한 읽을 수 없는 응답"
 
 #: docs/profiles.md
 msgid "a refusal of the version it was asked in: the next is tried"
-msgstr ""
+msgstr "물을 때 사용한 버전의 거부로 봄: 다음 버전을 시도함"
 
 #: docs/profiles.md
 msgid "`negotiation`: `Negotiation::OnlyRefusals` ends the agreement with that error"
-msgstr ""
+msgstr "`negotiation`: `Negotiation::OnlyRefusals`는 그 오류로 협상을 끝냄"
 
 #: docs/profiles.md
 msgid "no, as above"
-msgstr ""
+msgstr "아니요, 위와 같음"
 
 #: docs/profiles.md
 msgid "`UnreadableIsRefusal` is the default because a server that speaks KMIP answers a version it does not have with a refusal, which is read the same either way: the default harms none, and lets the client agree with a server that answers in a layout of its own."
-msgstr ""
+msgstr "KMIP를 지원하는 서버는 자신에게 없는 버전에 거부로 응답하고, 이는 어느 쪽이든 똑같이 읽으므로 `UnreadableIsRefusal`이 기본값입니다. 이 기본값은 어떤 서버에도 해가 되지 않으며, 자체 배치로 응답하는 서버와도 클라이언트가 협상할 수 있게 합니다."
 
 #: docs/profiles.md
 msgid "HTTP"
-msgstr ""
+msgstr "HTTP"
 
 #: docs/profiles.md
 msgid "The path (HTTPS Profile: SHOULD be `/kmip`, SHALL be configurable)"
-msgstr ""
+msgstr "경로(HTTPS 프로필: `/kmip`인 것이 좋고(SHOULD), 구성할 수 있어야 함(SHALL))"
 
 #: docs/profiles.md
 msgid "no: the transport belongs to the connection"
-msgstr ""
+msgstr "아니요: 전송 방식은 연결에 속함"
 
 #: docs/profiles.md
 msgid "Keeping the connection"
-msgstr ""
+msgstr "연결 유지"
 
 #: docs/profiles.md
 msgid "kept (`Connection: keep-alive`)"
-msgstr ""
+msgstr "유지함(`Connection: keep-alive`)"
 
 #: docs/profiles.md
 msgid "as the HTTPS Profile says"
-msgstr ""
+msgstr "HTTPS 프로필에 있는 대로"
 
 #: docs/profiles.md
 msgid "none: the Profile says SHALL"
-msgstr ""
+msgstr "없음: 프로필이 SHALL로 정함"
 
 #: docs/profiles.md
 msgid "`POST`, HTTP/1.1, `Host`, `Pragma: no-cache`"
-msgstr ""
+msgstr "`POST`, HTTP/1.1, `Host`, `Pragma: no-cache`"
 
 #: docs/profiles.md
 msgid "always"
-msgstr ""
+msgstr "항상"
 
 #: docs/profiles.md
 msgid "none: what every HTTP server reads"
-msgstr ""
+msgstr "없음: 모든 HTTP 서버가 읽는 것임"
 
 #: docs/profiles.md
 msgid "The rest of the connection"
-msgstr ""
+msgstr "연결의 나머지"
 
 #: docs/profiles.md
 msgid "The encoding"
-msgstr ""
+msgstr "인코딩"
 
 #: docs/profiles.md
 msgid "TTLV, which every server must offer"
-msgstr ""
+msgstr "모든 서버가 제공해야 하는 TTLV"
 
 #: docs/profiles.md
 msgid "HTTPS or straight over TLS"
-msgstr ""
+msgstr "HTTPS 또는 바로 TLS로"
 
 #: docs/profiles.md
 msgid "straight over TLS, port 5696"
-msgstr ""
+msgstr "바로 TLS로, 포트 5696"
 
 #: docs/profiles.md
 msgid "TLS: oldest version, cipher suites, verification"
-msgstr ""
+msgstr "TLS: 가장 오래된 버전, 암호 스위트, 검증"
 
 #: docs/profiles.md
 msgid "TLS 1.2, OpenSSL's suites, verified"
-msgstr ""
+msgstr "TLS 1.2, OpenSSL의 스위트, 검증함"
 
 #: docs/profiles.md
 msgid "`TlsConfig` ([configuration.md](1))"
-msgstr ""
+msgstr "`TlsConfig`([configuration.md](1))"
 
 #: docs/profiles.md
 msgid "no: TLS belongs to the connection"
-msgstr ""
+msgstr "아니요: TLS는 연결에 속함"
 
 #: docs/profiles.md
 msgid "Which products the server is"
-msgstr ""
+msgstr "서버가 어떤 제품인지"
 
 #: docs/profiles.md
 msgid "the product's vendor tables, if any"
-msgstr ""
+msgstr "제품의 벤더 표가 있으면 그것"
 
 #: docs/profiles.md
 msgid "Whether the server may answer later"
-msgstr ""
+msgstr "서버가 나중에 응답해도 되는지"
 
 #: docs/profiles.md
 msgid "nothing said (Prohibited)"
-msgstr ""
+msgstr "말하지 않음(Prohibited)"
 
 #: docs/profiles.md
 msgid "yes: `Call::asynchronous`"
-msgstr ""
+msgstr "예: `Call::asynchronous`"
 
 #: docs/profiles.md
 msgid "Fields of a vendor in a request"
-msgstr ""
+msgstr "요청에 있는 벤더의 필드"
 
 #: docs/profiles.md
 msgid "yes: `Call::extension_field`"
-msgstr ""
+msgstr "예: `Call::extension_field`"
 
 #: docs/profiles.md
 msgid "Everything else the client decides (timeouts, retries, pools, limits) is in [configuration.md](1): those differ between programs, not between servers."
-msgstr ""
+msgstr "클라이언트가 정하는 나머지(타임아웃, 재시도, 풀, 한도)는 모두 [configuration.md](1)에 있습니다. 이들은 서버마다가 아니라 프로그램마다 다릅니다."
 
 #: docs/profiles.md
 msgid "Adding a profile"
-msgstr ""
+msgstr "프로필 추가하기"
 
 #: docs/profiles.md
 msgid "A profile is data: one file, `profiles/<product>/profile.yaml`, in [the format](1). The same file serves a program that loads it at run time and, once contributed, the library, which builds it in."
-msgstr ""
+msgstr "프로필은 데이터입니다. [정해진 형식](1)으로 된 파일 하나, `profiles/<product>/profile.yaml`입니다. 같은 파일을 프로그램이 실행 중에 불러올 수도 있고, 기여하면 라이브러리가 내장합니다."
 
 #: docs/profiles.md
 msgid "**Measure the server** with [`kmipkit-probe`](1), which tries every setting and writes the file and a report:"
-msgstr ""
+msgstr "[`kmipkit-probe`](1)로 **서버를 측정하세요.** 모든 설정을 시험하고 파일과 보고서를 작성합니다:"
 
 #: docs/profiles.md
 msgid "It leaves no object on the server that can be used ([what it leaves](1))."
-msgstr ""
+msgstr "사용할 수 있는 객체를 서버에 남기지 않습니다([남기는 것](1))."
 
 #: docs/profiles.md
 msgid "**Read the file and the report.** The notes say what the server did, with the numbers of the requests in the report. Improve the text where you know more: the version that fixes it, the issue you opened. A file can also be written by hand: `product`, `versions` (those you measured), `source` (what you ran), `identifies` (what its answer to *Query* says: `client.detect_profile()` shows the raw texts), one row per setting with its note, and `vendor` if the library has the product's vendor tables."
-msgstr ""
+msgstr "**파일과 보고서를 읽으세요.** 설명에는 서버가 무엇을 했는지가 보고서의 요청 번호와 함께 있습니다. 더 아는 것이 있으면 텍스트를 다듬으세요: 이를 고친 버전, 직접 연 이슈. 파일은 손으로 작성할 수도 있습니다: `product`, `versions`(측정한 것), `source`(실행한 것), `identifies`(*Query*의 응답이 말하는 것. `client.detect_profile()`이 원시 텍스트를 보여 줌), 설명이 있는 설정마다의 행, 그리고 라이브러리에 그 제품의 벤더 표가 있으면 `vendor`."
 
 #: docs/profiles.md
 msgid "**Use it.** `Profile::from_file(path, version)` (or its equivalent in your language), on the connections to that server. `validate` checks the file in a build or a test."
-msgstr ""
+msgstr "그 서버로 가는 연결에서 `Profile::from_file(path, version)`(또는 언어마다 같은 것)로 **사용하세요.** `validate`는 빌드나 테스트에서 파일을 확인합니다."
 
 #: docs/profiles.md
 msgid "**Contribute it** ([CONTRIBUTING](1)): the file in `profiles/<name>/`, named after the product (`Acme KMS` is `acme-kms/`), and `cargo xtask generate` writes `crates/kmipkit/src/profiles/generated.rs` (a function `profiles::acme_kms` and its table) and the JSON Schema, with the same checks as the loader. The pull request has the report of the probe; tests of the settings it uses that run without the server, if the existing ones do not cover them; the table of [Profiles](2); the page of the server among the [tested KMS servers](3), with what the profile sets ([an example](4)); and the rows of [interop.md](5)."
-msgstr ""
+msgstr "**기여하세요**([CONTRIBUTING](1)). 파일을 `profiles/<name>/`에 두고 제품의 이름을 붙이면(`Acme KMS`는 `acme-kms/`), `cargo xtask generate`가 로더와 같은 검사를 하면서 `crates/kmipkit/src/profiles/generated.rs`(함수 `profiles::acme_kms`와 그 표)와 JSON Schema를 작성합니다. pull request에는 다음을 넣습니다: 프로브의 보고서. 기존 테스트가 다루지 않는다면, 사용하는 설정을 서버 없이 시험하는 테스트. [프로필](2)의 표. 프로필이 설정하는 것이 있는, [테스트한 KMS 서버](3)의 서버 페이지([예](4)). 그리고 [interop.md](5)의 행."
 
 #: docs/profiles.md
 msgid "A server that needs something no setting does is a reason for a new setting, with the standard as its default, not for code that asks which server it is."
-msgstr ""
+msgstr "어떤 설정으로도 할 수 없는 것이 필요한 서버가 있으면, 표준을 기본값으로 하는 새 설정을 만들 이유가 됩니다. 어느 서버인지 묻는 코드를 만들 이유는 아닙니다."
 
 #: docs/profiles.md
 msgid "The tests are in `crates/kmipkit/tests/profiles.rs` (every form on the wire, for the connection and for a call, and which level wins), `crates/kmipkit-ffi/tests/c/abi.c` (the same in C), and in each binding: `ProfilesTest` in Java, `ProfilesAndProbeTest` in C#, `tests/test_profiles_probe.cpp` in C++, `tests/test_profiles.py` in Python, `profiles_test.go` in Go, `tests/client.test.ts` in Node.js. All of them send to a server that answers with the request as it arrived (`kmipkit-test-server --echo`, [testing.md](1)), so what they check is what reached the wire."
-msgstr ""
+msgstr "테스트는 `crates/kmipkit/tests/profiles.rs`(연결과 호출에 대해 네트워크로 가는 모든 형식과, 어느 단계가 우선하는지), `crates/kmipkit-ffi/tests/c/abi.c`(C에서 같은 것), 그리고 바인딩마다 있습니다: Java의 `ProfilesTest`, C#의 `ProfilesAndProbeTest`, C++의 `tests/test_profiles_probe.cpp`, Python의 `tests/test_profiles.py`, Go의 `profiles_test.go`, Node.js의 `tests/client.test.ts`. 모두 요청을 도착한 그대로 돌려주는 서버(`kmipkit-test-server --echo`, [testing.md](1))로 보내므로, 확인하는 것은 네트워크에 실제로 나간 것입니다."
 
 #: docs/profiles/format.md
 msgid "The format of a server profile"
-msgstr ""
+msgstr "서버 프로필의 형식"
 
 #: docs/profiles/format.md
 msgid "A server profile says what a client needs, beyond KMIP, to talk to one product at the versions it was prepared for: the settings, each with why ([profiles](1)). This page specifies the file that holds one, for the profiles built into KMIPKit (`profiles/<product>/profile.yaml`) and for those a program loads at run time. It is an open format: any tool may read or write it."
-msgstr ""
+msgstr "서버 프로필은 KMIP 외에 클라이언트가 한 제품의 준비된 버전과 통신하는 데 필요한 것을 말합니다: 각각 이유가 있는 설정([프로필](1)). 이 페이지는 프로필을 담는 파일을 규정하며, KMIPKit에 내장된 프로필(`profiles/<product>/profile.yaml`)과 프로그램이 실행 중에 불러오는 프로필에 모두 적용됩니다. 공개된 형식이므로 어떤 도구든 읽거나 쓸 수 있습니다."
 
 #: docs/profiles/format.md
 msgid "`format: 1` is settled: a file written as this page says will be read the same way by every later version of the libraries. What does not fit in it gets a new number, and this one is still read. A new setting or a new value of one is not a new format: an older library says it does not know it, with its line ([decision 0033](1)). [`kmipkit-probe`](2) writes these files by measuring a server."
-msgstr ""
+msgstr "`format: 1`은 확정되었습니다. 이 페이지대로 작성한 파일은 라이브러리의 이후 모든 버전이 똑같이 읽습니다. 여기에 맞지 않는 것은 새 번호를 받으며, 이 형식은 계속 읽습니다. 새 설정이나 설정의 새 값은 새 형식이 아닙니다. 더 오래된 라이브러리는 모른다고 줄과 함께 알려 줍니다([결정 0033](1)). [`kmipkit-probe`](2)가 서버를 측정해 이 파일을 작성합니다."
 
 #: docs/profiles/format.md
 msgid "[An example](1)"
-msgstr ""
+msgstr "[예](1)"
 
 #: docs/profiles/format.md
 msgid "[The keys](1)"
-msgstr ""
+msgstr "[키](1)"
 
 #: docs/profiles/format.md
 msgid "[What a reader refuses](1)"
-msgstr ""
+msgstr "[리더가 거부하는 것](1)"
 
 #: docs/profiles/format.md
 msgid "[What a profile never sets](1)"
-msgstr ""
+msgstr "[프로필이 절대 설정하지 않는 것](1)"
 
 #: docs/profiles/format.md
 msgid "[The JSON Schema](1)"
-msgstr ""
+msgstr "[The JSON Schema](1)"
 
 #: docs/profiles/format.md
 msgid "[Loading a file](1)"
-msgstr ""
+msgstr "[파일 불러오기](1)"
 
 #: docs/profiles/format.md
 msgid "The profile of Cosmian KMS, [`profiles/cosmian-kms/profile.yaml`](1), is a complete one."
-msgstr ""
+msgstr "Cosmian KMS의 프로필인 [`profiles/cosmian-kms/profile.yaml`](1)이 완전한 예입니다."
 
 #: docs/profiles/format.md
 msgid "One YAML document: a mapping with these keys and no others. **Every value is text**: `1.2.0`, `1` and `true` are the texts they spell, so a version needs no quotes (quotes are allowed). An empty value is no value. A text may span lines with a block scalar (`>-` folds the lines into one, `|` keeps them); a value marked \"one line\" may not."
-msgstr ""
+msgstr "YAML 문서 하나이며, 다음 키만 있고 다른 키는 없는 매핑입니다. **모든 값은 텍스트입니다.** `1.2.0`, `1`, `true`는 쓰인 그대로의 텍스트이므로 버전에 따옴표가 필요 없습니다(써도 됩니다). 빈 값은 값이 아닙니다. 텍스트는 블록 스칼라로 여러 줄에 걸칠 수 있습니다(`>-`는 줄을 하나로 합치고 `|`는 유지합니다). \"한 줄\"로 표시된 값은 그럴 수 없습니다."
 
 #: docs/profiles/format.md
 msgid "`1`: the version of this format. A reader refuses a format it does not know."
-msgstr ""
+msgstr "`1`: 이 형식의 버전. 리더는 모르는 형식을 거부합니다."
 
 #: docs/profiles/format.md
 msgid "The product, as people call it (`Cosmian KMS`); one line, with at least one ASCII letter or digit. Its **name** is the same in lower case with `_` for every run of characters that are not ASCII letters or digits (`cosmian_kms`); a built-in profile's directory is the name with `-` (`cosmian-kms/`), and its Rust function the name."
-msgstr ""
+msgstr "사람들이 부르는 제품의 이름(`Cosmian KMS`). 한 줄이며 ASCII 글자나 숫자가 하나 이상 있어야 합니다. 그 **이름**은 이를 소문자로 쓰고, ASCII 글자나 숫자가 아닌 문자가 이어진 부분마다 `_`를 넣은 것입니다(`cosmian_kms`). 내장 프로필의 디렉터리는 이 이름에 `-`를 쓴 것이고(`cosmian-kms/`), Rust 함수는 이 이름입니다."
 
 #: docs/profiles/format.md
 msgid "The vendor tables of the product's own items, by the name of their directory in [`vendors/`](1) (`cosmian`): one the library has. A connection with the profile is then told the product, so that its items are read by name in JSON and XML ([vendors](2))."
-msgstr ""
+msgstr "제품 자체 항목의 벤더 표를 [`vendors/`](1)에 있는 디렉터리의 이름으로 지정합니다(`cosmian`). 라이브러리에 있는 것이어야 합니다. 그러면 이 프로필을 쓰는 연결이 제품을 알게 되어, JSON과 XML에서 그 항목을 이름으로 읽습니다([벤더](2))."
 
 #: docs/profiles/format.md
 msgid "How the answer to *Query* names the product, for [detection](1). A mapping, below."
-msgstr ""
+msgstr "[감지](1)를 위해, *Query*의 응답이 제품을 어떻게 부르는지. 아래에 있는 매핑입니다."
 
 #: docs/profiles/format.md
 msgid "The versions of the product the profile was prepared for: a list of at least one `major.minor.patch`, each once. Any other version is refused by the library, never guessed."
-msgstr ""
+msgstr "프로필이 준비된 제품 버전: 각각 한 번씩 나오는, 하나 이상의 `major.minor.patch` 목록. 다른 버전은 라이브러리가 거부하며 절대 추측하지 않습니다."
 
 #: docs/profiles/format.md
 msgid "Where what the profile says was measured."
-msgstr ""
+msgstr "프로필이 말하는 것을 어디에서 측정했는지."
 
 #: docs/profiles/format.md
 msgid "A list of rows, below; it may be empty (`[]`)."
-msgstr ""
+msgstr "아래에 있는 행의 목록. 비어 있어도 됩니다(`[]`)."
 
 #: docs/profiles/format.md
 msgid "*Vendor Identification* of the answer to *Query*, compared whole, without regard to ASCII case. One line."
-msgstr ""
+msgstr "*Query*의 응답에 있는 *Vendor Identification*. ASCII 대소문자를 구별하지 않고 전체를 비교합니다. 한 줄."
 
 #: docs/profiles/format.md
 msgid "*Server Name* of *Server Information*, if it must match too, compared the same way."
-msgstr ""
+msgstr "*Server Information*의 *Server Name*. 이것도 일치해야 할 때 쓰며, 같은 방법으로 비교합니다."
 
 #: docs/profiles/format.md
 msgid "*Product Name* of *Server Information*, likewise."
-msgstr ""
+msgstr "*Server Information*의 *Product Name*. 마찬가지입니다."
 
 #: docs/profiles/format.md
 msgid "Where the product's version is: `server_version` (*Server Version* of *Server Information*), the only value of format 1."
-msgstr ""
+msgstr "제품의 버전이 있는 곳: `server_version`(*Server Information*의 *Server Version*). 형식 1의 유일한 값입니다."
 
 #: docs/profiles/format.md
 msgid "A row of `settings`:"
-msgstr ""
+msgstr "`settings`의 행:"
 
 #: docs/profiles/format.md
 msgid "The name of a setting, below."
-msgstr ""
+msgstr "아래에 있는 설정의 이름."
 
 #: docs/profiles/format.md
 msgid "One of its values."
-msgstr ""
+msgstr "그 값 중 하나."
 
 #: docs/profiles/format.md
 msgid "The first version of the product that needs it."
-msgstr ""
+msgstr "이것이 필요한 제품의 첫 버전."
 
 #: docs/profiles/format.md
 msgid "The last one, when a later version does not; absent while the newest still does."
-msgstr ""
+msgstr "이후 버전에 필요 없을 때, 필요한 마지막 버전. 최신 버전에도 필요한 동안에는 없습니다."
 
 #: docs/profiles/format.md
 msgid "Why: the fields of an `INTEROP` note ([interop.md](1)), every one required."
-msgstr ""
+msgstr "이유: `INTEROP` 메모의 필드([interop.md](1)). 모두 필수입니다."
 
 #: docs/profiles/format.md
 msgid "When the server's behaviour was observed: `YYYY-MM-DD`."
-msgstr ""
+msgstr "서버의 동작을 관찰한 때: `YYYY-MM-DD`."
 
 #: docs/profiles/format.md
 msgid "What the client does with the setting that it would not do without it."
-msgstr ""
+msgstr "이 설정이 없으면 하지 않을, 클라이언트가 이 설정으로 하는 일."
 
 #: docs/profiles/format.md
 msgid "What the server does, as observed."
-msgstr ""
+msgstr "관찰한 대로 서버가 하는 일."
 
 #: docs/profiles/format.md
 msgid "What the specification or the KMIP Profiles say, with the section."
-msgstr ""
+msgstr "명세나 KMIP Profiles가 말하는 것과 그 절."
 
 #: docs/profiles/format.md
 msgid "What shows it: a test that runs without the server, or the request that measured it. In the libraries it is the note's `tested`."
-msgstr ""
+msgstr "이를 보여 주는 것: 서버 없이 실행하는 테스트나, 측정한 요청. 라이브러리에서는 메모의 `tested`입니다."
 
 #: docs/profiles/format.md
 msgid "Two rows may not set the same setting for one version of `versions`; one row may say what the standard already does (the profile then keeps working if a default changes)."
-msgstr ""
+msgstr "`versions`의 한 버전에 대해 두 행이 같은 설정을 정할 수 없습니다. 표준이 이미 하는 것을 말하는 행은 있어도 됩니다(그러면 기본값이 바뀌어도 프로필이 계속 동작합니다)."
 
 #: docs/profiles/format.md
 msgid "The settings and their values"
-msgstr ""
+msgstr "설정과 그 값"
 
 #: docs/profiles/format.md
 msgid "The default, the standard's, first. They are the settings of [docs/profiles.md](1), in `snake_case`:"
-msgstr ""
+msgstr "표준의 값인 기본값이 첫 번째입니다. [docs/profiles.md](1)의 설정을 `snake_case`로 쓴 것입니다:"
 
 #: docs/profiles/format.md
 msgid "What a reader refuses"
-msgstr ""
+msgstr "리더가 거부하는 것"
 
 #: docs/profiles/format.md
 msgid "A file may come from someone else, so the reader of KMIPKit is strict, and every refusal says the line, the column and the key (`line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`). It refuses:"
-msgstr ""
+msgstr "파일은 다른 사람에게서 올 수 있으므로 KMIPKit의 리더는 엄격하며, 거부할 때마다 줄, 열, 키를 알려 줍니다(`line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`). 다음을 거부합니다:"
 
 #: docs/profiles/format.md
 msgid "anchors (`&a`), aliases (`*a`) and tags (`!x`, `!!str`);"
-msgstr ""
+msgstr "앵커(`&a`), 별칭(`*a`), 태그(`!x`, `!!str`)."
 
 #: docs/profiles/format.md
 msgid "more than one document, and an empty one;"
-msgstr ""
+msgstr "둘 이상의 문서와 빈 문서."
 
 #: docs/profiles/format.md
 msgid "a key given twice in one mapping, and a key this page does not list;"
-msgstr ""
+msgstr "한 매핑에 두 번 나온 키와 이 페이지에 없는 키."
 
 #: docs/profiles/format.md
 msgid "a file larger than 64 KiB (65 536 bytes), mappings and lists nested more than four deep, a list of more than 256 items;"
-msgstr ""
+msgstr "64 KiB(65 536바이트)보다 큰 파일, 네 단계보다 깊게 중첩된 매핑과 목록, 항목이 256개를 넘는 목록."
 
 #: docs/profiles/format.md
 msgid "text that is not UTF-8, and a control character in a value (a tab or a line break only where a value may span lines);"
-msgstr ""
+msgstr "UTF-8이 아닌 텍스트와, 값에 있는 제어 문자(탭이나 줄바꿈은 값이 여러 줄에 걸칠 수 있는 곳에서만 됩니다)."
 
 #: docs/profiles/format.md
 msgid "a setting, a value or a vendor it does not know, a version or a date not written as this page says (`major.minor.patch`, `YYYY-MM-DD`), a required key that is missing, an `until` before its `since`, and two rows that set one thing for the same version."
-msgstr ""
+msgstr "모르는 설정, 값, 벤더, 이 페이지대로 쓰지 않은 버전이나 날짜(`major.minor.patch`, `YYYY-MM-DD`), 빠진 필수 키, `since`보다 앞선 `until`, 같은 버전에 대해 한 가지를 정하는 두 행."
 
 #: docs/profiles/format.md
 msgid "What a profile never sets"
-msgstr ""
+msgstr "프로필이 절대 설정하지 않는 것"
 
 #: docs/profiles/format.md
 msgid "A profile says how to talk to a product, not who the client is or where the server is, and nothing that hides a fault or keeps secrets. These are refused by name, with why, as the `setting` of a row or as a key anywhere in the file:"
-msgstr ""
+msgstr "프로필은 제품과 통신하는 방법을 말하며, 클라이언트가 누구인지나 서버가 어디 있는지는 말하지 않고, 결함을 감추거나 시크릿을 보관하는 것도 말하지 않습니다. 다음은 행의 `setting`으로든 파일 어디에 있는 키로든, 이름으로 알아보고 이유와 함께 거부합니다:"
 
 #: docs/profiles/format.md
 msgid "Never"
-msgstr ""
+msgstr "절대 안 되는 것"
 
 #: docs/profiles/format.md
 msgid "A response about another object is a fault whatever the server; only the program may stop checking it ([decision 0029](1))."
-msgstr ""
+msgstr "다른 객체에 관한 응답은 서버가 무엇이든 결함입니다. 확인을 멈출 수 있는 것은 프로그램뿐입니다([결정 0029](1))."
 
 #: docs/profiles/format.md
 msgid "What it keeps can hold secrets: keeping it is a decision of whoever diagnoses a server ([decision 0024](1))."
-msgstr ""
+msgstr "보관하는 것에 시크릿이 있을 수 있습니다. 보관은 서버를 진단하는 사람이 정할 일입니다([결정 0024](1))."
 
 #: docs/profiles/format.md
 msgid "TLS and who the client is belong to the program."
-msgstr ""
+msgstr "TLS와 클라이언트가 누구인지는 프로그램에 속합니다."
 
 #: docs/profiles/format.md
 msgid "Where the server is belongs to the program."
-msgstr ""
+msgstr "서버가 어디 있는지는 프로그램에 속합니다."
 
 #: docs/profiles/format.md
 msgid "The JSON Schema"
-msgstr ""
+msgstr "The JSON Schema"
 
 #: docs/profiles/format.md
 msgid "[`kmip-profile.schema.json`](1) describes the same keys for editors that check YAML against a JSON Schema (with the YAML extension of VS Code, for example, a first line `# yaml-language-server: $schema=https://garaguv.github.io/KMIPKit/docs/schemas/kmip-profile.schema.json`; the [plugins](2) apply it to files named `*.kmip-profile.yaml`). It is generated from the table of settings of the reader (`cargo xtask codegen`; CI fails if it is out of date). The reader is what decides. It refuses what a schema cannot see: anchors, tags, keys given twice, or two rows that set one thing for a version. And it reads every value as text, so a value the schema wants as a string but YAML reads as a number (`source: 2024`) is flagged by an editor and accepted by the reader; quoting it satisfies both."
-msgstr ""
+msgstr "[`kmip-profile.schema.json`](1)은 YAML을 JSON Schema로 확인하는 편집기를 위해 같은 키를 설명합니다(예를 들어 VS Code의 YAML 확장에서는 첫 줄에 `# yaml-language-server: $schema=https://garaguv.github.io/KMIPKit/docs/schemas/kmip-profile.schema.json`을 씁니다. [플러그인](2)은 이름이 `*.kmip-profile.yaml`인 파일에 이를 적용합니다). 리더의 설정 표에서 생성합니다(`cargo xtask codegen`, 최신이 아니면 CI가 실패합니다). 기준이 되는 것은 리더입니다. 리더는 스키마가 볼 수 없는 것을 거부합니다: 앵커, 태그, 두 번 나온 키, 한 버전에 대해 한 가지를 정하는 두 행. 그리고 모든 값을 텍스트로 읽으므로, 스키마는 문자열을 원하지만 YAML은 숫자로 읽는 값(`source: 2024`)은 편집기가 표시해도 리더는 받아들입니다. 따옴표로 묶으면 둘 다 만족합니다."
 
 #: docs/profiles/format.md
 msgid "Loading a file"
-msgstr ""
+msgstr "파일 불러오기"
 
 #: docs/profiles/format.md
 msgid "Load, and give the profile at a version"
-msgstr ""
+msgstr "불러오고 한 버전의 프로필 받기"
 
 #: docs/profiles/format.md
 msgid "Load only"
-msgstr ""
+msgstr "불러오기만"
 
 #: docs/profiles/format.md
 msgid "Check only"
-msgstr ""
+msgstr "확인만"
 
 #: docs/profiles/format.md
 msgid "Rust (feature `profile-files`)"
-msgstr ""
+msgstr "Rust(`profile-files` feature)"
 
 #: docs/profiles/format.md
 msgid "`profiles::load_file(path)`, `profiles::load_str(text)`: the table, whose `at(version)` gives a profile"
-msgstr ""
+msgstr "`profiles::load_file(path)`, `profiles::load_str(text)`: `at(version)`이 프로필을 주는 표"
 
 #: docs/profiles/format.md
 msgid "the same, with `version` null"
-msgstr ""
+msgstr "같은 것, `version`은 null"
 
 #: docs/profiles/format.md
 msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. [docs/profiles.md](1) says more."
-msgstr ""
+msgstr "불러온 프로필은 프로그램이 실행되는 동안 라이브러리의 것입니다. `find`와 감지는 이를 내장된 것처럼 봅니다. 같은 프로필을 두 번 불러오면 첫 번째 것을 줍니다. 라이브러리에 이미 있는 제품과 버전의 프로필은 정확히 같은 내용이 아니면 거부합니다(내장 프로필의 파일을 불러오면 내장된 것을 줍니다). 프로그램 하나가 불러오는 프로필 파일은 최대 256개입니다. 자세한 내용은 [docs/profiles.md](1)에 있습니다."
 
 #: docs/probe.md
 msgid "The profile probe: `kmipkit-probe`"
-msgstr ""
+msgstr "프로필 프로브: `kmipkit-probe`"
 
 #: docs/probe.md
 msgid "A KMIP server may need something from its clients that KMIP does not say: masks written as numbers, names in hexadecimal, an answer read with a setting. A [server profile](1) holds what one product needs. `kmipkit-probe` finds it out: it talks to the server, tries each setting, and writes"
-msgstr ""
+msgstr "KMIP 서버에는 KMIP가 말하지 않는 것이 클라이언트에게 필요할 수 있습니다: 숫자로 쓴 마스크, 16진수로 쓴 이름, 어떤 설정으로 읽는 응답. [서버 프로필](1)은 한 제품에 필요한 것을 담습니다. `kmipkit-probe`가 이를 알아냅니다. 서버와 통신하며 설정을 하나씩 시험하고 다음을 작성합니다:"
 
 #: docs/probe.md
 msgid "the **profile**, a file every KMIPKit library loads, each setting with why and the requests that show it;"
-msgstr ""
+msgstr "모든 KMIPKit 라이브러리가 불러오는 파일인 **프로필**. 설정마다 이유와 이를 보여 주는 요청이 있습니다."
 
 #: docs/probe.md
 msgid "a **report** of everything it tried and what the server answered."
-msgstr ""
+msgstr "시도한 모든 것과 서버의 응답을 담은 **보고서**."
 
 #: docs/probe.md
 msgid "It decides by rules, with the same result for the same answers, and it **leaves nothing of its own on the server that can be used** ([what that means exactly](1))."
-msgstr ""
+msgstr "규칙으로 판단하므로 같은 응답에는 같은 결과가 나오며, **사용할 수 있는 자신의 것을 서버에 남기지 않습니다**([정확히 무슨 뜻인지](1))."
 
 #: docs/probe.md
 msgid "[Installing it](1)"
-msgstr ""
+msgstr "[설치하기](1)"
 
 #: docs/probe.md
 msgid "[What the server says it is](1)"
-msgstr ""
+msgstr "[서버가 자신을 무엇이라고 하는지](1)"
 
 #: docs/probe.md
 msgid "[What it leaves on the server](1)"
-msgstr ""
+msgstr "[서버에 남기는 것](1)"
 
 #: docs/probe.md
 msgid "[Stopping a run](1)"
-msgstr ""
+msgstr "[실행 멈추기](1)"
 
 #: docs/probe.md
 msgid "[If a run is cut](1)"
-msgstr ""
+msgstr "[실행이 끊겼을 때](1)"
 
 #: docs/probe.md
 msgid "[What the account needs](1)"
-msgstr ""
+msgstr "[계정에 필요한 것](1)"
 
 #: docs/probe.md
 msgid "[How each setting is measured](1)"
-msgstr ""
+msgstr "[설정마다의 측정 방법](1)"
 
 #: docs/probe.md
 msgid "[What else it looks at](1)"
-msgstr ""
+msgstr "[그 밖에 살펴보는 것](1)"
 
 #: docs/probe.md
 msgid "[Reading the report](1)"
-msgstr ""
+msgstr "[보고서 읽기](1)"
 
 #: docs/probe.md
 msgid "[When something needs a person](1)"
-msgstr ""
+msgstr "[사람이 필요할 때](1)"
 
 #: docs/probe.md
 msgid "[Using the profile](1)"
-msgstr ""
+msgstr "[프로필 사용하기](1)"
 
 #: docs/probe.md
 msgid "[Options](1)"
-msgstr ""
+msgstr "[옵션](1)"
 
 #: docs/probe.md
 msgid "Installing it"
-msgstr ""
+msgstr "설치하기"
 
 #: docs/probe.md
 msgid "The command comes with KMIPKit in every language. It is one program, inside the library: the options, the files it writes, what it prints and the exit codes are the same everywhere, so take it from the language you have:"
-msgstr ""
+msgstr "명령은 모든 언어의 KMIPKit에 들어 있습니다. 라이브러리 안에 있는 하나의 프로그램이므로 옵션, 작성하는 파일, 출력, 종료 코드가 어디서나 같습니다. 사용하는 언어의 것을 쓰세요:"
 
 #: docs/probe.md
 msgid "Install it"
-msgstr ""
+msgstr "설치"
 
 #: docs/probe.md
 msgid "What it needs"
-msgstr ""
+msgstr "필요한 것"
 
 #: docs/probe.md
 msgid "Nothing else: the wheel has the library inside."
-msgstr ""
+msgstr "다른 것은 필요 없음: 휠 안에 라이브러리가 있음."
 
 #: docs/probe.md
 msgid "[the jar and the native library](1)"
-msgstr ""
+msgstr "[jar와 네이티브 라이브러리](1)"
 
 #: docs/probe.md
 msgid "`KMIPKIT_LIBRARY`, the path of the library (from 1.1.0 on, only to use another than the jar's)."
-msgstr ""
+msgstr "라이브러리의 경로인 `KMIPKIT_LIBRARY`(1.1.0부터는 jar의 것이 아닌 다른 것을 사용할 때만)."
 
 #: docs/probe.md
 msgid "[the package](1) and the native library"
-msgstr ""
+msgstr "[패키지](1)와 네이티브 라이브러리"
 
 #: docs/probe.md
 msgid "A program of yours that calls [`Probe.Command(args)`](1)"
-msgstr ""
+msgstr "[`Probe.Command(args)`](1)를 호출하는 직접 만든 프로그램"
 
 #: docs/probe.md
 msgid "`KMIPKIT_LIBRARY`, the path of the library (from 1.1.0 on, only to use another than the package's)."
-msgstr ""
+msgstr "라이브러리의 경로인 `KMIPKIT_LIBRARY`(1.1.0부터는 패키지의 것이 아닌 다른 것을 사용할 때만)."
 
 #: docs/probe.md
 msgid "[the binding](1)"
-msgstr ""
+msgstr "[바인딩](1)"
 
 #: docs/probe.md
 msgid "A program of yours that calls [`kmipkit::Probe::command(args)`](1)"
-msgstr ""
+msgstr "[`kmipkit::Probe::command(args)`](1)를 호출하는 직접 만든 프로그램"
 
 #: docs/probe.md
 msgid "The C library."
-msgstr ""
+msgstr "C 라이브러리."
 
 #: docs/probe.md
 msgid "The C library, [where Go finds it](1)."
-msgstr ""
+msgstr "[Go가 찾는 곳](1)에 있는 C 라이브러리."
 
 #: docs/probe.md
 msgid "`npm install kmipkit`, from 1.3.0 on ([install](1))"
-msgstr ""
+msgstr "`npm install kmipkit`, 1.3.0부터([설치](1))"
 
 #: docs/probe.md
 msgid "Nothing else: the package has the library inside."
-msgstr ""
+msgstr "다른 것은 필요 없음: 패키지 안에 라이브러리가 있음."
 
 #: docs/probe.md
 msgid "[the C library](1), and the example [`kmipkit_probe.c`](2), compiled"
-msgstr ""
+msgstr "[C 라이브러리](1)와, 컴파일한 예제 [`kmipkit_probe.c`](2)"
 
 #: docs/probe.md
 msgid "`cargo install --locked kmipkit-probe` ([crates.io](1))"
@@ -2043,19 +2043,19 @@ msgstr "`cargo install --locked kmipkit-probe`([crates.io](1))"
 
 #: docs/probe.md
 msgid "Rust, and OpenSSL with its headers ([platforms](1))."
-msgstr ""
+msgstr "Rust, 그리고 헤더가 있는 OpenSSL([플랫폼](1))."
 
 #: docs/probe.md
 msgid "It is in every release from 0.3.0 on of Python, Java, Go and C, and in every one of C# and C++. From a clone, `cargo run -p kmipkit-probe --` takes the place of `kmipkit-probe`."
-msgstr ""
+msgstr "Python, Java, Go, C는 0.3.0부터의 모든 릴리스에, C#과 C++는 모든 릴리스에 있습니다. 복제한 저장소에서는 `kmipkit-probe` 대신 `cargo run -p kmipkit-probe --`를 씁니다."
 
 #: docs/probe.md
 msgid "`kmipkit-probe` is also a [package of its own](1), from 0.1.0 on. Its [releases](2) have the program ready to run for Linux (x86-64 and arm64, with the system's OpenSSL 3), macOS and Windows (OpenSSL inside), for whoever has none of those languages."
-msgstr ""
+msgstr "`kmipkit-probe`는 0.1.0부터 [자체 패키지](1)이기도 합니다. 이 언어들이 하나도 없는 사람을 위해, 그 [릴리스](2)에 Linux(x86-64와 arm64, 시스템의 OpenSSL 3 사용), macOS, Windows(OpenSSL 포함)에서 바로 실행할 수 있는 프로그램이 있습니다."
 
 #: docs/probe.md
 msgid "It tries KMIP over TLS (port 5696) and over HTTPS (port 5696 too, path `/kmip`) in TTLV, JSON and XML, in KMIP 3.0, 2.1 and 2.0, and leaves out what the server does not answer. Against Cosmian KMS 5.30.0, whose HTTPS is at another port (`--https-port 9998`), it takes some 20 seconds and 250 requests:"
-msgstr ""
+msgstr "TLS(포트 5696)와 HTTPS(역시 포트 5696, 경로 `/kmip`)로, TTLV, JSON, XML로, KMIP 3.0, 2.1, 2.0으로 시도하고, 서버가 응답하지 않는 것은 뺍니다. HTTPS가 다른 포트에 있는(`--https-port 9998`) Cosmian KMS 5.30.0을 상대로는 약 20초가 걸리고 요청이 250개쯤입니다:"
 
 #: docs/probe.md
 msgid "On Windows, a server of the same machine that listens only in IPv4 is measured much faster as `--host 127.0.0.1` (with `--server-name localhost` if that is the name in its certificate): `localhost` is tried in IPv6 first, and Windows takes some two seconds to say that nobody listens there, each time the probe connects."
@@ -2063,63 +2063,63 @@ msgstr ""
 
 #: docs/probe.md
 msgid "The two files are named after the product: `--product` and `--product-version`, or else what the server says of itself. **No file that is there is written over**: if one of the two is, both take a number (`cosmian-kms-5.30.0-2-report.md`), and the command prints the names it used. A file of `--transcript` that is there is refused before anything is sent."
-msgstr ""
+msgstr "두 파일의 이름은 제품에서 따옵니다: `--product`와 `--product-version`, 아니면 서버가 자신에 대해 말하는 것. **이미 있는 파일은 덮어쓰지 않습니다.** 둘 중 하나가 있으면 둘 다 번호가 붙으며(`cosmian-kms-5.30.0-2-report.md`), 명령이 사용한 이름을 출력합니다. `--transcript`의 파일이 이미 있으면 아무것도 보내기 전에 거부합니다."
 
 #: docs/probe.md
 msgid "To send nothing that creates or changes anything, add `--read-only`. All but two settings are measured the same."
-msgstr ""
+msgstr "무언가를 만들거나 바꾸는 것을 전혀 보내지 않으려면 `--read-only`를 추가하세요. 두 개를 제외한 모든 설정을 똑같이 측정합니다."
 
 #: docs/probe.md
 msgid "Every setting was decided (or says why it was not probed), and nothing of the probe's own can be used."
-msgstr ""
+msgstr "모든 설정을 정했고(또는 왜 측정하지 않았는지 말하고), 프로브 자체의 것 중 사용할 수 있는 것이 없습니다."
 
 #: docs/probe.md
 msgid "The measure is done and [something needs a person](1)."
-msgstr ""
+msgstr "측정이 끝났고 [사람이 필요한 것이 있습니다](1)."
 
 #: docs/probe.md
 msgid "The run could not be done ([nothing says which product it is](1), no channel answers...) or was interrupted, or an object of its own may still be usable or be left: the report says which."
-msgstr ""
+msgstr "실행할 수 없었거나([어떤 제품인지 아무것도 말해 주지 않음](1), 응답하는 채널이 없음...) 중단되었거나, 자체 객체를 아직 사용할 수 있거나 남아 있을 수 있습니다. 어느 것인지는 보고서에 있습니다."
 
 #: docs/probe.md
 msgid "To see what the library does under a run (each connection, request and refusal), turn on [its logs](1), which carry no key and no password. They are off by default, and go to the standard error, among the progress, or to the end of the file `KMIPKIT_LOG_FILE` names:"
-msgstr ""
+msgstr "실행하는 동안 라이브러리가 하는 일(연결, 요청, 거부마다)을 보려면 [로그](1)를 켜세요. 키와 비밀번호는 담지 않습니다. 기본적으로 꺼져 있고, 진행 상황 사이의 표준 오류나 `KMIPKIT_LOG_FILE`이 지정한 파일의 끝으로 갑니다:"
 
 #: docs/probe.md
 msgid "What the server says it is"
-msgstr ""
+msgstr "서버가 자신을 무엇이라고 하는지"
 
 #: docs/probe.md
 msgid "A profile is of one product at one version, so the probe first asks the server what it is: its *Server Name* (or its *Product Name*), its *Server Version* and its *Vendor Identification*, in the answer to *Query*. What the first answer leaves out is asked again in every other version and channel the server has."
-msgstr ""
+msgstr "프로필은 한 제품의 한 버전에 대한 것이므로, 프로브는 먼저 서버에 무엇인지 묻습니다: *Query*의 응답에 있는 *Server Name*(또는 *Product Name*), *Server Version*, *Vendor Identification*. 첫 응답에 없는 것은 서버에 있는 다른 모든 버전과 채널로 다시 묻습니다."
 
 #: docs/probe.md
 msgid "**What nobody says, you have to say.** KMIP requires none of it but the vendor, and some servers give only that (Utimaco ESKM 8.54.9 does). If one of the three is missing, or the version is not `major.minor.patch`, the probe measures nothing, makes nothing on the server, and ends with code 1 and what to give:"
-msgstr ""
+msgstr "**아무도 말해 주지 않는 것은 직접 지정해야 합니다.** KMIP는 벤더 외에는 아무것도 요구하지 않으며, 벤더만 알려 주는 서버도 있습니다(Utimaco ESKM 8.54.9가 그렇습니다). 셋 중 하나가 없거나 버전이 `major.minor.patch`가 아니면, 프로브는 아무것도 측정하지 않고 서버에 아무것도 만들지 않으며, 코드 1과 함께 무엇을 지정할지 알려 주고 끝납니다:"
 
 #: docs/probe.md
 msgid "Missing"
-msgstr ""
+msgstr "없는 것"
 
 #: docs/probe.md
 msgid "Give"
-msgstr ""
+msgstr "지정할 것"
 
 #: docs/probe.md
 msgid "The name"
-msgstr ""
+msgstr "이름"
 
 #: docs/probe.md
 msgid "`--product-version 8.5.0`: the one its administrator sees"
-msgstr ""
+msgstr "`--product-version 8.5.0`: 관리자가 보는 버전"
 
 #: docs/probe.md
 msgid "Who makes it"
-msgstr ""
+msgstr "만드는 곳"
 
 #: docs/probe.md
 msgid "`--product-vendor \"Acme Inc.\"`. It is not `--vendor`, which names tables KMIPKit has."
-msgstr ""
+msgstr "`--product-vendor \"Acme Inc.\"`. KMIPKit에 있는 표를 지정하는 `--vendor`와는 다릅니다."
 
 #: docs/probe.md
 msgid "The vendor is never taken for the name of the product, and what one answer says is not put together with what another says of a different product. If no single answer has the name, the version and the vendor, the profile has no `identifies` either. What you give wins over what the server says, and the profile says in `source` what was given by hand. Such a profile has no `identifies`, because nothing in the server's answers could lead [the detection](1) back to it: the program names it."
