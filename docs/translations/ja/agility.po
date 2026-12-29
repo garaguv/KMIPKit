@@ -3,207 +3,207 @@ msgstr "Language: ja\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/rust/agility.md
 msgid "Crypto-agility in Rust"
-msgstr ""
+msgstr "Rust でのクリプトアジリティ"
 
 #: docs/rust/agility.md
 msgid "Part of the [Rust guide](1). The crate `kmipkit-agility` applies a policy kept outside the program to every request a client sends, and makes keys as the policy's recipes say. What a policy says and how it is applied, in every language: [Crypto-agility](2). The format of a policy: [its reference](3). What crypto-agility does not do, in any language (it reads no calendar, rotates nothing by itself, destroys no key): [what it is not](4)."
-msgstr ""
+msgstr "[Rust のガイド](1)の一部です。クレート `kmipkit-agility` は、プログラムの外に置いたポリシーを、クライアントが送信するすべてのリクエストに適用し、ポリシーのレシピのとおりに鍵を作ります。ポリシーが何を定め、どう適用されるかは、すべての言語に共通です: [クリプトアジリティ](2)。ポリシーの形式: [リファレンス](3)。クリプトアジリティがどの言語でも行わないこと（予定表は読み取らず、自分でローテーションすることも、鍵を破棄することもありません）: [含まれないもの](4)。"
 
 #: docs/rust/agility.md
 msgid "The crate is on crates.io from 1.0.0 on, and asks for the `kmipkit` it was released with, or a newer compatible one. For a commit that is not released, take both from the same clone, because a `Client` of the crate of crates.io is another type:"
-msgstr ""
+msgstr "クレートは 1.0.0 以降 crates.io にあり、いっしょにリリースされた `kmipkit`、またはそれと互換性のある新しいものを必要とします。リリースされていないコミットでは、両方を同じクローンから取ってください。crates.io のクレートの `Client` は、別の型だからです。"
 
 #: docs/rust/agility.md
 msgid "Its feature `tokio` adds, for the asynchronous client, `Guard::create_key_async`, `key_async`, `rotate_async`, `rotate_if_due_async`, `inventory_async`, `migrate_async`, `reencrypt_async`, `sign_dual_async` and `verify_dual_async`, and the functions `inventory_async`, `certificates_async` and `renew_certificate_async`. `Policy::check_async` is [`check`](1)."
-msgstr ""
+msgstr "機能 `tokio` は、非同期クライアントのために、`Guard::create_key_async`、`key_async`、`rotate_async`、`rotate_if_due_async`、`inventory_async`、`migrate_async`、`reencrypt_async`、`sign_dual_async`、`verify_dual_async` と、関数 `inventory_async`、`certificates_async`、`renew_certificate_async` を加えます。`Policy::check_async` は [`check`](1) です。"
 
 #: docs/rust/agility.md
 msgid "The pieces"
-msgstr ""
+msgstr "構成要素"
 
 #: docs/rust/agility.md
 msgid "Reads a policy and checks it whole. Fails with `PolicyError::Io` if the file cannot be read, and `PolicyError::Invalid(problem)` if it is not a valid policy: `problem` has the line, the column, the key and why."
-msgstr ""
+msgstr "ポリシーを読み取り、全体を検査します。ファイルを読み取れなければ `PolicyError::Io`、有効なポリシーでなければ `PolicyError::Invalid(problem)` で失敗します。`problem` に、行、列、キー、理由があります。"
 
 #: docs/rust/agility.md
 msgid "A policy applied as `mode` says: `Mode::Enforce`, `Mode::Warn` (every rule is reported, past a refusal) or `Mode::Off` (`Mode::default()`). A policy that says `deprecated: true` is not applied (`set_policy` too). A clone of a guard is the same guard."
-msgstr ""
+msgstr "`mode` のとおりに適用されるポリシー: `Mode::Enforce`、`Mode::Warn`（拒否となる規則の後も含め、すべての規則を報告する）、`Mode::Off`（`Mode::default()`）。`deprecated: true` と書かれたポリシーは適用されません（`set_policy` でも同じ）。ガードのクローンは、同じガードです。"
 
 #: docs/rust/agility.md
 msgid "The function to give to `ClientBuilder::request_hook`, or `Client::set_request_hook`: every request of the client goes through the policy."
-msgstr ""
+msgstr "`ClientBuilder::request_hook` または `Client::set_request_hook` に渡す関数: クライアントのすべてのリクエストがポリシーを通ります。"
 
 #: docs/rust/agility.md
 msgid "Makes the key `recipe` says, named `name`: a *Create* or a *Create Key Pair*. For a key pair, the private key is named `name` and the public key `name` with `PUBLIC_SUFFIX` (`-public`) after it: names are unique on a server. Returns `Created`, with `unique_identifier` and, for a key pair, `public_key`. `create_key_async` does the same with `kmipkit::aio::Client`."
-msgstr ""
+msgstr "`recipe` が定める鍵を、`name` という名前で作ります: *Create* または *Create Key Pair*。鍵ペアでは、秘密鍵の名前は `name`、公開鍵の名前は `name` の後ろに `PUBLIC_SUFFIX`（`-public`）を付けたものです。サーバーでは名前が一意だからです。`unique_identifier` と、鍵ペアでは `public_key` を持つ `Created` を返します。`create_key_async` は、`kmipkit::aio::Client` で同じことを行います。"
 
 #: docs/rust/agility.md
 msgid "The identifier of the one *Active* key with that *Name*. None, or several, is a `KeyError`."
-msgstr ""
+msgstr "その *Name* を持つ、ただ 1 つの *Active* の鍵の識別子。1 つもないか、複数あれば、`KeyError` です。"
 
 #: docs/rust/agility.md
 msgid "Gives the key in use new material, and returns `Rotated` ([below](1)). `RotateOptions::default()`, or `.offset(seconds)` for an overlap."
-msgstr ""
+msgstr "使用中の鍵に新しいマテリアルを与え、`Rotated` を返します（[下記](1)）。`RotateOptions::default()`、または重なりを設ける `.offset(seconds)`。"
 
 #: docs/rust/agility.md
 msgid "The same if the key is older than the recipe's `rotate_every` (`recipe.rotate_every()`); `None` if it is not due."
-msgstr ""
+msgstr "鍵がレシピの `rotate_every`（`recipe.rotate_every()`）より古い場合に、同じことを行います。時期が来ていなければ `None`。"
 
 #: docs/rust/agility.md
 msgid "Every key the client can see, against the policies in force: an `Inventory`. It only reads. `InventoryOptions::default()`, or `.page_size(keys)`: 500 by default, and with 0."
-msgstr ""
+msgstr "クライアントから見えるすべての鍵を、有効なポリシーと照合したもの: `Inventory`。読み取るだけです。`InventoryOptions::default()`、または `.page_size(keys)`: デフォルトは 500 で、0 でも同じです。"
 
 #: docs/rust/agility.md
 msgid "[Which certificates of the server end soon, and their renewal](1). They need no guard (from 1.2.0 on)."
-msgstr ""
+msgstr "[サーバーのどの証明書の期限が近いかと、その更新](1)。ガードは必要ありません（1.2.0 以降）。"
 
 #: docs/rust/agility.md
 msgid "[What is in the KMS, without policies](1), and its CBOM with the certificates (from 1.3.0 on)."
-msgstr ""
+msgstr "[ポリシーなしで、KMS に何があるか](1)と、証明書を含むその CBOM（1.3.0 以降）。"
 
 #: docs/rust/agility.md
 msgid "The request `create_key` sends, with the mark: a `KeyRequest::Object` (a `CreateRequest`) or a `KeyRequest::Pair` (a `CreateKeyPairRequest`), for the KMIP `version` of the connection. To send it another way: in a batch, through a pool. Fails as `create_key` fails before sending anything."
-msgstr ""
+msgstr "`create_key` が送信するリクエストを、マーク付きで返します: 接続の KMIP `version` のための、`KeyRequest::Object`（`CreateRequest`）または `KeyRequest::Pair`（`CreateKeyPairRequest`）。バッチやプールなど、別の方法で送信するためのものです。`create_key` が何かを送信する前に失敗するのと同じ場合に失敗します。"
 
 #: docs/rust/agility.md
 msgid "Calls `function` with the name and the new key of each rotation and migration, as soon as the server has made it: for [a future that is dropped](1). It takes the place of the one before. If it panics, that is logged at `error` and the task goes on. From 1.5.0 on."
-msgstr ""
+msgstr "サーバーが鍵を作るとすぐに、ローテーションと移行のそれぞれについて、名前と新しい鍵を渡して `function` を呼び出します: [ドロップされた future](1) のためのものです。以前のものを置き換えます。パニックを起こすと、`error` でログに記録され、作業は続きます。1.5.0 以降。"
 
 #: docs/rust/agility.md
 msgid "Calls `function` with every `Finding`: what a rule refused, warned of or filled in, of which policy, in which operation, and whether it was enforced (not in warn mode, nor a field filled in a request that was refused). Besides, `FindingKind::Unavailable` and `FindingKind::NotMarked` (an object not marked because the program wrote the attribute the mark goes in), with no rule. A call's `preview` and `validate` ask the guard too, so what they would send is reported. On the thread that sends the request, before it is sent: it must be quick. A function that panics is logged at `error`, `a listener of findings failed; the request goes on`. `guard.clear_listener()` takes it away."
-msgstr ""
+msgstr "すべての `Finding` について `function` を呼び出します: 規則が何を拒否し、警告し、または補ったか、どのポリシーのものか、どの操作か、強制されたかどうか（警告モードの場合と、拒否されたリクエストで補われたフィールドは、強制されていません）。ほかに、規則のない `FindingKind::Unavailable` と `FindingKind::NotMarked`（マークを入れる属性をプログラムが書いたため、マークが付かなかったオブジェクト）があります。呼び出しの `preview` と `validate` もガードに問い合わせるので、送信されるはずのものが報告されます。リクエストを送信するスレッドで、送信前に呼び出されるので、短時間で終わらなければなりません。パニックを起こした関数は、`error` で `a listener of findings failed; the request goes on` としてログに記録されます。`guard.clear_listener()` で取り除きます。"
 
 #: docs/rust/agility.md
 msgid "Change the policy (one, alone) or the mode for the requests sent from now on."
-msgstr ""
+msgstr "以後に送信するリクエストについて、ポリシー（1 つだけ）またはモードを変更します。"
 
 #: docs/rust/agility.md
 msgid "Where the guard writes which policies each object was made under ([the mark](1)): `PolicyTag::ApplicationSpecificInformation` (the default; namespace `TAG_NAMESPACE`, `kmipkit-agility`), `PolicyTag::VendorAttribute` (`TAG_VENDOR`: `kmipkit`, `agility-policy`), `PolicyTag::Description` (only if the request has none) or `PolicyTag::Off`. The hook writes it in Enforce mode, but not in a request where the program wrote that attribute itself (`FindingKind::NotMarked` then); `create_key` in any mode, with the recipe."
-msgstr ""
+msgstr "各オブジェクトがどのポリシーの下で作られたかを、ガードがどこに書くか（[マーク](1)）: `PolicyTag::ApplicationSpecificInformation`（デフォルト。名前空間は `TAG_NAMESPACE`、`kmipkit-agility`）、`PolicyTag::VendorAttribute`（`TAG_VENDOR`: `kmipkit`、`agility-policy`）、`PolicyTag::Description`（リクエストにない場合だけ）、`PolicyTag::Off`。フックは Enforce モードで書きますが、プログラムがその属性を自分で書いたリクエストには書きません（その場合は `FindingKind::NotMarked`）。`create_key` は、どのモードでも、レシピとともに書きます。"
 
 #: docs/rust/agility.md
 msgid "The policy's version, the first 16 hexadecimal digits of the SHA-256 of the text it was read from (signature included), as the central server and the mark name it; its `serial`; whether it says `deprecated: true`."
-msgstr ""
+msgstr "ポリシーのバージョン。読み取り元のテキスト（署名を含む）の SHA-256 の、最初の 16 桁の 16 進数で、中央サーバーとマークもこれを名前に使います。`serial`。`deprecated: true` と書かれているかどうか。"
 
 #: docs/rust/agility.md
 msgid "The policies in force, by name (one for `Guard::new`, the set of a store), and the mode."
-msgstr ""
+msgstr "有効なポリシー（名前順。`Guard::new` では 1 つ、ストアではその集合）と、モード。"
 
 #: docs/rust/agility.md
 msgid "What the policy says of one request message, as the hook answers: `Verdict::Send`, `Verdict::Refuse(reason)` or `Verdict::Fill(message)`. To try a policy on a message without a client."
-msgstr ""
+msgstr "フックが答えるのと同じように、1 つのリクエストメッセージについてポリシーが述べること: `Verdict::Send`、`Verdict::Refuse(reason)`、`Verdict::Fill(message)`。クライアントなしで、メッセージに対してポリシーを試すためのものです。"
 
 #: docs/rust/agility.md
 msgid "Whether the client's server can make the key of each recipe, as a `KmsReport` ([below](1))."
-msgstr ""
+msgstr "クライアントのサーバーが各レシピの鍵を作れるかどうかを、`KmsReport` で返します（[下記](1)）。"
 
 #: docs/rust/agility.md
 msgid "The recipes: what each `makes` (`Makes::Object(object_type)` or `Makes::KeyPair`) and its attributes, as items."
-msgstr ""
+msgstr "レシピ: それぞれが何を作るか（`makes`: `Makes::Object(object_type)` または `Makes::KeyPair`）と、アイテムとしての属性。"
 
 #: docs/rust/agility.md
 msgid "A refusal is the library's `Error::Refused(reason)`, of kind `ErrorKind::Refused`: nothing was sent, and the reason names the policy, the rule and what it found:"
-msgstr ""
+msgstr "拒否は、ライブラリの `Error::Refused(reason)` で、種類は `ErrorKind::Refused` です。何も送信されておらず、理由が、ポリシー、規則、見つかったものを示します。"
 
 #: docs/rust/agility.md
 msgid "`create_key` with a recipe the policy does not have fails the same way, before anything is sent. An attribute of the recipe the connection's KMIP version does not have fails with `Error::InvalidRequest`, also before anything is sent."
-msgstr ""
+msgstr "ポリシーにないレシピを指定した `create_key` も、何かを送信する前に、同じように失敗します。接続の KMIP バージョンにないレシピの属性は、これも何かを送信する前に、`Error::InvalidRequest` で失敗します。"
 
 #: docs/rust/agility.md
 msgid "What the policy does is logged with the `log` facade under the target `kmipkit_agility::LOG_TARGET`, `kmipkit::agility`: refusals and warnings at `warn`, fields filled in at `info`."
-msgstr ""
+msgstr "ポリシーが行うことは、`log` ファサードで、ターゲット `kmipkit_agility::LOG_TARGET`、`kmipkit::agility` に記録されます。拒否と警告は `warn`、補われたフィールドは `info` です。"
 
 #: docs/rust/agility.md
 msgid "Making keys by recipe, and a refusal"
-msgstr ""
+msgstr "レシピによる鍵の作成と、拒否"
 
 #: docs/rust/agility.md
 msgid "The program asks for a \"payments-dek\" of the policy [`payments.yaml`](1), and names no algorithm; a DES key is refused before it leaves. It runs against any server, and against the [test server](2), with the same variables as [the examples of the library](3):"
-msgstr ""
+msgstr "プログラムは、ポリシー [`payments.yaml`](1) の「payments-dek」を求め、アルゴリズムは指定しません。DES の鍵は、送信される前に拒否されます。どのサーバーに対しても、また[テストサーバー](2)に対しても、[ライブラリのサンプル](3)と同じ変数で実行できます。"
 
 #: docs/rust/agility.md
 msgid "What it prints against the test server, which names objects `fake-1`, `fake-2`... in the order it makes them (another server gives its own identifiers):"
-msgstr ""
+msgstr "オブジェクトを作った順に `fake-1`、`fake-2` のように名付けるテストサーバーに対して、表示されるもの（別のサーバーは独自の識別子を返します）:"
 
 #: docs/rust/agility.md
 msgid "Rolling out a stricter policy"
-msgstr ""
+msgstr "より厳しいポリシーの展開"
 
 #: docs/rust/agility.md
 msgid "A stricter policy is first tried in warn mode, where every request still goes out and what it would refuse is reported to a function of the program's; then it is enforced; then it is replaced while the program runs, as a refresh from outside would:"
-msgstr ""
+msgstr "より厳しいポリシーは、まず警告モードで試します。すべてのリクエストは引き続き送信され、拒否されるはずのものがプログラムの関数に報告されます。次にそれを強制し、さらに、外部からの更新と同じように、プログラムの動作中に置き換えます。"
 
 #: docs/rust/agility.md
 msgid "Against the test server, after the program above:"
-msgstr ""
+msgstr "上のプログラムの後、テストサーバーに対して:"
 
 #: docs/rust/agility.md
 msgid "Which policies a key was made under"
-msgstr ""
+msgstr "鍵がどのポリシーの下で作られたか"
 
 #: docs/rust/agility.md
 msgid "The guard writes them in the key, and the program reads them back with *Get Attributes* and finds every key made under the same versions with a *Locate*:"
-msgstr ""
+msgstr "ガードがそれを鍵に書き、プログラムは、*Get Attributes* で読み取り、同じバージョンの下で作られたすべての鍵を *Locate* で見つけます。"
 
 #: docs/rust/agility.md
 msgid "Keys by name, rotation and the inventory"
-msgstr ""
+msgstr "名前による鍵、ローテーション、インベントリ"
 
 #: docs/rust/agility.md
 msgid "What each does, and what to be careful with, in every language: [keys by name, rotation and the inventory](1). Two things the program does itself: it activates a key it has just made, and it keeps the identifier of the key with the data it encrypts."
-msgstr ""
+msgstr "それぞれが何を行い、何に注意するべきかは、すべての言語に共通です: [名前による鍵、ローテーション、インベントリ](1)。プログラムが自分で行うことが 2 つあります。作ったばかりの鍵をアクティブ化することと、暗号化したデータとともに鍵の識別子を保存することです。"
 
 #: docs/rust/agility.md
 msgid "`rotate` returns `Rotated`:"
-msgstr ""
+msgstr "`rotate` は `Rotated` を返します。"
 
 #: docs/rust/agility.md
 msgid "The new key, as `create_key` gives it: `unique_identifier` and, for a pair, `public_key`."
-msgstr ""
+msgstr "`create_key` が返すものと同じ、新しい鍵: `unique_identifier` と、鍵ペアでは `public_key`。"
 
 #: docs/rust/agility.md
 msgid "Its state, and that of its public key, read afterwards; `None` if it could not be read."
-msgstr ""
+msgstr "後で読み取った、その状態と公開鍵の状態。読み取れなければ `None`。"
 
 #: docs/rust/agility.md
 msgid "The same of the old key."
-msgstr ""
+msgstr "古い鍵についての同じもの。"
 
 #: docs/rust/agility.md
 msgid "What is not as it should be; empty if nothing is. Each is a `RotationProblem`: its `kind`, a `RotationProblemKind` (`NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`, `NotAsRecipe`), and its `message`. [What to do with each](1)."
-msgstr ""
+msgstr "本来の状態ではないもの。なければ空です。それぞれ `RotationProblem` で、`kind` の `RotationProblemKind`（`NameNotMoved`、`NotActive`、`Dates`、`ReplacedNotActive`、`NotMarked`、`Unread`、`NotAsRecipe`）と `message` を持ちます。[それぞれへの対処](1)。"
 
 #: docs/rust/agility.md
 msgid "`key`, `rotate` and `rotate_if_due` fail with a `KeyError`, which says why:"
-msgstr ""
+msgstr "`key`、`rotate`、`rotate_if_due` は、理由を示す `KeyError` で失敗します。"
 
 #: docs/rust/agility.md
 msgid "No *Active* key has the name. If a *Pre-Active* one has, the text has its identifier."
-msgstr ""
+msgstr "その名前を持つ *Active* の鍵がありません。*Pre-Active* のものがあれば、テキストにその識別子が入ります。"
 
 #: docs/rust/agility.md
 msgid "More than one has it."
-msgstr ""
+msgstr "複数あります。"
 
 #: docs/rust/agility.md
 msgid "The key is not what the recipe says, or its mark names another recipe."
-msgstr ""
+msgstr "鍵がレシピの定めるものではないか、マークが別のレシピを示しています。"
 
 #: docs/rust/agility.md
 msgid "The server did not say something that has to be known, or says what cannot be."
-msgstr ""
+msgstr "知る必要のあることをサーバーが述べなかったか、ありえないことを述べています。"
 
 #: docs/rust/agility.md
 msgid "The new key could not protect data, for the dates of the old one."
-msgstr ""
+msgstr "古い鍵の日付により、新しい鍵ではデータを保護できません。"
 
 #: docs/rust/agility.md
 msgid "A request failed or was refused, or no policy in force has the recipe: the library's `Error`."
-msgstr ""
+msgstr "リクエストが失敗したか拒否されたか、有効などのポリシーにもレシピがありません: ライブラリの `Error`。"
 
 #: docs/rust/agility.md
 msgid "If it was the *Re-key* that failed, and not because the server or the hook refused it, the server may have made the key: before trying again, ask for it by name ([why](1))."
-msgstr ""
+msgstr "失敗したのが *Re-key* で、サーバーまたはフックによる拒否が理由でない場合、サーバーが鍵を作った可能性があります。もう一度試す前に、名前で鍵を求めてください（[理由](1)）。"
 
 #: docs/rust/agility.md
 msgid "In a function that returns the library's `Error`, `?` makes one of it: that of `Client`, or an `Error::Refused` with the text."
@@ -211,47 +211,47 @@ msgstr ""
 
 #: docs/rust/agility.md
 msgid "`inventory` returns the `keys`, each an `InventoryKey`, and `complete`, `false` if the server did not give every key it says it has. Of each key, `made_under` is a `MadeUnder` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](1)), `quantum_safe` is `Some(true)`, `Some(false)` or `None` when it is not known (from 1.1.0 on), `today` a `RulesToday` (`Allowed`, `Refused` with the policy, the rule and why, `Unknown` with what was missing; `NotAsked`), `due` is `None` when it is not known, or when the recipe is not, and `error` says why the key could not be read. The names come from the server: escape them before printing them."
-msgstr ""
+msgstr "`inventory` は、それぞれが `InventoryKey` である `keys` と、サーバーが、あると述べたすべての鍵を返さなかった場合に `false` になる `complete` を返します。各鍵について、`made_under` は `MadeUnder`（`InForce`、`Other`、`Unmarked`、`Unknown`。[ポリシーなしの場合](1)は `NotAsked`）です。`quantum_safe` は `Some(true)`、`Some(false)`、または分からない場合の `None` です（1.1.0 以降）。`today` は `RulesToday`（`Allowed`、ポリシーと規則と理由を持つ `Refused`、何が欠けていたかを示す `Unknown`、`NotAsked`）です。`due` は、分からない場合、またはレシピが分からない場合に `None` です。`error` は、鍵を読み取れなかった理由を示します。名前はサーバーから来るものなので、表示する前にエスケープしてください。"
 
 #: docs/rust/agility.md
 msgid "From 1.1.0 on, `inventory.csv()` gives the inventory as CSV and `inventory.cbom()` as a CycloneDX 1.6 CBOM in JSON, both as a `String` ([the formats](1))."
-msgstr ""
+msgstr "1.1.0 以降、`inventory.csv()` はインベントリを CSV として、`inventory.cbom()` は JSON の CycloneDX 1.6 CBOM として、どちらも `String` で返します（[形式](1)）。"
 
 #: docs/rust/agility.md
 msgid "What it prints against Cosmian KMS 5.30.0:"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 に対して表示されるもの:"
 
 #: docs/rust/agility.md
 msgid "Certificates that expire, and their renewal"
-msgstr ""
+msgstr "期限が切れる証明書と、その更新"
 
 #: docs/rust/agility.md
 msgid "From 1.2.0 on. What each does, what the server is asked and what to do with each problem, in every language: [Certificates](1). Neither needs a policy nor a guard: a client is enough."
-msgstr ""
+msgstr "1.2.0 以降。それぞれが何を行い、サーバーに何を求め、それぞれの問題にどう対処するかは、すべての言語に共通です: [証明書](1)。どちらにもポリシーやガードは必要なく、クライアントだけで十分です。"
 
 #: docs/rust/agility.md
 msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; the `page_size` of the `InventoryOptions` is the *Maximum Items* of each *Locate*."
-msgstr ""
+msgstr "クライアントから見える証明書: `CertificateInventory`。`within` は `Duration` で、`InventoryOptions` の `page_size` は、それぞれの *Locate* の *Maximum Items* です。"
 
 #: docs/rust/agility.md
 msgid "Has the server issue it again: a `Renewed`, or a `KeyError`. A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name."
-msgstr ""
+msgstr "サーバーに証明書を発行し直させます: `Renewed` または `KeyError`。*Certify* で作られた新しい証明書の名前には、本来の名前を受け継ぐまで、`RENEWING_SUFFIX` が付きます。"
 
 #: docs/rust/agility.md
 msgid "`offset`, in seconds; `public_key`, that of a new pair of the server (an `Identifier`: `Identifier::Reference` for a *Reference* of KMIP 3.0); `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. Each has a method: `RenewOptions::default().public_key(id)`."
-msgstr ""
+msgstr "秒単位の `offset`。サーバーの新しい鍵ペアの `public_key`（`Identifier`。KMIP 3.0 の *Reference* には `Identifier::Reference`）。PKCS#10 の要求 `certificate_request`（DER または PEM）。リクエストの `attributes`。それぞれにメソッドがあります: `RenewOptions::default().public_key(id)`。"
 
 #: docs/rust/agility.md
 msgid "The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before` and `not_after` (seconds since 1970), `public_key`, `replaced_by`, `expiring` (`None` if it is not known) and `error`; from 1.3.0 on, `signature_algorithm` (its name in OpenSSL), `key_algorithm` (that of its public key, its name in KMIP) and `key_length` (of an RSA, a DSA or an EC key)."
-msgstr ""
+msgstr "`certificates` と、それが完全かどうかの `complete`。それぞれについて: `unique_identifier`、`names`、`state`、`subject`、`alternative_names`、`issuer`、`serial_number`、`not_before` と `not_after`（1970 年からの秒数）、`public_key`、`replaced_by`、`expiring`（分からなければ `None`）、`error`。1.3.0 以降は、`signature_algorithm`（OpenSSL での名前）、`key_algorithm`（公開鍵のもの、KMIP での名前）、`key_length`（RSA、DSA、EC の鍵のもの）も。"
 
 #: docs/rust/agility.md
 msgid "`created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `RotationProblemKind::NotAsReplaced` is only of a renewal."
-msgstr ""
+msgstr "後で読み取った、それぞれが `InventoryCertificate` である `created` と `replaced`。それぞれが `RotationProblem` である `problems`。`RotationProblemKind::NotAsReplaced` は、更新だけのものです。"
 
 #: docs/rust/agility.md
 msgid "The list fails only if the certificates cannot be listed. One whose dates are not known is not one that lasts: tell somebody of it too."
-msgstr ""
+msgstr "一覧が失敗するのは、証明書を一覧にできない場合だけです。日付が分からない証明書は、期限が切れない証明書ではありません。それも誰かに知らせてください。"
 
 #: docs/rust/agility.md
 msgid "What a renewal fails with, before there is a new certificate, is `KeyError::NotKnown` if the certificate or its *State* cannot be read, `Several` if it is not known which one renews it, and `Client` with an `Error::Refused` if what is asked cannot be done or with the error of the request. Once there is one it does not fail: look at the problems before you install it."
@@ -259,43 +259,43 @@ msgstr ""
 
 #: docs/rust/agility.md
 msgid "The texts come from the server: escape them before they go to a terminal, as the example does with `{:?}` ([`certificate_expiry.rs`](1)). Without an argument it lists, and with an identifier it renews that certificate:"
-msgstr ""
+msgstr "テキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。サンプルでは `{:?}` を使っています（[`certificate_expiry.rs`](1)）。引数がなければ一覧を表示し、識別子を指定すればその証明書を更新します。"
 
 #: docs/rust/agility.md
 msgid "What is in the KMS, without policies"
-msgstr ""
+msgstr "ポリシーなしで、KMS に何があるか"
 
 #: docs/rust/agility.md
 msgid "From 1.3.0 on. For a program that has no policies and wants to know what is in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an inventory without policies leaves out: [the certificates in the CBOM](1) and [without policies](2)."
-msgstr ""
+msgstr "1.3.0 以降。ポリシーを持たず、KMS に何があるかを知りたいプログラムのためのものです。クライアントだけで十分で、ガードは必要ありません。CBOM が証明書について示すことと、ポリシーなしのインベントリに含まれないもの: [CBOM の証明書](1)と[ポリシーなしの場合](2)。"
 
 #: docs/rust/agility.md
 msgid "Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](1). Of each key, `made_under` is `MadeUnder::NotAsked`, `today` is `RulesToday::NotAsked`, `policies` is empty, and `recipe` and `due` are `None`. `error` also says which attribute the server gave and cannot be read."
-msgstr ""
+msgstr "クライアントから見えるすべての鍵を、何とも照合せずに返します: [`guard.inventory`](1) のものと同じ `Inventory`。各鍵について、`made_under` は `MadeUnder::NotAsked`、`today` は `RulesToday::NotAsked`、`policies` は空、`recipe` と `due` は `None` です。`error` は、サーバーが返したどの属性を読み取れないかも示します。"
 
 #: docs/rust/agility.md
 msgid "The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent."
-msgstr ""
+msgstr "このインベントリ、またはガードのインベントリに、`certificates` が返した `CertificateInventory` を加えた CBOM。`inventory.cbom()` には鍵だけが入ります。リクエストは送信しません。"
 
 #: docs/rust/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`kms_cbom.rs`](1) prints the CBOM of a KMS and changes nothing:"
-msgstr ""
+msgstr "インベントリのテキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。CBOM は JSON で、JSON の方法でエスケープされています。[`kms_cbom.rs`](1) は、KMS の CBOM を表示し、何も変更しません。"
 
 #: docs/rust/agility.md
 msgid "Migration, re-encryption and two signatures"
-msgstr ""
+msgstr "移行、再暗号化、二重の署名"
 
 #: docs/rust/agility.md
 msgid "**The old key has the data.** Nothing here destroys a key: keep the old one while anything is under it, and store what was encrypted again whole before you let go of what it replaces."
-msgstr ""
+msgstr "**データは古い鍵の下にあります。** ここにあるものが鍵を破棄することはありません。何かがその鍵の下にある間は、古い鍵を保持してください。また、暗号化し直したものの全体を保存してから、それが置き換えるものを手放してください。"
 
 #: docs/rust/agility.md
 msgid "What each does, and what to be careful with: [another algorithm: migration](1)."
-msgstr ""
+msgstr "それぞれが何を行い、何に注意するべきか: [別のアルゴリズム: 移行](1)。"
 
 #: docs/rust/agility.md
 msgid "`migrate(client, recipe, name)` returns `None` if the key is what the recipe says already, and otherwise a `Rotated`, the one of [a rotation](1): `created` is the new key, `replaced` the old one. Its `problems` have two more kinds, `NotLinked` and `OtherNames`; both have `NotAsRecipe`, a new key that is not what was asked for. `NameNotMoved` is there whenever it stopped before its end: call it again. The new key is named with `MIGRATING_SUFFIX` until then."
-msgstr ""
+msgstr "`migrate(client, recipe, name)` は、鍵がすでにレシピの定めるものであれば `None` を、そうでなければ[ローテーション](1)のものと同じ `Rotated` を返します。`created` が新しい鍵、`replaced` が古い鍵です。`problems` には、さらに 2 つの種類 `NotLinked` と `OtherNames` があります。どちらの操作にも、求められたものではない新しい鍵を示す `NotAsRecipe` があります。`NameNotMoved` は、終わる前に止まったときには必ずあります。その場合は、もう一度呼び出してください。それまで、新しい鍵の名前には `MIGRATING_SUFFIX` が付いています。"
 
 #: docs/rust/agility.md
 msgid "`reencrypt(client, recipe, name, &data, &options)` takes and gives an `Encrypted`, or gives `None` if the key in use encrypted the data already. Make the first one with `Encrypted::try_from` of what *Encrypt* answered, and add the additional data and the parameters, which an answer does not have. Store all its fields."
@@ -303,195 +303,195 @@ msgstr ""
 
 #: docs/rust/agility.md
 msgid "Whether it is done through the program: the plaintext comes and goes back, and the server is not asked to keep it."
-msgstr ""
+msgstr "プログラムを通して行うかどうか。平文が届いて送り返され、サーバーには平文を保持するよう求めません。"
 
 #: docs/rust/agility.md
 msgid "`None`: the key's own"
-msgstr ""
+msgstr "`None`: 鍵自身のもの"
 
 #: docs/rust/agility.md
 msgid "Those to encrypt with under the key in use. With GCM, CCM, CTR or ChaCha20, with `random_iv`."
-msgstr ""
+msgstr "使用中の鍵で暗号化するときのもの。GCM、CCM、CTR、ChaCha20 では `random_iv` とともに使います。"
 
 #: docs/rust/agility.md
 msgid "`sign_dual(client, &keys, data)` takes two `SignWith` (a recipe, the name of a key and, if needed, its parameters) and gives two `KeySignature` (the public key, the signature, the parameters), in the same order. `verify_dual(client, data, &signatures, options)` fails if they are not what was asked for, and otherwise gives a `SignatureCheck` of each: `Valid`, `Invalid`, `Denied` with the rule, `Unknown` with why. With a rule on the hash, write it in the parameters of an RSA or ECDSA key: without it, the signature is `Unknown`, and `sign_dual` fails with `Error::Refused` before it signs. Ed25519 and ML-DSA need none ([how the rules are applied](1))."
-msgstr ""
+msgstr "`sign_dual(client, &keys, data)` は、2 つの `SignWith`（レシピ、鍵の名前、必要ならパラメーター）を受け取り、2 つの `KeySignature`（公開鍵、署名、パラメーター）を同じ順序で返します。`verify_dual(client, data, &signatures, options)` は、それらが求められたものでなければ失敗し、そうでなければ、それぞれの `SignatureCheck` を返します: `Valid`、`Invalid`、規則を持つ `Denied`、理由を持つ `Unknown`。ハッシュについての規則がある場合は、RSA または ECDSA の鍵のパラメーターにハッシュを書いてください。なければ、署名は `Unknown` になり、`sign_dual` は、署名する前に `Error::Refused` で失敗します。Ed25519 と ML-DSA には必要ありません（[規則の適用方法](1)）。"
 
 #: docs/rust/agility.md
 msgid "Whether one valid signature is enough."
-msgstr ""
+msgstr "有効な署名が 1 つあれば十分とするかどうか。"
 
 #: docs/rust/agility.md
 msgid "Whether a signature counts although the policies in force refuse its key or its parameters, or none is in force."
-msgstr ""
+msgstr "有効なポリシーが鍵またはパラメーターを拒否する場合や、有効なポリシーがない場合でも、署名を認めるかどうか。"
 
 #: docs/rust/agility.md
 msgid "Whether it counts although the server does not say the private key of the public one, as of one imported alone."
-msgstr ""
+msgstr "単独でインポートした公開鍵のように、その秘密鍵をサーバーが示さない場合でも、署名を認めるかどうか。"
 
 #: docs/rust/agility.md
 msgid "They fail with a `KeyError`, which has four more:"
-msgstr ""
+msgstr "`KeyError` で失敗します。さらに 4 つの種類があります。"
 
 #: docs/rust/agility.md
 msgid "Of `migrate`: there are keys of an earlier migration it does not go on with. It has an `Unfinished`: `named` (the key with the name, if any), `replaced` (the old keys: **the data is under them**), `waiting` (the new ones) and a `message` that says what to do."
-msgstr ""
+msgstr "`migrate` のもの: 続けることのできない、以前の移行の鍵があります。`Unfinished` を持ちます: `named`（あれば、その名前を持つ鍵）、`replaced`（古い鍵: **データはその下にあります**）、`waiting`（新しい鍵）、何をするべきかを示す `message`。"
 
 #: docs/rust/agility.md
 msgid "Of `reencrypt`: the server cannot do it without giving the plaintext, and the program did not allow it."
-msgstr ""
+msgstr "`reencrypt` のもの: サーバーは平文を渡さずにはこれを行えず、プログラムはそれを許可していません。"
 
 #: docs/rust/agility.md
 msgid "Of `reencrypt`: what the server encrypted does not decrypt to the same, or has no tag. Keep the old data."
-msgstr ""
+msgstr "`reencrypt` のもの: サーバーが暗号化したものを復号しても同じものにならないか、タグがありません。古いデータを保持してください。"
 
 #: docs/rust/agility.md
 msgid "Of `verify_dual`: the signatures are not what was asked for. `checks` is what each is; `None` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length."
-msgstr ""
+msgstr "`verify_dual` のもの: 署名が、求められたものではありません。`checks` は、それぞれが何であるかです。1 つの鍵または 1 つの署名が 2 回あるか、2 つの鍵のアルゴリズムと長さが同じであるために調べなかった場合は、`None` です。"
 
 #: docs/rust/agility.md
 msgid "With the feature `tokio`, each has its `_async`."
-msgstr ""
+msgstr "機能 `tokio` を使うと、それぞれに `_async` のものがあります。"
 
 #: docs/rust/agility.md
 msgid "With a pool, and with the asynchronous client"
-msgstr ""
+msgstr "プールを使う場合と、非同期クライアントを使う場合"
 
 #: docs/rust/agility.md
 msgid "The hook is given to the builder, so every client of a pool, and the asynchronous client, goes through the same guard:"
-msgstr ""
+msgstr "フックはビルダーに渡すので、プールのすべてのクライアントと非同期クライアントが、同じガードを通ります。"
 
 #: docs/rust/agility.md
 msgid "**A future that is dropped** (`tokio::time::timeout`, `select!`) stops where it was, as any of Rust, and gives nothing. `guard.on_new_key(function)` (from 1.5.0 on) tells which key a rotation or a migration had made: the function is called with the name and the new key as soon as the answer of the server is read, before the rest of the task."
-msgstr ""
+msgstr "**ドロップされた future**（`tokio::time::timeout`、`select!`）は、Rust のどの future とも同じように、その場で止まり、何も返しません。`guard.on_new_key(function)`（1.5.0 以降）で、ローテーションまたは移行がどの鍵を作ったかが分かります。サーバーのレスポンスを読み取るとすぐに、作業の残りより先に、名前と新しい鍵を渡して関数が呼び出されます。"
 
 #: docs/rust/agility.md
 msgid "**If it was dropped before that answer was read, nobody can know**: the server may have made the key. Look for it by its name:"
-msgstr ""
+msgstr "**そのレスポンスを読み取る前にドロップされた場合は、誰にも分かりません**。サーバーが鍵を作った可能性があります。名前で探してください。"
 
 #: docs/rust/agility.md
 msgid "After a rotation, `guard.key_async` gives the key with the name if it is *Active*. If the server left it *Pre-Active*, the error has its identifier."
-msgstr ""
+msgstr "ローテーションの後は、その名前の鍵が *Active* なら、`guard.key_async` が返します。サーバーが *Pre-Active* のままにした場合は、エラーにその識別子があります。"
 
 #: docs/rust/agility.md
 msgid "After a migration, call `migrate_async` again: it finds the key and goes on with it."
-msgstr ""
+msgstr "移行の後は、`migrate_async` をもう一度呼び出してください。鍵を見つけ、続きを行います。"
 
 #: docs/rust/agility.md
 msgid "After `create_key_async`, *Locate* the name. It gives the key as soon as it has the answer, so it needs no function."
-msgstr ""
+msgstr "`create_key_async` の後は、名前で *Locate* を行ってください。これはレスポンスを得るとすぐに鍵を返すので、関数は必要ありません。"
 
 #: docs/rust/agility.md
 msgid "After `renew_certificate_async`, call it again: it finds the new certificate."
-msgstr ""
+msgstr "`renew_certificate_async` の後は、もう一度呼び出してください。新しい証明書を見つけます。"
 
 #: docs/rust/agility.md
 msgid "In the other languages a task that makes a key or a certificate, if it is cancelled, waits for the request under way and tells it. For the same here, do the task in one of its own, `tokio::spawn`, and give the limit of time to the wait for its `JoinHandle`, by reference: the task goes on to its end, and its handle still has the answer. The timeouts of the client limit each request."
-msgstr ""
+msgstr "ほかの言語では、鍵または証明書を作る作業を取り消すと、進行中のリクエストを待ち、その結果を伝えます。ここで同じことを行うには、独立したタスク `tokio::spawn` で作業を行い、時間の制限は、その `JoinHandle` の、参照による待機に付けてください。タスクは最後まで続き、ハンドルからはまだ結果を得られます。クライアントのタイムアウトは、それぞれのリクエストを制限します。"
 
 #: docs/rust/agility.md
 msgid "Policies kept outside the program: the store"
-msgstr ""
+msgstr "プログラムの外に置いたポリシー: ストア"
 
 #: docs/rust/agility.md
 msgid "A `Store` reads policies from a `Source`, keeps them up to date and puts each new version in force in the guards it gives ([how it works](1)):"
-msgstr ""
+msgstr "`Store` は、`Source` からポリシーを読み取り、最新の状態に保ち、渡したガードで新しいバージョンを有効にします（[仕組み](1)）。"
 
 #: docs/rust/agility.md
 msgid "Every policy of the folder: each `*.yaml` or `*.yml` file, whatever it is called, is the policy its `name:` says. Two files with one name are an error."
-msgstr ""
+msgstr "フォルダーのすべてのポリシー: 名前にかかわらず、それぞれの `*.yaml` または `*.yml` ファイルが、その `name:` が示すポリシーです。同じ名前のファイルが 2 つあると、エラーです。"
 
 #: docs/rust/agility.md
 msgid "The policies `names` (`[\"base\", \"payments\"]`), each the *Opaque Object* of that name on a KMIP server: a KMS knows nothing of who follows what, so the program names them (at least one: with none, the first guard fails). `connect` is a function that makes the store's client, `Fn() -> Result<Client, Error>`: it is called the first time, and again after a failure. A connection the server closed while it was idle is opened again at once, before the policies are said to be unavailable."
-msgstr ""
+msgstr "ポリシー `names`（`[\"base\", \"payments\"]`）。それぞれ、KMIP サーバーにあるその名前の *Opaque Object* です。誰がどれに従うかを KMS は知らないので、プログラムが名前を指定します（少なくとも 1 つ。なければ最初のガードが失敗します）。`connect` は、ストアのクライアントを作る関数 `Fn() -> Result<Client, Error>` で、最初と、失敗の後に呼び出されます。アイドル中にサーバーが閉じた接続は、ポリシーを得られないと報告する前に、すぐに開き直します。"
 
 #: docs/rust/agility.md
 msgid "A [central server](1): every policy it gives the program (what its line of [`clients.yaml`](2) names; the *Opaque Objects* its *Locate* finds), read as `Source::kmip` reads; after the first guard, on a connection of its own, the store listens to what the server pushes, and reads its set again each time that connection comes back."
-msgstr ""
+msgstr "[中央サーバー](1): それがプログラムに渡すすべてのポリシー（[`clients.yaml`](2) の行が指定するもの、*Locate* が見つける *Opaque Object*）を、`Source::kmip` と同じように読み取ります。最初のガードの後、ストアは独自の接続で、サーバーがプッシュするものを受け取り、その接続が回復するたびに、ポリシーの集合を読み直します。"
 
 #: docs/rust/agility.md
 msgid "A `StoreBuilder`, then `.build()`. It reads nothing yet."
-msgstr ""
+msgstr "`StoreBuilder`、次に `.build()`。まだ何も読み取りません。"
 
 #: docs/rust/agility.md
 msgid "Refreshes every `interval`, at least `SHORTEST_INTERVAL` (10 ms), on a thread of the store's own (`kmipkit-agility-store`). Without it, or with zero, there is no thread, and the program calls `store.refresh()`."
-msgstr ""
+msgstr "`interval` ごとに、ストア自身のスレッド（`kmipkit-agility-store`）で更新します。最短は `SHORTEST_INTERVAL`（10 ms）です。指定しないか、ゼロを指定すると、スレッドはなく、プログラムが `store.refresh()` を呼び出します。"
 
 #: docs/rust/agility.md
 msgid "A local policy whose rules come first in every policy of the store (`Policy::under`): none from outside can lower it. Its rules are named `floor/<rule>`."
-msgstr ""
+msgstr "ストアのすべてのポリシーで、規則が最初に適用される手元のポリシー（`Policy::under`）: 外部のどのポリシーも、これを弱めることはできません。その規則の名前は `floor/<rule>` です。"
 
 #: docs/rust/agility.md
 msgid "Accepts only policies signed with the private key of `trusted_key`, or of another key given the same way: a version not signed by one is invalid. Without it, no signature is asked for."
-msgstr ""
+msgstr "`trusted_key` の秘密鍵、または同じように渡した別の鍵の秘密鍵で署名されたポリシーだけを受け入れます。どれかで署名されていないバージョンは無効です。指定しなければ、署名は求めません。"
 
 #: docs/rust/agility.md
 msgid "For `Source::central`: the waits before opening a lost connection again, doubling from `shortest` to `longest`, each less a random part of up to half. `RECONNECT_BETWEEN` by default, and with zero: 1 second to 5 minutes."
-msgstr ""
+msgstr "`Source::central` 用: 失われた接続を開き直すまでの待ち時間。`shortest` から `longest` まで倍々に増え、それぞれ最大半分までのランダムな時間を引きます。デフォルトは `RECONNECT_BETWEEN` で、ゼロでも同じです: 1 秒から 5 分。"
 
 #: docs/rust/agility.md
 msgid "When a policy cannot be had, every request of its guards in `Mode::Enforce` is refused, and in `Mode::Warn` reported and sent (a `Finding` of kind `FindingKind::Unavailable`) until it is back. The default, `WhenUnavailable::KeepLast`, keeps the last valid one in force."
-msgstr ""
+msgstr "ポリシーを得られないとき、得られるようになるまで、`Mode::Enforce` のガードではすべてのリクエストが拒否され、`Mode::Warn` では報告して送信されます（種類が `FindingKind::Unavailable` の `Finding`）。デフォルトの `WhenUnavailable::KeepLast` は、最後の有効なポリシーを使い続けます。"
 
 #: docs/rust/agility.md
 msgid "A `Guard` that applies every policy of the store at once. The first one reads them all, and fails with `StoreError::Unavailable(why)` or `StoreError::Invalid(error)` if one cannot be had or put in force: a program does not start with part of its policies; the next ones get the policies in force. Each guard has its own mode, and is kept up to date while the program holds it or a clone of it: ask once, then clone. `set_policy` on a store's guard holds until the store's next change."
-msgstr ""
+msgstr "ストアのすべてのポリシーを同時に適用する `Guard`。最初のガードがすべてを読み取り、1 つでも得られないか有効にできなければ、`StoreError::Unavailable(why)` または `StoreError::Invalid(error)` で失敗します。プログラムが、ポリシーの一部だけで始まることはありません。次からのガードは、有効なポリシーを受け取ります。各ガードには独自のモードがあり、プログラムがそれまたはそのクローンを保持している間、最新の状態に保たれます。1 回だけ求め、その後はクローンを使ってください。ストアのガードでの `set_policy` は、ストアの次の変更まで有効です。"
 
 #: docs/rust/agility.md
 msgid "Every policy the store holds, deprecated ones too: `StoredPolicy`, with `policy` (`name()`, `serial()`, `deprecated()`) and `fingerprint`."
-msgstr ""
+msgstr "非推奨のものも含む、ストアが保持するすべてのポリシー: `policy`（`name()`、`serial()`、`deprecated()`）と `fingerprint` を持つ `StoredPolicy`。"
 
 #: docs/rust/agility.md
 msgid "Reads the source again, and returns the `Change`s: what changed, not what did not."
-msgstr ""
+msgstr "ソースを読み直し、`Change` を返します: 変わったものだけで、変わらなかったものは含みません。"
 
 #: docs/rust/agility.md
 msgid "Calls `function` with every `Change`: `policy`, `kind` and `message`. The kinds: `Applied` (a new version in force), `Invalid` (a version not put in force; the previous one stays; or, with `policy` empty, a file of the folder whose policy cannot be known), `Deprecated` (a new version says `deprecated: true`, and the policy is no longer applied), `Withdrawn` (a central server no longer gives the policy; from a folder, a file removed is `Invalid` and the policy stays), `Kept` (the server no longer gives it, and it stays in force: with signatures, or because the others do not go together without it), `Unavailable` and `Available` (the source cannot be read, and can again). On the thread that read the policy (the store's, or the program's in `refresh` and in the first `guard` of a policy), with no lock of the store held; when the program refreshes while the thread does, the two may tell in either order. A function that panics is logged at `error`, `a listener of changes failed; the store goes on`. `store.clear_listener()` takes it away."
-msgstr ""
+msgstr "すべての `Change` について `function` を呼び出します: `policy`、`kind`、`message`。種類は次のとおりです。`Applied`（新しいバージョンが有効になった）、`Invalid`（有効にしなかったバージョン。以前のものが残る。`policy` が空の場合は、フォルダーの中の、どのポリシーか分からないファイル）、`Deprecated`（新しいバージョンに `deprecated: true` とあり、ポリシーは適用されなくなった）、`Withdrawn`（中央サーバーがポリシーを渡さなくなった。フォルダーでは、取り除かれたファイルは `Invalid` で、ポリシーは残る）、`Kept`（サーバーは渡さなくなったが、有効なまま残る。署名を使っているか、それがないとほかのポリシーが成り立たないため）、`Unavailable` と `Available`（ソースを読み取れない、また読み取れるようになった）。ポリシーを読み取ったスレッド（ストアのもの、または `refresh` とポリシーの最初の `guard` ではプログラムのもの）で、ストアのロックを保持せずに呼び出します。スレッドが更新している間にプログラムも更新すると、2 つの通知の順序は決まっていません。パニックを起こした関数は、`error` で `a listener of changes failed; the store goes on` としてログに記録されます。`store.clear_listener()` で取り除きます。"
 
 #: docs/rust/agility.md
 msgid "`store.close()` stops its thread, once a refresh in progress ends; its guards keep the policy they have. A listener of the store may close it: nothing is waited for there, and it is told no more, not even the rest of the changes of that refresh. A store that is dropped goes on while one of its guards, a clone of it or its hook is in use, and ends with the last of them. The client `Source::kmip` makes must not have the store's guards as its hook. What the store does is logged under `kmipkit::agility` too: versions applied and policies available again at `info`, invalid versions, policies unavailable and signed policies whose serials are not remembered at `warn`."
-msgstr ""
+msgstr "`store.close()` は、進行中の更新が終わると、そのスレッドを止めます。ガードは、持っているポリシーを保ちます。ストアのリスナーがストアを閉じてもかまいません。その場合は何も待たず、リスナーには、その更新の残りの変更も含めて、もう何も伝えません。ドロップされたストアは、そのガード、ガードのクローン、またはフックのどれかが使われている間は動作し続け、最後のものとともに終わります。`Source::kmip` が作るクライアントに、ストアのガードをフックとして設定してはなりません。ストアが行うことも `kmipkit::agility` に記録されます。適用したバージョンと、再び得られるようになったポリシーは `info`、無効なバージョン、得られないポリシー、シリアル番号を記憶していない署名付きポリシーは `warn` です。"
 
 #: docs/rust/agility.md
 msgid "From a folder, while the program runs"
-msgstr ""
+msgstr "プログラムの動作中に、フォルダーから"
 
 #: docs/rust/agility.md
 msgid "The policy is a file; a new version, written to another file and renamed over it, is in force within the interval, and a version with a mistake is reported while the previous one stays:"
-msgstr ""
+msgstr "ポリシーはファイルです。別のファイルに書き、名前を変更して置き換えた新しいバージョンは、間隔以内に有効になります。誤りのあるバージョンは報告され、以前のものが残ります。"
 
 #: docs/rust/agility.md
 msgid "What it prints against the test server:"
-msgstr ""
+msgstr "テストサーバーに対して表示されるもの:"
 
 #: docs/rust/agility.md
 msgid "From a KMIP server, and replacing it"
-msgstr ""
+msgstr "KMIP サーバーから、そしてその置き換え"
 
 #: docs/rust/agility.md
 msgid "The policy is an *Opaque Object* on the server, here the KMS the keys are made in. The program registers it, as whoever administers the policies would, and replaces it: the old object removed, then a new one of the same name added, since names are unique on a server. The store refreshes when the program says. Before an object is removed, its *Name* is read back, so that nothing of someone else's is removed:"
-msgstr ""
+msgstr "ポリシーは、サーバー（ここでは、鍵を作る KMS）の *Opaque Object* です。プログラムは、ポリシーの管理者と同じように、それを登録し、置き換えます。サーバーでは名前が一意なので、古いオブジェクトを取り除いてから、同じ名前の新しいものを追加します。ストアは、プログラムが指示したときに更新します。オブジェクトを取り除く前に、その *Name* を読み取って確認するので、ほかの誰かのものを取り除くことはありません。"
 
 #: docs/rust/agility.md
 msgid "What it prints against Cosmian KMS 5.30.0 (the identifiers and the name change with each run):"
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 に対して表示されるもの（識別子と名前は実行ごとに変わります）:"
 
 #: docs/rust/agility.md
 msgid "Signed policies"
-msgstr ""
+msgstr "署名付きのポリシー"
 
 #: docs/rust/agility.md
 msgid "Optional, and off by default: a store given a trusted key accepts only policies signed with its private key ([the format of the signature](1))."
-msgstr ""
+msgstr "任意で、デフォルトでは無効です。信頼する鍵を渡したストアは、その秘密鍵で署名されたポリシーだけを受け入れます（[署名の形式](1)）。"
 
 #: docs/rust/agility.md
 msgid "A public key (`-----BEGIN PUBLIC KEY-----`) whose signatures are accepted: any key OpenSSL verifies with (Ed25519, Ed448, ML-DSA, SLH-DSA, RSA, RSA-PSS, ECDSA, DSA, SM2). Fails with `SignatureError` for a key that cannot verify (X25519, ML-KEM...)."
-msgstr ""
+msgstr "署名を受け入れる公開鍵（`-----BEGIN PUBLIC KEY-----`）: OpenSSL が検証に使えるどの鍵でもかまいません（Ed25519、Ed448、ML-DSA、SLH-DSA、RSA、RSA-PSS、ECDSA、DSA、SM2）。検証できない鍵（X25519、ML-KEM など）では `SignatureError` で失敗します。"
 
 #: docs/rust/agility.md
 msgid "A private key (`-----BEGIN PRIVATE KEY-----`) that signs, for whoever administers the policies. Not encrypted: an encrypted one is refused, without asking for a password."
-msgstr ""
+msgstr "ポリシーの管理者のための、署名する秘密鍵（`-----BEGIN PRIVATE KEY-----`）。暗号化されていないものです。暗号化されたものは、パスワードを尋ねずに拒否します。"
 
 #: docs/rust/agility.md
 msgid "`text` with its signature as the last line (`SIGNATURE_PREFIX` and the signature in base64; `sha256:` before it for a key that signs a digest); a signature it had, and blank lines at the end, are dropped, and lines keep their ending (`\\r\\n` if the text has any)."
@@ -499,111 +499,111 @@ msgstr ""
 
 #: docs/rust/agility.md
 msgid "The same with another digest, by the name OpenSSL knows it by ([which ones](1)), for a key that signs a digest; `None` for one that signs the text itself."
-msgstr ""
+msgstr "ダイジェストに署名する鍵のための、別のダイジェスト（OpenSSL での名前で指定）を使った同じもの（[どれか](1)）。テキスト自体に署名する鍵では `None`。"
 
 #: docs/rust/agility.md
 msgid "Reads a signed policy without a store: what is checked is what was signed. Fails with `PolicyError::Invalid` if it is not signed by one of `keys`."
-msgstr ""
+msgstr "ストアなしで署名付きポリシーを読み取ります。検査するものは、署名されたものです。`keys` のどれかで署名されていなければ、`PolicyError::Invalid` で失敗します。"
 
 #: docs/rust/agility.md
 msgid "The store asks every policy for a signature of `key` (or of another key given), and takes a new version only if its `serial` is higher than the one in force."
-msgstr ""
+msgstr "ストアは、すべてのポリシーに `key`（または渡した別の鍵）の署名を求め、`serial` が有効なものより大きい場合だけ、新しいバージョンを受け入れます。"
 
 #: docs/rust/agility.md
 msgid "With `signed_by`: keeps the highest serial taken of each policy, and the content of that version, in the JSON file at `path`, written whole (to a file beside it, then renamed) each time a serial rises, before the version is put in force: while it cannot be written, the versions in force stay and the policies are `Unavailable`. A program that starts again takes only the version it had, or a later one, and its first guard fails with `StoreError::Unavailable` if a policy it applied, not deprecated, is no longer given. The file says whether each was deprecated. A missing file is a first start; one that cannot be read, or written the first time, makes the first guard fail with `StoreError::Unavailable`. Off by default; with `signed_by` and without it, a line at `warn` says so."
-msgstr ""
+msgstr "`signed_by` とともに使います。各ポリシーで受け入れた最大のシリアル番号と、そのバージョンの内容を、`path` の JSON ファイルに保存します。シリアル番号が上がるたびに、バージョンを有効にする前に、全体を書き込みます（隣のファイルに書き、名前を変更します）。書き込めない間は、有効なバージョンが残り、ポリシーは `Unavailable` です。再起動したプログラムは、持っていたバージョン、またはそれより後のものだけを受け入れます。適用していた、非推奨ではないポリシーが渡されなくなっていれば、最初のガードが `StoreError::Unavailable` で失敗します。ファイルには、それぞれが非推奨だったかどうかも記録されます。ファイルがなければ、最初の起動とみなします。読み取れないか、最初に書き込めない場合は、最初のガードが `StoreError::Unavailable` で失敗します。デフォルトでは無効です。`signed_by` を使い、これを使わない場合、`warn` の行がそのことを示します。"
 
 #: docs/rust/agility.md
 msgid "The policy's `serial`, 0 if it has none."
-msgstr ""
+msgstr "ポリシーの `serial`。なければ 0。"
 
 #: docs/rust/agility.md
 msgid "A version changed without the private key is refused and the signed one stays; a new version, with a higher `serial`, signed, is put in force; the first version put back, signed as it was, is refused for its serial:"
-msgstr ""
+msgstr "秘密鍵なしで変更されたバージョンは拒否され、署名されたものが残ります。より大きい `serial` を持ち、署名された新しいバージョンは有効になります。署名されたまま元に戻した最初のバージョンは、シリアル番号により拒否されます。"
 
 #: docs/rust/agility.md
 msgid "A central server"
-msgstr ""
+msgstr "中央サーバー"
 
 #: docs/rust/agility.md
 msgid "`CentralServer` is [the central server of policies](1) inside a Rust program; the program `kmipkit-agility-server` is the same with its settings on the command line. A store listens to it with `Source::central`."
-msgstr ""
+msgstr "`CentralServer` は、Rust のプログラムの中で動作する[ポリシーの中央サーバー](1)です。プログラム `kmipkit-agility-server` は、設定をコマンドラインで指定する、同じものです。ストアは `Source::central` でこれに接続します。"
 
 #: docs/rust/agility.md
 msgid "A `CentralBuilder`: the policies in `folder` (every `*.yaml` and `*.yml` file, each named by its `name:`), and how to listen, a `kmipkit::transport::listener::ListenerConfig` with the server's certificate (`identity_files`) and the authority of the programs' certificates (`ca_file`); one that accepts anyone (`insecure_accept_anyone`) is refused at `start`. Its [other settings](1) hold here too: the oldest TLS accepted (`minimum_version`), the cipher suites (`cipher_list`, `cipher_suites`) and how long a whole message may take (`message_timeout`)."
-msgstr ""
+msgstr "`CentralBuilder`: `folder` のポリシー（すべての `*.yaml` と `*.yml` ファイル。名前は `name:` のもの）と、待ち受け方法。後者は、サーバーの証明書（`identity_files`）と、プログラムの証明書の認証局（`ca_file`）を持つ `kmipkit::transport::listener::ListenerConfig` です。誰でも受け入れるもの（`insecure_accept_anyone`）は、`start` で拒否されます。[ほかの設定](1)もここで有効です: 受け入れる最も古い TLS（`minimum_version`）、暗号スイート（`cipher_list`、`cipher_suites`）、メッセージ全体にかけてよい時間（`message_timeout`）。"
 
 #: docs/rust/agility.md
 msgid "The assignments ([`clients.yaml`](1)): which policies each program is given, by the Common Name of its certificate. `CLIENTS_FILE` in the folder by default. Required."
-msgstr ""
+msgstr "割り当て（[`clients.yaml`](1)）: 証明書の Common Name によって、各プログラムにどのポリシーを渡すか。デフォルトは、フォルダーの `CLIENTS_FILE` です。必須です。"
 
 #: docs/rust/agility.md
 msgid "Where to listen: `0.0.0.0:5696` by default; port 0 for any free one."
-msgstr ""
+msgstr "待ち受けるアドレス: デフォルトは `0.0.0.0:5696`。ポート 0 は、空いている任意のポート。"
 
 #: docs/rust/agility.md
 msgid "How often the folder is read: `DEFAULT_EVERY`, 1 second, by default."
-msgstr ""
+msgstr "フォルダーを読み取る間隔: デフォルトは `DEFAULT_EVERY`、1 秒。"
 
 #: docs/rust/agility.md
 msgid "How often each store that listens is asked (*Query*) whether it is there, when nothing else was sent: `DEFAULT_PING`, 10 seconds, by default. Keep it well under the stores' client timeout (30 seconds by default)."
-msgstr ""
+msgstr "ほかに何も送っていないとき、接続している各ストアに、応答があるかを尋ねる（*Query*）間隔: デフォルトは `DEFAULT_PING`、10 秒。ストアのクライアントのタイムアウト（デフォルトは 30 秒）より十分に短くしてください。"
 
 #: docs/rust/agility.md
 msgid "Publishes only policies signed by `trusted_key` (or another key given the same way). The stores check signatures themselves."
-msgstr ""
+msgstr "`trusted_key`（または同じように渡した別の鍵）で署名されたポリシーだけを公開します。署名は、ストアも自身で検査します。"
 
 #: docs/rust/agility.md
 msgid "How many TLS handshakes are made at once, each on a thread of its own: `DEFAULT_HANDSHAKES`, 64, by default. A connection past it is closed at once."
-msgstr ""
+msgstr "同時に行う TLS ハンドシェイクの数。それぞれ独自のスレッドで行います: デフォルトは `DEFAULT_HANDSHAKES`、64。これを超える接続は、すぐに閉じられます。"
 
 #: docs/rust/agility.md
 msgid "How many of them from one address: `DEFAULT_HANDSHAKES_PER_ADDRESS`, 8, by default. Of IPv6, one address is its network of 64 bits."
-msgstr ""
+msgstr "そのうち、1 つのアドレスからのものの数: デフォルトは `DEFAULT_HANDSHAKES_PER_ADDRESS`、8。IPv6 では、64 ビットのネットワークを 1 つのアドレスとします。"
 
 #: docs/rust/agility.md
 msgid "How long a whole TLS handshake may take, however its bytes are spread: `DEFAULT_HANDSHAKE_TIMEOUT`, 5 seconds, by default. It is the listener's `handshake_timeout`."
-msgstr ""
+msgstr "バイトがどのように分かれて届いても、TLS ハンドシェイク全体にかけてよい時間: デフォルトは `DEFAULT_HANDSHAKE_TIMEOUT`、5 秒。リスナーの `handshake_timeout` です。"
 
 #: docs/rust/agility.md
 msgid "The server's own folder ([what it keeps](1)): `history/`, `journal.jsonl` and `STATUS_FILE` (`status.json`). `STATE_FOLDER` (`.state`) in the folder of the policies by default. It must be writable, or `start` fails with `Configuration`."
-msgstr ""
+msgstr "サーバー自身のフォルダー（[何を保存するか](1)）: `history/`、`journal.jsonl`、`STATUS_FILE`（`status.json`）。デフォルトは、ポリシーのフォルダーの `STATE_FOLDER`（`.state`）です。書き込み可能でなければならず、そうでなければ `start` が `Configuration` で失敗します。"
 
 #: docs/rust/agility.md
 msgid "How many connections are kept open at once: `DEFAULT_MAX_CONNECTIONS`, 2048, by default. Past it, new ones wait."
-msgstr ""
+msgstr "同時に開いたままにする接続の数: デフォルトは `DEFAULT_MAX_CONNECTIONS`、2048。これを超える新しい接続は待ちます。"
 
 #: docs/rust/agility.md
 msgid "Reads the folder and the assignments, listens, and serves on threads of its own; fails with a `kmipkit::transport::Error`: `Configuration` if the assignments are missing or invalid (it says the shortest that would do), or the listener accepts anyone, or if it cannot listen or read its certificates."
-msgstr ""
+msgstr "フォルダーと割り当てを読み取り、待ち受けを始め、自身のスレッドで応答します。`kmipkit::transport::Error` で失敗します。割り当てがないか無効な場合（通用する最短のものを示します）、またはリスナーが誰でも受け入れる場合は `Configuration` です。待ち受けられない場合と、証明書を読み取れない場合も失敗します。"
 
 #: docs/rust/agility.md
 msgid "The address it listens on, with the port given."
-msgstr ""
+msgstr "待ち受けているアドレス。割り当てられたポートを含みます。"
 
 #: docs/rust/agility.md
 msgid "The policies it gives: each name, and the *Unique Identifier* of its version (`payments-26cb2313bcb69d98`)."
-msgstr ""
+msgstr "渡しているポリシー: それぞれの名前と、そのバージョンの *Unique Identifier*（`payments-26cb2313bcb69d98`）。"
 
 #: docs/rust/agility.md
 msgid "Reads the folder and the assignments now, sends what changed (*Put*) and tells what is no longer given (*Notify*), and returns the names of the policies with a new version."
-msgstr ""
+msgstr "フォルダーと割り当てを今すぐ読み取り、変わったものを送信し（*Put*）、渡さなくなったものを伝え（*Notify*）、新しいバージョンのあるポリシーの名前を返します。"
 
 #: docs/rust/agility.md
 msgid "A `ClientReport` for each connection, open or among the last `ENDED_KEPT` (256) that ended: `number`, `identity` (the subject of the certificate), `address`, `connected`, `listening`, `policies` (what its line of the assignments gives it; `None` if no line matched, and it was refused), and `deliveries`: for each policy, the `Delivery` of the version last sent (`policy`, `object`) and the `Answer`: `Applied`, `Refused(why)`, `Failed(why)` or `Kept(why)` (told the policy is no longer given, the store keeps it: signatures). `ClientReport::to_json` is the JSON the C library gives."
-msgstr ""
+msgstr "開いているか、終わった最後の `ENDED_KEPT`（256）に含まれる、接続ごとの `ClientReport`: `number`、`identity`（証明書の主体者）、`address`、`connected`、`listening`、`policies`（割り当ての行が渡すもの。一致する行がなく、拒否された場合は `None`）、`deliveries`。最後のものは、ポリシーごとに、最後に送ったバージョンの `Delivery`（`policy`、`object`）と `Answer` です: `Applied`、`Refused(why)`、`Failed(why)`、`Kept(why)`（ポリシーを渡さなくなったと伝えたが、ストアが保持している: 署名）。`ClientReport::to_json` は、C ライブラリが返す JSON です。"
 
 #: docs/rust/agility.md
 msgid "What it knows now, as its `status.json` says it: a `Status` with `policies` (`PolicyStatus`: `name`, `version`, `serial`, `deprecated`, `since`), `clients` (`ClientStatus`, for each program that listens or was refused: `number`, `identity`, `cn`, `line` of `clients.yaml`, `connected`, `since`, and each policy given with its `PolicyState`: `Applied`, `Deprecated`, `Refused(why)`, `Kept(why)` or `Pending`) and `problems`. `status.has_trouble()`: something was refused or is wrong. `Status::to_json` and `Status::from_json` write and read the file; its `Display` is what `kmipkit-agility-server status` shows."
-msgstr ""
+msgstr "`status.json` が示すものと同じ、今分かっていること: `policies`（`PolicyStatus`: `name`、`version`、`serial`、`deprecated`、`since`）、`clients`（接続しているか拒否された各プログラムの `ClientStatus`: `number`、`identity`、`cn`、`clients.yaml` の `line`、`connected`、`since` と、渡した各ポリシーの `PolicyState`: `Applied`、`Deprecated`、`Refused(why)`、`Kept(why)`、`Pending`）、`problems` を持つ `Status`。`status.has_trouble()`: 何かが拒否されたか、誤りがあります。`Status::to_json` と `Status::from_json` はファイルを書き、読み取ります。`Display` は、`kmipkit-agility-server status` が表示するものです。"
 
 #: docs/rust/agility.md
 msgid "Asks the programs whose Common Name matches `cn` whether their KMSs can make the keys of `policy`, a text ([below](1))."
-msgstr ""
+msgstr "Common Name が `cn` に一致するプログラムに、その KMS が、テキスト `policy` の鍵を作れるかどうかを尋ねます（[下記](1)）。"
 
 #: docs/rust/agility.md
 msgid "Stops listening, releasing the port, and reading the folder; closes the connections that listen, and the others at their next request. Dropping it does the same."
-msgstr ""
+msgstr "待ち受けをやめてポートを解放し、フォルダーの読み取りをやめます。ストアの受信用の接続はすぐに、ほかの接続は次のリクエストで閉じます。ドロップしても同じです。"
 
 #: docs/rust/agility.md
 msgid "**Zero is the default** of each of these times and numbers, as in the other languages, and as if the method was not called. An interval above zero and under `SHORTEST_INTERVAL` (10 ms) is that one. Before 1.3.0, zero was the smallest value there is."
@@ -611,19 +611,19 @@ msgstr ""
 
 #: docs/rust/agility.md
 msgid "The rest of the listener is in the `ListenerConfig` the server is given: how long to wait for each read and write (`timeout`) and for a connection (`accept_timeout`), how long a whole message may take (`message_timeout`), and the largest message and the deepest nesting accepted (`limits`) ([the settings of a listener](1))."
-msgstr ""
+msgstr "リスナーの残りの設定は、サーバーに渡す `ListenerConfig` にあります: それぞれの読み取りと書き込み（`timeout`）と接続（`accept_timeout`）を待つ時間、メッセージ全体にかけてよい時間（`message_timeout`）、受け入れる最大のメッセージと最も深いネスト（`limits`）（[リスナーの設定](1)）。"
 
 #: docs/rust/agility.md
 msgid "What it does is logged under `kmipkit::agility`: versions published at `info`, files left out and versions refused at `warn`."
-msgstr ""
+msgstr "行うことは `kmipkit::agility` に記録されます。公開したバージョンは `info`、除外したファイルと拒否されたバージョンは `warn` です。"
 
 #: docs/rust/agility.md
 msgid "What an administrator does by hand, the commands of the program do, and these functions too:"
-msgstr ""
+msgstr "管理者が手で行うことは、プログラムのコマンドで行えます。次の関数でも行えます。"
 
 #: docs/rust/agility.md
 msgid "Checks a folder as the server would publish it, without the network: each file (and its signature if `trusted` keys are given), two files with one name, the assignments (`clients`: the folder's `clients.yaml` if `None`) and each set of policies they give, and, with the server's `state` folder, that no serial goes down. Returns one line per mistake, as a compiler writes them; none if the folder can be published. It writes nothing."
-msgstr ""
+msgstr "サーバーが公開するときと同じように、ネットワークを使わずにフォルダーを検査します: 各ファイル（`trusted` の鍵を渡せばその署名も）、同じ名前の 2 つのファイル、割り当て（`clients`。`None` ならフォルダーの `clients.yaml`）とそれが渡すポリシーの各組み合わせ、サーバーの `state` フォルダーを渡せば、シリアル番号が下がっていないこと。コンパイラーと同じ形で、誤りごとに 1 行を返します。フォルダーを公開できれば、何も返しません。何も書き込みません。"
 
 #: docs/rust/agility.md
 msgid "Writes a new version of the policy `name`'s file: `serial` raised by one, `deprecated: true`; its rules and recipes stay. A signed file is signed again with `signing` (a `SigningKey`), which it then needs, and which must be the key that signed it: with `signing`, a file not signed by it, or changed since, is refused. Returns the file written."
@@ -631,139 +631,139 @@ msgstr ""
 
 #: docs/rust/agility.md
 msgid "The same, taking `deprecated` away."
-msgstr ""
+msgstr "同じことを、`deprecated` を取り除いて行います。"
 
 #: docs/rust/agility.md
 msgid "The example deprecates the policy of a central server, sees the store stop applying it, shows the server's status, and restores it:"
-msgstr ""
+msgstr "サンプルは、中央サーバーのポリシーを非推奨にし、ストアが適用をやめることを確認し、サーバーの状態を表示し、元に戻します。"
 
 #: docs/rust/agility.md
 msgid "The program starts a central server on a free port, with the certificate of `CENTRAL_CERT` and `CENTRAL_KEY`, and a store that listens to it; the keys are made on the KMS of `KMIP_HOST`. A new version written in the server's folder is pushed and put in force, and the server keeps the program's answer:"
-msgstr ""
+msgstr "プログラムは、`CENTRAL_CERT` と `CENTRAL_KEY` の証明書を使い、空いているポートで中央サーバーを起動し、それに接続するストアを作ります。鍵は、`KMIP_HOST` の KMS で作ります。サーバーのフォルダーに書いた新しいバージョンはプッシュされて有効になり、サーバーはプログラムの応答を保存します。"
 
 #: docs/rust/agility.md
 msgid "What it prints:"
-msgstr ""
+msgstr "表示されるもの:"
 
 #: docs/rust/agility.md
 msgid "Which policies each program is given is the server's `clients.yaml` ([its format](1)), by the Common Name of each program's certificate. The program below starts a server whose assignments give every program `payments`, then also `orders`, then `payments` alone again: the second is sent to the store (*Put*), and then taken away (*Notify*, and the store reads its set again):"
-msgstr ""
+msgstr "各プログラムにどのポリシーを渡すかは、サーバーの `clients.yaml`（[形式](1)）が、各プログラムの証明書の Common Name によって定めます。下のプログラムは、すべてのプログラムに `payments` を、次に `orders` も、その後ふたたび `payments` だけを渡す割り当てで、サーバーを起動します。2 つ目のものは、ストアに送られ（*Put*）、その後取り上げられます（*Notify*。ストアは集合を読み直します）。"
 
 #: docs/rust/agility.md
 msgid "The store's connection to the server is not waited for when the store is closed, or dropped with no guard of it in use: from then on it refuses what the server sends, and the server closes it at its next question."
-msgstr ""
+msgstr "ストアを閉じるとき、または使われているガードがない状態でドロップするとき、サーバーへの接続は待ちません。以後、ストアはサーバーが送るものを拒否し、サーバーは次の問い合わせでその接続を閉じます。"
 
 #: docs/rust/agility.md
 msgid "Whether a KMS can make the keys"
-msgstr ""
+msgstr "KMS が鍵を作れるかどうか"
 
 #: docs/rust/agility.md
 msgid "Before a policy is published, a check says whether a KMS can make the keys of its recipes: *yes*, *no* or *unknown*, and why ([what each means](1)). Only a *Query* is sent to the KMS, and the policy is not applied."
-msgstr ""
+msgstr "ポリシーを公開する前に、そのレシピの鍵を KMS が作れるかどうかを検査できます: *yes*、*no*、*unknown* と、その理由です（[それぞれの意味](1)）。KMS に送るのは *Query* だけで、ポリシーは適用されません。"
 
 #: docs/rust/agility.md
 msgid "Checks the server of `client`. Returns a `KmsReport`, or the `Error` of the *Query*."
-msgstr ""
+msgstr "`client` のサーバーを検査します。`KmsReport`、または *Query* の `Error` を返します。"
 
 #: docs/rust/agility.md
 msgid "The same with the asynchronous client (feature `tokio`). From 1.3.0 on."
-msgstr ""
+msgstr "非同期クライアントを使った同じもの（機能 `tokio`）。1.3.0 以降。"
 
 #: docs/rust/agility.md
 msgid "The same from the answer to a *Query* of `Policy::CHECK_ASKS` that the program sent itself."
-msgstr ""
+msgstr "プログラムが自分で送信した、`Policy::CHECK_ASKS` の *Query* のレスポンスからの、同じもの。"
 
 #: docs/rust/agility.md
 msgid "What the server says it is (`vendor_identification`, `server_name`, `product_name`, `server_version`), the `version` of KMIP, `measured` (`MeasuredOn`: the `product` and the `version` whose verification it was compared with, or `None`) and `recipes`, in the policy's order. `to_json()`: the JSON [the C library gives](1)."
-msgstr ""
+msgstr "サーバーが自身について述べること（`vendor_identification`、`server_name`、`product_name`、`server_version`）、KMIP の `version`、`measured`（`MeasuredOn`: 検証結果との比較に使った `product` と `version`、または `None`）、ポリシーの順の `recipes`。`to_json()`: [C ライブラリが返す](1) JSON。"
 
 #: docs/rust/agility.md
 msgid "`recipe` (its name), `can` (`Capability::Yes`, `No` or `Unknown`) and `why`."
-msgstr ""
+msgstr "`recipe`（その名前）、`can`（`Capability::Yes`、`No`、`Unknown`）、`why`。"
 
 #: docs/rust/agility.md
 msgid "Lets a central server check the KMS that `connect` opens a connection to, under `name`. The same name again replaces it. `connect` is called for each check, on a thread of the store's: one that never returns leaves every later check without an answer, so give it a timeout (the client has one)."
-msgstr ""
+msgstr "`connect` が接続を開く KMS を、`name` という名前で、中央サーバーが検査できるようにします。同じ名前をもう一度使うと、置き換わります。`connect` は、検査のたびに、ストアのスレッドで呼び出されます。戻らない関数があると、以後のすべての検査に応答できなくなるので、タイムアウトを付けてください（クライアントにはあります）。"
 
 #: docs/rust/agility.md
 msgid "Asks every program that listens and whose Common Name matches `cn` (`*` for any text), and waits at most `wait` (an hour at most). Returns a `CheckAnswer` for each, and for each program it knows that is not connected. Fails with a `PolicyError`, with the line and the column, if the policy is not valid."
-msgstr ""
+msgstr "接続していて Common Name が `cn` に一致する（`*` は任意のテキスト）すべてのプログラムに尋ね、最長で `wait`（最大 1 時間）待ちます。それぞれについて、また、知っているが接続していないプログラムのそれぞれについても、`CheckAnswer` を返します。ポリシーが有効でなければ、行と列を持つ `PolicyError` で失敗します。"
 
 #: docs/rust/agility.md
 msgid "`cn`, `connection` (its number in `server.clients()`) and `outcome`. `has_trouble()`: it did not answer, or one of its KMSs could not be asked or answers *no* for a recipe. `to_json()`: the JSON [the C library gives](1). Its `Display` is what the command `check` shows."
-msgstr ""
+msgstr "`cn`、`connection`（`server.clients()` での番号）、`outcome`。`has_trouble()`: 応答しなかったか、その KMS のどれかに尋ねられなかったか、レシピに *no* と答えました。`to_json()`: [C ライブラリが返す](1) JSON。`Display` は、コマンド `check` が表示するものです。"
 
 #: docs/rust/agility.md
 msgid "`Checked(Vec<KmsCheck>)` (each connection registered: its `name`, and its `result`, a report or why there is none), `NoConnections`, `Invalid(why)`, `Unsupported`, `NotConnected`, `NoAnswer` or `Failed(why)` (it refused, its answer cannot be read, or it has no line in `clients.yaml` any more and was not asked)."
-msgstr ""
+msgstr "`Checked(Vec<KmsCheck>)`（登録された各接続: `name` と、レポートまたはそれがない理由である `result`）、`NoConnections`、`Invalid(why)`、`Unsupported`、`NotConnected`、`NoAnswer`、`Failed(why)`（拒否したか、レスポンスを読み取れないか、`clients.yaml` にもう行がなく、尋ねなかった）。"
 
 #: docs/rust/agility.md
 msgid "Has the server that runs with the state folder `state` do it, as [the command `check`](1) does. Fails with a text: the policy is not valid, or no server answered."
-msgstr ""
+msgstr "[コマンド `check`](1) と同じように、状態フォルダー `state` で動作しているサーバーに検査を行わせます。テキストで失敗します: ポリシーが有効でないか、応答するサーバーがありません。"
 
 #: docs/rust/agility.md
 msgid "The example checks its own KMS, and then has a central server ask:"
-msgstr ""
+msgstr "サンプルは、自身の KMS を検査し、次に中央サーバーに尋ねさせます。"
 
 #: docs/rust/agility.md
 msgid "What it prints against Cosmian KMS 5.31.0:"
-msgstr ""
+msgstr "Cosmian KMS 5.31.0 に対して表示されるもの:"
 
 #: docs/c/agility.md
 msgid "Crypto-agility in C"
-msgstr ""
+msgstr "C でのクリプトアジリティ"
 
 #: docs/c/agility.md
 msgid "Part of the [C guide](1). The library `kmipkit_agility_c` applies a policy kept outside the program to every request a client sends, and makes keys as the policy's recipes say. What a policy says and how it is applied, in every language: [Crypto-agility](2). The format of a policy: [its reference](3)."
-msgstr ""
+msgstr "[C のガイド](1)の一部です。ライブラリ `kmipkit_agility_c` は、プログラムの外に置いたポリシーを、クライアントが送信するすべてのリクエストに適用し、ポリシーのレシピのとおりに鍵を作ります。ポリシーが何を定め、どう適用されるかは、すべての言語に共通です: [クリプトアジリティ](2)。ポリシーの形式: [リファレンス](3)。"
 
 #: docs/c/agility.md
 msgid "It is a library of its own, next to the core's `kmipkit_c`, and a program links both. What passes between them is TTLV and values of C, never a type of either ([decision 0036](1)). The functions that join them, `kmip_agility_hook` and those that take a `kmip_client`, are `static inline` in the header `kmipkit_agility.h`, written with the functions of `kmipkit.h`."
-msgstr ""
+msgstr "コアの `kmipkit_c` とは別のライブラリで、プログラムは両方をリンクします。両者の間で受け渡すのは TTLV と C の値で、どちらかの型を受け渡すことは決してありません（[決定 0036](1)）。両者をつなぐ関数、つまり `kmip_agility_hook` と `kmip_client` を受け取るものは、ヘッダー `kmipkit_agility.h` の `static inline` で、`kmipkit.h` の関数を使って書かれています。"
 
 #: docs/c/agility.md
 msgid "It has what a program uses of the Rust crate: policies, signatures, the guard, keys by recipe, keys by name with their rotation and the inventory, migration, re-encryption and two signatures, the store, the central server with its commands, and whether a KMS can make the keys."
-msgstr ""
+msgstr "Rust のクレートのうち、プログラムが使うものがあります: ポリシー、署名、ガード、レシピによる鍵、名前による鍵とそのローテーションとインベントリ、移行、再暗号化、二重の署名、ストア、中央サーバーとそのコマンド、KMS が鍵を作れるかどうかの検査。"
 
 #: docs/c/agility.md
 msgid "What crypto-agility does not do, in any language (it reads no calendar, rotates nothing by itself, destroys no key): [what it is not](1)."
-msgstr ""
+msgstr "クリプトアジリティがどの言語でも行わないこと（予定表は読み取らず、自分でローテーションすることも、鍵を破棄することもありません）: [含まれないもの](1)。"
 
 #: docs/c/agility.md
 msgid "Every version from 1.0.0 on, tagged `c-agility-vX.Y.Z`, has an archive for each platform of the core's ([the list](1)): the header, the shared and the static library and, on Linux and macOS, a `kmipkit_agility.pc`. It needs the core's archive, of the version its `README.txt` names or a newer one of the same ABI. Both can be unpacked anywhere (below, `X.Y.Z` is the version of one and `A.B.C` of the other):"
-msgstr ""
+msgstr "タグが `c-agility-vX.Y.Z` である 1.0.0 以降のすべてのバージョンに、コアと同じ各プラットフォーム（[一覧](1)）のアーカイブがあります。ヘッダー、共有ライブラリと静的ライブラリ、Linux と macOS では `kmipkit_agility.pc` が入っています。`README.txt` に書かれているバージョンのコア、または同じ ABI のより新しいコアのアーカイブが必要です。どちらも、どこに展開してもかまいません（下の `X.Y.Z` は一方のバージョン、`A.B.C` はもう一方のバージョンです）。"
 
 #: docs/c/agility.md
 msgid "The ABI"
-msgstr ""
+msgstr "ABI"
 
 #: docs/c/agility.md
 msgid "The library has the version of its binary interface, apart from the core's and by the same rule ([releases](1)): `KMIP_AGILITY_ABI_VERSION` in the header, `2` from 1.5.0 on, and `kmip_agility_abi_version()` in the library that runs. A program built for one number runs with the release its header came from, or a newer one of the same number, and can check it before anything else:"
-msgstr ""
+msgstr "このライブラリには、コアのものとは別に、同じ規則に従う（[リリース](1)）バイナリインターフェイスのバージョンがあります: ヘッダーの `KMIP_AGILITY_ABI_VERSION`（1.5.0 以降は `2`）と、動作しているライブラリの `kmip_agility_abi_version()`。ある番号でビルドしたプログラムは、ヘッダーの元のリリース、または同じ番号のより新しいリリースで動作します。最初にこれを検査できます。"
 
 #: docs/c/agility.md
 msgid "In an archive the shared library is named for it, which is also its soname: `libkmipkit_agility_c.so.2` (macOS: `libkmipkit_agility_c.2.dylib`), with the link `libkmipkit_agility_c.so` (`.dylib`) to build with."
-msgstr ""
+msgstr "アーカイブの共有ライブラリの名前にはこの番号が付いていて、soname でもあります: `libkmipkit_agility_c.so.2`（macOS: `libkmipkit_agility_c.2.dylib`）。ビルド用のリンク `libkmipkit_agility_c.so`（`.dylib`）もあります。"
 
 #: docs/c/agility.md
 msgid "`-Wl,-rpath` is where the program looks for the shared libraries when it starts; without it, it does not find them there ([from the repository](1))."
-msgstr ""
+msgstr "`-Wl,-rpath` は、プログラムが起動時に共有ライブラリを探す場所です。なければ、そこにあるものを見つけられません（[リポジトリからの場合](1)）。"
 
 #: docs/c/agility.md
 msgid "The shared libraries and the static ones (`libkmipkit_agility_c.a` with `libkmipkit_c.a`, `-lssl -lcrypto -lpthread -ldl -lm`) both link into one program; each static one carries its own copy of Rust's standard library, and the linker takes one. Both ways are tested on Linux with GCC (`crates/kmipkit-agility-ffi/tests/c.rs`). On macOS and Windows the release tries the shared library of each archive, and not the static one. `make -C crates/kmipkit-agility-ffi dist DISTDIR=<directory>` makes the tree of a release archive, on Linux and macOS."
-msgstr ""
+msgstr "共有ライブラリ同士も、静的ライブラリ同士（`libkmipkit_agility_c.a` と `libkmipkit_c.a`、`-lssl -lcrypto -lpthread -ldl -lm`）も、1 つのプログラムにリンクできます。静的ライブラリはそれぞれ Rust の標準ライブラリのコピーを持ち、リンカーは 1 つを使います。どちらの方法も、GCC を使う Linux でテストしています（`crates/kmipkit-agility-ffi/tests/c.rs`）。macOS と Windows では、リリースは各アーカイブの共有ライブラリを試し、静的ライブラリは試しません。`make -C crates/kmipkit-agility-ffi dist DISTDIR=<directory>` は、Linux と macOS で、リリースのアーカイブのツリーを作ります。"
 
 #: docs/c/agility.md
 msgid "Reads a policy and checks it whole. Fails with `KMIP_AGILITY_STATUS_IO` if the file cannot be read, and `KMIP_AGILITY_STATUS_INVALID_POLICY` if it is not a valid policy: `kmip_agility_error_line`, `_column` and `_key` say where, `kmip_agility_error_message` why."
-msgstr ""
+msgstr "ポリシーを読み取り、全体を検査します。ファイルを読み取れなければ `KMIP_AGILITY_STATUS_IO`、有効なポリシーでなければ `KMIP_AGILITY_STATUS_INVALID_POLICY` で失敗します。`kmip_agility_error_line`、`_column`、`_key` が場所を、`kmip_agility_error_message` が理由を示します。"
 
 #: docs/c/agility.md
 msgid "What a policy says. The version is the first 16 hexadecimal digits of the SHA-256 of its text, signature included."
-msgstr ""
+msgstr "ポリシーが述べること。バージョンは、署名を含むテキストの SHA-256 の、最初の 16 桁の 16 進数です。"
 
 #: docs/c/agility.md
 msgid "What the recipe says: what it makes and the attributes it sets, in a `kmip_agility_key_request` (each list in TTLV, for `kmip_item_decode`), and its `rotate_every` in seconds, 0 if it has none. As written: with no name and no mark. Freed with `kmip_agility_key_request_free`. From 1.3.0 on, as the next."
-msgstr ""
+msgstr "レシピが述べること: 何を作るかと設定する属性を `kmip_agility_key_request` で（それぞれの一覧は `kmip_item_decode` 用の TTLV）、また `rotate_every` を秒で返します（なければ 0）。書かれているとおりで、名前もマークもありません。`kmip_agility_key_request_free` で解放します。次のものと同じく、1.3.0 以降。"
 
 #: docs/c/agility.md
 msgid "A new policy: `policy` limited by `floor`, whose rules come first, are always applied, and are named `floor/<rule>`. Its recipes are not used. `KMIP_AGILITY_STATUS_INVALID_POLICY` if a recipe of `policy` breaks one."
@@ -771,43 +771,43 @@ msgstr ""
 
 #: docs/c/agility.md
 msgid "A guard with a copy of `policy`, in `KMIP_AGILITY_MODE_ENFORCE`, `_WARN` (every rule is reported, past a refusal) or `_OFF`. Its functions may be called from any thread."
-msgstr ""
+msgstr "`policy` のコピーを持つガード。モードは `KMIP_AGILITY_MODE_ENFORCE`、`_WARN`（拒否となる規則の後も含め、すべての規則を報告する）、`_OFF`。その関数は、どのスレッドから呼び出してもかまいません。"
 
 #: docs/c/agility.md
 msgid "`kmip_agility_hook`, with the guard as its `user`"
-msgstr ""
+msgstr "ガードを `user` とする `kmip_agility_hook`"
 
 #: docs/c/agility.md
 msgid "The request hook to give to `kmip_client_set_request_hook`, or in `kmip_options` (`request_hook`, `request_hook_user`) for a pool: every request of the client goes through the policy. A message the guard cannot read is refused, not sent."
-msgstr ""
+msgstr "`kmip_client_set_request_hook` に、またはプールでは `kmip_options`（`request_hook`、`request_hook_user`）に渡すリクエストフック: クライアントのすべてのリクエストがポリシーを通ります。ガードが読み取れないメッセージは、送信せずに拒否します。"
 
 #: docs/c/agility.md
 msgid "Another policy, another mode, for the requests from now on; the policies in force."
-msgstr ""
+msgstr "以後のリクエストのための、別のポリシー、別のモード。有効なポリシー。"
 
 #: docs/c/agility.md
 msgid "The policies in force taken at once, in a list that does not change (`kmip_agility_stored_count`, `_policy`, freed with `kmip_agility_stored_free`; no fingerprint). With a store, or another thread that sets the policy, they may change between `_policy_count` and `_policy`."
-msgstr ""
+msgstr "有効なポリシーを一度に取り出した、変化しない一覧（`kmip_agility_stored_count`、`_policy`、`kmip_agility_stored_free` で解放。フィンガープリントなし）。ストアを使う場合や、別のスレッドがポリシーを設定する場合、`_policy_count` と `_policy` の間に変わることがあります。"
 
 #: docs/c/agility.md
 msgid "Calls `listener` with each `kmip_agility_finding`: the policy, the rule, `KMIP_AGILITY_FINDING_REFUSED`, `_WARNED`, `_FILLED`, `_UNAVAILABLE` or `_NOT_MARKED` (the program wrote the attribute the mark goes in: sent unmarked), the operation (`KMIP_OPERATION_*`), a message, and whether it was applied; 0 is a kind of a later library. On the thread that sends the request, maybe several at once; it must be quick and safe to call from several threads. Once `on_finding` with null, or `kmip_agility_guard_free`, returns, it is called no more: `user` may be freed. The listener may use its guard (a request of its own is decided, and told, on the same thread), but not free it, nor change any listener, its own or another's (`KMIP_STATUS_INVALID_ARGUMENT`). Two listeners must not each free the other's guard or store: they would wait for each other for ever."
-msgstr ""
+msgstr "それぞれの `kmip_agility_finding` について `listener` を呼び出します: ポリシー、規則、`KMIP_AGILITY_FINDING_REFUSED`、`_WARNED`、`_FILLED`、`_UNAVAILABLE`、`_NOT_MARKED`（マークを入れる属性をプログラムが書いた: マークなしで送信）、操作（`KMIP_OPERATION_*`）、メッセージ、適用されたかどうか。0 は、後のライブラリの種類です。リクエストを送信するスレッドで、同時に複数呼び出されることもあります。短時間で終わり、複数のスレッドから安全に呼び出せなければなりません。null を指定した `on_finding` または `kmip_agility_guard_free` が戻った後は、もう呼び出されず、`user` を解放してもかまいません。リスナーは、自身のガードを使ってもかまいません（自身のリクエストは、同じスレッドで判定され、伝えられます）が、ガードを解放することも、自身のものでもほかのものでも、リスナーを変更することもできません（`KMIP_STATUS_INVALID_ARGUMENT`）。2 つのリスナーが、互いに相手のガードまたはストアを解放してはなりません。互いを永久に待つことになります。"
 
 #: docs/c/agility.md
 msgid "Where the guard writes which policies each object was made under: `KMIP_AGILITY_TAG_APPLICATION_SPECIFIC_INFORMATION` (the default), `_VENDOR_ATTRIBUTE` (of the vendor `KMIP_AGILITY_TAG_VENDOR`, named `KMIP_AGILITY_TAG_ATTRIBUTE`), `_DESCRIPTION` or `_OFF` ([the mark](1))."
-msgstr ""
+msgstr "各オブジェクトがどのポリシーの下で作られたかを、ガードがどこに書くか: `KMIP_AGILITY_TAG_APPLICATION_SPECIFIC_INFORMATION`（デフォルト）、`_VENDOR_ATTRIBUTE`（ベンダー `KMIP_AGILITY_TAG_VENDOR` の、名前 `KMIP_AGILITY_TAG_ATTRIBUTE`）、`_DESCRIPTION`、`_OFF`（[マーク](1)）。"
 
 #: docs/c/agility.md
 msgid "Makes the key the recipe says, named `name` (a pair: the private key `name`, the public key `name` + `KMIP_AGILITY_PUBLIC_SUFFIX`), and gives its identifiers in a `kmip_agility_created`, freed with `kmip_agility_created_free`. Each is a `kmip_id`: pass it whole to the next request, since a server of KMIP 3.0 may name its keys with a *Reference*; its text is `.text`. On failure `agility_error` is set if the guard refused before anything was sent (no such recipe, or its policy deprecated: `KMIP_STATUS_REFUSED`), `error` if sending failed."
-msgstr ""
+msgstr "レシピが定める鍵を、`name` という名前で作り（鍵ペア: 秘密鍵は `name`、公開鍵は `name` + `KMIP_AGILITY_PUBLIC_SUFFIX`）、その識別子を、`kmip_agility_created_free` で解放する `kmip_agility_created` で返します。それぞれ `kmip_id` です。KMIP 3.0 のサーバーは鍵を *Reference* で示すことがあるので、次のリクエストには全体を渡してください。テキストは `.text` です。失敗した場合、何かを送信する前にガードが拒否したのであれば（そのようなレシピがないか、そのポリシーが非推奨: `KMIP_STATUS_REFUSED`）`agility_error` が、送信に失敗したのであれば `error` が設定されます。"
 
 #: docs/c/agility.md
 msgid "The request `kmip_agility_create_key` sends, with the mark: its `kind`, `KMIP_AGILITY_KEY_OBJECT` (a *Create*) or `KMIP_AGILITY_KEY_PAIR`, and each list of attributes in TTLV, for a batch or a pool. Freed with `kmip_agility_key_request_free`."
-msgstr ""
+msgstr "`kmip_agility_create_key` が送信するリクエストを、マーク付きで返します: `kind` は `KMIP_AGILITY_KEY_OBJECT`（*Create*）または `KMIP_AGILITY_KEY_PAIR` で、属性の各一覧は TTLV です。バッチまたはプールのためのものです。`kmip_agility_key_request_free` で解放します。"
 
 #: docs/c/agility.md
 msgid "What the policies say of a request message, however large: what the hook answers. For a binding that writes its own hook. `decision` is emptied first, without freeing what it pointed to; a verdict the library does not know is `KMIP_AGILITY_VERDICT_REFUSE`, and the hook sends a message only on `KMIP_AGILITY_VERDICT_SEND` or `_FILL`. `kmip_agility_decision_free` wipes the message to send, which may hold a key."
-msgstr ""
+msgstr "どれだけ大きくても、リクエストメッセージについてポリシーが述べること: フックが答えるものです。独自のフックを書くバインディングのためのものです。`decision` は、指していたものを解放せずに、最初に空にされます。ライブラリが知らない判定は `KMIP_AGILITY_VERDICT_REFUSE` で、フックがメッセージを送信するのは、`KMIP_AGILITY_VERDICT_SEND` または `_FILL` の場合だけです。`kmip_agility_decision_free` は、鍵を含む可能性のある、送信するメッセージを消去します。"
 
 #: docs/c/agility.md
 msgid "Signs a policy: its text with the signature as the last line ([signed policies](1)), with SHA-256 if its key signs a digest. `KMIP_AGILITY_STATUS_SIGNATURE` if a key cannot be read, or the signature made."
@@ -959,7 +959,7 @@ msgstr ""
 
 #: docs/c/agility.md
 msgid "The texts come from the server: escape them before they go to a terminal, as the example does with `print_escaped` ([`certificate_expiry.c`](1)). Without an argument it lists, and with an identifier it renews that certificate:"
-msgstr ""
+msgstr "テキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。サンプルでは `print_escaped` を使っています（[`certificate_expiry.c`](1)）。引数がなければ一覧を表示し、識別子を指定すればその証明書を更新します。"
 
 #: docs/c/agility.md
 msgid "Every key the client sees, compared with nothing: the JSON of [`kmip_agility_inventory`](1) without `made_under`, `policies`, `recipe`, `today` and `due`, which are not there. `error` also says which attribute the server gave and cannot be read. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500."
@@ -975,7 +975,7 @@ msgstr ""
 
 #: docs/c/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`kms_cbom.c`](1) prints the CBOM of a KMS and changes nothing:"
-msgstr ""
+msgstr "インベントリのテキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。CBOM は JSON で、JSON の方法でエスケープされています。[`kms_cbom.c`](1) は、KMS の CBOM を表示し、何も変更しません。"
 
 #: docs/c/agility.md
 msgid "What each does, and what to be careful with, in every language: [another algorithm: migration](1)."
@@ -1739,7 +1739,7 @@ msgstr ""
 
 #: docs/java/agility.md
 msgid "`created()` and `replaced()`, an `InventoryCertificate` each, read afterwards; and the `problems()`, each a `RotationProblem`. `NOT_AS_REPLACED` is only of a renewal."
-msgstr ""
+msgstr "後で読み取った、それぞれが `InventoryCertificate` である `created()` と `replaced()`。それぞれが `RotationProblem` である `problems()`。`NOT_AS_REPLACED` は、更新だけのものです。"
 
 #: docs/java/agility.md
 msgid "What a renewal fails with, before there is a new certificate, is an `AgilityException` whose `status()` is `NOT_KNOWN` (the certificate or its *State* cannot be read), `SEVERAL` (it is not known which one renews it) or `REFUSED` (what is asked cannot be done); or what the request threw, as it is. Once there is one it does not fail: look at the problems before you install it."
@@ -1747,7 +1747,7 @@ msgstr ""
 
 #: docs/java/agility.md
 msgid "The texts come from the server: escape them before they go to a terminal, as the example does with `Common.escaped` ([`CertificateExpiryExample.java`](1)). Without an argument it lists, and with an identifier it renews that certificate:"
-msgstr ""
+msgstr "テキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。サンプルでは `Common.escaped` を使っています（[`CertificateExpiryExample.java`](1)）。引数がなければ一覧を表示し、識別子を指定すればその証明書を更新します。"
 
 #: docs/java/agility.md
 msgid "From 1.4.0 on. For a program that has no policies and wants to know what is in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an inventory without policies leaves out: [the certificates in the CBOM](1) and [without policies](2)."
@@ -1763,7 +1763,7 @@ msgstr ""
 
 #: docs/java/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`KmsCbomExample.java`](1) prints the CBOM of a KMS and changes nothing:"
-msgstr ""
+msgstr "インベントリのテキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。CBOM は JSON で、JSON の方法でエスケープされています。[`KmsCbomExample.java`](1) は、KMS の CBOM を表示し、何も変更しません。"
 
 #: docs/java/agility.md
 msgid "Replaces the key `name` if it is not what the recipe says now: a `Rotated`, as a rotation, or null if there was nothing to do. The new key is named with `Guard.MIGRATING_SUFFIX` until it gets the name."
@@ -2247,7 +2247,7 @@ msgstr ""
 
 #: docs/csharp/agility.md
 msgid "`Created` and `Replaced`, an `InventoryCertificate` each, read afterwards; and the `Problems`, each a `RotationProblem`. `NotAsReplaced` is only of a renewal."
-msgstr ""
+msgstr "後で読み取った、それぞれが `InventoryCertificate` である `Created` と `Replaced`。それぞれが `RotationProblem` である `Problems`。`NotAsReplaced` は、更新だけのものです。"
 
 #: docs/csharp/agility.md
 msgid "What a renewal fails with, before there is a new certificate, is an `AgilityException` whose `Status` is `NotKnown` (the certificate or its *State* cannot be read), `Several` (it is not known which one renews it) or `Refused` (what is asked cannot be done); or what the request threw, as it is. Once there is one it does not fail: look at the problems before you install it."
@@ -2255,7 +2255,7 @@ msgstr ""
 
 #: docs/csharp/agility.md
 msgid "The texts come from the server: escape them before they go to a terminal, as the example does with `Common.Escaped` ([`CertificateExpiryExample.cs`](1)). Without an argument it lists, and with an identifier it renews that certificate:"
-msgstr ""
+msgstr "テキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。サンプルでは `Common.Escaped` を使っています（[`CertificateExpiryExample.cs`](1)）。引数がなければ一覧を表示し、識別子を指定すればその証明書を更新します。"
 
 #: docs/csharp/agility.md
 msgid "Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.Inventory`](1). Of each key, `MadeUnder` is `MadeUnder.NotAsked`, `Today.Answer` is `RulesAnswer.NotAsked`, `Policies` is empty, and `Recipe` and `Due` are null. `Error` also says which attribute the server gave and cannot be read."
@@ -2267,7 +2267,7 @@ msgstr ""
 
 #: docs/csharp/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`KmsCbomExample.cs`](1) prints the CBOM of a KMS and changes nothing:"
-msgstr ""
+msgstr "インベントリのテキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。CBOM は JSON で、JSON の方法でエスケープされています。[`KmsCbomExample.cs`](1) は、KMS の CBOM を表示し、何も変更しません。"
 
 #: docs/csharp/agility.md
 msgid "Replaces the key `name` if it is not what the recipe says now: a `Rotated`, as a rotation, or null if there was nothing to do. The new key is named with `Guard.MigratingSuffix` until it gets the name."
@@ -2679,7 +2679,7 @@ msgstr ""
 
 #: docs/cpp/agility.md
 msgid "`created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `NotAsReplaced` is only of a renewal."
-msgstr ""
+msgstr "後で読み取った、それぞれが `InventoryCertificate` である `created` と `replaced`。それぞれが `RotationProblem` である `problems`。`NotAsReplaced` は、更新だけのものです。"
 
 #: docs/cpp/agility.md
 msgid "What a renewal fails with, before there is a new certificate, is an `AgilityError` whose `status()` is `NotKnown` (the certificate or its *State* cannot be read), `Several` (it is not known which one renews it) or `Refused` (what is asked cannot be done); or what the request threw, as it is. Once there is one it does not fail: look at the problems before you install it."
@@ -2687,7 +2687,7 @@ msgstr ""
 
 #: docs/cpp/agility.md
 msgid "The texts come from the server: escape them before they go to a terminal, as the example does with `examples::escaped` ([`certificate_expiry.cpp`](1)). Without an argument it lists, and with an identifier it renews that certificate:"
-msgstr ""
+msgstr "テキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。サンプルでは `examples::escaped` を使っています（[`certificate_expiry.cpp`](1)）。引数がなければ一覧を表示し、識別子を指定すればその証明書を更新します。"
 
 #: docs/cpp/agility.md
 msgid "Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](1). Of each key, `made_under` is `MadeUnder::NotAsked`, `today.answer` is `Answer::NotAsked`, `policies` is empty, and `recipe` and `due` are none. `error` also says which attribute the server gave and cannot be read."
@@ -2699,7 +2699,7 @@ msgstr ""
 
 #: docs/cpp/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`kms_cbom.cpp`](1) prints the CBOM of a KMS and changes nothing:"
-msgstr ""
+msgstr "インベントリのテキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。CBOM は JSON で、JSON の方法でエスケープされています。[`kms_cbom.cpp`](1) は、KMS の CBOM を表示し、何も変更しません。"
 
 #: docs/cpp/agility.md
 msgid "Replaces the key `name` if it is not what the recipe says now: a `Rotated`, as a rotation, or `std::nullopt` if there was nothing to do. The new key is named with `Guard::kMigratingSuffix` until it gets the name."
@@ -3087,7 +3087,7 @@ msgstr ""
 
 #: docs/python/agility.md
 msgid "`created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `NOT_AS_REPLACED` is only of a renewal."
-msgstr ""
+msgstr "後で読み取った、それぞれが `InventoryCertificate` である `created` と `replaced`。それぞれが `RotationProblem` である `problems`。`NOT_AS_REPLACED` は、更新だけのものです。"
 
 #: docs/python/agility.md
 msgid "What a renewal fails with, before there is a new certificate, is an `AgilityError` whose `status` is `NOT_KNOWN` (the certificate or its *State* cannot be read), `SEVERAL` (it is not known which one renews it) or `REFUSED` (what is asked cannot be done); or what the request raised, as it is. What Ctrl+C raises once the certificate was made has the `Renewed` in its attribute `renewed`, as a rotation does. Once there is one it does not fail: look at the problems before you install it."
@@ -3095,7 +3095,7 @@ msgstr ""
 
 #: docs/python/agility.md
 msgid "The texts come from the server: escape them before they go to a terminal, as the example does with `!r` ([`certificate_expiry.py`](1)). Without an argument it lists, and with an identifier it renews that certificate:"
-msgstr ""
+msgstr "テキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。サンプルでは `!r` を使っています（[`certificate_expiry.py`](1)）。引数がなければ一覧を表示し、識別子を指定すればその証明書を更新します。"
 
 #: docs/python/agility.md
 msgid "Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](1). Of each key, `made_under` is `MadeUnder.NOT_ASKED`, `today.rules` is `Rules.NOT_ASKED`, `policies` is empty, and `recipe` and `due` are None. `error` also says which attribute the server gave and cannot be read."
@@ -3107,7 +3107,7 @@ msgstr ""
 
 #: docs/python/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`kms_cbom.py`](1) prints the CBOM of a KMS and changes nothing:"
-msgstr ""
+msgstr "インベントリのテキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。CBOM は JSON で、JSON の方法でエスケープされています。[`kms_cbom.py`](1) は、KMS の CBOM を表示し、何も変更しません。"
 
 #: docs/python/agility.md
 msgid "Replaces the key `name` if it is not what the recipe says now: a `Rotated`, as a rotation, or None if there was nothing to do. The new key is named with `MIGRATING_SUFFIX` until it gets the name."
@@ -3491,7 +3491,7 @@ msgstr ""
 
 #: docs/go/agility.md
 msgid "`Created` and `Replaced`, an `InventoryCertificate` each, read afterwards; and the `Problems`, each a `RotationProblem`. `ProblemNotAsReplaced` is only of a renewal."
-msgstr ""
+msgstr "後で読み取った、それぞれが `InventoryCertificate` である `Created` と `Replaced`。それぞれが `RotationProblem` である `Problems`。`ProblemNotAsReplaced` は、更新だけのものです。"
 
 #: docs/go/agility.md
 msgid "What a renewal fails with, before there is a new certificate, is an `*agility.Error` whose `Kind` is `StatusNotKnown` (the certificate or its *State* cannot be read), `StatusSeveral` (it is not known which one renews it) or `StatusRefused` (what is asked cannot be done); or the error of the request, as it is. Once there is one it does not fail: look at the problems before you install it."
@@ -3499,7 +3499,7 @@ msgstr ""
 
 #: docs/go/agility.md
 msgid "The texts come from the server: escape them before they go to a terminal, as the example does with `%q` ([`examples/certificate_expiry`](1)). Without an argument it lists, and with an identifier it renews that certificate:"
-msgstr ""
+msgstr "テキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。サンプルでは `%q` を使っています（[`examples/certificate_expiry`](1)）。引数がなければ一覧を表示し、識別子を指定すればその証明書を更新します。"
 
 #: docs/go/agility.md
 msgid "Every key the client sees, compared with nothing: an `*Inventory`, as that of [`guard.Inventory`](1). Of each key, `MadeUnder` is `MadeUnderNotAsked`, `Today.Rules` is `RulesNotAsked`, `Policies` and `Recipe` are empty, and `Due` is nil. `Failure` also says which attribute the server gave and cannot be read."
@@ -3511,7 +3511,7 @@ msgstr ""
 
 #: docs/go/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`examples/kms_cbom`](1) prints the CBOM of a KMS and changes nothing:"
-msgstr ""
+msgstr "インベントリのテキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。CBOM は JSON で、JSON の方法でエスケープされています。[`examples/kms_cbom`](1) は、KMS の CBOM を表示し、何も変更しません。"
 
 #: docs/go/agility.md
 msgid "Replaces the key `name` if it is not what the recipe says now: a `*Rotated`, as a rotation, or nil without an error if there was nothing to do. The new key is named with `MigratingSuffix` until it gets the name."
@@ -3931,7 +3931,7 @@ msgstr ""
 
 #: docs/node/agility.md
 msgid "`created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `'not as replaced'` is only of a renewal."
-msgstr ""
+msgstr "後で読み取った、それぞれが `InventoryCertificate` である `created` と `replaced`。それぞれが `RotationProblem` である `problems`。`'not as replaced'` は、更新だけのものです。"
 
 #: docs/node/agility.md
 msgid "The list fails only if the certificates cannot be listed. One whose dates are not known (`expiring` is `null`) is not one that lasts: tell somebody of it too."
@@ -3955,7 +3955,7 @@ msgstr ""
 
 #: docs/node/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`kms-cbom.ts`](1) prints the CBOM of a KMS and changes nothing:"
-msgstr ""
+msgstr "インベントリのテキストはサーバーから来るものなので、端末に出力する前にエスケープしてください。CBOM は JSON で、JSON の方法でエスケープされています。[`kms-cbom.ts`](1) は、KMS の CBOM を表示し、何も変更しません。"
 
 #: docs/node/agility.md
 msgid "Replaces the key `name` if it is not what the recipe says now: a `Rotated`, or `null` if there was nothing to do. The new key is named with `MIGRATING_SUFFIX` until it gets the name."
@@ -4227,7 +4227,7 @@ msgstr ""
 
 #: docs/node/agility.md
 msgid "`recipe` (its name), `can` (`'yes'`, `'no'` or `'unknown'`) and `why`."
-msgstr ""
+msgstr "`recipe`（その名前）、`can`（`'yes'`、`'no'`、`'unknown'`）、`why`。"
 
 #: docs/node/agility.md
 msgid "`cn`, `connection` (its number in the server's status, or `null`), `outcome` and `hasTrouble`: it did not answer, or one of its KMSs could not be asked or answers *no* for a recipe."

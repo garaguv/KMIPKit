@@ -147,7 +147,9 @@
 | feature（ライブラリの、Cargo の） | 機能、feature |
 | field | フィールド |
 | file | ファイル |
+| finding（ガードの） | 検出結果 |
 | fingerprint（値の） | フィンガープリント |
+| floor（ポリシーの） | 下限のポリシー |
 | form（標準が許す） | 形式 |
 | free（メモリ） | 解放する |
 | guard（クリプトアジリティの） | ガード |
@@ -159,6 +161,7 @@
 | hint | ヒント |
 | identifier | 識別子 |
 | in flight | 処理中 |
+| in force（ポリシーが） | 有効な |
 | in the clear, plain | 平文で |
 | install | インストール |
 | instant server（性能の測定の） | 即時応答サーバー |
@@ -185,6 +188,7 @@
 | log | ログ |
 | long-term support | 長期サポート |
 | managed object | 管理対象オブジェクト |
+| mark（クリプトアジリティが鍵に付ける） | マーク |
 | mask, usage mask | マスク、用途マスク |
 | measure（プローブ、性能） | 測定する |
 | memory, stack, heap | メモリ、スタック、ヒープ |
@@ -219,6 +223,7 @@
 | quantum computer | 量子コンピューター |
 | raw（メッセージ、バイト列） | 生の |
 | receipt | レシート |
+| recipe（ポリシーの） | レシピ |
 | record（トレースではない、サーバーの） | 記録 |
 | refinement（ショートカットの） | 追加の指定 |
 | refuse | 拒否する |
@@ -246,6 +251,7 @@
 | secret | シークレット |
 | segment | セグメント |
 | sensitive（鍵の） | 機密 |
+| serial（ポリシーの） | シリアル番号 |
 | scope（プロジェクトの） | 対象範囲 |
 | server | サーバー |
 | server profile | サーバープロファイル |
@@ -289,6 +295,7 @@
 | transport | トランスポート |
 | troubleshooting | トラブルシューティング |
 | trust | 信頼する |
+| two signatures（同じデータへの） | 二重の署名 |
 | transparent key | 透過的な鍵 |
 | undo | 元に戻す |
 | upgrade | アップグレード |

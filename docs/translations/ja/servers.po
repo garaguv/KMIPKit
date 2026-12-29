@@ -3327,11 +3327,11 @@ msgstr "3588 の検査のうち 2521 に合格（標準の方法では 1756）�
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the five languages, with the checks of the mark of `kmipkit-agility`"
-msgstr "Cosmian KMS 5.30.0、5 つの言語での完全な検証。`kmipkit-agility` の印の検査を含む"
+msgstr "Cosmian KMS 5.30.0、5 つの言語での完全な検証。`kmipkit-agility` のマークの検査を含む"
 
 #: docs/interop.md
 msgid "2545 of 3618 checks pass (1772 the standard way), the same in the five languages. One *Application Specific Information* is kept by *Create*, *Create Key Pair* (both keys), *Register* and *Re-key*, with 1024 characters of data; two in one request are refused (D30). [What it means for the mark](1)."
-msgstr "3618 の検査のうち 2545 に合格（標準の方法では 1772）、5 つの言語で同じ。1024 文字のデータを持つ 1 つの *Application Specific Information* を、*Create*、*Create Key Pair*（両方の鍵）、*Register*、*Re-key* が保持します。1 つのリクエストに 2 つあると拒否されます（D30）。[印にとっての意味](1)。"
+msgstr "3618 の検査のうち 2545 に合格（標準の方法では 1772）、5 つの言語で同じ。1024 文字のデータを持つ 1 つの *Application Specific Information* を、*Create*、*Create Key Pair*（両方の鍵）、*Register*、*Re-key* が保持します。1 つのリクエストに 2 つあると拒否されます（D30）。[マークにとっての意味](1)。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the rotation and the inventory of `kmipkit-agility` (example `policy_rotate`)"
@@ -3343,7 +3343,7 @@ msgstr "共通鍵と RSA の鍵ペアで機能します。古い鍵は、*Offset
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the migration, the re-encryption and the two signatures of `kmipkit-agility` (example `policy_migrate`)"
-msgstr "Cosmian KMS 5.30.0、`kmipkit-agility` の移行、再暗号化、2 つの署名（サンプル `policy_migrate`）"
+msgstr "Cosmian KMS 5.30.0、`kmipkit-agility` の移行、再暗号化、二重の署名（サンプル `policy_migrate`）"
 
 #: docs/interop.md
 msgid "Works: AES-128 to AES-256, the links written by the client, the name moved with *Delete Attribute* and *Modify Attribute*, and signatures of RSA and Ed25519. The data is re-encrypted only through the client (D27). An object whose only name was deleted says a *Name* with nothing in it, which is taken for none; two keys may have the same name."
@@ -3355,7 +3355,7 @@ msgstr "Cosmian KMS 5.30.0、7 つの言語での完全な検証。各言語の�
 
 #: docs/interop.md
 msgid "2635 of 3714 checks pass (1834 the standard way), the same in the seven languages. Keys by recipe, rules, the mark, the inventory, rotation, migration and two signatures work; re-encrypting inside the server does not (D27), and through the program it does."
-msgstr "3714 の検査のうち 2635 に合格（標準の方法では 1834）、7 つの言語で同じ。レシピによる鍵、規則、印、インベントリ、ローテーション、移行、2 つの署名は機能します。サーバーの中での再暗号化は機能せず（D27）、プログラムを通せば機能します。"
+msgstr "3714 の検査のうち 2635 に合格（標準の方法では 1834）、7 つの言語で同じ。レシピによる鍵、規則、マーク、インベントリ、ローテーション、移行、二重の署名は機能します。サーバーの中での再暗号化は機能せず（D27）、プログラムを通せば機能します。"
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with stricter checks"
@@ -5127,7 +5127,7 @@ msgstr "クリプトアジリティのパッケージ"
 
 #: verifications/README.md
 msgid "The suite `agility` uses the package of crypto-agility of each language ([agility.md](1)), with policies of its own or those of `--policy`: keys made by recipe, requests that a rule refuses or fills in, the inventory, a policy that changes while the program runs, rotation, migration and two signatures. It also starts a central server of policies, in this machine, and asks it as a program does. What the server does by itself when a key changes is in `kmip:rotation`."
-msgstr "スイート `agility` は、各言語のクリプトアジリティのパッケージを使い（[agility.md](1)）、独自のポリシー、または `--policy` のポリシーを使います。レシピで作る鍵、規則が拒否または補うリクエスト、インベントリ、プログラムの動作中に変わるポリシー、ローテーション、移行、2 つの署名です。また、このマシンでポリシーの中央サーバーを起動し、プログラムと同じように尋ねます。鍵が変わるときにサーバーが自分で行うことは、`kmip:rotation` にあります。"
+msgstr "スイート `agility` は、各言語のクリプトアジリティのパッケージを使い（[agility.md](1)）、独自のポリシー、または `--policy` のポリシーを使います。レシピで作る鍵、規則が拒否または補うリクエスト、インベントリ、プログラムの動作中に変わるポリシー、ローテーション、移行、二重の署名です。また、このマシンでポリシーの中央サーバーを起動し、プログラムと同じように尋ねます。鍵が変わるときにサーバーが自分で行うことは、`kmip:rotation` にあります。"
 
 #: verifications/README.md
 msgid "One that does not pass says what a program with policies cannot do on that server: *server refuses* if a request was refused, and *wrong result* for what the package says by itself. *Policy: whether the server can make its keys* compares what the package says before making a key with what happens."
@@ -5971,7 +5971,7 @@ msgstr "クリプトアジリティ: Re-key と Name の移り先、使用中の
 
 #: verifications/c/README.md
 msgid "The package of crypto-agility, `kmipkit_agility.h`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1))"
-msgstr "サーバーに対する、クリプトアジリティのパッケージ `kmipkit_agility.h`: レシピによる鍵、規則が拒否し、補い、報告するもの、印、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、2 つの署名（[これらの行の意味](1)）"
+msgstr "サーバーに対する、クリプトアジリティのパッケージ `kmipkit_agility.h`: レシピによる鍵、規則が拒否し、補い、報告するもの、マーク、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、二重の署名（[これらの行の意味](1)）"
 
 #: verifications/c/README.md
 msgid "Where the policies of the package are kept: in the KMS, in a folder and signed, and in a central server that the program starts on this machine"
@@ -6075,7 +6075,7 @@ msgstr "時間とともに鍵とアルゴリズムを変えることがサーバ
 
 #: verifications/java/README.md
 msgid "The package of crypto-agility, `bindings/java-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures and certificates ([what these rows are](1))"
-msgstr "サーバーに対する、クリプトアジリティのパッケージ `bindings/java-agility`: レシピによる鍵、規則が拒否し、補い、報告するもの、印、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、2 つの署名、証明書（[これらの行の意味](1)）"
+msgstr "サーバーに対する、クリプトアジリティのパッケージ `bindings/java-agility`: レシピによる鍵、規則が拒否し、補い、報告するもの、マーク、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、二重の署名、証明書（[これらの行の意味](1)）"
 
 #: verifications/java/README.md
 msgid "Where policies are kept: in the KMS, signed in a folder, and in a central server that this program starts on its own machine"
@@ -6171,7 +6171,7 @@ msgstr "バッチ、Asynchronous Indicator、Maximum Response Size、Client Corr
 
 #: verifications/csharp/README.md
 msgid "The package of crypto-agility, `bindings/csharp-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures, the certificates that end soon and one issued again ([what these rows are](1))"
-msgstr "サーバーに対する、クリプトアジリティのパッケージ `bindings/csharp-agility`: レシピによる鍵、規則が拒否し、補い、報告するもの、印、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、2 つの署名、期限が近い証明書と、発行し直した証明書（[これらの行の意味](1)）"
+msgstr "サーバーに対する、クリプトアジリティのパッケージ `bindings/csharp-agility`: レシピによる鍵、規則が拒否し、補い、報告するもの、マーク、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、二重の署名、期限が近い証明書と、発行し直した証明書（[これらの行の意味](1)）"
 
 #: verifications/csharp/README.md
 msgid "Where the policies are kept: in the KMS, in a signed folder, and in a central server of this machine. .NET 8 has no Ed25519, so the key that signs them is ECDSA P-256"
@@ -6355,7 +6355,7 @@ msgstr "クリプトアジリティ: Re-key で Name がどこに移るか、使
 
 #: verifications/python/README.md
 msgid "The package of crypto-agility, `kmipkit_agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1)); from 1.3.0 on, the certificates that end soon and their renewal ([certificates](2))"
-msgstr "サーバーに対する、クリプトアジリティのパッケージ `kmipkit_agility`: レシピによる鍵、規則が拒否し、補い、報告するもの、印、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、2 つの署名（[これらの行の意味](1)）。1.3.0 以降は、期限が近い証明書とその更新も（[証明書](2)）"
+msgstr "サーバーに対する、クリプトアジリティのパッケージ `kmipkit_agility`: レシピによる鍵、規則が拒否し、補い、報告するもの、マーク、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、二重の署名（[これらの行の意味](1)）。1.3.0 以降は、期限が近い証明書とその更新も（[証明書](2)）"
 
 #: verifications/python/README.md
 msgid "Where policies are kept: in the KMS, signed in a folder, in those of `--policy`, and in a central server that the program starts on its own machine"
@@ -6427,7 +6427,7 @@ msgstr "`cargo xtask verify`: すべての検査が、ほかの 4 つの言語�
 
 #: verifications/python/README.md
 msgid "Cosmian KMS 5.30.0, the same configurations, with the checks of *Application Specific Information* (the mark of `kmipkit-agility`)"
-msgstr "Cosmian KMS 5.30.0、同じ構成。*Application Specific Information*（`kmipkit-agility` の印）の検査を含む"
+msgstr "Cosmian KMS 5.30.0、同じ構成。*Application Specific Information*（`kmipkit-agility` のマーク）の検査を含む"
 
 #: verifications/python/README.md
 msgid "`cargo xtask verify`: every check has the same outcome as in the other four languages (3618 checks: 1772 pass, 773 pass only the flexible way, 443 refused, 4 library errors, 320 wrong results, 306 not in the version, 0 transport errors)."
@@ -6483,7 +6483,7 @@ msgstr "時間とともに鍵とアルゴリズムを変えることがサーバ
 
 #: verifications/go/README.md
 msgid "The package of crypto-agility, `bindings/go-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures and certificates ([what these rows are](1))"
-msgstr "サーバーに対する、クリプトアジリティのパッケージ `bindings/go-agility`: レシピによる鍵、規則が拒否し、補い、報告するもの、印、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、2 つの署名、証明書（[これらの行の意味](1)）"
+msgstr "サーバーに対する、クリプトアジリティのパッケージ `bindings/go-agility`: レシピによる鍵、規則が拒否し、補い、報告するもの、マーク、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、二重の署名、証明書（[これらの行の意味](1)）"
 
 #: verifications/go/README.md
 msgid "The columns of a database (the package `sqlfield`), the blind index, and a secret of a configuration"
@@ -6555,7 +6555,7 @@ msgstr "クリプトアジリティ: Re-key で Name がどこに移るか、使
 
 #: verifications/node/README.md
 msgid "The package of crypto-agility, `kmipkit-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1))"
-msgstr "サーバーに対する、クリプトアジリティのパッケージ `kmipkit-agility`: レシピによる鍵、規則が拒否し、補い、報告するもの、印、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、2 つの署名（[これらの行の意味](1)）"
+msgstr "サーバーに対する、クリプトアジリティのパッケージ `kmipkit-agility`: レシピによる鍵、規則が拒否し、補い、報告するもの、マーク、インベントリ、フォルダーからの新しいバージョン、ローテーション、移行、再暗号化、二重の署名（[これらの行の意味](1)）"
 
 #: verifications/node/README.md
 msgid "Envelope encryption against the server: seal and open, a changed byte or another context refused, rewrap to a second key, `rewrapFiles` of a folder, streams, files and data keys used again ([what these rows are](1))"

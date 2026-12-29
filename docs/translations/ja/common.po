@@ -2275,7 +2275,7 @@ msgstr "鍵を別のアルゴリズムまたは長さの鍵に置き換え、そ
 
 #: docs/rust.md
 msgid "[Migration, re-encryption and two signatures](1)"
-msgstr "[移行、再暗号化、2 つの署名](1)"
+msgstr "[移行、再暗号化、二重の署名](1)"
 
 #: docs/rust.md
 msgid "Use what a product adds to KMIP"
