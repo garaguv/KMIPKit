@@ -10219,475 +10219,475 @@ msgstr "Сервер. Обязательно."
 
 #: docs/cli.md
 msgid "Default 5696, also over HTTPS, which Cosmian KMS has on 9998."
-msgstr ""
+msgstr "По умолчанию 5696, в том числе через HTTPS, который у Cosmian KMS находится на 9998."
 
 #: docs/cli.md
 msgid "The CA certificates (PEM) the server is verified with. Default: the system's."
-msgstr ""
+msgstr "Сертификаты центра сертификации (PEM), по которым проверяется сервер. По умолчанию — те, что есть в системе."
 
 #: docs/cli.md
 msgid "The file of the passphrase of the key, when it is encrypted."
-msgstr ""
+msgstr "Файл с парольной фразой ключа, если он зашифрован."
 
 #: docs/cli.md
 msgid "The client certificate and its key in one PKCS#12 archive, instead of `cert` and `key`."
-msgstr ""
+msgstr "Клиентский сертификат и его ключ в одном архиве PKCS#12, вместо `cert` и `key`."
 
 #: docs/cli.md
 msgid "The file of the password of the archive."
-msgstr ""
+msgstr "Файл с паролем архива."
 
 #: docs/cli.md
 msgid "The name the server's certificate is checked against, when it is not the host."
-msgstr ""
+msgstr "Имя, с которым сверяется сертификат сервера, если это не хост."
 
 #: docs/cli.md
 msgid "`1.2` or `1.3`: the oldest TLS accepted (default 1.2) and the newest offered (default: the newest there is)."
-msgstr ""
+msgstr "`1.2` или `1.3`: самая старая версия TLS, которая принимается (по умолчанию 1.2), и самая новая, которая предлагается (по умолчанию — самая новая из имеющихся)."
 
 #: docs/cli.md
 msgid "The cipher suites of TLS 1.2. This and the next three are lists separated by colons, with the names of OpenSSL and its own by default ([lists of a policy](1))."
-msgstr ""
+msgstr "Наборы шифров TLS 1.2. Эта и три следующие настройки — списки через двоеточие, с именами OpenSSL, а по умолчанию — её собственные ([списки по политике](1))."
 
 #: docs/cli.md
 msgid "Those of TLS 1.3."
-msgstr ""
+msgstr "Наборы шифров TLS 1.3."
 
 #: docs/cli.md
 msgid "The key exchange groups, the first preferred."
-msgstr ""
+msgstr "Группы обмена ключами, предпочитаемая — первая."
 
 #: docs/cli.md
 msgid "The signature algorithms of the handshake."
-msgstr ""
+msgstr "Алгоритмы подписи рукопожатия TLS."
 
 #: docs/cli.md
 msgid "The [revocation lists](1) (PEM) that the server's certificate and its chain are looked for in. Default: nothing is checked. Read for each connection."
-msgstr ""
+msgstr "[Списки отозванных сертификатов](1) (PEM), в которых ищутся сертификат сервера и его цепочка. По умолчанию ничего не проверяется. Читаются для каждого соединения."
 
 #: docs/cli.md
 msgid "2.0, 2.1 or 3.0. Default: negotiated."
-msgstr ""
+msgstr "2.0, 2.1 или 3.0. По умолчанию согласуется."
 
 #: docs/cli.md
 msgid "The server's [profile](1), product and version: `\"Cosmian KMS 5.30.0\"`. Default: standard KMIP."
-msgstr ""
+msgstr "[Профиль](1) сервера, продукт и версия: `\"Cosmian KMS 5.30.0\"`. По умолчанию — стандартный KMIP."
 
 #: docs/cli.md
 msgid "A [profile file](1) to load first; `--profile` then names it."
-msgstr ""
+msgstr "[Файл профилей](1), который нужно загрузить сначала; после этого его называет `--profile`."
 
 #: docs/cli.md
 msgid "The [vendor](1) whose tags, values and operations are known by their names: `cosmian`, or that of the file below. Default: that of the profile. From 1.6.0 on."
-msgstr ""
+msgstr "[Производитель](1), чьи теги, значения и операции известны по именам: `cosmian` или производитель из файла ниже. По умолчанию — тот, что в профиле. Начиная с 1.6.0."
 
 #: docs/cli.md
 msgid "The [file](1) of a vendor the library does not know; [`kmipkit vendor check`](2) says what is wrong in it. From 1.6.0 on."
-msgstr ""
+msgstr "[Файл](1) производителя, которого библиотека не знает; [`kmipkit vendor check`](2) говорит, что в нём не так. Начиная с 1.6.0."
 
 #: docs/cli.md
 msgid "`ttlv-tls` (default), `ttlv-https`, `json-https` or `xml-https`."
-msgstr ""
+msgstr "`ttlv-tls` (по умолчанию), `ttlv-https`, `json-https` или `xml-https`."
 
 #: docs/cli.md
 msgid "The path of the requests over HTTPS. Default `/kmip`."
-msgstr ""
+msgstr "Путь запросов через HTTPS. По умолчанию `/kmip`."
 
 #: docs/cli.md
 msgid "The longest that connecting, a read or a write may take. Default 30, [that of the library](1)."
-msgstr ""
+msgstr "Наибольшее время подключения, одного чтения или одной записи. По умолчанию 30, [как в библиотеке](1)."
 
 #: docs/cli.md
 msgid "The longest that connecting may take, when it is not `timeout`."
-msgstr ""
+msgstr "Наибольшее время подключения, если оно не равно `timeout`."
 
 #: docs/cli.md
 msgid "The longest that a request and its whole answer may take. Default 120."
-msgstr ""
+msgstr "Наибольшее время запроса вместе со всем ответом. По умолчанию 120."
 
 #: docs/cli.md
 msgid "`persistent` (default), or `per-request`: a connection for each request, for a server that closes it after its answer."
-msgstr ""
+msgstr "`persistent` (по умолчанию) или `per-request`: отдельное соединение на каждый запрос, для сервера, который закрывает его после ответа."
 
 #: docs/cli.md
 msgid "A user name sent with every request."
-msgstr ""
+msgstr "Имя пользователя, которое отправляется с каждым запросом."
 
 #: docs/cli.md
 msgid "The file of its password. Without a user name it is an error."
-msgstr ""
+msgstr "Файл с его паролем. Без имени пользователя это ошибка."
 
 #: docs/cli.md
 msgid "The *Device* credential, for a server that knows its clients by it: the serial number. Any of its fields is enough to send it, with every request."
-msgstr ""
+msgstr "Учётные данные *Device*, для сервера, который узнаёт по ним клиентов: серийный номер. Достаточно любого из полей, чтобы они отправлялись с каждым запросом."
 
 #: docs/cli.md
 msgid "The file of its password."
-msgstr ""
+msgstr "Файл с их паролем."
 
 #: docs/cli.md
 msgid "Its other fields."
-msgstr ""
+msgstr "Остальные их поля."
 
 #: docs/cli.md
 msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal without echo (on Windows the prompt echoes it: use the variable or the file there). Without a terminal and without those, no password is sent."
-msgstr ""
+msgstr "**Пароль** никогда не бывает параметром и никогда не пишется в файл конфигурации: параметр видит каждый пользователь машины (`ps`), а файл конфигурации копируют и передают другим. Он берётся из `KMIP_PASSWORD`, иначе из файла пароля, который может читать только владелец (`chmod 600`; в противном случае инструмент его отклоняет), иначе запрашивается в терминале без отображения (в Windows приглашение его отображает: там используйте переменную или файл). Если нет ни терминала, ни того, ни другого, пароль не отправляется."
 
 #: docs/cli.md
 msgid "The other three secrets are the same, but nobody asks for them on the terminal: `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files."
-msgstr ""
+msgstr "С тремя другими секретами то же самое, но в терминале их никто не запрашивает: `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` и `KMIP_DEVICE_PASSWORD`, иначе их файлы."
 
 #: docs/cli.md
 msgid "From 1.5.0 on: the key's passphrase and PKCS#12, the settings of TLS from `--minimum-tls-version` to `--crl-file`, the path, the time limits, `--connection` and the device."
-msgstr ""
+msgstr "Начиная с 1.5.0: парольная фраза ключа и PKCS#12, настройки TLS от `--minimum-tls-version` до `--crl-file`, путь, ограничения времени, `--connection` и устройство."
 
 #: docs/cli.md
 msgid "A wrong setting of TLS is said before anything is sent, by the name it was given with, `--crl-file` or `KMIP_CRL_FILE`: a file that cannot be read or has something else, a passphrase that does not open the key, a list with a name that OpenSSL does not have. From 1.5.0 on."
-msgstr ""
+msgstr "О неверной настройке TLS сообщается до отправки чего бы то ни было, под тем именем, под которым она задана, `--crl-file` или `KMIP_CRL_FILE`: файл не удалось прочитать или в нём что-то другое, парольная фраза не открывает ключ, в списке есть имя, которого нет в OpenSSL. Начиная с 1.5.0."
 
 #: docs/cli.md
 msgid "The configuration file"
-msgstr ""
+msgstr "Файл конфигурации"
 
 #: docs/cli.md
 msgid "`~/.config/kmipkit/config.yaml` (or `$XDG_CONFIG_HOME/kmipkit/config.yaml`; `%APPDATA%\\kmipkit\\config.yaml` on Windows), or the file `--config FILE` or `KMIP_CONFIG` names. It has named servers; `--server NAME` (or `KMIP_SERVER`) picks one, and `default:` says which when none is named (without that line, the one called `default`)."
-msgstr ""
+msgstr "`~/.config/kmipkit/config.yaml` (или `$XDG_CONFIG_HOME/kmipkit/config.yaml`; в Windows `%APPDATA%\\kmipkit\\config.yaml`) либо файл, который называют `--config FILE` или `KMIP_CONFIG`. В нём есть серверы с именами; `--server NAME` (или `KMIP_SERVER`) выбирает один из них, а `default:` говорит, какой брать, если не назван ни один (без этой строки — тот, что называется `default`)."
 
 #: docs/cli.md
 msgid "It is the YAML subset of the profiles, and no more: `key: value` lines, two spaces deeper at each level, comments after `#`, values quoted or not (a value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the start of a value is the home folder (the variable `HOME`: on Windows, where it is usually not set, write the whole path). A key it does not know, or a secret (`password:`), is an error with its line. Its JSON Schema, [`kmipkit-cli.schema.json`](1), gives an editor the keys and their meaning ([editors](2)). From 1.3.0 on, the [PKCS#11 module](3) reads this file too, and `pool`, `pool-wait` and `remember-labels`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it."
-msgstr ""
+msgstr "Это то же подмножество YAML, что в профилях, и ничего больше: строки `key: value`, на два пробела глубже на каждом уровне, комментарии после `#`, значения в кавычках или без них (значению, в котором есть ` #`, нужны кавычки); без табуляций, списков и якорей. Ключи — из таблицы выше. `~/` в начале значения — домашняя папка (переменная `HOME`: в Windows, где она обычно не задана, пишите путь целиком). Неизвестный ключ или секрет (`password:`) — это ошибка с номером строки. JSON Schema этого файла, [`kmipkit-cli.schema.json`](1), сообщает редактору ключи и их смысл ([редакторы](2)). Начиная с 1.3.0 этот файл читает и [модуль PKCS#11](3), а также `pool`, `pool-wait` и `remember-labels`, которые предназначены только для него. `timeout` относится к обоим: до 1.5.0 командная строка никак его не использовала."
 
 #: docs/cli.md
 msgid "The commands"
-msgstr ""
+msgstr "Команды"
 
 #: docs/cli.md
 msgid "`kmipkit COMMAND --help` shows any command with its options and an example, and `kmipkit key --help` those that begin with `key`. Every command takes the options of the connection, `--policy`, `--trace`, `--json` and `--help`."
-msgstr ""
+msgstr "`kmipkit COMMAND --help` показывает любую команду с её параметрами и примером, а `kmipkit key --help` — те, что начинаются с `key`. Каждая команда принимает параметры соединения, `--policy`, `--trace`, `--json` и `--help`."
 
 #: docs/cli.md
 msgid "Know the server and check the connection"
-msgstr ""
+msgstr "Узнать о сервере и проверить соединение"
 
 #: docs/cli.md
 msgid "[The server](1)"
-msgstr ""
+msgstr "[Сервер](1)"
 
 #: docs/cli.md
 msgid "Make a key, take it out or bring it in"
-msgstr ""
+msgstr "Создать ключ, экспортировать или импортировать"
 
 #: docs/cli.md
 msgid "[The keys themselves](1)"
-msgstr ""
+msgstr "[Сами ключи](1)"
 
 #: docs/cli.md
 msgid "Find a key, use it from a day on, retire it"
-msgstr ""
+msgstr "Найти ключ, начать использовать его с определённого дня, вывести из эксплуатации"
 
 #: docs/cli.md
 msgid "See which certificates end, and renew them"
-msgstr ""
+msgstr "Посмотреть, какие сертификаты истекают, и продлить их"
 
 #: docs/cli.md
 msgid "Encrypt files"
-msgstr ""
+msgstr "Зашифровать файлы"
 
 #: docs/cli.md
 msgid "[Files](1)"
-msgstr ""
+msgstr "[Файлы](1)"
 
 #: docs/cli.md
 msgid "Move everything to another server"
-msgstr ""
+msgstr "Перенести всё на другой сервер"
 
 #: docs/cli.md
 msgid "[Moving](1)"
-msgstr ""
+msgstr "[Перенос](1)"
 
 #: docs/cli.md
 msgid "Know what there is, and what the policies say of it"
-msgstr ""
+msgstr "Узнать, что есть и что говорят об этом политики"
 
 #: docs/cli.md
 msgid "[Policies](1)"
-msgstr ""
+msgstr "[Политики](1)"
 
 #: docs/cli.md
 msgid "Run a program with secrets of the KMS"
-msgstr ""
+msgstr "Запустить программу с секретами из KMS"
 
 #: docs/cli.md
 msgid "[Running](1)"
-msgstr ""
+msgstr "[Запуск](1)"
 
 #: docs/cli.md
 msgid "Check the file of a vendor"
-msgstr ""
+msgstr "Проверить файл производителя"
 
 #: docs/cli.md
 msgid "Send any other operation of KMIP, or read a message"
-msgstr ""
+msgstr "Отправить любую другую операцию KMIP или прочитать сообщение"
 
 #: docs/cli.md
 msgid "[Any operation](1)"
-msgstr ""
+msgstr "[Любая операция](1)"
 
 #: docs/cli.md
 msgid "What the library does, row by row, and with which command: [the whole table](1)."
-msgstr ""
+msgstr "Что делает библиотека, строка за строкой, и какой командой: [вся таблица](1)."
 
 #: docs/cli.md
 msgid "Identifiers from the standard input"
-msgstr ""
+msgstr "Идентификаторы из стандартного ввода"
 
 #: docs/cli.md
 msgid "From 1.6.0 on, a command whose operand is `ID|-` is done for each line of the standard input when it is given `-`, over one connection:"
-msgstr ""
+msgstr "Начиная с 1.6.0 команда, операнд которой — `ID|-`, при `-` выполняется для каждой строки стандартного ввода по одному соединению:"
 
 #: docs/cli.md
 msgid "One that fails does not stop the others: the output says why, and the exit status is 1. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`."
-msgstr ""
+msgstr "Если для одного произошла ошибка, остальные продолжаются: вывод говорит почему, а код завершения — 1. Если сервер больше не отвечает, остальные не пробуются, и об этом сообщается. Команда, которая спрашивает `yes`, здесь спросить не может: ей нужен `--yes`."
 
 #: docs/cli.md
 msgid "Trying it first: `--dry-run`"
-msgstr ""
+msgstr "Сначала попробовать: `--dry-run`"
 
 #: docs/cli.md
 msgid "A command that changes something has `--dry-run` (from 1.6.0 on; before, only `transfer` and `policy rotate`, which say what they would do with each key). It does what it does until the first request that would change the server. That one is shown, without its secrets, and not sent. The exit status is 0. What the policies of `--policy` refuse is refused here too."
-msgstr ""
+msgstr "У команды, которая что-то меняет, есть `--dry-run` (начиная с 1.6.0; раньше — только у `transfer` и `policy rotate`, которые говорят, что сделали бы с каждым ключом). Она делает всё, что обычно, до первого запроса, который изменил бы сервер. Этот запрос показывается, без секретов, и не отправляется. Код завершения — 0. То, что отклоняют политики из `--policy`, отклоняется и здесь."
 
 #: docs/cli.md
 msgid "It does not say what the server would answer. A command that needs that answer to go on, as one that creates a key and then activates it, shows only its first request."
-msgstr ""
+msgstr "Она не говорит, что ответил бы сервер. Команда, которой для продолжения нужен этот ответ, например та, что создаёт ключ и затем активирует его, показывает только первый запрос."
 
 #: docs/cli.md
 msgid "What was said: `--trace`"
-msgstr ""
+msgstr "Что было сказано: `--trace`"
 
 #: docs/cli.md
 msgid "`--trace` (from 1.6.0 on) writes on standard error each message sent and received, as text, for who has to know what a server is asked and what it answers. Keys, data and passwords are written as `(32 bytes, hidden)`; names and identifiers are there: look at it before you send it to somebody."
-msgstr ""
+msgstr "`--trace` (начиная с 1.6.0) пишет в стандартный поток ошибок каждое отправленное и полученное сообщение в виде текста — для тех, кому нужно знать, о чём спрашивают сервер и что он отвечает. Ключи, данные и пароли пишутся как `(32 bytes, hidden)`; имена и идентификаторы там есть: просмотрите вывод, прежде чем кому-то его отправлять."
 
 #: docs/cli.md
 msgid "`--policy FILE|DIR`: what the tool makes follows the policies"
-msgstr ""
+msgstr "`--policy FILE|DIR`: то, что создаёт инструмент, следует политикам"
 
 #: docs/cli.md
 msgid "With `--policy`, any command sends its requests through the policies, enforced: a `key create` the policies refuse is not sent, and fields they fill in are added. `key create --recipe` makes the key a recipe says."
-msgstr ""
+msgstr "С `--policy` любая команда отправляет запросы через политики, которые применяются: `key create`, который политики отклоняют, не отправляется, а поля, которые они заполняют, добавляются. `key create --recipe` создаёт ключ по рецепту."
 
 #: docs/cli.md
 msgid "With `--json`, a command prints one JSON document on standard output, and an error as one on standard error. A key may be added to these shapes in a later version; none is removed or changed (a MAJOR version would)."
-msgstr ""
+msgstr "С `--json` команда печатает один документ JSON в стандартный вывод, а ошибку — в виде такого же документа в стандартный поток ошибок. В следующих версиях к этим формам могут добавиться ключи; ни один не убирается и не меняется (это сделала бы только версия MAJOR)."
 
 #: docs/cli.md
 msgid "The shape of each is in the page of its command. These are of all:"
-msgstr ""
+msgstr "Форма каждой указана на странице её команды. Общие для всех:"
 
 #: docs/cli.md
 msgid "Shape"
-msgstr ""
+msgstr "Форма"
 
 #: docs/cli.md
 msgid "An error"
-msgstr ""
+msgstr "Ошибка"
 
 #: docs/cli.md
 msgid "`{\"error\": {\"kind\", \"message\", \"hint\"}}` on standard error"
-msgstr ""
+msgstr "`{\"error\": {\"kind\", \"message\", \"hint\"}}` в стандартный поток ошибок"
 
 #: docs/cli.md
 msgid "[Identifiers from the standard input](1)"
-msgstr ""
+msgstr "[Идентификаторы из стандартного ввода](1)"
 
 #: docs/cli.md
 msgid "`{\"results\": [...]}`: of each one the document of the command, or `{\"id\", \"error\": {\"kind\", \"message\", \"hint\"}}`"
-msgstr ""
+msgstr "`{\"results\": [...]}`: для каждого — документ команды или `{\"id\", \"error\": {\"kind\", \"message\", \"hint\"}}`"
 
 #: docs/cli.md
 msgid "`kind` is the library's [kind of error](1) (`SERVER`, `CONNECTION`...), or `usage` and `failed` for the tool's own."
-msgstr ""
+msgstr "`kind` — это [вид ошибки](1) библиотеки (`SERVER`, `CONNECTION`...) либо `usage` и `failed` для ошибок самого инструмента."
 
 #: docs/cli.md
 msgid "Exit status"
-msgstr ""
+msgstr "Код завершения"
 
 #: docs/cli.md
 msgid "Done. (`run`: once the program runs, the status is the program's.)"
-msgstr ""
+msgstr "Готово. (`run`: когда программа запущена, код завершения — её собственный.)"
 
 #: docs/cli.md
 msgid "It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon). Or `not confirmed`."
-msgstr ""
+msgstr "Не удалось: отказал сервер, соединение, файл (в `rewrap-all` — хотя бы один файл; в `transfer` — объект, который не перенесён; в `certificate expiring` — сертификат, который не удалось прочитать, если ни один не истекает скоро). Или `not confirmed`."
 
 #: docs/cli.md
 msgid "The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done."
-msgstr ""
+msgstr "Командная строка неверна, или требовалось подтверждение, а ввод — не терминал (`--yes`). Ничего не сделано."
 
 #: docs/cli.md
 msgid "It ran and found something: a policy with problems (`policy validate`), a vendor's file with problems (`vendor check`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). Not a rotated key with problems (`policy rotate`): that is 0."
-msgstr ""
+msgstr "Команда выполнилась и что-то нашла: политику с проблемами (`policy validate`), файл производителя с проблемами (`vendor check`), рецепт, который KMS не может выполнить (`policy check`), ключи, нарушающие политики (`policy inventory`), сертификат, который скоро истекает (`certificate expiring`), новый сертификат с проблемой (`certificate renew`). Но не ротированный ключ с проблемами (`policy rotate`): это 0."
 
 #: docs/cli.md
 msgid "In scripts and CI"
-msgstr ""
+msgstr "В скриптах и CI"
 
 #: docs/cli.md
 msgid "Without a terminal the tool never asks: a destructive command needs `--yes`, and a password comes from `KMIP_PASSWORD` or a password file."
-msgstr ""
+msgstr "Без терминала инструмент никогда ничего не спрашивает: разрушающей команде нужен `--yes`, а пароль берётся из `KMIP_PASSWORD` или файла пароля."
 
 #: docs/cli.md
 msgid "Safety"
-msgstr ""
+msgstr "Безопасность"
 
 #: docs/cli.md
 msgid "**It asks before what cannot be undone**: `key revoke`, `key destroy` and `policy rotate` say exactly what they will touch (each key, with its names and state) and ask for `yes` on a terminal. Elsewhere they need `--yes`, and without it they stop with status 2, having done nothing. `--dry-run` shows the request and does not send it."
-msgstr ""
+msgstr "**Перед тем, что нельзя отменить, он спрашивает**: `key revoke`, `key destroy` и `policy rotate` точно говорят, что затронут (каждый ключ, с именами и состоянием), и в терминале просят ввести `yes`. В остальных случаях им нужен `--yes`, а без него они останавливаются с кодом 2, ничего не сделав. `--dry-run` показывает запрос и не отправляет его."
 
 #: docs/cli.md
 msgid "**No secret on the screen unless asked**: key material only with `key export --show`, plaintext only with `decrypt --show`. The password is never printed, nor in `config check`."
-msgstr ""
+msgstr "**Никаких секретов на экране, если их не просили**: ключевой материал — только с `key export --show`, открытый текст — только с `decrypt --show`. Пароль не печатается никогда, в том числе в `config check`."
 
 #: docs/cli.md
 msgid "**Files only their owner reads**: `key export` and `decrypt` write new files with mode 600 on Unix. `key export` does not overwrite one; `decrypt` and `encrypt` do. On Windows they get the folder's permissions."
-msgstr ""
+msgstr "**Файлы, которые читает только владелец**: `key export` и `decrypt` в Unix создают новые файлы с режимом 600. `key export` не перезаписывает существующий файл, а `decrypt` и `encrypt` — перезаписывают. В Windows файлы получают права папки."
 
 #: docs/cli.md
 msgid "**No password on the command line or in the configuration file** ([above](1))."
-msgstr ""
+msgstr "**Никакого пароля в командной строке или в файле конфигурации** ([выше](1))."
 
 #: docs/cli.md
 msgid "**No color**, so `NO_COLOR` and pipes need nothing."
-msgstr ""
+msgstr "**Никаких цветов**, поэтому для `NO_COLOR` и каналов ничего не требуется."
 
 #: docs/cli/server.md
 msgid "The server and the connection"
-msgstr ""
+msgstr "Сервер и соединение"
 
 #: docs/cli/server.md
 msgid "What the server is, the connection to it, and this program."
-msgstr ""
+msgstr "Что это за сервер, соединение с ним и сама эта программа."
 
 #: docs/cli/server.md
 msgid "Says where each setting came from, then connects and says what TLS agreed on (from 1.5.0 on) and what it found. On a failure it says what to check."
-msgstr ""
+msgstr "Говорит, откуда взята каждая настройка, затем подключается и сообщает, о чём договорился TLS (начиная с 1.5.0) и что обнаружено. При сбое говорит, что проверить."
 
 #: docs/cli/server.md
 msgid "What the server is: the KMIP versions it speaks, its vendor and product, its operations and object types, and the profile KMIPKit has for it. When there is none for its version, it names the nearest one, to try with care."
-msgstr ""
+msgstr "Что это за сервер: какие версии KMIP он поддерживает, производитель и продукт, операции и типы объектов и какой профиль есть для него в KMIPKit. Если для его версии профиля нет, называет ближайший, который следует пробовать с осторожностью."
 
 #: docs/cli/server.md
 msgid "Whether OpenSSL's FIPS module is in use by the command line, with the OpenSSL and the configuration it finds, and which version. From 1.5.0 on. It needs no server."
-msgstr ""
+msgstr "Использует ли командная строка модуль FIPS из OpenSSL, с той OpenSSL и конфигурацией, которые она находит, и какой версии. Начиная с 1.5.0. Сервер не нужен."
 
 #: docs/cli/server.md
 msgid "It is a fact, not a certificate, and speaks of this program, not of yours: [how to read it](1). The exit status is 0 whatever the answer; a script looks at `in_use` of `--json`."
-msgstr ""
+msgstr "Это факт, а не сертификат, и относится он к этой программе, а не к вашей: [как это читать](1). Код завершения — 0 при любом ответе; скрипт смотрит на `in_use` в `--json`."
 
 #: docs/cli/server.md
 msgid "The version of the program, `kmipkit 1.5.1`, and nothing else. Also `-V`. From 1.4.0 on."
-msgstr ""
+msgstr "Версия программы, `kmipkit 1.5.1`, и ничего больше. Также `-V`. Начиная с 1.4.0."
 
 #: docs/cli/server.md
 msgid "A completion script for `bash`, `zsh`, `fish` or `powershell` ([Install](1))."
-msgstr ""
+msgstr "Скрипт дополнения для `bash`, `zsh`, `fish` или `powershell` ([установка](1))."
 
 #: docs/cli/server.md
 msgid "The document of each with `--json` ([what is promised of it](1))."
-msgstr ""
+msgstr "Документ каждой команды с `--json` ([что о нём обещано](1))."
 
 #: docs/cli/server.md
 msgid "`{\"in_use\", \"openssl_version\", \"fips_by_default\", \"provider_loaded\", \"provider_name\", \"provider_version\"}`; the last two null when it is not loaded"
-msgstr ""
+msgstr "`{\"in_use\", \"openssl_version\", \"fips_by_default\", \"provider_loaded\", \"provider_name\", \"provider_version\"}`; последние два равны null, если он не загружен"
 
 #: docs/cli/objects.md
 msgid "The keys themselves: made, exported, imported"
-msgstr ""
+msgstr "Сами ключи: создание, экспорт, импорт"
 
 #: docs/cli/objects.md
 msgid "The objects of the server, made, written to a file and read from one. Their life after that is in [its page](1)."
-msgstr ""
+msgstr "Объекты сервера: как их создать, записать в файл и прочитать из файла. Их дальнейшая жизнь описана на [отдельной странице](1)."
 
 #: docs/cli/objects.md
 msgid "Makes a key. AES 256 by default; `--algorithm RSA`, `EC`, `ECDSA`, `ECDH` or `DSA` make a key pair. The other algorithms of pairs (`Ed25519`, `ML-DSA-65`) are made with a recipe, and are wrong usage here (from 1.4.0 on). Options: `--name NAME`, `--algorithm NAME`, `--length BITS` (256 for AES and EC, 3072 for RSA; for `DSA` say it, as the default of 256 is no DSA key; of an EC pair, 256, 384 and 521 are the curves P-256, P-384 and P-521, which are named in the request from 1.3.0 on), `--usage LIST` (`encrypt`, `decrypt`, `sign`, `verify`, `wrap`, `unwrap`; default `encrypt,decrypt`, and `sign` for a pair, whose public key gets the other half: `verify`), `--group NAME` (its *Object Group*, which KMIP 3.0 does not have: over it, wrong), `--activate` (a key is made *Pre-Active*). With `--policy` and `--recipe NAME`, the key is the one the policy's recipe says, named `--name`. Of a pair, the private key is called NAME and the public key NAME`-public`, because a name is of one object in KMIP."
-msgstr ""
+msgstr "Создаёт ключ. По умолчанию AES 256; `--algorithm RSA`, `EC`, `ECDSA`, `ECDH` или `DSA` создают пару ключей. Остальные алгоритмы для пар (`Ed25519`, `ML-DSA-65`) создаются по рецепту, а здесь это неверное использование (начиная с 1.4.0). Параметры: `--name NAME`, `--algorithm NAME`, `--length BITS` (256 для AES и EC, 3072 для RSA; для `DSA` укажите длину, потому что 256 по умолчанию ключу DSA не подходит; для пары EC 256, 384 и 521 — это кривые P-256, P-384 и P-521, которые начиная с 1.3.0 названы в запросе), `--usage LIST` (`encrypt`, `decrypt`, `sign`, `verify`, `wrap`, `unwrap`; по умолчанию `encrypt,decrypt`, а для пары — `sign`, и её открытый ключ получает вторую половину: `verify`), `--group NAME` (*Object Group*, которого в KMIP 3.0 нет: через него это ошибка), `--activate` (ключ создаётся в состоянии *Pre-Active*). С `--policy` и `--recipe NAME` ключ создаётся по рецепту политики, с именем из `--name`. В паре закрытый ключ называется NAME, а открытый — NAME`-public`, потому что имя в KMIP принадлежит одному объекту."
 
 #: docs/cli/objects.md
 msgid "Writes the key's material, as the server gives it (raw bytes for a symmetric key), to a new file that only its owner can read: `--out FILE`. It does not overwrite a file. To the terminal, in hexadecimal, only with `--show`. The server must let the key leave it."
-msgstr ""
+msgstr "Записывает материал ключа таким, каким его дал сервер (для симметричного ключа — необработанные байты), в новый файл, который может читать только владелец: `--out FILE`. Существующий файл не перезаписывается. В терминал, в шестнадцатеричном виде, — только с `--show`. Сервер должен разрешать ключу его покидать."
 
 #: docs/cli/objects.md
 msgid "From 1.3.0 on. Takes a key to a cloud (*bring your own key*): the server wraps it with the public key the cloud gave, and the program writes the file that the cloud's own command line imports. The key is never in clear here. [Its page](1) has the commands of AWS, Azure and Google before and after, and what the server has to support."
-msgstr ""
+msgstr "Начиная с 1.3.0. Передаёт ключ в облако (*bring your own key*): сервер обёртывает его открытым ключом, который выдало облако, а программа записывает файл, который импортирует собственная командная строка облака. Здесь ключ никогда не бывает в открытом виде. На [отдельной странице](1) есть команды AWS, Azure и Google до и после и то, что должен поддерживать сервер."
 
 #: docs/cli/objects.md
 msgid "`aws`, `azure` or `google`"
-msgstr ""
+msgstr "`aws`, `azure` или `google`"
 
 #: docs/cli/objects.md
 msgid "The public key the cloud gave, PEM or DER"
-msgstr ""
+msgstr "Открытый ключ, который выдало облако, PEM или DER"
 
 #: docs/cli/objects.md
 msgid "Only for `azure`, and needed there: the identifier (`kid`) of that key, with its version"
-msgstr ""
+msgstr "Только для `azure`, и там обязателен: идентификатор (`kid`) этого ключа, вместе с версией"
 
 #: docs/cli/objects.md
 msgid "The new file. One that exists is not overwritten"
-msgstr ""
+msgstr "Новый файл. Существующий не перезаписывается"
 
 #: docs/cli/objects.md
 msgid "Registers a symmetric key from a file of its raw bytes: `--algorithm` (AES by default), `--name`, `--usage` (default `encrypt,decrypt`), `--activate`. Its length is that of the file."
-msgstr ""
+msgstr "Регистрирует симметричный ключ из файла с его необработанными байтами: `--algorithm` (по умолчанию AES), `--name`, `--usage` (по умолчанию `encrypt,decrypt`), `--activate`. Длина ключа — это длина файла."
 
 #: docs/cli/objects.md
 msgid "`{\"id\", \"activated\"}`, or for a pair `{\"private_key\", \"public_key\", \"activated\"}`"
-msgstr ""
+msgstr "`{\"id\", \"activated\"}`, а для пары `{\"private_key\", \"public_key\", \"activated\"}`"
 
 #: docs/cli/objects.md
 msgid "`{\"id\", \"file\", \"bytes\"}`, and `\"key_hex\"` with `--show`"
-msgstr ""
+msgstr "`{\"id\", \"file\", \"bytes\"}` и `\"key_hex\"` с `--show`"
 
 #: docs/cli/key.md
 msgid "How the objects of the server are found, shown, activated, revoked, rotated and destroyed. To make one, or to take it out, see [its page](1)."
-msgstr ""
+msgstr "Как объекты сервера находят, показывают, активируют, отзывают, ротируют и уничтожают. О том, как создать или экспортировать ключ, сказано на [отдельной странице](1)."
 
 #: docs/cli/key.md
 msgid "The objects of the server (*Locate*), one line each: not only keys, but also certificates, *Secret Data* and *Opaque Objects*. The type says which: look at it before a script revokes or destroys what is listed. Each line has identifier, type, algorithm and length, state, names. Filters: `--name NAME`, `--state NAME` (`pre-active`, `active`, `deactivated`, `compromised`, `destroyed`...), `--algorithm NAME`, `--group NAME` (not over KMIP 3.0); `--limit N` (default 100). If the server has more than are shown, it says so on standard error; or that it may have more, if the server gives the same page again and does not say how many there are."
-msgstr ""
+msgstr "Объекты сервера (*Locate*), по строке на каждый: не только ключи, но и сертификаты, *Secret Data* и *Opaque Object*. Какой это объект, говорит тип: посмотрите на него, прежде чем скрипт отзовёт или уничтожит то, что перечислено. В каждой строке идентификатор, тип, алгоритм и длина, состояние, имена. Фильтры: `--name NAME`, `--state NAME` (`pre-active`, `active`, `deactivated`, `compromised`, `destroyed`...), `--algorithm NAME`, `--group NAME` (не через KMIP 3.0); `--limit N` (по умолчанию 100). Если на сервере больше объектов, чем показано, об этом сообщается в стандартный поток ошибок; или о том, что их может быть больше, если сервер снова отдаёт ту же страницу и не говорит, сколько их."
 
 #: docs/cli/key.md
 msgid "The attributes of one key, as `key list` shows them; with `--json`, its usage and its *Object Group* too (`null` over KMIP 3.0, which has none). Never its material."
-msgstr ""
+msgstr "Атрибуты одного ключа, как их показывает `key list`; с `--json` — ещё его использование и *Object Group* (`null` через KMIP 3.0, где его нет). Материала не показывает никогда."
 
 #: docs/cli/key.md
 msgid "Makes a key *Active*."
-msgstr ""
+msgstr "Делает ключ *Active*."
 
 #: docs/cli/key.md
 msgid "Revokes a key. `--reason` is required: `compromise`, `superseded`, `cessation`, `affiliation-changed`, `privilege-withdrawn` or `unspecified` (any *Revocation Reason Code* of KMIP by its name). `--message TEXT` adds a message. It asks first (below, [Safety](1)), and its answer says the state the key is left in."
-msgstr ""
+msgstr "Отзывает ключ. `--reason` обязателен: `compromise`, `superseded`, `cessation`, `affiliation-changed`, `privilege-withdrawn` или `unspecified` (любой *Revocation Reason Code* из KMIP по имени). `--message TEXT` добавляет сообщение. Сначала спрашивает (ниже, [безопасность](1)), а в ответе говорит, в каком состоянии остался ключ."
 
 #: docs/cli/key.md
 msgid "**A revoked key is not activated again**, whatever the reason. It protects nothing new, and whether it still decrypts what it encrypted is for the server to say."
-msgstr ""
+msgstr "**Отозванный ключ больше не активируется**, какой бы ни была причина. Ничего нового он не защищает, а будет ли он по-прежнему расшифровывать то, что зашифровал, решает сервер."
 
 #: docs/cli/key.md
 msgid "With `compromise` (or *CA Compromise*, *AA Compromise*) the key becomes *Compromised*; with any other reason, *Deactivated*. In KMIP 3.0 *Revoke* makes a key *Compromised* whatever the reason is, so there, for any other reason, *Deactivate* is sent instead (from 1.2.0 on; 1.1.0 sent *Revoke*)."
-msgstr ""
+msgstr "С `compromise` (или *CA Compromise*, *AA Compromise*) ключ становится *Compromised*; с любой другой причиной — *Deactivated*. В KMIP 3.0 *Revoke* делает ключ *Compromised* при любой причине, поэтому там для всех остальных причин вместо него отправляется *Deactivate* (начиная с 1.2.0; 1.1.0 отправляла *Revoke*)."
 
 #: docs/cli/key.md
 msgid "Destroys a key. A server destroys no *Active* key: revoke it first. It asks first."
-msgstr ""
+msgstr "Уничтожает ключ. Ни один сервер не уничтожает ключ *Active*: сначала отзовите его. Сначала спрашивает."
 
 #: docs/cli/key.md
 msgid "**It cannot be undone**: what only that key opens is lost for ever, backups included."
-msgstr ""
+msgstr "**Это нельзя отменить**: то, что открывает только этот ключ, теряется навсегда, вместе с резервными копиями."
 
 #: docs/cli/key.md
 msgid "Replaces a key with a new one of the same kind: *Re-key*, or *Re-key Key Pair* given the private key of a pair. The old key stays, to decrypt what it encrypted. To rotate by a policy's recipe, see `kmipkit policy rotate`."
-msgstr ""
+msgstr "Заменяет ключ новым того же вида: *Re-key* или, если указан закрытый ключ пары, *Re-key Key Pair*. Старый ключ остаётся, чтобы расшифровывать то, что им зашифровано. Ротация по рецепту политики — это `kmipkit policy rotate`."
 
 #: docs/cli/key.md
 msgid "`{\"keys\": [KEY, ...], \"more\": whether the server has more than these; also true when that is not known}`; a key whose attributes could not be read is `{\"id\", \"error\"}`"
@@ -10695,35 +10695,35 @@ msgstr ""
 
 #: docs/cli/key.md
 msgid "`KEY`: `{\"id\", \"type\", \"names\": [...], \"state\", \"algorithm\", \"length\", \"usage\": [...], \"group\"}`, null where the server does not say"
-msgstr ""
+msgstr "`KEY`: `{\"id\", \"type\", \"names\": [...], \"state\", \"algorithm\", \"length\", \"usage\": [...], \"group\"}`, null там, где сервер не говорит"
 
 #: docs/cli/key.md
 msgid "`{\"id\", \"revoked\": true, \"state\"}`; `state` null if it could not be read"
-msgstr ""
+msgstr "`{\"id\", \"revoked\": true, \"state\"}`; `state` равен null, если его не удалось прочитать"
 
 #: docs/cli/key.md
 msgid "`{\"replaced\", \"id\"}`, or for a pair `{\"replaced\", \"private_key\", \"public_key\"}`"
-msgstr ""
+msgstr "`{\"replaced\", \"id\"}`, а для пары `{\"replaced\", \"private_key\", \"public_key\"}`"
 
 #: docs/cli/certificate.md
 msgid "The certificates of the server"
-msgstr ""
+msgstr "Сертификаты сервера"
 
 #: docs/cli/certificate.md
 msgid "Which of them end soon, and their renewal: [Certificates](1) says how it works."
-msgstr ""
+msgstr "Какие из них скоро истекают и как их продлить: как это работает, сказано на странице [Сертификаты](1)."
 
 #: docs/cli/certificate.md
 msgid "The certificates of the server that end soon, by the date inside each one ([Certificates](1)); from 1.3.0 on. `--within DAYS` says how soon: 30 if it is not given. It changes nothing. The exit status is for a monitor: 3 if one ends within that time or has ended; 1 if none does, but one could not be read or the server did not list them all, which is not a no; 0 if every certificate in use lasts longer."
-msgstr ""
+msgstr "Сертификаты сервера, которые скоро истекают, по дате внутри каждого ([сертификаты](1)); начиная с 1.3.0. `--within DAYS` говорит, насколько скоро: 30, если не указано. Ничего не меняет. Код завершения рассчитан на систему мониторинга: 3, если какой-то истекает за это время или уже истёк; 1, если ни один не истекает, но какой-то не удалось прочитать или сервер перечислил не все, а это не «нет»; 0, если все используемые сертификаты действуют дольше."
 
 #: docs/cli/certificate.md
 msgid "Has the server issue the certificate again: for the same key pair with *Re-certify*, or for another with *Certify*, if `--public-key ID` names the public key of a new pair of the server or `--request FILE` gives a PKCS#10 request of another key. The new one gets the names of the old one, which stays in the server, neither revoked nor destroyed. `--offset SECONDS`: it is *Active* in the server only after that time. If something is not as it should be (a `problem:` line), the exit status is 3: look at it before you install the certificate. Who has the names then depends on the operation. With *Certify* they move last, and stay with the old one if the new one is in doubt: not what it had to be, with no link to the public key asked for, or not valid yet. With *Re-certify* the server moves them itself, before the new one can be compared: it has them whatever the problem is ([more](1)). A server may not have *Re-certify* (PQCToday KMIP 0.17.0 does not): [what to do then](2)."
-msgstr ""
+msgstr "Просит сервер выпустить сертификат заново: для той же пары ключей через *Re-certify* или для другой через *Certify*, если `--public-key ID` называет открытый ключ новой пары на сервере или `--request FILE` передаёт запрос PKCS#10 другого ключа. Новый получает имена старого, который остаётся на сервере и не отзывается и не уничтожается. `--offset SECONDS`: он становится *Active* на сервере только через это время. Если что-то не так, как должно быть (строка `problem:`), код завершения — 3: посмотрите на это, прежде чем устанавливать сертификат. У кого тогда имена, зависит от операции. При *Certify* они переносятся последними и остаются у старого, если новый вызывает сомнение: он не такой, каким должен быть, не связан с запрошенным открытым ключом или ещё не действителен. При *Re-certify* их переносит сам сервер, прежде чем новый можно сравнить: они у нового, какой бы ни была проблема ([подробнее](1)). У сервера может не быть *Re-certify* (его нет у PQCToday KMIP 0.17.0): [что тогда делать](2)."
 
 #: docs/cli/certificate.md
 msgid "`{\"replaced\", \"id\", \"certificate\": CERTIFICATE, \"problems\": [\"...\", ...]}`; exit status 3 if `problems` is not empty"
-msgstr ""
+msgstr "`{\"replaced\", \"id\", \"certificate\": CERTIFICATE, \"problems\": [\"...\", ...]}`; код завершения 3, если `problems` не пуст"
 
 #: docs/cli/certificate.md
 msgid "`{\"id\", \"names\", \"state\", \"subject\", \"alternative_names\", \"issuer\", \"serial_number\", \"signature_algorithm\", \"key_algorithm\", \"key_length\" (these three from 1.4.0 on), \"not_before\", \"not_after\" (seconds since 1970), \"public_key\", \"replaced_by\", \"expiring\": true/false/null, \"error\"}`, null where it is not known"
@@ -10731,139 +10731,139 @@ msgstr ""
 
 #: docs/cli/envelope.md
 msgid "Files sealed with envelope encryption"
-msgstr ""
+msgstr "Файлы, запечатанные конвертным шифрованием"
 
 #: docs/cli/envelope.md
 msgid "The data are encrypted here, in this machine, with a data key that a key of the KMS encrypts: any size, and only the data key travels ([Envelope encryption](1))."
-msgstr ""
+msgstr "Данные шифруются здесь, на этой машине, ключом данных, который шифрует ключ KMS: размер любой, а передаётся только ключ данных ([конвертное шифрование](1))."
 
 #: docs/cli/envelope.md
 msgid "Seals a file with [envelope encryption](1): the KMS key `--key-id ID` encrypts a data key, the data key encrypts the file here. `--out FILE` is written whole or not at all, and **replaces a file of that name** without asking. `--context TEXT` binds the data to a text that must be given again to open it (a file name, a tenant). `--suite 2` (from 1.5.0 on) writes the [suite](2) for programs that must use approved cryptography; versions before 1.5.0 do not open it. The others need no option: they read the suite from the file, and `rewrap` keeps it."
-msgstr ""
+msgstr "Запечатывает файл с помощью [конвертного шифрования](1): ключ KMS `--key-id ID` шифрует ключ данных, а ключ данных шифрует файл здесь. `--out FILE` записывается либо целиком, либо никак и **заменяет файл с этим именем** без вопросов. `--context TEXT` привязывает данные к тексту, который нужно указать снова, чтобы их открыть (имя файла, тенант). `--suite 2` (начиная с 1.5.0) записывает [набор](2) для программ, которые обязаны использовать одобренную криптографию; версии до 1.5.0 его не открывают. Остальным командам параметр не нужен: набор они читают из файла, а `rewrap` его сохраняет."
 
 #: docs/cli/envelope.md
 msgid "Opens a sealed file into `--out FILE`, which only its owner can read, written only once the whole file is verified. It **replaces a file of that name** without asking. To the terminal only with `--show`, as it is: with `--json` too, and no `--out`, it is wrong usage (up to 1.3.0, `--json` did nothing there). With both `--out` and `--show`, only to the file, and a line on standard error says so. With `--key-id ID` it opens only what that key sealed; without, it opens with the key the file names. `--context` as when it was sealed."
-msgstr ""
+msgstr "Открывает запечатанный файл в `--out FILE`, который может читать только владелец и который записывается, только когда проверен весь файл. Он **заменяет файл с этим именем** без вопросов. В терминал — только с `--show`, как есть: вместе с `--json` и без `--out` это неверное использование (до 1.3.0 включительно `--json` там ничего не делал). Если указаны и `--out`, и `--show`, — только в файл, о чём говорит строка в стандартном потоке ошибок. С `--key-id ID` открывает только то, что запечатано этим ключом; без него — ключом, который назван в файле. `--context` — тот же, что при запечатывании."
 
 #: docs/cli/envelope.md
 msgid "Encrypts the data key of a sealed file for another KMS key, `--to ID`, without decrypting the data: what to do after rotating a KMS key. In place, or into `--out FILE`."
-msgstr ""
+msgstr "Шифрует ключ данных запечатанного файла для другого ключа KMS, `--to ID`, не расшифровывая данные: это нужно сделать после ротации ключа KMS. На месте или в `--out FILE`."
 
 #: docs/cli/envelope.md
 msgid "After a rotation of the KMS key (from 1.2.0 on): moves every sealed file of the PATHs to the new key `--to ID`, in place, without decrypting the data. A folder is walked with its subfolders. The header of each file is read, every time: a file already under `--to` is left alone; any other must be under `--from ID`. If the run stops (Ctrl-C, a reboot, the KMS down), run the same command again. The file it was at is still whole, under the old key or the new one; a hidden `.NAME.kmipkit-....tmp` may stay beside it, which the next run leaves out and you can delete. A file keeps its permissions, its owner and its group; one whose owner or group you may not set fails and is left as it was: run the command as root or as the owner of the files ([more](1)). An error that says that the file was replaced means that it moved, and that only a power cut could undo it: the next run finds it done or moves it again."
-msgstr ""
+msgstr "После ротации ключа KMS (начиная с 1.2.0): переводит каждый запечатанный файл из PATH на новый ключ `--to ID`, на месте, не расшифровывая данные. Папка обходится вместе с вложенными. Заголовок каждого файла читается каждый раз: файл, который уже под `--to`, не трогают; любой другой должен быть под `--from ID`. Если прогон остановился (Ctrl-C, перезагрузка, KMS недоступен), запустите ту же команду снова. Файл, на котором он остановился, цел, под старым ключом или под новым; рядом с ним может остаться скрытый `.NAME.kmipkit-....tmp`, который следующий прогон пропускает и который можно удалить. Файл сохраняет права, владельца и группу; для файла, которому вы не можете задать владельца или группу, возникает ошибка, и он остаётся прежним: запустите команду от имени root или владельца файлов ([подробнее](1)). Ошибка, которая говорит, что файл заменён, означает, что он переведён и что отменить это могло бы только отключение питания: следующий прогон увидит, что он готов, или переведёт его снова."
 
 #: docs/cli/envelope.md
 msgid "The exit status is 1 if anything may still be under the old key, and the output says what:"
-msgstr ""
+msgstr "Код завершения — 1, если что-то ещё может быть под старым ключом, и вывод говорит, что именно:"
 
 #: docs/cli/envelope.md
 msgid "A file that failed (not sealed data, sealed with another key). The others still move."
-msgstr ""
+msgstr "Файл, с которым произошла ошибка (это не запечатанные данные, он запечатан другим ключом). Остальные всё равно переводятся."
 
 #: docs/cli/envelope.md
 msgid "A link inside a folder, which is not followed. Give what it points to as a PATH too: a link into one of the PATHs is not counted. A link given as a PATH is followed."
-msgstr ""
+msgstr "Ссылка внутри папки: по ней не переходят. Укажите и то, на что она ведёт, как PATH: ссылка внутрь одного из PATH не считается. По ссылке, которая сама указана как PATH, переходят."
 
 #: docs/cli/envelope.md
 msgid "The whole rotation, without stopping the programs that use the key:"
-msgstr ""
+msgstr "Вся ротация, без остановки программ, которые используют ключ:"
 
 #: docs/cli/envelope.md
 msgid "`kmipkit key rotate OLD` makes the new key `NEW` (or `kmipkit policy rotate`, by a policy's recipe). `OLD` stays, so what it sealed still opens."
-msgstr ""
+msgstr "`kmipkit key rotate OLD` создаёт новый ключ `NEW` (или `kmipkit policy rotate`, по рецепту политики). `OLD` остаётся, поэтому запечатанное им по-прежнему открывается."
 
 #: docs/cli/envelope.md
 msgid "Programs seal with `NEW` and accept `OLD` (`Envelope::new(NEW).accept(OLD)` in Rust, [envelope.md](1))."
-msgstr ""
+msgstr "Программы запечатывают ключом `NEW` и принимают `OLD` (`Envelope::new(NEW).accept(OLD)` в Rust, [envelope.md](1))."
 
 #: docs/cli/envelope.md
 msgid "`kmipkit rewrap-all PATH... --from OLD --to NEW`, with every folder that holds sealed files, again until its exit status is 0."
-msgstr ""
+msgstr "`kmipkit rewrap-all PATH... --from OLD --to NEW`, со всеми папками, где есть запечатанные файлы, и снова, пока код завершения не станет 0."
 
 #: docs/cli/envelope.md
 msgid "The same command once more proves that nothing is left. It must say `0 rewrapped`, `0 failed` and `0 links left out`. If it rewrapped a file, a program still seals with `OLD`: go back to step 2."
-msgstr ""
+msgstr "Та же команда ещё раз доказывает, что ничего не осталось. Она должна сказать `0 rewrapped`, `0 failed` и `0 links left out`. Если она переобернула файл, какая-то программа всё ещё запечатывает ключом `OLD`: вернитесь к шагу 2."
 
 #: docs/cli/envelope.md
 msgid "`kmipkit key revoke OLD --reason superseded` takes `OLD` out of use: it becomes *Deactivated*, which KMIP lets decrypt but never encrypt. Programs stop accepting it."
-msgstr ""
+msgstr "`kmipkit key revoke OLD --reason superseded` выводит `OLD` из использования: он становится *Deactivated*, и KMIP позволяет ему расшифровывать, но никогда не шифровать. Программы перестают его принимать."
 
 #: docs/cli/envelope.md
 msgid "Before `kmipkit key destroy OLD`, repeat step 4: a file put back from a backup since then is under `OLD` again."
-msgstr ""
+msgstr "Прежде чем выполнить `kmipkit key destroy OLD`, повторите шаг 4: файл, восстановленный с тех пор из резервной копии, снова под `OLD`."
 
 #: docs/cli/envelope.md
 msgid "**What `OLD` sealed never opens again once it is destroyed.** Backups are not rewrapped: keep `OLD` while you may need one."
-msgstr ""
+msgstr "**То, что запечатано ключом `OLD`, после его уничтожения больше никогда не откроется.** Резервные копии не переобёртываются: храните `OLD`, пока они могут вам понадобиться."
 
 #: docs/cli/envelope.md
 msgid "What a sealed file says of itself, without a server: the KMS key (as the file says it: verified only when it is opened) and its sizes."
-msgstr ""
+msgstr "Что запечатанный файл говорит о себе, без сервера: ключ KMS (со слов самого файла: проверяется это только при открытии) и его размеры."
 
 #: docs/cli/envelope.md
 msgid "`{\"file\", \"out\", \"key\"}`; `decrypt --show --json` without `--out` is wrong usage"
-msgstr ""
+msgstr "`{\"file\", \"out\", \"key\"}`; `decrypt --show --json` без `--out` — неверное использование"
 
 #: docs/cli/envelope.md
 msgid "`{\"to\", \"from\", \"rewrapped\", \"already\", \"failed\": [{\"file\", \"kind\", \"message\"}], \"links_left_out\": [path]}`; exit status 1 if `failed` or `links_left_out` is not empty"
-msgstr ""
+msgstr "`{\"to\", \"from\", \"rewrapped\", \"already\", \"failed\": [{\"file\", \"kind\", \"message\"}], \"links_left_out\": [path]}`; код завершения 1, если `failed` или `links_left_out` не пуст"
 
 #: docs/cli/transfer.md
 msgid "The objects of a server moved to another"
-msgstr ""
+msgstr "Объекты одного сервера, перенесённые на другой"
 
 #: docs/cli/transfer.md
 msgid "[Moving the keys of a server to another](1) says how it is prepared."
-msgstr ""
+msgstr "Как к этому подготовиться, сказано на странице [Перенос ключей с одного сервера на другой](1)."
 
 #: docs/cli/transfer.md
 msgid "From 1.3.0 on. Moves the keys and other objects of a server to another, wrapped on the way, and says what each became and what it lost. [Its page](1) has what is moved, how to put the wrapping key in both servers and what does not work. Nothing is written in the old server."
-msgstr ""
+msgstr "Начиная с 1.3.0. Переносит ключи и другие объекты одного сервера на другой, обёрнутыми по дороге, и говорит, чем стал каждый и что потерял. На [отдельной странице](1) сказано, что переносится, как поместить обёртывающий ключ на оба сервера и что не работает. На старом сервере ничего не записывается."
 
 #: docs/cli/transfer.md
 msgid "`NAME` is a name you give the old server, and always the same one: it is how a later run knows what it made. The old server is that of [the connection](1). The new one is a server of the configuration file; no flag nor variable `KMIP_...` is for it, `KMIP_PASSWORD` neither: write its `password-file`, or it is asked for."
-msgstr ""
+msgstr "`NAME` — имя, которое вы даёте старому серверу, всегда одно и то же: по нему следующий прогон узнаёт, что он создал. Старый сервер — тот, что указан в [соединении](1). Новый — сервер из файла конфигурации; ни один параметр и ни одна переменная `KMIP_...` к нему не относится, в том числе `KMIP_PASSWORD`: укажите его `password-file`, или пароль будет запрошен."
 
 #: docs/cli/transfer.md
 msgid "The new server, of the configuration file. Required"
-msgstr ""
+msgstr "Новый сервер, из файла конфигурации. Обязательно"
 
 #: docs/cli/transfer.md
 msgid "Where it writes what it did, to go on after a stop. It has identifiers and no key. Required"
-msgstr ""
+msgstr "Куда записывается сделанное, чтобы продолжить после остановки. Там есть идентификаторы, но нет ключей. Обязательно"
 
 #: docs/cli/transfer.md
 msgid "Says what would happen to each object, and changes nothing"
-msgstr ""
+msgstr "Говорит, что произошло бы с каждым объектом, и ничего не меняет"
 
 #: docs/cli/transfer.md
 msgid "The AES key that wraps the others on the way, as each server names it"
-msgstr ""
+msgstr "Ключ AES, который по дороге обёртывает остальные, так, как его называет каждый сервер"
 
 #: docs/cli/transfer.md
 msgid "Lets secret keys pass in clear through the memory of this program"
-msgstr ""
+msgstr "Разрешает секретным ключам проходить через память этой программы в открытом виде"
 
 #: docs/cli/transfer.md
 msgid "*Register* also if the new server has *Import*"
-msgstr ""
+msgstr "*Register*, даже если у нового сервера есть *Import*"
 
 #: docs/cli/transfer.md
 msgid "Only these objects, by their old identifiers, separated by commas"
-msgstr ""
+msgstr "Только эти объекты, по старым идентификаторам, через запятую"
 
 #: docs/cli/transfer.md
 msgid "Uses each key once in both servers"
-msgstr ""
+msgstr "Использует каждый ключ по одному разу на обоих серверах"
 
 #: docs/cli/transfer.md
 msgid "The old and new identifiers, as CSV. A table of an earlier run is written over; another file is not. `--dry-run` does not write it"
-msgstr ""
+msgstr "Старые и новые идентификаторы в виде CSV. Таблица предыдущего прогона перезаписывается, а другой файл — нет. С `--dry-run` не записывается"
 
 #: docs/cli/transfer.md
 msgid "The exit status is 1 if an object was not moved, or is not the same in both, or if it stopped before the end; the report is printed all the same. Run it again to go on: after a connection that was lost it goes on where it was; a source that gave a key in clear, or that does not list all of its objects, stops it again until that is mended."
-msgstr ""
+msgstr "Код завершения — 1, если какой-то объект не перенесён или не одинаков на обоих серверах либо если прогон остановился раньше конца; отчёт печатается в любом случае. Чтобы продолжить, запустите снова: после потери соединения он продолжается с того же места; источник, который отдал ключ в открытом виде или перечисляет не все свои объекты, остановит его снова, пока это не исправлено."
 
 #: docs/cli/transfer.md
 msgid "`{\"source\", \"dry_run\", \"complete\", \"stopped\": why it did not get to the end, or null, \"notes\": [...], \"objects\": [{\"source_id\", \"target_id\", \"object_type\", \"name\", \"outcome\": \"moved\"/\"already_there\"/\"would_move\"/\"differs\"/\"not_moved\", \"reason\", \"way\": \"import\"/\"register\", \"material\": \"wrapped\"/\"as_stored\"/\"public\"/\"clear\", \"lost\": [...], \"compared\": [...], \"not_compared\": [...]}]}`; exit status 1 if not `complete`"
@@ -10871,55 +10871,55 @@ msgstr ""
 
 #: docs/cli/policy.md
 msgid "The keys of the server and the policies"
-msgstr ""
+msgstr "Ключи сервера и политики"
 
 #: docs/cli/policy.md
 msgid "What there is in the server, and the policies of [crypto-agility](1) over it."
-msgstr ""
+msgstr "Что есть на сервере и политики [криптогибкости](1) поверх этого."
 
 #: docs/cli/policy.md
 msgid "Every key of the server, for who has no policies and wants to know what is in the KMS ([without policies](1)); from 1.4.0 on. Of each key, what `key list` says and whether it resists a quantum computer. It reads every page, and it changes nothing. A key that could not be read says why, in its line. It says nothing of policies: to compare the keys with them, [`kmipkit policy inventory PATH`](2). The exit status is 0 whatever keys there are, and 1 if they cannot be listed."
-msgstr ""
+msgstr "Все ключи сервера — для тех, у кого нет политик и кто хочет знать, что есть в KMS ([без политик](1)); начиная с 1.4.0. О каждом ключе — то же, что говорит `key list`, и устойчив ли он к квантовому компьютеру. Читает все страницы и ничего не меняет. О ключе, который не удалось прочитать, в его строке сказано почему. О политиках ничего не говорит: чтобы сравнить с ними ключи, есть [`kmipkit policy inventory PATH`](2). Код завершения — 0, какие бы ключи там ни были, и 1, если их не удалось перечислить."
 
 #: docs/cli/policy.md
 msgid "`--format` is that of [`policy inventory`](1): `text`, `json`, `csv` or `cbom`. In the CSV the columns of the policies are there, and empty. With `--certificates`, the CBOM has the certificates of the server too ([what it says of each](2)):"
-msgstr ""
+msgstr "`--format` — тот же, что у [`policy inventory`](1): `text`, `json`, `csv` или `cbom`. В CSV столбцы политик есть, но пусты. С `--certificates` в CBOM попадают и сертификаты сервера ([что говорится о каждом](2)):"
 
 #: docs/cli/policy.md
 msgid "Checks a [policy](1) file, or a folder of them, without a server. Each problem with its file, line and column. A folder with a `clients.yaml` is checked as the [central server](2) would publish it. Exit status 3 when there is a problem."
-msgstr ""
+msgstr "Проверяет файл [политики](1) или папку с ними, без сервера. Каждая проблема — с файлом, строкой и столбцом. Папка с `clients.yaml` проверяется так, как её опубликовал бы [центральный сервер](2). Код завершения 3, если есть проблема."
 
 #: docs/cli/policy.md
 msgid "With no policy yet, start from [one for a standard](1)."
-msgstr ""
+msgstr "Если политики ещё нет, начните с [политики для стандарта](1)."
 
 #: docs/cli/policy.md
 msgid "Whether the KMS can make what each recipe of the policies asks ([Can the KMS do it](1)): `yes`, `no` or `unknown`, with why. Exit status 3 when one is not `yes`."
-msgstr ""
+msgstr "Может ли KMS создать то, чего требует каждый рецепт политик ([может ли это KMS](1)): `yes`, `no` или `unknown`, с причиной. Код завершения 3, если хотя бы для одного ответ не `yes`."
 
 #: docs/cli/policy.md
 msgid "Every key of the server against the policies ([the inventory](1)): under which policies it was made, whether they allow it today, whether it is due to rotate. Exit status 3 when a key breaks them (a rule refuses it)."
-msgstr ""
+msgstr "Каждый ключ сервера в сравнении с политиками ([инвентаризация](1)): по каким политикам он создан, разрешают ли они его сегодня, пора ли его ротировать. Код завершения 3, если какой-то ключ их нарушает (его отклоняет правило)."
 
 #: docs/cli/policy.md
 msgid "`--format` says how it is written (from 1.2.0 on): `text`, the default, above; `json`, the same document as `--json`; `csv`, a header and a row per key; `cbom`, a CycloneDX 1.6 CBOM in JSON. CSV and CBOM say, for each key, whether it resists a quantum computer ([the formats](1)). The CSV has no place to say that the inventory is not complete: a warning on standard error does. On standard output the CSV rows end with LF, not CRLF. The exit status is the same in every format."
-msgstr ""
+msgstr "`--format` говорит, как это записать (начиная с 1.2.0): `text`, по умолчанию, — как выше; `json` — тот же документ, что с `--json`; `csv` — заголовок и по строке на ключ; `cbom` — CBOM в формате CycloneDX 1.6 в JSON. CSV и CBOM говорят о каждом ключе, устойчив ли он к квантовому компьютеру ([форматы](1)). В CSV негде сказать, что инвентаризация неполна: об этом предупреждение в стандартном потоке ошибок. В стандартном выводе строки CSV заканчиваются на LF, а не на CRLF. Код завершения одинаков для всех форматов."
 
 #: docs/cli/policy.md
 msgid "With `--format cbom`, `--certificates` puts the certificates of the server in the CBOM too ([what it says of each](1)); from 1.4.0 on. With another format it is wrong usage. Without policies, the same is [`kmipkit inventory`](2)."
-msgstr ""
+msgstr "С `--format cbom` параметр `--certificates` добавляет в CBOM и сертификаты сервера ([что говорится о каждом](1)); начиная с 1.4.0. С другим форматом это неверное использование. Без политик то же самое делает [`kmipkit inventory`](2)."
 
 #: docs/cli/policy.md
 msgid "Rotates, by its recipe, every key that is due (its recipe's `rotate_every` has passed). It says which first and asks; `--dry-run` only says."
-msgstr ""
+msgstr "Ротирует по рецепту каждый ключ, которому пора (прошло время `rotate_every` его рецепта). Сначала говорит, какие это, и спрашивает; `--dry-run` только говорит."
 
 #: docs/cli/policy.md
 msgid "`{\"path\", \"valid\", \"problems\": [{\"file\", \"line\", \"column\", \"message\"}]}`; `line` and `column` null for a problem with no place in the file; for a folder with a `clients.yaml`, `file` null too: `message` says which"
-msgstr ""
+msgstr "`{\"path\", \"valid\", \"problems\": [{\"file\", \"line\", \"column\", \"message\"}]}`; `line` и `column` равны null для проблемы, у которой нет места в файле; для папки с `clients.yaml` и `file` равен null: какой это файл, говорит `message`"
 
 #: docs/cli/policy.md
 msgid "`{\"policies\": [...]}`: per policy the report of the crate's `KmsReport::to_json`, with `\"policy\"`"
-msgstr ""
+msgstr "`{\"policies\": [...]}`: для каждой политики — отчёт `KmsReport::to_json` из крейта, с `\"policy\"`"
 
 #: docs/cli/policy.md
 msgid "`{\"due\": [{\"id\", \"name\", \"recipe\"}], \"unnamed\": [\"id\", ...] (due keys without a Name, which a recipe cannot rotate: exit status 1), \"rotated\": [{\"name\", \"replaced\", \"id\", \"problems\"} or {\"name\", \"replaced\", \"error\"}]}`; a key rotated with `problems` leaves exit status **0**: look at them before the new key is used"
@@ -10927,167 +10927,167 @@ msgstr ""
 
 #: docs/cli/run.md
 msgid "A program with secrets of the server"
-msgstr ""
+msgstr "Программа с секретами из сервера"
 
 #: docs/cli/run.md
 msgid "A program runs with secrets of the KMS in its environment ([Secrets in a program's configuration](1))."
-msgstr ""
+msgstr "Программа запускается с секретами из KMS в своём окружении ([секреты в конфигурации программы](1))."
 
 #: docs/cli/run.md
 msgid "`kmipkit run -- PROGRAM [ARGUMENT...]` runs a program with secrets of the KMS in its environment (from 1.3.0 on). A variable whose value is `kmip@name=NAME`, or `kmip@ID`, gets the value of that object; the rest of the environment goes as it is."
-msgstr ""
+msgstr "`kmipkit run -- PROGRAM [ARGUMENT...]` запускает программу с секретами из KMS в её окружении (начиная с 1.3.0). Переменная со значением `kmip@name=NAME` или `kmip@ID` получает значение этого объекта; остальное окружение передаётся как есть."
 
 #: docs/cli/run.md
 msgid "It reads a *Secret Data*, an *Opaque Object* or a certificate, as text ([what is accepted](1)). If one cannot be read, the program does not run and the exit status is 1. After that, on Linux and macOS, `kmipkit` *becomes* the program: the same process, with its signals and its exit status. On Windows it waits for it and ends with its status. If no variable names a secret, the program runs and the KMS is not asked. Write the `--`: without it, the options of the program are taken for those of `kmipkit`."
-msgstr ""
+msgstr "Читает *Secret Data*, *Opaque Object* или сертификат, в виде текста ([что принимается](1)). Если какой-то не удалось прочитать, программа не запускается, а код завершения — 1. После этого в Linux и macOS `kmipkit` *становится* этой программой: тот же процесс, с её сигналами и её кодом завершения. В Windows он ждёт её и завершается с её кодом. Если ни одна переменная не называет секрет, программа запускается, а к KMS никто не обращается. Пишите `--`: без него параметры программы будут приняты за параметры `kmipkit`."
 
 #: docs/cli/run.md
 msgid "**What an environment variable exposes.** It can be read by the same user and by root while the program runs (`/proc/PID/environ`, `ps e`), every process the program starts inherits it, and many tools print it: error pages, crash reports, `env` in a script. It does not change until the program restarts. Prefer that the program reads the secret [itself](1), or a file only it can read (`kmipkit key export ID --out FILE`, for a *Secret Data* or a key; not for an *Opaque Object* or a certificate); use this for a program you cannot change that takes only variables. The variables `KMIP_...` go to the program too: for the password of the connection, use `--password-file`."
-msgstr ""
+msgstr "**Что раскрывает переменная окружения.** Пока программа работает, её могут прочитать тот же пользователь и root (`/proc/PID/environ`, `ps e`), её наследует каждый процесс, который запускает программа, и её печатают многие инструменты: страницы ошибок, отчёты о сбоях, `env` в скрипте. Она не меняется, пока программа не перезапущена. Лучше, чтобы программа читала секрет [сама](1) или из файла, который может читать только она (`kmipkit key export ID --out FILE` для *Secret Data* или ключа; не для *Opaque Object* или сертификата); используйте этот способ для программы, которую нельзя изменить и которая принимает только переменные. Переменные `KMIP_...` тоже передаются программе: для пароля соединения используйте `--password-file`."
 
 #: docs/cli/run.md
 msgid "None: the output is the program's"
-msgstr ""
+msgstr "Нет: вывод принадлежит программе"
 
 #: docs/cli/vendor.md
 msgid "The names of a vendor"
-msgstr ""
+msgstr "Имена производителя"
 
 #: docs/cli/vendor.md
 msgid "A product may add to KMIP tags, values and attributes of its own ([Vendor extensions](1)). The library knows those of some; the file of another is given with [`--vendor-file`](2)."
-msgstr ""
+msgstr "Продукт может добавлять к KMIP собственные теги, значения и атрибуты ([расширения производителей](1)). Некоторые из них библиотека знает; файл другого производителя передаётся через [`--vendor-file`](2)."
 
 #: docs/cli/vendor.md
 msgid "From 1.6.0 on. Checks the file with what a vendor's product adds to KMIP ([its format](1)), without a server: for who makes a KMS and [adds it to KMIPKit](2), or loads it in a program. It says all that is wrong at once, each with its line and an example of the right thing. Exit status 3 when there is a problem."
-msgstr ""
+msgstr "Начиная с 1.6.0. Проверяет файл с тем, что продукт производителя добавляет к KMIP ([его формат](1)), без сервера: для тех, кто делает KMS и [добавляет его в KMIPKit](2) или загружает файл в программе. Говорит сразу обо всём, что не так, с номером строки и примером того, как правильно. Код завершения 3, если есть проблема."
 
 #: docs/cli/vendor.md
 msgid "As [`policy validate`](1), of one file"
-msgstr ""
+msgstr "Как [`policy validate`](1), но для одного файла"
 
 #: docs/cli/send.md
 msgid "Any operation of KMIP, and the messages themselves"
-msgstr ""
+msgstr "Любая операция KMIP и сами сообщения"
 
 #: docs/cli/send.md
 msgid "From 1.6.0 on. `kmipkit send` is the door to all of KMIP: what no other command does, or not with the field you need, is written in a file and sent. `kmipkit message` reads and converts such files, and the answers, without a server."
-msgstr ""
+msgstr "Начиная с 1.6.0. `kmipkit send` открывает доступ ко всему KMIP: то, чего не делает ни одна другая команда или делает без нужного вам поля, записывают в файл и отправляют. `kmipkit message` читает и преобразует такие файлы, а также ответы, без сервера."
 
 #: docs/cli/send.md
 msgid "Look first in [the commands](1): one of its own checks what you give it, says what it did and needs no file."
-msgstr ""
+msgstr "Сначала посмотрите [команды](1): отдельная команда проверяет то, что вы ей передаёте, говорит, что сделала, и обходится без файла."
 
 #: docs/cli/send.md
 msgid "Sends what the file asks for, in JSON, XML or TTLV: its first byte says which. `-` is the standard input. What the file has says how it is sent:"
-msgstr ""
+msgstr "Отправляет то, о чём просит файл в JSON, XML или TTLV: в каком именно, говорит его первый байт. `-` — это стандартный ввод. Как отправлять, определяет содержимое файла:"
 
 #: docs/cli/send.md
 msgid "The file is"
-msgstr ""
+msgstr "Что в файле"
 
 #: docs/cli/send.md
 msgid "What is sent"
-msgstr ""
+msgstr "Что отправляется"
 
 #: docs/cli/send.md
 msgid "A *Request Payload*, with `--operation NAME`"
-msgstr ""
+msgstr "*Request Payload*, вместе с `--operation NAME`"
 
 #: docs/cli/send.md
 msgid "That operation, with those fields"
-msgstr ""
+msgstr "Эта операция с этими полями"
 
 #: docs/cli/send.md
 msgid "A *Batch Item*"
-msgstr ""
+msgstr "*Batch Item*"
 
 #: docs/cli/send.md
 msgid "The operation it says"
-msgstr ""
+msgstr "Операция, которая в нём названа"
 
 #: docs/cli/send.md
 msgid "A *Request Message* without *Request Header*"
-msgstr ""
+msgstr "*Request Message* без *Request Header*"
 
 #: docs/cli/send.md
 msgid "All its operations, in one message (a batch)"
-msgstr ""
+msgstr "Все его операции в одном сообщении (батч)"
 
 #: docs/cli/send.md
 msgid "A *Request Message* with its *Request Header*"
-msgstr ""
+msgstr "*Request Message* вместе с *Request Header*"
 
 #: docs/cli/send.md
 msgid "The message as it is: not even the user of the connection is added"
-msgstr ""
+msgstr "Сообщение как есть: не добавляется даже пользователь соединения"
 
 #: docs/cli/send.md
 msgid "In the first three the connection writes the header, with its version of KMIP and its credentials."
-msgstr ""
+msgstr "В первых трёх случаях заголовок пишет соединение, со своей версией KMIP и своими учётными данными."
 
 #: docs/cli/send.md
 msgid "An operation of KMIP by its name, one of a vendor by its name (with `--vendor`), or any by its number: `0x80000001`"
-msgstr ""
+msgstr "Операция KMIP по имени, операция производителя по имени (с `--vendor`) или любая по номеру: `0x80000001`"
 
 #: docs/cli/send.md
 msgid "What the server does with the rest of a batch when one fails. The default of KMIP is `stop`"
-msgstr ""
+msgstr "Что сервер делает с остальным батчем, когда одна операция завершается ошибкой. В KMIP по умолчанию — `stop`"
 
 #: docs/cli/send.md
 msgid "The server may answer later, or has to. The answer is then a correlation value: ask for the result with *Poll*, sent the same way"
-msgstr ""
+msgstr "Сервер может ответить позже или обязан это сделать. Тогда ответ — это *Correlation Value*: запросите результат с помощью *Poll*, отправленного тем же способом"
 
 #: docs/cli/send.md
 msgid "The encoding of what `--out` and `--show` write. Default: that of the file"
-msgstr ""
+msgstr "Кодировка того, что записывают `--out` и `--show`. По умолчанию — та же, что у файла"
 
 #: docs/cli/send.md
 msgid "Writes the answer whole to a new file that only its owner can read"
-msgstr ""
+msgstr "Записывает ответ целиком в новый файл, который может читать только владелец"
 
 #: docs/cli/send.md
 msgid "Prints it whole on the terminal; TTLV in hexadecimal"
-msgstr ""
+msgstr "Печатает его целиком в терминал; TTLV — в шестнадцатеричном виде"
 
 #: docs/cli/send.md
 msgid "The answer of a *Get*, a *Decrypt* or an *Export* has a key or data: they are told as `(32 bytes, hidden)` unless you ask for the whole answer with `--out` or `--show`. What these write of a *Request Payload* is the *Response Payload*, and of the rest, the *Response Message*."
-msgstr ""
+msgstr "В ответе на *Get*, *Decrypt* или *Export* есть ключ или данные: они показываются как `(32 bytes, hidden)`, если только вы не запросили весь ответ через `--out` или `--show`. Для *Request Payload* они записывают *Response Payload*, а для остального — *Response Message*."
 
 #: docs/cli/send.md
 msgid "If the one operation asked for is refused, it is an error, as in any command. Of several, each says its own result, and the exit status is 1 if one failed."
-msgstr ""
+msgstr "Если отклонена единственная запрошенная операция, это ошибка, как в любой команде. Если операций несколько, каждая сообщает свой результат, а код завершения — 1, если хотя бы одна завершилась ошибкой."
 
 #: docs/cli/send.md
 msgid "**What names an object has another type in KMIP 3.0**: `Identifier` in the place of `TextString`, for the *Unique Identifier* and the links. The file is sent with the types you write, and a server refuses the wrong one (`kmipkit info` says the version of the connection)."
-msgstr ""
+msgstr "**У того, что называет объект, в KMIP 3.0 другой тип**: `Identifier` вместо `TextString`, для *Unique Identifier* и связей. Файл отправляется с теми типами, которые в нём написаны, и сервер отклоняет неверный (версию соединения говорит `kmipkit info`)."
 
 #: docs/cli/send.md
 msgid "The names are those of the [KMIP Profiles](1) for JSON and XML: `UniqueIdentifier`, `CryptographicAlgorithm`. To see how a request is written, look at one that works: `--trace` on any command, or `--dry-run`."
-msgstr ""
+msgstr "Имена — те, что в [KMIP Profiles](1) для JSON и XML: `UniqueIdentifier`, `CryptographicAlgorithm`. Чтобы увидеть, как записывается запрос, посмотрите на работающий: `--trace` у любой команды или `--dry-run`."
 
 #: docs/cli/send.md
 msgid "What asks"
-msgstr ""
+msgstr "Когда спрашивает"
 
 #: docs/cli/send.md
 msgid "`send` asks before anything but what only reads, uses a key or makes a new object. So it asks for a *Destroy*, and for every operation of a vendor, since nobody here knows what it does. Without a terminal it needs `--yes`. `--dry-run` shows the message, whatever it is, and sends nothing."
-msgstr ""
+msgstr "`send` спрашивает перед всем, кроме того, что только читает, использует ключ или создаёт новый объект. То есть он спрашивает перед *Destroy* и перед любой операцией производителя, потому что здесь никто не знает, что она делает. Без терминала ему нужен `--yes`. `--dry-run` показывает сообщение, каким бы оно ни было, и ничего не отправляет."
 
 #: docs/cli/send.md
 msgid "**It sends what you write.** *Set Defaults*, *Set Constraints*, *Set Endpoint Role* and *Re-Provision* change the server or the connection for everybody who uses them, and *Re-Provision* may leave your own credential without use. Try it first with `--dry-run`."
-msgstr ""
+msgstr "**Он отправляет то, что вы написали.** *Set Defaults*, *Set Constraints*, *Set Endpoint Role* и *Re-Provision* меняют сервер или соединение для всех, кто ими пользуется, а *Re-Provision* может сделать непригодными ваши собственные учётные данные. Сначала попробуйте с `--dry-run`."
 
 #: docs/cli/send.md
 msgid "A file that is no message at all is sent too, after a yes: it is for who tests what a server does with it."
-msgstr ""
+msgstr "Файл, который вообще не является сообщением, тоже отправляется, после подтверждения: это нужно тем, кто проверяет, что сервер с ним сделает."
 
 #: docs/cli/send.md
 msgid "A message, or any item of KMIP, as text for a person: from a file in JSON, XML or TTLV, without its secrets and without a server. With `--vendor` it says what is of a vendor by its name."
-msgstr ""
+msgstr "Сообщение или любой элемент KMIP в виде текста для человека: из файла в JSON, XML или TTLV, без секретов и без сервера. С `--vendor` то, что принадлежит производителю, называется по имени."
 
 #: docs/cli/send.md
 msgid "The same item in another encoding, `--as json`, `xml` or `ttlv`: to a new file that only its owner can read (`--out FILE`), or to the terminal with `--show`, as it may have keys."
-msgstr ""
+msgstr "Тот же элемент в другой кодировке, `--as json`, `xml` или `ttlv`: в новый файл, который может читать только владелец (`--out FILE`), или в терминал с `--show`, потому что в нём могут быть ключи."
 
 #: docs/cli/send.md
 msgid "`{\"answers\": [{\"operation\", \"status\", \"reason\", \"message\", \"correlation_value\": in hexadecimal, of an answer that comes later, \"payload\": the *Response Payload* in the JSON of KMIP, only with `--show`}], \"hidden\": false with `--show`, \"file\", \"bytes\": of `--out`}`; null where there is none"
@@ -11099,535 +11099,535 @@ msgstr ""
 
 #: docs/cli/coverage.md
 msgid "What the library does, and with which command"
-msgstr ""
+msgstr "Что делает библиотека и какой командой"
 
 #: docs/cli/coverage.md
 msgid "The library does more than any page of commands says. This is the whole of it: each row is one of [what each language has](1), with the same words, and says the command or the option of [`kmipkit`](2) that does it from a terminal, or why there is none."
-msgstr ""
+msgstr "Библиотека делает больше, чем сказано на любой из страниц с командами. Здесь перечислено всё: каждая строка — одна из тех, что [есть на каждом языке](1), теми же словами, и говорит, какая команда или какой параметр [`kmipkit`](2) делает это из терминала или почему такого нет."
 
 #: docs/cli/coverage.md
 msgid "Where no command has a name for something of KMIP, [`kmipkit send`](1) sends it: any operation, of KMIP or of a vendor, with any field."
-msgstr ""
+msgstr "Когда ни у одной команды нет имени для чего-то из KMIP, это отправляет [`kmipkit send`](1): любую операцию, KMIP или производителя, с любым полем."
 
 #: docs/cli/coverage.md
 msgid "*To come* is what has no command of its own yet; before it is what does it today, if something does."
-msgstr ""
+msgstr "*Появится* — это то, для чего ещё нет собственной команды; перед этим указано, что делает это сегодня, если что-то делает."
 
 #: docs/cli/coverage.md
 msgid "`cargo xtask check` reads both pages: a row that is only in one of them, or that names a command that is not in these pages, is an error."
-msgstr ""
+msgstr "`cargo xtask check` читает обе страницы: строка, которая есть только на одной из них или называет команду, которой нет на этих страницах, — это ошибка."
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key create`. To come: `kmipkit secret create`"
-msgstr ""
+msgstr "`kmipkit key create`. Появится: `kmipkit secret create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key import`. To come: `kmipkit secret import`, `kmipkit opaque import`, `kmipkit certificate import`"
-msgstr ""
+msgstr "`kmipkit key import`. Появится: `kmipkit secret import`, `kmipkit opaque import`, `kmipkit certificate import`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key derive`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit key derive`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit certificate renew`. To come: `kmipkit certificate issue`"
-msgstr ""
+msgstr "`kmipkit certificate renew`. Появится: `kmipkit certificate issue`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key check`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit key check`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key export`. To come: `kmipkit certificate show`"
-msgstr ""
+msgstr "`kmipkit key export`. Появится: `kmipkit certificate show`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key show`. To come: `kmipkit attribute get`"
-msgstr ""
+msgstr "`kmipkit key show`. Появится: `kmipkit attribute get`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute list`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit attribute list`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute add`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit attribute add`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute modify`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit attribute modify`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute delete`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit attribute delete`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key lease`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit key lease`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key allocate`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit key allocate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key archive`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit key archive`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key recover`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit key recover`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit certificate validate`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit certificate validate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit info`, and all of it with `--all`"
-msgstr ""
+msgstr "`kmipkit info`, а всё целиком — с `--all`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async cancel`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit async cancel`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async poll`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit async poll`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit listen` receives it; `kmipkit send` sends it"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit listen` его принимает; `kmipkit send` отправляет"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto encrypt`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit crypto encrypt`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto decrypt`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit crypto decrypt`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto sign`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit crypto sign`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto verify`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit crypto verify`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto mac`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit crypto mac`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto mac-verify`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit crypto mac-verify`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto random`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit crypto random`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto seed`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit crypto seed`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto hash`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit crypto hash`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit split-key create`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit split-key create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit split-key join`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit split-key join`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit object restore`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit object restore`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit object backup`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit object backup`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit server log`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit server log`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit session login`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit session login`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit session logout`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit session logout`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit session delegate`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit session delegate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute adjust`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit attribute adjust`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute set`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit attribute set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit defaults set`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit defaults set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit constraints set`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit constraints set`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit constraints get`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit constraints get`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async list`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit async list`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit async process`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit async process`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit server ping`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit server ping`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit group create`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit group create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key obliterate`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit key obliterate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit user create`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit user create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit credential create`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit credential create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key revoke` over KMIP 3.0, for any reason but a compromise"
-msgstr ""
+msgstr "`kmipkit key revoke` через KMIP 3.0, для любой причины, кроме компрометации"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto encapsulate`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit crypto encapsulate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit crypto decapsulate`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit crypto decapsulate`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`, and the commands of the table above"
-msgstr ""
+msgstr "`kmipkit send` и команды из таблицы выше"
 
 #: docs/cli/coverage.md
 msgid "A request sent by the blocking pool itself, without taking a client"
-msgstr ""
+msgstr "Запрос, который отправляет сам блокирующий пул, не беря клиента"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the command does one thing over one connection, and has no pool"
-msgstr ""
+msgstr "Не для командной строки: команда делает одно дело по одному соединению, и пула у неё нет"
 
 #: docs/cli/coverage.md
 msgid "Each common request from the few values it needs, without writing its items by hand"
-msgstr ""
+msgstr "Каждый частый запрос по нескольким нужным ему значениям, без написания элементов вручную"
 
 #: docs/cli/coverage.md
 msgid "The commands of the table above"
-msgstr ""
+msgstr "Команды из таблицы выше"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with a *Request Message* that has several, and `--on-error`"
-msgstr ""
+msgstr "`kmipkit send` с *Request Message*, в котором их несколько, и `--on-error`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`: each answer has its status and its reason"
-msgstr ""
+msgstr "`kmipkit send`: у каждого ответа есть статус и причина"
 
 #: docs/cli/coverage.md
 msgid "The payload of an answer of a batch that could not be read, by its receipt"
-msgstr ""
+msgstr "Полезная нагрузка ответа из батча, который не удалось прочитать, по его квитанции"
 
 #: docs/cli/coverage.md
 msgid "The same, of an answer that was read"
-msgstr ""
+msgstr "То же для ответа, который прочитан"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--show` or `--out`"
-msgstr ""
+msgstr "`kmipkit send` с `--show` или `--out`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: there is one batch, that of the file"
-msgstr ""
+msgstr "Не для командной строки: батч один, тот, что в файле"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`: it is refused, and nothing is sent"
-msgstr ""
+msgstr "`kmipkit send`: отклоняется, и ничего не отправляется"
 
 #: docs/cli/coverage.md
 msgid "An identifier that is an empty text is sent, and is never the *ID Placeholder*"
-msgstr ""
+msgstr "Идентификатор, который является пустым текстом, отправляется и никогда не превращается в *ID Placeholder*"
 
 #: docs/cli/coverage.md
 msgid "An optional text that is given and empty is sent empty"
-msgstr ""
+msgstr "Необязательный текст, который задан и пуст, отправляется пустым"
 
 #: docs/cli/coverage.md
 msgid "A *Maximum Response Size* of zero, which no answer has, is never sent"
-msgstr ""
+msgstr "*Maximum Response Size*, равный нулю, которому не соответствует ни один ответ, никогда не отправляется"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the header of the connection has none, and one that a file has is sent as it is"
-msgstr ""
+msgstr "Не для командной строки: в заголовке соединения его нет, а тот, что есть в файле, отправляется как есть"
 
 #: docs/cli/coverage.md
 msgid "A time limit of zero for one call never sends a request that has no time for its answer"
-msgstr ""
+msgstr "При нулевом ограничении времени для одного вызова никогда не отправляется запрос, у которого нет времени на ответ"
 
 #: docs/cli/coverage.md
 msgid "`--timeout`, `--exchange-timeout`: a zero is refused"
-msgstr ""
+msgstr "`--timeout`, `--exchange-timeout`: ноль отклоняется"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--operation`"
-msgstr ""
+msgstr "`kmipkit send` с `--operation`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with a *Request Message* that has its header"
-msgstr ""
+msgstr "`kmipkit send` с *Request Message*, у которого есть заголовок"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--asynchronous`. To come: `kmipkit async poll`, `kmipkit async cancel`, `kmipkit async process`, `kmipkit async list`"
-msgstr ""
+msgstr "`kmipkit send` с `--asynchronous`. Появится: `kmipkit async poll`, `kmipkit async cancel`, `kmipkit async process`, `kmipkit async list`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send` with `--as` and `--show` or `--out`"
-msgstr ""
+msgstr "`kmipkit send` с `--as` и `--show` или `--out`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: what it reads is a file of yours or the answer of the server, with the limits of the library"
-msgstr ""
+msgstr "Не для командной строки: она читает ваш файл или ответ сервера, с ограничениями библиотеки"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a function to read an answer in a program; a script has `--json`"
-msgstr ""
+msgstr "Не для командной строки: это функция для чтения ответа в программе; у скрипта есть `--json`"
 
 #: docs/cli/coverage.md
 msgid "Every command takes them by name; `kmipkit send` takes all of them"
-msgstr ""
+msgstr "Каждая команда принимает их по имени; `kmipkit send` принимает все"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute add`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute add`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` with `VENDOR:NAME`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit attribute get`, `kmipkit attribute set`, `kmipkit attribute delete` с `VENDOR:NAME`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute set` with the name of each"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit attribute set` с именем каждого"
 
 #: docs/cli/coverage.md
 msgid "Any object or structure, as items"
-msgstr ""
+msgstr "Любой объект или структура, в виде элементов"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key create`, `kmipkit key import`. To come: `kmipkit certificate import`, `kmipkit secret import`"
-msgstr ""
+msgstr "`kmipkit key create`, `kmipkit key import`. Появится: `kmipkit certificate import`, `kmipkit secret import`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit opaque import`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit opaque import`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit split-key create`, `kmipkit credential create`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit split-key create`, `kmipkit credential create`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key revoke`, `kmipkit send`. To come: `kmipkit attribute set`, `kmipkit crypto sign`"
-msgstr ""
+msgstr "`kmipkit key revoke`, `kmipkit send`. Появится: `kmipkit attribute set`, `kmipkit crypto sign`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`, `kmipkit attribute delete`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit attribute get`, `kmipkit attribute delete`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key export` with `--wrapped-with`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit key export` с `--wrapped-with`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute set` with the item in a file"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit attribute set` с элементом в файле"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key import`, `kmipkit key export` for the bytes of a symmetric key; `kmipkit send`. To come: `kmipkit key import`, `kmipkit key export` with `--key-format`"
-msgstr ""
+msgstr "`kmipkit key import`, `kmipkit key export` для байтов симметричного ключа; `kmipkit send`. Появится: `kmipkit key import`, `kmipkit key export` с `--key-format`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit key export` with `--wrapped-with`; `kmipkit send` for a transparent one"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit key export` с `--wrapped-with`; `kmipkit send` для прозрачного"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`. To come: `kmipkit attribute get`"
-msgstr ""
+msgstr "`kmipkit send`. Появится: `kmipkit attribute get`"
 
 #: docs/cli/coverage.md
 msgid "To come: `--credential-file`"
-msgstr ""
+msgstr "Появится: `--credential-file`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: the credentials are of the connection, and a command has one"
-msgstr ""
+msgstr "Не для командной строки: учётные данные относятся к соединению, а у команды оно одно"
 
 #: docs/cli/coverage.md
 msgid "`--device-serial-number` and its like. To come: `--credential-file`"
-msgstr ""
+msgstr "`--device-serial-number` и подобные. Появится: `--credential-file`"
 
 #: docs/cli/coverage.md
 msgid "To come: `--credential-file`; `kmipkit credential create`"
-msgstr ""
+msgstr "Появится: `--credential-file`; `kmipkit credential create`"
 
 #: docs/cli/coverage.md
 msgid "`--ca`, a file with all of them"
-msgstr ""
+msgstr "`--ca`, файл, в котором они все"
 
 #: docs/cli/coverage.md
 msgid "Checking the settings of TLS without connecting, and which one is wrong (the words)"
-msgstr ""
+msgstr "Проверка настроек TLS без подключения и какая из них неверна (слова)"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit config check`, which connects after it. To come: `kmipkit config check` with `--offline`"
-msgstr ""
+msgstr "`kmipkit config check`, который после этого подключается. Появится: `kmipkit config check` с `--offline`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many"
-msgstr ""
+msgstr "Не для командной строки: одна команда делает по одному вызову за раз; пулы и future нужны программе, которая делает их много"
 
 #: docs/cli/coverage.md
 msgid "To come: `--retry`"
-msgstr ""
+msgstr "Появится: `--retry`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is the memory of a program that has to be held; a command uses the limits of the library"
-msgstr ""
+msgstr "Не для командной строки: речь о памяти программы, которую нужно ограничить; команда использует ограничения библиотеки"
 
 #: docs/cli/coverage.md
 msgid "Closing a pool closes the clients it lent, each after its call"
-msgstr ""
+msgstr "Закрытие пула закрывает выданных им клиентов, каждого после его вызова"
 
 #: docs/cli/coverage.md
 msgid "The attempts of a retry, without a wait between them"
-msgstr ""
+msgstr "Попытки повтора, без ожидания между ними"
 
 #: docs/cli/coverage.md
 msgid "Cancelling a request that is under way"
-msgstr ""
+msgstr "Отмена запроса, который уже выполняется"
 
 #: docs/cli/coverage.md
 msgid "Ctrl-C ends any command; what the server did is not undone"
-msgstr ""
+msgstr "Ctrl-C завершает любую команду; то, что сервер уже сделал, не отменяется"
 
 #: docs/cli/coverage.md
 msgid "What was cancelled says whether it had been sent"
-msgstr ""
+msgstr "У отменённого запроса известно, был ли он отправлен"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is code of the program"
-msgstr ""
+msgstr "Не для командной строки: это код программы"
 
 #: docs/cli/coverage.md
 msgid "The settings of server compatibility, for a connection, a batch or one call"
-msgstr ""
+msgstr "Настройки совместимости с сервером — для соединения, батча или одного вызова"
 
 #: docs/cli/coverage.md
 msgid "`--profile`. To come: `--setting`"
-msgstr ""
+msgstr "`--profile`. Появится: `--setting`"
 
 #: docs/cli/coverage.md
 msgid "`--profile`, `--profile-file`; `kmipkit info` finds which fits. To come: `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check`"
-msgstr ""
+msgstr "`--profile`, `--profile-file`; `kmipkit info` находит подходящий. Появится: `kmipkit profile list`, `kmipkit profile show`, `kmipkit profile check`"
 
 #: docs/cli/coverage.md
 msgid "`--vendor`. To come: `kmipkit vendor list`, `kmipkit vendor show`"
-msgstr ""
+msgstr "`--vendor`. Появится: `kmipkit vendor list`, `kmipkit vendor show`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit send`, `kmipkit message show` with `--vendor` or `--vendor-file`"
-msgstr ""
+msgstr "`kmipkit send`, `kmipkit message show` с `--vendor` или `--vendor-file`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit vendor list`"
-msgstr ""
+msgstr "Появится: `kmipkit vendor list`"
 
 #: docs/cli/coverage.md
 msgid "Measuring what a server needs (probe)"
-msgstr ""
+msgstr "Измерение того, что нужно серверу (зонд)"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit-probe`, a [program of its own](1). To come: `kmipkit probe`"
-msgstr ""
+msgstr "`kmipkit-probe`, [отдельная программа](1). Появится: `kmipkit probe`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it needs a connection that lives, whose roles change"
-msgstr ""
+msgstr "Не для командной строки: нужно долгоживущее соединение, у которого меняются роли"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit listen`"
-msgstr ""
+msgstr "Появится: `kmipkit listen`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a program that has many connections and their threads"
-msgstr ""
+msgstr "Не для командной строки: это для программы, у которой много соединений и потоков для них"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is for a server behind a balancer, which lives"
-msgstr ""
+msgstr "Не для командной строки: это для постоянно работающего сервера за балансировщиком"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is what a listener that lives does by itself"
-msgstr ""
+msgstr "Не для командной строки: постоянно работающий слушатель делает это сам"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit listen`: Ctrl-C ends it"
-msgstr ""
+msgstr "Появится: `kmipkit listen`: его завершает Ctrl-C"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: nobody else can close it"
-msgstr ""
+msgstr "Не для командной строки: никто другой закрыть его не может"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit listen`: it says so when it begins"
-msgstr ""
+msgstr "Появится: `kmipkit listen`: он говорит об этом при запуске"
 
 #: docs/cli/coverage.md
 msgid "Every command: its kind, its message with the reason of the server, and a hint; with `--json` too"
-msgstr ""
+msgstr "Каждая команда: вид, сообщение с причиной от сервера и подсказка; также с `--json`"
 
 #: docs/cli/coverage.md
 msgid "Every command, in its message"
-msgstr ""
+msgstr "Каждая команда, в своём сообщении"
 
 #: docs/cli/coverage.md
 msgid "A cancelled call told from one that ran out of time"
-msgstr ""
+msgstr "Отменённый вызов отличается от того, у которого закончилось время"
 
 #: docs/cli/coverage.md
 msgid "A hook that sees, fills or refuses each request"
-msgstr ""
+msgstr "Хук, который видит, дополняет или отклоняет каждый запрос"
 
 #: docs/cli/coverage.md
 msgid "`--policy`, which is one, and `--dry-run`; one of a program is code of it"
-msgstr ""
+msgstr "`--policy`, который им и является, и `--dry-run`; собственный хук программы — это её код"
 
 #: docs/cli/coverage.md
 msgid "Whether OpenSSL's FIPS module is in use, and which"
@@ -11647,7 +11647,7 @@ msgstr ""
 
 #: docs/cli/coverage.md
 msgid "`kmipkit encrypt` with `--suite 2`"
-msgstr ""
+msgstr "`kmipkit encrypt` с `--suite 2`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit blind-index create-key`, `kmipkit blind-index fingerprint`"
@@ -11663,11 +11663,11 @@ msgstr ""
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit tape attributes`"
-msgstr ""
+msgstr "Появится: `kmipkit tape attributes`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit key retire`"
-msgstr ""
+msgstr "Появится: `kmipkit key retire`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is an object of a program. The [PKCS#11 module](1) gives it to the programs of others"
@@ -11699,7 +11699,7 @@ msgstr ""
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit policy fetch`"
-msgstr ""
+msgstr "Появится: `kmipkit policy fetch`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: it is code of the program; a command connects once"
@@ -11711,7 +11711,7 @@ msgstr ""
 
 #: docs/cli/coverage.md
 msgid "`--policy`. To come: `--policy-mode`"
-msgstr ""
+msgstr "`--policy`. Появится: `--policy-mode`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit key create` with `--recipe`; `kmipkit policy rotate`. To come: `kmipkit policy migrate`, `kmipkit crypto reencrypt`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual`"
@@ -11735,7 +11735,7 @@ msgstr ""
 
 #: docs/cli/coverage.md
 msgid "`kmipkit policy rotate`. To come: `kmipkit policy migrate`"
-msgstr ""
+msgstr "`kmipkit policy rotate`. Появится: `kmipkit policy migrate`"
 
 #: docs/cli/coverage.md
 msgid "Not for a command line: a command ends its store when it ends"
@@ -11743,15 +11743,15 @@ msgstr ""
 
 #: docs/cli/coverage.md
 msgid "`kmipkit certificate renew` with `--public-key`"
-msgstr ""
+msgstr "`kmipkit certificate renew` с `--public-key`"
 
 #: docs/cli/coverage.md
 msgid "`kmipkit-agility-server`, a [program of its own](1). To come: `kmipkit policy server`"
-msgstr ""
+msgstr "`kmipkit-agility-server`, [отдельная программа](1). Появится: `kmipkit policy server`"
 
 #: docs/cli/coverage.md
 msgid "To come: `kmipkit policy server`"
-msgstr ""
+msgstr "Появится: `kmipkit policy server`"
 
 #: docs/cli/coverage.md
 msgid "Its status, field by field, and whether something in it needs a person"

@@ -4989,7 +4989,7 @@ msgstr ""
 
 #: docs/java/spring-boot.md
 msgid "A [profile file](1) to load first; `kmipkit.profile` then names it."
-msgstr ""
+msgstr "[Файл профилей](1), который нужно загрузить сначала; после этого его называет `kmipkit.profile`."
 
 #: docs/java/spring-boot.md
 msgid "How long each read and each write may take, and the whole TLS handshake; connecting too, unless `kmipkit.connect-timeout` is set: `10s`. It is not the limit of a whole request: that is `kmipkit.exchange-timeout`."
