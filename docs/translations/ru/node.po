@@ -3182,7 +3182,9 @@ msgid "`listener.close()` ends the `accept` that waits, and releases the port. T
 msgstr "`listener.close()` завершает ожидающий `accept` и освобождает порт. Принятые раньше соединения продолжают работать: каждое завершает `connection.close()`. Его `serve` завершается `ConnectionFailure`, у которой `closedHere` равно true: соединение не потеряно, его закрыла программа. Функция обработчика может вызвать его для собственного соединения: он не ждёт, а `serve` завершается ошибкой, когда закончится эта функция. Вызван ли `close`, говорят `listener.closed` и `connection.closed`."
 
 #: docs/node/server-requests.md
-msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+#, fuzzy
+#| msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgid "`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. It is for a native module: Node.js sets no option of a socket it did not open. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
 msgstr "`incoming.socket`, начиная с 1.6.0, — это номер его сокета (файловый дескриптор или, в Windows, `SOCKET`), для параметра, для которого у слушателя нет настройки. Он нужен нативному модулю: Node.js не задаёт параметров сокета, открытого не им. Сокет остаётся у библиотеки: его нельзя закрывать, читать из него или писать в него, а также использовать после рукопожатия."
 
 #: docs/node/server-requests.md
@@ -3298,7 +3300,9 @@ msgid "`crlFile`, `crlFiles` (a list), `crlPem`"
 msgstr "`crlFile`, `crlFiles` (список), `crlPem`"
 
 #: docs/node/server-requests.md
-msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
+#, fuzzy
+#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on"
 msgstr "Списки отозванных сертификатов, в которых ищутся сертификат подключающегося и его цепочка. Учитываются все списки из всех этих мест. Начиная с 1.6.0"
 
 #: docs/node/server-requests.md

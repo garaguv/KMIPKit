@@ -1146,10 +1146,6 @@ msgid "This page is the request form: a request object per operation, with a set
 msgstr "Эта страница — о форме с запросом: объект запроса на каждую операцию, с методом для каждого поля, который передают методу этой операции. [Краткие вызовы](1) (`client.createAesKey(256).name(\"k\").send()`) строят те же объекты для 24 запросов, которые программы пишут чаще всего, и с них начинаются остальные страницы. Форму с запросом используют:"
 
 #: docs/java/requests.md
-msgid "for an operation that has no shortcut (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
-msgstr "для операции, у которой нет краткого вызова (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
-
-#: docs/java/requests.md
 msgid "for a field no shortcut sets, when `.with(request -> ...)` on the shortcut is not simpler;"
 msgstr "для поля, которое не задаёт ни один краткий вызов, если `.with(request -> ...)` у краткого вызова не проще;"
 
@@ -1282,7 +1278,9 @@ msgid "A request is a plain object. It can be built first and sent later, sent t
 msgstr "Запрос — это простой объект. Его можно построить заранее и отправить позже, отправить дважды или изменить между двумя отправками: то, что в нём есть, копируется при отправке. Ответ — это record, значения которого скопированы в Java, когда он пришёл: ничто в нём не указывает внутрь библиотеки, и он остаётся действительным после закрытия клиента."
 
 #: docs/java/requests.md
-msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know. The other way round, for a name that a program reads from its configuration, `Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` and `Kmip.tagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.valueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.tagInVersion` does of a tag. `Kmip.tagWireName(tag)` and `Kmip.valueWireName(tag, value)` give the name of JSON and XML; `Kmip.allTags()` is every tag, and `Kmip.valuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on."
+#, fuzzy
+#| msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know. The other way round, for a name that a program reads from its configuration, `Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` and `Kmip.tagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.valueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.tagInVersion` does of a tag. `Kmip.tagWireName(tag)` and `Kmip.valueWireName(tag, value)` give the name of JSON and XML; `Kmip.allTags()` is every tag, and `Kmip.valuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on."
+msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know. The other way round, for a name that a program reads from its configuration, `Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` and `Kmip.tagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `Kmip.valueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `Kmip.tagInVersion` does of a tag. `Kmip.tagWireName(tag)` and `Kmip.valueWireName(tag, value)` give the name of JSON and XML; `Kmip.allTags()` is every tag, and `Kmip.valuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. `Kmip.valueName`, `Kmip.tagName` and `Kmip.tagInVersion` were there before; the rest is from 1.6.0 on."
 msgstr "Перечисления — это `int`, а не `enum` из Java, чтобы значение, которого биндинг не знает (производителя или более позднего KMIP), можно было отправить и получить как есть. `Kmip.valueName(Tag.STATE, value)` даёт имя значения, а `Kmip.tagName(tag)` — имя тега; для неизвестного числа оба возвращают null. И наоборот, для имени, которое программа читает из своей конфигурации, `Kmip.valueFromName(Tag.HASHING_ALGORITHM, \"SHA-256\")` и `Kmip.tagFromName(\"Unique Identifier\")` принимают имя из спецификации или из JSON и XML (`SHA_256`, `UniqueIdentifier`), написанное точно так же, как там; `Kmip.valueInVersion(tag, value, version)` говорит, есть ли значение в данной версии KMIP, как `Kmip.tagInVersion` говорит это о теге. `Kmip.tagWireName(tag)` и `Kmip.valueWireName(tag, value)` дают имя из JSON и XML; `Kmip.allTags()` — это все теги, а `Kmip.valuesOf(tag)` — все значения перечисления, содержащегося в теге, или все биты его маски. *PKCS#11 Function* и *PKCS#11 Return Code* носят имена из PKCS#11 (`C_Initialize`, `OK`), а в сообщении стоит их номер. Всё это — начиная с 1.6.0."
 
 #: docs/java/requests.md
@@ -1626,10 +1624,6 @@ msgid "**the *Attribute Reference* itself**, an `Item`, sent as it is."
 msgstr "**сам *Attribute Reference***, `Item`, который отправляется как есть."
 
 #: docs/java/shortcuts.md
-msgid "The other operations of KMIP (*Query*, *Export*, *Derive Key*...) have no shortcut in Java: Rust's calls for them, and for the starts above, are in [rust/operations.md](1); in Java they are the request form, `client.query(new QueryRequest()...)`, as [operations](2) lists."
-msgstr "У остальных операций KMIP (*Query*, *Export*, *Derive Key*...) в Java кратких вызовов нет: вызовы Rust для них и для начал выше перечислены в [rust/operations.md](1); в Java это форма с запросом, `client.query(new QueryRequest()...)`, как перечислено в разделе [операции](2)."
-
-#: docs/java/shortcuts.md
 msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. It gives an `OperationCall`, which has what every shortcut has: any other field is set with `.with(request -> ...)`."
 msgstr "Начиная с 1.6.0 краткий вызов есть и для каждой из остальных операций; он принимает то же, что и вызов в Rust. Он даёт `OperationCall`, у которого есть всё, что есть у каждого краткого вызова: любое другое поле задают через `.with(request -> ...)`."
 
@@ -1894,7 +1888,9 @@ msgid "`.privateKeyAttribute(item)` and `.publicKeyAttribute(item)` add an attri
 msgstr "`.privateKeyAttribute(item)` и `.publicKeyAttribute(item)` добавляют атрибут только одному ключу."
 
 #: docs/java/keys.md
-msgid "A key derived from another, here with PBKDF2 from a secret the server holds (*Derive Key* has no shortcut: the request form):"
+#, fuzzy
+#| msgid "A key derived from another, here with PBKDF2 from a secret the server holds (*Derive Key* has no shortcut: the request form):"
+msgid "A key derived from another, here with PBKDF2 from a secret the server holds (*Derive Key*, in the request form):"
 msgstr "Ключ, выведенный из другого, здесь — через PBKDF2 из секрета, который хранит сервер (у *Derive Key* краткого вызова нет: форма с запросом):"
 
 #: docs/java/keys.md
@@ -4134,7 +4130,9 @@ msgid "`incoming()` fails as `accept()` does, but for the handshake. Closing an 
 msgstr "`incoming()` завершается ошибкой так же, как `accept()`, кроме рукопожатия. Закрытие `Incoming`, рукопожатие для которого не выполнено, закрывает его соединение, а нельзя ли уже выполнить рукопожатие, говорит `isClosed()`."
 
 #: docs/java/server-requests.md
-msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. Java has no socket made from a number: the system's `setsockopt` is called with `java.lang.foreign`. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+#, fuzzy
+#| msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. Java has no socket made from a number: the system's `setsockopt` is called with `java.lang.foreign`. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for an option that the listener has no setting for. Java has no socket made from a number: the system's `setsockopt` is called with `java.lang.foreign`. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
 msgstr "`incoming.socket()`, начиная с 1.6.0, — это номер его сокета (файловый дескриптор или, в Windows, `SOCKET`), для параметра, для которого у слушателя нет настройки. В Java нельзя создать сокет по номеру: системную `setsockopt` вызывают через `java.lang.foreign`. Сокет остаётся у библиотеки: его нельзя закрывать, читать из него или писать в него, а также использовать после рукопожатия."
 
 #: docs/java/server-requests.md
