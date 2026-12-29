@@ -1110,8 +1110,8 @@ msgid "Every operation of KMIP 2.0, 2.1 and 3.0 is a function of that shape: a r
 msgstr "Каждая операция KMIP 2.0, 2.1 и 3.0 — это функция такого вида: на входе — структура запроса, на выходе — структура ответа, возвращается `kmip_status`."
 
 #: crates/kmipkit-ffi/README.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
-msgstr "Версия 1.6.0 (первый стабильный релиз — 1.0.0), ABI 2, а до 1.5.0 — 1 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Релизы помечаются тегом `c-vX.Y.Z` и содержат по архиву на платформу, собранному в CI, на GitHub ([релизы](1)); в системных пакетах её нет. Что меняет каждый, сказано в [журнале изменений](2). Номер ABI меняется, только когда программа, собранная с более старым заголовочным файлом, больше не могла бы использовать библиотеку ([стабильность](3)). Пока проверено на трёх реальных серверах: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 и сервер KMIP PQCToday 0.17.0 ([interop](4)). Сопровождающий один."
+msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
+msgstr "Версия 1.6.0 (первый стабильный релиз — 1.0.0), ABI 2, а до 1.5.0 — 1 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Релизы помечаются тегом `c-vX.Y.Z` и содержат по архиву на платформу, собранному в CI, на GitHub ([релизы](1)); в системных пакетах её нет. Что меняет каждый, сказано в [журнале изменений](2). Номер ABI меняется, только когда программа, собранная с более старым заголовочным файлом, больше не могла бы использовать библиотеку ([стабильность](3)). Пока проверено на трёх реальных серверах: Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 и сервер KMIP PQCToday 0.17.0 ([interop](4)). Сопровождающий один."
 
 #: crates/kmipkit-ffi/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). The client speaks the first version of the server's list, its order of preference, that it also has."
@@ -5730,8 +5730,8 @@ msgid "The KMIP version the pool speaks."
 msgstr "Версия KMIP, на которой говорит пул."
 
 #: docs/c/pools.md
-msgid "How many connections it may have, how many are open and free, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
-msgstr "Сколько соединений у него может быть, сколько открыто и свободно, сколько сейчас выдано запросам (начиная с 1.2.0) и сколько запросов не закончено: запрос считается, пока не вернулась его функция завершения, а не только пока не пришёл ответ."
+msgid "How many connections it may have, how many nobody is using, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
+msgstr "Сколько соединений у него может быть, сколько никто не использует, сколько сейчас выдано запросам (начиная с 1.2.0) и сколько запросов не закончено: запрос считается, пока не вернулась его функция завершения, а не только пока не пришёл ответ."
 
 #: docs/c/pools.md
 msgid "What every `kmip_async_<operation>` calls: the operation as a number, and with a `kmip_call` ([more than the fields of a request](1))."
@@ -7090,8 +7090,8 @@ msgid "The texts live only during the call of the trace function: a program that
 msgstr "Тексты живут только во время вызова функции трассировки: программа, которая сохраняет такой текст как метку, копирует его. Функцию вызывает каждый поток, который пользуется клиентом пула, возможно, одновременно: то, что она считает, защищено блокировкой."
 
 #: docs/c/telemetry.md
-msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many are open and unused, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
-msgstr "`kmip_pool_in_use(pool)` говорит, сколько соединений пул выдал и не получил обратно, `kmip_pool_idle(pool)` — сколько открыто и не используется, а `kmip_pool_size(pool)` — сколько он открывает самое большее. `kmip_async_pool_in_use`, `kmip_async_pool_idle` и `kmip_async_pool_size` — то же для асинхронного пула. Программа читает их, когда собираются её метрики."
+msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many nobody is using, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
+msgstr "`kmip_pool_in_use(pool)` говорит, сколько соединений пул выдал и не получил обратно, `kmip_pool_idle(pool)` — сколько никто не использует, а `kmip_pool_size(pool)` — сколько он открывает самое большее. `kmip_async_pool_in_use`, `kmip_async_pool_idle` и `kmip_async_pool_size` — то же для асинхронного пула. Программа читает их, когда собираются её метрики."
 
 #: docs/c/telemetry.md
 msgid "OpenTelemetry has no library for C, so the adapter uses the one for C++, [opentelemetry-cpp](1), 1.12 or later. It is a header that has its own source, `kmipkit_otel.h`, beside `kmipkit.h`. The library does not depend on it: a program that does not include it needs nothing."
