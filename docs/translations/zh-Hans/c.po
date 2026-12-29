@@ -4255,359 +4255,359 @@ msgstr "`KMIP_STATUS_CONNECTION`：`could not connect to <host>:<port> (connecti
 
 #: docs/c/troubleshooting.md
 msgid "Check `host` and `port`. 5696 is KMIP over TLS; a server that also takes HTTPS has another port for it (Cosmian KMS: 9998). Between the program and the server there may be a firewall: `openssl s_client -connect host:port` from the same machine tells whether TLS gets through at all."
-msgstr ""
+msgstr "请检查 `host` 和 `port`。5696 是基于 TLS 的 KMIP；如果服务器也接受 HTTPS，则使用另一个端口（Cosmian KMS：9998）。程序与服务器之间可能有防火墙：在同一台机器上运行 `openssl s_client -connect host:port`，可以知道 TLS 究竟能否通过。"
 
 #: docs/c/troubleshooting.md
 msgid "The connection opens and then the first exchange, which is the *Discover Versions* of `kmip_connect`, waits until `timeout_ms`, or is cut. The usual cause is that the server does not speak, on that port, what the client sends. TTLV straight over TLS to the port where the server takes HTTPS (with `timeout_ms` at one second):"
-msgstr ""
+msgstr "连接已打开，然后第一次交互，即 `kmip_connect` 的 *Discover Versions*，一直等到 `timeout_ms`，或被切断。通常的原因是服务器在该端口上使用的内容与客户端所发送的不同。向服务器接受 HTTPS 的端口发送直接基于 TLS 的 TTLV（`timeout_ms` 为一秒）："
 
 #: docs/c/troubleshooting.md
 msgid "HTTPS to a path the server does not have:"
-msgstr ""
+msgstr "向服务器没有的路径发送 HTTPS："
 
 #: docs/c/troubleshooting.md
 msgid "The client sends"
-msgstr ""
+msgstr "客户端发送"
 
 #: docs/c/troubleshooting.md
 msgid "The server expects"
-msgstr ""
+msgstr "服务器期望"
 
 #: docs/c/troubleshooting.md
 msgid "The server waits for an HTTP request: `KMIP_STATUS_TIMEOUT`."
-msgstr ""
+msgstr "服务器等待 HTTP 请求：`KMIP_STATUS_TIMEOUT`。"
 
 #: docs/c/troubleshooting.md
 msgid "The server cannot read the request and closes: `KMIP_STATUS_CONNECTION`, often `the other end closed the connection`."
-msgstr ""
+msgstr "服务器无法读取请求并关闭连接：`KMIP_STATUS_CONNECTION`，往往为 `the other end closed the connection`。"
 
 #: docs/c/troubleshooting.md
 msgid "HTTPS to the wrong path"
-msgstr ""
+msgstr "HTTPS 使用了错误的路径"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_HTTP` with the server's status, often `404 Not Found`. The path is `https_path`: `/kmip` unless set."
-msgstr ""
+msgstr "带有服务器状态的 `KMIP_STATUS_HTTP`，往往为 `404 Not Found`。路径为 `https_path`：除非另行设置，否则为 `/kmip`。"
 
 #: docs/c/troubleshooting.md
 msgid "Another encoding"
-msgstr ""
+msgstr "另一种编码"
 
 #: docs/c/troubleshooting.md
 msgid "The server refuses or closes; servers differ. `encoding` must be one the server takes on that port and transport."
-msgstr ""
+msgstr "服务器拒绝或关闭连接；各服务器不同。`encoding` 必须是服务器在该端口和传输方式上接受的编码。"
 
 #: docs/c/troubleshooting.md
 msgid "Anything, without a client certificate"
-msgstr ""
+msgstr "任何内容，没有客户端证书"
 
 #: docs/c/troubleshooting.md
 msgid "Mutual TLS"
-msgstr ""
+msgstr "双向 TLS"
 
 #: docs/c/troubleshooting.md
 msgid "[The server does not accept the client](1)."
-msgstr ""
+msgstr "[服务器不接受该客户端](1)。"
 
 #: docs/c/troubleshooting.md
 msgid "What the server sent back, if anything, is in a [trace](1)."
-msgstr ""
+msgstr "服务器返回的内容（如果有）在[跟踪](1)中。"
 
 #: docs/c/troubleshooting.md
 msgid "The client offers the versions of `versions` (by default 3.0, 2.1 and 2.0) in a *Discover Versions* request. A server that answers with none of them makes `kmip_connect` fail with `KMIP_STATUS_NO_COMMON_VERSION`. A server that cannot read a request written in a version it does not have refuses it instead. The test server speaks only 2.1 over TLS; with `versions` set to 3.0 and 2.0:"
-msgstr ""
+msgstr "客户端在 *Discover Versions* 请求中提供 `versions` 的各版本（默认为 3.0、2.1 和 2.0）。如果服务器的响应中没有其中任何一个，`kmip_connect` 以 `KMIP_STATUS_NO_COMMON_VERSION` 失败。如果服务器无法读取以它所没有的版本书写的请求，则会改为拒绝它。测试服务器在 TLS 上只支持 2.1；把 `versions` 设为 3.0 和 2.0 时："
 
 #: docs/c/troubleshooting.md
 msgid "Leave `versions` unset, or include one the server has. A server that does not answer *Discover Versions* at all is given the version, in `version`, which the client then speaks without asking ([the KMIP version](1)). How versions are agreed: [versioning.md](2)."
-msgstr ""
+msgstr "请不要设置 `versions`，或包括一个服务器具有的版本。对于完全不响应 *Discover Versions* 的服务器，在 `version` 中给出版本，客户端就会使用它而不询问（[KMIP 版本](1)）。如何协商版本：[versioning.md](2)。"
 
 #: docs/c/troubleshooting.md
 msgid "Requests"
-msgstr ""
+msgstr "请求"
 
 #: docs/c/troubleshooting.md
 msgid "A structure that did not start from its macro"
-msgstr ""
+msgstr "没有从其宏开始的结构"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INVALID_ARGUMENT` with `the size field of the structure is not set: start from its _INIT macro` ([what it looks like](1)), or `... is too small for what the library writes in it`, or `element N of the list has the size ...` for a list of `kmip_vendor`. Every structure a pointer is passed to (a request, a response, `kmip_buffer`, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor`, `kmip_cryptographic_parameters`, `kmip_transfer_options`, `kmip_transport`, `kmip_async_transport`, `kmip_handler`, `kmip_probe_options`...) is started from its `_INIT` macro (`KMIP_GET_REQUEST_INIT`, `KMIP_GET_RESPONSE_INIT`, `KMIP_RETRY_INIT`, `KMIP_HANDLER_INIT`...), not from `{0}` or `memset`: the macro sets the size the library reads or writes up to. An element of a static array of `kmip_vendor` sets it as the macro does: `{.size = sizeof(kmip_vendor), .product = \"Cosmian KMS\"}`. The refusal comes before anything is sent, for a response too (`kmip_error_nothing_was_sent` is true): fix the structure and call again."
-msgstr ""
+msgstr "出现 `KMIP_STATUS_INVALID_ARGUMENT`，消息为 `the size field of the structure is not set: start from its _INIT macro`（[显示的样子](1)），或 `... is too small for what the library writes in it`，对于 `kmip_vendor` 的列表则为 `element N of the list has the size ...`。凡是传递其指针的结构（请求、响应、`kmip_buffer`、`kmip_options`、`kmip_listener_options`、`kmip_call`、`kmip_naming`、`kmip_settings`、`kmip_retry`、`kmip_vendor`、`kmip_cryptographic_parameters`、`kmip_transfer_options`、`kmip_transport`、`kmip_async_transport`、`kmip_handler`、`kmip_probe_options`……），都要从其 `_INIT` 宏开始（`KMIP_GET_REQUEST_INIT`、`KMIP_GET_RESPONSE_INIT`、`KMIP_RETRY_INIT`、`KMIP_HANDLER_INIT`……），而不是从 `{0}` 或 `memset` 开始：该宏设置库读取或写入时所依据的大小。`kmip_vendor` 静态数组的元素按与宏相同的方式设置它：`{.size = sizeof(kmip_vendor), .product = \"Cosmian KMS\"}`。拒绝发生在发送任何内容之前，对响应也是如此（`kmip_error_nothing_was_sent` 为 true）：请修正该结构并再次调用。"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INVALID_REQUEST`, before anything is sent, with a message that names what the version lacks: `Cryptographic Algorithm ML-KEM-768 does not exist in KMIP 2.1`. `kmip_error_is_not_in_version` is true for it. What to do depends on why ([the request is not of the connection's version](1))."
-msgstr ""
+msgstr "在发送任何内容之前出现 `KMIP_STATUS_INVALID_REQUEST`，消息指明该版本缺少什么：`Cryptographic Algorithm ML-KEM-768 does not exist in KMIP 2.1`。对此 `kmip_error_is_not_in_version` 为 true。应该怎么做取决于原因（[请求不适用于连接的版本](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_SERVER`: the server received the request and said no. `kmip_error_result_reason` says which refusal it is, and `kmip_error_result_message` is the server's own words."
-msgstr ""
+msgstr "`KMIP_STATUS_SERVER`：服务器收到了请求并予以拒绝。`kmip_error_result_reason` 说明是哪种拒绝，`kmip_error_result_message` 是服务器自己的说明。"
 
 #: docs/c/troubleshooting.md
 msgid "*Result Reason*"
-msgstr ""
+msgstr "*Result Reason*"
 
 #: docs/c/troubleshooting.md
 msgid "The server does not have that operation. *Query* lists those it has ([what the server supports](1))."
-msgstr ""
+msgstr "服务器没有该操作。*Query* 列出它具有的操作（[服务器支持什么](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "*Item Not Found*"
-msgstr ""
+msgstr "*Item Not Found*"
 
 #: docs/c/troubleshooting.md
 msgid "No object with that identifier, or one the client may not see."
-msgstr ""
+msgstr "没有具有该标识符的对象，或客户端不能看到该对象。"
 
 #: docs/c/troubleshooting.md
 msgid "The client's identity (its certificate, its credential) may not do that to that object, or it belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with *Export* ([D17](1)). The hint names both causes."
-msgstr ""
+msgstr "该客户端身份（其证书、凭据）不能对该对象执行此操作，或该对象属于另一个用户；或服务器的策略在对象的这种状态下拒绝它：Cosmian KMS 5.30.0 拒绝对 Deactivated 密钥的 *Get*，每次 *Re-key* 都会留下这样的密钥，而用 *Export* 可以给出它（[D17](1)）。提示会指明两种原因。"
 
 #: docs/c/troubleshooting.md
 msgid "*Invalid Field*, *Invalid Message*"
-msgstr ""
+msgstr "*Invalid Field*、*Invalid Message*"
 
 #: docs/c/troubleshooting.md
 msgid "The server reads a field differently from the specification. The *Result Message* often says which; a [preview](1) shows what was sent."
-msgstr ""
+msgstr "服务器读取某个字段的方式与规范不同。*Result Message* 往往会说明是哪一个；[预览](1)会显示所发送的内容。"
 
 #: docs/c/troubleshooting.md
 msgid "The key is not *Active* (use) or is *Active* (destroy): revoke it first, or `kmip_retire`, which revokes it only if it is Active and then destroys it ([the life of a key](1)). The hint says what each state allows."
-msgstr ""
+msgstr "密钥不是 *Active*（使用时），或为 *Active*（销毁时）：请先吊销它，或使用 `kmip_retire`，它只在密钥为 Active 时吊销，然后销毁它（[密钥的生命周期](1)）。提示会说明每种状态允许什么。"
 
 #: docs/c/troubleshooting.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure: `kmip_item_cosmian_certificate_attributes` ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 只从自有的结构中读取 *Certify* 的主体：`kmip_item_cosmian_certificate_attributes`（[厂商](1)）。提示会说明这一点，如果连接没有 profile，还会指明 profile。"
 
 #: docs/c/troubleshooting.md
 msgid "When the server refuses a mask (of one bit or more) or an enumeration written by name in JSON or XML, the error's hint says so and names the setting (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) and the profiles (`profile_product` and `profile_version`): a server that reads only some of the forms KMIP allows ([options](1))."
-msgstr ""
+msgstr "当服务器拒绝 JSON 或 XML 中按名称书写的掩码（无论有一个还是多个位）或枚举时，错误的提示会说明这一点，并指明设置（`mask_names = KMIP_MASK_NAMES_NUMBER`、`enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`）和 profile（`profile_product` 和 `profile_version`）：该服务器只能读取 KMIP 所允许的部分形式（[选项](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "What each real server tested accepts and refuses, check by check, is in [interop.md](1)."
-msgstr ""
+msgstr "每台测试过的真实服务器接受什么、拒绝什么，逐项见 [interop.md](1)。"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INVALID_RESPONSE`: the answer is not valid KMIP in the version of the connection, and the library does not guess. The server may have performed the request."
-msgstr ""
+msgstr "`KMIP_STATUS_INVALID_RESPONSE`：响应不是连接版本中有效的 KMIP，库不会猜测。服务器可能已经执行了请求。"
 
 #: docs/c/troubleshooting.md
 msgid "In JSON or XML, an answer that arrived whole but is not KMIP in that encoding says `the server's answer is not KMIP in JSON: ...` (or `in XML`), with where in the message: a value written by a name KMIP does not define, an answer in another KMIP version than the one asked (`versions`), or a server that does not offer this encoding. The hint says the same. A server that writes names of its own is read with its profile (`profile_product` and `profile_version`, [connecting](1)). TTLV (`encoding` left at 0) is what every server has, and has no names: the same request may be read there, and `kmip_send_raw` shows what the server answered. In JSON or XML a raw send cannot read this answer either, and a trace has only the failure: `keep_unread_answer` in `kmip_options` or `kmip_call` keeps the answer in the error, for `kmip_error_unread_answer_text` ([errors](2)). It can hold secrets: only while diagnosing."
-msgstr ""
+msgstr "使用 JSON 或 XML 时，如果响应完整到达而不是该编码中的 KMIP，则显示 `the server's answer is not KMIP in JSON: ...`（或 `in XML`），以及在消息中的位置：用 KMIP 没有定义的名称书写的值、与所询问的不同的 KMIP 版本的响应（`versions`），或不提供该编码的服务器。提示的内容相同。书写自有名称的服务器用其 profile 读取（`profile_product` 和 `profile_version`，[连接](1)）。TTLV（`encoding` 保持为 0）是每台服务器都有的，并且没有名称：在那里可能可以读取同一个请求的响应，`kmip_send_raw` 会显示服务器的响应。使用 JSON 或 XML 时，原始发送同样无法读取该响应，跟踪中也只有该失败：`kmip_options` 或 `kmip_call` 中的 `keep_unread_answer` 会在错误中保留响应，由 `kmip_error_unread_answer_text` 给出（[错误](2)）。它可能含有机密信息：只在诊断期间使用。"
 
 #: docs/c/troubleshooting.md
 msgid "An answer that starts like a KMIP message and then is not TTLV that can be read says `the server's answer is not valid TTLV`, and `kmip_error_detail` says at which byte and why; `keep_unread_answer` keeps its bytes, and `kmip_error_unread_answer_text` gives them in hexadecimal."
-msgstr ""
+msgstr "如果响应的开头像 KMIP 消息，而之后不是可以读取的 TTLV，则显示 `the server's answer is not valid TTLV`，`kmip_error_detail` 说明在哪个字节以及原因；`keep_unread_answer` 保留它的字节，由 `kmip_error_unread_answer_text` 以十六进制给出。"
 
 #: docs/c/troubleshooting.md
 msgid "An attribute the library cannot read makes the whole response fail by default. `unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP` keeps them, as they arrived, in `unread_attributes` of the response ([options](1))."
-msgstr ""
+msgstr "默认情况下，库无法读取的属性会使整个响应失败。`unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP` 会按到达时的样子把它们保留在响应的 `unread_attributes` 中（[选项](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_send_raw` (and `kmip_async_send_raw` through a pool) gives the payload as the server wrote it, every attribute in it whatever `unreadable_attributes` says, to see what it was ([diagnostics](1))."
-msgstr ""
+msgstr "`kmip_send_raw`（以及通过连接池的 `kmip_async_send_raw`）按服务器所写的样子给出载荷，无论 `unreadable_attributes` 如何设置都含有每个属性，用于查看它是什么（[诊断](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "A trace shows the whole message."
-msgstr ""
+msgstr "跟踪会显示整条消息。"
 
 #: docs/c/troubleshooting.md
 msgid "If it is the server that does not follow KMIP, say so to its vendor; if it is the library that reads it wrong, report it, with the trace."
-msgstr ""
+msgstr "如果是服务器没有遵循 KMIP，请告知其厂商；如果是库读取有误，请连同跟踪一起报告。"
 
 #: docs/c/troubleshooting.md
 msgid "Every connection of the pool was in use for longer than `pool_wait_ms`:"
-msgstr ""
+msgstr "连接池的每个连接处于使用中的时间超过了 `pool_wait_ms`："
 
 #: docs/c/troubleshooting.md
 msgid "`pool_wait_ms` is 0 by default, which waits for as long as it takes. A pool that is always full is too small for the threads that use it, or its clients are held for longer than one unit of work ([pools](1))."
-msgstr ""
+msgstr "`pool_wait_ms` 默认为 0，表示需要多久就等多久。总是占满的连接池，对使用它的线程来说太小，或者它的客户端持有的时间超过一个工作单元（[连接池](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "A call takes far longer than `timeout_ms`"
-msgstr ""
+msgstr "调用所用的时间远超过 `timeout_ms`"
 
 #: docs/c/troubleshooting.md
 msgid "`timeout_ms` bounds each read and each write, not a whole call; a server that answers a few bytes at a time keeps each within it, and a retry starts the waits again ([blocking and timeouts](1))."
-msgstr ""
+msgstr "`timeout_ms` 限制每次读取和每次写入，而不是整个调用；每次只响应几个字节的服务器会使每次都在限制之内，而重试又会重新开始等待（[阻塞和超时](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`exchange_timeout_ms` bounds a whole exchange; a `kmip_retry` of zero attempts."
-msgstr ""
+msgstr "`exchange_timeout_ms` 限制整个交互；尝试次数为零的 `kmip_retry`。"
 
 #: docs/c/troubleshooting.md
 msgid "A request cannot be stopped"
-msgstr ""
+msgstr "无法停止请求"
 
 #: docs/c/troubleshooting.md
 msgid "A request of a client, or of a client lent by a `kmip_pool`, cannot be cancelled."
-msgstr ""
+msgstr "客户端的请求，或由 `kmip_pool` 借出的客户端的请求，不能取消。"
 
 #: docs/c/troubleshooting.md
 msgid "Send it through a `kmip_async_pool`, whose `kmip_async_pool_cancel` does ([pools](1)), or bound it with `exchange_timeout_ms`, which bounds a whole exchange (`timeout_ms` bounds each read and write); another thread cannot interrupt it."
-msgstr ""
+msgstr "请通过 `kmip_async_pool` 发送它，其 `kmip_async_pool_cancel` 可以取消（[连接池](1)），或用限制整个交互的 `exchange_timeout_ms` 加以限制（`timeout_ms` 限制每次读取和写入）；另一个线程无法中断它。"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_pool_get` does not return"
-msgstr ""
+msgstr "`kmip_pool_get` 不返回"
 
 #: docs/c/troubleshooting.md
 msgid "Every connection is lent, and `pool_wait_ms` is 0: for as long as it takes."
-msgstr ""
+msgstr "每个连接都已借出，并且 `pool_wait_ms` 为 0：需要多久就等多久。"
 
 #: docs/c/troubleshooting.md
 msgid "Set `pool_wait_ms`, free clients sooner, or use `kmip_pool_try_get` ([above](1))."
-msgstr ""
+msgstr "请设置 `pool_wait_ms`，更早释放客户端，或使用 `kmip_pool_try_get`（[见上文](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_async_pool_free` does not return"
-msgstr ""
+msgstr "`kmip_async_pool_free` 不返回"
 
 #: docs/c/troubleshooting.md
 msgid "It waits until every request given has been answered and its completion has returned."
-msgstr ""
+msgstr "它会一直等到所给的每个请求都已得到响应，并且其完成函数已返回。"
 
 #: docs/c/troubleshooting.md
 msgid "Bound the requests with `exchange_timeout_ms`, or cancel them; never free the pool from a completion ([callbacks](1))."
-msgstr ""
+msgstr "请用 `exchange_timeout_ms` 限制各请求，或取消它们；绝不要在完成函数中释放连接池（[回调](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_listener_accept` does not return"
-msgstr ""
+msgstr "`kmip_listener_accept` 不返回"
 
 #: docs/c/troubleshooting.md
 msgid "It waits `accept_timeout_ms`, 5 minutes by default, or forever if negative."
-msgstr ""
+msgstr "它等待 `accept_timeout_ms`，默认为 5 分钟；如果为负数则一直等待。"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_listener_close` from another thread ends it within a few milliseconds ([what the listener accepts](1))."
-msgstr ""
+msgstr "从另一个线程调用 `kmip_listener_close` 会在几毫秒之内结束它（[监听器接受什么](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_client_serve` returns `KMIP_STATUS_TIMEOUT`"
-msgstr ""
+msgstr "`kmip_client_serve` 返回 `KMIP_STATUS_TIMEOUT`"
 
 #: docs/c/troubleshooting.md
 msgid "The server sent nothing for as long as `timeout_ms`."
-msgstr ""
+msgstr "服务器在 `timeout_ms` 所指定的整段时间内没有发送任何内容。"
 
 #: docs/c/troubleshooting.md
 msgid "Connect that client with a negative `timeout_ms` ([answering on the client's connection](1))."
-msgstr ""
+msgstr "请以负的 `timeout_ms` 连接该客户端（[在客户端的连接上响应](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "A debugger (`gdb -p <pid>`, then `thread apply all bt`) shows each thread's stack: a thread waiting for the server is in a read of the socket under a `kmip_` function."
-msgstr ""
+msgstr "调试器（`gdb -p <pid>`，然后 `thread apply all bt`）会显示每个线程的栈：正在等待服务器的线程，处于某个 `kmip_` 函数之下的套接字读取中。"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INVALID_RESPONSE`, whose message is:"
-msgstr ""
+msgstr "`KMIP_STATUS_INVALID_RESPONSE`，其消息为："
 
 #: docs/c/troubleshooting.md
 msgid "KMIP says the response to an operation on one object (`kmip_get`, `kmip_activate`, `kmip_destroy`, `kmip_encrypt`...) names that object, and this one names another. The request was sent: the server may have mixed it up with another and done it to either object. Check that object before going on."
-msgstr ""
+msgstr "KMIP 规定，对单个对象进行操作（`kmip_get`、`kmip_activate`、`kmip_destroy`、`kmip_encrypt`……）的响应要指明该对象，而这个响应指明的是另一个。请求已经发送：服务器可能把它与另一个混淆，并对其中任何一个对象执行了操作。请在继续之前检查该对象。"
 
 #: docs/c/troubleshooting.md
 msgid "A server that writes the identifier in a form of its own (the same object, spelled another way) is accepted by setting `identifier_check = KMIP_IDENTIFIER_CHECK_OFF` in `kmip_options` for the connection, or in a `kmip_call` for one request ([options](1))."
-msgstr ""
+msgstr "对于以自有形式书写标识符的服务器（同一个对象，写法不同），可以在 `kmip_options` 中为连接设置 `identifier_check = KMIP_IDENTIFIER_CHECK_OFF`，或在 `kmip_call` 中为单个请求设置，从而接受它（[选项](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "The program crashes or leaks"
-msgstr ""
+msgstr "程序崩溃或泄漏内存"
 
 #: docs/c/troubleshooting.md
 msgid "The library checks what it can of what it is given, and returns `KMIP_STATUS_INVALID_ARGUMENT` for it. What it cannot check (a pointer used after it was freed, a response read after `kmip_response_free`, a callback's `user` that went out of scope) crashes or corrupts memory. Build with the address sanitizer and run again: it says where ([the mistakes, and what finds them](1))."
-msgstr ""
+msgstr "库会检查所得到的内容中能够检查的部分，并对其返回 `KMIP_STATUS_INVALID_ARGUMENT`。它无法检查的内容（释放之后使用的指针、在 `kmip_response_free` 之后读取的响应、已离开作用域的回调的 `user`）会使程序崩溃或破坏内存。请用地址 sanitizer 构建并再次运行：它会说明位置（[各种错误，以及如何发现它们](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INTERNAL` is the library's defect, not the program's: a panic, caught at the boundary. Report it. (From a `kmip_probe_*` function it may be that the system gave no thread, as its message says.)"
-msgstr ""
+msgstr "`KMIP_STATUS_INTERNAL` 是库的缺陷，而不是程序的：即在边界处捕获的 panic。请报告它。（来自某个 `kmip_probe_*` 函数时，也可能是系统没有提供线程，其消息会说明这一点。）"
 
 #: docs/c/troubleshooting.md
 msgid "Open an issue in the repository with:"
-msgstr ""
+msgstr "请在仓库中提交 issue，并附上："
 
 #: docs/c/troubleshooting.md
 msgid "the status, the message and the hint, as the program printed them;"
-msgstr ""
+msgstr "状态、消息和提示，按程序所输出的样子；"
 
 #: docs/c/troubleshooting.md
 msgid "a trace of the exchange ([diagnostics](1)): it hides keys, data and passwords, but shows names and identifiers, so read it before posting it;"
-msgstr ""
+msgstr "交互的跟踪（[诊断](1)）：它会隐藏密钥、数据和密码，但会显示名称和标识符，因此在发布之前请先阅读；"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_library_version()` and `kmip_abi_version()`, the release the library came from or the commit of the clone (`git rev-parse HEAD`), the OpenSSL it runs with (`kmip_openssl_version()`, from 1.1.0 on), the system and the compiler;"
-msgstr ""
+msgstr "`kmip_library_version()` 和 `kmip_abi_version()`、库所来自的发布版本或克隆仓库的提交（`git rev-parse HEAD`）、它运行时所用的 OpenSSL（`kmip_openssl_version()`，自 1.1.0 起）、系统和编译器；"
 
 #: docs/c/troubleshooting.md
 msgid "the server, its version, and the transport and encoding used."
-msgstr ""
+msgstr "服务器及其版本，以及所用的传输方式和编码。"
 
 #: docs/c/options.md
 msgid "Every option and its default"
-msgstr ""
+msgstr "每个选项及其默认值"
 
 #: docs/c/options.md
 msgid "Part of the [C guide](1). Every setting the header has, with its default. What each setting decides, and when to change it, is said once for every language in [configuration.md](2); this page says how each is written in C and links there."
-msgstr ""
+msgstr "[C 指南](1)的一部分。头文件所具有的每个设置及其默认值。每个设置决定什么以及何时更改，在 [configuration.md](2) 中为每种语言统一说明；本页说明每个在 C 中如何书写，并链接到那里。"
 
 #: docs/c/options.md
 msgid "Four rules hold for every structure on this page:"
-msgstr ""
+msgstr "对本页的每个结构都有四条规则："
 
 #: docs/c/options.md
 msgid "It starts from its `_INIT` macro, where it has one."
-msgstr ""
+msgstr "如果有 `_INIT` 宏，则从它开始。"
 
 #: docs/c/options.md
 msgid "**Zero or null is the default.** A program sets only what it wants different."
-msgstr ""
+msgstr "**零或空指针为默认值。** 程序只设置想要不同的内容。"
 
 #: docs/c/options.md
 msgid "Times are in milliseconds. In the fields that are an `int64_t`, 0 is the default and a negative number means \"forever\", but for one: `KMIP_NO_WAIT` (from 1.5.0 on) is not to wait at all, in the fields whose row says so. The other exception is `keep_unread_answer`, a number of bytes, where a negative number keeps nothing ([below](1))."
-msgstr ""
+msgstr "时间以毫秒为单位。在类型为 `int64_t` 的字段中，0 为默认值，负数表示“一直”，但有一个例外：`KMIP_NO_WAIT`（自 1.5.0 起）表示完全不等待，用于在相应行中如此说明的字段。另一个例外是表示字节数的 `keep_unread_answer`，其中负数表示不保留任何内容（[见下文](1)）。"
 
 #: docs/c/options.md
 msgid "The library copies what it needs during the call ([memory](1)). The exceptions are `trace` and `trace_user`, and `request_hook` and `request_hook_user`."
-msgstr ""
+msgstr "库在调用期间复制所需的内容（[内存](1)）。例外为 `trace` 和 `trace_user`，以及 `request_hook` 和 `request_hook_user`。"
 
 #: docs/c/options.md
 msgid "The library reads no file of its own, and no environment variable but `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn [its logs](1) on. Unless they are on, it writes nothing anywhere by itself, except the message of a panic (a defect), on standard error ([safety](2)). OpenSSL reads `SSL_CERT_FILE` and `SSL_CERT_DIR` to find the system's authorities, and `kmip_probe_command` reads its options in the variables [`KMIPKIT_PROBE_*`](3)."
-msgstr ""
+msgstr "库自身不读取任何文件，也不读取任何环境变量，只有开启[其日志](1)的 `KMIPKIT_LOG` 和 `KMIPKIT_LOG_FILE` 例外。除非开启日志，否则它自身不会在任何地方写入任何内容，只有 panic（缺陷）的消息例外，它写到标准错误（[安全](2)）。OpenSSL 读取 `SSL_CERT_FILE` 和 `SSL_CERT_DIR` 来查找系统的 CA，`kmip_probe_command` 从变量 [`KMIPKIT_PROBE_*`](3) 中读取其选项。"
 
 #: docs/c/options.md
 msgid "A connection: `kmip_options`"
-msgstr ""
+msgstr "连接：`kmip_options`"
 
 #: docs/c/options.md
 msgid "Given to `kmip_connect`, `kmip_pool_new` and `kmip_async_pool_new`. With only the host and the certificates set, a program gets: port 5696, TTLV straight over TLS 1.2 or later, the KMIP version the server prefers of those both speak, a connection that stays open and is opened again when lost, a 30-second timeout, and one retry of read-only requests."
-msgstr ""
+msgstr "交给 `kmip_connect`、`kmip_pool_new` 和 `kmip_async_pool_new`。只设置主机和证书时，程序得到：端口 5696、直接基于 TLS 1.2 或更高版本的 TTLV、双方都支持的版本中服务器优先的 KMIP 版本、保持打开并在丢失时重新打开的连接、30 秒的超时，以及对只进行读取的请求重试一次。"
 
 #: docs/c/options.md
 msgid "In [configuration.md](1)"
-msgstr ""
+msgstr "在 [configuration.md](1) 中"
 
 #: docs/c/options.md
 msgid "`Client::builder(host)`: a name, an IPv4 address or an IPv6 address without brackets, never with a port (`KMIP_STATUS_CONFIGURATION` otherwise)"
-msgstr ""
+msgstr "`Client::builder(host)`：名称、IPv4 地址或不带方括号的 IPv6 地址，绝不带有端口（否则为 `KMIP_STATUS_CONFIGURATION`）"
 
 #: docs/c/options.md
 msgid "`ca_file`, `ca_files` (a list of more files), `ca_pem` (several authorities go in one PEM, one after another)"
-msgstr ""
+msgstr "`ca_file`、`ca_files`（更多文件的列表）、`ca_pem`（多个 CA 放在一个 PEM 中，逐个排列）"
 
 #: docs/c/options.md
 msgid "No client certificate"
-msgstr ""
+msgstr "没有客户端证书"
 
 #: docs/c/options.md
 msgid "Null: an encrypted PEM key is `KMIP_STATUS_CONFIGURATION`"
-msgstr ""
+msgstr "空指针：已加密的 PEM 密钥为 `KMIP_STATUS_CONFIGURATION`"
 
 #: docs/c/options.md
 msgid "`host`, an IPv6 address without its zone"
-msgstr ""
+msgstr "`host`，对于 IPv6 地址不含其区域"
 
 #: docs/c/options.md
 msgid "`false`: verify"
-msgstr ""
+msgstr "`false`：进行验证"
 
 #: docs/c/options.md
 msgid "`username` and `password`"
@@ -4615,35 +4615,35 @@ msgstr "`username` 和 `password`"
 
 #: docs/c/options.md
 msgid "No credential"
-msgstr ""
+msgstr "没有凭据"
 
 #: docs/c/options.md
 msgid "`.credential`, for a user name and password"
-msgstr ""
+msgstr "`.credential`，用于用户名和密码"
 
 #: docs/c/options.md
 msgid "`.credential`, for any other: *Credential* items, sent after that of `username`; from 1.4.0 on ([how](1)). One that is not a *Credential* is `KMIP_STATUS_INVALID_ARGUMENT`"
-msgstr ""
+msgstr "`.credential`，用于其他任何凭据：*Credential* 条目，在 `username` 的凭据之后发送；自 1.4.0 起（[做法](1)）。不是 *Credential* 的条目为 `KMIP_STATUS_INVALID_ARGUMENT`"
 
 #: docs/c/options.md
 msgid "Guide: [connecting](1)."
-msgstr ""
+msgstr "指南：[连接](1)。"
 
 #: docs/c/options.md
 msgid "0: 120 seconds; negative: no bound beyond `timeout_ms`"
-msgstr ""
+msgstr "0：120 秒；负数：除 `timeout_ms` 之外没有限制"
 
 #: docs/c/options.md
 msgid "For as long as it takes (0 and negative are the same); `KMIP_NO_WAIT` does not wait"
-msgstr ""
+msgstr "需要多久就等多久（0 和负数相同）；`KMIP_NO_WAIT` 表示不等待"
 
 #: docs/c/options.md
 msgid "`timeout_ms` bounds each read and each write (writing a request, each part of reading its response), the TLS handshake as a whole and, unless `connect_timeout_ms` is set, opening the connection; `connect_timeout_ms` bounds only opening the TCP connection, for each address of the host. Each is a limit on one wait, not on a whole call ([timeouts](1)). `exchange_timeout_ms` is the one that bounds a whole exchange: writing a request and reading all of its response. A server that answers a few bytes at a time keeps every read within `timeout_ms`; with it, the call fails with `KMIP_STATUS_TIMEOUT` once it has passed, and is sent again only as `retry` says. One request can have a limit of its own: `exchange_timeout_ms` of its `kmip_call` ([one request](2))."
-msgstr ""
+msgstr "`timeout_ms` 限制每次读取和每次写入（写入请求、读取其响应的每个部分）、整个 TLS 握手，以及没有设置 `connect_timeout_ms` 时的打开连接；`connect_timeout_ms` 只限制打开 TCP 连接，针对主机的每个地址。每个都是对一次等待的限制，而不是对整个调用的限制（[超时](1)）。限制整个交互的是 `exchange_timeout_ms`：写入请求并读取其全部响应。每次只响应几个字节的服务器会使每次读取都在 `timeout_ms` 之内；有了它，一旦超过该时间，调用就以 `KMIP_STATUS_TIMEOUT` 失败，并且只按 `retry` 所说再次发送。单个请求可以有自己的限制：其 `kmip_call` 的 `exchange_timeout_ms`（[单个请求](2)）。"
 
 #: docs/c/options.md
 msgid "Retries: `kmip_retry`"
-msgstr ""
+msgstr "重试：`kmip_retry`"
 
 #: docs/c/options.md
 msgid "`retry` of `kmip_options`"
@@ -4651,91 +4651,91 @@ msgstr "`kmip_options` 的 `retry`"
 
 #: docs/c/options.md
 msgid "Null: once, for the operations that only read"
-msgstr ""
+msgstr "空指针：一次，用于只进行读取的操作"
 
 #: docs/c/options.md
 msgid "`.retry`. A pointer to a `kmip_retry`, read during the call."
-msgstr ""
+msgstr "`.retry`。指向 `kmip_retry` 的指针，在调用期间读取。"
 
 #: docs/c/options.md
 msgid "0: never. With another field given, connecting refuses the retry, `KMIP_STATUS_INVALID_ARGUMENT`"
-msgstr ""
+msgstr "0：从不。如果给出了其他字段，连接时会拒绝该重试设置，为 `KMIP_STATUS_INVALID_ARGUMENT`"
 
 #: docs/c/options.md
 msgid "0: the default, 2"
-msgstr ""
+msgstr "0：默认值，2"
 
 #: docs/c/options.md
 msgid "0: the default, 30 seconds"
-msgstr ""
+msgstr "0：默认值，30 秒"
 
 #: docs/c/options.md
 msgid "`Retry::also`: a list of `KMIP_OPERATION_*`"
-msgstr ""
+msgstr "`Retry::also`：`KMIP_OPERATION_*` 的列表"
 
 #: docs/c/options.md
 msgid "`kmip_retry` starts from `KMIP_RETRY_INIT`, which sets its `size`; a `size` of 0 is `KMIP_STATUS_INVALID_ARGUMENT`. A `kmip_retry` with every other field zero means \"never try again\", which is not the default: the default is a null `retry`."
-msgstr ""
+msgstr "`kmip_retry` 从设置其 `size` 的 `KMIP_RETRY_INIT` 开始；为 0 的 `size` 为 `KMIP_STATUS_INVALID_ARGUMENT`。其他每个字段都为零的 `kmip_retry` 表示“绝不再次尝试”，这不是默认值：默认值是为空指针的 `retry`。"
 
 #: docs/c/options.md
 msgid "`connect_retry` of `kmip_options` is a `kmip_retry` too, for connecting rather than for requests: how many more times `kmip_connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits, when nothing listens yet, the TLS handshake fails or the connection is lost while the version is agreed. Its `also` means nothing. Null, the default: one attempt, and its failure is the error of `kmip_connect`. In [configuration.md](1): `ClientBuilder::connect_retry`."
-msgstr ""
+msgstr "`kmip_options` 的 `connect_retry` 也是 `kmip_retry`，用于连接而不是请求：当还没有程序在监听、TLS 握手失败，或在协商版本期间连接丢失时，`kmip_connect`（以及打开连接时的连接池）再尝试打开第一个连接多少次，以及各次等待。它的 `also` 没有意义。默认为空指针：只尝试一次，其失败就是 `kmip_connect` 的错误。在 [configuration.md](1) 中：`ClientBuilder::connect_retry`。"
 
 #: docs/c/options.md
 msgid "What is sent again and what is not: [connections.md](1)."
-msgstr ""
+msgstr "什么会再次发送、什么不会：[connections.md](1)。"
 
 #: docs/c/options.md
 msgid "`.connection`. The other is `KMIP_CONNECTION_PER_REQUEST`."
-msgstr ""
+msgstr "`.connection`。另一个值为 `KMIP_CONNECTION_PER_REQUEST`。"
 
 #: docs/c/options.md
 msgid "`false`: straight over TLS"
-msgstr ""
+msgstr "`false`：直接基于 TLS"
 
 #: docs/c/options.md
 msgid "`.https_path`. It turns `https` on by itself."
-msgstr ""
+msgstr "`.https_path`。它自身就会开启 `https`。"
 
 #: docs/c/options.md
 msgid "`.encoding`. The others are `KMIP_ENCODING_JSON` and `KMIP_ENCODING_XML`."
-msgstr ""
+msgstr "`.encoding`。其他值为 `KMIP_ENCODING_JSON` 和 `KMIP_ENCODING_XML`。"
 
 #: docs/c/options.md
 msgid "No pool"
-msgstr ""
+msgstr "没有连接池"
 
 #: docs/c/options.md
 msgid "The second argument of `kmip_pool_new` and `kmip_async_pool_new` ([pools](1))."
-msgstr ""
+msgstr "`kmip_pool_new` 和 `kmip_async_pool_new` 的第二个参数（[连接池](1)）。"
 
 #: docs/c/options.md
 msgid "`.versions`: the server is asked which of them it has, also if there is one. A list of `KMIP_VERSION_*`."
-msgstr ""
+msgstr "`.versions`：询问服务器具有其中哪些，只有一个时也是如此。`KMIP_VERSION_*` 的列表。"
 
 #: docs/c/options.md
 msgid "0: one of `versions` is agreed on"
-msgstr ""
+msgstr "0：协商 `versions` 中的一个"
 
 #: docs/c/options.md
 msgid "`.version`: this one is spoken, without asking the server; `versions` does nothing then."
-msgstr ""
+msgstr "`.version`：使用该版本，而不询问服务器；这时 `versions` 不起作用。"
 
 #: docs/c/options.md
 msgid "`.limits`: the largest response read, in bytes"
-msgstr ""
+msgstr "`.limits`：所读取的最大响应，以字节为单位"
 
 #: docs/c/options.md
 msgid "`.limits`: the deepest nesting read; at most 128, more is taken as 128 (the stack of the thread that reads)"
-msgstr ""
+msgstr "`.limits`：所读取的最深嵌套；最多为 128，更大的值按 128 处理（受读取它的线程的栈限制）"
 
 #: docs/c/options.md
 msgid "`TlsConfig::minimum_version`. The other is `KMIP_TLS_1_3`."
-msgstr ""
+msgstr "`TlsConfig::minimum_version`。另一个值为 `KMIP_TLS_1_3`。"
 
 #: docs/c/options.md
 msgid "The default is what KMIP says. What a known server needs is its profile, named by product and version; a field set here comes before the profile, and a field of `kmip_call` before both ([profiles.md](1)):"
-msgstr ""
+msgstr "默认值就是 KMIP 的规定。某台已知服务器的需要就是它的 profile，按产品和版本指明；在这里设置的字段优先于 profile，`kmip_call` 的字段优先于两者（[profiles.md](1)）："
 
 #: docs/c/options.md
 msgid "`profile_product` and `profile_version`"
@@ -4743,183 +4743,183 @@ msgstr "`profile_product` 和 `profile_version`"
 
 #: docs/c/options.md
 msgid "Null: no profile"
-msgstr ""
+msgstr "空指针：没有 profile"
 
 #: docs/c/options.md
 msgid "`.profile`: `\"Cosmian KMS\"` and `\"5.30.0\"`. A version the profile was not prepared for is `KMIP_STATUS_INVALID_ARGUMENT`, whose message names the known ones; `kmip_profile_check` says it before connecting."
-msgstr ""
+msgstr "`.profile`：`\"Cosmian KMS\"` 和 `\"5.30.0\"`。如果某个版本不是 profile 所针对的，则为 `KMIP_STATUS_INVALID_ARGUMENT`，其消息指明已知的版本；`kmip_profile_check` 可以在连接之前说明这一点。"
 
 #: docs/c/options.md
 msgid "`.enumeration_names`. The other is `KMIP_ENUMERATION_NAMES_HEXADECIMAL`."
-msgstr ""
+msgstr "`.enumeration_names`。另一个值为 `KMIP_ENUMERATION_NAMES_HEXADECIMAL`。"
 
 #: docs/c/options.md
 msgid "`.mask_names`. The other is `KMIP_MASK_NAMES_NUMBER`."
-msgstr ""
+msgstr "`.mask_names`。另一个值为 `KMIP_MASK_NAMES_NUMBER`。"
 
 #: docs/c/options.md
 msgid "`.tag_names`. The other is `KMIP_TAG_NAMES_HEXADECIMAL`."
-msgstr ""
+msgstr "`.tag_names`。另一个值为 `KMIP_TAG_NAMES_HEXADECIMAL`。"
 
 #: docs/c/options.md
 msgid "`.json_numbers`. The other is `KMIP_JSON_NUMBERS_HEXADECIMAL`."
-msgstr ""
+msgstr "`.json_numbers`。另一个值为 `KMIP_JSON_NUMBERS_HEXADECIMAL`。"
 
 #: docs/c/options.md
 msgid "`.json_date_times`. The other is `KMIP_JSON_DATE_TIMES_HEXADECIMAL`."
-msgstr ""
+msgstr "`.json_date_times`。另一个值为 `KMIP_JSON_DATE_TIMES_HEXADECIMAL`。"
 
 #: docs/c/options.md
 msgid "`.structure_types`. The other is `KMIP_STRUCTURE_TYPES_WRITTEN`."
-msgstr ""
+msgstr "`.structure_types`。另一个值为 `KMIP_STRUCTURE_TYPES_WRITTEN`。"
 
 #: docs/c/options.md
 msgid "`.xml_namespace`. The other is `KMIP_XML_NAMESPACE_WRITTEN`."
-msgstr ""
+msgstr "`.xml_namespace`。另一个值为 `KMIP_XML_NAMESPACE_WRITTEN`。"
 
 #: docs/c/options.md
 msgid "`.text_reading`. The other is `KMIP_TEXT_READING_STRICT`."
-msgstr ""
+msgstr "`.text_reading`。另一个值为 `KMIP_TEXT_READING_STRICT`。"
 
 #: docs/c/options.md
 msgid "`.unreadable_attributes`. With `KMIP_UNREADABLE_ATTRIBUTES_KEEP` they are in `unread_attributes` of the response. Also `kmip_client_set_unreadable_attributes`."
-msgstr ""
+msgstr "`.unreadable_attributes`。使用 `KMIP_UNREADABLE_ATTRIBUTES_KEEP` 时，它们在响应的 `unread_attributes` 中。也可以使用 `kmip_client_set_unreadable_attributes`。"
 
 #: docs/c/options.md
 msgid "`.negotiation`. The other is `KMIP_NEGOTIATION_ONLY_REFUSALS`. The connection's only."
-msgstr ""
+msgstr "`.negotiation`。另一个值为 `KMIP_NEGOTIATION_ONLY_REFUSALS`。只用于连接。"
 
 #: docs/c/options.md
 msgid "None, or the profile's product"
-msgstr ""
+msgstr "没有，或为 profile 的产品"
 
 #: docs/c/options.md
 msgid "`.vendor`: a list of `kmip_vendor` ([vendors](1)). Also `kmip_client_add_vendor`."
-msgstr ""
+msgstr "`.vendor`：`kmip_vendor` 的列表（[厂商](1)）。也可以使用 `kmip_client_add_vendor`。"
 
 #: docs/c/options.md
 msgid "`.extension_names`. The other is `KMIP_EXTENSION_NAMES_BY_NAME`."
-msgstr ""
+msgstr "`.extension_names`。另一个值为 `KMIP_EXTENSION_NAMES_BY_NAME`。"
 
 #: docs/c/options.md
 msgid "`.keep_unread_answer`: an `int64_t`, [below](1)."
-msgstr ""
+msgstr "`.keep_unread_answer`：`int64_t`，[见下文](1)。"
 
 #: docs/c/options.md
 msgid "`.identifier_check`: whether a response must be about the object its request named. The other is `KMIP_IDENTIFIER_CHECK_OFF`. No profile sets it; [below](1)."
-msgstr ""
+msgstr "`.identifier_check`：响应是否必须涉及其请求所指明的对象。另一个值为 `KMIP_IDENTIFIER_CHECK_OFF`。没有任何 profile 设置它；[见下文](1)。"
 
 #: docs/c/options.md
 msgid "0 in any of them leaves it unset: the profile decides, or the standard."
-msgstr ""
+msgstr "其中任何一个为 0 都表示没有设置：由 profile 或标准决定。"
 
 #: docs/c/options.md
 msgid "`keep_unread_answer` of `kmip_options`, `kmip_call` and `kmip_settings` keeps the start of an answer that arrived whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP) in the error, where `kmip_error_unread_answer` and `kmip_error_unread_answer_text` give it ([errors](1))."
-msgstr ""
+msgstr "`kmip_options`、`kmip_call` 和 `kmip_settings` 的 `keep_unread_answer` 会在错误中保留完整到达却无法读取的响应的开头（无效的 TTLV，不是 KMIP 的 JSON 或 XML），由 `kmip_error_unread_answer` 和 `kmip_error_unread_answer_text` 给出（[错误](1)）。"
 
 #: docs/c/options.md
 msgid "Leaves it unset: a call leaves it to the connection, and the connection keeps nothing. No profile sets it."
-msgstr ""
+msgstr "表示没有设置：调用交由连接决定，而连接不保留任何内容。没有任何 profile 设置它。"
 
 #: docs/c/options.md
 msgid "negative"
-msgstr ""
+msgstr "负数"
 
 #: docs/c/options.md
 msgid "Keeps nothing: for a call, or `kmip_client_set_settings`, to turn it off over the connection. `kmip_client_settings` reads it back as -1."
-msgstr ""
+msgstr "不保留任何内容：用于在调用中或用 `kmip_client_set_settings` 关闭连接上的该设置。`kmip_client_settings` 将其读回为 -1。"
 
 #: docs/c/options.md
 msgid "Keeps up to that many bytes; an answer longer is kept truncated, and says so. Never more than `KMIP_UNREAD_ANSWER_MAX` (1048576, 1 MiB): a larger number keeps that many."
-msgstr ""
+msgstr "最多保留这么多字节；更长的响应会截断保留，并说明这一点。绝不超过 `KMIP_UNREAD_ANSWER_MAX`（1048576，即 1 MiB）：更大的数字按它处理。"
 
 #: docs/c/options.md
 msgid "It is off by default because the answer can hold secrets (keys, passwords): turn it on to diagnose a server whose answers are not read, not in production. [configuration.md](1) says the same for every language."
-msgstr ""
+msgstr "它默认关闭，因为响应可能含有机密信息（密钥、密码）：请在诊断其响应无法读取的服务器时开启，不要在生产环境中开启。[configuration.md](1) 对每种语言的说明相同。"
 
 #: docs/c/options.md
 msgid "KMIP says the response to an operation on one object (Get, Activate, Revoke, Destroy, Encrypt, Decrypt, Sign, Get Attributes...) names that object: its *Unique Identifier* is the one of the request. With `identifier_check` at `KMIP_IDENTIFIER_CHECK_MATCH`, the default, a response that names another fails with `KMIP_STATUS_INVALID_RESPONSE`, whose message names both; the request was sent, and the server may have done it to either object. A request of a batch that names its object by the *ID Placeholder* or by the index of an earlier request must be answered about an object an earlier request of the batch was answered with. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. Nothing changes in what is sent."
-msgstr ""
+msgstr "KMIP 规定，对单个对象进行操作（Get、Activate、Revoke、Destroy、Encrypt、Decrypt、Sign、Get Attributes……）的响应要指明该对象：其 *Unique Identifier* 就是请求中的那个。当 `identifier_check` 为默认的 `KMIP_IDENTIFIER_CHECK_MATCH` 时，指明另一个对象的响应以 `KMIP_STATUS_INVALID_RESPONSE` 失败，其消息指明两者；请求已经发送，服务器可能对其中任何一个对象执行了操作。批处理中用 *ID Placeholder* 或先前请求的索引来指明对象的请求，其响应所涉及的对象，必须是批处理中先前某个请求的响应所给出的对象。没有标识符而继续多段操作的请求（带有 *Correlation Value*）不作比较：它的密钥就是所继续的操作的密钥。所发送的内容没有任何改变。"
 
 #: docs/c/options.md
 msgid "It also asks, in a batch of KMIP 2.0 or 2.1, that each answer returns the *Unique Batch Item ID* of its request, as KMIP requires: the batch fails with `KMIP_STATUS_INVALID_RESPONSE` if one that is not a failure does not."
-msgstr ""
+msgstr "在 KMIP 2.0 或 2.1 的批处理中，它还要求每个响应都返回其请求的 *Unique Batch Item ID*，如 KMIP 所要求的那样：如果某个不是失败的响应没有返回，批处理以 `KMIP_STATUS_INVALID_RESPONSE` 失败。"
 
 #: docs/c/options.md
 msgid "`KMIP_IDENTIFIER_CHECK_OFF` stops the comparison, for a server known to write identifiers in a form of its own, and takes the answers of a batch in the order of the requests, unless the batch let the server choose it ([batches](1)): in `kmip_options` for the connection, in `kmip_call` or a batch's call for one request or batch, or later with `kmip_settings`. The call comes first. [Decision 0029](2) says why."
-msgstr ""
+msgstr "`KMIP_IDENTIFIER_CHECK_OFF` 会停止该比较，用于已知以自有形式书写标识符的服务器，并按请求的顺序对应批处理的各响应，除非批处理允许由服务器选择顺序（[批处理](1)）：在 `kmip_options` 中用于连接，在 `kmip_call` 或批处理的调用中用于单个请求或批处理，或之后使用 `kmip_settings`。调用优先。原因见[决策 0029](2)。"
 
 #: docs/c/options.md
 msgid "Later, on a connected client: `kmip_settings`"
-msgstr ""
+msgstr "之后，在已连接的客户端上：`kmip_settings`"
 
 #: docs/c/options.md
 msgid "The same settings as one structure, for a client already connected and to read back what one uses. Its fields are those of the table above of the same names, with the same constants; 0 leaves a field unset. The agreement on the version (`negotiation`) is not in it: it is made once, when the connection opens."
-msgstr ""
+msgstr "以一个结构给出同样的设置，用于已连接的客户端，以及读回客户端所使用的设置。它的字段就是上表中同名的那些，常量也相同；0 表示没有设置某个字段。其中没有版本协商（`negotiation`）：它只在打开连接时进行一次。"
 
 #: docs/c/options.md
 msgid "What the structure says, over what the client had; a field that is 0 stays as it was. A `kmip_call` still comes first. For the requests that start after it, and the connections the client opens again ([connecting](1) says who may call it, and what a pool does)."
-msgstr ""
+msgstr "该结构所指定的内容，覆盖客户端原有的；为 0 的字段保持原样。`kmip_call` 仍然优先。用于在其之后开始的请求，以及客户端重新打开的连接（[连接](1)说明了谁可以调用它，以及连接池如何处理）。"
 
 #: docs/c/options.md
 msgid "Fills the structure with what the client uses: what it was told, and its profile's where it was told nothing; 0 where neither says anything, which is the standard."
-msgstr ""
+msgstr "用客户端所使用的内容填写该结构：向它指定的内容，以及没有指定时其 profile 的内容；两者都没有指定时为 0，即标准。"
 
 #: docs/c/options.md
 msgid "The same for an asynchronous pool ([changing the pool](1))."
-msgstr ""
+msgstr "对异步连接池做同样的事（[更改连接池](1)）。"
 
 #: docs/c/options.md
 msgid "Fills it with what a profile sets (below)."
-msgstr ""
+msgstr "用 profile 所设置的内容填写它（见下文）。"
 
 #: docs/c/options.md
 msgid "A structure the library fills starts from `KMIP_SETTINGS_INIT` too: its `size` says how much room there is, so that a program built with an older header gets the fields it knows."
-msgstr ""
+msgstr "由库填写的结构同样从 `KMIP_SETTINGS_INIT` 开始：其 `size` 说明有多少空间，这样用较旧头文件构建的程序会得到它所认识的字段。"
 
 #: docs/c/options.md
 msgid "The profiles the library has: `kmip_profile`"
-msgstr ""
+msgstr "库所具有的 profile：`kmip_profile`"
 
 #: docs/c/options.md
 msgid "A `kmip_profile` is one product at one version: built into the library, or loaded from a file ([below](1)). A pointer to one lives as long as the program, from any thread, and is never freed."
-msgstr ""
+msgstr "`kmip_profile` 是某个产品的某个版本：内置在库中，或从文件加载（[见下文](1)）。指向它的指针与程序存在的时间相同，在任何线程中都有效，并且绝不释放。"
 
 #: docs/c/options.md
 msgid "Every profile, one per product and version: those built in, then those loaded, in the order they were loaded."
-msgstr ""
+msgstr "每个 profile，每个产品的每个版本一个：先是内置的，然后是已加载的，按加载的顺序。"
 
 #: docs/c/options.md
 msgid "The profile of a product (`\"Cosmian KMS\"`, in any case, or `\"cosmian_kms\"`) at a version, or an error that names those the library knows. `kmip_profile_check` says the same without the profile."
-msgstr ""
+msgstr "某个产品（`\"Cosmian KMS\"`，不区分大小写，或 `\"cosmian_kms\"`）的某个版本的 profile，或指明库所知道的那些 profile 的错误。`kmip_profile_check` 说明同样的内容，但不给出 profile。"
 
 #: docs/c/options.md
 msgid "`\"Cosmian KMS\"`, `\"5.30.0\"`: what `profile_product` and `profile_version` take."
-msgstr ""
+msgstr "`\"Cosmian KMS\"`、`\"5.30.0\"`：即 `profile_product` 和 `profile_version` 所接受的内容。"
 
 #: docs/c/options.md
 msgid "The product in lower case with `_` between its words, which `kmip_profile_find` also takes, and the name of its function in Rust if it is built in: `\"cosmian_kms\"`."
-msgstr ""
+msgstr "产品的小写形式，单词之间用 `_`，`kmip_profile_find` 也接受它；如果是内置的，它还是 Rust 中其函数的名称：`\"cosmian_kms\"`。"
 
 #: docs/c/options.md
 msgid "Whether it is built in (false: loaded), and where what it sets was measured (the `source` of its file)."
-msgstr ""
+msgstr "它是否为内置的（false：已加载的），以及它所设置的内容是在哪里实测的（其文件的 `source`）。"
 
 #: docs/c/options.md
 msgid "How the server says it is the product, in its answer to *Query*: fills a `kmip_profile_identity` (from `KMIP_PROFILE_IDENTITY_INIT`) with its `vendor_identification`, `server_name`, `product_name` (null when the profile does not compare it) and `version_from` (`KMIP_VERSION_FROM_SERVER_VERSION`). False if the profile does not say."
-msgstr ""
+msgstr "服务器在对 *Query* 的响应中如何说明自己是该产品：用 `vendor_identification`、`server_name`、`product_name`（profile 不比较它时为空指针）和 `version_from`（`KMIP_VERSION_FROM_SERVER_VERSION`）填写 `kmip_profile_identity`（从 `KMIP_PROFILE_IDENTITY_INIT` 开始）。如果 profile 没有说明，则为 false。"
 
 #: docs/c/options.md
 msgid "The product whose extensions a connection with the profile is told (what `kmip_vendor.product` takes), or null."
-msgstr ""
+msgstr "向使用该 profile 的连接告知其扩展的产品（即 `kmip_vendor.product` 所接受的内容），或空指针。"
 
 #: docs/c/options.md
 msgid "What it sets, as a `kmip_settings`, and its `KMIP_NEGOTIATION_*` (0 if it says nothing)."
-msgstr ""
+msgstr "它所设置的内容，以 `kmip_settings` 给出，以及它的 `KMIP_NEGOTIATION_*`（没有指定时为 0）。"
 
 #: docs/c/options.md
 msgid "Each setting it sets, with why: a `kmip_profile_entry`."
-msgstr ""
+msgstr "它所设置的每个设置以及原因：`kmip_profile_entry`。"
 
 #: docs/c/options.md
 msgid "Field of `kmip_profile_entry`"
@@ -4927,163 +4927,163 @@ msgstr "`kmip_profile_entry` 的字段"
 
 #: docs/c/options.md
 msgid "`sizeof(kmip_profile_entry)` of the library that made it, set by the library: a field added in a later release is there only if `size` reaches it."
-msgstr ""
+msgstr "创建它的库的 `sizeof(kmip_profile_entry)`，由库设置：以后的发布版本所增加的字段，只有当 `size` 包括它时才存在。"
 
 #: docs/c/options.md
 msgid "The setting, as the fields above name it: `\"mask_names\"`, `\"negotiation\"`."
-msgstr ""
+msgstr "该设置，使用上述字段的名称：`\"mask_names\"`、`\"negotiation\"`。"
 
 #: docs/c/options.md
 msgid "The value: its constant (`KMIP_MASK_NAMES_NUMBER`), and its name as [profiles.md](1) writes it (`\"Number\"`)."
-msgstr ""
+msgstr "该值：它的常量（`KMIP_MASK_NAMES_NUMBER`），以及它在 [profiles.md](1) 中的名称（`\"Number\"`）。"
 
 #: docs/c/options.md
 msgid "The versions of the product that need it; `until` is null if the later ones the profile knows need it too."
-msgstr ""
+msgstr "产品的哪些版本需要它；如果 profile 所知道的之后的版本也需要它，则 `until` 为空指针。"
 
 #: docs/c/options.md
 msgid "The note of the setting: when the server was seen doing it, what the setting changes, what the server does, what KMIP says, and the test ([interop.md](1))."
-msgstr ""
+msgstr "该设置的说明：何时观察到服务器这样做，该设置更改什么，服务器做什么，KMIP 的规定，以及测试（[interop.md](1)）。"
 
 #: docs/c/options.md
 msgid "The entry, and every text in it, lives as long as the program too; a later release may add fields at the end of the structure."
-msgstr ""
+msgstr "该条目以及其中的每个文本同样与程序存在的时间相同；以后的发布版本可能会在该结构末尾增加字段。"
 
 #: docs/c/options.md
 msgid "Loading a profile, and detecting the server's"
-msgstr ""
+msgstr "加载 profile，以及检测服务器的 profile"
 
 #: docs/c/options.md
 msgid "A program can load the profile of a server the library has none for, written in [the format of a profile](1), and ask the server which profile it needs ([profiles](2)). Nothing is applied by itself: a profile is used by naming it in `profile_product` and `profile_version`."
-msgstr ""
+msgstr "对于库没有相应 profile 的服务器，程序可以加载采用 [profile 格式](1)编写的 profile，并询问服务器需要哪个 profile（[profile](2)）。不会自行应用任何内容：通过在 `profile_product` 和 `profile_version` 中指明 profile 来使用它。"
 
 #: docs/c/options.md
 msgid "Loads the profile in the file for the rest of the program; with a `version`, `profile` receives it at that version (with null, it is only loaded). From then on `kmip_profile_find`, `profile_product`, the detection and the hints know it. The same profile loaded again is the first one. A `version` with `profile` null, or not UTF-8, is `KMIP_STATUS_INVALID_ARGUMENT` before anything is loaded."
-msgstr ""
+msgstr "为程序的其余部分加载文件中的 profile；给出 `version` 时，`profile` 得到该版本的 profile（为空指针时只进行加载）。从那时起，`kmip_profile_find`、`profile_product`、检测和提示都认识它。再次加载同一个 profile 得到的是第一个。如果给出 `version` 而 `profile` 为空指针，或它不是 UTF-8，则在加载任何内容之前为 `KMIP_STATUS_INVALID_ARGUMENT`。"
 
 #: docs/c/options.md
 msgid "The same, from the text of a file."
-msgstr ""
+msgstr "同上，根据文件的文本。"
 
 #: docs/c/options.md
 msgid "Asks the server what it is (*Query Server Information*) and which profile there is for it: a `kmip_detected`, freed with `kmip_detected_free`."
-msgstr ""
+msgstr "询问服务器它是什么（*Query Server Information*）以及有哪个适用于它的 profile：得到 `kmip_detected`，用 `kmip_detected_free` 释放。"
 
 #: docs/c/options.md
 msgid "The same from an answer of `kmip_query` the program has."
-msgstr ""
+msgstr "同上，根据程序已有的 `kmip_query` 响应。"
 
 #: docs/c/options.md
 msgid "`kmip_profile_detect` through an asynchronous pool, without waiting: the completion's `response` is the `const kmip_detected *`, lent for the call ([pools](1))."
-msgstr ""
+msgstr "通过异步连接池不等待地执行 `kmip_profile_detect`：完成函数的 `response` 是 `const kmip_detected *`，在该次调用期间借出（[连接池](1)）。"
 
 #: docs/c/options.md
 msgid "A file is refused with `KMIP_STATUS_INVALID_ARGUMENT`, and a message that names the file and, for what is wrong in its text, the line, the column and the key: if it cannot be read, if it is not in the format, if it sets what a profile never sets (TLS, credentials, the server's address, `identifier_check`, `keep_unread_answer`), if it says something else than a profile the library has of the same product and version, or after the 256th file. With a `version` the file does not have, the call fails with the same status, and the profile stays loaded at the versions it has. Loading is safe from any thread."
-msgstr ""
+msgstr "在以下情况下，文件以 `KMIP_STATUS_INVALID_ARGUMENT` 遭到拒绝，消息指明文件，对于文本中的错误还指明行、列和键：文件无法读取；不符合格式；设置了 profile 绝不设置的内容（TLS、凭据、服务器的地址、`identifier_check`、`keep_unread_answer`）；与库所具有的同一产品和版本的 profile 内容不同；或在第 256 个文件之后。如果给出文件中没有的 `version`，调用以同样的状态失败，而 profile 仍以它所具有的版本保持加载。从任何线程加载都是安全的。"
 
 #: docs/c/options.md
 msgid "Function of `kmip_detected`"
-msgstr ""
+msgstr "`kmip_detected` 的函数"
 
 #: docs/c/options.md
 msgid "What the server said, or null: its *Vendor Identification* and the fields of its *Server Information*."
-msgstr ""
+msgstr "服务器所说的内容，或空指针：它的 *Vendor Identification* 以及其 *Server Information* 的各字段。"
 
 #: docs/c/options.md
 msgid "Its version, when its *Server Version* is `major.minor.patch`."
-msgstr ""
+msgstr "它的版本，当其 *Server Version* 为 `major.minor.patch` 时。"
 
 #: docs/c/options.md
 msgid "The product, as a profile names it, when a profile identifies the server; null when none does."
-msgstr ""
+msgstr "产品，采用 profile 中的名称，当某个 profile 识别出服务器时；没有识别出时为空指针。"
 
 #: docs/c/options.md
 msgid "The profiles prepared for that product at that version, loaded ones first: the first is the one to use."
-msgstr ""
+msgstr "为该产品的该版本准备的 profile，已加载的在前：应使用第一个。"
 
 #: docs/c/options.md
 msgid "When there is none for that version, the profile of the nearest older one: not a profile for this server, only what the program may decide to try."
-msgstr ""
+msgstr "没有针对该版本的 profile 时，最接近的更旧版本的 profile：它不是针对这台服务器的 profile，只是程序可以决定试用的内容。"
 
 #: docs/c/options.md
 msgid "The texts live as long as the `kmip_detected`; the profiles, as long as the program."
-msgstr ""
+msgstr "各文本与 `kmip_detected` 存在的时间相同；各 profile 与程序存在的时间相同。"
 
 #: docs/c/options.md
 msgid "Null: nothing"
-msgstr ""
+msgstr "空指针：没有"
 
 #: docs/c/options.md
 msgid "`.trace`: a `kmip_trace_function` ([diagnostics](1)). Also `kmip_client_set_trace` and `kmip_async_pool_set_trace`."
-msgstr ""
+msgstr "`.trace`：`kmip_trace_function`（[诊断](1)）。也可以使用 `kmip_client_set_trace` 和 `kmip_async_pool_set_trace`。"
 
 #: docs/c/options.md
 msgid "What that function is given as its first argument. It must stay valid as long as the client or the pool."
-msgstr ""
+msgstr "作为第一个参数传给该函数的内容。它必须在客户端或连接池存在期间一直有效。"
 
 #: docs/c/options.md
 msgid "A `kmip_request_hook` asked about every request before it leaves: send it, refuse it (`KMIP_STATUS_REFUSED`) or send it with fields added ([checking requests](1)). Also `kmip_client_set_request_hook` and `kmip_async_pool_set_request_hook`."
-msgstr ""
+msgstr "在每个请求离开之前询问的 `kmip_request_hook`：发送它，拒绝它（`KMIP_STATUS_REFUSED`），或加上字段后发送（[检查请求](1)）。也可以使用 `kmip_client_set_request_hook` 和 `kmip_async_pool_set_request_hook`。"
 
 #: docs/c/options.md
 msgid "The start of an answer that cannot be read, kept in the error for `kmip_error_unread_answer` ([above](1)). Never in a trace."
-msgstr ""
+msgstr "无法读取的响应的开头，保留在错误中供 `kmip_error_unread_answer` 使用（[见上文](1)）。绝不出现在跟踪中。"
 
 #: docs/c/options.md
 msgid "A product: `kmip_vendor`"
-msgstr ""
+msgstr "产品：`kmip_vendor`"
 
 #: docs/c/options.md
 msgid "`KMIP_VENDOR_INIT` sets it"
-msgstr ""
+msgstr "由 `KMIP_VENDOR_INIT` 设置"
 
 #: docs/c/options.md
 msgid "`sizeof(kmip_vendor)`. In a list, every element has it, the same: the library steps through the array by it."
-msgstr ""
+msgstr "`sizeof(kmip_vendor)`。在列表中，每个元素都有它，并且都相同：库据此在数组中移动。"
 
 #: docs/c/options.md
 msgid "The product, by full name or first word."
-msgstr ""
+msgstr "产品，用全名或第一个单词。"
 
 #: docs/c/options.md
 msgid "`false`: any version"
-msgstr ""
+msgstr "`false`：任意版本"
 
 #: docs/c/options.md
 msgid "The version of the product."
-msgstr ""
+msgstr "产品的版本。"
 
 #: docs/c/options.md
 msgid "One request: `kmip_call`"
-msgstr ""
+msgstr "单个请求：`kmip_call`"
 
 #: docs/c/options.md
 msgid "Given to `kmip_send_with` and the functions like it; null is the same as `KMIP_CALL_INIT` ([more than the fields of a request](1))."
-msgstr ""
+msgstr "交给 `kmip_send_with` 以及类似的函数；空指针与 `KMIP_CALL_INIT` 相同（[请求字段之外的内容](1)）。"
 
 #: docs/c/options.md
 msgid "0: nothing is said"
-msgstr ""
+msgstr "0：没有指定"
 
 #: docs/c/options.md
 msgid "The *Asynchronous Indicator*: a `KMIP_ASYNCHRONOUS_INDICATOR_*` ([batches](1))."
-msgstr ""
+msgstr "*Asynchronous Indicator*：一个 `KMIP_ASYNCHRONOUS_INDICATOR_*`（[批处理](1)）。"
 
 #: docs/c/options.md
 msgid "Fields of a vendor after those of the request ([vendors](1))."
-msgstr ""
+msgstr "在请求的字段之后的厂商字段（[厂商](1)）。"
 
 #: docs/c/options.md
 msgid "Enumeration values sent as given, unchecked ([vendors](1))."
-msgstr ""
+msgstr "枚举值按所给的内容发送，不作检查（[厂商](1)）。"
 
 #: docs/c/options.md
 msgid "The settings of `kmip_options` of the same names, with the same constants, for this request only: they come before the connection's and its profile's."
-msgstr ""
+msgstr "`kmip_options` 的同名设置，常量相同，只用于该请求：它们优先于连接及其 profile 的设置。"
 
 #: docs/c/options.md
 msgid "The longest the exchange of this request may take, in milliseconds, instead of `kmip_options.exchange_timeout_ms`; negative: no limit. When it passes, the call fails with `KMIP_STATUS_TIMEOUT` and the connection is closed; the server may still do what was asked. A transport of the program's own (`kmip_client_over`) limits it only with `limit_next_exchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "该请求的交互最多可以用多长时间，以毫秒为单位，代替 `kmip_options.exchange_timeout_ms`；负数：没有限制。超过之后，调用以 `KMIP_STATUS_TIMEOUT` 失败，并关闭连接；服务器仍可能完成所要求的内容。程序自己的传输（`kmip_client_over`）只有在具有 `limit_next_exchange` 时才能限制它：没有时，调用会在发送任何内容之前失败。"
 
 #: docs/c/options.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `kmip_batch_set_message_extensions` gives them to one request. From 1.5.0 on."
@@ -5091,11 +5091,11 @@ msgstr "厂商允许客户端在载荷之外为请求附加的内容（[vendors.
 
 #: docs/c/options.md
 msgid "A batch has its settings as functions: `kmip_batch_set_error_continuation`, `kmip_batch_set_asynchronous`, and `kmip_batch_set_call`, which takes the `asynchronous` and the settings of a `kmip_call` (and its `exchange_timeout_ms` and `client_correlation_value`) for the message of the batch, and its `values_as_given`, from 1.5.0 on, for the requests added after. Its `extensions` must be empty: they belong to each request, and `kmip_batch_set_extensions` gives them to one ([batches](1))."
-msgstr ""
+msgstr "批处理以函数形式具有自己的设置：`kmip_batch_set_error_continuation`、`kmip_batch_set_asynchronous` 和 `kmip_batch_set_call`；后者为批处理的消息接受 `kmip_call` 的 `asynchronous` 和各设置（以及它的 `exchange_timeout_ms` 和 `client_correlation_value`），自 1.5.0 起还为之后加入的请求接受它的 `values_as_given`。它的 `extensions` 必须为空：它们属于各个请求，由 `kmip_batch_set_extensions` 交给某个请求（[批处理](1)）。"
 
 #: docs/c/options.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`header_fields` of `kmip_options`), for a call (`header_fields` of `kmip_call`) or for a batch (the `kmip_call` of `kmip_batch_set_call`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "库在 *Request Header* 中写入由它自己掌握的内容：版本、凭据、请求的数量。以下字段只有程序才能指定，可以针对连接（`kmip_options` 的 `header_fields`）、调用（`kmip_call` 的 `header_fields`）或批处理（`kmip_batch_set_call` 的 `kmip_call`）；逐个字段以指定它的最近一级为准。自 1.4.0 起。"
 
 #: docs/c/options.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`KMIP_RESULT_REASON_RESPONSE_TOO_LARGE`). It is never taken from `max_message_size`, which is what the library reads. 0 is not given."
