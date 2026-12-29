@@ -2763,7 +2763,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "`InsecureSkipVerification: true` makes the error go away by not checking who the server is. It is for a test with throwaway certificates."
-msgstr ""
+msgstr "`InsecureSkipVerification: true` lässt den Fehler verschwinden, indem nicht geprüft wird, wer der Server ist. Es ist für einen Test mit Wegwerfzertifikaten da."
 
 #: docs/go/troubleshooting.md
 msgid "A server may send a TLS alert instead, which the message has by its name in OpenSSL: `tlsv13 alert certificate required`, `alert unknown ca`, `alert bad certificate`, `alert certificate expired` ([as the Rust guide shows](1)). The server asks every client for a certificate, and this one sent none or one it does not trust. A KMIP server knows the user by that certificate: `CertificateFile` and `KeyFile` ([mutual TLS](2))."
@@ -2927,7 +2927,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "`Close` of a client does not return"
-msgstr ""
+msgstr "`Close` eines Clients kehrt nicht zurück"
 
 #: docs/go/troubleshooting.md
 msgid "It waits for the call another goroutine is making with it."
@@ -2935,7 +2935,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "Bound that call with `Options.ExchangeTimeout` and `Options.Timeout`. A listener's `Close` does not wait for a server: it interrupts the `Accept` in a few milliseconds ([stopping](1))."
-msgstr ""
+msgstr "Begrenzen Sie diesen Aufruf mit `Options.ExchangeTimeout` und `Options.Timeout`. `Close` eines Listeners wartet nicht auf einen Server: Es unterbricht das `Accept` in wenigen Millisekunden ([beenden](1))."
 
 #: docs/go/troubleshooting.md
 msgid "Thousands of OS threads, `runtime: program exceeds 10000-thread limit`"
@@ -2951,11 +2951,11 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "`client.Serve(...)` returns with the kind `TIMEOUT`"
-msgstr ""
+msgstr "`client.Serve(...)` kehrt mit der Art `TIMEOUT` zurück"
 
 #: docs/go/troubleshooting.md
 msgid "`Timeout: -1` on that client ([answering the server](1))."
-msgstr ""
+msgstr "`Timeout: -1` an diesem Client ([dem Server antworten](1))."
 
 #: docs/go/troubleshooting.md
 msgid "A goroutine dump (`SIGQUIT`, or `runtime/pprof`'s `goroutine` profile with `debug=2`) shows a goroutine waiting in C as `[syscall]`, with a `_Cfunc_kmip_...` function of the package on its stack."
