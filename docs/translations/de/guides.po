@@ -15995,7 +15995,7 @@ msgstr "ein Geheimnis (Schlüsselmaterial, ein Passwort, Klartext), das in einem
 
 #: SECURITY.md
 msgid "a TLS connection accepted that should have been refused: a certificate or a host name not verified, a protocol older than TLS 1.2;"
-msgstr "eine akzeptierte TLS-Verbindung, die hätte abgelehnt werden müssen: ein nicht geprüftes Zertifikat oder ein nicht geprüfter Hostname, ein älteres Protokoll als TLS 1.2;"
+msgstr "eine akzeptierte TLS-Verbindung, die hätte abgelehnt werden sollen: ein nicht geprüftes Zertifikat oder ein nicht geprüfter Hostname, ein älteres Protokoll als TLS 1.2;"
 
 #: SECURITY.md
 msgid "a request sent twice that the library says it does not repeat;"
