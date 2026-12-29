@@ -887,47 +887,47 @@ msgstr "对于常见的 KMIP 对象，请使用 `kmipkit::Structures` 的辅助�
 
 #: docs/cpp/requests.md
 msgid "Three more read an item: `object_type_of(object)` says which type of object it is, and `link_type_of(link)` and `linked_object_of(link)`, the type of a *Link* and the object it names. Each is empty if the item does not say."
-msgstr ""
+msgstr "还有三个函数读取条目：`object_type_of(object)` 说明它是哪种类型的对象，`link_type_of(link)` 和 `linked_object_of(link)` 分别说明 *Link* 的类型及其所指明的对象。如果条目没有说明，则各为空。"
 
 #: docs/cpp/requests.md
 msgid "The identifiers of KMIP 3.0 have types of their own (`Item::identifier`, `Item::reference`, `Item::name_reference`); `as_text()` reads them as it reads a Text String. Two items are equal (`==`) if their tag, type and value are."
-msgstr ""
+msgstr "KMIP 3.0 的标识符有自己的类型（`Item::identifier`、`Item::reference`、`Item::name_reference`）；`as_text()` 像读取 Text String 一样读取它们。如果两个条目的标签、类型和值都相等，则两者相等（`==`）。"
 
 #: docs/cpp/requests.md
 msgid "`child(tag)` looks directly inside a structure and `find(tag)` at any depth; `children_with(tag)` gives every direct child with that tag, and `count()` how many items a structure has. `find`, `at(index)` and `children()` of an item that is not `const` give the items inside to change in place, and `add(child)` puts one more at the end."
-msgstr ""
+msgstr "`child(tag)` 直接在结构内部查找，`find(tag)` 在任意深度查找；`children_with(tag)` 给出带有该标签的每个直接子条目，`count()` 说明结构有多少个条目。对于不是 `const` 的条目，`find`、`at(index)` 和 `children()` 给出可以就地更改的内部条目，`add(child)` 则在末尾再加入一个。"
 
 #: docs/cpp/requests.md
 msgid "The value is read with the function of its type: `as_integer`, `as_long_integer`, `as_enumeration`, `as_mask`, `as_boolean`, `as_text`, `as_bytes`, `as_date_time`, `as_interval` and `as_protocol_version`. Each is empty if the item is of another type; `type()` says which it is, an `ItemType`. Besides the constructors of the examples there are `Item::mask`, `Item::boolean`, `Item::long_integer`, `Item::big_integer`, `Item::bytes`, `Item::date_time`, `Item::date_time_extended` (in microseconds) and `Item::interval`."
-msgstr ""
+msgstr "值用其类型的函数读取：`as_integer`、`as_long_integer`、`as_enumeration`、`as_mask`、`as_boolean`、`as_text`、`as_bytes`、`as_date_time`、`as_interval` 和 `as_protocol_version`。如果条目为其他类型，则各为空；`type()` 说明是哪种类型，为 `ItemType`。除各示例中的构造函数之外，还有 `Item::mask`、`Item::boolean`、`Item::long_integer`、`Item::big_integer`、`Item::bytes`、`Item::date_time`、`Item::date_time_extended`（以微秒为单位）和 `Item::interval`。"
 
 #: docs/cpp/requests.md
 msgid "An item can be written and read outside a connection, in any of the three encodings, and shown as text:"
-msgstr ""
+msgstr "可以在连接之外以三种编码中的任何一种书写和读取条目，并以文本形式显示："
 
 #: docs/cpp/requests.md
 msgid "`Item::decode` reads TTLV of any size, and JSON or XML up to 16 MiB. Both take a [`Naming`](1) for the forms of JSON and XML that are not the standard's."
-msgstr ""
+msgstr "`Item::decode` 读取任意大小的 TTLV，以及最大 16 MiB 的 JSON 或 XML。两者都接受 [`Naming`](1)，用于 JSON 和 XML 中不属于标准的形式。"
 
 #: docs/cpp/requests.md
 msgid "For bytes the program does not trust, `Item::decode_with(encoding, bytes, max_message_size, max_depth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one throws `LibraryError` of kind `InvalidArgument`. And `item.describe(naming)` writes what is of the products in `naming.vendors` by its name instead of its number. Both from 1.4.0 on."
-msgstr ""
+msgstr "对于程序不信任的字节，`Item::decode_with(encoding, bytes, max_message_size, max_depth)` 在限制之内读取：三种编码的最大字节数，以及最深的嵌套（最多为 128）；0 表示各自的默认值，即 16 MiB 和 64 级。超出其中之一的内容会抛出类别为 `InvalidArgument` 的 `LibraryError`。`item.describe(naming)` 对属于 `naming.vendors` 中各产品的内容使用名称而不是编号。两者都自 1.4.0 起提供。"
 
 #: docs/cpp/requests.md
 msgid "An item that cannot be written throws `InvalidArgumentError`, and nothing is sent: an empty `Item` inside another, a tag that is not one, or a text that is not UTF-8. The text of an item can have a zero character, from 1.4.0 on, so an item that was read is written again as it was, but in XML, which has no such character. A text field of a request or a structure still refuses one. In such a field of a response it is given as U+FFFD; an `Item` has the text whole."
-msgstr ""
+msgstr "无法书写的条目会抛出 `InvalidArgumentError`，不发送任何内容：位于另一个条目内部的空 `Item`、不是标签的标签，或不是 UTF-8 的文本。自 1.4.0 起，条目的文本可以含有零字符，因此读取的条目会按原样再次书写，但 XML 除外，因为它没有这样的字符。请求或结构的文本字段仍会拒绝它。在响应的这种字段中，它以 U+FFFD 给出；`Item` 含有完整的文本。"
 
 #: docs/cpp/requests.md
 msgid "`kmipkit::types` has a structure for each one of KMIP the Rust API has as a type, with the same fields: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` and the rest. `to_item()` makes the item that a request, a list of attributes or another item takes, and `from_item(item)` reads the one of a response. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "对于 Rust API 中以类型形式具有的每个 KMIP 结构，`kmipkit::types` 都有一个具有同样字段的结构：`UsageLimits`、`KeyWrappingSpecification`、`Digest`、`SplitKey`、`OpaqueObject`、`KeyBlock` 等。`to_item()` 创建请求、属性列表或另一个条目所接受的条目，`from_item(item)` 读取响应中的条目。位于另一个结构内部的结构按原样给出，中间不需要条目："
 
 #: docs/cpp/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the structure has no place for, a required one that is absent or one repeated where it cannot be is an `InvalidArgumentError` that names it, and the item can still be read by tag."
-msgstr ""
+msgstr "**任何内容都不会悄悄丢失。** 库所不认识的枚举值就是其编号。如果某个字段在结构中没有相应的位置，或缺少必需的字段，或某个字段在不能重复的地方重复，则为指明它的 `InvalidArgumentError`，仍可以按标签读取条目。"
 
 #: docs/cpp/requests.md
 msgid "**Two of them have a `tag`**, because their item may have one of two. `KeyInformation` is an *Encryption Key Information* or, with `Tag::MACSignatureKeyInformation`, a *MAC/Signature Key Information*; `RngParameters` is *RNG Parameters* or, with `Tag::RandomNumberGenerator`, a *Random Number Generator*. Absent is the first. Reading an item fills it, so what is read is written with the same tag; inside another structure the field decides it."
-msgstr ""
+msgstr "**其中有两个带有 `tag`**，因为它们的条目可以使用两个标签之一。`KeyInformation` 是 *Encryption Key Information*，使用 `Tag::MACSignatureKeyInformation` 时则为 *MAC/Signature Key Information*；`RngParameters` 是 *RNG Parameters*，使用 `Tag::RandomNumberGenerator` 时则为 *Random Number Generator*。没有给出时为第一个。读取条目时会填写它，因此所读取的内容会以同样的标签书写；在另一个结构内部时，由字段决定它。"
 
 #: docs/cpp/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `ClientOptions::credentials` or `client.add_credential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
@@ -935,31 +935,31 @@ msgstr "**用于请求头部的凭据**为 `CredentialDevice`、`CredentialAttes
 
 #: docs/cpp/requests.md
 msgid "**Keys and passwords are a `Secret`**, erased when it is destroyed; `wipe()` erases those of a structure before ([secrets](1))."
-msgstr ""
+msgstr "**密钥和密码为 `Secret`**，在其析构时擦除；`wipe()` 会提前擦除结构中的这些内容（[机密信息](1)）。"
 
 #: docs/cpp/requests.md
 msgid "The key inside an object"
-msgstr ""
+msgstr "对象内部的密钥"
 
 #: docs/cpp/requests.md
 msgid "`client.key_bytes(object)` gives the key or secret of an object that *Get* returned, as a `Secret`, and `Structures::key_bytes(object, version)` does it without a client. It throws `InvalidArgumentError`, saying why, if the object has no key in bytes (a wrapped key, a certificate)."
-msgstr ""
+msgstr "`client.key_bytes(object)` 以 `Secret` 形式给出 *Get* 所返回对象的密钥或机密，`Structures::key_bytes(object, version)` 不需要客户端就能做同样的事。如果对象没有字节形式的密钥（已包装的密钥、证书），它会抛出说明原因的 `InvalidArgumentError`。"
 
 #: docs/cpp/requests.md
 msgid "The names of the specification"
-msgstr ""
+msgstr "规范中的名称"
 
 #: docs/cpp/requests.md
 msgid "`tag_name`, `value_name`, `mask_describe`, `version_name` and `link_tag` (`kmipkit/version.hpp`) say how the specification calls a number, `tag_in_version(tag, version)` whether a version of KMIP has a tag, and `library_version()` and `abi_version()` which `kmipkit_c` is running, and `openssl_version()` (from 1.1.0 on) which OpenSSL it runs with, and `fips_state()` (from 1.5.0 on) whether [its FIPS module is in use](1)."
-msgstr ""
+msgstr "`tag_name`、`value_name`、`mask_describe`、`version_name` 和 `link_tag`（`kmipkit/version.hpp`）说明规范如何称呼某个数字；`tag_in_version(tag, version)` 说明某个 KMIP 版本是否具有某个标签；`library_version()` 和 `abi_version()` 说明正在运行哪个 `kmipkit_c`；`openssl_version()`（自 1.1.0 起）说明它运行时使用哪个 OpenSSL；`fips_state()`（自 1.5.0 起）说明[它的 FIPS 模块是否在使用中](1)。"
 
 #: docs/cpp/requests.md
 msgid "More than the fields: a call"
-msgstr ""
+msgstr "字段之外的内容：调用"
 
 #: docs/cpp/requests.md
 msgid "To attach per-call overrides (asynchronous indicator, custom vendor extension items, server-compatibility settings, or an exchange timeout), pass `kmipkit::CallOptions` to `client.send(req, call_opts)` or `client.send_raw(req, call_opts)`:"
-msgstr ""
+msgstr "要附加针对单个调用的覆盖设置（异步指示、自定义的厂商扩展条目、服务器兼容性设置或交互超时），请把 `kmipkit::CallOptions` 传给 `client.send(req, call_opts)` 或 `client.send_raw(req, call_opts)`："
 
 #: docs/cpp/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind::InvalidRequest`, and nothing is sent. `AsyncPool::send_operation` does it without waiting, and `Batch::add_operation` in a batch, whose answer `BatchResults::get` gives."
@@ -971,463 +971,463 @@ msgstr "**不会加上客户端的凭据**：消息必须带有自己的凭据�
 
 #: docs/cpp/requests.md
 msgid "`client.send_raw(req)` and `client.send_raw(req, call)` execute any operation and return the raw response payload as a `kmipkit::Item` without parsing it into a typed response struct. The same method exists on `AsyncPool`."
-msgstr ""
+msgstr "`client.send_raw(req)` 和 `client.send_raw(req, call)` 执行任何操作，并以 `kmipkit::Item` 形式返回原始的响应载荷，而不将其解析为类型化的响应结构。`AsyncPool` 上也有同样的方法。"
 
 #: docs/cpp/shortcuts.md
 msgid "Part of the [C++ guide](1). See also [the shortcuts, language by language](2)."
-msgstr ""
+msgstr "[C++ 指南](1)的一部分。另见[各语言的快捷方法](2)。"
 
 #: docs/cpp/shortcuts.md
 msgid "The 22 operations used most often have fluent builder methods directly on `kmipkit::Client` and `kmipkit::AsyncPool`: 24 shortcuts, since *Create* has three. Each builder fills the underlying request struct, lets you refine fields with chained methods, and sends the request with `.send()` (returning `Response` on `Client` or `std::future<Response>` on `AsyncPool`). Before sending, inspect or check any shortcut with `.validate()`, `.preview()`, and `.request()`. The identifier may be a text or an `Id`, such as `Batch::id_placeholder()`."
-msgstr ""
+msgstr "最常用的 22 个操作直接在 `kmipkit::Client` 和 `kmipkit::AsyncPool` 上有链式 builder 方法：共 24 个快捷方法，因为 *Create* 有三个。每个 builder 都填写其背后的请求结构，允许用连在一起的方法细化各字段，并用 `.send()` 发送请求（在 `Client` 上返回 `Response`，在 `AsyncPool` 上返回 `std::future<Response>`）。在发送之前，可以用 `.validate()`、`.preview()` 和 `.request()` 查看或检查任何快捷方法。标识符可以是文本或 `Id`，例如 `Batch::id_placeholder()`。"
 
 #: docs/cpp/shortcuts.md
 msgid "A shortcut that is kept is sent where its client was open when it was made, also if the client has moved since; if that was closed or destroyed, it throws `LibraryError` and sends nothing."
-msgstr ""
+msgstr "保留的快捷方法会发送到创建它时其客户端所打开的位置，即使客户端此后已移动也是如此；如果该客户端已关闭或销毁，则抛出 `LibraryError`，不发送任何内容。"
 
 #: docs/cpp/shortcuts.md
 msgid "The 24 shortcuts"
-msgstr ""
+msgstr "24 个快捷方法"
 
 #: docs/cpp/shortcuts.md
 msgid "Shortcut"
-msgstr ""
+msgstr "快捷方法"
 
 #: docs/cpp/shortcuts.md
 msgid "Create Key Pair"
-msgstr ""
+msgstr "Create Key Pair"
 
 #: docs/cpp/shortcuts.md
 msgid "Get Attributes"
-msgstr ""
+msgstr "Get Attributes"
 
 #: docs/cpp/shortcuts.md
 msgid "Activate"
-msgstr ""
+msgstr "Activate"
 
 #: docs/cpp/shortcuts.md
 msgid "Revoke"
-msgstr ""
+msgstr "Revoke"
 
 #: docs/cpp/shortcuts.md
 msgid "Destroy"
-msgstr ""
+msgstr "Destroy"
 
 #: docs/cpp/shortcuts.md
 msgid "Add Attribute"
-msgstr ""
+msgstr "Add Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "Set Attribute"
-msgstr ""
+msgstr "Set Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "Modify Attribute"
-msgstr ""
+msgstr "Modify Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "Delete Attribute"
-msgstr ""
+msgstr "Delete Attribute"
 
 #: docs/cpp/shortcuts.md
 msgid "`client.delete_attribute(key, spec::Tag::Comment).send()`; for a vendor's attribute, a [reference](1) instead of the tag"
-msgstr ""
+msgstr "`client.delete_attribute(key, spec::Tag::Comment).send()`；对于厂商的属性，用[引用](1)代替标签"
 
 #: docs/cpp/shortcuts.md
 msgid "Re-key"
-msgstr ""
+msgstr "Re-key"
 
 #: docs/cpp/shortcuts.md
 msgid "Re-key Key Pair"
-msgstr ""
+msgstr "Re-key Key Pair"
 
 #: docs/cpp/shortcuts.md
 msgid "Certify"
-msgstr ""
+msgstr "Certify"
 
 #: docs/cpp/shortcuts.md
 msgid "Signature Verify"
-msgstr ""
+msgstr "Signature Verify"
 
 #: docs/cpp/shortcuts.md
 msgid "MAC"
-msgstr ""
+msgstr "MAC"
 
 #: docs/cpp/shortcuts.md
 msgid "MAC Verify"
-msgstr ""
+msgstr "MAC Verify"
 
 #: docs/cpp/shortcuts.md
 msgid "Every builder also takes what is said for one call: `.call(CallOptions)`, `.settings(Settings)`, one method for each setting (`.mask_names(...)`, `.json_numbers(...)`, `.text_reading(...)`...), `.values_as_given()`, `.extension(item)`, `.asynchronous(indicator)`, `.exchange_timeout(...)`, `.client_correlation_value(...)`, `.header_fields(...)` and `.message_extension(extension)`."
-msgstr ""
+msgstr "每个 builder 还接受针对单个调用的内容：`.call(CallOptions)`、`.settings(Settings)`、每个设置一个方法（`.mask_names(...)`、`.json_numbers(...)`、`.text_reading(...)`……）、`.values_as_given()`、`.extension(item)`、`.asynchronous(indicator)`、`.exchange_timeout(...)`、`.client_correlation_value(...)`、`.header_fields(...)` 和 `.message_extension(extension)`。"
 
 #: docs/cpp/shortcuts.md
 msgid "Each builder has methods for the fields of its own request:"
-msgstr ""
+msgstr "每个 builder 都有用于自己请求的字段的方法："
 
 #: docs/cpp/shortcuts.md
 msgid "Builder of"
-msgstr ""
+msgstr "用于什么的 builder"
 
 #: docs/cpp/shortcuts.md
 msgid "Its methods"
-msgstr ""
+msgstr "它的方法"
 
 #: docs/cpp/shortcuts.md
 msgid "`name(private, public)`, `curve`, `usage(private, public)`, `common_attribute(item)` (or `attribute`), `private_attribute(item)`, `public_attribute(item)`"
-msgstr ""
+msgstr "`name(private, public)`、`curve`、`usage(private, public)`、`common_attribute(item)`（或 `attribute`）、`private_attribute(item)`、`public_attribute(item)`"
 
 #: docs/cpp/shortcuts.md
 msgid "`attribute(tag)`, `attribute({vendor, name})`, `attribute(reference)`: the attributes asked for; none asks for all"
-msgstr ""
+msgstr "`attribute(tag)`、`attribute({vendor, name})`、`attribute(reference)`：所请求的属性；没有给出时请求全部"
 
 #: docs/cpp/shortcuts.md
 msgid "`compromise_occurrence_date(seconds)`, or `compromised_at(when)` with a time point"
-msgstr ""
+msgstr "`compromise_occurrence_date(seconds)`，或使用时间点的 `compromised_at(when)`"
 
 #: docs/cpp/shortcuts.md
 msgid "`current_attribute(item)`: the value to change, of an attribute that has several"
-msgstr ""
+msgstr "`current_attribute(item)`：对于具有多个值的属性，为要更改的值"
 
 #: docs/cpp/shortcuts.md
 msgid "`cryptographic_parameters`, `iv`, `authenticated_encryption_additional_data`, and for *Decrypt* `authenticated_encryption_tag`"
-msgstr ""
+msgstr "`cryptographic_parameters`、`iv`、`authenticated_encryption_additional_data`，对于 *Decrypt* 还有 `authenticated_encryption_tag`"
 
 #: docs/cpp/shortcuts.md
 msgid "*Sign*, *Signature Verify*, *MAC*, *MAC Verify*"
-msgstr ""
+msgstr "*Sign*、*Signature Verify*、*MAC*、*MAC Verify*"
 
 #: docs/cpp/shortcuts.md
 msgid "The six cryptographic ones work in parts too: `first_part()` on the first request (*Init Indicator*), `correlation_value(bytes)` with the value the answer before gave, and `last_part()` on the last (*Final Indicator*)."
-msgstr ""
+msgstr "六个密码运算快捷方法也可以分段工作：在第一个请求上使用 `first_part()`（*Init Indicator*），用前一个响应所给出的值使用 `correlation_value(bytes)`，在最后一个请求上使用 `last_part()`（*Final Indicator*）。"
 
 #: docs/cpp/shortcuts.md
 msgid "For any other field, take the request with `.into_request()`, change it and send it with `client.send(req)`."
-msgstr ""
+msgstr "对于其他任何字段，请用 `.into_request()` 取得请求，更改它，并用 `client.send(req)` 发送。"
 
 #: docs/cpp/shortcuts.md
 msgid "`client.retire(id, reason)` (and `async_pool.retire(id, reason)`) is a compound helper that safely takes a key out of service regardless of its current state:"
-msgstr ""
+msgstr "`client.retire(id, reason)`（以及 `async_pool.retire(id, reason)`）是一个复合的辅助功能，无论密钥的当前状态如何，都能安全地使其停止使用："
 
 #: docs/cpp/shortcuts.md
 msgid "Reads the object's state (*Get Attributes*), unless `known_state` is passed."
-msgstr ""
+msgstr "读取对象的状态（*Get Attributes*），除非传入了 `known_state`。"
 
 #: docs/cpp/shortcuts.md
 msgid "If *Active*, sends *Revoke* (or *Deactivate* in KMIP 3.0 when not compromised)."
-msgstr ""
+msgstr "如果为 *Active*，则发送 *Revoke*（在 KMIP 3.0 中没有泄露时则为 *Deactivate*）。"
 
 #: docs/cpp/shortcuts.md
 msgid "Sends *Destroy*."
-msgstr ""
+msgstr "发送 *Destroy*。"
 
 #: docs/cpp/shortcuts.md
 msgid "`retire` takes a text or an `Id`: of a response, pass `created.unique_identifier`, which may be a *Reference* of KMIP 3.0. A key that was exposed needs its own reason (`KeyCompromise`), or nobody will know."
-msgstr ""
+msgstr "`retire` 接受文本或 `Id`：对于响应，请传入 `created.unique_identifier`，它可能是 KMIP 3.0 的 *Reference*。已暴露的密钥需要给出自己的原因（`KeyCompromise`），否则没有人会知道。"
 
 #: docs/cpp/keys.md
 msgid "Part of the [C++ guide](1). Complete examples: [`key_lifecycle.cpp`](2), [`wrap_export.cpp`](3), and [`certificate.cpp`](4)."
-msgstr ""
+msgstr "[C++ 指南](1)的一部分。完整的示例：[`key_lifecycle.cpp`](2)、[`wrap_export.cpp`](3) 和 [`certificate.cpp`](4)。"
 
 #: docs/cpp/keys.md
 msgid "Newly created keys start in the *Pre-Active* state. Activate a key before encrypting or signing, rotate it with *Re-key*, and retire it when it is no longer needed:"
-msgstr ""
+msgstr "新创建的密钥从 *Pre-Active* 状态开始。请在加密或签名之前激活密钥，用 *Re-key* 轮换它，并在不再需要时使其退役："
 
 #: docs/cpp/keys.md
 msgid "Read attributes with `get_attributes`, mutate them with `add_attribute`, `set_attribute`, `modify_attribute`, `delete_attribute`, or `adjust_attribute`, and search by attributes with `locate`:"
-msgstr ""
+msgstr "用 `get_attributes` 读取属性，用 `add_attribute`、`set_attribute`、`modify_attribute`、`delete_attribute` 或 `adjust_attribute` 更改属性，并用 `locate` 按属性查找："
 
 #: docs/cpp/keys.md
 msgid "Build managed objects using `Structures::key_block` + `Structures::symmetric_key` (or `public_key`, `private_key`, `secret_data`, `opaque_object`), upload them with `register_object`, and extract raw key material from a *Get* response with `client.key_bytes(object)`:"
-msgstr ""
+msgstr "用 `Structures::key_block` + `Structures::symmetric_key`（或 `public_key`、`private_key`、`secret_data`、`opaque_object`）构造托管对象，用 `register_object` 上传它们，并用 `client.key_bytes(object)` 从 *Get* 的响应中提取原始的密钥材料："
 
 #: docs/cpp/keys.md
 msgid "To export a key wrapped under a Key Encryption Key (KEK), set `key_wrapping_specification` on `GetRequest` or `ExportRequest` to the item of a [`types::KeyWrappingSpecification`](1) (see [`wrap_export.cpp`](2)). `Structures::key_wrapping_specification(...)` makes the usual one in one call; its last argument is the KMIP version to write it for (`client.version()`)."
-msgstr ""
+msgstr "要导出用密钥加密密钥（KEK）包装的密钥，请把 `GetRequest` 或 `ExportRequest` 的 `key_wrapping_specification` 设为 [`types::KeyWrappingSpecification`](1) 的条目（见 [`wrap_export.cpp`](2)）。`Structures::key_wrapping_specification(...)` 用一次调用创建通常的那一种；它的最后一个参数是书写它时所针对的 KMIP 版本（`client.version()`）。"
 
 #: docs/cpp/keys.md
 msgid "It gives a `std::string`, which any library of settings takes. If the secret cannot be read it throws, and the program should end there: do not go on with an empty password. The text is the program's own copy, and nothing erases it ([what is not erased](1)). For a new value, restart the program. [`config_secret.cpp`](2) uses it."
-msgstr ""
+msgstr "它给出 `std::string`，任何处理设置的库都接受它。如果无法读取该机密，它会抛出异常，程序应该在此结束：不要使用空密码继续运行。该文本是程序自己的副本，没有任何内容会擦除它（[不擦除什么](1)）。要使用新的值，请重新启动程序。[`config_secret.cpp`](2) 使用了它。"
 
 #: docs/cpp/keys.md
 msgid "Register an X.509 certificate with `Structures::certificate` or ask a KMIP CA to certify a public key from a PKCS#10 CSR:"
-msgstr ""
+msgstr "用 `Structures::certificate` 注册 X.509 证书，或要求 KMIP CA 根据 PKCS#10 CSR 为公钥签发证书："
 
 #: docs/cpp/cryptography.md
 msgid "Part of the [C++ guide](1). Complete examples: [`encrypt.cpp`](2) and [`sign.cpp`](3)."
-msgstr ""
+msgstr "[C++ 指南](1)的一部分。完整的示例：[`encrypt.cpp`](2) 和 [`sign.cpp`](3)。"
 
 #: docs/cpp/cryptography.md
 msgid "Every operation on this page executes on the KMIP server; private and symmetric keys do not need to leave the KMS. To encrypt in the program, with a key that a key of the server protects, use the [envelope](1)."
-msgstr ""
+msgstr "本页的每个操作都在 KMIP 服务器上执行；私钥和对称密钥不必离开 KMS。要在程序中用由服务器的密钥保护的密钥加密，请使用[信封](1)。"
 
 #: docs/cpp/cryptography.md
 msgid "`enc.data` and `dec.data` are `std::optional<Secret>` so decrypted plaintext is erased from memory automatically when `dec` leaves scope."
-msgstr ""
+msgstr "`enc.data` 和 `dec.data` 是 `std::optional<Secret>`，因此当 `dec` 离开作用域时，会自动从内存中擦除已解密的明文。"
 
 #: docs/cpp/cryptography.md
 msgid "For multi-part streaming encryption, decryption, signing, MAC or hashing, set `correlation_value`, `init_indicator`, and `final_indicator` on `EncryptRequest`, `DecryptRequest`, `SignRequest`, `MACRequest`, or `HashRequest`."
-msgstr ""
+msgstr "对于多段流式加密、解密、签名、MAC 或哈希，请在 `EncryptRequest`、`DecryptRequest`、`SignRequest`、`MACRequest` 或 `HashRequest` 上设置 `correlation_value`、`init_indicator` 和 `final_indicator`。"
 
 #: docs/cpp/errors.md
 msgid "Part of the [C++ guide](1). See also [error kinds](2)."
-msgstr ""
+msgstr "[C++ 指南](1)的一部分。另见[错误类别](2)。"
 
 #: docs/cpp/errors.md
 msgid "Every failure in `kmipkit::cpp` throws a `kmipkit::Error`, which derives from `std::runtime_error`, of one of two families:"
-msgstr ""
+msgstr "`kmipkit::cpp` 中的每次失败都会抛出 `kmipkit::Error`，它派生自 `std::runtime_error`，属于以下两类之一："
 
 #: docs/cpp/errors.md
 msgid "`ServerError`: the server answered, and it was not a success. Under it are `PendingError` and `NotPerformedError`."
-msgstr ""
+msgstr "`ServerError`：服务器作出了响应，而不是成功。在它之下有 `PendingError` 和 `NotPerformedError`。"
 
 #: docs/cpp/errors.md
 msgid "`LibraryError`: every other, with no KMIP answer to act on. Under it is every other class below, one for each `ErrorKind`."
-msgstr ""
+msgstr "`LibraryError`：其他所有情况，没有可供处理的 KMIP 响应。在它之下是下面的其他每个类，每个 `ErrorKind` 一个。"
 
 #: docs/cpp/errors.md
 msgid "A `catch` of a class goes before that of its family."
-msgstr ""
+msgstr "某个类的 `catch` 要放在其所属大类的之前。"
 
 #: docs/cpp/errors.md
 msgid "Exception class"
-msgstr ""
+msgstr "异常类"
 
 #: docs/cpp/errors.md
 msgid "When thrown"
-msgstr ""
+msgstr "何时抛出"
 
 #: docs/cpp/errors.md
 msgid "The KMIP server responded with a non-Success `Result Status`. The family of the next two."
-msgstr ""
+msgstr "KMIP 服务器以不是 Success 的 `Result Status` 作出响应。是接下来两个类的大类。"
 
 #: docs/cpp/errors.md
 msgid "The server accepted an asynchronous request (`Result Status = Pending`). Exposes `correlation_value()`."
-msgstr ""
+msgstr "服务器接受了异步请求（`Result Status = Pending`）。提供 `correlation_value()`。"
 
 #: docs/cpp/errors.md
 msgid "A batch item was not performed because an earlier item failed."
-msgstr ""
+msgstr "批处理的条目没有执行，因为先前的某个条目失败。"
 
 #: docs/cpp/errors.md
 msgid "Invalid client, TLS, or profile configuration before connecting."
-msgstr ""
+msgstr "连接之前，客户端、TLS 或 profile 的配置无效。"
 
 #: docs/cpp/errors.md
 msgid "TCP connection failed or dropped unexpectedly."
-msgstr ""
+msgstr "TCP 连接失败或意外断开。"
 
 #: docs/cpp/errors.md
 msgid "Connect or exchange timed out."
-msgstr ""
+msgstr "连接或交互超时。"
 
 #: docs/cpp/errors.md
 msgid "The `std::stop_token` of the call was stopped ([cancellation](1)). Its `kind()` is `ErrorKind::Cancelled`. `nothing_was_sent()` says if it was not sent. From 1.4.0 on."
-msgstr ""
+msgstr "该调用的 `std::stop_token` 已停止（[取消](1)）。它的 `kind()` 为 `ErrorKind::Cancelled`。`nothing_was_sent()` 说明它是否没有发送。自 1.4.0 起。"
 
 #: docs/cpp/errors.md
 msgid "TLS handshake or certificate verification failed."
-msgstr ""
+msgstr "TLS 握手或证书验证失败。"
 
 #: docs/cpp/errors.md
 msgid "HTTPS transport returned an HTTP-level error."
-msgstr ""
+msgstr "HTTPS 传输返回了 HTTP 级别的错误。"
 
 #: docs/cpp/errors.md
 msgid "Request failed validation or is unsupported in the negotiated KMIP version (`is_not_in_version()`)."
-msgstr ""
+msgstr "请求没有通过检查，或所协商的 KMIP 版本不支持它（`is_not_in_version()`）。"
 
 #: docs/cpp/errors.md
 msgid "Response could not be decoded (`unread_answer()` holds raw bytes when `keep_unread_answer` is set)."
-msgstr ""
+msgstr "无法解码响应（设置了 `keep_unread_answer` 时，`unread_answer()` 含有原始字节）。"
 
 #: docs/cpp/errors.md
 msgid "`Pool::get()` timed out waiting for a free connection."
-msgstr ""
+msgstr "`Pool::get()` 等待空闲连接超时。"
 
 #: docs/cpp/errors.md
 msgid "Client and server share no compatible KMIP version."
-msgstr ""
+msgstr "客户端与服务器没有共同兼容的 KMIP 版本。"
 
 #: docs/cpp/errors.md
 msgid "`Listener::accept()` or `Listener::incoming()` returned because `close()` was called."
-msgstr ""
+msgstr "`Listener::accept()` 或 `Listener::incoming()` 因调用了 `close()` 而返回。"
 
 #: docs/cpp/errors.md
 msgid "The request hook (`ClientOptions::request_hook`) refused the request, or gave back one that changes what the program wrote: nothing was sent, and its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "请求钩子（`ClientOptions::request_hook`）拒绝了请求，或交回了一个更改程序所写内容的请求：没有发送任何内容，其原因在消息中（[检查请求](1)）。"
 
 #: docs/cpp/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong (`ErrorKind::Integrity`, from 1.1.0 on)."
-msgstr ""
+msgstr "[信封加密](1)的已密封数据无法解封：数据已更改，或上下文或 KMS 密钥不是密封时所用的，这些情况使用同一条消息，不说明是哪一种；或者它不是已密封的数据，消息会说明哪里有误（`ErrorKind::Integrity`，自 1.1.0 起）。"
 
 #: docs/cpp/errors.md
 msgid "A mistake of the program: a value that cannot be, or an object misused. Nothing was sent."
-msgstr ""
+msgstr "程序的错误：不可能成立的值，或误用的对象。没有发送任何内容。"
 
 #: docs/cpp/errors.md
 msgid "An `InvalidArgumentError`: an object used after its `close()`, or a batch after it was sent. From 1.4.0 on."
-msgstr ""
+msgstr "一种 `InvalidArgumentError`：在 `close()` 之后使用的对象，或在发送之后使用的批处理。自 1.4.0 起。"
 
 #: docs/cpp/errors.md
 msgid "Unexpected internal error."
-msgstr ""
+msgstr "意外的内部错误。"
 
 #: docs/cpp/errors.md
 msgid "The family of all but the first three. As a class of its own, an error of the binding: another ABI version, an object that was moved from, or a function that the `kmipkit_c` of the program does not have ([stability](1))."
-msgstr ""
+msgstr "除前三个之外全部异常的大类。它自身作为类时，表示绑定的错误：另一个 ABI 版本、已被移走的对象，或程序的 `kmipkit_c` 所没有的函数（[稳定性](1)）。"
 
 #: docs/cpp/errors.md
 msgid "Catching and inspecting errors"
-msgstr ""
+msgstr "捕获和查看错误"
 
 #: docs/cpp/errors.md
 msgid "Accessors on `kmipkit::Error`"
-msgstr ""
+msgstr "`kmipkit::Error` 上的访问方法"
 
 #: docs/cpp/errors.md
 msgid "`message()`: what happened. It starts with `KMIPKit: ` or, if the server sent it, `KMIP server: `; the words of a server are never changed."
-msgstr ""
+msgstr "`message()`：发生了什么。它以 `KMIPKit: ` 开头，如果由服务器发送则以 `KMIP server: ` 开头；绝不更改服务器的措辞。"
 
 #: docs/cpp/errors.md
 msgid "`what()`: the message, and after it the hint, if there is one: `the message (hint: the hint)`."
-msgstr ""
+msgstr "`what()`：消息，如果有提示则在其后加上：`the message (hint: the hint)`。"
 
 #: docs/cpp/errors.md
 msgid "`kind()`: `kmipkit::ErrorKind` enum (identical numbering across all KMIPKit bindings)."
-msgstr ""
+msgstr "`kind()`：`kmipkit::ErrorKind` 枚举（编号在所有 KMIPKit 绑定中相同）。"
 
 #: docs/cpp/errors.md
 msgid "`origin()` / `from_server()` / `from_library()`: whether the server or the local library produced the error."
-msgstr ""
+msgstr "`origin()` / `from_server()` / `from_library()`：错误由服务器还是本地的库产生。"
 
 #: docs/cpp/errors.md
 msgid "`hint()`: actionable suggestion translated to C++ names (`ClientOptions::ca_file`, `Profile::find`, ...)."
-msgstr ""
+msgstr "`hint()`：可以采取的建议，已转换为 C++ 的名称（`ClientOptions::ca_file`、`Profile::find`……）。"
 
 #: docs/cpp/errors.md
 msgid "`detail()`: what OpenSSL or the system said, or where in the answer the problem is; empty if there is nothing to add."
-msgstr ""
+msgstr "`detail()`：OpenSSL 或系统所说的内容，或响应中问题所在的位置；没有可补充的内容时为空。"
 
 #: docs/cpp/errors.md
 msgid "`result_status()`, `result_reason()`, `result_message()`: KMIP server response fields. `result_message()` is as the server wrote it, control characters included: to print or log, use `message()`, which escapes them."
-msgstr ""
+msgstr "`result_status()`、`result_reason()`、`result_message()`：KMIP 服务器响应的各字段。`result_message()` 按服务器所写的样子给出，包括控制字符：要输出或记入日志，请使用会将其转义的 `message()`。"
 
 #: docs/cpp/errors.md
 msgid "`correlation_value()`: asynchronous correlation token on `PendingError`."
-msgstr ""
+msgstr "`correlation_value()`：`PendingError` 上的异步关联值。"
 
 #: docs/cpp/errors.md
 msgid "`nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates."
-msgstr ""
+msgstr "`nothing_was_sent()`、`is_connection_failure()`、`is_not_in_version()`：关于重试和版本的判断。"
 
 #: docs/cpp/errors.md
 msgid "`closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
-msgstr ""
+msgstr "`closed_here()`：监听器的 `Connection` 是否因该程序关闭它而结束，而不是丢失（[停止](1)）。自 1.5.0 起。"
 
 #: docs/cpp/errors.md
 msgid "`values()`: what the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`; a number without a name is one of a newer kmipkit_c), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is empty or 0. `std::nullopt` if the failure has none of them."
-msgstr ""
+msgstr "`values()`：错误以值的形式所知道的内容，即 `ErrorValues`，使程序不必在文本中查找：`requested_identifier` 和 `answered_identifier`（涉及另一个对象的响应）；`unreadable_attributes`（没有读取的属性的标签）；`server_versions`（没有共同版本时服务器所提供的版本，例如 `\"1.4\"`）；`waited`（用于全部连接都在使用中的连接池；以整毫秒计，不足一毫秒的部分略去）；`item_name` 及 `kmip_version`，或及 `product` 和 `product_version`（该 KMIP 版本或厂商产品的该版本缺少什么）；`product_versions`（要求 profile 的另一个版本时，它所知道的版本）；`tag`、`parent_tag`、`expected_tag`、`expected_type` 和 `found_type`（消息中不符合 KMIP 定义的条目、它所在的结构以及所期望的内容）；`missing` 和 `unexpected`（该结构是否缺少该条目，或是否不应有却有，或出现次数超过 KMIP 所允许的）；`ttlv_problem`（一个 `TtlvProblem`；没有名称的数字是更新的 kmipkit_c 中的问题）；`ttlv_offset` 和 `ttlv_value`（TTLV 有什么错误、在哪个字节以及所涉及的数字）；`item_path`（JSON 或 XML 文档有误的位置）；`problem`（值、文档或 profile 有什么错误，不含位置）；`step`（为云包装密钥时正在做什么）；以及 `profile_file`、`profile_line`、`profile_column` 和 `profile_key`（profile 有误的位置）。`setting` 是无法使用的 TLS 设置，用[在每种语言中都相同的词](1)表示（自 1.5.0 起）。不属于该失败的内容为空或 0。如果该失败没有其中任何内容，则为 `std::nullopt`。"
 
 #: docs/cpp/errors.md
 msgid "`unread_answer()`: the start of an answer that could not be read, if `keep_unread_answer` asked for it; `std::nullopt` otherwise. It can hold secrets: not for a log ([diagnostics](1))."
-msgstr ""
+msgstr "`unread_answer()`：如果用 `keep_unread_answer` 要求，则为无法读取的响应的开头；否则为 `std::nullopt`。它可能含有机密信息：不能记入日志（[诊断](1)）。"
 
 #: docs/cpp/errors.md
 msgid "After a failed *Create* or *Destroy*, what matters is whether the server may have done it:"
-msgstr ""
+msgstr "在 *Create* 或 *Destroy* 失败之后，重要的是服务器是否可能已经执行了它："
 
 #: docs/cpp/errors.md
 msgid "If `nothing_was_sent()` is true, asking again cannot make a second key. The library already repeats what is safe to repeat ([what is sent again](1))."
-msgstr ""
+msgstr "如果 `nothing_was_sent()` 为 true，再次请求不会创建第二个密钥。库已经会重复可以安全重复的内容（[什么会再次发送](1)）。"
 
 #: docs/cpp/errors.md
 msgid "Decide by `result_reason()`, not by the text of the message, which differs between servers:"
-msgstr ""
+msgstr "请依据 `result_reason()` 作出决定，而不是依据消息的文本，后者在各服务器之间不同："
 
 #: docs/cpp/errors.md
 msgid "From an `AsyncPool`"
-msgstr ""
+msgstr "使用 `AsyncPool` 时"
 
 #: docs/cpp/errors.md
 msgid "The error of a request is thrown by the `get()` of its future, not by the call that made it. So is the `ClosedError` of a request to a closed pool, and the `CancelledError` of a stopped `std::stop_token`."
-msgstr ""
+msgstr "请求的错误由其 future 的 `get()` 抛出，而不是由发出请求的调用抛出。对已关闭连接池的请求的 `ClosedError`，以及已停止的 `std::stop_token` 的 `CancelledError` 也是如此。"
 
 #: docs/cpp/errors.md
 msgid "A signature or a MAC that is not valid: the call succeeds, and `validity_indicator` is not `ValidityIndicator::Valid` ([cryptography](1))."
-msgstr ""
+msgstr "无效的签名或 MAC：调用成功，而 `validity_indicator` 不是 `ValidityIndicator::Valid`（[密码运算](1)）。"
 
 #: docs/cpp/errors.md
 msgid "A *Locate* that finds nothing: `unique_identifiers` is empty."
-msgstr ""
+msgstr "没有找到任何内容的 *Locate*：`unique_identifiers` 为空。"
 
 #: docs/cpp/errors.md
 msgid "A request of a batch that failed: `send()` succeeds, and `results.get(receipt)` throws the error of that request ([batches](1))."
-msgstr ""
+msgstr "批处理中失败的请求：`send()` 成功，而 `results.get(receipt)` 抛出该请求的错误（[批处理](1)）。"
 
 #: docs/cpp/errors.md
 msgid "What a trace function throws: it goes to the logger as `a trace failed; the call goes on`, with its `what()`, and the request goes on."
-msgstr ""
+msgstr "跟踪函数所抛出的内容：它以 `a trace failed; the call goes on` 连同其 `what()` 进入日志记录器，请求会继续。"
 
 #: docs/cpp/troubleshooting.md
 msgid "Part of the [C++ guide](1). The things that go wrong first, in the order they tend to: building, starting, connecting, the requests. Each entry has what is seen and what to do."
-msgstr ""
+msgstr "[C++ 指南](1)的一部分。最先出错的事情，按通常出现的顺序：构建、启动、连接、各请求。每个条目都有所看到的内容以及应该怎么做。"
 
 #: docs/cpp/troubleshooting.md
 msgid "Catch `kmipkit::Error` and print its `message()` and its `hint()`: the hint is often the answer ([errors](1)). `detail()` has what OpenSSL or the system said. To see what the library did before it failed, run the program again with `KMIPKIT_LOG=debug` ([the library's logs](2))."
-msgstr ""
+msgstr "请捕获 `kmipkit::Error`，并输出其 `message()` 和 `hint()`：提示往往就是答案（[错误](1)）。`detail()` 中有 OpenSSL 或系统所说的内容。要查看库在失败之前做了什么，请用 `KMIPKIT_LOG=debug` 再次运行程序（[库的日志](2)）。"
 
 #: docs/cpp/troubleshooting.md
 msgid "What fails when connecting, or in a request, fails in the C library, under the binding: the messages are the same in C and in C++, and [the C page](1) has each with its cause. This page has what is of C++, and for the rest says where to go there ([reading the C page](2))."
-msgstr ""
+msgstr "连接时或请求中的失败，发生在绑定之下的 C 库中：消息在 C 和 C++ 中相同，[C 的页面](1)含有每条消息及其原因。本页含有属于 C++ 的内容，对于其余内容则说明应查看那里的哪个部分（[阅读 C 的页面](2)）。"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `Could not find kmipkit.h`, `Could not find kmipkit_c library`"
-msgstr ""
+msgstr "CMake：`Could not find kmipkit.h`、`Could not find kmipkit_c library`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[CMake does not find the C library](1)"
-msgstr ""
+msgstr "[CMake 找不到 C 库](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `SHA256SUMS...: ... (is there such a release?)`, `HASH mismatch`, `refused`"
-msgstr ""
+msgstr "CMake：`SHA256SUMS...: ... (is there such a release?)`、`HASH mismatch`、`refused`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[Downloading the C library fails](1)"
-msgstr ""
+msgstr "[下载 C 库失败](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `Could not find a package configuration file provided by \"kmipkit-cpp\"`"
-msgstr ""
+msgstr "CMake：`Could not find a package configuration file provided by \"kmipkit-cpp\"`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[CMake does not find the binding](1)"
-msgstr ""
+msgstr "[CMake 找不到绑定](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake: `the library kmipkit_c was not found; set -DKMIPKIT_C_LIBRARY=...`"
-msgstr ""
+msgstr "CMake：`the library kmipkit_c was not found; set -DKMIPKIT_C_LIBRARY=...`"
 
 #: docs/cpp/troubleshooting.md
 msgid "The binding is installed and the C library is not next to it: [copy it, or name it](1)"
-msgstr ""
+msgstr "已安装绑定，而 C 库不在它旁边：[复制它，或指明它](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "The compiler refuses `std::span` or `std::stop_token` in the headers"
-msgstr ""
+msgstr "编译器拒绝头文件中的 `std::span` 或 `std::stop_token`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The program is not compiled as C++20](1)"
-msgstr ""
+msgstr "[程序没有作为 C++20 编译](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[Another ABI](1)"
-msgstr ""
+msgstr "[另一个 ABI](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[A library older than the headers](1)"
-msgstr ""
+msgstr "[比头文件旧的库](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "`ConnectionError`: `the other end closed the connection`, or `TlsError` with an alert, right after connecting"
@@ -1435,407 +1435,407 @@ msgstr "在连接之后立即出现 `ConnectionError`：`the other end closed th
 
 #: docs/cpp/troubleshooting.md
 msgid "[The files cannot be read](1)"
-msgstr ""
+msgstr "[无法读取文件](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "`TimeoutError` in the first request, or `HttpError` with `404 Not Found`"
-msgstr ""
+msgstr "第一个请求中出现 `TimeoutError`，或带有 `404 Not Found` 的 `HttpError`"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The port or the path is another](1)"
-msgstr ""
+msgstr "[端口或路径不对](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[Not of the version of the connection](1)"
-msgstr ""
+msgstr "[不属于连接的版本](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The server refuses](1); decide [by its reason](2)"
-msgstr ""
+msgstr "[服务器拒绝](1)；[依据其原因](2)作出决定"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The library does not read the answer](1), [the answer is about another object](2), [a server that is not as the standard](3)"
-msgstr ""
+msgstr "[库无法读取响应](1)、[响应涉及另一个对象](2)、[与标准不同的服务器](3)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[An object that is closed, or moved from](1)"
-msgstr ""
+msgstr "[已关闭或已被移走的对象](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[A function of yours uses what called it](1)"
-msgstr ""
+msgstr "[你的函数使用了调用它的对象](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "[A batch sent twice, or the wrong way](1)"
-msgstr ""
+msgstr "[发送了两次或以错误方式发送的批处理](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "Nothing is thrown where the request is made"
-msgstr ""
+msgstr "在发出请求的地方没有抛出任何内容"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The error of an asynchronous request](1)"
-msgstr ""
+msgstr "[异步请求的错误](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "`std::bad_optional_access`, or an exception that `catch (const kmipkit::Error&)` does not catch"
-msgstr ""
+msgstr "`std::bad_optional_access`，或 `catch (const kmipkit::Error&)` 没有捕获的异常"
 
 #: docs/cpp/troubleshooting.md
 msgid "[An exception that is not a kmipkit::Error](1)"
-msgstr ""
+msgstr "[不是 kmipkit::Error 的异常](1)"
 
 #: docs/cpp/troubleshooting.md
 msgid "A call that does not return"
-msgstr ""
+msgstr "不返回的调用"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake does not find the C library"
-msgstr ""
+msgstr "CMake 找不到 C 库"
 
 #: docs/cpp/troubleshooting.md
 msgid "The binding is built against the C library, `kmipkit_c`, and CMake looks for it in the repository and then in the system. One of three:"
-msgstr ""
+msgstr "绑定针对 C 库 `kmipkit_c` 构建，CMake 先在仓库中查找它，然后在系统中查找。以下三种办法之一："
 
 #: docs/cpp/troubleshooting.md
 msgid "with the archive of a release of the C library, pass `-DKMIPKIT_C_INCLUDE_DIR=<archive>/include` and `-DKMIPKIT_C_LIBRARY=<archive>/lib/libkmipkit_c.so` ([from a release archive](1));"
-msgstr ""
+msgstr "使用 C 库发布版本的归档时，传入 `-DKMIPKIT_C_INCLUDE_DIR=<archive>/include` 和 `-DKMIPKIT_C_LIBRARY=<archive>/lib/libkmipkit_c.so`（[来自发布归档](1)）；"
 
 #: docs/cpp/troubleshooting.md
 msgid "from 1.1.0 on, `-DKMIPKIT_CPP_FETCH_C=ON` downloads that archive ([how](1));"
-msgstr ""
+msgstr "自 1.1.0 起，`-DKMIPKIT_CPP_FETCH_C=ON` 会下载该归档（[做法](1)）；"
 
 #: docs/cpp/troubleshooting.md
 msgid "inside the repository, build it first: `cargo build -p kmipkit-ffi` ([from a clone](1))."
-msgstr ""
+msgstr "在仓库内部，先构建它：`cargo build -p kmipkit-ffi`（[从克隆的仓库](1)）。"
 
 #: docs/cpp/troubleshooting.md
 msgid "`Could not find kmipkit.h` is the same for its header, and `-DKMIPKIT_C_INCLUDE_DIR`."
-msgstr ""
+msgstr "`Could not find kmipkit.h` 针对的是它的头文件，解决办法相同，使用 `-DKMIPKIT_C_INCLUDE_DIR`。"
 
 #: docs/cpp/troubleshooting.md
 msgid "Downloading the C library fails"
-msgstr ""
+msgstr "下载 C 库失败"
 
 #: docs/cpp/troubleshooting.md
 msgid "With `KMIPKIT_CPP_FETCH_C`, CMake stops when it configures and says why:"
-msgstr ""
+msgstr "使用 `KMIPKIT_CPP_FETCH_C` 时，CMake 会在配置时停止并说明原因："
 
 #: docs/cpp/troubleshooting.md
 msgid "The message has"
-msgstr ""
+msgstr "消息含有"
 
 #: docs/cpp/troubleshooting.md
 msgid "GitHub cannot be reached, or the release does not exist. Behind a proxy, CMake reads `https_proxy`."
-msgstr ""
+msgstr "无法连接 GitHub，或该发布版本不存在。在代理之后，CMake 读取 `https_proxy`。"
 
 #: docs/cpp/troubleshooting.md
 msgid "The archive is not the one that the checksums of the release list: a proxy that rewrites downloads, or a damaged file. Nothing is unpacked."
-msgstr ""
+msgstr "该归档不是发布版本的校验和所列出的归档：代理改写了下载内容，或文件已损坏。不会解压任何内容。"
 
 #: docs/cpp/troubleshooting.md
 msgid "The archive is not one of a release. Nothing is unpacked."
-msgstr ""
+msgstr "该归档不属于发布版本。不会解压任何内容。"
 
 #: docs/cpp/troubleshooting.md
 msgid "No archive is released for this system: [build the C library](1)."
-msgstr ""
+msgstr "没有为该系统发布归档：[构建 C 库](1)。"
 
 #: docs/cpp/troubleshooting.md
 msgid "Or download and check the archive yourself ([from a release archive](1))."
-msgstr ""
+msgstr "或自行下载并检查归档（[来自发布归档](1)）。"
 
 #: docs/cpp/troubleshooting.md
 msgid "CMake does not find the binding"
-msgstr ""
+msgstr "CMake 找不到绑定"
 
 #: docs/cpp/troubleshooting.md
 msgid "`find_package(kmipkit-cpp CONFIG REQUIRED)` fails with `Could not find a package configuration file provided by \"kmipkit-cpp\"` when the binding was installed to a prefix that CMake does not look in: pass `-DCMAKE_PREFIX_PATH=<prefix>` ([using it in your project](1))."
-msgstr ""
+msgstr "当绑定安装到 CMake 不查找的前缀时，`find_package(kmipkit-cpp CONFIG REQUIRED)` 以 `Could not find a package configuration file provided by \"kmipkit-cpp\"` 失败：请传入 `-DCMAKE_PREFIX_PATH=<prefix>`（[在你的项目中使用它](1)）。"
 
 #: docs/cpp/troubleshooting.md
 msgid "The program is not compiled as C++20"
-msgstr ""
+msgstr "程序没有作为 C++20 编译"
 
 #: docs/cpp/troubleshooting.md
 msgid "The headers need C++20: they use `std::span` and `std::stop_token`. A target that links `kmipkit::cpp` with CMake is compiled as C++20 without asking. With `pkg-config`, or a compiler called by hand, say it: `-std=c++20` (`/std:c++20` with MSVC). A compiler whose standard library lacks them is too old ([which are tested](1))."
-msgstr ""
+msgstr "头文件需要 C++20：它们使用 `std::span` 和 `std::stop_token`。用 CMake 链接 `kmipkit::cpp` 的目标会自动作为 C++20 编译。使用 `pkg-config` 或手工调用编译器时，请指明它：`-std=c++20`（使用 MSVC 时为 `/std:c++20`）。标准库缺少它们的编译器过旧（[测试了哪些](1)）。"
 
 #: docs/cpp/troubleshooting.md
 msgid "Starting"
-msgstr ""
+msgstr "启动"
 
 #: docs/cpp/troubleshooting.md
 msgid "`kmipkit::cpp` is inside the program, and `kmipkit_c` is a shared library that the system looks for when the program starts:"
-msgstr ""
+msgstr "`kmipkit::cpp` 位于程序内部，而 `kmipkit_c` 是共享库，由系统在程序启动时查找："
 
 #: docs/cpp/troubleshooting.md
 msgid "Install the library in a folder of the system and run `ldconfig`, link with `-Wl,-rpath,<folder>`, or set `LD_LIBRARY_PATH`."
-msgstr ""
+msgstr "把库安装到系统的文件夹中并运行 `ldconfig`，用 `-Wl,-rpath,<folder>` 链接，或设置 `LD_LIBRARY_PATH`。"
 
 #: docs/cpp/troubleshooting.md
 msgid "Link with `-Wl,-rpath,<folder>`, or set `DYLD_LIBRARY_PATH`."
-msgstr ""
+msgstr "用 `-Wl,-rpath,<folder>` 链接，或设置 `DYLD_LIBRARY_PATH`。"
 
 #: docs/cpp/troubleshooting.md
 msgid "The program ends with `0xc0000135`"
-msgstr ""
+msgstr "程序以 `0xc0000135` 结束"
 
 #: docs/cpp/troubleshooting.md
 msgid "Put `kmipkit_c.dll`, and the DLLs of OpenSSL if it uses them, next to the program or in `PATH`."
-msgstr ""
+msgstr "把 `kmipkit_c.dll`（如果它使用 OpenSSL 的 DLL，也包括它们）放在程序旁边或 `PATH` 中。"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The C page](1) has more."
-msgstr ""
+msgstr "更多内容见 [C 的页面](1)。"
 
 #: docs/cpp/troubleshooting.md
 msgid "Another ABI"
-msgstr ""
+msgstr "另一个 ABI"
 
 #: docs/cpp/troubleshooting.md
 msgid "`LibraryError` with `kmipkit_c ABI version mismatch: expected 2, loaded 1`, when the program connects, opens a pool, sets the logger or runs the probe: the `kmipkit_c` it found is of another ABI than the one the binding was built for (`kmipkit::kExpectedAbiVersion`). Install the `kmipkit_c` of that ABI, or build the binding and the program again with the headers of the library in use ([C ABI compatibility](1))."
-msgstr ""
+msgstr "当程序连接、打开连接池、设置日志记录器或运行探测工具时，出现带有 `kmipkit_c ABI version mismatch: expected 2, loaded 1` 的 `LibraryError`：它所找到的 `kmipkit_c` 的 ABI 与绑定构建时所针对的（`kmipkit::kExpectedAbiVersion`）不同。请安装具有该 ABI 的 `kmipkit_c`，或用正在使用的库的头文件重新构建绑定和程序（[C ABI 兼容性](1)）。"
 
 #: docs/cpp/troubleshooting.md
 msgid "A library older than the headers"
-msgstr ""
+msgstr "比头文件旧的库"
 
 #: docs/cpp/troubleshooting.md
 msgid "The binding needs the `kmipkit_c` it was built with, or a newer one of the same ABI. With an older one the system may not start the program, because a function is missing, or a call throws `InvalidArgumentError` with `the structure sets a field this library does not know`: an option that the library does not have. The message says its version."
-msgstr ""
+msgstr "绑定需要构建时所用的 `kmipkit_c`，或具有相同 ABI 的更新版本。使用更旧的版本时，系统可能因缺少某个函数而无法启动程序，或某个调用会抛出带有 `the structure sets a field this library does not know` 的 `InvalidArgumentError`：即库所没有的选项。消息会说明库的版本。"
 
 #: docs/cpp/troubleshooting.md
 msgid "Use the library of the release of the binding, or a newer one. `kmipkit::library_version()` says which one the program runs with."
-msgstr ""
+msgstr "请使用与绑定同一发布版本的库，或更新的库。`kmipkit::library_version()` 说明程序运行时使用的是哪一个。"
 
 #: docs/cpp/troubleshooting.md
 msgid "`LibraryError` with `kmipkit_c was built without asynchronous pool support (KMIP_NO_ASYNC)`, or `without probe support (KMIP_NO_PROBE)`: the binding was compiled for a `kmipkit_c` [built without them](1). `kmipkit::has_async()` and `kmipkit::has_probe()` say it before. The releases have both."
-msgstr ""
+msgstr "带有 `kmipkit_c was built without asynchronous pool support (KMIP_NO_ASYNC)` 或 `without probe support (KMIP_NO_PROBE)` 的 `LibraryError`：绑定是针对[构建时没有包括它们的](1) `kmipkit_c` 编译的。`kmipkit::has_async()` 和 `kmipkit::has_probe()` 可以事先说明这一点。各发布版本两者都有。"
 
 #: docs/cpp/troubleshooting.md
 msgid "Connecting, and the requests"
-msgstr ""
+msgstr "连接以及各请求"
 
 #: docs/cpp/troubleshooting.md
 msgid "Go by the table at the top to the entry of the C page."
-msgstr ""
+msgstr "请根据开头的表查看 C 页面的相应条目。"
 
 #: docs/cpp/troubleshooting.md
 msgid "Reading the C page"
-msgstr ""
+msgstr "阅读 C 的页面"
 
 #: docs/cpp/troubleshooting.md
 msgid "The C page says"
-msgstr ""
+msgstr "C 的页面中为"
 
 #: docs/cpp/troubleshooting.md
 msgid "In C++"
-msgstr ""
+msgstr "在 C++ 中"
 
 #: docs/cpp/troubleshooting.md
 msgid "The class of the exception, `TlsError`, `ServerError`..., or its `kind()`, `ErrorKind::Tls` ([all of them](1))"
-msgstr ""
+msgstr "异常的类，`TlsError`、`ServerError`……，或其 `kind()`，`ErrorKind::Tls`（[全部](1)）"
 
 #: docs/cpp/troubleshooting.md
 msgid "A field of `kmip_options`, such as `ca_file` or `server_name`"
-msgstr ""
+msgstr "`kmip_options` 的字段，例如 `ca_file` 或 `server_name`"
 
 #: docs/cpp/troubleshooting.md
 msgid "The field of the same name of `ClientOptions` ([settings](1))"
-msgstr ""
+msgstr "`ClientOptions` 的同名字段（[设置](1)）"
 
 #: docs/cpp/troubleshooting.md
 msgid "`Client::connect`, and the method of each operation"
-msgstr ""
+msgstr "`Client::connect`，以及每个操作的方法"
 
 #: docs/cpp/troubleshooting.md
 msgid "The hints already have the names of C++."
-msgstr ""
+msgstr "提示已使用 C++ 的名称。"
 
 #: docs/cpp/troubleshooting.md
 msgid "A server that is not as the standard"
-msgstr ""
+msgstr "与标准不同的服务器"
 
 #: docs/cpp/troubleshooting.md
 msgid "A request that the server refuses or does not understand, or an answer that the library does not read (`InvalidResponseError`), with a product that writes some part of KMIP in its own way. `client.detect_profile()` says whether the library has a [profile](1) of the product, and `opts.with_profile(kmipkit::Profile::find(product, version))` connects with it. For a product it does not have, [the probe](2) measures the server and writes its profile."
-msgstr ""
+msgstr "对于以自有方式书写 KMIP 某些部分的产品，会出现服务器拒绝或无法理解的请求，或库无法读取的响应（`InvalidResponseError`）。`client.detect_profile()` 说明库是否有该产品的 [profile](1)，`opts.with_profile(kmipkit::Profile::find(product, version))` 则使用它进行连接。对于库没有 profile 的产品，[探测工具](2)会实测服务器并写出其 profile。"
 
 #: docs/cpp/troubleshooting.md
 msgid "What is of C++"
-msgstr ""
+msgstr "属于 C++ 的内容"
 
 #: docs/cpp/troubleshooting.md
 msgid "An object that is closed, or moved from"
-msgstr ""
+msgstr "已关闭或已被移走的对象"
 
 #: docs/cpp/troubleshooting.md
 msgid "`ClosedError`, of kind `InvalidArgument`, with `Client is closed` (or `Pool`, `AsyncPool`, `Connection`): the object was closed with `close()`, or moved to another with `std::move`, and then used. A `Client` that a `Pool` lent is closed too when its pool is. `is_open()` says it without throwing ([what is safe](1))."
-msgstr ""
+msgstr "类别为 `InvalidArgument` 的 `ClosedError`，带有 `Client is closed`（或 `Pool`、`AsyncPool`、`Connection`）：对象已用 `close()` 关闭，或已用 `std::move` 移动到另一个对象，之后又被使用。由 `Pool` 借出的 `Client` 也会随它关闭。`is_open()` 可以说明这一点而不抛出异常（[什么是安全的](1)）。"
 
 #: docs/cpp/troubleshooting.md
 msgid "A function of yours uses what called it"
-msgstr ""
+msgstr "你的函数使用了调用它的对象"
 
 #: docs/cpp/troubleshooting.md
 msgid "`LibraryError` of kind `InvalidArgument`, with `Client is in a call on this thread: a function the library calls (trace, request hook, transport, handler, stream, logger) cannot use or close what it runs under`. The trace, the request hook, a transport or a handler runs inside a call of its client or connection, and asked the same one for something: it would wait for itself. Give the function another client, or have it leave the work for after the call ([what each may do](1))."
-msgstr ""
+msgstr "类别为 `InvalidArgument` 的 `LibraryError`，带有 `Client is in a call on this thread: a function the library calls (trace, request hook, transport, handler, stream, logger) cannot use or close what it runs under`。跟踪、请求钩子、传输或处理程序在其客户端或连接的调用内部运行，而它向同一个对象提出了请求：这样它会等待自己。请给该函数另一个客户端，或让它把工作留到调用之后（[每个可以做什么](1)）。"
 
 #: docs/cpp/troubleshooting.md
 msgid "A batch sent twice, or the wrong way"
-msgstr ""
+msgstr "发送了两次或以错误方式发送的批处理"
 
 #: docs/cpp/troubleshooting.md
 msgid "A `Batch` is sent once: make another."
-msgstr ""
+msgstr "`Batch` 只发送一次：请创建另一个。"
 
 #: docs/cpp/troubleshooting.md
 msgid "A batch made by an `AsyncPool` is sent with `send_async()`."
-msgstr ""
+msgstr "由 `AsyncPool` 创建的批处理用 `send_async()` 发送。"
 
 #: docs/cpp/troubleshooting.md
 msgid "A batch made by a `Client` is sent with `send()`."
-msgstr ""
+msgstr "由 `Client` 创建的批处理用 `send()` 发送。"
 
 #: docs/cpp/troubleshooting.md
 msgid "The receipt given to `results.get` is of another batch."
-msgstr ""
+msgstr "交给 `results.get` 的回执属于另一个批处理。"
 
 #: docs/cpp/troubleshooting.md
 msgid "[Batches](1) has how each is sent."
-msgstr ""
+msgstr "如何发送每一种，见[批处理](1)。"
 
 #: docs/cpp/troubleshooting.md
 msgid "The error of an asynchronous request"
-msgstr ""
+msgstr "异步请求的错误"
 
 #: docs/cpp/troubleshooting.md
 msgid "A method of an `AsyncPool` returns a `std::future` and throws nothing for what goes wrong with the request: its error is thrown by the `get()` of the future ([from an `AsyncPool`](1)). A future that nobody asks hides its error."
-msgstr ""
+msgstr "`AsyncPool` 的方法返回 `std::future`，对于请求中出现的问题不会抛出任何内容：其错误由 future 的 `get()` 抛出（[使用 `AsyncPool` 时](1)）。没有取过结果的 future 会隐藏自己的错误。"
 
 #: docs/cpp/troubleshooting.md
 msgid "An exception that is not a kmipkit::Error"
-msgstr ""
+msgstr "不是 kmipkit::Error 的异常"
 
 #: docs/cpp/troubleshooting.md
 msgid "Where it comes from"
-msgstr ""
+msgstr "它来自哪里"
 
 #: docs/cpp/troubleshooting.md
 msgid "`.value()` of a field that the answer did not have. What an answer may leave out is a `std::optional`: look before, or catch it."
-msgstr ""
+msgstr "对响应中没有的字段使用 `.value()`。响应中可能没有给出的内容是 `std::optional`：请事先查看，或捕获该异常。"
 
 #: docs/cpp/troubleshooting.md
 msgid "The package of crypto-agility. It derives from `std::runtime_error`, not from `kmipkit::Error` ([its guide](1))."
-msgstr ""
+msgstr "密码敏捷性软件包。它派生自 `std::runtime_error`，而不是 `kmipkit::Error`（[它的指南](1)）。"
 
 #: docs/cpp/troubleshooting.md
 msgid "What a stream threw"
-msgstr ""
+msgstr "流所抛出的内容"
 
 #: docs/cpp/troubleshooting.md
 msgid "`Envelope::seal_stream` and `open_stream` throw what their streams throw ([streams](1))."
-msgstr ""
+msgstr "`Envelope::seal_stream` 和 `open_stream` 抛出其流所抛出的内容（[流](1)）。"
 
 #: docs/cpp/troubleshooting.md
 msgid "Seeing what happens"
-msgstr ""
+msgstr "查看发生了什么"
 
 #: docs/cpp/troubleshooting.md
 msgid "To see"
-msgstr ""
+msgstr "要查看"
 
 #: docs/cpp/troubleshooting.md
 msgid "The message a request would send, without sending it"
-msgstr ""
+msgstr "请求会发送的消息，而不发送它"
 
 #: docs/cpp/troubleshooting.md
 msgid "`client.preview_request(req)`, or `.preview()` of a shortcut ([checking and previewing](1))"
-msgstr ""
+msgstr "`client.preview_request(req)`，或快捷方法的 `.preview()`（[检查和预览](1)）"
 
 #: docs/cpp/troubleshooting.md
 msgid "Every message sent and received, secrets hidden"
-msgstr ""
+msgstr "所发送和收到的每条消息，隐藏机密信息"
 
 #: docs/cpp/troubleshooting.md
 msgid "`ClientOptions::trace` ([tracing](1))"
-msgstr ""
+msgstr "`ClientOptions::trace`（[跟踪](1)）"
 
 #: docs/cpp/troubleshooting.md
 msgid "What the library does, line by line"
-msgstr ""
+msgstr "库所做的事，逐行显示"
 
 #: docs/cpp/troubleshooting.md
 msgid "`KMIPKIT_LOG=debug`, or `kmipkit::set_logger` ([the logs](1))"
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug` 或 `kmipkit::set_logger`（[日志](1)）"
 
 #: docs/cpp/troubleshooting.md
 msgid "The bytes of an answer the library could not read"
-msgstr ""
+msgstr "库无法读取的响应的字节"
 
 #: docs/cpp/troubleshooting.md
 msgid "`opts.keep_unread_answer` ([keeping them](1))"
-msgstr ""
+msgstr "`opts.keep_unread_answer`（[保留它们](1)）"
 
 #: docs/cpp/troubleshooting.md
 msgid "Open an issue with [what the C page asks for](1). In C++ the versions are `kmipkit::kBindingVersion`, `kmipkit::library_version()`, `kmipkit::abi_version()` and `kmipkit::openssl_version()` (from 1.1.0 on)."
-msgstr ""
+msgstr "请提交 issue，并附上 [C 的页面所要求的内容](1)。在 C++ 中，各版本为 `kmipkit::kBindingVersion`、`kmipkit::library_version()`、`kmipkit::abi_version()` 和 `kmipkit::openssl_version()`（自 1.1.0 起）。"
 
 #: docs/cpp/settings.md
 msgid "Part of the [C++ guide](1). For what each option means across every language and when to change it, see [configuration.md](2)."
-msgstr ""
+msgstr "[C++ 指南](1)的一部分。每个选项在各语言中的含义以及何时更改它，见 [configuration.md](2)。"
 
 #: docs/cpp/settings.md
 msgid "Given to `Client::connect`, `Pool::open` and `AsyncPool::open`. Only `host` is required. With the host and the certificates set, a program gets: port 5696, TTLV straight over TLS 1.2 or later, the KMIP version the server prefers of those both speak, a connection that stays open and is opened again when lost, a 30-second timeout, and one retry of the requests that only read."
-msgstr ""
+msgstr "交给 `Client::connect`、`Pool::open` 和 `AsyncPool::open`。只有 `host` 是必需的。设置了主机和证书时，程序得到：端口 5696、直接基于 TLS 1.2 或更高版本的 TTLV、双方都支持的版本中服务器优先的 KMIP 版本、保持打开并在丢失时重新打开的连接、30 秒的超时，以及对只进行读取的请求重试一次。"
 
 #: docs/cpp/settings.md
 msgid "A field that is an empty `std::optional`, or a list with nothing in it, is \"not set\": the default of the table holds. So is a 0 in `max_message_size` and `max_depth`. A 0 in `port` is refused (`InvalidArgumentError`). In the others, the table says what 0 does."
-msgstr ""
+msgstr "为空的 `std::optional` 字段，或其中没有任何内容的列表，表示“没有设置”：使用表中的默认值。`max_message_size` 和 `max_depth` 中的 0 也是如此。`port` 中的 0 会遭到拒绝（`InvalidArgumentError`）。对于其他字段，由表说明 0 的作用。"
 
 #: docs/cpp/settings.md
 msgid "A name, an IPv4 address or an IPv6 address without brackets, never with a port (`ConfigurationError` otherwise)."
-msgstr ""
+msgstr "名称、IPv4 地址或不带方括号的 IPv6 地址，绝不带有端口（否则为 `ConfigurationError`）。"
 
 #: docs/cpp/settings.md
 msgid "The port of KMIP over TLS; a server's HTTPS port may be another. Zero is refused."
-msgstr ""
+msgstr "基于 TLS 的 KMIP 端口；服务器的 HTTPS 端口可能是另一个。零会遭到拒绝。"
 
 #: docs/cpp/settings.md
 msgid "The authorities that may have signed the server's certificate, in PEM. Several go in one PEM, one after another."
-msgstr ""
+msgstr "可能为服务器证书签名的 CA，采用 PEM。多个 CA 放在一个 PEM 中，逐个排列。"
 
 #: docs/cpp/settings.md
 msgid "More files of authorities: those of all of them are trusted. From 1.5.0 on."
-msgstr ""
+msgstr "更多含有 CA 的文件：信任全部文件中的 CA。自 1.5.0 起。"
 
 #: docs/cpp/settings.md
 msgid "The client's certificate and its private key, as PEM files. The two go together."
-msgstr ""
+msgstr "客户端的证书及其私钥，为 PEM 文件。两者要一起给出。"
 
 #: docs/cpp/settings.md
 msgid "none: an encrypted PEM key is a `ConfigurationError`"
-msgstr ""
+msgstr "没有：已加密的 PEM 密钥为 `ConfigurationError`"
 
 #: docs/cpp/settings.md
 msgid "The passphrase of the private key. Nothing asks for it on the terminal."
-msgstr ""
+msgstr "私钥的口令。不会在终端上询问它。"
 
 #: docs/cpp/settings.md
 msgid "The certificate and key as a PKCS#12 archive, and its password."
-msgstr ""
+msgstr "以 PKCS#12 归档给出的证书和密钥，以及它的密码。"
 
 #: docs/cpp/settings.md
 msgid "The name the server's certificate must have, when it is not the host."
-msgstr ""
+msgstr "服务器证书必须具有的名称，如果与主机不同。"
 
 #: docs/cpp/settings.md
 msgid "Do not verify the server's certificate. For a test with throwaway certificates only."
-msgstr ""
+msgstr "不验证服务器的证书。只用于使用一次性证书的测试。"
 
 #: docs/cpp/settings.md
 msgid "TLS 1.2 / the newest OpenSSL has"
-msgstr ""
+msgstr "TLS 1.2 / OpenSSL 所具有的最新版本"
 
 #: docs/cpp/settings.md
 msgid "`TlsVersion::Tls1_2` or `Tls1_3`."
@@ -1843,7 +1843,7 @@ msgstr "`TlsVersion::Tls1_2` 或 `Tls1_3`。"
 
 #: docs/cpp/settings.md
 msgid "The cipher suites of TLS 1.2 and of TLS 1.3, in OpenSSL's syntax."
-msgstr ""
+msgstr "TLS 1.2 和 TLS 1.3 的密码套件，采用 OpenSSL 的语法。"
 
 #: docs/cpp/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](1))."
@@ -1851,11 +1851,11 @@ msgstr "要提供的密钥交换组，采用 OpenSSL 的格式（`\"X25519MLKEM7
 
 #: docs/cpp/settings.md
 msgid "none: nothing is checked"
-msgstr ""
+msgstr "没有：不作任何检查"
 
 #: docs/cpp/settings.md
 msgid "Send each message as an HTTPS `POST` request to that path, instead of straight over TLS. A path turns `https` on by itself."
-msgstr ""
+msgstr "把每条消息作为 HTTPS `POST` 请求发送到该路径，而不是直接基于 TLS。给出路径自身就会开启 `https`。"
 
 #: docs/cpp/settings.md
 msgid "`Ttlv`, `Json` or `Xml`."
@@ -1863,43 +1863,43 @@ msgstr "`Ttlv`、`Json` 或 `Xml`。"
 
 #: docs/cpp/settings.md
 msgid "The KMIP versions accepted; the server's preference decides among them. It is asked also if there is one."
-msgstr ""
+msgstr "所接受的 KMIP 版本；由服务器的优先顺序在其中作出决定。只有一个时也会询问服务器。"
 
 #: docs/cpp/settings.md
 msgid "The wait for each read and each write, not for a whole call. Negative: no limit. Zero is refused (`InvalidArgumentError`)."
-msgstr ""
+msgstr "每次读取和每次写入的等待时间，而不是整个调用的等待时间。负数：没有限制。零会遭到拒绝（`InvalidArgumentError`）。"
 
 #: docs/cpp/settings.md
 msgid "as `timeout`"
-msgstr ""
+msgstr "与 `timeout` 相同"
 
 #: docs/cpp/settings.md
 msgid "The wait for a whole exchange: writing a request and reading all of its response. Negative: no bound beyond `timeout`."
-msgstr ""
+msgstr "整个交互的等待时间：写入请求并读取其全部响应。负数：除 `timeout` 之外没有限制。"
 
 #: docs/cpp/settings.md
 msgid "The longest `Pool::get()` waits for a free connection. Negative: for ever. Zero does not wait."
-msgstr ""
+msgstr "`Pool::get()` 等待空闲连接的最长时间。负数：一直等待。零表示不等待。"
 
 #: docs/cpp/settings.md
 msgid "16 MiB / 64 levels"
-msgstr ""
+msgstr "16 MiB / 64 级"
 
 #: docs/cpp/settings.md
 msgid "The largest and the most deeply nested response read. A depth of more than 128 is taken as 128."
-msgstr ""
+msgstr "所读取的最大响应和最深嵌套。超过 128 的深度按 128 处理。"
 
 #: docs/cpp/settings.md
 msgid "no credential"
-msgstr ""
+msgstr "没有凭据"
 
 #: docs/cpp/settings.md
 msgid "From 1.4.0 on. More credentials, of any type, sent with every request: *Credential* structures ([how](1))."
-msgstr ""
+msgstr "自 1.4.0 起。随每个请求发送的更多凭据，可以是任何类型：*Credential* 结构（[做法](1)）。"
 
 #: docs/cpp/settings.md
 msgid "none, or the profile's product"
-msgstr ""
+msgstr "没有，或为 profile 的产品"
 
 #: docs/cpp/settings.md
 msgid "The products the server is: `Vendor::of(\"cosmian\")`, or with a version, `Vendor::of(\"cosmian\", 5, 30, 0)` ([vendors](1))."
@@ -2159,7 +2159,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/batch.cpp`](2)."
-msgstr ""
+msgstr "[C++ 指南](1)的一部分。完整的示例：[`bindings/cpp/examples/batch.cpp`](2)。"
 
 #: docs/cpp/batches.md
 msgid "Sending a batch"
@@ -2235,7 +2235,7 @@ msgstr ""
 
 #: docs/cpp/request-hook.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/request_hook.cpp`](2)."
-msgstr ""
+msgstr "[C++ 指南](1)的一部分。完整的示例：[`bindings/cpp/examples/request_hook.cpp`](2)。"
 
 #: docs/cpp/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in C++."
@@ -2447,7 +2447,7 @@ msgstr ""
 
 #: docs/cpp/server-requests.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/listener.cpp`](2)."
-msgstr ""
+msgstr "[C++ 指南](1)的一部分。完整的示例：[`bindings/cpp/examples/listener.cpp`](2)。"
 
 #: docs/cpp/server-requests.md
 msgid "KMIP defines five server-to-client operations: *Put*, *Notify*, *Query*, *Discover Versions*, and *Set Endpoint Role*. A C++ program populates a `kmipkit::Handler` struct and either accepts incoming TLS/HTTPS connections with `kmipkit::Listener` or swaps roles on an existing client connection with `client.serve(handler)`."
