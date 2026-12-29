@@ -250,6 +250,11 @@ fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
         operation_shortcuts(&operations)?,
     ));
 
+    files.push((
+        "../../../tests/KmipKit.Tests/OperationStarts.g.cs".into(),
+        operation_starts(&operations)?,
+    ));
+
     let attributes = attributes::load(root)?;
     files.push((
         "Attributes.g.cs".into(),
@@ -1978,6 +1983,51 @@ fn operations_interface(operations: &[Operation], asynchronous: bool) -> String 
     }
     out.push_str("}\n");
     out
+}
+
+/// What the test of the operations calls each shortcut of [`operation_shortcuts`] with.
+fn operation_starts(operations: &[Operation]) -> Result<String, String> {
+    let mut cases = String::new();
+    for operation in operations {
+        let Some(start) = starts::of(&operation.snake)? else {
+            continue;
+        };
+        let mut given = Vec::new();
+        for name in start.takes {
+            let field = operation.request.fields.iter().find(|f| f.name == *name);
+            let field = field.ok_or_else(|| format!("{}: no field {name}", operation.snake))?;
+            let value = format!("r.{}", upper_camel(name));
+            given.push(match field.kind {
+                Kind::Ids if (operation.snake.as_str(), *name) == starts::ONE => value + "![0]",
+                _ if field.kind.csharp_type().ends_with('?') => value + "!",
+                _ => value,
+            });
+        }
+        let _ = writeln!(
+            cases,
+            "        {}{} => on.{}({}),",
+            operation.request_class(),
+            if given.is_empty() { "" } else { " r" },
+            operation.method(),
+            given.join(", ")
+        );
+    }
+    let mut out = file_start(&[], "KmipKit.Tests");
+    out.push_str(
+        "/// <summary>The shortcut of each operation, called with the values of a request that has every field.</summary>\n\
+         internal static class OperationStarts\n{\n",
+    );
+    for on in ["Client", "AsyncPool"] {
+        let _ = writeln!(
+            out,
+            "    /// <summary>Null for those that are written by hand.</summary>\n    \
+             internal static object? Of({on} on, object request) => request switch\n    {{\n{cases}        \
+             _ => null,\n    }};{}",
+            if on == "Client" { "\n" } else { "" }
+        );
+    }
+    out.push_str("}\n");
+    Ok(out)
 }
 
 /// `OperationShortcuts`: the starts of the Rust client that `IShortcuts` does not

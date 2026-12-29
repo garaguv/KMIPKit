@@ -43,6 +43,8 @@ const PACKAGE: &str = "io.github.kmipkit";
 /// Where the generated files that are not Java go (`resources/...` in the
 /// list of generated files): the resources of the jar.
 const MAIN: &str = "bindings/java/src/main";
+/// Where the tests live: what is generated for them starts with `test/`.
+const TEST: &str = "bindings/java/src/test/java/io/github/kmipkit";
 
 /// The constants of the specification and of the vendors, as C names them.
 const CONSTANTS_HEADER: &str = "crates/kmipkit-ffi/include/kmipkit_constants.h";
@@ -112,7 +114,9 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let mut stale = Vec::new();
     let mut wanted = BTreeSet::new();
     for (name, text) in &files {
-        let path = if name.starts_with("resources/") {
+        let path = if let Some(test) = name.strip_prefix("test/") {
+            root.join(TEST).join(test)
+        } else if name.starts_with("resources/") {
             root.join(MAIN).join(name)
         } else {
             out.join(name)
@@ -277,6 +281,10 @@ fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
         *text = in_java_names(text, &names);
     }
     files.push(("resources/io/github/kmipkit/c-names.txt".into(), names));
+    files.push((
+        "test/OperationStarts.java".into(),
+        operation_starts(&operations)?,
+    ));
     Ok(files)
 }
 
@@ -2851,6 +2859,47 @@ fn operation_shortcuts(operations: &[Operation], asynchronous: bool) -> Result<S
                 parameters.join(", "),
             );
         }
+    }
+    out.push_str("}\n");
+    Ok(out)
+}
+
+/// What the test of the operations calls each shortcut of [`operation_shortcuts`] with.
+fn operation_starts(operations: &[Operation]) -> Result<String, String> {
+    let mut cases = String::new();
+    for operation in operations {
+        let Some(start) = starts::of(&operation.snake)? else {
+            continue;
+        };
+        let given: Vec<String> = start
+            .takes
+            .iter()
+            .map(|name| {
+                let one = (operation.snake.as_str(), *name) == starts::ONE;
+                let get = if one { ".get(0)" } else { "" };
+                format!("r.{}(){get}", lower_camel(name))
+            })
+            .collect();
+        let _ = writeln!(
+            cases,
+            "            case {} r -> on.{}({});",
+            operation.request_class(),
+            operation.method(),
+            given.join(", ")
+        );
+    }
+    let mut out = file_start(&[], PACKAGE);
+    out.push_str(
+        "/** The shortcut of each operation, called with the values of a request that has every field. */\n\
+         final class OperationStarts {\n    private OperationStarts() {}\n",
+    );
+    for on in ["Client", "AsyncPool"] {
+        let _ = write!(
+            out,
+            "\n    /** Null for those that are written by hand. */\n    \
+             static Shortcut<?, ?, ?> of({on} on, Request<?> request) {{\n        \
+             return switch (request) {{\n{cases}            default -> null;\n        }};\n    }}\n"
+        );
     }
     out.push_str("}\n");
     Ok(out)

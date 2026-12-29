@@ -970,3 +970,115 @@ pub fn serve_trickling(certificates: &Certificates, pause: std::time::Duration) 
     });
     port
 }
+
+/// The payload that `list`, `crates/kmipkit-ffi/tests/operations.txt`, has for
+/// each operation (`Create request 2.1`), in hexadecimal.
+pub fn operation_payloads(list: &str) -> std::collections::HashMap<String, String> {
+    let mut payloads = std::collections::HashMap::new();
+    let mut names = Vec::new();
+    for line in list.lines() {
+        if let Some(name) = line.strip_prefix('[') {
+            let mut words = name.trim_end_matches(']').split(' ');
+            let (operation, what) = (words.next().unwrap(), words.next().unwrap());
+            let version = |version| format!("{operation} {what} {version}");
+            names = words.map(version).collect();
+        } else if let Some(payload) = line.strip_prefix("= ") {
+            payloads.extend(names.drain(..).map(|name| (name, payload.to_string())));
+        }
+    }
+    payloads
+}
+
+/// Starts a server straight over TLS, in TTLV, JSON or XML, that has the
+/// whole answer of every operation in each version of KMIP, and gives it to
+/// the request that is, byte for byte, the one of the same list; to any other,
+/// a failure that says both. A *Poll* whose *Asynchronous Correlation Value*
+/// is the name of an operation (`Create`) has the answer of that one. What the
+/// tests of the classes of every operation, in each language, send to.
+pub fn serve_operations(certificates: &Certificates) -> u16 {
+    let list = include_str!("../../../kmipkit-ffi/tests/operations.txt");
+    let payloads = Arc::new(operation_payloads(list));
+    serve_tls(
+        certificates,
+        std::time::Duration::ZERO,
+        move |mut stream| {
+            let mut received = Vec::new();
+            let mut chunk = [0; 4096];
+            while let Ok(read @ 1..) = stream.read(&mut chunk) {
+                received.extend_from_slice(&chunk[..read]);
+                let encoding = match received[0] {
+                    b'{' => Encoding::Json,
+                    b'<' => Encoding::Xml,
+                    _ => Encoding::Ttlv,
+                };
+                // A message that is not complete does not decode.
+                let ttlv = match encoding {
+                    Encoding::Ttlv => received.clone(),
+                    _ => to_ttlv(encoding, received.trim_ascii_end()).unwrap_or_default(),
+                };
+                let Ok(tree) = ttlv::decode(&ttlv) else {
+                    continue;
+                };
+                let response = operation_answers(&payloads, &tree);
+                // To the last byte: also what the list does not have, before the payload.
+                assert_eq!(ttlv::encode(&tree).unwrap(), ttlv);
+                let mut response = from_ttlv(encoding, response);
+                if encoding != Encoding::Ttlv {
+                    response.push(b'\n');
+                }
+                if stream.write_all(&response).is_err() {
+                    break;
+                }
+                received.clear();
+            }
+        },
+    )
+}
+
+/// What [`serve_operations`] answers.
+fn operation_answers(
+    payloads: &std::collections::HashMap<String, String>,
+    request: &ttlv::Ttlv,
+) -> Vec<u8> {
+    use kmipkit::protocol::message::{ResponseBatchItem, ResponseHeader, ResponseMessage};
+    use kmipkit::spec::{ResultReason, Tag};
+    let hex = |tag, fields: &[ttlv::Ttlv]| -> String {
+        let bytes = ttlv::encode(&ttlv::Ttlv::structure(tag, fields.to_vec())).unwrap();
+        bytes.iter().map(|byte| format!("{byte:02X}")).collect()
+    };
+    let request = RequestMessage::decode(request).expect("a request");
+    let version = request.header.version;
+    let answer = |item: &RequestBatchItem| -> ResponseBatchItem {
+        let operation = item.operation.known().expect("an operation");
+        let payload = |name: &str, what| payloads.get(&format!("{name} {what} {version}"));
+        let give = |name: &str| {
+            let hex = payload(name, "response").expect("a response");
+            let digit = |at| u8::from_str_radix(&hex[at..at + 2], 16).unwrap();
+            let bytes: Vec<u8> = (0..hex.len()).step_by(2).map(digit).collect();
+            let ttlv::Value::Structure(fields) = &ttlv::decode(&bytes).unwrap().value else {
+                panic!("not a payload");
+            };
+            ResponseBatchItem::success(operation, fields.clone())
+        };
+        let expected = payload(&format!("{operation:?}"), "request");
+        let given = hex(Tag::RequestPayload, &item.payload);
+        let mut answer = if Some(&given) == expected {
+            give(&format!("{operation:?}"))
+        } else if operation == Operation::Poll
+            && let Some(kmipkit::ttlv::Value::ByteString(name)) =
+                item.payload.first().map(|value| &value.value)
+        {
+            give(std::str::from_utf8(name).expect("the name of an operation"))
+        } else {
+            let why = format!("{operation:?} is {given}, and not {expected:?}");
+            crate::fake::failure(Some(operation), (ResultReason::InvalidMessage, why))
+        };
+        answer.unique_batch_item_id = item.unique_batch_item_id.clone();
+        answer
+    };
+    let response = ResponseMessage {
+        header: ResponseHeader::new(version, 978_307_200),
+        batch_items: request.batch_items.iter().map(answer).collect(),
+    };
+    ttlv::encode(&response.encode().expect("a valid response")).unwrap()
+}

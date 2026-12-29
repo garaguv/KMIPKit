@@ -9,8 +9,9 @@ use std::fmt::Write as _;
 
 use crate::attributes::{Attribute, Kind};
 use crate::codegen::Spec;
-use crate::ffi::{self, Field, Type};
+use crate::ffi::{self, Field, Operation, Payload, Type};
 use crate::ident;
+use crate::starts;
 
 /// A field with a value: as the list says it, and as Rust does.
 struct Value {
@@ -107,14 +108,25 @@ const KEY_BLOCKS: [(&str, &str, &str); 2] = [
 
 /// The first value of an enumeration that every version has, or the first.
 fn enumeration(spec: &Spec, name: &str) -> Result<u32, String> {
+    enumeration_at(spec, name, 0)
+}
+
+/// The value of an enumeration in the place `at` of those that every version
+/// has, which starts again after the last; of all of them, if there are none.
+fn enumeration_at(spec: &Spec, name: &str, at: usize) -> Result<u32, String> {
     for (table, entries) in &spec.enumerations {
         if ident::camel("Enumeration", table)? == name {
-            let everywhere = |entry: &&crate::codegen::MergedEntry| (0..3).all(|v| entry.is_in(v));
-            let all = &entries.entries;
-            let found = all.iter().find(|(_, entry)| everywhere(entry));
-            let found = found.or_else(|| all.iter().next());
-            return found
+            let everywhere = |entry: &crate::codegen::MergedEntry| (0..3).all(|v| entry.is_in(v));
+            let all = entries.entries.iter();
+            let mut values: Vec<u32> = all
+                .clone()
+                .filter(|(_, entry)| everywhere(entry))
                 .map(|(value, _)| *value)
+                .collect();
+            if values.is_empty() {
+                values = all.map(|(value, _)| *value).collect();
+            }
+            return (values.get(at % values.len().max(1)).copied())
                 .ok_or_else(|| format!("{name} has no values"));
         }
     }
@@ -295,6 +307,7 @@ fn attribute_samples(attributes: &[Attribute], spec: &Spec) -> Result<String, St
 
 /// `src/samples.rs` of `kmipkit-ffi`.
 pub fn rust(
+    operations: &[Operation],
     types: &[Type],
     attributes: &[Attribute],
     spec: &Spec,
@@ -303,12 +316,18 @@ pub fn rust(
     let mut out = format!(
         "// {notice}\n\n\
          //! A value of every structure of `types.rs`, built as a program does,\n\
-         //! with its fields as `tests/types.txt` lists them.\n\n\
+         //! with its fields as `tests/types.txt` lists them; and of every request\n\
+         //! and response, as `tests/operations.txt` does.\n\n\
          #![allow(clippy::useless_conversion)]\n\n\
          use kmipkit::Secret;\n\
          use kmipkit::protocol::attributes::Attribute;\n\
-         use kmipkit::protocol::{{Enumerated, Identifier}};\n\n\
-         use crate::generated::types;\n\
+         use kmipkit::protocol::objects::ManagedObject;\n\
+         use kmipkit::protocol::operations::{{self, AdjustmentValue, AttributeReference, Data, LeaseTime}};\n\
+         use kmipkit::protocol::{{Enumerated, Identifier}};\n\
+         use kmipkit::spec::{{self, Mask, Tag}};\n\
+         use kmipkit::Version;\n\n\
+         use crate::generated::{{self, types}};\n\
+         use crate::operation_samples::{{Given, OperationSample, fit, operation, password, vendor_field}};\n\
          use crate::types::tests::{{Sample, attribute, item, sample}};\n\n"
     );
     let mut all = String::new();
@@ -330,7 +349,7 @@ pub fn rust(
         let snake = ffi::snake(&each.payload.name);
         let _ = writeln!(
             out,
-            "fn {snake}_{variant}() -> {path} {{\n{path} {{ {fields} }}\n}}\n",
+            "pub(crate) fn {snake}_{variant}() -> {path} {{\n{path} {{ {fields} }}\n}}\n",
             path = each.path
         );
     };
@@ -378,5 +397,394 @@ pub fn rust(
          {{\nvec![\n{}]\n}}",
         attribute_samples(attributes, spec)?
     );
+    out.push_str(&operation_samples(operations, types, spec)?);
     Ok(out)
 }
+
+/// What the type of a field of a payload does not say, as [`CHOSEN`].
+const CHOSEN_IN_PAYLOADS: [(&str, &str, &str, &str, &str); 7] = [
+    // What a shortcut fills by itself, or takes one of (`starts.rs`).
+    (
+        "CreateSplitKeyRequest",
+        "object_type",
+        "number",
+        "5",
+        "Enumerated::from_value(5)",
+    ),
+    (
+        "PutRequest",
+        "put_function",
+        "number",
+        "1",
+        "Enumerated::from_value(1)",
+    ),
+    (
+        "DeriveKeyRequest",
+        "unique_identifiers",
+        "ids",
+        "a-key",
+        "vec![Identifier::from(\"a-key\")]",
+    ),
+    // That of the object beside it, a Symmetric Key.
+    (
+        "",
+        "object_type",
+        "number",
+        "2",
+        "Enumerated::from_value(2)",
+    ),
+    (
+        "CreateCredentialRequest",
+        "credential",
+        "object",
+        "",
+        "password()",
+    ),
+    // The calls of some languages take the first two on their own.
+    (
+        "CreateKeyPairRequest",
+        "common_attributes",
+        "attributes",
+        "",
+        "vec![Attribute::CryptographicAlgorithm(Enumerated::from_value(4)), \
+         Attribute::CryptographicLength(2048), Attribute::Name(\"common\".into())]",
+    ),
+    // The payload of the operation polled.
+    (
+        "PollResponse",
+        "fields",
+        "items",
+        "42009407000000026964000000000000",
+        "vec![item(\"42009407000000026964000000000000\")]",
+    ),
+];
+
+/// The structures that payloads have in every version, and that have fields of
+/// a later one: `operation_samples.rs` has each without those, and not empty.
+const WITHOUT_THE_NEW: [&str; 4] = [
+    "CryptographicParameters",
+    "DerivationParameters",
+    "Rights",
+    "CapabilityInformation",
+];
+
+/// The value of a field of a payload. The text is empty if it depends on the
+/// version: what has the bytes of the payload finds it there, by its tag.
+/// Those of one type are not the same: two that change places are seen.
+fn payload_value(
+    spec: &Spec,
+    types: &[Type],
+    owner: &str,
+    field: &Field,
+    at: usize,
+) -> Result<Value, String> {
+    let made = |kind, text: String, rust: String| Value { kind, text, rust };
+    let whole = field.rust_type.as_str();
+    let optional = whole.starts_with("Option<");
+    for (of, name, kind, text, rust) in CHOSEN_IN_PAYLOADS {
+        if (of.is_empty() || of == owner) && name == field.name && !whole.starts_with("Vec<Enum") {
+            return Ok(match optional {
+                true => made(kind, text.into(), format!("Some({rust})")),
+                false => made(kind, text.into(), rust.into()),
+            });
+        }
+    }
+    let given = match optional {
+        true => ffi::element(whole),
+        false => whole,
+    };
+    let tag = field.tag.as_deref().unwrap_or("Attributes");
+    let bytes = |at: usize| -> (String, String) {
+        let bytes: Vec<u8> = (0..8).map(|n| (at * 16 + n + 1) as u8 & 0x7f).collect();
+        let hex = bytes.iter().map(|byte| format!("{byte:02X}")).collect();
+        (hex, format!("vec!{bytes:?}"))
+    };
+    let one = |inner: &str, at: usize| -> Result<Value, String> {
+        let text = format!("{} \u{e9} {at}", field.name);
+        let id = format!("{}-{at}", field.name.replace('_', "-"));
+        // An answer is about the object its request named, in whatever place.
+        let id = match field.name.as_str() {
+            "unique_identifier" => "a-key".to_string(),
+            _ => id,
+        };
+        let (hex, vec) = bytes(at);
+        // Over 32 bits, for what is read as less.
+        let long = (5_000_000_000 + at as u64).to_string();
+        Ok(match inner {
+            "String" => made("text", text.clone(), format!("{text:?}.to_string()")),
+            "Vec<u8>" => made("bytes", hex, vec),
+            "Secret<Vec<u8>>" => made("bytes", hex, format!("Secret::from({vec})")),
+            "bool" => made(
+                "boolean",
+                at.is_multiple_of(2).to_string(),
+                at.is_multiple_of(2).to_string(),
+            ),
+            "i32" | "u32" => made("number", at.to_string(), at.to_string()),
+            "i64" => made("number", long.clone(), long),
+            "Identifier" => made("id", id.clone(), format!("Identifier::from({id:?})")),
+            "Data" => made("data", hex, format!("Data::Bytes(Secret::from({vec}))")),
+            "ManagedObject" => made(
+                "object",
+                String::new(),
+                "ManagedObject::SymmetricKey(symmetric_key_full().key_block.try_into().unwrap())"
+                    .into(),
+            ),
+            "Attribute" => made(
+                "attribute",
+                String::new(),
+                format!("Attribute::CryptographicLength({at})"),
+            ),
+            "Vec<Attribute>" => made(
+                "attributes",
+                String::new(),
+                format!(
+                    "vec![Attribute::CryptographicLength({at}), Attribute::Name({id:?}.into())]"
+                ),
+            ),
+            "AttributeReference" => made(
+                "item",
+                String::new(),
+                match at % 2 {
+                    0 => format!("AttributeReference::from((\"x.vendor\", {id:?}))"),
+                    _ => "AttributeReference::from(Tag::CryptographicLength)".to_string(),
+                },
+            ),
+            "AdjustmentValue" => made(
+                "item",
+                String::new(),
+                format!("AdjustmentValue::Integer({at})"),
+            ),
+            "LeaseTime" => made("item", String::new(), format!("LeaseTime::Interval({at})")),
+            _ if inner.starts_with("Enumerated<") => {
+                let number = enumeration_at(spec, ffi::element_of("Enumerated", inner), at)?;
+                made(
+                    "number",
+                    number.to_string(),
+                    format!("Enumerated::from_value({number})"),
+                )
+            }
+            _ if inner.ends_with("Mask") => made(
+                "number",
+                at.to_string(),
+                format!("spec::{inner}::from_bits({at})"),
+            ),
+            _ if types.iter().any(|each| each.payload.name == inner) => {
+                let name = ffi::snake(inner);
+                let of = |variant| format!("|| {name}_{variant}().try_into().unwrap()");
+                made(
+                    "item",
+                    String::new(),
+                    format!(
+                        "fit(version, Tag::{tag}, [{}, {}])",
+                        of("full"),
+                        match WITHOUT_THE_NEW.contains(&inner) {
+                            true => format!("crate::operation_samples::{name}_of_2"),
+                            false => of("minimal"),
+                        }
+                    ),
+                )
+            }
+            _ => return Err(format!("no sample of a `{inner}` ({owner}.{})", field.name)),
+        })
+    };
+    let many = given.starts_with("Vec<") && !matches!(given, "Vec<u8>" | "Vec<Attribute>");
+    let mut value = if many {
+        let inner = ffi::element(given);
+        let values = [one(inner, at)?, one(inner, at + 1)?];
+        let kind = match values[0].kind {
+            "text" => "texts",
+            "bytes" => "bytes_list",
+            "number" => "numbers",
+            "id" => "ids",
+            _ => "items",
+        };
+        let text = match values[0].text.as_str() {
+            "" => String::new(),
+            first => format!("{first}|{}", values[1].text),
+        };
+        made(
+            kind,
+            text,
+            format!("vec![{}, {}]", values[0].rust, values[1].rust),
+        )
+    } else {
+        one(given, at)?
+    };
+    if optional {
+        value.rust = format!("Some({})", value.rust);
+    }
+    Ok(value)
+}
+
+/// The function that makes a request or a response with the fields it is
+/// told, and the list of them.
+fn payload_sample(
+    out: &mut String,
+    spec: &Spec,
+    types: &[Type],
+    payload: &Payload,
+) -> Result<String, String> {
+    let name = &payload.name;
+    let (mut fields, mut list) = (String::new(), String::new());
+    for (index, field) in payload.fields.iter().enumerate() {
+        let value = payload_value(spec, types, name, field, index + 1)?;
+        let optional = field.rust_type.starts_with("Option<")
+            || field.rust_type.starts_with("Vec<") && field.rust_type != "Vec<u8>";
+        let _ = match optional {
+            true => writeln!(
+                fields,
+                "{0}: if given({0:?}) {{ {1} }} else {{ Default::default() }},",
+                field.name, value.rust
+            ),
+            false => writeln!(fields, "{}: {},", field.name, value.rust),
+        };
+        let tag = match (&field.tag, value.kind) {
+            (Some(tag), _) => format!("Some(Tag::{tag})"),
+            (None, "attributes") => "Some(Tag::Attributes)".to_string(),
+            (None, _) => "None".to_string(),
+        };
+        let _ = writeln!(
+            list,
+            "({:?}, {:?}, {:?}, {tag}, {optional}),",
+            field.name, value.kind, value.text
+        );
+    }
+    if name.ends_with("Response") {
+        fields.push_str(
+            "raw_ttlv: Default::default(), raw_json: Default::default(), \
+             raw_xml: Default::default(), extensions: vec![vendor_field()], \
+             unread_attributes: Vec::new(), message_extensions: Vec::new(),",
+        );
+    }
+    let _ = writeln!(
+        out,
+        "#[allow(unused_variables)]\n\
+         fn {}(version: Version, given: Given<'_>) -> operations::{name} {{\n\
+         operations::{name} {{\n{fields}}}\n}}\n",
+        ffi::snake(name)
+    );
+    Ok(list)
+}
+
+/// `operations()`: a request and a response of every operation.
+fn operation_samples(
+    operations: &[Operation],
+    types: &[Type],
+    spec: &Spec,
+) -> Result<String, String> {
+    let (mut out, mut all) = (String::from("\n"), String::new());
+    for each in operations {
+        let request = payload_sample(&mut out, spec, types, &each.request)?;
+        let response = payload_sample(&mut out, spec, types, &each.response)?;
+        let snake = &each.snake;
+        let _ = writeln!(
+            all,
+            "operation::<generated::{snake}::kmip_{snake}_request, \
+             generated::{snake}::kmip_{snake}_response>({:?}, \
+             ({}, &[{request}]), ({}, &[{response}])),",
+            each.variant,
+            ffi::snake(&each.request.name),
+            ffi::snake(&each.response.name),
+        );
+    }
+    let _ = writeln!(
+        out,
+        "/// A request and a response of every operation, with every field that each version has.\n\
+         pub(crate) fn operations() -> Vec<OperationSample> {{\nvec![\n{all}]\n}}"
+    );
+    Ok(out)
+}
+
+/// What the test of C needs to go over the operations: the fields of each
+/// structure, with their types and places, and its functions.
+pub fn c(operations: &[Operation], spec: &Spec) -> Result<String, String> {
+    let (mut out, mut all) = (String::new(), String::new());
+    for each in operations {
+        let snake = &each.snake;
+        for (what, payload) in [("request", &each.request), ("response", &each.response)] {
+            let structure = format!("kmip_{snake}_{what}");
+            let _ = writeln!(out, "static const struct field {snake}_{what}[] = {{");
+            for field in &payload.fields {
+                let c = ffi::crossing(&field.rust_type).c;
+                let (name, member) = (&field.name, field.c_name());
+                let _ = writeln!(
+                    out,
+                    "    {{\"{name}\", \"{c}\", offsetof({structure}, {member})}},"
+                );
+            }
+            out.push_str("    {NULL, NULL, 0},\n};\n");
+        }
+        let _ = writeln!(
+            all,
+            "    OPERATION({}, {snake}, {}),",
+            each.variant,
+            ffi::operation_constant(spec, each)?
+        );
+        let _ = writeln!(out, "FUNCTIONS({snake})\n");
+    }
+    let _ = write!(
+        out,
+        "static const struct operation operations[] = {{\n{all}}};\n"
+    );
+    Ok(out)
+}
+
+/// Each shortcut of Rust that `starts.rs` has, called with the values of a
+/// request that has every field, for `crates/kmipkit/tests/operations.rs`.
+pub fn starts_of_rust(operations: &[Operation], notice: &str) -> Result<String, String> {
+    let (mut impls, mut all) = (String::new(), String::new());
+    for each in operations {
+        let Some(start) = starts::of(&each.snake)? else {
+            continue;
+        };
+        let mut given = Vec::new();
+        for name in start.takes {
+            let field = each.request.fields.iter().find(|field| field.name == *name);
+            let field = field.ok_or_else(|| format!("{}: no field {name}", each.snake))?;
+            let value = format!("self.{name}.clone()");
+            let whole = field.rust_type.as_str();
+            given.push(if (each.snake.as_str(), *name) == starts::ONE {
+                format!("self.{name}[0].clone()")
+            } else if whole.starts_with("Vec<Enumerated<") {
+                format!("self.{name}.iter().map(|each| each.known().unwrap())")
+            } else if whole.starts_with("Enumerated<") {
+                format!("self.{name}.known().unwrap()")
+            } else if whole.starts_with("Option<") && !OPTIONS_TAKEN.contains(name) {
+                format!("{value}.unwrap()")
+            } else if matches!(whole, "i32" | "i64" | "u32") {
+                format!("self.{name}")
+            } else {
+                value
+            });
+        }
+        let (name, snake) = (&each.request.name, &each.snake);
+        let fields = start.takes.len() + usize::from(start.fills.is_some());
+        let _ = writeln!(
+            impls,
+            "impl Started for operations::{name} {{\n\
+             const FIELDS: usize = {fields};\n\
+             fn started(&self, client: &mut Client) -> Self {{\n\
+             client.{snake}({}).into_request()\n}}\n}}\n",
+            given.join(", ")
+        );
+        let _ = writeln!(all, "each.start::<operations::{name}>();");
+    }
+    Ok(format!(
+        "// {notice}\n\n\
+         //! The shortcuts of the operations, called with the values of a request.\n\n\
+         use kmipkit::Client;\n\
+         use kmipkit::protocol::operations::{{self, Operation}};\n\n\
+         /// A request that a shortcut makes from the values of this one.\n\
+         pub trait Started: Operation {{\n\
+         /// How many fields it has at least.\n\
+         const FIELDS: usize;\n\
+         fn started(&self, client: &mut Client) -> Self;\n}}\n\n\
+         /// What is done with each of them.\n\
+         pub trait Each {{\nfn start<O: Started>(&mut self);\n}}\n\n\
+         {impls}\n\
+         pub fn all(each: &mut impl Each) {{\n{all}}}\n"
+    ))
+}
+
+/// The fields that the calls of Rust take as they are, with none to clear them.
+const OPTIONS_TAKEN: [&str; 2] = ["defaults_information", "constraints"];

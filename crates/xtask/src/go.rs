@@ -26,6 +26,7 @@ const OPERATIONS_OUT: &str = "bindings/go/operations_gen.go";
 const TYPES_OUT: &str = "bindings/go/types_gen.go";
 const ATTRIBUTES_OUT: &str = "bindings/go/attributes_gen.go";
 const TYPES_TEST_OUT: &str = "bindings/go/types_gen_test.go";
+const STARTS_TEST_OUT: &str = "bindings/go/operations_gen_test.go";
 const HINTS_OUT: &str = "bindings/go/hints_gen.go";
 const HEADERS: &str = "crates/kmipkit-ffi/include";
 
@@ -121,6 +122,10 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         (
             TYPES_TEST_OUT.to_string(),
             types::test_file(&kmip_types, &names),
+        ),
+        (
+            STARTS_TEST_OUT.to_string(),
+            starts_test_file(&operations, &spec, &names)?,
         ),
         (HINTS_OUT.to_string(), hints_text),
     ];
@@ -906,6 +911,46 @@ fn go_start(
         sets.join(", ")
     );
     Ok(())
+}
+
+/// What the test of the operations calls each constructor of [`go_start`] with.
+fn starts_test_file(
+    operations: &[Operation],
+    spec: &Spec,
+    names: &Names,
+) -> Result<String, String> {
+    let go_names = operation_names(operations, spec)?;
+    let mut cases = String::new();
+    for operation in operations {
+        let Some(start) = starts::of(&operation.snake)? else {
+            continue;
+        };
+        let request = payload_name(&operation.request, operation, &go_names[&operation.snake].0);
+        let fields = go_fields(&operation.request, names)?;
+        let mut given = Vec::new();
+        for name in start.takes {
+            let field = fields.iter().find(|each| each.field.name == *name);
+            let field = field.ok_or_else(|| format!("{}: no field {name}", start.operation))?;
+            let value = format!("r.{}", field.go_name);
+            given.push(match field.crossing.go.as_str() {
+                "[]ID" if (start.operation, *name) == starts::ONE => value + "[0]",
+                "OperationData" => value + ".Bytes",
+                _ if *name == "attribute_reference" => format!("referenceIn({value})"),
+                _ => value,
+            });
+        }
+        let call = format!("return kmipkit.New{request}({})", given.join(", "));
+        let _ = writeln!(cases, "\tcase *kmipkit.{request}:\n\t\t{call}");
+    }
+    Ok(format!(
+        "{NOTICE}\n\n\
+         package kmipkit_test\n\n\
+         import kmipkit \"github.com/garaguv/KMIPKit/bindings/go\"\n\n\
+         // startOf is the request that the shortcut of the operation makes with the\n\
+         // values of one that has every field; nil for those that are written by hand.\n\
+         func startOf(request kmipkit.Request) kmipkit.Request {{\n\
+         \tswitch r := request.(type) {{\n{cases}\t}}\n\treturn nil\n}}\n"
+    ))
 }
 
 fn operations_file(operations: &[Operation], spec: &Spec, names: &Names) -> Result<String, String> {

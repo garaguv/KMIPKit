@@ -1155,6 +1155,22 @@ fn the_rest_of_the_common_tests_pass_from_c() {
     assert_eq!(printed, "ok\n");
 }
 
+/// Every operation with every field, in every form of a call (`tests/c/operations.c`).
+#[test]
+fn every_operation_is_written_and_read_from_c() {
+    let ground = Ground::new("c-operations");
+    let port = servers::serve_operations(&ground.certificates);
+    let lists = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+    let printed = ground.run_test_program_with(
+        "operations",
+        &[
+            ("KMIP_TEST_PORT", port.to_string()),
+            ("KMIP_TEST_LISTS", lists.display().to_string()),
+        ],
+    );
+    assert_eq!(printed, "ok\n");
+}
+
 /// Tokens signed from C (`tests/c/jws.c`) and by its example, which josekit
 /// verifies with the JWK Set alone.
 #[test]

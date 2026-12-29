@@ -26,6 +26,8 @@ const RUST_OUT: &str = "crates/kmipkit-ffi/src/generated.rs";
 const SAMPLES_OUT: &str = "crates/kmipkit-ffi/src/samples.rs";
 const OPERATIONS_HEADER: &str = "crates/kmipkit-ffi/include/kmipkit_operations.h";
 const CONSTANTS_HEADER: &str = "crates/kmipkit-ffi/include/kmipkit_constants.h";
+const STARTS_TEST: &str = "crates/kmipkit/tests/starts/mod.rs";
+const OPERATIONS_TEST: &str = "crates/kmipkit-ffi/tests/c/operations.inc";
 const ATTRIBUTES_TEST: &str = "crates/kmipkit-ffi/tests/c/attributes.inc";
 
 /// Where every payload can be named from.
@@ -198,7 +200,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
             SAMPLES_OUT,
             codegen::rustfmt(
                 root,
-                &crate::samples::rust(&types, &attributes, &spec, NOTICE)?,
+                &crate::samples::rust(&operations, &types, &attributes, &spec, NOTICE)?,
             )?,
         ),
         (
@@ -209,6 +211,17 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         (
             ATTRIBUTES_TEST,
             format!("/* {NOTICE} */\n\n{}", attributes::test_list(&attributes)),
+        ),
+        (
+            STARTS_TEST,
+            codegen::rustfmt(root, &crate::samples::starts_of_rust(&operations, NOTICE)?)?,
+        ),
+        (
+            OPERATIONS_TEST,
+            format!(
+                "/* {NOTICE} */\n\n{}",
+                crate::samples::c(&operations, &spec)?
+            ),
         ),
         (
             crate::ffi_header::HEADER,
@@ -434,6 +447,13 @@ pub(crate) fn element(rust_type: &str) -> &str {
         .iter()
         .find_map(|outer| rust_type.strip_prefix(outer)?.strip_suffix('>'))
         .unwrap_or(rust_type)
+}
+
+/// `Outer<X>` → `X`.
+pub(crate) fn element_of<'a>(outer: &str, rust_type: &'a str) -> &'a str {
+    let inner = rust_type.strip_prefix(outer);
+    let inner = inner.and_then(|rest| rest.strip_prefix('<')?.strip_suffix('>'));
+    inner.unwrap_or(rust_type)
 }
 
 /// How a field of a structure of [`TYPES`] crosses: as one of a payload does,
@@ -707,6 +727,21 @@ pub(crate) fn screaming(name: &str) -> String {
         .map(str::to_ascii_uppercase)
         .collect();
     words.join("_")
+}
+
+/// `KMIP_OPERATION_CREATE_KEY_PAIR`.
+pub(crate) fn operation_constant(spec: &Spec, operation: &Operation) -> Result<String, String> {
+    let table = spec.enumerations.get("Operation");
+    for entry in table
+        .ok_or("spec: no Operation enumeration")?
+        .entries
+        .values()
+    {
+        if ident::camel("Operation", &entry.name)? == operation.variant {
+            return Ok(format!("KMIP_OPERATION_{}", screaming(&entry.name)));
+        }
+    }
+    Err(format!("spec: no operation `{}`", operation.variant))
 }
 
 /// `CreateKeyPair` → `create_key_pair`.
@@ -1178,10 +1213,6 @@ fn operations_header(
     attributes: &[Attribute],
     spec: &Spec,
 ) -> Result<String, String> {
-    let table = spec
-        .enumerations
-        .get("Operation")
-        .ok_or("spec: no Operation enumeration")?;
     let mut out = format!(
         "/* {NOTICE} */\n\n\
          /*\n \
@@ -1216,14 +1247,7 @@ fn operations_header(
     let mut from_poll =
         String::from("\n/* ---- The answer of Poll, as that of the operation polled ---- */\n");
     for operation in operations {
-        let mut constant = None;
-        for entry in table.entries.values() {
-            if ident::camel("Operation", &entry.name)? == operation.variant {
-                constant = Some(format!("KMIP_OPERATION_{}", screaming(&entry.name)));
-            }
-        }
-        let constant =
-            constant.ok_or_else(|| format!("spec: no operation `{}`", operation.variant))?;
+        let constant = operation_constant(spec, operation)?;
         let snake = &operation.snake;
         let _ = writeln!(
             out,
