@@ -958,6 +958,31 @@ async fn an_object_named_by_a_reference() {
     assert_eq!(lab.live(), Vec::<String>::new());
 }
 
+/// A status of 1.5.1 says no type, also of an object named by a reference: it is
+/// not gone because the server has none with that text.
+#[tokio::test]
+async fn a_status_that_does_not_say_it_is_a_reference() {
+    let lab = Lab::new();
+    lab.refers();
+    lab.declare(json!({"deletionPolicy": "Destroy"}));
+    lab.object("payments").await;
+    let id = Identifier::Reference(lab.id("payments"));
+    let untyped = json!({"status": {"uniqueIdentifierType": null}});
+    lab.apply("kmipobjects", "team", "payments", untyped);
+    let status = lab.status("kmipobjects", "payments");
+    assert!(status["uniqueIdentifierType"].is_null(), "{status}");
+    lab.admin()
+        .modify_attribute(&id, Attribute::Name(Name::new("elsewhere")))
+        .replacing(Attribute::Name(Name::new("payments")))
+        .send()
+        .unwrap();
+    lab.delete();
+    lab.object("payments").await;
+    let (_, reason, message) = lab.ready("kmipobjects", "payments");
+    assert_eq!(reason, "Renamed", "{message}");
+    assert_eq!(lab.live().len(), 1);
+}
+
 /// A status of 1.5.1 says no type of identifier: it is one as before.
 #[tokio::test]
 async fn a_status_of_an_earlier_version() {

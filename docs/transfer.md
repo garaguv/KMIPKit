@@ -122,7 +122,8 @@ permissions, such as one of Windows seen from WSL, cannot keep one.
 - What was cut in the middle is looked for in the target, and finished.
 - What somebody destroyed in the target is not made again. Without the journal, from 1.6.0 on, the target is asked for
   destroyed and archived objects too. If it refuses to look for them, or it does not search by *Alternative Name* and has
-  500 of them or more, a note of the report says that they were not looked at: do not lose the journal there.
+  500 of them or more, or its list may not be whole, a note of the report says that they were not all looked at: do not
+  lose the journal there.
 - **Without the journal**, an object is known by its *Alternative Name*,
   `kmipkit-transfer:NAME:OLD-IDENTIFIER`, where NAME is the name you gave the source. A name does not show that it is
   the same key: from 1.6.0 on it is `already_there` only if its *Digest*, or its use with `--check-use`, does; if

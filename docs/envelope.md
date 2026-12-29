@@ -133,7 +133,7 @@ Seal each value with a context that names where it lives, and store the
 sealed bytes (a `BYTEA`, a `VARBINARY`, base64 in a text column). A value of
 up to 64 KiB takes one segment: the sealed bytes are the value plus 16
 bytes of tag (28 bytes with [suite 2](#the-two-suites)), plus a header of 179 bytes when the key's identifier is a UUID
-(76, and the key's identifier, IV, tag and data key encrypted by the KMS).
+(76 fixed; then the method, and the key's identifier, IV, tag and data key encrypted by the KMS, each with its length).
 
 - **The context**: the table, the column and the row's own key
   (`users.iban.42`). A value copied to another row does not open there.
@@ -180,9 +180,15 @@ paths, and stream: memory stays at two segments whatever the size.
   not exist is its owner's alone.
 - Rewrapping in place (the target is the source) follows a link once: the file
   it leads to is read, and replaced in the folder where it is, whatever the path
-  leads to by then. On Unix, if another file has taken its place when it ends,
-  that file **is left as it is** and the call fails. From 1.6.0 on, any other
-  target that is a link is an error: give the file it leads to.
+  leads to by then. On Unix the name is looked at again just before the rename: if
+  another file has taken its place, that file **is left as it is** and the call
+  fails. From 1.6.0 on, any other target that is a link is an error: give the file
+  it leads to.
+- **There is no lock: programs that write the same file have to take turns.** Of two that
+  rewrap it at once, the one that ends later usually fails, and the file is whole and
+  moved. No system looks and renames in one step, so if both do it in the same
+  instant the later one replaces the other: two rewraps have the same data, for
+  the key of the later, but what another program had just put there is lost.
 - What is opened or rewrapped, and what `info_file` reads, is a regular file:
   from 1.6.0 on a pipe or a device is an error, and is not waited for. Use the
   streams for one. `seal_file` takes a pipe as its source.

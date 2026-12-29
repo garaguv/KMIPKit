@@ -41,8 +41,10 @@ and a release gathers those files here, under its version and its date
 - A *Locate* that gives hundreds of thousands of objects takes no longer than its answer takes to read.
 - A server of KMIP 3.0 that names its objects by a *Reference* is measured with an object too, and the object is destroyed. A ledger
   with such an identifier is not read by an earlier `kmipkit-probe`.
-- What `--cleanup` says of a ledger of another server has no digest of the query of the HTTPS path, and the `{:?}` of
-  `Options` has not the query.
+- What `--cleanup` says of a ledger of another server has no digest of the query of the HTTPS path, and the
+  `{:?}` of `Options` does not have the query.
+- The cleanup reads every page of what *Locate* gives for a name, and touches nothing if the server may have more
+  objects with it than it gives ([docs/probe.md](../../docs/probe.md)).
 
 ## [1.5.1] - 2026-12-28
 

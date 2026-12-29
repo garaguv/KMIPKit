@@ -25,8 +25,9 @@ def find(client: Client, kad: bytes) -> None:
     if len(keys) != 1:
         raise RuntimeError(f"{len(keys)} keys for this tape, and not one")
     got = client.get(keys[0])
-    length = len(got.object.key_bytes(client.version)) if got.object is not None else 0
-    print(f"found the key of the tape: {length * 8} bits")
+    # `got.object.key_bytes(client.version)` is the key, in bytes that Python cannot erase.
+    length = got.object.find(Tag.CRYPTOGRAPHIC_LENGTH) if got.object is not None else None
+    print(f"found the key of the tape: {length.value if length is not None else '?'} bits")
 
 
 def example(client: Client) -> None:

@@ -8,10 +8,12 @@ license.workspace = true
 publish = false
 
 [dependencies]
+pulldown-cmark = { version = "0.13.4", default-features = false }
 roxmltree = "0.21.2"
 # The reader of the profile files, shared with the library
 # (crates/kmipkit/src/profiles/format.rs).
 saphyr-parser = "0.4.1"
+serde_json = "1"
 sha2 = "0.11.3"
 zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 

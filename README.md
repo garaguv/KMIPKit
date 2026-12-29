@@ -1,5 +1,16 @@
 # KMIPKit
 
+The documentation in **English** ·
+[Español](https://garaguv.github.io/KMIPKit/es/) ·
+[Français](https://garaguv.github.io/KMIPKit/fr/) ·
+[Italiano](https://garaguv.github.io/KMIPKit/it/) ·
+[Deutsch](https://garaguv.github.io/KMIPKit/de/) ·
+[Português (Brasil)](https://garaguv.github.io/KMIPKit/pt-BR/) ·
+[Русский](https://garaguv.github.io/KMIPKit/ru/) ·
+[简体中文](https://garaguv.github.io/KMIPKit/zh-Hans/) ·
+[日本語](https://garaguv.github.io/KMIPKit/ja/) ·
+[한국어](https://garaguv.github.io/KMIPKit/ko/)
+
 A client library for **KMIP**, the OASIS Key Management Interoperability
 Protocol: the protocol key managers and HSMs speak, so that an application
 can create, find, use and retire keys that never leave the server
@@ -245,8 +256,9 @@ From there:
 | Found a vulnerability | [SECURITY.md](SECURITY.md) |
 
 Everything else is in the index, [docs/README.md](docs/README.md). The
-whole documentation, with a sidebar and search, is also a website:
-<https://garaguv.github.io/KMIPKit/>.
+whole documentation, with a sidebar and search, is also a website, in English
+and in nine other languages: <https://garaguv.github.io/KMIPKit/>. English is the source, and
+no native reader has reviewed the translations yet.
 
 ## What is in the repository
 

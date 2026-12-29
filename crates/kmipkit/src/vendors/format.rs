@@ -550,13 +550,13 @@ const NO_VARIANT: [&str; 3] = ["Self", "Super", "Crate"];
 /// the names that the generated code uses or that are taken in the repository.
 const NO_MODULE: &str = "\
     abstract alignas alignof and and_eq as asm async atomic_cancel atomic_commit auto await become \
-    bitand bitor bool box break case catch chan char class compl concept const const_cast \
-    const_eval const_expr constexpr consteval constinit continue co_await co_return co_yield crate \
+    bitand bitor bool box break case catch chan char char16_t char32_t char8_t class compl concept const const_cast \
+    const_eval const_expr constexpr consteval constinit continue contract_assert co_await co_return co_yield crate \
     decltype default defer delete do double dyn dynamic_cast else enum explicit export extern \
     fallthrough false final float fn for friend from func gen go goto if impl import in inline int \
     interface let long loop macro map match mod module move mut mutable namespace new noexcept not \
     not_eq nullptr operator or or_eq override package priv private protected pub public range raw \
-    ref register reinterpret_cast requires return safe select self short signed sizeof static \
+    ref reflexpr register reinterpret_cast requires return safe select self short signed sizeof static \
     static_assert static_cast struct super switch synchronized template this thread_local throw \
     trait true try type typedef typeid typename typeof union unsigned unsized use using var \
     virtual void volatile wchar_t where while xor xor_eq yield \
@@ -802,7 +802,8 @@ fn read(
 #[derive(Clone, Default)]
 struct Defaults {
     since: Option<format::Version>,
-    since_is: String,
+    /// With where it is written, and its key.
+    since_is: Option<(String, Position, String)>,
     evidence: String,
 }
 
@@ -811,7 +812,7 @@ struct Reader<'a, S> {
     /// Whether the file is one of KMIPKit 1.5.0.
     old: bool,
     problems: Vec<Problem>,
-    /// What only one row may have: the table and the kind of what it is, its
+    /// What only one row may have: the place, the table and the kind of what it is, its
     /// text, and where it was.
     seen: Vec<(String, String, Position)>,
     /// The tags of the file whose values are an enumeration of its own.
@@ -973,11 +974,22 @@ impl<S: Standard> Reader<'_, S> {
             standard.has_tag_named(name).then_some("a tag of KMIP")
         });
         let item_type = self.text(row, place, "type").unwrap_or_default().0;
-        if item_type == "Enumeration" {
+        // In 1.5.0 it was a type as any other.
+        if item_type == "Enumeration" && !self.old {
             if self.standard.room(&name).is_some() {
                 let why = format!(
                     "KMIP has an enumeration {name:?}, so the values of this tag could not be told from \
                      those; write another name: `name: Acme {name}`"
+                );
+                self.at(name_at, row, "name", why);
+            } else if let Some(table) = self.standard.tables().into_iter().find(|table| {
+                camel(table) == camel(&name)
+                    || pascal(table) == pascal(&name)
+                    || screaming(table) == screaming(&name)
+            }) {
+                let why = format!(
+                    "in the code, {name:?} would have the same name as the enumeration {table:?} of KMIP; \
+                     write another: `name: Acme {table}`"
                 );
                 self.at(name_at, row, "name", why);
             }
@@ -1137,7 +1149,7 @@ impl<S: Standard> Reader<'_, S> {
         let place = Place::Attribute;
         let written = self.text(row, place, "attribute_name");
         let attribute_name = written.map_or_else(String::new, |(text, at)| {
-            self.once(at, row, "attribute_name", "attributes", &text);
+            self.once(at, row, place, "attribute_name", "attributes", &text);
             text
         });
         let (name, name_at) = self.name(row, place, "Attribute");
@@ -1165,7 +1177,7 @@ impl<S: Standard> Reader<'_, S> {
     /// The number of a row; `None`, with a problem, if it has none.
     fn number(&mut self, row: &mut Fields, place: Place, table: &str) -> Option<u32> {
         let (text, at) = self.text(row, place, "value")?;
-        self.once(at, row, "value", table, &text.to_ascii_uppercase());
+        self.once(at, row, place, "value", table, &text.to_ascii_uppercase());
         u32::from_str_radix(&text, 16).ok()
     }
 
@@ -1175,7 +1187,7 @@ impl<S: Standard> Reader<'_, S> {
         let Some((name, at)) = self.text(row, place, "name") else {
             return (String::new(), row.at);
         };
-        if !self.once(at, row, "name", table, &name) || self.old {
+        if !self.once(at, row, place, "name", table, &name) || self.old {
             return (name, at);
         }
         if camel(&name) == camel(table) {
@@ -1217,7 +1229,7 @@ impl<S: Standard> Reader<'_, S> {
         let Some((name, at)) = self.text(row, place, "wire_name") else {
             return String::new();
         };
-        self.once(at, row, "wire_name", table, &name);
+        self.once(at, row, place, "wire_name", table, &name);
         if let Some(what) = taken(self.standard, &name) {
             let why = format!(
                 "{name:?} is the name of {what}: leave `wire_name` out, and it is written as a number"
@@ -1246,7 +1258,10 @@ impl<S: Standard> Reader<'_, S> {
             let why = "`until` is before `since`: it is the last version that has it";
             self.at(until_at, row, "until", why.into());
         }
-        let introduced = match (&*defaults.since_is, self.old) {
+        let since_is = defaults
+            .since_is
+            .map_or_else(String::new, |(text, ..)| text);
+        let introduced = match (&*since_is, self.old) {
             ("introduced", _) | ("", false) => true,
             ("", true) => {
                 let why = "`since_is` is `introduced` or `verified`, and is required";
@@ -1289,12 +1304,18 @@ impl<S: Standard> Reader<'_, S> {
     ) -> Defaults {
         let since = self.version(fields, place, "since").or(before.since);
         let since_is = self.text(fields, place, "since_is");
-        if let Some((_, at)) = &since_is
+        let since_is = since_is.map(|(text, at)| (text, at, format!("{}since_is", fields.prefix)));
+        let since_is = since_is.or_else(|| before.since_is.clone());
+        // Said once, however many rows it is for.
+        if let Some((_, at, key)) = &since_is
             && whole
+            && !self.old
             && since.is_none()
+            && !(self.problems.iter())
+                .any(|one| (one.line, one.column) == (at.line, at.column) && one.key == *key)
         {
             let why = "it says what `since` is, and there is no `since`: `since: \"2.1.0\"`";
-            self.at(*at, fields, "since_is", why.into());
+            self.problems.push(problem(*at, key, why));
         }
         let evidence = match (self.old, place) {
             (_, Place::File) => String::new(),
@@ -1312,7 +1333,7 @@ impl<S: Standard> Reader<'_, S> {
         };
         let all = Defaults {
             since,
-            since_is: or(since_is.unwrap_or_default().0, &before.since_is),
+            since_is,
             evidence: or(evidence, &before.evidence),
         };
         if whole && self.old {
@@ -1385,8 +1406,17 @@ impl<S: Standard> Reader<'_, S> {
     }
 
     /// Whether no row of `table` had that text in that key; a problem if one had.
-    fn once(&mut self, at: Position, row: &Fields, key: &str, table: &str, text: &str) -> bool {
-        let kind = format!("{table}.{key}");
+    /// A `table` may have the name of another in another `place`.
+    fn once(
+        &mut self,
+        at: Position,
+        row: &Fields,
+        place: Place,
+        key: &str,
+        table: &str,
+        text: &str,
+    ) -> bool {
+        let kind = format!("{place:?}.{table}.{key}");
         let before = (self.seen.iter())
             .find(|(seen, known, _)| *seen == kind && known == text)
             .map(|(.., at)| at.line);

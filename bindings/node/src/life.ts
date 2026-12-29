@@ -221,11 +221,10 @@ export function tell<A extends unknown[]>(
   const failed = (error: unknown) => {
     const said = what.includes(' failed') ? what : `${what} failed`;
     const reason = reasonOf(error);
-    const stack = error instanceof Error ? (error.stack ?? '') : '';
     // Node.js writes both as they are, and the reason may quote the server: it stays on its line.
     process.emitWarning(`${said}: ${onOneLine(reason)}`, {
       type: 'KmipkitWarning',
-      detail: stack.replace(reason, onOneLine).split('\n').map(onOneLine).join('\n'),
+      detail: stackOf(error).replace(reason, onOneLine).split('\n').map(onOneLine).join('\n'),
     });
   };
   try {
@@ -233,6 +232,16 @@ export function tell<A extends unknown[]>(
     if (returned instanceof Promise) returned.catch(failed);
   } catch (error) {
     failed(error);
+  }
+}
+
+/** The stack of what was thrown, if it is a text: `Error.prepareStackTrace` makes it anything. */
+function stackOf(error: unknown): string {
+  try {
+    const stack: unknown = error instanceof Error ? error.stack : undefined;
+    return typeof stack === 'string' ? stack : '';
+  } catch {
+    return '';
   }
 }
 
@@ -250,7 +259,7 @@ function onOneLine(text: string): string {
 export function reasonOf(error: unknown): string {
   let said: string;
   try {
-    said = error instanceof Error ? error.message || error.name : String(error);
+    said = String(error instanceof Error ? error.message || error.name : error);
   } catch {
     said = 'an error without a text';
   }

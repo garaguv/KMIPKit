@@ -247,7 +247,10 @@ impl Pool {
         self.shared.size
     }
 
-    /// How many connections the pool has opened and nobody is using now.
+    /// How many connections the pool has opened and nobody is using now. One that
+    /// was closed, after a failure or after each request
+    /// ([`Connection::PerRequest`](super::Connection::PerRequest)), counts too: its next
+    /// request opens it again.
     pub fn idle(&self) -> usize {
         self.lock().idle.len()
     }

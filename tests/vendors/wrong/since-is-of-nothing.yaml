@@ -1,0 +1,15 @@
+format: 1
+product: Acme KMS
+since_is: verified
+tags:
+  rows:
+    - { value: "54A001", name: Rack, type: Integer }
+    - { value: "54A002", name: Room, type: Integer }
+    - { value: "54A003", name: Door, type: Integer, since: "2.0.0" }
+attributes:
+  vendor_identification: acme
+  since_is: introduced
+  rows:
+    - { attribute_name: tier, name: Tier, type: Integer, client: sets }
+#! 3:11 since_is: it says what `since` is
+#! 11:13 attributes.since_is: it says what `since` is

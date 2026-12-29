@@ -125,14 +125,14 @@ another server, only those marked as policies are looked at, and it says how man
 |---|---|
 | `--trusted FILE` | Only one signed by this public key is good. May be given several times |
 | `--out FOLDER` | A new folder to write them in, for `--policy` and the other commands of this page |
-| `--time-limit SECONDS` | The longest that reading them all may take. Default: 3600 |
+| `--time-limit SECONDS` | The longest that finding and reading them all may take. Default: 3600 |
 
 It reads 1024 objects at most, and 16 MiB of policies: more is an error. So is a server that has more objects than it
 gives, or of which that is not known, and two policies of the same name to write.
 
 If one is not good, nothing is written and the exit status is 3: a part of the policies would let through what
-the others refuse. The folder is there once it has them all. Of an object that is no policy it says the line, and not
-what is there: it may be a secret of another program.
+the others refuse. The folder is there once it has them all. Of an object that is not a valid policy it says the line
+and the column where the problem is, and never shows its text: it may be a secret of another program.
 
 ```text
 $ kmipkit policy fetch payments --trusted signing.pub --out policies

@@ -573,10 +573,20 @@ fn record_or_compare() {
         if entry.shows.is_empty() == entry.none.is_none() {
             problems.push(format!("{}: `shows` or `none`, one of the two", entry.id));
         }
+        // Whether some of its checks, or all, need those keys.
+        let post_quantum = |row: &Row| {
+            let table = catalogue::TABLES
+                .iter()
+                .find(|table| table.key == row.table);
+            let places = table.map(|table| catalogue::places(table, &row.row));
+            places.is_some_and(|places| places.iter().any(|(suite, _)| *suite == "post-quantum"))
+        };
+        let some_missing = without_post_quantum && entry.rows.iter().any(post_quantum);
+        let all_missing = without_post_quantum && entry.rows.iter().all(post_quantum);
         for (number, shown) in entry.shows.clone().iter().enumerate() {
             let found = sending(&first, entry, shown);
             let Some((record, sent)) = found.first() else {
-                if !recording && without_post_quantum {
+                if !recording && all_missing {
                     continue;
                 }
                 problems.push(format!("{}: no check of it sent {shown}", entry.id));
@@ -621,7 +631,7 @@ fn record_or_compare() {
                     .zip(&request.lines)
                     .all(|(line, text)| says(line, begun, text));
             let same_for = (&request.version, &request.of) == (&version, &of)
-                && (request.changes == changes || without_post_quantum);
+                && (request.changes == changes || some_missing);
             if !as_written || !same_for {
                 let sent: Vec<String> = sent.iter().map(Line::text).collect();
                 problems.push(format!(

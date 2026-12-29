@@ -277,7 +277,7 @@ promises nothing of yours**: the network is missing, and it may be the greater p
   20 clients decrypting from 998 a second to 1948. Without the delay the difference is small: that server answers a
   *Locate* at once. AWS's 49 tests pass with it as well.
 
-Measure your own before you count on it, and with many services on one key, first.
+Measure your own before you count on it, above all if many services use one key.
 
 ## Who makes the random bytes
 

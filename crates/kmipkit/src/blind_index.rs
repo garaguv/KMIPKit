@@ -73,8 +73,7 @@ fn named(context: &[u8]) -> Result<(), Error> {
         false => Ok(()),
         true => Err(Error::Envelope(
             "a sealed key of one column needs the context of that column, and it is empty".into(),
-        )
-        .before_sending()),
+        )),
     }
 }
 
@@ -140,8 +139,10 @@ impl BlindIndex {
         context: &[u8],
     ) -> Result<Vec<u8>, Error> {
         named(context)?;
-        let (key, _) = opened(envelope, client, sealed_key, context)?;
-        (envelope.seal(client, &key, &of_column(context))).map_err(Error::after_sending)
+        client.whole_call(|client| {
+            let (key, _) = opened(envelope, client, sealed_key, context)?;
+            envelope.seal(client, &key, &of_column(context))
+        })
     }
 
     /// The index of one column, with the key that [`BlindIndex::new_key_for`]

@@ -653,7 +653,7 @@ int main() {
                 return server.ask_server("posts " + std::to_string(listener.port()) + " silent");
             });
             while (posting.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
-                // Its time ends, although a handshake is under way.
+                // Its time ends, or the handshake of the one that says nothing.
                 bool ended = false;
                 try {
                     (void)listener.accept();

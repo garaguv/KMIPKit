@@ -106,6 +106,14 @@ test('common_agility_empty_list_of_signers', async () => {
   );
 });
 
+test('common_agility_values_of_a_rule', () => {
+  for (const [said, yaml] of rows('agility_values_of_a_rule')) {
+    const read = () => Policy.fromYaml(unhex(yaml!).toString());
+    if (said === 'taken') read().dispose();
+    else assert.throws(read, { status: AgilityStatus.INVALID_POLICY });
+  }
+});
+
 test('common_agility_interval_of_a_recipe', () => {
   for (const [days, seconds] of rows('agility_interval_of_a_recipe')) {
     const read = Policy.fromYaml(policy(days));
@@ -279,6 +287,9 @@ test('common_agility_old_keys_of_a_reencryption', async () => {
       ...kept,
       ...(key === 'other' ? { uniqueIdentifier: other } : {}),
       ...(its === 'ctr' ? { cryptographicParameters: ctr, authenticatedEncryptionTag: null } : {}),
+      ...(its === 'cut'
+        ? { authenticatedEncryptionTag: kept.authenticatedEncryptionTag!.subarray(0, 12) }
+        : {}),
     };
     const oldKeys = lists[listed as keyof typeof lists];
     const again = () => guard.reencrypt(client, 'dek', name, data, { ...more, oldKeys });

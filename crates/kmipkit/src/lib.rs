@@ -84,7 +84,7 @@
 //!     if let Some(hint) = error.hint() {
 //!         eprintln!("hint: {hint}");
 //!     }
-//!     if error.kind().nothing_was_sent() {
+//!     if error.nothing_was_sent() {
 //!         // Safe to try again: the request never left.
 //!     }
 //! }
@@ -191,6 +191,8 @@ mod fips;
 pub mod jws;
 pub mod logging;
 mod module;
+#[doc(hidden)]
+pub mod pages;
 pub mod profiles;
 pub mod protocol;
 pub mod s2c;

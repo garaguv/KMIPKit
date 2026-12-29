@@ -1,0 +1,62 @@
+# What a product adds to KMIP: the example of docs/vendors.md, "Adding a
+# vendor". Acme KMS does not exist. Copy this file to
+# vendors/<product>/vendor.yaml, change it, and delete what yours does not
+# have. vendors/README.md says what each key is.
+product: Acme KMS
+source: https://example.com/acme-kms
+# The oldest version you looked at, and what you know of the ones before it:
+# `verified`, nothing; `introduced`, that they do not have it.
+since: "2.1.0"
+since_is: verified
+
+# Fields and attributes with a tag of the vendor: 540000 to 54FFFF.
+tags:
+  source: Administration guide, 2026-03, page 12
+  rows:
+    - value: "54A001"
+      name: Rack Position
+      wire_name: RackPosition
+      type: Integer
+
+# Values of KMIP's enumerations: 80000000 to 8FFFFFFF.
+enumerations:
+  Object Type:
+    source: Administration guide, 2026-03, page 14
+    rows:
+      - value: "8000A001"
+        name: Token Vault
+        wire_name: TokenVault
+  Operation:
+    source: Administration guide, 2026-03, page 15
+    rows:
+      - value: "8000A001"
+        name: Tokenize
+        wire_name: Tokenize
+      - value: "8000A002"
+        name: Detokenize
+        wire_name: Detokenize
+        since: "2.2.0"
+        since_is: introduced
+
+# Bits of KMIP's masks: one of those the specification leaves to vendors.
+masks:
+  Cryptographic Usage Mask:
+    source: Administration guide, 2026-03, page 16
+    rows:
+      - value: "01000000"
+        name: Tokenize
+        wire_name: Tokenize
+
+# Vendor Attributes, which have a name instead of a tag.
+attributes:
+  vendor_identification: acme
+  source: Administration guide, 2026-03, page 20
+  rows:
+    - attribute_name: rack-room
+      name: Rack Room
+      type: Text String
+      client: sets
+    - attribute_name: tokens-left
+      name: Tokens Left
+      type: Integer
+      client: reads

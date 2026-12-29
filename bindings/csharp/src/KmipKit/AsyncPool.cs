@@ -257,7 +257,8 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
     /// <summary>Maximum number of concurrent connections.</summary>
     public int Size => _lock.Use(h => checked((int)Native.kmip_async_pool_size(h)));
 
-    /// <summary>Number of open idle connections.</summary>
+    /// <summary>How many connections nobody is using. One that was closed, after a failure, a cancelled
+    /// request or each request, counts too: its next request opens it again.</summary>
     public int Idle => _lock.Use(h => checked((int)Native.kmip_async_pool_idle(h)));
 
     /// <summary>Number of connections lent and not given back yet. From 1.2.0 on.</summary>

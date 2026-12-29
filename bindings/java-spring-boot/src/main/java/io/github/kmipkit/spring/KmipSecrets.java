@@ -11,6 +11,7 @@ import io.github.kmipkit.IdKind;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
+import io.github.kmipkit.LocateCall;
 import io.github.kmipkit.LocateResponse;
 import io.github.kmipkit.spec.CertificateType;
 import io.github.kmipkit.spec.ResultReason;
@@ -30,6 +31,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import java.util.function.IntFunction;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.apache.commons.logging.LogFactory;
@@ -49,6 +52,8 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
     static final String NAME = "kmipkit-secrets";
     private static final String REQUIRED = "kmip@";
     private static final String OPTIONAL = "kmip-optional@";
+    /** The most objects a name may bring, page after page: a KMS that always gives others would never end. */
+    private static final int MOST = 100_000;
     private static final Pattern BREAKS_A_LINE = Pattern.compile("[\\p{Cc}\\x{2028}\\x{2029}]");
 
     private final ConfigurableEnvironment environment;
@@ -236,45 +241,32 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
         if (reference.isEmpty() || "".equals(name)) {
             throw new IllegalStateException("it names no object: kmip@name=NAME or kmip@UNIQUE-IDENTIFIER");
         }
-        Set<Id> candidates = new LinkedHashSet<>();
-        if (name == null) {
-            candidates.add(Id.of(reference));
-        } else {
-            LocateResponse located = client.locate().name(name).send();
-            List<Id> given = Objects.requireNonNullElse(located.uniqueIdentifiers(), List.of());
-            for (Id id : given) {
-                candidates.add(ofObject(id));
-            }
-            // A server may give the first ones alone, and say how many there are.
-            if (located.locatedItems() != null && located.locatedItems() > given.size() && !given.isEmpty()) {
-                throw new IllegalStateException(located.locatedItems() + " objects of the KMS have that name");
-            }
-        }
         // Each is a request more, and the server says how many there are.
-        Duration limit = Binder.get(environment).bind("kmipkit.exchange-timeout", Duration.class)
-            .orElse(Duration.ofSeconds(120));
-        boolean limited = !limit.isNegative() && candidates.size() > 1;
-        long start = System.nanoTime();
+        Limit limit = new Limit(Binder.get(environment).bind("kmipkit.exchange-timeout", Duration.class)
+            .orElse(Duration.ofSeconds(120)));
+        Set<Id> candidates = name == null ? Set.of(Id.of(reference)) : everyPage(received -> {
+            LocateCall<LocateResponse> asked = client.locate().name(name);
+            if (received == 0) {
+                LocateResponse first = asked.send();
+                limit.begin();
+                return first;
+            }
+            return limit.within(received, call -> asked.offsetItems(received).call(call).send());
+        });
         for (Id id : candidates) {
-            Call call = limited ? new Call().exchangeTimeout(left(limit, start, candidates.size())) : new Call();
+            GetAttributesCall<GetAttributesResponse> asked = client.getAttributes(id).attribute(Tag.STATE);
             GetAttributesResponse answer;
             try {
-                GetAttributesCall<GetAttributesResponse> asked = client.getAttributes(id).attribute(Tag.STATE);
                 // Of one given by its identifier the Name is not looked at: it may be one that cannot be read.
-                answer = (name == null ? asked : asked.attribute(Tag.NAME)).call(call).send();
+                answer = name == null ? asked.send()
+                    : limit.within(candidates.size(), call -> asked.attribute(Tag.NAME).call(call).send());
             } catch (KmipException failure) {
                 if (failure.resultReason() == ResultReason.ITEM_NOT_FOUND
                     || failure.resultReason() == ResultReason.OBJECT_NOT_FOUND
                     || failure.resultReason() == ResultReason.OBJECT_DESTROYED) {
                     continue;
                 }
-                if (limited && failure.kind() == ErrorKind.TIMEOUT) {
-                    left(limit, start, candidates.size());
-                }
                 throw failure;
-            }
-            if (limited) {
-                left(limit, start, candidates.size());
             }
             // The profiles of Cosmian KMS and Utimaco ESKM read an answer without what cannot be read.
             if (answer.unreadAttributes().stream().anyMatch(each -> each.tag() == Tag.STATE || each.tag() == Tag.NAME)) {
@@ -303,14 +295,82 @@ final class KmipSecrets extends EnumerablePropertySource<Object> {
         return found.stream().findFirst();
     }
 
-    /** What is left of {@code limit} to look at the objects of a name; an error if nothing is. */
-    private static Duration left(Duration limit, long start, int objects) {
-        Duration left = limit.minusNanos(System.nanoTime() - start);
-        if (!left.isPositive()) {
-            throw new KmipException(ErrorKind.TIMEOUT, "the KMS gave " + objects
-                + " objects for that name, and to look at them took longer than kmipkit.exchange-timeout");
+    /**
+     * The objects of every page of a Locate, each once; {@code page} is given how many came in the pages before. They
+     * are all once as many different ones came as the KMS says there are, or once a page comes empty. A page with nothing
+     * new proves nothing: it is of a KMS that does not look at Offset Items, or that gives an object twice and has others
+     * after it; so one is let pass, and not two together. Not to know that they are all is an error: another may have the
+     * name too.
+     */
+    static Set<Id> everyPage(IntFunction<LocateResponse> page) {
+        Set<Id> all = new LinkedHashSet<>();
+        int received = 0;
+        int total = -1;
+        boolean again = false;
+        while (true) {
+            LocateResponse located = page.apply(received);
+            List<Id> given = Objects.requireNonNullElse(located.uniqueIdentifiers(), List.of());
+            int before = all.size();
+            given.forEach(id -> all.add(ofObject(id)));
+            received += given.size();
+            total = Math.max(total, Objects.requireNonNullElse(located.locatedItems(), -1));
+            if (all.size() > MOST) {
+                throw new IllegalStateException("the KMS gives more than " + MOST + " objects for that name");
+            }
+            // One that comes twice may be counted twice too.
+            if (total >= 0 && all.size() >= total || given.isEmpty() && received >= total) {
+                return all;
+            }
+            boolean repeated = again;
+            again = all.size() == before;
+            if (given.isEmpty() || again && repeated) {
+                throw new IllegalStateException(total >= 0
+                    ? "the KMS says that " + total + " objects have that name, and gives " + all.size()
+                    : "more objects of the KMS than the " + all.size() + " it gives may have that name: asked for the next "
+                        + "ones, it gave the same again");
+            }
         }
-        return left;
+    }
+
+    /** The time to go through the objects of a name, from the first answer on; without end if it is negative. */
+    private static final class Limit {
+        private final Duration limit;
+        private long start;
+
+        Limit(Duration limit) {
+            this.limit = limit;
+        }
+
+        void begin() {
+            start = System.nanoTime();
+        }
+
+        /** What {@code ask} gives in the time that is left; an error if it is not enough. */
+        <T> T within(int objects, Function<Call, T> ask) {
+            if (limit.isNegative()) {
+                return ask.apply(new Call());
+            }
+            T answer;
+            try {
+                answer = ask.apply(new Call().exchangeTimeout(left(objects)));
+            } catch (KmipException failure) {
+                if (failure.kind() == ErrorKind.TIMEOUT) {
+                    left(objects);
+                }
+                throw failure;
+            }
+            left(objects);
+            return answer;
+        }
+
+        private Duration left(int objects) {
+            Duration left = limit.minusNanos(System.nanoTime() - start);
+            if (!left.isPositive()) {
+                throw new KmipException(ErrorKind.TIMEOUT, "the KMS gave " + objects
+                    + " objects for that name, and to look at them took longer than kmipkit.exchange-timeout");
+            }
+            return left;
+        }
     }
 
     /** {@code id}, as the KMS wrote it, if it is of a kind that says an object. */

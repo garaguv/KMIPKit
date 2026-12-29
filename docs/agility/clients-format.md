@@ -56,8 +56,8 @@ A whole folder, with its policies, is among the
 - **`policies: []`** gives a program no policy, on purpose: its store
   applies nothing but its local floor.
 - **A program that no line matches** is refused: every request but asking
-  who the server is fails with *Permission Denied*, and the connection is
-  closed. Its store fails when it is first asked for a guard, and says
+  who the server is fails with *Permission Denied*, also one that cannot be read, and the
+  connection is closed. Its store fails when it is first asked for a guard, and says
   why. The server logs it, and shows it among the clients, with no
   policies.
 - **A certificate without a Common Name** matches no line, not even

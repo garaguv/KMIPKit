@@ -226,8 +226,9 @@ unsafe fn described(connection: *const kmip_agility_connection) -> Result<Descri
         && connection.profile_product.is_null()
         && connection.profile_version.is_null()
         && connection.timeout_ms == 0;
+    let no_credentials = connection.credentials.data.is_null() && connection.credentials.len == 0;
     if connection.connect.is_some() {
-        if !no_fields || !connection.options.is_null() || !connection.credentials.data.is_null() {
+        if !no_fields || !connection.options.is_null() || !no_credentials {
             return Err(Failure::argument(
                 "connection.connect says the whole connection: the other fields are not given \
                  with it",
@@ -243,7 +244,7 @@ unsafe fn described(connection: *const kmip_agility_connection) -> Result<Descri
         ));
     }
     let whole = if connection.options.is_null() {
-        if !connection.credentials.data.is_null() {
+        if !no_credentials {
             return Err(Failure::argument(
                 "connection.credentials go with connection.options",
             ));

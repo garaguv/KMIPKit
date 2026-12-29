@@ -522,17 +522,27 @@ pub fn transfer(
     journal: &Path,
     options: &TransferOptions,
 ) -> Result<TransferReport, Error> {
+    let before = (source.core.sent, target.core.sent);
+    let report = transferred(source, target, source_name, journal, options);
+    report.map_err(|error| error.having_sent((source.core.sent, target.core.sent) != before))
+}
+
+fn transferred(
+    source: &mut Client,
+    target: &mut Client,
+    source_name: &str,
+    journal: &Path,
+    options: &TransferOptions,
+) -> Result<TransferReport, Error> {
     let plain = |byte: u8| byte.is_ascii_alphanumeric() || b"-_.".contains(&byte);
     if source_name.is_empty() || source_name.len() > 64 || !source_name.bytes().all(plain) {
         return Err(Error::Transfer(
             "the name of the source has to be 1 to 64 letters, digits, `-`, `_` or `.`".into(),
-        )
-        .before_sending());
+        ));
     }
-    let journal =
-        Journal::open(journal, source_name, options.dry_run).map_err(Error::before_sending)?;
+    let journal = Journal::open(journal, source_name, options.dry_run)?;
     let source_can = Abilities::ask(source)?;
-    let target_can = Abilities::ask(target).map_err(Error::after_sending)?;
+    let target_can = Abilities::ask(target)?;
     let way = if target_can.does(Operation::Import) && !options.register_only {
         TransferWay::Import
     } else if target_can.does(Operation::Register) {
@@ -566,8 +576,8 @@ pub fn transfer(
             stopped: None,
         },
     };
-    run.check_wrapping_key().map_err(Error::after_sending)?;
-    let unlisted = run.list().map_err(Error::after_sending)?;
+    run.check_wrapping_key()?;
+    let unlisted = run.list()?;
     run.all();
     if let Some(why) = unlisted {
         run.report.stopped.get_or_insert(why);
@@ -601,11 +611,6 @@ fn of(server: &'static str) -> impl Fn(Error) -> Why {
             _ => Why::No(text),
         }
     }
-}
-
-/// Whether the server refused the request: it did nothing.
-fn is_refusal(error: &Error) -> bool {
-    matches!(error, Error::Server { .. })
 }
 
 /// As [`refused`], of a question whose refusal is taken for a no: whether an
@@ -1922,12 +1927,12 @@ impl Run<'_> {
         self.find_in_all(&mark)
     }
 
-    /// Notes that what the target does not have on line is not looked at, and
+    /// Notes that what the target does not have on line is not all looked at, and
     /// `why`. It is not asked for it again.
     fn does_not_find_destroyed(&mut self, why: &str) {
         self.finds_destroyed = false;
         self.report.notes.push(format!(
-            "the archived and destroyed objects of the target were not looked at ({why}): without \
+            "the archived and destroyed objects of the target were not all looked at ({why}): without \
              the journal, one that an earlier run moved and is destroyed there since then is not \
              found, and is moved again"
         ));
@@ -1942,17 +1947,27 @@ impl Run<'_> {
                 error => of("target")(error),
             })?;
             if self.finds_destroyed {
-                let others = self.target.send(&page(Some(not_on_line()), 0));
+                // Each is a request, and a server keeps the record of all it
+                // ever destroyed: there may be hundreds for each of the others.
+                let mut many = false;
+                let others = every_page(|offset| {
+                    many = offset >= PAGE;
+                    if many {
+                        return Ok((Vec::new(), None));
+                    }
+                    let page = self.target.send(&page(Some(not_on_line()), offset))?;
+                    Ok((page.unique_identifiers, page.located_items))
+                });
                 match asked("target", others)? {
-                    // Each is a request, and a server keeps the record of all it
-                    // ever destroyed: there may be hundreds for each of the others.
-                    Ok(others) if others.unique_identifiers.len() >= PAGE as usize => {
+                    Ok(_) if many => {
                         self.does_not_find_destroyed(&format!("it has {PAGE} or more"));
                     }
-                    Ok(others) => {
+                    Ok((others, more)) => {
                         let known: HashSet<String> = all.iter().cloned().collect();
-                        let others = others.unique_identifiers.iter().map(Identifier::to_string);
-                        all.extend(others.filter(|id| !known.contains(id)));
+                        all.extend(others.into_iter().filter(|id| !known.contains(id)));
+                        if let Some(why) = more {
+                            self.does_not_find_destroyed(&format!("it {why}"));
+                        }
                     }
                     Err(why) => self.does_not_find_destroyed(&why),
                 }
@@ -2169,7 +2184,7 @@ impl Run<'_> {
                 let all = request.attributes.clone();
                 let (fresh, dates) = (all.iter().any(is_fresh), all.iter().any(is_date_of_state));
                 for (no_fresh, no_dates) in [(true, false), (false, true), (true, true)] {
-                    if !made.as_ref().is_err_and(is_refusal)
+                    if !made.as_ref().is_err_and(Error::is_refusal)
                         || (no_fresh && !fresh)
                         || (no_dates && !dates)
                     {
@@ -2182,7 +2197,7 @@ impl Run<'_> {
                         .cloned()
                         .collect();
                     made = match (made, self.target.send(&request)) {
-                        (Err(first), Err(again)) if is_refusal(&again) => Err(first),
+                        (Err(first), Err(again)) if again.is_refusal() => Err(first),
                         // What is not a refusal may have made it, and is told.
                         (_, again) => again,
                     };
@@ -2194,7 +2209,7 @@ impl Run<'_> {
             Ok(id) => Ok(id.to_string()),
             Err(error) => {
                 // Only when it is certain that nothing was made.
-                if is_refusal(&error) || error.nothing_was_sent() {
+                if error.is_refusal() || error.nothing_was_sent() {
                     self.journal.write(json!({"failed": id}))?;
                 }
                 Err(of("target")(error))

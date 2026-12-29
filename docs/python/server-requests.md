@@ -150,7 +150,7 @@ def main() -> int:
         certificate_file=required("KMIP_CERT"),
         key_file=required("KMIP_KEY"),
         ca_file=required("KMIP_CA"),
-        server_names=[name] if name else [],
+        server_names=[name] if name is not None else [],
     )
     try:
         with Listener(options) as listener:

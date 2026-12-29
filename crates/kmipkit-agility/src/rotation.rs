@@ -9,6 +9,7 @@ use std::task::{Context, Poll, Waker};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use kmipkit::client::{CallOptions, UnreadableAttributes};
+use kmipkit::pages::{After, Pages};
 use kmipkit::protocol::attributes::{Attribute, Name};
 use kmipkit::protocol::operations::{
     ActivateRequest, AddAttributeRequest, AttributeReference, DecryptRequest, DecryptResponse,
@@ -145,10 +146,13 @@ pub enum RotationProblemKind {
 }
 
 /// Why a function of the [`Guard`] that takes the name of a key gave
-/// nothing. Each text names the key and says what was found. It becomes an [`Error`]
-/// with `?`: [`KeyError::Client`] the one it has, any other an
-/// [`Error::Refused`] with its text, in an [`Error::LaterRequest`] since the
-/// server was asked before (from 1.6.0 on).
+/// nothing. Each text names the key and says what was found.
+///
+/// With `?` it becomes an [`Error`]: [`KeyError::Client`], the one it has; any
+/// other, an [`Error::LaterRequest`] that has inside an [`Error::Refused`] with
+/// its text, since the server was asked before (from 1.6.0 on). Only a
+/// [`KeyError::NotVerified`] whose `nothing_was_sent` is true is the
+/// [`Error::Refused`] alone.
 #[derive(Debug)]
 #[non_exhaustive]
 pub enum KeyError {
@@ -192,6 +196,8 @@ pub enum KeyError {
         /// What each is; `None` if they were not looked at, being the same
         /// key or signature twice, or keys of the same algorithm and length.
         checks: Option<[crate::SignatureCheck; 2]>,
+        /// Whether it was refused before any request was sent (from 1.6.0 on).
+        nothing_was_sent: bool,
     },
     /// A request failed, the policies refused it, or no policy in force has
     /// the recipe. What is refused after other requests of the call were sent
@@ -226,6 +232,26 @@ impl std::error::Error for KeyError {
     }
 }
 
+impl KeyError {
+    /// The same, of a procedure that had sent a request or not: one that had
+    /// does not say that nothing was sent.
+    pub(crate) fn after(self, sent: bool) -> KeyError {
+        match self {
+            KeyError::Client(why) if sent && why.nothing_was_sent() => {
+                KeyError::Client(Error::LaterRequest(Box::new(why)))
+            }
+            KeyError::NotVerified {
+                message, checks, ..
+            } => KeyError::NotVerified {
+                message,
+                checks,
+                nothing_was_sent: !sent,
+            },
+            why => why,
+        }
+    }
+}
+
 impl From<Error> for KeyError {
     fn from(error: Error) -> KeyError {
         KeyError::Client(error)
@@ -236,8 +262,10 @@ impl From<KeyError> for Error {
     fn from(error: KeyError) -> Error {
         match error {
             KeyError::Client(error) => error,
-            // Of the signatures it is not known: they may not have been looked at.
-            other @ KeyError::NotVerified { checks: None, .. } => Error::Refused(other.to_string()),
+            other @ KeyError::NotVerified {
+                nothing_was_sent: true,
+                ..
+            } => Error::Refused(other.to_string()),
             other => Error::LaterRequest(Box::new(Error::Refused(other.to_string()))),
         }
     }
@@ -366,10 +394,7 @@ impl<'a> AnyClient<'a> {
 
     /// The same of what a procedure gave.
     pub(crate) fn ended<T>(&self, result: Result<T, KeyError>) -> Result<T, KeyError> {
-        result.map_err(|why| match why {
-            KeyError::Client(why) => KeyError::Client(self.later(why)),
-            why => why,
-        })
+        result.map_err(|why| why.after(self.sent))
     }
 
     pub(crate) async fn send<O: Operation>(&mut self, request: &O) -> Result<O::Response, Failed> {
@@ -449,17 +474,10 @@ impl<'a> AnyClient<'a> {
     /// server takes a *Name Reference* in a request. `None` if it is not known:
     /// the object of a link may not exist.
     async fn named(&mut self, name: &str) -> Result<Option<Identifier>, Failed> {
-        let request = LocateRequest {
-            maximum_items: Some(2),
-            offset_items: None,
-            storage_status_mask: None,
-            object_group_member: None,
-            object_class_mask: None,
-            attributes: vec![Attribute::Name(Name::new(name))],
-        };
-        let found = match self.send(&request).await {
+        let found = match self.two(&[Attribute::Name(Name::new(name))]).await {
             Err(why) if why.lost() => return Err(why),
-            found => found.map_or(Vec::new(), |found| found.unique_identifiers),
+            Err(_) | Ok((_, Some(_))) => return Ok(None),
+            Ok((found, None)) => found.ids,
         };
         let mut own = None;
         for id in found {
@@ -485,6 +503,31 @@ impl<'a> AnyClient<'a> {
             }
         }
         Ok(own)
+    }
+
+    /// What a *Locate* of these attributes finds, up to two objects, which is as many
+    /// as say that there is not only one; and if fewer came, why they may not be all
+    /// ([`Pages`]). A server that says how many there are is asked once.
+    async fn two(&mut self, attributes: &[Attribute]) -> Result<(Pages, Option<String>), Failed> {
+        let (mut found, mut offset) = (Pages::default(), None);
+        loop {
+            let request = LocateRequest {
+                maximum_items: Some(2),
+                offset_items: offset,
+                storage_status_mask: None,
+                object_group_member: None,
+                object_class_mask: None,
+                attributes: attributes.to_vec(),
+            };
+            let page = self.send(&request).await?;
+            let after = found.add(page.unique_identifiers, page.located_items);
+            match after {
+                _ if found.ids.len() > 1 => return Ok((found, None)),
+                After::Ask(next) => offset = Some(next),
+                After::Whole => return Ok((found, None)),
+                After::Part(why) => return Ok((found, Some(why))),
+            }
+        }
     }
 
     /// In one message, pairs of a *Decrypt* whose *Data* the server is asked
@@ -691,7 +734,7 @@ pub(crate) fn as_recipe(
             .find(|attribute| attribute.tag() == tag)
             .and_then(|attribute| attribute.encode(version).ok());
         let Some(found) = found else {
-            if keeps(item) {
+            if keeps(item) && unread(read, &[tag]).is_none() {
                 continue;
             }
             return Err(KeyError::NotKnown(format!(
@@ -854,25 +897,24 @@ pub(crate) async fn search(
         Attribute::State(wanted.into()),
     ];
     attributes.extend(kind.map(|kind| Attribute::ObjectType(kind.into())));
-    let found = client
-        .send(&LocateRequest {
-            maximum_items: Some(2),
-            offset_items: None,
-            storage_status_mask: None,
-            object_group_member: None,
-            object_class_mask: None,
-            attributes,
-        })
-        .await?;
-    let more = found.located_items.is_some_and(|count| count > 1);
-    if found.unique_identifiers.is_empty() && found.located_items.is_some_and(|count| count > 0) {
-        return Err(KeyError::NotKnown(format!(
-            "the server says it found a {} key named {name:?}, and does not say which",
-            wanted.name()
-        )));
+    let (found, part) = client.two(&attributes).await?;
+    let more = found.total.is_some_and(|count| count > 1);
+    if let Some(why) = part {
+        if found.ids.is_empty() {
+            return Err(KeyError::NotKnown(format!(
+                "the server says it found a {} key named {name:?}, and does not say which",
+                wanted.name()
+            )));
+        }
+        if !more {
+            return Err(KeyError::NotKnown(format!(
+                "whether only one {} key is named {name:?}: {why}",
+                wanted.name()
+            )));
+        }
     }
     let mut keys = Vec::new();
-    for id in found.unique_identifiers.into_iter().take(2) {
+    for id in found.ids.into_iter().take(2) {
         let asked = [Tag::Name.into(), Tag::State.into()];
         let asked =
             asked

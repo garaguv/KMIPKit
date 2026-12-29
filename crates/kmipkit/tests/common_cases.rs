@@ -108,6 +108,12 @@ fn value(kind: &str, value: &str) -> Value {
         "integer" => Value::Integer(value.parse().unwrap()),
         "long" => Value::LongInteger(value.parse().unwrap()),
         "big" => Value::BigInteger(hex(value)),
+        "number" => {
+            let bytes = value.parse::<i64>().unwrap().to_be_bytes();
+            let sign = |two: &&[u8]| matches!(two, [0, 0..=0x7f] | [0xff, 0x80..=0xff]);
+            let spare = bytes.windows(2).take_while(sign).count();
+            Value::BigInteger(bytes[spare..].to_vec())
+        }
         "enumeration" => Value::Enumeration(value.parse().unwrap()),
         "boolean" => Value::Boolean(value == "true"),
         "text" => Value::TextString(text(value)),
@@ -349,6 +355,19 @@ fn common_message_extensions() {
         criticality_indicator: critical,
         vendor_extension: vec![Ttlv::new(TagId::new(tag).unwrap(), value)],
     };
+    // A text of C would end there.
+    let cut = || extension("Acme\0Other", false, 0x54_0001, Value::from("gold"));
+    let shared = Shared::new(&[Version::V2_1]);
+    let mut client = Client::over(shared.clone(), Version::V2_1);
+    let refused = client.destroy("key").message_extension(cut()).send();
+    let mut batch = client.batch();
+    let one = batch.add(&destroy("key")).unwrap();
+    batch.message_extensions(&one, vec![cut()]).unwrap();
+    for refused in [refused.unwrap_err(), batch.send().unwrap_err()] {
+        assert_eq!(refused.kind(), ErrorKind::InvalidRequest, "{refused}");
+        assert!(refused.to_string().contains("zero byte"), "{refused}");
+    }
+    assert!(received(&shared).is_empty());
     let gold = extension("example", false, 0x54_0001, Value::from("gold"));
     let seven = extension("acme", true, 0x54_0002, Value::Integer(7));
     for (kind, read) in [("read", true), ("critical", false)] {
@@ -1142,6 +1161,8 @@ fn common_tape_key_refused() {
     }
     let empty = tape::attributes_to_create(TapeFormat::Lto4, &[1], &[2], "");
     refused(empty.unwrap_err(), "the barcode of the tape is empty");
+    let zero = tape::attributes_to_create(TapeFormat::Lto4, &[1], &[2], "XXA\x00012A1");
+    refused(zero.unwrap_err(), "zero byte");
 }
 
 #[test]

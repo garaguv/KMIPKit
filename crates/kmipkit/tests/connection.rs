@@ -105,6 +105,22 @@ fn a_request_sent_once_and_not_again_says_that_it_was_sent() {
     assert!(refused.nothing_was_sent(), "{refused:?}");
 }
 
+/// Nor of the question for the version, which was sent.
+#[test]
+fn a_question_for_the_version_that_was_sent_is_not_forgotten() {
+    let certificates = Certificates::new();
+    let port = servers::serve_once(&certificates);
+    let builder = Client::builder("localhost")
+        .port(port)
+        .tls(certificates.config())
+        .connect_retry(Retry::times(1).delay(Duration::ZERO));
+    let lost = builder.clone().connect().unwrap_err();
+    assert_eq!(lost.kind(), ErrorKind::Connection, "{lost:?}");
+    assert!(!lost.nothing_was_sent(), "{lost:?}");
+    let refused = builder.connect().unwrap_err();
+    assert!(refused.nothing_was_sent(), "{refused:?}");
+}
+
 /// An operation of KMIP asked for by its number is repeated as with its own
 /// call; a message the program encoded itself, never.
 #[test]
@@ -309,6 +325,26 @@ fn connecting_is_tried_again_only_when_told() {
     });
     let mut client = late.join().unwrap().unwrap();
     client.create_aes_key(256).send().unwrap();
+}
+
+/// Also after an answer that cannot be read, or a request that cannot be written.
+#[test]
+fn a_connection_for_each_request_is_closed_after_a_failure() {
+    let certificates = Certificates::new();
+    let (port, connections) = servers::serve_empty_json(&certificates);
+    let mut client = Client::builder("localhost")
+        .port(port)
+        .tls(certificates.config())
+        .version(Version::V2_1)
+        .encoding(kmipkit::transport::Encoding::Json)
+        .connection(Connection::PerRequest)
+        .connect()
+        .unwrap();
+    for connection in 2..=3 {
+        let unread = client.create_aes_key(256).send().unwrap_err();
+        assert_eq!(unread.kind(), ErrorKind::InvalidResponse, "{unread:?}");
+        assert_eq!(connections.load(Ordering::SeqCst), connection);
+    }
 }
 
 #[test]

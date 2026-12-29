@@ -2830,7 +2830,8 @@ final class Native {
         Library.function("kmip_pool_idle", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
 
     /**
-     * How many connections are open and not in use.
+     * How many connections nobody is using. One that was closed, after a failure, a cancelled
+     * request or each request, counts too: its next request opens it again.
      */
     static long kmip_pool_idle(MemorySegment poolPointer) {
         try {
@@ -3845,7 +3846,8 @@ final class Native {
         Library.function("kmip_async_pool_idle", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
 
     /**
-     * How many connections are open and waiting to be used.
+     * How many connections nobody is using. One that was closed, after a failure, a cancelled
+     * request or each request, counts too: its next request opens it again.
      *
      * Only in a library built with its feature {@code async} (the default).
      */

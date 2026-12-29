@@ -3031,7 +3031,7 @@ static void common_listener_that_nobody_holds(void)
     pthread_t thread;
     pthread_create(&thread, NULL, post_apart, &apart);
     while (!atomic_load(&apart.done)) {
-        /* Its time ends, although a handshake is under way. */
+        /* Its time ends, or the handshake of the one that says nothing. */
         kmip_connection *connection = NULL;
         kmip_error *ended = NULL;
         kmip_status status = kmip_listener_accept(listener, &connection, &ended);

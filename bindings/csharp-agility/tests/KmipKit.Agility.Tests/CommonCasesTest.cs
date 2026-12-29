@@ -80,6 +80,23 @@ public class CommonCasesTest
     }
 
     [Fact]
+    public void CommonAgilityValuesOfARule()
+    {
+        foreach (string[] row in Rows("agility_values_of_a_rule"))
+        {
+            void Read() => Policy.FromYaml(Utf8(row[1])).Dispose();
+            if (row[0] == "taken")
+            {
+                Read();
+            }
+            else
+            {
+                Assert.Equal(AgilityStatus.InvalidPolicy, Assert.Throws<AgilityException>(Read).Status);
+            }
+        }
+    }
+
+    [Fact]
     public void CommonAgilityIntervalOfARecipe()
     {
         foreach (string[] row in Rows("agility_interval_of_a_recipe"))
@@ -225,6 +242,10 @@ public class CommonCasesTest
             if (row[1] == "ctr")
             {
                 data = data with { CryptographicParameters = ctr, AuthenticatedEncryptionTag = null };
+            }
+            else if (row[1] == "cut")
+            {
+                data = data with { AuthenticatedEncryptionTag = kept.AuthenticatedEncryptionTag![..12] };
             }
 
             var options = new ReencryptOptions { CryptographicParameters = gcm, OldKeys = lists[row[2]] };

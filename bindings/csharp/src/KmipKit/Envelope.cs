@@ -26,7 +26,7 @@ public sealed record SealedInfo(string Key, uint SegmentSize, ulong HeaderSize, 
     /// <summary>For ToString, on one line: whoever wrote the data chose the key it names.</summary>
     private bool PrintMembers(StringBuilder builder)
     {
-        builder.Append(CultureInfo.InvariantCulture, $"Key = {Show.EscapeControl(Key)}, SegmentSize = {SegmentSize}, ");
+        builder.Append(CultureInfo.InvariantCulture, $"Key = {Show.EscapeControl(Key ?? "")}, SegmentSize = {SegmentSize}, ");
         builder.Append(CultureInfo.InvariantCulture, $"HeaderSize = {HeaderSize}, SealedSize = {SealedSize}, ");
         builder.Append(CultureInfo.InvariantCulture, $"PlaintextSize = {PlaintextSize}");
         return true;

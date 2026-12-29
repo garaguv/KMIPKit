@@ -835,10 +835,10 @@ def test_what_cannot_cross_is_refused(tmp_path: Path, server: Server) -> None:
     files = [server.file(name) for name in ("server.pem", "server.key", "ca.pem")]
     for name in ("key_passphrase", "pkcs12_password"):
         password: Any = {name: "a password\udcff"}
-        with pytest.raises(ValueError, match=f"^{name} is not valid Unicode text$") as raised:
+        why = f"^{name} is not valid Unicode text$"
+        with pytest.raises(UnicodeEncodeError, match=why) as raised:
             CentralServer(tmp_path, *files, **password)
-        assert type(raised.value) is ValueError
-        assert raised.value.__context__ is None
+        assert raised.value.object == "" and raised.value.__context__ is None
     # Every connection is mutual TLS; a port is a port.
     with pytest.raises(ValueError, match="mutual TLS"):
         Connection("localhost", certificate_file=server.file("client.pem"), key_file=None)  # type: ignore[arg-type]

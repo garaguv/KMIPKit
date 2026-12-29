@@ -452,7 +452,7 @@ public sealed class ServeAndDiagnosticsTest
         var posting = Task.Run(() => server.Ask(command));
         while (!posting.IsCompleted)
         {
-            // Its time ends, although a handshake is under way.
+            // Its time ends, or the handshake of the one that says nothing.
             var ended = Assert.ThrowsAny<KmipException>(limited.Accept);
             Assert.True(ended.Kind is ErrorKind.Timeout or ErrorKind.Tls, ended.ToString());
         }

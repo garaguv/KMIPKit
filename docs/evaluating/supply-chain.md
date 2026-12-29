@@ -269,11 +269,13 @@ cargo tree -p kmipkit-ffi -e normal,build --locked --features vendored-openssl
 
 ### What is in `Cargo.lock` and not in the library
 
-`Cargo.lock` lists 149 packages: the 12 of this workspace and 137 from
+`Cargo.lock` lists 152 packages: the 12 of this workspace and 140 from
 crates.io. More than the trees above, because it also holds:
 
 - **the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they
-  bring, to read the OASIS documents and generate code. Its output is
+  bring, to read the OASIS documents and generate code, and `pulldown-cmark`
+  with `unicase`, to read the pages of the documentation that are
+  [translated](../translating.md). Its output is
   committed, so building the library never runs it, and the library has no
   build script of its own;
 - **what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`,
@@ -300,7 +302,9 @@ crates.io. More than the trees above, because it also holds:
   already lists (`saphyr-parser` behind the library's feature `profile-files`), and a
   program that does not use them gets neither;
 - **what only the [PKCS#11 module](#what-is-in-the-pkcs11-module) and its tests
-  use**: `cryptoki-sys`, `cryptoki`, `libloading` and `secrecy`;
+  use**: `cryptoki-sys`, `cryptoki`, `libloading` 0.8 and `secrecy`;
+- **what a test of the C library of crypto-agility uses** to load and unload it:
+  `libloading` 0.9;
 - **what only other systems use**: `windows-sys`, `wasi`;
 - **what only the build with OpenSSL inside uses**: `openssl-src`
   ([above](#the-native-library-of-the-other-languages)).

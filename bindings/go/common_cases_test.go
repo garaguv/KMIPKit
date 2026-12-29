@@ -143,6 +143,13 @@ func commonItem(kind, value string) *kmipkit.Item {
 		return kmipkit.LongInteger(tag, commonNumber(value))
 	case "big":
 		return kmipkit.BigInteger(tag, commonHex(value))
+	case "number":
+		number := commonNumber(value)
+		digits := []byte{byte(number)}
+		for rest := number >> 7; rest != 0 && rest != -1; rest >>= 8 {
+			digits = append([]byte{byte(rest >> 1)}, digits...)
+		}
+		return kmipkit.BigInteger(tag, digits)
 	case "enumeration":
 		return kmipkit.Enumeration(tag, uint32(commonNumber(value)))
 	case "boolean":

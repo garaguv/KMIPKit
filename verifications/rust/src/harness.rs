@@ -1063,10 +1063,7 @@ pub fn destroy(client: &mut Client, made: &[Identifier]) -> Result<Vec<String>, 
         match destroyed {
             Ok(_) => {}
             // Some servers still answer for the record of what they destroyed.
-            Err(Error::Server {
-                reason: Some(reason),
-                ..
-            }) if reason == ResultReason::ItemNotFound => {}
+            Err(error) if is_not_there(&error) => {}
             // Destroyed already, with its key pair or by the check, or refused
             // and still there.
             Err(Error::Server { .. }) => {
@@ -1085,15 +1082,22 @@ pub fn destroy(client: &mut Client, made: &[Identifier]) -> Result<Vec<String>, 
 }
 
 /// Whether the server still has an object it did not destroy: it answers
-/// for it with a *State* other than the destroyed ones.
+/// for it with a *State* other than the destroyed ones, or does not say that
+/// it has it no more.
 fn exists(client: &mut Client, id: &Identifier) -> bool {
     match client.get_attributes(id).attribute(Tag::State).send() {
         Ok(answer) => !answer.attributes.iter().any(|attribute| {
             matches!(attribute, Attribute::State(state)
                 if *state == State::Destroyed || *state == State::DestroyedCompromised)
         }),
-        Err(_) => false,
+        Err(error) => !is_not_there(&error),
     }
+}
+
+/// Whether a server says with this error that it does not have the object.
+fn is_not_there(error: &Error) -> bool {
+    matches!(error, Error::Server { reason: Some(reason), .. }
+        if *reason == ResultReason::ItemNotFound || *reason == ResultReason::ObjectDestroyed)
 }
 
 #[cfg(test)]
@@ -1141,8 +1145,8 @@ mod tests {
     }
 
     /// A server that destroys nothing, and answers that its objects are in
-    /// this state.
-    struct Keeps(State);
+    /// this state; with none, it does not answer that either.
+    struct Keeps(Option<State>);
 
     impl transport::Transport for Keeps {
         fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
@@ -1153,8 +1157,8 @@ mod tests {
                 .unwrap()
                 .clone();
             let reads = operation.value == Value::Enumeration(Operation::GetAttributes.value());
-            let answer = if reads {
-                let state = Ttlv::new(Tag::State, Value::Enumeration(self.0.value()));
+            let answer = if let Some(state) = self.0.filter(|_| reads) {
+                let state = Ttlv::new(Tag::State, Value::Enumeration(state.value()));
                 vec![
                     Ttlv::new(Tag::ResultStatus, Value::Enumeration(0)),
                     Ttlv::structure(
@@ -1194,7 +1198,11 @@ mod tests {
 
     #[test]
     fn an_object_the_server_refuses_to_destroy_is_reported() {
-        for (state, left) in [(State::Active, 1), (State::Destroyed, 0)] {
+        for (state, left) in [
+            (Some(State::Active), 1),
+            (Some(State::Destroyed), 0),
+            (None, 1),
+        ] {
             let mut s = session();
             s.client = Some(Client::over(Keeps(state), Version::V2_1));
             s.track(&"key".into());

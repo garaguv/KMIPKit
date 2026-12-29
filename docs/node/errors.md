@@ -61,7 +61,7 @@ language, and `code` its name (`'KMIP_TIMEOUT'`).
 
 | Error | `kind` | Means | Reached the server? |
 |---|---|---|---|
-| `ConfigurationError` | `CONFIGURATION` | A setting cannot be used: a file that is not there, a key that cannot be read, a host that is not a name or an address alone | No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](envelope.md) or a [transfer](transfer.md) that fails after its first request: `nothingWasSent` says (from 1.6.0 on) |
+| `ConfigurationError` | `CONFIGURATION` | A setting cannot be used: a file that is not there, a key that cannot be read, a host that is not a name or an address alone | No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](envelope.md) or a [transfer](transfer.md) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothingWasSent` is false, whenever it came (from 1.6.0 on). |
 | `ConnectionFailure` | `CONNECTION` | The server cannot be reached, or the connection broke | `nothingWasSent` says |
 | `TimeoutFailure` | `TIMEOUT` | The server did not answer in time. From `listener.accept()`: no server connected in time; accept again. | Maybe: `nothingWasSent` says |
 | `TlsError` | `TLS` | The TLS handshake failed: the server's certificate is not trusted, or is for another name. From `Listener.accept`: of one server that connected; the listener is still usable, accept again. | No |
@@ -74,7 +74,7 @@ language, and `code` its name (`'KMIP_TIMEOUT'`).
 | `NoCommonVersion` | `NO_COMMON_VERSION` | The server speaks none of the KMIP versions asked for | Only *Discover Versions* |
 | `HttpError` | `HTTP` | The HTTPS server answered without a KMIP message | Maybe |
 | `ListenerClosed` | `LISTENER_CLOSED` | `listener.accept()` on a listener that was closed: the end of accepting | No |
-| `Refused` | `REFUSED` | The [request hook](request-hook.md) refused the request; its reason is in the message | No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](agility.md)) and is refused after the first: `nothingWasSent` says (from 1.6.0 on) |
+| `Refused` | `REFUSED` | The [request hook](request-hook.md) refused the request; its reason is in the message | No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](agility.md)) and is refused after the first: `nothingWasSent` says (from 1.6.0 on). |
 | `Integrity` | `INTEGRITY` | Sealed data of the [envelope](envelope.md) does not open: it was changed, or the context or the key is another. One message for all, which does not say which. | *Decrypt* of the data key, perhaps |
 | `InvalidArgument` | `INVALID_ARGUMENT` | The program gave something only the library can check: a required field left out, a profile it does not have | No |
 | `InternalError` | `INTERNAL` | A defect of the library, to report | Maybe |

@@ -76,7 +76,7 @@ data name-reference 610062 4200fd0e000000036100620000000000
 case item_equal_to_another
 row Whether two items are equal
 server none
-do Makes the two items of each line, of the tag Comment and each of its type and its value, as in `item_written_and_read`; and two structures, each with one of them inside.
+do Makes the two items of each line, of the tag Comment and each of its type and its value, as in `item_written_and_read`; `number` is a Big Integer made of that number, where the language has numbers of any size, and elsewhere of the fewest bytes of its two's complement; and two structures, each with one of them inside.
 then The two items are equal where the line says `equal`, and so are the two structures; where it says `other`, neither is.
 data integer 1 integer 1 equal
 data integer 1 integer 2 other
@@ -86,6 +86,14 @@ data boolean true boolean true equal
 data big 01 big 01 equal
 data big 01 big 0001 other
 data big ff big ffff other
+data number 0 big 00 equal
+data number 127 big 7f equal
+data number 128 big 0080 equal
+data number -1 big ff equal
+data number -128 big 80 equal
+data number -128 big ff80 other
+data number -129 big ff7f equal
+data number -32768 big 8000 equal
 data text 61 text 61 equal
 data text 610062 text 6100 other
 data text - bytes - other
@@ -453,7 +461,7 @@ case listener_that_nobody_holds
 row A server that connects to a listener and says nothing
 server test
 do Connects to a listener over HTTPS and says nothing, and with that connection open posts a request over another. Then the same to a listener that takes one handshake at a time from each address.
-then The program accepts the one that posts, and answers it, with the silent one still there. In the second listener the one that posts is closed, and `accept` ends with its time.
+then The program accepts the one that posts, and answers it, with the silent one still there. In the second listener the one that posts is closed, and `accept` ends with its time or with the handshake of the silent one.
 
 case listener_that_takes_so_many_items
 row Limits of the size, the depth and the items of a message
@@ -668,7 +676,7 @@ case key_error_after_the_server_was_asked
 row An error of what the server gave
 server test
 do Makes an AES key that encrypts and decrypts, activates it, and seals `data` with an envelope of it. Then reads the key as the public key of a signer of tokens; rewraps what was sealed for a key whose identifier is 1025 letters `a`; wraps the key for AWS (BYOK) with the text `none` in place of the public key of the cloud; and seals `data` with an envelope of that identifier of 1025 letters.
-then The four are an error of the kind Configuration. The first two do not say that nothing was sent, and the last two do.
+then The four are an error of the kind Configuration. None says that nothing was sent, also the last two, which come before any request.
 
 case tape_key_attributes
 row The attributes of the key of a tape
@@ -751,6 +759,16 @@ server none
 do Reads the policy `format: 1`, `name: "a\0b"`, where `\0` is the escape of YAML.
 then It is an error of the kind InvalidPolicy that says `zero character`: it is not the policy `a`.
 
+case agility_values_of_a_rule
+row Policies in YAML
+server none
+do Reads the policy of each line. The first lists the bytes of an IV, in hexadecimal, of digits alone and with letters; the second a whole number and one in hexadecimal; the third a number and a word, of a field whose type the library does not know; the fourth something else than a number, of a field that holds one.
+then It is read, if the line says `taken`; if it says `refused`, it is an error of the kind InvalidPolicy.
+data taken 666f726d61743a20310a6e616d653a20610a72756c65733a0a20202d2072756c653a20610a202020206669656c643a2049562f436f756e7465722f4e6f6e63650a2020202064656e793a205b2230303030303030303030303030303031222c202230303030303030303030303030303061225d0a
+data taken 666f726d61743a20310a6e616d653a20610a72756c65733a0a20202d2072756c653a20610a202020206669656c643a205075626c6963204578706f6e656e740a2020202064656e793a205b332c202230783131225d0a
+data refused 666f726d61743a20310a6e616d653a20610a72756c65733a0a20202d2072756c653a20610a202020206669656c643a204170706c69636174696f6e20446174610a2020202064656e793a205b342c206162635d0a
+data refused 666f726d61743a20310a6e616d653a20610a72756c65733a0a20202d2072756c653a20610a202020206669656c643a20546167204c656e6774680a2020202064656e793a205b342c2038625d0a
+
 case agility_empty_list_of_signers
 row Policies in YAML
 server none
@@ -782,13 +800,15 @@ data two two 4 taken
 case agility_old_keys_of_a_reencryption
 row Encrypting again only what the program, or the links of the server, say
 server test
-do Encrypts a text with AES-GCM under the key of a recipe, and migrates that key to a longer one; makes another active key. For each line, asks to encrypt the text again, with AES-GCM: its data says first the key that encrypted it (`its`) or the `other` one; second, the parameters it was encrypted with (`its`), or CTR and no tag (`ctr`); and the list of old keys has what the line says third: nothing (`none`), its key and its parameters (`its`), or the other key with its parameters (`other`).
+do Encrypts a text with AES-GCM under the key of a recipe, and migrates that key to a longer one; makes another active key. For each line, asks to encrypt the text again, with AES-GCM: its data says first the key that encrypted it (`its`) or the `other` one; second, the parameters it was encrypted with (`its`), the same with the tag cut to 12 bytes of its 16 (`cut`), or CTR and no tag (`ctr`); and the list of old keys has what the line says third: nothing (`none`), its key and its parameters (`its`), or the other key with its parameters (`other`).
 then It is encrypted again, if the line says `done`; if it says `refused`, the error is of the kind Refused.
 data its its none done
 data other its none refused
 data its ctr none refused
+data its cut none refused
 data its its its done
 data its ctr its refused
+data its cut its refused
 data its its other refused
 
 case agility_two_policies_do_not_sign_together

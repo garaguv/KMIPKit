@@ -41,11 +41,12 @@
 use std::collections::HashSet;
 
 use kmipkit::Version;
+use kmipkit::pages::{After, Pages};
 use kmipkit::protocol::attributes::{Attribute, Name, RevocationReason};
 use kmipkit::protocol::objects::ManagedObject;
 use kmipkit::protocol::operations::{
-    AttributeReference, CreateRequest, DestroyRequest, GetAttributesRequest, GetRequest,
-    LocateResponse, Operation, RevokeRequest,
+    AttributeReference, CreateRequest, DestroyRequest, GetAttributesRequest, GetRequest, Operation,
+    RevokeRequest,
 };
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
@@ -220,30 +221,25 @@ struct Located {
     /// How many more there are, which it did not give, or not as an
     /// identifier.
     more: usize,
+    /// Whether these are all, as far as can be known ([`Pages`]).
+    is_whole: bool,
 }
 
 impl Located {
-    /// What an answer gives. It may be as many identifiers as fit in one.
-    fn of(found: &LocateResponse) -> Located {
-        let matching = found
-            .located_items
-            .and_then(|items| usize::try_from(items).ok())
-            .unwrap_or(0);
-        let mut located = Located {
-            ids: Vec::new(),
-            more: matching.saturating_sub(found.unique_identifiers.len()),
-        };
-        let mut given = HashSet::new();
-        for id in &found.unique_identifiers {
-            let id = literal(id);
-            let text = id.to_string();
-            if text.is_empty() {
-                located.more += 1;
-            } else if given.insert(text) {
-                located.ids.push(id);
-            }
+    /// What the pages gave. They may be as many identifiers as fit in answers.
+    fn of(pages: Pages, is_whole: bool) -> Located {
+        let mut given = pages.ids.len();
+        // The number may count twice one that came twice.
+        if !is_whole {
+            given = given.max(pages.total.unwrap_or(0));
         }
-        located
+        let mut ids = pages.ids;
+        ids.retain(|id| *id != "".into());
+        Located {
+            more: given - ids.len(),
+            ids,
+            is_whole,
+        }
     }
 
     fn count(&self) -> usize {
@@ -251,25 +247,39 @@ impl Located {
     }
 }
 
-/// The identifiers *Locate* gives for the name `name`, or the number of the
-/// request and the answer if the server did not say. They are what the
-/// server says, not objects of the probe: see [`find`]. Sent even if the run
-/// was interrupted.
-fn locate(session: &mut Session, place: Place, name: &str) -> Result<Located, (usize, Answer)> {
-    let request = crate::cases::locate(vec![Attribute::Name(Name::new(name.to_string()))], None);
+/// The identifiers *Locate* gives for the name `name`, page after page until
+/// there are more than `most`, or the number of the request and the answer if
+/// the server did not say. They are what the server says, not objects of the
+/// probe: see [`find`]. Sent even if the run was interrupted.
+fn locate(
+    session: &mut Session,
+    place: Place,
+    name: &str,
+    most: usize,
+) -> Result<Located, (usize, Answer)> {
+    let mut request =
+        crate::cases::locate(vec![Attribute::Name(Name::new(name.to_string()))], None);
     let what = format!("Locate (the Name {name})");
-    let (number, result) = session.send(
-        place.channel,
-        place.version,
-        &what,
-        &place.choice.forms(place.channel),
-        &request,
-        place.choice.settings(),
-        true,
-    );
-    result
-        .map(|found| Located::of(&found))
-        .map_err(|error| (number, answer_of(&error)))
+    let mut pages = Pages::default();
+    loop {
+        let (number, result) = session.send(
+            place.channel,
+            place.version,
+            &what,
+            &place.choice.forms(place.channel),
+            &request,
+            place.choice.settings(),
+            true,
+        );
+        let found = result.map_err(|error| (number, answer_of(&error)))?;
+        let ids = found.unique_identifiers.iter().map(literal).collect();
+        let after = pages.add(ids, found.located_items);
+        match after {
+            After::Whole => return Ok(Located::of(pages, true)),
+            After::Ask(offset) if pages.ids.len() <= most => request.offset_items = Some(offset),
+            _ => return Ok(Located::of(pages, false)),
+        }
+    }
 }
 
 /// What the server says of an object.
@@ -533,7 +543,8 @@ struct NoSearch {
 /// Whether the server at `place` looks for objects by their name: it is
 /// asked for one that no object has.
 fn control(session: &mut Session, place: Place, run: &str) -> Result<(), NoSearch> {
-    match locate(session, place, &crate::cases::absent(run)) {
+    // One is enough to know.
+    match locate(session, place, &crate::cases::absent(run), 0) {
         Ok(located) if located.count() == 0 => Ok(()),
         Ok(located) => Err(NoSearch {
             why: format!(
@@ -630,7 +641,12 @@ fn search(
     is_known: bool,
     destroyed: &mut Vec<(Made, bool, String)>,
 ) -> Option<String> {
-    let located = match locate(session, place, name) {
+    // A server may list the record of an object already destroyed. And what
+    // was once known to be another's is not the probe's for its name.
+    let known: HashSet<&String> = (work.objects.iter().map(|made| &made.id))
+        .chain(work.foreign.iter().map(|foreign| &foreign.id))
+        .collect();
+    let located = match locate(session, place, name, known.len() + MAX_ASKED) {
         Ok(located) => located,
         Err((number, answer)) => {
             return Some(format!(
@@ -639,11 +655,6 @@ fn search(
             ));
         }
     };
-    // A server may list the record of an object already destroyed. And what
-    // was once known to be another's is not the probe's for its name.
-    let known: HashSet<&String> = (work.objects.iter().map(|made| &made.id))
-        .chain(work.foreign.iter().map(|foreign| &foreign.id))
-        .collect();
     let others: Vec<&Identifier> = (located.ids.iter())
         .filter(|id| !known.contains(&id.to_string()))
         .collect();
@@ -680,6 +691,12 @@ fn search(
             "of {count} that Locate gave for it, {doubtful} cannot be told to be the probe's or \
              another's (the server did not say exactly their Name and the type the probe makes, \
              or they are too many): they were not touched"
+        ));
+    }
+    if !located.is_whole {
+        return Some(format!(
+            "Locate gave {count} for it, and the same again when it was asked for the next ones, \
+             without how many there are: the server may have others, and nothing was touched"
         ));
     }
     match &ours[..] {
@@ -1069,15 +1086,13 @@ mod tests {
         let ids = (0..MANY)
             .chain([7])
             .map(|id| Identifier::Id(id.to_string()));
-        let answer = LocateResponse {
-            located_items: Some(MANY as i32 + 6),
-            unique_identifiers: ids.chain([Identifier::placeholder()]).collect(),
-            ..LocateResponse::default()
-        };
+        let ids = ids.chain([literal(&Identifier::placeholder())]).collect();
         let start = std::time::Instant::now();
-        let located = Located::of(&answer);
+        let mut pages = Pages::default();
+        pages.add(ids, Some(MANY as i32 + 6));
+        let located = Located::of(pages, false);
         assert!(start.elapsed().as_secs() < 60);
-        assert_eq!((located.ids.len(), located.more), (MANY, 4 + 1));
+        assert_eq!((located.ids.len(), located.more), (MANY, 6));
     }
 
     /// An identifier of another kind is not turned into one of an object.

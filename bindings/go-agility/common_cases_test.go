@@ -87,6 +87,17 @@ func TestCommonAgilityEmptyListOfSigners(t *testing.T) {
 	}
 }
 
+func TestCommonAgilityValuesOfARule(t *testing.T) {
+	for _, row := range commonRows(t, "agility_values_of_a_rule") {
+		policy, err := agility.PolicyFromYAML(commonText(row[1]))
+		if row[0] == "taken" && err == nil {
+			policy.Close()
+		} else if row[0] == "taken" || kindOf(err) != agility.StatusInvalidPolicy {
+			t.Errorf("%v: %v", row, err)
+		}
+	}
+}
+
 func TestCommonAgilityIntervalOfARecipe(t *testing.T) {
 	for _, row := range commonRows(t, "agility_interval_of_a_recipe") {
 		policy := must(agility.PolicyFromYAML(strings.Replace(recipes, "90 days", row[0]+" days", 1)))
@@ -208,6 +219,8 @@ func TestCommonAgilityOldKeysOfAReencryption(t *testing.T) {
 		}
 		if row[1] == "ctr" {
 			data.CryptographicParameters, data.AuthenticatedEncryptionTag = ctr, nil
+		} else if row[1] == "cut" {
+			data.AuthenticatedEncryptionTag = data.AuthenticatedEncryptionTag[:12]
 		}
 		moved, err := on.reencrypt("go-common-old-keys", data,
 			&agility.ReencryptOptions{CryptographicParameters: gcm(), OldKeys: lists[row[2]]})

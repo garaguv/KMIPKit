@@ -196,13 +196,14 @@ so its text is not that of an object made through the hook.
   in Warn mode, never, because the policies were not applied. A key made
   by recipe is marked in any mode: it was made as the recipe says. Never
   in a *Locate*, which it would narrow.
-- **Never over the program's.** A request that has a mark of this
-  namespace already, in any of its lists of attributes, keeps it. A
-  *Description* is a mark only if it is exactly the JSON object above. Rules do not see the mark: a rule on
+- **Never over the program's.** A request that has a mark already, in any of
+  its lists of attributes, keeps it. In each of its places, a text is a mark only
+  if it is exactly the JSON object above: another one, also with this namespace, is
+  the program's. Rules do not see the mark: a rule on
   *Application Specific Information* applies to the program's only.
 - **Not marked when the program wrote the attribute.** A request that
   makes an object with an *Application Specific Information* of the
-  program's own (another namespace), or, with the mark in a *Vendor
+  program's own, or, with the mark in a *Vendor
   Attribute*, a vendor attribute of its own, is sent unmarked: a request
   hook may add fields, never a second one of a field the program wrote,
   and KMIPKit refuses a hook that does. It is neither refused nor
@@ -238,6 +239,11 @@ A program asks for a key by its *Name*, and gets the identifier of the one
 that is *Active*. If none is, or more than one is, that is an error: the
 library does not choose. The two keys of a pair have a name each.
 
+From 1.6.0 on, it is an error too if the server may have another key with the name that
+it does not give. One that says how many it found (*Located Items*) is asked once; one that does
+not, a second time, for those after the first (*Offset Items*). If it gives the same key
+again, nothing says that it is the only one: use its identifier with such a server.
+
 A key just made is *Pre-Active*: the program activates it (*Activate*),
 each key of a pair, before it is found by name. Nothing is remembered: a
 program that asks again after a rotation gets the new key.
@@ -257,7 +263,7 @@ it in one step.
   refused and the error says both values: *Re-key* does not change them. So
   it is if the server does not say one of them. And, from 1.6.0 on, if the recipe
   says `Sensitive: true` or `Extractable: false` and the server says that the key is
-  not so: the new one could leave the server too. The way out is a
+  not so, or says it in a way that cannot be read: the new one could leave the server too. The way out is a
   [migration](#replacing-a-key), which makes a new key by the recipe.
 - If its mark names another recipe, the rotation is refused too. A key
   without a mark, or whose mark names no recipe, is compared only by its
@@ -343,6 +349,8 @@ it was there. Some things to know when reading it:
 
 - The `fill` rules are run too: a rule that requires a field another one
   fills in does not refuse the key, although the key does not have it.
+- A rule limited by `when` to a field that the key does not have (*Block Cipher Mode*, of a
+  key without *Cryptographic Parameters*) is not about that key.
 - A rule limited by `names` looks at the names the key has. It does not apply
   to a replaced key, which has none, nor to the public key of a pair, unless
   a name of the rule is also its own (`orders-*`, or `orders-public`).
@@ -555,7 +563,7 @@ Things to know:
   be the replacement: what the recipe says now, and linked both ways. If not,
   it changes nothing and fails as *unfinished*. That happens if the
   connection was lost before both keys were linked, or if the recipe changed
-  or went back before the end.
+  or went back before the end. Of a pair, the public key is looked at too.
 - **Unfinished has the keys apart**: the one with the name, the old one and
   the new one. **The old one has the data: never destroy it.** If the recipe
   changed, put the one of the new key back and migrate again. If not, and no
@@ -618,7 +626,8 @@ way with Cosmian KMS 5.30.0.
 - **What the data says of its key and its parameters is not believed** (from 1.6.0 on), since the
   new data has a good tag whatever the old was. The data is decrypted only if its key is the
   one in use, or one it replaced, and it has a tag that the server checks (GCM, CCM,
-  ChaCha20-Poly1305), whole or of 12 bytes at least. If neither the data nor its key says the
+  ChaCha20-Poly1305), of 12 bytes at least and as long as the *Tag Length* says, if the
+  parameters of the data or the key's own say one. If neither the data nor its key says the
   mode, the server chooses it, and the tag has to be there: to say the mode yourself, give the
   old key with its parameters, as below. Other data is refused, and no
   *Decrypt* is sent. Which keys it replaced, the *Replaced Object Link* of each says, from the key in
@@ -629,7 +638,8 @@ way with Cosmian KMS 5.30.0.
   of a server that does not keep the links, or of a mode that does not authenticate (CBC,
   CTR). Write the list from what the program knows, and not from what it
   kept with the data, unless something else says that nobody changed it. If the mode
-  authenticates, the tag has to be there all the same, as long as the *Tag Length* says.
+  authenticates, the tag has to be there all the same, as long as the *Tag Length* says: that
+  of the parameters or, if they leave it out, the key's own.
 - The parameters of the new data are the program's to say, or the key's own.
   They cannot be written in a recipe. What those of the program leave out,
   the server may take from the key's own: a rule that refuses what those say
@@ -666,7 +676,8 @@ a rule on the hash, whoever sends them chooses it.
 **How a rule on the parameters is applied.** A request names a key and no
 more. Here the rules see also the type, the names, the algorithm and the
 length of the real key, so `object_types`, `names` and `when` work. If the
-signature has no parameters, they are the key's own. The rules see:
+signature has no parameters, they are the key's own: those of the public key and those of the
+private one, which signed. The rules see:
 
 - the *Hashing Algorithm* and the *Padding Method* that are written, and
   those in the name of the *Digital Signature Algorithm* (*SHA-1 with RSA
@@ -694,7 +705,11 @@ both keys by the policies in force when it is called: a refresh meanwhile does
 not mix two versions of them. `reencrypt`
 does not encrypt with parameters, written or the key's own, that a rule
 refuses; if nobody says the mode, it is not refused, as in any *Encrypt*. A
-rule on what nobody says is for `require`.
+rule on what nobody says is for `require`: here it sees the real key too, so
+with `when: {Cryptographic Algorithm: AES}` and `require: true` on *Block Cipher Mode*, a mode
+that neither the parameters nor the key say is refused. If only the key says it, and other
+parameters are given, the answer is "unknown". Neither uses a key with an algorithm, a length
+or a curve that the rules would not let be made now, also if its recipe does not say it.
 
 A rule limited to some names is about a key that has one. A migrated key has
 none, so if the rule would refuse it with a name, the answer is "unknown".
@@ -779,7 +794,8 @@ policy, or a KMS's every *Opaque Object* would be read.
   never be put in force (not signed, say). Of why a version was refused, 4,096 bytes are kept.
 - **When the policies cannot be had** (the folder or the server cannot be
   read, the folder holds none, two objects have one name, or the server says
-  it found more objects than it gave; from a
+  it found more objects than it gives, or gives the same ones again when it is
+  asked for the next and does not say how many there are; from a
   folder, also a policy whose file is gone or cannot be read, or that two
   files say), the store keeps the last valid ones in force, by default, or
   refuses every request until they are back (the guards that enforce; one that

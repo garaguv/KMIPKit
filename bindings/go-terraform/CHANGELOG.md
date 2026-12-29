@@ -25,6 +25,9 @@ and a release gathers those files here, under its version and its date
 
 ### Changed
 
+- Breaking: a name is not used if the server may have more objects with it than it gives: asked for the next,
+  it gives the same ones again, and does not say how many there are. It was taken for all of them. The error
+  says to give the Unique Identifier ([docs/terraform.md](../../docs/terraform.md#adopt-keys-that-exist)).
 - The search of an object by its name is left after 20 minutes, or if the identifiers the server
   gives are more than 16 MiB together: the error says to give the Unique Identifier
   ([docs/terraform.md](../../docs/terraform.md#adopt-keys-that-exist)).
@@ -35,9 +38,11 @@ and a release gathers those files here, under its version and its date
   the key itself.
 - An identifier that is not a plain word is quoted in the warnings and the errors, with its control
   characters as escapes.
-- An error that lists the objects with one name lists twenty.
+- An error that lists the objects with one name lists twenty at most.
 - The resources and the data source work with a server of KMIP 3.0 that names its objects by a *Reference*
   ([docs/terraform.md](../../docs/terraform.md#adopt-keys-that-exist)). The states of earlier versions are read as they are.
+- When the server says that it will make an object later, the error of the provider says that the object may be
+  there, and how to adopt it.
 
 ## [1.5.1] - 2026-12-28
 

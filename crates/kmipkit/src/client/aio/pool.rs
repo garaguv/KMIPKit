@@ -430,7 +430,10 @@ impl Pool {
         self.shared.size
     }
 
-    /// How many connections the pool has opened and nobody is using now.
+    /// How many connections the pool has opened and nobody is using now. One that
+    /// was closed, after a failure, a call whose future was dropped or each request
+    /// ([`Connection::PerRequest`](crate::client::Connection::PerRequest)), counts too: its
+    /// next request opens it again.
     pub fn idle(&self) -> usize {
         self.shared.state().idle.len()
     }

@@ -76,6 +76,8 @@ public sealed class CommonCasesTest
             "integer" => Item.Integer(tag, int.Parse(value, culture)),
             "long" => Item.LongInteger(tag, long.Parse(value, culture)),
             "big" => Item.BigInteger(tag, Unhex(value)),
+            "number" => Item.BigInteger(
+                tag, System.Numerics.BigInteger.Parse(value, culture).ToByteArray(isBigEndian: true)),
             "enumeration" => Item.Enumeration(tag, uint.Parse(value, culture)),
             "boolean" => Item.Bool(tag, bool.Parse(value)),
             "text" => Item.Text(tag, Utf8(value)),

@@ -623,7 +623,7 @@ systems are GitHub's hosted runners for Linux, macOS and Windows
 | `interop-published.yml` | **What the registries serve**: the eight verification programs of the tags, built on the published packages out of the repository, against the same server (`cargo xtask verify --published`: [how](../verifications/README.md#the-eight-with-the-published-packages)). Every one must install, build and run, and they must say the same of every check that they run. It waits two hours for a registry that is late, and names it. | When the workflow of a release ends; by hand (`gh workflow run interop-published.yml -f version=1.5.0`) |
 | `zizmor.yml` | The workflows themselves: permissions, actions pinned to a commit, injection. | Weekly |
 | `codeql.yml` | CodeQL on the Rust code and on the workflows. | Weekly |
-| `docs.yml` | **The website** ([how it is made](website/README.md)): mdBook, at a fixed version installed with `--locked`, builds every Markdown file of the repository (`cargo xtask site`), which fails when a file is missing from the sidebar, a link leads to no page or file, or an anchor is not on the page it points to. On `main`, a second job publishes the site to GitHub Pages; it is the only job with `pages: write`. | Every change, no schedule; on `main` and by hand (`gh workflow run docs.yml`), publishes too |
+| `docs.yml` | **The website** ([how it is made](website/README.md)): mdBook, at a fixed version installed with `--locked`, builds every Markdown file of the repository (`cargo xtask site`), which fails when a file is missing from the sidebar, a link leads to no page or file, or an anchor is not on the page it points to. A push builds every [language](translating.md); a pull request, only what it can break, and nothing if it changes no page and takes no file away. On `main`, a second job publishes the site to GitHub Pages; it is the only job with `pages: write`. | Every change (above), no schedule; on `main` and by hand (`gh workflow run docs.yml`), publishes too |
 | `branches.yml` | **branch names**: the pull request comes from a branch name the branch model allows, into a branch that takes it, and a `hotfix/` branch fixes a published version (`cargo xtask branches check`: [branching](branching.md#what-checks-the-names)). | Only on pull requests |
 
 Outside the workflows, SonarCloud's automatic analysis reads `main` and
@@ -642,7 +642,7 @@ request with the file of a vendor alone, which the others ignore
 [`terraform.yml`](../.github/workflows/terraform.yml), the
 [Terraform provider](terraform.md#build-and-test-it): its tests, with the oldest
 and the newest Terraform and OpenTofu, and its program for each platform, built
-as it is released (`terraform-build.yml`, which the release workflow calls too)
+as it is released (all in `terraform-build.yml`, which the release workflow calls too)
 and tried with Terraform on Linux, macOS and Windows;
 [`kubernetes.yml`](../.github/workflows/kubernetes.yml), what runs in
 [Kubernetes](kubernetes.md#build-and-test-it): its tests, and its image, built as it

@@ -1557,8 +1557,8 @@ fn clients_without_a_line_have_a_few_connections_and_short_messages() {
         let filling = ttlv::Ttlv::new(Tag::Comment, ttlv::Value::ByteString(vec![0; bytes]));
         ttlv::encode(&ttlv::Ttlv::structure(Tag::RequestMessage, vec![filling])).unwrap()
     };
-    let mut said = |bytes: usize| {
-        let answer = open[0].exchange(&long(bytes)).unwrap();
+    let said = |transport: &mut TlsTransport, bytes: usize| {
+        let answer = transport.exchange(&long(bytes)).unwrap();
         let answer = ResponseMessage::decode(&ttlv::decode(&answer).unwrap()).unwrap();
         let item = &answer.batch_items[0];
         (
@@ -1566,11 +1566,12 @@ fn clients_without_a_line_have_a_few_connections_and_short_messages() {
             item.result_message.clone().unwrap(),
         )
     };
-    assert_eq!(said(100).0, ResultReason::InvalidMessage);
-    let (reason, why) = said(8000);
-    assert_eq!(reason, ResultReason::PermissionDenied);
-    assert!(why.contains("has no line"), "{why}");
-    assert!(versions(&mut open[0]).is_none(), "closed");
+    for (at, bytes) in [100, 8000].into_iter().enumerate() {
+        let (reason, why) = said(&mut open[at], bytes);
+        assert_eq!(reason, ResultReason::PermissionDenied);
+        assert!(why.contains("has no line"), "{why}");
+        assert!(versions(&mut open[at]).is_none(), "closed");
+    }
 
     // One with a line may send more, but not more than any request takes.
     let mut pay = connect("pay");
@@ -1840,4 +1841,112 @@ fn the_journal_has_the_serials_of_each_key() {
         lines.lines().last().unwrap().contains("\"key\":\""),
         "{lines}"
     );
+}
+
+/// Whatever a client without a line asks for in a message, but who the server is,
+/// it is told that it has none, in the version of its message, and the connection
+/// is closed.
+#[test]
+fn a_client_without_a_line_is_answered_in_its_version_and_closed() {
+    use kmipkit::spec::{BatchErrorContinuationOption, Tag};
+    let certificates = Certificates::new();
+    let folder = folder("answered-without-line");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    assign(&folder, "  - cn: pay\n    policies: [payments]\n");
+    let server = server(&certificates, &folder);
+    let connect = |cn: &str| connection_as(&certificates, &server, cn).unwrap();
+    let ask = |transport: &mut TlsTransport, request: &ttlv::Ttlv| {
+        let answer = transport.exchange(&ttlv::encode(request).unwrap()).unwrap();
+        let answer = ResponseMessage::decode(&ttlv::decode(&answer).unwrap()).unwrap();
+        let reason = answer.batch_items[0].result_reason.unwrap();
+        (answer.header.version, reason.known().unwrap())
+    };
+    for version in Version::ALL {
+        let message = |undo: bool, more: usize| {
+            let filling = ttlv::Ttlv::new(Tag::Comment, ttlv::Value::ByteString(vec![0; more]));
+            let payload = if more > 0 { vec![filling] } else { Vec::new() };
+            let item = RequestBatchItem::new(Operation::Locate, payload);
+            let mut message = RequestMessage::new(version, vec![item]);
+            message.header.batch_error_continuation_option =
+                undo.then(|| BatchErrorContinuationOption::Undo.into());
+            message.encode().unwrap()
+        };
+        // Without its batch items: a header that can be read, and no request.
+        let mut cut = message(false, 0);
+        let ttlv::Value::Structure(parts) = &mut cut.value else {
+            unreachable!()
+        };
+        parts.truncate(1);
+        for request in [message(true, 0), message(false, 5000), cut.clone()] {
+            let mut transport = connect("nobody");
+            let denied = (version, ResultReason::PermissionDenied);
+            assert_eq!(ask(&mut transport, &request), denied);
+            assert!(versions(&mut transport).is_none(), "closed");
+        }
+        // With a line, what is wrong is said, in the same version.
+        let mut transport = connect("pay");
+        let invalid = (version, ResultReason::InvalidMessage);
+        assert_eq!(ask(&mut transport, &cut), invalid);
+        let undo = (version, ResultReason::FeatureNotSupported);
+        assert_eq!(ask(&mut transport, &message(true, 0)), undo);
+    }
+}
+
+/// Once the certificate of a client that listens has ended, nothing more is asked
+/// of it: the server wakes up then to close the connection.
+#[test]
+fn nothing_is_sent_once_the_certificate_has_ended() {
+    use kmipkit::protocol::operations::{NotifyRequest, PutRequest, QueryRequest, QueryResponse};
+    use kmipkit::s2c::{Handler, Refusal};
+    struct Counts(Arc<std::sync::atomic::AtomicUsize>);
+    impl Handler for Counts {
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+        fn on_query(&mut self, _: QueryRequest, _: Version) -> Result<QueryResponse, Refusal> {
+            self.0.fetch_add(1, Ordering::SeqCst);
+            Ok(QueryResponse::default())
+        }
+    }
+    let certificates = Certificates::new();
+    let folder = folder("asked-after-the-end");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    everyone(&folder, &["payments"]);
+    // It would ask in an hour: whatever it asks before is for the certificate.
+    let server = builder(&certificates, &folder)
+        .ping_every(Duration::from_secs(3600))
+        .start()
+        .unwrap();
+    let program = certificates::ending_in("brief", &certificates.authority, 10);
+    let config = kmipkit::transport::tls::TlsConfig::new()
+        .ca_pem(certificates.authority.certificate_pem())
+        .identity_pem(program.certificate_pem(), program.key_pem())
+        .timeout(Some(Duration::from_secs(60)));
+    let mut client = Client::builder("localhost")
+        .port(server.local_addr().port())
+        .tls(config)
+        .connect()
+        .unwrap();
+    let asked = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let mut counts = Counts(Arc::clone(&asked));
+    let serving = std::thread::spawn(move || client.serve(&mut counts).map(drop));
+    eventually("the policy is taken", || {
+        let clients = server.clients();
+        clients
+            .iter()
+            .any(|one| !one.deliveries.is_empty())
+            .then_some(())
+    });
+    eventually("it is closed", || {
+        server
+            .clients()
+            .iter()
+            .all(|one| !one.connected)
+            .then_some(())
+    });
+    let _ = serving.join().unwrap();
+    assert_eq!(asked.load(Ordering::SeqCst), 0);
 }

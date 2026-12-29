@@ -225,7 +225,8 @@ func (p *AsyncPool) Size() int {
 	return p.count(func(pool *C.kmip_async_pool) C.size_t { return C.kmip_async_pool_size(pool) })
 }
 
-// Idle is how many connections are open and waiting to be used.
+// Idle is how many connections nobody is using. One that was closed, after a failure, a cancelled
+// request or each request, counts too: its next request opens it again.
 func (p *AsyncPool) Idle() int {
 	return p.count(func(pool *C.kmip_async_pool) C.size_t { return C.kmip_async_pool_idle(pool) })
 }

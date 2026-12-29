@@ -18,11 +18,11 @@ use super::Retry;
 use super::Verdict;
 use super::batch::Sealed;
 use super::core::{self, Core};
-use super::failure_of;
 use super::hook::Hook;
 use super::trace::Tracer;
 use super::{Batch, BatchResults, Call, ClientBuilder, Connection, Error, Event, Requests};
 use super::{CallOptions, Negotiation, Settings, UnreadableAttributes};
+use super::{failure_of, not_connected};
 use crate::codec::Naming;
 use crate::logging::{self, Calls};
 use crate::profiles::Profile;
@@ -175,11 +175,7 @@ impl Client {
                 core::agreed(answer, allowed, negotiation)
             };
             client.core.end_call();
-            let later = |error: Error| match refusal {
-                Some(_) => error.after_sending(),
-                None => error,
-            };
-            match agreed.map_err(later)? {
+            match agreed.map_err(|error| error.having_sent(client.core.sent > 0))? {
                 Ok(shared) => {
                     client.core.version = shared;
                     return Ok(client);
@@ -523,13 +519,19 @@ impl Client {
     ) -> Result<Received, transport::Error> {
         let (mut failures, mut reached) = (0, None);
         loop {
-            let (error, sent) = match self.carry_once(request, naming, limit).await {
+            let exchanged = self.carry_once(request, naming, limit).await;
+            self.core.sent += u64::from(!matches!(&exchanged, Err((_, false))));
+            // After a failure that leaves it usable too.
+            let closes = self.core.connection == Connection::PerRequest
+                && self.connector.is_some()
+                && self.transport.is_some();
+            let (error, sent) = match exchanged {
                 Ok(Received { ttlv, text }) => {
                     // Erased if the future is dropped while the connection
                     // closes.
                     let mut ttlv = Zeroizing::new(ttlv);
                     let mut text = text.map(|(encoding, text)| (encoding, Zeroizing::new(text)));
-                    if self.core.connection == Connection::PerRequest && self.connector.is_some() {
+                    if closes {
                         self.close_after_request().await;
                     }
                     return Ok(Received {
@@ -539,7 +541,12 @@ impl Client {
                             .map(|(encoding, text)| (*encoding, take(&mut **text))),
                     });
                 }
-                Err(failure) => failure,
+                Err(failure) => {
+                    if closes {
+                        self.close_after_request().await;
+                    }
+                    failure
+                }
             };
             let may_repeat = self.connector.is_some() && (repeatable || !sent);
             match self.core.repeat_after(&error, may_repeat, &mut failures) {
@@ -789,13 +796,18 @@ impl ClientBuilder {
     /// says, waiting without blocking the runtime.
     pub async fn connect_async(self) -> Result<Client, Error> {
         self.usable()?;
-        let mut failures = 0;
+        let (mut failures, mut reached) = (0, None);
         loop {
             match self.clone().connect_async_once().await {
                 Ok(client) => return Ok(client),
                 Err(error) => match self.connect_again_after(&error, &mut failures) {
-                    Some(pause) => tokio::time::sleep(pause).await,
-                    None => return Err(error),
+                    Some(pause) => {
+                        reached = Some(error)
+                            .filter(|error| !error.nothing_was_sent())
+                            .or(reached);
+                        tokio::time::sleep(pause).await;
+                    }
+                    None => return Err(not_connected(error, reached)),
                 },
             }
         }

@@ -1068,6 +1068,19 @@ fn scalar_of(field: Tag, texts: &[(String, Position)], key: &str) -> Result<Scal
     if let Some(scalar) = names::scalar(field) {
         return Ok(scalar);
     }
+    // Bytes and Big Integers may be written with digits alone, or with letters
+    // too: in hexadecimal, by whole bytes or after `0x`.
+    let bytes = |text: &str| match text.strip_prefix("0x") {
+        Some(hex) => !hex.is_empty() && hex.bytes().all(|digit| digit.is_ascii_hexdigit()),
+        None => {
+            let whole = text.len().is_multiple_of(2);
+            let digit = |digit: u8| digit.is_ascii_digit() || (whole && digit.is_ascii_hexdigit());
+            !text.is_empty() && text.bytes().all(digit)
+        }
+    };
+    if texts.iter().all(|(text, _)| bytes(text)) {
+        return Ok(Scalar::Text);
+    }
     let written = |text: &str| {
         if text.parse::<i64>().is_ok() {
             Scalar::Number

@@ -215,17 +215,17 @@ fn state_of(response: &GetAttributesResponse) -> Option<Enumerated<State>> {
         })
 }
 
-/// The error of a request, with whether another of the call was `sent` before.
-fn later(sent: bool, error: Error) -> Error {
-    if sent { error.after_sending() } else { error }
-}
-
 impl Retire<'_, Client> {
     /// Sends the requests ([`Client::retire`] lists them) and returns the
     /// response to *Destroy*.
     pub fn send(mut self) -> Result<DestroyResponse, Error> {
-        let mut sent = self.asks()?;
-        if sent {
+        let before = self.client.core.sent;
+        let destroyed = self.destroyed();
+        destroyed.map_err(|error| error.having_sent(self.client.core.sent != before))
+    }
+
+    fn destroyed(&mut self) -> Result<DestroyResponse, Error> {
+        if self.asks()? {
             let response = self
                 .client
                 .send_with(&self.state_request(), &Self::state_options())?;
@@ -235,11 +235,9 @@ impl Retire<'_, Client> {
             match self.ending(self.client.version()) {
                 Ending::Revoke(request) => self.client.send(&request).map(drop),
                 Ending::Deactivate(request) => self.client.send(&request).map(drop),
-            }
-            .map_err(|error| later(sent, error))?;
-            sent = true;
+            }?;
         }
-        (self.client.send(&self.destroy_request())).map_err(|error| later(sent, error))
+        self.client.send(&self.destroy_request())
     }
 }
 
@@ -248,8 +246,13 @@ impl Retire<'_, crate::aio::Client> {
     /// Sends the requests ([`Client::retire`] lists them) and returns the
     /// response to *Destroy*.
     pub async fn send(mut self) -> Result<DestroyResponse, Error> {
-        let mut sent = self.asks()?;
-        if sent {
+        let before = self.client.core.sent;
+        let destroyed = self.destroyed().await;
+        destroyed.map_err(|error| error.having_sent(self.client.core.sent != before))
+    }
+
+    async fn destroyed(&mut self) -> Result<DestroyResponse, Error> {
+        if self.asks()? {
             let response = self
                 .client
                 .send_with(&self.state_request(), &Self::state_options())
@@ -260,10 +263,8 @@ impl Retire<'_, crate::aio::Client> {
             match self.ending(self.client.version()) {
                 Ending::Revoke(request) => self.client.send(&request).await.map(drop),
                 Ending::Deactivate(request) => self.client.send(&request).await.map(drop),
-            }
-            .map_err(|error| later(sent, error))?;
-            sent = true;
+            }?;
         }
-        (self.client.send(&self.destroy_request()).await).map_err(|error| later(sent, error))
+        self.client.send(&self.destroy_request()).await
     }
 }

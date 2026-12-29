@@ -267,7 +267,8 @@ async fn connect_tcp_once(
 async fn open(host: &str, port: u16, config: &TlsConfig) -> Result<SslStream<TcpStream>, Error> {
     let mut offered = true;
     let mut opened = open_once(host, port, config, &mut offered).await;
-    if let (true, Err(error @ Error::Handshake(_))) = (offered, &opened) {
+    // Whatever the failure is, one of time too: some servers never answer.
+    if let (true, Err(error)) = (offered, &opened) {
         lines::whole_handshake(host, port, error);
         opened = open_once(host, port, config, &mut false)
             .await
@@ -290,9 +291,10 @@ async fn open_once(
     let timeout = config.time_allowed();
     let tcp = connect_tcp(host, port, config.time_to_connect()).await?;
     tcp.set_nodelay(true)?;
+    // Before a session is chosen: the program's logger may take its time.
+    config.log_handshaking(host, port);
     *offer = sessions::begin(&mut session, config.server(host, port), may_offer);
     let mut stream = SslStream::new(session, tcp).map_err(|e| super::tls::refused_settings(&e))?;
-    config.log_handshaking(host, port);
     let handshake = Pin::new(&mut stream).connect();
     let done = match timeout {
         None => handshake.await,

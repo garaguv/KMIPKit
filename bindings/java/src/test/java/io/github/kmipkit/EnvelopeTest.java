@@ -207,6 +207,8 @@ class EnvelopeTest {
     void theInfoOfSealedDataIsOneLine() {
         assertEquals("SealedInfo[key=k\\nkey: \\u{2028}x, segmentSize=1, headerSize=2, sealedSize=3, plaintextSize=4]",
             new SealedInfo("k\nkey: " + (char) 0x2028 + "x", 1, 2, 3, 4).toString());
+        assertEquals("SealedInfo[key=null, segmentSize=1, headerSize=2, sealedSize=3, plaintextSize=4]",
+            new SealedInfo(null, 1, 2, 3, 4).toString());
     }
 
     @Test

@@ -148,6 +148,18 @@ static kmip_status discover_versions(kmip_client *client, kmip_error **error)
 
 /* Items, structures and requests. */
 
+/* A Big Integer of the fewest bytes of the two's complement of `number`. */
+static kmip_item *item_of_number(int64_t number)
+{
+    uint8_t digits[8];
+    size_t at = sizeof digits;
+    digits[--at] = (uint8_t)number;
+    for (int64_t rest = number >> 7; rest != 0 && rest != -1; rest >>= 8) {
+        digits[--at] = (uint8_t)(rest >> 1);
+    }
+    return kmip_item_big_integer(KMIP_TAG_COMMENT, digits + at, sizeof digits - at);
+}
+
 static kmip_item *item_of(const char *type, const char *value)
 {
     const uint32_t tag = KMIP_TAG_COMMENT;
@@ -158,6 +170,7 @@ static kmip_item *item_of(const char *type, const char *value)
     return IS("integer")          ? kmip_item_integer(tag, (int32_t)strtol(value, NULL, 10))
            : IS("long")           ? kmip_item_long_integer(tag, strtoll(value, NULL, 10))
            : IS("big")            ? kmip_item_big_integer(tag, bytes, len)
+           : IS("number")         ? item_of_number(strtoll(value, NULL, 10))
            : IS("enumeration")    ? kmip_item_enumeration(tag, (uint32_t)strtoul(value, NULL, 10))
            : IS("boolean")        ? kmip_item_boolean(tag, strcmp(value, "true") == 0)
            : IS("text")           ? kmip_item_text_of(tag, KMIP_ITEM_TYPE_TEXT_STRING, text, len)
@@ -1652,11 +1665,11 @@ static void common_key_error_after_the_server_was_asked(void)
     kmip_error_free(why);
     CHECK(kmip_byok_wrap(client, &made.unique_identifier, KMIP_CLOUD_AWS, (const uint8_t *)"none", 4,
                          NULL, &out, &why) == KMIP_STATUS_CONFIGURATION);
-    CHECK(kmip_error_nothing_was_sent(why));
+    CHECK(!kmip_error_nothing_was_sent(why));
     kmip_error_free(why);
     CHECK(kmip_envelope_seal(none, client, data, 4, NULL, 0, &out, &why) ==
           KMIP_STATUS_CONFIGURATION);
-    CHECK(kmip_error_nothing_was_sent(why));
+    CHECK(!kmip_error_nothing_was_sent(why));
     kmip_error_free(why);
     kmip_buffer_free(&sealed);
     kmip_envelope_free(none);

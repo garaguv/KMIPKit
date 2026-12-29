@@ -284,13 +284,12 @@ impl Credential {
             fields::enumeration::<CredentialType>(credential.required(Tag::CredentialType)?)?;
         let raw = credential.required(Tag::CredentialValue)?;
         credential.finish()?;
-        // As it came: written from its fields, it would be refused.
-        if fields::no_zero(raw.children()).is_err() {
-            return Ok(Credential::Other {
-                credential_type,
-                value: raw.clone(),
-            });
-        }
+        let as_it_came = || Credential::Other {
+            credential_type,
+            value: raw.clone(),
+        };
+        // Written from its fields, one with a zero byte would be refused.
+        let has_zero = fields::no_zero(raw.children()).is_err();
 
         // Only for the first ones does KMIP say what the value is, a structure.
         // It does not for the next two, and what is not a password or a
@@ -310,7 +309,7 @@ impl Credential {
                     Enumerated::Known(CredentialType::Password) => {
                         PasswordCredential::decode(raw, Tag::CredentialValue, version)
                             .ok()
-                            .filter(says_a_password)
+                            .filter(|read| says_a_password(read) && !has_zero)
                             .map(Credential::Password)
                     }
                     Enumerated::Known(CredentialType::Certificate) => {
@@ -320,10 +319,7 @@ impl Credential {
                     }
                     _ => None,
                 };
-                return Ok(read.unwrap_or_else(|| Credential::Other {
-                    credential_type,
-                    value: raw.clone(),
-                }));
+                return Ok(read.unwrap_or_else(as_it_came));
             }
         };
         let mut value = Reader::new(raw, Tag::CredentialValue, version)?;
@@ -383,15 +379,10 @@ impl Credential {
                 Credential::Ticket(Ticket::decode(value.required(Tag::Ticket)?, version)?)
             }
             // Chosen above: none comes here.
-            _ => {
-                return Ok(Credential::Other {
-                    credential_type,
-                    value: raw.clone(),
-                });
-            }
+            _ => return Ok(as_it_came()),
         };
         value.finish()?;
-        Ok(decoded)
+        Ok(if has_zero { as_it_came() } else { decoded })
     }
 }
 

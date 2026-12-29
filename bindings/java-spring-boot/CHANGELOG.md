@@ -32,6 +32,10 @@ and a release gathers those files here, under its version and its date
 - Breaking: a secret of the KMS that has `#{` in it is given as it is to `@ConfigurationProperties` and to
   the settings of Spring Boot, and is an error in an `@Value` and in `Environment.getProperty`: bind it with
   `@ConfigurationProperties`.
+- Breaking: every page that the KMS gives for the name of a secret is read, and it is an error if they may not be all:
+  the KMS says that it has more, or gives the same ones again when it is asked for the next. Only the first page was
+  looked at. The time to go through them counts the pages after the first
+  ([docs/config-secrets.md](../../docs/config-secrets.md#how-a-secret-is-named)).
 - The objects that the KMS gives for the name of a secret are gone through for as long as
   `kmipkit.exchange-timeout` at most (120 seconds unless it is set), and no further than the second that has the name. After that time it is
   as if the KMS did not answer.

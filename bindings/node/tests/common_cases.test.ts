@@ -45,6 +45,7 @@ const make: Record<string, (value: string) => k.Item> = {
   integer: (value) => Item.integer(Tag.COMMENT, Number(value)),
   long: (value) => Item.longInteger(Tag.COMMENT, BigInt(value)),
   big: (value) => Item.bigInteger(Tag.COMMENT, unhex(value)),
+  number: (value) => Item.bigInteger(Tag.COMMENT, BigInt(value)),
   enumeration: (value) => Item.enumeration(Tag.COMMENT, Number(value)),
   boolean: (value) => Item.boolean(Tag.COMMENT, value === 'true'),
   text: (value) => Item.text(Tag.COMMENT, unhex(value).toString()),

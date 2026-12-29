@@ -131,6 +131,25 @@ fn try_scalar(tag: Tag) -> Option<Scalar> {
     None
 }
 
+/// Whether `tag` is a field of the *Cryptographic Parameters*.
+pub fn is_parameter(tag: Tag) -> bool {
+    static PARAMETERS: Found<bool> = LazyLock::new(Mutex::default);
+    once(&PARAMETERS, tag, || {
+        let values = [
+            Value::Integer(0),
+            Value::Enumeration(1),
+            Value::Boolean(false),
+            Value::ByteString(Vec::new()),
+        ];
+        // They fail on a field they do not have, or of another type.
+        let inside = |value| {
+            let field = Ttlv::new(tag, value);
+            reads(&Ttlv::structure(Tag::CryptographicParameters, vec![field]))
+        };
+        values.into_iter().any(inside)
+    })
+}
+
 /// Whether `item` is an attribute `kmipkit` reads, in some version.
 fn reads(item: &Ttlv) -> bool {
     [Version::V2_1, Version::V3_0, Version::V2_0]

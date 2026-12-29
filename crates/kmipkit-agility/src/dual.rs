@@ -13,9 +13,10 @@ use kmipkit::spec::{
 use kmipkit::ttlv::Ttlv;
 use kmipkit::{Client, Error};
 
-use crate::inventory::{Against, of_the_kind};
+use crate::inventory::{Against, of_the_kind, with_own};
 use crate::rotation::{
     AnyClient, as_recipe, find, is_pair, kind_of, names_in, now, private_key, public_key, state,
+    unread,
 };
 use crate::{Guard, KeyError, Mode, RulesToday};
 
@@ -197,7 +198,8 @@ impl Guard {
     ///
     /// If either fails, it fails: one signature alone is not given. If the
     /// guard [enforces](Mode::Enforce), nothing is signed when the rules would
-    /// not take a signature made so, or cannot tell: with a rule on the hash,
+    /// not take a signature made so, or cannot tell, nor with a key whose algorithm,
+    /// length or curve they would refuse now: with a rule on the hash,
     /// write it in the parameters of a key that uses one (RSA, ECDSA).
     pub fn sign_dual(
         &self,
@@ -262,13 +264,24 @@ impl Guard {
         let who = format!("{id}, named {:?},", with.name);
         as_recipe(&read, &recipe, kind_of(&recipe), self.tag(), version, &who)?;
         // The hook sees what a Sign writes, which is not the key's type, its
-        // name, its algorithm nor its own parameters.
+        // name, its algorithm nor its own parameters. Nor does the recipe say all
+        // of the key that a rule may refuse.
         let parameters = with.cryptographic_parameters.as_ref();
-        let rules = against.rules_to_use(Operation::Sign, kind_of(&recipe), &read, parameters);
-        if let Some(why) = check(rules).filter(|_| self.mode() == Mode::Enforce) {
-            return Err(KeyError::Client(Error::Refused(format!(
-                "a signature of {who} would not count: {why}. Say how to sign in its Cryptographic Parameters"
-            ))));
+        let kind_of_key = kind_of(&recipe);
+        let of_the_key = against.rules(kind_of_key, &read, of_the_kind);
+        let of_its_use = against.rules_to_use(Operation::Sign, kind_of_key, &read, parameters);
+        for (rules, advice) in [
+            (of_the_key, ""),
+            (
+                of_its_use,
+                ". Say how to sign in its Cryptographic Parameters",
+            ),
+        ] {
+            if let Some(why) = check(rules).filter(|_| self.mode() == Mode::Enforce) {
+                return Err(KeyError::Client(Error::Refused(format!(
+                    "a signature of {who} would not count: {why}{advice}"
+                ))));
+            }
         }
         // One by a name that leads to no object is not the public key: nobody
         // could verify the signature by it.
@@ -347,6 +360,7 @@ impl Guard {
                     "{one} and {other} are keys of one kind, or the same key or signature twice: they are worth one"
                 ),
                 checks: None,
+                nothing_was_sent: false, // `KeyError::after` says it.
             }
         };
         for signature in signatures {
@@ -442,6 +456,7 @@ impl Guard {
             return Err(KeyError::NotVerified {
                 message,
                 checks: checks.try_into().ok(),
+                nothing_was_sent: false,
             });
         }
         Ok(checks.try_into().expect("one of each of two"))
@@ -531,16 +546,47 @@ fn counts(
     if !against.any() {
         return unknown("no policy is in force to say whether its key is allowed".into());
     }
-    let own = public.attributes.iter().find_map(|item| match item {
-        Attribute::CryptographicParameters(parameters) => Some(parameters),
-        _ => None,
-    });
-    let parameters = signature.cryptographic_parameters.as_ref().or(own);
+    let own = |read: &GetAttributesResponse| {
+        read.attributes.iter().find_map(|item| match item {
+            Attribute::CryptographicParameters(parameters) => Some(parameters.clone()),
+            _ => None,
+        })
+    };
+    let (said, of_public, of_private) = (
+        signature.cryptographic_parameters.clone(),
+        own(public),
+        own(&private),
+    );
+    let of_private_unread = unread(&private, &[Tag::CryptographicParameters]).is_some();
+    let parameters = said.clone().or(of_public.clone());
     // A rule may be about either key of the pair, its kind or its use.
-    for (key, operation, read) in [
-        (ObjectType::PublicKey, Operation::SignatureVerify, public),
-        (ObjectType::PrivateKey, Operation::Sign, &private),
-    ] {
+    let mut uses = vec![
+        (
+            ObjectType::PublicKey,
+            Operation::SignatureVerify,
+            public,
+            parameters.clone(),
+        ),
+        (
+            ObjectType::PrivateKey,
+            Operation::Sign,
+            &private,
+            parameters,
+        ),
+    ];
+    // If the signature says none, the private key signed with its own, which those
+    // of the public key do not hide.
+    if said.is_none() && (of_private.is_some() || of_private_unread) {
+        let its = match (of_private, of_public) {
+            (Some(its), Some(public)) => {
+                Some(with_own(&its, &public, against.version()).unwrap_or(its))
+            }
+            (its, _) => its,
+        };
+        uses.push((ObjectType::PrivateKey, Operation::Sign, &private, its));
+    }
+    for (key, operation, read, parameters) in uses {
+        let parameters = parameters.as_ref();
         let refused = |read: &GetAttributesResponse| {
             check(against.rules(key, read, of_the_kind))
                 .or_else(|| check(against.rules_to_use(operation, key, read, parameters)))

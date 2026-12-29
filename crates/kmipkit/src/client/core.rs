@@ -110,6 +110,9 @@ pub(crate) struct Core {
     pub(crate) profile: Option<Profile>,
     /// The number of the connection and of its calls, for the logs.
     pub(crate) calls: Calls,
+    /// How many times a message may have left: counted where it leaves
+    /// (`carry`), and what the error of a call of several requests is told by.
+    pub(crate) sent: u64,
 }
 
 /// A request message ready to travel.
@@ -141,6 +144,7 @@ impl Core {
             encoding: None,
             profile: None,
             calls: Calls::new(),
+            sent: 0,
         }
     }
 
@@ -344,6 +348,10 @@ impl Core {
     /// needs no server: it can be written in the connection's KMIP version
     /// and uses nothing the declared products do not have.
     fn checked(&self, message: &RequestMessage) -> Result<ttlv::Ttlv, Error> {
+        for extension in (message.batch_items.iter()).flat_map(|item| &item.message_extensions) {
+            fields::no_zero_in(Tag::VendorIdentification, &extension.vendor_identification)
+                .map_err(Error::InvalidRequest)?;
+        }
         let tree = message.encode().map_err(Error::InvalidRequest)?;
         for product in &self.products {
             if let (Some(what), Some(version)) = (product.missing_in(&tree), product.version) {
@@ -407,7 +415,12 @@ impl Core {
         let (ids, _scope) = self.scope();
         check_limit(options.timeout)?;
         let sent_as_it_is = CallOptions {
-            settings: options.settings,
+            settings: Settings {
+                // Of an answer nobody reads.
+                identifier_check: None,
+                unreadable_attributes: None,
+                ..options.settings
+            },
             timeout: options.timeout,
             // The C library says it in every call.
             texts_as_given: options.texts_as_given,
@@ -417,7 +430,8 @@ impl Core {
             return Err(Error::InvalidRequest(crate::protocol::Error::Invalid {
                 tag: Tag::RequestMessage.into(),
                 reason: "a message already encoded is sent as it is: of the options of a call, \
-                         only the timeout and the settings are for it"
+                         only the timeout, how JSON and XML are written and read, and \
+                         keep_unread_answer are for it"
                     .into(),
             }));
         }

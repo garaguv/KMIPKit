@@ -68,15 +68,14 @@ fn negotiation_that_is_cut_does_not_say_that_nothing_was_sent() {
         fn exchange(&mut self, _request: &[u8]) -> Result<Vec<u8>, transport::Error> {
             match std::mem::replace(&mut self.0, false) {
                 true => Ok(failure(Version::V3_0, ResultReason::InvalidMessage)),
-                false => Err(transport::Error::Io(
-                    std::io::ErrorKind::ConnectionRefused.into(),
-                )),
+                // What a transport says of what it did not send.
+                false => Err(transport::Error::Configuration("no way".into())),
             }
         }
     }
     for (answers, nothing_was_sent) in [(false, true), (true, false)] {
         let error = Client::negotiate(AnswersOnce(answers)).unwrap_err();
-        assert_eq!(error.kind(), ErrorKind::Connection);
+        assert_eq!(error.kind(), ErrorKind::Configuration);
         assert_eq!(error.nothing_was_sent(), nothing_was_sent, "{error}");
     }
 }

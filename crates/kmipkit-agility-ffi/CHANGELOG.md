@@ -21,19 +21,20 @@ and a release gathers those files here, under its version and its date
 - `written` in the JSON of `kmip_agility_central_status`: when a central server wrote its status.
   It writes it every 10 seconds, also with nothing new to say.
 - The connections of a store, of a check and of the reading of a server take
-  `kmip_options.max_message_items` (`kmipkit_c` 1.6.0): the most items a message may
-  have. 0 is the default: 262,144, or one for each 64 bytes of `max_message_size` if
-  that is more.
+  `kmip_options.max_message_items` (`kmipkit_c` 1.6.0): the largest number of items
+  a message may have. 0 is the default: 262,144, or one for each 64 bytes of
+  `max_message_size` if that is more.
 - `kmip_agility_inventory_options`, with `page_size` and `time_limit_ms`: how long an inventory, or
   the list of the certificates, may take in all (0: an hour; negative: for as long as it takes).
-  `kmip_agility_inventory_with` and `kmip_agility_certificates_with` take it, and for who sends the
-  requests itself, `kmip_agility_inventory_start_with` and `kmip_agility_certificates_start_with`.
+  `kmip_agility_inventory_with` and `kmip_agility_certificates_with` take it, and for a program
+  that sends the requests itself, `kmip_agility_inventory_start_with` and
+  `kmip_agility_certificates_start_with`.
 - `kmip_agility_old_key`, `old_keys` and `old_keys_count` at the end of `kmip_agility_task`, and
   `kmip_agility_reencrypt_with_old_keys`: the old keys whose data is encrypted again, each with
   the *Cryptographic Parameters* of its data. The key and the parameters that the data says have
   to be those of one of them.
-- The connection of a store takes `kmip_options.disable_tls_session_reuse` (kmipkit_c 1.6.0): a
-  whole TLS handshake for every connection.
+- The connection of a store takes `kmip_options.disable_tls_session_reuse` (`kmipkit_c` 1.6.0):
+  a whole TLS handshake for every connection.
 - `kmip_options.require_subject_alt_name`: the name of the server is looked for only in the
   *Subject Alternative Name* of its certificate, as RFC 9525 asks, and a certificate without a host name there
   is an error of TLS that says so. Without it, as before, the *Common Name* of such a certificate counts
@@ -51,8 +52,8 @@ and a release gathers those files here, under its version and its date
   is 0. The largest that the library sends has 1 MiB.
 - Breaking: a central server closes a new connection of a client that has 256 open. The copies of
   a program that share a certificate are one client: with more than some 200, raise that limit.
-- Breaking: `kmip_agility_status_has_trouble` says true also of a status that was written over 60
-  seconds ago: the server does not run, or cannot write its state folder.
+- Breaking: `kmip_agility_status_has_trouble` says true also for a status that was written over
+  60 seconds ago: the server does not run, or cannot write its state folder.
 - Breaking: a policy is not deprecated nor restored from a file older than the version published
   last, as the journal of the server says.
 - Breaking: a key that the server says is not *Sensitive*, or is *Extractable*, where its recipe
@@ -73,6 +74,23 @@ and a release gathers those files here, under its version and its date
   65,536 recipes times rules, and so do all those in force together, and its name has 1,024 bytes
   at most; an inventory, or a list of certificates, has 256 MiB of text at most; a certificate with
   more than 64 names is not renewed.
+- Breaking: signing with two keys and re-encrypting apply two more rules to the key in use, as
+  verifying two signatures does: one that `require`s a field of the *Cryptographic Parameters*,
+  with its `object_types`, `names` and `when`, and one on the algorithm, the length or the curve
+  that the recipe does not say. In a guard that enforces, what neither the parameters nor the key
+  say, or a key that could not be made now, is refused
+  ([two signatures](../../docs/agility.md#two-signatures)).
+- Breaking: verifying two signatures looks at the *Cryptographic Parameters* of the private key too,
+  if the signature says none: those of the public key do not stand for them.
+- Breaking: a rule on *Attribute Reference* is applied also where a request of KMIP 3.0 names the
+  attribute with a text, as in what to wrap with a key.
+- Breaking: what a program writes where the mark of the policies goes, and is not a mark, is the
+  program's: the rules see it, and the object is not marked, which the guard reports
+  ([the mark](../../docs/agility.md#which-policies-each-object-was-made-under)).
+- Breaking: a key is found by its name only if it is known that no other key in use has it. If the server gives one and
+  does not say how many there are (*Located Items*), it is asked for the next ones, with one *Locate* more; if
+  it says that there are more and does not give them, or gives the same ones again, that is an error, and nothing is
+  rotated ([docs/agility.md](../../docs/agility.md#the-key-in-use-by-its-name)).
 - The file of serials of a store and the journal of a central server have the highest serial of
   each key that signed a policy, and only those of the keys trusted now count: once a key is not
   trusted, its serials do not decide which versions of the others are taken, and they count again
@@ -93,14 +111,19 @@ and a release gathers those files here, under its version and its date
 - An inventory, or the list of the certificates, takes an hour at most, unless the program gives it
   another time limit. If the server has not ended its list by then, it is an error; if it has, the
   objects that were not read yet are listed with their error.
+- The policies of a KMIP server are read page after page, if it gives some at a time. If it does not give them
+  all, or nobody can tell, the policies are unavailable. Before, they were only when the server said that it
+  had more.
+- If the server says how many objects there are, an inventory no longer asks for a page after the
+  last one.
 
 ### Fixed
 
 - The text of what the library refuses in the middle of a task (a rotation, a migration, a
   re-encryption, a renewal, a dual signature) ends in `(the call had sent others before)`: the
   requests before it were sent.
-- `kmip_error_nothing_was_sent` is false of the `kmip_error` of a request that the hook of the program refuses in the middle of a task,
-  when others were sent before. It was true.
+- `kmip_error_nothing_was_sent` is false for the `kmip_error` of a request that the hook of the program
+  refuses in the middle of a task, when others were sent before. It was true.
 - The certificate of a renewal for a new public key is compared, by the key inside it, with that
   public key as the server gives it. If the server does not give the public key, its own
   *Certificate Link* says which certificate it is.
@@ -113,9 +136,10 @@ and a release gathers those files here, under its version and its date
   it can never be put in force.
 - With `KMIP_AGILITY_UNAVAILABLE_REFUSE`, a version pushed whose serial cannot be written makes the guards refuse, as one
   that is read does: the policies are unavailable until it can.
-- The processes of one program may keep their serials in the same file: each keeps the
-  higher ones that the others wrote. They take turns with the file `<path>.lock`.
-- A file of a folder of policies that is changed for a pipe while it is read is not waited for.
+- The processes of one program may keep their serials in the same file: each takes nothing older
+  than what the others took, and keeps the higher ones that they wrote. They take turns with the file `<path>.lock`.
+- If a file in a folder of policies is replaced with a pipe while the folder is read, nothing
+  waits for it.
 - Reading a policy, writing a CBOM, and rotating, migrating or renewing take time in proportion to
   what is read: each type of a field is looked for once, and long lists are not compared one by one.
 - The header says that `identity`, `cn` and `why`, in what a central server knows of its clients, are
@@ -158,6 +182,16 @@ and a release gathers those files here, under its version and its date
 - The name of the server is looked for in the same places of its certificate with every version of OpenSSL.
   With OpenSSL 4.1 or later, a certificate that has it only in the *Common Name* was refused, and with an older
   one it was not.
+- A certificate renewed with an *Activation Date* to come among its attributes waits for it, as with
+  an offset: it was activated at once, or said not to be valid yet.
+- A new certificate that ends before it begins does not take the names of the old one.
+- The name that the new key or certificate has until it takes the final one (`-migrating`,
+  `-renewing`) is also taken away if the server had already given it the final one.
+- A migration of a pair that goes on looks at the new public key too before it changes anything, and
+  fails as unfinished if it is not what the recipe says or is linked to another key.
+- The inventory leaves out a rule whose `when` names a field, inside an attribute, that the key does
+  not have. Before, if anything else was not known, it said that it could not tell whether the key
+  was allowed.
 
 ## [1.5.1] - 2026-12-28
 

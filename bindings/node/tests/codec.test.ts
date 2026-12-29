@@ -365,6 +365,11 @@ test('the garbage collector is told how much an item keeps', () => {
     copies[0]!.dispose();
     const fewer = told().map((bytes) => -bytes);
     for (const bytes of more) assert.ok(fewer.includes(bytes), `${bytes} of ${fewer.join()}`);
+    // What is added to a structure is told when it is added, and with the structure when it goes.
+    item.add(item.at(0)!);
+    item.dispose();
+    const last = told();
+    assert.ok(last.includes(-more[0]! - more[1]!), last.join());
   } finally {
     mock.restoreAll();
   }

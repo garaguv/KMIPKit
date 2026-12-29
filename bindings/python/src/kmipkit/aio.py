@@ -852,7 +852,11 @@ class AsyncPool(_Changeable, AsyncOperations):
 
     @property
     def idle(self) -> int:
-        """How many connections are open and waiting to be used."""
+        """How many connections nobody is using.
+
+        One that was closed, after a failure, a cancelled request or each
+        request, counts too: its next request opens it again.
+        """
         with self._life.call() as handle:
             idle: int = _lib().kmip_async_pool_idle(handle)
         return idle

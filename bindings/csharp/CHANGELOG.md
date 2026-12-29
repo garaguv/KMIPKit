@@ -41,11 +41,10 @@ interface the binding was generated for (`Abi.AbiVersion`).
   versions are optional. A file of 1.5.0, without `format`, is still loaded.
 - An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
   JSON and XML, and `Kmip.VendorValue` takes the tag of the vendor.
-- `ClientOptions.MaxMessageItems`, `ListenerOptions.MaxMessageItems` and `IResponder.MaxMessageItems`: the most items a
-  message may have, counting each structure and each field, in TTLV, JSON and XML. 0 is
-  the default: 262,144, or one for each 64 bytes of `MaxMessageSize` if that is more.
-  `Item.Decode` takes it as its last argument.
-  ([docs/csharp/settings.md](../../docs/csharp/settings.md))
+- `ClientOptions.MaxMessageItems`, `ListenerOptions.MaxMessageItems` and `IResponder.MaxMessageItems`: the
+  largest number of items a message may have, counting each structure and each field, in TTLV, JSON and XML. 0
+  is the default: 262,144, or one for each 64 bytes of `MaxMessageSize` if that is more. `Item.Decode` takes
+  it as its last argument. ([docs/csharp/settings.md](../../docs/csharp/settings.md))
 - `ListenerOptions.ServerNames`: the names of the servers that a listener accepts, host names or
   IP addresses. Without them every certificate of the authorities given is accepted
   ([docs/csharp/server-requests.md](../../docs/csharp/server-requests.md#what-the-listener-accepts)).
@@ -54,7 +53,8 @@ interface the binding was generated for (`Abi.AbiVersion`).
   connection, and while it cannot be used nobody is accepted.
 - `ListenerOptions.MaxHandshakes` and `MaxHandshakesPerAddress`: how many servers may be between
   connecting to a listener and the end of their TLS handshake at once, 64 in all and 16 from one
-  address unless told otherwise. Who connects past it is closed, and the listener goes on.
+  address unless told otherwise. A connection past either limit is closed, and the listener goes
+  on.
 - The sealed key of a blind index can be of one column: `BlindIndex.NewKey` with a context makes
   it with the name of the column, and it opens for no other. One that opens for any, as every one
   of 1.5, is still read by the constructor, which says so in the logs; `BlindIndex.BindKey` seals
@@ -79,13 +79,13 @@ interface the binding was generated for (`Abi.AbiVersion`).
   `System32` only. Name it if it is elsewhere. OpenSSL's DLLs, for a library that needs them, may
   still be there.
 - Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
-  capabilities) `KMIPKIT_LIBRARY` and `KMIPKIT_OPENSSL` are not read: who started it wrote its
-  environment. It calls `Kmip.LoadLibrary`.
+  capabilities) `KMIPKIT_LIBRARY` and `KMIPKIT_OPENSSL` are not read: whoever started it chose
+  its environment. It calls `Kmip.LoadLibrary`.
 - Breaking: a message with more than 262,144 items is refused, unless `MaxMessageSize`
   was raised (one more for each 64 bytes) or the program sets the new limit.
-  `TtlvProblem.TooManyItems` says it of TTLV.
+  `TtlvProblem.TooManyItems` reports it for TTLV.
 - Breaking: `Item.Describe()`, `Item.ToString()`, a trace and a preview hide a text or a
-  number that KMIP does not say what it is, as `(hidden)`: the value of a vendor's
+  number whose meaning KMIP does not define, as `(hidden)`: the value of a vendor's
   attribute, and what is under a tag that is not KMIP's. The message as it arrived has
   them ([docs/diagnostics.md](../../docs/diagnostics.md#what-a-trace-never-shows)).
 - Breaking: an XML message is refused if an element has more than four attributes, those
@@ -110,8 +110,8 @@ interface the binding was generated for (`Abi.AbiVersion`).
   it is given as one.
 - Breaking: the whole TLS handshake with a listener has 30 seconds at most unless `HandshakeTimeout` says
   otherwise. It was the `timeout` of the listener, also when that is longer, or none.
-- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
-  it must be and an example.
+- A file of a vendor that is refused says all that is wrong, and not only the first thing, each with its
+  line, what it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
   that of its attributes did.
 - The text of an item or a message for a person is cut at 1 MiB, and its last line says
@@ -121,8 +121,8 @@ interface the binding was generated for (`Abi.AbiVersion`).
   (never fewer than 64 KiB). The first request whose answer does not fit is refused with
   *Response Too Large*, and those after it are neither performed nor answered.
 - `Listener.Accept` makes the handshakes of several servers beside each other: one that connects
-  and says nothing holds no other. Closing the listener closes the ones under way instead of
-  finishing one of them.
+  and says nothing does not hold up the others. Closing the listener closes the ones under way
+  instead of finishing one of them.
 - `Telemetry` measures a *Result Reason* that KMIP does not name as `_OTHER`, since the server chooses its
   number: a backend keeps a series for each value. The activity still has the number
   ([docs/telemetry.md](../../docs/telemetry.md#names)).
@@ -136,11 +136,11 @@ interface the binding was generated for (`Abi.AbiVersion`).
   meanwhile, and agreeing on a version of KMIP. It was true.
 - `Client.TlsDetails()` gives the version, the cipher suite and the group of one connection, also over
   a transport that connects again meanwhile.
-- An error of the kind Configuration that comes after the server was asked, or may, does not say that
-  nothing was sent: an object that is not a public key, a signature that cannot be checked here, an
-  envelope whose file cannot be written once its data key was wrapped, a transfer that stops after
-  asking the servers. The message of one that comes before ends with `; nothing was sent`.
-- The text of an answer that cannot be read does not end at a zero of it: it is U+FFFD.
+- An error of the kind Configuration of a signing key, an envelope, a wrapping for a cloud or a transfer no
+  longer says that nothing was sent: it may come after the server was asked, as when a signature cannot be
+  checked here. An error that comes before any request does not say it either.
+- The text of an answer that cannot be read does not end at a zero byte in it, which is
+  written U+FFFD.
 - In a JSON message, an object is never read as a number: one was, if its member had the name that the
   parser of JSON gives to numbers of its own.
 - The documentation of `Attributes.VendorAttribute` says what it does: it gives the value of the first
@@ -151,28 +151,29 @@ interface the binding was generated for (`Abi.AbiVersion`).
 - `Envelope.ClearDataKeys` does not wait behind a setting that waits for the calls running: a
   stream that stopped does not hold it.
 - A transfer does not copy an *Alternative Name* of the source that is the mark of another
-  transfer (`kmipkit-transfer:`): it is told under `lost`.
+  transfer (`kmipkit-transfer:`): it is reported under `lost`.
 - A transfer without its journal looks for what is archived or destroyed in the target too, so
-  that what somebody destroyed there is not made again. If the target refuses to, or has too many
-  to read each, a note of the report says so.
+  that what somebody destroyed there is not made again. If the target refuses to, has too many
+  to read each, or gives a list that may not be whole, a note of the report says so.
 - In the table of a transfer, what a spreadsheet would run as a formula has a `'` before it also
   after blanks, a `;`, a tab or the end of a line inside a cell; and an object with a zero
   character in one of its identifiers has no line, since it would be read as another: it is in the
   JSON.
 - An object of the report of a transfer with a zero character in one of its identifiers is given
   without that identifier, and the reason says why.
-- A transfer of an object with thousands of attributes compares them at once, and a server that
-  lists more than 64 MiB of identifiers is told as one whose list does not end.
+- A transfer of an object with thousands of attributes no longer takes long to compare them,
+  and a server that lists more than 64 MiB of identifiers is reported as one whose list does
+  not end.
 - The error of a request that was sent, and could not be sent again after the connection was lost,
   is that of the attempt that may have reached the server: `KmipException.NothingWasSent` is false
-  of it.
+  for it.
 - `Listener.Accept` passes over a connection that its other end gave up before it was accepted,
   which some systems report as an error, and while the system has no descriptor for another
   connection it waits and writes a line in the log.
 - The error of an HTTP message that cannot be read says how long the wrong line is, and quotes
   it only if it has at most 24 characters: it can be a piece of a message.
-- Looking whether an open connection can be used again takes a second at most, whatever the
-  server sends.
+- Checking whether an open connection can be used again takes a second at most, whatever
+  the server sends.
 - `ListenerOptions` prints the path of HTTPS without its query, which may have a token.
 - The message of an error about an answer for another object has the first 128
   characters of each identifier and, if it has more, how many. `RequestedIdentifier`
@@ -183,9 +184,10 @@ interface the binding was generated for (`Abi.AbiVersion`).
 - An exception of a handler or of a trace is one line of `System.Diagnostics.Trace`, and an identifier
   one line of the `ToString()` of what has it: a line break or another control character is written as
   an escape (`\n`).
-- What stops sending a credential that the options gave does so whatever the version of KMIP that was
-  agreed on, also for a *Password* credential with a salted password.
-- To read an item with many items inside, one by one, takes as long as there are.
+- A credential that the options gave can be taken away whatever version of KMIP was agreed on, also a
+  *Password* credential with a salted password.
+- Reading the items inside a large item one by one takes time in proportion to
+  how many there are.
 - Each problem in the error of a profile or a vendor table that is refused is on one line, whatever
   the keys of the file have in them.
 - `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` are not read in a program with more rights than who started it: one that is
@@ -203,6 +205,23 @@ interface the binding was generated for (`Abi.AbiVersion`).
 - The name of the server is looked for in the same places of its certificate with every version of OpenSSL.
   With OpenSSL 4.1 or later, a certificate that has it only in the *Common Name* was refused, and with an older
   one it was not.
+- A message that the program encoded itself is refused, and not sent, if the call has an option for an answer
+  that the library reads: the check of the identifier, and what to do with attributes that cannot be read.
+  They were ignored.
+- An answer that says an operation is pending, without the *Asynchronous Correlation Value* that KMIP
+  requires, is an invalid response, and not a refusal of the server: the operation may still be done. A
+  transfer does not ask for the object again after such an answer.
+- With a connection for each request, the connection is also closed after an answer that cannot be read or a
+  request that cannot be written. It stayed open for the next request.
+- In a batch, the check that an answer is about the object of an earlier request compares the *References* of
+  KMIP 3.0 too, as that of a request alone did.
+- An error no longer says that nothing was sent when something may have been: of the task that answers the
+  requests of a server, once the roles were exchanged; and of connecting, when an attempt that asked for the version
+  of KMIP lost its answer and the next could not connect.
+- A request of a server that its version of KMIP does not have, such as a *Ping* in KMIP 2.0, is refused by
+  itself with *Operation Not Supported*, and the others of its batch are answered as they went. The whole
+  message was answered with one *General Failure*, even if some had been performed. The same happened if the
+  answer to one could not be written.
 
 ## [1.5.1] - 2026-12-28
 

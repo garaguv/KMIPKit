@@ -1,6 +1,6 @@
 name: Kubernetes, image
 
-# The image for Kubernetes (crates/kmipkit-kubernetes), for two processors in
+# The tests of what runs in Kubernetes (crates/kmipkit-kubernetes); its image, for two processors in
 # one file, tried in a cluster made with kind; its manifests, which name it by
 # its digest; and its SBOM. Called by kubernetes.yml, for a pull request, and
 # by release.yml, so that what is released is built as what was tested. It
@@ -31,6 +31,31 @@ jobs:
         run: |
           if [ "$EVENT" = workflow_run ]; then SHA="$RUN_SHA"; fi
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+  # The operator and the CSI provider, against a false API server and a false
+  # KMS. Here, so that nothing is released without it.
+  test:
+    name: test
+    needs: commit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: crates/kmipkit-kubernetes
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.commit.outputs.sha }}
+          persist-credentials: false
+      - name: Install Rust
+        run: |
+          toolchain="$(sed -n "s/^  RUST_TOOLCHAIN: '\(.*\)'/\1/p" ../../.github/workflows/release.yml)"
+          rustup toolchain install "$toolchain" --profile minimal --component clippy,rustfmt
+          rustup default "$toolchain"
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
 
   program:
     name: program / ${{ matrix.architecture }}

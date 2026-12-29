@@ -682,16 +682,18 @@ function writerOf(target: ByteTarget): { write(chunk: Buffer): Promise<void>; re
     return {
       write: (chunk) =>
         new Promise((resolve, reject) => {
-          // One that is destroyed does not call back for the write it was at.
-          const closed = () => {
-            reject(target.errored ?? new Error('the target was closed before it took the data'));
+          // One that is destroyed does not call back for the write it was at, and may tell only
+          // its error, or only that it closed.
+          const ended = () => {
+            settle(target.errored ?? new Error('the target was closed before it took the data'));
           };
-          target.once('close', closed);
-          target.write(chunk, (error) => {
-            target.off('close', closed);
+          const settle = (error?: Error | null) => {
+            target.off('error', settle).off('close', ended);
             if (error) reject(error);
             else resolve();
-          });
+          };
+          target.once('error', settle).once('close', ended);
+          target.write(chunk, settle);
         }),
       release: hearing(target),
     };

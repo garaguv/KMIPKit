@@ -262,6 +262,32 @@ fn a_connection_that_stops_serving_is_let_go() {
     }
 }
 
+/// The roles were exchanged before the answer that could not be written.
+#[test]
+fn an_answer_that_cannot_be_written_does_not_say_that_nothing_was_sent() {
+    struct Unwritable;
+    impl Transport for Unwritable {
+        fn exchange(&mut self, request: &[u8]) -> Result<Vec<u8>, transport::Error> {
+            Ok(role_accepted(request, EndpointRole::Server))
+        }
+        fn responder(&mut self) -> Option<&mut dyn Responder> {
+            Some(self)
+        }
+    }
+    impl Responder for Unwritable {
+        fn receive(&mut self) -> Result<Option<Vec<u8>>, transport::Error> {
+            Ok(Some(Vec::new()))
+        }
+        fn reply(&mut self, _: &[u8]) -> Result<(), transport::Error> {
+            Err(transport::Error::Encoding("U+0001".into()))
+        }
+    }
+    let mut client = Client::over(Unwritable, Version::V3_0);
+    let error = client.serve(&mut Recorder::default()).unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::InvalidRequest, "{error}");
+    assert!(!error.nothing_was_sent(), "{error}");
+}
+
 #[test]
 fn a_transport_that_only_works_one_way_cannot_serve() {
     struct OneWay;
@@ -1454,7 +1480,7 @@ fn common_listener_that_nobody_holds() {
         let its = certificates.clone();
         let posting = thread::spawn(move || servers::post_to(&its, port, "silent"));
         while !posting.is_finished() {
-            // The time of `accept` ends although a handshake is under way.
+            // Its time ends, or the handshake of the one that says nothing does.
             let error = listener.accept().unwrap_err();
             assert!(
                 listener::is_accept_timeout(&error)
@@ -1495,6 +1521,81 @@ fn what_the_program_has_not_shaken_hands_with_counts() {
     let _peer = connect();
     let _incoming = listener.incoming().unwrap();
     drop(second);
+}
+
+/// The time of `accept` is for somebody to connect: the handshake of who did has its
+/// own, which stops while nobody is in `accept`.
+#[test]
+fn accept_waits_for_the_handshake_of_who_connected_in_its_time() {
+    let certificates = Certificates::new();
+    let config = listener_config(&certificates)
+        .handshake_timeout(Some(Duration::from_secs(8)))
+        .accept_timeout(Some(Duration::from_millis(200)));
+    let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+    let address = listener.local_addr().unwrap();
+    let shake = |tcp: TcpStream, after| {
+        let mut tls = SslConnector::builder(SslMethod::tls_client()).unwrap();
+        tls.set_verify(SslVerifyMode::NONE);
+        let its = &certificates.client;
+        tls.set_certificate(&its.certificate).unwrap();
+        tls.set_private_key(&its.key).unwrap();
+        let connector = tls.build();
+        thread::spawn(move || {
+            thread::sleep(after);
+            connector.connect("localhost", tcp).is_ok()
+        })
+    };
+    let connect = || TcpStream::connect(address).unwrap();
+
+    let slow = shake(connect(), Duration::from_secs(3));
+    listener.accept().unwrap();
+    assert!(slow.join().unwrap());
+
+    // One that waits while the program does something else for longer than its time.
+    let first = connect();
+    let second = shake(connect(), Duration::ZERO);
+    listener.accept().unwrap();
+    assert!(second.join().unwrap());
+    thread::sleep(Duration::from_secs(9));
+    let first = shake(first, Duration::ZERO);
+    listener.accept().unwrap();
+    assert!(first.join().unwrap());
+}
+
+/// Each read of a handshake that `accept` makes has the `timeout`, which counts again
+/// from each byte, and the whole of it the `handshake_timeout`.
+#[test]
+fn a_handshake_beside_others_has_both_times() {
+    let certificates = Certificates::new();
+    let fails_after = |timeout, handshake, bytes: usize| {
+        let config = listener_config(&certificates)
+            .timeout(Some(Duration::from_secs(timeout)))
+            .handshake_timeout(Some(Duration::from_secs(handshake)));
+        let listener = Listener::bind("127.0.0.1:0", &config).unwrap();
+        let mut tcp = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let sending = thread::spawn(move || {
+            // The start of a TLS record that is never whole.
+            for byte in [0x16u8, 0x03, 0x01, 0x40, 0x00].iter().cycle().take(bytes) {
+                if tcp.write_all(&[*byte]).is_err() {
+                    break;
+                }
+                thread::sleep(Duration::from_millis(100));
+            }
+            tcp
+        });
+        let started = Instant::now();
+        let error = listener.accept().unwrap_err();
+        let took = started.elapsed();
+        assert!(
+            matches!(&error, transport::Error::Handshake(why) if why.contains("in time")),
+            "{error:?}"
+        );
+        drop(listener);
+        sending.join().unwrap();
+        took
+    };
+    assert!(fails_after(1, 60, 0) < Duration::from_secs(20));
+    assert!(fails_after(3, 5, 100) > Duration::from_millis(4500));
 }
 
 /// Closing the listener does not wait for a handshake that `accept` makes.

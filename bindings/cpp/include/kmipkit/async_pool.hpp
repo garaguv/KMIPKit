@@ -70,6 +70,8 @@ public:
     /// moment the pool is opened. None when the transport is not TLS. From 1.4.0 on.
     [[nodiscard]] std::optional<TlsDetails> tls_details() const;
     [[nodiscard]] std::size_t size() const noexcept;
+    /// How many connections nobody is using. One that was closed, after a failure, a cancelled
+    /// request or each request, counts too: its next request opens it again.
     [[nodiscard]] std::size_t idle() const noexcept;
     /// Number of connections lent to requests running now. From 1.2.0 on.
     [[nodiscard]] std::size_t in_use() const noexcept;

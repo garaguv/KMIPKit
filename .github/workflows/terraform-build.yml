@@ -1,6 +1,6 @@
 name: Terraform provider, programs
 
-# The programs of the Terraform provider (bindings/go-terraform), one
+# The tests of the Terraform provider (bindings/go-terraform), and its programs, one
 # self-contained file per platform, each tried with Terraform before it is
 # kept. Called by terraform.yml, for a pull request, and by release.yml, so
 # that what is released is built as what was tested. docs/terraform.md.
@@ -33,6 +33,78 @@ jobs:
         run: |
           if [ "$EVENT" = workflow_run ]; then SHA="$RUN_SHA"; fi
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+  # Here, so that nothing is released without it.
+  test:
+    name: test / ${{ matrix.program }} ${{ matrix.version }}
+    needs: commit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest the provider accepts and the newest. Write-only arguments
+        # came with 1.11.0, where Terraform could not plan one given by a
+        # variable that is ephemeral and sensitive (its issue 36619).
+        include:
+          - program: terraform
+            version: 1.11.1
+          - program: terraform
+            version: latest
+          - program: tofu
+            version: 1.11.1
+          - program: tofu
+            version: latest
+    env:
+      KMIPKIT_TERRAFORM: ${{ matrix.program }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.commit.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        if: matrix.program == 'terraform'
+        with:
+          terraform_version: ${{ matrix.version }}
+          terraform_wrapper: false
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        if: matrix.program == 'tofu'
+        with:
+          tofu_version: ${{ matrix.version }}
+          tofu_wrapper: false
+      - name: Install Rust
+        run: |
+          toolchain="$(sed -n "s/^  RUST_TOOLCHAIN: '\(.*\)'/\1/p" .github/workflows/release.yml)"
+          rustup toolchain install "$toolchain" --profile minimal
+          rustup default "$toolchain"
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l bindings/go-terraform)"
+          if [ -n "$unformatted" ]; then
+            echo "not formatted with gofmt:" >&2
+            echo "$unformatted" >&2
+            exit 1
+          fi
+      - name: Test
+        run: |
+          make -C bindings/go-terraform
+          export PKG_CONFIG_PATH="$GITHUB_WORKSPACE/bindings/go/.pkgconfig"
+          cd bindings/go-terraform
+          go vet ./...
+          go test -race -v ./...
+      # A key applied, planned again and destroyed with the program itself.
+      - name: Run the check of Terraform of the verification
+        run: |
+          cargo build --locked -p kmipkit-verify -p kmipkit-test-server
+          SUITES=tools:terraform verifications/check-suites.sh \
+            target/debug/kmipkit-test-server target/debug/kmipkit-verify \
+            --terraform "$(command -v "$KMIPKIT_TERRAFORM")" \
+            --terraform-provider bindings/go-terraform/bin
 
   build:
     name: build / ${{ matrix.platform }}

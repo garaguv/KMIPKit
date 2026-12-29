@@ -325,12 +325,21 @@ tags:
   rows:
     - { value: "54A001", name: 1st Rack, wire_name: Rack, type: Integer, note: seen }
     - { value: "54A002", name: Room, type: Structure, since: "2.2.0", since_is: introduced }
+    - { value: "54A003", name: State, wire_name: "", type: Enumeration, until: "" }
 attributes:
   vendor_identification: old
   source: page 14
   rows:
     - { attribute_name: tier, name: Tier, type: Integer, client: sets, note: "gold [or] silver" }
 "#;
+    // The files that were in the repository then, as they were.
+    let folder =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/vendors/of-1-5");
+    let cosmian = super::load_file(folder.join("cosmian.yaml")).unwrap();
+    assert!(std::ptr::eq(cosmian, &super::cosmian::VENDOR));
+    let acme = super::load_file(folder.join("acme.yaml")).unwrap();
+    assert_eq!((acme.tags.len(), acme.values.len()), (1, 4));
+
     let vendor = super::load_str(old).unwrap();
     assert_eq!(vendor.product, "Old \"KMS\"");
     assert_eq!(vendor.tag_named("Rack").unwrap().name, "1st Rack");
@@ -367,7 +376,11 @@ tags:
   rows:
     - { value: "54A001", name: Rack Color, wire_name: RackColor, type: Enumeration }
     - { value: "54A002", name: Door Color, wire_name: DoorColor, type: Enumeration }
+    - { value: "54A003", name: tags, wire_name: DarkBlue, type: Enumeration }
 enumerations:
+  tags:
+    rows:
+      - { value: "80000001", name: Dark Blue, wire_name: DarkBlue }
   Rack Color:
     rows:
       - { value: "80000001", name: Dark Red, wire_name: DarkRed, since: "2.0.0" }

@@ -1936,3 +1936,78 @@ fn what_a_text_says_stays_on_one_line() {
         assert!(!problem.to_string().contains(char::is_control), "{problem}");
     }
 }
+
+/// Bytes and Big Integers are written with digits alone or with letters too: a
+/// list has both.
+#[test]
+fn a_list_of_bytes_may_look_like_numbers() {
+    let guard = rules(
+        "  - {rule: weak, field: IV/Counter/Nonce, deny: [\"0000000000000001\", \"000000000000000a\", 0x02]}
+  - {rule: small, field: Public Exponent, deny: [3, \"0x11\"]}
+",
+    );
+    let encrypt = |bytes: &[u8]| {
+        let iv = Ttlv::new(Tag::IvCounterNonce, Value::ByteString(bytes.to_vec()));
+        message(vec![RequestBatchItem::new(Operation::Encrypt, vec![iv])])
+    };
+    for (bytes, refused) in [
+        (&[0, 0, 0, 0, 0, 0, 0, 1][..], true),
+        (&[0, 0, 0, 0, 0, 0, 0, 10], true),
+        (&[2], true),
+        (&[1], false),
+        (&[0, 0, 0, 0, 0, 0, 0, 11], false),
+    ] {
+        let verdict = guard.decide(&encrypt(bytes));
+        assert_eq!(matches!(verdict, Verdict::Refuse(_)), refused, "{bytes:?}");
+    }
+    let register = |exponent: u8| {
+        let exponent = Ttlv::new(Tag::PublicExponent, Value::BigInteger(vec![exponent]));
+        let material = Ttlv::structure(Tag::KeyMaterial, vec![exponent]);
+        message(vec![RequestBatchItem::new(
+            Operation::Register,
+            vec![material],
+        )])
+    };
+    for (exponent, refused) in [(3, true), (17, true), (5, false)] {
+        let verdict = guard.decide(&register(exponent));
+        assert_eq!(matches!(verdict, Verdict::Refuse(_)), refused, "{exponent}");
+    }
+}
+
+/// KMIP 3.0 names the attributes to wrap with a key as texts, in the field where
+/// other requests name them by their tag.
+#[test]
+fn a_rule_on_the_attributes_named_sees_them_in_each_form() {
+    use kmipkit::protocol::operations::{GetAttributesRequest, Payload};
+    let export = |name: &str| {
+        let specification = Ttlv::structure(
+            Tag::KeyWrappingSpecification,
+            vec![
+                enumeration(Tag::WrappingMethod, 1),
+                Ttlv::new(Tag::AttributeReference, Value::TextString(name.into())),
+            ],
+        );
+        let item = RequestBatchItem::new(Operation::Export, vec![specification]);
+        RequestMessage::new(Version::V3_0, vec![item])
+    };
+    let read = |tag: Tag| {
+        let request = GetAttributesRequest {
+            unique_identifier: Some("1".into()),
+            attribute_references: vec![tag.into()],
+        };
+        let payload = request.encode(Version::V3_0).unwrap();
+        let item = RequestBatchItem::new(Operation::GetAttributes, payload);
+        RequestMessage::new(Version::V3_0, vec![item])
+    };
+    let denies = rules("  - {rule: names, field: Attribute Reference, deny: [Name]}\n");
+    let allows = rules("  - {rule: names, field: Attribute Reference, allow: [State]}\n");
+    for guard in [denies, allows] {
+        for (named, other) in [
+            (export("Name"), export("State")),
+            (read(Tag::Name), read(Tag::State)),
+        ] {
+            assert!(refusal(guard.decide(&named)).contains("Name"));
+            assert_eq!(guard.decide(&other), Verdict::Send);
+        }
+    }
+}

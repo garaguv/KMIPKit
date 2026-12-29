@@ -67,6 +67,39 @@ const char* cpp_name(std::string_view name) {
     return found != table.end() && found->c_name == name ? found->cpp_name : nullptr;
 }
 
+/// `name` without its underscores and in lower case.
+std::string plain(std::string_view name) {
+    std::string out;
+    for (const char c : name) {
+        if (c != '_') {
+            out += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        }
+    }
+    return out;
+}
+
+/// The type of the constants that begin with `prefix`, with its `::` (`KMIP_ENCODING_` is
+/// `Encoding::`); empty if there is none, or more than one. A constant counts if its name in C++
+/// ends with what follows the prefix, so that `KMIP_ENCODING_OPTION_*` is no `Encoding`.
+std::string_view cpp_group(std::string_view prefix) {
+    std::string_view group;
+    for (const CNameMapping& entry : generated_c_names()) {
+        const std::string_view c_name(entry.c_name);
+        const std::string_view name(entry.cpp_name);
+        const std::size_t scope = name.rfind("::");
+        if (!c_name.starts_with(prefix) || scope == std::string_view::npos ||
+            !plain(name.substr(scope + 2)).ends_with(plain(c_name.substr(prefix.size())))) {
+            continue;
+        }
+        const std::string_view type = name.substr(0, scope + 2);
+        if (!group.empty() && group != type) {
+            return {};
+        }
+        group = type;
+    }
+    return group;
+}
+
 /// Where the word that begins at `from` ends: `from` itself if none does.
 std::size_t word_end(std::string_view text, std::size_t from) {
     while (from < text.size() && is_ident_char(text[from])) {
@@ -98,10 +131,16 @@ std::string translate_c_names(std::string_view text) {
                 end = field_end;
             }
         }
+        const std::string_view word = text.substr(at, end - at);
+        std::string_view group;
+        if (word.starts_with("KMIP_") && word != "KMIP_" && word.ends_with('_') && end < text.size() &&
+            text[end] == '*') {
+            group = cpp_group(word); // Any constant of a group: the * stays.
+        }
         if (name != nullptr) {
             out += name;
         } else {
-            out += text.substr(at, end - at);
+            out += group.empty() ? word : group;
         }
         at = end;
     }

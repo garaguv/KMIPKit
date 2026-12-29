@@ -186,7 +186,7 @@ to its specification name.
 
 | `ErrorKind` | Number | Meaning | Sent? |
 |---|---|---|---|
-| `Configuration` | 1 | Invalid local setting (unreadable file, bad PEM, refused cipher list, invalid host). | No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](envelope.md) or a [transfer](transfer.md) that fails after its first request: `NothingWasSent` says (from 1.6.0 on). |
+| `Configuration` | 1 | Invalid local setting (unreadable file, bad PEM, refused cipher list, invalid host). | No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](envelope.md) or a [transfer](transfer.md) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `NothingWasSent` is false, whenever it came (from 1.6.0 on). |
 | `Connection` | 2 | Connection could not be opened or dropped mid-call. | Perhaps. |
 | `Timeout` | 3 | Read/write, handshake, exchange, or `Listener.Accept()` timed out. | Perhaps (`NothingWasSent` clarifies). |
 | `Tls` | 4 | TLS handshake failed (untrusted cert, hostname mismatch, no common TLS version/cipher). From `Listener.Accept()`: of one server that connected; the listener is still usable, accept again. | No. |

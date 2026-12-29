@@ -1657,15 +1657,21 @@ mod tests {
         }
     }
 
-    /// A connection refused, or a host without an address: nothing left.
+    /// Nothing left if it was this library that could not open the connection;
+    /// the kind of an error of a transport does not say when it came.
     #[test]
     fn a_connection_that_never_opened_sent_nothing() {
-        for kind in [io::ErrorKind::ConnectionRefused, io::ErrorKind::NotFound] {
+        let refused = kmipkit::Client::builder("127.0.0.1").port(1).connect();
+        let error = kmip_error::of(&refused.unwrap_err());
+        assert!(error.nothing_was_sent && error.connection_failure);
+        for kind in [
+            io::ErrorKind::ConnectionRefused,
+            io::ErrorKind::NotFound,
+            io::ErrorKind::ConnectionReset,
+        ] {
             let error = kmip_error::of(&Error::Transport(transport::Error::Io(kind.into())));
-            assert!(error.nothing_was_sent, "{kind:?}");
+            assert!(!error.nothing_was_sent, "{kind:?}");
             assert!(error.connection_failure, "{kind:?}");
         }
-        let lost = Error::Transport(transport::Error::Io(io::ErrorKind::ConnectionReset.into()));
-        assert!(!kmip_error::of(&lost).nothing_was_sent);
     }
 }

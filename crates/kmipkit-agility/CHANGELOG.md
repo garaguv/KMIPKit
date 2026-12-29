@@ -54,11 +54,13 @@ and a release gathers those files here, under its version and its date
   more than 64 names is not renewed.
 - Breaking: what a rotation, a migration, a re-encryption, a renewal, a dual signature, an inventory or
   `Guard::key` refuses once it has asked the server something is an `Error::LaterRequest`, with the
-  error of before inside, also when a `KeyError` other than `Client` is made an `Error`.
-  `Error::nothing_was_sent` is false for it; it was true. `kind` answers as before, and a `match` on the
+  error of before inside. So is what a `KeyError` other than `Client` becomes when it is made an `Error`,
+  but for a `NotVerified` refused before any request, as its new field `nothing_was_sent` says: an
+  `Error::Refused` alone.
+  `Error::nothing_was_sent` is false for an `Error::LaterRequest`; it was true. `kind` answers as before, and a `match` on the
   variant looks at `cause()`.
 - Breaking: a central server closes a new connection of a client that has 256 open. The copies of a
-  program that share a certificate are one client: with more than some 200, give a larger
+  program that share a certificate are one client: with more than some 200, raise
   `max_connections_per_client`.
 - Breaking: a central server reads messages of 64 KiB at most, and of 16,384 items. Only the answer to a
   check may be larger: as the `limits` of its `ListenerConfig` say, and 2 MiB in
@@ -67,6 +69,23 @@ and a release gathers those files here, under its version and its date
   has not written the status for 60 seconds: it does not run, or cannot write its state folder.
 - Breaking: `deprecate` and `restore` refuse a file older than the version published last, as the
   journal of the server says.
+- Breaking: signing with two keys and re-encrypting apply two more rules to the key in use, as
+  verifying two signatures does: one that `require`s a field of the *Cryptographic Parameters*,
+  with its `object_types`, `names` and `when`, and one on the algorithm, the length or the curve
+  that the recipe does not say. In a guard that enforces, what neither the parameters nor the key
+  say, or a key that could not be made now, is refused
+  ([two signatures](../../docs/agility.md#two-signatures)).
+- Breaking: verifying two signatures looks at the *Cryptographic Parameters* of the private key too,
+  if the signature says none: those of the public key do not stand for them.
+- Breaking: a rule on *Attribute Reference* is applied also where a request of KMIP 3.0 names the
+  attribute with a text, as in what to wrap with a key.
+- Breaking: what a program writes where the mark of the policies goes, and is not a mark, is the
+  program's: the rules see it, and the object is not marked, which the guard reports
+  ([the mark](../../docs/agility.md#which-policies-each-object-was-made-under)).
+- Breaking: a key is found by its name only if it is known that no other key in use has it. If the server gives one and
+  does not say how many there are (*Located Items*), it is asked for the next ones, with one *Locate* more; if
+  it says that there are more and does not give them, or gives the same ones again, that is an error, and nothing is
+  rotated ([docs/agility.md](../../docs/agility.md#the-key-in-use-by-its-name)).
 - A `timeout`, a `message_timeout` or an `accept_timeout` of zero in the `ListenerConfig` of a
   central server is the default, as every other setting of it at zero and as in the other
   languages. The first two were refused, and with the third a thread was always busy.
@@ -93,6 +112,11 @@ and a release gathers those files here, under its version and its date
 - An inventory, or the list of the certificates, takes an hour at most, unless the program gives it
   another time limit. If the server has not ended its list by then, it is an error; if it has, the
   objects that were not read yet are listed with their error.
+- The policies of a KMIP server are read page after page, if it gives some at a time. If it does not give them
+  all, or nobody can tell, the policies are unavailable. Before, they were only when the server said that it
+  had more.
+- If the server says how many objects there are, an inventory no longer asks for a page after the
+  last one.
 
 ### Fixed
 
@@ -115,9 +139,10 @@ and a release gathers those files here, under its version and its date
   it can never be put in force.
 - With `WhenUnavailable::Refuse`, a version pushed whose serial cannot be written makes the guards refuse, as one
   that is read does: the policies are unavailable until it can.
-- The processes of one program may keep their serials in the same file: each keeps the
-  higher ones that the others wrote. They take turns with the file `<path>.lock`.
-- A file of a folder of policies that is changed for a pipe while it is read is not waited for.
+- The processes of one program may keep their serials in the same file: each takes nothing older
+  than what the others took, and keeps the higher ones that they wrote. They take turns with the file `<path>.lock`.
+- If a file in a folder of policies is replaced with a pipe while the folder is read, nothing
+  waits for it.
 - Reading a policy, writing a CBOM, and rotating, migrating or renewing take time in proportion to
   what is read: each type of a field is looked for once, and long lists are not compared one by one.
 - The answers to a batch are counted as they are made: a batch whose answers do not fit in the
@@ -145,6 +170,16 @@ and a release gathers those files here, under its version and its date
   cut: its folder is written to the disk too.
 - A store of a central server that the program let go ends its connection when it has answered the
   request that the server sent.
+- A certificate renewed with an *Activation Date* to come among its attributes waits for it, as with
+  an offset: it was activated at once, or said not to be valid yet.
+- A new certificate that ends before it begins does not take the names of the old one.
+- The name that the new key or certificate has until it takes the final one (`-migrating`,
+  `-renewing`) is also taken away if the server had already given it the final one.
+- A migration of a pair that goes on looks at the new public key too before it changes anything, and
+  fails as unfinished if it is not what the recipe says or is linked to another key.
+- The inventory leaves out a rule whose `when` names a field, inside an attribute, that the key does
+  not have. Before, if anything else was not known, it said that it could not tell whether the key
+  was allowed.
 
 ## [1.5.1] - 2026-12-28
 

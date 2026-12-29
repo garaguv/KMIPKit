@@ -346,6 +346,9 @@ def test_every_type_of_item() -> None:
     assert Item.long_integer(Tag.USAGE_LIMITS_TOTAL, 1 << 40).get_long_integer() == 1 << 40
     assert Item.big_integer(Tag.MODULUS, 65537).get_bytes() == b"\x01\x00\x01"
     assert Item.big_integer(Tag.MODULUS, -1).get_bytes() == b"\xff"
+    # The fewest bytes here; a multiple of eight, with its sign, when it is written.
+    assert Item.big_integer(Tag.MODULUS, -128).get_bytes() == b"\x80"
+    assert Item.big_integer(Tag.MODULUS, -128).encode()[7:] == b"\x08" + b"\xff" * 7 + b"\x80"
     assert Item.boolean(Tag.SENSITIVE, True).get_boolean() is True
     assert Item.text(Tag.OBJECT_GROUP, "group").get_text() == "group"
     assert Item.bytes(Tag.KEY_MATERIAL, b"\x00\x01").get_bytes() == b"\x00\x01"

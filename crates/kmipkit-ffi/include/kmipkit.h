@@ -3757,7 +3757,8 @@ kmip_status kmip_pool_try_get(
 size_t kmip_pool_size(const kmip_pool *pool_pointer);
 
 /**
- * How many connections are open and not in use.
+ * How many connections nobody is using. One that was closed, after a failure, a cancelled
+ * request or each request, counts too: its next request opens it again.
  */
 size_t kmip_pool_idle(const kmip_pool *pool_pointer);
 
@@ -4732,7 +4733,8 @@ size_t kmip_async_pool_cancel(const kmip_async_pool *pool_pointer, const void *u
 size_t kmip_async_pool_size(const kmip_async_pool *pool_pointer);
 
 /**
- * How many connections are open and waiting to be used.
+ * How many connections nobody is using. One that was closed, after a failure, a cancelled
+ * request or each request, counts too: its next request opens it again.
  */
 size_t kmip_async_pool_idle(const kmip_async_pool *pool_pointer);
 

@@ -83,6 +83,16 @@ def test_common_agility_empty_list_of_signers(tmp_path: Path) -> None:
         assert [policy.name for policy in guard.policies()] == ["orders"]
 
 
+def test_common_agility_values_of_a_rule() -> None:
+    for said, yaml in rows("agility_values_of_a_rule"):
+        if said == "taken":
+            Policy.from_yaml(unhex(yaml).decode()).close()
+        else:
+            with pytest.raises(AgilityError) as refused:
+                Policy.from_yaml(unhex(yaml).decode())
+            assert refused.value.status == agility.INVALID_POLICY
+
+
 def test_common_agility_interval_of_a_recipe() -> None:
     for days, seconds in rows("agility_interval_of_a_recipe"):
         text = (
@@ -220,6 +230,11 @@ def test_common_agility_old_keys_of_a_reencryption(server: Server) -> None:
             if its == "ctr":
                 data = replace(
                     data, cryptographic_parameters=ctr.to_item(), authenticated_encryption_tag=None
+                )
+            elif its == "cut":
+                assert data.authenticated_encryption_tag is not None
+                data = replace(
+                    data, authenticated_encryption_tag=data.authenticated_encryption_tag[:12]
                 )
             try:
                 moved = guard.reencrypt(

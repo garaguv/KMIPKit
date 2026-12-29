@@ -293,7 +293,7 @@ impl Settings {
     }
 
     /// The password of the user name: `KMIP_PASSWORD`, the password file, or
-    /// asked on a terminal.
+    /// asked on a terminal that can hide it.
     pub fn password(&self, username: &str) -> Result<Option<Secret<String>>, Failure> {
         if let Some(password) = self.secret("password")? {
             return Ok(Some(password));
@@ -524,37 +524,43 @@ pub fn guard_in(args: &Args, path: &str, mode: Mode) -> Result<Guard, Failure> {
     })
 }
 
+/// Why the password is not asked for: it would be seen.
+fn seen(why: &str) -> Failure {
+    other(
+        format!("the password is not asked for: {why}"),
+        "KMIP_PASSWORD, or --password-file, gives the password",
+    )
+}
+
+/// shortcut: no console of Windows is told to hide what is typed, which takes
+/// unsafe code or one more crate; when somebody needs to be asked there.
+#[cfg(not(unix))]
+fn ask(_prompt: &str) -> Result<Secret<String>, Failure> {
+    Err(seen("this terminal would show what is typed"))
+}
+
 /// Asks for a line on the terminal without echoing it.
+#[cfg(unix)]
 fn ask(prompt: &str) -> Result<Secret<String>, Failure> {
-    #[cfg(unix)]
     use nix::sys::termios::{LocalFlags, SetArg, tcgetattr, tcsetattr};
     use std::io::{BufRead, Write};
-    // Not asked for if it would be seen.
-    #[cfg(unix)]
-    let saved = {
-        let seen = |error| {
-            other(
-                format!("the terminal does not stop showing what is typed: {error}"),
-                "KMIP_PASSWORD, or --password-file, gives the password",
-            )
-        };
-        let stdin = std::io::stdin();
-        let saved = tcgetattr(&stdin).map_err(seen)?;
-        let mut quiet = saved.clone();
-        quiet.local_flags.remove(LocalFlags::ECHO);
-        tcsetattr(&stdin, SetArg::TCSANOW, &quiet).map_err(seen)?;
-        saved
+    let shows = |error| {
+        seen(&format!(
+            "the terminal does not stop showing what is typed: {error}"
+        ))
     };
+    let stdin = std::io::stdin();
+    let saved = tcgetattr(&stdin).map_err(shows)?;
+    let mut quiet = saved.clone();
+    quiet.local_flags.remove(LocalFlags::ECHO);
+    tcsetattr(&stdin, SetArg::TCSANOW, &quiet).map_err(shows)?;
     eprint!("{prompt}");
     let _ = std::io::stderr().flush();
-    // shortcut: on Windows the password is echoed; KMIP_PASSWORD or
-    // --password-file there.
     // With room, so that it does not leave copies as it grows.
     let mut line = String::with_capacity(1024);
     let read = std::io::stdin().lock().read_line(&mut line);
     let line = Secret::new(line);
-    #[cfg(unix)]
-    let _ = tcsetattr(std::io::stdin(), SetArg::TCSANOW, &saved);
+    let _ = tcsetattr(&stdin, SetArg::TCSANOW, &saved);
     eprintln!();
     read.map_err(|error| Failure::Other(error.to_string(), None))?;
     Ok(line.trim_end_matches(['\r', '\n']).into())
@@ -563,6 +569,20 @@ fn ask(prompt: &str) -> Result<Secret<String>, Failure> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Without a terminal, or on Windows with one too.
+    #[test]
+    fn a_password_that_would_be_seen_is_not_asked_for() {
+        // Whoever runs the tests from a terminal is not asked.
+        if cfg!(unix) && std::io::stdin().is_terminal() {
+            return;
+        }
+        let Err(Failure::Other(why, hint)) = ask("Password: ") else {
+            panic!("it was asked for");
+        };
+        assert!(why.contains("not asked for"), "{why}");
+        assert!(hint.unwrap().contains("KMIP_PASSWORD, or --password-file"));
+    }
 
     #[test]
     fn a_host_may_have_several_servers_over_https() {

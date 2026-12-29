@@ -920,6 +920,27 @@ pub fn serve_unreadable(certificates: &Certificates) -> u16 {
     })
 }
 
+/// Starts a server straight over TLS that answers each write with `{}`, which is
+/// JSON and not a message, and keeps the connection: its port, and how many
+/// connections it has had.
+pub fn serve_empty_json(certificates: &Certificates) -> (u16, Arc<AtomicUsize>) {
+    let connections = Arc::<AtomicUsize>::default();
+    let counter = Arc::clone(&connections);
+    let port = serve_tls(
+        certificates,
+        std::time::Duration::ZERO,
+        move |mut stream| {
+            counter.fetch_add(1, Ordering::SeqCst);
+            while let Ok(1..) = stream.read(&mut [0; 4096]) {
+                if stream.write_all(b"{}\n").is_err() {
+                    break;
+                }
+            }
+        },
+    );
+    (port, connections)
+}
+
 /// Starts a server that answers every request a byte at a time, `pause`
 /// apart: each read of the client gets something well within its timeout,
 /// and the whole answer takes far longer. What only a bound on the whole

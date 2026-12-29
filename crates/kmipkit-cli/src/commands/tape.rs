@@ -2,6 +2,7 @@
 
 use kmipkit::client::WithAttributes;
 use kmipkit::codec::Naming;
+use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::spec::{CryptographicAlgorithm, CryptographicUsageMask, ObjectType, Tag};
 use kmipkit::tape::{self, TapeFormat};
@@ -128,11 +129,11 @@ impl Tape {
 
     /// The keys with its KAD, and nothing else asked of them: the profile forbids
     /// to look for one by the barcode (KMIP Profiles 2.1, 5.12.3).
-    fn keys(&self, client: &mut Client) -> Result<Vec<String>, Failure> {
+    fn keys(&self, client: &mut Client) -> Result<Vec<Identifier>, Failure> {
         let is_kad = |its: &&Attribute| its.tag() == Tag::ApplicationSpecificInformation;
         let kad = self.attributes.iter().find(is_kad);
         let hint = "nothing says which key is of the tape";
-        all_located(client, hint, |call| {
+        all_located(client, hint, None, |call| {
             let call = call.object_type(ObjectType::SymmetricKey);
             call.with(|request| request.attributes.extend(kad.cloned()))
         })
@@ -174,6 +175,7 @@ fn create_key(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Don
     all.extend(tape.attributes.iter().cloned());
     // The identifier is unique in its namespace (KMIP Profiles 2.1, 5.12.2).
     let there = tape.keys(client)?;
+    let there: Vec<String> = there.iter().map(ToString::to_string).collect();
     if !there.is_empty() {
         return Err(Failure::Other(
             one_line(&format!(
@@ -197,6 +199,7 @@ fn create_key(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Don
 fn find(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let tape = Tape::read(args)?;
     let ids = tape.keys(client)?;
+    let ids: Vec<String> = ids.iter().map(ToString::to_string).collect();
     if ids.len() != 1 {
         let many = match ids.len() {
             0 => "no key has",

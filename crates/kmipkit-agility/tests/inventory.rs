@@ -679,10 +679,10 @@ fn a_key_that_cannot_be_read_is_listed_with_the_error() {
     for name in ["a", "b", "c"] {
         guard.create_key(&mut client, "dek", name).unwrap();
     }
-    // Five Locates (each type, and the page after the one with keys), then
-    // the keys. The second is refused, and only that one.
+    // Four Locates (each type: the server says how many there are), then the
+    // keys. The second is refused, and only that one.
     let refuse_second = |server: &mut FakeServer, turn| {
-        server.refuses = if turn == 6 {
+        server.refuses = if turn == 5 {
             vec![Operation::GetAttributes]
         } else {
             Vec::new()
@@ -705,14 +705,14 @@ fn a_key_that_cannot_be_read_is_listed_with_the_error() {
     let count = std::sync::Arc::clone(&asked);
     let lose = move |_: &mut FakeServer, turn| {
         count.store(turn + 1, std::sync::atomic::Ordering::SeqCst);
-        turn < 6
+        turn < 5
     };
     let mut watched = Client::over(Watched(shared.clone(), 0, lose), Version::V2_1);
     let inventory = inventory_of(&guard, &mut watched).unwrap();
     let errors: Vec<bool> = inventory.keys.iter().map(|k| k.error.is_some()).collect();
     assert_eq!(errors, [false, true, true]);
     assert_eq!(inventory.keys[1].error, inventory.keys[2].error);
-    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 7);
+    assert_eq!(asked.load(std::sync::atomic::Ordering::SeqCst), 6);
 
     // Without the list there is no inventory.
     shared.0.lock().unwrap().refuses = vec![Operation::Locate];
@@ -748,7 +748,20 @@ fn what_is_not_known_matters_only_to_a_key_the_rule_may_be_about() {
         RulesToday::Allowed
     );
     assert!(unknown(today(&mut client, &masks("k"))));
+    // Nor is it about one that has not got a field of its scope, inside an
+    // attribute that it has not got.
+    let tags = "when: {Block Cipher Mode: GCM}\n    field: Tag Length\n    require: true";
+    assert_eq!(today(&mut client, tags), RulesToday::Allowed);
+    let gcm = CryptographicParameters {
+        block_cipher_mode: Some(kmipkit::spec::BlockCipherMode::Gcm.into()),
+        ..Default::default()
+    };
+    add(&mut client, &id, Attribute::CryptographicParameters(gcm));
+    assert!(unknown(today(&mut client, tags)));
     // The scope itself is not known.
+    shared.0.lock().unwrap().garbles = vec![Tag::CryptographicParameters];
+    assert!(unknown(today(&mut client, tags)));
+    shared.0.lock().unwrap().garbles.clear();
     let both = vec![Tag::CryptographicLength, Tag::CryptographicAlgorithm];
     shared.0.lock().unwrap().hides = both;
     assert!(unknown(today(&mut client, &length("RSA"))));
@@ -774,10 +787,14 @@ impl Transport for Negative {
 }
 
 #[test]
-fn a_number_of_keys_below_zero_is_not_all_of_them() {
+fn a_number_of_keys_below_zero_says_nothing() {
     let (mut client, shared, guard) = connected(Version::V2_1);
     guard.create_key(&mut client, "dek", "k").unwrap();
-    let mut client = Client::over(Negative(shared), Version::V2_1);
+    let mut client = Client::over(Negative(shared.clone()), Version::V2_1);
+    // It is the empty page after the key that says it is all.
+    let inventory = inventory_of(&guard, &mut client).unwrap();
+    assert_eq!((inventory.keys.len(), inventory.complete), (1, true));
+    shared.0.lock().unwrap().ignores_offset_items = true;
     let inventory = inventory_of(&guard, &mut client).unwrap();
     assert_eq!((inventory.keys.len(), inventory.complete), (1, false));
 }

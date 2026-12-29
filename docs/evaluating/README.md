@@ -81,7 +81,7 @@ reading; nothing is a plan.
   HTTP/1.1 and KMIP messages; TLS itself is OpenSSL's. With the feature
   `profile-files`, also the files of profiles and of vendors a program loads. All of it bounded
   in size, depth and time ([what is read](security.md#what-is-read-from-the-network)).
-- **Fuzzing.** Eleven fuzzers over all of that, on every change and every
+- **Fuzzing.** Twelve fuzzers over all of that, on every change and every
   night ([`fuzz.yml`](../../.github/workflows/fuzz.yml),
   [how](security.md#how-it-is-fuzzed)); the files of crypto-agility, a
   package apart, are not fuzzed.

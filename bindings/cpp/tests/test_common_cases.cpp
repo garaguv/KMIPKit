@@ -89,6 +89,14 @@ Item make(const std::string& type, const std::string& value) {
     if (type == "integer") return Item::integer(tag, std::stoi(value));
     if (type == "long") return Item::long_integer(tag, std::stoll(value));
     if (type == "big") return Item::big_integer(tag, unhex_bytes(value));
+    if (type == "number") {
+        const std::int64_t number = std::stoll(value);
+        Bytes digits{static_cast<std::uint8_t>(number)};
+        for (std::int64_t rest = number >> 7; rest != 0 && rest != -1; rest >>= 8) {
+            digits.insert(digits.begin(), static_cast<std::uint8_t>(rest >> 1));
+        }
+        return Item::big_integer(tag, digits);
+    }
     if (type == "enumeration") return Item::enumeration(tag, static_cast<std::uint32_t>(std::stoull(value)));
     if (type == "boolean") return Item::boolean(tag, value == "true");
     if (type == "text") return Item::text(tag, unhex(value));

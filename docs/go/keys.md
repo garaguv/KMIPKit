@@ -324,7 +324,7 @@ func keyInTheClear(ctx context.Context, client *kmipkit.Client, id kmipkit.ID) (
 ```
 
 A server gives a key in the clear only if it is *Extractable* and not
-*Sensitive*; many keys should be neither. Wrapped, the server encrypts it
+*Sensitive*; many keys should never be let out. Wrapped, the server encrypts it
 with another key it holds first, and the key never leaves in the clear:
 
 ```go

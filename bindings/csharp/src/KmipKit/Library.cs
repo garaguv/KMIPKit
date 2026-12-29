@@ -204,7 +204,8 @@ internal static class Library
         }
         // The loader of macOS looks for a name alone in the working folder too; that of Windows, unless told where.
         return OperatingSystem.IsMacOS()
-            ? NativeLibrary.TryLoad("/usr/local/lib/" + file, out loaded)
+            ? NativeLibrary.TryLoad(Path.Combine(AppContext.BaseDirectory, file), out loaded)
+                || NativeLibrary.TryLoad("/usr/local/lib/" + file, out loaded)
             : NativeLibrary.TryLoad(
                 file,
                 typeof(Library).Assembly,

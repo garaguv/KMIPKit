@@ -41,6 +41,10 @@ and a release gathers those files here, under its version and its date
   key is used. `keys = *` is any ([docs/pkcs11.md](../../docs/pkcs11.md#as-a-provider-of-openssl)).
 - Breaking: `C_VerifyInit` asks the KMS for the *State* and the *Cryptographic Usage Mask* that the public key has then. It is one
   request for each verification, which needs the KMS to answer.
+- Breaking: a search by `CKA_LABEL`, or for the key of `object=` as a provider of OpenSSL, is `CKR_DEVICE_ERROR` if
+  the KMS may have more objects with that label than it gives: it says so, or gives the same ones again when it is
+  asked for the next. It gave those it had. The log says which, and a list without a label is given with a
+  warning there ([docs/pkcs11.md](../../docs/pkcs11.md#how-long-a-search-may-take)).
 - With a user name (or a PIN) and a device, the user name goes first in each request, as in every
   language. KMIP gives the order no meaning.
 - A search has 86,400 seconds, a day, if `find-timeout` does not say. It had no limit, and the largest token that

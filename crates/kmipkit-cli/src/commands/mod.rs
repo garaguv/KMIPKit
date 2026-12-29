@@ -27,20 +27,22 @@ mod vendor;
 use std::ffi::OsString;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use kmipkit::client::Call;
 use kmipkit::envelope::replace_file;
+use kmipkit::pages::{After, Pages};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::operations::LocateRequest;
 use kmipkit::spec::{CryptographicUsageMask, Enumeration, Mask, Tag};
+use kmipkit::transport::tls::DEFAULT_EXCHANGE_TIMEOUT;
 use kmipkit::{Client, Secret, Version};
 use kmipkit_agility::InventoryOptions;
 use serde_json::{Value, json};
 
 use crate::args::{Args, Command, Flag, flag};
-use crate::server::every_page;
+use crate::connection::Settings;
 use crate::{Failure, items, one_line};
 
 /// The commands of each group, in the order `--help` lists them.
@@ -262,45 +264,59 @@ pub fn line(key: &Value) -> String {
 /// long each is.
 const MOST_BYTES: usize = 64 << 20;
 
-/// [`every_page`], or an error if the identifiers take more than [`MOST_BYTES`].
+/// The identifiers of every page of a *Locate*, each once, but no more than
+/// `limit`, and whether the server has more: `None` if that is not known. `page` is
+/// given how many came in the pages before.
 fn every_id(
     limit: usize,
-    mut page: impl FnMut(usize) -> Result<(Vec<String>, Option<i32>), Failure>,
-) -> Result<(Vec<String>, Option<bool>), Failure> {
-    let mut bytes = 0;
-    every_page(limit, |received| {
+    mut page: impl FnMut(i32) -> Result<(Vec<Identifier>, Option<i32>), Failure>,
+) -> Result<(Vec<Identifier>, Option<bool>), Failure> {
+    let (mut pages, mut received) = (Pages::default(), 0);
+    loop {
         let (ids, located) = page(received)?;
-        bytes += ids.iter().map(String::len).sum::<usize>();
-        if bytes > MOST_BYTES {
+        let after = pages.add(ids, located);
+        if pages.bytes > MOST_BYTES {
             return Err(Failure::Other(
                 format!("the server lists identifiers of more than {MOST_BYTES} bytes in all"),
                 Some("kmipkit key list --limit N asks for fewer".into()),
             ));
         }
-        Ok((ids, located))
-    })
+        if pages.ids.len() > limit {
+            pages.ids.truncate(limit);
+            return Ok((pages.ids, Some(true)));
+        }
+        match after {
+            After::Ask(next) => received = next,
+            After::Whole => return Ok((pages.ids, Some(false))),
+            After::Part(_) => return Ok((pages.ids, pages.total.map(|_| true))),
+        }
+    }
 }
 
 /// The identifiers that a *Locate* finds after the first `skipped`, page after
 /// page and at most `most`, and whether the server has more: `None` if that is
-/// not known. `ask` says what is looked for.
+/// not known. Each is as the server says it, a *Reference* too: it may take nothing
+/// else back. `ask` says what is looked for, and `until`, how long it may take.
 pub fn located(
     client: &mut Client,
     most: usize,
     skipped: i32,
+    until: Option<Until>,
     ask: impl for<'a> Fn(Call<'a, LocateRequest>) -> Call<'a, LocateRequest>,
-) -> Result<(Vec<String>, Option<bool>), Failure> {
+) -> Result<(Vec<Identifier>, Option<bool>), Failure> {
     every_id(most, |received| {
         let mut call = ask(client.locate());
-        let offset = skipped.saturating_add(i32::try_from(received).unwrap_or(i32::MAX));
+        let offset = skipped.saturating_add(received);
         if offset > 0 {
             call = call.offset_items(offset);
         }
+        if let Some(until) = until {
+            call = call.timeout(Some(in_time(until)?));
+        }
         let page = call.send()?;
-        let ids = page.unique_identifiers.iter().map(ToString::to_string);
         // The server counts those skipped too.
         let all = page.located_items.map(|all| all.saturating_sub(skipped));
-        Ok((ids.collect(), all))
+        Ok((page.unique_identifiers, all))
     })
 }
 
@@ -313,9 +329,10 @@ const MOST_LOCATED: usize = 100_000;
 pub fn all_located(
     client: &mut Client,
     hint: &str,
+    until: Option<Until>,
     ask: impl for<'a> Fn(Call<'a, LocateRequest>) -> Call<'a, LocateRequest>,
-) -> Result<Vec<String>, Failure> {
-    let (ids, more) = located(client, MOST_LOCATED, 0, ask)?;
+) -> Result<Vec<Identifier>, Failure> {
+    let (ids, more) = located(client, MOST_LOCATED, 0, until, ask)?;
     let why = match more {
         Some(false) => return Ok(ids),
         Some(true) => "the server has more objects than it gives",
@@ -335,15 +352,30 @@ pub fn listing(args: &Args) -> Result<InventoryOptions, Failure> {
     Ok(options.time_limit(limit.unwrap_or(options.time_limit)))
 }
 
-/// When the time of `--time-limit` ends, for what a command reads by itself.
-pub fn until(args: &Args) -> Result<Instant, Failure> {
-    Ok(Instant::now() + listing(args)?.time_limit)
+/// The time that a command has for what it reads by itself.
+#[derive(Clone, Copy)]
+pub struct Until {
+    end: Instant,
+    /// The longest that one request may take, as in any other command.
+    exchange: Duration,
 }
 
-/// Refuses to go on after it.
-pub fn in_time(until: Instant) -> Result<(), Failure> {
-    if Instant::now() < until {
-        return Ok(());
+/// When the time of `--time-limit` ends.
+pub fn until(args: &Args) -> Result<Until, Failure> {
+    let settings = Settings::read(args)?;
+    let get = |name: &str| settings.get(name).map(str::to_string);
+    let exchange = crate::server::seconds("--", "exchange-timeout", get)?;
+    Ok(Until {
+        end: Instant::now() + listing(args)?.time_limit,
+        exchange: exchange.unwrap_or(DEFAULT_EXCHANGE_TIMEOUT),
+    })
+}
+
+/// How long the next request may take; or refuses to go on after the end.
+pub fn in_time(until: Until) -> Result<Duration, Failure> {
+    let left = until.end.saturating_duration_since(Instant::now());
+    if !left.is_zero() {
+        return Ok(left.min(until.exchange));
     }
     Err(Failure::Other(
         "the time limit is over, and not all is read".into(),
@@ -457,12 +489,34 @@ fn beside(path: &Path) -> Result<PathBuf, Failure> {
     Ok(path.with_file_name(hidden))
 }
 
+/// Where a file is, or will be: of a link, the file it leads to, also if that
+/// one is not there yet.
+pub fn place_of(path: &Path) -> std::io::Result<PathBuf> {
+    let mut place = path.to_path_buf();
+    // As many links as Linux follows.
+    for _ in 0..40 {
+        if let Ok(place) = place.canonicalize() {
+            return Ok(place);
+        }
+        let (Some(folder), Some(name)) = (place.parent(), place.file_name()) else {
+            break;
+        };
+        let here = folder.as_os_str().is_empty();
+        let folder = if here { Path::new(".") } else { folder }.canonicalize()?;
+        place = folder.join(name);
+        match std::fs::read_link(&place) {
+            Ok(to) => place = folder.join(to),
+            Err(_) => return Ok(place),
+        }
+    }
+    path.canonicalize()
+}
+
 /// Writes the file `path` over the one there is, if there is one, which is left
 /// as it was unless all is written.
 pub fn replace(path: &str, bytes: &[u8]) -> Result<(), Failure> {
     let failed = |error: std::io::Error| Failure::Other(format!("{path}: {error}"), None);
-    // Of a link, the file it leads to.
-    let target = std::fs::canonicalize(path).unwrap_or_else(|_| path.into());
+    let target = place_of(Path::new(path)).map_err(failed)?;
     let new = beside(&target)?;
     let file = std::fs::File::create_new(&new).map_err(failed)?;
     if let Ok(old) = std::fs::metadata(&target) {
@@ -488,7 +542,20 @@ pub fn new_folder(path: &str, files: &[(String, String)]) -> Result<(), Failure>
             fill(file, &one.display().to_string(), text.as_bytes())?;
         }
         no_folder(path)?;
-        std::fs::rename(&new, path).map_err(failed)
+        // Only one makes it. A rename alone would take the place of an empty folder
+        // that another made meanwhile.
+        std::fs::create_dir(path).map_err(failed)?;
+        let moved = std::fs::rename(&new, path).or_else(|error| {
+            std::fs::remove_dir(path)?;
+            // Where Windows puts no folder over an empty one, nor does it over one
+            // that another makes now.
+            if cfg!(windows) {
+                std::fs::rename(&new, path)
+            } else {
+                Err(error)
+            }
+        });
+        moved.map_err(failed)
     };
     write().inspect_err(|_| {
         let _ = std::fs::remove_dir_all(&new);
@@ -578,16 +645,95 @@ mod tests {
         assert_eq!(shown.matches('\n').count(), 1, "{shown:?}");
     }
 
+    /// A server with `has` objects that gives five at a time, says how many
+    /// there are if `says`, and looks at *Offset Items* if `heeds`.
+    #[test]
+    fn every_page_and_whether_there_are_more() {
+        for (has, says, heeds, most, given, more) in [
+            (8, true, true, 100, 8, Some(false)),
+            (8, false, true, 100, 8, Some(false)),
+            (8, true, true, 6, 6, Some(true)),
+            (8, true, false, 100, 5, Some(true)),
+            (8, false, false, 100, 5, None),
+            (5, true, false, 100, 5, Some(false)),
+            (0, true, true, 100, 0, Some(false)),
+        ] {
+            let page = |received| {
+                let from = if heeds { received } else { 0 };
+                let ids = (from..has).take(5).map(|id| id.to_string().into());
+                Ok((ids.collect(), says.then_some(has)))
+            };
+            let Ok((ids, said)) = every_id(most, page) else {
+                panic!("{has} {says} {heeds}")
+            };
+            assert_eq!((ids.len(), said), (given, more), "{has} {says} {heeds}");
+        }
+    }
+
     #[test]
     fn a_list_of_long_identifiers_has_an_end() {
         let mut pages = 0;
         let listed = every_id(usize::MAX, |received| {
             pages += 1;
             let long = "x".repeat(MOST_BYTES / 4);
-            Ok((vec![format!("{long}{received}")], None))
+            Ok((vec![format!("{long}{received}").into()], None))
         });
         assert!(matches!(listed, Err(Failure::Other(..))));
         assert_eq!(pages, 4);
+    }
+
+    /// A folder for a test, empty.
+    fn folder(name: &str) -> PathBuf {
+        let path = std::env::temp_dir().join(format!("kmipkit-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&path);
+        std::fs::create_dir(&path).unwrap();
+        path
+    }
+
+    #[test]
+    fn a_new_folder_is_made_by_one_alone() {
+        let within = folder("new-folder");
+        for turn in 0..200 {
+            let path = within.join(turn.to_string()).display().to_string();
+            let start = std::sync::Barrier::new(8);
+            let made = std::thread::scope(|scope| {
+                let one = || {
+                    start.wait();
+                    new_folder(&path, &[]).is_ok()
+                };
+                let all: Vec<_> = (0..8).map(|_| scope.spawn(one)).collect();
+                let made = all.into_iter().map(|one| one.join().unwrap());
+                made.filter(|made| *made).count()
+            });
+            assert_eq!(made, 1);
+        }
+        assert_eq!(std::fs::read_dir(&within).unwrap().count(), 200);
+        std::fs::remove_dir_all(&within).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_to_a_file_that_is_not_there_yet_is_followed() {
+        use std::os::unix::fs::symlink;
+        let within = folder("links");
+        let at = |name: &str| within.join(name);
+        std::fs::create_dir(at("reports")).unwrap();
+        symlink("reports/latest.csv", at("current.csv")).unwrap();
+        symlink("current.csv", at("another.csv")).unwrap();
+        let latest = place_of(&at("reports/latest.csv")).unwrap();
+        assert_eq!(place_of(&at("another.csv")).unwrap(), latest);
+        assert!(replace(&at("another.csv").display().to_string(), b"new").is_ok());
+        assert_eq!(std::fs::read(&latest).unwrap(), b"new");
+        assert!(at("another.csv").is_symlink() && at("current.csv").is_symlink());
+
+        // One that leads nowhere is an error, and is left as it was.
+        symlink("round", at("round")).unwrap();
+        symlink("none/file", at("lost")).unwrap();
+        for name in ["round", "lost"] {
+            assert!(replace(&at(name).display().to_string(), b"").is_err());
+            assert!(at(name).is_symlink(), "{name}");
+        }
+        std::fs::remove_dir_all(&within).unwrap();
     }
 
     #[test]

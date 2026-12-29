@@ -297,6 +297,24 @@ fn a_pending_result_gives_the_value_to_poll_with() {
     }
 }
 
+/// It may still be done, and nothing says how to ask: it is not a refusal, after
+/// which a program could ask again.
+#[test]
+fn a_pending_result_without_its_value_is_not_a_refusal() {
+    let version = Version::V2_1;
+    let mut pending = ResponseBatchItem::success(Operation::Create, vec![]);
+    pending.result_status = ResultStatus::OperationPending.into();
+    pending.payload = None;
+    let mut client = Client::over(Canned(response(version, pending)), version);
+    let error = client.create_aes_key(256).send().unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::InvalidResponse, "{error}");
+    assert!(!error.nothing_was_sent() && !error.is_server());
+    assert!(
+        error.to_string().contains("Asynchronous Correlation Value"),
+        "{error}"
+    );
+}
+
 #[test]
 fn poll_returns_the_response_of_the_operation_polled() {
     let version = Version::V2_1;
@@ -752,11 +770,16 @@ fn errors_say_what_may_fix_them() {
     }
     let unknown_host = io(std::io::ErrorKind::NotFound);
     assert!(unknown_host.hint().unwrap().contains("DNS"));
-    // A connection that never opened carried nothing.
-    assert!(unknown_host.nothing_was_sent());
-    assert!(io(std::io::ErrorKind::ConnectionRefused).nothing_was_sent());
-    assert!(!io(std::io::ErrorKind::TimedOut).nothing_was_sent());
-    assert!(!io(std::io::ErrorKind::ConnectionReset).nothing_was_sent());
+    // Of a transport of the program the kind does not say when it came: only of
+    // a connection that this library did not open is it known.
+    for kind in [
+        std::io::ErrorKind::NotFound,
+        std::io::ErrorKind::ConnectionRefused,
+        std::io::ErrorKind::TimedOut,
+        std::io::ErrorKind::ConnectionReset,
+    ] {
+        assert!(!io(kind).nothing_was_sent(), "{kind:?}");
+    }
 }
 
 #[test]

@@ -44,9 +44,9 @@ and a release gathers those files here, under its version and its date
   compared them.
 - Breaking: the reason of a `secretData` whose Secret is there and has not its key, or has it empty, is `InvalidSecret`. It was
   `SecretNotFound`, which is now only of a Secret that is not there.
-- Breaking: a name whose objects the KMS may not give all is not used, and the reason is `Incomplete`: a KMS that gives
-  the same objects again when it is asked for the next ones, and does not say how many there are (*Located Items*). Another
-  object may have the same name.
+- Breaking: a name whose objects the KMS may not give all is not used, and the reason is `Incomplete`: a KMS
+  that gives the same ones again when it is asked for the next, and does not say how many there are (*Located
+  Items*). Another object may have the same name.
 - Breaking: `deletionPolicy: Destroy` does not let the resource go while its object is in the KMS and has lost its name: the
   reason is `Renamed`. Destroy the object in the KMS, give it its name back, or set `Retain`.
 - The message of a KMS that refuses a request says the operation, its *Result Reason* and what may fix it, and
@@ -60,6 +60,11 @@ and a release gathers those files here, under its version and its date
   reason is `KmipInvalidResponse`.
 - A message of a status, of an event or of the log has at most 1024 characters of what a KMS says, and is one line
   of the log. An identifier that a KMS gives has 1024 characters at most: a longer one is refused.
+
+### Fixed
+
+- Over KMIP 3.0, a `KmipObject` that goes with `deletionPolicy: Destroy` asks for its object as a text and as a
+  *Reference* before it takes it for gone: a status written by 1.5.1 does not say which one it is.
 
 ## [1.5.1] - 2026-12-28
 

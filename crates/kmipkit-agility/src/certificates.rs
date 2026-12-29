@@ -845,17 +845,18 @@ pub(crate) async fn renewed(
         (None, Some(of)) => made_before(client, &old, of).await?,
         (None, None) => None,
     };
+    // Also if there is one already: it may have been Compromised since.
+    let public = match &of {
+        Some(Of::Object(public)) => Some(public),
+        Some(Of::Key(_)) => None,
+        None => old.entry.public_key.as_ref(),
+    };
+    if let Some(public) = public {
+        not_compromised(client, id, public).await?;
+    }
     let new = match made {
         Some(new) => new,
         None => {
-            let public = match &of {
-                Some(Of::Object(public)) => Some(public),
-                Some(Of::Key(_)) => None,
-                None => old.entry.public_key.as_ref(),
-            };
-            if let Some(public) = public {
-                not_compromised(client, id, public).await?;
-            }
             issue(
                 client,
                 &old,
@@ -1355,8 +1356,15 @@ async fn settle(
         return Err((NotAsReplaced, why));
     }
     let waits = options.offset.unwrap_or(0);
+    let asked = options.attributes.iter().find_map(|own| match own {
+        Attribute::ActivationDate(date) => Some(*date),
+        _ => None,
+    });
+    let asked = asked.filter(|date| *date > today());
+    // When it is to be Active.
+    let starts = asked.unwrap_or_else(|| today() + i64::from(waits));
     let begins = new.entry.not_before;
-    if let Some(begin) = begins.filter(|it| *it > today() + i64::from(waits) + CLOCKS_APART) {
+    if let Some(begin) = begins.filter(|it| *it > starts.saturating_add(CLOCKS_APART)) {
         let why = format!(
             "the new certificate {id} is not valid until {begin} (seconds since 1970): call it again then"
         );
@@ -1370,7 +1378,7 @@ async fn settle(
             ),
         });
     }
-    let stays = waits > 0 || old.entry.state == Some(State::PreActive);
+    let stays = waits > 0 || asked.is_some() || old.entry.state == Some(State::PreActive);
     // The first of the two dates that end it.
     let stops = date(&new.attributes, Tag::DeactivationDate);
     let ends = new.entry.not_after.into_iter().chain(stops).min();
@@ -1381,9 +1389,15 @@ async fn settle(
             let why = format!("the new certificate {id} ended at {end} {whose}");
             return Err((Dates, why));
         }
+        if let Some(begin) = begins.filter(|begin| end <= *begin) {
+            let why = format!(
+                "the new certificate {id} ends at {end} {whose}, and it is not valid until {begin}"
+            );
+            return Err((Dates, why));
+        }
         // One that is left to wait is of use from then on.
         let active = date(&new.attributes, Tag::ActivationDate);
-        let active = active.unwrap_or_else(|| today() + i64::from(waits));
+        let active = active.unwrap_or(starts);
         if stays && end <= active {
             let why = format!(
                 "the new certificate {id} ends at {end} {whose}, and it is not Active until {active}"
@@ -1515,10 +1529,6 @@ async fn settle(
         let mut its = names_of(client, id).await.map_err(unknown)?;
         let mut others = names_of(client, old_id).await.map_err(unknown)?;
         let old_has = others.contains(&name);
-        // A server may have given it to one and not taken it from the other.
-        if its.contains(&name) && !old_has {
-            continue;
-        }
         others.retain(|other| *other != name);
         let waiting = format!("{name}{RENEWING_SUFFIX}");
         // Before it is taken from the old one: a call that goes on from there

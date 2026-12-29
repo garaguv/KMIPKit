@@ -24,7 +24,7 @@ use super::{
 };
 use crate::args::{Args, Command, Flag, Run, command, flag, many};
 use crate::connection::{Settings, guard_in};
-use crate::{Done, FINDINGS, Failure, OK, findings, items, one_line, write_out};
+use crate::{Done, FINDINGS, Failure, OK, findings, items, one_line, say_bytes};
 
 const OUT: Flag = flag(
     "out",
@@ -631,7 +631,7 @@ fn secret_result(
 ) -> Result<Done, Failure> {
     let (out, show) = (args.value("out"), args.on("show"));
     if show && !args.on("json") && matches!(raw, Raw::AsItIs) {
-        write_out(data).map_err(|error| Failure::Other(error.to_string(), None))?;
+        say_bytes(data)?;
         return Ok(Done::ok(Value::Null, ""));
     }
     json["file"] = json!(out);

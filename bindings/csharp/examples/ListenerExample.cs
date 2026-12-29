@@ -76,7 +76,7 @@ internal static class ListenerExample
             .WithCertificateFile(Required("KMIP_CERT"))
             .WithKeyFile(Required("KMIP_KEY"))
             .WithCaFile(Required("KMIP_CA"))
-            .WithServerNames(Common.Variable("KMIP_SERVER_NAME") is { } name ? [name] : []));
+            .WithServerNames(Environment.GetEnvironmentVariable("KMIP_SERVER_NAME") is { } name ? [name] : []));
         // The port is the one asked for, or the one the system chose for port 0.
         Console.WriteLine($"listening on {address} (port {listener.Port})");
         // Ctrl-C: closing the listener ends the accepting, here and in any other thread.

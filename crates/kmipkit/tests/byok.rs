@@ -204,7 +204,7 @@ fn a_wrapping_key_that_is_not_of_the_cloud_is_refused_before_anything_is_sent() 
         let error = byok::wrap(&mut client, "any", cloud, key).unwrap_err();
         assert_eq!(error.kind(), ErrorKind::Configuration, "{error}");
         assert!(error.to_string().contains(says), "{error}");
-        assert!(error.nothing_was_sent());
+        assert!(!error.nothing_was_sent());
     }
     assert_eq!(shared.0.lock().unwrap().received.len(), 0);
 }
