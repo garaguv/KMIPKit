@@ -217,6 +217,7 @@ Every command takes the options of the connection, `--policy`, `--trusted`, `--t
 | Encrypt files here, of any size | `encrypt`, `decrypt`, `rewrap`, `rewrap-all`, `inspect` | [Files](cli/envelope.md) |
 | Have the server encrypt, sign or give random bytes | `crypto encrypt`, `decrypt`, `sign`, `verify`, `mac`, `mac-verify`, `hash`, `random`, `seed`, `encapsulate`, `decapsulate`, `reencrypt` | [Cryptography of the server](cli/crypto.md) |
 | Sign tokens, and find a row by an encrypted value | `jwt sign`, `jwks`, `blind-index create-key`, `fingerprint` | [Tokens and fingerprints](cli/tokens.md) |
+| Make the key of a tape, and find it by what the tape says | `tape attributes`, `create-key`, `find` | [The keys of tapes](cli/tape.md) |
 | Move everything to another server | `transfer` | [Moving](cli/transfer.md) |
 | Know what there is, what the policies say of it, and have the keys follow them | `inventory`, `policy validate`, `sign`, `verify`, `fetch`, `check`, `inventory`, `rotate`, `migrate`, `sign-dual`, `verify-dual` | [Policies](cli/policy.md) |
 | Serve the policies to other programs | `policy server`, and `validate`, `deprecate`, `restore`, `status`, `check` after it | [The central server](cli/central.md) |
@@ -336,6 +337,7 @@ The shape of each is in the page of its command. These are of all:
 | `certificate expiring`, `certificate renew` | A certificate that ends soon; a new one with a problem |
 | `certificate validate` | A chain that the server does not say is valid |
 | `key check` | You may not use the key so |
+| `tape find` | No key for the tape, or more than one |
 | `object backup`, `object restore` | An attribute that is not in the file, or was left out |
 | `async poll`, `async cancel` | No result yet; a request that was not cancelled in time |
 | `probe` | A setting that a person has to decide |

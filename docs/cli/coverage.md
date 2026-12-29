@@ -254,7 +254,7 @@ that is not in these pages, is an error.
 | Signing JWT and JWS, and the public keys as a JWK Set | `kmipkit jwt sign`, `kmipkit jwt jwks` |
 | Wrapping a key for AWS, Azure or Google (BYOK) | `kmipkit key byok` |
 | Those (envelope, tokens, keys of the platform, BYOK) and *retire* with the identifier the server gave, a *Reference* of KMIP 3.0 too | Every command: an identifier of the server is a text |
-| The attributes of the key of a tape, as the *Tape Library Client* profile asks (from 1.6.0 on) | To come: `kmipkit tape attributes` |
+| The attributes of the key of a tape, as the *Tape Library Client* profile asks (from 1.6.0 on) | `kmipkit tape attributes`, `kmipkit tape create-key`, `kmipkit tape find` |
 | Moving keys from a server to another | `kmipkit transfer` |
 | Retiring an object: *Revoke*, *Deactivate* and *Destroy*, as its version wants | `kmipkit key retire` |
 | A key of the KMS that signs as a private key of the platform: RSA and EC | Not for a command line: it is an object of a program. The [PKCS#11 module](../pkcs11.md) gives it to the programs of others |
