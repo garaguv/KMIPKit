@@ -2167,7 +2167,7 @@ msgstr "Chaque classe qui détient quelque chose de la bibliothèque (`Policy`, 
 
 #: docs/csharp/agility.md
 msgid "What C cannot be given is refused before anything is called: a text with a zero byte (C would cut it short there) is a `KmipException` of kind `InvalidArgument`, as in the core; a negative duration or cap, an `ArgumentOutOfRangeException` (a duration under a millisecond is one); a `ServerConnection` without `CertificateFile` and `KeyFile`, an `InvalidOperationException`. A verdict, or a kind of key request, of a later library that this package does not know is a refusal (`AgilityStatus.Internal` for the key request), never a request sent as written."
-msgstr "Ce qui ne peut pas être donné à C est refusé avant tout appel : un texte avec un octet zéro (C le couperait là) est une `KmipException` du type `InvalidArgument`, comme dans le paquet principal ; une durée ou un plafond négatifs, une `ArgumentOutOfRangeException` (une durée de moins d'une milliseconde en est une) ; une `ServerConnection` sans `CertificateFile` ni `KeyFile`, une `InvalidOperationException`. Un verdict, ou un type de requête de clé, d'une bibliothèque ultérieure que ce paquet ne connaît pas est un refus (`AgilityStatus.Internal` pour la requête de clé), jamais une requête envoyée telle qu'elle est écrite."
+msgstr "Ce qui ne peut pas être donné à C est refusé avant tout appel : un texte avec un octet zéro (C le couperait là) est une `KmipException` du type `InvalidArgument`, comme dans le paquet principal ; une durée ou un plafond négatifs, une `ArgumentOutOfRangeException` (une durée de moins d'une milliseconde en est une) ; une `ServerConnection` à laquelle manque `CertificateFile` ou `KeyFile`, une `InvalidOperationException`. Un verdict, ou un type de requête de clé, d'une bibliothèque ultérieure que ce paquet ne connaît pas est un refus (`AgilityStatus.Internal` pour la requête de clé), jamais une requête envoyée telle qu'elle est écrite."
 
 #: docs/csharp/agility.md
 msgid "The program asks for a key by the name of its recipe, and names no algorithm: the policy says what it is. A request the policy forbids is refused before it leaves, with the core's `ErrorKind.Refused` and a message that names the rule and says why ([`PolicyExample.cs`](1)):"
@@ -2595,7 +2595,7 @@ msgstr "**Un garde-fou d'un magasin garde le magasin en marche**, pour continuer
 
 #: docs/cpp/agility.md
 msgid "What C cannot be given is refused before anything is called, with `InvalidArgument`: a text with a zero byte (C would cut it short there), a negative duration, a `Connection` without `certificate_file` and `key_file`. A verdict, or a kind of key request, of a later library that this package does not know is a refusal, never a request sent as written. A `Mode`, a `PolicyTag` or a kind of a later library is its number; a word of one, the `Other` or `Unknown` of its type."
-msgstr "Ce qui ne peut pas être donné à C est refusé avant tout appel, avec `InvalidArgument` : un texte avec un octet zéro (C le couperait là), une durée négative, une `Connection` sans `certificate_file` ni `key_file`. Un verdict, ou un type de requête de clé, d'une bibliothèque ultérieure que ce paquet ne connaît pas est un refus, jamais une requête envoyée telle qu'elle est écrite. Un `Mode`, un `PolicyTag` ou un type d'une bibliothèque ultérieure est son nombre ; un mot d'une telle bibliothèque, le `Other` ou le `Unknown` de son type."
+msgstr "Ce qui ne peut pas être donné à C est refusé avant tout appel, avec `InvalidArgument` : un texte avec un octet zéro (C le couperait là), une durée négative, une `Connection` à laquelle manque `certificate_file` ou `key_file`. Un verdict, ou un type de requête de clé, d'une bibliothèque ultérieure que ce paquet ne connaît pas est un refus, jamais une requête envoyée telle qu'elle est écrite. Un `Mode`, un `PolicyTag` ou un type d'une bibliothèque ultérieure est son nombre ; un mot d'une telle bibliothèque, le `Other` ou le `Unknown` de son type."
 
 #: docs/cpp/agility.md
 msgid "The program asks for a key by the name of its recipe, and names no algorithm: the policy says what it is. A request the policy forbids is refused before it leaves, with the core's `RefusedError`, whose message has the rule and the reason ([`policy.cpp`](1)):"
@@ -3407,7 +3407,7 @@ msgstr "Chaque valeur qui détient quelque chose de la bibliothèque (`Policy`, 
 
 #: docs/go/agility.md
 msgid "What C cannot be given is an `*Error` of `StatusInvalidArgument`, before anything is called: a text with a zero byte (C would cut it short there), a nil argument, a negative cap, duration or wait, a `Connection` without `CertificateFile` and `KeyFile`. A verdict, or a kind of key request, of a later library that this package does not know is a refusal, never a request sent as written."
-msgstr "Ce qui ne peut pas être donné à C est une `*Error` de `StatusInvalidArgument`, avant tout appel : un texte avec un octet zéro (C le couperait là), un argument nil, un plafond, une durée ou une attente négatifs, une `Connection` sans `CertificateFile` ni `KeyFile`. Un verdict, ou un type de requête de clé, d'une bibliothèque ultérieure que ce paquet ne connaît pas est un refus, jamais une requête envoyée telle qu'elle est écrite."
+msgstr "Ce qui ne peut pas être donné à C est une `*Error` de `StatusInvalidArgument`, avant tout appel : un texte avec un octet zéro (C le couperait là), un argument nil, un plafond, une durée ou une attente négatifs, une `Connection` à laquelle manque `CertificateFile` ou `KeyFile`. Un verdict, ou un type de requête de clé, d'une bibliothèque ultérieure que ce paquet ne connaît pas est un refus, jamais une requête envoyée telle qu'elle est écrite."
 
 #: docs/go/agility.md
 msgid "The program asks for a key by the name of its recipe, and names no algorithm: the policy says what it is. A request the policy forbids is refused before it leaves, with the core's `kmipkit.StatusRefused` ([`examples/policy`](1)):"
@@ -4595,7 +4595,7 @@ msgstr "Oui ; non ; ou inconnu. Seule une clé *Active* avec un nom arrive à 
 
 #: docs/agility.md
 msgid "The rules are the same engine that judges a request: the key is put as the *Create*, or the *Create Key Pair*, that would make it. What the server did not say is never taken for right: the answer is then \"unknown\". That is so for what KMIP says every key has (*Extractable*, *Sensitive*, the usage mask) and for the curve of an elliptic curve key. So is a rule on a field only a request has (*Protection Storage Masks*), since a key does not show whether it was there. Some things to know when reading it:"
-msgstr "Les règles sont le même moteur que celui qui juge une requête : la clé est présentée comme le *Create*, ou le *Create Key Pair*, qui la créerait. Ce que le serveur n'a pas dit n'est jamais pris pour correct : la réponse est alors « inconnu ». Il en est ainsi pour ce que KMIP dit que chaque clé a (*Extractable*, *Sensitive*, le masque d'utilisation) et pour la courbe d'une clé sur courbe elliptique. Et aussi pour une règle sur un champ que seule une requête a (*Protection Storage Masks*), puisqu'une clé ne montre pas s'il était là. Quelques choses à savoir pour le lire :"
+msgstr "Les règles sont le même moteur que celui qui juge une requête : la clé est présentée comme le *Create*, ou le *Create Key Pair*, qui la créerait. Ce que le serveur n'a pas dit n'est jamais pris pour correct : la réponse est alors « inconnu ». Il en est ainsi pour ce que KMIP dit que chaque clé a (*Extractable*, *Sensitive*, le masque d'utilisation) et pour la courbe d'une clé sur courbe elliptique. Et aussi pour une règle sur un champ que seule une requête a (*Protection Storage Masks*), puisqu'une clé ne montre pas s'il était là. À savoir pour le lire :"
 
 #: docs/agility.md
 msgid "The `fill` rules are run too: a rule that requires a field another one fills in does not refuse the key, although the key does not have it."
@@ -5599,7 +5599,7 @@ msgstr "Une règle cherche son champ **n'importe où dans la charge utile de la 
 
 #: docs/agility/policy-format.md
 msgid "**The algorithm of the key that wraps another is not that of the key.** A *Register* or an *Import* of a wrapped key may say, in its *Key Wrapping Data*, the *Cryptographic Algorithm* of the key that wraps it. A rule with `operations` or `object_types` judges the key itself and does not look at that one, and neither does any rule's `when`, nor a `fill`. A rule with neither is about all that the request says, and does look at it: to refuse what is wrapped with 3DES, deny 3DES in a rule without `operations`. Up to 1.1.0 of the crate, the C library and the Go module, and up to 1.2.0 of the other packages, every rule looked at it. The rest of the *Key Wrapping Data* (its *Block Cipher Mode*, its *Padding Method*) is looked at by every rule, as any field."
-msgstr "**L'algorithme de la clé qui en enveloppe une autre n'est pas celui de la clé.** Un *Register* ou un *Import* d'une clé enveloppée peut dire, dans ses *Key Wrapping Data*, le *Cryptographic Algorithm* de la clé qui l'enveloppe. Une règle avec `operations` ou `object_types` juge la clé elle-même et ne regarde pas celui-là ; le `when` d'aucune règle ne le regarde non plus, ni un `fill`. Une règle sans l'un ni l'autre porte sur tout ce que dit la requête, et le regarde : pour refuser ce qui est enveloppé avec 3DES, refusez 3DES dans une règle sans `operations`. Jusqu'à la 1.1.0 du crate, de la bibliothèque C et du module Go, et jusqu'à la 1.2.0 des autres paquets, toutes les règles le regardaient. Le reste des *Key Wrapping Data* (leur *Block Cipher Mode*, leur *Padding Method*) est regardé par toutes les règles, comme n'importe quel champ."
+msgstr "**L'algorithme de la clé qui en enveloppe une autre n'est pas celui de la clé.** Un *Register* ou un *Import* d'une clé enveloppée peut dire, dans ses *Key Wrapping Data*, le *Cryptographic Algorithm* de la clé qui l'enveloppe. Une règle avec `operations` ou `object_types` juge la clé elle-même et ne regarde pas celui-là ; le `when` d'aucune règle ne le regarde non plus, ni un `fill`. Une règle sans l'un ni l'autre porte sur tout ce que dit la requête, et le regarde : pour refuser ce qui est enveloppé avec 3DES, refusez 3DES dans une règle sans `operations`. Jusqu'à la 1.1.0 de la crate, de la bibliothèque C et du module Go, et jusqu'à la 1.2.0 des autres paquets, toutes les règles le regardaient. Le reste des *Key Wrapping Data* (leur *Block Cipher Mode*, leur *Padding Method*) est regardé par toutes les règles, comme n'importe quel champ."
 
 #: docs/agility/policy-format.md
 msgid "A value that may be a secret (a *Password*, any bytes) is compared all the same, and what a rule says of it has `(hidden)` in its place."
@@ -7443,7 +7443,7 @@ msgstr "Le rafraîchissement périodique du magasin reste actif, s'il a été de
 
 #: docs/agility/central-server.md
 msgid "The program `kmipkit-agility-server`, from the crate `kmipkit-agility`:"
-msgstr "Le programme `kmipkit-agility-server`, du crate `kmipkit-agility` :"
+msgstr "Le programme `kmipkit-agility-server`, de la crate `kmipkit-agility` :"
 
 #: docs/agility/central-server.md
 msgid "(From 1.0.0 on. From a clone of the repository: `cargo install --locked --path crates/kmipkit-agility`.)"
@@ -7715,7 +7715,7 @@ msgstr "**Qui reçoit quoi est dans `clients.yaml`**, dans le même dossier ([so
 
 #: docs/agility/central-server.md
 msgid "**A file removed** takes nothing away: while the assignments name it, its last version stays published, and assignments may still name it. To take a policy away from the programs, deprecate it (`deprecate`, which writes a new version with `deprecated: true`), or take it out of their lines. Nothing is deleted: `restore` brings it back."
-msgstr "**Un fichier supprimé** ne retire rien : tant que les attributions la nomment, sa dernière version reste publiée, et des attributions peuvent encore la nommer. Pour retirer une politique aux programmes, rendez-la obsolète (`deprecate`, qui écrit une nouvelle version avec `deprecated: true`), ou retirez-la de leurs lignes. Rien n'est supprimé : `restore` la ramène."
+msgstr "**Un fichier supprimé** ne retire rien : tant que les attributions nomment sa politique, la dernière version de celle-ci reste publiée, et des attributions peuvent encore la nommer. Pour retirer une politique aux programmes, rendez-la obsolète (`deprecate`, qui écrit une nouvelle version avec `deprecated: true`), ou retirez-la de leurs lignes. Rien n'est supprimé : `restore` la ramène."
 
 #: docs/agility/central-server.md
 msgid "**The serial never goes down**: a version whose `serial` is below that of the version published last (with `--trusted`, also the same) is not published: an old file put back by mistake. The server remembers the last across restarts, from its journal."
@@ -7795,7 +7795,7 @@ msgstr "**Un magasin fermé**, ou abandonné sans qu'aucun de ses garde-fous soi
 
 #: docs/agility/central-server.md
 msgid "**Whoever controls the server, or its folder, controls the cryptography of every program that listens to it.** Give each program a [floor](1) of what must never be allowed, and sign the policies ([signed policies](2)) with a key the server does not hold: then a server taken can only send what was signed, and no older version than the one in force."
-msgstr "**Qui contrôle le serveur, ou son dossier, contrôle la cryptographie de tous les programmes qui l'écoutent.** Donnez à chaque programme un [plancher](1) de ce qui ne doit jamais être permis, et signez les politiques ([politiques signées](2)) avec une clé que le serveur ne détient pas : un serveur pris ne peut alors envoyer que ce qui a été signé, et aucune version plus ancienne que celle en vigueur."
+msgstr "**Qui contrôle le serveur, ou son dossier, contrôle la cryptographie de tous les programmes qui l'écoutent.** Donnez à chaque programme un [plancher](1) de ce qui ne doit jamais être permis, et signez les politiques ([politiques signées](2)) avec une clé que le serveur ne détient pas : un serveur dont on a pris le contrôle ne peut alors envoyer que ce qui a été signé, et aucune version plus ancienne que celle en vigueur."
 
 #: docs/agility/central-server.md
 msgid "**Mutual TLS**: the server accepts only programs whose certificate is signed by an authority of `--ca`, and the programs only a server their client trusts. From 1.5.1 on, every connection makes a whole handshake: the server gives no TLS ticket and keeps no session, so the certificate, its dates and its authority are looked at each time. In the other languages this is in the native library, which has to be `kmipkit_agility_c` 1.5.1 or newer. In Rust, a listener that accepts anyone (`insecure_accept_anyone`) keeps the server from starting."
@@ -7935,7 +7935,7 @@ msgstr "La crypto-agilité pour [KMIPKit](1) : une politique gardée hors du pr
 
 #: crates/kmipkit-agility/README.md
 msgid "The same code is the crate's documentation, where it is compiled."
-msgstr "Le même code est la documentation du crate, où il est compilé."
+msgstr "Le même code est la documentation de la crate, où il est compilé."
 
 #: crates/kmipkit-agility/README.md
 msgid "The policy can be kept up to date by a store instead, from a folder or a KMIP server, refreshed in the background, and optionally only if signed (by any key OpenSSL verifies with):"
