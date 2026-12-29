@@ -5013,7 +5013,7 @@ msgstr ""
 
 #: docs/go/post-quantum.md
 msgid "[`examples/post_quantum`](1) does all this, up to a message that one side encrypts and the other decrypts. How to run it, and its variables, are in the [README of the examples](2)."
-msgstr ""
+msgstr "[`examples/post_quantum`](1) fait tout cela, jusqu'à un message qu'un côté chiffre et que l'autre déchiffre. Comment l'exécuter, et ses variables, sont dans le [README des exemples](2)."
 
 #: docs/go/jwt.md
 msgid "Signing JSON Web Tokens in Go"
@@ -5145,7 +5145,7 @@ msgstr ""
 
 #: docs/go/transfer.md
 msgid "`Transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`Transfer` prend un client de chaque serveur, un nom pour la source que vous choisissez et gardez, le fichier du journal et les options, et donne un rapport :"
 
 #: docs/go/transfer.md
 msgid "All the client can see. An error with `Only`"
