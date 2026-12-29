@@ -2779,11 +2779,11 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase in `KeyPassphrase` ([connecting](1)). Nothing is asked on the terminal."
-msgstr ""
+msgstr "PEM 키가 암호화되어 있습니다. `KeyPassphrase`에 패스프레이즈를 지정하세요([연결](1)). 터미널에서는 아무것도 묻지 않습니다."
 
 #: docs/go/troubleshooting.md
 msgid "`KeyPassphrase` is not the key's, or the key file is not the one meant."
-msgstr ""
+msgstr "`KeyPassphrase`가 그 키의 것이 아니거나, 키 파일이 의도한 것이 아닙니다."
 
 #: docs/go/troubleshooting.md
 msgid "A key from `crypto/tls`, an HSM or a cloud KMS (a `crypto.Signer`)"
@@ -2795,7 +2795,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `StatusConfiguration`: nothing was sent."
-msgstr ""
+msgstr "호스트는 이름이나 주소만입니다. 포트가 들어 있거나 대괄호로 묶은 IPv6 주소이면 무언가를 조회하기 전에 `StatusConfiguration`으로 거부합니다. 아무것도 보내지 않았습니다."
 
 #: docs/go/troubleshooting.md
 msgid "Give the port apart (`Options.Port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
