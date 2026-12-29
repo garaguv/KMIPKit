@@ -19,6 +19,7 @@ mod run;
 mod send;
 mod server;
 mod stored;
+mod tape;
 mod tokens;
 mod transfer;
 mod vendor;
@@ -48,6 +49,7 @@ const GROUPS: &[&[Command]] = &[
     envelope::COMMANDS,
     crypto::COMMANDS,
     tokens::COMMANDS,
+    tape::COMMANDS,
     transfer::COMMANDS,
     policy::COMMANDS,
     central::COMMANDS,

@@ -998,6 +998,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [Files sealed with envelope encryption](../cli/envelope.md)
   - [Cryptography done by the server](../cli/crypto.md)
   - [Tokens and fingerprints](../cli/tokens.md)
+  - [The keys of tapes, from the command line](../cli/tape.md)
   - [The objects of a server moved to another](../cli/transfer.md)
   - [The keys of the server and the policies](../cli/policy.md)
   - [The central server of policies, from the command line](../cli/central.md)

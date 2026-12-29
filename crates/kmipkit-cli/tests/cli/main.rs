@@ -28,6 +28,7 @@ mod profile;
 mod send;
 mod server;
 mod stored;
+mod tape;
 mod tokens;
 mod vendor;
 
