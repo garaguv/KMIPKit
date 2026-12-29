@@ -3059,7 +3059,7 @@ msgstr "Что он печатает с сервером, который отв�
 
 #: docs/rust/diagnostics.md
 msgid "One call can ask for it alone (`client.get(&id).keep_unread_answer(4096)`), a batch too, and a call can turn it off over the connection with 0. The answer is an `UnreadAnswer`: at most the limit given, and never more than `UnreadAnswer::MAX`, 1 MiB. A longer answer is kept truncated: `is_truncated()` says so, `length()` is the whole answer's, and `text()` ends with `[truncated: 4096 of 10000 bytes kept]`. `bytes()` is what arrived; `text()` is it for a person, TTLV in hexadecimal, as a `Secret<String>`. It is never in the error's `Display` or `Debug`, which give its sizes only, and it is erased from memory with the error. Why it is off by default, and what it does not cover, is in [diagnostics.md](1)."
-msgstr ""
+msgstr "Запросить это только для себя может один вызов (`client.get(&id).keep_unread_answer(4096)`), как и батч, а выключить поверх настройки соединения вызов может значением 0. Ответ — это `UnreadAnswer`: не больше заданного предела и никогда не больше `UnreadAnswer::MAX`, 1 MiB. Более длинный сохраняется обрезанным: об этом говорит `is_truncated()`, `length()` — длина всего ответа, а `text()` заканчивается на `[truncated: 4096 of 10000 bytes kept]`. `bytes()` — это то, что пришло; `text()` — то же для человека, TTLV в шестнадцатеричном виде, как `Secret<String>`. В `Display` и `Debug` ошибки его никогда нет, они дают только размеры, и из памяти он стирается вместе с ошибкой. Почему по умолчанию это выключено и чего не охватывает, сказано в [diagnostics.md](1)."
 
 #: docs/rust/diagnostics.md
 msgid "Which OpenSSL"
@@ -3067,7 +3067,7 @@ msgstr "Какая OpenSSL"
 
 #: docs/rust/diagnostics.md
 msgid "`kmipkit::openssl_version()` (from 1.1.0 on) is the OpenSSL the program runs with, as OpenSSL names itself (`\"OpenSSL 3.5.5 27 Jan 2026\"`): the system's, or the one built in when the program turns on OpenSSL's feature `vendored` ([platforms](1)). Whether an advisory of OpenSSL concerns the program is a question of this version."
-msgstr ""
+msgstr "`kmipkit::openssl_version()` (начиная с 1.1.0) — это OpenSSL, с которой работает программа, как она называет себя сама (`\"OpenSSL 3.5.5 27 Jan 2026\"`): системная или встроенная, если программа включает feature `vendored` крейта OpenSSL ([платформы](1)). Касается ли программы какое-либо advisory OpenSSL, определяется этой версией."
 
 #: docs/rust/telemetry.md
 msgid "Metrics and traces in Rust"
