@@ -3867,7 +3867,7 @@ msgstr ""
 
 #: docs/csharp/request-hook.md
 msgid "The call throws a `KmipLibraryException` of the kind `ErrorKind.Refused`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "呼び出しは、メッセージに `reason` を含む、種類 `ErrorKind.Refused` の `KmipLibraryException` をスローします。何も送信されません。"
 
 #: docs/csharp/request-hook.md
 msgid "An exception thrown in the hook, or a null it returns, refuses the request too, with what went wrong as its reason: a request the rule could not judge is not sent."
@@ -3875,15 +3875,15 @@ msgstr ""
 
 #: docs/csharp/request-hook.md
 msgid "The call throws `ErrorKind.Refused` (a `KmipLibraryException`, `NothingWasSent` true), and nothing is sent:"
-msgstr ""
+msgstr "呼び出しは `ErrorKind.Refused` をスローし（`KmipLibraryException` で、`NothingWasSent` は true）、何も送信されません。"
 
 #: docs/csharp/request-hook.md
 msgid "An `Item` cannot change. A hook that adds fields builds the message to send, keeping the parts it does not change, and returns it with `Verdict.Fill`. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "`Item` は変えられません。フィールドを加えるフックは、変えない部分を保って、送信するメッセージを組み立て、`Verdict.Fill` で返します。これは、プログラムが指定していない限り、すべての *Create* の鍵をグループに入れます（KMIP 3.0 にない *Object Group*: [それを持つリクエストは失敗します](1)）。"
 
 #: docs/csharp/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call throw `ErrorKind.Refused` ([the rules](1))."
-msgstr ""
+msgstr "プログラムが書いたものを変える、または取り除くメッセージでは、呼び出しは `ErrorKind.Refused` をスローします（[規則](1)）。"
 
 #: docs/csharp/request-hook.md
 msgid "On a client that exists, `client.SetRequestHook(hook)` sets another from its next request, and `client.SetRequestHook(null)` stops asking. A client lent by a pool gets the pool's back when it is disposed."
@@ -3923,7 +3923,7 @@ msgstr ""
 
 #: docs/csharp/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, fail with a `KmipException` of kind `ErrorKind.Integrity`, with one message that does not say which. Data sealed with a KMS key the envelope does not accept fails with `ErrorKind.Configuration` before anything is sent."
-msgstr ""
+msgstr "変更されたデータ、またはシールしたときのものと違うコンテキストか KMS の鍵では、種類 `ErrorKind.Integrity` の `KmipException` で失敗します。メッセージは 1 つで、どれかは示しません。エンベロープが受け入れない KMS の鍵でシールしたデータでは、何かを送信する前に `ErrorKind.Configuration` で失敗します。"
 
 #: docs/csharp/envelope.md
 msgid "An envelope is used by many threads at once, each with its own client: `pool.Get()` gives them ([threads and pools](1))."
@@ -3935,15 +3935,15 @@ msgstr ""
 
 #: docs/csharp/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `TimeSpan`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "`TimeSpan` の間、最大 `messages` 個（最大 2^32）のメッセージに 1 つのデータ鍵を使います。どちらかをゼロにすると無効になります。1 ミリ秒未満は 1 ミリ秒とみなします。"
 
 #: docs/csharp/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for a `TimeSpan`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "開いたデータ鍵を、最大 `entries` 個、それぞれ `TimeSpan` の間保持します。どちらかをゼロにすると無効になります。1 ミリ秒未満は 1 ミリ秒とみなします。"
 
 #: docs/csharp/envelope.md
 msgid "A negative number or time is an `ArgumentOutOfRangeException`. The numbers of the table are constants: `Envelope.DefaultSegmentSize`, `MinSegmentSize` and `MaxSegmentSize` (the default size of a segment and its two ends), `DefaultReuseBytes`, `MaxReuseMessages` and `MaxReuseBytes`. `envelope.Key` is the identifier of the KMS key it seals with, an `Id`. All are from 1.4.0 on."
-msgstr ""
+msgstr "負の数または時間は `ArgumentOutOfRangeException` です。表の数値は定数です: `Envelope.DefaultSegmentSize`、`MinSegmentSize`、`MaxSegmentSize`（セグメントのデフォルトのサイズと、その両端）、`DefaultReuseBytes`、`MaxReuseMessages`、`MaxReuseBytes`。`envelope.Key` は、シールに使う KMS の鍵の識別子 `Id` です。すべて 1.4.0 以降です。"
 
 #: docs/csharp/envelope.md
 msgid "`SealStream` and `OpenStream` read a `Stream` to its end and write another, a segment at a time; neither is closed. What a stream throws, the call throws."
@@ -3951,7 +3951,7 @@ msgstr ""
 
 #: docs/csharp/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `OpenStream` throws, discard everything it wrote."
-msgstr ""
+msgstr "**ストリームを開くと、終わりを検証する前にデータが書き出されます。** それぞれのセグメントは書き出す前に認証されますが、途中で切れたデータは、最後になって初めて分かります。`OpenStream` が例外をスローした場合は、書き出したものをすべて破棄してください。"
 
 #: docs/csharp/envelope.md
 msgid "`RewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `Failed` with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
@@ -4007,7 +4007,7 @@ msgstr ""
 
 #: docs/csharp/field-encryption.md
 msgid "The example is [`FieldEncryption`](1)."
-msgstr ""
+msgstr "サンプルは [`FieldEncryption`](1) です。"
 
 #: docs/csharp/field-encryption.md
 msgid "Add a property that **returns the encrypted one and holds nothing**, and mark it with `IsFingerprintedWithKmip`. EF Core writes the fingerprint whenever the value changes, and a query compares it with the value itself:"
@@ -4135,7 +4135,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "The client certificate and its key in one PKCS#12 archive, instead of `Cert` and `Key`, and its password. From 1.5.0 on."
-msgstr ""
+msgstr "`Cert` と `Key` の代わりの、1 つの PKCS#12 アーカイブに入ったクライアント証明書と鍵、およびそのパスワード。1.5.0 以降。"
 
 #: docs/csharp/aspnetcore.md
 msgid "A [profile file](1) to load first; `Profile` then names it."
@@ -4143,7 +4143,7 @@ msgstr "最初に読み込む[プロファイルのファイル](1)。その後�
 
 #: docs/csharp/aspnetcore.md
 msgid "How long each read and each write may take, and the whole TLS handshake; connecting too, unless `KmipKit:ConnectTimeout` is set: `00:00:10`. It is not the limit of a whole request: that is `KmipKit:ExchangeTimeout`."
-msgstr ""
+msgstr "それぞれの読み取りと書き込み、および TLS ハンドシェイク全体にかけてよい時間。`KmipKit:ConnectTimeout` を設定していなければ、接続にも適用されます: `00:00:10`。リクエスト全体の制限ではありません。それは `KmipKit:ExchangeTimeout` です。"
 
 #: docs/csharp/aspnetcore.md
 msgid "How long opening the TCP connection may take, for each address of the host."
@@ -4151,7 +4151,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "The longest a thread waits for a connection when all are in use; then the call fails with the kind `PoolTimeout`. From 1.5.0 on."
-msgstr ""
+msgstr "すべてが使用中のときに、スレッドが接続を待つ最長の時間。その後、呼び出しは種類 `PoolTimeout` で失敗します。1.5.0 以降。"
 
 #: docs/csharp/aspnetcore.md
 msgid "`true`: metrics and activities of every call and of the pool, named `kmipkit` ([metrics and traces](1)): the trace of the options is `Telemetry.Record`, and the pool is observed as `kmipkit`. A `Client` delegate that sets its own trace replaces it. From 1.2.0 on."
@@ -4187,7 +4187,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "A wrong setting of TLS fails the start, by its name: a file of `KmipKit:Ca` or `KmipKit:CrlFile` that cannot be read or has something else, or a name in a list that OpenSSL does not have. One of the certificate or the key fails the first connection, which is at the start with `KmipKit:ConnectAtStart`. From 1.5.0 on."
-msgstr ""
+msgstr "TLS の設定が誤っていると、その名前を示して起動が失敗します: 読み取れないか、別のものが入っている `KmipKit:Ca` または `KmipKit:CrlFile` のファイル、OpenSSL にないリストの中の名前。証明書または鍵の誤りでは、最初の接続が失敗します。`KmipKit:ConnectAtStart` を使えば、それは起動時です。1.5.0 以降。"
 
 #: docs/csharp/aspnetcore.md
 msgid "From 1.3.0 on. `KmipKit:Secrets` lists the settings whose value is in the KMS, by the name of the object or by its Unique Identifier:"
@@ -4287,7 +4287,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "No object has that name, it was destroyed, or the certificate of `KmipKit:Cert` may not see it."
-msgstr ""
+msgstr "その名前のオブジェクトがないか、破棄されたか、`KmipKit:Cert` の証明書では見えません。"
 
 #: docs/csharp/aspnetcore.md
 msgid "The KMS does not answer, and the secrets are not `optional`."
@@ -4315,7 +4315,7 @@ msgstr ""
 
 #: docs/csharp/aspnetcore.md
 msgid "The server is slow or does not answer; the pool may also be busy (`PoolSize`)."
-msgstr ""
+msgstr "サーバーが遅いか、応答しません。プールが使用中の可能性もあります（`PoolSize`）。"
 
 #: docs/csharp/aspnetcore.md
 msgid "No C library: a package before 1.1.0, or `KMIPKIT_LIBRARY` pointing nowhere ([install](1))."
@@ -5161,7 +5161,7 @@ msgstr "`Byok.Wrap` は、KMS にある鍵の識別子と、クラウドから�
 
 #: docs/csharp/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs one argument more, `kekId`, the `kid` of the key exchange key, with its version: `Byok.Wrap(client, key, Cloud.Azure, wrappingKey, kekId)`"
-msgstr ""
+msgstr "`az keyvault key import --byok-file` 用の、鍵移送の blob。引数がもう 1 つ必要です。バージョンを含む鍵交換鍵の `kid` である `kekId` です: `Byok.Wrap(client, key, Cloud.Azure, wrappingKey, kekId)`"
 
 #: docs/csharp/tape.md
 msgid "The keys of tapes, in C#"
@@ -5189,7 +5189,7 @@ msgstr ""
 
 #: docs/csharp/transfer.md
 msgid "`TransferReport` has `Objects`, `Notes`, `Complete`, `Stopped`, `Source` (the name) and `DryRun`, and as text `Text`, `Json` and `Csv`, the table of identifiers. Of each `TransferredObject` (null is what there is not):"
-msgstr ""
+msgstr "`TransferReport` には `Objects`、`Notes`、`Complete`、`Stopped`、`Source`（名前）、`DryRun` と、テキストとして `Text`、`Json`、識別子の表である `Csv` があります。それぞれの `TransferredObject` には次のものがあります（ないものは null です）。"
 
 #: docs/csharp/transfer.md
 msgid "A `TransferOutcome`: `Moved`, `AlreadyThere`, `WouldMove`, `Differs` or `NotMoved`"
@@ -5197,15 +5197,15 @@ msgstr "`TransferOutcome`: `Moved`、`AlreadyThere`、`WouldMove`、`Differs`、
 
 #: docs/csharp/transfer.md
 msgid "A `TransferWay`: `Import` or `Register`"
-msgstr ""
+msgstr "`TransferWay`: `Import` または `Register`"
 
 #: docs/csharp/transfer.md
 msgid "A `TransferMaterial`: `Wrapped`, `AsStored`, `Public` or `Clear`"
-msgstr ""
+msgstr "`TransferMaterial`: `Wrapped`、`AsStored`、`Public`、`Clear`"
 
 #: docs/csharp/transfer.md
 msgid "What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `Compared` say that it is the same key"
-msgstr ""
+msgstr "両方のサーバーが同じことを示したものと、比較できなかったもの。同じ鍵であることを示すのは、`Compared` の `Digest` と `Use` だけです"
 
 #: docs/csharp/transfer.md
 msgid "Neither client serves another thread meanwhile. It can take long, and has no asynchronous version: use `Task.Run`. [The example](1) rehearses and moves a key:"
@@ -5289,7 +5289,7 @@ msgstr ""
 
 #: docs/csharp/safety.md
 msgid "`Dispose()` of"
-msgstr ""
+msgstr "`Dispose()` の対象"
 
 #: docs/csharp/safety.md
 msgid "Sends TLS `close_notify`, closes socket, frees handle, unregisters the trace callback and the request hook."

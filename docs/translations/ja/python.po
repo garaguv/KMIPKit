@@ -5015,7 +5015,7 @@ msgstr ""
 
 #: docs/python/transfer.md
 msgid "What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `compared` say that it is the same key"
-msgstr ""
+msgstr "両方のサーバーが同じことを示したものと、比較できなかったもの。同じ鍵であることを示すのは、`compared` の `Digest` と `Use` だけです"
 
 #: docs/python/transfer.md
 msgid "Neither client serves another thread meanwhile, and Python does not see Ctrl-C until the end: a process that is killed goes on where it was when it is run again. [The example](1) rehearses and moves a key:"
@@ -5191,7 +5191,7 @@ msgstr ""
 
 #: docs/python/field-encryption.md
 msgid "`Integrity` when a row is read"
-msgstr ""
+msgstr "行を読み取るときの `Integrity`"
 
 #: docs/python/field-encryption.md
 msgid "The value was changed, or belongs to another column. Or it was never sealed: the message then says `this is not sealed data`."
@@ -5199,7 +5199,7 @@ msgstr ""
 
 #: docs/python/field-encryption.md
 msgid "`binascii.Error` when a row is read"
-msgstr ""
+msgstr "行を読み取るときの `binascii.Error`"
 
 #: docs/python/field-encryption.md
 msgid "The text column holds something that is not base64, such as most values in clear. One that happens to be base64 is an `Integrity`."
@@ -5215,7 +5215,7 @@ msgstr ""
 
 #: docs/python/field-encryption.md
 msgid "`ValueError` when a row is written"
-msgstr ""
+msgstr "行を書き込むときの `ValueError`"
 
 #: docs/python/field-encryption.md
 msgid "The value is not text (or not bytes, for `EncryptedBytes`), or has half a surrogate pair, which is not valid Unicode. The error names the column, never the value."

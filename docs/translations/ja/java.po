@@ -4031,7 +4031,7 @@ msgstr "これらの最初の読み取りで、ハンドシェイクの時間（
 
 #: docs/java/server-requests.md
 msgid "`listener.close()`, from any thread, stops a loop that accepts: an `accept()` that waits is interrupted within a few milliseconds (the library looks every 10 ms), whatever the accept timeout, and throws a `KmipException` of kind `LISTENER_CLOSED`; so does every `accept()` after it. `close()` waits for that `accept()` to return, then releases the port, and `listener.isClosed()` is true from then on. The connections already accepted are not touched: `connection.close()`, from another thread, ends its `serve`, which throws a `KmipException` of the kind `CONNECTION` at once (or when the handler's function it is in returns), and waits for that. A handler's function may call it for its own connection: it returns at once, and `serve` throws when that function has returned. `closedHere()` of the exception is true in both cases: the program closed the connection, it was not lost."
-msgstr ""
+msgstr "どのスレッドからでも、`listener.close()` は受け入れているループを止めます。受け入れのタイムアウトにかかわらず、待っている `accept()` は数ミリ秒以内に中断され（ライブラリは 10 ms ごとに確認します）、種類 `LISTENER_CLOSED` の `KmipException` をスローします。以後のすべての `accept()` も同じです。`close()` は、その `accept()` が戻るのを待ち、その後にポートを解放します。以後、`listener.isClosed()` は true です。すでに受け入れた接続には影響しません。別のスレッドからの `connection.close()` は、その `serve` を終わらせ、それを待ちます。接続の処理は、すぐに（または、実行中のハンドラーの関数が戻ったときに）種類 `CONNECTION` の `KmipException` をスローします。ハンドラーの関数が、自身の接続について呼び出してもかまいません。その場合はすぐに戻り、`serve` は、その関数が戻ったときに例外をスローします。どちらの場合も、例外の `closedHere()` は true です。接続は失われたのではなく、プログラムが閉じました。"
 
 #: docs/java/server-requests.md
 msgid "A handshake under way when the listener is closed is finished first; it has `ListenerOptions.handshakeTimeout` (the `timeout` unless it is set) for the whole handshake. `Thread.interrupt()` does not interrupt `accept()` or `serve`, which wait in native code: `close()` is the way. `ListenerOptions.timeout` bounds how long `serve` waits for a server's next request (30 seconds unless said otherwise): past it, `serve` throws a `KmipException` of the kind `TIMEOUT`. `ListenerOptions.messageTimeout` (120 seconds, or the `timeout` if that is longer; none if that is off) bounds a whole message, however its bytes are spread."
@@ -4607,43 +4607,43 @@ msgstr "RSA の鍵は、1.4.0 以降、[OAEP だけ](1)で復号もします。J
 
 #: docs/java/platform-keys.md
 msgid "The names are `RSA/ECB/OAEPWithSHA-256AndMGF1Padding`, those with `SHA-1`, `SHA-384` and `SHA-512`, and `RSA/ECB/OAEPPadding`, which is SHA-1. **Without parameters the mask has SHA-1**, whatever the name says, as in the JDK; most other libraries use one hash for both, so give the parameters."
-msgstr ""
+msgstr "名前は `RSA/ECB/OAEPWithSHA-256AndMGF1Padding`、`SHA-1`、`SHA-384`、`SHA-512` のもの、そして SHA-1 である `RSA/ECB/OAEPPadding` です。JDK と同じように、名前が何であっても、**パラメーターを指定しなければマスクは SHA-1 です**。ほかのほとんどのライブラリは両方に 1 つのハッシュを使うので、パラメーターを指定してください。"
 
 #: docs/java/platform-keys.md
 msgid "`Cipher.UNWRAP_MODE` gives a `SecretKey`, and no other kind of key."
-msgstr ""
+msgstr "`Cipher.UNWRAP_MODE` が返すのは `SecretKey` で、ほかの種類の鍵は返しません。"
 
 #: docs/java/platform-keys.md
 msgid "**The JDK of Oracle loads a `Cipher` only from a provider that they have signed**, and that of KMIPKit is not. There, call `key.decrypt`. OpenJDK (Temurin, Corretto, the packages of the distributions...) has no such limit."
-msgstr ""
+msgstr "**Oracle の JDK は、Oracle が署名したプロバイダーからだけ `Cipher` を読み込みます**。KMIPKit のものは署名されていません。その場合は `key.decrypt` を呼び出してください。OpenJDK（Temurin、Corretto、ディストリビューションのパッケージなど）に、この制限はありません。"
 
 #: docs/java/platform-keys.md
 msgid "`keyManager` is what `SSLContext` takes, for a server or for a client with a certificate. Give it the certificate of the key, and those of its authorities up to the root; if the first is not of this key, or there is none, it throws an `IllegalArgumentException`:"
-msgstr ""
+msgstr "`keyManager` は、サーバー、または証明書を持つクライアントのために `SSLContext` が受け取るものです。鍵の証明書と、ルートまでの認証局の証明書を渡してください。最初のものがこの鍵のものでないか、1 つもなければ、`IllegalArgumentException` をスローします。"
 
 #: docs/java/platform-keys.md
 msgid "The `KmipProvider` must be registered: TLS asks the JCA for the signature. That context is what Tomcat, Jetty, Netty (with the provider `JDK` and not `OPENSSL`) and `HttpClient` take."
-msgstr ""
+msgstr "`KmipProvider` を登録しておかなければなりません。TLS は JCA に署名を求めるためです。Tomcat、Jetty、Netty（`OPENSSL` ではなく `JDK` プロバイダーを使う場合）、`HttpClient` が受け取るのは、そのコンテキストです。"
 
 #: docs/java/platform-keys.md
 msgid "**A `KeyStore` file cannot have it**: there is nothing to write in it. A program that only takes a `KeyStore` in its configuration can use the provider of PKCS#11 of the JDK, `SunPKCS11`, with the PKCS#11 module of KMIPKit."
-msgstr ""
+msgstr "**`KeyStore` のファイルには入れられません**。書き込むものがないためです。設定で `KeyStore` だけを受け取るプログラムは、JDK の PKCS#11 のプロバイダー `SunPKCS11` を、KMIPKit の PKCS#11 モジュールとともに使えます。"
 
 #: docs/java/platform-keys.md
 msgid "Java has no public class to make them. [Bouncy Castle](1) does, and takes the key as any other: `new JcaContentSignerBuilder(\"SHA256withECDSA\").build(key.privateKey())`. [The example](2) makes a certificate with it and serves TLS."
-msgstr ""
+msgstr "Java には、それらを作る公開クラスがありません。[Bouncy Castle](1) にはあり、ほかの鍵と同じようにこの鍵を受け取ります: `new JcaContentSignerBuilder(\"SHA256withECDSA\").build(key.privateKey())`。[サンプル](2)は、それを使って証明書を作り、TLS で応答します。"
 
 #: docs/java/platform-keys.md
 msgid "A `SignatureException` whose cause is the `KmipException`, which says the [kind](1); if the pool is closed, its cause is an `IllegalStateException`. In TLS, the `SSLException` of the handshake has it among its causes."
-msgstr ""
+msgstr "`SignatureException` で、その原因が、[種類](1)を示す `KmipException` です。プールが閉じている場合、原因は `IllegalStateException` です。TLS では、ハンドシェイクの `SSLException` の原因の中にあります。"
 
 #: docs/java/platform-keys.md
 msgid "A `Cipher` throws a `BadPaddingException` with the same causes, also when it is not the padding what failed, or an `InvalidKeyException` when it unwraps. `KmipKey.decrypt` throws the `KmipException` itself. Parameters that are not of OAEP with those hashes are an `InvalidAlgorithmParameterException`."
-msgstr ""
+msgstr "`Cipher` は、失敗したのがパディングではない場合も含めて、同じ原因を持つ `BadPaddingException` を、アンラップでは `InvalidKeyException` をスローします。`KmipKey.decrypt` は `KmipException` 自体をスローします。それらのハッシュを使う OAEP のものではないパラメーターは `InvalidAlgorithmParameterException` です。"
 
 #: docs/java/byok.md
 msgid "Taking a key of the KMS to a cloud, in Java"
-msgstr ""
+msgstr "Java での、KMS の鍵のクラウドへの持ち込み"
 
 #: docs/java/byok.md
 msgid "`Byok.wrap` takes the identifier of the key in the KMS and the public key the cloud gave (PEM or DER), and gives the bytes of the file the cloud imports:"
@@ -4651,103 +4651,103 @@ msgstr "`Byok.wrap` は、KMS にある鍵の識別子と、クラウドから�
 
 #: docs/java/byok.md
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs one argument more, `kekId`, the `kid` of the key exchange key, with its version: `Byok.wrap(client, key, Cloud.AZURE, wrappingKey, kekId)`"
-msgstr ""
+msgstr "`az keyvault key import --byok-file` 用の、鍵移送の blob。引数がもう 1 つ必要です。バージョンを含む鍵交換鍵の `kid` である `kekId` です: `Byok.wrap(client, key, Cloud.AZURE, wrappingKey, kekId)`"
 
 #: docs/java/byok.md
 msgid "The `kid` is missing for Azure, or given for another. Nothing was sent"
-msgstr ""
+msgstr "Azure で `kid` が指定されていないか、ほかのクラウドで指定されています。何も送信されていません"
 
 #: docs/java/byok.md
 msgid "`Client` is of one call at a time; from a program with a [pool](1), take one of it. [The example](2) makes a key in the KMS and writes the file for AWS: `WRAPPING_KEY` names the file with the public key."
-msgstr ""
+msgstr "`Client` は、一度に 1 つの呼び出しのためのものです。[プール](1)を持つプログラムからは、1 つ取り出してください。[サンプル](2)は、KMS に鍵を作り、AWS 用のファイルを書きます。`WRAPPING_KEY` が、公開鍵のファイルを指定します。"
 
 #: docs/java/tape.md
 msgid "The keys of tapes, in Java"
-msgstr ""
+msgstr "Java でのテープの鍵"
 
 #: docs/java/tape.md
 msgid "`Tape` has three functions. They ask nothing of the KMS: two of them give a list of attributes, to which the program adds the rest of the request:"
-msgstr ""
+msgstr "`Tape` には 3 つの関数があります。どれも KMS には問い合わせません。そのうち 2 つは属性のリストを返し、プログラムがリクエストの残りをそれに追加します。鍵を作るには、次のようにします。"
 
 #: docs/java/tape.md
 msgid "A null argument is a `NullPointerException`: give an empty array for a KAD that the tape does not have. [The example](1) makes the key of a tape and finds it."
-msgstr ""
+msgstr "null の引数は `NullPointerException` です。テープにない KAD には、空の配列を渡してください。[サンプル](1)は、テープの鍵を作り、見つけます。"
 
 #: docs/java/transfer.md
 msgid "Moving the keys of a server to another, in Java"
-msgstr ""
+msgstr "Java での、サーバーから別のサーバーへの鍵の移送"
 
 #: docs/java/transfer.md
 msgid "`Transfer.run` takes a client of each server, a name for the source that you choose and keep (1 to 64 letters, digits, `-`, `_` or `.`), the file of the journal and the options (null for the defaults), and gives a report:"
-msgstr ""
+msgstr "`Transfer.run` は、それぞれのサーバーのクライアント、自分で選んで変えずに使う移送元の名前（1 から 64 文字の英字、数字、`-`、`_`、`.`）、ジャーナルのファイル、オプション（null ではデフォルト）を受け取り、レポートを返します。"
 
 #: docs/java/transfer.md
 msgid "`TransferReport` has `objects()`, `notes()`, `complete()`, `stopped()`, `source()` (the name) and `dryRun()`, and as text `text()`, `json()` and `csv()`, the table of identifiers. Of each `TransferredObject` (null is what there is not):"
-msgstr ""
+msgstr "`TransferReport` には `objects()`、`notes()`、`complete()`、`stopped()`、`source()`（名前）、`dryRun()` と、テキストとして `text()`、`json()`、識別子の表である `csv()` があります。それぞれの `TransferredObject` には次のものがあります（ないものは null です）。"
 
 #: docs/java/transfer.md
 msgid "A `TransferWay`: `IMPORT` or `REGISTER`"
-msgstr ""
+msgstr "`TransferWay`: `IMPORT` または `REGISTER`"
 
 #: docs/java/transfer.md
 msgid "A `TransferMaterial`: `WRAPPED`, `AS_STORED`, `PUBLIC` or `CLEAR`"
-msgstr ""
+msgstr "`TransferMaterial`: `WRAPPED`、`AS_STORED`、`PUBLIC`、`CLEAR`"
 
 #: docs/java/transfer.md
 msgid "What both servers say the same of, and what could not be compared. Only `Digest` and `Use` in `compared()` say that it is the same key"
-msgstr ""
+msgstr "両方のサーバーが同じことを示したものと、比較できなかったもの。同じ鍵であることを示すのは、`compared()` の `Digest` と `Use` だけです"
 
 #: docs/java/transfer.md
 msgid "Neither client serves another thread meanwhile. It can take long: call it in a thread of its own. [The example](1) rehearses and moves a key; it needs the wrapping key of each server, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`, and the second server in `KMIP_TARGET_HOST` ([the variables](2))."
-msgstr ""
+msgstr "その間、どちらのクライアントも別のスレッドには使えません。長くかかることがあるので、専用のスレッドで呼び出してください。[サンプル](1)は、リハーサルを行い、鍵を移します。それぞれのサーバーのラッピング鍵 `KMIP_WRAPPING_KEY` と `KMIP_TARGET_WRAPPING_KEY`、2 つ目のサーバー `KMIP_TARGET_HOST` が必要です（[変数](2)）。"
 
 #: docs/java/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in Java."
-msgstr ""
+msgstr "リクエストフックが何か、何を見るか、その規則は、すべての言語で同じで、[request-hook.md](1) に 1 度だけ説明しています。このページは、Java での書き方と渡し方です。"
 
 #: docs/java/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1) ([in Java](2)): it reads the file and gives the client its hook, `guard.hook()`, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**部品であって、ポリシーを書く場所ではありません。** 一部のアルゴリズムだけを許可する、またはすべての鍵をどう作るかを定めるには、[`kmipkit-agility`](1)（[Java では](2)）のためのポリシーのファイルを書いてください。それがファイルを読み取り、コードを書かなくても、クライアントにフック `guard.hook()` を渡します。フックを自分で書くのは、ポリシーの対象にならないもの、つまりプログラム独自の規則や、送信するもののログのためです。"
 
 #: docs/java/request-hook.md
 msgid "A request hook is a `RequestHook`: a function that is given the request message as an `Item`, without the credentials of its header, and returns a `Verdict`:"
-msgstr ""
+msgstr "リクエストフックは `RequestHook` です。ヘッダーの認証情報を除いたリクエストメッセージを `Item` として受け取り、`Verdict` を返す関数です。"
 
 #: docs/java/request-hook.md
 msgid "The call throws a `KmipLibraryException` of the kind `ErrorKind.REFUSED`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "呼び出しは、メッセージに `reason` を含む、種類 `ErrorKind.REFUSED` の `KmipLibraryException` をスローします。何も送信されません。"
 
 #: docs/java/request-hook.md
 msgid "An exception thrown in the hook, or a null it returns, refuses the request too, with what went wrong as its reason: a request the rule could not judge is not sent. `Verdict` is a sealed interface (`Verdict.Send`, `Verdict.Refuse`, `Verdict.Fill`), so a `switch` over one needs no `default`."
-msgstr ""
+msgstr "フックの中でスローされた例外、または返された null も、問題を理由としてリクエストを拒否します。規則が判定できなかったリクエストは送信されません。`Verdict` は sealed インターフェイスなので（`Verdict.Send`、`Verdict.Refuse`、`Verdict.Fill`）、その `switch` に `default` は必要ありません。"
 
 #: docs/java/request-hook.md
 msgid "The call throws `ErrorKind.REFUSED` (a `KmipLibraryException`, `nothingWasSent()` true), and nothing is sent:"
-msgstr ""
+msgstr "呼び出しは `ErrorKind.REFUSED` をスローし（`KmipLibraryException` で、`nothingWasSent()` は true）、何も送信されません。"
 
 #: docs/java/request-hook.md
 msgid "An `Item` cannot change. A hook that adds fields builds the message to send, keeping the parts it does not change, and returns it with `Verdict.fill`. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "`Item` は変えられません。フィールドを加えるフックは、変えない部分を保って、送信するメッセージを組み立て、`Verdict.fill` で返します。これは、プログラムが指定していない限り、すべての *Create* の鍵をグループに入れます（KMIP 3.0 にない *Object Group*: [それを持つリクエストは失敗します](1)）。"
 
 #: docs/java/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call throw `ErrorKind.REFUSED` ([the rules](1))."
-msgstr ""
+msgstr "プログラムが書いたものを変える、または取り除くメッセージでは、呼び出しは `ErrorKind.REFUSED` をスローします（[規則](1)）。"
 
 #: docs/java/request-hook.md
 msgid "On a client that exists, `client.setRequestHook(hook)` sets another from its next request, and `client.setRequestHook(null)` stops asking. A client lent by a pool gets the pool's back when it is closed. `pool.setRequestHook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPool.over`, without options, gets a hook."
-msgstr ""
+msgstr "すでにあるクライアントでは、`client.setRequestHook(hook)` が次のリクエストから別のものを設定し、`client.setRequestHook(null)` が問い合わせをやめます。プールが貸し出したクライアントは、閉じるとプールのものに戻ります。`AsyncPool` では、`pool.setRequestHook(hook)` が、リクエストの実行中でも同じことを行います（[プールの変更](1)）。オプションなしで `AsyncPool.over` で作ったものは、これでフックを受け取ります。"
 
 #: docs/java/request-hook.md
 msgid "The rules in Java"
-msgstr ""
+msgstr "Java での規則"
 
 #: docs/java/request-hook.md
 msgid "**With an `AsyncPool` it runs on the library's thread** (in `validateRequest` and `previewRequest`, on the one that calls them, perhaps at the same time): it must not block, nor wait for a future of the pool."
-msgstr ""
+msgstr "**`AsyncPool` では、ライブラリのスレッドで実行されます**（`validateRequest` と `previewRequest` では、それを呼び出すスレッドで、同時のこともあります）。ブロックしてはならず、プールの future を待ってもなりません。"
 
 #: docs/java/envelope.md
 msgid "Part of the [Java guide](1). From 1.1.0 on. Data is sealed in the program with a key of its own, used once, and the KMS encrypts only that key with one of its keys. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](2); the bytes, in [the format](3). This page is the Java of it."
-msgstr ""
+msgstr "[Java のガイド](1)の一部です。1.1.0 以降。データは、1 回だけ使う専用の鍵でプログラムの中でシールし、KMS は、自身の鍵の 1 つで、その鍵だけを暗号化します。何であるか、いつ使い、いつ使わないか、それぞれの設定の代償は [envelope.md](2) に、バイト列は[形式](3)にあります。このページは、その Java での使い方です。"
 
 #: docs/java/envelope.md
 msgid "It is synchronous only. The example is [`EnvelopeExample.java`](1)."
@@ -4755,27 +4755,27 @@ msgstr "同期だけです。サンプルは [`EnvelopeExample.java`](1) です�
 
 #: docs/java/envelope.md
 msgid "`new Envelope(key)` makes an envelope for the KMS key (its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*). `seal` seals bytes with one *Encrypt* of the client, bound to a *context*: bytes of yours, not stored, that must be the same to open; null is none, as an empty array. `open` opens them with one *Decrypt*; the array it returns is yours to erase. `close` frees the envelope and the data keys it kept."
-msgstr ""
+msgstr "`new Envelope(key)` は、KMS の鍵（その *Unique Identifier*: *Encrypt* と *Decrypt* を行える、*Active* の AES の鍵）のためのエンベロープを作ります。`seal` は、クライアントの 1 つの *Encrypt* で、*コンテキスト* に結び付けてバイト列をシールします。コンテキストは自分のバイト列で、保存されず、開くときに同じでなければなりません。null は、空の配列と同じく、なしを意味します。`open` は 1 つの *Decrypt* で開きます。返された配列は、自分で消去する必要があります。`close` は、エンベロープと、保持していたデータ鍵を解放します。"
 
 #: docs/java/envelope.md
 msgid "Data that was changed, or a context or a KMS key that is not the one it was sealed with, fail with a `KmipException` of kind `ErrorKind.INTEGRITY`, with one message that does not say which. Data sealed with a KMS key the envelope does not accept fails with `ErrorKind.CONFIGURATION` before anything is sent."
-msgstr ""
+msgstr "変更されたデータ、またはシールしたときのものと違うコンテキストか KMS の鍵では、種類 `ErrorKind.INTEGRITY` の `KmipException` で失敗します。メッセージは 1 つで、どれかは示しません。エンベロープが受け入れない KMS の鍵でシールしたデータでは、何かを送信する前に `ErrorKind.CONFIGURATION` で失敗します。"
 
 #: docs/java/envelope.md
 msgid "It is of one column, serves many threads at once, and asks the KMS only when it is opened. `fingerprint` takes a text or a `byte[]`, and gives null for null."
-msgstr ""
+msgstr "1 つの列のもので、同時に多数のスレッドで使え、KMS に問い合わせるのは開くときだけです。`fingerprint` はテキストまたは `byte[]` を受け取り、null には null を返します。"
 
 #: docs/java/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `Duration`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "`Duration` の間、最大 `messages` 個（最大 2^32）のメッセージに 1 つのデータ鍵を使います。どちらかをゼロにすると無効になります。1 ミリ秒未満は 1 ミリ秒とみなします。"
 
 #: docs/java/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for a `Duration`. Zero for either turns it off; less than a millisecond counts as one."
-msgstr ""
+msgstr "開いたデータ鍵を、最大 `entries` 個、それぞれ `Duration` の間保持します。どちらかをゼロにすると無効になります。1 ミリ秒未満は 1 ミリ秒とみなします。"
 
 #: docs/java/envelope.md
 msgid "A negative number or time is an `IllegalArgumentException`. The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`. `envelope.key()` is the identifier of the KMS key it seals with, an `Id`. All are from 1.4.0 on."
-msgstr ""
+msgstr "負の数または時間は `IllegalArgumentException` です。表の数値は定数です: `Envelope.SEGMENT_SIZE`、`MIN_SEGMENT_SIZE`、`MAX_SEGMENT_SIZE`（セグメントのデフォルトのサイズと、その両端）、`REUSE_BYTES`、`MAX_REUSE_MESSAGES`、`MAX_REUSE_BYTES`。`envelope.key()` は、シールに使う KMS の鍵の識別子 `Id` です。すべて 1.4.0 以降です。"
 
 #: docs/java/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `envelope.clearDataKeys()` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike a setting, it does not wait for the calls running. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
@@ -4783,15 +4783,15 @@ msgstr "**データ鍵を再利用またはキャッシュしている間は、�
 
 #: docs/java/envelope.md
 msgid "`sealStream` and `openStream` read an `InputStream` to its end and write an `OutputStream`, a segment at a time; neither is closed. What a stream throws, the call throws, unchecked exceptions too (from 1.1.1 on). A stream can use neither the client of the call nor `close` and the settings of the envelope: `IllegalStateException` (up to 1.3.0, those two of the envelope waited for the call for ever). So it is in a trace or a request hook of that client."
-msgstr ""
+msgstr "`sealStream` と `openStream` は、`InputStream` を終わりまで読み取り、`OutputStream` に、セグメントごとに書き出します。どちらも閉じません。ストリームがスローしたものは、非検査例外も含めて（1.1.1 以降）、呼び出しがスローします。ストリームは、呼び出しのクライアントも、エンベロープの `close` と設定も使えません。`IllegalStateException` になります（1.3.0 までは、エンベロープのその 2 つは呼び出しを無制限に待ちました）。そのクライアントのトレースとリクエストフックでも同じです。"
 
 #: docs/java/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `openStream` throws, discard everything it wrote."
-msgstr ""
+msgstr "**ストリームを開くと、終わりを検証する前にデータが書き出されます。** それぞれのセグメントは書き出す前に認証されますが、途中で切れたデータは、最後になって初めて分かります。`openStream` が例外をスローした場合は、書き出したものをすべて破棄してください。"
 
 #: docs/java/envelope.md
 msgid "`sealFile` and `openFile` take two paths. The target is written to a new file beside it and renamed only at the end; when opening, that file can be read only by its owner (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1)). A file that cannot be read or written is a `KmipException` of kind `ErrorKind.CONFIGURATION`, not an `IOException`."
-msgstr ""
+msgstr "`sealFile` と `openFile` は 2 つのパスを受け取ります。出力先の内容は、まず隣の新しいファイルに書き込まれ、最後に初めて出力先の名前に変更されます。開くときは、そのファイルを読めるのは所有者だけです（Unix の場合）。失敗すると、そのファイルは削除され、出力先は元のままです。Unix では、その後に起こる失敗が 1 つあります。名前の変更をディスクに書き込めない場合です。そのエラーは、出力先が置き換えられたことを伝えます（[詳細](1)）。読み書きできないファイルは、`IOException` ではなく、種類 `ErrorKind.CONFIGURATION` の `KmipException` になります。"
 
 #: docs/java/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
@@ -4799,103 +4799,103 @@ msgstr "`rewrap` は、同じシールしたデータを別の KMS の鍵のも�
 
 #: docs/java/envelope.md
 msgid "`rewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `failed` map with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "`rewrapFiles`（1.2.0 以降）は、シールした多数のファイルを、その場で、エンベロープ自身の鍵に移します。すでにその鍵の下にあるファイルはそのままにします。ほかは、エンベロープが受け入れる鍵の下になければなりません。毎回、それぞれのファイルのヘッダーを読み取るので、止まった後にもう一度実行すると、続きから進みます。失敗したファイルは、例外とともにレポートのマップ `failed` にあり、ほかのファイルは移されます。ファイルが何を保つかと、古い鍵を破棄する前に何を確認するべきか: [envelope.md](1)。"
 
 #: docs/java/envelope.md
 msgid "`Envelope.info` reads the header of bytes or of a file without the KMS: a `SealedInfo` with the KMS key it names, `segmentSize`, `headerSize`, `sealedSize` and `plaintextSize`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`Envelope.info` は、KMS なしで、バイト列またはファイルのヘッダーを読み取ります: ヘッダーが示す KMS の鍵、`segmentSize`、`headerSize`、`sealedSize`、`plaintextSize` を持つ `SealedInfo`。データを開くまで、そのどれも認証されていません。"
 
 #: docs/java/field-encryption.md
 msgid "Encrypted columns with JPA"
-msgstr ""
+msgstr "JPA での暗号化列"
 
 #: docs/java/field-encryption.md
 msgid "From 1.2.0 on. A column that JPA seals on write and opens on read, with the envelope of the application. What is stored, what cannot be done with a sealed column and how the context works are on the [page for every language](1): read it first."
-msgstr ""
+msgstr "1.2.0 以降。アプリケーションのエンベロープを使って、JPA が書き込むときにシールし、読み取るときに開く列です。何が保存され、シールした列では何ができず、コンテキストがどう働くかは、[すべての言語に共通のページ](1)にあります。先にそれを読んでください。"
 
 #: docs/java/field-encryption.md
 msgid "The converters are in the package `io.github.kmipkit.spring.jpa` of the [Spring Boot starter](1). They are standard JPA (3.0 or later), tested with Hibernate 7, alone and with the entity manager factory that Spring Boot 4.2 makes."
-msgstr ""
+msgstr "コンバーターは、[Spring Boot スターター](1)のパッケージ `io.github.kmipkit.spring.jpa` にあります。標準の JPA（3.0 以降）で、Hibernate 7 単独と、Spring Boot 4.2 が作るエンティティマネージャーファクトリーでテストしています。"
 
 #: docs/java/field-encryption.md
 msgid "Extend `EncryptedStringConverter` (a text column, in base64) or `EncryptedBytesConverter` (a binary column) once per column, with the context of the column, and name it in `@Convert`:"
-msgstr ""
+msgstr "列ごとに 1 回、列のコンテキストを指定して `EncryptedStringConverter`（base64 のテキストの列）または `EncryptedBytesConverter`（バイナリの列）を継承し、`@Convert` で指定します。"
 
 #: docs/java/field-encryption.md
 msgid "Set `kmipkit.envelope.key`, and that is all: the starter gives the converters its `Envelope` and `Pool` before any entity manager factory is made."
-msgstr ""
+msgstr "`kmipkit.envelope.key` を設定すれば、それだけです。スターターが、エンティティマネージャーファクトリーが作られる前に、`Envelope` と `Pool` をコンバーターに渡します。"
 
 #: docs/java/field-encryption.md
 msgid "**With several `Envelope` beans** (one for each KMS key), mark the one of the encrypted columns `@Primary`. Without it the application starts, and the converters refuse to seal and to open: `no envelope for the encrypted columns`."
-msgstr ""
+msgstr "**`Envelope` Bean が複数ある場合**（KMS の鍵ごとに 1 つ）は、暗号化列のものに `@Primary` を付けてください。なければ、アプリケーションは起動しますが、コンバーターはシールと開封を拒否します: `no envelope for the encrypted columns`。"
 
 #: docs/java/field-encryption.md
 msgid "With Hibernate, put `@Immutable` (`org.hibernate.annotations`) on the converter of a `byte[]`, and replace the array instead of changing it in place. Without it Hibernate copies the array through the converter, which seals and opens it again: more calls to the KMS for the same result."
-msgstr ""
+msgstr "Hibernate では、`byte[]` のコンバーターに `@Immutable`（`org.hibernate.annotations`）を付け、配列は、その場で変えるのではなく置き換えてください。なければ、Hibernate はコンバーターを通して配列をコピーし、そのたびにシールして開くので、同じ結果のために KMS の呼び出しが増えます。"
 
 #: docs/java/field-encryption.md
 msgid "The example is [`FieldEncryptionExample.java`](1)."
-msgstr ""
+msgstr "サンプルは [`FieldEncryptionExample.java`](1) です。"
 
 #: docs/java/field-encryption.md
 msgid "Make the key of the fingerprints, once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and put it in the settings in base64: `kmipkit.envelope.index-keys`."
-msgstr ""
+msgstr "`BlindIndex.newKey(envelope, client)` または[コマンドライン](1)で、フィンガープリントの鍵を 1 回だけ作り、base64 で設定 `kmipkit.envelope.index-keys` に入れます。"
 
 #: docs/java/field-encryption.md
 msgid "Add the column to the entity, and compute it in a callback of JPA, which runs before each insert and each update of an entity that changed."
-msgstr ""
+msgstr "エンティティに列を追加し、変わったエンティティの挿入と更新のたびに、その前に実行される JPA のコールバックで計算します。"
 
 #: docs/java/field-encryption.md
 msgid "Compare it in the queries."
-msgstr ""
+msgstr "クエリでそれと比較します。"
 
 #: docs/java/field-encryption.md
 msgid "`KmipFieldEncryption.index` gives the [`BlindIndex`](1) of a column. It asks the KMS the first time for each, and never again. Without Spring, give the keys to `KmipFieldEncryption.use(envelope, pool, indexKeys)`."
-msgstr ""
+msgstr "`KmipFieldEncryption.index` は、列の [`BlindIndex`](1) を返します。それぞれについて、最初に 1 回だけ KMS に問い合わせ、その後は決して問い合わせません。Spring なしでは、`KmipFieldEncryption.use(envelope, pool, indexKeys)` に鍵を渡してください。"
 
 #: docs/java/field-encryption.md
 msgid "**The callbacks do not run** for an `UPDATE` in JPQL, a native query or a `StatelessSession`: those set both columns."
-msgstr ""
+msgstr "JPQL の `UPDATE`、ネイティブクエリ、`StatelessSession` では、**コールバックは実行されません**。それらでは、両方の列を設定してください。"
 
 #: docs/java/field-encryption.md
 msgid "[The steps](1) are the same for both. While the key is being changed, `index-keys` has two: the old one first. The entity has both columns, the second with `KmipFieldEncryption.index(\"customers.iban\", 1)`. The walk, with plain JDBC:"
-msgstr ""
+msgstr "[手順](1)は、どちらでも同じです。鍵を変えている間、`index-keys` には、古いものを先に、2 つの鍵があります。エンティティには両方の列があり、2 つ目は `KmipFieldEncryption.index(\"customers.iban\", 1)` を使います。普通の JDBC での、行の処理:"
 
 #: docs/java/field-encryption.md
 msgid "At the end, `index-keys` has only the new key, and the entity only the second column, with `KmipFieldEncryption.index(\"customers.iban\")`."
-msgstr ""
+msgstr "最後に、`index-keys` には新しい鍵だけが、エンティティには `KmipFieldEncryption.index(\"customers.iban\")` を使う 2 つ目の列だけが残ります。"
 
 #: docs/java/field-encryption.md
 msgid "Make the `Envelope` bean yourself, and the starter uses it ([what each setting costs](1)):"
-msgstr ""
+msgstr "`Envelope` Bean を自分で作ると、スターターはそれを使います（[それぞれの設定の代償](1)）。"
 
 #: docs/java/field-encryption.md
 msgid "Without Spring"
-msgstr ""
+msgstr "Spring を使わない場合"
 
 #: docs/java/field-encryption.md
 msgid "JPA makes the converters itself, so the envelope and the pool are set for the whole program, before the entity manager factory is used:"
-msgstr ""
+msgstr "コンバーターは JPA が自分で作るので、エンティティマネージャーファクトリーを使う前に、プログラム全体についてエンベロープとプールを設定します。"
 
 #: docs/java/field-encryption.md
 msgid "`forget` also closes the indexes that `KmipFieldEncryption.index` made, which the program does not close. With Spring, the starter calls both."
-msgstr ""
+msgstr "`forget` は、`KmipFieldEncryption.index` が作り、プログラムが閉じないインデックスも閉じます。Spring では、スターターが両方を呼び出します。"
 
 #: docs/java/field-encryption.md
 msgid "There is one envelope for all the converters of the program. In a program with several Spring contexts, it is that of the last one started, and when that one closes, that of the one before it."
-msgstr ""
+msgstr "プログラムのすべてのコンバーターに、エンベロープは 1 つです。複数の Spring コンテキストを持つプログラムでは、最後に起動したもののエンベロープで、それが閉じると、その前のもののエンベロープです。"
 
 #: docs/java/field-encryption.md
 msgid "Put the former key in `kmipkit.envelope.accept`, then move the stored values with plain JDBC ([why it is safe while the program runs](1)):"
-msgstr ""
+msgstr "以前の鍵を `kmipkit.envelope.accept` に入れ、その後、普通の JDBC で保存された値を移します（[プログラムの実行中も安全な理由](1)）。"
 
 #: docs/java/field-encryption.md
 msgid "Call it with a connection in auto-commit, as JDBC opens them: each value is then a transaction of its own, and none waits for the KMS."
-msgstr ""
+msgstr "JDBC が開くままの、自動コミットの接続で呼び出してください。それぞれの値が独立したトランザクションになり、KMS を待つトランザクションはありません。"
 
 #: docs/java/field-encryption.md
 msgid "No error, and nothing Hibernate writes to its log at its default levels, has the clear value when the KMS or the pool fails."
-msgstr ""
+msgstr "KMS またはプールが失敗しても、平文の値は、どのエラーにも、Hibernate がデフォルトのレベルでログに書くものにも現れません。"
 
 #: docs/java/field-encryption.md
 msgid "No `kmipkit.envelope.key` and no `Envelope` bean, several and none `@Primary`, several `Pool` beans and none `@Primary`, or `KmipFieldEncryption.use` was not called."
@@ -4903,87 +4903,87 @@ msgstr ""
 
 #: docs/java/field-encryption.md
 msgid "`the text is not valid Unicode` when a row is written"
-msgstr ""
+msgstr "行を書き込むときの `the text is not valid Unicode`"
 
 #: docs/java/field-encryption.md
 msgid "`the column does not hold a sealed value: it is not base64` when a row is read"
-msgstr ""
+msgstr "行を読み取るときの `the column does not hold a sealed value: it is not base64`"
 
 #: docs/java/field-encryption.md
 msgid "`KmipException` of kind `INTEGRITY`, often as the cause of a `PersistenceException`"
-msgstr ""
+msgstr "種類 `INTEGRITY` の `KmipException`。多くの場合、`PersistenceException` の原因として"
 
 #: docs/java/field-encryption.md
 msgid "`@Column(length = ...)` is too short for the [sealed size](1)."
-msgstr ""
+msgstr "`@Column(length = ...)` が、[シールしたサイズ](1)に対して短すぎます。"
 
 #: docs/java/field-encryption.md
 msgid "`kmipkit.envelope.index-keys` is not set."
-msgstr ""
+msgstr "`kmipkit.envelope.index-keys` が設定されていません。"
 
 #: docs/java/spring-boot.md
 msgid "From 1.1.0 on, the starter `io.github.kmipkit:kmipkit-spring-boot-starter` ([`bindings/java-spring-boot`](1)) sets KMIPKit up in a Spring Boot application from `application.yml`:"
-msgstr ""
+msgstr "1.1.0 以降、スターター `io.github.kmipkit:kmipkit-spring-boot-starter`（[`bindings/java-spring-boot`](1)）が、`application.yml` から Spring Boot アプリケーションに KMIPKit を設定します。"
 
 #: docs/java/spring-boot.md
 msgid "the [`ClientOptions`](1) of the settings `kmipkit.*`, with the same names as the [command line](2), and their metadata, so that an IDE completes and explains them;"
-msgstr ""
+msgstr "[コマンドライン](2)と同じ名前の設定 `kmipkit.*` による [`ClientOptions`](1) と、IDE が補完し、説明するためのメタデータ。"
 
 #: docs/java/spring-boot.md
 msgid "a [`Pool`](1) of connections, which connects at its first use and is closed with the context;"
-msgstr ""
+msgstr "接続の [`Pool`](1)。最初に使うときに接続し、コンテキストとともに閉じられます。"
 
 #: docs/java/spring-boot.md
 msgid "an [`Envelope`](1) when `kmipkit.envelope.key` is set;"
-msgstr ""
+msgstr "`kmipkit.envelope.key` を設定した場合の [`Envelope`](1)。"
 
 #: docs/java/spring-boot.md
 msgid "the guard of a [crypto-agility](1) policy when `kmipkit-agility` is on the class path;"
-msgstr ""
+msgstr "`kmipkit-agility` がクラスパスにある場合の、[クリプトアジリティ](1)のポリシーのガード。"
 
 #: docs/java/spring-boot.md
 msgid "[metrics and spans](1) of the calls and of the pool, with OpenTelemetry, when `kmipkit.telemetry` is `true` (from 1.2.0 on);"
-msgstr ""
+msgstr "`kmipkit.telemetry` が `true` の場合の、OpenTelemetry による、呼び出しとプールの[メトリクスとスパン](1)（1.2.0 以降）。"
 
 #: docs/java/spring-boot.md
 msgid "a health indicator for Actuator;"
-msgstr ""
+msgstr "Actuator のヘルスインジケーター。"
 
 #: docs/java/spring-boot.md
 msgid "[secrets of the KMS](1) in any setting of the application (from 1.3.0 on)."
-msgstr ""
+msgstr "アプリケーションの任意の設定での [KMS のシークレット](1)（1.3.0 以降）。"
 
 #: docs/java/spring-boot.md
 msgid "Each bean is made only when the application has none of its own of that type, and a `KmipKitOptionsCustomizer` bean changes the options in code. The starter is thin: it uses the public API of the jar `kmipkit` and nothing else."
-msgstr ""
+msgstr "それぞれの Bean は、アプリケーションに同じ型の独自のものがない場合だけ作られ、`KmipKitOptionsCustomizer` Bean で、コードからオプションを変えられます。スターターは薄く、jar `kmipkit` の公開 API だけを使います。"
 
 #: docs/java/spring-boot.md
 msgid "It is written for **Spring Boot 4.0 and later**, built and tested with 4.2, and needs Java 22 or later, as the binding does. Spring Boot 3 is not supported: its health classes are elsewhere."
-msgstr ""
+msgstr "**Spring Boot 4.0 以降** 用に書かれ、4.2 でビルドし、テストしています。バインディングと同じく、Java 22 以降が必要です。Spring Boot 3 には対応していません。ヘルスのクラスが別の場所にあるためです。"
 
 #: docs/java/spring-boot.md
 msgid "It brings the jar `kmipkit`, which carries the C library ([install](1)). For the policies, add `io.github.kmipkit:kmipkit-agility` too; for the health indicator, `spring-boot-starter-actuator`. Run the JVM with `--enable-native-access=ALL-UNNAMED`, as every program of the binding."
-msgstr ""
+msgstr "C ライブラリが入った jar `kmipkit` を持ち込みます（[インストール](1)）。ポリシーには `io.github.kmipkit:kmipkit-agility` を、ヘルスインジケーターには `spring-boot-starter-actuator` を追加してください。バインディングのすべてのプログラムと同じように、JVM は `--enable-native-access=ALL-UNNAMED` を付けて実行します。"
 
 #: docs/java/spring-boot.md
 msgid "From a clone of the repository, for what is not released yet:"
-msgstr ""
+msgstr "まだリリースされていないものは、リポジトリのクローンから:"
 
 #: docs/java/spring-boot.md
 msgid "A connection taken from the pool goes back with `close()`. The example application, [`examples/`](1), also seals and opens a word with the envelope. From the root of the repository, after the commands above, against a server of yours:"
-msgstr ""
+msgstr "プールから取り出した接続は、`close()` で戻ります。サンプルアプリケーション [`examples/`](1) は、エンベロープで語をシールし、開くことも行います。上のコマンドの後、リポジトリのルートから、自分のサーバーに対して:"
 
 #: docs/java/spring-boot.md
 msgid "Give the paths of the PEM files whole: Maven runs the application in the folder of its `pom.xml`. That `pom.xml` names the C library of Linux; on macOS and Windows, add the path of the one just built, whole too: `-Dkmipkit.library=/path/to/KMIPKit/target/debug/libkmipkit_c.dylib`, or `kmipkit_c.dll`."
-msgstr ""
+msgstr "PEM ファイルのパスは、完全なパスで指定してください。Maven は、`pom.xml` のあるフォルダーでアプリケーションを実行します。その `pom.xml` は Linux の C ライブラリを指定しています。macOS と Windows では、ビルドしたもののパスを、これも完全なパスで追加してください: `-Dkmipkit.library=/path/to/KMIPKit/target/debug/libkmipkit_c.dylib`、または `kmipkit_c.dll`。"
 
 #: docs/java/spring-boot.md
 msgid "Spring reads each setting from the environment too: `KMIPKIT_HOST`, `KMIPKIT_ENVELOPE_KEY`."
-msgstr ""
+msgstr "Spring は、それぞれの設定を環境変数からも読み取ります: `KMIPKIT_HOST`、`KMIPKIT_ENVELOPE_KEY`。"
 
 #: docs/java/spring-boot.md
 msgid "The client certificate and its key in one PKCS#12 archive, instead of `cert` and `key`, and its password. From 1.5.0 on."
-msgstr ""
+msgstr "`cert` と `key` の代わりの、1 つの PKCS#12 アーカイブに入ったクライアント証明書と鍵、およびそのパスワード。1.5.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "A [profile file](1) to load first; `kmipkit.profile` then names it."
@@ -4991,35 +4991,35 @@ msgstr "最初に読み込む[プロファイルのファイル](1)。その後�
 
 #: docs/java/spring-boot.md
 msgid "How long each read and each write may take, and the whole TLS handshake; connecting too, unless `kmipkit.connect-timeout` is set: `10s`. It is not the limit of a whole request: that is `kmipkit.exchange-timeout`."
-msgstr ""
+msgstr "それぞれの読み取りと書き込み、および TLS ハンドシェイク全体にかけてよい時間。`kmipkit.connect-timeout` を設定していなければ、接続にも適用されます: `10s`。リクエスト全体の制限ではありません。それは `kmipkit.exchange-timeout` です。"
 
 #: docs/java/spring-boot.md
 msgid "The time connecting may take."
-msgstr ""
+msgstr "接続にかけてよい時間。"
 
 #: docs/java/spring-boot.md
 msgid "The longest a thread waits for a connection when all are in use; then the call fails with the kind `POOL_TIMEOUT`. From 1.5.0 on."
-msgstr ""
+msgstr "すべてが使用中のときに、スレッドが接続を待つ最長の時間。その後、呼び出しは種類 `POOL_TIMEOUT` で失敗します。1.5.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "Connect when the application starts, and fail the start if that fails."
-msgstr ""
+msgstr "アプリケーションの起動時に接続し、失敗すれば起動を失敗させます。"
 
 #: docs/java/spring-boot.md
 msgid "The KMS key of the `Envelope` bean; without it there is none."
-msgstr ""
+msgstr "`Envelope` Bean の KMS の鍵。なければ Bean はありません。"
 
 #: docs/java/spring-boot.md
 msgid "Other KMS keys whose sealed data is opened too: the former keys."
-msgstr ""
+msgstr "シールしたデータを開くことも受け入れる、ほかの KMS の鍵: 以前の鍵。"
 
 #: docs/java/spring-boot.md
 msgid "The sealed keys, in base64, of the fingerprints that [find a row by an encrypted column](1) (from 1.3.0 on): one, or two while it is being changed."
-msgstr ""
+msgstr "[暗号化列で行を見つける](1)フィンガープリントの、base64 のシールした鍵（1.3.0 以降）: 1 つ、または変えている間は 2 つ。"
 
 #: docs/java/spring-boot.md
 msgid "A policy file applied to every request (with `kmipkit-agility`)."
-msgstr ""
+msgstr "すべてのリクエストに適用するポリシーのファイル（`kmipkit-agility` を使用）。"
 
 #: docs/java/spring-boot.md
 msgid "`enforce`, `warn` or `off`."
@@ -5027,407 +5027,407 @@ msgstr "`enforce`、`warn`、または `off`。"
 
 #: docs/java/spring-boot.md
 msgid "`true`: [metrics and spans](1) of every call and of the pool, with the OpenTelemetry API on the class path. From 1.2.0 on."
-msgstr ""
+msgstr "`true`: クラスパスに OpenTelemetry の API がある場合の、すべての呼び出しとプールの[メトリクスとスパン](1)。1.2.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "The time the health check may take."
-msgstr ""
+msgstr "ヘルスチェックにかけてよい時間。"
 
 #: docs/java/spring-boot.md
 msgid "Spring's switch of the health indicator."
-msgstr ""
+msgstr "Spring の、ヘルスインジケーターのスイッチ。"
 
 #: docs/java/spring-boot.md
 msgid "Not to verify the server's certificate is only in code (`insecureSkipVerification`), on purpose: a property of a test environment reaches production in a file or a variable, and then whoever answers gets your credentials and your keys. For a server with a certificate of its own, name its authority in `kmipkit.ca`."
-msgstr ""
+msgstr "サーバーの証明書を検証しないことは、意図的に、コードでだけ指定できます（`insecureSkipVerification`）。テスト環境のプロパティは、ファイルや変数を通して本番環境に届くことがあり、そうなると、応答した相手が誰でも、認証情報と鍵を受け取ってしまいます。独自の証明書を持つサーバーでは、`kmipkit.ca` でその認証局を指定してください。"
 
 #: docs/java/spring-boot.md
 msgid "Any other setting of [`ClientOptions`](1) is given in code:"
-msgstr ""
+msgstr "[`ClientOptions`](1) のほかの設定は、コードで指定します。"
 
 #: docs/java/spring-boot.md
 msgid "An application that declares its own `ClientOptions`, `Pool` or `Envelope` bean gets it instead of the starter's. Spring's SSL bundles are not read: the files are given to the library as they are. The certificates and the key are read at the first connection and kept; with `kmipkit.crl-file`, every file is read again for each connection."
-msgstr ""
+msgstr "独自の `ClientOptions`、`Pool`、`Envelope` Bean を宣言するアプリケーションでは、スターターのものの代わりにそれが使われます。Spring の SSL バンドルは読み取りません。ファイルは、そのままライブラリに渡されます。証明書と鍵は、最初の接続で読み取られ、保持されます。`kmipkit.crl-file` を使うと、すべてのファイルが接続ごとに読み直されます。"
 
 #: docs/java/spring-boot.md
 msgid "A wrong setting of TLS fails the start, by its name: a file of `kmipkit.ca` or `kmipkit.crl-file` that cannot be read or has something else, or a name in a list that OpenSSL does not have. One of the certificate or the key fails the first connection, which is at the start with `kmipkit.pool.connect-at-start`. From 1.5.0 on."
-msgstr ""
+msgstr "TLS の設定が誤っていると、その名前を示して起動が失敗します: 読み取れないか、別のものが入っている `kmipkit.ca` または `kmipkit.crl-file` のファイル、OpenSSL にないリストの中の名前。証明書または鍵の誤りでは、最初の接続が失敗します。`kmipkit.pool.connect-at-start` を使えば、それは起動時です。1.5.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "From 1.3.0 on. Any setting can take its value from the KMS, by the name of the object or by its Unique Identifier:"
-msgstr ""
+msgstr "1.3.0 以降。どの設定も、オブジェクトの名前または Unique Identifier で、KMS から値を取得できます。"
 
 #: docs/java/spring-boot.md
 msgid "It works wherever Spring resolves `${...}`: `application.yml` and its profiles, environment variables (`SPRING_DATASOURCE_PASSWORD='${kmip@name=...}'`), the command line, `@Value`. It does not in what says which files are read (`spring.config.*`, `spring.profiles.*`), nor in `kmipkit.*`. What an object may be, how it becomes text and how to change one: [secrets in a program's configuration](1)."
-msgstr ""
+msgstr "Spring が `${...}` を解決するところならどこでも機能します: `application.yml` とそのプロファイル、環境変数（`SPRING_DATASOURCE_PASSWORD='${kmip@name=...}'`）、コマンドライン、`@Value`。どのファイルを読み取るかを示すもの（`spring.config.*`、`spring.profiles.*`）と、`kmipkit.*` の中では機能しません。オブジェクトが何でもよいか、どうテキストになるか、どう変えるか: [プログラムの設定に含まれるシークレット](1)。"
 
 #: docs/java/spring-boot.md
 msgid "By *Name*"
-msgstr ""
+msgstr "*Name* で"
 
 #: docs/java/spring-boot.md
 msgid "By Unique Identifier"
-msgstr ""
+msgstr "Unique Identifier で"
 
 #: docs/java/spring-boot.md
 msgid "Optional: what follows the first `:` is the value when the KMS does not answer or has no such object. The log says it was left out"
-msgstr ""
+msgstr "任意: 最初の `:` の後が、KMS が応答しないか、そのオブジェクトがない場合の値です。使わなかったことがログに記録されます"
 
 #: docs/java/spring-boot.md
 msgid "Without `optional`, a secret that cannot be read stops the start, **also if the setting has a default** (`${kmip@name=x:changeme}`). Write none there: `x:changeme` is the name then, which goes to the KMS and into the errors, and it stops the start also if there is an `x`."
-msgstr ""
+msgstr "`optional` がなければ、**設定にデフォルトがあっても**（`${kmip@name=x:changeme}`）、読み取れないシークレットは起動を止めます。そこにデフォルトを書かないでください。その場合、`x:changeme` が名前になり、KMS とエラーに渡ります。`x` があっても起動は止まります。"
 
 #: docs/java/spring-boot.md
 msgid "A name with a colon works without `optional` only (`${kmip@name=app:database}`): in an optional one, what follows the colon is the default."
-msgstr ""
+msgstr "コロンを含む名前（`${kmip@name=app:database}`）は、`optional` がない場合だけ機能します。任意のものでは、コロンの後がデフォルトになります。"
 
 #: docs/java/spring-boot.md
 msgid "**When it is read**: the first time something asks for the setting, with a connection of its own to the KMS, before the pool of the starter exists. A `KmipKitOptionsCustomizer`, or a `ClientOptions` bean, does not reach that connection: it is made of `kmipkit.*` alone. The value is kept until the application stops or is refreshed."
-msgstr ""
+msgstr "**読み取られるとき**: 何かが最初にその設定を求めたときです。スターターのプールが存在する前に、KMS への専用の接続を使います。`KmipKitOptionsCustomizer` と `ClientOptions` Bean は、その接続に影響しません。`kmipkit.*` だけから作られるためです。値は、アプリケーションが止まるか、リフレッシュされるまで保持されます。"
 
 #: docs/java/spring-boot.md
 msgid "**To read them again** without a restart, the application needs Spring Cloud (`spring-cloud-starter`), whose `/actuator/refresh` works as for any setting: the beans of `@ConfigurationProperties` get the new value, and those of `@RefreshScope` are made again. If one cannot be read, the refresh fails and all stay as they were; if the KMS does not answer and every secret is optional, they stay too, with a warning in the log and no failure. A reference that is only in the code, in an `@Value`, keeps its value then, with a warning in the log. The `HikariDataSource` of Spring Boot is not refreshed (Spring Cloud leaves it out): restart the application for a new password of the database."
-msgstr ""
+msgstr "再起動せずに **もう一度読み取る** には、アプリケーションに Spring Cloud（`spring-cloud-starter`）が必要です。その `/actuator/refresh` は、ほかの設定と同じように機能します。`@ConfigurationProperties` の Bean は新しい値を受け取り、`@RefreshScope` のものは作り直されます。1 つでも読み取れなければ、リフレッシュは失敗し、すべて以前のままです。KMS が応答せず、すべてのシークレットが任意の場合も以前のままで、ログに警告が記録され、失敗にはなりません。コードの `@Value` の中だけにある参照は、その値を保ち、ログに警告が記録されます。Spring Boot の `HikariDataSource` はリフレッシュされません（Spring Cloud が除外しています）。データベースの新しいパスワードには、アプリケーションを再起動してください。"
 
 #: docs/java/spring-boot.md
 msgid "**Actuator does not show them**: in `/env` and `/configprops` a setting with a value of the KMS is `******`, also with `show-values: always`."
-msgstr ""
+msgstr "**Actuator はそれらを示しません**。`show-values: always` でも、`/env` と `/configprops` では、KMS の値を持つ設定は `******` です。"
 
 #: docs/java/spring-boot.md
 msgid "With Actuator, the indicator `kmipkit` takes a connection of the pool and asks the server a *Query* with the credential of this client. Up means that the KMS answered this client within `kmipkit.health.timeout`:"
-msgstr ""
+msgstr "Actuator を使うと、インジケーター `kmipkit` が、プールの接続を取り出し、このクライアントの認証情報でサーバーに *Query* を求めます。Up は、`kmipkit.health.timeout` 以内に KMS がこのクライアントに応答したことを意味します。"
 
 #: docs/java/spring-boot.md
 msgid "Details"
-msgstr ""
+msgstr "詳細"
 
 #: docs/java/spring-boot.md
 msgid "Up"
-msgstr ""
+msgstr "Up"
 
 #: docs/java/spring-boot.md
 msgid "`version`, the KMIP version this client speaks; `openssl`, that of the library; `fips`, whether [its FIPS module is in use](1)"
-msgstr ""
+msgstr "`version`: このクライアントが使っている KMIP バージョン。`openssl`: ライブラリのもの。`fips`: [その FIPS モジュールを使っているか](1)"
 
 #: docs/java/spring-boot.md
 msgid "Up: it took the client"
-msgstr ""
+msgstr "Up: クライアントを受け入れました"
 
 #: docs/java/spring-boot.md
 msgid "Down"
-msgstr ""
+msgstr "Down"
 
 #: docs/java/spring-boot.md
 msgid "`error`: the reason, without the words of the server"
-msgstr ""
+msgstr "`error`: サーバーの言葉を除いた理由"
 
 #: docs/java/spring-boot.md
 msgid "Use it for readiness and not for liveness: restarting the application does not mend the KMS. Spring has it in `/actuator/health`, and in the group `readiness` only if you include it (`management.endpoint.health.group.readiness.include=readinessState,kmipkit`)."
-msgstr ""
+msgstr "liveness ではなく readiness に使ってください。アプリケーションを再起動しても、KMS は直りません。Spring では `/actuator/health` にあり、グループ `readiness` には、含めた場合だけあります（`management.endpoint.health.group.readiness.include=readinessState,kmipkit`）。"
 
 #: docs/java/spring-boot.md
 msgid "It never shows the password or a key. Off with `management.health.kmipkit.enabled=false`. A check still waiting for the server when the next one comes is not doubled: the next one waits for it."
-msgstr ""
+msgstr "パスワードや鍵を示すことは決してありません。`management.health.kmipkit.enabled=false` で無効になります。次のチェックが来たときに、まだサーバーを待っているチェックがあれば、重複して行わず、次のものがそれを待ちます。"
 
 #: docs/java/spring-boot.md
 msgid "Envelope and agility"
-msgstr ""
+msgstr "エンベロープとアジリティ"
 
 #: docs/java/spring-boot.md
 msgid "With `kmipkit.envelope.key`, inject `Envelope` and use it with a client of the pool ([envelope encryption](1)); a change of the KMS key keeps the former one in `kmipkit.envelope.accept` until everything is [rewrapped](2)."
-msgstr ""
+msgstr "`kmipkit.envelope.key` を設定し、`Envelope` を注入して、プールのクライアントとともに使ってください（[エンベロープ暗号化](1)）。KMS の鍵を変えるときは、すべてを[再ラップ](2)するまで、以前のものを `kmipkit.envelope.accept` に残します。"
 
 #: docs/java/spring-boot.md
 msgid "With JPA on the class path, a column can be sealed on write and opened on read with that envelope: [encrypted columns](1) (from 1.2.0 on)."
-msgstr ""
+msgstr "クラスパスに JPA があれば、そのエンベロープを使って、列を書き込むときにシールし、読み取るときに開けます: [暗号化列](1)（1.2.0 以降）。"
 
 #: docs/java/spring-boot.md
 msgid "With `kmipkit-agility` on the class path and `kmipkit.agility.policy` set, the starter makes a `Guard` of that file and puts its request hook in the options, so every request of the pool goes through the policy ([crypto-agility in Java](1)). For a store or a central server of policies, make the `Guard` bean yourself: the starter then uses it."
-msgstr ""
+msgstr "クラスパスに `kmipkit-agility` があり、`kmipkit.agility.policy` を設定すると、スターターは、そのファイルの `Guard` を作り、リクエストフックをオプションに入れます。そのため、プールのすべてのリクエストがポリシーを通ります（[Java でのクリプトアジリティ](1)）。ストアまたは中央サーバーのポリシーを使うには、`Guard` Bean を自分で作ってください。スターターはそれを使います。"
 
 #: docs/java/spring-boot.md
 msgid "An application that signs its own [tokens](1) needs two beans: one that reads the keys and signs, and the address of the JWK Set. The starter does not bring them, since which keys and which tokens is the application's matter. The keys, from the settings:"
-msgstr ""
+msgstr "独自の[トークン](1)に署名するアプリケーションには、2 つの Bean が必要です: 鍵を読み取って署名するものと、JWK Set のアドレス。どの鍵とどのトークンかはアプリケーションが決めることなので、スターターには含まれていません。設定からの鍵:"
 
 #: docs/java/spring-boot.md
 msgid "And their address:"
-msgstr ""
+msgstr "そのアドレス:"
 
 #: docs/java/spring-boot.md
 msgid "If the application has Spring Security, let that address through without a user. The whole of it, with the signer of Nimbus JOSE + JWT (the library Spring Security uses), is [`TokensExample.java`](1). The change of a key is a change of two settings, [one step at a time](2). Another Spring application verifies the tokens as those of any issuer, with `spring.security.oauth2.resourceserver.jwt.jwk-set-uri`."
-msgstr ""
+msgstr "アプリケーションに Spring Security がある場合は、ユーザーなしでそのアドレスを通してください。Nimbus JOSE + JWT（Spring Security が使うライブラリ）の署名者を含む全体は、[`TokensExample.java`](1) にあります。鍵の変更は 2 つの設定の変更で、[一度に 1 段階ずつ](2)行います。別の Spring アプリケーションは、ほかの発行者のものと同じように、`spring.security.oauth2.resourceserver.jwt.jwk-set-uri` でトークンを検証します。"
 
 #: docs/java/spring-boot.md
 msgid "The beans can be replaced as in any Spring test. To run against a server in a test, give the settings in the test's properties; to run without one, give a `Pool` bean of your own, or leave `kmipkit.pool.connect-at-start` off: the starter connects nothing until a connection is taken. The starter's own tests use `ApplicationContextRunner` against the repository's test server ([`bindings/java-spring-boot/src/test`](1))."
-msgstr ""
+msgstr "Bean は、ほかの Spring のテストと同じように置き換えられます。テストでサーバーに対して実行するには、テストのプロパティで設定を指定します。サーバーなしで実行するには、独自の `Pool` Bean を渡すか、`kmipkit.pool.connect-at-start` を無効のままにします。スターターは、接続が取り出されるまで何も接続しません。スターター自身のテストは、`ApplicationContextRunner` を使い、リポジトリのテストサーバーに対して実行します（[`bindings/java-spring-boot/src/test`](1)）。"
 
 #: docs/java/spring-boot.md
 msgid "The start fails with `kmipkit.host: not set` (or another setting)"
-msgstr ""
+msgstr "`kmipkit.host: not set`（または別の設定）で起動が失敗する"
 
 #: docs/java/spring-boot.md
 msgid "`UnsatisfiedLinkError` at the first use"
-msgstr ""
+msgstr "最初に使うときの `UnsatisfiedLinkError`"
 
 #: docs/java/spring-boot.md
 msgid "No C library: a jar before 1.1.0, or `-Dkmipkit.library.path` pointing nowhere ([install](1))."
-msgstr ""
+msgstr "C ライブラリがありません: 1.1.0 より前の jar、または何も指していない `-Dkmipkit.library.path`（[インストール](1)）。"
 
 #: docs/java/spring-boot.md
 msgid "No object has that name, it was destroyed, or the certificate of `kmipkit.cert` may not see it."
-msgstr ""
+msgstr "その名前のオブジェクトがないか、破棄されたか、`kmipkit.cert` の証明書では見えません。"
 
 #: docs/java/spring-boot.md
 msgid "The KMS does not answer, and that secret is not `kmip-optional@`."
-msgstr ""
+msgstr "KMS が応答せず、そのシークレットは `kmip-optional@` ではありません。"
 
 #: docs/java/spring-boot.md
 msgid "An optional secret that is not there, in a setting without a default: end it with `:`."
-msgstr ""
+msgstr "デフォルトのない設定で、任意のシークレットが存在しません。`:` で終わらせてください。"
 
 #: docs/java/spring-boot.md
 msgid "No `Envelope` bean"
-msgstr ""
+msgstr "`Envelope` Bean がない"
 
 #: docs/java/spring-boot.md
 msgid "`kmipkit.envelope.key` is not set."
-msgstr ""
+msgstr "`kmipkit.envelope.key` が設定されていません。"
 
 #: docs/java/spring-boot.md
 msgid "No `Guard` bean"
-msgstr ""
+msgstr "`Guard` Bean がない"
 
 #: docs/java/spring-boot.md
 msgid "`kmipkit-agility` is not on the class path, or `kmipkit.agility.policy` is not set."
-msgstr ""
+msgstr "`kmipkit-agility` がクラスパスにないか、`kmipkit.agility.policy` が設定されていません。"
 
 #: docs/java/spring-boot.md
 msgid "`kmipkit.telemetry: true` measures nothing"
-msgstr ""
+msgstr "`kmipkit.telemetry: true` が何も測定しない"
 
 #: docs/java/spring-boot.md
 msgid "`io.opentelemetry:opentelemetry-api` is not on the class path; the application has no `OpenTelemetry` bean and no global one; the application's own `ClientOptions` bean, or a customizer that sets a trace, replaced it."
-msgstr ""
+msgstr "`io.opentelemetry:opentelemetry-api` がクラスパスにないか、アプリケーションに `OpenTelemetry` Bean もグローバルなものもないか、アプリケーション自身の `ClientOptions` Bean、またはトレースを設定するカスタマイザーが置き換えています。"
 
 #: docs/java/spring-boot.md
 msgid "Health down: `the server refused who the client is`"
-msgstr ""
+msgstr "ヘルスが Down: `the server refused who the client is`"
 
 #: docs/java/spring-boot.md
 msgid "Health down: `no answer in PT5S`"
-msgstr ""
+msgstr "ヘルスが Down: `no answer in PT5S`"
 
 #: docs/java/spring-boot.md
 msgid "The server is slow or does not answer; the pool may also be busy (`kmipkit.pool.size`)."
-msgstr ""
+msgstr "サーバーが遅いか、応答しません。プールが使用中の可能性もあります（`kmipkit.pool.size`）。"
 
 #: bindings/java-spring-boot/README.md
 msgid "kmipkit-spring-boot-starter"
-msgstr ""
+msgstr "kmipkit-spring-boot-starter"
 
 #: bindings/java-spring-boot/README.md
 msgid "KMIPKit in [Spring Boot](1) 4.0 and later: `kmipkit.*` in `application.yml`, a `Pool` of connections ready to inject, the [envelope](2), [encrypted columns](3) with JPA (from 1.2.0 on), the policies of [crypto-agility](4), a health indicator for Actuator, and [secrets of the KMS](5) in any setting (from 1.3.0 on). Maven coordinates `io.github.kmipkit:kmipkit-spring-boot-starter`, package `io.github.kmipkit.spring`. It is thin: everything goes through the public API of the core's jar ([`bindings/java`](6))."
-msgstr ""
+msgstr "[Spring Boot](1) 4.0 以降での KMIPKit です: `application.yml` の `kmipkit.*`、すぐに注入できる接続の `Pool`、[エンベロープ](2)、JPA での[暗号化列](3)（1.2.0 以降）、[クリプトアジリティ](4)のポリシー、Actuator のヘルスインジケーター、任意の設定での [KMS のシークレット](5)（1.3.0 以降）。Maven の座標は `io.github.kmipkit:kmipkit-spring-boot-starter`、パッケージは `io.github.kmipkit.spring` です。薄く作られていて、すべてコアの jar の公開 API を通します（[`bindings/java`](6)）。"
 
 #: bindings/java-spring-boot/README.md
 msgid "The guide: [Spring Boot](1). The example application: [`examples/`](2). The changes: [CHANGELOG.md](3). Licence: Apache-2.0."
-msgstr ""
+msgstr "ガイド: [Spring Boot](1)。サンプルアプリケーション: [`examples/`](2)。変更: [CHANGELOG.md](3)。ライセンス: Apache-2.0。"
 
 #: docs/java/safety.md
 msgid "Part of the [Java guide](1). The binding puts native code inside the JVM. This page is what that means for a program: what must be closed, what the functions the library calls may do, what happens when native code fails, and where secrets are. Threads are in [threads, pools and futures](2)."
-msgstr ""
+msgstr "[Java のガイド](1)の一部です。バインディングは、JVM の中にネイティブコードを入れます。このページは、それがプログラムにとって何を意味するかを説明します: 何を閉じなければならないか、ライブラリが呼び出す関数が行ってよいこと、ネイティブコードが失敗したときに起こること、シークレットがどこにあるか。スレッドについては[スレッド、プール、future](2) にあります。"
 
 #: docs/java/safety.md
 msgid "Native code in the JVM"
-msgstr ""
+msgstr "JVM の中のネイティブコード"
 
 #: docs/java/safety.md
 msgid "Every method of the binding that talks to a server ends in a call to the native library `kmipkit_c`, made with the Foreign Function & Memory API (`java.lang.foreign`). There is no JNI and no C code of the binding's own: the native side is the Rust library of this project and the OpenSSL it links to."
-msgstr ""
+msgstr "サーバーと通信するバインディングのすべてのメソッドは、Foreign Function & Memory API（`java.lang.foreign`）による、ネイティブライブラリ `kmipkit_c` の呼び出しで終わります。JNI も、バインディング独自の C コードもありません。ネイティブの側は、このプロジェクトの Rust ライブラリと、それがリンクする OpenSSL です。"
 
 #: docs/java/safety.md
 msgid "What that changes for a Java program:"
-msgstr ""
+msgstr "それによって Java のプログラムで変わること:"
 
 #: docs/java/safety.md
 msgid "In pure Java"
-msgstr ""
+msgstr "純粋な Java では"
 
 #: docs/java/safety.md
 msgid "Starting the JVM"
-msgstr ""
+msgstr "JVM の起動"
 
 #: docs/java/safety.md
 msgid "nothing special"
-msgstr ""
+msgstr "特になし"
 
 #: docs/java/safety.md
 msgid "`--enable-native-access` ([install](1))."
-msgstr ""
+msgstr "`--enable-native-access`（[インストール](1)）。"
 
 #: docs/java/safety.md
 msgid "A blocked thread"
-msgstr ""
+msgstr "ブロックされたスレッド"
 
 #: docs/java/safety.md
 msgid "can be interrupted"
-msgstr ""
+msgstr "中断できる"
 
 #: docs/java/safety.md
 msgid "cannot ([threads](1))."
-msgstr ""
+msgstr "中断できない（[スレッド](1)）。"
 
 #: docs/java/safety.md
 msgid "A virtual thread that blocks"
-msgstr ""
+msgstr "ブロックする仮想スレッド"
 
 #: docs/java/safety.md
 msgid "unmounts"
-msgstr ""
+msgstr "切り離される"
 
 #: docs/java/safety.md
 msgid "is pinned ([virtual threads](1))."
-msgstr ""
+msgstr "固定される（[仮想スレッド](1)）。"
 
 #: docs/java/safety.md
 msgid "JSSE, `KeyStore`"
-msgstr ""
+msgstr "JSSE、`KeyStore`"
 
 #: docs/java/safety.md
 msgid "OpenSSL, PEM files ([connecting](1))."
-msgstr ""
+msgstr "OpenSSL、PEM ファイル（[接続](1)）。"
 
 #: docs/java/safety.md
 msgid "all on the Java heap"
-msgstr ""
+msgstr "すべて Java のヒープ"
 
 #: docs/java/safety.md
 msgid "part of it native, freed by `close()` ([below](1))."
-msgstr ""
+msgstr "一部はネイティブで、`close()` が解放する（[下記](1)）。"
 
 #: docs/java/safety.md
 msgid "A bug in the library"
-msgstr ""
+msgstr "ライブラリのバグ"
 
 #: docs/java/safety.md
 msgid "an exception"
-msgstr ""
+msgstr "例外"
 
 #: docs/java/safety.md
 msgid "an exception, or, for a memory fault in native code, the end of the process ([below](1))."
-msgstr ""
+msgstr "例外。または、ネイティブコードのメモリ違反では、プロセスの終了（[下記](1)）。"
 
 #: docs/java/safety.md
 msgid "A security manager, an agent, a heap dump"
-msgstr ""
+msgstr "セキュリティマネージャー、エージェント、ヒープダンプ"
 
 #: docs/java/safety.md
 msgid "see everything"
-msgstr ""
+msgstr "すべてが見える"
 
 #: docs/java/safety.md
 msgid "do not see inside the native library."
-msgstr ""
+msgstr "ネイティブライブラリの中は見えない。"
 
 #: docs/java/safety.md
 msgid "Nine classes own something native and are `AutoCloseable`. Open them in a try-with-resources."
-msgstr ""
+msgstr "9 つのクラスは、ネイティブのものを所有する `AutoCloseable` です。try-with-resources で開いてください。"
 
 #: docs/java/safety.md
 msgid "`close()` of"
-msgstr ""
+msgstr "`close()` の対象"
 
 #: docs/java/safety.md
 msgid "Closes the connection, telling the server first as TLS asks, and frees the client."
-msgstr ""
+msgstr "接続を閉じ（TLS が求めるとおり、先にサーバーに伝えます）、クライアントを解放します。"
 
 #: docs/java/safety.md
 msgid "A request another thread is making with it."
-msgstr ""
+msgstr "別のスレッドがそれで行っているリクエスト。"
 
 #: docs/java/safety.md
 msgid "A `Client` taken from a `Pool`"
-msgstr ""
+msgstr "`Pool` から取り出した `Client`"
 
 #: docs/java/safety.md
 msgid "Gives the connection back to the pool; it stays open."
-msgstr ""
+msgstr "接続をプールに戻します。接続は開いたままです。"
 
 #: docs/java/safety.md
 msgid "Closes the clients it lent, then its connections."
-msgstr ""
+msgstr "貸し出したクライアントを、次に接続を閉じます。"
 
 #: docs/java/safety.md
 msgid "A request one of those clients is making."
-msgstr ""
+msgstr "それらのクライアントの 1 つが行っているリクエスト。"
 
 #: docs/java/safety.md
 msgid "Gives the connection back to the pool once its requests in flight end."
-msgstr ""
+msgstr "処理中のリクエストが終わったら、接続をプールに戻します。"
 
 #: docs/java/safety.md
 msgid "Stops taking requests, closes the clients it lent, then closes its connections and its thread."
-msgstr ""
+msgstr "リクエストの受け付けをやめ、貸し出したクライアントを閉じ、その後に接続とスレッドを閉じます。"
 
 #: docs/java/safety.md
 msgid "Every answer still expected."
-msgstr ""
+msgstr "まだ待っているすべてのレスポンス。"
 
 #: docs/java/safety.md
 msgid "Frees the batch."
-msgstr ""
+msgstr "バッチを解放します。"
 
 #: docs/java/safety.md
 msgid "Interrupts an `accept()` another thread is in (it throws `LISTENER_CLOSED` within a few milliseconds), then stops listening."
-msgstr ""
+msgstr "別のスレッドがいる `accept()` を中断し（数ミリ秒以内に `LISTENER_CLOSED` をスローします）、その後に待ち受けをやめます。"
 
 #: docs/java/safety.md
 msgid "That `accept()` to return, which is at once ([stopping](1))."
-msgstr ""
+msgstr "その `accept()` が戻ること。すぐに戻ります（[停止](1)）。"
 
 #: docs/java/safety.md
 msgid "Closes the connection to the server, if its handshake was not made."
-msgstr ""
+msgstr "ハンドシェイクを行っていなければ、サーバーとの接続を閉じます。"
 
 #: docs/java/safety.md
 msgid "Ends a `serve` another thread is in (it throws the kind `CONNECTION`), then closes the connection to the server."
-msgstr ""
+msgstr "別のスレッドがいる `serve` を終わらせ（種類 `CONNECTION` をスローします）、その後にサーバーとの接続を閉じます。"
 
 #: docs/java/safety.md
 msgid "That `serve` to return, which is at once unless a handler's function is running ([stopping](1))."
-msgstr ""
+msgstr "その `serve` が戻ること。ハンドラーの関数が実行中でない限り、すぐに戻ります（[停止](1)）。"
 
 #: docs/java/safety.md
 msgid "A `JwsKey` and a `KmipKey` also own something native, with nothing secret in it: they have no `close()`, and the garbage collector frees it."
-msgstr ""
+msgstr "`JwsKey` と `KmipKey` もネイティブのものを所有しますが、シークレットは何も入っていません。`close()` はなく、ガベージコレクターが解放します。"
 
 #: docs/java/safety.md
 msgid "**Closing twice does nothing.** `isClosed()` says whether it is closed, on every one but `Batch` and `BlindIndex`; on others than `Client`, from 1.3.0 on."
-msgstr ""
+msgstr "**2 回閉じても何も起こりません。** `Batch` と `BlindIndex` を除くすべてで、閉じているかどうかを `isClosed()` が示します。`Client` のほかでは 1.3.0 以降です。"
 
 #: docs/java/safety.md
 msgid "**Using a closed object throws `IllegalStateException`** (`the client is closed`). It never reaches native code: a closed handle cannot be used after it is freed."
-msgstr ""
+msgstr "**閉じたオブジェクトを使うと `IllegalStateException` がスローされます**（`the client is closed`）。ネイティブコードに届くことは決してなく、閉じたハンドルを解放後に使うことはできません。"
 
 #: docs/java/safety.md
 msgid "**What is never closed** is freed when the garbage collector finds it unreachable (a `java.lang.ref.Cleaner`). That is a safety net: the connection stays open until the collector runs, which may be never. A test of the binding checks that a forgotten client is freed. A trace or a request hook may refer to the client or the pool it was given to. But close what these refer to, or it is never freed: a transport, its own client or pool; a function of a client, a batch of it; one of a pool, a client it lent."
-msgstr ""
+msgstr "**閉じられないもの** は、到達不能であるとガベージコレクターが見つけたときに解放されます（`java.lang.ref.Cleaner`）。これは安全網です。接続は、コレクターが動作するまで開いたままで、それは決して来ないことがあります。バインディングのテストは、忘れられたクライアントが解放されることを検査しています。トレースとリクエストフックは、渡した先のクライアントまたはプールを参照してもかまいません。ただし、次のものが参照する対象は、閉じなければ決して解放されません: 自身のクライアントまたはプールを参照するトランスポート、そのバッチを参照するクライアントの関数、貸し出したクライアントを参照するプールの関数。"
 
 #: docs/java/safety.md
 msgid "**A process that ends** without closing (`System.exit`, a kill) closes its sockets as any process does; the server sees the connection end."
-msgstr ""
+msgstr "閉じずに **終わるプロセス**（`System.exit`、強制終了）は、ほかのプロセスと同じようにソケットを閉じます。サーバーからは、接続が終わったと見えます。"
 
 #: docs/java/safety.md
 msgid "What a request or a response holds needs no closing. A request is copied into native memory for the length of one call; a response is copied out into Java before the method returns, and what the library allocated for it is freed then. Nothing in a response points into the library, so it can outlive the client."
-msgstr ""
+msgstr "リクエストまたはレスポンスが持つものは、閉じる必要がありません。リクエストは、1 回の呼び出しの間だけネイティブメモリにコピーされます。レスポンスは、メソッドが戻る前に Java にコピーされ、ライブラリがそのために割り当てたものは、そのとき解放されます。レスポンスの中にライブラリを指すものはないので、クライアントより長く存続できます。"
 
 #: docs/java/safety.md
 msgid "Eight kinds of function of the program are called by the library, from native code, inside a call the program made or on a thread of the library:"
-msgstr ""
+msgstr "ライブラリは、プログラムの 8 種類の関数を、プログラムが行った呼び出しの中で、またはライブラリのスレッドで、ネイティブコードから呼び出します。"
 
 #: docs/java/safety.md
 msgid "Called during"
-msgstr ""
+msgstr "呼び出されるとき"
 
 #: docs/java/safety.md
 msgid "A trace (`Consumer<Event>`)"
@@ -5435,7 +5435,7 @@ msgstr "トレース（`Consumer<Event>`）"
 
 #: docs/java/safety.md
 msgid "Any request of the client or pool it was given to."
-msgstr ""
+msgstr "渡した先のクライアントまたはプールの、任意のリクエスト。"
 
 #: docs/java/safety.md
 msgid "A request hook (`RequestHook`)"
@@ -5443,11 +5443,11 @@ msgstr "リクエストフック（`RequestHook`）"
 
 #: docs/java/safety.md
 msgid "Any request of the client or pool it was given to, before it is sent ([checking requests](1))."
-msgstr ""
+msgstr "渡した先のクライアントまたはプールの、送信される前の任意のリクエスト（[リクエストの検査](1)）。"
 
 #: docs/java/safety.md
 msgid "Any request of the client made with `Client.over`."
-msgstr ""
+msgstr "`Client.over` で作ったクライアントの、任意のリクエスト。"
 
 #: docs/java/safety.md
 msgid "`AsyncTransport.exchange` and `close`"
@@ -5455,15 +5455,15 @@ msgstr "`AsyncTransport.exchange` と `close`"
 
 #: docs/java/safety.md
 msgid "Any request of the pool made with `AsyncPool.over`."
-msgstr ""
+msgstr "`AsyncPool.over` で作ったプールの、任意のリクエスト。"
 
 #: docs/java/safety.md
 msgid "Anything the library does, once its [logs](1) are on."
-msgstr ""
+msgstr "[ログ](1)を有効にした後の、ライブラリが行うすべてのこと。"
 
 #: docs/java/safety.md
 msgid "The `InputStream` and the `OutputStream` of an `Envelope`"
-msgstr ""
+msgstr "`Envelope` の `InputStream` と `OutputStream`"
 
 #: docs/java/safety.md
 msgid "`sealStream` and `openStream`."
@@ -5471,231 +5471,231 @@ msgstr "`sealStream` と `openStream`。"
 
 #: docs/java/safety.md
 msgid "**They cannot use or close the object the call is for**: the client (and its batch and its pool), the connection being served (`peer()` and `peerCertificate()` are the exception, and `close()`: the connection ends when the function returns). Doing so throws `IllegalStateException` in the function, instead of freeing memory the call still uses or waiting for itself (of a `Pool`, `get` and `close`). Other objects (another client, a queue, a logger) they may use. What a call of an `Envelope` calls, its streams among them, cannot close that envelope nor change its settings either: the same exception (up to 1.3.0, it waited for ever). Those of an `AsyncPool` may use the pool ([change it](1), send a request) but not close it nor another `AsyncPool`, nor wait for an answer."
-msgstr ""
+msgstr "**呼び出しの対象であるオブジェクトを、使うことも閉じることもできません**: クライアント（とそのバッチとそのプール）、応答している接続（例外は `peer()`、`peerCertificate()`、`close()` で、接続は関数が戻ると終わります）。そうすると、呼び出しがまだ使っているメモリを解放したり自分自身を待ったりする代わりに、関数の中で `IllegalStateException` がスローされます（`Pool` では `get` と `close`）。ほかのオブジェクト（別のクライアント、キュー、ロガー）は使ってもかまいません。`Envelope` の呼び出しが呼び出すものは、そのストリームも含めて、そのエンベロープを閉じることも、設定を変えることもできません。同じ例外です（1.3.0 までは、無制限に待ちました）。`AsyncPool` のものは、プールを使えますが（[変更](1)、リクエストの送信）、それも別の `AsyncPool` も閉じられず、応答を待つこともできません。"
 
 #: docs/java/safety.md
 msgid "**Nothing they throw crosses into native code.** What a trace throws is dropped, and the request goes on. What a request hook throws refuses the request, with what it threw as the reason. What a `Transport` or an `AsyncTransport` throws, or what its stage fails with, fails the request, as a `KmipException` with its message. What a handler's function throws refuses the server's request ([which way](1)). What a progress function or a logger throws is dropped. What a stream of an `Envelope` throws ends the call, and `sealStream` or `openStream` throws it. An `Error` (`OutOfMemoryError`, `StackOverflowError`) is caught the same way."
-msgstr ""
+msgstr "**スローしたものがネイティブコードに入ることは決してありません。** トレースがスローしたものは捨てられ、リクエストは続きます。リクエストフックがスローしたものは、それを理由としてリクエストを拒否します。`Transport` または `AsyncTransport` がスローしたもの、またはそのステージの失敗は、そのメッセージを持つ `KmipException` としてリクエストを失敗させます。ハンドラーの関数がスローしたものは、サーバーのリクエストを拒否します（[どのように](1)）。進行状況の関数またはロガーがスローしたものは捨てられます。`Envelope` のストリームがスローしたものは、呼び出しを終わらせ、`sealStream` または `openStream` がスローします。`Error`（`OutOfMemoryError`、`StackOverflowError`）も同じように捕捉されます。"
 
 #: docs/java/safety.md
 msgid "**They run on a thread the JVM knows** ([which one](1)). On an `AsyncPool` that is the library's own thread, attached to the JVM as a daemon thread: it has no context class loader of an application server and no thread-local of yours."
-msgstr ""
+msgstr "**JVM が知っているスレッドで実行されます**（[どれか](1)）。`AsyncPool` では、デーモンスレッドとして JVM に接続された、ライブラリ自身のスレッドです。アプリケーションサーバーのコンテキストクラスローダーも、自分のスレッドローカルもありません。"
 
 #: docs/java/safety.md
 msgid "**They should be quick.** The request, or the whole asynchronous pool, waits for them."
-msgstr ""
+msgstr "**短時間で終わるべきです。** リクエスト、または非同期プール全体が、それを待ちます。"
 
 #: docs/java/safety.md
 msgid "How it is made: there is one native entry point per kind of function for the whole JVM, not one per client. The library passes back a number that names the Java object in a table; it never holds an address of the Java heap, and the garbage collector is free to move everything. The table refers weakly to a trace and a request hook, which their client or pool keeps alive."
-msgstr ""
+msgstr "作り: 関数の種類ごとに、クライアントごとではなく JVM 全体で 1 つのネイティブのエントリーポイントがあります。ライブラリは、表の中の Java オブジェクトを示す番号を返します。Java のヒープのアドレスを持つことは決してないので、ガベージコレクターはすべてを自由に移動できます。表は、トレースとリクエストフックを弱く参照し、それらを存続させるのはクライアントまたはプールです。"
 
 #: docs/java/safety.md
 msgid "There are three ways, and they look different."
-msgstr ""
+msgstr "3 つの形があり、見え方が異なります。"
 
 #: docs/java/safety.md
 msgid "**1. The library reports an error.** Almost everything: a refused connection, a bad certificate, a server that says no, a response that is not KMIP. It is a `KmipException` ([exceptions](1)). The JVM is fine."
-msgstr ""
+msgstr "**1. ライブラリがエラーを報告する。** ほとんどすべてです: 拒否された接続、誤った証明書、拒否するサーバー、KMIP ではないレスポンス。`KmipException` です（[例外](1)）。JVM に問題はありません。"
 
 #: docs/java/safety.md
 msgid "**2. The library panics.** A defect in the Rust code that Rust itself detects (an index out of range, an arithmetic overflow in a debug build). Every function of the C ABI catches it at the boundary. One that returns a status returns an error: the program sees a `KmipException` of the kind `INTERNAL` with the message `the library panicked: this is a defect, report it`. One that returns a value (a getter of a response, an item's field) returns an empty one instead, null, 0 or `false`, not an error; one that returns nothing (a `_free`) just returns ([the C table](1)). The panic's message goes to standard error. The JVM goes on. Close that client and open another; report it."
-msgstr ""
+msgstr "**2. ライブラリがパニックを起こす。** Rust 自身が検出する、Rust のコードの欠陥です（範囲外のインデックス、デバッグビルドでの算術オーバーフロー）。C ABI のすべての関数が、境界で捕捉します。ステータスを返すものはエラーを返し、プログラムには、メッセージが `the library panicked: this is a defect, report it` の、種類 `INTERNAL` の `KmipException` が見えます。値を返すもの（レスポンスのゲッター、アイテムのフィールド）は、エラーではなく、代わりに空の値 null、0、`false` を返します。何も返さないもの（`_free`）は、そのまま戻ります（[C の表](1)）。パニックのメッセージは標準エラーに渡ります。JVM は続きます。そのクライアントを閉じ、別のものを開き、報告してください。"
 
 #: docs/java/safety.md
 msgid "**3. Native code crashes.** A memory fault (`SIGSEGV`, an access violation on Windows) in the library or in OpenSSL cannot be caught: the operating system ends the process. No exception is thrown, no `finally` runs, no shutdown hook runs. The JVM writes a crash log, `hs_err_pid<pid>.log`, in the working directory (or where `-XX:ErrorFile=` says), that starts like this:"
-msgstr ""
+msgstr "**3. ネイティブコードがクラッシュする。** ライブラリまたは OpenSSL の中のメモリ違反（`SIGSEGV`、Windows ではアクセス違反）は捕捉できません。オペレーティングシステムがプロセスを終わらせます。例外はスローされず、`finally` もシャットダウンフックも実行されません。JVM は、作業ディレクトリ（または `-XX:ErrorFile=` が示すところ）に、次のように始まるクラッシュログ `hs_err_pid<pid>.log` を書きます。"
 
 #: docs/java/safety.md
 msgid "and has, further down, the stack of the thread, with the Java frames that led there (`io.github.kmipkit.Native.kmip_...`, then `Client.send`)."
-msgstr ""
+msgstr "さらに下に、そこに至った Java のフレーム（`io.github.kmipkit.Native.kmip_...`、次に `Client.send`）を含む、スレッドのスタックがあります。"
 
 #: docs/java/safety.md
 msgid "What the project does so that the third does not happen:"
-msgstr ""
+msgstr "3 つ目が起こらないように、プロジェクトが行っていること:"
 
 #: docs/java/safety.md
 msgid "The Rust library has no `unsafe` code of its own, but a few calls to OpenSSL in one file; the C ABI, which must have it, is where the pointers of other languages are checked ([security](1))."
-msgstr ""
+msgstr "Rust ライブラリには、1 つのファイルの中の OpenSSL の少数の呼び出しを除いて、独自の `unsafe` のコードがありません。それが必要な C ABI が、ほかの言語のポインターを検査するところです（[セキュリティ](1)）。"
 
 #: docs/java/safety.md
 msgid "The binding never gives the library a pointer it could misuse from Java: closed objects are refused in Java, callbacks cannot free what is in use, and every structure is laid out as the C header says, which a test (`LayoutTest`) computes from the header itself."
-msgstr ""
+msgstr "バインディングが、Java から誤用されうるポインターをライブラリに渡すことは決してありません。閉じたオブジェクトは Java で拒否され、コールバックは使用中のものを解放できず、すべての構造体は C のヘッダーのとおりに配置されます。テスト（`LayoutTest`）が、ヘッダー自体からそれを計算しています。"
 
 #: docs/java/safety.md
 msgid "The tests of the C ABI run under the address and undefined-behaviour sanitizers on Linux and macOS ([testing.md](1))."
-msgstr ""
+msgstr "C ABI のテストは、Linux と macOS で、アドレスおよび未定義動作のサニタイザーを使って実行されます（[testing.md](1)）。"
 
 #: docs/java/safety.md
 msgid "What it cannot rule out: a defect in OpenSSL, one of the JVM itself ([the one of Windows before JDK 28](1) is worked around), and **a native library that does not agree with the jar**. When it loads the library, the jar checks its binary interface: a library of another ABI is refused ([troubleshooting](2)), unless `-Dkmipkit.library.checkAbi=false` turns the check off. A function that is missing is detected when it is called. A library that claims the jar's ABI and lays out a structure otherwise (one built apart from a modified source, or with the check turned off) is not detected, and using it is undefined. Ship the jar with a library of its ABI, the release it was generated against or newer, or both built from the same commit ([releases](3))."
-msgstr ""
+msgstr "排除できないもの: OpenSSL の欠陥、JVM 自体の欠陥（[JDK 28 より前の Windows のもの](1)は回避しています）、そして **jar と一致しないネイティブライブラリ** です。ライブラリを読み込むとき、jar はそのバイナリインターフェイスを検査します。`-Dkmipkit.library.checkAbi=false` で検査を無効にしない限り、別の ABI のライブラリは拒否されます（[トラブルシューティング](2)）。足りない関数は、呼び出されたときに検出されます。jar の ABI であると示しながら、構造体を別の形で配置するライブラリ（変更したソースから別にビルドしたもの、または検査を無効にした場合）は検出されず、使ったときの動作は未定義です。jar は、その ABI のライブラリとともに配布してください。生成したときのリリースか、より新しいもの、または同じコミットから両方をビルドしたものです（[リリース](3)）。"
 
 #: docs/java/safety.md
 msgid "`Kmip.libraryVersion()` says the version of the loaded library and `Kmip.abiVersion()` its ABI, for a start-up check or a log line. What to send when reporting a crash is in [troubleshooting](1)."
-msgstr ""
+msgstr "起動時の検査またはログの行のために、`Kmip.libraryVersion()` は読み込んだライブラリのバージョンを、`Kmip.abiVersion()` はその ABI を示します。クラッシュを報告するときに何を送るかは、[トラブルシューティング](1)にあります。"
 
 #: docs/java/safety.md
 msgid "Everything read from the network is read by the Rust library, not by Java, and is bounded and parsed into errors:"
-msgstr ""
+msgstr "ネットワークから読み取るすべてのものは、Java ではなく Rust ライブラリが読み取ります。上限があり、誤りはエラーになります。"
 
 #: docs/java/safety.md
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`maxMessageSize`, `maxDepth` change both; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
-msgstr ""
+msgstr "16 MiB を超える、または 64 階層より深くネストしたレスポンスは、そのためのメモリを確保する前に拒否されます（どちらも `maxMessageSize` と `maxDepth` で変えられます。メッセージが、それを読み取るスタックをあふれさせることがないように、128 を超える深さは受け付けません）。"
 
 #: docs/java/safety.md
 msgid "A response that is not valid KMIP is a `KmipException` of the kind `INVALID_RESPONSE`, never skipped over in silence."
-msgstr ""
+msgstr "有効な KMIP ではないレスポンスは、種類 `INVALID_RESPONSE` の `KmipException` になり、黙って読み飛ばされることは決してありません。"
 
 #: docs/java/safety.md
 msgid "The parsers are fuzzed; what that covers and what it does not is in [security.md](1). Nothing received is deserialized into Java classes by name, and nothing is loaded or run: a response becomes records, `Item`s, numbers, texts and `byte[]`."
-msgstr ""
+msgstr "パーサーはファジングしています。対象に含まれるものと含まれないものは、[security.md](1) にあります。受け取ったものが、名前で Java のクラスにデシリアライズされることも、読み込まれたり実行されたりすることもありません。レスポンスは、レコード、`Item`、数値、テキスト、`byte[]` になります。"
 
 #: docs/java/safety.md
 msgid "The full account for the library, with what is **not** erased, is [secrets.md](1). The JVM adds its own part: Java cannot erase what the garbage collector manages, except an array the program fills itself."
-msgstr ""
+msgstr "ライブラリについての、**消去されない** ものも含む全体の説明は、[secrets.md](1) にあります。JVM では、さらに次のことがあります。Java は、プログラムが自分で値を埋める配列を除き、ガベージコレクターが管理するものを消去できません。"
 
 #: docs/java/safety.md
 msgid "Native memory the binding uses to pass a request or read a response"
-msgstr ""
+msgstr "リクエストを渡し、レスポンスを読み取るためにバインディングが使うネイティブメモリ"
 
 #: docs/java/safety.md
 msgid "Lives for one call, in a confined `Arena`. Every text and byte string written there is overwritten with zeros when the call ends, then freed."
-msgstr ""
+msgstr "限定された `Arena` の中で、1 回の呼び出しの間だけ存在します。そこに書かれたすべてのテキストとバイト列は、呼び出しが終わるときにゼロで上書きされ、その後に解放されます。"
 
 #: docs/java/safety.md
 msgid "A `byte[]` the program gave (`data(bytes)`, `Item.bytes(tag, bytes)`)"
-msgstr ""
+msgstr "プログラムが渡した `byte[]`（`data(bytes)`、`Item.bytes(tag, bytes)`）"
 
 #: docs/java/safety.md
 msgid "The program's. A request keeps the array it was given; an `Item` keeps a copy."
-msgstr ""
+msgstr "プログラムのものです。リクエストは渡された配列を保持し、`Item` はコピーを保持します。"
 
 #: docs/java/safety.md
 msgid "A `byte[]` in a response (`data()`, `client.keyBytes(...)`)"
-msgstr ""
+msgstr "レスポンスの `byte[]`（`data()`、`client.keyBytes(...)`）"
 
 #: docs/java/safety.md
 msgid "A fresh array on the Java heap. The program can fill it with zeros when done; a response returns its own array each time, so that erases the response's copy too."
-msgstr ""
+msgstr "Java のヒープの新しい配列です。プログラムは、終わったらゼロで埋められます。レスポンスは毎回自身の配列を返すので、それでレスポンスのコピーも消去されます。"
 
 #: docs/java/safety.md
 msgid "The raw message of a response (`rawTtlv()`...)"
-msgstr ""
+msgstr "レスポンスの生のメッセージ（`rawTtlv()` など）"
 
 #: docs/java/safety.md
 msgid "A `byte[]` with everything in it, the key of a *Get* included, kept by the response until the collector frees it."
-msgstr ""
+msgstr "*Get* の鍵も含めて、すべてが入った `byte[]`。コレクターが解放するまで、レスポンスが保持します。"
 
 #: docs/java/safety.md
 msgid "An answer that could not be read (`error.unreadAnswer()`)"
-msgstr ""
+msgstr "読み取れなかったレスポンス（`error.unreadAnswer()`）"
 
 #: docs/java/safety.md
 msgid "Only if the program turned `keepUnreadAnswer` on. The library's copy is erased when the exception is made; the exception holds a copy, its bytes and its text as arrays, until it is collected. `bytes()` is that array: `erase()` fills both with zeros. A `String` from `text()` cannot be erased. Serializing the exception leaves it out."
-msgstr ""
+msgstr "プログラムが `keepUnreadAnswer` を有効にした場合だけです。ライブラリのコピーは、例外を作るときに消去されます。例外は、回収されるまで、バイト列とテキストを配列としてコピーで持ちます。`bytes()` はその配列で、`erase()` は両方をゼロで埋めます。`text()` の `String` は消去できません。例外のシリアライズからは除かれます。"
 
 #: docs/java/safety.md
 msgid "The request a `Transport` is handed (`exchange(byte[] request)`, [own transport](1))"
-msgstr ""
+msgstr "`Transport` に渡されるリクエスト（`exchange(byte[] request)`、[独自のトランスポート](1)）"
 
 #: docs/java/safety.md
 msgid "A copy of the whole message, key material included, filled with zeros as soon as `exchange` returns or throws. What the transport copied from it, and the array it returns, are the program's; the binding erases its own native copy of the answer."
-msgstr ""
+msgstr "鍵マテリアルも含むメッセージ全体のコピーで、`exchange` が戻るかスローするとすぐにゼロで埋められます。トランスポートがそこからコピーしたものと、返す配列は、プログラムのものです。バインディングは、レスポンスの自身のネイティブのコピーを消去します。"
 
 #: docs/java/safety.md
 msgid "The request an `AsyncTransport` is handed"
-msgstr ""
+msgstr "`AsyncTransport` に渡されるリクエスト"
 
 #: docs/java/safety.md
 msgid "The same, filled with zeros when the stage ends, when `exchange` throws, or when the transport is closed."
-msgstr ""
+msgstr "同じもので、ステージが終わったとき、`exchange` がスローしたとき、またはトランスポートが閉じられたときに、ゼロで埋められます。"
 
 #: docs/java/safety.md
 msgid "An `Item` (the object of a *Get*, a credential built by hand)"
-msgstr ""
+msgstr "`Item`（*Get* のオブジェクト、手で組み立てた認証情報）"
 
 #: docs/java/safety.md
 msgid "Immutable: its bytes cannot be erased, only collected."
-msgstr ""
+msgstr "不変: バイト列は消去できず、回収されるだけです。"
 
 #: docs/java/safety.md
 msgid "A `String` (a password, a PKCS#12 password)"
-msgstr ""
+msgstr "`String`（パスワード、PKCS#12 のパスワード）"
 
 #: docs/java/safety.md
 msgid "Cannot be erased in Java."
-msgstr ""
+msgstr "Java では消去できません。"
 
 #: docs/java/safety.md
 msgid "So a key the program reads with *Get* is in the Java heap, in more than one place, until the collector runs; and a heap dump of the JVM contains it. That is true of any Java program that holds a key. The way not to have it there is not to take it out: [use the key on the server](1)."
-msgstr ""
+msgstr "したがって、プログラムが *Get* で読み取った鍵は、コレクターが動作するまで、Java のヒープの 2 か所以上にあり、JVM のヒープダンプにも含まれます。鍵を持つどの Java のプログラムでも同じです。そこに置かない方法は、取り出さないことです: [サーバーで鍵を使ってください](1)。"
 
 #: docs/java/safety.md
 msgid "`toString()` of a request, a response, `Attributes`, a `Call`"
-msgstr ""
+msgstr "リクエスト、レスポンス、`Attributes`、`Call` の `toString()`"
 
 #: docs/java/safety.md
 msgid "Sizes in place of bytes: `EncryptRequest[uniqueIdentifier=key-1, data=<5 bytes>, ivCounterNonce=<12 bytes>]`."
-msgstr ""
+msgstr "バイト列の代わりにサイズ: `EncryptRequest[uniqueIdentifier=key-1, data=<5 bytes>, ivCounterNonce=<12 bytes>]`。"
 
 #: docs/java/safety.md
 msgid "`toString()` and `describe()` of an `Item`"
-msgstr ""
+msgstr "`Item` の `toString()` と `describe()`"
 
 #: docs/java/safety.md
 msgid "The same, for every Byte String and Big Integer: `Key Material=<32 bytes>`, `KeyMaterial: (32 bytes, hidden)`. A *Password* is `<6 characters>`. A text stays on its line: a line break is written `\\n`."
-msgstr ""
+msgstr "すべての Byte String と Big Integer について同じ: `Key Material=<32 bytes>`、`KeyMaterial: (32 bytes, hidden)`。*Password* は `<6 characters>` です。テキストは 1 行に収まり、改行は `\\n` と書かれます。"
 
 #: docs/java/safety.md
 msgid "`toString()` of `ClientOptions`, `ListenerOptions`"
-msgstr ""
+msgstr "`ClientOptions`、`ListenerOptions` の `toString()`"
 
 #: docs/java/safety.md
 msgid "`keyPem=<set>`, `pkcs12=<set>`, `password=<set>`. The user name, the host and the paths of files are shown."
-msgstr ""
+msgstr "`keyPem=<set>`、`pkcs12=<set>`、`password=<set>`。ユーザー名、ホスト、ファイルのパスは示されます。"
 
 #: docs/java/safety.md
 msgid "A trace event, `client.previewRequest(...)`"
-msgstr ""
+msgstr "トレースのイベント、`client.previewRequest(...)`"
 
 #: docs/java/safety.md
 msgid "`getMessage()`, `hint()`, `detail()`, `toString()` of a `KmipException`"
-msgstr ""
+msgstr "`KmipException` の `getMessage()`、`hint()`、`detail()`、`toString()`"
 
 #: docs/java/safety.md
 msgid "What was wrong and what the server said (its *Result Message*). Not the values of a request or a response, nor the answer `unreadAnswer()` gives."
-msgstr ""
+msgstr "何が誤っていたかと、サーバーが述べたこと（*Result Message*）。リクエストやレスポンスの値も、`unreadAnswer()` が返すレスポンスも示しません。"
 
 #: docs/java/safety.md
 msgid "`toString()` of an `UnreadAnswer`"
-msgstr ""
+msgstr "`UnreadAnswer` の `toString()`"
 
 #: docs/java/safety.md
 msgid "Its encoding and sizes: `UnreadAnswer[encoding=JSON, length=93, kept=9, bytes=<redacted>]`."
-msgstr ""
+msgstr "そのエンコーディングとサイズ: `UnreadAnswer[encoding=JSON, length=93, kept=9, bytes=<redacted>]`。"
 
 #: docs/java/safety.md
 msgid "`bytes()`, `text()` of an `UnreadAnswer`"
-msgstr ""
+msgstr "`UnreadAnswer` の `bytes()`、`text()`"
 
 #: docs/java/safety.md
 msgid "**Everything** that was kept of the answer."
-msgstr ""
+msgstr "保持したレスポンスの **すべて**。"
 
 #: docs/java/safety.md
 msgid "`rawTtlv()`, `rawJson()`, `rawXml()` of a response or of `BatchResults`"
-msgstr ""
+msgstr "レスポンスまたは `BatchResults` の `rawTtlv()`、`rawJson()`、`rawXml()`"
 
 #: docs/java/safety.md
 msgid "The `byte[]` itself (`Arrays.toString`, `HexFormat`)"
-msgstr ""
+msgstr "`byte[]` 自体（`Arrays.toString`、`HexFormat`）"
 
 #: docs/java/safety.md
 msgid "So: log exceptions, events, requests, responses and items freely; never log a raw message, an encoded item, an array or the text of an unread answer. A test of the binding (`SecretsTest`) goes over every request and response class by reflection and fails if a `toString()` shows the bytes it was given."
-msgstr ""
+msgstr "したがって、例外、イベント、リクエスト、レスポンス、アイテムは自由にログに記録してかまいませんが、生のメッセージ、エンコードしたアイテム、配列、読み取れなかったレスポンスのテキストは、決してログに記録しないでください。バインディングのテスト（`SecretsTest`）は、リフレクションですべてのリクエストとレスポンスのクラスを調べ、`toString()` が渡されたバイト列を示すと失敗します。"
 
 #: docs/java/safety.md
 msgid "A tree cannot tell a key from a certificate, so the sizes replace all bytes: ciphertexts, IVs, signatures and certificates too."
-msgstr ""
+msgstr "ツリーは鍵と証明書を区別できないので、すべてのバイト列がサイズに置き換えられます: 暗号文、IV、署名、証明書も同じです。"
 
 #: docs/java/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`insecureSkipVerification(true)`) has encryption without knowing who is at the other end."
@@ -5703,11 +5703,11 @@ msgstr "**通信中。** すべてが TLS の中で運ばれます。検証を�
 
 #: docs/java/stability.md
 msgid "Stability of the Java interface"
-msgstr ""
+msgstr "Java のインターフェイスの安定性"
 
 #: docs/java/stability.md
 msgid "Part of the [Java guide](1). What can be relied on today, what can change, and how to live with that. The project's releases, versions and promises that hold for every language are in [releases](2) and [governance](3); this page is what they mean for a Java program."
-msgstr ""
+msgstr "[Java のガイド](1)の一部です。今日頼れるもの、変わる可能性のあるもの、それにどう対応するかを説明します。すべての言語に共通の、プロジェクトのリリース、バージョン、約束は、[リリース](2)と[ガバナンス](3)にあります。このページは、それらが Java のプログラムにとって何を意味するかです。"
 
 #: docs/java/stability.md
 msgid "`1.5.1` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."

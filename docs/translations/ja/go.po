@@ -4299,7 +4299,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "`Options.Trace` of an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` の `Options.Trace`"
 
 #: docs/go/concurrency.md
 msgid "the pool's thread (a C thread Go adopts for the call)"
@@ -4315,7 +4315,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "`Options.RequestHook` of an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` の `Options.RequestHook`"
 
 #: docs/go/concurrency.md
 msgid "the pool's thread; in `ValidateRequest` and `PreviewRequest`, the goroutine that calls them"
@@ -4327,7 +4327,7 @@ msgstr "`Client` の `Transport.Exchange`"
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` の `Transport.Exchange`"
 
 #: docs/go/concurrency.md
 msgid "a goroutine of its own for each exchange"
@@ -5353,7 +5353,7 @@ msgstr ""
 
 #: docs/go/field-encryption.md
 msgid "The example is [`field_encryption`](1)."
-msgstr ""
+msgstr "サンプルは [`field_encryption`](1) です。"
 
 #: docs/go/field-encryption.md
 msgid "`Fingerprint(index)` of a value gives the argument for the second column, and for the query: the 64 digits, or `NULL` for a `NULL`."
@@ -5729,7 +5729,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "An `*Item` (the object of a *Get*, a credential built by hand)"
-msgstr ""
+msgstr "`*Item`（*Get* のオブジェクト、手で組み立てた認証情報）"
 
 #: docs/go/safety.md
 msgid "Its `Bytes` are a plain slice: `item.Wipe()` overwrites them, and those of every item inside."
@@ -5765,7 +5765,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "`fmt` and `json.Marshal` of an `*Item`"
-msgstr ""
+msgstr "`*Item` の `fmt` と `json.Marshal`"
 
 #: docs/go/safety.md
 msgid "Its description (`Item.String`, `GoString`, `Format`, `MarshalJSON`), for every verb: every Byte String and Big Integer as its size, `KeyMaterial: (32 bytes, hidden)`; a *Password* as `Password: (hidden)`. A text stays on its line: a line break or another control character is written escaped (`\\n`)."
@@ -5773,7 +5773,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "`fmt` of `Options`, `ListenerOptions`"
-msgstr ""
+msgstr "`Options`、`ListenerOptions` の `fmt`"
 
 #: docs/go/safety.md
 msgid "`KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password` as `<redacted>`. The user name, the host and the paths of files are shown. `json.Marshal` of an `Options` fails (its `Trace` is a function)."
