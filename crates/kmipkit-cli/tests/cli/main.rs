@@ -615,6 +615,16 @@ fn the_objects_of_a_server_moved_to_another() {
     assert!(ran.err.contains("name the same file"), "{}", ran.err);
     std::fs::remove_file(&table).unwrap();
     assert_eq!(lab.server.state.lock().unwrap().received.len(), asked);
+    // Two files in folders that are not there are not one.
+    let (no, nor) = (lab.path("no/a.journal"), lab.path("nor/a.csv"));
+    let args = [
+        &["transfer", "old", "--config", &config, "--server", "old"],
+        &wrapped[..],
+        &["--journal", &no, "--table", &nor],
+    ];
+    let ran = lab.bare(&args.concat(), &[]);
+    assert_eq!(ran.code, 1, "{}", ran.err);
+    assert!(ran.err.contains("a.journal"), "{}", ran.err);
 
     // One server, whatever way it is written: over HTTPS the port is the same.
     let same = "servers:\n  a:\n    host: kms.example\n  b:\n    host: KMS.example\n    port: 5696\n  \

@@ -128,7 +128,8 @@ fn move_objects(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     }
     if let Some(table) = args.value("table") {
         let place = |path: &str| place_of(Path::new(path)).ok();
-        if place(table) == place(journal) {
+        // Two that cannot be found are not one.
+        if place(table).is_some_and(|table| Some(table) == place(journal)) {
             return Err(Failure::Usage(
                 "--table and --journal name the same file".into(),
             ));
