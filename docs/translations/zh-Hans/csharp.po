@@ -763,19 +763,19 @@ msgstr "客户端在打开第一个连接时读取一次 CA、证书和密钥文
 
 #: docs/csharp/connecting.md
 msgid "TLS 1.2 and 1.3 are accepted, with the cipher suites OpenSSL offers by default. KMIP allows nothing older than 1.2, so nothing older can be requested."
-msgstr ""
+msgstr "接受 TLS 1.2 和 1.3，使用 OpenSSL 默认提供的密码套件。KMIP 不允许比 1.2 更旧的版本，因此无法请求更旧的版本。"
 
 #: docs/csharp/connecting.md
 msgid "Both lists use OpenSSL syntax, not .NET `TlsCipherSuite` names. The library leaves the default choice to OpenSSL ([decision 0008](1))."
-msgstr ""
+msgstr "两个列表都使用 OpenSSL 的语法，而不是 .NET 的 `TlsCipherSuite` 名称。库把默认的选择交给 OpenSSL（[决策 0008](1)）。"
 
 #: docs/csharp/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have throws `ErrorKind.Configuration` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`.WithMinimumTlsVersion(TlsVersion.Tls1_3)`), and check the group agreed on (`client.TlsDetails()`)."
-msgstr ""
+msgstr "**混合组需要 OpenSSL 3.5 或更高版本**（在本端），以及 TLS 具有 ML-KEM 混合组的服务器。该 OpenSSL 所没有的名称，在连接时会抛出 `ErrorKind.Configuration`。如果只有混合组，没有其中任何一个的服务器会拒绝 TLS 1.3；但默认允许的 TLS 1.2 仍可以协商不使用任何组的密钥交换（RSA、有限域 Diffie-Hellman），它不是后量子的。要强制使用混合组，请同时把最低版本设为 TLS 1.3（`.WithMinimumTlsVersion(TlsVersion.Tls1_3)`），并检查所协商的组（`client.TlsDetails()`）。"
 
 #: docs/csharp/connecting.md
 msgid "**The group agreed on** is read from the connection, with the version and the cipher suite. It has the same names, and a group with none is its number (`0x11ee`). `Group` is null when TLS 1.2 used RSA key transport or finite-field Diffie-Hellman. Over HTTPS, the details are those of the last connection opened. With a connection for each request, they are those of the last one closed after its request."
-msgstr ""
+msgstr "**所协商的组**从连接中读取，同时读取版本和密码套件。它使用同样的名称，没有名称的组为其编号（`0x11ee`）。当 TLS 1.2 使用了 RSA 密钥传输或有限域 Diffie-Hellman 时，`Group` 为 null。使用 HTTPS 时，这些内容属于最后打开的连接。每个请求使用一个连接时，则属于最后一个在请求之后关闭的连接。"
 
 #: docs/csharp/connecting.md
 msgid "An `AsyncPool` has it too (`pool.TlsDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
@@ -803,171 +803,171 @@ msgstr "`ClientOptions.CheckTls` 会像连接时那样读取文件并把一切�
 
 #: docs/csharp/connecting.md
 msgid "The library sends any of the three encodings over either transport. Which combinations a server accepts depends on the server: Cosmian KMS 5.30.0, for example, accepts TTLV over both and JSON over HTTPS only ([interop.md](1)). An unsupported combination shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
-msgstr ""
+msgstr "库可以通过两种传输方式中的任何一种发送三种编码中的任何一种。服务器接受哪些组合取决于服务器：例如，Cosmian KMS 5.30.0 在两种方式上都接受 TTLV，只在 HTTPS 上接受 JSON（[interop.md](1)）。不支持的组合会表现为连接关闭、HTTP 状态或超时（[故障排查](2)）。"
 
 #: docs/csharp/connecting.md
 msgid "The HTTPS requests are performed by the native library, not `HttpClient`."
-msgstr ""
+msgstr "HTTPS 请求由本机库发出，而不是由 `HttpClient` 发出。"
 
 #: docs/csharp/connecting.md
 msgid "The library writes what KMIP specifies unless told otherwise. What a known server needs beyond that is its **profile**: the settings that one product at one version needs, each with its rationale ([profiles.md](1)). Choose it per connection by product and version:"
-msgstr ""
+msgstr "除非另行指定，库按 KMIP 的规定书写。某台已知服务器在此之外的需要就是它的 **profile**：某个产品的某个版本所需的各项设置，每项都附有理由（[profiles.md](1)）。请针对每个连接按产品和版本选择它："
 
 #: docs/csharp/connecting.md
 msgid "`Profile.Find` knows only the versions the profile was prepared for: any other throws `KmipLibraryException` with `ErrorKind.InvalidArgument`, whose message lists the known versions so the program can choose one explicitly before connecting."
-msgstr ""
+msgstr "`Profile.Find` 只知道 profile 所针对的那些版本：其他任何版本都会抛出带有 `ErrorKind.InvalidArgument` 的 `KmipLibraryException`，其消息列出已知的版本，使程序可以在连接之前明确选择一个。"
 
 #: docs/csharp/connecting.md
 msgid "A program talking to several servers creates one `Client` for each with its server's profile, and sends the same calls to all of them without branching on the server. Settings on `ClientOptions` override the profile, and a [`Call`](1) or [batch](2) overrides `ClientOptions`:"
-msgstr ""
+msgstr "与多台服务器通信的程序为每台创建一个使用其服务器 profile 的 `Client`，并把同样的调用发给所有服务器，而不针对服务器作分支处理。`ClientOptions` 上的设置优先于 profile，[`Call`](1) 或[批处理](2)优先于 `ClientOptions`："
 
 #: docs/csharp/connecting.md
 msgid "[`examples/Profiles.cs`](1) is a complete runnable program demonstrating two servers, profile detection, loading an external profile file, and per-call overrides."
-msgstr ""
+msgstr "[`examples/Profiles.cs`](1) 是一个完整的、可以运行的程序，演示两台服务器、profile 的检测、加载外部的 profile 文件，以及针对单个调用的覆盖设置。"
 
 #: docs/csharp/connecting.md
 msgid "A program can inspect what every built-in or loaded profile sets and why via `Profile.All()`, `profile.Entries()`, and `profile.Settings()`:"
-msgstr ""
+msgstr "程序可以通过 `Profile.All()`、`profile.Entries()` 和 `profile.Settings()` 查看每个内置或已加载的 profile 设置什么以及原因："
 
 #: docs/csharp/connecting.md
 msgid "Every setting, its default and precedence are in [settings](1)."
-msgstr ""
+msgstr "每个设置、它的默认值和优先顺序见[设置](1)。"
 
 #: docs/csharp/connecting.md
 msgid "A program that does not know which server it is talking to can ask it. `client.DetectProfile()` sends one *Query* (*Query Server Information*) and returns a `DetectedProfile`: what the server reports about itself, and any matching profile, built-in or [loaded](1) ([profiles.md](2)). **It only suggests**: the connection continues unchanged, and no connection ever calls it automatically. The program decides whether to reconnect with the suggested profile:"
-msgstr ""
+msgstr "不知道自己在与哪台服务器通信的程序可以询问它。`client.DetectProfile()` 发送一次 *Query*（*Query Server Information*），并返回 `DetectedProfile`：服务器对自己的说明，以及任何相符的 profile，内置的或[已加载的](1)（[profiles.md](2)）。**它只是建议**：连接保持不变，也没有任何连接会自动调用它。由程序决定是否使用所建议的 profile 重新连接："
 
 #: docs/csharp/connecting.md
 msgid "Trimmed strings reported by the server; `null` if omitted."
-msgstr ""
+msgstr "服务器所报告的字符串，去掉前后的空格；没有给出时为 `null`。"
 
 #: docs/csharp/connecting.md
 msgid "Parsed `major.minor.patch` version, or `null`."
-msgstr ""
+msgstr "解析后的 `major.minor.patch` 版本，或 `null`。"
 
 #: docs/csharp/connecting.md
 msgid "Recognized product name (e.g. `\"Cosmian KMS\"`), or `null`."
-msgstr ""
+msgstr "所识别的产品名称（例如 `\"Cosmian KMS\"`），或 `null`。"
 
 #: docs/csharp/connecting.md
 msgid "Exact matching profiles (loaded profiles before built-in ones); `Profile` is the first or `null`."
-msgstr ""
+msgstr "完全相符的 profile（已加载的在内置的之前）；`Profile` 是第一个，或 `null`。"
 
 #: docs/csharp/connecting.md
 msgid "When there is no exact match, the profile of the nearest **older** known version, or `null`. Never applied automatically: only the program can choose to try it."
-msgstr ""
+msgstr "没有完全相符的 profile 时，最接近的**更旧**的已知版本的 profile，或 `null`。绝不会自动应用：只有程序才能选择试用它。"
 
 #: docs/csharp/connecting.md
 msgid "Human-readable one-sentence summary."
-msgstr ""
+msgstr "供人阅读的一句话概要。"
 
 #: docs/csharp/connecting.md
 msgid "`DetectedProfile` is a managed copy with nothing to dispose. `AsyncPool` offers `await pool.DetectProfileAsync(cancellationToken)` without blocking ([concurrency](1))."
-msgstr ""
+msgstr "`DetectedProfile` 是托管的副本，没有需要释放的内容。`AsyncPool` 提供不阻塞的 `await pool.DetectProfileAsync(cancellationToken)`（[并发](1)）。"
 
 #: docs/csharp/connecting.md
 msgid "With a `QueryResponse` already in hand, `Profile.Identify(answer)` runs the same matching locally, reading only `VendorIdentification` and `ServerInformation`:"
-msgstr ""
+msgstr "如果已有 `QueryResponse`，`Profile.Identify(answer)` 会在本地进行同样的匹配，只读取 `VendorIdentification` 和 `ServerInformation`："
 
 #: docs/csharp/connecting.md
 msgid "`profile.Identifies()` returns a `ProfileIdentifies` record (`VendorIdentification`, `ServerName`, `ProductName`, `VersionFrom`), or `null` if the profile cannot be auto-detected."
-msgstr ""
+msgstr "`profile.Identifies()` 返回 `ProfileIdentifies` record（`VendorIdentification`、`ServerName`、`ProductName`、`VersionFrom`），如果 profile 无法自动检测则返回 `null`。"
 
 #: docs/csharp/connecting.md
 msgid "A server the library has no profile for, or a version it has not measured, can load a YAML profile file at run time ([profiles/format.md](1)):"
-msgstr ""
+msgstr "对于库没有相应 profile 的服务器，或库没有实测过的版本，可以在运行时加载 YAML profile 文件（[profiles/format.md](1)）："
 
 #: docs/csharp/connecting.md
 msgid "Load the profile from a file or string into the process registry and return it at `version`."
-msgstr ""
+msgstr "从文件或字符串把 profile 加载到进程的登记表中，并返回 `version` 的 profile。"
 
 #: docs/csharp/connecting.md
 msgid "Load all versions from a file or string so `Profile.Find` and `DetectProfile` can use them."
-msgstr ""
+msgstr "从文件或字符串加载所有版本，使 `Profile.Find` 和 `DetectProfile` 可以使用它们。"
 
 #: docs/csharp/connecting.md
 msgid "Validate profile YAML text without loading it or comparing against existing profiles."
-msgstr ""
+msgstr "检查 profile 的 YAML 文本，而不加载它，也不与已有的 profile 比较。"
 
 #: docs/csharp/connecting.md
 msgid "Whether the profile is built into `kmipkit_c` (`false` if loaded), and its measurement provenance."
-msgstr ""
+msgstr "profile 是否内置在 `kmipkit_c` 中（已加载的为 `false`），以及其实测的来源。"
 
 #: docs/csharp/connecting.md
 msgid "**Strictly validated**: invalid YAML or missing files throw `KmipLibraryException` with `ErrorKind.InvalidArgument`, naming the file, line, column and key."
-msgstr ""
+msgstr "**严格检查**：无效的 YAML 或缺失的文件会抛出带有 `ErrorKind.InvalidArgument` 的 `KmipLibraryException`，指明文件、行、列和键。"
 
 #: docs/csharp/connecting.md
 msgid "**Process-wide**: once loaded, a profile lives for the rest of the process and is visible to `Profile.Find`, `Profile.All()`, `DetectProfile()`, and error hints from any thread."
-msgstr ""
+msgstr "**整个进程有效**：profile 加载之后，在进程的其余时间一直存在，任何线程的 `Profile.Find`、`Profile.All()`、`DetectProfile()` 和错误提示都能看到它。"
 
 #: docs/csharp/connecting.md
 msgid "**No silent overwrites**: loading an identical profile returns the first one; conflicting definitions for an existing product and version are refused. At most 256 profile files can be loaded per process."
-msgstr ""
+msgstr "**不会悄悄覆盖**：加载相同的 profile 会返回第一个；对已有产品和版本的相互冲突的定义会遭到拒绝。每个进程最多可以加载 256 个 profile 文件。"
 
 #: docs/csharp/connecting.md
 msgid "**Wire settings only**: a profile sets only the settings under [server compatibility](1) — never TLS, credentials, host, port, `IdentifierCheck` or `KeepUnreadAnswer`."
-msgstr ""
+msgstr "**只涉及传输形式的设置**：profile 只设置[服务器兼容性](1)之下的各设置，绝不设置 TLS、凭据、主机、端口、`IdentifierCheck` 或 `KeepUnreadAnswer`。"
 
 #: docs/csharp/connecting.md
 msgid "Besides a client certificate, a server may require a KMIP credential in every request. Given to `ClientOptions`, it is sent with every call:"
-msgstr ""
+msgstr "除客户端证书之外，服务器可能还要求每个请求都带有 KMIP 凭据。将其交给 `ClientOptions` 后，会随每个调用发送："
 
 #: docs/csharp/connecting.md
 msgid "Other KMIP credential types (device, attestation, one-time password, hashed password, ticket and, in KMIP 3.0, password and certificate) are built as `Item` structures and given to the options too, one call for each (from 1.4.0 on):"
-msgstr ""
+msgstr "其他类型的 KMIP 凭据（设备、证明、一次性密码、哈希后的密码、票据，以及 KMIP 3.0 中的密码和证书）构造为 `Item` 结构，同样交给选项，每个调用一次（自 1.4.0 起）："
 
 #: docs/csharp/connecting.md
 msgid "A credential the program gets later, such as the ticket of a *Login*, is added to a connected client:"
-msgstr ""
+msgstr "程序之后得到的凭据，例如 *Login* 的票据，加入已连接的客户端："
 
 #: docs/csharp/connecting.md
 msgid "`client.RemoveCredential(cred)` stops sending it and returns `true` if at least one matching credential was removed (for example after `Logout`). An `AsyncPool` has both methods too, for every thread that shares it ([changing the pool](1)). With a `Pool`, add it to each client it lends, where it lasts until the client is returned."
-msgstr ""
+msgstr "`client.RemoveCredential(cred)` 会停止发送它，如果至少移除了一个相符的凭据，则返回 `true`（例如在 `Logout` 之后）。`AsyncPool` 也有这两个方法，对共用它的每个线程有效（[更改连接池](1)）。使用 `Pool` 时，请将其加入它所借出的每个客户端，在那里持续到归还该客户端。"
 
 #: docs/csharp/connecting.md
 msgid "`ClientOptions.ToString()` prints `Password=<set>`, and no preview or trace ever prints a *Password*."
-msgstr ""
+msgstr "`ClientOptions.ToString()` 输出 `Password=<set>`，任何预览或跟踪都绝不输出 *Password*。"
 
 #: docs/csharp/connecting.md
 msgid "By default `Client.Connect` asks the server which versions it speaks (*Discover Versions*) and takes the first of its list, its order of preference, that the client allows. You can narrow or pin it:"
-msgstr ""
+msgstr "默认情况下，`Client.Connect` 询问服务器支持哪些版本（*Discover Versions*），并使用其列表中（按服务器的优先顺序）第一个客户端允许的版本。你可以缩小范围或固定它："
 
 #: docs/csharp/connecting.md
 msgid "`client.Version` reports the negotiated `KmipVersion` (`client.Version.Label()` gives `\"2.0\"`, `\"2.1\"`, or `\"3.0\"`). Every version the server advertises — including older ones like 1.4 — can be read from `DiscoverVersions`:"
-msgstr ""
+msgstr "`client.Version` 报告所协商的 `KmipVersion`（`client.Version.Label()` 给出 `\"2.0\"`、`\"2.1\"` 或 `\"3.0\"`）。服务器所公布的每个版本，包括 1.4 等更旧的版本，都可以从 `DiscoverVersions` 中读取："
 
 #: docs/csharp/connecting.md
 msgid "The API is identical across versions. Anything absent from the negotiated version is refused locally before sending, with a `KmipLibraryException` where `IsNotInVersion` is `true` ([versioning.md](1))."
-msgstr ""
+msgstr "API 在各版本之间相同。所协商的版本没有的任何内容，都会在发送之前于本地遭到拒绝，抛出 `IsNotInVersion` 为 `true` 的 `KmipLibraryException`（[versioning.md](1)）。"
 
 #: docs/csharp/connecting.md
 msgid "`Connect.cs` prints this along with the versions. An unsupported operation throws `KmipServerException` (`ErrorKind.Server`) with `ResultReason == ResultReason.OperationNotSupported`."
-msgstr ""
+msgstr "`Connect.cs` 会输出这些内容以及各版本。不支持的操作会抛出 `KmipServerException`（`ErrorKind.Server`），其 `ResultReason == ResultReason.OperationNotSupported`。"
 
 #: docs/csharp/connecting.md
 msgid "By default a client waits 30 seconds for each read and write (`WithTimeout`, `WithConnectTimeout`), bounds a whole exchange to 120 seconds (`WithExchangeTimeout`), reconnects automatically when a connection drops, and retries read-only requests once. The rules are in [connections.md](1); every timeout and retry knob is in [settings](2)."
-msgstr ""
+msgstr "默认情况下，客户端对每次读取和写入等待 30 秒（`WithTimeout`、`WithConnectTimeout`），把整个交互限制为 120 秒（`WithExchangeTimeout`），在连接断开时自动重新连接，并对只进行读取的请求重试一次。规则见 [connections.md](1)；每个超时和重试设置见[设置](2)。"
 
 #: docs/csharp/connecting.md
 msgid "Initial connection is attempted once by default. If your service may start before the KMS is ready, configure `WithConnectRetry`:"
-msgstr ""
+msgstr "默认情况下，只尝试一次建立初始连接。如果你的服务可能先于 KMS 就绪而启动，请配置 `WithConnectRetry`："
 
 #: docs/csharp/connecting.md
 msgid "A synchronous request blocks inside native code and cannot be cancelled mid-flight; `Timeout` and `ExchangeTimeout` bound the wait. One of an `AsyncPool` takes a `CancellationToken` ([threads](1))."
-msgstr ""
+msgstr "同步请求在本机代码内部阻塞，不能中途取消；`Timeout` 和 `ExchangeTimeout` 限制等待。`AsyncPool` 的请求接受 `CancellationToken`（[线程](1)）。"
 
 #: docs/csharp/connecting.md
 msgid "`Client` implements `IDisposable`: open it with `using`. Disposing sends a clean TLS close_notify alert ([connections.md](1)) and frees the native handle. See [safety](2) for what `Dispose()` waits for and how finalizers act as a safety net."
-msgstr ""
+msgstr "`Client` 实现 `IDisposable`：请用 `using` 打开它。释放时会发送正常的 TLS close_notify 警报（[connections.md](1)），并释放本机句柄。`Dispose()` 会等待什么，以及终结器如何作为安全网，见[安全](2)。"
 
 #: docs/csharp/connecting.md
 msgid "`Client.Connect` covers TLS and HTTPS. For anything else (a tunnel, a test double, or a custom transport), implement `ITransport` — one `Exchange(byte[])` method taking a request and returning the response, both in TTLV unless it says another encoding, plus an optional `Dispose()` — and pass it to `Client.Over`:"
-msgstr ""
+msgstr "`Client.Connect` 涵盖 TLS 和 HTTPS。对于其他任何方式（隧道、测试替身或自定义传输），请实现 `ITransport`：一个接受请求并返回响应的 `Exchange(byte[])` 方法，除非它指明另一种编码，否则两者都为 TTLV；以及可选的 `Dispose()`。然后将其交给 `Client.Over`："
 
 #: docs/csharp/connecting.md
 msgid "Passing `null` for `version` negotiates with *Discover Versions*. An exception thrown by `Exchange` (or returning `null`) fails the call with `KmipLibraryException`, closes the transport immediately via `Dispose()`, and marks the client closed for further calls (`ErrorKind.Connection`). The request `byte[]` passed to `Exchange` is wiped with `CryptographicOperations.ZeroMemory` as soon as `Exchange` returns or throws, because it may contain key material: copy anything that must outlive the call ([secrets](1))."
-msgstr ""
+msgstr "对 `version` 传入 `null` 表示用 *Discover Versions* 协商。`Exchange` 抛出的异常（或返回 `null`）会使调用以 `KmipLibraryException` 失败，立即通过 `Dispose()` 关闭传输，并把客户端标记为已关闭，不能进行之后的调用（`ErrorKind.Connection`）。传给 `Exchange` 的请求 `byte[]` 在 `Exchange` 返回或抛出时立即用 `CryptographicOperations.ZeroMemory` 擦除，因为其中可能含有密钥材料：请复制在调用之后仍需要的任何内容（[机密信息](1)）。"
 
 #: docs/csharp/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `new KmipException(ErrorKind.Configuration, why)`. The call fails with that kind and `NothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
@@ -975,11 +975,11 @@ msgstr "如果传输在写入任何内容之前发现无法发送（消息对隧
 
 #: docs/csharp/connecting.md
 msgid "A client created with `Client.Over` cannot reconnect or retry on its own. `Exchange` runs synchronously on the calling thread inside the native call ([what such a callback may do](1))."
-msgstr ""
+msgstr "用 `Client.Over` 创建的客户端不能自行重新连接或重试。`Exchange` 在进行调用的线程上、本机调用内部同步运行（[这样的回调可以做什么](1)）。"
 
 #: docs/csharp/connecting.md
 msgid "The rest is optional: members of `ITransport` with a default. From 1.4.0 on."
-msgstr ""
+msgstr "其余内容是可选的：即 `ITransport` 中具有默认实现的成员。自 1.4.0 起。"
 
 #: docs/csharp/connecting.md
 msgid "`Json` or `Xml`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
@@ -1027,147 +1027,147 @@ msgstr "对于 `AsyncPool` 有 `IAsyncTransport`，它的 `ExchangeAsync` 以 `T
 
 #: docs/csharp/requests.md
 msgid "Part of the [C# guide](1). How KMIP concepts look in C#: operation fields, object attributes, and arbitrary KMIP structures."
-msgstr ""
+msgstr "[C# 指南](1)的一部分。KMIP 的概念在 C# 中的样子：操作的字段、对象的属性，以及任意的 KMIP 结构。"
 
 #: docs/csharp/requests.md
 msgid "This page covers the request form: a request class per operation, with a property and fluent `With...` setter per field, passed to the operation's method on `Client` or `AsyncPool`. The [shortcuts](1) (`client.CreateAesKey(256).WithName(\"k\").Send()`) build the same request objects for the 22 operations programs write most. Use the request form when:"
-msgstr ""
+msgstr "本页讲述请求形式：每个操作一个请求类，每个字段一个属性和一个链式的 `With...` 设置方法，传给 `Client` 或 `AsyncPool` 上该操作的方法。[快捷方法](1)（`client.CreateAesKey(256).WithName(\"k\").Send()`）为程序最常编写的 22 个操作构造同样的请求对象。在以下情况使用请求形式："
 
 #: docs/csharp/requests.md
 msgid "calling an operation with no shortcut (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
-msgstr ""
+msgstr "调用没有快捷方法的操作（*Query*、*Export*、*Import*、*Derive Key*、*Check*、*Poll*……）；"
 
 #: docs/csharp/requests.md
 msgid "setting a field no shortcut covers, when `.With(req => ...)` on a shortcut is not simpler;"
-msgstr ""
+msgstr "设置没有快捷方法涵盖的字段，并且在快捷方法上使用 `.With(req => ...)` 并不更简单时；"
 
 #: docs/csharp/requests.md
 msgid "writing generic code over any operation with `client.Send(request)`;"
-msgstr ""
+msgstr "用 `client.Send(request)` 编写针对任何操作的通用代码；"
 
 #: docs/csharp/requests.md
 msgid "building a request in one place and sending it in another, or reusing it."
-msgstr ""
+msgstr "在一处构造请求而在另一处发送，或重复使用它。"
 
 #: docs/csharp/requests.md
 msgid "[`bindings/csharp/examples/Diagnostics.cs`](1) is written in the request form."
-msgstr ""
+msgstr "[`bindings/csharp/examples/Diagnostics.cs`](1) 以请求形式编写。"
 
 #: docs/csharp/requests.md
 msgid "One method per operation (`IOperations`; on `AsyncPool`, `IAsyncOperations` with `CreateAsync`, `GetAsync`...)."
-msgstr ""
+msgstr "每个操作一个方法（`IOperations`；在 `AsyncPool` 上为具有 `CreateAsync`、`GetAsync`…… 的 `IAsyncOperations`）。"
 
 #: docs/csharp/requests.md
 msgid "A shortcut building a request as Rust does ([shortcuts](1)); `.Request` exposes the underlying request."
-msgstr ""
+msgstr "与 Rust 一样构造请求的快捷方法（[快捷方法](1)）；`.Request` 给出其背后的请求。"
 
 #: docs/csharp/requests.md
 msgid "The request class (`Request<TResponse>`) and immutable response class (`Response`) of each operation."
-msgstr ""
+msgstr "每个操作的请求类（`Request<TResponse>`）和不可变的响应类（`Response`）。"
 
 #: docs/csharp/requests.md
 msgid "Sends any `Request<TResponse>` and returns `TResponse` (`SendAsync` on `AsyncPool`)."
-msgstr ""
+msgstr "发送任何 `Request<TResponse>` 并返回 `TResponse`（在 `AsyncPool` 上为 `SendAsync`）。"
 
 #: docs/csharp/requests.md
 msgid "Sends any `Request` and returns the raw decoded Response Payload `Item` ([below](1))."
-msgstr ""
+msgstr "发送任何 `Request`，并返回只经过解码的原始响应载荷 `Item`（[见下文](1)）。"
 
 #: docs/csharp/requests.md
 msgid "A *Unique Identifier*: server text, batch placeholder/index, or KMIP 3.0 reference/name."
-msgstr ""
+msgstr "一个 *Unique Identifier*：服务器的文本、批处理的占位符或索引，或 KMIP 3.0 的引用或名称。"
 
 #: docs/csharp/requests.md
 msgid "Data for cryptographic operations: raw `byte[]`, batch output reference, or batch index."
-msgstr ""
+msgstr "用于密码运算的数据：原始的 `byte[]`、对批处理输出的引用，或批处理的索引。"
 
 #: docs/csharp/requests.md
 msgid "The attributes of an object: an ordered list of `Item`s."
-msgstr ""
+msgstr "对象的属性：有序的 `Item` 列表。"
 
 #: docs/csharp/requests.md
 msgid "Any KMIP TTLV item (scalar or structure)."
-msgstr ""
+msgstr "任何 KMIP TTLV 条目（标量或结构）。"
 
 #: docs/csharp/requests.md
 msgid "Every tag, enumeration and mask of the specification as `uint` constants."
-msgstr ""
+msgstr "规范的每个标签、枚举和掩码，为 `uint` 常量。"
 
 #: docs/csharp/requests.md
 msgid "Library loading, logging, tag/value names, vendor lookups, key extraction, stateless replies."
-msgstr ""
+msgstr "库的加载、日志、标签和值的名称、厂商查找、密钥提取、无状态的响应。"
 
 #: docs/csharp/requests.md
 msgid "`client.Create(request)` and `client.Send(request)` do the same thing. `Send` also accepts a [`Call`](1) and works generically over `Request<TResponse>`."
-msgstr ""
+msgstr "`client.Create(request)` 和 `client.Send(request)` 做同样的事。`Send` 还接受 [`Call`](1)，并能对 `Request<TResponse>` 通用地工作。"
 
 #: docs/csharp/requests.md
 msgid "Every request class inherits from `Request<TResponse>` (which inherits from `Request`) and exposes both get/set properties and chainable `With...` methods in PascalCase. Every response class inherits from `Response` and exposes read-only properties, value equality (`IEquatable<T>`), and non-mutating `With...` copy methods (useful when customizing `QueryResponse` in a `Handler`)."
-msgstr ""
+msgstr "每个请求类都继承自 `Request<TResponse>`（它又继承自 `Request`），并以 PascalCase 提供可读写的属性和可以连在一起的 `With...` 方法。每个响应类都继承自 `Response`，并提供只读属性、值相等比较（`IEquatable<T>`），以及不更改原对象的 `With...` 复制方法（在 `Handler` 中定制 `QueryResponse` 时很有用）。"
 
 #: docs/csharp/requests.md
 msgid "In a request (property / `With...`)"
-msgstr ""
+msgstr "在请求中（属性 / `With...`）"
 
 #: docs/csharp/requests.md
 msgid "In a response (property)"
-msgstr ""
+msgstr "在响应中（属性）"
 
 #: docs/csharp/requests.md
 msgid "`Id?` (implicit conversion from `string`)"
-msgstr ""
+msgstr "`Id?`（可从 `string` 隐式转换）"
 
 #: docs/csharp/requests.md
 msgid "`Id?` (`id.Text` is the text)"
-msgstr ""
+msgstr "`Id?`（`id.Text` 就是该文本）"
 
 #: docs/csharp/requests.md
 msgid "An enumeration or bitmask"
-msgstr ""
+msgstr "枚举或位掩码"
 
 #: docs/csharp/requests.md
 msgid "`uint` (constants in `KmipKit.Spec`); `0` if absent"
-msgstr ""
+msgstr "`uint`（`KmipKit.Spec` 中的常量）；没有时为 `0`"
 
 #: docs/csharp/requests.md
 msgid "`uint`; `0` if absent"
-msgstr ""
+msgstr "`uint`；没有时为 `0`"
 
 #: docs/csharp/requests.md
 msgid "An optional integer, long, or boolean"
-msgstr ""
+msgstr "可选的整数、长整数或布尔值"
 
 #: docs/csharp/requests.md
 msgid "`int?`, `long?`, `bool?`; `null` if absent"
-msgstr ""
+msgstr "`int?`、`long?`、`bool?`；没有时为 `null`"
 
 #: docs/csharp/requests.md
 msgid "`OperationData?` (implicit conversion from `byte[]`)"
-msgstr ""
+msgstr "`OperationData?`（可从 `byte[]` 隐式转换）"
 
 #: docs/csharp/requests.md
 msgid "A structure (*Cryptographic Parameters*...), managed object"
-msgstr ""
+msgstr "结构（*Cryptographic Parameters*……）、托管对象"
 
 #: docs/csharp/requests.md
 msgid "Repeated fields"
-msgstr ""
+msgstr "重复的字段"
 
 #: docs/csharp/requests.md
 msgid "`IReadOnlyList<T>?` (a server that sends none gives an empty list; `null` only for an optional list it left out)"
-msgstr ""
+msgstr "`IReadOnlyList<T>?`（服务器没有发送任何内容时给出空列表；只有对于它没有给出的可选列表才为 `null`）"
 
 #: docs/csharp/requests.md
 msgid "Requests are plain mutable C# objects: you can build one once and send it multiple times or modify it between calls. Responses are completely managed copies: nothing inside a response points to native memory, and it remains valid after the client is disposed."
-msgstr ""
+msgstr "请求是普通的可变 C# 对象：可以构造一次而发送多次，或在各调用之间修改它。响应是完全托管的副本：响应中没有任何内容指向本机内存，在释放客户端之后仍然有效。"
 
 #: docs/csharp/requests.md
 msgid "Enumerations and masks are `uint` constants rather than C# `enum`s so that values the binding does not know yet (vendor extensions or newer KMIP editions) pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the specification name of a value, `Kmip.TagName(tag)` returns the name of a tag, and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits joined by `\" | \"`."
-msgstr ""
+msgstr "枚举和掩码是 `uint` 常量，而不是 C# 的 `enum`，这样绑定尚不认识的值（厂商扩展或更新的 KMIP 版本）可以原样通过。`Kmip.ValueName(Tag.State, value)` 返回值在规范中的名称，`Kmip.TagName(tag)` 返回标签的名称，`Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` 给出以 `\" | \"` 连接的各掩码位。"
 
 #: docs/csharp/requests.md
 msgid "An identifier is normally a text assigned by the server (`Id.Of(\"...\")`, or a plain `string` via implicit conversion). Where KMIP supports other forms, `Id` provides static factories:"
-msgstr ""
+msgstr "标识符通常是由服务器分配的文本（`Id.Of(\"...\")`，或通过隐式转换使用普通的 `string`）。在 KMIP 支持其他形式的地方，`Id` 提供静态工厂方法："
 
 #: docs/csharp/requests.md
 msgid "`\"7c2e...\"` or `Id.Of(\"7c2e...\")`"
@@ -1175,7 +1175,7 @@ msgstr "`\"7c2e...\"` 或 `Id.Of(\"7c2e...\")`"
 
 #: docs/csharp/requests.md
 msgid "The object with that server-assigned identifier (`IdKind.Text`)."
-msgstr ""
+msgstr "具有该服务器分配的标识符的对象（`IdKind.Text`）。"
 
 #: docs/csharp/requests.md
 msgid "`Id.Placeholder()` or `Id.Placeholder(UniqueIdentifier.IdPlaceholder)`"
@@ -1183,71 +1183,71 @@ msgstr "`Id.Placeholder()` 或 `Id.Placeholder(UniqueIdentifier.IdPlaceholder)`"
 
 #: docs/csharp/requests.md
 msgid "The *ID Placeholder*: object produced by the preceding batch item ([batches](1))."
-msgstr ""
+msgstr "*ID Placeholder*：前面的批处理条目所产生的对象（[批处理](1)）。"
 
 #: docs/csharp/requests.md
 msgid "The nth identifier in a batch, counting from 0; a negative number counts back (`IdKind.Index`)."
-msgstr ""
+msgstr "批处理中的第 n 个标识符，从 0 开始计数；负数往回计数（`IdKind.Index`）。"
 
 #: docs/csharp/requests.md
 msgid "A KMIP 3.0 Reference (`IdKind.Reference`)."
-msgstr ""
+msgstr "KMIP 3.0 的 Reference（`IdKind.Reference`）。"
 
 #: docs/csharp/requests.md
 msgid "A KMIP 3.0 Name Reference (`IdKind.Name`)."
-msgstr ""
+msgstr "KMIP 3.0 的 Name Reference（`IdKind.Name`）。"
 
 #: docs/csharp/requests.md
 msgid "An identifier that is missing (`null`) is refused by the shortcuts: it is never taken for the placeholder, which is said with `Id.Placeholder()`. An empty text (`\"\"`) is sent as it is, and the server says that there is no such object. A form unsupported by the negotiated KMIP version is refused locally before anything is sent. In a response, `id.Text` returns the identifier string and `id.ToString()` formats it. A zero byte in a text of a response is given as U+FFFD; an `Item` has the text whole."
-msgstr ""
+msgstr "快捷方法会拒绝缺失的标识符（`null`）：绝不会把它当作占位符，占位符要用 `Id.Placeholder()` 指明。空文本（`\"\"`）会按原样发送，由服务器说明没有这样的对象。所协商的 KMIP 版本不支持的形式，会在发送任何内容之前于本地遭到拒绝。在响应中，`id.Text` 返回标识符字符串，`id.ToString()` 将其格式化。响应文本中的零字节以 U+FFFD 给出；`Item` 含有完整的文本。"
 
 #: docs/csharp/requests.md
 msgid "A null inside a list of texts or of bytes is a `KmipException` of kind `InvalidArgument`, and nothing is sent."
-msgstr ""
+msgstr "文本列表或字节列表中的 null 为类别为 `InvalidArgument` 的 `KmipException`，不发送任何内容。"
 
 #: docs/csharp/requests.md
 msgid "Inherited from `Response`:"
-msgstr ""
+msgstr "继承自 `Response`："
 
 #: docs/csharp/requests.md
 msgid "A copy of the raw response message in the connection's encoding; `null` in the other two ([diagnostics](1))."
-msgstr ""
+msgstr "采用连接编码的原始响应消息的副本；另外两个为 `null`（[诊断](1)）。"
 
 #: docs/csharp/requests.md
 msgid "Vendor extension items returned alongside standard fields ([vendor extensions](1))."
-msgstr ""
+msgstr "与标准字段一起返回的厂商扩展条目（[厂商扩展](1)）。"
 
 #: docs/csharp/requests.md
 msgid "Attributes kept unread when `UnreadableAttributes.Keep` is active ([interop.md](1))."
-msgstr ""
+msgstr "`UnreadableAttributes.Keep` 有效时，未经读取而保留的属性（[interop.md](1)）。"
 
 #: docs/csharp/requests.md
 msgid "Everything a server stores about an object besides its raw bytes is an attribute: name, state, algorithm, length, usage mask, dates, links. `Attributes` implements `IEnumerable<Item>` and provides fluent `Add...` methods:"
-msgstr ""
+msgstr "服务器所存储的关于对象的一切，除其原始字节之外，都是属性：名称、状态、算法、长度、用途掩码、日期、链接。`Attributes` 实现 `IEnumerable<Item>`，并提供链式的 `Add...` 方法："
 
 #: docs/csharp/requests.md
 msgid "Scalar attributes of the corresponding KMIP type (`AddDateTime` accepts Unix seconds `long` or `DateTimeOffset`)."
-msgstr ""
+msgstr "相应 KMIP 类型的标量属性（`AddDateTime` 接受为 `long` 的 Unix 秒数或 `DateTimeOffset`）。"
 
 #: docs/csharp/requests.md
 msgid "The *Name* attribute (defaults to `NameType.UninterpretedTextString`)."
-msgstr ""
+msgstr "*Name* 属性（默认为 `NameType.UninterpretedTextString`）。"
 
 #: docs/csharp/requests.md
 msgid "Structured attributes (*Link*, *Digest*...) or vendor attributes built as an `Item`."
-msgstr ""
+msgstr "为结构的属性（*Link*、*Digest*……），或构造为 `Item` 的厂商属性。"
 
 #: docs/csharp/requests.md
 msgid "Any `Item`, sent verbatim without client-side attribute validation."
-msgstr ""
+msgstr "任何 `Item`，按原样发送，客户端不对属性进行检查。"
 
 #: docs/csharp/requests.md
 msgid "Attributes are validated against the negotiated KMIP version when the request is sent or validated, not when added; a mismatch throws `KmipLibraryException` (`ErrorKind.InvalidRequest`). `AddRaw` bypasses that check for non-standard server attributes."
-msgstr ""
+msgstr "在发送或检查请求时，而不是在加入属性时，对照所协商的 KMIP 版本检查属性；不相符时抛出 `KmipLibraryException`（`ErrorKind.InvalidRequest`）。`AddRaw` 会绕过该检查，用于服务器的非标准属性。"
 
 #: docs/csharp/requests.md
 msgid "Responses return the same `Attributes` class: inspect it with `First(tag)`, `All(tag)`, `At(index)`, `Count`, `IsEmpty`, `Name()`, or `foreach`. See [Keys](1) for reading and modifying attributes on the server."
-msgstr ""
+msgstr "响应返回同一个 `Attributes` 类：用 `First(tag)`、`All(tag)`、`At(index)`、`Count`、`IsEmpty`、`Name()` 或 `foreach` 查看它。如何读取和更改服务器上的属性，见[密钥](1)。"
 
 #: docs/csharp/requests.md
 msgid "The first attribute of that name is read, and `null` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure throws what `Of` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
@@ -1255,87 +1255,87 @@ msgstr "读取具有该名称的第一个属性；如果列表中没有，或其
 
 #: docs/csharp/requests.md
 msgid "An `Item` is an immutable tagged KMIP value (scalar or structure of child items) holding no native memory between calls:"
-msgstr ""
+msgstr "`Item` 是不可变的、带有标签的 KMIP 值（标量，或由子条目组成的结构），在各调用之间不持有本机内存："
 
 #: docs/csharp/requests.md
 msgid "`IsStructure`, `Children`, `Child(tag)`, `ChildrenWith(tag)`, `Find(tag)` (recursive), `At(index)`, `Count`"
-msgstr ""
+msgstr "`IsStructure`、`Children`、`Child(tag)`、`ChildrenWith(tag)`、`Find(tag)`（递归）、`At(index)`、`Count`"
 
 #: docs/csharp/requests.md
 msgid "`Item.DateTime` (`long` seconds or `DateTimeOffset`), `Item.DateTimeExtended` (`long` microseconds)"
-msgstr ""
+msgstr "`Item.DateTime`（为 `long` 的秒数或 `DateTimeOffset`）、`Item.DateTimeExtended`（为 `long` 的微秒数）"
 
 #: docs/csharp/requests.md
 msgid "`Item.Interval` (`uint` seconds)"
-msgstr ""
+msgstr "`Item.Interval`（为 `uint` 的秒数）"
 
 #: docs/csharp/requests.md
 msgid "`BytesValue` (`byte[]?`, cloned copy)"
-msgstr ""
+msgstr "`BytesValue`（`byte[]?`，克隆的副本）"
 
 #: docs/csharp/requests.md
 msgid "Structure children may be added in any order; the library serializes them in specification order."
-msgstr ""
+msgstr "结构的子条目可以按任意顺序加入；库按规范的顺序将其序列化。"
 
 #: docs/csharp/requests.md
 msgid "`Equals` and `GetHashCode` compare `Tag`, `Type`, and value recursively."
-msgstr ""
+msgstr "`Equals` 和 `GetHashCode` 递归地比较 `Tag`、`Type` 和值。"
 
 #: docs/csharp/requests.md
 msgid "`ToString()` and `Describe()` show byte lengths and redact passwords, never revealing secret bytes ([secrets](1)). `Describe(naming)` writes what is of the products of a `Naming` by its name instead of its number. From 1.4.0 on."
-msgstr ""
+msgstr "`ToString()` 和 `Describe()` 显示字节长度并隐去密码，绝不泄露机密的字节（[机密信息](1)）。`Describe(naming)` 对属于 `Naming` 的各产品的内容使用名称而不是编号。自 1.4.0 起。"
 
 #: docs/csharp/requests.md
 msgid "`Item.Decode(encoding, bytes)` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one is `ErrorKind.InvalidArgument`. From 1.4.0 on."
-msgstr ""
+msgstr "`Item.Decode(encoding, bytes)` 读取任意大小的 TTLV，以及最大 16 MiB 的 JSON 和 XML，嵌套最多 64 级。对于程序不信任的字节，`Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)` 在限制之内读取：三种编码的最大字节数，以及最深的嵌套（最多为 128）；0 表示各自的默认值，即 16 MiB 和 64 级。超出其中之一的内容为 `ErrorKind.InvalidArgument`。自 1.4.0 起。"
 
 #: docs/csharp/requests.md
 msgid "Inside a hand-built structure, build identifiers with `client.UniqueIdentifier(tag, text)` (or `Item.UniqueIdentifier(tag, text, version)`) so the item uses `TextString` in KMIP 2.x and `Identifier` in KMIP 3.0."
-msgstr ""
+msgstr "在手工构造的结构内部，请用 `client.UniqueIdentifier(tag, text)`（或 `Item.UniqueIdentifier(tag, text, version)`）构造标识符，使条目在 KMIP 2.x 中使用 `TextString`，在 KMIP 3.0 中使用 `Identifier`。"
 
 #: docs/csharp/requests.md
 msgid "`client.KeyBytes(managedObject)` (or `managedObject.KeyBytes(version)`) extracts raw key bytes from an unwrapped managed object ([keys](1))."
-msgstr ""
+msgstr "`client.KeyBytes(managedObject)`（或 `managedObject.KeyBytes(version)`）从没有经过包装的托管对象中提取原始的密钥字节（[密钥](1)）。"
 
 #: docs/csharp/requests.md
 msgid "Common KMIP structures have typed builders so you do not have to assemble raw tags by hand:"
-msgstr ""
+msgstr "常见的 KMIP 结构有类型化的 builder，因此不必手工组合原始标签："
 
 #: docs/csharp/requests.md
 msgid "In C#"
-msgstr ""
+msgstr "在 C# 中"
 
 #: docs/csharp/requests.md
 msgid "`new CryptographicParameters().WithBlockCipherMode(...).WithTagLength(16).ToItem()`: properties and `With...` setters for all fields, including KMIP 3.0 fields."
-msgstr ""
+msgstr "`new CryptographicParameters().WithBlockCipherMode(...).WithTagLength(16).ToItem()`：所有字段的属性和 `With...` 设置方法，包括 KMIP 3.0 的字段。"
 
 #: docs/csharp/requests.md
 msgid "`Structures.Name(value)` (for `AddAttribute`/`SetAttribute`; inside `Attributes`, use `AddName`)"
-msgstr ""
+msgstr "`Structures.Name(value)`（用于 `AddAttribute`/`SetAttribute`；在 `Attributes` 内部使用 `AddName`）"
 
 #: docs/csharp/requests.md
 msgid "*Attribute Reference*"
-msgstr ""
+msgstr "*Attribute Reference*"
 
 #: docs/csharp/requests.md
 msgid "`Structures.CryptographicDomainParameters(recommendedCurve, qlength)` (`qlength` defaults to `0`)"
-msgstr ""
+msgstr "`Structures.CryptographicDomainParameters(recommendedCurve, qlength)`（`qlength` 默认为 `0`）"
 
 #: docs/csharp/requests.md
 msgid "*Key Block* and managed objects for *Register*"
-msgstr ""
+msgstr "用于 *Register* 的 *Key Block* 和托管对象"
 
 #: docs/csharp/requests.md
 msgid "`Structures.KeyBlock(format, material, algorithm, length)`; `Structures.SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData`, `Certificate` ([keys](1))"
-msgstr ""
+msgstr "`Structures.KeyBlock(format, material, algorithm, length)`；`Structures.SymmetricKey`、`PrivateKey`、`PublicKey`、`SecretData`、`Certificate`（[密钥](1)）"
 
 #: docs/csharp/requests.md
 msgid "`item.ProtocolVersionValue()` reads a `ProtocolVersion(Major, Minor)` from *Discover Versions*, and its `ToItem()` makes one"
-msgstr ""
+msgstr "`item.ProtocolVersionValue()` 从 *Discover Versions* 中读取 `ProtocolVersion(Major, Minor)`，它的 `ToItem()` 则创建一个"
 
 #: docs/csharp/requests.md
 msgid "Cosmian KMS *Certificate Attributes*"
-msgstr ""
+msgstr "Cosmian KMS 的 *Certificate Attributes*"
 
 #: docs/csharp/requests.md
 msgid "`KmipKit.Vendors.Cosmian.CertificateAttributes` ([vendors](1))"
@@ -1343,11 +1343,11 @@ msgstr "`KmipKit.Vendors.Cosmian.CertificateAttributes`（[厂商](1)）"
 
 #: docs/csharp/requests.md
 msgid "Every builder returns a standard `Item` that can be inspected, extended with `.With(...)`, or passed anywhere an `Item` is accepted."
-msgstr ""
+msgstr "每个 builder 都返回标准的 `Item`，可以查看它，用 `.With(...)` 扩展它，或传到接受 `Item` 的任何地方。"
 
 #: docs/csharp/requests.md
 msgid "From 1.4.0 on, each structure of KMIP the Rust API has as a type is a class of `KmipKit.Types`, with the same fields as properties: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` and the rest. `ToItem()` makes the item that a request, a list of attributes or another item takes, and `Of(item)` reads the one of a response. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "自 1.4.0 起，Rust API 中以类型形式具有的每个 KMIP 结构，都是 `KmipKit.Types` 中的一个类，同样的字段为其属性：`UsageLimits`、`KeyWrappingSpecification`、`Digest`、`SplitKey`、`OpaqueObject`、`KeyBlock` 等。`ToItem()` 创建请求、属性列表或另一个条目所接受的条目，`Of(item)` 读取响应中的条目。位于另一个结构内部的结构按原样给出，中间不需要条目："
 
 #: docs/csharp/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the class has no place for, a required one that is absent or one repeated where it cannot be is a `KmipException` (`ErrorKind.InvalidArgument`) that names it, and the item can still be read by tag."
@@ -1371,47 +1371,47 @@ msgstr "**不显示机密信息。** `ToString()` 说明有多少字节以及有
 
 #: docs/csharp/requests.md
 msgid "`Equals` compares the properties. Bytes and lists are kept as they are given, not copied."
-msgstr ""
+msgstr "`Equals` 比较各属性。字节和列表按所给的样子保留，不会复制。"
 
 #: docs/csharp/requests.md
 msgid "**`using KmipKit.Types;`** goes only where they are used: some have a name of .NET too (`CertificateRequest` of `X509Certificates`)."
-msgstr ""
+msgstr "**`using KmipKit.Types;`** 只放在使用它们的地方：其中有些与 .NET 的某个名称相同（`X509Certificates` 的 `CertificateRequest`）。"
 
 #: docs/csharp/requests.md
 msgid "C# has no member with the name of its class, so the only list of `Operations`, `ObjectTypes`, `Constraints` and `Rights` is called `Values`."
-msgstr ""
+msgstr "C# 不允许成员与其类同名，因此 `Operations`、`ObjectTypes`、`Constraints` 和 `Rights` 中唯一的列表称为 `Values`。"
 
 #: docs/csharp/requests.md
 msgid "`Call` carries per-request options alongside a request in `client.Send(request, call)` or `pool.SendAsync(request, call)`:"
-msgstr ""
+msgstr "`Call` 在 `client.Send(request, call)` 或 `pool.SendAsync(request, call)` 中随请求一起带有针对单个请求的选项："
 
 #: docs/csharp/requests.md
 msgid "Shortcuts accept a `Call` via `.WithCall(call)`, and expose `.WithAsynchronous(...)` and `.WithExtensionField(...)` directly ([shortcuts](1)). See [settings](2) and [batches and asynchronous operations](3)."
-msgstr ""
+msgstr "快捷方法通过 `.WithCall(call)` 接受 `Call`，并直接提供 `.WithAsynchronous(...)` 和 `.WithExtensionField(...)`（[快捷方法](1)）。见[设置](2)以及[批处理和异步操作](3)。"
 
 #: docs/csharp/requests.md
 msgid "A `Call` also overrides wire formatting and response handling for that single request, taking precedence over `ClientOptions` and any server profile ([profiles.md](1)): `WithTagNames`, `WithEnumerationNames`, `WithMaskNames`, `WithExtensionNames`, `WithJsonNumbers`, `WithJsonDateTimes`, `WithStructureTypes`, `WithXmlNamespace`, `WithTextReading`, `WithUnreadableAttributes`, `WithKeepUnreadAnswer`, `WithIdentifierCheck`, `WithExchangeTimeout`, or all settings at once via `WithSettings(Settings)`. `WithClientCorrelationValue` puts a text of yours in the request header, for the server's logs ([settings](2))."
-msgstr ""
+msgstr "`Call` 还为该单个请求覆盖传输形式和响应的处理方式，优先于 `ClientOptions` 和任何服务器 profile（[profiles.md](1)）：`WithTagNames`、`WithEnumerationNames`、`WithMaskNames`、`WithExtensionNames`、`WithJsonNumbers`、`WithJsonDateTimes`、`WithStructureTypes`、`WithXmlNamespace`、`WithTextReading`、`WithUnreadableAttributes`、`WithKeepUnreadAnswer`、`WithIdentifierCheck`、`WithExchangeTimeout`，或通过 `WithSettings(Settings)` 一次给出所有设置。`WithClientCorrelationValue` 把你的一段文本放入请求头部，供服务器的日志使用（[设置](2)）。"
 
 #: docs/csharp/requests.md
 msgid "The same `Call` can be passed to `client.ValidateRequest(request, call)` and `client.PreviewRequest(request, call)`:"
-msgstr ""
+msgstr "同样的 `Call` 可以传给 `client.ValidateRequest(request, call)` 和 `client.PreviewRequest(request, call)`："
 
 #: docs/csharp/requests.md
 msgid "A `Call` cannot change connection-level properties: TLS, transport, encoding, or KMIP version."
-msgstr ""
+msgstr "`Call` 不能更改连接级别的内容：TLS、传输、编码或 KMIP 版本。"
 
 #: docs/csharp/requests.md
 msgid "`client.SendRaw(request)` (or `SendRaw(request, call)`) sends the request and returns the decoded Response Payload as a raw `Item` without mapping it into a typed response class. Use it when a server replies with a non-standard payload that causes `Send` to fail with `ErrorKind.InvalidResponse`. Nothing is moved to `UnreadAttributes` even if `UnreadableAttributes.Keep` is set ([profiles](1)):"
-msgstr ""
+msgstr "`client.SendRaw(request)`（或 `SendRaw(request, call)`）发送请求，并以原始 `Item` 形式返回解码后的响应载荷，而不将其对应到类型化的响应类。当服务器响应的非标准载荷使 `Send` 以 `ErrorKind.InvalidResponse` 失败时，请使用它。即使设置了 `UnreadableAttributes.Keep`，也不会把任何内容移到 `UnreadAttributes`（[profile](1)）："
 
 #: docs/csharp/requests.md
 msgid "`AsyncPool.SendRawAsync(request, call, cancellationToken)` does the same asynchronously:"
-msgstr ""
+msgstr "`AsyncPool.SendRawAsync(request, call, cancellationToken)` 以异步方式做同样的事："
 
 #: docs/csharp/requests.md
 msgid "If the response cannot be decoded as KMIP at all (corrupt TTLV or non-KMIP JSON/XML), `SendRaw` fails too; enable `KeepUnreadAnswer` to inspect the raw bytes in `ex.UnreadAnswer` ([exceptions](1))."
-msgstr ""
+msgstr "如果响应完全不能解码为 KMIP（损坏的 TTLV 或不是 KMIP 的 JSON/XML），`SendRaw` 也会失败；请启用 `KeepUnreadAnswer`，以便在 `ex.UnreadAnswer` 中查看原始字节（[异常](1)）。"
 
 #: docs/csharp/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind.InvalidRequest`, and nothing is sent. `AsyncPool.SendOperationAsync` does it without waiting, and `Batch.AddOperation` in a batch, whose answer `BatchResults.Payload` gives."
@@ -1423,71 +1423,71 @@ msgstr "**不会加上客户端的凭据**：消息必须带有自己的凭据�
 
 #: docs/csharp/requests.md
 msgid "All identifiers follow C# PascalCase derived from the KMIP specification:"
-msgstr ""
+msgstr "所有标识符都遵循由 KMIP 规范得出的 C# PascalCase："
 
 #: docs/csharp/requests.md
 msgid "*Import*, and *PKCS#11* *Interface*"
-msgstr ""
+msgstr "*Import*，以及 *PKCS#11* 的 *Interface*"
 
 #: docs/csharp/requests.md
 msgid "No KMIP protocol number is typed by hand anywhere: all constants are generated from `spec/` ([how it is made](1))."
-msgstr ""
+msgstr "任何地方都没有手工输入 KMIP 的协议数字：所有常量都由 `spec/` 生成（[如何构造](1)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "Shortcuts: the Rust calls in C#"
-msgstr ""
+msgstr "快捷方法：用 C# 编写 Rust 的调用"
 
 #: docs/csharp/shortcuts.md
 msgid "Part of the [C# guide](1). The Rust client starts a request with a method taking what the operation always needs, and adds optional fields with chained methods. `Client` and `AsyncPool` expose the same 24 shortcuts in C# PascalCase ([decision 0028](2)):"
-msgstr ""
+msgstr "[C# 指南](1)的一部分。Rust 客户端用一个接受该操作始终需要的内容的方法开始请求，并用连在一起的方法加入可选字段。`Client` 和 `AsyncPool` 以 C# 的 PascalCase 提供同样的 24 个快捷方法（[决策 0028](2)）："
 
 #: docs/csharp/shortcuts.md
 msgid "That builds the exact same `CreateRequest` as the request form:"
-msgstr ""
+msgstr "它所构造的 `CreateRequest` 与请求形式的完全相同："
 
 #: docs/csharp/shortcuts.md
 msgid "What is sent on the wire is identical, byte for byte. What each shortcut fills in besides its arguments is the same in every language and is listed in [shortcuts.md](1)."
-msgstr ""
+msgstr "所传输的内容逐字节相同。每个快捷方法在其参数之外填写什么，在每种语言中都相同，列在 [shortcuts.md](1) 中。"
 
 #: docs/csharp/shortcuts.md
 msgid "The [request form](1) remains available for every operation and field no shortcut covers ([below](2))."
-msgstr ""
+msgstr "对于没有快捷方法涵盖的每个操作和字段，仍可以使用[请求形式](1)（[见下文](2)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "**A start** is a method on `Client` (from `IShortcuts`) and on `AsyncPool` (from `IAsyncShortcuts`), overloaded alongside the request-form method on `Client` (`client.Get(key)` next to `client.Get(new GetRequest()...)`). A `Pool` lends `Client` instances, which inherit all shortcuts."
-msgstr ""
+msgstr "**起始方法**是 `Client`（来自 `IShortcuts`）和 `AsyncPool`（来自 `IAsyncShortcuts`）的方法，在 `Client` 上与请求形式的方法重载并列（`client.Get(key)` 与 `client.Get(new GetRequest()...)`）。`Pool` 借出的 `Client` 实例也具有所有快捷方法。"
 
 #: docs/csharp/shortcuts.md
 msgid "**It returns a fluent builder**: `CreateCall<TResult>`, `GetCall<TResult>`... (one class per operation with specialized refinements; `OperationCall<TRequest, TResult>` for the rest). Its `With...` methods mutate the underlying request and return the builder so they chain. Nothing is sent until `.Send()`."
-msgstr ""
+msgstr "**它返回链式 builder**：`CreateCall<TResult>`、`GetCall<TResult>`……（每个有专门附加设置的操作一个类；其余操作使用 `OperationCall<TRequest, TResult>`）。它的 `With...` 方法会更改其背后的请求并返回该 builder，因此可以连在一起。在 `.Send()` 之前不会发送任何内容。"
 
 #: docs/csharp/shortcuts.md
 msgid "**What `Send()` returns** is `TResult`: the response directly from `Client` (`CreateCall<CreateResponse>`), or `Task<TResponse>` from `AsyncPool` (`CreateCall<Task<CreateResponse>>`)."
-msgstr ""
+msgstr "**`Send()` 返回**的是 `TResult`：来自 `Client` 时直接为响应（`CreateCall<CreateResponse>`），来自 `AsyncPool` 时为 `Task<TResponse>`（`CreateCall<Task<CreateResponse>>`）。"
 
 #: docs/csharp/shortcuts.md
 msgid "**Arguments** match the request form: identifiers accept `string` or `Id`; data is `byte[]` or, from 1.3.0 on, `OperationData` (in a [batch](1), `OperationData.OutputOf(...)`, what an earlier request produced); algorithms, masks and tags are `uint` constants from `KmipKit.Spec`; structures are `Item` (or `CryptographicParameters` for `WithParameters`)."
-msgstr ""
+msgstr "**参数**与请求形式相同：标识符接受 `string` 或 `Id`；数据为 `byte[]`，自 1.3.0 起也可以是 `OperationData`（在[批处理](1)中，`OperationData.OutputOf(...)` 就是先前某个请求所产生的内容）；算法、掩码和标签为 `KmipKit.Spec` 的 `uint` 常量；结构为 `Item`（对于 `WithParameters` 也可以是 `CryptographicParameters`）。"
 
 #: docs/csharp/shortcuts.md
 msgid "A shortcut can be sent more than once, or modified between sends. Like a request, it is meant for one thread at a time."
-msgstr ""
+msgstr "快捷方法可以发送多次，或在各次发送之间修改。与请求一样，它应该一次由一个线程使用。"
 
 #: docs/csharp/shortcuts.md
 msgid "All 24 starts from [the Rust shortcuts](1), taking Rust's arguments in Rust's order. Passing `null` throws `ArgumentNullException` before anything is sent."
-msgstr ""
+msgstr "[Rust 快捷方法](1)的全部 24 个起始方法，按 Rust 的顺序接受 Rust 的参数。传入 `null` 会在发送任何内容之前抛出 `ArgumentNullException`。"
 
 #: docs/csharp/shortcuts.md
 msgid "Returns from `Client`"
-msgstr ""
+msgstr "从 `Client` 返回"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.Register(managedObject)` (an `Item`, e.g. `Structures.SymmetricKey(...)`)"
-msgstr ""
+msgstr "`client.Register(managedObject)`（为 `Item`，例如 `Structures.SymmetricKey(...)`）"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.Get(id)` (`string` or `Id`)"
-msgstr ""
+msgstr "`client.Get(id)`（`string` 或 `Id`）"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.DeleteAttribute(id, attributeTag)` or `client.DeleteAttribute(id, attributeReference)`"
@@ -1495,27 +1495,27 @@ msgstr "`client.DeleteAttribute(id, attributeTag)` 或 `client.DeleteAttribute(i
 
 #: docs/csharp/shortcuts.md
 msgid "`Register` infers *Object Type* from the managed object item and refuses non-managed-object items with `KmipLibraryException` (`ErrorKind.InvalidArgument`) before sending. `DeleteAttribute` and `GetAttributesCall.WithAttribute` accept either form:"
-msgstr ""
+msgstr "`Register` 从托管对象的条目得出 *Object Type*，并在发送之前以 `KmipLibraryException`（`ErrorKind.InvalidArgument`）拒绝不是托管对象的条目。`DeleteAttribute` 和 `GetAttributesCall.WithAttribute` 接受以下任何一种形式："
 
 #: docs/csharp/shortcuts.md
 msgid "**a tag** (`uint` from `KmipKit.Spec.Tag` or a vendor tag like `Cosmian.Tag.CertificateAttributes`), converted into an *Attribute Reference*;"
-msgstr ""
+msgstr "**标签**（来自 `KmipKit.Spec.Tag` 的 `uint`，或 `Cosmian.Tag.CertificateAttributes` 这样的厂商标签），会转换为 *Attribute Reference*；"
 
 #: docs/csharp/shortcuts.md
 msgid "**the name of a vendor attribute**, a `VendorAttributeName`: the pair of its vendor and its name ([vendors](1));"
-msgstr ""
+msgstr "**厂商属性的名称**，为 `VendorAttributeName`：由其厂商和名称组成的一对（[厂商](1)）；"
 
 #: docs/csharp/shortcuts.md
 msgid "**an *Attribute Reference* `Item`**, sent as given."
-msgstr ""
+msgstr "***Attribute Reference* `Item`**，按所给的内容发送。"
 
 #: docs/csharp/shortcuts.md
 msgid "Operations without shortcuts (*Query*, *Export*, *Import*, *Derive Key*...) use the request form (`client.Query(new QueryRequest()...)`), listed in [operations](1)."
-msgstr ""
+msgstr "没有快捷方法的操作（*Query*、*Export*、*Import*、*Derive Key*……）使用请求形式（`client.Query(new QueryRequest()...)`），列在[操作](1)中。"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithName(text)` (*Uninterpreted Text String* *Name*)"
-msgstr ""
+msgstr "`.WithName(text)`（类型为 *Uninterpreted Text String* 的 *Name*）"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
@@ -1539,139 +1539,139 @@ msgstr "`.WithParameters(item)` 或 `.WithParameters(CryptographicParameters)`"
 
 #: docs/csharp/shortcuts.md
 msgid "Refined attributes are appended after those filled by the starting call, in the order called."
-msgstr ""
+msgstr "附加设置的属性加在起始调用所填写的属性之后，按调用的顺序。"
 
 #: docs/csharp/shortcuts.md
 msgid "Inherited from `Shortcut<TRequest, TResult, TSelf>`:"
-msgstr ""
+msgstr "继承自 `Shortcut<TRequest, TResult, TSelf>`："
 
 #: docs/csharp/shortcuts.md
 msgid "Sends the request with its `Call` and returns the response (or `Task<TResponse>` on `AsyncPool`, where `.Send(cancellationToken)` takes [a token that cancels it](1))."
-msgstr ""
+msgstr "连同其 `Call` 一起发送请求，并返回响应（在 `AsyncPool` 上为 `Task<TResponse>`，那里的 `.Send(cancellationToken)` 接受[用来取消它的令牌](1)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "The underlying request object, to pass to a [batch](1), send later, or inspect."
-msgstr ""
+msgstr "其背后的请求对象，用于传给[批处理](1)、之后发送或查看。"
 
 #: docs/csharp/shortcuts.md
 msgid "Mutates any field of `.Request` ([below](1))."
-msgstr ""
+msgstr "更改 `.Request` 的任何字段（[见下文](1)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "per-call settings"
-msgstr ""
+msgstr "针对单个调用的设置"
 
 #: docs/csharp/shortcuts.md
 msgid "Sets the [`Call`](1) for this send."
-msgstr ""
+msgstr "为这次发送设置 [`Call`](1)。"
 
 #: docs/csharp/shortcuts.md
 msgid "Sets *Asynchronous Indicator* on the shortcut's `Call`."
-msgstr ""
+msgstr "在快捷方法的 `Call` 上设置 *Asynchronous Indicator*。"
 
 #: docs/csharp/shortcuts.md
 msgid "Appends a vendor extension field on the shortcut's `Call`."
-msgstr ""
+msgstr "在快捷方法的 `Call` 上追加厂商扩展字段。"
 
 #: docs/csharp/shortcuts.md
 msgid "Validates the request locally without sending it."
-msgstr ""
+msgstr "在本地检查请求而不发送它。"
 
 #: docs/csharp/shortcuts.md
 msgid "Returns the redacted preview text without sending it."
-msgstr ""
+msgstr "返回隐去机密信息的预览文本而不发送它。"
 
 #: docs/csharp/shortcuts.md
 msgid "The same starts on `AsyncPool` return the same builder types, with `Send()` returning `Task<TResponse>`:"
-msgstr ""
+msgstr "`AsyncPool` 上的同样的起始方法返回同样的 builder 类型，其 `Send()` 返回 `Task<TResponse>`："
 
 #: docs/csharp/shortcuts.md
 msgid "Failures fault the returned `Task` with `KmipException` (`await` unwraps it directly; `.Wait()`/`.Result` wraps it in `AggregateException`, which `KmipException.From(ex)` unwraps). `.Validate()` and `.Preview()` validate and preview against the pool's negotiated version and settings ([concurrency](1))."
-msgstr ""
+msgstr "失败会使所返回的 `Task` 以 `KmipException` 出错（`await` 会直接取出它；`.Wait()`/`.Result` 将其包装在 `AggregateException` 中，由 `KmipException.From(ex)` 取出）。`.Validate()` 和 `.Preview()` 按连接池所协商的版本和设置进行检查和预览（[并发](1)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "`Batch.Add` accepts any `Request<TResponse>`; pass `.Request` from a shortcut:"
-msgstr ""
+msgstr "`Batch.Add` 接受任何 `Request<TResponse>`；请传入快捷方法的 `.Request`："
 
 #: docs/csharp/shortcuts.md
 msgid "Per-call options set via `.WithCall(...)`, `.WithAsynchronous(...)`, or `.WithExtensionField(...)` are not part of `.Request`; configure batch-level settings on the `Batch` itself ([batches](1))."
-msgstr ""
+msgstr "通过 `.WithCall(...)`、`.WithAsynchronous(...)` 或 `.WithExtensionField(...)` 设置的针对单个调用的选项不属于 `.Request`；请在 `Batch` 自身上配置批处理级别的设置（[批处理](1)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "These forward to `client.ValidateRequest(call.Request, ...)` and `client.PreviewRequest(call.Request, ...)` ([diagnostics](1))."
-msgstr ""
+msgstr "它们转交给 `client.ValidateRequest(call.Request, ...)` 和 `client.PreviewRequest(call.Request, ...)`（[诊断](1)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithCall(call)` attaches a [`Call`](1) to override connection or profile settings for that single request. `.WithAsynchronous(indicator)` and `.WithExtensionField(item)` mutate that `Call`, creating one if none was attached:"
-msgstr ""
+msgstr "`.WithCall(call)` 附加一个 [`Call`](1)，为该单个请求覆盖连接或 profile 的设置。`.WithAsynchronous(indicator)` 和 `.WithExtensionField(item)` 更改该 `Call`，如果没有附加则创建一个："
 
 #: docs/csharp/shortcuts.md
 msgid "`.WithCall(null)` clears any previously attached `Call`."
-msgstr ""
+msgstr "`.WithCall(null)` 清除之前附加的任何 `Call`。"
 
 #: docs/csharp/shortcuts.md
 msgid "Three options, from shortest to most general:"
-msgstr ""
+msgstr "有三种选择，从最短的到最通用的："
 
 #: docs/csharp/shortcuts.md
 msgid "**Any object attribute**: `.WithAttribute(item)`."
-msgstr ""
+msgstr "**任何对象属性**：`.WithAttribute(item)`。"
 
 #: docs/csharp/shortcuts.md
 msgid "**Any field on the request**: `.With(req => req.WithStorageStatusMask(...))`."
-msgstr ""
+msgstr "**请求的任何字段**：`.With(req => req.WithStorageStatusMask(...))`。"
 
 #: docs/csharp/shortcuts.md
 msgid "**An operation without a shortcut**: use the request form directly."
-msgstr ""
+msgstr "**没有快捷方法的操作**：直接使用请求形式。"
 
 #: docs/csharp/shortcuts.md
 msgid "Role"
-msgstr ""
+msgstr "作用"
 
 #: docs/csharp/shortcuts.md
 msgid "Interfaces implemented by `Client` and `AsyncPool` declaring all 24 starts."
-msgstr ""
+msgstr "由 `Client` 和 `AsyncPool` 实现的接口，声明全部 24 个起始方法。"
 
 #: docs/csharp/shortcuts.md
 msgid "Common base: `Send`, `Request`, `With`, `WithCall`, `WithAsynchronous`, `WithExtensionField`, `Validate`, `Preview`."
-msgstr ""
+msgstr "共同的基类：`Send`、`Request`、`With`、`WithCall`、`WithAsynchronous`、`WithExtensionField`、`Validate`、`Preview`。"
 
 #: docs/csharp/shortcuts.md
 msgid "Adds `WithName` and `WithAttribute`."
-msgstr ""
+msgstr "增加 `WithName` 和 `WithAttribute`。"
 
 #: docs/csharp/shortcuts.md
 msgid "Adds `WithParameters`, `FirstPart`, `NextPart`, `LastPart`."
-msgstr ""
+msgstr "增加 `WithParameters`、`FirstPart`、`NextPart`、`LastPart`。"
 
 #: docs/csharp/shortcuts.md
 msgid "Operation-specific shortcut builders."
-msgstr ""
+msgstr "针对各操作的快捷方法 builder。"
 
 #: docs/csharp/shortcuts.md
 msgid "Shortcut builder for operations with no extra refinements: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*."
-msgstr ""
+msgstr "用于没有额外附加设置的操作的快捷方法 builder：*Activate*、*Destroy*、*Add Attribute*、*Set Attribute*、*Delete Attribute*、*Re-key Key Pair*。"
 
 #: docs/csharp/shortcuts.md
 msgid "`client.Retire(id, reason)` is Rust's `client.retire`: not a single KMIP operation, but a `RetireCall<DestroyResponse>` that sends up to three separate messages (*Get Attributes* for *State*, *Revoke* — or *Deactivate* in KMIP 3.0 for non-compromise reasons — if Active, then *Destroy*) and returns the `DestroyResponse`. `.WithState(State.Deactivated)` skips *Get Attributes* when the state is already known."
-msgstr ""
+msgstr "`client.Retire(id, reason)` 就是 Rust 的 `client.retire`：它不是单个 KMIP 操作，而是最多发送三条单独消息的 `RetireCall<DestroyResponse>`（对 *State* 的 *Get Attributes*；如果为 Active，则为 *Revoke*，在 KMIP 3.0 中对于不是泄露的原因则为 *Deactivate*；然后是 *Destroy*），并返回 `DestroyResponse`。如果已经知道状态，`.WithState(State.Deactivated)` 会跳过 *Get Attributes*。"
 
 #: docs/csharp/shortcuts.md
 msgid "`AsyncPool.Retire(id, reason)` returns `RetireCall<Task<DestroyResponse>>` and runs the sequence asynchronously on one pooled connection. Because retire is multi-message, it has no `.Request` for a batch ([where retire is](1))."
-msgstr ""
+msgstr "`AsyncPool.Retire(id, reason)` 返回 `RetireCall<Task<DestroyResponse>>`，并在连接池的一个连接上异步地依次执行。由于退役涉及多条消息，它没有可用于批处理的 `.Request`（[退役在哪里](1)）。"
 
 #: docs/csharp/shortcuts.md
 msgid "`ShortcutsTest` in `bindings/csharp/tests/KmipKit.Tests/ShortcutsTest.cs` checks every shortcut start and refinement on both `Client` and `AsyncPool` against the echo server and test server of `kmipkit-test-server`, verifying wire parity with the request form, batches, previews, and retire flows."
-msgstr ""
+msgstr "`bindings/csharp/tests/KmipKit.Tests/ShortcutsTest.cs` 中的 `ShortcutsTest` 针对 `kmipkit-test-server` 的回显服务器和测试服务器，在 `Client` 和 `AsyncPool` 上检查每个快捷方法的起始方法和附加设置，验证所传输的内容与请求形式一致，并验证批处理、预览和退役流程。"
 
 #: docs/csharp/keys.md
 msgid "Part of the [C# guide](1). The programs named here are in [`bindings/csharp/examples/`](2), which says how to run them."
-msgstr ""
+msgstr "[C# 指南](1)的一部分。这里提到的程序在 [`bindings/csharp/examples/`](2) 中，那里说明了如何运行它们。"
 
 #: docs/csharp/keys.md
 msgid "A key on a KMIP server is an *object* with an identifier the server chose, a set of *attributes* (its name, algorithm, length, what it may be used for) and a *state*. [kmip.md](1) explains the model; this page is how to work with it from C#. Requests start with the [shortcuts](2), named as the Rust client's calls; operations that have none use the [request form](3)."
-msgstr ""
+msgstr "KMIP 服务器上的密钥是一个*对象*，具有服务器所选的标识符、一组*属性*（它的名称、算法、长度、可以用于什么）和一个*状态*。[kmip.md](1) 解释了该模型；本页说明如何在 C# 中使用它。各请求用[快捷方法](2)开始，其名称与 Rust 客户端的调用相同；没有快捷方法的操作使用[请求形式](3)。"
 
 #: docs/csharp/keys.md
 msgid "Program: [`KeyLifecycle.cs`](1)."
@@ -1683,75 +1683,75 @@ msgstr "密钥创建时为 *Pre-Active*（还没有人可以使用它），之�
 
 #: docs/csharp/keys.md
 msgid "**In KMIP 3.0, *Revoke* always makes the object Compromised**, whatever the reason (§6.1.51). To end the use of a key that is not compromised there is *Deactivate* (`client.Deactivate(...)`), which 2.0 and 2.1 do not have. `client.Retire(...)` sends whichever is appropriate for the negotiated version."
-msgstr ""
+msgstr "**在 KMIP 3.0 中，*Revoke* 总会使对象变为 Compromised**，无论原因是什么（§6.1.51）。要停止使用没有泄露的密钥，有 *Deactivate*（`client.Deactivate(...)`），而 2.0 和 2.1 没有它。`client.Retire(...)` 会发送适合所协商版本的那一个。"
 
 #: docs/csharp/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key (including the old key after a *Re-key*) with *Permission Denied*; `client.Export(...)` returns the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 会以 *Permission Denied* 拒绝对 Deactivated 密钥（包括 *Re-key* 之后的旧密钥）的 *Get*；`client.Export(...)` 可以返回该密钥（[D17](1)）。"
 
 #: docs/csharp/keys.md
 msgid "**Revoking** with `RevocationReasonCode.KeyCompromise` (or `CaCompromise`) leaves the key *Compromised*; any other reason leaves it *Deactivated*, but in KMIP 3.0 *Compromised* too (above). `.WithCompromisedAt(seconds)` or `.WithCompromisedAt(DateTimeOffset)` records when."
-msgstr ""
+msgstr "以 `RevocationReasonCode.KeyCompromise`（或 `CaCompromise`）**吊销**会使密钥成为 *Compromised*；其他任何原因会使其成为 *Deactivated*，但在 KMIP 3.0 中同样为 *Compromised*（见上文）。`.WithCompromisedAt(seconds)` 或 `.WithCompromisedAt(DateTimeOffset)` 记录从何时起。"
 
 #: docs/csharp/keys.md
 msgid "**Destroying** erases the key material; a server may keep the attributes. KMIP 3.0 adds `client.Deactivate(...)` and `client.Obliterate(...)`, which an older connection refuses locally before sending ([versioning.md](1))."
-msgstr ""
+msgstr "**销毁**会擦除密钥材料；服务器可能保留属性。KMIP 3.0 增加了 `client.Deactivate(...)` 和 `client.Obliterate(...)`，较旧的连接会在发送之前于本地拒绝它们（[versioning.md](1)）。"
 
 #: docs/csharp/keys.md
 msgid "**Archive and recover** (`client.Archive`, `client.Recover`) move an object to and from offline storage where supported by the server."
-msgstr ""
+msgstr "**归档和恢复**（`client.Archive`、`client.Recover`）在服务器支持时，把对象移入和移出离线存储。"
 
 #: docs/csharp/keys.md
 msgid "**Retire, whatever the state.** `client.Retire(id, reason)` is a library convenience over standard KMIP operations. `.Send()` sends, in separate messages: *Get Attributes* for *State* (setting aside any unreadable attributes); *Revoke* (or *Deactivate* in KMIP 3.0 for non-compromise reasons) only if *Active*; and *Destroy*, returning `DestroyResponse`. `.WithState(State.Deactivated)` skips *Get Attributes* when the current state is already known ([retiring an object](1))."
-msgstr ""
+msgstr "**无论状态如何都使其退役。** `client.Retire(id, reason)` 是库基于标准 KMIP 操作提供的便利功能。`.Send()` 以单独的消息发送：对 *State* 的 *Get Attributes*（把无法读取的属性放在一边）；只在 *Active* 时发送的 *Revoke*（在 KMIP 3.0 中对于不是泄露的原因则为 *Deactivate*）；以及 *Destroy*，并返回 `DestroyResponse`。如果已经知道当前状态，`.WithState(State.Deactivated)` 会跳过 *Get Attributes*（[使对象退役](1)）。"
 
 #: docs/csharp/keys.md
 msgid "Always clean up created keys in a `finally` block so failed tests or scripts leave nothing behind on the server."
-msgstr ""
+msgstr "请始终在 `finally` 块中清理所创建的密钥，使失败的测试或脚本不会在服务器上留下任何内容。"
 
 #: docs/csharp/keys.md
 msgid "A key pair creates two objects. Each gets its own usage mask and its own name (in KMIP a name is of one object only); shared attributes go in *Common Attributes*:"
-msgstr ""
+msgstr "密钥对会创建两个对象。每个都有自己的用途掩码和自己的名称（在 KMIP 中一个名称只属于一个对象）；共用的属性放在 *Common Attributes* 中："
 
 #: docs/csharp/keys.md
 msgid "An elliptic curve pair specifies its curve in *Common Attributes* with *Cryptographic Domain Parameters*:"
-msgstr ""
+msgstr "椭圆曲线密钥对在 *Common Attributes* 中用 *Cryptographic Domain Parameters* 指明其曲线："
 
 #: docs/csharp/keys.md
 msgid "`.WithPrivateKeyAttribute(item)` and `.WithPublicKeyAttribute(item)` add attributes to one key only."
-msgstr ""
+msgstr "`.WithPrivateKeyAttribute(item)` 和 `.WithPublicKeyAttribute(item)` 只为一个密钥增加属性。"
 
 #: docs/csharp/keys.md
 msgid "Deriving a key with PBKDF2 from a secret on the server (*Derive Key* has no shortcut, so use the request form):"
-msgstr ""
+msgstr "用 PBKDF2 从服务器上的机密派生密钥（*Derive Key* 没有快捷方法，因此使用请求形式）："
 
 #: docs/csharp/keys.md
 msgid "Non-key secrets (passwords, seeds) are stored as *Secret Data* with [*Register*](1). Split keys use `client.CreateSplitKey` and `client.JoinSplitKey`."
-msgstr ""
+msgstr "不是密钥的机密（密码、种子）用 [*Register*](1) 存储为 *Secret Data*。拆分密钥使用 `client.CreateSplitKey` 和 `client.JoinSplitKey`。"
 
 #: docs/csharp/keys.md
 msgid "Building and reading `Attributes` and `Item` is covered in [requests, responses, attributes and items](1). Here are the server operations on attributes."
-msgstr ""
+msgstr "如何构造和读取 `Attributes` 和 `Item`，见[请求、响应、属性和条目](1)。以下是针对属性的服务器操作。"
 
 #: docs/csharp/keys.md
 msgid "**Links.** A link to another object is a *Link* structure in KMIP 2.0 and 2.1 (carrying a *Link Type*), and a dedicated attribute per link type in KMIP 3.0 (*Replacement Object Link*...). `Item.LinkTag(linkType, version)` returns the tag for that version, `Item.Link(linkType, linkedObject, version)` builds the attribute, and `item.AsLink()` decodes either form as an `ItemLink?` (`LinkType`, `LinkedObject`):"
-msgstr ""
+msgstr "**链接。** 指向另一个对象的链接，在 KMIP 2.0 和 2.1 中是 *Link* 结构（带有 *Link Type*），在 KMIP 3.0 中则为每种链接类型各有一个专门的属性（*Replacement Object Link*……）。`Item.LinkTag(linkType, version)` 返回该版本的标签，`Item.Link(linkType, linkedObject, version)` 构造该属性，`item.AsLink()` 把任何一种形式解码为 `ItemLink?`（`LinkType`、`LinkedObject`）："
 
 #: docs/csharp/keys.md
 msgid "Read-only attributes (algorithm, length) are rejected by the server with `ResultReason.AttributeReadOnly` or `ResultReason.PermissionDenied`."
-msgstr ""
+msgstr "对于只读属性（算法、长度），服务器会以 `ResultReason.AttributeReadOnly` 或 `ResultReason.PermissionDenied` 拒绝。"
 
 #: docs/csharp/keys.md
 msgid "**Unreadable attributes.** Attributes from newer KMIP versions or vendors are preserved intact. Malformed attributes fail decoding with `ErrorKind.InvalidResponse` unless `UnreadableAttributes.Keep` is set, in which case they appear in `response.UnreadAttributes` ([interop.md](1))."
-msgstr ""
+msgstr "**无法读取的属性。** 来自更新的 KMIP 版本或厂商的属性会原样保留。格式错误的属性会使解码以 `ErrorKind.InvalidResponse` 失败，除非设置了 `UnreadableAttributes.Keep`，这时它们出现在 `response.UnreadAttributes` 中（[interop.md](1)）。"
 
 #: docs/csharp/keys.md
 msgid "*Locate* returns the identifiers of objects matching all given attributes:"
-msgstr ""
+msgstr "*Locate* 返回与所给全部属性匹配的对象的标识符："
 
 #: docs/csharp/keys.md
 msgid "Without attributes, *Locate* returns every object visible to the client. `LocatedItems` is `null` if the server does not send a total count."
-msgstr ""
+msgstr "没有属性时，*Locate* 返回客户端可以看到的每个对象。如果服务器没有发送总数，`LocatedItems` 为 `null`。"
 
 #: docs/csharp/keys.md
 msgid "Program: [`WrapExport.cs`](1)."
@@ -1759,31 +1759,31 @@ msgstr "程序：[`WrapExport.cs`](1)。"
 
 #: docs/csharp/keys.md
 msgid "**Out, in the clear.** *Get* returns the managed object. Servers only release raw key material if the key is extractable and not sensitive:"
-msgstr ""
+msgstr "**取出，明文形式。** *Get* 返回托管对象。只有当密钥可提取且不敏感时，服务器才会给出原始的密钥材料："
 
 #: docs/csharp/keys.md
 msgid "`got.Object` is the managed object `Item` (e.g., *Symmetric Key* containing a *Key Block*). `client.KeyBytes(obj)` extracts the raw bytes for unwrapped key formats (`Raw`, `Pkcs1`, `Pkcs8`, `X509`...) and throws `KmipLibraryException` if the object has none (such as a wrapped key). Pass `.WithKeyFormat(KeyFormatType.Pkcs8)` to request a specific format."
-msgstr ""
+msgstr "`got.Object` 是托管对象的 `Item`（例如含有 *Key Block* 的 *Symmetric Key*）。`client.KeyBytes(obj)` 提取没有经过包装的密钥格式（`Raw`、`Pkcs1`、`Pkcs8`、`X509`……）的原始字节，如果对象没有（例如已包装的密钥），则抛出 `KmipLibraryException`。传入 `.WithKeyFormat(KeyFormatType.Pkcs8)` 可以请求特定的格式。"
 
 #: docs/csharp/keys.md
 msgid "Note that the `GetResponse` still holds its managed `Item` and raw wire bytes in the .NET heap until garbage collected ([secrets](1))."
-msgstr ""
+msgstr "请注意，`GetResponse` 仍在 .NET 堆中持有其托管的 `Item` 和所传输的原始字节，直到垃圾回收（[机密信息](1)）。"
 
 #: docs/csharp/keys.md
 msgid "**Out, wrapped.** The server wraps the key with another key before returning it so it never travels in the clear:"
-msgstr ""
+msgstr "**取出，经过包装。** 服务器在返回密钥之前用另一个密钥包装它，因此它绝不会以明文传输："
 
 #: docs/csharp/keys.md
 msgid "The wrapping key must be Active and have `CryptographicUsageMask.WrapKey`."
-msgstr ""
+msgstr "包装密钥必须为 Active，并具有 `CryptographicUsageMask.WrapKey`。"
 
 #: docs/csharp/keys.md
 msgid "**In.** *Register* imports key material into the server. `Structures` constructs the standard managed objects and `Register` infers *Object Type*:"
-msgstr ""
+msgstr "**放入。** *Register* 把密钥材料导入服务器。`Structures` 构造标准的托管对象，`Register` 得出 *Object Type*："
 
 #: docs/csharp/keys.md
 msgid "`Structures.PrivateKey(block)` and `Structures.PublicKey(block)` wrap asymmetric keys (`Pkcs8`, `Pkcs1`, `X509`), `Structures.SecretData(SecretDataType.Password, Structures.KeyBlock(KeyFormatType.Opaque, bytes))` wraps opaque secrets, and `Structures.Certificate(CertificateType.X509, der)` wraps X.509 certificates. Other object types can be assembled directly with `Item.Structure`."
-msgstr ""
+msgstr "`Structures.PrivateKey(block)` 和 `Structures.PublicKey(block)` 用于非对称密钥（`Pkcs8`、`Pkcs1`、`X509`），`Structures.SecretData(SecretDataType.Password, Structures.KeyBlock(KeyFormatType.Opaque, bytes))` 用于不透明的机密，`Structures.Certificate(CertificateType.X509, der)` 用于 X.509 证书。其他对象类型可以直接用 `Item.Structure` 组合。"
 
 #: docs/csharp/keys.md
 msgid "**From one server to another.** *Export* returns an object with all its attributes and *Import* stores it on another server under the same identifier:"
