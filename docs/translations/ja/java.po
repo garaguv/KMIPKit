@@ -42,10 +42,8 @@ msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations 
 msgstr "純粋な Java でも、`KeyStore` でも、すべての `Cipher` のプロバイダーでもありません。操作はサーバーのものです。唯一の JCA のプロバイダー [`KmipProvider`](1) は、KMS に留まる鍵で署名し、OAEP の RSA を復号します。プログラムの中で計算するのは、[エンベロープ暗号化とブラインドインデックス](2)、そして署名する長いメッセージのハッシュです。KMIP サーバーでもありません。"
 
 #: docs/java.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.5.1`, tagged `java-v1.5.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
 msgid "Version 1.5.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.5.1`, tagged `java-v1.5.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "バージョン 1.5.1（最初の安定版リリースは 1.0.0）: Maven Central の `io.github.kmipkit:kmipkit:1.5.1` で、タグは `java-v1.5.1`、[変更履歴](1)があります。jar には、同じ ABI の `kmipkit_c` が必要で、別に `c-v1.5.1` としてリリースされます（[リリース](2)）。プログラムを壊すのは MAJOR バージョンだけで、唯一の例外は 1.5.0 です。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](3)）。[安定性](4)を参照してください。"
+msgstr "バージョン 1.5.1（最初の安定版リリースは 1.0.0）: Maven Central の `io.github.kmipkit:kmipkit:1.5.1` で、タグは `java-v1.5.1`、[変更履歴](1)があります。jar には、同じ ABI の `kmipkit_c` が必要で、別に `c-v1.5.1` としてリリースされます（[リリース](2)）。プログラムを壊すのは MAJOR バージョンだけですが、[MINOR がより厳しくなることはあります](3)。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
 
 #: docs/java.md
 msgid "Using it from another language: [Rust](1), [C](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
@@ -64,10 +62,8 @@ msgid "The JVM is allowed native access, and nothing else is needed:"
 msgstr "JVM にネイティブアクセスを許可します。ほかに必要なものはありません。"
 
 #: docs/java.md
-#, fuzzy
-#| msgid "On Linux the jar's library uses the system's OpenSSL 3 if it is installed, and one with OpenSSL inside if not; on macOS and Windows, its own. `Kmip.openSslVersion()` says which. A library of your own, named with `-Dkmipkit.library.path` or installed on the system, comes first (up to 1.0.0 it was needed: the jar had none); all of it is in [installing](1)."
 msgid "On Linux the jar's library uses the system's OpenSSL 3 if it is installed, and one with OpenSSL inside if not; on macOS and Windows, its own. `Kmip.openSslVersion()` says which. A library of your own, named with `-Dkmipkit.library.path`, comes first (up to 1.0.0 it was needed: the jar had none); all of it is in [installing](1)."
-msgstr "Linux では、jar のライブラリは、インストールされていればシステムの OpenSSL 3 を、なければ OpenSSL を内蔵したものを使います。macOS と Windows では自身のものを使います。どれかは `Kmip.openSslVersion()` で分かります。`-Dkmipkit.library.path` で指定した、またはシステムにインストールした独自のライブラリが優先されます（1.0.0 までは jar にライブラリがなく、これが必要でした）。すべては[インストール](1)にあります。"
+msgstr "Linux では、jar のライブラリは、インストールされていればシステムの OpenSSL 3 を、なければ OpenSSL を内蔵したものを使います。macOS と Windows では自身のものを使います。どれかは `Kmip.openSslVersion()` で分かります。`-Dkmipkit.library.path` で指定した独自のライブラリが優先されます（1.0.0 までは jar にライブラリがなく、これが必要でした）。すべては[インストール](1)にあります。"
 
 #: docs/java.md
 msgid "**From source**, for another platform or a commit that is not released: with Rust, a JDK (22 or later) and Maven (3.9 or later) installed,"
@@ -467,21 +463,19 @@ msgstr "ほかのすべて: [jar の中のライブラリ](1)。"
 
 #: docs/java/install.md
 msgid "One installed on the system: on Linux where its loader looks (`LD_LIBRARY_PATH`, the system's directories), on macOS in `/usr/local/lib`, and on each system in the directories of `java.library.path`"
-msgstr ""
+msgstr "システムにインストールされたもの: Linux ではローダーが探す場所（`LD_LIBRARY_PATH`、システムのディレクトリ）、macOS では `/usr/local/lib`、どのシステムでも `java.library.path` のディレクトリ"
 
 #: docs/java/install.md
 msgid "A jar built without the libraries, or a platform it has none for."
-msgstr ""
+msgstr "ライブラリなしでビルドした jar、または jar にライブラリのないプラットフォーム。"
 
 #: docs/java/install.md
-#, fuzzy
-#| msgid "The first two name the **file**, not its directory. A file named and not found, or not usable, is an error at once; the search does not go on to the next row. A library found in rows 3 and 4 wins over the jar's, so that one an administrator installed is the one used; if it is of another ABI than the jar's, the jar's is used instead."
 msgid "The first two name the **file**, not its directory. A file named and not found, or not usable, is an error at once; the search does not go on to the next row. A library installed on the system is the last, from 1.6.0 on: the property or the variable names it if it is the one to use. The working directory is not searched: the entries of `java.library.path` that are not whole paths are left out."
-msgstr "最初の 2 つは、ディレクトリではなく **ファイル** を指定します。指定したファイルが見つからないか、使えなければ、すぐにエラーになり、次の行には進みません。3 行目と 4 行目で見つかったライブラリは jar のものより優先され、管理者がインストールしたものが使われます。その ABI が jar のものと異なる場合は、代わりに jar のものが使われます。"
+msgstr "最初の 2 つは、ディレクトリではなく **ファイル** を指定します。指定したファイルが見つからないか、使えなければ、すぐにエラーになり、次の行には進みません。1.6.0 以降、システムにインストールされたライブラリは最後です。それを使う場合は、プロパティまたは変数で指定してください。作業ディレクトリは探しません。`java.library.path` の項目のうち、完全なパスではないものは除かれます。"
 
 #: docs/java/install.md
 msgid "A program with more rights than who started it (setuid, setgid, or a file with capabilities) does not read `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY` nor `KMIPKIT_OPENSSL`: who started it wrote its environment. The properties serve there."
-msgstr ""
+msgstr "起動したユーザーより高い権限を持つプログラム（setuid、setgid、またはケーパビリティの付いたファイル）は、`KMIPKIT_LIBRARY`、`KMIPKIT_AGILITY_LIBRARY`、`KMIPKIT_OPENSSL` を読み取りません。その環境を書いたのは、起動したユーザーだからです。その場合は、プロパティを使えます。"
 
 #: docs/java/install.md
 msgid "The file's own dependencies are found by the system, not by Java: OpenSSL 3 must be where the system's loader finds it, unless the library carries it (the jar's on macOS and Windows, its second one on Linux, and the macOS and Windows archives of a C release do). For a library built from source on Windows, that means the directory of OpenSSL's DLLs in `PATH` (`C:\\Program Files\\OpenSSL\\bin` in the project's tests)."
@@ -520,20 +514,16 @@ msgid "`KMIPKIT_OPENSSL=system` or `bundled` (or `-Dkmipkit.openssl=`) takes onl
 msgstr "`KMIPKIT_OPENSSL=system` または `bundled`（または `-Dkmipkit.openssl=`）では、それだけを使います。macOS または Windows での `system` と、ほかの値はエラーです（[設定](1)）。どの OpenSSL を使っているかは `Kmip.openSslVersion()` で分かります。OpenSSL の修正が `bundled` のライブラリに届くのは、jar の新しいリリースによってだけです（[リリース](2)）。"
 
 #: docs/java/install.md
-#, fuzzy
-#| msgid "Java cannot load a library from inside a jar: it is copied to a new directory first, made by the process with a random name, readable only by its user where the system has POSIX permissions, under `java.io.tmpdir`. `-Dkmipkit.library.extractDir=<directory>` puts it elsewhere, for a `/tmp` mounted `noexec`. On Linux and macOS the copy is removed as soon as it is loaded, and the directory when the program ends. Windows does not let a loaded DLL be removed: the copy stays until a later start removes what no program uses any more (directories `kmipkit-native-*` older than an hour)."
 msgid "Java cannot load a library from inside a jar: it is copied to a new directory first, made by the process with a random name and open to its user only (on Windows, from 1.6.0 on, with an access list; a disk that has none is refused), under `java.io.tmpdir`. `-Dkmipkit.library.extractDir=<directory>` puts it elsewhere, for a `/tmp` mounted `noexec`. On Linux and macOS the copy is removed as soon as it is loaded, and the directory when the program ends. Windows does not let a loaded DLL be removed: the copy stays until a later start removes what no program uses any more (directories `kmipkit-native-*` older than an hour)."
-msgstr "Java は、jar の中からライブラリを読み込めません。先に、`java.io.tmpdir` の下に、プロセスがランダムな名前で作る新しいディレクトリにコピーします。システムに POSIX の権限があれば、そのユーザーだけが読み取れます。`noexec` でマウントした `/tmp` のために、`-Dkmipkit.library.extractDir=<directory>` で別の場所を指定できます。Linux と macOS では、コピーは読み込むとすぐに、ディレクトリはプログラムが終わるときに削除されます。Windows では、読み込んだ DLL を削除できません。コピーは、後の起動が、どのプログラムももう使っていないもの（1 時間より古いディレクトリ `kmipkit-native-*`）を削除するまで残ります。"
+msgstr "Java は、jar の中からライブラリを読み込めません。先に、`java.io.tmpdir` の下に、プロセスがランダムな名前で作る新しいディレクトリにコピーします。そのユーザーだけがアクセスできます（Windows では、1.6.0 以降、アクセス制御リストを使います。それがないディスクは拒否されます）。`noexec` でマウントした `/tmp` のために、`-Dkmipkit.library.extractDir=<directory>` で別の場所を指定できます。Linux と macOS では、コピーは読み込むとすぐに、ディレクトリはプログラムが終わるときに削除されます。Windows では、読み込んだ DLL を削除できません。コピーは、後の起動が、どのプログラムももう使っていないもの（1 時間より古いディレクトリ `kmipkit-native-*`）を削除するまで残ります。"
 
 #: docs/java/install.md
 msgid "The jar of kmipkit-agility does the same for its library, and takes the OpenSSL the core's took ([agility](1))."
 msgstr "kmipkit-agility の jar も、自身のライブラリについて同じことを行い、コアのものが選んだ OpenSSL を使います（[アジリティ](1)）。"
 
 #: docs/java/install.md
-#, fuzzy
-#| msgid "A library built from source, one with a newer OpenSSL, or one for a platform the jar does not cover: name it with `-Dkmipkit.library.path` or `KMIPKIT_LIBRARY`, or install it where the system finds libraries (rows 1 to 4 above). From the archive of a C release, as 1.0.0 needed: [from a release's files](1)."
 msgid "A library built from source, one with a newer OpenSSL, or one for a platform the jar does not cover: name it with `-Dkmipkit.library.path` or `KMIPKIT_LIBRARY` (rows 1 and 2 above). From the archive of a C release, as 1.0.0 needed: [from a release's files](1)."
-msgstr "ソースからビルドしたライブラリ、より新しい OpenSSL を持つもの、jar にないプラットフォーム用のもの: `-Dkmipkit.library.path` または `KMIPKIT_LIBRARY` で指定するか、システムがライブラリを見つける場所にインストールしてください（上の 1 行目から 4 行目）。1.0.0 で必要だった、C のリリースのアーカイブから: [リリースのファイルから](1)。"
+msgstr "ソースからビルドしたライブラリ、より新しい OpenSSL を持つもの、jar にないプラットフォーム用のもの: `-Dkmipkit.library.path` または `KMIPKIT_LIBRARY` で指定してください（上の 1 行目と 2 行目）。1.0.0 で必要だった、C のリリースのアーカイブから: [リリースのファイルから](1)。"
 
 #: docs/java/install.md
 msgid "The library and the jar"
@@ -664,10 +654,8 @@ msgid "Each example is run as a source file: the `java` launcher compiles it in 
 msgstr "それぞれのサンプルは、ソースファイルとして実行します。`java` ランチャーが、それと、使う場合は隣の `Common.java` を、メモリの中でコンパイルします。"
 
 #: bindings/java/examples/README.md
-#, fuzzy
-#| msgid "`-Dkmipkit.library.path` names the library file (`libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows); the environment variable `KMIPKIT_LIBRARY` does the same, and without either the binding asks the system's loader ([finding the native library](1)). `--enable-native-access` lets the binding call the library without a warning ([native access](2))."
 msgid "`-Dkmipkit.library.path` names the library file (`libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows); the environment variable `KMIPKIT_LIBRARY` does the same, and without either the binding uses the one in the jar, if it is a released one, or one installed on the system ([finding the native library](1)). `--enable-native-access` lets the binding call the library without a warning ([native access](2))."
-msgstr "`-Dkmipkit.library.path` はライブラリのファイルを指定します（macOS では `libkmipkit_c.dylib`、Windows では `kmipkit_c.dll`）。環境変数 `KMIPKIT_LIBRARY` でも同じことができ、どちらもなければ、バインディングはシステムのローダーに求めます（[ネイティブライブラリを見つける](1)）。`--enable-native-access` は、バインディングが警告なしでライブラリを呼び出すことを許可します（[ネイティブアクセス](2)）。"
+msgstr "`-Dkmipkit.library.path` はライブラリのファイルを指定します（macOS では `libkmipkit_c.dylib`、Windows では `kmipkit_c.dll`）。環境変数 `KMIPKIT_LIBRARY` でも同じことができ、どちらもなければ、バインディングは、リリースされた jar であればその中のものを、そうでなければシステムにインストールされたものを使います（[ネイティブライブラリを見つける](1)）。`--enable-native-access` は、バインディングが警告なしでライブラリを呼び出すことを許可します（[ネイティブアクセス](2)）。"
 
 #: bindings/java/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `Certificate.java` then sends the subject in Cosmian's own structure. For `Profiles.java`: the profile of the second server; the first has none."
@@ -830,10 +818,8 @@ msgid "The program is started with `--enable-native-access`:"
 msgstr "プログラムは `--enable-native-access` を付けて起動します。"
 
 #: bindings/java/README.md
-#, fuzzy
-#| msgid "A library of your own, named with the system property `kmipkit.library.path` or the environment variable `KMIPKIT_LIBRARY`, or where the system's loader looks, comes before the jar's."
 msgid "A library of your own, named with the system property `kmipkit.library.path` or the environment variable `KMIPKIT_LIBRARY`, comes before the jar's."
-msgstr "システムプロパティ `kmipkit.library.path` または環境変数 `KMIPKIT_LIBRARY` で指定した、またはシステムのローダーが探す場所にある独自のライブラリは、jar のものより優先されます。"
+msgstr "システムプロパティ `kmipkit.library.path` または環境変数 `KMIPKIT_LIBRARY` で指定した独自のライブラリは、jar のものより優先されます。"
 
 #: bindings/java/README.md
 msgid "[Installing and running](1) has the details: the files of a release (the jar, and the native library from the archive of the C release: [from a release's files](2)), the module path, what to ship, the systems tested."
@@ -1137,7 +1123,7 @@ msgstr "`Responder` の `maxMessageSize()` と `maxDepth()`"
 
 #: docs/java/connecting.md
 msgid "`maxMessageItems()`, of `Responder`"
-msgstr ""
+msgstr "`Responder` の `maxMessageItems()`"
 
 #: docs/java/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.messageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -1309,7 +1295,7 @@ msgstr "参照によるオブジェクト。"
 
 #: docs/java/requests.md
 msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the `Id` of the response, and not its `text()`; if you store the text, store its `kind()` with it."
-msgstr ""
+msgstr "KMIP 3.0 のサーバーは、レスポンスでオブジェクトを *Reference* で示し、ほかのものを受け付けないことがあります。次の呼び出しには、レスポンスの `text()` ではなく `Id` を渡してください。テキストを保存する場合は、その `kind()` も一緒に保存してください。"
 
 #: docs/java/requests.md
 msgid "An identifier that is missing (`null`) is refused by the shortcuts: it is never taken for the placeholder, which is said with `Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`. An empty text (`Id.of(\"\")`) is sent as it is, and the server says that there is no such object. A form the connection's version does not have is refused before anything is sent. In a response, `id.text()` is the identifier, and `id.toString()` prints it."
@@ -1404,10 +1390,8 @@ msgid "`toString()` and `describe()` show the size of bytes and of secret texts,
 msgstr "`toString()` と `describe()` は、バイト列とシークレットのテキストのサイズを示し、内容は決して示しません（[シークレット](1)）。`describe(naming)` は、`Naming` の製品のものを、番号ではなく名前で書きます（[ベンダー](2)）。1.4.0 以降。"
 
 #: docs/java/requests.md
-#, fuzzy
-#| msgid "`Item.decode(encoding, bytes)` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `Item.decode(encoding, bytes, naming, maxMessageSize, maxDepth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one is an `INVALID_ARGUMENT`. From 1.4.0 on."
 msgid "`Item.decode(encoding, bytes)` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `Item.decode(encoding, bytes, naming, maxMessageSize, maxDepth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one is an `INVALID_ARGUMENT`. From 1.4.0 on. A last argument, `maxMessageItems`, from 1.6.0 on, is the most items, counting each structure and each field; 0 is 262,144, or one for each 64 bytes of `maxMessageSize` if that is more."
-msgstr "`Item.decode(encoding, bytes)` は、任意のサイズの TTLV と、16 MiB まで、64 階層までのネストの JSON と XML を読み取ります。プログラムが信頼しないバイト列には、`Item.decode(encoding, bytes, naming, maxMessageSize, maxDepth)` を使うと、上限の範囲で読み取ります: 3 つのエンコーディングでの最大のバイト数と、最も深いネスト（最大 128）。0 はそれぞれのデフォルト、16 MiB と 64 階層です。上限を超えるものは `INVALID_ARGUMENT` です。1.4.0 以降。"
+msgstr "`Item.decode(encoding, bytes)` は、任意のサイズの TTLV と、16 MiB まで、64 階層までのネストの JSON と XML を読み取ります。プログラムが信頼しないバイト列には、`Item.decode(encoding, bytes, naming, maxMessageSize, maxDepth)` を使うと、上限の範囲で読み取ります: 3 つのエンコーディングでの最大のバイト数と、最も深いネスト（最大 128）。0 はそれぞれのデフォルト、16 MiB と 64 階層です。上限を超えるものは `INVALID_ARGUMENT` です。1.4.0 以降。1.6.0 以降の最後の引数 `maxMessageItems` は、構造体とフィールドを 1 つずつ数えたアイテムの最大数です。0 は 262,144、または `maxMessageSize` の 64 バイトごとに 1 つ（そのほうが多い場合）です。"
 
 #: docs/java/requests.md
 msgid "An identifier inside an item is written with `client.uniqueIdentifier(tag, text)`, which gives it the type the connection's KMIP version uses (a Text String before 3.0, an Identifier from 3.0). Inside an item the library cannot know which."
@@ -1426,10 +1410,8 @@ msgid "In Java"
 msgstr "Java では"
 
 #: docs/java/requests.md
-#, fuzzy
-#| msgid "`new CryptographicParameters().blockCipherMode(...).tagLength(16)...item()`: one setter per field, KMIP 3.0's too (refused before sending on an older connection)."
 msgid "`new CryptographicParameters().blockCipherMode(...).ivLength(96).tagLength(16)...item()`: one setter per field, KMIP 3.0's too (refused before sending on an older connection)."
-msgstr "`new CryptographicParameters().blockCipherMode(...).tagLength(16)...item()`: フィールドごとに 1 つのセッター。KMIP 3.0 のものもあります（より古い接続では、送信前に拒否されます）。"
+msgstr "`new CryptographicParameters().blockCipherMode(...).ivLength(96).tagLength(16)...item()`: フィールドごとに 1 つのセッター。KMIP 3.0 のものもあります（より古い接続では、送信前に拒否されます）。"
 
 #: docs/java/requests.md
 msgid "`Structures.name(value)`, for `newAttribute` (in a list of attributes, `Attributes.addName`)"
@@ -1945,7 +1927,7 @@ msgstr "**取り出す（ラップして）。** サーバーは、返す前に�
 
 #: docs/java/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`WrapExport.java`](1) does."
-msgstr ""
+msgstr "ラッピング鍵には `CryptographicUsageMask.WRAP_KEY` が必要で、アクティブでなければなりません。鍵自身の *Cryptographic Parameters* は、リクエストが示すものでなければならず、そうでなければサーバーが拒否します（KMIP 2.1、*Key Wrapping Specification*）。[`WrapExport.java`](1) のように、それを付けて鍵を作ってください。"
 
 #: docs/java/keys.md
 msgid "**In.** *Register* stores an object the program has. `Structures` builds the objects most programs register around a *Key Block* in the clear, and `register` reads the *Object Type* from the object:"
@@ -2117,13 +2099,11 @@ msgstr "種類 `PENDING` の場合の、*Poll* に渡すもの。ほかの場合
 
 #: docs/java/errors.md
 msgid "Whether it is certain the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr ""
+msgstr "サーバーが何も受け取らなかったことが確実かどうか。複数のリクエストを送る呼び出し（`retire`、`rewrap`、移送）が 1 つでも送った後は、何によって止まっても false です（1.6.0 以降）。"
 
 #: docs/java/errors.md
-#, fuzzy
-#| msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waitedMs` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about, a `bigint` that `JSON.stringify` writes as a text), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them."
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`; `UNKNOWN` is one of a newer kmipkit_c), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is null, empty or 0 (`ttlvOffset` is then -1). Empty if the failure has none of them."
-msgstr "プログラムがテキストの中を探さなくて済むように、エラーが値として知っているもの、`ErrorValues`: `requestedIdentifier` と `answeredIdentifier`（別のオブジェクトについてのレスポンス）、`unreadableAttributes`（読み取れなかった属性のタグ）、`serverVersions`（共通のものがないときに、サーバーが提供したもの。`\"1.4\"` のように）、`waitedMs`（すべての接続が使われていたプールの場合。ミリ秒単位で、1 ミリ秒未満は切り捨て）、`itemName` と `kmipVersion`、または `product` と `productVersion`（KMIP の、またはベンダーの製品のそのバージョンにないもの）、`productVersions`（別のものを求められたときに、プロファイルが知っているもの）、`tag`、`parentTag`、`expectedTag`、`expectedType`、`foundType`（KMIP の定義と異なるメッセージのアイテム、それが入っている構造体、求められていたもの）、`missing` と `unexpected`（その構造体にアイテムがないのか、あるべきではないのにあるか、KMIP が許すより多くあるのか）、`ttlvProblem`（`TtlvProblem`）、`ttlvOffset` と `ttlvValue`（TTLV の何が、どのバイトで誤っているかと、関係する数値。`JSON.stringify` がテキストとして書く `bigint`）、`itemPath`（JSON または XML の文書のどこが誤っているか）、`problem`（値、文書、プロファイルの何が誤っているか。場所は示さない）、`step`（クラウド用の鍵のラップが何をしていたか）、`profileFile`、`profileLine`、`profileColumn`、`profileKey`（プロファイルのどこが誤っているか）。`setting` は使えない TLS の設定で、[すべての言語で同じ語](1)で示します（1.5.0 以降）。その失敗のものではないものは、`null`、空、0 です。失敗にどれもなければ `null` です。"
+msgstr "プログラムがテキストの中を探さなくて済むように、エラーが値として知っているもの、`ErrorValues`: `requestedIdentifier` と `answeredIdentifier`（別のオブジェクトについてのレスポンス。ここには全体があり、メッセージにはそれぞれの最初の 128 文字があります）、`unreadableAttributes`（読み取れなかった属性のタグ）、`serverVersions`（共通のものがないときに、サーバーが提供したもの。`\"1.4\"` のように）、`waited`（すべての接続が使われていたプールの場合。ミリ秒単位で、1 ミリ秒未満は切り捨て）、`itemName` と `kmipVersion`、または `product` と `productVersion`（KMIP の、またはベンダーの製品のそのバージョンにないもの）、`productVersions`（別のものを求められたときに、プロファイルが知っているもの）、`tag`、`parentTag`、`expectedTag`、`expectedType`、`foundType`（KMIP の定義と異なるメッセージのアイテム、それが入っている構造体、求められていたもの）、`missing` と `unexpected`（その構造体にアイテムがないのか、あるべきではないのにあるか、KMIP が許すより多くあるのか）、`ttlvProblem`（`TtlvProblem`。`UNKNOWN` はより新しい kmipkit_c のもの）、`ttlvOffset` と `ttlvValue`（TTLV の何が、どのバイトで誤っているかと、関係する数値）、`itemPath`（JSON または XML の文書のどこが誤っているか）、`problem`（値、文書、プロファイルの何が誤っているか。場所は示さない）、`step`（クラウド用の鍵のラップが何をしていたか）、`profileFile`、`profileLine`、`profileColumn`、`profileKey`（プロファイルのどこが誤っているか）。`setting` は使えない TLS の設定で、[すべての言語で同じ語](1)で示します（1.5.0 以降）。その失敗のものではないものは、null、空、0 です（`ttlvOffset` は -1）。失敗にどれもなければ空です。"
 
 #: docs/java/errors.md
 msgid "For the kind `INVALID_RESPONSE`, the start of the answer that could not be read, if the call was told to keep it ([below](1)); empty otherwise. It can hold secrets."
@@ -2131,7 +2111,7 @@ msgstr "種類 `INVALID_RESPONSE` の場合の、読み取れなかったレス�
 
 #: docs/java/errors.md
 msgid "The encoding that answer arrived in, kept or not; empty for any other failure. From 1.6.0 on."
-msgstr ""
+msgstr "そのレスポンスが届いたときのエンコーディング。保持されていても、いなくても同じです。ほかのエラーでは 空です。1.6.0 以降。"
 
 #: docs/java/errors.md
 msgid "The number and short name of the kind (`7`, `\"SERVER\"`), as the C ABI has them."
@@ -2191,7 +2171,7 @@ msgstr "設定を使えません: 読み取れないファイル、PEM ではな
 
 #: docs/java/errors.md
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothingWasSent()` says (from 1.6.0 on)."
-msgstr ""
+msgstr "いいえ。ただし、署名しない鍵、ここでは検証できない署名、最初のリクエストの後に失敗した[エンベロープ](1)または[移送](2)は別です。`nothingWasSent()` が示します（1.6.0 以降）。"
 
 #: docs/java/errors.md
 msgid "The connection could not be opened, or was lost while in use."
@@ -2206,10 +2186,8 @@ msgid "Perhaps (nothing, from `accept()`, or if it was the connection or its TLS
 msgstr "可能性あり（`accept()` からの場合、または時間がかかりすぎたのが接続か TLS ハンドシェイクだった場合は、何も送信されていません: `nothingWasSent()`）。"
 
 #: docs/java/errors.md
-#, fuzzy
-#| msgid "The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite."
 msgid "The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite. From `listener.accept()`: of one server that connected; the listener is still usable, accept again."
-msgstr "TLS ハンドシェイクに失敗しました。一方の証明書をもう一方が受け入れなかったか、共通のバージョンまたは暗号スイートがありません。"
+msgstr "TLS ハンドシェイクに失敗しました。一方の証明書をもう一方が受け入れなかったか、共通のバージョンまたは暗号スイートがありません。`listener.accept()` からの場合は、接続してきた 1 つのサーバーのものです。リスナーは引き続き使えるので、もう一度受け入れてください。"
 
 #: docs/java/errors.md
 msgid "What arrived is not a valid KMIP response to the request: not KMIP in the connection's version, an attribute not as KMIP defines it, or JSON or XML that arrived whole but is not KMIP in that encoding (`the server's answer is not KMIP in JSON: ...`), or a response about another object than the one the request named (`the server's answer is about the object ...`: the server may have done what was asked to either; `identifierCheck(IdentifierCheck.OFF)` on the options, a `Call` or a `Batch`, or in a `Settings` given to `ClientOptions.settings`, `Call.settings`, `Batch.settings` or `Client.setSettings`, stops the comparison: [settings](1), [decision 0029](2)). `client.sendRaw` shows what the server sent, over TTLV for JSON or XML that is not KMIP; `keepUnreadAnswer` keeps an answer that cannot be read in `unreadAnswer()` ([above](3), [troubleshooting](4))."
@@ -2229,7 +2207,7 @@ msgstr "リクエストフック（`ClientOptions.requestHook`）が、リクエ
 
 #: docs/java/errors.md
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothingWasSent()` says (from 1.6.0 on)."
-msgstr ""
+msgstr "いいえ。ただし、複数のリクエストを送り（`retire`、`rewrap`、移送）、最初のものの後に拒否された呼び出しは別です。`nothingWasSent()` が示します（1.6.0 以降）。"
 
 #: docs/java/errors.md
 msgid "The binding was given something it cannot pass on: no host in the options, a field the operation requires left out (`objectType: is required`, the setter's name), a text with a NUL character (U+0000) or half of a surrogate pair, an item whose tag is not one, a product the library has no tables for; a profile the library does not have, a version not written `major.minor.patch` (`Profile.find`), a profile file that cannot be read or is refused, or that lacks the version asked for (`Profile.fromFile`, `Profile.load`, `Profile.validate`)."
@@ -2408,10 +2386,8 @@ msgid "UnsatisfiedLinkError: the library is not found"
 msgstr "UnsatisfiedLinkError: ライブラリが見つからない"
 
 #: docs/java/troubleshooting.md
-#, fuzzy
-#| msgid "Nothing named the file, neither the system's loader nor `java.library.path` has it, and the jar has none: a jar built from source, or one of 1.0.0 or older (from 1.1.0 on the released jar carries it; with a jar that does and a platform it covers, see [the next section](1)). Name it:"
 msgid "Nothing named the file, the jar has none, and neither the system's loader nor `java.library.path` has it: a jar built from source, or one of 1.0.0 or older (from 1.1.0 on the released jar carries it; with a jar that does and a platform it covers, see [the next section](1)). Name it:"
-msgstr "ファイルを指定するものがなく、システムのローダーにも `java.library.path` にもなく、jar にもありません: ソースからビルドした jar か、1.0.0 以前のものです（1.1.0 以降、リリースされた jar には入っています。入っている jar と、対象のプラットフォームでは、[次の節](1)を参照してください）。指定してください。"
+msgstr "ファイルを指定するものがなく、jar にもなく、システムのローダーにも `java.library.path` にもありません: ソースからビルドした jar か、1.0.0 以前のものです（1.1.0 以降、リリースされた jar には入っています。入っている jar と、対象のプラットフォームでは、[次の節](1)を参照してください）。指定してください。"
 
 #: docs/java/troubleshooting.md
 msgid "The property and the variable name the **file**, not its directory, and a relative path is relative to where the JVM was started. The file's name differs by system: `libkmipkit_c.so`, `libkmipkit_c.dylib`, `kmipkit_c.dll`. The order in which the places are tried is in [installing](1)."
@@ -2426,10 +2402,8 @@ msgid "The library inside the jar cannot be used"
 msgstr "jar の中のライブラリを使えない"
 
 #: docs/java/troubleshooting.md
-#, fuzzy
-#| msgid "From 1.1.0 on, after the places a library is named or installed, the jar's own is tried ([installing](1)). The message then ends with why each of its libraries could not be used:"
 msgid "From 1.1.0 on, if none is named, the jar's own is tried ([installing](1)), and after it one installed on the system. If there is none, the message ends with why each of the jar's could not be used:"
-msgstr "1.1.0 以降、ライブラリが指定された、またはインストールされた場所の後に、jar 自身のものを試します（[インストール](1)）。その場合、メッセージの終わりに、それぞれのライブラリを使えなかった理由があります。"
+msgstr "1.1.0 以降、指定がなければ、jar 自身のものを試し（[インストール](1)）、その後にシステムにインストールされたものを試します。それもなければ、メッセージの終わりに、jar のそれぞれのライブラリを使えなかった理由があります:"
 
 #: docs/java/troubleshooting.md
 msgid "The reason"
@@ -2457,7 +2431,7 @@ msgstr "`cannot copy /native/... out of the jar` または `failed to map segmen
 
 #: docs/java/troubleshooting.md
 msgid "The temporary directory is not writable, is mounted `noexec`, or (`cannot be made private to its user`, on Windows) is on a disk without access lists, as FAT: name another with `-Dkmipkit.library.extractDir=<directory>`."
-msgstr ""
+msgstr "一時ディレクトリが書き込めないか、`noexec` でマウントされているか、または（Windows での `cannot be made private to its user`）FAT のようにアクセス制御リストのないディスクにあります。`-Dkmipkit.library.extractDir=<directory>` で別のものを指定してください。"
 
 #: docs/java/troubleshooting.md
 msgid "A platform the jar does not cover (Linux on another processor, FreeBSD): build the library and name it ([building from source](1))."
@@ -2852,10 +2826,8 @@ msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets 
 msgstr "サーバー: 名前、IPv4 アドレス、または角括弧なしの IPv6 アドレス（`::1`、`fe80::1%eth0`）。ポートは独立した設定なので、決して付けません。`kms.example.com:5696`、`[::1]`、および `/`、`?`、`#`、`@`、`\\`、`%`（IPv6 アドレスのゾーンを除く）、空白、制御文字を含むホストは、接続する前に拒否されます（種類は `CONFIGURATION`）。"
 
 #: docs/java/settings.md
-#, fuzzy
-#| msgid "A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another."
 msgid "A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another. A revocation list in it is refused: that goes in `crlFile` ([how](1); from 1.6.0 on)."
-msgstr "サーバーの証明書に署名してよい認証局の PEM ファイル。指定すると、それらだけを信頼します。1 つの PEM に、複数を続けて入れられます。"
+msgstr "サーバーの証明書に署名してよい認証局の PEM ファイル。指定すると、それらだけを信頼します。1 つの PEM に、複数を続けて入れられます。その中の失効リストは拒否されます。それは `crlFile` で渡します（[方法](1)。1.6.0 以降）。"
 
 #: docs/java/settings.md
 msgid "The certificate the client presents (with its chain) and its private key, PEM files."
@@ -3043,7 +3015,7 @@ msgstr "読み取るレスポンスの最も深いネスト。0 はデフォル�
 
 #: docs/java/settings.md
 msgid "The most items a response may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. 0 is the default."
-msgstr ""
+msgstr "レスポンスに含められるアイテムの最大数。構造体とフィールドを 1 つずつ数えます。1 つのアイテムは、メッセージの中では 8 バイトですが、読み取った後のメモリは最大で 180 バイトほどになります。1.6.0 以降。0 はデフォルトです。"
 
 #: docs/java/settings.md
 msgid "The oldest TLS accepted: `TLS_1_2` or `TLS_1_3`."
@@ -3347,7 +3319,7 @@ msgstr "なし: 暗号化された鍵は、`bind` の `CONFIGURATION`"
 
 #: docs/java/settings.md
 msgid "The authorities whose servers are accepted, a PEM file. A revocation list in it is refused: that goes in `crlFile` ([how](1); from 1.6.0 on)."
-msgstr ""
+msgstr "サーバーを受け入れる認証局の PEM ファイル。その中の失効リストは拒否されます。それは `crlFile` で渡します（[方法](1)。1.6.0 以降）。"
 
 #: docs/java/settings.md
 msgid "Messages arrive as HTTPS `POST` requests to this path (null: `/kmip`), each in the encoding its `Content-Type` says."
@@ -3363,7 +3335,7 @@ msgstr "サーバーが接続するのを `listener.accept()` が待つ時間。
 
 #: docs/java/settings.md
 msgid "the `timeout`, and 30 seconds at most"
-msgstr ""
+msgstr "`timeout`、ただし最長 30 秒"
 
 #: docs/java/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `timeout` of each read and write; zero is refused."
@@ -3383,7 +3355,7 @@ msgstr "受け入れる TLS 1.2 の暗号スイートと TLS 1.3 の暗号スイ
 
 #: docs/java/settings.md
 msgid "The most items a request may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. 0 is the default."
-msgstr ""
+msgstr "リクエストに含められるアイテムの最大数。構造体とフィールドを 1 つずつ数えます。1 つのアイテムは、メッセージの中では 8 バイトですが、読み取った後のメモリは最大で 180 バイトほどになります。1.6.0 以降。0 はデフォルトです。"
 
 #: docs/java/settings.md
 msgid "Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `options.verifiesClients()` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on)."
@@ -3466,10 +3438,8 @@ msgid "Against the test server of the repository, the program prints:"
 msgstr "リポジトリのテストサーバーに対して、プログラムは次のように表示します。"
 
 #: docs/java/batches.md
-#, fuzzy
-#| msgid "**`client.batch()`** makes an empty batch, which is `AutoCloseable`. It is sent once: after that `add`, `send` and its settings throw, and another batch has to be made. If the exception says that nothing was sent (`nothingWasSent()`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
 msgid "**`client.batch()`** makes an empty batch, which is `AutoCloseable`. It is sent once: after that `add`, `send` and its settings throw, and another batch has to be made. If the exception says that nothing was sent (`nothingWasSent()`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again. `clearSettings()` (from 1.6.0 on) first takes back how it was to be sent; the requests stay."
-msgstr "**`client.batch()`** は、`AutoCloseable` の空のバッチを作ります。1 回だけ送信されます。その後は、`add`、`send`、設定が例外をスローし、別のバッチを作らなければなりません。例外が、何も送信されなかったことを示す場合は（`nothingWasSent()`: リクエストのないバッチ、拒否したリクエストフック、到達できないサーバー）、バッチは以前のままで、もう一度送信できます。"
+msgstr "**`client.batch()`** は、`AutoCloseable` の空のバッチを作ります。1 回だけ送信されます。その後は、`add`、`send`、設定が例外をスローし、別のバッチを作らなければなりません。例外が、何も送信されなかったことを示す場合は（`nothingWasSent()`: リクエストのないバッチ、拒否したリクエストフック、到達できないサーバー）、バッチは以前のままで、もう一度送信できます。`clearSettings()`（1.6.0 以降）は、その前に、どのように送信するかの設定を取り消します。リクエストは残ります。"
 
 #: docs/java/batches.md
 msgid "**`batch.add(request)`** returns a `Receipt<R>`, typed by the response of the operation. The request is one of the request form (`new CreateRequest()...`) or the one a [shortcut](1) built, `.request()`. A request that the connection's KMIP version does not have, or that cannot be written, is refused: `add` throws, and the batch keeps the others."
@@ -4060,26 +4030,24 @@ msgid "The functions run on the thread that called `serve`, inside that call: [w
 msgstr "関数は、`serve` を呼び出したスレッドで、その呼び出しの中で実行されます: [行ってよいこと](1)。"
 
 #: docs/java/server-requests.md
-#, fuzzy
-#| msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listener.bind` throws a `KmipException` of the kind `CONFIGURATION`. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust."
 msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listener.bind` throws a `KmipException` of the kind `CONFIGURATION`. Whoever has no certificate of that authority does not get in: what arrives here is key material to trust."
-msgstr "リスナーは TLS サーバーです。提示する証明書と、受け入れるサーバーの証明書に署名した認証局を渡さなければなりません。どちらかがなければ、`Listener.bind` は種類 `CONFIGURATION` の `KmipException` をスローします。**その認証局の証明書を持つサーバーだけが入れます**。ここに届くのは、信頼して使う鍵マテリアルだからです。"
+msgstr "リスナーは TLS サーバーです。提示する証明書と、受け入れるサーバーの証明書に署名した認証局を渡さなければなりません。どちらかがなければ、`Listener.bind` は種類 `CONFIGURATION` の `KmipException` をスローします。その認証局の証明書を持たない相手は受け入れられません。ここに届くのは、信頼して使う鍵マテリアルだからです。"
 
 #: docs/java/server-requests.md
 msgid "**Every certificate of that authority gets in**, not only the one of the KMS. If the authority also signs the certificates of the clients of the KMS, each of them can push keys to this program. Say which servers are expected with `serverNames(...)` (from 1.6.0 on), or give an authority that signs nothing else."
-msgstr ""
+msgstr "**受け入れられるのは、KMS の証明書だけではなく、その認証局のすべての証明書です。** その認証局が KMS のクライアントの証明書にも署名しているなら、そのどれもが、このプログラムに鍵を送り込めます。`serverNames(...)` で、どのサーバーを想定しているかを指定するか（1.6.0 以降）、ほかのものに署名しない認証局を渡してください。"
 
 #: docs/java/server-requests.md
 msgid "`serverNames(...)` takes host names and IP addresses, and a certificate for any of them is enough. They are looked for as a client looks for the name of its server: in the *Subject Alternative Name* of the certificate, or in its *Common Name* if it has no host name there."
-msgstr ""
+msgstr "`serverNames(...)` はホスト名と IP アドレスを受け取り、証明書がそのどれか 1 つのものであれば十分です。名前は、クライアントがサーバーの名前を探すのと同じように探します。証明書の *Subject Alternative Name*、またはそこにホスト名がなければ *Common Name* です。"
 
 #: docs/java/server-requests.md
 msgid "`crlFile(Path)`, or `crlPem(byte[])` in memory, has the revocation lists of the authorities of the chain, as [for a client](1): whose certificate is in one does not get in. The file is read again for each connection. Replace it before its *Next Update*: **with a list that has ended, or a file that cannot be used, nobody gets in**. Without them nothing looks at whether a certificate was revoked. From 1.6.0 on."
-msgstr ""
+msgstr "`crlFile(Path)`、またはメモリ上の `crlPem(byte[])` は、[クライアントの場合](1)と同じく、チェーンの認証局の失効リストです。証明書がリストにある相手は受け入れられません。ファイルは接続のたびに読み直します。*Next Update* より前に置き換えてください。**期限の切れたリストや、使えないファイルでは、誰も受け入れられません。** これらがなければ、証明書が失効しているかどうかは、何も確認しません。1.6.0 以降。"
 
 #: docs/java/server-requests.md
 msgid "At most 64 servers may be in their TLS handshake at once (`maxHandshakes(long)`), and 16 from one address (`maxHandshakesPerAddress(long)`): who connects past that is closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same address, raise the second. Many addresses can still take them all: keep the port behind a firewall where others than the servers can reach it. From 1.6.0 on."
-msgstr ""
+msgstr "TLS ハンドシェイクの途中でいられるサーバーは、同時に 64 まで（`maxHandshakes(long)`）、1 つのアドレスからは 16 までです（`maxHandshakesPerAddress(long)`）。それを超えて接続してきた相手の接続は閉じられ、リスナーは動作を続けます。すべてのサーバーが同じアドレスから来る、ロードバランサーや NAT の後ろでは、2 つ目を増やしてください。多数のアドレスからなら、すべてを占有することはまだ可能です。サーバー以外がポートに届きうる場所では、ポートをファイアウォールの後ろに置いてください。1.6.0 以降。"
 
 #: docs/java/server-requests.md
 msgid "Every setter of `ListenerOptions` and its default is in [settings](1); TLS is OpenSSL's, as for a client, with the versions and cipher suites the [Rust guide](2) says."
@@ -4114,10 +4082,8 @@ msgid "Use platform threads for this: `serve` waits in native code, which pins a
 msgstr "これにはプラットフォームスレッドを使ってください。`serve` はネイティブコードの中で待ち、仮想スレッドをキャリアに固定します（[仮想スレッド](1)）。"
 
 #: docs/java/server-requests.md
-#, fuzzy
-#| msgid "`accept` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`handshake_timeout_ms`). From 1.4.0 on `listener.incoming()` only waits, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`:"
 msgid "`accept()` does two things: it waits for a server to connect, and makes the TLS handshake with it. The handshakes of several servers go on beside each other: one that connects and says nothing holds no other. From 1.4.0 on `incoming()` only waits, and gives an `Incoming`, for a program that looks at who connected first: its `peer()` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`:"
-msgstr "`accept` は 2 つのことを行います: サーバーが接続するのを待ち、TLS ハンドシェイクを行います。接続して何も送らないサーバーは、ハンドシェイクにかけてよい時間（`handshake_timeout_ms`）、その呼び出しを占有します。1.4.0 以降の `listener.incoming()` は、待つだけで、`Incoming` を返します。その `peer` はサーバーのアドレスで、専用のスレッドでの `handshake()` が `Connection` を返します。"
+msgstr "`accept()` は 2 つのことを行います: サーバーが接続するのを待ち、TLS ハンドシェイクを行います。複数のサーバーのハンドシェイクは並行して進みます。接続して何も言わないサーバーが、ほかを待たせることはありません。1.4.0 以降の `incoming()` は、待つだけで、`Incoming` を返します。誰が接続したかを先に確認するプログラムのためのものです。その `peer()` はサーバーのアドレスで、専用のスレッドでの `handshake()` が `Connection` を返します。"
 
 #: docs/java/server-requests.md
 msgid "`incoming()` fails as `accept()` does, but for the handshake. Closing an `Incoming` whose handshake was not made closes its connection, and `isClosed()` says whether the handshake can no longer be made."
@@ -4132,10 +4098,8 @@ msgid "`listener.close()`, from any thread, stops a loop that accepts: an `accep
 msgstr "どのスレッドからでも、`listener.close()` は受け入れているループを止めます。受け入れのタイムアウトにかかわらず、待っている `accept()` は数ミリ秒以内に中断され（ライブラリは 10 ms ごとに確認します）、種類 `LISTENER_CLOSED` の `KmipException` をスローします。以後のすべての `accept()` も同じです。`close()` は、その `accept()` が戻るのを待ち、その後にポートを解放します。以後、`listener.isClosed()` は true です。すでに受け入れた接続には影響しません。別のスレッドからの `connection.close()` は、その `serve` を終わらせ、それを待ちます。接続の処理は、すぐに（または、実行中のハンドラーの関数が戻ったときに）種類 `CONNECTION` の `KmipException` をスローします。ハンドラーの関数が、自身の接続について呼び出してもかまいません。その場合はすぐに戻り、`serve` は、その関数が戻ったときに例外をスローします。どちらの場合も、例外の `closedHere()` は true です。接続は失われたのではなく、プログラムが閉じました。"
 
 #: docs/java/server-requests.md
-#, fuzzy
-#| msgid "A handshake under way when the listener is closed is finished first; it has `ListenerOptions.handshakeTimeout` (the `timeout` unless it is set) for the whole handshake. `Thread.interrupt()` does not interrupt `accept()` or `serve`, which wait in native code: `close()` is the way. `ListenerOptions.timeout` bounds how long `serve` waits for a server's next request (30 seconds unless said otherwise): past it, `serve` throws a `KmipException` of the kind `TIMEOUT`. `ListenerOptions.messageTimeout` (120 seconds, or the `timeout` if that is longer; none if that is off) bounds a whole message, however its bytes are spread."
 msgid "The servers whose handshake was under way when the listener is closed are closed. `Thread.interrupt()` does not interrupt `accept()` or `serve`, which wait in native code: `close()` is the way. `ListenerOptions.timeout` bounds how long `serve` waits for a server's next request (30 seconds unless said otherwise): past it, `serve` throws a `KmipException` of the kind `TIMEOUT`. `ListenerOptions.messageTimeout` (120 seconds, or the `timeout` if that is longer; none if that is off) bounds a whole message, however its bytes are spread."
-msgstr "リスナーが閉じられたときに進行中のハンドシェイクは、先に終わります。その全体に `ListenerOptions.handshakeTimeout`（設定していなければ `timeout`）が適用されます。`Thread.interrupt()` は、ネイティブコードの中で待つ `accept()` も `serve` も中断しません。`close()` を使ってください。`ListenerOptions.timeout` は、`serve` がサーバーの次のリクエストを待つ時間を制限します（指定しなければ 30 秒）。過ぎると、`serve` は種類 `TIMEOUT` の `KmipException` をスローします。`ListenerOptions.messageTimeout`（120 秒。`timeout` のほうが長ければその値で、それが無効なら制限なし）は、バイトがどのように分かれて届いても、メッセージ全体を制限します。"
+msgstr "リスナーが閉じられたときにハンドシェイクの途中だったサーバーの接続は、閉じられます。`Thread.interrupt()` は、ネイティブコードの中で待つ `accept()` も `serve` も中断しません。`close()` を使ってください。`ListenerOptions.timeout` は、`serve` がサーバーの次のリクエストを待つ時間を制限します（指定しなければ 30 秒）。過ぎると、`serve` は種類 `TIMEOUT` の `KmipException` をスローします。`ListenerOptions.messageTimeout`（120 秒。`timeout` のほうが長ければその値で、それが無効なら制限なし）は、バイトがどのように分かれて届いても、メッセージ全体を制限します。"
 
 #: docs/java/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.serve` asks for the exchange and answers until the server gives the role back or closes:"
@@ -4154,10 +4118,8 @@ msgid "For a program that carries the messages itself, `Kmip.respond(handler, re
 msgstr "自分でメッセージを運ぶプログラムのために、`Kmip.respond(handler, requestBytes)` は、接続には触れずに、TTLV の 1 つのリクエストメッセージを、そのレスポンスメッセージに変えます。"
 
 #: docs/java/server-requests.md
-#, fuzzy
-#| msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
 msgid "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` says the *Time Stamp* of the response (null: now) and the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` では、レスポンスの *Time Stamp*（null: 現在）と、リクエストを読み取る上限（0: 16 MiB と 64 階層）を指定します。それを超えるリクエストには、*Invalid Message* で応答します。"
+msgstr "`Kmip.respond(handler, requestBytes, timeStamp, maxMessageSize, maxDepth)` では、レスポンスの *Time Stamp*（null: 現在）と、リクエストを読み取る上限（0: 16 MiB と 64 階層）を指定します。それを超えるリクエストには、*Invalid Message* で応答します。リクエストのアイテムは 262,144 個、または `maxMessageSize` の 64 バイトごとに 1 個（そのほうが多い場合）までで、この呼び出しでは変えられません。1.6.0 以降、レスポンスのバイト数は、リクエストの *Maximum Response Size* が示す値まで、かつ `maxMessageSize`（64 KiB のほうが大きければ 64 KiB）までです。収まらないものは *Response Too Large* で拒否されます。"
 
 #: docs/java/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns null when the server closed the connection. The times and the limits are those of the listener."
@@ -4552,10 +4514,8 @@ msgid "Three things need no connection at all:"
 msgstr "次の 3 つには、接続がまったく必要ありません。"
 
 #: docs/java/diagnostics.md
-#, fuzzy
-#| msgid "`Kmip.libraryVersion()` is the first thing to print in a start-up log line or a bug report: it says which native library the JVM loaded, and `Kmip.abiVersion()` its binary interface (`2`) ([troubleshooting](1)). `Kmip.libraryPath()`, from 1.3.0 on, is the file it was loaded from: the copy of the jar's own, or the one the program names. For a library that Java or the system found it is only the name, since they do not say where it was. `Kmip.openSslVersion()` (from 1.1.0 on) says which OpenSSL that library runs with, the system's or its own, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](2))."
 msgid "`Kmip.libraryVersion()` is the first thing to print in a start-up log line or a bug report: it says which native library the JVM loaded, and `Kmip.abiVersion()` its binary interface (`2`) ([troubleshooting](1)). `Kmip.libraryPath()`, from 1.3.0 on, is the file it was loaded from: the copy of the jar's own, or the one the program names. For a library that the loader of Linux found it is only the name, since it does not say where it was. `Kmip.openSslVersion()` (from 1.1.0 on) says which OpenSSL that library runs with, the system's or its own, to know whether an advisory of OpenSSL concerns the program ([OpenSSL](2))."
-msgstr "`Kmip.libraryVersion()` は、起動時のログの行またはバグ報告に最初に書くものです。JVM がどのネイティブライブラリを読み込んだかを示し、`Kmip.abiVersion()` はそのバイナリインターフェイス（`2`）を示します（[トラブルシューティング](1)）。1.3.0 以降の `Kmip.libraryPath()` は、読み込み元のファイルです: jar 自身のもののコピー、またはプログラムが指定するもの。Java またはシステムが見つけたライブラリでは、場所が示されないので、名前だけです。`Kmip.openSslVersion()`（1.1.0 以降）は、そのライブラリがどの OpenSSL を使っているか、システムのものか自身のものかを示します。OpenSSL のアドバイザリがプログラムに関係するかどうかを知るためのものです（[OpenSSL](2)）。"
+msgstr "`Kmip.libraryVersion()` は、起動時のログの行またはバグ報告に最初に書くものです。JVM がどのネイティブライブラリを読み込んだかを示し、`Kmip.abiVersion()` はそのバイナリインターフェイス（`2`）を示します（[トラブルシューティング](1)）。1.3.0 以降の `Kmip.libraryPath()` は、読み込み元のファイルです: jar 自身のもののコピー、またはプログラムが指定するもの。Linux のローダーが見つけたライブラリでは、場所が示されないので、名前だけです。`Kmip.openSslVersion()`（1.1.0 以降）は、そのライブラリがどの OpenSSL を使っているか、システムのものか自身のものかを示します。OpenSSL のアドバイザリがプログラムに関係するかどうかを知るためのものです（[OpenSSL](2)）。"
 
 #: docs/java/diagnostics.md
 msgid "From 1.5.0 on, `Kmip.fipsState()` asks the OpenSSL that the library runs with: for the log of a program when it starts, or to refuse to start without the module."
@@ -4791,7 +4751,7 @@ msgstr "`TransferReport` には `objects()`、`notes()`、`complete()`、`stoppe
 
 #: docs/java/transfer.md
 msgid "Its identifier in each server. One with a zero character is not given (empty, and `null`), and `reason()` says so"
-msgstr ""
+msgstr "それぞれのサーバーでの識別子。ゼロの文字を含むものは渡されず（空、および `null`）、`reason()` がそのことを示す"
 
 #: docs/java/transfer.md
 msgid "A `TransferWay`: `IMPORT` or `REGISTER`"
@@ -4875,7 +4835,7 @@ msgstr "1 つの列のもので、同時に多数のスレッドで使え、KMS 
 
 #: docs/java/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `newKey` without the column makes one that opens for any, as those of 1.5, which the constructor still reads. `BlindIndex.bindKey(envelope, client, sealedKey, column)` seals one of those again for its column, with the same fingerprints, and `BlindIndex.openBound` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "1.6.0 以降、シールされた鍵を開けるのは、その列のためだけです。列を指定しない `newKey` は、1.5 のもののように、どの列のためにも開ける鍵を作り、コンストラクターはそれを引き続き読み取ります。`BlindIndex.bindKey(envelope, client, sealedKey, column)` は、そのような鍵を、同じフィンガープリントのまま、その列のためにシールし直します。`BlindIndex.openBound` は、ほかのものを受け入れません（[1 つの列のもの、またはどの列でも使えるもの](1)）。"
 
 #: docs/java/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `Duration`. Zero for either turns it off; less than a millisecond counts as one."
@@ -4906,10 +4866,8 @@ msgid "`sealFile` and `openFile` take two paths. The target is written to a new 
 msgstr "`sealFile` と `openFile` は 2 つのパスを受け取ります。出力先の内容は、まず隣の新しいファイルに書き込まれ、最後に初めて出力先の名前に変更されます。開くときは、そのファイルを読めるのは所有者だけです（Unix の場合）。失敗すると、そのファイルは削除され、出力先は元のままです。Unix では、その後に起こる失敗が 1 つあります。名前の変更をディスクに書き込めない場合です。そのエラーは、出力先が置き換えられたことを伝えます（[詳細](1)）。読み書きできないファイルは、`IOException` ではなく、種類 `ErrorKind.CONFIGURATION` の `KmipException` になります。"
 
 #: docs/java/envelope.md
-#, fuzzy
-#| msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts. It takes no link to another file, and no function here a pipe or a device, from 1.6.0 on ([files](1))."
-msgstr "`rewrap` は、同じシールしたデータを別の KMS の鍵のものにして返します。KMS は、データ鍵を古い鍵で復号し、新しい鍵で暗号化します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。`rewrapFile` は、ファイルに対して同じことをします（出力先は入力と同じでもかまいません）。古い鍵は、エンベロープが受け入れるものでなければなりません。"
+msgstr "`rewrap` は、同じシールしたデータを別の KMS の鍵のものにして返します。KMS は、データ鍵を古い鍵で復号し、新しい鍵で暗号化します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。`rewrapFile` は、ファイルに対して同じことをします（出力先は入力と同じでもかまいません）。古い鍵は、エンベロープが受け入れるものでなければなりません。1.6.0 以降、ファイルに対するこの関数は別のファイルへのリンクを受け付けず、ここにあるどの関数も、パイプやデバイスを受け付けません（[ファイル](1)）。"
 
 #: docs/java/envelope.md
 msgid "`rewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `failed` map with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
@@ -4952,10 +4910,8 @@ msgid "The example is [`FieldEncryptionExample.java`](1)."
 msgstr "サンプルは [`FieldEncryptionExample.java`](1) です。"
 
 #: docs/java/field-encryption.md
-#, fuzzy
-#| msgid "Make the key of the fingerprints, once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and put it in the settings in base64: `kmipkit.envelope.index-keys`."
 msgid "Make the key of the fingerprints of the column, once, with `BlindIndex.newKey(envelope, client, column)` or [the command line](1), and put it in the settings in base64, [by the name of the column](2)."
-msgstr "`BlindIndex.newKey(envelope, client)` または[コマンドライン](1)で、フィンガープリントの鍵を 1 回だけ作り、base64 で設定 `kmipkit.envelope.index-keys` に入れます。"
+msgstr "`BlindIndex.newKey(envelope, client, column)` または[コマンドライン](1)で、列のフィンガープリントの鍵を 1 回だけ作り、[列の名前で](2)、base64 で設定に入れます。"
 
 #: docs/java/field-encryption.md
 msgid "Add the column to the entity, and compute it in a callback of JPA, which runs before each insert and each update of an entity that changed."
@@ -4966,10 +4922,8 @@ msgid "Compare it in the queries."
 msgstr "クエリでそれと比較します。"
 
 #: docs/java/field-encryption.md
-#, fuzzy
-#| msgid "`KmipFieldEncryption.index` gives the [`BlindIndex`](1) of a column. It asks the KMS the first time for each, and never again. Without Spring, give the keys to `KmipFieldEncryption.use(envelope, pool, indexKeys)`."
 msgid "`KmipFieldEncryption.index` gives the [`BlindIndex`](1) of a column. It asks the KMS the first time for each, and never again. Without Spring, give the keys to `KmipFieldEncryption.use(envelope, pool, List.of(), columnIndexKeys)`."
-msgstr "`KmipFieldEncryption.index` は、列の [`BlindIndex`](1) を返します。それぞれについて、最初に 1 回だけ KMS に問い合わせ、その後は決して問い合わせません。Spring なしでは、`KmipFieldEncryption.use(envelope, pool, indexKeys)` に鍵を渡してください。"
+msgstr "`KmipFieldEncryption.index` は、列の [`BlindIndex`](1) を返します。それぞれについて、最初に 1 回だけ KMS に問い合わせ、その後は決して問い合わせません。Spring なしでは、`KmipFieldEncryption.use(envelope, pool, List.of(), columnIndexKeys)` に鍵を渡してください。"
 
 #: docs/java/field-encryption.md
 msgid "**The callbacks do not run** for an `UPDATE` in JPQL, a native query or a `StatelessSession`: those set both columns."
@@ -4977,27 +4931,23 @@ msgstr "JPQL の `UPDATE`、ネイティブクエリ、`StatelessSession` では
 
 #: docs/java/field-encryption.md
 msgid "Where the keys are"
-msgstr ""
+msgstr "鍵を置く場所"
 
 #: docs/java/field-encryption.md
 msgid "From 1.6.0 on each column has its key in `column-index-keys`, by the context given to `KmipFieldEncryption.index`, between brackets because it has a dot:"
-msgstr ""
+msgstr "1.6.0 以降、各列の鍵は `column-index-keys` にあります。名前は `KmipFieldEncryption.index` に渡すコンテキストで、ドットを含むので角括弧で囲みます:"
 
 #: docs/java/field-encryption.md
 msgid "There a key opens for its column alone: that of another column, or one of any column as those of 1.5, is a `KmipException` of kind `INTEGRITY`. `index-keys` is one list for every column that `column-index-keys` does not name, and goes on taking the keys of 1.5. To go from it to the other, make the key of each column with `BlindIndex.bindKey(envelope, client, sealedKey, column)`: the fingerprints do not change ([of one column, or of any](1))."
-msgstr ""
+msgstr "そこでは、鍵はその列のためだけに開けます。別の列の鍵、または 1.5 のもののようにどの列でも使える鍵は、種類 `INTEGRITY` の `KmipException` になります。`index-keys` は、`column-index-keys` が指定しないすべての列のための 1 つのリストで、1.5 の鍵を引き続き受け入れます。そこからもう一方へ移るには、`BlindIndex.bindKey(envelope, client, sealedKey, column)` で各列の鍵を作ってください。フィンガープリントは変わりません（[1 つの列のもの、またはどの列でも使えるもの](1)）。"
 
 #: docs/java/field-encryption.md
-#, fuzzy
-#| msgid "[The steps](1) are the same for both. While the key is being changed, `index-keys` has two: the old one first. The entity has both columns, the second with `KmipFieldEncryption.index(\"customers.iban\", 1)`. The walk, with plain JDBC:"
 msgid "[The steps](1) are the same for both. While the key is being changed, the column has two in `column-index-keys` (or `index-keys` has two): the old one first. The entity has both columns, the second with `KmipFieldEncryption.index(\"customers.iban\", 1)`. The walk, with plain JDBC:"
-msgstr "[手順](1)は、どちらでも同じです。鍵を変えている間、`index-keys` には、古いものを先に、2 つの鍵があります。エンティティには両方の列があり、2 つ目は `KmipFieldEncryption.index(\"customers.iban\", 1)` を使います。普通の JDBC での、行の処理:"
+msgstr "[手順](1)は、どちらでも同じです。鍵を変えている間、`column-index-keys`（または `index-keys`）には、その列の鍵が、古いものを先に、2 つあります。エンティティには両方の列があり、2 つ目は `KmipFieldEncryption.index(\"customers.iban\", 1)` を使います。普通の JDBC での、行の処理:"
 
 #: docs/java/field-encryption.md
-#, fuzzy
-#| msgid "At the end, `index-keys` has only the new key, and the entity only the second column, with `KmipFieldEncryption.index(\"customers.iban\")`."
 msgid "At the end, the setting has only the new key, and the entity only the second column, with `KmipFieldEncryption.index(\"customers.iban\")`."
-msgstr "最後に、`index-keys` には新しい鍵だけが、エンティティには `KmipFieldEncryption.index(\"customers.iban\")` を使う 2 つ目の列だけが残ります。"
+msgstr "最後に、設定には新しい鍵だけが、エンティティには `KmipFieldEncryption.index(\"customers.iban\")` を使う 2 つ目の列だけが残ります。"
 
 #: docs/java/field-encryption.md
 msgid "Make the `Envelope` bean yourself, and the starter uses it ([what each setting costs](1)):"
@@ -5053,15 +5003,15 @@ msgstr "`@Column(length = ...)` が、[シールしたサイズ](1)に対して�
 
 #: docs/java/field-encryption.md
 msgid "Neither `kmipkit.envelope.column-index-keys` has the column nor `kmipkit.envelope.index-keys` is set."
-msgstr ""
+msgstr "`kmipkit.envelope.column-index-keys` にその列がなく、`kmipkit.envelope.index-keys` も設定されていません。"
 
 #: docs/java/field-encryption.md
 msgid "`KmipException` of kind `INTEGRITY` from `KmipFieldEncryption.index`"
-msgstr ""
+msgstr "`KmipFieldEncryption.index` からの、種類 `INTEGRITY` の `KmipException`"
 
 #: docs/java/field-encryption.md
 msgid "The key in `column-index-keys` is of another column, or of any: [where the keys are](1)."
-msgstr ""
+msgstr "`column-index-keys` の鍵が、別の列のものか、どの列でも使えるものです（[鍵を置く場所](1)）。"
 
 #: docs/java/spring-boot.md
 msgid "From 1.1.0 on, the starter `io.github.kmipkit:kmipkit-spring-boot-starter` ([`bindings/java-spring-boot`](1)) sets KMIPKit up in a Spring Boot application from `application.yml`:"
@@ -5156,14 +5106,12 @@ msgid "Other KMS keys whose sealed data is opened too: the former keys."
 msgstr "シールしたデータを開くことも受け入れる、ほかの KMS の鍵: 以前の鍵。"
 
 #: docs/java/spring-boot.md
-#, fuzzy
-#| msgid "The sealed keys, in base64, of the fingerprints that [find a row by an encrypted column](1) (from 1.3.0 on): one, or two while it is being changed."
 msgid "The sealed keys, in base64, of the fingerprints that [find a row by an encrypted column](1) (from 1.3.0 on): one, or two while it is being changed. They are of every column that `column-index-keys` does not name."
-msgstr "[暗号化列で行を見つける](1)フィンガープリントの、base64 のシールした鍵（1.3.0 以降）: 1 つ、または変えている間は 2 つ。"
+msgstr "[暗号化列で行を見つける](1)フィンガープリントの、base64 のシールした鍵（1.3.0 以降）: 1 つ、または変えている間は 2 つ。`column-index-keys` が指定しないすべての列のものです。"
 
 #: docs/java/spring-boot.md
 msgid "The same of one column each, by its name between brackets: `kmipkit.envelope.column-index-keys[customers.iban]`. A key that is not of that column [is an error](1). From 1.6.0 on."
-msgstr ""
+msgstr "同じもので、それぞれ 1 つの列のもの。列の名前を角括弧で囲んで指定します: `kmipkit.envelope.column-index-keys[customers.iban]`。その列のものではない鍵は[エラーになります](1)。1.6.0 以降。"
 
 #: docs/java/spring-boot.md
 msgid "A policy file applied to every request (with `kmipkit-agility`)."
@@ -5231,21 +5179,19 @@ msgstr "コロンを含む名前（`${kmip@name=app:database}`）は、`optional
 
 #: docs/java/spring-boot.md
 msgid "**A secret is text, and never an expression of Spring.** One that has `#{` in it, which is how such an expression starts, is given as it is to what is bound: `@ConfigurationProperties` and the settings of Spring Boot itself, such as `spring.datasource.password`. Anywhere else (`@Value`, `Environment.getProperty`) it is an error, from 1.6.0 on, that names the secret and does not show its value. Bind it:"
-msgstr ""
+msgstr "**シークレットはテキストで、決して Spring の式ではありません。** 式の始まりである `#{` を含むシークレットは、バインドされるもの、つまり `@ConfigurationProperties` と、`spring.datasource.password` のような Spring Boot 自身の設定には、そのまま渡されます。ほかの場所（`@Value`、`Environment.getProperty`）では、1.6.0 以降、エラーになります。エラーはシークレットの名前を示し、値は示しません。バインドしてください:"
 
 #: docs/java/spring-boot.md
 msgid "Do not write a secret inside an expression of yours, nor right after a `#`: `@Value(\"#{'${kmip@name=tokens}'.split(',')}\")`. Its text would be part of the expression, whatever it says. Take the secret whole, and split it in the code. Nor give one to a setting that a library evaluates as an expression."
-msgstr ""
+msgstr "シークレットを、自分の式の中や `#` の直後に書かないでください: `@Value(\"#{'${kmip@name=tokens}'.split(',')}\")`。何が書かれていても、そのテキストが式の一部になってしまいます。シークレットは全体を受け取り、コードの中で分割してください。ライブラリが式として評価する設定にも、シークレットを渡さないでください。"
 
 #: docs/java/spring-boot.md
 msgid "**When it is read**: the first time something asks for the setting, with a connection of its own to the KMS, before the pool of the starter exists. A `KmipKitOptionsCustomizer`, or a `ClientOptions` bean, does not reach that connection: it is made of `kmipkit.*` alone. The value is kept until the application stops or is refreshed."
 msgstr "**読み取られるとき**: 何かが最初にその設定を求めたときです。スターターのプールが存在する前に、KMS への専用の接続を使います。`KmipKitOptionsCustomizer` と `ClientOptions` Bean は、その接続に影響しません。`kmipkit.*` だけから作られるためです。値は、アプリケーションが止まるか、リフレッシュされるまで保持されます。"
 
 #: docs/java/spring-boot.md
-#, fuzzy
-#| msgid "**To read them again** without a restart, the application needs Spring Cloud (`spring-cloud-starter`), whose `/actuator/refresh` works as for any setting: the beans of `@ConfigurationProperties` get the new value, and those of `@RefreshScope` are made again. If one cannot be read, the refresh fails and all stay as they were; if the KMS does not answer and every secret is optional, they stay too, with a warning in the log and no failure. A reference that is only in the code, in an `@Value`, keeps its value then, with a warning in the log. The `HikariDataSource` of Spring Boot is not refreshed (Spring Cloud leaves it out): restart the application for a new password of the database."
 msgid "**To read them again** without a restart, the application needs Spring Cloud (`spring-cloud-starter`), whose `/actuator/refresh` works as for any setting: the beans of `@ConfigurationProperties` get the new value, and those of `@RefreshScope` are made again. If one cannot be read, the refresh fails and all stay as they were; if the KMS does not answer and every secret is optional, they stay too, with a warning in the log and no failure. A reference that is only in the code, in an `@Value`, keeps its value then, with a warning in the log. While they are read again, whoever asks for a setting gets the value there was, without waiting. The `HikariDataSource` of Spring Boot is not refreshed (Spring Cloud leaves it out): restart the application for a new password of the database."
-msgstr "再起動せずに **もう一度読み取る** には、アプリケーションに Spring Cloud（`spring-cloud-starter`）が必要です。その `/actuator/refresh` は、ほかの設定と同じように機能します。`@ConfigurationProperties` の Bean は新しい値を受け取り、`@RefreshScope` のものは作り直されます。1 つでも読み取れなければ、リフレッシュは失敗し、すべて以前のままです。KMS が応答せず、すべてのシークレットが任意の場合も以前のままで、ログに警告が記録され、失敗にはなりません。コードの `@Value` の中だけにある参照は、その値を保ち、ログに警告が記録されます。Spring Boot の `HikariDataSource` はリフレッシュされません（Spring Cloud が除外しています）。データベースの新しいパスワードには、アプリケーションを再起動してください。"
+msgstr "再起動せずに **もう一度読み取る** には、アプリケーションに Spring Cloud（`spring-cloud-starter`）が必要です。その `/actuator/refresh` は、ほかの設定と同じように機能します。`@ConfigurationProperties` の Bean は新しい値を受け取り、`@RefreshScope` のものは作り直されます。1 つでも読み取れなければ、リフレッシュは失敗し、すべて以前のままです。KMS が応答せず、すべてのシークレットが任意の場合も以前のままで、ログに警告が記録され、失敗にはなりません。読み取り直している間に設定を求めたものは、待たずに、それまでの値を受け取ります。コードの `@Value` の中だけにある参照は、その値を保ち、ログに警告が記録されます。Spring Boot の `HikariDataSource` はリフレッシュされません（Spring Cloud が除外しています）。データベースの新しいパスワードには、アプリケーションを再起動してください。"
 
 #: docs/java/spring-boot.md
 msgid "**Actuator does not show them**: in `/env` and `/configprops` a setting with a value of the KMS is `******`, also with `show-values: always`."
@@ -5696,10 +5642,8 @@ msgid "Everything read from the network is read by the Rust library, not by Java
 msgstr "ネットワークから読み取るすべてのものは、Java ではなく Rust ライブラリが読み取ります。上限があり、誤りはエラーになります。"
 
 #: docs/java/safety.md
-#, fuzzy
-#| msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`maxMessageSize`, `maxDepth` change both; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it, and one with more than 262,144 items before they are kept (`maxMessageSize`, `maxDepth` and `maxMessageItems` change the three; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
-msgstr "16 MiB を超える、または 64 階層より深くネストしたレスポンスは、そのためのメモリを確保する前に拒否されます（どちらも `maxMessageSize` と `maxDepth` で変えられます。メッセージが、それを読み取るスタックをあふれさせることがないように、128 を超える深さは受け付けません）。"
+msgstr "16 MiB を超える、または 64 階層より深くネストしたレスポンスは、そのためのメモリを確保する前に拒否されます。262,144 個を超えるアイテムを含むものは、それらを保持する前に拒否されます（3 つとも、`maxMessageSize`、`maxDepth`、`maxMessageItems` で変えられます。メッセージが、それを読み取るスタックをあふれさせることがないように、128 を超える深さは受け付けません）。"
 
 #: docs/java/safety.md
 msgid "A response that is not valid KMIP is a `KmipException` of the kind `INVALID_RESPONSE`, never skipped over in silence."
@@ -5794,10 +5738,8 @@ msgid "`toString()` of a request, a response, `Attributes`, a `Call`"
 msgstr "リクエスト、レスポンス、`Attributes`、`Call` の `toString()`"
 
 #: docs/java/safety.md
-#, fuzzy
-#| msgid "Sizes in place of bytes: `EncryptRequest[uniqueIdentifier=key-1, data=<5 bytes>, ivCounterNonce=<12 bytes>]`."
 msgid "Sizes in place of bytes: `EncryptRequest[uniqueIdentifier=key-1, data=<5 bytes>, ivCounterNonce=<12 bytes>]`. From 1.6.0 on a text stays on its line, as in an `Item`."
-msgstr "バイト列の代わりにサイズ: `EncryptRequest[uniqueIdentifier=key-1, data=<5 bytes>, ivCounterNonce=<12 bytes>]`。"
+msgstr "バイト列の代わりにサイズ: `EncryptRequest[uniqueIdentifier=key-1, data=<5 bytes>, ivCounterNonce=<12 bytes>]`。1.6.0 以降、テキストは、`Item` の場合と同じく 1 行に収まります。"
 
 #: docs/java/safety.md
 msgid "`toString()` and `describe()` of an `Item`"
@@ -5812,10 +5754,8 @@ msgid "`toString()` of `ClientOptions`, `ListenerOptions`"
 msgstr "`ClientOptions`、`ListenerOptions` の `toString()`"
 
 #: docs/java/safety.md
-#, fuzzy
-#| msgid "`keyPem=<set>`, `pkcs12=<set>`, `password=<set>`. The user name, the host and the paths of files are shown."
 msgid "`keyPem=<set>`, `pkcs12=<set>`, `password=<set>`; from 1.6.0 on, the `httpsPath` without its query, which may hold a token. The user name, the host and the paths of files are shown."
-msgstr "`keyPem=<set>`、`pkcs12=<set>`、`password=<set>`。ユーザー名、ホスト、ファイルのパスは示されます。"
+msgstr "`keyPem=<set>`、`pkcs12=<set>`、`password=<set>`。1.6.0 以降、`httpsPath` は、トークンが入っている可能性のあるクエリを除いて示されます。ユーザー名、ホスト、ファイルのパスは示されます。"
 
 #: docs/java/safety.md
 msgid "A trace event, `client.previewRequest(...)`"
@@ -5886,10 +5826,8 @@ msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not
 msgstr "[`bindings/java/CHANGELOG.md`](1): リリースごとに 1 つの節。まだリリースされていないものは *Unreleased* の下にあります。"
 
 #: docs/java/stability.md
-#, fuzzy
-#| msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the interface of `main` can change from one commit to the next."
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). Between two releases, the interface of `main` can change from one commit to the next."
-msgstr "互換性に基づくセマンティックバージョニングです。1.0.0 以降、プログラムを壊すのは MAJOR バージョンだけです。MINOR は追加し、PATCH は修正し、非推奨になったものは、取り除く 1 つ前の MINOR で知らせます（[バージョン番号の意味](1)）。唯一の例外は 1.5.0 です（[理由](2)、[変更するもの](3)）。2 つのリリースの間では、`main` のインターフェイスがコミットごとに変わることがあります。"
+msgstr "互換性に基づくセマンティックバージョニングです。1.0.0 以降、プログラムを壊すのは MAJOR バージョンだけです。MINOR は追加し、PATCH は修正し、非推奨になったものは、取り除く 1 つ前の MINOR で知らせます（[バージョン番号の意味](1)）。例外が 1 つあります。プログラムがより安全になるところでは、MINOR がライブラリをより厳しくすることがあります（[どこが厳しくなるか](2)）。それより踏み込んだバージョンは、1.5.0 だけです（[理由](3)、[変更するもの](4)）。2 つのリリースの間では、`main` のインターフェイスがコミットごとに変わることがあります。"
 
 #: docs/java/stability.md
 msgid "The jar and the native library"
@@ -5968,20 +5906,16 @@ msgid "No domain has been chosen, and there is no date. Until then the coordinat
 msgstr "ドメインは選ばれておらず、日付もありません。それまで、座標とパッケージは変わりません。"
 
 #: docs/java/stability.md
-#, fuzzy
-#| msgid "Everything public of the jar stays as it is until a MAJOR release: the names of classes and methods, what a setter takes, what a response gives. A MINOR release adds to it, in the ways below."
 msgid "Everything public of the jar stays as it is until a MAJOR release: the names of classes and methods, what a setter takes, what a response gives. A MINOR release adds to it, in the ways below, and may [be stricter](1)."
-msgstr "jar の公開されたすべてのもの（クラスとメソッドの名前、セッターが受け取るもの、レスポンスが返すもの）は、MAJOR リリースまでそのままです。MINOR リリースは、下の方法で追加します。"
+msgstr "jar の公開されたすべてのもの（クラスとメソッドの名前、セッターが受け取るもの、レスポンスが返すもの）は、MAJOR リリースまでそのままです。MINOR リリースは、下の方法で追加し、[より厳しくなることがあります](1)。"
 
 #: docs/java/stability.md
 msgid "The generated classes follow the C header. A field added to an operation there is one more setter of its request, which breaks nothing, and one more component of its response record, which breaks code that calls the record's constructor or takes it apart with a record pattern (`if (response instanceof GetResponse(var a, var b, ...))`). Read responses with their accessors, `response.uniqueIdentifier()`, and such a change passes unseen. A new KMIP version that adds a field is a MINOR release of the jar, so this is the one change of a MINOR that such code has to follow. The records written by hand may grow too, at their end and with the constructor they had: 1.2.0 adds components to `Event` and, in kmipkit-agility, to `InventoryKey` and `Inventory`."
 msgstr "生成されたクラスは C のヘッダーに従います。そこで操作にフィールドが加わると、リクエストのセッターが 1 つ増えますが、何も壊れません。レスポンスのレコードのコンポーネントも 1 つ増え、レコードのコンストラクターを呼び出すか、レコードパターンで分解するコード（`if (response instanceof GetResponse(var a, var b, ...))`）は壊れます。レスポンスをアクセサー `response.uniqueIdentifier()` で読み取れば、そのような変更の影響を受けません。フィールドを加える新しい KMIP バージョンは、jar の MINOR リリースです。そのため、これは、そのようなコードが対応しなければならない、MINOR の唯一の変更です。手で書かれたレコードも、終わりに、それまでのコンストラクターを残して、増えることがあります。1.2.0 では、`Event` と、kmipkit-agility の `InventoryKey` と `Inventory` にコンポーネントが加わりました。"
 
 #: docs/java/stability.md
-#, fuzzy
-#| msgid "`io.github.kmipkit.NativeLibraries` is public only so that the jar of kmipkit-agility can load its library as the core's does: it is not part of the interface and may change in any release. What is stable of the library inside the jar (from 1.1.0 on) is how to choose it: `KMIPKIT_OPENSSL`, `-Dkmipkit.openssl`, `-Dkmipkit.library.extractDir`, and that a library named or installed comes first ([installing](1)); where in the jar it is, and its file names, are not."
 msgid "`io.github.kmipkit.NativeLibraries` is public only so that the jar of kmipkit-agility can load its library as the core's does: it is not part of the interface and may change in any release. What is stable of the library inside the jar (from 1.1.0 on) is how to choose it: `KMIPKIT_OPENSSL`, `-Dkmipkit.openssl`, `-Dkmipkit.library.extractDir`, and that a library named comes first ([installing](1)); where in the jar it is, and its file names, are not."
-msgstr "`io.github.kmipkit.NativeLibraries` が公開なのは、kmipkit-agility の jar が、コアと同じように自身のライブラリを読み込めるようにするためだけです。インターフェイスの一部ではなく、どのリリースでも変わることがあります。jar の中のライブラリ（1.1.0 以降）について安定しているのは、選び方です: `KMIPKIT_OPENSSL`、`-Dkmipkit.openssl`、`-Dkmipkit.library.extractDir` と、指定またはインストールしたライブラリが優先されること（[インストール](1)）。jar の中の場所とファイル名は、安定していません。"
+msgstr "`io.github.kmipkit.NativeLibraries` が公開なのは、kmipkit-agility の jar が、コアと同じように自身のライブラリを読み込めるようにするためだけです。インターフェイスの一部ではなく、どのリリースでも変わることがあります。jar の中のライブラリ（1.1.0 以降）について安定しているのは、選び方です: `KMIPKIT_OPENSSL`、`-Dkmipkit.openssl`、`-Dkmipkit.library.extractDir` と、指定したライブラリが優先されること（[インストール](1)）。jar の中の場所とファイル名は、安定していません。"
 
 #: docs/java/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `setting()` and `value()`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
