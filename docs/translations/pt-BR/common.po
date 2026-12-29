@@ -6950,10 +6950,8 @@ msgid "No, but for a key that does not sign, a signature that cannot be checked 
 msgstr "Não, salvo com uma chave que não assina, uma assinatura que não pode ser verificada aqui, ou um [envelope](1) ou uma [transferência](2) que falha depois de sua primeira requisição: `NothingWasSent` o diz (a partir da 1.6.0)."
 
 #: docs/csharp/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer) and is refused after the first: `NothingWasSent` says (from 1.6.0 on)."
 msgid "No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `NothingWasSent` says (from 1.6.0 on)."
-msgstr "Não, salvo em uma chamada que envia várias requisições (`Retire`, `Rewrap`, uma transferência) e é recusada depois da primeira: `NothingWasSent` o diz (a partir da 1.6.0)."
+msgstr "Não, salvo em uma chamada que envia várias requisições (`Retire`, `Rewrap`, uma transferência, uma tarefa da [agilidade criptográfica](1)) e é recusada depois da primeira: `NothingWasSent` o diz (a partir da 1.6.0)."
 
 #: docs/csharp/troubleshooting.md
 msgid "**`is protected with an algorithm that the OpenSSL in use does not have`**, of a PKCS#12 archive or of an encrypted key. With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](1)."
