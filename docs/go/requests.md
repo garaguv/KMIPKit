@@ -297,7 +297,7 @@ func gcmParameters() *kmipkit.Item {
 	return kmipkit.Structure(kmipkit.TagCryptographicParameters,
 		kmipkit.Enumeration(kmipkit.TagBlockCipherMode, kmipkit.BlockCipherModeGCM),
 		kmipkit.Enumeration(kmipkit.TagCryptographicAlgorithm, kmipkit.CryptographicAlgorithmAES),
-		kmipkit.Integer(kmipkit.TagIVLength, 96))
+		kmipkit.Integer(kmipkit.TagIVLength, 96),
 		kmipkit.Integer(kmipkit.TagTagLength, 16))
 }
 ```
@@ -335,7 +335,7 @@ func typedStructures(ctx context.Context, client *kmipkit.Client) error {
 	parameters := kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
-		IVLength:              &ivLength,
+		IVLength:               &ivLength,
 		TagLength:              &tagLength,
 	}.Item()
 	curve := kmipkit.CryptographicDomainParameters{RecommendedCurve: kmipkit.RecommendedCurveP256}.Item()

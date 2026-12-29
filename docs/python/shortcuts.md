@@ -240,6 +240,8 @@ print(results.get(created).unique_identifier, results.get(activated).unique_iden
 `AsyncPool` has the same methods as coroutines ([asyncio](concurrency.md#asyncio-the-asynchronous-pool)):
 
 ```python
+from kmipkit import Id
+
 async def rotate(name: str) -> str | Id:
     created = await async_pool.create_aes_key(256, name=name)
     await async_pool.activate(created.unique_identifier)
