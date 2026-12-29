@@ -9483,7 +9483,7 @@ msgstr "le module, paquet `sqlfield`"
 
 #: docs/field-encryption.md
 msgid "Any library: the classes `EncryptedString` and `EncryptedBytes`, whose `seal` and `open` are awaited around the query"
-msgstr ""
+msgstr "N'importe quelle bibliothèque : les classes `EncryptedString` et `EncryptedBytes`, dont les méthodes `seal` et `open`, asynchrones, s'attendent autour de la requête SQL"
 
 #: docs/field-encryption.md
 msgid "the package `kmipkit`"
@@ -9703,835 +9703,835 @@ msgstr "**Des valeurs égales se voient comme égales.** Qui peut lire la table 
 
 #: docs/blind-index.md
 msgid "Who"
-msgstr ""
+msgstr "Qui"
 
 #: docs/blind-index.md
 msgid "What they learn"
-msgstr ""
+msgstr "Ce qu'il apprend"
 
 #: docs/blind-index.md
 msgid "**Has the table**"
-msgstr ""
+msgstr "**A la table**"
 
 #: docs/blind-index.md
 msgid "Which rows share a value, and how often each value appears. If they know how often each real value is expected (surnames, cities, diagnoses), they match the two lists and **learn values**. The other columns of the rows help them."
-msgstr ""
+msgstr "Quelles lignes partagent une valeur, et combien de fois chaque valeur apparaît. S'il sait à quelle fréquence chaque valeur réelle est attendue (noms de famille, villes, diagnostics), il rapproche les deux listes et **apprend des valeurs**. Les autres colonnes des lignes l'y aident."
 
 #: docs/blind-index.md
 msgid "**Has the table and can write through your program** (signs up, edits a profile)"
-msgstr ""
+msgstr "**A la table et peut écrire à travers votre programme** (s'inscrire, modifier un profil)"
 
 #: docs/blind-index.md
 msgid "They write a guess, look at its fingerprint and find who else has it. One guess each time, no key needed."
-msgstr ""
+msgstr "Il écrit une valeur supposée, regarde son empreinte et trouve qui d'autre l'a. Une supposition à chaque fois, sans clé."
 
 #: docs/blind-index.md
 msgid "**Has the table and the key of the fingerprints** (took it from the memory of the program, or may use the KMS key)"
-msgstr ""
+msgstr "**A la table et la clé des empreintes** (l'a prise dans la mémoire du programme, ou peut utiliser la clé du KMS)"
 
 #: docs/blind-index.md
 msgid "They try every possible value, millions each second. All the phone numbers of a country take minutes; so do dates of birth, postcodes and most document numbers. With the KMS key they can open the column itself, so this adds nothing; with the key of the fingerprints alone, it does."
-msgstr ""
+msgstr "Il essaie toutes les valeurs possibles, des millions par seconde. Tous les numéros de téléphone d'un pays prennent quelques minutes ; de même les dates de naissance, les codes postaux et la plupart des numéros de document. Avec la clé du KMS, il peut ouvrir la colonne elle-même, donc cela n'ajoute rien ; avec la seule clé des empreintes, si."
 
 #: docs/blind-index.md
 msgid "**Do not use it** for:"
-msgstr ""
+msgstr "**Ne l'utilisez pas** pour :"
 
 #: docs/blind-index.md
 msgid "a column with few possible values: a sex, a yes or no, a country, a postcode, a year, a state of health. Counting is enough to read it;"
-msgstr ""
+msgstr "une colonne avec peu de valeurs possibles : un sexe, un oui ou non, un pays, un code postal, une année, un état de santé. Compter suffit pour la lire ;"
 
 #: docs/blind-index.md
 msgid "a column where a few values are much more common than the rest;"
-msgstr ""
+msgstr "une colonne où quelques valeurs sont beaucoup plus fréquentes que les autres ;"
 
 #: docs/blind-index.md
 msgid "a column where knowing that two rows are equal is already the secret (two patients with the same rare diagnosis);"
-msgstr ""
+msgstr "une colonne où savoir que deux lignes sont égales est déjà le secret (deux patients avec le même diagnostic rare) ;"
 
 #: docs/blind-index.md
 msgid "a password. That needs a password hash (Argon2id, scrypt), not this."
-msgstr ""
+msgstr "un mot de passe. Il lui faut un hachage de mots de passe (Argon2id, scrypt), pas ceci."
 
 #: docs/blind-index.md
 msgid "It suits values that are nearly all different and hard to guess from outside: an account number, a document number, an e-mail address, the number of a contract. If you can find the row by another column, do, and have none."
-msgstr ""
+msgstr "Il convient à des valeurs presque toutes différentes et difficiles à deviner de l'extérieur : un numéro de compte, un numéro de document, une adresse électronique, le numéro d'un contrat. Si vous pouvez trouver la ligne par une autre colonne, faites-le, et n'en ayez pas."
 
 #: docs/blind-index.md
 msgid "A row found is a **hint, not a proof**: who can write to the table can copy a fingerprint to another row. If much depends on it (a login, a payment), compare the value of the row, once opened, with the one that was looked for."
-msgstr ""
+msgstr "Une ligne trouvée est un **indice, pas une preuve** : qui peut écrire dans la table peut copier une empreinte dans une autre ligne. Si beaucoup en dépend (une ouverture de session, un paiement), comparez la valeur de la ligne, une fois ouverte, avec celle qui était cherchée."
 
 #: docs/blind-index.md
 msgid "The fingerprints have a key of their own, 32 random bytes, which encrypts nothing. `new_key` makes it and gives it **sealed by your [envelope](1)**, so it can be kept with the settings of the program or in a table: only the KMS can open it."
-msgstr ""
+msgstr "Les empreintes ont une clé à elles, 32 octets aléatoires, qui ne chiffre rien. `new_key` la crée et la donne **scellée par votre [enveloppe](1)**, donc elle peut se garder avec les paramètres du programme ou dans une table : seul le KMS peut l'ouvrir."
 
 #: docs/blind-index.md
 msgid "**Make it once.** Every program that writes or searches the column needs the same one, in whatever language."
-msgstr ""
+msgstr "**Créez-la une seule fois.** Tous les programmes qui écrivent dans la colonne ou y cherchent ont besoin de la même, quel que soit leur langage."
 
 #: docs/blind-index.md
 msgid "**Do not lose it.** The values would still open, but nothing would be found until every fingerprint is [computed again](1)."
-msgstr ""
+msgstr "**Ne la perdez pas.** Les valeurs s'ouvriraient encore, mais rien ne serait trouvé jusqu'à ce que toutes les empreintes soient [calculées de nouveau](1)."
 
 #: docs/blind-index.md
 msgid "**Opening it is one *Decrypt*** for each column, when the program starts. After that a fingerprint is computed in memory, in microseconds, and the KMS is not asked. If the KMS key is revoked, a program that is running goes on finding rows, though it opens none; one that starts does not."
-msgstr ""
+msgstr "**L'ouvrir est un *Decrypt*** pour chaque colonne, au démarrage du programme. Ensuite, une empreinte se calcule en mémoire, en quelques microsecondes, et le KMS n'est pas consulté. Si la clé du KMS est révoquée, un programme en cours d'exécution continue de trouver des lignes, bien qu'il n'en ouvre aucune ; un programme qui démarre, non."
 
 #: docs/blind-index.md
 msgid "**When the KMS key is rotated**, [`rewrap`](1) the sealed key as any other sealed value. The fingerprints stay as they are."
-msgstr ""
+msgstr "**Quand la clé du KMS fait l'objet d'une rotation**, faites [`rewrap`](1) sur la clé scellée comme sur toute autre valeur scellée. Les empreintes restent telles qu'elles sont."
 
 #: docs/blind-index.md
 msgid "Each language makes it with one call. The [command line](1) does it too, since what is sealed is only 32 random bytes with a fixed context (this is for Linux and macOS):"
-msgstr ""
+msgstr "Chaque langage la crée avec un appel. La [ligne de commande](1) le fait aussi, puisque ce qui est scellé n'est que 32 octets aléatoires avec un contexte fixe (ceci est pour Linux et macOS) :"
 
 #: docs/blind-index.md
 msgid "The context: which column it is of"
-msgstr ""
+msgstr "Le contexte : de quelle colonne il est"
 
 #: docs/blind-index.md
 msgid "An index is opened for one column, by the name given as its context, `customers.iban` by custom. The context goes into every fingerprint, so equal values of two columns do not match. As with sealing, choose it once: under another context nothing is found, **and there is no error**."
-msgstr ""
+msgstr "Un index s'ouvre pour une seule colonne, par le nom donné comme son contexte, `customers.iban` par usage. Le contexte entre dans chaque empreinte, donc des valeurs égales de deux colonnes ne correspondent pas. Comme pour sceller, choisissez-le une fois : sous un autre contexte, rien n'est trouvé, **et il n'y a pas d'erreur**."
 
 #: docs/blind-index.md
 msgid "To join two columns by their value, give both the same context, knowing that the equal values of the two then show."
-msgstr ""
+msgstr "Pour joindre deux colonnes par leur valeur, donnez aux deux le même contexte, en sachant que les valeurs égales des deux se voient alors."
 
 #: docs/blind-index.md
 msgid "Values that must match must be the same bytes"
-msgstr ""
+msgstr "Des valeurs qui doivent correspondre doivent être les mêmes octets"
 
 #: docs/blind-index.md
 msgid "`ES91 2100 0418` and `ES9121000418` are two values, and so are `García` and `garcía`. Decide how a value is written (upper case, no spaces, no accents) and apply it in **one function of the program**, both before storing the fingerprint and before looking for it. KMIPKit does not guess: what is the same name or the same number depends on your data."
-msgstr ""
+msgstr "`ES91 2100 0418` et `ES9121000418` sont deux valeurs, et de même `García` et `garcía`. Décidez comment s'écrit une valeur (en majuscules, sans espaces, sans accents) et appliquez-le dans **une seule fonction du programme**, aussi bien avant de stocker l'empreinte qu'avant de la chercher. KMIPKit ne devine pas : ce qui est le même nom ou le même numéro dépend de vos données."
 
 #: docs/blind-index.md
 msgid "Text is fingerprinted as its UTF-8 bytes. Unicode writes some characters in two ways that look the same (`í` as one character, or `i` and an accent): if the text comes from people, normalise it first (NFC is the usual form), which the standard library of Java, C# and Python does, and `golang.org/x/text` in Go."
-msgstr ""
+msgstr "L'empreinte d'un texte est celle de ses octets UTF-8. Unicode écrit certains caractères de deux façons qui ont le même aspect (`í` comme un seul caractère, ou `i` et un accent) : si le texte vient de personnes, normalisez-le d'abord (NFC est la forme habituelle), ce que fait la bibliothèque standard de Java, C# et Python, et `golang.org/x/text` en Go."
 
 #: docs/blind-index.md
 msgid "If you store the normalised value too, what is found is what is shown. If you store it as it was typed, seal that, and give the fingerprint the normalised one."
-msgstr ""
+msgstr "Si vous stockez aussi la valeur normalisée, ce qui est trouvé est ce qui est montré. Si vous la stockez telle qu'elle a été tapée, scellez celle-là, et donnez à l'empreinte la valeur normalisée."
 
 #: docs/blind-index.md
 msgid "64 hexadecimal digits in lower case, in a text column of that length (`CHAR(64)`, `VARCHAR(64)`), the same in every language: a row a Java service wrote is found by a Go one. Index the column as any other."
-msgstr ""
+msgstr "64 chiffres hexadécimaux en minuscules, dans une colonne de texte de cette longueur (`CHAR(64)`, `VARCHAR(64)`), les mêmes dans tous les langages : une ligne écrite par un service Java est trouvée par un service Go. Indexez la colonne comme les autres."
 
 #: docs/blind-index.md
 msgid "**NULL stays NULL**, and as always in SQL `= NULL` finds nothing: use `IS NULL`."
-msgstr ""
+msgstr "**NULL reste NULL**, et comme toujours en SQL, `= NULL` ne trouve rien : utilisez `IS NULL`."
 
 #: docs/blind-index.md
 msgid "**An empty text is a value**, with a fingerprint."
-msgstr ""
+msgstr "**Un texte vide est une valeur**, avec une empreinte."
 
 #: docs/blind-index.md
 msgid "**A unique index on the column works**: it refuses a second row with the same value. It also tells whoever may insert that the value exists already."
-msgstr ""
+msgstr "**Un index unique sur la colonne marche** : il refuse une seconde ligne avec la même valeur. Il dit aussi à qui peut insérer que la valeur existe déjà."
 
 #: docs/blind-index.md
 msgid "**Only equality.** No `LIKE`, no ranges, no order, no part of a value."
-msgstr ""
+msgstr "**Seulement l'égalité.** Pas de `LIKE`, pas d'intervalles, pas d'ordre, pas de partie d'une valeur."
 
 #: docs/blind-index.md
 msgid "A shorter fingerprint"
-msgstr ""
+msgstr "Une empreinte plus courte"
 
 #: docs/blind-index.md
 msgid "KMIPKit does not cut fingerprints. A shorter one makes different values share it, which blurs who is equal to whom, but does not save a column with few values, and has a price. A program that wants it can store the first digits of the fingerprint (4 digits are 65,536 groups), and then:"
-msgstr ""
+msgstr "KMIPKit ne coupe pas les empreintes. Une empreinte plus courte fait que des valeurs différentes la partagent, ce qui brouille qui est égal à qui, mais ne sauve pas une colonne avec peu de valeurs, et a un prix. Un programme qui le veut peut stocker les premiers chiffres de l'empreinte (4 chiffres font 65,536 groupes), et alors :"
 
 #: docs/blind-index.md
 msgid "a query finds rows of other values too: **the program must open each and compare**, one *Decrypt* each;"
-msgstr ""
+msgstr "une requête SQL trouve aussi des lignes d'autres valeurs : **le programme doit ouvrir chacune et comparer**, un *Decrypt* chacune ;"
 
 #: docs/blind-index.md
 msgid "**a unique index is wrong**: it refuses values that are different."
-msgstr ""
+msgstr "**un index unique est faux** : il refuse des valeurs qui sont différentes."
 
 #: docs/blind-index.md
 msgid "Adding it to a column with data, and changing its key"
-msgstr ""
+msgstr "L'ajouter à une colonne qui a des données, et changer sa clé"
 
 #: docs/blind-index.md
 msgid "Both are the same work. A fingerprint cannot be computed from another one, only from the value: **changing the key is a rebuild**, one *Decrypt* for each row (fewer if the envelope [keeps data keys](1)). It is done without stopping the program, with a new column:"
-msgstr ""
+msgstr "Les deux sont le même travail. Une empreinte ne peut pas se calculer à partir d'une autre, seulement à partir de la valeur : **changer la clé est une reconstruction**, un *Decrypt* pour chaque ligne (moins si l'enveloppe [garde des clés de données](1)). Cela se fait sans arrêter le programme, avec une nouvelle colonne :"
 
 #: docs/blind-index.md
 msgid "Make the key and add an empty column, `iban_fingerprint_2`, that takes `NULL`."
-msgstr ""
+msgstr "Créez la clé et ajoutez une colonne vide, `iban_fingerprint_2`, qui accepte `NULL`."
 
 #: docs/blind-index.md
 msgid "Deploy the program writing **both** columns, and still searching by the old one (if there was one). Wait until no older copy of the program runs: it would change a value and leave its new fingerprint behind."
-msgstr ""
+msgstr "Déployez le programme en écrivant **les deux** colonnes, et en cherchant encore par l'ancienne (s'il y en avait une). Attendez qu'aucune copie plus ancienne du programme ne s'exécute : elle changerait une valeur et laisserait derrière elle sa nouvelle empreinte."
 
 #: docs/blind-index.md
 msgid "Walk the table by its primary key. For each row, read the sealed value as it is stored, open it, compute the new fingerprint and, if the column has another, write it **only if the sealed value is still the one that was read**: `UPDATE customers SET iban_fingerprint_2 = :new WHERE id = :id AND iban = :stored`. Compare every row, not only those with `NULL`. When a walk changes nothing, it is done; it may stop and start again at any point."
-msgstr ""
+msgstr "Parcourez la table selon sa clé primaire. Pour chaque ligne, lisez la valeur scellée telle qu'elle est stockée, ouvrez-la, calculez la nouvelle empreinte et, si la colonne en a une autre, écrivez-la **seulement si la valeur scellée est toujours celle qui a été lue** : `UPDATE customers SET iban_fingerprint_2 = :new WHERE id = :id AND iban = :stored`. Comparez toutes les lignes, pas seulement celles qui ont `NULL`. Quand un parcours ne change rien, c'est fini ; il peut s'arrêter et recommencer à n'importe quel moment."
 
 #: docs/blind-index.md
 msgid "Make the unique index, if there is one, and deploy the program searching by the new column, still writing both."
-msgstr ""
+msgstr "Créez l'index unique, s'il y en a un, et déployez le programme en cherchant par la nouvelle colonne, tout en écrivant encore les deux."
 
 #: docs/blind-index.md
 msgid "When no copy searches by the old column, stop writing it, drop it, and delete the old key."
-msgstr ""
+msgstr "Quand aucune copie ne cherche par l'ancienne colonne, cessez de l'écrire, supprimez-la, et supprimez l'ancienne clé."
 
 #: docs/blind-index.md
 msgid "Do it when the key may have been seen by someone. The backups made before keep the old fingerprints. There is no need to change it on a calendar, nor when the KMS key is rotated."
-msgstr ""
+msgstr "Faites-le quand quelqu'un a peut-être vu la clé. Les sauvegardes faites avant gardent les anciennes empreintes. Il n'y a pas besoin de la changer selon un calendrier, ni quand la clé du KMS fait l'objet d'une rotation."
 
 #: docs/blind-index.md
 msgid "The page of each adapter shows the walk."
-msgstr ""
+msgstr "La page de chaque adaptateur montre le parcours."
 
 #: docs/blind-index.md
 msgid "What keeps the fingerprint right"
-msgstr ""
+msgstr "Ce qui garde l'empreinte correcte"
 
 #: docs/blind-index.md
 msgid "The fingerprint is a second value that must follow the first. The adapters fill it when an object is saved. **What does not pass through an object must write both columns**: SQL by hand, an update of many rows, an import, another program. A row whose fingerprint was left behind is not found, without an error. The walk above finds and repairs those rows."
-msgstr ""
+msgstr "L'empreinte est une seconde valeur qui doit suivre la première. Les adaptateurs la remplissent quand un objet est enregistré. **Ce qui ne passe pas par un objet doit écrire les deux colonnes** : du SQL à la main, une mise à jour de nombreuses lignes, une importation, un autre programme. Une ligne dont l'empreinte est restée en arrière n'est pas trouvée, sans erreur. Le parcours ci-dessus trouve et répare ces lignes."
 
 #: docs/blind-index.md
 msgid "Why the KMS does not compute it"
-msgstr ""
+msgstr "Pourquoi ce n'est pas le KMS qui la calcule"
 
 #: docs/blind-index.md
 msgid "The KMS could compute each fingerprint with its *MAC* operation, and the key would never be in the program's memory. It would cost one call for each value written and for **each search**, so nothing would be found with the KMS out of reach, and the KMS would see every value. The program already sees the values and may open all of them, so the key in its memory gives an intruder little more. A program that prefers it can call *MAC* itself (each language's page of the operation) and store the result: it is only another way to fill the column."
-msgstr ""
+msgstr "Le KMS pourrait calculer chaque empreinte avec son opération *MAC*, et la clé ne serait jamais dans la mémoire du programme. Cela coûterait un appel pour chaque valeur écrite et pour **chaque recherche**, donc rien ne serait trouvé si le KMS était injoignable, et le KMS verrait toutes les valeurs. Le programme voit déjà les valeurs et a le droit de les ouvrir toutes, donc la clé dans sa mémoire donne à un intrus à peine plus. Un programme qui le préfère peut appeler *MAC* lui-même (la page de l'opération dans chaque langage) et stocker le résultat : ce n'est qu'une autre façon de remplir la colonne."
 
 #: docs/blind-index.md
 msgid "`HMAC-SHA-256(key, n || context || value)`, where `n` is the length of the context in bytes, as 8 bytes, big-endian. It is written in hexadecimal, in lower case. The key is 32 bytes, [sealed](1) with the context `kmipkit blind index key 1`: do not use that context for anything else."
-msgstr ""
+msgstr "`HMAC-SHA-256(key, n || context || value)`, où `n` est la longueur du contexte en octets, sur 8 octets, en gros-boutiste. Elle s'écrit en hexadécimal, en minuscules. La clé est de 32 octets, [scellée](1) avec le contexte `kmipkit blind index key 1` : n'utilisez ce contexte pour rien d'autre."
 
 #: docs/blind-index.md
 msgid "[`vectors.txt`](1) has values with their fingerprints, computed with Python's `hmac` and not with KMIPKit. The tests of the eight languages check all of them."
-msgstr ""
+msgstr "[`vectors.txt`](1) contient des valeurs avec leurs empreintes, calculées avec le `hmac` de Python et non avec KMIPKit. Les tests des huit langages les vérifient toutes."
 
 #: docs/blind-index.md
 msgid "The sealed key is not one: another sealed value, or changed"
-msgstr ""
+msgstr "La clé scellée n'en est pas une : une autre valeur scellée, ou modifiée"
 
 #: docs/blind-index.md
 msgid "Another key or another context than the one the column was written with"
-msgstr ""
+msgstr "Une autre clé ou un autre contexte que ceux avec lesquels la colonne a été écrite"
 
 #: docs/blind-index.md
 msgid "**None: nothing is found**"
-msgstr ""
+msgstr "**Aucune : rien n'est trouvé**"
 
 #: docs/blind-index.md
 msgid "Searching by a range, by the start or by a part of a value; ordering; tokenisation (a stand-in value that can be exchanged for the real one). Each reveals more than equality."
-msgstr ""
+msgstr "La recherche par intervalle, par le début ou par une partie d'une valeur ; le tri ; la tokenisation (une valeur de substitution qui peut s'échanger contre la vraie). Chacun révèle plus que l'égalité."
 
 #: docs/config-secrets.md
 msgid "Secrets in a program's configuration"
-msgstr ""
+msgstr "Des secrets dans la configuration d'un programme"
 
 #: docs/config-secrets.md
 msgid "From 1.3.0 on. A database password, an API token or a certificate lives in the KMS. The configuration of the program has its name, and the program reads its settings as always:"
-msgstr ""
+msgstr "À partir de la 1.3.0. Un mot de passe de base de données, un jeton d'API ou un certificat vit dans le KMS. La configuration du programme contient son nom, et le programme lit ses paramètres comme toujours :"
 
 #: docs/config-secrets.md
 msgid "The program"
-msgstr ""
+msgstr "Le programme"
 
 #: docs/config-secrets.md
 msgid "`${kmip@name=...}` in any setting"
-msgstr ""
+msgstr "`${kmip@name=...}` dans n'importe quel paramètre"
 
 #: docs/config-secrets.md
 msgid "Java, without Spring Boot"
-msgstr ""
+msgstr "Java, sans Spring Boot"
 
 #: docs/config-secrets.md
 msgid "A function of a few lines, to copy"
-msgstr ""
+msgstr "Une fonction de quelques lignes, à copier"
 
 #: docs/config-secrets.md
 msgid "ASP.NET Core, or any .NET host"
-msgstr ""
+msgstr "ASP.NET Core, ou n'importe quel hôte .NET"
 
 #: docs/config-secrets.md
 msgid "Any other program in C#"
-msgstr ""
+msgstr "N'importe quel autre programme en C#"
 
 #: docs/config-secrets.md
 msgid "Any program, without code"
-msgstr ""
+msgstr "N'importe quel programme, sans code"
 
 #: docs/config-secrets.md
 msgid "`kmipkit run -- PROGRAM`, which gives it in an environment variable"
-msgstr ""
+msgstr "`kmipkit run -- PROGRAM`, qui le donne dans une variable d'environnement"
 
 #: docs/config-secrets.md
 msgid "[The command line](1)"
-msgstr ""
+msgstr "[La ligne de commande](1)"
 
 #: docs/config-secrets.md
 msgid "The operator or the CSI provider of KMIPKit give it as a Secret or as a file"
-msgstr ""
+msgstr "L'opérateur ou le provider CSI de KMIPKit le donnent sous forme de Secret ou de fichier"
 
 #: docs/config-secrets.md
 msgid "[decision 0057](1)"
-msgstr ""
+msgstr "[décision 0057](1)"
 
 #: docs/config-secrets.md
 msgid "Why it is so: [decision 0057](1)."
-msgstr ""
+msgstr "Pourquoi c'est ainsi : [décision 0057](1)."
 
 #: docs/config-secrets.md
 msgid "How a secret is named"
-msgstr ""
+msgstr "Comment se nomme un secret"
 
 #: docs/config-secrets.md
 msgid "The one object with that *Name*. It may be another object tomorrow: that is how a secret is [changed](1)"
-msgstr ""
+msgstr "Le seul objet qui a ce *Name*. Ce sera peut-être un autre objet demain : c'est ainsi qu'un secret se [change](1)"
 
 #: docs/config-secrets.md
 msgid "The object with that *Unique Identifier*, always the same"
-msgstr ""
+msgstr "L'objet qui a cet *Unique Identifier*, toujours le même"
 
 #: docs/config-secrets.md
 msgid "If two objects have the name, neither is taken: nothing says which one is right."
-msgstr ""
+msgstr "Si deux objets ont le nom, aucun n'est pris : rien ne dit lequel est le bon."
 
 #: docs/config-secrets.md
 msgid "What it may be"
-msgstr ""
+msgstr "Ce que cela peut être"
 
 #: docs/config-secrets.md
 msgid "The setting gets"
-msgstr ""
+msgstr "Le paramètre reçoit"
 
 #: docs/config-secrets.md
 msgid "*Secret Data*, *Opaque Object*"
-msgstr ""
+msgstr "*Secret Data*, *Opaque Object*"
 
 #: docs/config-secrets.md
 msgid "Its bytes as text, in UTF-8. Bytes that are not UTF-8 are refused"
-msgstr ""
+msgstr "Ses octets sous forme de texte, en UTF-8. Des octets qui ne sont pas de l'UTF-8 sont refusés"
 
 #: docs/config-secrets.md
 msgid "*Certificate*, X.509"
-msgstr ""
+msgstr "*Certificate*, X.509"
 
 #: docs/config-secrets.md
 msgid "The certificate in PEM"
-msgstr ""
+msgstr "Le certificat en PEM"
 
 #: docs/config-secrets.md
 msgid "**Nothing is trimmed.** A password registered from a file with a line break at the end has that line break. An empty value is refused."
-msgstr ""
+msgstr "**Rien n'est rogné.** Un mot de passe enregistré à partir d'un fichier avec un saut de ligne à la fin a ce saut de ligne. Une valeur vide est refusée."
 
 #: docs/config-secrets.md
 msgid "**A revoked object is refused** (*Deactivated*, *Compromised*), and so is a destroyed one, by name and by identifier. One that is not active yet (*Pre-Active*) is accepted: it is how a server leaves what is registered, and KMIP limits what a key does in that state, not reading a secret. If the KMS writes the *State* in a way that cannot be read, or the *Name* of an object that is looked for by name, the object is refused too."
-msgstr ""
+msgstr "**Un objet révoqué est refusé** (*Deactivated*, *Compromised*), et de même un objet détruit, par nom et par identifiant. Un objet qui n'est pas encore actif (*Pre-Active*) est accepté : c'est ainsi qu'un serveur laisse ce qui est enregistré, et KMIP limite ce que fait une clé dans cet état, pas la lecture d'un secret. Si le KMS écrit le *State* d'une façon impossible à lire, ou le *Name* d'un objet cherché par son nom, l'objet est refusé aussi."
 
 #: docs/config-secrets.md
 msgid "**Keys are refused.** A key is not text, and has no need to leave the KMS: the [library](1) uses it there."
-msgstr ""
+msgstr "**Les clés sont refusées.** Une clé n'est pas du texte, et n'a pas besoin de quitter le KMS : la [bibliothèque](1) l'y utilise."
 
 #: docs/config-secrets.md
 msgid "When it cannot be read"
-msgstr ""
+msgstr "Quand il ne peut pas être lu"
 
 #: docs/config-secrets.md
 msgid "**The program does not start**, and the error has the setting, the name of the secret and why. That is so if the KMS does not answer, has no such object, or has one of those that are refused above. A program that started without its password would fail later and further from the cause."
-msgstr ""
+msgstr "**Le programme ne démarre pas**, et l'erreur contient le paramètre, le nom du secret et le pourquoi. Il en va ainsi si le KMS ne répond pas, n'a pas un tel objet, ou en a un de ceux qui sont refusés ci-dessus. Un programme qui démarrerait sans son mot de passe échouerait plus tard et plus loin de la cause."
 
 #: docs/config-secrets.md
 msgid "A secret the program can do without is said to be optional, in the words of each platform. Then the setting is missing, or has its default, when the KMS does not answer or has no such object. The rest stays an error: a wrong certificate of the connection, two objects with the name, a revoked one, one that is not text."
-msgstr ""
+msgstr "Un secret dont le programme peut se passer est déclaré facultatif, dans les mots de chaque plateforme. Alors le paramètre manque, ou prend sa valeur par défaut, quand le KMS ne répond pas ou n'a pas un tel objet. Le reste demeure une erreur : un mauvais certificat de la connexion, deux objets avec le nom, un objet révoqué, un objet qui n'est pas du texte."
 
 #: docs/config-secrets.md
 msgid "The two frameworks do not ask in the same way:"
-msgstr ""
+msgstr "Les deux frameworks ne demandent pas de la même façon :"
 
 #: docs/config-secrets.md
 msgid "When the KMS is asked"
-msgstr ""
+msgstr "Quand le KMS est interrogé"
 
 #: docs/config-secrets.md
 msgid "For each secret, when its setting is first read"
-msgstr ""
+msgstr "Pour chaque secret, à la première lecture de son paramètre"
 
 #: docs/config-secrets.md
 msgid "For all of them, when the configuration is built"
-msgstr ""
+msgstr "Pour tous, quand la configuration est construite"
 
 #: docs/config-secrets.md
 msgid "What is optional"
-msgstr ""
+msgstr "Ce qui est facultatif"
 
 #: docs/config-secrets.md
 msgid "Each secret by itself, with its default in the setting"
-msgstr ""
+msgstr "Chaque secret séparément, avec sa valeur par défaut dans le paramètre"
 
 #: docs/config-secrets.md
 msgid "All those of a call of `AddKmipSecrets`; call it twice for two groups"
-msgstr ""
+msgstr "Tous ceux d'un appel d'`AddKmipSecrets` ; appelez-le deux fois pour deux groupes"
 
 #: docs/config-secrets.md
 msgid "A new value"
-msgstr ""
+msgstr "Une nouvelle valeur"
 
 #: docs/config-secrets.md
 msgid "KMIP lets nobody change the value of an object. A new password is a new object, and the name moves to it:"
-msgstr ""
+msgstr "KMIP ne laisse personne changer la valeur d'un objet. Un nouveau mot de passe est un nouvel objet, et le nom passe à lui :"
 
 #: docs/config-secrets.md
 msgid "register the new value, without the name yet;"
-msgstr ""
+msgstr "enregistrez la nouvelle valeur, sans le nom pour l'instant ;"
 
 #: docs/config-secrets.md
 msgid "take the name from the old object (*Delete Attribute*) and give it to the new one (*Add Attribute*). A program that starts between the two finds none and does not start; one that runs keeps the value it has;"
-msgstr ""
+msgstr "prenez le nom à l'ancien objet (*Delete Attribute*) et donnez-le au nouveau (*Add Attribute*). Un programme qui démarre entre les deux n'en trouve aucun et ne démarre pas ; un programme en cours d'exécution garde la valeur qu'il a ;"
 
 #: docs/config-secrets.md
 msgid "have the programs read it again:"
-msgstr ""
+msgstr "faites-le relire par les programmes :"
 
 #: docs/config-secrets.md
 msgid "Restart it"
-msgstr ""
+msgstr "Redémarrez-le"
 
 #: docs/config-secrets.md
 msgid "Spring Boot with Spring Cloud"
-msgstr ""
+msgstr "Spring Boot avec Spring Cloud"
 
 #: docs/config-secrets.md
 msgid "`/actuator/refresh`, as for any setting"
-msgstr ""
+msgstr "`/actuator/refresh`, comme pour tout paramètre"
 
 #: docs/config-secrets.md
 msgid ".NET"
-msgstr ""
+msgstr ".NET"
 
 #: docs/config-secrets.md
 msgid "`Reload()` of the configuration, and read it through `IOptionsMonitor`"
-msgstr ""
+msgstr "`Reload()` de la configuration, et lisez-le à travers `IOptionsMonitor`"
 
 #: docs/config-secrets.md
 msgid "revoke the old one, and destroy it."
-msgstr ""
+msgstr "révoquez l'ancien, et détruisez-le."
 
 #: docs/config-secrets.md
 msgid "**Nothing asks the KMS by itself**: it is asked when the program starts and when it is told to read again. If that second time fails, there is an error and every value stays as it was; if the KMS does not answer and all are optional, they stay as they were without an error."
-msgstr ""
+msgstr "**Rien n'interroge le KMS de lui-même** : il est interrogé quand le programme démarre et quand on lui dit de relire. Si cette seconde fois échoue, il y a une erreur et toutes les valeurs restent telles qu'elles étaient ; si le KMS ne répond pas et que tous sont facultatifs, elles restent telles qu'elles étaient sans erreur."
 
 #: docs/config-secrets.md
 msgid "**What already took the value keeps it.** The connections a pool has open go on, and a pool or a client made at the start with the old password opens the next one with it. Restart the program, or make them again. Where the database allows it, let both passwords work for a while."
-msgstr ""
+msgstr "**Ce qui a déjà pris la valeur la garde.** Les connexions qu'un pool a ouvertes continuent, et un pool ou un client construit au démarrage avec l'ancien mot de passe ouvre la suivante avec lui. Redémarrez le programme, ou construisez-les de nouveau. Là où la base de données le permet, laissez les deux mots de passe valables pendant un moment."
 
 #: docs/config-secrets.md
 msgid "Where the value is, and where it is not"
-msgstr ""
+msgstr "Où est la valeur, et où elle n'est pas"
 
 #: docs/config-secrets.md
 msgid "It is in the memory of the program, as text that cannot be erased, and so in a dump of that memory. It is where the program puts it."
-msgstr ""
+msgstr "Elle est dans la mémoire du programme, sous forme d'un texte qui ne peut pas être effacé, et donc dans un vidage de cette mémoire. Elle est là où le programme la met."
 
 #: docs/config-secrets.md
 msgid "KMIPKit writes it in no log and no error, and hides it where the frameworks show the configuration: `/actuator/env` and `/actuator/configprops`, also with `show-values: always`, and `GetDebugView()` ([not known with NativeAOT](1)). Two things are out of its reach:"
-msgstr ""
+msgstr "KMIPKit ne l'écrit dans aucun log ni aucune erreur, et la masque là où les frameworks montrent la configuration : `/actuator/env` et `/actuator/configprops`, même avec `show-values: always`, et `GetDebugView()` ([on ne sait pas avec NativeAOT](1)). Deux choses sont hors de sa portée :"
 
 #: docs/config-secrets.md
 msgid "a secret given to a setting that is not text, such as a port: the error of the framework may quote the value it could not convert;"
-msgstr ""
+msgstr "un secret donné à un paramètre qui n'est pas du texte, comme un port : l'erreur du framework peut citer la valeur qu'il n'a pas pu convertir ;"
 
 #: docs/config-secrets.md
 msgid "what the program itself writes with its settings."
-msgstr ""
+msgstr "ce que le programme lui-même écrit avec ses paramètres."
 
 #: docs/config-secrets.md
 msgid "The first secret"
-msgstr ""
+msgstr "Le premier secret"
 
 #: docs/config-secrets.md
 msgid "The certificate and key that open the KMS cannot come from the KMS, and nor can any other setting of the connection: it is an error that says so. Give them as files only the program's user can read, from what your platform has for it: a systemd credential, a volume of the orchestrator, a certificate the machine renews by itself. What is gained is that there is one such secret instead of many, it can be revoked in one place, and the logs of the KMS, where it keeps them, say who read what."
-msgstr ""
+msgstr "Le certificat et la clé qui ouvrent le KMS ne peuvent pas venir du KMS, ni aucun autre paramètre de la connexion : c'est une erreur qui le dit. Donnez-les dans des fichiers que seul l'utilisateur du programme peut lire, avec ce que votre plateforme a pour cela : un credential de systemd, un volume de l'orchestrateur, un certificat que la machine renouvelle d'elle-même. Ce qu'on y gagne, c'est qu'il y a un seul secret de ce genre au lieu de beaucoup, qu'il peut être révoqué à un seul endroit, et que les logs du KMS, là où il les garde, disent qui a lu quoi."
 
 #: docs/config-secrets.md
 msgid "In the KMS, let that client read its own secrets and nothing else."
-msgstr ""
+msgstr "Dans le KMS, laissez ce client lire ses propres secrets et rien d'autre."
 
 #: docs/cli.md
 msgid "The command line: `kmipkit`"
-msgstr ""
+msgstr "La ligne de commande : `kmipkit`"
 
 #: docs/cli.md
 msgid "`kmipkit` is a program that manages keys on any KMIP server from a terminal or a script. It makes, finds, shows, activates, revokes, destroys, rotates, exports and imports keys. It lists all there is, also as a CBOM. It encrypts and decrypts files with [envelope encryption](1). It checks [crypto-agility](2) policies, lists the keys that break them and rotates the keys that are due. Its output is text for people, or JSON for scripts (`--json`)."
-msgstr ""
+msgstr "`kmipkit` est un programme qui gère des clés sur n'importe quel serveur KMIP depuis un terminal ou un script. Il crée, trouve, montre, active, révoque, détruit, exporte et importe des clés, et en fait la rotation. Il liste tout ce qu'il y a, aussi sous forme de CBOM. Il chiffre et déchiffre des fichiers avec le [chiffrement d'enveloppe](1). Il vérifie des politiques de [crypto-agilité](2), liste les clés qui les enfreignent et fait la rotation de celles dont le moment est venu. Sa sortie est du texte pour des personnes, ou du JSON pour des scripts (`--json`)."
 
 #: docs/cli.md
 msgid "It is the crate `kmipkit-cli`, written over the Rust library, from 1.1.0 on. Anything it does, a program can do with the library in any language; the tool is for the work an administrator or a CI job does by hand."
-msgstr ""
+msgstr "C'est la crate `kmipkit-cli`, écrite sur la bibliothèque Rust, à partir de la 1.1.0. Tout ce qu'il fait, un programme peut le faire avec la bibliothèque dans n'importe quel langage ; l'outil est pour le travail qu'un administrateur ou une tâche de CI fait à la main."
 
 #: docs/cli.md
 msgid "**A program for your platform**: the [GitHub release](1) has `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`) and `kmipkit-cli-X.Y.Z-windows-x86_64.zip`. Unpack it and put `kmipkit` in your `PATH`. On Linux it needs OpenSSL 3 (RHEL 9, Debian 12, Ubuntu 22.04 and newer have it); on macOS and Windows OpenSSL is built in. How to check a download: [releases.md](2). From 1.3.0 on, its folder `policies/` has the [policies for standards](3) (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS), to copy and use one at a time."
-msgstr ""
+msgstr "**Un programme pour votre plateforme** : la [version publiée sur GitHub](1) contient `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`) et `kmipkit-cli-X.Y.Z-windows-x86_64.zip`. Décompressez l'archive et mettez `kmipkit` dans votre `PATH`. Sous Linux, il a besoin d'OpenSSL 3 (RHEL 9, Debian 12, Ubuntu 22.04 et plus récents l'ont) ; sous macOS et Windows, OpenSSL est à l'intérieur. Comment vérifier un téléchargement : [releases.md](2). À partir de la 1.3.0, son dossier `policies/` contient les [politiques pour des normes](3) (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS), à copier et à utiliser une à la fois."
 
 #: docs/cli.md
 msgid "**With Rust** 1.94 or later and OpenSSL 3 with its headers: `cargo install --locked kmipkit-cli`."
-msgstr ""
+msgstr "**Avec Rust** 1.94 ou ultérieur et OpenSSL 3 avec ses en-têtes : `cargo install --locked kmipkit-cli`."
 
 #: docs/cli.md
 msgid "**From this repository**: `cargo build --release -p kmipkit-cli`, then `target/release/kmipkit`."
-msgstr ""
+msgstr "**Depuis ce dépôt** : `cargo build --release -p kmipkit-cli`, puis `target/release/kmipkit`."
 
 #: docs/cli.md
 msgid "Completion of commands and options in your shell:"
-msgstr ""
+msgstr "Complétion des commandes et des options dans votre shell :"
 
 #: docs/cli.md
 msgid "First steps in five minutes"
-msgstr ""
+msgstr "Premiers pas en cinq minutes"
 
 #: docs/cli.md
 msgid "Say where the server is, and check it:"
-msgstr ""
+msgstr "Dites où est le serveur, et vérifiez-le :"
 
 #: docs/cli.md
 msgid "If the server has a profile in KMIPKit, give it: `export KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`. Without one the tool speaks standard KMIP."
-msgstr ""
+msgstr "Si le serveur a un profil dans KMIPKit, donnez-le : `export KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`. Sans profil, l'outil parle le KMIP standard."
 
 #: docs/cli.md
 msgid "Make a key and use it:"
-msgstr ""
+msgstr "Créez une clé et utilisez-la :"
 
 #: docs/cli.md
 msgid "Find it again and retire it:"
-msgstr ""
+msgstr "Retrouvez-la et mettez-la hors service :"
 
 #: docs/cli.md
 msgid "Each setting comes from, in this order: a flag, a variable, the configuration file. The first that says it wins."
-msgstr ""
+msgstr "Chaque paramètre vient, dans cet ordre, d'une option, d'une variable, du fichier de configuration. Le premier qui le donne l'emporte."
 
 #: docs/cli.md
 msgid "In the file"
-msgstr ""
+msgstr "Dans le fichier"
 
 #: docs/cli.md
 msgid "The server. Required."
-msgstr ""
+msgstr "Le serveur. Obligatoire."
 
 #: docs/cli.md
 msgid "Default 5696, also over HTTPS, which Cosmian KMS has on 9998."
-msgstr ""
+msgstr "Par défaut 5696, aussi en HTTPS, que Cosmian KMS a sur le 9998."
 
 #: docs/cli.md
 msgid "The CA certificates (PEM) the server is verified with. Default: the system's."
-msgstr ""
+msgstr "Les certificats des autorités (PEM) avec lesquels le serveur est vérifié. Par défaut : celles du système."
 
 #: docs/cli.md
 msgid "The file of the passphrase of the key, when it is encrypted."
-msgstr ""
+msgstr "Le fichier de la phrase secrète de la clé, quand elle est chiffrée."
 
 #: docs/cli.md
 msgid "The client certificate and its key in one PKCS#12 archive, instead of `cert` and `key`."
-msgstr ""
+msgstr "Le certificat client et sa clé dans une seule archive PKCS#12, à la place de `cert` et `key`."
 
 #: docs/cli.md
 msgid "The file of the password of the archive."
-msgstr ""
+msgstr "Le fichier du mot de passe de l'archive."
 
 #: docs/cli.md
 msgid "The name the server's certificate is checked against, when it is not the host."
-msgstr ""
+msgstr "Le nom auquel est comparé le certificat du serveur, quand ce n'est pas l'hôte."
 
 #: docs/cli.md
 msgid "`1.2` or `1.3`: the oldest TLS accepted (default 1.2) and the newest offered (default: the newest there is)."
-msgstr ""
+msgstr "`1.2` ou `1.3` : la version de TLS la plus ancienne acceptée (par défaut 1.2) et la plus récente offerte (par défaut : la plus récente qui existe)."
 
 #: docs/cli.md
 msgid "The cipher suites of TLS 1.2. This and the next three are lists separated by colons, with the names of OpenSSL and its own by default ([lists of a policy](1))."
-msgstr ""
+msgstr "Les suites de chiffrement de TLS 1.2. Celle-ci et les trois suivantes sont des listes séparées par des deux-points, avec les noms d'OpenSSL et ses propres valeurs par défaut ([listes d'une politique](1))."
 
 #: docs/cli.md
 msgid "Those of TLS 1.3."
-msgstr ""
+msgstr "Celles de TLS 1.3."
 
 #: docs/cli.md
 msgid "The key exchange groups, the first preferred."
-msgstr ""
+msgstr "Les groupes d'échange de clés, le préféré en premier."
 
 #: docs/cli.md
 msgid "The signature algorithms of the handshake."
-msgstr ""
+msgstr "Les algorithmes de signature de la négociation TLS."
 
 #: docs/cli.md
 msgid "The [revocation lists](1) (PEM) that the server's certificate and its chain are looked for in. Default: nothing is checked. Read for each connection."
-msgstr ""
+msgstr "Les [listes de révocation](1) (PEM) dans lesquelles sont cherchés le certificat du serveur et sa chaîne. Par défaut : rien n'est vérifié. Lues à chaque connexion."
 
 #: docs/cli.md
 msgid "2.0, 2.1 or 3.0. Default: negotiated."
-msgstr ""
+msgstr "2.0, 2.1 ou 3.0. Par défaut : négociée."
 
 #: docs/cli.md
 msgid "The server's [profile](1), product and version: `\"Cosmian KMS 5.30.0\"`. Default: standard KMIP."
-msgstr ""
+msgstr "Le [profil](1) du serveur, produit et version : `\"Cosmian KMS 5.30.0\"`. Par défaut : le KMIP standard."
 
 #: docs/cli.md
 msgid "A [profile file](1) to load first; `--profile` then names it."
-msgstr ""
+msgstr "Un [fichier de profils](1) à charger d'abord ; `--profile` le nomme ensuite."
 
 #: docs/cli.md
 msgid "The [vendor](1) whose tags, values and operations are known by their names: `cosmian`, or that of the file below. Default: that of the profile. From 1.6.0 on."
-msgstr ""
+msgstr "Le [fournisseur](1) dont les tags, les valeurs et les opérations sont connus par leurs noms : `cosmian`, ou celui du fichier ci-dessous. Par défaut : celui du profil. À partir de la 1.6.0."
 
 #: docs/cli.md
 msgid "The [file](1) of a vendor the library does not know; [`kmipkit vendor check`](2) says what is wrong in it. From 1.6.0 on."
-msgstr ""
+msgstr "Le [fichier](1) d'un fournisseur que la bibliothèque ne connaît pas ; [`kmipkit vendor check`](2) dit ce qui n'y va pas. À partir de la 1.6.0."
 
 #: docs/cli.md
 msgid "`ttlv-tls` (default), `ttlv-https`, `json-https` or `xml-https`."
-msgstr ""
+msgstr "`ttlv-tls` (par défaut), `ttlv-https`, `json-https` ou `xml-https`."
 
 #: docs/cli.md
 msgid "The path of the requests over HTTPS. Default `/kmip`."
-msgstr ""
+msgstr "Le chemin des requêtes en HTTPS. Par défaut `/kmip`."
 
 #: docs/cli.md
 msgid "The longest that connecting, a read or a write may take. Default 30, [that of the library](1)."
-msgstr ""
+msgstr "Le temps maximal que peut prendre la connexion, une lecture ou une écriture. Par défaut 30, [celui de la bibliothèque](1)."
 
 #: docs/cli.md
 msgid "The longest that connecting may take, when it is not `timeout`."
-msgstr ""
+msgstr "Le temps maximal que peut prendre la connexion, quand ce n'est pas `timeout`."
 
 #: docs/cli.md
 msgid "The longest that a request and its whole answer may take. Default 120."
-msgstr ""
+msgstr "Le temps maximal que peuvent prendre une requête et sa réponse entière. Par défaut 120."
 
 #: docs/cli.md
 msgid "`persistent` (default), or `per-request`: a connection for each request, for a server that closes it after its answer."
-msgstr ""
+msgstr "`persistent` (par défaut), ou `per-request` : une connexion pour chaque requête, pour un serveur qui la ferme après sa réponse."
 
 #: docs/cli.md
 msgid "A user name sent with every request."
-msgstr ""
+msgstr "Un nom d'utilisateur envoyé avec chaque requête."
 
 #: docs/cli.md
 msgid "The file of its password. Without a user name it is an error."
-msgstr ""
+msgstr "Le fichier de son mot de passe. Sans nom d'utilisateur, c'est une erreur."
 
 #: docs/cli.md
 msgid "The *Device* credential, for a server that knows its clients by it: the serial number. Any of its fields is enough to send it, with every request."
-msgstr ""
+msgstr "Les informations d'identification *Device*, pour un serveur qui reconnaît ses clients par elles : le numéro de série. N'importe lequel de ses champs suffit pour qu'elles soient envoyées, avec chaque requête."
 
 #: docs/cli.md
 msgid "The file of its password."
-msgstr ""
+msgstr "Le fichier de son mot de passe."
 
 #: docs/cli.md
 msgid "Its other fields."
-msgstr ""
+msgstr "Ses autres champs."
 
 #: docs/cli.md
 msgid "**The password** is never a flag and never in the configuration file: a flag is seen by every user of the machine (`ps`), and a configuration file is copied and shared. It comes from `KMIP_PASSWORD`, else from the password file, which must be readable by its owner only (`chmod 600`; the tool refuses it otherwise), else it is asked on the terminal without echo (on Windows the prompt echoes it: use the variable or the file there). Without a terminal and without those, no password is sent."
-msgstr ""
+msgstr "**Le mot de passe** n'est jamais une option et jamais dans le fichier de configuration : une option est vue par tous les utilisateurs de la machine (`ps`), et un fichier de configuration se copie et se partage. Il vient de `KMIP_PASSWORD`, sinon du fichier du mot de passe, qui doit être lisible par son seul propriétaire (`chmod 600` ; l'outil le refuse autrement), sinon il est demandé sur le terminal sans écho (sous Windows, l'invite l'affiche : utilisez-y la variable ou le fichier). Sans terminal et sans ceux-là, aucun mot de passe n'est envoyé."
 
 #: docs/cli.md
 msgid "The other three secrets are the same, but nobody asks for them on the terminal: `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files."
-msgstr ""
+msgstr "Les trois autres secrets sont pareils, mais personne ne les demande sur le terminal : `KMIP_KEY_PASSPHRASE`, `KMIP_PKCS12_PASSWORD` et `KMIP_DEVICE_PASSWORD`, sinon leurs fichiers."
 
 #: docs/cli.md
 msgid "From 1.5.0 on: the key's passphrase and PKCS#12, the settings of TLS from `--minimum-tls-version` to `--crl-file`, the path, the time limits, `--connection` and the device."
-msgstr ""
+msgstr "À partir de la 1.5.0 : la phrase secrète de la clé et PKCS#12, les paramètres de TLS de `--minimum-tls-version` à `--crl-file`, le chemin, les limites de temps, `--connection` et l'appareil."
 
 #: docs/cli.md
 msgid "A wrong setting of TLS is said before anything is sent, by the name it was given with, `--crl-file` or `KMIP_CRL_FILE`: a file that cannot be read or has something else, a passphrase that does not open the key, a list with a name that OpenSSL does not have. From 1.5.0 on."
-msgstr ""
+msgstr "Un mauvais paramètre de TLS est signalé avant tout envoi, par le nom avec lequel il a été donné, `--crl-file` ou `KMIP_CRL_FILE` : un fichier impossible à lire ou qui contient autre chose, une phrase secrète qui n'ouvre pas la clé, une liste avec un nom qu'OpenSSL n'a pas. À partir de la 1.5.0."
 
 #: docs/cli.md
 msgid "The configuration file"
-msgstr ""
+msgstr "Le fichier de configuration"
 
 #: docs/cli.md
 msgid "`~/.config/kmipkit/config.yaml` (or `$XDG_CONFIG_HOME/kmipkit/config.yaml`; `%APPDATA%\\kmipkit\\config.yaml` on Windows), or the file `--config FILE` or `KMIP_CONFIG` names. It has named servers; `--server NAME` (or `KMIP_SERVER`) picks one, and `default:` says which when none is named (without that line, the one called `default`)."
-msgstr ""
+msgstr "`~/.config/kmipkit/config.yaml` (ou `$XDG_CONFIG_HOME/kmipkit/config.yaml` ; `%APPDATA%\\kmipkit\\config.yaml` sous Windows), ou le fichier que nomme `--config FILE` ou `KMIP_CONFIG`. Il contient des serveurs avec un nom ; `--server NAME` (ou `KMIP_SERVER`) en choisit un, et `default:` dit lequel quand aucun n'est nommé (sans cette ligne, celui qui s'appelle `default`)."
 
 #: docs/cli.md
 msgid "It is the YAML subset of the profiles, and no more: `key: value` lines, two spaces deeper at each level, comments after `#`, values quoted or not (a value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the start of a value is the home folder (the variable `HOME`: on Windows, where it is usually not set, write the whole path). A key it does not know, or a secret (`password:`), is an error with its line. Its JSON Schema, [`kmipkit-cli.schema.json`](1), gives an editor the keys and their meaning ([editors](2)). From 1.3.0 on, the [PKCS#11 module](3) reads this file too, and `pool`, `pool-wait` and `remember-labels`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it."
-msgstr ""
+msgstr "C'est le sous-ensemble de YAML des profils, et rien de plus : des lignes `key: value`, deux espaces de plus à chaque niveau, des commentaires après `#`, des valeurs entre guillemets ou non (une valeur qui contient ` #` a besoin de guillemets) ; ni tabulations, ni listes, ni ancres. Les clés sont celles du tableau ci-dessus. `~/` au début d'une valeur est le dossier personnel (la variable `HOME` : sous Windows, où elle n'est en général pas définie, écrivez le chemin entier). Une clé qu'il ne connaît pas, ou un secret (`password:`), est une erreur avec sa ligne. Son JSON Schema, [`kmipkit-cli.schema.json`](1), donne les clés et leur sens à un éditeur ([éditeurs](2)). À partir de la 1.3.0, le [module PKCS#11](3) lit aussi ce fichier, ainsi que `pool`, `pool-wait` et `remember-labels`, qui sont pour lui seul. `timeout` est pour les deux : jusqu'à la 1.5.0, la ligne de commande n'en faisait rien."
 
 #: docs/cli.md
 msgid "The commands"
-msgstr ""
+msgstr "Les commandes"
 
 #: docs/cli.md
 msgid "`kmipkit COMMAND --help` shows any command with its options and an example, and `kmipkit key --help` those that begin with `key`. Every command takes the options of the connection, `--policy`, `--trace`, `--json` and `--help`."
-msgstr ""
+msgstr "`kmipkit COMMAND --help` montre n'importe quelle commande avec ses options et un exemple, et `kmipkit key --help` celles qui commencent par `key`. Toutes les commandes prennent les options de la connexion, `--policy`, `--trace`, `--json` et `--help`."
 
 #: docs/cli.md
 msgid "Know the server and check the connection"
-msgstr ""
+msgstr "Connaître le serveur et vérifier la connexion"
 
 #: docs/cli.md
 msgid "[The server](1)"
-msgstr ""
+msgstr "[Le serveur](1)"
 
 #: docs/cli.md
 msgid "Make a key, take it out or bring it in"
-msgstr ""
+msgstr "Créer une clé, la sortir ou la faire entrer"
 
 #: docs/cli.md
 msgid "[The keys themselves](1)"
-msgstr ""
+msgstr "[Les clés elles-mêmes](1)"
 
 #: docs/cli.md
 msgid "Find a key, use it from a day on, retire it"
-msgstr ""
+msgstr "Trouver une clé, l'utiliser à partir d'un certain jour, la mettre hors service"
 
 #: docs/cli.md
 msgid "See which certificates end, and renew them"
-msgstr ""
+msgstr "Voir quels certificats expirent, et les renouveler"
 
 #: docs/cli.md
 msgid "Encrypt files"
-msgstr ""
+msgstr "Chiffrer des fichiers"
 
 #: docs/cli.md
 msgid "[Files](1)"
-msgstr ""
+msgstr "[Fichiers](1)"
 
 #: docs/cli.md
 msgid "Move everything to another server"
-msgstr ""
+msgstr "Tout déplacer vers un autre serveur"
 
 #: docs/cli.md
 msgid "[Moving](1)"
-msgstr ""
+msgstr "[Déplacer](1)"
 
 #: docs/cli.md
 msgid "Know what there is, and what the policies say of it"
-msgstr ""
+msgstr "Savoir ce qu'il y a, et ce qu'en disent les politiques"
 
 #: docs/cli.md
 msgid "[Policies](1)"
-msgstr ""
+msgstr "[Politiques](1)"
 
 #: docs/cli.md
 msgid "Run a program with secrets of the KMS"
-msgstr ""
+msgstr "Lancer un programme avec des secrets du KMS"
 
 #: docs/cli.md
 msgid "[Running](1)"
-msgstr ""
+msgstr "[Lancer](1)"
 
 #: docs/cli.md
 msgid "Check the file of a vendor"
-msgstr ""
+msgstr "Vérifier le fichier d'un fournisseur"
 
 #: docs/cli.md
 msgid "Send any other operation of KMIP, or read a message"
-msgstr ""
+msgstr "Envoyer n'importe quelle autre opération de KMIP, ou lire un message"
 
 #: docs/cli.md
 msgid "[Any operation](1)"
-msgstr ""
+msgstr "[N'importe quelle opération](1)"
 
 #: docs/cli.md
 msgid "What the library does, row by row, and with which command: [the whole table](1)."
-msgstr ""
+msgstr "Ce que fait la bibliothèque, ligne par ligne, et avec quelle commande : [le tableau entier](1)."
 
 #: docs/cli.md
 msgid "Identifiers from the standard input"
-msgstr ""
+msgstr "Des identifiants depuis l'entrée standard"
 
 #: docs/cli.md
 msgid "From 1.6.0 on, a command whose operand is `ID|-` is done for each line of the standard input when it is given `-`, over one connection:"
-msgstr ""
+msgstr "À partir de la 1.6.0, une commande dont l'opérande est `ID|-` s'exécute pour chaque ligne de l'entrée standard quand elle reçoit `-`, sur une seule connexion :"
 
 #: docs/cli.md
 msgid "One that fails does not stop the others: the output says why, and the exit status is 1. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`."
-msgstr ""
+msgstr "Une ligne qui échoue n'arrête pas les autres : la sortie dit pourquoi, et le code de sortie est 1. Si le serveur ne répond plus, le reste n'est pas essayé, et elle le dit. Ce qui demande un `yes` ne peut pas le demander là : il faut `--yes`."
 
 #: docs/cli.md
 msgid "Trying it first: `--dry-run`"
-msgstr ""
+msgstr "Essayer d'abord : `--dry-run`"
 
 #: docs/cli.md
 msgid "A command that changes something has `--dry-run` (from 1.6.0 on; before, only `transfer` and `policy rotate`, which say what they would do with each key). It does what it does until the first request that would change the server. That one is shown, without its secrets, and not sent. The exit status is 0. What the policies of `--policy` refuse is refused here too."
-msgstr ""
+msgstr "Une commande qui change quelque chose a `--dry-run` (à partir de la 1.6.0 ; avant, seulement `transfer` et `policy rotate`, qui disent ce qu'elles feraient de chaque clé). Elle fait ce qu'elle fait jusqu'à la première requête qui changerait le serveur. Celle-ci est montrée, sans ses secrets, et n'est pas envoyée. Le code de sortie est 0. Ce que refusent les politiques de `--policy` est refusé ici aussi."
 
 #: docs/cli.md
 msgid "It does not say what the server would answer. A command that needs that answer to go on, as one that creates a key and then activates it, shows only its first request."
-msgstr ""
+msgstr "Cela ne dit pas ce que répondrait le serveur. Une commande qui a besoin de cette réponse pour continuer, comme celle qui crée une clé puis l'active, ne montre que sa première requête."
 
 #: docs/cli.md
 msgid "What was said: `--trace`"
-msgstr ""
+msgstr "Ce qui s'est dit : `--trace`"
 
 #: docs/cli.md
 msgid "`--trace` (from 1.6.0 on) writes on standard error each message sent and received, as text, for who has to know what a server is asked and what it answers. Keys, data and passwords are written as `(32 bytes, hidden)`; names and identifiers are there: look at it before you send it to somebody."
-msgstr ""
+msgstr "`--trace` (à partir de la 1.6.0) écrit sur la sortie d'erreur chaque message envoyé et reçu, en texte, pour qui doit savoir ce qui est demandé à un serveur et ce qu'il répond. Les clés, les données et les mots de passe s'écrivent `(32 bytes, hidden)` ; les noms et les identifiants y sont : regardez-la avant de l'envoyer à quelqu'un."
 
 #: docs/cli.md
 msgid "`--policy FILE|DIR`: what the tool makes follows the policies"
-msgstr ""
+msgstr "`--policy FILE|DIR` : ce que crée l'outil suit les politiques"
 
 #: docs/cli.md
 msgid "With `--policy`, any command sends its requests through the policies, enforced: a `key create` the policies refuse is not sent, and fields they fill in are added. `key create --recipe` makes the key a recipe says."
-msgstr ""
+msgstr "Avec `--policy`, toute commande envoie ses requêtes à travers les politiques, appliquées : un `key create` que les politiques refusent n'est pas envoyé, et les champs qu'elles complètent sont ajoutés. `key create --recipe` crée la clé que dit une recette."
 
 #: docs/cli.md
 msgid "With `--json`, a command prints one JSON document on standard output, and an error as one on standard error. A key may be added to these shapes in a later version; none is removed or changed (a MAJOR version would)."
-msgstr ""
+msgstr "Avec `--json`, une commande affiche un seul document JSON sur la sortie standard, et une erreur sous la même forme sur la sortie d'erreur. Une clé peut être ajoutée à ces formes dans une version ultérieure ; aucune n'est enlevée ni changée (une version MAJOR le ferait)."
 
 #: docs/cli.md
 msgid "The shape of each is in the page of its command. These are of all:"
-msgstr ""
+msgstr "La forme de chacune est dans la page de sa commande. Celles-ci sont communes à toutes :"
 
 #: docs/cli.md
 msgid "Shape"
-msgstr ""
+msgstr "Forme"
 
 #: docs/cli.md
 msgid "An error"
-msgstr ""
+msgstr "Une erreur"
 
 #: docs/cli.md
 msgid "`{\"error\": {\"kind\", \"message\", \"hint\"}}` on standard error"
-msgstr ""
+msgstr "`{\"error\": {\"kind\", \"message\", \"hint\"}}` sur la sortie d'erreur"
 
 #: docs/cli.md
 msgid "[Identifiers from the standard input](1)"
-msgstr ""
+msgstr "[Des identifiants depuis l'entrée standard](1)"
 
 #: docs/cli.md
 msgid "`{\"results\": [...]}`: of each one the document of the command, or `{\"id\", \"error\": {\"kind\", \"message\", \"hint\"}}`"
-msgstr ""
+msgstr "`{\"results\": [...]}` : pour chacun, le document de la commande, ou `{\"id\", \"error\": {\"kind\", \"message\", \"hint\"}}`"
 
 #: docs/cli.md
 msgid "`kind` is the library's [kind of error](1) (`SERVER`, `CONNECTION`...), or `usage` and `failed` for the tool's own."
-msgstr ""
+msgstr "`kind` est le [type d'erreur](1) de la bibliothèque (`SERVER`, `CONNECTION`...), ou `usage` et `failed` pour ceux de l'outil."
 
 #: docs/cli.md
 msgid "Exit status"
-msgstr ""
+msgstr "Code de sortie"
 
 #: docs/cli.md
 msgid "Done. (`run`: once the program runs, the status is the program's.)"
-msgstr ""
+msgstr "Fait. (`run` : une fois que le programme s'exécute, le code est celui du programme.)"
 
 #: docs/cli.md
 msgid "It failed: the server refused, the connection, a file (in `rewrap-all`, at least one file; in `transfer`, an object not moved; in `certificate expiring`, a certificate that cannot be read, if none ends soon). Or `not confirmed`."
-msgstr ""
+msgstr "Échec : le serveur a refusé, la connexion, un fichier (dans `rewrap-all`, au moins un fichier ; dans `transfer`, un objet non déplacé ; dans `certificate expiring`, un certificat impossible à lire, si aucun n'expire bientôt). Ou `not confirmed`."
 
 #: docs/cli.md
 msgid "The command line is wrong, or a confirmation was needed and the input is not a terminal (`--yes`). Nothing was done."
-msgstr ""
+msgstr "La ligne de commande est mauvaise, ou une confirmation était nécessaire et l'entrée n'est pas un terminal (`--yes`). Rien n'a été fait."
 
 #: docs/cli.md
 msgid "It ran and found something: a policy with problems (`policy validate`), a vendor's file with problems (`vendor check`), a recipe the KMS cannot do (`policy check`), keys that break the policies (`policy inventory`), a certificate that ends soon (`certificate expiring`), a new certificate with a problem (`certificate renew`). Not a rotated key with problems (`policy rotate`): that is 0."
-msgstr ""
+msgstr "Elle s'est exécutée et a trouvé quelque chose : une politique avec des problèmes (`policy validate`), un fichier de fournisseur avec des problèmes (`vendor check`), une recette que le KMS ne sait pas faire (`policy check`), des clés qui enfreignent les politiques (`policy inventory`), un certificat qui expire bientôt (`certificate expiring`), un nouveau certificat avec un problème (`certificate renew`). Pas une clé dont la rotation a eu des problèmes (`policy rotate`) : là, c'est 0."
 
 #: docs/cli.md
 msgid "In scripts and CI"
-msgstr ""
+msgstr "Dans des scripts et en CI"
 
 #: docs/cli.md
 msgid "Without a terminal the tool never asks: a destructive command needs `--yes`, and a password comes from `KMIP_PASSWORD` or a password file."
