@@ -7599,819 +7599,819 @@ msgstr "**请使用 `--register-only`**：它的 *Import* 会给出另一个标�
 
 #: docs/transfer.md
 msgid "PQCToday KMIP 0.17.0 (KMIP 3.0)"
-msgstr ""
+msgstr "PQCToday KMIP 0.17.0（KMIP 3.0）"
 
 #: docs/transfer.md
 msgid "*Export* works. What it wraps with AES is always in TTLV, and not the *No Encoding* that a transfer asks for: only in clear. Its own private keys do not leave it"
-msgstr ""
+msgstr "*Export* 可以使用。它用 AES 包装的内容总是 TTLV 形式，而不是转移所请求的 *No Encoding*：只能以明文形式。它自己创建的私钥不能离开"
 
 #: docs/transfer.md
 msgid "*Import* forgets the state, which is then rebuilt, and stores a wrapped key as if its bytes were the key: only in clear. It refuses to search by *Alternative Name*"
-msgstr ""
+msgstr "*Import* 会丢失状态，之后再重建；它把已包装的密钥当作字节就是密钥本身来存储：只能以明文形式。它拒绝按 *Alternative Name* 查找"
 
 #: docs/transfer.md
 msgid "For another server, or another version, run [the verifications](1) against a test one: they say what it does of what a transfer needs."
-msgstr ""
+msgstr "对于其他服务器或其他版本，请针对一台测试服务器运行[验证程序](1)：它会说明转移所需的各项功能在该服务器上的表现。"
 
 #: docs/transfer.md
 msgid "A transfer of four objects to Cosmian KMS was cut at each of its 48 requests, and one to Utimaco ESKM at each of its 32, before and after the server had it: the next run, with the journal or without it, always ended with each object once."
-msgstr ""
+msgstr "曾把一次向 Cosmian KMS 转移四个对象的过程，在 48 个请求的每一处中断；向 Utimaco ESKM 的转移，则在 32 个请求的每一处中断；中断分别发生在服务器收到请求之前和之后：无论有没有转移记录，下一次运行结束时，每个对象总是恰好一份。"
 
 #: docs/transfer.md
 msgid "Only your pair of servers can tell which attributes the target refuses, whether the *Digest* of both are of the same format, whether a wrapped private key of one opens in the other, whether old dates are taken, and how long some thousands of objects take."
-msgstr ""
+msgstr "只有在你自己的这一对服务器上才能知道：目标会拒绝哪些属性，两者的 *Digest* 格式是否相同，一台包装的私钥能否在另一台中打开，是否接受旧的日期，以及数千个对象需要多长时间。"
 
 #: docs/transfer.md
 msgid "**A key that is not *Extractable***, or one of an HSM that lets none out"
-msgstr ""
+msgstr "**不是 *Extractable* 的密钥**，或不允许任何密钥离开的 HSM 中的密钥"
 
 #: docs/transfer.md
 msgid "No KMIP client can move it. Make a new key in the target and [migrate the data](1), or ask both makers for their own tool"
-msgstr ""
+msgstr "任何 KMIP 客户端都无法转移它。请在目标中创建新密钥并[迁移数据](1)，或向两家制造商索取其专用工具"
 
 #: docs/transfer.md
 msgid "A *Sensitive* key without a wrapping key"
-msgstr ""
+msgstr "没有包装密钥时的 *Sensitive* 密钥"
 
 #: docs/transfer.md
 msgid "Give a wrapping key: KMIP lets it leave wrapped"
-msgstr ""
+msgstr "请提供包装密钥：KMIP 允许它以包装形式离开"
 
 #: docs/transfer.md
 msgid "An *Opaque Object* without `--allow-clear-material`"
-msgstr ""
+msgstr "没有 `--allow-clear-material` 时的 *Opaque Object*"
 
 #: docs/transfer.md
 msgid "KMIP cannot wrap it. Allow it for those alone, with `--only`"
-msgstr ""
+msgstr "KMIP 无法包装它。请用 `--only` 只对这些对象允许明文"
 
 #: docs/transfer.md
 msgid "**A target without *Import*, with a wrapping key**: the keys stay wrapped there"
-msgstr ""
+msgstr "**目标没有 *Import*，并且使用包装密钥**：密钥在那里保持包装形式"
 
 #: docs/transfer.md
 msgid "See with `--check-use` whether the target uses them so. If it says `differs`, it does not: `--allow-clear-material` without a wrapping key"
-msgstr ""
+msgstr "用 `--check-use` 查看目标能否以这种形式使用它们。如果结果是 `differs`，就是不能：使用 `--allow-clear-material`，不用包装密钥"
 
 #: docs/transfer.md
 msgid "**A server of KMIP 3.0 that takes back only a *Reference***"
-msgstr ""
+msgstr "**只接受 *Reference* 的 KMIP 3.0 服务器**"
 
 #: docs/transfer.md
 msgid "The journal, the report and `--only` keep each identifier as a text, and the transfer sends it as an *Identifier*: such a server does not find the object, and nothing is moved. Use KMIP 2.1 with it, if it speaks it"
-msgstr ""
+msgstr "转移记录、报告和 `--only` 都以文本形式保存每个标识符，而转移以 *Identifier* 发送它：这样的服务器找不到对象，什么都不会转移。如果该服务器支持 KMIP 2.1，请对它使用 2.1"
 
 #: docs/transfer.md
 msgid "Objects your user cannot see"
-msgstr ""
+msgstr "你的用户看不到的对象"
 
 #: docs/transfer.md
 msgid "They are not listed, so the report cannot name them. Run it as a user who sees all"
-msgstr ""
+msgstr "它们不会列出，因此报告无法指出它们。请以能看到所有对象的用户运行"
 
 #: docs/transfer.md
 msgid "A source that does not list all of its objects: it says that it has more, or gives the same page again"
-msgstr ""
+msgstr "没有列出全部对象的源：它说还有更多，或再次给出同一页"
 
 #: docs/transfer.md
 msgid "What it lists is moved, and the run ends as stopped, with why. Name the rest with `--only`"
-msgstr ""
+msgstr "它列出的内容会转移，运行以停止结束，并说明原因。其余的用 `--only` 指定"
 
 #: docs/transfer.md
 msgid "More than 1,048,576 objects in a server: the list is taken for one that does not end"
-msgstr ""
+msgstr "一台服务器中有超过 1,048,576 个对象：该列表会被视为没有尽头"
 
 #: docs/transfer.md
 msgid "Name those to move with `--only`"
-msgstr ""
+msgstr "用 `--only` 指定要转移的对象"
 
 #: docs/transfer.md
 msgid "Archived objects"
-msgstr ""
+msgstr "已归档的对象"
 
 #: docs/transfer.md
 msgid "They are told. *Recover* them in the source, and run it again"
-msgstr ""
+msgstr "会报告它们。请在源中对它们执行 *Recover*，然后再次运行"
 
 #: docs/transfer.md
 msgid "Destroyed objects"
-msgstr ""
+msgstr "已销毁的对象"
 
 #: docs/transfer.md
 msgid "There is nothing to move. Their record stays in the source"
-msgstr ""
+msgstr "没有可以转移的内容。它们的记录留在源中"
 
 #: docs/transfer.md
 msgid "Users, groups and credentials of KMIP 3.0"
-msgstr ""
+msgstr "KMIP 3.0 的用户、组和凭据"
 
 #: docs/transfer.md
 msgid "They are told, and not moved: make them in the target"
-msgstr ""
+msgstr "会报告它们，但不会转移：请在目标中创建"
 
 #: docs/transfer.md
 msgid "Who may use each key: KMIP has no attribute for it"
-msgstr ""
+msgstr "谁可以使用每个密钥：KMIP 没有表示它的属性"
 
 #: docs/transfer.md
 msgid "Give the permissions in the target with its own tools"
-msgstr ""
+msgstr "请在目标中用它自己的工具设置权限"
 
 #: docs/transfer.md
 msgid "A state the target does not let be reached"
-msgstr ""
+msgstr "目标不允许达到的状态"
 
 #: docs/transfer.md
 msgid "It is told as `differs`"
-msgstr ""
+msgstr "报告为 `differs`"
 
 #: docs/transfer.md
 msgid "A *State* the source gives and cannot be read"
-msgstr ""
+msgstr "源给出的 *State* 无法读取"
 
 #: docs/transfer.md
 msgid "It is told under `lost`: the object may be revoked or destroyed there. See its state in the target before you use it"
-msgstr ""
+msgstr "列在 `lost` 之下：该对象在源中可能已吊销或已销毁。在使用之前，请查看它在目标中的状态"
 
 #: docs/transfer.md
 msgid "A link to an object that was not moved"
-msgstr ""
+msgstr "指向未转移对象的链接"
 
 #: docs/transfer.md
 msgid "It is told. It is written if a later run moves that object"
-msgstr ""
+msgstr "会报告它。如果之后某次运行转移了该对象，就会写入链接"
 
 #: docs/transfer.md
 msgid "Attributes of a KMIP version the target does not speak"
-msgstr ""
+msgstr "目标不支持的 KMIP 版本中的属性"
 
 #: docs/transfer.md
 msgid "They are told as lost. Between 2.x and 3.0 the links and the names are translated"
-msgstr ""
+msgstr "报告为丢失。在 2.x 与 3.0 之间，链接和名称会转换"
 
 #: docs/transfer.md
 msgid "Two servers used at once, with keys that change in both"
-msgstr ""
+msgstr "两台服务器同时使用，并且两边的密钥都在变化"
 
 #: docs/transfer.md
 msgid "It copies what is missing, and does not follow changes"
-msgstr ""
+msgstr "它复制缺少的内容，不跟踪变化"
 
 #: docs/transfer.md
 msgid "Asynchronous calls, but in Node.js, where it gives a promise"
-msgstr ""
+msgstr "异步调用，Node.js 除外，它在那里返回 promise"
 
 #: docs/transfer.md
 msgid "It is run once by an operator: call it from a thread"
-msgstr ""
+msgstr "它由操作人员运行一次：从一个线程中调用"
 
 #: docs/transfer.md
 msgid "What stops it before the first object. What happens to each object is in the report."
-msgstr ""
+msgstr "在处理第一个对象之前就使它停止的情况。每个对象的结果见报告。"
 
 #: docs/transfer.md
 msgid "Letters, digits, `-`, `_` and `.`: it goes in the mark"
-msgstr ""
+msgstr "字母、数字、`-`、`_` 和 `.`：它会写入标记"
 
 #: docs/transfer.md
 msgid "It is another file. Each source has its own"
-msgstr ""
+msgstr "它是另一个文件。每个源有自己的转移记录"
 
 #: docs/transfer.md
 msgid "Wait for it, or stop it"
-msgstr ""
+msgstr "等待它结束，或将其停止"
 
 #: docs/transfer.md
 msgid "It is not Active, not AES, not for wrapping, or, with *Register*, not the same key in both by its *Digest*. With *Import* that is a note of the report: a target with another key unwraps nothing"
-msgstr ""
+msgstr "它不是 Active、不是 AES、不用于包装，或者在使用 *Register* 时，根据 *Digest*，两边不是同一个密钥。使用 *Import* 时，这只是报告中的一条说明：密钥不同的目标无法解包任何内容"
 
 #: docs/transfer.md
 msgid "The server does not write it as KMIP says, so that the key may not be Active. Use another key"
-msgstr ""
+msgstr "服务器没有按 KMIP 的规定书写它，因此该密钥可能不是 Active。请使用另一个密钥"
 
 #: docs/transfer.md
 msgid "Your user there has neither *Import* nor *Register*"
-msgstr ""
+msgstr "你的用户在那里既没有 *Import* 也没有 *Register*"
 
 #: docs/transfer.md
 msgid "A refusal of *Locate*"
-msgstr ""
+msgstr "*Locate* 遭到拒绝"
 
 #: docs/transfer.md
 msgid "Your user cannot list the source"
-msgstr ""
+msgstr "你的用户无法列出源中的对象"
 
 #: docs/certificates.md
 msgid "Certificates: which end soon, and their renewal"
-msgstr ""
+msgstr "证书：哪些即将到期，以及如何续期"
 
 #: docs/certificates.md
 msgid "A KMS that keeps certificates does not say when one is about to end: KMIP has no attribute with the dates of an X.509 certificate, and the *Deactivation Date* of the object is another thing, which a server may leave empty. KMIPKit reads each certificate and says it, and has one issued again when it is time:"
-msgstr ""
+msgstr "保存证书的 KMS 不会说明证书何时即将到期：KMIP 没有表示 X.509 证书日期的属性，而对象的 *Deactivation Date* 是另一回事，服务器可能让它为空。KMIPKit 会读取每个证书并给出说明，并在时机到来时让证书重新签发："
 
 #: docs/certificates.md
 msgid "**the list**: every certificate the client sees, with its subject, its dates and whether it ends within the time you ask for;"
-msgstr ""
+msgstr "**列表**：客户端能看到的每个证书，包括主体、日期，以及它是否在你指定的时间内到期；"
 
 #: docs/certificates.md
 msgid "**the renewal**: a new certificate for the same key pair or for a new one, with the names and the links KMIP gives a replacement, and the old one kept until you revoke it."
-msgstr ""
+msgstr "**续期**：为同一个密钥对或新的密钥对签发新证书，带有 KMIP 为替换对象规定的名称和链接；旧证书会保留，直到你将其吊销。"
 
 #: docs/certificates.md
 msgid "They are in the packages of [crypto-agility](1) (from 1.3.0 on for Java, C#, C++, Python and Node.js, and from 1.2.0 on for Rust, C and Go) and in the command line (from 1.3.0 on), and need no policy and no `Guard`: a client is enough. The private key is never asked for: it stays in the KMS."
-msgstr ""
+msgstr "这些功能在[密码敏捷性](1)的包中（Java、C#、C++、Python 和 Node.js 从 1.3.0 起，Rust、C 和 Go 从 1.2.0 起），也在命令行中（从 1.3.0 起），不需要策略，也不需要 `Guard`：有一个客户端就够了。从不请求私钥：它留在 KMS 中。"
 
 #: docs/certificates.md
 msgid "The renewal"
-msgstr ""
+msgstr "续期"
 
 #: docs/certificates.md
 msgid "The CBOM of the KMS can have the certificates too, with the keys ([The certificates in the CBOM](1))."
-msgstr ""
+msgstr "KMS 的 CBOM 除密钥外也可以包含证书（[CBOM 中的证书](1)）。"
 
 #: docs/certificates.md
 msgid "Which end soon"
-msgstr ""
+msgstr "哪些即将到期"
 
 #: docs/certificates.md
 msgid "Every certificate has one of three answers:"
-msgstr ""
+msgstr "每个证书的答案是以下三种之一："
 
 #: docs/certificates.md
 msgid "It ends within that time, or has ended already."
-msgstr ""
+msgstr "在该时间内到期，或已经到期。"
 
 #: docs/certificates.md
 msgid "It lasts longer; or it is out of use in the KMS: it was revoked, its *Deactivation Date* has passed, or another one that is in use replaces it."
-msgstr ""
+msgstr "有效期更长；或在 KMS 中已不再使用：它已吊销，其 *Deactivation Date* 已过，或有另一个正在使用的证书替换了它。"
 
 #: docs/certificates.md
 msgid "not known"
-msgstr ""
+msgstr "未知"
 
 #: docs/certificates.md
 msgid "Its value or its dates could not be read, or it ends within that time and the one that replaces it, or the *State* of that one, could not be read; `error` says why. **It is not a no**: a program that warns has to warn of these too."
-msgstr ""
+msgstr "无法读取它的值或日期；或者它在该时间内到期，而替换它的证书或该证书的 *State* 无法读取；`error` 会说明原因。**这不等于“否”**：发出警告的程序也必须对这些证书发出警告。"
 
 #: docs/certificates.md
 msgid "The answer is about the KMS, which does not know where a certificate is installed. One whose *Deactivation Date* passed is a no although the certificate inside may last longer and still be on a server: look at `state` and `not_after` for those. And while the one that replaces it is in use, the old one is a no: if a renewal went wrong, [revoke the new one](1) and the old one warns again."
-msgstr ""
+msgstr "该答案针对的是 KMS，它不知道证书安装在哪里。*Deactivation Date* 已过的证书，答案为“否”，尽管其中的证书可能有效期更长，并且仍在某台服务器上：对这些证书，请查看 `state` 和 `not_after`。只要替换它的证书在使用中，旧证书的答案就是“否”：如果续期出了问题，请[吊销新证书](1)，旧证书就会再次触发警告。"
 
 #: docs/certificates.md
 msgid "The list is not complete if the server gave fewer certificates than it says it has, which it also says (`complete`)."
-msgstr ""
+msgstr "如果服务器给出的证书比它自己所说的数量少，列表就不完整，这一点也会说明（`complete`）。"
 
 #: docs/certificates.md
 msgid "The dates are read by OpenSSL from the certificate itself. So it costs a *Locate* for each page and, for each certificate, a *Get Attributes* and a *Get*: once a day is plenty. It changes nothing on the server. A certificate that is not X.509 (PGP) is told as not known."
-msgstr ""
+msgstr "日期由 OpenSSL 从证书本身读取。因此每一页需要一次 *Locate*，每个证书需要一次 *Get Attributes* 和一次 *Get*：每天一次就足够了。它不改变服务器上的任何内容。不是 X.509 的证书（PGP）报告为未知。"
 
 #: docs/certificates.md
 msgid "If the server gives a *State* that cannot be read, `state` is empty and `error` says it: the certificate may be revoked. It still warns if it ends."
-msgstr ""
+msgstr "如果服务器给出的 *State* 无法读取，`state` 为空，`error` 会说明这一点：该证书可能已吊销。如果它即将到期，仍会发出警告。"
 
 #: docs/certificates.md
 msgid "From a monitor"
-msgstr ""
+msgstr "用于监控"
 
 #: docs/certificates.md
 msgid "The exit status is made for it: 0, every certificate in use lasts longer; 3, at least one ends soon; 1, none does, but one could not be read, the list is not complete, or the server did not answer. Anything but 0 is a warning, so the service of a systemd timer that runs it fails when there is something to do. Nagios and those that read its plugins take a 3 for *unknown*; give them a 2, *critical*:"
-msgstr ""
+msgstr "退出状态就是为此设计的：0，所有使用中的证书有效期都更长；3，至少有一个即将到期；1，没有即将到期的，但有一个无法读取、列表不完整，或服务器没有响应。除 0 以外都是警告，因此由 systemd 定时器运行的服务会在需要处理时失败。Nagios 以及读取其插件的程序把 3 当作 *unknown*；请返回 2，即 *critical*："
 
 #: docs/certificates.md
 msgid "As a metric"
-msgstr ""
+msgstr "作为指标"
 
 #: docs/certificates.md
 msgid "The [telemetry](1) of KMIPKit measures the calls a program makes, and there is no metric of certificates in it: the library has no thread that asks the server by itself. The date is what a metric needs, and the alert is a rule on it. For Prometheus, through the textfile collector of its node exporter:"
-msgstr ""
+msgstr "KMIPKit 的[遥测](1)度量程序发出的调用，其中没有证书的指标：库没有自行询问服务器的线程。指标需要的是日期，告警是基于它的规则。对于 Prometheus，通过其 node exporter 的 textfile 收集器："
 
 #: docs/certificates.md
 msgid "A program that has a gauge of its own sets it from `not_after` each time it asks for the list."
-msgstr ""
+msgstr "有自己仪表的程序，在每次请求列表时根据 `not_after` 来设置它。"
 
 #: docs/certificates.md
 msgid "Renewing one"
-msgstr ""
+msgstr "续期一个证书"
 
 #: docs/certificates.md
 msgid "Three ways, and what you give says which:"
-msgstr ""
+msgstr "有三种方式，由你提供的内容决定使用哪一种："
 
 #: docs/certificates.md
 msgid "What the server is asked"
-msgstr ""
+msgstr "向服务器请求什么"
 
 #: docs/certificates.md
 msgid "The new certificate is of"
-msgstr ""
+msgstr "新证书对应于"
 
 #: docs/certificates.md
 msgid "The same key pair"
-msgstr ""
+msgstr "同一个密钥对"
 
 #: docs/certificates.md
 msgid "The public key of a new pair of the server"
-msgstr ""
+msgstr "服务器中一个新密钥对的公钥"
 
 #: docs/certificates.md
 msgid "The new pair"
-msgstr ""
+msgstr "新的密钥对"
 
 #: docs/certificates.md
 msgid "A PKCS#10 request, DER or PEM"
-msgstr ""
+msgstr "一个 PKCS#10 请求，DER 或 PEM"
 
 #: docs/certificates.md
 msgid "*Re-certify* if its key is that of the certificate; otherwise *Certify*"
-msgstr ""
+msgstr "如果它的密钥就是该证书的密钥，则为 *Re-certify*；否则为 *Certify*"
 
 #: docs/certificates.md
 msgid "The key of the request"
-msgstr ""
+msgstr "该请求的密钥"
 
 #: docs/certificates.md
 msgid "For a new key, make the pair first (*Create Key Pair*, or [by recipe](1)) and give its public key. The renewal does not call *Re-key Key Pair* itself: that moves the names of the pair, and on some servers deactivates the old key (Cosmian KMS 5.30.0 does), before there is a certificate for the new one."
-msgstr ""
+msgstr "要使用新密钥，请先创建密钥对（*Create Key Pair*，或[按配方](1)），再提供其公钥。续期本身不调用 *Re-key Key Pair*：它会移动密钥对的名称，并且在某些服务器上会在新密钥有证书之前就停用旧密钥（Cosmian KMS 5.30.0 就是这样）。"
 
 #: docs/certificates.md
 msgid "KMIP has no attribute to ask for *Subject Alternative Names* with: the one that has them, *X.509 Certificate Subject*, is set by the server. If the old certificate has them, which any for a web server does, one for a new public key is refused before anything is sent: give a PKCS#10 request, which has them, or the attributes your server reads for it. With *Re-certify* the server copies them."
-msgstr ""
+msgstr "KMIP 没有可以用来请求 *Subject Alternative Names* 的属性：含有它们的属性 *X.509 Certificate Subject* 由服务器设置。如果旧证书有这些名称（任何 Web 服务器的证书都有），为新公钥续期会在发送任何内容之前遭到拒绝：请提供含有它们的 PKCS#10 请求，或你的服务器为此读取的属性。使用 *Re-certify* 时，服务器会复制它们。"
 
 #: docs/certificates.md
 msgid "What it does, in this order"
-msgstr ""
+msgstr "它按以下顺序执行"
 
 #: docs/certificates.md
 msgid "It reads the old certificate. If it cannot, it stops: nobody could say whether the new one is right. The same if its *State* cannot be read: it may be *Compromised*, and that key is not to be used again."
-msgstr ""
+msgstr "读取旧证书。如果无法读取，就停止：否则没有人能说明新证书是否正确。如果其 *State* 无法读取，也会停止：它可能是 *Compromised*，而那样的密钥不得再使用。"
 
 #: docs/certificates.md
 msgid "It asks the server for the new one. **Until here an error is an error**, and nothing has changed."
-msgstr ""
+msgstr "向服务器请求新证书。**到这一步为止，错误就是错误**，没有任何改变。"
 
 #: docs/certificates.md
 msgid "It reads the new one, and compares it: the same subject, at least the same alternative names, the key it had to be of, valid now (or once `offset` has passed) and not ended by then."
-msgstr ""
+msgstr "读取新证书并进行比较：主体相同，至少有相同的备用名称，是它应该对应的密钥，现在（或过了 `offset` 之后）有效，并且届时不会已经到期。"
 
 #: docs/certificates.md
 msgid "It activates it if the server did not, and it does not have to wait (`offset`)."
-msgstr ""
+msgstr "如果服务器没有激活它，并且它不需要等待（`offset`），则将其激活。"
 
 #: docs/certificates.md
 msgid "It writes the links KMIP gives a replacement (*Replacement Object Link*, *Replaced Object Link*) if the server did not, and moves the names of the old one to it, so that a program that looks for the certificate by name finds the new one."
-msgstr ""
+msgstr "如果服务器没有写入 KMIP 为替换对象规定的链接（*Replacement Object Link*、*Replaced Object Link*），则写入它们，并把旧证书的名称移到新证书，这样按名称查找证书的程序就会找到新的。"
 
 #: docs/certificates.md
 msgid "It reads both again and says how they were left."
-msgstr ""
+msgstr "再次读取两个证书，并说明它们最终的状况。"
 
 #: docs/certificates.md
 msgid "From step 3 on it does not fail: the server has a certificate, and its identifier is what matters. What is not right is in `problems`, and a problem that leaves the new certificate in doubt stops there. Who has the names then depends on the operation:"
-msgstr ""
+msgstr "从第 3 步起它不会失败：服务器中已经有证书，重要的是它的标识符。不正确之处列在 `problems` 中；如果某个问题使新证书存疑，就停在那里。这时名称属于哪一个，取决于操作："
 
 #: docs/certificates.md
 msgid "With *Certify*, **the old one**: the names move last, in step 5."
-msgstr ""
+msgstr "使用 *Certify* 时，**旧证书**：名称最后才移动，在第 5 步。"
 
 #: docs/certificates.md
 msgid "With *Re-certify*, **the new one**. KMIP has the server move the names, write the links and lead the public key to the new certificate in the operation itself (2.1 §6.1.45), before anybody can compare anything. KMIPKit cannot prevent it; the problem says it, and [this is how it is undone](1)."
-msgstr ""
+msgstr "使用 *Re-certify* 时，**新证书**。KMIP 规定，服务器在该操作本身中就移动名称、写入链接并让公钥指向新证书（2.1 §6.1.45），这发生在任何比较之前。KMIPKit 无法阻止；问题会说明这一点，[撤销的方法见此](1)。"
 
 #: docs/certificates.md
 msgid "If a program takes its certificate from the KMS by name, and what the authority issues may differ, renew with *Certify*: a new pair, or a PKCS#10 request of another key."
-msgstr ""
+msgstr "如果程序按名称从 KMS 获取证书，而 CA 签发的内容可能有所不同，请用 *Certify* 续期：使用新的密钥对，或使用另一个密钥的 PKCS#10 请求。"
 
 #: docs/certificates.md
 msgid "**The old certificate is neither revoked nor destroyed**, and it is still valid for whoever receives it. Install the new one everywhere, and then revoke the old one."
-msgstr ""
+msgstr "**旧证书既不会吊销，也不会销毁**，对收到它的任何一方来说它仍然有效。请先在所有地方安装新证书，然后再吊销旧证书。"
 
 #: docs/certificates.md
 msgid "The renewal can be called again. After a cut, or a problem that was put right, the same call goes on with the certificate that was made, and does not ask for another: it finds it by the link of the old one, by that of the public key or by its name (`NAME-renewing`, with the constant `RENEWING_SUFFIX`, which a *Certify* gives it until it takes the name of the old one; if the old one has several names, each is written so before it moves). An old certificate without a name that is renewed for a PKCS#10 request of another key leaves nothing to find it by: see what the server has before you call it again. It does not go on with one that was revoked."
-msgstr ""
+msgstr "续期可以再次调用。在中断之后，或在问题得到解决之后，同样的调用会用已创建的证书继续，不会再请求另一个：它通过旧证书的链接、公钥的链接或名称找到它（`NAME-renewing`，常量为 `RENEWING_SUFFIX`，*Certify* 会为它使用该名称，直到它取得旧证书的名称；如果旧证书有多个名称，每个名称在移动之前都这样写）。如果没有名称的旧证书使用另一个密钥的 PKCS#10 请求来续期，就没有任何依据能找到新证书：再次调用之前，请先查看服务器中有什么。它不会用已吊销的证书继续。"
 
 #: docs/certificates.md
 msgid "What to do with each problem"
-msgstr ""
+msgstr "每个问题的处理办法"
 
 #: docs/certificates.md
 msgid "Problem"
-msgstr ""
+msgstr "问题"
 
 #: docs/certificates.md
 msgid "Not as replaced"
-msgstr ""
+msgstr "与被替换的不符"
 
 #: docs/certificates.md
 msgid "The new one is for another subject, lacks an alternative name, or is of another key, or no link says of which public key it is; or the server answered with the old one."
-msgstr ""
+msgstr "新证书的主体不同、缺少某个备用名称，或属于另一个密钥，或没有链接说明它对应哪个公钥；或服务器返回了旧证书。"
 
 #: docs/certificates.md
 msgid "Do not install it. See what the authority behind the KMS issues, and [undo it](1)."
-msgstr ""
+msgstr "不要安装它。请查看 KMS 背后的 CA 签发了什么，并[将其撤销](1)。"
 
 #: docs/certificates.md
 msgid "Dates"
-msgstr ""
+msgstr "日期"
 
 #: docs/certificates.md
 msgid "It has ended already, it is not valid yet, or it does not last longer than the old one: many authorities end a certificate when they end themselves."
-msgstr ""
+msgstr "它已经到期、尚未生效，或有效期不比旧证书长：很多 CA 会让证书在自身到期时一同到期。"
 
 #: docs/certificates.md
 msgid "Look at `not_before` and `not_after`. If it is not valid yet, call it again when it is. If it had ended, or ends before it is *Active*, [undo it](1). If it only ends too soon, the renewal went on."
-msgstr ""
+msgstr "请查看 `not_before` 和 `not_after`。如果尚未生效，请在生效后再次调用。如果已经到期，或在成为 *Active* 之前就会到期，请[将其撤销](1)。如果只是到期太早，则续期已经继续进行。"
 
 #: docs/certificates.md
 msgid "Not active"
-msgstr ""
+msgstr "未激活"
 
 #: docs/certificates.md
 msgid "It could not be activated."
-msgstr ""
+msgstr "无法激活它。"
 
 #: docs/certificates.md
 msgid "Put the cause right and call it again."
-msgstr ""
+msgstr "解决原因后再次调用。"
 
 #: docs/certificates.md
 msgid "Not linked"
-msgstr ""
+msgstr "未链接"
 
 #: docs/certificates.md
 msgid "A link could not be written, or leads to another certificate; or the server did not link the public key to the new one."
-msgstr ""
+msgstr "某个链接无法写入，或指向另一个证书；或服务器没有把公钥链接到新证书。"
 
 #: docs/certificates.md
 msgid "If it leads to another, somebody else renewed it too. If it is that of the public key, the new certificate is good and has the names: only who looks for it from the key does not find it. Otherwise, call it again."
-msgstr ""
+msgstr "如果它指向另一个证书，说明还有别人也做了续期。如果是公钥的链接，新证书是正确的，并且已有名称：只有从密钥出发查找它的一方找不到它。其他情况，请再次调用。"
 
 #: docs/certificates.md
 msgid "Name not moved"
-msgstr ""
+msgstr "名称未移动"
 
 #: docs/certificates.md
 msgid "The new one does not have the names."
-msgstr ""
+msgstr "新证书没有这些名称。"
 
 #: docs/certificates.md
 msgid "Who looks for it by name still finds the old one: call it again."
-msgstr ""
+msgstr "按名称查找的一方仍会找到旧证书：请再次调用。"
 
 #: docs/certificates.md
 msgid "Replaced not active"
-msgstr ""
+msgstr "被替换的证书未激活"
 
 #: docs/certificates.md
 msgid "The server took the old one out of use at once."
-msgstr ""
+msgstr "服务器立即停用了旧证书。"
 
 #: docs/certificates.md
 msgid "Install the new one now."
-msgstr ""
+msgstr "请立即安装新证书。"
 
 #: docs/certificates.md
 msgid "Unread"
-msgstr ""
+msgstr "未读取"
 
 #: docs/certificates.md
 msgid "Something could not be read, so it is not known to be right."
-msgstr ""
+msgstr "有内容无法读取，因此不知道它是否正确。"
 
 #: docs/certificates.md
 msgid "Call it again."
-msgstr ""
+msgstr "再次调用。"
 
 #: docs/certificates.md
 msgid "When the new certificate is not to be used"
-msgstr ""
+msgstr "当新证书不应使用时"
 
 #: docs/certificates.md
 msgid "Revoking it is not enough: names are unique in a server, and it has one. With its identifier, `NEW`, and that of the old one, `OLD`, from any of the [languages](1) (the command line has nothing for attributes):"
-msgstr ""
+msgstr "仅仅吊销它是不够的：名称在服务器中是唯一的，而它占用着一个。用它的标识符 `NEW` 和旧证书的标识符 `OLD`，在任何一种[语言](1)中执行（命令行没有处理属性的命令）："
 
 #: docs/certificates.md
 msgid "*Delete Attribute* of each *Name* of `NEW`: after a *Certify*, `NAME-renewing`; after a *Re-certify*, those of `OLD`."
-msgstr ""
+msgstr "对 `NEW` 的每个 *Name* 执行 *Delete Attribute*：在 *Certify* 之后是 `NAME-renewing`；在 *Re-certify* 之后是 `OLD` 的那些名称。"
 
 #: docs/certificates.md
 msgid "After a *Re-certify*, *Add Attribute* of those names to `OLD`: programs that look for it by name find it again."
-msgstr ""
+msgstr "在 *Re-certify* 之后，用 *Add Attribute* 把这些名称加到 `OLD`：按名称查找它的程序就能再次找到它。"
 
 #: docs/certificates.md
 msgid "*Revoke* `NEW`. From now on the list warns of `OLD` again, by its date."
-msgstr ""
+msgstr "对 `NEW` 执行 *Revoke*。从此列表会再次根据日期对 `OLD` 发出警告。"
 
 #: docs/certificates.md
 msgid "After a *Re-certify*, *Delete Attribute* of the *Replacement Object Link* of `OLD` (in KMIP 2.x, the *Link* of that type). Until then a renewal of `OLD` is refused, and says this: that link says it was renewed."
-msgstr ""
+msgstr "在 *Re-certify* 之后，对 `OLD` 的 *Replacement Object Link*（在 KMIP 2.x 中是该类型的 *Link*）执行 *Delete Attribute*。在此之前，对 `OLD` 的续期会遭到拒绝，并说明这一点：该链接表示它已续期。"
 
 #: docs/certificates.md
 msgid "Then renew `OLD` again. If you destroy `NEW` and it was for a new public key, the key may keep a *Certificate Link* to it: take that away too, or make another pair. Until then a renewal for that key is refused, and says this."
-msgstr ""
+msgstr "然后再次对 `OLD` 续期。如果你销毁 `NEW`，而它是为新公钥签发的，该密钥可能会保留指向它的 *Certificate Link*：请把它也删除，或创建另一个密钥对。在此之前，对该密钥的续期会遭到拒绝，并说明这一点。"
 
 #: docs/certificates.md
 msgid "The dates of the object are not those of the certificate"
-msgstr ""
+msgstr "对象的日期不是证书的日期"
 
 #: docs/certificates.md
 msgid "*Re-certify* without an *Offset* copies the *Activation Date* and the *Deactivation Date* of the old object (KMIP 2.1 §6.1.45): the new certificate would stop being usable in the KMS when the old one did. So if the old object has a *Deactivation Date*, KMIPKit sends an *Offset* of 0, and the server moves both. `offset` with another number says after how many seconds the new one is *Active* in the KMS. An *Activation Date* among the attributes is refused if there is an `offset`, or if the old object has a *Deactivation Date*: give the `offset`. Who receives the certificate looks only at the dates inside it."
-msgstr ""
+msgstr "没有 *Offset* 的 *Re-certify* 会复制旧对象的 *Activation Date* 和 *Deactivation Date*（KMIP 2.1 §6.1.45）：新证书会与旧证书同时在 KMS 中变得不可用。因此，如果旧对象有 *Deactivation Date*，KMIPKit 会发送值为 0 的 *Offset*，由服务器移动这两个日期。`offset` 为其他数值时，说明新证书在多少秒之后在 KMS 中成为 *Active*。如果有 `offset`，或旧对象有 *Deactivation Date*，则属性中的 *Activation Date* 会遭到拒绝：请改为给出 `offset`。收到证书的一方只看证书内部的日期。"
 
 #: docs/certificates.md
 msgid "A server that cannot renew"
-msgstr ""
+msgstr "不能续期的服务器"
 
 #: docs/certificates.md
 msgid "A KMIP server only certifies if it has a certificate authority behind it, and not every one has: of the three below, PQCToday has none, and that of Utimaco ESKM is off until its administrator turns it on. What the reports of [`docs/interop/`](1) say:"
-msgstr ""
+msgstr "KMIP 服务器只有在背后有证书颁发机构（CA）时才能签发证书，而并非每台都有：在以下三台中，PQCToday 没有，Utimaco ESKM 的 CA 在其管理员开启之前是关闭的。[`docs/interop/`](1) 的报告说明如下："
 
 #: docs/certificates.md
 msgid "*Certify* for a new public key"
-msgstr ""
+msgstr "对新公钥执行 *Certify*"
 
 #: docs/certificates.md
 msgid "Yes, of one that is Active or Deactivated, and it deactivates the old certificate at once: install the new one now, as the problem `ReplacedNotActive` says ([D32](1))"
-msgstr ""
+msgstr "可以，证书为 Active 或 Deactivated 时均可，并且会立即停用旧证书：如问题 `ReplacedNotActive` 所说，请立即安装新证书（[D32](1)）"
 
 #: docs/certificates.md
 msgid "Only with the subject in [a structure of its own](1) (D13), which you give in the attributes. A PKCS#10 request needs among them a link to the private key of the issuer."
-msgstr ""
+msgstr "只有当主体使用[它自己的结构](1)时才可以（D13），由你在属性中给出。PKCS#10 请求还需要在属性中有指向签发者私钥的链接。"
 
 #: docs/certificates.md
 msgid "Only with the PKCS#10 request again (`--request`), for the same key or another, and with its local authority turned on. Without it: *General Failure*, `StoreCA not enabled`"
-msgstr ""
+msgstr "只有再次提供 PKCS#10 请求时才可以（`--request`），密钥相同或不同均可，并且要开启其本地 CA。否则：*General Failure*，`StoreCA not enabled`"
 
 #: docs/certificates.md
 msgid "No: it takes only a PKCS#10 request"
-msgstr ""
+msgstr "不可以：它只接受 PKCS#10 请求"
 
 #: docs/certificates.md
 msgid "PQCToday 0.17.0"
-msgstr ""
+msgstr "PQCToday 0.17.0"
 
 #: docs/certificates.md
 msgid "It gives a certificate inside a structure of another type: every one is not known"
-msgstr ""
+msgstr "它把证书放在另一种类型的结构中：所有证书都是未知"
 
 #: docs/certificates.md
 msgid "The list and the three ways to renew were run on Cosmian KMS and on Utimaco ESKM on 2026-12-23. The row of PQCToday comes from its report. The rows `Certificates:` of [`verifications/`](1) try them on yours, and `kmipkit info` says whether a server has *Re-certify* and *Certify* among its operations."
-msgstr ""
+msgstr "2026-12-23 在 Cosmian KMS 和 Utimaco ESKM 上运行过列表和三种续期方式。PQCToday 一行来自其报告。[`verifications/`](1) 的 `Certificates:` 各行可以在你的服务器上试用它们，`kmipkit info` 会说明服务器的操作中是否有 *Re-certify* 和 *Certify*。"
 
 #: docs/certificates.md
 msgid "Without them the renewal is an error of the server (*Operation Not Supported*), with nothing changed, and the list is as useful as before. The certificate comes from outside then:"
-msgstr ""
+msgstr "没有这些操作时，续期会得到服务器的错误（*Operation Not Supported*），没有任何改变，而列表仍然同样有用。这时证书来自外部："
 
 #: docs/certificates.md
 msgid "Ask your authority for it, with a PKCS#10 request signed by the key. KMIPKit does not write one: with the key in the KMS, use the tool your authority gives for it (one that works through PKCS#11 takes [the module](1))."
-msgstr ""
+msgstr "用由该密钥签名的 PKCS#10 请求向你的 CA 申请。KMIPKit 不生成这种请求：密钥在 KMS 中时，请使用你的 CA 为此提供的工具（通过 PKCS#11 工作的工具可以使用[该模块](1)）。"
 
 #: docs/certificates.md
 msgid "*Register* the new certificate in the KMS, with the link to its public key and another name."
-msgstr ""
+msgstr "用 *Register* 把新证书注册到 KMS 中，带有指向其公钥的链接，并使用另一个名称。"
 
 #: docs/certificates.md
 msgid "Once it is installed, move the name and revoke the old one."
-msgstr ""
+msgstr "安装完成后，移动名称并吊销旧证书。"
 
 #: docs/certificates.md
 msgid "It does not renew by itself: no thread, no calendar. Call it from a scheduled task, and from one place."
-msgstr ""
+msgstr "它不会自行续期：没有线程，也没有日程。请从计划任务中调用，并且只从一个地方调用。"
 
 #: docs/certificates.md
 msgid "It does not install the certificate where it is used, nor check a chain or a revocation list."
-msgstr ""
+msgstr "它不会把证书安装到使用它的地方，也不检查证书链或吊销列表。"
 
 #: docs/certificates.md
 msgid "It does not speak ACME, EST or SCEP: only KMIP."
-msgstr ""
+msgstr "它不使用 ACME、EST 或 SCEP：只使用 KMIP。"
 
 #: docs/certificates.md
 msgid "Why it is like this: [decision 0059](1)."
-msgstr ""
+msgstr "为什么这样设计：[决策 0059](1)。"
 
 #: docs/request-hook.md
 msgid "A client can be given a function, the **request hook**, that sees every request message before it is sent, and says one of three things:"
-msgstr ""
+msgstr "可以给客户端提供一个函数，即**请求钩子**，它在每条请求消息发送之前都会看到该消息，并给出以下三种结论之一："
 
 #: docs/request-hook.md
 msgid "**send it** as it is;"
-msgstr ""
+msgstr "按原样**发送**；"
 
 #: docs/request-hook.md
 msgid "**refuse it**, with a reason: the call fails with the kind of error `REFUSED`, and nothing reaches the server;"
-msgstr ""
+msgstr "**拒绝**，并给出原因：调用以错误类别 `REFUSED` 失败，没有任何内容到达服务器；"
 
 #: docs/request-hook.md
 msgid "**fill it**: send it with fields the program did not write, such as the length of a key or the group it goes in."
-msgstr ""
+msgstr "**填写**：加上程序没有写的字段再发送，例如密钥的长度或它所属的组。"
 
 #: docs/request-hook.md
 msgid "Nothing is asked by default, and the library sends what the program wrote. The hook is the one point through which every request passes, whatever the call: a single request, a batch, the synchronous or the asynchronous client, every client of a pool. So a rule written there holds for the whole program, and no call can forget it."
-msgstr ""
+msgstr "默认不询问任何内容，库会发送程序所写的内容。钩子是每个请求都要经过的唯一位置，无论是什么调用：单个请求、批处理、同步或异步客户端、连接池的每个客户端。因此写在那里的规则对整个程序都有效，没有任何调用会遗漏它。"
 
 #: docs/request-hook.md
 msgid "**It is a building block, not where policies are written.** A policy of algorithms (only AES, how each key is made) is a file that [`kmipkit-agility`](1) reads and applies through this hook, with no code of the program's, in every language. A program writes a hook of its own for what a policy does not cover: to refuse an operation it must never make, or to measure or log in a way of its own. The examples on these pages write a small rule by hand only to show what a hook can answer."
-msgstr ""
+msgstr "**它是一个构建模块，而不是编写策略的地方。** 算法策略（只允许 AES、每个密钥如何创建）是一个文件，由 [`kmipkit-agility`](1) 读取并通过这个钩子应用，每种语言都是如此，程序不需要写任何代码。只有策略没有涵盖的事情，程序才自己写钩子：拒绝它绝不能执行的操作，或以自己的方式度量或记录日志。这些页面的示例手工写了一条小规则，只是为了展示钩子可以给出什么结论。"
 
 #: docs/request-hook.md
 msgid "How each language gives it: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "各语言如何提供它：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。"
 
 #: docs/request-hook.md
 msgid "What the hook sees"
-msgstr ""
+msgstr "钩子看到什么"
 
 #: docs/request-hook.md
 msgid "**The whole request message**, as it will be sent: header and batch items. Rust gives it as a `RequestMessage`, C as the bytes of its TTLV, which `kmip_item_decode` reads, and the bindings as an `Item`."
-msgstr ""
+msgstr "**整条请求消息**，与将要发送的相同：消息头和批处理项。Rust 以 `RequestMessage` 给出，C 以其 TTLV 的字节给出，可用 `kmip_item_decode` 读取，各绑定以 `Item` 给出。"
 
 #: docs/request-hook.md
 msgid "**Without the credentials of the header.** The hook decides on what is asked, not on who asks. The message that is sent keeps them. **The rest is there**, with its secrets: the key of a *Register*, the password of a *Create Credential*, the ticket of a *Logout*. A hook does not log a message nor keep it."
-msgstr ""
+msgstr "**不含消息头中的凭据。** 钩子根据请求的内容来判断，而不是根据谁在请求。发送的消息会保留凭据。**其余内容都在**，包括其中的机密信息：*Register* 的密钥、*Create Credential* 的密码、*Logout* 的票据。钩子不应把消息写入日志，也不应保留它。"
 
 #: docs/request-hook.md
 msgid "**A batch as one message**, once: the hook sees all its requests together, and a refusal fails the whole batch."
-msgstr ""
+msgstr "**批处理作为一条消息**，只经过一次：钩子会一起看到其中的所有请求，一次拒绝会使整个批处理失败。"
 
 #: docs/request-hook.md
 msgid "**A message the program encoded itself**, too (`exchange_message` in Rust, `kmip_client_exchange` in C, `exchange` in the others). It is sent as it is, so the hook may only let it go or refuse it: one it would add fields to is refused, and so is one that is not a request message, which it cannot be shown."
-msgstr ""
+msgstr "**程序自己编码的消息**也会经过（Rust 中是 `exchange_message`，C 中是 `kmip_client_exchange`，其他语言中是 `exchange`）。它按原样发送，因此钩子只能放行或拒绝：如果钩子要给它加字段，它会遭到拒绝；如果它不是请求消息，因而无法展示给钩子，也会遭到拒绝。"
 
 #: docs/request-hook.md
 msgid "**Not the agreement on the KMIP version**: the *Discover Versions* that a client sends while it connects, before it has a hook to ask."
-msgstr ""
+msgstr "**不包括 KMIP 版本的协商**：客户端在连接时发送的 *Discover Versions*，那时还没有钩子可以询问。"
 
 #: docs/request-hook.md
 msgid "**`preview` and `validate` too.** They show what would be sent, so they show what the hook makes of it; a refusal makes them fail the same way."
-msgstr ""
+msgstr "**`preview` 和 `validate` 也会经过。** 它们展示将要发送的内容，因此也展示钩子处理后的结果；钩子拒绝时，它们以同样的方式失败。"
 
 #: docs/request-hook.md
 msgid "The call fails before anything is written to the connection:"
-msgstr ""
+msgstr "调用在向连接写入任何内容之前就会失败："
 
 #: docs/request-hook.md
 msgid "Kind of error"
-msgstr ""
+msgstr "错误类别"
 
 #: docs/request-hook.md
 msgid "`REFUSED`, number 14 in every language"
-msgstr ""
+msgstr "`REFUSED`，在每种语言中编号都是 14"
 
 #: docs/request-hook.md
 msgid "Origin"
-msgstr ""
+msgstr "来源"
 
 #: docs/request-hook.md
 msgid "Always true: asking again sends nothing either, unless the hook changes its mind"
-msgstr ""
+msgstr "始终为 true：再次请求同样不会发送任何内容，除非钩子改变判断"
 
 #: docs/request-hook.md
 msgid "`KMIPKit: the request was refused before it was sent: ` and the hook's reason"
-msgstr ""
+msgstr "`KMIPKit: the request was refused before it was sent: ` 加上钩子给出的原因"
 
 #: docs/request-hook.md
 msgid "The reason is the hook's: say in it what was refused and why, for whoever reads the error."
-msgstr ""
+msgstr "原因由钩子给出：请在其中说明拒绝了什么以及为什么，供阅读错误的人参考。"
 
 #: docs/request-hook.md
 msgid "The hook gives back a request message: the same one with fields added. The library takes only its batch items (the header stays the client's, with its credentials), and checks that they only add to what the program wrote:"
-msgstr ""
+msgstr "钩子返回一条请求消息：与原来的相同，但增加了字段。库只取其中的批处理项（消息头仍是客户端的，带有其凭据），并检查它们只是在程序所写内容的基础上有所增加："
 
 #: docs/request-hook.md
 msgid "every field the program wrote is still there, with the same value, and in the same order;"
-msgstr ""
+msgstr "程序写的每个字段都还在，值相同，顺序也相同；"
 
 #: docs/request-hook.md
 msgid "new fields may go anywhere between them, inside structures too;"
-msgstr ""
+msgstr "新字段可以放在它们之间的任何位置，也可以放在结构内部；"
 
 #: docs/request-hook.md
 msgid "a new field never has the tag of one the program wrote in the same structure: a second *Unique Identifier* or *Cryptographic Algorithm*, read by a server that takes the first, would change the program's choice without changing its field. A field the program did not write may be added more than once (two *Names* where it wrote none);"
-msgstr ""
+msgstr "新字段的标签绝不能与程序在同一结构中写的字段相同：如果服务器只取第一个，那么第二个 *Unique Identifier* 或 *Cryptographic Algorithm* 就会改变程序的选择，而不改变它的字段。程序没有写的字段可以增加多次（程序一个 *Names* 也没有写时，可以增加两个）；"
 
 #: docs/request-hook.md
 msgid "the batch has the same number of items."
-msgstr ""
+msgstr "批处理的项数相同。"
 
 #: docs/request-hook.md
 msgid "A message that changes or takes away anything the program wrote fails the call with `REFUSED`, and is not sent. A field that the KMIP version of the connection does not have fails it with `INVALID_REQUEST`. A rule that wants another value than the program's refuses the request and says so: it never changes the program's choice behind its back."
-msgstr ""
+msgstr "如果消息更改或去掉了程序所写的任何内容，调用会以 `REFUSED` 失败，并且不发送。如果字段在连接的 KMIP 版本中不存在，调用会以 `INVALID_REQUEST` 失败。如果规则想要的值与程序的不同，它就拒绝该请求并说明：绝不会在程序不知情的情况下改变它的选择。"
 
 #: docs/request-hook.md
 msgid "The examples of these pages add an *Object Group* to each *Create*. KMIP 3.0 does not have that attribute, so they are for 2.0 and 2.1: in 3.0 those requests fail. A rule for every new key also looks at *Create Key Pair*, *Register*, *Import*, *Derive Key* and the rest."
-msgstr ""
+msgstr "这些页面的示例为每个 *Create* 增加一个 *Object Group*。KMIP 3.0 没有该属性，因此它们适用于 2.0 和 2.1：在 3.0 中这些请求会失败。针对每个新密钥的规则，还要查看 *Create Key Pair*、*Register*、*Import*、*Derive Key* 等操作。"
 
 #: docs/request-hook.md
 msgid "The [trace](1) shows the message as it was sent, filled."
-msgstr ""
+msgstr "[跟踪](1)按实际发送的样子显示消息，即填写之后的消息。"
 
 #: docs/request-hook.md
 msgid "The rules of a hook"
-msgstr ""
+msgstr "钩子的规则"
 
 #: docs/request-hook.md
 msgid "**It runs inside the call**, on the thread that makes it; with a pool, on any of the threads that use the pool, perhaps several at once; with an asynchronous client or pool, on the thread that runs it. It must be quick and must not block: a hook that waits for the network makes every request wait. A policy that comes from somewhere else is fetched apart and kept where the hook reads it."
-msgstr ""
+msgstr "**它在调用内部运行**，在发出调用的线程上；使用连接池时，在使用该连接池的任何线程上，可能同时有多个；使用异步客户端或异步连接池时，在运行它的线程上。它必须很快，并且不得阻塞：等待网络的钩子会让每个请求都等待。来自其他地方的策略应该另行获取，并保存在钩子可以读取的位置。"
 
 #: docs/request-hook.md
 msgid "**It must not use the client it was given to**: that client is in the middle of the request."
-msgstr ""
+msgstr "**它不得使用它所属的客户端**：该客户端正在处理这个请求。"
 
 #: docs/request-hook.md
 msgid "**What it is given lives only during the call**: the message, and in C the verdict. What is to be kept is copied."
-msgstr ""
+msgstr "**提供给它的内容只在调用期间存在**：消息，以及 C 中的结论。需要保留的内容要复制。"
 
 #: docs/request-hook.md
 msgid "**It fails closed.** A hook that fails (an exception; a panic in Rust and Go), answers something that is not a verdict, or refuses with a reason that cannot be read, refuses the request: a request the rule could not judge is not sent. Before 1.5.0 a panic in Rust went on through the call. A program built with `panic = \"abort\"` ends there: nothing can catch a panic in it."
-msgstr ""
+msgstr "**出现故障时它会拒绝。** 如果钩子失败（异常；Rust 和 Go 中的 panic）、给出的不是有效结论，或给出的拒绝原因无法读取，都会拒绝该请求：规则无法判断的请求不会发送。在 1.5.0 之前，Rust 中的 panic 会继续穿过该调用。用 `panic = \"abort\"` 构建的程序会在那里终止：其中的 panic 无法捕获。"
 
 #: docs/request-hook.md
 msgid "**It is set where the client is made**, and every client of a pool made there asks it; or on a client that exists, which then asks the new one from its next request. Setting none stops asking."
-msgstr ""
+msgstr "**它在创建客户端的地方设置**，在那里创建的连接池的每个客户端都会询问它；也可以在已有的客户端上设置，该客户端从下一个请求起询问新的钩子。设置为没有钩子，就停止询问。"
 
 #: docs/request-hook.md
 msgid "**An asynchronous pool can change it while requests run**, in every language: the requests that take a connection from then on ask the new one. A request already on a connection was judged, or is judged, by the one it had, so none is sent unjudged because of the change. It is how a pool over a transport of the program, which is made without options, is given a hook. The old one is let go once the requests sent before are answered; in C, the program frees what it points to ([when](1))."
-msgstr ""
+msgstr "**异步连接池可以在请求运行期间更改它**，每种语言都是如此：从那时起取得连接的请求会询问新的钩子。已经在连接上的请求，已由或将由该连接原有的钩子判断，因此不会因为更改而有请求未经判断就发送。对于使用程序自己的传输、创建时没有选项的连接池，也是这样提供钩子。之前发送的请求得到响应后，旧钩子就会放开；在 C 中，由程序释放它所指向的内容（[何时释放](1)）。"
 
 #: docs/envelope.md
 msgid "From 1.1.0 on. Encrypt data in the program, with a key of its own that a key of the KMS protects. The KMS never sees the data, its key never leaves it, and changing that key does not mean encrypting the data again."
-msgstr ""
+msgstr "从 1.1.0 起。在程序中加密数据，使用数据自己的密钥，而该密钥由 KMS 的一个密钥保护。KMS 从不会看到数据，它的密钥从不离开 KMS，更换该密钥也不需要重新加密数据。"
 
 #: docs/envelope.md
 msgid "**Sealing** makes a random *data key* (32 bytes, from OpenSSL), encrypts the data with it here (AES-256-GCM, in segments), and asks the KMS to encrypt the data key with the *KMS key* (one *Encrypt*). The sealed data holds both: the data encrypted, and the data key that only the KMS can open."
-msgstr ""
+msgstr "**密封**会生成一个随机的*数据密钥*（32 字节，来自 OpenSSL），在本地用它加密数据（AES-256-GCM，按分段），并请求 KMS 用 *KMS 密钥*加密该数据密钥（一次 *Encrypt*）。密封数据包含两者：加密后的数据，以及只有 KMS 才能打开的数据密钥。"
 
 #: docs/envelope.md
 msgid "**Opening** asks the KMS to decrypt the data key (one *Decrypt*) and decrypts the data here."
-msgstr ""
+msgstr "**解封**请求 KMS 解密数据密钥（一次 *Decrypt*），然后在本地解密数据。"
 
 #: docs/envelope.md
 msgid "**The context** is bytes of yours, such as `table=users;column=iban;id=42`, that are not stored and must be the same to open. Sealed data copied to another row, column or file does not open there."
-msgstr ""
+msgstr "**上下文**是由你提供的字节，例如 `table=users;column=iban;id=42`，它不会存储，解封时必须相同。密封数据如果复制到另一行、另一列或另一个文件，在那里无法解封。"
 
 #: docs/envelope.md
 msgid "The format of what is sealed, and its cryptography, are in [envelope/format.md](1); why it is made so, in [decision 0043](2)."
-msgstr ""
+msgstr "密封内容的格式及其密码学设计见 [envelope/format.md](1)；为什么这样设计，见[决策 0043](2)。"
 
 #: docs/envelope.md
 msgid "When to use it, and when not"
-msgstr ""
+msgstr "何时使用，何时不用"
 
 #: docs/envelope.md
 msgid "Use it for"
-msgstr ""
+msgstr "适合用于"
 
 #: docs/envelope.md
 msgid "Rather not for"
-msgstr ""
+msgstr "不太适合用于"
 
 #: docs/envelope.md
 msgid "Fields of a database: an IBAN, a document number, a column of personal data."
-msgstr ""
+msgstr "数据库的字段：IBAN、证件号码、含有个人数据的列。"
 
 #: docs/envelope.md
 msgid "A few bytes that the KMS can encrypt itself, if a call per value is acceptable: *Encrypt* with the KMS key is simpler ([the operation](1))."
-msgstr ""
+msgstr "KMS 自己就能加密的几个字节，如果每个值一次调用可以接受：用 KMS 密钥执行 *Encrypt* 更简单（[该操作](1)）。"
 
 #: docs/envelope.md
 msgid "Files, backups, exports, of any size: the KMS sees 32 bytes per file."
-msgstr ""
+msgstr "任何大小的文件、备份、导出数据：每个文件 KMS 只看到 32 字节。"
 
 #: docs/envelope.md
 msgid "Data that must be searched or sorted while encrypted: it is opaque. Only an exact value can be found, with [a second column](1)."
-msgstr ""
+msgstr "加密后仍须搜索或排序的数据：密封数据是不透明的。只能通过[第二列](1)查找完全相同的值。"
 
 #: docs/envelope.md
 msgid "Many messages at a rate the KMS would not take one by one (with [reuse](1))."
-msgstr ""
+msgstr "消息很多、频率很高，KMS 无法逐条处理（使用[重复使用数据密钥](1)）。"
 
 #: docs/envelope.md
 msgid "Keys of a protocol (TLS, signatures): those are the KMS's keys, not data."
-msgstr ""
+msgstr "协议的密钥（TLS、签名）：它们是 KMS 的密钥，不是数据。"
 
 #: docs/envelope.md
 msgid "Rotating the KMS key without touching the data ([rewrap](1))."
-msgstr ""
+msgstr "轮换 KMS 密钥而不改动数据（[重新包装](1)）。"
 
 #: docs/envelope.md
 msgid "Data another program must open without KMIPKit: the format is KMIPKit's own, documented, but no other tool reads it today."
-msgstr ""
+msgstr "必须由不使用 KMIPKit 的其他程序解封的数据：该格式是 KMIPKit 自己的，有文档说明，但目前没有其他工具能读取它。"
 
 #: docs/envelope.md
 msgid "The KMS key is an AES key, *Active*, whose *Cryptographic Usage Mask* has *Encrypt* and *Decrypt*, on a server that does AES-GCM with additional data ([which servers](1))."
-msgstr ""
+msgstr "KMS 密钥是一个 AES 密钥，状态为 *Active*，其 *Cryptographic Usage Mask* 有 *Encrypt* 和 *Decrypt*，所在的服务器支持带附加认证数据的 AES-GCM（[哪些服务器](1)）。"
 
 #: docs/envelope.md
 msgid "The simplest example"
-msgstr ""
+msgstr "最简单的示例"
 
 #: docs/envelope.md
 msgid "Seal a field and open it, in each language. The client is a connected client (or one taken from a pool), and `key` the *Unique Identifier* of the KMS key."
-msgstr ""
+msgstr "用每种语言密封一个字段并将其解封。客户端是已连接的客户端（或从连接池取得的客户端），`key` 是 KMS 密钥的 *Unique Identifier*。"
 
 #: docs/envelope.md
 msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the envelope the identifier as the server gave it. The sealed data keeps only its text, so the program that opens it says the kind: with the key of the envelope, or with each older key that it accepts. An envelope that accepts any key takes the kind of its own."
-msgstr ""
+msgstr "KMIP 3.0 服务器可能用 *Reference* 来指定密钥，并且不接受其他形式：请按服务器给出的样子把标识符交给信封。密封数据只保存其文本，因此由执行解封的程序说明它的种类：通过信封的密钥，或通过它接受的每个旧密钥。接受任何密钥的信封，使用其自身密钥的种类。"
 
 #: docs/envelope.md
 msgid "Rust ([`envelope.rs`](1)):"
