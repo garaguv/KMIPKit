@@ -6295,7 +6295,7 @@ msgstr "Les octets suivants de ce qui vient avant la négociation TLS, autant qu
 
 #: docs/c/server-requests.md
 msgid "The number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake. From 1.6.0 on."
-msgstr "Le numéro de son socket (un descripteur de fichier ou, sous Windows, un `SOCKET`), pour le `setsockopt` de ce pour quoi le listener n'a pas de paramètre. Le socket reste à la bibliothèque : il ne se ferme pas, ne se lit pas et ne s'écrit pas, et ne s'utilise pas après la négociation TLS. À partir de la 1.6.0."
+msgstr "Le numéro de son socket (un descripteur de fichier ou, sous Windows, un `SOCKET`), pour le `setsockopt` de ce pour quoi le listener n'a pas de paramètre. Le socket reste à la bibliothèque : on ne le ferme pas, on n'y lit ni n'y écrit, et on ne l'utilise pas après la négociation TLS. À partir de la 1.6.0."
 
 #: docs/c/server-requests.md
 msgid "The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread."

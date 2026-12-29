@@ -2427,7 +2427,7 @@ msgstr "`pool.close()` ferme le pool, pour tous ses clones, et les clients qu'il
 
 #: docs/rust/concurrency.md
 msgid "`pool.close()` does not wait for the calls under way. `pool.close_and_wait()`, from 1.6.0 on, does, and not for the clients to be dropped. In `aio` it is awaited, and the requests of `send` that wait for a connection are sent too."
-msgstr ""
+msgstr "`pool.close()` n'attend pas les appels en cours. `pool.close_and_wait()`, à partir de la 1.6.0, les attend, mais n'attend pas que les clients soient libérés. Dans `aio`, c'est un future à attendre, et les requêtes de `send` qui attendent une connexion sont envoyées aussi."
 
 #: docs/rust/concurrency.md
 msgid "What holds for every pool, in every language (the first connection agrees the version, a broken connection is opened again, a client is held for one unit of work) is in [connections.md](1)."
