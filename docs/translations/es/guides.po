@@ -8834,10 +8834,8 @@ msgid "Rewrapping in place (the target is the source) follows a link once: the f
 msgstr "Volver a envolver en el sitio (el destino es el origen) sigue un enlace una vez: se lee el fichero al que lleva, y se sustituye en la carpeta en la que está, lleve a donde lleve la ruta para entonces. En Unix se vuelve a mirar el nombre justo antes de renombrar: si otro fichero ha ocupado su lugar, ese fichero **se deja como está** y la llamada falla. Desde la 1.6.0, cualquier otro destino que sea un enlace es un error: da el fichero al que lleva."
 
 #: docs/envelope.md
-#, fuzzy
-#| msgid "**There is no lock: programs that write the same file have to take turns.** Of two that rewrap it at once, the one that ends later usually fails, and the file is whole and moved. No system looks and renames in one step, so if both do it in the same instant the later one replaces the other: two rewraps have the same data, for the key of the later, but what another program had just put there is lost."
 msgid "**There is no lock: programs that write the same file have to take turns.** Of two that rewrap it at once, the one that ends later usually fails, and the file is whole and under its new key. No system looks and renames in one step, so if both do it in the same instant the later one replaces the other: two rewraps have the same data, for the key of the later, but what another program had just put there is lost."
-msgstr "**No hay ningún bloqueo: los programas que escriben el mismo fichero tienen que turnarse.** De dos que lo vuelven a envolver a la vez, el que termina después suele fallar, y el fichero está entero y trasladado. Ningún sistema mira y renombra en un solo paso, así que, si los dos lo hacen en el mismo instante, el último sustituye al otro: dos que lo vuelven a envolver tienen los mismos datos, para la clave del último, pero lo que otro programa acabara de poner ahí se pierde."
+msgstr "**No hay ningún bloqueo: los programas que escriben el mismo fichero tienen que turnarse.** De dos que lo vuelven a envolver a la vez, el que termina después suele fallar, y el fichero está entero y con su clave nueva. Ningún sistema mira y renombra en un solo paso, así que, si los dos lo hacen en el mismo instante, el último sustituye al otro: dos que lo vuelven a envolver tienen los mismos datos, para la clave del último, pero lo que otro programa acabara de poner ahí se pierde."
 
 #: docs/envelope.md
 msgid "What is opened or rewrapped, and what `info_file` reads, is a regular file: from 1.6.0 on a pipe or a device is an error, and is not waited for. Use the streams for one. `seal_file` takes a pipe as its source."
@@ -19496,10 +19494,8 @@ msgid "1.6.0 brings [most of what the library does](1) to the command line `kmip
 msgstr "La 1.6.0 trae [la mayor parte de lo que hace la biblioteca](1) a la línea de comandos `kmipkit`, sesiones TLS que se vuelven a usar, más control de un listener, las claves de cintas, y un solo formato para el fichero de un fabricante. También pone límites a lo que un programa acepta de un servidor, de un fichero o del entorno, y rechaza lo que no puede dar por bueno o comprobar: **la mayoría de los programas no cambian nada** por ella."
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "This page has what a program may meet, and what to do then. Each row is in the changelog of its package, under *Changed*, first word *Breaking*, but for those of [the last table](1)."
 msgid "This page has what a program may meet, and what to do then. Each row is in the changelog of its package, under *Changed*, first word *Breaking*, except where the row says otherwise and in [the last table](1)."
-msgstr "Esta página tiene lo que se puede encontrar un programa, y qué hacer entonces. Cada fila está en el changelog de su paquete, en *Changed*, con *Breaking* como primera palabra, menos las de [la última tabla](1)."
+msgstr "Esta página tiene lo que se puede encontrar un programa, y qué hacer entonces. Cada fila está en el changelog de su paquete, en *Changed*, con *Breaking* como primera palabra, salvo donde la fila dice otra cosa y en [la última tabla](1)."
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Only a MAJOR version breaks a program, though [a MINOR may be stricter where that makes a program safer](1): these changes are that."
@@ -19614,10 +19610,8 @@ msgid "A request that the program's own hook refuses, or the library, when the c
 msgstr "Una petición que rechaza el propio hook del programa, o la biblioteca, cuando la llamada había enviado otras antes: `retire`, `rewrap`, `transfer`, envolver una clave para una nube, y las tareas de criptoagilidad"
 
 #: docs/upgrading-to-1.6.0.md
-#, fuzzy
-#| msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`; in a task of crypto-agility, a request that is refused before it is sent has it only in Rust. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed*"
 msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself refuses ends in `(the call had sent others before)`. In a task of crypto-agility, the languages other than Rust add those words only to what the task itself refuses, and not to the error of a request that the hook or the client refuses. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed*"
-msgstr "`nothing_was_sent` es falso, donde era verdadero, y el texto de lo que dice la propia biblioteca termina en `(the call had sent others before)`; en una tarea de criptoagilidad, una petición que se rechaza antes de enviarla solo lo lleva en Rust. En Rust el error es un `Error::LaterRequest`, con el otro dentro. El tipo es el de antes. Es *Breaking* en los changelogs de Rust; en los de los demás lenguajes está en *Fixed*"
+msgstr "`nothing_was_sent` es falso, donde era verdadero, y el texto de lo que rechaza la propia biblioteca termina en `(the call had sent others before)`. En una tarea de criptoagilidad, los lenguajes que no son Rust añaden esas palabras solo a lo que rechaza la propia tarea, y no al error de una petición que rechaza el hook o el cliente. En Rust el error es un `Error::LaterRequest`, con el otro dentro. El tipo es el de antes. Es *Breaking* en los changelogs de Rust; en los de los demás lenguajes está en *Fixed*"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Before the call is made again, look at what the first one did. In Rust, a `match` on the variant looks at `error.cause()`, or decides by `error.kind()`"
