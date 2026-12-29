@@ -1935,7 +1935,7 @@ msgstr ""
 
 #: docs/csharp/errors.md
 msgid "`Origin.Server` or `Origin.Library`."
-msgstr ""
+msgstr "`Origin.Server` или `Origin.Library`."
 
 #: docs/csharp/errors.md
 msgid "Human-readable summary starting with `KMIP server: ` or `KMIPKit: `."
