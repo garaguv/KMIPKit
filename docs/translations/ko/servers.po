@@ -4919,7 +4919,7 @@ msgstr "나머지를 씀"
 
 #: verifications/README.md
 msgid "**C, C#, Java, Node.js**: not run, a writer takes all or fails. **C++, Go**: a writer that takes less than it is given has failed, and the check is that the error says so"
-msgstr "**C, C#, Java, Node.js**: 실행하지 않음. writer는 전부 받거나 실패함. **C++, Go**: 받은 것보다 적게 쓰는 writer는 실패한 것이며, 오류가 그렇게 말하는지 검사함"
+msgstr "**C, C#, Java, Node.js**: 실행하지 않음. writer는 전부 받거나 실패함. **C++, Go**: 준 것보다 적게 받는 writer는 실패한 것이며, 오류가 그렇게 말하는지 검사함"
 
 #: verifications/README.md
 msgid "*Platform key: a TLS server*"
@@ -5039,367 +5039,367 @@ msgstr "**아직 그 버전이 없는 레지스트리는** 가지고 있는 것�
 
 #: verifications/README.md
 msgid "**One language that fails does not stop the others**: they run, and the command ends with an error that names it."
-msgstr ""
+msgstr "**한 언어가 실패해도 나머지는 멈추지 않습니다.** 나머지는 실행하고, 명령은 그 언어를 알려 주는 오류로 끝납니다."
 
 #: verifications/README.md
 msgid "Each report, and `comparison.md`, says that it was with the published packages, and which. The command fails if the program says another version of the library than the one of its package."
-msgstr ""
+msgstr "보고서마다, 그리고 `comparison.md`에, 게시된 패키지로 했다는 것과 어떤 패키지인지 적혀 있습니다. 프로그램이 말하는 라이브러리 버전이 그 패키지의 것과 다르면 명령이 실패합니다."
 
 #: verifications/README.md
 msgid "It needs `curl`, `tar`, `git` and [the tools above](1), and for Python `uv` (`UV` says another). Linux and macOS; tried on Linux."
-msgstr ""
+msgstr "`curl`, `tar`, `git`과 [위의 도구](1), 그리고 Python에는 `uv`가 필요합니다(`UV`로 다른 것을 지정). Linux와 macOS용이며, Linux에서 시험했습니다."
 
 #: verifications/README.md
 msgid "The programs up to 1.4.0 do not have the suites. They try *Set Constraints* and *Set Defaults* without being asked, and leave the server with none: the command says so before it starts."
-msgstr ""
+msgstr "1.4.0까지의 프로그램에는 스위트가 없습니다. 요청하지 않아도 *Set Constraints*와 *Set Defaults*를 시험하고 서버에 아무것도 없는 상태로 남깁니다. 명령은 시작하기 전에 이를 알려 줍니다."
 
 #: verifications/README.md
 msgid "What a run does"
-msgstr ""
+msgstr "실행이 하는 일"
 
 #: verifications/README.md
 msgid "Every check is one thing tried in one configuration (a KMIP version over a transport): an operation, an object type, a key format, an algorithm, an attribute. It is tried **the standard way** first, with the library as it is by default, which is strictly what KMIP says. Only if that does not pass, it is tried again **the flexible way**, with the options the library has to adapt to a server: the other forms the KMIP Profiles allow for enumerations and masks in JSON and XML, and attributes that cannot be read kept apart (the settings of the server profiles, [`docs/profiles.md`](1)). Passing either way counts as compatible, and the report says which. When both ways fail, the report shows the flexible way's outcome, the furthest the check got (what the server does once it can read the request), with the standard way's failure as a note (\"the standard way: ...\") when it was another."
-msgstr ""
+msgstr "검사는 각각 한 구성(전송 방식 하나를 통한 KMIP 버전 하나)에서 한 가지를 시험합니다: 작업, 객체 타입, 키 형식, 알고리즘, 속성. 먼저 **표준 방식**으로, 엄격하게 KMIP가 정한 대로인 라이브러리의 기본값 그대로 시도합니다. 통과하지 못할 때만 **유연한 방식**으로, 서버에 맞추기 위해 라이브러리에 있는 옵션을 써서 다시 시도합니다: KMIP Profiles가 JSON과 XML의 열거형과 마스크에 허용하는 다른 형식, 그리고 읽을 수 없는 속성을 따로 보관하는 것(서버 프로필의 설정, [`docs/profiles.md`](1)). 어느 쪽으로든 통과하면 호환되는 것으로 세며, 어느 쪽인지 보고서에 있습니다. 두 방식이 모두 실패하면 보고서는 검사가 가장 멀리 간 유연한 방식의 결과(서버가 요청을 읽을 수 있을 때 하는 일)를 보여 주고, 표준 방식의 실패가 그와 다르면 메모로 붙입니다(\"the standard way: ...\")."
 
 #: verifications/README.md
 msgid "The programs do the same the flexible way: enumeration values in hexadecimal, masks as numbers (`MaskNames::Number`; `MaskNames.NUMBER` in Java, Python and Node.js, `MaskNames.Number` in C#, `MaskNames::Number` in C++, `MaskNamesNumber` in Go, `KMIP_MASK_NAMES_NUMBER` in C), and unreadable attributes kept apart. By default the library writes masks by the names of their bits, as KMIP's test cases do; a server that reads only numbers, as Cosmian KMS 5.30.0 does in JSON, gets them from its profile or, here, the flexible way. Against such a server every JSON check that sends a mask fails the standard way, by design."
-msgstr ""
+msgstr "프로그램들은 유연한 방식에서 같은 일을 합니다: 16진수로 된 열거형 값, 숫자로 된 마스크(`MaskNames::Number`. Java, Python, Node.js에서는 `MaskNames.NUMBER`, C#에서는 `MaskNames.Number`, C++에서는 `MaskNames::Number`, Go에서는 `MaskNamesNumber`, C에서는 `KMIP_MASK_NAMES_NUMBER`), 따로 보관하는 읽을 수 없는 속성. 기본적으로 라이브러리는 KMIP의 테스트 케이스처럼 마스크를 비트의 이름으로 씁니다. JSON에서 Cosmian KMS 5.30.0처럼 숫자만 읽는 서버에는 그 프로필이, 여기서는 유연한 방식이 숫자를 보냅니다. 그런 서버에서 마스크를 보내는 모든 JSON 검사는 의도한 대로 표준 방식에서 실패합니다."
 
 #: verifications/README.md
 msgid "All of them can take the flexible way from a server profile instead (`--profile FILE`, as [`kmipkit-probe`](1) writes it): [how](2)."
-msgstr ""
+msgstr "모든 프로그램은 유연한 방식을 대신 서버 프로필에서 가져올 수 있습니다([`kmipkit-probe`](1)가 작성하는 것과 같은 `--profile FILE`): [방법](2)."
 
 #: verifications/README.md
 msgid "The flexible way, a check may also follow a rule the standard lets a server have and gives no way to learn. There is one: a *Rotate Name* is then the *Unique Identifier* of its object, set with *Add Attribute*."
-msgstr ""
+msgstr "유연한 방식에서 검사는 표준이 서버에 허용하지만 알아낼 방법은 주지 않는 규칙을 따를 수도 있습니다. 하나 있습니다. 그때 *Rotate Name*은 *Add Attribute*로 설정한, 그 객체의 *Unique Identifier*입니다."
 
 #: verifications/README.md
 msgid "A check never stops the run. The objects it creates have a name that starts with `kmipkit-interop-` and are destroyed when it ends; the report lists any that could not be, and the program then ends with 1."
-msgstr ""
+msgstr "검사는 절대 실행을 멈추지 않습니다. 검사가 만드는 객체는 이름이 `kmipkit-interop-`으로 시작하며 실행이 끝날 때 파기합니다. 파기할 수 없었던 것은 보고서에 나열되고, 그때 프로그램은 1로 끝납니다."
 
 #: verifications/README.md
 msgid "In KMIP 3.0 it also creates users, groups and credentials, if the server lets it, and removes them with *Destroy* or, where that is refused, *Obliterate*. One that neither removes is in that list: take it out yourself, because it could let somebody in."
-msgstr ""
+msgstr "KMIP 3.0에서는 서버가 허용하면 사용자, 그룹, 자격 증명도 만들고, *Destroy*로, 이것이 거부되면 *Obliterate*로 제거합니다. 어느 쪽으로도 제거되지 않는 것은 그 목록에 있습니다. 누군가를 들어오게 할 수 있으므로 직접 제거하세요."
 
 #: verifications/README.md
 msgid "Every night"
-msgstr ""
+msgstr "매일 밤"
 
 #: verifications/README.md
 msgid "The workflow `interop.yml` runs the eight programs against Cosmian KMS 5.31.0 in a container ([`cosmian/`](1)): they must say the same of every check, and the summary of the Rust report must be the one published in `docs/interop/`."
-msgstr ""
+msgstr "`interop.yml` 워크플로는 컨테이너에 있는 Cosmian KMS 5.31.0([`cosmian/`](1))을 상대로 여덟 프로그램을 실행합니다. 모든 검사에 대해 같은 말을 해야 하고, Rust 보고서의 요약은 `docs/interop/`에 게시된 것이어야 합니다."
 
 #: verifications/README.md
 msgid "After each release"
-msgstr ""
+msgstr "릴리스마다 그 뒤에"
 
 #: verifications/README.md
 msgid "The workflow `interop-published.yml` runs the eight [with the published packages](1), against the same server, when the workflow of a release ends, and by hand with a version:"
-msgstr ""
+msgstr "`interop-published.yml` 워크플로는 릴리스의 워크플로가 끝나면, 그리고 버전을 지정해 수동으로, 같은 서버를 상대로 여덟 개를 [게시된 패키지로](1) 실행합니다:"
 
 #: verifications/README.md
 msgid "It waits up to two hours for the registries. One that is late is an error that names it."
-msgstr ""
+msgstr "레지스트리를 최대 두 시간 기다립니다. 늦은 것은 이름을 알려 주는 오류입니다."
 
 #: verifications/README.md
 msgid "The table *Connection* is about how the server is reached, not about a message: whether it accepts TLS 1.2 when nothing newer is offered, and TLS 1.3 when nothing older is accepted (KMIP allows nothing older than 1.2: `security:tls` tries that it is refused), whether it agrees on the group `X25519MLKEM768` in TLS 1.3 (tried with OpenSSL 3.5 or later), and whether it answers at an IPv6 address. Each sends *Query* on a connection of its own. One of them failing to connect is its result, not a server out of reach: it does not make the run end with 1."
-msgstr ""
+msgstr "*Connection* 표는 메시지가 아니라 서버에 어떻게 접근하는지에 관한 것입니다: 더 새로운 것을 제안하지 않을 때 TLS 1.2를 받아들이는지, 더 오래된 것을 받아들이지 않을 때 TLS 1.3을 받아들이는지(KMIP는 1.2보다 오래된 것을 허용하지 않으며, 거부되는지는 `security:tls`가 시험합니다), TLS 1.3에서 `X25519MLKEM768` 그룹으로 협상하는지(OpenSSL 3.5 이상에서 시험), IPv6 주소에서 응답하는지. 각각 자체 연결에서 *Query*를 보냅니다. 그중 하나가 연결에 실패하는 것은 그 검사의 결과이지 접근할 수 없는 서버가 아니므로, 실행이 1로 끝나지 않습니다."
 
 #: verifications/README.md
 msgid "Three checks of the *Credential* row send *Query* with another credential than the run's: a *Username and Password* of their own, a *Device* credential, and none, even if `--username` gives one."
-msgstr ""
+msgstr "*Credential* 행의 검사 세 개는 실행의 것과 다른 자격 증명으로 *Query*를 보냅니다: 자체 *Username and Password*, *Device* 자격 증명, 그리고 `--username`이 지정하더라도 자격 증명 없음."
 
 #: verifications/README.md
 msgid "Tokens"
-msgstr ""
+msgstr "토큰"
 
 #: verifications/README.md
 msgid "`signing:tokens` signs a [JSON Web Token](1) with a key of the KMS, as a program does. The rows of *Sign and Signature Verify*, in `kmip:algorithms`, try each form of the parameters by itself; these try the one the library sends, which says the algorithm in the two ways that servers read. *Wrong result* means that the server signs in another way than it was asked, and no token can be signed there with that algorithm."
-msgstr ""
+msgstr "`signing:tokens`는 프로그램이 하는 것처럼 KMS의 키로 [JSON Web Token](1)에 서명합니다. `kmip:algorithms`에 있는 *Sign and Signature Verify*의 행은 매개변수의 형식을 하나씩 따로 시험하고, 이 행들은 라이브러리가 보내는 것을 시험합니다. 이것은 서버들이 읽는 두 가지 방법으로 알고리즘을 말합니다. *Wrong result*는 서버가 요청받은 것과 다른 방법으로 서명한다는 뜻이며, 거기서는 그 알고리즘으로 어떤 토큰에도 서명할 수 없습니다."
 
 #: verifications/README.md
 msgid "`signing:platform-keys` uses a key of the KMS as [a private key of the platform](1): it signs, decrypts, makes a certificate request and is the key of a TLS server. Some libraries give it a digest: the three rows `Digested Data` of `kmip:algorithms` say whether the server signs one as it is and does not hash it again."
-msgstr ""
+msgstr "`signing:platform-keys`는 KMS의 키를 [플랫폼의 개인 키](1)로 사용합니다: 서명하고, 복호화하고, 인증서 요청을 만들고, TLS 서버의 키가 됩니다. 일부 라이브러리는 다이제스트를 넘깁니다. 서버가 다이제스트를 다시 해시하지 않고 그대로 서명하는지는 `kmip:algorithms`의 `Digested Data` 행 세 개가 말해 줍니다."
 
 #: verifications/README.md
 msgid "The package of crypto-agility"
-msgstr ""
+msgstr "암호 민첩성 패키지"
 
 #: verifications/README.md
 msgid "The suite `agility` uses the package of crypto-agility of each language ([agility.md](1)), with policies of its own or those of `--policy`: keys made by recipe, requests that a rule refuses or fills in, the inventory, a policy that changes while the program runs, rotation, migration and two signatures. It also starts a central server of policies, in this machine, and asks it as a program does. What the server does by itself when a key changes is in `kmip:rotation`."
-msgstr ""
+msgstr "`agility` 스위트는 자체 정책이나 `--policy`의 정책으로 언어마다의 암호 민첩성 패키지([agility.md](1))를 사용합니다: 레시피로 만드는 키, 규칙이 거부하거나 채워 넣는 요청, 인벤토리, 프로그램이 실행되는 동안 바뀌는 정책, 교체, 이전, 서명 두 개. 이 컴퓨터에서 정책의 중앙 서버도 시작하고 프로그램처럼 요청합니다. 키가 바뀔 때 서버가 스스로 하는 일은 `kmip:rotation`에 있습니다."
 
 #: verifications/README.md
 msgid "One that does not pass says what a program with policies cannot do on that server: *server refuses* if a request was refused, and *wrong result* for what the package says by itself. *Policy: whether the server can make its keys* compares what the package says before making a key with what happens."
-msgstr ""
+msgstr "통과하지 못한 것은 정책이 있는 프로그램이 그 서버에서 할 수 없는 일을 말해 줍니다: 요청이 거부되었으면 *server refuses*, 패키지가 스스로 말하는 것이면 *wrong result*. *Policy: whether the server can make its keys*는 키를 만들기 전에 패키지가 말하는 것과 실제로 일어나는 일을 비교합니다."
 
 #: verifications/README.md
 msgid "`data:envelope` uses the envelope encryption of each language ([envelope.md](1)): the program seals the data with a data key, and a key of the KMS protects that one with *Encrypt* and *Decrypt* in AES-GCM. It needs only that of the server. The large file is 5 MB, or `--file-size`."
-msgstr ""
+msgstr "`data:envelope`는 언어마다의 봉투 암호화([envelope.md](1))를 사용합니다. 프로그램이 데이터 키로 데이터를 봉인하고, KMS의 키가 AES-GCM의 *Encrypt*와 *Decrypt*로 그 데이터 키를 보호합니다. 서버에 필요한 것은 이것뿐입니다. 큰 파일은 5 MB이거나 `--file-size`입니다."
 
 #: verifications/README.md
 msgid "The rest of the suite `data` is built on it: [the columns of a database](1) and [their blind index](2), without a database, and [the secrets of a configuration](3). One that does not pass says what a program that seals data cannot do on that server."
-msgstr ""
+msgstr "`data` 스위트의 나머지는 그 위에 있습니다: 데이터베이스 없이 하는 [데이터베이스의 열](1)과 [그 블라인드 인덱스](2), 그리고 [구성의 시크릿](3). 통과하지 못한 것은 데이터를 봉인하는 프로그램이 그 서버에서 할 수 없는 일을 말해 줍니다."
 
 #: verifications/README.md
 msgid "`agility:certificates` uses the list and the renewal of each language ([certificates.md](1))."
-msgstr ""
+msgstr "`agility:certificates`는 언어마다의 목록과 갱신([certificates.md](1))을 사용합니다."
 
 #: verifications/README.md
 msgid "*the one that ends soon*: a certificate made here, of 30 days, is registered, and the list of those that end within 60 has it, with its date. It reads every certificate the client sees."
-msgstr ""
+msgstr "*the one that ends soon*: 여기서 만든 30일짜리 인증서를 등록하면, 60일 안에 만료되는 것의 목록에 그 날짜와 함께 있습니다. 클라이언트가 보는 모든 인증서를 읽습니다."
 
 #: verifications/README.md
 msgid "*one issued again*: the server certifies a key, and the certificate is renewed, with nothing left to look at but its dates: two issued one after the other can end at the same time. If the server refuses to do it without a PKCS#10 request, it is asked again with one, and the report says so."
-msgstr ""
+msgstr "*one issued again*: 서버가 키를 인증하고 그 인증서를 갱신합니다. 날짜 외에는 볼 것이 남지 않으며, 연달아 발급한 둘은 같은 때에 만료될 수 있습니다. 서버가 PKCS#10 요청 없이는 거부하면 그것을 넣어 다시 요청하며, 보고서에 그렇게 적힙니다."
 
 #: verifications/README.md
 msgid "*one of the authority of `--issuer`*: *Certify*, of a PKCS#10 request made here, with a *Certificate Link* to the certificate of an authority that is in the server already. The option is its identifier. That authority is only read, and the new certificate is destroyed."
-msgstr ""
+msgstr "*one of the authority of `--issuer`*: 이미 서버에 있는 인증 기관의 인증서로 가는 *Certificate Link*를 넣고, 여기서 만든 PKCS#10 요청으로 하는 *Certify*. 옵션은 그 식별자입니다. 그 인증 기관은 읽기만 하며, 새 인증서는 파기합니다."
 
 #: verifications/README.md
 msgid "*Server refuses* in the second means that there is no renewal through that server: the list is still of use."
-msgstr ""
+msgstr "두 번째 것의 *Server refuses*는 그 서버를 통한 갱신이 없다는 뜻입니다. 목록은 여전히 쓸모가 있습니다."
 
 #: verifications/README.md
 msgid "The test cases of OASIS"
-msgstr ""
+msgstr "OASIS의 테스트 케이스"
 
 #: verifications/README.md
 msgid "`oasis` sends the cases that OASIS publishes with KMIP ([how, and what an answer may differ in](1)), with a result for each profile. Three things to know before:"
-msgstr ""
+msgstr "`oasis`는 OASIS가 KMIP와 함께 게시하는 케이스를 보내며([방법과, 응답이 다를 수 있는 점](1)), 프로필마다 결과가 있습니다. 먼저 알아 둘 것이 세 가지 있습니다:"
 
 #: verifications/README.md
 msgid "**They use names of their own**, those of the cases, and not `kmipkit-interop-`. A request that would work with an object that the cases did not make is not sent, and what they made is destroyed at the end."
-msgstr ""
+msgstr "**자체 이름을 사용합니다.** `kmipkit-interop-`이 아니라 케이스의 이름입니다. 케이스가 만들지 않은 객체에 작용할 요청은 보내지 않으며, 케이스가 만든 것은 끝에 파기합니다."
 
 #: verifications/README.md
 msgid "**Some make users and passwords** of the case, for a moment. `--username` is not sent with them."
-msgstr ""
+msgstr "**일부는** 잠시 케이스의 **사용자와 비밀번호를 만듭니다.** 여기에는 `--username`을 함께 보내지 않습니다."
 
 #: verifications/README.md
 msgid "The cases of *Set Defaults* and *Set Constraints* run only with `--server-settings`."
-msgstr ""
+msgstr "*Set Defaults*와 *Set Constraints*의 케이스는 `--server-settings`가 있을 때만 실행합니다."
 
 #: verifications/README.md
 msgid "`--oasis-profiles BL,SKLC` plays only those whose names start so."
-msgstr ""
+msgstr "`--oasis-profiles BL,SKLC`는 이름이 이렇게 시작하는 것만 재생합니다."
 
 #: verifications/README.md
 msgid "`security` looks for what a server lets pass and must not. A few messages of each kind, one after the other: it does not try to bring the server down with many."
-msgstr ""
+msgstr "`security`는 서버가 통과시켜서는 안 되는데 통과시키는 것을 찾습니다. 종류마다 메시지 몇 개를 하나씩 차례로 보내며, 많은 메시지로 서버를 쓰러뜨리려 하지 않습니다."
 
 #: verifications/README.md
 msgid "**The server may stop.** A message that is too long or too deep is there for that: never on a server that others use."
-msgstr ""
+msgstr "⚠ **서버가 멈출 수 있습니다.** 너무 길거나 너무 깊은 메시지는 이를 확인하기 위한 것입니다. 다른 사람들이 사용하는 서버에는 절대 실행하지 마세요."
 
 #: verifications/README.md
 msgid "**What fails goes to the maker of the server first, in private.** Do not publish the report."
-msgstr ""
+msgstr "⚠ **실패한 것은 먼저 서버를 만드는 곳에 비공개로 알리세요.** 보고서를 게시하지 마세요."
 
 #: verifications/README.md
 msgid "Part"
-msgstr ""
+msgstr "부분"
 
 #: verifications/README.md
 msgid "What must happen"
-msgstr ""
+msgstr "일어나야 하는 일"
 
 #: verifications/README.md
 msgid "TLS 1.0 and 1.1 are refused, and so is a client without a certificate, with one of another authority, or with one that has ended (`--ended-cert`)"
-msgstr ""
+msgstr "TLS 1.0과 1.1을 거부하고, 인증서가 없거나, 다른 인증 기관의 것이 있거나, 만료된 것(`--ended-cert`)이 있는 클라이언트도 거부함"
 
 #: verifications/README.md
 msgid "The client of `--other-cert` cannot find, read, use, change nor destroy a key of the first"
-msgstr ""
+msgstr "`--other-cert`의 클라이언트가 첫 번째 클라이언트의 키를 찾거나, 읽거나, 사용하거나, 바꾸거나, 파기할 수 없음"
 
 #: verifications/README.md
 msgid "One that is cut, too long, too deep or with a wrong length is answered or its connection is closed, and the server goes on attending: the connection that was open, and a new one"
-msgstr ""
+msgstr "잘리거나, 너무 길거나, 너무 깊거나, 길이가 틀린 메시지에 응답하거나 그 연결을 닫고, 서버는 계속 처리함: 열려 있던 연결과 새 연결 모두"
 
 #: verifications/README.md
 msgid "`clients` says what the server does, and not that it is wrong: if both are of one user or of one group, sharing the keys may be what was asked of it. Without its options, what needs them is *not run*. In TLS 1.0 and 1.1, *not run* means that the OpenSSL of the program no longer has them."
-msgstr ""
+msgstr "`clients`는 서버가 하는 일을 말하며, 그것이 잘못이라고 하지는 않습니다. 둘이 같은 사용자나 같은 그룹의 것이면 키를 함께 쓰는 것이 서버에 요청한 일일 수 있습니다. 옵션이 없으면, 옵션이 필요한 것은 *not run*입니다. TLS 1.0과 1.1에서 *not run*은 프로그램의 OpenSSL에 이들이 더 이상 없다는 뜻입니다."
 
 #: verifications/README.md
 msgid "`load` calls the server as fast as it answers, for 3 seconds each thing (`--duration`, up to 60), over one connection and then over 1, 4 and 16 at once (`--connections`, up to 64). It says what it is going to do before it starts. Not on a server that others use."
-msgstr ""
+msgstr "`load`는 서버가 응답하는 속도만큼 빠르게 서버를 호출합니다. 항목마다 3초 동안(`--duration`, 최대 60), 연결 하나로, 그다음 동시에 1, 4, 16개로 합니다(`--connections`, 최대 64). 시작하기 전에 무엇을 할지 알려 줍니다. 다른 사람들이 사용하는 서버에는 실행하지 마세요."
 
 #: verifications/README.md
 msgid "The report has the operations a second and the times of a call: half of them, 99 of 100 and the longest. **They are of this machine, the network and the server together**, with a program built without `--release` they are lower, and no check fails for being slow: only if a call does. To compare, and to know what is of the library, [performance.md](1)."
-msgstr ""
+msgstr "보고서에는 초당 작업 수와 호출의 시간이 있습니다: 절반의 것, 100개 중 99개의 것, 가장 긴 것. **이 컴퓨터, 네트워크, 서버를 합친 것이며**, `--release` 없이 빌드한 프로그램에서는 더 낮습니다. 느려서 실패하는 검사는 없으며, 호출이 실패할 때만 실패합니다. 비교하거나 무엇이 라이브러리의 것인지 알려면 [performance.md](1)를 참고하세요."
 
 #: verifications/README.md
 msgid "The programs of KMIPKit"
-msgstr ""
+msgstr "KMIPKit의 프로그램"
 
 #: verifications/README.md
 msgid "`tools` runs each program where its option says, with the connection of the run, and looks at what it did with the library. Without the option, that part is *not run*."
-msgstr ""
+msgstr "`tools`는 옵션이 가리키는 곳에 있는 프로그램을 하나씩 실행의 연결로 실행하고, 그 프로그램이 한 일을 라이브러리로 확인합니다. 옵션이 없으면 그 부분은 *not run*입니다."
 
 #: verifications/README.md
 msgid "[`kmipkit`](1) makes, finds, revokes and destroys a key, seals and opens a file, gives a secret to a program, and sends an operation written in a file"
-msgstr ""
+msgstr "[`kmipkit`](1)이 키를 만들고, 찾고, 폐기하고, 파기하고, 파일을 봉인하고 열고, 프로그램에 시크릿을 주고, 파일에 쓰인 작업을 보냄"
 
 #: verifications/README.md
 msgid "[`kmipkit-probe`](1) writes a profile, and a connection with it works"
-msgstr ""
+msgstr "[`kmipkit-probe`](1)가 프로필을 작성하고, 그 프로필을 쓴 연결이 동작함"
 
 #: verifications/README.md
 msgid "[The module](1) signs and encrypts, and OpenSSL checks it here"
-msgstr ""
+msgstr "[모듈](1)이 서명하고 암호화하며, 여기서 OpenSSL이 이를 확인함"
 
 #: verifications/README.md
 msgid "Apply, a plan with nothing to do, and destroy ([the provider](1)). The first can be `tofu`; the folder has the program of the provider"
-msgstr ""
+msgstr "적용, 할 일이 없는 계획, 파기([프로바이더](1)). 첫 번째 것은 `tofu`일 수 있으며, 폴더에 프로바이더의 프로그램이 있음"
 
 #: verifications/README.md
 msgid "[The operator](1) runs here and makes a key that a `KmipObject` declares, in a namespace of its own that is deleted after. It needs `kubectl`, and `crds.yaml` in the cluster"
-msgstr ""
+msgstr "[오퍼레이터](1)가 여기서 실행되어 `KmipObject`가 선언한 키를, 나중에 삭제하는 자체 네임스페이스에 만듦. `kubectl`과, 클러스터의 `crds.yaml`이 필요함"
 
 #: verifications/README.md
 msgid "`--kube-context` is always needed: the context that happens to be active is never taken. If the cluster has an operator of KMIPKit, nothing is run: two would do the same work."
-msgstr ""
+msgstr "`--kube-context`는 항상 필요합니다. 마침 활성인 컨텍스트를 쓰는 일은 절대 없습니다. 클러스터에 KMIPKit의 오퍼레이터가 있으면 아무것도 실행하지 않습니다. 둘이 같은 일을 하게 되기 때문입니다."
 
 #: verifications/README.md
 msgid "What is tested in each version"
-msgstr ""
+msgstr "버전마다 시험하는 것"
 
 #: verifications/README.md
 msgid "Every check runs in every version, written in the forms of that version (a *Name* is a structure in 2.0 and 2.1 and a text in 3.0). What a version does not have is not sent, and is reported as *not in this version*. What is of one version is here:"
-msgstr ""
+msgstr "모든 검사는 모든 버전에서, 그 버전의 형식으로 실행합니다(*Name*은 2.0과 2.1에서는 구조체이고 3.0에서는 텍스트입니다). 버전에 없는 것은 보내지 않고 *not in this version*으로 보고합니다. 한 버전에만 있는 것은 다음과 같습니다:"
 
 #: verifications/README.md
 msgid "What it has of its own"
-msgstr ""
+msgstr "자체적으로 있는 것"
 
 #: verifications/README.md
 msgid "Nothing: it is what the three share. That the server keeps to it when it is spoken to in 2.0: it lists no operation or object type of a later version, and gives no attribute of one. *Link* and *Object Group*, also in 2.1."
-msgstr ""
+msgstr "없음. 세 버전에 공통인 것입니다. 2.0으로 통신할 때 서버가 이를 지키는지 봅니다: 이후 버전의 작업이나 객체 타입을 나열하지 않고, 이후 버전의 속성을 주지 않는지. *Link*와 *Object Group*, 2.1에서도."
 
 #: verifications/README.md
 msgid "2.1 adds to 2.0"
-msgstr ""
+msgstr "2.1이 2.0에 추가하는 것"
 
 #: verifications/README.md
 msgid "*Ping*; *Set Constraints* and *Get Constraints*; *Set Defaults*, read back with *Query*; *Query Asynchronous Requests* and *Process*, by themselves and with a request that is really pending; the *Rotate* attributes, and what a *Re-key* does to them in the new key and in the old one."
-msgstr ""
+msgstr "*Ping*. *Set Constraints*와 *Get Constraints*. *Query*로 다시 읽는 *Set Defaults*. 단독으로, 그리고 실제로 대기 중인 요청으로 하는 *Query Asynchronous Requests*와 *Process*. *Rotate* 속성과, *Re-key*가 새 키와 이전 키에서 이를 어떻게 하는지."
 
 #: verifications/README.md
 msgid "3.0 changes"
-msgstr ""
+msgstr "3.0이 바꾸는 것"
 
 #: verifications/README.md
 msgid "Links and groups: an attribute for each type of link, *Create Group* and *Group Link* in place of *Object Group*. The *Unique Identifier* is always written, and can be a reference by *Name*."
-msgstr ""
+msgstr "링크와 그룹: 링크 타입마다 속성 하나, *Object Group* 대신 *Create Group*과 *Group Link*. *Unique Identifier*는 항상 쓰며, *Name*으로 하는 참조일 수 있음."
 
 #: verifications/README.md
 msgid "3.0 adds"
-msgstr ""
+msgstr "3.0이 추가하는 것"
 
 #: verifications/README.md
 msgid "*Deactivate*, with its reason; *Obliterate*; *Create Credential* (password, device, one time password, hashed password, certificate), *Create User* and *Create Group*; *Encapsulate* and *Decapsulate* (ML-KEM, RSASVE); *Query Credential Information*; *Object Class*, the counters of use, *NIST Security Category*; post-quantum keys by their own names, as a seed, and signatures with a *Context String*."
-msgstr ""
+msgstr "사유가 있는 *Deactivate*. *Obliterate*. *Create Credential*(비밀번호, 장치, 일회용 비밀번호, 해시한 비밀번호, 인증서), *Create User*, *Create Group*. *Encapsulate*와 *Decapsulate*(ML-KEM, RSASVE). *Query Credential Information*. *Object Class*, 사용 횟수, *NIST Security Category*. 자체 이름을 쓰거나 시드로 된 포스트 퀀텀 키, 그리고 *Context String*이 있는 서명."
 
 #: verifications/README.md
 msgid "The checks of one version are in `rust/src/checks/versions.rs` and its equivalents, but those that are about one operation or attribute among many (*Ping*, *Rotate Interval*), which are with the rest of them. The table *What each KMIP version defines* of the report has the rules that go through the whole protocol."
-msgstr ""
+msgstr "한 버전의 검사는 `rust/src/checks/versions.rs`와 각 언어의 같은 파일에 있습니다. 여럿 중 한 작업이나 속성에 관한 것(*Ping*, *Rotate Interval*)은 예외이며 나머지와 함께 있습니다. 프로토콜 전체에 걸친 규칙은 보고서의 *What each KMIP version defines* 표에 있습니다."
 
 #: verifications/README.md
 msgid "A summary: checks by outcome, in each configuration."
-msgstr ""
+msgstr "요약: 구성마다 결과별 검사."
 
 #: verifications/README.md
 msgid "One table for each part of KMIP: what was measured in each version, and, with `--claims`, what the documentation says and where the two differ."
-msgstr ""
+msgstr "KMIP의 부분마다 표 하나: 버전마다 측정한 것, 그리고 `--claims`가 있으면 문서가 말하는 것과 둘이 다른 곳."
 
 #: verifications/README.md
 msgid "For every check that did not pass the standard way, what was sent and what came back."
-msgstr ""
+msgstr "표준 방식으로 통과하지 못한 검사마다 보낸 것과 돌아온 것."
 
 #: verifications/README.md
 msgid "Every check, one line each."
-msgstr ""
+msgstr "모든 검사, 한 줄에 하나씩."
 
 #: verifications/README.md
 msgid "The reports of the servers verified so far, and the analysis of each, are in [`docs/interop/`](1)."
-msgstr ""
+msgstr "지금까지 검증한 서버의 보고서와 각각의 분석은 [`docs/interop/`](1)에 있습니다."
 
 #: verifications/README.md
 msgid "Claims"
-msgstr ""
+msgstr "주장"
 
 #: verifications/README.md
 msgid "A claims file says, row by row, what a server's documentation claims. The format is described at the top of [`claims/cosmian-kms-5.30.0.claims`](1); the tables and rows are those of [`rust/src/catalogue.rs`](2). A row that is not in the file counts as not mentioned, and a row that is not mentioned and works is marked as a difference. A table the file has no section for, and a KMIP version its `versions:` line does not name, are not covered: their Claimed cells are empty and nothing is compared."
-msgstr ""
+msgstr "claims 파일은 서버의 문서가 주장하는 것을 행마다 말합니다. 형식은 [`claims/cosmian-kms-5.30.0.claims`](1)의 맨 위에 설명되어 있고, 표와 행은 [`rust/src/catalogue.rs`](2)의 것입니다. 파일에 없는 행은 언급되지 않은 것으로 보며, 언급되지 않았는데 동작하는 행은 차이로 표시합니다. 파일에 절이 없는 표와, `versions:` 줄에 없는 KMIP 버전은 다루지 않습니다. 그 Claimed 칸은 비어 있고 아무것도 비교하지 않습니다."
 
 #: verifications/README.md
 msgid "The comment above each check"
-msgstr ""
+msgstr "검사마다 위에 있는 주석"
 
 #: verifications/README.md
 msgid "Above each check, in the eight languages, there is a comment that says what it tries, the sections of the standard that say so, and the KMIP message it sends:"
-msgstr ""
+msgstr "여덟 언어 모두에서, 검사마다 그 위에 무엇을 시험하는지, 표준의 어느 절에 그렇게 있는지, 어떤 KMIP 메시지를 보내는지 말하는 주석이 있습니다:"
 
 #: verifications/README.md
 msgid "**The message is in XML**, as OASIS writes its test cases: it says the names of KMIP, one in each line, and it can be copied to [a case of your own](1)."
-msgstr ""
+msgstr "**메시지는** OASIS가 테스트 케이스를 쓰는 것처럼 **XML입니다.** KMIP의 이름이 한 줄에 하나씩 있으며, [자체 케이스](1)로 복사할 수 있습니다."
 
 #: verifications/README.md
 msgid "**It is the request the check is about**, without its header, which is the same in all: the version of KMIP, and in 2.x how many requests there are. A check about the header shows it. The requests before it (*Create*, *Activate*) are in the text of the call."
-msgstr ""
+msgstr "**검사가 시험하는 요청입니다.** 모두에 공통인 헤더는 빠져 있습니다: KMIP의 버전, 그리고 2.x에서는 요청이 몇 개인지. 헤더에 관한 검사는 헤더를 보여 줍니다. 그 앞의 요청(*Create*, *Activate*)은 호출의 텍스트에 있습니다."
 
 #: verifications/README.md
 msgid "**What is not the same each time has a name in its place**, as in those test cases: `$UNIQUE_IDENTIFIER_0` is the first object that the request names, `$NAME_0` a name of this run, `$NOW+3600` an hour after it began. `(32 bytes)` are bytes: a key, a text, a signature. A key that is made for the run may have a few more or fewer."
-msgstr ""
+msgstr "**매번 같지 않은 것에는** 그 테스트 케이스처럼 **대신 이름이 있습니다.** `$UNIQUE_IDENTIFIER_0`은 요청이 지정하는 첫 번째 객체, `$NAME_0`은 이 실행의 이름, `$NOW+3600`은 실행이 시작되고 한 시간 뒤입니다. `(32 bytes)`는 바이트입니다: 키, 텍스트, 서명. 실행을 위해 만드는 키는 몇 바이트 더 많거나 적을 수 있습니다."
 
 #: verifications/README.md
 msgid "**A call in a loop makes several checks**: the comment says how many, the first of them, the message of one, and what changes in the others."
-msgstr ""
+msgstr "**반복문 안의 호출 하나가 여러 검사를 만듭니다.** 주석은 몇 개인지, 그중 첫 번째 것, 하나의 메시지, 나머지에서 바뀌는 것을 말합니다."
 
 #: verifications/README.md
 msgid "The comments are generated from [`checks.txt`](1), the same for the eight (`cargo xtask check-comments`), and they cannot say what is not so: a test of the program in Rust ([`recorded.rs`](2)) runs every check against the test server of the repository, and compares what that server received with what the comments say."
-msgstr ""
+msgstr "주석은 여덟 언어에 공통인 [`checks.txt`](1)에서 생성하며(`cargo xtask check-comments`), 사실이 아닌 것을 말할 수 없습니다. Rust 프로그램의 테스트([`recorded.rs`](2))가 저장소의 테스트 서버를 상대로 모든 검사를 실행하고, 그 서버가 받은 것을 주석이 말하는 것과 비교합니다."
 
 #: verifications/README.md
 msgid "Adding a check"
-msgstr ""
+msgstr "검사 추가하기"
 
 #: verifications/README.md
 msgid "A check goes in the file of `rust/src/checks/` for its part of KMIP, and its row in `rust/src/catalogue.rs` if it is new. It is about KMIP, not about a server: what only one product does is a row of the suite `vendor`, in the table of that product, and runs only when `--vendor` names it."
-msgstr ""
+msgstr "검사는 KMIP의 해당 부분에 맞는 `rust/src/checks/`의 파일에 넣고, 새것이면 그 행을 `rust/src/catalogue.rs`에 넣습니다. 검사는 서버가 아니라 KMIP에 관한 것입니다. 한 제품만 하는 것은 `vendor` 스위트에서 그 제품의 표에 있는 행이며, `--vendor`가 그 제품을 지정할 때만 실행합니다."
 
 #: verifications/README.md
 msgid "A check added to the Rust program is added to the other seven (C++ compiles the catalogue of C): the eight must give the same counts against the same server, and that is how a forgotten one is noticed ([decision 0020](1))."
-msgstr ""
+msgstr "Rust 프로그램에 추가한 검사는 나머지 일곱 개에도 추가합니다(C++는 C의 카탈로그를 컴파일합니다). 여덟 개는 같은 서버에 대해 같은 숫자를 내야 하며, 빠뜨린 것은 이렇게 드러납니다([결정 0020](1))."
 
 #: verifications/README.md
 msgid "Above its call, in each language, goes a line with its id, `// [part/what-it-tries]`, the same in the eight; and in [`checks.txt`](1), an entry with that id: what it `tests`, the `standard`, and the request it `shows`. The rest is written:"
-msgstr ""
+msgstr "언어마다 호출 위에는 여덟 개에서 같은 id가 있는 줄 `// [part/what-it-tries]`를 넣고, [`checks.txt`](1)에는 그 id의 항목을 넣습니다: 무엇을 시험하는지(`tests`), 표준(`standard`), 보여 줄 요청(`shows`). 나머지는 자동으로 작성됩니다:"
 
 #: verifications/README.md
 msgid "A new row goes in the catalogue of every language: `cargo xtask check` fails, naming each row that differs, unless the seven catalogues (`catalogue.rs`, `catalogue.c`, `catalogue.go`, `Catalogue.java`, `Catalogue.cs`, `catalogue.py`, `catalogue.ts`) hold the same tables and the same rows in the same order. It compares the rows, not the checks of each row: those are code, and only a run against a server shows a check that one program lacks."
-msgstr ""
+msgstr "새 행은 모든 언어의 카탈로그에 넣습니다. 카탈로그 일곱 개(`catalogue.rs`, `catalogue.c`, `catalogue.go`, `Catalogue.java`, `Catalogue.cs`, `catalogue.py`, `catalogue.ts`)에 같은 표와 같은 행이 같은 순서로 있지 않으면 `cargo xtask check`가 다른 행을 하나하나 알리며 실패합니다. 행마다의 검사가 아니라 행을 비교합니다. 검사는 코드이므로, 한 프로그램에 빠진 검사는 서버를 상대로 실행해야만 드러납니다."
 
 #: verifications/README.md
 msgid "Three servers have been verified ([the record](1)). Every check had the same outcome in every program: the seven there were then, against the three, on 2026-12-22. The ten checks of 1.3.0 have been run since on Cosmian KMS and Utimaco ESKM, in Rust and Python (2026-12-23). The program of Node.js came after: it has met Cosmian KMS alone, [every night](2), where the eight said the same on 2026-12-26."
-msgstr ""
+msgstr "서버 세 개를 검증했습니다([기록](1)). 2026-12-22에 당시 있던 일곱 프로그램이 세 서버를 상대로, 모든 검사에서 같은 결과를 냈습니다. 1.3.0의 검사 열 개는 그 뒤 Cosmian KMS와 Utimaco ESKM에서 Rust와 Python으로 실행했습니다(2026-12-23). Node.js의 프로그램은 나중에 나왔으며 Cosmian KMS만 [매일 밤](2) 상대했고, 2026-12-26에 여덟 개가 같은 말을 했습니다."
 
 #: verifications/README.md
 msgid "**Cosmian KMS 5.31.0**, in KMIP 2.0 and 2.1, over TTLV and JSON: of 3336 checks of the suite `kmip`, 1770 pass the standard way and 813 more only the flexible way, 425 are refused, 2 are library errors and 326 wrong results; another 402 are not in the version (most of them, of KMIP 3.0). Over JSON almost every check passes only the flexible way, because the server refuses masks by name."
-msgstr ""
+msgstr "**Cosmian KMS 5.31.0**, KMIP 2.0과 2.1, TTLV와 JSON으로: `kmip` 스위트의 검사 3336개 중 1770개가 표준 방식으로, 813개가 추가로 유연한 방식으로만 통과하고, 425개는 거부되고, 2개는 라이브러리 오류, 326개는 잘못된 결과입니다. 다른 402개는 그 버전에 없습니다(대부분 KMIP 3.0의 것). 서버가 이름으로 된 마스크를 거부하므로 JSON에서는 거의 모든 검사가 유연한 방식으로만 통과합니다."
 
 #: verifications/README.md
 msgid "**Utimaco ESKM 8.54.9**, in KMIP 2.0, 2.1 and 3.0, over TTLV: of 1887 checks, 1252 pass, all the standard way; 445 are refused, 9 are library errors, 64 wrong results, 111 not in the version and 6 transport errors (TLS 1.3, which the server refuses) ([the analysis](1))."
-msgstr ""
+msgstr "**Utimaco ESKM 8.54.9**, KMIP 2.0, 2.1, 3.0, TTLV로: 검사 1887개 중 1252개가 모두 표준 방식으로 통과합니다. 445개는 거부되고, 9개는 라이브러리 오류, 64개는 잘못된 결과, 111개는 그 버전에 없고, 6개는 전송 오류입니다(서버가 거부하는 TLS 1.3)([분석](1))."
 
 #: verifications/README.md
 msgid "**PQCToday KMIP server 0.17.0**, in KMIP 3.0, over TTLV: of 614 checks, 319 pass, all the standard way ([the analysis](1))."
-msgstr ""
+msgstr "**PQCToday KMIP 서버 0.17.0**, KMIP 3.0, TTLV로: 검사 614개 중 319개가 모두 표준 방식으로 통과합니다([분석](1))."
 
 #: verifications/README.md
 msgid "XML is accepted by the programs and has not met a server yet. What another server shows to be an assumption about Cosmian in a check is a defect of the check ([decision 0016](1))."
-msgstr ""
+msgstr "프로그램은 XML을 받아들이지만 아직 XML을 쓰는 서버를 만난 적이 없습니다. 다른 서버를 통해 어떤 검사에 Cosmian에 대한 가정이 있다고 드러나면 그 검사의 결함입니다([결정 0016](1))."
 
 #: verifications/README.md
 msgid "On every change CI builds the programs and runs them against `kmipkit-test-server`, the server of the tests ([testing.md](1)): the suites that try what KMIPKit does, where every check that runs has to pass (`check-suites.sh`), and what the program says of the settings of a server (`check-settings.sh`). That server refuses most of `kmip`, which runs against a real one [every night](2)."
@@ -5407,207 +5407,207 @@ msgstr ""
 
 #: verifications/README.md
 msgid "Moving keys from another server"
-msgstr ""
+msgstr "다른 서버에서 키 옮기기"
 
 #: verifications/README.md
 msgid "`transfer:servers` moves keys that it makes to the server of `--to-host`, which is reached with `--to-port`, `--to-ca`, `--to-cert`, `--to-key` and `--to-profile`, and destroys them in both ([what it is for](1)). Without `--to-host` only the row that stays within one server is run. `transfer:cloud` wraps a key as AWS, Azure and Google take it ([byok.md](2)), with a key made here or with `--cloud-key`. No cloud is called."
-msgstr ""
+msgstr "`transfer:servers`는 자신이 만든 키를 `--to-host`의 서버로 옮기고 양쪽에서 파기합니다([무엇을 위한 것인지](1)). 그 서버에는 `--to-port`, `--to-ca`, `--to-cert`, `--to-key`, `--to-profile`로 접근합니다. `--to-host`가 없으면 한 서버 안에서 하는 행만 실행합니다. `transfer:cloud`는 여기서 만든 키나 `--cloud-key`로, AWS, Azure, Google이 받는 형식으로 키를 래핑합니다([byok.md](2)). 어떤 클라우드도 호출하지 않습니다."
 
 #: verifications/README.md
 msgid "Three checks of `kmip` say what a server does of what a move asks of the target. In the row *Import*, \"a Deactivated key of another server, with its dates\": whether it keeps the state, the dates and the Alternative Name that marks the object. In the row *Register*, \"a key of another server, with its dates and an Alternative Name\": the same of what *Register* takes, and whether *Locate* finds the object by that name, which is how a run that lost its journal knows what is there. *Wrong result* names the attributes that it did not keep. In the rows of *key wrapping*, \"Import a key wrapped with OpenSSL, unwrapping it\": whether the target opens the key, so that the wrapping key is not needed after the move. Of the source, look at the rows *Export*, and at \"Export wrapped\" in those of *key wrapping*."
-msgstr ""
+msgstr "`kmip`의 검사 세 개는 키 이전이 대상에 요구하는 것을 서버가 어떻게 하는지 말해 줍니다. *Import* 행의 \"a Deactivated key of another server, with its dates\"는 상태, 날짜, 그리고 객체를 표시하는 Alternative Name을 유지하는지 봅니다. *Register* 행의 \"a key of another server, with its dates and an Alternative Name\"은 *Register*가 받는 것에 대해 같은 것을 보고, *Locate*가 그 이름으로 객체를 찾는지도 봅니다. 저널을 잃은 실행은 이렇게 거기에 무엇이 있는지 압니다. *Wrong result*는 유지하지 않은 속성을 알려 줍니다. *key wrapping*의 행에 있는 \"Import a key wrapped with OpenSSL, unwrapping it\"은 이전한 뒤 래핑 키가 필요 없도록 대상이 키를 여는지 봅니다. 원본에 대해서는 *Export* 행과, *key wrapping* 행의 \"Export wrapped\"를 보세요."
 
 #: verifications/rust/README.md
 msgid "kmipkit-verify"
-msgstr ""
+msgstr "kmipkit-verify"
 
 #: verifications/rust/README.md
 msgid "The verification of a KMIP server, written with the Rust library: it tries everything KMIP defines against the server, check by check, and writes what it found as a report. What a run does, every option, the report and the claims files are described once for the eight languages, in [`verifications/README.md`](1). This page is what is particular to the Rust program."
-msgstr ""
+msgstr "Rust 라이브러리로 작성한 KMIP 서버 검증입니다. KMIP가 정의하는 모든 것을 서버를 상대로 검사마다 시험하고, 발견한 것을 보고서로 작성합니다. 실행이 하는 일, 모든 옵션, 보고서, claims 파일은 여덟 언어에 대해 한 번 [`verifications/README.md`](1)에 설명되어 있습니다. 이 페이지에는 Rust 프로그램에만 해당하는 것이 있습니다."
 
 #: verifications/rust/README.md
 msgid "It is the first of the eight and the one the others follow: a check is added here first."
-msgstr ""
+msgstr "여덟 개 중 첫 번째이며 나머지가 따르는 것입니다. 검사는 여기에 먼저 추가합니다."
 
 #: verifications/rust/README.md
 msgid "With the published crates: [the page of the eight](1). With the sources, from anywhere in the repository; it needs what the library needs ([platforms](2)):"
-msgstr ""
+msgstr "게시된 크레이트로: [여덟 언어의 페이지](1). 소스로는 저장소의 어디에서든 실행하며, 라이브러리에 필요한 것이 필요합니다([플랫폼](2)):"
 
 #: verifications/rust/README.md
 msgid "`--help` lists the options. The program ends with 0 when the verification was done, whatever the server supports, and with 1 when it could not be done or it left objects on the server:"
-msgstr ""
+msgstr "`--help`는 옵션을 나열합니다. 서버가 무엇을 지원하든 검증을 마쳤으면 프로그램은 0으로 끝나고, 할 수 없었거나 서버에 객체를 남겼으면 1로 끝납니다:"
 
 #: verifications/rust/README.md
 msgid "To see what the library does while it runs, turn on [its logs](1), as in any program over the C library: off by default, to the standard error, or appended to the file `KMIPKIT_LOG_FILE` names."
-msgstr ""
+msgstr "실행하는 동안 라이브러리가 하는 일을 보려면, C 라이브러리를 사용하는 모든 프로그램처럼 [로그](1)를 켜세요. 기본적으로 꺼져 있고, 표준 오류로 가거나 `KMIPKIT_LOG_FILE`이 지정한 파일에 덧붙입니다."
 
 #: verifications/rust/README.md
 msgid "With a profile"
-msgstr ""
+msgstr "프로필로"
 
 #: verifications/rust/README.md
 msgid "`--profile FILE` gives a [server profile](1), such as the one [`kmipkit-probe`](2) writes. The flexible way is then the settings of that profile, at its newest version, and nothing else: a check that passes shows that the profile is enough for it. The report says which profile it was."
-msgstr ""
+msgstr "`--profile FILE`은 [`kmipkit-probe`](2)가 작성하는 것과 같은 [서버 프로필](1)을 지정합니다. 그러면 유연한 방식은 그 프로필의 가장 새로운 버전의 설정이며 다른 것은 없습니다. 통과한 검사는 프로필만으로 충분하다는 것을 보여 줍니다. 어느 프로필이었는지 보고서에 있습니다."
 
 #: verifications/rust/README.md
 msgid "It uses the library as any other program does, through its public interface, and nothing in it names a server ([decision 0016](1))."
-msgstr ""
+msgstr "다른 모든 프로그램처럼 공개 인터페이스를 통해 라이브러리를 사용하며, 어디에도 서버의 이름이 나오지 않습니다([결정 0016](1))."
 
 #: verifications/rust/README.md
 msgid "File in `src/`"
-msgstr ""
+msgstr "`src/`의 파일"
 
 #: verifications/rust/README.md
 msgid "The run: the configurations (a KMIP version over a transport), each check in each."
-msgstr ""
+msgstr "실행: 구성(전송 방식 하나를 통한 KMIP 버전 하나)과, 각각에서 하는 검사."
 
 #: verifications/rust/README.md
 msgid "The options: flags, or the same names in the environment (`--tls-port` is `KMIPKIT_INTEROP_TLS_PORT`). A flag wins."
-msgstr ""
+msgstr "옵션: 플래그, 또는 환경에 있는 같은 이름(`--tls-port`는 `KMIPKIT_INTEROP_TLS_PORT`). 플래그가 우선합니다."
 
 #: verifications/rust/README.md
 msgid "What is verified: the tables of the report and their rows, in the order they are shown."
-msgstr ""
+msgstr "검증하는 것: 보고서의 표와 그 행. 보여 주는 순서대로입니다."
 
 #: verifications/rust/README.md
 msgid "One or more checks for every operation, the ones the server says it does not support included."
-msgstr ""
+msgstr "서버가 지원하지 않는다고 하는 것을 포함한 모든 작업에 대한 하나 이상의 검사."
 
 #: verifications/rust/README.md
 msgid "Managed objects, base objects, transparent key structures, key format types."
-msgstr ""
+msgstr "관리 객체, 기본 객체, 투명한 키 구조체, 키 형식 타입."
 
 #: verifications/rust/README.md
 msgid "Algorithms and modes: key generation, encryption, signatures, MACs, hashes, derivation, wrapping."
-msgstr ""
+msgstr "알고리즘과 모드: 키 생성, 암호화, 서명, MAC, 해시, 파생, 래핑."
 
 #: verifications/rust/README.md
 msgid "For each attribute, whether a client can set it, read it back and find objects by it, or whether the server sets it."
-msgstr ""
+msgstr "속성마다 클라이언트가 설정하고, 다시 읽고, 그것으로 객체를 찾을 수 있는지, 또는 서버가 설정하는지."
 
 #: verifications/rust/README.md
 msgid "Batches, the *ID Placeholder*, what happens when a request of a batch fails, the *Asynchronous Indicator*, the *Maximum Response Size*."
-msgstr ""
+msgstr "배치, *ID Placeholder*, 배치의 요청이 실패할 때 일어나는 일, *Asynchronous Indicator*, *Maximum Response Size*."
 
 #: verifications/rust/README.md
 msgid "TLS 1.2, TLS 1.3, the key exchange X25519MLKEM768 and IPv6."
-msgstr ""
+msgstr "TLS 1.2, TLS 1.3, 키 교환 X25519MLKEM768, IPv6."
 
 #: verifications/rust/README.md
 msgid "What each KMIP version defines of its own."
-msgstr ""
+msgstr "KMIP 버전마다 자체적으로 정의하는 것."
 
 #: verifications/rust/README.md
 msgid "What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*)."
-msgstr ""
+msgstr "시간이 지나며 키와 알고리즘을 바꾸기 위해 서버에 필요한 것: Re-key 때 Name이 어디로 가는지, 사용 중인 키 찾기, 평문이 돌아오지 않는 배치 하나로 다시 암호화하기(*Ephemeral*), 대체 링크, 자동 교체, *Quantum Safe*, *Protect Stop Date*와 *Set Constraints*가 적용되는지, 그리고 `kmipkit-agility`가 객체마다 쓰는 *Application Specific Information*이 보관되는 곳(두 개, 긴 텍스트, 키 쌍의 공통 속성, *Register*, *Re-key*)."
 
 #: verifications/rust/README.md
 msgid "[The package of crypto-agility](1), and where its policies are: a folder, the KMS and a central server."
-msgstr ""
+msgstr "[암호 민첩성 패키지](1)와, 그 정책이 있는 곳: 폴더, KMS, 중앙 서버."
 
 #: verifications/rust/README.md
 msgid "[Envelope encryption](1), and what is built on it."
-msgstr ""
+msgstr "[봉투 암호화](1)와 그 위에 만든 것."
 
 #: verifications/rust/README.md
 msgid "The suites of those names."
-msgstr ""
+msgstr "그 이름의 스위트."
 
 #: verifications/rust/README.md
 msgid "What a product adds to KMIP, and [the cases in files](1)."
-msgstr ""
+msgstr "제품이 KMIP에 추가하는 것과 [파일로 된 케이스](1)."
 
 #: verifications/rust/README.md
 msgid "[The test cases of OASIS](1), and the guard that sends nothing that is of others. Only here."
-msgstr ""
+msgstr "[OASIS의 테스트 케이스](1)와, 다른 사람의 것에 닿는 것을 보내지 않게 하는 보호 장치. 여기에만 있습니다."
 
 #: verifications/rust/README.md
 msgid "[What a server must refuse](1). Only here."
-msgstr ""
+msgstr "[서버가 거부해야 하는 것](1). 여기에만 있습니다."
 
 #: verifications/rust/README.md
 msgid "[Load](1), with the clock of `kmipkit-bench`. Only here."
-msgstr ""
+msgstr "`kmipkit-bench`의 시계를 쓰는 [부하](1). 여기에만 있습니다."
 
 #: verifications/rust/README.md
 msgid "[The programs of KMIPKit](1). Only here."
-msgstr ""
+msgstr "[KMIPKit의 프로그램](1). 여기에만 있습니다."
 
 #: verifications/rust/README.md
 msgid "What constraints and defaults the server has, before and after."
-msgstr ""
+msgstr "전과 후에 서버에 있는 제약과 기본값."
 
 #: verifications/rust/README.md
 msgid "Connecting, running one check without letting it stop the run, the standard way and then the flexible way, recording, cleaning up."
-msgstr ""
+msgstr "연결하기, 실행을 멈추지 않게 하면서 검사 하나 실행하기, 표준 방식 다음 유연한 방식, 기록하기, 정리하기."
 
 #: verifications/rust/README.md
 msgid "Steps most checks share: making keys on the server, reading attributes, building parameters."
-msgstr ""
+msgstr "대부분의 검사에 공통인 단계: 서버에 키 만들기, 속성 읽기, 매개변수 만들기."
 
 #: verifications/rust/README.md
 msgid "Cryptography done on this side with OpenSSL, to compare with what the server computes: a round trip through the server alone does not show that both ends mean the same algorithm."
-msgstr ""
+msgstr "서버가 계산한 것과 비교하기 위해 이쪽에서 OpenSSL로 하는 암호 계산. 서버만으로 하는 왕복은 양쪽이 같은 알고리즘을 뜻한다는 것을 보여 주지 않습니다."
 
 #: verifications/rust/README.md
 msgid "Reading a claims file ([`../claims/`](1))."
-msgstr ""
+msgstr "claims 파일 읽기([`../claims/`](1))."
 
 #: verifications/rust/README.md
 msgid "Writing the report."
-msgstr ""
+msgstr "보고서 쓰기."
 
 #: verifications/rust/README.md
 msgid "Its dependencies are the crates of KMIPKit, `openssl` (for `local.rs`), `rustls` (the TLS server of `signing`), `cryptoki` (a program that uses the PKCS#11 module), `tokio` (the asynchronous pool) and `log` (for `KMIPKIT_LOG`)."
-msgstr ""
+msgstr "의존성은 KMIPKit의 크레이트, `openssl`(`local.rs`용), `rustls`(`signing`의 TLS 서버), `cryptoki`(PKCS#11 모듈을 사용하는 프로그램), `tokio`(비동기 풀), `log`(`KMIPKIT_LOG`용)입니다."
 
 #: verifications/rust/README.md
 msgid "A check goes in the file of `src/checks/` for its part of KMIP, and its row in `src/catalogue.rs` if it is new. It is about KMIP, not about a server: what only one product does is a row of the suite `vendor`, in the table of that product, and runs only when `--vendor` names it. Try it alone with `--only TEXT`, which runs the rows whose name contains the text and writes no report."
-msgstr ""
+msgstr "검사는 KMIP의 해당 부분에 맞는 `src/checks/`의 파일에 넣고, 새것이면 그 행을 `src/catalogue.rs`에 넣습니다. 검사는 서버가 아니라 KMIP에 관한 것입니다. 한 제품만 하는 것은 `vendor` 스위트에서 그 제품의 표에 있는 행이며, `--vendor`가 그 제품을 지정할 때만 실행합니다. `--only TEXT`로 그것만 시험하세요. 이름에 그 텍스트가 있는 행을 실행하고 보고서는 쓰지 않습니다."
 
 #: verifications/rust/README.md
 msgid "Then add it to the programs of the other languages ([`c/`](1), [`java/`](2), [`csharp/`](3), [`cpp/`](4), [`python/`](5), [`go/`](6), [`node/`](7)): the eight must give the same counts against the same server."
-msgstr ""
+msgstr "그다음 나머지 언어의 프로그램에 추가하세요([`c/`](1), [`java/`](2), [`csharp/`](3), [`cpp/`](4), [`python/`](5), [`go/`](6), [`node/`](7)). 여덟 개는 같은 서버에 대해 같은 숫자를 내야 합니다."
 
 #: docs/verifying-your-server.md
 msgid "Trying your KMS with KMIPKit"
-msgstr ""
+msgstr "KMIPKit으로 KMS 시험하기"
 
 #: docs/verifying-your-server.md
 msgid "For the maker of a KMS, or for whoever is about to depend on one. The programs of [`verifications/`](1) send your server what KMIP defines, and what KMIPKit does with it, and write what came back."
-msgstr ""
+msgstr "KMS를 만드는 사람이나, KMS에 의존하려는 사람을 위한 페이지입니다. [`verifications/`](1)의 프로그램은 KMIP가 정의하는 것과 KMIPKit이 서버로 하는 것을 서버에 보내고, 돌아온 것을 기록합니다."
 
 #: docs/verifying-your-server.md
 msgid "If you make a KMS"
-msgstr ""
+msgstr "KMS를 만든다면"
 
 #: docs/verifying-your-server.md
 msgid "Three things, each on its own. None needs the others, and the first needs nothing from us:"
-msgstr ""
+msgstr "세 가지가 있으며 각각 독립적입니다. 어느 것에도 나머지가 필요하지 않고, 첫 번째 것에는 저희에게서 필요한 것이 없습니다:"
 
 #: docs/verifying-your-server.md
 msgid "**Verify it**: this page. The report is yours."
-msgstr ""
+msgstr "**검증하기**: 이 페이지입니다. 보고서는 직접 갖습니다."
 
 #: docs/verifying-your-server.md
 msgid "**Its profile**, if a connection has to do something that is not the default of KMIP to talk to it: `kmipkit-probe` measures it and writes the file ([adding a server](1)). Any program loads it from the file."
-msgstr ""
+msgstr "KMS와 통신하기 위해 연결이 KMIP의 기본값이 아닌 일을 해야 한다면 **그 프로필**: `kmipkit-probe`가 측정해 파일을 작성합니다([서버 추가하기](1)). 어떤 프로그램이든 파일에서 불러옵니다."
 
 #: docs/verifying-your-server.md
 msgid "**Its tables**, if it adds something to KMIP: tags, values of enumerations, operations, vendor attributes. With them your users write `Acme.Operation.TOKENIZE` instead of a number, in the eight languages ([adding a vendor](1)). Any program loads them from the file too."
-msgstr ""
+msgstr "KMIP에 무언가를 추가한다면 **그 표**: 태그, 열거형의 값, 작업, 벤더 속성. 표가 있으면 사용자가 여덟 언어 모두에서 번호 대신 `Acme.Operation.TOKENIZE`를 씁니다([벤더 추가하기](1)). 이것도 어떤 프로그램이든 파일에서 불러옵니다."
 
 #: docs/verifying-your-server.md
 msgid "Which suite"
-msgstr ""
+msgstr "어떤 스위트를"
 
 #: docs/verifying-your-server.md
 msgid "You want to know"
-msgstr ""
+msgstr "알고 싶은 것"
 
 #: docs/verifying-your-server.md
 msgid "What of KMIP the server does"
-msgstr ""
+msgstr "서버가 KMIP의 무엇을 하는지"
 
 #: docs/verifying-your-server.md
 msgid "`kmip`, the default"
@@ -5615,87 +5615,87 @@ msgstr "`kmip`, 기본값"
 
 #: docs/verifying-your-server.md
 msgid "Whether it is ready for post-quantum keys"
-msgstr ""
+msgstr "포스트 퀀텀 키에 준비되어 있는지"
 
 #: docs/verifying-your-server.md
 msgid "Whether a program with KMIPKit works with it: policies, envelope encryption, signing, moving keys, pools"
-msgstr ""
+msgstr "KMIPKit을 쓰는 프로그램이 서버와 동작하는지: 정책, 봉투 암호화, 서명, 키 이전, 풀"
 
 #: docs/verifying-your-server.md
 msgid "Whether it answers the test cases of OASIS as they say"
-msgstr ""
+msgstr "OASIS의 테스트 케이스에 거기 있는 대로 응답하는지"
 
 #: docs/verifying-your-server.md
 msgid "Whether it refuses what it must: old TLS, other clients, wrong messages. **It may stop**, and what it finds is for you alone"
-msgstr ""
+msgstr "거부해야 하는 것을 거부하는지: 오래된 TLS, 다른 클라이언트, 잘못된 메시지. **서버가 멈출 수 있으며**, 발견한 것은 본인만을 위한 것입니다"
 
 #: docs/verifying-your-server.md
 msgid "How many operations a second"
-msgstr ""
+msgstr "초당 작업이 몇 개인지"
 
 #: docs/verifying-your-server.md
 msgid "Whether the command line, the probe, the PKCS#11 module, Terraform and Kubernetes work with it"
-msgstr ""
+msgstr "명령줄, 프로브, PKCS#11 모듈, Terraform, Kubernetes가 서버와 동작하는지"
 
 #: docs/verifying-your-server.md
 msgid "What the product adds to KMIP, if KMIPKit knows it or with files of yours"
-msgstr ""
+msgstr "KMIPKit이 알고 있거나 직접 만든 파일로 알려 주는, 제품이 KMIP에 추가하는 것"
 
 #: docs/verifying-your-server.md
 msgid "`vendor`, [below](1)"
-msgstr ""
+msgstr "`vendor`, [아래 참고](1)"
 
 #: docs/verifying-your-server.md
 msgid "Everything but the load"
-msgstr ""
+msgstr "부하를 제외한 모두"
 
 #: docs/verifying-your-server.md
 msgid "What the last ones do is [in the page of the programs](1). `--list-suites` says what each one tries, its parts, what it needs of the server and its options. A part runs by itself: `--suite kmip:algorithms`."
-msgstr ""
+msgstr "마지막 것들이 하는 일은 [프로그램의 페이지](1)에 있습니다. `--list-suites`는 각각 무엇을 시험하는지, 그 부분, 서버에 필요한 것, 옵션을 알려 줍니다. 한 부분만 실행할 수도 있습니다: `--suite kmip:algorithms`."
 
 #: docs/verifying-your-server.md
 msgid "What your product adds to KMIP"
-msgstr ""
+msgstr "제품이 KMIP에 추가하는 것"
 
 #: docs/verifying-your-server.md
 msgid "`kmip` tries only what KMIP defines, whatever the server is. What a product adds is of another suite, `vendor`, with a result of its own. There are three ways, from less to more work:"
-msgstr ""
+msgstr "`kmip`은 서버가 무엇이든 KMIP가 정의하는 것만 시험합니다. 제품이 추가하는 것은 자체 결과가 있는 다른 스위트인 `vendor`의 것입니다. 일이 적은 것부터 세 가지 방법이 있습니다:"
 
 #: docs/verifying-your-server.md
 msgid "**`--vendor NAME`**, if KMIPKit has the product: `--suite vendor` without it says which there are. With `--vendor` and no `--suite`, both `kmip` and `vendor` run. To have yours there, give KMIPKit [its tables](1)."
-msgstr ""
+msgstr "KMIPKit에 제품이 있다면 **`--vendor NAME`**: 이것 없이 `--suite vendor`를 쓰면 어떤 제품이 있는지 알려 줍니다. `--vendor`가 있고 `--suite`가 없으면 `kmip`과 `vendor`를 모두 실행합니다. 자신의 제품을 거기에 넣으려면 KMIPKit에 [그 표](1)를 보내세요."
 
 #: docs/verifying-your-server.md
 msgid "**`--vendor-cases DIR`**: a folder of files with requests and right answers, that you need not show anybody. No code, no table and no `--vendor`. [How to write one](1). Only the program in Rust plays them."
-msgstr ""
+msgstr "**`--vendor-cases DIR`**: 요청과 올바른 응답이 있는 파일의 폴더이며, 아무에게도 보여 줄 필요가 없습니다. 코드도, 표도, `--vendor`도 필요 없습니다. [작성하는 방법](1). Rust 프로그램만 이를 재생합니다."
 
 #: docs/verifying-your-server.md
 msgid "**A row in the programs**, for what a file cannot say: a result that has to be computed, or an operation of your own. The product needs its tables; its rows go in a table of the suite `vendor` in [`catalogue.rs`](1), and its checks beside those of KMIP they are like, in [`checks/`](2), and then in the other languages."
-msgstr ""
+msgstr "파일로 말할 수 없는 것에는 **프로그램의 행**: 계산해야 하는 결과나 자체 작업. 제품에 표가 필요합니다. 행은 [`catalogue.rs`](1)에서 `vendor` 스위트의 표에, 검사는 [`checks/`](2)에서 비슷한 KMIP의 검사 옆에 넣고, 그다음 나머지 언어에도 넣습니다."
 
 #: docs/verifying-your-server.md
 msgid "How to read the result"
-msgstr ""
+msgstr "결과를 읽는 방법"
 
 #: docs/verifying-your-server.md
 msgid "Each suite has its own result, and they are not added: a KMS that does all of KMIP and cannot be the key of an envelope has a good result and a bad one."
-msgstr ""
+msgstr "스위트마다 자체 결과가 있고 서로 더하지 않습니다. KMIP는 전부 하지만 봉투의 키가 될 수 없는 KMS는 좋은 결과 하나와 나쁜 결과 하나를 갖습니다."
 
 #: docs/verifying-your-server.md
 msgid "pass"
-msgstr ""
+msgstr "pass"
 
 #: docs/verifying-your-server.md
 msgid "The server did it, and what it gave is right, with KMIPKit as it is by default: what KMIP says."
-msgstr ""
+msgstr "기본값 그대로인, 즉 KMIP가 정한 대로인 KMIPKit으로, 서버가 이를 했고 준 것이 올바릅니다."
 
 #: docs/verifying-your-server.md
 msgid "pass, flexible only"
-msgstr ""
+msgstr "pass, flexible only"
 
 #: docs/verifying-your-server.md
 msgid "Only with the options to adapt to a server that departs from KMIP. A program needs them too, or a [profile](1)."
-msgstr ""
+msgstr "KMIP에서 벗어나는 서버에 맞추는 옵션이 있을 때만입니다. 프로그램에도 그 옵션이나 [프로필](1)이 필요합니다."
 
 #: docs/verifying-your-server.md
 msgid "server refuses, wrong result, library error, transport error"
