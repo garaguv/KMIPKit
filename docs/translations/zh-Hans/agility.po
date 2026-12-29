@@ -235,27 +235,27 @@ msgstr "它针对 Cosmian KMS 5.30.0 输出的内容："
 
 #: docs/rust/agility.md
 msgid "A task a request at a time"
-msgstr ""
+msgstr "任务，每次一个请求"
 
 #: docs/rust/agility.md
 msgid "A program that sends the requests [its own way](1) begins the task with `guard.steps(asked, version)`: `asked` is an `Asked` (`Key`, `Rotate`, `Inventory`, `Migrate`, `Reencrypt`, `SignDual` or `VerifyDual`). `Steps::inventory`, `Steps::certificates` and `Steps::renew_certificate` need no guard. `next(None)` gives the first `Next`, and `next(Some(answer))` the one after it:"
-msgstr ""
+msgstr "[以自己的方式](1)发送请求的程序，用 `guard.steps(asked, version)` 开始任务：`asked` 是一个 `Asked`（`Key`、`Rotate`、`Inventory`、`Migrate`、`Reencrypt`、`SignDual` 或 `VerifyDual`）。`Steps::inventory`、`Steps::certificates` 和 `Steps::renew_certificate` 不需要守卫。`next(None)` 给出第一个 `Next`，`next(Some(answer))` 给出其后的那一个："
 
 #: docs/rust/agility.md
 msgid "Send the `Step`: its `operation`, and its fields as KMIP writes them. The answer is `SendAnswer::Payload`, its *Response Payload* in TTLV, or `SendAnswer::Failed`"
-msgstr ""
+msgstr "发送该 `Step`：它的 `operation`，以及按 KMIP 写法给出的各字段。响应为 `SendAnswer::Payload`，即其 TTLV 格式的 *Response Payload*，或 `SendAnswer::Failed`"
 
 #: docs/rust/agility.md
 msgid "Send them in one batch, with *Ephemeral* on those that are `ephemeral`. The answer is `SendAnswer::Together`, with that of each, or one `Failed` for all"
-msgstr ""
+msgstr "在一个批处理中发送它们，对标为 `ephemeral` 的请求使用 *Ephemeral*。响应为 `SendAnswer::Together`，含有每个请求的响应，或以一个 `Failed` 表示全部"
 
 #: docs/rust/agility.md
 msgid "It ended: `done` has the key, the problems, and the result as JSON"
-msgstr ""
+msgstr "它已结束：`done` 含有密钥、各问题，以及 JSON 格式的结果"
 
 #: docs/rust/agility.md
 msgid "`StepsError::Sending` is the failure that the program gave, `StepsError::Key` one of the task, and `StepsError::Misused` an answer that is missing, which changes nothing. To stop, drop it; if there may be a new key, give a `Failed` for each request until `Done`, which has it."
-msgstr ""
+msgstr "`StepsError::Sending` 是程序所给出的失败，`StepsError::Key` 是任务的失败，`StepsError::Misused` 表示缺少响应，它不会更改任何内容。要停止，请丢弃它；如果可能有新密钥，请为每个请求给出一个 `Failed`，直到 `Done`，其中含有该密钥。"
 
 #: docs/rust/agility.md
 msgid "Certificates that expire, and their renewal"
@@ -666,10 +666,8 @@ msgid "**Zero is the default** of each of these times and numbers, as in the oth
 msgstr "**零表示**这些时间和数量各自的**默认值**，与其他语言相同，也与没有调用该方法时相同。大于零而小于 `SHORTEST_INTERVAL`（10 ms）的间隔按后者处理。在 1.3.0 之前，零表示可能的最小值。"
 
 #: docs/rust/agility.md
-#, fuzzy
-#| msgid "The rest of the listener is in the `ListenerConfig` the server is given: how long to wait for each read and write (`timeout`) and for a connection (`accept_timeout`), how long a whole message may take (`message_timeout`), and the largest message and the deepest nesting accepted (`limits`) ([the settings of a listener](1)). A central server needs no message over 2 MiB: give its listener limits with `max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`, as the program does."
 msgid "The rest of the listener is in the `ListenerConfig` the server is given: how long to wait for each read and write (`timeout`) and for a connection (`accept_timeout`), how long a whole message may take (`message_timeout`), and the largest message and the deepest nesting accepted (`limits`) ([the settings of a listener](1)); and whom it lets in: the revocation lists (`crl_file`, `crl_pem`) and the names of the certificates (`server_name`). A listener that says no `limits` has those of a central server, from 1.6.0 on: 2 MiB (`DEFAULT_MAX_MESSAGE_SIZE`), 64 levels and 16,384 items."
-msgstr "监听器的其余设置在交给服务器的 `ListenerConfig` 中：每次读取和写入等待多久（`timeout`），等待连接多久（`accept_timeout`），一条完整消息可以用多长时间（`message_timeout`），以及所接受的最大消息和最深嵌套（`limits`）（[监听器的设置](1)）。中央服务器不需要超过 2 MiB 的消息：请像该程序那样，为它的监听器给出 `max_message_size` 为 `DEFAULT_MAX_MESSAGE_SIZE` 的限制。"
+msgstr "监听器的其余设置在交给服务器的 `ListenerConfig` 中：每次读取和写入等待多久（`timeout`），等待连接多久（`accept_timeout`），一条完整消息可以用多长时间（`message_timeout`），以及所接受的最大消息和最深嵌套（`limits`）（[监听器的设置](1)）；以及允许哪些客户端进入：吊销列表（`crl_file`、`crl_pem`）和证书的名称（`server_name`）。自 1.6.0 起，没有指定 `limits` 的监听器使用中央服务器的限制：2 MiB（`DEFAULT_MAX_MESSAGE_SIZE`）、64 级和 16,384 个条目。"
 
 #: docs/rust/agility.md
 msgid "What it does is logged under `kmipkit::agility`: versions published at `info`, files left out and versions refused at `warn`."
@@ -769,7 +767,7 @@ msgstr "它针对 Cosmian KMS 5.31.0 输出的内容："
 
 #: docs/rust/agility.md
 msgid "`to_json()` of a `KmsReport`, of a `CheckAnswer`, of a `ClientReport`, of an `Inventory` and of a `CertificateInventory` is the document that [every language gives](1) (from 1.6.0 on)."
-msgstr ""
+msgstr "`KmsReport`、`CheckAnswer`、`ClientReport`、`Inventory` 和 `CertificateInventory` 的 `to_json()` 是[每种语言都给出的](1)文档（自 1.6.0 起）。"
 
 #: docs/c/agility.md
 msgid "Crypto-agility in C"
@@ -888,18 +886,16 @@ msgid "Every object is freed by its `_free` function; text the library returns a
 msgstr "每个对象用其 `_free` 函数释放；库以 `char *` 返回的文本用 `kmip_agility_string_free` 释放；错误用 `kmip_agility_error_free` 释放。策略的拒绝就是核心调用的失败，即 `KMIP_STATUS_REFUSED`，规则在其消息中。"
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "The library's logs are turned on as the core's are, by `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` ([the library's logs](1)), read when it is first used; the core's `kmip_log_set` does not reach them."
 msgid "The library's logs are turned on as the core's are, by `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` ([the library's logs](1)), read when it is first used, or by the program, with `kmip_agility_log_set(level, function, context)`, from 1.6.0 on: the levels, the function and the rules are those of the core's `kmip_log_set`, which does not reach them. `kmip_agility_log_level()` is the level they are at."
-msgstr "该库的日志与核心的日志一样，由 `KMIPKIT_LOG` 和 `KMIPKIT_LOG_FILE` 开启（[库的日志](1)），在首次使用时读取；核心的 `kmip_log_set` 对它不起作用。"
+msgstr "该库的日志与核心的日志一样，由 `KMIPKIT_LOG` 和 `KMIPKIT_LOG_FILE` 开启（[库的日志](1)），在首次使用时读取；自 1.6.0 起，也可以由程序用 `kmip_agility_log_set(level, function, context)` 开启：级别、函数和规则与核心的 `kmip_log_set` 相同，而后者对该库的日志不起作用。`kmip_agility_log_level()` 是日志当前的级别。"
 
 #: docs/c/agility.md
 msgid "The files of vendors and of server profiles that a program loads into the core serve a store too, once the program has joined the two, from 1.6.0 on. The other languages do it by themselves:"
-msgstr ""
+msgstr "自 1.6.0 起，程序把两个库连接起来之后，它加载到核心中的厂商文件和服务器 profile 文件也可用于存储。其他语言会自行这样做："
 
 #: docs/c/agility.md
 msgid "`kmip_loaded_function`, the type of that function, and `KMIP_LOADED_PROFILE` and `KMIP_LOADED_VENDOR`, what it is told that a text is, are between the two libraries: a program uses none."
-msgstr ""
+msgstr "`kmip_loaded_function` 是该函数的类型，`KMIP_LOADED_PROFILE` 和 `KMIP_LOADED_VENDOR` 告知该函数某个文本是什么；它们都只用于两个库之间：程序不使用其中任何一个。"
 
 #: docs/c/agility.md
 msgid "The program asks for a `payments-dek` and names no algorithm; a DES key is refused before the request leaves ([`policy.c`](1), with the policy [`payments.yaml`](2)). The guard is given to the connection:"
@@ -1007,19 +1003,15 @@ msgstr "它针对 Cosmian KMS 5.30.0 输出的内容，该服务器会停用被�
 
 #: docs/c/agility.md
 msgid "These functions, and those of the next section, use one client, and wait. Over an asynchronous pool, one call does each without waiting ([with an asynchronous pool](1))."
-msgstr ""
+msgstr "这些函数以及下一部分的函数使用一个客户端，并且会等待。使用异步连接池时，每项任务都有一个不等待的调用（[使用异步连接池](1)）。"
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "These functions, and those of the next section, use one client, and wait. With an asynchronous pool, or a client of your own, drive the procedure yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start` begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` gives a request, and `kmip_agility_steps_answer` takes its answer, or why there is none, until the `operation` of a step is 0. If a step has `next`, it and those after it go in one message (a batch), with *Ephemeral* on the ones that say so, and each has its answer. The object of a request is its `unique_identifier`, a `kmip_id` to pass as it is. The `fields` of a request may have a plaintext: do not log them. Give it every failure: once the server made a key it does not end the procedure, and the identifier of the new key is not lost. Before that, a request with no answer ends it: `kmip_agility_steps_next` fails with `KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has. If the task had sent others before, `kmip_error_set_later_request` makes it say so (from 1.6.0 on)."
 msgid "To send the requests your own way (a client of your own, a queue, one now and the next tomorrow), drive the procedure yourself, as the header's `kmip_agility_run` does: `kmip_agility_guard_start` begins a `kmip_agility_task` (from `KMIP_AGILITY_TASK_INIT`; its `kind` is a `KMIP_AGILITY_TASK_*`), `kmip_agility_steps_next` gives a request, and `kmip_agility_steps_answer` takes its answer, or why there is none, until the `operation` of a step is 0. If a step has `next`, it and those after it go in one message (a batch), with *Ephemeral* on the ones that say so, and each has its answer. The object of a request is its `unique_identifier`, a `kmip_id` to pass as it is. The `fields` of a request may have a plaintext: do not log them. Give it every failure: once the server made a key it does not end the procedure, and the identifier of the new key is not lost. Before that, a request with no answer ends it: `kmip_agility_steps_next` fails with `KMIP_AGILITY_STATUS_SENDING`, and the error is the one the program has. If the task had sent others before, `kmip_error_set_later_request` makes it say so (from 1.6.0 on)."
-msgstr "这些函数以及下一部分的函数使用一个客户端，并且会等待。使用异步连接池或你自己的客户端时，请像头文件的 `kmip_agility_run` 那样自己推进该过程：`kmip_agility_guard_start` 开始一个 `kmip_agility_task`（用 `KMIP_AGILITY_TASK_INIT` 初始化；它的 `kind` 是 `KMIP_AGILITY_TASK_*`），`kmip_agility_steps_next` 给出一个请求，`kmip_agility_steps_answer` 接受它的响应或没有响应的原因，直到某个步骤的 `operation` 为 0。如果某个步骤有 `next`，则它与其后的各步骤放在一条消息中（批处理），注明 *Ephemeral* 的带有它，每个都有自己的响应。请求的对象是它的 `unique_identifier`，即 `kmip_id`，请按原样传递。请求的 `fields` 可能含有明文：不要把它们记入日志。请把每次失败都交给它：一旦服务器创建了密钥，失败不会结束该过程，新密钥的标识符也不会丢失。在此之前，没有响应的请求会结束它：`kmip_agility_steps_next` 以 `KMIP_AGILITY_STATUS_SENDING` 失败，错误就是程序所具有的那个。如果该任务之前已发送过其他请求，`kmip_error_set_later_request` 会让错误说明这一点（自 1.6.0 起）。"
+msgstr "要以自己的方式发送请求（使用你自己的客户端、使用队列、现在发一个而明天发下一个），请像头文件的 `kmip_agility_run` 那样自己推进该过程：`kmip_agility_guard_start` 开始一个 `kmip_agility_task`（用 `KMIP_AGILITY_TASK_INIT` 初始化；它的 `kind` 是 `KMIP_AGILITY_TASK_*`），`kmip_agility_steps_next` 给出一个请求，`kmip_agility_steps_answer` 接受它的响应或没有响应的原因，直到某个步骤的 `operation` 为 0。如果某个步骤有 `next`，则它与其后的各步骤放在一条消息中（批处理），注明 *Ephemeral* 的带有它，每个都有自己的响应。请求的对象是它的 `unique_identifier`，即 `kmip_id`，请按原样传递。请求的 `fields` 可能含有明文：不要把它们记入日志。请把每次失败都交给它：一旦服务器创建了密钥，失败不会结束该过程，新密钥的标识符也不会丢失。在此之前，没有响应的请求会结束它：`kmip_agility_steps_next` 以 `KMIP_AGILITY_STATUS_SENDING` 失败，错误就是程序所具有的那个。如果该任务之前已发送过其他请求，`kmip_error_set_later_request` 会让错误说明这一点（自 1.6.0 起）。"
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "To cancel the procedure, cancel the request under way (`kmip_async_pool_cancel`), and give its error to the steps as any other failure: with no new key, the procedure ends there; with one, go on until the last step, whose result has its identifier."
 msgid "To cancel the procedure, give the steps a failure in place of the next answer: with no new key, the procedure ends there; with one, go on until the last step, whose result has its identifier."
-msgstr "要取消该过程，请取消进行中的请求（`kmip_async_pool_cancel`），并像其他任何失败一样把它的错误交给各步骤：如果没有新密钥，过程在此结束；如果有，请继续到最后一步，其结果中有它的标识符。"
+msgstr "要取消该过程，请把一个失败交给各步骤，以代替下一个响应：如果没有新密钥，过程在此结束；如果有，请继续到最后一步，其结果中有它的标识符。"
 
 #: docs/c/agility.md
 msgid "The certificates the client sees, as JSON, freed with `kmip_agility_string_free`. `page_size` is the *Maximum Items* of each *Locate*; 0 is 500."
@@ -1246,18 +1238,16 @@ msgid "How the store connects: `host`, `port`, `ca_file`, `certificate_file` and
 msgstr "存储如何连接：`host`、`port`、`ca_file`、`certificate_file` 和 `key_file`（两者都是必需的：存储会出示客户端证书，即双向 TLS）、`version`、一个 profile（`profile_product`、`profile_version`）、`timeout_ms`（一次完整的请求可以用多长时间，以及连接时的每次等待；0：30 秒）。或者，自 1.3.0 起，用 `options`（核心的 `kmip_options`）代替以上全部，并以 TTLV 给出其 `credentials`。存储会打开自己的连接：程序的客户端属于核心库。以 `KMIP_AGILITY_CONNECTION_INIT` 初始化。"
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "Loads a [server profile](1) into this library, for `profile_product`. Each library has its own: a profile loaded with the core's `kmip_profile_load_file` is not seen here, so a program that needs one in both loads it in both."
 msgid "Loads a [server profile](1) into this library, for `profile_product`. Each library has its own: `kmip_agility_loaded` is how a program loads one for both."
-msgstr "把[服务器 profile](1) 加载到该库中，供 `profile_product` 使用。每个库有自己的 profile：用核心的 `kmip_profile_load_file` 加载的 profile 在这里看不到，因此在两者中都需要它的程序要在两者中都加载。"
+msgstr "把[服务器 profile](1) 加载到该库中，供 `profile_product` 使用。每个库有自己的 profile：用 `kmip_agility_loaded` 可以为两者加载同一个 profile。"
 
 #: docs/c/agility.md
 msgid "Loads the [file of a vendor](1) into this library, for the `vendors` of `options`. From 1.6.0 on."
-msgstr ""
+msgstr "把[厂商文件](1)加载到该库中，供 `options` 的 `vendors` 使用。自 1.6.0 起。"
 
 #: docs/c/agility.md
 msgid "What the program gives to the core once, `kmip_loaded_also(kmip_agility_loaded)`, so that each profile and each file of a vendor that it loads there, before or after, is loaded here too. From 1.6.0 on."
-msgstr ""
+msgstr "由程序交给核心一次，即 `kmip_loaded_also(kmip_agility_loaded)`，这样程序在核心中加载的每个 profile 和每个厂商文件，无论在此之前还是之后加载，也都会加载到这里。自 1.6.0 起。"
 
 #: docs/c/agility.md
 msgid "A store that takes `source`. `kmip_agility_store_options` (from `KMIP_AGILITY_STORE_OPTIONS_INIT`; null is the defaults): `every_ms` (a thread that refreshes; 0, none), `floor`, `signed_by` and `signed_by_count` (null: no signature is asked for; not null with a count of 0 is `KMIP_STATUS_INVALID_ARGUMENT`, from 1.6.0 on), `reconnect_shortest_ms` and `reconnect_longest_ms`, `remember_serials` (the processes of one program may share the file, from 1.6.0 on; two programs need two), `when_unavailable` (`KMIP_AGILITY_UNAVAILABLE_KEEP_LAST` or `_REFUSE`)."
@@ -1284,10 +1274,8 @@ msgid "Stops its thread; its guards keep the policies they have. Until then the 
 msgstr "停止它的线程；它的守卫保留已有的策略。在此之前，无论谁持有它的守卫，存储都会继续运行。它自己的监听函数可以调用它（自 1.5.0 起）：在那里不会等待任何内容，因此 `user` 必须一直存在，直到该调用以及另一线程上正在进行的调用返回。"
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "`Connection.Options` takes the `Options` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store.CheckWith` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.3.0 on."
 msgid "`kmip_agility_connection.options` takes the `kmip_options` of `kmip_connect`, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `kmip_agility_store_check_with` checks a KMS with it. It has neither a trace nor a request hook: [a client](1) has them. A profile and a vendor are ones that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.3.0 on."
-msgstr "`Connection.Options` 接受核心的 `Options`，并且不能同时给出其他任何内容：即连接的全部设置，可以使用 HTTPS，采用 JSON 或 XML，证书来自内存或为 PKCS#12，还有凭据和 profile。存储用它读取策略，`Store.CheckWith` 用它检查 KMS。跟踪和请求钩子属于客户端，在这里会遭到拒绝。profile 必须是密码敏捷性库所认识的。中央服务器只使用基于 TLS 的 TTLV。自 1.3.0 起。"
+msgstr "`kmip_agility_connection.options` 接受 `kmip_connect` 的 `kmip_options`，并且不能同时给出其他任何内容：即连接的全部设置，可以使用 HTTPS，采用 JSON 或 XML，证书来自内存或为 PKCS#12，还有凭据和 profile。存储用它读取策略，`kmip_agility_store_check_with` 用它检查 KMS。它既没有跟踪也没有请求钩子：[客户端](1)才有。profile 和厂商必须是密码敏捷性库所认识的。中央服务器只使用基于 TLS 的 TTLV。自 1.3.0 起。"
 
 #: docs/c/agility.md
 msgid "A credential other than a user name (`kmip_options.credentials`) is an item of the other library: it goes in `connection.credentials`, an *Authentication* structure in TTLV with a *Credential* for each, as `kmip_item_encode` writes it."
@@ -1327,27 +1315,27 @@ msgstr "**`connect_user` 必须一直存在**，直到 `kmip_agility_store_free`
 
 #: docs/c/agility.md
 msgid "A client of the program"
-msgstr ""
+msgstr "程序的客户端"
 
 #: docs/c/agility.md
 msgid "`kmip_agility_connecting_client(connecting, client, &error)`, in the function of `connect`, makes the store use a client of the core, connected already: any, also one over a transport of the program (`kmip_client_over`), with its trace, its request hook, its credentials and its retries. The requests of the store are requests of that client. From 1.6.0 on."
-msgstr ""
+msgstr "在 `connect` 的函数中，`kmip_agility_connecting_client(connecting, client, &error)` 使存储使用核心的一个客户端，它已经连接：可以是任何客户端，包括基于程序的传输的客户端（`kmip_client_over`），带有它的跟踪、请求钩子、凭据和重试。存储的请求就是该客户端的请求。自 1.6.0 起。"
 
 #: docs/c/agility.md
 msgid "**The client is the store's**, which closes it: give a new one each time. To the program it is freed from then on, also if the call fails."
-msgstr ""
+msgstr "**该客户端归存储所有**，由存储关闭：每次都要给出新的客户端。对程序来说，从那时起它就已释放，调用失败时也是如此。"
 
 #: docs/c/agility.md
 msgid "**For a central server** it is one that `kmip_client_serve` would take: not over HTTPS, nor with a connection for each request."
-msgstr ""
+msgstr "**对于中央服务器**，它必须是 `kmip_client_serve` 会接受的客户端：不能使用 HTTPS，也不能每个请求使用一个连接。"
 
 #: docs/c/agility.md
 msgid "Its functions are called on the thread that uses the connection, the program's or one of the library's, and maybe a moment after the store is closed."
-msgstr ""
+msgstr "它的各函数在使用该连接的线程上调用，可能是程序的线程，也可能是库的线程，并且可能在存储关闭之后片刻仍会调用。"
 
 #: docs/c/agility.md
 msgid "**What its trace, its hook and its transport use lives until the client is freed**, which for a central server may be after `kmip_agility_store_free`: the client may be waiting for the server then, and is freed when the server says something or the client's timeout ends. A program with something to free then fills a `kmip_relay` with `kmip_client_relay`, puts its own function in `close` and what it is called with in `close_user`, frees the client there first, with `kmip_client_free`, and gives the relay to `kmip_agility_connecting_relay`. The rest of `kmip_relay`, `kmip_relay_give` and `KMIP_RELAY_MESSAGE`, `KMIP_RELAY_CLOSED` and `KMIP_RELAY_FAILED` are what the two libraries tell each other: a program uses none."
-msgstr ""
+msgstr "**它的跟踪、钩子和传输所使用的内容，必须存续到该客户端释放为止**；对于中央服务器，这可能在 `kmip_agility_store_free` 之后：那时客户端可能正在等待服务器，并在服务器发来内容或客户端的超时时间结束时释放。需要在那时释放某些内容的程序，用 `kmip_client_relay` 填写一个 `kmip_relay`，把自己的函数放入 `close`，把调用该函数时所用的内容放入 `close_user`，在该函数中先用 `kmip_client_free` 释放客户端，并把该 relay 交给 `kmip_agility_connecting_relay`。`kmip_relay` 的其余内容、`kmip_relay_give` 以及 `KMIP_RELAY_MESSAGE`、`KMIP_RELAY_CLOSED` 和 `KMIP_RELAY_FAILED` 是两个库相互告知的内容：程序不使用其中任何一个。"
 
 #: docs/c/agility.md
 msgid "A policy kept in a folder and changed while the program runs ([`store.c`](1)). The store and its guard:"
@@ -1462,10 +1450,8 @@ msgid "The passphrase of `key_file` or `key_pem`, if the key is encrypted. An en
 msgstr "`key_file` 或 `key_pem` 的口令，如果密钥已加密。没有口令的已加密密钥会失败：不会在终端上询问口令。"
 
 #: docs/c/agility.md
-#, fuzzy
-#| msgid "The authorities of the clients' certificates: a PEM file, PEM in memory, or both."
 msgid "The authorities of the clients' certificates: a PEM file, more files (`ca_files_count` of them; from 1.6.0 on), PEM in memory, or several of these: all count."
-msgstr "各客户端证书的 CA：PEM 文件、内存中的 PEM，或两者都有。"
+msgstr "各客户端证书的 CA：PEM 文件、更多文件（共 `ca_files_count` 个；自 1.6.0 起）、内存中的 PEM，或同时使用其中几种：全部都算数。"
 
 #: docs/c/agility.md
 msgid "The library copies what it is given, and erases its copies of a key. One older than 1.3.0 refuses what is not a file (`KMIP_STATUS_INVALID_ARGUMENT`)."
@@ -1521,31 +1507,31 @@ msgstr "同一个 Common Name 可以同时打开多少个连接。超过之后�
 
 #: docs/c/agility.md
 msgid "null: nothing is looked for"
-msgstr ""
+msgstr "空指针：不查找任何内容"
 
 #: docs/c/agility.md
 msgid "The certificate revocation lists (CRL), PEM, in a file, in more files (`crl_files_count` of them) or in memory (all count), in which the certificate of each client and those of its chain are looked for: a revoked one is not let in. A file is read again for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in ([revoked certificates](1)). A connection already open goes on. From 1.6.0 on, as the two rows below."
-msgstr ""
+msgstr "PEM 格式的证书吊销列表（CRL），可以在一个文件中、在更多文件中（共 `crl_files_count` 个）或在内存中（全部都算数），会在其中查找每个客户端的证书及其证书链中的证书：已吊销的证书不能进入。每个连接都会重新读取文件，在文件无法使用或其 *Next Update* 已过期间，任何客户端都不能进入（[已吊销的证书](1)）。已经打开的连接会继续。自 1.6.0 起，以下两行也是如此。"
 
 #: docs/c/agility.md
 msgid "`server_names`, with `server_names_count`"
-msgstr ""
+msgstr "`server_names`，以及 `server_names_count`"
 
 #: docs/c/agility.md
 msgid "none: any certificate of the authorities"
-msgstr ""
+msgstr "没有：各 CA 的任何证书"
 
 #: docs/c/agility.md
 msgid "Lets in only the clients whose certificate is for one of these names, a host name or an IP address."
-msgstr ""
+msgstr "只允许证书适用于这些名称之一的客户端进入，名称为主机名或 IP 地址。"
 
 #: docs/c/agility.md
 msgid "The most items of a message of a client, counting each structure and each field."
-msgstr ""
+msgstr "客户端的一条消息最多可以有的条目数，每个结构和每个字段都计算在内。"
 
 #: docs/c/agility.md
 msgid "The defaults have names, from 1.6.0 on. Those of a central server: `KMIP_AGILITY_DEFAULT_EVERY_MS`, `KMIP_AGILITY_DEFAULT_PING_MS`, `KMIP_AGILITY_DEFAULT_HANDSHAKES`, `KMIP_AGILITY_DEFAULT_HANDSHAKES_PER_ADDRESS`, `KMIP_AGILITY_DEFAULT_HANDSHAKE_TIMEOUT_MS`, `KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS`, `KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS_PER_CLIENT`, `KMIP_AGILITY_DEFAULT_MAX_MESSAGE_SIZE`, `KMIP_AGILITY_CLIENTS_FILE`, `KMIP_AGILITY_STATE_FOLDER` and `KMIP_AGILITY_STATUS_FILE`. Those of a store: `KMIP_AGILITY_DEFAULT_RECONNECT_SHORTEST_MS`, `KMIP_AGILITY_DEFAULT_RECONNECT_LONGEST_MS` and `KMIP_AGILITY_SHORTEST_INTERVAL_MS`, the last one for both."
-msgstr ""
+msgstr "自 1.6.0 起，各默认值都有名称。中央服务器的：`KMIP_AGILITY_DEFAULT_EVERY_MS`、`KMIP_AGILITY_DEFAULT_PING_MS`、`KMIP_AGILITY_DEFAULT_HANDSHAKES`、`KMIP_AGILITY_DEFAULT_HANDSHAKES_PER_ADDRESS`、`KMIP_AGILITY_DEFAULT_HANDSHAKE_TIMEOUT_MS`、`KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS`、`KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS_PER_CLIENT`、`KMIP_AGILITY_DEFAULT_MAX_MESSAGE_SIZE`、`KMIP_AGILITY_CLIENTS_FILE`、`KMIP_AGILITY_STATE_FOLDER` 和 `KMIP_AGILITY_STATUS_FILE`。存储的：`KMIP_AGILITY_DEFAULT_RECONNECT_SHORTEST_MS`、`KMIP_AGILITY_DEFAULT_RECONNECT_LONGEST_MS` 和 `KMIP_AGILITY_SHORTEST_INTERVAL_MS`，最后一个用于两者。"
 
 #: docs/c/agility.md
 msgid "A central server and a program of the same process that listens to it ([`central.c`](1)):"
@@ -1693,35 +1679,35 @@ msgstr "`kmip_agility_create_key` 接受一个客户端并且会等待，因此�
 
 #: docs/c/agility.md
 msgid "The tasks (a rotation, the inventory, the certificates and the rest) have one call each, from 1.6.0 on. It returns at once, and a function of the program is told how the task ended:"
-msgstr ""
+msgstr "自 1.6.0 起，各任务（轮换、清单、证书以及其余任务）各有一个调用。它立即返回，并由程序的一个函数得知任务是如何结束的："
 
 #: docs/c/agility.md
 msgid "Any task of a `kmip_agility_task`, by its `kind`: `KMIP_AGILITY_TASK_KEY`, `_ROTATE`, `_ROTATE_IF_DUE`, `_INVENTORY`, `_MIGRATE`, `_REENCRYPT`, `_SIGN_DUAL` and `_VERIFY_DUAL`"
-msgstr ""
+msgstr "`kmip_agility_task` 的任何任务，由其 `kind` 指明：`KMIP_AGILITY_TASK_KEY`、`_ROTATE`、`_ROTATE_IF_DUE`、`_INVENTORY`、`_MIGRATE`、`_REENCRYPT`、`_SIGN_DUAL` 和 `_VERIFY_DUAL`"
 
 #: docs/c/agility.md
 msgid "`kmip_agility_inventory_with`; with a null `guard`, without policies"
-msgstr ""
+msgstr "`kmip_agility_inventory_with`；`guard` 为空指针时，不使用策略"
 
 #: docs/c/agility.md
 msgid "`async` is a `kmip_agility_async`, zeroed, with these three fields set. The program keeps it where it is until its `completion` is called, once: on the thread of the pool, or before the function returns if the task ended without an answer to wait for. If the function does not return `KMIP_STATUS_OK`, it is never called."
-msgstr ""
+msgstr "`async` 是一个清零的 `kmip_agility_async`，并设置了以下三个字段。在调用其 `completion` 之前，程序要让它保持在原处。该回调只调用一次：在连接池的线程上，或在任务没有需要等待的响应就结束时，在上述函数返回之前。如果上述函数返回的不是 `KMIP_STATUS_OK`，则绝不会调用该回调。"
 
 #: docs/c/agility.md
 msgid "Required. It gets the status, the last step, and the error of the library or of the request. They live only during the call: to keep the step, copy the structure and leave a `KMIP_AGILITY_STEP_INIT` in its place"
-msgstr ""
+msgstr "必需。它得到状态、最后一个步骤，以及库或请求的错误。它们只在该次调用期间有效：要保留该步骤，请复制该结构，并在原处留下一个 `KMIP_AGILITY_STEP_INIT`"
 
 #: docs/c/agility.md
 msgid "What both functions are called with"
-msgstr ""
+msgstr "调用这两个函数时所传递的内容"
 
 #: docs/c/agility.md
 msgid "Null, or a function that says whether the task has to stop. It is asked before each request"
-msgstr ""
+msgstr "空指针，或说明任务是否必须停止的函数。在每个请求之前询问它"
 
 #: docs/c/agility.md
 msgid "A task that is stopped sends nothing more. If it makes nothing it ends with `KMIP_STATUS_CANCELLED`, and `kmip_async_pool_cancel(pool, &async)` ends the request under way too. **Do not cancel the requests of a rotation, a migration or a renewal**: the answer that is lost may be the one that names the new key. Say so with `stopped`, and wait: with a new key made, the task ends well, with its identifier and with what was left to do in its `problems`."
-msgstr ""
+msgstr "停止的任务不再发送任何内容。如果它不创建任何内容，则以 `KMIP_STATUS_CANCELLED` 结束，而 `kmip_async_pool_cancel(pool, &async)` 还会结束进行中的请求。**不要取消轮换、迁移或续期的请求**：丢失的响应可能正是指明新密钥的那个。请用 `stopped` 来说明，然后等待：如果已创建新密钥，任务会正常结束，给出其标识符，并在其 `problems` 中列出尚未完成的内容。"
 
 #: docs/java/agility.md
 msgid "Crypto-agility in Java"
@@ -1808,10 +1794,8 @@ msgid "Policies kept outside the program, kept up to date."
 msgstr "保存在程序之外并保持最新的策略。"
 
 #: docs/java/agility.md
-#, fuzzy
-#| msgid "`load(path)` and `loadText(text)`: a [server profile](1) loaded into the agility library, for `Connection.profile`. Each library has its own: one loaded with the core's `Profile.load` is not seen here, so a program that needs one in both loads it in both."
 msgid "`load(path)` and `loadText(text)`: a [server profile](1) loaded into the agility library, for `Connection.profile`. From 1.6.0 on one loaded with the core's `Profile.load` is there too, and needs no call of this."
-msgstr "`load(path)` 和 `loadText(text)`：加载到密码敏捷性库中的[服务器 profile](1)，用于 `Connection.profile`。每个库有自己的 profile：用核心的 `Profile.load` 加载的 profile 在这里看不到，因此在两者中都需要它的程序要在两者中都加载。"
+msgstr "`load(path)` 和 `loadText(text)`：加载到密码敏捷性库中的[服务器 profile](1)，用于 `Connection.profile`。自 1.6.0 起，用核心的 `Profile.load` 加载的 profile 在这里也可以使用，不需要在这里再次加载。"
 
 #: docs/java/agility.md
 msgid "The central server, and the commands validate, deprecate, restore and check."
@@ -1919,15 +1903,15 @@ msgstr "后续内容在连接池的线程上运行，在那里不得等待。取
 
 #: docs/java/agility.md
 msgid "A request at a time"
-msgstr ""
+msgstr "每次一个请求"
 
 #: docs/java/agility.md
 msgid "From 1.6.0 on, each task has another pair, with `Steps` at the end, which takes the version of KMIP in place of the client and gives a `Steps`. It sends nothing: the program does, [its own way](1)."
-msgstr ""
+msgstr "自 1.6.0 起，每个任务还有另一对方法，名称以 `Steps` 结尾，它们接受 KMIP 的版本来代替客户端，并给出 `Steps`。它不发送任何内容：由程序[以自己的方式](1)发送。"
 
 #: docs/java/agility.md
 msgid "Of these tasks only `reencryptSteps` gives several `Steps.Step` at once. Send them in one `Batch`, in their order, with `batch.ephemeral` on those that are `ephemeral()`, and call `steps.answer` with the `DecryptResponse` or the `EncryptResponse` of each, or `steps.fail` once if the batch fails. `next` throws an `IllegalStateException`, and changes nothing, if an answer is missing. `close` before the end stops the task: `result` gives the new key if there is one, and otherwise throws a `CancellationException`."
-msgstr ""
+msgstr "在这些任务中，只有 `reencryptSteps` 会一次给出多个 `Steps.Step`。请按顺序在一个 `Batch` 中发送它们，对标为 `ephemeral()` 的请求使用 `batch.ephemeral`，并以每个请求的 `DecryptResponse` 或 `EncryptResponse` 调用 `steps.answer`；如果批处理失败，则只调用一次 `steps.fail`。如果缺少响应，`next` 会抛出 `IllegalStateException`，并且不更改任何内容。在结束之前调用 `close` 会停止任务：如果有新密钥，`result` 会给出它，否则抛出 `CancellationException`。"
 
 #: docs/java/agility.md
 msgid "From 1.3.0 on. What each does, what the server is asked and what to do with each problem, in every language: [Certificates](1). Neither needs a policy nor a guard: a client is enough."
@@ -2122,10 +2106,8 @@ msgid "`Store.builder(source)` sets how: `every(duration)` (a thread of the stor
 msgstr "`Store.builder(source)` 设置方式：`every(duration)`（存储自己的线程；没有它时，由程序调用 `refresh()`）、`floor(policy)`、`signedBy(keys)`、`reconnect(shortest, longest)`、`rememberSerials(file)`、`whenUnavailable(KEEP_LAST | REFUSE)`。`Connection` 归存储自己所有，独立于程序的客户端：主机、端口、`caFile`、`identityFiles`（必需：双向 TLS）、`version`、`profile`、`timeout`。"
 
 #: docs/java/agility.md
-#, fuzzy
-#| msgid "`Connection::options` takes the `ClientOptions` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store::check_with` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
 msgid "`new Connection(options)` takes the `ClientOptions` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `store.checkWith` checks a KMS with it. It may have a trace and a request hook, from 1.6.0 on: the store makes [a client](1) of it each time. A profile and a vendor are ones that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
-msgstr "`Connection::options` 接受核心的 `ClientOptions`，并且不能同时给出其他任何内容：即连接的全部设置，可以使用 HTTPS，采用 JSON 或 XML，证书来自内存或为 PKCS#12，还有凭据和 profile。存储用它读取策略，`Store::check_with` 用它检查 KMS。跟踪和请求钩子属于客户端，在这里会遭到拒绝。profile 必须是密码敏捷性库所认识的。中央服务器只使用基于 TLS 的 TTLV。自 1.4.0 起。"
+msgstr "`new Connection(options)` 接受核心的 `ClientOptions`，并且不能同时给出其他任何内容：即连接的全部设置，可以使用 HTTPS，采用 JSON 或 XML，证书来自内存或为 PKCS#12，还有凭据和 profile。存储用它读取策略，`store.checkWith` 用它检查 KMS。自 1.6.0 起，它可以有跟踪和请求钩子：存储每次都用它创建一个[客户端](1)。profile 和厂商必须是密码敏捷性库所认识的。中央服务器只使用基于 TLS 的 TTLV。自 1.4.0 起。"
 
 #: docs/java/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give a function (a `Callable<Connection>`) that returns the `Connection`. `Source.kmip`, `Source.central` and `store.checkWith` take it. The store calls it for each connection it opens. From 1.5.0 on."
@@ -2153,15 +2135,15 @@ msgstr "库所制作的密码副本会擦除。Java 的 `String` 则无法擦除
 
 #: docs/java/agility.md
 msgid "`new Connection(client)`, in that function, makes the store use a client of the core, connected already: any, also one over a transport of the program (`Client.over`), with its trace, its request hook, its credentials and its retries. The requests of the store are requests of that client. From 1.6.0 on."
-msgstr ""
+msgstr "在该函数中，`new Connection(client)` 使存储使用核心的一个客户端，它已经连接：可以是任何客户端，包括基于程序的传输的客户端（`Client.over`），带有它的跟踪、请求钩子、凭据和重试。存储的请求就是该客户端的请求。自 1.6.0 起。"
 
 #: docs/java/agility.md
 msgid "**The client is the store's**, which closes it: give a new one each time. To the program it is closed from then on."
-msgstr ""
+msgstr "**该客户端归存储所有**，由存储关闭：每次都要给出新的客户端。对程序来说，从那时起它就已关闭。"
 
 #: docs/java/agility.md
 msgid "**For a central server** it is one that `Client.serve` would take: not over HTTPS, nor with a connection for each request."
-msgstr ""
+msgstr "**对于中央服务器**，它必须是 `Client.serve` 会接受的客户端：不能使用 HTTPS，也不能每个请求使用一个连接。"
 
 #: docs/java/agility.md
 msgid "A folder, changed while the program runs ([`StoreExample.java`](1)):"
@@ -2208,10 +2190,8 @@ msgid "The passphrase of the key, if it is encrypted. An encrypted key without i
 msgstr "密钥的口令，如果它已加密。没有口令的已加密密钥是错误：不会在终端上询问口令。"
 
 #: docs/java/agility.md
-#, fuzzy
-#| msgid "The authorities of the clients' certificates: a PEM file, PEM in memory, or both."
 msgid "The authorities of the clients' certificates: a PEM file, more files (from 1.6.0 on), PEM in memory, or several of these: all count."
-msgstr "各客户端证书的 CA：PEM 文件、内存中的 PEM，或两者都有。"
+msgstr "各客户端证书的 CA：PEM 文件、更多文件（自 1.6.0 起）、内存中的 PEM，或同时使用其中几种：全部都算数。"
 
 #: docs/java/agility.md
 msgid "The other options are those of [a listener](1): which TLS it accepts (unset, TLS 1.2 or later with the default cipher suites), and the limits of a message. Zero is the default of each, and of the durations and numbers above:"
@@ -2239,11 +2219,11 @@ msgstr "null：5 分钟"
 
 #: docs/java/agility.md
 msgid "none: nothing is looked for"
-msgstr ""
+msgstr "没有：不查找任何内容"
 
 #: docs/java/agility.md
 msgid "The certificate revocation lists (CRL), PEM, in a file, in more files or in memory (all count), in which the certificate of each client and those of its chain are looked for: a revoked one is not let in. A file is read again for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in ([revoked certificates](1)). A connection already open goes on. From 1.6.0 on, as the two rows below."
-msgstr ""
+msgstr "PEM 格式的证书吊销列表（CRL），可以在一个文件中、在更多文件中或在内存中（全部都算数），会在其中查找每个客户端的证书及其证书链中的证书：已吊销的证书不能进入。每个连接都会重新读取文件，在文件无法使用或其 *Next Update* 已过期间，任何客户端都不能进入（[已吊销的证书](1)）。已经打开的连接会继续。自 1.6.0 起，以下两行也是如此。"
 
 #: docs/java/agility.md
 msgid "null: 120 seconds, or `timeout` if that is longer or for ever"
@@ -2255,7 +2235,7 @@ msgstr "一条完整消息在连接上可以用多长时间，从第一个字节
 
 #: docs/java/agility.md
 msgid "The defaults have names, from 1.6.0 on. Those of a central server: `CentralServer.DEFAULT_EVERY`, `CentralServer.DEFAULT_PING`, `CentralServer.DEFAULT_HANDSHAKES`, `CentralServer.DEFAULT_HANDSHAKES_PER_ADDRESS`, `CentralServer.DEFAULT_HANDSHAKE_TIMEOUT`, `CentralServer.DEFAULT_MAX_CONNECTIONS`, `CentralServer.DEFAULT_MAX_CONNECTIONS_PER_CLIENT`, `CentralServer.DEFAULT_MAX_MESSAGE_SIZE`, `CentralServer.CLIENTS_FILE`, `CentralServer.STATE_FOLDER` and `CentralServer.STATUS_FILE`. Those of a store: `Store.DEFAULT_RECONNECT_SHORTEST`, `Store.DEFAULT_RECONNECT_LONGEST` and `Store.SHORTEST_INTERVAL`, the last one for both."
-msgstr ""
+msgstr "自 1.6.0 起，各默认值都有名称。中央服务器的：`CentralServer.DEFAULT_EVERY`、`CentralServer.DEFAULT_PING`、`CentralServer.DEFAULT_HANDSHAKES`、`CentralServer.DEFAULT_HANDSHAKES_PER_ADDRESS`、`CentralServer.DEFAULT_HANDSHAKE_TIMEOUT`、`CentralServer.DEFAULT_MAX_CONNECTIONS`、`CentralServer.DEFAULT_MAX_CONNECTIONS_PER_CLIENT`、`CentralServer.DEFAULT_MAX_MESSAGE_SIZE`、`CentralServer.CLIENTS_FILE`、`CentralServer.STATE_FOLDER` 和 `CentralServer.STATUS_FILE`。存储的：`Store.DEFAULT_RECONNECT_SHORTEST`、`Store.DEFAULT_RECONNECT_LONGEST` 和 `Store.SHORTEST_INTERVAL`，最后一个用于两者。"
 
 #: docs/java/agility.md
 msgid "A central server and a program of the same process that listens to it ([`CentralExample.java`](1)):"
@@ -2323,7 +2303,7 @@ msgstr "该示例检查自己的 KMS，然后让中央服务器询问（[`Policy
 
 #: docs/java/agility.md
 msgid "`KmsReport.json()`, `CheckAnswer.json()`, `ClientReport.json()` give the document that [every language gives](1) (from 1.6.0 on)."
-msgstr ""
+msgstr "`KmsReport.json()`、`CheckAnswer.json()`、`ClientReport.json()` 给出[每种语言都给出的](1)文档（自 1.6.0 起）。"
 
 #: docs/java/agility.md
 msgid "Running the examples"
@@ -2407,7 +2387,7 @@ msgstr "`Source`、`ServerConnection`、`Store`、`StoreOptions`、`Change`（�
 
 #: docs/csharp/agility.md
 msgid "`Load(path)` and `LoadText(text)`: a [server profile](1) loaded into the agility library, for `ServerConnection.ProfileProduct`. From 1.6.0 on one loaded with the core's `Profile.Load` is there too, and needs no call of this."
-msgstr ""
+msgstr "`Load(path)` 和 `LoadText(text)`：加载到密码敏捷性库中的[服务器 profile](1)，用于 `ServerConnection.ProfileProduct`。自 1.6.0 起，用核心的 `Profile.Load` 加载的 profile 在这里也可以使用，不需要在这里再次加载。"
 
 #: docs/csharp/agility.md
 msgid "What went wrong: its `Status`, an `AgilityStatus` (`InvalidPolicy`, `Io`, `Signature`, `Unavailable`, `Failed`, `Refused`, `InvalidArgument`, `InvalidRequest`, `Configuration`, `Internal`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `Line`, `Column` and `Key`. What the server or the connection says to the program's client is the core's `KmipException`."
@@ -2487,7 +2467,7 @@ msgstr "已取消的任务不再发送任何内容，并抛出 `OperationCancele
 
 #: docs/csharp/agility.md
 msgid "Of these tasks only `ReencryptSteps` gives several `Step` at once. Send them in one `Batch`, in their order, with `batch.Ephemeral` on those that are `Ephemeral`, and call `steps.Answer` with the `DecryptResponse` or the `EncryptResponse` of each, or `steps.Fail` once if the batch fails. `Next` throws an `InvalidOperationException`, and changes nothing, if an answer is missing. `Dispose` before the end stops the task: `Result` gives the new key if there is one, and otherwise throws an `OperationCanceledException`."
-msgstr ""
+msgstr "在这些任务中，只有 `ReencryptSteps` 会一次给出多个 `Step`。请按顺序在一个 `Batch` 中发送它们，对标为 `Ephemeral` 的请求使用 `batch.Ephemeral`，并以每个请求的 `DecryptResponse` 或 `EncryptResponse` 调用 `steps.Answer`；如果批处理失败，则只调用一次 `steps.Fail`。如果缺少响应，`Next` 会抛出 `InvalidOperationException`，并且不更改任何内容。在结束之前调用 `Dispose` 会停止任务：如果有新密钥，`Result` 会给出它，否则抛出 `OperationCanceledException`。"
 
 #: docs/csharp/agility.md
 msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `TimeSpan`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it. `timeLimit` is that of [`guard.Inventory`](1)."
@@ -2598,10 +2578,8 @@ msgid "`new Store(source, options)` takes the source, and a `StoreOptions` that 
 msgstr "`new Store(source, options)` 接受来源，以及说明方式的 `StoreOptions`：`Every`（存储自己的线程；没有它时，由程序调用 `Refresh()`）、`Floor`、`SignedBy`、`ReconnectShortest` 和 `ReconnectLongest`、`RememberSerials`、`WhenUnavailable`（`KeepLast` 或 `Refuse`）。`ServerConnection` 归存储自己所有，独立于程序的客户端：主机、`Port`、`CaFile`、`CertificateFile` 和 `KeyFile`（必需：双向 TLS）、`Version`、`ProfileProduct` 和 `ProfileVersion`、`Timeout`："
 
 #: docs/csharp/agility.md
-#, fuzzy
-#| msgid "`Connection::options` takes the `ClientOptions` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store::check_with` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
 msgid "`new ServerConnection(options)` takes the `ClientOptions` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store.CheckWith` checks a KMS with it. It may have a trace and a request hook, from 1.6.0 on: the store makes [a client](1) of it each time. A profile and a vendor are ones that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
-msgstr "`Connection::options` 接受核心的 `ClientOptions`，并且不能同时给出其他任何内容：即连接的全部设置，可以使用 HTTPS，采用 JSON 或 XML，证书来自内存或为 PKCS#12，还有凭据和 profile。存储用它读取策略，`Store::check_with` 用它检查 KMS。跟踪和请求钩子属于客户端，在这里会遭到拒绝。profile 必须是密码敏捷性库所认识的。中央服务器只使用基于 TLS 的 TTLV。自 1.4.0 起。"
+msgstr "`new ServerConnection(options)` 接受核心的 `ClientOptions`，并且不能同时给出其他任何内容：即连接的全部设置，可以使用 HTTPS，采用 JSON 或 XML，证书来自内存或为 PKCS#12，还有凭据和 profile。存储用它读取策略，`Store.CheckWith` 用它检查 KMS。自 1.6.0 起，它可以有跟踪和请求钩子：存储每次都用它创建一个[客户端](1)。profile 和厂商必须是密码敏捷性库所认识的。中央服务器只使用基于 TLS 的 TTLV。自 1.4.0 起。"
 
 #: docs/csharp/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give a function (a `Func<ServerConnection>`) that returns the `ServerConnection`. `Source.Kmip`, `Source.Central` and `Store.CheckWith` take it. The store calls it for each connection it opens. From 1.5.0 on."
@@ -2629,11 +2607,11 @@ msgstr "库所制作的密码副本会擦除。.NET 的 `string` 则无法擦除
 
 #: docs/csharp/agility.md
 msgid "`new ServerConnection(client)`, in that function, makes the store use a client of the core, connected already: any, also one over a transport of the program (`Client.Over`), with its trace, its request hook, its credentials and its retries. The requests of the store are requests of that client. From 1.6.0 on."
-msgstr ""
+msgstr "在该函数中，`new ServerConnection(client)` 使存储使用核心的一个客户端，它已经连接：可以是任何客户端，包括基于程序的传输的客户端（`Client.Over`），带有它的跟踪、请求钩子、凭据和重试。存储的请求就是该客户端的请求。自 1.6.0 起。"
 
 #: docs/csharp/agility.md
 msgid "**For a central server** it is one that `Client.Serve` would take: not over HTTPS, nor with a connection for each request."
-msgstr ""
+msgstr "**对于中央服务器**，它必须是 `Client.Serve` 会接受的客户端：不能使用 HTTPS，也不能每个请求使用一个连接。"
 
 #: docs/csharp/agility.md
 msgid "A folder, changed while the program runs ([`StoreExample.cs`](1)):"
@@ -2693,7 +2671,7 @@ msgstr "一条完整消息在连接上可以用多长时间，从第一个字节
 
 #: docs/csharp/agility.md
 msgid "The defaults have names, from 1.6.0 on. Those of a central server: `CentralOptions.DefaultEvery`, `CentralOptions.DefaultPing`, `CentralOptions.DefaultHandshakes`, `CentralOptions.DefaultHandshakesPerAddress`, `CentralOptions.DefaultHandshakeTimeout`, `CentralOptions.DefaultMaxConnections`, `CentralOptions.DefaultMaxConnectionsPerClient`, `CentralOptions.DefaultMaxMessageSize`, `CentralOptions.ClientsFile`, `CentralOptions.StateFolder` and `CentralOptions.StatusFile`. Those of a store: `StoreOptions.DefaultReconnectShortest`, `StoreOptions.DefaultReconnectLongest` and `StoreOptions.ShortestInterval`, the last one for both."
-msgstr ""
+msgstr "自 1.6.0 起，各默认值都有名称。中央服务器的：`CentralOptions.DefaultEvery`、`CentralOptions.DefaultPing`、`CentralOptions.DefaultHandshakes`、`CentralOptions.DefaultHandshakesPerAddress`、`CentralOptions.DefaultHandshakeTimeout`、`CentralOptions.DefaultMaxConnections`、`CentralOptions.DefaultMaxConnectionsPerClient`、`CentralOptions.DefaultMaxMessageSize`、`CentralOptions.ClientsFile`、`CentralOptions.StateFolder` 和 `CentralOptions.StatusFile`。存储的：`StoreOptions.DefaultReconnectShortest`、`StoreOptions.DefaultReconnectLongest` 和 `StoreOptions.ShortestInterval`，最后一个用于两者。"
 
 #: docs/csharp/agility.md
 msgid "A central server and a program of the same process that listens to it ([`CentralExample.cs`](1)):"
@@ -2749,7 +2727,7 @@ msgstr "该示例检查自己的 KMS，然后让中央服务器询问（[`Policy
 
 #: docs/csharp/agility.md
 msgid "The `Json` of a `KmsReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](1) (from 1.6.0 on)."
-msgstr ""
+msgstr "`KmsReport`、`CheckAnswer` 和 `ClientReport` 的 `Json` 是[每种语言都给出的](1)文档（自 1.6.0 起）。"
 
 #: docs/csharp/agility.md
 msgid "`CentralExample`, `PolicyCheckExample`, `PolicyTargetingExample` and `PolicyDeprecateExample` also need `CENTRAL_CERT` and `CENTRAL_KEY`, the central server's certificate for `localhost` and its key, signed by the authority of `KMIP_CA`; the first two, the server's folder as their argument."
@@ -2845,7 +2823,7 @@ msgstr "`create_key` 所创建的密钥；它所发送的请求，用于以其�
 
 #: docs/cpp/agility.md
 msgid "A [server profile](1) loaded into the agility library, for `Connection::profile_product`. From 1.6.0 on one loaded with the core's `Profile::load` is there too, and needs no call of this."
-msgstr ""
+msgstr "加载到密码敏捷性库中的[服务器 profile](1)，用于 `Connection::profile_product`。自 1.6.0 起，用核心的 `Profile::load` 加载的 profile 在这里也可以使用，不需要在这里再次加载。"
 
 #: docs/cpp/agility.md
 msgid "The central server and its commands."
@@ -2945,11 +2923,11 @@ msgstr "一旦要求停止，任务就不再发送任何内容，它的 future �
 
 #: docs/cpp/agility.md
 msgid "From 1.6.0 on, each task has another pair, with `_steps` at the end, which takes the version of KMIP in place of the client and gives a `Steps`. It sends nothing: the program does, [its own way](1)."
-msgstr ""
+msgstr "自 1.6.0 起，每个任务还有另一对方法，名称以 `_steps` 结尾，它们接受 KMIP 的版本来代替客户端，并给出 `Steps`。它不发送任何内容：由程序[以自己的方式](1)发送。"
 
 #: docs/cpp/agility.md
 msgid "The `request` of a `Step` is an `AnyRequest`, a `std::variant` of all there may be. Of these tasks only `reencrypt_steps` gives several at once. Send them in one `Batch`, in their order, with `batch.ephemeral` on those that are `ephemeral`, and call `steps.answer` with the `DecryptResponse` or the `EncryptResponse` of each, or `steps.fail` once if the batch fails. `next` throws `Status::InvalidArgument`, and changes nothing, if an answer is missing. `close`, or the destructor, stops the task before its end: `result` gives the new key if there is one, and otherwise throws a `CancelledError`."
-msgstr ""
+msgstr "`Step` 的 `request` 是一个 `AnyRequest`，即包含所有可能请求的 `std::variant`。在这些任务中，只有 `reencrypt_steps` 会一次给出多个请求。请按顺序在一个 `Batch` 中发送它们，对标为 `ephemeral` 的请求使用 `batch.ephemeral`，并以每个请求的 `DecryptResponse` 或 `EncryptResponse` 调用 `steps.answer`；如果批处理失败，则只调用一次 `steps.fail`。如果缺少响应，`next` 会抛出 `Status::InvalidArgument`，并且不更改任何内容。`close` 或析构函数会在任务结束之前停止它：如果有新密钥，`result` 会给出它，否则抛出 `CancelledError`。"
 
 #: docs/cpp/agility.md
 msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `std::chrono` duration; `page_size`, the *Maximum Items* of each *Locate*; 500 without it. `time_limit` is that of [`guard.inventory`](1)."
@@ -3076,10 +3054,8 @@ msgid "`Store(source, options)`, whose `StoreOptions` say how: `every` (a thread
 msgstr "`Store(source, options)`，其 `StoreOptions` 说明方式：`every`（存储自己的线程；没有它时，由程序调用 `refresh()`）、`floor`、`signed_by`、`reconnect_shortest` 和 `reconnect_longest`、`remember_serials`、`when_unavailable`（`KeepLast` 或 `Refuse`）。`Connection` 归存储自己所有，独立于程序的客户端：`host`、`port`、`ca_file`、`certificate_file` 和 `key_file`（必需：双向 TLS）、`version`、`profile_product` 和 `profile_version`、`timeout`。"
 
 #: docs/cpp/agility.md
-#, fuzzy
-#| msgid "`Connection::options` takes the `ClientOptions` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store::check_with` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
 msgid "`Connection::options` takes the `ClientOptions` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store::check_with` checks a KMS with it. It may have a trace and a request hook, from 1.6.0 on: the store makes [a client](1) of it each time. A profile and a vendor are ones that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
-msgstr "`Connection::options` 接受核心的 `ClientOptions`，并且不能同时给出其他任何内容：即连接的全部设置，可以使用 HTTPS，采用 JSON 或 XML，证书来自内存或为 PKCS#12，还有凭据和 profile。存储用它读取策略，`Store::check_with` 用它检查 KMS。跟踪和请求钩子属于客户端，在这里会遭到拒绝。profile 必须是密码敏捷性库所认识的。中央服务器只使用基于 TLS 的 TTLV。自 1.4.0 起。"
+msgstr "`Connection::options` 接受核心的 `ClientOptions`，并且不能同时给出其他任何内容：即连接的全部设置，可以使用 HTTPS，采用 JSON 或 XML，证书来自内存或为 PKCS#12，还有凭据和 profile。存储用它读取策略，`Store::check_with` 用它检查 KMS。自 1.6.0 起，它可以有跟踪和请求钩子：存储每次都用它创建一个[客户端](1)。profile 和厂商必须是密码敏捷性库所认识的。中央服务器只使用基于 TLS 的 TTLV。自 1.4.0 起。"
 
 #: docs/cpp/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give a function (`ConnectionFunction`) that returns the `Connection`. `Source::kmip`, `Source::central` and `Store::check_with` take it. The store calls it for each connection it opens. From 1.5.0 on."
@@ -3107,11 +3083,11 @@ msgstr "库所制作的密码副本会擦除，`Secret` 会自行擦除（[机�
 
 #: docs/cpp/agility.md
 msgid "`Connection::client`, in that function, makes the store use a client of the core, connected already: any, also one over a transport of the program (`Client::over`), with its trace, its request hook, its credentials and its retries. The requests of the store are requests of that client. From 1.6.0 on."
-msgstr ""
+msgstr "在该函数中，`Connection::client` 使存储使用核心的一个客户端，它已经连接：可以是任何客户端，包括基于程序的传输的客户端（`Client::over`），带有它的跟踪、请求钩子、凭据和重试。存储的请求就是该客户端的请求。自 1.6.0 起。"
 
 #: docs/cpp/agility.md
 msgid "**For a central server** it is one that `Client::serve` would take: not over HTTPS, nor with a connection for each request."
-msgstr ""
+msgstr "**对于中央服务器**，它必须是 `Client::serve` 会接受的客户端：不能使用 HTTPS，也不能每个请求使用一个连接。"
 
 #: docs/cpp/agility.md
 msgid "A folder, changed while the program runs ([`store.cpp`](1)):"
@@ -3167,7 +3143,7 @@ msgstr "一条完整消息在连接上可以用多长时间，从第一个字节
 
 #: docs/cpp/agility.md
 msgid "The defaults have names, from 1.6.0 on. Those of a central server: `kDefaultEvery`, `kDefaultPing`, `kDefaultHandshakes`, `kDefaultHandshakesPerAddress`, `kDefaultHandshakeTimeout`, `kDefaultMaxConnections`, `kDefaultMaxConnectionsPerClient`, `kDefaultMaxMessageSize`, `kClientsFile`, `kStateFolder` and `kStatusFile`. Those of a store: `kDefaultReconnectShortest`, `kDefaultReconnectLongest` and `kShortestInterval`, the last one for both."
-msgstr ""
+msgstr "自 1.6.0 起，各默认值都有名称。中央服务器的：`kDefaultEvery`、`kDefaultPing`、`kDefaultHandshakes`、`kDefaultHandshakesPerAddress`、`kDefaultHandshakeTimeout`、`kDefaultMaxConnections`、`kDefaultMaxConnectionsPerClient`、`kDefaultMaxMessageSize`、`kClientsFile`、`kStateFolder` 和 `kStatusFile`。存储的：`kDefaultReconnectShortest`、`kDefaultReconnectLongest` 和 `kShortestInterval`，最后一个用于两者。"
 
 #: docs/cpp/agility.md
 msgid "A central server and a program of the same process that listens to it ([`central.cpp`](1)):"
@@ -3219,7 +3195,7 @@ msgstr "该示例检查自己的 KMS，然后让中央服务器询问（[`policy
 
 #: docs/cpp/agility.md
 msgid "The `json` of a `KmsReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](1) (from 1.6.0 on)."
-msgstr ""
+msgstr "`KmsReport`、`CheckAnswer` 和 `ClientReport` 的 `json` 是[每种语言都给出的](1)文档（自 1.6.0 起）。"
 
 #: docs/cpp/agility.md
 msgid "`agility_example_central`, `agility_example_policy_check`, `agility_example_policy_targeting` and `agility_example_policy_deprecate` also need `CENTRAL_CERT` and `CENTRAL_KEY`, the central server's certificate for `localhost` and its key, signed by the authority of `KMIP_CA`; the first two, the server's folder as their argument."
@@ -3290,10 +3266,8 @@ msgid "The central server, and its commands."
 msgstr "中央服务器，以及它的各命令。"
 
 #: docs/python/agility.md
-#, fuzzy
-#| msgid "Load a [server profile](1) into the agility library, for `profile` of `Connection`. Each library has its own: one loaded with the core's `Profile.load` is not seen here, so a program that needs one in both loads it in both."
 msgid "Load a [server profile](1) into the agility library, for `profile` of `Connection`. From 1.6.0 on one loaded with the core's `Profile.load` is there too, and needs no call of this."
-msgstr "把[服务器 profile](1) 加载到密码敏捷性库中，用于 `Connection` 的 `profile`。每个库有自己的 profile：用核心的 `Profile.load` 加载的 profile 在这里看不到，因此在两者中都需要它的程序要在两者中都加载。"
+msgstr "把[服务器 profile](1) 加载到密码敏捷性库中，用于 `Connection` 的 `profile`。自 1.6.0 起，用核心的 `Profile.load` 加载的 profile 在这里也可以使用，不需要在这里再次加载。"
 
 #: docs/python/agility.md
 msgid "What went wrong: its `status` (`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `line`, `column` and `key`. What the server or the connection says is the core's `KmipError`."
@@ -3389,11 +3363,11 @@ msgstr "在此期间取消的 asyncio 任务不再发送任何内容。只进行
 
 #: docs/python/agility.md
 msgid "From 1.6.0 on, each task has another pair, with `_steps` at the end, which takes the version of KMIP in place of the client and gives a `Steps`. It sends nothing: the program does, [its own way](1). It takes what it is given at that moment, and raises what is wrong in it: the guard may be closed after it."
-msgstr ""
+msgstr "自 1.6.0 起，每个任务还有另一对方法，名称以 `_steps` 结尾，它们接受 KMIP 的版本来代替客户端，并给出 `Steps`。它不发送任何内容：由程序[以自己的方式](1)发送。它在那一刻取得所给出的内容，如果其中有错误就引发异常：之后可以关闭守卫。"
 
 #: docs/python/agility.md
 msgid "Of these tasks only `reencrypt_steps` gives several `Step` at once. Send them in one batch, in their order, with `batch.ephemeral` on those that are `ephemeral`, and call `steps.answer` with what `results.get` gives for each, or `steps.fail` once if the batch fails. `next` raises a `ValueError`, and changes nothing, if an answer is missing. `close`, or the end of the `with`, stops the task before its end: `result` then raises an `asyncio.CancelledError`, which has the new key in its attribute `rotated` or `renewed` if there is one. No event loop is needed."
-msgstr ""
+msgstr "在这些任务中，只有 `reencrypt_steps` 会一次给出多个 `Step`。请按顺序在一个批处理中发送它们，对标为 `ephemeral` 的请求使用 `batch.ephemeral`，并以 `results.get` 为每个请求所给出的内容调用 `steps.answer`；如果批处理失败，则只调用一次 `steps.fail`。如果缺少响应，`next` 会引发 `ValueError`，并且不更改任何内容。`close` 或 `with` 的结束会在任务结束之前停止它：随后 `result` 引发 `asyncio.CancelledError`，如果有新密钥，它在该异常的属性 `rotated` 或 `renewed` 中。不需要事件循环。"
 
 #: docs/python/agility.md
 msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `timedelta`; `page_size`, the *Maximum Items* of each *Locate*. `time_limit` is that of [`guard.inventory`](1)."
@@ -3504,10 +3478,8 @@ msgid "Every duration of this package is a `timedelta`, here and in a central se
 msgstr "该包的每个时长都是 `timedelta`，这里和中央服务器中都是如此；只有轮换或续期的 `offset` 是秒数。"
 
 #: docs/python/agility.md
-#, fuzzy
-#| msgid "Instead of a `Connection`, the `Options` of the core can be given, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `store.check_with` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
 msgid "Instead of a `Connection`, the `Options` of the core can be given, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `store.check_with` checks a KMS with it. It may have a trace and a request hook, from 1.6.0 on: the store makes [a client](1) of it each time. A profile and a vendor are ones that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
-msgstr "可以给出核心的 `Options` 来代替 `Connection`，并且不能同时给出其他任何内容：即连接的全部设置，可以使用 HTTPS，采用 JSON 或 XML，证书来自内存或为 PKCS#12，还有凭据和 profile。存储用它读取策略，`store.check_with` 用它检查 KMS。跟踪和请求钩子属于客户端，在这里会遭到拒绝。profile 必须是密码敏捷性库所认识的。中央服务器只使用基于 TLS 的 TTLV。自 1.4.0 起。"
+msgstr "可以给出核心的 `Options` 来代替 `Connection`，并且不能同时给出其他任何内容：即连接的全部设置，可以使用 HTTPS，采用 JSON 或 XML，证书来自内存或为 PKCS#12，还有凭据和 profile。存储用它读取策略，`store.check_with` 用它检查 KMS。自 1.6.0 起，它可以有跟踪和请求钩子：存储每次都用它创建一个[客户端](1)。profile 和厂商必须是密码敏捷性库所认识的。中央服务器只使用基于 TLS 的 TTLV。自 1.4.0 起。"
 
 #: docs/python/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give a function that returns the `Connection` or the `Options`. `Source.kmip`, `Source.central` and `store.check_with` take it. The store calls it for each connection it opens. From 1.5.0 on."
@@ -3527,7 +3499,7 @@ msgstr "库所制作的密码副本会擦除。Python 的文本则不会：它�
 
 #: docs/python/agility.md
 msgid "A `Client`, from that function, makes the store use a client of the core, connected already: any, also one over a transport of the program (`Client.over`), with its trace, its request hook, its credentials and its retries. The requests of the store are requests of that client. From 1.6.0 on."
-msgstr ""
+msgstr "由该函数返回 `Client`，会使存储使用核心的一个客户端，它已经连接：可以是任何客户端，包括基于程序的传输的客户端（`Client.over`），带有它的跟踪、请求钩子、凭据和重试。存储的请求就是该客户端的请求。自 1.6.0 起。"
 
 #: docs/python/agility.md
 msgid "A folder, changed while the program runs ([`store.py`](1)):"
@@ -3595,7 +3567,7 @@ msgstr "没有设置：5 分钟"
 
 #: docs/python/agility.md
 msgid "None: nothing is looked for"
-msgstr ""
+msgstr "None：不查找任何内容"
 
 #: docs/python/agility.md
 msgid "unset: 120 seconds, or `timeout` if that is longer or for ever"
@@ -3607,7 +3579,7 @@ msgstr "`timedelta`：一条完整消息在连接上可以用多长时间，从�
 
 #: docs/python/agility.md
 msgid "The defaults have names, from 1.6.0 on. Those of a central server: `DEFAULT_EVERY`, `DEFAULT_PING`, `DEFAULT_HANDSHAKES`, `DEFAULT_HANDSHAKES_PER_ADDRESS`, `DEFAULT_HANDSHAKE_TIMEOUT`, `DEFAULT_MAX_CONNECTIONS`, `DEFAULT_MAX_CONNECTIONS_PER_CLIENT`, `DEFAULT_MAX_MESSAGE_SIZE`, `CLIENTS_FILE`, `STATE_FOLDER` and `STATUS_FILE`. Those of a store: `DEFAULT_RECONNECT` and `SHORTEST_INTERVAL`, the last one for both."
-msgstr ""
+msgstr "自 1.6.0 起，各默认值都有名称。中央服务器的：`DEFAULT_EVERY`、`DEFAULT_PING`、`DEFAULT_HANDSHAKES`、`DEFAULT_HANDSHAKES_PER_ADDRESS`、`DEFAULT_HANDSHAKE_TIMEOUT`、`DEFAULT_MAX_CONNECTIONS`、`DEFAULT_MAX_CONNECTIONS_PER_CLIENT`、`DEFAULT_MAX_MESSAGE_SIZE`、`CLIENTS_FILE`、`STATE_FOLDER` 和 `STATUS_FILE`。存储的：`DEFAULT_RECONNECT` 和 `SHORTEST_INTERVAL`，最后一个用于两者。"
 
 #: docs/python/agility.md
 msgid "A central server and a program of the same process that listens to it ([`central.py`](1)):"
@@ -3735,7 +3707,7 @@ msgstr "[服务器的哪些证书即将到期，以及如何续期](1)（自 1.2
 
 #: docs/go/agility.md
 msgid "Load a [server profile](1) into the agility library, for `Connection.ProfileProduct`. From 1.6.0 on one loaded with the core's `kmipkit.LoadProfileFile` is there too, and needs no call of this."
-msgstr ""
+msgstr "把[服务器 profile](1) 加载到密码敏捷性库中，用于 `Connection.ProfileProduct`。自 1.6.0 起，用核心的 `kmipkit.LoadProfileFile` 加载的 profile 在这里也可以使用，不需要在这里再次加载。"
 
 #: docs/go/agility.md
 msgid "What went wrong: its `Kind` (`StatusInvalidPolicy`, `StatusIO`, `StatusSignature`, `StatusUnavailable`, `StatusFailed`, `StatusRefused`, `StatusConfiguration`, `StatusInvalidArgument`, `StatusInvalidRequest`, `StatusInternal`, [those of a rotation](1), [those of a migration](2)), and for a policy that cannot be read, its `Line`, `Column` and `Key`; `ErrClosed`, an object used after `Close`. What the server or the connection says is the core's `*kmipkit.Error`."
@@ -3815,11 +3787,11 @@ msgstr "使用两者时，在每个请求之前都会查看 `ctx`，如果它为
 
 #: docs/go/agility.md
 msgid "From 1.6.0 on, each task has another pair, with `Steps` at the end, which takes the version of KMIP in place of the client and gives a `*Steps`. It sends nothing: the program does, [its own way](1). It takes what it is given at that moment: the guard may be closed after it. If something is wrong in it, the first `Next` gives no request, and `Result` has the error."
-msgstr ""
+msgstr "自 1.6.0 起，每个任务还有另一对方法，名称以 `Steps` 结尾，它们接受 KMIP 的版本来代替客户端，并给出 `*Steps`。它不发送任何内容：由程序[以自己的方式](1)发送。它在那一刻取得所给出的内容：之后可以关闭守卫。如果其中有错误，第一个 `Next` 不给出请求，`Result` 则含有该错误。"
 
 #: docs/go/agility.md
 msgid "Of these tasks only `ReencryptSteps` gives several `Step` at once. Send them in one batch, in their order, with `batch.Ephemeral` on those that are `Ephemeral`, and call `steps.AnswerWith` with the `*kmipkit.DecryptResponse` or the `*kmipkit.EncryptResponse` of each, or `steps.Fail` once if the batch fails. The error of `Next` says that an answer is missing, and nothing changes. `Close` before the end stops the task: `Result` gives the new key if there is one, and otherwise `context.Canceled`. Without `Close`, a goroutine waits for ever."
-msgstr ""
+msgstr "在这些任务中，只有 `ReencryptSteps` 会一次给出多个 `Step`。请按顺序在一个批处理中发送它们，对标为 `Ephemeral` 的请求使用 `batch.Ephemeral`，并以每个请求的 `*kmipkit.DecryptResponse` 或 `*kmipkit.EncryptResponse` 调用 `steps.AnswerWith`；如果批处理失败，则只调用一次 `steps.Fail`。如果缺少响应，`Next` 的错误会说明这一点，并且不会更改任何内容。在结束之前调用 `Close` 会停止任务：如果有新密钥，`Result` 会给出它，否则给出 `context.Canceled`。如果没有 `Close`，会有一个 goroutine 永远等待。"
 
 #: docs/go/agility.md
 msgid "The certificates the client sees: a `*CertificateInventory`. `within` is a `time.Duration`; `options`, which may be nil, an `InventoryOptions`: its `PageSize` is the *Maximum Items* of each *Locate* (0: 500), and its `TimeLimit` is that of [`guard.Inventory`](1)."
@@ -3950,10 +3922,8 @@ msgid "`NewStore(source, options)` takes the source, and `StoreOptions` says how
 msgstr "`NewStore(source, options)` 接受来源，`StoreOptions` 说明方式：`Every`（存储自己的 goroutine；没有它时，由程序调用 `Refresh()`）、`Floor`、`SignedBy`、`ReconnectShortest` 和 `ReconnectLongest`、`RememberSerials`、`WhenUnavailable`。`Connection` 归存储自己所有，独立于程序的客户端：`Host`、`Port`、`CAFile`、`CertificateFile` 和 `KeyFile`（两者都是必需的：双向 TLS）、`Version`、`ProfileProduct` 和 `ProfileVersion`、`Timeout`。"
 
 #: docs/go/agility.md
-#, fuzzy
-#| msgid "`Connection.Options` takes the `Options` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store.CheckWith` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.3.0 on."
 msgid "`Connection.Options` takes the `Options` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `Store.CheckWith` checks a KMS with it. It may have a trace and a request hook, from 1.6.0 on: the store makes [a client](1) of it each time. A profile and a vendor are ones that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.3.0 on."
-msgstr "`Connection.Options` 接受核心的 `Options`，并且不能同时给出其他任何内容：即连接的全部设置，可以使用 HTTPS，采用 JSON 或 XML，证书来自内存或为 PKCS#12，还有凭据和 profile。存储用它读取策略，`Store.CheckWith` 用它检查 KMS。跟踪和请求钩子属于客户端，在这里会遭到拒绝。profile 必须是密码敏捷性库所认识的。中央服务器只使用基于 TLS 的 TTLV。自 1.3.0 起。"
+msgstr "`Connection.Options` 接受核心的 `Options`，并且不能同时给出其他任何内容：即连接的全部设置，可以使用 HTTPS，采用 JSON 或 XML，证书来自内存或为 PKCS#12，还有凭据和 profile。存储用它读取策略，`Store.CheckWith` 用它检查 KMS。自 1.6.0 起，它可以有跟踪和请求钩子：存储每次都用它创建一个[客户端](1)。profile 和厂商必须是密码敏捷性库所认识的。中央服务器只使用基于 TLS 的 TTLV。自 1.3.0 起。"
 
 #: docs/go/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give a function that returns the `Connection`. `SourceKMIPFunc`, `SourceCentralFunc` and `Store.CheckWithFunc` take it, where `SourceKMIP`, `SourceCentral` and `Store.CheckWith` take the `Connection`. The store calls it for each connection it opens. From 1.5.0 on."
@@ -3985,7 +3955,7 @@ msgstr "库所制作的密码副本会擦除。Go 的字符串则无法擦除（
 
 #: docs/go/agility.md
 msgid "`Connection.Client`, in that function, makes the store use a client of the core, connected already: any, also one over a transport of the program (`kmipkit.ClientOver`), with its trace, its request hook, its credentials and its retries. The requests of the store are requests of that client. From 1.6.0 on."
-msgstr ""
+msgstr "在该函数中，`Connection.Client` 使存储使用核心的一个客户端，它已经连接：可以是任何客户端，包括基于程序的传输的客户端（`kmipkit.ClientOver`），带有它的跟踪、请求钩子、凭据和重试。存储的请求就是该客户端的请求。自 1.6.0 起。"
 
 #: docs/go/agility.md
 msgid "A folder, changed while the program runs ([`examples/store`](1)):"
@@ -4041,7 +4011,7 @@ msgstr "一条完整消息在连接上可以用多长时间，从第一个字节
 
 #: docs/go/agility.md
 msgid "The defaults have names, from 1.6.0 on. Those of a central server: `DefaultEvery`, `DefaultPing`, `DefaultHandshakes`, `DefaultHandshakesPerAddress`, `DefaultHandshakeTimeout`, `DefaultMaxConnections`, `DefaultMaxConnectionsPerClient`, `DefaultMaxMessageSize`, `ClientsFile`, `StateFolder` and `StatusFile`. Those of a store: `DefaultReconnectShortest`, `DefaultReconnectLongest` and `ShortestInterval`, the last one for both."
-msgstr ""
+msgstr "自 1.6.0 起，各默认值都有名称。中央服务器的：`DefaultEvery`、`DefaultPing`、`DefaultHandshakes`、`DefaultHandshakesPerAddress`、`DefaultHandshakeTimeout`、`DefaultMaxConnections`、`DefaultMaxConnectionsPerClient`、`DefaultMaxMessageSize`、`ClientsFile`、`StateFolder` 和 `StatusFile`。存储的：`DefaultReconnectShortest`、`DefaultReconnectLongest` 和 `ShortestInterval`，最后一个用于两者。"
 
 #: docs/go/agility.md
 msgid "A central server and a program of the same process that listens to it ([`examples/central`](1)):"
@@ -4105,7 +4075,7 @@ msgstr "该示例检查自己的 KMS，然后让中央服务器询问（[`exampl
 
 #: docs/go/agility.md
 msgid "The `JSON` of a `KMSReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](1) (from 1.6.0 on)."
-msgstr ""
+msgstr "`KMSReport`、`CheckAnswer` 和 `ClientReport` 的 `JSON` 是[每种语言都给出的](1)文档（自 1.6.0 起）。"
 
 #: docs/go/agility.md
 msgid "From `bindings/go-agility`, after `make`, against any KMS named as for the core's examples (`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`):"
@@ -4184,10 +4154,8 @@ msgid "[The central server](1), and its commands."
 msgstr "[中央服务器](1)，以及它的各命令。"
 
 #: docs/node/agility.md
-#, fuzzy
-#| msgid "Load a [server profile](1) for the `profile` of a `Connection`. Each library has its own: one loaded with the core's `Profile.load` is not seen here."
 msgid "Load a [server profile](1) for the `profile` of a `Connection`. From 1.6.0 on one loaded with the core's `Profile.load` is there too, and needs no call of this."
-msgstr "加载[服务器 profile](1)，用于 `Connection` 的 `profile`。每个库有自己的 profile：用核心的 `Profile.load` 加载的 profile 在这里看不到。"
+msgstr "加载[服务器 profile](1)，用于 `Connection` 的 `profile`。自 1.6.0 起，用核心的 `Profile.load` 加载的 profile 在这里也可以使用，不需要在这里再次加载。"
 
 #: docs/node/agility.md
 msgid "What went wrong: `status`, the same as text in `code` (`KMIP_AGILITY_INVALID_POLICY`), and for a policy that cannot be read, its `line`, `column` and `key` (`AgilityErrorFields`). What the server or the connection says is a `KmipError` of the core."
@@ -4283,11 +4251,11 @@ msgstr "一旦中止，就不再发送任何内容，任务以核心的 [`Cancel
 
 #: docs/node/agility.md
 msgid "With a `Client` or an `AsyncPool`"
-msgstr ""
+msgstr "使用 `Client` 或 `AsyncPool`"
 
 #: docs/node/agility.md
 msgid "Of these tasks only `reencryptSteps` gives several `Step` at once. Send them in one batch, in their order, with `batch.ephemeral` on those that are `ephemeral`, and call `steps.answer` with what `results.get` gives for each, or `steps.fail` once if the batch fails. `next` fails with an `Error`, and changes nothing, if an answer is missing. `close` before the end stops the task: `result` gives the new key if there is one, and otherwise fails with a `CancelledError`."
-msgstr ""
+msgstr "在这些任务中，只有 `reencryptSteps` 会一次给出多个 `Step`。请按顺序在一个批处理中发送它们，对标为 `ephemeral` 的请求使用 `batch.ephemeral`，并以 `results.get` 为每个请求所给出的内容调用 `steps.answer`；如果批处理失败，则只调用一次 `steps.fail`。如果缺少响应，`next` 会以 `Error` 失败，并且不更改任何内容。在结束之前调用 `close` 会停止任务：如果有新密钥，`result` 会给出它，否则以 `CancelledError` 失败。"
 
 #: docs/node/agility.md
 msgid "What each does, what the server is asked and what to do with each problem, in every language: [Certificates](1). Neither needs a policy nor a guard: a client is enough."
@@ -4426,10 +4394,8 @@ msgid "A `Connection` is the store's own, apart from the program's clients: `hos
 msgstr "`Connection` 归存储自己所有，独立于程序的客户端：`host`、`certificateFile` 和 `keyFile`（必需：双向 TLS）、`port`、`caFile`、`version`、`profile`（`[product, version]`）和 `timeoutMs`。"
 
 #: docs/node/agility.md
-#, fuzzy
-#| msgid "Instead of a `Connection`, an `OptionsConnection`, `{ options }`, takes the `Options` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `store.checkWith` checks a KMS with it. A trace and a request hook are of a client, and are refused here. A profile is one that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
 msgid "Instead of a `Connection`, an `OptionsConnection`, `{ options }`, takes the `Options` of the core, and nothing else beside it: the whole of a connection, over HTTPS, in JSON or XML, with a certificate from memory or in PKCS#12, credentials, a profile. The store reads the policies with it, and `store.checkWith` checks a KMS with it. It may have a trace and a request hook, from 1.6.0 on: the store makes [a client](1) of it each time. A profile and a vendor are ones that the crypto-agility library knows. A central server speaks TTLV over TLS only. From 1.4.0 on."
-msgstr "可以用 `OptionsConnection`，即 `{ options }`，来代替 `Connection`，它接受核心的 `Options`，并且不能同时给出其他任何内容：即连接的全部设置，可以使用 HTTPS，采用 JSON 或 XML，证书来自内存或为 PKCS#12，还有凭据和 profile。存储用它读取策略，`store.checkWith` 用它检查 KMS。跟踪和请求钩子属于客户端，在这里会遭到拒绝。profile 必须是密码敏捷性库所认识的。中央服务器只使用基于 TLS 的 TTLV。自 1.4.0 起。"
+msgstr "可以用 `OptionsConnection`，即 `{ options }`，来代替 `Connection`，它接受核心的 `Options`，并且不能同时给出其他任何内容：即连接的全部设置，可以使用 HTTPS，采用 JSON 或 XML，证书来自内存或为 PKCS#12，还有凭据和 profile。存储用它读取策略，`store.checkWith` 用它检查 KMS。自 1.6.0 起，它可以有跟踪和请求钩子：存储每次都用它创建一个[客户端](1)。profile 和厂商必须是密码敏捷性库所认识的。中央服务器只使用基于 TLS 的 TTLV。自 1.4.0 起。"
 
 #: docs/node/agility.md
 msgid "The files a connection names are read again each time the store connects. A password, a certificate in memory or a host are not: for one that changes while the store lives, give a function (`ConnectionFunction`) that returns the `Connection` or the `OptionsConnection`, or a promise of one. `Source.kmip`, `Source.central` and `store.checkWith` take it (`AnyConnection` is the type of the three). The store calls it for each connection it opens. From 1.5.0 on."
@@ -4457,11 +4423,11 @@ msgstr "库所制作的密码副本会擦除。JavaScript 的文本则无法擦�
 
 #: docs/node/agility.md
 msgid "A `ClientConnection`, `{ client }`, from that function, makes the store use a client of the core, connected already: any, also one over a transport of the program (`Client.over`), with its trace, its request hook, its credentials and its retries. The requests of the store are requests of that client. From 1.6.0 on."
-msgstr ""
+msgstr "由该函数返回 `ClientConnection`，即 `{ client }`，会使存储使用核心的一个客户端，它已经连接：可以是任何客户端，包括基于程序的传输的客户端（`Client.over`），带有它的跟踪、请求钩子、凭据和重试。存储的请求就是该客户端的请求。自 1.6.0 起。"
 
 #: docs/node/agility.md
 msgid "Its functions run on the event loop, and maybe a moment after the store is closed."
-msgstr ""
+msgstr "它的各函数在事件循环上运行，并且可能在存储关闭之后片刻仍会运行。"
 
 #: docs/node/agility.md
 msgid "A folder, changed while the program runs ([`store.ts`](1)):"
@@ -4573,7 +4539,7 @@ msgstr "接受的 TLS 1.2 密码套件和 TLS 1.3 密码套件，采用 OpenSSL 
 
 #: docs/node/agility.md
 msgid "The defaults have names, from 1.6.0 on. Those of a central server: `DEFAULT_EVERY_MS`, `DEFAULT_PING_MS`, `DEFAULT_HANDSHAKES`, `DEFAULT_HANDSHAKES_PER_ADDRESS`, `DEFAULT_HANDSHAKE_TIMEOUT_MS`, `DEFAULT_MAX_CONNECTIONS`, `DEFAULT_MAX_CONNECTIONS_PER_CLIENT`, `DEFAULT_MAX_MESSAGE_SIZE`, `CLIENTS_FILE`, `STATE_FOLDER` and `STATUS_FILE`. Those of a store: `DEFAULT_RECONNECT_MS` and `SHORTEST_INTERVAL_MS`, the last one for both."
-msgstr ""
+msgstr "自 1.6.0 起，各默认值都有名称。中央服务器的：`DEFAULT_EVERY_MS`、`DEFAULT_PING_MS`、`DEFAULT_HANDSHAKES`、`DEFAULT_HANDSHAKES_PER_ADDRESS`、`DEFAULT_HANDSHAKE_TIMEOUT_MS`、`DEFAULT_MAX_CONNECTIONS`、`DEFAULT_MAX_CONNECTIONS_PER_CLIENT`、`DEFAULT_MAX_MESSAGE_SIZE`、`CLIENTS_FILE`、`STATE_FOLDER` 和 `STATUS_FILE`。存储的：`DEFAULT_RECONNECT_MS` 和 `SHORTEST_INTERVAL_MS`，最后一个用于两者。"
 
 #: docs/node/agility.md
 msgid "Zero is the default of each."
@@ -5109,35 +5075,35 @@ msgstr "命令行 [`kmipkit`](1)（自 1.1.0 起）不需要编写程序就能�
 
 #: docs/agility.md
 msgid "A rotation, an inventory, a migration and the other tasks are several requests, and each one depends on the answer to the one before. The calls above send them with your client, or with your asynchronous pool. A program that has to send them its own way (in a queue that others fill too, a few each second, the next one tomorrow) asks for them one at a time: the task says the next request, the program sends it and gives its answer, until there are no more. The requests and the result are those of the call."
-msgstr ""
+msgstr "轮换、清单、迁移和其他任务都由多个请求组成，每个请求都取决于对前一个请求的响应。上面的调用用你的客户端或你的异步连接池发送它们。如果程序必须以自己的方式发送它们（放入其他程序也在使用的队列、每秒发几个、明天再发下一个），可以逐个索取：任务说明下一个请求，程序发送它并交回其响应，直到没有更多请求。请求和结果与上述调用的相同。"
 
 #: docs/agility.md
 msgid "Ask for what comes next. It is one request, or several that go in **one message** (a batch): they decrypt and encrypt again, and one names the output of the other, so that the plaintext does not leave the server. Those that say so go with *Ephemeral*."
-msgstr ""
+msgstr "索取接下来的内容。它是一个请求，或放在**一条消息**中的多个请求（批处理）：它们先解密再重新加密，其中一个指明另一个的输出，这样明文不会离开服务器。注明 *Ephemeral* 的请求要带着它发送。"
 
 #: docs/agility.md
 msgid "Send it with a client whose hook is the guard, as always, and of the KMIP version you said when you began."
-msgstr ""
+msgstr "发送它时，客户端的钩子要与往常一样是守卫，KMIP 版本要与你开始时所说的相同。"
 
 #: docs/agility.md
 msgid "Give the answer, or why there is none. **Give every failure**: some requests have to be refused (a tag that is not right, to know that the server looks at it), and once the server made a new key a failure does not end the task: the result has the new key, with what was left to do."
-msgstr ""
+msgstr "交回响应，或没有响应的原因。**请把每次失败都交回**：有些请求必须遭到拒绝（使用不正确的认证标签，以确认服务器会检查它）；并且一旦服务器创建了新密钥，失败不会结束任务：结果含有新密钥，以及尚未完成的内容。"
 
 #: docs/agility.md
 msgid "When there is nothing more, ask for the result."
-msgstr ""
+msgstr "没有更多内容时，索取结果。"
 
 #: docs/agility.md
 msgid "A task that is not run to its end is closed. If the server had already made a new key, the result has it, as when the call is cancelled. The task lives in the memory of the program: if the program ends in the middle, begin again. A rotation that was cut is seen by looking for the key by its name, and a migration goes on by itself."
-msgstr ""
+msgstr "没有运行到结束的任务要关闭。如果服务器已经创建了新密钥，结果中含有它，与取消调用时相同。任务存在于程序的内存中：如果程序中途结束，请重新开始。中断的轮换可以通过按名称查找密钥来发现，迁移则会自行继续。"
 
 #: docs/agility.md
 msgid "The requests may have a plaintext: do not log them, nor write them to a disk."
-msgstr ""
+msgstr "请求可能含有明文：不要把它们记入日志，也不要写入磁盘。"
 
 #: docs/agility.md
 msgid "How, in [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7) and [Node.js](8)."
-msgstr ""
+msgstr "具体方法见 [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7) 和 [Node.js](8)。"
 
 #: docs/agility.md
 msgid "Another algorithm: migration"
@@ -5657,63 +5623,63 @@ msgstr "做法见 [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python]
 
 #: docs/agility.md
 msgid "The reports as JSON"
-msgstr ""
+msgstr "JSON 格式的报告"
 
 #: docs/agility.md
 msgid "A program that keeps the reports, or hands them to another one, has each as one JSON document. It is the same in the eight languages, and [the C library](1) gives nothing else. A later version may add a key, and does not change one; the order of the keys says nothing. No document has a key, a password or a PIN. The texts of a server and of a program are in them as they came: JSON has their control characters escaped, and whoever shows them has to do it again."
-msgstr ""
+msgstr "要保留报告或把它们交给另一个程序的程序，可以把每个报告作为一个 JSON 文档取得。它在八种语言中都相同，而 [C 库](1)不给出其他形式。之后的版本可能会增加键，但不会更改已有的键；键的顺序不表示任何含义。任何文档都不含密钥、密码或 PIN。服务器和程序的文本按原样包含在其中：JSON 会对其中的控制字符转义，而显示它们的程序必须再次转义。"
 
 #: docs/agility.md
 msgid "[What a KMS can do of a policy](1) (from 1.6.0 on)"
-msgstr ""
+msgstr "[KMS 能执行策略中的哪些内容](1)（自 1.6.0 起）"
 
 #: docs/agility.md
 msgid "What a program answered to the check of a central server (from 1.6.0 on)"
-msgstr ""
+msgstr "程序对中央服务器的检查所作的响应（自 1.6.0 起）"
 
 #: docs/agility.md
 msgid "What a [central server](1) knows of a connection (from 1.6.0 on)"
-msgstr ""
+msgstr "[中央服务器](1)对某个连接所知道的内容（自 1.6.0 起）"
 
 #: docs/agility.md
 msgid "[The keys of a server](1)"
-msgstr ""
+msgstr "[服务器的密钥](1)"
 
 #: docs/agility.md
 msgid "[Its certificates](1)"
-msgstr ""
+msgstr "[它的证书](1)"
 
 #: docs/agility.md
 msgid "It is `to_json()` in Rust, `json()` in Java, `Json` in C#, `json` in C++, Python and Node.js, and `JSON` in Go, where the first one is a `KMSReport`. In Rust, and in the first three of Java, it is written from the fields that the value has; elsewhere it is what the library gave, and in a value that the program made it is empty or null. For the keys that a program left, the [CSV and the CBOM](1) are written from the fields in every language."
-msgstr ""
+msgstr "在 Rust 中为 `to_json()`，在 Java 中为 `json()`，在 C# 中为 `Json`，在 C++、Python 和 Node.js 中为 `json`，在 Go 中为 `JSON`；在 Go 中第一个是 `KMSReport`。在 Rust 中，以及 Java 的前三个中，它由值所具有的字段写出；在其他情况下，它是库所给出的内容，在由程序创建的值中则为空或 null。对于程序所保留的密钥，[CSV 和 CBOM](1) 在每种语言中都由各字段写出。"
 
 #: docs/agility.md
 msgid "A `KmsReport`:"
-msgstr ""
+msgstr "`KmsReport`："
 
 #: docs/agility.md
 msgid "What the server says it is, or null"
-msgstr ""
+msgstr "服务器说明自己是什么，或 null"
 
 #: docs/agility.md
 msgid "The product and the version that the recipes were compared with, or null"
-msgstr ""
+msgstr "与各配方对照的产品和版本，或 null"
 
 #: docs/agility.md
 msgid "Of each recipe, in the order of the policy: its name, `can` (`yes`, `no` or `unknown`) and `why`"
-msgstr ""
+msgstr "对于每个配方，按策略中的顺序：它的名称、`can`（`yes`、`no` 或 `unknown`）和 `why`"
 
 #: docs/agility.md
 msgid "A `CheckAnswer` has `cn`, `connection` (a number, or null), `trouble` (what `has_trouble` says) and `outcome`: its `state` (`checked`, `no connections`, `invalid`, `unsupported`, `not connected`, `no answer` or `failed`), with `connections` if it is `checked`, each a `KmsReport` with the `name` of the connection, or the `name` and an `error`; and with `why` if it is `invalid` or `failed`."
-msgstr ""
+msgstr "`CheckAnswer` 含有 `cn`、`connection`（数字或 null）、`trouble`（`has_trouble` 所说的内容）和 `outcome`：它的 `state`（`checked`、`no connections`、`invalid`、`unsupported`、`not connected`、`no answer` 或 `failed`）；为 `checked` 时还有 `connections`，其中每一项是带有连接 `name` 的 `KmsReport`，或 `name` 和 `error`；为 `invalid` 或 `failed` 时还有 `why`。"
 
 #: docs/agility.md
 msgid "A `ClientReport` has `number`, `identity`, `address` (or null), `connected`, `listening`, `policies` (or null) and `deliveries`, each with `policy`, `object`, `answer` (`applied`, `refused`, `failed` or `kept`) and `why` (or null)."
-msgstr ""
+msgstr "`ClientReport` 含有 `number`、`identity`、`address`（或 null）、`connected`、`listening`、`policies`（或 null）和 `deliveries`，后者每一项含有 `policy`、`object`、`answer`（`applied`、`refused`、`failed` 或 `kept`）和 `why`（或 null）。"
 
 #: docs/agility.md
 msgid "The two inventories have `complete` and `keys`, or `certificates`; what is in each of them is [in the header of the C library](1)."
-msgstr ""
+msgstr "两种清单都含有 `complete`，以及 `keys` 或 `certificates`；其中每一项的内容见 [C 库的头文件](1)。"
 
 #: docs/agility.md
 msgid "Policies, recipes, rules, the guard, the store, signed policies, the central server, whether a KMS can make the keys, keys by name, rotation and the inventory, and migration, re-encryption and two signatures: crate `kmipkit-agility`"
@@ -5988,10 +5954,8 @@ msgid "For a `Key Pair` only: the attributes of the public key."
 msgstr "只用于 `Key Pair`：公钥的属性。"
 
 #: docs/agility/policy-format.md
-#, fuzzy
-#| msgid "How old a key may be before [`rotate_if_due`](1) rotates it: a whole number, 1 or more, one space, and `days` or `hours` (`day` and `hour` too): `90 days`, `12 hours`. Without it the key is never due. Not for `Secret Data`, which KMIP has no operation to rotate. A program with a version of the library that does not know this key refuses the whole policy: upgrade the programs first, then publish it."
 msgid "How old a key may be before [`rotate_if_due`](1) rotates it: a whole number, 1 or more, one space, and `days` or `hours` (`day` and `hour` too): `90 days`, `12 hours`. At most 106,751 days, some 292 years, which is what every language can hold. Without it the key is never due. Not for `Secret Data`, which KMIP has no operation to rotate. A program with a version of the library that does not know this key refuses the whole policy: upgrade the programs first, then publish it."
-msgstr "密钥存在多久之后由 [`rotate_if_due`](1) 轮换：1 或更大的整数、一个空格，以及 `days` 或 `hours`（也可以是 `day` 和 `hour`）：`90 days`、`12 hours`。没有它时，密钥永不到期。不能用于 `Secret Data`，KMIP 没有轮换它的操作。如果程序的库版本不认识该键，会拒绝整个策略：请先升级各程序，然后再发布它。"
+msgstr "密钥存在多久之后由 [`rotate_if_due`](1) 轮换：1 或更大的整数、一个空格，以及 `days` 或 `hours`（也可以是 `day` 和 `hour`）：`90 days`、`12 hours`。最多为 106,751 天，约 292 年，这是每种语言都能容纳的上限。没有它时，密钥永不到期。不能用于 `Secret Data`，KMIP 没有轮换它的操作。如果程序的库版本不认识该键，会拒绝整个策略：请先升级各程序，然后再发布它。"
 
 #: docs/agility/policy-format.md
 msgid "`rotate_every` is for the program: it rotates nothing by itself, and is not sent to the server. To have the server rotate the key, if it does that, write its attributes in the recipe (`Rotate Automatic: true`, `Rotate Interval: 7776000`, of KMIP 2.1 and later), and not both: each would rotate the key in its own time. Cosmian KMS keeps those attributes and [does nothing with them by default](1)."
@@ -8015,11 +7979,11 @@ msgstr "这些 CA 的吊销列表（CRL），为 PEM：如果程序的证书或�
 
 #: docs/agility/central-server.md
 msgid "A name, a host or an address, that the certificate of a program has to be for, among its *Subject Alternative Names*: another is not let in. Can be given more than once, and one of them is enough. From 1.6.0 on"
-msgstr ""
+msgstr "程序的证书必须适用的名称，即主机名或地址，须在其 *Subject Alternative Names* 之中：其他证书不能进入。可以给出多次，符合其中一个即可。自 1.6.0 起"
 
 #: docs/agility/central-server.md
 msgid "any certificate of `--ca` is let in"
-msgstr ""
+msgstr "`--ca` 的任何证书都能进入"
 
 #: docs/agility/central-server.md
 msgid "Where to listen"
@@ -8083,7 +8047,7 @@ msgstr "2097152（2 MiB）"
 
 #: docs/agility/central-server.md
 msgid "The most items of a message of a program. Past it, the connection is closed. From 1.6.0 on"
-msgstr ""
+msgstr "程序的一条消息最多可以有的条目数。超过时会关闭连接。自 1.6.0 起"
 
 #: docs/agility/central-server.md
 msgid "Publish only policies signed by this key; can be given more than once"
