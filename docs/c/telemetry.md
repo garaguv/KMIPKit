@@ -28,7 +28,7 @@ by a lock.
 ## The connections of a pool
 
 `kmip_pool_in_use(pool)` says how many connections the pool has lent and
-not had back, `kmip_pool_idle(pool)` how many are open and unused, and
+not had back, `kmip_pool_idle(pool)` how many nobody is using, and
 `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`,
 `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an
 asynchronous pool. A program reads them when its metrics are collected.
