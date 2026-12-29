@@ -903,7 +903,7 @@ msgstr "Für `profiles`: der Port des zweiten Servers, auf `KMIP_HOST`, und ob e
 
 #: bindings/go/examples/README.md
 msgid "For `profiles`: a profile to load first, from a file in [the format of a profile](1) (`kmipkit.LoadProfileFile`), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "Für `profiles`: ein zuerst zu ladendes Profil, aus einer Datei im [Format eines Profils](1) (`kmipkit.LoadProfileFile`), das `KMIP_PROFILE` dann nennen kann."
 
 #: bindings/go/examples/README.md
 msgid "`quickstart` and `listener` read only the variables they need; the second reads its own:"
@@ -927,7 +927,7 @@ msgstr ""
 
 #: bindings/go/examples/README.md
 msgid "[`internal/common`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
-msgstr ""
+msgstr "[`internal/common`](1) enthält, was sie gemeinsam haben (diese Variablen lesen, einen Fehler melden, einen Schlüssel erzeugen, ein Objekt entfernen); es ist kein Beispiel."
 
 #: bindings/go/examples/README.md
 msgid "All pass; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`). `quickstart`, `batch` and `listener` did not exist yet."
