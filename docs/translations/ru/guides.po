@@ -12551,7 +12551,7 @@ msgstr "Ключ, который открывается для любого ст
 
 #: docs/cli/tokens.md
 msgid "**Make it once, and do not lose it.** With another key, or without it, no row is found until every fingerprint is [computed again](1). When the key of the server is rotated, move it with [`kmipkit rewrap`](2)."
-msgstr "**Создайте его один раз и не теряйте.** С другим ключом или без него не находится ни одна строка, пока каждый отпечаток не [вычислен заново](1). Когда ключ сервера ротируют, переведите его через [`kmipkit rewrap`](2)."
+msgstr "**Создайте его один раз и не теряйте.** С другим ключом или без него не находится ни одна строка, пока каждый отпечаток не [вычислен заново](1). Когда ротируют ключ сервера, переведите запечатанный ключ отпечатков через [`kmipkit rewrap`](2)."
 
 #: docs/cli/tokens.md
 msgid "The fingerprint of each line of a file, with the key that `create-key` made: to look for a row by hand, or to fill a column. The values are never an argument, where other users of the machine would see them."
@@ -12803,7 +12803,7 @@ msgstr "Увеличьте `serial`, прежде чем подписывать 
 
 #: docs/cli/policy.md
 msgid "**Whoever has the private key decides the cryptography of every program that trusts it.** Keep it out of the machine that serves the policies."
-msgstr "**Тот, у кого есть закрытый ключ, решает, какой будет криптография каждой программы, которая ему доверяет.** Держите его вне машины, которая раздаёт политики."
+msgstr "**Тот, у кого есть закрытый ключ, решает, какой будет криптография каждой программы, которая доверяет этому ключу.** Держите его вне машины, которая раздаёт политики."
 
 #: docs/cli/policy.md
 msgid "Whether a policy is signed by a key you trust, and has not changed since. Of a folder, each of its policies; its `clients.yaml` is not signed and is left out. Exit status 3 when one is not."
@@ -12883,7 +12883,7 @@ msgstr "На их поиск, как в [`inventory`](1), а не на заме�
 
 #: docs/cli/policy.md
 msgid "**It may touch many keys, and the data stay under the old ones: do not destroy them.** The old key is still *Active*, without its name. What it encrypted goes to the new key only when you encrypt it again ([re-encrypting](1))."
-msgstr "**Это может затронуть много ключей, а данные остаются зашифрованными старыми: не уничтожайте их.** Старый ключ по-прежнему *Active*, но без имени. То, что им зашифровано, переходит на новый ключ, только когда вы зашифруете это снова ([повторное шифрование](1))."
+msgstr "**Это может затронуть много ключей, а данные остаются зашифрованными старыми ключами: не уничтожайте старые ключи.** Старый ключ по-прежнему *Active*, но без имени. То, что им зашифровано, переходит на новый ключ, только когда вы зашифруете это снова ([повторное шифрование](1))."
 
 #: docs/cli/policy.md
 msgid "For a moment no key has the name: a program that asks for the key by its name tries again."
