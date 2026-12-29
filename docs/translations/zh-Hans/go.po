@@ -42,10 +42,8 @@ msgid "Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](1)). A c
 msgstr "纯 Go：`CGO_ENABLED=0` 无法构建它（[cgo 及其代价](1)）。密码库：由服务器进行计算，但由[信封](2)密封的数据和[盲索引](3)的指纹除外，它们在程序中生成。KMIP 服务器。"
 
 #: docs/go.md
-#, fuzzy
-#| msgid "Version 1.5.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.5.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.0`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "版本 1.5.1（`kmipkit.ModuleVersion`；第一个稳定发布版本为 1.0.0）：Git 标签为 `bindings/go/v1.5.1`，由 `go get` 取得（[安装](1)）。每个发布版本都是一个 Git 标签 `bindings/go/vX.Y.Z`，并有[变更日志](2)；程序需要具有其构建时所针对 ABI 的 `kmipkit_c`（[发布版本](3)）。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
+msgstr "版本 1.6.0（`kmipkit.ModuleVersion`；第一个稳定发布版本为 1.0.0）：Git 标签为 `bindings/go/v1.6.0`，由 `go get` 取得（[安装](1)）。每个发布版本都是一个 Git 标签 `bindings/go/vX.Y.Z`，并有[变更日志](2)；程序需要具有其构建时所针对 ABI 的 `kmipkit_c`（[发布版本](3)）。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/go.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Node.js](7)."
@@ -332,10 +330,8 @@ msgid "The package imports nothing outside the standard library: `go.mod` has no
 msgstr "软件包不导入标准库以外的任何内容：`go.mod` 没有 `require`。"
 
 #: docs/go/install.md
-#, fuzzy
-#| msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.5.1`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
 msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.6.0`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
-msgstr "模块通过 Git 标签 `bindings/go/vX.Y.Z` 发布（Go 对位于仓库子目录中的模块所要求的形式）；第一个为 `bindings/go/v0.1.0`，最新的为 `bindings/go/v1.5.1`。需要两项内容：由 `go get` 取得的 Go 软件包，以及 `go get` 不会取得的本机库 `kmipkit_c`（如果 Go 模块带有它，仓库的每次下载都会变得很大）。自 1.1.0 起，用一个命令取得它："
+msgstr "模块通过 Git 标签 `bindings/go/vX.Y.Z` 发布（Go 对位于仓库子目录中的模块所要求的形式）；第一个为 `bindings/go/v0.1.0`，最新的为 `bindings/go/v1.6.0`。需要两项内容：由 `go get` 取得的 Go 软件包，以及 `go get` 不会取得的本机库 `kmipkit_c`（如果 Go 模块带有它，仓库的每次下载都会变得很大）。自 1.1.0 起，用一个命令取得它："
 
 #: docs/go/install.md
 msgid "On Linux the library uses the system's OpenSSL 3 (`libssl.so.3`), which must be installed; on macOS and Windows it carries its own. To run with a FIPS provider: [FIPS 140](1). `kmipkit.OpenSSLVersion()` returns which OpenSSL the program runs with."
@@ -378,10 +374,8 @@ msgid "It is written with the standard library only, and builds without cgo and 
 msgstr "它只用标准库编写，构建时不需要 cgo，也不需要 C 库。下一节说明如何手工完成它所做的事。"
 
 #: docs/go/install.md
-#, fuzzy
-#| msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.5.1`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.5.1 are of ABI 2, the ABI the module 1.5.1 is built for: it does not compile against the headers of a library before 1.5.0, of ABI 1. Take the library 1.5.1. That of 1.5.0 works too, without what 1.5.1 [corrects in it](4). No Rust, cargo or clone is needed:"
 msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.6.0`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.6.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.0-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.6.0 are of ABI 2, the ABI the module 1.6.0 is built for. The module does not compile against the headers of an earlier library, which has not all the functions it calls. No Rust, cargo or clone is needed:"
-msgstr "C 库的每个发布版本 `c-vX.Y.Z`（最新的为 `c-v1.5.1`）在其 [GitHub 发布页](1)上为每个平台提供一个归档：用于 `linux-x86_64`、`linux-aarch64`、`macos-arm64` 和 `macos-x86_64` 的 `kmipkit_c-1.5.1-<platform>.tar.gz`，以及 `kmipkit_c-1.5.1-windows-x86_64.zip`（[其中有什么](2)、[如何检查下载内容](3)）。1.5.1 的归档具有 ABI 2，即模块 1.5.1 构建时所针对的 ABI：它无法针对 1.5.0 之前的、具有 ABI 1 的库的头文件编译。请使用 1.5.1 的库。1.5.0 的库也可以工作，但没有 1.5.1 [在其中修正的内容](4)。不需要 Rust、cargo 或克隆的仓库："
+msgstr "C 库的每个发布版本 `c-vX.Y.Z`（最新的为 `c-v1.6.0`）在其 [GitHub 发布页](1)上为每个平台提供一个归档：用于 `linux-x86_64`、`linux-aarch64`、`macos-arm64` 和 `macos-x86_64` 的 `kmipkit_c-1.6.0-<platform>.tar.gz`，以及 `kmipkit_c-1.6.0-windows-x86_64.zip`（[其中有什么](2)、[如何检查下载内容](3)）。1.6.0 的归档具有 ABI 2，即模块 1.6.0 构建时所针对的 ABI。该模块无法针对更早的库的头文件编译，因为更早的库没有它所调用的全部函数。不需要 Rust、cargo 或克隆的仓库："
 
 #: docs/go/install.md
 msgid "Unpack it anywhere, and point pkg-config at its `lib/pkgconfig`. Its `kmipkit.pc` finds the headers and the library from where it is, but adds no rpath, so the program must also be told where the library is when it runs: with an rpath written into it when it is linked, or, on Linux, with `LD_LIBRARY_PATH` each time it runs. On macOS the library is named `@rpath/libkmipkit_c.2.dylib`, so the rpath is the way. With `<archive>` the directory it was unpacked into:"
@@ -396,10 +390,8 @@ msgid "The Linux archives link the system's OpenSSL 3 (`libssl.so.3`), which mus
 msgstr "Linux 归档链接到系统的 OpenSSL 3（`libssl.so.3`），它必须已安装；macOS 和 Windows 归档带有 OpenSSL。Windows 归档没有 `kmipkit.pc`：请像[在 Windows 上](1)那样使用标签 `kmipkit_manual` 构建，在 `CGO_CFLAGS` 中使用其 `include/`，在 `CGO_LDFLAGS` 中使用其 `bin/kmipkit_c.dll`，并把 `bin/` 放入 `PATH`（没有用该归档试用过；CI 在 Windows 上用 cargo 构建库）。更改库的来源之后，请用 `go build -a` 构建一次（[构建缓存](2)）。"
 
 #: docs/go/install.md
-#, fuzzy
-#| msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.5.1`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
 msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.6.0`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
-msgstr "对于没有归档的平台、具有其他 feature 的库或尚未发布的更改：请从克隆的仓库构建，使用发布版本的 Git 标签（`c-v1.5.1`）或 `main`。它需要 Rust 1.94 或更高版本以及 OpenSSL 3 及其头文件（[platforms.md](1)）。"
+msgstr "对于没有归档的平台、具有其他 feature 的库或尚未发布的更改：请从克隆的仓库构建，使用发布版本的 Git 标签（`c-v1.6.0`）或 `main`。它需要 Rust 1.94 或更高版本以及 OpenSSL 3 及其头文件（[platforms.md](1)）。"
 
 #: docs/go/install.md
 msgid "`make install` builds the library for release with cargo and installs the headers, the shared library named for its ABI (`libkmipkit_c.so.2`, and the link `libkmipkit_c.so`; macOS `libkmipkit_c.2.dylib` and `libkmipkit_c.dylib`), `libkmipkit_c.a`, and `lib/pkgconfig/kmipkit.pc` ([the C guide](1) has the details). With the default `PREFIX=/usr/local` (and `sudo`), pkg-config and the system's loader already look there; under another prefix, say where:"
@@ -410,10 +402,8 @@ msgid "The package, with go get"
 msgstr "用 go get 取得软件包"
 
 #: docs/go/install.md
-#, fuzzy
-#| msgid "`@v1.5.1` is the tag `bindings/go/v1.5.1`, published with 1.5.1. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
 msgid "`@v1.6.0` is the tag `bindings/go/v1.6.0`, published with 1.6.0. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
-msgstr "`@v1.5.1` 就是随 1.5.1 发布的 Git 标签 `bindings/go/v1.5.1`。发布工作流在创建该标签时向 proxy.golang.org 询问了该版本，这样代理会保留它，pkg.go.dev 会列出它（[发布版本](1)）。没有给出版本时，`go get` 使用最新的发布版本。`@main` 或 `@<commit>` 以伪版本形式使用尚未发布的提交（对于该标签之后的提交为 `v1.4.1-0.<date and time>-<commit>`），并需要从同一提交构建的本机库。"
+msgstr "`@v1.6.0` 就是随 1.6.0 发布的 Git 标签 `bindings/go/v1.6.0`。发布工作流在创建该标签时向 proxy.golang.org 询问了该版本，这样代理会保留它，pkg.go.dev 会列出它（[发布版本](1)）。没有给出版本时，`go get` 使用最新的发布版本。`@main` 或 `@<commit>` 以伪版本形式使用尚未发布的提交（对于该标签之后的提交为 `v1.4.1-0.<date and time>-<commit>`），并需要从同一提交构建的本机库。"
 
 #: docs/go/install.md
 msgid "`go get` brings only the Go package: until the native library is installed, `go build` stops with `Package kmipkit was not found in the pkg-config search path` ([troubleshooting](1))."
@@ -988,10 +978,8 @@ msgid "The guide is [`docs/go.md`](1); the examples, one program per task, are i
 msgstr "指南为 [`docs/go.md`](1)；各示例在 [`examples`](2) 中，每项任务一个程序；`go doc` 含有每个类型和函数的参考。"
 
 #: bindings/go/README.md
-#, fuzzy
-#| msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.5.1`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
 msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.6.0`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
-msgstr "分为两部分：由 `go get` 取得的 Go 软件包，以及具有 ABI 2 的本机库 `kmipkit_c`，后者为 C 库发布版本的归档（`c-v1.5.1`，用于 Linux x86-64 和 arm64、macOS arm64 和 x86-64 以及 Windows x86-64），或从克隆的仓库构建（Rust 1.94 和 OpenSSL 3 及其头文件）。用 pkg-config（`kmipkit.pc`）找到它，或使用构建标签 `kmipkit_manual` 以及 `CGO_CFLAGS`/`CGO_LDFLAGS`。与任何 cgo 软件包一样需要 C 编译器：没有它时，Go 会关闭 cgo，构建会停止，并显示 `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`。"
+msgstr "分为两部分：由 `go get` 取得的 Go 软件包，以及具有 ABI 2 的本机库 `kmipkit_c`，后者为 C 库发布版本的归档（`c-v1.6.0`，用于 Linux x86-64 和 arm64、macOS arm64 和 x86-64 以及 Windows x86-64），或从克隆的仓库构建（Rust 1.94 和 OpenSSL 3 及其头文件）。用 pkg-config（`kmipkit.pc`）找到它，或使用构建标签 `kmipkit_manual` 以及 `CGO_CFLAGS`/`CGO_LDFLAGS`。与任何 cgo 软件包一样需要 C 编译器：没有它时，Go 会关闭 cgo，构建会停止，并显示 `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`。"
 
 #: bindings/go/README.md
 msgid "From 1.1.0 on the command `kmipkit-library` fetches that archive for your platform, checks it against the release's `SHA256SUMS`, unpacks it in your cache and prints what to set (it needs neither cgo nor the library):"
@@ -1002,20 +990,16 @@ msgid "The archive can also be taken by hand ([installing](1))."
 msgstr "也可以手工取得归档（[安装](1)）。"
 
 #: bindings/go/README.md
-#, fuzzy
-#| msgid "`go get` fetches the tag `bindings/go/v1.5.1`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
 msgid "`go get` fetches the tag `bindings/go/v1.6.0`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
-msgstr "`go get` 通过默认的模块代理或直接从 Git（`GOPROXY=direct`）取得 Git 标签 `bindings/go/v1.5.1`，使用 Go 1.24 及更高版本。它只取得 Go 软件包：`go build` 需要用 pkg-config 找到上述本机库。从源代码构建的库，以及为尚未发布的更改而使用带有 `replace` 的克隆的仓库，也同样可以工作。全部内容，包括 Windows、构建标签、静态链接、交叉编译和竞态检测器，见[安装和构建](1)。"
+msgstr "`go get` 通过默认的模块代理或直接从 Git（`GOPROXY=direct`）取得 Git 标签 `bindings/go/v1.6.0`，使用 Go 1.24 及更高版本。它只取得 Go 软件包：`go build` 需要用 pkg-config 找到上述本机库。从源代码构建的库，以及为尚未发布的更改而使用带有 `replace` 的克隆的仓库，也同样可以工作。全部内容，包括 Windows、构建标签、静态链接、交叉编译和竞态检测器，见[安装和构建](1)。"
 
 #: bindings/go/README.md
 msgid "`operations_gen.go`, `constants_gen.go` and `hints_gen.go` are generated by `cargo xtask go`, from the same source as the C header and from the headers: never edit them. The tests start the fake servers with the workspace's `crates/kmipkit-test-server`, which they build with cargo."
 msgstr "`operations_gen.go`、`constants_gen.go` 和 `hints_gen.go` 由 `cargo xtask go` 生成，来自与 C 头文件相同的来源以及各头文件：绝不要编辑它们。各测试用工作区的 `crates/kmipkit-test-server` 启动模拟服务器，并用 cargo 构建它。"
 
 #: bindings/go/README.md
-#, fuzzy
-#| msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.5.1), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.5.1. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
 msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.6.0), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.6.0. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
-msgstr "模块有自己的版本，即 [`version.go`](1) 中的 `ModuleVersion`（1.5.1），由 CI 以 Git 标签 `bindings/go/vX.Y.Z` 发布（Go 对位于仓库子目录中的模块所要求的形式）（[发布版本](2)）；更改内容见[变更日志](3)。第一个发布版本为 0.1.0，最新的为 1.5.1。C 库有自己的版本；必须一致的是其 ABI（`kmipkit.ABI`，2）：使用具有另一个 ABI 的库运行的程序会在启动时停止（[稳定性](4)）。Apache-2.0，由 KMIPKit 贡献者提供（[`LICENSE`](5)）。"
+msgstr "模块有自己的版本，即 [`version.go`](1) 中的 `ModuleVersion`（1.6.0），由 CI 以 Git 标签 `bindings/go/vX.Y.Z` 发布（Go 对位于仓库子目录中的模块所要求的形式）（[发布版本](2)）；更改内容见[变更日志](3)。第一个发布版本为 0.1.0，最新的为 1.6.0。C 库有自己的版本；必须一致的是其 ABI（`kmipkit.ABI`，2）：使用具有另一个 ABI 的库运行的程序会在启动时停止（[稳定性](4)）。Apache-2.0，由 KMIPKit 贡献者提供（[`LICENSE`](5)）。"
 
 #: docs/go/connecting.md
 msgid "Part of the [Go guide](1). The program to start from is [`examples/connect`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
@@ -1906,10 +1890,8 @@ msgid "Every mask is a type whose bits combine with `|`: `CryptographicUsageMask
 msgstr "每个掩码都是一个类型，其各个位用 `|` 组合：`CryptographicUsageMaskEncrypt | CryptographicUsageMaskDecrypt`，输出为 `Encrypt | Decrypt`。"
 
 #: docs/go/requests.md
-#, fuzzy
-#| msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.5.1`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
 msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
-msgstr "在运行时，`ValueName(tag, value)` 给出标签所含枚举的某个值（或掩码的一个位）的名称，`DescribeMask(tag, bits)` 给出每个位的名称，两者都根据数字。`LibraryVersion()` 是本机库的版本（`1.5.1`），`LibraryPath()`（自 1.3.0 起）是它的文件，`ABIVersion()` 是它的二进制接口（`2`，必须为 `ABI`），`ModuleVersion` 是该模块的版本。"
+msgstr "在运行时，`ValueName(tag, value)` 给出标签所含枚举的某个值（或掩码的一个位）的名称，`DescribeMask(tag, bits)` 给出每个位的名称，两者都根据数字。`LibraryVersion()` 是本机库的版本（`1.6.0`），`LibraryPath()`（自 1.3.0 起）是它的文件，`ABIVersion()` 是它的二进制接口（`2`，必须为 `ABI`），`ModuleVersion` 是该模块的版本。"
 
 #: docs/go/shortcuts.md
 msgid "Shortcuts: the Rust calls in Go"
@@ -3032,10 +3014,8 @@ msgid "A panic of the Rust library is not a crash: it becomes an error of the ki
 msgstr "Rust 库的 panic 不是崩溃：它成为类别为 `INTERNAL` 的错误。"
 
 #: docs/go/troubleshooting.md
-#, fuzzy
-#| msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.5.1`, or a pseudo-version for a commit not released)."
 msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.6.0`, or a pseudo-version for a commit not released)."
-msgstr "本机库的版本和 ABI，`kmipkit.LibraryVersion()` 和 `kmipkit.ABIVersion()`；库来自哪里（C 发布版本的归档及其平台，或构建它的提交：在克隆的仓库中运行 `git rev-parse HEAD`）；以及 `go.mod` 中的模块版本（`v1.5.1`，或对于尚未发布的提交为伪版本）。"
+msgstr "本机库的版本和 ABI，`kmipkit.LibraryVersion()` 和 `kmipkit.ABIVersion()`；库来自哪里（C 发布版本的归档及其平台，或构建它的提交：在克隆的仓库中运行 `git rev-parse HEAD`）；以及 `go.mod` 中的模块版本（`v1.6.0`，或对于尚未发布的提交为伪版本）。"
 
 #: docs/go/troubleshooting.md
 msgid "`go version`, `go env CGO_ENABLED CC`, the system and processor, the OpenSSL the library runs with (`kmipkit.OpenSSLVersion()`), and from 1.3.0 on the file that was loaded (`kmipkit.LibraryPath()`)."
@@ -5946,16 +5926,12 @@ msgid "Part of the [Go guide](1). What can be relied on today, what can change, 
 msgstr "[Go 指南](1)的一部分。目前可以依赖什么，什么可能改变，以及如何应对。项目的发布版本、各版本以及对每种语言都有效的承诺，见[发布版本](2)和[治理](3)；本页说明它们对 Go 程序意味着什么。"
 
 #: docs/go/stability.md
-#, fuzzy
-#| msgid "`1.5.1`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.5.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.5.1` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
 msgid "`1.6.0`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.6.0` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.6.0` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
-msgstr "`1.5.1`，这是模块自己的版本：`bindings/go/version.go` 中的 `ModuleVersion`，以 Git 标签 `bindings/go/v1.5.1` 发布（`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`：[安装](1)）。本机库有自己的版本（`kmipkit.LibraryVersion()`，目前为 `1.5.1`）和 ABI（`kmipkit.ABIVersion()`，`2`）。"
+msgstr "`1.6.0`，这是模块自己的版本：`bindings/go/version.go` 中的 `ModuleVersion`，以 Git 标签 `bindings/go/v1.6.0` 发布（`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`：[安装](1)）。本机库有自己的版本（`kmipkit.LibraryVersion()`，目前为 `1.6.0`）和 ABI（`kmipkit.ABIVersion()`，`2`）。"
 
 #: docs/go/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
-msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0 和 1.5.1。发布工作流为模块加上 Git 标签 `bindings/go/vX.Y.Z`（Go 对位于子目录中的模块所要求的形式），并创建 GitHub 发布页，其说明指明需要哪个 `kmipkit_c` 以及哪个 ABI。`go get ...@vX.Y.Z` 取得它；不涉及任何注册表。在加上标签之后，工作流向 proxy.golang.org 询问新的版本，这样代理会保留它，pkg.go.dev 会得知它（[发布版本](1)）。"
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1 和 1.6.0。发布工作流为模块加上 Git 标签 `bindings/go/vX.Y.Z`（Go 对位于子目录中的模块所要求的形式），并创建 GitHub 发布页，其说明指明需要哪个 `kmipkit_c` 以及哪个 ABI。`go get ...@vX.Y.Z` 取得它；不涉及任何注册表。在加上标签之后，工作流向 proxy.golang.org 询问新的版本，这样代理会保留它，pkg.go.dev 会得知它（[发布版本](1)）。"
 
 #: docs/go/stability.md
 msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
@@ -5974,10 +5950,8 @@ msgid "Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When 
 msgstr "针对 C 头文件编译，使用它们的 ABI（`kmipkit.ABI`，`2`）。程序启动时，具有另一个 ABI 的库会使其停止（[故障排查](1)）。当两者的 ABI 相同，并且库是头文件所属的发布版本或更新的版本时，两者可以一起工作。"
 
 #: docs/go/stability.md
-#, fuzzy
-#| msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.5.1` for 1.5.1), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
 msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.6.0`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.6.0` for 1.6.0), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
-msgstr "使用发布版本的程序在 `go.mod` 中有其版本（`github.com/garaguv/KMIPKit/bindings/go v1.5.1`），并与具有其 ABI 的 `kmipkit_c` 一起运行：即其说明所指明的 C 发布版本（对于 1.5.1 为 `c-v1.5.1`），或具有该 ABI 的更新版本。使用尚未发布的提交的程序在 `go.mod` 中则为伪版本，并需要从同一提交构建的本机库："
+msgstr "使用发布版本的程序在 `go.mod` 中有其版本（`github.com/garaguv/KMIPKit/bindings/go v1.6.0`），并与具有其 ABI 的 `kmipkit_c` 一起运行：即其说明所指明的 C 发布版本（对于 1.6.0 为 `c-v1.6.0`），或具有该 ABI 的更新版本。使用尚未发布的提交的程序在 `go.mod` 中则为伪版本，并需要从同一提交构建的本机库："
 
 #: docs/go/stability.md
 msgid "Keep the two the same, and write the commit down where a reviewer reads it (the project's README, the image's labels)."

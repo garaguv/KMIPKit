@@ -6946,10 +6946,8 @@ msgid "`client.Exchange` sends a whole request message that the program encoded,
 msgstr "`client.Exchange` 通过客户端的连接发送一条由程序编码的完整 TTLV 请求消息，并以 TTLV 返回响应：可用于重新发送保存下来的消息，或查看服务器如何处理无效的消息。自 1.5.0 起。"
 
 #: docs/csharp/errors.md
-#, fuzzy
-#| msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `NothingWasSent` says (from 1.6.0 on)."
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `NothingWasSent` is false, whenever it came (from 1.6.0 on)."
-msgstr "否，但以下情况除外：密钥不能签名、签名无法在此处检查，或者[信封](1)或[转移](2)在第一个请求之后失败：由 `NothingWasSent` 说明（自 1.6.0 起）。"
+msgstr "否，但以下情况除外：密钥不能签名、签名无法在此处检查，或者[信封](1)或[转移](2)在第一个请求之后失败。对于密钥、信封、云或转移的错误，无论它在何时发生，`NothingWasSent` 都为 false（自 1.6.0 起）。"
 
 #: docs/csharp/errors.md
 msgid "No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `NothingWasSent` says (from 1.6.0 on)."
