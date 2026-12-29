@@ -243,7 +243,7 @@ msgstr "Veja antes se ele pode ser publicado"
 
 #: docs/vendors.md
 msgid "What is in the file is public for ever, under the licence of this repository. The numbers and the names of your own product are yours to publish. Those of documentation under a non-disclosure agreement are not, unless its owner says so in writing. A file that may not be published, or that you do not want public, is used all the same, from the program: [Defining your own vendor](1)."
-msgstr "O que está no arquivo é público para sempre, sob a licença deste repositório. Os números e os nomes de seu próprio produto cabe a você publicar. Os de uma documentação sob um acordo de confidencialidade não, a menos que seu dono o diga por escrito. Um arquivo que não pode ser publicado, ou que você não quer público, é usado do mesmo modo, a partir do programa: [Definir seu próprio fabricante](1)."
+msgstr "O que está no arquivo é público para sempre, sob a licença deste repositório. Os números e os nomes de seu próprio produto você pode publicar. Os de uma documentação sob um acordo de confidencialidade não, a menos que seu dono o diga por escrito. Um arquivo que não pode ser publicado, ou que você não quer público, é usado do mesmo modo, a partir do programa: [Definir seu próprio fabricante](1)."
 
 #: docs/vendors.md
 msgid "1. Copy the example"
@@ -2775,7 +2775,7 @@ msgstr "Terminar uma execução que foi morta"
 
 #: docs/probe.md
 msgid "How it is stopped"
-msgstr "Como se para"
+msgstr "Como se interrompe"
 
 #: docs/probe.md
 msgid "The flag `Options::stop`"
@@ -3471,7 +3471,7 @@ msgstr "TTLV sobre TLS; os dois primeiros também JSON sobre HTTPS, com o perfil
 
 #: docs/interop.md
 msgid "[Terraform](1) and [Kubernetes](2) work, also when the KMS stops half way, and so do [the programs](3). The server takes [any PIN](4)."
-msgstr "Funcionam [Terraform](1) e [Kubernetes](2), também quando o KMS para no meio do caminho, e também [os programas](3). O servidor aceita [qualquer PIN](4)."
+msgstr "Funcionam [Terraform](1) e [Kubernetes](2), também quando o KMS deixa de funcionar no meio do caminho, e também [os programas](3). O servidor aceita [qualquer PIN](4)."
 
 #: docs/interop.md
 msgid "Utimaco ESKM 8.54.9, the released files of 1.3.0 for Terraform (OpenTofu 1.13.13), Kubernetes (the operator and the CSI provider without a cluster) and PKCS#11 (`pkcs11-tool`, OpenSSL and nginx)"
@@ -3519,7 +3519,7 @@ msgstr "As diferenças foram comunicadas à Cosmian (<https://github.com/Cosmian
 
 #: docs/interop.md
 msgid "Every setting below is in the profile `profiles::cosmian_kms(\"5.30.0\")` (`profiles/cosmian-kms/profile.yaml`, the row of the setting's name), with its date, change, reason, standard and test: a connection with the profile needs nothing else to be read. **It does not mend what the server does wrong and answers with *Success***: the first three rows."
-msgstr "Todas as configurações abaixo estão no perfil `profiles::cosmian_kms(\"5.30.0\")` (`profiles/cosmian-kms/profile.yaml`, a linha com o nome da configuração), com sua data, mudança, motivo, padrão KMIP e teste: uma conexão com o perfil não precisa de nada mais para que ele seja lido. **Não corrige o que o servidor faz errado e responde com *Success***: as três primeiras linhas."
+msgstr "Todas as configurações abaixo estão no perfil `profiles::cosmian_kms(\"5.30.0\")` (`profiles/cosmian-kms/profile.yaml`, a linha com o nome da configuração), com sua data, mudança, motivo, padrão KMIP e teste: uma conexão com o perfil não precisa de mais nada para que o servidor seja lido. **Não corrige o que o servidor faz errado e responde com *Success***: as três primeiras linhas."
 
 #: docs/interop.md
 msgid "Difference"
