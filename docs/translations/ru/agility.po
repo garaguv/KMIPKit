@@ -767,7 +767,7 @@ msgstr "Что он печатает с Cosmian KMS 5.31.0:"
 
 #: docs/rust/agility.md
 msgid "`to_json()` of a `KmsReport`, of a `CheckAnswer`, of a `ClientReport`, of an `Inventory` and of a `CertificateInventory` is the document that [every language gives](1) (from 1.6.0 on)."
-msgstr "`to_json()` у `KmsReport`, `CheckAnswer`, `ClientReport`, `Inventory` и `CertificateInventory` — это документ, который [даёт каждый язык](1) (начиная с 1.6.0)."
+msgstr "`to_json()` у `KmsReport`, `CheckAnswer`, `ClientReport`, `Inventory` и `CertificateInventory` — это документ, который [выдаётся на каждом языке](1) (начиная с 1.6.0)."
 
 #: docs/c/agility.md
 msgid "Crypto-agility in C"
@@ -2303,7 +2303,7 @@ msgstr "Пример проверяет собственный KMS, а зате�
 
 #: docs/java/agility.md
 msgid "`KmsReport.json()`, `CheckAnswer.json()`, `ClientReport.json()` give the document that [every language gives](1) (from 1.6.0 on)."
-msgstr "`KmsReport.json()`, `CheckAnswer.json()`, `ClientReport.json()` дают документ, который [даёт каждый язык](1) (начиная с 1.6.0)."
+msgstr "`KmsReport.json()`, `CheckAnswer.json()`, `ClientReport.json()` дают документ, который [выдаётся на каждом языке](1) (начиная с 1.6.0)."
 
 #: docs/java/agility.md
 msgid "Running the examples"
@@ -2727,7 +2727,7 @@ msgstr "Пример проверяет собственный KMS, а зате�
 
 #: docs/csharp/agility.md
 msgid "The `Json` of a `KmsReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](1) (from 1.6.0 on)."
-msgstr "`Json` у `KmsReport`, `CheckAnswer` и `ClientReport` — это документ, который [даёт каждый язык](1) (начиная с 1.6.0)."
+msgstr "`Json` у `KmsReport`, `CheckAnswer` и `ClientReport` — это документ, который [выдаётся на каждом языке](1) (начиная с 1.6.0)."
 
 #: docs/csharp/agility.md
 msgid "`CentralExample`, `PolicyCheckExample`, `PolicyTargetingExample` and `PolicyDeprecateExample` also need `CENTRAL_CERT` and `CENTRAL_KEY`, the central server's certificate for `localhost` and its key, signed by the authority of `KMIP_CA`; the first two, the server's folder as their argument."
@@ -3195,7 +3195,7 @@ msgstr "Пример проверяет собственный KMS, а зате�
 
 #: docs/cpp/agility.md
 msgid "The `json` of a `KmsReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](1) (from 1.6.0 on)."
-msgstr "`json` у `KmsReport`, `CheckAnswer` и `ClientReport` — это документ, который [даёт каждый язык](1) (начиная с 1.6.0)."
+msgstr "`json` у `KmsReport`, `CheckAnswer` и `ClientReport` — это документ, который [выдаётся на каждом языке](1) (начиная с 1.6.0)."
 
 #: docs/cpp/agility.md
 msgid "`agility_example_central`, `agility_example_policy_check`, `agility_example_policy_targeting` and `agility_example_policy_deprecate` also need `CENTRAL_CERT` and `CENTRAL_KEY`, the central server's certificate for `localhost` and its key, signed by the authority of `KMIP_CA`; the first two, the server's folder as their argument."
@@ -4075,7 +4075,7 @@ msgstr "Пример проверяет собственный KMS, а зате�
 
 #: docs/go/agility.md
 msgid "The `JSON` of a `KMSReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](1) (from 1.6.0 on)."
-msgstr "`JSON` у `KMSReport`, `CheckAnswer` и `ClientReport` — это документ, который [даёт каждый язык](1) (начиная с 1.6.0)."
+msgstr "`JSON` у `KMSReport`, `CheckAnswer` и `ClientReport` — это документ, который [выдаётся на каждом языке](1) (начиная с 1.6.0)."
 
 #: docs/go/agility.md
 msgid "From `bindings/go-agility`, after `make`, against any KMS named as for the core's examples (`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`):"
