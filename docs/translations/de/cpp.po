@@ -2195,15 +2195,15 @@ msgstr "Eine Anfrage, die die KMIP-Version der Verbindung nicht hat oder die sic
 
 #: docs/cpp/batches.md
 msgid "A batch is sent once: after that, adding to it, changing it and sending it again throw an `InvalidRequestError`. Ask the client or the pool for another. If the error of sending it says that nothing was sent (`nothing_was_sent()`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "Ein Batch wird einmal gesendet: Danach etwas hinzuzufügen, ihn zu ändern oder ihn noch einmal zu senden wirft einen `InvalidRequestError`. Verlangen Sie vom Client oder vom Pool einen anderen. Sagt der Fehler beim Senden, dass nichts gesendet wurde (`nothing_was_sent()`: ein Batch ohne Anfrage, ein Anfrage-Hook, der abgelehnt hat, ein nicht erreichbarer Server), bleibt der Batch, wie er war, und lässt sich noch einmal senden."
 
 #: docs/cpp/batches.md
 msgid "`Batch` can also be executed asynchronously via `async_pool.batch()` and `batch.send_async(stop_token)`, returning `std::future<BatchResults>`, or `batch.send_async_then(stop_token, on_ok, on_err)`, which calls one of two functions ([when](1))."
-msgstr ""
+msgstr "Ein `Batch` lässt sich auch asynchron ausführen, über `async_pool.batch()` und `batch.send_async(stop_token)`, das `std::future<BatchResults>` zurückgibt, oder `batch.send_async_then(stop_token, on_ok, on_err)`, das eine von zwei Funktionen aufruft ([wann](1))."
 
 #: docs/cpp/batches.md
 msgid "Program: [`reencrypt.cpp`](1). Against the test server it prints:"
-msgstr ""
+msgstr "Programm: [`reencrypt.cpp`](1). Gegen den Testserver gibt es aus:"
 
 #: docs/cpp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData::output_of(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
@@ -2211,7 +2211,7 @@ msgstr "Jede Anfrage eines Batches antwortet mit ihrer Ausgabe. Eine Anfrage kan
 
 #: docs/cpp/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not of this batch throws `InvalidArgumentError`, and so does `results.get` (from 1.4.0 on; before, one of another batch was not detected). KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has no `data`."
-msgstr ""
+msgstr "**`batch.ephemeral(receipt)`** kennzeichnet eine schon hinzugefügte Anfrage. Ein Beleg, der nicht zu diesem Batch gehört, wirft `InvalidArgumentError`, und ebenso `results.get` (ab 1.4.0; vorher wurde einer eines anderen Batches nicht erkannt). KMIP 2.0 und 2.1 schreiben es als Boolean true, KMIP 3.0 als die *Ephemeral*-Aufzählung *Data*; beide bedeuten „die Data-Ausgabe der Operation wird nicht zurückgegeben“. Die Antwort dieser Anfrage hat kein `data`."
 
 #: docs/cpp/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch::any_order` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind::InvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -2223,15 +2223,15 @@ msgstr "Jede Antwort muss dann sagen, zu welcher Anfrage sie gehört (die *Uniqu
 
 #: docs/cpp/batches.md
 msgid "When a server defers long-running operations (such as key generation or approval-gated requests), say with `CallOptions::asynchronous` that it may answer later (`Optional`), must (`Mandatory`) or must not (`Prohibited`):"
-msgstr ""
+msgstr "Wenn ein Server lange dauernde Operationen aufschiebt (etwa das Erzeugen von Schlüsseln oder Anfragen, die eine Freigabe brauchen), sagen Sie mit `CallOptions::asynchronous`, dass er später antworten darf (`Optional`), muss (`Mandatory`) oder nicht darf (`Prohibited`):"
 
 #: docs/cpp/batches.md
 msgid "Every response has `from_poll`."
-msgstr ""
+msgstr "Jede Antwort hat `from_poll`."
 
 #: docs/cpp/batches.md
 msgid "Use `client.cancel(CancelRequest)` to abort a pending server-side operation, `client.process(ProcessRequest)` to trigger immediate execution, or `client.query_asynchronous_requests(...)` to list pending tasks (the last two from KMIP 2.1 on)."
-msgstr ""
+msgstr "Verwenden Sie `client.cancel(CancelRequest)`, um eine auf dem Server ausstehende Operation abzubrechen, `client.process(ProcessRequest)`, um die sofortige Ausführung auszulösen, oder `client.query_asynchronous_requests(...)`, um ausstehende Aufgaben aufzulisten (die letzten beiden ab KMIP 2.1)."
 
 #: docs/cpp/request-hook.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/request_hook.cpp`](2)."
@@ -2239,43 +2239,43 @@ msgstr "Teil der [C++-Anleitung](1). Vollständiges Beispiel: [`bindings/cpp/exa
 
 #: docs/cpp/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in C++."
-msgstr ""
+msgstr "Was ein Anfrage-Hook ist, was er sieht und seine Regeln sind in jeder Sprache dieselben und einmal in [request-hook.md](1) erklärt; diese Seite ist, wie er in C++ geschrieben und angegeben wird."
 
 #: docs/cpp/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1) ([in C++](2)): it reads the file and gives the client its hook, `guard.hook()`, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr ""
+msgstr "**Ein Baustein, nicht der Ort, an dem Richtlinien geschrieben werden.** Um nur einige Algorithmen zu erlauben oder zu sagen, wie jeder Schlüssel erzeugt wird, schreiben Sie eine Richtliniendatei für [`kmipkit-agility`](1) ([in C++](2)): Es liest die Datei und gibt dem Client seinen Hook, `guard.hook()`, ohne eigenen Code von Ihnen. Schreiben Sie selbst einen Hook für das, was eine Richtlinie nicht abdeckt: eine eigene Regel Ihres Programms oder ein Log dessen, was es sendet."
 
 #: docs/cpp/request-hook.md
 msgid "A request hook is a `kmipkit::RequestHook`, a `std::function<Verdict(Item message)>`: it is given the request message, without the credentials of its header, and returns a `kmipkit::Verdict`. It may take the message as `Item` or as `const Item&`."
-msgstr ""
+msgstr "Ein Anfrage-Hook ist ein `kmipkit::RequestHook`, eine `std::function<Verdict(Item message)>`: Er bekommt die Anfragenachricht, ohne die Zugangsdaten ihres Headers, und gibt ein `kmipkit::Verdict` zurück. Er darf die Nachricht als `Item` oder als `const Item&` nehmen."
 
 #: docs/cpp/request-hook.md
 msgid "The call throws `RefusedError`, whose message carries `reason`; nothing is sent."
-msgstr ""
+msgstr "Der Aufruf wirft `RefusedError`, dessen Meldung `reason` enthält; es wird nichts gesendet."
 
 #: docs/cpp/request-hook.md
 msgid "An exception thrown in the hook refuses the request too, with its `what()` as the reason, and so does a message that cannot be written: a request the rule could not judge is not sent."
-msgstr ""
+msgstr "Auch eine im Hook geworfene Exception lehnt die Anfrage ab, mit ihrem `what()` als Grund, und ebenso eine Nachricht, die sich nicht schreiben lässt: Eine Anfrage, die die Regel nicht beurteilen konnte, wird nicht gesendet."
 
 #: docs/cpp/request-hook.md
 msgid "The call throws `kmipkit::RefusedError` (`ErrorKind::Refused`, `nothing_was_sent()` true):"
-msgstr ""
+msgstr "Der Aufruf wirft `kmipkit::RefusedError` (`ErrorKind::Refused`, `nothing_was_sent()` ist true):"
 
 #: docs/cpp/request-hook.md
 msgid "The hook has a copy of the message, which it can change in place (`Item::find`, `Item::at` and `Item::children` give the items inside to change). The changes count only if it gives the message back. This one puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "Der Hook hat eine Kopie der Nachricht, die er an Ort und Stelle ändern kann (`Item::find`, `Item::at` und `Item::children` liefern die Items darin zum Ändern). Die Änderungen zählen nur, wenn er die Nachricht zurückgibt. Dieser legt den Schlüssel jedes *Create* in eine Gruppe, es sei denn, das Programm hat eine genannt (*Object Group*, das KMIP 3.0 nicht hat: [Eine Anfrage damit schlägt fehl](1)):"
 
 #: docs/cpp/request-hook.md
 msgid "A message that changes or takes away what the program wrote makes the call throw `RefusedError`."
-msgstr ""
+msgstr "Eine Nachricht, die ändert oder wegnimmt, was das Programm geschrieben hat, lässt den Aufruf `RefusedError` werfen."
 
 #: docs/cpp/request-hook.md
 msgid "Where the client is made, in its `ClientOptions`. Every client of a `Pool` made with them, and an `AsyncPool`, asks it too:"
-msgstr ""
+msgstr "Dort, wo der Client erstellt wird, in seinen `ClientOptions`. Jeder Client eines damit erstellten `Pool` und auch ein `AsyncPool` fragt ihn ebenfalls:"
 
 #: docs/cpp/request-hook.md
 msgid "On a client that exists, `client.set_request_hook(hook)` sets another from its next request, and `client.set_request_hook({})` stops asking. A client lent by a pool gets the pool's back when it is returned. A probe has none: `Probe::run` refuses one."
-msgstr ""
+msgstr "An einem bestehenden Client setzt `client.set_request_hook(hook)` ab dessen nächster Anfrage einen anderen, und `client.set_request_hook({})` beendet das Fragen. Ein von einem Pool ausgeliehener Client bekommt den des Pools zurück, wenn er zurückgegeben wird. Eine Sonde hat keinen: `Probe::run` lehnt einen ab."
 
 #: docs/cpp/request-hook.md
 msgid "`pool.set_request_hook(hook)` does it on an `AsyncPool`, while requests run ([changing the pool](1)): it is how one made with `AsyncPool::over`, without options, gets a hook."
@@ -2283,31 +2283,31 @@ msgstr "`pool.set_request_hook(hook)` tut es an einem `AsyncPool`, während Anfr
 
 #: docs/cpp/request-hook.md
 msgid "The rules in C++"
-msgstr ""
+msgstr "Die Regeln in C++"
 
 #: docs/cpp/request-hook.md
 msgid "**It runs on the thread that makes the call**, inside it. The clients of a `Pool` share one function, which several threads may call at once: what it captures must be safe for that."
-msgstr ""
+msgstr "**Er läuft in dem Thread, der den Aufruf macht**, innerhalb davon. Die Clients eines `Pool` teilen sich eine Funktion, die mehrere Threads zugleich aufrufen können: Was sie einfängt, muss dafür sicher sein."
 
 #: docs/cpp/request-hook.md
 msgid "**With an `AsyncPool` it runs on the library's thread**: it must not block, nor wait for a future of the pool. `validate_request` and `preview_request` run it on the thread that calls them."
-msgstr ""
+msgstr "**Bei einem `AsyncPool` läuft er im Thread der Bibliothek**: Er darf nicht blockieren und nicht auf ein Future des Pools warten. `validate_request` und `preview_request` führen ihn in dem Thread aus, der sie aufruft."
 
 #: docs/cpp/request-hook.md
 msgid "**It cannot use or close its `Client`, nor close its `Pool` or wait in its `get()`**: that throws `LibraryError` inside the hook, which refuses the request. That of an `AsyncPool` may use the pool, but not close it nor wait for an answer ([what is safe](1))."
-msgstr ""
+msgstr "**Er kann seinen `Client` nicht verwenden oder schließen und auch nicht seinen `Pool` schließen oder in dessen `get()` warten**: Das wirft im Hook `LibraryError`, was die Anfrage ablehnt. Der eines `AsyncPool` darf den Pool verwenden, aber ihn nicht schließen und nicht auf eine Antwort warten ([was sicher ist](1))."
 
 #: docs/cpp/request-hook.md
 msgid "**What it captures** lives until the hook is replaced, or its client or pool is closed or destroyed. On an `AsyncPool`, one that was replaced lives until the requests sent before are answered."
-msgstr ""
+msgstr "**Was er einfängt**, lebt, bis der Hook ersetzt oder sein Client oder Pool geschlossen oder zerstört wird. An einem `AsyncPool` lebt einer, der ersetzt wurde, bis die vorher gesendeten Anfragen beantwortet sind."
 
 #: docs/cpp/request-hook.md
 msgid "**The message holds the request's values**, key material included for a *Register*. The `Item` erases them when it is destroyed; a copy the hook keeps is its own to erase."
-msgstr ""
+msgstr "**Die Nachricht enthält die Werte der Anfrage**, bei einem *Register* auch Schlüsselmaterial. Das `Item` löscht sie, wenn es zerstört wird; eine Kopie, die der Hook behält, muss er selbst löschen."
 
 #: docs/cpp/request-hook.md
 msgid "[`request_hook.cpp`](1) has a rule for the keys the program asks the server to create: *Create* only with AES, and in a group; *Create Key Pair* never. **It is not a rule for every key**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* and *Join Split Key* also make keys, and this hook lets them through. A rule that has to be complete looks at them too. Against the test server it prints:"
-msgstr ""
+msgstr "[`request_hook.cpp`](1) enthält eine Regel für die Schlüssel, um deren Erzeugung das Programm den Server bittet: *Create* nur mit AES und in einer Gruppe; *Create Key Pair* nie. **Es ist keine Regel für jeden Schlüssel**: *Register*, *Import*, *Derive Key*, *Re-key*, *Re-key Key Pair*, *Create Split Key* und *Join Split Key* erzeugen ebenfalls Schlüssel, und dieser Hook lässt sie durch. Eine Regel, die vollständig sein muss, prüft auch sie. Gegen den Testserver gibt es aus:"
 
 #: docs/cpp/concurrency.md
 msgid "Part of the [C++ guide](1). Complete examples: [`pool.cpp`](2) and [`async_pool.cpp`](3)."
@@ -2315,51 +2315,51 @@ msgstr "Teil der [C++-Anleitung](1). Vollständige Beispiele: [`pool.cpp`](2) un
 
 #: docs/cpp/concurrency.md
 msgid "A single `kmipkit::Client` owns one network connection and serializes calls through an internal mutex. For concurrent throughput across multiple threads, use `Pool` or `AsyncPool`."
-msgstr ""
+msgstr "Ein einzelner `kmipkit::Client` besitzt eine Netzwerkverbindung und führt Aufrufe über einen internen Mutex nacheinander aus. Für gleichzeitigen Durchsatz aus mehreren Threads verwenden Sie `Pool` oder `AsyncPool`."
 
 #: docs/cpp/concurrency.md
 msgid "Thread-safe blocking `Pool`"
-msgstr ""
+msgstr "Threadsicherer blockierender `Pool`"
 
 #: docs/cpp/concurrency.md
 msgid "`kmipkit::Pool` manages a bounded pool of `Client` connections. Any thread can borrow a `Client` with `pool.get()` (or non-blocking `pool.try_get()`). The borrowed `Client` automatically returns its connection to the pool when destroyed or closed:"
-msgstr ""
+msgstr "`kmipkit::Pool` verwaltet eine begrenzte Menge von `Client`-Verbindungen. Jeder Thread kann sich mit `pool.get()` (oder nicht blockierend mit `pool.try_get()`) einen `Client` ausleihen. Der ausgeliehene `Client` gibt seine Verbindung automatisch an den Pool zurück, wenn er zerstört oder geschlossen wird:"
 
 #: docs/cpp/concurrency.md
 msgid "Inspect capacity and idle connections with `pool.size()` and `pool.idle()`, how many are lent with `pool.in_use()` (from 1.2.0 on) and whether the pool is open with `pool.is_open()` (from 1.3.0 on), and close the pool early with `pool.close()`: it waits for the calls in progress, and closes the clients still borrowed; `size`, `idle` and `in_use` are 0 from then on. `pool_wait` is how long `get()` waits for a free connection; with zero, and with `try_get()`, it does not wait."
-msgstr ""
+msgstr "Sehen Sie die Größe und die unbenutzten Verbindungen mit `pool.size()` und `pool.idle()` an, wie viele ausgeliehen sind, mit `pool.in_use()` (ab 1.2.0), und ob der Pool offen ist, mit `pool.is_open()` (ab 1.3.0), und schließen Sie den Pool vorzeitig mit `pool.close()`: Es wartet auf die laufenden Aufrufe und schließt die noch ausgeliehenen Clients; `size`, `idle` und `in_use` sind von da an 0. `pool_wait` ist, wie lange `get()` auf eine freie Verbindung wartet; mit 0 und mit `try_get()` wartet es nicht."
 
 #: docs/cpp/concurrency.md
 msgid "`pool.send(request)` and `pool.send(request, call)` (from 1.5.0 on) send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the shortcuts (`client.encrypt(...)`), take a client."
-msgstr ""
+msgstr "`pool.send(request)` und `pool.send(request, call)` (ab 1.5.0) senden eine einzelne Anfrage, ohne einen Client zu nehmen: Der Pool nimmt einen dafür und hat ihn am Ende zurück. Für mehrere Anfragen nacheinander oder für die Kurzformen (`client.encrypt(...)`) nehmen Sie einen Client."
 
 #: docs/cpp/concurrency.md
 msgid "`pool.validate_request(request)` and `pool.preview_request(request)` (from 1.4.0 on) check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `options.versions` ([diagnostics](1))."
-msgstr ""
+msgstr "`pool.validate_request(request)` und `pool.preview_request(request)` (ab 1.4.0) prüfen und zeigen eine Anfrage ohne einen Client des Pools: Sie brauchen keine Verbindung und senden nichts. Die Anfrage wird für die KMIP-Version geprüft, die die erste Verbindung vereinbart hat; bevor es eine gibt, für die neueste aus `options.versions` ([Diagnose](1))."
 
 #: docs/cpp/concurrency.md
 msgid "What is set on a borrowed client (`set_trace`, `set_request_hook`, `add_credential`...) lasts until it is returned: the next one gets the pool's."
-msgstr ""
+msgstr "Was an einem ausgeliehenen Client gesetzt wird (`set_trace`, `set_request_hook`, `add_credential` …), gilt, bis er zurückgegeben wird: Der nächste bekommt das des Pools."
 
 #: docs/cpp/concurrency.md
 msgid "`kmipkit::AsyncPool` is backed by the asynchronous Tokio runtime inside `kmipkit_c` and exposes every KMIP operation and all 24 fluent shortcuts returning `std::future<Response>`:"
-msgstr ""
+msgstr "Hinter `kmipkit::AsyncPool` steht die asynchrone Tokio-Laufzeit in `kmipkit_c`, und er hat jede KMIP-Operation und alle 24 verkettbaren Kurzformen, die `std::future<Response>` zurückgeben:"
 
 #: docs/cpp/concurrency.md
 msgid "`AsyncPool` also supports `send(req, call_opts, stop_token)`, `send_raw(req, call_opts, stop_token)`, `batch()` + `send_async(stop_token)`, `detect_profile(stop_token)`, `retire(id, reason, state, stop_token)`, and `get(stop_token)` for [one connection to keep](1). `send_then(req, call_opts, stop_token, on_ok, on_err)`, `send_raw_then`, of the same arguments, and `batch.send_async_then(stop_token, on_ok, on_err)` (from 1.4.0 on) call a function instead, for a program that goes on when the answer comes and has no thread to wait for a future. One of the two is called, once, on the pool's thread, or before the call returns if nothing was sent; neither may throw. `in_flight()` is how many requests and batches sent with it have not finished."
-msgstr ""
+msgstr "`AsyncPool` unterstützt auch `send(req, call_opts, stop_token)`, `send_raw(req, call_opts, stop_token)`, `batch()` + `send_async(stop_token)`, `detect_profile(stop_token)`, `retire(id, reason, state, stop_token)` und `get(stop_token)` für [eine Verbindung, die man behält](1). `send_then(req, call_opts, stop_token, on_ok, on_err)`, `send_raw_then` mit denselben Argumenten und `batch.send_async_then(stop_token, on_ok, on_err)` (ab 1.4.0) rufen stattdessen eine Funktion auf, für ein Programm, das weitermacht, wenn die Antwort kommt, und keinen Thread hat, um auf ein Future zu warten. Eine der beiden wird aufgerufen, einmal, im Thread des Pools oder, wenn nichts gesendet wurde, bevor der Aufruf zurückkehrt; keine von beiden darf werfen. `in_flight()` ist, wie viele damit gesendete Anfragen und Batches noch nicht fertig sind."
 
 #: docs/cpp/concurrency.md
 msgid "`kmipkit::has_async()` is false, and `AsyncPool::open` throws `LibraryError`, only if `kmipkit::cpp` was compiled with `KMIP_NO_ASYNC` defined, as it must be for a `kmipkit_c` [built without the pool](1)."
-msgstr ""
+msgstr "`kmipkit::has_async()` ist nur false, und `AsyncPool::open` wirft nur `LibraryError`, wenn `kmipkit::cpp` mit definiertem `KMIP_NO_ASYNC` kompiliert wurde, wie es für eine [ohne den Pool gebaute](1) `kmipkit_c` sein muss."
 
 #: docs/cpp/concurrency.md
 msgid "A [request hook](1) and a trace of an `AsyncPool` run on the library's own thread: they must be quick and must not block, nor wait for a future of the pool. `validate_request` and `preview_request` ask the hook on the thread that calls them. Those of a `Client` or a `Pool` run on the thread that makes the call."
-msgstr ""
+msgstr "Ein [Anfrage-Hook](1) und ein Trace eines `AsyncPool` laufen im eigenen Thread der Bibliothek: Sie müssen schnell sein und dürfen nicht blockieren und nicht auf ein Future des Pools warten. `validate_request` und `preview_request` befragen den Hook in dem Thread, der sie aufruft. Die eines `Client` oder eines `Pool` laufen in dem Thread, der den Aufruf macht."
 
 #: docs/cpp/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.get()` gives a future of an `AsyncClient`. Destroy it or `close()` it to give the connection back. From 1.5.0 on."
-msgstr ""
+msgstr "Jede Anfrage nimmt die Verbindung, die gerade frei ist. Für mehrere, die über dieselbe gehen müssen, etwa eine Session, die der Server an ihre Verbindung bindet, liefert `pool.get()` ein Future eines `AsyncClient`. Zerstören Sie ihn, oder rufen Sie `close()` auf, um die Verbindung zurückzugeben. Ab 1.5.0."
 
 #: docs/cpp/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `get` waits for one, as long as `ClientOptions::pool_wait` says."
@@ -2367,43 +2367,43 @@ msgstr "**Er ist eine Verbindung weniger für die anderen**, bis er geschlossen 
 
 #: docs/cpp/concurrency.md
 msgid "**A `stop_token` that is stopped** ends the waiting and never loses a connection: if the client was already on its way, the future has it. If you have dropped the future, the client goes back by itself."
-msgstr ""
+msgstr "**Ein `stop_token`, das angehalten wird**, beendet das Warten und verliert nie eine Verbindung: War der Client schon unterwegs, enthält ihn das Future. Haben Sie das Future fallengelassen, geht der Client von selbst zurück."
 
 #: docs/cpp/concurrency.md
 msgid "**Closing it does not wait**, and may be done from a function of the library: its requests in flight end first. Closing the pool closes the clients it lent. `get_then` is `get` for a program that waits for no future."
-msgstr ""
+msgstr "**Ihn zu schließen wartet nicht** und darf aus einer Funktion der Bibliothek geschehen: Seine laufenden Anfragen enden zuerst. Den Pool zu schließen schließt die Clients, die er ausgeliehen hat. `get_then` ist `get` für ein Programm, das auf kein Future wartet."
 
 #: docs/cpp/concurrency.md
 msgid "What the options said can be changed while the pool is used, with the functions of a connected client: `add_credential`, `remove_credential`, `add_vendor`, `set_unreadable_attributes`, `set_settings`, `settings`, `set_trace` and `set_request_hook`. To renew a ticket, for one:"
-msgstr ""
+msgstr "Was die Optionen gesagt haben, lässt sich ändern, während der Pool verwendet wird, mit den Funktionen eines verbundenen Clients: `add_credential`, `remove_credential`, `add_vendor`, `set_unreadable_attributes`, `set_settings`, `settings`, `set_trace` und `set_request_hook`. Um etwa ein Ticket zu erneuern:"
 
 #: docs/cpp/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any thread may call them, the library's own (a trace, a request hook) included."
-msgstr ""
+msgstr "Sie senden nichts und warten nicht, was auch immer gerade läuft. Jeder Thread darf sie aufrufen, auch der eigene der Bibliothek (ein Trace, ein Anfrage-Hook)."
 
 #: docs/cpp/concurrency.md
 msgid "The old trace may still be called by the requests sent before `set_trace` returned, until each is answered. Then it is let go, with what it captures. So it is with the old request hook: no request is sent unjudged because of the change."
-msgstr ""
+msgstr "Der alte Trace kann von den Anfragen, die vor der Rückkehr von `set_trace` gesendet wurden, noch aufgerufen werden, bis jede beantwortet ist. Dann wird er freigegeben, mit dem, was er einfängt. Ebenso ist es mit dem alten Anfrage-Hook: Durch die Änderung wird keine Anfrage ungeprüft gesendet."
 
 #: docs/cpp/concurrency.md
 msgid "`{}` takes the trace or the request hook away."
-msgstr ""
+msgstr "`{}` nimmt den Trace oder den Anfrage-Hook weg."
 
 #: docs/cpp/concurrency.md
 msgid "Once `close()` has begun, they throw `ClosedError`, as on a closed pool."
-msgstr ""
+msgstr "Sobald `close()` begonnen hat, werfen sie `ClosedError`, wie bei einem geschlossenen Pool."
 
 #: docs/cpp/concurrency.md
 msgid "`AsyncPool::over(transport, version)` is [`Client::over`](1) for an `AsyncPool`. The transport is a `kmipkit::AsyncTransport`: `exchange` starts sending the message and returns, and the answer is given to its `AsyncReply`."
-msgstr ""
+msgstr "`AsyncPool::over(transport, version)` ist [`Client::over`](1) für einen `AsyncPool`. Der Transport ist ein `kmipkit::AsyncTransport`: `exchange` beginnt, die Nachricht zu senden, und kehrt zurück, und die Antwort wird seinem `AsyncReply` gegeben."
 
 #: docs/cpp/concurrency.md
 msgid "The pool has one connection: `exchange` is called for one request at a time, on the library's thread, and must not block. The answer may be given at once or later, from any thread."
-msgstr ""
+msgstr "Der Pool hat eine Verbindung: `exchange` wird für eine Anfrage nach der anderen aufgerufen, im Thread der Bibliothek, und darf nicht blockieren. Die Antwort darf sofort oder später gegeben werden, aus jedem Thread."
 
 #: docs/cpp/concurrency.md
 msgid "Without a `version` the pool asks the server which to speak before `over` returns, so the answer must not need the thread that called it. With one, it asks nothing."
-msgstr ""
+msgstr "Ohne `version` fragt der Pool den Server, welche zu sprechen ist, bevor `over` zurückkehrt, die Antwort darf also den Thread nicht brauchen, der es aufgerufen hat. Mit einer fragt er nichts."
 
 #: docs/cpp/concurrency.md
 msgid "What `exchange` throws, or `reply.fail(why)`, fails the request with a `ConnectionError` that says it. So does an empty answer, and a reply whose copies are all destroyed without one. Only the first answer counts."
@@ -2411,39 +2411,39 @@ msgstr ""
 
 #: docs/cpp/concurrency.md
 msgid "`reply.fail_unsent(why)`, or throwing an error of the kind `ErrorKind::Configuration`, says that nothing was sent: the request fails with a `ConfigurationError`, its `nothing_was_sent()` is true, and the transport stays for the next one."
-msgstr ""
+msgstr "`reply.fail_unsent(why)` oder das Werfen eines Fehlers der Art `ErrorKind::Configuration` sagt, dass nichts gesendet wurde: Die Anfrage schlägt mit einem `ConfigurationError` fehl, dessen `nothing_was_sent()` true ist, und der Transport bleibt für die nächste."
 
 #: docs/cpp/concurrency.md
 msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout` of its `CallOptions`, fails with a `TimeoutError`. An answer that comes later, even after the pool was closed, is dropped. With no limit (a negative one), an answer that never comes holds up `pool.close()` for ever. A transport that passes the limit of a call on overrides `limit_next_exchange(timeout)`, which is called before `exchange`."
-msgstr ""
+msgstr "Ein Austausch, der nicht in 120 Sekunden oder im `exchange_timeout` seiner `CallOptions` beantwortet wird, schlägt mit einem `TimeoutError` fehl. Eine Antwort, die später kommt, auch nachdem der Pool geschlossen wurde, wird verworfen. Ohne Limit (ein negatives) hält eine Antwort, die nie kommt, `pool.close()` ewig auf. Ein Transport, der die Grenze eines Aufrufs weitergibt, überschreibt `limit_next_exchange(timeout)`, das vor `exchange` aufgerufen wird."
 
 #: docs/cpp/concurrency.md
 msgid "`close` is called once: when an exchange fails, runs out of time or is cancelled, before its future is ready, or else when the pool is closed. The pool cannot open the transport again: after a failed exchange every request fails with a `ConnectionError`, without sending anything. Make a new pool over a new one."
-msgstr ""
+msgstr "`close` wird einmal aufgerufen: wenn ein Austausch fehlschlägt, seine Zeit abläuft oder er abgebrochen wird, bevor sein Future bereit ist, oder sonst, wenn der Pool geschlossen wird. Der Pool kann den Transport nicht wieder öffnen: Nach einem fehlgeschlagenen Austausch schlägt jede Anfrage mit einem `ConnectionError` fehl, ohne etwas zu senden. Erzeugen Sie einen neuen Pool über einem neuen."
 
 #: docs/cpp/concurrency.md
 msgid "It is made without options: what it needs is set after ([changing the pool](1))."
-msgstr ""
+msgstr "Er wird ohne Optionen erzeugt: Was er braucht, wird danach gesetzt ([den Pool ändern](1))."
 
 #: docs/cpp/concurrency.md
 msgid "Cancellation"
-msgstr ""
+msgstr "Abbrechen"
 
 #: docs/cpp/concurrency.md
 msgid "Pass a C++20 `std::stop_token` (from `std::stop_source`) to any `AsyncPool` operation, or to the `send` of a [shortcut](1). When it is stopped the future throws a `CancelledError`, unless its answer arrived first:"
-msgstr ""
+msgstr "Übergeben Sie ein `std::stop_token` von C++20 (aus `std::stop_source`) an eine beliebige Operation von `AsyncPool` oder an das `send` einer [Kurzform](1). Wird es angehalten, wirft das Future einen `CancelledError`, es sei denn, seine Antwort kam zuerst an:"
 
 #: docs/cpp/concurrency.md
 msgid "One that was waiting for a connection is not sent, and `nothing_was_sent()` of the error says so. The connection of one already sent is closed, and the next request opens another. A connection with nothing under way stays open. **The server may have done it all the same**: nothing is undone there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1))."
-msgstr ""
+msgstr "Eine, die auf eine Verbindung wartete, wird nicht gesendet, und `nothing_was_sent()` des Fehlers sagt es. Die Verbindung einer schon gesendeten wird geschlossen, und die nächste Anfrage öffnet eine andere. Eine Verbindung, auf der nichts läuft, bleibt offen. **Der Server kann es trotzdem getan haben**: Dort wird nichts rückgängig gemacht. Um es herauszufinden, suchen Sie mit *Locate* über den vergebenen Namen, was sie erzeugt hat, oder lesen Sie den Zustand dessen, was sie geändert hat, bevor Sie sie erneut senden ([wurde etwas gesendet](1))."
 
 #: docs/cpp/concurrency.md
 msgid "In the `send` of a shortcut of a `Client` or of a client of a `Pool`, which nothing interrupts, the token is looked at once, before sending. Bound those with an exchange timeout."
-msgstr ""
+msgstr "Im `send` einer Kurzform eines `Client` oder eines Clients eines `Pool`, das nichts unterbricht, wird das Token einmal angesehen, vor dem Senden. Begrenzen Sie diese mit einem Timeout für den Austausch."
 
 #: docs/cpp/server-requests.md
 msgid "Answering the server"
-msgstr ""
+msgstr "Dem Server antworten"
 
 #: docs/cpp/server-requests.md
 msgid "Part of the [C++ guide](1). Complete example: [`bindings/cpp/examples/listener.cpp`](2)."
@@ -2451,55 +2451,55 @@ msgstr "Teil der [C++-Anleitung](1). Vollständiges Beispiel: [`bindings/cpp/exa
 
 #: docs/cpp/server-requests.md
 msgid "KMIP defines five server-to-client operations: *Put*, *Notify*, *Query*, *Discover Versions*, and *Set Endpoint Role*. A C++ program populates a `kmipkit::Handler` struct and either accepts incoming TLS/HTTPS connections with `kmipkit::Listener` or swaps roles on an existing client connection with `client.serve(handler)`."
-msgstr ""
+msgstr "KMIP definiert fünf Server-zu-Client-Operationen: *Put*, *Notify*, *Query*, *Discover Versions* und *Set Endpoint Role*. Ein C++-Programm füllt ein Struct `kmipkit::Handler` aus und nimmt entweder mit `kmipkit::Listener` eingehende TLS/HTTPS-Verbindungen an oder tauscht mit `client.serve(handler)` die Rollen auf einer bestehenden Verbindung des Clients."
 
 #: docs/cpp/server-requests.md
 msgid "Configuring a `Handler`"
-msgstr ""
+msgstr "Einen `Handler` einrichten"
 
 #: docs/cpp/server-requests.md
 msgid "Set the callback functions on `kmipkit::Handler`. Return normally to accept, or throw `kmipkit::Refusal(reason, message)` to send a KMIP refusal back to the server (`reason()` and `refusal_message()` read them back):"
-msgstr ""
+msgstr "Setzen Sie die Callback-Funktionen an `kmipkit::Handler`. Kehren Sie normal zurück, um anzunehmen, oder werfen Sie `kmipkit::Refusal(reason, message)`, um dem Server eine KMIP-Ablehnung zu senden (`reason()` und `refusal_message()` lesen sie zurück):"
 
 #: docs/cpp/server-requests.md
 msgid "The library answers *Query* and *Discover Versions* by itself. `on_query`, if set, receives that answer and changes what it wants of it. `on_message` is told the KMIP version of each message before the other functions are called:"
-msgstr ""
+msgstr "Die Bibliothek beantwortet *Query* und *Discover Versions* von selbst. `on_query` erhält, wenn gesetzt, diese Antwort und ändert daran, was es will. `on_message` wird die KMIP-Version jeder Nachricht mitgeteilt, bevor die anderen Funktionen aufgerufen werden:"
 
 #: docs/cpp/server-requests.md
 msgid "What a function throws, other than a `Refusal`, refuses the request with *General Failure* and a fixed message, `the client failed to handle the request`: the text of the exception may say what only this side should know. It goes to [the logs](1) instead, if they are on: a line at `LogLevel::Error`, with the target `kmipkit`, that says `a handler failed; the request is refused` and the exception's `what()`. `on_message` has nothing to refuse: what it throws is only logged."
-msgstr ""
+msgstr "Was eine Funktion außer einer `Refusal` wirft, lehnt die Anfrage mit *General Failure* und einer festen Meldung ab, `the client failed to handle the request`: Der Text der Exception kann sagen, was nur diese Seite wissen soll. Er geht stattdessen in [die Logs](1), wenn sie eingeschaltet sind: eine Zeile auf `LogLevel::Error`, mit dem Target `kmipkit`, die `a handler failed; the request is refused` und das `what()` der Exception sagt. `on_message` hat nichts abzulehnen: Was es wirft, wird nur geloggt."
 
 #: docs/cpp/server-requests.md
 msgid "Serving uses the functions the `Handler` has when it starts: a change of them is for the next time."
-msgstr ""
+msgstr "Das Bedienen verwendet die Funktionen, die der `Handler` hat, wenn es beginnt: Eine Änderung daran gilt für das nächste Mal."
 
 #: docs/cpp/server-requests.md
 msgid "To read them (from 1.5.0 on), set `on_message_extensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the vector of its extensions (each a `types::MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or `{}` for none. If it does not understand one that is critical, it throws `Refusal` with `ResultReason::UnknownMessageExtension`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "Um sie zu lesen (ab 1.5.0), setzen Sie `on_message_extensions` des `Handler`. Es wird einmal für jede Anfrage aufgerufen, die welche hat, bevor eine Anfrage der Nachricht ausgeführt wird, mit der Operation, dem Vektor ihrer Erweiterungen (jede eine `types::MessageExtension`: *Vendor Identification*, *Criticality Indicator* und *Vendor Extension*) und der KMIP-Version. Es gibt die Erweiterungen zurück, die in die Antwort kommen, oder `{}` für keine. Versteht es eine kritische nicht, wirft es `Refusal` mit `ResultReason::UnknownMessageExtension`, und die ganze Nachricht wird abgelehnt; dieselbe Ablehnung, wenn keine kritisch ist, bedeutet, dass sie ignoriert werden. Jede andere Ablehnung lehnt die ganze Nachricht ab."
 
 #: docs/cpp/server-requests.md
 msgid "A program that carries the messages on its own calls `kmipkit::respond(handler, request)`: it returns the `response` and the `role` this side has after it (`Client` once the server gives the roles back). A third argument, a `kmipkit::RespondOptions`, has `time_stamp`, the *Time Stamp* of the response (none: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
-msgstr ""
+msgstr "Ein Programm, das die Nachrichten selbst überträgt, ruft `kmipkit::respond(handler, request)` auf: Es gibt die `response` und die `role` zurück, die diese Seite danach hat (`Client`, sobald der Server die Rollen zurückgibt). Ein drittes Argument, ein `kmipkit::RespondOptions`, hat `time_stamp`, den *Time Stamp* der Antwort (keiner: jetzt), und `max_message_size` und `max_depth`, die Grenzen, mit denen die Anfrage gelesen wird (0: 16 MiB und 64 Ebenen). Eine Anfrage darüber wird mit *Invalid Message* beantwortet."
 
 #: docs/cpp/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns none when the server closed the connection. The times and the limits are those of the listener."
-msgstr ""
+msgstr "Auf einer Verbindung eines Listeners tun `receive()` und `reply(response)`, was `serve` tut, eine Nachricht nach der anderen: für ein Programm, das zwischen zweien etwas tut. `receive()` gibt keine zurück, wenn der Server die Verbindung geschlossen hat. Die Zeiten und die Grenzen sind die des Listeners."
 
 #: docs/cpp/server-requests.md
 msgid "A request over HTTPS whose JSON or XML cannot be read is answered `400 Bad Request`, and the program does not hear of it. With `ListenerOptions::hand_over_unreadable`, `receive()` throws an `InvalidResponseError`, as it does without HTTPS, and the connection goes on: answer with `reply`, and receive again. `serve` ends with that error, unanswered; after `reply` it can be called again. The answer to give is that of `respond` to what is not KMIP, *Invalid Message*."
-msgstr ""
+msgstr "Eine Anfrage über HTTPS, deren JSON oder XML sich nicht lesen lässt, wird mit `400 Bad Request` beantwortet, und das Programm erfährt nichts davon. Mit `ListenerOptions::hand_over_unreadable` wirft `receive()` einen `InvalidResponseError`, wie ohne HTTPS, und die Verbindung läuft weiter: Antworten Sie mit `reply`, und empfangen Sie wieder. `serve` endet mit diesem Fehler, ohne zu antworten; nach `reply` lässt es sich wieder aufrufen. Die zu gebende Antwort ist die von `respond` auf das, was kein KMIP ist, *Invalid Message*."
 
 #: docs/cpp/server-requests.md
 msgid "A request whose HTTP head cannot be read is answered `400 Bad Request`, and one over the largest size `413 Content Too Large`. Then `receive()` and `serve` fail with the kind `ErrorKind::Http`, and the connection is over: the next `receive()` gives none."
-msgstr ""
+msgstr "Eine Anfrage, deren HTTP-Kopf sich nicht lesen lässt, wird mit `400 Bad Request` beantwortet und eine über der größten Größe mit `413 Content Too Large`. Dann schlagen `receive()` und `serve` mit der Art `ErrorKind::Http` fehl, und die Verbindung ist zu Ende: Das nächste `receive()` liefert keine."
 
 #: docs/cpp/server-requests.md
 msgid "Listening for server connections"
-msgstr ""
+msgstr "Auf Verbindungen von Servern lauschen"
 
 #: docs/cpp/server-requests.md
 msgid "`kmipkit::Listener::bind` opens a TLS/HTTPS listening socket. Call `accept()` to receive a `kmipkit::Connection`, then `connection.serve(handler)`:"
-msgstr ""
+msgstr "`kmipkit::Listener::bind` öffnet einen lauschenden TLS/HTTPS-Socket. Rufen Sie `accept()` auf, um eine `kmipkit::Connection` zu erhalten, dann `connection.serve(handler)`:"
 
 #: docs/cpp/server-requests.md
 msgid "`serve` returns how it ended, a `ServeEnd`: `Closed` (the server closed the connection) or `RolesRestored` (it gave the roles back). Every field of `ListenerOptions`, with its default, is in [the settings](1)."
