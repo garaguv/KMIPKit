@@ -5139,55 +5139,55 @@ msgstr "Ab 1.2.0. Eine Spalte, die SQLAlchemy beim Schreiben versiegelt und beim
 
 #: docs/python/field-encryption.md
 msgid "The types are in `kmipkit.sqlalchemy`, for SQLAlchemy 2, an extra of the package:"
-msgstr ""
+msgstr "Die Typen sind in `kmipkit.sqlalchemy`, für SQLAlchemy 2, ein Extra des Pakets:"
 
 #: docs/python/field-encryption.md
 msgid "`EncryptedString(envelope, pool, context)` is a text column, in base64; `EncryptedBytes(envelope, pool, context)` a binary one. Each value takes a client from the pool. Neither `Envelope` nor `Pool` connects when it is made, so both can be made where the tables are declared."
-msgstr ""
+msgstr "`EncryptedString(envelope, pool, context)` ist eine Textspalte, in Base64; `EncryptedBytes(envelope, pool, context)` eine binäre. Jeder Wert nimmt einen Client aus dem Pool. Weder `Envelope` noch `Pool` verbindet sich beim Erzeugen, beide lassen sich also dort erzeugen, wo die Tabellen deklariert werden."
 
 #: docs/python/field-encryption.md
 msgid "They work in a `Table` of SQLAlchemy Core too. With `AsyncSession` the conversion still is synchronous: the event loop waits for the KMS. Use the settings below, or keep those queries out of the loop."
-msgstr ""
+msgstr "Sie funktionieren auch in einer `Table` von SQLAlchemy Core. Bei `AsyncSession` ist die Umwandlung trotzdem synchron: Die Ereignisschleife wartet auf das KMS. Verwenden Sie die Einstellungen unten, oder halten Sie diese Abfragen aus der Schleife heraus."
 
 #: docs/python/field-encryption.md
 msgid "The example above has it: a column of `String(64)`, and `fingerprint_of(column, fingerprint, index)` once, after the class is declared. Each time the attribute of an object is set, the fingerprint is set too, `None` for `None`. A query compares the column with `index.fingerprint(value)`."
-msgstr ""
+msgstr "Das Beispiel oben hat ihn: eine Spalte vom Typ `String(64)` und einmal `fingerprint_of(column, fingerprint, index)`, nachdem die Klasse deklariert ist. Jedes Mal, wenn das Attribut eines Objekts gesetzt wird, wird auch der Fingerabdruck gesetzt, `None` für `None`. Eine Abfrage vergleicht die Spalte mit `index.fingerprint(value)`."
 
 #: docs/python/field-encryption.md
 msgid "The key of the fingerprints is made once, with `BlindIndex.new_key(envelope, client)` or [the command line](1), and kept with the settings of the program."
-msgstr ""
+msgstr "Der Schlüssel der Fingerabdrücke wird einmal erzeugt, mit `BlindIndex.new_key(envelope, client)` oder [der Befehlszeile](1), und bei den Einstellungen des Programms aufbewahrt."
 
 #: docs/python/field-encryption.md
 msgid "`BlindIndex(envelope, client, sealed_key, context)` asks the KMS, once. Make it when the program starts, not where the tables are declared."
-msgstr ""
+msgstr "`BlindIndex(envelope, client, sealed_key, context)` fragt das KMS, einmal. Erzeugen Sie ihn beim Start des Programms, nicht dort, wo die Tabellen deklariert werden."
 
 #: docs/python/field-encryption.md
 msgid "Write the value in one way before it is set and before it is looked for, as `normalised` does."
-msgstr ""
+msgstr "Schreiben Sie den Wert auf eine einzige Weise, bevor er gesetzt und bevor er gesucht wird, wie es `normalised` tut."
 
 #: docs/python/field-encryption.md
 msgid "**A `Table` of SQLAlchemy Core, and an `insert()` or `update()` of many rows, do not set the attribute of an object**: give them both columns."
-msgstr ""
+msgstr "**Eine `Table` von SQLAlchemy Core und ein `insert()` oder `update()` vieler Zeilen setzen das Attribut eines Objekts nicht**: Geben Sie ihnen beide Spalten."
 
 #: docs/python/field-encryption.md
 msgid "[The steps](1) are the same for both. Another key is another column, with a second call of `fingerprint_of`. The walk, with SQL, which does not go through the types:"
-msgstr ""
+msgstr "[Die Schritte](1) sind für beide dieselben. Ein anderer Schlüssel ist eine andere Spalte, mit einem zweiten Aufruf von `fingerprint_of`. Der Durchlauf, mit SQL, das nicht über die Typen geht:"
 
 #: docs/python/field-encryption.md
 msgid "The values here were normalised before they were sealed; if yours were not, normalise each one before its fingerprint."
-msgstr ""
+msgstr "Die Werte hier wurden normalisiert, bevor sie versiegelt wurden; wenn Ihre es nicht wurden, normalisieren Sie jeden vor seinem Fingerabdruck."
 
 #: docs/python/field-encryption.md
 msgid "Make the envelope with the new key and `accept` the old one, then move the stored values with SQL, which does not go through the type ([why it is safe while the program runs](1)):"
-msgstr ""
+msgstr "Erzeugen Sie den Envelope mit dem neuen Schlüssel, lassen Sie ihn mit `accept` den alten akzeptieren, und stellen Sie dann die gespeicherten Werte mit SQL um, das nicht über den Typ geht ([warum das bei laufendem Programm sicher ist](1)):"
 
 #: docs/python/field-encryption.md
 msgid "Each value is a transaction of its own, so none waits for the KMS."
-msgstr ""
+msgstr "Jeder Wert ist eine eigene Transaktion, damit keine auf das KMS wartet."
 
 #: docs/python/field-encryption.md
 msgid "No error of these types carries a clear value, in its text or in the errors behind it. What SQLAlchemy writes itself is as always: an error of the database, and the log of `echo=True`, show the parameters as they were sent, which are the sealed values, while a parameter of a column that is not encrypted is in clear. A statement with a value of these types cannot be compiled with `literal_binds`, which would write the clear value in its text."
-msgstr ""
+msgstr "Kein Fehler dieser Typen enthält einen Klartextwert, weder in seinem Text noch in den Fehlern dahinter. Was SQLAlchemy selbst schreibt, ist wie immer: Ein Fehler der Datenbank und das Log von `echo=True` zeigen die Parameter, wie sie gesendet wurden, also die versiegelten Werte, während ein Parameter einer nicht verschlüsselten Spalte im Klartext steht. Eine Anweisung mit einem Wert dieser Typen lässt sich nicht mit `literal_binds` kompilieren, was den Klartextwert in ihren Text schreiben würde."
 
 #: docs/python/field-encryption.md
 msgid "`Integrity` when a row is read"
@@ -5195,7 +5195,7 @@ msgstr "`Integrity`, wenn eine Zeile gelesen wird"
 
 #: docs/python/field-encryption.md
 msgid "The value was changed, or belongs to another column. Or it was never sealed: the message then says `this is not sealed data`."
-msgstr ""
+msgstr "Der Wert wurde verändert oder gehört zu einer anderen Spalte. Oder er war nie versiegelt: Dann sagt die Meldung `this is not sealed data`."
 
 #: docs/python/field-encryption.md
 msgid "`binascii.Error` when a row is read"
@@ -5203,15 +5203,15 @@ msgstr "`binascii.Error`, wenn eine Zeile gelesen wird"
 
 #: docs/python/field-encryption.md
 msgid "The text column holds something that is not base64, such as most values in clear. One that happens to be base64 is an `Integrity`."
-msgstr ""
+msgstr "Die Textspalte enthält etwas, das kein Base64 ist, wie die meisten Werte im Klartext. Einer, der zufällig Base64 ist, ist ein `Integrity`."
 
 #: docs/python/field-encryption.md
 msgid "`ConnectionFailure`, `ServerError`, `PoolTimeout`... when a row is written or a query is made"
-msgstr ""
+msgstr "`ConnectionFailure`, `ServerError`, `PoolTimeout` …, wenn eine Zeile geschrieben oder eine Abfrage gemacht wird"
 
 #: docs/python/field-encryption.md
 msgid "The KMS or the pool failed. The error is KMIPKit's own, not in a `StatementError`: SQLAlchemy would write the parameters, which are the clear values, in the text of that one."
-msgstr ""
+msgstr "Das KMS oder der Pool ist fehlgeschlagen. Der Fehler ist der eigene von KMIPKit, nicht in einem `StatementError`: SQLAlchemy würde die Parameter, die die Klartextwerte sind, in dessen Text schreiben."
 
 #: docs/python/field-encryption.md
 msgid "`ValueError` when a row is written"
@@ -5219,123 +5219,123 @@ msgstr "`ValueError`, wenn eine Zeile geschrieben wird"
 
 #: docs/python/field-encryption.md
 msgid "The value is not text (or not bytes, for `EncryptedBytes`), or has half a surrogate pair, which is not valid Unicode. The error names the column, never the value."
-msgstr ""
+msgstr "Der Wert ist kein Text (oder bei `EncryptedBytes` keine Bytes) oder enthält ein halbes Surrogatpaar, was kein gültiges Unicode ist. Der Fehler nennt die Spalte, nie den Wert."
 
 #: docs/python/field-encryption.md
 msgid "`ValueError` that names `literal_binds` when a statement is compiled"
-msgstr ""
+msgstr "`ValueError`, der `literal_binds` nennt, wenn eine Anweisung kompiliert wird"
 
 #: docs/python/field-encryption.md
 msgid "See above: send the value as a parameter."
-msgstr ""
+msgstr "Siehe oben: Senden Sie den Wert als Parameter."
 
 #: docs/python/safety.md
 msgid "Safety: closing, native code, values and secrets"
-msgstr ""
+msgstr "Sicherheit: Schließen, nativer Code, Werte und Geheimnisse"
 
 #: docs/python/safety.md
 msgid "What a reviewer asks of a Python package that calls native code: when its objects end, what crosses into C and how it is checked, and where secrets go. The same questions for the library itself are answered in [secrets.md](1) and the [C guide](2)."
-msgstr ""
+msgstr "Was ein Prüfer von einem Python-Paket wissen will, das nativen Code aufruft: wann seine Objekte enden, was nach C gelangt und wie es geprüft wird und wohin Geheimnisse gehen. Dieselben Fragen beantworten für die Bibliothek selbst [secrets.md](1) und die [C-Anleitung](2)."
 
 #: docs/python/safety.md
 msgid "When connections end, and what closing waits for"
-msgstr ""
+msgstr "Wann Verbindungen enden und worauf das Schließen wartet"
 
 #: docs/python/safety.md
 msgid "[Closing](1)"
-msgstr ""
+msgstr "[Schließen](1)"
 
 #: docs/python/safety.md
 msgid "What runs in native code, and what can crash the process"
-msgstr ""
+msgstr "Was in nativem Code läuft und was den Prozess zum Absturz bringen kann"
 
 #: docs/python/safety.md
 msgid "[Native code](1)"
-msgstr ""
+msgstr "[Nativer Code](1)"
 
 #: docs/python/safety.md
 msgid "What is refused before it crosses to C"
-msgstr ""
+msgstr "Was abgelehnt wird, bevor es nach C gelangt"
 
 #: docs/python/safety.md
 msgid "[Values](1)"
-msgstr ""
+msgstr "[Werte](1)"
 
 #: docs/python/safety.md
 msgid "What a server can make the library do"
-msgstr ""
+msgstr "Wozu ein Server die Bibliothek bringen kann"
 
 #: docs/python/safety.md
 msgid "[What a faulty or malicious server can do](1)"
-msgstr ""
+msgstr "[Was ein fehlerhafter oder böswilliger Server tun kann](1)"
 
 #: docs/python/safety.md
 msgid "What is erased, what `repr` shows, what a log or traceback can show"
-msgstr ""
+msgstr "Was gelöscht wird, was `repr` zeigt, was ein Log oder Traceback zeigen kann"
 
 #: docs/python/safety.md
 msgid "[Secrets](1)"
-msgstr ""
+msgstr "[Geheimnisse](1)"
 
 #: docs/python/safety.md
 msgid "`Client`, `Pool`, `AsyncPool`, `AsyncClient`, `Listener`, `Incoming` and `Connection` hold a native object: a connection, its TLS state, a thread. So do an `Envelope` and a `BlindIndex`: the keys they keep, which `close()` erases. Each is a context manager and has `close()`:"
-msgstr ""
+msgstr "`Client`, `Pool`, `AsyncPool`, `AsyncClient`, `Listener`, `Incoming` und `Connection` halten ein natives Objekt: eine Verbindung, ihren TLS-Zustand, einen Thread. Ebenso ein `Envelope` und ein `BlindIndex`: die Schlüssel, die sie behalten und die `close()` löscht. Jedes ist ein Kontextmanager und hat `close()`:"
 
 #: docs/python/safety.md
 msgid "`close()` stops new calls at once (they raise `ValueError: the client is closed`), waits for the calls in progress on other threads, and frees the native object. Closing again does nothing; `closed` says whether it is closed, on a `Client` and, from 1.3.0 on, on a `Pool`, an `AsyncPool`, a `Listener`, a `Connection` and an `Envelope`; a `BlindIndex` has no `closed`."
-msgstr ""
+msgstr "`close()` hält neue Aufrufe sofort auf (sie lösen `ValueError: the client is closed` aus), wartet auf die laufenden Aufrufe in anderen Threads und gibt das native Objekt frei. Noch einmal zu schließen tut nichts; `closed` sagt, ob es geschlossen ist, an einem `Client` und ab 1.3.0 an einem `Pool`, einem `AsyncPool`, einem `Listener`, einer `Connection` und einem `Envelope`; ein `BlindIndex` hat kein `closed`."
 
 #: docs/python/safety.md
 msgid "A `Listener` first interrupts an `accept` that waits, in any thread (that `accept` raises `ListenerClosed` within a few milliseconds), so closing it does not wait for a server to connect ([stopping](1)). A `Connection` ends the `serve` in progress the same way: it raises `ConnectionFailure`, once the handler's method that is running returns."
-msgstr ""
+msgstr "Ein `Listener` unterbricht zuerst ein wartendes `accept`, in welchem Thread auch immer (dieses `accept` löst innerhalb weniger Millisekunden `ListenerClosed` aus), ihn zu schließen wartet also nicht darauf, dass sich ein Server verbindet ([beenden](1)). Eine `Connection` beendet das laufende `serve` ebenso: Es löst `ConnectionFailure` aus, sobald die gerade laufende Methode des Handlers zurückkehrt."
 
 #: docs/python/safety.md
 msgid "A `Pool` closes the clients it lent (each after the call it is in) before itself. An `AsyncPool` closes those it lent, and waits for every request in flight ([concurrency](1)). An `AsyncClient` waits for nothing: its requests in flight end, and then its connection goes back."
-msgstr ""
+msgstr "Ein `Pool` schließt die Clients, die er ausgeliehen hat (jeden nach dem Aufruf, in dem er ist), vor sich selbst. Ein `AsyncPool` schließt die, die er ausgeliehen hat, und wartet auf jede laufende Anfrage ([Nebenläufigkeit](1)). Ein `AsyncClient` wartet auf nichts: Seine laufenden Anfragen enden, und dann geht seine Verbindung zurück."
 
 #: docs/python/safety.md
 msgid "An object nobody closed is closed when the garbage collector takes it, by a `weakref.finalize`, and at the exit of the interpreter. That finalizer waits at most a second for a call in progress (a daemon thread may still be in one at exit); after that the native object is left to the end of the process rather than freed under the call. Closing explicitly is what guarantees that a connection ends when the program says. An `AsyncPool` is kept alive by its requests in flight and is freed on a thread of its own ([an `AsyncPool` nobody closed](1))."
-msgstr ""
+msgstr "Ein Objekt, das niemand geschlossen hat, wird geschlossen, wenn die Garbage Collection es einsammelt, durch ein `weakref.finalize`, und beim Ende des Interpreters. Dieser Finalizer wartet höchstens eine Sekunde auf einen laufenden Aufruf (ein Daemon-Thread kann beim Ende noch in einem sein); danach bleibt das native Objekt bis zum Ende des Prozesses bestehen, statt unter dem Aufruf freigegeben zu werden. Ausdrücklich zu schließen ist, was garantiert, dass eine Verbindung endet, wenn das Programm es sagt. Ein `AsyncPool` wird von seinen laufenden Anfragen am Leben gehalten und in einem eigenen Thread freigegeben ([ein `AsyncPool`, den niemand geschlossen hat](1))."
 
 #: docs/python/safety.md
 msgid "The native object is freed once, however many threads close it at the same time, and each `close()` returns when it is done. A closed object no longer keeps the trace, the hook or the transport it was given."
-msgstr ""
+msgstr "Das native Objekt wird einmal freigegeben, wie viele Threads es auch gleichzeitig schließen, und jedes `close()` kehrt zurück, wenn das getan ist. Ein geschlossenes Objekt hält den Trace, den Hook oder den Transport, den es bekommen hat, nicht mehr."
 
 #: docs/python/safety.md
 msgid "A function the library is calling (a trace, a request hook, a transport, a handler) cannot close the object that is calling it, nor the `Pool` that lent it: `RuntimeError`. A handler can close its `Connection`, which ends when the handler's method returns. The `close` of a transport may call its client's: it does nothing more."
-msgstr ""
+msgstr "Eine Funktion, die die Bibliothek gerade aufruft (ein Trace, ein Anfrage-Hook, ein Transport, ein Handler), kann das Objekt, das sie aufruft, nicht schließen, und auch nicht den `Pool`, der es ausgeliehen hat: `RuntimeError`. Ein Handler kann seine `Connection` schließen, die endet, wenn die Methode des Handlers zurückkehrt. Das `close` eines Transports darf das seines Clients aufrufen: Es tut weiter nichts."
 
 #: docs/python/safety.md
 msgid "Items, `Attributes` and responses hold no connection: they are freed by the garbage collector like any object, with nothing to close."
-msgstr ""
+msgstr "Items, `Attributes` und Antworten halten keine Verbindung: Die Garbage Collection gibt sie frei wie jedes Objekt, und an ihnen ist nichts zu schließen."
 
 #: docs/python/safety.md
 msgid "Every call goes through `ctypes` to the C interface of the library (`kmipkit_c`), declared function by function from a table generated with the C header ([internals](1)). The library is Rust: a panic inside it is caught at the C boundary, not a crash. A call that returns a status raises `InternalError`; the few that return a value without a status (the count of idle connections, reading a field) give the empty value (0, `None`, no bytes) instead, and a request the asynchronous pool lost raises `InternalError` from its awaitable. A panic is a defect of the library: report it. What can still end the process is what ends any process with native code: a library that is not the one the package was generated for (refused when it is loaded, if its ABI is another or a function is missing; not detected if a signature changed with the same name: the version numbers of the package and the library are meant to move together), and a defect in the package or the library."
-msgstr ""
+msgstr "Jeder Aufruf geht über `ctypes` an die C-Schnittstelle der Bibliothek (`kmipkit_c`), Funktion für Funktion aus einer Tabelle deklariert, die mit dem C-Header generiert wird ([Interna](1)). Die Bibliothek ist Rust: Eine Panic darin wird an der C-Grenze gefangen und ist kein Absturz. Ein Aufruf, der einen Status zurückgibt, löst `InternalError` aus; die wenigen, die einen Wert ohne Status zurückgeben (die Zahl der unbenutzten Verbindungen, das Lesen eines Feldes), liefern stattdessen den leeren Wert (0, `None`, keine Bytes), und eine Anfrage, die der asynchrone Pool verloren hat, löst `InternalError` aus ihrem Awaitable aus. Eine Panic ist ein Fehler in der Bibliothek selbst: Melden Sie ihn. Was den Prozess noch beenden kann, ist, was jeden Prozess mit nativem Code beendet: eine Bibliothek, die nicht die ist, für die das Paket generiert wurde (beim Laden abgelehnt, wenn ihre ABI eine andere ist oder eine Funktion fehlt; nicht erkannt, wenn sich eine Signatur unter demselben Namen geändert hat: Die Versionsnummern des Pakets und der Bibliothek sollen sich gemeinsam bewegen), und ein Fehler im Paket oder in der Bibliothek selbst."
 
 #: docs/python/safety.md
 msgid "What holds a native object cannot be pickled, since a copy would be an address that means nothing once the original is gone or in another process: an `Item`, an `Attributes`, a response that holds one, `Client`, `Pool` and the others refuse with `TypeError`. `copy.copy` copies an `Item`, but not a `Client` nor what is closed as one. To move an item between processes, send `item.encode(Encoding.TTLV)` and `Item.decode` it there. Exceptions pickle correctly."
-msgstr ""
+msgstr "Was ein natives Objekt hält, lässt sich nicht mit pickle serialisieren, da eine Kopie eine Adresse wäre, die nichts mehr bedeutet, wenn das Original weg ist oder in einem anderen Prozess: Ein `Item`, ein `Attributes`, eine Antwort, die eines enthält, `Client`, `Pool` und die anderen lehnen es mit `TypeError` ab. `copy.copy` kopiert ein `Item`, aber weder einen `Client` noch, was wie einer geschlossen wird. Um ein Item zwischen Prozessen zu übertragen, senden Sie `item.encode(Encoding.TTLV)`, und lesen Sie es dort mit `Item.decode`. Exceptions lassen sich korrekt mit pickle serialisieren."
 
 #: docs/python/safety.md
 msgid "Every value is checked in Python, before it crosses into C, against the C type of the field it goes to; what does not fit is a `TypeError` or a `ValueError` naming the field, never a number silently cut short or a text silently cut at a zero byte (`Recorder` is [the transport that sends nothing](1)):"
-msgstr ""
+msgstr "Jeder Wert wird in Python geprüft, bevor er nach C gelangt, gegen den C-Typ des Feldes, in das er kommt; was nicht passt, ist ein `TypeError` oder ein `ValueError`, der das Feld nennt, nie eine stillschweigend gekürzte Zahl oder ein an einem Byte mit dem Wert 0 stillschweigend abgeschnittener Text (`Recorder` ist [der Transport, der nichts sendet](1)):"
 
 #: docs/python/safety.md
 msgid "Accepted"
-msgstr ""
+msgstr "Akzeptiert"
 
 #: docs/python/safety.md
 msgid "A number"
-msgstr ""
+msgstr "Eine Zahl"
 
 #: docs/python/safety.md
 msgid "an `int` (an `IntEnum` is one) within the range of its C type"
-msgstr ""
+msgstr "ein `int` (ein `IntEnum` ist eines) im Bereich seines C-Typs"
 
 #: docs/python/safety.md
 msgid "a `bool`, a `float`, out of range"
-msgstr ""
+msgstr "ein `bool`, ein `float`, außerhalb des Bereichs"
 
 #: docs/python/safety.md
 msgid "`True` or `False`"
@@ -5343,119 +5343,119 @@ msgstr "`True` oder `False`"
 
 #: docs/python/safety.md
 msgid "anything else, `0` and `1` too"
-msgstr ""
+msgstr "alles andere, auch `0` und `1`"
 
 #: docs/python/safety.md
 msgid "A text"
-msgstr ""
+msgstr "Ein Text"
 
 #: docs/python/safety.md
 msgid "a `str` without a zero byte; that of an `Item` can have one"
-msgstr ""
+msgstr "ein `str` ohne Byte mit dem Wert 0; der eines `Item` darf eines enthalten"
 
 #: docs/python/safety.md
 msgid "`bytes`, a zero byte"
-msgstr ""
+msgstr "`bytes`, ein Byte mit dem Wert 0"
 
 #: docs/python/safety.md
 msgid "`bytes`, `bytearray`, `memoryview` (contiguous)"
-msgstr ""
+msgstr "`bytes`, `bytearray`, `memoryview` (zusammenhängend)"
 
 #: docs/python/safety.md
 msgid "`str`, a list of numbers"
-msgstr ""
+msgstr "`str`, eine Liste von Zahlen"
 
 #: docs/python/safety.md
 msgid "A path"
-msgstr ""
+msgstr "Ein Pfad"
 
 #: docs/python/safety.md
 msgid "a `str` or an `os.PathLike`"
-msgstr ""
+msgstr "ein `str` oder ein `os.PathLike`"
 
 #: docs/python/safety.md
 msgid "An identifier"
-msgstr ""
+msgstr "Eine Kennung"
 
 #: docs/python/safety.md
 msgid "a `str` or an `Id`"
-msgstr ""
+msgstr "ein `str` oder eine `Id`"
 
 #: docs/python/safety.md
 msgid "What the library then checks (that a value exists in the version of the connection, that a request can be written) raises `InvalidRequest` before anything is sent ([diagnostics](1)). mypy finds most of the type mistakes earlier ([types](2))."
-msgstr ""
+msgstr "Was die Bibliothek dann prüft (dass es einen Wert in der Version der Verbindung gibt, dass sich eine Anfrage schreiben lässt), löst `InvalidRequest` aus, bevor etwas gesendet wird ([Diagnose](1)). mypy findet die meisten Typfehler früher ([Typen](2))."
 
 #: docs/python/safety.md
 msgid "Everything read from the network is read by the Rust library, not by Python, and is bounded and parsed into errors:"
-msgstr ""
+msgstr "Alles, was aus dem Netzwerk gelesen wird, liest die Rust-Bibliothek, nicht Python, und es wird begrenzt und in Fehler übersetzt:"
 
 #: docs/python/safety.md
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`Options.max_message_size` and `Options.max_depth` change both; `ListenerOptions` has the same two for what a listener reads; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
-msgstr ""
+msgstr "Eine Antwort, die größer als 16 MiB oder tiefer als 64 Ebenen verschachtelt ist, wird abgelehnt, bevor Speicher dafür reserviert wird (`Options.max_message_size` und `Options.max_depth` ändern beides; `ListenerOptions` hat dieselben zwei für das, was ein Listener liest; keine Tiefe über 128 wird akzeptiert, damit eine Nachricht den Stack, der sie liest, nicht überlaufen lassen kann)."
 
 #: docs/python/safety.md
 msgid "A response that is not valid KMIP is an `InvalidResponse`, never skipped over in silence; a panic of the library on what it reads would be an `InternalError`, not a crash ([native code](1))."
-msgstr ""
+msgstr "Eine Antwort, die kein gültiges KMIP ist, ist ein `InvalidResponse`, nie stillschweigend übergangen; eine Panic der Bibliothek bei dem, was sie liest, wäre ein `InternalError`, kein Absturz ([nativer Code](1))."
 
 #: docs/python/safety.md
 msgid "The server's certificate is verified, and its name, unless the program turns that off (`insecure_skip_verification`)."
-msgstr ""
+msgstr "Das Zertifikat des Servers wird geprüft, und auch sein Name, es sei denn, das Programm schaltet das aus (`insecure_skip_verification`)."
 
 #: docs/python/safety.md
 msgid "The parsers are fuzzed; what that covers and what it does not is in [security.md](1). Nothing received is unpickled, evaluated or turned into Python objects by name, and nothing is loaded or run: the package copies what the library read into its dataclasses, `Item`s, `int`s, `str`s and `bytes`. What the server wrote in its *Result Message* is kept as the server wrote it, and the server's requests to a listener reach a `Handler` the same way."
-msgstr ""
+msgstr "Die Parser werden mit Fuzzing getestet; was das abdeckt und was nicht, steht in [security.md](1). Nichts Empfangenes wird mit pickle deserialisiert, ausgewertet oder über Namen in Python-Objekte verwandelt, und nichts wird geladen oder ausgeführt: Das Paket kopiert, was die Bibliothek gelesen hat, in seine Dataclasses, `Item`s, `int`s, `str`s und `bytes`. Was der Server in seine *Result Message* geschrieben hat, wird behalten, wie der Server es geschrieben hat, und die Anfragen des Servers an einen Listener erreichen einen `Handler` auf demselben Weg."
 
 #: docs/python/safety.md
 msgid "Bytes given to the library are copied once into a C buffer, without another copy in Python, and handed over; when a field can hold a secret (key material, *Data*, `key_pem`, `pkcs12`, passwords inside items), that buffer is overwritten with zeros when the call returns. The library erases its own copies of every secret when it is done with them, as in every language ([secrets.md](1))."
-msgstr ""
+msgstr "Der Bibliothek gegebene Bytes werden einmal in einen C-Puffer kopiert, ohne eine weitere Kopie in Python, und übergeben; kann ein Feld ein Geheimnis enthalten (Schlüsselmaterial, *Data*, `key_pem`, `pkcs12`, Passwörter in Items), wird dieser Puffer mit Nullen überschrieben, wenn der Aufruf zurückkehrt. Die Bibliothek löscht ihre eigenen Kopien jedes Geheimnisses, wenn sie damit fertig ist, wie in jeder Sprache ([secrets.md](1))."
 
 #: docs/python/safety.md
 msgid "Comparing two items and checking a request with a hook make no other copy that stays: the hook's `Item` is read from the library's memory, and what a `Fill` sends is written there."
-msgstr ""
+msgstr "Zwei Items zu vergleichen und eine Anfrage mit einem Hook zu prüfen erzeugt keine weitere Kopie, die bleibt: Das `Item` des Hooks wird aus dem Speicher der Bibliothek gelesen, und was ein `Fill` sendet, wird dort geschrieben."
 
 #: docs/python/safety.md
 msgid "What is in Python's memory is the program's, and Python cannot erase it:"
-msgstr ""
+msgstr "Was im Speicher von Python ist, gehört dem Programm, und Python kann es nicht löschen:"
 
 #: docs/python/safety.md
 msgid "Python holds"
-msgstr ""
+msgstr "Python hält"
 
 #: docs/python/safety.md
 msgid "Erased?"
-msgstr ""
+msgstr "Gelöscht?"
 
 #: docs/python/safety.md
 msgid "The `bytes` a program passes (`data=b\"...\"`)"
-msgstr ""
+msgstr "Das `bytes`, das ein Programm übergibt (`data=b\"...\"`)"
 
 #: docs/python/safety.md
 msgid "No: an immutable `bytes` cannot be overwritten. Pass a `bytearray` and zero it after the call (`buffer[:] = bytes(len(buffer))`) to leave no copy of the package's."
-msgstr ""
+msgstr "Nein: Ein unveränderliches `bytes` lässt sich nicht überschreiben. Übergeben Sie ein `bytearray`, und füllen Sie es nach dem Aufruf mit Nullen (`buffer[:] = bytes(len(buffer))`), damit keine Kopie des Pakets bleibt."
 
 #: docs/python/safety.md
 msgid "A `str`: `password`, `pkcs12_password`, `Item.text`"
-msgstr ""
+msgstr "Ein `str`: `password`, `pkcs12_password`, `Item.text`"
 
 #: docs/python/safety.md
 msgid "No: neither the `str` nor its UTF-8 copy can be erased."
-msgstr ""
+msgstr "Nein: Weder der `str` noch seine UTF-8-Kopie lässt sich löschen."
 
 #: docs/python/safety.md
 msgid "What a response returns as `bytes` (`DecryptResponse.data`, `key_bytes()`, `get_bytes()`)"
-msgstr ""
+msgstr "Was eine Antwort als `bytes` zurückgibt (`DecryptResponse.data`, `key_bytes()`, `get_bytes()`)"
 
 #: docs/python/safety.md
 msgid "No: a new `bytes` object, the program's. The library's copy is erased."
-msgstr ""
+msgstr "Nein: ein neues `bytes`-Objekt, das des Programms. Die Kopie der Bibliothek wird gelöscht."
 
 #: docs/python/safety.md
 msgid "An `Item` (a key in `GetResponse.object`)"
-msgstr ""
+msgstr "Ein `Item` (ein Schlüssel in `GetResponse.object`)"
 
 #: docs/python/safety.md
 msgid "Yes: its value lives in the library's memory, erased when the item is collected. Reading it with `get_bytes` or `key_bytes` makes a Python copy."
-msgstr ""
+msgstr "Ja: Sein Wert liegt im Speicher der Bibliothek und wird gelöscht, wenn das Item eingesammelt wird. Ihn mit `get_bytes` oder `key_bytes` zu lesen erzeugt eine Python-Kopie."
 
 #: docs/python/safety.md
 msgid "`raw_ttlv`, `raw_json`, `raw_xml` of a response"
@@ -5463,79 +5463,79 @@ msgstr "`raw_ttlv`, `raw_json`, `raw_xml` einer Antwort"
 
 #: docs/python/safety.md
 msgid "No: `bytes`, with everything in the message, key material included."
-msgstr ""
+msgstr "Nein: `bytes`, mit allem in der Nachricht, einschließlich Schlüsselmaterial."
 
 #: docs/python/safety.md
 msgid "The request a transport of the program's own is handed (`Transport.exchange(request)`, `AsyncTransport.exchange(request)`, [own transport](1))"
-msgstr ""
+msgstr "Die Anfrage, die ein eigener Transport des Programms bekommt (`Transport.exchange(request)`, `AsyncTransport.exchange(request)`, [eigener Transport](1))"
 
 #: docs/python/safety.md
 msgid "No: a `bytes` copied from the library's buffer for the call, with everything in the message, key material included. Neither the package nor the transport can overwrite it; it goes when the collector takes it. What `exchange` returns is the program's too; the package erases only the copy it hands to the library. Java, C# and Go erase their copy of the request when `exchange` returns ([secrets.md](1))."
-msgstr ""
+msgstr "Nein: ein für den Aufruf aus dem Puffer der Bibliothek kopiertes `bytes`, mit allem in der Nachricht, einschließlich Schlüsselmaterial. Weder das Paket noch der Transport kann es überschreiben; es verschwindet, wenn die Garbage Collection es einsammelt. Auch was `exchange` zurückgibt, gehört dem Programm; das Paket löscht nur die Kopie, die es der Bibliothek übergibt. Java, C# und Go löschen ihre Kopie der Anfrage, wenn `exchange` zurückkehrt ([secrets.md](1))."
 
 #: docs/python/safety.md
 msgid "The request the guard of [`kmipkit-agility`](1) judges, or one given to `guard.decide`"
-msgstr ""
+msgstr "Die Anfrage, die der Guard von [`kmipkit-agility`](1) beurteilt, oder eine, die `guard.decide` bekommt"
 
 #: docs/python/safety.md
 msgid "No: a `bytes` with everything in the message, key material included, that goes when it is collected."
-msgstr ""
+msgstr "Nein: ein `bytes` mit allem in der Nachricht, einschließlich Schlüsselmaterial, das verschwindet, wenn es eingesammelt wird."
 
 #: docs/python/safety.md
 msgid "`KmipError.unread_answer` (`data` and `text`), only with `keep_unread_answer`"
-msgstr ""
+msgstr "`KmipError.unread_answer` (`data` und `text`), nur mit `keep_unread_answer`"
 
 #: docs/python/safety.md
 msgid "No: `bytes` and a `str`, copied from the error of the library, which erases its own copy when it is freed. They can hold anything the answer had, a key or a password included ([diagnosing](1))."
-msgstr ""
+msgstr "Nein: `bytes` und ein `str`, aus dem Fehler der Bibliothek kopiert, die ihre eigene Kopie löscht, wenn er freigegeben wird. Sie können alles enthalten, was die Antwort hatte, auch einen Schlüssel oder ein Passwort ([diagnostizieren](1))."
 
 #: docs/python/safety.md
 msgid "The fields that can hold a secret are left out of the `repr` of the dataclasses (settings, requests and responses), and an item shows its value as `describe()` does, without a Byte String or a Big Integer (a key, a digest), which it shows by its size, nor a password:"
-msgstr ""
+msgstr "Die Felder, die ein Geheimnis enthalten können, fehlen im `repr` der Dataclasses (Einstellungen, Anfragen und Antworten), und ein Item zeigt seinen Wert wie `describe()`, ohne einen Byte String oder Big Integer (einen Schlüssel, einen Hash), den es mit seiner Größe zeigt, und ohne ein Passwort:"
 
 #: docs/python/safety.md
 msgid "`Attributes` shows its attributes the same way. `describe()`, a trace and a preview show every Byte String and Big Integer by its size only, and passwords not at all ([diagnostics](1)). A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item. The raw messages are not in any `repr`."
-msgstr ""
+msgstr "`Attributes` zeigt seine Attribute ebenso. `describe()`, ein Trace und eine Vorschau zeigen jeden Byte String und jeden Big Integer nur mit seiner Größe und Passwörter gar nicht ([Diagnose](1)). Ein Text bleibt auf seiner Zeile: Ein Zeilenumbruch oder ein anderes Steuerzeichen wird maskiert geschrieben (`\\n`), damit sich ein Text nicht als ein anderes Item ausgeben kann. Die rohen Nachrichten stehen in keinem `repr`."
 
 #: docs/python/safety.md
 msgid "In tracebacks and logs"
-msgstr ""
+msgstr "In Tracebacks und Logs"
 
 #: docs/python/safety.md
 msgid "A `KmipError` holds no key material: the library's messages name tags, values of enumerations and identifiers; the server's *Result Message* is what the server wrote ([exceptions](1)). The exception is `unread_answer`, the start of an answer that could not be read: `None` unless `keep_unread_answer` asks for it (it is off by default), and shown by no `str`, `repr`, hint or trace; the `UnreadAnswer` shows only its encoding and sizes. A program that prints its `text` or `data` prints what the server sent, secrets included: keep it for diagnosing, not for a log others read."
-msgstr ""
+msgstr "Ein `KmipError` enthält kein Schlüsselmaterial: Die Meldungen der Bibliothek nennen Tags, Aufzählungswerte und Kennungen; die *Result Message* des Servers ist, was der Server geschrieben hat ([Exceptions](1)). Die Ausnahme ist `unread_answer`, der Anfang einer Antwort, die sich nicht lesen ließ: `None`, es sei denn, `keep_unread_answer` verlangt ihn (es ist standardmäßig ausgeschaltet), und von keinem `str`, `repr`, Hinweis oder Trace gezeigt; der `UnreadAnswer` zeigt nur seine Kodierung und seine Größen. Ein Programm, das seinen `text` oder seine `data` ausgibt, gibt aus, was der Server gesendet hat, einschließlich Geheimnissen: Verwenden Sie es für die Diagnose, nicht für ein Log, das andere lesen."
 
 #: docs/python/safety.md
 msgid "`detail` (OpenSSL's errors, the system's) and the [library's logs](1), at any level, have no key, password or data in them. The logs do name hosts, objects and their identifiers: keep their file as the program's other logs."
-msgstr ""
+msgstr "`detail` (die Fehler von OpenSSL, die des Systems) und die [Logs der Bibliothek](1) enthalten, auf welcher Stufe auch immer, keinen Schlüssel, kein Passwort und keine Daten. Die Logs nennen aber Hosts, Objekte und deren Kennungen: Behandeln Sie ihre Datei wie die anderen Logs des Programms."
 
 #: docs/python/safety.md
 msgid "A standard traceback shows source lines, not the values of variables. Tools that do show locals (`traceback.TracebackException(..., capture_locals=True)`, some error-reporting services, a debugger) show them through `repr`, so the rules above hold for the package's objects; a program's own `bytes` of a key are shown as they are."
-msgstr ""
+msgstr "Ein gewöhnlicher Traceback zeigt Quellzeilen, nicht die Werte von Variablen. Werkzeuge, die lokale Variablen zeigen (`traceback.TracebackException(..., capture_locals=True)`, manche Dienste zur Fehlermeldung, ein Debugger), zeigen sie über `repr`, für die Objekte des Pakets gelten also die Regeln oben; die eigenen `bytes` eines Schlüssels im Programm werden gezeigt, wie sie sind."
 
 #: docs/python/safety.md
 msgid "Of its own, the package logs only a handler's unexpected exception ([answering the server](1)), with its traceback."
-msgstr ""
+msgstr "Von sich aus loggt das Paket nur die unerwartete Exception eines Handlers ([dem Server antworten](1)), mit ihrem Traceback."
 
 #: docs/python/safety.md
 msgid "`raw_ttlv` and the others, and anything decoded from them with `encode(Encoding.XML)`, are not for a log."
-msgstr ""
+msgstr "`raw_ttlv` und die anderen, und alles, was daraus dekodiert und mit `encode(Encoding.XML)` geschrieben ist, gehören nicht in ein Log."
 
 #: docs/python/stability.md
 msgid "What can be relied on today, and what can change. The project's releases and the promises that hold for every language are in [releases](1) and [governance](2); the C interface the package is built on has its own page, [C stability](3), and everything said there holds here."
-msgstr ""
+msgstr "Worauf man sich heute verlassen kann und was sich ändern kann. Die Releases des Projekts und die Zusagen, die für jede Sprache gelten, stehen in [Releases](1) und [governance](2); die C-Schnittstelle, auf der das Paket aufbaut, hat ihre eigene Seite, [C-Stabilität](3), und alles, was dort gesagt ist, gilt hier."
 
 #: docs/python/stability.md
 msgid "`1.5.1`: `kmipkit.__version__`, and `version` in `pyproject.toml` (`cargo xtask check` fails if they differ). The package's own: the native library has its own version (`kmipkit.library_version()`, `1.5.1` today) and its ABI (`kmipkit.abi_version()`, `2`)."
-msgstr ""
+msgstr "`1.5.1`: `kmipkit.__version__` und `version` in `pyproject.toml` (`cargo xtask check` schlägt fehl, wenn sie sich unterscheiden). Die eigene des Pakets: Die native Bibliothek hat ihre eigene Version (`kmipkit.library_version()`, heute `1.5.1`) und ihre ABI (`kmipkit.abi_version()`, `2`)."
 
 #: docs/python/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `python-v1.5.1`. The release workflow builds each one: the sdist, and a wheel per platform with the library inside ([releases](1)), and publishes them to PyPI, from where `pip install kmipkit` takes them ([install](2))."
-msgstr ""
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 und 1.5.1, mit dem Tag `python-v1.5.1`. Der Release-Workflow baut jedes: das sdist und ein Wheel je Plattform mit der Bibliothek darin ([Releases](1)), und veröffentlicht sie auf PyPI, von wo `pip install kmipkit` sie nimmt ([Installieren](2))."
 
 #: docs/python/stability.md
 msgid "Classifier"
-msgstr ""
+msgstr "Classifier"
 
 #: docs/python/stability.md
 msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
@@ -5543,7 +5543,7 @@ msgstr "[`bindings/python/CHANGELOG.md`](1): ein Abschnitt je Release, und was n
 
 #: docs/python/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
-msgstr ""
+msgstr "Semantic Versioning nach Kompatibilität. Ab 1.0.0 macht nur eine MAJOR-Version ein Programm inkompatibel: Eine MINOR fügt hinzu, eine PATCH behebt, und was veraltet ist, wird eine MINOR vor dem Entfernen gesagt ([was eine Versionsnummer sagt](1)). 1.5.0 ist die einzige Ausnahme ([warum](2), [was zu ändern ist](3)). Zwischen zwei Releases können sich die Namen, die Signaturen und das Verhalten von `main` von einem Commit zum nächsten ändern."
 
 #: docs/python/stability.md
 msgid "Maintainers"

@@ -3931,7 +3931,7 @@ msgstr ""
 
 #: docs/node/field-encryption.md
 msgid "The key of the fingerprints is made once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and kept with the settings of the program."
-msgstr ""
+msgstr "Der Schlüssel der Fingerabdrücke wird einmal erzeugt, mit `BlindIndex.newKey(envelope, client)` oder [der Befehlszeile](1), und bei den Einstellungen des Programms aufbewahrt."
 
 #: docs/node/field-encryption.md
 msgid "`BlindIndex.open(envelope, client, sealedKey, context)` asks the KMS, once: when the program starts. `fingerprint` asks nothing, gives `null` for `null`, and is synchronous, so the hook or the transformer of any library can call it."
