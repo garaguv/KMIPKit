@@ -5003,11 +5003,11 @@ msgstr "Fügt eine Beschränkung hinzu und behält die, die andere gesetzt haben
 
 #: docs/c/operations/set-constraints.md
 msgid "Nothing stops another program from writing between the two requests: let only one program change them."
-msgstr ""
+msgstr "Nichts hindert ein anderes Programm daran, zwischen den beiden Anfragen zu schreiben: Lassen Sie nur ein Programm sie ändern."
 
 #: docs/c/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `KMIP_TAG_CONSTRAINTS`."
-msgstr ""
+msgstr "*Constraints*, die von jetzt an gelten sollen. Ein Item mit dem Tag `KMIP_TAG_CONSTRAINTS`."
 
 #: docs/c/operations/set-defaults.md
 msgid "Set Defaults (C)"
@@ -5015,19 +5015,19 @@ msgstr "Set Defaults (C)"
 
 #: docs/c/operations/set-defaults.md
 msgid "A symmetric key that is made without a length is of 256 bits from now on. This replaces every default there was."
-msgstr ""
+msgstr "Ein symmetrischer Schlüssel, der ohne Länge erzeugt wird, hat von jetzt an 256 Bits. Dies ersetzt jeden Standardwert, den es gab."
 
 #: docs/c/operations/set-defaults.md
 msgid "Adds the defaults of one more object type and keeps the others. There is no operation to read them: *Query* does it, with *Query Defaults Information*."
-msgstr ""
+msgstr "Fügt die Standardwerte eines weiteren Objekttyps hinzu und behält die anderen. Es gibt keine Operation, um sie zu lesen: Das tut *Query*, mit *Query Defaults Information*."
 
 #: docs/c/operations/set-defaults.md
 msgid "It replaces all the defaults there were. A request without `defaults_information` removes them."
-msgstr ""
+msgstr "Es ersetzt alle Standardwerte, die es gab. Eine Anfrage ohne `defaults_information` entfernt sie."
 
 #: docs/c/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `KMIP_TAG_DEFAULTS_INFORMATION`."
-msgstr ""
+msgstr "*Defaults Information*: die neuen Standardwerte. Fehlt sie, entfernt der Server jeden Standardwert, den er hatte. Ein Item mit dem Tag `KMIP_TAG_DEFAULTS_INFORMATION`."
 
 #: docs/c/operations/pkcs11.md
 msgid "PKCS#11 (C)"
@@ -5035,11 +5035,11 @@ msgstr "PKCS#11 (C)"
 
 #: docs/c/operations/pkcs11.md
 msgid "Calls `C_Initialize` through the server. The return code of the function is in the answer, apart from the status of the call."
-msgstr ""
+msgstr "Ruft `C_Initialize` über den Server auf. Der Rückgabecode der Funktion steht in der Antwort, getrennt vom Status des Aufrufs."
 
 #: docs/c/operations/pkcs11.md
 msgid "A whole session: it starts, asks for the information of the module, and ends. An answer may bring a *Correlation Value*: it goes back in the next request, so that the server knows the calls belong together."
-msgstr ""
+msgstr "Eine ganze Sitzung: Sie beginnt, fragt nach den Angaben des Moduls und endet. Eine Antwort kann einen *Correlation Value* mitbringen: Er geht in der nächsten Anfrage zurück, damit der Server weiß, dass die Aufrufe zusammengehören."
 
 #: docs/c/operations/interop.md
 msgid "Interop (C)"
@@ -5047,15 +5047,15 @@ msgstr "Interop (C)"
 
 #: docs/c/operations/interop.md
 msgid "Tells the server that a test case begins, and that it ends."
-msgstr ""
+msgstr "Teilt dem Server mit, dass ein Testfall beginnt und dass er endet."
 
 #: docs/c/operations/interop.md
 msgid "Runs several test cases one after another. Each starts from a clean server, and *End* is sent also when the case fails, so that one failure does not spoil the next case."
-msgstr ""
+msgstr "Führt mehrere Testfälle nacheinander aus. Jeder beginnt mit einem sauberen Server, und *End* wird auch gesendet, wenn der Fall fehlschlägt, damit ein Fehler nicht den nächsten Fall verdirbt."
 
 #: docs/c/operations/interop.md
 msgid "**Required.** *Interop Function*: begin, end or reset. Values of `InteropFunction`."
-msgstr ""
+msgstr "**Erforderlich.** *Interop Function*: beginnen, beenden oder zurücksetzen. Werte von `InteropFunction`."
 
 #: docs/c/operations/poll.md
 msgid "Poll (C)"
@@ -5063,15 +5063,15 @@ msgstr "Poll (C)"
 
 #: docs/c/operations/poll.md
 msgid "Asks for a key that the server may make later, and then asks until it is made. `kmip_call` carries the permission to answer later."
-msgstr ""
+msgstr "Verlangt einen Schlüssel, den der Server später erzeugen darf, und fragt dann, bis er erzeugt ist. `kmip_call` überträgt die Erlaubnis, später zu antworten."
 
 #: docs/c/operations/poll.md
 msgid "Waits for a limited time. After it, the program asks the server to cancel, so that the work does not go on when nobody wants its result."
-msgstr ""
+msgstr "Wartet eine begrenzte Zeit. Danach bittet das Programm den Server, abzubrechen, damit die Arbeit nicht weitergeht, wenn niemand ihr Ergebnis will."
 
 #: docs/c/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `kmip_client_version(client)`, or `kmip_async_pool_version(pool)`. The fields of a vendor that came with it are in the response. For an operation known only when the program runs, `kmip_from_poll(polled, operation, version, response, &error)` takes its number."
-msgstr ""
+msgstr "Die Antwort von *Poll* sagt nicht, in welcher Version sie geschrieben wurde, das Programm sagt es also: die der Verbindung, `kmip_client_version(client)`, oder `kmip_async_pool_version(pool)`. Die Felder eines Herstellers, die mitkamen, stehen in der Antwort. Für eine Operation, die erst zur Laufzeit bekannt ist, nimmt `kmip_from_poll(polled, operation, version, response, &error)` ihre Nummer."
 
 #: docs/c/operations/cancel.md
 msgid "Cancel (C)"
@@ -5079,19 +5079,19 @@ msgstr "Cancel (C)"
 
 #: docs/c/operations/cancel.md
 msgid "Asks the server to stop a request that is pending, and reads whether it did. `value` is the *Asynchronous Correlation Value* that came with *Operation Pending*."
-msgstr ""
+msgstr "Bittet den Server, eine ausstehende Anfrage abzubrechen, und liest, ob er es getan hat. `value` ist der *Asynchronous Correlation Value*, der mit *Operation Pending* kam."
 
 #: docs/c/operations/cancel.md
 msgid "Cancels the creation of a key and makes sure that no key is left behind. Each *Cancellation Result* asks for something different, and if it was too late the key is looked for by its name and destroyed. The name has to be one that no other key has."
-msgstr ""
+msgstr "Bricht das Erzeugen eines Schlüssels ab und stellt sicher, dass kein Schlüssel zurückbleibt. Jedes *Cancellation Result* verlangt etwas anderes, und wenn es zu spät war, wird der Schlüssel über seinen Namen gesucht und vernichtet. Der Name muss einer sein, den kein anderer Schlüssel hat."
 
 #: docs/c/operations/cancel.md
 msgid "**Check what `kmip_attributes_add_*` returns before a *Destroy***: it is `false`, and nothing is added, if the text is null or not UTF-8 ([Locate](1))."
-msgstr ""
+msgstr "**Prüfen Sie vor einem *Destroy*, was `kmip_attributes_add_*` zurückgibt**: Es ist `false`, und es wird nichts hinzugefügt, wenn der Text null oder kein UTF-8 ist ([Locate](1))."
 
 #: docs/c/operations/cancel.md
 msgid "*Cancellation Result*: whether it was cancelled. Values of `CancellationResult`."
-msgstr ""
+msgstr "*Cancellation Result*: ob sie abgebrochen wurde. Werte von `CancellationResult`."
 
 #: docs/c/operations/process.md
 msgid "Process (C)"
@@ -5099,11 +5099,11 @@ msgstr "Process (C)"
 
 #: docs/c/operations/process.md
 msgid "Asks the server to do a pending request now, and then takes the result with *Poll*. `value` is the *Asynchronous Correlation Value* of the request."
-msgstr ""
+msgstr "Bittet den Server, eine ausstehende Anfrage jetzt auszuführen, und holt dann das Ergebnis mit *Poll*. `value` ist der *Asynchronous Correlation Value* der Anfrage."
 
 #: docs/c/operations/process.md
 msgid "Finishes everything that is pending, for example before the server is stopped or when the program starts again after a failure. *Query Asynchronous Requests* says what there is."
-msgstr ""
+msgstr "Stellt alles fertig, was aussteht, zum Beispiel bevor der Server angehalten wird oder wenn das Programm nach einem Fehler wieder startet. *Query Asynchronous Requests* sagt, was es gibt."
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (C)"
@@ -5111,23 +5111,23 @@ msgstr "Query Asynchronous Requests (C)"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Lists the requests that the server still has: which operation each one is, and whether it is done."
-msgstr ""
+msgstr "Listet die Anfragen auf, die der Server noch hat: welche Operation jede ist und ob sie erledigt ist."
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Asks, after a restart, for the keys that the program had asked for and whose *Asynchronous Correlation Value* it had stored. One that is not in the answer was collected before, or the server forgot it."
-msgstr ""
+msgstr "Fragt nach einem Neustart nach den Schlüsseln, die das Programm verlangt hatte und deren *Asynchronous Correlation Value* es gespeichert hatte. Einer, der nicht in der Antwort steht, wurde vorher abgeholt, oder der Server hat ihn vergessen."
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `KMIP_TAG_ASYNCHRONOUS_CORRELATION_VALUES`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: nur diese Anfragen. Ein Item mit dem Tag `KMIP_TAG_ASYNCHRONOUS_CORRELATION_VALUES`."
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `KMIP_TAG_OPERATIONS`."
-msgstr ""
+msgstr "*Operations*: nur die Anfragen dieser Operationen. Ein Item mit dem Tag `KMIP_TAG_OPERATIONS`."
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `KMIP_TAG_ASYNCHRONOUS_REQUEST`."
-msgstr ""
+msgstr "*Asynchronous Request*, einmal für jede Anfrage, die passt. Items mit dem Tag `KMIP_TAG_ASYNCHRONOUS_REQUEST`."
 
 #: docs/c/operations/create-user.md
 msgid "Create User (C)"
@@ -5135,15 +5135,15 @@ msgstr "Create User (C)"
 
 #: docs/c/operations/create-user.md
 msgid "Makes a user with a name, and links to it a credential that was made before with [Create Credential](1). `id` is the credential."
-msgstr ""
+msgstr "Legt einen Benutzer mit einem Namen an und verknüpft mit ihm Zugangsdaten, die vorher mit [Create Credential](1) angelegt wurden. `id` sind die Zugangsdaten."
 
 #: docs/c/operations/create-user.md
 msgid "Makes a user ready to work: its password, and the user with that password and in a group. If the user cannot be made, the credential is destroyed, so that no password is left that belongs to nobody."
-msgstr ""
+msgstr "Macht einen Benutzer arbeitsbereit: sein Passwort und den Benutzer mit diesem Passwort und in einer Gruppe. Lässt sich der Benutzer nicht anlegen, werden die Zugangsdaten vernichtet, damit kein Passwort zurückbleibt, das niemandem gehört."
 
 #: docs/c/operations/create-user.md
 msgid "If the connection is lost during *Create User*, the user may exist: look for its name before trying again."
-msgstr ""
+msgstr "Geht die Verbindung während *Create User* verloren, kann der Benutzer existieren: Suchen Sie nach seinem Namen, bevor Sie es noch einmal versuchen."
 
 #: docs/c/operations/create-group.md
 msgid "Create Group (C)"
@@ -5151,15 +5151,15 @@ msgstr "Create Group (C)"
 
 #: docs/c/operations/create-group.md
 msgid "Makes a group with a name."
-msgstr ""
+msgstr "Legt eine Gruppe mit einem Namen an."
 
 #: docs/c/operations/create-group.md
 msgid "Puts in the group a key that already exists, and lists who is in it. The membership is in the member, as a *Group Link* to the group: the group itself has no list."
-msgstr ""
+msgstr "Nimmt einen schon vorhandenen Schlüssel in die Gruppe auf und listet auf, wer darin ist. Die Mitgliedschaft steht im Mitglied, als *Group Link* auf die Gruppe: Die Gruppe selbst hat keine Liste."
 
 #: docs/c/operations/create-group.md
 msgid "A new key can be in the group from the start: give the same *Group Link* in the attributes of [Create](1)."
-msgstr ""
+msgstr "Ein neuer Schlüssel kann von Anfang an in der Gruppe sein: Geben Sie denselben *Group Link* in den Attributen von [Create](1) an."
 
 #: docs/c/operations/create-credential.md
 msgid "Create Credential (C)"
@@ -5167,27 +5167,27 @@ msgstr "Create Credential (C)"
 
 #: docs/c/operations/create-credential.md
 msgid "Makes a password credential. The password comes from the environment, and never from the code."
-msgstr ""
+msgstr "Legt Zugangsdaten mit einem Passwort an. Das Passwort kommt aus der Umgebung und nie aus dem Code."
 
 #: docs/c/operations/create-credential.md
 msgid "A credential alone lets nobody in: link it to a user with [Create User](1)."
-msgstr ""
+msgstr "Zugangsdaten allein lassen niemanden hinein: Verknüpfen Sie sie mit [Create User](1) mit einem Benutzer."
 
 #: docs/c/operations/create-credential.md
 msgid "Makes two stronger credentials: a certificate, for a program, and one-time passwords (TOTP), for a person with an application in the telephone."
-msgstr ""
+msgstr "Legt zwei stärkere Arten von Zugangsdaten an: ein Zertifikat für ein Programm und Einmalpasswörter (TOTP) für eine Person mit einer Anwendung auf dem Telefon."
 
 #: docs/c/operations/create-credential.md
 msgid "The caller reads `created->unique_identifier.text` and frees `created` with `kmip_response_free`."
-msgstr ""
+msgstr "Der Aufrufer liest `created->unique_identifier.text` und gibt `created` mit `kmip_response_free` frei."
 
 #: docs/c/operations/create-credential.md
 msgid "**Required.** *Credential Type* of the credential. Values of `CredentialType`."
-msgstr ""
+msgstr "**Erforderlich.** *Credential Type* der Zugangsdaten. Werte von `CredentialType`."
 
 #: docs/c/operations/create-credential.md
 msgid "**Required.** The credential: a *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* or *Certificate*. An item whose tag is the type of the object."
-msgstr ""
+msgstr "**Erforderlich.** Die Zugangsdaten: ein *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* oder *Certificate*. Ein Item, dessen Tag der Typ des Objekts ist."
 
 #: docs/c/operations/server/put.md
 msgid "Put, sent by the server (C)"
@@ -5195,15 +5195,15 @@ msgstr "Put, vom Server gesendet (C)"
 
 #: docs/c/operations/server/put.md
 msgid "A function that stores the key that the server sends. What it returns is the answer: 0 accepts. It is given to the library as `on_put` of a `kmip_handler` ([how to listen](1))."
-msgstr ""
+msgstr "Eine Funktion, die den Schlüssel speichert, den der Server sendet. Was sie zurückgibt, ist die Antwort: 0 nimmt an. Sie wird der Bibliothek als `on_put` eines `kmip_handler` übergeben ([wie man lauscht](1))."
 
 #: docs/c/operations/server/put.md
 msgid "Takes only symmetric keys, and replaces the old key when the server says so. The old one is removed only after the new one is stored, so the program is never without a key."
-msgstr ""
+msgstr "Nimmt nur symmetrische Schlüssel an und ersetzt den alten Schlüssel, wenn der Server es sagt. Der alte wird erst entfernt, nachdem der neue gespeichert ist, das Programm ist also nie ohne Schlüssel."
 
 #: docs/c/operations/server/put.md
 msgid "**Required.** *Put Function*: whether the object is new or replaces another. Values of `PutFunction`."
-msgstr ""
+msgstr "**Erforderlich.** *Put Function*: ob das Objekt neu ist oder ein anderes ersetzt. Werte von `PutFunction`."
 
 #: docs/c/operations/server/notify.md
 msgid "Notify, sent by the server (C)"
@@ -5211,19 +5211,19 @@ msgstr "Notify, vom Server gesendet (C)"
 
 #: docs/c/operations/server/notify.md
 msgid "A function that prints what changed. It is given to the library as `on_notify` of a `kmip_handler` ([how to listen](1))."
-msgstr ""
+msgstr "Eine Funktion, die ausgibt, was sich geändert hat. Sie wird der Bibliothek als `on_notify` eines `kmip_handler` übergeben ([wie man lauscht](1))."
 
 #: docs/c/operations/server/notify.md
 msgid "Keeps a local copy of some keys up to date. The notification does not bring the object, so the function only forgets the copy. The next time the key is needed, it is read again with *Get*, on the connection of the client."
-msgstr ""
+msgstr "Hält eine lokale Kopie einiger Schlüssel aktuell. Die Mitteilung bringt das Objekt nicht mit, die Funktion vergisst also nur die Kopie. Wenn der Schlüssel das nächste Mal gebraucht wird, wird er wieder mit *Get* gelesen, auf der Verbindung des Clients."
 
 #: docs/c/operations/server/notify.md
 msgid "The function runs in the thread that listens. If another thread uses the cache, protect both functions with a mutex, and keep it while the object is in use."
-msgstr ""
+msgstr "Die Funktion läuft in dem Thread, der lauscht. Verwendet ein anderer Thread den Zwischenspeicher, schützen Sie beide Funktionen mit einem Mutex, und halten Sie ihn, solange das Objekt in Verwendung ist."
 
 #: docs/c/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*, einmal für jedes Attribut, das gelöscht wurde. Items mit dem Tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
 
 #: docs/c/operations/server/query.md
 msgid "Query, sent by the server (C)"
@@ -5231,11 +5231,11 @@ msgstr "Query, vom Server gesendet (C)"
 
 #: docs/c/operations/server/query.md
 msgid "There is nothing to write. A handler without `on_query` answers with what the library does; here it listens for one connection."
-msgstr ""
+msgstr "Es ist nichts zu schreiben. Ein Handler ohne `on_query` antwortet mit dem, was die Bibliothek kann; hier lauscht er auf eine Verbindung."
 
 #: docs/c/operations/server/query.md
 msgid "Says who this client is, so that the administrator of the server can tell it from others. `on_query` receives the answer of the library already filled, and changes only what it wants."
-msgstr ""
+msgstr "Sagt, wer dieser Client ist, damit der Administrator des Servers ihn von anderen unterscheiden kann. `on_query` bekommt die Antwort der Bibliothek schon ausgefüllt und ändert nur, was es will."
 
 #: docs/c/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C)"
@@ -5243,15 +5243,15 @@ msgstr "Discover Versions, vom Server gesendet (C)"
 
 #: docs/c/operations/server/discover-versions.md
 msgid "There is nothing to write: no function of `kmip_handler` is for this operation. Any program that listens answers it."
-msgstr ""
+msgstr "Es ist nichts zu schreiben: Keine Funktion von `kmip_handler` ist für diese Operation da. Jedes Programm, das lauscht, beantwortet sie."
 
 #: docs/c/operations/server/discover-versions.md
 msgid "Learns which version the server chose. After *Discover Versions* the server sends its messages in one of the versions, and `on_message` is told the version of every message, before the function that answers it. Use it to know when no server needs an old version any more."
-msgstr ""
+msgstr "Erfährt, welche Version der Server gewählt hat. Nach *Discover Versions* sendet der Server seine Nachrichten in einer der Versionen, und `on_message` erfährt die Version jeder Nachricht vor der Funktion, die sie beantwortet. Verwenden Sie es, um zu wissen, wann kein Server mehr eine alte Version braucht."
 
 #: docs/c/operations/server/discover-versions.md
 msgid "*Discover Versions* itself is a message too, in a version that the server chose before it knew yours: what counts is the last one."
-msgstr ""
+msgstr "*Discover Versions* selbst ist auch eine Nachricht, in einer Version, die der Server gewählt hat, bevor er Ihre kannte: Es zählt die letzte."
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C)"
@@ -5259,131 +5259,131 @@ msgstr "Set Endpoint Role, vom Server gesendet (C)"
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Answers the server on the client's own connection until the server gives the role back. The library answers this operation, and `kmip_client_serve` returns: the next request is the client's."
-msgstr ""
+msgstr "Antwortet dem Server auf der eigenen Verbindung des Clients, bis der Server die Rolle zurückgibt. Die Bibliothek beantwortet diese Operation, und `kmip_client_serve` kehrt zurück: Die nächste Anfrage ist die des Clients."
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Handles the two endings. When the server gives the role back, the client does its own work and offers its turn again. When the server closes, there is no connection left, so a new one is opened."
-msgstr ""
+msgstr "Behandelt die beiden Enden. Gibt der Server die Rolle zurück, macht der Client seine eigene Arbeit und bietet seine Runde wieder an. Schließt der Server, ist keine Verbindung mehr da, es wird also eine neue geöffnet."
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "With `connect_retry` in the options, `kmip_connect` waits for a server that is restarting ([connecting](1))."
-msgstr ""
+msgstr "Mit `connect_retry` in den Optionen wartet `kmip_connect` auf einen Server, der gerade neu startet ([Verbinden](1))."
 
 #: docs/java/operations.md
 msgid "Part of the [Java guide](1). KMIP has an operation for each thing a client asks of a server. Each one has a page here, with a basic and an advanced example, its fields and what can go wrong."
-msgstr ""
+msgstr "Teil der [Java-Anleitung](1). KMIP hat eine Operation für jede Sache, die ein Client von einem Server verlangt. Jede hat hier eine Seite mit einem einfachen und einem fortgeschrittenen Beispiel, ihren Feldern und dem, was schiefgehen kann."
 
 #: docs/java/operations.md
 msgid "Every operation is a method of `Client` that takes its request and returns its response: *Create* is `client.create(new CreateRequest()...)`, which returns a `CreateResponse`. The ones programs use most also start with a [shortcut](1), which fills the request and ends with `.send()`:"
-msgstr ""
+msgstr "Jede Operation ist eine Methode von `Client`, die ihre Anfrage nimmt und ihre Antwort zurückgibt: *Create* ist `client.create(new CreateRequest()...)`, das eine `CreateResponse` zurückgibt. Die, die Programme am häufigsten verwenden, beginnen auch mit einer [Kurzform](1), die die Anfrage füllt und mit `.send()` endet:"
 
 #: docs/java/operations.md
 msgid "Both throw a `KmipException` if it does not go well ([errors](1)). `AsyncPool` has the same methods, each returning a `CompletableFuture` of the same response ([the asynchronous pool](2))."
-msgstr ""
+msgstr "Beide werfen eine `KmipException`, wenn etwas nicht gut geht ([Fehler](1)). `AsyncPool` hat dieselben Methoden, jede gibt ein `CompletableFuture` derselben Antwort zurück ([der asynchrone Pool](2))."
 
 #: docs/java/operations.md
 msgid "In the tables, *KMIP* is the versions that have the operation. One that the version of the connection does not have is refused before anything is sent, with a `KmipException` whose `isNotInVersion()` is true ([versioning.md](1)). One that the server does not have is refused by the server (kind `SERVER`, reason *Operation Not Supported*)."
-msgstr ""
+msgstr "In den Tabellen steht unter *KMIP*, welche Versionen die Operation haben. Eine, die die Version der Verbindung nicht hat, wird abgelehnt, bevor etwas gesendet wird, mit einer `KmipException`, deren `isNotInVersion()` true ist ([versioning.md](1)). Eine, die der Server nicht hat, lehnt der Server ab (Art `SERVER`, Grund *Operation Not Supported*)."
 
 #: docs/java/operations.md
 msgid "One line for each operation, in the request form, with the fields it usually needs. The comment names the operation and, in parentheses, the KMIP versions that have it when they are not all three."
-msgstr ""
+msgstr "Eine Zeile für jede Operation, in der Form mit Anfrage, mit den Feldern, die sie üblicherweise braucht. Der Kommentar nennt die Operation und in Klammern die KMIP-Versionen, die sie haben, wenn es nicht alle drei sind."
 
 #: docs/java/operations.md
 msgid "This page is complete by construction: a test of the binding (`GuideTest`) fails if a method of `Operations`, the interface of these methods, is missing from it, and compiles every block of it and of the page of each operation."
-msgstr ""
+msgstr "Diese Seite ist durch ihren Aufbau vollständig: Ein Test des Bindings (`GuideTest`) schlägt fehl, wenn eine Methode von `Operations`, der Schnittstelle dieser Methoden, darin fehlt, und kompiliert jeden Block dieser Seite und der Seite jeder Operation."
 
 #: docs/java/operations.md
 msgid "The setters of a request are the fields of the specification. The compiler does not see a required field that was left out; the library does, before sending: `client.create(new CreateRequest())` throws a `KmipException` of the kind `INVALID_ARGUMENT` that says `objectType: is required`, the name of the setter that was not called."
-msgstr ""
+msgstr "Die Setter einer Anfrage sind die Felder der Spezifikation. Der Compiler sieht nicht, wenn ein erforderliches Feld ausgelassen wurde; die Bibliothek sieht es, vor dem Senden: `client.create(new CreateRequest())` wirft eine `KmipException` der Art `INVALID_ARGUMENT`, die `objectType: is required` sagt, den Namen des Setters, der nicht aufgerufen wurde."
 
 #: docs/java/operations.md
 msgid "In the fragments, `key`, `privateKey`, `publicKey` and `certificate` are identifiers (`String`), `data` and `signature` are `byte[]`, and `client` is a connected `Client`, as in the [rest of the guide](1)."
-msgstr ""
+msgstr "In den Fragmenten sind `key`, `privateKey`, `publicKey` und `certificate` Kennungen (`String`), `data` und `signature` sind `byte[]`, und `client` ist ein verbundener `Client`, wie im [Rest der Anleitung](1)."
 
 #: docs/java/operations.md
 msgid "Objects and certificates"
-msgstr ""
+msgstr "Objekte und Zertifikate"
 
 #: docs/java/operations.md
 msgid "Guides: [keys, certificates and attributes](1); [importing and exporting keys](2) for *Register*, *Export* and *Import*."
-msgstr ""
+msgstr "Anleitungen: [Schlüssel, Zertifikate und Attribute](1); [Schlüssel importieren und exportieren](2) für *Register*, *Export* und *Import*."
 
 #: docs/java/operations.md
 msgid "Guide: [attributes](1)."
-msgstr ""
+msgstr "Anleitung: [Attribute](1)."
 
 #: docs/java/operations.md
 msgid "Encryption, signatures, random bytes"
-msgstr ""
+msgstr "Verschlüsselung, Signaturen, Zufallsbytes"
 
 #: docs/java/operations.md
 msgid "Guide: [cryptography on the server](1)."
-msgstr ""
+msgstr "Anleitung: [Kryptografie auf dem Server](1)."
 
 #: docs/java/operations.md
 msgid "The server, sessions and pending requests"
-msgstr ""
+msgstr "Der Server, Sitzungen und ausstehende Anfragen"
 
 #: docs/java/operations.md
 msgid "Guides: [what the server supports](1), [asynchronous operations](2), [another credential](3) for the ticket of *Login*. `client.serve(handler)` sends *Set Endpoint Role* itself ([answering the server](4))."
-msgstr ""
+msgstr "Anleitungen: [was der Server unterstützt](1), [asynchrone Operationen](2), [andere Zugangsdaten](3) für das Ticket von *Login*. `client.serve(handler)` sendet *Set Endpoint Role* selbst ([dem Server antworten](4))."
 
 #: docs/java/operations.md
 msgid "Put and Notify"
-msgstr ""
+msgstr "Put und Notify"
 
 #: docs/java/operations.md
 msgid "*Put* and *Notify* go from the server to the client. A program receives them with a `Handler` ([answering the server](1)). The two methods exist for a program that plays the server's part, as the tests of the binding and of a listener do:"
-msgstr ""
+msgstr "*Put* und *Notify* gehen vom Server zum Client. Ein Programm empfängt sie mit einem `Handler` ([dem Server antworten](1)). Die beiden Methoden gibt es für ein Programm, das die Seite des Servers spielt, wie es die Tests des Bindings und die eines Listeners tun:"
 
 #: docs/java/operations.md
 msgid "Not methods of `Operations`"
-msgstr ""
+msgstr "Keine Methoden von `Operations`"
 
 #: docs/java/operations.md
 msgid "A request started from what it always needs, as in Rust"
-msgstr ""
+msgstr "Eine Anfrage, die mit dem beginnt, was sie immer braucht, wie in Rust"
 
 #: docs/java/operations.md
 msgid "`client.createAesKey(256)`, `client.get(key)`... and `.send()` ([shortcuts](1))"
-msgstr ""
+msgstr "`client.createAesKey(256)`, `client.get(key)` … und `.send()` ([Kurzformen](1))"
 
 #: docs/java/operations.md
 msgid "`client.retire(id, reason).send()`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`client.retire(id, reason).send()`: *Get Attributes*, *Revoke*, falls Active (*Deactivate* in KMIP 3.0, es sei denn, es ist kompromittiert), *Destroy*, jedes in einer eigenen Nachricht ([Kurzformen](1))"
 
 #: docs/java/operations.md
 msgid "Any request, with a `Call` (asynchronous indicator, vendor fields, the settings of that request)"
-msgstr ""
+msgstr "Eine beliebige Anfrage mit einem `Call` (Asynchronous Indicator, Herstellerfelder, die Einstellungen dieser Anfrage)"
 
 #: docs/java/operations.md
 msgid "`client.send(request, call)` ([a call](1))"
-msgstr ""
+msgstr "`client.send(request, call)` ([ein Aufruf](1))"
 
 #: docs/java/operations.md
 msgid "A response the library does not read into a record"
-msgstr ""
+msgstr "Eine Antwort, die die Bibliothek nicht in einen Record liest"
 
 #: docs/java/operations.md
 msgid "`client.sendRaw(request)` or `sendRaw(request, call)`, the same of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.sendRaw(request)` oder `sendRaw(request, call)`, ebenso an einem `AsyncPool` ([Anfragen](1))"
 
 #: docs/java/operations.md
 msgid "A payload you write yourself, for an operation of KMIP or of a vendor"
-msgstr ""
+msgstr "Ein Payload, das Sie selbst schreiben, für eine Operation von KMIP oder eines Herstellers"
 
 #: docs/java/operations.md
 msgid "`client.sendOperation(number, fields)`, the same of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.sendOperation(number, fields)`, ebenso an einem `AsyncPool` ([Anfragen](1))"
 
 #: docs/java/operations.md
 msgid "A whole message already encoded"
-msgstr ""
+msgstr "Eine ganze, schon kodierte Nachricht"
 
 #: docs/java/operations.md
 msgid "`client.exchange(message)`, the same of an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.exchange(message)`, ebenso an einem `AsyncPool` ([Anfragen](1))"
 
 #: docs/java/operations.md
 msgid "`client.validateRequest(request)`, `client.previewRequest(request)` ([diagnostics](1))"
@@ -5391,19 +5391,19 @@ msgstr "`client.validateRequest(request)`, `client.previewRequest(request)` ([Di
 
 #: docs/java/operations.md
 msgid "The key of a managed object as bytes"
-msgstr ""
+msgstr "Der Schlüssel eines verwalteten Objekts als Bytes"
 
 #: docs/java/operations.md
 msgid "`client.keyBytes(object)` ([keys](1))"
-msgstr ""
+msgstr "`client.keyBytes(object)` ([Schlüssel](1))"
 
 #: docs/java/operations.md
 msgid "An identifier inside an item, typed for the connection's version"
-msgstr ""
+msgstr "Eine Kennung in einem Item, mit dem Typ für die Version der Verbindung"
 
 #: docs/java/operations.md
 msgid "`client.uniqueIdentifier(tag, text)` ([items](1))"
-msgstr ""
+msgstr "`client.uniqueIdentifier(tag, text)` ([Items](1))"
 
 #: docs/java/operations/create.md
 msgid "Create (Java)"
@@ -5411,23 +5411,23 @@ msgstr "Create (Java)"
 
 #: docs/java/operations/create.md
 msgid "Part of the [Java guide](1): [every operation](2)."
-msgstr ""
+msgstr "Teil der [Java-Anleitung](1): [alle Operationen](2)."
 
 #: docs/java/operations/create.md
 msgid "An AES-256 key with a name, for encrypting and decrypting. The server makes it and answers with its identifier."
-msgstr ""
+msgstr "Ein AES-256-Schlüssel mit einem Namen, zum Verschlüsseln und Entschlüsseln. Der Server erzeugt ihn und antwortet mit seiner Kennung."
 
 #: docs/java/operations/create.md
 msgid "The key is *Pre-Active*: it cannot be used until the program [activates](1) it."
-msgstr ""
+msgstr "Der Schlüssel ist *Pre-Active*: Er lässt sich nicht verwenden, bis das Programm ihn [aktiviert](1)."
 
 #: docs/java/operations/create.md
 msgid "A key that can be used at once and that never leaves the server. Its *Activation Date* is now, so it needs no *Activate*, and *Extractable* is false, so the server refuses every *Get* of the key. This is the full request, with each attribute written by hand."
-msgstr ""
+msgstr "Ein Schlüssel, der sofort verwendet werden kann und den Server nie verlässt. Sein *Activation Date* ist jetzt, er braucht also kein *Activate*, und *Extractable* ist false, der Server lehnt also jedes *Get* des Schlüssels ab. Dies ist die vollständige Anfrage, mit jedem Attribut von Hand geschrieben."
 
 #: docs/java/operations/create.md
 msgid "With *Sensitive* true and *Extractable* true, the key can leave the server only [wrapped with another key](1). If the clock of the server is behind the program's, the key is *Pre-Active* until that date."
-msgstr ""
+msgstr "Mit *Sensitive* true und *Extractable* true kann der Schlüssel den Server nur [mit einem anderen Schlüssel verpackt](1) verlassen. Geht die Uhr des Servers gegenüber der des Programms nach, ist der Schlüssel bis zu diesem Datum *Pre-Active*."
 
 #: docs/java/operations/create-key-pair.md
 msgid "Create Key Pair (Java)"
@@ -5435,11 +5435,11 @@ msgstr "Create Key Pair (Java)"
 
 #: docs/java/operations/create-key-pair.md
 msgid "An RSA pair of 3072 bits to sign with: the private key signs and the public key verifies. The answer has an identifier for each key."
-msgstr ""
+msgstr "Ein RSA-Paar mit 3072 Bits zum Signieren: Der private Schlüssel signiert, der öffentliche verifiziert. Die Antwort enthält für jeden Schlüssel eine Kennung."
 
 #: docs/java/operations/create-key-pair.md
 msgid "An elliptic curve pair, which makes shorter signatures than RSA. The curve goes in the *Cryptographic Domain Parameters*. Each key has a name of its own, so that a program can find the one it needs with [Locate](1)."
-msgstr ""
+msgstr "Ein Paar auf einer elliptischen Kurve, das kürzere Signaturen erzeugt als RSA. Die Kurve steht in den *Cryptographic Domain Parameters*. Jeder Schlüssel hat einen eigenen Namen, damit ein Programm den, den es braucht, mit [Locate](1) finden kann."
 
 #: docs/java/operations/register.md
 msgid "Register (Java)"
@@ -5447,19 +5447,19 @@ msgstr "Register (Java)"
 
 #: docs/java/operations/register.md
 msgid "Stores an AES-256 key the program already has, in `material`. `register` reads the type of the object from the object."
-msgstr ""
+msgstr "Speichert einen AES-256-Schlüssel, den das Programm schon hat, in `material`. `register` liest den Typ des Objekts aus dem Objekt."
 
 #: docs/java/operations/register.md
 msgid "The program still has its copy of the key. Fill the array with zeros when it is no longer needed ([secrets](1))."
-msgstr ""
+msgstr "Das Programm hat seine Kopie des Schlüssels noch. Überschreiben Sie das Array mit Nullen, wenn es nicht mehr gebraucht wird ([Geheimnisse](1))."
 
 #: docs/java/operations/register.md
 msgid "A certificate and its private key, read from two DER files: what a program does to move the identity of a service from the disk to the server. The key is in PKCS#8, not encrypted."
-msgstr ""
+msgstr "Ein Zertifikat und sein privater Schlüssel, gelesen aus zwei DER-Dateien: was ein Programm tut, um die Identität eines Dienstes vom Datenträger auf den Server zu übertragen. Der Schlüssel ist in PKCS#8, nicht verschlüsselt."
 
 #: docs/java/operations/register.md
 msgid "The algorithm and the length given with the key must be those of the key in the file."
-msgstr ""
+msgstr "Der mit dem Schlüssel angegebene Algorithmus und die Länge müssen die des Schlüssels in der Datei sein."
 
 #: docs/java/operations/import.md
 msgid "Import (Java)"
@@ -5467,15 +5467,15 @@ msgstr "Import (Java)"
 
 #: docs/java/operations/import.md
 msgid "Copies a key from one server to another. *Export* gives the object with all its attributes, and *Import* stores it in the other server with the same identifier."
-msgstr ""
+msgstr "Kopiert einen Schlüssel von einem Server auf einen anderen. *Export* liefert das Objekt mit allen seinen Attributen, und *Import* speichert es auf dem anderen Server mit derselben Kennung."
 
 #: docs/java/operations/import.md
 msgid "The key passes through the program in the clear. To avoid it, ask for it [wrapped](1). The method ends with `_` because `import` is a word of Java."
-msgstr ""
+msgstr "Der Schlüssel geht im Klartext durch das Programm. Um das zu vermeiden, verlangen Sie ihn [verpackt](1). Die Methode endet mit `_`, weil `import` ein Wort von Java ist."
 
 #: docs/java/operations/import.md
 msgid "A copy that is made again, for example each night. The first time the object is new. After that the server refuses it, and the program decides whether the object it has now takes the place of the old one."
-msgstr ""
+msgstr "Eine Kopie, die wiederholt wird, zum Beispiel jede Nacht. Beim ersten Mal ist das Objekt neu. Danach lehnt der Server es ab, und das Programm entscheidet, ob das Objekt, das es jetzt hat, an die Stelle des alten tritt."
 
 #: docs/java/operations/derive-key.md
 msgid "Derive Key (Java)"
@@ -5483,19 +5483,19 @@ msgstr "Derive Key (Java)"
 
 #: docs/java/operations/derive-key.md
 msgid "An AES-256 key from a password, with PBKDF2. The password is stored first as a *Secret Data* that may be used to derive."
-msgstr ""
+msgstr "Ein AES-256-Schlüssel aus einem Passwort, mit PBKDF2. Das Passwort wird zuerst als *Secret Data* gespeichert, das zum Ableiten verwendet werden darf."
 
 #: docs/java/operations/derive-key.md
 msgid "The salt is random, 16 bytes or more, and different for each password. It is not secret: store it, because the same key needs the same salt."
-msgstr ""
+msgstr "Das Salt ist zufällig, 16 Bytes oder mehr, und für jedes Passwort anders. Es ist nicht geheim: Speichern Sie es, weil derselbe Schlüssel dasselbe Salt braucht."
 
 #: docs/java/operations/derive-key.md
 msgid "One key for each customer from one master key, with HKDF. Nothing has to be stored for each customer: the same master key and the same customer always give the same key. The *Derivation Data* is what makes each key different."
-msgstr ""
+msgstr "Ein Schlüssel für jeden Kunden aus einem Hauptschlüssel, mit HKDF. Für die einzelnen Kunden muss nichts gespeichert werden: Derselbe Hauptschlüssel und derselbe Kunde ergeben immer denselben Schlüssel. *Derivation Data* macht jeden Schlüssel anders."
 
 #: docs/java/operations/derive-key.md
 msgid "The master key needs *Derive Key* in its *Cryptographic Usage Mask* and must be active. The other keys cannot be used to find it."
-msgstr ""
+msgstr "Der Hauptschlüssel braucht *Derive Key* in seiner *Cryptographic Usage Mask* und muss aktiv sein. Aus den anderen Schlüsseln lässt er sich nicht ermitteln."
 
 #: docs/java/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag.DERIVATION_PARAMETERS`."
@@ -5507,15 +5507,15 @@ msgstr "Create Split Key (Java)"
 
 #: docs/java/operations/create-split-key.md
 msgid "A new AES-256 key in three parts. With the method XOR all the parts are needed to have the key again, so the threshold is three too."
-msgstr ""
+msgstr "Ein neuer AES-256-Schlüssel in drei Teilen. Mit der Methode XOR werden alle Teile gebraucht, um den Schlüssel wieder zu haben, die Schwelle ist also auch drei."
 
 #: docs/java/operations/create-split-key.md
 msgid "Splits a key the server already has so that any two of three people can rebuild it: one part may be lost, and one person alone can do nothing. This needs a method of polynomials; XOR always needs every part."
-msgstr ""
+msgstr "Teilt einen Schlüssel, den der Server schon hat, sodass zwei beliebige von drei Personen ihn wiederherstellen können: Ein Teil darf verloren gehen, und eine Person allein kann nichts tun. Das braucht eine Methode mit Polynomen; XOR braucht immer jeden Teil."
 
 #: docs/java/operations/create-split-key.md
 msgid "The key that was split is still whole in the server. [Destroy](1) it if only the parts must remain."
-msgstr ""
+msgstr "Der geteilte Schlüssel ist noch ganz auf dem Server. [Vernichten](1) Sie ihn, wenn nur die Teile bleiben dürfen."
 
 #: docs/java/operations/join-split-key.md
 msgid "Join Split Key (Java)"
@@ -5523,15 +5523,15 @@ msgstr "Join Split Key (Java)"
 
 #: docs/java/operations/join-split-key.md
 msgid "Makes the AES key again from its three parts. The server stores the result as a new object."
-msgstr ""
+msgstr "Setzt den AES-Schlüssel aus seinen drei Teilen wieder zusammen. Der Server speichert das Ergebnis als neues Objekt."
 
 #: docs/java/operations/join-split-key.md
 msgid "Makes a secret again, for example the password of an emergency account, from enough of its parts. The result has a name, and the parts are destroyed because the secret is whole again."
-msgstr ""
+msgstr "Setzt ein Geheimnis, zum Beispiel das Passwort eines Notfallkontos, aus genügend seiner Teile wieder zusammen. Das Ergebnis hat einen Namen, und die Teile werden vernichtet, weil das Geheimnis wieder ganz ist."
 
 #: docs/java/operations/join-split-key.md
 msgid "Give all the parts there are, not only the ones that were joined, if none of them must remain."
-msgstr ""
+msgstr "Geben Sie alle Teile an, die es gibt, nicht nur die zusammengesetzten, wenn keiner davon bleiben darf."
 
 #: docs/java/operations/get.md
 msgid "Get (Java)"
@@ -5539,19 +5539,19 @@ msgstr "Get (Java)"
 
 #: docs/java/operations/get.md
 msgid "Reads a symmetric key and takes its bytes."
-msgstr ""
+msgstr "Liest einen symmetrischen Schlüssel und nimmt seine Bytes."
 
 #: docs/java/operations/get.md
 msgid "The key is now in the memory of the program. If it is only for encrypting or signing, the server can [do it](1) and the key never leaves it."
-msgstr ""
+msgstr "Der Schlüssel ist jetzt im Speicher des Programms. Wird er nur zum Verschlüsseln oder Signieren gebraucht, kann [der Server es tun](1), und der Schlüssel verlässt ihn nie."
 
 #: docs/java/operations/get.md
 msgid "Reads a key wrapped (encrypted) with another key of the server, so that it is never in the clear outside: to store it next to the data it protects, or to give it to a device that has the wrapping key. The wrapping is AES Key Wrap (RFC 3394)."
-msgstr ""
+msgstr "Liest einen Schlüssel, verpackt (verschlüsselt) mit einem anderen Schlüssel des Servers, damit er außerhalb nie im Klartext ist: um ihn neben den Daten zu speichern, die er schützt, oder um ihn einem Gerät zu geben, das den Wrapping-Schlüssel hat. Verpackt wird mit AES Key Wrap (RFC 3394)."
 
 #: docs/java/operations/get.md
 msgid "The wrapping key must be active, with *Wrap Key* in its *Cryptographic Usage Mask*."
-msgstr ""
+msgstr "Der Wrapping-Schlüssel muss aktiv sein und *Wrap Key* in seiner *Cryptographic Usage Mask* haben."
 
 #: docs/java/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag.KEY_WRAPPING_SPECIFICATION`."
@@ -5563,19 +5563,19 @@ msgstr "Export (Java)"
 
 #: docs/java/operations/export.md
 msgid "Reads an object with all its attributes and prints some of them."
-msgstr ""
+msgstr "Liest ein Objekt mit allen seinen Attributen und gibt einige davon aus."
 
 #: docs/java/operations/export.md
 msgid "`exported.object()` has the key itself, as in a [Get](1)."
-msgstr ""
+msgstr "`exported.object()` enthält den Schlüssel selbst, wie bei einem [Get](1)."
 
 #: docs/java/operations/export.md
 msgid "Exports a key wrapped, ready for another server that has the same wrapping key with the same identifier. The program that carries it never sees the key."
-msgstr ""
+msgstr "Exportiert einen Schlüssel verpackt, fertig für einen anderen Server, der denselben Wrapping-Schlüssel mit derselben Kennung hat. Das Programm, das ihn überträgt, sieht den Schlüssel nie."
 
 #: docs/java/operations/export.md
 msgid "Without *Key Wrap Type* in the *Import*, the target stores the key wrapped, as it arrived."
-msgstr ""
+msgstr "Ohne *Key Wrap Type* im *Import* speichert das Ziel den Schlüssel verpackt, wie er ankam."
 
 #: docs/java/operations/locate.md
 msgid "Locate (Java)"
@@ -5583,15 +5583,15 @@ msgstr "Locate (Java)"
 
 #: docs/java/operations/locate.md
 msgid "Finds the objects with a name. The answer has their identifiers, not the objects."
-msgstr ""
+msgstr "Findet die Objekte mit einem bestimmten Namen. Die Antwort enthält ihre Kennungen, nicht die Objekte."
 
 #: docs/java/operations/locate.md
 msgid "Every active AES key created between two dates, fifty at a time, for example to list the keys of last year that are still in use. An object matches only if it has all the attributes given. The same date attribute given twice is a range."
-msgstr ""
+msgstr "Jeder aktive AES-Schlüssel, der zwischen zwei Daten erzeugt wurde, fünfzig auf einmal, zum Beispiel, um die Schlüssel des letzten Jahres aufzulisten, die noch in Verwendung sind. Ein Objekt passt nur, wenn es alle angegebenen Attribute hat. Dasselbe Datumsattribut zweimal angegeben ist ein Bereich."
 
 #: docs/java/operations/locate.md
 msgid "The loop ends with an empty page, not with a short one, because a server may return fewer than it was asked for. If keys change state while the loop runs, the pages move and it may miss one."
-msgstr ""
+msgstr "Die Schleife endet mit einer leeren Seite, nicht mit einer kurzen, weil ein Server weniger zurückgeben darf, als verlangt wurde. Ändern Schlüssel ihren Zustand, während die Schleife läuft, verschieben sich die Seiten, und sie kann einen auslassen."
 
 #: docs/java/operations/check.md
 msgid "Check (Java)"
@@ -5599,15 +5599,15 @@ msgstr "Check (Java)"
 
 #: docs/java/operations/check.md
 msgid "Asks whether a key may be used to encrypt. The answer repeats a value of the request only if it is the reason to say no. A server may refuse instead, and then the call throws a `KmipServerException` (*Incompatible Cryptographic Usage Mask*): Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 do."
-msgstr ""
+msgstr "Fragt, ob ein Schlüssel zum Verschlüsseln verwendet werden darf. Die Antwort wiederholt einen Wert der Anfrage nur, wenn er der Grund für ein Nein ist. Ein Server kann stattdessen ablehnen, und dann wirft der Aufruf eine `KmipServerException` (*Incompatible Cryptographic Usage Mask*): Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 und PQCToday KMIP 0.17.0 tun das."
 
 #: docs/java/operations/check.md
 msgid "Finds a key by its name, checks that it may wrap, and reads it, all in one message. Each request acts on the object of the one before, the *ID Placeholder*. The batch stops at the first failure, so a key that may not be used is not returned: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
-msgstr ""
+msgstr "Findet einen Schlüssel über seinen Namen, prüft, dass er verpacken darf, und liest ihn, alles in einer Nachricht. Jede Anfrage wirkt auf das Objekt der vorigen, den *ID Placeholder*. Der Batch hält beim ersten Fehler an, ein Schlüssel, der nicht verwendet werden darf, wird also nicht zurückgegeben: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 und PQCToday KMIP 0.17.0 lehnen das *Check* ab. KMIP kennt für eine verweigerte Verwendung noch eine andere Antwort, einen Erfolg mit den verweigerten Werten und ohne Kennung, nach dem das *Get* kein Objekt zu lesen hat: Sehen Sie sich die Antwort auf das *Check* an, bevor Sie den Schlüssel verwenden."
 
 #: docs/java/operations/check.md
 msgid "`results.get(...)` throws the error of that request if it failed ([batches](1))."
-msgstr ""
+msgstr "`results.get(...)` wirft den Fehler dieser Anfrage, wenn sie fehlschlug ([Batches](1))."
 
 #: docs/java/operations/activate.md
 msgid "Activate (Java)"
@@ -5615,19 +5615,19 @@ msgstr "Activate (Java)"
 
 #: docs/java/operations/activate.md
 msgid "Activates a key. From then on it can be used."
-msgstr ""
+msgstr "Aktiviert einen Schlüssel. Von da an kann er verwendet werden."
 
 #: docs/java/operations/activate.md
 msgid "The answer has only the identifier. Reading the *State* is not needed: if the server cannot activate the key, `send` throws."
-msgstr ""
+msgstr "Die Antwort enthält nur die Kennung. Den *State* zu lesen ist nicht nötig: Kann der Server den Schlüssel nicht aktivieren, wirft `send`."
 
 #: docs/java/operations/activate.md
 msgid "Creates a key and activates it in one message. This saves an exchange with the server, and *Undo* asks it not to leave a key nobody can use if the second step fails."
-msgstr ""
+msgstr "Erzeugt einen Schlüssel und aktiviert ihn in einer Nachricht. Das spart einen Austausch mit dem Server, und *Undo* bittet ihn, keinen Schlüssel zurückzulassen, den niemand verwenden kann, wenn der zweite Schritt fehlschlägt."
 
 #: docs/java/operations/activate.md
 msgid "A key can also be created with an *Activation Date* ([Create](1)), without *Activate*. A key pair is two objects, and each one is [activated apart](2)."
-msgstr ""
+msgstr "Ein Schlüssel kann auch mit einem *Activation Date* erzeugt werden ([Create](1)), ohne *Activate*. Ein Schlüsselpaar sind zwei Objekte, und jedes wird [für sich aktiviert](2)."
 
 #: docs/java/operations/revoke.md
 msgid "Revoke (Java)"
@@ -5635,19 +5635,19 @@ msgstr "Revoke (Java)"
 
 #: docs/java/operations/revoke.md
 msgid "Takes out of use a key that is no longer needed, with the reason and a message for whoever looks at it later."
-msgstr ""
+msgstr "Nimmt einen nicht mehr benötigten Schlüssel außer Betrieb, mit dem Grund und einer Nachricht für alle, die ihn sich später ansehen."
 
 #: docs/java/operations/revoke.md
 msgid "In KMIP 2.x the key is now *Deactivated*. In KMIP 3.0 *Revoke* always makes it *Compromised*: for a key that is only no longer needed, use [Deactivate](1)."
-msgstr ""
+msgstr "In KMIP 2.x ist der Schlüssel jetzt *Deactivated*. In KMIP 3.0 macht *Revoke* ihn immer *Compromised*: Verwenden Sie für einen Schlüssel, der nur nicht mehr gebraucht wird, [Deactivate](1)."
 
 #: docs/java/operations/revoke.md
 msgid "Somebody may have copied the key. The reason is *Key Compromise*, and the *Compromise Occurrence Date* says since when: what was protected before that date can still be trusted."
-msgstr ""
+msgstr "Jemand könnte den Schlüssel kopiert haben. Der Grund ist *Key Compromise*, und das *Compromise Occurrence Date* sagt, seit wann: Dem, was vor diesem Datum geschützt wurde, kann man weiterhin vertrauen."
 
 #: docs/java/operations/revoke.md
 msgid "The server does not replace the key: make a new one with [Create](1) or [Re-key](2), and encrypt the data again."
-msgstr ""
+msgstr "Der Server ersetzt den Schlüssel nicht: Erzeugen Sie mit [Create](1) oder [Re-key](2) einen neuen, und verschlüsseln Sie die Daten erneut."
 
 #: docs/java/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag.REVOCATION_REASON`."
@@ -5659,11 +5659,11 @@ msgstr "Deactivate (Java)"
 
 #: docs/java/operations/deactivate.md
 msgid "Ends the use of a key. It may still decrypt and verify what it protected before, if the server allows it."
-msgstr ""
+msgstr "Beendet die Verwendung eines Schlüssels. Er kann noch entschlüsseln und verifizieren, was er vorher geschützt hat, wenn der Server es erlaubt."
 
 #: docs/java/operations/deactivate.md
 msgid "Says why the key is out of use, for whoever reads its attributes later, and checks that it is."
-msgstr ""
+msgstr "Sagt, warum der Schlüssel außer Betrieb ist, für alle, die später seine Attribute lesen, und prüft, dass er es ist."
 
 #: docs/java/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag.DEACTIVATION_REASON`."
@@ -5675,27 +5675,27 @@ msgstr "Destroy (Java)"
 
 #: docs/java/operations/destroy.md
 msgid "Destroys a key that is already *Deactivated*. What it encrypted can never be read again."
-msgstr ""
+msgstr "Vernichtet einen Schlüssel, der schon *Deactivated* ist. Was er verschlüsselt hat, lässt sich nie wieder lesen."
 
 #: docs/java/operations/destroy.md
 msgid "Takes a key out of use and destroys it, whatever its state. An *Active* key cannot be destroyed, so a program that cleans up would have to read the state first; `retire` does it."
-msgstr ""
+msgstr "Nimmt einen Schlüssel außer Betrieb und vernichtet ihn, in welchem Zustand er auch ist. Ein Schlüssel, der *Active* ist, kann nicht vernichtet werden, ein Programm, das aufräumt, müsste also zuerst den Zustand lesen; `retire` tut es."
 
 #: docs/java/operations/destroy.md
 msgid "`retire` is not an operation of KMIP. It sends up to three, each in its own message:"
-msgstr ""
+msgstr "`retire` ist keine Operation von KMIP. Es sendet bis zu drei, jede in ihrer eigenen Nachricht:"
 
 #: docs/java/operations/destroy.md
 msgid "[Get Attributes](1), to read the *State*."
-msgstr ""
+msgstr "[Get Attributes](1), um den *State* zu lesen."
 
 #: docs/java/operations/destroy.md
 msgid "Only if the key is *Active*: [Revoke](1) with the reason, or, in KMIP 3.0 and when the reason is not a compromise, [Deactivate](2)."
-msgstr ""
+msgstr "Nur wenn der Schlüssel *Active* ist: [Revoke](1) mit dem Grund oder, in KMIP 3.0 und wenn der Grund keine Kompromittierung ist, [Deactivate](2)."
 
 #: docs/java/operations/destroy.md
 msgid "*Destroy*."
-msgstr ""
+msgstr "*Destroy*."
 
 #: docs/java/operations/obliterate.md
 msgid "Obliterate (Java)"
@@ -5703,15 +5703,15 @@ msgstr "Obliterate (Java)"
 
 #: docs/java/operations/obliterate.md
 msgid "Removes an object and all its attributes from the server."
-msgstr ""
+msgstr "Entfernt ein Objekt und alle seine Attribute vom Server."
 
 #: docs/java/operations/obliterate.md
 msgid "The answer has no fields: if there is no exception, it is done."
-msgstr ""
+msgstr "Die Antwort hat keine Felder: Gibt es keine Exception, ist es geschehen."
 
 #: docs/java/operations/obliterate.md
 msgid "Destroys a key, removes what was left of it, and checks that the server does not know it any more. For data that must leave no trace, the attributes included."
-msgstr ""
+msgstr "Vernichtet einen Schlüssel, entfernt, was von ihm übrig war, und prüft, dass der Server ihn nicht mehr kennt. Für Daten, die keine Spur hinterlassen dürfen, auch nicht in den Attributen."
 
 #: docs/java/operations/archive.md
 msgid "Archive (Java)"
@@ -5719,19 +5719,19 @@ msgstr "Archive (Java)"
 
 #: docs/java/operations/archive.md
 msgid "Tells the server that a key will not be used for a long time, so it may move it to slower storage."
-msgstr ""
+msgstr "Teilt dem Server mit, dass ein Schlüssel lange nicht verwendet wird, sodass er ihn in einen langsameren Speicher verschieben darf."
 
 #: docs/java/operations/archive.md
 msgid "To use it again, [recover](1) it first."
-msgstr ""
+msgstr "Um ihn wieder zu verwenden, [holen Sie ihn zuerst zurück](1)."
 
 #: docs/java/operations/archive.md
 msgid "Finds what is in the archive. *Locate* does not return archived objects unless the *Storage Status Mask* asks for them."
-msgstr ""
+msgstr "Findet, was im Archiv ist. *Locate* gibt archivierte Objekte nicht zurück, es sei denn, die *Storage Status Mask* verlangt sie."
 
 #: docs/java/operations/archive.md
 msgid "To look in both places, give `StorageStatusMask.ON_LINE_STORAGE | StorageStatusMask.ARCHIVAL_STORAGE`. To read or use one of them, [recover](1) it first: KMIP asks for that before any other operation on an archived object."
-msgstr ""
+msgstr "Um an beiden Orten zu suchen, geben Sie `StorageStatusMask.ON_LINE_STORAGE | StorageStatusMask.ARCHIVAL_STORAGE` an. Um eines davon zu lesen oder zu verwenden, [holen Sie es zuerst zurück](1): KMIP verlangt das vor jeder anderen Operation mit einem archivierten Objekt."
 
 #: docs/java/operations/recover.md
 msgid "Recover (Java)"
@@ -6439,7 +6439,7 @@ msgstr ""
 
 #: docs/java/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `Tag.CONSTRAINTS`."
-msgstr ""
+msgstr "*Constraints*, die von jetzt an gelten sollen. Ein Item mit dem Tag `Tag.CONSTRAINTS`."
 
 #: docs/java/operations/set-defaults.md
 msgid "Set Defaults (Java)"
@@ -6459,7 +6459,7 @@ msgstr ""
 
 #: docs/java/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag.DEFAULTS_INFORMATION`."
-msgstr ""
+msgstr "*Defaults Information*: die neuen Standardwerte. Fehlt sie, entfernt der Server jeden Standardwert, den er hatte. Ein Item mit dem Tag `Tag.DEFAULTS_INFORMATION`."
 
 #: docs/java/operations/pkcs11.md
 msgid "PKCS#11 (Java)"
@@ -6567,15 +6567,15 @@ msgstr ""
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `Tag.ASYNCHRONOUS_CORRELATION_VALUES`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: nur diese Anfragen. Ein Item mit dem Tag `Tag.ASYNCHRONOUS_CORRELATION_VALUES`."
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `Tag.OPERATIONS`."
-msgstr ""
+msgstr "*Operations*: nur die Anfragen dieser Operationen. Ein Item mit dem Tag `Tag.OPERATIONS`."
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `Tag.ASYNCHRONOUS_REQUEST`."
-msgstr ""
+msgstr "*Asynchronous Request*, einmal für jede Anfrage, die passt. Items mit dem Tag `Tag.ASYNCHRONOUS_REQUEST`."
 
 #: docs/java/operations/create-user.md
 msgid "Create User (Java)"
@@ -6667,7 +6667,7 @@ msgstr ""
 
 #: docs/java/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*, einmal für jedes Attribut, das gelöscht wurde. Items mit dem Tag `Tag.ATTRIBUTE_REFERENCE`."
 
 #: docs/java/operations/server/query.md
 msgid "Query, sent by the server (Java)"
@@ -6731,11 +6731,11 @@ msgstr ""
 
 #: docs/csharp/operations.md
 msgid "Not methods of `IOperations`"
-msgstr ""
+msgstr "Keine Methoden von `IOperations`"
 
 #: docs/csharp/operations.md
 msgid "`client.CreateAesKey(256)`, `client.Get(key)`... and `.Send()` ([shortcuts](1))"
-msgstr ""
+msgstr "`client.CreateAesKey(256)`, `client.Get(key)` … und `.Send()` ([Kurzformen](1))"
 
 #: docs/csharp/operations.md
 msgid "`client.Batch()` ([batches](1))"
@@ -6779,11 +6779,11 @@ msgstr "`client.ValidateRequest(request)`, `client.PreviewRequest(request)` ([Di
 
 #: docs/csharp/operations.md
 msgid "`client.KeyBytes(managedObject)` ([keys](1))"
-msgstr ""
+msgstr "`client.KeyBytes(managedObject)` ([Schlüssel](1))"
 
 #: docs/csharp/operations.md
 msgid "`client.UniqueIdentifier(tag, text)` ([items](1))"
-msgstr ""
+msgstr "`client.UniqueIdentifier(tag, text)` ([Items](1))"
 
 #: docs/csharp/operations/create.md
 msgid "Create (C#)"
@@ -6803,7 +6803,7 @@ msgstr "Register (C#)"
 
 #: docs/csharp/operations/register.md
 msgid "Stores an AES-256 key the program already has, in `material`. `Register` reads the type of the object from the object."
-msgstr ""
+msgstr "Speichert einen AES-256-Schlüssel, den das Programm schon hat, in `material`. `Register` liest den Typ des Objekts aus dem Objekt."
 
 #: docs/csharp/operations/register.md
 msgid "The program still has its copy of the key. Overwrite the array with zeros when it is no longer needed ([secrets](1))."
@@ -6847,7 +6847,7 @@ msgstr "Export (C#)"
 
 #: docs/csharp/operations/export.md
 msgid "`exported.Object` has the key itself, as in a [Get](1)."
-msgstr ""
+msgstr "`exported.Object` enthält den Schlüssel selbst, wie bei einem [Get](1)."
 
 #: docs/csharp/operations/locate.md
 msgid "Locate (C#)"
@@ -6859,7 +6859,7 @@ msgstr "Check (C#)"
 
 #: docs/csharp/operations/check.md
 msgid "`results.Get(...)` throws the error of that request if it failed ([batches](1))."
-msgstr ""
+msgstr "`results.Get(...)` wirft den Fehler dieser Anfrage, wenn sie fehlschlug ([Batches](1))."
 
 #: docs/csharp/operations/activate.md
 msgid "Activate (C#)"
@@ -6867,7 +6867,7 @@ msgstr "Activate (C#)"
 
 #: docs/csharp/operations/activate.md
 msgid "The answer has only the identifier. Reading the *State* is not needed: if the server cannot activate the key, `Send` throws."
-msgstr ""
+msgstr "Die Antwort enthält nur die Kennung. Den *State* zu lesen ist nicht nötig: Kann der Server den Schlüssel nicht aktivieren, wirft `Send`."
 
 #: docs/csharp/operations/revoke.md
 msgid "Revoke (C#)"
@@ -6891,11 +6891,11 @@ msgstr "Destroy (C#)"
 
 #: docs/csharp/operations/destroy.md
 msgid "Takes a key out of use and destroys it, whatever its state. An *Active* key cannot be destroyed, so a program that cleans up would have to read the state first; `Retire` does it."
-msgstr ""
+msgstr "Nimmt einen Schlüssel außer Betrieb und vernichtet ihn, in welchem Zustand er auch ist. Ein Schlüssel, der *Active* ist, kann nicht vernichtet werden, ein Programm, das aufräumt, müsste also zuerst den Zustand lesen; `Retire` tut es."
 
 #: docs/csharp/operations/destroy.md
 msgid "`Retire` is not an operation of KMIP. It sends up to three, each in its own message:"
-msgstr ""
+msgstr "`Retire` ist keine Operation von KMIP. Es sendet bis zu drei, jede in ihrer eigenen Nachricht:"
 
 #: docs/csharp/operations/obliterate.md
 msgid "Obliterate (C#)"
@@ -6907,7 +6907,7 @@ msgstr "Archive (C#)"
 
 #: docs/csharp/operations/archive.md
 msgid "To look in both places, give `StorageStatusMask.OnLineStorage | StorageStatusMask.ArchivalStorage`. To read or use one of them, [recover](1) it first: KMIP asks for that before any other operation on an archived object."
-msgstr ""
+msgstr "Um an beiden Orten zu suchen, geben Sie `StorageStatusMask.OnLineStorage | StorageStatusMask.ArchivalStorage` an. Um eines davon zu lesen oder zu verwenden, [holen Sie es zuerst zurück](1): KMIP verlangt das vor jeder anderen Operation mit einem archivierten Objekt."
 
 #: docs/csharp/operations/recover.md
 msgid "Recover (C#)"
@@ -7219,7 +7219,7 @@ msgstr "Set Constraints (C#)"
 
 #: docs/csharp/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `Tag.Constraints`."
-msgstr ""
+msgstr "*Constraints*, die von jetzt an gelten sollen. Ein Item mit dem Tag `Tag.Constraints`."
 
 #: docs/csharp/operations/set-defaults.md
 msgid "Set Defaults (C#)"
@@ -7227,7 +7227,7 @@ msgstr "Set Defaults (C#)"
 
 #: docs/csharp/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag.DefaultsInformation`."
-msgstr ""
+msgstr "*Defaults Information*: die neuen Standardwerte. Fehlt sie, entfernt der Server jeden Standardwert, den er hatte. Ein Item mit dem Tag `Tag.DefaultsInformation`."
 
 #: docs/csharp/operations/pkcs11.md
 msgid "PKCS#11 (C#)"
@@ -7271,15 +7271,15 @@ msgstr "Query Asynchronous Requests (C#)"
 
 #: docs/csharp/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `Tag.AsynchronousCorrelationValues`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: nur diese Anfragen. Ein Item mit dem Tag `Tag.AsynchronousCorrelationValues`."
 
 #: docs/csharp/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `Tag.Operations`."
-msgstr ""
+msgstr "*Operations*: nur die Anfragen dieser Operationen. Ein Item mit dem Tag `Tag.Operations`."
 
 #: docs/csharp/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `Tag.AsynchronousRequest`."
-msgstr ""
+msgstr "*Asynchronous Request*, einmal für jede Anfrage, die passt. Items mit dem Tag `Tag.AsynchronousRequest`."
 
 #: docs/csharp/operations/create-user.md
 msgid "Create User (C#)"
@@ -7315,7 +7315,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag.AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*, einmal für jedes Attribut, das gelöscht wurde. Items mit dem Tag `Tag.AttributeReference`."
 
 #: docs/csharp/operations/server/query.md
 msgid "Query, sent by the server (C#)"
@@ -8215,7 +8215,7 @@ msgstr ""
 
 #: docs/cpp/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `Tag::Constraints`."
-msgstr ""
+msgstr "*Constraints*, die von jetzt an gelten sollen. Ein Item mit dem Tag `Tag::Constraints`."
 
 #: docs/cpp/operations/set-defaults.md
 msgid "Set Defaults (C++)"
@@ -8235,7 +8235,7 @@ msgstr ""
 
 #: docs/cpp/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `Tag::DefaultsInformation`."
-msgstr ""
+msgstr "*Defaults Information*: die neuen Standardwerte. Fehlt sie, entfernt der Server jeden Standardwert, den er hatte. Ein Item mit dem Tag `Tag::DefaultsInformation`."
 
 #: docs/cpp/operations/pkcs11.md
 msgid "PKCS#11 (C++)"
@@ -8315,15 +8315,15 @@ msgstr ""
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `Tag::AsynchronousCorrelationValues`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: nur diese Anfragen. Ein Item mit dem Tag `Tag::AsynchronousCorrelationValues`."
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `Tag::Operations`."
-msgstr ""
+msgstr "*Operations*: nur die Anfragen dieser Operationen. Ein Item mit dem Tag `Tag::Operations`."
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `Tag::AsynchronousRequest`."
-msgstr ""
+msgstr "*Asynchronous Request*, einmal für jede Anfrage, die passt. Items mit dem Tag `Tag::AsynchronousRequest`."
 
 #: docs/cpp/operations/create-user.md
 msgid "Create User (C++)"
@@ -8387,7 +8387,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag::AttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*, einmal für jedes Attribut, das gelöscht wurde. Items mit dem Tag `Tag::AttributeReference`."
 
 #: docs/cpp/operations/server/query.md
 msgid "Query, sent by the server (C++)"
@@ -8499,7 +8499,7 @@ msgstr "`client.send_batch(batch)` ([Batches](1))"
 
 #: docs/python/operations.md
 msgid "`client.retire(unique_identifier, reason.to_item())`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`client.retire(unique_identifier, reason.to_item())`: *Get Attributes*, *Revoke*, falls Active (*Deactivate* in KMIP 3.0, es sei denn, es ist kompromittiert), *Destroy*, jedes in einer eigenen Nachricht ([Kurzformen](1))"
 
 #: docs/python/operations.md
 msgid "A request built beforehand, with a `Call` (asynchronous indicator, vendor fields, the settings of that request)"
@@ -9775,11 +9775,11 @@ msgstr "`client.ValidateRequest(request, options)`, `client.PreviewRequest(reque
 
 #: docs/go/operations.md
 msgid "`kmipkit.ObjectKeyBytes(object, client.Version())` ([keys](1))"
-msgstr ""
+msgstr "`kmipkit.ObjectKeyBytes(object, client.Version())` ([Schlüssel](1))"
 
 #: docs/go/operations.md
 msgid "`kmipkit.UniqueIdentifierItem(tag, text, client.Version())` ([items](1))"
-msgstr ""
+msgstr "`kmipkit.UniqueIdentifierItem(tag, text, client.Version())` ([Items](1))"
 
 #: docs/go/operations.md
 msgid "`client.Serve(handler)`, `kmipkit.Listen`, `kmipkit.Respond` ([answering the server](1))"
@@ -10663,7 +10663,7 @@ msgstr ""
 
 #: docs/go/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `TagConstraints`."
-msgstr ""
+msgstr "*Constraints*, die von jetzt an gelten sollen. Ein Item mit dem Tag `TagConstraints`."
 
 #: docs/go/operations/set-defaults.md
 msgid "Set Defaults (Go)"
@@ -10679,7 +10679,7 @@ msgstr ""
 
 #: docs/go/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `TagDefaultsInformation`."
-msgstr ""
+msgstr "*Defaults Information*: die neuen Standardwerte. Fehlt sie, entfernt der Server jeden Standardwert, den er hatte. Ein Item mit dem Tag `TagDefaultsInformation`."
 
 #: docs/go/operations/pkcs11.md
 msgid "PKCS#11 (Go)"
@@ -10783,15 +10783,15 @@ msgstr ""
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `TagAsynchronousCorrelationValues`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: nur diese Anfragen. Ein Item mit dem Tag `TagAsynchronousCorrelationValues`."
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `TagOperations`."
-msgstr ""
+msgstr "*Operations*: nur die Anfragen dieser Operationen. Ein Item mit dem Tag `TagOperations`."
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `TagAsynchronousRequest`."
-msgstr ""
+msgstr "*Asynchronous Request*, einmal für jede Anfrage, die passt. Items mit dem Tag `TagAsynchronousRequest`."
 
 #: docs/go/operations/create-user.md
 msgid "Create User (Go)"
@@ -10863,7 +10863,7 @@ msgstr ""
 
 #: docs/go/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `TagAttributeReference`."
-msgstr ""
+msgstr "*Attribute Reference*, einmal für jedes Attribut, das gelöscht wurde. Items mit dem Tag `TagAttributeReference`."
 
 #: docs/go/operations/server/query.md
 msgid "Query, sent by the server (Go)"
@@ -10943,7 +10943,7 @@ msgstr "`client.sendBatch(batch)` ([Batches](1))"
 
 #: docs/node/operations.md
 msgid "`client.retire(uniqueIdentifier, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`client.retire(uniqueIdentifier, reason)`: *Get Attributes*, *Revoke*, falls Active (*Deactivate* in KMIP 3.0, es sei denn, es ist kompromittiert), *Destroy*, jedes in einer eigenen Nachricht ([Kurzformen](1))"
 
 #: docs/node/operations.md
 msgid "`client.send(request, call)` ([requests](1))"
