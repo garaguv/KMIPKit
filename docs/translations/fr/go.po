@@ -4323,7 +4323,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of a `Client`"
-msgstr ""
+msgstr "`Transport.Exchange` d'un `Client`"
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of an `AsyncPool`"
@@ -5825,7 +5825,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`InsecureSkipVerification: true`) has encryption without knowing who is at the other end."
-msgstr ""
+msgstr "**Sur le réseau.** Tout voyage à l'intérieur de TLS. Un programme qui désactive la vérification (`InsecureSkipVerification: true`) a le chiffrement sans savoir qui est à l'autre bout."
 
 #: docs/go/stability.md
 msgid "Stability of the Go interface"
