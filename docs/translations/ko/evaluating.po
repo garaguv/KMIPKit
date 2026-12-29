@@ -74,7 +74,9 @@ msgid "**What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every operation,
 msgstr "**무엇인지.** KMIP 2.0, 2.1, 3.0용 KMIP 클라이언트입니다. 모든 작업을, TTLV, JSON, XML로, TLS와 HTTPS를 통해, Rust, C, Java, C#, C++, Python, Go, Node.js에서 사용합니다. 서버도 아니고, KMIP 1.x도 아니고, 암호 라이브러리도 아닙니다([범위](1))."
 
 #: docs/evaluating/README.md
-msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0 ([stability](2))."
+#, fuzzy
+#| msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0 ([stability](2))."
+msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](2) ([stability](3))."
 msgstr "**성숙도.** 명세와 OASIS 테스트 케이스 609개에 대해서는 완전하고, 다른 모든 면에서는 초기 단계입니다. 버전은 1.5.1이고(첫 안정 릴리스는 1.0.0), 이력은 2026-12-07부터이며, 실제 서버 세 개로 테스트했습니다([상호 운용](1)). 인터페이스는 안정되었습니다. 1.0.0부터는 1.5.0을 제외하고 MAJOR 릴리스만 프로그램의 호환성을 깹니다([안정성](2))."
 
 #: docs/evaluating/README.md
@@ -270,7 +272,9 @@ msgid "A compatibility promise"
 msgstr "호환성 약속"
 
 #: docs/evaluating/README.md
-msgid "SemVer by compatibility: only a MAJOR release breaks a program, but for 1.5.0; the C library's ABI number says whether binaries fit. [Stability](1)"
+#, fuzzy
+#| msgid "SemVer by compatibility: only a MAJOR release breaks a program, but for 1.5.0; the C library's ABI number says whether binaries fit. [Stability](1)"
+msgid "SemVer by compatibility: only a MAJOR release breaks a program, though [a MINOR may be stricter](1); the C library's ABI number says whether binaries fit. [Stability](2)"
 msgstr "호환성에 따른 SemVer: 1.5.0을 제외하고 MAJOR 릴리스만 프로그램의 호환성을 깹니다. 바이너리가 맞는지는 C 라이브러리의 ABI 번호가 알려 줍니다. [안정성](1)"
 
 #: docs/evaluating/README.md
@@ -874,7 +878,9 @@ msgid "`unicode-ident` (used only by the compiler; the Unicode licence covers th
 msgstr "`unicode-ident`(컴파일러만 사용함. Unicode 라이선스는 들어 있는 문자 표에 적용됨)"
 
 #: docs/evaluating/licensing.md
-msgid "Every one can be taken under MIT or Apache-2.0. Without the asynchronous client, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` and `tokio-openssl` are not there; without profile files (the Rust library by default), `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl` and the second `syn`. `nix` is the probe's, on Linux and macOS."
+#, fuzzy
+#| msgid "Every one can be taken under MIT or Apache-2.0. Without the asynchronous client, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` and `tokio-openssl` are not there; without profile files (the Rust library by default), `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl` and the second `syn`. `nix` is the probe's, on Linux and macOS."
+msgid "Every one can be taken under MIT or Apache-2.0. Without the asynchronous client, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` and `tokio-openssl` are not there; without profile files (the Rust library by default), `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl` and the second `syn`. `nix` is there on Linux and macOS only."
 msgstr "모두 MIT나 Apache-2.0으로 사용할 수 있습니다. 비동기 클라이언트가 없으면 `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio`, `tokio-openssl`이 없습니다. 프로필 파일이 없으면(Rust 라이브러리의 기본값) `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl`과 두 번째 `syn`이 없습니다. `nix`는 Linux와 macOS에서 프로브가 쓰는 것입니다."
 
 #: docs/evaluating/licensing.md
@@ -1122,7 +1128,9 @@ msgid "What compatibility is promised?"
 msgstr "어떤 호환성을 약속하는가?"
 
 #: docs/evaluating/governance.md
-msgid "Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0. The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](1)."
+#, fuzzy
+#| msgid "Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0. The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](1)."
+msgid "Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](1). The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](2)."
 msgstr "유의적 버전(Semantic Versioning)입니다. 1.0.0부터는 1.5.0을 제외하고 MAJOR 릴리스만 프로그램의 호환성을 깹니다. C 라이브러리에는 바이너리가 맞는지 알려 주는 ABI 번호가 있습니다. 몇 가지는 이미 영구히 고정되었습니다. [안정성](1)을 참고하세요."
 
 #: docs/evaluating/governance.md
@@ -1302,7 +1310,9 @@ msgid "If you evaluate or use a release, record its version; if you use a commit
 msgstr "릴리스를 평가하거나 사용한다면 그 버전을 기록하세요. 릴리스 사이의 커밋을 사용한다면 빌드한 커밋을 기록하세요([방법](1))."
 
 #: docs/evaluating/governance.md
-msgid "From 1.0.0 on, only a MAJOR release breaks a program, in any language, but for 1.5.0, the one exception ([releases](1)); what is deprecated is said one MINOR before it is removed. Between two releases, the interface of `main` may change from one commit to the next. What never changes, or is checked by a machine:"
+#, fuzzy
+#| msgid "From 1.0.0 on, only a MAJOR release breaks a program, in any language, but for 1.5.0, the one exception ([releases](1)); what is deprecated is said one MINOR before it is removed. Between two releases, the interface of `main` may change from one commit to the next. What never changes, or is checked by a machine:"
+msgid "From 1.0.0 on, only a MAJOR release breaks a program, in any language ([releases](1)), with one exception: a MINOR may make the library stricter where that makes a program safer, as with a limit on what it takes ([where, and what a MINOR never does](2)). The changelog marks such a change *Breaking*, and the page of the version says what to do. 1.5.0 is the one version that went further ([why](3), [what to change](4)). What is deprecated is said one MINOR before it is removed. Between two releases, the interface of `main` may change from one commit to the next. What never changes, or is checked by a machine:"
 msgstr "1.0.0부터는 어떤 언어에서든 MAJOR 릴리스만 프로그램의 호환성을 깨며, 유일한 예외는 1.5.0입니다([릴리스](1)). 사용 중단 예정인 것은 제거하기 한 MINOR 전에 알립니다. 릴리스 사이에는 `main`의 인터페이스가 커밋마다 바뀔 수 있습니다. 절대 바뀌지 않거나 기계가 확인하는 것은 다음과 같습니다:"
 
 #: docs/evaluating/governance.md
@@ -1426,7 +1436,9 @@ msgid "**Files.** It reads and writes only files the program names: it reads the
 msgstr "**파일.** 프로그램이 지정한 파일만 읽고 씁니다. 인증서, 키, PKCS#12 파일과, 불러오라고 한 [프로필](1)을 읽습니다(다른 인증 기관을 지정하지 않으면 OpenSSL이 시스템의 인증 기관을 읽습니다). [봉투 암호화](2)가 봉인하거나, 열거나, 다시 래핑하는 파일을 읽고 쓰며(결과는 먼저 그 옆의 임시 파일에 씁니다), [서버 사이의 키 이동](3)의 저널도 읽고 씁니다. 로그가 켜져 있으면 `KMIPKIT_LOG_FILE`이 지정한 로그 파일도 쓰고, 프로그램이 [프로브](4)를 실행하면 프로그램이 정한 곳에 그 생성 기록을 씁니다(프로브의 명령은 `--out`에 프로필과 보고서도 씁니다)."
 
 #: docs/evaluating/governance.md
-msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
+#, fuzzy
+#| msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
+msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. A program with more rights than who started it (setuid) reads none of these, from 1.6.0 on. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
 msgstr "**환경.** Rust 라이브러리는 스스로 환경 변수를 읽지 않습니다. C 라이브러리와, 이를 통한 모든 언어는 로그를 켜는 `KMIPKIT_LOG`와 `KMIPKIT_LOG_FILE`을 읽습니다. 프로브의 명령은 `KMIPKIT_PROBE_*`에서 옵션을 읽습니다. 바인딩은 네이티브 라이브러리를 찾기 위해 문서에 적힌 것을 읽습니다(예를 들어 Python의 `KMIPKIT_LIBRARY`)."
 
 #: docs/evaluating/governance.md
@@ -1734,6 +1746,34 @@ msgid "A new connection costs a TCP connection and a TLS handshake, two more rou
 msgstr "새 연결에는 TCP 연결과 TLS 핸드셰이크, 즉 왕복 두 번과 서버와 클라이언트의 암호 계산이 더 듭니다. OpenSSL의 컨텍스트(인증 기관, 클라이언트의 인증서와 키)는 클라이언트의 첫 연결에서 한 번 만들어 보관합니다. 2026-12-12까지는 연결마다 다시 만들면서 매번 시스템의 인증 기관을 읽었고, 약 3 ms가 더 들었습니다. **연결을 열어 두거나**(기본값) 풀을 사용하세요. 네트워크나 서버가 유휴 연결을 유지하지 않을 때만 요청마다 연결을 여세요."
 
 #: docs/performance.md
+msgid "From 1.6.0 on, a connection after the first [reuses the TLS session](1) of an earlier one if the server gives them, and the figures above are of a whole handshake each time. On a laptop, a *Get* from the instant server over a new connection each time (2026-12-29, OpenSSL 3.5.5, client and server in one process, on a machine that was doing other work):"
+msgstr ""
+
+#: docs/performance.md
+msgid "p50"
+msgstr "p50"
+
+#: docs/performance.md
+msgid "A whole TLS handshake each time"
+msgstr ""
+
+#: docs/performance.md
+msgid "2.77 ms"
+msgstr ""
+
+#: docs/performance.md
+msgid "Reusing the session (the default)"
+msgstr ""
+
+#: docs/performance.md
+msgid "1.65 ms"
+msgstr ""
+
+#: docs/performance.md
+msgid "`kmipkit-bench local --only \"per request\"` measures both."
+msgstr ""
+
+#: docs/performance.md
 msgid "Instant server, time of the message"
 msgstr "즉시 응답하는 서버, 메시지의 시간"
 
@@ -1796,10 +1836,6 @@ msgstr "동시 개수"
 #: docs/performance.md
 msgid "Instant server, per second"
 msgstr "즉시 응답하는 서버, 초당"
-
-#: docs/performance.md
-msgid "p50"
-msgstr "p50"
 
 #: docs/performance.md
 msgid "p99"
@@ -4726,7 +4762,9 @@ msgid "Every connection is TLS (OpenSSL), 1.2 or later; KMIP allows nothing olde
 msgstr "모든 연결은 1.2 이상의 TLS(OpenSSL)입니다. KMIP는 그보다 오래된 것을 허용하지 않으며, 라이브러리도 제안하지 않습니다. 서버의 인증서 체인과 호스트 이름을 지정한 인증 기관이나 시스템의 것으로 검증합니다. 라이브러리 자체의 전송 방식에는 평문 모드가 없습니다."
 
 #: docs/evaluating/security.md
-msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
+#, fuzzy
+#| msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
+msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. From 1.6.0 on, a connection may reuse the TLS session of an earlier one with the same settings, for five minutes at most and never with revocation lists; the certificate is not checked again in it ([what is kept](1)). It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
 msgstr "인증서를 고정(pinning)하지 않습니다. 폐기 목록을 지정하지 않으면(`TlsConfig::crl_file`, 1.5.0부터) 서버의 인증서가 폐기되었는지 보지 않으며, 목록을 절대 다운로드하지 않습니다. 달리 지정하지 않으면(`TlsConfig::cipher_list`, `cipher_suites`) OpenSSL의 기본 암호 스위트를 사용합니다. `insecure_skip_verification()`은 테스트용으로 있으며, 호출한 쪽의 검증을 끕니다."
 
 #: docs/evaluating/security.md
@@ -4734,7 +4772,9 @@ msgid "**A server that is hostile, compromised or just wrong**, sending anything
 msgstr "무엇이든 보내는, **적대적이거나, 침해되었거나, 그저 잘못된 서버**"
 
 #: docs/evaluating/security.md
-msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB or nested deeper than 64 levels is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth and the number of attributes of an XML are looked at before it is parsed, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
+#, fuzzy
+#| msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB or nested deeper than 64 levels is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth and the number of attributes of an XML are looked at before it is parsed, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
+msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB, nested deeper than 64 levels or of more than 262,144 items, which bounds the memory it takes once it is read, is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth, the items, the attributes and the namespaces of an XML are looked at before it is parsed, the text of a trace is cut at 1 MiB, the answer to a request of the server is no larger than a message may be, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
 msgstr "상대방에게서 읽은 어떤 것도 라이브러리를 패닉하게 하거나 경계 밖을 읽게 하지 않으며, 오류로 끝납니다. 디코더는 엄격하고(길이, 패딩 크기, UTF-8, 중첩, 뒤에 남는 바이트 없음) 한도가 있습니다. 16 MiB보다 크거나 64단계보다 깊게 중첩된 응답은 거부합니다(어떤 것도 스택을 넘치게 할 수 없도록, 128단계보다 깊은 중첩을 허용하는 설정은 없습니다: [호출마다 사용하는 것](1)). XML은 해석하기 전에 깊이와 속성의 수를 봅니다. 8 KiB보다 긴 HTTP 줄이나 100개가 넘는 헤더는 거부합니다. 모든 읽기에 타임아웃이 있고(기본 30초), 교환 전체에도 있으므로(기본 120초, `exchange_timeout`), 한 번에 한 바이트씩 응답하는 서버가 호출을 영원히 붙잡아 둘 수 없습니다. 예외는 [퍼징](2)으로 찾습니다."
 
 #: docs/evaluating/security.md
@@ -4778,8 +4818,14 @@ msgid "**An incoming connection from anyone**, when the program listens for serv
 msgstr "프로그램이 서버에서 클라이언트로 오는 요청을 수신할 때, **누구에게서나 들어오는 연결**"
 
 #: docs/evaluating/security.md
-msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`."
+#, fuzzy
+#| msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`."
+msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`. It can be told the names of its servers (`ListenerConfig::server_name`) and the revocation lists to look in (`crl_file`), from 1.6.0 on. Who has not shown a certificate has 30 seconds at most for it, holds no other, and is one of 64 at once, 16 from one address."
 msgstr "프로그램이 시작하지 않으면 리스너는 꺼져 있습니다. 인증서와, 받아들일 서버의 인증 기관을 지정해야 합니다. 아무 상대나 받아들이는 것은 `insecure_accept_anyone()`입니다."
+
+#: docs/evaluating/security.md
+msgid "Without names, every certificate of that authority is accepted: also the one of another client, if the authority signs them too. Whoever has a certificate that is accepted holds its connection for as long as the times of the listener let it: how many connections are served at once is the program's to limit."
+msgstr ""
 
 #: docs/evaluating/security.md
 msgid "Outside what the library defends: the security of the KMIP server; a host that is already compromised; the application's own handling of what it receives; timing and other side channels of the server's operations; vulnerabilities in OpenSSL, which is the system's to patch (except in the files of a release that carry OpenSSL built in, which a new release of KMIPKit patches: [which they are](1))."
@@ -4830,12 +4876,10 @@ msgid "`serde_json`, into `codec::json`"
 msgstr "`serde_json`에서 `codec::json`으로"
 
 #: docs/evaluating/security.md
-msgid "The depth is checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
+#, fuzzy
+#| msgid "The depth is checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
+msgid "The depth and the number of items are checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
 msgstr "텍스트를 해석하기 전에 깊이를 확인하며, JSON의 트리를 만들지 않습니다. 항목마다 메시지에서의 자리로 바로 읽습니다. KMIP Profiles가 허용하지 않는 것(알 수 없는 멤버, 소수)은 오류입니다."
-
-#: docs/evaluating/security.md
-msgid "XML"
-msgstr "XML"
 
 #: docs/evaluating/security.md
 msgid "`roxmltree`, then `codec::xml`"
@@ -4982,11 +5026,15 @@ msgid "**A KMS key that must be rotated or revoked**"
 msgstr "**교체하거나 폐기해야 하는 KMS 키**"
 
 #: docs/evaluating/security.md
-msgid "`rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops every new open of data still under it."
+#, fuzzy
+#| msgid "`rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops every new open of data still under it."
+msgid "`rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops new data being sealed with it."
 msgstr "`rewrap`은 데이터를 복호화하지 않고 새 KMS 키로 옮깁니다. KMS에서 이전 키를 폐기하면, 아직 그 키 아래에 있는 데이터를 새로 여는 것은 모두 멈춥니다."
 
 #: docs/evaluating/security.md
-msgid "With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's."
+#, fuzzy
+#| msgid "With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's."
+msgid "Revoking it does not by itself stop opens: KMIP lets a *Deactivated* key decrypt. They stop when the KMS refuses *Decrypt* with it, when it is destroyed, or when no envelope accepts it any more. With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's."
 msgstr "`reuse_data_key`나 `cache_data_keys`를 쓰면, 보관된 데이터 키는 시간이 지나거나 `clear_data_keys`(1.3.0부터)를 호출할 때까지 계속 봉인하거나 엽니다. 이미 연 데이터는 프로그램의 것입니다."
 
 #: docs/evaluating/security.md
@@ -5006,7 +5054,9 @@ msgid "**Someone who reads a column with a [blind index](1)** (from 1.3.0 on)"
 msgstr "**[블라인드 인덱스](1)가 있는 컬럼을 읽는 누군가**(1.3.0부터)"
 
 #: docs/evaluating/security.md
-msgid "The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope: without that key no guess can be computed."
+#, fuzzy
+#| msgid "The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope: without that key no guess can be computed."
+msgid "The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope, from 1.6.0 on for that column alone: without that key no guess can be computed."
 msgstr "지문은 봉투로 봉인한 자체 키를 쓰는 HMAC-SHA-256입니다. 그 키가 없으면 어떤 추측도 계산할 수 없습니다."
 
 #: docs/evaluating/security.md
@@ -5034,7 +5084,9 @@ msgid "`unsafe` and the boundary with other languages"
 msgstr "`unsafe`와 다른 언어와의 경계"
 
 #: docs/evaluating/security.md
-msgid "**The Rust library has one file with `unsafe` code**, from 1.5.0 on: [`crates/kmipkit/src/module.rs`](1). It calls what OpenSSL has and the crate `openssl` does not offer, for four things:"
+#, fuzzy
+#| msgid "**The Rust library has one file with `unsafe` code**, from 1.5.0 on: [`crates/kmipkit/src/module.rs`](1). It calls what OpenSSL has and the crate `openssl` does not offer, for four things:"
+msgid "**The Rust library has one file with `unsafe` code**, from 1.5.0 on: [`crates/kmipkit/src/module.rs`](1). It calls what OpenSSL has and the crate `openssl` does not offer, for the first four of these things, and the system for the last:"
 msgstr "1.5.0부터 **Rust 라이브러리에는 `unsafe` 코드가 있는 파일이 하나** 있습니다: [`crates/kmipkit/src/module.rs`](1). OpenSSL에는 있지만 `openssl` 크레이트가 제공하지 않는 것을 네 가지 용도로 호출합니다:"
 
 #: docs/evaluating/security.md
@@ -5050,8 +5102,14 @@ msgid "**the key derivation KBKDF**. This and the nonce are what [suite 2](1) of
 msgstr "**키 파생 KBKDF**. 이것과 논스는 봉투의 [스위트 2](1)에 필요한 것입니다([결정 0071](2))."
 
 #: docs/evaluating/security.md
-msgid "**a revocation list that is not in a file**: adding it to the store of the certificates that a connection trusts ([decision 0085](1)). The list is read by the crate `openssl`."
+#, fuzzy
+#| msgid "**a revocation list that is not in a file**: adding it to the store of the certificates that a connection trusts ([decision 0085](1)). The list is read by the crate `openssl`."
+msgid "**a revocation list that is not in a file**: adding it to the store of the certificates that a connection trusts ([decision 0085](1)). The list is read by the crate `openssl`;"
 msgstr "**파일에 있지 않은 폐기 목록**: 연결이 신뢰하는 인증서의 저장소에 목록을 추가합니다([결정 0085](1)). 목록은 `openssl` 크레이트가 읽습니다."
+
+#: docs/evaluating/security.md
+msgid "**whether the program has more rights than who started it** (from 1.6.0 on), to read [nothing of its environment](1) then: `getauxval` on Linux, `issetugid` on the other Unix."
+msgstr ""
 
 #: docs/evaluating/security.md
 msgid "Its functions take nothing, slices or values of the crate `openssl`, and give values of Rust: no pointer leaves the file, and each block says why it is sound (a lint fails without it). The test program of the C ABI calls them under the sanitizers."
@@ -5282,7 +5340,9 @@ msgid "FIPS 140 validation. The cryptography is OpenSSL's, and so is the module 
 msgstr "FIPS 140 검증. 암호는 OpenSSL의 것이며, 검증받을 수 있는 모듈도 마찬가지입니다. Rust, C, PKCS#11 크레이트를 Linux에서 OpenSSL의 FIPS 프로바이더로 테스트합니다. 기본값인 스위트 1로 봉투를 봉인하는 것은 승인된 서비스가 아닙니다([FIPS 140](1)). [릴리스의 파일에 포함된](2) OpenSSL에는 FIPS 프로바이더가 없습니다."
 
 #: docs/evaluating/security.md
-msgid "Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by itself: it only reads the ones it is given, and by default none ([why](1)). The listener has no setting for it: the certificate of whoever connects is not looked for in any list."
+#, fuzzy
+#| msgid "Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by itself: it only reads the ones it is given, and by default none ([why](1)). The listener has no setting for it: the certificate of whoever connects is not looked for in any list."
+msgid "Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by itself: it only reads the ones it is given, and by default none ([why](1)). The same holds for the certificate of whoever connects to the listener (`ListenerConfig::crl_file`, from 1.6.0 on)."
 msgstr "스테이플링 여부와 관계없이 OCSP로 하는 서버 인증서의 폐기 확인과, 라이브러리가 스스로 가져오는 목록. 라이브러리는 지정한 목록만 읽으며 기본적으로는 아무것도 읽지 않습니다([이유](1)). 리스너에는 이에 대한 설정이 없습니다. 연결해 오는 쪽의 인증서는 어떤 목록에서도 찾아보지 않습니다."
 
 #: docs/evaluating/security.md
@@ -5302,7 +5362,9 @@ msgid "How much stack each call of the library uses, measured: what a thread mus
 msgstr "라이브러리의 호출마다 스택을 얼마나 사용하는지 측정한 결과입니다. 즉 어떤 언어에서든 호출할 때 스레드에 남아 있어야 하는 양입니다. [프로브](1)의 호출과, 비동기 풀이 자체 스레드에서 하는 일을 제외하고, 호출은 이를 호출한 스레드에서 실행합니다."
 
 #: docs/evaluating/stack.md
-msgid "In short, for the release build: an ordinary call uses less than 40 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 106 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 201 KB), with room for what differs between systems."
+#, fuzzy
+#| msgid "In short, for the release build: an ordinary call uses less than 40 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 106 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 201 KB), with room for what differs between systems."
+msgid "In short, for the release build: an ordinary call uses less than 45 KB, the making of an asynchronous pool less than 65 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 113 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 207 KB), with room for what differs between systems."
 msgstr "요약하면 release 빌드에서 일반적인 호출은 40 KB보다 적게 사용하고, 기본 `max_depth`가 허용하는 만큼 깊은 응답(구조체 64단계)은 106 KB를 사용합니다. 라이브러리를 호출하는 스레드에는 320 KB가 비어 있는 것이 좋습니다. 프로그램이 허용할 수 있는 가장 깊은 메시지(128단계, 201 KB)에도 충분하며, 시스템마다의 차이에 대한 여유도 있습니다."
 
 #: docs/evaluating/stack.md
@@ -5402,7 +5464,9 @@ msgid "Connect and Get on the thread of the pool"
 msgstr "풀의 스레드에서 연결과 Get"
 
 #: docs/evaluating/stack.md
-msgid "On macOS (arm64, in CI) the most is 38 KB, for a name that does not exist; the answer in JSON of 64 levels below takes 95 KB there."
+#, fuzzy
+#| msgid "On macOS (arm64, in CI) the most is 38 KB, for a name that does not exist; the answer in JSON of 64 levels below takes 95 KB there."
+msgid "On macOS (arm64, in CI) the most is 54 KB, for an asynchronous pool, and 41 KB for a name that does not exist; the answer in JSON of 64 levels below takes 106 KB there."
 msgstr "macOS(arm64, CI)에서 가장 큰 것은 없는 이름의 경우로 38 KB입니다. 아래에 있는 64단계 JSON 응답은 거기서 95 KB를 사용합니다."
 
 #: docs/evaluating/stack.md
@@ -5458,7 +5522,9 @@ msgid "4 or less"
 msgstr "4 이하"
 
 #: docs/evaluating/stack.md
-msgid "With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and 194 KB on Windows."
+#, fuzzy
+#| msgid "With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and 194 KB on Windows."
+msgid "With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and 207 KB on Windows."
 msgstr "`max_depth`를 최대로 하면 128단계 JSON을 읽는 데 Linux에서 177 KB, Windows에서 194 KB를 사용합니다."
 
 #: docs/evaluating/stack.md
@@ -5502,7 +5568,9 @@ msgid "`crates/kmipkit-ffi/tests/stack.rs` calls the functions of the C ABI. Bef
 msgstr "`crates/kmipkit-ffi/tests/stack.rs`가 C ABI의 함수를 호출합니다. 호출마다 그 전에 아래쪽 스택 1 MB에 패턴을 쓰고, 그 뒤에 바뀐 가장 낮은 바이트로 호출이 얼마나 깊이 갔는지 알아냅니다. 이 라이브러리, OpenSSL, 시스템 중 무엇이 실행되었든 마찬가지입니다. 처음 4 KB는 보지 않습니다. 서버는 테스트의 것이며, 루프백 인터페이스에서 TLS 1.3을 쓰고 양쪽에 인증서가 하나씩 있습니다."
 
 #: docs/evaluating/stack.md
-msgid "The tables are of 2026-12-11, and the reading of JSON on Linux of 2026-12-28: 1.5.0 had another reader of it, which takes less since 1.6.0. On Windows it is of the old one still. On x86-64: Linux with OpenSSL 3 of the system, and the `windows-latest` machine of GitHub with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows."
+#, fuzzy
+#| msgid "The tables are of 2026-12-11, and the reading of JSON on Linux of 2026-12-28: 1.5.0 had another reader of it, which takes less since 1.6.0. On Windows it is of the old one still. On x86-64: Linux with OpenSSL 3 of the system, and the `windows-latest` machine of GitHub with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows."
+msgid "The figures are those that CI printed on 2026-12-28 for the commit `8035451f6`, on x86-64: the `ubuntu-latest` machine of GitHub with OpenSSL 3 of the system, and the `windows-latest` one with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows, on 2026-12-11."
 msgstr "표는 2026-12-11의 것이고, Linux에서 JSON을 읽는 것은 2026-12-28의 것입니다. 1.5.0에는 다른 JSON 리더가 있었고, 1.6.0부터의 것은 더 적게 사용합니다. Windows의 숫자는 아직 이전 리더의 것입니다. x86-64에서 측정했습니다: 시스템의 OpenSSL 3을 쓰는 Linux와, 거기에 설치된 OpenSSL을 쓰는 GitHub의 `windows-latest` 컴퓨터. 다른 OpenSSL, 다른 버전의 Windows, 자체 모듈을 불러오는 이름 서비스에서는 더 많이 사용할 수 있습니다. debug 빌드는 몇 배를 더 사용합니다. Windows에서 64단계 JSON 응답에 430 KB입니다."
 
 #: docs/evaluating/stack.md
@@ -5526,7 +5594,9 @@ msgid "How many crates does the Rust library bring?"
 msgstr "Rust 라이브러리가 들여오는 크레이트는 몇 개인가?"
 
 #: docs/evaluating/supply-chain.md
-msgid "20 on Linux: 8 chosen, 12 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 4 more."
+#, fuzzy
+#| msgid "20 on Linux: 8 chosen, 12 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 4 more."
+msgid "21 on Linux: 9 chosen, 12 that those bring. 16 end in your program; 5 only run in the compiler. The same on macOS; on Windows, 20: without `nix`. With the asynchronous client, 6 more; with profile files, 4 more."
 msgstr "Linux에서 20개: 고른 것이 8개, 이들이 들여오는 것이 12개입니다. 15개는 프로그램에 들어가고, 5개는 컴파일러에서만 실행합니다. 비동기 클라이언트가 있으면 6개, 프로필 파일이 있으면 4개가 더해집니다."
 
 #: docs/evaluating/supply-chain.md
@@ -5534,7 +5604,9 @@ msgid "And the native library every other language loads?"
 msgstr "나머지 모든 언어가 불러오는 네이티브 라이브러리는?"
 
 #: docs/evaluating/supply-chain.md
-msgid "Those 26, the 4 of [profile files](1) and, on Linux and macOS, `nix`, which the probe uses: 31, and nothing else."
+#, fuzzy
+#| msgid "Those 26, the 4 of [profile files](1) and, on Linux and macOS, `nix`, which the probe uses: 31, and nothing else."
+msgid "Those 27 and the 4 of [profile files](1): 31 on Linux and macOS, and nothing else."
 msgstr "그 26개, [프로필 파일](1)의 4개, 그리고 Linux와 macOS에서 프로브가 사용하는 `nix`: 모두 31개이며 다른 것은 없습니다."
 
 #: docs/evaluating/supply-chain.md
@@ -5590,7 +5662,9 @@ msgid "The dependency tree"
 msgstr "의존성 트리"
 
 #: docs/evaluating/supply-chain.md
-msgid "The eight that were chosen"
+#, fuzzy
+#| msgid "The eight that were chosen"
+msgid "The nine that were chosen"
 msgstr "고른 여덟 개"
 
 #: docs/evaluating/supply-chain.md
@@ -5612,6 +5686,22 @@ msgstr "라이브러리 자체의 로그([진단](1)): 라이브러리가 쓰는
 #: docs/evaluating/supply-chain.md
 msgid "The facade of the Rust project, which most Rust logging libraries read (`env_logger`, `tracing` with `tracing-log`...). A line that is off costs a comparison and nothing is formatted. MIT OR Apache-2.0, no `unsafe` beyond its global logger, and no dependency of its own."
 msgstr "Rust 프로젝트의 퍼사드이며, 대부분의 Rust 로깅 라이브러리가 읽습니다(`env_logger`, `tracing-log`를 쓰는 `tracing`...). 꺼져 있는 줄에는 비교 한 번만 들고 아무것도 서식화하지 않습니다. MIT OR Apache-2.0이며, 전역 로거 외에는 `unsafe`가 없고, 자체 의존성도 없습니다."
+
+#: docs/evaluating/supply-chain.md
+msgid "[`nix`](1), on Linux and macOS (from 1.6.0 on)"
+msgstr ""
+
+#: docs/evaluating/supply-chain.md
+msgid "Opening and renaming a file in a folder that is open, without waiting for a pipe or following a link, and knowing whose process it is: sealed files and the journal of a transfer ([files](1)). Only its parts `fs` and `user`."
+msgstr ""
+
+#: docs/evaluating/supply-chain.md
+msgid "The standard library has no function for it, and with `nix` the library needs no `unsafe` of its own. The programs of the project had it already."
+msgstr ""
+
+#: docs/evaluating/supply-chain.md
+msgid "Nothing that `openssl` does not bring: `bitflags`, `cfg-if` and `libc`."
+msgstr ""
 
 #: docs/evaluating/supply-chain.md
 msgid "TLS; reading certificates, keys and PKCS#12 archives; comparing secrets in constant time; and what is computed in the program: envelope encryption, blind indexes, hashes, the verification of signatures ([the whole list](1))."
@@ -5682,15 +5772,21 @@ msgid "What ends in your program, and what only runs when compiling"
 msgstr "프로그램에 들어가는 것과 컴파일할 때만 실행하는 것"
 
 #: docs/evaluating/supply-chain.md
-msgid "Of the 20, five exist only while the compiler runs (`openssl-macros` and the four crates it is written with). They generate code and are not part of the binary. Leaving them out:"
+#, fuzzy
+#| msgid "Of the 20, five exist only while the compiler runs (`openssl-macros` and the four crates it is written with). They generate code and are not part of the binary. Leaving them out:"
+msgid "Of the 21, five exist only while the compiler runs (`openssl-macros` and the four crates it is written with). They generate code and are not part of the binary. Leaving them out:"
 msgstr "20개 중 다섯 개는 컴파일러가 실행되는 동안에만 있습니다(`openssl-macros`와, 이를 작성하는 데 쓴 크레이트 네 개). 이들은 코드를 생성하며 바이너리에 들어가지 않습니다. 이들을 빼면:"
 
 #: docs/evaluating/supply-chain.md
-msgid "lists the 15 that are linked: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
+#, fuzzy
+#| msgid "lists the 15 that are linked: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
+msgid "lists the 16 that are linked: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `nix`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
 msgstr "링크되는 15개가 나옵니다: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
 
 #: docs/evaluating/supply-chain.md
-msgid "Building also runs the build script of `openssl-sys`, which finds the system's OpenSSL. It uses five more crates that are never linked: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` and `vcpkg` (`cargo tree -p kmipkit -e normal,build --locked` shows them)."
+#, fuzzy
+#| msgid "Building also runs the build script of `openssl-sys`, which finds the system's OpenSSL. It uses five more crates that are never linked: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` and `vcpkg` (`cargo tree -p kmipkit -e normal,build --locked` shows them)."
+msgid "Building also runs the build script of `openssl-sys`, which finds the system's OpenSSL. It uses five more crates that are never linked: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` and `vcpkg`. That of `nix`, which asks what the system is, uses one more, `cfg_aliases` (`cargo tree -p kmipkit -e normal,build --locked` shows them)."
 msgstr "빌드할 때는 시스템의 OpenSSL을 찾는 `openssl-sys`의 빌드 스크립트도 실행합니다. 이 스크립트는 절대 링크되지 않는 크레이트 다섯 개를 더 사용합니다: `cc`, `find-msvc-tools`, `pkg-config`, `shlex`, `vcpkg`(`cargo tree -p kmipkit -e normal,build --locked`에 나옵니다)."
 
 #: docs/evaluating/supply-chain.md
@@ -5698,7 +5794,9 @@ msgid "With the asynchronous client"
 msgstr "비동기 클라이언트가 있을 때"
 
 #: docs/evaluating/supply-chain.md
-msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 26 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys`."
+#, fuzzy
+#| msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 26 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys`."
+msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 27 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys` and `windows-link`."
 msgstr "`tokio` feature는 기본적으로 꺼져 있습니다. 켜면 `tokio`(`net`, `time`, `io-util`, `sync` 부분만)와 `tokio-openssl`이 추가되고, 이들이 `bytes`, `mio`, `pin-project-lite`, `socket2`를 들여옵니다. Linux에서 크레이트 26개입니다. Windows에서는 `tokio`가 Microsoft의 `windows-sys`도 들여옵니다."
 
 #: docs/evaluating/supply-chain.md
@@ -5750,11 +5848,15 @@ msgid "The native library of the other languages"
 msgstr "나머지 언어의 네이티브 라이브러리"
 
 #: docs/evaluating/supply-chain.md
-msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 30 crates, the 26 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 31. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
+#, fuzzy
+#| msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 30 crates, the 26 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 31. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
+msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 31 crates on Linux and macOS, the 27 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and brings none. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
 msgstr "`kmipkit-ffi`(라이브러리 `kmipkit_c`)는 비동기 클라이언트와 프로필 파일이 있는 `kmipkit`에 의존하고, 이미 들어 있는 `tokio`와 `zeroize`, 그리고 마찬가지로 들어 있는 `log`에 의존합니다. 비동기 클라이언트의 26개와 프로필 파일의 4개로 크레이트 30개입니다. 이 저장소의 [프로필 프로브](1)인 `kmipkit-probe`에도 의존하며, 이것은 Linux와 macOS에서 크레이트를 하나 더 들여옵니다. 실행의 생성 기록을 읽기 전에 누구의 프로세스인지 알기 위한, `user` 부분만 쓰는 `nix`입니다. `nix`에 필요한 것은 이미 있습니다. 그래서 31개입니다. 시그널 처리는 프로브의 프로그램에만 있습니다. 다음은 Linux의 트리이며 macOS도 같습니다(`--target`으로 어떤 시스템에서든 볼 수 있습니다):"
 
 #: docs/evaluating/supply-chain.md
-msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 4 of profile files."
+#, fuzzy
+#| msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 4 of profile files."
+msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 21 of the first tree and the 4 of profile files."
 msgstr "`async` feature 없이 빌드하면(`cargo build -p kmipkit-ffi --no-default-features`) 첫 번째 트리의 20개와 프로필 파일의 4개입니다."
 
 #: docs/evaluating/supply-chain.md
@@ -5766,7 +5868,9 @@ msgid "What is in `Cargo.lock` and not in the library"
 msgstr "`Cargo.lock`에는 있지만 라이브러리에는 없는 것"
 
 #: docs/evaluating/supply-chain.md
-msgid "`Cargo.lock` lists 150 packages: the 12 of this workspace and 138 from crates.io. More than the trees above, because it also holds:"
+#, fuzzy
+#| msgid "`Cargo.lock` lists 150 packages: the 12 of this workspace and 138 from crates.io. More than the trees above, because it also holds:"
+msgid "`Cargo.lock` lists 151 packages: the 12 of this workspace and 139 from crates.io. More than the trees above, because it also holds:"
 msgstr "`Cargo.lock`에는 패키지 150개가 있습니다: 이 워크스페이스의 12개와 crates.io의 138개. 다음도 들어 있으므로 위의 트리보다 많습니다:"
 
 #: docs/evaluating/supply-chain.md
@@ -5774,11 +5878,15 @@ msgid "**the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they
 msgstr "**저장소의 도구**인 `crates/xtask`: OASIS 문서를 읽고 코드를 생성하기 위한 `zip`, `sha2`와 이들이 들여오는 것, 그리고 [번역하는](1) 문서의 페이지를 읽기 위한 `pulldown-cmark`와 `unicase`. 그 출력은 커밋되어 있으므로 라이브러리를 빌드할 때는 절대 실행하지 않으며, 라이브러리에는 자체 빌드 스크립트가 없습니다."
 
 #: docs/evaluating/supply-chain.md
-msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`): `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
+#, fuzzy
+#| msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`): `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
+msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`), and `kmipkit probe` of the command line: `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
 msgstr "**프로그램 `kmipkit-probe`만 사용하는 것**(`crates/kmipkit-probe`, `command` feature): `signal-hook`과 이것이 들여오는 것(`signal-hook-registry`, `errno`). Ctrl-C를 눌러도 정리 과정을 거쳐 실행을 끝내기 위한 것입니다."
 
 #: docs/evaluating/supply-chain.md
-msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses `nix`, already there for the probe, with its feature `term` (to ask for a password without echo);"
+#, fuzzy
+#| msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses `nix`, already there for the probe, with its feature `term` (to ask for a password without echo);"
+msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses the crates of the probe and of crypto-agility, `signal-hook` as above, and `log` and `nix`, which the library already lists, the second with its feature `term` (to ask for a password without echo);"
 msgstr "**명령줄 `kmipkit`에는 새로운 것이 없습니다**(`crates/kmipkit-cli`). 프로브 때문에 이미 있는 `nix`를 `term` feature로 사용합니다(화면에 나오지 않게 비밀번호를 묻기 위해)."
 
 #: docs/evaluating/supply-chain.md
@@ -5790,7 +5898,9 @@ msgid "**nothing new for the player of the OASIS test cases** (`crates/kmipkit-o
 msgstr "**OASIS 테스트 케이스 재생기에는 새로운 것이 없습니다**(`crates/kmipkit-oasis-player`). 케이스의 메시지를 찾기 위해, 라이브러리의 목록에 이미 있는 `roxmltree`를 사용합니다."
 
 #: docs/evaluating/supply-chain.md
-msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log` and `saphyr-parser`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
+#, fuzzy
+#| msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log` and `saphyr-parser`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
+msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log`, `saphyr-parser` and, but on Windows, `libc`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
 msgstr "**암호 민첩성의 크레이트**인 `crates/kmipkit-agility`와 그 C 라이브러리인 `crates/kmipkit-agility-ffi`: 자체적으로 추가하는 것은 없습니다. 라이브러리의 목록에 이미 있는 `log`와 `saphyr-parser`가 필요하며(`saphyr-parser`는 라이브러리의 `profile-files` feature 뒤에 있음), 이들을 사용하지 않는 프로그램에는 어느 것도 들어오지 않습니다."
 
 #: docs/evaluating/supply-chain.md

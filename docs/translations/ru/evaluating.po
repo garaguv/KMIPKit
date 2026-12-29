@@ -74,7 +74,9 @@ msgid "**What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every operation,
 msgstr "**Что это.** Клиент KMIP для KMIP 2.0, 2.1 и 3.0: все операции, TTLV, JSON и XML, поверх TLS и HTTPS, из Rust, C, Java, C#, C++, Python, Go и Node.js. Не сервер, не KMIP 1.x, не криптографическая библиотека ([границы](1))."
 
 #: docs/evaluating/README.md
-msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0 ([stability](2))."
+#, fuzzy
+#| msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0 ([stability](2))."
+msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](2) ([stability](3))."
 msgstr "**Зрелость.** Полная относительно спецификации и её 609 тестов OASIS; во всём остальном — молодая. Версия 1.5.1 (первым стабильным релизом был 1.0.0); история с 2026-12-07, проверена с тремя настоящими серверами ([interop](1)). Интерфейс устоялся: начиная с 1.0.0 программы ломает только релиз MAJOR, кроме 1.5.0 ([стабильность](2))."
 
 #: docs/evaluating/README.md
@@ -270,7 +272,9 @@ msgid "A compatibility promise"
 msgstr "Обещание совместимости"
 
 #: docs/evaluating/README.md
-msgid "SemVer by compatibility: only a MAJOR release breaks a program, but for 1.5.0; the C library's ABI number says whether binaries fit. [Stability](1)"
+#, fuzzy
+#| msgid "SemVer by compatibility: only a MAJOR release breaks a program, but for 1.5.0; the C library's ABI number says whether binaries fit. [Stability](1)"
+msgid "SemVer by compatibility: only a MAJOR release breaks a program, though [a MINOR may be stricter](1); the C library's ABI number says whether binaries fit. [Stability](2)"
 msgstr "SemVer по совместимости: программы ломает только релиз MAJOR, кроме 1.5.0; подходят ли друг к другу двоичные файлы, говорит номер ABI библиотеки C. [Стабильность](1)"
 
 #: docs/evaluating/README.md
@@ -874,7 +878,9 @@ msgid "`unicode-ident` (used only by the compiler; the Unicode licence covers th
 msgstr "`unicode-ident` (используется только компилятором; лицензия Unicode относится к таблицам символов, которые в нём есть)"
 
 #: docs/evaluating/licensing.md
-msgid "Every one can be taken under MIT or Apache-2.0. Without the asynchronous client, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` and `tokio-openssl` are not there; without profile files (the Rust library by default), `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl` and the second `syn`. `nix` is the probe's, on Linux and macOS."
+#, fuzzy
+#| msgid "Every one can be taken under MIT or Apache-2.0. Without the asynchronous client, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` and `tokio-openssl` are not there; without profile files (the Rust library by default), `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl` and the second `syn`. `nix` is the probe's, on Linux and macOS."
+msgid "Every one can be taken under MIT or Apache-2.0. Without the asynchronous client, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` and `tokio-openssl` are not there; without profile files (the Rust library by default), `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl` and the second `syn`. `nix` is there on Linux and macOS only."
 msgstr "Каждый можно взять под MIT или Apache-2.0. Без асинхронного клиента нет `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` и `tokio-openssl`; без файлов профилей (так в библиотеке Rust по умолчанию) — `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl` и второго `syn`. `nix` относится к зонду, в Linux и macOS."
 
 #: docs/evaluating/licensing.md
@@ -1122,7 +1128,9 @@ msgid "What compatibility is promised?"
 msgstr "Какая совместимость обещана?"
 
 #: docs/evaluating/governance.md
-msgid "Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0. The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](1)."
+#, fuzzy
+#| msgid "Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0. The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](1)."
+msgid "Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](1). The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](2)."
 msgstr "Semantic Versioning: начиная с 1.0.0 программы ломает только релиз MAJOR, кроме 1.5.0. У библиотеки C есть номер ABI, который говорит, подходят ли друг к другу двоичные файлы. Кое-что уже закреплено навсегда: см. раздел [Стабильность](1)."
 
 #: docs/evaluating/governance.md
@@ -1302,7 +1310,9 @@ msgid "If you evaluate or use a release, record its version; if you use a commit
 msgstr "Если вы оцениваете или используете релиз, запишите его версию; если commit между релизами — запишите commit, который вы собрали ([как](1))."
 
 #: docs/evaluating/governance.md
-msgid "From 1.0.0 on, only a MAJOR release breaks a program, in any language, but for 1.5.0, the one exception ([releases](1)); what is deprecated is said one MINOR before it is removed. Between two releases, the interface of `main` may change from one commit to the next. What never changes, or is checked by a machine:"
+#, fuzzy
+#| msgid "From 1.0.0 on, only a MAJOR release breaks a program, in any language, but for 1.5.0, the one exception ([releases](1)); what is deprecated is said one MINOR before it is removed. Between two releases, the interface of `main` may change from one commit to the next. What never changes, or is checked by a machine:"
+msgid "From 1.0.0 on, only a MAJOR release breaks a program, in any language ([releases](1)), with one exception: a MINOR may make the library stricter where that makes a program safer, as with a limit on what it takes ([where, and what a MINOR never does](2)). The changelog marks such a change *Breaking*, and the page of the version says what to do. 1.5.0 is the one version that went further ([why](3), [what to change](4)). What is deprecated is said one MINOR before it is removed. Between two releases, the interface of `main` may change from one commit to the next. What never changes, or is checked by a machine:"
 msgstr "Начиная с 1.0.0 программы, на любом языке, ломает только релиз MAJOR, кроме 1.5.0, единственного исключения ([релизы](1)); об устаревшем сообщается за один MINOR до удаления. Между двумя релизами интерфейс `main` может меняться от commit к commit. Что не меняется никогда или проверяется машиной:"
 
 #: docs/evaluating/governance.md
@@ -1426,7 +1436,9 @@ msgid "**Files.** It reads and writes only files the program names: it reads the
 msgstr "**Файлы.** Она читает и записывает только те файлы, которые называет программа: читает файлы сертификатов, ключей и PKCS#12 и [профили](1), которые ей велено загрузить (если другие центры сертификации не указаны, OpenSSL читает системные); читает и записывает файлы, которые запечатывает, открывает или переобёртывает [конвертное шифрование](2) (каждый результат сначала пишется во временный файл рядом), и журнал [переноса ключей между серверами](3). Она также пишет логи в файл, который называет `KMIPKIT_LOG_FILE`, если они включены, а когда программа запускает [зонд](4) — его ведомость туда, куда скажет программа (его команда записывает ещё профиль и отчёт, в `--out`)."
 
 #: docs/evaluating/governance.md
-msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
+#, fuzzy
+#| msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
+msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. A program with more rights than who started it (setuid) reads none of these, from 1.6.0 on. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
 msgstr "**Окружение.** Библиотека Rust сама не читает ни одной переменной окружения. Библиотека C, а через неё и каждый язык, читает `KMIPKIT_LOG` и `KMIPKIT_LOG_FILE`, которые включают её логи; команда зонда берёт свои параметры из `KMIPKIT_PROBE_*`. Биндинги читают то, что описано в их документации, чтобы найти нативную библиотеку (например, `KMIPKIT_LIBRARY` в Python)."
 
 #: docs/evaluating/governance.md
@@ -1734,6 +1746,34 @@ msgid "A new connection costs a TCP connection and a TLS handshake, two more rou
 msgstr "Новое соединение стоит одного соединения TCP и рукопожатия TLS, то есть ещё двух обменов с сервером и криптографии сервера и клиента. Контекст OpenSSL (центры сертификации, клиентские сертификат и ключ) создаётся один раз, при первом соединении клиента, и сохраняется: до 2026-12-12 он создавался заново для каждого соединения, каждый раз с чтением центров сертификации системы, что стоило ещё около 3 ms. **Держите соединение открытым** (так по умолчанию) или используйте пул; открывайте по одному на запрос, только когда сеть или сервер не держат простаивающие соединения."
 
 #: docs/performance.md
+msgid "From 1.6.0 on, a connection after the first [reuses the TLS session](1) of an earlier one if the server gives them, and the figures above are of a whole handshake each time. On a laptop, a *Get* from the instant server over a new connection each time (2026-12-29, OpenSSL 3.5.5, client and server in one process, on a machine that was doing other work):"
+msgstr ""
+
+#: docs/performance.md
+msgid "p50"
+msgstr "p50"
+
+#: docs/performance.md
+msgid "A whole TLS handshake each time"
+msgstr ""
+
+#: docs/performance.md
+msgid "2.77 ms"
+msgstr ""
+
+#: docs/performance.md
+msgid "Reusing the session (the default)"
+msgstr ""
+
+#: docs/performance.md
+msgid "1.65 ms"
+msgstr ""
+
+#: docs/performance.md
+msgid "`kmipkit-bench local --only \"per request\"` measures both."
+msgstr ""
+
+#: docs/performance.md
 msgid "Instant server, time of the message"
 msgstr "Мгновенный сервер, время сообщения"
 
@@ -1796,10 +1836,6 @@ msgstr "Одновременно"
 #: docs/performance.md
 msgid "Instant server, per second"
 msgstr "Мгновенный сервер, в секунду"
-
-#: docs/performance.md
-msgid "p50"
-msgstr "p50"
 
 #: docs/performance.md
 msgid "p99"
@@ -4726,7 +4762,9 @@ msgid "Every connection is TLS (OpenSSL), 1.2 or later; KMIP allows nothing olde
 msgstr "Каждое соединение — это TLS (OpenSSL), 1.2 или новее; ничего старее KMIP не разрешает, и ничего старее не предлагается. Цепочка сертификатов сервера и имя хоста проверяются по указанным центрам сертификации или по системным. Режима открытого текста у собственных транспортов библиотеки нет."
 
 #: docs/evaluating/security.md
-msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
+#, fuzzy
+#| msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
+msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. From 1.6.0 on, a connection may reuse the TLS session of an earlier one with the same settings, for five minutes at most and never with revocation lists; the certificate is not checked again in it ([what is kept](1)). It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
 msgstr "Она не закрепляет сертификаты (pinning). Она не смотрит, был ли сертификат сервера отозван, если ей не передали списки отозванных (`TlsConfig::crl_file`, начиная с 1.5.0), и никогда их не скачивает. Если не указано другое (`TlsConfig::cipher_list`, `cipher_suites`), она использует наборы шифров OpenSSL по умолчанию. `insecure_skip_verification()` существует для тестов и выключает проверку для того, кто её вызывает."
 
 #: docs/evaluating/security.md
@@ -4734,7 +4772,9 @@ msgid "**A server that is hostile, compromised or just wrong**, sending anything
 msgstr "**Сервер, который враждебен, скомпрометирован или просто ошибается**, отправляя что угодно"
 
 #: docs/evaluating/security.md
-msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB or nested deeper than 64 levels is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth and the number of attributes of an XML are looked at before it is parsed, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
+#, fuzzy
+#| msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB or nested deeper than 64 levels is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth and the number of attributes of an XML are looked at before it is parsed, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
+msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB, nested deeper than 64 levels or of more than 262,144 items, which bounds the memory it takes once it is read, is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth, the items, the attributes and the namespaces of an XML are looked at before it is parsed, the text of a trace is cut at 1 MiB, the answer to a request of the server is no larger than a message may be, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
 msgstr "Ничто из прочитанного от другой стороны не заставляет библиотеку паниковать или читать за пределами буфера: всё заканчивается ошибкой. Декодеры строгие (длины, размеры дополнения, UTF-8, вложенность, никаких лишних байтов в конце) и ограниченные: ответ больше 16 MiB или с вложенностью глубже 64 уровней отклоняется (и ни одна настройка не допускает вложенности глубже 128, чтобы ни один не мог переполнить стек: [сколько использует каждый вызов](1)), глубина и число атрибутов XML проверяются до его разбора, строка HTTP длиннее 8 KiB или больше 100 заголовков отклоняется, у каждого чтения есть тайм-аут (по умолчанию 30 секунд), как и у каждого обмена целиком (по умолчанию 120 секунд, `exchange_timeout`), чтобы сервер, который отвечает по одному байту, не мог удерживать вызов вечно. Исключения ищет [фаззинг](2)."
 
 #: docs/evaluating/security.md
@@ -4778,8 +4818,14 @@ msgid "**An incoming connection from anyone**, when the program listens for serv
 msgstr "**Входящее соединение от кого угодно**, когда программа слушает запросы от сервера к клиенту"
 
 #: docs/evaluating/security.md
-msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`."
+#, fuzzy
+#| msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`."
+msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`. It can be told the names of its servers (`ListenerConfig::server_name`) and the revocation lists to look in (`crl_file`), from 1.6.0 on. Who has not shown a certificate has 30 seconds at most for it, holds no other, and is one of 64 at once, 16 from one address."
 msgstr "Слушатель выключен, пока его не запустит программа. Ему обязательно нужны сертификат и центр сертификации серверов, которые он принимает; принимать любую сторону — это `insecure_accept_anyone()`."
+
+#: docs/evaluating/security.md
+msgid "Without names, every certificate of that authority is accepted: also the one of another client, if the authority signs them too. Whoever has a certificate that is accepted holds its connection for as long as the times of the listener let it: how many connections are served at once is the program's to limit."
+msgstr ""
 
 #: docs/evaluating/security.md
 msgid "Outside what the library defends: the security of the KMIP server; a host that is already compromised; the application's own handling of what it receives; timing and other side channels of the server's operations; vulnerabilities in OpenSSL, which is the system's to patch (except in the files of a release that carry OpenSSL built in, which a new release of KMIPKit patches: [which they are](1))."
@@ -4830,12 +4876,10 @@ msgid "`serde_json`, into `codec::json`"
 msgstr "`serde_json`, а из него в `codec::json`"
 
 #: docs/evaluating/security.md
-msgid "The depth is checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
+#, fuzzy
+#| msgid "The depth is checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
+msgid "The depth and the number of items are checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
 msgstr "Глубина проверяется до разбора текста, и дерево JSON не создаётся: каждый элемент читается сразу на своё место в сообщении. Всё, чего не разрешают KMIP Profiles (неизвестные поля, дробные числа), — это ошибка."
-
-#: docs/evaluating/security.md
-msgid "XML"
-msgstr "XML"
 
 #: docs/evaluating/security.md
 msgid "`roxmltree`, then `codec::xml`"
@@ -4982,11 +5026,15 @@ msgid "**A KMS key that must be rotated or revoked**"
 msgstr "**Ключ KMS, который нужно ротировать или отозвать**"
 
 #: docs/evaluating/security.md
-msgid "`rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops every new open of data still under it."
+#, fuzzy
+#| msgid "`rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops every new open of data still under it."
+msgid "`rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops new data being sealed with it."
 msgstr "`rewrap` переводит данные на новый ключ KMS, не расшифровывая их; отзыв старого ключа в KMS прекращает каждое новое открытие данных, которые ещё под ним."
 
 #: docs/evaluating/security.md
-msgid "With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's."
+#, fuzzy
+#| msgid "With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's."
+msgid "Revoking it does not by itself stop opens: KMIP lets a *Deactivated* key decrypt. They stop when the KMS refuses *Decrypt* with it, when it is destroyed, or when no envelope accepts it any more. With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's."
 msgstr "С `reuse_data_key` или `cache_data_keys` сохранённый ключ данных по-прежнему запечатывает или открывает, пока не пройдёт его время или пока не вызван `clear_data_keys` (начиная с 1.3.0); уже открытые данные принадлежат программе."
 
 #: docs/evaluating/security.md
@@ -5006,7 +5054,9 @@ msgid "**Someone who reads a column with a [blind index](1)** (from 1.3.0 on)"
 msgstr "**Тот, кто читает столбец со [слепым индексом](1)** (начиная с 1.3.0)"
 
 #: docs/evaluating/security.md
-msgid "The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope: without that key no guess can be computed."
+#, fuzzy
+#| msgid "The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope: without that key no guess can be computed."
+msgid "The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope, from 1.6.0 on for that column alone: without that key no guess can be computed."
 msgstr "Отпечаток — это HMAC-SHA-256 с собственным ключом, который запечатан конвертом: без этого ключа нельзя вычислить отпечаток ни для одной догадки."
 
 #: docs/evaluating/security.md
@@ -5034,7 +5084,9 @@ msgid "`unsafe` and the boundary with other languages"
 msgstr "`unsafe` и граница с другими языками"
 
 #: docs/evaluating/security.md
-msgid "**The Rust library has one file with `unsafe` code**, from 1.5.0 on: [`crates/kmipkit/src/module.rs`](1). It calls what OpenSSL has and the crate `openssl` does not offer, for four things:"
+#, fuzzy
+#| msgid "**The Rust library has one file with `unsafe` code**, from 1.5.0 on: [`crates/kmipkit/src/module.rs`](1). It calls what OpenSSL has and the crate `openssl` does not offer, for four things:"
+msgid "**The Rust library has one file with `unsafe` code**, from 1.5.0 on: [`crates/kmipkit/src/module.rs`](1). It calls what OpenSSL has and the crate `openssl` does not offer, for the first four of these things, and the system for the last:"
 msgstr "**В библиотеке Rust один файл с кодом `unsafe`**, начиная с 1.5.0: [`crates/kmipkit/src/module.rs`](1). Он вызывает то, что есть в OpenSSL и чего не предлагает крейт `openssl`, для четырёх вещей:"
 
 #: docs/evaluating/security.md
@@ -5050,8 +5102,14 @@ msgid "**the key derivation KBKDF**. This and the nonce are what [suite 2](1) of
 msgstr "**выработка ключа KBKDF**. Она и этот nonce нужны [набору 2](1) конверта ([решение 0071](2));"
 
 #: docs/evaluating/security.md
-msgid "**a revocation list that is not in a file**: adding it to the store of the certificates that a connection trusts ([decision 0085](1)). The list is read by the crate `openssl`."
+#, fuzzy
+#| msgid "**a revocation list that is not in a file**: adding it to the store of the certificates that a connection trusts ([decision 0085](1)). The list is read by the crate `openssl`."
+msgid "**a revocation list that is not in a file**: adding it to the store of the certificates that a connection trusts ([decision 0085](1)). The list is read by the crate `openssl`;"
 msgstr "**список отозванных сертификатов не из файла**: его добавление в хранилище сертификатов, которым доверяет соединение ([решение 0085](1)). Сам список читает крейт `openssl`."
+
+#: docs/evaluating/security.md
+msgid "**whether the program has more rights than who started it** (from 1.6.0 on), to read [nothing of its environment](1) then: `getauxval` on Linux, `issetugid` on the other Unix."
+msgstr ""
 
 #: docs/evaluating/security.md
 msgid "Its functions take nothing, slices or values of the crate `openssl`, and give values of Rust: no pointer leaves the file, and each block says why it is sound (a lint fails without it). The test program of the C ABI calls them under the sanitizers."
@@ -5282,7 +5340,9 @@ msgid "FIPS 140 validation. The cryptography is OpenSSL's, and so is the module 
 msgstr "Валидации FIPS 140. Криптография — от OpenSSL, как и модуль, который может её пройти. С провайдером FIPS из OpenSSL тестируются крейты Rust, C и PKCS#11, в Linux; запечатывание конвертом с набором 1, который используется по умолчанию, не является одобренной функцией ([FIPS 140](1)). В OpenSSL, [встроенной в файлы релиза](2), провайдера FIPS нет."
 
 #: docs/evaluating/security.md
-msgid "Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by itself: it only reads the ones it is given, and by default none ([why](1)). The listener has no setting for it: the certificate of whoever connects is not looked for in any list."
+#, fuzzy
+#| msgid "Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by itself: it only reads the ones it is given, and by default none ([why](1)). The listener has no setting for it: the certificate of whoever connects is not looked for in any list."
+msgid "Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by itself: it only reads the ones it is given, and by default none ([why](1)). The same holds for the certificate of whoever connects to the listener (`ListenerConfig::crl_file`, from 1.6.0 on)."
 msgstr "Проверки отзыва сертификата сервера через OCSP, в виде stapling или без него, и списков, которые библиотека скачивала бы сама: она читает только те, что ей передали, а по умолчанию — никаких ([почему](1)). У слушателя такой настройки нет: сертификат того, кто подключается, не ищется ни в каком списке."
 
 #: docs/evaluating/security.md
@@ -5302,7 +5362,9 @@ msgid "How much stack each call of the library uses, measured: what a thread mus
 msgstr "Сколько стека использует каждый вызов библиотеки, по измерениям: сколько должно оставаться у потока, который делает вызов, с любого языка. Вызовы выполняются в том потоке, который их делает, кроме вызовов [зонда](1) и того, что асинхронный пул делает в собственном."
 
 #: docs/evaluating/stack.md
-msgid "In short, for the release build: an ordinary call uses less than 40 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 106 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 201 KB), with room for what differs between systems."
+#, fuzzy
+#| msgid "In short, for the release build: an ordinary call uses less than 40 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 106 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 201 KB), with room for what differs between systems."
+msgid "In short, for the release build: an ordinary call uses less than 45 KB, the making of an asynchronous pool less than 65 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 113 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 207 KB), with room for what differs between systems."
 msgstr "Коротко, для сборки release: обычный вызов использует меньше 40 KB, а ответ с наибольшей глубиной, которую допускает `max_depth` по умолчанию (64 уровня структур), — 106 KB. Потоку, который вызывает библиотеку, следует иметь 320 KB свободными: этого хватает для самого глубокого сообщения, какое может допустить программа (128 уровней, 201 KB), с запасом на различия между системами."
 
 #: docs/evaluating/stack.md
@@ -5402,7 +5464,9 @@ msgid "Connect and Get on the thread of the pool"
 msgstr "Подключение и Get в потоке пула"
 
 #: docs/evaluating/stack.md
-msgid "On macOS (arm64, in CI) the most is 38 KB, for a name that does not exist; the answer in JSON of 64 levels below takes 95 KB there."
+#, fuzzy
+#| msgid "On macOS (arm64, in CI) the most is 38 KB, for a name that does not exist; the answer in JSON of 64 levels below takes 95 KB there."
+msgid "On macOS (arm64, in CI) the most is 54 KB, for an asynchronous pool, and 41 KB for a name that does not exist; the answer in JSON of 64 levels below takes 106 KB there."
 msgstr "В macOS (arm64, в CI) больше всего — 38 KB, для несуществующего имени; ответ в JSON с 64 уровнями, о котором сказано ниже, занимает там 95 KB."
 
 #: docs/evaluating/stack.md
@@ -5458,7 +5522,9 @@ msgid "4 or less"
 msgstr "4 или меньше"
 
 #: docs/evaluating/stack.md
-msgid "With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and 194 KB on Windows."
+#, fuzzy
+#| msgid "With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and 194 KB on Windows."
+msgid "With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and 207 KB on Windows."
 msgstr "При наибольшем `max_depth` чтение JSON со 128 уровнями использует 177 KB в Linux и 194 KB в Windows."
 
 #: docs/evaluating/stack.md
@@ -5502,7 +5568,9 @@ msgid "`crates/kmipkit-ffi/tests/stack.rs` calls the functions of the C ABI. Bef
 msgstr "`crates/kmipkit-ffi/tests/stack.rs` вызывает функции C ABI. Перед каждым вызовом он заполняет образцом 1 MB стека ниже; после вызова наименьший изменившийся байт говорит, насколько глубоко он дошёл, что бы ни выполнялось: эта библиотека, OpenSSL или система. Первые 4 KB не рассматриваются. Сервер — тестовый, на интерфейсе loopback, с TLS 1.3 и сертификатом с каждой стороны."
 
 #: docs/evaluating/stack.md
-msgid "The tables are of 2026-12-11, and the reading of JSON on Linux of 2026-12-28: 1.5.0 had another reader of it, which takes less since 1.6.0. On Windows it is of the old one still. On x86-64: Linux with OpenSSL 3 of the system, and the `windows-latest` machine of GitHub with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows."
+#, fuzzy
+#| msgid "The tables are of 2026-12-11, and the reading of JSON on Linux of 2026-12-28: 1.5.0 had another reader of it, which takes less since 1.6.0. On Windows it is of the old one still. On x86-64: Linux with OpenSSL 3 of the system, and the `windows-latest` machine of GitHub with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows."
+msgid "The figures are those that CI printed on 2026-12-28 for the commit `8035451f6`, on x86-64: the `ubuntu-latest` machine of GitHub with OpenSSL 3 of the system, and the `windows-latest` one with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows, on 2026-12-11."
 msgstr "Таблицы — от 2026-12-11, а чтение JSON в Linux — от 2026-12-28: в 1.5.0 его читал другой код, а начиная с 1.6.0 стека нужно меньше. Для Windows это всё ещё данные прежнего. На x86-64: Linux с OpenSSL 3 системы и машина `windows-latest` от GitHub с установленной там OpenSSL. Другая OpenSSL, другая версия Windows или служба имён, которая загружает собственные модули, может занимать больше. Сборка debug занимает в несколько раз больше: 430 KB на ответ в JSON с 64 уровнями, в Windows."
 
 #: docs/evaluating/stack.md
@@ -5526,7 +5594,9 @@ msgid "How many crates does the Rust library bring?"
 msgstr "Сколько крейтов приносит библиотека Rust?"
 
 #: docs/evaluating/supply-chain.md
-msgid "20 on Linux: 8 chosen, 12 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 4 more."
+#, fuzzy
+#| msgid "20 on Linux: 8 chosen, 12 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 4 more."
+msgid "21 on Linux: 9 chosen, 12 that those bring. 16 end in your program; 5 only run in the compiler. The same on macOS; on Windows, 20: without `nix`. With the asynchronous client, 6 more; with profile files, 4 more."
 msgstr "20 в Linux: 8 выбранных и 12, которые приносят они. 15 попадают в вашу программу; 5 выполняются только в компиляторе. С асинхронным клиентом — ещё 6; с файлами профилей — ещё 4."
 
 #: docs/evaluating/supply-chain.md
@@ -5534,7 +5604,9 @@ msgid "And the native library every other language loads?"
 msgstr "А нативная библиотека, которую загружают все остальные языки?"
 
 #: docs/evaluating/supply-chain.md
-msgid "Those 26, the 4 of [profile files](1) and, on Linux and macOS, `nix`, which the probe uses: 31, and nothing else."
+#, fuzzy
+#| msgid "Those 26, the 4 of [profile files](1) and, on Linux and macOS, `nix`, which the probe uses: 31, and nothing else."
+msgid "Those 27 and the 4 of [profile files](1): 31 on Linux and macOS, and nothing else."
 msgstr "Эти 26, 4 для [файлов профилей](1) и, в Linux и macOS, `nix`, который использует зонд: 31, и ничего больше."
 
 #: docs/evaluating/supply-chain.md
@@ -5590,7 +5662,9 @@ msgid "The dependency tree"
 msgstr "Дерево зависимостей"
 
 #: docs/evaluating/supply-chain.md
-msgid "The eight that were chosen"
+#, fuzzy
+#| msgid "The eight that were chosen"
+msgid "The nine that were chosen"
 msgstr "Восемь выбранных"
 
 #: docs/evaluating/supply-chain.md
@@ -5612,6 +5686,22 @@ msgstr "Собственные логи библиотеки ([диагност�
 #: docs/evaluating/supply-chain.md
 msgid "The facade of the Rust project, which most Rust logging libraries read (`env_logger`, `tracing` with `tracing-log`...). A line that is off costs a comparison and nothing is formatted. MIT OR Apache-2.0, no `unsafe` beyond its global logger, and no dependency of its own."
 msgstr "Фасад проекта Rust, который читает большинство библиотек логирования для Rust (`env_logger`, `tracing` с `tracing-log`...). Выключенная строка стоит одного сравнения, и ничего не форматируется. MIT OR Apache-2.0, без `unsafe`, кроме глобального логгера, и без собственных зависимостей."
+
+#: docs/evaluating/supply-chain.md
+msgid "[`nix`](1), on Linux and macOS (from 1.6.0 on)"
+msgstr ""
+
+#: docs/evaluating/supply-chain.md
+msgid "Opening and renaming a file in a folder that is open, without waiting for a pipe or following a link, and knowing whose process it is: sealed files and the journal of a transfer ([files](1)). Only its parts `fs` and `user`."
+msgstr ""
+
+#: docs/evaluating/supply-chain.md
+msgid "The standard library has no function for it, and with `nix` the library needs no `unsafe` of its own. The programs of the project had it already."
+msgstr ""
+
+#: docs/evaluating/supply-chain.md
+msgid "Nothing that `openssl` does not bring: `bitflags`, `cfg-if` and `libc`."
+msgstr ""
 
 #: docs/evaluating/supply-chain.md
 msgid "TLS; reading certificates, keys and PKCS#12 archives; comparing secrets in constant time; and what is computed in the program: envelope encryption, blind indexes, hashes, the verification of signatures ([the whole list](1))."
@@ -5682,15 +5772,21 @@ msgid "What ends in your program, and what only runs when compiling"
 msgstr "Что попадает в вашу программу, а что выполняется только при компиляции"
 
 #: docs/evaluating/supply-chain.md
-msgid "Of the 20, five exist only while the compiler runs (`openssl-macros` and the four crates it is written with). They generate code and are not part of the binary. Leaving them out:"
+#, fuzzy
+#| msgid "Of the 20, five exist only while the compiler runs (`openssl-macros` and the four crates it is written with). They generate code and are not part of the binary. Leaving them out:"
+msgid "Of the 21, five exist only while the compiler runs (`openssl-macros` and the four crates it is written with). They generate code and are not part of the binary. Leaving them out:"
 msgstr "Из 20 пять существуют, только пока работает компилятор (`openssl-macros` и четыре крейта, на которых он написан). Они генерируют код и в двоичный файл не входят. Если их не считать,"
 
 #: docs/evaluating/supply-chain.md
-msgid "lists the 15 that are linked: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
+#, fuzzy
+#| msgid "lists the 15 that are linked: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
+msgid "lists the 16 that are linked: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `nix`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
 msgstr "перечисляет 15 линкуемых: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
 
 #: docs/evaluating/supply-chain.md
-msgid "Building also runs the build script of `openssl-sys`, which finds the system's OpenSSL. It uses five more crates that are never linked: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` and `vcpkg` (`cargo tree -p kmipkit -e normal,build --locked` shows them)."
+#, fuzzy
+#| msgid "Building also runs the build script of `openssl-sys`, which finds the system's OpenSSL. It uses five more crates that are never linked: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` and `vcpkg` (`cargo tree -p kmipkit -e normal,build --locked` shows them)."
+msgid "Building also runs the build script of `openssl-sys`, which finds the system's OpenSSL. It uses five more crates that are never linked: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` and `vcpkg`. That of `nix`, which asks what the system is, uses one more, `cfg_aliases` (`cargo tree -p kmipkit -e normal,build --locked` shows them)."
 msgstr "При сборке выполняется ещё и скрипт сборки `openssl-sys`, который находит OpenSSL системы. Он использует ещё пять крейтов, которые никогда не линкуются: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` и `vcpkg` (их показывает `cargo tree -p kmipkit -e normal,build --locked`)."
 
 #: docs/evaluating/supply-chain.md
@@ -5698,7 +5794,9 @@ msgid "With the asynchronous client"
 msgstr "С асинхронным клиентом"
 
 #: docs/evaluating/supply-chain.md
-msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 26 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys`."
+#, fuzzy
+#| msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 26 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys`."
+msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 27 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys` and `windows-link`."
 msgstr "Feature `tokio` по умолчанию выключена. Если её включить, она добавляет `tokio` (только с частями `net`, `time`, `io-util` и `sync`) и `tokio-openssl`, которые приносят `bytes`, `mio`, `pin-project-lite` и `socket2`: 26 крейтов в Linux. В Windows `tokio` приносит ещё и `windows-sys` от Microsoft."
 
 #: docs/evaluating/supply-chain.md
@@ -5750,11 +5848,15 @@ msgid "The native library of the other languages"
 msgstr "Нативная библиотека остальных языков"
 
 #: docs/evaluating/supply-chain.md
-msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 30 crates, the 26 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 31. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
+#, fuzzy
+#| msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 30 crates, the 26 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 31. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
+msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 31 crates on Linux and macOS, the 27 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and brings none. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
 msgstr "`kmipkit-ffi` (библиотека `kmipkit_c`) зависит от `kmipkit` с асинхронным клиентом и файлами профилей и от `tokio` и `zeroize`, которые там уже есть, а также от `log`, который тоже есть: 30 крейтов, 26 с асинхронным клиентом и 4 для файлов профилей. Кроме того, она зависит от `kmipkit-probe`, [зонда профилей](1), который находится в этом репозитории и в Linux и macOS приносит ещё один крейт: `nix`, только с частью `user`, чтобы узнать, чей это процесс, прежде чем читать ведомость прогона; то, что нужно `nix`, там уже есть. Всего получается 31. Обработка сигналов есть только в программе зонда. Дерево для Linux, такое же, как для macOS (`--target` показывает его в любой системе):"
 
 #: docs/evaluating/supply-chain.md
-msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 4 of profile files."
+#, fuzzy
+#| msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 4 of profile files."
+msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 21 of the first tree and the 4 of profile files."
 msgstr "Собранная без feature `async` (`cargo build -p kmipkit-ffi --no-default-features`), она содержит 20 крейтов первого дерева и 4 для файлов профилей."
 
 #: docs/evaluating/supply-chain.md
@@ -5766,7 +5868,9 @@ msgid "What is in `Cargo.lock` and not in the library"
 msgstr "Что есть в `Cargo.lock` и чего нет в библиотеке"
 
 #: docs/evaluating/supply-chain.md
-msgid "`Cargo.lock` lists 150 packages: the 12 of this workspace and 138 from crates.io. More than the trees above, because it also holds:"
+#, fuzzy
+#| msgid "`Cargo.lock` lists 150 packages: the 12 of this workspace and 138 from crates.io. More than the trees above, because it also holds:"
+msgid "`Cargo.lock` lists 151 packages: the 12 of this workspace and 139 from crates.io. More than the trees above, because it also holds:"
 msgstr "`Cargo.lock` перечисляет 150 пакетов: 12 из этого рабочего пространства и 138 из crates.io. Это больше, чем в деревьях выше, потому что там есть ещё:"
 
 #: docs/evaluating/supply-chain.md
@@ -5774,11 +5878,15 @@ msgid "**the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they
 msgstr "**инструменты репозитория**, `crates/xtask`: `zip`, `sha2` и то, что они приносят, чтобы читать документы OASIS и генерировать код, и `pulldown-cmark` с `unicase`, чтобы читать страницы документации, у которых есть [перевод](1). Их результат находится в репозитории, поэтому при сборке библиотеки они никогда не выполняются, а собственного скрипта сборки у библиотеки нет;"
 
 #: docs/evaluating/supply-chain.md
-msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`): `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
+#, fuzzy
+#| msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`): `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
+msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`), and `kmipkit probe` of the command line: `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
 msgstr "**то, что использует только программа `kmipkit-probe`** (`crates/kmipkit-probe`, с feature `command`): `signal-hook` и то, что он приносит (`signal-hook-registry`, `errno`), чтобы Ctrl-C завершал прогон через очистку;"
 
 #: docs/evaluating/supply-chain.md
-msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses `nix`, already there for the probe, with its feature `term` (to ask for a password without echo);"
+#, fuzzy
+#| msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses `nix`, already there for the probe, with its feature `term` (to ask for a password without echo);"
+msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses the crates of the probe and of crypto-agility, `signal-hook` as above, and `log` and `nix`, which the library already lists, the second with its feature `term` (to ask for a password without echo);"
 msgstr "**ничего нового для командной строки `kmipkit`** (`crates/kmipkit-cli`): она использует `nix`, который уже есть ради зонда, с его feature `term` (чтобы запрашивать пароль без отображения);"
 
 #: docs/evaluating/supply-chain.md
@@ -5790,7 +5898,9 @@ msgid "**nothing new for the player of the OASIS test cases** (`crates/kmipkit-o
 msgstr "**ничего нового для проигрывателя тестов OASIS** (`crates/kmipkit-oasis-player`): сообщения теста он находит с помощью `roxmltree`, который уже есть у библиотеки;"
 
 #: docs/evaluating/supply-chain.md
-msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log` and `saphyr-parser`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
+#, fuzzy
+#| msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log` and `saphyr-parser`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
+msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log`, `saphyr-parser` and, but on Windows, `libc`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
 msgstr "**крейт криптогибкости**, `crates/kmipkit-agility`, и его библиотека C, `crates/kmipkit-agility-ffi`: собственного у них ничего нет. Им нужны `log` и `saphyr-parser`, которые уже есть у библиотеки (`saphyr-parser` — за feature `profile-files`), а программа, которая ими не пользуется, не получает ни одного из этих крейтов;"
 
 #: docs/evaluating/supply-chain.md

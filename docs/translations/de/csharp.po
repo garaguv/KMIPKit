@@ -42,7 +42,9 @@ msgid "Pure managed C#. A key store, or a provider that `SslStream` could use: t
 msgstr "Reines verwaltetes C#. Ein Key Store oder ein Provider, den `SslStream` verwenden könnte: Die Operationen sind die des Servers. Zwei Klassen von `System.Security.Cryptography`, [`KmipRsa` und `KmipECDsa`](1), verwenden Schlüssel, die im KMS bleiben. Was im Programm berechnet wird, sind [Envelope-Verschlüsselung und der Blind Index](2), was nur den öffentlichen Schlüssel dieser beiden Klassen, eines `KmipEd25519` oder eines [`JwsKey`](3) braucht, und der Hash einer langen zu signierenden Nachricht. Ein Ed25519-Schlüssel, für den .NET keine Klasse hat, ist ein [`KmipEd25519`](4). Ein KMIP-Server."
 
 #: docs/csharp.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.5.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
+#, fuzzy
+#| msgid "Version 1.5.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.5.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
+msgid "Version 1.5.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.5.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgstr "Version 1.5.1 (das erste stabile Release war 1.0.0): auf NuGet als `KmipKit`, mit dem Tag `csharp-v1.5.1`, mit einem [Changelog](1). Das Paket braucht eine `kmipkit_c` derselben ABI (`Abi.AbiVersion`, 2), getrennt als `c-v1.5.1` veröffentlicht ([Releases](2)). Nur eine MAJOR-Version macht ein Programm inkompatibel, außer 1.5.0, der einzigen Ausnahme. Bisher gegen drei wirkliche Server getestet ([was getestet wurde](3)). Siehe [Stabilität](4)."
 
 #: docs/csharp.md
@@ -354,14 +356,6 @@ msgid "Standard .NET RID layout (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x
 msgstr "Das übliche RID-Layout von .NET (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`, `win-x64`)."
 
 #: docs/csharp/install.md
-msgid "The system dynamic loader (`NativeLibrary.TryLoad(\"kmipkit_c\", ...)`)"
-msgstr "Der dynamische Lader des Systems (`NativeLibrary.TryLoad(\"kmipkit_c\", ...)`)"
-
-#: docs/csharp/install.md
-msgid "System-wide installations (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, `PATH`, `/usr/lib`)."
-msgstr "Systemweite Installationen (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, `PATH`, `/usr/lib`)."
-
-#: docs/csharp/install.md
 msgid "From 1.1.0 on, the package's own (`kmipkit_c-system`, `kmipkit_c-bundled`), where the build put it"
 msgstr "Ab 1.1.0 die eigene des Pakets (`kmipkit_c-system`, `kmipkit_c-bundled`), wohin der Build sie gelegt hat"
 
@@ -370,8 +364,26 @@ msgid "Everything else: [the library inside the package](1)."
 msgstr "Alles andere: [die Bibliothek im Paket](1)."
 
 #: docs/csharp/install.md
-msgid "Rows 1 and 2 name the **file**, not its directory. When `Kmip.LoadLibrary(path)` or `KMIPKIT_LIBRARY` is set, only that file is tried: if it cannot be loaded, loading fails at once with `DllNotFoundException` rather than silently falling back to another copy. A library found in rows 3 to 5 wins over the package's, so that one an administrator installed is the one used; if it is of another ABI than the package's, the package's is used instead. Calling `Kmip.LoadLibrary(path)` after the library is already loaded throws `InvalidOperationException` (calling `Kmip.LoadLibrary()` with `null` is a no-op once loaded)."
+msgid "One installed on the system. Linux: `libkmipkit_c.so` where the system's loader looks (`LD_LIBRARY_PATH`, the directories of `ldconfig`). macOS: `/usr/local/lib/libkmipkit_c.dylib`. Windows: `kmipkit_c.dll` next to the program or in `System32`"
+msgstr ""
+
+#: docs/csharp/install.md
+msgid "A package built without the libraries, or a platform it has none for."
+msgstr ""
+
+#: docs/csharp/install.md
+#, fuzzy
+#| msgid "Rows 1 and 2 name the **file**, not its directory. When `Kmip.LoadLibrary(path)` or `KMIPKIT_LIBRARY` is set, only that file is tried: if it cannot be loaded, loading fails at once with `DllNotFoundException` rather than silently falling back to another copy. A library found in rows 3 to 5 wins over the package's, so that one an administrator installed is the one used; if it is of another ABI than the package's, the package's is used instead. Calling `Kmip.LoadLibrary(path)` after the library is already loaded throws `InvalidOperationException` (calling `Kmip.LoadLibrary()` with `null` is a no-op once loaded)."
+msgid "Rows 1 and 2 name the **file**, not its directory. When `Kmip.LoadLibrary(path)` or `KMIPKIT_LIBRARY` is set, only that file is tried: if it cannot be loaded, loading fails at once with `DllNotFoundException` rather than silently falling back to another copy. A library found in rows 3 and 4 wins over the package's; if it is of another ABI than the package's, the package's is used instead. One installed on the system is the last, from 1.6.0 on: `KMIPKIT_LIBRARY` names it if it is the one to use. Neither the working directory nor, on Windows, `PATH` is searched, not even for a name without a directory in rows 1 and 2: write `./libkmipkit_c.so`."
 msgstr "Die Zeilen 1 und 2 nennen die **Datei**, nicht ihr Verzeichnis. Ist `Kmip.LoadLibrary(path)` oder `KMIPKIT_LIBRARY` gesetzt, wird nur diese Datei versucht: Lässt sie sich nicht laden, schlägt das Laden sofort mit `DllNotFoundException` fehl, statt stillschweigend auf eine andere Kopie auszuweichen. Eine in den Zeilen 3 bis 5 gefundene Bibliothek gewinnt gegen die des Pakets, damit eine, die ein Administrator installiert hat, die verwendete ist; hat sie eine andere ABI als das Paket, wird stattdessen die des Pakets verwendet. `Kmip.LoadLibrary(path)` aufzurufen, nachdem die Bibliothek schon geladen ist, wirft `InvalidOperationException` (`Kmip.LoadLibrary()` mit `null` aufzurufen tut nichts, sobald sie geladen ist)."
+
+#: docs/csharp/install.md
+msgid "A program with more rights than who started it (setuid, setgid, or a file with capabilities) does not read `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY` nor `KMIPKIT_OPENSSL`: who started it wrote its environment. It calls `Kmip.LoadLibrary(path)`."
+msgstr ""
+
+#: docs/csharp/install.md
+msgid "Calling `Kmip.LoadLibrary(path)` after the library is already loaded throws `InvalidOperationException` (calling `Kmip.LoadLibrary()` with `null` is a no-op once loaded)."
+msgstr ""
 
 #: docs/csharp/install.md
 msgid "The file's own dependencies are resolved by the operating system's loader: OpenSSL 3 must be on the loader's search path unless the library carries OpenSSL inside (the package's on macOS and Windows, its second one on Linux, and the macOS and Windows release archives do). For a build from source on Windows, put OpenSSL's `bin` directory in `PATH` (`C:\\Program Files\\OpenSSL\\bin` in CI)."
@@ -406,15 +418,19 @@ msgid "The package `KmipKit.Agility` does the same for its library, and takes th
 msgstr "Das Paket `KmipKit.Agility` macht dasselbe mit seiner Bibliothek und nimmt das OpenSSL, das die des Kerns genommen hat ([Kryptoagilität](1))."
 
 #: docs/csharp/install.md
-msgid "A library built from source, one with a newer OpenSSL, or one for a platform the package does not cover: name it with `KMIPKIT_LIBRARY` or `Kmip.LoadLibrary(path)`, put it next to the program, or install it where the system finds libraries (rows 1 to 5 above). From the archive of a C release, as 1.0.0 needed: [from a release's files](1)."
-msgstr "Eine aus dem Quelltext gebaute Bibliothek, eine mit einem neueren OpenSSL oder eine für eine Plattform, die das Paket nicht abdeckt: Nennen Sie sie mit `KMIPKIT_LIBRARY` oder `Kmip.LoadLibrary(path)`, legen Sie sie neben das Programm, oder installieren Sie sie dort, wo das System Bibliotheken findet (Zeilen 1 bis 5 oben). Aus dem Archiv eines C-Releases, wie 1.0.0 es brauchte: [aus den Dateien eines Releases](1)."
+#, fuzzy
+#| msgid "A library built from source, one with a newer OpenSSL, or one for a platform the jar does not cover: name it with `-Dkmipkit.library.path` or `KMIPKIT_LIBRARY`, or install it where the system finds libraries (rows 1 to 4 above). From the archive of a C release, as 1.0.0 needed: [from a release's files](1)."
+msgid "A library built from source, one with a newer OpenSSL, or one for a platform the package does not cover: name it with `KMIPKIT_LIBRARY` or `Kmip.LoadLibrary(path)`, or put it next to the program (rows 1 to 4 above). From the archive of a C release, as 1.0.0 needed: [from a release's files](1)."
+msgstr "Eine aus dem Quelltext gebaute Bibliothek, eine mit einem neueren OpenSSL oder eine für eine Plattform, die das Jar nicht abdeckt: Nennen Sie sie mit `-Dkmipkit.library.path` oder `KMIPKIT_LIBRARY`, oder installieren Sie sie dort, wo das System Bibliotheken findet (Zeilen 1 bis 4 oben). Aus dem Archiv eines C-Releases, wie 1.0.0 es brauchte: [aus den Dateien eines Releases](1)."
 
 #: docs/csharp/install.md
 msgid "The library and the package"
 msgstr "Die Bibliothek und das Paket"
 
 #: docs/csharp/install.md
-msgid "The assembly is generated for one binary interface of the C library, its ABI (`Abi.AbiVersion`, `2` today). When the library is loaded, `KmipKit` calls `kmip_abi_version()` and refuses a library of another ABI, or without that function. One that the program or `KMIPKIT_LIBRARY` names, and the package's own, are refused with `InvalidOperationException` naming the file and both ABI numbers ([troubleshooting](1)). One found in rows 3 to 5 is passed over; if no other is found, the `DllNotFoundException` says why it was. `Kmip.AbiVersion` gives the loaded library's ABI and `Kmip.LibraryVersion` its version string. `Kmip.LibraryPath`, from 1.3.0 on, is the file it was loaded from, or only its name when the system's loader or .NET's found it, since they do not say where."
+#, fuzzy
+#| msgid "The assembly is generated for one binary interface of the C library, its ABI (`Abi.AbiVersion`, `2` today). When the library is loaded, `KmipKit` calls `kmip_abi_version()` and refuses a library of another ABI, or without that function. One that the program or `KMIPKIT_LIBRARY` names, and the package's own, are refused with `InvalidOperationException` naming the file and both ABI numbers ([troubleshooting](1)). One found in rows 3 to 5 is passed over; if no other is found, the `DllNotFoundException` says why it was. `Kmip.AbiVersion` gives the loaded library's ABI and `Kmip.LibraryVersion` its version string. `Kmip.LibraryPath`, from 1.3.0 on, is the file it was loaded from, or only its name when the system's loader or .NET's found it, since they do not say where."
+msgid "The assembly is generated for one binary interface of the C library, its ABI (`Abi.AbiVersion`, `2` today). When the library is loaded, `KmipKit` calls `kmip_abi_version()` and refuses a library of another ABI, or without that function. One that the program or `KMIPKIT_LIBRARY` names, and the package's own, are refused with `InvalidOperationException` naming the file and both ABI numbers ([troubleshooting](1)). One found in rows 3, 4 and 6 is passed over; if no other is found, the `DllNotFoundException` says why it was. `Kmip.AbiVersion` gives the loaded library's ABI and `Kmip.LibraryVersion` its version string. `Kmip.LibraryPath`, from 1.3.0 on, is the file it was loaded from, or only its name when the system's loader or .NET's found it, since they do not say where."
 msgstr "Die Assembly ist für eine Binärschnittstelle der C-Bibliothek generiert, ihre ABI (`Abi.AbiVersion`, heute `2`). Wenn die Bibliothek geladen wird, ruft `KmipKit` `kmip_abi_version()` auf und lehnt eine Bibliothek mit einer anderen ABI oder ohne diese Funktion ab. Eine, die das Programm oder `KMIPKIT_LIBRARY` nennt, und die eigene des Pakets werden mit `InvalidOperationException` abgelehnt, die die Datei und beide ABI-Nummern nennt ([Fehlerbehebung](1)). Eine in den Zeilen 3 bis 5 gefundene wird übergangen; wird keine andere gefunden, sagt die `DllNotFoundException`, warum. `Kmip.AbiVersion` liefert die ABI der geladenen Bibliothek und `Kmip.LibraryVersion` ihre Version als Text. `Kmip.LibraryPath`, ab 1.3.0, ist die Datei, aus der sie geladen wurde, oder nur ihr Name, wenn der Lader des Systems oder der von .NET sie gefunden hat, da sie nicht sagen, wo."
 
 #: docs/csharp/install.md
@@ -602,6 +618,10 @@ msgid "Bind address for `ListenerExample`"
 msgstr "Adresse, an der `ListenerExample` lauscht"
 
 #: bindings/csharp/examples/README.md
+msgid "For `ListenerExample`: the name that the certificate of the servers it accepts must be for."
+msgstr ""
+
+#: bindings/csharp/examples/README.md
 msgid "HTTPS port of the server, for `ProbeExample`"
 msgstr "HTTPS-Port des Servers, für `ProbeExample`"
 
@@ -678,7 +698,9 @@ msgid "The tests automatically locate `target/debug/libkmipkit_c.{so,dylib,dll}`
 msgstr "Die Tests finden `target/debug/libkmipkit_c.{so,dylib,dll}` (oder `KMIPKIT_LIBRARY`) automatisch und starten [`crates/kmipkit-test-server`](1)."
 
 #: bindings/csharp/README.md
-msgid "The binding finds `kmipkit_c` through `Kmip.LoadLibrary(path)`, the `KMIPKIT_LIBRARY` environment variable, the folder of the application or its `runtimes/<rid>/native/`, or the system dynamic loader, and then (from 1.1.0 on) the one the package carries ([finding the native library](1))."
+#, fuzzy
+#| msgid "The binding finds `kmipkit_c` through `Kmip.LoadLibrary(path)`, the `KMIPKIT_LIBRARY` environment variable, the folder of the application or its `runtimes/<rid>/native/`, or the system dynamic loader, and then (from 1.1.0 on) the one the package carries ([finding the native library](1))."
+msgid "The binding finds `kmipkit_c` through `Kmip.LoadLibrary(path)`, the `KMIPKIT_LIBRARY` environment variable, the folder of the application or its `runtimes/<rid>/native/`, then (from 1.1.0 on) the one the package carries, and last one installed on the system ([finding the native library](1))."
 msgstr "Das Binding findet `kmipkit_c` über `Kmip.LoadLibrary(path)`, die Umgebungsvariable `KMIPKIT_LIBRARY`, den Ordner der Anwendung oder dessen `runtimes/<rid>/native/` oder den dynamischen Lader des Systems und dann (ab 1.1.0) die, die das Paket enthält ([die native Bibliothek finden](1))."
 
 #: bindings/csharp/README.md
@@ -796,6 +818,10 @@ msgstr "Die Datei braucht die Liste **jeder** Zertifizierungsstelle der Kette, a
 #: docs/csharp/connecting.md
 msgid "`CrlPem` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
 msgstr "`CrlPem` nimmt dieselben Listen aus dem Speicher, für ein Programm ohne Datenträger, auf dem sie liegen könnten. Sie ändern sich nicht, solange der Client oder der Pool lebt; mit beiden Einstellungen zählen die Listen von beiden."
+
+#: docs/csharp/connecting.md
+msgid "The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at most, only with these same options, and never with `CrlFile`: [what is kept, and for how long](1). `DisableTlsSessionReuse` makes a whole handshake for every connection:"
+msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "`ClientOptions.CheckTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -1018,6 +1044,14 @@ msgid "The largest request `Receive` may give, and its deepest nesting. A larger
 msgstr "Die größte Anfrage, die `Receive` liefern darf, und ihre tiefste Verschachtelung. Eine größere beendet `Serve`. Wird einmal abgefragt, von `Over`. Ab 1.5.0."
 
 #: docs/csharp/connecting.md
+msgid "`MaxMessageItems`, of `IResponder`"
+msgstr ""
+
+#: docs/csharp/connecting.md
+msgid "The most items of such a request, counting each structure and each field. Asked once, by `Over`. From 1.6.0 on."
+msgstr ""
+
+#: docs/csharp/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.MessageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
 msgstr "Ein Transport über einen Stream liest die ersten 8 Bytes der Antwort, fragt `Kmip.MessageLength(header)`, wie lang die ganze Nachricht ist, und liest den Rest. Es schlägt fehl, wenn das Angekommene nicht der Anfang einer KMIP-Nachricht ist oder wenn die Nachricht größer ist als die ihm angegebene Grenze (16 MiB ohne eine). Ab 1.4.0."
 
@@ -1198,6 +1232,10 @@ msgid "A KMIP 3.0 Name Reference (`IdKind.Name`)."
 msgstr "Eine Name Reference von KMIP 3.0 (`IdKind.Name`)."
 
 #: docs/csharp/requests.md
+msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the `Id` of the response, and not its `Text`; if you store the text, store its `Kind` with it."
+msgstr ""
+
+#: docs/csharp/requests.md
 msgid "An identifier that is missing (`null`) is refused by the shortcuts: it is never taken for the placeholder, which is said with `Id.Placeholder()`. An empty text (`\"\"`) is sent as it is, and the server says that there is no such object. A form unsupported by the negotiated KMIP version is refused locally before anything is sent. In a response, `id.Text` returns the identifier string and `id.ToString()` formats it. A zero byte in a text of a response is given as U+FFFD; an `Item` has the text whole."
 msgstr "Eine fehlende Kennung (`null`) wird von den Kurzformen abgelehnt: Sie wird nie als der Platzhalter genommen, der mit `Id.Placeholder()` gesagt wird. Ein leerer Text (`\"\"`) wird gesendet, wie er ist, und der Server sagt, dass es kein solches Objekt gibt. Eine Form, die die vereinbarte KMIP-Version nicht unterstützt, wird lokal abgelehnt, bevor etwas gesendet wird. In einer Antwort gibt `id.Text` die Kennung als String zurück, und `id.ToString()` formatiert sie. Ein Byte mit dem Wert 0 in einem Text einer Antwort wird als U+FFFD geliefert; ein `Item` enthält den Text ganz."
 
@@ -1286,8 +1324,10 @@ msgid "`ToString()` and `Describe()` show byte lengths and redact passwords, nev
 msgstr "`ToString()` und `Describe()` zeigen die Längen von Bytes und verbergen Passwörter; geheime Bytes geben sie nie preis ([Geheimnisse](1)). `Describe(naming)` schreibt, was zu den Produkten eines `Naming` gehört, mit seinem Namen statt seiner Nummer. Ab 1.4.0."
 
 #: docs/csharp/requests.md
-msgid "`Item.Decode(encoding, bytes)` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one is `ErrorKind.InvalidArgument`. From 1.4.0 on."
-msgstr "`Item.Decode(encoding, bytes)` liest TTLV beliebiger Größe und JSON und XML bis 16 MiB, bis zu 64 Ebenen tief verschachtelt. Für Bytes, denen das Programm nicht vertraut, liest `Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)` innerhalb von Grenzen: die meisten Bytes, in den drei Kodierungen, und die tiefste Verschachtelung (höchstens 128); 0 ist jeweils der Standardwert, 16 MiB und 64 Ebenen. Was über eine hinausgeht, ist `ErrorKind.InvalidArgument`. Ab 1.4.0."
+#, fuzzy
+#| msgid "`Item.decode(encoding, bytes)` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `Item.decode(encoding, bytes, naming, maxMessageSize, maxDepth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one is an `INVALID_ARGUMENT`. From 1.4.0 on."
+msgid "`Item.Decode(encoding, bytes)` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `Item.Decode(encoding, bytes, naming, maxMessageSize, maxDepth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one is `ErrorKind.InvalidArgument`. From 1.4.0 on. A last argument, `maxMessageItems`, from 1.6.0 on, is the most items, counting each structure and each field; 0 is 262,144, or one for each 64 bytes of `maxMessageSize` if that is more."
+msgstr "`Item.decode(encoding, bytes)` liest TTLV beliebiger Größe und JSON und XML bis 16 MiB, bis zu 64 Ebenen tief verschachtelt. Für Bytes, denen das Programm nicht vertraut, liest `Item.decode(encoding, bytes, naming, maxMessageSize, maxDepth)` innerhalb von Grenzen: die meisten Bytes, in den drei Kodierungen, und die tiefste Verschachtelung (höchstens 128); 0 ist jeweils der Standardwert, 16 MiB und 64 Ebenen. Was über eine hinausgeht, ist ein `INVALID_ARGUMENT`. Ab 1.4.0."
 
 #: docs/csharp/requests.md
 msgid "Inside a hand-built structure, build identifiers with `client.UniqueIdentifier(tag, text)` (or `Item.UniqueIdentifier(tag, text, version)`) so the item uses `TextString` in KMIP 2.x and `Identifier` in KMIP 3.0."
@@ -1306,7 +1346,9 @@ msgid "In C#"
 msgstr "In C#"
 
 #: docs/csharp/requests.md
-msgid "`new CryptographicParameters().WithBlockCipherMode(...).WithTagLength(16).ToItem()`: properties and `With...` setters for all fields, including KMIP 3.0 fields."
+#, fuzzy
+#| msgid "`new CryptographicParameters().WithBlockCipherMode(...).WithTagLength(16).ToItem()`: properties and `With...` setters for all fields, including KMIP 3.0 fields."
+msgid "`new CryptographicParameters().WithBlockCipherMode(...).WithIvLength(96).WithTagLength(16).ToItem()`: properties and `With...` setters for all fields, including KMIP 3.0 fields."
 msgstr "`new CryptographicParameters().WithBlockCipherMode(...).WithTagLength(16).ToItem()`: Propertys und `With...`-Setter für alle Felder, auch die von KMIP 3.0."
 
 #: docs/csharp/requests.md
@@ -1774,8 +1816,8 @@ msgid "**Out, wrapped.** The server wraps the key with another key before return
 msgstr "**Hinaus, verpackt.** Der Server verpackt den Schlüssel mit einem anderen Schlüssel, bevor er ihn zurückgibt, er wird also nie im Klartext übertragen:"
 
 #: docs/csharp/keys.md
-msgid "The wrapping key must be Active and have `CryptographicUsageMask.WrapKey`."
-msgstr "Der Wrapping-Schlüssel muss Active sein und `CryptographicUsageMask.WrapKey` haben."
+msgid "The wrapping key must be Active and have `CryptographicUsageMask.WrapKey`. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`WrapExport.cs`](1) does."
+msgstr ""
 
 #: docs/csharp/keys.md
 msgid "**In.** *Register* imports key material into the server. `Structures` constructs the standard managed objects and `Register` infers *Object Type*:"
@@ -1958,8 +2000,8 @@ msgid "`byte[]` copy of *Asynchronous Correlation Value* for `ErrorKind.Pending`
 msgstr "`byte[]`-Kopie des *Asynchronous Correlation Value* bei `ErrorKind.Pending`; sonst leer."
 
 #: docs/csharp/errors.md
-msgid "`true` when it is certain the request never reached the server."
-msgstr "`true`, wenn sicher ist, dass die Anfrage den Server nie erreicht hat."
+msgid "`true` when it is certain the request never reached the server. False once a call that sends several requests (`Retire`, `Rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+msgstr ""
 
 #: docs/csharp/errors.md
 msgid "`true` when the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
@@ -1974,12 +2016,18 @@ msgid "`true` when a feature is absent from the negotiated KMIP version."
 msgstr "`true`, wenn der vereinbarten KMIP-Version etwas fehlt."
 
 #: docs/csharp/errors.md
-msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `ItemName` with `KmipVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TtlvProblem` (a `TtlvProblem`; a number without a name is one of a newer kmipkit_c), `TtlvOffset` and `TtlvValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is null, empty or 0 (`TtlvOffset` is then -1). `null` if the failure has none of them."
+#, fuzzy
+#| msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `ItemName` with `KmipVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TtlvProblem` (a `TtlvProblem`; a number without a name is one of a newer kmipkit_c), `TtlvOffset` and `TtlvValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is null, empty or 0 (`TtlvOffset` is then -1). `null` if the failure has none of them."
+msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `ItemName` with `KmipVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TtlvProblem` (a `TtlvProblem`; a number without a name is one of a newer kmipkit_c), `TtlvOffset` and `TtlvValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is null, empty or 0 (`TtlvOffset` is then -1). `null` if the failure has none of them."
 msgstr "Was der Fehler als Werte weiß, ein `ErrorValues`, damit ein Programm sie nicht im Text sucht: `RequestedIdentifier` und `AnsweredIdentifier` (eine Antwort zu einem anderen Objekt), `UnreadableAttributes` (die Tags der nicht gelesenen Attribute), `ServerVersions` (die, die der Server angeboten hat, wenn es keine gemeinsame gibt, als `\"1.4\"`), `Waited` (auf einen Pool, dessen Verbindungen alle in Verwendung waren; in ganzen Millisekunden, was weniger als eine ist, wird weggelassen), `ItemName` mit `KmipVersion` oder mit `Product` und `ProductVersion` (was dieser Version von KMIP oder des Produkts eines Herstellers fehlt), `ProductVersions` (die, die ein Profil kennt, wenn es nach einer anderen gefragt wird), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` und `FoundType` (das Item einer Nachricht, das nicht ist, wie KMIP es definiert, die Struktur, in der es steht, und was erwartet wurde), `Missing` und `Unexpected` (ob dieser Struktur das Item fehlt oder sie es hat und nicht haben sollte oder öfter, als KMIP erlaubt), `TtlvProblem` (ein `TtlvProblem`; eine Nummer ohne Namen ist eines einer neueren kmipkit_c), `TtlvOffset` und `TtlvValue` (was am TTLV falsch ist, bei welchem Byte, und die Zahl, um die es geht), `ItemPath` (wo ein JSON- oder XML-Dokument falsch ist), `Problem` (was an einem Wert, einem Dokument oder einem Profil falsch ist, ohne wo), `Step` (was das Verpacken eines Schlüssels für eine Cloud gerade tat) und `ProfileFile`, `ProfileLine`, `ProfileColumn` und `ProfileKey` (wo ein Profil falsch ist). `Setting` ist die TLS-Einstellung, die sich nicht verwenden lässt, mit [einem Wort, das in jeder Sprache dasselbe ist](1) (ab 1.5.0). Was nicht zum Fehler gehört, ist null, leer oder 0 (`TtlvOffset` ist dann -1). `null`, wenn der Fehler nichts davon hat."
 
 #: docs/csharp/errors.md
 msgid "`UnreadAnswer?` for `ErrorKind.InvalidResponse` when `KeepUnreadAnswer` was enabled; `null` otherwise."
 msgstr "`UnreadAnswer?` bei `ErrorKind.InvalidResponse`, wenn `KeepUnreadAnswer` eingeschaltet war; sonst `null`."
+
+#: docs/csharp/errors.md
+msgid "`Encoding?`: the encoding that answer arrived in, kept or not; `null` for any other failure. From 1.6.0 on."
+msgstr ""
 
 #: docs/csharp/errors.md
 msgid "Unwraps a single-inner `AggregateException` to extract a `KmipException?`."
@@ -2058,8 +2106,8 @@ msgid "Perhaps (`NothingWasSent` clarifies)."
 msgstr "Vielleicht (`NothingWasSent` klärt es)."
 
 #: docs/csharp/errors.md
-msgid "TLS handshake failed (untrusted cert, hostname mismatch, no common TLS version/cipher)."
-msgstr "Der TLS-Handshake ist fehlgeschlagen (nicht vertrauenswürdiges Zertifikat, falscher Hostname, keine gemeinsame TLS-Version oder Chiffre)."
+msgid "TLS handshake failed (untrusted cert, hostname mismatch, no common TLS version/cipher). From `Listener.Accept()`: of one server that connected; the listener is still usable, accept again."
+msgstr ""
 
 #: docs/csharp/errors.md
 msgid "Feature absent in negotiated KMIP version, message too large, XML control char, or unsupported vendor feature."
@@ -2258,7 +2306,9 @@ msgid "Call `Kmip.LoadLibrary(\"/path/to/libkmipkit_c.so\")` before any KMIP cal
 msgstr "Rufen Sie `Kmip.LoadLibrary(\"/path/to/libkmipkit_c.so\")` vor jedem KMIP-Aufruf auf."
 
 #: docs/csharp/troubleshooting.md
-msgid "Set `KMIPKIT_LIBRARY=/path/to/libkmipkit_c.so` (the **file** path, not the directory), also to run a program in a clone of the repository: its `target` folder is not searched."
+#, fuzzy
+#| msgid "Set `KMIPKIT_LIBRARY=/path/to/libkmipkit_c.so` (the **file** path, not the directory), also to run a program in a clone of the repository: its `target` folder is not searched."
+msgid "Set `KMIPKIT_LIBRARY=/path/to/libkmipkit_c.so` (the **file** path, not the directory), also to run a program in a clone of the repository: its `target` folder is not searched. A program with more rights than who started it (setuid) does not read the variable."
 msgstr "Setzen Sie `KMIPKIT_LIBRARY=/path/to/libkmipkit_c.so` (den Pfad der **Datei**, nicht das Verzeichnis), auch um ein Programm in einem Klon des Repositorys auszuführen: Dessen Ordner `target` wird nicht durchsucht."
 
 #: docs/csharp/troubleshooting.md
@@ -2266,8 +2316,8 @@ msgid "Place the library next to your application binary or under `runtimes/<rid
 msgstr "Legen Sie die Bibliothek neben die Binärdatei Ihrer Anwendung oder unter `runtimes/<rid>/native/` ab (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`, `win-x64`)."
 
 #: docs/csharp/troubleshooting.md
-msgid "Install it on the system loader path (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, or `PATH` on Windows)."
-msgstr "Installieren Sie sie im Pfad des Laders des Systems (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH` oder unter Windows `PATH`)."
+msgid "Install it on the system: on Linux where its loader looks, on macOS in `/usr/local/lib`. On Windows, `PATH` is not searched."
+msgstr ""
 
 #: docs/csharp/troubleshooting.md
 msgid "KMIPKIT_OPENSSL is refused"
@@ -2518,7 +2568,9 @@ msgid "OpenSSL system CAs"
 msgstr "Die CAs des Systems von OpenSSL"
 
 #: docs/csharp/settings.md
-msgid "Path to a PEM file of trusted CA certificates. Replaces system CAs when set. Several go in one PEM, one after another."
+#, fuzzy
+#| msgid "Path to a PEM file of trusted CA certificates. Replaces system CAs when set. Several go in one PEM, one after another."
+msgid "Path to a PEM file of trusted CA certificates. Replaces system CAs when set. Several go in one PEM, one after another. A revocation list in it is refused: that goes in `CrlFile` ([how](1); from 1.6.0 on)."
 msgstr "Pfad einer PEM-Datei mit den CA-Zertifikaten, denen vertraut wird. Ersetzt die CAs des Systems, wenn gesetzt. Mehrere kommen in eine PEM-Datei, eines nach dem anderen."
 
 #: docs/csharp/settings.md
@@ -2732,6 +2784,10 @@ msgstr "64 (`0` = Standardwert)"
 #: docs/csharp/settings.md
 msgid "Maximum nesting depth (capped at 128 to prevent stack overflow)."
 msgstr "Größte Verschachtelungstiefe (auf 128 begrenzt, um einen Stacküberlauf zu verhindern)."
+
+#: docs/csharp/settings.md
+msgid "262,144, or one for each 64 bytes of `MaxMessageSize` if that is more (`0` = default)"
+msgstr ""
 
 #: docs/csharp/settings.md
 msgid "Oldest TLS version accepted (`Tls1_2` or `Tls1_3`)."
@@ -3058,8 +3114,8 @@ msgid "Passphrase for an encrypted PEM private key."
 msgstr "Passphrase eines verschlüsselten privaten PEM-Schlüssels."
 
 #: docs/csharp/settings.md
-msgid "Trusted CA certificates for verifying connecting servers."
-msgstr "CA-Zertifikate, denen vertraut wird, um Server zu verifizieren, die sich verbinden."
+msgid "Trusted CA certificates for verifying connecting servers. A revocation list in it is refused: that goes in `CrlFile` ([how](1); from 1.6.0 on)."
+msgstr ""
 
 #: docs/csharp/settings.md
 msgid "Accept any peer without client cert verification. Tests only. `options.VerifiesClients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on)."
@@ -3080,6 +3136,10 @@ msgstr "HTTPS-`POST`-Anfragen akzeptieren (Standardpfad `\"/kmip\"`). Ein Pfad s
 #: docs/csharp/settings.md
 msgid "Read/write timeout on accepted connections (`TimeSpan.Zero` refused)."
 msgstr "Timeout für Lesen und Schreiben auf angenommenen Verbindungen (`TimeSpan.Zero` wird abgelehnt)."
+
+#: docs/csharp/settings.md
+msgid "`Timeout`, and 30 seconds at most"
+msgstr ""
 
 #: docs/csharp/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `Timeout` of each read and write; `TimeSpan.Zero` refused."
@@ -3186,7 +3246,9 @@ msgid "Program: [`BatchExample.cs`](1)."
 msgstr "Programm: [`BatchExample.cs`](1)."
 
 #: docs/csharp/batches.md
-msgid "**`client.Batch()`** creates an empty `Batch` (implementing `IDisposable`). It is sent once: after that `Add`, `Send` and its settings throw, and another batch has to be made. If the exception says that nothing was sent (`NothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
+#, fuzzy
+#| msgid "**`client.Batch()`** creates an empty `Batch` (implementing `IDisposable`). It is sent once: after that `Add`, `Send` and its settings throw, and another batch has to be made. If the exception says that nothing was sent (`NothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
+msgid "**`client.Batch()`** creates an empty `Batch` (implementing `IDisposable`). It is sent once: after that `Add`, `Send` and its settings throw, and another batch has to be made. If the exception says that nothing was sent (`NothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again. `ClearSettings()` (from 1.6.0 on) first takes back how it was to be sent; the requests stay."
 msgstr "**`client.Batch()`** erzeugt einen leeren `Batch` (der `IDisposable` implementiert). Er wird einmal gesendet: Danach werfen `Add`, `Send` und seine Einstellungen, und es muss ein anderer Batch erzeugt werden. Sagt die Exception, dass nichts gesendet wurde (`NothingWasSent`: ein Batch ohne Anfrage, ein Anfrage-Hook, der abgelehnt hat, ein Server, der sich nicht erreichen lässt), bleibt der Batch, wie er war, und lässt sich noch einmal senden."
 
 #: docs/csharp/batches.md
@@ -3702,7 +3764,9 @@ msgid "Bind a `Listener` and accept connections in a loop:"
 msgstr "Binden Sie einen `Listener`, und nehmen Sie in einer Schleife Verbindungen an:"
 
 #: docs/csharp/server-requests.md
-msgid "`connection.Serve(handler)` processes requests until the server closes the connection or restores roles. `listener.Accept()` waits up to `AcceptTimeout` (5 minutes by default) and then throws `KmipLibraryException` with `ErrorKind.Timeout` — the listener remains usable, so simply call `Accept()` again. With `TimeSpan.Zero` it does not wait: it takes a server that has already connected, or throws `Timeout` at once. An untrusted peer throws `ErrorKind.Tls`, and disposing the listener from another thread causes `Accept()` to throw `ErrorKind.ListenerClosed` ([stopping](1)). A peer that connected has `ListenerOptions.Timeout`, or `HandshakeTimeout` if it is set, for its whole TLS handshake."
+#, fuzzy
+#| msgid "`connection.Serve(handler)` processes requests until the server closes the connection or restores roles. `listener.Accept()` waits up to `AcceptTimeout` (5 minutes by default) and then throws `KmipLibraryException` with `ErrorKind.Timeout` — the listener remains usable, so simply call `Accept()` again. With `TimeSpan.Zero` it does not wait: it takes a server that has already connected, or throws `Timeout` at once. An untrusted peer throws `ErrorKind.Tls`, and disposing the listener from another thread causes `Accept()` to throw `ErrorKind.ListenerClosed` ([stopping](1)). A peer that connected has `ListenerOptions.Timeout`, or `HandshakeTimeout` if it is set, for its whole TLS handshake."
+msgid "`connection.Serve(handler)` processes requests until the server closes the connection or restores roles. `listener.Accept()` waits up to `AcceptTimeout` (5 minutes by default) and then throws `KmipLibraryException` with `ErrorKind.Timeout` — the listener remains usable, so simply call `Accept()` again. With `TimeSpan.Zero` it does not wait: it takes a server that has already connected, or throws `Timeout` at once. An untrusted peer throws `ErrorKind.Tls`, and disposing the listener from another thread causes `Accept()` to throw `ErrorKind.ListenerClosed` ([stopping](1)). A peer that connected has `HandshakeTimeout` for its whole TLS handshake: `ListenerOptions.Timeout` unless it is set, and 30 seconds at most."
 msgstr "`connection.Serve(handler)` verarbeitet Anfragen, bis der Server die Verbindung schließt oder die Rollen zurückgibt. `listener.Accept()` wartet bis zu `AcceptTimeout` (standardmäßig 5 Minuten) und wirft dann `KmipLibraryException` mit `ErrorKind.Timeout`; der Listener bleibt verwendbar, rufen Sie `Accept()` also einfach wieder auf. Mit `TimeSpan.Zero` wartet es nicht: Es nimmt einen Server, der sich schon verbunden hat, oder wirft sofort `Timeout`. Eine Gegenseite, der nicht vertraut wird, wirft `ErrorKind.Tls`, und den Listener aus einem anderen Thread freizugeben lässt `Accept()` `ErrorKind.ListenerClosed` werfen ([beenden](1)). Eine Gegenseite, die sich verbunden hat, hat `ListenerOptions.Timeout`, oder `HandshakeTimeout`, wenn es gesetzt ist, für ihren ganzen TLS-Handshake."
 
 #: docs/csharp/server-requests.md
@@ -3738,7 +3802,9 @@ msgid "*Put* and *Notify*: `ResultReason.OperationNotSupported`. *Query*: the li
 msgstr "*Put* und *Notify*: `ResultReason.OperationNotSupported`. *Query*: die Standardantwort der Bibliothek."
 
 #: docs/csharp/server-requests.md
-msgid "Unexpected exceptions are never forwarded verbatim to the server (preventing file paths, stack traces, or internal details from leaking over the wire): `Upcalls` catches them at the `[UnmanagedCallersOnly]` boundary and replies with the redacted generic refusal `\"the client failed to handle the request\"`, while keeping the connection intact. The exception itself, with its stack trace, is written to `System.Diagnostics.Trace`, on this side only."
+#, fuzzy
+#| msgid "Unexpected exceptions are never forwarded verbatim to the server (preventing file paths, stack traces, or internal details from leaking over the wire): `Upcalls` catches them at the `[UnmanagedCallersOnly]` boundary and replies with the redacted generic refusal `\"the client failed to handle the request\"`, while keeping the connection intact. The exception itself, with its stack trace, is written to `System.Diagnostics.Trace`, on this side only."
+msgid "Unexpected exceptions are never forwarded verbatim to the server (preventing file paths, stack traces, or internal details from leaking over the wire): `Upcalls` catches them at the `[UnmanagedCallersOnly]` boundary and replies with the redacted generic refusal `\"the client failed to handle the request\"`, while keeping the connection intact. The exception itself, with its stack trace, is written to `System.Diagnostics.Trace`, on this side only; from 1.6.0 on in one line, with a line break as `\\n`: what the exception quotes of the request cannot pass for another line."
 msgstr "Unerwartete Exceptions werden nie wörtlich an den Server weitergegeben (damit keine Dateipfade, Stacktraces oder internen Einzelheiten nach außen gelangen): `Upcalls` fängt sie an der `[UnmanagedCallersOnly]`-Grenze und antwortet mit der allgemeinen Ablehnung ohne Einzelheiten `\"the client failed to handle the request\"`, wobei die Verbindung bestehen bleibt. Die Exception selbst wird mit ihrem Stacktrace an `System.Diagnostics.Trace` geschrieben, nur auf dieser Seite."
 
 #: docs/csharp/server-requests.md
@@ -3762,8 +3828,22 @@ msgid "Callbacks run synchronously on the thread calling `Serve` or `Kmip.Respon
 msgstr "Callbacks laufen synchron in dem Thread, der `Serve` oder `Kmip.Respond` aufruft ([was sie tun dürfen](1))."
 
 #: docs/csharp/server-requests.md
-msgid "A listener is a TLS server requiring both a certificate/key pair to present and trusted CA certificates for verifying connecting KMIP servers; omitting either makes `Listener.Bind` fail with `ErrorKind.Configuration`. **Only servers whose certificates chain to that CA are accepted** (unless `WithInsecureAcceptAnyone()` is enabled for tests)."
+#, fuzzy
+#| msgid "A listener is a TLS server requiring both a certificate/key pair to present and trusted CA certificates for verifying connecting KMIP servers; omitting either makes `Listener.Bind` fail with `ErrorKind.Configuration`. **Only servers whose certificates chain to that CA are accepted** (unless `WithInsecureAcceptAnyone()` is enabled for tests)."
+msgid "A listener is a TLS server requiring both a certificate/key pair to present and trusted CA certificates for verifying connecting KMIP servers; omitting either makes `Listener.Bind` fail with `ErrorKind.Configuration`. Whoever has no certificate of that CA does not get in (unless `WithInsecureAcceptAnyone()` is enabled for tests): what arrives here is key material to trust."
 msgstr "Ein Listener ist ein TLS-Server, der sowohl ein Paar aus Zertifikat und Schlüssel zum Vorlegen als auch vertrauenswürdige CA-Zertifikate zum Verifizieren der sich verbindenden KMIP-Server verlangt; fehlt eines von beiden, schlägt `Listener.Bind` mit `ErrorKind.Configuration` fehl. **Nur Server, deren Zertifikate auf diese CA zurückgehen, werden akzeptiert** (es sei denn, `WithInsecureAcceptAnyone()` ist für Tests eingeschaltet)."
+
+#: docs/csharp/server-requests.md
+msgid "**Every certificate of that CA gets in**, not only the one of the KMS. If the CA also signs the certificates of the clients of the KMS, each of them can push keys to this program. Say which servers are expected with `WithServerNames(...)` (from 1.6.0 on), or give a CA that signs nothing else."
+msgstr ""
+
+#: docs/csharp/server-requests.md
+msgid "`WithServerNames(...)` takes host names and IP addresses, and a certificate for any of them is enough. They are looked for as a client looks for the name of its server: in the *Subject Alternative Name* of the certificate, or in its *Common Name* if it has no host name there."
+msgstr ""
+
+#: docs/csharp/server-requests.md
+msgid "`WithCrlFile(path)`, or `WithCrlPem(pem)` in memory, has the revocation lists of the authorities of the chain, as [for a client](1): whose certificate is in one does not get in. The file is read again for each connection. Replace it before its *Next Update*: **with a list that has ended, or a file that cannot be used, nobody gets in**. Without them nothing looks at whether a certificate was revoked. From 1.6.0 on."
+msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`WithInsecureAcceptAnyone()`), the certificate, its dates and its authority are looked at each time. This is in the native library: the one inside the package does it, and one of your own, or installed on the system ([which is used](1)), has to be `kmipkit_c` 1.5.1 or newer."
@@ -3782,7 +3862,9 @@ msgid "`Accept()` yields one `Connection`, and `Serve(handler)` runs until that 
 msgstr "`Accept()` liefert eine `Connection`, und `Serve(handler)` läuft, bis diese Verbindung endet. Um mehrere Server gleichzeitig zu bedienen, geben Sie jede `Connection` einem eigenen Arbeitsthread (`new Thread(...) { IsBackground = true }` oder `TaskCreationOptions.LongRunning`), wobei sie sich einen threadsicheren `Handler` teilen:"
 
 #: docs/csharp/server-requests.md
-msgid "`Accept()` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`HandshakeTimeout`). From 1.4.0 on `Incoming()` only waits, and gives an `Incoming`: its `Peer` is the address of the server, and its `Handshake()`, in a thread of its own, gives the `Connection`:"
+#, fuzzy
+#| msgid "`Accept()` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`HandshakeTimeout`). From 1.4.0 on `Incoming()` only waits, and gives an `Incoming`: its `Peer` is the address of the server, and its `Handshake()`, in a thread of its own, gives the `Connection`:"
+msgid "`Accept()` does two things: it waits for a server to connect, and makes the TLS handshake with it. The handshakes of several servers go on beside each other: one that connects and says nothing holds no other. From 1.4.0 on `Incoming()` only waits, and gives an `Incoming`, for a program that looks at who connected first: its `Peer` is the address of the server, and its `Handshake()`, in a thread of its own, gives the `Connection`:"
 msgstr "`Accept()` tut zwei Dinge: Es wartet, bis sich ein Server verbindet, und macht den TLS-Handshake mit ihm. Ein Server, der sich verbindet und nichts sagt, hält diesen Aufruf so lange fest, wie der Handshake dauern darf (`HandshakeTimeout`). Ab 1.4.0 wartet `Incoming()` nur und liefert ein `Incoming`: Sein `Peer` ist die Adresse des Servers, und sein `Handshake()`, in einem eigenen Thread, liefert die `Connection`:"
 
 #: docs/csharp/server-requests.md
@@ -3822,7 +3904,9 @@ msgid "`Kmip.Respond(handler, requestBytes)` handles a single raw TTLV server-to
 msgstr "`Kmip.Respond(handler, requestBytes)` behandelt eine einzelne rohe TTLV-Anfragenachricht vom Server zum Client ohne Socket und gibt ein `Reply` mit `Bytes` und der sich ergebenden `Role` (`KmipKit.Spec.EndpointRole`) zurück:"
 
 #: docs/csharp/server-requests.md
-msgid "It also takes `timeStamp`, the *Time Stamp* of the response (null: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
+#, fuzzy
+#| msgid "It also takes `timeStamp`, the *Time Stamp* of the response (null: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
+msgid "It also takes `timeStamp`, the *Time Stamp* of the response (null: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgstr "Es nimmt auch `timeStamp`, den *Time Stamp* der Antwort (null: jetzt), und `maxMessageSize` und `maxDepth`, die Grenzen, mit denen die Anfrage gelesen wird (0: 16 MiB und 64 Ebenen). Eine Anfrage darüber wird mit *Invalid Message* beantwortet."
 
 #: docs/csharp/server-requests.md
@@ -3934,6 +4018,10 @@ msgid "It is of one column, serves many threads at once, and asks the KMS only w
 msgstr "Er gehört zu einer Spalte, dient vielen Threads zugleich und fragt das KMS nur, wenn er geöffnet wird. `Fingerprint` nimmt einen Text oder ein `byte[]` und liefert für null null; ein Text mit der Hälfte eines Surrogatpaars schlägt mit `ErrorKind.InvalidArgument` fehl."
 
 #: docs/csharp/envelope.md
+msgid "From 1.6.0 on the sealed key opens for its column alone. `NewKey` without the column makes one that opens for any, as those of 1.5, which the constructor still reads. `BlindIndex.BindKey(envelope, client, sealedKey, \"customers.iban\"u8)` seals one of those again for its column, with the same fingerprints, and `BlindIndex.OpenBound` takes no other: [of one column, or of any](1)."
+msgstr ""
+
+#: docs/csharp/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `TimeSpan`. Zero for either turns it off; less than a millisecond counts as one."
 msgstr "Ein Datenschlüssel für bis zu `messages` Nachrichten (höchstens 2^32) und eine `TimeSpan`. 0 bei einem von beiden schaltet es aus; weniger als eine Millisekunde zählt als eine."
 
@@ -4014,7 +4102,9 @@ msgid "Add a property that **returns the encrypted one and holds nothing**, and 
 msgstr "Fügen Sie eine Property hinzu, die **die verschlüsselte zurückgibt und nichts hält**, und kennzeichnen Sie sie mit `IsFingerprintedWithKmip`. EF Core schreibt den Fingerabdruck, wenn sich der Wert ändert, und eine Abfrage vergleicht sie mit dem Wert selbst:"
 
 #: docs/csharp/field-encryption.md
-msgid "The key of the fingerprints, `IndexKey` here, is made once with `BlindIndex.NewKey(envelope, client)` or [the command line](1), and kept in the settings in base64. The KMS is asked for it with the first value, not when the model is built, so `dotnet ef migrations` needs no KMS."
+#, fuzzy
+#| msgid "The key of the fingerprints, `IndexKey` here, is made once with `BlindIndex.NewKey(envelope, client)` or [the command line](1), and kept in the settings in base64. The KMS is asked for it with the first value, not when the model is built, so `dotnet ef migrations` needs no KMS."
+msgid "The key of the fingerprints, `IndexKey` here, is made once with `BlindIndex.NewKey(envelope, client, \"accounts.iban\"u8)` or [the command line](1), and kept in the settings in base64. With `bound: true`, from 1.6.0 on, only a key of that column is taken; without it, one of any column too, as those of 1.5, which `BlindIndex.BindKey` makes of one column with the same fingerprints ([of one column, or of any](2)). The KMS is asked for it with the first value, not when the model is built, so `dotnet ef migrations` needs no KMS."
 msgstr "Der Schlüssel der Fingerabdrücke, hier `IndexKey`, wird einmal mit `BlindIndex.NewKey(envelope, client)` oder [der Befehlszeile](1) erzeugt und in Base64 in den Einstellungen aufbewahrt. Das KMS wird beim ersten Wert danach gefragt, nicht wenn das Modell gebaut wird, `dotnet ef migrations` braucht also kein KMS."
 
 #: docs/csharp/field-encryption.md
@@ -5190,6 +5280,10 @@ msgid "`TransferReport` has `Objects`, `Notes`, `Complete`, `Stopped`, `Source` 
 msgstr "`TransferReport` hat `Objects`, `Notes`, `Complete`, `Stopped`, `Source` (den Namen) und `DryRun` und als Text `Text`, `Json` und `Csv`, die Tabelle der Kennungen. Zu jedem `TransferredObject` (null ist, was es nicht gibt):"
 
 #: docs/csharp/transfer.md
+msgid "Its identifier in each server. One with a zero character is not given (empty, and `null`), and `Reason` says so"
+msgstr ""
+
+#: docs/csharp/transfer.md
 msgid "A `TransferOutcome`: `Moved`, `AlreadyThere`, `WouldMove`, `Differs` or `NotMoved`"
 msgstr "Ein `TransferOutcome`: `Moved`, `AlreadyThere`, `WouldMove`, `Differs` oder `NotMoved`"
 
@@ -5570,16 +5664,18 @@ msgid "**In logs and `ToString()`.**"
 msgstr "**In Logs und `ToString()`.**"
 
 #: docs/csharp/safety.md
-msgid "`ClientOptions.ToString()` and `ListenerOptions.ToString()` redact `KeyPem`, `Pkcs12`, `KeyPassphrase`, and `Password` as `<set>`."
-msgstr "`ClientOptions.ToString()` und `ListenerOptions.ToString()` zeigen `KeyPem`, `Pkcs12`, `KeyPassphrase` und `Password` als `<set>`."
+msgid "`ClientOptions.ToString()` and `ListenerOptions.ToString()` redact `KeyPem`, `Pkcs12`, `KeyPassphrase`, and `Password` as `<set>`. From 1.6.0 on they show `HttpsPath` without its query, which may hold a token."
+msgstr ""
 
 #: docs/csharp/safety.md
-msgid "Request and response `ToString()` methods show `<N bytes>` in place of byte arrays."
+#, fuzzy
+#| msgid "Request and response `ToString()` methods show `<N bytes>` in place of byte arrays."
+msgid "Request and response `ToString()` methods show `<N bytes>` in place of byte arrays, and a text on one line: a line break is written `\\n`."
 msgstr "`ToString()` von Anfragen und Antworten zeigt `<N bytes>` anstelle von Byte-Arrays."
 
 #: docs/csharp/safety.md
-msgid "`Item.ToString()` and `Item.Describe()` hide byte strings, passwords and one time passwords."
-msgstr "`Item.ToString()` und `Item.Describe()` verbergen Byte Strings, Passwörter und Einmalpasswörter."
+msgid "`Item.ToString()` and `Item.Describe()` hide byte strings, passwords and one time passwords, and a vendor's texts and numbers, which KMIP does not say what they are."
+msgstr ""
 
 #: docs/csharp/safety.md
 msgid "`UnreadAnswer.ToString()` prints only encoding and sizes, never content."
@@ -5618,7 +5714,9 @@ msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unrele
 msgstr "[`bindings/csharp/CHANGELOG.md`](1): im Format von Keep a Changelog, mit nicht veröffentlichter Arbeit unter *Unreleased*."
 
 #: docs/csharp/stability.md
-msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3))."
+#, fuzzy
+#| msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3))."
+msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4))."
 msgstr "Semantic Versioning nach Kompatibilität. Ab 1.0.0 macht nur eine MAJOR-Version ein Programm inkompatibel: Eine MINOR fügt hinzu, eine PATCH behebt, und was veraltet ist, wird eine MINOR vor dem Entfernen gesagt ([was eine Versionsnummer sagt](1)). 1.5.0 ist die einzige Ausnahme ([warum](2), [was zu ändern ist](3))."
 
 #: docs/csharp/stability.md
@@ -5678,7 +5776,9 @@ msgid "Targets `net8.0` with `IsAotCompatible=true` and zero external NuGet runt
 msgstr "Zielt auf `net8.0` mit `IsAotCompatible=true` und ohne externe NuGet-Abhängigkeiten zur Laufzeit."
 
 #: docs/csharp/stability.md
-msgid "Everything public of the package stays as it is until a MAJOR release. A MINOR release adds to it, in the ways below. One addition needs care: when the KMIP specification gains a field, the generated response class gains a property and its constructor a parameter. Read response properties (`response.UniqueIdentifier`, `response.Data`) and do not call the constructors, and such a change never breaks your code."
+#, fuzzy
+#| msgid "Everything public of the package stays as it is until a MAJOR release. A MINOR release adds to it, in the ways below. One addition needs care: when the KMIP specification gains a field, the generated response class gains a property and its constructor a parameter. Read response properties (`response.UniqueIdentifier`, `response.Data`) and do not call the constructors, and such a change never breaks your code."
+msgid "Everything public of the package stays as it is until a MAJOR release. A MINOR release adds to it, in the ways below, and may [be stricter](1). One addition needs care: when the KMIP specification gains a field, the generated response class gains a property and its constructor a parameter. Read response properties (`response.UniqueIdentifier`, `response.Data`) and do not call the constructors, and such a change never breaks your code."
 msgstr "Alles Öffentliche des Pakets bleibt bis zu einem MAJOR-Release, wie es ist. Ein MINOR-Release fügt etwas hinzu, auf die Weisen unten. Eine Ergänzung braucht Aufmerksamkeit: Bekommt die KMIP-Spezifikation ein Feld dazu, bekommt die generierte Antwortklasse eine Property und ihr Konstruktor einen Parameter dazu. Lesen Sie die Propertys der Antworten (`response.UniqueIdentifier`, `response.Data`), und rufen Sie die Konstruktoren nicht auf, dann bricht eine solche Änderung Ihren Code nie."
 
 #: docs/csharp/stability.md
@@ -5686,7 +5786,9 @@ msgid "KMIP 3.0 is still a draft at OASIS and may evolve with the specification.
 msgstr "KMIP 3.0 ist bei OASIS noch ein Entwurf und kann sich mit der Spezifikation weiterentwickeln. `format: 1` der Serverprofile in YAML steht fest ([Format](1)). Verzweigen Sie bei [der Sonde](2) nach `ProbeExit`, `ProbeOutcome`, `ProbeRemains`, `ProbeVerdict` und den Namen von Einstellungen und Werten; der Text des Berichts für Menschen kann sich zwischen Versionen ändern."
 
 #: docs/csharp/stability.md
-msgid "Of the library inside the package (from 1.1.0 on), what is stable is how to choose it: `KMIPKIT_OPENSSL`, and that a library named or installed comes first ([install](1)); its file names (`kmipkit_c-system`, `kmipkit_c-bundled`) are not."
+#, fuzzy
+#| msgid "Of the library inside the package (from 1.1.0 on), what is stable is how to choose it: `KMIPKIT_OPENSSL`, and that a library named or installed comes first ([install](1)); its file names (`kmipkit_c-system`, `kmipkit_c-bundled`) are not."
+msgid "Of the library inside the package (from 1.1.0 on), what is stable is how to choose it: `KMIPKIT_OPENSSL`, and that a library named comes first ([install](1)); its file names (`kmipkit_c-system`, `kmipkit_c-bundled`) are not."
 msgstr "Stabil an der Bibliothek im Paket (ab 1.1.0) ist, wie sie gewählt wird: `KMIPKIT_OPENSSL` und dass eine genannte oder installierte Bibliothek Vorrang hat ([installieren](1)); ihre Dateinamen (`kmipkit_c-system`, `kmipkit_c-bundled`) sind es nicht."
 
 #: docs/csharp/stability.md

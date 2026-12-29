@@ -438,6 +438,10 @@ msgid "One that an administrator installed. Linux: `libkmipkit_c.so` or `libkmip
 msgstr "管理者がインストールしたもの。Linux: システムのローダーが探すところ（`LD_LIBRARY_PATH`、`ldconfig` のフォルダー）の `libkmipkit_c.so` または `libkmipkit_c.so.2`。macOS: `/usr/local/lib` の `libkmipkit_c.dylib` または `libkmipkit_c.2.dylib`。Windows: `node.exe` の隣、または `System32` の `kmipkit_c.dll`。作業フォルダーも、Windows の `PATH` も探しません。"
 
 #: docs/node/install.md
+msgid "A program with more rights than who started it (setuid, setgid, or a Node.js with capabilities) does not read `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY` nor `KMIPKIT_OPENSSL`: who started it wrote its environment. It gives the path to `loadLibrary`."
+msgstr ""
+
+#: docs/node/install.md
 msgid "The first two name one file, and only that file is tried. When none loads, the `LibraryError` says each file that was tried and why it failed ([troubleshooting](1)). `KMIPKIT_OPENSSL=system` or `bundled` takes only that one of step 3 ([configuration](2))."
 msgstr "最初の 2 つは 1 つのファイルを指定し、試すのはそのファイルだけです。どれも読み込めなければ、`LibraryError` が、試したそれぞれのファイルと、失敗した理由を示します（[トラブルシューティング](1)）。`KMIPKIT_OPENSSL=system` または `bundled` では、手順 3 のうちそれだけを使います（[設定](2)）。"
 
@@ -626,6 +630,10 @@ msgid "For `listener.ts`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` a
 msgstr "`listener.ts` 用: 待ち受けるアドレス。その場合、`KMIP_CERT` と `KMIP_KEY` はリスナーの証明書と鍵、`KMIP_CA` は受け入れるサーバーの認証局です（3 つとも必須）。"
 
 #: bindings/node/examples/README.md
+msgid "For `listener.ts`: the name that the certificate of the servers it accepts must be for."
+msgstr ""
+
+#: bindings/node/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.ts`, `batch.ts`, `pool.ts`, `async-pool.ts`, `diagnostics.ts`, `request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `tape.ts`, `connect.ts`, `key-lifecycle.ts` and `config-secret.ts` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.ts` (its HTTPS port as the second server). `sign.ts`, `certificate.ts` and `wrap-export.ts` need what it does not have (key pairs, *Sign*, key wrapping, certificates); `encrypt.ts`, `envelope.ts` and `field-encryption.ts` need a port of its `--identity`, which does AES-GCM; `jwt.ts`, `signing-key.ts`, `byok.ts` and `transfer.ts` need the servers it starts when it reads a line ([which](2)). It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
 msgstr "手元に KMIP サーバーがない場合。リポジトリのテストサーバーは、*Create*、*Register*、*Get*、*Get Attributes*、*Locate*、*Activate*、*Revoke*、*Deactivate*、*Destroy*、*Add*、*Set*、*Modify*、*Delete Attribute*、*Re-key*、*Re-key Key Pair*、*Encrypt* と *Decrypt*（鍵との XOR で、暗号ではありません）、*Discover Versions*、*Query*（どの製品かは示しません）に応答します（[方法](1)）。`quickstart.ts`、`batch.ts`、`pool.ts`、`async-pool.ts`、`diagnostics.ts`、`request-hook.ts`、`telemetry.ts`、`reencrypt.ts`、`tape.ts`、`connect.ts`、`key-lifecycle.ts` と `config-secret.ts`（この最後の 2 つには `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` を指定）、`profiles.ts`（2 つ目のサーバーとして、その HTTPS のポートを使用）には十分です。`sign.ts`、`certificate.ts`、`wrap-export.ts` には、それにないもの（鍵ペア、*Sign*、鍵のラップ、証明書）が必要です。`encrypt.ts`、`envelope.ts`、`field-encryption.ts` には、AES-GCM を行う、`--identity` のポートが必要です。`jwt.ts`、`signing-key.ts`、`byok.ts`、`transfer.ts` には、行を読み取ると起動するサーバーが必要です（[どのサーバーか](2)）。渡されたディレクトリに自分の証明書を作り、`ready <TLS port> <HTTPS port>` を表示し、標準入力が閉じると止まります。"
 
@@ -662,7 +670,9 @@ msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 a
 msgstr "TypeScript と JavaScript で使う、Node.js 22.13 以降のための、Key Management Interoperability Protocol（KMIP 2.0、2.1、3.0）のクライアントです。TLS または HTTPS で、TTLV、JSON、XML を使う仕様のすべての操作、バッチ、クライアントのプール、非同期プール、サーバーがクライアントに送るものへの応答があります。サーバーを待つ呼び出しがイベントループをブロックすることはなく、それぞれ promise を返します。デフォルトでは、KMIP が定めるとおりに書きます。KMIP が許す形の一部だけを読み取るサーバーには、**プロファイル**（`profile: Profile.find('Cosmian KMS', '5.30.0')`）、または接続、1 つの呼び出し、バッチの設定で対応するので、1 つのプログラムが、同じコードで複数のサーバーと通信できます。`client.detectProfile()` は、どのプロファイルが必要かをサーバーに尋ね、ライブラリにないプロファイルは、実行時にファイルから読み込みます。KMIPKit のネイティブライブラリ（C のインターフェイスを持つ Rust）を Node-API で呼び出します。パッケージにほかの依存関係はありません。"
 
 #: bindings/node/README.md
-msgid "The package is new: 1.3.0 is its first version. It has one maintainer. What changes is in the [changelog](1). Only a MAJOR version breaks a program, but for 1.5.0, the one exception ([stability](2))."
+#, fuzzy
+#| msgid "The package is new: 1.3.0 is its first version. It has one maintainer. What changes is in the [changelog](1). Only a MAJOR version breaks a program, but for 1.5.0, the one exception ([stability](2))."
+msgid "The package is new: 1.3.0 is its first version. It has one maintainer. What changes is in the [changelog](1). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](2))."
 msgstr "パッケージは新しく、1.3.0 が最初のバージョンです。メンテナーは 1 人です。変更は[変更履歴](1)にあります。プログラムを壊すのは MAJOR バージョンだけです。唯一の例外は 1.5.0 です（[安定性](2)）。"
 
 #: bindings/node/README.md
@@ -1190,6 +1200,10 @@ msgid "KMIP 3.0: the object whose *Name* is the text"
 msgstr "KMIP 3.0: *Name* がそのテキストであるオブジェクト"
 
 #: docs/node/requests.md
+msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the identifier as the response has it, a `string` or an `Id` (the type `Identifier`), and not its `String(...)`; if you store the text, store its `kind` with it."
+msgstr ""
+
+#: docs/node/requests.md
 msgid "`null` or `undefined` as the identifier of a [shortcut](1) (`client.destroy(null)`, `batch.get(null)`) is a `TypeError`: without an identifier, in a batch, the server takes the object of the request before. Write `Id.placeholder()` when it is what you mean. An empty text is sent as it is, and the server says that there is no such object. `certify` takes `null` with a `certificateRequestValue`, which has the key in it. A request object is sent as written, and so is an operation whose fields are all optional (`client.archive()`): without an identifier, the server uses the placeholder. `null` as the data is a `TypeError` too, and an empty `Uint8Array` is no data. It is right where the call gives a digest (`digestedData`) or says that it is a part of a longer operation (`correlationValue`, `initIndicator`, `finalIndicator`)."
 msgstr "[ショートカット](1)の識別子としての `null` または `undefined`（`client.destroy(null)`、`batch.get(null)`）は `TypeError` です。バッチで識別子がなければ、サーバーは前のリクエストのオブジェクトを使うからです。それを意図する場合は `Id.placeholder()` と書いてください。空のテキストはそのまま送信され、そのようなオブジェクトがないことをサーバーが示します。`certify` は、鍵が中にある `certificateRequestValue` と一緒なら `null` を受け取ります。リクエストオブジェクトは書いたとおりに送信され、フィールドがすべて任意の操作（`client.archive()`）も同じです。識別子がなければ、サーバーはプレースホルダーを使います。データとしての `null` も `TypeError` で、データなしは空の `Uint8Array` です。呼び出しがダイジェストを渡すか（`digestedData`）、より長い操作の一部であることを示す場合（`correlationValue`、`initIndicator`、`finalIndicator`）は、それでかまいません。"
 
@@ -1258,7 +1272,9 @@ msgid "`Item.protocolVersion(version)`; read with `getProtocolVersion()`"
 msgstr "`Item.protocolVersion(version)`。`getProtocolVersion()` で読み取る"
 
 #: docs/node/requests.md
-msgid "`Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`, a `DecodeLimits`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it fails with `InvalidArgument`. One of the two left out, or 0, is 16 MiB or 64 levels. Without the object, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on"
+#, fuzzy
+#| msgid "`Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`, a `DecodeLimits`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it fails with `InvalidArgument`. One of the two left out, or 0, is 16 MiB or 64 levels. Without the object, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on"
+msgid "`Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8, maxMessageItems: 1000 })`, a `DecodeLimits`: the most bytes read, in the three encodings, the deepest nesting (at most 128) and, from 1.6.0 on, the most items, counting each structure and each field; beyond one it fails with `InvalidArgument`. One left out, or 0, is 16 MiB, 64 levels or 262,144 items (or one for each 64 bytes of `maxMessageSize` if that is more). Without the object, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on"
 msgstr "`DecodeLimits` を渡す `Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`: 3 つのエンコーディングで読み取る最大のバイト数と、ネストの最大の深さ（最大 128）。どちらかを超えると `InvalidArgument` で失敗する。一方を省くと、それ、または 0 は、16 MiB または 64 階層になる。オブジェクトがなければ、TTLV は任意のサイズ、JSON と XML は 16 MiB まで、ネストは 64 階層まで。1.4.0 以降"
 
 #: docs/node/requests.md
@@ -1290,8 +1306,8 @@ msgid "What is read from an item is a copy: changing it does not change its pare
 msgstr "アイテムから読み取ったものはコピーで、変えても親は変わらず、逆も同じです。`item.clone()` は全体をコピーします。"
 
 #: docs/node/requests.md
-msgid "`item.equals(other)` compares tag, type and value all the way down. `===` compares the two objects."
-msgstr "`item.equals(other)` は、タグ、型、値を最後まで比較します。`===` は 2 つのオブジェクトを比較します。"
+msgid "`item.equals(other)` compares tag, type and value all the way down; a *Big Integer* is its bytes, so `01` is not `00 01` (from 1.6.0 on; before, they were compared as TTLV writes them, which is what `encode()` gives). `===` compares the two objects."
+msgstr ""
 
 #: docs/node/requests.md
 msgid "`describe()`, `String(item)`, `console.log(item)` and `JSON.stringify(item)` show the size of a Byte String or a Big Integer, which may be a key, and nothing of a password. `encode`, `value` and `getBytes()` give the value."
@@ -1742,6 +1758,10 @@ msgid "**Taking it out wrapped** is the same *Get*, with a *Key Wrapping Specifi
 msgstr "**ラップして取り出す** には、同じ *Get* に、ラップする鍵を示す *Key Wrapping Specification* を付けます。エンコーディングなしの AES Key Wrap では、RFC 3394 のどの実装でもアンラップできるものが返されます。"
 
 #: docs/node/keys.md
+msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`wrap-export.ts`](1) does."
+msgstr ""
+
+#: docs/node/keys.md
 msgid "*[Export](1)* and *[Import](2)* do the same with the attributes of the object."
 msgstr "*[Export](1)* と *[Import](2)* は、オブジェクトの属性とともに同じことを行います。"
 
@@ -1858,6 +1878,10 @@ msgid "A setting cannot be used: a file that is not there, a key that cannot be 
 msgstr "設定を使えません: 存在しないファイル、読み取れない鍵、名前またはアドレスだけではないホスト"
 
 #: docs/node/errors.md
+msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothingWasSent` says (from 1.6.0 on)"
+msgstr ""
+
+#: docs/node/errors.md
 msgid "The server cannot be reached, or the connection broke"
 msgstr "サーバーに到達できないか、接続が切れた"
 
@@ -1874,8 +1898,10 @@ msgid "Maybe: `nothingWasSent` says"
 msgstr "可能性あり: `nothingWasSent` が示す"
 
 #: docs/node/errors.md
-msgid "The TLS handshake failed: the server's certificate is not trusted, or is for another name"
-msgstr "TLS ハンドシェイクが失敗した: サーバーの証明書が信頼されていないか、別の名前のもの"
+#, fuzzy
+#| msgid "The TLS handshake failed: the server's certificate is not trusted, or not for that name. (Under TLS 1.3 a server refuses the client's certificate after the handshake, so that one is a `ConnectionFailure`: [troubleshooting](1).)"
+msgid "The TLS handshake failed: the server's certificate is not trusted, or is for another name. From `Listener.accept`: of one server that connected; the listener is still usable, accept again."
+msgstr "TLS ハンドシェイクが失敗しました。サーバーの証明書が信頼されていないか、その名前のものではありません。（TLS 1.3 では、サーバーはハンドシェイクの後にクライアントの証明書を拒否するので、その場合は `ConnectionFailure` です: [トラブルシューティング](1)。）"
 
 #: docs/node/errors.md
 msgid "The request is not valid KMIP in the version in use (`isNotInVersion`), or uses what the declared product does not have"
@@ -1922,6 +1948,10 @@ msgid "The [request hook](1) refused the request; its reason is in the message"
 msgstr "[リクエストフック](1)がリクエストを拒否した。理由はメッセージにある"
 
 #: docs/node/errors.md
+msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothingWasSent` says (from 1.6.0 on)"
+msgstr ""
+
+#: docs/node/errors.md
 msgid "Sealed data of the [envelope](1) does not open: it was changed, or the context or the key is another. One message for all, which does not say which."
 msgstr "[エンベロープ](1)のシールしたデータを開けません: 変更されたか、コンテキストまたは鍵が違います。すべてに同じメッセージで、どれかは示しません。"
 
@@ -1966,8 +1996,8 @@ msgid "Of a `Pending`, what to give to *Poll*; empty otherwise"
 msgstr "`Pending` の場合の、*Poll* に渡すもの。ほかの場合は空"
 
 #: docs/node/errors.md
-msgid "Whether it is certain that the server received nothing"
-msgstr "サーバーが何も受け取っていないことが確実かどうか"
+msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+msgstr ""
 
 #: docs/node/errors.md
 msgid "Whether the connection is what failed"
@@ -1982,12 +2012,18 @@ msgid "Whether an `AcceptedConnection` ended because this program closed it, and
 msgstr "`AcceptedConnection` が、失われたのではなく、このプログラムが閉じたために終わったかどうか（[リスナー](1)）。1.5.0 以降。"
 
 #: docs/node/errors.md
-msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waitedMs` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about, a `bigint` that `JSON.stringify` writes as a text), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them."
+#, fuzzy
+#| msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waitedMs` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about, a `bigint` that `JSON.stringify` writes as a text), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them."
+msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requestedIdentifier` and `answeredIdentifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadableAttributes` (the tags of the attributes not read), `serverVersions` (those the server offered when none is in common, as `\"1.4\"`), `waitedMs` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `itemName` with `kmipVersion`, or with `product` and `productVersion` (what that version of KMIP or of a vendor's product lacks), `productVersions` (those a profile knows, when it is asked for another), `tag`, `parentTag`, `expectedTag`, `expectedType` and `foundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlvProblem` (a `TtlvProblem`), `ttlvOffset` and `ttlvValue` (what is wrong with the TTLV, at which byte, and the number it is about, a `bigint` that `JSON.stringify` writes as a text), `itemPath` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profileFile`, `profileLine`, `profileColumn` and `profileKey` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `null`, empty or 0. `null` if the failure has none of them."
 msgstr "プログラムがテキストの中を探さなくて済むように、エラーが値として知っているもの、`ErrorValues`: `requestedIdentifier` と `answeredIdentifier`（別のオブジェクトについてのレスポンス）、`unreadableAttributes`（読み取れなかった属性のタグ）、`serverVersions`（共通のものがないときに、サーバーが提供したもの。`\"1.4\"` のように）、`waitedMs`（すべての接続が使われていたプールの場合。ミリ秒単位で、1 ミリ秒未満は切り捨て）、`itemName` と `kmipVersion`、または `product` と `productVersion`（KMIP の、またはベンダーの製品のそのバージョンにないもの）、`productVersions`（別のものを求められたときに、プロファイルが知っているもの）、`tag`、`parentTag`、`expectedTag`、`expectedType`、`foundType`（KMIP の定義と異なるメッセージのアイテム、それが入っている構造体、求められていたもの）、`missing` と `unexpected`（その構造体にアイテムがないのか、あるべきではないのにあるか、KMIP が許すより多くあるのか）、`ttlvProblem`（`TtlvProblem`）、`ttlvOffset` と `ttlvValue`（TTLV の何が、どのバイトで誤っているかと、関係する数値。`JSON.stringify` がテキストとして書く `bigint`）、`itemPath`（JSON または XML の文書のどこが誤っているか）、`problem`（値、文書、プロファイルの何が誤っているか。場所は示さない）、`step`（クラウド用の鍵のラップが何をしていたか）、`profileFile`、`profileLine`、`profileColumn`、`profileKey`（プロファイルのどこが誤っているか）。`setting` は使えない TLS の設定で、[すべての言語で同じ語](1)で示します（1.5.0 以降）。その失敗のものではないものは、`null`、空、0 です。失敗にどれもなければ `null` です。"
 
 #: docs/node/errors.md
 msgid "[Below](1); or `null`"
 msgstr "[下記](1)。なければ `null`"
+
+#: docs/node/errors.md
+msgid "The encoding (`Encoding`) that answer arrived in, kept or not; or `null`. From 1.6.0 on."
+msgstr ""
 
 #: docs/node/errors.md
 msgid "The texts are for people and change between versions: decide by the class, `kind` and `resultReason`, not by `resultMessage`, which differs between servers. The names in a hint are those of this package (`Client.locate`, `Options.timeoutMs`). No error holds key material, nor has the data of the call in its `cause`: the library's messages name tags and identifiers, never values, and the *Result Message* is what the server chose to write."
@@ -2334,7 +2370,9 @@ msgid "Its port. 0 is refused."
 msgstr "そのポート。0 は拒否されます。"
 
 #: docs/node/settings.md
-msgid "The authorities to trust, as a PEM file or in memory. Several go in one PEM, one after another."
+#, fuzzy
+#| msgid "The authorities to trust, as a PEM file or in memory. Several go in one PEM, one after another."
+msgid "The authorities to trust, as a PEM file or in memory. Several go in one PEM, one after another. A revocation list in it is refused: that goes in `crlFile` ([how](1); from 1.6.0 on)."
 msgstr "信頼する認証局を、PEM ファイルまたはメモリで。複数のものは、1 つの PEM に順に並べます。"
 
 #: docs/node/settings.md
@@ -2786,7 +2824,9 @@ msgid "A receipt of another batch is a `RangeError`."
 msgstr "別のバッチのレシートは `RangeError` です。"
 
 #: docs/node/batches.md
-msgid "A batch is sent once: after that, adding to it and sending it again are an `InvalidRequest`, and another has to be made. If the error of `sendBatch` says that nothing was sent (`error.nothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
+#, fuzzy
+#| msgid "A batch is sent once: after that, adding to it and sending it again are an `InvalidRequest`, and another has to be made. If the error of `sendBatch` says that nothing was sent (`error.nothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
+msgid "A batch is sent once: after that, adding to it and sending it again are an `InvalidRequest`, and another has to be made. If the error of `sendBatch` says that nothing was sent (`error.nothingWasSent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again, with the `options` it has then: one that was taken back is not sent."
 msgstr "バッチは 1 回だけ送信されます。その後の追加と再度の送信は `InvalidRequest` になり、別のものを作らなければなりません。`sendBatch` のエラーが、何も送信されなかったことを示す場合は（`error.nothingWasSent`: リクエストのないバッチ、拒否したリクエストフック、到達できないサーバー）、バッチは以前のままで、もう一度送信できます。"
 
 #: docs/node/batches.md
@@ -3026,8 +3066,14 @@ msgid "Nothing interrupts a request of a `Client`, nor of one lent by a `Pool`: 
 msgstr "`Client` のリクエストも、`Pool` が貸し出したクライアントのリクエストも、中断するものはありません。呼び出しの `signal` はエラーになります。制限するのは時間で、接続または 1 つの `call` の `exchangeTimeoutMs` です。"
 
 #: docs/node/concurrency.md
-msgid "The package makes its own threads, one for each call in progress of a `Client`, and one for all the requests of an `AsyncPool`; a thread without work ends after ten seconds. Calls that wait for their turn in a client, or for a client of a `Pool`, have none: a list of thousands of values opened at once through a pool of 4 uses 4 threads. What has no such turn takes one for each call in progress, however many there are: the `accept()` of a listener, the `serve` of each connection, and `validateRequest` and `previewRequest` of an `AsyncPool`. A call for which the system gives no thread rejects, and nothing was sent. They are not those of libuv (`UV_THREADPOOL_SIZE` does not matter), so a slow KMS does not hold up files or DNS."
+#, fuzzy
+#| msgid "The package makes its own threads, one for each call in progress of a `Client`, and one for all the requests of an `AsyncPool`; a thread without work ends after ten seconds. Calls that wait for their turn in a client, or for a client of a `Pool`, have none: a list of thousands of values opened at once through a pool of 4 uses 4 threads. What has no such turn takes one for each call in progress, however many there are: the `accept()` of a listener, the `serve` of each connection, and `validateRequest` and `previewRequest` of an `AsyncPool`. A call for which the system gives no thread rejects, and nothing was sent. They are not those of libuv (`UV_THREADPOOL_SIZE` does not matter), so a slow KMS does not hold up files or DNS."
+msgid "The package makes its own threads, one for each call in progress of a `Client`, and one for all the requests of an `AsyncPool`; a thread without work ends after ten seconds. Calls that wait for their turn in a client, or for a client of a `Pool`, have none: a list of thousands of values opened at once through a pool of 4 uses 4 threads. What has no such turn takes one for each call in progress, however many there are: the `accept()` of a listener, the `serve` of each connection, and `validateRequest` and `previewRequest` of an `AsyncPool`. A call for which the system gives no thread rejects, and nothing was sent. The threads are not those of libuv (`UV_THREADPOOL_SIZE` does not matter), so a slow KMS does not hold up files or DNS."
 msgstr "パッケージは独自のスレッドを作ります: `Client` の進行中の呼び出しごとに 1 つ、`AsyncPool` のすべてのリクエストに 1 つ。処理のないスレッドは 10 秒後に終わります。クライアントの中で順番を待つ呼び出しや、`Pool` のクライアントを待つ呼び出しに、スレッドはありません。サイズ 4 のプールを通して数千の値を同時に開いても、使うスレッドは 4 つです。そのような順番がないものは、いくつあっても、進行中の呼び出しごとに 1 つ使います: リスナーの `accept()`、それぞれの接続の `serve`、`AsyncPool` の `validateRequest` と `previewRequest`。システムがスレッドを与えない呼び出しは失敗し、何も送信されていません。libuv のものではないので（`UV_THREADPOOL_SIZE` は関係しません）、遅い KMS がファイルや DNS を待たせることはありません。"
+
+#: docs/node/concurrency.md
+msgid "A listener has 64 servers at most between connecting and the end of their handshake, and 16 from one address, those of `incoming()` too ([`maxHandshakes`](1), from 1.6.0 on). The connections it has let in have no such limit: the program says how many it serves at once."
+msgstr ""
 
 #: docs/node/concurrency.md
 msgid "What runs on the event loop is short: checking and copying the arguments, and copying the answer. What asks nothing of the network is synchronous: `Item`, `Attributes`, `Envelope.info`, the profiles. So is what reads a small file: `Envelope.infoFile`, `Profile.fromFile`."
@@ -3074,7 +3120,9 @@ msgid "[`examples/listener.ts`](1) accepts the connections a server opens and pr
 msgstr "[`examples/listener.ts`](1) は、サーバーが開く接続を受け入れ、送られてきたものを表示します。複数のサーバーに同時に応答し、リスナーが閉じられると終わるループ:"
 
 #: docs/node/server-requests.md
-msgid "`accept()` does the TLS handshake and gives an `AcceptedConnection`, with `peer` (the address of the server) and `peerCertificate` (in DER)."
+#, fuzzy
+#| msgid "`accept()` does the TLS handshake and gives an `AcceptedConnection`, with `peer` (the address of the server) and `peerCertificate` (in DER)."
+msgid "`accept()` does the TLS handshake and gives an `AcceptedConnection`, with `peer` (the address of the server) and `peerCertificate` (in DER). The handshakes of several servers go on beside each other: one that connects and says nothing holds no other."
 msgstr "`accept()` は TLS ハンドシェイクを行い、`peer`（サーバーのアドレス）と `peerCertificate`（DER）を持つ `AcceptedConnection` を返します。"
 
 #: docs/node/server-requests.md
@@ -3082,7 +3130,9 @@ msgid "From 1.5.1 on, every connection makes a whole handshake: the listener kee
 msgstr "1.5.1 以降、すべての接続が完全なハンドシェイクを行います。リスナーは TLS セッションを保持せず、そのためのチケットも渡しません。誰でも受け入れる場合（`insecureAcceptAnyone`）を除き、証明書、その日付、認証局を毎回確認します。これはネイティブライブラリの動作です。パッケージの中のものはそうしますが、独自のもの（[どれを使うか](1)）は、`kmipkit_c` 1.5.1 以降でなければなりません。"
 
 #: docs/node/server-requests.md
-msgid "`incoming()`, from 1.4.0 on, only waits for a server to connect, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()` gives the `AcceptedConnection`. A loop that does not wait for `handshake()` accepts the next server meanwhile, so that a slow one holds no other. `close()` of one whose handshake was not made closes its connection, and `closed` says whether the handshake can no longer be made."
+#, fuzzy
+#| msgid "`incoming()`, from 1.4.0 on, only waits for a server to connect, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()` gives the `AcceptedConnection`. A loop that does not wait for `handshake()` accepts the next server meanwhile, so that a slow one holds no other. `close()` of one whose handshake was not made closes its connection, and `closed` says whether the handshake can no longer be made."
+msgid "`incoming()`, from 1.4.0 on, only waits for a server to connect, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()` gives the `AcceptedConnection`: for a program that looks at who connected first. `close()` of one whose handshake was not made closes its connection, and `closed` says whether the handshake can no longer be made."
 msgstr "1.4.0 以降の `incoming()` は、サーバーの接続を待つだけで、`Incoming` を返します。その `peer` はサーバーのアドレスで、`handshake()` は `AcceptedConnection` を返します。`handshake()` を待たないループは、その間に次のサーバーを受け入れるので、遅いサーバーがほかのものを待たせることはありません。ハンドシェイクを行わなかったものを `close()` すると、その接続が閉じられます。`closed` は、もうハンドシェイクを行えないかどうかを示します。"
 
 #: docs/node/server-requests.md
@@ -3190,8 +3240,24 @@ msgid "`caFile`, `caFiles` (a list) or `caPem`"
 msgstr "`caFile`、`caFiles`（リスト）、または `caPem`"
 
 #: docs/node/server-requests.md
-msgid "The authorities whose servers are accepted"
-msgstr "受け入れるサーバーの認証局"
+msgid "The authorities whose servers are accepted. A revocation list in them is refused by `Listener.bind`: nobody would look at it"
+msgstr ""
+
+#: docs/node/server-requests.md
+msgid "`serverNames` (a list)"
+msgstr ""
+
+#: docs/node/server-requests.md
+msgid "The names of the servers accepted: host names or IP addresses. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/server-requests.md
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on"
+msgstr ""
+
+#: docs/node/server-requests.md
+msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on"
+msgstr ""
 
 #: docs/node/server-requests.md
 msgid "Accept whoever connects. For tests only: what arrives is key material to trust. `verifiesClients(options)` says whether a listener with the options asks for a certificate: true unless this is set (from 1.4.0 on)."
@@ -3210,8 +3276,12 @@ msgid "How long `accept` waits before a `TimeoutFailure`; accept again. 0 does n
 msgstr "`TimeoutFailure` になる前に `accept` が待つ時間。もう一度受け入れてください。0 では待たずに、すでに接続しているサーバーを受け入れる"
 
 #: docs/node/server-requests.md
-msgid "The longest a whole TLS handshake may take"
-msgstr "TLS ハンドシェイク全体にかけてよい最長の時間"
+msgid "`timeoutMs`, and 30 seconds at most"
+msgstr ""
+
+#: docs/node/server-requests.md
+msgid "The longest a whole TLS handshake may take. Negative: each read and write has `timeoutMs`, and `accept` makes one handshake after another"
+msgstr ""
 
 #: docs/node/server-requests.md
 msgid "120 seconds, or `timeoutMs` if that is longer; none if that is off"
@@ -3228,6 +3298,10 @@ msgstr "Mozilla の「intermediate」リスト"
 #: docs/node/server-requests.md
 msgid "The TLS 1.2 and TLS 1.3 suites accepted"
 msgstr "受け入れる TLS 1.2 と TLS 1.3 の暗号スイート"
+
+#: docs/node/server-requests.md
+msgid "16 MiB, 64"
+msgstr "16 MiB、64"
 
 #: docs/node/server-requests.md
 msgid "The largest and most deeply nested message accepted"
@@ -3250,11 +3324,29 @@ msgid "A negative time is no limit. A time of 0 is refused, but in `acceptTimeou
 msgstr "負の時間は無制限です。0 の時間は拒否されます。ただし、待たないことを意味する `acceptTimeoutMs` を除きます。"
 
 #: docs/node/server-requests.md
+msgid "**Every certificate of that authority gets in**, not only the one of the KMS. If the authority also signs the certificates of the clients of the KMS, each of them can push keys to this program. Say which servers are expected with `serverNames` (from 1.6.0 on), or give an authority that signs nothing else."
+msgstr ""
+
+#: docs/node/server-requests.md
+msgid "`serverNames` takes host names and IP addresses, and a certificate for any of them is enough. They are looked for as a client looks for the name of its server: in the *Subject Alternative Name* of the certificate, or in its *Common Name* if it has no host name there."
+msgstr ""
+
+#: docs/node/server-requests.md
+msgid "`crlFile`, or `crlPem` in memory, has the revocation lists of the authorities of the chain, as [for a client](1): whose certificate is in one does not get in. The file is read again for each connection. Replace it before its *Next Update*: **with a list that has ended, or a file that cannot be used, nobody gets in**. Without them nothing looks at whether a certificate was revoked. From 1.6.0 on."
+msgstr ""
+
+#: docs/node/server-requests.md
+msgid "At most 64 servers may be in their TLS handshake at once (`maxHandshakes`), and 16 from one address (`maxHandshakesPerAddress`): who connects past that is closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same address, raise the second. Many addresses can still take them all: keep the port behind a firewall where others than the servers can reach it. From 1.6.0 on."
+msgstr ""
+
+#: docs/node/server-requests.md
 msgid "A server may ask a client for the roles to be exchanged (*Set Endpoint Role*), and then send its requests over the same connection. `client.serve(handler)` does that, and gives the `ServeEnd`. It needs a connection straight over TLS that stays open: over HTTPS, with `Connection.PER_REQUEST` or over a [transport of the program](1) without `receive` and `reply`, it is a `ConfigurationError` before anything is sent. Waiting for each request is subject to the client's timeout (30 seconds): connect with a negative `timeoutMs` to wait for as long as it takes."
 msgstr "サーバーは、クライアントに役割の入れ替えを求め（*Set Endpoint Role*）、その後、同じ接続でリクエストを送れます。`client.serve(handler)` はそれを行い、`ServeEnd` を返します。開いたままの、TLS で直接の接続が必要です。HTTPS、`Connection.PER_REQUEST`、`receive` と `reply` のない[プログラムのトランスポート](1)では、何かを送信する前に `ConfigurationError` になります。それぞれのリクエストを待つ時間には、クライアントのタイムアウト（30 秒）が適用されます。必要なだけ待つには、負の `timeoutMs` で接続してください。"
 
 #: docs/node/server-requests.md
-msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
+#, fuzzy
+#| msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
+msgid "`respond(handler, message)` answers one request message (TTLV) and gives `response`, the message to send back, and `role`, the `EndpointRole` that the client has after it: for a program that receives the messages in its own way. A third argument, a `RespondOptions`, has `timeStamp`, the *Time Stamp* of the response in seconds since 1970 (not given: now), and `maxMessageSize` and `maxDepth`, the limits the request is read with (not given: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `maxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `maxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgstr "`respond(handler, message)` は、1 つのリクエストメッセージ（TTLV）に応答し、返信するメッセージ `response` と、その後のクライアントの `EndpointRole` である `role` を返します。独自の方法でメッセージを受け取るプログラムのためのものです。3 つ目の引数 `RespondOptions` には、1970 年からの秒数で示すレスポンスの *Time Stamp* である `timeStamp`（指定なし: 現在）と、リクエストを読み取る上限である `maxMessageSize` と `maxDepth`（指定なし: 16 MiB と 64 階層）があります。それを超えるリクエストには、*Invalid Message* で応答します。"
 
 #: docs/node/server-requests.md
@@ -3486,7 +3578,9 @@ msgid "[`certificate.ts`](1) sends it when `KMIP_PROFILE` names Cosmian KMS. It 
 msgstr "[`certificate.ts`](1) は、`KMIP_PROFILE` が Cosmian KMS を示す場合に、これを送信します。[interop.md](2) に記録された、1 つのサーバーに対する適応で、プログラムが送信しない限り、送信されることはありません。"
 
 #: docs/node/vendors.md
-msgid "`vendors` in the options, or `client.addVendor(...)`, says which products the server is: a name, or `{ product, version }`. It never changes what a request means. It names the vendor's values in traces and previews, reads its names in JSON and XML, writes them with `extensionNames: ExtensionNames.BY_NAME`, and with a `version` refuses what that version does not have. A [profile](1) declares its product."
+#, fuzzy
+#| msgid "`vendors` in the options, or `client.addVendor(...)`, says which products the server is: a name, or `{ product, version }`. It never changes what a request means. It names the vendor's values in traces and previews, reads its names in JSON and XML, writes them with `extensionNames: ExtensionNames.BY_NAME`, and with a `version` refuses what that version does not have. A [profile](1) declares its product."
+msgid "`vendors` in the options, or `client.addVendor(...)`, says which products the server is: a name, or `{ product, version }`. It never changes what a request means. It names the vendor's tags, and the values of its enumerations, in traces and previews (a text or a number under such a tag is [`(hidden)`](1) all the same), reads its names in JSON and XML, writes them with `extensionNames: ExtensionNames.BY_NAME`, and with a `version` refuses what that version does not have. A [profile](2) declares its product."
 msgstr "オプションの `vendors`、または `client.addVendor(...)` は、サーバーがどの製品かを示します: 名前、または `{ product, version }`。リクエストの意味を変えることは決してありません。トレースとプレビューでベンダーの値を名前で示し、JSON と XML でその名前を読み取り、`extensionNames: ExtensionNames.BY_NAME` では名前で書き、`version` を指定すると、そのバージョンにないものを拒否します。[プロファイル](1)は、その製品を宣言します。"
 
 #: docs/node/vendors.md
@@ -3574,7 +3668,9 @@ msgid "`event.text` is all of it as text."
 msgstr "`event.text` は、そのすべてのテキストです。"
 
 #: docs/node/diagnostics.md
-msgid "**It never shows** a key, data, an IV, a signature or a password: only the size of the first ones, and `(hidden)` for a password. It does show names, identifiers and numbers."
+#, fuzzy
+#| msgid "**It never shows** a key, data, an IV, a signature or a password: only the size of the first ones, and `(hidden)` for a password. It does show names, identifiers and numbers."
+msgid "**It never shows** a key, data, an IV, a signature or a password: only the size of the first ones, and `(hidden)` for a password and for a vendor's text or number, which KMIP does not say what it is. It does show names, identifiers and numbers."
 msgstr "鍵、データ、IV、署名、パスワードを **示すことは決してありません**。前者はサイズだけを、パスワードは `(hidden)` を示します。名前、識別子、数値は示します。"
 
 #: docs/node/diagnostics.md
@@ -3858,11 +3954,15 @@ msgid "**Opening a stream writes data before its end is verified.** Each segment
 msgstr "**ストリームを開くと、終わりを検証する前にデータが書き出されます。** それぞれのセグメントは書き出す前に認証されますが、途中で切れたデータは、最後になって初めて分かります。`openStream` が失敗した場合は、書き出したものをすべて破棄してください。`openFile` は、それを代わりに行います。"
 
 #: docs/node/envelope.md
-msgid "A stream that fails, fails the call with its own error. The client is taken while the stream runs: use one of a pool. A stream of the program that asks the same client for something would wait for itself: a `StateError`."
+#, fuzzy
+#| msgid "A stream that fails, fails the call with its own error. The client is taken while the stream runs: use one of a pool. A stream of the program that asks the same client for something would wait for itself: a `StateError`."
+msgid "A stream that fails, fails the call with its own error, also before it is first read; and so does a target that is closed while it takes the data. The client is taken while the stream runs: use one of a pool. A stream of the program that asks the same client for something would wait for itself: a `StateError`."
 msgstr "失敗したストリームは、自身のエラーで呼び出しを失敗させます。ストリームの動作中はクライアントが占有されるので、プールのものを使ってください。同じクライアントに何かを求めるプログラムのストリームは、自分自身を待つことになります: `StateError` になります。"
 
 #: docs/node/envelope.md
-msgid "`rewrap` gives the same sealed data for another KMS key: only its data key is encrypted again, the data is copied and the context is not needed. `rewrapFile` does it for a file. `rewrapFiles` moves many files, in place, to the envelope's own key:"
+#, fuzzy
+#| msgid "`rewrap` gives the same sealed data for another KMS key: only its data key is encrypted again, the data is copied and the context is not needed. `rewrapFile` does it for a file. `rewrapFiles` moves many files, in place, to the envelope's own key:"
+msgid "`rewrap` gives the same sealed data for another KMS key: only its data key is encrypted again, the data is copied and the context is not needed. `rewrapFile` does it for a file. It takes no link to another file, and no function here a pipe or a device, from 1.6.0 on ([files](1)). `rewrapFiles` moves many files, in place, to the envelope's own key:"
 msgstr "`rewrap` は、同じシールしたデータを、別の KMS の鍵のためのものにして返します。暗号化し直すのはデータ鍵だけで、データはコピーされ、コンテキストは必要ありません。`rewrapFile` は、ファイルについて行います。`rewrapFiles` は、多数のファイルを、その場で、エンベロープ自身の鍵に移します。"
 
 #: docs/node/envelope.md
@@ -3876,6 +3976,10 @@ msgstr "`BlindIndex` は、値の鍵付きフィンガープリントを返し�
 #: docs/node/envelope.md
 msgid "It is of one column, and asks the KMS only when it is opened: `fingerprint` is synchronous, and gives `null` for `null`."
 msgstr "1 つの列のもので、KMS に問い合わせるのは開くときだけです。`fingerprint` は同期で、`null` には `null` を返します。"
+
+#: docs/node/envelope.md
+msgid "From 1.6.0 on the sealed key opens for its column alone. `newKey` without the column makes one that opens for any, as those of 1.5, which `open` still reads. `BlindIndex.bindKey(envelope, client, sealedKey, context)` seals one of those again for its column, with the same fingerprints, and `BlindIndex.openBound` takes no other: [of one column, or of any](1)."
+msgstr ""
 
 #: docs/node/envelope.md
 msgid "`Envelope.info(sealed)` and `Envelope.infoFile(path)` read the header without the KMS: a `SealedInfo` with the `key` it names, `segmentSize`, `headerSize`, `sealedSize` and `plaintextSize`. Nothing of it is authenticated until the data is opened. Both are synchronous: `infoFile` reads the header of the file on the event loop."
@@ -3930,11 +4034,19 @@ msgid "A second column holds a fingerprint of the value, which the queries compa
 msgstr "2 つ目の列に値のフィンガープリントを保持し、クエリはそれを比較します。**どの行の値が等しいかがわかってしまいます**。何よりも先に、[何が明らかになるか](1)と、どの列に使うべきでないかを読んでください。"
 
 #: docs/node/field-encryption.md
-msgid "The key of the fingerprints is made once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and kept with the settings of the program."
+#, fuzzy
+#| msgid "The key of the fingerprints is made once, with `BlindIndex.newKey(envelope, client)` or [the command line](1), and kept with the settings of the program."
+msgid "The key of the fingerprints is made once, with `BlindIndex.newKey(envelope, client, context)` or [the command line](1), and kept with the settings of the program."
 msgstr "フィンガープリントの鍵は、`BlindIndex.newKey(envelope, client)` または[コマンドライン](1)で 1 回だけ作り、プログラムの設定とともに保管します。"
 
 #: docs/node/field-encryption.md
-msgid "`BlindIndex.open(envelope, client, sealedKey, context)` asks the KMS, once: when the program starts. `fingerprint` asks nothing, gives `null` for `null`, and is synchronous, so the hook or the transformer of any library can call it."
+msgid "`BlindIndex.openBound(envelope, client, sealedKey, context)` asks the KMS, once: when the program starts. It takes only a key of that column; `BlindIndex.open` takes one of any column too, as those of 1.5 ([of one column, or of any](1))."
+msgstr ""
+
+#: docs/node/field-encryption.md
+#, fuzzy
+#| msgid "`BlindIndex.open(envelope, client, sealedKey, context)` asks the KMS, once: when the program starts. `fingerprint` asks nothing, gives `null` for `null`, and is synchronous, so the hook or the transformer of any library can call it."
+msgid "`fingerprint` asks nothing, gives `null` for `null`, and is synchronous, so the hook or the transformer of any library can call it."
 msgstr "`BlindIndex.open(envelope, client, sealedKey, context)` は、プログラムの起動時に、KMS に 1 回だけ問い合わせます。`fingerprint` は何も問い合わせず、`null` には `null` を返し、同期なので、どのライブラリのフックまたは transformer からも呼び出せます。"
 
 #: docs/node/field-encryption.md
@@ -4114,7 +4226,9 @@ msgid "`TransferReport` has `objects`, `notes`, `complete`, `stopped`, `source` 
 msgstr "`TransferReport` には `objects`、`notes`、`complete`、`stopped`、`source`、`dryRun` と、テキストとして `text`、`json`、識別子の表である `csv` があります。それぞれの `TransferredObject` には次のものがあります。"
 
 #: docs/node/transfer.md
-msgid "Its identifiers, `null` in the target if it is not there, its *Object Type* and its first *Name*"
+#, fuzzy
+#| msgid "Its identifiers, `null` in the target if it is not there, its *Object Type* and its first *Name*"
+msgid "Its identifiers, `null` in the target if it is not there, its *Object Type* and its first *Name*. An identifier with a zero character is not given (empty, and `null`), and `reason` says so"
 msgstr "それぞれの識別子（移送先になければ、そこでは `null`）、*Object Type*、最初の *Name*"
 
 #: docs/node/transfer.md
@@ -4190,6 +4304,10 @@ msgid "An object cannot be closed from a function that one of its own calls wait
 msgstr "自身の呼び出しの 1 つが待っている関数（リクエストフック、トランスポート、ハンドラー）から、そのオブジェクトを閉じることはできません。自分自身を待つことになるからです。これも `StateError` になります。`AcceptedConnection` は、そのハンドラーから閉じられ、その関数が終わると終わります。"
 
 #: docs/node/safety.md
+msgid "**An `Item` nobody disposes of is freed when it is collected**, and Node.js is told how much memory each one keeps, from 1.6.0 on, so that it collects those of many bytes in time. A program that reads large answers one after another (`sendRaw`, the functions of a handler) needs less with `dispose()`."
+msgstr ""
+
+#: docs/node/safety.md
 msgid "**A client over a transport of the program is not collected while the transport refers to it**: close it."
 msgstr "**プログラムのトランスポートの上のクライアントは、トランスポートがそれを参照している間は回収されません**。閉じてください。"
 
@@ -4254,7 +4372,9 @@ msgid "What is printed"
 msgstr "表示されるもの"
 
 #: docs/node/safety.md
-msgid "`console.log`, `util.inspect`, `String(...)` and `JSON.stringify` of an item, a response, an error or a client show the size of a key or of data, and nothing of a password. Neither the trace nor the logs have a secret."
+#, fuzzy
+#| msgid "`console.log`, `util.inspect`, `String(...)` and `JSON.stringify` of an item, a response, an error or a client show the size of a key or of data, and nothing of a password. Neither the trace nor the logs have a secret."
+msgid "`console.log`, `util.inspect`, `String(...)` and `JSON.stringify` of an item, a response, an error or a client show the size of a key or of data, and nothing of a password. Neither the trace nor the logs have a secret. Printing an item leaves no copy of a key behind. What a function of the program that is only told something throws is a warning of the process, with its text on one line."
 msgstr "アイテム、レスポンス、エラー、クライアントの `console.log`、`util.inspect`、`String(...)`、`JSON.stringify` は、鍵またはデータのサイズを示し、パスワードは何も示しません。トレースにもログにも、シークレットは含まれません。"
 
 #: docs/node/safety.md
@@ -4282,7 +4402,9 @@ msgid "Untrusted input"
 msgstr "信頼できない入力"
 
 #: docs/node/safety.md
-msgid "**A server's answer** is read by the library within its limits (`maxMessageSize`, `maxDepth`), which is Rust, and fuzzed ([security](1)). So are `Item.decode` and a profile or a policy from a file."
+#, fuzzy
+#| msgid "**A server's answer** is read by the library within its limits (`maxMessageSize`, `maxDepth`), which is Rust, and fuzzed ([security](1)). So are `Item.decode` and a profile or a policy from a file."
+msgid "**A server's answer** is read by the library within its limits (`maxMessageSize`, `maxDepth`, `maxMessageItems`), which is Rust, and fuzzed ([security](1)). So are `Item.decode` and a profile or a policy from a file."
 msgstr "**サーバーのレスポンス** は、Rust で書かれ、ファジングを行っているライブラリが（[セキュリティ](1)）、上限（`maxMessageSize`、`maxDepth`）の中で読み取ります。`Item.decode` と、ファイルからのプロファイルまたはポリシーも同じです。"
 
 #: docs/node/safety.md
@@ -4290,11 +4412,15 @@ msgid "**Sealed data** names the key it was sealed with, and that name is not tr
 msgstr "**シールしたデータ** は、シールした鍵を示しますが、その名前は信頼されません。エンベロープは、自身の鍵と、受け入れる鍵でだけ開きます。"
 
 #: docs/node/safety.md
-msgid "**A library named by the environment** (`KMIPKIT_LIBRARY`) runs in the process: who can set the variable, or write the file, runs what they want."
+#, fuzzy
+#| msgid "**A library named by the environment** (`KMIPKIT_LIBRARY`) runs in the process: who can set the variable, or write the file, runs what they want."
+msgid "**A library named by the environment** (`KMIPKIT_LIBRARY`) runs in the process: who can set the variable, or write the file, runs what they want. A program with more rights than who started it does not read the variable ([how the library is found](1))."
 msgstr "**環境変数で指定したライブラリ**（`KMIPKIT_LIBRARY`）は、プロセスの中で動作します。変数を設定できる者、またはファイルを書ける者は、好きなものを実行できます。"
 
 #: docs/node/stability.md
-msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception, 1.5.0 ([why](2), [what to change](3)). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
+#, fuzzy
+#| msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception, 1.5.0 ([why](2), [what to change](3)). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
+msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
 msgstr "パッケージは新しいものです。そのインターフェイスは、最初のバージョン 1.3.0 からセマンティックバージョニングに従います。プログラムを壊すのは MAJOR だけで（[バージョン番号の意味](1)）、唯一の例外は 1.5.0 です（[理由](2)、[変更するもの](3)）。その下にある Rust ライブラリとその C ABI は、すべてのバインディングが使うもので、1.0.0 以降安定しています。JavaScript の部分には、ほかの言語と同じテストがありますが、私たちが知る限り、本番環境で使った人はまだいません。メンテナーは 1 人です。"
 
 #: docs/node/stability.md

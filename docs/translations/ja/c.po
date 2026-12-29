@@ -442,7 +442,9 @@ msgid "`tests/c/logs.c` runs with `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` set, and 
 msgstr "`tests/c/logs.c` は、`KMIPKIT_LOG` と `KMIPKIT_LOG_FILE` を設定して実行され、優先される `kmip_log_set` を設定します。どの行にもシークレットはありません。"
 
 #: docs/c-abi.md
-msgid "`kmip_log_set` never hangs: it waits for the functions it replaces and not for the one it sets, is called from inside the function by two threads at once, and a panic in a line leaves nothing behind. The contexts are used only while the header says. What the program says first is all there is: the file of the environment is not opened."
+#, fuzzy
+#| msgid "`kmip_log_set` never hangs: it waits for the functions it replaces and not for the one it sets, is called from inside the function by two threads at once, and a panic in a line leaves nothing behind. The contexts are used only while the header says. What the program says first is all there is: the file of the environment is not opened."
+msgid "`kmip_log_set` never hangs: it waits for the functions it replaces and not for the one it sets, is called from inside the function by two threads at once, and a panic in a line leaves nothing behind. The contexts are used only while the header says. What the program says first is all there is: the file of the environment is not opened. Nor is it in a program with more rights than who started it."
 msgstr "`kmip_log_set` がハングすることは決してありません。置き換える関数を待ち、設定する関数は待ちません。関数の中から、2 つのスレッドから同時に呼び出されても、行の中でパニックが起こっても、何も残りません。コンテキストが使われるのは、ヘッダーが示す間だけです。プログラムが先に指定したものがすべてで、環境変数のファイルは開かれません。"
 
 #: docs/c-abi.md
@@ -1306,6 +1308,10 @@ msgid "What was agreed on, as text to free with `kmip_string_free`: `KMIP_TLS_DE
 msgstr "合意したもの。`kmip_string_free` で解放するテキストです: `KMIP_TLS_DETAIL_VERSION`（`\"TLSv1.3\"`）、`KMIP_TLS_DETAIL_CIPHER_SUITE`（`\"TLS_AES_256_GCM_SHA384\"`）、`KMIP_TLS_DETAIL_GROUP`（`\"X25519MLKEM768\"`）。開いている接続がないか、グループがなければ null です。`KMIP_CONNECTION_PER_REQUEST` では、リクエストの後に閉じた最後の接続のものです。"
 
 #: docs/c/connecting.md
+msgid "The three at once, all of one connection: asked for one by one, a transport of the program that connects again meanwhile may answer of two. `false` when no connection is open or the transport is not TLS. A place that is null is not written. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/connecting.md
 msgid "The three of an asynchronous pool at once, all of the connection used last: `false` when the transport is not TLS. A place that is null is not written. It answers from the moment the pool is made, also while all its connections are in use. From 1.4.0 on."
 msgstr "非同期プールの 3 つを一度に取得します。すべて、最後に使った接続のものです。トランスポートが TLS でなければ `false` です。null の書き込み先には書き込みません。プールを作ったときから、すべての接続が使用中の間も答えます。1.4.0 以降。"
 
@@ -1554,6 +1560,10 @@ msgid "The largest request `receive` may give, and its deepest nesting. A larger
 msgstr "`receive` が渡してよい最大のリクエストと、最も深いネスト。より大きいものは `kmip_client_serve` を終わらせます。0: 16 MiB と 64 階層。1.5.0 以降。"
 
 #: docs/c/connecting.md
+msgid "The most items of such a request, counting each structure and each field. 0: 262,144, or one for each 64 bytes of `max_message_size` if that is more. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/connecting.md
 msgid "The `kmip_transport` structure"
 msgstr "構造体 `kmip_transport`"
 
@@ -1792,6 +1802,10 @@ msgstr "*Reference*。"
 #: docs/c/messages.md
 msgid "A *Name Reference*: the *Name* of the object."
 msgstr "*Name Reference*: オブジェクトの *Name*。"
+
+#: docs/c/messages.md
+msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the whole `kmip_id` of the response, and keep its `.kind` with its text, as `common_copy_id` of [`common.h`](1) does."
+msgstr ""
 
 #: docs/c/messages.md
 msgid "An identifier left out (a `.text` that is null) is not refused in C, which cannot tell it from one not wanted: the request is sent without it, and in a batch the server takes the placeholder. The other languages refuse it in their shortcuts, but for Python, Node.js and Go, which warn. An empty text is sent as it is. Look at an identifier that comes from elsewhere before giving it, and say the placeholder when it is what you mean."
@@ -2218,6 +2232,10 @@ msgid "The first item with that tag at any depth"
 msgstr "任意の深さにある、そのタグの最初のアイテム"
 
 #: docs/c/messages.md
+msgid "Whether the two are the same: their tags, types and values, and those of all that is inside. A *Big Integer* is its bytes: `01` is not `00 01`. Two null are equal. From 1.6.0 on"
+msgstr ""
+
+#: docs/c/messages.md
 msgid "The items of a structure, by position"
 msgstr "構造体のアイテム（位置で指定）"
 
@@ -2262,7 +2280,9 @@ msgid "`KMIP_ENCODING_TTLV`, `KMIP_ENCODING_JSON` and `KMIP_ENCODING_XML` are th
 msgstr "3 つは `KMIP_ENCODING_TTLV`、`KMIP_ENCODING_JSON`、`KMIP_ENCODING_XML` です。`kmip_item_encode_naming` と `kmip_item_decode_naming` は、ベンダーの名前を使う同じものです（[ベンダー](1)）。"
 
 #: docs/c/messages.md
-msgid "`kmip_item_decode` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `kmip_item_decode_with` (from 1.4.0 on) takes both limits: the most bytes, in the three encodings, and the deepest nesting. 0 is the default of each, 16 MiB and 64 levels; the depth is at most 128. What is beyond a limit is `KMIP_STATUS_INVALID_ARGUMENT`, as anything else that cannot be read."
+#, fuzzy
+#| msgid "`kmip_item_decode` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `kmip_item_decode_with` (from 1.4.0 on) takes both limits: the most bytes, in the three encodings, and the deepest nesting. 0 is the default of each, 16 MiB and 64 levels; the depth is at most 128. What is beyond a limit is `KMIP_STATUS_INVALID_ARGUMENT`, as anything else that cannot be read."
+msgid "`kmip_item_decode` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `kmip_item_decode_with` (from 1.4.0 on) takes both limits: the most bytes, in the three encodings, and the deepest nesting. 0 is the default of each, 16 MiB and 64 levels; the depth is at most 128. What is beyond a limit is `KMIP_STATUS_INVALID_ARGUMENT`, as anything else that cannot be read. `kmip_item_decode_within` (from 1.6.0 on) takes after them the most items, counting each structure and each field: 0 is 262,144, or one for each 64 bytes of the first limit if that is more."
 msgstr "`kmip_item_decode` は、任意のサイズの TTLV と、16 MiB まで、64 階層までのネストの JSON と XML を読み取ります。プログラムが信頼しないバイト列には、両方の上限を受け取る `kmip_item_decode_with`（1.4.0 以降）を使います: 3 つのエンコーディングでの最大のバイト数と、最も深いネスト。0 はそれぞれのデフォルト、16 MiB と 64 階層です。深さは最大 128 です。上限を超えるものは、読み取れないほかのものと同じく `KMIP_STATUS_INVALID_ARGUMENT` です。"
 
 #: docs/c/messages.md
@@ -2658,7 +2678,9 @@ msgid "**A `char *` is text.** It is freed with `kmip_string_free`. These functi
 msgstr "**`char *` はテキストです。** `kmip_string_free` で解放します。返す関数:"
 
 #: docs/c/memory.md
-msgid "`kmip_buffer_free` overwrites the bytes with zeros before releasing them, because a buffer may hold a key. `kmip_string_free` does not: the texts returned this way are names, descriptions and previews, in which the library has already masked what may be secret. `kmip_item_copy_text` is the one that copies whatever text the item holds; if that is a secret (the *Password* of a credential), overwrite the copy yourself before freeing it."
+#, fuzzy
+#| msgid "`kmip_buffer_free` overwrites the bytes with zeros before releasing them, because a buffer may hold a key. `kmip_string_free` does not: the texts returned this way are names, descriptions and previews, in which the library has already masked what may be secret. `kmip_item_copy_text` is the one that copies whatever text the item holds; if that is a secret (the *Password* of a credential), overwrite the copy yourself before freeing it."
+msgid "`kmip_buffer_free` overwrites the bytes with zeros before releasing them, because a buffer may hold a key. `kmip_string_free` does too, from 1.6.0 on: most of the texts returned this way are names, descriptions and previews, in which the library has already masked what may be secret, but `kmip_item_copy_text` copies whatever text the item holds, and that may be the *Password* of a credential. With an older library, overwrite that copy yourself before freeing it."
 msgstr "バッファーは鍵を持つことがあるので、`kmip_buffer_free` は、解放する前にバイト列をゼロで上書きします。`kmip_string_free` は上書きしません。この方法で返されるテキストは、名前、説明、プレビューで、シークレットである可能性のあるものは、すでにライブラリが隠しています。`kmip_item_copy_text` は、アイテムが持つテキストを、何であってもコピーします。それがシークレットなら（認証情報の *Password*）、解放する前に、自分でコピーを上書きしてください。"
 
 #: docs/c/memory.md
@@ -3398,6 +3420,10 @@ msgid "**Out, wrapped.** The key leaves the server encrypted with another key of
 msgstr "**ラップした取り出し。** 鍵は、サーバーの別の鍵で暗号化されて、サーバーの外に出ます。方法は、アイテムとして組み立てる *Key Wrapping Specification* で指定します。"
 
 #: docs/c/keys.md
+msgid "The wrapping key needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_WRAP_KEY`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`wrap_export.c`](1) does."
+msgstr ""
+
+#: docs/c/keys.md
 msgid "`kmip_object_key_bytes` fails, with `KMIP_STATUS_INVALID_ARGUMENT`, on an object that has no key in bytes, and its message says why and its hint what to read instead: a wrapped key (its bytes are not the key), a key in a transparent format (its *Key Material* is a structure of fields: ask *Get* for Raw or PKCS #8), and a Certificate, a Certificate Request or an Opaque Object, which hold no key: their bytes are their *Certificate Value*, *Certificate Request Value* or *Opaque Data Value* (`kmip_item_get_bytes(kmip_item_child(object, KMIP_TAG_CERTIFICATE_VALUE))`)."
 msgstr "`kmip_object_key_bytes` は、バイト列の鍵を持たないオブジェクトでは `KMIP_STATUS_INVALID_ARGUMENT` で失敗し、メッセージがその理由を、ヒントが代わりに何を読み取るべきかを示します: ラップされた鍵（そのバイト列は鍵ではありません）、Transparent 形式の鍵（*Key Material* がフィールドの構造体です。*Get* で Raw または PKCS #8 を求めてください）、鍵を持たない Certificate、Certificate Request、Opaque Object。最後の 3 つのバイト列は、*Certificate Value*、*Certificate Request Value*、*Opaque Data Value* です（`kmip_item_get_bytes(kmip_item_child(object, KMIP_TAG_CERTIFICATE_VALUE))`）。"
 
@@ -3598,8 +3624,8 @@ msgid "A setting cannot be used: a certificate or key that cannot be read, a cip
 msgstr "設定を使えません: 読み取れない証明書または鍵、拒否された暗号のリスト、名前またはアドレスだけではないホスト（`kms.example.com:5696`）。[エンベロープ](1)からのもの: 範囲外の設定、受け入れない KMS の鍵、読み書きできないファイルまたはストリーム。"
 
 #: docs/c/errors.md
-msgid "No, but for `kmip_signing_key_sign` and `kmip_jws_key_sign` when the signature cannot be checked here, or the server gave something that is not a public key: the server was asked, and may have signed. `kmip_error_nothing_was_sent` says true there too."
-msgstr "いいえ。ただし、`kmip_signing_key_sign` と `kmip_jws_key_sign` で、署名をここで検証できないか、サーバーが公開鍵ではないものを返した場合は例外です。サーバーにはリクエストが届いていて、署名した可能性があります。その場合も `kmip_error_nothing_was_sent` は true になります。"
+msgid "`kmip_error_nothing_was_sent` says. No for a setting, and for an argument that a key, an envelope or a cloud does not take. Yes, or perhaps, when a signature cannot be checked here, the server gave something that is not a public key, or an [envelope](1) or a [transfer](2) fails after its first request: it says false (true before 1.6.0)."
+msgstr ""
 
 #: docs/c/errors.md
 msgid "The connection could not be opened, or was lost."
@@ -3612,6 +3638,10 @@ msgstr "サーバーが、許された時間内に応答しませんでした（
 #: docs/c/errors.md
 msgid "Perhaps (nothing, from `kmip_listener_accept`, or if it was the connection or its TLS handshake that took too long: `kmip_error_nothing_was_sent`)."
 msgstr "可能性あり（`kmip_listener_accept` からの場合、または時間がかかりすぎたのが接続か TLS ハンドシェイクだった場合は、何も送信されていません: `kmip_error_nothing_was_sent`）。"
+
+#: docs/c/errors.md
+msgid "The TLS handshake failed. From `kmip_listener_accept`: of one server that connected; the listener is still usable, accept again."
+msgstr ""
 
 #: docs/c/errors.md
 msgid "What the server answered is not a valid KMIP response: not valid TTLV, not KMIP in the connection's JSON or XML (a name KMIP does not define, an answer in another KMIP version), or a field the version does not have; or it is about another object than the one the request named (`identifier_check`, [options](1))."
@@ -3640,6 +3670,10 @@ msgstr "閉じられたリスナー（`kmip_listener_close`、または別のス
 #: docs/c/errors.md
 msgid "The request hook (`kmip_options.request_hook`) refused the request (`kmip_verdict_refuse`), or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
 msgstr "リクエストフック（`kmip_options.request_hook`）が、リクエストを拒否したか（`kmip_verdict_refuse`）、プログラムが書いたものを変えるリクエストを返しました。理由はメッセージにあります（[リクエストの検査](1)）。"
+
+#: docs/c/errors.md
+msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
+msgstr ""
 
 #: docs/c/errors.md
 msgid "The program gave the function something it cannot use: a null pointer where one is required, a structure without its `_INIT`, text that is not UTF-8, a number that names nothing."
@@ -3706,8 +3740,8 @@ msgid "The technical detail, apart from the message: what OpenSSL or the operati
 msgstr "メッセージとは別の、技術的な詳細: OpenSSL またはオペレーティングシステムが述べたこと、サーバーのレスポンスのどこに問題があるか。"
 
 #: docs/c/errors.md
-msgid "Whether it is certain that the server received nothing. Do not rely on it for a `KMIP_STATUS_CONFIGURATION` of a signature ([above](1))."
-msgstr "サーバーが何も受け取っていないことが確実かどうか。署名の `KMIP_STATUS_CONFIGURATION` では、これに頼らないでください（[上記](1)）。"
+msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
+msgstr ""
 
 #: docs/c/errors.md
 msgid "Whether the connection is what failed, and connecting again may help."
@@ -3754,8 +3788,16 @@ msgid "The length of that whole answer: more than the `len` of the bytes if only
 msgstr "そのレスポンス全体の長さ。先頭だけを保持した場合は、バイト列の `len` より大きくなります。"
 
 #: docs/c/errors.md
-msgid "The encoding it arrived in: `KMIP_ENCODING_*`."
-msgstr "届いたときのエンコーディング: `KMIP_ENCODING_*`。"
+msgid "Whether an answer arrived whole and could not be read, kept or not. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "The encoding it arrived in, kept or not (before 1.6.0, only if it was kept): `KMIP_ENCODING_*`."
+msgstr ""
+
+#: docs/c/errors.md
+msgid "0 (`KMIP_ENCODING_TTLV`): `kmip_error_has_unread_answer` tells whether there was one"
+msgstr ""
 
 #: docs/c/errors.md
 msgid "The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets."
@@ -3810,7 +3852,9 @@ msgid "The answer is about another object."
 msgstr "レスポンスが、別のオブジェクトについてのものです。"
 
 #: docs/c/errors.md
-msgid "The identifier the request named, and the one the answer carries."
+#, fuzzy
+#| msgid "The identifier the request named, and the one the answer carries."
+msgid "The identifier the request named, and the one the answer carries, whole: the message has the first 128 characters of each."
 msgstr "リクエストが示した識別子と、レスポンスにある識別子。"
 
 #: docs/c/errors.md
@@ -3932,6 +3976,10 @@ msgstr "メッセージが `max_message_size` より大きいか、送信する�
 #: docs/c/errors.md
 msgid "Structures are nested deeper than `max_depth`."
 msgstr "構造体のネストが `max_depth` より深くなっています。"
+
+#: docs/c/errors.md
+msgid "The message has more items than `max_message_items`. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/errors.md
 msgid "When the server's answer arrives whole but is not TTLV that can be read, or is JSON or XML that is not KMIP, the message says what is wrong and where, and nothing shows the answer itself: the trace is made of messages that were read, and `kmip_send_raw` fails the same way in the same encoding. To see it, tell the connection or the call to keep its start in the error, for as many bytes as you want to read:"
@@ -4610,6 +4658,10 @@ msgid "`false`: verify"
 msgstr "`false`: 検証する"
 
 #: docs/c/options.md
+msgid "`false`: the *Common Name* too, if there is no host name there"
+msgstr ""
+
+#: docs/c/options.md
 msgid "`username` and `password`"
 msgstr "`username` と `password`"
 
@@ -4730,8 +4782,16 @@ msgid "`.limits`: the deepest nesting read; at most 128, more is taken as 128 (t
 msgstr "`.limits`: 読み取る最も深いネスト。最大 128 で、より大きい値は 128 とみなす（読み取るスレッドのスタックのため）"
 
 #: docs/c/options.md
+msgid "`.limits`: the most items a response may have, counting each structure and each field. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/options.md
 msgid "`TlsConfig::minimum_version`. The other is `KMIP_TLS_1_3`."
 msgstr "`TlsConfig::minimum_version`。もう 1 つは `KMIP_TLS_1_3`。"
+
+#: docs/c/options.md
+msgid "`false`: a later connection offers the TLS session of an earlier one"
+msgstr ""
 
 #: docs/c/options.md
 msgid "The default is what KMIP says. What a known server needs is its profile, named by product and version; a field set here comes before the profile, and a field of `kmip_call` before both ([profiles.md](1)):"
@@ -5286,7 +5346,9 @@ msgid "**`kmip_batch_add_<operation>`** takes the request structure of the opera
 msgstr "**`kmip_batch_add_<operation>`** は、操作のリクエストの構造体を受け取り、コピーし、レシートを返します。そのリクエストの結果を求めるための番号です。読み取れないもの（`_INIT` のない構造体、足りない必須のフィールド: `KMIP_STATUS_INVALID_ARGUMENT`）と、接続の KMIP バージョンにないか書けないリクエスト（`KMIP_STATUS_INVALID_REQUEST`）では失敗します。その場合、バッチはほかのものを保ちます。"
 
 #: docs/c/batches.md
-msgid "**`kmip_batch_send`** sends the batch, once: after that it takes no more requests and is not sent again (`KMIP_STATUS_INVALID_REQUEST`); free it and make another. If the error says that nothing was sent (`kmip_error_nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
+#, fuzzy
+#| msgid "**`kmip_batch_send`** sends the batch, once: after that it takes no more requests and is not sent again (`KMIP_STATUS_INVALID_REQUEST`); free it and make another. If the error says that nothing was sent (`kmip_error_nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
+msgid "**`kmip_batch_send`** sends the batch, once: after that it takes no more requests and is not sent again (`KMIP_STATUS_INVALID_REQUEST`); free it and make another. If the error says that nothing was sent (`kmip_error_nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again. `kmip_batch_clear_settings` (from 1.6.0 on) first takes back how it was to be sent: what `kmip_batch_set_call` said, the error continuation, the asynchronous indicator and the order. The requests stay."
 msgstr "**`kmip_batch_send`** は、バッチを 1 回だけ送信します。その後は、リクエストを受け取らず、再び送信されません（`KMIP_STATUS_INVALID_REQUEST`）。解放し、別のものを作ってください。エラーが、何も送信されなかったことを示す場合は（`kmip_error_nothing_was_sent`: リクエストのないバッチ、拒否したリクエストフック、到達できないサーバー）、バッチは以前のままで、もう一度送信できます。"
 
 #: docs/c/batches.md
@@ -5938,11 +6000,17 @@ msgid "A `kmip_handler` is five functions and a `user` pointer given to each. It
 msgstr "`kmip_handler` は、5 つの関数と、それぞれに渡される `user` ポインターです。すべての構造体と同じように、`size` を設定する `KMIP_HANDLER_INIT` から始めます。null の関数にはライブラリが応答します。*Put* と *Notify* は対応していないものとして拒否し、*Query* にはライブラリ自身の応答を返します。4 つ目の `on_message` は、何にも応答しません。リクエストのためにほかの関数が呼び出される前に、サーバーが送る各メッセージの KMIP バージョン（`KMIP_VERSION_*`）を受け取ります。5 つ目の `on_message_extensions` は、このページの初めで説明しています。"
 
 #: docs/c/server-requests.md
+msgid "A program that makes these functions in another language may set `confirms`, from 1.6.0 on. Then what a function returns counts only if it said it before: a 0 with `kmip_refusal_accept(refusal)`, and a reason with `kmip_refusal_set_message`, whose message may be empty. Without it the request is refused with *General Failure*. Some runtimes can end a function before its first line, as Python does when a signal arrives, and leave a 0, or any other number, that nobody returned."
+msgstr ""
+
+#: docs/c/server-requests.md
 msgid "Return 0"
 msgstr "0 を返す"
 
 #: docs/c/server-requests.md
-msgid "The request is accepted: the server is told *Success*."
+#, fuzzy
+#| msgid "The request is accepted: the server is told *Success*."
+msgid "The request is accepted: the server is told *Success* (with `confirms`, only after `kmip_refusal_accept`)."
 msgstr "リクエストを受け入れます。サーバーには *Success* が伝えられます。"
 
 #: docs/c/server-requests.md
@@ -5950,7 +6018,9 @@ msgid "Return a `KMIP_RESULT_REASON_*`"
 msgstr "`KMIP_RESULT_REASON_*` を返す"
 
 #: docs/c/server-requests.md
-msgid "The request is refused with that *Result Reason*, and with the *Result Message* given to `kmip_refusal_set_message`, if any."
+#, fuzzy
+#| msgid "The request is refused with that *Result Reason*, and with the *Result Message* given to `kmip_refusal_set_message`, if any."
+msgid "The request is refused with that *Result Reason*, and with the *Result Message* given to `kmip_refusal_set_message`, if any (with `confirms`, it has to be given one, which may be empty)."
 msgstr "リクエストを、その *Result Reason* と、`kmip_refusal_set_message` に渡した *Result Message*（あれば）で拒否します。"
 
 #: docs/c/server-requests.md
@@ -5982,8 +6052,10 @@ msgid "A handler function for *Put* and *Notify* is not told the KMIP version of
 msgstr "*Put* と *Notify* のハンドラー関数は、リクエストの KMIP バージョンを受け取りません。`on_message` は受け取ります。それが必要な `kmip_object_key_bytes` のために、受け取ったバージョンを `user` に保持するか、サンプルのように、`kmip_item_find` でアイテムから *Key Material* を直接読み取ってください。"
 
 #: docs/c/server-requests.md
-msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `kmip_listener_bind` fails with `KMIP_STATUS_CONFIGURATION`. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust."
-msgstr "リスナーは TLS サーバーです。提示する証明書と、受け入れるサーバーの証明書に署名した認証局を渡さなければなりません。どちらかがなければ、`kmip_listener_bind` は `KMIP_STATUS_CONFIGURATION` で失敗します。**その認証局の証明書を持つサーバーだけが入れます**。ここに届くのは、信頼して使う鍵マテリアルだからです。"
+#, fuzzy
+#| msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listener::bind` fails. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust."
+msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `kmip_listener_bind` fails with `KMIP_STATUS_CONFIGURATION`. Whoever has no certificate of that authority does not get in: what arrives here is key material to trust."
+msgstr "リスナーは TLS サーバーです。提示する証明書と、受け入れるサーバーの証明書に署名した認証局を渡さなければなりません。どちらかがなければ、`Listener::bind` は失敗します。**その認証局の証明書を持つサーバーだけが入れます**。ここに届くのは、信頼して使う鍵マテリアルだからです。"
 
 #: docs/c/server-requests.md
 msgid "Field of `kmip_listener_options`"
@@ -5994,8 +6066,8 @@ msgid "Where to listen: `\"0.0.0.0:5696\"`. Port 0 lets the system choose; `kmip
 msgstr "待ち受ける場所: `\"0.0.0.0:5696\"`。ポート 0 ではシステムが選び、`kmip_listener_port` がどれかを示します。"
 
 #: docs/c/server-requests.md
-msgid "The authorities whose servers are accepted: those of all of them."
-msgstr "サーバーを受け入れる認証局: 指定したすべてのもの。"
+msgid "The authorities whose servers are accepted: those of all of them. A revocation list in them is refused by `kmip_listener_bind`: nobody would look at it."
+msgstr ""
 
 #: docs/c/server-requests.md
 msgid "The encoding of the messages, straight over TLS: a `KMIP_ENCODING_*`."
@@ -6008,6 +6080,16 @@ msgstr "サーバーからの送信を待つ時間、つまりその次のリク
 #: docs/c/server-requests.md
 msgid "How long `kmip_listener_accept` waits for a server to connect before it returns `KMIP_STATUS_TIMEOUT`, after which the listener is still usable: accept again. `KMIP_NO_WAIT` (from 1.5.0 on): it does not wait, and takes a server that has already connected. Another negative: for as long as it takes. Either way `kmip_listener_close` interrupts the wait."
 msgstr "サーバーが接続するのを `kmip_listener_accept` が待つ時間。過ぎると `KMIP_STATUS_TIMEOUT` を返しますが、リスナーはまだ使えます。もう一度受け入れてください。`KMIP_NO_WAIT`（1.5.0 以降）: 待たずに、すでに接続しているサーバーを受け入れます。ほかの負の値: 必要なだけ待ちます。どの場合も、`kmip_listener_close` で中断されます。"
+
+#: docs/c/server-requests.md
+msgid "0: `timeout_ms`, and 30 seconds at most"
+msgstr ""
+
+#: docs/c/server-requests.md
+#, fuzzy
+#| msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write."
+msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write, and then `kmip_listener_accept` makes one handshake after another: a server that says nothing holds the rest."
+msgstr "接続してきたサーバーとの TLS ハンドシェイク全体にかけられる時間。読み書きがどのように分散していても、全体で数えます。この時間を過ぎるとハンドシェイクは失敗し、接続は閉じられます。そのため、ときどき 1 バイトを送るだけの相手が接続を占有し続けることはできません。負の数を指定すると、読み書きごとの `timeout_ms` のほかに制限はありません。"
 
 #: docs/c/server-requests.md
 msgid "0: 120 seconds, or `timeout_ms` if that is longer; none if that is off"
@@ -6024,6 +6106,10 @@ msgstr "接続してくる相手から受け入れる、最も古い TLS: `KMIP_
 #: docs/c/server-requests.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `kmip_options`. Whoever shares none fails the handshake; a list OpenSSL does not accept fails `kmip_listener_bind` with `KMIP_STATUS_CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
 msgstr "受け入れる TLS 1.2 の暗号スイートと TLS 1.3 の暗号スイート。それぞれ OpenSSL の構文で書く、`kmip_options` と同じ、2 つの設定です。共通のものがない相手はハンドシェイクに失敗します。OpenSSL が受け付けない一覧では、`kmip_listener_bind` が `KMIP_STATUS_CONFIGURATION` で失敗します。KMIP Profiles 2.1（3.1.2）は、TLS 1.2 で `\"AES256-SHA256:AES128-SHA256\"` を必須としますが、デフォルトには含まれていません。1.2.0 以降。"
+
+#: docs/c/server-requests.md
+msgid "16 MiB, 64 levels"
+msgstr "16 MiB、64 階層"
 
 #: docs/c/server-requests.md
 msgid "The largest and most deeply nested request read. The depth is at most 128."
@@ -6066,7 +6152,9 @@ msgid "Whether a listener with those `kmip_listener_options` asks whoever connec
 msgstr "その `kmip_listener_options` を使うリスナーが、接続してくる相手に、認証局が署名した証明書を求めるかどうか: `insecure_accept_anyone` を設定していなければ true です。別のところからオプションを受け取り、誰にでも開いた状態で起動してはならないプログラムのためのものです。1.4.0 以降。"
 
 #: docs/c/server-requests.md
-msgid "Waits for a server to connect and does the TLS handshake with it. It waits for `accept_timeout_ms` (5 minutes unless told otherwise) and then returns `KMIP_STATUS_TIMEOUT`: accept again. Once the listener is closed it returns `KMIP_STATUS_LISTENER_CLOSED`."
+#, fuzzy
+#| msgid "Waits for a server to connect and does the TLS handshake with it. It waits for `accept_timeout_ms` (5 minutes unless told otherwise) and then returns `KMIP_STATUS_TIMEOUT`: accept again. Once the listener is closed it returns `KMIP_STATUS_LISTENER_CLOSED`."
+msgid "Waits for a server to connect and does the TLS handshake with it. It waits for `accept_timeout_ms` (5 minutes unless told otherwise) and then returns `KMIP_STATUS_TIMEOUT`: accept again. A server that is not accepted, or does not finish its handshake in time, is `KMIP_STATUS_TLS`: accept again too. The handshakes of several servers go on beside each other: one that connects and says nothing holds no other. Once the listener is closed it returns `KMIP_STATUS_LISTENER_CLOSED`."
 msgstr "サーバーが接続するのを待ち、TLS ハンドシェイクを行います。`accept_timeout_ms`（指定しなければ 5 分）待ち、その後 `KMIP_STATUS_TIMEOUT` を返します。もう一度受け入れてください。リスナーが閉じられると、`KMIP_STATUS_LISTENER_CLOSED` を返します。"
 
 #: docs/c/server-requests.md
@@ -6082,7 +6170,9 @@ msgid "The next bytes of what comes before the TLS handshake, as many as asked f
 msgstr "TLS ハンドシェイクの前に来るものの次のバイト列を、求めた数だけ返します（[ロードバランサーの後ろ](1)）。1.5.0 以降。"
 
 #: docs/c/server-requests.md
-msgid "The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread, so that a slow server holds no other."
+#, fuzzy
+#| msgid "The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread, so that a slow server holds no other."
+msgid "The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread."
 msgstr "後半: ハンドシェイクを行い、接続を返します。失敗した場合も、`kmip_incoming` を引き取ります。遅いサーバーがほかを占有しないように、別のスレッドで実行できます。"
 
 #: docs/c/server-requests.md
@@ -6142,7 +6232,9 @@ msgid "`kmip_listener_close` stops a thread that accepts: the call that waits re
 msgstr "`kmip_listener_close` は、受け入れているスレッドを止めます。`accept_timeout_ms` の指定にかかわらず、待っている呼び出しは数ミリ秒以内に `KMIP_STATUS_LISTENER_CLOSED` を返し（ライブラリは 10 ms ごとに確認します）、以後のすべての呼び出しも同じです。スレッドはそこでループを終え、プログラムはそれを待ち、その後にリスナーを解放します。"
 
 #: docs/c/server-requests.md
-msgid "`kmip_listener_free` also interrupts a call that waits, and waits for it to return before it frees; what it cannot do is stop a thread from starting another call with a listener already freed. That is why the thread is joined between the two. A handshake already under way when the listener is closed is finished first; the whole of it has the `handshake_timeout_ms` of the options, which is their `timeout_ms` unless set."
+#, fuzzy
+#| msgid "`kmip_listener_free` also interrupts a call that waits, and waits for it to return before it frees; what it cannot do is stop a thread from starting another call with a listener already freed. That is why the thread is joined between the two. A handshake already under way when the listener is closed is finished first; the whole of it has the `handshake_timeout_ms` of the options, which is their `timeout_ms` unless set."
+msgid "`kmip_listener_free` also interrupts a call that waits, and waits for it to return before it frees; what it cannot do is stop a thread from starting another call with a listener already freed. That is why the thread is joined between the two. The servers whose handshake was under way when the listener is closed are closed."
 msgstr "`kmip_listener_free` も、待っている呼び出しを中断し、解放する前にそれが戻るのを待ちます。できないのは、すでに解放されたリスナーで、スレッドが別の呼び出しを始めるのを止めることです。そのため、2 つの間でスレッドを join します。リスナーが閉じられたときに、すでに進行中のハンドシェイクは先に終わります。その全体には、オプションの `handshake_timeout_ms` が適用され、設定していなければ `timeout_ms` です。"
 
 #: docs/c/server-requests.md
@@ -6182,7 +6274,9 @@ msgid "A request the library cannot read is still answered: the reply is then a 
 msgstr "ライブラリが読み取れないリクエストにも、応答は返します。返信は、サーバーのための KMIP のエラーレスポンスで、呼び出しは成功します。"
 
 #: docs/c/server-requests.md
-msgid "`kmip_respond_with` also takes the *Time Stamp* of the response, in seconds since 1970 (null: now), and the largest size and the deepest nesting of the request (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
+#, fuzzy
+#| msgid "`kmip_respond_with` also takes the *Time Stamp* of the response, in seconds since 1970 (null: now), and the largest size and the deepest nesting of the request (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
+msgid "`kmip_respond_with` also takes the *Time Stamp* of the response, in seconds since 1970 (null: now), and the largest size and the deepest nesting of the request (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgstr "`kmip_respond_with` は、レスポンスの *Time Stamp*（1970 年からの秒数。null: 現在）と、リクエストの最大のサイズと最も深いネスト（0: 16 MiB と 64 階層）も受け取ります。それを超えるリクエストには、*Invalid Message* で応答します。"
 
 #: docs/c/server-requests.md
@@ -6750,6 +6844,10 @@ msgid "The whole event as text for a log. Its first line says what happened; a m
 msgstr "ログのための、イベント全体のテキスト。1 行目が何が起こったかを示し、次の行からメッセージが、専用の行にヒントが続きます。"
 
 #: docs/c/diagnostics.md
+msgid "The message sent or received, as text, secrets hidden."
+msgstr "送信または受信したメッセージのテキスト。シークレットは伏せます。"
+
+#: docs/c/diagnostics.md
 msgid "How long the server took, in microseconds."
 msgstr "サーバーがかかった時間（マイクロ秒）。"
 
@@ -6826,7 +6924,9 @@ msgid "A trace is the program's, for one client: it sees every exchange of that 
 msgstr "トレースはプログラムのもので、1 つのクライアントについてのものです。そのクライアントのすべてのやり取りだけを見ます。同時にすべてのクライアントについてのライブラリ自身の行は、[ログ](1)です。"
 
 #: docs/c/diagnostics.md
-msgid "Every Byte String and Big Integer is replaced by its size (`(32 bytes, hidden)`): keys, plaintext, ciphertext, IVs, signatures and digests are all hidden. A password, or another secret that is a text or a number, is replaced by `(hidden)`, without its size. Names and identifiers are shown ([what a trace never shows](1))."
+#, fuzzy
+#| msgid "Every Byte String and Big Integer is replaced by its size (`(32 bytes, hidden)`): keys, plaintext, ciphertext, IVs, signatures and digests are all hidden. A password, or another secret that is a text or a number, is replaced by `(hidden)`, without its size. Names and identifiers are shown ([what a trace never shows](1))."
+msgid "Every Byte String and Big Integer is replaced by its size (`(32 bytes, hidden)`): keys, plaintext, ciphertext, IVs, signatures and digests are all hidden. A password, or another secret that is a text or a number, is replaced by `(hidden)`, without its size, and so is, from 1.6.0 on, a vendor's text or number, which KMIP does not say what it is. Names and identifiers are shown ([what a trace never shows](1))."
 msgstr "すべての Byte String と Big Integer は、サイズに置き換えられます（`(32 bytes, hidden)`）。鍵、平文、暗号文、IV、署名、ダイジェストは、すべて隠されます。パスワードと、テキストまたは数値であるほかのシークレットは、サイズなしの `(hidden)` に置き換えられます。名前と識別子は示されます（[トレースが決して示さないもの](1)）。"
 
 #: docs/c/diagnostics.md
@@ -6914,7 +7014,9 @@ msgid "**Without touching the program**, from the environment, which the library
 msgstr "**プログラムに触れずに**、環境変数から有効にします。ライブラリは、最初に使われたときに 1 回だけ読み取ります。"
 
 #: docs/c/diagnostics.md
-msgid "The level is `off`, `error`, `warn`, `info`, `debug` or `trace`, in any case. A value that is not one leaves the logs off and says so in one line on the standard error. The file is appended to, never truncated, and made readable by its owner only (mode 0600 on Unix); if it cannot be opened, the lines go to the standard error, and one line says why. `kmip_abi_version` and `kmip_library_version` do not read the environment; every other function does, the first time."
+#, fuzzy
+#| msgid "The level is `off`, `error`, `warn`, `info`, `debug` or `trace`, in any case. A value that is not one leaves the logs off and says so in one line on the standard error. The file is appended to, never truncated, and made readable by its owner only (mode 0600 on Unix); if it cannot be opened, the lines go to the standard error, and one line says why. `kmip_abi_version` and `kmip_library_version` do not read the environment; every other function does, the first time."
+msgid "The level is `off`, `error`, `warn`, `info`, `debug` or `trace`, in any case. A value that is not one leaves the logs off and says so in one line on the standard error. The file is appended to, never truncated, and made readable by its owner only (mode 0600 on Unix); if it cannot be opened, the lines go to the standard error, and one line says why. `kmip_abi_version` and `kmip_library_version` do not read the environment; every other function does, the first time. From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with capabilities) reads neither variable."
 msgstr "レベルは `off`、`error`、`warn`、`info`、`debug`、`trace` で、大文字と小文字は区別しません。そうではない値では、ログは無効のままで、標準エラーに 1 行でそのことを示します。ファイルには追記し、決して切り詰めず、所有者だけが読めるようにします（Unix ではモード 0600）。開けなければ、行は標準エラーに渡り、1 行で理由を示します。`kmip_abi_version` と `kmip_library_version` は環境変数を読み取りません。ほかのすべての関数は、最初の呼び出しで読み取ります。"
 
 #: docs/c/diagnostics.md
@@ -7322,8 +7424,10 @@ msgid "Of each object, a `kmip_transferred_object`:"
 msgstr "オブジェクトごとの `kmip_transferred_object`:"
 
 #: docs/c/transfer.md
-msgid "The old identifier and the new one, `NULL` if it is not in the target"
-msgstr "古い識別子と新しい識別子。移送先になければ `NULL`"
+#, fuzzy
+#| msgid "The old identifier and the new one, empty if it is not in the target"
+msgid "The old identifier and the new one, `NULL` if it is not in the target. Of an identifier with a zero byte, `NULL` too, and `reason` says so"
+msgstr "古い識別子と新しい識別子。移送先になければ空"
 
 #: docs/c/transfer.md
 msgid "What it is, `NULL` if it is not known"
@@ -7421,6 +7525,10 @@ msgstr "プールに渡した場合、**フックは同時に複数のスレッ�
 msgid "**It never unwinds**: a C function cannot throw into the library."
 msgstr "**決して巻き戻しを起こしません**: C の関数は、ライブラリの中に例外をスローできません。"
 
+#: docs/c/request-hook.md
+msgid "**One that says nothing lets the request go.** Where the function of the hook may end before its first line, as a callback of a language whose exceptions come at any moment, give `kmip_request_hook_answered` as the hook, from 1.6.0 on. It calls the one its `user` points to, with that same `user`, and refuses the request if that one has not called `kmip_verdict_send`, `kmip_verdict_refuse` or `kmip_verdict_fill`:"
+msgstr ""
+
 #: docs/c/envelope.md
 msgid "Part of the [C guide](1). From 1.1.0 on."
 msgstr "[C のガイド](1)の一部です。1.1.0 以降。"
@@ -7488,6 +7596,10 @@ msgstr "**プログラムの起動時に**、そのバイト列を読み取り�
 #: docs/c/envelope.md
 msgid "An index is of one column, and many threads use it at once. It does not ask the KMS again. A missing value is `NULL` in both columns, and the program sees to it: a `value` of `NULL` with a length of 0 is the empty text, which has a fingerprint. To add it to a column with data, or to change its key: [the steps](1)."
 msgstr "インデックスは 1 つの列のもので、多数のスレッドが同時に使えます。KMS にもう一度問い合わせることはありません。値がなければ両方の列が `NULL` で、それはプログラムが行います。長さが 0 の `NULL` の `value` は空のテキストで、フィンガープリントがあります。データのある列に追加する、または鍵を変えるには: [手順](1)。"
+
+#: docs/c/envelope.md
+msgid "From 1.6.0 on the sealed key opens for its column alone. `kmip_blind_index_new_key`, without a column, makes one that opens for any, as those of 1.5, which `kmip_blind_index_open` still reads. `kmip_blind_index_bind_key` seals one of those again for its column, with the same fingerprints, and `kmip_blind_index_open_bound` takes no other: [of one column, or of any](1)."
+msgstr ""
 
 #: docs/c/envelope.md
 msgid "Each is a function that takes the envelope. Call them before the envelope is shared between threads."
@@ -7632,6 +7744,10 @@ msgstr "どのスレッドからでも。"
 #: docs/c/safety.md
 msgid "To use the server from several threads, use a pool, not one client and a mutex: a pool opens more than one connection, and a thread that waits for the server does not hold the others back ([pools](1))."
 msgstr "複数のスレッドからサーバーを使うには、1 つのクライアントとミューテックスではなく、プールを使ってください。プールは 2 つ以上の接続を開き、サーバーを待つスレッドがほかを引き止めることはありません（[プール](1)）。"
+
+#: docs/c/safety.md
+msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory on Linux and macOS until the program ends."
+msgstr ""
 
 #: docs/c/safety.md
 msgid "There is nothing to initialise before the first call and nothing to clean up after the last: OpenSSL initialises itself, and each asynchronous pool starts and stops a thread of its own. Two parts of a program that both use the library share two things: the logs (`kmip_log_set`) and the server profiles loaded (`kmip_profile_load_file`)."
@@ -7862,7 +7978,9 @@ msgid "Everything read from the network is bounded, and what is wrong with it be
 msgstr "ネットワークから読み取るすべてのものに上限があり、誤りはステータスになります。"
 
 #: docs/c/safety.md
-msgid "A response larger than `max_message_size` (16 MiB) or nested deeper than `max_depth` (64 levels) is refused before memory is set aside for it. No depth above 128 is accepted, whatever `max_depth` says, so that a message cannot overflow the stack that reads it. A thread that calls the library should have 320 KB of stack free ([what each call uses](1)); on Windows the functions commit them."
+#, fuzzy
+#| msgid "A response larger than `max_message_size` (16 MiB) or nested deeper than `max_depth` (64 levels) is refused before memory is set aside for it. No depth above 128 is accepted, whatever `max_depth` says, so that a message cannot overflow the stack that reads it. A thread that calls the library should have 320 KB of stack free ([what each call uses](1)); on Windows the functions commit them."
+msgid "A response larger than `max_message_size` (16 MiB) or nested deeper than `max_depth` (64 levels) is refused before memory is set aside for it, and one with more items than `max_message_items` (262,144) before they are kept. No depth above 128 is accepted, whatever `max_depth` says, so that a message cannot overflow the stack that reads it. A thread that calls the library should have 320 KB of stack free ([what each call uses](1)); on Windows the functions commit them."
 msgstr "`max_message_size`（16 MiB）を超える、または `max_depth`（64 階層）より深くネストしたレスポンスは、そのためのメモリを確保する前に拒否されます。メッセージが、それを読み取るスタックをあふれさせることがないように、`max_depth` の指定にかかわらず、128 を超える深さは受け付けません。ライブラリを呼び出すスレッドには、320 KB のスタックを空けておくべきです（[それぞれの呼び出しが使う量](1)）。Windows では、関数がそれをコミットします。"
 
 #: docs/c/safety.md
@@ -7962,7 +8080,9 @@ msgid "The full account, with what is not erased, is [secrets.md](1). What a C p
 msgstr "消去されないものも含む全体の説明は、[secrets.md](1) にあります。C のプログラムが知っておくべきこと:"
 
 #: docs/c/safety.md
-msgid "**In memory.** The library overwrites with zeros what it allocated for key material, passwords and the data of cryptographic operations, when the response or the `kmip_buffer` that holds them is freed. It does not erase what `kmip_string_free` frees. What the program holds itself (the buffers it filled a request from, a copy of a field) is the program's to erase; the library copies what it is given and erases its own copy."
+#, fuzzy
+#| msgid "**In memory.** The library overwrites with zeros what it allocated for key material, passwords and the data of cryptographic operations, when the response or the `kmip_buffer` that holds them is freed. It does not erase what `kmip_string_free` frees. What the program holds itself (the buffers it filled a request from, a copy of a field) is the program's to erase; the library copies what it is given and erases its own copy."
+msgid "**In memory.** The library overwrites with zeros what it allocated for key material, passwords and the data of cryptographic operations, when the response or the `kmip_buffer` that holds them is freed, and from 1.6.0 on the text that `kmip_string_free` frees. What the program holds itself (the buffers it filled a request from, a copy of a field) is the program's to erase; the library copies what it is given and erases its own copy."
 msgstr "**メモリの中。** ライブラリは、鍵マテリアル、パスワード、暗号の操作のデータのために割り当てたものを、それを持つレスポンスまたは `kmip_buffer` が解放されるときに、ゼロで上書きします。`kmip_string_free` が解放するものは消去しません。プログラム自身が持つもの（リクエストに値を入れたバッファー、フィールドのコピー）を消去するのは、プログラムの責任です。ライブラリは、渡されたものをコピーし、自身のコピーを消去します。"
 
 #: docs/c/safety.md
@@ -8002,7 +8122,9 @@ msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on
 msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1): リリースごとに 1 つの節。`main` にあり、まだリリースされていないものは *Unreleased* の下にあります。"
 
 #: docs/c/stability.md
-msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. 1.5.0 is the one exception ([why](2), [what to change](3))."
+#, fuzzy
+#| msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. 1.5.0 is the one exception ([why](2), [what to change](3))."
+msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4))."
 msgstr "下の ABI の番号と、セマンティックバージョニングです。1.0.0 以降、プログラムを、API（名前、関数が行うこと）または ABI について壊すのは、MAJOR バージョンだけです（[バージョン番号の意味](1)）。非推奨になったものは、取り除く 1 つ前の MINOR で知らせます。唯一の例外は 1.5.0 です（[理由](2)、[変更するもの](3)）。"
 
 #: docs/c/stability.md
@@ -8090,7 +8212,9 @@ msgid "a structure only grows at its end, past the padding it had there, and onl
 msgstr "構造体は、それまでのパディングより後の、終わりにだけ増えます。増えるのは `size` で始まるものだけです（`kmip_sealed_info` を除き、ポインターを渡すすべての構造体。それと、構造体の中の値である `kmip_bytes`、`kmip_id`、`kmip_data`、リストは、決して変わりません）。"
 
 #: docs/c/stability.md
-msgid "**Functions are added, not changed.** A new function is a MINOR release of the same ABI, as `kmip_openssl_version()` in 1.1.0: a program that calls it needs that release or a newer one."
+#, fuzzy
+#| msgid "**Functions are added, not changed.** A new function is a MINOR release of the same ABI, as `kmip_openssl_version()` in 1.1.0: a program that calls it needs that release or a newer one."
+msgid "**Functions are added, not changed.** A new function is a MINOR release of the same ABI, as `kmip_openssl_version()` in 1.1.0: a program that calls it needs that release or a newer one. A function that exists keeps its signature, and may, in a MINOR, [be stricter](1)."
 msgstr "**関数は追加され、変更されません。** 1.1.0 の `kmip_openssl_version()` のように、新しい関数は、同じ ABI の MINOR リリースです。それを呼び出すプログラムには、そのリリースか、より新しいものが必要です。"
 
 #: docs/c/stability.md
@@ -8278,8 +8402,8 @@ msgid "There is no standard place for the library: nothing is packaged for a sys
 msgstr "ライブラリに標準の場所はありません。システム用のパッケージはなく、リリースのアーカイブはどこにでも展開できます。そのため、バインディングは、利用者が場所を指定できるようにするべきです。6 つは次のようにしています。"
 
 #: docs/c/bindings.md
-msgid "Java, C#, Python and Node.js look at run time: first a path the user gives (the environment variable `KMIPKIT_LIBRARY`; in Java, also the system property `kmipkit.library.path`), then a copy carried inside the package, then the system's loader."
-msgstr "Java、C#、Python、Node.js は、実行時に探します: 最初に利用者が指定するパス（環境変数 `KMIPKIT_LIBRARY`。Java ではシステムプロパティ `kmipkit.library.path` も）、次にパッケージの中のコピー、その次にシステムのローダー。"
+msgid "Java, C#, Python and Node.js look at run time: first a path the user gives (the environment variable `KMIPKIT_LIBRARY`; in Java, also the system property `kmipkit.library.path`), then a copy carried inside the package, then one installed on the system. Two things to do as they do: open it by a whole path, or tell the loader where to look (`LOAD_LIBRARY_SEARCH_DEFAULT_DIRS` on Windows), so that the working directory is not one of the places; and in a program with more rights than who started it (`getauxval(AT_SECURE)` on Linux, `issetugid()` on macOS) do not read the variable."
+msgstr ""
 
 #: docs/c/bindings.md
 msgid "Go links it with pkg-config, and C++ with CMake, at build time."
@@ -8462,6 +8586,10 @@ msgid "**Secrets.** The library overwrites with zeros what it allocated for keys
 msgstr "**シークレット。** ライブラリは、鍵、データ、パスワードのために割り当てたものを、解放するときにゼロで上書きします。バインディングがリクエストのために値を入れるネイティブのバッファーと、自身の文字列とバイト配列に作るコピーを消去するのは、バインディングの責任です。言語が消去できないもの（不変の文字列）は、バインディングがガイドで示します（[secrets.md](1)）。"
 
 #: docs/c/bindings.md
+msgid "A binding whose items are collected by a garbage collector tells it how much memory each one keeps in the library: `kmip_item_memory`, from 1.6.0 on."
+msgstr ""
+
+#: docs/c/bindings.md
 msgid "Nine kinds of function of the program are called from inside the library. Each has a pointer of the program's, given back as its first argument, which is how a binding finds its own object again. It is called `user`, or `context` for the logs and the streams."
 msgstr "ライブラリの中から呼び出されるプログラムの関数は、9 種類です。それぞれに、最初の引数として返されるプログラムのポインターがあり、バインディングはこれで自身のオブジェクトを見つけます。名前は `user` で、ログとストリームでは `context` です。"
 
@@ -8622,6 +8750,10 @@ msgid "**Nothing may unwind into the library.** An exception, a panic or a `long
 msgstr "**ライブラリの中に巻き戻してはなりません。** コールバックから出る例外、パニック、`longjmp` は、Rust のフレームを越えます。これは未定義動作です。コールバックの中ですべてを捕捉し、呼び出し元の側に運んでください。"
 
 #: docs/c/bindings.md
+msgid "**A request hook that ends without having said anything lets the request go.** If a function of the language can end before its first line runs (Python raises there the exception of a signal), give `kmip_request_hook_answered` in its place ([the rules in C](1))."
+msgstr ""
+
+#: docs/c/bindings.md
 msgid "**Return soon from a completion.** The pool's one thread delivers every answer: hand the response to the language's own machinery (`CompletableFuture`, `Task`, `std::future`, an `asyncio` future, a channel, a promise) and return."
 msgstr "**完了関数からは早く戻ってください。** すべてのレスポンスを、プールの 1 つのスレッドが届けます。レスポンスを言語自身の仕組み（`CompletableFuture`、`Task`、`std::future`、`asyncio` の future、チャネル、promise）に渡し、戻ってください。"
 
@@ -8642,7 +8774,9 @@ msgid "A status is a number that does not change meaning: 1 to 15 are the kinds 
 msgstr "ステータスは、意味の変わらない番号です。1 から 15 は、すべての言語のエラーの種類で、100、101、102 は ABI 独自のものです（[すべてのステータス](1)）。バインディングは、それらを言語のエラーに対応させ、番号、メッセージ、ヒント、何も送信されなかったかどうか、サーバーの *Result Reason* を保持します。すべて `kmip_error_*` 関数で得られます。"
 
 #: docs/c/bindings.md
-msgid "The library writes its messages and hints with the names of the C ABI (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). A binding replaces them with its own names, from a table of C names to its own that its generator writes, so the hints stay right when the ABI changes:"
+#, fuzzy
+#| msgid "The library writes its messages and hints with the names of the C ABI (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). A binding replaces them with its own names, from a table of C names to its own that its generator writes, so the hints stay right when the ABI changes:"
+msgid "The library writes its messages and hints with the names of the C ABI (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). A binding replaces them with its own names, from a table of C names to its own that its generator writes, so the hints stay right when the ABI changes. No text of the library's own has more than 4096 characters: a binding leaves a longer one, which quotes what somebody else wrote, as it is. The tables:"
 msgstr "ライブラリは、メッセージとヒントを C ABI の名前（`kmip_options.timeout_ms`、`KMIP_UNREADABLE_ATTRIBUTES_KEEP`）で書きます。バインディングは、ジェネレーターが書く、C の名前から自身の名前への表を使って、それを置き換えます。そのため、ABI が変わってもヒントは正しいままです。"
 
 #: docs/c/bindings.md

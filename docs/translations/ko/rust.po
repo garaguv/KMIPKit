@@ -26,7 +26,9 @@ msgid "Linux, macOS and Windows: the tests run on the three on every change ([wh
 msgstr "Linux, macOS, Windows: 변경마다 셋 모두에서 테스트를 실행합니다([테스트하는 곳](1))."
 
 #: docs/rust.md
-msgid "Eight crates and what they need: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json` and `serde_core` (JSON), `roxmltree` (XML) and `log`, the facade its [logs](1) are written to. With the feature `tokio`, also `tokio` and `tokio-openssl`; with `profile-files`, the YAML parser `saphyr-parser` ([supply chain](2)); with `opentelemetry`, the crate of that name ([supply chain](3))."
+#, fuzzy
+#| msgid "Eight crates and what they need: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json` and `serde_core` (JSON), `roxmltree` (XML) and `log`, the facade its [logs](1) are written to. With the feature `tokio`, also `tokio` and `tokio-openssl`; with `profile-files`, the YAML parser `saphyr-parser` ([supply chain](2)); with `opentelemetry`, the crate of that name ([supply chain](3))."
+msgid "Nine crates and what they need: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json` and `serde_core` (JSON), `roxmltree` (XML), `log`, the facade its [logs](1) are written to, and, on Linux and macOS, `nix` (files). With the feature `tokio`, also `tokio` and `tokio-openssl`; with `profile-files`, the YAML parser `saphyr-parser` ([supply chain](2)); with `opentelemetry`, the crate of that name ([supply chain](3))."
 msgstr "크레이트 여덟 개와 이들에 필요한 것: `openssl`, `openssl`의 바탕인 `openssl-sys`와 `foreign-types`, `zeroize`, `serde_json`과 `serde_core`(JSON), `roxmltree`(XML), 그리고 [로그](1)를 쓰는 퍼사드인 `log`. `tokio` feature가 있으면 `tokio`와 `tokio-openssl`도, `profile-files`가 있으면 YAML 파서 `saphyr-parser`도([공급망](2)), `opentelemetry`가 있으면 그 이름의 크레이트도 필요합니다([공급망](3))."
 
 #: docs/rust.md
@@ -34,7 +36,9 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr "KMIP 서버나 프록시, 키 저장소, 암호 라이브러리: 키는 서버가 만들고 사용하며, 프로그램에서 계산하는 것(TLS, [봉투 암호화](1), 서명 확인)은 OpenSSL의 것입니다."
 
 #: docs/rust.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+#, fuzzy
+#| msgid "Version 1.5.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.5.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](4). Tested against three real servers so far ([what was tested](5)). See [stability](6)."
 msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0), [crates.io](1)에 있습니다. 릴리스에는 `rust-vX.Y.Z` 태그를 붙여 crates.io에 게시하며, 각각 [변경 이력](2)에 절이 있습니다([릴리스](3)). 유일한 예외인 1.5.0을 제외하고 MAJOR 버전만 프로그램의 호환성을 깹니다. 지금까지 실제 서버 세 개에서 테스트했습니다([테스트한 내용](4)). [안정성](5)을 참고하세요."
 
 #: docs/rust.md
@@ -322,7 +326,9 @@ msgid "It writes the dependency into `Cargo.toml`:"
 msgstr "`Cargo.toml`에 의존성을 씁니다:"
 
 #: docs/rust/install.md
-msgid "`\"1.5.1\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, and never a 2.0 ([stability](1)). The release workflow publishes each release there ([releases](2)), and docs.rs builds its reference: [docs.rs/kmipkit](3)."
+#, fuzzy
+#| msgid "`\"1.5.1\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, and never a 2.0 ([stability](1)). The release workflow publishes each release there ([releases](2)), and docs.rs builds its reference: [docs.rs/kmipkit](3)."
+msgid "`\"1.5.1\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, though [a MINOR may be stricter](1), and never a 2.0 ([stability](2)). The release workflow publishes each release there ([releases](3)), and docs.rs builds its reference: [docs.rs/kmipkit](4)."
 msgstr "`\"1.5.1\"`은 (`\"1\"`처럼) 이후의 모든 1.x를 받습니다. 1.x는 추가하고 고치지만 프로그램의 호환성을 깨지 않으며, 2.0은 절대 받지 않습니다([안정성](1)). 릴리스 워크플로가 릴리스마다 거기에 게시하고([릴리스](2)), docs.rs가 레퍼런스를 빌드합니다: [docs.rs/kmipkit](3)."
 
 #: docs/rust/install.md
@@ -574,7 +580,9 @@ msgid "Every operation is a call of that shape: a method of `Client` starts it, 
 msgstr "모든 작업은 이런 형태의 호출입니다. `Client`의 메서드가 시작하고, 다른 메서드들이 세부 지정하고, `send()`가 주고받으며, 응답은 명세가 그 작업에 정한 필드가 있는 타입입니다."
 
 #: crates/kmipkit/README.md
-msgid "Version 1.5.1 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](1)); what each changes is in the [changelog](2). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
+#, fuzzy
+#| msgid "Version 1.5.1 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](1)); what each changes is in the [changelog](2). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
+msgid "Version 1.5.1 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](1)). Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](2)); what each changes is in the [changelog](3). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
 msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0). 유일한 예외인 1.5.0을 제외하고 MAJOR 버전만 프로그램의 호환성을 깹니다. 릴리스에는 `rust-vX.Y.Z` 태그를 붙이고 CI가 빌드해 crates.io에 게시합니다([릴리스](1)). 각각 바뀐 것은 [변경 이력](2)에 있습니다. OASIS가 게시하는 테스트 케이스와, 실제 서버 세 개인 Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 서버 0.17.0에서 테스트합니다. 관리자는 한 명입니다."
 
 #: crates/kmipkit/README.md
@@ -670,7 +678,9 @@ msgid "Metrics and spans of each call through OpenTelemetry (`kmipkit::telemetry
 msgstr "OpenTelemetry로 호출마다 메트릭과 스팬(`kmipkit::telemetry`)과, 크레이트 `opentelemetry`."
 
 #: crates/kmipkit/README.md
-msgid "By default it depends on eight crates: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json`, `serde_core`, `roxmltree` and `log`, the facade its logs are written to."
+#, fuzzy
+#| msgid "By default it depends on eight crates: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json`, `serde_core`, `roxmltree` and `log`, the facade its logs are written to."
+msgid "By default it depends on nine crates: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json`, `serde_core`, `roxmltree`, `log`, the facade its logs are written to, and, on Linux and macOS, `nix`."
 msgstr "기본적으로 크레이트 여덟 개에 의존합니다: `openssl`, `openssl`의 바탕인 `openssl-sys`와 `foreign-types`, `zeroize`, `serde_json`, `serde_core`, `roxmltree`, 그리고 로그를 쓰는 퍼사드인 `log`."
 
 #: crates/kmipkit/README.md
@@ -796,6 +806,10 @@ msgstr "이름은 OpenSSL의 것이며, 콜론으로 구분하고, 첫 번째 �
 #: docs/rust/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`ErrorKind::Tls`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecure_skip_verification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
 msgstr "이 파일에는 루트를 포함해 체인에 있는 **모든** 인증 기관의 목록이 있어야 합니다. 폐기된 인증서로는 연결되지 않습니다(`ErrorKind::Tls`). 인증 기관의 목록이 파일에 없거나, 목록이 기한이 지났거나, 다른 곳이 서명한 목록이어도 연결되지 않습니다. 이때 TLS 파일은 연결을 열 때마다 모두 다시 읽으므로, 새 목록을 적용할 때 다시 시작할 필요가 없습니다. 이미 열려 있는 연결은 다시 확인하지 않습니다. 라이브러리가 목록을 내려받는 일은 절대 없으며, `insecure_skip_verification`을 사용하면 아무것도 확인하지 않습니다: [파일을 관리하는 방법](1). 1.5.0부터."
+
+#: docs/rust/connecting.md
+msgid "The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at most, only with these same options, and never with `crl_file`: [what is kept, and for how long](1). `disable_session_reuse` makes a whole handshake for every connection:"
+msgstr ""
 
 #: docs/rust/connecting.md
 msgid "`TlsConfig::check` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -986,6 +1000,10 @@ msgid "The *n*th unique identifier of the response, counting from zero; negative
 msgstr "0부터 세어 응답의 *n*번째 고유 식별자. 음수는 현재 배치 항목에서 거꾸로 셉니다."
 
 #: docs/rust/requests.md
+msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the `Identifier` of the response, and not its `to_string()`; if you store the text, store which variant it was."
+msgstr ""
+
+#: docs/rust/requests.md
 msgid "A variant the connection's version does not have is refused before it is sent."
 msgstr "연결의 버전에 없는 변형은 보내기 전에 거부합니다."
 
@@ -1022,7 +1040,9 @@ msgid "`codec::describe_naming(&item, &names)` is the same text with what is of 
 msgstr "`codec::describe_naming(&item, &names)`는 같은 텍스트이며, `codec::Naming`의 벤더에 속한 것을 번호 대신 이름으로 보여 줍니다([벤더](1))."
 
 #: docs/rust/requests.md
-msgid "An item is read from bytes with `ttlv::decode`, and from the text of JSON or XML with `codec::json::decode` and `codec::xml::decode`: TTLV of any size (from 1.4.0 on; 16 MiB before), JSON and XML within 16 MiB, and 64 levels of nesting. For data the program does not trust, `ttlv::decode_with(bytes, &limits)`, `json::decode_with(text, &limits)` and `xml::decode_with(text, &limits)` read within a `ttlv::Limits` of the program's own ([settings](1)): what is beyond either bound is an error, as anything else that cannot be read."
+#, fuzzy
+#| msgid "An item is read from bytes with `ttlv::decode`, and from the text of JSON or XML with `codec::json::decode` and `codec::xml::decode`: TTLV of any size (from 1.4.0 on; 16 MiB before), JSON and XML within 16 MiB, and 64 levels of nesting. For data the program does not trust, `ttlv::decode_with(bytes, &limits)`, `json::decode_with(text, &limits)` and `xml::decode_with(text, &limits)` read within a `ttlv::Limits` of the program's own ([settings](1)): what is beyond either bound is an error, as anything else that cannot be read."
+msgid "An item is read from bytes with `ttlv::decode`, and from the text of JSON or XML with `codec::json::decode` and `codec::xml::decode`: TTLV of any size (from 1.4.0 on; 16 MiB before), JSON and XML within 16 MiB, and 64 levels of nesting. For data the program does not trust, `ttlv::decode_with(bytes, &limits)`, `json::decode_with(text, &limits)` and `xml::decode_with(text, &limits)` read within a `ttlv::Limits` of the program's own ([settings](1)): what is beyond one of them is an error, as anything else that cannot be read."
 msgstr "항목은 바이트에서 `ttlv::decode`로, JSON이나 XML의 텍스트에서 `codec::json::decode`와 `codec::xml::decode`로 읽습니다. TTLV는 어떤 크기든(1.4.0부터. 전에는 16 MiB), JSON과 XML은 16 MiB 이내, 중첩은 64단계까지입니다. 프로그램이 신뢰하지 않는 데이터에는 `ttlv::decode_with(bytes, &limits)`, `json::decode_with(text, &limits)`, `xml::decode_with(text, &limits)`가 프로그램 자체의 `ttlv::Limits` 안에서 읽습니다([설정](1)). 어느 한도든 넘는 것은, 읽을 수 없는 다른 것처럼 오류입니다."
 
 #: docs/rust/requests.md
@@ -1056,6 +1076,10 @@ msgstr "`Client::send_operation`은 1.5.0부터 KMIP 작업의 번호와, 직접
 #: docs/rust/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own call: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `Error::InvalidRequest`, and nothing is sent. In a batch it is `Batch::add_operation`; the asynchronous client has the same method."
 msgstr "필드는 받은 그대로 보냅니다. 라이브러리는 어느 것도 확인하지 않으며, 무엇이 잘못되었는지는 서버가 말합니다. 나머지는 작업 자체의 호출과 같습니다: 자격 증명, 요청 훅, 다시 보내는지 여부, 그리고 응답이 페이로드가 지정한 객체에 관한 것인지. 연결의 KMIP 버전에 없는 작업과 어떤 작업의 것도 아닌 번호는 `Error::InvalidRequest`이며, 아무것도 보내지 않습니다. 배치에서는 `Batch::add_operation`입니다. 비동기 클라이언트에도 같은 메서드가 있습니다."
+
+#: docs/rust/requests.md
+msgid "It is also the way to send a text with a zero byte. In the fields of a request (an identifier, a link, a name), in a credential and in a *Client Correlation Value* it is an `Error::InvalidRequest`, and nothing is sent, as in the other languages: what is written in C ends the text there, and would name another object. From 1.6.0 on."
+msgstr ""
 
 #: docs/rust/requests.md
 msgid "`Client::exchange_message` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
@@ -1362,8 +1386,8 @@ msgid "**Out, wrapped.** The server encrypts the key with another key before ret
 msgstr "**래핑해서 내보내기.** 서버는 키를 반환하기 전에 다른 키로 암호화하므로, 키가 평문으로 오가거나 저장되는 일은 절대 없습니다:"
 
 #: docs/rust/keys.md
-msgid "The wrapping key needs `CryptographicUsageMask::WRAP_KEY`, and must be active."
-msgstr "래핑 키에는 `CryptographicUsageMask::WRAP_KEY`가 필요하며, 활성 상태여야 합니다."
+msgid "The wrapping key needs `CryptographicUsageMask::WRAP_KEY`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`wrap_export.rs`](1) does."
+msgstr ""
 
 #: docs/rust/keys.md
 msgid "**In.** *Register* stores an object the program has:"
@@ -1498,7 +1522,9 @@ msgid "`ErrorKind` is the stable part: fifteen kinds, each with a number that ne
 msgstr "`ErrorKind`는 안정된 부분입니다: 열다섯 종류이며, 각각 절대 바뀌지 않는 번호가 있고(`kind.code()`), 모든 언어에서 같습니다. 먼저 종류로 판단하고, 종류가 말하지 않는 것이 필요할 때만 오류 안을 보세요."
 
 #: docs/rust/errors.md
-msgid "`error.nothing_was_sent()` is what the kind says (`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), and also true of a connection that never opened: nothing listened at the address, the host name has no address, or connecting or the TLS handshake took too long. Those are of the kind `Connection` or `Timeout`, like a connection lost half way, which may have carried the request. It is true too of every call of a client made with `Client::over` after an earlier failure closed its connection. It is never true of `Error::Byok`, whatever its kind: the requests before the one that failed may have been sent."
+#, fuzzy
+#| msgid "`error.nothing_was_sent()` is what the kind says (`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), and also true of a connection that never opened: nothing listened at the address, the host name has no address, or connecting or the TLS handshake took too long. Those are of the kind `Connection` or `Timeout`, like a connection lost half way, which may have carried the request. It is true too of every call of a client made with `Client::over` after an earlier failure closed its connection. It is never true of `Error::Byok`, whatever its kind: the requests before the one that failed may have been sent."
+msgid "`error.nothing_was_sent()` is what the kind says (`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), and also true of a connection that never opened: nothing listened at the address, the host name has no address, or connecting or the TLS handshake took too long. Those are of the kind `Connection` or `Timeout`, like a connection lost half way, which may have carried the request. It is true too of every call of a client made with `Client::over` after an earlier failure closed its connection. It is never true of `Error::Byok`, whatever its kind: the requests before the one that failed may have been sent. Of an `Error::Key`, an `Error::Envelope` and an `Error::Transfer`, of the kind `Configuration`, it is true only if they come before the KMS was asked, as for a hash that the key does not take, and their text then ends with `; nothing was sent`. For a signature that cannot be checked here, or a file that cannot be written once its data key was wrapped, it is false (from 1.6.0 on; it was true). And it is false of `Error::LaterRequest`: a request that never left, of a call that had sent others before it (`retire`, `rewrap`, `transfer`). Its `kind()` is that of the error inside, which `cause()` gives."
 msgstr "`error.nothing_was_sent()`는 종류가 말하는 것이며(`error.kind().nothing_was_sent()`: `Configuration`, `Tls`, `InvalidRequest`, `PoolTimeout`, `ListenerClosed`, `Refused`), 열린 적 없는 연결에도 참입니다: 그 주소에서 수신하는 것이 없었거나, 호스트 이름에 주소가 없거나, 연결이나 TLS 핸드셰이크가 너무 오래 걸린 경우. 이들의 종류는 요청을 전달했을 수 있는, 도중에 끊긴 연결처럼 `Connection`이나 `Timeout`입니다. `Client::over`로 만든 클라이언트에서, 앞선 실패로 연결이 닫힌 뒤의 모든 호출에도 참입니다. 종류가 무엇이든 `Error::Byok`에는 절대 참이 아닙니다. 실패한 요청 앞의 요청들은 보냈을 수 있기 때문입니다."
 
 #: docs/rust/errors.md
@@ -1538,6 +1564,12 @@ msgid "The connection could not be opened, was lost, or the server did not answe
 msgstr "연결을 열 수 없었거나, 끊겼거나, 서버가 제때 응답하지 않았습니다. `is_connection_failure()`는 이들에 참이며 `Byok` 안에서도 그렇고, 다른 것에는 참이 아닙니다."
 
 #: docs/rust/errors.md
+#, fuzzy
+#| msgid "The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite."
+msgid "The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite. From `Listener::accept`: of one server that connected; the listener is still usable, accept again."
+msgstr "TLS 핸드셰이크가 실패했습니다. 한쪽 끝이 인증서를 받아들이지 않았거나, 공통되는 버전이나 암호 스위트가 없습니다."
+
+#: docs/rust/errors.md
 msgid "What arrived does not start like a KMIP message on this port (TTLV spoken to an HTTPS port), or is larger than the limit."
 msgstr "도착한 것이 이 포트에서 KMIP 메시지처럼 시작하지 않거나(HTTPS 포트에 TTLV로 말함), 한도보다 큽니다."
 
@@ -1562,7 +1594,9 @@ msgid "An envelope cannot do what was asked: a setting out of its bounds, a KMS 
 msgstr "봉투가 요청받은 것을 할 수 없습니다: 범위를 벗어난 설정, 받아들이지 않는 KMS 키, 읽거나 쓸 수 없는 파일이나 스트림. 1.1.0부터."
 
 #: docs/rust/errors.md
-msgid "The key read to [sign tokens](1) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](2), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](3) does not import. From 1.3.0 on."
+#, fuzzy
+#| msgid "The key read to [sign tokens](1) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](2), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](3) does not import. From 1.3.0 on."
+msgid "The key read to [sign tokens](1) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](2), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](3) does not import. `nothing_was_sent()` says whether the KMS was asked. From 1.3.0 on."
 msgstr "[토큰에 서명](1)하려고 읽은 키로 할 수 없습니다: 공개 키가 아니거나, JOSE에 이 키를 위한 알고리즘이 없거나, 너무 짧습니다. [`SigningKey`](2)도 마찬가지이며, 없는 해시나 패딩을 요청했을 때도 그렇습니다. [클라우드](3)가 가져오지 않는 키도 그렇습니다. 1.3.0부터."
 
 #: docs/rust/errors.md
@@ -1576,6 +1610,10 @@ msgstr "[클라우드를 위해](1) 키를 래핑하는 일이 요청 중 하나
 #: docs/rust/errors.md
 msgid "[Moving the objects of a server to another](1) cannot begin: the name of the source, the journal or the wrapping key cannot be used, or the target makes no objects. From 1.3.0 on."
 msgstr "[한 서버의 객체를 다른 서버로 이전](1)하는 일을 시작할 수 없습니다: 원본의 이름, 저널, 래핑 키를 사용할 수 없거나, 대상이 객체를 만들지 않습니다. 1.3.0부터."
+
+#: docs/rust/errors.md
+msgid "A request that was refused before it was sent, of a call that had sent others: `retire`, `rewrap`, `transfer`. `error` is what an only request would give, and `cause()` gives it. From 1.6.0 on."
+msgstr ""
 
 #: docs/rust/errors.md
 msgid "The request cannot be written in the connection's KMIP version. `protocol::Error::NotInVersion` says what the version lacks."
@@ -1610,7 +1648,9 @@ msgid "Valid KMIP, but not an answer to the request."
 msgstr "유효한 KMIP이지만 요청에 대한 응답이 아닙니다."
 
 #: docs/rust/errors.md
-msgid "The response is about another object than the one the request named: KMIP says it names the request's. The server may have done the request to either; check that object. `.identifier_check(IdentifierCheck::Off)` stops the comparison ([decision 0029](1))."
+#, fuzzy
+#| msgid "The response is about another object than the one the request named: KMIP says it names the request's. The server may have done the request to either; check that object. `.identifier_check(IdentifierCheck::Off)` stops the comparison ([decision 0029](1))."
+msgid "The response is about another object than the one the request named: KMIP says it names the request's. The server may have done the request to either; check that object. The message has the first 128 characters of each identifier; the fields have them whole. `.identifier_check(IdentifierCheck::Off)` stops the comparison ([decision 0029](1))."
 msgstr "응답이 요청이 지정한 것과 다른 객체에 관한 것입니다. KMIP는 응답이 요청의 객체를 지정한다고 정합니다. 서버는 둘 중 어느 쪽에든 요청을 수행했을 수 있으므로 그 객체를 확인하세요. `.identifier_check(IdentifierCheck::Off)`는 비교를 멈춥니다([결정 0029](1))."
 
 #: docs/rust/errors.md
@@ -1662,7 +1702,9 @@ msgid "A profile file or text was refused, or could not be read (`load_file`, `l
 msgstr "프로필 파일이나 텍스트가 거부되었거나 읽을 수 없었습니다(`load_file`, `load_str`, `Profile::from_file`. `profile-files` feature). `LoadError`에는 파일이 있고, 텍스트에 잘못된 것이 있으면 줄, 열, 키가 있습니다([프로필 불러오기](1))."
 
 #: docs/rust/errors.md
-msgid "`Decode` and `DecodeText` say what is wrong and where, and nothing else shows the answer: a trace is made of messages that were read, and a raw send fails the same way in the same encoding. A connection or a call told to keep it (`keep_unread_answer(bytes)`, off by default, [configuration](1)) puts its start in the error, and `error.unread_answer()` gives it (what is kept and why it is off by default: [diagnostics](2)):"
+#, fuzzy
+#| msgid "`Decode` and `DecodeText` say what is wrong and where, and nothing else shows the answer: a trace is made of messages that were read, and a raw send fails the same way in the same encoding. A connection or a call told to keep it (`keep_unread_answer(bytes)`, off by default, [configuration](1)) puts its start in the error, and `error.unread_answer()` gives it (what is kept and why it is off by default: [diagnostics](2)):"
+msgid "`Decode` and `DecodeText` say what is wrong and where, and nothing else shows the answer: a trace is made of messages that were read, and a raw send fails the same way in the same encoding. A connection or a call told to keep it (`keep_unread_answer(bytes)`, off by default, [configuration](1)) puts its start in the error, and `error.unread_answer()` gives it (what is kept and why it is off by default: [diagnostics](2)). `error.unread_encoding()` says the encoding it arrived in, kept or not (from 1.6.0 on):"
 msgstr "`Decode`와 `DecodeText`는 무엇이 어디에서 잘못되었는지 말하며, 다른 어떤 것도 응답을 보여 주지 않습니다. 트레이스는 읽은 메시지로 만들고, 원시 전송도 같은 인코딩에서 똑같이 실패합니다. 보관하라고 지정한 연결이나 호출은(`keep_unread_answer(bytes)`, 기본적으로 꺼짐, [구성](1)) 응답의 앞부분을 오류에 넣고, `error.unread_answer()`가 이를 줍니다(보관하는 것과 기본적으로 꺼져 있는 이유: [진단](2)):"
 
 #: docs/rust/errors.md
@@ -1808,6 +1850,10 @@ msgstr "`insecure_skip_verification()`은 서버가 누구인지 확인하지 �
 #: docs/rust/troubleshooting.md
 msgid "`IP address mismatch` or `hostname mismatch`: the certificate is trusted but was issued for another name than the one the client connected to. This is usual when connecting by IP address or through a tunnel. Say which name the certificate has:"
 msgstr "`IP address mismatch`나 `hostname mismatch`: 인증서는 신뢰하지만 클라이언트가 연결한 이름이 아닌 다른 이름에 발급된 것입니다. IP 주소나 터널로 연결할 때 흔합니다. 인증서에 있는 이름을 지정하세요:"
+
+#: docs/rust/troubleshooting.md
+msgid "With `require_subject_alt_name()`, a certificate that has its name only in the *Common Name* is refused with a message that says so. It needs another certificate, with the name in its *Subject Alternative Name*."
+msgstr ""
 
 #: docs/rust/troubleshooting.md
 msgid "The server asks every client for a certificate and this one sent none, or sent one the server does not trust (`alert unknown ca`, `alert bad certificate`, `alert certificate expired`). Most KMIP servers know the user by that certificate:"
@@ -2106,8 +2152,14 @@ msgid "How to say whom to trust and who the client is, with examples, is in [con
 msgstr "누구를 신뢰하고 클라이언트가 누구인지 지정하는 방법은 예제와 함께 [연결](1)에 있습니다."
 
 #: docs/rust/settings.md
-msgid "`Limits` is `#[non_exhaustive]`, so that a bound added later is not a breaking change: start from `Limits::default()` (16 MiB, 64 levels) and change the fields wanted. A field of 0 is its default, from 1.4.0 on (before, nothing was read with it). No depth above `Limits::DEEPEST` (128) is accepted: a larger `max_depth` is taken as 128, so that no message can overflow the stack of the thread that reads it."
+#, fuzzy
+#| msgid "`Limits` is `#[non_exhaustive]`, so that a bound added later is not a breaking change: start from `Limits::default()` (16 MiB, 64 levels) and change the fields wanted. A field of 0 is its default, from 1.4.0 on (before, nothing was read with it). No depth above `Limits::DEEPEST` (128) is accepted: a larger `max_depth` is taken as 128, so that no message can overflow the stack of the thread that reads it."
+msgid "`Limits` is `#[non_exhaustive]`, so that a bound added later is not a breaking change: start from `Limits::default()` (16 MiB, 64 levels, 262,144 items) and change the fields wanted. A field of 0 is its default, from 1.4.0 on (before, nothing was read with it). No depth above `Limits::DEEPEST` (128) is accepted: a larger `max_depth` is taken as 128, so that no message can overflow the stack of the thread that reads it."
 msgstr "`Limits`는 나중에 추가하는 한도가 호환성을 깨지 않도록 `#[non_exhaustive]`입니다. `Limits::default()`(16 MiB, 64단계)에서 시작해 원하는 필드를 바꾸세요. 1.4.0부터 0인 필드는 기본값입니다(전에는 0이면 아무것도 읽지 못했음). `Limits::DEEPEST`(128)를 넘는 깊이는 받아들이지 않습니다. 어떤 메시지도 읽는 스레드의 스택을 넘치게 할 수 없도록, 더 큰 `max_depth`는 128로 봅니다."
+
+#: docs/rust/settings.md
+msgid "`max_message_items`, from 1.6.0 on, is the most items a message may have, counting each structure and each field, in TTLV, JSON and XML alike. An item takes 8 bytes of a message and up to some 180 of memory once it is read, so the size alone does not bound what reading a message costs. Its default grows with the size: one for each 64 bytes of `max_message_size`, and never fewer than 262,144."
+msgstr ""
 
 #: docs/rust/settings.md
 msgid "Per-call and per-batch settings"
@@ -2202,7 +2254,9 @@ msgid "**`add` fails at once** if the request cannot be written in the KMIP vers
 msgstr "연결의 KMIP 버전으로 요청을 쓸 수 없으면 **`add`가 바로 실패합니다.** 아무것도 보내지 않았으며, 배치는 나머지를 유지합니다."
 
 #: docs/rust/batches.md
-msgid "**A batch is sent once.** After that, adding to it and sending it again are an `Error::InvalidRequest`: make another. If the error of sending it says that nothing was sent (`Error::nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
+#, fuzzy
+#| msgid "**A batch is sent once.** After that, adding to it and sending it again are an `Error::InvalidRequest`: make another. If the error of sending it says that nothing was sent (`Error::nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
+msgid "**A batch is sent once.** After that, adding to it and sending it again are an `Error::InvalidRequest`: make another. If the error of sending it says that nothing was sent (`Error::nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again. `Batch::clear_settings` (from 1.6.0 on) first takes back how it was to be sent; the requests stay."
 msgstr "**배치는 한 번 보냅니다.** 그 뒤에 추가하거나 다시 보내면 `Error::InvalidRequest`이므로 새로 만드세요. 보낼 때의 오류가 아무것도 보내지 않았다고 말하면(`Error::nothing_was_sent`: 요청이 없는 배치, 거부한 요청 훅, 접근할 수 없는 서버) 배치는 그대로 남아 있어 다시 보낼 수 있습니다."
 
 #: docs/rust/batches.md
@@ -2566,16 +2620,48 @@ msgid "`accept` waits at most 5 minutes for a server to connect (the `accept_tim
 msgstr "`accept`는 서버가 연결할 때까지 최대 5분을 기다립니다(아래의 `accept_timeout`). 그 타임아웃은 실패가 아닙니다. 리스너는 여전히 사용할 수 있으며, 이 예제처럼 서비스하는 반복문은 다시 수락합니다. `s2c::serve`는 요청마다 읽고, 핸들러를 호출하고, 응답을 쓰며, 서버가 연결을 닫으면 반환합니다. 연결이 실패하면(서버가 `timeout`이 지나도록 아무 말이 없거나, 메시지 하나에 `message_timeout`보다 오래 걸리거나, KMIP가 아닌 것을 보냄) 반복문은 다음 연결로 넘어갑니다. *Put*으로 도착하는 객체는 키 자료이며, 요청을 드롭할 때 그 바이트를 메모리에서 지웁니다([secrets.md](1))."
 
 #: docs/rust/server-requests.md
-msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listener::bind` fails. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust."
+#, fuzzy
+#| msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listener::bind` fails. **Only a server with a certificate of that authority gets in**: what arrives here is key material to trust."
+msgid "A listener is a TLS server. It must be given a certificate to present and the authority that signed the certificates of the servers it accepts; without either, `Listener::bind` fails. Whoever has no certificate of that authority does not get in: what arrives here is key material to trust."
 msgstr "리스너는 TLS 서버입니다. 제시할 인증서와, 받아들이는 서버의 인증서에 서명한 인증 기관을 지정해야 합니다. 어느 하나라도 없으면 `Listener::bind`가 실패합니다. **그 인증 기관의 인증서가 있는 서버만 들어옵니다.** 여기에 도착하는 것은 신뢰하게 될 키 자료입니다."
+
+#: docs/rust/server-requests.md
+msgid "**Every certificate of that authority gets in**, not only the one of the KMS. If the authority also signs the certificates of the clients of the KMS, each of them can push keys to this program. Say which servers are expected with `.server_name(name)` (from 1.6.0 on), or give an authority that signs nothing else."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "`.server_name(name)` takes host names and IP addresses, and a certificate for any of them is enough. They are looked for as a client looks for the name of its server: in the *Subject Alternative Name* of the certificate, or in its *Common Name* if it has no host name there."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "`.crl_file(path)`, or `.crl_pem(pem)` in memory, has the revocation lists of the authorities of the chain, as [for a client](1): whose certificate is in one does not get in. The file is read again for each connection. Replace it before its *Next Update*: **with a list that has ended, or a file that cannot be used, nobody gets in**. Without them nothing looks at whether a certificate was revoked. From 1.6.0 on."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "At most 64 servers may be in their TLS handshake at once (`.max_handshakes(n)`), and 16 from one address (`.max_handshakes_per_address(n)`): who connects past that is closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same address, raise the second. Many addresses can still take them all: keep the port behind a firewall where others than the servers can reach it. From 1.6.0 on."
+msgstr ""
 
 #: docs/rust/server-requests.md
 msgid "Setting (`ListenerConfig`)"
 msgstr "설정(`ListenerConfig`)"
 
 #: docs/rust/server-requests.md
-msgid "The authorities whose servers are accepted. May be called several times."
+#, fuzzy
+#| msgid "The authorities whose servers are accepted. May be called several times."
+msgid "The authorities whose servers are accepted. May be called several times. A revocation list in them is refused by `bind`: nobody would look at it."
 msgstr "서버를 받아들이는 기준이 되는 인증 기관. 여러 번 호출할 수 있습니다."
+
+#: docs/rust/server-requests.md
+msgid "The names of the servers accepted: host names or IP addresses. May be called several times. From 1.6.0 on."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. May be called several times. From 1.6.0 on."
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default; `usize::MAX`, no limit. From 1.6.0 on."
+msgstr ""
 
 #: docs/rust/server-requests.md
 msgid "Messages arrive as HTTPS `POST` requests to `/kmip` or `path`, each in the encoding its `Content-Type` says. One that asks to be told before it sends its body (`Expect: 100-continue`) is told `100 Continue`, or the status that refuses it."
@@ -2586,7 +2672,13 @@ msgid "How long to wait for each read and write, and so for a server's next requ
 msgstr "읽기와 쓰기마다, 따라서 서버의 다음 요청을 기다리는 시간. `None`은 무제한으로 기다립니다."
 
 #: docs/rust/server-requests.md
-msgid "How long the whole TLS handshake with a server that connected may take, however its bytes are spread: whoever sends one now and then cannot hold the connection. `None` bounds only each read and write."
+msgid "the `timeout`, and 30 seconds at most (`listener::DEFAULT_HANDSHAKE_TIMEOUT`)"
+msgstr ""
+
+#: docs/rust/server-requests.md
+#, fuzzy
+#| msgid "How long the whole TLS handshake with a server that connected may take, however its bytes are spread: whoever sends one now and then cannot hold the connection. `None` bounds only each read and write."
+msgid "How long the whole TLS handshake with a server that connected may take, however its bytes are spread: whoever sends one now and then cannot hold the connection. `None` bounds only each read and write, and then `accept` makes one handshake after another: a server that says nothing holds the rest."
 msgstr "바이트가 어떻게 나뉘어 오든, 연결한 서버와의 TLS 핸드셰이크 전체에 걸릴 수 있는 시간. 가끔 한 바이트씩 보내는 쪽이 연결을 붙잡고 있을 수 없습니다. `None`은 읽기와 쓰기마다만 제한합니다."
 
 #: docs/rust/server-requests.md
@@ -2618,7 +2710,13 @@ msgid "The TLS 1.2 cipher suites accepted, in OpenSSL's cipher list format, and 
 msgstr "받아들이는, OpenSSL의 암호 목록 형식으로 쓴 TLS 1.2 암호 스위트와 콜론으로 구분한 TLS 1.3 암호 스위트. 클라이언트에서처럼 두 설정입니다. 공통된 것이 없는 쪽은 핸드셰이크에 실패합니다. OpenSSL이 받아들이지 않는 목록은 `bind`의 오류입니다."
 
 #: docs/rust/server-requests.md
-msgid "The largest and most deeply nested request read: `Limits::default()` with the fields changed; 0 is the default of each. The depth is at most `Limits::DEEPEST` (128)."
+msgid "16 MiB, 64 levels, 262,144 items (or one for each 64 bytes of `max_message_size` if that is more)"
+msgstr ""
+
+#: docs/rust/server-requests.md
+#, fuzzy
+#| msgid "The largest and most deeply nested request read: `Limits::default()` with the fields changed; 0 is the default of each. The depth is at most `Limits::DEEPEST` (128)."
+msgid "The largest and most deeply nested request read, and the most items it may have (from 1.6.0 on): `Limits::default()` with the fields changed; 0 is the default of each. The depth is at most `Limits::DEEPEST` (128)."
 msgstr "읽을 수 있는 가장 크고 가장 깊이 중첩된 요청: 필드를 바꾼 `Limits::default()`. 0은 각각의 기본값입니다. 깊이는 최대 `Limits::DEEPEST`(128)입니다."
 
 #: docs/rust/server-requests.md
@@ -2654,8 +2752,8 @@ msgid "`accept` hands out one connection, and `serve` stays on it until it ends.
 msgstr "`accept`는 연결 하나를 넘겨주고, `serve`는 끝날 때까지 그 연결에 머뭅니다. 여러 개를 동시에 서비스하려면 연결마다 자체 핸들러가 있는 스레드에 넘기세요:"
 
 #: docs/rust/server-requests.md
-msgid "`accept` makes the TLS handshake on the thread that accepts: a slow server holds that thread for up to the `handshake_timeout`. To keep accepting meanwhile, take the connection before its handshake with `listener.incoming()`, which also tells where it came from (`incoming.peer_addr()`), and make the handshake on the connection's thread with `incoming.handshake()`."
-msgstr "`accept`는 수락하는 스레드에서 TLS 핸드셰이크를 합니다. 느린 서버는 최대 `handshake_timeout`까지 그 스레드를 붙잡습니다. 그 사이에 계속 수락하려면 `listener.incoming()`으로 핸드셰이크 전의 연결을 받고(어디에서 왔는지도 말함: `incoming.peer_addr()`), 연결의 스레드에서 `incoming.handshake()`로 핸드셰이크를 하세요."
+msgid "The handshakes of several servers go on beside each other: one that connects and says nothing holds no other. A program that wants to look at who connected before it, or to make it on the connection's own thread, takes the connection before its handshake with `listener.incoming()`, which tells where it came from (`incoming.peer_addr()`), and makes the handshake with `incoming.handshake()`."
+msgstr ""
 
 #: docs/rust/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.read_exact` gives the program the next bytes of the connection, as many as it asks for and none beyond."
@@ -2670,7 +2768,9 @@ msgid "`incoming.stream()` is the connection itself, a `TcpStream`, for a progra
 msgstr "`incoming.stream()`은 연결 자체인 `TcpStream`이며, 그 이상이 필요한 프로그램을 위한 것입니다. 거기서 읽는 것에는 같은 규칙이 적용되지만 핸드셰이크의 시간은 적용되지 않습니다."
 
 #: docs/rust/server-requests.md
-msgid "`listener.close()` stops a listener from any thread: an `accept` that waits returns `transport::Error::ListenerClosed` within a few milliseconds (the listener looks every 10 ms), and every `accept` after it returns that at once. It is the end of accepting, not a failure and not a timeout. A handshake already under way is finished first, and the connections already accepted are not touched; the port is released when the listener is dropped. `listener.is_closed()` says whether `close` was called. Share the listener in an `Arc` to close it from another thread:"
+#, fuzzy
+#| msgid "`listener.close()` stops a listener from any thread: an `accept` that waits returns `transport::Error::ListenerClosed` within a few milliseconds (the listener looks every 10 ms), and every `accept` after it returns that at once. It is the end of accepting, not a failure and not a timeout. A handshake already under way is finished first, and the connections already accepted are not touched; the port is released when the listener is dropped. `listener.is_closed()` says whether `close` was called. Share the listener in an `Arc` to close it from another thread:"
+msgid "`listener.close()` stops a listener from any thread: an `accept` that waits returns `transport::Error::ListenerClosed` within a few milliseconds (the listener looks every 10 ms), and every `accept` after it returns that at once. It is the end of accepting, not a failure and not a timeout. The servers whose handshake `accept` had not finished are closed, and the connections already accepted are not touched; the port is released when the listener is dropped. `listener.is_closed()` says whether `close` was called. Share the listener in an `Arc` to close it from another thread:"
 msgstr "`listener.close()`는 어느 스레드에서든 리스너를 멈춥니다. 기다리는 `accept`는 몇 밀리초 안에 `transport::Error::ListenerClosed`를 반환하고(리스너는 10밀리초마다 확인함), 그 뒤의 모든 `accept`는 이를 바로 반환합니다. 수락의 끝이며, 실패도 타임아웃도 아닙니다. 이미 진행 중인 핸드셰이크는 먼저 끝내고, 이미 수락한 연결은 건드리지 않습니다. 포트는 리스너를 드롭할 때 해제됩니다. `listener.is_closed()`는 `close`를 호출했는지 말합니다. 다른 스레드에서 닫으려면 리스너를 `Arc`로 공유하세요:"
 
 #: docs/rust/server-requests.md
@@ -2706,7 +2806,9 @@ msgid "**Tested without a real server.** No server that sends these requests was
 msgstr "**실제 서버 없이 테스트했습니다.** 이런 요청을 보내는 서버를 구할 수 없었습니다. 테스트는 루프백 인터페이스에서 실제 TLS와 HTTPS를 통해, 라이브러리 자체의 클라이언트로 서버 역할을 합니다(`crates/kmipkit/tests/s2c.rs`)."
 
 #: docs/rust/server-requests.md
-msgid "To do the I/O yourself, `s2c::respond(handler, request_bytes, now)` turns one encoded request message into its encoded response, without touching a connection, reading the request within `Limits::default()`; `s2c::respond_with(handler, request_bytes, now, &limits)` takes others. `s2c::serve`, `Client::serve` and a listener's connections read each request within the limits the connection was made with (`Responder::limits`). `kmipkit::protocol::message::request_version` reads, from 1.2.0 on, only the version of a decoded request, for a program that answers one it cannot otherwise read."
+#, fuzzy
+#| msgid "To do the I/O yourself, `s2c::respond(handler, request_bytes, now)` turns one encoded request message into its encoded response, without touching a connection, reading the request within `Limits::default()`; `s2c::respond_with(handler, request_bytes, now, &limits)` takes others. `s2c::serve`, `Client::serve` and a listener's connections read each request within the limits the connection was made with (`Responder::limits`). `kmipkit::protocol::message::request_version` reads, from 1.2.0 on, only the version of a decoded request, for a program that answers one it cannot otherwise read."
+msgid "To do the I/O yourself, `s2c::respond(handler, request_bytes, now)` turns one encoded request message into its encoded response, without touching a connection, reading the request within `Limits::default()`; `s2c::respond_with(handler, request_bytes, now, &limits)` takes others. `s2c::serve`, `Client::serve` and a listener's connections read each request within the limits the connection was made with (`Responder::limits`). From 1.6.0 on an answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*. `kmipkit::protocol::message::request_version` reads, from 1.2.0 on, only the version of a decoded request, for a program that answers one it cannot otherwise read."
 msgstr "I/O를 직접 하려면 `s2c::respond(handler, request_bytes, now)`를 쓰세요. 연결을 건드리지 않고, `Limits::default()` 안에서 요청을 읽어 인코딩된 요청 메시지 하나를 인코딩된 응답으로 바꿉니다. `s2c::respond_with(handler, request_bytes, now, &limits)`는 다른 한도를 받습니다. `s2c::serve`, `Client::serve`, 리스너의 연결은 연결을 만들 때의 한도(`Responder::limits`) 안에서 요청마다 읽습니다. 1.2.0부터 `kmipkit::protocol::message::request_version`은 디코딩한 요청의 버전만 읽으며, 달리 읽을 수 없는 요청에 응답하는 프로그램을 위한 것입니다."
 
 #: docs/rust/probe.md
@@ -3034,7 +3136,9 @@ msgid "With `tracing`, `tracing-subscriber` collects the lines of `log` too (its
 msgstr "`tracing`을 쓰면 `tracing-subscriber`가 `log`의 줄도 모읍니다(기본적으로 켜진 `tracing-log` feature)."
 
 #: docs/rust/diagnostics.md
-msgid "`KMIPKIT_LOG`, which turns the logs on in a program of any other language, is read by the C library, not by the crate: a Rust program already has its logger's way. One that wants to honour it too asks `kmipkit::logging::env_level()` for the level and sets its logger with it, as [`examples/diagnostics.rs`](1) does. `kmipkit::logging` also has the name of each target (`logging::CLIENT`, `TRANSPORT`, `POOL`, `PROFILES`, `LISTENER`, `FFI`)."
+#, fuzzy
+#| msgid "`KMIPKIT_LOG`, which turns the logs on in a program of any other language, is read by the C library, not by the crate: a Rust program already has its logger's way. One that wants to honour it too asks `kmipkit::logging::env_level()` for the level and sets its logger with it, as [`examples/diagnostics.rs`](1) does. `kmipkit::logging` also has the name of each target (`logging::CLIENT`, `TRANSPORT`, `POOL`, `PROFILES`, `LISTENER`, `FFI`)."
+msgid "`KMIPKIT_LOG`, which turns the logs on in a program of any other language, is read by the C library, not by the crate: a Rust program already has its logger's way. One that wants to honour it too asks `kmipkit::logging::env_level()` for the level and sets its logger with it, as [`examples/diagnostics.rs`](1) does. `kmipkit::logging` also has the name of each target (`logging::CLIENT`, `TRANSPORT`, `POOL`, `PROFILES`, `LISTENER`, `FFI`). From 1.6.0 on, `env_level()` is `None` in a program with more rights than who started it (setuid, setgid, or a file with capabilities)."
 msgstr "다른 언어의 프로그램에서 로그를 켜는 `KMIPKIT_LOG`는 크레이트가 아니라 C 라이브러리가 읽습니다. Rust 프로그램에는 이미 로거의 방식이 있습니다. 이것도 따르려는 프로그램은 [`examples/diagnostics.rs`](1)처럼 `kmipkit::logging::env_level()`에 수준을 묻고 로거를 그에 맞게 설정합니다. `kmipkit::logging`에는 대상(target)마다의 이름도 있습니다(`logging::CLIENT`, `TRANSPORT`, `POOL`, `PROFILES`, `LISTENER`, `FFI`)."
 
 #: docs/rust/diagnostics.md
@@ -3142,7 +3246,9 @@ msgid "What the program answers at `/.well-known/jwks.json`: the key that signs,
 msgstr "프로그램이 `/.well-known/jwks.json`에서 응답하는 것: 서명하는 키와, 아직 게시되어 있거나 이미 게시한 나머지. `key.jwk()`는 하나만의 JSON Web Key입니다."
 
 #: docs/rust/jwt.md
-msgid "`Error::Key`, of the kind `Configuration`: the key cannot sign tokens, or not with the algorithm asked for, or OpenSSL could not check the signature here. `Error::UnexpectedResponse`: the signature of the server is not right for the public key; each one is checked before it is given. Any other error is of the *Get* or the *Sign*."
+#, fuzzy
+#| msgid "`Error::Key`, of the kind `Configuration`: the key cannot sign tokens, or not with the algorithm asked for, or OpenSSL could not check the signature here. `Error::UnexpectedResponse`: the signature of the server is not right for the public key; each one is checked before it is given. Any other error is of the *Get* or the *Sign*."
+msgid "`Error::Key`, of the kind `Configuration`: the key cannot sign tokens, or not with the algorithm asked for, or OpenSSL could not check the signature here. The KMS was asked, and `nothing_was_sent()` is false. `Error::UnexpectedResponse`: the signature of the server is not right for the public key; each one is checked before it is given. Any other error is of the *Get* or the *Sign*."
 msgstr "종류가 `Configuration`인 `Error::Key`: 키가 토큰에 서명할 수 없거나, 요청한 알고리즘으로는 할 수 없거나, OpenSSL이 여기서 서명을 확인할 수 없었습니다. `Error::UnexpectedResponse`: 서버의 서명이 공개 키에 맞지 않습니다. 각각 넘겨주기 전에 확인합니다. 다른 오류는 *Get*이나 *Sign*의 것입니다."
 
 #: docs/rust/jwt.md
@@ -3350,6 +3456,10 @@ msgid "A `BlindIndex` is of one column, and many threads use it at once (`&self`
 msgstr "`BlindIndex`는 컬럼 하나의 것이며, 많은 스레드가 동시에 사용합니다(`&self`). KMS에 다시 묻지 않습니다. 없는 값은 두 컬럼 모두에서 `NULL`입니다. 데이터가 있는 컬럼에 추가하거나 키를 바꾸려면: [단계](1)."
 
 #: docs/rust/envelope.md
+msgid "From 1.6.0 on the sealed key opens for its column alone. `BlindIndex::new_key`, without a column, makes one that opens for any, as those of 1.5, which `open` still reads. `BlindIndex::bind_key(&envelope, &mut client, &sealed_key, b\"customers.iban\")` seals one of those again for its column, with the same fingerprints, and `BlindIndex::open_bound` takes no other: [of one column, or of any](1)."
+msgstr ""
+
+#: docs/rust/envelope.md
 msgid "The data was changed, or the context or the KMS key is another (one text for all), or it is not sealed data (with what)."
 msgstr "데이터가 바뀌었거나, 컨텍스트나 KMS 키가 다르거나(모두 같은 텍스트), 봉인한 데이터가 아닙니다(무엇 때문인지 말함)."
 
@@ -3422,7 +3532,9 @@ msgid "**`open_stream` writes data before its end is verified**: each segment is
 msgstr "**`open_stream`은 끝이 검증되기 전에 데이터를 씁니다.** 세그먼트마다 쓰기 전에 인증하지만, 잘린 데이터는 끝에서야 드러납니다. 실패하면 쓴 것을 모두 버리세요."
 
 #: docs/rust/envelope.md
-msgid "`rewrap(client, sealed, new_key)` gives the same sealed data for another KMS key: only the key part changes, the data is copied, and the context is not needed. The old key must be one the envelope accepts. `rewrap_file` does it for a file; the target may be the source."
+#, fuzzy
+#| msgid "`rewrap(client, sealed, new_key)` gives the same sealed data for another KMS key: only the key part changes, the data is copied, and the context is not needed. The old key must be one the envelope accepts. `rewrap_file` does it for a file; the target may be the source."
+msgid "`rewrap(client, sealed, new_key)` gives the same sealed data for another KMS key: only the key part changes, the data is copied, and the context is not needed. The old key must be one the envelope accepts. `rewrap_file` does it for a file; the target may be the source. It takes no link to another file, and no function here a pipe or a device, from 1.6.0 on ([files](1))."
 msgstr "`rewrap(client, sealed, new_key)`는 다른 KMS 키를 위한 같은 봉인 데이터를 줍니다. 키 부분만 바뀌고, 데이터는 복사되며, 컨텍스트는 필요 없습니다. 이전 키는 봉투가 받아들이는 것이어야 합니다. `rewrap_file`은 파일에 같은 일을 하며, 대상이 원본과 같아도 됩니다."
 
 #: docs/rust/envelope.md
@@ -3582,7 +3694,9 @@ msgid "Everything read from the network is bounded and parsed into errors:"
 msgstr "네트워크에서 읽는 모든 것에는 한도가 있으며, 파싱하지 못하면 오류가 됩니다:"
 
 #: docs/rust/safety.md
-msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`.limits(..)` changes both; no depth above 128 is accepted, whatever the limits say, so that a message cannot overflow the stack that reads it)."
+#, fuzzy
+#| msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`.limits(..)` changes both; no depth above 128 is accepted, whatever the limits say, so that a message cannot overflow the stack that reads it)."
+msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it, and one with more than 262,144 items before they are kept (`.limits(..)` changes the three; no depth above 128 is accepted, whatever the limits say, so that a message cannot overflow the stack that reads it)."
 msgstr "16 MiB보다 크거나 64단계보다 깊이 중첩된 응답은 메모리를 확보하기 전에 거부합니다(`.limits(..)`로 둘 다 바꿈. 메시지가 읽는 스택을 넘치게 할 수 없도록, 한도가 무엇이든 128을 넘는 깊이는 받아들이지 않음)."
 
 #: docs/rust/safety.md
@@ -3594,7 +3708,9 @@ msgid "The parsers are fuzzed; what that covers and what it does not is in [secu
 msgstr "파서는 퍼징합니다. 무엇을 다루고 무엇을 다루지 않는지는 [security.md](1)에 있습니다."
 
 #: docs/rust/safety.md
-msgid "The crate has one file with `unsafe` code, [`src/module.rs`](1) (from 1.5.0 on), which asks OpenSSL for the state of its FIPS module, for a nonce made inside it, for a key derivation and to add a revocation list that you give as text, and reads nothing of a server; the lint `unsafe_code = \"deny\"` refuses it anywhere else. The rest of OpenSSL, which is C, is reached through the `openssl` crate ([security.md](2))."
+#, fuzzy
+#| msgid "The crate has one file with `unsafe` code, [`src/module.rs`](1) (from 1.5.0 on), which asks OpenSSL for the state of its FIPS module, for a nonce made inside it, for a key derivation and to add a revocation list that you give as text, and reads nothing of a server; the lint `unsafe_code = \"deny\"` refuses it anywhere else. The rest of OpenSSL, which is C, is reached through the `openssl` crate ([security.md](2))."
+msgid "The crate has one file with `unsafe` code, [`src/module.rs`](1) (from 1.5.0 on), which asks OpenSSL for the state of its FIPS module, for a nonce made inside it, for a key derivation and to add a revocation list that you give as text, and reads nothing of a server. From 1.6.0 on it also asks the system whether the program has more rights than who started it. The lint `unsafe_code = \"deny\"` refuses it anywhere else. The rest of OpenSSL, which is C, is reached through the `openssl` crate ([security.md](2))."
 msgstr "크레이트에서 `unsafe` 코드가 있는 파일은 [`src/module.rs`](1)(1.5.0부터) 하나입니다. OpenSSL에 FIPS 모듈의 상태, 모듈 안에서 만든 논스, 키 파생을 요청하고 텍스트로 준 폐기 목록을 추가하며, 서버의 것은 아무것도 읽지 않습니다. 다른 곳에서는 린트 `unsafe_code = \"deny\"`가 거부합니다. C로 된 OpenSSL의 나머지에는 `openssl` 크레이트를 통해 접근합니다([security.md](2))."
 
 #: docs/rust/safety.md
@@ -3626,7 +3742,9 @@ msgid "A trace event, `call.preview()`, `codec::describe(..)`"
 msgstr "트레이스의 이벤트, `call.preview()`, `codec::describe(..)`"
 
 #: docs/rust/safety.md
-msgid "Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item."
+#, fuzzy
+#| msgid "Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item."
+msgid "Every byte string and big integer as its size, passwords hidden, and so is a text or a number that KMIP does not say what it is (that of a vendor's attribute, or under a tag that is not KMIP's). Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item."
 msgstr "모든 바이트 문자열과 큰 정수는 크기로 보여 주고 비밀번호는 숨깁니다. 이름과 식별자는 보여 줍니다. 텍스트는 자신의 줄에 머뭅니다. 텍스트가 다른 항목처럼 보일 수 없도록, 줄 바꿈이나 다른 제어 문자는 이스케이프해서 씁니다(`\\n`)."
 
 #: docs/rust/safety.md
@@ -3670,7 +3788,9 @@ msgid "`raw_ttlv.bytes()`, `raw_json.text()`, `raw_xml.text()` of a response"
 msgstr "응답의 `raw_ttlv.bytes()`, `raw_json.text()`, `raw_xml.text()`"
 
 #: docs/rust/safety.md
-msgid "So: log errors, events and typed values freely; never log a raw tree, a raw message or a kept unread answer. The raw trees of a response (its `extensions` and `unread_attributes`, and the `fields` of a `PollResponse`) and the payloads of a `RequestMessage` or a `ResponseMessage` (what a request hook is given) show in its `{:?}` with the size of each byte string and big integer in its place, and passwords hidden. A few other typed values hold raw trees that their `{:?}` shows whole: `Attribute::Vendor`, `Attribute::Other`, the `vendor_specific` items of a *Server Information* and the `extensions` of `CallOptions`. Print those, and any tree taken out of a response, with `kmipkit::codec::describe`, which hides what may be secret."
+#, fuzzy
+#| msgid "So: log errors, events and typed values freely; never log a raw tree, a raw message or a kept unread answer. The raw trees of a response (its `extensions` and `unread_attributes`, and the `fields` of a `PollResponse`) and the payloads of a `RequestMessage` or a `ResponseMessage` (what a request hook is given) show in its `{:?}` with the size of each byte string and big integer in its place, and passwords hidden. A few other typed values hold raw trees that their `{:?}` shows whole: `Attribute::Vendor`, `Attribute::Other`, the `vendor_specific` items of a *Server Information* and the `extensions` of `CallOptions`. Print those, and any tree taken out of a response, with `kmipkit::codec::describe`, which hides what may be secret."
+msgid "So: log errors, events and typed values freely; never log a raw tree, a raw message or a kept unread answer. The raw trees of a response (its `extensions` and `unread_attributes`, and the `fields` of a `PollResponse`), the payloads of a `RequestMessage` or a `ResponseMessage` (what a request hook is given), and from 1.6.0 on those of `Attribute::Vendor` and `Attribute::Other`, of the `vendor_specific` items of a *Server Information* and of the `extensions` of `CallOptions`, show in the `{:?}` of what holds them with the size of each byte string and big integer in its place, and passwords hidden. A tree or a `ttlv::Value` taken out of any of them (the `attribute_value` of a vendor attribute) shows everything: print it with `kmipkit::codec::describe`, which hides what may be secret."
 msgstr "따라서 오류, 이벤트, 타입이 있는 값은 자유롭게 로그에 남기고, 원시 트리, 원시 메시지, 읽지 못해 보관한 응답은 절대 로그에 남기지 마세요. 응답의 원시 트리(`extensions`와 `unread_attributes`, 그리고 `PollResponse`의 `fields`)와 `RequestMessage`나 `ResponseMessage`(요청 훅이 받는 것)의 페이로드는 `{:?}`에서 바이트 문자열과 큰 정수마다 그 자리에 크기를 보여 주고 비밀번호는 숨깁니다. 원시 트리가 있고 `{:?}`가 이를 전부 보여 주는 타입 있는 값이 몇 개 더 있습니다: `Attribute::Vendor`, `Attribute::Other`, *Server Information*의 `vendor_specific` 항목, `CallOptions`의 `extensions`. 이들과 응답에서 꺼낸 트리는, 비밀일 수 있는 것을 숨기는 `kmipkit::codec::describe`로 출력하세요."
 
 #: docs/rust/safety.md
@@ -3698,7 +3818,9 @@ msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `ma
 msgstr "[`crates/kmipkit/CHANGELOG.md`](1): 릴리스마다 절 하나. `main`에 있고 아직 릴리스되지 않은 것은 *Unreleased* 아래에 있습니다."
 
 #: docs/rust/stability.md
-msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). On `main`, between two releases, the interface can change from one commit to the next."
+#, fuzzy
+#| msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). On `main`, between two releases, the interface can change from one commit to the next."
+msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). On `main`, between two releases, the interface can change from one commit to the next."
 msgstr "호환성에 따른 Semantic Versioning. 1.0.0부터 MAJOR 버전만 프로그램의 호환성을 깹니다. MINOR는 추가하고, PATCH는 고치며, 사용 중단 예정인 것은 제거하기 한 MINOR 전에 알립니다([버전 번호의 의미](1)). 1.5.0이 유일한 예외입니다([이유](2), [바꿀 것](3)). `main`에서는 두 릴리스 사이에 커밋마다 인터페이스가 바뀔 수 있습니다."
 
 #: docs/rust/stability.md
@@ -3746,7 +3868,9 @@ msgid "1.94: `rust-version` in `Cargo.toml`, built on every change by the job `m
 msgstr "1.94: `Cargo.toml`의 `rust-version`. 변경마다 [`ci.yml`](1)의 작업 `msrv`가 빌드합니다."
 
 #: docs/rust/stability.md
-msgid "Everything public of the crate stays as it is until a MAJOR release: the names of methods and types, what a builder takes, the fields of a response. A MINOR release adds to it, in the ways below. What may change in any release, because no program should decide by it, is the text of a message, a hint, a line of the logs or a report, and what `{:?}` prints."
+#, fuzzy
+#| msgid "Everything public of the crate stays as it is until a MAJOR release: the names of methods and types, what a builder takes, the fields of a response. A MINOR release adds to it, in the ways below. What may change in any release, because no program should decide by it, is the text of a message, a hint, a line of the logs or a report, and what `{:?}` prints."
+msgid "Everything public of the crate stays as it is until a MAJOR release: the names of methods and types, what a builder takes, the fields of a response. A MINOR release adds to it, in the ways below, and may [be stricter](1). What may change in any release, because no program should decide by it, is the text of a message, a hint, a line of the logs or a report, and what `{:?}` prints."
 msgstr "크레이트의 공개된 모든 것은 MAJOR 릴리스까지 그대로 있습니다: 메서드와 타입의 이름, 빌더가 받는 것, 응답의 필드. MINOR 릴리스는 아래의 방식으로 여기에 추가합니다. 어떤 프로그램도 판단 기준으로 삼지 않는 것이 좋으므로 어느 릴리스에서든 바뀔 수 있는 것은 메시지, 힌트, 로그 줄, 보고서의 텍스트와 `{:?}`가 출력하는 것입니다."
 
 #: docs/rust/stability.md
@@ -3854,7 +3978,9 @@ msgid "The request and response payload structs of `kmipkit::protocol`"
 msgstr "`kmipkit::protocol`의 요청과 응답 페이로드 구조체"
 
 #: docs/rust/stability.md
-msgid "Their fields are those of the specification's payload; a program reads them by field and destructures them, and the builders make them. They change only when KMIP changes a payload, which only a new KMIP version does. (1.5.0, the exception, gave every response `message_extensions`.) Supporting another version is a MINOR release when the payloads stay as they are ([releases](1)); a version that adds a field to an existing payload changes what a program sends and reads, and is released as a breaking change (MAJOR). `#[non_exhaustive]` would cost every program its struct literals and patterns to spare a break that such a version brings anyway."
+#, fuzzy
+#| msgid "Their fields are those of the specification's payload; a program reads them by field and destructures them, and the builders make them. They change only when KMIP changes a payload, which only a new KMIP version does. (1.5.0, the exception, gave every response `message_extensions`.) Supporting another version is a MINOR release when the payloads stay as they are ([releases](1)); a version that adds a field to an existing payload changes what a program sends and reads, and is released as a breaking change (MAJOR). `#[non_exhaustive]` would cost every program its struct literals and patterns to spare a break that such a version brings anyway."
+msgid "Their fields are those of the specification's payload; a program reads them by field and destructures them, and the builders make them. They change only when KMIP changes a payload, which only a new KMIP version does. (1.5.0 went further, and gave every response `message_extensions`.) Supporting another version is a MINOR release when the payloads stay as they are ([releases](1)); a version that adds a field to an existing payload changes what a program sends and reads, and is released as a breaking change (MAJOR). `#[non_exhaustive]` would cost every program its struct literals and patterns to spare a break that such a version brings anyway."
 msgstr "필드는 명세의 페이로드의 것입니다. 프로그램은 필드로 읽고 구조 분해하며, 빌더가 이를 만듭니다. KMIP가 페이로드를 바꿀 때만 바뀌며, 이는 새 KMIP 버전에서만 일어납니다. (예외인 1.5.0은 모든 응답에 `message_extensions`를 추가했습니다.) 페이로드가 그대로이면 다른 버전을 지원하는 것은 MINOR 릴리스입니다([릴리스](1)). 기존 페이로드에 필드를 추가하는 버전은 프로그램이 보내고 읽는 것을 바꾸므로, 호환되지 않는 변경(MAJOR)으로 릴리스합니다. `#[non_exhaustive]`를 쓰면 어차피 그런 버전에서 깨질 호환성을 아끼려고 모든 프로그램이 구조체 리터럴과 패턴을 잃게 됩니다."
 
 #: docs/rust/stability.md

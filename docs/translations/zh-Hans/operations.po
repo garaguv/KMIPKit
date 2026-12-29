@@ -10190,8 +10190,8 @@ msgid "Changes one name of a key that has several. The current name says which o
 msgstr "更改密钥多个名称中的一个。当前名称说明是哪一个，因此如果另一个程序先更改了它，也会失败：两个程序不会互相覆盖。"
 
 #: docs/go/operations/modify-attribute.md
-msgid "Any other error is returned as it is."
-msgstr "其他任何错误都原样返回。"
+msgid "Any other error is returned as it is. If `from` cannot be a name (it has a zero byte, or is not UTF-8), nothing is sent, from 1.6.0 on: without the current name the server would change whichever the key has."
+msgstr ""
 
 #: docs/go/operations/delete-attribute.md
 msgid "Delete Attribute (Go)"

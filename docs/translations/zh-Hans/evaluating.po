@@ -74,7 +74,9 @@ msgid "**What it is.** A KMIP client for KMIP 2.0, 2.1 and 3.0: every operation,
 msgstr "**它是什么。** 一个用于 KMIP 2.0、2.1 和 3.0 的 KMIP 客户端：每个操作，TTLV、JSON 和 XML，基于 TLS 和 HTTPS，可用于 Rust、C、Java、C#、C++、Python、Go 和 Node.js。它不是服务器，不支持 KMIP 1.x，也不是密码库（[范围](1)）。"
 
 #: docs/evaluating/README.md
-msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0 ([stability](2))."
+#, fuzzy
+#| msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0 ([stability](2))."
+msgid "**Maturity.** Complete against the specification and its 609 OASIS test cases; young in every other way. Version 1.5.1 (the first stable release was 1.0.0); history since 2026-12-07, three real servers tested ([interop](1)). The interface is settled: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](2) ([stability](3))."
 msgstr "**成熟度。** 对照规范及其 609 个 OASIS 测试用例是完整的；在其他各方面都还年轻。版本 1.5.1（第一个稳定版本是 1.0.0）；历史始于 2026-12-07，测试过三台真实的服务器（[互操作](1)）。接口已经稳定：自 1.0.0 起，只有 MAJOR 版本才会使程序不兼容，1.5.0 除外（[稳定性](2)）。"
 
 #: docs/evaluating/README.md
@@ -270,7 +272,9 @@ msgid "A compatibility promise"
 msgstr "兼容性承诺"
 
 #: docs/evaluating/README.md
-msgid "SemVer by compatibility: only a MAJOR release breaks a program, but for 1.5.0; the C library's ABI number says whether binaries fit. [Stability](1)"
+#, fuzzy
+#| msgid "SemVer by compatibility: only a MAJOR release breaks a program, but for 1.5.0; the C library's ABI number says whether binaries fit. [Stability](1)"
+msgid "SemVer by compatibility: only a MAJOR release breaks a program, though [a MINOR may be stricter](1); the C library's ABI number says whether binaries fit. [Stability](2)"
 msgstr "按兼容性执行 SemVer：只有 MAJOR 版本才会使程序不兼容，1.5.0 除外；C 库的 ABI 编号说明二进制文件是否匹配。[稳定性](1)"
 
 #: docs/evaluating/README.md
@@ -874,7 +878,9 @@ msgid "`unicode-ident` (used only by the compiler; the Unicode licence covers th
 msgstr "`unicode-ident`（只由编译器使用；Unicode 许可证涵盖它带有的字符表）"
 
 #: docs/evaluating/licensing.md
-msgid "Every one can be taken under MIT or Apache-2.0. Without the asynchronous client, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` and `tokio-openssl` are not there; without profile files (the Rust library by default), `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl` and the second `syn`. `nix` is the probe's, on Linux and macOS."
+#, fuzzy
+#| msgid "Every one can be taken under MIT or Apache-2.0. Without the asynchronous client, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` and `tokio-openssl` are not there; without profile files (the Rust library by default), `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl` and the second `syn`. `nix` is the probe's, on Linux and macOS."
+msgid "Every one can be taken under MIT or Apache-2.0. Without the asynchronous client, `bytes`, `mio`, `pin-project-lite`, `socket2`, `tokio` and `tokio-openssl` are not there; without profile files (the Rust library by default), `arraydeque`, `saphyr-parser`, `thiserror`, `thiserror-impl` and the second `syn`. `nix` is there on Linux and macOS only."
 msgstr "每一个都可以按 MIT 或 Apache-2.0 使用。没有异步客户端时，不包括 `bytes`、`mio`、`pin-project-lite`、`socket2`、`tokio` 和 `tokio-openssl`；没有 profile 文件时（Rust 库的默认情况），不包括 `arraydeque`、`saphyr-parser`、`thiserror`、`thiserror-impl` 和第二个 `syn`。`nix` 属于探测工具，用于 Linux 和 macOS。"
 
 #: docs/evaluating/licensing.md
@@ -1122,7 +1128,9 @@ msgid "What compatibility is promised?"
 msgstr "承诺什么兼容性？"
 
 #: docs/evaluating/governance.md
-msgid "Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0. The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](1)."
+#, fuzzy
+#| msgid "Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0. The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](1)."
+msgid "Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](1). The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](2)."
 msgstr "语义化版本：自 1.0.0 起，只有 MAJOR 版本才会使程序不兼容，1.5.0 除外。C 库有一个 ABI 编号，说明二进制文件是否匹配。有几项内容已经永久固定：见[稳定性](1)。"
 
 #: docs/evaluating/governance.md
@@ -1302,7 +1310,9 @@ msgid "If you evaluate or use a release, record its version; if you use a commit
 msgstr "如果你评估或使用某个发布版本，请记录它的版本；如果使用两个发布版本之间的提交，请记录你构建的提交（[做法](1)）。"
 
 #: docs/evaluating/governance.md
-msgid "From 1.0.0 on, only a MAJOR release breaks a program, in any language, but for 1.5.0, the one exception ([releases](1)); what is deprecated is said one MINOR before it is removed. Between two releases, the interface of `main` may change from one commit to the next. What never changes, or is checked by a machine:"
+#, fuzzy
+#| msgid "From 1.0.0 on, only a MAJOR release breaks a program, in any language, but for 1.5.0, the one exception ([releases](1)); what is deprecated is said one MINOR before it is removed. Between two releases, the interface of `main` may change from one commit to the next. What never changes, or is checked by a machine:"
+msgid "From 1.0.0 on, only a MAJOR release breaks a program, in any language ([releases](1)), with one exception: a MINOR may make the library stricter where that makes a program safer, as with a limit on what it takes ([where, and what a MINOR never does](2)). The changelog marks such a change *Breaking*, and the page of the version says what to do. 1.5.0 is the one version that went further ([why](3), [what to change](4)). What is deprecated is said one MINOR before it is removed. Between two releases, the interface of `main` may change from one commit to the next. What never changes, or is checked by a machine:"
 msgstr "自 1.0.0 起，在任何语言中，只有 MAJOR 版本才会使程序不兼容，1.5.0 是唯一的例外（[发布版本](1)）；已弃用的内容会在移除之前提前一个 MINOR 版本公布。在两个发布版本之间，`main` 的接口可能随提交而改变。以下内容绝不改变，或由机器检查："
 
 #: docs/evaluating/governance.md
@@ -1426,7 +1436,9 @@ msgid "**Files.** It reads and writes only files the program names: it reads the
 msgstr "**文件。** 它只读写程序指定的文件：它读取证书、密钥和 PKCS#12 文件，以及要求它加载的 [profile](1)（没有指定其他 CA 时，由 OpenSSL 读取系统的 CA）；它读写[信封加密](2)所密封、解封或重新包装的文件（每个结果都先写入旁边的临时文件），以及[在服务器之间转移密钥](3)的转移记录。如果开启了日志，它还会写入 `KMIPKIT_LOG_FILE` 指定的文件；当程序运行[探测工具](4)时，还会在程序所说的位置写入其台账（它的命令还会在 `--out` 中写出 profile 和报告）。"
 
 #: docs/evaluating/governance.md
-msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
+#, fuzzy
+#| msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
+msgid "**Environment.** The Rust library reads no environment variable by itself. The C library, and every language through it, reads `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe, its options, from `KMIPKIT_PROBE_*`. A program with more rights than who started it (setuid) reads none of these, from 1.6.0 on. The bindings read what they document to find the native library (for example `KMIPKIT_LIBRARY` in Python)."
 msgstr "**环境。** Rust 库自身不读取任何环境变量。C 库以及通过它的每种语言读取 `KMIPKIT_LOG` 和 `KMIPKIT_LOG_FILE`，用来开启其日志；探测工具的命令从 `KMIPKIT_PROBE_*` 读取其选项。各绑定读取其文档中说明的变量，用来查找原生库（例如 Python 中的 `KMIPKIT_LIBRARY`）。"
 
 #: docs/evaluating/governance.md
@@ -1734,6 +1746,34 @@ msgid "A new connection costs a TCP connection and a TLS handshake, two more rou
 msgstr "新连接需要一个 TCP 连接和一次 TLS 握手，即多两次往返，以及服务器和客户端的密码运算。OpenSSL 的上下文（各 CA、客户端的证书和密钥）只在客户端的第一次连接时创建一次，并一直保留：在 2026-12-12 之前，每次连接都会重新创建它，每次都读取系统的 CA，约多花 3 ms。**请让连接保持打开**（默认），或使用连接池；只有当网络或服务器不保留空闲连接时，才为每个请求打开一个连接。"
 
 #: docs/performance.md
+msgid "From 1.6.0 on, a connection after the first [reuses the TLS session](1) of an earlier one if the server gives them, and the figures above are of a whole handshake each time. On a laptop, a *Get* from the instant server over a new connection each time (2026-12-29, OpenSSL 3.5.5, client and server in one process, on a machine that was doing other work):"
+msgstr ""
+
+#: docs/performance.md
+msgid "p50"
+msgstr "p50"
+
+#: docs/performance.md
+msgid "A whole TLS handshake each time"
+msgstr ""
+
+#: docs/performance.md
+msgid "2.77 ms"
+msgstr ""
+
+#: docs/performance.md
+msgid "Reusing the session (the default)"
+msgstr ""
+
+#: docs/performance.md
+msgid "1.65 ms"
+msgstr ""
+
+#: docs/performance.md
+msgid "`kmipkit-bench local --only \"per request\"` measures both."
+msgstr ""
+
+#: docs/performance.md
 msgid "Instant server, time of the message"
 msgstr "即时应答服务器，消息耗时"
 
@@ -1796,10 +1836,6 @@ msgstr "同时进行"
 #: docs/performance.md
 msgid "Instant server, per second"
 msgstr "即时应答服务器，每秒次数"
-
-#: docs/performance.md
-msgid "p50"
-msgstr "p50"
 
 #: docs/performance.md
 msgid "p99"
@@ -4726,7 +4762,9 @@ msgid "Every connection is TLS (OpenSSL), 1.2 or later; KMIP allows nothing olde
 msgstr "每个连接都是 TLS（OpenSSL），1.2 或更高版本；KMIP 不允许更旧的版本，也不会提供更旧的版本。服务器的证书链和主机名对照所给的 CA 或系统的 CA 进行验证。库自己的传输方式没有明文模式。"
 
 #: docs/evaluating/security.md
-msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
+#, fuzzy
+#| msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
+msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. From 1.6.0 on, a connection may reuse the TLS session of an earlier one with the same settings, for five minutes at most and never with revocation lists; the certificate is not checked again in it ([what is kept](1)). It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
 msgstr "它不进行证书固定。除非提供吊销列表（`TlsConfig::crl_file`，自 1.5.0 起），否则它不查看服务器的证书是否已吊销，并且从不下载吊销列表。除非另行指定（`TlsConfig::cipher_list`、`cipher_suites`），它使用 OpenSSL 的默认密码套件。`insecure_skip_verification()` 是为测试而设的，调用它就会关闭该检查。"
 
 #: docs/evaluating/security.md
@@ -4734,7 +4772,9 @@ msgid "**A server that is hostile, compromised or just wrong**, sending anything
 msgstr "**恶意的、已被攻陷的或只是有错误的服务器**，发送任何内容"
 
 #: docs/evaluating/security.md
-msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB or nested deeper than 64 levels is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth and the number of attributes of an XML are looked at before it is parsed, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
+#, fuzzy
+#| msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB or nested deeper than 64 levels is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth and the number of attributes of an XML are looked at before it is parsed, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
+msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB, nested deeper than 64 levels or of more than 262,144 items, which bounds the memory it takes once it is read, is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth, the items, the attributes and the namespaces of an XML are looked at before it is parsed, the text of a trace is cut at 1 MiB, the answer to a request of the server is no larger than a message may be, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
 msgstr "从对端读取的任何内容都不会使库 panic 或越界读取：结果是一个错误。解码器是严格的（长度、填充大小、UTF-8、嵌套、没有多余的尾部字节）并且有限制：超过 16 MiB 或嵌套深于 64 级的响应会遭到拒绝（没有任何设置能允许嵌套深于 128 级，因此都不会使栈溢出：[每次调用使用多少](1)），在解析 XML 之前先查看其深度和属性数量，超过 8 KiB 的 HTTP 行或超过 100 个头部会遭到拒绝，每次读取都有超时（默认 30 秒），整个交互也有（默认 120 秒，`exchange_timeout`），因此每次只响应一个字节的服务器无法永远拖住一次调用。[模糊测试](2)会寻找例外。"
 
 #: docs/evaluating/security.md
@@ -4778,8 +4818,14 @@ msgid "**An incoming connection from anyone**, when the program listens for serv
 msgstr "当程序监听服务器到客户端的请求时，**来自任何人的传入连接**"
 
 #: docs/evaluating/security.md
-msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`."
+#, fuzzy
+#| msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`."
+msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`. It can be told the names of its servers (`ListenerConfig::server_name`) and the revocation lists to look in (`crl_file`), from 1.6.0 on. Who has not shown a certificate has 30 seconds at most for it, holds no other, and is one of 64 at once, 16 from one address."
 msgstr "除非程序启动监听器，否则它是关闭的。必须为它提供证书以及它所接受的服务器的 CA；接受任何对端的是 `insecure_accept_anyone()`。"
+
+#: docs/evaluating/security.md
+msgid "Without names, every certificate of that authority is accepted: also the one of another client, if the authority signs them too. Whoever has a certificate that is accepted holds its connection for as long as the times of the listener let it: how many connections are served at once is the program's to limit."
+msgstr ""
 
 #: docs/evaluating/security.md
 msgid "Outside what the library defends: the security of the KMIP server; a host that is already compromised; the application's own handling of what it receives; timing and other side channels of the server's operations; vulnerabilities in OpenSSL, which is the system's to patch (except in the files of a release that carry OpenSSL built in, which a new release of KMIPKit patches: [which they are](1))."
@@ -4830,12 +4876,10 @@ msgid "`serde_json`, into `codec::json`"
 msgstr "`serde_json`，转入 `codec::json`"
 
 #: docs/evaluating/security.md
-msgid "The depth is checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
+#, fuzzy
+#| msgid "The depth is checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
+msgid "The depth and the number of items are checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
 msgstr "在解析文本之前先检查深度，并且不生成 JSON 的树：每个条目都直接读入它在消息中的位置。KMIP Profiles 不允许的任何内容（未知的成员、小数）都是错误。"
-
-#: docs/evaluating/security.md
-msgid "XML"
-msgstr "XML"
 
 #: docs/evaluating/security.md
 msgid "`roxmltree`, then `codec::xml`"
@@ -4982,11 +5026,15 @@ msgid "**A KMS key that must be rotated or revoked**"
 msgstr "**必须轮换或吊销的 KMS 密钥**"
 
 #: docs/evaluating/security.md
-msgid "`rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops every new open of data still under it."
+#, fuzzy
+#| msgid "`rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops every new open of data still under it."
+msgid "`rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops new data being sealed with it."
 msgstr "`rewrap` 把数据转到新的 KMS 密钥，而不解密数据；在 KMS 中吊销旧密钥，会使仍用它保护的数据再也不能新解封。"
 
 #: docs/evaluating/security.md
-msgid "With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's."
+#, fuzzy
+#| msgid "With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's."
+msgid "Revoking it does not by itself stop opens: KMIP lets a *Deactivated* key decrypt. They stop when the KMS refuses *Decrypt* with it, when it is destroyed, or when no envelope accepts it any more. With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's."
 msgstr "使用 `reuse_data_key` 或 `cache_data_keys` 时，保留的数据密钥仍能密封或解封，直到其时间过去或调用 `clear_data_keys`（自 1.3.0 起）；已经解封的数据属于程序。"
 
 #: docs/evaluating/security.md
@@ -5006,7 +5054,9 @@ msgid "**Someone who reads a column with a [blind index](1)** (from 1.3.0 on)"
 msgstr "**能读取带有[盲索引](1)的列的人**（自 1.3.0 起）"
 
 #: docs/evaluating/security.md
-msgid "The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope: without that key no guess can be computed."
+#, fuzzy
+#| msgid "The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope: without that key no guess can be computed."
+msgid "The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope, from 1.6.0 on for that column alone: without that key no guess can be computed."
 msgstr "指纹是使用自己密钥的 HMAC-SHA-256，该密钥由信封密封：没有该密钥，就无法计算任何猜测值的指纹。"
 
 #: docs/evaluating/security.md
@@ -5034,7 +5084,9 @@ msgid "`unsafe` and the boundary with other languages"
 msgstr "`unsafe` 以及与其他语言的边界"
 
 #: docs/evaluating/security.md
-msgid "**The Rust library has one file with `unsafe` code**, from 1.5.0 on: [`crates/kmipkit/src/module.rs`](1). It calls what OpenSSL has and the crate `openssl` does not offer, for four things:"
+#, fuzzy
+#| msgid "**The Rust library has one file with `unsafe` code**, from 1.5.0 on: [`crates/kmipkit/src/module.rs`](1). It calls what OpenSSL has and the crate `openssl` does not offer, for four things:"
+msgid "**The Rust library has one file with `unsafe` code**, from 1.5.0 on: [`crates/kmipkit/src/module.rs`](1). It calls what OpenSSL has and the crate `openssl` does not offer, for the first four of these things, and the system for the last:"
 msgstr "自 1.5.0 起，**Rust 库有一个含有 `unsafe` 代码的文件**：[`crates/kmipkit/src/module.rs`](1)。它调用 OpenSSL 有而 `openssl` crate 没有提供的内容，用于四件事："
 
 #: docs/evaluating/security.md
@@ -5050,8 +5102,14 @@ msgid "**the key derivation KBKDF**. This and the nonce are what [suite 2](1) of
 msgstr "**密钥派生 KBKDF**。它和该 nonce 是信封的[套件 2](1) 所需要的（[决策 0071](2)）；"
 
 #: docs/evaluating/security.md
-msgid "**a revocation list that is not in a file**: adding it to the store of the certificates that a connection trusts ([decision 0085](1)). The list is read by the crate `openssl`."
+#, fuzzy
+#| msgid "**a revocation list that is not in a file**: adding it to the store of the certificates that a connection trusts ([decision 0085](1)). The list is read by the crate `openssl`."
+msgid "**a revocation list that is not in a file**: adding it to the store of the certificates that a connection trusts ([decision 0085](1)). The list is read by the crate `openssl`;"
 msgstr "**不在文件中的吊销列表**：把它加入连接所信任证书的存储（[决策 0085](1)）。列表由 `openssl` crate 读取。"
+
+#: docs/evaluating/security.md
+msgid "**whether the program has more rights than who started it** (from 1.6.0 on), to read [nothing of its environment](1) then: `getauxval` on Linux, `issetugid` on the other Unix."
+msgstr ""
 
 #: docs/evaluating/security.md
 msgid "Its functions take nothing, slices or values of the crate `openssl`, and give values of Rust: no pointer leaves the file, and each block says why it is sound (a lint fails without it). The test program of the C ABI calls them under the sanitizers."
@@ -5282,7 +5340,9 @@ msgid "FIPS 140 validation. The cryptography is OpenSSL's, and so is the module 
 msgstr "FIPS 140 验证。密码功能属于 OpenSSL，可以经过验证的模块也属于 OpenSSL。Rust、C 和 PKCS#11 的各 crate 在 Linux 上用 OpenSSL 的 FIPS provider 测试过；用默认的套件 1 密封信封不是获批准的服务（[FIPS 140](1)）。[发布版本的文件中内置](2)的 OpenSSL 不带 FIPS provider。"
 
 #: docs/evaluating/security.md
-msgid "Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by itself: it only reads the ones it is given, and by default none ([why](1)). The listener has no setting for it: the certificate of whoever connects is not looked for in any list."
+#, fuzzy
+#| msgid "Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by itself: it only reads the ones it is given, and by default none ([why](1)). The listener has no setting for it: the certificate of whoever connects is not looked for in any list."
+msgid "Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by itself: it only reads the ones it is given, and by default none ([why](1)). The same holds for the certificate of whoever connects to the listener (`ListenerConfig::crl_file`, from 1.6.0 on)."
 msgstr "通过 OCSP（无论是否装订）检查服务器证书的吊销，以及由库自行获取的吊销列表：它只读取所给的列表，默认一个也没有（[原因](1)）。监听器没有这方面的设置：不会在任何列表中查找连接方的证书。"
 
 #: docs/evaluating/security.md
@@ -5302,7 +5362,9 @@ msgid "How much stack each call of the library uses, measured: what a thread mus
 msgstr "库的每次调用使用多少栈，实测结果：即从任何语言调用时，线程必须剩余多少。调用在发出它的线程中运行，但[探测工具](1)的调用以及异步连接池在自己的线程中所做的工作除外。"
 
 #: docs/evaluating/stack.md
-msgid "In short, for the release build: an ordinary call uses less than 40 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 106 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 201 KB), with room for what differs between systems."
+#, fuzzy
+#| msgid "In short, for the release build: an ordinary call uses less than 40 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 106 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 201 KB), with room for what differs between systems."
+msgid "In short, for the release build: an ordinary call uses less than 45 KB, the making of an asynchronous pool less than 65 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 113 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 207 KB), with room for what differs between systems."
 msgstr "简而言之，对于 release 构建：普通调用使用少于 40 KB；深度达到默认 `max_depth` 上限（64 级结构）的响应使用 106 KB。调用该库的线程应该有 320 KB 的剩余空间：这足以应付程序能够允许的最深消息（128 级，201 KB），并为系统之间的差异留有余地。"
 
 #: docs/evaluating/stack.md
@@ -5402,7 +5464,9 @@ msgid "Connect and Get on the thread of the pool"
 msgstr "在连接池的线程上连接并执行 Get"
 
 #: docs/evaluating/stack.md
-msgid "On macOS (arm64, in CI) the most is 38 KB, for a name that does not exist; the answer in JSON of 64 levels below takes 95 KB there."
+#, fuzzy
+#| msgid "On macOS (arm64, in CI) the most is 38 KB, for a name that does not exist; the answer in JSON of 64 levels below takes 95 KB there."
+msgid "On macOS (arm64, in CI) the most is 54 KB, for an asynchronous pool, and 41 KB for a name that does not exist; the answer in JSON of 64 levels below takes 106 KB there."
 msgstr "在 macOS（arm64，在 CI 中）上，最大为 38 KB，出现在名称不存在时；下面 64 级的 JSON 响应在那里占用 95 KB。"
 
 #: docs/evaluating/stack.md
@@ -5458,7 +5522,9 @@ msgid "4 or less"
 msgstr "4 或更少"
 
 #: docs/evaluating/stack.md
-msgid "With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and 194 KB on Windows."
+#, fuzzy
+#| msgid "With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and 194 KB on Windows."
+msgid "With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and 207 KB on Windows."
 msgstr "当 `max_depth` 为最大值时，读取 128 级的 JSON 在 Linux 上使用 177 KB，在 Windows 上使用 194 KB。"
 
 #: docs/evaluating/stack.md
@@ -5502,7 +5568,9 @@ msgid "`crates/kmipkit-ffi/tests/stack.rs` calls the functions of the C ABI. Bef
 msgstr "`crates/kmipkit-ffi/tests/stack.rs` 调用 C ABI 的函数。每次调用之前，它在下方 1 MB 的栈上写入一个图案；调用之后，发生改变的最低字节说明了调用到达的深度，无论运行的是什么：该库、OpenSSL 还是系统。不查看最前面的 4 KB。服务器是测试用的服务器，在回环接口上，使用 TLS 1.3，双方各有一个证书。"
 
 #: docs/evaluating/stack.md
-msgid "The tables are of 2026-12-11, and the reading of JSON on Linux of 2026-12-28: 1.5.0 had another reader of it, which takes less since 1.6.0. On Windows it is of the old one still. On x86-64: Linux with OpenSSL 3 of the system, and the `windows-latest` machine of GitHub with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows."
+#, fuzzy
+#| msgid "The tables are of 2026-12-11, and the reading of JSON on Linux of 2026-12-28: 1.5.0 had another reader of it, which takes less since 1.6.0. On Windows it is of the old one still. On x86-64: Linux with OpenSSL 3 of the system, and the `windows-latest` machine of GitHub with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows."
+msgid "The figures are those that CI printed on 2026-12-28 for the commit `8035451f6`, on x86-64: the `ubuntu-latest` machine of GitHub with OpenSSL 3 of the system, and the `windows-latest` one with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows, on 2026-12-11."
 msgstr "各表的日期为 2026-12-11，在 Linux 上读取 JSON 的数据为 2026-12-28：1.5.0 使用另一个 JSON 读取器，自 1.6.0 起占用更少。Windows 的数据仍是旧读取器的。平台为 x86-64：使用系统 OpenSSL 3 的 Linux，以及 GitHub 的 `windows-latest` 机器，使用安装在那里的 OpenSSL。其他 OpenSSL、其他 Windows 版本，或会加载自身模块的名称服务，可能占用更多。debug 构建占用数倍于此：在 Windows 上，64 级的 JSON 响应为 430 KB。"
 
 #: docs/evaluating/stack.md
@@ -5526,7 +5594,9 @@ msgid "How many crates does the Rust library bring?"
 msgstr "Rust 库带来多少个 crate？"
 
 #: docs/evaluating/supply-chain.md
-msgid "20 on Linux: 8 chosen, 12 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 4 more."
+#, fuzzy
+#| msgid "20 on Linux: 8 chosen, 12 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 4 more."
+msgid "21 on Linux: 9 chosen, 12 that those bring. 16 end in your program; 5 only run in the compiler. The same on macOS; on Windows, 20: without `nix`. With the asynchronous client, 6 more; with profile files, 4 more."
 msgstr "在 Linux 上为 20 个：8 个是选定的，12 个由它们带来。15 个最终进入你的程序；5 个只在编译器中运行。使用异步客户端时再加 6 个；使用 profile 文件时再加 4 个。"
 
 #: docs/evaluating/supply-chain.md
@@ -5534,7 +5604,9 @@ msgid "And the native library every other language loads?"
 msgstr "其他每种语言加载的原生库呢？"
 
 #: docs/evaluating/supply-chain.md
-msgid "Those 26, the 4 of [profile files](1) and, on Linux and macOS, `nix`, which the probe uses: 31, and nothing else."
+#, fuzzy
+#| msgid "Those 26, the 4 of [profile files](1) and, on Linux and macOS, `nix`, which the probe uses: 31, and nothing else."
+msgid "Those 27 and the 4 of [profile files](1): 31 on Linux and macOS, and nothing else."
 msgstr "上述 26 个、[profile 文件](1)的 4 个，以及在 Linux 和 macOS 上探测工具使用的 `nix`：共 31 个，没有其他内容。"
 
 #: docs/evaluating/supply-chain.md
@@ -5590,7 +5662,9 @@ msgid "The dependency tree"
 msgstr "依赖树"
 
 #: docs/evaluating/supply-chain.md
-msgid "The eight that were chosen"
+#, fuzzy
+#| msgid "The eight that were chosen"
+msgid "The nine that were chosen"
 msgstr "选定的八个"
 
 #: docs/evaluating/supply-chain.md
@@ -5612,6 +5686,22 @@ msgstr "库自己的日志（[诊断](1)）：它写出的行，由程序用自�
 #: docs/evaluating/supply-chain.md
 msgid "The facade of the Rust project, which most Rust logging libraries read (`env_logger`, `tracing` with `tracing-log`...). A line that is off costs a comparison and nothing is formatted. MIT OR Apache-2.0, no `unsafe` beyond its global logger, and no dependency of its own."
 msgstr "Rust 项目的门面，大多数 Rust 日志库都读取它（`env_logger`、带 `tracing-log` 的 `tracing`……）。已关闭的行只花费一次比较，不进行任何格式化。MIT OR Apache-2.0，除全局日志记录器外没有 `unsafe`，自身没有依赖。"
+
+#: docs/evaluating/supply-chain.md
+msgid "[`nix`](1), on Linux and macOS (from 1.6.0 on)"
+msgstr ""
+
+#: docs/evaluating/supply-chain.md
+msgid "Opening and renaming a file in a folder that is open, without waiting for a pipe or following a link, and knowing whose process it is: sealed files and the journal of a transfer ([files](1)). Only its parts `fs` and `user`."
+msgstr ""
+
+#: docs/evaluating/supply-chain.md
+msgid "The standard library has no function for it, and with `nix` the library needs no `unsafe` of its own. The programs of the project had it already."
+msgstr ""
+
+#: docs/evaluating/supply-chain.md
+msgid "Nothing that `openssl` does not bring: `bitflags`, `cfg-if` and `libc`."
+msgstr ""
 
 #: docs/evaluating/supply-chain.md
 msgid "TLS; reading certificates, keys and PKCS#12 archives; comparing secrets in constant time; and what is computed in the program: envelope encryption, blind indexes, hashes, the verification of signatures ([the whole list](1))."
@@ -5682,15 +5772,21 @@ msgid "What ends in your program, and what only runs when compiling"
 msgstr "哪些最终进入你的程序，哪些只在编译时运行"
 
 #: docs/evaluating/supply-chain.md
-msgid "Of the 20, five exist only while the compiler runs (`openssl-macros` and the four crates it is written with). They generate code and are not part of the binary. Leaving them out:"
+#, fuzzy
+#| msgid "Of the 20, five exist only while the compiler runs (`openssl-macros` and the four crates it is written with). They generate code and are not part of the binary. Leaving them out:"
+msgid "Of the 21, five exist only while the compiler runs (`openssl-macros` and the four crates it is written with). They generate code and are not part of the binary. Leaving them out:"
 msgstr "在这 20 个中，有五个只在编译器运行期间存在（`openssl-macros` 以及用来编写它的四个 crate）。它们生成代码，不属于二进制文件。去掉它们："
 
 #: docs/evaluating/supply-chain.md
-msgid "lists the 15 that are linked: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
+#, fuzzy
+#| msgid "lists the 15 that are linked: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
+msgid "lists the 16 that are linked: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `nix`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
 msgstr "列出链接的 15 个：`bitflags`、`cfg-if`、`foreign-types`、`foreign-types-shared`、`itoa`、`libc`、`log`、`memchr`、`openssl`、`openssl-sys`、`roxmltree`、`serde_core`、`serde_json`、`zeroize`、`zmij`。"
 
 #: docs/evaluating/supply-chain.md
-msgid "Building also runs the build script of `openssl-sys`, which finds the system's OpenSSL. It uses five more crates that are never linked: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` and `vcpkg` (`cargo tree -p kmipkit -e normal,build --locked` shows them)."
+#, fuzzy
+#| msgid "Building also runs the build script of `openssl-sys`, which finds the system's OpenSSL. It uses five more crates that are never linked: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` and `vcpkg` (`cargo tree -p kmipkit -e normal,build --locked` shows them)."
+msgid "Building also runs the build script of `openssl-sys`, which finds the system's OpenSSL. It uses five more crates that are never linked: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` and `vcpkg`. That of `nix`, which asks what the system is, uses one more, `cfg_aliases` (`cargo tree -p kmipkit -e normal,build --locked` shows them)."
 msgstr "构建时还会运行 `openssl-sys` 的构建脚本，它查找系统的 OpenSSL。它使用另外五个从不链接的 crate：`cc`、`find-msvc-tools`、`pkg-config`、`shlex` 和 `vcpkg`（可用 `cargo tree -p kmipkit -e normal,build --locked` 查看）。"
 
 #: docs/evaluating/supply-chain.md
@@ -5698,7 +5794,9 @@ msgid "With the asynchronous client"
 msgstr "使用异步客户端时"
 
 #: docs/evaluating/supply-chain.md
-msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 26 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys`."
+#, fuzzy
+#| msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 26 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys`."
+msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 27 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys` and `windows-link`."
 msgstr "feature `tokio` 默认关闭。开启后，它增加 `tokio`（只有其 `net`、`time`、`io-util` 和 `sync` 部分）和 `tokio-openssl`，两者带来 `bytes`、`mio`、`pin-project-lite` 和 `socket2`：在 Linux 上为 26 个 crate。在 Windows 上，`tokio` 还带来 Microsoft 的 `windows-sys`。"
 
 #: docs/evaluating/supply-chain.md
@@ -5750,11 +5848,15 @@ msgid "The native library of the other languages"
 msgstr "其他语言的原生库"
 
 #: docs/evaluating/supply-chain.md
-msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 30 crates, the 26 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 31. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
+#, fuzzy
+#| msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 30 crates, the 26 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 31. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
+msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 31 crates on Linux and macOS, the 27 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and brings none. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
 msgstr "`kmipkit-ffi`（库 `kmipkit_c`）依赖带有异步客户端和 profile 文件的 `kmipkit`，以及已经包括在内的 `tokio`、`zeroize` 和 `log`：共 30 个 crate，即异步客户端的 26 个和 profile 文件的 4 个。它还依赖 `kmipkit-probe`，即 [profile 探测工具](1)，后者属于本仓库，并在 Linux 和 macOS 上多带来一个 crate：`nix`，只使用其 `user` 部分，用于在读取某次运行的台账之前得知它属于谁的进程；`nix` 所需要的都已存在。这样共 31 个。对信号的处理只在探测工具的程序中。以下是 Linux 的树，macOS 的也相同（用 `--target` 可以在任何系统上得到它）："
 
 #: docs/evaluating/supply-chain.md
-msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 4 of profile files."
+#, fuzzy
+#| msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 4 of profile files."
+msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 21 of the first tree and the 4 of profile files."
 msgstr "不带其 `async` feature 构建时（`cargo build -p kmipkit-ffi --no-default-features`），为第一个树的 20 个加上 profile 文件的 4 个。"
 
 #: docs/evaluating/supply-chain.md
@@ -5766,7 +5868,9 @@ msgid "What is in `Cargo.lock` and not in the library"
 msgstr "在 `Cargo.lock` 中但不在库中的内容"
 
 #: docs/evaluating/supply-chain.md
-msgid "`Cargo.lock` lists 150 packages: the 12 of this workspace and 138 from crates.io. More than the trees above, because it also holds:"
+#, fuzzy
+#| msgid "`Cargo.lock` lists 150 packages: the 12 of this workspace and 138 from crates.io. More than the trees above, because it also holds:"
+msgid "`Cargo.lock` lists 151 packages: the 12 of this workspace and 139 from crates.io. More than the trees above, because it also holds:"
 msgstr "`Cargo.lock` 列出 150 个包：本工作区的 12 个，以及来自 crates.io 的 138 个。它比上面的树多，因为还包括："
 
 #: docs/evaluating/supply-chain.md
@@ -5774,11 +5878,15 @@ msgid "**the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they
 msgstr "**仓库的工具**，`crates/xtask`：`zip`、`sha2` 以及它们带来的内容，用来读取 OASIS 文档并生成代码；以及 `pulldown-cmark` 和 `unicase`，用来读取[需要翻译](1)的文档页面。它的输出已提交，因此构建库时从不运行它，并且库自身没有构建脚本；"
 
 #: docs/evaluating/supply-chain.md
-msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`): `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
+#, fuzzy
+#| msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`): `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
+msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`), and `kmipkit probe` of the command line: `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
 msgstr "**只有程序 `kmipkit-probe` 使用的内容**（`crates/kmipkit-probe`，使用其 feature `command`）：`signal-hook` 及其带来的内容（`signal-hook-registry`、`errno`），使 Ctrl-C 结束运行时会经过清理；"
 
 #: docs/evaluating/supply-chain.md
-msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses `nix`, already there for the probe, with its feature `term` (to ask for a password without echo);"
+#, fuzzy
+#| msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses `nix`, already there for the probe, with its feature `term` (to ask for a password without echo);"
+msgid "**nothing new for the command line `kmipkit`** (`crates/kmipkit-cli`): it uses the crates of the probe and of crypto-agility, `signal-hook` as above, and `log` and `nix`, which the library already lists, the second with its feature `term` (to ask for a password without echo);"
 msgstr "**命令行 `kmipkit` 没有新增内容**（`crates/kmipkit-cli`）：它使用探测工具已经带来的 `nix`，并使用其 feature `term`（用于不回显地询问密码）；"
 
 #: docs/evaluating/supply-chain.md
@@ -5790,7 +5898,9 @@ msgid "**nothing new for the player of the OASIS test cases** (`crates/kmipkit-o
 msgstr "**OASIS 测试用例的回放器没有新增内容**（`crates/kmipkit-oasis-player`）：它使用库已列出的 `roxmltree` 来查找用例的消息；"
 
 #: docs/evaluating/supply-chain.md
-msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log` and `saphyr-parser`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
+#, fuzzy
+#| msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log` and `saphyr-parser`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
+msgid "**the crate of crypto-agility**, `crates/kmipkit-agility`, and its C library, `crates/kmipkit-agility-ffi`: nothing of their own. They need `log`, `saphyr-parser` and, but on Windows, `libc`, which the library already lists (`saphyr-parser` behind the library's feature `profile-files`), and a program that does not use them gets neither;"
 msgstr "**密码敏捷性的 crate** `crates/kmipkit-agility` 及其 C 库 `crates/kmipkit-agility-ffi`：没有自己独有的内容。它们需要 `log` 和 `saphyr-parser`，两者库中都已列出（`saphyr-parser` 需要启用库的 feature `profile-files`），不使用它们的程序两者都不会得到；"
 
 #: docs/evaluating/supply-chain.md

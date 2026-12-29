@@ -778,12 +778,32 @@ msgid "[The server and the connection](1)"
 msgstr "[服务器与连接](1)"
 
 #: docs/website/SUMMARY.md
+msgid "[The administration of a server](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[What a server sends by itself](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[What a server needs beyond KMIP](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
 msgid "[The keys themselves: made, exported, imported](1)"
 msgstr "[密钥本身：创建、导出、导入](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The life of a key](1)"
 msgstr "[密钥的生命周期](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The attributes of an object](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Secrets, opaque objects, split keys and backups](1)"
+msgstr ""
 
 #: docs/website/SUMMARY.md
 msgid "[The certificates of the server](1)"
@@ -794,12 +814,28 @@ msgid "[Files sealed with envelope encryption](1)"
 msgstr "[用信封加密密封的文件](1)"
 
 #: docs/website/SUMMARY.md
+msgid "[Cryptography done by the server](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[Tokens and fingerprints](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
+msgid "[The keys of tapes, from the command line](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
 msgid "[The objects of a server moved to another](1)"
 msgstr "[把一台服务器的对象转移到另一台](1)"
 
 #: docs/website/SUMMARY.md
 msgid "[The keys of the server and the policies](1)"
 msgstr "[服务器的密钥与策略](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[The central server of policies, from the command line](1)"
+msgstr ""
 
 #: docs/website/SUMMARY.md
 msgid "[A program with secrets of the server](1)"
@@ -1034,6 +1070,10 @@ msgid "[Security policy](1)"
 msgstr "[安全策略](1)"
 
 #: docs/website/SUMMARY.md
+msgid "[Threat model, for a review of the code](1)"
+msgstr ""
+
+#: docs/website/SUMMARY.md
 msgid "[How it is made](1)"
 msgstr "[实现方式](1)"
 
@@ -1064,6 +1104,10 @@ msgstr "[从 1.4.0 升级到 1.5.0](1)"
 #: docs/website/SUMMARY.md
 msgid "[Upgrading from 1.5.0 to 1.5.1](1)"
 msgstr "[从 1.5.0 升级到 1.5.1](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[Upgrading from 1.5 to 1.6.0](1)"
+msgstr ""
 
 #: docs/website/SUMMARY.md
 msgid "[Changelog: Rust](1)"
@@ -1550,8 +1594,20 @@ msgid "[0087. The OpenSSL inside the packages is one that OpenSSL supports](1)"
 msgstr "[0087. The OpenSSL inside the packages is one that OpenSSL supports](1)"
 
 #: docs/website/SUMMARY.md
-msgid "[0088. The documentation in several languages](1)"
-msgstr "[0088. The documentation in several languages](1)"
+msgid "[0088. The client reuses TLS sessions](1)"
+msgstr "[0088. The client reuses TLS sessions](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[0089. Who a listener lets in, and how many at once](1)"
+msgstr "[0089. Who a listener lets in, and how many at once](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[0090. The name of the server, in the same places with every OpenSSL](1)"
+msgstr "[0090. The name of the server, in the same places with every OpenSSL](1)"
+
+#: docs/website/SUMMARY.md
+msgid "[0091. The documentation in several languages](1)"
+msgstr "[0091. The documentation in several languages](1)"
 
 #: README.md
 msgid "KMIPKit"
@@ -2478,6 +2534,14 @@ msgid "The address and port to listen on."
 msgstr "要监听的地址和端口。"
 
 #: crates/kmipkit/examples/README.md
+msgid "The name that the certificate of the servers it accepts must be for."
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
+msgid "any certificate of `KMIP_CA`"
+msgstr ""
+
+#: crates/kmipkit/examples/README.md
 msgid "PEM files with the certificate this program presents and its private key."
 msgstr "PEM 文件，分别包含本程序出示的证书及其私钥。"
 
@@ -2652,6 +2716,18 @@ msgstr "默认情况下，不会检查服务器证书是否已被吊销。`crl_f
 #: docs/rust/connecting.md
 msgid "`crl_pem` takes the same lists from memory, for a program that has no disk to keep them in. They do not change while the client or the pool lives; with both settings, the lists of both count."
 msgstr "`crl_pem` 从内存中读取同样的列表，适用于没有磁盘可存放它们的程序。在客户端或连接池存在期间，这些列表不会改变；两个设置同时使用时，两者的列表都有效。"
+
+#: docs/rust/connecting.md
+msgid "Reusing TLS sessions"
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "The first connection to a server makes a whole TLS handshake. The ones after it, of the same client or pool, offer the server the TLS session of an earlier one, and the handshake is shorter: a connection opened again, those of a pool, one for each request. A server that does not take it makes a whole handshake, and nobody notices."
+msgstr ""
+
+#: docs/rust/connecting.md
+msgid "From 1.6.0 on."
+msgstr ""
 
 #: docs/rust/connecting.md
 msgid "Check the settings before connecting"
@@ -2924,10 +3000,6 @@ msgstr "类别"
 #: docs/rust/errors.md
 msgid "It means"
 msgstr "含义"
-
-#: docs/rust/errors.md
-msgid "The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite."
-msgstr "TLS 握手失败：一端不接受对方的证书，或者没有共同的版本或密码套件。"
 
 #: docs/rust/errors.md
 msgid "The HTTPS request was answered with a status other than 200, or with something that is not HTTP."
@@ -3450,6 +3522,14 @@ msgid "The passphrase of the private key, if it is encrypted. Nothing asks for i
 msgstr "私钥的口令（如果私钥已加密）。不会在终端上询问口令。"
 
 #: docs/rust/server-requests.md
+msgid "none: every certificate of the authorities"
+msgstr ""
+
+#: docs/rust/server-requests.md
+msgid "nothing is checked"
+msgstr "不检查任何内容"
+
+#: docs/rust/server-requests.md
 msgid "TTLV"
 msgstr "TTLV"
 
@@ -3466,16 +3546,8 @@ msgid "30 seconds"
 msgstr "30 秒"
 
 #: docs/rust/server-requests.md
-msgid "the `timeout`"
-msgstr "`timeout` 的值"
-
-#: docs/rust/server-requests.md
 msgid "TLS 1.2"
 msgstr "TLS 1.2"
-
-#: docs/rust/server-requests.md
-msgid "16 MiB, 64 levels"
-msgstr "16 MiB，64 层"
 
 #: docs/rust/server-requests.md
 msgid "the forms of the standard, KMIP's names only"
@@ -3894,7 +3966,9 @@ msgid "`TapeFormat` is `Lto`, `Lto4`, `Lto5`, `Lto6` or `Lto7` ([the formats](1)
 msgstr "`TapeFormat` 是 `Lto`、`Lto4`、`Lto5`、`Lto6` 或 `Lto7`（[各种格式](1)）。"
 
 #: docs/rust/transfer.md
-msgid "From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are on the [page for every language](1)."
+#, fuzzy
+#| msgid "From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are on the [page for every language](1)."
+msgid "From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are on the [page for every language](1). The file of the journal has to be of the user of the program alone, and no link ([why](2); from 1.6.0 on)."
 msgstr "自 1.3.0 起。会转移什么、每种方式会丢失什么、用哪个密钥包装其他密钥以及哪些用法行不通，见[适用于所有语言的页面](1)。"
 
 #: docs/rust/transfer.md
@@ -4282,6 +4356,10 @@ msgid "Developing"
 msgstr "开发"
 
 #: docs/c/connecting.md
+msgid "Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](1)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/connecting.md
 msgid "Fields"
 msgstr "字段"
 
@@ -4316,6 +4394,10 @@ msgstr "最新版本"
 #: docs/c/connecting.md
 msgid "OpenSSL's"
 msgstr "OpenSSL 的默认值"
+
+#: docs/c/connecting.md
+msgid "The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at most, only with these same options, and never with `crl_file`: [what is kept, and for how long](1). `disable_tls_session_reuse` makes a whole handshake for every connection:"
+msgstr ""
 
 #: docs/c/connecting.md
 msgid "The wait for the connection to open."
@@ -4448,10 +4530,6 @@ msgstr "发生了什么"
 #: docs/c/errors.md
 msgid "Perhaps."
 msgstr "可能。"
-
-#: docs/c/errors.md
-msgid "The TLS handshake failed."
-msgstr "TLS 握手失败。"
 
 #: docs/c/errors.md
 msgid "No."
@@ -4642,8 +4720,8 @@ msgid "64 levels"
 msgstr "64 层"
 
 #: docs/c/options.md
-msgid "nothing is checked"
-msgstr "不检查任何内容"
+msgid "262,144, or one for each 64 bytes of `max_message_size` if that is more"
+msgstr ""
 
 #: docs/c/options.md
 msgid "Server compatibility"
@@ -4734,7 +4812,9 @@ msgid "What is not a setting"
 msgstr "哪些不是设置"
 
 #: docs/c/batches.md
-msgid "The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned (AES-GCM has both), and the new ciphertext is kept with its own: without them neither opens. `gcm` is the *Cryptographic Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random IV*, for the server to make the IV."
+#, fuzzy
+#| msgid "The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned (AES-GCM has both), and the new ciphertext is kept with its own: without them neither opens. `gcm` is the *Cryptographic Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random IV*, for the server to make the IV."
+msgid "The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned (AES-GCM has both), and the new ciphertext is kept with its own: without them neither opens. `gcm` is the *Cryptographic Parameters* of the three: the mode, its *IV Length* and *Tag Length*, which GCM needs, and *Random IV*, for the server to make the IV."
 msgstr "*Decrypt* 使用第一个 *Encrypt* 返回的 IV 和认证标签（AES-GCM 两者都有），新的密文要与它自己的 IV 和认证标签一起保存：缺少它们，两份密文都无法解密。`gcm` 是三个操作共用的 *Cryptographic Parameters*：模式、GCM 必需的 *Tag Length*，以及让服务器生成 IV 的 *Random IV*。"
 
 #: docs/c/pools.md
@@ -4782,6 +4862,46 @@ msgid "A server may put a *Message Extension*, what a vendor adds to KMIP, in a 
 msgstr "服务器可以在请求中加入 *Message Extension*，即厂商为 KMIP 增加的内容。除非程序读取它们，否则库会忽略它们；如果其中有标记为关键的，则按 KMIP 的要求，以 *Unknown Message Extension* 拒绝整条消息，其中任何内容都不会执行。"
 
 #: docs/c/server-requests.md
+msgid "**Every certificate of that authority gets in**, not only the one of the KMS. If the authority also signs the certificates of the clients of the KMS, each of them can push keys to this program. Say which servers are expected with `server_names` (from 1.6.0 on), or give an authority that signs nothing else."
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "`server_names` takes host names and IP addresses, and a certificate for any of them is enough. They are looked for as a client looks for the name of its server: in the *Subject Alternative Name* of the certificate, or in its *Common Name* if it has no host name there."
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "`crl_file`, or `crl_pem` in memory, has the revocation lists of the authorities of the chain, as [for a client](1): whose certificate is in one does not get in. The file is read again for each connection. Replace it before its *Next Update*: **with a list that has ended, or a file that cannot be used, nobody gets in**. Without them nothing looks at whether a certificate was revoked. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "At most 64 servers may be in their TLS handshake at once (`max_handshakes`), and 16 from one address (`max_handshakes_per_address`): who connects past that is closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same address, raise the second. Many addresses can still take them all: keep the port behind a firewall where others than the servers can reach it. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "`server_names` (a list)"
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "The names of the servers accepted: host names or IP addresses. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "null: nothing is checked"
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "0: 64 and 16"
+msgstr ""
+
+#: docs/c/server-requests.md
+msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). `SIZE_MAX`: no limit. From 1.6.0 on."
+msgstr ""
+
+#: docs/c/server-requests.md
 msgid "straight over TLS; `/kmip`"
 msgstr "直接通过 TLS；`/kmip`"
 
@@ -4794,16 +4914,16 @@ msgid "0: 5 minutes"
 msgstr "0：5 分钟"
 
 #: docs/c/server-requests.md
-msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write."
-msgstr "与已连接的服务器进行的整个 TLS 握手最多可以持续多久，无论其间的读写如何分布：超过这个时间，握手失败，连接关闭，这样偶尔发送一个字节的一方就无法一直占用连接。负数：除了每次读写的 `timeout_ms` 之外，没有其他上限。"
-
-#: docs/c/server-requests.md
 msgid "0: TLS 1.2"
 msgstr "0：TLS 1.2"
 
 #: docs/c/server-requests.md
 msgid "null: Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"
 msgstr "null：Mozilla 为服务器推荐的“intermediate”列表（ECDHE 和 DHE，配合 AES-GCM 或 ChaCha20-Poly1305）；TLS 1.3 的三个套件"
+
+#: docs/c/server-requests.md
+msgid "The most items a request may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on."
+msgstr ""
 
 #: docs/c/server-requests.md
 msgid "false"
@@ -4904,10 +5024,6 @@ msgstr "[跟踪](1)"
 #: docs/c/diagnostics.md
 msgid "The exact bytes the server sent"
 msgstr "服务器发送的原始字节"
-
-#: docs/c/diagnostics.md
-msgid "The message sent or received, as text, secrets hidden."
-msgstr "发送或接收的消息，以文本形式，隐藏机密信息。"
 
 #: docs/c/diagnostics.md
 msgid "Where the client connects again."
@@ -5378,6 +5494,10 @@ msgid "`crlPem` takes the same lists from memory, for a program that has no disk
 msgstr "`crlPem` 从内存中读取同样的列表，适用于没有磁盘可存放它们的程序。在客户端或连接池存在期间，这些列表不会改变；两个设置同时使用时，两者的列表都有效。"
 
 #: docs/java/connecting.md
+msgid "The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at most, only with these same options, and never with `crlFile`: [what is kept, and for how long](1). `disableTlsSessionReuse` makes a whole handshake for every connection:"
+msgstr ""
+
+#: docs/java/connecting.md
 msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
 msgstr "服务器可能以 HTTPS 请求的形式接收消息，并使用 JSON 或 XML 代替 TTLV。每一种都只需一行，程序的其他部分无需改动。未指定端口时为 5696，与通过 TLS 时相同；Cosmian KMS 的 HTTPS 使用 9998，如下所示："
 
@@ -5428,6 +5548,14 @@ msgstr "`receive` 可以返回的最大请求，以及请求的最大嵌套深�
 #: docs/java/connecting.md
 msgid "16 MiB and 64 levels"
 msgstr "16 MiB 和 64 层"
+
+#: docs/java/connecting.md
+msgid "The most items of such a request, counting each structure and each field. Asked once, by `over`. From 1.6.0 on."
+msgstr ""
+
+#: docs/java/connecting.md
+msgid "262,144, or one for each 64 bytes of `maxMessageSize` if that is more"
+msgstr ""
 
 #: docs/java/requests.md
 msgid "Sends an operation with a payload you write ([below](1))."
@@ -5604,10 +5732,6 @@ msgstr "**在 KMIP 3.0 中，*Revoke* 总是使对象变为 Compromised**，无�
 #: docs/java/errors.md
 msgid "Exceptions"
 msgstr "异常"
-
-#: docs/java/errors.md
-msgid "Whether it is certain the server received nothing."
-msgstr "是否可以确定服务器什么都没有收到。"
 
 #: docs/java/errors.md
 msgid "Whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](1)). From 1.5.0 on."
@@ -5814,10 +5938,6 @@ msgid "the authorities OpenSSL finds on the system"
 msgstr "OpenSSL 在系统中找到的 CA"
 
 #: docs/java/settings.md
-msgid "A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another."
-msgstr "PEM 文件，包含可以签发服务器证书的 CA。设置后只信任这些 CA。多个 CA 可以依次放在同一个 PEM 中。"
-
-#: docs/java/settings.md
 msgid "More such files: the authorities of all of them are trusted. From 1.5.0 on."
 msgstr "更多这样的文件：其中所有的 CA 都受信任。自 1.5.0 起。"
 
@@ -5922,6 +6042,10 @@ msgid "The same lists, in memory. With `crlFile` too, the lists of both count. T
 msgstr "同样的列表，保存在内存中。如果同时设置了 `crlFile`，两者的列表都有效。在客户端或连接池存在期间，这些列表不会改变。自 1.5.0 起。"
 
 #: docs/java/settings.md
+msgid "Make a whole TLS handshake for every connection, instead of offering the server the TLS session of an earlier one ([what is kept](1)). From 1.6.0 on."
+msgstr ""
+
+#: docs/java/settings.md
 msgid "none: the standard"
 msgstr "无：按标准"
 
@@ -5990,10 +6114,6 @@ msgid "none: required, in one of the two forms"
 msgstr "无：必填，以两种形式之一提供"
 
 #: docs/java/settings.md
-msgid "The authorities whose servers are accepted, a PEM file."
-msgstr "PEM 文件，包含所接受的服务器的 CA。"
-
-#: docs/java/settings.md
 msgid "More such files. From 1.5.0 on."
 msgstr "更多这样的文件。自 1.5.0 起。"
 
@@ -6012,6 +6132,18 @@ msgstr "null：TLS 1.2"
 #: docs/java/settings.md
 msgid "Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([one message at a time](1)). From 1.5.0 on."
 msgstr "使用 HTTPS 时，如果请求的 JSON 或 XML 无法解析，是否通知程序由它自己响应，而不是直接返回 `400 Bad Request`（[逐条处理消息](1)）。自 1.5.0 起。"
+
+#: docs/java/settings.md
+msgid "The names of the servers accepted: host names or IP addresses ([who gets in](1)). From 1.6.0 on."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file, read again for each connection, and the same in memory. From 1.6.0 on."
+msgstr ""
+
+#: docs/java/settings.md
+msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on."
+msgstr ""
 
 #: docs/java/settings.md
 msgid "The largest request read."
@@ -6290,6 +6422,10 @@ msgid "The library can say what it does: connections opened and closed, pools, p
 msgstr "库可以说明自己在做什么：打开和关闭的连接、连接池、profile、监听器、每个请求和响应的简要信息，以及每条消息（不含机密信息）。日志默认关闭，关闭时没有任何开销。"
 
 #: docs/java/diagnostics.md
+msgid "From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with capabilities) reads neither variable."
+msgstr ""
+
+#: docs/java/diagnostics.md
 msgid "Every line starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another in a pool."
 msgstr "每一行都以 `conn=N call=M` 开头：即该行所属的连接和调用，这样在连接池中可以区分不同请求的日志行。"
 
@@ -6356,10 +6492,6 @@ msgstr "`TapeFormat` 是 `LTO`、`LTO4`、`LTO5`、`LTO6` 或 `LTO7`（[各种�
 #: docs/java/tape.md
 msgid "A KAD is longer than its format allows, both are empty, or the barcode is. The message says which. Nothing was sent"
 msgstr "某个 KAD 超过了其格式允许的长度，或者两个 KAD 都为空，或者条形码为空。消息会指明是哪一种。没有发送任何内容"
-
-#: docs/java/transfer.md
-msgid "Its identifier in each server"
-msgstr "它在每台服务器中的标识符"
 
 #: docs/java/transfer.md
 msgid "Its *Object Type*, by its name in KMIP, and its first *Name*"
@@ -6538,6 +6670,14 @@ msgid "The [revocation lists](1) (PEM) that the server's certificate and its cha
 msgstr "用于查找服务器证书及其证书链的[吊销列表](1)（PEM）。每个连接都会重新读取。自 1.5.0 起。"
 
 #: docs/java/spring-boot.md
+msgid "Look for the name of the server only in the *Subject Alternative Name* of its certificate, and not in its *Common Name* ([where](1)). From 1.6.0 on."
+msgstr ""
+
+#: docs/java/spring-boot.md
+msgid "Make a whole TLS handshake for every connection, instead of offering the [TLS session](1) of an earlier one. From 1.6.0 on."
+msgstr ""
+
+#: docs/java/spring-boot.md
 msgid "negotiated"
 msgstr "协商确定"
 
@@ -6570,7 +6710,9 @@ msgid "the library's, 120 seconds"
 msgstr "库的默认值，120 秒"
 
 #: docs/java/spring-boot.md
-msgid "The longest that a request and its whole answer may take. From 1.5.0 on."
+#, fuzzy
+#| msgid "The longest that a request and its whole answer may take. From 1.5.0 on."
+msgid "The longest that a request and its whole answer may take; and, from 1.6.0 on, going through the objects that the KMS gives for the name of a [secret](1). From 1.5.0 on."
 msgstr "一个请求及其完整响应最多可以花费的时间。自 1.5.0 起。"
 
 #: docs/java/spring-boot.md
@@ -6710,7 +6852,9 @@ msgid "Keep the PEM, the archive and the password they were given for as long as
 msgstr "只要这些对象仍然可达，就会一直保留提供给它们的 PEM、归档和密码。"
 
 #: docs/java/safety.md
-msgid "Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown."
+#, fuzzy
+#| msgid "Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown."
+msgid "Every byte string and big integer as its size, passwords hidden. So is a vendor's text or number, which KMIP does not say what it is: from 1.6.0 on. Names and identifiers are shown."
 msgstr "每个字节串和大整数只显示其大小，密码会隐藏。名称和标识符会显示。"
 
 #: docs/java/safety.md
@@ -6793,6 +6937,10 @@ msgstr "`SignatureAlgorithms` 指定服务器可以用哪些算法为 TLS 握手
 msgid "Member"
 msgstr "成员"
 
+#: docs/csharp/connecting.md
+msgid "262,144, or one for each 64 bytes of `MaxMessageSize` if that is more"
+msgstr ""
+
 #: docs/csharp/requests.md
 msgid "Property"
 msgstr "属性（Property）"
@@ -6804,6 +6952,14 @@ msgstr "`client.SendOperation` 自 1.5.0 起接收 KMIP 操作的编号，以及
 #: docs/csharp/requests.md
 msgid "`client.Exchange` sends a whole request message that the program encoded, in TTLV, through the connection of the client, and gives the answer in TTLV: to send again a message that was kept, or to see what a server does with one that is not valid. From 1.5.0 on."
 msgstr "`client.Exchange` 通过客户端的连接发送一条由程序编码的完整 TTLV 请求消息，并以 TTLV 返回响应：可用于重新发送保存下来的消息，或查看服务器如何处理无效的消息。自 1.5.0 起。"
+
+#: docs/csharp/errors.md
+msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `NothingWasSent` says (from 1.6.0 on)."
+msgstr ""
+
+#: docs/csharp/errors.md
+msgid "No, but for a call that sends several requests (`Retire`, `Rewrap`, a transfer) and is refused after the first: `NothingWasSent` says (from 1.6.0 on)."
+msgstr ""
 
 #: docs/csharp/troubleshooting.md
 msgid "**`is protected with an algorithm that the OpenSSL in use does not have`**, of a PKCS#12 archive or of an encrypted key. With OpenSSL's FIPS provider: an archive without PBMAC1, or a key with `Proc-Type: 4,ENCRYPTED`. Without it: an old archive or key, with RC2 or DES. [How to write them again](1)."
@@ -6822,12 +6978,20 @@ msgid "30 s"
 msgstr "30 秒"
 
 #: docs/csharp/settings.md
+msgid "The most items a response may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on."
+msgstr ""
+
+#: docs/csharp/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.MessageExtensions` gives them to one request. From 1.5.0 on."
 msgstr "厂商允许客户端在载荷之外为请求附加的内容（[vendors.md](1)）。批处理会拒绝它们：`Batch.MessageExtensions` 可以把它们交给其中一个请求。自 1.5.0 起。"
 
 #: docs/csharp/concurrency.md
 msgid "The old trace may still be called by the requests sent before `SetTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
 msgstr "在 `SetTrace` 返回之前发送的请求，仍可能调用旧的跟踪，直到每个请求都得到响应。之后旧的跟踪才会释放。旧的请求钩子也是如此：不会因为这次更换而有请求未经判定就发送出去。"
+
+#: docs/csharp/server-requests.md
+msgid "At most 64 servers may be in their TLS handshake at once (`MaxHandshakes`), and 16 from one address (`MaxHandshakesPerAddress`): who connects past that is closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same address, raise the second. Many addresses can still take them all: keep the port behind a firewall where others than the servers can reach it. From 1.6.0 on."
+msgstr ""
 
 #: docs/csharp/server-requests.md
 msgid "Over HTTPS each request chooses its encoding: `Encoding` says that of the last one received, which its answer goes in, also in a function of the handler. It is TTLV before the first."
@@ -6842,8 +7006,10 @@ msgid "`SealFile` and `OpenFile` take two paths. The target is written to a new 
 msgstr "`SealFile` 和 `OpenFile` 接收两个路径。目标内容先写入它旁边的一个新文件，直到最后才重命名；解封时，该文件只有其所有者能读取（在 Unix 上），失败时会删除该文件，目标保持原样。在 Unix 上，有一种失败发生得更晚：重命名无法写入磁盘。它的错误会说明目标已被替换（[详情](1)）。"
 
 #: docs/csharp/envelope.md
-msgid "`Rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `RewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
-msgstr "`Rewrap` 为另一个 KMS 密钥给出同样的密封数据：KMS 用旧密钥解密数据密钥，再用新密钥加密它。只有密钥部分会改变；数据是复制的，不会解密，也不需要上下文。`RewrapFile` 对文件执行同样的操作（目标可以就是源文件）。旧密钥必须是信封所接受的密钥。"
+#, fuzzy
+#| msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
+msgid "`Rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `RewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts. It takes no link to another file, and no function here a pipe or a device, from 1.6.0 on ([files](1))."
+msgstr "`rewrap` 为另一个 KMS 密钥给出同样的密封数据：KMS 用旧密钥解密数据密钥，再用新密钥加密它。只有密钥部分会改变；数据是复制的，不会解密，也不需要上下文。`rewrapFile` 对文件执行同样的操作（目标可以就是源文件）。旧密钥必须是信封所接受的密钥。"
 
 #: docs/csharp/aspnetcore.md
 msgid "ASP.NET Core"
@@ -6970,6 +7136,10 @@ msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has o
 msgstr "除填充方式外，还要指定掩码、掩码的哈希和盐值：对于省略的项，KMIP 规定了其他的值，而大多数程序无法验证那样的签名。`KmipKey` 会自行指定它们（[平台的密钥](1)）。"
 
 #: docs/cpp/settings.md
+msgid "none: nothing is checked"
+msgstr "没有：不作任何检查"
+
+#: docs/cpp/settings.md
 msgid "The same lists, in memory. With `crl_file` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
 msgstr "同样的列表，保存在内存中。如果同时设置了 `crl_file`，两者的列表都有效。在客户端或连接池存在期间，这些列表不会改变。自 1.5.0 起。"
 
@@ -7038,8 +7208,10 @@ msgid "`seal_file` and `open_file` take two paths. The target is written to a ne
 msgstr "`seal_file` 和 `open_file` 接收两个路径。目标内容先写入它旁边的一个新文件，直到最后才重命名；解封时，该文件只有其所有者能读取（在 Unix 上），失败时会删除该文件，目标保持原样。在 Unix 上，有一种失败发生得更晚：重命名无法写入磁盘。它的错误会说明目标已被替换（[详情](1)）。"
 
 #: docs/cpp/envelope.md
-msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for a file (the target may be the source). The old key must be one the envelope accepts."
-msgstr "`rewrap` 为另一个 KMS 密钥给出同样的密封数据：KMS 用旧密钥解密数据密钥，再用新密钥加密它。只有密钥部分会改变；数据是复制的，不会解密，也不需要上下文。`rewrap_file` 对文件执行同样的操作（目标可以就是源文件）。旧密钥必须是信封所接受的密钥。"
+#, fuzzy
+#| msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts."
+msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for a file (the target may be the source). The old key must be one the envelope accepts. It takes no link to another file, and no function here a pipe or a device, from 1.6.0 on ([files](1))."
+msgstr "`rewrap` 为另一个 KMS 密钥给出同样的密封数据：KMS 用旧密钥解密数据密钥，再用新密钥加密它。只有密钥部分会改变；数据是复制的，不会解密，也不需要上下文。`rewrapFile` 对文件执行同样的操作（目标可以就是源文件）。旧密钥必须是信封所接受的密钥。"
 
 #: docs/cpp/safety.md
 msgid "What is safe"
@@ -7236,6 +7408,10 @@ msgstr "`receive()` 和 `reply(response)`"
 #: docs/python/connecting.md
 msgid "The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Read once, by `over`. From 1.5.0 on."
 msgstr "`receive` 可以返回的最大请求，以及请求的最大嵌套深度。超过时 `serve` 会结束。由 `over` 读取一次。自 1.5.0 起。"
+
+#: docs/python/connecting.md
+msgid "The most items of such a request, counting each structure and each field. Read once, by `over`. From 1.6.0 on."
+msgstr ""
 
 #: docs/python/requests.md
 msgid "Know what type a field takes and gives"
@@ -7977,10 +8153,6 @@ msgstr "由谁读取"
 msgid "The oldest TLS accepted"
 msgstr "接受的最旧 TLS 版本"
 
-#: docs/node/server-requests.md
-msgid "16 MiB, 64"
-msgstr "16 MiB，64"
-
 #: docs/node/probe.md
 msgid "Off"
 msgstr "关闭"
@@ -8054,8 +8226,16 @@ msgid "Suite"
 msgstr "套件"
 
 #: docs/blind-index.md
+msgid "Who makes it"
+msgstr "由谁制造"
+
+#: docs/blind-index.md
 msgid "The format"
 msgstr "格式"
+
+#: docs/blind-index.md
+msgid "Written"
+msgstr "书写形式"
 
 #: docs/agility.md
 msgid "Answer"
@@ -8188,6 +8368,10 @@ msgstr "运行"
 #: docs/evaluating/security.md
 msgid "Secrets in memory"
 msgstr "内存中的机密信息"
+
+#: docs/evaluating/security.md
+msgid "XML"
+msgstr "XML"
 
 #: docs/evaluating/supply-chain.md
 msgid "Calls C with"

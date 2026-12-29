@@ -10190,8 +10190,8 @@ msgid "Changes one name of a key that has several. The current name says which o
 msgstr "Меняет одно имя ключа, у которого их несколько. Какое именно, говорит текущее имя, поэтому, если его раньше изменила другая программа, запрос завершается ошибкой: две программы не затирают изменения друг друга."
 
 #: docs/go/operations/modify-attribute.md
-msgid "Any other error is returned as it is."
-msgstr "Любая другая ошибка возвращается как есть."
+msgid "Any other error is returned as it is. If `from` cannot be a name (it has a zero byte, or is not UTF-8), nothing is sent, from 1.6.0 on: without the current name the server would change whichever the key has."
+msgstr ""
 
 #: docs/go/operations/delete-attribute.md
 msgid "Delete Attribute (Go)"
