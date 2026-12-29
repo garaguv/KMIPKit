@@ -2691,7 +2691,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `ConfigurationError`: nothing was sent."
-msgstr ""
+msgstr "ホストは、名前またはアドレスだけです。中にポートがあるか、IPv6 アドレスが角括弧に入っていると、名前を解決する前に、`ConfigurationError` で拒否されます。何も送信されていません。"
 
 #: docs/python/troubleshooting.md
 msgid "Give the port apart (`Options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
@@ -3439,7 +3439,7 @@ msgstr "*Maximum Response Size*: プログラムが受け取れる、TTLV の最
 
 #: docs/python/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `time_stamp_at`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp.OMITTED`、`TimeStamp.NOW`、または `time_stamp_at` を伴う `TimeStamp.AT`。"
 
 #: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."

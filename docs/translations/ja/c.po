@@ -3959,127 +3959,127 @@ msgstr "プログラムの間違い（`_INIT` マクロから始めなかった�
 
 #: docs/c/errors.md
 msgid "A server whose certificate is not trusted. Its message says that the TLS handshake failed and why, in OpenSSL's words, which depend on its version, so only the rest is shown:"
-msgstr ""
+msgstr "証明書が信頼されていないサーバー。メッセージは、TLS ハンドシェイクが失敗したことと、その理由を OpenSSL の言葉で示します。それは OpenSSL のバージョンによって異なるので、残りだけを示します。"
 
 #: docs/c/errors.md
 msgid "The message, the hint and the detail are for people: their words can change. What a program decides by is the status, its origin, the three functions that answer yes or no, and the server's *Result Reason*."
-msgstr ""
+msgstr "メッセージ、ヒント、詳細は人のためのもので、文面は変わることがあります。プログラムが判断に使うのは、ステータス、その発生元、はいかいいえで答える 3 つの関数、サーバーの *Result Reason* です。"
 
 #: docs/c/errors.md
 msgid "`kmip_error_hint` is advice for the person who writes or runs the program: a field of `kmip_options` or `kmip_call` to check, a function to call. It is not part of the message, so that the message stays what happened; print it next to it, as `report` above does. It is null when there is nothing to add."
-msgstr ""
+msgstr "`kmip_error_hint` は、プログラムを書く人または実行する人への助言です。確認するべき `kmip_options` または `kmip_call` のフィールドや、呼び出すべき関数などです。メッセージが、起こったことだけを示すように、メッセージには含まれません。上の `report` と同じように、メッセージの隣に表示してください。加えることがなければ null です。"
 
 #: docs/c/errors.md
 msgid "The library writes its hints once, for every language, with the names of the Rust API; the C library rewrites them into the names of the header (`ca_file` in `kmip_options`, `kmip_locate`, `keep_unread_answer` in `kmip_options` or `kmip_call`), and its tests fail if a Rust name is left in one. Every hint as C gives it is in [`crates/kmipkit-ffi/tests/hints.txt`](1), which the tests keep equal to what the library says; the bindings translate each line into their own names."
-msgstr ""
+msgstr "ライブラリは、すべての言語のためのヒントを、Rust API の名前を使って 1 回だけ書きます。C ライブラリは、それをヘッダーの名前に書き換えます（`kmip_options` の `ca_file`、`kmip_locate`、`kmip_options` または `kmip_call` の `keep_unread_answer`）。Rust の名前が残っていると、テストが失敗します。C が返すすべてのヒントは [`crates/kmipkit-ffi/tests/hints.txt`](1) にあり、テストが、ライブラリが返すものと同じに保っています。バインディングは、それぞれの行を自身の名前に変換します。"
 
 #: docs/c/errors.md
 msgid "A hint of a refusal fits the connection it came on. When the server could not read a value, the hint names a form of JSON and XML (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) only on a connection in JSON or XML whose request was written that way, and the server's profile only on a connection that has none; over TTLV, an *Unknown Enumeration* says to check the values given. When the server sends what KMIP does not define, the hint names the setting that reads past it and the profiles ([profiles](1)). A request refused as malformed (*Invalid Message*, *Invalid Field*, or no reason) on a connection in JSON or XML without a profile, when nothing more precise is known, has a hint that says servers differ in the forms they read. Every hint that names the profiles also names `kmip_profile_detect`, which asks the server which product it is and names its profile, built in or loaded ([options](2))."
-msgstr ""
+msgstr "拒否のヒントは、それが届いた接続に合ったものになります。サーバーが値を読み取れなかった場合、ヒントが JSON と XML の形式の名前（`mask_names = KMIP_MASK_NAMES_NUMBER`、`enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`）を示すのは、リクエストをその方法で書いた JSON または XML の接続だけで、サーバーのプロファイルを示すのは、それがない接続だけです。TTLV での *Unknown Enumeration* では、指定した値を確認するように示します。サーバーが KMIP の定めないものを送った場合、ヒントは、それを越えて読み取る設定と、プロファイルを示します（[プロファイル](1)）。プロファイルのない JSON または XML の接続で、形式の誤りとして拒否された（*Invalid Message*、*Invalid Field*、または理由なし）リクエストでは、より正確なことが分からなければ、ヒントは、サーバーによって読み取る形式が異なることを示します。プロファイルに触れるすべてのヒントは、`kmip_profile_detect` も示します。サーバーにどの製品かを尋ね、組み込みのものか読み込んだプロファイルの名前を示すものです（[オプション](2)）。"
 
 #: docs/c/errors.md
 msgid "The message, the hint and the detail carry no key, data or password: the library writes them without ([secrets](1)). They do carry the server's *Result Message*, identifiers of objects, host names and the paths of certificate files. What `kmip_error_unread_answer` and `kmip_error_unread_answer_text` give is not for a log ([above](2))."
-msgstr ""
+msgstr "メッセージ、ヒント、詳細に、鍵、データ、パスワードはありません。ライブラリが、それらを除いて書くためです（[シークレット](1)）。サーバーの *Result Message*、オブジェクトの識別子、ホスト名、証明書ファイルのパスはあります。`kmip_error_unread_answer` と `kmip_error_unread_answer_text` が返すものは、ログに記録しないでください（[上記](2)）。"
 
 #: docs/c/errors.md
 msgid "The question that matters for a request that changes something. Asking again for a key to be created, after a failure that may have reached the server, can create two."
-msgstr ""
+msgstr "何かを変更するリクエストにとって重要な質問です。サーバーに届いた可能性のある失敗の後で、もう一度鍵の作成を求めると、鍵が 2 つできることがあります。"
 
 #: docs/c/errors.md
 msgid "The library never sends such a request again by itself, unless it is told to ([trying again](1))."
-msgstr ""
+msgstr "ライブラリは、そうするよう指定されない限り、そのようなリクエストを自動的に再送することは決してありません（[再試行](1)）。"
 
 #: docs/c/errors.md
 msgid "`KMIP_STATUS_SERVER` covers everything a server refuses. Its *Result Reason* says which refusal it is:"
-msgstr ""
+msgstr "`KMIP_STATUS_SERVER` は、サーバーが拒否するすべてのものです。どの拒否かは、*Result Reason* が示します。"
 
 #: docs/c/errors.md
 msgid "The reasons are the `KMIP_RESULT_REASON_*` constants; `kmip_value_name` with `KMIP_TAG_RESULT_REASON` gives the name of one. A reason of a vendor's own has no name there. The *Result Message* is whatever the server chose to write, and may be missing."
-msgstr ""
+msgstr "理由は `KMIP_RESULT_REASON_*` 定数です。`KMIP_TAG_RESULT_REASON` を指定した `kmip_value_name` が、その名前を返します。ベンダー独自の理由の名前は、そこにはありません。*Result Message* は、サーバーが書くことにしたもので、ないこともあります。"
 
 #: docs/c/errors.md
 msgid "A request is checked before it is sent ([handling KMIP versions](1)). One that uses a field, an attribute or a value that the version agreed with the server does not have fails with `KMIP_STATUS_INVALID_REQUEST`, and `kmip_error_is_not_in_version` answers `true` for it. `kmip_client_version` says which version that is."
-msgstr ""
+msgstr "リクエストは、送信する前に検査されます（[KMIP バージョンの扱い](1)）。サーバーと合意したバージョンにないフィールド、属性、値を使うものは `KMIP_STATUS_INVALID_REQUEST` で失敗し、それについて `kmip_error_is_not_in_version` は `true` を返します。どのバージョンかは `kmip_client_version` で分かります。"
 
 #: docs/c/errors.md
 msgid "What to do depends on why it happened:"
-msgstr ""
+msgstr "するべきことは、起こった理由によって異なります。"
 
 #: docs/c/errors.md
 msgid "The program can do without it: send the request without that field."
-msgstr ""
+msgstr "プログラムがそれなしで済む場合: そのフィールドなしでリクエストを送信してください。"
 
 #: docs/c/errors.md
 msgid "The server speaks a newer version on another port or transport: connect there ([the KMIP version](1))."
-msgstr ""
+msgstr "サーバーが、別のポートまたはトランスポートで、より新しいバージョンに対応している場合: そこに接続してください（[KMIP バージョン](1)）。"
 
 #: docs/c/errors.md
 msgid "The server accepts the value although its version does not define it: `values_as_given` ([what a server accepts and KMIP does not say](1))."
-msgstr ""
+msgstr "サーバーのバージョンが定めていない値を、サーバーが受け付ける場合: `values_as_given`（[サーバーが受け付け、KMIP が定めないもの](1)）。"
 
 #: docs/c/errors.md
 msgid "`kmip_request_validate` makes the same check without sending anything ([diagnostics](1))."
-msgstr ""
+msgstr "`kmip_request_validate` は、何も送信せずに同じ検査を行います（[診断](1)）。"
 
 #: docs/c/errors.md
 msgid "In a batch, in a completion function, in a handler"
-msgstr ""
+msgstr "バッチ、完了関数、ハンドラーの中で"
 
 #: docs/c/errors.md
 msgid "**A batch.** `kmip_batch_send` fails if the message could not be exchanged. If it worked, each request has its own outcome: the status and the error that `kmip_batch_get_<operation>` returns for it ([each request has its own outcome](1))."
-msgstr ""
+msgstr "**バッチ。** `kmip_batch_send` は、メッセージをやり取りできなければ失敗します。成功した場合、それぞれのリクエストにそれぞれの結果があります。そのリクエストについて `kmip_batch_get_<operation>` が返す、ステータスとエラーです（[それぞれのリクエストにそれぞれの結果](1)）。"
 
 #: docs/c/errors.md
 msgid "**A completion function** of the asynchronous pool is given the status and an error that is lent: `kmip_error_clone` to keep it ([pools](1)). A request the library lost (a defect) still calls it, with `KMIP_STATUS_INTERNAL`."
-msgstr ""
+msgstr "非同期プールの **完了関数** は、ステータスと、貸し出されたエラーを受け取ります。保持するには `kmip_error_clone` を使います（[プール](1)）。ライブラリが失ったリクエスト（欠陥）でも、`KMIP_STATUS_INTERNAL` とともに呼び出されます。"
 
 #: docs/c/errors.md
 msgid "**A handler** of what a server sends does not return a status: it returns 0 to accept the request or the `KMIP_RESULT_REASON_*` it refuses it with ([the handler](1))."
-msgstr ""
+msgstr "サーバーが送るものの **ハンドラー** は、ステータスを返しません。リクエストを受け入れるには 0 を、拒否するにはその理由の `KMIP_RESULT_REASON_*` を返します（[ハンドラー](1)）。"
 
 #: docs/c/errors.md
 msgid "**An object that is not what was expected.** `kmip_get` of a certificate works; the program reads `object_type`."
-msgstr ""
+msgstr "**予想と異なるオブジェクト。** 証明書の `kmip_get` は成功します。プログラムが `object_type` を読み取ってください。"
 
 #: docs/c/errors.md
 msgid "**A field the server did not send.** It is null, empty or 0 ([the fields](1))."
-msgstr ""
+msgstr "**サーバーが送らなかったフィールド。** null、空、または 0 です（[フィールド](1)）。"
 
 #: docs/c/errors.md
 msgid "**`kmip_pool_try_get` with no connection free.** It returns `KMIP_STATUS_OK` and a null client."
-msgstr ""
+msgstr "**空いている接続がないときの `kmip_pool_try_get`。** `KMIP_STATUS_OK` と null のクライアントを返します。"
 
 #: docs/c/errors.md
 msgid "**Functions that return what they made.** `kmip_attributes_new`, `kmip_item_text` and the like return null instead of a status when they are given something they cannot use, and the functions that read accept null ([messages](1))."
-msgstr ""
+msgstr "**作ったものを返す関数。** `kmip_attributes_new`、`kmip_item_text` などは、使えないものを渡されると、ステータスの代わりに null を返し、読み取る関数は null を受け付けます（[メッセージ](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "Part of the [C guide](1). The things that go wrong first, in the order they tend to: building, linking, starting, connecting, the first request, the requests after it. Each entry has what is seen and what to do."
-msgstr ""
+msgstr "[C のガイド](1)の一部です。最初に起こりやすい問題を、起こる順に並べています: ビルド、リンク、起動、接続、最初のリクエスト、その後のリクエスト。それぞれに、何が見えるかと、するべきことがあります。"
 
 #: docs/c/troubleshooting.md
 msgid "The outputs of the library on this page are what [`tests/c/guide.c`](1) prints against the test server of this repository; `cargo test -p kmipkit-ffi` fails if they change. Where the message of an error is the system's or OpenSSL's, which differ from one machine to the next, only the status and the hint are shown. The messages of the compiler and the linker are GCC 15's and GNU ld's on Linux, reproduced by hand."
-msgstr ""
+msgstr "このページのライブラリの出力は、このリポジトリのテストサーバーに対して [`tests/c/guide.c`](1) が表示するものです。変わると、`cargo test -p kmipkit-ffi` が失敗します。エラーのメッセージが、マシンによって異なるシステムまたは OpenSSL のものである場合は、ステータスとヒントだけを示します。コンパイラーとリンカーのメッセージは、手作業で再現した、Linux の GCC 15 と GNU ld のものです。"
 
 #: docs/c/troubleshooting.md
 msgid "Print the status, the message and the hint, as [`quickstart.c`](1) does. The hint is often the answer ([what an error says](2)). A message that starts with `KMIP server: ` is the server's refusal; one that starts with `KMIPKit: ` had no KMIP answer behind it ([where an error comes from](3)), and `kmip_error_detail` has what OpenSSL or the system said. To see what the library did before it failed, run the program again with `KMIPKIT_LOG=debug` ([the library's logs](4))."
-msgstr ""
+msgstr "[`quickstart.c`](1) と同じように、ステータス、メッセージ、ヒントを表示してください。多くの場合、ヒントが答えです（[エラーが示すもの](2)）。`KMIP server: ` で始まるメッセージはサーバーの拒否で、`KMIPKit: ` で始まるものには、もとになる KMIP のレスポンスがありません（[エラーがどこから来るか](3)）。OpenSSL またはシステムが述べたことは `kmip_error_detail` にあります。失敗する前にライブラリが何をしたかを見るには、`KMIPKIT_LOG=debug` を指定して、プログラムをもう一度実行してください（[ライブラリのログ](4)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`Could not find directory of OpenSSL installation` when cargo builds"
-msgstr ""
+msgstr "cargo がビルドするときの `Could not find directory of OpenSSL installation`"
 
 #: docs/c/troubleshooting.md
 msgid "[The compiler does not find the header](1)"
-msgstr ""
+msgstr "[コンパイラーがヘッダーを見つけられない](1)"
 
 #: docs/c/troubleshooting.md
 msgid "[strdup is not declared](1)"
-msgstr ""
+msgstr "[strdup が宣言されていない](1)"
 
 #: docs/c/troubleshooting.md
 msgid "[The linker does not find the library](1)"
-msgstr ""
+msgstr "[リンカーがライブラリを見つけられない](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`undefined reference to 'kmip_async_...'` or `'kmip_probe_...'`"
@@ -4087,163 +4087,163 @@ msgstr "`undefined reference to 'kmip_async_...'` または `'kmip_probe_...'`"
 
 #: docs/c/troubleshooting.md
 msgid "[Linking the static library](1)"
-msgstr ""
+msgstr "[静的ライブラリのリンク](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONNECTION`: `the other end closed the connection`, or `KMIP_STATUS_TLS` with an alert, right after connecting"
-msgstr ""
+msgstr "接続の直後の `KMIP_STATUS_CONNECTION`: `the other end closed the connection`、またはアラート付きの `KMIP_STATUS_TLS`"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_TIMEOUT`, `the other end closed the connection`, `KMIP_STATUS_HTTP` with `404 Not Found`"
-msgstr ""
+msgstr "`KMIP_STATUS_TIMEOUT`、`the other end closed the connection`、`404 Not Found` の `KMIP_STATUS_HTTP`"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_NO_COMMON_VERSION`, or *Invalid Message* when connecting"
-msgstr ""
+msgstr "接続時の `KMIP_STATUS_NO_COMMON_VERSION`、または *Invalid Message*"
 
 #: docs/c/troubleshooting.md
 msgid "[A structure that did not start from its macro](1)"
-msgstr ""
+msgstr "[マクロから始めなかった構造体](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_SERVER`: *Operation Not Supported*, *Item Not Found*, *Permission Denied*"
-msgstr ""
+msgstr "`KMIP_STATUS_SERVER`: *Operation Not Supported*、*Item Not Found*、*Permission Denied*"
 
 #: docs/c/troubleshooting.md
 msgid "A call that does not return, a thread that waits forever"
-msgstr ""
+msgstr "戻らない呼び出し、無制限に待つスレッド"
 
 #: docs/c/troubleshooting.md
 msgid "A crash, or the sanitizer reports a use after free, a double free or a leak"
-msgstr ""
+msgstr "クラッシュ、またはサニタイザーが、解放後の使用、二重解放、リークを報告する"
 
 #: docs/c/troubleshooting.md
 msgid "[The program crashes or leaks](1)"
-msgstr ""
+msgstr "[プログラムがクラッシュする、またはリークする](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`cargo build` stops in the crate `openssl-sys`, with a message that starts `Could not find directory of OpenSSL installation`. The library links to the system's OpenSSL and needs its headers to be built. What to install on each system, and the variables that point the build at an OpenSSL in an unusual place, are the same as for the Rust library: [the build does not find OpenSSL](1). On Windows, the variables CI sets are in [building](2)."
-msgstr ""
+msgstr "クレート `openssl-sys` で `cargo build` が止まり、`Could not find directory of OpenSSL installation` で始まるメッセージが出ます。ライブラリはシステムの OpenSSL にリンクし、ビルドにはそのヘッダーが必要です。各システムに何をインストールするかと、普通ではない場所の OpenSSL をビルドに指定する変数は、Rust ライブラリと同じです: [ビルドが OpenSSL を見つけられない](1)。Windows では、CI が設定する変数が[ビルド](2)にあります。"
 
 #: docs/c/troubleshooting.md
 msgid "The compiler does not find the header"
-msgstr ""
+msgstr "コンパイラーがヘッダーを見つけられない"
 
 #: docs/c/troubleshooting.md
 msgid "The headers are in `include/` of the prefix it was installed to, or in `crates/kmipkit-ffi/include` of the repository: give that directory with `-I`, or let pkg-config say it (`pkg-config --cflags kmipkit`). If pkg-config does not know `kmipkit`, set `PKG_CONFIG_PATH` to the `lib/pkgconfig` of the prefix ([building](1))."
-msgstr ""
+msgstr "ヘッダーは、インストール先のプレフィックスの `include/`、またはリポジトリの `crates/kmipkit-ffi/include` にあります。そのディレクトリを `-I` で指定するか、pkg-config に示させてください（`pkg-config --cflags kmipkit`）。pkg-config が `kmipkit` を知らなければ、`PKG_CONFIG_PATH` に、プレフィックスの `lib/pkgconfig` を設定してください（[ビルド](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "strdup is not declared"
-msgstr ""
+msgstr "strdup が宣言されていない"
 
 #: docs/c/troubleshooting.md
 msgid "Not the library's: with `-std=c11`, the C library declares only what C11 has, and `strdup` is POSIX. Define `_POSIX_C_SOURCE` as 200809L before the first `#include` (as [`tests/c/guide.c`](1) does), compile with `-std=gnu11`, or copy with `snprintf` into a buffer of your own. The examples define it in `portable.h`, which `common.h` includes."
-msgstr ""
+msgstr "このライブラリの問題ではありません。`-std=c11` では、C の標準ライブラリは C11 にあるものだけを宣言し、`strdup` は POSIX のものです。最初の `#include` の前に `_POSIX_C_SOURCE` を 200809L と定義するか（[`tests/c/guide.c`](1) と同じ）、`-std=gnu11` を付けてコンパイルするか、`snprintf` で自分のバッファーにコピーしてください。サンプルは、`common.h` がインクルードする `portable.h` で定義しています。"
 
 #: docs/c/troubleshooting.md
 msgid "The linker does not find the library"
-msgstr ""
+msgstr "リンカーがライブラリを見つけられない"
 
 #: docs/c/troubleshooting.md
 msgid "The directory of the library is missing: add `-L` and that directory, or use `pkg-config --libs kmipkit`."
-msgstr ""
+msgstr "ライブラリのディレクトリが指定されていません。`-L` とそのディレクトリを加えるか、`pkg-config --libs kmipkit` を使ってください。"
 
 #: docs/c/troubleshooting.md
 msgid "`-lkmipkit_c` is missing, or comes before the file that uses it. Every function of an operation (`kmip_create`, `kmip_get`) is written in the header and calls `kmip_send`, so that is the name the linker misses first."
-msgstr ""
+msgstr "`-lkmipkit_c` がないか、それを使うファイルより前にあります。操作のすべての関数（`kmip_create`、`kmip_get`）はヘッダーに書かれていて `kmip_send` を呼び出すので、リンカーが最初に見つけられないのはその名前です。"
 
 #: docs/c/troubleshooting.md
 msgid "`undefined reference to 'kmip_async_pool_new'` and the like, with a library built with `--no-default-features` or `make FEATURES=\"\"`: that library has none of the `kmip_async_*` functions. The same with `kmip_probe_run` and a library built without its feature `probe`. Define `KMIP_NO_ASYNC` or `KMIP_NO_PROBE` before including the header, so that a call to one of them fails when compiling instead of when linking, or build the library with the default features ([building](1))."
-msgstr ""
+msgstr "`--no-default-features` または `make FEATURES=\"\"` でビルドしたライブラリでの、`undefined reference to 'kmip_async_pool_new'` など: そのライブラリに `kmip_async_*` 関数はありません。機能 `probe` なしでビルドしたライブラリでの `kmip_probe_run` も同じです。ヘッダーをインクルードする前に `KMIP_NO_ASYNC` または `KMIP_NO_PROBE` を定義すると、そのどれかの呼び出しが、リンク時ではなくコンパイル時に失敗します。または、デフォルトの機能でライブラリをビルドしてください（[ビルド](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "Linking the static library"
-msgstr ""
+msgstr "静的ライブラリのリンク"
 
 #: docs/c/troubleshooting.md
 msgid "`libkmipkit_c.a` holds KMIPKit, not OpenSSL or the system's libraries: they come after it on the command line. On Linux, `-lssl -lcrypto -lpthread -ldl -lm`; `pkg-config --static --libs kmipkit` lists them for the system it was installed on ([static](1))."
-msgstr ""
+msgstr "`libkmipkit_c.a` にあるのは KMIPKit で、OpenSSL やシステムのライブラリはありません。それらは、コマンドラインでその後に指定します。Linux では `-lssl -lcrypto -lpthread -ldl -lm` です。`pkg-config --static --libs kmipkit` が、インストールしたシステムのためのものを一覧にします（[静的](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "The `2` is the ABI the program was built for. The program was linked, and the system's loader does not look where the library is. `-Wl,-rpath,<directory>` when linking, `sudo ldconfig` after installing into a system prefix, or `LD_LIBRARY_PATH` when running; on macOS the message is `Library not loaded` and the variable is `DYLD_LIBRARY_PATH`; on Windows `kmipkit_c.dll` goes next to the program or on `PATH` ([finding the shared library](1))."
-msgstr ""
+msgstr "`2` は、プログラムがビルドされたときの ABI です。プログラムはリンクされましたが、システムのローダーは、ライブラリのある場所を探していません。リンク時に `-Wl,-rpath,<directory>` を指定するか、システムのプレフィックスにインストールした後に `sudo ldconfig` を実行するか、実行時に `LD_LIBRARY_PATH` を指定してください。macOS では、メッセージは `Library not loaded`、変数は `DYLD_LIBRARY_PATH` です。Windows では、`kmipkit_c.dll` をプログラムの隣か `PATH` に置きます（[共有ライブラリを見つける](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "A program linked to a library that `make` built, used where it was built (in `target/release`), has the same message: that library is named to be installed. Use the installed one, or build with `cargo build` for a program that uses `target/` ([from the repository](1))."
-msgstr ""
+msgstr "`make` がビルドしたライブラリを、ビルドした場所（`target/release`）で使い、それにリンクしたプログラムでも、同じメッセージが出ます。そのライブラリの名前はインストール用だからです。インストールしたものを使うか、`target/` を使うプログラムでは `cargo build` でビルドしてください（[リポジトリから](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_connect` fails with `KMIP_STATUS_TLS`, and the message says that the certificate of the other end was not accepted, with OpenSSL's reason (`self-signed certificate in certificate chain`, `unable to get local issuer certificate`); `kmip_error_detail` has OpenSSL's errors (`certificate verify failed`). Without `ca_file`, against the test server:"
-msgstr ""
+msgstr "`kmip_connect` が `KMIP_STATUS_TLS` で失敗し、相手の証明書が受け入れられなかったことを、OpenSSL の理由（`self-signed certificate in certificate chain`、`unable to get local issuer certificate`）とともにメッセージが示します。OpenSSL のエラー（`certificate verify failed`）は `kmip_error_detail` にあります。`ca_file` なしで、テストサーバーに対して:"
 
 #: docs/c/troubleshooting.md
 msgid "`ca_file` (or `ca_pem`) is the authority that signed the server's certificate, in PEM. A KMIP server almost always has a certificate of a private authority, which the system's authorities do not have: ask the server's administrator for it. `kmip_error_nothing_was_sent` is true for this failure: the server received no request."
-msgstr ""
+msgstr "`ca_file`（または `ca_pem`）は、サーバーの証明書に署名した認証局で、PEM 形式です。KMIP サーバーの証明書は、ほとんどの場合プライベートな認証局のもので、システムの認証局には含まれません。サーバーの管理者に求めてください。この失敗では `kmip_error_nothing_was_sent` は true です。サーバーはリクエストを受け取っていません。"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_TLS`: the certificate of the other end was not accepted (`hostname mismatch`). The certificate is trusted, but it is not for the name connected to. With `server_name` set to a name the test server's certificate does not have:"
-msgstr ""
+msgstr "`KMIP_STATUS_TLS`: 相手の証明書が受け入れられませんでした（`hostname mismatch`）。証明書は信頼されていますが、接続先の名前に対するものではありません。`server_name` に、テストサーバーの証明書にない名前を設定した場合:"
 
 #: docs/c/troubleshooting.md
 msgid "Connect with the name that is in the certificate, or, when connecting by IP address or through a tunnel, set `server_name` to it. `insecure_skip_verification` makes the error go away by not checking the server at all: for a test with throwaway certificates, not for this ([connecting](1))."
-msgstr ""
+msgstr "証明書にある名前で接続するか、IP アドレスで、またはトンネルを通して接続する場合は、`server_name` にその名前を設定してください。`insecure_skip_verification` は、サーバーをまったく確認しないことで、エラーを消します。使い捨ての証明書を使うテストのためのもので、この問題のためのものではありません（[接続](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "Most KMIP servers want a client certificate. A server that does not get one it accepts ends the connection during or right after the TLS handshake. With TLS 1.3 the client learns it only when it reads, so `kmip_connect` fails with `KMIP_STATUS_CONNECTION` and the message `KMIPKit: the other end closed the connection` (seen against the test server on Linux) or, if it reads the server's alert first, `KMIPKit: the other end ended the TLS connection (tlsv13 alert certificate required)`. With TLS 1.2 it fails with `KMIP_STATUS_TLS`, and the alert after `the other end refused it`."
-msgstr ""
+msgstr "ほとんどの KMIP サーバーは、クライアント証明書を求めます。受け入れられるものを得られないサーバーは、TLS ハンドシェイクの間、または直後に接続を終わらせます。TLS 1.3 では、クライアントは読み取るときに初めてそれを知るので、`kmip_connect` は `KMIP_STATUS_CONNECTION` と、メッセージ `KMIPKit: the other end closed the connection`（Linux でテストサーバーに対して確認）、またはサーバーのアラートを先に読み取った場合は `KMIPKit: the other end ended the TLS connection (tlsv13 alert certificate required)` で失敗します。TLS 1.2 では、`KMIP_STATUS_TLS` で失敗し、`the other end refused it` の後にアラートがあります。"
 
 #: docs/c/troubleshooting.md
 msgid "A certificate is given"
-msgstr ""
+msgstr "証明書を渡している"
 
 #: docs/c/troubleshooting.md
 msgid "`certificate_file` and `key_file`, `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` ([who the client is](1))."
-msgstr ""
+msgstr "`certificate_file` と `key_file`、`certificate_pem` と `key_pem`、または `pkcs12` と `pkcs12_password`（[クライアントが誰か](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "It is the one the server knows"
-msgstr ""
+msgstr "サーバーが知っているものである"
 
 #: docs/c/troubleshooting.md
 msgid "Signed by an authority the server trusts, and registered with the server as a user if it asks for that."
-msgstr ""
+msgstr "サーバーが信頼する認証局が署名し、サーバーが求める場合は、ユーザーとしてサーバーに登録されていること。"
 
 #: docs/c/troubleshooting.md
 msgid "The chain is complete"
-msgstr ""
+msgstr "チェーンが完全である"
 
 #: docs/c/troubleshooting.md
 msgid "The certificate file has the intermediate certificates after the client's own."
-msgstr ""
+msgstr "証明書のファイルに、クライアント自身の証明書の後に、中間証明書があること。"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONFIGURATION`, before anything is sent. A file that is not there:"
-msgstr ""
+msgstr "何かを送信する前の `KMIP_STATUS_CONFIGURATION`。存在しないファイル:"
 
 #: docs/c/troubleshooting.md
 msgid "The path is wrong, or the program may not read the file. A relative path is relative to where the program runs."
-msgstr ""
+msgstr "パスが誤っているか、プログラムがファイルを読み取れません。相対パスは、プログラムを実行する場所からのものです。"
 
 #: docs/c/troubleshooting.md
 msgid "The file is not what the field wants: a key in DER (convert it with `openssl pkey -inform DER -in key.der -out key.pem`), a PKCS #12 archive (give its bytes to `pkcs12` instead), or the certificate given twice."
-msgstr ""
+msgstr "ファイルが、フィールドの求めるものではありません: DER の鍵（`openssl pkey -inform DER -in key.der -out key.pem` で変換してください）、PKCS #12 アーカイブ（代わりに、そのバイト列を `pkcs12` に渡してください）、または 2 回指定した証明書。"
 
 #: docs/c/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase in `key_passphrase` ([connecting](1)). Nothing is asked on the terminal."
-msgstr ""
+msgstr "PEM の鍵が暗号化されています。`key_passphrase` でパスフレーズを指定してください（[接続](1)）。端末でパスフレーズを尋ねることはありません。"
 
 #: docs/c/troubleshooting.md
 msgid "`key_passphrase` is not the key's, or the key file is not the one meant."
-msgstr ""
+msgstr "`key_passphrase` がその鍵のものではないか、鍵のファイルを取り違えています。"
 
 #: docs/c/troubleshooting.md
 msgid "The two fields of a pair go together: `certificate_file` without `key_file` is `KMIP_STATUS_INVALID_ARGUMENT`."
-msgstr ""
+msgstr "組の 2 つのフィールドは一緒に指定します。`key_file` のない `certificate_file` は `KMIP_STATUS_INVALID_ARGUMENT` です。"
 
 #: docs/c/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `KMIP_STATUS_CONFIGURATION`: nothing was sent."
-msgstr ""
+msgstr "ホストは、名前またはアドレスだけです。中にポートがあるか、IPv6 アドレスが角括弧に入っていると、名前を解決する前に、`KMIP_STATUS_CONFIGURATION` で拒否されます。何も送信されていません。"
 
 #: docs/c/troubleshooting.md
 msgid "Give the port apart (`kmip_options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
@@ -4251,363 +4251,363 @@ msgstr "ポートは別に指定し（`kmip_options.port`）、IPv6 アドレス
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONNECTION`: `could not connect to <host>:<port> (connection refused)`, or `could not find the address of <host>` for a host name that does not resolve (its hint says to check the name and the DNS). In both, nothing left the program: `kmip_error_nothing_was_sent` is true. To a port where nothing listens:"
-msgstr ""
+msgstr "`KMIP_STATUS_CONNECTION`: `could not connect to <host>:<port> (connection refused)`、または解決できないホスト名では `could not find the address of <host>`（ヒントは、名前と DNS を確認するように示します）。どちらでも、プログラムから何も出ていません。`kmip_error_nothing_was_sent` は true です。待ち受けるもののないポートに対して:"
 
 #: docs/c/troubleshooting.md
 msgid "Check `host` and `port`. 5696 is KMIP over TLS; a server that also takes HTTPS has another port for it (Cosmian KMS: 9998). Between the program and the server there may be a firewall: `openssl s_client -connect host:port` from the same machine tells whether TLS gets through at all."
-msgstr ""
+msgstr "`host` と `port` を確認してください。5696 は TLS での KMIP です。HTTPS も受け付けるサーバーには、そのための別のポートがあります（Cosmian KMS: 9998）。プログラムとサーバーの間にファイアウォールがあることもあります。同じマシンからの `openssl s_client -connect host:port` で、TLS がそもそも通るかどうかが分かります。"
 
 #: docs/c/troubleshooting.md
 msgid "The connection opens and then the first exchange, which is the *Discover Versions* of `kmip_connect`, waits until `timeout_ms`, or is cut. The usual cause is that the server does not speak, on that port, what the client sends. TTLV straight over TLS to the port where the server takes HTTPS (with `timeout_ms` at one second):"
-msgstr ""
+msgstr "接続は開きますが、その後、最初のやり取り、つまり `kmip_connect` の *Discover Versions* が、`timeout_ms` まで待たされるか、切断されます。普通の原因は、サーバーがそのポートで、クライアントの送るものに対応していないことです。サーバーが HTTPS を受け付けるポートに、TLS で直接 TTLV を送った場合（`timeout_ms` は 1 秒）:"
 
 #: docs/c/troubleshooting.md
 msgid "HTTPS to a path the server does not have:"
-msgstr ""
+msgstr "サーバーにないパスへ HTTPS:"
 
 #: docs/c/troubleshooting.md
 msgid "The client sends"
-msgstr ""
+msgstr "クライアントが送るもの"
 
 #: docs/c/troubleshooting.md
 msgid "The server expects"
-msgstr ""
+msgstr "サーバーが求めるもの"
 
 #: docs/c/troubleshooting.md
 msgid "The server waits for an HTTP request: `KMIP_STATUS_TIMEOUT`."
-msgstr ""
+msgstr "サーバーは HTTP リクエストを待ちます: `KMIP_STATUS_TIMEOUT`。"
 
 #: docs/c/troubleshooting.md
 msgid "The server cannot read the request and closes: `KMIP_STATUS_CONNECTION`, often `the other end closed the connection`."
-msgstr ""
+msgstr "サーバーはリクエストを読み取れず、閉じます: `KMIP_STATUS_CONNECTION`。多くの場合 `the other end closed the connection`。"
 
 #: docs/c/troubleshooting.md
 msgid "HTTPS to the wrong path"
-msgstr ""
+msgstr "誤ったパスへの HTTPS"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_HTTP` with the server's status, often `404 Not Found`. The path is `https_path`: `/kmip` unless set."
-msgstr ""
+msgstr "サーバーのステータス（多くの場合 `404 Not Found`）を伴う `KMIP_STATUS_HTTP`。パスは `https_path` で、設定しなければ `/kmip` です。"
 
 #: docs/c/troubleshooting.md
 msgid "Another encoding"
-msgstr ""
+msgstr "別のエンコーディング"
 
 #: docs/c/troubleshooting.md
 msgid "The server refuses or closes; servers differ. `encoding` must be one the server takes on that port and transport."
-msgstr ""
+msgstr "サーバーは拒否するか、閉じます。サーバーによって異なります。`encoding` は、そのポートとトランスポートでサーバーが受け付けるものでなければなりません。"
 
 #: docs/c/troubleshooting.md
 msgid "Anything, without a client certificate"
-msgstr ""
+msgstr "クライアント証明書なしの、何か"
 
 #: docs/c/troubleshooting.md
 msgid "Mutual TLS"
-msgstr ""
+msgstr "相互 TLS"
 
 #: docs/c/troubleshooting.md
 msgid "[The server does not accept the client](1)."
-msgstr ""
+msgstr "[サーバーがクライアントを受け入れない](1)。"
 
 #: docs/c/troubleshooting.md
 msgid "What the server sent back, if anything, is in a [trace](1)."
-msgstr ""
+msgstr "サーバーが何かを返した場合、それは[トレース](1)にあります。"
 
 #: docs/c/troubleshooting.md
 msgid "The client offers the versions of `versions` (by default 3.0, 2.1 and 2.0) in a *Discover Versions* request. A server that answers with none of them makes `kmip_connect` fail with `KMIP_STATUS_NO_COMMON_VERSION`. A server that cannot read a request written in a version it does not have refuses it instead. The test server speaks only 2.1 over TLS; with `versions` set to 3.0 and 2.0:"
-msgstr ""
+msgstr "クライアントは、*Discover Versions* リクエストで、`versions` のバージョン（デフォルトは 3.0、2.1、2.0）を提示します。サーバーのレスポンスにそのどれもなければ、`kmip_connect` は `KMIP_STATUS_NO_COMMON_VERSION` で失敗します。自身が持たないバージョンで書かれたリクエストを読み取れないサーバーは、代わりにそれを拒否します。テストサーバーが TLS で対応しているのは 2.1 だけです。`versions` に 3.0 と 2.0 を設定した場合:"
 
 #: docs/c/troubleshooting.md
 msgid "Leave `versions` unset, or include one the server has. A server that does not answer *Discover Versions* at all is given the version, in `version`, which the client then speaks without asking ([the KMIP version](1)). How versions are agreed: [versioning.md](2)."
-msgstr ""
+msgstr "`versions` を設定しないか、サーバーにあるものを含めてください。*Discover Versions* にまったく応答しないサーバーには、`version` でバージョンを指定します。クライアントは、尋ねずにそれを使います（[KMIP バージョン](1)）。バージョンの合意の仕方: [versioning.md](2)。"
 
 #: docs/c/troubleshooting.md
 msgid "Requests"
-msgstr ""
+msgstr "リクエスト"
 
 #: docs/c/troubleshooting.md
 msgid "A structure that did not start from its macro"
-msgstr ""
+msgstr "マクロから始めなかった構造体"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INVALID_ARGUMENT` with `the size field of the structure is not set: start from its _INIT macro` ([what it looks like](1)), or `... is too small for what the library writes in it`, or `element N of the list has the size ...` for a list of `kmip_vendor`. Every structure a pointer is passed to (a request, a response, `kmip_buffer`, `kmip_options`, `kmip_listener_options`, `kmip_call`, `kmip_naming`, `kmip_settings`, `kmip_retry`, `kmip_vendor`, `kmip_cryptographic_parameters`, `kmip_transfer_options`, `kmip_transport`, `kmip_async_transport`, `kmip_handler`, `kmip_probe_options`...) is started from its `_INIT` macro (`KMIP_GET_REQUEST_INIT`, `KMIP_GET_RESPONSE_INIT`, `KMIP_RETRY_INIT`, `KMIP_HANDLER_INIT`...), not from `{0}` or `memset`: the macro sets the size the library reads or writes up to. An element of a static array of `kmip_vendor` sets it as the macro does: `{.size = sizeof(kmip_vendor), .product = \"Cosmian KMS\"}`. The refusal comes before anything is sent, for a response too (`kmip_error_nothing_was_sent` is true): fix the structure and call again."
-msgstr ""
+msgstr "`KMIP_STATUS_INVALID_ARGUMENT` と、`the size field of the structure is not set: start from its _INIT macro`（[どのように見えるか](1)）、`... is too small for what the library writes in it`、または `kmip_vendor` のリストでは `element N of the list has the size ...`。ポインターを渡すすべての構造体（リクエスト、レスポンス、`kmip_buffer`、`kmip_options`、`kmip_listener_options`、`kmip_call`、`kmip_naming`、`kmip_settings`、`kmip_retry`、`kmip_vendor`、`kmip_cryptographic_parameters`、`kmip_transfer_options`、`kmip_transport`、`kmip_async_transport`、`kmip_handler`、`kmip_probe_options` など）は、`{0}` や `memset` ではなく、その `_INIT` マクロ（`KMIP_GET_REQUEST_INIT`、`KMIP_GET_RESPONSE_INIT`、`KMIP_RETRY_INIT`、`KMIP_HANDLER_INIT` など）から始めます。マクロが、ライブラリがどこまで読み書きするかを示すサイズを設定します。`kmip_vendor` の静的な配列の要素では、マクロと同じように設定してください: `{.size = sizeof(kmip_vendor), .product = \"Cosmian KMS\"}`。レスポンスの場合も、何かを送信する前に拒否されます（`kmip_error_nothing_was_sent` は true）。構造体を直して、もう一度呼び出してください。"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INVALID_REQUEST`, before anything is sent, with a message that names what the version lacks: `Cryptographic Algorithm ML-KEM-768 does not exist in KMIP 2.1`. `kmip_error_is_not_in_version` is true for it. What to do depends on why ([the request is not of the connection's version](1))."
-msgstr ""
+msgstr "何かを送信する前の `KMIP_STATUS_INVALID_REQUEST`。メッセージが、バージョンに何がないかを示します: `Cryptographic Algorithm ML-KEM-768 does not exist in KMIP 2.1`。それについて `kmip_error_is_not_in_version` は true です。するべきことは、理由によって異なります（[リクエストが接続のバージョンのものではない](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_SERVER`: the server received the request and said no. `kmip_error_result_reason` says which refusal it is, and `kmip_error_result_message` is the server's own words."
-msgstr ""
+msgstr "`KMIP_STATUS_SERVER`: サーバーはリクエストを受け取り、拒否しました。どの拒否かは `kmip_error_result_reason` が示し、サーバー自身の言葉は `kmip_error_result_message` です。"
 
 #: docs/c/troubleshooting.md
 msgid "*Result Reason*"
-msgstr ""
+msgstr "*Result Reason*"
 
 #: docs/c/troubleshooting.md
 msgid "The server does not have that operation. *Query* lists those it has ([what the server supports](1))."
-msgstr ""
+msgstr "サーバーにその操作がありません。どれがあるかは、*Query* が一覧にします（[サーバーが対応しているもの](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "*Item Not Found*"
-msgstr ""
+msgstr "*Item Not Found*"
 
 #: docs/c/troubleshooting.md
 msgid "No object with that identifier, or one the client may not see."
-msgstr ""
+msgstr "その識別子のオブジェクトがないか、クライアントには見えないものです。"
 
 #: docs/c/troubleshooting.md
 msgid "The client's identity (its certificate, its credential) may not do that to that object, or it belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with *Export* ([D17](1)). The hint names both causes."
-msgstr ""
+msgstr "クライアントの身元（証明書、認証情報）では、そのオブジェクトに対してそれを行えないか、オブジェクトが別のユーザーのものです。または、オブジェクトの状態により、サーバーのポリシーが拒否しています。Cosmian KMS 5.30.0 は、すべての *Re-key* が後に残す Deactivated の鍵の *Get* を拒否し、*Export* では返します（[D17](1)）。ヒントは両方の原因を示します。"
 
 #: docs/c/troubleshooting.md
 msgid "*Invalid Field*, *Invalid Message*"
-msgstr ""
+msgstr "*Invalid Field*、*Invalid Message*"
 
 #: docs/c/troubleshooting.md
 msgid "The server reads a field differently from the specification. The *Result Message* often says which; a [preview](1) shows what was sent."
-msgstr ""
+msgstr "サーバーが、フィールドを仕様とは異なる形で読み取っています。多くの場合、*Result Message* がどれかを示します。[プレビュー](1)で、何を送信したかが分かります。"
 
 #: docs/c/troubleshooting.md
 msgid "The key is not *Active* (use) or is *Active* (destroy): revoke it first, or `kmip_retire`, which revokes it only if it is Active and then destroys it ([the life of a key](1)). The hint says what each state allows."
-msgstr ""
+msgstr "鍵が *Active* ではない（使用する場合）か、*Active* である（破棄する場合）。先に失効させるか、Active の場合だけ失効させてから破棄する `kmip_retire` を使ってください（[鍵のライフサイクル](1)）。ヒントが、それぞれの状態で何が許されるかを示します。"
 
 #: docs/c/troubleshooting.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure: `kmip_item_cosmian_certificate_attributes` ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 は、*Certify* の主体者を、独自の構造体 `kmip_item_cosmian_certificate_attributes` からだけ読み取ります（[ベンダー](1)）。ヒントがそのことと、接続にプロファイルがなければプロファイルを示します。"
 
 #: docs/c/troubleshooting.md
 msgid "When the server refuses a mask (of one bit or more) or an enumeration written by name in JSON or XML, the error's hint says so and names the setting (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) and the profiles (`profile_product` and `profile_version`): a server that reads only some of the forms KMIP allows ([options](1))."
-msgstr ""
+msgstr "サーバーが、JSON または XML で名前で書かれた（1 ビット以上の）マスクまたは列挙型を拒否すると、エラーのヒントがそのことを示し、設定（`mask_names = KMIP_MASK_NAMES_NUMBER`、`enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`）とプロファイル（`profile_product` と `profile_version`）の名前を示します。KMIP が許す形式の一部だけを読み取るサーバーです（[オプション](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "What each real server tested accepts and refuses, check by check, is in [interop.md](1)."
-msgstr ""
+msgstr "テストした実際のサーバーのそれぞれが、検査ごとに何を受け付け、何を拒否するかは、[interop.md](1) にあります。"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INVALID_RESPONSE`: the answer is not valid KMIP in the version of the connection, and the library does not guess. The server may have performed the request."
-msgstr ""
+msgstr "`KMIP_STATUS_INVALID_RESPONSE`: レスポンスが、接続のバージョンの有効な KMIP ではなく、ライブラリは推測しません。サーバーがリクエストを実行した可能性はあります。"
 
 #: docs/c/troubleshooting.md
 msgid "In JSON or XML, an answer that arrived whole but is not KMIP in that encoding says `the server's answer is not KMIP in JSON: ...` (or `in XML`), with where in the message: a value written by a name KMIP does not define, an answer in another KMIP version than the one asked (`versions`), or a server that does not offer this encoding. The hint says the same. A server that writes names of its own is read with its profile (`profile_product` and `profile_version`, [connecting](1)). TTLV (`encoding` left at 0) is what every server has, and has no names: the same request may be read there, and `kmip_send_raw` shows what the server answered. In JSON or XML a raw send cannot read this answer either, and a trace has only the failure: `keep_unread_answer` in `kmip_options` or `kmip_call` keeps the answer in the error, for `kmip_error_unread_answer_text` ([errors](2)). It can hold secrets: only while diagnosing."
-msgstr ""
+msgstr "JSON または XML で、全体が届いたもののそのエンコーディングの KMIP ではないレスポンスでは、`the server's answer is not KMIP in JSON: ...`（または `in XML`）と、メッセージのどこかが示されます: KMIP が定めない名前で書かれた値、求めたもの（`versions`）とは別の KMIP バージョンのレスポンス、このエンコーディングを提供していないサーバー。ヒントも同じことを示します。独自の名前を書くサーバーは、そのプロファイルを使って読み取ります（`profile_product` と `profile_version`、[接続](1)）。TTLV（`encoding` を 0 のままにした場合）は、すべてのサーバーにあり、名前がありません。同じリクエストをそこでは読み取れることがあり、`kmip_send_raw` で、サーバーが何と応答したかが分かります。JSON または XML では、生の送信でもこのレスポンスを読み取れず、トレースには失敗だけがあります。`kmip_options` または `kmip_call` の `keep_unread_answer` は、`kmip_error_unread_answer_text` のために、レスポンスをエラーに保持します（[エラー](2)）。シークレットを含むことがあるので、診断する間だけ使ってください。"
 
 #: docs/c/troubleshooting.md
 msgid "An answer that starts like a KMIP message and then is not TTLV that can be read says `the server's answer is not valid TTLV`, and `kmip_error_detail` says at which byte and why; `keep_unread_answer` keeps its bytes, and `kmip_error_unread_answer_text` gives them in hexadecimal."
-msgstr ""
+msgstr "KMIP メッセージのように始まるものの、読み取れる TTLV ではないレスポンスでは、`the server's answer is not valid TTLV` と示され、`kmip_error_detail` が、どのバイトで、なぜかを示します。`keep_unread_answer` がそのバイト列を保持し、`kmip_error_unread_answer_text` が 16 進数で返します。"
 
 #: docs/c/troubleshooting.md
 msgid "An attribute the library cannot read makes the whole response fail by default. `unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP` keeps them, as they arrived, in `unread_attributes` of the response ([options](1))."
-msgstr ""
+msgstr "ライブラリが読み取れない属性があると、デフォルトではレスポンス全体が失敗します。`unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP` は、それらを届いたまま、レスポンスの `unread_attributes` に保持します（[オプション](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_send_raw` (and `kmip_async_send_raw` through a pool) gives the payload as the server wrote it, every attribute in it whatever `unreadable_attributes` says, to see what it was ([diagnostics](1))."
-msgstr ""
+msgstr "`kmip_send_raw`（プールを通す場合は `kmip_async_send_raw`）は、サーバーが書いたままのペイロードを返します。`unreadable_attributes` の指定にかかわらず、すべての属性が中にあるので、何だったかが分かります（[診断](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "A trace shows the whole message."
-msgstr ""
+msgstr "トレースは、メッセージの全体を示します。"
 
 #: docs/c/troubleshooting.md
 msgid "If it is the server that does not follow KMIP, say so to its vendor; if it is the library that reads it wrong, report it, with the trace."
-msgstr ""
+msgstr "KMIP に従っていないのがサーバーなら、そのベンダーに知らせてください。誤って読み取っているのがライブラリなら、トレースを添えて報告してください。"
 
 #: docs/c/troubleshooting.md
 msgid "Every connection of the pool was in use for longer than `pool_wait_ms`:"
-msgstr ""
+msgstr "プールのすべての接続が、`pool_wait_ms` より長く使われていました。"
 
 #: docs/c/troubleshooting.md
 msgid "`pool_wait_ms` is 0 by default, which waits for as long as it takes. A pool that is always full is too small for the threads that use it, or its clients are held for longer than one unit of work ([pools](1))."
-msgstr ""
+msgstr "`pool_wait_ms` のデフォルトは 0 で、必要なだけ待ちます。常にいっぱいのプールは、使うスレッドに対して小さすぎるか、クライアントが 1 つの作業単位より長く保持されています（[プール](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "A call takes far longer than `timeout_ms`"
-msgstr ""
+msgstr "呼び出しに `timeout_ms` よりはるかに長くかかる"
 
 #: docs/c/troubleshooting.md
 msgid "`timeout_ms` bounds each read and each write, not a whole call; a server that answers a few bytes at a time keeps each within it, and a retry starts the waits again ([blocking and timeouts](1))."
-msgstr ""
+msgstr "`timeout_ms` は、呼び出し全体ではなく、それぞれの読み取りと書き込みを制限します。数バイトずつ応答するサーバーでは、それぞれがその範囲に収まり、再試行すると待ち時間が最初から始まります（[ブロッキングとタイムアウト](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`exchange_timeout_ms` bounds a whole exchange; a `kmip_retry` of zero attempts."
-msgstr ""
+msgstr "`exchange_timeout_ms` はやり取り全体を制限します。または、試行回数がゼロの `kmip_retry`。"
 
 #: docs/c/troubleshooting.md
 msgid "A request cannot be stopped"
-msgstr ""
+msgstr "リクエストを止められない"
 
 #: docs/c/troubleshooting.md
 msgid "A request of a client, or of a client lent by a `kmip_pool`, cannot be cancelled."
-msgstr ""
+msgstr "クライアント、または `kmip_pool` が貸し出したクライアントのリクエストは、取り消せません。"
 
 #: docs/c/troubleshooting.md
 msgid "Send it through a `kmip_async_pool`, whose `kmip_async_pool_cancel` does ([pools](1)), or bound it with `exchange_timeout_ms`, which bounds a whole exchange (`timeout_ms` bounds each read and write); another thread cannot interrupt it."
-msgstr ""
+msgstr "`kmip_async_pool_cancel` で取り消せる `kmip_async_pool` を通して送信するか（[プール](1)）、`exchange_timeout_ms` でやり取り全体を制限してください（`timeout_ms` は、それぞれの読み取りと書き込みを制限します）。別のスレッドから中断することはできません。"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_pool_get` does not return"
-msgstr ""
+msgstr "`kmip_pool_get` が戻らない"
 
 #: docs/c/troubleshooting.md
 msgid "Every connection is lent, and `pool_wait_ms` is 0: for as long as it takes."
-msgstr ""
+msgstr "すべての接続が貸し出されていて、`pool_wait_ms` が 0 です: 必要なだけ待ちます。"
 
 #: docs/c/troubleshooting.md
 msgid "Set `pool_wait_ms`, free clients sooner, or use `kmip_pool_try_get` ([above](1))."
-msgstr ""
+msgstr "`pool_wait_ms` を設定するか、クライアントをより早く解放するか、`kmip_pool_try_get` を使ってください（[上記](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_async_pool_free` does not return"
-msgstr ""
+msgstr "`kmip_async_pool_free` が戻らない"
 
 #: docs/c/troubleshooting.md
 msgid "It waits until every request given has been answered and its completion has returned."
-msgstr ""
+msgstr "渡されたすべてのリクエストに応答があり、その完了関数が戻るまで待ちます。"
 
 #: docs/c/troubleshooting.md
 msgid "Bound the requests with `exchange_timeout_ms`, or cancel them; never free the pool from a completion ([callbacks](1))."
-msgstr ""
+msgstr "`exchange_timeout_ms` でリクエストを制限するか、取り消してください。完了関数からは、決してプールを解放しないでください（[コールバック](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_listener_accept` does not return"
-msgstr ""
+msgstr "`kmip_listener_accept` が戻らない"
 
 #: docs/c/troubleshooting.md
 msgid "It waits `accept_timeout_ms`, 5 minutes by default, or forever if negative."
-msgstr ""
+msgstr "`accept_timeout_ms`、デフォルトでは 5 分待ちます。負の値では無制限です。"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_listener_close` from another thread ends it within a few milliseconds ([what the listener accepts](1))."
-msgstr ""
+msgstr "別のスレッドからの `kmip_listener_close` が、数ミリ秒以内に終わらせます（[リスナーが受け入れるもの](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_client_serve` returns `KMIP_STATUS_TIMEOUT`"
-msgstr ""
+msgstr "`kmip_client_serve` が `KMIP_STATUS_TIMEOUT` を返す"
 
 #: docs/c/troubleshooting.md
 msgid "The server sent nothing for as long as `timeout_ms`."
-msgstr ""
+msgstr "`timeout_ms` の時間内に、サーバーから何も届きませんでした。"
 
 #: docs/c/troubleshooting.md
 msgid "Connect that client with a negative `timeout_ms` ([answering on the client's connection](1))."
-msgstr ""
+msgstr "負の `timeout_ms` を指定して、そのクライアントを接続してください（[クライアントの接続での応答](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "A debugger (`gdb -p <pid>`, then `thread apply all bt`) shows each thread's stack: a thread waiting for the server is in a read of the socket under a `kmip_` function."
-msgstr ""
+msgstr "デバッガー（`gdb -p <pid>` の後に `thread apply all bt`）で、各スレッドのスタックが見られます。サーバーを待っているスレッドは、`kmip_` 関数の下の、ソケットの読み取りの中にいます。"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INVALID_RESPONSE`, whose message is:"
-msgstr ""
+msgstr "`KMIP_STATUS_INVALID_RESPONSE`。メッセージ:"
 
 #: docs/c/troubleshooting.md
 msgid "KMIP says the response to an operation on one object (`kmip_get`, `kmip_activate`, `kmip_destroy`, `kmip_encrypt`...) names that object, and this one names another. The request was sent: the server may have mixed it up with another and done it to either object. Check that object before going on."
-msgstr ""
+msgstr "1 つのオブジェクトに対する操作（`kmip_get`、`kmip_activate`、`kmip_destroy`、`kmip_encrypt` など）のレスポンスは、そのオブジェクトを示すと KMIP は定めていますが、これは別のものを示しています。リクエストは送信されています。サーバーが別のものと取り違え、どちらのオブジェクトにも行った可能性があります。続ける前に、そのオブジェクトを確認してください。"
 
 #: docs/c/troubleshooting.md
 msgid "A server that writes the identifier in a form of its own (the same object, spelled another way) is accepted by setting `identifier_check = KMIP_IDENTIFIER_CHECK_OFF` in `kmip_options` for the connection, or in a `kmip_call` for one request ([options](1))."
-msgstr ""
+msgstr "識別子を独自の形で書くサーバー（同じオブジェクトで、表記が違うだけ）は、接続全体では `kmip_options` に、または 1 つのリクエストでは `kmip_call` に `identifier_check = KMIP_IDENTIFIER_CHECK_OFF` を設定すると受け入れられます（[オプション](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "The program crashes or leaks"
-msgstr ""
+msgstr "プログラムがクラッシュする、またはリークする"
 
 #: docs/c/troubleshooting.md
 msgid "The library checks what it can of what it is given, and returns `KMIP_STATUS_INVALID_ARGUMENT` for it. What it cannot check (a pointer used after it was freed, a response read after `kmip_response_free`, a callback's `user` that went out of scope) crashes or corrupts memory. Build with the address sanitizer and run again: it says where ([the mistakes, and what finds them](1))."
-msgstr ""
+msgstr "ライブラリは、渡されたもののうち検査できるものを検査し、問題があれば `KMIP_STATUS_INVALID_ARGUMENT` を返します。検査できないもの（解放した後に使ったポインター、`kmip_response_free` の後に読み取ったレスポンス、スコープを外れたコールバックの `user`）は、クラッシュするか、メモリを破壊します。アドレスサニタイザーを使ってビルドし、もう一度実行してください。どこかが分かります（[間違いと、それを見つけるもの](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_INTERNAL` is the library's defect, not the program's: a panic, caught at the boundary. Report it. (From a `kmip_probe_*` function it may be that the system gave no thread, as its message says.)"
-msgstr ""
+msgstr "`KMIP_STATUS_INTERNAL` は、プログラムではなくライブラリの欠陥です: 境界で捕捉されたパニックです。報告してください。（`kmip_probe_*` 関数からの場合は、メッセージが示すとおり、システムがスレッドを提供しなかった可能性もあります。）"
 
 #: docs/c/troubleshooting.md
 msgid "Open an issue in the repository with:"
-msgstr ""
+msgstr "リポジトリにイシューを作り、次のものを示してください。"
 
 #: docs/c/troubleshooting.md
 msgid "the status, the message and the hint, as the program printed them;"
-msgstr ""
+msgstr "プログラムが表示したとおりの、ステータス、メッセージ、ヒント。"
 
 #: docs/c/troubleshooting.md
 msgid "a trace of the exchange ([diagnostics](1)): it hides keys, data and passwords, but shows names and identifiers, so read it before posting it;"
-msgstr ""
+msgstr "やり取りのトレース（[診断](1)）。鍵、データ、パスワードは隠されますが、名前と識別子は示されるので、投稿する前に読んでください。"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_library_version()` and `kmip_abi_version()`, the release the library came from or the commit of the clone (`git rev-parse HEAD`), the OpenSSL it runs with (`kmip_openssl_version()`, from 1.1.0 on), the system and the compiler;"
-msgstr ""
+msgstr "`kmip_library_version()` と `kmip_abi_version()`、ライブラリの元になったリリースまたはクローンのコミット（`git rev-parse HEAD`）、使っている OpenSSL（1.1.0 以降の `kmip_openssl_version()`）、システム、コンパイラー。"
 
 #: docs/c/troubleshooting.md
 msgid "the server, its version, and the transport and encoding used."
-msgstr ""
+msgstr "サーバー、そのバージョン、使ったトランスポートとエンコーディング。"
 
 #: docs/c/options.md
 msgid "Every option and its default"
-msgstr ""
+msgstr "すべてのオプションとそのデフォルト"
 
 #: docs/c/options.md
 msgid "Part of the [C guide](1). Every setting the header has, with its default. What each setting decides, and when to change it, is said once for every language in [configuration.md](2); this page says how each is written in C and links there."
-msgstr ""
+msgstr "[C のガイド](1)の一部です。ヘッダーにあるすべての設定を、デフォルトとともに示します。それぞれの設定が何を決め、いつ変えるかは、すべての言語のために 1 度だけ [configuration.md](2) で説明しています。このページは、それぞれの C での書き方を示し、そこにリンクします。"
 
 #: docs/c/options.md
 msgid "Four rules hold for every structure on this page:"
-msgstr ""
+msgstr "このページのすべての構造体に、4 つの規則が当てはまります。"
 
 #: docs/c/options.md
 msgid "It starts from its `_INIT` macro, where it has one."
-msgstr ""
+msgstr "`_INIT` マクロがあれば、それから始めます。"
 
 #: docs/c/options.md
 msgid "**Zero or null is the default.** A program sets only what it wants different."
-msgstr ""
+msgstr "**ゼロまたは null はデフォルトです。** プログラムは、変えたいものだけを設定します。"
 
 #: docs/c/options.md
 msgid "Times are in milliseconds. In the fields that are an `int64_t`, 0 is the default and a negative number means \"forever\", but for one: `KMIP_NO_WAIT` (from 1.5.0 on) is not to wait at all, in the fields whose row says so. The other exception is `keep_unread_answer`, a number of bytes, where a negative number keeps nothing ([below](1))."
-msgstr ""
+msgstr "時間の単位はミリ秒です。`int64_t` のフィールドでは、0 はデフォルト、負の数は「無制限」を意味します。例外が 1 つあります: `KMIP_NO_WAIT`（1.5.0 以降）は、行にそう書かれているフィールドで、まったく待たないことを意味します。もう 1 つの例外は、バイト数である `keep_unread_answer` で、負の数では何も保持しません（[下記](1)）。"
 
 #: docs/c/options.md
 msgid "The library copies what it needs during the call ([memory](1)). The exceptions are `trace` and `trace_user`, and `request_hook` and `request_hook_user`."
-msgstr ""
+msgstr "ライブラリは、呼び出しの間に必要なものをコピーします（[メモリ](1)）。例外は、`trace` と `trace_user`、`request_hook` と `request_hook_user` です。"
 
 #: docs/c/options.md
 msgid "The library reads no file of its own, and no environment variable but `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE`, which turn [its logs](1) on. Unless they are on, it writes nothing anywhere by itself, except the message of a panic (a defect), on standard error ([safety](2)). OpenSSL reads `SSL_CERT_FILE` and `SSL_CERT_DIR` to find the system's authorities, and `kmip_probe_command` reads its options in the variables [`KMIPKIT_PROBE_*`](3)."
-msgstr ""
+msgstr "ライブラリは独自のファイルを読み取らず、環境変数も、[ログ](1)を有効にする `KMIPKIT_LOG` と `KMIPKIT_LOG_FILE` のほかは読み取りません。それらが有効でない限り、パニック（欠陥）のメッセージを標準エラーに書くことを除いて、自分でどこかに何かを書くことはありません（[安全性](2)）。OpenSSL は、システムの認証局を見つけるために `SSL_CERT_FILE` と `SSL_CERT_DIR` を読み取り、`kmip_probe_command` は、変数 [`KMIPKIT_PROBE_*`](3) からオプションを読み取ります。"
 
 #: docs/c/options.md
 msgid "A connection: `kmip_options`"
-msgstr ""
+msgstr "接続: `kmip_options`"
 
 #: docs/c/options.md
 msgid "Given to `kmip_connect`, `kmip_pool_new` and `kmip_async_pool_new`. With only the host and the certificates set, a program gets: port 5696, TTLV straight over TLS 1.2 or later, the KMIP version the server prefers of those both speak, a connection that stays open and is opened again when lost, a 30-second timeout, and one retry of read-only requests."
-msgstr ""
+msgstr "`kmip_connect`、`kmip_pool_new`、`kmip_async_pool_new` に渡します。ホストと証明書だけを設定したプログラムは、次の設定になります。ポート 5696、TLS 1.2 以降で直接送る TTLV、双方が対応するもののうちサーバーが優先する KMIP バージョン、開いたままにして失われたら開き直す接続、30 秒のタイムアウト、読み取るだけのリクエストの 1 回の再試行。"
 
 #: docs/c/options.md
 msgid "In [configuration.md](1)"
-msgstr ""
+msgstr "[configuration.md](1) での名前"
 
 #: docs/c/options.md
 msgid "`Client::builder(host)`: a name, an IPv4 address or an IPv6 address without brackets, never with a port (`KMIP_STATUS_CONFIGURATION` otherwise)"
-msgstr ""
+msgstr "`Client::builder(host)`: 名前、IPv4 アドレス、または角括弧のない IPv6 アドレス。ポートは決して付けない（付けると `KMIP_STATUS_CONFIGURATION`）"
 
 #: docs/c/options.md
 msgid "`ca_file`, `ca_files` (a list of more files), `ca_pem` (several authorities go in one PEM, one after another)"
-msgstr ""
+msgstr "`ca_file`、`ca_files`（さらに指定するファイルのリスト）、`ca_pem`（複数の認証局は、1 つの PEM に順に並べる）"
 
 #: docs/c/options.md
 msgid "No client certificate"
-msgstr ""
+msgstr "クライアント証明書なし"
 
 #: docs/c/options.md
 msgid "Null: an encrypted PEM key is `KMIP_STATUS_CONFIGURATION`"
-msgstr ""
+msgstr "null: 暗号化された PEM の鍵は `KMIP_STATUS_CONFIGURATION`"
 
 #: docs/c/options.md
 msgid "`host`, an IPv6 address without its zone"
-msgstr ""
+msgstr "`host`。IPv6 アドレスではゾーンを除いたもの"
 
 #: docs/c/options.md
 msgid "`false`: verify"
-msgstr ""
+msgstr "`false`: 検証する"
 
 #: docs/c/options.md
 msgid "`username` and `password`"
@@ -4615,35 +4615,35 @@ msgstr "`username` と `password`"
 
 #: docs/c/options.md
 msgid "No credential"
-msgstr ""
+msgstr "認証情報なし"
 
 #: docs/c/options.md
 msgid "`.credential`, for a user name and password"
-msgstr ""
+msgstr "`.credential`。ユーザー名とパスワード用"
 
 #: docs/c/options.md
 msgid "`.credential`, for any other: *Credential* items, sent after that of `username`; from 1.4.0 on ([how](1)). One that is not a *Credential* is `KMIP_STATUS_INVALID_ARGUMENT`"
-msgstr ""
+msgstr "`.credential`。ほかの認証情報用: *Credential* のアイテム。`username` のものの後に送る。1.4.0 以降（[方法](1)）。*Credential* ではないものは `KMIP_STATUS_INVALID_ARGUMENT`"
 
 #: docs/c/options.md
 msgid "Guide: [connecting](1)."
-msgstr ""
+msgstr "ガイド: [接続](1)。"
 
 #: docs/c/options.md
 msgid "0: 120 seconds; negative: no bound beyond `timeout_ms`"
-msgstr ""
+msgstr "0: 120 秒。負の値: `timeout_ms` のほかに制限なし"
 
 #: docs/c/options.md
 msgid "For as long as it takes (0 and negative are the same); `KMIP_NO_WAIT` does not wait"
-msgstr ""
+msgstr "必要なだけ（0 と負の値は同じ）。`KMIP_NO_WAIT` は待たない"
 
 #: docs/c/options.md
 msgid "`timeout_ms` bounds each read and each write (writing a request, each part of reading its response), the TLS handshake as a whole and, unless `connect_timeout_ms` is set, opening the connection; `connect_timeout_ms` bounds only opening the TCP connection, for each address of the host. Each is a limit on one wait, not on a whole call ([timeouts](1)). `exchange_timeout_ms` is the one that bounds a whole exchange: writing a request and reading all of its response. A server that answers a few bytes at a time keeps every read within `timeout_ms`; with it, the call fails with `KMIP_STATUS_TIMEOUT` once it has passed, and is sent again only as `retry` says. One request can have a limit of its own: `exchange_timeout_ms` of its `kmip_call` ([one request](2))."
-msgstr ""
+msgstr "`timeout_ms` は、それぞれの読み取りと書き込み（リクエストの書き出し、レスポンスの読み取りの各部分）、TLS ハンドシェイク全体、そして `connect_timeout_ms` を設定していなければ、接続を開くことを制限します。`connect_timeout_ms` は、ホストのアドレスごとに、TCP 接続を開くことだけを制限します。どれも、呼び出し全体ではなく、1 回の待ち時間の制限です（[タイムアウト](1)）。やり取り全体、つまりリクエストの書き出しとレスポンス全体の読み取りを制限するのは、`exchange_timeout_ms` です。数バイトずつ応答するサーバーでは、すべての読み取りが `timeout_ms` に収まりますが、これがあれば、その時間が過ぎると呼び出しは `KMIP_STATUS_TIMEOUT` で失敗し、`retry` が示すとおりにだけ再送されます。1 つのリクエストに独自の制限を付けることもできます: その `kmip_call` の `exchange_timeout_ms`（[1 つのリクエスト](2)）。"
 
 #: docs/c/options.md
 msgid "Retries: `kmip_retry`"
-msgstr ""
+msgstr "再試行: `kmip_retry`"
 
 #: docs/c/options.md
 msgid "`retry` of `kmip_options`"
@@ -4651,91 +4651,91 @@ msgstr "`kmip_options` の `retry`"
 
 #: docs/c/options.md
 msgid "Null: once, for the operations that only read"
-msgstr ""
+msgstr "null: 読み取るだけの操作で 1 回"
 
 #: docs/c/options.md
 msgid "`.retry`. A pointer to a `kmip_retry`, read during the call."
-msgstr ""
+msgstr "`.retry`。`kmip_retry` へのポインターで、呼び出しの間に読み取られる。"
 
 #: docs/c/options.md
 msgid "0: never. With another field given, connecting refuses the retry, `KMIP_STATUS_INVALID_ARGUMENT`"
-msgstr ""
+msgstr "0: 再試行しない。ほかのフィールドを指定していると、接続はその再試行の設定を `KMIP_STATUS_INVALID_ARGUMENT` で拒否する"
 
 #: docs/c/options.md
 msgid "0: the default, 2"
-msgstr ""
+msgstr "0: デフォルトの 2"
 
 #: docs/c/options.md
 msgid "0: the default, 30 seconds"
-msgstr ""
+msgstr "0: デフォルトの 30 秒"
 
 #: docs/c/options.md
 msgid "`Retry::also`: a list of `KMIP_OPERATION_*`"
-msgstr ""
+msgstr "`Retry::also`: `KMIP_OPERATION_*` のリスト"
 
 #: docs/c/options.md
 msgid "`kmip_retry` starts from `KMIP_RETRY_INIT`, which sets its `size`; a `size` of 0 is `KMIP_STATUS_INVALID_ARGUMENT`. A `kmip_retry` with every other field zero means \"never try again\", which is not the default: the default is a null `retry`."
-msgstr ""
+msgstr "`kmip_retry` は、`size` を設定する `KMIP_RETRY_INIT` から始めます。0 の `size` は `KMIP_STATUS_INVALID_ARGUMENT` です。ほかのすべてのフィールドがゼロの `kmip_retry` は「決して再試行しない」を意味し、デフォルトではありません。デフォルトは null の `retry` です。"
 
 #: docs/c/options.md
 msgid "`connect_retry` of `kmip_options` is a `kmip_retry` too, for connecting rather than for requests: how many more times `kmip_connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits, when nothing listens yet, the TLS handshake fails or the connection is lost while the version is agreed. Its `also` means nothing. Null, the default: one attempt, and its failure is the error of `kmip_connect`. In [configuration.md](1): `ClientBuilder::connect_retry`."
-msgstr ""
+msgstr "`kmip_options` の `connect_retry` も `kmip_retry` ですが、リクエストではなく接続のためのものです。まだ何も待ち受けていない、TLS ハンドシェイクが失敗する、またはバージョンの合意中に接続が失われた場合に、`kmip_connect`（と、接続を開くときのプール）が、最初の接続を開くことをあと何回試すかと、その待ち時間です。その `also` に意味はありません。デフォルトの null では 1 回だけ試し、その失敗が `kmip_connect` のエラーになります。[configuration.md](1) では `ClientBuilder::connect_retry` です。"
 
 #: docs/c/options.md
 msgid "What is sent again and what is not: [connections.md](1)."
-msgstr ""
+msgstr "何が再送され、何が再送されないか: [connections.md](1)。"
 
 #: docs/c/options.md
 msgid "`.connection`. The other is `KMIP_CONNECTION_PER_REQUEST`."
-msgstr ""
+msgstr "`.connection`。もう 1 つは `KMIP_CONNECTION_PER_REQUEST`。"
 
 #: docs/c/options.md
 msgid "`false`: straight over TLS"
-msgstr ""
+msgstr "`false`: TLS で直接"
 
 #: docs/c/options.md
 msgid "`.https_path`. It turns `https` on by itself."
-msgstr ""
+msgstr "`.https_path`。これだけで `https` が有効になる。"
 
 #: docs/c/options.md
 msgid "`.encoding`. The others are `KMIP_ENCODING_JSON` and `KMIP_ENCODING_XML`."
-msgstr ""
+msgstr "`.encoding`。ほかは `KMIP_ENCODING_JSON` と `KMIP_ENCODING_XML`。"
 
 #: docs/c/options.md
 msgid "No pool"
-msgstr ""
+msgstr "プールなし"
 
 #: docs/c/options.md
 msgid "The second argument of `kmip_pool_new` and `kmip_async_pool_new` ([pools](1))."
-msgstr ""
+msgstr "`kmip_pool_new` と `kmip_async_pool_new` の 2 つ目の引数（[プール](1)）。"
 
 #: docs/c/options.md
 msgid "`.versions`: the server is asked which of them it has, also if there is one. A list of `KMIP_VERSION_*`."
-msgstr ""
+msgstr "`.versions`: 1 つだけの場合も、サーバーにそのうちのどれがあるかを尋ねる。`KMIP_VERSION_*` のリスト。"
 
 #: docs/c/options.md
 msgid "0: one of `versions` is agreed on"
-msgstr ""
+msgstr "0: `versions` の 1 つに合意する"
 
 #: docs/c/options.md
 msgid "`.version`: this one is spoken, without asking the server; `versions` does nothing then."
-msgstr ""
+msgstr "`.version`: サーバーに尋ねずに、これを使う。その場合、`versions` は効果を持たない。"
 
 #: docs/c/options.md
 msgid "`.limits`: the largest response read, in bytes"
-msgstr ""
+msgstr "`.limits`: 読み取る最大のレスポンス（バイト数）"
 
 #: docs/c/options.md
 msgid "`.limits`: the deepest nesting read; at most 128, more is taken as 128 (the stack of the thread that reads)"
-msgstr ""
+msgstr "`.limits`: 読み取る最も深いネスト。最大 128 で、より大きい値は 128 とみなす（読み取るスレッドのスタックのため）"
 
 #: docs/c/options.md
 msgid "`TlsConfig::minimum_version`. The other is `KMIP_TLS_1_3`."
-msgstr ""
+msgstr "`TlsConfig::minimum_version`。もう 1 つは `KMIP_TLS_1_3`。"
 
 #: docs/c/options.md
 msgid "The default is what KMIP says. What a known server needs is its profile, named by product and version; a field set here comes before the profile, and a field of `kmip_call` before both ([profiles.md](1)):"
-msgstr ""
+msgstr "デフォルトは KMIP が定めるものです。既知のサーバーに必要なものはそのプロファイルで、製品とバージョンで指定します。ここで設定したフィールドはプロファイルより、`kmip_call` のフィールドは両方より優先されます（[profiles.md](1)）。"
 
 #: docs/c/options.md
 msgid "`profile_product` and `profile_version`"
@@ -4743,183 +4743,183 @@ msgstr "`profile_product` と `profile_version`"
 
 #: docs/c/options.md
 msgid "Null: no profile"
-msgstr ""
+msgstr "null: プロファイルなし"
 
 #: docs/c/options.md
 msgid "`.profile`: `\"Cosmian KMS\"` and `\"5.30.0\"`. A version the profile was not prepared for is `KMIP_STATUS_INVALID_ARGUMENT`, whose message names the known ones; `kmip_profile_check` says it before connecting."
-msgstr ""
+msgstr "`.profile`: `\"Cosmian KMS\"` と `\"5.30.0\"`。プロファイルが用意されていないバージョンは `KMIP_STATUS_INVALID_ARGUMENT` で、メッセージが知っているものを示す。`kmip_profile_check` は、接続する前にそれを示す。"
 
 #: docs/c/options.md
 msgid "`.enumeration_names`. The other is `KMIP_ENUMERATION_NAMES_HEXADECIMAL`."
-msgstr ""
+msgstr "`.enumeration_names`。もう 1 つは `KMIP_ENUMERATION_NAMES_HEXADECIMAL`。"
 
 #: docs/c/options.md
 msgid "`.mask_names`. The other is `KMIP_MASK_NAMES_NUMBER`."
-msgstr ""
+msgstr "`.mask_names`。もう 1 つは `KMIP_MASK_NAMES_NUMBER`。"
 
 #: docs/c/options.md
 msgid "`.tag_names`. The other is `KMIP_TAG_NAMES_HEXADECIMAL`."
-msgstr ""
+msgstr "`.tag_names`。もう 1 つは `KMIP_TAG_NAMES_HEXADECIMAL`。"
 
 #: docs/c/options.md
 msgid "`.json_numbers`. The other is `KMIP_JSON_NUMBERS_HEXADECIMAL`."
-msgstr ""
+msgstr "`.json_numbers`。もう 1 つは `KMIP_JSON_NUMBERS_HEXADECIMAL`。"
 
 #: docs/c/options.md
 msgid "`.json_date_times`. The other is `KMIP_JSON_DATE_TIMES_HEXADECIMAL`."
-msgstr ""
+msgstr "`.json_date_times`。もう 1 つは `KMIP_JSON_DATE_TIMES_HEXADECIMAL`。"
 
 #: docs/c/options.md
 msgid "`.structure_types`. The other is `KMIP_STRUCTURE_TYPES_WRITTEN`."
-msgstr ""
+msgstr "`.structure_types`。もう 1 つは `KMIP_STRUCTURE_TYPES_WRITTEN`。"
 
 #: docs/c/options.md
 msgid "`.xml_namespace`. The other is `KMIP_XML_NAMESPACE_WRITTEN`."
-msgstr ""
+msgstr "`.xml_namespace`。もう 1 つは `KMIP_XML_NAMESPACE_WRITTEN`。"
 
 #: docs/c/options.md
 msgid "`.text_reading`. The other is `KMIP_TEXT_READING_STRICT`."
-msgstr ""
+msgstr "`.text_reading`。もう 1 つは `KMIP_TEXT_READING_STRICT`。"
 
 #: docs/c/options.md
 msgid "`.unreadable_attributes`. With `KMIP_UNREADABLE_ATTRIBUTES_KEEP` they are in `unread_attributes` of the response. Also `kmip_client_set_unreadable_attributes`."
-msgstr ""
+msgstr "`.unreadable_attributes`。`KMIP_UNREADABLE_ATTRIBUTES_KEEP` では、レスポンスの `unread_attributes` に入る。`kmip_client_set_unreadable_attributes` もある。"
 
 #: docs/c/options.md
 msgid "`.negotiation`. The other is `KMIP_NEGOTIATION_ONLY_REFUSALS`. The connection's only."
-msgstr ""
+msgstr "`.negotiation`。もう 1 つは `KMIP_NEGOTIATION_ONLY_REFUSALS`。接続だけの設定。"
 
 #: docs/c/options.md
 msgid "None, or the profile's product"
-msgstr ""
+msgstr "なし、またはプロファイルの製品"
 
 #: docs/c/options.md
 msgid "`.vendor`: a list of `kmip_vendor` ([vendors](1)). Also `kmip_client_add_vendor`."
-msgstr ""
+msgstr "`.vendor`: `kmip_vendor` のリスト（[ベンダー](1)）。`kmip_client_add_vendor` もある。"
 
 #: docs/c/options.md
 msgid "`.extension_names`. The other is `KMIP_EXTENSION_NAMES_BY_NAME`."
-msgstr ""
+msgstr "`.extension_names`。もう 1 つは `KMIP_EXTENSION_NAMES_BY_NAME`。"
 
 #: docs/c/options.md
 msgid "`.keep_unread_answer`: an `int64_t`, [below](1)."
-msgstr ""
+msgstr "`.keep_unread_answer`: `int64_t`、[下記](1)。"
 
 #: docs/c/options.md
 msgid "`.identifier_check`: whether a response must be about the object its request named. The other is `KMIP_IDENTIFIER_CHECK_OFF`. No profile sets it; [below](1)."
-msgstr ""
+msgstr "`.identifier_check`: レスポンスが、リクエストの示したオブジェクトについてのものでなければならないかどうか。もう 1 つは `KMIP_IDENTIFIER_CHECK_OFF`。これを設定するプロファイルはない。[下記](1)。"
 
 #: docs/c/options.md
 msgid "0 in any of them leaves it unset: the profile decides, or the standard."
-msgstr ""
+msgstr "どれも、0 では設定されず、プロファイルまたは標準が決めます。"
 
 #: docs/c/options.md
 msgid "`keep_unread_answer` of `kmip_options`, `kmip_call` and `kmip_settings` keeps the start of an answer that arrived whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP) in the error, where `kmip_error_unread_answer` and `kmip_error_unread_answer_text` give it ([errors](1))."
-msgstr ""
+msgstr "`kmip_options`、`kmip_call`、`kmip_settings` の `keep_unread_answer` は、全体が届いたが読み取れないレスポンス（有効でない TTLV、KMIP ではない JSON または XML）の先頭をエラーの中に保持します。`kmip_error_unread_answer` と `kmip_error_unread_answer_text` で得られます（[エラー](1)）。"
 
 #: docs/c/options.md
 msgid "Leaves it unset: a call leaves it to the connection, and the connection keeps nothing. No profile sets it."
-msgstr ""
+msgstr "設定しません。呼び出しでは接続に任せ、接続では何も保持しません。これを設定するプロファイルはありません。"
 
 #: docs/c/options.md
 msgid "negative"
-msgstr ""
+msgstr "負の値"
 
 #: docs/c/options.md
 msgid "Keeps nothing: for a call, or `kmip_client_set_settings`, to turn it off over the connection. `kmip_client_settings` reads it back as -1."
-msgstr ""
+msgstr "何も保持しません。呼び出し、または `kmip_client_set_settings` で、接続の設定を無効にするためのものです。`kmip_client_settings` は -1 として読み返します。"
 
 #: docs/c/options.md
 msgid "Keeps up to that many bytes; an answer longer is kept truncated, and says so. Never more than `KMIP_UNREAD_ANSWER_MAX` (1048576, 1 MiB): a larger number keeps that many."
-msgstr ""
+msgstr "最大でそのバイト数を保持します。それより長いレスポンスは切り詰めて保持され、そのことが示されます。`KMIP_UNREAD_ANSWER_MAX`（1048576、1 MiB）を超えることは決してありません。より大きい数では、その量を保持します。"
 
 #: docs/c/options.md
 msgid "It is off by default because the answer can hold secrets (keys, passwords): turn it on to diagnose a server whose answers are not read, not in production. [configuration.md](1) says the same for every language."
-msgstr ""
+msgstr "レスポンスはシークレット（鍵、パスワード）を含むことがあるので、デフォルトでは無効です。レスポンスを読み取れないサーバーの診断のために有効にし、本番環境では有効にしないでください。[configuration.md](1) は、すべての言語について同じことを述べています。"
 
 #: docs/c/options.md
 msgid "KMIP says the response to an operation on one object (Get, Activate, Revoke, Destroy, Encrypt, Decrypt, Sign, Get Attributes...) names that object: its *Unique Identifier* is the one of the request. With `identifier_check` at `KMIP_IDENTIFIER_CHECK_MATCH`, the default, a response that names another fails with `KMIP_STATUS_INVALID_RESPONSE`, whose message names both; the request was sent, and the server may have done it to either object. A request of a batch that names its object by the *ID Placeholder* or by the index of an earlier request must be answered about an object an earlier request of the batch was answered with. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. Nothing changes in what is sent."
-msgstr ""
+msgstr "KMIP は、1 つのオブジェクトに対する操作（Get、Activate、Revoke、Destroy、Encrypt、Decrypt、Sign、Get Attributes など）のレスポンスが、そのオブジェクトを示すと定めています。その *Unique Identifier* は、リクエストのものです。`identifier_check` がデフォルトの `KMIP_IDENTIFIER_CHECK_MATCH` の場合、別のものを示すレスポンスは `KMIP_STATUS_INVALID_RESPONSE` で失敗し、メッセージが両方を示します。リクエストは送信されていて、サーバーは、どちらのオブジェクトにもそれを行った可能性があります。*ID Placeholder*、または前のリクエストの位置でオブジェクトを示す、バッチのリクエストには、バッチの前のリクエストのレスポンスにあったオブジェクトについての応答がなければなりません。複数パートの操作を続ける（*Correlation Value* を持つ）、識別子のないリクエストは比較されません。その鍵は、続けている操作のものです。送信するものは何も変わりません。"
 
 #: docs/c/options.md
 msgid "It also asks, in a batch of KMIP 2.0 or 2.1, that each answer returns the *Unique Batch Item ID* of its request, as KMIP requires: the batch fails with `KMIP_STATUS_INVALID_RESPONSE` if one that is not a failure does not."
-msgstr ""
+msgstr "また、KMIP 2.0 または 2.1 のバッチでは、KMIP が求めるとおり、それぞれの応答が、そのリクエストの *Unique Batch Item ID* を返すことを求めます。失敗ではない応答の 1 つがそれを返さなければ、バッチは `KMIP_STATUS_INVALID_RESPONSE` で失敗します。"
 
 #: docs/c/options.md
 msgid "`KMIP_IDENTIFIER_CHECK_OFF` stops the comparison, for a server known to write identifiers in a form of its own, and takes the answers of a batch in the order of the requests, unless the batch let the server choose it ([batches](1)): in `kmip_options` for the connection, in `kmip_call` or a batch's call for one request or batch, or later with `kmip_settings`. The call comes first. [Decision 0029](2) says why."
-msgstr ""
+msgstr "`KMIP_IDENTIFIER_CHECK_OFF` は、識別子を独自の形で書くと分かっているサーバーのために比較をやめます。バッチの応答は、バッチがサーバーに順序を選ばせた場合を除き、リクエストの順とみなします（[バッチ](1)）。接続全体では `kmip_options` で、1 つのリクエストまたはバッチでは `kmip_call` またはバッチの呼び出しの設定で、後からは `kmip_settings` で指定します。呼び出しの指定が優先されます。理由は[決定 0029](2) にあります。"
 
 #: docs/c/options.md
 msgid "Later, on a connected client: `kmip_settings`"
-msgstr ""
+msgstr "接続済みのクライアントで、後から: `kmip_settings`"
 
 #: docs/c/options.md
 msgid "The same settings as one structure, for a client already connected and to read back what one uses. Its fields are those of the table above of the same names, with the same constants; 0 leaves a field unset. The agreement on the version (`negotiation`) is not in it: it is made once, when the connection opens."
-msgstr ""
+msgstr "すでに接続しているクライアントのため、また、使っている設定を読み返すための、同じ設定を 1 つの構造体にしたものです。フィールドは、上の表の同じ名前のもので、定数も同じです。0 のフィールドは設定されません。バージョンの合意（`negotiation`）は含まれません。接続を開くときに 1 回だけ行われるためです。"
 
 #: docs/c/options.md
 msgid "What the structure says, over what the client had; a field that is 0 stays as it was. A `kmip_call` still comes first. For the requests that start after it, and the connections the client opens again ([connecting](1) says who may call it, and what a pool does)."
-msgstr ""
+msgstr "クライアントの以前の設定より、構造体が示すものを優先します。0 のフィールドは以前のままです。`kmip_call` は引き続き最優先です。その後に始まるリクエストと、クライアントが開き直す接続に適用されます（誰が呼び出してよいかと、プールの動作は[接続](1)にあります）。"
 
 #: docs/c/options.md
 msgid "Fills the structure with what the client uses: what it was told, and its profile's where it was told nothing; 0 where neither says anything, which is the standard."
-msgstr ""
+msgstr "クライアントが使っているもので、構造体に値を入れます: 指定されたものと、指定がないところではプロファイルのもの。どちらも指定していなければ 0 で、標準を意味します。"
 
 #: docs/c/options.md
 msgid "The same for an asynchronous pool ([changing the pool](1))."
-msgstr ""
+msgstr "非同期プールについて同じもの（[プールの変更](1)）。"
 
 #: docs/c/options.md
 msgid "Fills it with what a profile sets (below)."
-msgstr ""
+msgstr "プロファイルが設定するもので値を入れます（下記）。"
 
 #: docs/c/options.md
 msgid "A structure the library fills starts from `KMIP_SETTINGS_INIT` too: its `size` says how much room there is, so that a program built with an older header gets the fields it knows."
-msgstr ""
+msgstr "ライブラリが値を入れる構造体も、`KMIP_SETTINGS_INIT` から始めます。`size` がどれだけの場所があるかを示すので、古いヘッダーでビルドしたプログラムは、知っているフィールドを受け取ります。"
 
 #: docs/c/options.md
 msgid "The profiles the library has: `kmip_profile`"
-msgstr ""
+msgstr "ライブラリにあるプロファイル: `kmip_profile`"
 
 #: docs/c/options.md
 msgid "A `kmip_profile` is one product at one version: built into the library, or loaded from a file ([below](1)). A pointer to one lives as long as the program, from any thread, and is never freed."
-msgstr ""
+msgstr "`kmip_profile` は、あるバージョンの 1 つの製品です。ライブラリに組み込まれたものか、ファイルから読み込んだものです（[下記](1)）。それへのポインターは、どのスレッドからでも、プログラムが終わるまで有効で、決して解放しません。"
 
 #: docs/c/options.md
 msgid "Every profile, one per product and version: those built in, then those loaded, in the order they were loaded."
-msgstr ""
+msgstr "製品とバージョンごとに 1 つの、すべてのプロファイル。組み込みのもの、次に、読み込んだものを読み込んだ順に。"
 
 #: docs/c/options.md
 msgid "The profile of a product (`\"Cosmian KMS\"`, in any case, or `\"cosmian_kms\"`) at a version, or an error that names those the library knows. `kmip_profile_check` says the same without the profile."
-msgstr ""
+msgstr "製品（`\"Cosmian KMS\"`。大文字と小文字は区別しない。または `\"cosmian_kms\"`）のあるバージョンのプロファイル、またはライブラリが知っているものを示すエラー。`kmip_profile_check` は、プロファイルを返さずに同じことを示します。"
 
 #: docs/c/options.md
 msgid "`\"Cosmian KMS\"`, `\"5.30.0\"`: what `profile_product` and `profile_version` take."
-msgstr ""
+msgstr "`\"Cosmian KMS\"`、`\"5.30.0\"`: `profile_product` と `profile_version` が受け取るもの。"
 
 #: docs/c/options.md
 msgid "The product in lower case with `_` between its words, which `kmip_profile_find` also takes, and the name of its function in Rust if it is built in: `\"cosmian_kms\"`."
-msgstr ""
+msgstr "語の間を `_` でつないだ小文字の製品名。`kmip_profile_find` も受け取り、組み込みのものでは Rust の関数の名前でもあります: `\"cosmian_kms\"`。"
 
 #: docs/c/options.md
 msgid "Whether it is built in (false: loaded), and where what it sets was measured (the `source` of its file)."
-msgstr ""
+msgstr "組み込みかどうか（false: 読み込んだもの）と、設定するものをどこで測定したか（ファイルの `source`）。"
 
 #: docs/c/options.md
 msgid "How the server says it is the product, in its answer to *Query*: fills a `kmip_profile_identity` (from `KMIP_PROFILE_IDENTITY_INIT`) with its `vendor_identification`, `server_name`, `product_name` (null when the profile does not compare it) and `version_from` (`KMIP_VERSION_FROM_SERVER_VERSION`). False if the profile does not say."
-msgstr ""
+msgstr "*Query* への応答で、サーバーが自身をその製品であるとどう示すか: `kmip_profile_identity`（`KMIP_PROFILE_IDENTITY_INIT` から始める）に、`vendor_identification`、`server_name`、`product_name`（プロファイルが比較しない場合は null）、`version_from`（`KMIP_VERSION_FROM_SERVER_VERSION`）を入れます。プロファイルに記載がなければ false です。"
 
 #: docs/c/options.md
 msgid "The product whose extensions a connection with the profile is told (what `kmip_vendor.product` takes), or null."
-msgstr ""
+msgstr "プロファイルを使う接続に、どの製品の拡張が宣言されるか（`kmip_vendor.product` が受け取るもの）、または null。"
 
 #: docs/c/options.md
 msgid "What it sets, as a `kmip_settings`, and its `KMIP_NEGOTIATION_*` (0 if it says nothing)."
-msgstr ""
+msgstr "設定するものを `kmip_settings` で返すものと、その `KMIP_NEGOTIATION_*`（指定がなければ 0）。"
 
 #: docs/c/options.md
 msgid "Each setting it sets, with why: a `kmip_profile_entry`."
-msgstr ""
+msgstr "設定するそれぞれの設定と、その理由: `kmip_profile_entry`。"
 
 #: docs/c/options.md
 msgid "Field of `kmip_profile_entry`"
@@ -4927,35 +4927,35 @@ msgstr "`kmip_profile_entry` のフィールド"
 
 #: docs/c/options.md
 msgid "`sizeof(kmip_profile_entry)` of the library that made it, set by the library: a field added in a later release is there only if `size` reaches it."
-msgstr ""
+msgstr "それを作ったライブラリの `sizeof(kmip_profile_entry)` で、ライブラリが設定します。後のリリースで加わったフィールドは、`size` がそこまで届く場合だけあります。"
 
 #: docs/c/options.md
 msgid "The setting, as the fields above name it: `\"mask_names\"`, `\"negotiation\"`."
-msgstr ""
+msgstr "設定。上のフィールドと同じ名前です: `\"mask_names\"`、`\"negotiation\"`。"
 
 #: docs/c/options.md
 msgid "The value: its constant (`KMIP_MASK_NAMES_NUMBER`), and its name as [profiles.md](1) writes it (`\"Number\"`)."
-msgstr ""
+msgstr "値: その定数（`KMIP_MASK_NAMES_NUMBER`）と、[profiles.md](1) での名前（`\"Number\"`）。"
 
 #: docs/c/options.md
 msgid "The versions of the product that need it; `until` is null if the later ones the profile knows need it too."
-msgstr ""
+msgstr "それが必要な、製品のバージョン。プロファイルが知っているより新しいバージョンにも必要なら、`until` は null です。"
 
 #: docs/c/options.md
 msgid "The note of the setting: when the server was seen doing it, what the setting changes, what the server does, what KMIP says, and the test ([interop.md](1))."
-msgstr ""
+msgstr "設定の注記: サーバーのその動作をいつ確認したか、設定が何を変えるか、サーバーが何を行うか、KMIP が何を定めているか、テスト（[interop.md](1)）。"
 
 #: docs/c/options.md
 msgid "The entry, and every text in it, lives as long as the program too; a later release may add fields at the end of the structure."
-msgstr ""
+msgstr "項目とその中のすべてのテキストも、プログラムが終わるまで存在します。後のリリースで、構造体の終わりにフィールドが加わることがあります。"
 
 #: docs/c/options.md
 msgid "Loading a profile, and detecting the server's"
-msgstr ""
+msgstr "プロファイルの読み込みと、サーバーのプロファイルの検出"
 
 #: docs/c/options.md
 msgid "A program can load the profile of a server the library has none for, written in [the format of a profile](1), and ask the server which profile it needs ([profiles](2)). Nothing is applied by itself: a profile is used by naming it in `profile_product` and `profile_version`."
-msgstr ""
+msgstr "プログラムは、ライブラリにプロファイルがないサーバーのために、[プロファイルの形式](1)で書かれたものを読み込み、どのプロファイルが必要かをサーバーに尋ねられます（[プロファイル](2)）。自動的に適用されるものはありません。プロファイルは、`profile_product` と `profile_version` で指定して使います。"
 
 #: docs/c/options.md
 msgid "Loads the profile in the file for the rest of the program; with a `version`, `profile` receives it at that version (with null, it is only loaded). From then on `kmip_profile_find`, `profile_product`, the detection and the hints know it. The same profile loaded again is the first one. A `version` with `profile` null, or not UTF-8, is `KMIP_STATUS_INVALID_ARGUMENT` before anything is loaded."
@@ -4963,127 +4963,127 @@ msgstr ""
 
 #: docs/c/options.md
 msgid "The same, from the text of a file."
-msgstr ""
+msgstr "ファイルのテキストから、同じことを行います。"
 
 #: docs/c/options.md
 msgid "Asks the server what it is (*Query Server Information*) and which profile there is for it: a `kmip_detected`, freed with `kmip_detected_free`."
-msgstr ""
+msgstr "サーバーに、何であるか（*Query Server Information*）と、そのためのどのプロファイルがあるかを尋ねます: `kmip_detected_free` で解放する `kmip_detected`。"
 
 #: docs/c/options.md
 msgid "The same from an answer of `kmip_query` the program has."
-msgstr ""
+msgstr "プログラムが持っている `kmip_query` のレスポンスから、同じことを行います。"
 
 #: docs/c/options.md
 msgid "`kmip_profile_detect` through an asynchronous pool, without waiting: the completion's `response` is the `const kmip_detected *`, lent for the call ([pools](1))."
-msgstr ""
+msgstr "非同期プールを通して、待たずに行う `kmip_profile_detect`: 完了関数の `response` は `const kmip_detected *` で、呼び出しの間だけ貸し出されます（[プール](1)）。"
 
 #: docs/c/options.md
 msgid "A file is refused with `KMIP_STATUS_INVALID_ARGUMENT`, and a message that names the file and, for what is wrong in its text, the line, the column and the key: if it cannot be read, if it is not in the format, if it sets what a profile never sets (TLS, credentials, the server's address, `identifier_check`, `keep_unread_answer`), if it says something else than a profile the library has of the same product and version, or after the 256th file. With a `version` the file does not have, the call fails with the same status, and the profile stays loaded at the versions it has. Loading is safe from any thread."
-msgstr ""
+msgstr "ファイルは、次の場合に `KMIP_STATUS_INVALID_ARGUMENT` で拒否され、メッセージが、ファイルと、テキストの誤りについては行、列、キーを示します: 読み取れない、形式に合わない、プロファイルが決して設定しないもの（TLS、認証情報、サーバーのアドレス、`identifier_check`、`keep_unread_answer`）を設定している、ライブラリにある同じ製品とバージョンのプロファイルと異なることを述べている、または 256 番目のファイルより後である。ファイルにない `version` を指定すると、呼び出しは同じステータスで失敗し、プロファイルは、持っているバージョンで読み込まれたままになります。読み込みは、どのスレッドからでも安全です。"
 
 #: docs/c/options.md
 msgid "Function of `kmip_detected`"
-msgstr ""
+msgstr "`kmip_detected` の関数"
 
 #: docs/c/options.md
 msgid "What the server said, or null: its *Vendor Identification* and the fields of its *Server Information*."
-msgstr ""
+msgstr "サーバーが述べたこと、または null: *Vendor Identification* と、*Server Information* のフィールド。"
 
 #: docs/c/options.md
 msgid "Its version, when its *Server Version* is `major.minor.patch`."
-msgstr ""
+msgstr "*Server Version* が `major.minor.patch` の場合の、そのバージョン。"
 
 #: docs/c/options.md
 msgid "The product, as a profile names it, when a profile identifies the server; null when none does."
-msgstr ""
+msgstr "プロファイルがサーバーを識別した場合の、プロファイルでの製品名。どれも識別しなければ null。"
 
 #: docs/c/options.md
 msgid "The profiles prepared for that product at that version, loaded ones first: the first is the one to use."
-msgstr ""
+msgstr "その製品のそのバージョンのために用意されたプロファイル。読み込んだものが先です。最初のものを使ってください。"
 
 #: docs/c/options.md
 msgid "When there is none for that version, the profile of the nearest older one: not a profile for this server, only what the program may decide to try."
-msgstr ""
+msgstr "そのバージョンのものがない場合の、最も近い古いバージョンのプロファイル。このサーバーのためのプロファイルではなく、試すかどうかをプログラムが決められるものにすぎません。"
 
 #: docs/c/options.md
 msgid "The texts live as long as the `kmip_detected`; the profiles, as long as the program."
-msgstr ""
+msgstr "テキストは `kmip_detected` が存在する間、プロファイルはプログラムが終わるまで存在します。"
 
 #: docs/c/options.md
 msgid "Null: nothing"
-msgstr ""
+msgstr "null: なし"
 
 #: docs/c/options.md
 msgid "`.trace`: a `kmip_trace_function` ([diagnostics](1)). Also `kmip_client_set_trace` and `kmip_async_pool_set_trace`."
-msgstr ""
+msgstr "`.trace`: `kmip_trace_function`（[診断](1)）。`kmip_client_set_trace` と `kmip_async_pool_set_trace` もある。"
 
 #: docs/c/options.md
 msgid "What that function is given as its first argument. It must stay valid as long as the client or the pool."
-msgstr ""
+msgstr "その関数が最初の引数として受け取るもの。クライアントまたはプールが存在する限り、有効でなければならない。"
 
 #: docs/c/options.md
 msgid "A `kmip_request_hook` asked about every request before it leaves: send it, refuse it (`KMIP_STATUS_REFUSED`) or send it with fields added ([checking requests](1)). Also `kmip_client_set_request_hook` and `kmip_async_pool_set_request_hook`."
-msgstr ""
+msgstr "送信前のすべてのリクエストについて問い合わせられる `kmip_request_hook`: 送信する、拒否する（`KMIP_STATUS_REFUSED`）、またはフィールドを加えて送信する（[リクエストの検査](1)）。`kmip_client_set_request_hook` と `kmip_async_pool_set_request_hook` もある。"
 
 #: docs/c/options.md
 msgid "The start of an answer that cannot be read, kept in the error for `kmip_error_unread_answer` ([above](1)). Never in a trace."
-msgstr ""
+msgstr "`kmip_error_unread_answer` のためにエラーに保持する、読み取れないレスポンスの先頭（[上記](1)）。トレースには決して現れない。"
 
 #: docs/c/options.md
 msgid "A product: `kmip_vendor`"
-msgstr ""
+msgstr "製品: `kmip_vendor`"
 
 #: docs/c/options.md
 msgid "`KMIP_VENDOR_INIT` sets it"
-msgstr ""
+msgstr "`KMIP_VENDOR_INIT` が設定する"
 
 #: docs/c/options.md
 msgid "`sizeof(kmip_vendor)`. In a list, every element has it, the same: the library steps through the array by it."
-msgstr ""
+msgstr "`sizeof(kmip_vendor)`。リストでは、すべての要素が同じ値を持つ。ライブラリは、これを使って配列を進む。"
 
 #: docs/c/options.md
 msgid "The product, by full name or first word."
-msgstr ""
+msgstr "製品。完全な名前か、最初の語で指定。"
 
 #: docs/c/options.md
 msgid "`false`: any version"
-msgstr ""
+msgstr "`false`: 任意のバージョン"
 
 #: docs/c/options.md
 msgid "The version of the product."
-msgstr ""
+msgstr "製品のバージョン。"
 
 #: docs/c/options.md
 msgid "One request: `kmip_call`"
-msgstr ""
+msgstr "1 つのリクエスト: `kmip_call`"
 
 #: docs/c/options.md
 msgid "Given to `kmip_send_with` and the functions like it; null is the same as `KMIP_CALL_INIT` ([more than the fields of a request](1))."
-msgstr ""
+msgstr "`kmip_send_with` と、それに類する関数に渡します。null は `KMIP_CALL_INIT` と同じです（[リクエストのフィールドのほか](1)）。"
 
 #: docs/c/options.md
 msgid "0: nothing is said"
-msgstr ""
+msgstr "0: 何も示さない"
 
 #: docs/c/options.md
 msgid "The *Asynchronous Indicator*: a `KMIP_ASYNCHRONOUS_INDICATOR_*` ([batches](1))."
-msgstr ""
+msgstr "*Asynchronous Indicator*: `KMIP_ASYNCHRONOUS_INDICATOR_*`（[バッチ](1)）。"
 
 #: docs/c/options.md
 msgid "Fields of a vendor after those of the request ([vendors](1))."
-msgstr ""
+msgstr "リクエストのフィールドの後の、ベンダーのフィールド（[ベンダー](1)）。"
 
 #: docs/c/options.md
 msgid "Enumeration values sent as given, unchecked ([vendors](1))."
-msgstr ""
+msgstr "検査せずに、指定したまま送る列挙型の値（[ベンダー](1)）。"
 
 #: docs/c/options.md
 msgid "The settings of `kmip_options` of the same names, with the same constants, for this request only: they come before the connection's and its profile's."
-msgstr ""
+msgstr "同じ名前の `kmip_options` の設定で、定数も同じ。このリクエストだけに適用され、接続とそのプロファイルのものより優先される。"
 
 #: docs/c/options.md
 msgid "The longest the exchange of this request may take, in milliseconds, instead of `kmip_options.exchange_timeout_ms`; negative: no limit. When it passes, the call fails with `KMIP_STATUS_TIMEOUT` and the connection is closed; the server may still do what was asked. A transport of the program's own (`kmip_client_over`) limits it only with `limit_next_exchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "`kmip_options.exchange_timeout_ms` の代わりの、このリクエストのやり取りにかけてよい最長の時間（ミリ秒）。負の値: 制限なし。過ぎると、呼び出しは `KMIP_STATUS_TIMEOUT` で失敗し、接続は閉じられる。求めたことを、サーバーが行う可能性はまだある。プログラム独自のトランスポート（`kmip_client_over`）は、`limit_next_exchange` がある場合だけこれを制限する。なければ、呼び出しは何かを送信する前に失敗する。"
 
 #: docs/c/options.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `kmip_batch_set_message_extensions` gives them to one request. From 1.5.0 on."
@@ -5091,47 +5091,47 @@ msgstr "ペイロードとは別に、リクエストについてクライアン
 
 #: docs/c/options.md
 msgid "A batch has its settings as functions: `kmip_batch_set_error_continuation`, `kmip_batch_set_asynchronous`, and `kmip_batch_set_call`, which takes the `asynchronous` and the settings of a `kmip_call` (and its `exchange_timeout_ms` and `client_correlation_value`) for the message of the batch, and its `values_as_given`, from 1.5.0 on, for the requests added after. Its `extensions` must be empty: they belong to each request, and `kmip_batch_set_extensions` gives them to one ([batches](1))."
-msgstr ""
+msgstr "バッチの設定は関数です: `kmip_batch_set_error_continuation`、`kmip_batch_set_asynchronous`、`kmip_batch_set_call`。最後のものは、`kmip_call` の `asynchronous` と設定（と `exchange_timeout_ms` と `client_correlation_value`）をバッチのメッセージに、その `values_as_given` を、1.5.0 以降、後で追加するリクエストに適用します。`extensions` は空でなければなりません。それぞれのリクエストに属するもので、`kmip_batch_set_extensions` で 1 つのリクエストに与えます（[バッチ](1)）。"
 
 #: docs/c/options.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`header_fields` of `kmip_options`), for a call (`header_fields` of `kmip_call`) or for a batch (the `kmip_call` of `kmip_batch_set_call`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "ライブラリは、自身が知っているものを *Request Header* に書きます: バージョン、認証情報、リクエストの数。次のフィールドを示せるのはプログラムだけで、接続（`kmip_options` の `header_fields`）、呼び出し（`kmip_call` の `header_fields`）、バッチ（`kmip_batch_set_call` の `kmip_call`）で指定します。フィールドごとに、指定しているもののうち最も近いものが使われます。1.4.0 以降。"
 
 #: docs/c/options.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`KMIP_RESULT_REASON_RESPONSE_TOO_LARGE`). It is never taken from `max_message_size`, which is what the library reads. 0 is not given."
-msgstr ""
+msgstr "*Maximum Response Size*: プログラムが受け取れる、TTLV の最大のバイト数。これより大きいもので応答するはずのサーバーは、代わりに拒否します（`KMIP_RESULT_REASON_RESPONSE_TOO_LARGE`）。ライブラリが読み取る量である `max_message_size` から取ることは決してありません。0 は指定なしです。"
 
 #: docs/c/options.md
 msgid "*Time Stamp*: `KMIP_TIME_STAMP_OMITTED`, `KMIP_TIME_STAMP_NOW`, or `KMIP_TIME_STAMP_AT` with `time_stamp_at`."
-msgstr ""
+msgstr "*Time Stamp*: `KMIP_TIME_STAMP_OMITTED`、`KMIP_TIME_STAMP_NOW`、または `time_stamp_at` を伴う `KMIP_TIME_STAMP_AT`。"
 
 #: docs/c/options.md
 msgid "Names in JSON and XML: `kmip_naming`"
-msgstr ""
+msgstr "JSON と XML での名前: `kmip_naming`"
 
 #: docs/c/options.md
 msgid "Given to `kmip_item_encode_naming` and `kmip_item_decode_naming`; null is the names of the specification only ([vendors](1))."
-msgstr ""
+msgstr "`kmip_item_encode_naming` と `kmip_item_decode_naming` に渡します。null は、仕様の名前だけです（[ベンダー](1)）。"
 
 #: docs/c/options.md
 msgid "The products whose names are understood when reading: a list of texts."
-msgstr ""
+msgstr "読み取るときに名前を理解する製品: テキストのリスト。"
 
 #: docs/c/options.md
 msgid "`false`: hexadecimal"
-msgstr ""
+msgstr "`false`: 16 進数"
 
 #: docs/c/options.md
 msgid "Whether their items are written by name."
-msgstr ""
+msgstr "そのアイテムを名前で書くかどうか。"
 
 #: docs/c/options.md
 msgid "`false`: by name"
-msgstr ""
+msgstr "`false`: 名前で"
 
 #: docs/c/options.md
 msgid "Whether the enumeration values of KMIP are written as numbers."
-msgstr ""
+msgstr "KMIP の列挙型の値を番号で書くかどうか。"
 
 #: docs/c/options.md
 msgid "Whether the tags of KMIP are written as numbers."
