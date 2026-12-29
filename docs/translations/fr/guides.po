@@ -8834,7 +8834,9 @@ msgid "Rewrapping in place (the target is the source) follows a link once: the f
 msgstr "Réenvelopper sur place (la cible est la source) suit un lien une seule fois : le fichier où il mène est lu, et remplacé dans le dossier où il est, où que mène le chemin à ce moment-là. Sous Unix, le nom est regardé de nouveau juste avant le renommage : si un autre fichier a pris sa place, ce fichier **est laissé tel quel** et l'appel échoue. À partir de la 1.6.0, toute autre cible qui est un lien est une erreur : donnez le fichier où il mène."
 
 #: docs/envelope.md
-msgid "**There is no lock: programs that write the same file have to take turns.** Of two that rewrap it at once, the one that ends later usually fails, and the file is whole and moved. No system looks and renames in one step, so if both do it in the same instant the later one replaces the other: two rewraps have the same data, for the key of the later, but what another program had just put there is lost."
+#, fuzzy
+#| msgid "**There is no lock: programs that write the same file have to take turns.** Of two that rewrap it at once, the one that ends later usually fails, and the file is whole and moved. No system looks and renames in one step, so if both do it in the same instant the later one replaces the other: two rewraps have the same data, for the key of the later, but what another program had just put there is lost."
+msgid "**There is no lock: programs that write the same file have to take turns.** Of two that rewrap it at once, the one that ends later usually fails, and the file is whole and under its new key. No system looks and renames in one step, so if both do it in the same instant the later one replaces the other: two rewraps have the same data, for the key of the later, but what another program had just put there is lost."
 msgstr "**Il n'y a pas de verrou : les programmes qui écrivent le même fichier doivent passer chacun leur tour.** De deux qui le réenveloppent en même temps, celui qui finit en dernier échoue d'habitude, et le fichier est entier et passé à la nouvelle clé. Aucun système ne regarde et ne renomme en une seule étape ; si les deux le font au même instant, le dernier remplace donc l'autre : deux réenveloppements ont les mêmes données, pour la clé du dernier, mais ce qu'un autre programme venait d'y mettre est perdu."
 
 #: docs/envelope.md
@@ -19494,7 +19496,9 @@ msgid "1.6.0 brings [most of what the library does](1) to the command line `kmip
 msgstr "La 1.6.0 apporte [la plus grande partie de ce que fait la bibliothèque](1) à la ligne de commande `kmipkit`, des sessions TLS qui servent de nouveau, plus de contrôle sur un listener, les clés des bandes, et un seul format pour le fichier d'un fournisseur. Elle met aussi des limites à ce qu'un programme prend d'un serveur, d'un fichier ou de l'environnement, et refuse ce à quoi elle ne peut pas faire confiance ou qu'elle ne peut pas vérifier : **la plupart des programmes n'ont rien à changer** pour elle."
 
 #: docs/upgrading-to-1.6.0.md
-msgid "This page has what a program may meet, and what to do then. Each row is in the changelog of its package, under *Changed*, first word *Breaking*, but for those of [the last table](1)."
+#, fuzzy
+#| msgid "This page has what a program may meet, and what to do then. Each row is in the changelog of its package, under *Changed*, first word *Breaking*, but for those of [the last table](1)."
+msgid "This page has what a program may meet, and what to do then. Each row is in the changelog of its package, under *Changed*, first word *Breaking*, except where the row says otherwise and in [the last table](1)."
 msgstr "Cette page dit ce qu'un programme peut rencontrer, et ce qu'il faut faire alors. Chaque ligne est dans le changelog de son paquet, sous *Changed*, avec *Breaking* comme premier mot, sauf celles du [dernier tableau](1)."
 
 #: docs/upgrading-to-1.6.0.md
@@ -19610,7 +19614,9 @@ msgid "A request that the program's own hook refuses, or the library, when the c
 msgstr "Une requête que refuse le hook du programme lui-même, ou la bibliothèque, quand l'appel en avait envoyé d'autres avant : `retire`, `rewrap`, `transfer`, envelopper une clé pour un cloud, et les tâches de crypto-agilité"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`; in a task of crypto-agility, a request that is refused before it is sent has it only in Rust. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed*"
+#, fuzzy
+#| msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`; in a task of crypto-agility, a request that is refused before it is sent has it only in Rust. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed*"
+msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself refuses ends in `(the call had sent others before)`. In a task of crypto-agility, the languages other than Rust add those words only to what the task itself refuses, and not to the error of a request that the hook or the client refuses. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed*"
 msgstr "`nothing_was_sent` est faux, là où il était vrai, et le texte de ce que dit la bibliothèque elle-même finit par `(the call had sent others before)` ; dans une tâche de crypto-agilité, une requête refusée avant son envoi ne l'a qu'en Rust. En Rust, l'erreur est une `Error::LaterRequest`, avec l'autre à l'intérieur. Le type est celui d'avant. C'est *Breaking* dans les changelogs de Rust ; dans ceux des autres langages, c'est sous *Fixed*"
 
 #: docs/upgrading-to-1.6.0.md
