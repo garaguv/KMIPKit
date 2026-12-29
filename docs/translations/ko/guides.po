@@ -16511,7 +16511,7 @@ msgstr "A `TimeoutError`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A `CancelledError`, which is not one"
-msgstr ""
+msgstr "시간 초과 오류에 속하지 않는 `CancelledError`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Catch `CancelledError`."
@@ -16691,7 +16691,7 @@ msgstr "나머지보다 먼저 쓴 `LibraryError`나 `ServerError`의 `catch`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "After them: it is the class of all of them, and `ServerError` of `PendingError`"
-msgstr ""
+msgstr "나머지 뒤에: 앞의 것은 모두의 상위 클래스이고, `ServerError`는 `PendingError`의 상위 클래스입니다"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`Id key = ...`, and `key.text` for the text"
@@ -16935,96 +16935,96 @@ msgstr "**KMIP가 정의하는 것은 생성합니다**: 작업마다의 요청�
 
 #: bindings/README.md
 msgid "**What is written by hand is a small runtime** in the idiom of the language: finding the library, clients and pools that close, errors as the language's own, the asynchronous pool as `CompletableFuture`, `Task<T>`, `std::future`, `asyncio`, channels and promises."
-msgstr ""
+msgstr "**손으로 작성한 것은** 언어의 관용구를 따르는 **작은 런타임입니다**. 라이브러리 찾기, 닫을 수 있는 클라이언트와 풀, 언어 자체의 것으로 된 오류, `CompletableFuture`, `Task<T>`, `std::future`, `asyncio`, 채널, Promise로 된 비동기 풀이 있습니다."
 
 #: bindings/README.md
 msgid "**The names are Rust's**, in the case of each language: `validate_request`, `validateRequest`, `ValidateRequest`."
-msgstr ""
+msgstr "**이름은 Rust의 이름이며**, 표기는 언어마다 다릅니다: `validate_request`, `validateRequest`, `ValidateRequest`."
 
 #: bindings/README.md
 msgid "**Values are copied out of C.** Native memory lives inside one call, and what held a secret is erased. Only what stays open (a connection, a pool, an envelope) is a handle, which the program closes; in Python and Node.js an `Item` is one too, freed when it is collected."
-msgstr ""
+msgstr "**값은 C에서 복사해 옵니다.** 네이티브 메모리는 호출 하나 안에서만 유지되고, 시크릿이 있던 것은 지웁니다. 열려 있는 것(연결, 풀, 봉투)만 핸들이며 프로그램이 닫습니다. Python과 Node.js에서는 `Item`도 핸들이며, 수거될 때 해제됩니다."
 
 #: bindings/README.md
 msgid "**One ABI, checked when the library is loaded.** Each binding is generated for one binary interface of `kmipkit_c` (`KMIP_ABI_VERSION`) and refuses a library of another, naming the file and both numbers. A binding works with the release of the library it was generated against, or a newer one of the same ABI ([releases](1))."
-msgstr ""
+msgstr "**ABI는 하나이며, 라이브러리를 불러올 때 확인합니다.** 바인딩은 `kmipkit_c`의 바이너리 인터페이스 하나(`KMIP_ABI_VERSION`)에 맞춰 생성되며, 다른 인터페이스의 라이브러리는 파일과 두 숫자를 알려 주면서 거부합니다. 바인딩은 생성할 때 기준으로 삼은 릴리스의 라이브러리나, ABI가 같은 더 새로운 라이브러리와 동작합니다([릴리스](1))."
 
 #: bindings/README.md
 msgid "Each has its own version, changelog and tag (`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`), released by CI. The latest release of each is 1.5.1 ([registries](1)):"
-msgstr ""
+msgstr "각각 자체 버전, 변경 이력, 태그(`java-vX.Y.Z`, `csharp-vX.Y.Z`, `cpp-vX.Y.Z`, `python-vX.Y.Z`, `bindings/go/vX.Y.Z`, `node-vX.Y.Z`)가 있으며 CI가 릴리스합니다. 각각의 최신 릴리스는 1.5.1입니다([레지스트리](1)):"
 
 #: bindings/README.md
 msgid "Published as"
-msgstr ""
+msgstr "게시 형태"
 
 #: bindings/README.md
 msgid "`io.github.kmipkit:kmipkit:1.5.1` on Maven Central"
-msgstr ""
+msgstr "Maven Central의 `io.github.kmipkit:kmipkit:1.5.1`"
 
 #: bindings/README.md
 msgid "Inside the jar, for the same five platforms as Python's wheels; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "jar 안에 있으며, Python의 휠과 같은 다섯 플랫폼용입니다. 다른 곳에서는 C 릴리스 [`v1.5.1`](1)의 아카이브이거나 소스에서 빌드한 것입니다"
 
 #: bindings/README.md
 msgid "`KmipKit` 1.5.1 on NuGet"
-msgstr ""
+msgstr "NuGet의 `KmipKit` 1.5.1"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, an archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "패키지 안에 있으며, 같은 다섯 플랫폼용입니다. 다른 곳에서는 C 릴리스 [`v1.5.1`](1)의 아카이브이거나 소스에서 빌드한 것입니다"
 
 #: bindings/README.md
 msgid "`kmipkit-cpp-1.5.1.tar.gz`, sources for CMake and `pkg-config`, on the GitHub release [`v1.5.1`](1)"
-msgstr ""
+msgstr "GitHub 릴리스 [`v1.5.1`](1)에 있는, CMake와 `pkg-config`용 소스 `kmipkit-cpp-1.5.1.tar.gz`"
 
 #: bindings/README.md
 msgid "An archive of the C release [`v1.5.1`](1), or built from source"
-msgstr ""
+msgstr "C 릴리스 [`v1.5.1`](1)의 아카이브이거나 소스에서 빌드한 것"
 
 #: bindings/README.md
 msgid "`kmipkit` 1.5.1 on PyPI"
-msgstr ""
+msgstr "PyPI의 `kmipkit` 1.5.1"
 
 #: bindings/README.md
 msgid "Inside the wheel on Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); elsewhere pip takes the sdist, and the library is built from source"
-msgstr ""
+msgstr "Linux(x86-64, arm64), macOS(arm64, x86-64), Windows(x86-64)에서는 휠 안에 있습니다. 다른 곳에서는 pip가 sdist를 받고, 라이브러리를 소스에서 빌드합니다"
 
 #: bindings/README.md
 msgid "An archive of the C release, or built from source, found with pkg-config"
-msgstr ""
+msgstr "C 릴리스의 아카이브이거나 소스에서 빌드한 것. pkg-config로 찾습니다"
 
 #: bindings/README.md
 msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.5.1.tgz`, is on the GitHub release [`v1.5.1`](3)"
-msgstr ""
+msgstr "npm의 [`kmipkit`](1), 1.3.0부터([설치](2)). 같은 파일인 `kmipkit-1.5.1.tgz`가 GitHub 릴리스 [`v1.5.1`](3)에 있습니다"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, built from source, with the addon"
-msgstr ""
+msgstr "패키지 안에 있으며, 같은 다섯 플랫폼용입니다. 다른 곳에서는 애드온과 함께 소스에서 빌드합니다"
 
 #: bindings/README.md
 msgid "Each guide has the details: [Java](1), [C#](2), [C++](3), [Python](4), [Go](5), [Node.js](6)."
-msgstr ""
+msgstr "자세한 내용은 가이드마다 있습니다: [Java](1), [C#](2), [C++](3), [Python](4), [Go](5), [Node.js](6)."
 
 #: bindings/README.md
 msgid "To work on a binding, or to use a commit that is not released, each is used from this repository, with the native library built first:"
-msgstr ""
+msgstr "바인딩을 개발하거나 릴리스하지 않은 커밋을 사용하려면, 네이티브 라이브러리를 먼저 빌드하고 이 저장소에서 바인딩을 사용하세요:"
 
 #: bindings/README.md
 msgid "That leaves `libkmipkit_c.so` (`.dylib` on macOS, `kmipkit_c.dll` on Windows) in `target/debug/`; add `--release` for `target/release/`. It needs Rust and OpenSSL ([docs/platforms.md](1)). How a binding finds the library, and how it is built and tested, is in its guide."
-msgstr ""
+msgstr "그러면 `target/debug/`에 `libkmipkit_c.so`가 생깁니다(macOS에서는 `.dylib`, Windows에서는 `kmipkit_c.dll`). `target/release/`에 만들려면 `--release`를 추가하세요. Rust와 OpenSSL이 필요합니다([docs/platforms.md](1)). 바인딩이 라이브러리를 찾는 방법, 빌드하고 테스트하는 방법은 해당 가이드에 있습니다."
 
 #: bindings/README.md
 msgid "Changing a binding"
-msgstr ""
+msgstr "바인딩 바꾸기"
 
 #: bindings/README.md
 msgid "The generated files are never edited: change the generator in `crates/xtask` and run `cargo xtask generate`. `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check`, `go --check` and `node --check` fail when a generated file is not what its sources generate; CI runs them."
-msgstr ""
+msgstr "생성된 파일은 절대 편집하지 않습니다. `crates/xtask`의 생성기를 바꾸고 `cargo xtask generate`를 실행하세요. 생성된 파일이 그 소스가 생성하는 것과 다르면 `cargo xtask java --check`, `csharp --check`, `cpp --check`, `python --check`, `go --check`, `node --check`가 실패합니다. CI가 이를 실행합니다."
 
 #: bindings/README.md
 msgid "`cargo xtask generate` takes an operation or a constant to every binding without writing a line. A new function of the ABI gets a wrapper in each runtime, with its test."
-msgstr ""
+msgstr "`cargo xtask generate`는 한 줄도 쓰지 않고 작업이나 상수를 모든 바인딩에 반영합니다. ABI의 새 함수에는 런타임마다 래퍼와 그 테스트를 작성합니다."
 
 #: bindings/README.md
 msgid "The tests of every binding run against the same program, `kmipkit-test-server` ([docs/testing.md](1))."
-msgstr ""
+msgstr "모든 바인딩의 테스트는 같은 프로그램인 `kmipkit-test-server`를 상대로 실행합니다([docs/testing.md](1))."
