@@ -2247,7 +2247,7 @@ msgstr "In un [batch](1), i dati di una richiesta possono essere il risultato di
 
 #: docs/go/errors.md
 msgid "Part of the [Go guide](1). Every failure of the library or of the server is a `*kmipkit.Error`, returned as an `error`; the package never panics on a failure of the server or the network. The exceptions are said [below](2)."
-msgstr ""
+msgstr "Parte della [guida di Go](1). Ogni errore della libreria o del server è un `*kmipkit.Error`, restituito come un `error`; il pacchetto non fa mai panic per un errore del server o della rete. Le eccezioni sono dette [qui sotto](2)."
 
 #: docs/go/errors.md
 msgid "**`kmipkit.ErrServer`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`StatusServer`), it is doing it later (`StatusPending`), or it skipped it in a batch (`StatusNotPerformed`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
@@ -2255,23 +2255,23 @@ msgstr "**`kmipkit.ErrServer`**: il server ha risposto in KMIP, e la sua rispost
 
 #: docs/go/errors.md
 msgid "**`kmipkit.ErrLibrary`**: there is no KMIP answer to act on. Every other kind: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request, a mistake of the program. The message starts with `KMIPKit: `."
-msgstr ""
+msgstr "**`kmipkit.ErrLibrary`**: non c'è una risposta KMIP su cui agire. Ogni altro tipo: un'impostazione, la rete, TLS, un timeout, una risposta che non è KMIP valido, il pool, il rifiuto di una richiesta da parte della libreria stessa, un errore del programma. Il messaggio comincia con `KMIPKit: `."
 
 #: docs/go/errors.md
 msgid "`failure.Origin()` says the same as a value, `OriginServer` or `OriginLibrary`, and `Status.Origin()` for a kind alone. Which kind comes from where is the same in every language ([where an error comes from](1)). An error of the context is neither ([below](2))."
-msgstr ""
+msgstr "`failure.Origin()` dice lo stesso come valore, `OriginServer` o `OriginLibrary`, e `Status.Origin()` per un tipo da solo. Quale tipo viene da dove è uguale in ogni linguaggio ([da dove viene un errore](1)). Un errore del contesto non è nessuno dei due ([qui sotto](2))."
 
 #: docs/go/errors.md
 msgid "Three questions, three fields"
-msgstr ""
+msgstr "Tre domande, tre campi"
 
 #: docs/go/errors.md
 msgid "`errors.Is(err, kmipkit.StatusTimeout)` asks for one kind without taking the error apart: a `Status` is itself an `error` for that purpose, and `*Error` has an `Is` method that compares kinds. It works through `fmt.Errorf(\"...: %w\", err)` as `errors.Is` always does."
-msgstr ""
+msgstr "`errors.Is(err, kmipkit.StatusTimeout)` chiede di un solo tipo senza scomporre l'errore: a questo scopo uno `Status` è esso stesso un `error`, e `*Error` ha un metodo `Is` che confronta i tipi. Funziona attraverso `fmt.Errorf(\"...: %w\", err)` come fa sempre `errors.Is`."
 
 #: docs/go/errors.md
 msgid "`Status` is the stable part: each kind has a number that never changes, the same in every language ([error kinds](1)). Decide by the kind first; look at the rest only for what the kind does not say."
-msgstr ""
+msgstr "`Status` è la parte stabile: ogni tipo ha un numero che non cambia mai, uguale in ogni linguaggio ([tipi di errore](1)). Decidi prima in base al tipo; guarda il resto solo per ciò che il tipo non dice."
 
 #: docs/go/errors.md
 msgid "Field of `Error`"
@@ -2279,43 +2279,43 @@ msgstr "Campo di `Error`"
 
 #: docs/go/errors.md
 msgid "What happened, as text for a person. It starts with `KMIP server: ` or `KMIPKit: `, where it comes from. The library writes it for every language; the binding puts the Go names in it (`Client.Locate`, `Options.Timeout`, a field of a request such as `ObjectType`, `Encoding*` for any `Encoding`). What the server wrote is never changed."
-msgstr ""
+msgstr "Cosa è successo, come testo per una persona. Comincia con `KMIP server: ` o `KMIPKit: `, da dove viene. La libreria lo scrive per ogni linguaggio; il binding vi mette i nomi di Go (`Client.Locate`, `Options.Timeout`, un campo di una richiesta come `ObjectType`, `Encoding*` per qualsiasi `Encoding`). Ciò che ha scritto il server non si cambia mai."
 
 #: docs/go/errors.md
 msgid "What may fix it, or `\"\"`, with the Go names too."
-msgstr ""
+msgstr "Cosa può risolverlo, o `\"\"`, anch'esso con i nomi di Go."
 
 #: docs/go/errors.md
 msgid "What the server said, for `StatusServer`: its *Result Status*; 0 otherwise."
-msgstr ""
+msgstr "Cosa ha detto il server, per `StatusServer`: il suo *Result Status*; altrimenti 0."
 
 #: docs/go/errors.md
 msgid "Its *Result Reason* (`kmipkit.ResultReasonItemNotFound`...), which prints as its name; 0 otherwise."
-msgstr ""
+msgstr "Il suo *Result Reason* (`kmipkit.ResultReasonItemNotFound`...), che si stampa come il suo nome; altrimenti 0."
 
 #: docs/go/errors.md
 msgid "Its *Result Message*; `\"\"` otherwise."
-msgstr ""
+msgstr "Il suo *Result Message*; altrimenti `\"\"`."
 
 #: docs/go/errors.md
 msgid "For `StatusPending`, what to give to *Poll*; `nil` otherwise."
-msgstr ""
+msgstr "Per `StatusPending`, cosa dare a *Poll*; altrimenti `nil`."
 
 #: docs/go/errors.md
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `RequestedIdentifier` and `AnsweredIdentifier` (an answer about another object), `UnreadableAttributes` (the tags of the attributes not read), `ServerVersions` (those the server offered when none is in common, as `\"1.4\"`), `Waited` (for a pool whose connections were all in use; in whole milliseconds: 0 if it was less than one, and negative for any other failure), `ItemName` with `KMIPVersion`, or with `Product` and `ProductVersion` (what that version of KMIP or of a vendor's product lacks), `ProductVersions` (those a profile knows, when it is asked for another), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` and `FoundType` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `Missing` and `Unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `TTLVProblem` (a `TTLVProblem`), `TTLVOffset` and `TTLVValue` (what is wrong with the TTLV, at which byte, and the number it is about), `ItemPath` (where a JSON or XML document is wrong), `Problem` (what is wrong with a value, a document or a profile, without where), `Step` (what the wrapping of a key for a cloud was doing), and `ProfileFile`, `ProfileLine`, `ProfileColumn` and `ProfileKey` (where a profile is wrong). `Setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is empty or 0 (`TTLVOffset` is then -1). Nil if the failure has none of them."
-msgstr ""
+msgstr "Ciò che l'errore sa come valori, un `ErrorValues`, perché un programma non li cerchi nel testo: `RequestedIdentifier` e `AnsweredIdentifier` (una risposta su un altro oggetto), `UnreadableAttributes` (i tag degli attributi non letti), `ServerVersions` (quelle che ha offerto il server quando non ce n'è nessuna in comune, come `\"1.4\"`), `Waited` (per un pool le cui connessioni erano tutte in uso; in millisecondi interi: 0 se era meno di uno, e negativo per qualsiasi altro errore), `ItemName` con `KMIPVersion`, o con `Product` e `ProductVersion` (cosa manca a quella versione di KMIP o del prodotto di un produttore), `ProductVersions` (quelle che conosce un profilo, quando gliene si chiede un'altra), `Tag`, `ParentTag`, `ExpectedTag`, `ExpectedType` e `FoundType` (l'item di un messaggio che non è come lo definisce KMIP, la struttura in cui è, e cosa ci si aspettava), `Missing` e `Unexpected` (se a quella struttura manca l'item, o se ce l'ha e non dovrebbe, o più volte di quante ne permette KMIP), `TTLVProblem` (un `TTLVProblem`), `TTLVOffset` e `TTLVValue` (cosa non va nel TTLV, a quale byte, e il numero che riguarda), `ItemPath` (dove un documento JSON o XML non va bene), `Problem` (cosa non va in un valore, un documento o un profilo, senza dove), `Step` (cosa stava facendo il wrapping di una chiave per un cloud), e `ProfileFile`, `ProfileLine`, `ProfileColumn` e `ProfileKey` (dove un profilo non va bene). `Setting` è l'impostazione di TLS che non si può usare, con [una parola uguale in ogni linguaggio](1) (dalla 1.5.0). Ciò che non è dell'errore è vuoto o 0 (`TTLVOffset` è allora -1). Nil se l'errore non ne ha nessuno."
 
 #: docs/go/errors.md
 msgid "The message is larger than MaxMessageSize, or an item to send than 4 GiB."
-msgstr ""
+msgstr "Il messaggio è più grande di MaxMessageSize, o un item da inviare di 4 GiB."
 
 #: docs/go/errors.md
 msgid "Structures are nested deeper than MaxDepth."
-msgstr ""
+msgstr "Le strutture sono annidate più di MaxDepth."
 
 #: docs/go/errors.md
 msgid "and what is asked with a method:"
-msgstr ""
+msgstr "e ciò che si chiede con un metodo:"
 
 #: docs/go/errors.md
 msgid "Method of `*Error`"
@@ -2327,31 +2327,31 @@ msgstr "`OriginServer` o `OriginLibrary` ([qui sopra](1))."
 
 #: docs/go/errors.md
 msgid "The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is; `\"\"` if there is nothing to add. Never a secret."
-msgstr ""
+msgstr "Il dettaglio tecnico, separato dal messaggio: cosa ha detto OpenSSL o il sistema operativo, in quale punto della risposta del server è il problema; `\"\"` se non c'è nulla da aggiungere. Mai un segreto."
 
 #: docs/go/errors.md
 msgid "The start of an answer that could not be read, when `KeepUnreadAnswer` asked for it; `nil` otherwise ([below](1))."
-msgstr ""
+msgstr "L'inizio di una risposta che non si è potuta leggere, quando lo ha chiesto `KeepUnreadAnswer`; altrimenti `nil` ([qui sotto](1))."
 
 #: docs/go/errors.md
 msgid "`err.Error()` is the message, the same text Rust's `Display`, Java's `getMessage()`, C#'s `Message` and the `message` of Python and Node.js give (C++'s `what()` adds the hint after it): it starts with where the error comes from, so a log line that has only the error says it. The kind is not in it: a program that logs it writes `failure.Kind` too."
-msgstr ""
+msgstr "`err.Error()` è il messaggio, lo stesso testo che danno il `Display` di Rust, il `getMessage()` di Java, il `Message` di C# e il `message` di Python e di Node.js (il `what()` di C++ vi aggiunge dopo il suggerimento): comincia con da dove viene l'errore, quindi lo dice una riga di log che ha solo l'errore. Il tipo non vi è: un programma che lo scrive nei log scrive anche `failure.Kind`."
 
 #: docs/go/errors.md
 msgid "The library already repeats what is safe to repeat ([connections.md](1)): an error that reaches the program is for a request it did not, or could not, retry. A context that ended before the call is also \"nothing sent\", and its `*Error` says so (`StatusCancelled`, with [`NothingWasSent`](2))."
-msgstr ""
+msgstr "La libreria ripete già ciò che si può ripetere in sicurezza ([connections.md](1)): un errore che arriva al programma è per una richiesta che non ha ripetuto, o non ha potuto ripetere. Anche un contesto finito prima della chiamata è \"non si è inviato nulla\", e lo dice il suo `*Error` (`StatusCancelled`, con [`NothingWasSent`](2))."
 
 #: docs/go/errors.md
 msgid "When the server understood the request and refused it, the kind is `StatusServer` and the error has the three things KMIP returns:"
-msgstr ""
+msgstr "Quando il server ha capito la richiesta e l'ha rifiutata, il tipo è `StatusServer` e l'errore ha le tre cose che restituisce KMIP:"
 
 #: docs/go/errors.md
 msgid "`ResultMessage` is the server's own text and differs between servers: decide by the reason. An operation the server does not have reads:"
-msgstr ""
+msgstr "`ResultMessage` è il testo del server stesso ed è diverso da un server all'altro: decidi in base al motivo. Un'operazione che il server non ha dice:"
 
 #: docs/go/errors.md
 msgid "An answer that arrived whole and is not valid TTLV, or is JSON or XML that is not KMIP, fails with `StatusInvalidResponse`: the message says what was found, and `Detail()` where in the answer. To see the answer itself, ask the connection (`Options.KeepUnreadAnswer`), one call (`CallOptions`) or a batch to keep its start ([settings](1)):"
-msgstr ""
+msgstr "Una risposta che è arrivata intera e non è TTLV valido, o è JSON o XML che non è KMIP, dà l'errore `StatusInvalidResponse`: il messaggio dice cosa si è trovato, e `Detail()` in quale punto della risposta. Per vedere la risposta stessa, chiedi alla connessione (`Options.KeepUnreadAnswer`), a una chiamata (`CallOptions`) o a un batch di conservarne l'inizio ([impostazioni](1)):"
 
 #: docs/go/errors.md
 msgid "Method of `*UnreadAnswer`"
@@ -2359,47 +2359,47 @@ msgstr "Metodo di `*UnreadAnswer`"
 
 #: docs/go/errors.md
 msgid "The encoding it arrived in: `EncodingTTLV`, `EncodingJSON` or `EncodingXML`."
-msgstr ""
+msgstr "La codifica in cui è arrivata: `EncodingTTLV`, `EncodingJSON` o `EncodingXML`."
 
 #: docs/go/errors.md
 msgid "The start that was kept, exactly as it arrived: a `Secret`."
-msgstr ""
+msgstr "L'inizio che si è conservato, esattamente com'è arrivato: un `Secret`."
 
 #: docs/go/errors.md
 msgid "Whether only its start was kept: `len(Bytes())` is less than `Length()`."
-msgstr ""
+msgstr "Se se ne è conservato solo l'inizio: `len(Bytes())` è meno di `Length()`."
 
 #: docs/go/errors.md
 msgid "The answer for a person: JSON and XML as they are (a byte that is not UTF-8 as U+FFFD), TTLV in upper-case hexadecimal (`42007B01...`), and, when truncated, a last line `[truncated: 9 of 93 bytes kept]`."
-msgstr ""
+msgstr "La risposta per una persona: JSON e XML come sono (un byte che non è UTF-8 come U+FFFD), TTLV in esadecimale maiuscolo (`42007B01...`) e, quando è troncata, un'ultima riga `[truncated: 9 of 93 bytes kept]`."
 
 #: docs/go/errors.md
 msgid "Overwrites the bytes and the text it holds with zeros."
-msgstr ""
+msgstr "Sovrascrive con zeri i byte e il testo che contiene."
 
 #: docs/go/errors.md
 msgid "It can hold secrets: the key of a *Get*, a password. `fmt` prints an `UnreadAnswer`, with every verb, and `encoding/json` encodes it, as its encoding and sizes only: `UnreadAnswer{encoding: JSON, length: 93, kept: 9, bytes: <redacted>}`. It is not a field of `Error`, so printing the error does not show it either. `Bytes()` and `Text()` are the only ways to it; what they return is the program's to keep out of logs ([secrets](1))."
-msgstr ""
+msgstr "Può contenere segreti: la chiave di un *Get*, una password. `fmt` stampa un `UnreadAnswer`, con ogni verbo, ed `encoding/json` lo codifica, solo come la sua codifica e le dimensioni: `UnreadAnswer{encoding: JSON, length: 93, kept: 9, bytes: <redacted>}`. Non è un campo di `Error`, quindi non lo mostra nemmeno stampare l'errore. Gli unici modi di arrivarci sono `Bytes()` e `Text()`; tenere fuori dai log ciò che restituiscono spetta al programma ([segreti](1))."
 
 #: docs/go/errors.md
 msgid "Not a failure: no `*Error` has it."
-msgstr ""
+msgstr "Non è un errore: nessun `*Error` lo ha."
 
 #: docs/go/errors.md
 msgid "A setting cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses, a host that is not a name or an address alone (`kms.example.com:5696`). A key that cannot be used as asked: sealed data under a KMS key the [envelope](1) does not accept, a key that [tokens](2), [`crypto/tls`](3), [a cloud](4) or [a transfer](5) cannot use."
-msgstr ""
+msgstr "Un'impostazione non si può usare: un file che non si può leggere, un certificato o una chiave che non è PEM, un elenco di suite di cifratura che OpenSSL rifiuta, un host che non è un nome o un indirizzo da solo (`kms.example.com:5696`). Una chiave che non si può usare come si è chiesto: dati sigillati sotto una chiave del KMS che l'[envelope](1) non accetta, una chiave che non possono usare i [token](2), [`crypto/tls`](3), [un cloud](4) o [un trasferimento](5)."
 
 #: docs/go/errors.md
 msgid "No, or only requests that read."
-msgstr ""
+msgstr "No, o solo richieste che leggono."
 
 #: docs/go/errors.md
 msgid "The connection could not be opened, or was lost while in use; for a client or an asynchronous pool over a transport of the program's own (`ClientOver`, `AsyncPoolOver`), every call after an exchange that failed."
-msgstr ""
+msgstr "La connessione non si è potuta aprire, o si è persa mentre era in uso; per un client o un pool asincrono su un trasporto proprio del programma (`ClientOver`, `AsyncPoolOver`), ogni chiamata dopo uno scambio che non è riuscito."
 
 #: docs/go/errors.md
 msgid "The server did not answer in the time allowed (`Options.Timeout` for each read and write, `Options.ExchangeTimeout` for a whole exchange). From `listener.Accept()`: no server connected in the `AcceptTimeout` (5 minutes by default); the listener is still usable, accept again."
-msgstr ""
+msgstr "Il server non ha risposto nel tempo permesso (`Options.Timeout` per ogni lettura e scrittura, `Options.ExchangeTimeout` per uno scambio intero). Da `listener.Accept()`: nessun server si è connesso nell'`AcceptTimeout` (5 minuti di default); il listener si può ancora usare, accetta di nuovo."
 
 #: docs/go/errors.md
 msgid "Perhaps (nothing, from `Accept`, or if it was the connection or its TLS handshake that took too long: `NothingWasSent`)."
@@ -2407,7 +2407,7 @@ msgstr "Forse (nulla, da `Accept`, o se a impiegare troppo è stata la connessio
 
 #: docs/go/errors.md
 msgid "What arrived is not a valid KMIP response to the request: invalid TTLV, JSON or XML that is not KMIP in that encoding, or an attribute that is not as KMIP defines it ([troubleshooting](1)), or a response about another object than the one the request named ([troubleshooting](2); `IdentifierCheck: kmipkit.IdentifierCheckOff` stops the comparison, [settings](3)). Also a signature that the public key does not verify (`JWSKey`, `SigningKey`), and a key that was not wrapped as `BYOKWrap` asked."
-msgstr ""
+msgstr "Ciò che è arrivato non è una risposta KMIP valida alla richiesta: TTLV non valido, JSON o XML che non è KMIP in quella codifica, o un attributo che non è come lo definisce KMIP ([risoluzione dei problemi](1)), o una risposta su un oggetto diverso da quello che indicava la richiesta ([risoluzione dei problemi](2); `IdentifierCheck: kmipkit.IdentifierCheckOff` disattiva il confronto, [impostazioni](3)). Anche una firma che la chiave pubblica non verifica (`JWSKey`, `SigningKey`), e una chiave di cui non si è fatto il wrapping come ha chiesto `BYOKWrap`."
 
 #: docs/go/errors.md
 msgid "Every connection of the pool was in use for as long as `Options.PoolWait` allows."
@@ -2423,23 +2423,23 @@ msgstr "L'hook delle richieste (`Options.RequestHook`) ha rifiutato la richiesta
 
 #: docs/go/errors.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong. From `OpenBlindIndex`, also what is not a key that `NewBlindIndexKey` gave. From 1.1.0 on."
-msgstr ""
+msgstr "Dei dati sigillati della [cifratura envelope](1) non si aprono: si sono modificati, o il contesto o la chiave del KMS non è quello con cui si sono sigillati, con un solo messaggio per tutti, che non dice quale; o non sono dati sigillati, e il messaggio dice cosa non va. Da `OpenBlindIndex`, anche ciò che non è una chiave che ha dato `NewBlindIndexKey`. Dalla 1.1.0."
 
 #: docs/go/errors.md
 msgid "The program gave something that cannot be passed on: no host in the options, a field the operation requires left out, a text with a zero byte, a nil request, a response of another operation, a negative size, a product the library has no tables for, a profile the library does not have or a version not written `major.minor.patch` (`FindProfile`), a profile file that cannot be read or is refused, or that lacks the version asked for (`LoadProfile`, `LoadProfileFile`, `ValidateProfile`), an object used after `Close` (except `listener.Accept()`, which fails with `StatusListenerClosed`)."
-msgstr ""
+msgstr "Il programma ha dato qualcosa che non si può passare avanti: nessun host nelle opzioni, si è omesso un campo che l'operazione richiede, un testo con un byte zero, una richiesta nil, una risposta di un'altra operazione, una dimensione negativa, un prodotto di cui la libreria non ha le tabelle, un profilo che la libreria non ha o una versione che non è scritta `major.minor.patch` (`FindProfile`), un file di profilo che non si può leggere o si rifiuta, o a cui manca la versione richiesta (`LoadProfile`, `LoadProfileFile`, `ValidateProfile`), un oggetto usato dopo `Close` (tranne `listener.Accept()`, che dà l'errore `StatusListenerClosed`)."
 
 #: docs/go/errors.md
 msgid "A defect of the library: it panicked, and the panic was caught at the C boundary. Only a function that returns a status gives it; a getter gives an empty value instead ([safety](1))."
-msgstr ""
+msgstr "Un difetto della libreria: ha fatto panic, e il panic si è intercettato al confine di C. Lo dà solo una funzione che restituisce uno stato; un getter dà invece un valore vuoto ([sicurezza](1))."
 
 #: docs/go/errors.md
 msgid "Not known."
-msgstr ""
+msgstr "Non si sa."
 
 #: docs/go/errors.md
 msgid "The program cancelled what `Go`, `GoRaw` or `GoBatch` gave, with `Pending.Cancel` ([contexts](1)). No time ran out: that is `StatusTimeout`. Or the context of a call ended: `errors.Is` finds [the context's error](2) in it. From 1.4.0 on."
-msgstr ""
+msgstr "Il programma ha annullato ciò che hanno dato `Go`, `GoRaw` o `GoBatch`, con `Pending.Cancel` ([contesti](1)). Non è scaduto nessun tempo: quello è `StatusTimeout`. O è finito il contesto di una chiamata: `errors.Is` vi trova [l'errore del contesto](2). Dalla 1.4.0."
 
 #: docs/go/errors.md
 msgid "Perhaps; `NothingWasSent` says if nothing of it had been sent."
@@ -2447,67 +2447,67 @@ msgstr "Forse; `NothingWasSent` dice se non se ne era inviato nulla."
 
 #: docs/go/errors.md
 msgid "The fifteen from `StatusConfiguration` to `StatusIntegrity` are the library's kinds, the same in every language; what to do about each is in [diagnostics.md](1). The last three exist only across the C ABI. `StatusInvalidArgument` is a mistake of the program; `StatusInternal` is a bug to report ([troubleshooting](2)). A number this package does not know (a kind added by a newer native library) keeps its number and prints as `STATUS 99`: build the package against the headers of the native library it runs with (the same commit, or that release of `kmipkit_c`)."
-msgstr ""
+msgstr "I quindici da `StatusConfiguration` a `StatusIntegrity` sono i tipi della libreria, uguali in ogni linguaggio; cosa fare con ognuno è in [diagnostics.md](1). Gli ultimi tre esistono solo attraverso l'ABI C. `StatusInvalidArgument` è un errore del programma; `StatusInternal` è un bug da segnalare ([risoluzione dei problemi](2)). Un numero che questo pacchetto non conosce (un tipo aggiunto da una libreria nativa più recente) mantiene il suo numero e si stampa come `STATUS 99`: compila il pacchetto con gli header della libreria nativa con cui si esegue (lo stesso commit, o quella release di `kmipkit_c`)."
 
 #: docs/go/errors.md
 msgid "Some of the mistakes of the program, as they read:"
-msgstr ""
+msgstr "Alcuni degli errori del programma, come si leggono:"
 
 #: docs/go/errors.md
 msgid "An object used after its `Close` is of kind `StatusInvalidArgument`, as every mistake of the program. `errors.Is(err, kmipkit.ErrClosed)` (from 1.4.0 on) tells it from the others."
-msgstr ""
+msgstr "Un oggetto usato dopo il suo `Close` è di tipo `StatusInvalidArgument`, come ogni errore del programma. Lo distingue dagli altri `errors.Is(err, kmipkit.ErrClosed)` (dalla 1.4.0)."
 
 #: docs/go/errors.md
 msgid "and a request the connection's version does not have, refused before it is sent (`NotInVersion` is true):"
-msgstr ""
+msgstr "e una richiesta che la versione della connessione non ha, rifiutata prima di inviarla (`NotInVersion` è true):"
 
 #: docs/go/errors.md
 msgid "Errors that are not `*kmipkit.Error`"
-msgstr ""
+msgstr "Errori che non sono `*kmipkit.Error`"
 
 #: docs/go/errors.md
 msgid "the error of an `io.Reader` or an `io.Writer`"
-msgstr ""
+msgstr "l'errore di un `io.Reader` o di un `io.Writer`"
 
 #: docs/go/errors.md
 msgid "`SealStream` and `OpenStream` return what the stream failed with, as it is ([streams](1))."
-msgstr ""
+msgstr "`SealStream` e `OpenStream` restituiscono l'errore che ha dato lo stream, così com'è ([stream](1))."
 
 #: docs/go/errors.md
 msgid "An [encrypted column](1): it wraps the `*kmipkit.Error`, if there is one (`errors.As` finds it). There is none for a text that is not UTF-8, a column that is not base64, or a `NULL` scanned with `String`."
-msgstr ""
+msgstr "Una [colonna cifrata](1): avvolge il `*kmipkit.Error`, se ce n'è uno (lo trova `errors.As`). Non ce n'è nessuno per un testo che non è UTF-8, una colonna che non è base64, o un `NULL` letto con `String`."
 
 #: docs/go/errors.md
 msgid "a panic: `kmipkit: the done channel of an asynchronous request is unbuffered`"
-msgstr ""
+msgstr "un panic: `kmipkit: the done channel of an asynchronous request is unbuffered`"
 
 #: docs/go/errors.md
 msgid "`AsyncPool.Go` or `GoBatch` given an unbuffered channel: a mistake in the program, found the first time it runs."
-msgstr ""
+msgstr "Ad `AsyncPool.Go` o `GoBatch` si è dato un canale senza buffer: un errore nel programma, che si trova la prima volta che si esegue."
 
 #: docs/go/errors.md
 msgid "a build error: `kmipkit needs cgo`"
-msgstr ""
+msgstr "un errore di compilazione: `kmipkit needs cgo`"
 
 #: docs/go/errors.md
 msgid "The package was built without cgo ([troubleshooting](1))."
-msgstr ""
+msgstr "Il pacchetto si è compilato senza cgo ([risoluzione dei problemi](1))."
 
 #: docs/go/errors.md
 msgid "A `*kmipkit.Refusal` is not an error of the library: it is what a function of a `Handler` returns to refuse a request of the server ([answering the server](1))."
-msgstr ""
+msgstr "Un `*kmipkit.Refusal` non è un errore della libreria: è ciò che restituisce una funzione di un `Handler` per rifiutare una richiesta del server ([rispondere al server](1))."
 
 #: docs/go/errors.md
 msgid "`Hint` is advice for the person who writes or runs the program: a setting to check, an option to turn on. It is not part of `Error()`, so that the message stays what happened; print it next to the message, as the examples do. It is `\"\"` when there is nothing to add. Its text is for people and may change between versions: do not match on it."
-msgstr ""
+msgstr "`Hint` è un consiglio per la persona che scrive o esegue il programma: un'impostazione da controllare, un'opzione da attivare. Non fa parte di `Error()`, così che il messaggio resti ciò che è successo; stampalo accanto al messaggio, come fanno gli esempi. È `\"\"` quando non c'è nulla da aggiungere. Il suo testo è per le persone e può cambiare da una versione all'altra: non basare confronti su di esso."
 
 #: docs/go/errors.md
 msgid "The library writes its messages and hints once, for all languages, and the binding rewrites the names in them into Go's: a hint says `Options.CAFile`, `Options.Timeout`, `Client.Locate`. A name with no Go equivalent stays as the C ABI has it (`kmip_...`); that is a gap to report, not a different error."
-msgstr ""
+msgstr "La libreria scrive i suoi messaggi e suggerimenti una volta, per tutti i linguaggi, e il binding ne riscrive i nomi in quelli di Go: un suggerimento dice `Options.CAFile`, `Options.Timeout`, `Client.Locate`. Un nome senza un equivalente in Go resta come lo ha l'ABI C (`kmip_...`); è una mancanza da segnalare, non un errore diverso."
 
 #: docs/go/errors.md
 msgid "A hint of a refusal fits the connection it came on: it names a form of JSON and XML (`MaskNames`, `EnumerationNames`) only on a connection in JSON or XML, and the server's profile only on a connection that has none. A request refused as malformed (*Invalid Message*, *Invalid Field*, or no reason) on a connection in JSON or XML without a profile, when nothing more precise is known, has a hint that says servers differ in the forms they read. Every hint that names the profiles also names `Client.DetectProfile`, which asks the server which product it is and names its profile, built in or loaded ([connecting](1))."
-msgstr ""
+msgstr "Il suggerimento di un rifiuto è adatto alla connessione su cui è arrivato: indica una forma di JSON e XML (`MaskNames`, `EnumerationNames`) solo su una connessione in JSON o XML, e il profilo del server solo su una connessione che non ne ha. Una richiesta rifiutata come malformata (*Invalid Message*, *Invalid Field*, o nessun motivo) su una connessione in JSON o XML senza un profilo, quando non si sa nulla di più preciso, ha un suggerimento che dice che i server sono diversi nelle forme che leggono. Ogni suggerimento che indica i profili indica anche `Client.DetectProfile`, che chiede al server quale prodotto è e ne indica il profilo, integrato o caricato ([connettersi](1))."
 
 #: docs/go/errors.md
 msgid "A signature or MAC that does not verify: the call succeeds with `ValidityIndicator` equal to `kmipkit.ValidityIndicatorInvalid` ([cryptography](1))."
@@ -2523,87 +2523,87 @@ msgstr "Una richiesta di un batch che non è riuscita: `SendBatch` riesce, e `re
 
 #: docs/go/errors.md
 msgid "A panic in a trace function: it is recovered and logged, and the request goes on ([safety](1))."
-msgstr ""
+msgstr "Un panic in una funzione di traccia: si recupera e si registra nei log, e la richiesta continua ([sicurezza](1))."
 
 #: docs/go/errors.md
 msgid "`Error()`, `Message`, `Hint` and `Detail()` carry no key, data or password: the library writes them without ([secrets](1)). Nor does any verb of `fmt` on an `*Error`: what `KeepUnreadAnswer` kept is given by `UnreadAnswer()` alone, and that is not for a log. They do carry the server's *Result Message*, identifiers of objects, host names and paths of certificate files."
-msgstr ""
+msgstr "`Error()`, `Message`, `Hint` e `Detail()` non contengono chiavi, dati né password: la libreria li scrive senza ([segreti](1)). Nemmeno con nessun verbo di `fmt` su un `*Error`: ciò che ha conservato `KeepUnreadAnswer` lo dà solo `UnreadAnswer()`, e non è per un log. Contengono però il *Result Message* del server, identificatori di oggetti, nomi di host e percorsi dei file dei certificati."
 
 #: docs/go/errors.md
 msgid "A `Status` is an `error` (so that `errors.Is` can take it), and `fmt` prints an `error` with its `Error` method rather than `String`: the two return the same name, so `fmt.Println(failure.Kind)` prints `SERVER`, as `failure.Kind.String()` does; `%d` gives the number."
-msgstr ""
+msgstr "Uno `Status` è un `error` (perché `errors.Is` possa prenderlo), e `fmt` stampa un `error` con il suo metodo `Error` e non con `String`: i due restituiscono lo stesso nome, quindi `fmt.Println(failure.Kind)` stampa `SERVER`, come fa `failure.Kind.String()`; `%d` dà il numero."
 
 #: docs/go/troubleshooting.md
 msgid "Part of the [Go guide](1). The things that go wrong first, in the order they tend to: fetching, building, starting the program, connecting, the first request, the requests after it. Each entry has what is seen and what to do."
-msgstr ""
+msgstr "Parte della [guida di Go](1). Le cose che vanno male per prime, nell'ordine in cui di solito succedono: scaricare, compilare, avviare il programma, connettersi, la prima richiesta, le richieste successive. Ogni voce ha cosa si vede e cosa fare."
 
 #: docs/go/troubleshooting.md
 msgid "Every message shown here was printed when the case was reproduced, on Linux with Go 1.27.5 and OpenSSL 3, against the test server of this repository. In parentheses, a failure of TLS or of the network has OpenSSL's or the system's reason, which can change with their versions; their whole text is in `failure.Detail()`. The rest is the library's or Go's. A test of the binding (`TestDocumentationErrors`) reproduces the cases whose blocks are marked in this page's source, and fails if the library's hint (and, where nothing of the system is in it, its message) is no longer the one shown."
-msgstr ""
+msgstr "Ogni messaggio mostrato qui si è stampato riproducendo il caso, su Linux con Go 1.27.5 e OpenSSL 3, contro il server di test di questo repository. Tra parentesi, un errore di TLS o della rete ha il motivo di OpenSSL o del sistema, che può cambiare con le loro versioni; il loro testo intero è in `failure.Detail()`. Il resto è della libreria o di Go. Un test del binding (`TestDocumentationErrors`) riproduce i casi i cui blocchi sono segnati nel sorgente di questa pagina, e dà un errore se il suggerimento della libreria (e, dove non contiene nulla del sistema, il suo messaggio) non è più quello mostrato."
 
 #: docs/go/troubleshooting.md
 msgid "A message that starts with `KMIP server: ` is the server's refusal; one that starts with `KMIPKit: ` had no KMIP answer behind it ([which is which](1)). To see what the library did before it failed, **turn on the logs**: run the program again with `KMIPKIT_LOG=debug` ([the library's logs](2))."
-msgstr ""
+msgstr "Un messaggio che comincia con `KMIP server: ` è il rifiuto del server; uno che comincia con `KMIPKit: ` non aveva dietro una risposta KMIP ([qual è quale](1)). Per vedere cosa ha fatto la libreria prima dell'errore, **attiva i log**: esegui di nuovo il programma con `KMIPKIT_LOG=debug` ([i log della libreria](2))."
 
 #: docs/go/troubleshooting.md
 msgid "Print both the error and its hint, as [`examples/quickstart`](1) does; the hint is often the answer ([errors](2))."
-msgstr ""
+msgstr "Stampa sia l'errore sia il suo suggerimento, come fa [`examples/quickstart`](1); il suggerimento è spesso la risposta ([errori](2))."
 
 #: docs/go/troubleshooting.md
 msgid "[pkg-config does not find the library](1)"
-msgstr ""
+msgstr "[pkg-config non trova la libreria](1)"
 
 #: docs/go/troubleshooting.md
 msgid "[The command kmipkit-library fails](1)"
-msgstr ""
+msgstr "[Il comando kmipkit-library dà un errore](1)"
 
 #: docs/go/troubleshooting.md
 msgid "[The build tag kmipkit_manual without its flags](1)"
-msgstr ""
+msgstr "[Il build tag kmipkit_manual senza i suoi flag](1)"
 
 #: docs/go/troubleshooting.md
 msgid "[kmipkit needs cgo: cgo is off](1)"
-msgstr ""
+msgstr "[kmipkit needs cgo: cgo è disattivato](1)"
 
 #: docs/go/troubleshooting.md
 msgid "[The library has no asynchronous pool](1)"
-msgstr ""
+msgstr "[La libreria non ha un pool asincrono](1)"
 
 #: docs/go/troubleshooting.md
 msgid "The program still links to the library it was built with before"
-msgstr ""
+msgstr "Il programma si collega ancora alla libreria con cui si è compilato prima"
 
 #: docs/go/troubleshooting.md
 msgid "[The build cache kept the old flags](1)"
-msgstr ""
+msgstr "[La cache di compilazione ha mantenuto i vecchi flag](1)"
 
 #: docs/go/troubleshooting.md
 msgid "`error while loading shared libraries: libkmipkit_c.so.2`, `Library not loaded`, a Windows program that exits at once"
-msgstr ""
+msgstr "`error while loading shared libraries: libkmipkit_c.so.2`, `Library not loaded`, un programma Windows che esce subito"
 
 #: docs/go/troubleshooting.md
 msgid "[The library is not found when the program starts](1)"
-msgstr ""
+msgstr "[La libreria non si trova quando il programma si avvia](1)"
 
 #: docs/go/troubleshooting.md
 msgid "`panic: kmipkit: the C library (...) has ABI ...` when the program starts"
-msgstr ""
+msgstr "`panic: kmipkit: the C library (...) has ABI ...` quando il programma si avvia"
 
 #: docs/go/troubleshooting.md
 msgid "`does not implement kmipkit.GetOption (missing method applyGet)` and the like, when compiling"
-msgstr ""
+msgstr "`does not implement kmipkit.GetOption (missing method applyGet)` e simili, quando si compila"
 
 #: docs/go/troubleshooting.md
 msgid "[An option of a shortcut does not compile](1)"
-msgstr ""
+msgstr "[Un'opzione di una scorciatoia non si compila](1)"
 
 #: docs/go/troubleshooting.md
 msgid "`Invalid Message` or another refusal over JSON or XML that works over TTLV, a hint that names `MaskNames` or a profile"
-msgstr ""
+msgstr "`Invalid Message` o un altro rifiuto in JSON o XML che in TTLV funziona, un suggerimento che indica `MaskNames` o un profilo"
 
 #: docs/go/troubleshooting.md
 msgid "[The server does not read a form of JSON or XML](1)"
-msgstr ""
+msgstr "[Il server non legge una forma di JSON o XML](1)"
 
 #: docs/go/troubleshooting.md
 msgid "`no server connected to the listener in time` from `listener.Accept()`"
@@ -2611,155 +2611,155 @@ msgstr "`no server connected to the listener in time` da `listener.Accept()`"
 
 #: docs/go/troubleshooting.md
 msgid "Goroutines that do not wake up, a cancelled context that changes nothing, many threads"
-msgstr ""
+msgstr "Goroutine che non si svegliano, un contesto annullato che non cambia nulla, molti thread"
 
 #: docs/go/troubleshooting.md
 msgid "[A goroutine waits forever](1)"
-msgstr ""
+msgstr "[Una goroutine aspetta per sempre](1)"
 
 #: docs/go/troubleshooting.md
 msgid "[The program crashes](1)"
-msgstr ""
+msgstr "[Il programma termina di colpo](1)"
 
 #: docs/go/troubleshooting.md
 msgid "pkg-config does not find the library"
-msgstr ""
+msgstr "pkg-config non trova la libreria"
 
 #: docs/go/troubleshooting.md
 msgid "The package asks pkg-config for `kmipkit.pc`, and there is none where it looks. Point `PKG_CONFIG_PATH` at the directory that has it: `<archive>/lib/pkgconfig` of an unpacked C release, `$PREFIX/lib/pkgconfig` after `make install`, or `bindings/go/.pkgconfig` of a clone after `make` there ([how the library is found](1))."
-msgstr ""
+msgstr "Il pacchetto chiede a pkg-config `kmipkit.pc`, e dove questo guarda non ce n'è nessuno. Fai puntare `PKG_CONFIG_PATH` alla directory che lo contiene: `<archive>/lib/pkgconfig` di una release di C estratta, `$PREFIX/lib/pkgconfig` dopo `make install`, o `bindings/go/.pkgconfig` di un clone dopo `make` lì ([come si trova la libreria](1))."
 
 #: docs/go/troubleshooting.md
 msgid "pkg-config itself is not installed (`apt install pkg-config`, `brew install pkg-config`), or this is Windows, which has none: build with the tag `kmipkit_manual` ([on Windows](1))."
-msgstr ""
+msgstr "pkg-config stesso non è installato (`apt install pkg-config`, `brew install pkg-config`), o questo è Windows, che non lo ha: compila con il tag `kmipkit_manual` ([su Windows](1))."
 
 #: docs/go/troubleshooting.md
 msgid "The command kmipkit-library fails"
-msgstr ""
+msgstr "Il comando kmipkit-library dà un errore"
 
 #: docs/go/troubleshooting.md
 msgid "No release of that version: `-version` takes one that exists, of the module's ABI."
-msgstr ""
+msgstr "Non c'è una release di quella versione: `-version` ne prende una che esista, dell'ABI del modulo."
 
 #: docs/go/troubleshooting.md
 msgid "The archive is not the one the release lists (a proxy that rewrites downloads, a damaged file). Nothing was unpacked."
-msgstr ""
+msgstr "L'archivio non è quello che elenca la release (un proxy che riscrive ciò che si scarica, un file danneggiato). Non si è estratto nulla."
 
 #: docs/go/troubleshooting.md
 msgid "Not an archive of a release. Nothing was unpacked."
-msgstr ""
+msgstr "Non è un archivio di una release. Non si è estratto nulla."
 
 #: docs/go/troubleshooting.md
 msgid "A platform without archives: build the library from source ([install](1))."
-msgstr ""
+msgstr "Una piattaforma senza archivi: compila la libreria dai sorgenti ([installazione](1))."
 
 #: docs/go/troubleshooting.md
 msgid "`$HOME` (or `%LocalAppData%`) is not set: give `-dir`."
-msgstr ""
+msgstr "`$HOME` (o `%LocalAppData%`) non è impostata: dai `-dir`."
 
 #: docs/go/troubleshooting.md
 msgid "Behind a proxy it reads `https_proxy` as Go does. Once fetched, a run says `... is already in ...` and downloads nothing; to fetch again, remove that directory."
-msgstr ""
+msgstr "Dietro un proxy legge `https_proxy` come fa Go. Una volta scaricata, un'esecuzione dice `... is already in ...` e non scarica nulla; per scaricarla di nuovo, rimuovi quella directory."
 
 #: docs/go/troubleshooting.md
 msgid "The build tag kmipkit_manual without its flags"
-msgstr ""
+msgstr "Il build tag kmipkit_manual senza i suoi flag"
 
 #: docs/go/troubleshooting.md
 msgid "With `kmipkit_manual` the package says nothing about where the library is: `CGO_CFLAGS` must name the directory of the headers (`-I.../include`), and `CGO_LDFLAGS` the library (`-L... -lkmipkit_c`, or the file itself). Without the second, the link fails with `cannot find -lkmipkit_c` or with undefined references to `kmip_...` functions. A tag in `GOFLAGS` holds for every go command run with that environment, those of an IDE and a test included."
-msgstr ""
+msgstr "Con `kmipkit_manual` il pacchetto non dice nulla su dov'è la libreria: `CGO_CFLAGS` deve indicare la directory degli header (`-I.../include`), e `CGO_LDFLAGS` la libreria (`-L... -lkmipkit_c`, o il file stesso). Senza il secondo, il collegamento dà l'errore `cannot find -lkmipkit_c` o dei riferimenti non definiti a funzioni `kmip_...`. Un tag in `GOFLAGS` vale per ogni comando go eseguito con quell'ambiente, compresi quelli di un IDE e di un test."
 
 #: docs/go/troubleshooting.md
 msgid "kmipkit needs cgo: cgo is off"
-msgstr ""
+msgstr "kmipkit needs cgo: cgo è disattivato"
 
 #: docs/go/troubleshooting.md
 msgid "Every file of the package that calls the library uses cgo, so without cgo they are all left out. One file is built only then, [`nocgo.go`](1), and it does not compile on purpose: its error is the message above. Go turns cgo off when `CGO_ENABLED=0` is set, when `GOOS` or `GOARCH` differ from the host's (cross-compiling), and when it finds no C compiler (`CC`, else `gcc` or `clang`). `go env CGO_ENABLED` says which; install a C compiler, or set `CGO_ENABLED=1` ([what cgo costs](2)). The path in the message is where the module is: a clone, as above with a `replace`, or the module cache (`go env GOMODCACHE`)."
-msgstr ""
+msgstr "Ogni file del pacchetto che chiama la libreria usa cgo, quindi senza cgo restano fuori tutti. Un solo file si compila solo in quel caso, [`nocgo.go`](1), e di proposito non si compila: il suo errore è il messaggio qui sopra. Go disattiva cgo quando si imposta `CGO_ENABLED=0`, quando `GOOS` o `GOARCH` sono diversi da quelli dell'host (compilazione incrociata), e quando non trova un compilatore C (`CC`, altrimenti `gcc` o `clang`). Lo dice `go env CGO_ENABLED`; installa un compilatore C, o imposta `CGO_ENABLED=1` ([quanto costa cgo](2)). Il percorso nel messaggio è dov'è il modulo: un clone, come qui sopra con un `replace`, o la cache dei moduli (`go env GOMODCACHE`)."
 
 #: docs/go/troubleshooting.md
 msgid "The library has no asynchronous pool"
-msgstr ""
+msgstr "La libreria non ha un pool asincrono"
 
 #: docs/go/troubleshooting.md
 msgid "A native library built without its asynchronous pool (`--no-default-features`, `make install FEATURES=\"\"`) does not have the `kmip_async_*` functions, and a package built without the tag `kmipkit_no_async` links to them: the link fails with undefined references to `kmip_async_pool_new` and its neighbours. Build with `-tags kmipkit_no_async`, or use a library with the pool ([build tags](1)). It is the same with the probe: undefined references to `kmip_probe_run` and its neighbours, and the tag `kmipkit_no_probe`."
-msgstr ""
+msgstr "Una libreria nativa compilata senza il suo pool asincrono (`--no-default-features`, `make install FEATURES=\"\"`) non ha le funzioni `kmip_async_*`, e un pacchetto compilato senza il tag `kmipkit_no_async` si collega a esse: il collegamento dà dei riferimenti non definiti a `kmip_async_pool_new` e alle sue vicine. Compila con `-tags kmipkit_no_async`, o usa una libreria con il pool ([build tag](1)). È lo stesso con la sonda: riferimenti non definiti a `kmip_probe_run` e alle sue vicine, e il tag `kmipkit_no_probe`."
 
 #: docs/go/troubleshooting.md
 msgid "The build cache kept the old flags"
-msgstr ""
+msgstr "La cache di compilazione ha mantenuto i vecchi flag"
 
 #: docs/go/troubleshooting.md
 msgid "After pointing `PKG_CONFIG_PATH` at another `kmipkit.pc`, or editing it, the program is built with the flags of the old one: the rpath of the library it used before, or a linker error naming a directory that no longer exists. Go's build cache does not see a change in what pkg-config answers; a missing `.pc` can even go unnoticed while the cached package is used. Build once with `go build -a`, or `go clean -cache`. `CGO_CFLAGS` and `CGO_LDFLAGS` (the tag `kmipkit_manual`) are part of the cache key and do not have the problem."
-msgstr ""
+msgstr "Dopo aver fatto puntare `PKG_CONFIG_PATH` a un altro `kmipkit.pc`, o averlo modificato, il programma si compila con i flag di quello vecchio: l'rpath della libreria che usava prima, o un errore del linker che indica una directory che non esiste più. La cache di compilazione di Go non vede una modifica in ciò che risponde pkg-config; un `.pc` che manca può perfino passare inosservato mentre si usa il pacchetto nella cache. Compila una volta con `go build -a`, o `go clean -cache`. `CGO_CFLAGS` e `CGO_LDFLAGS` (il tag `kmipkit_manual`) fanno parte della chiave della cache e non hanno il problema."
 
 #: docs/go/troubleshooting.md
 msgid "An option of a shortcut does not compile"
-msgstr ""
+msgstr "Un'opzione di una scorciatoia non si compila"
 
 #: docs/go/troubleshooting.md
 msgid "An option was given to a request it does not refine: here an IV to a *Get*. Each constructor of the [shortcuts](1) takes the options of its own request, as in Rust, where `.iv(...)` is a method of `encrypt` and `decrypt` only; the table of [every refinement](2) says which request takes which. The same message names `UsageOption` for `WithUsage` given to a *Locate* (Rust's `.usage` is for the calls that create an object), or `CreateKeyPairOption` for `WithKeyPairUsage` given to a *Create*. A field no option covers is set on the request the constructor returned ([a field no shortcut covers](3))."
-msgstr ""
+msgstr "Si è data un'opzione a una richiesta che non precisa: qui un IV a un *Get*. Ogni costruttore delle [scorciatoie](1) prende le opzioni della propria richiesta, come in Rust, dove `.iv(...)` è un metodo solo di `encrypt` e `decrypt`; la tabella di [ogni precisazione](2) dice quale richiesta prende quale. Lo stesso messaggio indica `UsageOption` per un `WithUsage` dato a un *Locate* (il `.usage` di Rust è per le chiamate che creano un oggetto), o `CreateKeyPairOption` per un `WithKeyPairUsage` dato a un *Create*. Un campo che nessuna opzione copre si imposta nella richiesta che ha restituito il costruttore ([un campo che nessuna scorciatoia copre](3))."
 
 #: docs/go/troubleshooting.md
 msgid "The library is not found when the program starts"
-msgstr ""
+msgstr "La libreria non si trova quando il programma si avvia"
 
 #: docs/go/troubleshooting.md
 msgid "The program was linked with the shared library, and the system's loader does not know where it is: the build found it (pkg-config told the linker) but nothing told the loader. The installed `kmipkit.pc` adds no rpath, so a program built with it needs the library in a directory the loader searches. One of:"
-msgstr ""
+msgstr "Il programma si è collegato alla libreria condivisa, e il loader del sistema non sa dov'è: la compilazione l'ha trovata (pkg-config lo ha detto al linker) ma nulla lo ha detto al loader. Il `kmipkit.pc` installato non aggiunge un rpath, quindi un programma compilato con esso ha bisogno della libreria in una directory in cui cerca il loader. Una di queste:"
 
 #: docs/go/troubleshooting.md
 msgid "Install to `/usr/local` (`sudo make install`, then `sudo ldconfig` on Linux)."
-msgstr ""
+msgstr "Installa in `/usr/local` (`sudo make install`, poi `sudo ldconfig` su Linux)."
 
 #: docs/go/troubleshooting.md
 msgid "`LD_LIBRARY_PATH=$HOME/.local/lib` when running (Linux). On macOS, `make install` records the library's full path in it, so a program finds it where it was installed; `DYLD_LIBRARY_PATH` is for a library moved since."
-msgstr ""
+msgstr "`LD_LIBRARY_PATH=$HOME/.local/lib` quando si esegue (Linux). Su macOS, `make install` registra nella libreria il suo percorso completo, quindi un programma la trova dove si è installata; `DYLD_LIBRARY_PATH` è per una libreria spostata da allora."
 
 #: docs/go/troubleshooting.md
 msgid "An rpath when building: the repository's `.pc` adds one; with `kmipkit_manual`, `-Wl,-rpath,<dir>`, or `-Wl,-rpath,$ORIGIN` with the library shipped next to the program ([when running](1))."
-msgstr ""
+msgstr "Un rpath quando si compila: il `.pc` del repository ne aggiunge uno; con `kmipkit_manual`, `-Wl,-rpath,<dir>`, o `-Wl,-rpath,$ORIGIN` con la libreria distribuita accanto al programma ([quando si esegue](1))."
 
 #: docs/go/troubleshooting.md
 msgid "Link it statically ([static linking](1))."
-msgstr ""
+msgstr "Collegala staticamente ([collegamento statico](1))."
 
 #: docs/go/troubleshooting.md
 msgid "On macOS the loader says `Library not loaded` and names the library; on Windows the program does not start when `kmipkit_c.dll` or OpenSSL's DLLs are neither in `PATH` nor next to it. Neither was reproduced for this page."
-msgstr ""
+msgstr "Su macOS il loader dice `Library not loaded` e indica la libreria; su Windows il programma non si avvia quando `kmipkit_c.dll` o le DLL di OpenSSL non sono né in `PATH` né accanto a esso. Per questa pagina non si è riprodotto nessuno dei due casi."
 
 #: docs/go/troubleshooting.md
 msgid "The package is compiled against the C headers, for their binary interface, `kmipkit.ABI`. The shared library is loaded when the program starts, and it can be another one than the headers came from: a release installed since, another file found first in the library path, a program built on one machine and run on another. A library of another ABI would misread the structures the package gives it, so the package stops the program at once, in its `init`, naming the file loaded and both numbers (or `linked into the program` for a static build). There is no switch to turn it off."
-msgstr ""
+msgstr "Il pacchetto si compila con gli header C, per la loro interfaccia binaria, `kmipkit.ABI`. La libreria condivisa si carica quando il programma si avvia, e può essere diversa da quella da cui venivano gli header: una release installata da allora, un altro file trovato prima nel percorso delle librerie, un programma compilato su una macchina ed eseguito su un'altra. Una libreria di un altro ABI leggerebbe male le strutture che le dà il pacchetto, quindi il pacchetto ferma subito il programma, nel suo `init`, indicando il file caricato ed entrambi i numeri (o `linked into the program` per una compilazione statica). Non c'è un modo di disattivarlo."
 
 #: docs/go/troubleshooting.md
 msgid "One of:"
-msgstr ""
+msgstr "Una di queste:"
 
 #: docs/go/troubleshooting.md
 msgid "Run the program with a library of its ABI: a release of `kmipkit_c` with that ABI, the one whose headers it was built against or a newer one ([releases](1))."
-msgstr ""
+msgstr "Esegui il programma con una libreria del suo ABI: una release di `kmipkit_c` con quell'ABI, quella con i cui header si è compilato o una più recente ([release](1))."
 
 #: docs/go/troubleshooting.md
 msgid "Build the program again against the headers of the library it runs with (`go build -a` once if pkg-config finds them: [the build cache](1))."
-msgstr ""
+msgstr "Compila di nuovo il programma con gli header della libreria con cui si esegue (una volta con `go build -a` se li trova pkg-config: [la cache di compilazione](1))."
 
 #: docs/go/troubleshooting.md
 msgid "`kmipkit.ABIVersion()` is the ABI of the library loaded, `kmipkit.LibraryVersion()` its version and, from 1.3.0 on, `kmipkit.LibraryPath()` its file. With a library of the program's ABI but older than its headers, the loader or the linker says a function is missing."
-msgstr ""
+msgstr "`kmipkit.ABIVersion()` è l'ABI della libreria caricata, `kmipkit.LibraryVersion()` la sua versione e, dalla 1.3.0, `kmipkit.LibraryPath()` il suo file. Con una libreria dell'ABI del programma ma più vecchia dei suoi header, il loader o il linker dice che manca una funzione."
 
 #: docs/go/troubleshooting.md
 msgid "The native library is built by cargo and links to the system's OpenSSL, which it needs with its headers. The cure for each system is in the [Rust troubleshooting](1), since it is the same build. The archive of a C release needs no build; those for macOS and Windows have OpenSSL inside ([from a release archive](2))."
-msgstr ""
+msgstr "La libreria nativa la compila cargo e si collega all'OpenSSL del sistema, di cui ha bisogno insieme ai suoi header. Il rimedio per ogni sistema è nella [risoluzione dei problemi di Rust](1), dato che è la stessa compilazione. L'archivio di una release di C non ha bisogno di compilare nulla; quelli per macOS e Windows hanno OpenSSL dentro ([da un archivio di release](2))."
 
 #: docs/go/troubleshooting.md
 msgid "The words in parentheses are OpenSSL's reason. `self-signed certificate in certificate chain` and `unable to get local issuer certificate` mean that the authority that signed the server's certificate is not one the client trusts. Without `CAFile` the client trusts the authorities OpenSSL finds on the machine, and the one that signed the server's certificate may be a private one. Give it:"
-msgstr ""
+msgstr "Le parole tra parentesi sono il motivo di OpenSSL. `self-signed certificate in certificate chain` e `unable to get local issuer certificate` significano che l'autorità che ha firmato il certificato del server non è una di quelle attendibili per il client. Senza `CAFile` per il client sono attendibili le autorità che OpenSSL trova sulla macchina, e quella che ha firmato il certificato del server può essere privata. Dalla:"
 
 #: docs/go/troubleshooting.md
 msgid "`crypto/x509`'s system pool and a `tls.Config` play no part: TLS is OpenSSL's ([why](1)). To see the certificate the server presents:"
-msgstr ""
+msgstr "Il pool di sistema di `crypto/x509` e un `tls.Config` non c'entrano: TLS è quello di OpenSSL ([perché](1)). Per vedere il certificato che presenta il server:"
 
 #: docs/go/troubleshooting.md
 msgid "`InsecureSkipVerification: true` makes the error go away by not checking who the server is. It is for a test with throwaway certificates."
@@ -2767,15 +2767,15 @@ msgstr "`InsecureSkipVerification: true` fa sparire l'errore perché non control
 
 #: docs/go/troubleshooting.md
 msgid "A server may send a TLS alert instead, which the message has by its name in OpenSSL: `tlsv13 alert certificate required`, `alert unknown ca`, `alert bad certificate`, `alert certificate expired` ([as the Rust guide shows](1)). The server asks every client for a certificate, and this one sent none or one it does not trust. A KMIP server knows the user by that certificate: `CertificateFile` and `KeyFile` ([mutual TLS](2))."
-msgstr ""
+msgstr "Un server può inviare invece un alert di TLS, che il messaggio riporta con il suo nome in OpenSSL: `tlsv13 alert certificate required`, `alert unknown ca`, `alert bad certificate`, `alert certificate expired` ([come mostra la guida di Rust](1)). Il server chiede un certificato a ogni client, e questo non ne ha inviato nessuno o ne ha inviato uno di cui il server non si fida. Un server KMIP conosce l'utente da quel certificato: `CertificateFile` e `KeyFile` ([TLS reciproco](2))."
 
 #: docs/go/troubleshooting.md
 msgid "The path is wrong, or the program may not read the file. A relative path is relative to the working directory of the process, not to the source file or the binary."
-msgstr ""
+msgstr "Il percorso è sbagliato, o il programma non può leggere il file. Un percorso relativo lo è rispetto alla directory di lavoro del processo, non al file sorgente o al file binario."
 
 #: docs/go/troubleshooting.md
 msgid "`KeyFile` and `CertificateFile` are not a pair."
-msgstr ""
+msgstr "`KeyFile` e `CertificateFile` non sono una coppia."
 
 #: docs/go/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase in `KeyPassphrase` ([connecting](1)). Nothing is asked on the terminal."
@@ -2787,11 +2787,11 @@ msgstr "`KeyPassphrase` non è quella della chiave, o il file della chiave non �
 
 #: docs/go/troubleshooting.md
 msgid "A key from `crypto/tls`, an HSM or a cloud KMS (a `crypto.Signer`)"
-msgstr ""
+msgstr "Una chiave di `crypto/tls`, di un HSM o del KMS di un cloud (un `crypto.Signer`)"
 
 #: docs/go/troubleshooting.md
 msgid "Not usable: the library needs the private key as PEM or PKCS #12 ([OpenSSL, not crypto/tls](1))."
-msgstr ""
+msgstr "Non si può usare: la libreria ha bisogno della chiave privata come PEM o PKCS #12 ([OpenSSL, non crypto/tls](1))."
 
 #: docs/go/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `StatusConfiguration`: nothing was sent."
@@ -2803,11 +2803,11 @@ msgstr "Indica la porta a parte (`Options.Port`), e un indirizzo IPv6 come `::1`
 
 #: docs/go/troubleshooting.md
 msgid "The first is a wrong port, a server that is not running, or a firewall that refuses. In both, nothing left the program (`NothingWasSent` is true). The second is a host name that does not resolve; names are resolved by the system's resolver in C, not by Go's (`GODEBUG=netdns` does not apply). A firewall that drops packets without refusing gives neither: `Connect` waits for the connection timeout (30 seconds unless told otherwise) and fails with the kind `TIMEOUT`; `ConnectTimeout: 2 * time.Second` makes that shorter. `HTTPS_PROXY` and `HTTP_PROXY` do not apply: the connection is made by the native library."
-msgstr ""
+msgstr "Il primo è una porta sbagliata, un server che non è in esecuzione, o un firewall che rifiuta. In entrambi, non è uscito nulla dal programma (`NothingWasSent` è true). Il secondo è un nome di host che non si risolve; i nomi li risolve il resolver del sistema in C, non quello di Go (`GODEBUG=netdns` non si applica). Un firewall che scarta i pacchetti senza rifiutare non dà nessuno dei due: `Connect` aspetta il timeout della connessione (30 secondi se non gli si dice altrimenti) e dà un errore di tipo `TIMEOUT`; `ConnectTimeout: 2 * time.Second` lo rende più breve. `HTTPS_PROXY` e `HTTP_PROXY` non si applicano: la connessione la fa la libreria nativa."
 
 #: docs/go/troubleshooting.md
 msgid "The client and the server do not speak the same thing on that port. KMIP travels straight over TLS or as HTTPS requests, which may be on another port, and in three encodings:"
-msgstr ""
+msgstr "Il client e il server non parlano la stessa cosa su quella porta. KMIP viaggia direttamente su TLS o come richieste HTTPS, che possono essere su un'altra porta, e in tre codifiche:"
 
 #: docs/go/troubleshooting.md
 msgid "Sends HTTPS (`HTTPS: true`)"
@@ -2819,111 +2819,111 @@ msgstr "Invia JSON o XML (`Encoding`)"
 
 #: docs/go/troubleshooting.md
 msgid "The hint of the first names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer. Find out from the server's documentation which port takes what, and say it ([connecting](1))."
-msgstr ""
+msgstr "Il suggerimento del primo indica sia il timeout sia HTTPS: quando scade il tempo della primissima richiesta a un server, guarda la porta e il trasporto prima di allungare il timeout. Scopri dalla documentazione del server quale porta accetta cosa, e indicalo ([connettersi](1))."
 
 #: docs/go/troubleshooting.md
 msgid "A request the agreed version does not define is refused before it is sent (kind `INVALID_REQUEST`, `NotInVersion` true): `KMIPKit: the request cannot be sent: Operation Deactivate does not exist in KMIP 2.1`, with its hint ([errors](1)). [Operations](2) marks the operations that are not in all three; `client.Version()` says which one the connection speaks. A program for servers of several versions asks first:"
-msgstr ""
+msgstr "Una richiesta che la versione concordata non definisce si rifiuta prima di inviarla (tipo `INVALID_REQUEST`, `NotInVersion` true): `KMIPKit: the request cannot be sent: Operation Deactivate does not exist in KMIP 2.1`, con il suo suggerimento ([errori](1)). [Operazioni](2) segna quelle che non sono in tutte e tre; `client.Version()` dice quale parla la connessione. Un programma per server di più versioni chiede prima:"
 
 #: docs/go/troubleshooting.md
 msgid "A `Version` is a number (`0x0201` for 2.1), so versions compare with `<`. A server that speaks none of the versions the client may use fails `Connect` with the kind `NO_COMMON_VERSION`: it is a KMIP 1.x server, which this library does not speak, or the client was limited with `Versions` to versions the server lacks. A server that does not answer *Discover Versions* is given the version, and is not asked: `Version: kmipkit.Version21` ([connecting](1))."
-msgstr ""
+msgstr "Una `Version` è un numero (`0x0201` per la 2.1), quindi le versioni si confrontano con `<`. Un server che non parla nessuna delle versioni che può usare il client fa dare a `Connect` un errore di tipo `NO_COMMON_VERSION`: è un server KMIP 1.x, che questa libreria non parla, o con `Versions` si è limitato il client a versioni che mancano al server. A un server che non risponde a *Discover Versions* si dà la versione, e non gli si chiede: `Version: kmipkit.Version21` ([connettersi](1))."
 
 #: docs/go/troubleshooting.md
 msgid "The kind is `SERVER`: the request arrived, was understood and was refused. In parentheses is KMIP's *Result Reason* (`failure.ResultReason`); after it, the server's own message, in the server's words. Two of them as they read are in [errors](1). What each reason usually means is in the [Rust troubleshooting](2), which is the same for every language."
-msgstr ""
+msgstr "Il tipo è `SERVER`: la richiesta è arrivata, si è capita e si è rifiutata. Tra parentesi c'è il *Result Reason* di KMIP (`failure.ResultReason`); dopo di esso, il messaggio del server stesso, con le parole del server. Due di essi come si leggono sono in [errori](1). Cosa significa di solito ogni motivo è nella [risoluzione dei problemi di Rust](2), che è uguale per ogni linguaggio."
 
 #: docs/go/troubleshooting.md
 msgid "The server does not read a form of JSON or XML"
-msgstr ""
+msgstr "Il server non legge una forma di JSON o XML"
 
 #: docs/go/troubleshooting.md
 msgid "KMIP lets a client write a mask by the names of its bits or as a number, an enumeration value by name or in hexadecimal, and so on; a server must read both, and some read only one. The library writes the form of KMIP's own examples, and when the server's refusal sounds like one of these, the hint says which setting writes the other form and which profiles the library has:"
-msgstr ""
+msgstr "KMIP permette a un client di scrivere una maschera con i nomi dei suoi bit o come un numero, un valore di enumerazione per nome o in esadecimale, e così via; un server deve leggerle entrambe, e alcuni ne leggono solo una. La libreria scrive la forma degli esempi di KMIP stesso, e quando il rifiuto del server fa pensare a uno di questi casi, il suggerimento dice quale impostazione scrive l'altra forma e quali profili ha la libreria:"
 
 #: docs/go/troubleshooting.md
 msgid "The server's profile (`Options.Profile`) sets everything a known product needs at once ([connecting](1)); for another server, the settings are the fields of `Options`, or of `CallOptions` for one request ([settings](2)). Which product a server is, and which profile the library has for it, built in or loaded, `client.DetectProfile()` asks it ([connecting](3)); a server the library has no profile for can be given one from a file ([loading a profile](4))."
-msgstr ""
+msgstr "Il profilo del server (`Options.Profile`) imposta insieme tutto ciò di cui ha bisogno un prodotto noto ([connettersi](1)); per un altro server, le impostazioni sono i campi di `Options`, o di `CallOptions` per una sola richiesta ([impostazioni](2)). Quale prodotto è un server, e quale profilo ha per esso la libreria, integrato o caricato, lo chiede `client.DetectProfile()` ([connettersi](3)); a un server per cui la libreria non ha un profilo se ne può dare uno da un file ([caricare un profilo](4))."
 
 #: docs/go/troubleshooting.md
 msgid "A request refused as malformed on a connection in JSON or XML without a profile, when nothing more precise is known, has a hint that says so:"
-msgstr ""
+msgstr "Una richiesta rifiutata come malformata su una connessione in JSON o XML senza un profilo, quando non si sa nulla di più preciso, ha un suggerimento che lo dice:"
 
 #: docs/go/troubleshooting.md
 msgid "A version the profile was not prepared for is refused when the profile is asked for, with the versions it knows: [connecting](1) shows the message."
-msgstr ""
+msgstr "Una versione per cui il profilo non si è preparato si rifiuta quando si chiede il profilo, con le versioni che conosce: [connettersi](1) mostra il messaggio."
 
 #: docs/go/troubleshooting.md
 msgid "The kind is `INVALID_RESPONSE`: the answer is not valid KMIP in the version and the encoding of the connection, and the library does not guess. The server may have done what was asked."
-msgstr ""
+msgstr "Il tipo è `INVALID_RESPONSE`: la risposta non è KMIP valido nella versione e nella codifica della connessione, e la libreria non tira a indovinare. Il server può aver fatto ciò che gli si è chiesto."
 
 #: docs/go/troubleshooting.md
 msgid "An attribute that is not as KMIP defines it makes the whole response fail by default. `UnreadableAttributes: kmipkit.UnreadableAttributesKeep` (in `Options`, or in `CallOptions` for one request) reads the rest, and keeps those attributes, as they arrived, in the response's `UnreadAttributes` ([settings](1))."
-msgstr ""
+msgstr "Un attributo che non è come lo definisce KMIP fa dare di default un errore all'intera risposta. `UnreadableAttributes: kmipkit.UnreadableAttributesKeep` (in `Options`, o in `CallOptions` per una sola richiesta) legge il resto, e conserva quegli attributi, come sono arrivati, negli `UnreadAttributes` della risposta ([impostazioni](1))."
 
 #: docs/go/troubleshooting.md
 msgid "A JSON or XML answer that is not KMIP in that encoding reads `the server's answer is not KMIP in JSON: ...` (or `in XML`), with where in the message and what was found. A server that writes names of its own is read with its profile (`Options.Profile`, [connecting](1)). The same request over TTLV, which has no names, may be read, and there `client.SendRaw` shows what the server answered; in JSON or XML a raw send cannot read this answer either."
-msgstr ""
+msgstr "Una risposta in JSON o XML che non è KMIP in quella codifica dice `the server's answer is not KMIP in JSON: ...` (o `in XML`), con in quale punto del messaggio e cosa si è trovato. Un server che scrive nomi propri si legge con il suo profilo (`Options.Profile`, [connettersi](1)). La stessa richiesta in TTLV, che non ha nomi, può darsi che si legga, e lì `client.SendRaw` mostra cosa ha risposto il server; in JSON o XML nemmeno un invio grezzo può leggere questa risposta."
 
 #: docs/go/troubleshooting.md
 msgid "`client.SendRaw` (and `SendRaw` and `GoRaw` of an `AsyncPool`) sends the request as always and gives the payload as the server wrote it, every attribute in it, whatever `UnreadableAttributes` says ([requests](1))."
-msgstr ""
+msgstr "`client.SendRaw` (e `SendRaw` e `GoRaw` di un `AsyncPool`) invia la richiesta come sempre e dà il payload come l'ha scritto il server, con ogni attributo, qualunque cosa dica `UnreadableAttributes` ([richieste](1))."
 
 #: docs/go/troubleshooting.md
 msgid "A trace shows the whole message, when it is KMIP in its encoding; JSON or XML that is not has only the failure in it ([diagnostics](1))."
-msgstr ""
+msgstr "Una traccia mostra l'intero messaggio, quando è KMIP nella sua codifica; del JSON o XML che non lo è contiene solo l'errore ([diagnostica](1))."
 
 #: docs/go/troubleshooting.md
 msgid "An answer that cannot be read at all (TTLV that is not valid, JSON or XML that is not KMIP) is shown by nothing unless asked: `KeepUnreadAnswer` (in `Options`, or in `CallOptions` or a `Batch` for one request) keeps its start in the error, and `failure.UnreadAnswer().Text()` shows it ([diagnostics](1)). It can hold secrets: turn it on while diagnosing only."
-msgstr ""
+msgstr "Una risposta che non si può leggere affatto (TTLV che non è valido, JSON o XML che non è KMIP) non la mostra nulla se non lo si chiede: `KeepUnreadAnswer` (in `Options`, o in `CallOptions` o in un `Batch` per una sola richiesta) ne conserva l'inizio nell'errore, e lo mostra `failure.UnreadAnswer().Text()` ([diagnostica](1)). Può contenere segreti: attivalo solo mentre fai una diagnosi."
 
 #: docs/go/troubleshooting.md
 msgid "A JSON answer with a tag KMIP does not have reads:"
-msgstr ""
+msgstr "Una risposta in JSON con un tag che KMIP non ha dice:"
 
 #: docs/go/troubleshooting.md
 msgid "If it is the server that does not follow KMIP, tell its vendor; if it is the library that reads it wrong, report it with the trace ([below](1))."
-msgstr ""
+msgstr "Se è il server a non seguire KMIP, dillo al suo produttore; se è la libreria a leggerlo male, segnalalo con la traccia ([qui sotto](1))."
 
 #: docs/go/troubleshooting.md
 msgid "The kind is `INVALID_RESPONSE`, and the message names both objects: KMIP says the response to an operation on one object (*Get*, *Activate*, *Destroy*, *Encrypt*...) names the object its request named, and this one names another. The server may have mixed up two requests, and may have done what was asked to either object: check that object before going on."
-msgstr ""
+msgstr "Il tipo è `INVALID_RESPONSE`, e il messaggio indica entrambi gli oggetti: KMIP dice che la risposta a un'operazione su un solo oggetto (*Get*, *Activate*, *Destroy*, *Encrypt*...) indica l'oggetto che indicava la sua richiesta, e questa ne indica un altro. Il server può aver confuso due richieste, e può aver fatto ciò che gli si è chiesto all'uno o all'altro oggetto: controlla quell'oggetto prima di continuare."
 
 #: docs/go/troubleshooting.md
 msgid "A server known to write identifiers in a form of its own (the same object under another spelling) is read with `IdentifierCheck: kmipkit.IdentifierCheckOff`, in `Options` for the connection, or in `CallOptions` or a `Batch` for one request ([settings](1))."
-msgstr ""
+msgstr "Un server di cui si sa che scrive gli identificatori in una forma propria (lo stesso oggetto scritto in un altro modo) si legge con `IdentifierCheck: kmipkit.IdentifierCheckOff`, in `Options` per la connessione, o in `CallOptions` o in un `Batch` per una sola richiesta ([impostazioni](1))."
 
 #: docs/go/troubleshooting.md
 msgid "This happens only when `PoolWait` was set: by default `Pool.Acquire` waits for as long as it takes. A client goes back to the pool when it is closed, so the usual cause is a client held across work that does not use it, or taken without `defer client.Close()`."
-msgstr ""
+msgstr "Succede solo quando si è impostato `PoolWait`: di default `Pool.Acquire` aspetta tutto il tempo che serve. Un client torna al pool quando si chiude, quindi la causa consueta è un client trattenuto durante un lavoro che non lo usa, o preso senza `defer client.Close()`."
 
 #: docs/go/troubleshooting.md
 msgid "A goroutine waits forever"
-msgstr ""
+msgstr "Una goroutine aspetta per sempre"
 
 #: docs/go/troubleshooting.md
 msgid "Cancelling the context does not stop a request of a `Client` or a `Pool`"
-msgstr ""
+msgstr "Annullare il contesto non ferma una richiesta di un `Client` o di un `Pool`"
 
 #: docs/go/troubleshooting.md
 msgid "The goroutine is in C ([what a context does](1))."
-msgstr ""
+msgstr "La goroutine è in C ([cosa fa un contesto](1))."
 
 #: docs/go/troubleshooting.md
 msgid "Bound the wait with `Options.ExchangeTimeout` (a whole exchange) and `Options.Timeout` (each read and write), or use the `AsyncPool`."
-msgstr ""
+msgstr "Limita l'attesa con `Options.ExchangeTimeout` (uno scambio intero) e `Options.Timeout` (ogni lettura e scrittura), o usa l'`AsyncPool`."
 
 #: docs/go/troubleshooting.md
 msgid "`Pool.Acquire` ignores the context's deadline"
-msgstr ""
+msgstr "`Pool.Acquire` ignora la scadenza del contesto"
 
 #: docs/go/troubleshooting.md
 msgid "It waits in C; only `PoolWait` bounds it."
-msgstr ""
+msgstr "Aspetta in C; lo limita solo `PoolWait`."
 
 #: docs/go/troubleshooting.md
 msgid "Set `PoolWait`, or put a semaphore in front of the pool ([what blocks in C](1))."
-msgstr ""
+msgstr "Imposta `PoolWait`, o metti un semaforo davanti al pool ([cosa blocca in C](1))."
 
 #: docs/go/troubleshooting.md
 msgid "`Close` of a client does not return"
@@ -2931,7 +2931,7 @@ msgstr "`Close` di un client non ritorna"
 
 #: docs/go/troubleshooting.md
 msgid "It waits for the call another goroutine is making with it."
-msgstr ""
+msgstr "Aspetta la chiamata che sta facendo con esso un'altra goroutine."
 
 #: docs/go/troubleshooting.md
 msgid "Bound that call with `Options.ExchangeTimeout` and `Options.Timeout`. A listener's `Close` does not wait for a server: it interrupts the `Accept` in a few milliseconds ([stopping](1))."
@@ -2939,15 +2939,15 @@ msgstr "Limita quella chiamata con `Options.ExchangeTimeout` e `Options.Timeout`
 
 #: docs/go/troubleshooting.md
 msgid "Thousands of OS threads, `runtime: program exceeds 10000-thread limit`"
-msgstr ""
+msgstr "Migliaia di thread del sistema operativo, `runtime: program exceeds 10000-thread limit`"
 
 #: docs/go/troubleshooting.md
 msgid "Each goroutine waiting in C holds a thread."
-msgstr ""
+msgstr "Ogni goroutine che aspetta in C occupa un thread."
 
 #: docs/go/troubleshooting.md
 msgid "A semaphore the size of the pool, or the `AsyncPool` ([what blocks in C](1))."
-msgstr ""
+msgstr "Un semaforo della dimensione del pool, o l'`AsyncPool` ([cosa blocca in C](1))."
 
 #: docs/go/troubleshooting.md
 msgid "`client.Serve(...)` returns with the kind `TIMEOUT`"
@@ -2959,27 +2959,27 @@ msgstr "`Timeout: -1` in quel client ([rispondere al server](1))."
 
 #: docs/go/troubleshooting.md
 msgid "A goroutine dump (`SIGQUIT`, or `runtime/pprof`'s `goroutine` profile with `debug=2`) shows a goroutine waiting in C as `[syscall]`, with a `_Cfunc_kmip_...` function of the package on its stack."
-msgstr ""
+msgstr "Un dump delle goroutine (`SIGQUIT`, o il profilo `goroutine` di `runtime/pprof` con `debug=2`) mostra una goroutine che aspetta in C come `[syscall]`, con una funzione `_Cfunc_kmip_...` del pacchetto nel suo stack."
 
 #: docs/go/troubleshooting.md
 msgid "The program crashes"
-msgstr ""
+msgstr "Il programma termina di colpo"
 
 #: docs/go/troubleshooting.md
 msgid "A fault in C ends the process: Go prints `fatal error: unexpected signal during runtime execution` and `[signal SIGSEGV: segmentation violation ...]`, then the goroutines' stacks. `recover` cannot catch it ([C code in a Go program](1)). None has been seen with the binding. With `GOTRACEBACK=crash` the runtime also prints its own frames and, where the system allows it (`ulimit -c unlimited`), leaves a core dump for `gdb`."
-msgstr ""
+msgstr "Un errore di memoria in C termina il processo: Go stampa `fatal error: unexpected signal during runtime execution` e `[signal SIGSEGV: segmentation violation ...]`, poi gli stack delle goroutine. `recover` non può intercettarlo ([codice C in un programma Go](1)). Con il binding non se n'è visto nessuno. Con `GOTRACEBACK=crash` il runtime stampa anche i propri frame e, dove il sistema lo permette (`ulimit -c unlimited`), lascia un core dump per `gdb`."
 
 #: docs/go/troubleshooting.md
 msgid "A panic of the Rust library is not a crash: it becomes an error of the kind `INTERNAL`."
-msgstr ""
+msgstr "Un panic della libreria Rust non termina il programma: diventa un errore di tipo `INTERNAL`."
 
 #: docs/go/troubleshooting.md
 msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.5.1`, or a pseudo-version for a commit not released)."
-msgstr ""
+msgstr "La versione e l'ABI della libreria nativa, `kmipkit.LibraryVersion()` e `kmipkit.ABIVersion()`; da dove viene la libreria (l'archivio di una release di C, con la sua piattaforma, o il commit da cui si è compilata: `git rev-parse HEAD` nel clone); e la versione del modulo come la ha `go.mod` (`v1.5.1`, o una pseudo-versione per un commit non pubblicato)."
 
 #: docs/go/troubleshooting.md
 msgid "`go version`, `go env CGO_ENABLED CC`, the system and processor, the OpenSSL the library runs with (`kmipkit.OpenSSLVersion()`), and from 1.3.0 on the file that was loaded (`kmipkit.LibraryPath()`)."
-msgstr ""
+msgstr "`go version`, `go env CGO_ENABLED CC`, il sistema e il processore, l'OpenSSL con cui si esegue la libreria (`kmipkit.OpenSSLVersion()`), e dalla 1.3.0 il file che si è caricato (`kmipkit.LibraryPath()`)."
 
 #: docs/go/troubleshooting.md
 msgid "The server, its version, and the KMIP version of the connection (`client.Version()`)."
@@ -2987,15 +2987,15 @@ msgstr "Il server, la sua versione, e la versione di KMIP della connessione (`cl
 
 #: docs/go/troubleshooting.md
 msgid "The error with its kind, message, hint and detail (`failure.Kind`, `err.Error()`, `failure.Hint`, `failure.Detail()`)."
-msgstr ""
+msgstr "L'errore con il suo tipo, messaggio, suggerimento e dettaglio (`failure.Kind`, `err.Error()`, `failure.Hint`, `failure.Detail()`)."
 
 #: docs/go/troubleshooting.md
 msgid "The library's logs, with `KMIPKIT_LOG=debug` ([diagnostics](1)). Like a trace, they never show key material, but they do show hosts, names and identifiers: read them before posting them."
-msgstr ""
+msgstr "I log della libreria, con `KMIPKIT_LOG=debug` ([diagnostica](1)). Come una traccia, non mostrano mai materiale di chiavi, ma mostrano host, nomi e identificatori: leggili prima di pubblicarli."
 
 #: docs/go/troubleshooting.md
 msgid "For a crash, what Go printed, all of it."
-msgstr ""
+msgstr "Se il programma è terminato di colpo, ciò che ha stampato Go, per intero."
 
 #: docs/go/troubleshooting.md
 msgid "For `INTERNAL` (`the library panicked: this is a defect, report it`), the request that caused it, as `client.PreviewRequest(request, nil)` prints it."
@@ -3003,15 +3003,15 @@ msgstr "Per `INTERNAL` (`the library panicked: this is a defect, report it`), la
 
 #: docs/go/settings.md
 msgid "Part of the [Go guide](1). Every field of `Options`, `Retry`, `Vendor`, `Profile`, `Settings`, `CallOptions`, `Batch`, `ListenerOptions` and `Naming`, with its default. The settings and their defaults are the same in every language: [configuration.md](2) says what each decides and when to change it, with the Rust names; this page is how Go spells them. A test of the binding fails if a field is missing from this page."
-msgstr ""
+msgstr "Parte della [guida di Go](1). Ogni campo di `Options`, `Retry`, `Vendor`, `Profile`, `Settings`, `CallOptions`, `Batch`, `ListenerOptions` e `Naming`, con il suo valore predefinito. Le impostazioni e i loro valori predefiniti sono uguali in ogni linguaggio: [configuration.md](2) dice cosa decide ognuna e quando cambiarla, con i nomi di Rust; questa pagina è come le scrive Go. Un test del binding dà un errore se in questa pagina manca un campo."
 
 #: docs/go/settings.md
 msgid "**The zero value of every field is the library's default**: `Options` is a plain struct, and what is left out is not said. An empty text is one left out: to give one, as an empty password, write `kmipkit.EmptyText`. The options are read when a `Client`, `Pool` or `AsyncPool` is made from them, and copied into C for that call only: changing the struct afterwards changes nothing in what was made, and one `Options` can make several."
-msgstr ""
+msgstr "**Il valore zero di ogni campo è il valore predefinito della libreria**: `Options` è una semplice struct, e ciò che si omette non si dice. Un testo vuoto è uno omesso: per darne uno, come una password vuota, scrivi `kmipkit.EmptyText`. Le opzioni si leggono quando se ne crea un `Client`, un `Pool` o un `AsyncPool`, e si copiano in C solo per quella chiamata: cambiare dopo la struct non cambia nulla in ciò che si è creato, e delle stesse `Options` se ne può creare più d'uno."
 
 #: docs/go/settings.md
 msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (`StatusConfiguration`). Without it: `KMIPKit: host is required`."
-msgstr ""
+msgstr "Il server: un nome, un indirizzo IPv4, o un indirizzo IPv6 senza parentesi quadre (`::1`, `fe80::1%eth0`). Mai con una porta, che è un'impostazione a sé: `kms.example.com:5696`, `[::1]`, o un host con `/`, `?`, `#`, `@`, `\\`, `%` (tranne che per la zona di un indirizzo IPv6), uno spazio o un carattere di controllo, si rifiuta prima di connettersi (`StatusConfiguration`). Senza: `KMIPKit: host is required`."
 
 #: docs/go/settings.md
 msgid "`nil`: none"
@@ -3019,23 +3019,23 @@ msgstr "`nil`: nessuno"
 
 #: docs/go/settings.md
 msgid "The certificate the client presents (with its chain), a PEM file."
-msgstr ""
+msgstr "Il certificato che presenta il client (con la sua catena), un file PEM."
 
 #: docs/go/settings.md
 msgid "The certificate, in memory."
-msgstr ""
+msgstr "Il certificato, in memoria."
 
 #: docs/go/settings.md
 msgid "The key, in memory: a `Secret`."
-msgstr ""
+msgstr "La chiave, in memoria: un `Secret`."
 
 #: docs/go/settings.md
 msgid "Certificate and key as a PKCS #12 archive: a `Secret`."
-msgstr ""
+msgstr "Il certificato e la chiave come archivio PKCS #12: un `Secret`."
 
 #: docs/go/settings.md
 msgid "The archive's password: a `SecretText`."
-msgstr ""
+msgstr "La password dell'archivio: un `SecretText`."
 
 #: docs/go/settings.md
 msgid "none: an encrypted key is `StatusConfiguration` when connecting"
@@ -3043,35 +3043,35 @@ msgstr "nessuna: una chiave cifrata è `StatusConfiguration` quando ci si connet
 
 #: docs/go/settings.md
 msgid "The passphrase of the PEM private key, if it is encrypted: a `SecretText`. Nothing asks for it on the terminal."
-msgstr ""
+msgstr "La passphrase della chiave privata PEM, se è cifrata: un `SecretText`. Nulla la chiede nel terminale."
 
 #: docs/go/settings.md
 msgid "Its password: a `SecretText`."
-msgstr ""
+msgstr "La sua password: un `SecretText`."
 
 #: docs/go/settings.md
 msgid "Timeouts and retries"
-msgstr ""
+msgstr "Timeout e nuovi tentativi"
 
 #: docs/go/settings.md
 msgid "How long to wait for each read and write on the connection, and for the TLS handshake as a whole ([which timeout applies where](1))."
-msgstr ""
+msgstr "Quanto aspettare ogni lettura e scrittura sulla connessione, e l'handshake TLS nel suo insieme ([quale timeout si applica dove](1))."
 
 #: docs/go/settings.md
 msgid "How long to wait for the TCP connection to open, to each address of the host."
-msgstr ""
+msgstr "Quanto aspettare che si apra la connessione TCP, a ogni indirizzo dell'host."
 
 #: docs/go/settings.md
 msgid "The longest a whole exchange may take: writing a request and reading its whole response. Negative: no bound beyond `Timeout`. When it passes, the call fails with `StatusTimeout`, and is sent again as `Retry` says."
-msgstr ""
+msgstr "Quanto può durare al massimo uno scambio intero: scrivere una richiesta e leggere tutta la sua risposta. Negativo: nessun limite oltre a `Timeout`. Quando si supera, la chiamata dà l'errore `StatusTimeout`, e si invia di nuovo come dice `Retry`."
 
 #: docs/go/settings.md
 msgid "How long `Pool.Acquire` (and the methods of a `Pool`) waits when every connection is in use, before failing with `StatusPoolTimeout`. `kmipkit.NoWait`: it does not wait."
-msgstr ""
+msgstr "Quanto aspetta `Pool.Acquire` (e i metodi di un `Pool`) quando ogni connessione è in uso, prima di dare l'errore `StatusPoolTimeout`. `kmipkit.NoWait`: non aspetta."
 
 #: docs/go/settings.md
 msgid "When a request is sent again after the connection failed: a `*Retry`, below."
-msgstr ""
+msgstr "Quando si invia di nuovo una richiesta dopo un errore della connessione: un `*Retry`, qui sotto."
 
 #: docs/go/settings.md
 msgid "`nil`: one attempt"
@@ -3079,11 +3079,11 @@ msgstr "`nil`: un tentativo"
 
 #: docs/go/settings.md
 msgid "How many more times `Connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: a `*Retry`, whose `Also` means nothing here. For a server that is starting or restarting ([connecting to a server that is not ready](1))."
-msgstr ""
+msgstr "Quante altre volte `Connect` (e un pool, quando apre una connessione) prova ad aprire la prima connessione, e le attese: un `*Retry`, il cui `Also` qui non significa nulla. Per un server che si sta avviando o riavviando ([connettersi a un server che non è pronto](1))."
 
 #: docs/go/settings.md
 msgid "A `time.Duration` of these four means:"
-msgstr ""
+msgstr "Un `time.Duration` di questi quattro significa:"
 
 #: docs/go/settings.md
 msgid "Negative (`-1`)"
@@ -3091,111 +3091,111 @@ msgstr "Negativa (`-1`)"
 
 #: docs/go/settings.md
 msgid "Waits forever (for `ExchangeTimeout`, no bound beyond `Timeout`)."
-msgstr ""
+msgstr "Aspetta per sempre (per `ExchangeTimeout`, nessun limite oltre a `Timeout`)."
 
 #: docs/go/settings.md
 msgid "Under a millisecond"
-msgstr ""
+msgstr "Meno di un millisecondo"
 
 #: docs/go/settings.md
 msgid "Which timeout applies where"
-msgstr ""
+msgstr "Quale timeout si applica dove"
 
 #: docs/go/settings.md
 msgid "Each wait bounds one step, and none of them replaces another: whichever step is under way is bounded by its own. Only `ExchangeTimeout` bounds an exchange as a whole (120 seconds by default; negative, no bound beyond `Timeout` for each read and write)."
-msgstr ""
+msgstr "Ogni attesa limita un solo passo, e nessuna ne sostituisce un'altra: qualunque passo sia in corso lo limita la propria. Solo `ExchangeTimeout` limita uno scambio nel suo insieme (120 secondi di default; negativo, nessun limite oltre a `Timeout` per ogni lettura e scrittura)."
 
 #: docs/go/settings.md
 msgid "Bounded by"
-msgstr ""
+msgstr "Lo limita"
 
 #: docs/go/settings.md
 msgid "Waiting for a free connection of a `Pool`"
-msgstr ""
+msgstr "Aspettare una connessione libera di un `Pool`"
 
 #: docs/go/settings.md
 msgid "Before anything is opened or sent. `StatusPoolTimeout`."
-msgstr ""
+msgstr "Prima di aprire o inviare qualsiasi cosa. `StatusPoolTimeout`."
 
 #: docs/go/settings.md
 msgid "Opening the TCP connection"
-msgstr ""
+msgstr "Aprire la connessione TCP"
 
 #: docs/go/settings.md
 msgid "`ConnectTimeout`, or `Timeout` when it is 0"
-msgstr ""
+msgstr "`ConnectTimeout`, o `Timeout` quando è 0"
 
 #: docs/go/settings.md
 msgid "For each address the host has, one after the other: a host with two addresses that do not answer can take twice as long. Resolving the name is the system's and has no limit here."
-msgstr ""
+msgstr "Per ogni indirizzo che ha l'host, uno dopo l'altro: un host con due indirizzi che non rispondono può impiegare il doppio. La risoluzione del nome è del sistema e qui non ha un limite."
 
 #: docs/go/settings.md
 msgid "The TLS handshake"
-msgstr ""
+msgstr "L'handshake TLS"
 
 #: docs/go/settings.md
 msgid "For the handshake as a whole, not for each read and write of it."
-msgstr ""
+msgstr "Per l'handshake nel suo insieme, non per ogni sua lettura e scrittura."
 
 #: docs/go/settings.md
 msgid "Sending the request, reading the answer"
-msgstr ""
+msgstr "Inviare la richiesta, leggere la risposta"
 
 #: docs/go/settings.md
 msgid "`Timeout`, and `ExchangeTimeout`"
-msgstr ""
+msgstr "`Timeout`, ed `ExchangeTimeout`"
 
 #: docs/go/settings.md
 msgid "`Timeout` for each read and each write, not for the request as a whole: a server that sends a long answer slowly, a little within each `Timeout`, can take longer. `ExchangeTimeout` bounds the whole: the request written and the whole answer read. `StatusTimeout`; the connection is closed and opened again for the next request."
-msgstr ""
+msgstr "`Timeout` per ogni lettura e ogni scrittura, non per la richiesta nel suo insieme: un server che invia lentamente una risposta lunga, un poco entro ogni `Timeout`, può impiegare di più. `ExchangeTimeout` limita l'insieme: la richiesta scritta e l'intera risposta letta. `StatusTimeout`; la connessione si chiude e si apre di nuovo per la richiesta successiva."
 
 #: docs/go/settings.md
 msgid "Waiting before sending again"
-msgstr ""
+msgstr "Aspettare prima di inviare di nuovo"
 
 #: docs/go/settings.md
 msgid "Between attempts; each attempt has the waits above again."
-msgstr ""
+msgstr "Tra un tentativo e l'altro; ogni tentativo ha di nuovo le attese qui sopra."
 
 #: docs/go/settings.md
 msgid "So `ConnectTimeout` wins over `Timeout` only for opening the connection, and only when it is set; everything after that is `Timeout`, and the exchange as a whole `ExchangeTimeout` (and one call, `CallOptions.ExchangeTimeout`). A context bounds a call only before it is sent, and on an `AsyncPool` while it waits ([what a context does](1)). The same waits, in Rust and C: [connections.md](2)."
-msgstr ""
+msgstr "Quindi `ConnectTimeout` prevale su `Timeout` solo per aprire la connessione, e solo quando è impostato; tutto il resto dopo è `Timeout`, e lo scambio nel suo insieme `ExchangeTimeout` (e una sola chiamata, `CallOptions.ExchangeTimeout`). Un contesto limita una chiamata solo prima che si invii, e in un `AsyncPool` mentre aspetta ([cosa fa un contesto](1)). Le stesse attese, in Rust e in C: [connections.md](2)."
 
 #: docs/go/settings.md
 msgid "`Retry`, when given, is the whole rule:"
-msgstr ""
+msgstr "`Retry`, quando si dà, è l'intera regola:"
 
 #: docs/go/settings.md
 msgid "How many more times, at most. Left at 0 with another field given, it is refused with `StatusInvalidArgument`."
-msgstr ""
+msgstr "Quante altre volte, al massimo. Lasciato a 0 dando un altro campo, si rifiuta con `StatusInvalidArgument`."
 
 #: docs/go/settings.md
 msgid "0: none"
-msgstr ""
+msgstr "0: nessuna"
 
 #: docs/go/settings.md
 msgid "0, which means 2"
-msgstr ""
+msgstr "0, che significa 2"
 
 #: docs/go/settings.md
 msgid "By how much the wait is multiplied each time. 1 waits the same every time."
-msgstr ""
+msgstr "Per quanto si moltiplica l'attesa ogni volta. 1 aspetta sempre lo stesso."
 
 #: docs/go/settings.md
 msgid "0, which means 30 seconds"
-msgstr ""
+msgstr "0, che significa 30 secondi"
 
 #: docs/go/settings.md
 msgid "Operations (`kmipkit.OperationEncrypt`...) sent again besides those that only read."
-msgstr ""
+msgstr "Le operazioni (`kmipkit.OperationEncrypt`...) che si inviano di nuovo oltre a quelle che leggono soltanto."
 
 #: docs/go/settings.md
 msgid "A negative `Delay` or `MaxDelay` is refused with `StatusInvalidArgument`; under a millisecond counts as one. What is sent again by default, and why nothing else is, is in [connections.md](1)."
-msgstr ""
+msgstr "Un `Delay` o un `MaxDelay` negativo si rifiuta con `StatusInvalidArgument`; meno di un millisecondo conta come uno. Cosa si invia di nuovo di default, e perché nient'altro, è in [connections.md](1)."
 
 #: docs/go/settings.md
 msgid "A `ConnectionMode`: whether the connection stays open between requests, or one is opened and closed for each (`ConnectionPerRequest`)."
-msgstr ""
+msgstr "Un `ConnectionMode`: se la connessione resta aperta tra una richiesta e l'altra, o se ne apre e chiude una per ognuna (`ConnectionPerRequest`)."
 
 #: docs/go/settings.md
 msgid "The path of those requests. It turns `HTTPS` on by itself."
@@ -3207,15 +3207,15 @@ msgstr "`EncodingTTLV`, `EncodingJSON` o `EncodingXML`."
 
 #: docs/go/settings.md
 msgid "The size of a pool is the second argument of `NewPool(options, size)` and `NewAsyncPool(options, size)`."
-msgstr ""
+msgstr "La dimensione di un pool è il secondo argomento di `NewPool(options, size)` e `NewAsyncPool(options, size)`."
 
 #: docs/go/settings.md
 msgid "The KMIP versions the client may agree on with the server, which is asked, also if there is one: the first of the server's list, its order of preference, that is one of them."
-msgstr ""
+msgstr "Le versioni di KMIP su cui il client può accordarsi con il server, a cui si chiede, anche se ce n'è una sola: la prima dell'elenco del server, il suo ordine di preferenza, che è una di esse."
 
 #: docs/go/settings.md
 msgid "0: one is agreed on"
-msgstr ""
+msgstr "0: se ne concorda una"
 
 #: docs/go/settings.md
 msgid "The KMIP version to speak, without asking the server; `Versions` does nothing then. From 1.5.0 on."
@@ -3223,15 +3223,15 @@ msgstr "La versione di KMIP da parlare, senza chiedere al server; `Versions` all
 
 #: docs/go/settings.md
 msgid "The largest response read, in bytes. Negative is refused."
-msgstr ""
+msgstr "La risposta più grande che si legge, in byte. Uno negativo si rifiuta."
 
 #: docs/go/settings.md
 msgid "The most deeply nested response read. Negative is refused. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "La risposta più annidata che si legge. Uno negativo si rifiuta. Al massimo 128: di più si prende come 128, così che nessun messaggio possa far traboccare lo stack del thread che lo legge."
 
 #: docs/go/settings.md
 msgid "The oldest TLS accepted, a `TLSVersion`: `TLS12` or `TLS13`."
-msgstr ""
+msgstr "Il TLS più vecchio che si accetta, una `TLSVersion`: `TLS12` o `TLS13`."
 
 #: docs/go/settings.md
 msgid "The newest TLS offered: `TLS12` to see whether a server accepts TLS 1.2."
@@ -3247,15 +3247,15 @@ msgstr "Le stesse liste, in memoria. Se c'è anche `CRLFile`, valgono le liste d
 
 #: docs/go/settings.md
 msgid "Where KMIP servers differ, the default is what KMIP says ([interop.md](1)). What a known server needs is its **profile**; what the options say comes before the profile, and what a call or a batch says comes before the options ([profiles.md](2), which has the same names in every language: [in each language](3)). For every field of this table, 0 leaves it unset: the next level decides."
-msgstr ""
+msgstr "Dove i server KMIP sono diversi, il valore predefinito è ciò che dice KMIP ([interop.md](1)). Ciò di cui ha bisogno un server noto è il suo **profilo**; ciò che dicono le opzioni viene prima del profilo, e ciò che dice una chiamata o un batch viene prima delle opzioni ([profiles.md](2), che ha gli stessi nomi in ogni linguaggio: [in ogni linguaggio](3)). Per ogni campo di questa tabella, 0 lo lascia non impostato: decide il livello successivo."
 
 #: docs/go/settings.md
 msgid "`nil`: none, the standard"
-msgstr ""
+msgstr "`nil`: nessuno, lo standard"
 
 #: docs/go/settings.md
 msgid "The server's profile, a `*Profile` that `kmipkit.FindProfile(product, version)` makes (or `kmipkit.LoadProfile(path, version)`, for one loaded from a file): the settings below that the product at that version needs, where the options say nothing. Its product is also told, as `Vendors` would ([connecting](1))."
-msgstr ""
+msgstr "Il profilo del server, un `*Profile` che crea `kmipkit.FindProfile(product, version)` (o `kmipkit.LoadProfile(path, version)`, per uno caricato da un file): le impostazioni qui sotto di cui ha bisogno il prodotto a quella versione, dove le opzioni non dicono nulla. Si comunica anche il suo prodotto, come farebbe `Vendors` ([connettersi](1))."
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or in hexadecimal (`EnumerationNamesHexadecimal`). Both are always read."
@@ -3287,19 +3287,19 @@ msgstr "In XML, se il messaggio è in `urn:oasis:tc:kmip:xmlns` (`XMLNamespaceWr
 
 #: docs/go/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReadingStrict` reads only the forms of the KMIP Profiles."
-msgstr ""
+msgstr "Se una risposta in JSON o XML può anche usare un nome che si distingue da quello di KMIP solo per i trattini bassi o per maiuscole e minuscole, o un numero esadecimale corto; `TextReadingStrict` legge solo le forme dei KMIP Profiles."
 
 #: docs/go/settings.md
 msgid "What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`UnreadableAttributesKeep`) is read without it, and the attribute is in the response's `UnreadAttributes`."
-msgstr ""
+msgstr "Cosa succede a una risposta con un attributo che non è come lo definisce KMIP: la risposta dà un errore, o (`UnreadableAttributesKeep`) si legge senza di esso, e l'attributo è negli `UnreadAttributes` della risposta."
 
 #: docs/go/settings.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or ends the agreement (`NegotiationOnlyRefusals`). The connection's only: a call cannot change it."
-msgstr ""
+msgstr "Se una risposta a *Discover Versions* che non si può leggere è un rifiuto di quella versione (si prova la successiva) o termina la negoziazione (`NegotiationOnlyRefusals`). Solo della connessione: una chiamata non può cambiarlo."
 
 #: docs/go/settings.md
 msgid "Which products the server is: a `Vendor` each ([vendor extensions](1))."
-msgstr ""
+msgstr "Quali prodotti è il server: un `Vendor` per ognuno ([estensioni dei produttori](1))."
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a vendor's items are written in hexadecimal or by the product's names (`ExtensionNamesByName`)."
@@ -3307,31 +3307,31 @@ msgstr "In JSON e XML, se gli item di un produttore si scrivono in esadecimale o
 
 #: docs/go/settings.md
 msgid "Whether a response must be about the object its request named; `IdentifierCheckOff` does not compare ([below](1))."
-msgstr ""
+msgstr "Se una risposta deve riguardare l'oggetto che indicava la sua richiesta; `IdentifierCheckOff` non confronta ([qui sotto](1))."
 
 #: docs/go/settings.md
 msgid "Each of `TagNames`, `EnumerationNames`, `MaskNames`, `ExtensionNames`, `JSONNumbers`, `JSONDateTimes`, `StructureTypes`, `XMLNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck` and `Negotiation` is a type of its own with the two constants named above; a number that is not one of them is refused with `StatusInvalidArgument` when the client is made (or the call sent)."
-msgstr ""
+msgstr "Ognuno di `TagNames`, `EnumerationNames`, `MaskNames`, `ExtensionNames`, `JSONNumbers`, `JSONDateTimes`, `StructureTypes`, `XMLNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck` e `Negotiation` è un tipo a sé con le due costanti indicate qui sopra; un numero che non è uno di essi si rifiuta con `StatusInvalidArgument` quando si crea il client (o si invia la chiamata)."
 
 #: docs/go/settings.md
 msgid "A `Profile`:"
-msgstr ""
+msgstr "Un `Profile`:"
 
 #: docs/go/settings.md
 msgid "The product: `\"Cosmian KMS\"`, in any case."
-msgstr ""
+msgstr "Il prodotto: `\"Cosmian KMS\"`, in maiuscole o minuscole."
 
 #: docs/go/settings.md
 msgid "Its version: `\"5.30.0\"`. A version the profile was not prepared for is an error."
-msgstr ""
+msgstr "La sua versione: `\"5.30.0\"`. Una versione per cui il profilo non si è preparato è un errore."
 
 #: docs/go/settings.md
 msgid "`kmipkit.FindProfile(product, version)` makes one, with the product as the library names it (`\"Cosmian KMS\"`, found by that name in any case or by `\"cosmian_kms\"`), or fails with `StatusInvalidArgument` and a message that names the versions the profile knows; a `Profile` written by hand fails the same way when the client is made. `profile.String()` is its `Product` and `Version`: `\"Cosmian KMS 5.30.0\"` for a profile from `FindProfile`."
-msgstr ""
+msgstr "`kmipkit.FindProfile(product, version)` ne crea uno, con il prodotto come lo chiama la libreria (`\"Cosmian KMS\"`, che si trova con quel nome in maiuscole o minuscole o con `\"cosmian_kms\"`), o dà l'errore `StatusInvalidArgument` con un messaggio che indica le versioni che conosce il profilo; un `Profile` scritto a mano dà lo stesso errore quando si crea il client. `profile.String()` è il suo `Product` e la sua `Version`: `\"Cosmian KMS 5.30.0\"` per un profilo di `FindProfile`."
 
 #: docs/go/settings.md
 msgid "`kmipkit.Profiles()` lists every profile the library has, those built in and then those [loaded](1) (it reads the list again on each call), and each says what it sets and why:"
-msgstr ""
+msgstr "`kmipkit.Profiles()` elenca ogni profilo che ha la libreria, quelli integrati e poi quelli [caricati](1) (rilegge l'elenco a ogni chiamata), e ognuno dice cosa imposta e perché:"
 
 #: docs/go/settings.md
 msgid "`Profile` method"
@@ -3339,187 +3339,187 @@ msgstr "Metodo di `Profile`"
 
 #: docs/go/settings.md
 msgid "The product in lower case with `_` between its words, which `FindProfile` also accepts, and the name of its function in Rust if it is built in: `\"cosmian_kms\"`."
-msgstr ""
+msgstr "Il prodotto in minuscole con `_` tra le parole, che accetta anche `FindProfile`, e il nome della sua funzione in Rust se è integrato: `\"cosmian_kms\"`."
 
 #: docs/go/settings.md
 msgid "`true` if it is built into the library, `false` if it was loaded at run time."
-msgstr ""
+msgstr "`true` se è integrato nella libreria, `false` se si è caricato a runtime."
 
 #: docs/go/settings.md
 msgid "Where what it sets was measured: the `source` of its file, as its author wrote it."
-msgstr ""
+msgstr "Dove si è misurato ciò che imposta: la `source` del suo file, come l'ha scritta il suo autore."
 
 #: docs/go/settings.md
 msgid "How its server says, in its answer to *Query*, that it is the product: a `*ProfileIdentity` with `VendorIdentification` (`\"cosmian\"`), `ServerName` (`\"Cosmian KMS\"`), `ProductName` (`\"\"` when the profile does not compare them) and `VersionFrom` (`VersionFromServerVersion`: the *Server Version*). `nil` if the profile does not say: it cannot be detected ([connecting](1))."
-msgstr ""
+msgstr "Come il suo server dice, nella sua risposta a *Query*, di essere il prodotto: una `*ProfileIdentity` con `VendorIdentification` (`\"cosmian\"`), `ServerName` (`\"Cosmian KMS\"`), `ProductName` (`\"\"` quando il profilo non li confronta) e `VersionFrom` (`VersionFromServerVersion`: la *Server Version*). `nil` se il profilo non lo dice: non si può rilevare ([connettersi](1))."
 
 #: docs/go/settings.md
 msgid "The `*Vendor` the connection is told, at the profile's version; `nil` if the library has no extensions of the product."
-msgstr ""
+msgstr "Il `*Vendor` che si comunica alla connessione, alla versione del profilo; `nil` se la libreria non ha estensioni del prodotto."
 
 #: docs/go/settings.md
 msgid "A `ProfileEntry` per setting: `Setting` (`\"mask_names\"`), `Value` (the constant of the setting's own type, `MaskNamesNumber`), `Since` and `Until` (the versions that need it; `Until` is `\"\"` for every later one the profile knows), and `Note`, a `ProfileNote` with why: `Date`, `Change`, `Reason`, `Standard`, `Tested`."
-msgstr ""
+msgstr "Una `ProfileEntry` per impostazione: `Setting` (`\"mask_names\"`), `Value` (la costante del tipo proprio dell'impostazione, `MaskNamesNumber`), `Since` e `Until` (le versioni che ne hanno bisogno; `Until` è `\"\"` per tutte le successive che conosce il profilo), e `Note`, una `ProfileNote` con il perché: `Date`, `Change`, `Reason`, `Standard`, `Tested`."
 
 #: docs/go/settings.md
 msgid "What it sets, as `Settings`, 0 where it says nothing."
-msgstr ""
+msgstr "Ciò che imposta, come `Settings`, 0 dove non dice nulla."
 
 #: docs/go/settings.md
 msgid "What it says of the agreement on the version, 0 if nothing."
-msgstr ""
+msgstr "Ciò che dice della negoziazione della versione, 0 se nulla."
 
 #: docs/go/settings.md
 msgid "For a `Profile` the library does not have (one written by hand), each is the zero value (`nil` for `Identifies()`): `FindProfile` says why."
-msgstr ""
+msgstr "Per un `Profile` che la libreria non ha (uno scritto a mano), ognuno è il valore zero (`nil` per `Identifies()`): `FindProfile` dice perché."
 
 #: docs/go/settings.md
 msgid "`Settings` holds the twelve settings that a connection, a call and a batch share, with the same names and types as the fields of `Options` (all but `Negotiation`, which belongs to the connection): for a program that reads them from its configuration. 0 leaves a field unset."
-msgstr ""
+msgstr "`Settings` contiene le dodici impostazioni che condividono una connessione, una chiamata e un batch, con gli stessi nomi e tipi dei campi di `Options` (tutte tranne `Negotiation`, che è della connessione): per un programma che le legge dalla sua configurazione. 0 lascia un campo non impostato."
 
 #: docs/go/settings.md
 msgid "0: nothing said"
-msgstr ""
+msgstr "0: non si dice nulla"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`."
-msgstr ""
+msgstr "Come il campo di `Options`."
 
 #: docs/go/settings.md
 msgid "As the field of `Options` ([below](1)); negative keeps nothing. No profile sets it: `profile.Settings()` has 0."
-msgstr ""
+msgstr "Come il campo di `Options` ([qui sotto](1)); uno negativo non conserva nulla. Nessun profilo lo imposta: `profile.Settings()` ha 0."
 
 #: docs/go/settings.md
 msgid "As the field of `Options` ([below](1)). No profile sets it: `profile.Settings()` has 0."
-msgstr ""
+msgstr "Come il campo di `Options` ([qui sotto](1)). Nessun profilo lo imposta: `profile.Settings()` ha 0."
 
 #: docs/go/settings.md
 msgid "`options.SetSettings(s)`, `callOptions.SetSettings(s)` and `batch.SetSettings(s)` set the fields `s` says over what they said; what `s` does not say stays. `s.Or(fallback)` is `s`, and `fallback` for what `s` does not say: `call.Or(connection)` is what a call uses."
-msgstr ""
+msgstr "`options.SetSettings(s)`, `callOptions.SetSettings(s)` e `batch.SetSettings(s)` impostano i campi che dice `s` sopra ciò che dicevano; ciò che `s` non dice resta. `s.Or(fallback)` è `s`, e `fallback` per ciò che `s` non dice: `call.Or(connection)` è ciò che usa una chiamata."
 
 #: docs/go/settings.md
 msgid "A `Vendor`:"
-msgstr ""
+msgstr "Un `Vendor`:"
 
 #: docs/go/settings.md
 msgid "The product: `\"Cosmian KMS\"`, or its first word. `kmipkit.VendorProducts()` lists those the library knows."
-msgstr ""
+msgstr "Il prodotto: `\"Cosmian KMS\"`, o la sua prima parola. `kmipkit.VendorProducts()` elenca quelli che conosce la libreria."
 
 #: docs/go/settings.md
 msgid "The product's major version, when `Versioned`."
-msgstr ""
+msgstr "La versione major del prodotto, quando è `Versioned`."
 
 #: docs/go/settings.md
 msgid "Its minor version."
-msgstr ""
+msgstr "La sua versione minor."
 
 #: docs/go/settings.md
 msgid "Its patch version."
-msgstr ""
+msgstr "La sua versione patch."
 
 #: docs/go/settings.md
 msgid "`nil`: nothing"
-msgstr ""
+msgstr "`nil`: nulla"
 
 #: docs/go/settings.md
 msgid "A `func(kmipkit.Event)` told about every exchange, reconnection and retry ([diagnostics](1))."
-msgstr ""
+msgstr "Una `func(kmipkit.Event)` a cui si comunica ogni scambio, riconnessione e nuovo tentativo ([diagnostica](1))."
 
 #: docs/go/settings.md
 msgid "A `kmipkit.RequestHook` asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](1))."
-msgstr ""
+msgstr "Un `kmipkit.RequestHook` a cui si chiede di ogni richiesta prima che parta: inviarla, rifiutarla, o inviarla con dei campi aggiunti ([controllare le richieste](1))."
 
 #: docs/go/settings.md
 msgid "0: nothing kept"
-msgstr ""
+msgstr "0: non si conserva nulla"
 
 #: docs/go/settings.md
 msgid "How many bytes of an answer that cannot be read the error keeps, for `failure.UnreadAnswer()` ([below](1))."
-msgstr ""
+msgstr "Quanti byte di una risposta che non si può leggere conserva l'errore, per `failure.UnreadAnswer()` ([qui sotto](1))."
 
 #: docs/go/settings.md
 msgid "Unless its logs are turned on ([from the program or with `KMIPKIT_LOG`](1)), the library writes nothing anywhere by itself: no standard output, no file. The one exception is the message of a panic of the library (a defect), on standard error ([safety](2)). It reads no environment variable to decide how to connect; OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities. Finding the native library is the build's business ([install](3))."
-msgstr ""
+msgstr "A meno che non se ne attivino i log ([dal programma o con `KMIPKIT_LOG`](1)), la libreria non scrive da sé nulla da nessuna parte: né sullo standard output, né in un file. L'unica eccezione è il messaggio di un panic della libreria (un difetto), sullo standard error ([sicurezza](2)). Non legge nessuna variabile d'ambiente per decidere come connettersi; OpenSSL legge le proprie (`SSL_CERT_FILE`, `SSL_CERT_DIR`) per trovare le autorità del sistema. Trovare la libreria nativa riguarda la compilazione ([installazione](3))."
 
 #: docs/go/settings.md
 msgid "When the server's answer arrives whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP; the kind is `StatusInvalidResponse`), nothing shows it by default: the trace is made of messages the library read, and `SendRaw` cannot read it either. `KeepUnreadAnswer` keeps its start in the error, where `failure.UnreadAnswer()` gives it ([errors](1))."
-msgstr ""
+msgstr "Quando la risposta del server arriva intera e non si può leggere (TTLV che non è valido, JSON o XML che non è KMIP; il tipo è `StatusInvalidResponse`), di default non la mostra nulla: la traccia è fatta dei messaggi che la libreria ha letto, e nemmeno `SendRaw` può leggerla. `KeepUnreadAnswer` ne conserva l'inizio nell'errore, dove lo dà `failure.UnreadAnswer()` ([errori](1))."
 
 #: docs/go/settings.md
 msgid "Leaves it unset: the next level decides. For the connection, nothing is kept."
-msgstr ""
+msgstr "Lo lascia non impostato: decide il livello successivo. Per la connessione, non si conserva nulla."
 
 #: docs/go/settings.md
 msgid "Keeps nothing, whatever the connection says: what a call or a batch gives to turn it off for one request."
-msgstr ""
+msgstr "Non conserva nulla, qualunque cosa dica la connessione: ciò che dà una chiamata o un batch per disattivarlo in una sola richiesta."
 
 #: docs/go/settings.md
 msgid "Positive"
-msgstr ""
+msgstr "Positivo"
 
 #: docs/go/settings.md
 msgid "Keeps up to that many bytes; more than `kmipkit.UnreadAnswerMax` (1 MiB) keeps that many."
-msgstr ""
+msgstr "Conserva fino a quel numero di byte; più di `kmipkit.UnreadAnswerMax` (1 MiB) ne conserva quel massimo."
 
 #: docs/go/settings.md
 msgid "It is a field of `Options`, `CallOptions`, `Batch` and `Settings`; a call or a batch comes before the connection, as for the settings [above](1), and `client.SetSettings` changes it on a connected client (`client.Settings()` reads it back, `-1` for a connection told to keep nothing). It is for diagnosing, not a property of a server: no profile sets it. It also keeps the answer to *Discover Versions* when connecting, when that answer ends the agreement (`NegotiationOnlyRefusals`), and the answer to a `SendRaw`."
-msgstr ""
+msgstr "È un campo di `Options`, `CallOptions`, `Batch` e `Settings`; una chiamata o un batch viene prima della connessione, come per le impostazioni [qui sopra](1), e `client.SetSettings` lo cambia in un client connesso (`client.Settings()` lo rilegge, `-1` per una connessione a cui si è detto di non conservare nulla). Serve per fare una diagnosi, non è una proprietà di un server: nessun profilo lo imposta. Conserva anche la risposta a *Discover Versions* quando ci si connette, quando quella risposta termina la negoziazione (`NegotiationOnlyRefusals`), e la risposta a un `SendRaw`."
 
 #: docs/go/settings.md
 msgid "It is off by default because the answer can hold secrets: the key of a *Get*, a password, a decrypted plaintext. What is kept is shown by `UnreadAnswer()` alone, never by the error's message, its hint, a trace or `fmt` ([secrets](1)). Turn it on while diagnosing a server, and do not log what it gives."
-msgstr ""
+msgstr "È disattivato di default perché la risposta può contenere segreti: la chiave di un *Get*, una password, un testo in chiaro decifrato. Ciò che si conserva lo mostra solo `UnreadAnswer()`, mai il messaggio dell'errore, il suo suggerimento, una traccia o `fmt` ([segreti](1)). Attivalo mentre fai la diagnosi di un server, e non registrare nei log ciò che dà."
 
 #: docs/go/settings.md
 msgid "KMIP says the response to an operation on one object (*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...) names the object its request named. By default a response that names another fails with `StatusInvalidResponse`, and the message names both identifiers: the server may have mixed up two requests, and may have done what was asked to either object. In a batch, a request that names its object by an ID placeholder must be answered with an identifier that an earlier item of the same batch returned. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. Nothing changes on the wire."
-msgstr ""
+msgstr "KMIP dice che la risposta a un'operazione su un solo oggetto (*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...) indica l'oggetto che indicava la sua richiesta. Di default una risposta che ne indica un altro dà l'errore `StatusInvalidResponse`, e il messaggio indica entrambi gli identificatori: il server può aver confuso due richieste, e può aver fatto ciò che gli si è chiesto all'uno o all'altro oggetto. In un batch, a una richiesta che indica il suo oggetto con un ID placeholder si deve rispondere con un identificatore che ha restituito un item precedente dello stesso batch. Una richiesta senza identificatore che continua un'operazione in più parti (ha un *Correlation Value*) non si confronta: la sua chiave è quella dell'operazione che continua. In ciò che si invia non cambia nulla."
 
 #: docs/go/settings.md
 msgid "Leaves it unset: the next level decides. For the connection, `IdentifierCheckMatch`."
-msgstr ""
+msgstr "Lo lascia non impostato: decide il livello successivo. Per la connessione, `IdentifierCheckMatch`."
 
 #: docs/go/settings.md
 msgid "The identifiers are not compared: for a server known to write identifiers in a form of its own."
-msgstr ""
+msgstr "Gli identificatori non si confrontano: per un server di cui si sa che scrive gli identificatori in una forma propria."
 
 #: docs/go/settings.md
 msgid "It is a field of `Options`, `CallOptions`, `Batch` and `Settings`; a call or a batch comes before the connection, and `client.SetSettings` changes it on a connected client (`client.Settings()` reads it back). No profile sets it."
-msgstr ""
+msgstr "È un campo di `Options`, `CallOptions`, `Batch` e `Settings`; una chiamata o un batch viene prima della connessione, e `client.SetSettings` lo cambia in un client connesso (`client.Settings()` lo rilegge). Nessun profilo lo imposta."
 
 #: docs/go/settings.md
 msgid "What can change after `Connect`:"
-msgstr ""
+msgstr "Cosa può cambiare dopo `Connect`:"
 
 #: docs/go/settings.md
 msgid "The twelve fields of [`Settings`](1) (the [table above](2) except `Profile`, `Vendors` and `Negotiation`, and with [`KeepUnreadAnswer`](3)), as one `Settings`: what it says over what the client had; a field that is 0 stays as it was. A call or a batch still comes first ([below](4))."
-msgstr ""
+msgstr "I dodici campi di [`Settings`](1) (la [tabella qui sopra](2) tranne `Profile`, `Vendors` e `Negotiation`, e con [`KeepUnreadAnswer`](3)), come delle sole `Settings`: ciò che dicono sopra ciò che aveva il client; un campo che è 0 resta com'era. Una chiamata o un batch viene comunque prima ([qui sotto](4))."
 
 #: docs/go/settings.md
 msgid "The connection's settings now: what it was told, and its profile's where it was told nothing; 0 where neither says anything, the standard."
-msgstr ""
+msgstr "Le impostazioni attuali della connessione: ciò che le si è detto, e quelle del suo profilo dove non le si è detto nulla; 0 dove nessuno dei due dice nulla, lo standard."
 
 #: docs/go/settings.md
 msgid "As the option."
-msgstr ""
+msgstr "Come l'opzione."
 
 #: docs/go/settings.md
 msgid "Stops sending a credential; whether it was there."
-msgstr ""
+msgstr "Smette di inviare una credenziale; se c'era."
 
 #: docs/go/settings.md
 msgid "One more product the server is: from now on, requests are checked against its version and its names in JSON and XML are written and read as it does, as `Options.Vendors` does from the start."
-msgstr ""
+msgstr "Un altro prodotto che è il server: da questo momento, le richieste si controllano con la sua versione e i suoi nomi in JSON e XML si scrivono e si leggono come fa esso, come fa `Options.Vendors` dall'inizio."
 
 #: docs/go/settings.md
 msgid "Another trace function, or `nil` for none."
-msgstr ""
+msgstr "Un'altra funzione di traccia, o `nil` per nessuna."
 
 #: docs/go/settings.md
 msgid "Another request hook, or `nil` for none ([checking requests](1))."
-msgstr ""
+msgstr "Un altro hook delle richieste, o `nil` per nessuno ([controllare le richieste](1))."
 
 #: docs/go/settings.md
 msgid "A `Client` makes one call at a time: a change waits for a call another goroutine is making on it, and applies to the calls that start after it returns. On a client lent by a `Pool` the changes last until `Close` gives it back: the pool lends the connection again as its `Options` say. A `Pool` has nothing to change once made, because all its goroutines share its settings: a request that needs others says so in its `CallOptions` (or its `Batch`), which no other request sees. An `AsyncPool` has the methods of this table; they do not wait, and change it for every goroutine ([changing the pool](1))."
-msgstr ""
+msgstr "Un `Client` fa una chiamata alla volta: una modifica aspetta una chiamata che vi sta facendo un'altra goroutine, e si applica alle chiamate che cominciano dopo che è ritornata. In un client prestato da un `Pool` le modifiche durano finché `Close` non lo restituisce: il pool presta di nuovo la connessione come dicono le sue `Options`. Un `Pool` non ha nulla da cambiare una volta creato, perché tutte le sue goroutine ne condividono le impostazioni: una richiesta che ha bisogno di altre lo dice nelle sue `CallOptions` (o nel suo `Batch`), che nessun'altra richiesta vede. Un `AsyncPool` ha i metodi di questa tabella; non aspettano, e lo cambiano per ogni goroutine ([cambiare il pool](1))."
 
 #: docs/go/settings.md
 msgid "`CallOptions` is what one request is sent with besides its fields (`client.SendWith(ctx, request, response, options)`)."
