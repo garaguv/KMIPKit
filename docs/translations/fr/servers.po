@@ -919,7 +919,7 @@ msgstr ""
 
 #: docs/profiles.md
 msgid "`naming` of `kmip_listener_options`"
-msgstr ""
+msgstr "`naming` de `kmip_listener_options`"
 
 #: docs/profiles.md
 msgid "`naming` of the `ListenerOptions`"
