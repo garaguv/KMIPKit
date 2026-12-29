@@ -13263,7 +13263,7 @@ msgstr "설정하기"
 
 #: docs/aws-external-key-store.md
 msgid "1. The key"
-msgstr ""
+msgstr "1. 키"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy finds a key by its label, which is the *Name* in KMIP. AWS knows it by the same text."
@@ -13279,7 +13279,7 @@ msgstr "**KMIP 서버에서 이 키를 절대 교체하지 마세요.** *Re-key*
 
 #: docs/aws-external-key-store.md
 msgid "2. The user of the KMIP server"
-msgstr ""
+msgstr "2. KMIP 서버의 사용자"
 
 #: docs/aws-external-key-store.md
 msgid "Give the proxy a user, or a certificate, of its own, and only what it needs:"
@@ -13299,7 +13299,7 @@ msgstr "*Get*, *Export*, *Revoke*, *Destroy*, *Create*, *Re-key*, 또는 다른 
 
 #: docs/aws-external-key-store.md
 msgid "3. The module"
-msgstr ""
+msgstr "3. 모듈"
 
 #: docs/aws-external-key-store.md
 msgid "[Install it](1), and write its configuration:"
@@ -13319,7 +13319,7 @@ msgstr "KMIP 서버가 AWS의 요구에 비해 느리다면 **`remember-labels: 
 
 #: docs/aws-external-key-store.md
 msgid "4. The proxy"
-msgstr ""
+msgstr "4. 프록시"
 
 #: docs/aws-external-key-store.md
 msgid "From its repository, at the commit above and with Rust installed:"
@@ -13383,7 +13383,7 @@ msgstr "모듈의 구성이 잘못되어도 `/ping`에는 응답합니다. 거�
 
 #: docs/aws-external-key-store.md
 msgid "5. Try it without AWS"
-msgstr ""
+msgstr "5. AWS 없이 시험하기"
 
 #: docs/aws-external-key-store.md
 msgid "AWS's test client sends the same requests that AWS KMS sends, signed the same way. It needs `curl` 7.75 or later, `jq`, `xxd` and `uuidgen`:"
@@ -13403,7 +13403,7 @@ msgstr "`KMIP_CONFIG`가 있으면 대신 사용 중인 KMIP 서버를 사용합
 
 #: docs/aws-external-key-store.md
 msgid "6. With AWS"
-msgstr ""
+msgstr "6. AWS와 함께 사용하기"
 
 #: docs/aws-external-key-store.md
 msgid "Not tried by us. By the pages of AWS ([requirements](1), [steps](2), read on 2026-12-27) you need:"
@@ -14111,19 +14111,19 @@ msgstr "배치는 어디서나 같습니다. 요청을 하나씩 추가하면 �
 
 #: docs/shortcuts.md
 msgid "Start"
-msgstr ""
+msgstr "시작"
 
 #: docs/shortcuts.md
 msgid "Add"
-msgstr ""
+msgstr "추가"
 
 #: docs/shortcuts.md
 msgid "Send"
-msgstr ""
+msgstr "보내기"
 
 #: docs/shortcuts.md
 msgid "A result"
-msgstr ""
+msgstr "결과 하나"
 
 #: docs/shortcuts.md
 msgid "`batch.add(request)`, or `batch.add_<operation>(request)`"
@@ -14131,155 +14131,155 @@ msgstr "`batch.add(request)` 또는 `batch.add_<operation>(request)`"
 
 #: docs/shortcuts.md
 msgid "`batch.create_aes_key(...)`, one method per operation"
-msgstr ""
+msgstr "`batch.create_aes_key(...)`, 작업마다 메서드 하나"
 
 #: docs/shortcuts.md
 msgid "`results.Err(receipt)`, the response already filled"
-msgstr ""
+msgstr "`results.Err(receipt)`, 응답은 이미 채워져 있음"
 
 #: docs/shortcuts.md
 msgid "`batch.createAesKey(...)`, one method per operation"
-msgstr ""
+msgstr "`batch.createAesKey(...)`, 작업마다 메서드 하나"
 
 #: docs/shortcuts.md
 msgid "Each guide's batches page has the whole of it: [Rust](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7), [C](8)."
-msgstr ""
+msgstr "가이드마다 배치 페이지에 전체 내용이 있습니다: [Rust](1), [Java](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7), [C](8)."
 
 #: docs/shortcuts.md
 msgid "Taking an object out of use takes one or two operations, depending on its state: KMIP destroys an object only in the Pre-Active or Deactivated state (KMIP 2.1 §6.1.15), and a Compromised one becomes Destroyed Compromised (the state model, §4.57), so an Active object is revoked first; and a server may refuse to revoke an object that is not Active (Cosmian KMS 5.30.0 refuses it for a Pre-Active one, unless the reason is a compromise). So every language has *retire*, a convenience of this library over standard operations, not an operation of KMIP. It sends, each in a message of its own:"
-msgstr ""
+msgstr "객체를 사용하지 않게 하는 데에는 상태에 따라 작업이 하나나 두 개 필요합니다. KMIP는 Pre-Active나 Deactivated 상태의 객체만 파기하고(KMIP 2.1 §6.1.15), Compromised인 것은 Destroyed Compromised가 됩니다(상태 모델, §4.57). 그래서 Active 객체는 먼저 폐기합니다. 그리고 서버는 Active가 아닌 객체를 폐기하는 것을 거부할 수 있습니다(Cosmian KMS 5.30.0은 사유가 침해가 아니면 Pre-Active인 것에 대해 거부합니다). 그래서 모든 언어에 *retire*가 있습니다. 표준 작업 위에 이 라이브러리가 더한 편의 기능이며, KMIP의 작업이 아닙니다. 다음을 각각 별도의 메시지로 보냅니다:"
 
 #: docs/shortcuts.md
 msgid "*Get Attributes* of the object's *State*, unless the program gives the state it knows. Only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say;"
-msgstr ""
+msgstr "프로그램이 아는 상태를 넘기지 않으면, 객체의 *State*에 대한 *Get Attributes*. 상태만 읽습니다. 라이브러리가 읽을 수 없는 속성이 응답에 있으면 옵션이 무엇이든 따로 둡니다."
 
 #: docs/shortcuts.md
 msgid "only if the state is *Active*, *Revoke* with the reason given. In KMIP 3.0 *Revoke* always makes the object Compromised (§6.1.51), so there it is *Deactivate*, unless the reason is a compromise (*Key Compromise*, *CA Compromise*, *AA Compromise*). KMIP has fewer reasons to deactivate than to revoke: the code sent is *Unspecified*, and the message, that of the reason or the name of its code (`Superseded`);"
-msgstr ""
+msgstr "상태가 *Active*일 때만, 넘긴 사유로 *Revoke*. KMIP 3.0의 *Revoke*는 항상 객체를 Compromised로 만들므로(§6.1.51), 3.0에서는 사유가 침해(*Key Compromise*, *CA Compromise*, *AA Compromise*)가 아니면 *Deactivate*입니다. KMIP에는 비활성화하는 사유가 폐기하는 사유보다 적습니다. 보내는 코드는 *Unspecified*이고, 메시지는 사유의 메시지이거나 그 코드의 이름입니다(`Superseded`)."
 
 #: docs/shortcuts.md
 msgid "*Destroy*, whose response it returns."
-msgstr ""
+msgstr "*Destroy*. 그 응답을 반환합니다."
 
 #: docs/shortcuts.md
 msgid "**The object is destroyed, and that cannot be undone**: what only that key opens is lost."
-msgstr ""
+msgstr "**객체는 파기되며 되돌릴 수 없습니다.** 그 키로만 열리는 것은 잃게 됩니다."
 
 #: docs/shortcuts.md
 msgid "An object whose state the server does not give is destroyed without revoking it. The first request that fails ends the call with its error, and what was done stays done."
-msgstr ""
+msgstr "서버가 상태를 알려 주지 않는 객체는 폐기하지 않고 파기합니다. 처음 실패한 요청의 오류로 호출이 끝나며, 이미 한 일은 그대로 남습니다."
 
 #: docs/shortcuts.md
 msgid "The identifier is the one the server gave, as it gave it: a server of KMIP 3.0 may name its objects by a *Reference*, and take nothing else back. The *ID Placeholder* and a place in a batch are refused, and nothing is sent: each request goes in a message of its own, and there is no earlier one that they could name."
-msgstr ""
+msgstr "식별자는 서버가 준 그대로 넘깁니다. KMIP 3.0 서버는 객체의 이름을 *Reference*로 붙이고 다른 형식으로는 받지 않을 수 있습니다. *ID Placeholder*와 배치 안의 위치는 거부하며 아무것도 보내지 않습니다. 요청마다 별도의 메시지로 보내므로, 그것들이 가리킬 앞선 요청이 없습니다."
 
 #: docs/shortcuts.md
 msgid "Retire"
-msgstr ""
+msgstr "사용 종료"
 
 #: docs/shortcuts.md
 msgid "The state already known"
-msgstr ""
+msgstr "상태를 이미 알 때"
 
 #: docs/shortcuts.md
 msgid "`spec::State::Active` as the third argument"
-msgstr ""
+msgstr "세 번째 인수로 `spec::State::Active`"
 
 #: docs/shortcuts.md
 msgid "`State.ACTIVE` as the third argument"
-msgstr ""
+msgstr "세 번째 인수로 `State.ACTIVE`"
 
 #: docs/shortcuts.md
 msgid "`KMIP_STATE_ACTIVE` instead of 0"
-msgstr ""
+msgstr "0 대신 `KMIP_STATE_ACTIVE`"
 
 #: docs/shortcuts.md
 msgid "The reason is a *Revocation Reason*: `RevocationReason::new(code)` in Rust; in the bindings an item of that structure, as each makes one: Java `Structures.revocationReason(code)`, C# `Structures.RevocationReason(code)`, C++ `Structures::revocation_reason(code)`, Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}.Item()`, Node.js `revocationReason(code)`, C `kmip_item_revocation_reason`."
-msgstr ""
+msgstr "사유는 *Revocation Reason*입니다. Rust에서는 `RevocationReason::new(code)`입니다. 바인딩에서는 그 구조체의 항목이며, 만드는 방법은 언어마다 다릅니다. Java `Structures.revocationReason(code)`, C# `Structures.RevocationReason(code)`, C++ `Structures::revocation_reason(code)`, Python `RevocationReason(...).to_item()`, Go `kmipkit.RevocationReason{...}.Item()`, Node.js `revocationReason(code)`, C `kmip_item_revocation_reason`."
 
 #: docs/shortcuts.md
 msgid "Where retire is"
-msgstr ""
+msgstr "retire가 있는 곳"
 
 #: docs/shortcuts.md
 msgid "Retire is wherever the shortcuts send something: on every client, on a client a pool lends, and on every asynchronous pool, where it returns as the other shortcuts return there (a future, a coroutine, a callback). The asynchronous pool sends its requests one after the other on one of its connections, without blocking the caller."
-msgstr ""
+msgstr "retire는 단축 호출이 무언가를 보내는 모든 곳에 있습니다. 모든 클라이언트, 풀이 빌려준 클라이언트, 모든 비동기 풀입니다. 비동기 풀에서는 다른 단축 호출이 반환하는 방식(future, 코루틴, 콜백)으로 반환합니다. 비동기 풀은 호출한 쪽을 블로킹하지 않고, 연결 하나로 요청을 차례로 보냅니다."
 
 #: docs/shortcuts.md
 msgid "A client (and one a pool lends)"
-msgstr ""
+msgstr "클라이언트(풀이 빌려준 것도)"
 
 #: docs/shortcuts.md
 msgid "A synchronous pool itself"
-msgstr ""
+msgstr "동기 풀 자체"
 
 #: docs/shortcuts.md
 msgid "`pool.get()?.retire(..)`: a pool lends clients and has no calls of its own"
-msgstr ""
+msgstr "`pool.get()?.retire(..)`: 풀은 클라이언트를 빌려주며 자체 호출이 없습니다"
 
 #: docs/shortcuts.md
 msgid "`pool.get().await?.retire(..).send().await` (`aio::Pool` lends `aio::Client`s)"
-msgstr ""
+msgstr "`pool.get().await?.retire(..).send().await`(`aio::Pool`은 `aio::Client`를 빌려줍니다)"
 
 #: docs/shortcuts.md
 msgid "`pool.get().retire(..)`: as in Rust"
-msgstr ""
+msgstr "`pool.get().retire(..)`: Rust와 같음"
 
 #: docs/shortcuts.md
 msgid "`pool.Get().Retire(..)`: as in Rust"
-msgstr ""
+msgstr "`pool.Get().Retire(..)`: Rust와 같음"
 
 #: docs/shortcuts.md
 msgid "`client.retire(..)`, which sends at once"
-msgstr ""
+msgstr "바로 보내는 `client.retire(..)`"
 
 #: docs/shortcuts.md
 msgid "`pool.retire(..)`, a `std::future<DestroyResponse>`"
-msgstr ""
+msgstr "`pool.retire(..)`, a `std::future<DestroyResponse>`"
 
 #: docs/shortcuts.md
 msgid "`pool.Retire(..)`: a Go pool has the methods of a client"
-msgstr ""
+msgstr "`pool.Retire(..)`: Go의 풀에는 클라이언트의 메서드가 있습니다"
 
 #: docs/shortcuts.md
 msgid "`pool.Retire(..)`, which waits for the answer as the pool's other methods do"
-msgstr ""
+msgstr "`pool.Retire(..)`. 풀의 다른 메서드처럼 응답을 기다립니다"
 
 #: docs/shortcuts.md
 msgid "`await pool.use((client) => client.retire(..))`: as in Rust"
-msgstr ""
+msgstr "`await pool.use((client) => client.retire(..))`: Rust와 같음"
 
 #: docs/shortcuts.md
 msgid "`kmip_pool_get`, then `kmip_retire`: as in Rust"
-msgstr ""
+msgstr "`kmip_pool_get`, 그다음 `kmip_retire`: Rust와 같음"
 
 #: docs/shortcuts.md
 msgid "`kmip_async_retire`, whose completion receives a `kmip_destroy_response`"
-msgstr ""
+msgstr "`kmip_async_retire`. 완료 함수가 `kmip_destroy_response`를 받습니다"
 
 #: docs/shortcuts.md
 msgid "**Not in a batch.** A batch is one message whose requests the server carries out in one go, and retire is up to three messages, the second and third depending on the answer to the first. So it has no request of its own: Python's `Batch`, which has a method for each shortcut, has no `retire`, and no `retire` gives anything to `batch.add` in any language. In a batch, write what retire would send, *Revoke* and then *Destroy* (of an object you know to be Active), with the requests of their shortcuts."
-msgstr ""
+msgstr "**배치에서는 쓸 수 없습니다.** 배치는 서버가 한 번에 수행하는 요청들을 담은 메시지 하나이고, retire는 최대 세 개의 메시지이며 두 번째와 세 번째는 첫 번째의 응답에 달려 있습니다. 그래서 자체 요청이 없습니다. 단축 호출마다 메서드가 있는 Python의 `Batch`에도 `retire`는 없고, 어떤 언어에서도 `retire`는 `batch.add`에 넘길 것을 주지 않습니다. 배치에서는 retire가 보낼 것을, 즉 (Active라고 아는 객체에 대해) *Revoke*와 그다음 *Destroy*를 단축 호출의 요청으로 쓰세요."
 
 #: docs/shortcuts.md
 msgid "A tag or an Attribute Reference"
-msgstr ""
+msgstr "태그 또는 Attribute Reference"
 
 #: docs/shortcuts.md
 msgid "Rust's `delete_attribute(id, ...)` and `.attribute(...)` of `get_attributes` take an `impl Into<AttributeReference>`, and every binding takes the same three forms:"
-msgstr ""
+msgstr "Rust의 `delete_attribute(id, ...)`와 `get_attributes`의 `.attribute(...)`는 `impl Into<AttributeReference>`를 받으며, 모든 바인딩이 같은 세 가지 형식을 받습니다:"
 
 #: docs/shortcuts.md
 msgid "**a tag**: the *Attribute Reference* to the attribute of that tag, a standard one (*State*) or one with a tag of a vendor;"
-msgstr ""
+msgstr "**태그**: 그 태그의 속성에 대한 *Attribute Reference*. 표준 태그(*State*)이거나 벤더의 태그입니다."
 
 #: docs/shortcuts.md
 msgid "**the name of a vendor attribute**, its *Vendor Identification* and its *Attribute Name* ([vendors.md](1));"
-msgstr ""
+msgstr "**벤더 속성의 이름**: *Vendor Identification*과 *Attribute Name*입니다([vendors.md](1))."
 
 #: docs/shortcuts.md
 msgid "**an *Attribute Reference* item**, sent as it is."
-msgstr ""
+msgstr "***Attribute Reference* 항목**: 그대로 보냅니다."
 
 #: docs/shortcuts.md
 msgid "A tag"
@@ -14287,703 +14287,703 @@ msgstr "태그"
 
 #: docs/shortcuts.md
 msgid "The name of a vendor attribute"
-msgstr ""
+msgstr "벤더 속성의 이름"
 
 #: docs/shortcuts.md
 msgid "An item"
-msgstr ""
+msgstr "항목"
 
 #: docs/shortcuts.md
 msgid "built with `kmip_item_structure`"
-msgstr ""
+msgstr "`kmip_item_structure`로 만든 것"
 
 #: docs/shortcuts.md
 msgid "Where the shortcuts are tested"
-msgstr ""
+msgstr "단축 호출을 테스트하는 곳"
 
 #: docs/shortcuts.md
 msgid "Each binding but that of Node.js checks that the request every shortcut builds is the one the request form builds: `ShortcutsTest` in Java and C#, `tests/test_shortcuts.cpp` in C++ (some of them), `tests/test_shortcuts.py` in Python, `shortcuts_test.go` in Go, and the C tests of `crates/kmipkit-ffi` (`tests/c/abi.c`). Then it sends to the test server of the repository those of the operations that server carries out ([testing](1)). A shortcut of an operation it does not carry out (*Certify*, *Sign*, *MAC*...) is compared with the request form only, or sent and refused as not supported, which shows that the message went through. The tests of Node.js send some of them to that server, and compare none."
-msgstr ""
+msgstr "Node.js를 제외한 바인딩마다, 모든 단축 호출이 만드는 요청이 요청 형식이 만드는 것과 같은지 확인합니다. Java와 C#의 `ShortcutsTest`, C++의 `tests/test_shortcuts.cpp`(그중 일부), Python의 `tests/test_shortcuts.py`, Go의 `shortcuts_test.go`, `crates/kmipkit-ffi`의 C 테스트(`tests/c/abi.c`)입니다. 그다음 저장소의 테스트 서버가 수행하는 작업의 것은 그 서버로 보냅니다([테스트](1)). 서버가 수행하지 않는 작업의 단축 호출(*Certify*, *Sign*, *MAC*...)은 요청 형식과 비교만 하거나, 보내서 지원하지 않는다고 거부되는지 봅니다. 거부되면 메시지가 도달했다는 뜻입니다. Node.js의 테스트는 그중 일부를 그 서버로 보내며 비교는 하지 않습니다."
 
 #: docs/shortcuts.md
 msgid "A shortcut is the same in every binding: it takes the arguments the Rust call takes, all of them required, and fills the same defaults. Where a language adds something, it is a convenience over the same request (an identifier as a string or an `Id` in Java and C#; `object_type=` for an object the library does not know, in Python); each binding's page says so. In one thing Go has less: the data of its cryptographic shortcuts is bytes. The output of an earlier request of a batch, which the other languages take there too, is given in the request the shortcut builds ([go/shortcuts.md](1))."
-msgstr ""
+msgstr "단축 호출은 모든 바인딩에서 같습니다. Rust 호출이 받는 인수를 모두 필수로 받고, 같은 기본값을 채웁니다. 언어가 무언가를 더한 곳은 같은 요청에 대한 편의 기능이며(Java와 C#에서 문자열이나 `Id`로 넘기는 식별자, Python에서 라이브러리가 모르는 객체를 위한 `object_type=`), 바인딩마다의 페이지에 설명이 있습니다. Go에는 부족한 것이 하나 있습니다. 암호 단축 호출의 데이터는 바이트입니다. 나머지 언어가 그 자리에서 받는, 배치의 앞선 요청의 출력은 단축 호출이 만든 요청에 지정합니다([go/shortcuts.md](1))."
 
 #: docs/oasis-player.md
 msgid "The OASIS case player: `kmipkit-oasis-player`"
-msgstr ""
+msgstr "OASIS 케이스 플레이어: `kmipkit-oasis-player`"
 
 #: docs/oasis-player.md
 msgid "OASIS publishes 609 test cases with KMIP 2.0, 2.1 and 3.0: files of requests, each followed by the response a conformant server gives. They are in [`tests/vectors/oasis/`](1), unchanged. `kmipkit-oasis-player` sends the requests of a case to a running server and compares what comes back with the case. It says, case by case, whether the server passed, and where the first difference is."
-msgstr ""
+msgstr "OASIS는 KMIP 2.0, 2.1, 3.0과 함께 테스트 케이스 609개를 게시합니다. 요청마다 표준을 따르는 서버가 주는 응답이 뒤따르는 파일입니다. [`tests/vectors/oasis/`](1)에 변경 없이 있습니다. `kmipkit-oasis-player`는 케이스의 요청을 실행 중인 서버로 보내고, 돌아온 것을 케이스와 비교합니다. 케이스마다 서버가 통과했는지, 첫 번째 차이가 어디에 있는지 알려 줍니다."
 
 #: docs/oasis-player.md
 msgid "It measures a **server**. The other tests that read these files ([testing.md](1)) measure the library: that it reads and writes every message of them."
-msgstr ""
+msgstr "이것은 **서버**를 측정합니다. 이 파일들을 읽는 다른 테스트([testing.md](1))는 라이브러리를 측정합니다. 파일의 모든 메시지를 읽고 쓰는지 봅니다."
 
 #: docs/oasis-player.md
 msgid "The crate is in the repository and is not published ([decision 0051](1))."
-msgstr ""
+msgstr "이 크레이트는 저장소에 있으며 게시하지 않습니다([결정 0051](1))."
 
 #: docs/oasis-player.md
 msgid "[The report and the status](1)"
-msgstr ""
+msgstr "[보고서와 종료 코드](1)"
 
 #: docs/oasis-player.md
 msgid "[Cases that are known to fail](1)"
-msgstr ""
+msgstr "[실패하는 것으로 알려진 케이스](1)"
 
 #: docs/oasis-player.md
 msgid "[How a case is played](1)"
-msgstr ""
+msgstr "[케이스를 실행하는 방법](1)"
 
 #: docs/oasis-player.md
 msgid "[How a response is compared](1)"
-msgstr ""
+msgstr "[응답을 비교하는 방법](1)"
 
 #: docs/oasis-player.md
 msgid "[What it cannot do](1)"
-msgstr ""
+msgstr "[할 수 없는 것](1)"
 
 #: docs/oasis-player.md
 msgid "[How it is tested](1)"
-msgstr ""
+msgstr "[테스트하는 방법](1)"
 
 #: docs/oasis-player.md
 msgid "That plays the 49 mandatory cases of KMIP 2.1 of four server profiles: Baseline, Symmetric Key Lifecycle, Symmetric Key Foundry and Basic Cryptographic."
-msgstr ""
+msgstr "이 명령은 서버 프로필 네 가지에 대한 KMIP 2.1의 필수 케이스 49개를 실행합니다: Baseline, Symmetric Key Lifecycle, Symmetric Key Foundry, Basic Cryptographic."
 
 #: docs/oasis-player.md
 msgid "The server. Required. Its certificate must be for this name."
-msgstr ""
+msgstr "서버. 필수입니다. 서버의 인증서가 이 이름의 것이어야 합니다."
 
 #: docs/oasis-player.md
 msgid "Its port, for TTLV over TLS or, with `--https`, for HTTPS. 5696 if not given."
-msgstr ""
+msgstr "포트. TLS 위의 TTLV용이거나, `--https`가 있으면 HTTPS용입니다. 지정하지 않으면 5696입니다."
 
 #: docs/oasis-player.md
 msgid "Over HTTPS, and not straight over TLS."
-msgstr ""
+msgstr "TLS로 바로 보내지 않고 HTTPS로 보냅니다."
 
 #: docs/oasis-player.md
 msgid "The same, on this path. `/kmip` if not given."
-msgstr ""
+msgstr "위와 같으며 이 경로를 사용합니다. 지정하지 않으면 `/kmip`입니다."
 
 #: docs/oasis-player.md
 msgid "`ttlv` (if not given), `json` or `xml`. The last two are over HTTPS. The answers in them are read only in the forms the Profiles define."
-msgstr ""
+msgstr "`ttlv`(지정하지 않았을 때), `json`, `xml`. 뒤의 두 개는 HTTPS로 보냅니다. 이들로 된 응답은 Profiles가 정의한 형식만 읽습니다."
 
 #: docs/oasis-player.md
 msgid "The authority of the server's certificate, in PEM."
-msgstr ""
+msgstr "서버 인증서의 인증 기관, PEM."
 
 #: docs/oasis-player.md
 msgid "The client certificate and its key, in PEM. They go together."
-msgstr ""
+msgstr "클라이언트 인증서와 그 키, PEM. 함께 지정해야 합니다."
 
 #: docs/oasis-player.md
 msgid "The cases: every `*.txt` in the folder and in the folders in it. Required."
-msgstr ""
+msgstr "케이스: 폴더와 그 하위 폴더에 있는 모든 `*.txt`. 필수입니다."
 
 #: docs/oasis-player.md
 msgid "Only the cases of this name. `*` is any text. Given several times, the cases of any of the patterns."
-msgstr ""
+msgstr "이 이름의 케이스만. `*`는 아무 텍스트입니다. 여러 번 지정하면 패턴 중 하나라도 맞는 케이스입니다."
 
 #: docs/oasis-player.md
 msgid "The cases that are known to fail ([below](1))."
-msgstr ""
+msgstr "실패하는 것으로 알려진 케이스([아래](1))."
 
 #: docs/oasis-player.md
 msgid "Write the report there too."
-msgstr ""
+msgstr "보고서를 여기에도 씁니다."
 
 #: docs/oasis-player.md
 msgid "The name of a case is the name of its file without `.txt`: `BL-M-1-21`. The cases are played in the order of their paths."
-msgstr ""
+msgstr "케이스의 이름은 `.txt`를 뺀 파일 이름입니다: `BL-M-1-21`. 케이스는 경로 순서로 실행합니다."
 
 #: docs/oasis-player.md
 msgid "The report and the status"
-msgstr ""
+msgstr "보고서와 종료 코드"
 
 #: docs/oasis-player.md
 msgid "One line for each case, then the counts. The same lines go to the standard output and to the file of `--report`."
-msgstr ""
+msgstr "케이스마다 한 줄, 그다음 개수입니다. 같은 줄을 표준 출력과 `--report`의 파일에 씁니다."
 
 #: docs/oasis-player.md
 msgid "Line"
-msgstr ""
+msgstr "줄"
 
 #: docs/oasis-player.md
 msgid "Every response was the case's."
-msgstr ""
+msgstr "모든 응답이 케이스의 것과 같았습니다."
 
 #: docs/oasis-player.md
 msgid "One was not. The line says the first: the step (the first request is step 1), the item, what the case expects and what the server sent. When the result of an operation differs, the server's reason and message follow."
-msgstr ""
+msgstr "다른 것이 있었습니다. 줄은 첫 번째 차이를 알려 줍니다. 단계(첫 요청이 1단계), 항목, 케이스가 예상한 것, 서버가 보낸 것입니다. 작업의 결과가 다르면 서버의 사유와 메시지가 뒤따릅니다."
 
 #: docs/oasis-player.md
 msgid "It failed, and `--expect-fail` has it. The reason of the file is at the end. A case for which no connection could be opened was not played: it is a `FAIL`, whatever the file says."
-msgstr ""
+msgstr "실패했고 `--expect-fail`에 있습니다. 파일에 적은 이유가 끝에 나옵니다. 연결을 열 수 없었던 케이스는 실행하지 않은 것입니다. 파일에 무엇이 있든 `FAIL`입니다."
 
 #: docs/oasis-player.md
 msgid "It passed, and `--expect-fail` has it."
-msgstr ""
+msgstr "통과했는데 `--expect-fail`에 있습니다."
 
 #: docs/oasis-player.md
 msgid "A value is written as the library writes a tree: its type, then the value, with the names of KMIP. A report may hold what the server sent, key material too: the cases use test keys only."
-msgstr ""
+msgstr "값은 라이브러리가 트리를 쓰는 방식으로, KMIP의 이름을 써서 타입과 값 순서로 씁니다. 보고서에는 키 자료를 포함해 서버가 보낸 것이 들어 있을 수 있습니다. 케이스는 테스트 키만 사용합니다."
 
 #: docs/oasis-player.md
 msgid "The status of the program:"
-msgstr ""
+msgstr "프로그램의 종료 코드:"
 
 #: docs/oasis-player.md
 msgid "Every case chosen passed, or failed and is in `--expect-fail`."
-msgstr ""
+msgstr "선택한 모든 케이스가 통과했거나, 실패했지만 `--expect-fail`에 있습니다."
 
 #: docs/oasis-player.md
 msgid "A case failed. Or a case of `--expect-fail` passed: its line must be taken out of the file, so the file cannot go stale."
-msgstr ""
+msgstr "실패한 케이스가 있습니다. 또는 `--expect-fail`의 케이스가 통과했습니다. 그 줄을 파일에서 빼야 하며, 그래서 파일이 오래된 내용으로 남지 않습니다."
 
 #: docs/oasis-player.md
 msgid "Nothing was played: a wrong option, a file that cannot be read, or no case with those names."
-msgstr ""
+msgstr "아무것도 실행하지 않았습니다: 잘못된 옵션, 읽을 수 없는 파일, 또는 그 이름의 케이스가 없음."
 
 #: docs/oasis-player.md
 msgid "Cases that are known to fail"
-msgstr ""
+msgstr "실패하는 것으로 알려진 케이스"
 
 #: docs/oasis-player.md
 msgid "`--expect-fail` takes a text file. Each line is the name of a case, a space, and why it fails. The reason is required. Empty lines and lines that start with `#` say nothing."
-msgstr ""
+msgstr "`--expect-fail`은 텍스트 파일을 받습니다. 줄마다 케이스의 이름, 빈칸, 실패하는 이유를 적습니다. 이유는 필수입니다. 빈 줄과 `#`로 시작하는 줄은 무시합니다."
 
 #: docs/oasis-player.md
 msgid "A case of the file that is not among those chosen is ignored, so one file serves runs with different `--only`."
-msgstr ""
+msgstr "파일에 있지만 선택하지 않은 케이스는 무시하므로, 파일 하나를 `--only`가 다른 여러 실행에 쓸 수 있습니다."
 
 #: docs/oasis-player.md
 msgid "How a case is played"
-msgstr ""
+msgstr "케이스를 실행하는 방법"
 
 #: docs/oasis-player.md
 msgid "**One connection for each case**, opened before its first request and closed after its last."
-msgstr ""
+msgstr "**케이스마다 연결 하나**를 첫 요청 전에 열고 마지막 요청 뒤에 닫습니다."
 
 #: docs/oasis-player.md
 msgid "Each request is sent as the case has it, as a raw tree. The player does not use the typed requests of the library, so it can send what they would not write, and read an answer they would refuse."
-msgstr ""
+msgstr "요청마다 케이스에 있는 그대로 원시 트리로 보냅니다. 플레이어는 라이브러리의 타입 있는 요청을 사용하지 않습니다. 그래서 그것이 쓰지 않을 것을 보내고, 그것이 거부할 응답을 읽을 수 있습니다."
 
 #: docs/oasis-player.md
 msgid "**Symbols.** The cases write `$UNIQUE_IDENTIFIER_0`, `$DATA_1` and such where a value differs from run to run. The first response that has a symbol gives it its value; a later request carries that value. A symbol in a request that no response has given yet (`$UNIQUE_IDENTIFIER_RANDOM_0`, the identifier a client chooses in *Import*) gets a value made for the run."
-msgstr ""
+msgstr "**기호.** 케이스에서는 실행마다 달라지는 값의 자리에 `$UNIQUE_IDENTIFIER_0`, `$DATA_1` 같은 것을 씁니다. 기호가 있는 첫 응답이 그 값을 정하고, 나중 요청은 그 값을 담습니다. 요청에 있지만 아직 어떤 응답도 값을 주지 않은 기호(`$UNIQUE_IDENTIFIER_RANDOM_0`, *Import*에서 클라이언트가 고르는 식별자)에는 그 실행용으로 만든 값을 넣습니다."
 
 #: docs/oasis-player.md
 msgid "**Time.** `$NOW` is the second the case starts. `$NOW-3600` is an hour before it."
-msgstr ""
+msgstr "**시간.** `$NOW`는 케이스가 시작한 초입니다. `$NOW-3600`은 그 한 시간 전입니다."
 
 #: docs/oasis-player.md
 msgid "**After a difference the rest of the case is still sent.** The last requests of a case revoke and destroy what it created; what is left on a server would be found by the *Locate* of the next case. The report has the first difference only, and the identifiers of that response are used as those of any other. If the connection fails, the case ends there."
-msgstr ""
+msgstr "**차이가 있은 뒤에도 케이스의 나머지를 보냅니다.** 케이스의 마지막 요청들은 만든 것을 폐기하고 파기합니다. 서버에 남은 것은 다음 케이스의 *Locate*가 찾게 됩니다. 보고서에는 첫 번째 차이만 있으며, 그 응답의 식별자도 다른 응답의 것처럼 사용합니다. 연결이 실패하면 케이스는 거기서 끝납니다."
 
 #: docs/oasis-player.md
 msgid "How a response is compared"
-msgstr ""
+msgstr "응답을 비교하는 방법"
 
 #: docs/oasis-player.md
 msgid "Item by item, in order: the same tag, the same type, the same value. KMIP Profiles 2.1, section 4.1 (*Permitted Test Case Variations*), lists what may differ and says that any other difference is not conformant. These are the rules, each with its words in the Profiles. They are the constants at the top of [`compare.rs`](1)."
-msgstr ""
+msgstr "항목을 순서대로 하나씩 비교합니다: 같은 태그, 같은 타입, 같은 값. KMIP Profiles 2.1의 4.1절(*Permitted Test Case Variations*)에는 달라도 되는 것이 나열되어 있고, 다른 차이는 모두 표준을 따르지 않는 것이라고 합니다. 다음은 그 규칙이며, 각각 Profiles의 문구가 있습니다. 이들은 [`compare.rs`](1) 맨 위의 상수입니다."
 
 #: docs/oasis-player.md
 msgid "What may differ"
-msgstr ""
+msgstr "달라도 되는 것"
 
 #: docs/oasis-player.md
 msgid "The value of a symbol that names an object (`$UNIQUE_IDENTIFIER_0`, `$SHORT_UNIQUE_IDENTIFIER_0`)"
-msgstr ""
+msgstr "객체를 가리키는 기호의 값(`$UNIQUE_IDENTIFIER_0`, `$SHORT_UNIQUE_IDENTIFIER_0`)"
 
 #: docs/oasis-player.md
 msgid "The first response gives it. Every later one must have the same value."
-msgstr ""
+msgstr "첫 응답이 값을 정합니다. 그 뒤의 모든 응답은 값이 같아야 합니다."
 
 #: docs/oasis-player.md
 msgid "4.1.1, *Unique Identifier*"
-msgstr ""
+msgstr "4.1.1, *Unique Identifier*"
 
 #: docs/oasis-player.md
 msgid "The value of any other symbol (`$DATA_0`, `$KEY_MATERIAL`, `$TICKET_VALUE`...)"
-msgstr ""
+msgstr "그 밖의 모든 기호의 값(`$DATA_0`, `$KEY_MATERIAL`, `$TICKET_VALUE`...)"
 
 #: docs/oasis-player.md
 msgid "Any value of the type. The last one is what the next request carries: the cases use one name for several values."
-msgstr ""
+msgstr "그 타입의 아무 값. 다음 요청은 마지막 값을 담습니다. 케이스가 이름 하나를 여러 값에 쓰기 때문입니다."
 
 #: docs/oasis-player.md
 msgid "`$NOW` in a response"
-msgstr ""
+msgstr "응답의 `$NOW`"
 
 #: docs/oasis-player.md
 msgid "Any date."
-msgstr ""
+msgstr "아무 날짜."
 
 #: docs/oasis-player.md
 msgid "4.1.1, *Time Stamp*, and the dates \"not specified in the request\""
-msgstr ""
+msgstr "4.1.1, *Time Stamp*와 \"not specified in the request\"인 날짜"
 
 #: docs/oasis-player.md
 msgid "`$NOW-3600` and the like in a response"
-msgstr ""
+msgstr "응답의 `$NOW-3600`과 비슷한 것"
 
 #: docs/oasis-player.md
 msgid "The second the request gave, if a request of the case carried the same symbol."
-msgstr ""
+msgstr "케이스의 요청에 같은 기호가 있었다면 요청이 준 초."
 
 #: docs/oasis-player.md
 msgid "4.1.1: a date the request fixes does not vary"
-msgstr ""
+msgstr "4.1.1: 요청이 고정한 날짜는 달라지지 않습니다"
 
 #: docs/oasis-player.md
 msgid "*Time Stamp*, *Server Correlation Value*"
-msgstr ""
+msgstr "*Time Stamp*, *Server Correlation Value*"
 
 #: docs/oasis-player.md
 msgid "Any value. The item must be there."
-msgstr ""
+msgstr "아무 값. 항목은 있어야 합니다."
 
 #: docs/oasis-player.md
 msgid "*Result Message*, *Message Extension*"
-msgstr ""
+msgstr "*Result Message*, *Message Extension*"
 
 #: docs/oasis-player.md
 msgid "May be there or not, with any content."
-msgstr ""
+msgstr "있어도 되고 없어도 되며, 내용은 무엇이든 됩니다."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"may or may not be included\""
-msgstr ""
+msgstr "4.1.1, \"may or may not be included\""
 
 #: docs/oasis-player.md
 msgid "*Located Items*"
-msgstr ""
+msgstr "*Located Items*"
 
 #: docs/oasis-player.md
 msgid "May be there where the case has none."
-msgstr ""
+msgstr "케이스에 없는 곳에 있어도 됩니다."
 
 #: docs/oasis-player.md
 msgid "*Server Information*, *Random Number Generator*"
-msgstr ""
+msgstr "*Server Information*, *Random Number Generator*"
 
 #: docs/oasis-player.md
 msgid "Any content. The item must be there."
-msgstr ""
+msgstr "아무 내용. 항목은 있어야 합니다."
 
 #: docs/oasis-player.md
 msgid "*Vendor Identification* in the answer to *Query*"
-msgstr ""
+msgstr "*Query* 응답의 *Vendor Identification*"
 
 #: docs/oasis-player.md
 msgid "Any value."
-msgstr ""
+msgstr "아무 값."
 
 #: docs/oasis-player.md
 msgid "The attributes inside *Attributes*"
-msgstr ""
+msgstr "*Attributes* 안의 속성"
 
 #: docs/oasis-player.md
 msgid "In any order, and with others than the case's. Each one of the case must be there."
-msgstr ""
+msgstr "순서는 상관없으며, 케이스에 없는 것이 함께 있어도 됩니다. 케이스의 것은 모두 있어야 합니다."
 
 #: docs/oasis-player.md
 msgid "4.1.2, \"any permutation\", and 4.1.1, \"additional attributes\""
-msgstr ""
+msgstr "4.1.2, \"any permutation\", 그리고 4.1.1, \"additional attributes\""
 
 #: docs/oasis-player.md
 msgid "The answer to *Query*"
-msgstr ""
+msgstr "*Query*의 응답"
 
 #: docs/oasis-player.md
 msgid "The items of the case, in any order, with others than the case's."
-msgstr ""
+msgstr "케이스의 항목. 순서는 상관없으며, 케이스에 없는 것이 함께 있어도 됩니다."
 
 #: docs/oasis-player.md
 msgid "4.1.1: a server reports its own operations and object types. **The Profiles do not say that the order may vary: the cases do**, because they contradict each other. `SASED-M-1` has *Query*, *Locate* and *Destroy* in that order, and `QS-M-1` has the same ones by their names"
-msgstr ""
+msgstr "4.1.1: 서버는 자신의 작업과 객체 타입을 보고합니다. **Profiles는 순서가 달라도 된다고 하지 않지만 케이스는 그렇습니다.** 케이스끼리 서로 모순되기 때문입니다. `SASED-M-1`에는 *Query*, *Locate*, *Destroy*가 이 순서로 있고, `QS-M-1`에는 같은 것이 이름순으로 있습니다"
 
 #: docs/oasis-player.md
 msgid "The operations and object types in the answer to *Query*, in `MSGENC-HTTPS-M-1`, `MSGENC-XML-M-1` and `MSGENC-JSON-M-1` of the three versions"
-msgstr ""
+msgstr "세 버전의 `MSGENC-HTTPS-M-1`, `MSGENC-XML-M-1`, `MSGENC-JSON-M-1`에서 *Query* 응답의 작업과 객체 타입"
 
 #: docs/oasis-player.md
 msgid "Any, but at least one of each."
-msgstr ""
+msgstr "무엇이든 되지만 각각 적어도 하나."
 
 #: docs/oasis-player.md
 msgid "5.3.3, 5.4.4 and 5.5.4, in those cases and no other: \"The specific list of operations and object types returned in the response MAY vary\""
-msgstr ""
+msgstr "5.3.3, 5.4.4, 5.5.4. 이 케이스들에만 해당함: \"The specific list of operations and object types returned in the response MAY vary\""
 
 #: docs/oasis-player.md
 msgid "The answer to *Discover Versions*"
-msgstr ""
+msgstr "*Discover Versions*의 응답"
 
 #: docs/oasis-player.md
 msgid "The versions of the case, in its order, with others between them."
-msgstr ""
+msgstr "케이스의 버전이 그 순서로. 사이에 다른 버전이 있어도 됩니다."
 
 #: docs/oasis-player.md
 msgid "The answer to *Get Attribute List*"
-msgstr ""
+msgstr "*Get Attribute List*의 응답"
 
 #: docs/oasis-player.md
 msgid "The names of the case, in any order, with others than the case's."
-msgstr ""
+msgstr "케이스의 이름. 순서는 상관없으며, 케이스에 없는 것이 함께 있어도 됩니다."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"additional attributes\". The cases give no order to keep: SKFF-M-9-30 has the same 26 names in one order, and SKFF-M-10-30, 11 and 12 in another"
-msgstr ""
+msgstr "4.1.1, \"additional attributes\". 케이스에는 지킬 순서가 없습니다. 같은 이름 26개가 SKFF-M-9-30에는 한 순서로, SKFF-M-10-30, 11, 12에는 다른 순서로 있습니다"
 
 #: docs/oasis-player.md
 msgid "A text that has the name of the case (the *Name* of an object)"
-msgstr ""
+msgstr "케이스의 이름이 있는 텍스트(객체의 *Name*)"
 
 #: docs/oasis-player.md
 msgid "May have something before it: `tenant7/BL-M-1-21`."
-msgstr ""
+msgstr "앞에 무언가 있어도 됩니다: `tenant7/BL-M-1-21`."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"additional vendor or application prefixes\""
-msgstr ""
+msgstr "4.1.1, \"additional vendor or application prefixes\""
 
 #: docs/oasis-player.md
 msgid "*Key Material*, *Digest Value*, *Data*, *Signature Data*, *MAC Data*, *IV/Counter/Nonce*, the authentication tag and a wrapped *Key Value*, **of a key the server generated**"
-msgstr ""
+msgstr "*Key Material*, *Digest Value*, *Data*, *Signature Data*, *MAC Data*, *IV/Counter/Nonce*, 인증 태그, 래핑된 *Key Value*. **서버가 생성한 키의 것**"
 
 #: docs/oasis-player.md
 msgid "Any value ([below](1))."
-msgstr ""
+msgstr "아무 값([아래](1))."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"generated by the server\""
-msgstr ""
+msgstr "4.1.1, \"generated by the server\""
 
 #: docs/oasis-player.md
 msgid "*Data* in the answer to *RNG Retrieve*"
-msgstr ""
+msgstr "*RNG Retrieve* 응답의 *Data*"
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"inherently contains variable output\""
-msgstr ""
+msgstr "4.1.1, \"inherently contains variable output\""
 
 #: docs/oasis-player.md
 msgid "What *Encrypt* and *Sign* give when they draw a random number: RSA encryption, RSASSA-PSS, ECDSA, DSA, an IV of the server. The parameters may be those of the request or those the key was registered with."
-msgstr ""
+msgstr "난수를 쓰는 *Encrypt*와 *Sign*의 결과: RSA 암호화, RSASSA-PSS, ECDSA, DSA, 서버의 IV. 매개변수는 요청의 것이거나 키를 등록할 때의 것일 수 있습니다."
 
 #: docs/oasis-player.md
 msgid "Any value: that it opens or is valid is for a later request of the case, if it has one."
-msgstr ""
+msgstr "아무 값: 열리는지, 유효한지는 케이스에 나중 요청이 있다면 거기서 확인합니다."
 
 #: docs/oasis-player.md
 msgid "4.1.1, \"the operation inherently contains variable output\""
-msgstr ""
+msgstr "4.1.1, \"the operation inherently contains variable output\""
 
 #: docs/oasis-player.md
 msgid "A *Big Integer*"
-msgstr ""
+msgstr "A *Big Integer*"
 
 #: docs/oasis-player.md
 msgid "Compared as a number: TTLV pads it to eight bytes."
-msgstr ""
+msgstr "숫자로 비교합니다. TTLV는 이를 8바이트로 채웁니다."
 
 #: docs/oasis-player.md
 msgid "not a variation"
-msgstr ""
+msgstr "달라지는 것이 아님"
 
 #: docs/oasis-player.md
 msgid "A server that adds a *Client Correlation Value* or a *Server Correlation Value* to the header of its responses, or leaves one out, has that difference in the first step of every case. `play_with_any_correlation` plays a case without looking at those two, to see what comes after: it is not the conformance of the Profiles."
-msgstr ""
+msgstr "응답 헤더에 *Client Correlation Value*나 *Server Correlation Value*를 추가하거나 생략하는 서버는 모든 케이스의 첫 단계에서 그 차이가 생깁니다. `play_with_any_correlation`은 그다음에 무엇이 오는지 보기 위해 이 둘을 보지 않고 케이스를 실행합니다. 이는 Profiles의 적합성이 아닙니다."
 
 #: docs/oasis-player.md
 msgid "Read strictly, where the Profiles leave room:"
-msgstr ""
+msgstr "Profiles에 여지가 있는 곳은 엄격하게 읽습니다:"
 
 #: docs/oasis-player.md
 msgid "an item whose value may vary must still be there (*Server Correlation Value* in the header of every response whose case has one);"
-msgstr ""
+msgstr "값이 달라도 되는 항목도 있기는 해야 합니다(케이스에 있는 모든 응답 헤더의 *Server Correlation Value*)."
 
 #: docs/oasis-player.md
 msgid "an attribute of the case must be in the response, also *Object Group* and the attributes of a vendor;"
-msgstr ""
+msgstr "케이스의 속성은 *Object Group*과 벤더의 속성을 포함해 응답에 있어야 합니다."
 
 #: docs/oasis-player.md
 msgid "*Key Format Type* and the *Hashing Algorithm* of a digest are compared."
-msgstr ""
+msgstr "*Key Format Type*과 다이제스트의 *Hashing Algorithm*을 비교합니다."
 
 #: docs/oasis-player.md
 msgid "Keys the server generated"
-msgstr ""
+msgstr "서버가 생성한 키"
 
 #: docs/oasis-player.md
 msgid "A case that creates a key on the server and then reads it has the key of the server the case was written with: SKFF-M-5-21 expects `ff52f70583d7321722c6d4e5e4605071`. No other server draws that key, and the Profiles let it vary. So does everything that comes of that key: its digest, and what *Encrypt*, *Sign* or *MAC* give with it."
-msgstr ""
+msgstr "서버에서 키를 만든 다음 읽는 케이스에는 케이스를 작성할 때 쓴 서버의 키가 있습니다. SKFF-M-5-21은 `ff52f70583d7321722c6d4e5e4605071`을 예상합니다. 다른 서버가 이 키를 뽑는 일은 없으며, Profiles는 달라도 된다고 합니다. 그 키에서 나오는 모든 것도 마찬가지입니다. 다이제스트, 그리고 그 키로 하는 *Encrypt*, *Sign*, *MAC*의 결과입니다."
 
 #: docs/oasis-player.md
 msgid "The player follows which objects the server generated: those that *Create*, *Create Key Pair*, *Re-key*, *Re-key Key Pair* and *Create Split Key* make, and a key that *Derive Key* makes from one of them. In a batch item that is about such an object (it names it, or its request does), the values of the row above are not compared. For an object the case registers, they are: its key is the case's, and so is its ciphertext."
-msgstr ""
+msgstr "플레이어는 서버가 생성한 객체를 추적합니다. *Create*, *Create Key Pair*, *Re-key*, *Re-key Key Pair*, *Create Split Key*가 만든 것과, 그중 하나에서 *Derive Key*가 만든 키입니다. 그런 객체에 대한 배치 항목에서는(항목이나 그 요청이 객체를 가리킬 때) 위 행의 값을 비교하지 않습니다. 케이스가 등록한 객체에서는 비교합니다. 키가 케이스의 것이므로 암호문도 케이스의 것입니다."
 
 #: docs/oasis-player.md
 msgid "Fourteen of the 49 cases above need this rule: SKFF-M-5 to 12, SKLC-M-1 to 3 and CS-BC-M-1 to 3."
-msgstr ""
+msgstr "위의 케이스 49개 중 14개에 이 규칙이 필요합니다: SKFF-M-5부터 12, SKLC-M-1부터 3, CS-BC-M-1부터 3."
 
 #: docs/oasis-player.md
 msgid "What it cannot do"
-msgstr ""
+msgstr "할 수 없는 것"
 
 #: docs/oasis-player.md
 msgid "**14 of the 609 cases are not read.** They use two names KMIP does not define, which the library's XML decoder refuses ([the known deviations](1)): `TC-CERTATTR-1` and `TC-PKCS12-1` in the three versions, `TC-PKCS12-3-30`, and seven `TC-DLOGIN` cases. None is a mandatory case. The player reports such a case as failed, with the reason."
-msgstr ""
+msgstr "**609개 케이스 중 14개는 읽지 못합니다.** KMIP가 정의하지 않은 이름 두 개를 사용하며, 라이브러리의 XML 디코더가 이를 거부합니다([알려진 편차](1)). 세 버전의 `TC-CERTATTR-1`과 `TC-PKCS12-1`, `TC-PKCS12-3-30`, 그리고 `TC-DLOGIN` 케이스 일곱 개입니다. 필수 케이스는 없습니다. 플레이어는 이런 케이스를 이유와 함께 실패로 보고합니다."
 
 #: docs/oasis-player.md
 msgid "**It does not choose the encoding of a case.** Those of the HTTPS, JSON and XML profiles (`MSGENC-*`) are played as `--encoding` says, like the others: one run for each, with `--only`."
-msgstr ""
+msgstr "**케이스의 인코딩을 고르지 않습니다.** HTTPS, JSON, XML 프로필의 것(`MSGENC-*`)도 나머지처럼 `--encoding`대로 실행합니다. 각각 `--only`로 한 번씩 실행하세요."
 
 #: docs/oasis-player.md
 msgid "**It does not prepare the server.** Some cases need objects, users or settings that exist before the first request."
-msgstr ""
+msgstr "**서버를 준비하지 않습니다.** 첫 요청 전에 객체, 사용자, 설정이 있어야 하는 케이스가 있습니다."
 
 #: docs/oasis-player.md
 msgid "**It sends the values of the case.** When a case encrypts with a generated key and then sends the ciphertext back in *Decrypt*, the player sends the ciphertext written in the case, not the one the server gave. With a mode that checks the ciphertext (padding, an authentication tag), such a case fails. None of the 49 above is one."
-msgstr ""
+msgstr "**케이스의 값을 보냅니다.** 케이스가 생성된 키로 암호화한 다음 *Decrypt*로 암호문을 다시 보낼 때, 플레이어는 서버가 준 것이 아니라 케이스에 쓰인 암호문을 보냅니다. 암호문을 확인하는 모드(패딩, 인증 태그)에서는 이런 케이스가 실패합니다. 위의 49개 중에는 없습니다."
 
 #: docs/oasis-player.md
 msgid "**No user name and password.** The cases that need them carry them in their requests."
-msgstr ""
+msgstr "**사용자 이름과 비밀번호는 없습니다.** 필요한 케이스는 요청에 담고 있습니다."
 
 #: docs/oasis-player.md
 msgid "In `crates/kmipkit-oasis-player`, with no server but the player's own:"
-msgstr ""
+msgstr "`crates/kmipkit-oasis-player`에 있으며, 플레이어 자체의 서버만 사용합니다:"
 
 #: docs/oasis-player.md
 msgid "**The replay double** (`replay`, in the library) answers a client what the case says, with a value of its own for each symbol. `tests/replay.rs` plays every case against it over TLS: the 595 that are read pass, the 49 above among them, and the double checks that each request was the case's too. The 14 that are not read are listed there with their reason, and a case that is read again fails the test until it is taken off the list."
-msgstr ""
+msgstr "**재생용 대역**(라이브러리의 `replay`)은 클라이언트에 케이스대로 응답하며, 기호마다 자체 값을 넣습니다. `tests/replay.rs`는 이를 상대로 모든 케이스를 TLS로 실행합니다. 읽을 수 있는 595개가 위의 49개를 포함해 통과하고, 대역은 요청마다 케이스의 것과 같은지도 확인합니다. 읽지 못하는 14개는 이유와 함께 거기에 나열되어 있으며, 다시 읽을 수 있게 된 케이스는 목록에서 뺄 때까지 테스트를 실패하게 합니다."
 
 #: docs/oasis-player.md
 msgid "**A double that answers something else**: a result that is a failure, another identifier, another key, an item less, an item more. The case fails, and the test checks the step and the item the player names."
-msgstr ""
+msgstr "**다르게 응답하는 대역**: 실패인 결과, 다른 식별자, 다른 키, 항목이 하나 적거나 하나 많은 응답. 케이스는 실패하며, 테스트는 플레이어가 알려 주는 단계와 항목을 확인합니다."
 
 #: docs/oasis-player.md
 msgid "**Every item of every response**, changed and then left out, one at a time (`compare.rs`): some 78,000 answers that are not the case's are told apart, and the 6,600 the rules permit pass."
-msgstr ""
+msgstr "**모든 응답의 모든 항목**을 하나씩 바꾸고, 그다음 빼 봅니다(`compare.rs`). 케이스의 것이 아닌 응답 약 78,000개를 구별해 내고, 규칙이 허용하는 6,600개는 통과합니다."
 
 #: docs/oasis-player.md
 msgid "**The library's client in the player's place**: `tests/client_profiles.rs` sends the mandatory cases of each client profile with typed requests ([the KMIP client profiles](1))."
-msgstr ""
+msgstr "**플레이어 자리에 라이브러리의 클라이언트**: `tests/client_profiles.rs`는 클라이언트 프로필마다의 필수 케이스를 타입 있는 요청으로 보냅니다([KMIP 클라이언트 프로필](1))."
 
 #: docs/oasis-player.md
 msgid "**The program**: its report, its status, `--expect-fail` in both directions, a run that plays nothing, and the cases of the HTTPS, JSON and XML profiles, each in its encoding."
-msgstr ""
+msgstr "**프로그램**: 보고서, 종료 코드, 양쪽 방향의 `--expect-fail`, 아무것도 실행하지 않는 실행, 그리고 HTTPS, JSON, XML 프로필의 케이스를 각각의 인코딩으로 확인합니다."
 
 #: docs/oasis-player.md
 msgid "The example is not built with those of the other pages, which are tests of the library: this crate is not one of its dependencies."
-msgstr ""
+msgstr "이 예제는 라이브러리의 테스트인 다른 페이지의 예제와 함께 빌드하지 않습니다. 이 크레이트는 라이브러리의 의존성이 아닙니다."
 
 #: docs/oasis-player.md
 msgid "`play` takes any `kmipkit::transport::Transport`. `replay` is the replay double: it takes a `kmipkit::transport::Responder`, such as a connection a `kmipkit::transport::listener::Listener` accepted. `case_files` lists the cases of a folder."
-msgstr ""
+msgstr "`play`는 모든 `kmipkit::transport::Transport`를 받습니다. `replay`는 재생용 대역입니다. `kmipkit::transport::listener::Listener`가 수락한 연결 같은 `kmipkit::transport::Responder`를 받습니다. `case_files`는 폴더의 케이스를 나열합니다."
 
 #: docs/secrets.md
 msgid "Freeing memory does not clear it. A key that the library held in a `Vec<u8>` stays in the process until something else overwrites it, and can end up in a core dump, in swap, or in the answer to a bug that reads memory it should not. KMIPKit overwrites with zeros the memory it controls that may hold a secret, using the [`zeroize`](1) crate so that the compiler cannot optimize the write away. The reasons are in [decision 0011](2)."
-msgstr ""
+msgstr "메모리를 해제해도 내용은 지워지지 않습니다. 라이브러리가 `Vec<u8>`에 담았던 키는 다른 것이 덮어쓸 때까지 프로세스에 남아 있으며, 코어 덤프, 스왑, 또는 읽어서는 안 되는 메모리를 읽는 버그의 결과에 들어갈 수 있습니다. KMIPKit은 시크릿이 있을 수 있는, 자신이 관리하는 메모리를 0으로 덮어씁니다. [`zeroize`](1) 크레이트를 사용하므로 컴파일러가 최적화로 이 쓰기를 없앨 수 없습니다. 이유는 [결정 0011](2)에 있습니다."
 
 #: docs/secrets.md
 msgid "This reduces how long a secret lives in memory. It does not make the process safe to inspect while it runs: see [What is not erased](1)."
-msgstr ""
+msgstr "이것은 시크릿이 메모리에 있는 시간을 줄여 줍니다. 실행 중인 프로세스를 들여다봐도 안전하게 만들지는 않습니다: [지우지 않는 것](1)을 참고하세요."
 
 #: docs/secrets.md
 msgid "It is the same in every language, because the memory is the library's. A binding copies a secret into its own language's memory when the program asks for it (a `byte[]`, a `bytes`), and that copy is the program's: each language's guide says what it offers for it."
-msgstr ""
+msgstr "메모리가 라이브러리의 것이므로 모든 언어에서 같습니다. 프로그램이 시크릿을 요청하면 바인딩은 이를 자기 언어의 메모리로 복사하며(`byte[]`, `bytes`), 그 사본은 프로그램의 것입니다. 이를 위해 무엇을 제공하는지는 언어마다의 가이드에 있습니다."
 
 #: docs/secrets.md
 msgid "What a program needs to know is short:"
-msgstr ""
+msgstr "프로그램이 알아야 할 것은 많지 않습니다:"
 
 #: docs/secrets.md
 msgid "Nothing has to be called. A key, a plaintext or a password held by the library is overwritten when the value that holds it is let go."
-msgstr ""
+msgstr "아무것도 호출할 필요가 없습니다. 라이브러리가 가진 키, 평문, 비밀번호는 이를 담은 값을 놓아줄 때 덮어씁니다."
 
 #: docs/secrets.md
 msgid "A copy the program makes is the program's to erase."
-msgstr ""
+msgstr "프로그램이 만든 사본은 프로그램이 지워야 합니다."
 
 #: docs/secrets.md
 msgid "Secrets do not show in what the library prints: a `Secret` prints as `<redacted>`, and traces, previews and the library's own logs, at any level, leave out every byte string ([diagnostics.md](1)). Two things do show everything and are not for a log: the message as it arrived (`raw_ttlv`, `raw_json`, `raw_xml`) and, in Rust, the debug form of a raw tree ([what shows in logs](2)). A third does when a program asks for it: the answer that could not be read, kept in the error by `keep_unread_answer` (off by default) and given only by `unread_answer` ([below](3))."
-msgstr ""
+msgstr "라이브러리가 출력하는 것에는 시크릿이 나타나지 않습니다. `Secret`은 `<redacted>`로 출력되고, 트레이스, 미리 보기, 라이브러리 자체의 로그는 어떤 수준에서든 모든 바이트 문자열을 뺍니다([diagnostics.md](1)). 두 가지는 모든 것을 보여 주므로 로그에 쓰지 마세요. 도착한 그대로의 메시지(`raw_ttlv`, `raw_json`, `raw_xml`)와, Rust에서 원시 트리의 디버그 형식입니다([로그에 나타나는 것](2)). 프로그램이 요청하면 세 번째도 그렇습니다. `keep_unread_answer`(기본적으로 꺼짐)로 오류에 남기고 `unread_answer`로만 제공하는, 읽을 수 없었던 응답입니다([아래](3))."
 
 #: docs/secrets.md
 msgid "An error never quotes a value that can be a key. When a JSON or XML message cannot be read, the error says where and why: for a Byte String or a Big Integer, its type, its length and the first character that is wrong, never the value; for any other value, the value only if it has at most 24 characters (twelve bytes in hexadecimal), and otherwise its length; text found where none belongs, only its length."
-msgstr ""
+msgstr "오류는 키일 수 있는 값을 절대 인용하지 않습니다. JSON이나 XML 메시지를 읽을 수 없으면 오류는 어디가 왜 잘못되었는지 알려 줍니다. Byte String이나 Big Integer라면 타입, 길이, 잘못된 첫 문자를 알려 주고 값은 절대 알려 주지 않습니다. 다른 값이라면 최대 24자(16진수로 12바이트)일 때만 값을 알려 주고, 아니면 길이를 알려 줍니다. 있어서는 안 되는 곳에서 발견한 텍스트는 길이만 알려 줍니다."
 
 #: docs/secrets.md
 msgid "TTLV keeps fewer copies than JSON or XML ([below](1))."
-msgstr ""
+msgstr "TTLV는 JSON이나 XML보다 사본을 적게 남깁니다([아래](1))."
 
 #: docs/secrets.md
 msgid "What is erased, and when"
-msgstr ""
+msgstr "지우는 것과 그 시점"
 
 #: docs/secrets.md
 msgid "`protocol` types"
-msgstr ""
+msgstr "`protocol`의 타입"
 
 #: docs/secrets.md
 msgid "The fields listed below"
-msgstr ""
+msgstr "아래에 나열한 필드"
 
 #: docs/secrets.md
 msgid "They are `Secret<Vec<u8>>` or `Secret<String>` (`src/secret.rs`), erased when dropped."
-msgstr ""
+msgstr "`Secret<Vec<u8>>` 또는 `Secret<String>`(`src/secret.rs`)이며, 드롭될 때 지웁니다."
 
 #: docs/secrets.md
 msgid "Every Byte String, Big Integer and string of every tree"
-msgstr ""
+msgstr "모든 트리의 모든 Byte String, Big Integer, 문자열"
 
 #: docs/secrets.md
 msgid "`impl Drop for Value`. A tree cannot tell a key from a certificate, so it erases them all."
-msgstr ""
+msgstr "`impl Drop for Value`. 트리만 보고는 키와 인증서를 구별할 수 없으므로 모두 지웁니다."
 
 #: docs/secrets.md
 msgid "Allocates the buffer once, at its final size: a buffer that grows leaves copies behind."
-msgstr ""
+msgstr "버퍼를 최종 크기로 한 번만 할당합니다. 커지는 버퍼는 사본을 남기기 때문입니다."
 
 #: docs/secrets.md
 msgid "The encoded request"
-msgstr ""
+msgstr "인코딩된 요청"
 
 #: docs/secrets.md
 msgid "`Zeroizing<Vec<u8>>` in `Client::round_trip`."
-msgstr ""
+msgstr "`Client::round_trip`의 `Zeroizing<Vec<u8>>`."
 
 #: docs/secrets.md
 msgid "The text of a trace or a preview ([diagnostics.md](1))"
-msgstr ""
+msgstr "트레이스나 미리 보기의 텍스트([diagnostics.md](1))"
 
 #: docs/secrets.md
 msgid "Not erased, because no secret is in it: `codec::describe` leaves out every Byte String and Big Integer, and what a credential holds."
-msgstr ""
+msgstr "시크릿이 없으므로 지우지 않습니다. `codec::describe`는 모든 Byte String과 Big Integer, 그리고 자격 증명에 담긴 것을 뺍니다."
 
 #: docs/secrets.md
 msgid "The response message as the server sent it, which every response keeps in `raw_ttlv`, `raw_json` or `raw_xml`"
-msgstr ""
+msgstr "서버가 보낸 그대로의 응답 메시지. 모든 응답이 `raw_ttlv`, `raw_json`, `raw_xml`에 보관합니다"
 
 #: docs/secrets.md
 msgid "`Raw` (`protocol/operations/raw.rs`) holds it in a shared `Secret`: erased when the last response read from that message is dropped. The copies made on the way (the TTLV a JSON or XML message is converted to, the HTTP body) are erased as soon as they are read."
-msgstr ""
+msgstr "`Raw`(`protocol/operations/raw.rs`)가 공유되는 `Secret`에 담습니다. 그 메시지에서 읽은 마지막 응답이 드롭될 때 지웁니다. 도중에 만든 사본(JSON이나 XML 메시지를 변환한 TTLV, HTTP 본문)은 읽자마자 지웁니다."
 
 #: docs/secrets.md
 msgid "The start of an answer that could not be read, kept in the error when the call was told to (`keep_unread_answer`)"
-msgstr ""
+msgstr "호출에서 지정했을 때(`keep_unread_answer`) 오류에 남기는, 읽을 수 없었던 응답의 앞부분"
 
 #: docs/secrets.md
 msgid "`UnreadAnswer` holds it in a `Secret<Vec<u8>>`, and `text()` returns a `Secret<String>` written once at its final size: erased when the error is dropped. Its `Debug` shows its encoding and sizes, and the bytes as redacted. In C, the `kmip_error` keeps the bytes and the text in `Secret`s, erased by `kmip_error_free`."
-msgstr ""
+msgstr "`UnreadAnswer`가 `Secret<Vec<u8>>`에 담고, `text()`는 최종 크기로 한 번에 쓴 `Secret<String>`을 반환합니다. 오류가 드롭될 때 지웁니다. `Debug`는 인코딩과 크기를 보여 주고 바이트는 가립니다. C에서는 `kmip_error`가 바이트와 텍스트를 `Secret`에 보관하며 `kmip_error_free`가 지웁니다."
 
 #: docs/secrets.md
 msgid "The encoded request received from the server"
-msgstr ""
+msgstr "서버에서 받은 인코딩된 요청"
 
 #: docs/secrets.md
 msgid "`Zeroizing<Vec<u8>>` in `s2c::serve`."
-msgstr ""
+msgstr "`s2c::serve`의 `Zeroizing<Vec<u8>>`."
 
 #: docs/secrets.md
 msgid "What is read from the connection: a TTLV message, a JSON or XML document read from TLS, the body of an HTTP response or request"
-msgstr ""
+msgstr "연결에서 읽은 것: TTLV 메시지, TLS에서 읽은 JSON이나 XML 문서, HTTP 응답이나 요청의 본문"
 
 #: docs/secrets.md
 msgid "`Zeroizing<Vec<u8>>` from the first byte, also when reading fails or an asynchronous call is cancelled. A buffer that grows (a document, a chunked body) moves to a larger one through `transport::reserve_erasing`, which erases the old one, so it leaves no copy behind; a body whose length is known is allocated once."
-msgstr ""
+msgstr "첫 바이트부터 `Zeroizing<Vec<u8>>`이며, 읽기가 실패하거나 비동기 호출이 취소되어도 마찬가지입니다. 커지는 버퍼(문서, 청크로 나뉜 본문)는 이전 것을 지우는 `transport::reserve_erasing`을 통해 더 큰 버퍼로 옮기므로 사본을 남기지 않습니다. 길이를 아는 본문은 한 번에 할당합니다."
 
 #: docs/secrets.md
 msgid "What is written to the connection; the JSON or XML text received"
-msgstr ""
+msgstr "연결에 쓴 것, 받은 JSON이나 XML 텍스트"
 
 #: docs/secrets.md
 msgid "`Encoding::write` returns `Zeroizing`; `Encoding::read` erases the text. A text that cannot be read is erased too; its start, up to 1 MiB, goes in `transport::Error::DecodeText` as an `UnreadAnswer`, which the client erases at once unless its setting keeps it (a listener and `Client::serve` never keep it)."
-msgstr ""
+msgstr "`Encoding::write`는 `Zeroizing`을 반환하고, `Encoding::read`는 텍스트를 지웁니다. 읽을 수 없는 텍스트도 지웁니다. 최대 1 MiB인 그 앞부분은 `transport::Error::DecodeText`에 `UnreadAnswer`로 들어가며, 설정으로 남기지 않으면 클라이언트가 바로 지웁니다(리스너와 `Client::serve`는 절대 남기지 않습니다)."
 
 #: docs/secrets.md
 msgid "The PEM data and PKCS#12 archive of the TLS identity, its password, and the passphrase of an encrypted PEM key"
-msgstr ""
+msgstr "TLS 신원의 PEM 데이터와 PKCS#12 아카이브, 그 비밀번호, 암호화된 PEM 키의 패스프레이즈"
 
 #: docs/secrets.md
 msgid "`Zeroizing` in `TlsConfig` and `ListenerConfig`, and in every copy read from them. `Debug` says only whether they are set."
-msgstr ""
+msgstr "`TlsConfig`와 `ListenerConfig`, 그리고 거기서 읽은 모든 사본의 `Zeroizing`. `Debug`는 지정되었는지만 알려 줍니다."
 
 #: docs/secrets.md
 msgid "The secret fields"
-msgstr ""
+msgstr "시크릿 필드"
 
 #: docs/secrets.md
 msgid "A field is a `Secret` if its **tag** can hold a secret, whoever sends it:"
-msgstr ""
+msgstr "누가 보내든, 필드의 **태그**가 시크릿을 담을 수 있으면 그 필드는 `Secret`입니다:"
 
 #: docs/secrets.md
 msgid "`Bytes`; the private numbers of the transparent keys (`key`, `x`, `d`, `private_exponent`, `p` and `q` of RSA, `prime_exponent_p`, `prime_exponent_q`, `crt_coefficient`); `seed` and `key` of *Seed Private Key*. Public numbers and domain parameters are plain `Vec<u8>`."
-msgstr ""
+msgstr "`Bytes`. 투명한 키의 비공개 숫자(`key`, `x`, `d`, `private_exponent`, RSA의 `p`와 `q`, `prime_exponent_p`, `prime_exponent_q`, `crt_coefficient`). *Seed Private Key*의 `seed`와 `key`. 공개 숫자와 도메인 매개변수는 일반 `Vec<u8>`입니다."
 
 #: docs/secrets.md
 msgid "`password`, `salted_password`, `otp_seed`, both hashes"
-msgstr ""
+msgstr "`password`, `salted_password`, `otp_seed`, 두 해시 모두"
 
 #: docs/secrets.md
 msgid "every `password`, `one_time_password`, `hashed_password`, `ticket_value`"
-msgstr ""
+msgstr "모든 `password`, `one_time_password`, `hashed_password`, `ticket_value`"
 
 #: docs/secrets.md
 msgid "`Data` and every *Data* field of a payload"
-msgstr ""
+msgstr "`Data`와 페이로드의 모든 *Data* 필드"
 
 #: docs/secrets.md
 msgid "the data of *Encrypt*, *Decrypt*, *Sign*, *MAC*, *Hash*, *RNG Retrieve*, *RNG Seed*, *Encapsulate*, *Decapsulate*... in both directions. A ciphertext is erased too: the tag does not say which it is."
-msgstr ""
+msgstr "*Encrypt*, *Decrypt*, *Sign*, *MAC*, *Hash*, *RNG Retrieve*, *RNG Seed*, *Encapsulate*, *Decapsulate*... 양쪽 방향의 데이터. 암호문도 지웁니다. 태그만으로는 어느 쪽인지 알 수 없기 때문입니다."
 
 #: docs/secrets.md
 msgid "the bytes of a wrapped key: with the *Wrapping Method* *MAC/sign* they are not encrypted"
-msgstr ""
+msgstr "래핑된 키의 바이트: *Wrapping Method*가 *MAC/sign*이면 암호화되어 있지 않습니다"
 
 #: docs/secrets.md
 msgid "the input and output parameters (they can carry a PIN)"
-msgstr ""
+msgstr "입력과 출력 매개변수(PIN을 담을 수 있습니다)"
 
 #: docs/secrets.md
 msgid "Initialization vectors, signatures, MACs, salts, certificates and correlation values are not secrets and stay `Vec<u8>`."
-msgstr ""
+msgstr "초기화 벡터, 서명, MAC, 솔트, 인증서, 상관 값은 시크릿이 아니므로 `Vec<u8>`로 둡니다."
 
 #: docs/secrets.md
 msgid "An answer kept because it could not be read"
-msgstr ""
+msgstr "읽을 수 없어서 남긴 응답"
 
 #: docs/secrets.md
 msgid "A program diagnosing a server can ask for the answer it cannot read to be kept in the error (`keep_unread_answer`, [configuration](1)). That answer is the server's message as it arrived: whatever keys, passwords or plaintext it carries are in it, and nothing tells them apart. So:"
-msgstr ""
+msgstr "서버를 진단하는 프로그램은 읽을 수 없는 응답을 오류에 남기도록 요청할 수 있습니다(`keep_unread_answer`, [구성](1)). 이 응답은 도착한 그대로의 서버 메시지입니다. 키, 비밀번호, 평문이 있으면 모두 그 안에 있고, 무엇이 그것인지 구별할 방법이 없습니다. 그래서:"
 
 #: docs/secrets.md
 msgid "It is **off by default**, and no profile turns it on."
-msgstr ""
+msgstr "**기본적으로 꺼져 있으며**, 이를 켜는 프로필은 없습니다."
 
 #: docs/secrets.md
 msgid "It is **never printed** by the library: not in the error's message, `Display`, `Debug` or `repr`, not in its hint or detail, not in a trace or a log. Only the accessor gives it: `Error::unread_answer` in Rust, `kmip_error_unread_answer` and `kmip_error_unread_answer_text` in C, the exception's or error's own in each binding."
-msgstr ""
+msgstr "라이브러리는 이를 **절대 출력하지 않습니다**. 오류의 메시지, `Display`, `Debug`, `repr`, 힌트나 세부 정보, 트레이스나 로그에도 나오지 않습니다. 접근자만 이를 제공합니다. Rust에서는 `Error::unread_answer`, C에서는 `kmip_error_unread_answer`와 `kmip_error_unread_answer_text`, 바인딩마다 예외나 오류의 것입니다."
 
 #: docs/secrets.md
 msgid "The library's copy is **erased** with the error, as a `Secret` is."
-msgstr ""
+msgstr "라이브러리의 사본은 `Secret`처럼 오류와 함께 **지웁니다**."
 
 #: docs/secrets.md
 msgid "What a binding copies into its language is the program's, like any other secret it reads: Java, C#, C++ and Go offer to erase their copy (`UnreadAnswer.erase()`, `Erase()`, `erase()`, `Wipe()`), in Node.js its `data` is a `Buffer` the program can erase (`fill(0)`), and a `String` or `str` made from it (Java, C#, Python, Go, Node.js) cannot be erased; Python's `bytes` cannot either. Each language's safety page says what it has."
-msgstr ""
+msgstr "바인딩이 자기 언어로 복사한 것은 읽은 다른 시크릿처럼 프로그램의 것입니다. Java, C#, C++, Go는 사본을 지우는 방법을 제공하고(`UnreadAnswer.erase()`, `Erase()`, `erase()`, `Wipe()`), Node.js에서 그 `data`는 프로그램이 지울 수 있는 `Buffer`입니다(`fill(0)`). 거기서 만든 `String`이나 `str`(Java, C#, Python, Go, Node.js)은 지울 수 없고, Python의 `bytes`도 마찬가지입니다. 언어마다 무엇이 있는지는 해당 언어의 안전 페이지에 있습니다."
 
 #: docs/secrets.md
 msgid "It is **capped**: the limit the program gives, and never more than 1 MiB."
-msgstr ""
+msgstr "**한도가 있습니다**: 프로그램이 지정한 한도까지이며, 절대 1 MiB를 넘지 않습니다."
 
 #: docs/secrets.md
 msgid "Keep it while finding out why a server's answers are not read, and do not send it to a log that others read."
@@ -16595,7 +16595,7 @@ msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`envelope.key()`, a `&str`"
-msgstr ""
+msgstr "`envelope.key()`, a `&str`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`match` on `transport::Error::Configuration`"
@@ -16727,7 +16727,7 @@ msgstr ""
 
 #: docs/upgrading-to-1.5.0.md
 msgid "`key, err := guard.Key(ctx, client, name)`, a `string`"
-msgstr ""
+msgstr "`key, err := guard.Key(ctx, client, name)`, a `string`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "The same, an `ID`: `key.Text` for the text, `key.IsZero()` for none"
