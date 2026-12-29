@@ -512,6 +512,9 @@ fn a_recipe_says_how_often_its_key_is_rotated() {
     assert_eq!(seconds("rotate_every: 90 days"), Some(7_776_000));
     assert_eq!(seconds("rotate_every: 1 day"), Some(86_400));
     assert_eq!(seconds("rotate_every: 12 hours"), Some(43_200));
+    let most = Some(106_751 * 86_400);
+    assert_eq!(seconds("rotate_every: 106751 days"), most);
+    assert_eq!(seconds("rotate_every: 2562024 hours"), most);
     for wrong in [
         "0 days",
         "-1 days",
@@ -524,13 +527,15 @@ fn a_recipe_says_how_often_its_key_is_rotated() {
         "3 months",
         "days",
         "4294967296 days",
+        "106752 days",
+        "2562025 hours",
         "1 day 2 hours",
     ] {
         let error = recipe("Symmetric Key", &format!("rotate_every: {wrong}")).unwrap_err();
         assert_eq!(
             error.to_string(),
             format!(
-                "not a valid policy: line 6, column 19: recipes.k.rotate_every: {wrong:?}: a whole number, 1 or more, then one space and days or hours (90 days)"
+                "not a valid policy: line 6, column 19: recipes.k.rotate_every: {wrong:?}: a whole number, 1 or more, then one space and days or hours (90 days), and at most 106751 days"
             )
         );
     }

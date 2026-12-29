@@ -224,12 +224,9 @@ def test_what_is_inside_a_recipe() -> None:
     ]
     assert key.makes.attributes[1].value == 256
     assert pair.rotate_every is None
-    # A time that a timedelta cannot hold is not said as another, nor an OverflowError.
-    with (
-        Policy.from_yaml(text.replace("90 days", "4000000000 days")) as slow,
-        pytest.raises(AgilityError, match="does not fit") as longest,
-    ):
-        slow.recipe("payments-dek")
+    # A time that a language cannot hold is refused with the policy.
+    with pytest.raises(AgilityError, match="at most 106751 days") as longest:
+        Policy.from_yaml(text.replace("90 days", "4000000000 days"))
     assert longest.value.status == agility.INVALID_POLICY
     assert isinstance(pair.makes, CreateKeyPairRequest)
     for attributes, mask in (

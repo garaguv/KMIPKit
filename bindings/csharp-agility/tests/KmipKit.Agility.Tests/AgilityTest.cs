@@ -148,10 +148,10 @@ public sealed class AgilityTest
                 attributes:
                   Cryptographic Algorithm: AES
                   Cryptographic Length: 256
-                rotate_every: 4000000000 days
+                rotate_every: 106751 days
 
             """);
-        Connected.Fails(AgilityStatus.InvalidPolicy, () => slow.Recipe("dek"));
+        Assert.Equal(TimeSpan.FromDays(106751), slow.Recipe("dek")!.RotateEvery);
         slow.Dispose();
         Assert.Throws<ObjectDisposedException>(() => slow.Recipe("other"));
     }

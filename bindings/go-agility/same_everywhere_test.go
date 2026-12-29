@@ -241,18 +241,12 @@ func TestAClosedObjectSaysWhatItWas(t *testing.T) {
 	}
 }
 
-func TestAnIntervalThatDoesNotFitIsAnError(t *testing.T) {
-	const longest = 106751 // days, of a time.Duration
-	for days, fits := range map[int64]bool{longest: true, longest + 1: false} {
-		policy := must(agility.PolicyFromYAML(strings.Replace(recipes, "90 days", fmt.Sprintf("%d days", days), 1)))
-		defer policy.Close()
-		recipe, err := policy.Recipe("dek")
-		if fits && (err != nil || recipe.RotateEvery.Hours() != float64(days*24)) {
-			t.Errorf("%d days: %+v %v", days, recipe, err)
-		}
-		if !fits && (recipe != nil || kindOf(err) != agility.StatusInvalidPolicy) {
-			t.Errorf("%d days: %+v %v", days, recipe, err)
-		}
+func TestTheLongestIntervalFits(t *testing.T) {
+	policy := must(agility.PolicyFromYAML(strings.Replace(recipes, "90 days", "106751 days", 1)))
+	defer policy.Close()
+	recipe, err := policy.Recipe("dek")
+	if err != nil || recipe.RotateEvery.Hours() != 106751*24 {
+		t.Errorf("%+v %v", recipe, err)
 	}
 }
 
