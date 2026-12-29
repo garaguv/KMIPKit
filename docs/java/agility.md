@@ -86,6 +86,7 @@ looked for.
 | `Certificates`, `CertificateInventory`, `Renewed` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal) (from 1.3.0 on). |
 | `Source`, `Connection`, `Store`, `Change` (its kind; `OTHER` for one of a later library), `Stored` | Policies kept outside the program, kept up to date. |
 | `Profiles` | `load(path)` and `loadText(text)`: a [server profile](../profiles/format.md) loaded into the agility library, for `Connection.profile`. Each library has its own: one loaded with the core's `Profile.load` is not seen here, so a program that needs one in both loads it in both. |
+| `Vendors` | `load(path)` and `loadText(text)`: the [file of a vendor](../../vendors/README.md) loaded into the agility library, for the vendors of the `ClientOptions` of a store. As with the profiles, one loaded with the core's `Kmip.loadVendor` is not seen here. From 1.6.0 on. |
 | `CentralServer`, `ClientReport`, `Delivery`, `Admin` | The central server, and the commands validate, deprecate, restore and check. |
 | `KmsReport`, `CheckAnswer` | [Whether a KMS can make the keys](#whether-a-kms-can-make-the-keys) of a policy, and what each program of a central server answered. |
 | `AgilityException` | What went wrong: its `status()` (`CONFIGURATION`, `INVALID_POLICY`, `IO`, `SIGNATURE`, `UNAVAILABLE`, `FAILED`, `REFUSED`, `INVALID_ARGUMENT`, `INVALID_REQUEST`, `INTERNAL`, [those of a rotation](#keys-by-name-rotation-and-the-inventory), [those of a migration](#migration-re-encryption-and-two-signatures)), and for a policy that cannot be read, its `line()`, `column()` and `key()`. What the server or the connection says is the core's `KmipException`. |
@@ -803,9 +804,10 @@ apart from the program's clients: host, port, `caFile`, `identityFiles`
 `new Connection(options)` takes the `ClientOptions` of the core, and nothing
 else beside it: the whole of a connection, over HTTPS, in JSON or XML, with
 a certificate from memory or in PKCS#12, credentials, a profile. The store
-reads the policies with it, and `store.checkWith` checks a KMS with it. A
-trace and a request hook are of a client, and are refused here. A profile is
-one that the crypto-agility library knows. A central server speaks TTLV over
+reads the policies with it, and `store.checkWith` checks a KMS with it. It may
+have a trace and a request hook, from 1.6.0 on: the store makes
+[a client](#a-client-of-the-program) of it each time. A profile and a vendor are
+ones that the crypto-agility library knows. A central server speaks TTLV over
 TLS only. From 1.4.0 on.
 
 ```java
@@ -852,6 +854,28 @@ Store store = Store.of(Source.kmip(
   throws `IllegalStateException`.
 - The copies the library makes of a password are wiped. A `String` of Java
   cannot be ([secrets](../secrets.md)).
+
+#### A client of the program
+
+`new Connection(client)`, in that function, makes the store use a client of the
+core, connected already: any, also one over a transport of the program
+(`Client.over`), with its trace, its request hook, its credentials and its
+retries. The requests of the store are requests of that client. From 1.6.0 on.
+
+```java
+// A client of the program, with its trace, for each connection of the store.
+Store store = Store.of(Source.central(() -> new Connection(Client.connect(
+    new ClientOptions().host("policies.example.com")
+        .caFile(Path.of("ca.pem")).certificateFile(Path.of("client.pem")).keyFile(Path.of("client.key"))
+        .trace(event -> System.out.println(event.text()))))));
+```
+
+- **The client is the store's**, which closes it: give a new one each time. To the
+  program it is closed from then on.
+- **For a central server** it is one that `Client.serve` would take: not over HTTPS,
+  nor with a connection for each request.
+- Its functions are called on the thread that uses the connection, the program's or
+  one of the library's, and maybe a moment after the store is closed.
 
 A folder, changed while the program runs
 ([`StoreExample.java`](../../bindings/java-agility/examples/StoreExample.java)):
@@ -1133,7 +1157,18 @@ and numbers above:
 | `maxMessageSize(long)` | 0: 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
 | `maxDepth(long)` | 0: 64 | The deepest nesting accepted, at most 128. |
 | `maxConnectionsPerClient(long)` | 0: 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
+| `crlFile(Path)`, `crlPem(byte[])` | none: nothing is looked for | The certificate revocation lists (CRL), PEM, in a file or in memory, in which the certificate of each client and those of its chain are looked for: a revoked one is not let in. The file is read again for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in ([revoked certificates](../tls-recipes.md#revoked-certificates)). A connection already open goes on. From 1.6.0 on, as the two rows below. |
+| `serverNames(List)` | none: any certificate of the authorities | Lets in only the clients whose certificate is for one of these names, a host name or an IP address. |
+| `maxMessageItems(long)` | 0: 16,384 | The most items of a message of a client, counting each structure and each field. |
 | `messageTimeout(Duration)` | null: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on). From 1.2.0 on. |
+
+The defaults have names, from 1.6.0 on. Those of a central server: `CentralServer.DEFAULT_EVERY`,
+`CentralServer.DEFAULT_PING`, `CentralServer.DEFAULT_HANDSHAKES`,
+`CentralServer.DEFAULT_HANDSHAKES_PER_ADDRESS`, `CentralServer.DEFAULT_HANDSHAKE_TIMEOUT`,
+`CentralServer.DEFAULT_MAX_CONNECTIONS`, `CentralServer.DEFAULT_MAX_CONNECTIONS_PER_CLIENT`,
+`CentralServer.DEFAULT_MAX_MESSAGE_SIZE`, `CentralServer.CLIENTS_FILE`, `CentralServer.STATE_FOLDER`
+and `CentralServer.STATUS_FILE`. Those of a store: `Store.DEFAULT_RECONNECT_SHORTEST`,
+`Store.DEFAULT_RECONNECT_LONGEST` and `Store.SHORTEST_INTERVAL`, the last one for both.
 
 A central server and a program of the same process that listens to it
 ([`CentralExample.java`](../../bindings/java-agility/examples/CentralExample.java)):

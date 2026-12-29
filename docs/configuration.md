@@ -406,13 +406,27 @@ cipher suites, how long it waits for each read and write and for a connection,
 how long a whole message may take, and the largest message and the deepest
 nesting it accepts, with the names and the defaults of
 [a listener](#listeners): in Rust, in the `ListenerConfig` it is given; in
-the other languages, in its own options. From 1.6.0 on, what a client sends has
+the other languages, in its own options. From 1.6.0 on, in every language, also:
+
+- the revocation lists in which its clients are looked for (`crl_file`, `crl_pem`):
+  without them, a program whose certificate was revoked is let in. With one that cannot
+  be used, or whose *Next Update* has passed, nobody is;
+- the names that the certificate of a client may be for (`server_names`): without them,
+  any certificate of the authorities is let in;
+- the most items of a message of a client (`max_message_items`), 16,384 by default.
+
+It speaks TTLV over TLS and asks every client for its certificate, so the rest of a
+listener (another encoding, HTTPS, accepting anyone) is not for it. What a client sends has
 64 KiB at most, and the largest message is that of its answer to a
-[check](agility/central-server.md#asking-what-the-kmss-can-do): 2 MiB by default in the
-program and in the languages but Rust, where the listener is given it (`limits`, with
-`max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`). How many connections one client may
+[check](agility/central-server.md#asking-what-the-kmss-can-do): 2 MiB by default, in the
+program and in every language (in Rust, unless the listener is given its `limits`). How many
+connections one client may
 have open is `max_connections_per_client`, 256 by default, and `--max-connections-per-client`
 in the program: the copies of a program that share a certificate are one client.
+
+These defaults, those of the waits of a store and the shortest interval are constants in every
+language: `DEFAULT_EVERY`, `DEFAULT_MAX_CONNECTIONS`, `SHORTEST_INTERVAL`... in Rust, and the same
+in the form of each of the others from 1.6.0 on.
 
 **Zero, and not given**, are the same in these settings, in every language: a
 time, a number or a size of zero is the default (in Rust too for the times of the

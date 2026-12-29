@@ -100,7 +100,9 @@ written by hand anywhere in the binding.
 `Options.WithC` lends those options to another C library, as an
 `unsafe.Pointer` that lives only during the call. It is for the module
 `go-agility`, whose store makes a connection of its own; a program has no use
-for it. From 1.4.0 on.
+for it. From 1.4.0 on. So are `Client.WithRelay`, which gives it a client for that store
+(`kmip_client_relay`), and `LogsToo`, which has its logs go where `EnableLogging` says, both
+from 1.6.0 on.
 
 ## How it is tested
 

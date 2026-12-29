@@ -1735,9 +1735,10 @@ The rest of the listener is in the `ListenerConfig` the server is given: how
 long to wait for each read and write (`timeout`) and for a connection
 (`accept_timeout`), how long a whole message may take (`message_timeout`), and
 the largest message and the deepest nesting accepted (`limits`)
-([the settings of a listener](../configuration.md#listeners)). A central server
-needs no message over 2 MiB: give its listener limits with `max_message_size` at
-`DEFAULT_MAX_MESSAGE_SIZE`, as the program does.
+([the settings of a listener](../configuration.md#listeners)); and whom it lets in:
+the revocation lists (`crl_file`, `crl_pem`) and the names of the certificates
+(`server_name`). A listener that says no `limits` has those of a central server, from
+1.6.0 on: 2 MiB (`DEFAULT_MAX_MESSAGE_SIZE`), 64 levels and 16,384 items.
 
 What it does is logged under `kmipkit::agility`: versions published at
 `info`, files left out and versions refused at `warn`.
