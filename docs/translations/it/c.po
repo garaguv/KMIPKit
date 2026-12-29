@@ -6050,10 +6050,8 @@ msgid "An answer that never comes"
 msgstr "Una risposta che non arriva mai"
 
 #: docs/c/pools.md
-#, fuzzy
-#| msgid "The call fails with `KMIP_STATUS_TIMEOUT` after 120 seconds, or after the `exchange_timeout_ms` of the transport (from 1.6.0 on) or of its `kmip_call`, which comes first. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
 msgid "The call fails with `KMIP_STATUS_TIMEOUT` after the `exchange_timeout_ms` of its `kmip_call`; if that says none, after that of the transport (from 1.6.0 on); and if neither does, after 120 seconds. Until then `kmip_async_pool_free` waits for it. A call with no limit (negative) waits until the reply is given, and so does the free."
-msgstr "La chiamata dà l'errore `KMIP_STATUS_TIMEOUT` dopo 120 secondi, o dopo l'`exchange_timeout_ms` del trasporto (dalla 1.6.0) o del suo `kmip_call`, che prevale. Fino ad allora `kmip_async_pool_free` la aspetta. Una chiamata senza limite (negativo) aspetta finché non si dà il reply, e così la liberazione."
+msgstr "La chiamata dà l'errore `KMIP_STATUS_TIMEOUT` dopo l'`exchange_timeout_ms` del suo `kmip_call`; se questo non lo indica, dopo quello del trasporto (dalla 1.6.0); e se non lo indica nessuno dei due, dopo 120 secondi. Fino ad allora `kmip_async_pool_free` la aspetta. Una chiamata senza limite (negativo) aspetta finché non si dà il reply, e così la liberazione."
 
 #: docs/c/pools.md
 msgid "Called once, when no more messages will be given: when an exchange fails, runs out of time or is cancelled, before that request's completion function; when the pool is freed, before `kmip_async_pool_free` returns; or by `kmip_async_pool_over` when it fails after taking the transport. It runs on the pool's thread, or on the one that frees or makes the pool. Not called if the structure is refused (a `size` not set, no `exchange`). May be null."
@@ -6296,10 +6294,8 @@ msgid "The next bytes of what comes before the TLS handshake, as many as asked f
 msgstr "I byte successivi di ciò che viene prima dell'handshake TLS, tanti quanti se ne chiedono ([dietro un bilanciatore](1)). Dalla 1.5.0."
 
 #: docs/c/server-requests.md
-#, fuzzy
-#| msgid "`incoming.socket()`, from 1.6.0 on, is the number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
 msgid "The number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake. From 1.6.0 on."
-msgstr "`incoming.socket()`, dalla 1.6.0, è il numero del suo socket (un descrittore di file o, su Windows, un `SOCKET`), per usare `setsockopt` su ciò per cui il listener non ha un'impostazione. Il socket resta della libreria: non si chiude, non si legge e non si scrive, e non si usa dopo l'handshake."
+msgstr "Il numero del suo socket (un descrittore di file o, su Windows, un `SOCKET`), per usare `setsockopt` su ciò per cui il listener non ha un'impostazione. Il socket resta della libreria: non chiuderlo, non leggerne e non scriverci, e non usarlo dopo l'handshake. Dalla 1.6.0."
 
 #: docs/c/server-requests.md
 msgid "The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread."

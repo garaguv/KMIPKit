@@ -180,7 +180,7 @@ parola che qui manca la aggiunge nella stessa modifica.
 | re-encrypt | cifrare di nuovo |
 | receipt | ricevuta |
 | recipe | ricetta |
-| refinements, to refine (a shortcut) | affinamenti, affinare |
+| refinements, to refine (a shortcut) | precisazioni, precisare |
 | refuse | rifiutare |
 | rehearsal | simulazione |
 | release (noun, verb) | release, pubblicare |
