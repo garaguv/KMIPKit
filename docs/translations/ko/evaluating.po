@@ -1687,7 +1687,7 @@ msgstr "(Cosmian에 XML 없음)"
 
 #: docs/performance.md
 msgid "HTTPS adds its headers, about 25 µs over the network. On the client, JSON and XML cost about 20 µs more than TTLV for a *Get*: a text is longer and is parsed, and every name in it is looked up (the *Get* response is read in 12 µs from JSON, against 0.6 µs from TTLV). Against Cosmian KMS, JSON adds 70 µs, most of it the server's. Byte strings (keys, data) are written as hexadecimal: twice the size, and 64 KiB of data takes 0.1 to 0.3 ms to write, and as much to read."
-msgstr "HTTPS는 헤더를 더하며, 네트워크에서 약 25 µs입니다. 클라이언트에서 JSON과 XML은 *Get* 하나에 TTLV보다 약 20 µs 더 듭니다. 텍스트는 더 길고 해석해야 하며, 그 안의 모든 이름을 찾아야 합니다(*Get* 응답을 읽는 데 JSON은 12 µs, TTLV는 0.6 µs). Cosmian KMS를 상대로는 JSON이 70 µs를 더하며, 대부분은 서버의 것입니다. 바이트열(키, 데이터)은 16진수로 씁니다. 크기가 두 배이며, 64 KiB의 데이터를 쓰는 데 0.1~0.3 ms가 들고 읽는 데도 그만큼 듭니다."
+msgstr "HTTPS는 헤더를 더하며, 네트워크에서 약 25 µs입니다. 클라이언트에서 JSON과 XML은 *Get* 하나에 TTLV보다 약 20 µs 더 듭니다. 텍스트는 더 길고 해석해야 하며, 그 안의 모든 이름을 찾아야 합니다(*Get* 응답을 읽는 데 JSON은 12 µs, TTLV는 0.6 µs). Cosmian KMS를 상대로는 JSON이 70 µs를 더하며, 대부분은 서버의 것입니다. 바이트열(키, 데이터)은 16진수로 씁니다. 크기가 두 배이며, 64 KiB의 데이터를 쓰는 데 0.1에서 0.3 ms가 들고 읽는 데도 그만큼 듭니다."
 
 #: docs/performance.md
 msgid "**TTLV over TLS is the fastest. Use JSON or XML when the server needs them.**"
@@ -2011,91 +2011,91 @@ msgstr "지연 시간을 가장 짧게 하는 데 중요한 것은 네트워크�
 
 #: docs/performance.md
 msgid "Measuring it yourself"
-msgstr ""
+msgstr "직접 측정하기"
 
 #: docs/performance.md
 msgid "`kmipkit-bench` is in the repository (it is not published):"
-msgstr ""
+msgstr "`kmipkit-bench`는 저장소에 있습니다(게시하지 않습니다):"
 
 #: docs/performance.md
 msgid "measures the library without a network;"
-msgstr ""
+msgstr "네트워크 없이 라이브러리를 측정합니다."
 
 #: docs/performance.md
 msgid "the scenarios against the instant server on the loopback interface; and"
-msgstr ""
+msgstr "루프백 인터페이스에서 즉시 응답하는 서버를 상대로 시나리오를 측정합니다. 그리고"
 
 #: docs/performance.md
 msgid "the same against a KMS. `--help` lists the options: the window of each scenario, the transports, how many connections at once, the profile. `kmipkit-bench serve DIR` runs the instant server alone, to measure a client on another machine. The report is Markdown, with the machine it ran on."
-msgstr ""
+msgstr "KMS를 상대로 같은 것을 측정합니다. `--help`는 옵션을 나열합니다: 시나리오마다의 측정 시간, 전송 방식, 동시 연결 수, 프로필. `kmipkit-bench serve DIR`은 다른 컴퓨터의 클라이언트를 측정할 수 있도록 즉시 응답하는 서버만 실행합니다. 보고서는 Markdown이며 실행한 컴퓨터가 적혀 있습니다."
 
 #: docs/performance.md
 msgid "[`crates/kmipkit-bench/cloud/run.sh`](1) does all of it on two machines of a cloud, from yours: it builds there, starts Cosmian KMS and then the instant server on one, on the same ports (5696 and 9998, the only ones the client needs to reach), measures from the other, and brings the reports back."
-msgstr ""
+msgstr "[`crates/kmipkit-bench/cloud/run.sh`](1)는 사용자의 컴퓨터에서 클라우드의 컴퓨터 두 대로 이 모두를 합니다. 거기서 빌드하고, 한 대에서 Cosmian KMS를, 그다음 즉시 응답하는 서버를 같은 포트(클라이언트가 접근해야 하는 유일한 포트인 5696과 9998)로 시작하고, 다른 한 대에서 측정하고, 보고서를 가져옵니다."
 
 #: docs/performance.md
 msgid "The reports"
-msgstr ""
+msgstr "보고서"
 
 #: docs/performance.md
 msgid "Report"
-msgstr ""
+msgstr "보고서"
 
 #: docs/performance.md
 msgid "Measured against"
-msgstr ""
+msgstr "측정 상대"
 
 #: docs/performance.md
 msgid "Nothing: the library alone, on the client machine"
-msgstr ""
+msgstr "없음: 클라이언트 컴퓨터에서 라이브러리만"
 
 #: docs/performance.md
 msgid "[AWS: the instant server on the same machine](1)"
-msgstr ""
+msgstr "[AWS: 같은 컴퓨터에 있는 즉시 응답하는 서버](1)"
 
 #: docs/performance.md
 msgid "The instant server, on the loopback interface of the client machine"
-msgstr ""
+msgstr "클라이언트 컴퓨터의 루프백 인터페이스에 있는 즉시 응답하는 서버"
 
 #: docs/performance.md
 msgid "[AWS: the instant server on the other machine](1)"
-msgstr ""
+msgstr "[AWS: 다른 컴퓨터에 있는 즉시 응답하는 서버](1)"
 
 #: docs/performance.md
 msgid "The instant server, over the network"
-msgstr ""
+msgstr "네트워크를 통한, 즉시 응답하는 서버"
 
 #: docs/performance.md
 msgid "Cosmian KMS, over the network"
-msgstr ""
+msgstr "네트워크를 통한 Cosmian KMS"
 
 #: docs/performance.md
 msgid "Nothing: the library alone, on a laptop (WSL 2, 20 logical cores)"
-msgstr ""
+msgstr "없음: 노트북에서 라이브러리만(WSL 2, 논리 코어 20개)"
 
 #: docs/performance.md
 msgid "The instant server, on the same laptop"
-msgstr ""
+msgstr "같은 노트북에 있는 즉시 응답하는 서버"
 
 #: docs/performance/aws-codec.md
 msgid "KMIPKit performance without a network"
-msgstr ""
+msgstr "네트워크 없는 KMIPKit의 성능"
 
 #: docs/performance/aws-codec.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:35 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**생성된 파일입니다.** `kmipkit-bench`(`crates/kmipkit-bench`)가 2026-12-12 09:35 UTC에 작성했습니다. 편집하지 말고 다시 실행하세요."
 
 #: docs/performance/aws-codec.md
 msgid "nothing: a server in the same process"
-msgstr ""
+msgstr "없음: 같은 프로세스에 있는 서버"
 
 #: docs/performance/aws-codec.md
 msgid "Processor"
-msgstr ""
+msgstr "프로세서"
 
 #: docs/performance/aws-codec.md
 msgid "Intel(R) Xeon(R) Platinum 8488C, 2 logical cores"
-msgstr ""
+msgstr "Intel(R) Xeon(R) Platinum 8488C, 논리 코어 2개"
 
 #: docs/performance/aws-codec.md
 msgid "3.7 GB"
@@ -2103,43 +2103,43 @@ msgstr "3.7 GB"
 
 #: docs/performance/aws-codec.md
 msgid "Ubuntu 24.04.5 LTS, kernel 7.0.0-1021-aws"
-msgstr ""
+msgstr "Ubuntu 24.04.5 LTS, 커널 7.0.0-1021-aws"
 
 #: docs/performance/aws-codec.md
 msgid "0.3.0, built in release"
-msgstr ""
+msgstr "0.3.0, release로 빌드"
 
 #: docs/performance/aws-codec.md
 msgid "Each scenario"
-msgstr ""
+msgstr "시나리오마다"
 
 #: docs/performance/aws-codec.md
 msgid "1000.00 ms of warm-up, not counted, then 5000.00 ms measured"
-msgstr ""
+msgstr "세지 않는 예열 1000.00 ms, 그다음 측정 5000.00 ms"
 
 #: docs/performance/aws-codec.md
 msgid "To measure it again:"
-msgstr ""
+msgstr "다시 측정하려면:"
 
 #: docs/performance/aws-codec.md
 msgid "A call made against a server in the same process, which answers at once from a cache: what is left is the library, from the application's call to its typed response. Then each step of writing a request and of reading a response, on its own."
-msgstr ""
+msgstr "같은 프로세스에 있는, 캐시에서 바로 응답하는 서버를 상대로 한 호출입니다. 남는 것은 애플리케이션의 호출부터 타입이 있는 응답까지 라이브러리의 시간입니다. 그다음 요청을 쓰고 응답을 읽는 단계를 하나씩 따로 측정했습니다."
 
 #: docs/performance/aws-codec.md
 msgid "Whole calls"
-msgstr ""
+msgstr "호출 전체"
 
 #: docs/performance/aws-codec.md
 msgid "Time of one call"
-msgstr ""
+msgstr "호출 하나의 시간"
 
 #: docs/performance/aws-codec.md
 msgid "Calls per second, one thread"
-msgstr ""
+msgstr "초당 호출, 스레드 하나"
 
 #: docs/performance/aws-codec.md
 msgid "Get (AES-256 key)"
-msgstr ""
+msgstr "Get(AES-256 키)"
 
 #: docs/performance/aws-codec.md
 msgid "3.31 µs"
@@ -2147,7 +2147,7 @@ msgstr "3.31 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB"
-msgstr ""
+msgstr "Encrypt 1 KiB"
 
 #: docs/performance/aws-codec.md
 msgid "4.13 µs"
@@ -2155,7 +2155,7 @@ msgstr "4.13 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB"
-msgstr ""
+msgstr "Encrypt 64 KiB"
 
 #: docs/performance/aws-codec.md
 msgid "126.8 µs"
@@ -2163,7 +2163,7 @@ msgstr "126.8 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Create (AES-256 key)"
-msgstr ""
+msgstr "Create(AES-256 키)"
 
 #: docs/performance/aws-codec.md
 msgid "2.63 µs"
@@ -2171,7 +2171,7 @@ msgstr "2.63 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get"
-msgstr ""
+msgstr "Get 100개의 배치"
 
 #: docs/performance/aws-codec.md
 msgid "298.4 µs"
@@ -2179,19 +2179,19 @@ msgstr "298.4 µs"
 
 #: docs/performance/aws-codec.md
 msgid "Steps"
-msgstr ""
+msgstr "단계"
 
 #: docs/performance/aws-codec.md
 msgid "TTLV size"
-msgstr ""
+msgstr "TTLV 크기"
 
 #: docs/performance/aws-codec.md
 msgid "Throughput"
-msgstr ""
+msgstr "처리량"
 
 #: docs/performance/aws-codec.md
 msgid "Get, request"
-msgstr ""
+msgstr "Get, 요청"
 
 #: docs/performance/aws-codec.md
 msgid "120 B"
@@ -2199,7 +2199,7 @@ msgstr "120 B"
 
 #: docs/performance/aws-codec.md
 msgid "typed message to tree"
-msgstr ""
+msgstr "타입이 있는 메시지를 트리로"
 
 #: docs/performance/aws-codec.md
 msgid "0.20 µs"
@@ -2211,7 +2211,7 @@ msgstr "591 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to TTLV bytes"
-msgstr ""
+msgstr "트리를 TTLV 바이트로"
 
 #: docs/performance/aws-codec.md
 msgid "0.11 µs"
@@ -2223,7 +2223,7 @@ msgstr "1101 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to JSON text"
-msgstr ""
+msgstr "트리를 JSON 텍스트로"
 
 #: docs/performance/aws-codec.md
 msgid "1.91 µs"
@@ -2235,7 +2235,7 @@ msgstr "63 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to XML text"
-msgstr ""
+msgstr "트리를 XML 텍스트로"
 
 #: docs/performance/aws-codec.md
 msgid "2.30 µs"
@@ -2247,7 +2247,7 @@ msgstr "52 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Get, response"
-msgstr ""
+msgstr "Get, 응답"
 
 #: docs/performance/aws-codec.md
 msgid "280 B"
@@ -2255,7 +2255,7 @@ msgstr "280 B"
 
 #: docs/performance/aws-codec.md
 msgid "TTLV bytes to tree"
-msgstr ""
+msgstr "TTLV 바이트를 트리로"
 
 #: docs/performance/aws-codec.md
 msgid "0.64 µs"
@@ -2267,7 +2267,7 @@ msgstr "436 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "JSON text to tree"
-msgstr ""
+msgstr "JSON 텍스트를 트리로"
 
 #: docs/performance/aws-codec.md
 msgid "11.9 µs"
@@ -2279,7 +2279,7 @@ msgstr "24 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "XML text to tree"
-msgstr ""
+msgstr "XML 텍스트를 트리로"
 
 #: docs/performance/aws-codec.md
 msgid "10.0 µs"
@@ -2291,7 +2291,7 @@ msgstr "28 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "tree to typed message"
-msgstr ""
+msgstr "트리를 타입이 있는 메시지로"
 
 #: docs/performance/aws-codec.md
 msgid "0.45 µs"
@@ -2303,7 +2303,7 @@ msgstr "621 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB, request"
-msgstr ""
+msgstr "Encrypt 1 KiB, 요청"
 
 #: docs/performance/aws-codec.md
 msgid "1152 B"
@@ -2343,7 +2343,7 @@ msgstr "152 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 1 KiB, response"
-msgstr ""
+msgstr "Encrypt 1 KiB, 응답"
 
 #: docs/performance/aws-codec.md
 msgid "1184 B"
@@ -2383,7 +2383,7 @@ msgstr "2431 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB, request"
-msgstr ""
+msgstr "Encrypt 64 KiB, 요청"
 
 #: docs/performance/aws-codec.md
 msgid "65664 B"
@@ -2423,7 +2423,7 @@ msgstr "197 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Encrypt 64 KiB, response"
-msgstr ""
+msgstr "Encrypt 64 KiB, 응답"
 
 #: docs/performance/aws-codec.md
 msgid "65696 B"
@@ -2455,7 +2455,7 @@ msgstr "4911 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get, request"
-msgstr ""
+msgstr "Get 100개의 배치, 요청"
 
 #: docs/performance/aws-codec.md
 msgid "6472 B"
@@ -2495,7 +2495,7 @@ msgstr "58 MB/s"
 
 #: docs/performance/aws-codec.md
 msgid "Batch of 100 Get, response"
-msgstr ""
+msgstr "Get 100개의 배치, 응답"
 
 #: docs/performance/aws-codec.md
 msgid "20888 B"
@@ -2535,27 +2535,27 @@ msgstr "420 MB/s"
 
 #: docs/performance/aws-local.md
 msgid "KMIPKit performance against a server"
-msgstr ""
+msgstr "서버를 상대로 한 KMIPKit의 성능"
 
 #: docs/performance/aws-local.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:38 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**생성된 파일입니다.** `kmipkit-bench`(`crates/kmipkit-bench`)가 2026-12-12 09:38 UTC에 작성했습니다. 편집하지 말고 다시 실행하세요."
 
 #: docs/performance/aws-local.md
 msgid "the instant server of kmipkit-bench, in the same process, over the loopback interface"
-msgstr ""
+msgstr "같은 프로세스에 있는, 루프백 인터페이스를 통한 kmipkit-bench의 즉시 응답하는 서버"
 
 #: docs/performance/aws-local.md
 msgid "*Operations per second* counts KMIP operations (a batch of 100 is 100). The times are of one call, from the moment the application makes it to the moment it has the typed response: the median (p50), the 95th and 99th percentiles, and the longest."
-msgstr ""
+msgstr "*초당 작업*은 KMIP 작업을 셉니다(100개의 배치는 100입니다). 시간은 호출 하나의 것이며, 애플리케이션이 호출한 순간부터 타입이 있는 응답을 받은 순간까지입니다: 중앙값(p50), 95번째와 99번째 백분위수, 가장 긴 것."
 
 #: docs/performance/aws-local.md
 msgid "Scenario"
-msgstr ""
+msgstr "시나리오"
 
 #: docs/performance/aws-local.md
 msgid "Operations/s"
-msgstr ""
+msgstr "초당 작업"
 
 #: docs/performance/aws-local.md
 msgid "p95"
@@ -2563,15 +2563,15 @@ msgstr "p95"
 
 #: docs/performance/aws-local.md
 msgid "Longest"
-msgstr ""
+msgstr "최장"
 
 #: docs/performance/aws-local.md
 msgid "Failed"
-msgstr ""
+msgstr "실패"
 
 #: docs/performance/aws-local.md
 msgid "TTLV/TLS"
-msgstr ""
+msgstr "TTLV/TLS"
 
 #: docs/performance/aws-local.md
 msgid "33.0 µs"
@@ -2591,7 +2591,7 @@ msgstr "450.0 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 64 bytes (AES-GCM)"
-msgstr ""
+msgstr "Encrypt 64바이트(AES-GCM)"
 
 #: docs/performance/aws-local.md
 msgid "32.0 µs"
@@ -2611,7 +2611,7 @@ msgstr "550.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 1 KiB (AES-GCM)"
-msgstr ""
+msgstr "Encrypt 1 KiB(AES-GCM)"
 
 #: docs/performance/aws-local.md
 msgid "34.1 µs"
@@ -2631,7 +2631,7 @@ msgstr "524.8 µs"
 
 #: docs/performance/aws-local.md
 msgid "Encrypt 64 KiB (AES-GCM)"
-msgstr ""
+msgstr "Encrypt 64 KiB(AES-GCM)"
 
 #: docs/performance/aws-local.md
 msgid "214.3 µs"
@@ -2683,7 +2683,7 @@ msgstr "500.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "TTLV/HTTPS"
-msgstr ""
+msgstr "TTLV/HTTPS"
 
 #: docs/performance/aws-local.md
 msgid "40.4 µs"
@@ -2703,7 +2703,7 @@ msgstr "473.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "JSON/HTTPS"
-msgstr ""
+msgstr "JSON/HTTPS"
 
 #: docs/performance/aws-local.md
 msgid "63.4 µs"
@@ -2723,7 +2723,7 @@ msgstr "806.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "XML/HTTPS"
-msgstr ""
+msgstr "XML/HTTPS"
 
 #: docs/performance/aws-local.md
 msgid "59.3 µs"
@@ -2743,7 +2743,7 @@ msgstr "791.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, standard KMIP (no profile)"
-msgstr ""
+msgstr "Get, 표준 KMIP(프로필 없음)"
 
 #: docs/performance/aws-local.md
 msgid "33.2 µs"
@@ -2763,7 +2763,7 @@ msgstr "609.9 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, profile Cosmian KMS 5.30.0"
-msgstr ""
+msgstr "Get, Cosmian KMS 5.30.0 프로필"
 
 #: docs/performance/aws-local.md
 msgid "33.7 µs"
@@ -2875,7 +2875,7 @@ msgstr "462.1 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, connection kept open"
-msgstr ""
+msgstr "Get, 열어 둔 연결"
 
 #: docs/performance/aws-local.md
 msgid "36.9 µs"
@@ -2891,7 +2891,7 @@ msgstr "475.7 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, a new connection per request"
-msgstr ""
+msgstr "Get, 요청마다 새 연결"
 
 #: docs/performance/aws-local.md
 msgid "2.14 ms"
@@ -2911,7 +2911,7 @@ msgstr "2.61 ms"
 
 #: docs/performance/aws-local.md
 msgid "Batch of 1 Get"
-msgstr ""
+msgstr "Get 1개의 배치"
 
 #: docs/performance/aws-local.md
 msgid "33.5 µs"
@@ -2927,7 +2927,7 @@ msgstr "581.6 µs"
 
 #: docs/performance/aws-local.md
 msgid "Batch of 10 Get"
-msgstr ""
+msgstr "Get 10개의 배치"
 
 #: docs/performance/aws-local.md
 msgid "59.6 µs"
@@ -2963,7 +2963,7 @@ msgstr "688.4 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, synchronous pool (threads)"
-msgstr ""
+msgstr "Get, 동기 풀(스레드)"
 
 #: docs/performance/aws-local.md
 msgid "33.9 µs"
@@ -2979,7 +2979,7 @@ msgstr "546.2 µs"
 
 #: docs/performance/aws-local.md
 msgid "Get, asynchronous pool (tokio tasks)"
-msgstr ""
+msgstr "Get, 비동기 풀(tokio 태스크)"
 
 #: docs/performance/aws-local.md
 msgid "35.8 µs"
@@ -3091,11 +3091,11 @@ msgstr "44.44 ms"
 
 #: docs/performance/aws-instant.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:44 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**생성된 파일입니다.** `kmipkit-bench`(`crates/kmipkit-bench`)가 2026-12-12 09:44 UTC에 작성했습니다. 편집하지 말고 다시 실행하세요."
 
 #: docs/performance/aws-instant.md
 msgid "the instant server of kmipkit-bench, server m7i-flex.large at 172.31.90.41, client c7i-flex.large"
-msgstr ""
+msgstr "kmipkit-bench의 즉시 응답하는 서버, 서버 m7i-flex.large(172.31.90.41), 클라이언트 c7i-flex.large"
 
 #: docs/performance/aws-instant.md
 msgid "122.0 µs"
@@ -3555,11 +3555,11 @@ msgstr "3.81 ms"
 
 #: docs/performance/aws-cosmian.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 09:41 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**생성된 파일입니다.** `kmipkit-bench`(`crates/kmipkit-bench`)가 2026-12-12 09:41 UTC에 작성했습니다. 편집하지 말고 다시 실행하세요."
 
 #: docs/performance/aws-cosmian.md
 msgid "Cosmian KMS 5.30.0 in Docker, server m7i-flex.large at 172.31.90.41, client c7i-flex.large"
-msgstr ""
+msgstr "Docker에 있는 Cosmian KMS 5.30.0, 서버 m7i-flex.large(172.31.90.41), 클라이언트 c7i-flex.large"
 
 #: docs/performance/aws-cosmian.md
 msgid "283.9 µs"
@@ -3907,11 +3907,11 @@ msgstr "101.58 ms"
 
 #: docs/performance/laptop-without-network.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 08:27 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**생성된 파일입니다.** `kmipkit-bench`(`crates/kmipkit-bench`)가 2026-12-12 08:27 UTC에 작성했습니다. 편집하지 말고 다시 실행하세요."
 
 #: docs/performance/laptop-without-network.md
 msgid "12th Gen Intel(R) Core(TM) i7-12700H, 20 logical cores"
-msgstr ""
+msgstr "12th Gen Intel(R) Core(TM) i7-12700H, 논리 코어 20개"
 
 #: docs/performance/laptop-without-network.md
 msgid "7.6 GB"
@@ -3919,11 +3919,11 @@ msgstr "7.6 GB"
 
 #: docs/performance/laptop-without-network.md
 msgid "Ubuntu 26.04.1 LTS, kernel 6.18.58.1-microsoft-standard-WSL2"
-msgstr ""
+msgstr "Ubuntu 26.04.1 LTS, 커널 6.18.58.1-microsoft-standard-WSL2"
 
 #: docs/performance/laptop-without-network.md
 msgid "500.00 ms of warm-up, not counted, then 2000.00 ms measured"
-msgstr ""
+msgstr "세지 않는 예열 500.00 ms, 그다음 측정 2000.00 ms"
 
 #: docs/performance/laptop-without-network.md
 msgid "2.19 µs"
@@ -4183,7 +4183,7 @@ msgstr "550 MB/s"
 
 #: docs/performance/laptop-instant-server.md
 msgid "**Generated file.** Written by `kmipkit-bench` (`crates/kmipkit-bench`) on 2026-12-12 08:52 UTC. Run it again rather than edit it."
-msgstr ""
+msgstr "**생성된 파일입니다.** `kmipkit-bench`(`crates/kmipkit-bench`)가 2026-12-12 08:52 UTC에 작성했습니다. 편집하지 말고 다시 실행하세요."
 
 #: docs/performance/laptop-instant-server.md
 msgid "47.2 µs"
@@ -4611,455 +4611,455 @@ msgstr "8.48 ms"
 
 #: docs/evaluating/security.md
 msgid "What KMIPKit is trusted with, who it defends against and how, what it reads from the network, where its `unsafe` code is, and what checks run on every change. To report a vulnerability, see [`SECURITY.md`](1)."
-msgstr ""
+msgstr "KMIPKit에 무엇을 맡기는지, 누구로부터 어떻게 방어하는지, 네트워크에서 무엇을 읽는지, `unsafe` 코드가 어디에 있는지, 변경마다 어떤 검사를 실행하는지 설명합니다. 취약점을 신고하려면 [`SECURITY.md`](1)를 참고하세요."
 
 #: docs/evaluating/security.md
 msgid "Vulnerability history"
-msgstr ""
+msgstr "취약점 이력"
 
 #: docs/evaluating/security.md
 msgid "None reported, no advisory published. The history of the repository starts on 2026-12-07, so that says little yet."
-msgstr ""
+msgstr "신고된 것도 게시된 권고도 없습니다. 저장소의 이력이 2026-12-07에 시작하므로, 이것이 말해 주는 바는 아직 거의 없습니다."
 
 #: docs/evaluating/security.md
 msgid "Has it been audited?"
-msgstr ""
+msgstr "감사를 받았는가?"
 
 #: docs/evaluating/security.md
 msgid "No. No external security audit, no penetration test, no bug bounty."
-msgstr ""
+msgstr "아니요. 외부 보안 감사도, 침투 테스트도, 버그 포상금도 없습니다."
 
 #: docs/evaluating/security.md
 msgid "What does it parse from the network?"
-msgstr ""
+msgstr "네트워크에서 온 무엇을 해석하는가?"
 
 #: docs/evaluating/security.md
 msgid "KMIP messages in TTLV (its own decoder), JSON (`serde_json`), XML (`roxmltree`, no DTDs), and HTTP/1.1 responses (its own reader). TLS records are OpenSSL's."
-msgstr ""
+msgstr "TTLV(자체 디코더), JSON(`serde_json`), XML(`roxmltree`, DTD 없음)로 된 KMIP 메시지와 HTTP/1.1 응답(자체 리더)입니다. TLS 레코드는 OpenSSL이 처리합니다."
 
 #: docs/evaluating/security.md
 msgid "Is that fuzzed?"
-msgstr ""
+msgstr "이를 퍼징하는가?"
 
 #: docs/evaluating/security.md
 msgid "Yes, all that `kmipkit` reads: twelve fuzzers, twenty seconds each on every pull request and every push to `main`, `release/*` and `hotfix/*`, and ten minutes each every night."
-msgstr ""
+msgstr "예, `kmipkit`이 읽는 모든 것을 퍼징합니다. 퍼저 열두 개를 모든 pull request와 `main`, `release/*`, `hotfix/*`로의 모든 푸시에서 각각 20초 동안, 매일 밤 각각 10분 동안 실행합니다."
 
 #: docs/evaluating/security.md
 msgid "`unsafe` code"
-msgstr ""
+msgstr "`unsafe` 코드"
 
 #: docs/evaluating/security.md
 msgid "Refused by the compiler in the Rust library, but in one file with the few calls to OpenSSL that the crate `openssl` does not have. Allowed in three crates, the C ABIs of the library and of crypto-agility and the PKCS#11 module, which are `unsafe` by nature."
-msgstr ""
+msgstr "`openssl` 크레이트에 없는 몇 가지 OpenSSL 호출이 있는 파일 하나를 제외하고, Rust 라이브러리에서는 컴파일러가 거부합니다. 성격상 `unsafe`인 세 크레이트, 즉 라이브러리와 암호 민첩성의 C ABI와 PKCS#11 모듈에서는 허용됩니다."
 
 #: docs/evaluating/security.md
 msgid "Overwritten with zeros when freed, where the library controls the memory. A reduction, not a guarantee; the limits are listed."
-msgstr ""
+msgstr "라이브러리가 메모리를 관리하는 곳에서는 해제할 때 0으로 덮어씁니다. 위험을 줄이는 것이지 보장이 아니며, 한계는 목록으로 정리되어 있습니다."
 
 #: docs/evaluating/security.md
 msgid "Secrets in logs"
-msgstr ""
+msgstr "로그의 시크릿"
 
 #: docs/evaluating/security.md
 msgid "The library's own logs are off by default, and never carry a key, a password or the data of a cryptographic operation: a test runs a key's whole life at the most detailed level and looks for each secret, in every language. What it gives a program to log (traces, previews, `Debug` output, error messages) hides keys, passwords and every byte string. The logs do carry host names and the identifiers and names of objects ([diagnostics](1))."
-msgstr ""
+msgstr "라이브러리 자체의 로그는 기본적으로 꺼져 있으며, 키, 비밀번호, 암호 작업의 데이터를 절대 담지 않습니다. 모든 언어에서, 가장 자세한 수준으로 키의 수명 주기 전체를 실행하고 시크릿마다 찾아보는 테스트가 있습니다. 로그에 남기도록 프로그램에 주는 것(트레이스, 미리 보기, `Debug` 출력, 오류 메시지)에서는 키, 비밀번호, 모든 바이트열을 감춥니다. 로그에는 호스트 이름과 객체의 식별자와 이름이 들어갑니다([진단](1))."
 
 #: docs/evaluating/security.md
 msgid "TLS defaults"
-msgstr ""
+msgstr "TLS 기본값"
 
 #: docs/evaluating/security.md
 msgid "TLS 1.2 or later; the server's certificate and name are verified. Turning verification off is a method with `insecure` in its name."
-msgstr ""
+msgstr "TLS 1.2 이상이며, 서버의 인증서와 이름을 검증합니다. 검증을 끄는 것은 이름에 `insecure`가 들어 있는 메서드입니다."
 
 #: docs/evaluating/security.md
 msgid "Telemetry"
-msgstr ""
+msgstr "원격 측정"
 
 #: docs/evaluating/security.md
 msgid "None. The library connects to the server it is told and to nothing else."
-msgstr ""
+msgstr "없습니다. 라이브러리는 지정한 서버에만 연결합니다."
 
 #: docs/evaluating/security.md
 msgid "Dependencies"
-msgstr ""
+msgstr "의존성"
 
 #: docs/evaluating/security.md
 msgid "[Supply chain](1): 15 crates linked, checked daily against the RustSec advisories."
-msgstr ""
+msgstr "[공급망](1): 링크되는 크레이트 15개이며, RustSec 권고와 매일 대조합니다."
 
 #: docs/evaluating/security.md
 msgid "What it is trusted with"
-msgstr ""
+msgstr "무엇을 맡기는지"
 
 #: docs/evaluating/security.md
 msgid "A KMIP client sits between an application and the server that holds its keys. What passes through KMIPKit, and so what an attacker would want from it:"
-msgstr ""
+msgstr "KMIP 클라이언트는 애플리케이션과 그 키를 보관하는 서버 사이에 있습니다. KMIPKit을 지나가는 것, 따라서 공격자가 원할 만한 것은 다음과 같습니다:"
 
 #: docs/evaluating/security.md
 msgid "**Key material**, when the application asks for a key (*Get*, *Export*) or sends one (*Register*, *Import*), and the **plaintext** of what it asks the server to encrypt, decrypt or sign."
-msgstr ""
+msgstr "**키 자료**: 애플리케이션이 키를 요청하거나(*Get*, *Export*) 보낼 때(*Register*, *Import*). 그리고 서버에 암호화, 복호화, 서명을 요청하는 것의 **평문**."
 
 #: docs/evaluating/security.md
 msgid "**Credentials**: the private key of the client's TLS certificate, and any password or ticket sent in a request."
-msgstr ""
+msgstr "**자격 증명**: 클라이언트의 TLS 인증서의 개인 키와, 요청에 담아 보내는 비밀번호나 티켓."
 
 #: docs/evaluating/security.md
 msgid "**The authority to act**: whoever can send requests as this client can use, revoke or destroy the keys the server lets it touch."
-msgstr ""
+msgstr "**행동할 권한**: 이 클라이언트로서 요청을 보낼 수 있는 쪽은, 서버가 이 클라이언트에 허용하는 키를 사용하거나, 폐기하거나, 파기할 수 있습니다."
 
 #: docs/evaluating/security.md
 msgid "Who it defends against"
-msgstr ""
+msgstr "누구로부터 방어하는지"
 
 #: docs/evaluating/security.md
 msgid "Threat"
-msgstr ""
+msgstr "위협"
 
 #: docs/evaluating/security.md
 msgid "**Someone on the network** reading or changing the traffic, or posing as the server"
-msgstr ""
+msgstr "트래픽을 읽거나 바꾸는, 또는 서버인 척하는 **네트워크의 누군가**"
 
 #: docs/evaluating/security.md
 msgid "Every connection is TLS (OpenSSL), 1.2 or later; KMIP allows nothing older and nothing older is offered. The server's certificate chain and host name are verified against the authorities given, or the system's. The library's own transports have no plaintext mode."
-msgstr ""
+msgstr "모든 연결은 1.2 이상의 TLS(OpenSSL)입니다. KMIP는 그보다 오래된 것을 허용하지 않으며, 라이브러리도 제안하지 않습니다. 서버의 인증서 체인과 호스트 이름을 지정한 인증 기관이나 시스템의 것으로 검증합니다. 라이브러리 자체의 전송 방식에는 평문 모드가 없습니다."
 
 #: docs/evaluating/security.md
 msgid "It does not pin certificates. It does not look whether the server's certificate was revoked unless it is given the revocation lists (`TlsConfig::crl_file`, from 1.5.0 on), and it never downloads one. It uses OpenSSL's default cipher suites unless told others (`TlsConfig::cipher_list`, `cipher_suites`). `insecure_skip_verification()` exists, for tests, and turns the check off for who calls it."
-msgstr ""
+msgstr "인증서를 고정(pinning)하지 않습니다. 폐기 목록을 지정하지 않으면(`TlsConfig::crl_file`, 1.5.0부터) 서버의 인증서가 폐기되었는지 보지 않으며, 목록을 절대 다운로드하지 않습니다. 달리 지정하지 않으면(`TlsConfig::cipher_list`, `cipher_suites`) OpenSSL의 기본 암호 스위트를 사용합니다. `insecure_skip_verification()`은 테스트용으로 있으며, 호출한 쪽의 검증을 끕니다."
 
 #: docs/evaluating/security.md
 msgid "**A server that is hostile, compromised or just wrong**, sending anything at all"
-msgstr ""
+msgstr "무엇이든 보내는, **적대적이거나, 침해되었거나, 그저 잘못된 서버**"
 
 #: docs/evaluating/security.md
 msgid "Nothing read from the other end makes the library panic or read out of bounds: it ends in an error. Decoders are strict (lengths, padding sizes, UTF-8, nesting, no trailing bytes) and bounded: a response larger than 16 MiB or nested deeper than 64 levels is refused (and no setting lets one nest deeper than 128, so that none can overflow the stack: [what each call uses](1)), the depth and the number of attributes of an XML are looked at before it is parsed, an HTTP line longer than 8 KiB or more than 100 headers is refused, every read has a timeout (30 seconds by default), and so has every exchange as a whole (120 seconds by default, `exchange_timeout`), so that a server that answers a byte at a time cannot hold a call for ever. [Fuzzing](2) looks for the exceptions."
-msgstr ""
+msgstr "상대방에게서 읽은 어떤 것도 라이브러리를 패닉하게 하거나 경계 밖을 읽게 하지 않으며, 오류로 끝납니다. 디코더는 엄격하고(길이, 패딩 크기, UTF-8, 중첩, 뒤에 남는 바이트 없음) 한도가 있습니다. 16 MiB보다 크거나 64단계보다 깊게 중첩된 응답은 거부합니다(어떤 것도 스택을 넘치게 할 수 없도록, 128단계보다 깊은 중첩을 허용하는 설정은 없습니다: [호출마다 사용하는 것](1)). XML은 해석하기 전에 깊이와 속성의 수를 봅니다. 8 KiB보다 긴 HTTP 줄이나 100개가 넘는 헤더는 거부합니다. 모든 읽기에 타임아웃이 있고(기본 30초), 교환 전체에도 있으므로(기본 120초, `exchange_timeout`), 한 번에 한 바이트씩 응답하는 서버가 호출을 영원히 붙잡아 둘 수 없습니다. 예외는 [퍼징](2)으로 찾습니다."
 
 #: docs/evaluating/security.md
 msgid "It cannot know that a well-formed answer is a lie. A hostile server can return the wrong key or say \"destroyed\" and keep it. Trust in the server is the premise of KMIP."
-msgstr ""
+msgstr "형식이 올바른 응답이 거짓인지는 알 수 없습니다. 적대적인 서버는 잘못된 키를 반환하거나, 파기했다고 말하고 키를 보관할 수 있습니다. 서버에 대한 신뢰는 KMIP의 전제입니다."
 
 #: docs/evaluating/security.md
 msgid "**Someone who gets the process's memory later**: a core dump, swap, a bug elsewhere that reads freed memory"
-msgstr ""
+msgstr "**나중에 프로세스의 메모리를 손에 넣는 누군가**: 코어 덤프, 스왑, 해제된 메모리를 읽는 다른 곳의 버그"
 
 #: docs/evaluating/security.md
 msgid "Keys, passwords, plaintext and whole messages are overwritten with zeros when dropped ([secrets.md](1))."
-msgstr ""
+msgstr "키, 비밀번호, 평문, 메시지 전체를 드롭할 때 0으로 덮어씁니다([secrets.md](1))."
 
 #: docs/evaluating/security.md
 msgid "It does not protect a running process from someone who can read its memory. OpenSSL's buffers, the JSON and XML parsers' copies and the copies the application makes are outside its control; [secrets.md](1) lists them."
-msgstr ""
+msgstr "실행 중인 프로세스를 그 메모리를 읽을 수 있는 누군가로부터 보호하지는 않습니다. OpenSSL의 버퍼, JSON과 XML 파서의 사본, 애플리케이션이 만드는 사본은 라이브러리의 통제 밖에 있으며, [secrets.md](1)에 나열되어 있습니다."
 
 #: docs/evaluating/security.md
 msgid "**Secrets leaking through logs and error messages**"
-msgstr ""
+msgstr "**로그와 오류 메시지를 통한 시크릿 유출**"
 
 #: docs/evaluating/security.md
 msgid "The library writes to no log, file or standard stream unless it is told to: its logs are off by default, turned on by the program or by `KMIPKIT_LOG`, and leave out every secret (a test in each language runs a key's whole life at `trace` and looks for each secret as text, hexadecimal and base64); `KMIPKIT_LOG_FILE` is created readable by its owner only. The `Debug` output of keys and credentials shows `<redacted>`. Traces and previews hide every byte string and big integer, and passwords ([diagnostics.md](1))."
-msgstr ""
+msgstr "라이브러리는 지시하지 않으면 어떤 로그, 파일, 표준 스트림에도 쓰지 않습니다. 로그는 기본적으로 꺼져 있고, 프로그램이나 `KMIPKIT_LOG`로 켜며, 모든 시크릿을 뺍니다(언어마다 있는 테스트가 `trace`로 키의 수명 주기 전체를 실행하고 시크릿마다 텍스트, 16진수, base64로 찾아봅니다). `KMIPKIT_LOG_FILE`은 소유자만 읽을 수 있게 만듭니다. 키와 자격 증명의 `Debug` 출력에는 `<redacted>`가 나옵니다. 트레이스와 미리 보기는 모든 바이트열과 큰 정수, 비밀번호를 감춥니다([diagnostics.md](1))."
 
 #: docs/evaluating/security.md
 msgid "Names and identifiers of objects, and host names, do appear in traces and logs. A response's raw message (`raw_ttlv`...) is the message, key included: it is erased when dropped, and it is the program's to keep out of logs."
-msgstr ""
+msgstr "객체의 이름과 식별자, 호스트 이름은 트레이스와 로그에 나옵니다. 응답의 원시 메시지(`raw_ttlv`...)는 키를 포함한 메시지 그대로입니다. 드롭할 때 지우며, 로그에 남기지 않는 것은 프로그램의 책임입니다."
 
 #: docs/evaluating/security.md
 msgid "**A request performed twice** because a connection dropped"
-msgstr ""
+msgstr "연결이 끊겨서 **두 번 수행되는 요청**"
 
 #: docs/evaluating/security.md
 msgid "A request is sent again only if it only reads, if the program named its operation in `Retry` (`also`), or if the connection failed while opening, when nothing had been sent ([connections.md](1))."
-msgstr ""
+msgstr "읽기만 하는 요청이거나, 프로그램이 `Retry`(`also`)에 그 작업을 지정했거나, 아무것도 보내지 않은 채 연결을 여는 중에 실패했을 때만 요청을 다시 보냅니다([connections.md](1))."
 
 #: docs/evaluating/security.md
 msgid "**An incoming connection from anyone**, when the program listens for server-to-client requests"
-msgstr ""
+msgstr "프로그램이 서버에서 클라이언트로 오는 요청을 수신할 때, **누구에게서나 들어오는 연결**"
 
 #: docs/evaluating/security.md
 msgid "The listener is off unless the program starts one. It must be given a certificate and the authority of the servers it accepts; accepting any peer is `insecure_accept_anyone()`."
-msgstr ""
+msgstr "프로그램이 시작하지 않으면 리스너는 꺼져 있습니다. 인증서와, 받아들일 서버의 인증 기관을 지정해야 합니다. 아무 상대나 받아들이는 것은 `insecure_accept_anyone()`입니다."
 
 #: docs/evaluating/security.md
 msgid "Outside what the library defends: the security of the KMIP server; a host that is already compromised; the application's own handling of what it receives; timing and other side channels of the server's operations; vulnerabilities in OpenSSL, which is the system's to patch (except in the files of a release that carry OpenSSL built in, which a new release of KMIPKit patches: [which they are](1))."
-msgstr ""
+msgstr "라이브러리가 방어하는 범위 밖: KMIP 서버의 보안. 이미 침해된 호스트. 애플리케이션이 받은 것을 다루는 방식. 서버의 작업에 대한 타이밍과 그 밖의 부채널. OpenSSL의 취약점. OpenSSL의 패치는 시스템의 몫입니다(OpenSSL을 포함한 릴리스의 파일은 예외이며, KMIPKit의 새 릴리스가 패치합니다: [어느 것인지](1))."
 
 #: docs/evaluating/security.md
 msgid "**The caller is trusted.** The application, and in C the caller of the ABI, is inside the trust boundary: the library validates what comes from the network, not that a C program kept the rules of the header."
-msgstr ""
+msgstr "**호출하는 쪽은 신뢰합니다.** 애플리케이션과, C에서는 ABI를 호출하는 쪽이 신뢰 경계 안에 있습니다. 라이브러리는 네트워크에서 온 것을 검증하며, C 프로그램이 헤더의 규칙을 지켰는지는 검증하지 않습니다."
 
 #: docs/evaluating/security.md
 msgid "What is read from the network"
-msgstr ""
+msgstr "네트워크에서 읽는 것"
 
 #: docs/evaluating/security.md
 msgid "Everything a peer can make the library read, and what reads it:"
-msgstr ""
+msgstr "상대방이 라이브러리에 읽게 만들 수 있는 모든 것과, 이를 읽는 것입니다:"
 
 #: docs/evaluating/security.md
 msgid "Input"
-msgstr ""
+msgstr "입력"
 
 #: docs/evaluating/security.md
 msgid "TLS records and certificates"
-msgstr ""
+msgstr "TLS 레코드와 인증서"
 
 #: docs/evaluating/security.md
 msgid "Not KMIPKit's code."
-msgstr ""
+msgstr "KMIPKit의 코드가 아닙니다."
 
 #: docs/evaluating/security.md
 msgid "The framing of a message on a TLS stream"
-msgstr ""
+msgstr "TLS 스트림에서 메시지의 프레이밍"
 
 #: docs/evaluating/security.md
 msgid "The 8-byte header says the length; a length over the limit is refused before anything is allocated for it."
-msgstr ""
+msgstr "8바이트 헤더에 길이가 있습니다. 한도를 넘는 길이는 이를 위해 무엇이든 할당하기 전에 거부합니다."
 
 #: docs/evaluating/security.md
 msgid "`ttlv::decode`, written for this library"
-msgstr ""
+msgstr "이 라이브러리를 위해 작성한 `ttlv::decode`"
 
 #: docs/evaluating/security.md
 msgid "Fixed lengths per type, sizes that are multiples of eight, booleans 0 or 1, valid UTF-8, children that end where their structure ends."
-msgstr ""
+msgstr "타입마다 고정된 길이, 8의 배수인 크기, 0이나 1인 불리언, 유효한 UTF-8, 구조체가 끝나는 곳에서 끝나는 자식."
 
 #: docs/evaluating/security.md
 msgid "`serde_json`, into `codec::json`"
-msgstr ""
+msgstr "`serde_json`에서 `codec::json`으로"
 
 #: docs/evaluating/security.md
 msgid "The depth is checked before the text is parsed, and no tree of the JSON is made: each item is read into its place in the message. Anything the KMIP Profiles do not allow (unknown members, fractional numbers) is an error."
-msgstr ""
+msgstr "텍스트를 해석하기 전에 깊이를 확인하며, JSON의 트리를 만들지 않습니다. 항목마다 메시지에서의 자리로 바로 읽습니다. KMIP Profiles가 허용하지 않는 것(알 수 없는 멤버, 소수)은 오류입니다."
 
 #: docs/evaluating/security.md
 msgid "XML"
-msgstr ""
+msgstr "XML"
 
 #: docs/evaluating/security.md
 msgid "`roxmltree`, then `codec::xml`"
-msgstr ""
+msgstr "`roxmltree`, 그다음 `codec::xml`"
 
 #: docs/evaluating/security.md
 msgid "DTDs are refused, and the parser has no external entities to resolve. Unknown attributes and stray text are errors."
-msgstr ""
+msgstr "DTD는 거부하며, 파서에는 해석할 외부 엔터티가 없습니다. 알 수 없는 속성과 엉뚱한 텍스트는 오류입니다."
 
 #: docs/evaluating/security.md
 msgid "HTTP/1.1 responses (and requests, in the listener)"
-msgstr ""
+msgstr "HTTP/1.1 응답(리스너에서는 요청도)"
 
 #: docs/evaluating/security.md
 msgid "`transport/https.rs`, written for this library"
-msgstr ""
+msgstr "이 라이브러리를 위해 작성한 `transport/https.rs`"
 
 #: docs/evaluating/security.md
 msgid "Status line, headers, `Content-Length` and chunked bodies. Bounded lines and header counts. A head that two readers could understand in two ways is refused. No redirects, no cookies, no compression."
-msgstr ""
+msgstr "상태 줄, 헤더, `Content-Length`, 청크로 나눈 본문. 줄과 헤더 수에 한도가 있습니다. 두 리더가 두 가지로 이해할 수 있는 헤더 부분은 거부합니다. 리디렉션, 쿠키, 압축은 없습니다."
 
 #: docs/evaluating/security.md
 msgid "KMIP messages, payloads, attributes, objects"
-msgstr ""
+msgstr "KMIP 메시지, 페이로드, 속성, 객체"
 
 #: docs/evaluating/security.md
 msgid "Every field is checked against the version of the message; a field that is not understood is an error, not skipped. Unknown enumeration values and vendors' items are kept as they are, not interpreted."
-msgstr ""
+msgstr "모든 필드를 메시지의 버전에 맞춰 확인합니다. 이해하지 못하는 필드는 건너뛰지 않고 오류로 처리합니다. 알 수 없는 열거형 값과 벤더의 항목은 해석하지 않고 그대로 보관합니다."
 
 #: docs/evaluating/security.md
 msgid "A server profile file is not read from the network, but a program may load one it was handed (`profiles::load_file`, feature `profile-files`, off by default), and the file of a vendor too (`vendors::load_file`): `saphyr-parser` reads their YAML as events, and `profiles/format.rs` refuses anchors, aliases, tags, keys given twice, more than four levels (five for a vendor), lists of more than 256 items, files over 64 KiB and every key and value the format does not have, with the line and the key. What the file of a vendor says of itself goes in the comments of generated code, so the reader takes only the characters that end no comment and no text in any language ([what each value may be](1)). A profile never sets TLS, credentials or where the server is ([format](2))."
-msgstr ""
+msgstr "서버 프로필 파일은 네트워크에서 읽지 않지만, 프로그램이 건네받은 파일을 불러올 수 있고(`profiles::load_file`, 기본적으로 꺼져 있는 `profile-files` feature), 벤더의 파일도 마찬가지입니다(`vendors::load_file`). `saphyr-parser`가 YAML을 이벤트로 읽고, `profiles/format.rs`가 앵커, 별칭, 태그, 두 번 나온 키, 네 단계보다 깊은 것(벤더는 다섯 단계), 항목이 256개를 넘는 목록, 64 KiB를 넘는 파일, 그리고 형식에 없는 모든 키와 값을 줄과 키를 알리며 거부합니다. 벤더의 파일이 자신에 대해 말하는 것은 생성된 코드의 주석에 들어가므로, 리더는 어떤 언어에서도 주석이나 텍스트를 끝내지 않는 문자만 받아들입니다([값마다 될 수 있는 것](1)). 프로필은 TLS, 자격 증명, 서버의 위치를 절대 설정하지 않습니다([형식](2))."
 
 #: docs/evaluating/security.md
 msgid "Two parsers are dependencies (`serde_json`, `roxmltree`), and a third with `profile-files` (`saphyr-parser`); the rest is in `crates/kmipkit/src`. A program that only uses TTLV over TLS never reaches the JSON, XML or HTTP code."
-msgstr ""
+msgstr "파서 두 개는 의존성이고(`serde_json`, `roxmltree`), `profile-files`가 있으면 세 개입니다(`saphyr-parser`). 나머지는 `crates/kmipkit/src`에 있습니다. TLS를 통한 TTLV만 사용하는 프로그램은 JSON, XML, HTTP 코드에 절대 이르지 않습니다."
 
 #: docs/evaluating/security.md
 msgid "How it is fuzzed"
-msgstr ""
+msgstr "퍼징하는 방법"
 
 #: docs/evaluating/security.md
 msgid "[`fuzz/`](1) has twelve fuzzers ([cargo-fuzz](2), libFuzzer) that cover every row of the table above that is KMIPKit's:"
-msgstr ""
+msgstr "[`fuzz/`](1)에는 위의 표에서 KMIPKit의 것인 모든 행을 다루는 퍼저 열두 개([cargo-fuzz](2), libFuzzer)가 있습니다:"
 
 #: docs/evaluating/security.md
 msgid "Fuzzer"
-msgstr ""
+msgstr "퍼저"
 
 #: docs/evaluating/security.md
 msgid "What it feeds"
-msgstr ""
+msgstr "넣는 것"
 
 #: docs/evaluating/security.md
 msgid "Any bytes or text to each decoder; what is read is written and read again."
-msgstr ""
+msgstr "디코더마다 아무 바이트나 텍스트를 넣고, 읽은 것을 쓰고 다시 읽습니다."
 
 #: docs/evaluating/security.md
 msgid "Any tree as a request and as a response message."
-msgstr ""
+msgstr "아무 트리를 요청 메시지와 응답 메시지로 넣습니다."
 
 #: docs/evaluating/security.md
 msgid "Any structure as the payload of every operation, request and response, in KMIP 2.0, 2.1 and 3.0."
-msgstr ""
+msgstr "KMIP 2.0, 2.1, 3.0의 모든 작업에서, 요청과 응답의 페이로드로 아무 구조체를 넣습니다."
 
 #: docs/evaluating/security.md
 msgid "The whole client against a server that answers anything."
-msgstr ""
+msgstr "무엇이든 응답하는 서버를 상대로 하는 클라이언트 전체."
 
 #: docs/evaluating/security.md
 msgid "The client answering a server that sends anything."
-msgstr ""
+msgstr "무엇이든 보내는 서버에 응답하는 클라이언트."
 
 #: docs/evaluating/security.md
 msgid "HTTP as the transport and the listener read it; where a message ends on a stream."
-msgstr ""
+msgstr "전송 방식과 리스너가 읽는 HTTP, 그리고 스트림에서 메시지가 끝나는 곳."
 
 #: docs/evaluating/security.md
 msgid "Any text as a server profile file and as the file of a vendor (feature `profile-files`)."
-msgstr ""
+msgstr "아무 텍스트를 서버 프로필 파일과 벤더의 파일로 넣습니다(`profile-files` feature)."
 
 #: docs/evaluating/security.md
 msgid "Any bytes as sealed data of [envelope encryption](1)."
-msgstr ""
+msgstr "아무 바이트를 [봉투 암호화](1)로 봉인한 데이터로 넣습니다."
 
 #: docs/evaluating/security.md
 msgid "Any bytes as the file with the address of a key, which the [PKCS#11 module](1) reads as a provider of OpenSSL."
-msgstr ""
+msgstr "아무 바이트를 키의 주소가 있는 파일로 넣습니다. [PKCS#11 모듈](1)이 OpenSSL의 프로바이더로서 읽는 파일입니다."
 
 #: docs/evaluating/security.md
 msgid "They start from the OASIS test cases, so that the fuzzer mutates real messages. [`fuzz.yml`](1) runs each for twenty seconds on every pull request and every push to `main`, `release/*` and `hotfix/*`, and for ten minutes every night, each run from the corpus the last nightly run kept (a cache only the nightly run writes, so a pull request cannot change it), with inputs up to 16 KiB; an input that makes one fail is kept with the run. `cargo xtask check` fails if an operation is added without adding it to `payloads`."
-msgstr ""
+msgstr "퍼저가 실제 메시지를 변형하도록 OASIS 테스트 케이스에서 시작합니다. [`fuzz.yml`](1)은 모든 pull request와 `main`, `release/*`, `hotfix/*`로의 모든 푸시에서 각각 20초 동안, 매일 밤 10분 동안 실행합니다. 매번 마지막 야간 실행이 보관한 코퍼스에서 시작하며(야간 실행만 쓰는 캐시이므로 pull request가 바꿀 수 없습니다), 입력은 최대 16 KiB입니다. 실패하게 만드는 입력은 실행과 함께 보관합니다. 작업을 추가하면서 `payloads`에 추가하지 않으면 `cargo xtask check`가 실패합니다."
 
 #: docs/evaluating/security.md
 msgid "The files of crypto-agility (`kmipkit-agility`, a package apart) are not fuzzed: policies, which can also arrive from a KMS or a central server, and the central server's `clients.yaml`. Their YAML is read as events by `saphyr-parser`, as a profile's is, and their messages by the parsers above."
-msgstr ""
+msgstr "암호 민첩성(별도의 패키지인 `kmipkit-agility`)의 파일은 퍼징하지 않습니다: KMS나 중앙 서버에서 올 수도 있는 정책과, 중앙 서버의 `clients.yaml`. YAML은 프로필의 것처럼 `saphyr-parser`가 이벤트로 읽고, 메시지는 위의 파서가 읽습니다."
 
 #: docs/evaluating/security.md
 msgid "What that is not: the project is not in OSS-Fuzz, there is no continuous fuzzing beyond those minutes, and no coverage figure is published. The fuzzers exercise the Rust library; the C ABI's own conversions are tested by the C program below, not fuzzed."
-msgstr ""
+msgstr "하지 않는 것: 프로젝트는 OSS-Fuzz에 들어 있지 않고, 이 몇 분 외에 지속적인 퍼징은 없으며, 커버리지 수치도 게시하지 않습니다. 퍼저는 Rust 라이브러리를 대상으로 합니다. C ABI 자체의 변환은 퍼징하지 않고 아래의 C 프로그램으로 테스트합니다."
 
 #: docs/evaluating/security.md
 msgid "[Envelope encryption](1) (from 1.1.0 on) encrypts data in the program, so for it the program's own host holds plaintext and data keys. Its threat model:"
-msgstr ""
+msgstr "[봉투 암호화](1)(1.1.0부터)는 프로그램에서 데이터를 암호화하므로, 여기서는 프로그램이 있는 호스트에 평문과 데이터 키가 있습니다. 위협 모델은 다음과 같습니다:"
 
 #: docs/evaluating/security.md
 msgid "**Someone who can read or change the stored data** (a database, a bucket, a backup)"
-msgstr ""
+msgstr "**저장된 데이터**(데이터베이스, 버킷, 백업)**를 읽거나 바꿀 수 있는 누군가**"
 
 #: docs/evaluating/security.md
 msgid "The data is AES-256-GCM with a key of its own per message, in segments whose number, position and end are authenticated. A changed, cut, reordered or extended message, or one copied to another place (its context differs), does not open: one error, kind `Integrity`, that does not say which."
-msgstr ""
+msgstr "데이터는 메시지마다 자체 키를 쓰는 AES-256-GCM이며, 번호, 위치, 끝이 인증되는 세그먼트로 나뉩니다. 변경되거나, 잘리거나, 순서가 바뀌거나, 늘어난 메시지, 또는 다른 곳으로 복사된(컨텍스트가 다른) 메시지는 열리지 않습니다. 오류는 종류가 `Integrity`인 하나이며, 어느 경우인지 말하지 않습니다."
 
 #: docs/evaluating/security.md
 msgid "It does not hide the size of the data (it is known from the size of what is sealed), nor which KMS key protects it: the header says it. It does not stop data from being deleted or replaced by an older copy sealed with the same context."
-msgstr ""
+msgstr "데이터의 크기(봉인한 것의 크기로 알 수 있습니다)와, 어떤 KMS 키가 보호하는지(헤더에 있습니다)는 감추지 않습니다. 데이터가 삭제되거나, 같은 컨텍스트로 봉인한 더 오래된 사본으로 대체되는 것은 막지 않습니다."
 
 #: docs/evaluating/security.md
 msgid "**Someone who can write sealed data and names a KMS key of their choice**"
-msgstr ""
+msgstr "**봉인한 데이터를 쓸 수 있고 자신이 고른 KMS 키를 지정하는 누군가**"
 
 #: docs/evaluating/security.md
 msgid "The identifier in the data is not trusted: an envelope opens only with its own key and those it accepts. A key commitment, checked in constant time before anything is decrypted, ties the data to one data key."
-msgstr ""
+msgstr "데이터에 있는 식별자는 신뢰하지 않습니다. 봉투는 자신의 키와 받아들이기로 한 키로만 엽니다. 무엇이든 복호화하기 전에 상수 시간으로 확인하는 키 커밋먼트가 데이터를 데이터 키 하나에 묶습니다."
 
 #: docs/evaluating/security.md
 msgid "`accept_any_key` gives that choice back, for a program that asks for it."
-msgstr ""
+msgstr "`accept_any_key`는 이를 요청하는 프로그램에 그 선택을 돌려줍니다."
 
 #: docs/evaluating/security.md
 msgid "**Someone who gets one message's keys**"
-msgstr ""
+msgstr "**한 메시지의 키를 손에 넣은 누군가**"
 
 #: docs/evaluating/security.md
 msgid "Each message derives its payload key from a fresh 32-byte salt; with no reuse, its data key opens only it."
-msgstr ""
+msgstr "메시지마다 새로 만든 32바이트 솔트에서 페이로드 키를 파생합니다. 재사용하지 않으면 그 데이터 키로는 그 메시지만 열 수 있습니다."
 
 #: docs/evaluating/security.md
 msgid "With `reuse_data_key`, one leaked data key opens every message it sealed; with `cache_data_keys`, opened data keys stay in memory until they expire. Both off by default, both bounded by a count and a time, and the first by bytes too ([the limits](1))."
-msgstr ""
+msgstr "`reuse_data_key`를 쓰면 유출된 데이터 키 하나로 그 키가 봉인한 모든 메시지를 열 수 있습니다. `cache_data_keys`를 쓰면 연 데이터 키가 만료될 때까지 메모리에 남습니다. 둘 다 기본적으로 꺼져 있고, 둘 다 횟수와 시간으로, 앞의 것은 바이트로도 제한됩니다([한도](1))."
 
 #: docs/evaluating/security.md
 msgid "**A KMS key that must be rotated or revoked**"
-msgstr ""
+msgstr "**교체하거나 폐기해야 하는 KMS 키**"
 
 #: docs/evaluating/security.md
 msgid "`rewrap` moves data to a new KMS key without decrypting it; revoking the old key in the KMS stops every new open of data still under it."
-msgstr ""
+msgstr "`rewrap`은 데이터를 복호화하지 않고 새 KMS 키로 옮깁니다. KMS에서 이전 키를 폐기하면, 아직 그 키 아래에 있는 데이터를 새로 여는 것은 모두 멈춥니다."
 
 #: docs/evaluating/security.md
 msgid "With `reuse_data_key` or `cache_data_keys`, a data key kept still seals or opens until its time passes, or `clear_data_keys` (from 1.3.0 on); data already opened is the program's."
-msgstr ""
+msgstr "`reuse_data_key`나 `cache_data_keys`를 쓰면, 보관된 데이터 키는 시간이 지나거나 `clear_data_keys`(1.3.0부터)를 호출할 때까지 계속 봉인하거나 엽니다. 이미 연 데이터는 프로그램의 것입니다."
 
 #: docs/evaluating/security.md
 msgid "**Plaintext left behind**"
-msgstr ""
+msgstr "**남아 있는 평문**"
 
 #: docs/evaluating/security.md
 msgid "Opened bytes are a `Secret` (Rust) or a buffer erased when freed (C, and what each binding hands over). A file is opened to a new file readable by its owner only (Unix), renamed only once the last segment is verified, and removed on failure. If only writing that rename to the disk fails, the error says that the file was replaced."
-msgstr ""
+msgstr "연 바이트는 `Secret`(Rust)이거나 해제할 때 지우는 버퍼입니다(C, 그리고 바인딩마다 넘겨주는 것). 파일은 소유자만 읽을 수 있는(Unix) 새 파일로 열고, 마지막 세그먼트를 검증한 뒤에만 이름을 바꾸며, 실패하면 제거합니다. 그 이름 변경을 디스크에 쓰는 것만 실패하면, 오류가 파일이 대체되었다고 알려 줍니다."
 
 #: docs/evaluating/security.md
 msgid "The copies a program or a language runtime makes (Java's `byte[]`, Python's `bytes`, a C# array) are theirs to erase. `open_stream` writes data before the end is verified: the caller must discard it on an error. A removed file's blocks stay on the disk until overwritten. On Windows the new file gets its directory's permissions."
-msgstr ""
+msgstr "프로그램이나 언어 런타임이 만드는 사본(Java의 `byte[]`, Python의 `bytes`, C# 배열)을 지우는 것은 그쪽의 책임입니다. `open_stream`은 끝을 검증하기 전에 데이터를 씁니다. 오류가 나면 호출한 쪽이 이를 버려야 합니다. 제거한 파일의 블록은 덮어쓸 때까지 디스크에 남습니다. Windows에서 새 파일은 디렉터리의 권한을 받습니다."
 
 #: docs/evaluating/security.md
 msgid "**Someone who reads a column with a [blind index](1)** (from 1.3.0 on)"
-msgstr ""
+msgstr "**[블라인드 인덱스](1)가 있는 열을 읽는 누군가**(1.3.0부터)"
 
 #: docs/evaluating/security.md
 msgid "The fingerprint is an HMAC-SHA-256 with a key of its own, sealed by the envelope: without that key no guess can be computed."
-msgstr ""
+msgstr "지문은 봉투로 봉인한 자체 키를 쓰는 HMAC-SHA-256입니다. 그 키가 없으면 어떤 추측도 계산할 수 없습니다."
 
 #: docs/evaluating/security.md
 msgid "It shows which rows have equal values and how often: a column of few or uneven values can be read from that alone. Who may also write through the program can confirm a guess, and who has its key can try them all."
-msgstr ""
+msgstr "어느 행의 값이 같은지, 얼마나 자주 나오는지는 드러납니다. 값의 종류가 적거나 고르지 않은 열은 이것만으로도 읽힐 수 있습니다. 프로그램을 통해 쓸 수도 있는 쪽은 추측을 확인할 수 있고, 키를 가진 쪽은 모든 추측을 시험할 수 있습니다."
 
 #: docs/evaluating/security.md
 msgid "**The KMS**"
-msgstr ""
+msgstr "**The KMS**"
 
 #: docs/evaluating/security.md
 msgid "It sees 32 random bytes per message and the bound part of the header, never the data or the context."
-msgstr ""
+msgstr "메시지마다 난수 32바이트와 헤더의 묶인 부분만 보며, 데이터나 컨텍스트는 절대 보지 않습니다."
 
 #: docs/evaluating/security.md
 msgid "A KMS that is hostile can keep the data keys it was asked to wrap: the data's confidentiality rests on it, as KMIP's always does."
-msgstr ""
+msgstr "적대적인 KMS는 래핑을 요청받은 데이터 키를 보관할 수 있습니다. KMIP가 언제나 그렇듯 데이터의 기밀성은 KMS에 달려 있습니다."
 
 #: docs/evaluating/security.md
 msgid "The cryptography is OpenSSL's AES-GCM, HKDF or KBKDF ([the two suites](1)) and random generator, written once in Rust; every language reaches it through the C ABI. The format and its test vectors are in [format.md](2), and its parser is fuzzed (`envelope`, [above](3))."
-msgstr ""
+msgstr "암호는 OpenSSL의 AES-GCM, HKDF 또는 KBKDF([두 스위트](1)), 난수 생성기이며, Rust로 한 번만 작성했습니다. 모든 언어는 C ABI를 통해 이를 사용합니다. 형식과 테스트 벡터는 [format.md](2)에 있고, 그 파서는 퍼징합니다(`envelope`, [위](3))."
 
 #: docs/evaluating/security.md
 msgid "`unsafe` and the boundary with other languages"
-msgstr ""
+msgstr "`unsafe`와 다른 언어와의 경계"
 
 #: docs/evaluating/security.md
 msgid "**The Rust library has one file with `unsafe` code**, from 1.5.0 on: [`crates/kmipkit/src/module.rs`](1). It calls what OpenSSL has and the crate `openssl` does not offer, for four things:"
-msgstr ""
+msgstr "1.5.0부터 **Rust 라이브러리에는 `unsafe` 코드가 있는 파일이 하나** 있습니다: [`crates/kmipkit/src/module.rs`](1). OpenSSL에는 있지만 `openssl` 크레이트가 제공하지 않는 것을 네 가지 용도로 호출합니다:"
 
 #: docs/evaluating/security.md
 msgid "**the state of the FIPS module**: which one is loaded, and whether it is used by default ([decision 0072](1));"
-msgstr ""
+msgstr "**FIPS 모듈의 상태**: 어느 것이 로드되었는지, 기본으로 사용되는지([결정 0072](1))."
 
 #: docs/evaluating/security.md
 msgid "**the nonce made inside the module**: an encryption with AES-GCM whose nonce OpenSSL makes, and the reading of it;"
-msgstr ""
+msgstr "**모듈 안에서 만든 논스**: OpenSSL이 논스를 만드는 AES-GCM 암호화와, 그 논스 읽기."
 
 #: docs/evaluating/security.md
 msgid "**the key derivation KBKDF**. This and the nonce are what [suite 2](1) of the envelope needs ([decision 0071](2));"
-msgstr ""
+msgstr "**키 파생 KBKDF**. 이것과 논스는 봉투의 [스위트 2](1)에 필요한 것입니다([결정 0071](2))."
 
 #: docs/evaluating/security.md
 msgid "**a revocation list that is not in a file**: adding it to the store of the certificates that a connection trusts ([decision 0085](1)). The list is read by the crate `openssl`."
-msgstr ""
+msgstr "**파일에 있지 않은 폐기 목록**: 연결이 신뢰하는 인증서의 저장소에 목록을 추가합니다([결정 0085](1)). 목록은 `openssl` 크레이트가 읽습니다."
 
 #: docs/evaluating/security.md
 msgid "Its functions take nothing, slices or values of the crate `openssl`, and give values of Rust: no pointer leaves the file, and each block says why it is sound (a lint fails without it). The test program of the C ABI calls them under the sanitizers."
-msgstr ""
+msgstr "이 파일의 함수는 아무것도 받지 않거나, 슬라이스나 `openssl` 크레이트의 값을 받고, Rust의 값을 줍니다. 어떤 포인터도 파일을 벗어나지 않으며, 블록마다 왜 안전한지 적혀 있습니다(없으면 린트가 실패합니다). C ABI의 테스트 프로그램이 새니타이저와 함께 이를 호출합니다."
 
 #: docs/evaluating/security.md
 msgid "It cannot spread by accident: `unsafe_code = \"deny\"` in the crate makes it a compile error in every other file, and `cargo xtask check` fails if a second one allows it to itself. In the probe, in `kmipkit-agility`, in the tools and in the verification program, the workspace's `unsafe_code = \"forbid\"` allows none. Up to 1.4.0 the library had none either. The rest of its memory safety is the compiler's, plus that of its dependencies."
-msgstr ""
+msgstr "실수로 퍼질 수는 없습니다. 크레이트의 `unsafe_code = \"deny\"`가 다른 모든 파일에서 이를 컴파일 오류로 만들고, 두 번째 파일이 스스로 허용하면 `cargo xtask check`가 실패합니다. 프로브, `kmipkit-agility`, 도구, 검증 프로그램에서는 워크스페이스의 `unsafe_code = \"forbid\"`가 하나도 허용하지 않습니다. 1.4.0까지는 라이브러리에도 없었습니다. 나머지 메모리 안전성은 컴파일러와 의존성에 달려 있습니다."
 
 #: docs/evaluating/security.md
 msgid "**Two crates are made of it: `crates/kmipkit-ffi`, the C ABI, and `crates/kmipkit-agility-ffi`, that of crypto-agility, made in the same way.** A C interface is pointers, so it cannot be otherwise. What bounds the risk, with the figures of the first:"
@@ -5067,139 +5067,139 @@ msgstr ""
 
 #: docs/evaluating/security.md
 msgid "It adds no behaviour. Each of its functions converts what C gives into the Rust types, calls the library and converts the answer back ([decision 0019](1)). About 24,000 lines of code, blank lines, comments and tests left out; 9,800 of them, in `src/generated.rs`, generated from the Rust source by `cargo xtask ffi`."
-msgstr ""
+msgstr "동작을 추가하지 않습니다. 함수마다 C가 준 것을 Rust 타입으로 변환하고, 라이브러리를 호출하고, 응답을 다시 변환합니다([결정 0019](1)). 빈 줄, 주석, 테스트를 빼고 약 24,000줄이며, 그중 `src/generated.rs`에 있는 9,800줄은 `cargo xtask ffi`가 Rust 소스에서 생성합니다."
 
 #: docs/evaluating/security.md
 msgid "The contract is short and stated once, at the top of the header: who owns what and for how long ([c-abi.md](1))."
-msgstr ""
+msgstr "계약은 짧고, 헤더의 맨 위에 한 번 적혀 있습니다: 누가 무엇을 얼마나 오래 소유하는지([c-abi.md](1))."
 
 #: docs/evaluating/security.md
 msgid "`unsafe_op_in_unsafe_fn` is denied: every unsafe operation is in a block of its own."
-msgstr ""
+msgstr "`unsafe_op_in_unsafe_fn`은 거부됩니다. 안전하지 않은 작업마다 자체 블록 안에 있습니다."
 
 #: docs/evaluating/security.md
 msgid "**No panic crosses into C.** Every function of the ABI runs inside `catch_unwind` (a test of `crates/kmipkit-ffi/src/status.rs` fails if one does not), but `kmip_probe_stop_now`, which only sets a flag, so that a signal handler can call it. A function that returns a status returns `KMIP_STATUS_INTERNAL`; one that returns a pointer, a number or a `bool` returns null, 0 or `false`; a `_free` stops where it was, leaving the rest unfreed; a request lost by the asynchronous pool calls its completion with `KMIP_STATUS_INTERNAL` ([C safety](1))."
-msgstr ""
+msgstr "**어떤 패닉도 C로 넘어가지 않습니다.** ABI의 모든 함수는 `catch_unwind` 안에서 실행합니다(하나라도 그러지 않으면 `crates/kmipkit-ffi/src/status.rs`의 테스트가 실패합니다). 예외는 플래그만 설정하는 `kmip_probe_stop_now`이며, 시그널 핸들러가 호출할 수 있게 하기 위한 것입니다. 상태를 반환하는 함수는 `KMIP_STATUS_INTERNAL`을 반환하고, 포인터, 숫자, `bool`을 반환하는 함수는 널, 0, `false`를 반환합니다. `_free`는 있던 곳에서 멈추고 나머지를 해제하지 않은 채 둡니다. 비동기 풀이 잃은 요청은 `KMIP_STATUS_INTERNAL`로 완료 함수를 호출합니다([C 안전성](1))."
 
 #: docs/evaluating/security.md
 msgid "Memory handed to C that may hold a secret is erased before it is freed."
-msgstr ""
+msgstr "C에 넘긴, 시크릿이 있을 수 있는 메모리는 해제하기 전에 지웁니다."
 
 #: docs/evaluating/security.md
 msgid "It is tested from C, as C: `crates/kmipkit-ffi/tests/c/abi.c` is compiled with every warning as an error and with the address and undefined-behaviour sanitizers, and run against a server on every change; on Linux a leak is a failure ([testing.md](1))."
-msgstr ""
+msgstr "C에서 C로서 테스트합니다. `crates/kmipkit-ffi/tests/c/abi.c`는 모든 경고를 오류로 처리하고 주소 및 정의되지 않은 동작 새니타이저를 켜서 컴파일하며, 변경마다 서버를 상대로 실행합니다. Linux에서는 누수가 실패입니다([testing.md](1))."
 
 #: docs/evaluating/security.md
 msgid "**The PKCS#11 module** (`crates/kmipkit-pkcs11`, from 1.3.0 on) is the third crate that allows it: PKCS#11 is an interface of C too. The pointers of a program are followed in one file, `src/memory.rs`, which checks each for null and each length before, and what comes out are values of Rust; the functions of C and the pointer to the module of the process are the other two places. No panic crosses either. The program is trusted no more than its pointers have to be: `tests/hostile.rs` gives the module null pointers, lengths that lie, handles of nothing and calls out of order, and ends it while other threads use it ([its safety](1)). From 1.4.0 on it is also a provider of OpenSSL, whose interface is in one file more, `src/provider/mod.rs`. What reads the file with the address of the key (`file.rs`) and what signs (`key.rs`) have no `unsafe`. The tests that fill the memory of OpenSSL were run under [Miri](2) on 2026-12-25, by hand and not in the CI, and `tests/provider.rs` makes handshakes in the OpenSSL of real programs."
-msgstr ""
+msgstr "**PKCS#11 모듈**(`crates/kmipkit-pkcs11`, 1.3.0부터)은 이를 허용하는 세 번째 크레이트입니다. PKCS#11도 C의 인터페이스이기 때문입니다. 프로그램의 포인터는 `src/memory.rs` 파일 하나에서 따라가며, 먼저 포인터마다 널인지, 길이마다 올바른지 확인하고, 나오는 것은 Rust의 값입니다. 나머지 두 곳은 C의 함수와, 프로세스의 모듈을 가리키는 포인터입니다. 여기서도 어떤 패닉도 넘어가지 않습니다. 프로그램은 포인터 때문에 어쩔 수 없는 만큼만 신뢰합니다. `tests/hostile.rs`는 모듈에 널 포인터, 거짓 길이, 아무것도 가리키지 않는 핸들, 순서가 틀린 호출을 주고, 다른 스레드가 사용하는 동안 모듈을 끝냅니다([모듈의 안전성](1)). 1.4.0부터는 OpenSSL의 프로바이더이기도 하며, 그 인터페이스는 `src/provider/mod.rs` 파일 하나에 더 있습니다. 키의 주소가 있는 파일을 읽는 것(`file.rs`)과 서명하는 것(`key.rs`)에는 `unsafe`가 없습니다. OpenSSL의 메모리를 채우는 테스트는 2026-12-25에 CI가 아니라 수동으로 [Miri](2)에서 실행했으며, `tests/provider.rs`는 실제 프로그램의 OpenSSL에서 핸드셰이크를 합니다."
 
 #: docs/evaluating/security.md
 msgid "**The bindings** reach that ABI with what each language has for it: the Foreign Function & Memory API in Java, `[LibraryImport]` P/Invoke in C#, the header itself in C++, `ctypes` in Python, cgo in Go, Node-API in Node.js. Java, C# and Python have no native glue code of their own to audit; Go has the C of `bindings/go/shim.c`, Node.js that of `bindings/node/native`, and the whole C++ binding is native code, compiled into the program (`bindings/cpp/src` and its headers). Values are copied out of native memory, which lives inside one call; only connections are handles ([decision 0020](1)). A mistake in a binding's hand-written runtime can still crash the process, as with any foreign call; each binding's tests run on Linux, macOS and Windows."
-msgstr ""
+msgstr "**바인딩**은 언어마다 있는 방법으로 그 ABI에 접근합니다: Java는 Foreign Function & Memory API, C#은 `[LibraryImport]` P/Invoke, C++는 헤더 자체, Python은 `ctypes`, Go는 cgo, Node.js는 Node-API. Java, C#, Python에는 감사할 자체 네이티브 연결 코드가 없습니다. Go에는 `bindings/go/shim.c`의 C가, Node.js에는 `bindings/node/native`의 C가 있으며, C++ 바인딩은 전체가 프로그램 안으로 컴파일되는 네이티브 코드입니다(`bindings/cpp/src`와 그 헤더). 값은 네이티브 메모리에서 복사해 나오며, 그 메모리는 호출 하나 동안만 있습니다. 핸들은 연결뿐입니다([결정 0020](1)). 다른 모든 외부 호출과 마찬가지로, 바인딩의 손으로 작성한 런타임에 실수가 있으면 프로세스가 비정상 종료될 수 있습니다. 바인딩마다의 테스트는 Linux, macOS, Windows에서 실행합니다."
 
 #: docs/evaluating/security.md
 msgid "[secrets.md](1) is the full account: which fields are secrets, what is erased and when, and what is not. In two lines: a field whose KMIP tag can hold a key, a password or plaintext is a `Secret`, which is erased on drop, prints as `<redacted>` and compares in constant time; and every byte string of every message tree is erased, because a tree cannot tell a key from a certificate."
-msgstr ""
+msgstr "전체 설명은 [secrets.md](1)에 있습니다: 어떤 필드가 시크릿인지, 무엇을 언제 지우는지, 무엇을 지우지 않는지. 두 줄로 줄이면 이렇습니다. KMIP 태그가 키, 비밀번호, 평문을 담을 수 있는 필드는 `Secret`이며, 드롭할 때 지우고, `<redacted>`로 출력하고, 상수 시간으로 비교합니다. 그리고 트리는 키와 인증서를 구별할 수 없으므로, 모든 메시지 트리의 모든 바이트열을 지웁니다."
 
 #: docs/evaluating/security.md
 msgid "What CI checks"
-msgstr ""
+msgstr "CI가 확인하는 것"
 
 #: docs/evaluating/security.md
 msgid "Eighteen workflows in [`.github/workflows/`](1) check changes: thirteen of them any change (one, `docs.yml`, also publishes the website; another, `branches.yml`, looks only at the branches of a pull request), and five only a change of what they check. `interop.yml` verifies Cosmian KMS every night, never on a change, `release.yml` makes the releases, and `interop-published.yml` tries what each one published ([all of them](2)). \"Every change\" below is every pull request and every push to `main`, `release/*` and `hotfix/*`, but a pull request with the file of a vendor alone, which is data, has only `vendors.yml` and is not merged as it is ([vendors](3)). The ones that matter here:"
-msgstr ""
+msgstr "[`.github/workflows/`](1)의 워크플로 열여덟 개가 변경을 검사합니다. 그중 열세 개는 모든 변경을 검사하고(하나인 `docs.yml`은 웹사이트도 게시하고, 다른 하나인 `branches.yml`은 pull request의 브랜치만 봅니다), 다섯 개는 자신이 검사하는 것의 변경만 검사합니다. `interop.yml`은 변경 때는 절대 실행하지 않고 매일 밤 Cosmian KMS를 검증하며, `release.yml`은 릴리스를 만들고, `interop-published.yml`은 릴리스마다 게시한 것을 시험합니다([전부](2)). 아래의 \"모든 변경\"은 모든 pull request와 `main`, `release/*`, `hotfix/*`로의 모든 푸시입니다. 다만 데이터일 뿐인 벤더의 파일만 있는 pull request에서는 `vendors.yml`만 실행하며, 그대로 병합하지 않습니다([벤더](3)). 여기서 중요한 것은 다음과 같습니다:"
 
 #: docs/evaluating/security.md
 msgid "What it checks"
-msgstr ""
+msgstr "확인하는 것"
 
 #: docs/evaluating/security.md
 msgid "[cargo-deny](1) with [`deny.toml`](2): no known vulnerability or unmaintained crate, only the allowed licences, only crates.io."
-msgstr ""
+msgstr "[`deny.toml`](2)을 쓰는 [cargo-deny](1): 알려진 취약점이나 유지되지 않는 크레이트가 없고, 허용된 라이선스만 있고, crates.io만 사용하는지."
 
 #: docs/evaluating/security.md
 msgid "Every change, and daily."
-msgstr ""
+msgstr "모든 변경, 그리고 매일."
 
 #: docs/evaluating/security.md
 msgid "That the OpenSSL inside the packages is of a line that OpenSSL supports and the newest of it, and the tests of the crates with it ([decision 0087](1))."
-msgstr ""
+msgstr "패키지 안의 OpenSSL이 OpenSSL이 지원하는 계열이고 그중 최신인지, 그리고 그것을 쓴 크레이트의 테스트([결정 0087](1))."
 
 #: docs/evaluating/security.md
 msgid "A change of a lock file, and daily."
-msgstr ""
+msgstr "잠금 파일의 변경, 그리고 매일."
 
 #: docs/evaluating/security.md
 msgid "The twelve fuzzers."
-msgstr ""
+msgstr "퍼저 열두 개."
 
 #: docs/evaluating/security.md
 msgid "Every change (twenty seconds each), and nightly (ten minutes each)."
-msgstr ""
+msgstr "모든 변경(각각 20초), 그리고 매일 밤(각각 10분)."
 
 #: docs/evaluating/security.md
 msgid "GitHub's CodeQL static analysis of the Rust code and of the workflows."
-msgstr ""
+msgstr "Rust 코드와 워크플로에 대한 GitHub의 CodeQL 정적 분석."
 
 #: docs/evaluating/security.md
 msgid "Every change but a pull request from a fork (which has no permission to publish findings), and weekly."
-msgstr ""
+msgstr "포크에서 온 pull request(발견한 것을 게시할 권한이 없음)를 제외한 모든 변경, 그리고 매주."
 
 #: docs/evaluating/security.md
 msgid "[zizmor](1) audits the workflows themselves: permissions, unpinned actions, injection."
-msgstr ""
+msgstr "[zizmor](1)가 워크플로 자체를 감사합니다: 권한, 고정하지 않은 액션, 주입."
 
 #: docs/evaluating/security.md
 msgid "Every change, and weekly. On a pull request from a fork, which has no permission to publish findings, they are in the log and one of low severity or more fails the job."
-msgstr ""
+msgstr "모든 변경, 그리고 매주. 발견한 것을 게시할 권한이 없는, 포크에서 온 pull request에서는 발견한 것이 로그에 있으며, 심각도가 낮음 이상인 것이 있으면 작업(job)이 실패합니다."
 
 #: docs/evaluating/security.md
 msgid "Clippy with warnings as errors; the tests on Linux, macOS and Windows; the C test program under the sanitizers; that generated code and headers are what the sources generate; that no protocol number is typed by hand."
-msgstr ""
+msgstr "경고를 오류로 처리하는 Clippy. Linux, macOS, Windows에서 하는 테스트. 새니타이저와 함께 실행하는 C 테스트 프로그램. 생성된 코드와 헤더가 소스에서 생성되는 것과 같은지. 프로토콜 번호를 손으로 입력하지 않았는지."
 
 #: docs/evaluating/security.md
 msgid "Every change, and weekly."
-msgstr ""
+msgstr "모든 변경, 그리고 매주."
 
 #: docs/evaluating/security.md
 msgid "Each binding's tests on the three systems; Go also under the race detector."
-msgstr ""
+msgstr "세 시스템에서 하는 바인딩마다의 테스트. Go는 경쟁 상태 검출기로도 실행합니다."
 
 #: docs/evaluating/security.md
 msgid "The tests of the Terraform provider, of what runs in Kubernetes, of the PKCS#11 module and of the plugins of the editors; the files of the vendors, and that what is made from them compiles."
-msgstr ""
+msgstr "Terraform 프로바이더, Kubernetes에서 실행하는 것, PKCS#11 모듈, 편집기 플러그인의 테스트. 벤더의 파일과, 이로부터 만든 것이 컴파일되는지."
 
 #: docs/evaluating/security.md
 msgid "A change of the files each one names."
-msgstr ""
+msgstr "각각이 지정하는 파일의 변경."
 
 #: docs/evaluating/security.md
 msgid "The rules the workflows themselves keep ([testing.md](1)):"
-msgstr ""
+msgstr "워크플로 자체가 지키는 규칙([testing.md](1)):"
 
 #: docs/evaluating/security.md
 msgid "every action is named by its commit hash, with the version in a comment (and the repository's settings refuse an action that is not);"
-msgstr ""
+msgstr "모든 액션을 커밋 해시로 지정하고 버전은 주석에 적습니다(그렇지 않은 액션은 저장소의 설정이 거부합니다)."
 
 #: docs/evaluating/security.md
 msgid "`permissions` are `contents: read`, or nothing; only the two analysis jobs may write, and only security findings; in the release workflow, only the job that makes the tags and releases (`publish`) writes them, and only `ghcr` writes a package (`packages: write`), the image for Kubernetes; and `deploy` of `docs.yml` may publish the website (`pages: write`, below), nothing else;"
-msgstr ""
+msgstr "`permissions`는 `contents: read`이거나 없습니다. 쓸 수 있는 것은 분석 작업(job) 두 개뿐이며 보안 발견 사항만 씁니다. 릴리스 워크플로에서는 태그와 릴리스를 만드는 작업(`publish`)만 이를 쓰고, `ghcr`만 패키지인 Kubernetes용 이미지를 씁니다(`packages: write`). `docs.yml`의 `deploy`는 웹사이트를 게시할 수 있고(`pages: write`, 아래 참고) 다른 것은 할 수 없습니다."
 
 #: docs/evaluating/security.md
 msgid "`id-token: write`, which lets a job ask GitHub for an OpenID Connect token that names the workflow and the commit, is given to seven jobs: six of the release workflow, `publish` (the build provenance attestations, with `attestations: write`), `crates-io` (crates.io's trusted publishing), `pypi` (PyPI's trusted publishing and the attestations of its files), `npm` (npm's trusted publishing), `nuget` (NuGet's trusted publishing) and `ghcr` (the attestation of the image, with `attestations: write`); and `deploy` of `docs.yml`, with `pages: write`, which GitHub Pages requires to publish the website. That job runs only on `main`, after the site is built and checked, and checks out nothing. No job that checks a change has it;"
-msgstr ""
+msgstr "`id-token: write`는 워크플로와 커밋이 적힌 OpenID Connect 토큰을 작업(job)이 GitHub에 요청할 수 있게 하며, 작업 일곱 개에 줍니다. 여섯 개는 릴리스 워크플로의 것입니다: `publish`(빌드 출처 증명, `attestations: write`와 함께), `crates-io`(crates.io의 trusted publishing), `pypi`(PyPI의 trusted publishing과 그 파일의 증명), `npm`(npm의 trusted publishing), `nuget`(NuGet의 trusted publishing), `ghcr`(이미지의 증명, `attestations: write`와 함께). 나머지 하나는 `docs.yml`의 `deploy`이며, 웹사이트를 게시하기 위해 GitHub Pages가 요구하는 `pages: write`와 함께 줍니다. 이 작업은 `main`에서만, 사이트를 빌드하고 확인한 뒤에 실행하며, 아무것도 체크아웃하지 않습니다. 변경을 검사하는 작업에는 이 권한이 없습니다."
 
 #: docs/evaluating/security.md
 msgid "checkouts do not keep the token (`persist-credentials: false`);"
-msgstr ""
+msgstr "체크아웃은 토큰을 보관하지 않습니다(`persist-credentials: false`)."
 
 #: docs/evaluating/security.md
 msgid "no workflow that checks a change uses a secret: the only secrets are the registries', given to the release workflow's registry jobs in their environments, after the maintainer's approval ([releases](1));"
-msgstr ""
+msgstr "변경을 검사하는 어떤 워크플로도 시크릿을 사용하지 않습니다. 시크릿은 레지스트리의 것뿐이며, 관리자가 승인한 뒤 릴리스 워크플로의 레지스트리 작업(job)에 각자의 환경에서 줍니다([릴리스](1))."
 
 #: docs/evaluating/security.md
 msgid "a pull request, from a fork too, runs with a read-only token and no secret (`pull_request`), and the first one of a new contributor waits for the maintainer's approval. No workflow runs on `pull_request_target`;"
-msgstr ""
+msgstr "pull request는 포크에서 온 것도 읽기 전용 토큰으로 시크릿 없이 실행하며(`pull_request`), 새 기여자의 첫 번째 것은 관리자의 승인을 기다립니다. `pull_request_target`에서 실행하는 워크플로는 없습니다."
 
 #: docs/evaluating/security.md
 msgid "cargo runs with `--locked`."
