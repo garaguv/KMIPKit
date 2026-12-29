@@ -3831,7 +3831,7 @@ msgstr "연 데이터 키를 그만큼의 개수, 각각 그만큼의 시간 동
 
 #: docs/node/envelope.md
 msgid "Reusing and caching save calls to the KMS. The numbers of the table are constants: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE` and `MAX_SEGMENT_SIZE` (the default size of a segment and its two ends), `REUSE_BYTES`, `MAX_REUSE_MESSAGES` and `MAX_REUSE_BYTES`. `envelope.key` is the identifier of the KMS key it seals with, a `string`, or an `Id` if it was given one. All are from 1.4.0 on."
-msgstr ""
+msgstr "재사용과 캐시는 KMS 호출을 아낍니다. 표의 숫자는 상수입니다: `Envelope.SEGMENT_SIZE`, `MIN_SEGMENT_SIZE`, `MAX_SEGMENT_SIZE`(세그먼트의 기본 크기와 그 양끝), `REUSE_BYTES`, `MAX_REUSE_MESSAGES`, `MAX_REUSE_BYTES`. `envelope.key`는 봉인하는 데 쓰는 KMS 키의 식별자이며, `string`이거나, 그렇게 주었으면 `Id`입니다. 모두 1.4.0부터 있습니다."
 
 #: docs/node/envelope.md
 msgid "Each `ms` is a whole number: a fraction, or a negative one, is a `RangeError`."
@@ -4367,32 +4367,32 @@ msgstr "KMIP 3.0은 OASIS에서 아직 초안입니다. 라이브러리에 있�
 
 #: docs/node/stability.md
 msgid "Versions of Node.js"
-msgstr ""
+msgstr "Node.js 버전"
 
 #: docs/node/stability.md
 msgid "22.13 and later. A version stops being supported in a MINOR, not before its long-term support ends: 22 ends on 2027-04-30. The changelog says it."
-msgstr ""
+msgstr "22.13 이상. 버전의 지원은 MINOR에서 끝나며, 그 장기 지원이 끝나기 전에는 끝나지 않습니다. 22는 2027-04-30에 끝납니다. 변경 이력이 이를 말합니다."
 
 #: docs/node/stability.md
 msgid "Upgrading"
-msgstr ""
+msgstr "업그레이드"
 
 #: docs/node/stability.md
 msgid "Read the [changelog](1) between the two versions."
-msgstr ""
+msgstr "두 버전 사이의 [변경 이력](1)을 읽으세요."
 
 #: docs/node/stability.md
 msgid "`npm install kmipkit@X.Y.Z`, and with it the `kmipkit-agility` of the same minor version, if the program has it. The package carries its library: there is nothing else to change, unless `KMIPKIT_LIBRARY` names one."
-msgstr ""
+msgstr "`npm install kmipkit@X.Y.Z`, 그리고 프로그램에 있으면 같은 부 버전의 `kmipkit-agility`도 함께. 패키지에 라이브러리가 들어 있으므로, `KMIPKIT_LIBRARY`가 다른 것을 지정하지 않았으면 더 바꿀 것이 없습니다."
 
 #: docs/node/stability.md
 msgid "Compile. TypeScript finds what was renamed. What it cannot find is a change of behaviour: those are the entries to read."
-msgstr ""
+msgstr "컴파일하세요. 이름이 바뀐 것은 TypeScript가 찾습니다. 찾을 수 없는 것은 동작의 변경입니다. 읽을 항목은 그것들입니다."
 
 #: docs/node/stability.md
 msgid "Try the program against your server before trusting it. The library is tested against three real servers ([which](1))."
-msgstr ""
+msgstr "프로그램을 믿기 전에 자신의 서버를 상대로 시도해 보세요. 라이브러리는 실제 서버 세 개를 상대로 테스트했습니다([어느 것인지](1))."
 
 #: docs/node/stability.md
 msgid "What does not work, and what to use then, is in [the guide](1)."
-msgstr ""
+msgstr "동작하지 않는 것과 그때 무엇을 사용할지는 [가이드](1)에 있습니다."
