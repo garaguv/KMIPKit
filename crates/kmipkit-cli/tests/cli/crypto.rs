@@ -734,3 +734,29 @@ fn the_two_ways_to_encrypt_say_when_to_use_the_other() {
         assert!(help.out.contains(other), "{one:?}: {}", help.out);
     }
 }
+
+/// Without its tag it could not be decrypted: there is no file.
+#[test]
+fn what_is_encrypted_without_its_tag_is_not_kept() {
+    let lab = Lab::new("crypto-no-tag");
+    let id = key(&lab);
+    let clear = lab.secret("card.txt", TEXT);
+    let out = lab.path("card.enc");
+    let encrypt = [
+        "crypto", "encrypt", &id, &clear, "--mode", "gcm", "--out", &out,
+    ];
+    let mut state = lab.server.state.lock().unwrap();
+    (state.authenticates, state.spoils) = (false, false);
+    drop(state);
+    let ran = lab.run(&encrypt);
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+    assert!(ran.err.contains("gave no tag"), "{}", ran.err);
+    // Nor with a shorter one.
+    let mut state = lab.server.state.lock().unwrap();
+    (state.authenticates, state.spoils) = (true, true);
+    drop(state);
+    let ran = lab.run(&encrypt);
+    assert_eq!(ran.code, 1, "{}{}", ran.out, ran.err);
+    assert!(ran.err.contains("a tag of 1 bytes, not 16"), "{}", ran.err);
+    assert!(!std::path::Path::new(&out).exists());
+}

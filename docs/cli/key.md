@@ -28,7 +28,7 @@ there are. Identifiers of more than 64 MiB in all are an error: no option change
 | `--attribute NAME=VALUE` | Only those with this attribute, [written as in `attribute add`](attribute.md#how-an-attribute-is-written); several times for several |
 | `--archived` | Only the archived ones, which are not listed without it |
 | `--limit N`, `--offset N` | At most N (default 100), and without the first N |
-| `--ids` | Only the identifiers, one in each line, without asking for the attributes of each |
+| `--ids` | Only the identifiers, one in each line, without asking for the attributes of each. If one is not a line of text (it is empty, or has a line break, a tab or another control character) it is an error: `--json` gives them all |
 
 What is given is asked of the server, all at once: an object is listed if it has all of it.
 

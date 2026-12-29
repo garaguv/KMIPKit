@@ -47,6 +47,7 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- A search in a KMS that gives an object twice in one page, and counts it twice, ends there, without one more request.
 - A line of the log is one line, whatever the KMS puts in an identifier: a control character is written as an escape
   (`\n`). So is what the provider tells OpenSSL.
 - A search by `CKA_LABEL` and `CKA_ID` together, or by an address with `object=` and `id=`, asks the KMS which objects have

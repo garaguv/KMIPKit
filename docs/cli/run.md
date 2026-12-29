@@ -17,7 +17,8 @@ DB_PASSWORD=kmip@name=database-password kmipkit run -- ./server --port 80
 
 It reads a *Secret Data*, an *Opaque Object* or a certificate, as text
 ([what is accepted](../config-secrets.md#what-it-may-be)). If one cannot be read, the
-program does not run and the exit status is 1. After that, on Linux and macOS,
+program does not run and the exit status is 1. So it is if two objects have the name, or if the server has more with it than
+it gives, or it is not known that it has not: `kmip@ID` needs no search. After that, on Linux and macOS,
 `kmipkit` *becomes* the program: the same process, with its signals and its exit
 status. On Windows it waits for it and ends with its status. If no variable names
 a secret, the program runs and the KMS is not asked. Write the `--`: without it,

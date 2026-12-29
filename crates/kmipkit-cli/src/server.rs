@@ -228,12 +228,14 @@ pub fn every_page<E>(
     mut page: impl FnMut(usize) -> Result<(Vec<String>, Option<i32>), E>,
 ) -> Result<(Vec<String>, Option<bool>), E> {
     let (mut all, mut known, mut received) = (Vec::new(), HashSet::new(), 0);
-    // The most the server has said there are.
-    let mut total = None;
+    // The most the server has said there are, and how many of them it gave twice in
+    // one page.
+    let (mut total, mut twice) = (None, 0);
     loop {
         let (uids, located) = page(received)?;
         let (before, is_empty) = (all.len(), uids.is_empty());
         received += uids.len();
+        twice += uids.len() - uids.iter().collect::<HashSet<_>>().len();
         for uid in uids {
             if known.insert(uid.clone()) {
                 all.push(uid);
@@ -245,7 +247,7 @@ pub fn every_page<E>(
         }
         // Not of what was received: a page may repeat others.
         total = total.max(located.and_then(|of| usize::try_from(of).ok()));
-        if total.is_some_and(|total| all.len() >= total) {
+        if total.is_some_and(|total| all.len() + twice >= total) {
             return Ok((all, Some(false)));
         }
         // Without the count of all, which a server need not give, the last page
@@ -824,6 +826,9 @@ mod tests {
             let (ids, said) = every_page(most, page).unwrap();
             assert_eq!((ids.len(), said), (given, more), "{has} {says} {heeds}");
         }
+        // One that is twice in a page is one.
+        let page = |_| Ok::<_, ()>((vec!["1".into(), "1".into()], Some(2)));
+        assert_eq!(every_page(100, page), Ok((vec!["1".into()], Some(false))));
         // Pages that overlap: one is missing, though eight were received.
         let mut pages = [vec!["1", "2", "3", "4", "5"], vec!["5", "6", "7"], vec![]].into_iter();
         let page = |_| {

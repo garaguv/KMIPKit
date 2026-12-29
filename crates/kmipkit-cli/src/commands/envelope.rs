@@ -1,7 +1,6 @@
 //! Files sealed with envelope encryption, which is done here with a data key
 //! that a key of the KMS encrypts.
 
-use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use kmipkit::Client;
@@ -11,7 +10,7 @@ use serde_json::{Value, json};
 
 use super::{OUT, OWNER_ONLY, SHOW};
 use crate::args::{Args, Command, Flag, Run, command, flag};
-use crate::{Done, Failure, one_line};
+use crate::{Done, Failure, one_line, write_out};
 
 pub const KEY_ID: Flag = flag("key-id", "ID", "The KMS key, by its Unique Identifier.");
 pub const ANY_KEY: Flag = flag(
@@ -148,9 +147,7 @@ fn seal(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
                     let sealed = std::fs::read(source)
                         .map_err(|error| Failure::Other(format!("{source}: {error}"), None))?;
                     let opened = envelope.open(client, &sealed, context)?;
-                    let mut out = std::io::stdout().lock();
-                    out.write_all(&opened)
-                        .map_err(|error| Failure::Other(error.to_string(), None))?;
+                    write_out(&opened).map_err(|error| Failure::Other(error.to_string(), None))?;
                     Ok(Done::ok(Value::Null, ""))
                 }
                 (None, false) => Err(Failure::Usage(

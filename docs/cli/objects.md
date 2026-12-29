@@ -18,9 +18,9 @@ of post-quantum cryptography came with 3.0. A key is made *Pre-Active*.
 | `--length BITS` | 256 for AES and EC, 3072 for RSA. `DSA`, `DH` and `GOST R 34.10-2012` need it (from 1.6.0 on). `ML-DSA-65` and its like have none: their name says it. Of an EC pair, 256, 384 and 521 are the curves P-256, P-384 and P-521, which are named in the request from 1.3.0 on |
 | `--usage LIST` | `encrypt`, `decrypt`, `sign`, `verify`, `wrap`, `unwrap`, separated by commas. `encrypt,decrypt` by default; `sign` for a pair, whose public key gets the other half, `verify`; and *Key Agreement* for both keys of `X25519`, `ML-KEM-768` and their like |
 | `--group NAME` | Its *Object Group*, which KMIP 3.0 does not have: with that version it is an error |
-| `--attribute NAME=VALUE` | From 1.6.0 on. Any other attribute, as many times as needed, [written so](attribute.md#how-an-attribute-is-written). Of a pair, it is of both keys. One that the command gives by itself, such as the usage, is the one given here |
+| `--attribute NAME=VALUE` | From 1.6.0 on. Any other attribute, as many times as needed, [written so](attribute.md#how-an-attribute-is-written). Of a pair, it is of both keys. One that the command gives by itself, such as the algorithm, the length or the usage, is the one given here; both here and with its own option is wrong usage |
 | `--activate` | Makes it *Active* |
-| `--recipe NAME` | With `--policy`: the key is the one the policy's recipe says, named `--name` |
+| `--recipe NAME` | With `--policy`: the key is the one the policy's recipe says, named `--name`. The recipe says all the rest, so `--algorithm`, `--length`, `--usage`, `--group` and `--attribute` do not go with it |
 | `--dry-run` | Shows the request and does not send it |
 
 ```text
@@ -60,7 +60,8 @@ $ kmipkit key export 3f6c... --wrapped-with 9c04... --out payments.wrapped
 ```
 
 What comes back is looked at before it is written: a server that was asked to wrap a key and gives it in clear, or
-says that it did it with another key, is an error, and there is no file.
+says that it did it with another key or in another way, is an error, and so is a key in another format than that of
+`--key-format`. There is no file then.
 
 ## `kmipkit key byok ID`
 

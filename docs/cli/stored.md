@@ -13,7 +13,7 @@ What makes something has `--dry-run`, which shows the request and does not send 
 
 The server makes a secret by itself, of random bytes (*Create*, of a *Secret Data*): a seed, or a password that no
 person chose. `--length BITS` is its length, 256 if it is not given. Its usage is *Derive Key*, unless
-`--attribute` says another.
+`--attribute` says another; the length may be said there too, but not in both.
 
 ```text
 $ kmipkit secret create --name session-seed --length 512
@@ -38,7 +38,8 @@ b81f...  (Active)
 
 Keeps any other file in the server, which does not look into it (*Register*, of an *Opaque Object*): a license, a
 keystore, a configuration with secrets. `--type NUMBER` is its *Opaque Data Type*: KMIP defines none, and each
-program chooses one from `0x80000000` on. The default is `0x80000001`. A server has a limit for the size of a
+program chooses one from `0x80000000` on. The default is `0x80123456`; `0x80000001` is that of the
+[policies](policy.md#kmipkit-policy-fetch-name) of KMIPKit. A server has a limit for the size of a
 message, and it is not the place for large files: for those, [`kmipkit encrypt`](envelope.md).
 
 ```text
@@ -89,7 +90,7 @@ Writes an object whole, with all its attributes, to a new file that only its own
 |---|---|
 | `--out FILE` | The new file. Required |
 | `--wrapped-with ID` | The server wraps the key of the object with this other one, which whoever restores it needs |
-| `--wrap-mode NAME` | How: as in [`key export`](objects.md#kmipkit-key-export-id) |
+| `--wrap-mode NAME` | How: as in [`key export`](objects.md#kmipkit-key-export-id). If the server says that it did it in another way, there is no file |
 | `--as json\|xml\|ttlv` | The encoding of the file. `ttlv` if it is not given |
 
 > [!WARNING]
@@ -117,7 +118,7 @@ Puts the object of a backup in a server, with its identifier and its attributes 
 | `--yes` | Do not ask |
 | `--dry-run` | Show the request and do not send it |
 
-Without `--replace`, an object that is there is not touched: the server refuses. A key that is wrapped in the file,
+Without `--replace`, whatever the file says, an object that is there is not touched: the server refuses. A key that is wrapped in the file,
 the server unwraps with the other one before it keeps it. An attribute that the version of KMIP of the server does not
 have is left out: it is told, and the exit status is 3.
 

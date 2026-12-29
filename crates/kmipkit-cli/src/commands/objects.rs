@@ -9,7 +9,7 @@ use kmipkit::protocol::objects::ManagedObject;
 use kmipkit::protocol::operations::{CreateKeyPairRequest, DerivationParameters, DeriveKeyRequest};
 use kmipkit::spec::{
     BlockCipherMode, CryptographicAlgorithm, CryptographicUsageMask, DerivationMethod, Enumeration,
-    HashingAlgorithm, KeyFormatType, ObjectType, RecommendedCurve,
+    HashingAlgorithm, KeyFormatType, ObjectType, RecommendedCurve, Tag,
 };
 use kmipkit::{Client, Secret};
 use kmipkit_agility::{Guard, PUBLIC_SUFFIX};
@@ -17,7 +17,7 @@ use serde_json::{Value, json};
 
 use super::material::{
     Format, KEY_FORMAT, PASSPHRASE_FILE, WRAP_MODE, WRAPPED_WITH, clear_bytes, fixed_length,
-    format, pem, read_key, specification, wrapped_bytes, wrapping, wrapping_data,
+    format, in_format, pem, read_key, specification, wrapped_bytes, wrapping, wrapping_data,
 };
 use super::{
     ALGORITHM, DRY_RUN, GROUP, NAME, OUT, OWNER_ONLY, SHOW, describe, fill, hex, hexadecimal, kept,
@@ -272,6 +272,49 @@ pub fn unless_given(all: &mut Vec<Attribute>, attribute: Attribute) {
     }
 }
 
+/// Refuses what is said both with `--{flag}` and with `--attribute`: it is not
+/// known which.
+pub fn not_twice(args: &Args, flag: &str, all: &[Attribute], tag: Tag) -> Result<(), Failure> {
+    if args.value(flag).is_some() && all.iter().any(|own| own.tag() == tag) {
+        return Err(Failure::Usage(format!(
+            "the {flag} is said twice: with --{flag}, or with --attribute"
+        )));
+    }
+    Ok(())
+}
+
+/// Takes the attribute `tag` out of them, if it is there.
+fn take(all: &mut Vec<Attribute>, tag: Tag) -> Option<Attribute> {
+    let at = all.iter().position(|own| own.tag() == tag)?;
+    Some(all.remove(at))
+}
+
+/// The algorithm of a new key, taken out of `all` if `--attribute` says it.
+fn algorithm_in(args: &Args, all: &mut Vec<Attribute>) -> Result<CryptographicAlgorithm, Failure> {
+    not_twice(args, "algorithm", all, Tag::CryptographicAlgorithm)?;
+    match take(all, Tag::CryptographicAlgorithm) {
+        Some(Attribute::CryptographicAlgorithm(its)) => its.known().ok_or_else(|| {
+            Failure::Usage(format!(
+                "{its}: KMIP has no such algorithm; kmipkit send asks for a key of it"
+            ))
+        }),
+        _ => algorithm(args),
+    }
+}
+
+/// The same of the length: `None` if the algorithm has only one.
+fn length_in(
+    args: &Args,
+    all: &mut Vec<Attribute>,
+    algorithm: CryptographicAlgorithm,
+) -> Result<Option<i32>, Failure> {
+    not_twice(args, "length", all, Tag::CryptographicLength)?;
+    match take(all, Tag::CryptographicLength) {
+        Some(Attribute::CryptographicLength(length)) => Ok(Some(length)),
+        _ => length(args, algorithm),
+    }
+}
+
 /// The mask of a new object, unless `--attribute` says another; both ways at
 /// once is not known which.
 fn add_usage(
@@ -279,13 +322,8 @@ fn add_usage(
     all: &mut Vec<Attribute>,
     mask: CryptographicUsageMask,
 ) -> Result<(), Failure> {
-    let mask = Attribute::CryptographicUsageMask(mask);
-    if args.value("usage").is_some() && all.iter().any(|own| own.tag() == mask.tag()) {
-        return Err(Failure::Usage(
-            "the usage is said twice: with --usage, or with --attribute".into(),
-        ));
-    }
-    unless_given(all, mask);
+    not_twice(args, "usage", all, Tag::CryptographicUsageMask)?;
+    unless_given(all, Attribute::CryptographicUsageMask(mask));
     Ok(())
 }
 
@@ -334,17 +372,18 @@ fn curve(algorithm: CryptographicAlgorithm, length: Option<i32>) -> Option<Recom
 
 /// An identifier that a shell takes as it is, for a command to be pasted: the
 /// server chooses it.
-fn shell_word(id: &str) -> Option<&str> {
+pub fn shell_word(id: &str) -> Option<&str> {
     let is_plain = |byte: u8| byte.is_ascii_alphanumeric() || b"-_.:".contains(&byte);
     (!id.starts_with('-') && id.bytes().all(is_plain)).then_some(id)
 }
 
 fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Done, Failure> {
     let (ids, pair) = if let Some(recipe) = args.value("recipe") {
-        if args.value("attribute").is_some() {
-            return Err(Failure::Usage(
-                "--recipe says the attributes of the key: --attribute is not for it".into(),
-            ));
+        let its_own = ["attribute", "algorithm", "length", "usage", "group"];
+        if let Some(name) = its_own.iter().find(|name| args.value(name).is_some()) {
+            return Err(Failure::Usage(format!(
+                "--recipe says the attributes of the key: --{name} is not for it"
+            )));
         }
         let guard = guard
             .ok_or_else(|| Failure::Usage("--recipe is of the policies of --policy".into()))?;
@@ -361,13 +400,13 @@ fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Don
             pair,
         )
     } else {
-        let algorithm = algorithm(args)?;
-        let length = length(args, algorithm)?;
-        let pair = is_pair(algorithm);
-        let (own, public) = masks(args, algorithm)?;
         // Without the name: of a pair, each key has its own.
         let mut common = given(args, client)?;
         let name = args.value("name").map(|_| common.remove(0));
+        let algorithm = algorithm_in(args, &mut common)?;
+        let length = length_in(args, &mut common, algorithm)?;
+        let pair = is_pair(algorithm);
+        let (own, public) = masks(args, algorithm)?;
         if let Some(group) = args.value("group") {
             common.push(Attribute::ObjectGroup(group.into()));
         }
@@ -466,11 +505,12 @@ fn export(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
     if let Some(format) = wanted {
         call = call.key_format(format);
     }
-    if let Some(with) = with {
+    if let Some(with) = with.clone() {
         call = call.wrapped_with(specification(with));
     }
     let object = call.send()?.object;
-    let (bytes, its_format) = match args.value("wrapped-with") {
+    in_format(&object, wanted)?;
+    let (bytes, its_format) = match &with {
         Some(with) => {
             let format = object.key_block().map(|b| b.key_format_type.to_string());
             (wrapped_bytes(&object, with)?, format)
@@ -557,6 +597,8 @@ fn import(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
     let path = args.operand()?;
     let mut object = read_key(args, path)?;
     let mut attributes = given(args, client)?;
+    not_twice(args, "algorithm", &attributes, Tag::CryptographicAlgorithm)?;
+    not_twice(args, "length", &attributes, Tag::CryptographicLength)?;
     let its = object.key_block().and_then(|b| b.cryptographic_algorithm);
     let length = object.key_block().and_then(|b| b.cryptographic_length);
     let known = its.and_then(|algorithm| algorithm.known());
@@ -623,14 +665,14 @@ fn derive(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
     let mut attributes = given(args, client)?;
     match kind {
         ObjectType::SymmetricKey => {
-            let algorithm = algorithm(args)?;
+            let algorithm = algorithm_in(args, &mut attributes)?;
             if is_pair(algorithm) {
                 return Err(Failure::Usage(format!(
                     "--algorithm {}: it is of key pairs, and what is derived is a symmetric key",
                     algorithm.name()
                 )));
             }
-            let length = length(args, algorithm)?.unwrap_or(256);
+            let length = length_in(args, &mut attributes, algorithm)?.unwrap_or(256);
             attributes.push(Attribute::CryptographicAlgorithm(algorithm.into()));
             attributes.push(Attribute::CryptographicLength(length));
             add_usage(args, &mut attributes, usage(args, "encrypt,decrypt")?.0)?;
@@ -641,7 +683,8 @@ fn derive(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
                     "--algorithm is of a key, and --type secret-data has none".into(),
                 ));
             }
-            let length = length(args, CryptographicAlgorithm::Aes)?.unwrap_or(256);
+            let length = length_in(args, &mut attributes, CryptographicAlgorithm::Aes)?;
+            let length = length.unwrap_or(256);
             attributes.push(Attribute::CryptographicLength(length));
             let mask = match args.value("usage") {
                 Some(_) => usage(args, "")?.0,

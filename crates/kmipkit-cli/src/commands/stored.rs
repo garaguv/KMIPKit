@@ -19,7 +19,7 @@ use kmipkit_agility::Guard;
 use serde_json::json;
 
 use super::material::{WRAP_MODE, WRAPPED_WITH, specification, wrapped_bytes, wrapping};
-use super::objects::{ATTRIBUTE, activated, given, made, unless_given};
+use super::objects::{ATTRIBUTE, activated, given, made, not_twice, unless_given};
 use super::{DRY_RUN, OWNER_ONLY, YES, fill, named, owner_file, positive, usage};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag};
 use crate::connection::Settings;
@@ -35,7 +35,7 @@ const SECRET_TYPE: Flag = flag(
 const OPAQUE_TYPE: Flag = flag(
     "type",
     "NUMBER",
-    "The Opaque Data Type, which KMIP leaves to each program: from 0x80000000 on. Default: 0x80000001.",
+    "The Opaque Data Type, which KMIP leaves to each program: from 0x80000000 on. Default: 0x80123456. 0x80000001 is that of the policies of KMIPKit.",
 );
 const JOINED_TYPE: Flag = flag(
     "type",
@@ -166,9 +166,9 @@ const SECRET_USAGE: Attribute =
 
 fn create_secret(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let mut attributes = given(args, client)?;
-    attributes.push(Attribute::CryptographicLength(
-        positive(args, "length")?.unwrap_or(256),
-    ));
+    let length = positive(args, "length")?.unwrap_or(256);
+    not_twice(args, "length", &attributes, Tag::CryptographicLength)?;
+    unless_given(&mut attributes, Attribute::CryptographicLength(length));
     unless_given(&mut attributes, SECRET_USAGE);
     let call = client.create(ObjectType::SecretData);
     let call = call.with(|request| request.attributes = attributes);
@@ -186,9 +186,20 @@ fn import_secret(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<
     register(args, client, object, attributes)
 }
 
+/// The type of an opaque object of which nothing is said: not that of the
+/// policies (`POLICY_DATA_TYPE`), for which it would be taken.
+// INTEROP
+// Date:     2026-12-29
+// Server:   Cosmian KMS 5.30.0
+// Change:   this number, and not another of those from 0x80000000 on.
+// Reason:   the server names two numbers alone, this and that of the policies
+//           (crate/kmip/src/kmip_2_1/kmip_types.rs at tag 5.30.0).
+// Standard: KMIP 3.0 leaves them all to who uses them, so any is right.
+const DEFAULT_OPAQUE: u32 = 0x8012_3456;
+
 fn import_opaque(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
     let kind = match args.value("type") {
-        None => 0x8000_0001,
+        None => DEFAULT_OPAQUE,
         Some(text) => match text.strip_prefix("0x") {
             Some(digits) => u32::from_str_radix(digits, 16),
             None => text.parse(),
@@ -227,6 +238,13 @@ fn register(
 
 /// `--algorithm`, `--length` and `--usage`, those that are said.
 fn key_said(args: &Args, all: &mut Vec<Attribute>) -> Result<(), Failure> {
+    for (flag, tag) in [
+        ("algorithm", Tag::CryptographicAlgorithm),
+        ("length", Tag::CryptographicLength),
+        ("usage", Tag::CryptographicUsageMask),
+    ] {
+        not_twice(args, flag, all, tag)?;
+    }
     if let Some(text) = args.value("algorithm") {
         let algorithm = named::<CryptographicAlgorithm>("algorithm", text)?;
         all.push(Attribute::CryptographicAlgorithm(algorithm.into()));
@@ -373,13 +391,13 @@ fn backup(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
     let with = wrapping(client, args)?;
     let request = ExportRequest {
         unique_identifier: Some(id.into()),
-        key_wrapping_specification: with.map(specification),
+        key_wrapping_specification: with.clone().map(specification),
         ..Default::default()
     };
     // One that cannot be read is told, and does not lose the others.
     let keep = CallOptions::new().unreadable_attributes(UnreadableAttributes::Keep);
     let answer = client.send_with(&request, &keep)?;
-    if let Some(with) = args.value("wrapped-with") {
+    if let Some(with) = &with {
         wrapped_bytes(&answer.object, with)?;
     }
     let is_wrapped = (answer.object.key_block()).is_some_and(|b| b.key_wrapping_data.is_some());
@@ -483,8 +501,9 @@ fn restore(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, 
     import.attributes = sent;
     let left_out = names_of(&lost, written, &names);
     let kind = import.object_type;
+    // It is for who runs this to say, and not for the file.
+    import.replace_existing = args.on("replace").then_some(true);
     if args.on("replace") {
-        import.replace_existing = Some(true);
         confirm(
             args,
             &format!(
