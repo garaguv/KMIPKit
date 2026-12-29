@@ -16511,7 +16511,7 @@ msgstr "`TimeoutError`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "A `CancelledError`, which is not one"
-msgstr ""
+msgstr "別の種類である `CancelledError`"
 
 #: docs/upgrading-to-1.5.0.md
 msgid "Catch `CancelledError`."
