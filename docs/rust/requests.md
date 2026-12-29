@@ -68,6 +68,10 @@ value the connection's KMIP version does not have is refused with kind
 | `Placeholder(..)` | An object produced earlier in the same batch; `Identifier::placeholder()` is the *ID Placeholder* ([batches](batches.md)). | all |
 | `Index(n)` | The *n*th unique identifier of the response, counting from zero; negative values count back from the current batch item. | all |
 
+A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing
+else back. So give the next call the `Identifier` of the response, and not its
+`to_string()`; if you store the text, store which variant it was.
+
 A variant the connection's version does not have is refused before it is
 sent.
 
@@ -124,8 +128,8 @@ or XML with `codec::json::decode` and `codec::xml::decode`: TTLV of any size
 nesting. For data the program does not trust,
 `ttlv::decode_with(bytes, &limits)`, `json::decode_with(text, &limits)` and
 `xml::decode_with(text, &limits)` read within a `ttlv::Limits` of the
-program's own ([settings](settings.md#limits)): what is beyond either
-bound is an error, as anything else that cannot be read.
+program's own ([settings](settings.md#limits)): what is beyond one of
+them is an error, as anything else that cannot be read.
 
 The `Debug` form of an item shows everything, bytes included: print items
 with `codec::describe` instead ([safety](safety.md#secrets)). An item is an
@@ -197,6 +201,11 @@ is about the object the payload names. An operation the KMIP version of the
 connection does not have, and a number that is of no operation, are an
 `Error::InvalidRequest`, and nothing is sent. In a batch it is
 `Batch::add_operation`; the asynchronous client has the same method.
+
+It is also the way to send a text with a zero byte. In the fields of a request (an
+identifier, a link, a name), in a credential and in a *Client Correlation Value* it is an
+`Error::InvalidRequest`, and nothing is sent, as in the other languages: what is
+written in C ends the text there, and would name another object. From 1.6.0 on.
 
 ## A message already encoded
 

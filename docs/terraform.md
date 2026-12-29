@@ -104,6 +104,8 @@ only its names, `vendors = ["Cosmian KMS 5.30.0"]`.
 `false` it stays as the server makes it, *Pre-Active* by KMIP, for who activates
 it another way.
 
+`key` can be the key itself, so no error says what was written there, only what is wrong with it.
+
 The names, the custom attributes and the activation change in place. KMIP lets
 nobody change the algorithm, the length, the curve, the usage or the value of an
 object: changing one **replaces** the object, with a warning.
@@ -119,7 +121,9 @@ From 1.5.0 on the provider has the settings of TLS for who has [a list to follow
 [revocation lists](tls-recipes.md#revoked-certificates) of the server's certificate, read for each connection. Also from
 1.5.0 on: a PKCS#12 archive (`pkcs12`), `https_path`, the time limits `connect_timeout` and `exchange_timeout`,
 `connection = "per-request"` for a server that closes the connection after its answer, and the *Device* credential
-(`device_serial_number` and the rest). A wrong setting of TLS is said before connecting, by its name; one of the
+(`device_serial_number` and the rest). From 1.6.0 on, `disable_tls_session_reuse = true` makes a whole TLS handshake for
+every connection ([sessions](tls-recipes.md#reusing-sessions)), and `require_subject_alt_name = true` does not take the name of the
+server from the *Common Name* of its certificate ([where it is looked for](tls-recipes.md#the-name-of-the-server)). A wrong setting of TLS is said before connecting, by its name; one of the
 certificate or the key, when it connects. [All of them](../bindings/go-terraform/docs/index.md#arguments).
 
 A custom attribute `team` is the attribute `team` of the vendor `x`, the one
@@ -156,6 +160,10 @@ import {
   id = "name=payments"
 }
 ```
+
+A search by name, here and in the data source `kmip_object`, asks the server for the objects with
+the name and reads each. From 1.6.0 on it is left after 20 minutes, or if the identifiers the server
+gives are more than 16 MiB: the error says to give the Unique Identifier, which needs no search.
 
 If an apply fails because the answer of the server did not arrive (a timeout, a
 connection that dropped), the server may have made the object, and the state

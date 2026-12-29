@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 
 use crate::args::{Args, Command, Run, command};
 use crate::connection::Settings;
-use crate::{Done, FINDINGS, Failure, OK};
+use crate::{Done, FINDINGS, Failure, OK, one_line};
 
 /// Its commands.
 pub const COMMANDS: &[Command] = &[
@@ -50,10 +50,8 @@ fn list(_: &Args, settings: &Settings) -> Result<Done, Failure> {
     let (mut all, mut text) = (Vec::new(), String::new());
     for vendor in vendors::all() {
         let (name, tags, values) = (name(vendor), vendor.tags.len(), vendor.values.len());
-        text.push_str(&format!(
-            "{name}  {}  {tags} tags, {values} values\n",
-            vendor.product
-        ));
+        let line = format!("{name}  {}  {tags} tags, {values} values", vendor.product);
+        text.push_str(&(one_line(&line) + "\n"));
         all.push(json!({"name": name, "product": vendor.product, "tags": tags, "values": values}));
     }
     Ok(Done::ok(json!({"vendors": all}), text))
@@ -91,12 +89,13 @@ fn show(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     })?;
     // Empty when the product has no name of its own for it.
     let wire = |name: &'static str| (!name.is_empty()).then_some(name);
-    let mut text = format!("{}\ntags:\n", vendor.product);
+    let mut text = one_line(vendor.product) + "\ntags:\n";
     let mut tags = Vec::new();
     for tag in vendor.tags {
         let (since, until, lived) = life(&tag.life);
         let (number, kind) = (format!("{:#08x}", tag.value), tag.item_type.entry().name);
-        text.push_str(&format!("  {number}  {}  {kind}{lived}\n", tag.name));
+        let line = format!("  {number}  {}  {kind}{lived}", tag.name);
+        text.push_str(&(one_line(&line) + "\n"));
         tags.push(
             json!({"number": number, "name": tag.name, "wire_name": wire(tag.wire_name),
             "type": kind, "since": since, "until": until}),
@@ -107,7 +106,8 @@ fn show(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     for value in vendor.values {
         let (since, until, lived) = life(&value.life);
         let (of, number) = (value.enumeration, format!("{:#010x}", value.value));
-        text.push_str(&format!("  {number}  {of}: {}{lived}\n", value.name));
+        let line = format!("  {number}  {of}: {}{lived}", value.name);
+        text.push_str(&(one_line(&line) + "\n"));
         let mask = value.tags.iter().any(|tag| holds_mask(*tag));
         values.push(
             json!({"of": of, "mask": mask, "number": number, "name": value.name,
@@ -150,7 +150,7 @@ pub fn checked(path: &str, refused: Option<&LoadError>) -> Done {
         .collect();
     let valid = problems.is_empty();
     let mut text: String = (problems.iter())
-        .map(|problem| format!("{}\n", problem["message"].as_str().unwrap_or_default()))
+        .map(|problem| one_line(problem["message"].as_str().unwrap_or_default()) + "\n")
         .collect();
     if valid {
         text = format!("{path}: valid\n");

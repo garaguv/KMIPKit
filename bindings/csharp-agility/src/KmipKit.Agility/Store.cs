@@ -244,7 +244,10 @@ public sealed class StoreOptions
     /// </summary>
     public Policy? Floor { get; init; }
 
-    /// <summary>Accept only policies signed by one of these keys, which the store copies.</summary>
+    /// <summary>
+    /// Accept only policies signed by one of these keys, which the store copies; null, the default, asks for no signature.
+    /// An empty list is an <see cref="ArgumentException"/>.
+    /// </summary>
     public IReadOnlyList<TrustedKey>? SignedBy { get; init; }
 
     /// <summary>For a central server: the first wait before connecting again; 1 second by default.</summary>
@@ -255,7 +258,7 @@ public sealed class StoreOptions
 
     /// <summary>
     /// With signatures: the file that keeps the highest serial taken of each policy, so that an older version is refused
-    /// after a restart.
+    /// after a restart. From 1.6.0 on the processes of one program may give the same file; two programs, two files.
     /// </summary>
     public string? RememberSerials { get; init; }
 
@@ -275,7 +278,7 @@ public enum ChangeKind : uint
     /// <summary>A new version is invalid, or below the floor: the previous one stays.</summary>
     Invalid = 2,
 
-    /// <summary>The policy cannot be had.</summary>
+    /// <summary>The policy cannot be had, or the serial of its new version cannot be written.</summary>
     Unavailable = 3,
 
     /// <summary>It can be had again, unchanged.</summary>
@@ -421,7 +424,7 @@ public sealed unsafe class Store : NativeObject
             taken = source.GiveAway();
             made.EveryMs = Given.Millis(options.Every);
             made.Floor = holds.Pointer(options.Floor);
-            (made.SignedBy, made.SignedByCount) = holds.Pointers(arena, options.SignedBy);
+            (made.SignedBy, made.SignedByCount) = holds.Signers(arena, options.SignedBy, nameof(options.SignedBy));
             made.ReconnectShortestMs = Given.Millis(options.ReconnectShortest);
             made.ReconnectLongestMs = Given.Millis(options.ReconnectLongest);
             made.RememberSerials = arena.WriteText(options.RememberSerials, nameof(options.RememberSerials));

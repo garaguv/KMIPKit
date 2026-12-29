@@ -28,12 +28,12 @@ An AES-256 key with a name, for encrypting and decrypting. The server makes
 it and answers with its identifier.
 
 ```java
-String created = client.createAesKey(256)
+Id created = client.createAesKey(256)
     .name("backups-2026")
     .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
     .send()
-    .uniqueIdentifier().text();
-System.out.println("created " + created);
+    .uniqueIdentifier();
+System.out.println("created " + created.text());
 ```
 
 The key is *Pre-Active*: it cannot be used until the program

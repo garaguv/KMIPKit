@@ -460,6 +460,7 @@ struct vault {
     const char *password; /* of the archive; null: the vault is closed */
     const char *crl_file;
     const char *crl_pem;
+    size_t max_message_items;
     uint16_t port;
     kmip_agility_store *store; /* to misuse */
 };
@@ -496,6 +497,7 @@ static void from_the_vault(void *user, kmip_agility_connecting *connecting)
     server.crl_file = vault->crl_file;
     server.crl_pem.data = (const uint8_t *)vault->crl_pem;
     server.crl_pem.len = vault->crl_pem == NULL ? 0 : strlen(vault->crl_pem);
+    server.max_message_items = vault->max_message_items;
     server.https = true;
     server.encoding = KMIP_ENCODING_JSON;
     kmip_agility_connection connection = KMIP_AGILITY_CONNECTION_INIT;
@@ -592,11 +594,14 @@ static void asked_each_time(void)
     vault.crl_pem = "not a list";
     guard_fails(store, "there is no list in PEM");
     vault.crl_pem = NULL;
+    vault.max_message_items = 2;
+    guard_fails(store, "more than 2 items");
+    vault.max_message_items = 0;
     kmip_agility_guard *guard = NULL;
     CHECK(kmip_agility_store_guard(store, KMIP_AGILITY_MODE_ENFORCE, &guard, NULL)
           == KMIP_STATUS_OK);
     CHECK(guard != NULL && serial_in_force(guard) == 5);
-    CHECK(vault.calls == 6);
+    CHECK(vault.calls == 7);
     kmip_agility_guard_free(guard);
     kmip_agility_store_free(store);
 

@@ -499,6 +499,7 @@ mod xml {
         let limits = Limits {
             max_message_size: 1024,
             max_depth: 2,
+            ..Limits::default()
         };
         assert!(decode_with("<RequestMessage><BatchItem/></RequestMessage>", &limits).is_ok());
         let deep = "<RequestMessage><BatchItem><RequestPayload/></BatchItem></RequestMessage>";
@@ -512,6 +513,7 @@ mod xml {
         let none = Limits {
             max_message_size: 0,
             max_depth: 0,
+            max_message_items: 0,
         };
         assert!(decode_with(&big, &none).is_ok());
 
@@ -691,6 +693,7 @@ mod json {
         let limits = Limits {
             max_message_size: 1024,
             max_depth: 1,
+            ..Limits::default()
         };
         assert!(decode_with(r#"{"tag":"BatchItem"}"#, &limits).is_ok());
         assert!(
@@ -709,6 +712,7 @@ mod json {
         let none = Limits {
             max_message_size: 0,
             max_depth: 0,
+            max_message_items: 0,
         };
         assert!(decode_with(&big, &none).is_ok());
     }
@@ -797,6 +801,42 @@ mod shared {
     }
 
     #[test]
+    fn the_items_of_a_message_are_as_many_in_every_encoding() {
+        let version = |number| {
+            let number = Ttlv::new(Tag::ProtocolVersionMajor, Value::Integer(number));
+            Ttlv::structure(Tag::ProtocolVersion, vec![number])
+        };
+        let tree = Ttlv::structure(Tag::RequestHeader, (0..20).map(version).collect());
+        let (json, xml) = (json::encode(&tree).unwrap(), xml::encode(&tree).unwrap());
+        let bytes = ttlv::encode(&tree).unwrap();
+        let mut limits = Limits {
+            max_message_items: 41,
+            ..Limits::default()
+        };
+        assert_eq!(ttlv::decode_with(&bytes, &limits).unwrap(), tree);
+        assert_eq!(json::decode_with(&json, &limits).unwrap(), tree);
+        assert_eq!(xml::decode_with(&xml, &limits).unwrap(), tree);
+        limits.max_message_items = 40;
+        let error = ttlv::decode_with(&bytes, &limits).unwrap_err();
+        assert_eq!(error.kind, ttlv::DecodeErrorKind::TooManyItems);
+        for error in [
+            json::decode_with(&json, &limits).unwrap_err(),
+            xml::decode_with(&xml, &limits).unwrap_err(),
+        ] {
+            assert_eq!(error.to_string(), "document has more than 40 items");
+        }
+        // Without a limit of the program's own, the default.
+        let many = |one: &str| one.repeat(Limits::default().items());
+        let json = many(r#"{"tag":"ProtocolVersion"},"#);
+        let json = format!(r#"{{"tag":"ProtocolVersion","value":[{json}]}}"#);
+        assert!(json::decode(&json).is_err_and(|e| e.message.contains("262144 items")));
+        for one in ["<ProtocolVersion/>", "<!---->", "<?a?>"] {
+            let xml = format!("<ProtocolVersion>{}</ProtocolVersion>", many(one));
+            assert!(xml::decode(&xml).is_err_and(|e| e.message.contains("262144 items")));
+        }
+    }
+
+    #[test]
     fn json_reads_its_own_output_at_the_deepest_level_the_limits_allow() {
         let deepest = Limits::default().max_depth;
         for tree in [empty_chain(deepest), chain(deepest)] {
@@ -861,9 +901,9 @@ mod shared {
         let cdata = format!("<Name><![CDATA[{}]]></Name>", "<a>".repeat(200));
         let error = xml::decode(&cdata).unwrap_err();
         assert!(error.message.contains("unexpected text"), "{error}");
-        let many: String = (0..17).map(|n| format!(" a{n}=''")).collect();
+        let many: String = (0..5).map(|n| format!(" a{n}=''")).collect();
         let error = xml::decode(&format!("<Name{many}/>")).unwrap_err();
-        assert!(error.message.contains("more than 16 attributes"), "{error}");
+        assert!(error.message.contains("more than 4 attributes"), "{error}");
     }
 
     #[test]
@@ -1061,10 +1101,13 @@ mod shared {
         let began = std::time::Instant::now();
         let numbered = |piece: &dyn Fn(usize) -> String| (0..40_000).map(piece).collect::<String>();
         let refused = |text: &str| xml::decode(text).unwrap_err().message;
+        assert!(refused(&numbered(&|_| "<a>".into())).contains("deeper than 64"));
         let deep = numbered(&|n| format!("<a xmlns:b{n}='c{n}'>"));
-        assert!(refused(&deep).contains("deeper than 64"));
+        assert!(refused(&deep).contains("more than 32 declarations of namespaces"));
         let wide = format!("<a {}/>", numbered(&|n| format!("xmlns:b{n}='c{n}' ")));
-        assert!(refused(&wide).contains("more than 16 attributes"));
+        assert!(refused(&wide).contains("more than 32 declarations of namespaces"));
+        let wide = format!("<a {}/>", numbered(&|n| format!("b{n}='c{n}' ")));
+        assert!(refused(&wide).contains("more than 4 attributes"));
         let took = began.elapsed();
         assert!(took < std::time::Duration::from_secs(5), "{took:?}");
     }

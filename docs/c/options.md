@@ -70,6 +70,7 @@ settings.unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP;
 | `key_passphrase` | Null: an encrypted PEM key is `KMIP_STATUS_CONFIGURATION` | `TlsConfig::key_passphrase` |
 | `server_name` | `host`, an IPv6 address without its zone | `TlsConfig::server_name` |
 | `insecure_skip_verification` | `false`: verify | `TlsConfig::insecure_skip_verification` |
+| `require_subject_alt_name` | `false`: the *Common Name* too, if there is no host name there | `TlsConfig::require_subject_alt_name` |
 | `username` and `password` | No credential | `.credential`, for a user name and password |
 | `credentials` | None | `.credential`, for any other: *Credential* items, sent after that of `username`; from 1.4.0 on ([how](connecting.md#user-names-passwords-and-other-credentials)). One that is not a *Credential* is `KMIP_STATUS_INVALID_ARGUMENT` |
 
@@ -143,6 +144,7 @@ What is sent again and what is not:
 | `version` | 0: one of `versions` is agreed on | `.version`: this one is spoken, without asking the server; `versions` does nothing then. |
 | `max_message_size` | 16 MiB | `.limits`: the largest response read, in bytes |
 | `max_depth` | 64 levels | `.limits`: the deepest nesting read; at most 128, more is taken as 128 (the stack of the thread that reads) |
+| `max_message_items` | 262,144, or one for each 64 bytes of `max_message_size` if that is more | `.limits`: the most items a response may have, counting each structure and each field. From 1.6.0 on. |
 | `minimum_tls_version` | `KMIP_TLS_1_2` | `TlsConfig::minimum_version`. The other is `KMIP_TLS_1_3`. |
 | `maximum_tls_version` | the newest | `TlsConfig::maximum_version` |
 | `cipher_list`, `cipher_suites` | OpenSSL's | `TlsConfig::cipher_list`, `cipher_suites` |
@@ -150,6 +152,7 @@ What is sent again and what is not:
 | `signature_algorithms` | OpenSSL's | `TlsConfig::signature_algorithms` |
 | `crl_file` | nothing is checked | `TlsConfig::crl_file` |
 | `crl_pem` | nothing is checked | `TlsConfig::crl_pem` |
+| `disable_tls_session_reuse` | `false`: a later connection offers the TLS session of an earlier one | `TlsConfig::disable_session_reuse` |
 
 ### Server compatibility
 

@@ -1,5 +1,6 @@
 import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Client;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Pool;
 import io.github.kmipkit.QueryRequest;
@@ -42,7 +43,7 @@ public final class TelemetryExample {
             try (Pool pool = Pool.open(Common.options().trace(telemetry), 2)) {
                 telemetry.observePool("kms", pool);
                 try (Client client = pool.get()) {
-                    String key = Common.createAesKey(client, Common.uniqueName("telemetry"),
+                    Id key = Common.createAesKey(client, Common.uniqueName("telemetry"),
                         CryptographicUsageMask.ENCRYPT);
                     // A failure is measured too, with its kind and the server's reason.
                     try {

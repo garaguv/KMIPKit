@@ -60,6 +60,11 @@ forms:
 | Reference | `Id.reference(text)` | KMIP 3.0: a *Reference* |
 | Name | `Id.byName(text)` | KMIP 3.0: the object whose *Name* is the text |
 
+A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing
+else back. So give the next call the identifier as the response has it, a `string`
+or an `Id` (the type `Identifier`), and not its `String(...)`; if you store the text,
+store its `kind` with it.
+
 `null` or `undefined` as the identifier of a [shortcut](shortcuts.md)
 (`client.destroy(null)`, `batch.get(null)`) is a `TypeError`: without an identifier, in a
 batch, the server takes the object of the request before. Write `Id.placeholder()` when it
@@ -185,7 +190,7 @@ true
 | *Link* | `Item.link(linkType, uniqueIdentifier, version)`; `item.asLink()` reads one, in the form of any version |
 | *Protocol Version* | `Item.protocolVersion(version)`; read with `getProtocolVersion()` |
 | An item from TTLV, JSON or XML | `Item.decode(data, encoding?, naming?)` |
-| The same, from data the program does not trust | `Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8 })`, a `DecodeLimits`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it fails with `InvalidArgument`. One of the two left out, or 0, is 16 MiB or 64 levels. Without the object, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on |
+| The same, from data the program does not trust | `Item.decode(data, encoding, naming, { maxMessageSize: 65536, maxDepth: 8, maxMessageItems: 1000 })`, a `DecodeLimits`: the most bytes read, in the three encodings, the deepest nesting (at most 128) and, from 1.6.0 on, the most items, counting each structure and each field; beyond one it fails with `InvalidArgument`. One left out, or 0, is 16 MiB, 64 levels or 262,144 items (or one for each 64 bytes of `maxMessageSize` if that is more). Without the object, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on |
 
 | To read | Use |
 |---|---|
@@ -198,7 +203,7 @@ true
 
 - What is read from an item is a copy: changing it does not change its
   parent, and the reverse. `item.clone()` copies the whole.
-- `item.equals(other)` compares tag, type and value all the way down. `===`
+- `item.equals(other)` compares tag, type and value all the way down; a *Big Integer* is its bytes, so `01` is not `00 01` (from 1.6.0 on; before, they were compared as TTLV writes them, which is what `encode()` gives). `===`
   compares the two objects.
 - `describe()`, `String(item)`, `console.log(item)` and `JSON.stringify(item)`
   show the size of a Byte String or a Big Integer, which may be a key, and
@@ -541,7 +546,8 @@ const client = await Client.over(nowhere, Version.V2_1);
 const request = encryptRequest('key-1', Buffer.from('the data'), {
   cryptographicParameters: cryptographicParameters({
     blockCipherMode: BlockCipherMode.GCM,
-    tagLength: 16, // in bytes: GCM needs it
+    ivLength: 96, // in bits
+    tagLength: 16, // in bytes: GCM needs both
     randomIv: true, // the server makes the IV
   }),
 });
@@ -565,6 +571,7 @@ RequestMessage
       CryptographicParameters
         BlockCipherMode: GCM
         RandomIV: true
+        IVLength: 96
         TagLength: 16
       Data: (8 bytes, hidden)
 ```

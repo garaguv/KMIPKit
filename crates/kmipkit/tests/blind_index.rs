@@ -9,7 +9,7 @@ use fake::Shared;
 use kmipkit::blind_index::BlindIndex;
 use kmipkit::envelope::Envelope;
 use kmipkit::spec::CryptographicUsageMask;
-use kmipkit::{Client, ErrorKind, Version};
+use kmipkit::{Client, Error, ErrorKind, Version};
 
 /// What the key of an index is sealed with (docs/blind-index.md).
 const KEY_CONTEXT: &[u8] = b"kmipkit blind index key 1";
@@ -44,6 +44,18 @@ fn hex(text: &str) -> Vec<u8> {
         .collect()
 }
 
+/// The fields of each `data` line of the case `name` of the common tests.
+fn rows(name: &str) -> Vec<Vec<&'static str>> {
+    include_str!("../../../tests/common/cases.txt")
+        .lines()
+        .skip_while(|line| *line != format!("case {name}"))
+        .skip(1)
+        .take_while(|line| !line.starts_with("case "))
+        .filter_map(|line| line.strip_prefix("data "))
+        .map(|line| line.split(' ').collect())
+        .collect()
+}
+
 #[test]
 fn common_blind_index_vectors() {
     let (mut client, _, key) = connected();
@@ -70,6 +82,80 @@ fn common_blind_index_vectors() {
         }
     }
     assert_eq!(read, 15);
+}
+
+#[test]
+fn common_blind_index_key_of_a_column() {
+    const IBAN: &[u8] = b"customers.iban";
+    const EMAIL: &[u8] = b"customers.email";
+    let (mut client, shared, key) = connected();
+    let envelope = Envelope::new(key);
+    let refused = |result: Result<BlindIndex, Error>| {
+        let error = result.expect_err("it opened");
+        assert_eq!(error.kind(), ErrorKind::Integrity, "{error}");
+    };
+    let mut opens = |sealed: &[u8], context: &[u8]| {
+        let before = shared.0.lock().unwrap().received.len();
+        let any = BlindIndex::open(&envelope, &mut client, sealed, context);
+        // One Decrypt, whatever the key is of.
+        assert_eq!(shared.0.lock().unwrap().received.len(), before + 1);
+        let bound = BlindIndex::open_bound(&envelope, &mut client, sealed, context);
+        (any, bound)
+    };
+    let of = |index: Result<BlindIndex, Error>| index.unwrap().fingerprint(b"a").unwrap();
+
+    let mut maker = Client::over(shared.clone(), Version::V2_1);
+    let iban = BlindIndex::new_key_for(&envelope, &mut maker, IBAN).unwrap();
+    let (any, bound) = opens(&iban, IBAN);
+    assert_eq!(of(any), of(bound));
+    let (any, bound) = opens(&iban, EMAIL);
+    refused(any);
+    refused(bound);
+
+    let shared_key = BlindIndex::new_key(&envelope, &mut maker).unwrap();
+    let (any, bound) = opens(&shared_key, IBAN);
+    any.unwrap();
+    refused(bound);
+    let (any, bound) = opens(&shared_key, EMAIL);
+    let before = of(any);
+    refused(bound);
+
+    let email = BlindIndex::bind_key(&envelope, &mut maker, &shared_key, EMAIL).unwrap();
+    let (any, bound) = opens(&email, EMAIL);
+    assert_eq!(of(any), before);
+    assert_eq!(of(bound), before);
+    let (any, bound) = opens(&email, IBAN);
+    refused(any);
+    refused(bound);
+    // Bound again to the same column it is the same key, and to no other.
+    let again = BlindIndex::bind_key(&envelope, &mut maker, &email, EMAIL).unwrap();
+    assert_eq!(of(opens(&again, EMAIL).1), before);
+    let error = BlindIndex::bind_key(&envelope, &mut maker, &email, IBAN).unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Integrity, "{error}");
+
+    // Without a name it would be of no column again.
+    for error in [
+        BlindIndex::new_key_for(&envelope, &mut maker, b"").unwrap_err(),
+        BlindIndex::bind_key(&envelope, &mut maker, &shared_key, b"").unwrap_err(),
+        BlindIndex::open_bound(&envelope, &mut maker, &iban, b"").unwrap_err(),
+    ] {
+        assert_eq!(error.kind(), ErrorKind::Configuration, "{error}");
+    }
+
+    let lines = rows("blind_index_key_of_a_column");
+    assert_eq!(lines.len(), 3);
+    for row in lines {
+        let sealed = envelope.seal(&mut maker, &[7; 32], &hex(row[0])).unwrap();
+        let (any, bound) = opens(&sealed, IBAN);
+        match row[1] {
+            "-" => refused(any),
+            _ => assert_eq!(of(any), row[2]),
+        }
+        match row[1] {
+            "bound" => assert_eq!(of(bound), row[2]),
+            _ => refused(bound),
+        }
+    }
 }
 
 #[test]

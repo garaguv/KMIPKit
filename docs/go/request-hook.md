@@ -49,12 +49,12 @@ The call fails with `StatusRefused` (`OriginLibrary`, `NothingWasSent`
 true), and nothing is sent:
 
 ```go
-func destroyRefused(ctx context.Context, client *kmipkit.Client, key string) error {
+func destroyRefused(ctx context.Context, client *kmipkit.Client, key kmipkit.ID) error {
 	// From now on, every Destroy of this client is refused before it leaves.
 	if err := client.SetRequestHook(noDestroy); err != nil {
 		return err
 	}
-	_, err := client.Destroy(ctx, kmipkit.NewDestroyRequest(kmipkit.TextID(key)))
+	_, err := client.Destroy(ctx, kmipkit.NewDestroyRequest(key))
 	if errors.Is(err, kmipkit.StatusRefused) {
 		// Nothing was sent: the hook's reason is in the message.
 		fmt.Println("error:", err)
@@ -66,7 +66,7 @@ func destroyRefused(ctx context.Context, client *kmipkit.Client, key string) err
 <!-- go-error: request-hook -->
 ```text
 error: KMIPKit: the request was refused before it was sent: this program never destroys keys
-hint: a function given to the client (`Options.RequestHook`) decided not to send it; its reason is in the message. Nothing reached the server.
+hint: a function given to the client (`Options.RequestHook`) decided not to send it; its reason is in the message. That request did not reach the server.
 ```
 
 ## Filling
@@ -229,7 +229,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	if err != nil {
 		return err
 	}
-	key := created.UniqueIdentifier.Text
+	key := created.UniqueIdentifier
 	fmt.Printf("created %s\n", key)
 	defer func() {
 		common.Retire(ctx, client, key)
@@ -242,7 +242,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	switch {
 	case err == nil:
 		fmt.Fprintln(os.Stderr, "the rule let a Triple DES key through")
-		common.Retire(ctx, client, refused.UniqueIdentifier.Text)
+		common.Retire(ctx, client, refused.UniqueIdentifier)
 	case errors.As(err, &failure) && failure.Kind == kmipkit.StatusRefused:
 		fmt.Printf("refused: %s\n", failure.Message)
 	default:

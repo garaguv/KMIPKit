@@ -14,7 +14,7 @@ use crate::ttlv::{TagId, Ttlv, Value};
 /// Big Integers are always hidden, whatever their tag; these are for a
 /// secret that comes as a text or a number, as the *Credential Value* of a
 /// vendor's credential may.
-const SECRET: [Tag; 18] = [
+const SECRET: [Tag; 19] = [
     Tag::Password,
     Tag::OneTimePassword,
     Tag::CredentialValue,
@@ -33,6 +33,8 @@ const SECRET: [Tag; 18] = [
     Tag::InputKeyMaterial,
     Tag::Random,
     Tag::Seed,
+    // Of a vendor's attribute: nothing says what it is.
+    Tag::AttributeValue,
 ];
 
 /// What a credential says of who it is for, shown inside a *Credential
@@ -46,6 +48,10 @@ const PUBLIC: [Tag; 6] = [
     Tag::MediaIdentifier,
 ];
 
+/// Where a description is cut: in the value of an item or after its line, which
+/// always says whether the value is hidden.
+const LONGEST: usize = 1 << 20;
+
 /// Writes `item` as indented text, one item per line, safe to put in a
 /// log: every value that may be a secret is hidden. Of bytes it shows the
 /// size (`(32 bytes, hidden)`); of a text or a number, nothing (`(hidden)`).
@@ -53,7 +59,9 @@ const PUBLIC: [Tag; 6] = [
 /// A tree cannot tell a key from a certificate, so **every** Byte String
 /// and Big Integer is hidden, and so is every text and number that a
 /// credential holds, but for who it is for (the *Username* and the
-/// identifiers of a device), or that stands where a secret goes.
+/// identifiers of a device), or that stands where a secret goes, or that KMIP
+/// does not say what it is: the value of a vendor's attribute, and what is under
+/// a tag that is not KMIP's.
 /// Tags, enumeration values, numbers, dates, names and identifiers are
 /// shown. To see everything, a response keeps the message as it arrived
 /// (`raw_ttlv`, `raw_json`, `raw_xml`).
@@ -63,6 +71,10 @@ const PUBLIC: [Tag; 6] = [
 /// it in a string (`\n`, `\t`, `\u{1b}`), and so a backslash is `\\`. A
 /// value that came from the server cannot start a line that looks like
 /// another item.
+///
+/// It is cut at 1 MiB, and its last line then says how many items are not
+/// shown whole: a few bytes of a message can be a long line. All of an item is
+/// in what [`xml::encode`](super::xml::encode) writes, with its secrets.
 ///
 /// ```
 /// use kmipkit::codec::describe;
@@ -93,9 +105,17 @@ pub fn describe_naming(item: &Ttlv, names: &Naming) -> String {
         vendor_names: true,
         ..names.clone()
     };
-    let mut out = String::new();
-    write_item(&mut out, item, 0, &names, false);
+    let (mut out, mut left) = (String::new(), 0);
+    write_item(&mut out, &mut left, item, 0, &names, false);
+    if left > 0 {
+        writeln!(out, "... (cut at 1 MiB, {left} items not shown whole)").unwrap();
+    }
     out
+}
+
+/// How many items `item` is, those inside it among them.
+fn count(item: &Ttlv) -> usize {
+    1 + item.children().iter().map(count).sum::<usize>()
 }
 
 /// Whether what is inside an item with `tag` is secret, the item itself
@@ -125,14 +145,26 @@ pub(super) fn is_hidden(item: &Ttlv, inside: bool) -> bool {
 /// `inside` one that holds secrets or not.
 pub(super) fn stands_for_secret(tag: TagId, inside: bool) -> bool {
     let public = || tag.known().is_some_and(|tag| PUBLIC.contains(&tag));
-    is_secret(tag) || (inside && !public())
+    // What a tag that is not KMIP's holds, nothing says.
+    tag.known().is_none() || is_secret(tag) || (inside && !public())
 }
 
 fn is_secret(tag: TagId) -> bool {
     tag.known().is_some_and(|tag| SECRET.contains(&tag))
 }
 
-fn write_item(out: &mut String, item: &Ttlv, depth: usize, names: &Naming, inside: bool) {
+fn write_item(
+    out: &mut String,
+    left: &mut usize,
+    item: &Ttlv,
+    depth: usize,
+    names: &Naming,
+    inside: bool,
+) {
+    if out.len() >= LONGEST {
+        *left += count(item);
+        return;
+    }
     let label = match names.vendors.iter().find_map(|vendor| vendor.tag(item.tag)) {
         Some(entry) => entry.name.to_string(),
         None => tag_label(item.tag),
@@ -143,7 +175,7 @@ fn write_item(out: &mut String, item: &Ttlv, depth: usize, names: &Naming, insid
             writeln!(out, "{:indent$}{label}", "").unwrap();
             let inside = holds_secrets(item.tag, inside);
             for child in children {
-                write_item(out, child, depth + 1, names, inside);
+                write_item(out, left, child, depth + 1, names, inside);
             }
         }
         Value::ByteString(bytes) | Value::BigInteger(bytes) => {
@@ -158,8 +190,14 @@ fn write_item(out: &mut String, item: &Ttlv, depth: usize, names: &Naming, insid
         _ if is_hidden(item, inside) => writeln!(out, "{:indent$}{label}: (hidden)", "").unwrap(),
         value => {
             let text = value_text(item.tag, value, Syntax::Xml, names);
-            let text = on_one_line(&text);
-            writeln!(out, "{:indent$}{label}: {text}", "").unwrap();
+            // No more than fits is escaped, which can make it several times longer.
+            let whole = text.len();
+            let text = &text[..text.floor_char_boundary(LONGEST)];
+            let cut = text.len() < whole;
+            let text = on_one_line(text);
+            let shown = &text[..text.floor_char_boundary(LONGEST - out.len())];
+            *left += usize::from(cut || shown.len() < text.len());
+            writeln!(out, "{:indent$}{label}: {shown}", "").unwrap();
         }
     }
 }
@@ -220,6 +258,41 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_description_is_cut_where_it_is_too_long() {
+        // The deepest items have the longest lines.
+        let deep = |items: Vec<Ttlv>| {
+            (0..60).fold(Ttlv::structure(Tag::Attributes, items), |item, _| {
+                Ttlv::structure(Tag::Attributes, vec![item])
+            })
+        };
+        let bytes = Ttlv::new(Tag::Data, Value::ByteString(Vec::new()));
+        let many = deep(vec![bytes.clone(); 100_000]);
+        let text = describe(&many);
+        assert!(text.len() < LONGEST + 300, "{}", text.len());
+        let last = text.lines().last().unwrap();
+        let shown = text.lines().count() - 1;
+        let left = count(&many) - shown;
+        assert_eq!(
+            last,
+            format!("... (cut at 1 MiB, {left} items not shown whole)")
+        );
+
+        // One text, of characters that take more once escaped.
+        for text in ["\u{1b}", "a", "\u{2028}"] {
+            let long = Value::TextString(text.repeat(LONGEST));
+            let shown = describe(&deep(vec![Ttlv::new(Tag::NameValue, long), bytes.clone()]));
+            assert!(shown.len() < LONGEST + 300, "{}", shown.len());
+            assert!(shown.ends_with("\n... (cut at 1 MiB, 2 items not shown whole)\n"));
+        }
+
+        // What fits is whole.
+        let few = deep(vec![bytes; 1000]);
+        let text = describe(&few);
+        assert_eq!(text.lines().count(), count(&few));
+        assert!(!text.contains("cut"));
+    }
+
+    #[test]
     fn a_text_stays_on_its_line() {
         let text = |text: &str| Ttlv::new(Tag::NameValue, Value::TextString(text.into()));
         assert_eq!(describe(&text("k")), "NameValue: k\n");
@@ -276,6 +349,25 @@ mod tests {
                 assert!(shown.contains("(hidden)"), "{shown}");
                 assert_eq!(shown.contains("ana"), nested, "{shown}");
             }
+        }
+        // Nor does what is alone, once read out of one, or a vendor's attribute.
+        let attribute = Ttlv::structure(
+            Tag::Attribute,
+            vec![
+                Ttlv::new(Tag::VendorIdentification, Value::TextString("x".into())),
+                Ttlv::new(Tag::AttributeName, Value::TextString("pin".into())),
+                Ttlv::new(Tag::AttributeValue, text()),
+            ],
+        );
+        assert_eq!(
+            describe(&attribute),
+            "Attribute\n  VendorIdentification: x\n  AttributeName: pin\n  AttributeValue: (hidden)\n"
+        );
+        for value in [text(), Value::Integer(48_151)] {
+            let state = Ttlv::new(Tag::CertificateSubjectCn, Value::from("shown"));
+            let item = Ttlv::structure(vendor, vec![state, Ttlv::new(vendor, value)]);
+            let last = format!(": shown\n  {}: (hidden)\n", tag_label(vendor));
+            assert!(describe(&item).ends_with(&last));
         }
         // What is not a secret inside one is shown.
         let value = Ttlv::structure(

@@ -42,9 +42,10 @@ from ._values import buffer, number, spoken, wipe
 from .client import (
     Refuse,
     TlsDetails,
+    _agreed,
     _Changeable,
     _request_hook_function,
-    _tls_details,
+    _that_answers,
     _trace_function,
     fail_reply,
     options_to_c,
@@ -450,6 +451,10 @@ class AsyncTransport(Protocol):
         text is the reason. One runs at a time. One that runs out of time (120
         seconds, or the `exchange_timeout_ms` of its `Call`) is cancelled.
 
+        The library sees the size of the response when it is whole. A transport
+        that reads it from a stream takes how much to read from
+        `kmipkit.message_length`, which refuses one that is too large.
+
         `request` is an immutable `bytes` with the whole message, key
         material included: neither the package nor the transport can erase
         it, and it stays in memory until it is collected. So does what this
@@ -660,7 +665,7 @@ class AsyncPool(_Changeable, AsyncOperations):
                 traced = _Given(_Function(options.trace, _trace_caller))
                 hooked = _Given(_Function(options.request_hook, _hook_caller))
                 c.trace = traced.function
-                c.request_hook = hooked.function
+                c.request_hook, c.request_hook_user = _that_answers(hooked.function)
                 count = number(size, c_size_t, "size")
                 status = _lib().kmip_async_pool_new(byref(c), count, byref(handle), byref(error))
             finally:
@@ -824,10 +829,7 @@ class AsyncPool(_Changeable, AsyncOperations):
         used last, known from the moment the pool is made. None when the
         transport is not TLS. From 1.4.0 on."""
         with self._life.call() as handle:
-            lib = _lib()
-            texts = c_void_p(), c_void_p(), c_void_p()
-            lib.kmip_async_pool_copy_tls_details(handle, *map(byref, texts))
-            return _tls_details(text.value for text in texts)
+            return _agreed(_lib().kmip_async_pool_copy_tls_details, handle)
 
     @property
     def in_flight(self) -> int:
@@ -909,7 +911,7 @@ class AsyncPool(_Changeable, AsyncOperations):
             try:
                 with self._life.call() as handle:
                     status = _lib().kmip_async_pool_set_request_hook(
-                        handle, hooked.function, None, byref(error)
+                        handle, *_that_answers(hooked.function), byref(error)
                     )
                 check(status, error)
             except (KmipError, ValueError, RuntimeError):

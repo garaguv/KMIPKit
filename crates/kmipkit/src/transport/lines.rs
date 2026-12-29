@@ -22,11 +22,27 @@ pub(super) fn handshaken(host: &str, port: u16, session: &SslRef) {
     log_line!(
         debug,
         TRANSPORT,
-        "TLS handshake with {host}:{port} done: {}, {}",
+        "TLS handshake with {host}:{port} done: {}, {}{}",
         session.version_str(),
         session
             .current_cipher()
-            .map_or("no cipher suite", |cipher| cipher.name())
+            .map_or("no cipher suite", |cipher| cipher.name()),
+        if session.session_reused() {
+            ", TLS session reused"
+        } else {
+            ""
+        }
+    );
+}
+
+/// A server failed a handshake in which it was offered a session: it is
+/// connected to again, for a whole one.
+pub(super) fn whole_handshake(host: &str, port: u16, error: &Error) {
+    log_line!(
+        debug,
+        TRANSPORT,
+        "{host}:{port} failed the handshake with a TLS session offered ({error}); \
+         connecting again without one"
     );
 }
 

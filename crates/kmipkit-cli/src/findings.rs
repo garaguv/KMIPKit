@@ -8,7 +8,7 @@ use kmipkit_agility::{FindingKind, Guard, Mode};
 use serde_json::{Value, json};
 
 use crate::args::Args;
-use crate::{Failure, plain};
+use crate::{Failure, one_line};
 
 /// What the policies did not allow and was sent all the same.
 static FOUND: Mutex<Vec<Value>> = Mutex::new(Vec::new());
@@ -80,8 +80,10 @@ pub fn refused(operation: &str, why: &str) {
 
 /// Says one on standard error, in a line, and keeps it.
 fn tell(line: String, finding: Value) {
-    let line = plain(&line).replace('\n', "\\n");
-    eprintln!("kmipkit: warning: against the policies: {line}");
+    eprintln!(
+        "kmipkit: warning: against the policies: {}",
+        one_line(&line)
+    );
     let mut found = FOUND.lock().expect("nothing fails with it");
     found.push(finding);
 }

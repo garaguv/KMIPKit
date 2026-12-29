@@ -16,6 +16,8 @@
 #![allow(unsafe_code)]
 
 mod config;
+#[path = "../../kmipkit-ffi/src/loaded.rs"]
+mod loaded;
 #[path = "../../kmipkit-probe/src/logs/mod.rs"]
 mod logs;
 mod memory;
@@ -60,18 +62,13 @@ fn caught<T>(body: impl FnOnce() -> T) -> Option<T> {
     fn within<T>(body: impl FnOnce() -> T) -> Option<T> {
         catch_unwind(AssertUnwindSafe(|| {
             static LOGS: Once = Once::new();
-            LOGS.call_once(|| {
-                // The environment of a setuid program is somebody else's, and
-                // would say which file it writes.
-                if !process::privileged() {
-                    logs::from_environment("kmipkit_pkcs11");
-                }
-            });
+            LOGS.call_once(|| logs::from_environment("kmipkit_pkcs11"));
             body()
         }))
         .ok()
     }
     stack::ready();
+    loaded::stay();
     within(body)
 }
 

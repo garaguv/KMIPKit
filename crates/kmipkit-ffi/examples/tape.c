@@ -9,8 +9,8 @@
 
 #include "common.h"
 
-/* Makes the key of the tape: `key` receives its identifier, to free(). */
-static kmip_status create(kmip_client *client, const uint8_t *kad, size_t length, char **key,
+/* Makes the key of the tape: `key` receives its identifier, to free with common_free_id(). */
+static kmip_status create(kmip_client *client, const uint8_t *kad, size_t length, kmip_id *key,
                           kmip_error **error)
 {
     kmip_attributes *attributes = kmip_attributes_new();
@@ -27,7 +27,7 @@ static kmip_status create(kmip_client *client, const uint8_t *kad, size_t length
         kmip_create_response response = KMIP_CREATE_RESPONSE_INIT;
         status = kmip_create(client, &request, &response, error);
         if (status == KMIP_STATUS_OK) {
-            *key = common_copy(response.unique_identifier.text);
+            *key = common_copy_id(response.unique_identifier);
         }
         kmip_response_free(&response);
     }
@@ -89,13 +89,13 @@ static kmip_status example(kmip_client *client, kmip_error **error)
      * most 32 bytes of unauthenticated KAD and 60 of authenticated in LTO-6. */
     char kad[33];
     common_unique_name(kad, sizeof kad, "tape");
-    char *key = NULL;
+    kmip_id key = {0};
     kmip_status status = create(client, (const uint8_t *)kad, strlen(kad), &key, error);
     if (status == KMIP_STATUS_OK) {
         status = find(client, (const uint8_t *)kad, strlen(kad), error);
     }
     common_retire(client, key);
-    free(key);
+    common_free_id(key);
     return status;
 }
 

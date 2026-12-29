@@ -19,8 +19,8 @@ request.private_key_attributes =
 request.public_key_attributes =
     kmipkit::Attributes{}.usage(kmipkit::spec::CryptographicUsageMask::Verify);
 auto pair = client.create_key_pair(request);
-client.activate(pair.private_key_unique_identifier.text).send();
-client.activate(pair.public_key_unique_identifier.text).send();
+client.activate(pair.private_key_unique_identifier).send();
+client.activate(pair.public_key_unique_identifier).send();
 ```
 
 For ML-KEM, give the algorithm ML-KEM-768 and the usage *Key
@@ -58,8 +58,8 @@ decapsulate.data = sent.data;
 decapsulate.attributes = to_derive;
 auto received = client.decapsulate(decapsulate);
 
-client.activate(sent.unique_identifier.text).send();
-client.activate(received.unique_identifier.text).send();
+client.activate(sent.unique_identifier).send();
+client.activate(received.unique_identifier).send();
 ```
 
 Then each side derives a key from its secret with

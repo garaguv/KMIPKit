@@ -7,7 +7,6 @@ mod certificates;
 mod fake;
 mod servers;
 
-use std::net::TcpListener;
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -22,7 +21,7 @@ use kmipkit::transport::tls::{
 use kmipkit::ttlv::Limits;
 use kmipkit::{Client, Error, Version, transport};
 use openssl::ssl::SslVersion;
-use servers::{Reply, Server, serve, serve_https};
+use servers::{Reply, Server, listen, serve, serve_https};
 
 /// By address, not by name: these tests measure time, and where `localhost`
 /// is also an IPv6 address nothing listens on, trying it first can take
@@ -36,10 +35,9 @@ fn builder(certificates: &Certificates, server: &Server) -> ClientBuilder {
 
 /// A port where connections are accepted and nothing is ever said.
 fn silent_server() -> u16 {
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    let (port, connections) = listen();
     thread::spawn(move || {
-        let connections: Vec<_> = listener.incoming().collect();
+        let connections: Vec<_> = connections.collect();
         drop(connections);
     });
     port
@@ -209,13 +207,12 @@ fn a_newer_tls_can_be_required() {
     let certificates = Certificates::new();
     // A server that only speaks TLS 1.2.
     let acceptor = certificates.acceptor(SslVersion::TLS1_2).build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    let (port, connections) = listen();
     thread::spawn(move || {
         let mut open = Vec::new();
-        for connection in listener.incoming() {
+        for connection in connections {
             // Kept open for the client to look at.
-            open.extend(acceptor.accept(connection.unwrap()).ok());
+            open.extend(acceptor.accept(connection).ok());
         }
     });
 
@@ -240,12 +237,11 @@ fn a_newest_tls_version_can_be_set() {
         .set_min_proto_version(Some(SslVersion::TLS1_2))
         .unwrap();
     let acceptor = acceptor.build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    let (port, connections) = listen();
     thread::spawn(move || {
         let mut open = Vec::new();
-        for connection in listener.incoming() {
-            open.extend(acceptor.accept(connection.unwrap()).ok());
+        for connection in connections {
+            open.extend(acceptor.accept(connection).ok());
         }
     });
 

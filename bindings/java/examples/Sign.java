@@ -1,6 +1,7 @@
 import io.github.kmipkit.Client;
 import io.github.kmipkit.CreateKeyPairResponse;
 import io.github.kmipkit.CryptographicParameters;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.SignResponse;
 import io.github.kmipkit.spec.CryptographicAlgorithm;
@@ -32,14 +33,14 @@ public final class Sign {
     }
 
     /** Whether {@code signature} is the signature of {@code data}, as the server says. */
-    static boolean verify(Client client, String publicKey, Item parameters, byte[] data, byte[] signature) {
+    static boolean verify(Client client, Id publicKey, Item parameters, byte[] data, byte[] signature) {
         return client.signatureVerify(publicKey, data, signature)
             .parameters(parameters)
             .send()
             .validityIndicator() == ValidityIndicator.VALID;
     }
 
-    static void example(Client client, String privateKey, String publicKey) {
+    static void example(Client client, Id privateKey, Id publicKey) {
         client.activate(privateKey).send();
         client.activate(publicKey).send();
         Item parameters = pss();
@@ -67,8 +68,8 @@ public final class Sign {
         CreateKeyPairResponse pair = client.createKeyPair(CryptographicAlgorithm.RSA, 2048)
             .usage(CryptographicUsageMask.SIGN, CryptographicUsageMask.VERIFY)
             .send();
-        String privateKey = pair.privateKeyUniqueIdentifier().text();
-        String publicKey = pair.publicKeyUniqueIdentifier().text();
+        Id privateKey = pair.privateKeyUniqueIdentifier();
+        Id publicKey = pair.publicKeyUniqueIdentifier();
         try {
             example(client, privateKey, publicKey);
         } finally {

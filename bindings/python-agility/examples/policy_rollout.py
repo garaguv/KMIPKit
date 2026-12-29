@@ -12,7 +12,7 @@ from __future__ import annotations
 import sys
 
 from _common import options, retire, symmetric_key
-from kmipkit import Client, Refused
+from kmipkit import Client, Id, Refused
 from kmipkit.constants import CryptographicAlgorithm
 
 from kmipkit_agility import Finding, FindingKind, Guard, Mode, Policy
@@ -58,9 +58,9 @@ def report(finding: Finding) -> None:
 # [/report]
 
 
-def short_key(client: Client) -> str:
+def short_key(client: Client) -> str | Id:
     """An AES key of 128 bits: what the stricter policy retires."""
-    return str(client.send(symmetric_key(CryptographicAlgorithm.AES, 128)).unique_identifier)
+    return client.send(symmetric_key(CryptographicAlgorithm.AES, 128)).unique_identifier
 
 
 def example(client: Client, guard: Guard) -> int:

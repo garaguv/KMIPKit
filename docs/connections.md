@@ -66,7 +66,8 @@ two cases. A client is never left unusable.
 - **The server closed the connection while it was idle.** Before it writes a
   request, the client looks, without waiting, at whether the connection was
   closed, or holds bytes nobody asked for (an answer in them could be taken
-  for the answer to the request). If so, it opens another and sends the
+  for the answer to the request). From 1.6.0 on the look takes a second at most,
+  whatever the server sends. If so, it opens another and sends the
   request there, **whatever the request is**: nothing had been sent. It is not
   a repetition, so it does not depend on `retry`.
 - **An exchange fails.** The client discards the connection, and the next
@@ -157,6 +158,11 @@ lost, for example, a program that gave the key a name finds out with a
 *Locate* of that name whether it was made.
 
 Only a failed connection is ever retried, never an answer of the server.
+
+When every attempt fails, the error is that of the last one that may have
+reached the server, even if a later one could not connect: "nothing was sent"
+(`nothing_was_sent`) is said only of a request that never left. Why the last
+one failed is then in the [logs](diagnostics.md).
 
 The `retry` setting sets the policy; the default is one repetition, at
 once. The

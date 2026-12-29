@@ -2,6 +2,8 @@
 
 From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what
 does not work are on the [page for every language](../transfer.md).
+The file of the journal has to be of the user of the program alone, and no link
+([why](../transfer.md#stopping-and-going-on); from 1.6.0 on).
 
 `transfer.run` takes a client of each server, a name for the source that you choose and
 keep, and the file of the journal, and gives a report. First a rehearsal, which writes
@@ -52,7 +54,7 @@ async function moveKeys(oldKms: Client, newKms: Client): Promise<void> {
 
 | Field | What it is |
 |---|---|
-| `sourceId`, `targetId`, `objectType`, `name` | Its identifiers, `null` in the target if it is not there, its *Object Type* and its first *Name* |
+| `sourceId`, `targetId`, `objectType`, `name` | Its identifiers, `null` in the target if it is not there, its *Object Type* and its first *Name*. An identifier with a zero character is not given (empty, and `null`), and `reason` says so |
 | `outcome` (`TransferOutcome`) | `MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED` |
 | `reason` | Why it was not moved, or differs |
 | `way` (`TransferWay`) | `IMPORT` or `REGISTER` |

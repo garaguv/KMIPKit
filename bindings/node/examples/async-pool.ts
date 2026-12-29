@@ -29,7 +29,8 @@ await main(async () => {
   try {
     const gcm = cryptographicParameters({
       blockCipherMode: BlockCipherMode.GCM,
-      tagLength: 16, // in bytes: GCM needs it
+      ivLength: 96, // in bits
+      tagLength: 16, // in bytes: GCM needs both
       randomIv: true, // the server makes the IV
       cryptographicAlgorithm: CryptographicAlgorithm.AES,
     });
@@ -37,7 +38,7 @@ await main(async () => {
       name: uniqueName('async'),
       usage: CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT,
     });
-    const key = String(created.uniqueIdentifier);
+    const key = created.uniqueIdentifier;
     try {
       await pool.activate(key);
 

@@ -92,10 +92,17 @@ pub fn decode_naming(text: &str, limits: &Limits, names: &Naming) -> Result<Ttlv
     // then reads within any thread's stack.
     let max_depth = limits.depth();
     let deepest = max_depth.saturating_mul(2).saturating_add(1);
-    if nested_deeper_than(text, deepest) {
+    // Each item is an object: they are counted before any of them is kept.
+    let Some(objects) = objects_within(text, deepest) else {
         return Err(Error::new(
             "",
             format!("structures are nested deeper than {max_depth} levels"),
+        ));
+    };
+    if objects > limits.items() {
+        return Err(Error::new(
+            "",
+            format!("document has more than {} items", limits.items()),
         ));
     }
     let mut parser = serde_json::Deserializer::from_str(text);
@@ -115,11 +122,11 @@ pub fn decode_naming(text: &str, limits: &Limits, names: &Naming) -> Result<Ttlv
     }
 }
 
-/// Whether the arrays and objects of `text` nest deeper than `limit`,
-/// counting only brackets outside strings. It reads the bytes once and
-/// recurses into nothing, whatever the text.
-fn nested_deeper_than(text: &str, limit: usize) -> bool {
-    let mut depth = 0usize;
+/// How many objects `text` has, counting only brackets outside strings;
+/// `None` if its arrays and objects nest deeper than `limit`. It reads the
+/// bytes once and recurses into nothing, whatever the text.
+fn objects_within(text: &str, limit: usize) -> Option<usize> {
+    let (mut depth, mut objects) = (0usize, 0);
     let mut in_string = false;
     let mut escaped = false;
     for &byte in text.as_bytes() {
@@ -136,15 +143,16 @@ fn nested_deeper_than(text: &str, limit: usize) -> bool {
             b'"' => in_string = true,
             b'[' | b'{' => {
                 depth += 1;
+                objects += usize::from(byte == b'{');
                 if depth > limit {
-                    return true;
+                    return None;
                 }
             }
             b']' | b'}' => depth = depth.saturating_sub(1),
             _ => {}
         }
     }
-    false
+    Some(objects)
 }
 
 // --- Encoding -------------------------------------------------------------------

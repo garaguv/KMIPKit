@@ -50,7 +50,7 @@ static int example(kmip_client *client, const kmip_agility_guard *guard)
         printf("refused, as the policy says: %s\n", kmip_error_message(error));
     } else if (status == KMIP_STATUS_OK) {
         fprintf(stderr, "the policy did not refuse a DES key\n");
-        common_retire(client, created.unique_identifier.text);
+        common_retire(client, created.unique_identifier);
         outcome = EXIT_FAILURE;
     } else {
         common_print_error(status, error);
@@ -60,7 +60,7 @@ static int example(kmip_client *client, const kmip_agility_guard *guard)
     kmip_response_free(&created);
     kmip_attributes_free(attributes);
 
-    common_retire(client, key.unique_identifier.text);
+    common_retire(client, key.unique_identifier);
     kmip_agility_created_free(&key);
     return outcome;
 }

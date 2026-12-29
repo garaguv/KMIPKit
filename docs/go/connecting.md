@@ -275,6 +275,24 @@ nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificate
 `CRLPEM` takes the same lists from memory, for a program that has no disk to keep them in. They do not
 change while the client or the pool lives; with both settings, the lists of both count.
 
+### Reusing TLS sessions
+
+The first connection to a server makes a whole TLS handshake. The ones after it, of the same client or pool, offer
+the server the TLS session of an earlier one, and the handshake is shorter: a connection opened again, those of a
+pool, one for each request. A server that does not take it makes a whole handshake, and nobody notices.
+
+The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at
+most, only with these same options, and never with `CRLFile`: [what is kept, and for how
+long](../tls-recipes.md#reusing-sessions). `DisableTLSSessionReuse` makes a whole handshake for every connection:
+
+```go
+func wholeHandshakes(options *kmipkit.Options) {
+	options.DisableTLSSessionReuse = true
+}
+```
+
+From 1.6.0 on.
+
 ### Check the settings before connecting
 
 `Options.CheckTLS` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
@@ -520,7 +538,7 @@ func use(ctx context.Context, client *kmipkit.Client) error {
 	// the attributes of the answer it cannot read, instead of failing
 	// (UnreadableAttributesKeep), whatever the server's profile says.
 	var got kmipkit.GetResponse
-	err = client.SendWith(ctx, kmipkit.NewGetRequest(kmipkit.TextID(key), kmipkit.WithKeyFormat(kmipkit.KeyFormatTypeRaw)),
+	err = client.SendWith(ctx, kmipkit.NewGetRequest(key, kmipkit.WithKeyFormat(kmipkit.KeyFormatTypeRaw)),
 		&got, &kmipkit.CallOptions{UnreadableAttributes: kmipkit.UnreadableAttributesKeep})
 	if err != nil {
 		return err
@@ -947,6 +965,7 @@ A transport may have more methods. From 1.4.0 on.
 | `LimitNextExchange(timeout time.Duration) bool` | Called before `Exchange` for a call with `CallOptions.ExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true. | Such a call fails with `StatusConfiguration`, nothing sent |
 | `Receive() ([]byte, error)` and `Reply(response []byte) error`, the interface `Responder` | The next request of the server (nil: it closed the connection) and the response to it, for [`client.Serve`](server-requests.md). | `Serve` fails with `StatusConfiguration`, nothing sent |
 | `MaxMessageSize() int` and `MaxDepth() int`, beside `Receive` | The largest request `Receive` may give, and its deepest nesting. A larger one ends `Serve`. Asked once, by `ClientOver`. From 1.5.0 on. | 16 MiB and 64 levels |
+| `MaxMessageItems() int`, beside `Receive` | The most items of such a request, counting each structure and each field. Asked once, by `ClientOver`. From 1.6.0 on. | 262,144, or one for each 64 bytes of `MaxMessageSize` if that is more |
 
 A transport over a stream reads the first 8 bytes of the answer, asks `kmipkit.MessageLength(header, 0)`
 how long the whole message is, and reads the rest. It fails if what arrived is

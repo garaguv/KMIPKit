@@ -177,8 +177,8 @@ static inline int common_run(common_example example)
 }
 
 /*
- * A copy of a text of a response, to keep after the response is freed: the
- * identifier of an object, almost always. The caller frees it with free().
+ * A copy of a text of a response, to keep after the response is freed. The
+ * caller frees it with free().
  */
 static inline char *common_copy(const char *text)
 {
@@ -188,6 +188,23 @@ static inline char *common_copy(const char *text)
         exit(EXIT_FAILURE);
     }
     return copy;
+}
+
+/*
+ * A copy of the identifier of an object, to keep after its response is freed.
+ * All of it, and not only its text: a server of KMIP 3.0 may name its objects by
+ * a *Reference*, and take nothing else back. The caller frees it with
+ * common_free_id().
+ */
+static inline kmip_id common_copy_id(kmip_id id)
+{
+    id.text = common_copy(id.text);
+    return id;
+}
+
+static inline void common_free_id(kmip_id id)
+{
+    free((char *)id.text);
 }
 
 /*
@@ -210,11 +227,11 @@ static inline kmip_item *common_revocation_reason(const char *message)
  * Creates an AES key of 256 bits called `name` that may do what `usage`
  * says (KMIP_CRYPTOGRAPHIC_USAGE_MASK_*): Rust's
  * client.create_aes_key(256).name(name).usage(usage). `id` receives its
- * identifier, for the caller to free with free(). key_lifecycle.c does the
- * same field by field.
+ * identifier, for the caller to free with common_free_id(). key_lifecycle.c does
+ * the same field by field.
  */
 static inline kmip_status common_create_aes_key(kmip_client *client, const char *name,
-                                                uint32_t usage, char **id, kmip_error **error)
+                                                uint32_t usage, kmip_id *id, kmip_error **error)
 {
     kmip_attributes *attributes = kmip_attributes_new();
     kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
@@ -230,7 +247,7 @@ static inline kmip_status common_create_aes_key(kmip_client *client, const char 
     kmip_create_response response = KMIP_CREATE_RESPONSE_INIT;
     status = kmip_create(client, &request, &response, error);
     if (status == KMIP_STATUS_OK) {
-        *id = common_copy(response.unique_identifier.text);
+        *id = common_copy_id(response.unique_identifier);
     }
     kmip_response_free(&response);
     kmip_attributes_free(attributes);
@@ -238,10 +255,10 @@ static inline kmip_status common_create_aes_key(kmip_client *client, const char 
 }
 
 /* Activates an object: from then on it can be used. */
-static inline kmip_status common_activate(kmip_client *client, const char *id, kmip_error **error)
+static inline kmip_status common_activate(kmip_client *client, kmip_id id, kmip_error **error)
 {
     kmip_activate_request request = KMIP_ACTIVATE_REQUEST_INIT;
-    request.unique_identifier.text = id;
+    request.unique_identifier = id;
     kmip_activate_response response = KMIP_ACTIVATE_RESPONSE_INIT;
     kmip_status status = kmip_activate(client, &request, &response, error);
     kmip_response_free(&response);
@@ -251,9 +268,9 @@ static inline kmip_status common_activate(kmip_client *client, const char *id, k
 /*
  * A new P-256 pair that signs, whose private key is Active: `ids` receives the
  * identifiers of the private key and of the public one, for the caller to free
- * with free(). A real program has those of its key in its settings.
+ * with common_free_id(). A real program has those of its key in its settings.
  */
-static inline kmip_status common_new_signing_pair(kmip_client *client, char *ids[2],
+static inline kmip_status common_new_signing_pair(kmip_client *client, kmip_id ids[2],
                                                   kmip_error **error)
 {
     kmip_attributes *common = kmip_attributes_new();
@@ -276,8 +293,8 @@ static inline kmip_status common_new_signing_pair(kmip_client *client, char *ids
         status = kmip_create_key_pair(client, &request, &pair, error);
     }
     if (status == KMIP_STATUS_OK) {
-        ids[0] = common_copy(pair.private_key_unique_identifier.text);
-        ids[1] = common_copy(pair.public_key_unique_identifier.text);
+        ids[0] = common_copy_id(pair.private_key_unique_identifier);
+        ids[1] = common_copy_id(pair.public_key_unique_identifier);
         status = common_activate(client, ids[0], error);
     }
     kmip_response_free(&pair);
@@ -290,22 +307,22 @@ static inline kmip_status common_new_signing_pair(kmip_client *client, char *ids
 /*
  * Removes an object from the server whatever state it is in, so that an
  * example leaves nothing behind: kmip_retire revokes it if it is Active,
- * then destroys it. key_lifecycle.c shows the steps one by one. Null is
- * accepted: an object that was never created.
+ * then destroys it. key_lifecycle.c shows the steps one by one. An identifier
+ * without text is accepted: an object that was never created.
  */
-static inline void common_retire(kmip_client *client, const char *id)
+static inline void common_retire(kmip_client *client, kmip_id id)
 {
-    if (id == NULL) {
+    if (id.text == NULL) {
         return;
     }
     kmip_item *reason = common_revocation_reason(NULL);
     kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
     kmip_error *error = NULL;
-    if (kmip_retire(client, &(kmip_id){.text = id}, reason, 0, &destroyed, &error) ==
+    if (kmip_retire(client, &id, reason, 0, &destroyed, &error) ==
         KMIP_STATUS_OK) {
         kmip_response_free(&destroyed);
     } else {
-        fprintf(stderr, "could not destroy %s: %s\n", id,
+        fprintf(stderr, "could not destroy %s: %s\n", id.text,
                 error != NULL ? kmip_error_message(error) : "no details");
         kmip_error_free(error);
     }

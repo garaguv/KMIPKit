@@ -21,7 +21,7 @@
 //!
 //! let envelope = Envelope::new("the-kms-key-id");
 //! // Once, and kept with the settings of the program:
-//! let sealed_key = BlindIndex::new_key(&envelope, client)?;
+//! let sealed_key = BlindIndex::new_key_for(&envelope, client, b"customers.iban")?;
 //! // Each time the program starts, for each column:
 //! let ibans = BlindIndex::open(&envelope, client, &sealed_key, b"customers.iban")?;
 //! // INSERT ... (iban, iban_fingerprint), and WHERE iban_fingerprint = ?
@@ -40,13 +40,57 @@ use openssl::sign::Signer;
 use crate::envelope::Envelope;
 use crate::{Client, Error, Secret};
 
-/// The context the key of an index is sealed with: a sealed value of a
-/// column is not taken for a key, nor a key for a value.
-const KEY_CONTEXT: &[u8] = b"kmipkit blind index key 1";
+/// The context the key of any column is sealed with, the only one there was
+/// before 1.6.0: a sealed value of a column is not taken for a key, nor a key
+/// for a value.
+const ANY_COLUMN: &[u8] = b"kmipkit blind index key 1";
+/// What the context that the key of one column is sealed with starts with; the
+/// context of the column follows.
+const ONE_COLUMN: &[u8] = b"kmipkit blind index key 2 ";
 const KEY: usize = 32;
 
 fn crypto(error: &ErrorStack) -> Error {
     Error::Envelope(format!("OpenSSL failed: {error}"))
+}
+
+fn random() -> Result<Secret<Vec<u8>>, Error> {
+    let mut key = Secret::new(vec![0; KEY]);
+    openssl::rand::rand_bytes(key.value_mut()).map_err(|error| crypto(&error))?;
+    Ok(key)
+}
+
+/// The context that the key of the column of `context` is sealed with.
+fn of_column(context: &[u8]) -> Vec<u8> {
+    [ONE_COLUMN, context].concat()
+}
+
+/// Refuses a context that names nothing: a key would be of no column again.
+fn named(context: &[u8]) -> Result<(), Error> {
+    match context.is_empty() {
+        false => Ok(()),
+        true => Err(Error::Envelope(
+            "a sealed key of one column needs the context of that column, and it is empty".into(),
+        )
+        .before_sending()),
+    }
+}
+
+/// The key in `sealed_key`, and whether it is of the column of `context` alone.
+fn opened(
+    envelope: &Envelope,
+    client: &mut Client,
+    sealed_key: &[u8],
+    context: &[u8],
+) -> Result<(Secret<Vec<u8>>, bool), Error> {
+    let contexts = [&of_column(context)[..], ANY_COLUMN];
+    let (key, which) = envelope.open_one_of(client, sealed_key, &contexts)?;
+    if key.len() != KEY {
+        return Err(Error::Integrity(format!(
+            "this is not the key of a blind index: it has {} bytes, not {KEY}",
+            key.len()
+        )));
+    }
+    Ok((key, which == 0))
 }
 
 /// The fingerprints of one column. Many threads may use it at once.
@@ -59,39 +103,96 @@ pub struct BlindIndex {
 }
 
 impl BlindIndex {
-    /// A new random key for the fingerprints, sealed by `envelope`: one
-    /// *Encrypt* of the KMS. The program keeps it, and every program that
-    /// uses the column needs the same: **if it is lost, every fingerprint
-    /// must be computed again**. It is moved to another KMS key with
-    /// [`Envelope::rewrap`], and the fingerprints do not change.
-    pub fn new_key(envelope: &Envelope, client: &mut Client) -> Result<Vec<u8>, Error> {
-        let mut key = Secret::new(vec![0; KEY]);
-        openssl::rand::rand_bytes(key.value_mut()).map_err(|error| crypto(&error))?;
-        envelope.seal(client, &key, KEY_CONTEXT)
+    /// A new random key for the fingerprints of the column that `context`
+    /// names, as [`BlindIndex::open`] is given it: sealed by `envelope`, with
+    /// one *Encrypt* of the KMS. It opens for that column alone. The program
+    /// keeps it, and every program that uses the column needs the same: **if it
+    /// is lost, every fingerprint must be computed again**. It is moved to
+    /// another KMS key with [`Envelope::rewrap`], and the fingerprints do not
+    /// change. From 1.6.0 on.
+    pub fn new_key_for(
+        envelope: &Envelope,
+        client: &mut Client,
+        context: &[u8],
+    ) -> Result<Vec<u8>, Error> {
+        named(context)?;
+        envelope.seal(client, &random()?, &of_column(context))
     }
 
-    /// The index of one column, with the key that [`BlindIndex::new_key`]
-    /// gave: one *Decrypt* of the KMS. `context` names the column, as
-    /// `b"customers.iban"`: equal values of columns with different contexts
-    /// have different fingerprints. The key stays in memory until this is
-    /// dropped.
+    /// A new random key that opens for any column, as those of 1.5: for one
+    /// that several columns share, or that a program older than 1.6.0 reads. For
+    /// any other, [`BlindIndex::new_key_for`].
+    pub fn new_key(envelope: &Envelope, client: &mut Client) -> Result<Vec<u8>, Error> {
+        envelope.seal(client, &random()?, ANY_COLUMN)
+    }
+
+    /// The key `sealed_key`, of [`BlindIndex::new_key`] or already of the column
+    /// that `context` names, sealed again for that column alone: one *Decrypt*
+    /// and one *Encrypt* of the KMS. **The fingerprints do not change.** One key
+    /// that several columns share gives one for each. From 1.6.0 on.
+    pub fn bind_key(
+        envelope: &Envelope,
+        client: &mut Client,
+        sealed_key: &[u8],
+        context: &[u8],
+    ) -> Result<Vec<u8>, Error> {
+        named(context)?;
+        let (key, _) = opened(envelope, client, sealed_key, context)?;
+        envelope.seal(client, &key, &of_column(context))
+    }
+
+    /// The index of one column, with the key that [`BlindIndex::new_key_for`]
+    /// or [`BlindIndex::new_key`] gave: one *Decrypt* of the KMS. `context` names
+    /// the column, as `b"customers.iban"`: equal values of columns with different
+    /// contexts have different fingerprints, and the key of another column does
+    /// not open. The key stays in memory until this is dropped.
+    ///
+    /// A key that is of no column opens for any, and a line of the logs says so,
+    /// at `info`: to take only those of the column, [`BlindIndex::open_bound`].
     pub fn open(
         envelope: &Envelope,
         client: &mut Client,
         sealed_key: &[u8],
         context: &[u8],
     ) -> Result<BlindIndex, Error> {
-        let key = envelope.open(client, sealed_key, KEY_CONTEXT)?;
-        if key.len() != KEY {
-            return Err(Error::Integrity(format!(
-                "this is not the key of a blind index: it has {} bytes, not {KEY}",
-                key.len()
-            )));
+        let (key, bound) = opened(envelope, client, sealed_key, context)?;
+        if !bound {
+            crate::logging::log_line!(
+                info,
+                crate::logging::CLIENT,
+                "the sealed key of a blind index is of no column, and opens for any: \
+                 docs/blind-index.md says how it is bound to its own"
+            );
         }
+        BlindIndex::of(&key, context)
+    }
+
+    /// [`BlindIndex::open`] of a key that is of the column `context` names, and
+    /// no other: one of no column, as every key before 1.6.0, is an
+    /// [`Error::Integrity`] until [`BlindIndex::bind_key`] binds it. From 1.6.0
+    /// on.
+    pub fn open_bound(
+        envelope: &Envelope,
+        client: &mut Client,
+        sealed_key: &[u8],
+        context: &[u8],
+    ) -> Result<BlindIndex, Error> {
+        named(context)?;
+        match opened(envelope, client, sealed_key, context)? {
+            (key, true) => BlindIndex::of(&key, context),
+            (_, false) => Err(Error::Integrity(
+                "the sealed key of the blind index is of no column, as those made before 1.6.0: \
+                 it is to be bound to its column first"
+                    .into(),
+            )),
+        }
+    }
+
+    fn of(key: &[u8], context: &[u8]) -> Result<BlindIndex, Error> {
         let mut prefix = (context.len() as u64).to_be_bytes().to_vec();
         prefix.extend_from_slice(context);
         Ok(BlindIndex {
-            key: PKey::hmac(&key).map_err(|error| crypto(&error))?,
+            key: PKey::hmac(key).map_err(|error| crypto(&error))?,
             context: prefix,
         })
     }

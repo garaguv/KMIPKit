@@ -8,6 +8,7 @@
 
 import { inspect } from 'node:util';
 
+import type { Identifier } from 'kmipkit';
 import { Client } from 'kmipkit';
 import { certificates, renewCertificate } from 'kmipkit-agility';
 
@@ -32,7 +33,7 @@ async function expiring(client: Client): Promise<void> {
 // [/expiring]
 
 // [renew]
-async function renew(client: Client, identifier: string): Promise<void> {
+async function renew(client: Client, identifier: Identifier): Promise<void> {
   // Of a new key: with its publicKey, or a certificateRequest.
   const { created, problems } = await renewCertificate(client, identifier);
   console.log(`renewed: ${inspect(created.uniqueIdentifier)} replaces ${inspect(identifier)}`);

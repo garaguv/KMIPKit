@@ -277,9 +277,12 @@ func TestShortcutsEdges(t *testing.T) {
 	client := s.connect(t, s.options())
 	var failure *kmipkit.Error
 	for name, request := range map[string]kmipkit.Request{
-		"register of no object":    kmipkit.NewRegisterRequest(nil),
-		"delete_attribute of 18":   kmipkit.NewDeleteAttributeRequest(kmipkit.TextID("k"), kmipkit.Tag(0x12)),
-		"a nil attribute":          kmipkit.NewAESKeyRequest(256, kmipkit.WithAttribute(nil)),
+		"register of no object":  kmipkit.NewRegisterRequest(nil),
+		"delete_attribute of 18": kmipkit.NewDeleteAttributeRequest(kmipkit.TextID("k"), kmipkit.Tag(0x12)),
+		"a nil attribute":        kmipkit.NewAESKeyRequest(256, kmipkit.WithAttribute(nil)),
+		"replacing no name": kmipkit.NewModifyAttributeRequest(kmipkit.TextID("k"), kmipkit.Name("new"),
+			kmipkit.WithReplacing(kmipkit.Name("old\x00"))),
+		"a nil wrapping":           kmipkit.NewGetRequest(kmipkit.TextID("k"), kmipkit.WithWrapping(nil)),
 		"a nil reference":          kmipkit.NewGetAttributesRequest(kmipkit.TextID("k"), kmipkit.WithAttributeReference(nil)),
 		"a nil reference, as item": kmipkit.NewGetAttributesRequest(kmipkit.TextID("k"), kmipkit.WithAttributeReference((*kmipkit.Item)(nil))),
 	} {

@@ -15,6 +15,8 @@
  *   KMIP_CA                PEM file with the authority that        required
  *                          signed the certificates of the servers
  *                          to accept.
+ *   KMIP_SERVER_NAME       The name their certificate must be for. any of that
+ *                                                                  authority
  *
  * It runs until it is stopped. Like quickstart.c, it uses nothing of the
  * other examples.
@@ -85,7 +87,8 @@ int main(void)
 {
     /*
      * Like any TLS server, the listener presents a certificate. It accepts
-     * only servers whose own certificate is signed by the authority given:
+     * only servers whose own certificate is signed by the authority given
+     * and, if that authority signs others too, is for the name of the server:
      * what arrives here is key material to trust.
      */
     kmip_listener_options options = KMIP_LISTENER_OPTIONS_INIT;
@@ -93,6 +96,11 @@ int main(void)
     options.certificate_file = required("KMIP_CERT");
     options.key_file = required("KMIP_KEY");
     options.ca_file = required("KMIP_CA");
+    const char *server_name = getenv("KMIP_SERVER_NAME");
+    if (server_name != NULL) {
+        options.server_names.items = &server_name;
+        options.server_names.count = 1;
+    }
 
     kmip_listener *listener = NULL;
     kmip_error *error = NULL;

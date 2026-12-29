@@ -65,6 +65,16 @@ final class TestServer {
         return Integer.parseInt(say("first-alone").split(" ")[1]);
     }
 
+    /** The port of a new server whose Locate gives every object for any name, and that takes so long to answer each Get Attributes. */
+    int anyName(int milliseconds) throws IOException {
+        return Integer.parseInt(say("any-name " + milliseconds).split(" ")[1]);
+    }
+
+    /** The port of a new server that has Import. */
+    int importing() throws IOException {
+        return Integer.parseInt(say("transfer import").split(" ")[2]);
+    }
+
     /** Has it write those attributes with a value of another type; none for as they were. */
     void garbles(String tags) throws IOException {
         if (!"garbles".equals(say("garbles " + tags))) {
@@ -72,7 +82,7 @@ final class TestServer {
         }
     }
 
-    private synchronized String say(String order) throws IOException {
+    synchronized String say(String order) throws IOException {
         process.getOutputStream().write((order + "\n").getBytes(StandardCharsets.UTF_8));
         process.getOutputStream().flush();
         return out.readLine();

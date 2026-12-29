@@ -89,8 +89,8 @@ const (
 	StatusNotFound Status = 125
 	// StatusSeveral: more than one Active key has the name.
 	StatusSeveral Status = 126
-	// StatusNotAsRecipe: the key is not what the recipe says, or its mark
-	// names another recipe.
+	// StatusNotAsRecipe: the key is not what the recipe says (from 1.6.0 on,
+	// Sensitive and not Extractable too), or its mark names another recipe.
 	StatusNotAsRecipe Status = 127
 	// StatusNotKnown: the server did not say something that has to be
 	// known, or says what cannot be.

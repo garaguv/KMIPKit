@@ -11,9 +11,14 @@ use serde_json::{Value, json};
 
 use super::{OUT, OWNER_ONLY, SHOW};
 use crate::args::{Args, Command, Flag, Run, command, flag};
-use crate::{Done, Failure};
+use crate::{Done, Failure, one_line};
 
-const KEY_ID: Flag = flag("key-id", "ID", "The KMS key, by its Unique Identifier.");
+pub const KEY_ID: Flag = flag("key-id", "ID", "The KMS key, by its Unique Identifier.");
+pub const ANY_KEY: Flag = flag(
+    "any-key",
+    "",
+    "Open it with whatever KMS key the file names, in place of --key-id: who can write the file chooses that key.",
+);
 const CONTEXT: Flag = flag(
     "context",
     "TEXT",
@@ -28,8 +33,21 @@ const TO: Flag = flag("to", "ID", "The KMS key to encrypt the data key for.");
 const FROM: Flag = flag(
     "from",
     "ID",
-    "The KMS key the files are sealed with now (rewrap-all).",
+    "The KMS key what is given is sealed with now. A file that names another is refused. Required.",
 );
+
+/// The KMS key of `--key-id`, or none with `--any-key`: one of the two has to be
+/// said, as the file is not asked whether it is to be trusted.
+pub fn sealed_by(args: &Args) -> Result<Option<&str>, Failure> {
+    let key = args.value("key-id");
+    if key.is_some() == args.on("any-key") {
+        return Err(Failure::Usage(format!(
+            "{} needs --key-id ID, the KMS key that sealed the file, or --any-key, to open it with the one it names (kmipkit inspect says which)",
+            args.command.path
+        )));
+    }
+    Ok(key)
+}
 
 /// Its commands.
 pub const COMMANDS: &[Command] = &[
@@ -44,17 +62,17 @@ pub const COMMANDS: &[Command] = &[
     command(
         "decrypt",
         "FILE",
-        &[KEY_ID, OUT, CONTEXT, SHOW],
-        "Opens a sealed file into a new file only its owner can read; to the terminal only with --show. With --key-id, only what that key sealed. What kmipkit crypto encrypt gave is for kmipkit crypto decrypt.",
-        "kmipkit decrypt report.pdf.sealed --out report.pdf --context report-2026",
+        &[KEY_ID, ANY_KEY, OUT, CONTEXT, SHOW],
+        "Opens a sealed file, if the KMS key --key-id sealed it, into a new file only its owner can read; to the terminal only with --show. What kmipkit crypto encrypt gave is for kmipkit crypto decrypt.",
+        "kmipkit decrypt report.pdf.sealed --key-id 1f0c2a --out report.pdf --context report-2026",
         Run::Client(seal),
     ),
     command(
         "rewrap",
         "FILE",
-        &[TO, OUT],
-        "Encrypts a sealed file's data key for another KMS key, without decrypting the data. In place unless --out.",
-        "kmipkit rewrap report.pdf.sealed --to 7d41be",
+        &[TO, FROM, OUT],
+        "Moves a sealed file from the KMS key --from to --to: encrypts its data key again, without decrypting the data. In place unless --out.",
+        "kmipkit rewrap report.pdf.sealed --from 1f0c2a --to 7d41be",
         Run::Client(seal),
     ),
     command(
@@ -104,8 +122,9 @@ fn seal(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
                         .into(),
                 ));
             }
+            let key = sealed_by(args)?;
             let info = envelope::info_file(source)?;
-            let envelope = match args.value("key-id") {
+            let envelope = match key {
                 Some(key) => Envelope::new(key),
                 None => Envelope::new(info.key.clone()).accept_any_key(),
             };
@@ -119,7 +138,10 @@ fn seal(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
                     }
                     Ok(Done::ok(
                         json!({"file": source, "out": out, "key": info.key}),
-                        format!("{source} opened with {} into {out}{OWNER_ONLY}\n", info.key),
+                        format!(
+                            "{source} opened with {} into {out}{OWNER_ONLY}\n",
+                            one_line(&info.key)
+                        ),
                     ))
                 }
                 (None, true) => {
@@ -137,18 +159,13 @@ fn seal(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
             }
         }
         _ => {
-            let to = args.needed("to")?;
+            let (to, from) = (args.needed("to")?, args.needed("from")?);
             let out = args.value("out").unwrap_or(source);
-            let info = envelope::info_file(source)?;
-            Envelope::new(info.key.clone())
-                .accept_any_key()
-                .rewrap_file(client, source, out, to)?;
+            // Only what --from sealed: to move any other would vouch for it.
+            Envelope::new(from).rewrap_file(client, source, out, to)?;
             Ok(Done::ok(
-                json!({"file": source, "out": out, "from": info.key, "to": to}),
-                format!(
-                    "{out}: its data key is now encrypted with {to} (was {})\n",
-                    info.key
-                ),
+                json!({"file": source, "out": out, "from": from, "to": to}),
+                format!("{out}: its data key is now encrypted with {to} (was {from})\n"),
             ))
         }
     }
@@ -264,7 +281,10 @@ fn inspect(args: &Args) -> Result<Done, Failure> {
         format!(
             "{path}: sealed with the KMS key {} (as the file says, not yet verified)\n\
              segments of {} bytes; {} bytes sealed, {} bytes of plaintext\n",
-            info.key, info.segment_size, info.sealed_size, info.plaintext_size
+            one_line(&info.key),
+            info.segment_size,
+            info.sealed_size,
+            info.plaintext_size
         ),
     ))
 }

@@ -230,6 +230,22 @@ nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificate
 `CrlPem` takes the same lists from memory, for a program that has no disk to keep them in. They do not
 change while the client or the pool lives; with both settings, the lists of both count.
 
+### Reusing TLS sessions
+
+The first connection to a server makes a whole TLS handshake. The ones after it, of the same client or pool, offer
+the server the TLS session of an earlier one, and the handshake is shorter: a connection opened again, those of a
+pool, one for each request. A server that does not take it makes a whole handshake, and nobody notices.
+
+The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at
+most, only with these same options, and never with `CrlFile`: [what is kept, and for how
+long](../tls-recipes.md#reusing-sessions). `DisableTlsSessionReuse` makes a whole handshake for every connection:
+
+```csharp
+options.DisableTlsSessionReuse = true;
+```
+
+From 1.6.0 on.
+
 ### Check the settings before connecting
 
 `ClientOptions.CheckTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
@@ -606,6 +622,7 @@ The rest is optional: members of `ITransport` with a default. From 1.4.0 on.
 | `LimitNextExchange(timeout)` | Called before `Exchange` for a call with `WithExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true. | Such a call fails with `Configuration`, nothing sent |
 | `Receive()` and `Reply(response)`, of the interface `IResponder` | The next request of the server (null: it closed the connection) and the response to it, for [`client.Serve`](server-requests.md): the class implements `ITransport` and `IResponder`. | `Serve` fails with `Configuration`, nothing sent |
 | `MaxMessageSize` and `MaxDepth`, of `IResponder` | The largest request `Receive` may give, and its deepest nesting. A larger one ends `Serve`. Asked once, by `Over`. From 1.5.0 on. | 16 MiB and 64 levels |
+| `MaxMessageItems`, of `IResponder` | The most items of such a request, counting each structure and each field. Asked once, by `Over`. From 1.6.0 on. | 262,144, or one for each 64 bytes of `MaxMessageSize` if that is more |
 
 A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.MessageLength(header)`
 how long the whole message is, and reads the rest. It fails if what arrived is

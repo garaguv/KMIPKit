@@ -1487,6 +1487,7 @@ KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE	TtlvProblem.NotAStructure
 KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN	TtlvProblem.StructureOverrun
 KMIP_TTLV_PROBLEM_TOO_DEEP	TtlvProblem.TooDeep
 KMIP_TTLV_PROBLEM_TOO_LARGE	TtlvProblem.TooLarge
+KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS	TtlvProblem.TooManyItems
 KMIP_TTLV_PROBLEM_TRAILING_BYTES	TtlvProblem.TrailingBytes
 KMIP_TTLV_PROBLEM_TRUNCATED	TtlvProblem.Truncated
 KMIP_TTLV_PROBLEM_UNKNOWN_ITEM_TYPE	TtlvProblem.UnknownItemType
@@ -1617,6 +1618,7 @@ device_serial_number	DeviceSerialNumber
 digest_value	Digest.DigestValue
 digested_data	DigestedData
 digital_signature_algorithm	CryptographicParameters.DigitalSignatureAlgorithm
+disable_tls_session_reuse	ClientOptions.DisableTlsSessionReuse
 drbg_algorithm	RngParameters.DrbgAlgorithm
 encoding_option	EncodingOption
 encryption_key_information	EncryptionKeyInformation
@@ -1871,6 +1873,7 @@ kmip_batch_add_set_endpoint_role	Batch.Add
 kmip_batch_add_sign	Batch.Add
 kmip_batch_add_signature_verify	Batch.Add
 kmip_batch_add_validate	Batch.Add
+kmip_batch_clear_settings	Batch.ClearSettings()
 kmip_batch_get_activate	BatchResults.Get
 kmip_batch_get_add_attribute	BatchResults.Get
 kmip_batch_get_adjust_attribute	BatchResults.Get
@@ -1976,6 +1979,7 @@ kmip_check_response	CheckResponse
 kmip_client_add_credential	Client.AddCredential()
 kmip_client_add_vendor	Client.AddVendor()
 kmip_client_copy_tls_detail	Client.TlsDetails()
+kmip_client_copy_tls_details	Client.TlsDetails()
 kmip_client_exchange	Client.Exchange()
 kmip_client_over	Client.Over()
 kmip_client_remove_credential	Client.RemoveCredential()
@@ -2289,6 +2293,8 @@ kmip_listener_options.certificate_file	ListenerOptions.CertificateFile
 kmip_listener_options.certificate_pem	ListenerOptions.CertificatePem
 kmip_listener_options.cipher_list	ListenerOptions.CipherList
 kmip_listener_options.cipher_suites	ListenerOptions.CipherSuites
+kmip_listener_options.crl_file	ListenerOptions.CrlFile
+kmip_listener_options.crl_pem	ListenerOptions.CrlPem
 kmip_listener_options.encoding	ListenerOptions.Encoding
 kmip_listener_options.hand_over_unreadable	ListenerOptions.HandOverUnreadable
 kmip_listener_options.handshake_timeout_ms	ListenerOptions.HandshakeTimeout
@@ -2299,12 +2305,16 @@ kmip_listener_options.key_file	ListenerOptions.KeyFile
 kmip_listener_options.key_passphrase	ListenerOptions.KeyPassphrase
 kmip_listener_options.key_pem	ListenerOptions.KeyPem
 kmip_listener_options.max_depth	ListenerOptions.MaxDepth
+kmip_listener_options.max_handshakes	ListenerOptions.MaxHandshakes
+kmip_listener_options.max_handshakes_per_address	ListenerOptions.MaxHandshakesPerAddress
+kmip_listener_options.max_message_items	ListenerOptions.MaxMessageItems
 kmip_listener_options.max_message_size	ListenerOptions.MaxMessageSize
 kmip_listener_options.message_timeout_ms	ListenerOptions.MessageTimeout
 kmip_listener_options.minimum_tls_version	ListenerOptions.MinimumTlsVersion
 kmip_listener_options.naming	ListenerOptions.Naming
 kmip_listener_options.pkcs12	ListenerOptions.Pkcs12
 kmip_listener_options.pkcs12_password	ListenerOptions.Pkcs12Password
+kmip_listener_options.server_names	ListenerOptions.ServerNames
 kmip_listener_options.timeout_ms	ListenerOptions.Timeout
 kmip_listener_port	Listener.Port
 kmip_locate	Client.Locate
@@ -2374,6 +2384,7 @@ kmip_options.connection	ClientOptions.Connection
 kmip_options.credentials	ClientOptions.Credentials
 kmip_options.crl_file	ClientOptions.CrlFile
 kmip_options.crl_pem	ClientOptions.CrlPem
+kmip_options.disable_tls_session_reuse	ClientOptions.DisableTlsSessionReuse
 kmip_options.encoding	ClientOptions.Encoding
 kmip_options.enumeration_names	ClientOptions.EnumerationNames
 kmip_options.exchange_timeout_ms	ClientOptions.ExchangeTimeout
@@ -2393,6 +2404,7 @@ kmip_options.key_passphrase	ClientOptions.KeyPassphrase
 kmip_options.key_pem	ClientOptions.KeyPem
 kmip_options.mask_names	ClientOptions.MaskNames
 kmip_options.max_depth	ClientOptions.MaxDepth
+kmip_options.max_message_items	ClientOptions.MaxMessageItems
 kmip_options.max_message_size	ClientOptions.MaxMessageSize
 kmip_options.maximum_tls_version	ClientOptions.MaximumTlsVersion
 kmip_options.minimum_tls_version	ClientOptions.MinimumTlsVersion
@@ -2403,6 +2415,7 @@ kmip_options.pkcs12_password	ClientOptions.Pkcs12Password
 kmip_options.pool_wait_ms	ClientOptions.PoolWait
 kmip_options.port	ClientOptions.Port
 kmip_options.request_hook	ClientOptions.RequestHook
+kmip_options.require_subject_alt_name	ClientOptions.RequireSubjectAltName
 kmip_options.retry	ClientOptions.Retry
 kmip_options.server_name	ClientOptions.ServerName
 kmip_options.signature_algorithms	ClientOptions.SignatureAlgorithms
@@ -2688,6 +2701,7 @@ mask_generator	CryptographicParameters.MaskGenerator
 mask_generator_hashing_algorithm	CryptographicParameters.MaskGeneratorHashingAlgorithm
 mask_names	ClientOptions.MaskNames
 max_depth	ClientOptions.MaxDepth
+max_message_items	ClientOptions.MaxMessageItems
 max_message_size	ClientOptions.MaxMessageSize
 maximum_items	LocateRequest.MaximumItems
 maximum_tls_version	ClientOptions.MaximumTlsVersion
@@ -2753,6 +2767,7 @@ replace_existing	ImportRequest.ReplaceExisting
 replaced_unique_identifier	PutRequest.ReplacedUniqueIdentifier
 request_count	RequestCount
 request_hook	ClientOptions.RequestHook
+require_subject_alt_name	ClientOptions.RequireSubjectAltName
 return_code	Pkcs11Response.ReturnCode
 revocation_reason	RevokeRequest.RevocationReason
 rng_algorithm	RngParameters.RngAlgorithm

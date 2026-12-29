@@ -178,6 +178,26 @@ Those of [every hook](../request-hook.md#the-rules-of-a-hook), and:
 - **The hook is called by several threads at once** when it is given to a
   pool: what `user` points to is protected if the hook writes to it.
 - **It never unwinds**: a C function cannot throw into the library.
+- **One that says nothing lets the request go.** Where the function of the hook may
+  end before its first line, as a callback of a language whose exceptions come
+  at any moment, give `kmip_request_hook_answered` as the hook, from 1.6.0 on. It calls the
+  one its `user` points to, with that same `user`, and refuses the request if
+  that one has not called `kmip_verdict_send`, `kmip_verdict_refuse` or
+  `kmip_verdict_fill`:
+
+```c
+struct rule {
+    kmip_request_hook hook; /* first: what kmip_request_hook_answered calls */
+    const char *team;
+};
+
+/* `rule` has its hook, and lives as long as the client. */
+static void judge_with(struct rule *rule, kmip_options *opts)
+{
+    opts->request_hook = kmip_request_hook_answered;
+    opts->request_hook_user = rule;
+}
+```
 
 ## A whole program
 
@@ -287,14 +307,14 @@ static kmip_status example(kmip_client *client, kmip_error **error)
         printf("the request carries the group %s, which the program did not write\n", GROUP);
     }
     kmip_string_free(preview);
-    char *key = NULL;
+    kmip_id key = {0};
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
     if (status == KMIP_STATUS_OK) {
         status = kmip_create(client, &create, &created, error);
     }
     if (status == KMIP_STATUS_OK) {
-        key = common_copy(created.unique_identifier.text);
-        printf("created %s\n", key);
+        key = common_copy_id(created.unique_identifier);
+        printf("created %s\n", key.text);
     }
     kmip_response_free(&created);
     kmip_attributes_free(attributes);
@@ -317,7 +337,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
         printf("refused: %s\n", kmip_error_message(why));
     } else if (status == KMIP_STATUS_OK) {
         fprintf(stderr, "the rule let a Triple DES key through\n");
-        common_retire(client, refused.unique_identifier.text);
+        common_retire(client, refused.unique_identifier);
     } else {
         common_print_error(status, why);
     }
@@ -328,8 +348,8 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     /* 3. Without the rule, requests go as the program wrote them. */
     status = kmip_client_set_request_hook(client, NULL, NULL, error);
     common_retire(client, key);
-    printf("destroyed %s\n", key);
-    free(key);
+    printf("destroyed %s\n", key.text);
+    common_free_id(key);
     return status;
 }
 

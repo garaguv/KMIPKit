@@ -150,11 +150,60 @@ func TestCommonAgilityReferenceStaysOne(t *testing.T) {
 			t.Errorf("a renewal, reference %v: %v", reference, err)
 		}
 	}
-	if _, err := agility.RenewCertificate(t.Context(), client, kmipkit.NameID("web"), nil); kindOf(err) != agility.StatusInvalidArgument {
+	// What it says of the name is one line, whatever the name is.
+	if _, err := agility.RenewCertificate(t.Context(), client, kmipkit.NameID("web\nother"), nil); kindOf(err) != agility.StatusInvalidArgument || strings.Contains(err.Error(), "\n") {
 		t.Errorf("a name: %v", err)
 	}
 	if (agility.KeySignature{PublicKey: "a", Reference: true}).ID() != kmipkit.ReferenceID("a") || (agility.Encrypted{UniqueIdentifier: "a"}).ID() != kmipkit.TextID("a") {
 		t.Error("not the identifier a request takes")
+	}
+}
+
+// The secrets of the options are <redacted>, whatever the verb.
+func TestAConnectionPrintsNoSecret(t *testing.T) {
+	const secret = "a password"
+	connection := agility.Connection{Options: &kmipkit.Options{
+		Host: "kms.example.com", Password: secret, KeyPassphrase: secret, KeyPEM: []byte(secret), PKCS12: []byte(secret),
+	}}
+	for _, verb := range []string{"%v", "%+v", "%#v", "%s", "%q", "%x", "%d"} {
+		for _, value := range []any{connection, &connection, []agility.Connection{connection}} {
+			shown := fmt.Sprintf(verb, value)
+			for _, form := range []string{secret, fmt.Sprintf("%x", secret), strings.Trim(fmt.Sprint([]byte(secret)), "[]")} {
+				if strings.Contains(shown, form) {
+					t.Errorf("%s shows the secret: %s", verb, shown)
+				}
+			}
+		}
+	}
+	if shown := fmt.Sprintf("%+v", connection); !strings.Contains(shown, "Host:kms.example.com") || !strings.Contains(shown, "<redacted>") {
+		t.Error(shown)
+	}
+	if shown := fmt.Sprintf("%+v", agility.Connection{Host: "kms.example.com", Port: 5696}); !strings.HasPrefix(shown, "{Host:kms.example.com Port:5696 ") {
+		t.Error(shown)
+	}
+}
+
+// The links of a server of KMIP 3.0 may say the name of the object they lead to.
+func TestCommonAgilityLinkByName(t *testing.T) {
+	s := needServer(t)
+	options := s.options(nil)
+	options.Port, options.Version = s.another(t, "links-by-name"), kmipkit.Version30
+	client := must(kmipkit.Connect(options))
+	defer client.Close()
+	found := must(agility.Certificates(t.Context(), client, 0, nil)).Certificates
+	at := slices.IndexFunc(found, func(one agility.InventoryCertificate) bool {
+		return slices.Equal(one.Names, []string{"web"})
+	})
+	var made kmipkit.ID
+	for range 2 {
+		renewed := must(agility.RenewCertificate(t.Context(), client, found[at].UniqueIdentifier, nil))
+		if made.Text == "" {
+			made = renewed.Created.UniqueIdentifier
+		}
+		if len(renewed.Problems) != 0 || renewed.Created.UniqueIdentifier != made ||
+			renewed.Replaced.ReplacedBy != made || renewed.Created.PublicKey != renewed.Replaced.PublicKey {
+			t.Errorf("renewed: %+v", renewed)
+		}
 	}
 }
 

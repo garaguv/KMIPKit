@@ -121,20 +121,91 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonItemEqualToAnother()
+    {
+        foreach (string[] row in Rows("item_equal_to_another"))
+        {
+            Item one = Make(row[0], row[1]), other = Make(row[2], row[3]);
+            bool equal = row[4] == "equal";
+            Assert.True(equal == one.Equals(other), string.Join(' ', row));
+            Assert.True(
+                equal == Item.Structure(Tag.Attributes, one).Equals(Item.Structure(Tag.Attributes, other)),
+                string.Join(' ', row));
+        }
+    }
+
+    [Fact]
     public void CommonItemReadWithinLimits()
     {
         foreach (string[] row in Rows("item_read_within_limits"))
         {
             Item Read() => Item.Decode(Encoding.Ttlv, Unhex(row[0]), null,
-                nuint.Parse(row[1], CultureInfo.InvariantCulture), nuint.Parse(row[2], CultureInfo.InvariantCulture));
-            if (row[3] == "read")
+                nuint.Parse(row[1], CultureInfo.InvariantCulture), nuint.Parse(row[2], CultureInfo.InvariantCulture),
+                nuint.Parse(row[3], CultureInfo.InvariantCulture));
+            if (row[4] == "read")
             {
                 Read();
             }
             else
             {
-                Assert.Contains(row[3].Replace('_', ' '), Assert.ThrowsAny<KmipException>(Read).Message);
+                Assert.Contains(row[4].Replace('_', ' '), Assert.ThrowsAny<KmipException>(Read).Message);
             }
+        }
+    }
+
+    [Fact]
+    public void CommonItemShownToAPerson()
+    {
+        List<Item> all = [.. Rows("item_shown_to_a_person").Select(row => Item.Decode(Encoding.Ttlv, Unhex(row[0])))];
+        Item many = Item.Structure(
+            Tag.Attributes, [.. Enumerable.Repeat(Item.Bytes(Tag.Data, []), 50_000), all[0]]);
+        foreach (Item item in all.Append(many))
+        {
+            Assert.Contains("hidden", item.Describe());
+            Assert.DoesNotContain("s3cr3t", item.Describe());
+            Assert.DoesNotContain("s3cr3t", item.ToString());
+        }
+        string[] lines = many.Describe().TrimEnd('\n').Split('\n');
+        Assert.Equal($"... (cut at 1 MiB, {50_002 - (lines.Length - 1)} items not shown whole)", lines[^1]);
+    }
+
+    /// <summary>A server that asks once, and what it is answered.</summary>
+    private sealed class Asking(nuint most) : ITransport, IResponder
+    {
+        private byte[]? _request = Unhex(Rows("message_of_too_many_items")[0][0]);
+
+        internal string Answer { get; private set; } = "";
+
+        public nuint MaxMessageItems => most;
+
+        public byte[] Exchange(byte[] request) => Kmip.Respond(new Handler(), request).Bytes;
+
+        public byte[]? Receive()
+        {
+            byte[]? next = _request;
+            _request = null;
+            return next;
+        }
+
+        public void Reply(byte[] response) => Answer = System.Text.Encoding.Latin1.GetString(response);
+    }
+
+    [Fact]
+    public void CommonMessageOfTooManyItems()
+    {
+        TestServer server = TestServer.Get();
+        var refused = Assert.ThrowsAny<KmipException>(
+            () => Client.Connect(server.Options().WithMaxMessageItems(2)));
+        Assert.Equal(ErrorKind.InvalidResponse, refused.Kind);
+        Assert.Equal(TtlvProblem.TooManyItems, refused.Values!.TtlvProblem);
+        foreach (nuint most in new nuint[] { 0, 2 })
+        {
+            var asking = new Asking(most);
+            using (var client = Client.Over(asking, KmipVersion.V2_1))
+            {
+                Assert.Equal(ServeEnd.Closed, client.Serve(new Handler()));
+            }
+            Assert.Equal(most == 2, asking.Answer.Contains("item limit", StringComparison.Ordinal));
         }
     }
 
@@ -306,6 +377,18 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonProfileThatIsRefused()
+    {
+        foreach (string[] row in Rows("profile_that_is_refused"))
+        {
+            string text = System.Text.Encoding.UTF8.GetString(Unhex(row[0]));
+            string message = Assert.ThrowsAny<KmipException>(() => Profile.LoadText(text)).Message;
+            Assert.Contains(row[1], message, StringComparison.Ordinal);
+            Assert.DoesNotContain(message, c => char.IsControl(c) || c == 0x2028);
+        }
+    }
+
+    [Fact]
     public void CommonRequestWithAnEmptyIdentifier()
     {
         (Client client, List<Item> sent) = Connected();
@@ -418,7 +501,12 @@ public sealed class CommonCasesTest
         (Client client, List<Item> sent) = Connected();
         using (client)
         {
-            Fails(ErrorKind.InvalidArgument, () => client.Destroy("a\0b").Send());
+            const string text = "a\0b";
+            Fails(ErrorKind.InvalidArgument, () => client.Destroy(text).Send());
+            Fails(ErrorKind.InvalidArgument, () => client.Send(
+                new DestroyRequest { UniqueIdentifier = "a-key" }, new Call().WithClientCorrelationValue(text)));
+            Fails(ErrorKind.InvalidArgument,
+                () => Item.Link(LinkType.ReplacementObjectLink, text, KmipVersion.V2_1));
         }
         Assert.Empty(sent);
     }
@@ -516,6 +604,65 @@ public sealed class CommonCasesTest
     public void CommonNobodyListens() => Assert.True(Fails(ErrorKind.Connection,
         () => Client.Connect(new ClientOptions("127.0.0.1").WithPort(1))).NothingWasSent);
 
+    /// <summary>Carries JSON, and gets an answer that is not KMIP.</summary>
+    private sealed class NoKmip : ITransport
+    {
+        Encoding ITransport.Encoding => Encoding.Json;
+
+        public byte[] Exchange(byte[] request) => "{}"u8.ToArray();
+    }
+
+    [Fact]
+    public void CommonUnreadAnswerSaysItsEncoding()
+    {
+        using Client client = Client.Over(new NoKmip(), KmipVersion.V2_1);
+        foreach (int kept in (int[])[0, 1])
+        {
+            KmipException unread = Fails(ErrorKind.InvalidResponse,
+                () => client.Send(new DiscoverVersionsRequest(), new Call().WithKeepUnreadAnswer(kept)));
+            Assert.Equal(Encoding.Json, unread.UnreadEncoding);
+            Assert.Equal(kept > 0, unread.UnreadAnswer is not null);
+        }
+        Assert.Null(Fails(ErrorKind.Connection,
+            () => Client.Connect(new ClientOptions("127.0.0.1").WithPort(1))).UnreadEncoding);
+    }
+
+    /// <summary>Says that it is another connection each time it is asked.</summary>
+    private sealed class Renewed(IEnumerator<TlsDetails> of) : ITransport
+    {
+        TlsDetails? ITransport.TlsDetails => of.MoveNext() ? of.Current : null;
+
+        public byte[] Exchange(byte[] request) => throw new InvalidOperationException("nothing is sent");
+    }
+
+    [Fact]
+    public void CommonTlsDetailsOfOneConnection()
+    {
+        List<TlsDetails> of = [new("TLSv1.2", "one", "one"), new("TLSv1.3", "two", "two")];
+        using Client client = Client.Over(new Renewed(of.GetEnumerator()), KmipVersion.V2_1);
+        Assert.Equal(of, [client.TlsDetails()!, client.TlsDetails()!]);
+    }
+
+    [Fact]
+    public void CommonErrorWithALongIdentifier()
+    {
+        foreach (string[] row in Rows("error_with_a_long_identifier"))
+        {
+            string whole = new('k', int.Parse(row[0], CultureInfo.InvariantCulture));
+            (Client client, _) = Connected(_ => Unhex(row[1]));
+            using (client)
+            {
+                KmipException failed = Fails(ErrorKind.InvalidResponse,
+                    () => client.Send(new DestroyRequest().WithUniqueIdentifier("key")));
+                Assert.Equal(whole, failed.Values?.AnsweredIdentifier);
+                Assert.Contains(new string('k', 128), failed.Message, StringComparison.Ordinal);
+                Assert.DoesNotContain(new string('k', 129), failed.Message, StringComparison.Ordinal);
+                Assert.Equal(whole.Length > 128,
+                    failed.Message.Contains("of 300 characters", StringComparison.Ordinal));
+            }
+        }
+    }
+
     // Batches.
 
     private static string OperationAs(int type) =>
@@ -591,6 +738,27 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public void CommonBatchSettingTakenBack()
+    {
+        (Client client, List<Item> sent) = Connected();
+        using (client)
+        using (Batch batch = client.Batch())
+        {
+            batch.WithOnError(BatchErrorContinuationOption.Continue).WithClientCorrelationValue("first").WithAnyOrder();
+            batch.Add(new DestroyRequest { UniqueIdentifier = "a-key" });
+            client.SetRequestHook(_ => Verdict.Refuse("not now"));
+            Assert.True(Fails(ErrorKind.Refused, () => batch.Send()).NothingWasSent);
+            Assert.Empty(sent);
+            client.SetRequestHook(null);
+            batch.ClearSettings().Send();
+        }
+        Item header = sent[0].Child(Tag.RequestHeader)!;
+        Assert.Null(header.Child(Tag.ClientCorrelationValue));
+        Assert.Null(header.Child(Tag.BatchErrorContinuationOption));
+        Assert.Null(header.Child(Tag.BatchOrderOption));
+    }
+
+    [Fact]
     public void CommonBatchThatIsEmpty()
     {
         (Client client, List<Item> sent) = Connected();
@@ -612,6 +780,16 @@ public sealed class CommonCasesTest
     {
         Assert.ThrowsAny<Exception>(() => Pool.Open(Nobody(), 0));
         Assert.ThrowsAny<Exception>(() => AsyncPool.Open(Nobody(), 0));
+    }
+
+    [Fact]
+    public void CommonCredentialsInTheirOrder()
+    {
+        Item device = new CredentialDevice { DeviceSerialNumber = "serial-1" }.ToItem();
+        using Pool pool = Pool.Open(Nobody().WithCredential("ana", null).WithCredential(device), 1);
+        string shown = pool.PreviewRequest(new GetRequest { UniqueIdentifier = "a-key" });
+        int user = shown.IndexOf("UsernameAndPassword", StringComparison.Ordinal);
+        Assert.InRange(user, 0, shown.IndexOf("Device", StringComparison.Ordinal) - 1);
     }
 
     [Fact]

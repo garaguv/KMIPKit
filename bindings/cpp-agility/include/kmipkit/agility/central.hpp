@@ -38,7 +38,8 @@ struct CentralOptions {
     std::chrono::milliseconds every{0};
     /// How often it asks each client something; every 10 seconds by default.
     std::chrono::milliseconds ping_every{0};
-    /// Publish only policies signed by one of these; empty: no signature is asked for.
+    /// Publish only policies signed by one of these; empty: no signature is asked for. A program
+    /// that reads its keys from somewhere has to look at whether it has any.
     std::vector<TrustedKey> signed_by{};
     /// The assignments; `clients.yaml` in the folder by default.
     std::optional<std::string> clients_file{};
@@ -91,10 +92,14 @@ struct CentralOptions {
     /// How long each wait for a connection lasts before the server waits again; 5 minutes by
     /// default. Negative: for as long as it takes.
     std::chrono::milliseconds accept_timeout{0};
-    /// The largest message accepted, in bytes; 16 MiB by default.
+    /// The largest answer of a program to a check that is read, in bytes; 2 MiB by default.
+    /// Anything else that a program sends has 64 KiB at most (from 1.6.0 on).
     std::size_t max_message_size{0};
     /// The deepest nesting accepted, at most 128; 64 by default.
     std::size_t max_depth{0};
+    /// Connections open at once with one Common Name; 256 by default. Past it, a new one is
+    /// closed. The copies of a program that share a certificate are one client. From 1.6.0 on.
+    std::size_t max_connections_per_client{0};
 };
 
 /// The last version of a policy that a central server sent to a program, and its answer.
@@ -120,7 +125,8 @@ struct Delivery {
     /// `CentralServer::status`.
     std::string object{};
     Answer answer{Answer::Other};
-    /// Why; none if it is `Answer::Applied`.
+    /// Why; none if it is `Answer::Applied`. The program may have written it: escape its control
+    /// characters before a terminal or a log sees it.
     std::optional<std::string> why{};
 
     bool operator==(const Delivery&) const = default;
@@ -187,7 +193,8 @@ struct PolicyStanding {
     /// The name of the policy.
     std::string policy{};
     State state{State::Other};
-    /// Why, if it is `State::Refused` or `State::Kept`.
+    /// Why, if it is `State::Refused` or `State::Kept`. The program may have written it: escape its
+    /// control characters before a terminal or a log sees it.
     std::optional<std::string> why{};
 
     bool operator==(const PolicyStanding&) const = default;
@@ -227,8 +234,12 @@ struct CentralStatus {
     /// What is wrong now: files left out, assignments not put in force.
     std::vector<std::string> problems{};
     /// Whether something needs a person, as the library says it: a problem, a program that no line
-    /// of `clients.yaml` names, or a policy that a program refused.
+    /// of `clients.yaml` names, a policy that a program refused, or a status written over 60
+    /// seconds ago (from 1.6.0 on).
     bool has_trouble{false};
+    /// When it was written: the server writes its file every 10 seconds. None in the file of a
+    /// server older than 1.6.0.
+    std::optional<std::chrono::sys_seconds> written{};
 
     /// The status that `json` says. Throws `Status::InvalidArgument` if it is not one.
     [[nodiscard]] static CentralStatus of(std::string_view json);
@@ -269,7 +280,8 @@ public:
     [[nodiscard]] std::vector<PublishedPolicy> policies() const;
 
     /// What it knows now, in the JSON of its `status.json`: the policies and their state, each
-    /// program and the state of each of its policies there.
+    /// program and the state of each of its policies there. The `identity` and the `why` of a
+    /// program are text that it chose: escape them before a terminal or a log sees them.
     [[nodiscard]] std::string status() const;
 
     /// What it knows of each connection, those open and the last 256 that ended, in the order they

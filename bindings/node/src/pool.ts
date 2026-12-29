@@ -572,11 +572,7 @@ export class AsyncPool extends Operations<'client'> {
   tlsDetails(): TlsDetails | null {
     const { handle } = this.#life;
     if (this.#tls !== undefined) return this.#tls();
-    return keepingNow((keep) => {
-      const [version, suite, group] = [keep.cell('p'), keep.cell('p'), keep.cell('p')];
-      lib().kmip_async_pool_copy_tls_details(handle, version.address, suite.address, group.address);
-      return tlsDetailsOf([version.get('value'), suite.get('value'), group.get('value')]);
-    });
+    return tlsDetailsOf((...places) => lib().kmip_async_pool_copy_tls_details(handle, ...places));
   }
 
   /** How many requests the pool has taken and not yet finished with: one may still count for a moment

@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.kmipkit.spec.ResultReason;
 import io.github.kmipkit.spec.ResultStatus;
+import java.nio.charset.StandardCharsets;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.Test;
@@ -63,6 +65,32 @@ class CNamesTest {
         // What has no Java name, and prose, stay as they are.
         assertEquals("`kmip_string_free` frees it, as unique_identifier says",
             CNames.translate("`kmip_string_free` frees it, as unique_identifier says"));
+    }
+
+    @Test
+    void aTextLongerThanAnyOfTheLibraryStaysAsItIs() {
+        String name = "kmip_locate";
+        String longest = name + " ".repeat(CNames.LONGEST - name.length());
+        assertEquals("Client.locate", CNames.translate(longest).strip());
+        assertEquals(longest + " ", CNames.translate(longest + " "));
+        String argument = "object_type: " + "x".repeat(CNames.LONGEST);
+        assertEquals(argument, CNames.argument(argument));
+    }
+
+    /** What repeats in a text takes no stack for each time, as much as fits in the longest one. */
+    @Test
+    void theLongestTextNeedsLittleStack() throws InterruptedException {
+        List<String> texts = List.of("`a.`, ".repeat(CNames.LONGEST / 6),
+            "`a" + "_a".repeat(CNames.LONGEST / 2 - 2) + "`", "a" + "_a".repeat(CNames.LONGEST / 2 - 2) + ": x");
+        List<Throwable> failures = new CopyOnWriteArrayList<>();
+        Thread small = new Thread(null, () -> {
+            texts.subList(0, 2).forEach(text -> assertEquals(text, CNames.translate(text)));
+            assertTrue(CNames.argument(texts.get(2)).endsWith("A: x"));
+        }, "a small stack", 256 << 10);
+        small.setUncaughtExceptionHandler((thread, failure) -> failures.add(failure));
+        small.start();
+        small.join();
+        assertEquals(List.of(), failures);
     }
 
     @Test
@@ -128,6 +156,25 @@ class CNamesTest {
             assertFalse(text.contains("kmip_"), text);
             assertFalse(text.contains("ClientBuilder"), text);
         }
+    }
+
+    @Test
+    void whatTheServerWroteIsInATraceAsItIs() {
+        // An answer about an object whose identifier begins with a name of C.
+        String name = "kmip_locate ";
+        String written = Cases.rows("error_with_a_long_identifier").get(0)[1]
+            .replaceFirst("(6b){12}", HexFormat.of().formatHex(name.getBytes(StandardCharsets.US_ASCII)));
+        List<Event> events = new CopyOnWriteArrayList<>();
+        try (Client client = Client.over(request -> Cases.unhex(written), KmipVersion.V2_1)) {
+            client.setTrace(events::add);
+            assertThrows(KmipException.class,
+                () -> client.send(new DestroyRequest().uniqueIdentifier("key")));
+        }
+        Event failed = events.stream().filter(e -> e.kind() == EventKind.FAILED).findFirst().orElseThrow();
+        assertTrue(failed.error().contains("`" + name), failed.error());
+        assertTrue(failed.text().contains("`" + name), failed.text());
+        assertTrue(failed.text().endsWith(failed.hint()), failed.text());
+        assertTrue(failed.hint().contains("ClientOptions.identifierCheck"), failed.hint());
     }
 
     @Test

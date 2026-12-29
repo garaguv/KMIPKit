@@ -1136,6 +1136,31 @@ fn the_limit_of_the_server_is_for_the_whole_response() {
     assert!(too_large(&exchange(&mut transport, &message)));
 }
 
+#[test]
+fn common_agility_listener_with_times_of_zero() {
+    let certificates = Certificates::new();
+    let folder = folder("times-of-zero");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    everyone(&folder, &["payments"]);
+    let zero = Some(Duration::ZERO);
+    let listener = ListenerConfig::new()
+        .identity_pem(
+            certificates.server.certificate_pem(),
+            certificates.server.key_pem(),
+        )
+        .ca_pem(certificates.authority.certificate_pem())
+        .timeout(zero)
+        .message_timeout(zero)
+        .accept_timeout(zero);
+    let server = CentralServer::builder(&folder, listener)
+        .address("127.0.0.1:0")
+        .start()
+        .unwrap();
+    let store = store(&certificates, &server).build();
+    let guard = store.guard(kmipkit_agility::Mode::Enforce).unwrap();
+    assert_eq!(guard.policies().len(), 1);
+}
+
 /// The client was not told that the roles changed, so they did not.
 #[test]
 fn a_change_of_roles_whose_answer_is_too_large_is_not_made() {
@@ -1259,7 +1284,8 @@ fn an_option_at_zero_is_one_not_given() {
         .handshakes(0)
         .handshakes_per_address(0)
         .handshake_timeout(zero)
-        .max_connections(0);
+        .max_connections(0)
+        .max_connections_per_client(0);
     assert_eq!(made(zeros), made(builder()));
     // Too short, and not zero: the shortest there is.
     let shortest = kmipkit_agility::SHORTEST_INTERVAL;
@@ -1460,5 +1486,358 @@ fn a_message_that_is_not_one_is_answered_as_invalid() {
     assert_eq!(
         answer.batch_items[0].result_reason,
         Some(ResultReason::InvalidMessage.into())
+    );
+}
+
+/// A connection to the server as the program `cn`, over TLS alone.
+fn connection_as(
+    certificates: &Certificates,
+    server: &CentralServer,
+    cn: &str,
+) -> Result<TlsTransport, kmipkit::transport::Error> {
+    let program = certificates::identity(cn, Some(&certificates.authority), None);
+    let config = kmipkit::transport::tls::TlsConfig::new()
+        .ca_pem(certificates.authority.certificate_pem())
+        .identity_pem(program.certificate_pem(), program.key_pem())
+        .timeout(Some(Duration::from_secs(10)));
+    TlsTransport::connect("localhost", server.local_addr().port(), &config)
+}
+
+/// What the server answers to *Discover Versions* on `transport`, if it does.
+fn versions(transport: &mut TlsTransport) -> Option<ResponseMessage> {
+    let mut message = talkative(Vec::new());
+    message.batch_items.truncate(1);
+    let request = ttlv::encode(&message.encode().unwrap()).unwrap();
+    let answer = transport.exchange(&request).ok()?;
+    Some(ResponseMessage::decode(&ttlv::decode(&answer).unwrap()).unwrap())
+}
+
+#[test]
+fn one_client_does_not_take_the_connections_of_the_others() {
+    let certificates = Certificates::new();
+    let folder = folder("per-client");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    everyone(&folder, &["payments"]);
+    let server = builder(&certificates, &folder)
+        .max_connections_per_client(2)
+        .start()
+        .unwrap();
+    let connect = |cn: &str| connection_as(&certificates, &server, cn).unwrap();
+    let mut open = [connect("pay"), connect("pay")];
+    for transport in &mut open {
+        assert!(versions(transport).is_some());
+    }
+    assert!(versions(&mut connect("pay")).is_none(), "a third one");
+    assert!(versions(&mut connect("bill")).is_some(), "another client");
+    // It is not among the connections there were, and one that ends leaves room.
+    assert_eq!(server.clients().len(), 3);
+    drop(open);
+    eventually("a place for it", || versions(&mut connect("pay")));
+}
+
+#[test]
+fn clients_without_a_line_have_a_few_connections_and_short_messages() {
+    use kmipkit::spec::Tag;
+    let certificates = Certificates::new();
+    let folder = folder("few-without-line");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    assign(&folder, "  - cn: pay\n    policies: [payments]\n");
+    let server = server(&certificates, &folder);
+    let connect = |cn: &str| connection_as(&certificates, &server, cn).unwrap();
+    // Each of another name: they are counted together.
+    let mut open: Vec<TlsTransport> = (0..32).map(|at| connect(&format!("no-{at}"))).collect();
+    for transport in &mut open {
+        assert!(versions(transport).is_some());
+    }
+    assert!(versions(&mut connect("no-more")).is_none());
+    assert!(versions(&mut connect("pay")).is_some());
+
+    // What is no request is not read if it is long: it is told why, and closed.
+    let long = |bytes: usize| {
+        let filling = ttlv::Ttlv::new(Tag::Comment, ttlv::Value::ByteString(vec![0; bytes]));
+        ttlv::encode(&ttlv::Ttlv::structure(Tag::RequestMessage, vec![filling])).unwrap()
+    };
+    let mut said = |bytes: usize| {
+        let answer = open[0].exchange(&long(bytes)).unwrap();
+        let answer = ResponseMessage::decode(&ttlv::decode(&answer).unwrap()).unwrap();
+        let item = &answer.batch_items[0];
+        (
+            item.result_reason.unwrap().known().unwrap(),
+            item.result_message.clone().unwrap(),
+        )
+    };
+    assert_eq!(said(100).0, ResultReason::InvalidMessage);
+    let (reason, why) = said(8000);
+    assert_eq!(reason, ResultReason::PermissionDenied);
+    assert!(why.contains("has no line"), "{why}");
+    assert!(versions(&mut open[0]).is_none(), "closed");
+
+    // One with a line may send more, but not more than any request takes.
+    let mut pay = connect("pay");
+    let answer = pay.exchange(&long(8000)).unwrap();
+    let answer = ResponseMessage::decode(&ttlv::decode(&answer).unwrap()).unwrap();
+    let reason = answer.batch_items[0].result_reason.unwrap();
+    assert_eq!(reason.known(), Some(ResultReason::InvalidMessage));
+    assert!(pay.exchange(&long(70_000)).is_err());
+}
+
+/// What a client says to a policy, or when it is asked whether it is there, is
+/// short; one that says more is not read.
+#[test]
+fn a_client_whose_answer_is_too_long_is_closed() {
+    use kmipkit::protocol::operations::{NotifyRequest, PutRequest};
+    use kmipkit::s2c::{Handler, Refusal};
+    struct Says(usize);
+    impl Handler for Says {
+        fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+            let why = "a".repeat(self.0);
+            Err(Refusal::new(ResultReason::InvalidField, why))
+        }
+        fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+            Ok(())
+        }
+    }
+    let certificates = Certificates::new();
+    let folder = folder("long-answer");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    let server = server(&certificates, &folder);
+    let version = version_of(&server, "payments");
+    let mut answers = Vec::new();
+    for length in [1000, 70_000] {
+        let mut client = client_of(&certificates, &server);
+        std::thread::spawn(move || client.serve(&mut Says(length)));
+        let (report, answer) = eventually("the answer", || {
+            let told = |(report, _): &(ClientReport, Answer)| {
+                !answers.iter().any(|(number, _)| *number == report.number)
+            };
+            server
+                .clients()
+                .into_iter()
+                .filter_map(|client| {
+                    let delivery = client.deliveries.first()?.clone();
+                    (delivery.object == version).then_some((client, delivery.answer))
+                })
+                .find(told)
+        });
+        answers.push((report.number, answer));
+    }
+    assert_eq!(answers[0].1, Answer::Refused("a".repeat(500)));
+    let Answer::Failed(why) = &answers[1].1 else {
+        panic!("{:?}", answers[1].1)
+    };
+    assert!(why.contains("over 65536 bytes"), "{why}");
+}
+
+#[test]
+fn a_connection_ends_with_the_certificate_of_its_client() {
+    let certificates = Certificates::new();
+    let folder = folder("certificate-ends");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    let server = server(&certificates, &folder);
+    let program = certificates::ending_in("brief", &certificates.authority, 10);
+    let config = kmipkit::transport::tls::TlsConfig::new()
+        .ca_pem(certificates.authority.certificate_pem())
+        .identity_pem(program.certificate_pem(), program.key_pem())
+        .timeout(Some(Duration::from_secs(10)));
+    let port = server.local_addr().port();
+    let store = Store::builder(Source::central(move || {
+        Client::builder("localhost")
+            .port(port)
+            .tls(config.clone())
+            .connect()
+    }))
+    .build();
+    let _guard = store.guard(kmipkit_agility::Mode::Enforce).unwrap();
+    let find = |listening: bool| {
+        let clients = server.clients();
+        clients
+            .into_iter()
+            .find(|client| client.identity.contains("CN=brief") && client.listening == listening)
+    };
+    let number = eventually("the store listens", || find(true)).number;
+    eventually("it is closed", || {
+        let clients = server.clients();
+        clients
+            .iter()
+            .any(|client| client.number == number && !client.connected)
+            .then_some(())
+    });
+    // Nor is there another.
+    std::thread::sleep(Duration::from_millis(1500));
+    assert!(find(true).is_none());
+}
+
+/// A pipe in the place of a version of the history: nobody writes in it.
+#[cfg(unix)]
+#[test]
+fn a_version_kept_that_is_not_a_file_is_not_waited_for() {
+    let certificates = Certificates::new();
+    let folder = folder("history-pipe");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    write(&folder, "billing", &policy("billing", "DES", "AES"));
+    let server = server(&certificates, &folder);
+    // No longer given, nor there: only the history has it.
+    everyone(&folder, &["payments"]);
+    std::fs::remove_file(folder.join("billing.yaml")).unwrap();
+    server.refresh();
+    server.refresh();
+    assert_eq!(server.policies().len(), 1);
+    let kept = folder.join(".state/history/billing");
+    let version = std::fs::read_dir(&kept).unwrap().next().unwrap().unwrap();
+    std::fs::remove_file(version.path()).unwrap();
+    let made = std::process::Command::new("mkfifo")
+        .arg(version.path())
+        .status();
+    assert!(made.unwrap().success());
+    write(&folder, "billing", &policy("billing", "ECD", "AES"));
+    let (told, done) = mpsc::channel();
+    let server = Arc::new(server);
+    let refreshing = Arc::clone(&server);
+    std::thread::spawn(move || told.send(refreshing.refresh()).unwrap());
+    let changed = done.recv_timeout(Duration::from_secs(20));
+    assert!(changed.expect("it waits for the pipe").is_empty());
+    // And it goes on publishing.
+    write(&folder, "payments", &policy("payments", "RC4", "AES"));
+    assert_eq!(server.refresh(), ["payments"]);
+}
+
+/// A server that opens the connection and says nothing on it is as one that
+/// cannot be connected to: a store that refuses without its policies does.
+#[test]
+fn a_connection_lost_before_the_server_speaks_is_said() {
+    use std::sync::atomic::AtomicBool;
+    /// Of a server that is not there any more.
+    struct Dead;
+    impl Transport for Dead {
+        fn exchange(&mut self, _: &[u8]) -> Result<Vec<u8>, kmipkit::transport::Error> {
+            Err(std::io::Error::from(std::io::ErrorKind::ConnectionReset).into())
+        }
+    }
+    let certificates = Certificates::new();
+    let folder = folder("silent");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    let mut server = server(&certificates, &folder);
+    let (port, config) = (server.local_addr().port(), certificates.config());
+    let silent = Arc::new(AtomicBool::new(false));
+    let dead = Arc::clone(&silent);
+    let store = Store::builder(Source::central(move || {
+        if dead.load(Ordering::SeqCst) {
+            return Ok(Client::over(Dead, Version::V2_1));
+        }
+        Client::builder("localhost")
+            .port(port)
+            .tls(config.clone())
+            .connect()
+    }))
+    .reconnect_between(Duration::from_millis(50), Duration::from_millis(200))
+    .when_unavailable(WhenUnavailable::Refuse)
+    .build();
+    let guard = store.guard(kmipkit_agility::Mode::Enforce).unwrap();
+    let next = changes_of(&store);
+    eventually("the store listens", || listening(&server));
+    assert!(!guard_refuses_rc4(&guard));
+    silent.store(true, Ordering::SeqCst);
+    server.stop();
+    assert_eq!(next().1, ChangeKind::Unavailable);
+    assert!(guard_refuses_rc4(&guard));
+}
+
+/// The journal keeps the serials of each key, as the file of a store does: a key
+/// that is trusted no more does not count, and counts again once it is.
+#[test]
+fn the_journal_has_the_serials_of_each_key() {
+    let certificates = Certificates::new();
+    let folder = folder("journal-of-each-key");
+    let pair = || {
+        let key = openssl::pkey::PKey::generate_ed25519().unwrap();
+        let pem = key.private_key_to_pem_pkcs8().unwrap();
+        (
+            kmipkit_agility::SigningKey::from_pem(&pem).unwrap(),
+            kmipkit_agility::TrustedKey::from_pem(&key.public_key_to_pem().unwrap()).unwrap(),
+        )
+    };
+    let ((old, old_trusted), (new, new_trusted)) = (pair(), pair());
+    let publish = |signing: &kmipkit_agility::SigningKey, serial: u64| {
+        let text = policy("payments", "DES", "AES");
+        let text = text.replace("rules:", &format!("serial: {serial}\nrules:"));
+        write(&folder, "payments", &signing.sign(&text).unwrap());
+    };
+    everyone(&folder, &["payments"]);
+    let start = |keys: &[&kmipkit_agility::TrustedKey]| {
+        let builder = builder(&certificates, &folder);
+        let builder = keys
+            .iter()
+            .fold(builder, |builder, key| builder.signed_by((*key).clone()));
+        builder.start().unwrap()
+    };
+    let serial = |server: &CentralServer| server.status().policies[0].serial;
+    let state = folder.join(".state");
+    let mistakes = |keys: &[&kmipkit_agility::TrustedKey]| {
+        let keys: Vec<_> = keys.iter().map(|key| (*key).clone()).collect();
+        kmipkit_agility::validate(&folder, None, &keys, Some(&state))
+    };
+    let (both, only) = ([&old_trusted, &new_trusted], [&new_trusted]);
+
+    publish(&new, 2);
+    let server = start(&both);
+    publish(&old, 900);
+    assert_eq!(server.refresh(), ["payments"]);
+    assert_eq!(serial(&server), 900);
+    drop(server);
+
+    // The file of the first key is not published, and the last of the second is
+    // given again.
+    let server = start(&only);
+    assert_eq!(serial(&server), 2);
+    // Which is now the last line: what `deprecate` starts from.
+    let lines = std::fs::read_to_string(state.join("journal.jsonl")).unwrap();
+    assert!(
+        lines.lines().last().unwrap().contains("\"serial\":2,"),
+        "{lines}"
+    );
+    publish(&new, 1);
+    assert!(
+        mistakes(&only)[0].contains("serial 1 is not above 2"),
+        "{:?}",
+        mistakes(&only)
+    );
+    assert_eq!(server.refresh(), [""; 0]);
+    publish(&new, 3);
+    assert_eq!(mistakes(&only), [""; 0]);
+    assert_eq!(server.refresh(), ["payments"]);
+    assert_eq!(serial(&server), 3);
+    drop(server);
+
+    // Put back, its serial counts again.
+    assert!(mistakes(&both)[0].contains("serial 3 is not above 900"));
+    let server = start(&both);
+    assert_eq!(serial(&server), 900);
+    publish(&old, 899);
+    assert_eq!(server.refresh(), [""; 0]);
+    drop(server);
+
+    // The lines of a version before 1.6.0 do not say the key: they count always.
+    let journal = state.join("journal.jsonl");
+    let lines = std::fs::read_to_string(&journal).unwrap();
+    let old_lines: String = lines
+        .lines()
+        .map(|line| {
+            let mut line: serde_json::Value = serde_json::from_str(line).unwrap();
+            assert!(line.as_object_mut().unwrap().remove("key").is_some());
+            format!("{line}\n")
+        })
+        .take(2)
+        .collect();
+    std::fs::write(&journal, old_lines).unwrap();
+    publish(&new, 4);
+    assert!(mistakes(&only)[0].contains("serial 4 is not above 900"));
+    publish(&new, 901);
+    let server = start(&only);
+    assert_eq!(serial(&server), 901);
+    let lines = std::fs::read_to_string(&journal).unwrap();
+    assert_eq!(lines.lines().count(), 3);
+    assert!(
+        lines.lines().last().unwrap().contains("\"key\":\""),
+        "{lines}"
     );
 }

@@ -229,12 +229,12 @@ static bool was_served;
 static kmip_status example(kmip_client *client, kmip_error **error)
 {
     struct kms_key kms = {0};
-    char *ids[2] = {0};
+    kmip_id ids[2] = {0};
     const kmip_options options = common_options();
     kmip_status status = common_new_signing_pair(client, ids, error);
     if (status == KMIP_STATUS_OK) {
-        status = kmip_signing_key_read(client, &(kmip_id){.text = ids[0]},
-                                       &(kmip_id){.text = ids[1]}, &kms.key, error);
+        status = kmip_signing_key_read(client, &ids[0],
+                                       &ids[1], &kms.key, error);
     }
     if (status == KMIP_STATUS_OK) {
         status = kmip_pool_new(&options, 4, &kms.pool, error);
@@ -246,7 +246,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     kmip_signing_key_free(kms.key);
     for (size_t at = 0; at < 2; at++) {
         common_retire(client, ids[at]);
-        free(ids[at]);
+        common_free_id(ids[at]);
     }
     return status;
 }

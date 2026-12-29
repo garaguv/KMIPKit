@@ -73,8 +73,8 @@ int main() {
         std::cout << "the request carries the group " << kGroup
                   << ", which the program did not write\n";
     }
-    const std::string key = create.send().unique_identifier.text;
-    std::cout << "created " << key << '\n';
+    const Id key = create.send().unique_identifier;
+    std::cout << "created " << key.text << '\n';
 
     // 2. A key the rule refuses: nothing reaches the server.
     try {
@@ -93,6 +93,6 @@ int main() {
     // 3. Without the rule, requests go as the program wrote them.
     client.set_request_hook({});
     client.retire(key, examples::revocation_reason());
-    std::cout << "destroyed " << key << '\n';
+    std::cout << "destroyed " << key.text << '\n';
     return 0;
 }

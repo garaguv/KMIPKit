@@ -255,7 +255,10 @@ it in one step.
 - Before the *Re-key* is sent, the key in use is compared with the recipe. If
   its type, algorithm, length or usage mask is another, the rotation is
   refused and the error says both values: *Re-key* does not change them. So
-  it is if the server does not say one of them.
+  it is if the server does not say one of them. And, from 1.6.0 on, if the recipe
+  says `Sensitive: true` or `Extractable: false` and the server says that the key is
+  not so: the new one could leave the server too. The way out is a
+  [migration](#replacing-a-key), which makes a new key by the recipe.
 - If its mark names another recipe, the rotation is refused too. A key
   without a mark, or whose mark names no recipe, is compared only by its
   attributes. So keep the name of a recipe while there are keys made by it.
@@ -354,7 +357,18 @@ it has, or the same page again and again. A key others destroy between two
 pages may hide another: on a server that does not say how many keys it has,
 that is not seen. Archived keys are not listed. A large server takes one
 request for each key. More than 1,048,576 objects of one type are an error
-(from 1.3.0 on, 1.2.0 of Rust, C and Go), since a server that gives others with each page would never end.
+(from 1.3.0 on, 1.2.0 of Rust, C and Go), since a server that gives others with each page would never end;
+and so are more than 256 MiB of identifiers, or of names and the rest of what is
+listed (from 1.6.0 on). The same holds for the list of certificates.
+
+**An inventory, or the list of certificates, takes an hour at most** unless the program
+gives it another time limit (from 1.6.0 on). In an hour a server that answers in
+10 ms gives 360,000 keys, and one far away that takes 50 ms, 72,000; a Cosmian KMS on
+the same machine gave some 300 each second, a million in an hour. The limit is looked at
+before each request, and the one under way has the time limits of the client. If the server has not ended its list by
+then, it is an error of the kind `InvalidResponse` that says so. If it has, the keys
+that were not read yet are listed with that error, as when the connection is lost,
+and they are not asked for: look at the `error` of each.
 
 From 1.2.0 on (1.1.0 of Rust, C and Go), an inventory can be written out in
 two formats, for a spreadsheet or for tools that read a bill of materials:
@@ -363,7 +377,9 @@ two formats, for a spreadsheet or for tools that read a bill of materials:
   `unique_identifier`, `object_type`, `names` (joined by `;`), `state`,
   `algorithm`, `length`, `quantum_safe`, `made_under`, `recipe`, `today`,
   `why`, `due` and `error`. Rows end with CRLF. A cell that a spreadsheet would
-  run as a formula (it starts with `=`, `+`, `-` or `@`) gets a `'` in front.
+  run as a formula (it starts with `=`, `+`, `-` or `@`) gets a `'` in front; from
+  1.6.0 on also after blanks, in full width, and in each part of a cell after a `;`,
+  a tab or the end of a line, which some spreadsheets take for the next cell.
   `made_under` is `in-force`, `other`, `unmarked` or `unknown`. An inventory
   that is not complete looks like any other here: ask the inventory itself,
   or write the CBOM, which says it.
@@ -511,7 +527,8 @@ recipe changes, a migration replaces the key:
 
 If the key is what the recipe says already, nothing is done. Of a pair, both
 keys are looked at, and both are replaced: each has to lead to the other by
-its link. An object of another type, or a key whose mark names
+its link, which in KMIP 3.0 may say the *Name* of the other in place of its identifier. An
+object of another type, or a key whose mark names
 another recipe in force, is refused.
 
 **Look at the problems of the answer**, as after a rotation. Once there is a
@@ -591,12 +608,28 @@ way with Cosmian KMS 5.30.0.
 - Additional data is kept, and needs a mode that authenticates: if the
   server gives no tag, or opens the new data with other additional data, it
   is an error.
-- GCM, CCM, CTR and ChaCha20 need an IV that is never used twice with a
+- GCM, CCM, CTR, ChaCha20 and, from 1.6.0 on, OFB and CFB need an IV that is never used twice with a
   key. If the server does not give the one it used, it is an error: ask for *Random IV*
-  in the parameters, and with GCM say the *Tag Length* too, which KMIP demands.
+  in the parameters, and with GCM say the *IV Length*, in bits, and the *Tag Length*, in
+  bytes, too, which KMIP demands.
 - New data shorter than the old allows is an error.
 - A mode that does not authenticate (CBC, CTR) decrypts to something also
   with a wrong IV, and nobody can tell. Give the data whole.
+- **What the data says of its key and its parameters is not believed** (from 1.6.0 on), since the
+  new data has a good tag whatever the old was. The data is decrypted only if its key is the
+  one in use, or one it replaced, and it has a tag that the server checks (GCM, CCM,
+  ChaCha20-Poly1305), whole or of 12 bytes at least. If neither the data nor its key says the
+  mode, the server chooses it, and the tag has to be there: to say the mode yourself, give the
+  old key with its parameters, as below. Other data is refused, and no
+  *Decrypt* is sent. Which keys it replaced, the *Replaced Object Link* of each says, from the key in
+  use back, up to 64 of them: a rotation and a migration write it.
+- **Or the program says which old keys it accepts** (`old_keys`), each with the *Cryptographic
+  Parameters* of its data: then the key and the parameters of the data have to be those of one of
+  them, all the parameters, and the links are not looked at. It is what needs the data
+  of a server that does not keep the links, or of a mode that does not authenticate (CBC,
+  CTR). Write the list from what the program knows, and not from what it
+  kept with the data, unless something else says that nobody changed it. If the mode
+  authenticates, the tag has to be there all the same, as long as the *Tag Length* says.
 - The parameters of the new data are the program's to say, or the key's own.
   They cannot be written in a recipe. What those of the program leave out,
   the server may take from the key's own: a rule that refuses what those say
@@ -740,6 +773,10 @@ policy, or a KMS's every *Opaque Object* would be read.
   is invalid: reported, and the previous one stays. The signature is the
   policy's last line ([its format](agility/policy-format.md#signed-policies)).
   Trusting two keys at once lets the signing key be changed.
+- **A source gives at most 1,024 policies**, of 16 MiB in all (from 1.6.0 on), and a
+  server at most ten minutes to read them: past that, the policies cannot be had. Of
+  what a server pushes under a name it does not give, nothing is kept if it can
+  never be put in force (not signed, say). Of why a version was refused, 4,096 bytes are kept.
 - **When the policies cannot be had** (the folder or the server cannot be
   read, the folder holds none, two objects have one name, or the server says
   it found more objects than it gave; from a

@@ -34,7 +34,8 @@
 //!   its record: its attributes, and nothing to get (*Object Destroyed*);
 //! - two objects do not have the same *Name* (§4.32), nor do the two keys of a
 //!   pair;
-//! - GCM has a *Tag Length* (§4.16), and a mode with an IV has one, or *Random
+//! - GCM has a *Tag Length* (§4.16; its *IV Length* is asked for only by
+//!   [`FakeServer::needs_iv_length`]), and a mode with an IV has one, or *Random
 //!   IV* (§6.1.17), in the request or in the attributes of the key;
 //! - a wrapped key is given in the format it has, if it is asked for (§4.26).
 //!
@@ -188,6 +189,13 @@ pub struct FakeServer {
     /// Whether it refuses *Get Attributes* when the *Name* is asked for.
     /// False by default.
     pub refuses_names: bool,
+    /// How long it takes to answer *Get Attributes*. Nothing by default.
+    pub attributes_take: std::time::Duration,
+    /// Whether *Locate* gives one identifier more each time, of nothing and for ever,
+    /// and how long it takes to give each. No by default.
+    pub lists_for_ever: Option<fn(usize) -> std::time::Duration>,
+    /// How many it has given.
+    listed: usize,
     /// Whether it answers Create Key Pair (with keys that are not real ones)
     /// and Certify (with a certificate nobody could verify, whose subject is
     /// that of Cosmian's *Certificate Attributes*). False by default.
@@ -264,6 +272,9 @@ pub struct FakeServer {
     /// Whether the *Tag Length* that KMIP 2.1 §4.16 asks of GCM may be left
     /// out, and is 16, as in Cosmian KMS 5.30.0.
     pub assumes_tag_length: bool,
+    /// Whether GCM needs its *IV Length* too, as KMIP 2.1 §4.16 says. Not by
+    /// default: the cases of OASIS leave it out.
+    pub needs_iv_length: bool,
     /// Whether *Encrypt* makes the IV of a request that neither gives one nor
     /// asks for *Random IV* (KMIP 2.1 §6.1.17), as Cosmian KMS 5.30.0 does.
     pub makes_ivs: bool,
@@ -294,14 +305,23 @@ pub struct FakeServer {
     /// Whether it names every object by a reference, as KMIP 3.0 lets it, and
     /// wants it back so. False by default.
     pub refers: bool,
+    /// Whether it then says the object of a link by its *Name*, if it has one (a
+    /// *Name Reference*, KMIP 3.0 section 4.35), and not by its identifier.
+    /// False by default.
+    pub links_by_name: bool,
     /// Whether Get Attributes sends the *Name* when it is not asked for, as a
     /// server that does not look at what is asked. False by default.
     pub sends_names: bool,
+    /// What the identifiers it gives begin with. `fake-` by default.
+    pub identifiers: &'static str,
     /// The most identifiers *Locate* answers with, whatever it is asked.
     pub longest_page: usize,
     /// Whether *Locate* does not look at *Offset Items*, nor says how many
     /// there are. False by default.
     pub ignores_offset_items: bool,
+    /// Whether each page of *Locate* has one object that it had not given, and
+    /// there is always another. False by default.
+    pub never_ends: bool,
     /// Whether *Locate* says how many there are in all. True by default.
     pub says_located_items: bool,
     /// The most objects *Locate* lets a client reach, whatever *Offset
@@ -342,6 +362,8 @@ pub struct FakeServer {
     /// Whether *Locate* does not look at an *Alternative Name* and gives those
     /// that do not have it, as Cosmian KMS 5.30.0 does.
     pub ignores_alternative_names: bool,
+    /// Whether it refuses a *Locate* with a *Storage Status Mask*.
+    pub refuses_storage: bool,
     /// Whether it gives an *Alternative Name* to who asks only for that. True by
     /// default.
     pub gives_names_alone: bool,
@@ -528,6 +550,9 @@ impl FakeServer {
             ignores_types: false,
             locates_twice: false,
             refuses_names: false,
+            attributes_take: std::time::Duration::ZERO,
+            lists_for_ever: None,
+            listed: 0,
             certifies: false,
             issues: false,
             issued_days: 365,
@@ -558,6 +583,7 @@ impl FakeServer {
             makes_length: None,
             repeats_names: false,
             assumes_tag_length: false,
+            needs_iv_length: false,
             makes_ivs: false,
             refuses_wrapped_raw: false,
             empty_names: false,
@@ -570,9 +596,12 @@ impl FakeServer {
             hides: Vec::new(),
             garbles: Vec::new(),
             refers: false,
+            links_by_name: false,
             sends_names: false,
+            identifiers: "fake-",
             longest_page: usize::MAX,
             ignores_offset_items: false,
+            never_ends: false,
             says_located_items: true,
             furthest: usize::MAX,
             gives_sensitive: false,
@@ -588,6 +617,7 @@ impl FakeServer {
             keeps_alternative_names: true,
             locates_alternative_names: true,
             ignores_alternative_names: false,
+            refuses_storage: false,
             gives_names_alone: true,
             unreadable: Vec::new(),
             unreadable_whole: Vec::new(),
@@ -755,8 +785,43 @@ impl FakeServer {
         };
         let mut result = self.answer_to(&item, version);
         let payload = result.payload.take();
-        result.payload = payload.map(|all| all.into_iter().map(referred).collect());
+        result.payload = payload.map(|all| {
+            let fields = all.into_iter();
+            fields.map(|field| self.referred(field)).collect()
+        });
         result
+    }
+
+    /// `field` with its identifier as a reference: what [`FakeServer::refers`]
+    /// says. The identifiers among the *Attributes* are as KMIP writes them, but
+    /// for what [`FakeServer::links_by_name`] says.
+    fn referred(&self, field: Ttlv) -> Ttlv {
+        let value = match &field.value {
+            Value::Identifier(id) => Value::Reference(id.clone()),
+            Value::Structure(fields) if field.tag == Tag::Attributes && self.links_by_name => {
+                // Among the attributes, only a link has a reference.
+                let by_name = |field: &Ttlv| match &field.value {
+                    Value::Reference(id) => self
+                        .name_of(id)
+                        .map(|name| Ttlv::new(field.tag, Value::NameReference(name))),
+                    _ => None,
+                };
+                let fields = fields.iter();
+                let fields = fields.map(|field| by_name(field).unwrap_or_else(|| field.clone()));
+                Value::Structure(fields.collect())
+            }
+            _ => return field,
+        };
+        Ttlv::new(field.tag, value)
+    }
+
+    /// The first *Name* of the object `id`, if it has one.
+    fn name_of(&self, id: &str) -> Option<String> {
+        let mut attributes = self.objects.get(id)?.attributes.iter();
+        attributes.find_map(|attribute| match attribute {
+            Attribute::Name(name) => Some(name.value.clone()),
+            _ => None,
+        })
     }
 
     fn answer_to(&mut self, item: &RequestBatchItem, version: Version) -> ResponseBatchItem {
@@ -830,7 +895,10 @@ impl FakeServer {
                 self.import(fields, version)
             }
             Some(Operation::Get) => self.get(fields, version),
-            Some(Operation::GetAttributes) => self.get_attributes(fields, version),
+            Some(Operation::GetAttributes) => {
+                std::thread::sleep(self.attributes_take);
+                self.get_attributes(fields, version)
+            }
             Some(Operation::Locate) => self.locate(fields, version),
             Some(Operation::Activate) => self.activate(fields, version),
             Some(Operation::Revoke) => self.revoke(fields, version),
@@ -1245,6 +1313,8 @@ impl FakeServer {
     fn get(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = GetRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier)?;
+        let is_public = matches!(self.object(&id)?.object, ManagedObject::PublicKey(_));
+        let certified = (self.issues && is_public).then(|| self.certified(&id));
         let stored = self.object(&id)?;
         if is_destroyed(stored.state) {
             return Err(destroyed(&id));
@@ -1252,7 +1322,7 @@ impl FakeServer {
         if self.moves() {
             self.may_leave(&id, request.key_wrapping_specification.is_some())?;
         }
-        let mut object = stored.object.clone();
+        let mut object = certified.unwrap_or_else(|| stored.object.clone());
         let wrapped = |block: &KeyBlock| block.key_wrapping_data.is_some();
         if request.key_wrap_type == Some(KeyWrapType::NotWrapped.into())
             && object.key_block().is_some_and(wrapped)
@@ -1441,6 +1511,27 @@ impl FakeServer {
     /// from *Offset Items* and at most *Maximum Items* of them.
     fn locate(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = LocateRequest::decode(fields, version).map_err(invalid)?;
+        if self.refuses_storage && request.storage_status_mask.is_some() {
+            let what = "Storage Status Mask is not supported".into();
+            return Err((ResultReason::FeatureNotSupported, what));
+        }
+        if let Some(takes) = self.lists_for_ever {
+            self.listed += 1;
+            std::thread::sleep(takes(self.listed));
+            let response = LocateResponse {
+                unique_identifiers: vec![format!("listed-{}", self.listed).into()],
+                ..Default::default()
+            };
+            return response.encode(version).map_err(invalid);
+        }
+        if self.never_ends {
+            let next = format!("endless-{}", request.offset_items.unwrap_or(0));
+            let response = LocateResponse {
+                unique_identifiers: vec![next.into()],
+                ..Default::default()
+            };
+            return response.encode(version).map_err(invalid);
+        }
         let date = |attribute: &Attribute| match attribute {
             Attribute::InitialDate(date) => Some(*date),
             _ => None,
@@ -1449,10 +1540,10 @@ impl FakeServer {
         let mut found: Vec<(u64, &String)> = self
             .objects
             .iter()
-            .filter(|(_, stored)| !is_destroyed(stored.state))
-            .filter(|(id, _)| {
+            .filter(|(id, stored)| {
                 let archived = self.archived.contains(id);
-                moving::is_asked(request.storage_status_mask, archived)
+                let destroyed = is_destroyed(stored.state);
+                moving::is_asked(request.storage_status_mask, archived, destroyed)
             })
             .filter(|(_, stored)| {
                 let all = stored.all_attributes();
@@ -1916,8 +2007,6 @@ impl FakeServer {
 
     /// The *Cryptographic Parameters* of a request, or else those of the key
     /// `id` (KMIP 2.1 §6.1.17), if they say what KMIP asks of their mode.
-    // shortcut: not the IV Length that KMIP 2.1 alone asks for as well: the
-    // cases of OASIS leave it out; when a server refuses that.
     fn parameters(
         &self,
         id: &str,
@@ -1931,7 +2020,12 @@ impl FakeServer {
             })
         };
         let mut parameters = asked.or_else(its).unwrap_or_default();
-        if mode(&parameters) == Some(BlockCipherMode::Gcm) && parameters.tag_length.is_none() {
+        let gcm = mode(&parameters) == Some(BlockCipherMode::Gcm);
+        if gcm && self.needs_iv_length && parameters.iv_length.is_none() {
+            let why = "GCM needs an IV Length (KMIP 2.1, 4.16)";
+            return Err((ResultReason::InvalidField, why.into()));
+        }
+        if gcm && parameters.tag_length.is_none() {
             if !self.assumes_tag_length {
                 let why = "GCM needs a Tag Length (KMIP 2.1, 4.16)";
                 return Err((ResultReason::InvalidField, why.into()));
@@ -1985,7 +2079,7 @@ impl FakeServer {
         let begun = attributes.iter().any(
             |attribute| matches!(attribute, Attribute::ActivationDate(date) if *date <= today()),
         );
-        let id = format!("fake-{}", self.created);
+        let id = format!("{}{}", self.identifiers, self.created);
         let stored = Stored {
             number: self.created,
             object,
@@ -2338,16 +2432,7 @@ fn certificate_of(subject: &[Ttlv]) -> Vec<u8> {
     certificate.build().to_der().unwrap()
 }
 
-/// `field` with its identifier as a reference, and the other way round, which
-/// refuses what is not one: what [`FakeServer::refers`] says. The identifiers
-/// among the *Attributes* are as KMIP writes them.
-fn referred(field: Ttlv) -> Ttlv {
-    match &field.value {
-        Value::Identifier(id) => Ttlv::new(field.tag, Value::Reference(id.clone())),
-        _ => field,
-    }
-}
-
+/// The identifier `field` names by a reference; it refuses what is not one.
 fn dereferred(field: Ttlv) -> Result<Ttlv, Failure> {
     match &field.value {
         Value::Reference(id) => Ok(Ttlv::new(field.tag, Value::Identifier(id.clone()))),

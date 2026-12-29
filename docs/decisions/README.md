@@ -90,7 +90,10 @@ under the table says so.
 | [0085](0085-revocation-lists-from-memory.md) | Revocation lists from memory, and the settings of TLS checked before connecting | Accepted |
 | [0086](0086-one-behaviour-of-crypto-agility.md) | Crypto-agility does the same in the eight languages | Accepted |
 | [0087](0087-the-openssl-inside-has-support.md) | The OpenSSL inside the packages is one that OpenSSL supports, and it is asked every day | Accepted |
-| [0088](0088-the-documentation-in-several-languages.md) | The documentation in several languages: English counts, the others are catalogues | Accepted |
+| [0088](0088-the-client-reuses-tls-sessions.md) | The client reuses TLS sessions: on by default, for five minutes, and never with revocation lists | Accepted |
+| [0089](0089-who-a-listener-lets-in.md) | Who a listener lets in, and how many at once | Accepted |
+| [0090](0090-the-name-of-the-server.md) | The name of the server, in the same places with every OpenSSL | Accepted |
+| [0091](0091-the-documentation-in-several-languages.md) | The documentation in several languages: English counts, the others are catalogues | Accepted |
 
 [0026](0026-branches-and-contributions.md) supersedes
 [0009](0009-commit-directly-to-master.md) as a whole: the default branch is
@@ -233,7 +236,7 @@ memory" of [0077](0077-revocation-of-the-servers-certificate.md).
 | How is it known that what the registries serve works, and which program goes with which package? | [0083](0083-the-verification-with-the-published-packages.md) |
 | Why does 1.5.0 break programs, and what does a zero mean in each language? | [0084](0084-one-way-in-the-eight-languages.md) |
 | What do the packages of crypto-agility do in the same way in every language: names of keys, cancelled tasks, stores, modes? | [0086](0086-one-behaviour-of-crypto-agility.md) |
-| How is the documentation translated, what stays in English, and what happens when a page changes? | [0088](0088-the-documentation-in-several-languages.md) |
+| How is the documentation translated, what stays in English, and what happens when a page changes? | [0091](0091-the-documentation-in-several-languages.md) |
 | Which release of GitHub has the files of a package? | [0078](0078-one-release-for-every-package.md) |
 | How does a policy store get a password or a certificate that changes, in every language? | [0079](0079-the-connection-of-a-store-is-asked-for.md) |
 | Why are there two files of the PKCS#11 module for Linux? | [0074](0074-pkcs11-module-with-the-systems-openssl.md) |
@@ -304,6 +307,9 @@ Not changes of a decision, but things an old record could not know:
   whole exchange (`Call::timeout`, `Batch::timeout`:
   [configuration.md](../configuration.md#timeouts)); the rest is still
   the connection's.
+- [0077](0077-revocation-of-the-servers-certificate.md) says that the
+  certificates shown to the listener are not looked for in any list. They are,
+  if it is given lists ([0089](0089-who-a-listener-lets-in.md)).
 - [0016](0016-verification-is-its-own-project.md) describes one
   verification program. There are eight, one per language
   ([`verifications/`](../../verifications/README.md)).

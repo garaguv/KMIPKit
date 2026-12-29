@@ -133,17 +133,26 @@ copies them.
 
 1. It reads the old certificate. If it cannot, it stops: nobody could say
    whether the new one is right. The same if its *State* cannot be read: it may be
-   *Compromised*, and that key is not to be used again.
+   *Compromised*, and that key is not to be used again. From 1.6.0 on it reads too the
+   *State* of the public key the new one is for, and of its private key, if the server
+   links them: *Revoke* changes one object, not the certificate of its pair. If one is
+   *Compromised*, nothing is asked for: renew it for another pair. What the server does
+   not say of them is in the log. A certificate with more than 64 names is not renewed.
 2. It asks the server for the new one. **Until here an error is an error**, and
    nothing has changed.
 3. It reads the new one, and compares it: the same subject, at least the same
    alternative names, the key it had to be of, valid now (or once `offset` has
-   passed) and not ended by then.
+   passed) and not ended by then. The key is the one inside the certificate: for a new
+   public key it is compared with that key as the server gives it (*Get*; from 1.6.0
+   on), and only if that cannot be read is the *Certificate Link* of the public key
+   enough.
 4. It activates it if the server did not, and it does not have to wait (`offset`).
 5. It writes the links KMIP gives a replacement (*Replacement Object Link*,
    *Replaced Object Link*) if the server did not, and moves the names of the old
    one to it, so that a program that looks for the certificate by name finds
-   the new one.
+   the new one. A server of KMIP 3.0 may say in a link the *Name* of the object it leads to,
+   in place of its identifier: the object that has that name at that moment is looked for,
+   with a *Locate*, here and in every step.
 6. It reads both again and says how they were left.
 
 From step 3 on it does not fail: the server has a certificate, and its identifier
@@ -177,12 +186,12 @@ has before you call it again. It does not go on with one that was revoked.
 
 | Problem | What it is | What to do |
 |---|---|---|
-| Not as replaced | The new one is for another subject, lacks an alternative name, or is of another key, or no link says of which public key it is; or the server answered with the old one. | Do not install it. See what the authority behind the KMS issues, and [undo it](#when-the-new-certificate-is-not-to-be-used). |
+| Not as replaced | The new one is for another subject, lacks an alternative name, or is of another key, or no link says of which public key it is; or the server answered with the old one. | Do not install it. See what the authority behind the KMS issues, and who registered it, and [undo it](#when-the-new-certificate-is-not-to-be-used). |
 | Dates | It has ended already, it is not valid yet, or it does not last longer than the old one: many authorities end a certificate when they end themselves. | Look at `not_before` and `not_after`. If it is not valid yet, call it again when it is. If it had ended, or ends before it is *Active*, [undo it](#when-the-new-certificate-is-not-to-be-used). If it only ends too soon, the renewal went on. |
 | Not active | It could not be activated. | Put the cause right and call it again. |
 | Not linked | A link could not be written, or leads to another certificate; or the server did not link the public key to the new one. | If it leads to another, somebody else renewed it too. If it is that of the public key, the new certificate is good and has the names: only who looks for it from the key does not find it. Otherwise, call it again. |
 | Name not moved | The new one does not have the names. | Who looks for it by name still finds the old one: call it again. |
-| Replaced not active | The server took the old one out of use at once. | Install the new one now. |
+| Replaced not active | The server took the old one out of use at once. | Install the new one now. If the text says that the old one is *Compromised* and the new one is of the same key, do not: renew it with another. |
 | Unread | Something could not be read, so it is not known to be right. | Call it again. |
 
 ### When the new certificate is not to be used

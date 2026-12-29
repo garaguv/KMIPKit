@@ -16,8 +16,10 @@ import jakarta.persistence.PersistenceConfiguration;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -79,9 +81,10 @@ public class FieldEncryptionExample {
     @Bean
     CommandLineRunner example(Envelope envelope, Pool pool) {
         return args -> {
-            // Once: a real program keeps it, sealed as it is, in kmipkit.envelope.index-keys.
+            // Once: a real program keeps it, sealed as it is, in kmipkit.envelope.column-index-keys.
             try (Client client = pool.get()) {
-                KmipFieldEncryption.use(envelope, pool, List.of(BlindIndex.newKey(envelope, client)));
+                byte[] key = BlindIndex.newKey(envelope, client, "customer.iban".getBytes(StandardCharsets.UTF_8));
+                KmipFieldEncryption.use(envelope, pool, List.of(), Map.of("customer.iban", List.of(key)));
             }
             try (EntityManagerFactory factory = new PersistenceConfiguration("example").managedClass(Customer.class)
                     .property(PersistenceConfiguration.JDBC_URL, "jdbc:h2:mem:example;DB_CLOSE_DELAY=-1")

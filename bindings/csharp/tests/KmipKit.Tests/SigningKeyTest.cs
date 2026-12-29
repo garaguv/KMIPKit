@@ -249,9 +249,11 @@ public sealed class SigningKeyTest : IDisposable
             Id id = client.CreateAesKey(256)
                 .WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt).Send().UniqueIdentifier!;
             client.Activate(id).Send();
-            EncryptResponse sealedData = client.Encrypt(id, secret).Send();
+            EncryptResponse sealedData = client.Encrypt(id, secret)
+                .With(r => r.IvCounterNonce = new byte[12]).Send();
             DecryptResponse answer = client.Decrypt(id, sealedData.Data!)
-                .With(r => r.IvCounterNonce = sealedData.IvCounterNonce).Send();
+                .With(r => (r.IvCounterNonce, r.AuthenticatedEncryptionTag) =
+                    (sealedData.IvCounterNonce, sealedData.AuthenticatedEncryptionTag)).Send();
             Assert.Contains(answer.RawTtlv!, one => one != 0);
             Assert.Equal(secret, KmipRsa.PlaintextOf(answer));
             Assert.DoesNotContain(answer.RawTtlv!, one => one != 0);

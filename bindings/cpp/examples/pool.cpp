@@ -25,17 +25,18 @@ constexpr int kThreads = 8;
 constexpr std::size_t kConnections = 3;
 constexpr int kMessages = 10;
 
-void work(const Pool& pool, const std::string& key, int worker) {
+void work(const Pool& pool, const Id& key, int worker) {
     CryptographicParameters parameters{};
     parameters.block_cipher_mode = spec::BlockCipherMode::GCM;
-    parameters.tag_length = 16; // in bytes: GCM needs it
+    parameters.iv_length = 96; // in bits
+    parameters.tag_length = 16; // in bytes: GCM needs both
     parameters.random_iv = true; // the server makes the IV
     parameters.cryptographic_algorithm = spec::CryptographicAlgorithm::AES;
     for (int message = 0; message < kMessages; ++message) {
         const std::string data =
             "message " + std::to_string(message) + " of worker " + std::to_string(worker);
         EncryptRequest request{};
-        request.unique_identifier = Id::of(key);
+        request.unique_identifier = key;
         request.cryptographic_parameters = parameters.to_item();
         request.data = OperationData::of(examples::bytes(data));
         // The pool takes a connection for one request and has it back at the end: get() is for
@@ -58,7 +59,7 @@ void example() {
     options.retry = RetryPolicy{.attempts = 3, .delay = std::chrono::milliseconds(100)};
     const auto pool = Pool::open(options, kConnections);
 
-    std::string key;
+    Id key;
     {
         auto client = pool.get();
         key = examples::create_aes_key(

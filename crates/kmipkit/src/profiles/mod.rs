@@ -58,6 +58,7 @@ use crate::client::{
     EnumerationNames, ExtensionNames, JsonDateTimes, JsonNumbers, MaskNames, Negotiation, Settings,
     StructureTypes, TagNames, TextReading, UnreadableAttributes, XmlNamespace,
 };
+use crate::codec::OneLine;
 use crate::vendors::{Product, ProductVersion, Vendor};
 
 mod detect;
@@ -478,7 +479,7 @@ impl fmt::Display for LoadError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{} ", self.what)?;
         if let Some(file) = &self.file {
-            write!(f, "{file} ")?;
+            write!(f, "{} ", OneLine(file))?;
         }
         f.write_str("was refused: ")?;
         for (index, error) in std::iter::once(self).chain(&self.others).enumerate() {
@@ -489,9 +490,9 @@ impl fmt::Display for LoadError {
                 write!(f, "line {}, column {}: ", error.line, error.column)?;
             }
             if !error.key.is_empty() {
-                write!(f, "{}: ", error.key)?;
+                write!(f, "{}: ", OneLine(&error.key))?;
             }
-            f.write_str(&error.message)?;
+            write!(f, "{}", OneLine(&error.message))?;
         }
         Ok(())
     }

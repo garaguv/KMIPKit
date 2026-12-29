@@ -15,14 +15,20 @@ use std::time::Duration;
 use cryptoki_sys::CKR_GENERAL_ERROR;
 use kmipkit::Secret;
 use kmipkit::client::{ClientBuilder, Retry};
+use kmipkit::logging::privileged;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::spec::Operation;
+use kmipkit::transport::tls::DEFAULT_EXCHANGE_TIMEOUT;
 
 use crate::memory::Rv;
-use crate::process;
 
 /// The connections of a token, if its `pool` does not say.
 const POOL: usize = 8;
+
+/// How long a search may take, if its `find-timeout` does not say: a day. The most
+/// that a token holds (`token.rs`) is some 850,000 pairs of EC keys, read with four
+/// million requests: 70 minutes at a millisecond each, and 23 hours at 20.
+pub const FIND: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// A server of the file.
 #[derive(Clone)]
@@ -34,6 +40,10 @@ pub struct Server {
     pub asks_for: Option<String>,
     /// The most connections.
     pub pool: usize,
+    /// How long a search may take, with all its requests.
+    pub find_timeout: Duration,
+    /// How long one request may take, as `builder` has it.
+    pub exchange_timeout: Duration,
     /// For how long the token remembers which objects have a label; `None`: it
     /// asks each time.
     pub remember_labels: Option<Duration>,
@@ -51,7 +61,7 @@ pub fn read() -> Rv<Vec<Server>> {
 }
 
 fn load() -> Result<Vec<Server>, String> {
-    if process::privileged() {
+    if privileged() {
         return Err(
             "the program runs with more rights than who started it, whose environment is not to be trusted"
                 .into(),
@@ -97,6 +107,7 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
             .filter(|pool| *pool > 0)
             .ok_or_else(|| format!("pool {text}: a number, 1 or more"))?,
     };
+    let seconds = |name: &str| server::seconds("", name, get).map_err(told);
     let secret = |name: &str| server::secret("", name, get);
     let host = get("host").ok_or("it has no host")?;
     let insecure = get("insecure").is_some_and(|value| value == "true");
@@ -120,7 +131,7 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
     let mut builder = server::builder(&host, "", insecure, true, written, get, secret)
         .map_err(told)?
         .retry(again)
-        .pool_wait(server::seconds("", "pool-wait", get).map_err(told)?);
+        .pool_wait(seconds("pool-wait")?);
     // The port that is used, so that to write the usual one changes no token.
     let port = server::port("", get).map_err(told)?;
     let mut asks_for = get("username");
@@ -130,7 +141,7 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
     if let Some(username) = &asks_for
         && let Some(password) = secret("password").map_err(told)?
     {
-        builder = builder.credential(user(username, &password));
+        builder = builder.credential_first(user(username, &password));
         asks_for = None;
     }
     Ok(Server {
@@ -138,7 +149,9 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
         builder,
         asks_for,
         pool,
-        remember_labels: server::seconds("", "remember-labels", get).map_err(told)?,
+        find_timeout: seconds("find-timeout")?.unwrap_or(FIND),
+        exchange_timeout: seconds("exchange-timeout")?.unwrap_or(DEFAULT_EXCHANGE_TIMEOUT),
+        remember_labels: seconds("remember-labels")?,
         address: format!("{host}:{port}"),
     })
 }
@@ -148,5 +161,27 @@ pub fn user(username: &str, password: &str) -> Credential {
     Credential::UsernameAndPassword {
         username: username.into(),
         password: Some(Secret::from(password)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_search_has_a_day_or_what_the_file_says() {
+        let of = |settings: &[(&str, &str)]| {
+            let settings = [("host", "localhost")].iter().chain(settings);
+            let settings = settings.map(|(name, value)| (name.to_string(), value.to_string()));
+            let server = one("default", &settings.collect()).map_err(drop)?;
+            Ok((
+                server.find_timeout.as_secs(),
+                server.exchange_timeout.as_secs(),
+            ))
+        };
+        assert_eq!(of(&[]), Ok((86_400, 120)));
+        let both = [("find-timeout", "172800"), ("exchange-timeout", "3")];
+        assert_eq!(of(&both), Ok((172_800, 3)));
+        assert_eq!(of(&[("find-timeout", "0")]), Err(()));
     }
 }

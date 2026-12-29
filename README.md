@@ -17,8 +17,9 @@ One library written in Rust, and the same library from **C**, **Java**, **C#**,
 > test cases are read and written: they cover 56 of the 64 a client sends
 > ([testing](docs/testing.md)); three real servers have been tested so far (Cosmian KMS
 > 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface
-> is settled: only a MAJOR version breaks a program, but for 1.5.0, the one
-> exception ([why](docs/decisions/0084-one-way-in-the-eight-languages.md), [what to change](docs/upgrading-to-1.5.0.md)).
+> is settled: only a MAJOR version breaks a program, though
+> [a MINOR may be stricter](docs/releases.md#where-a-minor-may-be-stricter); 1.5.0 is the one that went further
+> ([why](docs/decisions/0084-one-way-in-the-eight-languages.md), [what to change](docs/upgrading-to-1.5.0.md)).
 > [What exists and what does not](docs/evaluating/README.md) is written
 > down for those who have to approve it.
 
@@ -149,7 +150,8 @@ client.activate(&key).send()?;
 
 let gcm = CryptographicParameters::new()
     .block_cipher_mode(BlockCipherMode::Gcm)
-    .tag_length(16) // in bytes: GCM needs it
+    .iv_length(96) // in bits
+    .tag_length(16) // in bytes: GCM needs both
     .random_iv(true); // the server makes the IV
 let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
 ```

@@ -43,7 +43,7 @@ internal static unsafe partial class AgilityNative
         {
             IdKind.Reference => true,
             IdKind.Text => false,
-            _ => throw new ArgumentException($"it is an identifier or a reference, not {id}", name),
+            _ => throw new ArgumentException($"it is an identifier or a reference, not a {id.Kind}", name),
         };
     }
 
@@ -54,7 +54,7 @@ internal static unsafe partial class AgilityNative
         var tried = new List<string>();
         foreach (string candidate in Library.Candidates(null, EnvironmentVariable, LibraryName))
         {
-            if (NativeLibrary.TryLoad(candidate, out nint found))
+            if (Library.TryOpen(candidate, out nint found))
             {
                 // One the environment names must be right; one found may give way to the package's own.
                 if (Accepted(found, candidate, strict: named, tried))
@@ -67,11 +67,6 @@ internal static unsafe partial class AgilityNative
         }
         if (!named)
         {
-            if (NativeLibrary.TryLoad(LibraryName, typeof(AgilityNative).Assembly, null, out nint system)
-                && Accepted(system, LibraryName, strict: false, tried))
-            {
-                return system;
-            }
             try
             {
                 // The core's first: the libraries the packages carry take the same OpenSSL.
@@ -85,6 +80,11 @@ internal static unsafe partial class AgilityNative
             if (inside != 0 && Accepted(inside, LibraryName + " of the package", strict: true, tried))
             {
                 return inside;
+            }
+            if (Library.TryOpen(Library.NativeFileName(LibraryName), out nint installed)
+                && Accepted(installed, LibraryName, strict: false, tried))
+            {
+                return installed;
             }
         }
         throw new DllNotFoundException(
@@ -188,7 +188,8 @@ internal static unsafe partial class AgilityNative
         }
         catch (Exception failure)
         {
-            System.Diagnostics.Trace.WriteLine($"[Error] KmipKit.Agility: {failed}: {failure}");
+            System.Diagnostics.Trace.WriteLine(
+                $"[Error] KmipKit.Agility: {failed}: {Show.EscapeControl(failure.ToString())}");
         }
     });
 
@@ -357,6 +358,12 @@ internal static unsafe partial class AgilityNative
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_certificates_start(ulong withinSeconds, uint pageSize, uint version, out nint made, out nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_inventory_start_with(nint guard, nint options, uint version, out nint made, out nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_certificates_start_with(ulong withinSeconds, nint options, uint version, out nint made, out nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_renewal_start(nint renewal, uint version, out nint made, out nint error);
@@ -577,6 +584,24 @@ internal struct KmipAgilityTask
     public nint Keys1;
     public nint Signatures0;
     public nint Signatures1;
+    public nint OldKeys;
+    public nuint OldKeysCount;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct KmipAgilityOldKey
+{
+    public nuint Size;
+    public KmipId UniqueIdentifier;
+    public KmipBytes CryptographicParameters;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct KmipAgilityInventoryOptions
+{
+    public nuint Size;
+    public uint PageSize;
+    public long TimeLimitMs;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -694,4 +719,5 @@ internal struct KmipAgilityCentralOptions
     public long AcceptTimeoutMs;
     public nuint MaxMessageSize;
     public nuint MaxDepth;
+    public nuint MaxConnectionsPerClient;
 }

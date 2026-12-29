@@ -184,6 +184,16 @@ pub const GLOBAL: &[Flag] = &[
         "The revocation lists (PEM) the server's certificate and its chain are looked for in. Variable KMIP_CRL_FILE.",
     ),
     flag(
+        "require-subject-alt-name",
+        "true|false",
+        "true looks for the name of the server only in the Subject Alternative Name of its certificate. Default: false, in the Common Name too if it has no host name there. Variable KMIP_REQUIRE_SUBJECT_ALT_NAME.",
+    ),
+    flag(
+        "disable-tls-session-reuse",
+        "true|false",
+        "true makes a whole TLS handshake for every connection. Default: false, a later connection offers the session of an earlier one. Variable KMIP_DISABLE_TLS_SESSION_REUSE.",
+    ),
+    flag(
         "kmip-version",
         "X.Y",
         "The KMIP version: 2.0, 2.1 or 3.0. Default: negotiated. Variable KMIP_VERSION.",
@@ -312,6 +322,11 @@ pub const GLOBAL: &[Flag] = &[
         "trace",
         "",
         "Write each message sent and received on standard error, as text without its secrets.",
+    ),
+    many(
+        "trusted",
+        "FILE",
+        "A public key (PEM) that may have signed the policies of --policy, or those of a policy command: one that none of the keys given signed is refused. Without it no signature is looked at.",
     ),
     flag(
         "json",

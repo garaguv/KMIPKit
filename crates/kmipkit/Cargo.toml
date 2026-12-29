@@ -35,6 +35,12 @@ tokio = { version = "1", default-features = false, features = ["rt", "net", "tim
 tokio-openssl = { version = "0.6", optional = true }
 zeroize = { version = "1", default-features = false, features = ["alloc"] }
 
+[target.'cfg(unix)'.dependencies]
+# What the standard library has no function for (src/files.rs): files opened and
+# renamed in a folder that is open, without waiting for a pipe or following a
+# link, and whose process this is.
+nix = { version = "0.32", default-features = false, features = ["fs", "user"] }
+
 # The workspace forbids `unsafe`. Here it is in one file, src/module.rs, which
 # says why; `cargo xtask check` refuses it in any other. The rest is the
 # workspace's.

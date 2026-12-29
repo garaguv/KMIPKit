@@ -667,11 +667,15 @@ struct Ground {
     unreadable_port: u16,
     /// The one whose answers name another object than their request did.
     other_identifier: servers::Server,
+    /// The one whose name is only in the Common Name of its certificate.
+    common_name: servers::Server,
     /// The one that answers a byte at a time, 20 ms apart.
     trickling_port: u16,
     /// The one that posts to the listener of the program what cannot be read, or
     /// what comes after the header of a balancer, or comes back and offers a TLS session.
     posting_port: u16,
+    /// The one that gives TLS sessions.
+    sessions_port: u16,
     /// Those that answer *Query* as Cosmian KMS 5.30.0, Cosmian KMS 5.31.0
     /// and the product of the example profile, Example KMS 1.2.0.
     identified: [servers::Server; 3],
@@ -690,6 +694,7 @@ impl Ground {
         let echo_port = servers::serve_echo(&certificates);
         let unreadable_port = servers::serve_unreadable(&certificates);
         let other_identifier = servers::serve_other_identifier(&certificates);
+        let common_name = servers::serve(&certificates.with_only_a_common_name(), 0);
         let trickling_port =
             servers::serve_trickling(&certificates, std::time::Duration::from_millis(20));
         let identified = [
@@ -706,6 +711,9 @@ impl Ground {
         // `returning::come_back`.
         let asked = TcpListener::bind("127.0.0.1:0").unwrap();
         let posting_port = asked.local_addr().unwrap().port();
+        let sessions =
+            servers::serve_with_sessions(&certificates, openssl::ssl::SslVersion::TLS1_3);
+        let sessions_port = sessions.port;
         let its = certificates.clone();
         std::thread::spawn(move || {
             for stream in asked.incoming() {
@@ -716,6 +724,11 @@ impl Ground {
                 let port = port.parse().unwrap();
                 let answers = if returning::SESSIONS.contains(&what) {
                     returning::come_back(&its, port, what)
+                } else if what == "resumed" {
+                    sessions
+                        .resumed
+                        .load(std::sync::atomic::Ordering::SeqCst)
+                        .to_string()
                 } else {
                     servers::post_to(&its, port, what)
                 };
@@ -730,6 +743,10 @@ impl Ground {
         write("ca.pem", certificates.authority.certificate_pem());
         write("client.pem", certificates.client.certificate_pem());
         write("client.key", certificates.client.key_pem());
+        let other =
+            certificates::identity(servers::OTHER_CLIENT, Some(&certificates.authority), None);
+        write("other.pem", other.certificate_pem());
+        write("other.key", other.key_pem());
         write(
             "client-encrypted.key",
             certificates.client.encrypted_key_pem(),
@@ -752,8 +769,10 @@ impl Ground {
             echo_port,
             unreadable_port,
             other_identifier,
+            common_name,
             trickling_port,
             posting_port,
+            sessions_port,
             identified,
             certificates,
             directory,
@@ -803,8 +822,15 @@ impl Ground {
                 "KMIP_TEST_OTHER_IDENTIFIER_PORT",
                 self.other_identifier.port.to_string(),
             )
+            .env(
+                "KMIP_TEST_COMMON_NAME_PORT",
+                self.common_name.port.to_string(),
+            )
             .env("KMIP_TEST_TRICKLING_PORT", self.trickling_port.to_string())
             .env("KMIP_TEST_POSTING_PORT", self.posting_port.to_string())
+            .env("KMIP_TEST_SESSIONS_PORT", self.sessions_port.to_string())
+            .env("KMIP_TEST_OTHER_CERT", self.file("other.pem"))
+            .env("KMIP_TEST_OTHER_KEY", self.file("other.key"))
             .env(
                 "KMIP_TEST_COSMIAN_PORT",
                 self.identified[0].port.to_string(),
@@ -1017,6 +1043,10 @@ fn envelope_encryption_works_from_c() {
         "envelope",
         &[
             ("KMIP_TEST_VECTORS", vectors.display().to_string()),
+            (
+                "KMIP_TEST_CASES",
+                root().join("tests/common/cases.txt").display().to_string(),
+            ),
             ("KMIP_TEST_ENVELOPE_PORT", of_vectors.port.to_string()),
         ],
     );

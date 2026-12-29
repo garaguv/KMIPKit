@@ -43,6 +43,14 @@ const SECONDS: [f64; 18] = [
     5.0, 10.0, 30.0, 60.0,
 ];
 
+/// The *Result Reason* as an attribute of the measure: its name, or `_OTHER`
+/// for a number KMIP does not name (`0x80000001`). The server chooses it, and
+/// each value of an attribute is one more series that a backend keeps.
+fn of_measure(reason: &str) -> String {
+    let named = !reason.starts_with("0x");
+    if named { reason } else { "_OTHER" }.to_owned()
+}
+
 /// What the library's meter and tracer are told apart by.
 fn scope() -> InstrumentationScope {
     InstrumentationScope::builder(SCOPE)
@@ -152,10 +160,12 @@ impl Telemetry {
         if let Some(error) = error {
             attributes.push(KeyValue::new("error.type", error.to_owned()));
         }
+        let mut measured = attributes.clone();
         if let Some(reason) = reason {
             attributes.push(KeyValue::new("kmip.result_reason", reason.to_owned()));
+            measured.push(KeyValue::new("kmip.result_reason", of_measure(reason)));
         }
-        self.calls.record(duration.as_secs_f64(), &attributes);
+        self.calls.record(duration.as_secs_f64(), &measured);
         let end = SystemTime::now();
         let mut span = self
             .tracer

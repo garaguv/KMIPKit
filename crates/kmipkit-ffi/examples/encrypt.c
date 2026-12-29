@@ -19,7 +19,9 @@ static kmip_item *gcm(void)
 {
     kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     fields.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
-    const int32_t tag_length = 16; /* in bytes: GCM needs it */
+    const int32_t iv_length = 96; /* in bits */
+    const int32_t tag_length = 16; /* in bytes: GCM needs both */
+    fields.iv_length = &iv_length;
     fields.tag_length = &tag_length;
     fields.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
     const bool random_iv = true; /* the server makes the IV */
@@ -32,7 +34,7 @@ static kmip_item *gcm(void)
     return parameters;
 }
 
-static kmip_status example(kmip_client *client, const char *key, kmip_error **error)
+static kmip_status example(kmip_client *client, kmip_id key, kmip_error **error)
 {
     kmip_item *parameters = gcm();
     const char plaintext[] = "the invoice of March";
@@ -48,7 +50,7 @@ static kmip_status example(kmip_client *client, const char *key, kmip_error **er
     kmip_decrypt_response decrypted = KMIP_DECRYPT_RESPONSE_INIT;
 
     kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
-    encrypt.unique_identifier.text = key;
+    encrypt.unique_identifier = key;
     encrypt.cryptographic_parameters = parameters;
     encrypt.data.data = (const uint8_t *)plaintext;
     encrypt.data.len = plaintext_len;
@@ -74,7 +76,7 @@ static kmip_status example(kmip_client *client, const char *key, kmip_error **er
            encrypted.authenticated_encryption_tag.len);
 
     kmip_decrypt_request decrypt = KMIP_DECRYPT_REQUEST_INIT;
-    decrypt.unique_identifier.text = key;
+    decrypt.unique_identifier = key;
     decrypt.cryptographic_parameters = parameters;
     decrypt.data.data = encrypted.data.data;
     decrypt.data.len = encrypted.data.len;
@@ -124,7 +126,7 @@ static kmip_status with_key(kmip_client *client, kmip_error **error)
 {
     char name[64];
     common_unique_name(name, sizeof name, "encrypt");
-    char *key = NULL;
+    kmip_id key = {0};
     kmip_status status = common_create_aes_key(
         client, name, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT | KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT,
         &key, error);
@@ -136,7 +138,7 @@ static kmip_status with_key(kmip_client *client, kmip_error **error)
         status = example(client, key, error);
     }
     common_retire(client, key);
-    free(key);
+    common_free_id(key);
     return status;
 }
 

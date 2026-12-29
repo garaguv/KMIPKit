@@ -73,19 +73,60 @@ data reference 610062 4200fd0d000000036100620000000000
 data name-reference 612d6b6579 4200fd0e00000005612d6b6579000000
 data name-reference 610062 4200fd0e000000036100620000000000
 
+case item_equal_to_another
+row Whether two items are equal
+server none
+do Makes the two items of each line, of the tag Comment and each of its type and its value, as in `item_written_and_read`; and two structures, each with one of them inside.
+then The two items are equal where the line says `equal`, and so are the two structures; where it says `other`, neither is.
+data integer 1 integer 1 equal
+data integer 1 integer 2 other
+data integer 1 long 1 other
+data enumeration 1 integer 1 other
+data boolean true boolean true equal
+data big 01 big 01 equal
+data big 01 big 0001 other
+data big ff big ffff other
+data text 61 text 61 equal
+data text 610062 text 6100 other
+data text - bytes - other
+data identifier 61 text 61 other
+data identifier 61 identifier 61 equal
+data bytes 0001 bytes 0001 equal
+data bytes 0001 bytes 01 other
+data date 0 date-micros 0 other
+data date 1767225600 date 1767225600 equal
+
 case item_read_within_limits
 row An item read from TTLV, JSON or XML within limits
 row The same with no limit given
 server none
-do Reads the item of each line with its two limits: the most bytes, and the deepest nesting.
+do Reads the item of each line with its three limits: the most bytes, the deepest nesting and the most items.
 then It is read where the line says `read`. Elsewhere it is an error, whose text has the words of the line, with _ for a space.
-data 4200fd01000000104200fd07000000016100000000000000 24 2 read
-data 4200fd01000000104200fd07000000016100000000000000 23 2 size_limit
-data 4200fd01000000104200fd07000000016100000000000000 24 1 nested_too_deeply
-data 4200fd01000000104200fd07000000016100000000000000 0 0 read
-data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 0 3 read
-data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 0 2 nested_too_deeply
-data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 31 0 size_limit
+data 4200fd01000000104200fd07000000016100000000000000 24 2 2 read
+data 4200fd01000000104200fd07000000016100000000000000 23 2 2 size_limit
+data 4200fd01000000104200fd07000000016100000000000000 24 1 2 nested_too_deeply
+data 4200fd01000000104200fd07000000016100000000000000 24 2 1 item_limit
+data 4200fd01000000104200fd07000000016100000000000000 0 0 0 read
+data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 0 3 3 read
+data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 0 2 0 nested_too_deeply
+data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 31 0 0 size_limit
+data 4200fd01000000184200fd01000000104200fd07000000016100000000000000 0 0 2 item_limit
+
+case item_shown_to_a_person
+row An item as text for a person
+server none
+do Reads the item of each line, whose text s3cr3t nothing in KMIP says what it is, and gives it as text for a person. Then reads an Attributes that has 50,000 Data with nothing in them and, after them, the item of the first line, and does the same.
+then The text of each has `hidden`. That of the last ends in a line that says `... (cut at 1 MiB, N items not shown whole)`, and N and the lines before it add up to its 50,002 items. No text has `s3cr3t`, nor does what the language prints of an item by itself.
+data 54000107000000067333637233740000
+data 540001010000001054000207000000067333637233740000
+data 420008010000003042009d0700000001780000000000000042000a0700000001780000000000000042000b07000000067333637233740000
+
+case message_of_too_many_items
+row Limits of the size, the depth and the items of a message
+server test
+do Connects to the test server with 2 as the most items of a message. Then, over a transport of the program in memory that says the same limit, serves the request of the line, a Discover Versions, which has 9; and serves it again over one that says none.
+then Connecting fails as an answer that cannot be read does, and the values of the error say that it has too many items. The first answer to the request is a failure whose text has `item limit`; the second is not.
+data 42007801000000604200770100000038420069010000002042006a0200000004000000020000000042006b0200000004000000010000000042000d0200000004000000010000000042000f010000001842005c05000000040000001e000000004200790100000000
 
 case item_of_pkcs11_by_its_name
 row A function or a return code of PKCS#11 read by its name
@@ -160,6 +201,13 @@ data 42005c05000000048000a00100000000 Tokenize
 data 42002c02000000040100000400000000 Tokenize
 data 54a00405000000048000000100000000 DarkRed
 
+case profile_that_is_refused
+row The profiles of the servers known, one from a file or a text
+server none
+do Loads, as the text of a profile, that of each line, which has a key twice.
+then It is refused, and the message is one line that has the key as the line writes it: what is in a file cannot pass for another line of the library.
+data 22785c6e795c655b33316d5c75323032387a223a20310a22785c6e795c655b33316d5c75323032387a223a20320a x\ny\u{1b}[31m\u{2028}z:
+
 case request_with_an_empty_identifier
 row An identifier that is an empty text is sent
 server none
@@ -213,9 +261,10 @@ then With a 0 the item has it and it is read as a 0; without it the item has no 
 
 case request_with_a_zero_in_a_text
 row An item whose text has a zero character
+row The same text as an identifier
 server none
-do Sends, over a transport of the program, a Destroy whose identifier is `a`, a zero character and `b`.
-then Nothing is sent, and it is an error of the program; or, where a text holds a zero, the whole text is sent. The object `a` is never named.
+do Sends, over a transport of the program, a Destroy whose identifier is `a`, a zero character and `b`; then one of `a-key` whose Client Correlation Value is that text, and an Add Attribute of a Link to an object with that identifier. In C, whose texts end at a zero, the identifier is given as an item, in the payload of a Destroy.
+then Nothing is sent, and each is an error of the program. In C the whole text is sent. The object `a` is never named.
 
 case secrets_are_not_shown
 row Checking and showing a request without sending it
@@ -231,6 +280,12 @@ server any
 verify client-hooks Hook: refuses a request
 do Makes a key; sets a hook that refuses every Destroy with the words `not on a friday`; destroys the key; takes the hook away; destroys the key again.
 then The first Destroy is an error of the kind Refused, with those words, which says that nothing was sent. The second one destroys the key.
+
+case later_request_refused
+row A hook that sees, fills or refuses each request
+server test
+do Makes an AES key that encrypts and decrypts, activates it, and seals `data` with an envelope of it. Then sets a hook that refuses every Destroy and every Encrypt with the words `not now`; rewraps what was sealed, for the same key; retires the key; and destroys it.
+then The three are an error of the kind Refused, with those words. The first two, which had sent other requests before, do not say that nothing was sent, and the last one does.
 
 case hook_that_throws
 row A hook that sees, fills or refuses each request
@@ -257,6 +312,20 @@ row The kind of error, whose it is
 server none
 do Connects to port 1 of 127.0.0.1, where nobody listens.
 then It is an error of the kind Connection that says that nothing was sent.
+
+case unread_answer_says_its_encoding
+row The encoding of an answer that cannot be read
+server none
+do Sends a Discover Versions over a transport of the program that carries JSON and answers `{}`; and another that is told to keep 1 byte of an answer that cannot be read. Then connects to port 1 of 127.0.0.1, where nobody listens.
+then The first two are an error of the kind InvalidResponse that says JSON, and only the second one has an answer. The last one says no encoding.
+
+case error_with_a_long_identifier
+row The kind of error, whose it is
+server none
+do Over a transport of the program that answers with the bytes of the line, sends a Destroy of `key` in KMIP 2.1. The answer is about an object whose identifier is the letter `k` as many times as the line says.
+then It is an error of the kind InvalidResponse, whose values have that identifier whole. Its message has the first 128 characters of it and no more, and says `of 300 characters` of the one that is longer.
+data 128 42007b010000010842007a0100000048420069010000002042006a0200000004000000020000000042006b020000000400000001000000004200920900000008000000006955b90042000d0200000004000000010000000042000f01000000b042005c0500000004000000140000000042007f0500000004000000000000000042007c010000008842009407000000806b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b
+data 300 42007b01000001b842007a0100000048420069010000002042006a0200000004000000020000000042006b020000000400000001000000004200920900000008000000006955b90042000d0200000004000000010000000042000f010000016042005c0500000004000000140000000042007f0500000004000000000000000042007c0100000138420094070000012c6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b00000000
 
 case error_of_the_server
 row The kind of error, whose it is
@@ -299,6 +368,12 @@ server none
 do Sends a batch over a transport of the program that counts, and sends the same batch again.
 then The second time is an error, or cannot be written in the language, and nothing more was sent.
 
+case batch_setting_taken_back
+row The settings of a batch taken back
+server none
+do Sends a batch of a Destroy, over a transport of the program, with the Client Correlation Value `first`, told to continue on an error and in any order, and with a request hook that refuses. Then lets the hook pass, takes back the three settings and sends the same batch.
+then The first time it is an error of the kind Refused, and nothing was sent. The message that is sent has no Client Correlation Value, no Batch Error Continuation Option and no Batch Order Option.
+
 case batch_that_is_empty
 row Several requests in one message
 server none
@@ -326,6 +401,22 @@ server test
 do Connects with the lists in memory: one that revokes nothing, the same and that of a file, and one that revokes the certificate of the server.
 then The first two connect. The last is a TLS error that says `certificate revoked`.
 
+case tls_details_of_one_connection
+row The version, the cipher and the group, the three of one connection
+server none
+do Asks a client what TLS agreed on, over a transport of the program that says another connection each time it is asked: first `TLSv1.2`, `one` and `one`, and then `TLSv1.3`, `two` and `two`.
+then It says `TLSv1.2`, `one` and `one`; asked again, `TLSv1.3`, `two` and `two`.
+case tls_session_reused
+row Reusing the TLS session of an earlier connection, or not
+server test
+do Sends three requests to a server that gives TLS sessions, over a connection each, and asks the test server how many connections took one up (`resumed`). Then the same with a client of `disable_tls_session_reuse`, and one request with a client that has the certificate `other.pem`.
+then Of the first client, some did. The two others add none.
+case server_named_by_its_common_name
+row Looking for the name of the server only
+server test
+do Connects, by its address and with the name `kms.example.com`, to a server whose certificate has that name in the Common Name and no Subject Alternative Name; then with the setting that asks for the second.
+then The first connects, whatever version of OpenSSL there is. The second is a TLS error that says `Subject Alternative Name`.
+
 # Listeners.
 
 case listener_that_reads_what_it_cannot
@@ -346,6 +437,30 @@ server test
 do Posts a request to a listener over HTTPS, reads its answer, and connects again to post another. The listener gives no session; the client has one of another server of the same name, and offers it: a ticket of TLS 1.3, one of TLS 1.2, and an id of TLS 1.2.
 then Both connections make a whole handshake and are answered, and the program has the certificate of the client in each.
 
+case listener_that_knows_its_servers
+row The names of the servers a listener lets in
+server test
+do Posts a request, with a certificate whose Common Name is `client`, to three listeners over HTTPS: one with the name `client`, one with `kms.example.com` and `client`, and one with `kms.example.com` alone.
+then The first two answer it. In the third the program that accepts has an error of TLS that speaks of the name, and the client is closed.
+
+case listener_that_looks_for_what_was_revoked
+row The revocation lists of a listener
+server test
+do Posts a request to a listener over HTTPS whose file of revocation lists has a list with nothing in it, puts in that file a list with the certificate of the client, posts another, and puts the first list again for a third. Then posts one to a listener with each of the two lists in memory. Then binds one whose text of authorities has a list in it.
+then The first and the third are answered; the second is an error of TLS that says `certificate revoked`, and the client is closed. From memory it is the same. The last is a configuration error whose value `setting` is `ca_pem`.
+
+case listener_that_nobody_holds
+row A server that connects to a listener and says nothing
+server test
+do Connects to a listener over HTTPS and says nothing, and with that connection open posts a request over another. Then the same to a listener that takes one handshake at a time from each address.
+then The program accepts the one that posts, and answers it, with the silent one still there. In the second listener the one that posts is closed, and `accept` ends with its time.
+
+case listener_that_takes_so_many_items
+row Limits of the size, the depth and the items of a message
+server test
+do Posts a request in TTLV to a listener over HTTPS with 2 as the most items of a request, and the same to one that says none.
+then Both are answered. The program is told of the message by the second one only.
+
 # Pools.
 
 case pool_of_size_zero
@@ -353,6 +468,12 @@ row A pool of size zero is refused
 server none
 do Makes a pool of size zero, and an asynchronous one.
 then Each is an error when it is made.
+
+case credentials_in_their_order
+row A user name goes before
+server none
+do Makes a pool for port 1 of 127.0.0.1, with KMIP 2.1, the user name `ana` and a credential of the type Device with the serial number `serial-1`; and shows a Get of `a-key` with it (`preview`).
+then The text has the credential of the type Username and Password before the one of the type Device.
 
 case pool_checks_without_a_connection
 row The same with a pool for threads, without a connection
@@ -480,6 +601,12 @@ verify data-envelope Envelope: data keys forgotten in the middle of a stream
 do Seals to a writer that forgets the data keys of the same envelope (`clear_data_keys`) each time it is called.
 then It works, and what it wrote opens.
 
+case envelope_cleared_while_calls_run
+row Envelope encryption: values
+server test
+do Seals a stream that gives nothing until the data keys are forgotten, for 10 seconds at most, while other threads or calls seal. Where the language has a setting wait for the calls running, asks for one meanwhile. A fifth of a second later, forgets the data keys (`clear_data_keys`).
+then The stream is told in time: it waits for neither the calls running nor the setting. Every call ends well.
+
 case envelope_time_under_a_millisecond
 row Envelope encryption: values
 server test
@@ -513,6 +640,16 @@ file docs/blind-index/vectors.txt
 do Opens the key of the file, and asks for the fingerprint of each value.
 then It is the one of the line.
 
+case blind_index_key_of_a_column
+row Blind index
+row The sealed key of a blind index is of one column
+server test
+do Makes a key of an index for the column `customers.iban`, and another for no column. Opens each for that column and for `customers.email`; and again, taking only a key that is of the column. Binds the second to `customers.email` and opens it for both columns. Asks for each of the three with an empty context. Then seals the 32 bytes 07 with the context of each line, and opens them as the key of `customers.iban` in both ways.
+then The first key opens for its column in both ways, and is an error of integrity for the other. The second opens for both columns, and is an error of integrity when only a key of the column is taken. Once bound it opens for `customers.email` alone, and gives the fingerprint that it gave there before. An empty context is an error of configuration, for a new key, to bind one and to take only a key of the column. What was sealed by hand opens as the line says, `any` or `bound`, or never (`-`); and the fingerprint of the byte 61 is that of the line.
+data 6b6d69706b697420626c696e6420696e646578206b65792031 any cf891e7347e6d63fff84078af864a49f177ca80a19bce0d2bc6ab8b661749c9c
+data 6b6d69706b697420626c696e6420696e646578206b6579203220637573746f6d6572732e6962616e bound cf891e7347e6d63fff84078af864a49f177ca80a19bce0d2bc6ab8b661749c9c
+data 6b6d69706b697420626c696e6420696e646578206b6579203220637573746f6d6572732e656d61696c - -
+
 case blind_index_with_a_new_key
 row Blind index
 server any
@@ -526,6 +663,12 @@ server test
 file docs/jwt/vectors.txt
 do Registers the two keys of each line that has a private one, reads the public key as one of JWS, and signs the input of the line.
 then The algorithm and the `kid` are those of the line. The signature is that of the line in base64url, without padding; those of ECDSA are others each time.
+
+case key_error_after_the_server_was_asked
+row An error of what the server gave
+server test
+do Makes an AES key that encrypts and decrypts, activates it, and seals `data` with an envelope of it. Then reads the key as the public key of a signer of tokens; rewraps what was sealed for a key whose identifier is 1025 letters `a`; wraps the key for AWS (BYOK) with the text `none` in place of the public key of the cloud; and seals `data` with an envelope of that identifier of 1025 letters.
+then The four are an error of the kind Configuration. The first two do not say that nothing was sent, and the last two do.
 
 case tape_key_attributes
 row The attributes of the key of a tape
@@ -579,6 +722,12 @@ server none
 do Takes an inventory of one key, which the program made or read, gives that key the name of the line and no other, and writes its CSV.
 then It has two lines, and the second one has the text of the line.
 data 616e20226f746865722220c3a9 2c22616e2022226f74686572222220c3a9222c
+data 3d312b31 2c273d312b312c
+data 203d312b31 2c27203d312b312c
+data efbc9d312b31 2c27efbc9d312b312c
+data 783b3d312b31 2c22783b273d312b31222c
+data 6f6b3b223d312b31 2c226f6b3b2722223d312b31222c
+data 613d312d31 2c613d312d312c
 
 case agility_status_that_needs_a_person
 row Its status, field by field
@@ -590,6 +739,7 @@ data false 7b22706f6c6963696573223a5b5d2c2270726f626c656d73223a5b5d2c22636c69656
 data true 7b22706f6c6963696573223a5b5d2c2270726f626c656d73223a5b5d2c22636c69656e7473223a5b7b226e756d626572223a312c226964656e74697479223a22434e3d61222c22636e223a2261222c226c696e65223a6e756c6c2c22636f6e6e6563746564223a747275652c2273696e6365223a312c22706f6c6963696573223a5b5d7d5d7d
 data true 7b22706f6c6963696573223a5b5d2c2270726f626c656d73223a5b5d2c22636c69656e7473223a5b7b226e756d626572223a312c226964656e74697479223a22434e3d61222c22636e223a2261222c226c696e65223a332c22636f6e6e6563746564223a747275652c2273696e6365223a312c22706f6c6963696573223a5b7b22706f6c696379223a2270222c227374617465223a2272656675736564222c22776879223a2277227d5d7d5d7d
 data true 7b22706f6c6963696573223a5b5d2c2270726f626c656d73223a5b22612066696c65225d2c22636c69656e7473223a5b5d7d
+data true 7b22706f6c6963696573223a5b5d2c2270726f626c656d73223a5b5d2c22636c69656e7473223a5b5d2c227772697474656e223a313030303030303030307d
 data refused 7b7d
 
 case agility_name_with_a_zero
@@ -597,6 +747,13 @@ row Policies in YAML
 server none
 do Reads the policy `format: 1`, `name: "a\0b"`, where `\0` is the escape of YAML.
 then It is an error of the kind InvalidPolicy that says `zero character`: it is not the policy `a`.
+
+case agility_empty_list_of_signers
+row Policies in YAML
+server none
+except rust,cpp 24
+do Makes a store of a folder, starts a central server and validates a folder, each with a list of the keys that sign policies that has none; then makes a store of the folder without giving that list.
+then Each of the three is refused as a mistake of the program, before the folder is read. The last store asks for no signature.
 
 case agility_interval_of_a_recipe
 row What is inside a recipe
@@ -606,6 +763,30 @@ then Its interval has the seconds of the line, whole.
 data 1 86400
 data 90 7776000
 data 36525 3155760000
+
+case agility_serials_of_each_key
+row A store that remembers the serials of its policies
+server none
+do Keeps the serials of a store in a file. With the public keys `one` and `two` trusted, takes the policy `orders` of serial 2 signed by `two`, and then that of serial 9 signed by `one`. Then, for each line in their order, begins again with a new store and the same file: it trusts the keys that the line says first, `both` or `two`, and is given the policy that the key it says second signed, with the serial of the line.
+then The first guard is given, if the line says `taken`; if it says `refused`, the error says `older than the version`.
+data two two 1 refused
+data two two 3 taken
+data both one 8 refused
+data both one 10 taken
+data two two 2 refused
+data two two 4 taken
+
+case agility_old_keys_of_a_reencryption
+row Encrypting again only what the program, or the links of the server, say
+server test
+do Encrypts a text with AES-GCM under the key of a recipe, and migrates that key to a longer one; makes another active key. For each line, asks to encrypt the text again, with AES-GCM: its data says first the key that encrypted it (`its`) or the `other` one; second, the parameters it was encrypted with (`its`), or CTR and no tag (`ctr`); and the list of old keys has what the line says third: nothing (`none`), its key and its parameters (`its`), or the other key with its parameters (`other`).
+then It is encrypted again, if the line says `done`; if it says `refused`, the error is of the kind Refused.
+data its its none done
+data other its none refused
+data its ctr none refused
+data its its its done
+data its ctr its refused
+data its its other refused
 
 case agility_two_policies_do_not_sign_together
 row Keys by recipe and by name
@@ -619,6 +800,12 @@ server test
 do On a server of KMIP 3.0 that names by reference what it finds, makes two active keys by recipe, and verifies a double signature that names them with texts, and then with references.
 then The first is an error that says `given as a reference`; with references the keys are found, and the error says `of one kind`.
 
+case agility_link_by_name
+row The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *Name Reference*
+server test
+do On a server of KMIP 3.0 whose links say the Name of the object they lead to, renews the certificate named `web`, and then asks for it again.
+then Both renewals have no problem and give the same new certificate, which the old one says replaces it, of the same public key.
+
 case agility_cancelled_check_ends_its_request
 row A task over the asynchronous pool that makes nothing
 server test
@@ -630,6 +817,18 @@ row A time, a number or a size of zero is the default
 server test
 do Makes a key by recipe, and reads the inventory in pages of zero keys.
 then The key is in it.
+
+case agility_listener_with_times_of_zero
+row A time, a number or a size of zero is the default
+server test
+do Starts a central server with a time of zero for each read and write, for a whole message and to wait for a connection, and reads with a store the policy it gives.
+then The policy is in force: none of the three is refused, nor over before it begins.
+
+case agility_inventory_ends_in_time
+row How long an inventory
+server test
+do Reads the keys without policies, those of a guard and the certificates of a server whose list has always another page, each with a time limit of 100 milliseconds.
+then Each fails in the kind InvalidResponse, and says `the time limit of 100ms`.
 
 case agility_listener_that_throws
 row Refusing or reporting what the policy does not allow

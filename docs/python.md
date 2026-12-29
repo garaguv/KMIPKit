@@ -16,7 +16,8 @@ with Client(options) as client:
     client.activate(key)  # a new key is Pre-Active: it encrypts nothing yet
     gcm = CryptographicParameters(
         block_cipher_mode=BlockCipherMode.GCM,
-        tag_length=16,  # in bytes: GCM needs it
+        iv_length=96,  # in bits
+        tag_length=16,  # in bytes: GCM needs both
         random_iv=True,  # the server makes the IV
     ).to_item()
     encrypted = client.encrypt(key, b"the data", cryptographic_parameters=gcm)
@@ -35,7 +36,7 @@ with Client(options) as client:
 | **Brings in** | No Python dependency (`dependencies = []`): the standard library's `ctypes`. One native library, which, built from source, links to the system's OpenSSL; in a wheel it has OpenSSL built in ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
 | **Typed** | Yes: the package ships `py.typed`, and CI checks it, its tests and its examples with `mypy --strict`. |
 | **Is not** | A KMIP server or proxy. A cryptography library: the server computes. What is computed in the program is [envelope encryption and the blind index](python/envelope.md), the check of each signature made for a [token](python/jwt.md) or with a [private key of the KMS](python/platform-keys.md), and the hash of a long message to sign. Pure Python all the way down: the protocol runs in native code. |
-| **State** | Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](../bindings/python/CHANGELOG.md) ([releases](releases.md)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](interop.md)). See [stability](python/stability.md). |
+| **State** | Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](../bindings/python/CHANGELOG.md) ([releases](releases.md)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](releases.md#where-a-minor-may-be-stricter). Tested against three real servers so far ([what was tested](interop.md)). See [stability](python/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md), [Java](java.md), [C#](csharp.md), [C++](cpp.md), [Go](go.md), [Node.js](node.md).
@@ -67,8 +68,8 @@ export KMIPKIT_LIBRARY=$PWD/target/release/libkmipkit_c.so
 ```
 
 The package is found by `import` like any other; the native library is
-found through `KMIPKIT_LIBRARY`, a copy inside the package, or the system's
-loader ([in that order](python/install.md#how-the-library-is-found)). This
+found through `KMIPKIT_LIBRARY`, a copy inside the package, or one installed on
+the system ([in that order](python/install.md#how-the-library-is-found)). This
 says whether both are there:
 
 <!-- python-example: bindings/python/tests/guide.py#library-version -->

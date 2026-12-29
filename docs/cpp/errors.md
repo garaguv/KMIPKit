@@ -21,7 +21,7 @@ A `catch` of a class goes before that of its family.
 | `ConnectionError` | TCP connection failed or dropped unexpectedly. |
 | `TimeoutError` | Connect or exchange timed out. |
 | `CancelledError` | The `std::stop_token` of the call was stopped ([cancellation](concurrency.md#cancellation)). Its `kind()` is `ErrorKind::Cancelled`. `nothing_was_sent()` says if it was not sent. From 1.4.0 on. |
-| `TlsError` | TLS handshake or certificate verification failed. |
+| `TlsError` | TLS handshake or certificate verification failed. From `Listener::accept`: of one server that connected; the listener is still usable, accept again. |
 | `HttpError` | HTTPS transport returned an HTTP-level error. |
 | `InvalidRequestError` | Request failed validation or is unsupported in the negotiated KMIP version (`is_not_in_version()`). |
 | `InvalidResponseError` | Response could not be decoded (`unread_answer()` holds raw bytes when `keep_unread_answer` is set). |
@@ -65,11 +65,12 @@ try {
 - `detail()`: what OpenSSL or the system said, or where in the answer the problem is; empty if there is nothing to add.
 - `result_status()`, `result_reason()`, `result_message()`: KMIP server response fields. `result_message()` is as the server wrote it, control characters included: to print or log, use `message()`, which escapes them.
 - `correlation_value()`: asynchronous correlation token on `PendingError`.
-- `nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates.
+- `nothing_was_sent()`, `is_connection_failure()`, `is_not_in_version()`: retry and version predicates. Of a `ConfigurationError`, the first is false if a key, an envelope or a transfer fails after its first request; and of any error, once a call that sends several (`retire`, `rewrap`, a transfer) has sent one (from 1.6.0 on).
 - `closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](server-requests.md#stopping)). From 1.5.0 on.
 - `values()`: what the error knows as values, an `ErrorValues`, so that a
   program does not look for them in the text: `requested_identifier` and
-  `answered_identifier` (an answer about another object),
+  `answered_identifier` (an answer about another object; they are whole, and
+  the message has the first 128 characters of each),
   `unreadable_attributes` (the tags of the attributes not read),
   `server_versions` (those the server offered when none is in common, as
   `"1.4"`), `waited` (for a pool whose connections were all in use; in whole
@@ -92,6 +93,7 @@ try {
   not of the failure is empty or 0. `std::nullopt` if the failure has none of
   them.
 - `unread_answer()`: the start of an answer that could not be read, if `keep_unread_answer` asked for it; `std::nullopt` otherwise. It can hold secrets: not for a log ([diagnostics](diagnostics.md#keeping-unreadable-responses)).
+- `unread_encoding()`: the encoding that answer arrived in, kept or not; `std::nullopt` for any other error. From 1.6.0 on.
 
 ## Was anything sent?
 
@@ -99,16 +101,16 @@ After a failed *Create* or *Destroy*, what matters is whether the server may hav
 done it:
 
 ```cpp
-std::string create_once(
+kmipkit::Id create_once(
     kmipkit::Client& client, const kmipkit::CreateRequest& request, const std::string& name) {
     try {
-        return client.create(request).unique_identifier.text;
+        return client.create(request).unique_identifier;
     } catch (const kmipkit::Error& error) {
         if (!error.nothing_was_sent() && error.is_connection_failure()) {
             // The connection failed or timed out half way. Was it made? The name tells.
             const auto found = client.locate().name(name).send().unique_identifiers;
             if (!found.empty()) {
-                return found.front().text;
+                return found.front();
             }
         }
         throw;

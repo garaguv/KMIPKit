@@ -89,7 +89,26 @@ public class SameEverywhereTest
                 client, [1], [new KeySignature(name(made), [1]), new KeySignature(name(other), [2])])).Message;
         Assert.Contains("given as a reference", Refused(Id.Of));
         Assert.Contains("of one kind", Refused(Id.Reference));
-        Assert.Throws<ArgumentException>(() => new KeySignature(Id.Name("orders"), [1]));
+        // The text may be of a server: the message says only its kind.
+        Assert.StartsWith(
+            "it is an identifier or a reference, not a Name (",
+            Assert.Throws<ArgumentException>(() => new KeySignature(Id.Name("orders"), [1])).Message);
+    }
+
+    /// <summary>The links of a server of KMIP 3.0 may say the name of the object they lead to.</summary>
+    [Fact]
+    public void CommonAgilityLinkByName()
+    {
+        TestServer server = TestServer.Get();
+        using Client client = Client.Connect(
+            server.Options(server.Another("links-by-name")).WithVersion(KmipVersion.V3_0));
+        Id web = Certificates.List(client, TimeSpan.Zero).Certificates.First(one => one.Names.Contains("web")).UniqueIdentifier;
+        Id made = Certificates.Renew(client, web).Created.UniqueIdentifier;
+        Renewed again = Certificates.Renew(client, web);
+        Assert.Empty(again.Problems);
+        Assert.Equal(made, again.Created.UniqueIdentifier);
+        Assert.Equal(made, again.Replaced.ReplacedBy);
+        Assert.Equal(again.Replaced.PublicKey, again.Created.PublicKey);
     }
 
     /// <summary>Two recipes whose names C would cut into one.</summary>

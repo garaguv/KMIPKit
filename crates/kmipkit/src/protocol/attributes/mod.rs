@@ -61,6 +61,7 @@ use super::layout::{
 };
 use super::{Enumerated, Identifier};
 use crate::Version;
+use crate::codec::Hidden;
 use crate::spec::{self, Tag};
 use crate::ttlv::{Ttlv, Value};
 use structures::Pointer;
@@ -75,7 +76,7 @@ macro_rules! attributes {
         /// One attribute of a managed object.
         ///
         /// See the [module documentation](self).
-        #[derive(Debug, Clone, PartialEq, Eq)]
+        #[derive(Clone, PartialEq, Eq)]
         #[non_exhaustive]
         pub enum Attribute {
             $( $(#[$doc])* $name($value), )*
@@ -83,6 +84,20 @@ macro_rules! attributes {
             Vendor(VendorAttribute),
             /// An item this library has no variant for, kept as received.
             Other(Ttlv),
+        }
+
+        // A raw item may be a key: of its bytes, only how many.
+        impl ::std::fmt::Debug for Attribute {
+            fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+                match self {
+                    $( Attribute::$name(value) => f.debug_tuple(stringify!($name)).field(value).finish(), )*
+                    Attribute::Vendor(vendor) => f.debug_tuple("Vendor").field(vendor).finish(),
+                    Attribute::Other(item) => {
+                        let item = Hidden(::std::slice::from_ref(item));
+                        f.debug_tuple("Other").field(&item).finish()
+                    }
+                }
+            }
         }
 
         /// Something attributes are added to: a list of attributes, or a

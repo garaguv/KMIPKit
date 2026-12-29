@@ -1,4 +1,4 @@
-# 0088. The documentation in several languages: English counts, the others are catalogues
+# 0091. The documentation in several languages: English counts, the others are catalogues
 
 **Status:** Accepted · 2026-12-27, for KMIPKit 1.6.0. It adds to
 [0030](0030-the-documentation-website.md) the languages of the website.

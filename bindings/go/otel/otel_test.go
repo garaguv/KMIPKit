@@ -3,6 +3,7 @@ package otel_test
 import (
 	"context"
 	"errors"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -98,6 +99,38 @@ func TestEventsBecomeMetricsAndSpans(t *testing.T) {
 			if sum, ok := m.Data.(metricdata.Sum[int64]); ok && len(sum.DataPoints) > 0 {
 				t.Fatalf("%s is still reported after stop", m.Name)
 			}
+		}
+	}
+}
+
+// A reason that KMIP does not name is a number the server chooses: the span
+// says it, and the measure, whose attributes a backend keeps, does not.
+func TestAReasonKMIPDoesNotNameIsOneValueOfTheMeasure(t *testing.T) {
+	reader := sdkmetric.NewManualReader()
+	spans := tracetest.NewInMemoryExporter()
+	telemetry := kmipotel.New(sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader)),
+		sdktrace.NewTracerProvider(sdktrace.WithSyncer(spans)))
+	reasons := []string{"0x80000001", "0x80000002", "Item Not Found"}
+	for _, reason := range reasons {
+		telemetry.Record(kmipkit.Event{Kind: kmipkit.EventCall, Operation: "Get", ErrorKind: kmipkit.StatusServer, ResultReason: reason})
+	}
+	var data metricdata.ResourceMetrics
+	if err := reader.Collect(context.Background(), &data); err != nil {
+		t.Fatal(err)
+	}
+	const key = attribute.Key("kmip.result_reason")
+	var measured []string
+	for _, p := range data.ScopeMetrics[0].Metrics[0].Data.(metricdata.Histogram[float64]).DataPoints {
+		reason, _ := p.Attributes.Value(key)
+		measured = append(measured, reason.AsString()+" "+itoa(p.Count))
+	}
+	sort.Strings(measured)
+	if got := strings.Join(measured, ", "); got != "Item Not Found 1, _OTHER 2" {
+		t.Errorf("the measures: %s", got)
+	}
+	for n, span := range spans.GetSpans() {
+		if !slices.Contains(span.Attributes, key.String(reasons[n])) {
+			t.Errorf("the span of %s has %v", reasons[n], span.Attributes)
 		}
 	}
 }

@@ -84,6 +84,11 @@ It is looked for in this order:
    to `node.exe` or in `System32`. Neither the working folder nor, on
    Windows, `PATH` is searched.
 
+A program with more rights than who started it (setuid, setgid, or a Node.js
+with capabilities) does not read `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY`
+nor `KMIPKIT_OPENSSL`: who started it wrote its environment. It gives the path
+to `loadLibrary`.
+
 The first two name one file, and only that file is tried. When none loads,
 the `LibraryError` says each file that was tried and why it failed
 ([troubleshooting](troubleshooting.md#the-library-is-not-found)).

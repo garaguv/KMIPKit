@@ -198,12 +198,14 @@ kmip_options Arena::build_options(
     c.pkcs12_password = optional_secret_text(opts.pkcs12_password);
     c.server_name = optional_text(opts.server_name);
     c.insecure_skip_verification = opts.insecure_skip_verification;
+    c.require_subject_alt_name = opts.require_subject_alt_name;
     c.cipher_list = optional_text(opts.cipher_list);
     c.cipher_suites = optional_text(opts.cipher_suites);
     c.groups = optional_text(opts.groups);
     c.signature_algorithms = optional_text(opts.signature_algorithms);
     c.crl_file = optional_text(opts.crl_file);
     c.crl_pem = optional_bytes(opts.crl_pem);
+    c.disable_tls_session_reuse = opts.disable_tls_session_reuse;
     if (opts.minimum_tls_version) {
         c.minimum_tls_version = static_cast<std::uint32_t>(*opts.minimum_tls_version);
     }
@@ -225,6 +227,7 @@ kmip_options Arena::build_options(
     }
     c.max_message_size = opts.max_message_size;
     c.max_depth = opts.max_depth;
+    c.max_message_items = opts.max_message_items;
     c.username = optional_text(opts.username);
     c.password = optional_secret_text(opts.password);
 
@@ -333,6 +336,12 @@ kmip_listener_options Arena::build_listener_options(const ListenerOptions& opts)
         c.naming = naming(*opts.naming);
     }
     c.hand_over_unreadable = opts.hand_over_unreadable;
+    c.server_names = texts(opts.server_names);
+    c.crl_file = optional_text(opts.crl_file);
+    c.crl_pem = optional_bytes(opts.crl_pem);
+    c.max_handshakes = opts.max_handshakes;
+    c.max_handshakes_per_address = opts.max_handshakes_per_address;
+    c.max_message_items = opts.max_message_items;
     return c;
 }
 

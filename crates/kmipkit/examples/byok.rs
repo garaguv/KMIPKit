@@ -13,6 +13,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use kmipkit::byok::{self, Cloud};
+use kmipkit::protocol::Identifier;
 use kmipkit::spec::CryptographicUsageMask;
 use kmipkit::{Client, Error};
 
@@ -30,13 +31,13 @@ fn main() -> ExitCode {
             .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
             .send()?
             .unique_identifier;
-        let result = example(client, &key.to_string(), &wrapping_key);
+        let result = example(client, &key, &wrapping_key);
         common::retire(client, &key);
         result
     })
 }
 
-fn example(client: &mut Client, key: &str, wrapping_key: &PathBuf) -> Result<(), Error> {
+fn example(client: &mut Client, key: &Identifier, wrapping_key: &PathBuf) -> Result<(), Error> {
     let public = std::fs::read(wrapping_key).expect("the file of WRAPPING_KEY can be read");
 
     let wrapped = byok::wrap(client, key, Cloud::Aws, &public)?;

@@ -48,6 +48,11 @@ public:
     /// The deepest nesting of such a message, in levels. 0, the default: 64; more than 128 is 128.
     /// Asked once, by `Client::over`. From 1.5.0 on.
     [[nodiscard]] virtual std::size_t max_depth() const { return 0; }
+
+    /// The most items of such a message, counting each structure and each field. 0, the default:
+    /// 262,144, or one for each 64 bytes of `max_message_size` if that is more. Asked once, by
+    /// `Client::over`. From 1.6.0 on.
+    [[nodiscard]] virtual std::size_t max_message_items() const { return 0; }
 };
 
 /// Custom transport for `Client::over`, replacing KMIPKit's built-in TLS/HTTPS transport.

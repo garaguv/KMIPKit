@@ -60,6 +60,22 @@ class SameEverywhereTest {
         }
     }
 
+    /** The links of a server of KMIP 3.0 may say the name of the object they lead to. */
+    @Test
+    void commonAgilityLinkByName() throws Exception {
+        int port = TestServer.get().another("links-by-name");
+        try (Client client = Client.connect(TestServer.get().options().port(port).version(KmipVersion.V3_0))) {
+            Id web = Certificates.list(client, Duration.ZERO).certificates().stream()
+                .filter(one -> one.names().contains("web")).findFirst().orElseThrow().uniqueIdentifier();
+            Id made = Certificates.renew(client, web, new RenewOptions()).created().uniqueIdentifier();
+            Renewed again = Certificates.renew(client, web, new RenewOptions());
+            assertEquals(List.of(), again.problems());
+            assertEquals(made, again.created().uniqueIdentifier());
+            assertEquals(made, again.replaced().replacedBy());
+            assertEquals(again.replaced().publicKey(), again.created().publicKey());
+        }
+    }
+
     /** A server of KMIP 3.0 that names what it finds by reference wants it back so. */
     @Test
     void commonAgilityReferenceStaysOne() throws Exception {
@@ -114,8 +130,10 @@ class SameEverywhereTest {
             };
             assertTrue(refused.apply(Id::of).contains("given as a reference"));
             assertTrue(refused.apply(Id::reference).contains("of one kind"));
-            assertThrows(IllegalArgumentException.class, 
-                () -> new KeySignature(Id.name("orders"), new byte[] {1}, null));
+            // The text may be of a server: the message says only its kind.
+            assertEquals("publicKey is an identifier or a reference, not a NAME",
+                assertThrows(IllegalArgumentException.class,
+                    () -> new KeySignature(Id.name("orders"), new byte[] {1}, null)).getMessage());
         }
     }
 
@@ -190,7 +208,18 @@ class SameEverywhereTest {
             Function<AsyncPool, CompletableFuture<T>> start) throws Exception {
         CountDownLatch reached = new CountDownLatch(1);
         CountDownLatch go = new CountDownLatch(1);
-        AsyncPool pool = AsyncPool.open(TestServer.get().options().port(port).requestHook(message -> {
+        CountDownLatch started = new CountDownLatch(1);
+        // An answer that has already come when the task goes on to its next request would have the hook
+        // of that one run, and wait, in the thread that has to cancel: none is given until it is free.
+        AsyncPool pool = AsyncPool.open(TestServer.get().options().port(port).trace(event -> {
+            if (event.kind() == EventKind.CALL) {
+                try {
+                    started.await(20, TimeUnit.SECONDS);
+                } catch (InterruptedException why) {
+                    throw new IllegalStateException(why);
+                }
+            }
+        }).requestHook(message -> {
             if (at.test(message.find(Tag.OPERATION).enumerationValue())) {
                 reached.countDown();
                 try {
@@ -203,6 +232,7 @@ class SameEverywhereTest {
         }), 1);
         try (pool) {
             CompletableFuture<T> task = start.apply(pool);
+            started.countDown();
             assertTrue(reached.await(20, TimeUnit.SECONDS));
             assertEquals(!makes, task.cancel(true));
             assertEquals(!makes, task.isDone());

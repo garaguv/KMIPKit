@@ -28,9 +28,9 @@ import * as ffi from './ffi.ts';
 import { Guard, Listening, Mode, OfStore, storedPolicies } from './guard.ts';
 import { expect, made, madeOff, optional, several } from './held.ts';
 import { lib, off } from './library.ts';
-import { lendBytes } from './migration.ts';
+import { lendItem } from './migration.ts';
 import type { TrustedKey } from './policy.ts';
-import { lend, Policy } from './policy.ts';
+import { lendSigners, Policy } from './policy.ts';
 
 /** `value`, in milliseconds, for the library; none is 0, its default. */
 export function duration(value: number | null | undefined, what: string): bigint {
@@ -148,11 +148,11 @@ function connectionToC(connection: Connection | OptionsConnection, arena: Arena)
     // The credentials are items of the other library: this one takes them in TTLV.
     const { credentials, ...rest } = options ?? {};
     if (present(credentials) && credentials.length > 0) {
-      const encoded = Item.structure(Tag.AUTHENTICATION, ...credentials).encode();
+      const all = Item.structure(Tag.AUTHENTICATION, ...credentials);
       try {
-        lendBytes(encoded, struct.get('credentials'), arena, 'credentials');
+        lendItem(all, struct.get('credentials'), arena, 'credentials');
       } finally {
-        encoded.fill(0);
+        all.dispose();
       }
     }
     return struct.set('options', optionsToC(rest, arena).address).address;
@@ -287,7 +287,7 @@ export const ChangeKind = {
   APPLIED: 1,
   /** A new version is invalid, or below the floor: the previous one stays. */
   INVALID: 2,
-  /** The policy cannot be had. */
+  /** The policy cannot be had, or the serial of its new version cannot be written. */
   UNAVAILABLE: 3,
   /** It can be had again, unchanged. */
   AVAILABLE: 4,
@@ -322,13 +322,15 @@ export interface StoreOptions {
   everyMs?: number | null | undefined;
   /** What no version may be weaker than. */
   floor?: Policy | null | undefined;
-  /** The keys every policy must be signed by. */
+  /** The keys every policy must be signed by; no signature is asked for if it is not given. An empty
+   * array is a `RangeError`. */
   signedBy?: readonly TrustedKey[] | null | undefined;
   /** The shortest and longest wait before connecting again to a central server, in milliseconds (1
    * second and 5 minutes). */
   reconnectMs?: readonly [shortest: number, longest: number] | null | undefined;
   /** With `signedBy`, a file (JSON) where the highest serial of each policy is kept, so that none
-   * goes down across restarts. */
+   * goes down across restarts. From 1.6.0 on the processes of one program may give the same file; two
+   * programs, two files. */
   rememberSerials?: string | null | undefined;
   /** What it does while a policy cannot be had. */
   whenUnavailable?: Unavailable | undefined;
@@ -390,7 +392,7 @@ export class Store {
             'when_unavailable',
             number(given.whenUnavailable ?? 0, 'uint32_t', 'whenUnavailable'),
           );
-        const keys = lend(given.signedBy, arena);
+        const keys = lendSigners(given.signedBy, 'signedBy', arena);
         try {
           c.set('signed_by', keys.array).set('signed_by_count', keys.count);
           // The last one read: the getters of the options may dispose of it.

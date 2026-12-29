@@ -152,7 +152,8 @@ answer was read past what KMIP defines.
 - **A text is one line, and the server cannot write the library's.** Every
   message, hint, detail, reason of a `transport::Error` and line of the logs
   (but a message at `trace`) has the control characters of whatever it
-  quotes escaped. In the line of a failure the first `; hint: ` is the
+  quotes escaped. The error of a vendor's file has a line for each problem, and each is
+  one line in the same way (from 1.6.0 on). In the line of a failure the first `; hint: ` is the
   library's: a binding translates what follows it, and only that.
 - **The reasons of `transport::Error` keep their shape**: one line with
   everything, OpenSSL's errors included, as before. The client's error is

@@ -18,8 +18,8 @@
 
 /* [publish] */
 /* Keeps `text` on the server as an Opaque Object named `name`; `id`
- * receives its identifier, for the caller to free with free(). */
-static kmip_status publish(kmip_client *admin, const char *name, const char *text, char **id,
+ * receives its identifier, for the caller to free with common_free_id(). */
+static kmip_status publish(kmip_client *admin, const char *name, const char *text, kmip_id *id,
                            kmip_error **error)
 {
     kmip_item *object = kmip_item_structure(KMIP_TAG_OPAQUE_OBJECT);
@@ -38,7 +38,7 @@ static kmip_status publish(kmip_client *admin, const char *name, const char *tex
         status = kmip_register(admin, &request, &registered, error);
     }
     if (status == KMIP_STATUS_OK) {
-        *id = common_copy(registered.unique_identifier.text);
+        *id = common_copy_id(registered.unique_identifier);
     }
     kmip_response_free(&registered);
     kmip_attributes_free(attributes);
@@ -47,37 +47,37 @@ static kmip_status publish(kmip_client *admin, const char *name, const char *tex
 }
 
 /* Removes the object `*id`, once its Get Attributes says it is named
- * `name`: never an object of someone else's. Null for `*id` is accepted,
+ * `name`: never an object of someone else's. One without text is accepted,
  * and left there. */
-static void retire_policy(kmip_client *admin, char **id, const char *name)
+static void retire_policy(kmip_client *admin, kmip_id *id, const char *name)
 {
-    if (*id == NULL) {
+    if (id->text == NULL) {
         return;
     }
     kmip_item *wanted = kmip_item_attribute_reference(KMIP_TAG_NAME);
     const kmip_item *const references[] = {wanted};
     kmip_get_attributes_request request = KMIP_GET_ATTRIBUTES_REQUEST_INIT;
-    request.unique_identifier.text = *id;
+    request.unique_identifier = *id;
     request.attribute_references.items = references;
     request.attribute_references.count = 1;
     kmip_get_attributes_response read = KMIP_GET_ATTRIBUTES_RESPONSE_INIT;
     kmip_error *error = NULL;
     if (kmip_get_attributes(admin, &request, &read, &error) != KMIP_STATUS_OK) {
-        fprintf(stderr, "could not read the name of %s: %s\n", *id, kmip_error_message(error));
+        fprintf(stderr, "could not read the name of %s: %s\n", id->text, kmip_error_message(error));
     } else {
         char *named = kmip_attributes_copy_name(read.attributes);
         if (named != NULL && strcmp(named, name) == 0) {
             common_retire(admin, *id);
         } else {
-            fprintf(stderr, "%s is not named \"%s\": left as it is\n", *id, name);
+            fprintf(stderr, "%s is not named \"%s\": left as it is\n", id->text, name);
         }
         kmip_string_free(named);
     }
     kmip_error_free(error);
     kmip_response_free(&read);
     kmip_item_free(wanted);
-    free(*id);
-    *id = NULL;
+    common_free_id(*id);
+    *id = (kmip_id){0};
 }
 /* [/publish] */
 
@@ -123,7 +123,7 @@ static int make(kmip_client *client, const kmip_agility_guard *guard)
         return problem != NULL ? agility_failed(problem) : common_report(status, error);
     }
     printf("made %s as the recipe payments-dek says\n", key.unique_identifier.text);
-    common_retire(client, key.unique_identifier.text);
+    common_retire(client, key.unique_identifier);
     kmip_agility_created_free(&key);
     return EXIT_SUCCESS;
 }
@@ -146,7 +146,7 @@ static int refused(kmip_client *client)
         kmip_error_free(error);
     } else if (status == KMIP_STATUS_OK) {
         fprintf(stderr, "error: the new version did not refuse ChaCha20\n");
-        common_retire(client, created.unique_identifier.text);
+        common_retire(client, created.unique_identifier);
         outcome = EXIT_FAILURE;
     } else {
         outcome = common_report(status, error);
@@ -158,7 +158,7 @@ static int refused(kmip_client *client)
 
 /* `id` is the object of the policy on the server, which the caller removes. */
 static int example(kmip_client *admin, const char *name, const char *first, const char *second,
-                   char **id)
+                   kmip_id *id)
 {
     kmip_error *error = NULL;
     kmip_status status = publish(admin, name, first, id, &error);
@@ -174,7 +174,7 @@ static int example(kmip_client *admin, const char *name, const char *first, cons
         agility_failed(problem);
         goto done;
     }
-    printf("the store read the policy from the object %s\n", *id);
+    printf("the store read the policy from the object %s\n", id->text);
     status = agility_connect(guard, &client, &error);
     if (status != KMIP_STATUS_OK) {
         common_report(status, error);
@@ -243,7 +243,7 @@ int main(void)
     kmip_status status = kmip_connect(&options, &admin, &error);
     int outcome = EXIT_FAILURE;
     if (status == KMIP_STATUS_OK) {
-        char *id = NULL;
+        kmip_id id = {0};
         outcome = example(admin, name, first, second, &id);
         retire_policy(admin, &id, name);
     } else {

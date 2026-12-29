@@ -493,11 +493,15 @@ public sealed class AgilityTest
                 AcceptTimeout = TimeSpan.FromSeconds(-1),
                 MaxMessageSize = 1 << 20,
                 MaxDepth = 32,
+                MaxConnectionsPerClient = 1,
             }))
         {
             using Client client = Client.Connect(server.Options().WithPort(central.Port));
             CentralStatus status = CentralStatus.Of(central.Status());
             Assert.False(status.HasTrouble);
+            Assert.True(DateTimeOffset.UtcNow - status.Written < TimeSpan.FromMinutes(1));
+            // The same certificate: one is its limit.
+            Assert.ThrowsAny<KmipException>(() => Client.Connect(server.Options().WithPort(central.Port)));
             Assert.Empty(status.Problems);
             PolicyStatus policy = Assert.Single(status.Policies);
             Assert.Equal(("payments", 1ul, false), (policy.Name, policy.Serial, policy.Deprecated));
@@ -511,6 +515,7 @@ public sealed class AgilityTest
              "connected": true, "since": 10, "policies": [{"policy": "p", "state": "refused", "why": "old"}]}]}
             """);
         Assert.True(refused.HasTrouble);
+        Assert.Null(refused.Written);
         ClientStatus program = Assert.Single(refused.Clients);
         Assert.Equal(
             (1ul, "CN=a", "a", 3, true, DateTimeOffset.FromUnixTimeSeconds(10)),
@@ -842,9 +847,9 @@ public sealed class AgilityTest
                 said.Enqueue(guard.Policies().Count);
                 said.Enqueue(Assert.Throws<AgilityException>(() => guard.OnFinding(null)).Status);
                 said.Enqueue(Assert.Throws<InvalidOperationException>(guard.Dispose).Message);
-                throw new InvalidOperationException("of the listener");
+                throw new InvalidOperationException("of the listener\u001b[2J\n[Error] another");
             });
-            // What it throws is traced, and the request goes on.
+            // What it throws is traced, on one line, and the request goes on.
             using var traced = new StringWriter();
             using var listener = new System.Diagnostics.TextWriterTraceListener(TextWriter.Synchronized(traced));
             System.Diagnostics.Trace.Listeners.Add(listener);
@@ -858,7 +863,7 @@ public sealed class AgilityTest
                 System.Diagnostics.Trace.Listeners.Remove(listener);
             }
             Assert.Contains("a listener of findings failed; the request goes on: "
-                + "System.InvalidOperationException: of the listener", traced.ToString());
+                + "System.InvalidOperationException: of the listener\\u{1b}[2J\\n[Error] another", traced.ToString());
         }
         object[] once = [1, AgilityStatus.InvalidArgument, "the guard cannot be closed by its own listener"];
         Assert.Equal([.. once, .. once], said);
@@ -1030,7 +1035,8 @@ public sealed class AgilityTest
         using Client client = Client.Connect(TestServer.Get().Options().WithRequestHook(message =>
         {
             Verdict verdict = guard.Decide(message);
-            written = verdict.Message?.ToString() ?? "";
+            // Its ToString() hides the value of a vendor's attribute.
+            written = System.Text.Encoding.UTF8.GetString(verdict.Message?.Encode(Encoding.Json) ?? []);
             return verdict;
         }));
         guard.OnFinding(findings.Enqueue);
@@ -1350,7 +1356,7 @@ public sealed class AgilityTest
                 central.Refresh();
                 var told = new ConcurrentQueue<Change>();
                 using var store = new Store(
-                    Source.Central(server.Connection(central.Port)), new StoreOptions { SignedBy = signed ? [trusted] : [] });
+                    Source.Central(server.Connection(central.Port)), new StoreOptions { SignedBy = signed ? [trusted] : null });
                 using Guard guard = store.Guard(Mode.Enforce);
                 store.OnChange(told.Enqueue);
                 Give("payments");

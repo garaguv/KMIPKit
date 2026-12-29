@@ -23,9 +23,10 @@ Rebuilds an AES key from its parts. `parts` are the identifiers that
 *Create Split Key* returned.
 
 ```ts
+import type { Identifier } from 'kmipkit';
 import { Attributes, CryptographicAlgorithm, ObjectType, Tag } from 'kmipkit';
 
-async function joinAesKey(parts: string[]): Promise<string> {
+async function joinAesKey(parts: Identifier[]): Promise<Identifier> {
   const joined = await client.joinSplitKey({
     objectType: ObjectType.SYMMETRIC_KEY,
     uniqueIdentifiers: parts,
@@ -33,7 +34,7 @@ async function joinAesKey(parts: string[]): Promise<string> {
       .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
       .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256),
   });
-  return String(joined.uniqueIdentifier);
+  return joined.uniqueIdentifier;
 }
 ```
 
@@ -47,6 +48,7 @@ and then destroys the parts. The order matters: the parts are destroyed only
 when the new object is on the server and can be found.
 
 ```ts
+import type { Identifier } from 'kmipkit';
 import {
   Attributes,
   CryptographicUsageMask,
@@ -57,10 +59,10 @@ import {
 } from 'kmipkit';
 
 async function recoverSeed(
-  allParts: string[],
+  allParts: Identifier[],
   threshold: number,
   name: string,
-): Promise<string> {
+): Promise<Identifier> {
   const joined = await client.joinSplitKey({
     objectType: ObjectType.SECRET_DATA,
     uniqueIdentifiers: allParts.slice(0, threshold), // any of them, as many as the threshold
@@ -69,12 +71,13 @@ async function recoverSeed(
       .addName(name)
       .addUsage(CryptographicUsageMask.DERIVE_KEY),
   });
-  const seed = String(joined.uniqueIdentifier);
+  const seed = joined.uniqueIdentifier;
 
-  if (!((await client.locate({ name })).uniqueIdentifiers ?? []).includes(seed)) {
-    throw new Error(`${seed} was not found: the parts are kept`);
+  const found = (await client.locate({ name })).uniqueIdentifiers ?? [];
+  if (!found.map(String).includes(String(seed))) {
+    throw new Error(`${String(seed)} was not found: the parts are kept`);
   }
-  const reason = revocationReason(RevocationReasonCode.SUPERSEDED, `joined in ${seed}`);
+  const reason = revocationReason(RevocationReasonCode.SUPERSEDED, `joined in ${String(seed)}`);
   for (const part of allParts) {
     await client.retire(part, reason); // revokes it if it is Active, then destroys it
   }

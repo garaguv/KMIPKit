@@ -35,9 +35,9 @@ struct TransferOptions {
 
 /// What became of an object of the source. A text that there is not is empty.
 struct TransferredObject {
-    /// Its *Unique Identifier* in the source.
+    /// Its *Unique Identifier* in the source; empty if it has a zero byte, and `reason` says so.
     std::string source_id{};
-    /// That in the target; empty if it is not there.
+    /// That in the target; empty if it is not there, or if it has a zero byte, and `reason` says so.
     std::string target_id{};
     /// Its *Object Type*, by its name in KMIP; empty if the source did not say.
     std::string object_type{};
@@ -82,7 +82,8 @@ struct TransferReport {
     /// The report as one JSON document.
     std::string json{};
     /// The table of identifiers, `source_id,target_id,object_type,name,outcome`, with a line for each
-    /// object that is in the target. A cell that a spreadsheet would run as a formula begins with `'`.
+    /// object that is in the target, but for one with a zero byte in an identifier. What a spreadsheet
+    /// would run as a formula has a `'` before it.
     std::string csv{};
 };
 

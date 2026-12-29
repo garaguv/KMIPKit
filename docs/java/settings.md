@@ -39,7 +39,7 @@ is the library's default. The options are read when a `Client`, `Pool` or
 |---|---|---|
 | `host(String)` | none: it is required | The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (kind `CONFIGURATION`). |
 | `port(int)` | 5696 | The server's port. |
-| `caFile(Path)` | the authorities OpenSSL finds on the system | A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another. |
+| `caFile(Path)` | the authorities OpenSSL finds on the system | A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another. A revocation list in it is refused: that goes in `crlFile` ([how](../tls-recipes.md#revoked-certificates); from 1.6.0 on). |
 | `caFiles(Path...)` | none | More such files: the authorities of all of them are trusted. From 1.5.0 on. |
 | `caPem(byte[])` | | The same, in memory. |
 | `certificateFile(Path)`, `keyFile(Path)` | none | The certificate the client presents (with its chain) and its private key, PEM files. |
@@ -48,6 +48,7 @@ is the library's default. The options are read when a `Client`, `Pool` or
 | `keyPassphrase(String)` | none: an encrypted key is `CONFIGURATION` when connecting | The passphrase of the PEM private key, if it is encrypted. Nothing asks for it on the terminal. |
 | `serverName(String)` | the host, an IPv6 address without its zone | The name the server's certificate must have. |
 | `insecureSkipVerification(boolean)` | false: verify | Whether the server's certificate is checked at all. Only for tests. |
+| `requireSubjectAltName(boolean)` | false | Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](../decisions/0090-the-name-of-the-server.md)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
 | `credential(String, String)` | none | A *Username and Password* credential sent with every request; the password may be null. |
 | `credential(Item)` | none | One more credential of any type, a *Credential* structure, sent with every request ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
 
@@ -144,6 +145,7 @@ executor)` (`ForkJoinPool.commonPool()` if not given).
 | `version(KmipVersion)` | one of `versions` is agreed on | The KMIP version to speak, without asking the server; `versions` does nothing then. From 1.5.0 on. |
 | `maxMessageSize(long)` | 16 MiB | The largest response read, in bytes. 0 is the default. |
 | `maxDepth(long)` | 64 levels | The most deeply nested response read. 0 is the default. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it. |
+| `maxMessageItems(long)` | 262,144, or one for each 64 bytes of `maxMessageSize` if that is more | The most items a response may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. 0 is the default. |
 | `minimumTlsVersion(TlsVersion)` | `TLS_1_2` | The oldest TLS accepted: `TLS_1_2` or `TLS_1_3`. |
 | `maximumTlsVersion(TlsVersion)` | the newest | The newest TLS offered: `TLS_1_2` to see whether a server accepts TLS 1.2. |
 | `cipherList(String)` | OpenSSL's | The TLS 1.2 cipher suites, in OpenSSL's format. |
@@ -152,6 +154,7 @@ executor)` (`ForkJoinPool.commonPool()` if not given).
 | `signatureAlgorithms(String)` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
 | `crlFile(Path)` | nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
 | `crlPem(byte[])` | nothing is checked | The same lists, in memory. With `crlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. |
+| `disableTlsSessionReuse(boolean)` | `false` | Make a whole TLS handshake for every connection, instead of offering the server the TLS session of an earlier one ([what is kept](connecting.md#reusing-tls-sessions)). From 1.6.0 on. |
 
 ## Server compatibility
 
@@ -439,20 +442,24 @@ the system choose one, which `listener.port()` then says.
 | `certificatePem(byte[])`, `keyPem(byte[])` | | The same, in memory. |
 | `pkcs12(byte[], String)` | | The same as a PKCS#12 archive and its password. |
 | `keyPassphrase(String)` | none: an encrypted key is `CONFIGURATION` from `bind` | The passphrase of the PEM private key, if it is encrypted. |
-| `caFile(Path)` | none: required, in one of the two forms | The authorities whose servers are accepted, a PEM file. |
+| `caFile(Path)` | none: required, in one of the two forms | The authorities whose servers are accepted, a PEM file. A revocation list in it is refused: that goes in `crlFile` ([how](../tls-recipes.md#revoked-certificates); from 1.6.0 on). |
 | `caFiles(Path...)` | none | More such files. From 1.5.0 on. |
 | `caPem(byte[])` | | The same, in memory. |
 | `encoding(Encoding)` | `TTLV` | The encoding of the messages, straight over TLS. |
 | `https(String)` | straight over TLS | Messages arrive as HTTPS `POST` requests to this path (null: `/kmip`), each in the encoding its `Content-Type` says. |
 | `timeout(Duration)` | 30 seconds | How long to wait for each read and write, and so for a server's next request. Negative waits forever; zero is refused. |
 | `acceptTimeout(Duration)` | 5 minutes | How long `listener.accept()` waits for a server to connect before it throws `TIMEOUT` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. Zero does not wait: it takes a server that has already connected. Negative waits forever. `listener.close()` interrupts the wait either way. |
-| `handshakeTimeout(Duration)` | the `timeout` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `timeout` of each read and write; zero is refused. |
+| `handshakeTimeout(Duration)` | the `timeout`, and 30 seconds at most | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `timeout` of each read and write; zero is refused. |
 | `messageTimeout(Duration)` | 120 seconds, or `timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` throws a `KmipException` of the kind `TIMEOUT` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is the `timeout`. Negative: no bound beyond the `timeout` of each read and write; zero is refused. From 1.2.0 on. |
 | `minimumTlsVersion(TlsVersion)` | null: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TLS` from `accept`). From 1.2.0 on. |
 | `cipherList(String)`, `cipherSuites(String)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `handOverUnreadable(boolean)` | false | Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([one message at a time](server-requests.md#carrying-the-messages-yourself)). From 1.5.0 on. |
+| `serverNames(String...)` | none: every certificate of the authorities | The names of the servers accepted: host names or IP addresses ([who gets in](server-requests.md#what-the-listener-accepts)). From 1.6.0 on. |
+| `crlFile(Path)`, `crlPem(byte[])` | null: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file, read again for each connection, and the same in memory. From 1.6.0 on. |
+| `maxHandshakes(long)`, `maxHandshakesPerAddress(long)` | 64, 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on. |
 | `maxMessageSize(long)` | 16 MiB | The largest request read. |
 | `maxDepth(long)` | 64 levels | The most deeply nested request read. At most 128. |
+| `maxMessageItems(long)` | 262,144, or one for each 64 bytes of `maxMessageSize` if that is more | The most items a request may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. 0 is the default. |
 | `insecureAcceptAnyone(boolean)` | false | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `options.verifiesClients()` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `naming(Naming)` | null: the forms of the standard, KMIP's names only | How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: for a server that reads only some forms, as for a client. |
 

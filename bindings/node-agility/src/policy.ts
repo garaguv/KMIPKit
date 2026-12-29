@@ -15,6 +15,7 @@ import {
   checkSignal,
   list,
   number,
+  present,
   readText,
   text,
   throwIfCancelled,
@@ -118,6 +119,20 @@ export function lend(keys: readonly TrustedKey[] | null | undefined, arena: Aren
       for (const release of holds) release();
     },
   };
+}
+
+/** The same of the keys of an option: none if they are not given, and a `RangeError` if they are an
+ * empty array, which would ask for no signature. */
+export function lendSigners(
+  keys: readonly TrustedKey[] | null | undefined,
+  what: string,
+  arena: Arena,
+): Lent {
+  const given = present(keys) ? (list(keys, what) as readonly TrustedKey[]) : null;
+  if (given?.length === 0) {
+    throw new RangeError(`${what} is empty: to ask for no signature, leave it out`);
+  }
+  return lend(given, arena);
 }
 
 /** The request of a kind of key; any that is neither a key nor a pair is an error. */

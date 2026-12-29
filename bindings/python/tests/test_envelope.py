@@ -5,10 +5,11 @@ KMS)."""
 from __future__ import annotations
 
 import io
+import signal
 import sys
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,7 @@ from kmipkit import (
     ServerError,
 )
 from kmipkit.constants import CryptographicUsageMask, RevocationReasonCode
+from kmipkit.envelope import SealedInfo
 
 from .conftest import Servers
 from .test_docs import environment, run
@@ -248,6 +250,12 @@ def test_a_time_under_a_millisecond_is_not_zero(servers: Servers) -> None:
             envelope.reuse_data_key(1, -0.0001)
 
 
+def test_the_info_of_sealed_data_is_one_line() -> None:
+    # Whoever wrote the data chose the key it names.
+    info = SealedInfo("k\nkey: \u2028x", 1, 2, 3, 4)
+    assert str(info).startswith("SealedInfo(key='k\\nkey: \\u2028x', segment_size=1, ")
+
+
 def test_the_limits_and_the_key_are_public() -> None:
     with Envelope("a key") as envelope:
         assert envelope.key == "a key"
@@ -427,7 +435,46 @@ def test_data_keys_are_kept_up_to_their_bytes_and_until_cleared(servers: Servers
                 envelope.open(client, second, CONTEXT)
 
 
-def test_the_data_keys_are_cleared_while_other_threads_seal(servers: Servers) -> None:
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows has no timer that sends a signal")
+def test_a_time_limit_of_the_program_ends_a_stream(servers: Servers) -> None:
+    class Limit(Exception):
+        pass
+
+    ends: list[float] = []
+
+    def over(signum: int, frame: object) -> None:
+        # Once in each turn: what is raised after it is of the test.
+        if not ends:
+            ends.append(time.monotonic())
+            raise Limit
+
+    before, hook = signal.signal(signal.SIGALRM, over), sys.unraisablehook
+    try:
+        with Client(options(servers)) as client, Envelope(kms_key(client)) as envelope:
+            sealed = io.BytesIO()
+            envelope.seal_stream(client, io.BytesIO(bytes(4 << 20)), sealed, CONTEXT)
+            for turn in range(40):
+                ends.clear()
+                reader = io.BytesIO(sealed.getvalue())
+                writer = io.BytesIO()
+                # It comes while C runs, as a stream begins or in it.
+                try:
+                    signal.setitimer(signal.ITIMER_REAL, 0.002 + turn * 0.0002)
+                    envelope.open_stream(client, reader, writer, CONTEXT)
+                    signal.setitimer(signal.ITIMER_REAL, 0)
+                except Limit:
+                    assert ends
+                else:
+                    assert not ends, "the time limit was lost"
+                    assert writer.getvalue() == bytes(4 << 20)
+                finally:
+                    signal.setitimer(signal.ITIMER_REAL, 0)
+                assert sys.unraisablehook is hook
+    finally:
+        signal.signal(signal.SIGALRM, before)
+
+
+def test_common_envelope_cleared_while_calls_run(servers: Servers) -> None:
     with Client(options(servers)) as client:
         key = kms_key(client)
     reading, cleared, done = threading.Event(), threading.Event(), threading.Event()
@@ -457,14 +504,18 @@ def test_the_data_keys_are_cleared_while_other_threads_seal(servers: Servers) ->
             finally:
                 done.set()
 
-        with ThreadPoolExecutor(5) as threads:
-            calls = [threads.submit(seal_on) for _ in range(4)] + [threads.submit(seal_late)]
+        with ThreadPoolExecutor(6) as threads:
+            calls: list[Future[Any]] = [threads.submit(seal_on) for _ in range(4)]
+            calls.append(threads.submit(seal_late))
             assert reading.wait(30)
+            # It waits for the calls running.
+            calls.append(threads.submit(envelope.segment_size, 1024))
+            time.sleep(0.2)
             envelope.clear_data_keys()
             cleared.set()
             for call in calls:
                 call.result()
-    assert in_time[0], "clear_data_keys waited for the calls running"
+    assert in_time[0], "clear_data_keys waited for the calls running or for the setting"
 
 
 FORK = """

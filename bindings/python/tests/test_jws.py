@@ -13,20 +13,35 @@ from kmipkit import (
     Attributes,
     Client,
     ConfigurationError,
+    Envelope,
     InvalidResponse,
     Item,
     JwsKey,
     KeyBlock,
     PrivateKey,
     PublicKey,
+    Refuse,
+    Refused,
+    RevocationReason,
+    Send,
+    Verdict,
+    byok,
     jwk_set,
 )
-from kmipkit.constants import CryptographicAlgorithm, CryptographicUsageMask, KeyFormatType, Tag
+from kmipkit.constants import (
+    Cloud,
+    CryptographicAlgorithm,
+    CryptographicUsageMask,
+    KeyFormatType,
+    Operation,
+    RevocationReasonCode,
+    Tag,
+)
 from kmipkit.operations import CreateKeyPairRequest
 
 from .conftest import ROOT, Servers
 from .test_docs import environment, run
-from .test_envelope import options
+from .test_envelope import kms_key, options
 
 
 def connected(servers: Servers) -> Client:
@@ -95,6 +110,52 @@ def test_another_library_verifies(
             assert verified(jwks, (signed + b"." + signature).decode())
             forged = header + b"." + base64url_encode(b'{"sub":"eva"}')
             assert not verified(jwks, (forged + b"." + signature).decode())
+
+
+def test_common_key_error_after_the_server_was_asked(servers: Servers) -> None:
+    too_long = "a" * 1025
+    with (
+        connected(servers) as client,
+        Envelope(kms_key(client)) as envelope,
+        Envelope(too_long) as other,
+    ):
+        key = envelope.key
+        sealed = envelope.seal(client, b"data", b"")
+        with pytest.raises(ConfigurationError) as read:
+            JwsKey(client, key)
+        with pytest.raises(ConfigurationError) as rewrapped:
+            envelope.rewrap(client, sealed, too_long)
+        with pytest.raises(ConfigurationError) as unsealed:
+            other.seal(client, b"data", b"")
+        with pytest.raises(ConfigurationError) as wrapped:
+            byok.wrap(client, key, Cloud.AWS, b"none")
+    assert not read.value.nothing_was_sent
+    assert not rewrapped.value.nothing_was_sent
+    assert wrapped.value.nothing_was_sent
+    assert unsealed.value.nothing_was_sent
+
+
+def test_common_later_request_refused(servers: Servers) -> None:
+    def hook(message: Item) -> Verdict:
+        operation = message.find(Tag.OPERATION)
+        assert operation is not None
+        refused = operation.get_enumeration() in (Operation.DESTROY, Operation.ENCRYPT)
+        return Refuse("not now") if refused else Send()
+
+    reason = RevocationReason(RevocationReasonCode.SUPERSEDED).to_item()
+    with connected(servers) as client, Envelope(kms_key(client)) as envelope:
+        key = envelope.key
+        sealed = envelope.seal(client, b"data", b"")
+        client.set_request_hook(hook)
+        with pytest.raises(Refused, match="not now") as rewrapped:
+            envelope.rewrap(client, sealed, key)
+        with pytest.raises(Refused, match="not now") as retired:
+            client.retire(key, reason)
+        with pytest.raises(Refused, match="not now") as destroyed:
+            client.destroy(key)
+    assert not rewrapped.value.nothing_was_sent
+    assert not retired.value.nothing_was_sent
+    assert destroyed.value.nothing_was_sent
 
 
 def test_common_jwt_vectors(servers: Servers) -> None:

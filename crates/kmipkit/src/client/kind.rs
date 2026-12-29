@@ -180,7 +180,10 @@ impl ErrorKind {
 
     /// Whether an error of this kind means that the request never left:
     /// the server cannot have done anything, and asking again is safe
-    /// whatever the operation.
+    /// whatever the operation. An error may know better than its kind:
+    /// [`Error::nothing_was_sent`] tells it of an [`Error::Key`], an
+    /// [`Error::Envelope`] and an [`Error::Transfer`], which come before the
+    /// KMS was asked or after, and of an [`Error::LaterRequest`].
     pub const fn nothing_was_sent(self) -> bool {
         matches!(
             self,
@@ -311,7 +314,7 @@ impl Error {
             Error::PoolClosed | Error::Envelope(_) | Error::Key(_) | Error::Transfer(_) => {
                 ErrorKind::Configuration
             }
-            Error::Byok { error, .. } => error.kind(),
+            Error::Byok { error, .. } | Error::LaterRequest(error) => error.kind(),
         }
     }
 

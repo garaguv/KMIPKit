@@ -1017,6 +1017,30 @@ typedef struct kmip_agility_signature {
     kmip_bytes cryptographic_parameters;
 } kmip_agility_signature;
 
+/**
+ * An old key, and how the data under it was encrypted: what the program knows
+ * of it, and not what the data says (kmip_agility_task.old_keys). From 1.6.0 on.
+ */
+typedef struct kmip_agility_old_key {
+    /** sizeof(kmip_agility_old_key): set by its _INIT macro. */
+    size_t size;
+    /** The key, of the kinds of kmip_agility_encrypted. Required. */
+    kmip_id unique_identifier;
+    /**
+     * The Cryptographic Parameters the data under it has to say, all of them, in
+     * TTLV; null: it has to say none, and they are the key's own.
+     */
+    kmip_bytes cryptographic_parameters;
+} kmip_agility_old_key;
+
+/** A kmip_agility_old_key ready to be filled. */
+#ifdef __cplusplus
+#define KMIP_AGILITY_OLD_KEY_INIT \
+    ([] { kmip_agility_old_key value = kmip_agility_old_key(); value.size = sizeof(kmip_agility_old_key); return value; }())
+#else
+#define KMIP_AGILITY_OLD_KEY_INIT { .size = sizeof(kmip_agility_old_key) }
+#endif
+
 /** The three ready to be filled. */
 #ifdef __cplusplus
 #define KMIP_AGILITY_ENCRYPTED_INIT \
@@ -1060,6 +1084,17 @@ typedef struct kmip_agility_task {
     const kmip_agility_sign_with *keys[2];
     /** The two signatures to verify. */
     const kmip_agility_signature *signatures[2];
+    /**
+     * The old keys whose data is encrypted again, old_keys_count pointers, each
+     * with the parameters of its data: the key and the parameters that
+     * `encrypted` says have to be those of one of them. A key whose data has
+     * several is there once for each. Null, or none: the key has to be the one
+     * in use, or one it replaced, as the server's links say, and the data has to
+     * have a tag that the server checks; other data is KMIP_STATUS_REFUSED. From
+     * 1.6.0 on: a library before it refuses the field if it is not null.
+     */
+    const kmip_agility_old_key *const *old_keys;
+    size_t old_keys_count;
 } kmip_agility_task;
 
 /** A kmip_agility_task ready to be filled. */
@@ -1068,6 +1103,31 @@ typedef struct kmip_agility_task {
     ([] { kmip_agility_task value = kmip_agility_task(); value.size = sizeof(kmip_agility_task); return value; }())
 #else
 #define KMIP_AGILITY_TASK_INIT { .size = sizeof(kmip_agility_task) }
+#endif
+
+/** How an inventory, or the certificates of a server, are read. From 1.6.0 on. */
+typedef struct kmip_agility_inventory_options {
+    /** sizeof(kmip_agility_inventory_options): set by its _INIT macro. */
+    size_t size;
+    /** Objects asked for in each Locate; 0: 500. */
+    uint32_t page_size;
+    /**
+     * How long it may take in all, in milliseconds, from its first request. 0:
+     * an hour; negative: for as long as it takes. It is looked at before each
+     * request, and the one under way has the time limits of the client. If the
+     * server has not ended its list by then, it is KMIP_STATUS_INVALID_RESPONSE;
+     * if it has, the objects that were not read yet are given with their
+     * "error", and are not asked for.
+     */
+    int64_t time_limit_ms;
+} kmip_agility_inventory_options;
+
+/** A kmip_agility_inventory_options ready to be filled. */
+#ifdef __cplusplus
+#define KMIP_AGILITY_INVENTORY_OPTIONS_INIT \
+    ([] { kmip_agility_inventory_options value = kmip_agility_inventory_options(); value.size = sizeof(kmip_agility_inventory_options); return value; }())
+#else
+#define KMIP_AGILITY_INVENTORY_OPTIONS_INIT { .size = sizeof(kmip_agility_inventory_options) }
 #endif
 
 /** How kmip_agility_renew_certificate renews one. From 1.2.0 on. */
@@ -1236,6 +1296,27 @@ kmip_status kmip_agility_inventory_start(
 kmip_status kmip_agility_certificates_start(
     uint64_t within_seconds,
     uint32_t page_size,
+    uint32_t version,
+    kmip_agility_steps **out,
+    kmip_agility_error **error);
+
+/**
+ * An inventory with its `options` (null: the defaults), as
+ * kmip_agility_inventory_with. `guard`: the one whose policies the keys are
+ * compared with; null: without policies. It may be freed before `out`. From
+ * 1.6.0 on.
+ */
+kmip_status kmip_agility_inventory_start_with(
+    const kmip_agility_guard *guard,
+    const kmip_agility_inventory_options *options,
+    uint32_t version,
+    kmip_agility_steps **out,
+    kmip_agility_error **error);
+
+/** kmip_agility_certificates_start with its `options`, as above. From 1.6.0 on. */
+kmip_status kmip_agility_certificates_start_with(
+    uint64_t within_seconds,
+    const kmip_agility_inventory_options *options,
     uint32_t version,
     kmip_agility_steps **out,
     kmip_agility_error **error);
@@ -1890,7 +1971,8 @@ static inline kmip_status kmip_agility_rotate_if_due(
  * The keys of the server this client sees, compared with the policies in
  * force: `json` receives an inventory (above), to be freed with
  * kmip_agility_string_free. `page_size` is how many keys each Locate asks
- * for; 0: 500. Nothing is changed on the server. Fails as kmip_agility_run,
+ * for; 0: 500. It may take an hour; kmip_agility_inventory_with takes another
+ * limit. Nothing is changed on the server. Fails as kmip_agility_run,
  * and only if the keys cannot be listed: a key that cannot be read has its
  * "error". A null `json` is KMIP_STATUS_INVALID_ARGUMENT, with neither error
  * set.
@@ -1944,6 +2026,45 @@ static inline kmip_status kmip_agility_inventory_without_policies(
     return status;
 }
 
+/** What the inventories and the certificates have in common: their JSON. */
+static inline kmip_status kmip_agility_list_(
+    kmip_client *client,
+    kmip_status status,
+    kmip_agility_steps *steps,
+    char **json,
+    kmip_agility_error **agility_error,
+    kmip_error **error)
+{
+    kmip_agility_step done = KMIP_AGILITY_STEP_INIT;
+    status = kmip_agility_finish_(client, status, steps, &done, agility_error, error);
+    *json = done.json;
+    done.json = NULL;
+    kmip_agility_step_free(&done);
+    return status;
+}
+
+/**
+ * kmip_agility_inventory with its `options`, which have how long it may take;
+ * null: the defaults. With a null `guard` it is
+ * kmip_agility_inventory_without_policies. From 1.6.0 on.
+ */
+static inline kmip_status kmip_agility_inventory_with(
+    kmip_client *client,
+    const kmip_agility_guard *guard,
+    const kmip_agility_inventory_options *options,
+    char **json,
+    kmip_agility_error **agility_error,
+    kmip_error **error)
+{
+    if (json == NULL) {
+        return KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    kmip_agility_steps *steps = NULL;
+    const kmip_status status = kmip_agility_inventory_start_with(
+        guard, options, kmip_client_version(client), &steps, agility_error);
+    return kmip_agility_list_(client, status, steps, json, agility_error, error);
+}
+
 /**
  * The certificates of the server this client sees: `json` receives them
  * (above), to be freed with kmip_agility_string_free. "expiring" is true for
@@ -1973,6 +2094,27 @@ static inline kmip_status kmip_agility_certificates(
     done.json = NULL;
     kmip_agility_step_free(&done);
     return status;
+}
+
+/**
+ * kmip_agility_certificates with its `options`, which have how long it may
+ * take; null: the defaults. From 1.6.0 on.
+ */
+static inline kmip_status kmip_agility_certificates_with(
+    kmip_client *client,
+    uint64_t within_seconds,
+    const kmip_agility_inventory_options *options,
+    char **json,
+    kmip_agility_error **agility_error,
+    kmip_error **error)
+{
+    if (json == NULL) {
+        return KMIP_STATUS_INVALID_ARGUMENT;
+    }
+    kmip_agility_steps *steps = NULL;
+    const kmip_status status = kmip_agility_certificates_start_with(
+        within_seconds, options, kmip_client_version(client), &steps, agility_error);
+    return kmip_agility_list_(client, status, steps, json, agility_error, error);
 }
 
 /**
@@ -2081,8 +2223,12 @@ static inline kmip_status kmip_agility_migrate(
  * had encrypted it already. Store it whole before letting go of the old.
  * Nothing is given that was not checked: if it fails (as kmip_agility_run,
  * and KMIP_AGILITY_STATUS_WRONG_DATA), keep the old data.
+ *
+ * `old_keys` are the keys whose data is encrypted again, `old_keys_count`
+ * pointers, each with the parameters of its data, as in kmip_agility_task; with
+ * null and 0, those that the key in use replaced. From 1.6.0 on.
  */
-static inline kmip_status kmip_agility_reencrypt(
+static inline kmip_status kmip_agility_reencrypt_with_old_keys(
     kmip_client *client,
     const kmip_agility_guard *guard,
     const char *recipe,
@@ -2090,6 +2236,8 @@ static inline kmip_status kmip_agility_reencrypt(
     const kmip_agility_encrypted *encrypted,
     const kmip_item *parameters,
     uint32_t options,
+    const kmip_agility_old_key *const *old_keys,
+    size_t old_keys_count,
     kmip_agility_step *reencrypted,
     kmip_agility_error **agility_error,
     kmip_error **error)
@@ -2110,9 +2258,34 @@ static inline kmip_status kmip_agility_reencrypt(
     task.cryptographic_parameters.data = encoded.data;
     task.cryptographic_parameters.len = encoded.len;
     task.options = options;
+    task.old_keys = old_keys;
+    task.old_keys_count = old_keys_count;
     kmip_status status = kmip_agility_run(client, guard, &task, reencrypted, agility_error, error);
     kmip_buffer_free(&encoded);
     return status;
+}
+
+/**
+ * kmip_agility_reencrypt_with_old_keys without any: the key of `encrypted` has
+ * to be the one in use, or one it replaced, as the server's links say, and the
+ * data has to have a tag that the server checks; other data is
+ * KMIP_STATUS_REFUSED (from 1.6.0 on), and is not decrypted.
+ */
+static inline kmip_status kmip_agility_reencrypt(
+    kmip_client *client,
+    const kmip_agility_guard *guard,
+    const char *recipe,
+    const char *name,
+    const kmip_agility_encrypted *encrypted,
+    const kmip_item *parameters,
+    uint32_t options,
+    kmip_agility_step *reencrypted,
+    kmip_agility_error **agility_error,
+    kmip_error **error)
+{
+    return kmip_agility_reencrypt_with_old_keys(client, guard, recipe, name, encrypted, parameters,
+                                                options, NULL, 0, reencrypted, agility_error,
+                                                error);
 }
 
 /**
@@ -2364,14 +2537,24 @@ typedef struct kmip_agility_store_options {
     uint64_t every_ms;
     /** A local policy every policy of the store is put under; null for none. */
     const kmip_agility_policy *floor;
-    /** Accept only policies signed by one of these keys; none: no signature asked for. */
+    /**
+     * Accept only policies signed by one of these signed_by_count keys. Null:
+     * no signature is asked for. Not null and a count of 0 is
+     * KMIP_STATUS_INVALID_ARGUMENT, from 1.6.0 on.
+     */
     const kmip_agility_trusted_key *const *signed_by;
     size_t signed_by_count;
     /** For a central server: the first wait before connecting again; 0: 1 second. */
     uint64_t reconnect_shortest_ms;
     /** The longest wait; 0: 5 minutes. */
     uint64_t reconnect_longest_ms;
-    /** With signatures: the file that keeps the highest serial taken; null: none. */
+    /**
+     * With signatures: the file that keeps the highest serial taken; null:
+     * none. The processes of one program may give the same one, and take turns
+     * with the file beside it that ends in .lock; two programs, two files.
+     * From 1.6.0 on it has the highest serial of each key, and only those of
+     * the keys of signed_by count.
+     */
     const char *remember_serials;
     /** KMIP_AGILITY_UNAVAILABLE_*. */
     uint32_t when_unavailable;
@@ -2655,8 +2838,9 @@ void kmip_agility_strings_free(kmip_agility_strings *strings);
 /**
  * Checks a folder of policies as a central server would publish it,
  * without starting anything or using the network: each file (its format,
- * its name, its signature if `count` keys are given), that no two say the
- * same name, the assignments (`clients_file`, or `clients.yaml` in the
+ * its name, its signature if `count` keys are given; null and 0 are none, and
+ * from 1.6.0 on `keys` with a count of 0 is KMIP_STATUS_INVALID_ARGUMENT), that
+ * no two say the same name, the assignments (`clients_file`, or `clients.yaml` in the
  * folder if null), and, with the server's `state_folder` (null: none),
  * that no serial goes down. `mistakes` receives one line per mistake, as a
  * compiler writes them; none if the folder can be published.
@@ -2675,7 +2859,9 @@ kmip_status kmip_agility_validate(
  * with `deprecated: true` and its serial raised by one; its rules and
  * recipes stay. A signed file is signed again with `signing`, then
  * required (null otherwise), and the key that signed it: with `signing`, a
- * file not signed by it, or changed since, is refused. `written`, if not
+ * file not signed by it, or changed since, is refused; and, from 1.6.0 on, so is
+ * a file older than the version published last, as the journal of the server
+ * says, if it is in .state, in `folder`. `written`, if not
  * null, receives the path of the file, for the caller to free with
  * kmip_agility_string_free.
  */
@@ -2719,7 +2905,11 @@ typedef struct kmip_agility_central_options {
     uint64_t every_ms;
     /** How often it asks each client something; 0: every 10 seconds. */
     uint64_t ping_ms;
-    /** Publish only policies signed by one of these keys; none: no signature asked for. */
+    /**
+     * Publish only policies signed by one of these signed_by_count keys. Null:
+     * no signature is asked for. Not null and a count of 0 is
+     * KMIP_STATUS_INVALID_ARGUMENT, from 1.6.0 on.
+     */
     const kmip_agility_trusted_key *const *signed_by;
     size_t signed_by_count;
     /** The assignments; null: clients.yaml in the folder. */
@@ -2791,10 +2981,19 @@ typedef struct kmip_agility_central_options {
      * negative: for as long as it takes.
      */
     int64_t accept_timeout_ms;
-    /** The largest message accepted, in bytes. 0: 16 MiB. */
+    /**
+     * The largest answer of a client to a check that is read, in bytes. 0: 2 MiB,
+     * from 1.6.0 on. Anything else that a client sends has 64 KiB at most.
+     */
     size_t max_message_size;
     /** The deepest nesting accepted. 0: 64 levels. At most 128: more is taken as 128. */
     size_t max_depth;
+    /**
+     * How many connections may be open at once with one Common Name: past it, a
+     * new one is closed. The copies of a program that share a certificate are one
+     * client. 0: 256. From 1.6.0 on; an older library refuses it.
+     */
+    size_t max_connections_per_client;
 } kmip_agility_central_options;
 
 /** A kmip_agility_central_options ready to be filled. */
@@ -2854,8 +3053,11 @@ kmip_status kmip_agility_central_policies(
  * "number", its "identity", its "cn", the "line" of clients.yaml that decides
  * for it (null: none, and it is refused), "connected", "since" and "policies":
  * for each, "policy", "state" ("applied", "deprecated", "refused", "kept" or
- * "pending") and, if "refused" or "kept", "why". Another key, or another
- * state, may be added.
+ * "pending") and, if "refused" or "kept", "why". "written", from 1.6.0 on, is
+ * when it was written, in seconds since 1970: the server writes its file every
+ * 10 seconds. Another key, or another state, may be added. "identity", "cn" and "why" are texts of the clients: do
+ * not trust them, and escape their control characters before a terminal or a
+ * log sees them.
  */
 kmip_status kmip_agility_central_status(
     const kmip_agility_central *central,
@@ -2865,8 +3067,9 @@ kmip_status kmip_agility_central_status(
 /**
  * Whether something in `json`, what kmip_agility_central_status gave or the
  * text of a status.json, needs a person: `trouble` receives true if there is
- * a problem, a program that no line of clients.yaml names, or a policy that a
- * program refused. KMIP_STATUS_INVALID_ARGUMENT if `json` is not a status.
+ * a problem, a program that no line of clients.yaml names, a policy that a
+ * program refused or, from 1.6.0 on, a "written" of over 60 seconds ago: the
+ * server does not run, or cannot write. KMIP_STATUS_INVALID_ARGUMENT if `json` is not a status.
  * From 1.3.0 on.
  */
 kmip_status kmip_agility_status_has_trouble(
@@ -2888,7 +3091,9 @@ kmip_status kmip_agility_status_has_trouble(
  * "answer" ("applied", "refused", "failed": it could not be sent, or the
  * answer read; or "kept": the policy is no longer given, and the program
  * keeps it) and "why", null if "applied". Another key, or another answer, may
- * be added. From 1.3.0 on.
+ * be added. "identity" and "why" are texts of the client: do not trust them, and
+ * escape their control characters before a terminal or a log sees them. From
+ * 1.3.0 on.
  */
 kmip_status kmip_agility_central_clients(
     const kmip_agility_central *central,

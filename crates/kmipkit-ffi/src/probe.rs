@@ -107,7 +107,8 @@ pub struct kmip_probe_options {
     /// `insecure_skip_verification`, `cipher_*`, `groups`,
     /// `signature_algorithms`, `crl_*`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
     /// `connect_timeout_ms`, `exchange_timeout_ms`), `username`,
-    /// `password` and `credentials`, `https_path`, `max_message_size`, `max_depth`, and in
+    /// `password` and `credentials`, `https_path`, `max_message_size`, `max_depth`,
+    /// `max_message_items`, and in
     /// `versions` the versions of KMIP to measure (none: every one the server answers in), or
     /// in `version` the only one, whatever `versions` says. The probe opens
     /// every connection and tries every setting itself, so any other field
@@ -542,8 +543,10 @@ fn bounded(mut tls: TlsConfig, options: &kmip_options) -> TlsConfig {
     if let Some(timeout) = wait(options.exchange_timeout_ms) {
         tls = tls.exchange_timeout(timeout);
     }
-    if options.max_message_size != 0 || options.max_depth != 0 {
-        tls = tls.limits(limits(options.max_message_size, options.max_depth));
+    if options.max_message_size != 0 || options.max_depth != 0 || options.max_message_items != 0 {
+        let mut limits = limits(options.max_message_size, options.max_depth);
+        limits.max_message_items = options.max_message_items;
+        tls = tls.limits(limits);
     }
     tls
 }

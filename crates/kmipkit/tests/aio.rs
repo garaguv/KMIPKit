@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 
 use certificates::Certificates;
 use kmipkit::aio::{AsyncHttpsTransport, AsyncTlsTransport, Client};
-use kmipkit::client::{ClientBuilder, Connection, Event, Retry};
+use kmipkit::client::{ClientBuilder, Connection, Event, Retry, Verdict};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::RevocationReason;
 use kmipkit::protocol::credential::Credential;
@@ -79,6 +79,27 @@ async fn the_calls_are_those_of_the_synchronous_client() {
     assert!(preview.contains("Operation: Create"), "{preview}");
     assert!(preview.contains("backups"), "{preview}");
     assert_eq!(server.state.lock().unwrap().stored(), 0);
+}
+
+/// As its equal in `connection.rs`.
+#[tokio::test]
+async fn a_request_sent_once_and_not_again_says_that_it_was_sent() {
+    let certificates = Certificates::new();
+    let port = servers::serve_once(&certificates);
+    let retry = Retry::times(2).delay(Duration::ZERO);
+    let mut client = Client::builder("localhost")
+        .port(port)
+        .tls(certificates.config())
+        .version(Version::V2_1)
+        .retry(retry.also([kmipkit::spec::Operation::Create]))
+        .connect_async()
+        .await
+        .unwrap();
+    let lost = client.create_aes_key(256).send().await.unwrap_err();
+    assert_eq!(lost.kind(), ErrorKind::Connection, "{lost:?}");
+    assert!(!lost.nothing_was_sent(), "{lost:?}");
+    let refused = client.create_aes_key(256).send().await.unwrap_err();
+    assert!(refused.nothing_was_sent(), "{refused:?}");
 }
 
 #[tokio::test]
@@ -933,12 +954,10 @@ fn serve_slow(certificates: &Certificates, slow: Arc<std::sync::atomic::AtomicBo
     let acceptor = certificates
         .acceptor(openssl::ssl::SslVersion::TLS1_3)
         .build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    let (port, connections) = servers::listen();
     let state = Arc::new(Mutex::new(fake::FakeServer::new(&[Version::V2_1])));
     std::thread::spawn(move || {
-        for connection in listener.incoming() {
-            let Ok(connection) = connection else { continue };
+        for connection in connections {
             let Ok(mut stream) = acceptor.accept(connection) else {
                 continue;
             };
@@ -1223,4 +1242,36 @@ async fn detect_profile_is_that_of_the_synchronous_client() {
         detected.nearest,
         Some(kmipkit::profiles::cosmian_kms("5.30.0").unwrap())
     );
+}
+
+/// As the blocking one: `common_later_request_refused` of tests/jws.rs.
+#[tokio::test]
+async fn a_later_request_refused_does_not_say_that_nothing_was_sent() {
+    let certificates = Certificates::new();
+    let server = serve(&certificates, 0);
+    let mut client = builder(&certificates, &server)
+        .connect_async()
+        .await
+        .unwrap();
+    let key = client.create_aes_key(256).send().await.unwrap();
+    let key = key.unique_identifier;
+    client.activate(&key).send().await.unwrap();
+    let sent = Arc::new(Mutex::new(0));
+    // The Revoke, the second of three, and then the first.
+    for (spare, nothing_was_sent) in [(1, false), (0, true)] {
+        *sent.lock().unwrap() = 0;
+        let sent = Arc::clone(&sent);
+        client.set_request_hook(move |_| {
+            let mut sent = sent.lock().unwrap();
+            *sent += 1;
+            match *sent > spare {
+                true => Verdict::Refuse("not now".into()),
+                false => Verdict::Send,
+            }
+        });
+        let reason = RevocationReason::new(RevocationReasonCode::Superseded);
+        let error = client.retire(&key, reason).send().await.unwrap_err();
+        assert_eq!(error.kind(), ErrorKind::Refused);
+        assert_eq!(error.nothing_was_sent(), nothing_was_sent, "{error}");
+    }
 }

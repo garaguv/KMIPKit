@@ -26,6 +26,21 @@ internal static class ChildProgram
             case "fips-state":
                 Console.WriteLine(Kmip.FipsState());
                 return 0;
+            case "library-path":
+                if (arguments.Length > 1)
+                {
+                    // A folder where the build of a program puts the libraries of its packages.
+                    AppContext.SetData("NATIVE_DLL_SEARCH_DIRECTORIES", arguments[1]);
+                }
+                try
+                {
+                    Console.WriteLine(Kmip.LibraryPath);
+                }
+                catch (DllNotFoundException)
+                {
+                    Console.WriteLine("none");
+                }
+                return 0;
             case "other-library":
                 try
                 {
@@ -51,14 +66,19 @@ internal static class ChildProgram
     }
 
     /// <summary>Starts this assembly as a program.</summary>
-    internal static Process Start(IReadOnlyDictionary<string, string?> environment, params string[] arguments)
+    internal static Process Start(IReadOnlyDictionary<string, string?> environment, params string[] arguments) =>
+        StartIn(Path.GetTempPath(), environment, arguments);
+
+    /// <summary>The same, in <paramref name="folder"/>.</summary>
+    internal static Process StartIn(
+        string folder, IReadOnlyDictionary<string, string?> environment, params string[] arguments)
     {
         var info = new ProcessStartInfo(ExamplesTest.LocateDotnet())
         {
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
-            WorkingDirectory = Path.GetTempPath(),
+            WorkingDirectory = folder,
         };
         info.ArgumentList.Add(typeof(ChildProgram).Assembly.Location);
         foreach (string argument in arguments)

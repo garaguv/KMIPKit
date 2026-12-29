@@ -10,6 +10,26 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `KmipKit:RequireSubjectAltName`: the name of the server is looked for only in the *Subject
+  Alternative Name* of its certificate, as RFC 9525 asks ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
+- `IsFingerprintedWithKmip` with `bound: true` takes only a sealed key that is of that column
+  ([docs/csharp/field-encryption.md](../../docs/csharp/field-encryption.md#finding-a-row-by-its-value)).
+- The connections of the pool after the first offer the server the TLS session of an earlier one, and the
+  handshake is shorter. `KmipKit:DisableTlsSessionReuse` makes a whole handshake for
+  every connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
+
+### Changed
+
+- `AddKmipSecrets` goes through the objects that the KMS gives for the name of a secret for as long as
+  `KmipKit:ExchangeTimeout` at most (120 seconds unless it is set), and no further than the second that has the name. After that time it is
+  as if the KMS did not answer.
+
+### Fixed
+
+- An identifier that the KMS gave is on one line in the errors of a secret, and cut at 128 characters.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

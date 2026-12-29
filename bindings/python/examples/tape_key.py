@@ -39,7 +39,7 @@ def example(client: Client) -> None:
     try:
         find(client, kad)
     finally:
-        retire(client, str(key))
+        retire(client, key)
 
 
 if __name__ == "__main__":

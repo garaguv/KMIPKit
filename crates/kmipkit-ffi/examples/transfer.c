@@ -35,7 +35,7 @@ static kmip_status connect_target(kmip_client **target, kmip_error **error)
     return kmip_connect(&options, target, error);
 }
 
-static kmip_status move(kmip_client *source, kmip_client *target, const char *key,
+static kmip_status move(kmip_client *source, kmip_client *target, kmip_id key,
                         kmip_error **error)
 {
     char journal[128];
@@ -44,7 +44,7 @@ static kmip_status move(kmip_client *source, kmip_client *target, const char *ke
     options.wrapping_key_in_source = common_variable("KMIP_WRAPPING_KEY");
     options.wrapping_key_in_target = common_variable("KMIP_TARGET_WRAPPING_KEY");
     /* Without `only`, every object the client can see. */
-    options.only.items = &key;
+    options.only.items = &key.text;
     options.only.count = 1;
 
     options.dry_run = true;
@@ -66,7 +66,8 @@ static kmip_status move(kmip_client *source, kmip_client *target, const char *ke
     /* kmip_transfer_report_json has all of it, for a program. */
     printf("%s\n%s", kmip_transfer_report_text(report), kmip_transfer_report_csv(report));
     for (size_t index = 0; index < kmip_transfer_report_object_count(report); index++) {
-        common_retire(target, kmip_transfer_report_object(report, index)->target_id);
+        const char *moved = kmip_transfer_report_object(report, index)->target_id;
+        common_retire(target, (kmip_id){.text = moved});
     }
     kmip_transfer_report_free(report);
     remove(journal);
@@ -83,7 +84,7 @@ static kmip_status example(kmip_client *source, kmip_error **error)
     /* A key to move; yours are there already. */
     char name[128];
     common_unique_name(name, sizeof name, "transfer");
-    char *key = NULL;
+    kmip_id key = {0};
     status = common_create_aes_key(source, name,
                                    KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
                                        KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT,
@@ -92,7 +93,7 @@ static kmip_status example(kmip_client *source, kmip_error **error)
         status = move(source, target, key, error);
     }
     common_retire(source, key);
-    free(key);
+    common_free_id(key);
     kmip_client_free(target);
     return status;
 }

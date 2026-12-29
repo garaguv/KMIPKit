@@ -66,13 +66,14 @@ export {
   TAG_VENDOR,
 } from './guard.ts';
 export { loadLibrary } from './library.ts';
-export type { Encrypted, EncryptedFields, KeySignature, SignWith } from './migration.ts';
+export type { Encrypted, EncryptedFields, KeySignature, OldKey, SignWith } from './migration.ts';
 export { encryptedOf } from './migration.ts';
 export type { Recipe } from './policy.ts';
 export { Policy, SigningKey, TrustedKey } from './policy.ts';
 export type {
   Created,
   InventoryKey,
+  InventoryOptions,
   MadeUnder,
   MarkedPolicy,
   Rotated,

@@ -236,6 +236,22 @@ nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificate
 `crlPem` takes the same lists from memory, for a program that has no disk to keep them in. They do not
 change while the client or the pool lives; with both settings, the lists of both count.
 
+### Reusing TLS sessions
+
+The first connection to a server makes a whole TLS handshake. The ones after it, of the same client or pool, offer
+the server the TLS session of an earlier one, and the handshake is shorter: a connection opened again, those of a
+pool, one for each request. A server that does not take it makes a whole handshake, and nobody notices.
+
+The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at
+most, only with these same options, and never with `crlFile`: [what is kept, and for how
+long](../tls-recipes.md#reusing-sessions). `disableTlsSessionReuse` makes a whole handshake for every connection:
+
+```java
+options.disableTlsSessionReuse(true);
+```
+
+From 1.6.0 on.
+
 ### Check the settings before connecting
 
 `ClientOptions.checkTls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.
@@ -343,6 +359,7 @@ import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.Encoding;
 import io.github.kmipkit.GetResponse;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Profile;
 import io.github.kmipkit.UnreadableAttributes;
@@ -429,7 +446,7 @@ public final class Profiles {
     /** The same work, whatever the server: create a key, read it back, destroy it. */
     static void use(Client client) {
         int usage = CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT;
-        String key = Common.createAesKey(client, Common.uniqueName("profiles"), usage);
+        Id key = Common.createAesKey(client, Common.uniqueName("profiles"), usage);
         try {
             // One request may say more than its connection: this one keeps
             // apart the attributes of the answer it cannot read, instead of
@@ -774,6 +791,7 @@ The rest is optional: methods of `Transport` with a default. From 1.4.0 on.
 | `limitNextExchange(timeout)` | Called before `exchange` for a call with `Call.exchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true. | Such a call fails with `CONFIGURATION`, nothing sent |
 | `receive()` and `reply(response)`, of the interface `Responder` | The next request of the server (null: it closed the connection) and the response to it, for [`client.serve`](server-requests.md): the class implements `Transport` and `Responder`. | `serve` fails with `CONFIGURATION`, nothing sent |
 | `maxMessageSize()` and `maxDepth()`, of `Responder` | The largest request `receive` may give, and its deepest nesting. A larger one ends `serve`. Asked once, by `over`. From 1.5.0 on. | 16 MiB and 64 levels |
+| `maxMessageItems()`, of `Responder` | The most items of such a request, counting each structure and each field. Asked once, by `over`. From 1.6.0 on. | 262,144, or one for each 64 bytes of `maxMessageSize` if that is more |
 
 A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.messageLength(header)`
 how long the whole message is, and reads the rest. It fails if what arrived is

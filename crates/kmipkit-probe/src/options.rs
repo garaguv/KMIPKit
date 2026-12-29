@@ -119,6 +119,11 @@ pub const FLAGS: &[Flag] = &[
         "FILE",
         "The revocation lists (PEM) the server certificate and its chain are looked for in.",
     ),
+    flag(
+        "require-subject-alt-name",
+        "",
+        "Look for the name of the server only in the Subject Alternative Name of its certificate.",
+    ),
     flag("insecure", "", "Do not verify the server certificate."),
     flag(
         "timeout",
@@ -477,6 +482,9 @@ pub fn parse(
         }
     };
     tls = algorithms(tls, option, written)?;
+    if switch("require-subject-alt-name")? {
+        tls = tls.require_subject_alt_name();
+    }
     if switch("insecure")? {
         tls = tls.insecure_skip_verification();
     }

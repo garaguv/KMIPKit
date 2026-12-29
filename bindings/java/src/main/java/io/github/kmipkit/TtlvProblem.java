@@ -35,6 +35,9 @@ public enum TtlvProblem {
     /** The message does not start with a structure. */
     NOT_A_STRUCTURE(Abi.TTLV_PROBLEM_NOT_A_STRUCTURE),
 
+    /** The message has more items than {@link ClientOptions#maxMessageItems}. From 1.6.0 on. */
+    TOO_MANY_ITEMS(Abi.TTLV_PROBLEM_TOO_MANY_ITEMS),
+
     /** One this version has no name for: the kmipkit_c is a newer one. The message says which. From 1.5.0 on. */
     UNKNOWN(-1);
 

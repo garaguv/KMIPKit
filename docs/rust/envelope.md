@@ -22,7 +22,7 @@ yours, not stored, that must be the same to open.
 ```rust
 use kmipkit::envelope::Envelope;
 
-let envelope = Envelope::new(key.to_string());
+let envelope = Envelope::new(&key);
 let sealed: Vec<u8> = envelope.seal(&mut client, b"ES91 2100 0418 4502 0005 1332", b"users.iban.42")?;
 let opened = envelope.open(&mut client, &sealed, b"users.iban.42")?;
 assert_eq!(&opened[..], b"ES91 2100 0418 4502 0005 1332");
@@ -34,7 +34,7 @@ client. A `PooledClient` is a client (`&mut *pooled`):
 ```rust
 use kmipkit::envelope::Envelope;
 
-let envelope = Envelope::new(key.to_string());
+let envelope = Envelope::new(&key);
 let mut lent = pool.get()?;
 let sealed = envelope.seal(&mut lent, b"row 7", b"orders.note.7")?;
 ```
@@ -89,9 +89,9 @@ fn normalised(iban: &str) -> String {
     iban.replace(' ', "").to_uppercase()
 }
 
-let envelope = Envelope::new(key.to_string());
+let envelope = Envelope::new(&key);
 // Once, and kept with the settings of every program that uses the column.
-let sealed_key: Vec<u8> = BlindIndex::new_key(&envelope, &mut client)?;
+let sealed_key: Vec<u8> = BlindIndex::new_key_for(&envelope, &mut client, b"customers.iban")?;
 // When the program starts, for each column: one Decrypt.
 let ibans = BlindIndex::open(&envelope, &mut client, &sealed_key, b"customers.iban")?;
 
@@ -110,13 +110,19 @@ does not ask the KMS again. A missing value is `NULL` in both columns. To add it
 to a column with data, or to change its key:
 [the steps](../blind-index.md#adding-it-to-a-column-with-data-and-changing-its-key).
 
+From 1.6.0 on the sealed key opens for its column alone. `BlindIndex::new_key`, without
+a column, makes one that opens for any, as those of 1.5, which `open` still reads.
+`BlindIndex::bind_key(&envelope, &mut client, &sealed_key, b"customers.iban")` seals
+one of those again for its column, with the same fingerprints, and
+`BlindIndex::open_bound` takes no other: [of one column, or of any](../blind-index.md#of-one-column-or-of-any).
+
 ## Errors
 
 ```rust
 use kmipkit::envelope::Envelope;
 use kmipkit::ErrorKind;
 
-let envelope = Envelope::new(key.to_string());
+let envelope = Envelope::new(&key);
 let sealed = envelope.seal(&mut client, b"secret", b"here")?;
 match envelope.open(&mut client, &sealed, b"elsewhere") {
     Err(error) if error.kind() == ErrorKind::Integrity => println!("{error}"),
@@ -148,8 +154,8 @@ Each is a method that takes and returns the envelope:
 use std::time::Duration;
 use kmipkit::envelope::Envelope;
 
-let envelope = Envelope::new(new_key.to_string())
-    .accept(old_key.to_string())
+let envelope = Envelope::new(&new_key)
+    .accept(&old_key)
     .reuse_data_key(500, Duration::from_secs(300))
     .reuse_data_key_bytes(64 * 1024 * 1024)
     .cache_data_keys(100, Duration::from_secs(300));
@@ -172,7 +178,7 @@ time; `seal_file` and `open_file` take two paths.
 ```rust
 use kmipkit::envelope::Envelope;
 
-let envelope = Envelope::new(key.to_string());
+let envelope = Envelope::new(&key);
 envelope.seal_file(&mut client, "report.pdf", "report.pdf.sealed", b"report")?;
 envelope.open_file(&mut client, "report.pdf.sealed", "report-copy.pdf", b"report")?;
 ```
@@ -192,15 +198,17 @@ the end. When it fails, discard everything it wrote.
 `rewrap(client, sealed, new_key)` gives the same sealed data for another
 KMS key: only the key part changes, the data is copied, and the context is
 not needed. The old key must be one the envelope accepts. `rewrap_file`
-does it for a file; the target may be the source.
+does it for a file; the target may be the source. It takes no link
+to another file, and no function here a pipe or a device, from 1.6.0 on
+([files](../envelope.md#files)).
 
 ```rust
 use kmipkit::envelope::{self, Envelope};
 
-let envelope = Envelope::new(new_key.to_string()).accept(old_key.to_string());
+let envelope = Envelope::new(&new_key).accept(&old_key);
 let sealed: Vec<u8> = Vec::new(); // sealed with old_key, as stored
 if envelope::info(&sealed)?.key == old_key.to_string() {
-    let _rewrapped = envelope.rewrap(&mut client, &sealed, &new_key.to_string())?;
+    let _rewrapped = envelope.rewrap(&mut client, &sealed, &new_key)?;
 }
 ```
 
@@ -217,7 +225,7 @@ destroy the old key: [envelope.md](../envelope.md#rotating-the-kms-key).
 ```rust
 use kmipkit::envelope::{Envelope, RewrapReport};
 
-let envelope = Envelope::new(new_key.to_string()).accept(old_key.to_string());
+let envelope = Envelope::new(&new_key).accept(&old_key);
 let files = ["invoices/march.sealed", "invoices/april.sealed"];
 let report: RewrapReport = envelope.rewrap_files(&mut client, files);
 println!("{} rewrapped, {} already done", report.rewrapped, report.already);

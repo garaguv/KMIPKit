@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import contextlib
+import dataclasses
 import time
 import traceback
 from collections.abc import Callable
@@ -20,6 +21,7 @@ import kmipkit
 from kmipkit import (
     AsyncPool,
     Attributes,
+    Batch,
     Call,
     Client,
     ConnectionFailure,
@@ -37,20 +39,24 @@ from kmipkit import (
     Name,
     Options,
     Pool,
+    Refuse,
     Refused,
     Retry,
     SecretData,
+    TlsDetails,
     byok,
     tape,
 )
 from kmipkit.constants import (
     AlternativeNameType,
+    BatchErrorContinuationOption,
     CertificateType,
     Cloud,
     CryptographicAlgorithm,
     Encoding,
     EventKind,
     KeyFormatType,
+    LinkType,
     ObjectType,
     Operation,
     QueryFunction,
@@ -68,6 +74,7 @@ from kmipkit.operations import (
 )
 from kmipkit.structures import (
     Certificate,
+    CredentialDevice,
     CredentialUsernameAndPassword,
     MessageExtension,
     RevocationReason,
@@ -106,24 +113,26 @@ def identifiers(message: Item) -> list[object]:
 # Items, structures and requests.
 
 
+MAKE: dict[str, Callable[[str], Item]] = {
+    "integer": lambda value: Item.integer(Tag.COMMENT, int(value)),
+    "long": lambda value: Item.long_integer(Tag.COMMENT, int(value)),
+    "big": lambda value: Item.big_integer(Tag.COMMENT, unhex(value)),
+    "enumeration": lambda value: Item.enumeration(Tag.COMMENT, int(value)),
+    "boolean": lambda value: Item.boolean(Tag.COMMENT, value == "true"),
+    "text": lambda value: Item.text(Tag.COMMENT, unhex(value).decode()),
+    "bytes": lambda value: Item.bytes(Tag.COMMENT, unhex(value)),
+    "date": lambda value: Item.date_time(Tag.COMMENT, int(value)),
+    "interval": lambda value: Item.interval(Tag.COMMENT, int(value)),
+    "date-micros": lambda value: Item.date_time_extended(Tag.COMMENT, int(value)),
+    "identifier": lambda value: Item.identifier(Tag.COMMENT, unhex(value).decode()),
+    "reference": lambda value: Item.reference(Tag.COMMENT, unhex(value).decode()),
+    "name-reference": lambda value: Item.name_reference(Tag.COMMENT, unhex(value).decode()),
+}
+
+
 def test_common_item_written_and_read() -> None:
-    make: dict[str, Callable[[str], Item]] = {
-        "integer": lambda value: Item.integer(Tag.COMMENT, int(value)),
-        "long": lambda value: Item.long_integer(Tag.COMMENT, int(value)),
-        "big": lambda value: Item.big_integer(Tag.COMMENT, unhex(value)),
-        "enumeration": lambda value: Item.enumeration(Tag.COMMENT, int(value)),
-        "boolean": lambda value: Item.boolean(Tag.COMMENT, value == "true"),
-        "text": lambda value: Item.text(Tag.COMMENT, unhex(value).decode()),
-        "bytes": lambda value: Item.bytes(Tag.COMMENT, unhex(value)),
-        "date": lambda value: Item.date_time(Tag.COMMENT, int(value)),
-        "interval": lambda value: Item.interval(Tag.COMMENT, int(value)),
-        "date-micros": lambda value: Item.date_time_extended(Tag.COMMENT, int(value)),
-        "identifier": lambda value: Item.identifier(Tag.COMMENT, unhex(value).decode()),
-        "reference": lambda value: Item.reference(Tag.COMMENT, unhex(value).decode()),
-        "name-reference": lambda value: Item.name_reference(Tag.COMMENT, unhex(value).decode()),
-    }
     for kind, value, written in rows("item_written_and_read"):
-        assert make[kind](value).encode() == unhex(written), (kind, value)
+        assert MAKE[kind](value).encode() == unhex(written), (kind, value)
         read = Item.decode(unhex(written))
         said: Any = read.value
         if isinstance(said, str):
@@ -137,19 +146,42 @@ def test_common_item_written_and_read() -> None:
         assert read.encode() == unhex(written)
 
 
+def test_common_item_equal_to_another() -> None:
+    for kind, value, other_kind, other, said in rows("item_equal_to_another"):
+        one, two = MAKE[kind](value), MAKE[other_kind](other)
+        assert (one == two) == (said == "equal"), (kind, value, other_kind, other)
+        within = [Item.structure(Tag.ATTRIBUTES, each) for each in (one, two)]
+        assert (within[0] == within[1]) == (said == "equal"), (kind, value, other_kind, other)
+
+
 def test_common_item_read_within_limits() -> None:
-    for data, size, depth, said in rows("item_read_within_limits"):
+    def read(data: str, size: str, depth: str, items: str) -> Item:
+        return Item.decode(
+            unhex(data),
+            max_message_size=int(size),
+            max_depth=int(depth),
+            max_message_items=int(items),
+        )
 
-        def read(data: str = data, size: str = size, depth: str = depth) -> Item:
-            return Item.decode(
-                unhex(data), Encoding.TTLV, max_message_size=int(size), max_depth=int(depth)
-            )
-
+    for *given, said in rows("item_read_within_limits"):
         if said == "read":
-            read()
+            read(*given)
         else:
             with pytest.raises(KmipError, match=said.replace("_", " ")):
-                read()
+                read(*given)
+
+
+def test_common_item_shown_to_a_person() -> None:
+    lines = [unhex(data) for (data,) in rows("item_shown_to_a_person")]
+    # An Attributes with 50,000 Data and the item of the first line.
+    inside = bytes.fromhex("4200c20800000000") * 50_000 + lines[0]
+    many = Item.decode(bytes.fromhex("42012501") + len(inside).to_bytes(4, "big") + inside)
+    for item in [many, *map(Item.decode, lines)]:
+        assert "hidden" in item.describe()
+        for text in (item.describe(), repr(item), str(item)):
+            assert "s3cr3t" not in text
+    *before, last = many.describe().splitlines()
+    assert last == f"... (cut at 1 MiB, {50_002 - len(before)} items not shown whole)"
 
 
 def test_common_item_of_pkcs11_by_its_name() -> None:
@@ -296,6 +328,15 @@ def test_common_vendor_of_the_program() -> None:
     assert "420001" in str(refused.value) and "00000002" in str(refused.value)
 
 
+def test_common_profile_that_is_refused() -> None:
+    for text, shown in rows("profile_that_is_refused"):
+        with pytest.raises(InvalidArgument) as refused:
+            kmipkit.Profile.load_text(unhex(text).decode())
+        message = str(refused.value)
+        assert shown in message
+        assert not any(c in message for c in "\n\x1b\u2028")
+
+
 def test_common_request_with_an_empty_identifier() -> None:
     client, sent = in_memory()
     batch = client.batch()
@@ -371,8 +412,17 @@ def test_common_attribute_reference_of_a_tag() -> None:
 
 def test_common_request_with_a_zero_in_a_text() -> None:
     client, sent = in_memory()
-    with client, pytest.raises(ValueError):
-        client.destroy("a\0b")
+    text = "a\0b"
+    with client:
+        for send in (
+            lambda: client.destroy(text),
+            lambda: client.destroy("a-key", call=Call(client_correlation_value=text)),
+            lambda: client.add_attribute(
+                "a-key", Item.link(LinkType.REPLACEMENT_OBJECT_LINK, text, Version.V2_1)
+            ),
+        ):
+            with pytest.raises(ValueError):
+                send()
     assert not sent
 
 
@@ -473,7 +523,75 @@ def test_common_nobody_listens() -> None:
     assert failed.value.nothing_was_sent
 
 
+def test_common_unread_answer_says_its_encoding() -> None:
+    class NoKmip(Canned):
+        encoding = Encoding.JSON
+
+    with Client.over(NoKmip(b"{}"), Version.V2_1) as client:
+        for kept in (None, 1):
+            with pytest.raises(InvalidResponse) as unread:
+                client.discover_versions(call=Call(keep_unread_answer=kept))
+            assert unread.value.unread_encoding == Encoding.JSON
+            assert (unread.value.unread_answer is None) == (kept is None)
+    with pytest.raises(ConnectionFailure) as nobody_there:
+        Client(Options(host="127.0.0.1", port=1))
+    assert nobody_there.value.unread_encoding is None
+
+
+def test_common_tls_details_of_one_connection() -> None:
+    of = [TlsDetails("TLSv1.2", "one", "one"), TlsDetails("TLSv1.3", "two", "two")]
+
+    class Renewed(InMemory):
+        @property
+        def tls_details(self) -> TlsDetails:
+            return next(asked)
+
+    asked = iter(of)
+    with Client.over(Renewed(), Version.V2_1) as client:
+        assert [client.tls_details, client.tls_details] == of
+
+
+def test_common_error_with_a_long_identifier() -> None:
+    for length, answer in rows("error_with_a_long_identifier"):
+        with (
+            Client.over(Canned(unhex(answer)), Version.V2_1) as client,
+            pytest.raises(InvalidResponse) as failed,
+        ):
+            client.destroy("key")
+        values, said = failed.value.values, failed.value.message
+        assert values is not None and values.answered_identifier == "k" * int(length)
+        assert "k" * 128 in said and "k" * 129 not in said
+        assert ("of 300 characters" in said) == (int(length) > 128)
+
+
 # Batches.
+
+
+def test_common_batch_setting_taken_back() -> None:
+    client, sent = in_memory()
+    batch = Batch(
+        client,
+        error_continuation=BatchErrorContinuationOption.CONTINUE,
+        client_correlation_value="first",
+        any_order=True,
+    )
+    batch.destroy("a-key")
+    with client:
+        client.set_request_hook(lambda message: Refuse("not now"))
+        with pytest.raises(Refused) as refused:
+            client.send_batch(batch)
+        assert refused.value.nothing_was_sent and not sent
+        client.set_request_hook(None)
+        batch.error_continuation = 0
+        batch.client_correlation_value = None
+        batch.any_order = False
+        client.send_batch(batch)
+    for tag in (
+        Tag.CLIENT_CORRELATION_VALUE,
+        Tag.BATCH_ERROR_CONTINUATION_OPTION,
+        Tag.BATCH_ORDER_OPTION,
+    ):
+        assert sent[0].find(tag) is None
 
 
 def test_common_batch_answer_that_cannot_be_read() -> None:
@@ -555,6 +673,14 @@ def test_common_pool_of_size_zero() -> None:
             await AsyncPool.connect(nobody(), 0)
 
     asyncio.run(asynchronous())
+
+
+def test_common_credentials_in_their_order() -> None:
+    device = CredentialDevice(device_serial_number="serial-1").to_item()
+    options = dataclasses.replace(nobody(), username="ana", credentials=[device])
+    with Pool(options, 1) as pool:
+        shown = pool.preview_request(GetRequest(unique_identifier="a-key"))
+    assert 0 < shown.index("UsernameAndPassword") < shown.index("Device")
 
 
 def test_common_pool_checks_without_a_connection() -> None:

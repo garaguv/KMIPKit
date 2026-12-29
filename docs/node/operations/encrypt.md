@@ -37,6 +37,7 @@ const gcm = cryptographicParameters({
   blockCipherMode: BlockCipherMode.GCM,
   cryptographicAlgorithm: CryptographicAlgorithm.AES,
   randomIv: true, // the server makes a new IV for each call
+  ivLength: 96,
   tagLength: 16,
 });
 const encrypted = await client.encrypt(key, Buffer.from('order 1234'), {
@@ -72,6 +73,7 @@ async function encryptFile(source: string, target: string): Promise<[Buffer, Buf
     blockCipherMode: BlockCipherMode.GCM,
     cryptographicAlgorithm: CryptographicAlgorithm.AES,
     randomIv: true,
+    ivLength: 96,
     tagLength: 16,
   });
   const plain = await open(source);

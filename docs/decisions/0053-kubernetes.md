@@ -67,6 +67,13 @@ matters more than what they can do.
     digest, what was tried in the cluster is what is served, and a cluster without
     Internet has the same.
 
+14. **What a namespace may take of the program is said by whoever runs it**
+    (added 2026-12-28, 1.6.0). One operator, and one provider in each node, serve every
+    namespace, and each namespace names its own KMS. So a look at a KMS has a longest time and
+    a most bytes, and there are so many at once, fewer of them of one namespace. They are
+    variables of the environment of the program and not fields of a `KmipConnection`: who is
+    limited cannot be who sets the limit.
+
 Not in it, because nobody asked: what
 [the guide](../kubernetes.md#what-it-does-not-have) lists.
 

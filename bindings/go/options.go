@@ -8,6 +8,7 @@ import "C"
 
 import (
 	"context"
+	"fmt"
 	"math"
 	"runtime/cgo"
 	"strconv"
@@ -430,6 +431,12 @@ type Options struct {
 	// InsecureSkipVerification does not verify the server's certificate.
 	// For tests only.
 	InsecureSkipVerification bool
+	// RequireSubjectAltName looks for the name of the server only in the
+	// Subject Alternative Name of its certificate, as RFC 9525 asks. false: a
+	// certificate that has no host name there is taken by its Common Name.
+	// With it, such a certificate is an error of kind StatusTLS that says so.
+	// From 1.6.0 on.
+	RequireSubjectAltName bool
 	// CipherList are the TLS 1.2 ciphers, in OpenSSL's syntax.
 	CipherList string
 	// CipherSuites are the TLS 1.3 cipher suites, in OpenSSL's syntax.
@@ -464,6 +471,13 @@ type Options struct {
 	// refused. They are those of the client, or of the pool, for as long as it
 	// lives: with new ones the program makes another. From 1.5.0 on.
 	CRLPEM []byte
+	// DisableTLSSessionReuse makes a whole TLS handshake for every connection.
+	// false: the connections of a client, or of a pool, after the first offer
+	// the server a TLS session of the ones before, for five minutes at most,
+	// and the handshake is shorter. A session is only for the same server and
+	// these same options, and with CRLFile or CRLPEM none is offered. From
+	// 1.6.0 on.
+	DisableTLSSessionReuse bool
 	// MinimumTLSVersion is the oldest TLS accepted. 0: TLS 1.2.
 	MinimumTLSVersion TLSVersion
 	// MaximumTLSVersion is the newest TLS offered, to see whether a server
@@ -509,6 +523,11 @@ type Options struct {
 	// negative is refused. At most 128: more is taken as 128, so that no
 	// message can overflow the stack of the thread that reads it.
 	MaxDepth int
+	// MaxMessageItems is the most items a message may have, counting each
+	// structure and each field. 0: the default, 262,144, or one for each 64
+	// bytes of MaxMessageSize if that is more; negative is refused. From
+	// 1.6.0 on.
+	MaxMessageItems int
 	// PoolWait is how long a pool makes a caller wait for a connection. 0:
 	// for ever, as a negative one. NoWait: it does not wait.
 	PoolWait time.Duration
@@ -597,6 +616,16 @@ type Options struct {
 	// client of a pool made with these options asks it. Nil, the default:
 	// nothing is asked, and what the program wrote is sent.
 	RequestHook RequestHook
+}
+
+// Format writes the options without what may be secret, whatever the verb and
+// also inside another structure, as in ProbeOptions: the passwords and the
+// keys as <redacted>, and HTTPSPath without its query, which may hold a
+// credential.
+func (o Options) Format(f fmt.State, verb rune) {
+	type options Options // which does not have this method
+	o.HTTPSPath, _, _ = strings.Cut(o.HTTPSPath, "?")
+	_, _ = fmt.Fprintf(f, fmt.FormatString(f, verb), options(o))
 }
 
 // optionHandles are the handles of the functions of Options given to the
@@ -737,12 +766,14 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.key_passphrase = a.cTextOrNil(string(options.KeyPassphrase))
 	c.server_name = a.cTextOrNil(options.ServerName)
 	c.insecure_skip_verification = C.bool(options.InsecureSkipVerification)
+	c.require_subject_alt_name = C.bool(options.RequireSubjectAltName)
 	c.cipher_list = a.cTextOrNil(options.CipherList)
 	c.cipher_suites = a.cTextOrNil(options.CipherSuites)
 	c.groups = a.cTextOrNil(options.Groups)
 	c.signature_algorithms = a.cTextOrNil(options.SignatureAlgorithms)
 	c.crl_file = a.cTextOrNil(options.CRLFile)
 	c.crl_pem = a.bytes(options.CRLPEM)
+	c.disable_tls_session_reuse = C.bool(options.DisableTLSSessionReuse)
 	c.minimum_tls_version = C.uint32_t(options.MinimumTLSVersion)
 	c.maximum_tls_version = C.uint32_t(options.MaximumTLSVersion)
 	c.https = C.bool(options.HTTPS)
@@ -755,6 +786,7 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.exchange_timeout_ms = milliseconds(options.ExchangeTimeout)
 	c.max_message_size = a.count("Options.MaxMessageSize", options.MaxMessageSize)
 	c.max_depth = a.count("Options.MaxDepth", options.MaxDepth)
+	c.max_message_items = a.count("Options.MaxMessageItems", options.MaxMessageItems)
 	c.pool_wait_ms = milliseconds(options.PoolWait)
 	c.username = a.cTextOrNil(options.Username)
 	c.password = a.cTextOrNil(string(options.Password))

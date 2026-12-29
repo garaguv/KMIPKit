@@ -14,6 +14,8 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Finds the C library ({@code kmipkit_c}) and its functions.
@@ -23,14 +25,14 @@ import java.nio.file.Path;
  * <ol>
  *   <li>the file the system property {@value #PROPERTY} names;
  *   <li>the file the environment variable {@value #VARIABLE} names;
- *   <li>by its name ({@code libkmipkit_c.so}, {@code libkmipkit_c.dylib},
- *       {@code kmipkit_c.dll}), where the system's loader looks for libraries
- *       ({@code LD_LIBRARY_PATH}, {@code DYLD_LIBRARY_PATH}, {@code PATH}, the
- *       system's directories);
- *   <li>in the directories of {@code java.library.path};
- *   <li>last, from 1.1.0 on, the one the jar carries ({@link NativeLibraries}),
- *       also when the system's is of another ABI.
+ *   <li>the one the jar carries, from 1.1.0 on ({@link NativeLibraries});
+ *   <li>last, one installed on the system ({@code libkmipkit_c.so},
+ *       {@code libkmipkit_c.dylib}, {@code kmipkit_c.dll}): on Linux where its
+ *       loader looks for libraries ({@code LD_LIBRARY_PATH}, the system's
+ *       directories), and in the directories of {@code java.library.path}.
  * </ol>
+ *
+ * <p>The working directory is not one of them.
  *
  * <p>The library found must have the binary interface this jar was generated
  * for ({@link Abi#ABI_VERSION}, compared with {@code kmip_abi_version()}),
@@ -141,7 +143,7 @@ final class Library {
         String named = System.getProperty(PROPERTY);
         String from = "the system property " + PROPERTY;
         if (named == null || named.isBlank()) {
-            named = System.getenv(VARIABLE);
+            named = NativeLibraries.variable(VARIABLE);
             from = "the environment variable " + VARIABLE;
         }
         if (named != null && !named.isBlank()) {
@@ -153,45 +155,22 @@ final class Library {
             file[1] = file[0];
             return open(path, from);
         }
-        // The jar's own comes last: a library installed on the system wins,
-        // unless it is of another ABI.
-        String otherAbi = null;
-        UnsatisfiedLinkError notFound = null;
-        boolean checking = Boolean.parseBoolean(System.getProperty(CHECK_ABI, "true"));
-        try {
-            file[1] = System.mapLibraryName(NAME);
-            file[0] = file[1] + " (found by the system's loader)";
-            SymbolLookup system = SymbolLookup.libraryLookup(System.mapLibraryName(NAME), Arena.global());
-            otherAbi = checking ? abiProblem(system, file[0]) : null;
-            if (otherAbi == null) {
-                return system;
-            }
-        } catch (IllegalArgumentException notThere) {
-            try {
-                System.loadLibrary(NAME);
-                file[0] = System.mapLibraryName(NAME) + " (found in java.library.path)";
-                SymbolLookup loaded = SymbolLookup.loaderLookup();
-                otherAbi = checking ? abiProblem(loaded, file[0]) : null;
-                if (otherAbi == null) {
-                    return loaded;
-                }
-            } catch (UnsatisfiedLinkError alsoNotFound) {
-                notFound = alsoNotFound;
-            }
-        }
         try {
             return NativeLibraries.load(Library.class, NAME, file);
         } catch (UnsatisfiedLinkError inside) {
-            UnsatisfiedLinkError error = new UnsatisfiedLinkError((otherAbi != null ? otherAbi
+            boolean checking = Boolean.parseBoolean(System.getProperty(CHECK_ABI, "true"));
+            List<String> problems = new ArrayList<>();
+            SymbolLookup installed = NativeLibraries.installed(NAME, file,
+                found -> checking ? abiProblem(found, file[0]) : null, problems);
+            if (installed != null) {
+                return installed;
+            }
+            throw new UnsatisfiedLinkError((!problems.isEmpty() ? String.join("; ", problems)
                 : "cannot find the KMIPKit library (" + System.mapLibraryName(NAME)
                     + "): name its file with -D" + PROPERTY + "=<path> or the environment "
                     + "variable " + VARIABLE + ", or put it where the system finds libraries "
                     + "(docs/java/install.md)")
                 + "; the jar's own cannot be used either: " + inside.getMessage());
-            if (notFound != null) {
-                error.addSuppressed(notFound);
-            }
-            throw error;
         }
     }
 

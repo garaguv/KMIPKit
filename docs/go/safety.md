@@ -131,9 +131,10 @@ Everything read from the network is read by the Rust library, not by Go,
 and is bounded and parsed into errors:
 
 - A response larger than 16 MiB or nested deeper than 64 levels is refused
-  before memory is set aside for it (`Options.MaxMessageSize` and
-  `Options.MaxDepth` change both; no depth above 128 is accepted, so that
-  a message cannot overflow the stack that reads it).
+  before memory is set aside for it, and one with more than 262,144 items
+  before they are kept (`Options.MaxMessageSize`, `Options.MaxDepth` and
+  `Options.MaxMessageItems` change the three; no depth above 128 is accepted,
+  so that a message cannot overflow the stack that reads it).
 - A response that is not valid KMIP is an error of the kind
   `StatusInvalidResponse`, never skipped over in silence.
 - A server that answers a few bytes at a time keeps each read within
@@ -193,11 +194,11 @@ is not to take it out: [use the key on the server](cryptography.md).
 
 | Printing | Shows |
 |---|---|
-| `fmt` of a request or a response (`%v`, `%+v`) | Every `Secret` field as `<redacted>`, every `*Item` as its description, the attributes as theirs. Plain `[]byte` fields, which KMIP does not count as secret (an IV, a signature, additional authenticated data), print as numbers: `IVCounterNonce:[1 2]`. |
+| `fmt` of a request or a response (`%v`, `%+v`) | Every `Secret` field as `<redacted>`, every `*Item` as its description, the attributes as theirs. Plain `[]byte` fields, which KMIP does not count as secret (an IV, a signature, additional authenticated data), print as numbers: `IVCounterNonce:[1 2]`. A text of the server prints as it came: in a log that is written by lines, give it to `slog` or print it with `%q`, which keep it on its line. |
 | `fmt` and `json.Marshal` of an `*Item` | Its description (`Item.String`, `GoString`, `Format`, `MarshalJSON`), for every verb: every Byte String and Big Integer as its size, `KeyMaterial: (32 bytes, hidden)`; a *Password* as `Password: (hidden)`. A text stays on its line: a line break or another control character is written escaped (`\n`). |
-| `fmt` of `Options`, `ListenerOptions` | `KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password` as `<redacted>`. The user name, the host and the paths of files are shown. `json.Marshal` of an `Options` fails (its `Trace` is a function). |
+| `fmt` of `Options`, `ListenerOptions` | `KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password` as `<redacted>`, also of the `Options` inside a `ProbeOptions`; from 1.6.0 on, the `HTTPSPath` without its query, which may hold a token. The user name, the host and the paths of files are shown. `json.Marshal` of an `Options` fails (its `Trace` is a function). |
 | `fmt` of a `Batch`, `BatchResults`, `Pending` | The operations and how many failed; nothing they hold. Each has `String`, `GoString` and `Format` for every verb, and `BatchResults` a `MarshalJSON` that writes the same. |
-| A trace `Event`, `client.PreviewRequest(...)` | Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown. |
+| A trace `Event`, `client.PreviewRequest(...)` | Every byte string and big integer as its size, passwords hidden. So is a vendor's text or number, which KMIP does not say what it is: from 1.6.0 on. Names and identifiers are shown. |
 | `err.Error()`, `Hint`, `Detail()` | What was wrong and what the server said (its *Result Message*). Not the values of a request or a response. |
 | `fmt` and `json.Marshal` of an `*Error`, of an `*UnreadAnswer` | The error's fields; the answer it kept, never: an `UnreadAnswer` prints, with every verb, as its encoding and sizes (`UnreadAnswer{encoding: JSON, length: 93, kept: 9, bytes: <redacted>}`). |
 | The library's logs, at any level ([diagnostics](diagnostics.md#the-librarys-logs)) | No key, password or data: a message as a trace shows it. Hosts, names and identifiers are shown: keep their file as the program's other logs. |

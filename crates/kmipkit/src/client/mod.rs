@@ -230,7 +230,8 @@ pub enum Error {
         /// The identifier the request named, or, for a request of a batch
         /// that named its object by the *ID Placeholder*, the identifiers
         /// the earlier requests of the batch were answered with, separated
-        /// by `, `.
+        /// by `, `. Whole, as `answered` is: the message quotes the first
+        /// 128 characters of each.
         requested: String,
         /// The identifier the response carries.
         answered: String,
@@ -283,7 +284,10 @@ pub enum Error {
     Envelope(String),
     /// A key of the KMS is not one that signs tokens ([`crate::jws`]) or for
     /// other libraries ([`crate::signing`]), and why: it is not a public key,
-    /// it is too short, or it does not sign in the way asked for. Its kind is
+    /// it is too short, it does not sign in the way asked for, or what it
+    /// signed cannot be checked here, all of it after the KMS was asked; or
+    /// what a call was given does not go with the key, and nothing was sent
+    /// ([`Error::nothing_was_sent`] tells them apart). Its kind is
     /// [`ErrorKind::Configuration`]. From 1.3.0 on.
     Key(String),
     /// Wrapping a key for a cloud ([`crate::byok`]) stopped at one of its
@@ -304,6 +308,12 @@ pub enum Error {
     /// target that makes no objects. Its kind is
     /// [`ErrorKind::Configuration`]. From 1.3.0 on.
     Transfer(String),
+    /// A request that never left, of a call that had sent others before it:
+    /// [`Client::retire`], [`Envelope::rewrap`](crate::envelope::Envelope::rewrap)
+    /// or [`transfer`](crate::transfer::transfer). The server may have done
+    /// those, so [`Error::nothing_was_sent`] is false. All else that this error
+    /// answers is of the one inside, which [`Error::cause`] gives. From 1.6.0 on.
+    LaterRequest(Box<Error>),
 }
 
 /// A clear sentence for whoever writes the program, that says at its start
@@ -318,6 +328,26 @@ impl fmt::Display for Error {
     }
 }
 
+/// The most characters of an identifier a message quotes: three UUIDs fit.
+const SHOWN_IDENTIFIER: usize = 128;
+
+/// An identifier as a message quotes it: whole, or its beginning
+/// ([`SHOWN_IDENTIFIER`]) and how long it is. The server writes it, of any
+/// length; the fields of the error have it whole.
+pub(crate) struct Quoted<'a>(pub(crate) &'a str);
+
+impl fmt::Display for Quoted<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.0.char_indices().nth(SHOWN_IDENTIFIER) {
+            None => write!(f, "`{}`", self.0),
+            Some((end, _)) => {
+                let length = self.0.chars().count();
+                write!(f, "`{}...`, of {length} characters", &self.0[..end])
+            }
+        }
+    }
+}
+
 /// What the `Display` of an error says, with the server's words as they
 /// came.
 struct Message<'a>(&'a Error);
@@ -327,6 +357,9 @@ impl fmt::Display for Message<'_> {
         let error = self.0;
         if let Error::Byok { step, error, .. } = error {
             return write!(f, "{} (while {step})", Message(error));
+        }
+        if let Error::LaterRequest(error) = error {
+            return write!(f, "{} (the call had sent others before)", Message(error));
         }
         match error.origin() {
             Origin::Server => f.write_str("KMIP server: ")?,
@@ -401,8 +434,9 @@ impl fmt::Display for Message<'_> {
                 answered,
             } => write!(
                 f,
-                "the server's answer is about the object `{answered}`, not the one the \
-                 request named (`{requested}`)"
+                "the server's answer is about the object {}, not the one the request named ({})",
+                Quoted(answered),
+                Quoted(requested)
             ),
             Error::Pending(_) => f.write_str(
                 "the request was accepted and is being performed asynchronously: poll for its \
@@ -446,10 +480,15 @@ impl fmt::Display for Message<'_> {
                 Ok(())
             }
             // Written above, with the origin of what failed.
-            Error::Byok { .. } => Ok(()),
+            Error::Byok { .. } | Error::LaterRequest(_) => Ok(()),
         }
     }
 }
+
+/// How the text of an [`Error::Key`], an [`Error::Envelope`] or an
+/// [`Error::Transfer`] ends if nothing was sent ([`Error::before_sending`]).
+// shortcut: these variants hold a text and nothing else, a field of their own in a major version
+const BEFORE_SENDING: &str = "; nothing was sent";
 
 impl Error {
     /// What may fix the error, when the library can tell: a setting to
@@ -479,6 +518,7 @@ impl Error {
     fn advice(&self) -> Option<String> {
         let hint = match self {
             Error::Byok { hint, error, .. } => return hint.clone().or_else(|| error.advice()),
+            Error::LaterRequest(error) => return error.advice(),
             Error::Transport(error) => return transport_hint(error),
             Error::UnreadableAttributes { .. } => {
                 return Some(format!(
@@ -494,7 +534,7 @@ impl Error {
                  server when connecting; what the request uses belongs to another."
             }
             Error::InvalidRequest(_) => {
-                "nothing was sent: the request is not one KMIP allows in the version the \
+                "it was not sent: the request is not one KMIP allows in the version the \
                  connection speaks (`Client::version`)."
             }
             Error::InvalidResponse(_) => {
@@ -540,7 +580,7 @@ impl Error {
             }
             Error::Refused(_) => {
                 "a function given to the client (`ClientBuilder::request_hook`) decided not to \
-                 send it; its reason is in the message. Nothing reached the server."
+                 send it; its reason is in the message. That request did not reach the server."
             }
             Error::IdentifierMismatch { .. } => {
                 "KMIP says the response names the object its request named, and this one names \
@@ -582,7 +622,7 @@ impl Error {
     /// ```
     pub fn detail(&self) -> Option<String> {
         match self {
-            Error::Byok { error, .. } => error.detail(),
+            Error::Byok { error, .. } | Error::LaterRequest(error) => error.detail(),
             Error::Transport(error) => error.detail(),
             Error::UnreadableAttributes { error, .. } => Some(error.to_string()),
             Error::Decode { error, .. } => Some(error.to_string()),
@@ -598,12 +638,13 @@ impl Error {
         matches!(self.cause(), Error::Transport(transport::Error::Io(_)))
     }
 
-    /// What failed: the error inside [`Error::Byok`], and any other itself.
+    /// What failed: the error inside [`Error::Byok`] or
+    /// [`Error::LaterRequest`], and any other itself.
     /// Of a refusal of the server it is the [`Error::Server`] with its
     /// *Result Reason*.
     pub fn cause(&self) -> &Error {
         match self {
-            Error::Byok { error, .. } => error.cause(),
+            Error::Byok { error, .. } | Error::LaterRequest(error) => error.cause(),
             error => error,
         }
     }
@@ -612,14 +653,20 @@ impl Error {
     /// cannot have done anything, and asking again is safe whatever the
     /// operation.
     ///
-    /// It is what [`ErrorKind::nothing_was_sent`] says of the kind, and
+    /// It is what [`ErrorKind::nothing_was_sent`] says of the kind, but for
+    /// five. It is false for an [`Error::Byok`], and for an [`Error::Key`], an
+    /// [`Error::Envelope`] or an [`Error::Transfer`] that comes after the KMS
+    /// was asked, or may (from 1.6.0 on; before, it was true). It is false for
+    /// an [`Error::LaterRequest`], of a call that had sent others. It is
     /// also true of a connection that could not be opened at all: nothing
     /// listened at the address (*connection refused*), the name of the
     /// host has no address, or connecting or the TLS handshake took longer
     /// than it may; and of a client made by [`Client::over`] whose
     /// connection an earlier failure closed. A connection that was open and
     /// timed out or was lost may have carried the request, so those are
-    /// false.
+    /// false. Of a request that was sent more than once ([`Retry`]) it is
+    /// true only if no attempt may have reached the server: when one did and
+    /// the server could not be reached again, the error is that attempt's.
     ///
     /// ```
     /// use std::io;
@@ -631,15 +678,44 @@ impl Error {
     /// assert!(refused.nothing_was_sent());
     /// ```
     pub fn nothing_was_sent(&self) -> bool {
-        // The requests before the one that failed were.
-        if matches!(self, Error::Byok { .. }) {
-            return false;
+        match self {
+            // The requests before the one that failed were.
+            Error::Byok { .. } | Error::LaterRequest(_) => return false,
+            Error::Key(what) | Error::Envelope(what) | Error::Transfer(what) => {
+                return what.ends_with(BEFORE_SENDING);
+            }
+            _ => {}
         }
         self.kind().nothing_was_sent()
             || matches!(
                 self,
                 Error::Transport(transport::Error::Io(error)) if never_connected(error)
             )
+    }
+
+    /// The same error, of what was refused before anything was sent: of one
+    /// that may come after a request too, only so marked does
+    /// [`Error::nothing_was_sent`] say that nothing was.
+    pub(crate) fn before_sending(self) -> Error {
+        let marked = |what: String| match what.ends_with(BEFORE_SENDING) {
+            true => what,
+            false => what + BEFORE_SENDING,
+        };
+        match self {
+            Error::Key(what) => Error::Key(marked(what)),
+            Error::Envelope(what) => Error::Envelope(marked(what)),
+            Error::Transfer(what) => Error::Transfer(marked(what)),
+            other => other,
+        }
+    }
+
+    /// The same error, of a call that had sent another request before: it does
+    /// not say that nothing was sent.
+    pub(crate) fn after_sending(self) -> Error {
+        match self.nothing_was_sent() {
+            true => Error::LaterRequest(Box::new(self)),
+            false => self,
+        }
     }
 
     /// The start of an answer that arrived whole and could not be read
@@ -673,6 +749,32 @@ impl Error {
             Error::Decode { answer, .. }
             | Error::DecodeText { answer, .. }
             | Error::Transport(transport::Error::DecodeText { answer, .. }) => answer.as_ref(),
+            _ => None,
+        }
+    }
+
+    /// The encoding that an answer that could not be read arrived in
+    /// ([`Error::Decode`], [`Error::DecodeText`]), kept
+    /// ([`Error::unread_answer`]) or not; `None` for any other error. From
+    /// 1.6.0 on.
+    ///
+    /// ```
+    /// use kmipkit::transport::Encoding;
+    /// use kmipkit::{Error, codec};
+    ///
+    /// let error = Error::DecodeText {
+    ///     encoding: Encoding::Json,
+    ///     error: codec::Error::new("ResponseMessage", "unknown"),
+    ///     answer: None,
+    /// };
+    /// assert_eq!(error.unread_encoding(), Some(Encoding::Json));
+    /// assert!(error.unread_answer().is_none());
+    /// ```
+    pub fn unread_encoding(&self) -> Option<Encoding> {
+        match self.cause() {
+            Error::Decode { .. } => Some(Encoding::Ttlv),
+            Error::DecodeText { encoding, .. }
+            | Error::Transport(transport::Error::DecodeText { encoding, .. }) => Some(*encoding),
             _ => None,
         }
     }
@@ -776,6 +878,32 @@ fn never_connected(error: &io::Error) -> bool {
         io::ErrorKind::ConnectionRefused | io::ErrorKind::NotFound
     ) || transport::is_opening(error)
         || core::is_connection_lost(error)
+}
+
+/// The error of a request none of whose attempts was answered. `last` is that
+/// of the last one, `sent` whether it may have reached the server, and
+/// `reached` the error of the one before it that may have. If only an earlier
+/// one may, the error is that one's: the last alone would say that nothing was
+/// sent ([`Error::nothing_was_sent`]), and it goes to the log.
+fn failure_of(
+    core: &Core,
+    last: transport::Error,
+    sent: bool,
+    reached: Option<transport::Error>,
+) -> transport::Error {
+    match reached {
+        Some(reached) if !sent => {
+            logging::log_line_of!(
+                warn,
+                logging::CLIENT,
+                core.calls.start(),
+                "the request, which was sent before, could not be sent again: {}",
+                last.summary()
+            );
+            reached
+        }
+        _ => last,
+    }
 }
 
 /// The hint of a response that is not KMIP in the connection's JSON or XML.
@@ -958,7 +1086,7 @@ fn transport_hint(error: &transport::Error) -> Option<String> {
              (`ClientBuilder::https`), or not a KMIP port at all."
         }
         transport::Error::Encoding(_) => {
-            "nothing was sent: the message cannot be written in the connection's encoding \
+            "it was not sent: the message cannot be written in the connection's encoding \
              (XML cannot hold control characters but tab, line feed and carriage return). \
              TTLV holds every message (`ClientBuilder::encoding`)."
         }
@@ -1358,7 +1486,7 @@ fn is_repeatable(operation: &Enumerated<spec::Operation>) -> bool {
 impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            Error::Byok { error, .. } => Some(error),
+            Error::Byok { error, .. } | Error::LaterRequest(error) => Some(error),
             Error::Transport(error) => Some(error),
             Error::InvalidRequest(error)
             | Error::InvalidResponse(error)
@@ -2108,6 +2236,9 @@ impl Client {
     /// A request is sent again only if that cannot do twice what was asked
     /// once: it is `repeatable` (it only reads), or the failure was in
     /// opening the connection, before anything was sent.
+    ///
+    /// The error is that of the last attempt that may have reached the
+    /// server, if there was one: [`failure_of`].
     fn carry(
         &mut self,
         request: &[u8],
@@ -2115,7 +2246,7 @@ impl Client {
         naming: Option<&Naming>,
         limit: Option<Option<Duration>>,
     ) -> Result<transport::Received, transport::Error> {
-        let mut failures = 0;
+        let (mut failures, mut reached) = (0, None);
         loop {
             let (error, sent) = match self.carry_once(request, naming, limit) {
                 Ok(received) => {
@@ -2128,8 +2259,13 @@ impl Client {
             };
             let may_repeat = self.connector.is_some() && (repeatable || !sent);
             match self.core.repeat_after(&error, may_repeat, &mut failures) {
-                Some(pause) => std::thread::sleep(pause),
-                None => return Err(error),
+                Some(pause) => {
+                    if sent {
+                        reached = Some(error);
+                    }
+                    std::thread::sleep(pause);
+                }
+                None => return Err(failure_of(&self.core, error, sent, reached)),
             }
         }
     }
@@ -2487,6 +2623,15 @@ impl ClientBuilder {
     /// [`Client::add_credential`]).
     pub fn credential(mut self, credential: Credential) -> ClientBuilder {
         self.credentials.push(credential);
+        self
+    }
+
+    /// [`credential`](ClientBuilder::credential), before those it has: for a
+    /// program that knows its user after its device. A user name goes first
+    /// in every language.
+    #[doc(hidden)]
+    pub fn credential_first(mut self, credential: Credential) -> ClientBuilder {
+        self.credentials.insert(0, credential);
         self
     }
 
@@ -3090,6 +3235,7 @@ mod tests {
                 hint: None,
                 error: Box::new(Error::NotPerformed),
             },
+            Error::LaterRequest(Box::new(Error::Refused("a reason".to_string()))),
         ]
     }
 
@@ -3110,6 +3256,38 @@ mod tests {
             assert_eq!(error.is_server(), prefix == "KMIP server: ");
             assert_eq!(error.is_library(), !error.is_server());
         }
+    }
+
+    #[test]
+    fn a_message_quotes_the_beginning_of_a_long_identifier() {
+        let mismatch = |requested: &str, answered: &str| {
+            let error = Error::IdentifierMismatch {
+                requested: requested.into(),
+                answered: answered.into(),
+            };
+            (error.to_string(), logging::Failure(&error).to_string())
+        };
+        // As many characters as are shown, of more than one byte each.
+        let most = "\u{f1}".repeat(SHOWN_IDENTIFIER);
+        let (message, _) = mismatch("a", &most);
+        assert_eq!(
+            message,
+            format!(
+                "KMIPKit: the server's answer is about the object `{most}`, not the one the \
+                 request named (`a`)"
+            )
+        );
+        let longer = "\u{f1}".repeat(1_000_000);
+        let (message, line) = mismatch(&longer, &longer);
+        let quoted = format!("`{most}...`, of 1000000 characters");
+        assert_eq!(
+            message,
+            format!(
+                "KMIPKit: the server's answer is about the object {quoted}, not the one the \
+                 request named ({quoted})"
+            )
+        );
+        assert!(line.len() < 2048, "{} bytes", line.len());
     }
 
     /// What a server may write where the library expects a name: a line of
@@ -3223,7 +3401,8 @@ mod tests {
                 | Error::Envelope(_)
                 | Error::Key(_)
                 | Error::Transfer(_)
-                | Error::Byok { .. } => {}
+                | Error::Byok { .. }
+                | Error::LaterRequest(_) => {}
             }
         }
         errors
@@ -3275,6 +3454,23 @@ mod tests {
             "{line}"
         );
         assert!(line.contains("no such key\"; hint\\u{3a} use `Client::poll`"));
+    }
+
+    #[test]
+    fn the_line_of_a_failure_has_a_length_and_keeps_its_hint() {
+        let refused = Error::Server {
+            status: ResultStatus::OperationFailed.into(),
+            reason: Some(ResultReason::ItemNotFound.into()),
+            message: Some("\u{e9}".repeat(1_000_000)),
+            sent: None,
+        };
+        let line = logging::Failure(&refused).to_string();
+        assert!(line.chars().count() < 10_000, "{}", line.len());
+        let (message, hint) = line.split_once("; hint: ").unwrap();
+        assert!(message.contains("... (cut, of 1000"), "{line}");
+        assert_eq!(Some(hint), refused.hint().as_deref());
+        // The error has it whole.
+        assert!(refused.to_string().chars().count() > 1_000_000);
     }
 
     #[test]

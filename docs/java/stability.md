@@ -13,7 +13,7 @@ is what they mean for a Java program.
 | Version | `1.5.1` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](../releases.md#each-package-has-its-own-version)). |
 | Releases | 0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `java-v1.5.1`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](../releases.md#maven-central)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site. |
 | Changelog | [`bindings/java/CHANGELOG.md`](../../bindings/java/CHANGELOG.md): a section per release, and what is not released yet under *Unreleased*. |
-| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). 1.5.0 is the one exception ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). Between two releases, the interface of `main` can change from one commit to the next. |
+| Compatibility promise | Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](../releases.md#what-a-version-number-says)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](../releases.md#where-a-minor-may-be-stricter)). 1.5.0 is the one version that went further ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). Between two releases, the interface of `main` can change from one commit to the next. |
 | The jar and the native library | Two files, released apart. The jar is generated for one ABI of the C library (`Abi.ABI_VERSION`, `2`) and refuses a library of another when it loads it (`-Dkmipkit.library.checkAbi=false` turns that off). They work together when they have the same ABI and the library is the release the jar was generated against or newer ([the library and the jar](install.md#the-library-and-the-jar)). |
 
 A jar built from a clone says the version of its `pom.xml`, which stays
@@ -65,7 +65,8 @@ coordinates and the package do not change.
 
 Everything public of the jar stays as it is until a MAJOR release: the names
 of classes and methods, what a setter takes, what a response gives. A MINOR
-release adds to it, in the ways below.
+release adds to it, in the ways below, and
+may [be stricter](../releases.md#where-a-minor-may-be-stricter).
 
 The generated classes follow the C header. A field added to an operation
 there is one more setter of its request, which breaks nothing, and one more
@@ -91,7 +92,7 @@ kmipkit-agility can load its library as the core's does: it is not part of
 the interface and may change in any release. What is stable of the library
 inside the jar (from 1.1.0 on) is how to choose it: `KMIPKIT_OPENSSL`,
 `-Dkmipkit.openssl`, `-Dkmipkit.library.extractDir`, and that a library
-named or installed comes first ([installing](install.md#the-library-inside-the-jar));
+named comes first ([installing](install.md#the-library-inside-the-jar));
 where in the jar it is, and its file names, are not.
 
 Of what [the probe](probe.md) gives, decide by `ProbeOutcome`, `ProbeRemains`,

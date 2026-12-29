@@ -42,7 +42,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
      *    be written in the KMIP version of the connection. Both take the
      *    operation and the request structure, as kmip_send does.
      */
-    char *key = NULL;
+    kmip_id key = {0};
     char *preview = NULL;
     kmip_create_response created = KMIP_CREATE_RESPONSE_INIT;
     kmip_status status =
@@ -59,7 +59,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     if (status != KMIP_STATUS_OK) {
         return status;
     }
-    key = common_copy(created.unique_identifier.text);
+    key = common_copy_id(created.unique_identifier);
     kmip_response_free(&created);
 
     /*
@@ -114,7 +114,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
      *    arrived, for when even the trace is not enough.
      */
     kmip_get_request get = KMIP_GET_REQUEST_INIT;
-    get.unique_identifier.text = key;
+    get.unique_identifier = key;
     status = kmip_get(client, &get, &got, error);
     if (status == KMIP_STATUS_OK) {
         printf("\n--- the raw response: %zu bytes of TTLV ---\n", got.raw_ttlv.len);
@@ -122,7 +122,7 @@ static kmip_status example(kmip_client *client, kmip_error **error)
     }
 
     common_retire(client, key);
-    free(key);
+    common_free_id(key);
     return status;
 }
 

@@ -9,6 +9,7 @@ import io.github.kmipkit.spec.CryptographicAlgorithm;
 import io.github.kmipkit.spec.CryptographicUsageMask;
 import io.github.kmipkit.spec.KeyFormatType;
 import io.github.kmipkit.spec.ObjectType;
+import io.github.kmipkit.spec.Operation;
 import io.github.kmipkit.spec.RevocationReasonCode;
 import io.github.kmipkit.spec.Tag;
 import java.io.IOException;
@@ -21,6 +22,7 @@ import org.jose4j.jwk.PublicJsonWebKey;
 import org.jose4j.jws.JsonWebSignature;
 import org.jose4j.lang.JoseException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 /** Signing tokens (docs/jwt.md), verified by jose4j from the JWK Set alone. */
 class JwsKeyTest {
@@ -83,6 +85,63 @@ class JwsKeyTest {
             .attributes(new Attributes().addMask(Tag.CRYPTOGRAPHIC_USAGE_MASK, use))).uniqueIdentifier().text();
         client.activate(identifier).send();
         return identifier;
+    }
+
+    @Test
+    void commonKeyErrorAfterTheServerWasAsked() {
+        byte[] data = "data".getBytes(StandardCharsets.UTF_8);
+        String tooLong = "a".repeat(1025);
+        try (Client client = client()) {
+            Id key = client.createAesKey(256)
+                .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier();
+            client.activate(key).send();
+            KmipException read = assertThrows(KmipException.class, () -> JwsKey.read(client, key));
+            KmipException wrapped = assertThrows(KmipException.class,
+                () -> Byok.wrap(client, key, Cloud.AWS, "none".getBytes(StandardCharsets.UTF_8), null));
+            assertEquals(ErrorKind.CONFIGURATION, read.kind());
+            assertEquals(ErrorKind.CONFIGURATION, wrapped.kind());
+            assertFalse(read.nothingWasSent(), read.toString());
+            assertTrue(wrapped.nothingWasSent(), wrapped.toString());
+            try (Envelope envelope = new Envelope(key); Envelope none = new Envelope(tooLong)) {
+                byte[] sealed = envelope.seal(client, data, new byte[0]);
+                KmipException rewrapped = assertThrows(KmipException.class,
+                    () -> envelope.rewrap(client, sealed, tooLong));
+                KmipException unsealed = assertThrows(KmipException.class,
+                    () -> none.seal(client, data, new byte[0]));
+                assertEquals(ErrorKind.CONFIGURATION, rewrapped.kind());
+                assertEquals(ErrorKind.CONFIGURATION, unsealed.kind());
+                assertFalse(rewrapped.nothingWasSent(), rewrapped.toString());
+                assertTrue(unsealed.nothingWasSent(), unsealed.toString());
+            }
+        }
+    }
+
+    @Test
+    void commonLaterRequestRefused() {
+        try (Client client = client()) {
+            Id key = client.createAesKey(256)
+                .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT).send().uniqueIdentifier();
+            client.activate(key).send();
+            try (Envelope envelope = new Envelope(key)) {
+                byte[] sealed = envelope.seal(client, "data".getBytes(StandardCharsets.UTF_8), new byte[0]);
+                client.setRequestHook(message -> {
+                    int asked = message.find(Tag.OPERATION).enumerationValue();
+                    return asked == Operation.DESTROY || asked == Operation.ENCRYPT
+                        ? Verdict.refuse("not now") : Verdict.send();
+                });
+                Item reason = Structures.revocationReason(RevocationReasonCode.SUPERSEDED);
+                refusedNow(false, () -> envelope.rewrap(client, sealed, key));
+                refusedNow(false, () -> client.retire(key, reason).send());
+                refusedNow(true, () -> client.destroy(key).send());
+            }
+        }
+    }
+
+    private static void refusedNow(boolean nothingWasSent, Executable call) {
+        KmipException refused = assertThrows(KmipException.class, call);
+        assertEquals(ErrorKind.REFUSED, refused.kind());
+        assertTrue(refused.getMessage().contains("not now"), refused.toString());
+        assertEquals(nothingWasSent, refused.nothingWasSent(), refused.toString());
     }
 
     @Test

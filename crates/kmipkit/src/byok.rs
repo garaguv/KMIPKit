@@ -25,7 +25,7 @@
 
 use openssl::pkey::{Id, PKey, Public};
 
-use crate::client::{CallOptions, UnreadableAttributes};
+use crate::client::{CallOptions, Quoted, UnreadableAttributes};
 use crate::jws::base64url;
 use crate::protocol::Identifier;
 use crate::protocol::attributes::{Attribute, CryptographicParameters, RevocationReason};
@@ -180,6 +180,7 @@ fn public_key(cloud: Cloud<'_>, given: &[u8]) -> Result<PKey<Public>, Error> {
                  the command line of AWS prints is in base64, and is decoded first"
                     .into(),
             )
+            .before_sending()
         })?;
     let lengths: &[u32] = match cloud {
         Cloud::Google => &[3072, 4096],
@@ -193,7 +194,8 @@ fn public_key(cloud: Cloud<'_>, given: &[u8]) -> Result<PKey<Public>, Error> {
                 Cloud::Google => "3072 or 4096",
                 _ => "2048, 3072 or 4096",
             }
-        )));
+        ))
+        .before_sending());
     }
     Ok(key)
 }
@@ -218,7 +220,8 @@ fn check_kek_id(kek_id: &str) -> Result<(), Error> {
             "the identifier of the key exchange key is not one of Azure: it is the `kid` that \
              `az keyvault key create` prints, https://VAULT.vault.azure.net/keys/NAME/VERSION"
                 .into(),
-        )),
+        )
+        .before_sending()),
     }
 }
 
@@ -585,8 +588,9 @@ impl Run<'_> {
         if used.is_none_or(|used| !used.unique_identifier.is(&with.to_string())) {
             return Err(wrong(match used {
                 Some(used) => format!(
-                    "the KMS says that it wrapped it with the key `{}`, not with `{with}`",
-                    used.unique_identifier
+                    "the KMS says that it wrapped it with the key {}, not with {}",
+                    Quoted(&used.unique_identifier.to_string()),
+                    Quoted(&with.to_string())
                 ),
                 None => "the KMS does not say with which key it wrapped it (Encryption Key \
                          Information)"
@@ -616,7 +620,7 @@ impl Run<'_> {
         for id in self.made.iter().rev() {
             let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
             if let Err(error) = self.client.retire(id.clone(), reason).send() {
-                left.push(format!("`{id}`"));
+                left.push(Quoted(&id.to_string()).to_string());
                 why.get_or_insert(error);
             }
         }

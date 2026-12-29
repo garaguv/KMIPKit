@@ -31,11 +31,12 @@ lost, a 30-second timeout, and one retry of read-only requests.
 | `Client::builder(host)` | none: it is required | The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, an empty host, or one with `/`, `?`, `#`, `@`, `\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (kind `Configuration`). | |
 | `.port(n)` | 5696 | The server's port. | The server listens elsewhere, or HTTPS has another port. |
 | `.tls(TlsConfig)` | the system's authorities, no client certificate | Everything about TLS: the rows of `TlsConfig` below. | Almost always: the profiles of KMIP 2.0 and 2.1 have the server require a client certificate, and its own may come from a private authority. |
-| `TlsConfig::ca_file(path)` / `ca_pem(bytes)` | the system's authorities | Who may have signed the server's certificate. Several files are trusted together: `ca_file` is called once for each; the other languages have a list, `ca_files` (`caFiles`, `CaFiles`, `CAFiles`). | The server's certificate comes from a private authority. |
+| `TlsConfig::ca_file(path)` / `ca_pem(bytes)` | the system's authorities | Who may have signed the server's certificate. Several files are trusted together: `ca_file` is called once for each; the other languages have a list, `ca_files` (`caFiles`, `CaFiles`, `CAFiles`). A [revocation list](tls-recipes.md#revoked-certificates) in one is refused, from 1.6.0 on: that goes in `crl_file`. | The server's certificate comes from a private authority. |
 | `TlsConfig::identity_files(cert, key)` / `identity_pem` / `identity_pkcs12` | none | The certificate the client presents. | The server identifies clients by certificate, as the profiles of KMIP 2.0 and 2.1 require and those of 3.0 recommend. |
 | `TlsConfig::key_passphrase(text)` | none: an encrypted PEM key is an error at once | The passphrase of an encrypted PEM private key. The library never lets OpenSSL ask for it on the terminal. | The key file is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`). A PKCS#12 archive has its own password instead. |
 | `TlsConfig::server_name(name)` | the host, an IPv6 address without its zone | The name the server's certificate must have. | Connecting by IP address or through a tunnel. |
 | `TlsConfig::insecure_skip_verification()` | verify | Whether the server's certificate is checked at all. | Only in a test with throwaway certificates. |
+| `TlsConfig::require_subject_alt_name()` | the *Common Name* too, if the certificate has no host name in its *Subject Alternative Name* | Where the name of the server is looked for in its certificate, the same with every version of OpenSSL ([decision 0090](decisions/0090-the-name-of-the-server.md)). From 1.6.0 on. | Always, once the certificate of the KMS has its name in the *Subject Alternative Name*, as RFC 9525 asks. |
 | `.credential(Credential)` | none | A KMIP credential sent with every request, of any type; each call adds one. In the other languages, a user name and a password have settings of their own, and the rest are a list of *Credential* structures. | The server wants a user name and password, or another credential, besides or instead of the certificate. |
 
 The [probe](probe.md) connects with these same settings and the timeouts
@@ -135,7 +136,7 @@ it*: the library cannot know, so it does not assume it.
 |---|---|---|---|
 | `.versions([...])` | 2.0, 2.1 and 3.0 | The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them. The server is asked also if there is one. | The program must not speak one of them, for example 3.0 while it is a draft. |
 | `.version(v)` | agreed with the server | One KMIP version, without asking; `versions` does nothing then. Over a transport of the program's own too. | The server does not answer *Discover Versions*, or a test needs a fixed one. |
-| `.limits(limits)` (`Limits::default()` with `max_message_size` or `max_depth` changed) | 16 MiB, 64 levels; so is 0, in every language | The largest and most deeply nested response read. The depth is at most `Limits::DEEPEST` (128): more is taken as 128, so that no message can overflow the stack of the thread that reads it. | Responses are legitimately larger (a *Locate* of very many objects), or a tighter bound is wanted. |
+| `.limits(limits)` (`Limits::default()` with `max_message_size`, `max_depth` or `max_message_items` changed) | 16 MiB, 64 levels, 262,144 items (or one for each 64 bytes of `max_message_size` if that is more); so is 0, in every language | The largest and most deeply nested response read, and the most items it may have, counting each structure and each field (from 1.6.0 on), which bounds the memory it takes once it is read: up to some 180 bytes for each. The depth is at most `Limits::DEEPEST` (128): more is taken as 128, so that no message can overflow the stack of the thread that reads it. | Responses are legitimately larger (a *Locate* of very many objects), or a tighter bound is wanted. |
 | `TlsConfig::minimum_version(TlsVersion::...)` | TLS 1.2 | The oldest TLS accepted. KMIP allows none older, so none is offered. | Only TLS 1.3 is allowed. |
 | `TlsConfig::maximum_version(TlsVersion::...)` | The newest OpenSSL has | The newest TLS offered. | To see whether a server accepts TLS 1.2. |
 | `TlsConfig::cipher_list` / `cipher_suites` | OpenSSL's | The TLS 1.2 cipher suites and the TLS 1.3 ones. A suite of TLS 1.3 that this OpenSSL does not have is refused by its name, from 1.5.0 on; before, it was passed over if another was known. | A policy names the suites allowed. |
@@ -143,6 +144,7 @@ it*: the library cannot know, so it does not assume it.
 | `TlsConfig::signature_algorithms` | OpenSSL's | The signature algorithms of the handshake, of the server and of the client, by OpenSSL's names. From 1.5.0 on. | A policy names them ([settings for CNSA 2.0, ACM, BSI and ANSSI](tls-recipes.md)). |
 | `TlsConfig::crl_file` | nothing is checked | A PEM file with the revocation lists that the certificate of the server and its chain are looked for in. It is read for each connection. From 1.5.0 on. | You have to refuse a KMS whose certificate was revoked ([how to keep the file](tls-recipes.md#revoked-certificates)). |
 | `TlsConfig::crl_pem` | nothing is checked | The same lists, as text. With both, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. | The program has no disk to keep the file in, as in a container with its *Secrets* in memory. |
+| `TlsConfig::disable_session_reuse()` | sessions are reused | Makes a whole TLS handshake for every connection. By default the connections after the first offer the server the TLS session of an earlier one, for five minutes at most and never with revocation lists ([what is kept](tls-recipes.md#reusing-sessions)). From 1.6.0 on. | The certificate has to be checked in every connection, or the server refuses the second connection of a client and not the first. |
 | `TlsConfig::ca_file`, `server_name`, `insecure_skip_verification` | the system's authorities; the host; verify | How the server's certificate is verified. | See [the first table](#server-address-and-client-identity). |
 
 How a version is agreed and what differs between them is in
@@ -242,7 +244,7 @@ listener writes to the same place
 |---|---|---|
 | C `kmip_log_set`, Python `enable_logging`, Go `EnableLogging`, Node.js `enableLogging`, Java `Kmip.enableLogging`, C# `Kmip.EnableLogging`, C++ `set_logger`; in Rust, the logger the program installs for the `log` facade | off | The level of the lines (`error`, `warn`, `info`, `debug`, `trace`) and where they go: a function of the program, or its language's own logging. It wins over the two variables below; called before anything else, they are not read. |
 | `KMIPKIT_LOG`, in the environment | off | The same level, for a program in any language but Rust that says nothing of it, and for `kmipkit-probe`, `kmipkit-verify`, the PKCS#11 module and the image for Kubernetes: the lines go to the standard error. `kmipkit-agility-server` reads it too, and without it logs at `info`. Read once, when the C library is first used. A value that is not a level leaves the logs off and says so on the standard error. |
-| `KMIPKIT_LOG_FILE`, in the environment | the standard error | The file the lines of `KMIPKIT_LOG` are appended to; it is created readable by its owner only. |
+| `KMIPKIT_LOG_FILE`, in the environment | the standard error | The file the lines of `KMIPKIT_LOG` are appended to; it is created readable by its owner only. From 1.6.0 on, neither variable is read in a program with more rights than who started it (setuid). |
 | `-Dkmipkit.log`, in Java | off | As `KMIPKIT_LOG`, for one JVM, always to the standard error: it wins over both variables, `KMIPKIT_LOG_FILE` included. |
 
 What the program sets wins over the environment. They are off by default
@@ -272,8 +274,13 @@ These are decisions with a default like those above:
 | Setting | Default | What it decides | Change it when |
 |---|---|---|---|
 | `ListenerConfig::accept_timeout(Some(d))` / `None` | 5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`); C `accept_timeout_ms` 0, Java `acceptTimeout` null, C# `AcceptTimeout` null, C++ `accept_timeout` empty, Python `accept_timeout_ms` `None`, Go `AcceptTimeout` 0, Node.js `acceptTimeoutMs` left out | How long `Listener::accept` waits for a server to connect before it fails with a timeout (`listener::is_accept_timeout`). The listener stays usable: a loop that serves accepts again. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++) waits for as long as it takes. Zero (`KMIP_NO_WAIT` in C, `NoWait` in Go) does not wait: it takes a server that has already connected. | The thread that accepts must do something else between connections more often, or a server connects rarely and the timeouts are noise. To stop a listener, close it instead: that does not wait for the timeout. |
-| `ListenerConfig::handshake_timeout(Some(d))` / `None` | the listener's `timeout` (30 seconds); C `handshake_timeout_ms`, Java `handshakeTimeout`, C# `HandshakeTimeout`, C++ `handshake_timeout`, Python `handshake_timeout_ms`, Go `HandshakeTimeout`, Node.js `handshakeTimeoutMs` (unset: the timeout) | How long the whole TLS handshake with a server may take, however its bytes are spread, with what the program reads before it. | Others can reach the port: shorter, so that nobody holds a connection by sending a byte now and then. |
+| `ListenerConfig::handshake_timeout(Some(d))` / `None` | the listener's `timeout`, and 30 seconds at most (`listener::DEFAULT_HANDSHAKE_TIMEOUT`): a program that lets a server be silent for an hour does not wait so long for who has not said who it is; C `handshake_timeout_ms`, Java `handshakeTimeout`, C# `HandshakeTimeout`, C++ `handshake_timeout`, Python `handshake_timeout_ms`, Go `HandshakeTimeout`, Node.js `handshakeTimeoutMs` (unset: that) | How long the whole TLS handshake with a server may take, however its bytes are spread, with what the program reads before it. `None` (a negative value or duration in the others) bounds only each read and write, and then `accept` makes one handshake after another. | Others can reach the port: shorter, so that nobody holds a connection by sending a byte now and then. |
 | `ListenerConfig::message_timeout(Some(d))` / `None` | 120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), as the client's `exchange_timeout`, or `timeout` if that is longer, and none if `timeout` is off: a program that lets the other end be silent for longer is not cut before; C `message_timeout_ms` 0, Java `messageTimeout` null, C# `MessageTimeout` null, C++ `message_timeout` empty, Python `message_timeout_ms` `None`, Go `MessageTimeout` 0, Node.js `messageTimeoutMs` left out | How long a whole message may take on a connection, from its first byte to its last: what is received, and the answer sent. `timeout` is for each read and write, so without this a peer that sends a byte now and then holds a connection for ever. The wait for the next message is not in it. `None` (a negative value in C, Python, Go and Node.js, a negative duration in Java, C# and C++): no bound beyond `timeout`. The central server of crypto-agility has the same setting and default, and it can be off too in every language (C from 1.3.0 on, the others from 1.4.0 on); its command has no way to say it. | Others can reach the port: shorter, a few seconds more than an honest message takes. Very large messages over a slow line: longer. |
+| `ListenerConfig::limits(limits)` | as [those of a client](#what-is-accepted); C, C++ and Python `max_message_size`, `max_depth` and `max_message_items`, Java and Node.js `maxMessageSize`, `maxDepth` and `maxMessageItems`, C# and Go `MaxMessageSize`, `MaxDepth` and `MaxMessageItems` (the items, from 1.6.0 on) | The largest and most deeply nested request read, and the most items it may have. An answer has at most as many bytes too, or 64 KiB if that is more. | As for a client. |
+| `ListenerConfig::max_handshakes(n)` | 64 (`listener::DEFAULT_MAX_HANDSHAKES`), and with 0; C, C++ and Python `max_handshakes`, Java and Node.js `maxHandshakes`, C# and Go `MaxHandshakes` | How many servers may be between connecting and the end of their TLS handshake at once: those `accept` is dealing with, and each one that `incoming` gave until its handshake ends. Who connects past it is closed at once, and the listener goes on. The connections accepted are not counted. `usize::MAX`: no limit. From 1.6.0 on. | More servers than that connect at the same moment. |
+| `ListenerConfig::max_handshakes_per_address(n)` | 16 (`listener::DEFAULT_MAX_HANDSHAKES_PER_ADDRESS`), and with 0; C, C++ and Python `max_handshakes_per_address`, Java and Node.js `maxHandshakesPerAddress`, C# and Go `MaxHandshakesPerAddress` | How many of them may come from one address, or from one network of 64 bits of IPv6. From 1.6.0 on. | The servers come through a balancer or a NAT, all from one address: as many as `max_handshakes`. |
+| `ListenerConfig::server_name(name)` | none: every certificate of the authorities given is accepted; C, C++ and Python `server_names`, Java and Node.js `serverNames`, C# and Go `ServerNames` | The names of the servers accepted, host names or IP addresses: whose certificate is for none of them does not get in. From 1.6.0 on. | Always, unless the authority signs nothing but the certificates of those servers: another client of the KMS with a certificate of the same authority could push keys to the program. |
+| `ListenerConfig::crl_file` / `crl_pem` | nothing is checked; C, C++ and Python `crl_file` / `crl_pem`, Java and Node.js `crlFile` / `crlPem`, C# `CrlFile` / `CrlPem`, Go `CRLFile` / `CRLPEM` | The revocation lists that the certificate of whoever connects, and its chain, is looked for in, as [for a client](tls-recipes.md#revoked-certificates). The file is read again for each connection. While it cannot be used, or once it has ended, nobody is accepted. From 1.6.0 on. | You have to refuse a server whose certificate was revoked. |
 | `ListenerConfig::minimum_version(TlsVersion::...)` | TLS 1.2; C `minimum_tls_version` 0, Java `minimumTlsVersion` null, C# `MinimumTlsVersion` null, C++ `minimum_tls_version` empty, Python `minimum_tls_version` 0, Go `MinimumTLSVersion` 0, Node.js `minimumTlsVersion` left out | The oldest TLS the listener accepts from whoever connects. KMIP allows none older than 1.2, so none is offered. | Only TLS 1.3 is allowed. |
 | `ListenerConfig::cipher_list` / `cipher_suites` | the list of Mozilla's "intermediate" configuration for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305) and the three suites of TLS 1.3 of OpenSSL; C, C++ and Python `cipher_list` / `cipher_suites`, Java and Node.js `cipherList` / `cipherSuites`, C# and Go `CipherList` / `CipherSuites` (unset: the default) | The TLS 1.2 cipher suites the listener accepts and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as for the client. Whoever connects and shares none fails the handshake. | A policy or a profile names the suites: KMIP Profiles 2.1 (3.1.2) requires `AES256-SHA256` and `AES128-SHA256` for TLS 1.2, which the default leaves out. |
 | `ListenerConfig::key_passphrase(text)` | none: an encrypted PEM key is an error of `bind` | The passphrase of the listener's encrypted PEM key. | As for the client. |
@@ -317,17 +324,23 @@ the remedy is to build it against the library's headers.
 ### The library inside the packages
 
 From 1.1.0 on the jars and the NuGet packages carry the C library (core
-and crypto-agility), and are the last place it is looked for: a file named
-(`KMIPKIT_LIBRARY`, `-Dkmipkit.library.path`, `Kmip.LoadLibrary`) or one the
-system finds comes first, and one found of another ABI gives way to the
-package's ([Java](java/install.md#the-library-inside-the-jar),
-[C#](csharp/install.md#the-library-inside-the-package)). Go and C++ fetch
+and crypto-agility). A file named
+(`KMIPKIT_LIBRARY`, `-Dkmipkit.library.path`, `Kmip.LoadLibrary`) comes before
+it, and from 1.6.0 on one installed on the system comes after it
+([Java](java/install.md#the-library-inside-the-jar),
+[C#](csharp/install.md#the-library-inside-the-package)). The working directory
+is not searched. Go and C++ fetch
 the release's archive instead, by a command or an option.
+
+A program with more rights than who started it (setuid, setgid, or a file with
+capabilities) does not read `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY` nor
+`KMIPKIT_OPENSSL`, in Java, C#, Python and Node.js: who started it wrote its
+environment. The program names the file itself.
 
 | Setting | Default | What it decides | Change it when |
 |---|---|---|---|
 | `KMIPKIT_OPENSSL=system` or `bundled`; Java also `-Dkmipkit.openssl=`, which comes first | Linux: `system` if it loads, else `bundled`; macOS, Windows: `bundled` | Which of the package's libraries is used: the one linked to the system's OpenSSL 3 (`libssl.so.3`, Linux only) or the one with OpenSSL built in. Core and crypto-agility take the same. Another value is an error, and `system` on macOS or Windows too, which says to name a library of your own instead. | `bundled`: the system's OpenSSL is older than the package's and you want the newer one, or the same behaviour on every machine. `system`: to fail rather than run without the system's OpenSSL (its FIPS provider, its updates). |
-| Java: `-Dkmipkit.library.extractDir=<directory>` | `java.io.tmpdir` | Where the jar's library is copied before it is loaded (a new directory of a random name, owner-only, removed at the end; on Windows at a later start). | `/tmp` is mounted `noexec`, or is not writable. |
+| Java: `-Dkmipkit.library.extractDir=<directory>` | `java.io.tmpdir` | Where the jar's library is copied before it is loaded (a new directory of a random name, open to its user only, removed at the end; on Windows at a later start). | `/tmp` is mounted `noexec`, or is not writable; on Windows, a disk without access lists (FAT), which is refused. |
 | Go: `kmipkit-library -dir <directory>` | `kmipkit` under the user's cache directory | Where [the command](go/install.md#with-the-command-kmipkit-library) unpacks the release archive; `-version`, `-agility-version` another release of the same ABI. | A build machine with its own cache or a shared directory. |
 | C++: `-DKMIPKIT_CPP_FETCH_C=ON`, `-DKMIPKIT_AGILITY_CPP_FETCH_C=ON` | `OFF` | Whether CMake downloads the release archive of the C library when it does not find it ([C++ install](cpp/install.md#fetching-the-c-library-with-cmake)). | A build with no C library installed and network access to GitHub. |
 
@@ -372,15 +385,17 @@ installs it; without it, nothing here exists. The Rust names, as in
 | `guard.set_tag(tag)` | `PolicyTag::ApplicationSpecificInformation` | Where the guard writes, in each object made under its policies, which policies and versions they were ([the mark](agility.md#which-policies-each-object-was-made-under)): *Application Specific Information*, a *Vendor Attribute*, the *Description*, or nowhere (`Off`). | The server refuses the attribute. |
 | `RotateOptions::offset(seconds)`, given to `rotate` and `rotate_if_due`; `offset` in the other languages | none: the new key is *Active* at once | How long after a rotation the new key becomes *Active* ([an overlap](agility.md#rotating-a-key)). | Programs need time to learn of the new key, on a server that leaves the old one *Active*. |
 | `InventoryOptions::page_size(keys)`, given to `inventory`; the page size in the other languages | 500 | How many keys each *Locate* of the inventory asks for. | The server is slow with long answers, or has a limit on their size. |
+| `InventoryOptions::time_limit(limit)`, given to `inventory` and to `certificates`; the time limit in the other languages | an hour | How long an inventory, or the list of the certificates, may take in all ([what happens then](agility.md#the-inventory)). `Duration::MAX`, and a negative time in the other languages, is for as long as it takes. From 1.6.0 on. | A program must have its answer sooner, or the server has so many keys, or is so far, that an hour is not enough. |
 | `ReencryptOptions::through_the_client(allowed)`, given to `reencrypt`; an option of the same name in the other languages, as those that follow | `false`: the plaintext does not leave the server | Whether the plaintext may come to the program and go back ([why](agility.md#re-encrypting-what-the-old-key-encrypted)). | The server cannot re-encrypt without it, as Cosmian KMS 5.30.0, and the program may see the data. |
 | `ReencryptOptions::parameters(parameters)`, given to `reencrypt` | none: the key's own | The *Cryptographic Parameters* of the new data. | The key has none, or the mode needs *Random IV*. |
+| `ReencryptOptions::old_key(key)`, given to `reencrypt`, once for each; a list, `old_keys`, in the other languages (from 1.6.0 on) | none: the key in use and those it replaced, as the server's links say, with a tag that is checked | The old keys whose data is encrypted again, each with the *Cryptographic Parameters* of its data ([what is refused](agility.md#re-encrypting-what-the-old-key-encrypted)). | The server does not keep the links, or the data is in a mode without a tag. |
 | `VerifyOptions::one_is_enough(enough)`, given to `verify_dual` | `false`: both signatures | Whether one valid signature is enough ([two signatures](agility.md#two-signatures)). | The verifier does not know one of the algorithms yet. |
 | `VerifyOptions::accept_denied(accept)` | `false` | Whether a signature counts although the policies refuse its key or its parameters, or none is in force. | Verifying what was signed before the policy changed. |
 | `VerifyOptions::without_private_key(without)` | `false` | Whether a signature counts although the server does not say the private key. | The public keys were imported alone, and the program knows by other means that the private ones are safe. |
 | `StoreBuilder::every(interval)` | none: no thread; the program calls `refresh` | How often the store reads its source again. | Policies should come into force by themselves. |
 | `StoreBuilder::floor(policy)` | none | Rules no policy from outside can lower. | Something must never be allowed, whatever a server says. |
 | `StoreBuilder::signed_by(key)` | none: no signature asked for | Which keys a policy must be signed with. | The source of the policies is not fully trusted. |
-| `StoreBuilder::remember_serials(path)` | none: no file is written | Where the highest serial of each signed policy is kept, so that a restart takes no older version. | With signatures, on a program that restarts. |
+| `StoreBuilder::remember_serials(path)` | none: no file is written | Where the highest serial of each signed policy is kept, of each key that signed it, so that a restart takes no older version. The processes of one program may share it. | With signatures, on a program that restarts. |
 | `StoreBuilder::when_unavailable(when)` | `KeepLast` | What the guards do when the source cannot be read: keep the last valid policies, or refuse every request of the guards that enforce. | A program must not run on policies it cannot check. |
 | `StoreBuilder::reconnect_between(shortest, longest)` | 1 second to 5 minutes | The waits before a lost connection to a central server is opened again. | Many programs share one central server. |
 
@@ -391,13 +406,17 @@ cipher suites, how long it waits for each read and write and for a connection,
 how long a whole message may take, and the largest message and the deepest
 nesting it accepts, with the names and the defaults of
 [a listener](#listeners): in Rust, in the `ListenerConfig` it is given; in
-the other languages, in its own options.
+the other languages, in its own options. From 1.6.0 on, what a client sends has
+64 KiB at most, and the largest message is that of its answer to a
+[check](agility/central-server.md#asking-what-the-kmss-can-do): 2 MiB by default in the
+program and in the languages but Rust, where the listener is given it (`limits`, with
+`max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`). How many connections one client may
+have open is `max_connections_per_client`, 256 by default, and `--max-connections-per-client`
+in the program: the copies of a program that share a certificate are one client.
 
 **Zero, and not given**, are the same in these settings, in every language: a
-time, a number or a size of zero is the default (in Rust, not the times of the
-`ListenerConfig` of a central server: a `timeout` or a `message_timeout` of zero
-is refused, and an `accept_timeout` of zero does not wait, which keeps a thread
-busy: do not give it), and an interval of zero for
+time, a number or a size of zero is the default (in Rust too for the times of the
+`ListenerConfig` of a central server, from 1.6.0 on), and an interval of zero for
 `StoreBuilder::every` is no periodic refresh. An interval above zero and under
 10 ms is 10 ms.
 
@@ -416,7 +435,34 @@ Not everything fixed is a decision of the client's:
   hexadecimal is left out ([profiles.md](profiles.md#how-json-and-xml-are-written)).
 - **What protects the client from a broken server and no program needs to
   tune.** A line of an HTTP response longer than 8 KiB, or more than 100
-  headers, is refused.
+  headers, is refused. From 1.6.0 on, so is an element of XML with more than four
+  attributes, those KMIP writes, or in more than 32 declarations of namespaces; and
+  looking whether an open connection can be used again [takes a second at
+  most](connections.md#a-lost-connection-is-opened-again).
+- **How large an answer to a server is** (from 1.6.0 on): what the *Maximum Response
+  Size* of its request says, and at most `max_message_size`, or 64 KiB if that is more
+  ([the requests of a server](rust/server-requests.md)).
+- **How much of a text of the server is shown** (from 1.6.0 on). An item or a
+  message as text is cut at 1 MiB, the message of an error in a line of the log
+  at 8,192 characters, and an identifier in an error at 128. Each says so where
+  it is cut, and the value itself has everything.
+- **How large the file of a profile or of a vendor is**: 64 KiB, and lists of 256 items; and a
+  program loads 256 of each at most ([a profile](profiles/format.md),
+  [a vendor](../vendors/README.md#what-a-reader-refuses)).
+- **What crypto-agility takes from outside** (from 1.6.0 on): its limits are in
+  [its page](agility.md), in those of [the format of a policy](agility/policy-format.md)
+  and of [certificates](certificates.md), and in that of
+  [the central server](agility/central-server.md#limits). Data that is encrypted again
+  without `old_keys` needs a tag of 12 bytes at least, and its key is looked for among the
+  64 that the one in use replaced last
+  ([what is refused](agility.md#re-encrypting-what-the-old-key-encrypted)).
+- **How much is taken from a KMS that goes on giving** (from 1.6.0 on), which each page
+  says: [a transfer](transfer.md), [the probe](probe.md), [the PKCS#11
+  module](pkcs11.md), [the Terraform provider](terraform.md), [the operator and the
+  provider of Kubernetes](kubernetes.md#what-one-namespace-may-take), and [the
+  secrets](config-secrets.md#how-a-secret-is-named) of Spring Boot and ASP.NET Core. The
+  time of [an inventory](agility.md#the-inventory), an hour, and that of [a search of the
+  PKCS#11 module](pkcs11.md#how-long-a-search-may-take), a day, are settings.
 - **`TCP_NODELAY`**, always on: a KMIP request is one small write that must
   leave at once.
 - **How often a listener looks for a connection or a close**: every 10 ms.
@@ -459,14 +505,20 @@ From 1.3.0 on, a [`KmipConnection`](kubernetes.md#connect) has the settings of a
 connection, with the names of the command line in the form of Kubernetes
 (`serverName`, `kmipVersion`). It decides three itself: a client for each look,
 without a pool; no way to skip the verification of the server; and no authority
-but the one given.
+but the one given. From 1.6.0 on, whoever runs the program also sets
+[what one namespace may take](kubernetes.md#what-one-namespace-may-take) of it, in its
+environment: `KMIPKIT_LOOK_SECONDS` (120), `KMIPKIT_LOOK_BYTES` (1048576),
+`KMIPKIT_LOOKS` (8) and `KMIPKIT_LOOKS_PER_NAMESPACE` (2).
 
 ## In the PKCS#11 module
 
 From 1.3.0 on, the [PKCS#11 module](pkcs11.md#configure) reads the configuration
-file of the command line, and three settings of its own in it, `pool`, `pool-wait` and
-`remember-labels` (from 1.6.0 on). It
-decides three itself: a request that was lost is sent once more, also to sign, to
+file of the command line, and four settings of its own in it: `pool`, `pool-wait` and, from 1.6.0 on,
+`find-timeout`, [how long a whole search may take](pkcs11.md#how-long-a-search-may-take), a day if it is not said, and
+`remember-labels`, [for how long it remembers which objects have a
+label](pkcs11.md#a-program-that-looks-its-key-up-each-time): it asks each time if it is not said. As a
+[provider of OpenSSL](pkcs11.md#as-a-provider-of-openssl) it has one more, in the configuration of OpenSSL: `keys`, the
+keys that it may use, from 1.6.0 on. It decides three itself: a request that was lost is sent once more, also to sign, to
 encrypt and to decrypt; an attribute it cannot read is left out; and, in the released
 files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and
 `SSL_CERT_DIR` name and not the system's authorities.
@@ -484,3 +536,4 @@ setting:
 | `kmipkit.pool.size`, `KmipKit:PoolSize` | 4 | A service uses the server from several threads; the library's own default is no pool. |
 | `kmipkit.pool.connect-at-start`, `KmipKit:ConnectAtStart` | off: connect at the first use | An application starts when its KMS is down, and its health says so. |
 | `kmipkit.health.timeout`, the `timeout` of `AddKmip` | 5 seconds | A health endpoint must answer soon, whatever the request timeout. |
+| `kmipkit.exchange-timeout`, `KmipKit:ExchangeTimeout`, also for the objects that a server gives for the name of a [secret](config-secrets.md#how-a-secret-is-named) | 120 seconds | Each object is a request more, and the server says how many there are. From 1.6.0 on. |

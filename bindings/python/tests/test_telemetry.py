@@ -104,6 +104,31 @@ def test_every_call_is_an_event_a_measure_and_a_span(servers: Servers) -> None:
     assert names == ["KMIP Discover Versions UNSET", "KMIP Get ERROR"]
 
 
+def test_a_reason_kmip_does_not_name_is_one_value_of_the_measure() -> None:
+    """The server chooses the number: the span says it, and the measure, whose
+    attributes a backend keeps, does not."""
+    reader = InMemoryMetricReader()
+    spans = InMemorySpanExporter()
+    tracers = TracerProvider()
+    tracers.add_span_processor(SimpleSpanProcessor(spans))
+    telemetry = Telemetry(MeterProvider(metric_readers=[reader]), tracers)
+    reasons = ["0x80000001", "0x80000002", "Item Not Found"]
+    for reason in reasons:
+        telemetry(
+            Event(
+                EventKind.CALL, "", operation="Get", error_kind=Status.SERVER, result_reason=reason
+            )
+        )
+    key = "kmip.result_reason"
+    measured = sorted(
+        (str(attributes[key]), count)
+        for attributes, count in points(reader, "rpc.client.call.duration")
+    )
+    assert measured == [("Item Not Found", 1), ("_OTHER", 2)]
+    said = [(span.attributes or {})[key] for span in spans.get_finished_spans()]
+    assert said == reasons
+
+
 def test_a_pool_that_is_gone_is_not_kept(servers: Servers) -> None:
     reader = InMemoryMetricReader()
     telemetry = Telemetry(MeterProvider(metric_readers=[reader]))

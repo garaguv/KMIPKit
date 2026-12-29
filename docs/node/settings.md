@@ -33,7 +33,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 |---|---|---|
 | `host` | required | The server: a name, an IPv4 address, or an IPv6 address without brackets. Never with a port. |
 | `port` | 5696 | Its port. 0 is refused. |
-| `caFile`, `caPem` | the system's authorities | The authorities to trust, as a PEM file or in memory. Several go in one PEM, one after another. |
+| `caFile`, `caPem` | the system's authorities | The authorities to trust, as a PEM file or in memory. Several go in one PEM, one after another. A revocation list in it is refused: that goes in `crlFile` ([how](../tls-recipes.md#revoked-certificates); from 1.6.0 on). |
 | `caFiles` | none | A list of more files of authorities: those of all of them are trusted. From 1.5.0 on |
 | `certificateFile`, `keyFile` | none | The client's certificate (with its chain) and private key, as PEM files |
 | `certificatePem`, `keyPem` | none | The same, in memory |
@@ -41,6 +41,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | `keyPassphrase` | none: an encrypted key is a `ConfigurationError` | The passphrase of the PEM private key |
 | `serverName` | `host` | The name the server's certificate must have |
 | `insecureSkipVerification` | `false` | Do not verify the server's certificate. For tests only. |
+| `requireSubjectAltName` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](../decisions/0090-the-name-of-the-server.md)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
 | `minimumTlsVersion` | TLS 1.2 | `TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3` |
 | `maximumTlsVersion` | the newest | The newest TLS offered |
 | `cipherList`, `cipherSuites` | OpenSSL's | The TLS 1.2 ciphers and the TLS 1.3 suites, in OpenSSL's syntax |
@@ -48,6 +49,7 @@ the password**: do not log it ([secrets](safety.md#secrets)).
 | `signatureAlgorithms` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
 | `crlFile` | nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
 | `crlPem` | nothing is checked | The same lists, in memory. With `crlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. |
+| `disableTlsSessionReuse` | `false` | Make a whole TLS handshake for every connection, instead of offering the server the TLS session of an earlier one ([what is kept](connecting.md#reusing-tls-sessions)). From 1.6.0 on. |
 
 ### The protocol
 
@@ -109,6 +111,7 @@ options before the profile. Every point, and its name in the other languages:
 | `vendors` | none | The products the server is ([`Vendor`](#vendor), or the name): [vendors](vendors.md) |
 | `maxMessageSize` | 16 MiB | The largest response read, in bytes |
 | `maxDepth` | 64 | The deepest nesting of structures read; at most 128 |
+| `maxMessageItems` | 262,144, or one for each 64 bytes of `maxMessageSize` if that is more | The most items a response may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. |
 | `trace` | none | A function told of every exchange ([diagnostics](diagnostics.md#tracing-every-exchange)) |
 | `requestHook` | none | A function asked about every request before it leaves ([request hook](request-hook.md)) |
 

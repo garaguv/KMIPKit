@@ -360,6 +360,11 @@ func keyWrapped(ctx context.Context, client *kmipkit.Client, id, wrappingKey kmi
 }
 ```
 
+The wrapping key needs `kmipkit.CryptographicUsageMaskWrapKey`, and must be active. Its own
+*Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP
+2.1, *Key Wrapping Specification*): make it with them, as
+[`wrap_export`](../../bindings/go/examples/wrap_export/main.go) does.
+
 `kmipkit.WithKeyFormat(...)` asks for another format
 (`KeyFormatTypePKCS8`, `KeyFormatTypeTransparentSymmetricKey`...);
 `WithKeyWrapType` and `WithKeyCompression` set the other two fields of
@@ -467,7 +472,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	if err != nil {
 		return err
 	}
-	defer common.Retire(ctx, client, registered.UniqueIdentifier.Text)
+	defer common.Retire(ctx, client, registered.UniqueIdentifier)
 
 	password, err := secret(ctx, client, "name="+name)
 	if err != nil {

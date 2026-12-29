@@ -3,7 +3,8 @@
 **Status:** Accepted · 2026-12-27, from KMIPKit 1.5.0 on. Supersedes
 [0080](0080-the-safe-way-beside-the-old-one.md) and, for 1.5.0 only, what
 [0021](0021-versions-and-releases.md) says of a minor version. Adds to
-[0070](0070-the-same-failure-in-every-language.md).
+[0070](0070-the-same-failure-in-every-language.md). Since 2026-12-28 what a minor version
+may change is in the *Status* of 0021.
 
 ## Context
 

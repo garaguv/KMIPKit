@@ -31,7 +31,8 @@ def decrypt(ciphertext: bytes, iv: bytes, tag: bytes) -> bytes:
     gcm = CryptographicParameters(
         block_cipher_mode=BlockCipherMode.GCM,
         cryptographic_algorithm=CryptographicAlgorithm.AES,
-        tag_length=len(tag),
+        iv_length=len(iv) * 8,  # in bits
+        tag_length=len(tag),  # in bytes: GCM needs both
     )
     decrypted = client.decrypt(
         key,
@@ -59,6 +60,7 @@ def gcm(random_iv: bool | None = None) -> Item:
     return CryptographicParameters(
         block_cipher_mode=BlockCipherMode.GCM,
         cryptographic_algorithm=CryptographicAlgorithm.AES,
+        iv_length=96,
         tag_length=16,
         random_iv=random_iv,
     ).to_item()

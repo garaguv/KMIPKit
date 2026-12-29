@@ -47,8 +47,8 @@ func (p *party) activePair(ctx context.Context, algorithm kmipkit.CryptographicA
 	}
 	privateKey, publicKey = pair.PrivateKeyUniqueIdentifier, pair.PublicKeyUniqueIdentifier
 	p.made = append(p.made, privateKey, publicKey)
-	if err = common.Activate(ctx, p.client, privateKey.Text); err == nil {
-		err = common.Activate(ctx, p.client, publicKey.Text)
+	if err = common.Activate(ctx, p.client, privateKey); err == nil {
+		err = common.Activate(ctx, p.client, publicKey)
 	}
 	return privateKey, publicKey, err
 }
@@ -127,10 +127,11 @@ func (p *party) keyAgreement(ctx context.Context) error {
 	// AES-GCM decrypts only with the key it was encrypted with. That is also
 	// the check that both have the same secret: ML-KEM gives no error, but
 	// another secret, when what was sent arrives changed.
-	tagLength, randomIV := int32(16), true // in bytes: GCM needs it; and the server makes the IV
+	ivLength, tagLength, randomIV := int32(96), int32(16), true // in bits and in bytes: GCM needs both; and the server makes the IV
 	gcm := kmipkit.WithParameters(kmipkit.CryptographicParameters{
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
+		IVLength:               &ivLength,
 		TagLength:              &tagLength,
 		RandomIV:               &randomIV,
 	}.Item())
@@ -176,7 +177,7 @@ func main() {
 		p := &party{client: client}
 		defer func() {
 			for i := len(p.made) - 1; i >= 0; i-- {
-				common.Retire(ctx, client, p.made[i].Text)
+				common.Retire(ctx, client, p.made[i])
 			}
 		}()
 		if err := p.signatures(ctx); err != nil {

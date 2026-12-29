@@ -49,6 +49,7 @@ system's authorities, which it trusts when there is no `ca_file`, and
 | `ca_pem` | | The same, in memory: a `kmip_bytes` with the PEM text. |
 | `server_name` | `host` | The name the server's certificate must have, when it is not the host: connecting by IP address, or through a tunnel. |
 | `insecure_skip_verification` | `false` | Do not verify the server's certificate at all. For a test with throwaway certificates, and nothing else. |
+| `require_subject_alt_name` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](../decisions/0090-the-name-of-the-server.md)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
 
 A KMIP server almost always has a certificate from a private authority,
 so `ca_file` is almost always needed.
@@ -130,6 +131,7 @@ which one was agreed on, is a setting:
 |---|---|---|
 | `groups` | OpenSSL's | The groups to offer, in OpenSSL's syntax. |
 | `kmip_client_copy_tls_detail(client, detail)` | | What was agreed on, as text to free with `kmip_string_free`: `KMIP_TLS_DETAIL_VERSION` (`"TLSv1.3"`), `KMIP_TLS_DETAIL_CIPHER_SUITE` (`"TLS_AES_256_GCM_SHA384"`) or `KMIP_TLS_DETAIL_GROUP` (`"X25519MLKEM768"`). Null when no connection is open, or there is no group. With `KMIP_CONNECTION_PER_REQUEST`, that of the last connection closed after its request. |
+| `kmip_client_copy_tls_details(client, &version, &cipher_suite, &group)` | | The three at once, all of one connection: asked for one by one, a transport of the program that connects again meanwhile may answer of two. `false` when no connection is open or the transport is not TLS. A place that is null is not written. From 1.6.0 on. |
 | `kmip_async_pool_copy_tls_details(pool, &version, &cipher_suite, &group)` | | The three of an asynchronous pool at once, all of the connection used last: `false` when the transport is not TLS. A place that is null is not written. It answers from the moment the pool is made, also while all its connections are in use. From 1.4.0 on. |
 
 ```c
@@ -193,6 +195,22 @@ nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificate
 
 `crl_pem` takes the same lists from memory, for a program that has no disk to keep them in. They do not
 change while the client or the pool lives; with both settings, the lists of both count.
+
+### Reusing TLS sessions
+
+The first connection to a server makes a whole TLS handshake. The ones after it, of the same client or pool, offer
+the server the TLS session of an earlier one, and the handshake is shorter: a connection opened again, those of a
+pool, one for each request. A server that does not take it makes a whole handshake, and nobody notices.
+
+The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at
+most, only with these same options, and never with `crl_file`: [what is kept, and for how
+long](../tls-recipes.md#reusing-sessions). `disable_tls_session_reuse` makes a whole handshake for every connection:
+
+```c
+options.disable_tls_session_reuse = true;
+```
+
+From 1.6.0 on.
 
 ### Check the settings before connecting
 
@@ -316,7 +334,7 @@ static kmip_status use(kmip_client *client, kmip_error **error)
 {
     char name[64];
     common_unique_name(name, sizeof name, "profiles");
-    char *key = NULL;
+    kmip_id key = {0};
     kmip_status status = common_create_aes_key(
         client, name, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT | KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT,
         &key, error);
@@ -330,7 +348,7 @@ static kmip_status use(kmip_client *client, kmip_error **error)
      * (KMIP_UNREADABLE_ATTRIBUTES_KEEP), whatever the server's profile says.
      */
     kmip_get_request get = KMIP_GET_REQUEST_INIT;
-    get.unique_identifier.text = key;
+    get.unique_identifier = key;
     get.key_format_type = KMIP_KEY_FORMAT_TYPE_RAW;
     kmip_call call = KMIP_CALL_INIT;
     call.unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP;
@@ -346,7 +364,7 @@ static kmip_status use(kmip_client *client, kmip_error **error)
         kmip_response_free(&got);
     }
     common_retire(client, key);
-    free(key);
+    common_free_id(key);
     return status;
 }
 
@@ -726,6 +744,7 @@ another number), never be cut.
 | `limit_next_exchange` | Called before `exchange` for a call with `kmip_call.exchange_timeout_ms`, with the milliseconds that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true. False, or null: such a call fails with `KMIP_STATUS_CONFIGURATION`, nothing sent. |
 | `receive`, `reply` | For [`kmip_client_serve`](server-requests.md): `receive` waits for the next request of the server and gives it with `kmip_reply_set`, or nothing if the server closed the connection; `reply` sends the response to it. Either says that it failed with `kmip_reply_fail`. Null: `kmip_client_serve` fails with `KMIP_STATUS_CONFIGURATION`, nothing sent. |
 | `max_message_size`, `max_depth` | The largest request `receive` may give, and its deepest nesting. A larger one ends `kmip_client_serve`. 0: 16 MiB and 64 levels. From 1.5.0 on. |
+| `max_message_items` | The most items of such a request, counting each structure and each field. 0: 262,144, or one for each 64 bytes of `max_message_size` if that is more. From 1.6.0 on. |
 | The `kmip_transport` structure | Started from `KMIP_TRANSPORT_INIT`, which sets its `size`. Read during `kmip_client_over`; it can be a local variable. |
 
 A transport that finds, before it writes anything, that it cannot send (a

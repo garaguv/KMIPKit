@@ -75,7 +75,8 @@ A batch is sent once: after that, adding to it, changing it and sending it again
 throw an `InvalidRequestError`. Ask the client or the pool for another. If the
 error of sending it says that nothing was sent (`nothing_was_sent()`: a batch
 with no request, a request hook that refused, a server that cannot be reached),
-the batch stays as it was, and can be sent again.
+the batch stays as it was, and can be sent again. `clear_settings()` (from 1.6.0 on)
+first takes back how it was to be sent; the requests stay.
 
 `Batch` can also be executed asynchronously via `async_pool.batch()` and
 `batch.send_async(stop_token)`, returning `std::future<BatchResults>`, or
@@ -130,7 +131,7 @@ kmipkit::EncryptResponse reencrypt(
 The *Decrypt* takes back the IV and the tag that the first *Encrypt* returned
 (AES-GCM has both), and the new ciphertext is kept with its
 own: without them neither opens. `gcm` is the *Cryptographic
-Parameters* of the three: the mode, its *Tag Length*, which GCM needs, and *Random
+Parameters* of the three: the mode, its *IV Length* and *Tag Length*, which GCM needs, and *Random
 IV*, for the server to make the IV.
 
 - **`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not

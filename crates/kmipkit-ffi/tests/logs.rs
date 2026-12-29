@@ -19,6 +19,10 @@ use kmipkit_c::item::{kmip_abi_version, kmip_library_version};
 use kmipkit_c::logs::*;
 use kmipkit_c::status::{KMIP_STATUS_INVALID_ARGUMENT, KMIP_STATUS_OK, kmip_status};
 
+#[path = "../../kmipkit-probe/tests/common/logs.rs"]
+#[allow(dead_code)]
+mod programs;
+
 fn turn() -> MutexGuard<'static, ()> {
     static TURN: Mutex<()> = Mutex::new(());
     TURN.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -356,6 +360,8 @@ fn a_program_that_speaks_first() {
             assert_eq!(set(9, None, 0), KMIP_STATUS_INVALID_ARGUMENT);
             assert_eq!(level(), KMIP_LOG_DEBUG);
         }
+        // Nor is there an environment to hold, with more rights.
+        Ok("nothing") => assert_eq!(level(), KMIP_LOG_OFF),
         // The mistake changed nothing: the program still speaks first.
         Ok("corrected") => {
             assert_eq!(set(9, None, 0), KMIP_STATUS_INVALID_ARGUMENT);
@@ -365,6 +371,38 @@ fn a_program_that_speaks_first() {
         other => panic!("{other:?}"),
     }
     line();
+}
+
+/// Who starts a program with more rights than their own (setuid) wrote its
+/// environment, and would choose a file that it writes.
+#[test]
+#[cfg(target_os = "linux")]
+fn the_environment_says_nothing_to_a_program_with_more_rights() {
+    let directory = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("logs-more-rights");
+    let _ = std::fs::remove_dir_all(&directory);
+    std::fs::create_dir_all(&directory).unwrap();
+    let program = std::env::current_exe().unwrap();
+    let Some(program) = programs::with_more_rights(program, &directory) else {
+        return;
+    };
+    for file in [Some(directory.join("a.log")), None] {
+        let mut program = Command::new(&program);
+        program
+            .args(["--ignored", "--exact", "--nocapture"])
+            .arg("a_program_that_speaks_first")
+            .env("KMIP_TEST_FIRST", "nothing")
+            .env("KMIPKIT_LOG", "debug")
+            .env_remove("KMIPKIT_LOG_FILE");
+        if let Some(file) = &file {
+            program.env("KMIPKIT_LOG_FILE", file);
+        }
+        let output = program.output().unwrap();
+        let errors = String::from_utf8_lossy(&output.stderr);
+        assert!(output.status.success(), "{errors}");
+        assert!(!errors.contains("kmipkit::"), "{errors}");
+        assert!(!file.is_some_and(|file| file.exists()));
+    }
+    std::fs::remove_dir_all(&directory).unwrap();
 }
 
 #[test]

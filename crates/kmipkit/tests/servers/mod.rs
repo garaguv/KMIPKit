@@ -10,17 +10,17 @@
 
 #![allow(dead_code)]
 
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, ErrorKind, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
 
 use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
 use kmipkit::spec::Operation;
 use kmipkit::transport::Encoding;
 use kmipkit::{Version, codec, ttlv};
-use openssl::ssl::{SslConnector, SslMethod, SslStream, SslVerifyMode, SslVersion};
+use openssl::ssl::{SslAcceptor, SslConnector, SslMethod, SslStream, SslVerifyMode, SslVersion};
 
 use crate::certificates::Certificates;
 use crate::fake::FakeServer;
@@ -33,6 +33,9 @@ pub struct Server {
     pub others: Arc<Mutex<Option<FakeServer>>>,
     /// How many connections it has accepted.
     pub connections: Arc<AtomicUsize>,
+    /// How many of them took up a TLS session of another: only those of a
+    /// server that gives sessions ([`serve_accepting`]).
+    pub resumed: Arc<AtomicUsize>,
     /// How many of them it has closed.
     closed: Arc<AtomicUsize>,
     /// How many more answers it will lose.
@@ -65,6 +68,57 @@ impl Server {
     }
 }
 
+/// A free port of the loopback interface, and the connections made to it, in
+/// the order they come: at `127.0.0.1` and, on a machine with IPv6, at `::1`.
+/// `localhost` is both, a client may try `::1` first, and Windows takes two
+/// seconds to say that nobody listens there, at every connection.
+pub fn listen() -> (u16, mpsc::IntoIter<TcpStream>) {
+    let (port, listeners) = loop {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        match TcpListener::bind(("::1", port)) {
+            Ok(other) => break (port, vec![listener, other]),
+            // Of another program, which `localhost` would reach.
+            Err(error) if error.kind() == ErrorKind::AddrInUse => {}
+            Err(_) => break (port, vec![listener]),
+        }
+    };
+    let (sender, connections) = mpsc::channel();
+    for listener in listeners {
+        let sender = sender.clone();
+        thread::spawn(move || {
+            for connection in listener.incoming().flatten() {
+                if sender.send(connection).is_err() {
+                    break;
+                }
+            }
+        });
+    }
+    (port, connections.into_iter())
+}
+
+/// A TLS server at [`listen`]'s port that waits `pause` before each handshake and
+/// hands each connection to `serve`, on a thread of its own: the port.
+pub fn serve_tls(
+    certificates: &Certificates,
+    pause: std::time::Duration,
+    serve: impl Fn(SslStream<TcpStream>) + Clone + Send + 'static,
+) -> u16 {
+    let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
+    let (port, connections) = listen();
+    thread::spawn(move || {
+        for tcp in connections {
+            thread::sleep(pause);
+            let Ok(stream) = acceptor.accept(tcp) else {
+                continue;
+            };
+            let serve = serve.clone();
+            thread::spawn(move || serve(stream));
+        }
+    });
+    port
+}
+
 /// Starts a server that serves every connection on a thread of its own and
 /// closes each after `requests_per_connection` requests, as a server does
 /// with a connection it considers idle. Zero means it never closes one.
@@ -72,6 +126,12 @@ pub fn serve(certificates: &Certificates, requests_per_connection: usize) -> Ser
     serve_rewriting(certificates, requests_per_connection, |_, response| {
         response
     })
+}
+
+/// A server as [`serve`] makes, that gives TLS sessions and takes them up.
+pub fn serve_with_sessions(certificates: &Certificates, tls: SslVersion) -> Server {
+    let acceptor = certificates.acceptor_with_sessions(tls).build();
+    serve_accepting(move || acceptor.clone(), 0, |_, response| response)
 }
 
 /// A server as [`serve`] makes, whose answers name another object than
@@ -110,6 +170,14 @@ pub fn serve_references(certificates: &Certificates) -> Server {
     server
 }
 
+/// A server as [`serve_references`] makes, whose links say the *Name* of the
+/// object they lead to ([`crate::fake::FakeServer::links_by_name`]).
+pub fn serve_links_by_name(certificates: &Certificates) -> Server {
+    let server = serve_references(certificates);
+    server.state.lock().unwrap().links_by_name = true;
+    server
+}
+
 /// A server as [`serve`] makes, of KMIP 3.0 and 2.1, whose key pairs and
 /// signatures are real ([`crate::fake::jose`]): what the tests of signing
 /// tokens send to.
@@ -117,7 +185,7 @@ pub fn serve_signing_tokens(certificates: &Certificates) -> Server {
     let server = serve(certificates, 0);
     let mut state = server.state.lock().unwrap();
     state.versions = vec![Version::V3_0, Version::V2_1];
-    state.signs_tokens = true;
+    (state.signs_tokens, state.authenticates) = (true, true);
     drop(state);
     server
 }
@@ -253,6 +321,21 @@ pub fn serve_talkative(certificates: &Certificates) -> Server {
     })
 }
 
+/// A server that reads one request, answers nothing, and is gone: its port is
+/// closed before the connection is.
+pub fn serve_once(certificates: &Certificates) -> u16 {
+    let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    thread::spawn(move || {
+        let (connection, _) = listener.accept().unwrap();
+        let mut stream = acceptor.accept(connection).unwrap();
+        read_message(&mut stream).unwrap();
+        drop(listener);
+    });
+    port
+}
+
 /// The name in the certificate of a second client.
 pub const OTHER_CLIENT: &str = "other";
 
@@ -272,11 +355,21 @@ fn serve_rewriting(
     rewrite: fn(&[u8], Vec<u8>) -> Vec<u8>,
 ) -> Server {
     let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    serve_accepting(move || acceptor.clone(), requests_per_connection, rewrite)
+}
+
+/// The same, with the TLS that `acceptor` gives for each connection.
+pub fn serve_accepting(
+    acceptor: impl Fn() -> SslAcceptor + Send + 'static,
+    requests_per_connection: usize,
+    rewrite: fn(&[u8], Vec<u8>) -> Vec<u8>,
+) -> Server {
+    let (port, incoming) = listen();
     let state = Arc::new(Mutex::new(FakeServer::new(&[Version::V2_1])));
     let connections = Arc::new(AtomicUsize::new(0));
     let (shared, counter) = (Arc::clone(&state), Arc::clone(&connections));
+    let resumed = Arc::<AtomicUsize>::default();
+    let taken_up = Arc::clone(&resumed);
     let (closed, losing) = <(Arc<AtomicUsize>, Arc<AtomicUsize>)>::default();
     let (closing, to_lose) = (Arc::clone(&closed), Arc::clone(&losing));
     let giving = Arc::<AtomicUsize>::default();
@@ -284,16 +377,16 @@ fn serve_rewriting(
     let others = Arc::<Mutex<Option<FakeServer>>>::default();
     let of_others = Arc::clone(&others);
     thread::spawn(move || {
-        for connection in listener.incoming() {
-            let Ok(connection) = connection else {
-                continue;
-            };
+        for connection in incoming {
             // Counted before the handshake: a client that connects only to
             // see that the server is there may be gone before it ends.
             counter.fetch_add(1, Ordering::SeqCst);
-            let Ok(mut stream) = acceptor.accept(connection) else {
+            let Ok(mut stream) = acceptor().accept(connection) else {
                 continue;
             };
+            if stream.ssl().session_reused() {
+                taken_up.fetch_add(1, Ordering::SeqCst);
+            }
             let state = Arc::clone(&shared);
             let (closing, to_lose) = (Arc::clone(&closing), Arc::clone(&to_lose));
             let to_give = Arc::clone(&to_give);
@@ -334,6 +427,7 @@ fn serve_rewriting(
         state,
         others,
         connections,
+        resumed,
         closed,
         losing,
         giving,
@@ -437,21 +531,32 @@ pub fn serve_deep(certificates: &Certificates, levels: usize) -> u16 {
 pub fn serve_https_as(
     certificates: &Certificates,
     reply: Reply,
-    mut server: FakeServer,
+    server: FakeServer,
 ) -> (u16, Seen) {
     let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    serve_https_accepting(acceptor, reply, server)
+}
+
+/// The same, with this TLS. `Seen` then has `"resumed"` for a connection that
+/// took up a TLS session of another.
+pub fn serve_https_accepting(
+    acceptor: SslAcceptor,
+    reply: Reply,
+    mut server: FakeServer,
+) -> (u16, Seen) {
+    let (port, connections) = listen();
     let seen = Seen::default();
     let log = seen.clone();
     thread::spawn(move || {
-        for (connection, tcp) in listener.incoming().enumerate() {
-            let tcp = tcp.unwrap();
+        for (connection, tcp) in connections.enumerate() {
             // An answer is two writes: not to wait for the first to be seen.
             let _ = tcp.set_nodelay(true);
             let Ok(stream) = acceptor.accept(tcp) else {
                 continue;
             };
+            if stream.ssl().session_reused() {
+                log.lock().unwrap().push((connection, "resumed".into()));
+            }
             let mut stream = BufReader::new(stream);
             let mut idle = false;
             while let Some(request) = read_request(&mut stream) {
@@ -528,10 +633,13 @@ pub const PROXY_HEADER: [u8; 28] = *b"\r\n\r\n\0\r\nQUIT\n\x21\x11\0\x0c\
 /// answer to another on one connection, and gives those answers, `<status>:<Content-Type>`
 /// with a space between two. `unreadable`: a JSON and an XML that cannot be read, and a
 /// *Query* in TTLV. `head`: a header with a space before its colon. `large`: the head of a
-/// request of more bytes than anything may have. `balanced`: the *Query* in TTLV, over a
+/// request of more bytes than anything may have. `once`: the *Query* in TTLV; `silent`: the
+/// same, after another connection that says nothing and stays until the answer. `balanced`: the
+/// *Query*, over a
 /// connection that starts, before the TLS, with the header of a balancer ([`PROXY_HEADER`]);
 /// `cut`: four bytes of that header, and the end; `slow`: that header, a byte each 50
-/// milliseconds. The two are `closed`. What every language tests its listener with.
+/// milliseconds. The two are `closed`, and so is a request to a listener that does not let
+/// this client in. What every language tests its listener with.
 pub fn post_to(certificates: &Certificates, port: u16, what: &str) -> String {
     let requests = match what {
         "unreadable" => vec![
@@ -547,7 +655,7 @@ pub fn post_to(certificates: &Certificates, port: u16, what: &str) -> String {
             );
             vec![head.into_bytes()]
         }
-        "balanced" => vec![posted_query()],
+        "balanced" | "once" | "silent" => vec![posted_query()],
         "cut" | "slow" => {
             let mut tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
             if what == "cut" {
@@ -562,20 +670,24 @@ pub fn post_to(certificates: &Certificates, port: u16, what: &str) -> String {
             }
             return "closed".into();
         }
-        _ => panic!("unreadable, head, large, balanced, cut or slow, not {what}"),
+        _ => panic!("unreadable, head, large, once, silent, balanced, cut or slow, not {what}"),
     };
     let mut tls = SslConnector::builder(SslMethod::tls_client()).unwrap();
     tls.set_verify(SslVerifyMode::NONE);
     tls.set_certificate(&certificates.client.certificate)
         .unwrap();
     tls.set_private_key(&certificates.client.key).unwrap();
+    let _silent = (what == "silent").then(|| TcpStream::connect(("127.0.0.1", port)).unwrap());
     let mut tcp = TcpStream::connect(("127.0.0.1", port)).unwrap();
     tcp.set_read_timeout(Some(std::time::Duration::from_secs(20)))
         .unwrap();
     if what == "balanced" {
         tcp.write_all(&PROXY_HEADER).unwrap();
     }
-    answers_to(tls.build().connect("localhost", tcp).unwrap(), &requests)
+    match tls.build().connect("localhost", tcp) {
+        Ok(stream) => answers_to(stream, &requests),
+        Err(_) => "closed".into(),
+    }
 }
 
 /// A request over HTTPS whose body is `body`.
@@ -676,12 +788,11 @@ pub fn answer(server: &mut FakeServer, request: &Request) -> Result<Vec<u8>, &'s
 /// where its document does.
 pub fn serve_text(certificates: &Certificates, encoding: Encoding) -> u16 {
     let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    let (port, connections) = listen();
     thread::spawn(move || {
         let mut server = FakeServer::new(&[Version::V2_1]);
-        for tcp in listener.incoming() {
-            let Ok(mut stream) = acceptor.accept(tcp.unwrap()) else {
+        for tcp in connections {
+            let Ok(mut stream) = acceptor.accept(tcp) else {
                 continue;
             };
             let mut received = Vec::new();
@@ -721,40 +832,29 @@ fn vendor_to_ttlv(encoding: Encoding, text: &str) -> Option<Vec<u8>> {
 /// ([`fake::echo`](crate::fake::echo)), in the same encoding: what the tests
 /// of the forms of JSON and XML look at.
 pub fn serve_echo(certificates: &Certificates) -> u16 {
-    let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
-    thread::spawn(move || {
-        for tcp in listener.incoming() {
-            let Ok(mut stream) = acceptor.accept(tcp.unwrap()) else {
+    serve_tls(certificates, std::time::Duration::ZERO, |mut stream| {
+        let mut received = Vec::new();
+        let mut chunk = [0; 4096];
+        while let Ok(read @ 1..) = stream.read(&mut chunk) {
+            received.extend_from_slice(&chunk[..read]);
+            let text = String::from_utf8_lossy(&received).trim().to_string();
+            let encoding = if text.starts_with('{') {
+                Encoding::Json
+            } else {
+                Encoding::Xml
+            };
+            // A document that is not complete does not decode.
+            let Some(request) = vendor_to_ttlv(encoding, &text) else {
                 continue;
             };
-            thread::spawn(move || {
-                let mut received = Vec::new();
-                let mut chunk = [0; 4096];
-                while let Ok(read @ 1..) = stream.read(&mut chunk) {
-                    received.extend_from_slice(&chunk[..read]);
-                    let text = String::from_utf8_lossy(&received).trim().to_string();
-                    let encoding = if text.starts_with('{') {
-                        Encoding::Json
-                    } else {
-                        Encoding::Xml
-                    };
-                    // A document that is not complete does not decode.
-                    let Some(request) = vendor_to_ttlv(encoding, &text) else {
-                        continue;
-                    };
-                    let mut response = from_ttlv(encoding, crate::fake::echo(&request, &text));
-                    response.push(b'\n');
-                    if stream.write_all(&response).is_err() {
-                        break;
-                    }
-                    received.clear();
-                }
-            });
+            let mut response = from_ttlv(encoding, crate::fake::echo(&request, &text));
+            response.push(b'\n');
+            if stream.write_all(&response).is_err() {
+                break;
+            }
+            received.clear();
         }
-    });
-    port
+    })
 }
 
 /// What [`serve_unreadable`] answers in JSON: a message that arrives whole
@@ -776,62 +876,48 @@ pub const UNREADABLE_TTLV: &[u8] = &[
 /// request: [`UNREADABLE_TTLV`], [`UNREADABLE_JSON`] or [`UNREADABLE_XML`].
 /// What the tests of keeping such an answer in the error send to.
 pub fn serve_unreadable(certificates: &Certificates) -> u16 {
-    let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
-    thread::spawn(move || {
-        for tcp in listener.incoming() {
-            let Ok(tcp) = tcp else { continue };
-            let Ok(mut stream) = acceptor.accept(tcp) else {
-                continue;
+    serve_tls(certificates, std::time::Duration::ZERO, |mut stream| {
+        let mut received = Vec::new();
+        let mut chunk = [0; 4096];
+        while let Ok(read @ 1..) = stream.read(&mut chunk) {
+            received.extend_from_slice(&chunk[..read]);
+            let answer = match received.first() {
+                Some(b'{') => UNREADABLE_JSON,
+                Some(b'<') => UNREADABLE_XML,
+                _ => UNREADABLE_TTLV,
             };
-            thread::spawn(move || {
-                let mut received = Vec::new();
-                let mut chunk = [0; 4096];
-                while let Ok(read @ 1..) = stream.read(&mut chunk) {
-                    received.extend_from_slice(&chunk[..read]);
-                    let answer = match received.first() {
-                        Some(b'{') => UNREADABLE_JSON,
-                        Some(b'<') => UNREADABLE_XML,
-                        _ => UNREADABLE_TTLV,
-                    };
-                    let whole = match received.first() {
-                        Some(b'{' | b'<') => {
-                            let encoding = if answer == UNREADABLE_JSON {
-                                Encoding::Json
-                            } else {
-                                Encoding::Xml
-                            };
-                            let text = String::from_utf8_lossy(&received).trim().to_string();
-                            vendor_to_ttlv(encoding, &text).is_some()
-                        }
-                        _ => received
-                            .get(..ttlv::HEADER_LEN)
-                            .and_then(|header| <&[u8; ttlv::HEADER_LEN]>::try_from(header).ok())
-                            .and_then(|header| {
-                                ttlv::message_length(header, &ttlv::Limits::default()).ok()
-                            })
-                            .is_some_and(|length| received.len() >= length),
-                    };
-                    if !whole {
-                        continue;
-                    }
-                    // A line break ends a text, as the other servers do;
-                    // after TTLV it would start the next message.
-                    let end: &[u8] = if answer == UNREADABLE_TTLV {
-                        b""
+            let whole = match received.first() {
+                Some(b'{' | b'<') => {
+                    let encoding = if answer == UNREADABLE_JSON {
+                        Encoding::Json
                     } else {
-                        b"\n"
+                        Encoding::Xml
                     };
-                    if stream.write_all(answer).is_err() || stream.write_all(end).is_err() {
-                        break;
-                    }
-                    received.clear();
+                    let text = String::from_utf8_lossy(&received).trim().to_string();
+                    vendor_to_ttlv(encoding, &text).is_some()
                 }
-            });
+                _ => received
+                    .get(..ttlv::HEADER_LEN)
+                    .and_then(|header| <&[u8; ttlv::HEADER_LEN]>::try_from(header).ok())
+                    .and_then(|header| ttlv::message_length(header, &ttlv::Limits::default()).ok())
+                    .is_some_and(|length| received.len() >= length),
+            };
+            if !whole {
+                continue;
+            }
+            // A line break ends a text, as the other servers do;
+            // after TTLV it would start the next message.
+            let end: &[u8] = if answer == UNREADABLE_TTLV {
+                b""
+            } else {
+                b"\n"
+            };
+            if stream.write_all(answer).is_err() || stream.write_all(end).is_err() {
+                break;
+            }
+            received.clear();
         }
-    });
-    port
+    })
 }
 
 /// Starts a server that answers every request a byte at a time, `pause`
@@ -840,12 +926,10 @@ pub fn serve_unreadable(certificates: &Certificates) -> u16 {
 /// exchange stops.
 pub fn serve_trickling(certificates: &Certificates, pause: std::time::Duration) -> u16 {
     let acceptor = certificates.acceptor(SslVersion::TLS1_3).build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-    let port = listener.local_addr().unwrap().port();
+    let (port, connections) = listen();
     thread::spawn(move || {
         let mut server = FakeServer::new(&[Version::V2_1]);
-        for connection in listener.incoming() {
-            let Ok(connection) = connection else { continue };
+        for connection in connections {
             let Ok(mut stream) = acceptor.accept(connection) else {
                 continue;
             };

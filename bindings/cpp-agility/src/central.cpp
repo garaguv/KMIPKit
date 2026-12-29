@@ -129,6 +129,7 @@ CentralServer CentralServer::start(const CentralOptions& options) {
     given.accept_timeout_ms = detail::c_limit(options.accept_timeout);
     given.max_message_size = options.max_message_size;
     given.max_depth = options.max_depth;
+    given.max_connections_per_client = options.max_connections_per_client;
     given.cipher_list = detail::c_str(ciphers);
     given.cipher_suites = detail::c_str(suites);
     if (options.minimum_tls_version) {

@@ -8,9 +8,11 @@ import "C"
 
 import (
 	"bytes"
+	"fmt"
 	"runtime"
 	"runtime/cgo"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -258,7 +260,10 @@ type ListenerOptions struct {
 	// StatusConfiguration from Listen; nothing asks for it on the terminal.
 	// It prints as <redacted>.
 	KeyPassphrase SecretText
-	// CAFile is a file with the CAs whose servers are accepted, PEM.
+	// CAFile is a file with the CAs whose servers are accepted, PEM. EVERY
+	// certificate of those CAs is accepted, also the one of another client of
+	// the KMS, unless ServerNames says which. A revocation list in it is
+	// refused: it goes in CRLFile.
 	CAFile string
 	// CAFiles are more files like it: those of all of them are accepted. From 1.5.0 on.
 	CAFiles []string
@@ -287,8 +292,9 @@ type ListenerOptions struct {
 	// HandshakeTimeout is how long the whole TLS handshake with a server
 	// that connected may take, however its reads and writes are spread:
 	// past it, the handshake fails and the connection is closed. 0, the
-	// default: Timeout; negative: no bound beyond Timeout for each read and
-	// write.
+	// default: Timeout, and 30 seconds at most; negative: no bound beyond
+	// Timeout for each read and write, and then Accept makes one handshake
+	// after another: a server that says nothing holds the rest.
 	HandshakeTimeout time.Duration
 	// MessageTimeout is how long a whole message may take on a connection,
 	// from its first byte to its last, however its bytes are spread: what is
@@ -333,6 +339,40 @@ type ListenerOptions struct {
 	// which writes in the encoding of the request (Connection.Encoding), and
 	// receives again. From 1.5.0 on.
 	HandOverUnreadable bool
+	// ServerNames are the names of the servers accepted, host names or IP
+	// addresses: only one whose certificate is for any of them is, as a client
+	// looks for the name of its server (in the Subject Alternative Name, or in
+	// the Common Name of a certificate that has no host name there). The rest
+	// fail the handshake, although a CA of these options signed their
+	// certificate. None, the default: every certificate of those CAs is
+	// accepted, which is enough only if they sign nothing but the certificates
+	// of the servers. From 1.6.0 on.
+	ServerNames []string
+	// CRLFile is a PEM file with the certificate revocation lists (CRL) that
+	// the certificate of whoever connects, and every one of its chain, is looked
+	// for in, as Options.CRLFile says for a client. It is read again for each
+	// connection, and the CAs with it. WHILE IT CANNOT BE USED, OR ITS Next
+	// Update HAS PASSED, NOBODY IS ACCEPTED: each handshake fails, and says why.
+	// "", the default: nothing is checked. From 1.6.0 on.
+	CRLFile string
+	// CRLPEM is the same as CRLFile, in memory: its lists are those of the
+	// listener while it lives. With both, every list counts. From 1.6.0 on.
+	CRLPEM []byte
+	// MaxHandshakes is how many servers may be between connecting and the end of
+	// their TLS handshake at once: those of Accept, and each Incoming until its
+	// handshake ends or it is closed. Who connects past it is closed at once. 0:
+	// the default, 64; math.MaxInt: no limit. Negative is refused. From 1.6.0 on.
+	MaxHandshakes int
+	// MaxHandshakesPerAddress is how many of them may come from one address, or
+	// from one network of 64 bits of IPv6. Behind a balancer or a NAT every
+	// server may come from the same: raise it there. 0: the default, 16;
+	// math.MaxInt: no limit. Negative is refused. From 1.6.0 on.
+	MaxHandshakesPerAddress int
+	// MaxMessageItems is the most items a request may have, counting each
+	// structure and each field. 0: the default, 262,144, or one for each 64
+	// bytes of MaxMessageSize if that is more. Negative is refused. From 1.6.0
+	// on.
+	MaxMessageItems int
 }
 
 // Listener is a port servers connect to. It can be used by several
@@ -340,15 +380,23 @@ type ListenerOptions struct {
 //
 // Accept waits for ListenerOptions.AcceptTimeout (5 minutes unless told
 // otherwise) and then fails with an error of kind StatusTimeout: nothing is
-// wrong, and a loop that serves accepts again. Close, from any goroutine,
+// wrong, and a loop that serves accepts again. So it does after one of kind
+// StatusTLS: who connected is not accepted, or did not finish its handshake in
+// time, which anybody who reaches the port can cause, and the listener is still
+// usable. Close, from any goroutine,
 // interrupts an Accept that waits within a few milliseconds: it fails with
 // an error of kind StatusListenerClosed, and so does every Accept after it,
-// which is where such a loop ends:
+// which is where such a loop ends. An error of Serve is of that connection, not
+// of the listener:
 //
 //	for {
 //		connection, err := listener.Accept()
 //		if errors.Is(err, kmipkit.StatusTimeout) {
 //			continue // nobody connected in the accept timeout: accept again
+//		}
+//		if errors.Is(err, kmipkit.StatusTLS) {
+//			log.Print("not accepted: ", err)
+//			continue // of that connection: the listener goes on
 //		}
 //		if errors.Is(err, kmipkit.StatusListenerClosed) {
 //			return nil // another goroutine closed it: the end
@@ -356,7 +404,9 @@ type ListenerOptions struct {
 //		if err != nil {
 //			return err
 //		}
-//		_, err = connection.Serve(handler)
+//		if _, err := connection.Serve(handler); err != nil {
+//			log.Print("a connection failed: ", err)
+//		}
 //		connection.Close()
 //	}
 type Listener struct {
@@ -374,6 +424,15 @@ type Listener struct {
 // elsewhere and must not start open to anyone. From 1.4.0 on.
 func (o *ListenerOptions) VerifiesClients() bool {
 	return o == nil || !o.InsecureAcceptAnyone
+}
+
+// Format writes the options as fmt does, with HTTPSPath up to its query, which
+// may have a token. From 1.6.0 on.
+func (o ListenerOptions) Format(state fmt.State, verb rune) {
+	type plain ListenerOptions
+	shown := plain(o)
+	shown.HTTPSPath, _, _ = strings.Cut(shown.HTTPSPath, "?")
+	fmt.Fprintf(state, fmt.FormatString(state, verb), shown)
 }
 
 // Listen starts listening.
@@ -411,6 +470,12 @@ func Listen(options *ListenerOptions) (*Listener, error) {
 	c.max_depth = a.count("ListenerOptions.MaxDepth", options.MaxDepth)
 	c.naming = a.naming(options.Naming)
 	c.hand_over_unreadable = C.bool(options.HandOverUnreadable)
+	c.server_names = a.texts(options.ServerNames)
+	c.crl_file = a.cTextOrNil(options.CRLFile)
+	c.crl_pem = a.bytes(options.CRLPEM)
+	c.max_handshakes = a.count("ListenerOptions.MaxHandshakes", options.MaxHandshakes)
+	c.max_handshakes_per_address = a.count("ListenerOptions.MaxHandshakesPerAddress", options.MaxHandshakesPerAddress)
+	c.max_message_items = a.count("ListenerOptions.MaxMessageItems", options.MaxMessageItems)
 	if a.err != nil {
 		return nil, a.err
 	}
@@ -436,8 +501,7 @@ func (l *Listener) Address() string { return original(l.self, l).address }
 
 // Incoming waits for a server to connect, as Accept does, and gives it
 // before the TLS handshake: look at who connected (Incoming.Peer) and make
-// the handshake (Incoming.Handshake) in a goroutine of the connection's own,
-// so that a slow one holds no other.
+// the handshake (Incoming.Handshake) in a goroutine of the connection's own.
 func (l *Listener) Incoming() (*Incoming, error) {
 	l = original(l.self, l)
 	l.mu.RLock()

@@ -52,7 +52,7 @@ this one may use what is not released yet of `kmipkit`.
 `KMIPKIT_LIBRARY` names the core's ([installation](install.md));
 `kmipkit_agility.load_library(path)`, called first, does the same. Without
 either, it is the one inside the package, if the package came as a wheel;
-then the library is looked for by its name where the system's loader looks.
+then one installed on the system, where the core's is looked for.
 
 ## The pieces
 
@@ -130,7 +130,7 @@ def example(client: Client, guard: Guard) -> int:
         # 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
         made = client.send(symmetric_key(CryptographicAlgorithm.DES, 64)).unique_identifier
         print("the policy did not refuse a DES key", file=sys.stderr)
-        retire(client, str(made))
+        retire(client, made)
         return 1
     except Refused as refused:
         print(f"refused, as the policy says: {refused.message}")
@@ -163,7 +163,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.key(client, name)` | The identifier of the *Active* key named `name`. |
 | `guard.rotate(client, recipe, name, offset=None)` | Gives it new material. `offset` is the seconds until the new key is *Active*. Returns a `Rotated`. |
 | `guard.rotate_if_due(client, recipe, name, offset=None)` | The same if the key is older than the `rotate_every` of its recipe; if not, None. |
-| `guard.inventory(client, page_size=500)` | Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*. |
+| `guard.inventory(client, page_size=500, *, time_limit=None)` | Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*. `time_limit`, from 1.6.0 on, is how long it may take in all, a `timedelta` ([how long it may take](../agility.md#the-inventory)): an hour with None, and with zero; negative, for as long as it takes. |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (None if one could not be read, or there is no public key); and `problems`. |
 | `RotationProblem`, `RotationProblemKind` | The `message`, with the identifier of the key, and the `kind`: `NAME_NOT_MOVED`, `NOT_ACTIVE`, `DATES`, `REPLACED_NOT_ACTIVE`, `NOT_MARKED`, `UNREAD`, `NOT_AS_RECIPE` ([what to do with each](../agility.md#rotating-a-key)); `OTHER`, one of a later library. |
 | `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on): the `keys` there are when they are called, so `dataclasses.replace(inventory, keys=[...])` writes only some, or as the program changed them (from 1.4.0 on; before, what the server had said). Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; None if it is not known; from 1.2.0 on), `made_under`, `policies` and `recipe` (those its mark names), `today`, `due` (None if it is not known) and `error`, why it could not be read. |
@@ -209,13 +209,15 @@ key = guard.key(client, name)
 order = b"order 1: 3 pens"
 gcm = CryptographicParameters(
     block_cipher_mode=BlockCipherMode.GCM,
-    tag_length=16,  # in bytes: GCM needs it
+    iv_length=96,  # in bits
+    tag_length=16,  # in bytes: GCM needs both
     cryptographic_algorithm=CryptographicAlgorithm.AES,
 ).to_item()
 # To encrypt, the server makes the IV, and returns it.
 gcm_random_iv = CryptographicParameters(
     block_cipher_mode=BlockCipherMode.GCM,
-    tag_length=16,  # in bytes: GCM needs it
+    iv_length=96,  # in bits
+    tag_length=16,  # in bytes: GCM needs both
     cryptographic_algorithm=CryptographicAlgorithm.AES,
     random_iv=True,
 ).to_item()
@@ -337,7 +339,7 @@ policy nor a guard: a client is enough.
 
 | Item | What it is |
 |---|---|
-| `certificates(client, within, page_size=500)` | The certificates the client sees: a `CertificateInventory`. `within` is a `timedelta`; `page_size`, the *Maximum Items* of each *Locate*. |
+| `certificates(client, within, page_size=500, *, time_limit=None)` | The certificates the client sees: a `CertificateInventory`. `within` is a `timedelta`; `page_size`, the *Maximum Items* of each *Locate*. `time_limit` is that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). |
 | `renew_certificate(client, certificate, *, offset, public_key, certificate_request, attributes)` | Has the server issue it again: a `Renewed`. All that is named may be left out: `offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. `certificate` and `public_key` may be an `Id.reference`, a *Reference* of KMIP 3.0 (from 1.4.0 on). A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name. |
 | `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before`, `not_after`, `public_key`, `replaced_by`, `expiring` (None if it is not known) and `error`; from 1.4.0 on, `signature_algorithm` (its name in OpenSSL), `key_algorithm` (that of its public key, its name in KMIP) and `key_length` (of an RSA, a DSA or an EC key). |
 | `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `NOT_AS_REPLACED` is only of a renewal. |
@@ -373,7 +375,7 @@ def expiring(client: Client) -> None:
 
 <!-- python-example: bindings/python-agility/examples/certificate_expiry.py#renew -->
 ```python
-def renew(client: Client, identifier: str) -> None:
+def renew(client: Client, identifier: str | Id) -> None:
     # Of a new key: with its public_key, or a certificate_request.
     renewed = renew_certificate(client, identifier)
     print(f"renewed: {renewed.created.unique_identifier!r} replaces {identifier!r}")
@@ -393,7 +395,7 @@ policies](../agility.md#without-policies).
 
 | Item | What it is |
 |---|---|
-| `inventory(client, page_size=500)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `made_under` is `MadeUnder.NOT_ASKED`, `today.rules` is `Rules.NOT_ASKED`, `policies` is empty, and `recipe` and `due` are None. `error` also says which attribute the server gave and cannot be read. |
+| `inventory(client, page_size=500, *, time_limit=None)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `made_under` is `MadeUnder.NOT_ASKED`, `today.rules` is `Rules.NOT_ASKED`, `policies` is empty, and `recipe` and `due` are None. `error` also says which attribute the server gave and cannot be read. |
 | `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. `ValueError` if your program made one of the two without its `json`. |
 
 The texts of the inventory come from the server: escape them before they go to a
@@ -425,10 +427,11 @@ What each does, and what to be careful with, in every language:
 | Item | What it is |
 |---|---|
 | `guard.migrate(client, recipe, name)` | Replaces the key `name` if it is not what the recipe says now: a `Rotated`, as a rotation, or None if there was nothing to do. The new key is named with `MIGRATING_SUFFIX` until it gets the name. |
-| `guard.reencrypt(client, recipe, name, data, *, cryptographic_parameters=None, through_the_client=False)` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or None if that key had encrypted it already. The parameters are for the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); None for the key's own. |
+| `guard.reencrypt(client, recipe, name, data, *, cryptographic_parameters=None, through_the_client=False, old_keys=())` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or None if that key had encrypted it already. The parameters are for the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*); None for the key's own. `old_keys` as below. |
 | `guard.sign_dual(client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. With a rule on the hash, write it in the parameters of an RSA or ECDSA key ([how the rules are applied](../agility.md#two-signatures)). |
 | `guard.verify_dual(client, data, signatures, *, one_is_enough=False, accept_denied=False, without_private_key=False)` | Returns if the two are what was asked for, and only then, what each is: two `SignatureCheck`. |
 | `Encrypted` | All that *Decrypt* needs: `unique_identifier` of the key, `data`, `iv_counter_nonce`, `authenticated_encryption_tag`, `authenticated_encryption_additional_data`, `cryptographic_parameters` (an `Item`) and `reference` (as in `KeySignature`). `Encrypted.of(answer)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference* (from 1.5.0 on). Store all of it, and the old one until then. |
+| `OldKey` | What the program knows of an old key, for `old_keys` (from 1.6.0 on): its `unique_identifier`, the `cryptographic_parameters` the data under it has to say, or None, and `reference`. The key and the parameters of the data have to be those of one of them; other data is `REFUSED`, and is not decrypted. Without `old_keys`, the key in use and those it replaced, by the server's links, and data with a tag ([why](../agility.md#re-encrypting-what-the-old-key-encrypted)). |
 | `SignWith` | A `recipe`, a `name`, and `cryptographic_parameters` if needed. |
 | `KeySignature` | `public_key`, `signature`, `cryptographic_parameters` and `reference`: whether the public key is a *Reference* of KMIP 3.0, also in what `sign_dual` gives from a server that names its keys so; `False` by default (from 1.4.0 on). Keep it with the rest; in a request of your own, such a key is `Id.reference(public_key)`. |
 | `SignatureCheck`, `SignatureState` | The `state` (`VALID`, `INVALID`, `DENIED`, `UNKNOWN`) and, of the last two, `why`. What a later library says and this package does not know is `UNKNOWN`. |
@@ -502,7 +505,7 @@ except AgilityError as why:
 if moved is not None:
     # Here a program stores all of `moved`, and only then drops `kept`.
     read = client.decrypt(
-        moved.unique_identifier,
+        Id.reference(moved.unique_identifier) if moved.reference else moved.unique_identifier,
         moved.data,
         cryptographic_parameters=gcm,
         iv_counter_nonce=moved.iv_counter_nonce,
@@ -517,7 +520,16 @@ Two signatures, and whether both are good:
 <!-- python-example: bindings/python-agility/examples/policy_migrate.py#sign -->
 ```python
 contract = b"contract 1"
-keys = (SignWith("archive-rsa", rsa), SignWith("archive-ed25519", ed25519))
+# An RSA key has to be told how it signs; Ed25519 has one way.
+pss = CryptographicParameters(
+    cryptographic_algorithm=CryptographicAlgorithm.RSA,
+    padding_method=PaddingMethod.PSS,
+    hashing_algorithm=HashingAlgorithm.SHA_256,
+    salt_length=32,  # that of the digest
+    mask_generator=MaskGenerator.MGF1,
+    mask_generator_hashing_algorithm=HashingAlgorithm.SHA_256,
+).to_item()
+keys = (SignWith("archive-rsa", rsa, pss), SignWith("archive-ed25519", ed25519))
 signed = guard.sign_dual(client, keys, contract)
 # It returns only if both are good.
 checks = guard.verify_dual(client, contract, signed)
@@ -653,7 +665,7 @@ Reading the mark:
 
 <!-- python-example: bindings/python-agility/examples/policy_tag.py#read -->
 ```python
-def mark(client: Client, key: str) -> str | None:
+def mark(client: Client, key: str | Id) -> str | None:
     """The mark of a key, as the server keeps it; None if it has none. A key
     may have several Application Specific Information, each of a namespace:
     the guard's is one."""
@@ -678,7 +690,7 @@ information = Item.structure(
     Item.text(Tag.APPLICATION_DATA, found_mark),
 )
 located = client.locate(attributes=Attributes().add_item(information))
-found = [str(identifier) for identifier in located.unique_identifiers or []]
+found = list(located.unique_identifiers or ())
 print(f"a Locate by it finds {len(found)} key(s), {key} among them: {key in found}")
 ```
 
@@ -711,14 +723,14 @@ with Policy.from_file(SAMPLE) as policy, Guard(policy, Mode.ENFORCE) as guard:
 
 <!-- python-example: bindings/python-agility/examples/policy_async.py#create -->
 ```python
-async def create_key(pool: AsyncPool, guard: Guard, recipe: str, name: str) -> str:
+async def create_key(pool: AsyncPool, guard: Guard, recipe: str, name: str) -> str | Id:
     """Makes the key the recipe says, with the request the guard writes: what
     `guard.create_key` does on a client, without blocking."""
     request = guard.key_request(recipe, name, pool.version)
     if not isinstance(request, CreateRequest):
         raise ValueError(f"{recipe} is the recipe of a pair")
     created = await pool.send(request)
-    return str(created.unique_identifier)
+    return created.unique_identifier
 ```
 
 <!-- python-example: bindings/python-agility/examples/policy_async.py#async -->
@@ -897,17 +909,17 @@ its *Name* is read back, so that nothing of someone else's is removed:
 
 <!-- python-example: bindings/python-agility/examples/policy_from_kmip.py#publish -->
 ```python
-def publish(admin: Client, name: str, text: str) -> str:
+def publish(admin: Client, name: str, text: str) -> str | Id:
     """Keeps `text` on the server as an Opaque Object named `name`."""
     policy = Item.structure(
         Tag.OPAQUE_OBJECT,
         Item.enumeration(Tag.OPAQUE_DATA_TYPE, POLICY_DATA_TYPE),
         Item.bytes(Tag.OPAQUE_DATA_VALUE, text.encode()),
     )
-    return str(admin.register(policy, name=name).unique_identifier)
+    return admin.register(policy, name=name).unique_identifier
 
 
-def retire_policy(admin: Client, identifier: str, name: str) -> None:
+def retire_policy(admin: Client, identifier: str | Id, name: str) -> None:
     """Removes the object, once its Get Attributes says it is named `name`:
     never an object of someone else's."""
     answer = admin.get_attributes(identifier, attribute_references=[Tag.NAME])
@@ -934,7 +946,7 @@ for change in store.refresh():
 try:
     made = client.send(symmetric_key(CryptographicAlgorithm.CHACHA20, 256))
     print("the new version did not refuse ChaCha20", file=sys.stderr)
-    retire(client, str(made.unique_identifier))
+    retire(client, made.unique_identifier)
     return 1
 except Refused as refused:
     print(f"refused, as the new version says: {refused.message}")
@@ -956,8 +968,10 @@ refused, as the new version says: KMIPKit: the request was refused before it was
 A store given trusted keys (`signed_by`) takes only policies signed with
 one of their private keys, and a new version only if its `serial` is
 higher than the one in force
-([signed policies](../agility/policy-format.md#signed-policies)). The
-example signs the sample policy, sees a change made without the key
+([signed policies](../agility/policy-format.md#signed-policies)).
+With None, the default, no signature is asked for; an empty list is a
+`ValueError`, as in a central server and in `validate`.
+The example signs the sample policy, sees a change made without the key
 refused, a later signed version put in force, and the first version, put
 back with its good signature, refused for its serial
 ([`policy_signed.py`](../../bindings/python-agility/examples/policy_signed.py)):
@@ -989,7 +1003,7 @@ with (
     try:
         made = client.send(symmetric_key(CryptographicAlgorithm.AES, 128))
         print("an unsigned change was put in force", file=sys.stderr)
-        retire(client, str(made.unique_identifier))
+        retire(client, made.unique_identifier)
         return 1
     except Refused:
         print("AES-128 is still refused")
@@ -1047,9 +1061,11 @@ and `port`, which a closed one still says, `refresh()` (the names of the policie
 (a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding`
 and its `StandingState` for each policy), the `problems`, and `has_trouble`, whether something needs a
 person: a problem, a program that no line of `clients.yaml` names (its `line` is
-`None`), or a policy that a program refused (from 1.5.0 on). `validate`, `deprecate` and
+`None`), a policy that a program refused (from 1.5.0 on) or, from 1.6.0 on, a status
+`written` over 60 seconds ago: the server writes its file every 10, so it does not run, or
+cannot write. `validate`, `deprecate` and
 `restore` are its commands, and need no server: `validate(folder,
-clients=None, keys=(), state=None)` gives a line for each mistake of the
+clients=None, keys=None, state=None)` gives a line for each mistake of the
 folder, none if it can be published; `deprecate(folder, name, signing=None)`
 and `restore` give the file they wrote, signed again with `signing` if the
 policy is signed.
@@ -1060,7 +1076,9 @@ certificate), `address` (from where it connected), `connected`, `listening`,
 `policies` (None if no line of `clients.yaml` matches it) and `deliveries`. A
 `Delivery` is the last version of a policy sent to it: `policy`, `object` (its
 *Unique Identifier*), `answer` (a `DeliveryAnswer`: `APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why`.
-From 1.4.0 on.
+From 1.4.0 on. `identity` and `why`, here and in the status, are text that a program
+chose: take it as untrusted, and escape it (`!r`) before a terminal or a log
+sees it.
 
 The certificate of the server is given in one of three ways; the authorities of
 the clients, in one of two or in both:
@@ -1083,8 +1101,9 @@ and how long a whole message may take:
 | `cipher_list`, `cipher_suites` | unset: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is an `AgilityError` with `CONFIGURATION`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `timeout` | unset: 30 seconds | A `timedelta`: how long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, as the three rows below. |
 | `accept_timeout` | unset: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
-| `max_message_size` | 0: 16 MiB | The largest message accepted, in bytes. |
+| `max_message_size` | 0: 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
 | `max_depth` | 0: 64 | The deepest nesting accepted, at most 128. |
+| `max_connections_per_client` | 0: 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
 | `message_timeout` | unset: 120 seconds, or `timeout` if that is longer or for ever | A `timedelta`: how long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on). From 1.2.0 on. |
 
 A central server and a program of the same process that listens to it

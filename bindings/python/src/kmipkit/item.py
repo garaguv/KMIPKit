@@ -16,7 +16,7 @@ cannot be written this way.
 The structures built most have a class with named fields whose
 `to_item()` gives the same item (`kmipkit.structures`:
 `CryptographicParameters(block_cipher_mode=BlockCipherMode.GCM,
-tag_length=16).to_item()`).
+iv_length=96, tag_length=16).to_item()`).
 
 An item belongs to Python and is freed (its secrets erased) when it is no
 longer used. What is read from another item (`item[0]`, `child`, `find`,
@@ -34,14 +34,12 @@ import weakref
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from ctypes import (
-    addressof,
     byref,
     c_bool,
     c_char_p,
     c_int32,
     c_int64,
     c_size_t,
-    c_uint8,
     c_uint16,
     c_uint32,
     c_void_p,
@@ -53,9 +51,9 @@ from typing import Any, NamedTuple, NoReturn
 
 from . import _ffi, _library
 from ._life import received, taken
-from ._values import buffer, flag, number, text, wipe
+from ._values import buffer, flag, number, text, utf8, wipe
 from .constants import Encoding, ItemType, LinkType, Tag, Version
-from .errors import KmipError, check
+from .errors import check
 
 
 def _lib() -> Any:
@@ -67,7 +65,7 @@ def _whole(kind: int, tag: int, value: str) -> Any:
     read can have it. None for any other."""
     if not isinstance(value, str) or "\0" not in value:
         return None
-    text = value.encode("utf-8")
+    text = utf8(value, "a text of KMIP")
     return _library.lib().kmip_item_text_of(_tag(tag), kind, text, len(text))
 
 
@@ -528,6 +526,7 @@ class Item:
         *,
         max_message_size: int | None = None,
         max_depth: int | None = None,
+        max_message_items: int | None = None,
     ) -> Item:
         """Reads an item from TTLV, or from the text of JSON or XML.
 
@@ -536,15 +535,21 @@ class Item:
         nesting (at most 128): what is beyond either raises `KmipError`, as
         anything else that cannot be read. With one of them set, the other,
         or 0, is 16 MiB or 64 levels. With none: TTLV of any size and JSON
-        and XML up to 16 MiB, nested up to 64 levels. Both are from 1.4.0 on."""
+        and XML up to 16 MiB, nested up to 64 levels. Both are from 1.4.0 on.
+
+        `max_message_items`, from 1.6.0 on, is the most items, counting each
+        structure and each field: with one of the three set and not this one,
+        or 0, 262,144, or one for each 64 bytes of `max_message_size` if that
+        is more."""
         encoding = number(encoding, c_uint32, "the encoding")
         limits = None
-        if max_message_size is not None or max_depth is not None:
-            size = 0 if max_message_size is None else max_message_size
-            depth = 0 if max_depth is None else max_depth
+        given = (max_message_size, max_depth, max_message_items)
+        if any(limit is not None for limit in given):
+            size, depth, items = (0 if limit is None else limit for limit in given)
             limits = (
                 number(size, c_size_t, "max_message_size"),
                 number(depth, c_size_t, "max_depth"),
+                number(items, c_size_t, "max_message_items"),
             )
         keep: list[Any] = []
         names = None if naming is None else naming._c(keep)
@@ -795,22 +800,11 @@ class Item:
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Item):
             return NotImplemented
-        if self._handle == other._handle:
-            return True
-        copies: list[bytearray] = []
-        try:
-            for item in (self, other):
-                with item._encoded() as out:
-                    memory = (c_uint8 * out.len).from_address(addressof(out.data.contents))
-                    copies.append(bytearray(memory))
-            return copies[0] == copies[1]
-        except KmipError:
-            # An item that cannot be written is equal to none.
-            return False
-        finally:
-            # They may hold a key.
-            for copy in copies:
-                copy[:] = bytes(len(copy))
+        # Always in the same order: two threads may compare the same two.
+        first, second = sorted((self, other), key=lambda item: item._handle)
+        with first._lock, second._lock:
+            same: bool = _library.lib().kmip_item_equal(first._handle, second._handle)
+        return same
 
     __hash__ = None  # type: ignore[assignment]
 
@@ -838,14 +832,11 @@ def _shown(item: Item) -> str:
     type, never by its text; names, and what is hidden, by `Item.describe`,
     which hides what may be secret."""
     if item.type == ItemType.STRUCTURE:
-        fields = list(item)
         # A Name of KMIP 2.x is its text.
-        if item.tag == Tag.NAME and fields and fields[0].tag == Tag.NAME_VALUE:
-            text = fields[0].get_text()
-            if text is not None:
-                return f"Name={text!r}"
-        return _field(item, iter(item.describe().splitlines()))
-    head, value = _line(item.describe().removesuffix("\n"))
+        first = item[0] if item.tag == Tag.NAME and len(item) else None
+        text = first.get_text() if first is not None and first.tag == Tag.NAME_VALUE else None
+        return _on_one_line(item.describe()) if text is None else f"Name={text!r}"
+    head, _, value = item.describe().partition("\n")[0].partition(": ")
     text = None if value == "(hidden)" else item.get_text()
     if text is not None:
         return f"{head}={text!r}"
@@ -857,22 +848,29 @@ def _shown(item: Item) -> str:
     return f"{head}={value}"
 
 
-def _field(item: Item, lines: Iterator[str]) -> str:
-    """An item as `describe` writes it, `Name=value` (a text as it is, with
-    a line break as `\\n`), or a structure as `Name={...}`. `lines` are those
-    of `describe` from this item on, one for each: what is secret inside a
-    structure depends on the structure, so each is not described alone."""
-    head, value = _line(next(lines))
-    if item.type != ItemType.STRUCTURE:
-        return f"{head}={value}"
-    return f"{head}={{{', '.join(_field(field, lines) for field in item)}}}"
-
-
-def _line(line: str) -> tuple[str, str]:
-    """The name and the value in a line of `describe`, which has every line
-    break of a text escaped; a structure has no value."""
-    head, _, value = line.strip(" ").partition(": ")
-    return head, value
+def _on_one_line(described: str) -> str:
+    """What `Item.describe` writes, on one line: `Name=value` (a text as it is,
+    with a line break as `\\n`), or a structure as `Name={...}`. It has all that
+    is needed, so nothing of the item is copied: a structure has no value, and
+    what is inside it is after it, with two spaces more."""
+    shown: list[str] = []
+    levels = 0  # The structures that are open.
+    between = ""
+    end = ""
+    for line in described.splitlines():
+        if line.startswith("... ("):  # It was cut here.
+            end = f" {line}"
+            break
+        field = line.lstrip(" ")
+        level = (len(line) - len(field)) // 2
+        if level < levels:
+            shown.append("}" * (levels - level))
+            between = ", "
+        name, found, value = field.partition(": ")
+        shown.append(f"{between}{name}={value if found else '{'}")
+        levels = level if found else level + 1
+        between = ", " if found else ""
+    return f"{''.join(shown)}{'}' * levels}{end}"
 
 
 def tag_name(tag: int) -> str | None:
@@ -1167,21 +1165,22 @@ def decode_memory(
     length: int,
     encoding: int = Encoding.TTLV,
     names: Any = None,
-    limits: tuple[int, int] | None = None,
+    limits: tuple[int, int, int] | None = None,
 ) -> Item:
     """Reads an item from memory of C, which is not copied into Python.
-    `limits` are the most bytes and the deepest nesting, 0 for the default of
-    each; without them, TTLV of any size."""
+    `limits` are the most bytes, the deepest nesting and the most items, 0 for
+    the default of each; without them, TTLV of any size."""
     error = c_void_p()
     with received(_lib().kmip_item_free) as out:
         if limits is not None:
-            status = _library.lib().kmip_item_decode_with(
+            status = _library.lib().kmip_item_decode_within(
                 encoding,
                 given,
                 length,
                 None if names is None else byref(names),
                 limits[0],
                 limits[1],
+                limits[2],
                 byref(out),
                 byref(error),
             )

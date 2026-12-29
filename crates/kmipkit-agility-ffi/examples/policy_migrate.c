@@ -50,10 +50,10 @@ static kmip_status make(kmip_client *client, const kmip_agility_guard *guard, co
     kmip_status status =
         kmip_agility_create_key(client, guard, recipe, name, made, refused, error);
     if (status == KMIP_STATUS_OK) {
-        status = common_activate(client, made->unique_identifier.text, error);
+        status = common_activate(client, made->unique_identifier, error);
     }
     if (status == KMIP_STATUS_OK && made->public_key.text != NULL) {
-        status = common_activate(client, made->public_key.text, error);
+        status = common_activate(client, made->public_key, error);
     }
     return status;
 }
@@ -99,7 +99,9 @@ static kmip_status data(kmip_client *client, const kmip_agility_guard *guard, co
     kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     fields.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
     fields.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
-    const int32_t tag_length = 16; /* in bytes: GCM needs it */
+    const int32_t iv_length = 96; /* in bits */
+    const int32_t tag_length = 16; /* in bytes: GCM needs both */
+    fields.iv_length = &iv_length;
     fields.tag_length = &tag_length;
     kmip_item *gcm = kmip_item_cryptographic_parameters(&fields);
     /* To encrypt, the server makes the IV, and returns it. */
@@ -201,13 +203,30 @@ static kmip_status signatures(kmip_client *client, const kmip_agility_guard *gua
     kmip_agility_sign_with one = KMIP_AGILITY_SIGN_WITH_INIT;
     one.recipe = "archive-rsa";
     one.name = rsa;
+    /* An RSA key has to be told how it signs; Ed25519 has one way. */
+    const int32_t salt = 32; /* that of the digest */
+    kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
+    fields.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_RSA;
+    fields.padding_method = KMIP_PADDING_METHOD_PSS;
+    fields.hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256;
+    fields.salt_length = &salt;
+    fields.mask_generator = KMIP_MASK_GENERATOR_MGF1;
+    fields.mask_generator_hashing_algorithm = KMIP_HASHING_ALGORITHM_SHA_256;
+    kmip_item *pss = kmip_item_cryptographic_parameters(&fields);
+    kmip_buffer parameters = KMIP_BUFFER_INIT;
+    kmip_status status = kmip_item_encode(pss, KMIP_ENCODING_TTLV, &parameters, error);
+    kmip_item_free(pss);
+    one.cryptographic_parameters = (kmip_bytes){parameters.data, parameters.len};
     kmip_agility_sign_with other = KMIP_AGILITY_SIGN_WITH_INIT;
     other.recipe = "archive-ed25519";
     other.name = ed25519;
     const kmip_bytes contract = bytes_of("contract 1");
     kmip_agility_step dual = KMIP_AGILITY_STEP_INIT;
-    kmip_status status =
-        kmip_agility_sign_dual(client, guard, &one, &other, contract, &dual, refused, error);
+    if (status == KMIP_STATUS_OK) {
+        status = kmip_agility_sign_dual(client, guard, &one, &other, contract, &dual, refused,
+                                        error);
+    }
+    kmip_buffer_free(&parameters);
     if (status != KMIP_STATUS_OK) {
         return status;
     }
@@ -300,10 +319,10 @@ int main(void)
     if (status == KMIP_STATUS_OK) {
         status = signatures(client, guard, rsa, ed25519, &refused, &error);
     }
-    common_retire(client, migrated.unique_identifier.text);
+    common_retire(client, migrated.unique_identifier);
     for (size_t index = 0; index < 3; index++) {
-        common_retire(client, made[index].unique_identifier.text);
-        common_retire(client, made[index].public_key.text);
+        common_retire(client, made[index].unique_identifier);
+        common_retire(client, made[index].public_key);
         kmip_agility_created_free(&made[index]);
     }
     kmip_agility_step_free(&migrated);

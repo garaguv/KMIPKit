@@ -87,7 +87,7 @@ func example(ctx context.Context, client *kmipkit.Client) error {
 	if err != nil {
 		return err
 	}
-	defer common.Retire(ctx, client, registered.UniqueIdentifier.Text)
+	defer common.Retire(ctx, client, registered.UniqueIdentifier)
 
 	password, err := secret(ctx, client, "name="+name)
 	if err != nil {

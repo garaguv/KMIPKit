@@ -280,7 +280,7 @@ transport is an `AsyncTransport`: its `exchange` is a coroutine.
 ```python
 import asyncio
 
-from kmipkit import AsyncPool
+from kmipkit import AsyncPool, message_length
 from kmipkit.constants import Version
 
 
@@ -294,8 +294,9 @@ class Stream:
     async def exchange(self, request: bytes) -> bytes:
         self.writer.write(request)
         await self.writer.drain()
-        header = await self.reader.readexactly(8)  # a tag, a type and a length
-        return header + await self.reader.readexactly(int.from_bytes(header[4:], "big"))
+        header = await self.reader.readexactly(8)
+        length = message_length(header)  # an error if it is larger than 16 MiB
+        return header + await self.reader.readexactly(length - len(header))
 
     def close(self) -> None:  # optional, and not a coroutine
         self.writer.close()
@@ -375,16 +376,16 @@ this one.
 ```python
 import asyncio
 
-from kmipkit import AsyncPool
+from kmipkit import AsyncPool, Id
 
 
-async def create_within(pool: AsyncPool, seconds: float) -> str | None:
+async def create_within(pool: AsyncPool, seconds: float) -> str | Id | None:
     try:
         created = await asyncio.wait_for(pool.create_aes_key(256, name="k"), seconds)
     except asyncio.TimeoutError:
         # The key may exist all the same: look for it by name before trying again.
         return None
-    return str(created.unique_identifier)
+    return created.unique_identifier
 ```
 
 (`asyncio.TimeoutError` is the built-in `TimeoutError` from Python 3.11;

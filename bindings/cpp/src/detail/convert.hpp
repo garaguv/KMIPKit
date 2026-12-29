@@ -30,10 +30,16 @@ struct CNameMapping {
     const char* cpp_name;
 };
 
-/// Generated table mapping C ABI identifiers to C++ names (sorted longest first).
+/// Generated table mapping C ABI identifiers to C++ names, sorted: the longest first, and those of
+/// one length by name.
 std::span<const CNameMapping> generated_c_names() noexcept;
 
-/// Translates C ABI identifiers inside error hints/messages to C++ names.
+/// The longest text that is translated: no text of the library's own is as long, and a longer one
+/// quotes somebody else's.
+inline constexpr std::size_t kLongestTranslated = 4096;
+
+/// Translates C ABI identifiers inside error hints/messages to C++ names. A text of more than
+/// `kLongestTranslated` bytes stays as it is.
 std::string translate_c_names(std::string_view text);
 
 /// Converts a C status + error into a typed C++ exception and throws it.

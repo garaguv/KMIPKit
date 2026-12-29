@@ -1,7 +1,7 @@
 // Connections to a server: `Client`.
 
 import type { ServeEnd, State, UnreadableAttributes } from './constants.ts';
-import { Encoding, TlsDetail, Version } from './constants.ts';
+import { Encoding, Version } from './constants.ts';
 import type { Call, Id, Request, Response, Settings } from './core.ts';
 import { SETTINGS } from './core.ts';
 import type { BatchOptions, BatchResults } from './batch.ts';
@@ -20,7 +20,7 @@ import {
   vendorPayload,
   vendorPayloadToC,
 } from './convert.ts';
-import { attempt, attemptOff, ConfigurationError, LIBRARY_PREFIX } from './errors.ts';
+import { attempt, attemptOff, ConfigurationError, LIBRARY_PREFIX, withArena } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { Item, takeBuffer, takeText } from './item.ts';
 import { keptBy, Life, reasonOf, tell, Turns } from './life.ts';
@@ -49,13 +49,21 @@ export interface TlsDetails {
   readonly group: string | null;
 }
 
-/** The version, cipher suite and group the library gave as texts, which are freed; null without a
- * version. */
-export function tlsDetailsOf(texts: (Pointer | null)[]): TlsDetails | null {
-  const [version, cipherSuite, group] = texts.map(takeText);
-  return version == null
-    ? null
-    : { version, cipherSuite: cipherSuite ?? null, group: group ?? null };
+/** What `copy`, of the library, writes of one connection: the version, the cipher suite and the group,
+ * as texts, which are freed; null without a version. */
+export function tlsDetailsOf(
+  copy: (version: Pointer, cipherSuite: Pointer, group: Pointer) => boolean,
+): TlsDetails | null {
+  return withArena((arena) => {
+    const [version, suite, group] = [arena.cell('p'), arena.cell('p'), arena.cell('p')];
+    copy(version.address, suite.address, group.address);
+    const [agreed, cipherSuite, of] = [version, suite, group].map((text) =>
+      takeText(text.get('value')),
+    );
+    return agreed == null
+      ? null
+      : { version: agreed, cipherSuite: cipherSuite ?? null, group: of ?? null };
+  });
 }
 
 /**
@@ -99,6 +107,10 @@ export interface Transport {
   /** The deepest nesting of what `receive` gives. Not given, or 0: 64 levels. As
    * `maxMessageSize`. */
   readonly maxDepth?: number;
+  /** The most items of what `receive` gives, counting each structure and each field. Not given, or
+   * 0: 262,144, or one for each 64 bytes of `maxMessageSize` if that is more. As `maxMessageSize`.
+   * From 1.6.0 on. */
+  readonly maxMessageItems?: number;
   /** Waits for the next request message of the server, for `Client.serve`; null if it closed the
    * connection. `serve` needs this and `reply`, and is a `ConfigurationError` without them; what
    * either throws ends it with a `ConnectionFailure` that says its text. From 1.4.0 on. */
@@ -346,6 +358,7 @@ export class Client extends Operations<'client'> {
         for (const [name, field] of [
           ['maxMessageSize', 'max_message_size'],
           ['maxDepth', 'max_depth'],
+          ['maxMessageItems', 'max_message_items'],
         ] as const) {
           c.set(field, number(transport[name] ?? 0, 'size_t', `Transport.${name}`));
         }
@@ -415,11 +428,7 @@ export class Client extends Operations<'client'> {
     const tls = this.#tls;
     if (tls !== undefined) return this.#call(tls);
     return this.#call((handle) =>
-      tlsDetailsOf(
-        [TlsDetail.VERSION, TlsDetail.CIPHER_SUITE, TlsDetail.GROUP].map((detail) =>
-          lib().kmip_client_copy_tls_detail(handle, detail),
-        ),
-      ),
+      tlsDetailsOf((...places) => lib().kmip_client_copy_tls_details(handle, ...places)),
     );
   }
 

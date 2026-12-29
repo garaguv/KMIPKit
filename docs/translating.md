@@ -7,7 +7,7 @@ bar of every page that leads to the same page in another language.
 
 This page is for whoever translates: how to do a part of a language, how to
 begin a new one, and how to bring one up to date. Why it is made this way:
-[decision 0088](decisions/0088-the-documentation-in-several-languages.md).
+[decision 0091](decisions/0091-the-documentation-in-several-languages.md).
 
 ## What there is of a language
 
@@ -272,4 +272,4 @@ not know that two forms of a word are the same one. The pages that are only in
 English are found from the search in English.
 
 Arabic, Hebrew and other languages written from right to left are not in the
-list: [what they need](decisions/0088-the-documentation-in-several-languages.md#a-language-written-from-right-to-left).
+list: [what they need](decisions/0091-the-documentation-in-several-languages.md#a-language-written-from-right-to-left).

@@ -135,6 +135,15 @@ pub fn ended(name: &str, issuer: &Identity) -> Identity {
     lasting(key, name, Some(issuer), None, false, [ago(2), ago(1)])
 }
 
+/// A certificate of a client that ends in so many `seconds`.
+pub fn ending_in(name: &str, issuer: &Identity, seconds: i64) -> Identity {
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+    let at = |seconds: i64| Asn1Time::from_unix(now.as_secs() as i64 + seconds).unwrap();
+    let group = EcGroup::from_curve_name(Nid::X9_62_PRIME256V1).unwrap();
+    let key = PKey::from_ec_key(EcKey::generate(&group).unwrap()).unwrap();
+    lasting(key, name, Some(issuer), None, false, [at(-60), at(seconds)])
+}
+
 /// [`certified`], from one moment to another.
 fn lasting(
     key: PKey<Private>,
@@ -242,6 +251,15 @@ impl Certificates {
         }
     }
 
+    /// The same, but for a server whose name, `kms.example.com`, is in the
+    /// *Common Name* of its certificate and nowhere else.
+    pub fn with_only_a_common_name(&self) -> Certificates {
+        Certificates {
+            server: identity("kms.example.com", Some(&self.authority), None),
+            ..self.clone()
+        }
+    }
+
     /// The certificate of the client in PEM, followed by the one that
     /// signed it if that is not the authority.
     pub fn client_pem(&self) -> Vec<u8> {
@@ -285,6 +303,17 @@ impl Certificates {
         acceptor.set_options(SslOptions::NO_TICKET);
         acceptor.set_num_tickets(0).unwrap();
         acceptor.set_session_cache_mode(SslSessionCacheMode::OFF);
+        acceptor
+    }
+
+    /// An [`acceptor`](Certificates::acceptor) that gives sessions and takes
+    /// them up, as most servers do.
+    pub fn acceptor_with_sessions(&self, tls: SslVersion) -> SslAcceptorBuilder {
+        let mut acceptor = self.acceptor(tls);
+        acceptor.clear_options(SslOptions::NO_TICKET);
+        acceptor.set_num_tickets(2).unwrap();
+        acceptor.set_session_cache_mode(SslSessionCacheMode::SERVER);
+        acceptor.set_session_id_context(b"kmipkit").unwrap();
         acceptor
     }
 }

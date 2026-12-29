@@ -66,6 +66,7 @@ kmipkit probe --server lab -- --out probe/
 - `--transport` and `--kmip-version` say the only ones to measure; without them it tries all. `--port` is the port of
   `--transport`: that of KMIP over TLS, or that of HTTPS. If the server has both, the other goes after `--`:
   `-- --https-port 9998`.
+- What goes after `--` cannot have `--host`: the password and the certificates are for the server of the connection.
 - `--profile`, `--setting` and `--retry` mean nothing here: it measures what they would say.
 - `--policy`, `--trace`, `--json`, `--credential-file` and `--vendor-file` are wrong usage, as the probe has none of
   them. The passphrase of the key is taken only from `KMIPKIT_PROBE_KEY_PASSPHRASE`.

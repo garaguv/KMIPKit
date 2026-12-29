@@ -11,7 +11,7 @@ import * as ffi from './ffi.ts';
 import { lib } from './library.ts';
 import { bare, identifierFromC, identifierIn, lendBytes, namedToC } from './migration.ts';
 import type { RotationProblem } from './rotation.ts';
-import { problemsOf, runSteps } from './rotation.ts';
+import { listing, problemsOf, runSteps } from './rotation.ts';
 
 /** What is added to the name of a certificate while `renewCertificate` has a *Certify* make the new
  * one. */
@@ -76,11 +76,15 @@ export interface Renewed {
 export interface CertificatesOptions {
   /** How many each *Locate* asks for: 500 by default. */
   pageSize?: number | undefined;
+  /** How long it may take in all, in milliseconds: an hour by default, and with 0; negative, for as long
+   * as it takes. If the server has not ended its list by then, it fails; if it has, the objects that
+   * were not read yet have their `error`. From 1.6.0 on. */
+  timeLimitMs?: number | null | undefined;
   /** Stops the task when it is aborted (docs/node/agility.md, "With an AsyncPool, and stopping a
    * task"). */
   signal?: AbortSignal | null | undefined;
 }
-const READING: ReadonlySet<string> = new Set(['pageSize', 'signal']);
+const READING: ReadonlySet<string> = new Set(['pageSize', 'timeLimitMs', 'signal']);
 
 /**
  * The certificates `client` sees, and which end within `withinMs` milliseconds or have ended
@@ -95,13 +99,15 @@ export async function certificates(
   withinMs: number,
   options: CertificatesOptions = {},
 ): Promise<CertificateInventory> {
-  const { pageSize, signal } = fields(options, READING, 'CertificatesOptions');
+  const { pageSize, timeLimitMs, signal } = fields(options, READING, 'CertificatesOptions');
   const within = milliseconds(withinMs, 'uint64_t', 'withinMs') / 1000n;
-  const size = number(pageSize ?? 500, 'uint32_t', 'pageSize');
+  const how = listing(pageSize ?? 500, timeLimitMs);
   const { json } = await runSteps(
     client,
-    (_, out, error) =>
-      lib().kmip_agility_certificates_start(within, size, client.version, out, error),
+    (arena, out, error) => {
+      const { version } = client;
+      return lib().kmip_agility_certificates_start_with(within, how(arena), version, out, error);
+    },
     signal,
   );
   const answer = JSON.parse(json!) as { complete: boolean; certificates: CertificateJson[] };

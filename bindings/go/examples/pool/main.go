@@ -24,11 +24,12 @@ const (
 	messages    = 10
 )
 
-func work(ctx context.Context, pool *kmipkit.Pool, key string, number int) error {
-	tagLength, randomIV := int32(16), true // in bytes: GCM needs it; and the server makes the IV
+func work(ctx context.Context, pool *kmipkit.Pool, key kmipkit.ID, number int) error {
+	ivLength, tagLength, randomIV := int32(96), int32(16), true // in bits and in bytes: GCM needs both; and the server makes the IV
 	gcm := kmipkit.WithParameters(kmipkit.CryptographicParameters{
 		BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 		CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+		IVLength:               &ivLength,
 		TagLength:              &tagLength,
 		RandomIV:               &randomIV,
 	}.Item())
@@ -36,7 +37,7 @@ func work(ctx context.Context, pool *kmipkit.Pool, key string, number int) error
 		// The pool's own methods borrow a connection for one request and
 		// give it back: Acquire is for several requests in a row. This
 		// waits if the three connections are in use.
-		_, err := pool.Encrypt(ctx, kmipkit.NewEncryptRequest(kmipkit.TextID(key),
+		_, err := pool.Encrypt(ctx, kmipkit.NewEncryptRequest(key,
 			fmt.Appendf(nil, "message %d of worker %d", message, number), gcm))
 		if err != nil {
 			return err
@@ -107,7 +108,7 @@ func example(ctx context.Context) error {
 	}
 
 	// Remove the key, whatever happened.
-	if key != "" {
+	if !key.IsZero() {
 		if client, acquired := pool.Acquire(ctx); acquired == nil {
 			common.Retire(ctx, client, key)
 			client.Close()

@@ -220,6 +220,9 @@ KMIPKIT_LOG=debug ./my-program
 KMIPKIT_LOG=debug KMIPKIT_LOG_FILE=kmipkit.log ./my-program
 ```
 
+From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with
+capabilities) reads neither variable.
+
 **From the program**, `kmipkit.EnableLogging` gives each line to a
 `*slog.Logger`, or to `slog.Default()` if it is given `nil`:
 

@@ -33,12 +33,11 @@ import java.util.Objects;
  *
  * <p>Where it is looked for, in order: the file the system property
  * {@value #PROPERTY} names; the file the environment variable
- * {@value #VARIABLE} names; by its name ({@code libkmipkit_agility_c.so},
- * {@code libkmipkit_agility_c.dylib}, {@code kmipkit_agility_c.dll}) where the
- * system's loader looks for libraries; in the directories of
- * {@code java.library.path}; last, from 1.1.0 on, the one the jar carries,
- * with the OpenSSL the core's took ({@code io.github.kmipkit.NativeLibraries}),
- * also when the system's is of another ABI. One that cannot be loaded, or of another
+ * {@value #VARIABLE} names; the one the jar carries, from 1.1.0 on,
+ * with the OpenSSL the core's took ({@code io.github.kmipkit.NativeLibraries});
+ * last, one installed on the system ({@code libkmipkit_agility_c.so},
+ * {@code libkmipkit_agility_c.dylib}, {@code kmipkit_agility_c.dll}), where the
+ * core's is looked for. One that cannot be loaded, or of another
  * binary interface ({@link #ABI}), does not fail
  * the loading of the classes: every call throws an
  * {@link UnsatisfiedLinkError} that says why.
@@ -117,7 +116,7 @@ final class Native {
         String named = System.getProperty(PROPERTY);
         String from = "the system property " + PROPERTY;
         if (named == null || named.isBlank()) {
-            named = System.getenv(VARIABLE);
+            named = NativeLibraries.variable(VARIABLE);
             from = "the environment variable " + VARIABLE;
         }
         if (named != null && !named.isBlank()) {
@@ -127,30 +126,16 @@ final class Native {
             }
             return SymbolLookup.libraryLookup(path, Arena.global());
         }
-        // The jar's own comes last: a library installed on the system wins,
-        // unless it is of another ABI.
-        String otherAbi = null;
+        String[] file = new String[1];
         try {
-            SymbolLookup system = SymbolLookup.libraryLookup(System.mapLibraryName(NAME), Arena.global());
-            otherAbi = abiProblem(system);
-            if (otherAbi == null) {
-                return system;
-            }
-        } catch (IllegalArgumentException notFound) {
-            try {
-                System.loadLibrary(NAME);
-                otherAbi = abiProblem(SymbolLookup.loaderLookup());
-                if (otherAbi == null) {
-                    return SymbolLookup.loaderLookup();
-                }
-            } catch (UnsatisfiedLinkError alsoNotFound) {
-                // The jar's, below.
-            }
-        }
-        try {
-            return NativeLibraries.load(Native.class, NAME, new String[1]);
+            return NativeLibraries.load(Native.class, NAME, file);
         } catch (UnsatisfiedLinkError inside) {
-            throw new UnsatisfiedLinkError((otherAbi != null ? otherAbi
+            List<String> problems = new ArrayList<>();
+            SymbolLookup installed = NativeLibraries.installed(NAME, file, Native::abiProblem, problems);
+            if (installed != null) {
+                return installed;
+            }
+            throw new UnsatisfiedLinkError((!problems.isEmpty() ? String.join("; ", problems)
                 : "cannot find the kmipkit-agility library (" + System.mapLibraryName(NAME)
                     + "): name its file with -D" + PROPERTY + "=<path> or the environment variable "
                     + VARIABLE + ", or put it where the system finds libraries (docs/java/agility.md)")
@@ -190,7 +175,7 @@ final class Native {
         return switch (Objects.requireNonNull(id, what).kind()) {
             case REFERENCE -> true;
             case TEXT -> false;
-            default -> throw new IllegalArgumentException(what + " is an identifier or a reference, not " + id);
+            default -> throw new IllegalArgumentException(what + " is an identifier or a reference, not a " + id.kind());
         };
     }
 
@@ -263,13 +248,21 @@ final class Native {
         JAVA_LONG.withName("size"), ID.withName("public_key"), BYTES.withName("signature"),
         BYTES.withName("cryptographic_parameters"));
 
+    static final StructLayout OLD_KEY = MemoryLayout.structLayout(
+        JAVA_LONG.withName("size"), ID.withName("unique_identifier"), BYTES.withName("cryptographic_parameters"));
+
     static final StructLayout TASK = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), JAVA_INT.withName("kind"), JAVA_INT.withName("page_size"),
         ADDRESS.withName("recipe"), ADDRESS.withName("name"), ADDRESS.withName("offset"),
         JAVA_INT.withName("options"), MemoryLayout.paddingLayout(4), ADDRESS.withName("encrypted"),
         BYTES.withName("cryptographic_parameters"), BYTES.withName("data"),
         MemoryLayout.sequenceLayout(2, ADDRESS).withName("keys"),
-        MemoryLayout.sequenceLayout(2, ADDRESS).withName("signatures"));
+        MemoryLayout.sequenceLayout(2, ADDRESS).withName("signatures"),
+        ADDRESS.withName("old_keys"), JAVA_LONG.withName("old_keys_count"));
+
+    static final StructLayout INVENTORY_OPTIONS = MemoryLayout.structLayout(
+        JAVA_LONG.withName("size"), JAVA_INT.withName("page_size"), MemoryLayout.paddingLayout(4),
+        JAVA_LONG.withName("time_limit_ms"));
 
     static final StructLayout RENEWAL = MemoryLayout.structLayout(
         JAVA_LONG.withName("size"), ID.withName("certificate"), ADDRESS.withName("offset"),
@@ -321,7 +314,7 @@ final class Native {
         BYTES.withName("key_pem"), BYTES.withName("pkcs12"), ADDRESS.withName("pkcs12_password"),
         ADDRESS.withName("key_passphrase"), BYTES.withName("ca_pem"), JAVA_LONG.withName("timeout_ms"),
         JAVA_LONG.withName("accept_timeout_ms"), JAVA_LONG.withName("max_message_size"),
-        JAVA_LONG.withName("max_depth"));
+        JAVA_LONG.withName("max_depth"), JAVA_LONG.withName("max_connections_per_client"));
 
     /** The offset of the field {@code name} of {@code layout}. */
     static long offset(StructLayout layout, String name) {
@@ -350,6 +343,15 @@ final class Native {
     /** The same of one that may have no limit: any negative one is that. */
     static long limit(Duration duration) {
         return duration != null && duration.isNegative() ? -1 : millis(duration, "");
+    }
+
+    /** How an inventory, or the certificates of a server, are read. */
+    static MemorySegment listing(Arena arena, int pageSize, Duration timeLimit) {
+        MemorySegment options = arena.allocate(INVENTORY_OPTIONS);
+        options.set(JAVA_LONG, 0, INVENTORY_OPTIONS.byteSize());
+        options.set(JAVA_INT, offset(INVENTORY_OPTIONS, "page_size"), pageSize);
+        options.set(JAVA_LONG, offset(INVENTORY_OPTIONS, "time_limit_ms"), limit(timeLimit));
+        return options;
     }
 
     /** A number the library takes as a size_t: a negative one is refused, not a huge one. */
@@ -622,9 +624,9 @@ final class Native {
     static final MethodHandle GUARD_START = function(
         "kmip_agility_guard_start", of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle CERTIFICATES_START = function(
-        "kmip_agility_certificates_start", of(JAVA_INT, JAVA_LONG, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+        "kmip_agility_certificates_start_with", of(JAVA_INT, JAVA_LONG, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle INVENTORY_START = function(
-        "kmip_agility_inventory_start", of(JAVA_INT, JAVA_INT, JAVA_INT, ADDRESS, ADDRESS));
+        "kmip_agility_inventory_start_with", of(JAVA_INT, ADDRESS, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle RENEWAL_START = function(
         "kmip_agility_renewal_start", of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
     static final MethodHandle STEPS_NEXT = function("kmip_agility_steps_next",

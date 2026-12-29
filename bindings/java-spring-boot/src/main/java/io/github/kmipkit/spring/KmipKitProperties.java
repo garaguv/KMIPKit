@@ -3,7 +3,9 @@ package io.github.kmipkit.spring;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -48,6 +50,13 @@ public class KmipKitProperties {
      * Default: nothing is checked.
      */
     private Path crlFile;
+    /**
+     * Looks for the name of the server only in the <i>Subject Alternative Name</i> of its certificate. Default: a
+     * certificate with no host name there is taken by its <i>Common Name</i>.
+     */
+    private boolean requireSubjectAltName;
+    /** Makes a whole TLS handshake for every connection. Default: a later one offers the TLS session of an earlier one. */
+    private boolean disableTlsSessionReuse;
     /** The KMIP version: 2.0, 2.1 or 3.0. Default: negotiated. */
     private String kmipVersion;
     /** The server's profile, product and version: "Cosmian KMS 5.30.0". Default: standard KMIP. */
@@ -169,9 +178,15 @@ public class KmipKitProperties {
         private int suite = 1;
         /**
          * The sealed keys of the fingerprints of encrypted columns, in base64
-         * (docs/blind-index.md): one, or two while it is being changed.
+         * (docs/blind-index.md): one, or two while it is being changed. They are of
+         * every column that column-index-keys does not name.
          */
         private List<String> indexKeys = new ArrayList<>();
+        /**
+         * The same of one column each, by its context between brackets,
+         * [customers.iban]: a key that is not of that column is an error. From 1.6.0 on.
+         */
+        private Map<String, List<String>> columnIndexKeys = new LinkedHashMap<>();
 
         /**
          * Gives {@code kmipkit.envelope.key}.
@@ -228,6 +243,20 @@ public class KmipKitProperties {
          * @param indexKeys its value
          */
         public void setIndexKeys(List<String> indexKeys) { this.indexKeys = indexKeys; }
+
+        /**
+         * Gives {@code kmipkit.envelope.column-index-keys}.
+         *
+         * @return its value
+         */
+        public Map<String, List<String>> getColumnIndexKeys() { return columnIndexKeys; }
+
+        /**
+         * Sets {@code kmipkit.envelope.column-index-keys}.
+         *
+         * @param columnIndexKeys its value
+         */
+        public void setColumnIndexKeys(Map<String, List<String>> columnIndexKeys) { this.columnIndexKeys = columnIndexKeys; }
     }
 
     /** Crypto-agility (docs/java/agility.md), when kmipkit-agility is on the class path. */
@@ -515,6 +544,38 @@ public class KmipKitProperties {
      * @param crlFile its value
      */
     public void setCrlFile(Path crlFile) { this.crlFile = crlFile; }
+
+    /**
+     * Gives {@code kmipkit.require-subject-alt-name}.
+     *
+     * @return its value
+     */
+    public boolean isRequireSubjectAltName() { return requireSubjectAltName; }
+
+    /**
+     * Sets {@code kmipkit.require-subject-alt-name}.
+     *
+     * @param requireSubjectAltName its value
+     */
+    public void setRequireSubjectAltName(boolean requireSubjectAltName) {
+        this.requireSubjectAltName = requireSubjectAltName;
+    }
+
+    /**
+     * Gives {@code kmipkit.disable-tls-session-reuse}.
+     *
+     * @return its value
+     */
+    public boolean isDisableTlsSessionReuse() { return disableTlsSessionReuse; }
+
+    /**
+     * Sets {@code kmipkit.disable-tls-session-reuse}.
+     *
+     * @param disableTlsSessionReuse its value
+     */
+    public void setDisableTlsSessionReuse(boolean disableTlsSessionReuse) {
+        this.disableTlsSessionReuse = disableTlsSessionReuse;
+    }
 
     /**
      * Gives {@code kmipkit.kmip-version}.

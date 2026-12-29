@@ -64,7 +64,8 @@ static void Listen(Handler handler)
     var options = new ListenerOptions("0.0.0.0:5696")
         .WithCertificateFile("client.pem")
         .WithKeyFile("client.key")
-        .WithCaFile("kms-ca.pem");
+        .WithCaFile("kms-ca.pem")             // who signed the servers to accept
+        .WithServerNames("kms.example.com");  // and which of its certificates they have
     using var listener = Listener.Bind(options);
     while (true)
     {
@@ -104,8 +105,8 @@ connection or restores roles. `listener.Accept()` waits up to `AcceptTimeout`
 again. With `TimeSpan.Zero` it does not wait: it takes a server that has
 already connected, or throws `Timeout` at once. An untrusted peer throws `ErrorKind.Tls`, and disposing the listener from
 another thread causes `Accept()` to throw `ErrorKind.ListenerClosed`
-([stopping](#stopping)). A peer that connected has `ListenerOptions.Timeout`, or
-`HandshakeTimeout` if it is set, for its whole TLS handshake.
+([stopping](#stopping)). A peer that connected has `HandshakeTimeout` for its whole
+TLS handshake: `ListenerOptions.Timeout` unless it is set, and 30 seconds at most.
 
 ### What a handler's function does
 
@@ -121,7 +122,9 @@ file paths, stack traces, or internal details from leaking over the wire):
 `Upcalls` catches them at the `[UnmanagedCallersOnly]` boundary and replies with
 the redacted generic refusal `"the client failed to handle the request"`, while
 keeping the connection intact. The exception itself, with its stack trace, is
-written to `System.Diagnostics.Trace`, on this side only.
+written to `System.Diagnostics.Trace`, on this side only; from 1.6.0 on in one
+line, with a line break as `\n`: what the exception quotes of the request cannot
+pass for another line.
 
 Requests passed to callbacks (`PutRequest`, `NotifyRequest`, `QueryRequest`) are
 managed copies valid even after the callback returns. An object delivered by
@@ -188,9 +191,40 @@ Callbacks run synchronously on the thread calling `Serve` or `Kmip.Respond`
 
 A listener is a TLS server requiring both a certificate/key pair to present and
 trusted CA certificates for verifying connecting KMIP servers; omitting either
-makes `Listener.Bind` fail with `ErrorKind.Configuration`. **Only servers whose
-certificates chain to that CA are accepted** (unless `WithInsecureAcceptAnyone()`
-is enabled for tests).
+makes `Listener.Bind` fail with `ErrorKind.Configuration`. Whoever has no
+certificate of that CA does not get in (unless `WithInsecureAcceptAnyone()`
+is enabled for tests): what arrives here is key material to trust.
+
+> [!WARNING]
+> **Every certificate of that CA gets in**, not only the one of the KMS. If the
+> CA also signs the certificates of the clients of the KMS, each of them can push
+> keys to this program. Say which servers are expected with `WithServerNames(...)` (from
+> 1.6.0 on), or give a CA that signs nothing else.
+
+```csharp
+static ListenerOptions OnlyTheKms(ListenerOptions options) =>
+    options.WithCaFile("kms-ca.pem")
+        .WithServerNames("kms-1.example.com", "kms-2.example.com")
+        .WithCrlFile("kms-ca.crl");
+```
+
+`WithServerNames(...)` takes host names and IP addresses, and a certificate for any of them is
+enough. They are looked for as a client looks for the name of its server: in the
+*Subject Alternative Name* of the certificate, or in its *Common Name* if it has no
+host name there.
+
+`WithCrlFile(path)`, or `WithCrlPem(pem)` in memory, has the revocation lists of the authorities
+of the chain, as [for a client](../tls-recipes.md#revoked-certificates): whose
+certificate is in one does not get in. The file is read again for each connection.
+Replace it before its *Next Update*: **with a list that has ended, or a file that
+cannot be used, nobody gets in**. Without them nothing looks at whether a
+certificate was revoked. From 1.6.0 on.
+
+At most 64 servers may be in their TLS handshake at once (`MaxHandshakes`), and
+16 from one address (`MaxHandshakesPerAddress`): who connects past that is
+closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same
+address, raise the second. Many addresses can still take them all: keep the port
+behind a firewall where others than the servers can reach it. From 1.6.0 on.
 
 From 1.5.1 on, every connection makes a whole handshake: the listener keeps no
 TLS session and gives no ticket for one. Unless it accepts anyone
@@ -268,10 +302,10 @@ static void ListenToMany(Listener listener, Handler handler)
 ### The handshake apart
 
 `Accept()` does two things: it waits for a server to connect, and makes
-the TLS handshake with it. A server that connects and says nothing holds that
-call for as long as the handshake may take
-(`HandshakeTimeout`). From 1.4.0 on `Incoming()` only waits, and gives an
-`Incoming`: its `Peer` is the address of the server, and its `Handshake()`, in a
+the TLS handshake with it. The handshakes of several servers go on beside each other: one that
+connects and says nothing holds no other. From 1.4.0 on `Incoming()` only waits, and gives an
+`Incoming`, for a program that looks at who connected first: its `Peer` is the
+address of the server, and its `Handshake()`, in a
 thread of its own, gives the `Connection`:
 
 ```csharp
@@ -414,6 +448,11 @@ static byte[] Answer(Handler handler, byte[] requestMessage)
 It also takes `timeStamp`, the *Time Stamp* of the response (null: now), and
 `maxMessageSize` and `maxDepth`, the limits the request is read with (0: 16 MiB
 and 64 levels). A request over them is answered with *Invalid Message*.
+The request may have 262,144 items, or one for each 64 bytes of
+`maxMessageSize` if that is more, which this call does not change. From 1.6.0
+on the answer has at most the bytes that the *Maximum Response Size* of the
+request says, and at most `maxMessageSize`, or 64 KiB if that is more: what
+does not fit is refused with *Response Too Large*.
 
 On a connection of a listener, `Receive()` and `Reply(response)` do what
 `Serve` does, one message at a time: for a program that does something

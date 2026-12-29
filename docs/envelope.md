@@ -49,7 +49,7 @@ Rust ([`envelope.rs`](../crates/kmipkit/examples/envelope.rs)):
 ```rust
 use kmipkit::envelope::Envelope;
 
-let envelope = Envelope::new(key.to_string());
+let envelope = Envelope::new(&key);
 let sealed = envelope.seal(&mut client, b"ES91 2100 0418 4502 0005 1332", b"users.iban")?;
 let opened = envelope.open(&mut client, &sealed, b"users.iban")?; // a Secret
 ```
@@ -59,7 +59,7 @@ C ([`envelope.c`](../crates/kmipkit-ffi/examples/envelope.c)):
 ```c
 kmip_envelope *envelope = NULL;
 kmip_buffer sealed = KMIP_BUFFER_INIT, opened = KMIP_BUFFER_INIT;
-kmip_envelope_new(&(kmip_id){.text = key}, &envelope, &error);
+kmip_envelope_new(&key, &envelope, &error);
 kmip_envelope_seal(envelope, client, data, data_len, (const uint8_t *)"users.iban", 10,
                    &sealed, &error);
 kmip_envelope_open(envelope, client, sealed.data, sealed.len, (const uint8_t *)"users.iban",
@@ -102,7 +102,7 @@ opened = envelope.open(client, sealed, b"users.iban")
 Go ([`envelope`](../bindings/go/examples/envelope/main.go)):
 
 ```go
-envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
+envelope, err := kmipkit.NewEnvelope(key)
 defer envelope.Close()
 sealed, err := envelope.Seal(client, data, []byte("users.iban"))
 opened, err := envelope.Open(client, sealed, []byte("users.iban"))
@@ -176,9 +176,16 @@ paths, and stream: memory stays at two segments whatever the size.
   if it has any permission on it, cannot be kept is **left as it was**, and
   the call fails (in `rewrap_files`, that file is among the failed) and says
   as whom to run it. Otherwise whoever used the file could not open it any
-  more. Access lists and extended attributes are not kept. If the target is a
-  link, the file it points to is the one replaced; a link to nothing is an
-  error. A target that did not exist is its owner's alone.
+  more. Access lists and extended attributes are not kept. A target that did
+  not exist is its owner's alone.
+- Rewrapping in place (the target is the source) follows a link once: the file
+  it leads to is read, and replaced in the folder where it is, whatever the path
+  leads to by then. On Unix, if another file has taken its place when it ends,
+  that file **is left as it is** and the call fails. From 1.6.0 on, any other
+  target that is a link is an error: give the file it leads to.
+- What is opened or rewrapped, and what `info_file` reads, is a regular file:
+  from 1.6.0 on a pipe or a device is an error, and is not waited for. Use the
+  streams for one. `seal_file` takes a pipe as its source.
 
 The streams (`seal_stream`, `open_stream`) are for data that is not a
 file: a socket, an upload. **Opening a stream writes data before its end
@@ -252,12 +259,14 @@ rewrap.
 - The report says how many files were rewrapped and how many were already
   done, and lists each failure. Run again until it lists none and rewraps
   none.
-- A link in the list is followed: the file it points to moves. A file with
+- A link in the list is followed: the file it leads to moves, as
+  [Files](#files) says. A pipe is among the failed. A file with
   several hard links stops being shared: give every name of it, and each
   gets a copy of its own under the new key.
 - A path given twice to the call that takes many files is done, and counted, once.
-- Do not rewrap a file while a program seals it again: the one that ends
-  last wins, and that can be the old content.
+- Do not rewrap a file while a program seals it again. On Unix the rewrap
+  sees that another file is there and fails, but for an instant before it ends;
+  on Windows the one that ends last wins, and that can be the old content.
 
 The same in every language: [Rust](rust/envelope.md#many-files-and-a-run-that-can-stop),
 [C](c/envelope.md#many-files-and-a-run-that-can-stop),
@@ -278,10 +287,13 @@ and inspects files in the same format:
 ```bash
 kmipkit encrypt q4.pdf --key-id OLD --out q4.pdf.sealed --context q4
 kmipkit inspect q4.pdf.sealed                    # which KMS key, without the KMS
-kmipkit rewrap q4.pdf.sealed --to NEW            # after rotating the KMS key
+kmipkit rewrap q4.pdf.sealed --from OLD --to NEW # after rotating the KMS key
 kmipkit rewrap-all archive/ --from OLD --to NEW
-kmipkit decrypt q4.pdf.sealed --out q4.pdf --context q4
+kmipkit decrypt q4.pdf.sealed --key-id NEW --out q4.pdf --context q4
 ```
+
+From 1.6.0 on, `rewrap` needs `--from` and `decrypt` needs `--key-id`: like an envelope, they take only
+what that key sealed ([below](#which-keys-it-opens-with)).
 
 ## Which keys it opens with
 

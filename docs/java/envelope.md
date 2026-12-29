@@ -49,7 +49,7 @@ use it with a database library.
 byte[] column = "customers.iban".getBytes(StandardCharsets.UTF_8);
 try (Envelope envelope = new Envelope(key)) {
     // Once, and kept with the settings of every program that uses the column.
-    byte[] sealedKey = BlindIndex.newKey(envelope, client);
+    byte[] sealedKey = BlindIndex.newKey(envelope, client, column);
     // When the program starts, for each column: one Decrypt.
     try (BlindIndex ibans = new BlindIndex(envelope, client, sealedKey, column)) {
         String fingerprint = ibans.fingerprint("ES9121000418450200051332"); // 64 hexadecimal digits
@@ -59,6 +59,12 @@ try (Envelope envelope = new Envelope(key)) {
 
 It is of one column, serves many threads at once, and asks the KMS only when it is
 opened. `fingerprint` takes a text or a `byte[]`, and gives null for null.
+
+From 1.6.0 on the sealed key opens for its column alone. `newKey` without the column makes
+one that opens for any, as those of 1.5, which the constructor still reads.
+`BlindIndex.bindKey(envelope, client, sealedKey, column)` seals one of those again for its
+column, with the same fingerprints, and `BlindIndex.openBound` takes no other:
+[of one column, or of any](../blind-index.md#of-one-column-or-of-any).
 
 ## Settings
 
@@ -141,7 +147,9 @@ try (Envelope envelope = new Envelope(key)) {
 the data key with the old key and encrypts it with the new one. Only the
 key part changes; the data is copied, not decrypted, and the context is
 not needed. `rewrapFile` does it for a file (the target may be the
-source). The old key must be one the envelope accepts.
+source). The old key must be one the envelope accepts. It takes no link
+to another file, and no function here a pipe or a device, from 1.6.0 on
+([files](../envelope.md#files)).
 
 ```java
 static byte[] rotate(Client client, byte[] sealed, String oldKey, String newKey) {

@@ -151,6 +151,10 @@ export interface Options extends Settings {
   serverName?: string | null | undefined;
   /** Do not verify the server's certificate. For tests only. */
   insecureSkipVerification?: boolean | undefined;
+  /** Look for the name of the server only in the *Subject Alternative Name* of its certificate, as RFC
+   * 9525 asks. Not given: a certificate that has no host name there is taken by its *Common Name*. With
+   * it, such a certificate is a `TlsError` that says so. From 1.6.0 on. */
+  requireSubjectAltName?: boolean | undefined;
   /** The TLS 1.2 ciphers, in OpenSSL's syntax. */
   cipherList?: string | null | undefined;
   /** The TLS 1.3 cipher suites, in OpenSSL's syntax. */
@@ -178,6 +182,11 @@ export interface Options extends Settings {
    * both count. They are those of the client, or of the pool, for as long as it lives: with new ones the
    * program makes another. From 1.5.0 on. */
   crlPem?: Uint8Array | null | undefined;
+  /** Make a whole TLS handshake for every connection. Not given: the connections of a client, or of a
+   * pool, after the first offer the server a TLS session of the ones before, for five minutes at most,
+   * and the handshake is shorter. A session is only for the same server and these same options, and with
+   * `crlFile` or `crlPem` none is offered. From 1.6.0 on. */
+  disableTlsSessionReuse?: boolean | undefined;
   /** `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2. */
   minimumTlsVersion?: TlsVersion | undefined;
   /** The newest TLS offered, to see whether a server accepts an older one. 0: the newest OpenSSL
@@ -211,6 +220,9 @@ export interface Options extends Settings {
   maxMessageSize?: number | undefined;
   /** The deepest nesting accepted. 0: the default (64). At most 128: more is taken as 128. */
   maxDepth?: number | undefined;
+  /** The most items a message may have, counting each structure and each field. 0: the default,
+   * 262,144, or one for each 64 bytes of `maxMessageSize` if that is more. From 1.6.0 on. */
+  maxMessageItems?: number | undefined;
   /** How long a pool makes a caller wait for a connection, in milliseconds. Not given, or
    * negative: for ever. 0: it does not wait. */
   poolWaitMs?: number | bigint | undefined;
@@ -267,7 +279,12 @@ const TEXTS = [
   'password',
 ] as const;
 const BYTES = ['caPem', 'certificatePem', 'keyPem', 'pkcs12', 'crlPem'] as const;
-const FLAGS = ['insecureSkipVerification', 'https'] as const;
+const FLAGS = [
+  'insecureSkipVerification',
+  'requireSubjectAltName',
+  'disableTlsSessionReuse',
+  'https',
+] as const;
 const NUMBERS = {
   port: 'port',
   minimumTlsVersion: 'uint32_t',
@@ -278,6 +295,7 @@ const NUMBERS = {
   exchangeTimeoutMs: 'limit',
   maxMessageSize: 'size_t',
   maxDepth: 'size_t',
+  maxMessageItems: 'size_t',
   negotiation: 'uint32_t',
   connection: 'uint32_t',
 } as const;

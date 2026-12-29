@@ -39,7 +39,8 @@ with Client(options) as client:
     client.activate(created.unique_identifier)
     gcm = CryptographicParameters(
         block_cipher_mode=BlockCipherMode.GCM,
-        tag_length=16,  # in bytes: GCM needs it
+        iv_length=96,  # in bits
+        tag_length=16,  # in bytes: GCM needs both
         random_iv=True,  # the server makes the IV
     ).to_item()
     encrypted = client.encrypt(created.unique_identifier, b"the data", cryptographic_parameters=gcm)
@@ -51,7 +52,7 @@ Version 1.5.1 (the first stable release was 1.0.0), with one
 maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the
 sdist and the wheels here ([releases](https://github.com/garaguv/KMIPKit/blob/python-v1.5.1/docs/releases.md#pypi)); what
 changes is in the [changelog](https://github.com/garaguv/KMIPKit/blob/python-v1.5.1/bindings/python/CHANGELOG.md). Only a
-MAJOR version breaks a program
+MAJOR version breaks a program, though a MINOR may be stricter
 ([stability](https://github.com/garaguv/KMIPKit/blob/python-v1.5.1/docs/python/stability.md)).
 
 ## Installing

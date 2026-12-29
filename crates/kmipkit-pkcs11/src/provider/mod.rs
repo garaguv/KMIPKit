@@ -271,6 +271,8 @@ fn guard<T>(failed: T, does: impl FnOnce() -> T) -> T {
 type ReadLine = unsafe extern "C" fn(*mut c_void, *mut c_char, c_int) -> c_int;
 type NewError = unsafe extern "C" fn(*const c_void);
 type SetError = unsafe extern "C" fn(*const c_void, u32, *const c_char, *mut c_void);
+/// How it gives the settings of its configuration.
+type Settings = unsafe extern "C" fn(*const c_void, *mut Param) -> c_int;
 
 /// The provider, for each time it is loaded.
 struct Loaded {
@@ -278,6 +280,9 @@ struct Loaded {
     read_line: ReadLine,
     new_error: NewError,
     set_error: SetError,
+    /// The setting `keys` of the section of its configuration that names this
+    /// file: the keys it may use ([`Key::open`]).
+    keys: Option<CString>,
 }
 
 impl Loaded {
@@ -343,8 +348,9 @@ pub unsafe extern "C" fn OSSL_provider_init(
     guard(0, || {
         // SAFETY: the table of OpenSSL, whose functions have the types that their
         // numbers say (a pointer, or null).
-        let (read_line, new_error, set_error) = unsafe {
+        let (settings, read_line, new_error, set_error) = unsafe {
             (
+                transmute::<Function, Option<Settings>>(function(core, 2)),
                 transmute::<Function, Option<ReadLine>>(function(core, 49)),
                 transmute::<Function, Option<NewError>>(function(core, 5)),
                 transmute::<Function, Option<SetError>>(function(core, 7)),
@@ -363,6 +369,8 @@ pub unsafe extern "C" fn OSSL_provider_init(
             read_line,
             new_error,
             set_error,
+            // SAFETY: a function of OpenSSL with its own handle.
+            keys: settings.and_then(|settings| unsafe { setting(settings, handle, c"keys") }),
         };
         // SAFETY: not null, and OpenSSL's to write in.
         unsafe {
@@ -371,6 +379,32 @@ pub unsafe extern "C" fn OSSL_provider_init(
         }
         1
     })
+}
+
+/// A setting of the section of this provider in the configuration of OpenSSL.
+///
+/// # Safety
+///
+/// `settings` is the function of OpenSSL for it, and `handle` what it gave with it.
+unsafe fn setting(
+    settings: Settings,
+    handle: *const c_void,
+    name: &'static CStr,
+) -> Option<CString> {
+    let mut text: *const c_char = ptr::null();
+    let mut asked = [
+        Param {
+            data: (&raw mut text).cast(),
+            ..known(name, TEXT_POINTER)
+        },
+        LAST,
+    ];
+    // SAFETY: a list that ends, with the room of a pointer for a pointer. OpenSSL
+    // leaves it null, or leads it to a text of its own that ends, copied here.
+    unsafe {
+        settings(handle, asked.as_mut_ptr());
+        (!text.is_null()).then(|| CStr::from_ptr(text).to_owned())
+    }
 }
 
 /// The function with that number in a table of OpenSSL.
@@ -981,7 +1015,7 @@ unsafe extern "C" fn decoder_decode<const RSA: bool>(
         let Some(address) = block.as_deref().and_then(file::address) else {
             return 1;
         };
-        let key = match address.and_then(|address| Key::open(&address)) {
+        let key = match address.and_then(|address| Key::open(&address, loaded.keys.as_deref())) {
             Ok(key) if key.kind == wanted => key,
             Ok(_) => return 1,
             Err(why) => {

@@ -89,7 +89,9 @@ static kmip_status example(kmip_client *client, const kmip_agility_guard *guard,
     kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
     fields.cryptographic_algorithm = KMIP_CRYPTOGRAPHIC_ALGORITHM_AES;
     fields.block_cipher_mode = KMIP_BLOCK_CIPHER_MODE_GCM;
-    const int32_t tag_length = 16; /* in bytes: GCM needs it */
+    const int32_t iv_length = 96; /* in bits */
+    const int32_t tag_length = 16; /* in bytes: GCM needs both */
+    fields.iv_length = &iv_length;
     fields.tag_length = &tag_length;
     kmip_item *gcm = kmip_item_cryptographic_parameters(&fields);
     /* To encrypt, the server makes the IV, and returns it. */
@@ -208,13 +210,13 @@ int main(void)
     }
     /* A key is made Pre-Active: the program activates it, once. */
     if (status == KMIP_STATUS_OK) {
-        status = common_activate(client, made.unique_identifier.text, &error);
+        status = common_activate(client, made.unique_identifier, &error);
     }
     if (status == KMIP_STATUS_OK) {
         status = example(client, guard, name, &rotated, &refused, &error);
     }
-    common_retire(client, rotated.unique_identifier.text);
-    common_retire(client, made.unique_identifier.text);
+    common_retire(client, rotated.unique_identifier);
+    common_retire(client, made.unique_identifier);
     kmip_agility_step_free(&rotated);
     kmip_agility_created_free(&made);
     kmip_client_free(client);

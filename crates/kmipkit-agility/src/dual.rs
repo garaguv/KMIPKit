@@ -267,7 +267,11 @@ impl Guard {
                 "a signature of {who} would not count: {why}. Say how to sign in its Cryptographic Parameters"
             ))));
         }
-        match public_key(&id, &read.attributes).zip(kind(&read)) {
+        // One by a name that leads to no object is not the public key: nobody
+        // could verify the signature by it.
+        let public = public_key(&id, &read.attributes)
+            .filter(|public| !matches!(public, Identifier::Name(_)));
+        match public.zip(kind(&read)) {
             Some((public, kind)) => Ok((id, public, kind)),
             None => Err(KeyError::NotKnown(format!(
                 "the server does not say the public key of {who} or its algorithm"

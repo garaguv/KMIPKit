@@ -17,10 +17,10 @@ from . import _ffi
 from ._ffi import lib
 from ._owned import Owned, c_bytes, expect, made, owned_text, strings, whole, wipe
 from ._owned import c_text as _c
+from ._owned import ms as _ms
 from .checks import CheckAnswer, answers_of, asked, wait_ms
 from .errors import check
-from .policy import SigningKey, TrustedKey, keys_array
-from .store import _ms
+from .policy import SigningKey, TrustedKey, keys_array, signers
 
 
 class DeliveryAnswer(Enum):
@@ -72,7 +72,8 @@ class StandingState(Enum):
 @dataclass(frozen=True)
 class PolicyStanding:
     """Where a program stands with the policy `policy`, and `why`, None unless
-    it is `REFUSED` or `KEPT`."""
+    it is `REFUSED` or `KEPT`. The program may have written `why`: escape it before
+    a terminal or a log sees it."""
 
     policy: str
     state: StandingState
@@ -115,13 +116,16 @@ class CentralStatus:
     `CentralServer.status` or of its `status.json` (`of`): each of its `policies`,
     each program that listens or listened, or is refused (`clients`), what is
     wrong now (`problems`), and `has_trouble`, whether something needs a person: a
-    problem, a program that no line of `clients.yaml` names, or a policy that a
-    program refused. From 1.5.0 on."""
+    problem, a program that no line of `clients.yaml` names, a policy that a
+    program refused or, from 1.6.0 on, a status written over 60 seconds ago.
+    `written` is when: the server writes its file every 10 seconds (None in the file
+    of a server older than 1.6.0). From 1.5.0 on."""
 
     policies: list[PolicyStatus]
     clients: list[ClientStatus]
     problems: list[str]
     has_trouble: bool
+    written: datetime | None = None
 
     @staticmethod
     def of(text: str) -> CentralStatus:
@@ -158,11 +162,12 @@ class CentralStatus:
             ],
             status["problems"],
             trouble.value,
+            _since(status, "written") if status.get("written") is not None else None,
         )
 
 
-def _since(value: dict[str, Any]) -> datetime:
-    return datetime.fromtimestamp(value["since"], timezone.utc)
+def _since(value: dict[str, Any], key: str = "since") -> datetime:
+    return datetime.fromtimestamp(value[key], timezone.utc)
 
 
 @dataclass(frozen=True)
@@ -170,7 +175,8 @@ class Delivery:
     """The last version of the policy `policy` that a central server sent to
     a program: its *Unique Identifier* (`object`, the `version` of that
     policy in `CentralStatus`), the `answer`, and `why`, None if it
-    is `APPLIED`."""
+    is `APPLIED`. The program may have written `why`: escape it before a terminal
+    or a log sees it."""
 
     policy: str
     object: str
@@ -223,7 +229,7 @@ class CentralServer(Owned):
         address: str | None = None,
         every: timedelta | None = None,
         ping_every: timedelta | None = None,
-        signed_by: Sequence[TrustedKey] = (),
+        signed_by: Sequence[TrustedKey] | None = None,
         clients: str | os.PathLike[str] | None = None,
         state: str | os.PathLike[str] | None = None,
         handshakes: tuple[int, int] | None = None,
@@ -243,18 +249,23 @@ class CentralServer(Owned):
         accept_timeout: timedelta | None = None,
         max_message_size: int = 0,
         max_depth: int = 0,
+        max_connections_per_client: int = 0,
     ) -> None:
         """Starts a server of the policies of `folder`, with its certificate
         and key, accepting the clients `ca_file` signs. `address`: where it
         listens (None: `0.0.0.0:5696`; port 0: any free port); `every`: how
         often it reads the folder (None: every second); `ping_every`: how
         often it asks each client something (None: every 10 seconds); `signed_by`: the keys every
-        policy must be signed by; `clients`: the assignments (None:
+        policy must be signed by (None: no signature is asked for; an empty list
+        is a `ValueError`); `clients`: the assignments (None:
         `clients.yaml` in the folder); `state`: the folder where it keeps the
         serials it published (None: `.state` in the folder); `handshakes`:
         TLS handshakes at once, in all and from one address (None: 64 and
         8); `handshake_timeout` (None: 5 seconds); `max_connections`, open
-        at once (0: 2048); `minimum_tls_version`: the oldest TLS accepted
+        at once (0: 2048); `max_connections_per_client`, those with one Common
+        Name, past which a new one is closed (0: 256; from 1.6.0 on; the copies
+        of a program that share a certificate are one client);
+        `minimum_tls_version`: the oldest TLS accepted
         from whoever connects, `kmipkit.constants.TlsVersion.TLS_1_2` or `TLS_1_3`:
         one that offers only older versions fails the handshake (0: TLS
         1.2); `cipher_list`: the TLS 1.2 ciphers accepted, in OpenSSL's
@@ -285,7 +296,7 @@ class CentralServer(Owned):
         seconds; negative: for ever); `accept_timeout`, how long each wait
         for a connection lasts before it waits again (None: 5 minutes;
         negative: for as long as it takes); `max_message_size`, in bytes (0:
-        16 MiB); and `max_depth`, the deepest nesting accepted (0: 64; at most
+        2 MiB; 16 MiB before 1.6.0); and `max_depth`, the deepest nesting accepted (0: 64; at most
         128).
 
         A time or a number of zero is the default of each."""
@@ -315,9 +326,12 @@ class CentralServer(Owned):
             accept_timeout_ms=_ms(accept_timeout, for_ever=True),
             max_message_size=whole(max_message_size, "max_message_size", size_t),
             max_depth=whole(max_depth, "max_depth", size_t),
+            max_connections_per_client=whole(
+                max_connections_per_client, "max_connections_per_client", size_t
+            ),
         )
-        options.pkcs12_password = _c(pkcs12_password)
-        options.key_passphrase = _c(key_passphrase)
+        options.pkcs12_password = _c(pkcs12_password, "pkcs12_password")
+        options.key_passphrase = _c(key_passphrase, "key_passphrase")
         copies = []
         try:
             for name, given in (
@@ -330,7 +344,7 @@ class CentralServer(Owned):
                     array, length = c_bytes(given)
                     copies.append(array)
                     setattr(options, name, _ffi.Bytes(addressof(array), length))
-            with keys_array(signed_by) as (options.signed_by, options.signed_by_count):
+            with keys_array(signers(signed_by)) as (options.signed_by, options.signed_by_count):
                 super().__init__(
                     made(lib().kmip_agility_central_start, byref(options)),
                     "kmip_agility_central_free",
@@ -425,18 +439,19 @@ class CentralServer(Owned):
 def validate(
     folder: str | os.PathLike[str],
     clients: str | os.PathLike[str] | None = None,
-    keys: Sequence[TrustedKey] = (),
+    keys: Sequence[TrustedKey] | None = None,
     state: str | os.PathLike[str] | None = None,
 ) -> list[str]:
     """Checks a folder as a central server would publish it, without
-    starting anything: each file (with `keys`, its signature), that no two
-    say the same name, the assignments (`clients`, or `clients.yaml` in the
-    folder), and with the server's `state` folder, that no serial goes down.
+    starting anything: each file (with `keys`, its signature; an empty list of
+    them is a `ValueError`), that no two say the same name, the assignments
+    (`clients`, or `clients.yaml` in the folder), and with the server's `state`
+    folder, that no serial goes down.
     One line per mistake, as a compiler writes them; none if it can be
     published."""
     paths = _c(folder), _c(clients)
     where = _c(state)
-    with keys_array(keys) as array:
+    with keys_array(signers(keys)) as array:
         return strings(c_void_p(made(lib().kmip_agility_validate, *paths, *array, where)))
 
 

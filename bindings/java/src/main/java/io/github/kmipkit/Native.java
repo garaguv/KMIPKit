@@ -46,7 +46,8 @@ final class Native {
         Library.function("kmip_string_free", FunctionDescriptor.ofVoid(ADDRESS));
 
     /**
-     * Frees text the library returned as {@code char *}. Null is accepted.
+     * Frees text the library returned as {@code char *}, and erases it: it may be a
+     * password ({@code kmip_item_copy_text}). Null is accepted.
      */
     static void kmip_string_free(MemorySegment text) {
         try {
@@ -313,11 +314,29 @@ final class Native {
 
     /**
      * The encoding the answer that could not be read arrived in
-     * ({@code KMIP_ENCODING_*}); 0, {@code KMIP_ENCODING_TTLV}, also if nothing was kept.
+     * ({@code KMIP_ENCODING_*}), kept or not: before 1.6.0, {@code KMIP_ENCODING_TTLV} if it
+     * was not kept. 0, {@code KMIP_ENCODING_TTLV}, also for an error of anything else:
+     * {@code kmip_error_has_unread_answer} tells it.
      */
     static int kmip_error_unread_answer_encoding(MemorySegment error) {
         try {
             return (int) KMIP_ERROR_UNREAD_ANSWER_ENCODING.invokeExact(error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ERROR_HAS_UNREAD_ANSWER =
+        Library.function("kmip_error_has_unread_answer", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
+
+    /**
+     * Whether the error is that an answer arrived whole and could not be read,
+     * also if the call was not told to keep it: {@code kmip_error_unread_answer_encoding}
+     * says the encoding it arrived in. From 1.6.0 on.
+     */
+    static boolean kmip_error_has_unread_answer(MemorySegment error) {
+        try {
+            return (boolean) KMIP_ERROR_HAS_UNREAD_ANSWER.invokeExact(error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -415,7 +434,8 @@ final class Native {
      * What a program says here wins over the environment ({@code KMIPKIT_LOG},
      * {@code KMIPKIT_LOG_FILE}), which the library reads once, when it is first used
      * (asking its version does not count): a program that calls this first has
-     * nothing of the environment's. The logs are for developing and diagnosing
+     * nothing of the environment's. Nor has one with more rights than who started
+     * it (setuid, setgid, or a file with capabilities). The logs are for developing and diagnosing
      * a program; one in production leaves them off. They never carry a secret
      * (keys, passwords, the data of cryptographic operations), but they do
      * carry host names, object identifiers and names.
@@ -752,6 +772,40 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_ITEM_EQUAL =
+        Library.function("kmip_item_equal", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * Whether two items are the same: the tag, the type and the value of each, and
+     * of all that is inside, in the same order. A <em>Big Integer</em> is its bytes: {@code 01}
+     * is not {@code 00 01}, though TTLV may write both alike. Two null are equal, and a
+     * null is equal to no item; nor is one nested deeper than 128 levels. From
+     * 1.6.0 on.
+     */
+    static boolean kmip_item_equal(MemorySegment item, MemorySegment other) {
+        try {
+            return (boolean) KMIP_ITEM_EQUAL.invokeExact(item, other);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ITEM_MEMORY =
+        Library.function("kmip_item_memory", FunctionDescriptor.of(JAVA_LONG, ADDRESS));
+
+    /**
+     * About how many bytes of memory an item takes, with everything in it: for a
+     * program whose garbage collector sees only the pointer, to tell it. 0 if
+     * {@code item} is null, or nested deeper than 128 levels. From 1.6.0 on.
+     */
+    static long kmip_item_memory(MemorySegment item) {
+        try {
+            return (long) KMIP_ITEM_MEMORY.invokeExact(item);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_ITEM_FREE =
         Library.function("kmip_item_free", FunctionDescriptor.ofVoid(ADDRESS));
 
@@ -1027,7 +1081,10 @@ final class Native {
      * The item as text for a person: names instead of numbers, one item per
      * line (a line break in a text is written {@code \n}, a backslash {@code \\}), the
      * bytes of a Byte String or a Big Integer hidden, and so is a password or
-     * what else a credential holds. For the caller to free with
+     * what else a credential holds and, from 1.6.0 on, a text or a number that KMIP
+     * does not say what it is: the value of a vendor's attribute, and what is under
+     * a tag that is not KMIP's. It is cut at 1 MiB, and its last line then says how
+     * many items are not shown whole. For the caller to free with
      * {@code kmip_string_free}. Null if {@code item} is null, or nested deeper than 128
      * levels.
      */
@@ -1129,11 +1186,29 @@ final class Native {
      * which {@code kmip_item_decode} reads whatever its size) or if structures are
      * nested deeper than {@code max_depth} (0: the default, 64 levels; at most 128,
      * more is taken as 128). For bytes that come from somewhere the program
-     * does not trust. {@code names} may be null.
+     * does not trust. {@code names} may be null. The items have their default limit:
+     * {@code kmip_item_decode_within}.
      */
     static int kmip_item_decode_with(int encodingNumber, MemorySegment data, long len, MemorySegment names, long maxMessageSize, long maxDepth, MemorySegment out, MemorySegment error) {
         try {
             return (int) KMIP_ITEM_DECODE_WITH.invokeExact(encodingNumber, data, len, names, maxMessageSize, maxDepth, out, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ITEM_DECODE_WITHIN =
+        Library.function("kmip_item_decode_within", FunctionDescriptor.of(JAVA_INT, JAVA_INT, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, JAVA_LONG, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_item_decode_with}, refusing also what has more items than
+     * {@code max_message_items}, counting each structure and each field (0: the
+     * default, 262,144, or one for each 64 bytes of {@code max_message_size} if that is
+     * more). From 1.6.0 on.
+     */
+    static int kmip_item_decode_within(int encodingNumber, MemorySegment data, long len, MemorySegment names, long maxMessageSize, long maxDepth, long maxMessageItems, MemorySegment out, MemorySegment error) {
+        try {
+            return (int) KMIP_ITEM_DECODE_WITHIN.invokeExact(encodingNumber, data, len, names, maxMessageSize, maxDepth, maxMessageItems, out, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -2031,6 +2106,46 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_VERDICT_SEND =
+        Library.function("kmip_verdict_send", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Sends the request a request hook was asked about as it is. It is what a
+     * hook that says nothing means, unless {@code kmip_request_hook_answered} called it,
+     * which takes that for a refusal. Only during the call of the hook.
+     */
+    static int kmip_verdict_send(MemorySegment verdict, MemorySegment error) {
+        try {
+            return (int) KMIP_VERDICT_SEND.invokeExact(verdict, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_REQUEST_HOOK_ANSWERED =
+        Library.function("kmip_request_hook_answered", FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, JAVA_LONG, ADDRESS));
+
+    /**
+     * A request hook ({@code kmip_request_hook}) that asks another one and refuses the
+     * request if that one says nothing: it has to call {@code kmip_verdict_send},
+     * {@code kmip_verdict_refuse} or {@code kmip_verdict_fill}. For a hook written in a
+     * language where a function that C calls can end before its first line, as
+     * with the exception of a signal: the request would be sent without having
+     * been judged.
+     *
+     * It is given in place of the hook, with a {@code user} that points to the hook,
+     * which is called with that same {@code user}: a structure whose first field is the
+     * {@code kmip_request_hook} has the rest of what it needs. It must stay valid as
+     * long as the hook. From 1.6.0 on.
+     */
+    static void kmip_request_hook_answered(MemorySegment user, MemorySegment message, long len, MemorySegment verdict) {
+        try {
+            KMIP_REQUEST_HOOK_ANSWERED.invokeExact(user, message, len, verdict);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_VERDICT_REFUSE =
         Library.function("kmip_verdict_refuse", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -2456,6 +2571,28 @@ final class Native {
     static MemorySegment kmip_client_copy_tls_detail(MemorySegment client, int detail) {
         try {
             return (MemorySegment) KMIP_CLIENT_COPY_TLS_DETAIL.invokeExact(client, detail);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_CLIENT_COPY_TLS_DETAILS =
+        Library.function("kmip_client_copy_tls_details", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * What TLS agreed on for the connection the client has open, all of it at
+     * once: its version, cipher suite and key exchange group, as
+     * {@code kmip_client_copy_tls_detail} says each. The three are of one connection:
+     * asked for one by one, a transport of the caller that connects again between
+     * two of them may answer of two. Each text is for the caller to free with
+     * {@code kmip_string_free}, and null when it is not known (a key exchange may use no
+     * group); a place that is null is not written. False, with the three null,
+     * when no connection is open, when the transport is not TLS or if {@code client} is
+     * null. From 1.6.0 on.
+     */
+    static boolean kmip_client_copy_tls_details(MemorySegment client, MemorySegment version, MemorySegment cipherSuite, MemorySegment group) {
+        try {
+            return (boolean) KMIP_CLIENT_COPY_TLS_DETAILS.invokeExact(client, version, cipherSuite, group);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -3348,6 +3485,25 @@ final class Native {
     static int kmip_batch_set_call(MemorySegment batchPointer, MemorySegment call, MemorySegment error) {
         try {
             return (int) KMIP_BATCH_SET_CALL.invokeExact(batchPointer, call, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BATCH_CLEAR_SETTINGS =
+        Library.function("kmip_batch_clear_settings", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Takes back what was said of how the batch is sent, as if nothing had been:
+     * {@code kmip_batch_set_error_continuation}, {@code kmip_batch_set_asynchronous},
+     * {@code kmip_batch_set_any_order} and {@code kmip_batch_set_call}, but for its
+     * {@code values_as_given}, which is of the requests. Its requests stay as they are.
+     * For a batch that is sent again after an attempt that sent nothing, and in
+     * another way. From 1.6.0 on.
+     */
+    static int kmip_batch_clear_settings(MemorySegment batchPointer, MemorySegment error) {
+        try {
+            return (int) KMIP_BATCH_CLEAR_SETTINGS.invokeExact(batchPointer, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -4336,6 +4492,22 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_REFUSAL_ACCEPT =
+        Library.function("kmip_refusal_accept", FunctionDescriptor.ofVoid(ADDRESS));
+
+    /**
+     * Says that the request is accepted: what a 0 needs beside it when the
+     * {@code confirms} of the handler is set. Nothing without it. Null is accepted. From
+     * 1.6.0 on.
+     */
+    static void kmip_refusal_accept(MemorySegment refusal) {
+        try {
+            KMIP_REFUSAL_ACCEPT.invokeExact(refusal);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_REFUSAL_SET_MESSAGE =
         Library.function("kmip_refusal_set_message", FunctionDescriptor.ofVoid(ADDRESS, ADDRESS));
 
@@ -4392,8 +4564,9 @@ final class Native {
      * the <em>Time Stamp</em> of the response, in seconds since 1970; null is the time
      * of the system. {@code max_message_size}, in bytes, and {@code max_depth}, in levels, are
      * the largest request and the deepest nesting read; 0 is the default, 16 MiB
-     * and 64 levels. A request over them is answered with an <em>Invalid Message</em>
-     * failure. From 1.5.0 on.
+     * and 64 levels. The most items of the request is the default, 262,144, or one
+     * for each 64 bytes of {@code max_message_size} if that is more. A request over them
+     * is answered with an <em>Invalid Message</em> failure. From 1.5.0 on.
      */
     static int kmip_respond_with(MemorySegment handlerPointer, MemorySegment request, MemorySegment timeStamp, long maxMessageSize, long maxDepth, MemorySegment reply, MemorySegment role, MemorySegment error) {
         try {
@@ -4490,7 +4663,7 @@ final class Native {
      * before the TLS handshake: {@code incoming} receives it. A program that serves
      * many can look at who connected ({@code kmip_incoming_peer}) and make the
      * handshake ({@code kmip_incoming_handshake}) in a thread of the connection's
-     * own, so that a slow one holds no other.
+     * own.
      */
     static int kmip_listener_incoming(MemorySegment listenerPointer, MemorySegment incoming, MemorySegment error) {
         try {
@@ -4581,6 +4754,14 @@ final class Native {
      * Waits for a server to connect and does the TLS handshake with it.
      * {@code connection} receives it, to free with {@code kmip_connection_free}.
      *
+     * A server that is not accepted, or whose handshake does not end in time
+     * ({@code handshake_timeout_ms} of the options), is {@code KMIP_STATUS_TLS}: anybody who
+     * reaches the port can cause it, and THE LISTENER IS STILL USABLE: a loop that
+     * serves servers calls this again. The handshakes of several servers go on
+     * beside each other, and the first that ends is the one given: a server that
+     * connects and says nothing holds no other (from 1.6.0 on). Those that did not
+     * end wait for the next call.
+     *
      * It waits for as long as {@code accept_timeout_ms} of the options says (5
      * minutes unless told otherwise), and then returns {@code KMIP_STATUS_TIMEOUT}
      * (no other failure of this function has that status). That is not a
@@ -4588,9 +4769,8 @@ final class Native {
      * calls this again. Once the listener is closed ({@code kmip_listener_close},
      * or {@code kmip_listener_free} from another thread), a call that waits returns
      * {@code KMIP_STATUS_LISTENER_CLOSED} within a few milliseconds, and so does
-     * every call after it: the end of accepting. A handshake already under
-     * way is finished first (it has the {@code handshake_timeout_ms} of the options,
-     * which is their {@code timeout_ms} unless set).
+     * every call after it: the end of accepting. The servers whose handshake was
+     * under way are closed.
      */
     static int kmip_listener_accept(MemorySegment listenerPointer, MemorySegment connection, MemorySegment error) {
         try {
@@ -5457,7 +5637,8 @@ final class Native {
     /**
      * {@code kmip_envelope_rewrap} of the file {@code source} into the file {@code target}
      * (which may be {@code source}), written whole or not at all. An error after the
-     * rename says that {@code target} was replaced.
+     * rename says that {@code target} was replaced. A {@code target} that is a link to another
+     * file is an error, and so is a {@code source} that is not a regular file.
      */
     static int kmip_envelope_rewrap_file(MemorySegment envelopePointer, MemorySegment client, MemorySegment source, MemorySegment target, MemorySegment newKey, MemorySegment error) {
         try {
@@ -5624,11 +5805,11 @@ final class Native {
         Library.function("kmip_blind_index_new_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
 
     /**
-     * A new random key for the fingerprints, sealed by {@code envelope}, with one
-     * <em>Encrypt</em> of {@code client}: {@code sealed_key} receives it. The program keeps it, and
-     * every program that uses the column needs the same: if it is lost, every
-     * fingerprint must be computed again. {@code kmip_envelope_rewrap} moves it to
-     * another KMS key, and the fingerprints do not change.
+     * A new random key for the fingerprints that opens for any column, as those
+     * of 1.5, sealed by {@code envelope}, with one <em>Encrypt</em> of {@code client}: {@code sealed_key}
+     * receives it. For one that several columns share, or that a program older
+     * than 1.6.0 reads; for any other, {@code kmip_blind_index_new_key_for}. The program
+     * keeps it: if it is lost, every fingerprint must be computed again.
      */
     static int kmip_blind_index_new_key(MemorySegment envelopePointer, MemorySegment client, MemorySegment sealedKey, MemorySegment error) {
         try {
@@ -5638,20 +5819,77 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_BLIND_INDEX_NEW_KEY_FOR =
+        Library.function("kmip_blind_index_new_key_for", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * A new random key for the fingerprints of the column that {@code context} names,
+     * as {@code kmip_blind_index_open} is given it, sealed by {@code envelope}, with one
+     * <em>Encrypt</em> of {@code client}: {@code sealed_key} receives it. It opens for that column
+     * alone. The program keeps it, and every program that uses the column needs
+     * the same: if it is lost, every fingerprint must be computed again.
+     * {@code kmip_envelope_rewrap} moves it to another KMS key, and the fingerprints do
+     * not change. From 1.6.0 on.
+     */
+    static int kmip_blind_index_new_key_for(MemorySegment envelopePointer, MemorySegment client, MemorySegment context, long contextLen, MemorySegment sealedKey, MemorySegment error) {
+        try {
+            return (int) KMIP_BLIND_INDEX_NEW_KEY_FOR.invokeExact(envelopePointer, client, context, contextLen, sealedKey, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BLIND_INDEX_BIND_KEY =
+        Library.function("kmip_blind_index_bind_key", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * The key {@code sealed_key}, of no column ({@code kmip_blind_index_new_key}, and every
+     * one before 1.6.0) or already of the column that {@code context} names, sealed
+     * again for that column alone, with one <em>Decrypt</em> and one <em>Encrypt</em> of
+     * {@code client}: {@code bound_key} receives it. The fingerprints do not change. One key
+     * that several columns share gives one for each. From 1.6.0 on.
+     */
+    static int kmip_blind_index_bind_key(MemorySegment envelopePointer, MemorySegment client, MemorySegment sealedKey, long sealedKeyLen, MemorySegment context, long contextLen, MemorySegment boundKey, MemorySegment error) {
+        try {
+            return (int) KMIP_BLIND_INDEX_BIND_KEY.invokeExact(envelopePointer, client, sealedKey, sealedKeyLen, context, contextLen, boundKey, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_BLIND_INDEX_OPEN =
         Library.function("kmip_blind_index_open", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
 
     /**
-     * The index of one column, with the key that {@code kmip_blind_index_new_key}
-     * gave, with one <em>Decrypt</em> of {@code client}. {@code context} names the column, as
-     * {@code customers.iban}: equal values of columns with different contexts have
-     * different fingerprints. {@code index} receives it. The envelope and the client
-     * are not needed after this. What is not such a key fails with
-     * {@code KMIP_STATUS_INTEGRITY}.
+     * The index of one column, with the key that {@code kmip_blind_index_new_key_for}
+     * or {@code kmip_blind_index_new_key} gave, with one <em>Decrypt</em> of {@code client}. {@code context}
+     * names the column, as {@code customers.iban}: equal values of columns with different
+     * contexts have different fingerprints, and the key of another column does not
+     * open. {@code index} receives it. The envelope and the client are not needed after
+     * this. What is not such a key fails with {@code KMIP_STATUS_INTEGRITY}. A key of no
+     * column opens for any, and a line of the logs says so
+     * ({@code kmip_blind_index_open_bound} takes none).
      */
     static int kmip_blind_index_open(MemorySegment envelopePointer, MemorySegment client, MemorySegment sealedKey, long sealedKeyLen, MemorySegment context, long contextLen, MemorySegment index, MemorySegment error) {
         try {
             return (int) KMIP_BLIND_INDEX_OPEN.invokeExact(envelopePointer, client, sealedKey, sealedKeyLen, context, contextLen, index, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BLIND_INDEX_OPEN_BOUND =
+        Library.function("kmip_blind_index_open_bound", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, ADDRESS, JAVA_LONG, ADDRESS, ADDRESS));
+
+    /**
+     * {@code kmip_blind_index_open} of a key that is of the column {@code context} names, and
+     * no other: one of no column, as every one before 1.6.0, fails with
+     * {@code KMIP_STATUS_INTEGRITY} until {@code kmip_blind_index_bind_key} binds it. From
+     * 1.6.0 on.
+     */
+    static int kmip_blind_index_open_bound(MemorySegment envelopePointer, MemorySegment client, MemorySegment sealedKey, long sealedKeyLen, MemorySegment context, long contextLen, MemorySegment index, MemorySegment error) {
+        try {
+            return (int) KMIP_BLIND_INDEX_OPEN_BOUND.invokeExact(envelopePointer, client, sealedKey, sealedKeyLen, context, contextLen, index, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -6213,8 +6451,9 @@ final class Native {
 
     /**
      * The table of identifiers as CSV, {@code source_id,target_id,object_type,name,outcome},
-     * with a line for each object that is in the target. A cell that a
-     * spreadsheet would run as a formula begins with {@code '}.
+     * with a line for each object that is in the target, but for one with a zero
+     * byte in an identifier. What a spreadsheet would run as a formula has a {@code '}
+     * before it.
      */
     static MemorySegment kmip_transfer_report_csv(MemorySegment report) {
         try {
@@ -7034,6 +7273,7 @@ final class Native {
         "kmip_error_unread_answer",
         "kmip_error_unread_answer_length",
         "kmip_error_unread_answer_encoding",
+        "kmip_error_has_unread_answer",
         "kmip_error_unread_answer_text",
         "kmip_error_get_values",
         "kmip_error_clone",
@@ -7060,6 +7300,8 @@ final class Native {
         "kmip_item_text_of",
         "kmip_item_add",
         "kmip_item_clone",
+        "kmip_item_equal",
+        "kmip_item_memory",
         "kmip_item_free",
         "kmip_item_tag",
         "kmip_item_type",
@@ -7085,6 +7327,7 @@ final class Native {
         "kmip_message_length",
         "kmip_item_decode_naming",
         "kmip_item_decode_with",
+        "kmip_item_decode_within",
         "kmip_item_describe_naming",
         "kmip_mask_describe",
         "kmip_tag_name",
@@ -7136,6 +7379,8 @@ final class Native {
         "kmip_attributes_at",
         "kmip_attributes_get",
         "kmip_attributes_copy_name",
+        "kmip_verdict_send",
+        "kmip_request_hook_answered",
         "kmip_verdict_refuse",
         "kmip_verdict_fill",
         "kmip_profile_check",
@@ -7161,6 +7406,7 @@ final class Native {
         "kmip_client_free",
         "kmip_client_version",
         "kmip_client_copy_tls_detail",
+        "kmip_client_copy_tls_details",
         "kmip_client_add_credential",
         "kmip_client_remove_credential",
         "kmip_client_add_vendor",
@@ -7211,6 +7457,7 @@ final class Native {
         "kmip_batch_set_asynchronous",
         "kmip_batch_set_any_order",
         "kmip_batch_set_call",
+        "kmip_batch_clear_settings",
         "kmip_batch_add",
         "kmip_batch_add_operation",
         "kmip_batch_set_ephemeral",
@@ -7257,6 +7504,7 @@ final class Native {
         "kmip_async_detect_profile",
         "kmip_async_batch_new",
         "kmip_async_batch_send",
+        "kmip_refusal_accept",
         "kmip_refusal_set_message",
         "kmip_client_serve",
         "kmip_respond",
@@ -7330,7 +7578,10 @@ final class Native {
         "kmip_envelope_info_file",
         "kmip_sealed_info_free",
         "kmip_blind_index_new_key",
+        "kmip_blind_index_new_key_for",
+        "kmip_blind_index_bind_key",
         "kmip_blind_index_open",
+        "kmip_blind_index_open_bound",
         "kmip_blind_index_fingerprint",
         "kmip_blind_index_free",
         "kmip_jws_key_read",

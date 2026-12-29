@@ -3,6 +3,7 @@ import io.github.kmipkit.CryptographicParameters;
 import io.github.kmipkit.DecryptCall;
 import io.github.kmipkit.DecryptResponse;
 import io.github.kmipkit.EncryptResponse;
+import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipServerException;
 import io.github.kmipkit.spec.BlockCipherMode;
@@ -30,13 +31,14 @@ public final class Encrypt {
     static Item gcm() {
         return new CryptographicParameters()
             .blockCipherMode(BlockCipherMode.GCM)
-            .tagLength(16) // in bytes: GCM needs it
+            .ivLength(96) // in bits
+            .tagLength(16) // in bytes: GCM needs both
             .cryptographicAlgorithm(CryptographicAlgorithm.AES)
             .randomIv(true) // the server makes the IV
             .item();
     }
 
-    static void example(Client client, String key) {
+    static void example(Client client, Id key) {
         Item parameters = gcm();
         byte[] plaintext = "the invoice of March".getBytes(StandardCharsets.UTF_8);
         // Data that is authenticated but not encrypted: decrypting with other
@@ -84,7 +86,7 @@ public final class Encrypt {
     }
 
     static void withKey(Client client) {
-        String key = Common.createAesKey(client, Common.uniqueName("encrypt"),
+        Id key = Common.createAesKey(client, Common.uniqueName("encrypt"),
             CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT);
         try {
             client.activate(key).send();

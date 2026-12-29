@@ -32,8 +32,10 @@ type CentralOptions struct {
 	Every time.Duration
 	// PingEvery is how often it asks each client something; 0: every 10 seconds.
 	PingEvery time.Duration
-	// SignedBy are the keys every policy must be signed by; none: no
-	// signature asked for.
+	// SignedBy are the keys every policy must be signed by; nil: no signature
+	// is asked for. An empty list that is not nil is an *Error of
+	// StatusInvalidArgument, but one that nothing was appended to is nil: look
+	// at its length if it is read from somewhere.
 	SignedBy []*TrustedKey
 	// Clients is the assignments; "": clients.yaml in the folder.
 	Clients string
@@ -90,10 +92,16 @@ type CentralOptions struct {
 	// AcceptTimeout is how long each wait for a connection lasts before the
 	// server waits again; 0: 5 minutes. Negative: for as long as it takes.
 	AcceptTimeout time.Duration
-	// MaxMessageSize is the largest message accepted, in bytes; 0: 16 MiB.
+	// MaxMessageSize is the largest answer of a program to a check that is read,
+	// in bytes; 0: 2 MiB. Anything else that a program sends has 64 KiB at most
+	// (from 1.6.0 on).
 	MaxMessageSize int
 	// MaxDepth is the deepest nesting accepted, at most 128; 0: 64.
 	MaxDepth int
+	// MaxConnectionsPerClient is the connections open at once with one Common
+	// Name; 0: 256. Past it, a new one is closed. The copies of a program that
+	// share a certificate are one client. From 1.6.0 on.
+	MaxConnectionsPerClient int
 }
 
 // CentralServer is a central server of policies
@@ -133,7 +141,11 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 	if err != nil {
 		return nil, err
 	}
-	keys, release, err := trusted(options.SignedBy)
+	perClient, err := count("MaxConnectionsPerClient", options.MaxConnectionsPerClient)
+	if err != nil {
+		return nil, err
+	}
+	keys, release, err := signers(options.SignedBy, "SignedBy")
 	if err != nil {
 		return nil, err
 	}
@@ -173,6 +185,8 @@ func StartCentral(options *CentralOptions) (*CentralServer, error) {
 		accept_timeout_ms:      limit(options.AcceptTimeout),
 		max_message_size:       messageSize,
 		max_depth:              depth,
+
+		max_connections_per_client: perClient,
 	}
 	if texts.err != nil {
 		return nil, texts.err
@@ -273,9 +287,28 @@ type CentralStatus struct {
 	// force.
 	Problems []string `json:"problems"`
 	// HasTrouble is whether something needs a person, as the library says it: a
-	// problem, a program that no line of clients.yaml names, or a policy that a
-	// program refused.
+	// problem, a program that no line of clients.yaml names, a policy that a
+	// program refused or, from 1.6.0 on, a status written over 60 seconds ago.
 	HasTrouble bool `json:"-"`
+	// Written is when it was written: the server writes its file every 10 seconds.
+	// Zero in the file of a server older than 1.6.0.
+	Written time.Time `json:"-"`
+}
+
+// UnmarshalJSON reads what the library says, whose date is Unix seconds.
+func (s *CentralStatus) UnmarshalJSON(text []byte) error {
+	type plain CentralStatus
+	read := struct {
+		*plain
+		Written *int64 `json:"written"`
+	}{plain: (*plain)(s)}
+	if err := json.Unmarshal(text, &read); err != nil {
+		return err
+	}
+	if read.Written != nil {
+		s.Written = time.Unix(*read.Written, 0).UTC()
+	}
+	return nil
 }
 
 // PolicyStatus is a policy that a central server publishes.
@@ -346,7 +379,9 @@ type PolicyStanding struct {
 	// Policy is the name of the policy.
 	Policy string        `json:"policy"`
 	State  StandingState `json:"state"`
-	// Why is why, if it is StandingRefused or StandingKept; "" otherwise.
+	// Why is why, if it is StandingRefused or StandingKept; "" otherwise. The
+	// program may have written it: escape it (%q) before a terminal or a log
+	// sees it.
 	Why string `json:"why"`
 }
 
@@ -424,7 +459,8 @@ type Delivery struct {
 	Object string `json:"object"`
 	// Answer is what the program answered.
 	Answer DeliveryAnswer `json:"answer"`
-	// Why is why; "" if it is DeliveryApplied.
+	// Why is why; "" if it is DeliveryApplied. The program may have written it:
+	// escape it (%q) before a terminal or a log sees it.
 	Why string `json:"why"`
 }
 
@@ -468,13 +504,14 @@ func (s *CentralServer) Close() error {
 }
 
 // Validate checks a folder as a central server would publish it, without
-// starting anything: each file (with keys, its signature), that no two say
+// starting anything: each file (with keys, its signature; an empty list that
+// is not nil is an *Error of StatusInvalidArgument), that no two say
 // the same name, the assignments (clients, or clients.yaml in the folder
 // if ""), and with the server's state folder, that no serial goes down.
 // One line per mistake, as a compiler writes them; none if it can be
 // published.
 func Validate(folder, clients string, keys []*TrustedKey, state string) ([]string, error) {
-	held, release, err := trusted(keys)
+	held, release, err := signers(keys, "keys")
 	if err != nil {
 		return nil, err
 	}

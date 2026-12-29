@@ -149,19 +149,19 @@ func (r *keyPair) Read(ctx context.Context, request resource.ReadRequest, respon
 	f := r.look(ctx, &state.object, &response.State, &response.Diagnostics)
 	if f == nil {
 		if response.State.Raw.IsNull() {
-			response.Diagnostics.AddWarning("The private key "+state.ID.ValueString()+" is not on the server",
-				"The pair leaves the state, and its public key "+public.ID.ValueString()+", if the server still has it, is no longer managed by Terraform.")
+			response.Diagnostics.AddWarning("The private key "+shown(state.ID.ValueString())+" is not on the server",
+				"The pair leaves the state, and its public key "+shown(public.ID.ValueString())+", if the server still has it, is no longer managed by Terraform.")
 		}
 		return
 	}
 	g, err := r.kms.read(ctx, public.ID.ValueString(), keys...)
 	if err != nil {
-		fail(&response.Diagnostics, "The public key "+public.ID.ValueString()+" cannot be read", err)
+		fail(&response.Diagnostics, "The public key "+shown(public.ID.ValueString())+" cannot be read", err)
 		return
 	}
 	if g == nil {
 		// The private key still signs or opens: not a reason to replace it.
-		response.Diagnostics.AddWarning("The public key "+public.ID.ValueString()+" is not on the server",
+		response.Diagnostics.AddWarning("The public key "+shown(public.ID.ValueString())+" is not on the server",
 			"Its private key is, and stays in the state. To have a new pair, terraform apply -replace=ADDRESS.")
 		state.PublicKeyState = types.StringValue(kmipkit.StateDestroyed.String())
 	} else {

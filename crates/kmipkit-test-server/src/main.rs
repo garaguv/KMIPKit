@@ -14,7 +14,8 @@
 //! encrypted with the passphrase `kmipkit test passphrase`,
 //! client-encrypted.key, and the server's in server-encrypted.key and, with
 //! its certificate, in server.p12; and two revocation lists of the authority,
-//! ca.crl, with nothing in it, and revoked.crl, with the server's certificate;
+//! ca.crl, with nothing in it, and revoked.crl, with the server's certificate
+//! and the client's, which have the same number;
 //! and of two more clients, other.pem, and ended.pem, which ended yesterday),
 //! prints one line
 //! `ready <tls port> <https port>`, and then answers each line it reads on
@@ -95,6 +96,19 @@
 //! another object has, and is answered with `first-alone <port>`: what the tests of the
 //! secrets in the configuration ask.
 //!
+//! The line `endless` starts, each time, a server like the first whose *Locate* gives, in
+//! each page, one object that it had not given, and is answered with `endless <port>`: what
+//! the tests of the time limit of an inventory ask.
+//!
+//! The line `any-name <milliseconds>` starts, each time, a server like the first whose
+//! *Locate* gives every object, whatever *Name* it is asked for, and which takes so long to
+//! answer each *Get Attributes*, and is answered with `any-name <port>`: what the tests of
+//! the secrets in the configuration ask.
+//!
+//! The line `common-name` starts, each time, a server like the first whose certificate
+//! has its name, `kms.example.com`, in the *Common Name* alone, and is answered with
+//! `common-name <port>`.
+//!
 //! The line `post-quantum` starts, the first time, a server like the first
 //! but of KMIP 3.0, which makes ML-DSA-65 and ML-KEM-768 key pairs, signs,
 //! verifies, encapsulates, decapsulates, derives a key with *HMAC* and
@@ -162,6 +176,18 @@
 //! the tests of the crypto-agility packages, which send what the library says,
 //! send to.
 //!
+//! The line `links-by-name` starts a new server each time, like that one, whose
+//! links say the *Name* of the object they lead to, if it has one (a *Name
+//! Reference*). It is answered with `links-by-name <port>`: what the tests of
+//! renewing a certificate send to.
+//!
+//! The line `refers <port>` has the server at `<port>`, one of those this program
+//! started, be of KMIP 3.0 alone and name every object by a *Reference* from then
+//! on, as that of `references`, and ask AES-GCM for its *IV Length*, as KMIP 2.1
+//! §4.16 does. It is answered with `refers <n>`: how many objects
+//! it holds. It is what `verifications/check-examples.sh` runs the examples of every
+//! language against.
+//!
 //! The line `settings <what>` starts a new server each time, like the first,
 //! that has *Set Constraints*, *Get Constraints* and *Set Defaults*. `<what>` is
 //! `some`, if it has constraints and defaults from the start, `constraints` or
@@ -172,6 +198,11 @@
 //! answered with `settings-of <changes> kept`, or `changed`: how many times
 //! they were changed, and whether they are now those of the start. It is what
 //! `verifications/check-settings.sh` runs every verification program against.
+//!
+//! The line `resumes` starts a new server each time, like the first, that gives TLS
+//! sessions and takes them up, and is answered with `resumes <port>`. `resumed <port>`
+//! is answered with `resumed <port> <n>`: how many of its connections took one up. It is what
+//! the tests of `disable_tls_session_reuse` ask.
 //!
 //! The line `posts <port> <what>` posts to the listener over HTTPS of a test,
 //! at `<port>` of this machine, what cannot be read (`unreadable`, `head` or
@@ -213,12 +244,16 @@ mod servers;
 
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::Ordering;
+use std::time::Duration;
 use std::{env, fs, io};
 
 use fake::moving::Moves;
 use fake::wrapping::{CLOUD_KEY, Wraps};
+use kmipkit::Version;
 use kmipkit::spec::{Enumeration, Operation, Tag};
 use kmipkit_probe::options;
+use openssl::ssl::SslVersion;
 
 fn main() {
     const USAGE: &str = "usage: kmipkit-test-server <directory> [--echo] [--unreadable] \
@@ -448,11 +483,64 @@ fn main() {
                 authorities.push(server);
                 answer
             }
+            _ if line == "endless" => {
+                let server = servers::serve(&certificates, 0);
+                server.state.lock().unwrap().never_ends = true;
+                let answer = format!("endless {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            Some(("any-name", milliseconds)) => {
+                let server = servers::serve(&certificates, 0);
+                let mut state = server.state.lock().unwrap();
+                state.locates_names = fake::NameSearch::Ignored;
+                state.attributes_take = Duration::from_millis(milliseconds.parse().unwrap());
+                drop(state);
+                let answer = format!("any-name {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            _ if line == "resumes" => {
+                let server = servers::serve_with_sessions(&certificates, SslVersion::TLS1_3);
+                let answer = format!("resumes {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            Some(("resumed", port)) => {
+                let server = authorities
+                    .iter()
+                    .find(|server| server.port.to_string() == port)
+                    .unwrap_or_else(|| panic!("no server at {port}"));
+                format!("resumed {port} {}", server.resumed.load(Ordering::SeqCst))
+            }
+            _ if line == "common-name" => {
+                let server = servers::serve(&certificates.with_only_a_common_name(), 0);
+                let answer = format!("common-name {}", server.port);
+                authorities.push(server);
+                answer
+            }
             _ if line == "references" => {
                 let server = servers::serve_references(&certificates);
                 let answer = format!("references {}", server.port);
                 authorities.push(server);
                 answer
+            }
+            _ if line == "links-by-name" => {
+                let server = servers::serve_links_by_name(&certificates);
+                let answer = format!("links-by-name {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            Some(("refers", port)) => {
+                let all = [&server].into_iter().chain(&identified).chain(&forgetful);
+                let all = all.chain(post_quantum.iter().flatten()).chain(&signing);
+                let mut all = all.chain(&wrapping).chain(&moving).chain(&authorities);
+                let found = all.find(|server| server.port.to_string() == port);
+                let found = found.unwrap_or_else(|| panic!("no server at {port}"));
+                let mut state = found.state.lock().unwrap();
+                state.versions = vec![Version::V3_0];
+                (state.refers, state.needs_iv_length) = (true, true);
+                format!("refers {}", state.stored())
             }
             Some(("settings", what)) => {
                 let mut settings = match what {

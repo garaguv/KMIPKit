@@ -106,6 +106,62 @@ public sealed class TelemetryTest
         Assert.NotNull(events[1].ResultReason);
     }
 
+    /// <summary>
+    /// The server chooses the number: the activity says it, and the measure, whose tags a backend keeps, does not.
+    /// </summary>
+    [Fact]
+    public void AReasonKmipDoesNotNameIsOneValueOfTheMeasure()
+    {
+        // The meter is of the whole process: only what this test records.
+        const string Operation = "A Reason Of This Test";
+        const string Key = "kmip.result_reason";
+        var measured = new List<object?>();
+        var said = new List<object?>();
+        using var meters = new MeterListener
+        {
+            InstrumentPublished = (instrument, listener) =>
+            {
+                if (instrument.Name == "rpc.client.call.duration")
+                {
+                    listener.EnableMeasurementEvents(instrument);
+                }
+            },
+        };
+        meters.SetMeasurementEventCallback<double>((_, _, tags, _) =>
+        {
+            var named = tags.ToArray().ToDictionary(t => t.Key, t => t.Value);
+            if (named["rpc.method"] as string == Operation)
+            {
+                measured.Add(named[Key]);
+            }
+        });
+        meters.Start();
+        using var tracing = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == Telemetry.Name,
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = activity =>
+            {
+                if (activity.DisplayName == "KMIP " + Operation)
+                {
+                    said.Add(activity.GetTagItem(Key));
+                }
+            },
+        };
+        ActivitySource.AddActivityListener(tracing);
+
+        foreach (var reason in new[] { "0x80000001", "0x80000002", "Item Not Found" })
+        {
+            Telemetry.Record(new Event(EventKind.Call, null, null, 0, null, 0, 0, 0, null, null)
+            {
+                Operation = Operation, DurationUs = 1000, ErrorKind = ErrorKind.Server, ResultReason = reason,
+            });
+        }
+
+        Assert.Equal(new object?[] { "_OTHER", "_OTHER", "Item Not Found" }, measured);
+        Assert.Equal(new object?[] { "0x80000001", "0x80000002", "Item Not Found" }, said);
+    }
+
     /// <summary>The activities of the library made meanwhile, each with that it is under.</summary>
     private sealed class Listened : IDisposable
     {

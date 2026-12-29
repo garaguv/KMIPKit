@@ -1,6 +1,7 @@
 #include "kmipkit/errors.hpp"
 #include "detail/convert.hpp"
 
+#include <algorithm>
 #include <cctype>
 #include <string>
 
@@ -52,30 +53,57 @@ LibraryError::LibraryError(ErrorKind kind, const std::string& message, std::stri
 
 namespace detail {
 
-std::string translate_c_names(std::string_view text) {
-    if (text.empty()) {
-        return {};
-    }
+namespace {
+
+/// The C++ name of a name of C, or null. The table has the longest names first, and those of one
+/// length in their order.
+const char* cpp_name(std::string_view name) {
     const auto table = generated_c_names();
-    std::string out(text);
-    for (const auto& entry : table) {
-        const std::string_view needle(entry.c_name);
-        const std::string_view repl(entry.cpp_name);
-        if (needle.empty() || needle == repl) {
+    const auto found = std::lower_bound(table.begin(), table.end(), name,
+        [](const CNameMapping& entry, std::string_view wanted) {
+            const std::string_view c_name(entry.c_name);
+            return c_name.size() != wanted.size() ? c_name.size() > wanted.size() : c_name < wanted;
+        });
+    return found != table.end() && found->c_name == name ? found->cpp_name : nullptr;
+}
+
+/// Where the word that begins at `from` ends: `from` itself if none does.
+std::size_t word_end(std::string_view text, std::size_t from) {
+    while (from < text.size() && is_ident_char(text[from])) {
+        ++from;
+    }
+    return from;
+}
+
+} // namespace
+
+std::string translate_c_names(std::string_view text) {
+    if (text.size() > kLongestTranslated) {
+        return std::string(text);
+    }
+    std::string out;
+    std::size_t at = 0;
+    while (at < text.size()) {
+        std::size_t end = word_end(text, at);
+        if (end == at) {
+            out += text[at++];
             continue;
         }
-        std::size_t pos = 0;
-        while ((pos = out.find(needle, pos)) != std::string::npos) {
-            const bool left_ok = (pos == 0) || !is_ident_char(out[pos - 1]);
-            const std::size_t end = pos + needle.size();
-            const bool right_ok = (end == out.size()) || !is_ident_char(out[end]);
-            if (left_ok && right_ok) {
-                out.replace(pos, needle.size(), repl);
-                pos += repl.size();
-            } else {
-                pos = end;
+        const char* name = cpp_name(text.substr(at, end - at));
+        // A field with a name of its own: `kmip_options.timeout_ms`.
+        if (name != nullptr && end < text.size() && text[end] == '.') {
+            const std::size_t field_end = word_end(text, end + 1);
+            if (const char* field = cpp_name(text.substr(at, field_end - at)); field != nullptr) {
+                name = field;
+                end = field_end;
             }
         }
+        if (name != nullptr) {
+            out += name;
+        } else {
+            out += text.substr(at, end - at);
+        }
+        at = end;
     }
     return out;
 }
@@ -171,6 +199,9 @@ Error::Fields build_error_fields(kmip_status status, const kmip_error* err) {
         fields.closed_here = kmip_error_closed_here(err);
         fields.values = error_values(err);
 
+        if (kmip_error_has_unread_answer(err)) {
+            fields.unread_encoding = static_cast<Encoding>(kmip_error_unread_answer_encoding(err));
+        }
         const kmip_bytes unread = kmip_error_unread_answer(err);
         const std::size_t orig_len = kmip_error_unread_answer_length(err);
         // The text is there whenever an answer was kept, also one of 0 bytes.

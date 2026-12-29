@@ -217,8 +217,11 @@ impl kmip_call {
     /// # Safety
     /// `call` is null or points to a `kmip_call` the caller initialised.
     unsafe fn read(call: *const kmip_call, context: Context) -> Result<CallOptions, Failure> {
+        // A text with a zero byte is one that the program gave as an item.
+        let mut options = CallOptions::new();
+        options.texts_as_given = true;
         if call.is_null() {
-            return Ok(CallOptions::new());
+            return Ok(options);
         }
         // SAFETY: the caller's promise; the structure starts with its size.
         let call: kmip_call = unsafe { memory::sized(call) }?;
@@ -230,7 +233,7 @@ impl kmip_call {
         };
         let extensions = crate::convert::get::items(&call.extensions, context)
             .map_err(|e| e.at("extensions"))?;
-        let mut options = CallOptions::new().settings(settings_of(&call)?);
+        options.settings = settings_of(&call)?;
         options.asynchronous = asynchronous;
         options.extensions = extensions;
         options.message_extensions = crate::convert::get::structures(

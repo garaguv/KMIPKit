@@ -105,10 +105,13 @@ async function customerOf(db: Database, ibans: BlindIndex, looked: string) {
 ```
 
 - The key of the fingerprints is made once, with `BlindIndex.newKey(envelope,
-  client)` or [the command line](../blind-index.md#the-key), and kept with the
+  client, context)` or [the command line](../blind-index.md#the-key), and kept with the
   settings of the program.
-- `BlindIndex.open(envelope, client, sealedKey, context)` asks the KMS, once: when the
-  program starts. `fingerprint` asks nothing, gives `null` for `null`, and is
+- `BlindIndex.openBound(envelope, client, sealedKey, context)` asks the KMS, once: when the
+  program starts. It takes only a key of that column; `BlindIndex.open` takes one of any
+  column too, as those of 1.5
+  ([of one column, or of any](../blind-index.md#of-one-column-or-of-any)).
+- `fingerprint` asks nothing, gives `null` for `null`, and is
   synchronous, so the hook or the transformer of any library can call it.
 - `dispose()` erases its key, once nothing uses it.
 

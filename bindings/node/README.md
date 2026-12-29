@@ -43,7 +43,8 @@ try {
   await client.activate(uniqueIdentifier);
   const gcm = cryptographicParameters({
     blockCipherMode: BlockCipherMode.GCM,
-    tagLength: 16, // in bytes: GCM needs it
+    ivLength: 96, // in bits
+    tagLength: 16, // in bytes: GCM needs both
     randomIv: true, // the server makes the IV
   });
   const encrypted = await client.encrypt(uniqueIdentifier, Buffer.from('the data'), {
@@ -59,7 +60,7 @@ try {
 
 The package is new: 1.3.0 is its first version. It has one maintainer. What changes is in the
 [changelog](https://github.com/garaguv/KMIPKit/blob/main/bindings/node/CHANGELOG.md).
-Only a MAJOR version breaks a program, but for 1.5.0, the one exception
+Only a MAJOR version breaks a program, though a MINOR may be stricter
 ([stability](https://github.com/garaguv/KMIPKit/blob/main/docs/node/stability.md)).
 
 ## Installing

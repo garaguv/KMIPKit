@@ -21,8 +21,8 @@ Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*).
 on) is whether it is closed.
 
 ```go
-func sealIBAN(client *kmipkit.Client, key string, iban []byte) ([]byte, error) {
-	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
+func sealIBAN(client *kmipkit.Client, key kmipkit.ID, iban []byte) ([]byte, error) {
+	envelope, err := kmipkit.NewEnvelope(key)
 	if err != nil {
 		return nil, err
 	}
@@ -59,12 +59,13 @@ use it with a database library.
 ```go
 func fingerprintOf(envelope *kmipkit.Envelope, client *kmipkit.Client, iban string) (string, error) {
 	// Once, and kept with the settings of every program that uses the column.
-	sealedKey, err := kmipkit.NewBlindIndexKey(envelope, client)
+	column := []byte("customers.iban")
+	sealedKey, err := kmipkit.NewBlindIndexKeyFor(envelope, client, column)
 	if err != nil {
 		return "", err
 	}
 	// When the program starts, for each column: one Decrypt.
-	ibans, err := kmipkit.OpenBlindIndex(envelope, client, sealedKey, []byte("customers.iban"))
+	ibans, err := kmipkit.OpenBlindIndex(envelope, client, sealedKey, column)
 	if err != nil {
 		return "", err
 	}
@@ -77,6 +78,12 @@ It is of one column, serves many goroutines at once, and asks the KMS only when 
 opened. `Close` erases its key. The fingerprint of `nil` is that of an empty value: for a
 column that can be `NULL`, use [`sqlfield`](field-encryption.md), whose `NullString` and
 `Bytes` keep `NULL` in both columns, or do not ask for one.
+
+From 1.6.0 on the sealed key opens for its column alone. `NewBlindIndexKey`, without a
+column, makes one that opens for any, as those of 1.5, which `OpenBlindIndex` still reads.
+`BindBlindIndexKey(envelope, client, sealedKey, column)` seals one of those again for its
+column, with the same fingerprints, and `OpenBoundBlindIndex` takes no other:
+[of one column, or of any](../blind-index.md#of-one-column-or-of-any).
 
 ## Settings
 
@@ -113,8 +120,8 @@ else these settings cost, and how to choose the numbers, is in
 [envelope.md](../envelope.md#reusing-a-data-key-and-caching-opened-ones).
 
 ```go
-func busyEnvelope(key string) (*kmipkit.Envelope, error) {
-	envelope, err := kmipkit.NewEnvelope(kmipkit.TextID(key))
+func busyEnvelope(key kmipkit.ID) (*kmipkit.Envelope, error) {
+	envelope, err := kmipkit.NewEnvelope(key)
 	if err != nil {
 		return nil, err
 	}
@@ -174,7 +181,9 @@ func openReport(client *kmipkit.Client, envelope *kmipkit.Envelope) error {
 the data key with the old key and encrypts it with the new one. Only the
 key part changes; the data is copied, not decrypted, and the context is
 not needed. `RewrapFile` does it for a file (the target may be the
-source). The old key must be one the envelope accepts.
+source). The old key must be one the envelope accepts. It takes no link
+to another file, and no function here a pipe or a device, from 1.6.0 on
+([files](../envelope.md#files)).
 
 ```go
 func rotate(client *kmipkit.Client, sealed []byte, oldKey, newKey string) ([]byte, error) {

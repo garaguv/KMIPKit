@@ -22,10 +22,11 @@ const normalised = (iban: string): string => iban.replaceAll(' ', '').toUpperCas
 async function example(envelope: Envelope, pool: Pool): Promise<void> {
   const iban = new EncryptedString(envelope, pool, 'customers.iban');
   // Once: a real program keeps it, sealed as it is, with its settings.
-  const sealedKey = await pool.use((client) => BlindIndex.newKey(envelope, client));
+  const column = Buffer.from('customers.iban');
+  const sealedKey = await pool.use((client) => BlindIndex.newKey(envelope, client, column));
   // When the program starts, for each column.
   const ibans = await pool.use((client) =>
-    BlindIndex.open(envelope, client, sealedKey, Buffer.from('customers.iban')),
+    BlindIndex.openBound(envelope, client, sealedKey, column),
   );
   const database = new DatabaseSync(':memory:');
   try {

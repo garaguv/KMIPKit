@@ -615,3 +615,11 @@ func TestProbeExample(t *testing.T) {
 	}
 	server.stateIs(t, options, "untouched 0 1 ")
 }
+
+func TestTheOptionsOfTheProbePrintNoSecret(t *testing.T) {
+	options := kmipkit.ProbeOptions{Connection: &kmipkit.Options{Host: "localhost", Password: marker,
+		KeyPassphrase: marker, PKCS12Password: marker, KeyPEM: kmipkit.Secret(marker), PKCS12: kmipkit.Secret(marker),
+		HTTPSPath: "/kmip?token=" + marker, Credentials: []*kmipkit.Item{secretItem()}}}
+	mustNotLeak(t, "ProbeOptions", options)
+	mustNotLeak(t, "*ProbeOptions", &options)
+}

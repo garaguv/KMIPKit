@@ -575,12 +575,17 @@ pub fn marked(attributes: &[Attribute], source: &str, id: &str) -> bool {
     })
 }
 
-/// Whether `storage` asks for an object that is archived, or for one that is not.
-pub(super) fn is_asked(storage: Option<StorageStatusMask>, archived: bool) -> bool {
+/// Whether `storage` asks for an object that is archived, destroyed or neither.
+pub(super) fn is_asked(
+    storage: Option<StorageStatusMask>,
+    archived: bool,
+    destroyed: bool,
+) -> bool {
     use kmipkit::spec::Mask;
     let storage = storage.unwrap_or(StorageStatusMask::ON_LINE_STORAGE);
-    storage.contains(match archived {
-        true => StorageStatusMask::ARCHIVAL_STORAGE,
-        false => StorageStatusMask::ON_LINE_STORAGE,
+    storage.contains(match (destroyed, archived) {
+        (true, _) => StorageStatusMask::DESTROYED_STORAGE,
+        (_, true) => StorageStatusMask::ARCHIVAL_STORAGE,
+        _ => StorageStatusMask::ON_LINE_STORAGE,
     })
 }

@@ -13,6 +13,11 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `require-subject-alt-name: true` in the configuration file: the name of the server is looked for only in the *Subject
+  Alternative Name* of its certificate, as RFC 9525 asks ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
+- The connections of the module after the first offer the server the TLS session of an earlier one, and the
+  handshake is shorter. `disable-tls-session-reuse: true` in the configuration file makes a whole handshake for
+  every connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
 - `remember-labels`: how many seconds the module remembers which objects have a label, for a program that looks its
   key up at each use, as AWS's sample proxy for external key stores does. Without it, as before, the KMS is asked
   each time. What it means for a key that is revoked, destroyed or replaced is in
@@ -21,6 +26,34 @@ A change to the module adds a line under **Unreleased** in the same commit.
   their names, as for the command line ([docs/cli.md](../../docs/cli.md#the-connection)).
 - `credential-file`, `setting` and `retry` of a server of the configuration file, as the command line `kmipkit` reads
   them. Without `retry`, a lost connection is opened again once, as before.
+- `find-timeout`, in the configuration of a server: the seconds that a whole search may take, with every page of the
+  list and every object that is read. Then `C_FindObjectsInit` is `CKR_DEVICE_ERROR`, nothing of the list is given, and the
+  log says so ([docs/pkcs11.md](../../docs/pkcs11.md#how-long-a-search-may-take)).
+
+### Changed
+
+- With a user name (or a PIN) and a device, the user name goes first in each request, as in every
+  language. KMIP gives the order no meaning.
+- A search has 86,400 seconds, a day, if `find-timeout` does not say. It had no limit, and the largest token that
+  the module holds takes less.
+- Breaking: as a provider of OpenSSL, the module uses only the keys that `keys` names, in the section of `openssl.cnf`
+  that names the module: `keys = pkcs11:token=default;object=web;type=private`, with commas between several. Without it no
+  key is used. `keys = *` is any ([docs/pkcs11.md](../../docs/pkcs11.md#as-a-provider-of-openssl)).
+- Breaking: `C_VerifyInit` asks the KMS for the *State* and the *Cryptographic Usage Mask* that the public key has then. It is one
+  request for each verification, which needs the KMS to answer.
+- The identifiers of a search take up to 64 MiB, and the objects that a token remembers up to 512 MiB. More is
+  `CKR_DEVICE_ERROR`. Those that `remember-labels` keeps take up to 64 MiB too: when they do not fit,
+  they are forgotten, and the KMS is asked again.
+
+### Fixed
+
+- A line of the log is one line, whatever the KMS puts in an identifier: a control character is written as an escape
+  (`\n`). So is what the provider tells OpenSSL.
+
+### Fixed
+
+- On macOS too, the module stays in memory once it was used, if a program closes it while a thread that
+  called it is alive.
 
 ## [1.5.1] - 2026-12-28
 

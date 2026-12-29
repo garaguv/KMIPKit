@@ -11,7 +11,7 @@ namespace KmipKit.Examples;
 
 // [signer]
 /// <summary>Signs the tokens of Microsoft.IdentityModel with a private key of the KMS: one Sign for each.</summary>
-internal sealed class KmsSigner(Client client, string privateKey, JwsKey key) : ICryptoProvider
+internal sealed class KmsSigner(Client client, Id privateKey, JwsKey key) : ICryptoProvider
 {
     internal JwsKey Key { get; } = key;
 
@@ -85,7 +85,7 @@ internal static class JwtExample
         Created.Push(privateKey);
         Created.Push(publicKey);
         client.Activate(privateKey).Send();
-        return new KmsSigner(client, privateKey.Text!, JwsKey.Read(client, publicKey.Text!));
+        return new KmsSigner(client, privateKey, JwsKey.Read(client, publicKey));
     }
 
     private static string Token(KmsSigner signer, string subject) => new JsonWebTokenHandler().CreateToken(

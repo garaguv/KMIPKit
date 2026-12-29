@@ -24,7 +24,7 @@ import java.util.List;
 public final class KeyLifecycle {
     private KeyLifecycle() {}
 
-    static void printState(Client client, String key) {
+    static void printState(Client client, Id key) {
         // Ask for the attributes wanted, by tag; without any, the server
         // returns all of them.
         Attributes read = client.getAttributes(key).attribute(Tag.STATE).send().attributes();
@@ -37,8 +37,8 @@ public final class KeyLifecycle {
     static void example(Client client) {
         String name = Common.uniqueName("lifecycle");
         // The two keys of this example; null until the server has made them.
-        String key = null;
-        String rotated = null;
+        Id key = null;
+        Id rotated = null;
         try {
             // 1. Create. The server makes the key; it never has to leave it.
             //    The usage mask says what the key may do, and the server
@@ -48,7 +48,7 @@ public final class KeyLifecycle {
                 .name(name)
                 .usage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT)
                 .send()
-                .uniqueIdentifier().text();
+                .uniqueIdentifier();
             System.out.println("created " + key);
 
             // 2. Find it again. A program usually keeps the name, not the
@@ -65,7 +65,7 @@ public final class KeyLifecycle {
             // 4. Rotate: a new key with the same attributes replaces this one.
             //    The server links the two, so the old one can still decrypt
             //    old data.
-            rotated = client.reKey(key).send().uniqueIdentifier().text();
+            rotated = client.reKey(key).send().uniqueIdentifier();
             System.out.println("rotated: " + key + " is replaced by " + rotated);
 
             // 5. Retire both. KMIP does not let an Active key be destroyed:
@@ -74,7 +74,7 @@ public final class KeyLifecycle {
             //    does), and the new one may not be Active yet, so retire reads
             //    the state (Get Attributes), revokes or deactivates the key
             //    only if it is Active, and then destroys it.
-            for (String identifier : List.of(key, rotated)) {
+            for (Id identifier : List.of(key, rotated)) {
                 client.retire(identifier, Common.revocationReason("the example is over")).send();
                 System.out.println("destroyed " + identifier);
             }

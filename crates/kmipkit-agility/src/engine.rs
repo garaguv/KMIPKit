@@ -240,7 +240,8 @@ fn among(field: Tag, values: &Values, value: &Value, every: bool) -> bool {
             at_least.is_none_or(|low| n >= low) && at_most.is_none_or(|high| n <= high)
         }),
         // A field whose type is not known (`policy::scalar_of`) may hold a
-        // number or a boolean, and an identifier a value of its enumeration.
+        // number, a boolean or bytes, and an identifier a value of its
+        // enumeration.
         (Values::Texts(patterns), value) => {
             let shown =
                 number.is_some() || matches!(value, Value::Boolean(_) | Value::Enumeration(_));
@@ -248,7 +249,11 @@ fn among(field: Tag, values: &Values, value: &Value, every: bool) -> bool {
                 // Not copied: it may be a secret.
                 Some(text) => Cow::Borrowed(text),
                 None if shown => Cow::Owned(names::show(field, value)),
-                None => return false,
+                None => {
+                    return patterns
+                        .iter()
+                        .any(|written| names::is_bytes(written, value));
+                }
             };
             patterns.iter().any(|pattern| {
                 names::glob(pattern, &text) || number.is_some_and(|n| pattern.parse() == Ok(n))
@@ -460,10 +465,11 @@ pub(crate) fn evaluate(
     }
 }
 
+/// `message` and the reason of `rule`, on one line.
 pub(crate) fn with_reason(message: String, rule: &Rule) -> String {
     match &rule.reason {
-        Some(reason) => format!("{message}: {reason}"),
-        None => message,
+        Some(reason) => names::one_line(&format!("{message}: {reason}")),
+        None => names::one_line(&message),
     }
 }
 

@@ -18,7 +18,7 @@ use kmipkit::aio::{self, AsyncTransport, Exchange};
 use kmipkit::spec::{CryptographicAlgorithm, Operation};
 use kmipkit::{Client, ErrorKind, Version};
 use kmipkit_agility::{
-    Encrypted, Guard, InventoryOptions, KeySignature, Mode, Policy, ReencryptOptions,
+    Encrypted, Guard, InventoryOptions, KeySignature, Mode, OldKey, Policy, ReencryptOptions,
     RotateOptions, SignWith, SignatureCheck, VerifyOptions,
 };
 use servers::serve;
@@ -279,7 +279,9 @@ async fn the_asynchronous_client_migrates_and_signs_twice_the_same() {
         let told = told.lock().unwrap().take();
         assert_eq!(told, Some(("k".to_string(), migrated.created.clone())));
         assert_eq!(migrated.problems, []);
-        let options = ReencryptOptions::default();
+        // What this server encrypts has no tag.
+        let options = OldKey::new(data.unique_identifier.clone());
+        let options = ReencryptOptions::default().old_key(options);
         let new = guard
             .reencrypt_async(&mut client, "dek", "k", &data, &options)
             .await

@@ -1469,6 +1469,7 @@ fn generate_c_names_cpp(
         ("kmip_client_set_trace", "Client::set_trace"),
         ("kmip_client_set_request_hook", "Client::set_request_hook"),
         ("kmip_client_copy_tls_detail", "Client::tls_details"),
+        ("kmip_client_copy_tls_details", "Client::tls_details"),
         ("kmip_request_hook", "RequestHook"),
         ("kmip_verdict", "Verdict"),
         ("kmip_verdict_refuse", "Verdict::refuse"),
@@ -1479,7 +1480,10 @@ fn generate_c_names_cpp(
         ("kmip_async_pool_cancel", "std::stop_token"),
         ("kmip_blind_index", "BlindIndex"),
         ("kmip_blind_index_new_key", "BlindIndex::new_key"),
+        ("kmip_blind_index_new_key_for", "BlindIndex::new_key"),
+        ("kmip_blind_index_bind_key", "BlindIndex::bind_key"),
         ("kmip_blind_index_open", "BlindIndex::BlindIndex"),
+        ("kmip_blind_index_open_bound", "BlindIndex::open_bound"),
         ("kmip_blind_index_fingerprint", "BlindIndex::fingerprint"),
         ("kmip_blind_index_free", "~BlindIndex"),
         ("kmip_jws_key", "JwsKey"),
@@ -1619,6 +1623,7 @@ fn generate_c_names_cpp(
         ("kmip_batch_add_operation", "Batch::add_operation"),
         ("kmip_batch_get_payload", "BatchResults::get"),
         ("kmip_batch_set_any_order", "Batch::any_order"),
+        ("kmip_batch_clear_settings", "Batch::clear_settings"),
         ("kmip_batch_results_free", "~BatchResults"),
         ("kmip_batch_set_call", "Batch::call_options"),
         (
@@ -1777,6 +1782,10 @@ fn generate_c_names_cpp(
         ),
         ("KMIP_TTLV_PROBLEM_TOO_LARGE", "TtlvProblem::TooLarge"),
         ("KMIP_TTLV_PROBLEM_TOO_DEEP", "TtlvProblem::TooDeep"),
+        (
+            "KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS",
+            "TtlvProblem::TooManyItems",
+        ),
         ("KMIP_TTLV_PROBLEM_INVALID_TAG", "TtlvProblem::InvalidTag"),
         (
             "KMIP_TTLV_PROBLEM_UNKNOWN_ITEM_TYPE",
@@ -1890,7 +1899,8 @@ fn generate_c_names_cpp(
         }
     }
 
-    // Sort longest C name first so substring/word replacement is unambiguous
+    // The longest name first, and those of one length by name: `cpp_name` of
+    // errors.cpp searches the table in this order.
     let mut entries: Vec<(String, String)> = map.into_iter().collect();
     entries.sort_by(|a, b| b.0.len().cmp(&a.0.len()).then_with(|| a.0.cmp(&b.0)));
 

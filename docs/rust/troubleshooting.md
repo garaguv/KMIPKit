@@ -114,6 +114,10 @@ let tls = TlsConfig::new().ca_file("ca.pem").server_name("kms.example.com");
 let mut client = Client::builder("10.0.0.7").tls(tls).connect()?;
 ```
 
+With `require_subject_alt_name()`, a certificate that has its name only in the
+*Common Name* is refused with a message that says so. It needs another certificate,
+with the name in its *Subject Alternative Name*.
+
 ## The server does not accept the client
 
 ```text

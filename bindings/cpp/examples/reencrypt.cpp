@@ -18,11 +18,11 @@ namespace {
 using namespace kmipkit;
 
 /// An active AES key that encrypts and decrypts.
-std::string new_key(Client& client) {
-    const std::string key = client.create_aes_key(256)
+Id new_key(Client& client) {
+    const Id key = client.create_aes_key(256)
         .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
         .send()
-        .unique_identifier.text;
+        .unique_identifier;
     client.activate(key).send();
     return key;
 }
@@ -31,15 +31,16 @@ std::string new_key(Client& client) {
 Item gcm() {
     CryptographicParameters parameters{};
     parameters.block_cipher_mode = spec::BlockCipherMode::GCM;
+    parameters.iv_length = 96;
     parameters.tag_length = 16;
     parameters.random_iv = true;
     return parameters.to_item();
 }
 
 /// What decrypting needs is kept together: the ciphertext, its IV and its tag.
-DecryptRequest decrypt_request(const std::string& key, const EncryptResponse& stored) {
+DecryptRequest decrypt_request(const Id& key, const EncryptResponse& stored) {
     return {
-        .unique_identifier = Id::of(key),
+        .unique_identifier = key,
         .cryptographic_parameters = gcm(),
         .data = OperationData::of(stored.data.value()),
         .iv_counter_nonce = stored.iv_counter_nonce,
@@ -47,7 +48,7 @@ DecryptRequest decrypt_request(const std::string& key, const EncryptResponse& st
     };
 }
 
-void reencrypt(Client& client, const std::string& old_key, const std::string& fresh_key) {
+void reencrypt(Client& client, const Id& old_key, const Id& fresh_key) {
     // 1. Data encrypted some time ago with the old key: what a program has stored.
     const Secret plaintext("the payroll of December");
     const EncryptResponse stored =
@@ -59,7 +60,7 @@ void reencrypt(Client& client, const std::string& old_key, const std::string& fr
     auto batch = client.batch();
     const auto decrypted = batch.add(decrypt_request(old_key, stored));
     const auto encrypted = batch.add(EncryptRequest{
-        .unique_identifier = Id::of(fresh_key),
+        .unique_identifier = fresh_key,
         .cryptographic_parameters = gcm(),
         .data = OperationData::output_of(spec::Data::Decrypt),
     });
@@ -84,8 +85,8 @@ void reencrypt(Client& client, const std::string& old_key, const std::string& fr
 
 int main() {
     auto client = Client::connect(examples::options_from_env());
-    const std::string old_key = new_key(client);
-    const std::string fresh_key = new_key(client);
+    const Id old_key = new_key(client);
+    const Id fresh_key = new_key(client);
     reencrypt(client, old_key, fresh_key);
     client.retire(old_key, examples::revocation_reason());
     client.retire(fresh_key, examples::revocation_reason());

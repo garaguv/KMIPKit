@@ -25,6 +25,9 @@ the *Create* (or the *Register*) and to the *Locate* that it sends.
 | [Go](go/tape.md) | `TapeKeyIdentifier` | `TapeAttributesToCreate` | `TapeAttributesToLocate` |
 | [Node.js](node/tape.md) | `tape.keyIdentifier` | `tape.attributesToCreate` | `tape.attributesToLocate` |
 
+From a terminal or a script, [`kmipkit tape`](cli/tape.md) shows these attributes, makes a key with them and
+finds it.
+
 KMIPKit does not speak to the tape drive. Your program writes the KAD on the tape and reads
 it back.
 

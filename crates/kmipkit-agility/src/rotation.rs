@@ -2,6 +2,7 @@
 //! revokes a key; and once *Re-key* is done, no later failure
 //! hides the identifier of the new key.
 
+use std::collections::HashSet;
 use std::fmt;
 use std::pin::pin;
 use std::task::{Context, Poll, Waker};
@@ -21,6 +22,7 @@ use kmipkit::spec::{
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, Version};
 
+use crate::names::one_line;
 use crate::steps::Mail;
 use crate::{Created, Finding, FindingKind, Guard, Makes, PolicyTag, Recipe, names, report, tag};
 
@@ -93,6 +95,14 @@ impl fmt::Display for RotationProblem {
     }
 }
 
+/// Puts each message on one line ([`one_line`]): it names keys as the server
+/// does.
+pub(crate) fn on_one_line(problems: &mut [RotationProblem]) {
+    for problem in problems {
+        problem.message = one_line(&problem.message);
+    }
+}
+
 /// What a [`RotationProblem`] is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
@@ -146,7 +156,8 @@ pub enum KeyError {
     /// More than one *Active* key has the name.
     Several(String),
     /// The key in use is not what the recipe says (its type, algorithm,
-    /// length or usage mask), or its mark names another recipe. If it is
+    /// length or usage mask, or that it is *Sensitive* or not *Extractable*),
+    /// or its mark names another recipe. If it is
     /// what the recipe said before, [`Guard::migrate`] replaces it.
     NotAsRecipe(String),
     /// The server did not say something that has to be known, or what it
@@ -195,7 +206,7 @@ impl fmt::Display for KeyError {
             | KeyError::Expired(text)
             | KeyError::PlaintextNeeded(text)
             | KeyError::WrongData(text)
-            | KeyError::NotVerified { message: text, .. } => f.write_str(text),
+            | KeyError::NotVerified { message: text, .. } => f.write_str(&one_line(text)),
             KeyError::Unfinished(unfinished) => unfinished.fmt(f),
             KeyError::Client(error) => error.fmt(f),
         }
@@ -322,7 +333,8 @@ impl AnyClient<'_> {
     }
 
     /// The attributes `wanted` of `id`, without those this version of KMIP
-    /// does not have.
+    /// does not have. A link by a *Name Reference* is given with the identifier
+    /// of the object that has the name.
     pub(crate) async fn attributes(
         &mut self,
         id: &Identifier,
@@ -355,7 +367,57 @@ impl AnyClient<'_> {
             item.tag != Tag::Name
                 || !matches!(&item.value, Value::Structure(fields) if fields.is_empty())
         });
+        for to in read.attributes.iter_mut().filter_map(link_to) {
+            if let Identifier::Name(name) = &*to
+                && let Some(id) = self.named(name).await?
+            {
+                *to = id;
+            }
+        }
         Ok(read)
+    }
+
+    /// The object that a *Name Reference* to `name` leads to: the one that has
+    /// that *Name* now (KMIP 3.0, section 4.35). It is looked for, since not every
+    /// server takes a *Name Reference* in a request. `None` if it is not known:
+    /// the object of a link may not exist.
+    async fn named(&mut self, name: &str) -> Result<Option<Identifier>, Failed> {
+        let request = LocateRequest {
+            maximum_items: Some(2),
+            offset_items: None,
+            storage_status_mask: None,
+            object_group_member: None,
+            object_class_mask: None,
+            attributes: vec![Attribute::Name(Name::new(name))],
+        };
+        let found = match self.send(&request).await {
+            Err(why) if why.lost() => return Err(why),
+            found => found.map_or(Vec::new(), |found| found.unique_identifiers),
+        };
+        let mut own = None;
+        for id in found {
+            let request = GetAttributesRequest {
+                unique_identifier: Some(id.clone()),
+                attribute_references: vec![Tag::Name.into(), Tag::State.into()],
+            };
+            let read = match self.send(&request).await {
+                Err(why) if why.lost() => return Err(why),
+                Err(_) => return Ok(None),
+                Ok(read) => read.attributes,
+            };
+            // A server may ignore what a Locate asks for.
+            let destroyed = matches!(
+                state(&read),
+                Some(State::Destroyed | State::DestroyedCompromised)
+            );
+            if !destroyed && names_in(&read).iter().any(|its| its == name) {
+                if own.is_some() {
+                    return Ok(None);
+                }
+                own = Some(id);
+            }
+        }
+        Ok(own)
     }
 
     /// In one message, pairs of a *Decrypt* whose *Data* the server is asked
@@ -521,7 +583,9 @@ fn lasts(
 /// its type (`wanted`: of a pair, which of the two keys), algorithm, length
 /// and usage mask, as far as the recipe says them, and the recipe its mark
 /// names, if it has one (`place`: where the guard writes it). *Re-key*
-/// changes none of them.
+/// changes none of them. Nor what keeps a key in the server: one that may
+/// leave it, where the recipe says *Sensitive* or not *Extractable*, is not
+/// what it says; one of a server that does not say is let be.
 pub(crate) fn as_recipe(
     read: &GetAttributesResponse,
     recipe: &Recipe,
@@ -535,6 +599,13 @@ pub(crate) fn as_recipe(
         ObjectType::PublicKey => recipe.public_key_attributes(),
         _ => recipe.private_key_attributes(),
     };
+    let keeps = |item: &Ttlv| {
+        matches!(
+            (item.tag.known(), &item.value),
+            (Some(Tag::Sensitive), Value::Boolean(true))
+                | (Some(Tag::Extractable), Value::Boolean(false))
+        )
+    };
     let of_recipe = recipe.attributes().iter().chain(own).filter(|item| {
         [
             Tag::CryptographicAlgorithm,
@@ -543,6 +614,7 @@ pub(crate) fn as_recipe(
         ]
         .iter()
         .any(|tag| item.tag == *tag)
+            || keeps(item)
     });
     for item in std::iter::once(&object_type).chain(of_recipe) {
         let tag = item.tag.known().expect("a tag of the specification");
@@ -552,6 +624,9 @@ pub(crate) fn as_recipe(
             .find(|attribute| attribute.tag() == tag)
             .and_then(|attribute| attribute.encode(version).ok());
         let Some(found) = found else {
+            if keeps(item) {
+                continue;
+            }
             return Err(KeyError::NotKnown(format!(
                 "the server does not say the {} of {who}: nothing is done without knowing that it is what the recipe {:?} says",
                 tag.name(),
@@ -613,18 +688,32 @@ pub(crate) fn would_rotate(
 
 /// What has to be read of a key to know whether it can be rotated, besides
 /// its mark.
-pub(crate) const TO_ROTATE: [Tag; 10] = [
+pub(crate) const TO_ROTATE: [Tag; 12] = [
     Tag::ObjectType,
     Tag::State,
     Tag::Name,
     Tag::CryptographicAlgorithm,
     Tag::CryptographicLength,
     Tag::CryptographicUsageMask,
+    Tag::Sensitive,
+    Tag::Extractable,
     Tag::InitialDate,
     Tag::ActivationDate,
     Tag::ProtectStopDate,
     Tag::DeactivationDate,
 ];
+
+/// What `attribute` leads to, if it is a link of KMIP 3.0 that is followed here.
+fn link_to(attribute: &mut Attribute) -> Option<&mut Identifier> {
+    match attribute {
+        Attribute::PublicKeyLink(to)
+        | Attribute::PrivateKeyLink(to)
+        | Attribute::CertificateLink(to)
+        | Attribute::ReplacementObjectLink(to)
+        | Attribute::ReplacedObjectLink(to) => Some(to),
+        _ => None,
+    }
+}
 
 /// The object `id`, which a link of `of` leads to, as a request names it.
 ///
@@ -923,6 +1012,8 @@ impl Guard {
     /// Fails before anything changes if the recipe is not of a policy in
     /// force; if there is not one *Active* key with that name; if its type,
     /// algorithm, length or usage mask is not the recipe's, or is not known;
+    /// if the recipe says *Sensitive* or not *Extractable* and the server that
+    /// the key is not so;
     /// if its mark names another recipe (a key without a mark, or with one
     /// that names none, is compared only by its attributes); or if the new
     /// key could not protect data, for the dates *Re-key* gives it; of a pair,
@@ -1115,6 +1206,7 @@ impl Guard {
                     "the server said that the new key is {same}, which is the one to replace: there may be no new key"
                 ),
             });
+            on_one_line(problems);
             return Ok(rotated);
         }
         let names = [name.to_string()];
@@ -1134,6 +1226,7 @@ impl Guard {
             let names = &old.public_names;
             rotated.replaced_public_state = left(client, id, wanted.waits, names, problems).await;
         }
+        on_one_line(problems);
         Ok(rotated)
     }
 
@@ -1167,8 +1260,8 @@ impl Guard {
                 return None;
             }
         };
-        let has = names_in(&read.attributes);
-        let without: Vec<&String> = names.iter().filter(|name| !has.contains(name)).collect();
+        let has: HashSet<String> = names_in(&read.attributes).into_iter().collect();
+        let without: Vec<&String> = names.iter().filter(|name| !has.contains(*name)).collect();
         if !without.is_empty() {
             match unread(&read, &[Tag::Name]) {
                 Some(_) => problem(
@@ -1303,7 +1396,7 @@ impl Guard {
             message: message.clone(),
             enforced: true,
         };
-        report(&finding, listener.as_ref());
+        report(finding, listener.as_ref());
         problems.push(RotationProblem {
             kind: RotationProblemKind::NotMarked,
             message,
@@ -1325,7 +1418,8 @@ pub(crate) async fn left(
     let read = client.attributes(id, asked).await;
     if let Ok(read) = &read {
         let mut has = names_in(&read.attributes);
-        has.retain(|name| taken.contains(name));
+        let its: HashSet<&String> = taken.iter().collect();
+        has.retain(|name| its.contains(name));
         if !has.is_empty() {
             problems.push(RotationProblem {
                 kind: RotationProblemKind::NameNotMoved,

@@ -61,7 +61,8 @@ use it, before anything else.
 ```cpp
 const kmipkit::Envelope envelope{key};
 // Once, and kept with the settings of every program that uses the column.
-const std::vector<std::uint8_t> sealed_key = kmipkit::BlindIndex::new_key(envelope, client);
+const std::vector<std::uint8_t> sealed_key =
+    kmipkit::BlindIndex::new_key(envelope, client, "customers.iban");
 // When the program starts, for each column: one Decrypt.
 const kmipkit::BlindIndex ibans{envelope, client, sealed_key, "customers.iban"};
 
@@ -76,6 +77,12 @@ the KMS again. A missing value is `NULL` in both columns, and the program sees t
 it: an empty view is the empty text, which has a fingerprint. To add it to a column
 with data, or to change its key:
 [the steps](../blind-index.md#adding-it-to-a-column-with-data-and-changing-its-key).
+
+From 1.6.0 on the sealed key opens for its column alone. `BlindIndex::new_key` without
+the column makes one that opens for any, as those of 1.5, which the constructor still
+reads. `BlindIndex::bind_key(envelope, client, sealed_key, "customers.iban")` seals one
+of those again for its column, with the same fingerprints, and `BlindIndex::open_bound`
+takes no other: [of one column, or of any](../blind-index.md#of-one-column-or-of-any).
 
 ## Settings
 
@@ -158,7 +165,9 @@ envelope.open_file(client, "report.sealed", "report.pdf", "report");
 the data key with the old key and encrypts it with the new one. Only the
 key part changes; the data is copied, not decrypted, and the context is
 not needed. `rewrap_file` does it for a file (the target may be the
-source). The old key must be one the envelope accepts.
+source). The old key must be one the envelope accepts. It takes no link
+to another file, and no function here a pipe or a device, from 1.6.0 on
+([files](../envelope.md#files)).
 
 ```cpp
 kmipkit::Envelope rotated{next_key};

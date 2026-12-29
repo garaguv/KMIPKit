@@ -28,7 +28,7 @@ function commandArgs(what, options, settings) {
     case 'check': return [...globalArgs(settings), 'policy', 'check', file];
     case 'inventory': return [...globalArgs(settings), 'policy', 'inventory', file];
     case 'seal': return [...globalArgs(settings), 'encrypt', file, '--key-id', keyId, '--out', out];
-    case 'open': return [...globalArgs(settings), 'decrypt', file, '--out', out];
+    case 'open': return [...globalArgs(settings), 'decrypt', file, '--key-id', keyId, '--out', out];
     case 'connection': return [...globalArgs(settings), 'config', 'check'];
     default: throw new Error(`unknown command ${what}`);
   }

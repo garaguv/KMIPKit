@@ -257,6 +257,39 @@ fn an_object_is_not_taken_if_there_is_nowhere_to_keep_it() {
     assert_eq!(next, Some(format!("{from}  Query")));
 }
 
+/// A certificate of the authority is not enough if a name or a list says so.
+#[test]
+fn a_server_comes_in_by_its_name_and_if_it_is_not_revoked() {
+    let lab = Lab::new("listen-who");
+    let ca = lab.path("ca.pem");
+    let authority = &lab.certificates.authority;
+    let (list, revoked) = (lab.path("ca.crl"), lab.path("revoked.crl"));
+    std::fs::write(&list, authority.revocation_list(&[], 7)).unwrap();
+    let client = &lab.certificates.client;
+    std::fs::write(&revoked, authority.revocation_list(&[client], 7)).unwrap();
+    for (more, comes_in) in [
+        (["--server-name", "client"], true),
+        (["--server-name", "kms.example.com"], false),
+        (["--crl-file", &list], true),
+        (["--crl-file", &revoked], false),
+    ] {
+        let mut listening = Listening::new(&lab, &[&["--ca", &*ca][..], &more].concat());
+        let tls = lab.certificates.config().server_name("localhost");
+        let builder = Client::builder("127.0.0.1").port(listening.port);
+        let client = builder.version(Version::V2_1).tls(tls).connect();
+        // With TLS 1.3 the client knows it at its first request.
+        let asked = client.and_then(|mut client| client.query([]).send());
+        assert_eq!(asked.is_ok(), comes_in, "{more:?}: {asked:?}");
+        let line = listening.line();
+        let said = if comes_in {
+            "connected: CN=client"
+        } else {
+            "closed: "
+        };
+        assert!(line.contains(said), "{more:?}: {line}");
+    }
+}
+
 #[test]
 fn what_it_needs_is_said_before_it_listens() {
     let lab = Lab::new("listen-usage");
@@ -276,8 +309,8 @@ fn what_it_needs_is_said_before_it_listens() {
         (run(&["--ca", &ca]), "--cert and --key"),
         (with(&[]), "listen needs --ca"),
         (
-            with(&["--ca", &ca, "--crl-file", "a.crl"]),
-            "listen has no crl-file",
+            with(&["--ca", &ca, "--groups", "X25519"]),
+            "listen has no groups",
         ),
         (
             with(&["--ca", &ca, "--policy", "p.yaml"]),

@@ -104,7 +104,7 @@ fn agreed(
     acceptor.set_sigalgs_list(signature).unwrap();
     acceptor.set_groups_list(groups).unwrap();
     let acceptor = acceptor.build();
-    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let listener = TcpListener::bind("localhost:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let server = thread::spawn(move || {
         let (socket, _) = listener.accept().unwrap();

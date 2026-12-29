@@ -19,6 +19,8 @@
 #![allow(clippy::missing_safety_doc)]
 
 pub mod central;
+#[path = "../../kmipkit-ffi/src/loaded.rs"]
+mod loaded;
 // Its structures are those of the core, documented in kmipkit.h.
 #[allow(missing_docs)]
 pub mod options;
@@ -162,6 +164,7 @@ fn run<T>(body: impl FnOnce() -> T) -> std::thread::Result<T> {
         }))
     }
     stack::ready();
+    loaded::stay();
     within(body)
 }
 
@@ -489,6 +492,22 @@ unsafe fn trusted(
                 .ok_or_else(|| Failure::argument("a key of keys is null"))
         })
         .collect()
+}
+
+/// The keys that must have signed a policy, where none means that no signature
+/// is asked for: a null `keys` says so, and an array with nothing in it is a
+/// mistake that would turn the check off.
+unsafe fn signers(
+    keys: *const *const kmip_agility_trusted_key,
+    count: usize,
+) -> Result<Vec<TrustedKey>, Failure> {
+    if count == 0 && !keys.is_null() {
+        return Err(Failure::argument(
+            "the array of trusted keys has none: null is what asks for no signature",
+        ));
+    }
+    // SAFETY: the caller's contract, passed on.
+    unsafe { trusted(keys, count) }
 }
 
 /// Its `name`. Null if `policy` is null.

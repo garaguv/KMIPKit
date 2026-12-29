@@ -42,6 +42,18 @@ export interface Encrypted extends EncryptedFields {
   readonly cryptographicParameters: Item | null;
 }
 
+/** An old key, and how the data under it was encrypted: what the program knows of it, and not what the
+ * data says (`ReencryptOptions.oldKeys`). From 1.6.0 on. */
+export interface OldKey {
+  /** The identifier of the key. */
+  readonly uniqueIdentifier: string;
+  /** The *Cryptographic Parameters* the data under it has to say, all of them; null if it has to say
+   * none, and they are the key's own. */
+  readonly cryptographicParameters?: Item | null | undefined;
+  /** Whether `uniqueIdentifier` is a *Reference* of KMIP 3.0; not if it is not given. */
+  readonly reference?: boolean | undefined;
+}
+
 /** One of the two keys of a `Guard.signDual`. */
 export interface SignWith {
   /** A recipe that makes a pair. */
@@ -130,6 +142,11 @@ const ENCRYPTED: ReadonlySet<string> = new Set([
   'cryptographicParameters',
   'reference',
 ]);
+const OLD_KEY: ReadonlySet<string> = new Set([
+  'uniqueIdentifier',
+  'cryptographicParameters',
+  'reference',
+]);
 const SIGN_WITH: ReadonlySet<string> = new Set(['recipe', 'name', 'cryptographicParameters']);
 const SIGNATURE: ReadonlySet<string> = new Set([
   'publicKey',
@@ -195,9 +212,14 @@ export function lendParameters(value: Item | null | undefined, to: Bytes, arena:
   if (!(value instanceof Item)) {
     throw new TypeError(`cryptographicParameters is an Item, not ${kindOf(value)}`);
   }
+  lendItem(value, to, arena, 'cryptographicParameters');
+}
+
+/** `value` in TTLV for a call, whose copy here is erased. */
+export function lendItem(value: Item, to: Bytes, arena: Arena, what: string): void {
   const encoded = value.encode();
   try {
-    lendBytes(encoded, to, arena, 'cryptographicParameters');
+    lendBytes(encoded, to, arena, what);
   } finally {
     encoded.fill(0);
   }
@@ -224,6 +246,27 @@ export function encryptedToC(given: EncryptedFields, arena: Arena): Pointer {
   );
   lendParameters(value.cryptographicParameters, c.get('cryptographic_parameters'), arena);
   return c.address;
+}
+
+/** The old keys of a task. */
+export function oldKeysToC(
+  given: readonly OldKey[],
+  task: Struct<typeof ffi.kmip_agility_task>,
+  arena: Arena,
+): void {
+  if (!Array.isArray(given)) {
+    throw new TypeError(`oldKeys is an array, not ${kindOf(given)}`);
+  }
+  if (given.length === 0) return;
+  const keys = given.map((one: OldKey) => {
+    const value = fields(one, OLD_KEY, 'an OldKey');
+    const c = arena.struct(ffi.kmip_agility_old_key);
+    const key = c.get('unique_identifier');
+    keyToC(value.uniqueIdentifier, value.reference, key, arena, 'uniqueIdentifier');
+    lendParameters(value.cryptographicParameters, c.get('cryptographic_parameters'), arena);
+    return c.address;
+  });
+  task.set('old_keys', arena.array('p', keys)).set('old_keys_count', keys.length);
 }
 
 export function signWithToC(given: SignWith, arena: Arena): Pointer {

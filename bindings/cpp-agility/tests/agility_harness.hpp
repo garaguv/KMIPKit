@@ -66,7 +66,7 @@ inline Connection connection(std::uint16_t port) {
     };
 }
 
-// Two keys made for these tests alone: they protect nothing.
+// Two pairs made for these tests alone: they protect nothing.
 inline constexpr const char* kPrivate = R"(-----BEGIN PRIVATE KEY-----
 MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgZdpW6PLwffPgfoiR
 2PanIMI5HApDHxFr1+5extNNizChRANCAASCzq3guG4pimhDyayvb7ExV/zdW2qr
@@ -76,6 +76,18 @@ zKiYIx8RyBo3ED7TrBg7HhK0HUgRMxvX4pbPgh+zm+Q3ziOnoM9tK/uU
 inline constexpr const char* kPublic = R"(-----BEGIN PUBLIC KEY-----
 MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEgs6t4LhuKYpoQ8msr2+xMVf83Vtq
 q8yomCMfEcgaNxA+06wYOx4StB1IETMb1+KWz4Ifs5vkN84jp6DPbSv7lA==
+-----END PUBLIC KEY-----
+)";
+
+inline constexpr const char* kOtherPrivate = R"(-----BEGIN PRIVATE KEY-----
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgwBR46G0ssy/2TdO7
+ElzWGZQW1vFqICNMfHO2pnxaCMShRANCAARFlBKVj3u2oBjCRLRy1UvlirUEhnqv
+aBqov1Ztb8BTeM+tRJj5XGvfkX8zJYxNqxvOhQtVkOtwqGMLOgXUdNdg
+-----END PRIVATE KEY-----
+)";
+inline constexpr const char* kOtherPublic = R"(-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAERZQSlY97tqAYwkS0ctVL5Yq1BIZ6
+r2gaqL9WbW/AU3jPrUSY+Vxr35F/MyWMTasbzoULVZDrcKhjCzoF1HTXYA==
 -----END PUBLIC KEY-----
 )";
 

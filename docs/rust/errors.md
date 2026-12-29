@@ -97,7 +97,13 @@ the kind `Connection` or `Timeout`, like a connection lost half way, which may
 have carried the request. It is true too of every call of a client made with
 `Client::over` after an earlier failure closed its connection. It is never true
 of `Error::Byok`, whatever its kind: the requests before the one that failed
-may have been sent.
+may have been sent. Of an `Error::Key`, an `Error::Envelope` and an `Error::Transfer`,
+of the kind `Configuration`, it is true only if they come before the KMS was asked, as
+for a hash that the key does not take, and their text then ends with `; nothing was
+sent`. For a signature that cannot be checked here, or a file that cannot be written once
+its data key was wrapped, it is false (from 1.6.0 on; it was true). And it is false of
+`Error::LaterRequest`: a request that never left, of a call that had sent others before it
+(`retire`, `rewrap`, `transfer`). Its `kind()` is that of the error inside, which `cause()` gives.
 
 The library already repeats what is safe to repeat
 ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)):
@@ -148,7 +154,7 @@ can be added without breaking programs.
 | `Transport(transport::Error::Setting { setting, reason })` | `Configuration` | A setting of TLS cannot be used: a file that cannot be read, a certificate or key that is not PEM, a cipher list OpenSSL refuses. `setting` says which, by [a word that is the same in every language](../tls-recipes.md#which-setting-is-wrong). From 1.5.0 on. |
 | `Transport(transport::Error::Configuration(_))` | `Configuration` | Another setting cannot be used: a host that is not a name or an address alone (`kms.example.com:5696`). |
 | `Transport(transport::Error::Io(_))` | `Connection`, or `Timeout` when the `io::Error` is `TimedOut` or `WouldBlock` | The connection could not be opened, was lost, or the server did not answer in time. `is_connection_failure()` is true for these, also inside `Byok`, and for no other. |
-| `Transport(transport::Error::Handshake(_))` | `Tls` | The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite. |
+| `Transport(transport::Error::Handshake(_))` | `Tls` | The TLS handshake failed: a certificate one end did not accept, or no shared version or cipher suite. From `Listener::accept`: of one server that connected; the listener is still usable, accept again. |
 | `Transport(transport::Error::Framing(_))` | `InvalidResponse` | What arrived does not start like a KMIP message on this port (TTLV spoken to an HTTPS port), or is larger than the limit. |
 | `Transport(transport::Error::Encoding(_))` | `InvalidRequest` | The request cannot be written in the connection's JSON or XML: XML cannot hold control characters but tab, line feed and carriage return. Nothing was sent; TTLV holds every request. |
 | `Transport(transport::Error::Http(_))` | `Http` | The HTTPS request was answered with a status other than 200, or with something that is not HTTP. |
@@ -156,9 +162,10 @@ can be added without breaking programs.
 | `Refused(String)` | `Refused` | The request hook ([`ClientBuilder::request_hook`](request-hook.md)) refused the request, with this reason, or gave back one that changes what the program wrote. Nothing was sent. |
 | `Integrity(String)` | `Integrity` | Sealed data of [envelope encryption](envelope.md) does not open: it was changed, or the context or the KMS key is another, or it is not sealed data. From 1.1.0 on. |
 | `Envelope(String)` | `Configuration` | An envelope cannot do what was asked: a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. From 1.1.0 on. |
-| `Key(String)` | `Configuration` | The key read to [sign tokens](jwt.md) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](platform-keys.md), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](byok.md) does not import. From 1.3.0 on. |
+| `Key(String)` | `Configuration` | The key read to [sign tokens](jwt.md) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](platform-keys.md), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](byok.md) does not import. `nothing_was_sent()` says whether the KMS was asked. From 1.3.0 on. |
 | `Byok { step, hint, error }` | That of `error` | Wrapping a key [for a cloud](byok.md) stopped at one of its requests. `step` says which, and what is left in the KMS, if anything; `error` is what failed, and `cause()` gives it. From 1.3.0 on. |
 | `Transfer(String)` | `Configuration` | [Moving the objects of a server to another](transfer.md) cannot begin: the name of the source, the journal or the wrapping key cannot be used, or the target makes no objects. From 1.3.0 on. |
+| `LaterRequest(error)` | That of `error` | A request that was refused before it was sent, of a call that had sent others: `retire`, `rewrap`, `transfer`. `error` is what an only request would give, and `cause()` gives it. From 1.6.0 on. |
 | `InvalidRequest(protocol::Error)` | `InvalidRequest` | The request cannot be written in the connection's KMIP version. `protocol::Error::NotInVersion` says what the version lacks. |
 | `Encode(_)` | `InvalidRequest` | The request is too large or too deeply nested to encode. |
 | `NotInProduct { what, product, version }` | `InvalidRequest` | The request uses something of a vendor that the declared version of its product does not have ([vendors.md](../vendors.md#the-version-of-the-product)). |
@@ -167,7 +174,7 @@ can be added without breaking programs.
 | `Decode { error, answer }` | `InvalidResponse` | The response is not valid TTLV. `answer` is its start as it arrived, if the call was told to keep it ([below](#an-answer-that-cannot-be-read)). |
 | `DecodeText { encoding, error, answer }` | `InvalidResponse` | The response arrived whole, in JSON or XML, and is not KMIP in that encoding: a value by a name KMIP does not define, a document that is not JSON or XML. `error.path` says where (`ResponseMessage/BatchItem/...`); `answer` as for `Decode`. |
 | `UnexpectedResponse(_)` | `InvalidResponse` | Valid KMIP, but not an answer to the request. |
-| `IdentifierMismatch { requested, answered }` | `InvalidResponse` | The response is about another object than the one the request named: KMIP says it names the request's. The server may have done the request to either; check that object. `.identifier_check(IdentifierCheck::Off)` stops the comparison ([decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)). |
+| `IdentifierMismatch { requested, answered }` | `InvalidResponse` | The response is about another object than the one the request named: KMIP says it names the request's. The server may have done the request to either; check that object. The message has the first 128 characters of each identifier; the fields have them whole. `.identifier_check(IdentifierCheck::Off)` stops the comparison ([decision 0029](../decisions/0029-a-response-names-the-object-of-its-request.md)). |
 | `Server { status, reason, message, sent }` | `Server` | The server refused or failed. `sent` (`Option<Box<client::Sent>>`) is how a client of this library wrote the request: `None` for an error made otherwise. |
 | `Pending(correlation_value)` | `Pending` | The server will perform the request later: not a failure ([batches](batches.md#asynchronous-operations)). |
 | `NotPerformed` | `NotPerformed` | A request of a batch the server skipped after an earlier one failed. |
@@ -213,7 +220,8 @@ send fails the same way in the same encoding. A connection or a call told
 to keep it (`keep_unread_answer(bytes)`, off by default,
 [configuration](../configuration.md#tracing-and-diagnostics)) puts its start in the
 error, and `error.unread_answer()` gives it (what is kept and why it is
-off by default: [diagnostics](diagnostics.md#an-answer-that-cannot-be-read)):
+off by default: [diagnostics](diagnostics.md#an-answer-that-cannot-be-read)).
+`error.unread_encoding()` says the encoding it arrived in, kept or not (from 1.6.0 on):
 
 ```rust
 match client.get(&id).keep_unread_answer(4096).send() {

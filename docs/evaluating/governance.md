@@ -12,7 +12,7 @@ your data. Stated as it is.
 | Is there an organisation behind it? | None is named. |
 | How long has it existed? | The history of the repository starts on 2026-12-07. |
 | Is there a release? | Yes, 1.5.1, of all but the plugins of the editors, each package with its own version, changelog and tag, released by CI. Before it, 1.5.0 of every package, and 1.4.0, 1.3.0, 1.2.0 and 1.1.0 of most of them; before those, 1.0.0 of the first fifteen; before that, four of Rust, C, Java, Python and Go (0.1.0 to 0.4.0) and two of the profile probe (0.1.0 and 0.2.0); C#, C++ and crypto-agility start at 1.0.0; the command line, the integrations with frameworks and the plugins of the editors at 1.1.0; Node.js, the Terraform provider, the image for Kubernetes and the PKCS#11 module at 1.3.0. They are published to crates.io, Maven Central, PyPI, NuGet and npm, the Go modules by their tags, the image for Kubernetes on `ghcr.io`, the rest on their GitHub releases. |
-| What compatibility is promised? | Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, but for 1.5.0. The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](#stability). |
+| What compatibility is promised? | Semantic Versioning: from 1.0.0 on, only a MAJOR release breaks a program, though [a MINOR may be stricter](../releases.md#where-a-minor-may-be-stricter). The C library has an ABI number that says whether binaries fit. A few things are already fixed for good: see [Stability](#stability). |
 | What support is there? | The issue tracker of the repository, answered by the maintainer when he can. No contract, no response times. |
 | How do I report a vulnerability? | Privately, as [`SECURITY.md`](../../SECURITY.md) says. |
 | Telemetry, data collection? | None. |
@@ -134,8 +134,12 @@ commit between releases, record the commit you built
 
 ## Stability
 
-From 1.0.0 on, only a MAJOR release breaks a program, in any language, but for
-1.5.0, the one exception ([releases](../releases.md#what-a-version-number-says)); what is deprecated is
+From 1.0.0 on, only a MAJOR release breaks a program, in any language
+([releases](../releases.md#what-a-version-number-says)), with one exception: a MINOR may
+make the library stricter where that makes a program safer, as with a limit on what it
+takes ([where, and what a MINOR never does](../releases.md#where-a-minor-may-be-stricter)). The changelog
+marks such a change *Breaking*, and the page of the version says what to do.
+1.5.0 is the one version that went further ([why](../decisions/0084-one-way-in-the-eight-languages.md), [what to change](../upgrading-to-1.5.0.md)). What is deprecated is
 said one MINOR before it is removed. Between two releases, the interface of
 `main` may change from one commit to the next. What never changes, or is
 checked by a machine:
@@ -206,7 +210,8 @@ it against yours before deciding: one command, a report
 - **Environment.** The Rust library reads no environment variable by
   itself. The C library, and every language through it, reads `KMIPKIT_LOG`
   and `KMIPKIT_LOG_FILE`, which turn its logs on; the command of the probe,
-  its options, from `KMIPKIT_PROBE_*`. The
+  its options, from `KMIPKIT_PROBE_*`. A program with more rights than who started
+  it (setuid) reads none of these, from 1.6.0 on. The
   bindings read what they document to find the native library (for
   example `KMIPKIT_LIBRARY` in Python).
 - **Logs.** Off by default; turned on by the program or by `KMIPKIT_LOG`,

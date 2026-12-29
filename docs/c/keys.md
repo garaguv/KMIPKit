@@ -458,6 +458,11 @@ kmip_response_free(&wrapped);
 kmip_item_free(wrapping);
 ```
 
+The wrapping key needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_WRAP_KEY`, and must be active. Its own
+*Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP
+2.1, *Key Wrapping Specification*): make it with them, as
+[`wrap_export.c`](../../crates/kmipkit-ffi/examples/wrap_export.c) does.
+
 `kmip_object_key_bytes` fails, with `KMIP_STATUS_INVALID_ARGUMENT`, on an
 object that has no key in bytes, and its message says why and its hint
 what to read instead: a wrapped key (its bytes are not the key), a key in

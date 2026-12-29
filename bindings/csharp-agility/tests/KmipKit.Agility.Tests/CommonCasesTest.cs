@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using Xunit;
 
 namespace KmipKit.Agility.Tests;
@@ -63,6 +64,22 @@ public class CommonCasesTest
     }
 
     [Fact]
+    public void CommonAgilityEmptyListOfSigners()
+    {
+        using var folder = new Folder();
+        File.WriteAllText(folder.At("orders.yaml"), "format: 1\nname: orders\n");
+        Assert.Throws<ArgumentException>(() => new Store(Source.Folder(folder.Path), new StoreOptions { SignedBy = [] }));
+        Assert.Throws<ArgumentException>(() => CentralServer.Start(
+            new CentralOptions(folder.Path, "server.pem", "server.key", "ca.pem") { SignedBy = [] }));
+        Assert.Throws<ArgumentException>(() => Admin.Validate(folder.Path, keys: []));
+
+        using var store = new Store(Source.Folder(folder.Path));
+        using Guard guard = store.Guard(Mode.Enforce);
+        using Policy policy = Assert.Single(guard.Policies());
+        Assert.Equal("orders", policy.Name);
+    }
+
+    [Fact]
     public void CommonAgilityIntervalOfARecipe()
     {
         foreach (string[] row in Rows("agility_interval_of_a_recipe"))
@@ -81,6 +98,129 @@ public class CommonCasesTest
         using Connected on = RotationTest.On();
         Id made = on.Make("dek", "csharp-common-page");
         Assert.Contains(on.Guard.Inventory(on.Client, pageSize: 0).Keys, key => key.UniqueIdentifier == made);
+    }
+
+    [Fact]
+    public void CommonAgilityListenerWithTimesOfZero()
+    {
+        using var folder = new Folder();
+        File.WriteAllText(folder.At("orders.yaml"), "format: 1\nname: orders\nrules:\n"
+            + "  - {rule: only-aes-256, field: Cryptographic Length, allow: [256]}\n");
+        File.WriteAllText(folder.At("clients.yaml"), "format: 1\nclients:\n  - cn: client\n    policies: [orders]\n");
+        TestServer server = TestServer.Get();
+        using CentralServer central = CentralServer.Start(new CentralOptions(
+            folder.Path, server.File("server.pem"), server.File("server.key"), server.File("ca.pem"))
+        {
+            Address = "127.0.0.1:0",
+            Timeout = TimeSpan.Zero,
+            MessageTimeout = TimeSpan.Zero,
+            AcceptTimeout = TimeSpan.Zero,
+        });
+        using var store = new Store(Source.Central(server.Connection(central.Port)));
+        using Guard guard = store.Guard(Mode.Enforce);
+        Assert.Single(guard.Policies());
+    }
+
+    [Fact]
+    public void CommonAgilityInventoryEndsInTime()
+    {
+        TimeSpan limit = TimeSpan.FromMilliseconds(100);
+        using (Connected on = RotationTest.On(TestServer.Get().Another("endless")))
+        {
+            foreach (Action read in new Action[]
+            {
+                () => Inventory.Read(on.Client, 0, limit),
+                () => on.Guard.Inventory(on.Client, 0, limit),
+                () => Certificates.List(on.Client, TimeSpan.Zero, 0, limit),
+            })
+            {
+                AgilityException over = Assert.Throws<AgilityException>(read);
+                Assert.Equal((uint)ErrorKind.InvalidResponse, (uint)over.Status);
+                Assert.Contains("the time limit of 100ms", over.Message);
+            }
+        }
+        using Connected other = RotationTest.On();
+        foreach (TimeSpan each in new[] { TimeSpan.Zero, TimeSpan.FromSeconds(-1) })
+        {
+            Assert.True(Inventory.Read(other.Client, 0, each).Complete);
+            Assert.True(other.Guard.Inventory(other.Client, 0, each).Complete);
+        }
+    }
+
+    [Fact]
+    public void CommonAgilitySerialsOfEachKey()
+    {
+        using var folder = new Folder();
+        string policies = Directory.CreateDirectory(folder.At("policies")).FullName;
+        using var one = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        using var two = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        using TrustedKey first = TrustedKey.FromPem(Pem(one.ExportSubjectPublicKeyInfoPem()));
+        using TrustedKey second = TrustedKey.FromPem(Pem(two.ExportSubjectPublicKeyInfoPem()));
+
+        static byte[] Pem(string text) => System.Text.Encoding.ASCII.GetBytes(text);
+        bool Taken(string trusted, string signer, string serial)
+        {
+            using SigningKey signing = SigningKey.FromPem(Pem((signer == "one" ? one : two).ExportPkcs8PrivateKeyPem()));
+            File.WriteAllText(
+                Path.Combine(policies, "orders.yaml"), signing.Sign($"format: 1\nname: orders\nserial: {serial}\n"));
+            using var store = new Store(Source.Folder(policies), new StoreOptions
+            {
+                SignedBy = trusted == "both" ? [first, second] : [second],
+                RememberSerials = folder.At("serials.json"),
+            });
+            try
+            {
+                using Guard guard = store.Guard(Mode.Enforce);
+                return true;
+            }
+            catch (AgilityException refused)
+            {
+                Assert.Contains("older than the version", refused.Message);
+                return false;
+            }
+        }
+
+        Assert.True(Taken("both", "two", "2"));
+        Assert.True(Taken("both", "one", "9"));
+        Assert.All(
+            Rows("agility_serials_of_each_key"),
+            row => Assert.Equal(row[3] == "taken", Taken(row[0], row[1], row[2])));
+    }
+
+    [Fact]
+    public void CommonAgilityOldKeysOfAReencryption()
+    {
+        const string Name = "csharp-common-old-keys";
+        Item gcm = MigrationTest.Gcm();
+        Item ctr = new CryptographicParameters { BlockCipherMode = Spec.BlockCipherMode.Ctr, RandomIv = true }.ToItem();
+        using Connected on = MigrationTest.On();
+        Encrypted kept = MigrationTest.Kept(on, Name);
+        Id other = on.Make("dek", "csharp-common-another");
+        var lists = new Dictionary<string, IReadOnlyList<OldKey>>
+        {
+            ["none"] = [],
+            ["its"] = [new OldKey(kept.Id, gcm)],
+            ["other"] = [new OldKey(other, gcm)],
+        };
+        foreach (string[] row in Rows("agility_old_keys_of_a_reencryption"))
+        {
+            Encrypted data = row[0] == "other" ? kept with { UniqueIdentifier = other.Text! } : kept;
+            if (row[1] == "ctr")
+            {
+                data = data with { CryptographicParameters = ctr, AuthenticatedEncryptionTag = null };
+            }
+
+            var options = new ReencryptOptions { CryptographicParameters = gcm, OldKeys = lists[row[2]] };
+            Encrypted? Again() => on.Guard.Reencrypt(on.Client, "dek", Name, data, options);
+            if (row[3] == "done")
+            {
+                Assert.NotNull(Again());
+            }
+            else
+            {
+                Assert.Equal(AgilityStatus.Refused, Assert.Throws<AgilityException>(Again).Status);
+            }
+        }
     }
 
     [Fact]

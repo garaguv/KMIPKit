@@ -2,8 +2,9 @@
  * The common tests of the agility functions: one for each case of
  * tests/common/cases.txt, under the same name in every language
  * (docs/testing.md#the-common-tests). tests/c.rs says the environment:
- * KMIP_TEST_CASES is the list, KMIP_TEST_PORT a server, and
- * KMIP_TEST_REFERENCES_PORT one of KMIP 3.0 that names by reference.
+ * KMIP_TEST_CASES is the list, KMIP_TEST_PORT a server,
+ * KMIP_TEST_REFERENCES_PORT one of KMIP 3.0 that names by reference, and
+ * KMIP_TEST_ENDLESS_PORT one whose Locate has always another page.
  */
 
 #include <stdio.h>
@@ -274,6 +275,40 @@ static void common_agility_reference_stays_one(void)
     disconnect(on);
 }
 
+static void common_agility_link_by_name(void)
+{
+    struct connected on =
+        connected("KMIP_TEST_LINKS_PORT", KMIP_VERSION_3_0, DEK, kmip_agility_hook);
+    kmip_attributes *web = kmip_attributes_new();
+    kmip_attributes_add_name(web, "web", KMIP_NAME_TYPE_UNINTERPRETED_TEXT_STRING);
+    kmip_locate_request request = KMIP_LOCATE_REQUEST_INIT;
+    request.attributes = web;
+    kmip_locate_response found = KMIP_LOCATE_RESPONSE_INIT;
+    CHECK(kmip_locate(on.client, &request, &found, NULL) == KMIP_STATUS_OK);
+    CHECK(found.unique_identifiers.count == 1);
+    kmip_agility_step made[2] = {KMIP_AGILITY_STEP_INIT, KMIP_AGILITY_STEP_INIT};
+    for (size_t turn = 0; turn < 2 && found.unique_identifiers.count == 1; turn++) {
+        kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;
+        renewal.certificate = found.unique_identifiers.items[0];
+        CHECK(kmip_agility_renew_certificate(on.client, &renewal, &made[turn], NULL, NULL)
+              == KMIP_STATUS_OK);
+        CHECK(made[turn].problems == 0 && made[turn].unique_identifier.text != NULL);
+    }
+    if (made[0].unique_identifier.text != NULL && made[1].unique_identifier.text != NULL) {
+        CHECK(strcmp(made[0].unique_identifier.text, made[1].unique_identifier.text) == 0);
+        /* What replaces the old one, as its link says. */
+        char replaced_by[128];
+        snprintf(replaced_by, sizeof replaced_by, "\"replaced_by\":\"%s\"",
+                 made[0].unique_identifier.text);
+        CHECK(strstr(made[1].json, replaced_by) != NULL);
+    }
+    kmip_agility_step_free(&made[0]);
+    kmip_agility_step_free(&made[1]);
+    kmip_response_free(&found);
+    kmip_attributes_free(web);
+    disconnect(on);
+}
+
 static void common_agility_page_of_size_zero(struct connected on)
 {
     kmip_agility_created key = make(on, "dek", "c-common-page");
@@ -282,6 +317,51 @@ static void common_agility_page_of_size_zero(struct connected on)
     CHECK(json != NULL && strstr(json, key.unique_identifier.text) != NULL);
     kmip_agility_string_free(json);
     kmip_agility_created_free(&key);
+}
+
+/* That `status` is of a list that did not end in 100 ms. */
+static void ends_in_time(kmip_status status, char *json, kmip_agility_error *error)
+{
+    CHECK(status == KMIP_STATUS_INVALID_RESPONSE && json == NULL);
+    const char *message = error != NULL ? kmip_agility_error_message(error) : NULL;
+    CHECK(message != NULL && strstr(message, "the time limit of 100ms") != NULL);
+    kmip_agility_error_free(error);
+}
+
+/* The server of KMIP_TEST_ENDLESS_PORT has another page, always. */
+static void common_agility_inventory_ends_in_time(void)
+{
+    struct connected on = connected("KMIP_TEST_ENDLESS_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
+    kmip_agility_inventory_options options = KMIP_AGILITY_INVENTORY_OPTIONS_INIT;
+    options.time_limit_ms = 100;
+    const kmip_agility_guard *guards[] = {NULL, on.guard};
+    for (size_t index = 0; index < 2; index++) {
+        char *json = NULL;
+        kmip_agility_error *error = NULL;
+        kmip_status status =
+            kmip_agility_inventory_with(on.client, guards[index], &options, &json, &error, NULL);
+        ends_in_time(status, json, error);
+    }
+    char *json = NULL;
+    kmip_agility_error *error = NULL;
+    kmip_status status = kmip_agility_certificates_with(on.client, 0, &options, &json, &error, NULL);
+    ends_in_time(status, json, error);
+    disconnect(on);
+
+    /* The defaults, and as long as it takes: the server of the others ends. */
+    on = connected("KMIP_TEST_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
+    options.time_limit_ms = -1;
+    const kmip_agility_inventory_options *given[] = {NULL, &options};
+    for (size_t index = 0; index < 2; index++) {
+        CHECK(kmip_agility_inventory_with(on.client, NULL, given[index], &json, NULL, NULL)
+              == KMIP_STATUS_OK);
+        CHECK(json != NULL && strstr(json, "\"complete\":true") != NULL);
+        kmip_agility_string_free(json);
+        json = NULL;
+    }
+    CHECK(kmip_agility_inventory_with(on.client, NULL, NULL, NULL, NULL, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    disconnect(on);
 }
 
 /* In C the program sends the steps itself, over its pool or a client: one
@@ -450,20 +530,258 @@ static void common_agility_cancelled_check_ends_its_request(void)
     kmip_async_reply_fail(kept, "too late");
 }
 
+/* An array of signers with none in it is refused; null asks for no signature. */
+static void common_agility_empty_list_of_signers(void)
+{
+    const kmip_agility_trusted_key *const none[] = {NULL};
+    for (int given = 0; given < 2; given++) {
+        const kmip_agility_trusted_key *const *keys = given ? none : NULL;
+        kmip_status expected = given ? KMIP_STATUS_INVALID_ARGUMENT : KMIP_STATUS_OK;
+        kmip_agility_error *error = NULL;
+
+        kmip_agility_store_options how = KMIP_AGILITY_STORE_OPTIONS_INIT;
+        how.signed_by = keys;
+        kmip_agility_source *source = NULL;
+        kmip_agility_store *store = NULL;
+        CHECK(kmip_agility_source_folder(".", &source, NULL) == KMIP_STATUS_OK);
+        CHECK(kmip_agility_store_new(source, &how, &store, &error) == expected);
+        CHECK((store == NULL) == (given == 1));
+        CHECK(!given || strstr(kmip_agility_error_message(error), "trusted keys has none") != NULL);
+        kmip_agility_error_free(error);
+        kmip_agility_store_free(store);
+
+        kmip_agility_strings *found = NULL;
+        CHECK(kmip_agility_validate(".", NULL, keys, 0, NULL, &found, NULL) == expected);
+        kmip_agility_strings_free(found);
+
+        /* Without a certificate it does not start either: it is the reason that counts. */
+        kmip_agility_central_options options = KMIP_AGILITY_CENTRAL_OPTIONS_INIT;
+        options.folder = ".";
+        options.signed_by = keys;
+        kmip_agility_central *central = NULL;
+        error = NULL;
+        CHECK(kmip_agility_central_start(&options, &central, &error)
+              == KMIP_STATUS_INVALID_ARGUMENT);
+        CHECK(central == NULL);
+        const char *why = kmip_agility_error_message(error);
+        CHECK((strstr(why, "trusted keys has none") != NULL) == (given == 1));
+        kmip_agility_error_free(error);
+    }
+}
+
+/* The text of the file the variable `name` names, in `into`. */
+static void text_of(const char *name, char into[FIELD * 2])
+{
+    FILE *file = fopen(getenv(name), "rb");
+    CHECK(file != NULL);
+    into[file == NULL ? 0 : fread(into, 1, FIELD * 2 - 1, file)] = '\0';
+    if (file != NULL) {
+        fclose(file);
+    }
+}
+
+/* The keys `one` and `two`. */
+static kmip_agility_signing_key *signers[2];
+static const kmip_agility_trusted_key *trusted_keys[2];
+
+/* Whether a new store that trusted_keys `one` or not, and `two`, takes the policy of
+ * `serial` that the key `signer` signed. */
+static bool takes(bool both, int signer, const char *serial)
+{
+    char path[FIELD], serials[FIELD], text[FIELD];
+    snprintf(path, sizeof path, "%s/orders.yaml", getenv("KMIP_TEST_FOLDER"));
+    snprintf(serials, sizeof serials, "%s/serials.json", getenv("KMIP_TEST_FOLDER"));
+    snprintf(text, sizeof text, "format: 1\nname: orders\nserial: %s\n", serial);
+    char *written = NULL;
+    CHECK(kmip_agility_signing_key_sign(signers[signer], text, &written, NULL) == KMIP_STATUS_OK);
+    FILE *file = fopen(path, "wb");
+    CHECK(file != NULL && written != NULL);
+    if (file == NULL || written == NULL) {
+        return false;
+    }
+    fputs(written, file);
+    fclose(file);
+    kmip_agility_string_free(written);
+
+    kmip_agility_store_options options = KMIP_AGILITY_STORE_OPTIONS_INIT;
+    options.signed_by = both ? trusted_keys : trusted_keys + 1;
+    options.signed_by_count = both ? 2 : 1;
+    options.remember_serials = serials;
+    kmip_agility_source *source = NULL;
+    kmip_agility_store *store = NULL;
+    kmip_agility_guard *guard = NULL;
+    kmip_agility_error *error = NULL;
+    CHECK(kmip_agility_source_folder(getenv("KMIP_TEST_FOLDER"), &source, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_store_new(source, &options, &store, NULL) == KMIP_STATUS_OK);
+    const kmip_status status =
+        kmip_agility_store_guard(store, KMIP_AGILITY_MODE_ENFORCE, &guard, &error);
+    if (status != KMIP_STATUS_OK) {
+        CHECK(status == KMIP_AGILITY_STATUS_INVALID_POLICY);
+        CHECK(strstr(kmip_agility_error_message(error), "older than the version") != NULL);
+    }
+    kmip_agility_error_free(error);
+    kmip_agility_guard_free(guard);
+    kmip_agility_store_free(store);
+    return status == KMIP_STATUS_OK;
+}
+
+static void after_the_first(const row *row)
+{
+    const bool both = strcmp(row->field[0], "both") == 0;
+    const int signer = strcmp(row->field[1], "two") == 0;
+    CHECK(takes(both, signer, row->field[2]) == (strcmp(row->field[3], "taken") == 0));
+}
+
+static void common_agility_serials_of_each_key(void)
+{
+    static const char *const names[2][2] = {
+        {"KMIP_TEST_SIGNING_KEY", "KMIP_TEST_TRUSTED_KEY"},
+        {"KMIP_TEST_OTHER_SIGNING_KEY", "KMIP_TEST_OTHER_TRUSTED_KEY"},
+    };
+    kmip_agility_trusted_key *trusted[2] = {NULL, NULL};
+    for (int key = 0; key < 2; key++) {
+        char pem[FIELD * 2];
+        text_of(names[key][0], pem);
+        CHECK(kmip_agility_signing_key_from_pem((const uint8_t *)pem, strlen(pem), &signers[key], NULL)
+              == KMIP_STATUS_OK);
+        text_of(names[key][1], pem);
+        CHECK(kmip_agility_trusted_key_from_pem((const uint8_t *)pem, strlen(pem), &trusted[key],
+                                                NULL) == KMIP_STATUS_OK);
+        trusted_keys[key] = trusted[key];
+    }
+    CHECK(takes(true, 1, "2"));
+    CHECK(takes(true, 0, "9"));
+    rows("agility_serials_of_each_key", after_the_first);
+    for (int key = 0; key < 2; key++) {
+        kmip_agility_signing_key_free(signers[key]);
+        kmip_agility_trusted_key_free(trusted[key]);
+    }
+}
+
+/* A structure of Cryptographic Parameters of `mode`, in TTLV. */
+static kmip_buffer parameters_of(uint32_t mode)
+{
+    static const int32_t tag_length = 16;
+    static const bool random_iv = true;
+    kmip_cryptographic_parameters fields = KMIP_CRYPTOGRAPHIC_PARAMETERS_INIT;
+    fields.block_cipher_mode = mode;
+    fields.tag_length = mode == KMIP_BLOCK_CIPHER_MODE_GCM ? &tag_length : NULL;
+    fields.random_iv = &random_iv;
+    kmip_item *item = kmip_item_cryptographic_parameters(&fields);
+    kmip_buffer encoded = KMIP_BUFFER_INIT;
+    CHECK(kmip_item_encode(item, KMIP_ENCODING_TTLV, &encoded, NULL) == KMIP_STATUS_OK);
+    kmip_item_free(item);
+    return encoded;
+}
+
+static struct connected old_keys_on;
+static kmip_agility_encrypted encrypted_by_the_old;
+static kmip_id another_key;
+static const kmip_item *with_gcm;
+
+static void encrypted_again(const row *row)
+{
+    const bool other = strcmp(row->field[0], "other") == 0;
+    const bool ctr = strcmp(row->field[1], "ctr") == 0;
+    const kmip_bytes none = {NULL, 0};
+    kmip_buffer stream = parameters_of(KMIP_BLOCK_CIPHER_MODE_CTR);
+    kmip_agility_encrypted data = encrypted_by_the_old;
+    if (other) {
+        data.unique_identifier = another_key;
+    }
+    if (ctr) {
+        data.cryptographic_parameters = (kmip_bytes){stream.data, stream.len};
+        data.authenticated_encryption_tag = none;
+    }
+    kmip_agility_old_key key = KMIP_AGILITY_OLD_KEY_INIT;
+    key.unique_identifier = strcmp(row->field[2], "other") == 0
+        ? another_key
+        : encrypted_by_the_old.unique_identifier;
+    key.cryptographic_parameters = encrypted_by_the_old.cryptographic_parameters;
+    const kmip_agility_old_key *const keys[] = {&key};
+    const size_t count = strcmp(row->field[2], "none") != 0;
+    kmip_agility_step moved = KMIP_AGILITY_STEP_INIT;
+    kmip_agility_error *why = NULL;
+    kmip_error *error = NULL;
+    const kmip_status status = kmip_agility_reencrypt_with_old_keys(
+        old_keys_on.client, old_keys_on.guard, "dek", "c-common-old-keys", &data, with_gcm, 0,
+        count != 0 ? keys : NULL, count, &moved, &why, &error);
+    if (strcmp(row->field[3], "done") == 0) {
+        CHECK(status == KMIP_STATUS_OK && moved.encrypted != NULL);
+    } else {
+        CHECK(status == KMIP_STATUS_REFUSED && moved.encrypted == NULL);
+        CHECK(strstr(kmip_agility_error_message(why), "the data is not decrypted") != NULL);
+    }
+    kmip_agility_error_free(why);
+    kmip_error_free(error);
+    kmip_agility_step_free(&moved);
+    kmip_buffer_free(&stream);
+}
+
+static void common_agility_old_keys_of_a_reencryption(struct connected on)
+{
+    kmip_agility_created old = make(on, "dek", "c-common-old-keys");
+    kmip_agility_created other = make(on, "dek", "c-common-another");
+    kmip_buffer gcm = parameters_of(KMIP_BLOCK_CIPHER_MODE_GCM);
+    kmip_item *parameters = NULL;
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, gcm.data, gcm.len, &parameters, NULL)
+          == KMIP_STATUS_OK);
+    kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
+    encrypt.unique_identifier = old.unique_identifier;
+    encrypt.data.data = (const uint8_t *)"a text";
+    encrypt.data.len = 6;
+    encrypt.cryptographic_parameters = parameters;
+    encrypt.iv_counter_nonce = (kmip_bytes){(const uint8_t *)"twelve bytes", 12};
+    kmip_encrypt_response response = KMIP_ENCRYPT_RESPONSE_INIT;
+    CHECK(kmip_encrypt(on.client, &encrypt, &response, NULL) == KMIP_STATUS_OK);
+    kmip_agility_encrypted kept = KMIP_AGILITY_ENCRYPTED_INIT;
+    kept.unique_identifier = old.unique_identifier;
+    kept.data = response.data;
+    kept.iv_counter_nonce = response.iv_counter_nonce;
+    kept.authenticated_encryption_tag = response.authenticated_encryption_tag;
+    kept.cryptographic_parameters = (kmip_bytes){gcm.data, gcm.len};
+
+    static const char longer[] =
+        "format: 1\nname: orders\nrecipes:\n  dek:\n    object_type: Symmetric Key\n"
+        "    attributes: {Cryptographic Algorithm: AES, Cryptographic Length: 192}\n";
+    put_in_force(on.guard, longer);
+    kmip_agility_step migrated = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_migrate(on.client, on.guard, "dek", "c-common-old-keys", &migrated, NULL,
+                               NULL) == KMIP_STATUS_OK);
+    CHECK(migrated.problems == 0 && migrated.unique_identifier.text != NULL);
+    kmip_agility_step_free(&migrated);
+    old_keys_on = on;
+    encrypted_by_the_old = kept;
+    another_key = other.unique_identifier;
+    with_gcm = parameters;
+    rows("agility_old_keys_of_a_reencryption", encrypted_again);
+    put_in_force(on.guard, DEK);
+    kmip_response_free(&response);
+    kmip_item_free(parameters);
+    kmip_buffer_free(&gcm);
+    kmip_agility_created_free(&old);
+    kmip_agility_created_free(&other);
+}
+
 int main(void)
 {
     struct connected on = connected("KMIP_TEST_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
     common_agility_inventory_as_it_is_now(on); /* first: its key is the only one */
     common_agility_page_of_size_zero(on);
     common_agility_cancelled_rotation_keeps_the_new_key(on);
+    common_agility_old_keys_of_a_reencryption(on);
     tasks_over_the_asynchronous_pool(on);
     disconnect(on);
     common_agility_cancelled_check_ends_its_request();
+    common_agility_inventory_ends_in_time();
     common_agility_status_that_needs_a_person();
     common_agility_name_with_a_zero();
     common_agility_interval_of_a_recipe();
     common_agility_two_policies_do_not_sign_together();
     common_agility_reference_stays_one();
+    common_agility_empty_list_of_signers();
+    common_agility_serials_of_each_key();
+    common_agility_link_by_name();
     if (failures != 0) {
         fprintf(stderr, "%d checks failed\n", failures);
         return 1;

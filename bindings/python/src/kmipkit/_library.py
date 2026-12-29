@@ -6,9 +6,12 @@ Where it is looked for, in this order:
 2. the path in the environment variable `KMIPKIT_LIBRARY`;
 3. a copy inside the package, in `kmipkit/_lib/` (what a wheel built for one
    platform carries);
-4. the system's loader: `ctypes.util.find_library("kmipkit_c")`, then the
-   bare file name, which the loader looks for where it always does
-   (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, `PATH`...).
+4. one installed on the system: what `ctypes.util.find_library("kmipkit_c")`
+   finds, then the file name, which the loader looks for where it always does
+   (`LD_LIBRARY_PATH`...; on macOS, in `/usr/local/lib`).
+
+The working directory is never one of them, and a program with more rights
+than who started it (setuid) does not read 2.
 
 Once loaded, every function is declared with the types of the header
 (`_ffi.FUNCTIONS`), so that ctypes converts the arguments as C expects, and
@@ -51,7 +54,42 @@ def _file_names() -> list[str]:
     return ["libkmipkit_c.so", f"libkmipkit_c.so.{ABI}"]
 
 
-def _open(path: str) -> ctypes.CDLL:
+def _privileged() -> bool:
+    """Whether the program is setuid or setgid, or has capabilities of its own."""
+    if sys.platform == "win32":
+        return False
+    program = ctypes.CDLL(None)
+    if sys.platform == "linux":
+        getauxval = program.getauxval
+        getauxval.restype = ctypes.c_ulong
+        getauxval.argtypes = [ctypes.c_ulong]
+        return bool(getauxval(23))  # AT_SECURE of linux/auxvec.h
+    return bool(program.issetugid())
+
+
+def from_environment(name: str) -> str | None:
+    """The environment variable `name`, which chooses a library: None in a
+    program with more rights than who started it, who wrote its environment."""
+    return None if _privileged() else os.environ.get(name)
+
+
+def installed(name: str, files: list[str]) -> list[str]:
+    """The library `name`, of one of these `files`, where it may be installed
+    on the system."""
+    found = ctypes.util.find_library(name)
+    # On Windows and macOS it is a path, which may be one of the working
+    # directory; on Linux a name, for the loader, which does not look there.
+    if sys.platform in ("win32", "darwin") and found is not None and not os.path.isabs(found):
+        found = None
+    return files if found is None else [found, *files]
+
+
+def open_library(path: str) -> ctypes.CDLL:
+    """The library in the file `path`. A name without a directory is one
+    installed on the system, and never one of the working directory."""
+    if sys.platform == "darwin" and "/" not in path:
+        # Its loader would look there too.
+        path = f"/usr/local/lib/{path}"
     if sys.platform == "win32":
         # The DLLs it needs (OpenSSL's) are looked for next to it too. A bare
         # name has no directory: the working one is not searched for it.
@@ -64,19 +102,15 @@ def _open(path: str) -> ctypes.CDLL:
 def _candidates(explicit: str | os.PathLike[str] | None) -> list[str]:
     if explicit is not None:
         return [os.fspath(explicit)]
-    from_environment = os.environ.get(ENVIRONMENT)
-    if from_environment:
-        return [from_environment]
+    named = from_environment(ENVIRONMENT)
+    if named:
+        return [named]
     found: list[str] = []
     bundled = Path(__file__).parent / "_lib"
     for name in _file_names():
         if (bundled / name).is_file():
             found.append(str(bundled / name))
-    system = ctypes.util.find_library("kmipkit_c")
-    if system is not None:
-        found.append(system)
-    found.extend(_file_names())
-    return found
+    return found + installed("kmipkit_c", _file_names())
 
 
 def _declare(library: ctypes.CDLL) -> frozenset[str]:
@@ -148,7 +182,7 @@ def load_library(path: str | os.PathLike[str] | None = None, *, check_abi: bool 
         problems: list[str] = []
         for candidate in _candidates(path):
             try:
-                library = _open(candidate)
+                library = open_library(candidate)
             except OSError as error:
                 problems.append(f"{candidate}: {error}")
                 continue

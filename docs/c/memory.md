@@ -250,7 +250,7 @@ one:
 - `kmip_respond`, `kmip_respond_with`, `kmip_connection_receive`,
   `kmip_connection_peer_certificate`
 - `kmip_envelope_seal`, `kmip_envelope_open`, `kmip_envelope_rewrap`,
-  `kmip_blind_index_new_key`
+  `kmip_blind_index_new_key`, `kmip_blind_index_new_key_for`, `kmip_blind_index_bind_key`
 - `kmip_jws_key_sign`, `kmip_signing_key_sign`,
   `kmip_signing_key_decrypt`, `kmip_byok_wrap`
 
@@ -283,12 +283,12 @@ kmip_buffer_free(&key);        /* overwritten with zeros, then freed */
 ```
 
 `kmip_buffer_free` overwrites the bytes with zeros before releasing them,
-because a buffer may hold a key. `kmip_string_free` does not: the texts
-returned this way are names, descriptions and previews, in which the
-library has already masked what may be secret. `kmip_item_copy_text` is the
-one that copies whatever text the item holds; if that is a secret (the
-*Password* of a credential), overwrite the copy yourself before freeing
-it.
+because a buffer may hold a key. `kmip_string_free` does too, from 1.6.0 on:
+most of the texts returned this way are names, descriptions and previews, in
+which the library has already masked what may be secret, but
+`kmip_item_copy_text` copies whatever text the item holds, and that may be the
+*Password* of a credential. With an older library, overwrite that copy yourself
+before freeing it.
 
 ## Batches
 

@@ -5,12 +5,13 @@
 mod keys;
 
 use keys::{Answers, At, Lost, active, after, connected, over, sent, set, turns};
+use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::operations::{DecryptRequest, EncryptRequest, EncryptResponse};
-use kmipkit::spec::{BlockCipherMode, Operation, Tag};
+use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm, Operation, Tag};
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, Version};
-use kmipkit_agility::{Encrypted, Guard, KeyError, Mode, Policy, ReencryptOptions};
+use kmipkit_agility::{Encrypted, Guard, KeyError, Mode, OldKey, Policy, ReencryptOptions};
 
 const PLAIN: &[u8] = b"what is kept";
 
@@ -51,6 +52,15 @@ fn encrypted(version: Version) -> (Client, keys::fake::Shared, Guard, Encrypted)
     server.makes_ivs = true;
     drop(server);
     (client, shared, guard, data)
+}
+
+/// `options`, for data like `data`: what the server cannot tell of it.
+fn knowing(options: ReencryptOptions, data: &Encrypted) -> ReencryptOptions {
+    let key = OldKey::new(data.unique_identifier.clone());
+    options.old_key(match &data.cryptographic_parameters {
+        Some(parameters) => key.parameters(parameters.clone()),
+        None => key,
+    })
 }
 
 fn is_bytes(field: &Ttlv, bytes: &[u8]) -> bool {
@@ -198,8 +208,9 @@ fn what_does_not_open_again_is_not_given() {
             true => data,
             false => Encrypted::new(data.unique_identifier, data.data),
         };
+        let options = knowing(through(), &data);
         let error = guard
-            .reencrypt(&mut client, "dek", "k", &data, &through())
+            .reencrypt(&mut client, "dek", "k", &data, &options)
             .unwrap_err();
         assert!(matches!(error, KeyError::WrongData(_)), "{error:?}");
     }
@@ -276,7 +287,7 @@ fn data_that_is_not_all_of_it_is_not_given() {
             }
         };
         let mut client = over(&guard, Answers(shared, shorter), Version::V2_1);
-        let options = ReencryptOptions::default();
+        let options = knowing(ReencryptOptions::default(), &data);
         let new = guard.reencrypt(&mut client, "dek", "k", &data, &options);
         match fits {
             true => {
@@ -364,6 +375,8 @@ fn an_iv_that_is_not_said_is_an_error() {
         (Some(BlockCipherMode::Gcm), true),
         (Some(BlockCipherMode::Ccm), true),
         (Some(BlockCipherMode::Ctr), false),
+        (Some(BlockCipherMode::Ofb), false),
+        (Some(BlockCipherMode::Cfb), false),
         (None, true),
     ] {
         for options in [ReencryptOptions::default(), through()] {
@@ -374,7 +387,10 @@ fn an_iv_that_is_not_said_is_an_error() {
                     false => Encrypted::new(data.unique_identifier, data.data),
                 };
                 shared.0.lock().unwrap().authenticates = tagged;
-                let mut options = options.clone();
+                let mut options = match tagged {
+                    true => options.clone(),
+                    false => knowing(options.clone(), &data),
+                };
                 options.cryptographic_parameters = mode.map(|mode| CryptographicParameters {
                     block_cipher_mode: Some(mode.into()),
                     tag_length: tagged.then_some(16),
@@ -419,6 +435,7 @@ fn the_mode_of_the_key_itself_needs_its_iv_too() {
         ..Default::default()
     };
     for options in [through(), through().parameters(partial)] {
+        let options = knowing(options, &data);
         let new = guard.reencrypt(&mut client, "dek", "k", &data, &options);
         assert!(
             matches!(&new, Err(KeyError::WrongData(why)) if why.contains("Random IV")),
@@ -446,7 +463,8 @@ fn a_chacha20_key_needs_its_iv_and_its_tag() {
             payload.retain(|field| field.tag != Tag::IvCounterNonce);
         };
         let mut client = over(&guard, Answers(shared, silent), Version::V2_1);
-        let new = guard.reencrypt(&mut client, "stream", "s", &data, &through());
+        let options = knowing(through(), &data);
+        let new = guard.reencrypt(&mut client, "stream", "s", &data, &options);
         assert!(
             matches!(&new, Err(KeyError::WrongData(why)) if why.contains(expected)),
             "{new:?}"
@@ -484,7 +502,7 @@ fn additional_data_without_a_tag_is_not_protected() {
         assert!(matches!(&error, Err(KeyError::WrongData(why)) if why.contains("Tag")));
         // Nor is what was to be GCM.
         let plain = Encrypted::new(data.unique_identifier.clone(), data.data.clone());
-        let options = options.parameters(gcm());
+        let options = knowing(options.parameters(gcm()), &plain);
         let error = guard.reencrypt(&mut client, "dek", "k", &plain, &options);
         assert!(matches!(&error, Err(KeyError::WrongData(why)) if why.contains("Tag")));
     }
@@ -494,7 +512,7 @@ fn additional_data_without_a_tag_is_not_protected() {
 fn data_that_is_not_whole_is_an_error_of_the_server() {
     let (mut client, _, guard, data) = encrypted(Version::V2_1);
     let mut broken = vec![data.clone(), data.clone(), data.clone()];
-    broken[0].authenticated_encryption_tag = None;
+    broken[0].authenticated_encryption_tag = Some(vec![0; 16]);
     broken[1].iv_counter_nonce = Some(vec![0]);
     broken[2].authenticated_encryption_additional_data = Some(b"row 8".to_vec());
     for data in broken {
@@ -608,4 +626,160 @@ fn what_a_program_kept_apart_is_put_together_again() {
         .parameters(gcm());
     assert_eq!(kept, data);
     assert_eq!(open(&mut client, &kept), PLAIN);
+}
+
+/// Fails if `guard` decrypts `data`; why it does not.
+fn refused(
+    client: &mut Client,
+    shared: &keys::fake::Shared,
+    guard: &Guard,
+    data: &Encrypted,
+    options: &ReencryptOptions,
+) -> String {
+    shared.0.lock().unwrap().received.clear();
+    let error = guard.reencrypt(client, "dek", "k", data, options);
+    let Err(KeyError::Client(Error::Refused(why))) = error else {
+        panic!("{error:?}");
+    };
+    assert!(why.starts_with("the data is not decrypted: "), "{why}");
+    let decrypts = [Operation::Decrypt, Operation::Encrypt];
+    assert!(!sent(shared).iter().any(|it| decrypts.contains(it)));
+    why
+}
+
+/// Without a list, the key is one that the key in use replaced, and the data
+/// has a tag that is checked.
+#[test]
+fn what_the_data_says_of_itself_is_not_believed() {
+    for version in Version::ALL {
+        let (mut client, shared, guard, data) = encrypted(version);
+        let other = active(&mut client, &guard, "dek", "another").unique_identifier;
+        let with = |change: &dyn Fn(&mut Encrypted)| {
+            let mut data = data.clone();
+            change(&mut data);
+            data
+        };
+        let ctr = |data: &mut Encrypted| {
+            let mut ctr = gcm();
+            ctr.block_cipher_mode = Some(BlockCipherMode::Ctr.into());
+            data.cryptographic_parameters = Some(ctr);
+        };
+        let of_another = with(&|data| data.unique_identifier = other.clone());
+        for options in [ReencryptOptions::default(), through()] {
+            for (data, says) in [
+                (of_another.clone(), "no link of the server says"),
+                (with(&ctr), "in the mode CTR"),
+                (
+                    with(&|data| data.authenticated_encryption_tag = None),
+                    "it has no Authenticated Encryption Tag;",
+                ),
+                (
+                    with(&|data| data.authenticated_encryption_tag = Some(vec![1; 4])),
+                    "4 bytes",
+                ),
+                (
+                    with(&|data| {
+                        let parameters = data.cryptographic_parameters.as_mut();
+                        parameters.unwrap().tag_length = Some(4);
+                    }),
+                    "has to be whole",
+                ),
+                (
+                    with(&|data| {
+                        data.cryptographic_parameters = None;
+                        data.authenticated_encryption_tag = None;
+                    }),
+                    "no Authenticated Encryption Tag that is checked",
+                ),
+                (
+                    with(&|data| {
+                        data.cryptographic_parameters = Some(CryptographicParameters {
+                            cryptographic_algorithm: Some(CryptographicAlgorithm::ChaCha20.into()),
+                            ..Default::default()
+                        });
+                    }),
+                    "no Authenticated Encryption Tag that is checked",
+                ),
+            ] {
+                let why = refused(&mut client, &shared, &guard, &data, &options);
+                assert!(why.contains(says), "{why}");
+            }
+        }
+        // The program knows it to be right.
+        for mut data in [with(&ctr), of_another.clone()] {
+            shared.0.lock().unwrap().authenticates = false;
+            data.authenticated_encryption_additional_data = None;
+            let options = knowing(through(), &data);
+            // Of the parameters of the key in use: the key's own.
+            let options = options.parameters(CryptographicParameters::default());
+            guard
+                .reencrypt(&mut client, "dek", "k", &data, &options)
+                .unwrap()
+                .unwrap();
+            shared.0.lock().unwrap().authenticates = true;
+        }
+    }
+}
+
+/// With a list, the key and the parameters are those of one of its lines.
+#[test]
+fn an_old_key_is_given_with_the_parameters_of_its_data() {
+    let (mut client, shared, guard, data) = encrypted(Version::V2_1);
+    let old = || OldKey::new(data.unique_identifier.clone());
+    let mut shorter = gcm();
+    shorter.tag_length = Some(12);
+    for (keys, says) in [
+        (vec![OldKey::new("1")], "none of the old keys"),
+        (vec![old()], "Cryptographic Parameters are not those"),
+        (
+            vec![old().parameters(shorter.clone())],
+            "Cryptographic Parameters are not those",
+        ),
+    ] {
+        let mut options = ReencryptOptions::default();
+        options.old_keys = keys;
+        let why = refused(&mut client, &shared, &guard, &data, &options);
+        assert!(why.contains(says), "{why}");
+    }
+    // The tag is as long as they say, whoever gives them.
+    let mut cut = data.clone();
+    cut.authenticated_encryption_tag
+        .as_mut()
+        .unwrap()
+        .truncate(12);
+    let options = knowing(ReencryptOptions::default(), &cut);
+    let why = refused(&mut client, &shared, &guard, &cut, &options);
+    assert!(why.contains("12 bytes"), "{why}");
+    // One of several lines will do, and nothing is asked of the server for it.
+    let options = ReencryptOptions::default()
+        .old_key(old())
+        .old_key(old().parameters(gcm()));
+    let new = guard.reencrypt(&mut client, "dek", "k", &data, &options);
+    assert_eq!(open(&mut client, &new.unwrap().unwrap()), PLAIN);
+}
+
+/// The key before the last is one that it replaced too, while the links say so.
+#[test]
+fn an_older_key_is_known_by_the_links_of_those_after_it() {
+    for (version, refers) in keys::servers() {
+        let (mut client, shared, guard, data) = encrypted(version);
+        keys::set_refers(&shared, refers);
+        let mut data = data;
+        if refers.0 {
+            data.unique_identifier = Identifier::Reference(data.unique_identifier.to_string());
+        }
+        let mut before = data.unique_identifier.clone();
+        for _ in 0..2 {
+            before = guard.key(&mut client, "k").unwrap();
+            let rotated = guard.rotate(&mut client, "dek", "k", Default::default());
+            assert_eq!(rotated.unwrap().problems, []);
+        }
+        let options = ReencryptOptions::default();
+        let new = guard.reencrypt(&mut client, "dek", "k", &data, &options);
+        assert_eq!(open(&mut client, &new.unwrap().unwrap()), PLAIN);
+        // One that cannot be read ends the line.
+        shared.0.lock().unwrap().unreadable.push(before.to_string());
+        let why = refused(&mut client, &shared, &guard, &data, &options);
+        assert!(why.contains("no link of the server says"), "{why}");
+    }
 }

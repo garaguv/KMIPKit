@@ -354,7 +354,10 @@ final class Structs {
         ADDRESS.withName("crl_file"),
         JAVA_INT.withName("version"),
         Structs.KMIP_TEXT_LIST.withName("ca_files"),
-        Structs.KMIP_BYTES.withName("crl_pem"));
+        Structs.KMIP_BYTES.withName("crl_pem"),
+        JAVA_LONG.withName("max_message_items"),
+        JAVA_BOOLEAN.withName("disable_tls_session_reuse"),
+        JAVA_BOOLEAN.withName("require_subject_alt_name"));
 
     /**
      * The settings of a connection, a call or a profile as one value: what a
@@ -432,7 +435,8 @@ final class Structs {
         ADDRESS.withName("reply"),
         ADDRESS.withName("tls_details"),
         JAVA_LONG.withName("max_message_size"),
-        JAVA_LONG.withName("max_depth"));
+        JAVA_LONG.withName("max_depth"),
+        JAVA_LONG.withName("max_message_items"));
 
     /**
      * One tag, or one enumeration value, that a vendor's product adds to KMIP.
@@ -504,7 +508,8 @@ final class Structs {
         ADDRESS.withName("on_notify"),
         ADDRESS.withName("on_query"),
         ADDRESS.withName("on_message"),
-        ADDRESS.withName("on_message_extensions"));
+        ADDRESS.withName("on_message_extensions"),
+        JAVA_BOOLEAN.withName("confirms"));
 
     /**
      * Where servers connect to: what {@code kmip_listener_bind} needs to know.
@@ -536,7 +541,13 @@ final class Structs {
         JAVA_INT.withName("minimum_tls_version"),
         JAVA_LONG.withName("message_timeout_ms"),
         Structs.KMIP_TEXT_LIST.withName("ca_files"),
-        JAVA_BOOLEAN.withName("hand_over_unreadable"));
+        JAVA_BOOLEAN.withName("hand_over_unreadable"),
+        Structs.KMIP_TEXT_LIST.withName("server_names"),
+        ADDRESS.withName("crl_file"),
+        Structs.KMIP_BYTES.withName("crl_pem"),
+        JAVA_LONG.withName("max_handshakes"),
+        JAVA_LONG.withName("max_handshakes_per_address"),
+        JAVA_LONG.withName("max_message_items"));
 
     /**
      * What sealed data says of itself, read without the KMS

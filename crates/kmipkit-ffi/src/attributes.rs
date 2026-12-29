@@ -453,9 +453,9 @@ mod tests {
     use crate::convert::{Context, get};
     use crate::generated::query::kmip_query_response;
     use crate::item::{
-        KMIP_ENCODING_TTLV, kmip_item_add, kmip_item_at, kmip_item_at_mut, kmip_item_clone,
-        kmip_item_count, kmip_item_describe, kmip_item_encode, kmip_item_find, kmip_item_find_mut,
-        kmip_item_free, kmip_item_integer, kmip_item_structure,
+        KMIP_ENCODING_TTLV, kmip_item_add, kmip_item_at, kmip_item_at_mut, kmip_item_child,
+        kmip_item_clone, kmip_item_count, kmip_item_describe, kmip_item_encode, kmip_item_find,
+        kmip_item_find_mut, kmip_item_free, kmip_item_integer, kmip_item_structure,
     };
     use crate::operations::Structure;
 
@@ -513,12 +513,40 @@ mod tests {
                 kmip_item_at_mut(parameters, 0).cast_const()
             );
             assert!(kmip_item_at(parameters, 1).is_null());
+            // Again, and one more: what it has is what was added, in order.
+            assert!(!kmip_item_add(parameters, ptr::null_mut()));
+            assert!(kmip_item_add(parameters, length(12)));
+            assert_eq!(kmip_item_count(parameters), 2);
+            let second = kmip_item_at(parameters, 1).as_ref();
+            assert_eq!(second.map(|item| &item.value), Some(&Value::Integer(12)));
+            assert!(kmip_item_at(parameters, 2).is_null());
+            assert!(kmip_item_at_mut(parameters, 2).is_null());
+            assert!(kmip_item_child(parameters, 0).is_null());
             assert!(!kmip_item_find(parameters, Tag::TagLength.value()).is_null());
             assert!(get::attribute(&parameters.cast_const(), CONTEXT).is_err());
             let mut list = kmip_attributes::default();
             assert!(kmip_attributes_add_item(&mut list, parameters));
             assert!(list.read(Version::V2_1).is_err());
         }
+    }
+
+    /// An item is found by its place at once: to read a structure one by one
+    /// takes as long as it is, and not as its square (minutes, for this one).
+    #[test]
+    fn a_long_structure_is_read_one_by_one() {
+        const ITEMS: usize = 262_144;
+        let one = ttlv::Ttlv::new(Tag::TagLength, Value::Integer(1));
+        let mut long = ttlv::Ttlv::structure(Tag::CryptographicParameters, vec![one; ITEMS]);
+        let started = std::time::Instant::now();
+        // SAFETY: an item of this test.
+        unsafe {
+            assert_eq!(kmip_item_count(&long), ITEMS);
+            for index in 0..ITEMS {
+                assert!(!kmip_item_at(&long, index).is_null());
+                assert!(!kmip_item_at_mut(&mut long, index).is_null());
+            }
+        }
+        assert!(started.elapsed() < std::time::Duration::from_secs(10));
     }
 
     /// What is as deep as what is read is added, and what is deeper is refused,

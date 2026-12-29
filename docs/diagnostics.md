@@ -223,13 +223,24 @@ Big Integer** (it shows their size), everything a *Credential Value* holds
 but who it is for (the *Username* and the identifiers of a device), and a
 text or a number that stands where a secret goes (*Password*, *Ticket Value*,
 *OTP Seed*, *Key Material*, *Data*...). A tree cannot tell a key from a certificate, so it hides them all: keys,
-plaintext, ciphertext, IVs, signatures, digests. Tags, enumeration values,
-numbers, dates, names and identifiers are shown.
+plaintext, ciphertext, IVs, signatures, digests. It hides too, from 1.6.0 on,
+every text and number that KMIP does not say what it is: the value of a vendor's
+attribute (its name is shown), and what is under a tag that is not KMIP's. Tags,
+enumeration values, numbers, dates, names and identifiers are shown.
+
+Declaring the product of a [vendor](vendors.md), one of the library or one that a program
+loads from [its file](../vendors/README.md), gives names and shows nothing more: its tags and
+the values of its enumerations are written by name, and a text or a number under one of its
+tags is still `(hidden)`, since its file does not say whether it is a secret.
 
 Each item is on a line of its own: a line break, a tab or another control
 character in a text is written escaped (`\n`, `\t`, `\u{1b}`), and so a
 backslash is `\\`, so that a value the server sent cannot start a line
 that looks like another item in a log.
+
+The text is cut at 1 MiB, from 1.6.0 on: its last line is then `... (cut at 1 MiB,
+1234 items not shown whole)`. A message of a few megabytes can be a hundred of
+text. The whole message is in [the raw one](#the-raw-message).
 
 So a trace is safe to write to a log as far as key material goes. Names and
 identifiers are in it; if those are sensitive for you, filter the events.
@@ -314,7 +325,7 @@ formatted.
 |---|---|
 | `error` | Each call that failed: where it comes from, its kind, its message and its hint. |
 | `warn` | What the library tolerated or adjusted: a request sent again, a connection opened again, an answer it read past what KMIP defines (`UnreadableAttributes::Keep`, an unreadable answer to *Discover Versions* taken as a refusal), an answer in another KMIP version. |
-| `info` | Connections opened and closed (to where, over what, in which KMIP version, with which profile), pools made and closed, profiles loaded and detected, listeners started and stopped. |
+| `info` | Connections opened and closed (to where, over what, in which KMIP version, with which profile), pools made and closed, profiles loaded and detected, listeners started and stopped, and the key of a [blind index](blind-index.md#of-one-column-or-of-any) that is of no column. |
 | `debug` | Each request and response in short (the operations, the size, how long the server took), the settings in force, the technical detail of each failure, a connection lent by a pool. |
 | `trace` | Each message as text, as a trace shows it, without its secrets; the steps of TLS (the handshake, its version and cipher), of HTTPS and of the encodings. |
 
@@ -340,7 +351,8 @@ time in UTC before each line that goes to the standard error or a file:
 as a trace writes them. In an `error` line, what follows the first
 `; hint: ` is the library's hint: those characters in the server's words are
 escaped (`; hint\u{3a} `). Each language writes the hint with its own names,
-and nothing else of the line.
+and nothing else of the line. From 1.6.0 on a line has 8,192 characters of the
+message of an error at most, and says how many there are: the error has it whole.
 
 **Turning them on.** From the program, or without touching it:
 
@@ -365,6 +377,9 @@ when they start), and writes to the standard error or appends to the file,
 which it creates readable by its owner only. A value that is not a level
 leaves the logs off and says so in one line on the standard error (in
 Java's property, it leaves them as the variable says).
+**A program with more rights than who started it reads neither variable**, from 1.6.0 on:
+one that is setuid or setgid or whose file has capabilities. That person wrote its
+environment, and would choose a file that it writes. Such a program turns its logs on by itself.
 **What the program sets wins** over the environment, and if it is the first
 thing the program does, the environment is not read at all: its file is not
 opened, and no line is written but where the program said.

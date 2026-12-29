@@ -339,7 +339,9 @@ type Transport interface {
 // The value may have MaxMessageSize() int and MaxDepth() int too, asked once,
 // by ClientOver: the largest message Receive may give, in bytes, and its
 // deepest nesting. A larger one ends Serve. Without them, or 0: 16 MiB and 64
-// levels. From 1.5.0 on.
+// levels. From 1.5.0 on. And MaxMessageItems() int, from 1.6.0 on: its most
+// items, counting each structure and each field. Without it, or 0: 262,144, or
+// one for each 64 bytes of MaxMessageSize if that is more.
 type Responder interface {
 	// Receive waits for the next request message of the server; nil if it
 	// closed the connection.
@@ -368,6 +370,9 @@ func (a *arena) carried(transport Transport) *C.kmipkit_go_carried {
 		}
 		if most, ok := transport.(interface{ MaxDepth() int }); ok {
 			c.max_depth = a.count("MaxDepth", most.MaxDepth())
+		}
+		if most, ok := transport.(interface{ MaxMessageItems() int }); ok {
+			c.max_message_items = a.count("MaxMessageItems", most.MaxMessageItems())
 		}
 	}
 	return c
@@ -465,11 +470,9 @@ type TLSDetails struct {
 func (c *Client) TLSDetails() (TLSDetails, bool) {
 	var details TLSDetails
 	err := c.with(func(client *C.kmip_client) error {
-		details = takeTLSDetails(
-			C.kmip_client_copy_tls_detail(client, C.KMIP_TLS_DETAIL_VERSION),
-			C.kmip_client_copy_tls_detail(client, C.KMIP_TLS_DETAIL_CIPHER_SUITE),
-			C.kmip_client_copy_tls_detail(client, C.KMIP_TLS_DETAIL_GROUP),
-		)
+		var version, suite, group *C.char
+		C.kmip_client_copy_tls_details(client, &version, &suite, &group)
+		details = takeTLSDetails(version, suite, group)
 		return nil
 	})
 	return details, err == nil && details.Version != ""

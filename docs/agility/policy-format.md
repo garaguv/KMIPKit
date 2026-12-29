@@ -204,7 +204,12 @@ Wrapping Data* (its *Block Cipher Mode*, its *Padding Method*) is looked at by e
 rule, as any field.
 
 A value that may be a secret (a *Password*, any bytes) is compared all the
-same, and what a rule says of it has `(hidden)` in its place.
+same, and what a rule says of it has `(hidden)` in its place. Bytes are written
+in hexadecimal, whole, with `0x` before them or not (`IV/Counter/Nonce`,
+`deny: 0x000000000000000000000000`); a Big Integer, as the *Public Exponent* of an
+RSA key registered in its parts, as a whole number (`deny: 3`) or in hexadecimal
+after `0x` (both from 1.6.0 on). A field that is a structure (*Cryptographic
+Parameters*) has no value to compare: write the rule on the field inside it.
 
 A *Name* (and a *Rotate Name*) is compared by its text in every version:
 it is a structure up to KMIP 2.1, whose text is its *Name Value* (*Rotate
@@ -421,6 +426,8 @@ line 6, column 17: rules[0].deny: "ECD" is not a value of Block Cipher Mode (its
 - every name is one of the specification, and every value is of its field's
   type;
 - every rule has exactly one effect, and no two rules share a name;
+- its recipes times its rules are at most 65,536 (from 1.6.0 on), since each recipe is
+  put through each rule. So are those of all the policies in force at once;
 - **every recipe passes the policy's own rules**: the request that makes it
   (the *Create* or *Create Key Pair*, with a name) is put through the policy
   as any request is, fills included, in each version of KMIP that has all
@@ -469,10 +476,31 @@ later one, and a policy it applied is not dropped because its file or its
 object is gone: the source counts as unavailable until it is given again,
 unless its last version taken was a deprecation. Off by default, since the library writes no file it was not
 asked for: a store that asks for signatures says at `warn` that it has none.
-Without it the [local floor](../agility.md#where-policies-are-kept-the-store)
+The processes of one program may share the file (from 1.6.0 on): each keeps the
+higher serials that the others wrote, and they take turns with a file beside it,
+of the same name and `.lock`. Two programs need two files, since each asks its
+source for every policy of its file.
+Without the file the [local floor](../agility.md#where-policies-are-kept-the-store)
 stays the defence of what must never be allowed. A deprecation is a
 version like any other: with the file, an older version cannot undo it
 after a restart either.
+
+**The file has the highest serial of each key** (from 1.6.0 on), and only those of
+the keys trusted now count. So **if a signing key was stolen**, stop trusting it and sign
+the policies with another: whatever serials were signed with the old one, the versions of
+the new are taken, and no older version of the new than the last. The serials of the old
+key stay in the file, and count again if it is trusted again. The log says at `warn`
+that the highest serial does not count. A policy that only the old key signed is not dropped
+for that: give it signed with the new one, or a deprecation of it.
+
+A file that a version before 1.6.0 wrote is read as it is. It does not say which key signed, so
+the serials in it count whatever the keys, also after the file is written again,
+which is when a version with a higher serial is taken. To forget them, after a
+key was stolen, delete the file once. In what 1.6.0 writes, each policy has what the versions
+before it read (`serial`, `content`, `deprecated`), with the highest of all, and `keys`: the same
+three for each key, named by the SHA-256 of its public key, which
+`openssl pkey -pubin -in signer.pub -outform DER | sha256sum` gives. What an earlier version wrote is
+there under an empty name.
 
 **The key** is any key OpenSSL verifies with
 ([decision 0037](../decisions/0037-the-central-server-who-gets-what.md)):

@@ -27,7 +27,7 @@ use super::certificate::in_words;
 use super::{fill, owner_file};
 use crate::args::{Args, Command, Flag, Run, command, flag};
 use crate::connection::Settings;
-use crate::{Done, Failure, items, plain, plain_json};
+use crate::{Done, Failure, items, one_line, plain, plain_json};
 
 const OUT: Flag = flag(
     "out",
@@ -51,12 +51,7 @@ const MOST: usize = 64;
 
 /// The settings of a connection that a listener does not have. To go on without
 /// one would accept what the person did not want.
-const NOT_HERE: [&str; 4] = [
-    "maximum-tls-version",
-    "groups",
-    "signature-algorithms",
-    "crl-file",
-];
+const NOT_HERE: [&str; 3] = ["maximum-tls-version", "groups", "signature-algorithms"];
 
 /// What all the connections have.
 struct Shared {
@@ -77,7 +72,7 @@ impl Shared {
             let document = plain_json(event);
             document.lines().map(str::trim_start).collect()
         } else {
-            plain(&text.replace('\n', "\\n"))
+            one_line(text)
         };
         let mut out = std::io::stdout().lock();
         if writeln!(out, "{line}").and_then(|()| out.flush()).is_err() {
@@ -134,6 +129,12 @@ fn configuration(args: &Args, settings: &Settings) -> Result<ListenerConfig, Fai
             );
         }
     };
+    if let Some(name) = settings.get("server-name") {
+        config = config.server_name(name);
+    }
+    if let Some(lists) = settings.get("crl-file") {
+        config = config.crl_file(lists);
+    }
     if let Some(version) = settings.get("minimum-tls-version") {
         config = config.minimum_version(match version {
             "1.2" => TlsVersion::Tls12,
@@ -220,7 +221,7 @@ fn listen(args: &Args, settings: &Settings) -> Result<Done, Failure> {
             }
             Err(error) => {
                 // Not of one connection (too many files open): it may pass.
-                eprintln!("kmipkit: {}", plain(&error.to_string()));
+                eprintln!("kmipkit: {}", one_line(&error.to_string()));
                 std::thread::sleep(Duration::from_secs(1));
             }
         }

@@ -4,7 +4,6 @@
 // and the program's client, or its pool, sends it (decisions 0039 and 0040).
 
 import type {
-  Call,
   Client,
   CryptographicAlgorithm,
   Identifier,
@@ -44,6 +43,8 @@ import type { Arena, ByValue, Life, Pointer, Struct } from 'kmipkit/internal';
 import {
   CancelledError,
   checkSignal,
+  fields,
+  milliseconds,
   number,
   readSized,
   readText,
@@ -670,6 +671,54 @@ interface KeyJson {
   error: string | null;
 }
 
+/** What an inventory takes besides the size of its pages. */
+export interface InventoryOptions {
+  /** How long it may take in all, in milliseconds: an hour by default, and with 0; negative, for as long
+   * as it takes. If the server has not ended its list by then, it fails; if it has, the objects that
+   * were not read yet have their `error`. From 1.6.0 on. */
+  timeLimitMs?: number | null | undefined;
+  /** Stops the task when it is aborted (docs/node/agility.md, "With an AsyncPool, and stopping a
+   * task"). */
+  signal?: AbortSignal | null | undefined;
+}
+const INVENTORY: ReadonlySet<string> = new Set(['timeLimitMs', 'signal']);
+
+/** The inventory of `guard`, or one without policies. */
+export async function readInventory(
+  guard: Life | null,
+  client: Client | AsyncPool,
+  pageSize: number,
+  options: InventoryOptions,
+): Promise<Inventory> {
+  const { timeLimitMs, signal } = fields(options, INVENTORY, 'InventoryOptions');
+  const how = listing(pageSize, timeLimitMs);
+  const { json } = await runSteps(
+    client,
+    (arena, out, error) => {
+      const { version } = client;
+      const given = how(arena);
+      const handle = guard === null ? null : guard.handle;
+      return lib().kmip_agility_inventory_start_with(handle, given, version, out, error);
+    },
+    signal,
+  );
+  return inventoryOf(json!);
+}
+
+/** How the keys, or the certificates, of a server are read, for the library. */
+export function listing(
+  pageSize: number,
+  timeLimitMs: number | null | undefined,
+): (arena: Arena) => Pointer {
+  const size = number(pageSize, 'uint32_t', 'pageSize');
+  const most = milliseconds(timeLimitMs ?? 0, 'int64_t', 'timeLimitMs');
+  return (arena) =>
+    arena
+      .struct(ffi.kmip_agility_inventory_options)
+      .set('page_size', size)
+      .set('time_limit_ms', most).address;
+}
+
 /**
  * The keys `client` sees, compared with nothing: for a program without policies that wants to know what
  * is in the server. It needs no `Guard`. It only reads: `pageSize` keys in each *Locate*, then a request
@@ -679,15 +728,9 @@ interface KeyJson {
 export async function inventory(
   client: Client | AsyncPool,
   pageSize = 500,
-  { signal }: Pick<Call, 'signal'> = {},
+  options: InventoryOptions = {},
 ): Promise<Inventory> {
-  const size = number(pageSize, 'uint32_t', 'pageSize');
-  const { json } = await runSteps(
-    client,
-    (_, out, error) => lib().kmip_agility_inventory_start(size, client.version, out, error),
-    signal,
-  );
-  return inventoryOf(json!);
+  return await readInventory(null, client, pageSize, options);
 }
 
 /** The inventory the library's JSON says. Without policies, what is said of them is not there. */

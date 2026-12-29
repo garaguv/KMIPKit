@@ -329,7 +329,7 @@ class TlsDetail(IntEnum):
     what `Client.tls_details` and `AsyncPool.tls_details` read."""
 
     #: The TLS version of the connection, as OpenSSL names it (`"TLSv1.3"`):
-    #: for `Client.tls_details`.
+    #: for `kmip_client_copy_tls_detail`.
     VERSION = 0x1
     #: The cipher suite, by its OpenSSL name (`"TLS_AES_256_GCM_SHA384"`).
     CIPHER_SUITE = 0x2
@@ -460,6 +460,8 @@ class TtlvProblem(IntEnum):
     STRUCTURE_OVERRUN = 0xa
     #: The message does not start with a structure.
     NOT_A_STRUCTURE = 0xb
+    #: The message has more items than `max_message_items`. From 1.6.0 on.
+    TOO_MANY_ITEMS = 0xc
 
 class IdentifierCheck(IntEnum):
     """Whether a response must be about the object its request named."""

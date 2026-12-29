@@ -93,6 +93,7 @@ public final class CentralServer extends Owned {
         private long maxMessageSize;
         private long maxDepth;
         private long maxConnections;
+        private long maxConnectionsPerClient;
         private TlsVersion minimumTlsVersion;
         private String cipherList;
         private String cipherSuites;
@@ -235,13 +236,15 @@ public final class CentralServer extends Owned {
         }
 
         /**
-         * Publish only policies signed by one of {@code keys}.
+         * Publish only policies signed by one of {@code keys}. If it is not
+         * called, no signature is asked for.
          *
-         * @param keys the keys
+         * @param keys the keys (copied)
          * @return this builder
+         * @throws IllegalArgumentException if there is none
          */
         public Builder signedBy(List<TrustedKey> keys) {
-            this.signedBy = List.copyOf(keys);
+            this.signedBy = TrustedKey.signers(keys);
             return this;
         }
 
@@ -331,7 +334,8 @@ public final class CentralServer extends Owned {
         }
 
         /**
-         * The largest message accepted, in bytes: 16 MiB by default, and with 0.
+         * The largest message accepted, in bytes: 2 MiB by default, and
+         * with 0 (16 MiB before 1.6.0).
          *
          * @param bytes the size
          * @return this
@@ -360,6 +364,19 @@ public final class CentralServer extends Owned {
          */
         public Builder maxConnections(long max) {
             this.maxConnections = Native.count(max, "max connections");
+            return this;
+        }
+
+        /**
+         * Connections open at once with one Common Name; 256 by default. Past
+         * it, a new one is closed. The copies of a program that share a
+         * certificate are one client. From 1.6.0 on.
+         *
+         * @param max how many
+         * @return this builder
+         */
+        public Builder maxConnectionsPerClient(long max) {
+            this.maxConnectionsPerClient = Native.count(max, "max connections per client");
             return this;
         }
 
@@ -445,6 +462,7 @@ public final class CentralServer extends Owned {
                 set(options, "accept_timeout_ms", Native.limit(acceptTimeout));
                 set(options, "max_message_size", maxMessageSize);
                 set(options, "max_depth", maxDepth);
+                set(options, "max_connections_per_client", maxConnectionsPerClient);
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "certificate_pem", certificatePem);
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "key_pem", keyPem);
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "pkcs12", pkcs12);

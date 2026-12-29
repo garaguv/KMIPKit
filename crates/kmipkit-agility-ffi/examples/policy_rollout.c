@@ -65,7 +65,7 @@ static kmip_status short_key(kmip_client *client, const char *said, kmip_error *
     }
     if (status == KMIP_STATUS_OK) {
         printf("%s: made %s\n", said, created.unique_identifier.text);
-        common_retire(client, created.unique_identifier.text);
+        common_retire(client, created.unique_identifier);
     }
     kmip_response_free(&created);
     kmip_attributes_free(attributes);

@@ -249,6 +249,11 @@ const { keyBlock } = types.symmetricKey.fromItem(wrapped.object);
 const bytes = keyBlock.wrappedKeyValue; // 40 bytes for a 256-bit key; null if it is not wrapped
 ```
 
+The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active. Its own
+*Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP
+2.1, *Key Wrapping Specification*): make it with them, as
+[`wrap-export.ts`](../../bindings/node/examples/wrap-export.ts) does.
+
 *[Export](operations/export.md)* and *[Import](operations/import.md)* do the
 same with the attributes of the object.
 

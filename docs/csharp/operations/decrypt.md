@@ -28,6 +28,7 @@ static byte[] Decrypt(Client client, string key, byte[] ciphertext, byte[] iv, b
     Item gcm = new CryptographicParameters()
         .WithBlockCipherMode(BlockCipherMode.Gcm)
         .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
+        .WithIvLength(96)
         .WithTagLength(16)
         .ToItem();
     return client.Decrypt(key, ciphertext)
@@ -52,6 +53,7 @@ static byte[]? Open(Client client, string key, string customer,
     Item gcm = new CryptographicParameters()
         .WithBlockCipherMode(BlockCipherMode.Gcm)
         .WithCryptographicAlgorithm(CryptographicAlgorithm.Aes)
+        .WithIvLength(96)
         .WithTagLength(16)
         .ToItem();
     try

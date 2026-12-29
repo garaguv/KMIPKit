@@ -94,6 +94,8 @@ The settings come from the environment too: `KmipKit__Host`.
 | `KmipKit:Groups` | OpenSSL's | The key exchange groups, the first preferred. From 1.5.0 on. |
 | `KmipKit:SignatureAlgorithms` | OpenSSL's | The signature algorithms of the handshake. From 1.5.0 on. |
 | `KmipKit:CrlFile` | nothing is checked | The [revocation lists](../tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in. Read again for each connection. From 1.5.0 on. |
+| `KmipKit:RequireSubjectAltName` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate, and not in its *Common Name* ([where](../tls-recipes.md#the-name-of-the-server)). From 1.6.0 on. |
+| `KmipKit:DisableTlsSessionReuse` | `false` | Make a whole TLS handshake for every connection, instead of offering the [TLS session](../tls-recipes.md#reusing-sessions) of an earlier one. From 1.6.0 on. |
 | `KmipKit:KmipVersion` | negotiated | `2.0`, `2.1` or `3.0`. |
 | `KmipKit:Profile` | standard KMIP | The server's [profile](../profiles.md), product and version: `Cosmian KMS 5.30.0`. |
 | `KmipKit:ProfileFile` | none | A [profile file](../profiles/format.md) to load first; `Profile` then names it. |
@@ -101,7 +103,7 @@ The settings come from the environment too: `KmipKit__Host`.
 | `KmipKit:HttpsPath` | `/kmip` | The path of the requests over HTTPS. From 1.5.0 on. |
 | `KmipKit:Timeout` | the library's, 30 seconds | How long each read and each write may take, and the whole TLS handshake; connecting too, unless `KmipKit:ConnectTimeout` is set: `00:00:10`. It is not the limit of a whole request: that is `KmipKit:ExchangeTimeout`. |
 | `KmipKit:ConnectTimeout` | `KmipKit:Timeout` | How long opening the TCP connection may take, for each address of the host. |
-| `KmipKit:ExchangeTimeout` | the library's, 120 seconds | The longest that a request and its whole answer may take. From 1.5.0 on. |
+| `KmipKit:ExchangeTimeout` | the library's, 120 seconds | The longest that a request and its whole answer may take; and, from 1.6.0 on, going through the objects that the KMS gives for the name of a [secret](#secrets-from-the-kms). From 1.5.0 on. |
 | `KmipKit:Connection` | `persistent` | `per-request`: a connection for each request, for a server that closes it after its answer. From 1.5.0 on. |
 | `KmipKit:Username`, `KmipKit:Password` | none | A user name and password sent with every request, together. |
 | `KmipKit:DeviceSerialNumber`, `KmipKit:DevicePassword`, `KmipKit:DeviceIdentifier`, `KmipKit:NetworkIdentifier`, `KmipKit:MachineIdentifier`, `KmipKit:MediaIdentifier` | none | A *Device* credential sent with every request, for a server that knows its clients by it. Any of its fields but the password sends it. From 1.5.0 on. |

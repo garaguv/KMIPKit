@@ -46,6 +46,7 @@ use serde_json::{Value as Json, json};
 use crate::client::{CallOptions, ErrorKind, UnreadableAttributes};
 use crate::codec::OneLine;
 use crate::envelope::gcm;
+use crate::files::open_regular;
 use crate::protocol::attributes::{
     AlternativeName, Attribute, CryptographicParameters, DeactivationReason, Digest, Link,
     RevocationReason,
@@ -70,12 +71,21 @@ use crate::{Client, Error, Version, transport};
 /// source and the old identifier, as an *Alternative Name*.
 const MARK: &str = "kmipkit-transfer:";
 
+/// What *Locate* gives only when it is asked for it by name.
+fn not_on_line() -> StorageStatusMask {
+    StorageStatusMask::ARCHIVAL_STORAGE | StorageStatusMask::DESTROYED_STORAGE
+}
+
 /// How many objects a page of *Locate* is asked for.
 const PAGE: i32 = 500;
 
 /// The most objects that are listed: a server that always gives others would
 /// never end.
 const MOST: usize = 1 << 20;
+
+/// The most bytes that the identifiers of a list have in all, for the same
+/// reason: 64 for each of [`MOST`].
+const MOST_BYTES: usize = 64 * MOST;
 
 /// How [`transfer`] moves the objects. By default it moves all the client of
 /// the source can see, and no secret material: say how it may travel with
@@ -421,14 +431,21 @@ impl TransferReport {
     /// with `source_id,target_id,object_type,name,outcome`, one line for each
     /// object that is in the target.
     ///
-    /// A cell that a spreadsheet would run as a formula begins with `'`: a
-    /// program that needs identifiers like that byte by byte reads the JSON.
+    /// What a spreadsheet would run as a formula has a `'` before it, at the
+    /// start of a cell, after blanks, and after a `;`, a tab or the end of a
+    /// line inside it: a program that needs identifiers like that byte by byte
+    /// reads the JSON. An object with a zero byte in one of its identifiers has
+    /// no line, since most programs would read another identifier: it is in the
+    /// JSON.
     pub fn to_csv(&self) -> String {
         let mut csv = String::from("source_id,target_id,object_type,name,outcome\r\n");
         for object in &self.objects {
             let Some(target_id) = &object.target_id else {
                 continue;
             };
+            if object.source_id.contains('\0') || target_id.contains('\0') {
+                continue;
+            }
             let cells = [
                 object.source_id.as_str(),
                 target_id,
@@ -443,13 +460,29 @@ impl TransferReport {
     }
 }
 
-/// A cell of a CSV row, as the inventory of `kmipkit-agility` writes it.
-fn cell(text: &str) -> String {
-    let text = if text.starts_with(['=', '+', '-', '@', '\t', '\r', '\n']) {
-        format!("'{text}")
-    } else {
-        text.to_string()
-    };
+/// A cell of a CSV row: quoted if it must be, and a text that a spreadsheet
+/// would run as a formula (`=`, `+`, `-`, `@`, or one of them in full width,
+/// after any blanks or quotes) begins with `'`. For the inventory of
+/// `kmipkit-agility` too.
+#[doc(hidden)]
+pub fn cell(cell: &str) -> String {
+    const SIGNS: [char; 8] = [
+        '=', '+', '-', '@', '\u{ff1d}', '\u{ff0b}', '\u{ff0d}', '\u{ff20}',
+    ];
+    let mut text = String::with_capacity(cell.len());
+    if cell.starts_with(['\t', '\r', '\n']) {
+        text.push('\'');
+    }
+    // What follows a `;`, a tab or the end of a line may be a cell of its own,
+    // whatever the quotes say: `;` is the separator where the comma is the
+    // decimal point. There, a quote is one of that cell.
+    for part in cell.split_inclusive([';', '\t', '\r', '\n']) {
+        let blank = |c: char| c.is_whitespace() || c.is_control() || c == '"';
+        if part.trim_start_matches(blank).starts_with(SIGNS) {
+            text.push('\'');
+        }
+        text.push_str(part);
+    }
     if text.contains([',', ';', '"', '\n', '\r']) {
         format!("\"{}\"", text.replace('"', "\"\""))
     } else {
@@ -466,8 +499,10 @@ fn cell(text: &str) -> String {
 ///
 /// `journal` is a file with the identifiers of what was done, and nothing else:
 /// give the same one to run it again after a stop. It is made if it does not
-/// exist, for its owner alone on Unix. An object that is in the target already
-/// is compared, not made again. Each target has its own.
+/// exist, for its owner alone on Unix. It is believed, so one that somebody else
+/// may have written is an error: a link and, on Unix, a file of another user or
+/// that others can write. An object that is in the target already is compared,
+/// not made again. Each target has its own.
 ///
 /// An object that cannot be moved does not stop the others: its reason is in
 /// the report. The error is of what no object can go without: a name or a
@@ -491,11 +526,13 @@ pub fn transfer(
     if source_name.is_empty() || source_name.len() > 64 || !source_name.bytes().all(plain) {
         return Err(Error::Transfer(
             "the name of the source has to be 1 to 64 letters, digits, `-`, `_` or `.`".into(),
-        ));
+        )
+        .before_sending());
     }
-    let journal = Journal::open(journal, source_name, options.dry_run)?;
+    let journal =
+        Journal::open(journal, source_name, options.dry_run).map_err(Error::before_sending)?;
     let source_can = Abilities::ask(source)?;
-    let target_can = Abilities::ask(target)?;
+    let target_can = Abilities::ask(target).map_err(Error::after_sending)?;
     let way = if target_can.does(Operation::Import) && !options.register_only {
         TransferWay::Import
     } else if target_can.does(Operation::Register) {
@@ -519,6 +556,7 @@ pub fn transfer(
         journal,
         marks_work: None,
         marks: None,
+        finds_destroyed: true,
         source_unwraps: false,
         report: TransferReport {
             source: source_name.into(),
@@ -528,8 +566,8 @@ pub fn transfer(
             stopped: None,
         },
     };
-    run.check_wrapping_key()?;
-    let unlisted = run.list()?;
+    run.check_wrapping_key().map_err(Error::after_sending)?;
+    let unlisted = run.list().map_err(Error::after_sending)?;
     run.all();
     if let Some(why) = unlisted {
         run.report.stopped.get_or_insert(why);
@@ -655,12 +693,16 @@ impl Journal {
             .truncate(false);
         #[cfg(unix)]
         std::os::unix::fs::OpenOptionsExt::mode(&mut opening, 0o600);
-        let mut file = match opening.open(path) {
+        let mut file = match open_regular(&mut opening, path, false) {
             Err(error) if dry_run && error.kind() == io::ErrorKind::NotFound => {
                 return Ok(journal);
             }
             opened => opened.map_err(io)?,
         };
+        #[cfg(unix)]
+        if let Some(why) = crate::files::not_private(&file.metadata().map_err(io)?) {
+            return Err(failed(format!("the journal cannot be used: {why}")));
+        }
         if !dry_run {
             // A program that this one starts has the lock of a run that ended,
             // for an instant, between its fork and its exec: that is not
@@ -951,6 +993,23 @@ fn comes_later(attribute: &Attribute, first: bool) -> bool {
     }
 }
 
+/// Whether it is the name that a transfer gives to what it moves: one of the
+/// source is never written in the target, where it would say that the object is
+/// another one that was moved.
+fn is_mark(attribute: &Attribute) -> bool {
+    matches!(attribute, Attribute::AlternativeName(name) if name.value.starts_with(MARK))
+}
+
+/// Says in `object` that the marks of the source stay there, if it has any.
+fn marks_stay(object: &mut TransferredObject, its: &Described) {
+    if its.attributes.iter().any(is_mark) {
+        object.lost.push(format!(
+            "Alternative Name: one that begins with `{MARK}` is of another transfer, and is not \
+             copied"
+        ));
+    }
+}
+
 /// The formats of a private key that are structures.
 fn is_structure_of_a_private_key(format: KeyFormatType) -> bool {
     matches!(
@@ -1046,16 +1105,21 @@ fn locate(
     storage: Option<StorageStatusMask>,
 ) -> Result<(Vec<String>, Option<String>), Error> {
     every_page(|offset| {
-        let page = client.send(&LocateRequest {
-            maximum_items: Some(PAGE),
-            offset_items: (offset > 0).then_some(offset),
-            storage_status_mask: storage,
-            object_group_member: None,
-            object_class_mask: None,
-            attributes: Vec::new(),
-        })?;
+        let page = client.send(&page(storage, offset))?;
         Ok((page.unique_identifiers, page.located_items))
     })
+}
+
+/// The request for the page of every object that comes after `offset` of them.
+fn page(storage: Option<StorageStatusMask>, offset: i32) -> LocateRequest {
+    LocateRequest {
+        maximum_items: Some(PAGE),
+        offset_items: (offset > 0).then_some(offset),
+        storage_status_mask: storage,
+        object_group_member: None,
+        object_class_mask: None,
+        attributes: Vec::new(),
+    }
 }
 
 /// The pages that `page` gives, each from how many came before it.
@@ -1063,7 +1127,7 @@ fn every_page(
     mut page: impl FnMut(i32) -> Result<(Vec<Identifier>, Option<i32>), Error>,
 ) -> Result<(Vec<String>, Option<String>), Error> {
     let (mut found, mut known) = (Vec::new(), HashSet::new());
-    let (mut offset, mut total) = (0, 0);
+    let (mut offset, mut total, mut bytes) = (0, 0, 0);
     loop {
         let (ids, located) = page(offset)?;
         total = total.max(located.unwrap_or(0));
@@ -1073,6 +1137,7 @@ fn every_page(
         for id in ids {
             let id = id.to_string();
             if known.insert(id.clone()) {
+                bytes += id.len();
                 found.push(id);
             }
         }
@@ -1096,6 +1161,12 @@ fn every_page(
                 "it lists more than {MOST} objects, and does not end: name those to move (`only`)"
             )));
         }
+        if bytes > MOST_BYTES {
+            return Err(Error::Transfer(format!(
+                "the identifiers it lists have more than {MOST_BYTES} bytes in all: name those to \
+                 move (`only`)"
+            )));
+        }
     }
 }
 
@@ -1116,6 +1187,8 @@ struct Run<'a> {
     /// The Alternative Names of the target and whose they are, of one whose
     /// Locate does not look at them, and whether they are all.
     marks: Option<(Vec<(Attribute, String)>, bool)>,
+    /// Whether the target looks for what is not on line, as far as is known.
+    finds_destroyed: bool,
     /// Whether the source gave in clear a key that it stores wrapped.
     source_unwraps: bool,
     report: TransferReport,
@@ -1441,13 +1514,25 @@ impl Run<'_> {
                 }
                 done.clone()
             }
-            None => match self.find(&id)? {
-                Some(found) => Some(found),
-                None => match self.kept(&id)? {
-                    None if started => self.find_started(&id, &its)?,
-                    found => found,
-                },
-            },
+            None => {
+                let found = match self.find(&id)? {
+                    Some(found) => Some(found),
+                    None => match self.kept(&id)? {
+                        None if started => self.find_started(&id, &its)?,
+                        found => found,
+                    },
+                };
+                if let Some(to) = &found
+                    && let Ok(there) = asked("target", attributes_of(self.target, to))?
+                    && (there.is(State::Destroyed) || there.is(State::DestroyedCompromised))
+                {
+                    return Err(Why::No(format!(
+                        "an earlier run moved it to `{to}`, which is destroyed in the target, and \
+                         it is not made again"
+                    )));
+                }
+                found
+            }
         };
         if let Some(to) = found {
             object.target_id = Some(to.clone());
@@ -1459,11 +1544,37 @@ impl Run<'_> {
                 object.outcome = TransferOutcome::Moved;
                 marked = self.finish(object, &its)?;
             }
-            if done.is_none() {
-                let line = json!({"done": id, "to": to, "marked": marked});
-                self.journal.write(line)?;
+            let line = json!({"done": id, "to": to, "marked": marked});
+            if started {
+                self.journal.write(line.clone())?;
+            }
+            if done.is_some() && !self.journal.marked.contains(&id) {
+                object.not_compared.push(
+                    "whether it is the object that was moved: only the journal says it, since the \
+                     target did not keep the Alternative Name"
+                        .into(),
+                );
             }
             self.compare(object, &its);
+            // With nothing in the journal there is only its name, that whoever
+            // can make an object in the target can give: the key has to show
+            // that it is the same.
+            if done.is_none() && !started {
+                let shows = [Tag::Digest.name(), "Use"];
+                if (object.compared.iter()).any(|same| shows.contains(&same.as_str())) {
+                    self.journal.write(line)?;
+                } else if object.outcome == TransferOutcome::AlreadyThere {
+                    self.failed(
+                        object,
+                        Why::No(
+                            "the journal does not have it, and nothing shows that the object of \
+                             the target with its Alternative Name is the same: use it \
+                             (`check_use`), or compare it by hand"
+                                .into(),
+                        ),
+                    );
+                }
+            }
             return Ok(its);
         }
 
@@ -1773,17 +1884,25 @@ impl Run<'_> {
         if self.marks.is_some() {
             return self.find_in_all(&mark);
         }
-        let request = LocateRequest {
+        let request = |storage| LocateRequest {
             maximum_items: Some(2),
             offset_items: None,
-            storage_status_mask: None,
+            storage_status_mask: storage,
             object_group_member: None,
             object_class_mask: None,
             attributes: vec![mark.clone()],
         };
-        let Ok(answer) = asked("target", self.target.send(&request))? else {
+        let Ok(mut answer) = asked("target", self.target.send(&request(None)))? else {
             return Ok(None);
         };
+        // KMIP gives only what is on line unless it is asked (2.1 §6.1.28), and
+        // what was moved may be archived or destroyed since then.
+        if answer.unique_identifiers.is_empty() && self.finds_destroyed {
+            match asked("target", self.target.send(&request(Some(not_on_line()))))? {
+                Ok(others) => answer = others,
+                Err(why) => self.does_not_find_destroyed(&why),
+            }
+        }
         match &answer.unique_identifiers[..] {
             [] => return Ok(None),
             [id] => {
@@ -1803,14 +1922,41 @@ impl Run<'_> {
         self.find_in_all(&mark)
     }
 
+    /// Notes that what the target does not have on line is not looked at, and
+    /// `why`. It is not asked for it again.
+    fn does_not_find_destroyed(&mut self, why: &str) {
+        self.finds_destroyed = false;
+        self.report.notes.push(format!(
+            "the archived and destroyed objects of the target were not looked at ({why}): without \
+             the journal, one that an earlier run moved and is destroyed there since then is not \
+             found, and is moved again"
+        ));
+    }
+
     /// The object with `mark`, among all of the target.
     fn find_in_all(&mut self, mark: &Attribute) -> Step<Option<String>> {
         if self.marks.is_none() {
-            let (all, more) = locate(self.target, None).map_err(|error| match error {
+            let (mut all, more) = locate(self.target, None).map_err(|error| match error {
                 // It would be the same for every other object.
                 Error::Transfer(_) => Why::Stop(format!("target: {error}")),
                 error => of("target")(error),
             })?;
+            if self.finds_destroyed {
+                let others = self.target.send(&page(Some(not_on_line()), 0));
+                match asked("target", others)? {
+                    // Each is a request, and a server keeps the record of all it
+                    // ever destroyed: there may be hundreds for each of the others.
+                    Ok(others) if others.unique_identifiers.len() >= PAGE as usize => {
+                        self.does_not_find_destroyed(&format!("it has {PAGE} or more"));
+                    }
+                    Ok(others) => {
+                        let known: HashSet<String> = all.iter().cloned().collect();
+                        let others = others.unique_identifiers.iter().map(Identifier::to_string);
+                        all.extend(others.filter(|id| !known.contains(id)));
+                    }
+                    Err(why) => self.does_not_find_destroyed(&why),
+                }
+            }
             let mut marks = Vec::new();
             let mut unread: Vec<(&String, String)> = Vec::new();
             for only_names in [true, false] {
@@ -2066,7 +2212,10 @@ impl Run<'_> {
         let mut firsts = HashSet::new();
         for attribute in &its.attributes {
             let first = firsts.insert(attribute.tag());
-            if !comes_later(attribute, first) || there.attributes.contains(attribute) {
+            if !comes_later(attribute, first)
+                || is_mark(attribute)
+                || there.attributes.contains(attribute)
+            {
                 continue;
             }
             let what = attribute.tag();
@@ -2259,8 +2408,11 @@ impl Run<'_> {
                 .push("the material: the servers give no Digest that can be compared".into()),
         }
         let version = self.target.version();
-        let mut missed = HashSet::new();
-        for attribute in &its.attributes {
+        // The names of what `lost` says already, and of what is added.
+        let mut told: HashSet<String> = (object.lost.iter())
+            .filter_map(|lost| Some(lost.split_once(':')?.0.to_string()))
+            .collect();
+        for attribute in its.attributes.iter().filter(|its| !is_mark(its)) {
             let tag = attribute.tag();
             let apart = tag.known().is_some_and(|tag| {
                 is_of_the_place(tag)
@@ -2277,15 +2429,14 @@ impl Run<'_> {
                     )
             });
             let name = tag.to_string();
-            let told = (object.lost.iter()).any(|lost| lost.starts_with(&format!("{name}:")));
             if apart
-                || told
+                || told.contains(&name)
                 || linked(attribute).is_some()
                 || there.attributes.contains(attribute)
-                || !missed.insert(name.clone())
             {
                 continue;
             }
+            told.insert(name.clone());
             object.lost.push(if attribute.encode(version).is_err() {
                 format!("{name}: KMIP {version} does not have it")
             } else if (there.attributes.iter()).any(|other| other.tag() == tag) {
@@ -2294,6 +2445,7 @@ impl Run<'_> {
                 format!("{name}: the target does not say it")
             });
         }
+        marks_stay(object, its);
         self.unread(object, its);
         let used = (self.options.check_use && !self.options.dry_run)
             .then(|| self.used(its, &there, &object.source_id, &to));
@@ -2378,6 +2530,7 @@ impl Run<'_> {
                 object.lost.push(format!("{}: {why}", tag.name()));
             }
         }
+        marks_stay(object, its);
         self.unread(object, its);
     }
 
@@ -2596,7 +2749,56 @@ mod tests {
 
     #[test]
     fn a_cell_is_never_a_formula() {
+        assert_eq!(cell("plain"), "plain");
+        assert_eq!(cell("a,b"), "\"a,b\"");
+        assert_eq!(cell("ok;=1+1; @x;y"), "\"ok;'=1+1;' @x;y\"");
+        assert_eq!(cell(" =1+1"), "' =1+1");
+        assert_eq!(cell("\u{a0}\u{ff1d}1+1"), "'\u{a0}\u{ff1d}1+1");
+        assert_eq!(cell("a=1-1"), "a=1-1");
+        assert_eq!(cell("say \"x\""), "\"say \"\"x\"\"\"");
         assert_eq!(cell("=1+1"), "'=1+1");
-        assert_eq!(cell("a,\"b\""), "\"a,\"\"b\"\"\"");
+        assert_eq!(cell("@x\n"), "\"'@x\n\"");
+        assert_eq!(cell("\n=1+1"), "\"'\n'=1+1\"");
+        assert_eq!(cell("ok;\"=1+1"), "\"ok;'\"\"=1+1\"");
+    }
+
+    #[test]
+    fn an_identifier_with_a_zero_byte_is_not_in_the_table() {
+        let object = |source_id: &str, target_id: &str| TransferredObject {
+            source_id: source_id.into(),
+            target_id: Some(target_id.into()),
+            object_type: None,
+            name: None,
+            outcome: TransferOutcome::Moved,
+            reason: None,
+            way: None,
+            material: None,
+            lost: Vec::new(),
+            compared: Vec::new(),
+            not_compared: Vec::new(),
+        };
+        let report = TransferReport {
+            source: "old".into(),
+            dry_run: false,
+            objects: vec![object("a\0b", "1"), object("a", "2\0"), object("c", "3")],
+            notes: Vec::new(),
+            stopped: None,
+        };
+        let csv = report.to_csv();
+        assert_eq!(csv.lines().skip(1).collect::<Vec<_>>(), ["c,3,,,moved"]);
+        assert!(report.to_json().contains(r"a\u0000b"));
+    }
+
+    #[test]
+    fn a_list_of_long_identifiers_ends_too() {
+        let mut pages = 0;
+        let long = |offset: i32| {
+            pages += 1;
+            let id = format!("{offset}{}", "x".repeat(MOST_BYTES / 4));
+            Ok((vec![id.into()], None))
+        };
+        let why = every_page(long).unwrap_err().to_string();
+        assert!(why.contains("bytes in all"), "{why}");
+        assert_eq!(pages, 4);
     }
 }

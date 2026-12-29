@@ -38,12 +38,14 @@
 //! did not arrive, or that could not be read, is not a *no*; and neither is
 //! a *Locate* that finds nothing.
 
+use std::collections::HashSet;
+
 use kmipkit::Version;
 use kmipkit::protocol::attributes::{Attribute, Name, RevocationReason};
 use kmipkit::protocol::objects::ManagedObject;
 use kmipkit::protocol::operations::{
-    AttributeReference, CreateRequest, DestroyRequest, GetAttributesRequest, GetRequest, Operation,
-    RevokeRequest,
+    AttributeReference, CreateRequest, DestroyRequest, GetAttributesRequest, GetRequest,
+    LocateResponse, Operation, RevokeRequest,
 };
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::spec::{
@@ -125,6 +127,21 @@ pub(crate) fn literal(id: &Identifier) -> String {
     }
 }
 
+/// Whether an object can be made now, and told from the others there are.
+pub(crate) fn may_make(session: &mut Session) -> Result<(), String> {
+    if session.interrupted() {
+        return Err("the run was interrupted".into());
+    }
+    if session.has_seen_too_many() {
+        return Err(
+            "Locate gave more identifiers than the probe remembers, and an object of its own \
+             could not be told from the others"
+                .into(),
+        );
+    }
+    Ok(())
+}
+
 /// Makes an AES key of 128 bits for encrypting and decrypting, with the
 /// next name of the ledger: its identifier and its name.
 pub(crate) fn make_key(
@@ -132,9 +149,7 @@ pub(crate) fn make_key(
     place: Place,
     ledger: &mut Ledger,
 ) -> Result<(String, String), String> {
-    if session.interrupted() {
-        return Err("the run was interrupted".into());
-    }
+    may_make(session)?;
     let name = ledger.reserve(place)?;
     let request = CreateRequest {
         object_type: ObjectType::SymmetricKey.into(),
@@ -191,6 +206,28 @@ struct Located {
 }
 
 impl Located {
+    /// What an answer gives. It may be as many identifiers as fit in one.
+    fn of(found: &LocateResponse) -> Located {
+        let matching = found
+            .located_items
+            .and_then(|items| usize::try_from(items).ok())
+            .unwrap_or(0);
+        let mut located = Located {
+            ids: Vec::new(),
+            more: matching.saturating_sub(found.unique_identifiers.len()),
+        };
+        let mut given = HashSet::new();
+        for id in &found.unique_identifiers {
+            let id = literal(id);
+            if id.is_empty() {
+                located.more += 1;
+            } else if given.insert(id.clone()) {
+                located.ids.push(id);
+            }
+        }
+        located
+    }
+
     fn count(&self) -> usize {
         self.ids.len() + self.more
     }
@@ -212,25 +249,9 @@ fn locate(session: &mut Session, place: Place, name: &str) -> Result<Located, (u
         place.choice.settings(),
         true,
     );
-    let found = result.map_err(|error| (number, answer_of(&error)))?;
-    let given = found.unique_identifiers.len();
-    let matching = found
-        .located_items
-        .and_then(|items| usize::try_from(items).ok())
-        .unwrap_or(0);
-    let mut located = Located {
-        ids: Vec::new(),
-        more: matching.saturating_sub(given),
-    };
-    for id in &found.unique_identifiers {
-        let id = literal(id);
-        if id.is_empty() {
-            located.more += 1;
-        } else if !located.ids.contains(&id) {
-            located.ids.push(id);
-        }
-    }
-    Ok(located)
+    result
+        .map(|found| Located::of(&found))
+        .map_err(|error| (number, answer_of(&error)))
 }
 
 /// What the server says of an object.
@@ -602,11 +623,11 @@ fn search(
     };
     // A server may list the record of an object already destroyed. And what
     // was once known to be another's is not the probe's for its name.
-    let others: Vec<&String> = located
-        .ids
-        .iter()
-        .filter(|id| !work.objects.iter().any(|made| made.id == **id))
-        .filter(|id| !work.foreign.iter().any(|foreign| foreign.id == **id))
+    let known: HashSet<&String> = (work.objects.iter().map(|made| &made.id))
+        .chain(work.foreign.iter().map(|foreign| &foreign.id))
+        .collect();
+    let others: Vec<&String> = (located.ids.iter())
+        .filter(|id| !known.contains(id))
         .collect();
     let count = others.len() + located.more;
     // Of those asked: proved to be the probe's, known to be another's (it
@@ -1021,6 +1042,24 @@ impl Remains {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// As many identifiers as fit in an answer, one of them twice.
+    #[test]
+    fn a_long_answer_is_read_at_once() {
+        const MANY: usize = 900_000;
+        let ids = (0..MANY)
+            .chain([7])
+            .map(|id| Identifier::Id(id.to_string()));
+        let answer = LocateResponse {
+            located_items: Some(MANY as i32 + 6),
+            unique_identifiers: ids.chain([Identifier::placeholder()]).collect(),
+            ..LocateResponse::default()
+        };
+        let start = std::time::Instant::now();
+        let located = Located::of(&answer);
+        assert!(start.elapsed().as_secs() < 60);
+        assert_eq!((located.ids.len(), located.more), (MANY, 4 + 1));
+    }
 
     /// An identifier of another kind is not turned into one of an object.
     #[test]

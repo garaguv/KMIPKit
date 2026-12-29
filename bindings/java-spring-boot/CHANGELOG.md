@@ -11,6 +11,36 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `kmipkit.require-subject-alt-name=true`: the name of the server is looked for only in the *Subject
+  Alternative Name* of its certificate, as RFC 9525 asks ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
+- `kmipkit.envelope.column-index-keys`: the keys of the fingerprints by column, `[customers.iban]`,
+  for `KmipFieldEncryption.index`, and `KmipFieldEncryption.use` takes them too. A key there that is not of
+  its column is an error. `index-keys` stays, for the columns it does not name
+  ([docs/java/field-encryption.md](../../docs/java/field-encryption.md#where-the-keys-are)).
+- The connections of the pool after the first offer the server the TLS session of an earlier one, and the
+  handshake is shorter. `kmipkit.disable-tls-session-reuse=true` makes a whole handshake for
+  every connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
+
+### Changed
+
+- Breaking: a secret of the KMS that has `#{` in it is given as it is to `@ConfigurationProperties` and to
+  the settings of Spring Boot, and is an error in an `@Value` and in `Environment.getProperty`: bind it with
+  `@ConfigurationProperties`.
+- The objects that the KMS gives for the name of a secret are gone through for as long as
+  `kmipkit.exchange-timeout` at most (120 seconds unless it is set), and no further than the second that has the name. After that time it is
+  as if the KMS did not answer.
+
+### Fixed
+
+- While a refresh of Spring Cloud reads the secrets again, nobody who asks for a setting waits for it.
+- Actuator hides the secrets of the KMS also while a refresh is under way, and with
+  `spring.main.lazy-initialization`.
+- An identifier that the KMS gave is on one line in the errors of a secret, and cut at 128 characters.
+- `KmipFieldEncryption.index`: a thread that asks for the index of a column for the first time waits for the
+  pool and the KMS as long as their settings say, and not for the other threads before it.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

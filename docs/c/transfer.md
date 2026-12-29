@@ -2,6 +2,8 @@
 
 From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what does not work are
 on the [page for every language](../transfer.md).
+The file of the journal has to be of the user of the program alone, and no link
+([why](../transfer.md#stopping-and-going-on); from 1.6.0 on).
 
 `kmip_transfer` takes a client of each server, a name for the source that you choose and keep, the file of the
 journal and the options, and gives a report:
@@ -59,7 +61,7 @@ Of each object, a `kmip_transferred_object`:
 
 | Field | |
 |---|---|
-| `source_id`, `target_id` | The old identifier and the new one, `NULL` if it is not in the target |
+| `source_id`, `target_id` | The old identifier and the new one, `NULL` if it is not in the target. Of an identifier with a zero byte, `NULL` too, and `reason` says so |
 | `object_type`, `name` | What it is, `NULL` if it is not known |
 | `outcome` | `KMIP_TRANSFER_OUTCOME_MOVED`, `KMIP_TRANSFER_OUTCOME_ALREADY_THERE`, `KMIP_TRANSFER_OUTCOME_WOULD_MOVE` in a rehearsal, `KMIP_TRANSFER_OUTCOME_DIFFERS` or `KMIP_TRANSFER_OUTCOME_NOT_MOVED` |
 | `reason` | Of the last two, why |

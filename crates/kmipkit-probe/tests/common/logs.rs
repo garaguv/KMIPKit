@@ -21,6 +21,41 @@ fn run(mut program: Command, level: Option<&str>, file: Option<&Path>) -> String
     String::from_utf8(output.stderr).unwrap()
 }
 
+/// A copy of `program` in `directory` that runs with a group that who starts it
+/// does not run with. None, and it says so, for a user with one group, or where
+/// the file system gives no rights to a program.
+#[cfg(target_os = "linux")]
+pub fn with_more_rights(program: impl AsRef<Path>, directory: &Path) -> Option<std::path::PathBuf> {
+    use std::os::unix::fs::{MetadataExt, PermissionsExt, chown};
+    let copy = |program: &Path, name: &str, group: u32| {
+        let copy = directory.join(name);
+        std::fs::copy(program, &copy).ok()?;
+        chown(&copy, None, Some(group)).ok()?;
+        let mode = std::fs::Permissions::from_mode(0o2755);
+        std::fs::set_permissions(&copy, mode).ok()?;
+        Some(copy)
+    };
+    let groups = Command::new("id").arg("-G").output().ok()?.stdout;
+    let own = std::fs::metadata("/proc/self").ok()?.gid();
+    let groups = String::from_utf8(groups).ok()?;
+    // 1, which is of nobody here, for root.
+    let groups = (groups
+        .split_whitespace()
+        .filter_map(|group| group.parse().ok()))
+    .chain([1]);
+    for group in groups.filter(|group| *group != own) {
+        // What the kernel says of one that only prints it.
+        let says = copy(Path::new("/usr/bin/id"), "id", group)
+            .and_then(|id| Command::new(id).arg("-g").output().ok())
+            .is_some_and(|said| said.stdout == format!("{group}\n").as_bytes());
+        if says {
+            return copy(program.as_ref(), "more-rights", group);
+        }
+    }
+    eprintln!("SKIPPED: no program can be given more rights here");
+    None
+}
+
 /// The lines of the library's logs in `text`: `<time> <LEVEL> <target>: `
 /// and `conn=`.
 fn lines(text: &str) -> Vec<&str> {
@@ -71,6 +106,23 @@ pub fn check(name: &str, directory: &Path, command: impl Fn() -> Command) {
         use std::os::unix::fs::PermissionsExt;
         let mode = std::fs::metadata(&file).unwrap().permissions().mode();
         assert_eq!(mode & 0o777, 0o600);
+    }
+
+    // Nothing of the environment's in a program with more rights than who started
+    // it, a wrong value neither.
+    #[cfg(target_os = "linux")]
+    if let Some(copy) = with_more_rights(command().get_program(), directory) {
+        let file = directory.join("more-rights.log");
+        for level in ["debug", "loud"] {
+            let mut program = Command::new(&copy);
+            program.args(command().get_args());
+            let said = run(program, Some(level), Some(&file));
+            assert!(!file.exists() && !said.contains("KMIPKIT_LOG"), "{said}");
+            let mut program = Command::new(&copy);
+            program.args(command().get_args());
+            let said = run(program, Some(level), None);
+            assert!(lines(&said).is_empty(), "{said}");
+        }
     }
 
     // A value that is not a level: one line, and no logs.

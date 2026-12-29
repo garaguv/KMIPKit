@@ -108,6 +108,7 @@ public sealed class ListenerOptions
     private byte[]? _keyPem;
     private byte[]? _pkcs12;
     private byte[]? _caPem;
+    private byte[]? _crlPem;
 
     /// <summary>Creates listener options bound to <paramref name="address"/> (e.g., <c>"127.0.0.1:0"</c>).</summary>
     public ListenerOptions(string address)
@@ -152,7 +153,11 @@ public sealed class ListenerOptions
     /// <summary>Passphrase for an encrypted private key.</summary>
     public string? KeyPassphrase { get; set; }
 
-    /// <summary>Path to a PEM file of CAs trusted for peer server certificates.</summary>
+    /// <summary>
+    /// Path to a PEM file of CAs trusted for peer server certificates. EVERY certificate of those CAs is accepted, also
+    /// the one of another client of the KMS, unless <see cref="ServerNames"/> says which. A revocation list in it is
+    /// refused: it goes in <see cref="CrlFile"/>.
+    /// </summary>
     public string? CaFile { get; set; }
 
     /// <summary>
@@ -166,6 +171,47 @@ public sealed class ListenerOptions
         get => _caPem is null ? null : (byte[])_caPem.Clone();
         set => _caPem = value is null ? null : (byte[])value.Clone();
     }
+
+    /// <summary>
+    /// The names of the servers accepted, host names or IP addresses: only one whose certificate is for any of them is,
+    /// as a client looks for the name of its server (in the Subject Alternative Name, or in the Common Name of a
+    /// certificate that has no host name there). The rest fail the handshake, although a CA of these options signed their
+    /// certificate. None, the default: every certificate of those CAs is accepted, which is enough only if they sign
+    /// nothing but the certificates of the servers. From 1.6.0 on.
+    /// </summary>
+    public IReadOnlyList<string> ServerNames { get; private set; } = [];
+
+    /// <summary>
+    /// PEM file with the certificate revocation lists (CRL) that the certificate of whoever connects, and every one of
+    /// its chain, is looked for in, as <see cref="ClientOptions.CrlFile"/> says for a client. It is read again for each
+    /// connection, and the CAs with it. WHILE IT CANNOT BE USED, OR ITS Next Update HAS PASSED, NOBODY IS ACCEPTED: each
+    /// handshake fails, and says why. Null, the default: nothing is checked. From 1.6.0 on.
+    /// </summary>
+    public string? CrlFile { get; set; }
+
+    /// <summary>
+    /// The same lists as those of <see cref="CrlFile"/>, in memory: they are those of the listener while it lives. With
+    /// both, every list counts. From 1.6.0 on.
+    /// </summary>
+    public byte[]? CrlPem
+    {
+        get => _crlPem is null ? null : (byte[])_crlPem.Clone();
+        set => _crlPem = value is null ? null : (byte[])value.Clone();
+    }
+
+    /// <summary>
+    /// How many servers may be between connecting and the end of their TLS handshake at once: those of
+    /// <see cref="Listener.Accept"/>, and each <see cref="Incoming"/> until its handshake ends or it is disposed. Who
+    /// connects past it is closed at once. 0: the default, 64; <see cref="nuint.MaxValue"/>: no limit. From 1.6.0 on.
+    /// </summary>
+    public nuint MaxHandshakes { get; set; }
+
+    /// <summary>
+    /// How many of those of <see cref="MaxHandshakes"/> may come from one address, or from one network of 64 bits of
+    /// IPv6. Behind a balancer or a NAT every server may come from the same: raise it there. 0: the default, 16;
+    /// <see cref="nuint.MaxValue"/>: no limit. From 1.6.0 on.
+    /// </summary>
+    public nuint MaxHandshakesPerAddress { get; set; }
 
     /// <summary>Accepts any peer regardless of client certificate. For tests only.</summary>
     public bool InsecureAcceptAnyone { get; set; }
@@ -187,15 +233,17 @@ public sealed class ListenerOptions
     public string? HttpsPath { get; set; }
 
     /// <summary>
-    /// How long to wait for a server to speak, and for its whole TLS handshake. Null uses default (30 s); negative
-    /// waits forever; zero is refused.
+    /// How long to wait for a server to speak. Null uses default (30 s); negative waits forever; zero is refused. Its
+    /// TLS handshake has another limit, <see cref="HandshakeTimeout"/>.
     /// </summary>
     public TimeSpan? Timeout { get; set; }
 
     /// <summary>
     /// How long the whole TLS handshake with a server that connected may take, however its reads and writes are
-    /// spread: past it, the handshake fails and the connection is closed. Null uses <see cref="Timeout"/>; negative:
-    /// no bound beyond <see cref="Timeout"/> for each read and write; zero is refused.
+    /// spread: past it, the handshake fails and the connection is closed. Null uses <see cref="Timeout"/>, and 30
+    /// seconds at most; negative: no bound beyond <see cref="Timeout"/> for each read and write, and then
+    /// <see cref="Listener.Accept"/> makes one handshake after another: a server that says nothing holds the rest; zero
+    /// is refused.
     /// </summary>
     public TimeSpan? HandshakeTimeout { get; set; }
 
@@ -243,6 +291,12 @@ public sealed class ListenerOptions
     /// <summary>Maximum accepted structure nesting depth.</summary>
     public nuint MaxDepth { get; set; }
 
+    /// <summary>
+    /// The most items a request may have, counting each structure and each field. 0 uses the default: 262,144, or one
+    /// for each 64 bytes of <see cref="MaxMessageSize"/> if that is more. From 1.6.0 on.
+    /// </summary>
+    public nuint MaxMessageItems { get; set; }
+
     /// <summary>JSON/XML formatting and vendor naming options.</summary>
     public Naming? Naming { get; set; }
 
@@ -266,6 +320,21 @@ public sealed class ListenerOptions
     /// <summary>Sets <see cref="CaFiles"/>.</summary>
     public ListenerOptions WithCaFiles(params string[] paths) { CaFiles = [.. paths ?? []]; return this; }
     public ListenerOptions WithCaPem(byte[]? pem) { CaPem = pem; return this; }
+
+    /// <summary>Sets <see cref="ServerNames"/>.</summary>
+    public ListenerOptions WithServerNames(params string[] names) { ServerNames = [.. names ?? []]; return this; }
+
+    /// <summary>Sets <see cref="CrlFile"/>.</summary>
+    public ListenerOptions WithCrlFile(string? path) { CrlFile = path; return this; }
+
+    /// <summary>Sets <see cref="CrlPem"/>.</summary>
+    public ListenerOptions WithCrlPem(byte[]? pem) { CrlPem = pem; return this; }
+
+    /// <summary>Sets <see cref="MaxHandshakes"/>.</summary>
+    public ListenerOptions WithMaxHandshakes(nuint handshakes) { MaxHandshakes = handshakes; return this; }
+
+    /// <summary>Sets <see cref="MaxHandshakesPerAddress"/>.</summary>
+    public ListenerOptions WithMaxHandshakesPerAddress(nuint handshakes) { MaxHandshakesPerAddress = handshakes; return this; }
     public ListenerOptions WithInsecureAcceptAnyone(bool anyone = true) { InsecureAcceptAnyone = anyone; return this; }
     public ListenerOptions WithEncoding(Encoding? encoding) { Encoding = encoding; return this; }
     public ListenerOptions WithHttps(string? path = null) { Https = true; HttpsPath = path; return this; }
@@ -278,6 +347,9 @@ public sealed class ListenerOptions
     public ListenerOptions WithAcceptTimeout(TimeSpan? timeout) { AcceptTimeout = timeout; return this; }
     public ListenerOptions WithMaxMessageSize(nuint bytes) { MaxMessageSize = bytes; return this; }
     public ListenerOptions WithMaxDepth(nuint depth) { MaxDepth = depth; return this; }
+
+    /// <summary>Sets <see cref="MaxMessageItems"/>. From 1.6.0 on.</summary>
+    public ListenerOptions WithMaxMessageItems(nuint items) { MaxMessageItems = items; return this; }
     public ListenerOptions WithNaming(Naming? naming) { Naming = naming; return this; }
     public ListenerOptions WithHandOverUnreadable(bool handOver = true) { HandOverUnreadable = handOver; return this; }
 
@@ -319,6 +391,12 @@ public sealed class ListenerOptions
         o->CipherList = arena.WriteText(CipherList, "ListenerOptions.CipherList");
         o->CipherSuites = arena.WriteText(CipherSuites, "ListenerOptions.CipherSuites");
         o->MinimumTlsVersion = (uint)(MinimumTlsVersion ?? 0);
+        o->ServerNames = arena.WriteTexts(ServerNames, "ListenerOptions.ServerNames");
+        o->CrlFile = arena.WriteText(CrlFile, "ListenerOptions.CrlFile");
+        o->CrlPem = arena.WriteBytes(_crlPem);
+        o->MaxHandshakes = MaxHandshakes;
+        o->MaxHandshakesPerAddress = MaxHandshakesPerAddress;
+        o->MaxMessageItems = MaxMessageItems;
         return (nint)o;
     }
 
@@ -338,7 +416,7 @@ public sealed class ListenerOptions
         "InsecureAcceptAnyone", InsecureAcceptAnyone ? true : null,
         "Encoding", Encoding,
         "Https", Https ? true : null,
-        "HttpsPath", HttpsPath,
+        "HttpsPath", Show.WithoutQuery(HttpsPath),
         "Timeout", Timeout,
         "AcceptTimeout", AcceptTimeout,
         "HandshakeTimeout", HandshakeTimeout,
@@ -349,7 +427,13 @@ public sealed class ListenerOptions
         "MaxMessageSize", MaxMessageSize == 0 ? null : MaxMessageSize,
         "MaxDepth", MaxDepth == 0 ? null : MaxDepth,
         "Naming", Naming,
-        "HandOverUnreadable", HandOverUnreadable ? true : null);
+        "HandOverUnreadable", HandOverUnreadable ? true : null,
+        "ServerNames", ServerNames.Count == 0 ? null : ServerNames,
+        "CrlFile", CrlFile,
+        "CrlPem", _crlPem,
+        "MaxHandshakes", MaxHandshakes == 0 ? null : MaxHandshakes,
+        "MaxHandshakesPerAddress", MaxHandshakesPerAddress == 0 ? null : MaxHandshakesPerAddress,
+        "MaxMessageItems", MaxMessageItems == 0 ? null : MaxMessageItems);
 }
 
 /// <summary>
@@ -398,15 +482,21 @@ public sealed class Listener : IDisposable
 
     /// <summary>
     /// Waits for a KMIP server to connect and completes the TLS handshake.
-    /// Throws <see cref="KmipException"/> with <see cref="ErrorKind.Timeout"/> on accept timeout
-    /// and <see cref="ErrorKind.ListenerClosed"/> when closed.
+    /// Throws <see cref="KmipException"/> with <see cref="ErrorKind.Timeout"/> on accept timeout, with
+    /// <see cref="ErrorKind.Tls"/> if a server is not accepted or does not finish its handshake in time, and with
+    /// <see cref="ErrorKind.ListenerClosed"/> when closed. After the first two THE LISTENER IS STILL USABLE: a loop that
+    /// serves accepts again. Anybody who reaches the port can cause the second.
     /// </summary>
+    /// <remarks>
+    /// The handshakes of several servers go on beside each other, and the first that ends is the one given: a server that
+    /// connects and says nothing holds no other (from 1.6.0 on).
+    /// </remarks>
     public Connection Accept() => Next(Native.kmip_listener_accept, handle => new Connection(handle));
 
     /// <summary>
     /// Waits for a KMIP server to connect, as <see cref="Accept"/> does, and gives it before the TLS handshake: look at
     /// who connected (<see cref="Incoming.Peer"/>) and make the handshake (<see cref="Incoming.Handshake"/>) in a thread
-    /// of the connection's own, so that a slow one holds no other. From 1.4.0 on.
+    /// of the connection's own. From 1.4.0 on.
     /// </summary>
     public Incoming Incoming()
     {

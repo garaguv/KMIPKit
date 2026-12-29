@@ -6,8 +6,11 @@
 //! and answers on.
 //!
 //! The listener presents a certificate, like any TLS server, and accepts
-//! only servers whose own certificate is signed by one of the authorities
-//! given to it: what arrives here is key material to trust.
+//! only who has a certificate signed by one of the authorities given to it:
+//! what arrives here is key material to trust. EVERY certificate of those
+//! authorities is accepted, also the one of another client of the KMS, unless
+//! the listener is told the names of its servers
+//! ([`ListenerConfig::server_name`]).
 //!
 //! ```no_run
 //! use kmipkit::s2c;
@@ -22,18 +25,28 @@
 //!
 //! let config = ListenerConfig::new()
 //!     .identity_files("client-cert.pem", "client-key.pem")
-//!     .ca_file("kms-ca.pem");
+//!     .ca_file("kms-ca.pem")
+//!     .server_name("kms.example.com");
 //! let listener = Listener::bind("0.0.0.0:5696", &config)?;
 //! loop {
 //!     let mut connection = match listener.accept() {
 //!         Ok(connection) => connection,
 //!         // Nobody connected in the accept timeout (5 minutes by default).
 //!         Err(error) if listener::is_accept_timeout(&error) => continue,
+//!         // Who connected is not accepted, or did not finish its handshake
+//!         // in time. The listener goes on.
+//!         Err(Error::Handshake(why)) => {
+//!             eprintln!("not accepted: {why}");
+//!             continue;
+//!         }
 //!         // `Listener::close`, from another thread: stop accepting.
 //!         Err(Error::ListenerClosed) => break,
 //!         Err(error) => return Err(error),
 //!     };
-//!     s2c::serve(&mut connection, &mut handler)?;
+//!     // What fails here is this connection, not the listener.
+//!     if let Err(error) = s2c::serve(&mut connection, &mut handler) {
+//!         eprintln!("a connection failed: {error}");
+//!     }
 //! }
 //! # Ok::<(), kmipkit::transport::Error>(())
 //! ```
@@ -44,27 +57,31 @@
 //! `accept` after it. A connection already accepted is ended from any
 //! thread too, with its [`Closer`].
 
+use std::collections::{HashMap, VecDeque};
 use std::fmt;
 use std::io::{BufRead, Read, Write};
-use std::net::{Shutdown, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
+use std::net::{IpAddr, Shutdown, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
+use std::ops::ControlFlow;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Weak};
+use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::time::{Duration, Instant};
 
 use openssl::ssl::{
-    SslAcceptor, SslMethod, SslOptions, SslSessionCacheMode, SslStream, SslVerifyMode,
+    HandshakeError, MidHandshakeSslStream, Ssl, SslAcceptor, SslMethod, SslOptions,
+    SslSessionCacheMode, SslStream, SslVerifyMode,
 };
 use zeroize::Zeroizing;
 
 use super::encoding::Ahead;
 use super::https::{Body, DEFAULT_PATH, Head, Rest, is_too_large, read_line};
 use super::tls::{
-    HANDSHAKE_IN_TIME, Identity, Pem, TlsVersion, closed_without_notice, deadline,
+    HANDSHAKE_IN_TIME, Identity, Pem, Socket, TlsVersion, closed_without_notice, deadline,
     handshake_failure, handshake_timed_out, minimum_version_and_ciphers, trust_store,
 };
 use super::{Encoding, Error, Responder};
-use crate::codec::Naming;
+use crate::codec::{Naming, quoted_value};
+use crate::module;
 use crate::ttlv::Limits;
 
 /// How messages arrive on the connections of a listener.
@@ -82,7 +99,9 @@ enum Framing {
 /// The defaults are: messages in TTLV straight over TLS (1.2 or later,
 /// with the cipher suites Mozilla recommends for servers), a
 /// 30 second wait for each read and write on a connection and for its
-/// whole TLS handshake, 120 seconds for each whole message
+/// whole TLS handshake ([`DEFAULT_HANDSHAKE_TIMEOUT`]), 64 handshakes at once
+/// and 16 from one address ([`DEFAULT_MAX_HANDSHAKES`],
+/// [`DEFAULT_MAX_HANDSHAKES_PER_ADDRESS`]), 120 seconds for each whole message
 /// ([`DEFAULT_MESSAGE_TIMEOUT`]), and
 /// [`Listener::accept`] waiting at most 5 minutes
 /// ([`DEFAULT_ACCEPT_TIMEOUT`]) for a server to connect.
@@ -91,11 +110,15 @@ pub struct ListenerConfig {
     identity: Option<Identity>,
     key_passphrase: Option<Zeroizing<String>>,
     authorities: Vec<Pem>,
+    server_names: Vec<String>,
+    revocation_lists: Vec<Pem>,
     verify: bool,
     framing: Framing,
     timeout: Option<Duration>,
-    /// `None`: the same as `timeout`.
+    /// `None`: the `timeout`, and [`DEFAULT_HANDSHAKE_TIMEOUT`] at most.
     handshake_timeout: Option<Option<Duration>>,
+    max_handshakes: usize,
+    max_handshakes_per_address: usize,
     /// `None`: [`DEFAULT_MESSAGE_TIMEOUT`], or the `timeout` if it is longer.
     message_timeout: Option<Option<Duration>>,
     accept_timeout: Option<Duration>,
@@ -121,10 +144,14 @@ impl ListenerConfig {
             identity: None,
             key_passphrase: None,
             authorities: Vec::new(),
+            server_names: Vec::new(),
+            revocation_lists: Vec::new(),
             verify: true,
             framing: Framing::Tls(Encoding::Ttlv),
             timeout: Some(Duration::from_secs(30)),
             handshake_timeout: None,
+            max_handshakes: DEFAULT_MAX_HANDSHAKES,
+            max_handshakes_per_address: DEFAULT_MAX_HANDSHAKES_PER_ADDRESS,
             message_timeout: None,
             accept_timeout: Some(DEFAULT_ACCEPT_TIMEOUT),
             limits: Limits::default(),
@@ -185,7 +212,13 @@ impl ListenerConfig {
     }
 
     /// Accepts servers whose certificate is signed by an authority in this
-    /// PEM file. May be called several times.
+    /// PEM file. May be called several times. A revocation list in it is an
+    /// error: it is given with [`crl_file`](ListenerConfig::crl_file).
+    ///
+    /// EVERY certificate of the authority is accepted: if it signs others than
+    /// those of the servers, such as the ones of the clients of the KMS, whoever
+    /// has one of them can push keys to this program. Say which servers are
+    /// expected with [`server_name`](ListenerConfig::server_name).
     pub fn ca_file(mut self, path: impl Into<PathBuf>) -> ListenerConfig {
         self.authorities.push(Pem::File(path.into()));
         self
@@ -195,6 +228,57 @@ impl ListenerConfig {
     /// PEM data. May be called several times.
     pub fn ca_pem(mut self, pem: impl Into<Vec<u8>>) -> ListenerConfig {
         self.authorities.push(Pem::bytes(pem));
+        self
+    }
+
+    /// Accepts only servers whose certificate is for this name: a host name or
+    /// an IP address, looked for as a client looks for the name of its server (in
+    /// the *Subject Alternative Name*, or in the *Common Name* of a certificate
+    /// that has no host name there). May be called several times: any of the names
+    /// is enough. Whose certificate has none of them is not accepted, although an
+    /// authority signed it ([`Error::Handshake`]).
+    ///
+    /// By default no name is looked for, and every certificate of the authorities
+    /// is accepted: enough only if they sign nothing but the certificates of the
+    /// servers. With
+    /// [`insecure_accept_anyone`](ListenerConfig::insecure_accept_anyone) nothing
+    /// is checked, and this neither. From 1.6.0 on.
+    ///
+    /// ```
+    /// # use kmipkit::transport::listener::ListenerConfig;
+    /// let config = ListenerConfig::new()
+    ///     .ca_file("kms-ca.pem")
+    ///     .server_name("kms-1.example.com")
+    ///     .server_name("192.0.2.10");
+    /// ```
+    pub fn server_name(mut self, name: impl Into<String>) -> ListenerConfig {
+        self.server_names.push(name.into());
+        self
+    }
+
+    /// Checks that the certificate of whoever connects, and every one of its
+    /// chain, was not revoked, against the certificate revocation lists (CRL) of
+    /// a PEM file, as [`TlsConfig::crl_file`](super::tls::TlsConfig::crl_file)
+    /// says for a client: the list of every authority of the chain, one after
+    /// another. By default nothing is checked. May be called several times, and
+    /// together with [`crl_pem`](ListenerConfig::crl_pem): every list counts.
+    ///
+    /// A file that cannot be used is an error of [`Listener::bind`]. It is read
+    /// again for each connection, and the authorities with it, so a new list is
+    /// used from the next one on. WHILE IT CANNOT BE USED, OR ITS *Next Update* HAS
+    /// PASSED, NOBODY IS ACCEPTED: each connection is an [`Error::Handshake`] that
+    /// says why. A connection already accepted is not checked again. From 1.6.0
+    /// on.
+    pub fn crl_file(mut self, path: impl Into<PathBuf>) -> ListenerConfig {
+        self.revocation_lists.push(Pem::File(path.into()));
+        self
+    }
+
+    /// Like [`crl_file`](ListenerConfig::crl_file), with the PEM data itself: one
+    /// list or several, one after another. They are those of the listener while
+    /// it lives: a program that gets new ones binds another. From 1.6.0 on.
+    pub fn crl_pem(mut self, pem: impl Into<Vec<u8>>) -> ListenerConfig {
+        self.revocation_lists.push(Pem::bytes(pem));
         self
     }
 
@@ -244,10 +328,50 @@ impl ListenerConfig {
     /// take, however its reads and writes are spread: past it, the
     /// handshake fails ([`Error::Handshake`]) and the connection is closed,
     /// so that whoever sends a byte now and then cannot hold it. Unless
-    /// set, it is the [`timeout`](ListenerConfig::timeout); `None` waits
-    /// for as long as each read and write is within that timeout.
+    /// set, it is the [`timeout`](ListenerConfig::timeout), and 30 seconds at
+    /// most ([`DEFAULT_HANDSHAKE_TIMEOUT`]): a program that lets a server be
+    /// silent for an hour between two requests does not wait so long for who has
+    /// not said who it is. `None` waits for as long as each read and write is
+    /// within that timeout, and then [`Listener::accept`] makes one handshake
+    /// after another: a server that says nothing holds the rest.
     pub fn handshake_timeout(mut self, timeout: Option<Duration>) -> ListenerConfig {
         self.handshake_timeout = Some(timeout);
+        self
+    }
+
+    /// The time a handshake has.
+    fn handshake_limit(&self) -> Option<Duration> {
+        self.handshake_timeout.unwrap_or_else(|| {
+            let longest = DEFAULT_HANDSHAKE_TIMEOUT;
+            Some(self.timeout.map_or(longest, |each| each.min(longest)))
+        })
+    }
+
+    /// How many servers may be between connecting and the end of their TLS
+    /// handshake at once ([`DEFAULT_MAX_HANDSHAKES`], 64, by default): those of
+    /// [`Listener::accept`] and each [`Incoming`] until its handshake ends or it
+    /// is dropped. Who connects past it is closed at once, and the listener goes
+    /// on: whoever says nothing cannot take every descriptor and thread of the
+    /// program. The connections accepted are not counted. Zero is the default,
+    /// and [`usize::MAX`] no limit. From 1.6.0 on.
+    pub fn max_handshakes(mut self, handshakes: usize) -> ListenerConfig {
+        self.max_handshakes = match handshakes {
+            0 => DEFAULT_MAX_HANDSHAKES,
+            handshakes => handshakes,
+        };
+        self
+    }
+
+    /// How many of those [`max_handshakes`](ListenerConfig::max_handshakes) may
+    /// come from one address, or from one network of 64 bits of IPv6
+    /// ([`DEFAULT_MAX_HANDSHAKES_PER_ADDRESS`], 16, by default, and with zero): one
+    /// machine cannot take them all. Behind a balancer or a NAT every server may
+    /// come from the same address: raise it there. From 1.6.0 on.
+    pub fn max_handshakes_per_address(mut self, handshakes: usize) -> ListenerConfig {
+        self.max_handshakes_per_address = match handshakes {
+            0 => DEFAULT_MAX_HANDSHAKES_PER_ADDRESS,
+            handshakes => handshakes,
+        };
         self
     }
 
@@ -310,6 +434,23 @@ impl ListenerConfig {
     /// ([`handshake_timeout`](ListenerConfig::handshake_timeout)).
     pub fn accept_timeout(mut self, timeout: Option<Duration>) -> ListenerConfig {
         self.accept_timeout = timeout;
+        self
+    }
+
+    /// The same settings, with the default of each time that is zero: for a
+    /// central server of policies, whose options at zero are not given.
+    #[doc(hidden)]
+    pub fn zero_is_the_default(mut self) -> ListenerConfig {
+        let zero = Some(Duration::ZERO);
+        let default = ListenerConfig::new();
+        if self.timeout == zero {
+            self.timeout = default.timeout;
+        }
+        if self.accept_timeout == zero {
+            self.accept_timeout = default.accept_timeout;
+        }
+        self.handshake_timeout = self.handshake_timeout.filter(|each| *each != zero);
+        self.message_timeout = self.message_timeout.filter(|each| *each != zero);
         self
     }
 
@@ -422,8 +563,28 @@ impl ListenerConfig {
                     "a listener needs the certificate authority of the servers it accepts".into(),
                 ));
             }
-            builder.set_cert_store(trust_store(&self.authorities)?);
-            builder.set_verify(SslVerifyMode::PEER | SslVerifyMode::FAIL_IF_NO_PEER_CERT);
+            if self.server_names.iter().any(|name| name.trim().is_empty()) {
+                return Err(Error::Configuration(
+                    "a server name of the listener is empty: no certificate is for it".into(),
+                ));
+            }
+            builder.set_cert_store(trust_store(&self.authorities, &self.revocation_lists)?);
+            let names = self.server_names.clone();
+            builder.set_verify_callback(
+                SslVerifyMode::PEER | SslVerifyMode::FAIL_IF_NO_PEER_CERT,
+                move |accepted, chain| {
+                    let named =
+                        |certificate| names.iter().any(|it| module::is_for(certificate, it));
+                    // The certificate of who connected is the first of the chain.
+                    let expected = names.is_empty()
+                        || chain.error_depth() > 0
+                        || chain.current_cert().is_some_and(named);
+                    if accepted && !expected {
+                        chain.set_error(module::of_another_name());
+                    }
+                    accepted && expected
+                },
+            );
         }
         // Every connection makes a whole handshake: no session is kept and no
         // ticket given for one. In a session that is taken up again the
@@ -444,9 +605,16 @@ impl fmt::Debug for ListenerConfig {
             .field("identity", &self.identity.is_some())
             .field("key_passphrase", &self.key_passphrase.is_some())
             .field("authorities", &self.authorities.len())
+            .field("server_names", &self.server_names)
+            .field("revocation_lists", &self.revocation_lists.len())
             .field("verify", &self.verify)
             .field("timeout", &self.timeout)
             .field("handshake_timeout", &self.handshake_timeout)
+            .field("max_handshakes", &self.max_handshakes)
+            .field(
+                "max_handshakes_per_address",
+                &self.max_handshakes_per_address,
+            )
             .field("message_timeout", &self.message_timeout)
             .field("accept_timeout", &self.accept_timeout)
             .field("limits", &self.limits)
@@ -463,6 +631,18 @@ impl fmt::Debug for ListenerConfig {
 /// otherwise ([`ListenerConfig::accept_timeout`]): 5 minutes.
 pub const DEFAULT_ACCEPT_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 
+/// The longest a TLS handshake with a listener may take unless told otherwise
+/// ([`ListenerConfig::handshake_timeout`]): 30 seconds.
+pub const DEFAULT_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// How many TLS handshakes of a listener may be under way at once unless told
+/// otherwise ([`ListenerConfig::max_handshakes`]).
+pub const DEFAULT_MAX_HANDSHAKES: usize = 64;
+
+/// How many of them may be from one address unless told otherwise
+/// ([`ListenerConfig::max_handshakes_per_address`]).
+pub const DEFAULT_MAX_HANDSHAKES_PER_ADDRESS: usize = 16;
+
 /// How long a whole message may take on a listener's connection unless told
 /// otherwise ([`ListenerConfig::message_timeout`]): 120 seconds, as an
 /// exchange of a client
@@ -476,8 +656,14 @@ pub const DEFAULT_MESSAGE_TIMEOUT: Duration = Duration::from_secs(120);
 pub struct Listener {
     tcp: TcpListener,
     acceptor: SslAcceptor,
-    config: ListenerConfig,
+    config: Arc<ListenerConfig>,
     closed: AtomicBool,
+    /// Whether the system had no descriptor for the last connection.
+    short: AtomicBool,
+    under_way: Arc<Mutex<UnderWay>>,
+    /// The handshakes that `accept` makes. Whoever is in it looks at all of
+    /// them, and gives the first that ends.
+    shaking: Mutex<VecDeque<Shaking>>,
 }
 
 impl Listener {
@@ -507,17 +693,19 @@ impl Listener {
         Ok(Listener {
             acceptor,
             tcp,
-            config: config.clone(),
+            config: Arc::new(config.clone()),
             closed: AtomicBool::new(false),
+            short: AtomicBool::new(false),
+            under_way: Arc::default(),
+            shaking: Mutex::default(),
         })
     }
 
     /// Stops accepting, from any thread: an [`accept`](Listener::accept)
     /// that waits for a server returns [`Error::ListenerClosed`] within a
     /// few milliseconds, and every `accept` after it returns that at once.
-    /// Closing twice does nothing. A handshake already under way is
-    /// finished first (it has its
-    /// [`handshake_timeout`](ListenerConfig::handshake_timeout)), and the
+    /// Closing twice does nothing. The servers whose handshake `accept` had not
+    /// finished are closed. An [`Incoming`] is the program's to finish, and the
     /// connections already accepted are not
     /// touched ([`Connection::closer`] ends one). The port is released when the listener is dropped.
     ///
@@ -549,6 +737,8 @@ impl Listener {
                 )
             );
         }
+        // After the mark: `accept` looks at it with the lock.
+        locked(&self.shaking).clear();
     }
 
     /// Whether [`close`](Listener::close) was called.
@@ -563,76 +753,288 @@ impl Listener {
     }
 
     /// Waits for a server to connect and completes the TLS handshake with
-    /// it. A server that is not accepted is [`Error::Handshake`]; no server
+    /// it. A server that is not accepted, or whose handshake does not end in the
+    /// [`handshake_timeout`](ListenerConfig::handshake_timeout), is
+    /// [`Error::Handshake`]; no server
     /// in the [`accept_timeout`](ListenerConfig::accept_timeout) (5 minutes
     /// unless told otherwise) is an [`Error::Io`] of kind `TimedOut`
-    /// ([`is_accept_timeout`]). The listener is still usable after either:
+    /// ([`is_accept_timeout`]). THE LISTENER IS STILL USABLE AFTER EITHER:
     /// a loop that serves servers accepts again. A listener that was
     /// [closed](Listener::close), before or while this waits, is
     /// [`Error::ListenerClosed`]: the end of accepting.
+    ///
+    /// The handshakes of several servers go on beside each other, and the first
+    /// that ends is the one returned: a server that connects and says nothing
+    /// holds no other (from 1.6.0 on). Those that did not end wait for the next
+    /// `accept`, and their time with them.
+    ///
+    /// A connection that its other end gave up before it was accepted is passed
+    /// over. While the system has no descriptor for another connection this
+    /// waits, and a line of the log says so.
     pub fn accept(&self) -> Result<Connection, Error> {
-        self.incoming()?.handshake()
+        // With no time of its own a handshake ends when one of its reads takes too
+        // long, and for that they have to wait.
+        let Some(limit) = self.config.handshake_limit() else {
+            return self.incoming()?.handshake();
+        };
+        let started = Instant::now();
+        loop {
+            let mut shaking = locked(&self.shaking);
+            if self.is_closed() {
+                return Err(Error::ListenerClosed);
+            }
+            // Before taking another: one that ended leaves its place.
+            for _ in 0..shaking.len() {
+                let Some(oldest) = shaking.pop_front() else {
+                    break;
+                };
+                match oldest.go_on(limit) {
+                    ControlFlow::Break(ended) => return ended,
+                    ControlFlow::Continue(going) => shaking.push_back(going),
+                }
+            }
+            match self.came()? {
+                Came::Taken(incoming) => {
+                    shaking.push_back(incoming.shaking()?);
+                    continue;
+                }
+                Came::Gone => continue,
+                Came::Nobody => {}
+            }
+            // One that has just begun is waited for although the time of `accept`
+            // is over: it is a server that connected in it.
+            let soon = shaking.iter().any(|one| one.took < JUST_BEGUN);
+            drop(shaking);
+            if soon {
+                std::thread::sleep(HANDSHAKE_INTERVAL);
+            } else {
+                self.wait(started)?;
+            }
+        }
     }
 
     /// Waits for a server to connect, as [`accept`](Listener::accept)
     /// does, and returns it before the TLS handshake: a program that serves
     /// many may look at who connected
     /// ([`peer_addr`](Incoming::peer_addr)) and make the handshake on a
-    /// thread of the connection's own, so that a slow one holds no other.
+    /// thread of the connection's own.
     pub fn incoming(&self) -> Result<Incoming, Error> {
-        let tcp = self.accept_within(self.config.accept_timeout)?;
+        let started = Instant::now();
+        loop {
+            match self.came()? {
+                Came::Taken(incoming) => return Ok(incoming),
+                Came::Gone => {}
+                Came::Nobody => self.wait(started)?,
+            }
+        }
+    }
+
+    /// Whoever connected, if somebody did. What is wrong with one connection is no
+    /// failure of the listener.
+    fn came(&self) -> Result<Came, Error> {
+        if self.is_closed() {
+            return Err(Error::ListenerClosed);
+        }
+        let (tcp, from) = match self.tcp.accept() {
+            Ok(came) => came,
+            Err(error) if is_no_descriptor(&error) => {
+                if !self.short.swap(true, Ordering::Relaxed) {
+                    crate::logging::log_line_of!(
+                        warn,
+                        crate::logging::LISTENER,
+                        crate::logging::Ids::NONE,
+                        "a connection waits, for the system has no descriptor for it: {error}"
+                    );
+                }
+                return Ok(Came::Nobody);
+            }
+            Err(error) => return came_to_nothing(error),
+        };
+        self.short.store(false, Ordering::Relaxed);
+        let Some(place) = Place::take(&self.under_way, counted_by(from), &self.config) else {
+            crate::logging::log_line_of!(
+                debug,
+                crate::logging::LISTENER,
+                crate::logging::Ids::NONE,
+                "a connection from {from} was closed: too many handshakes under way"
+            );
+            return Ok(Came::Gone);
+        };
+        // Some systems give the accepted socket the listening one's mode: the
+        // connection blocks, with its timeouts.
+        if tcp.set_nonblocking(false).is_err() {
+            return Ok(Came::Gone);
+        }
         unless_refused(tcp.set_read_timeout(self.config.timeout))?;
         unless_refused(tcp.set_write_timeout(self.config.timeout))?;
         unless_refused(tcp.set_nodelay(true))?;
-        Ok(Incoming {
-            socket: super::tls::Socket::new(tcp),
+        Ok(Came::Taken(Incoming {
+            socket: Socket::new(tcp),
             started: false,
             acceptor: self.acceptor.clone(),
-            handshake_timeout: self.config.handshake_timeout.unwrap_or(self.config.timeout),
-            message_timeout: self.config.message_limit(),
-            framing: self.config.framing.clone(),
-            limits: self.config.limits,
-            names: self.config.names.clone(),
-            hand_over_unreadable: self.config.hand_over_unreadable,
-        })
+            config: Arc::clone(&self.config),
+            place,
+        }))
     }
 
-    /// Waits for a connection on the socket, which does not block, for at
-    /// most `limit` (`None`: for as long as it takes), or until the
-    /// listener is closed.
-    fn accept_within(&self, limit: Option<Duration>) -> Result<TcpStream, Error> {
-        let started = Instant::now();
-        loop {
-            if self.is_closed() {
-                return Err(Error::ListenerClosed);
+    /// Waits before looking again for who connects, unless the time of
+    /// `accept`, which `started` then, is over.
+    fn wait(&self, started: Instant) -> Result<(), Error> {
+        let mut pause = POLL_INTERVAL;
+        if let Some(limit) = self.config.accept_timeout {
+            let waited = started.elapsed();
+            if waited >= limit {
+                return Err(Error::Io(std::io::Error::new(
+                    std::io::ErrorKind::TimedOut,
+                    NoServerConnected(limit),
+                )));
             }
-            match self.tcp.accept() {
-                Ok((tcp, _)) => {
-                    // Some systems give the accepted socket the listening
-                    // one's mode: the connection blocks, with its timeouts.
-                    tcp.set_nonblocking(false)?;
-                    return Ok(tcp);
-                }
-                Err(error)
-                    if matches!(
-                        error.kind(),
-                        std::io::ErrorKind::WouldBlock | std::io::ErrorKind::Interrupted
-                    ) => {}
-                Err(error) => return Err(error.into()),
-            }
-            let mut pause = POLL_INTERVAL;
-            if let Some(limit) = limit {
-                let waited = started.elapsed();
-                if waited >= limit {
-                    return Err(Error::Io(std::io::Error::new(
-                        std::io::ErrorKind::TimedOut,
-                        NoServerConnected(limit),
-                    )));
-                }
-                pause = pause.min(limit - waited);
-            }
-            std::thread::sleep(pause);
+            pause = pause.min(limit - waited);
         }
+        std::thread::sleep(pause);
+        Ok(())
+    }
+}
+
+/// What a look at the port found.
+enum Came {
+    Nobody,
+    /// One whose connection is over already, or was closed for want of a place.
+    Gone,
+    Taken(Incoming),
+}
+
+/// What an error of the system's `accept` means: nobody has connected, who did is
+/// gone already, or the listening socket is of no use, the only failure.
+fn came_to_nothing(error: std::io::Error) -> Result<Came, Error> {
+    use std::io::ErrorKind;
+    match error.kind() {
+        ErrorKind::ConnectionAborted | ErrorKind::ConnectionReset => Ok(Came::Gone),
+        // Those of the network, which Linux gives with a connection. After them it
+        // waits: another system may repeat them for as long as the network is down.
+        ErrorKind::WouldBlock
+        | ErrorKind::Interrupted
+        | ErrorKind::HostUnreachable
+        | ErrorKind::NetworkUnreachable
+        | ErrorKind::NetworkDown
+        | ErrorKind::PermissionDenied
+        | ErrorKind::TimedOut => Ok(Came::Nobody),
+        _ => Err(error.into()),
+    }
+}
+
+/// Whether the process or the system has no descriptor, or no memory, for another
+/// connection, which waits in the queue of the system meanwhile.
+fn is_no_descriptor(error: &std::io::Error) -> bool {
+    // EMFILE, ENFILE and ENOBUFS, which the standard library gives no kind.
+    let codes: &[i32] = if cfg!(windows) {
+        &[10024, 10055]
+    } else if cfg!(target_os = "linux") {
+        &[24, 23, 105]
+    } else {
+        &[24, 23, 55]
+    };
+    error.kind() == std::io::ErrorKind::OutOfMemory
+        || error.raw_os_error().is_some_and(|it| codes.contains(&it))
+}
+
+/// The handshakes under way of a listener: in all, and from each address.
+#[derive(Default)]
+struct UnderWay {
+    all: usize,
+    by_address: HashMap<IpAddr, usize>,
+}
+
+/// The place of one of them, free again when it is dropped.
+struct Place {
+    under_way: Arc<Mutex<UnderWay>>,
+    from: IpAddr,
+}
+
+impl Place {
+    /// A place for who comes from there, if there is one.
+    fn take(
+        under_way: &Arc<Mutex<UnderWay>>,
+        from: IpAddr,
+        config: &ListenerConfig,
+    ) -> Option<Place> {
+        let mut now = locked(under_way);
+        let here = now.by_address.get(&from).copied().unwrap_or(0);
+        if now.all >= config.max_handshakes || here >= config.max_handshakes_per_address {
+            return None;
+        }
+        now.all += 1;
+        now.by_address.insert(from, here + 1);
+        Some(Place {
+            under_way: Arc::clone(under_way),
+            from,
+        })
+    }
+}
+
+impl Drop for Place {
+    fn drop(&mut self) {
+        let mut now = locked(&self.under_way);
+        now.all -= 1;
+        if let Some(here) = now.by_address.get_mut(&self.from) {
+            *here -= 1;
+            if *here == 0 {
+                now.by_address.remove(&self.from);
+            }
+        }
+    }
+}
+
+/// What the handshakes of a machine are counted by: its IPv4 address, or its
+/// network of 64 bits of IPv6, where it may have any address it wants.
+fn counted_by(address: SocketAddr) -> IpAddr {
+    match address.ip().to_canonical() {
+        IpAddr::V6(ip) => IpAddr::V6((ip.to_bits() >> 64 << 64).into()),
+        ip => ip,
+    }
+}
+
+fn locked<T>(shared: &Mutex<T>) -> MutexGuard<'_, T> {
+    shared
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+/// A handshake that [`Listener::accept`] makes beside others: its socket does not
+/// wait, and it goes on each time it is looked at.
+struct Shaking {
+    stage: Stage,
+    /// How long it has taken, and when it was last looked at.
+    took: Duration,
+    seen: Instant,
+    config: Arc<ListenerConfig>,
+    _place: Place,
+}
+
+enum Stage {
+    New(Ssl, Socket),
+    Going(MidHandshakeSslStream<Socket>),
+}
+
+impl Shaking {
+    /// Goes on with it as far as it goes without waiting.
+    fn go_on(mut self, limit: Duration) -> ControlFlow<Result<Connection, Error>, Shaking> {
+        // While nobody was in `accept` it could not go on: that time is not of who
+        // connected.
+        self.took += self.seen.elapsed().min(10 * POLL_INTERVAL);
+        self.seen = Instant::now();
+        if self.took >= limit {
+            return ControlFlow::Break(Err(Error::Handshake(HANDSHAKE_IN_TIME.into())));
+        }
+        let shaken = match self.stage {
+            Stage::New(ssl, socket) => ssl.accept(socket),
+            Stage::Going(stream) => stream.handshake(),
+        };
+        if let Err(HandshakeError::WouldBlock(stream)) = shaken {
+            self.stage = Stage::Going(stream);
+            return ControlFlow::Continue(self);
+        }
+        ControlFlow::Break(Connection::shaken(shaken, &self.config))
     }
 }
 
@@ -653,6 +1055,13 @@ fn unless_refused(set: std::io::Result<()>) -> std::io::Result<()> {
 /// How often a listener looks for a connection, and whether it was closed:
 /// how long a [`Listener::close`] takes, at most, to reach an `accept`.
 const POLL_INTERVAL: Duration = Duration::from_millis(10);
+
+/// How often it looks at its handshakes while one has [`JUST_BEGUN`]: each step
+/// of it waits for the look.
+const HANDSHAKE_INTERVAL: Duration = Duration::from_millis(1);
+
+/// The time in which a server that has something to say ends its handshake.
+const JUST_BEGUN: Duration = Duration::from_secs(1);
 
 /// What [`Listener::accept`] fails with when no server connected in the
 /// time allowed: the inner error of its [`Error::Io`].
@@ -830,16 +1239,13 @@ impl fmt::Debug for Listener {
 /// A server that connected to a [`Listener`], before the TLS handshake
 /// ([`Listener::incoming`]). Dropping it closes the connection.
 pub struct Incoming {
-    socket: super::tls::Socket,
+    socket: Socket,
     /// Whether the time of the handshake is running.
     started: bool,
     acceptor: SslAcceptor,
-    handshake_timeout: Option<Duration>,
-    message_timeout: Option<Duration>,
-    framing: Framing,
-    limits: Limits,
-    names: Naming,
-    hand_over_unreadable: bool,
+    config: Arc<ListenerConfig>,
+    /// Until its handshake ends.
+    place: Place,
 }
 
 impl Incoming {
@@ -890,7 +1296,8 @@ impl Incoming {
     /// Starts the time of the handshake, if it is not running.
     fn start(&mut self) -> Result<(), Error> {
         if !std::mem::replace(&mut self.started, true) {
-            self.socket.set_deadline(deadline(self.handshake_timeout))?;
+            self.socket
+                .set_deadline(deadline(self.config.handshake_limit()))?;
         }
         Ok(())
     }
@@ -910,41 +1317,45 @@ impl Incoming {
     /// [`Error::Handshake`].
     pub fn handshake(mut self) -> Result<Connection, Error> {
         self.start()?;
-        let mut stream = self.acceptor.accept(self.socket).map_err(|e| {
-            // Not the timeout of `accept`: a server did connect.
-            Error::Handshake(match handshake_timed_out(&e) {
-                true => HANDSHAKE_IN_TIME.into(),
-                false => handshake_failure(&e),
-            })
-        })?;
-        stream.get_mut().set_deadline(None)?;
-        crate::logging::log_line_of!(
-            debug,
-            crate::logging::LISTENER,
-            crate::logging::Ids::NONE,
-            "a server connected from {}: {}",
-            stream.get_ref().peer_addr().map_or_else(
-                |_| "an unknown address".to_string(),
-                |address| address.to_string()
-            ),
-            stream.ssl().version_str()
-        );
-        Ok(Connection {
-            encoding: match self.framing {
-                Framing::Tls(encoding) => encoding,
-                Framing::Https(_) => Encoding::Ttlv,
-            },
-            stream,
-            ahead: Ahead::default(),
-            message_timeout: self.message_timeout,
-            framing: self.framing,
-            limits: self.limits,
-            names: self.names,
-            hand_over_unreadable: self.hand_over_unreadable,
-            pending: None,
-            open: true,
-            closed: Arc::default(),
+        let ssl = self.session()?;
+        Connection::shaken(ssl.accept(self.socket), &self.config)
+    }
+
+    /// The same connection, for [`Listener::accept`] to make its handshake.
+    fn shaking(self) -> Result<Shaking, Error> {
+        let ssl = self.session()?;
+        self.socket
+            .set_nonblocking(true)
+            .map_err(|error| Error::Handshake(error.to_string()))?;
+        Ok(Shaking {
+            stage: Stage::New(ssl, self.socket),
+            took: Duration::ZERO,
+            seen: Instant::now(),
+            config: self.config,
+            _place: self.place,
         })
+    }
+
+    /// Its TLS session, whose handshake is not made. The files of revocation
+    /// lists are read now, and the authorities with them: those of the acceptor
+    /// are as old as the listener.
+    fn session(&self) -> Result<Ssl, Error> {
+        let mut ssl = Ssl::new(self.acceptor.context())
+            .map_err(|error| Error::Handshake(handshake_failure::<Socket>(&error.into())))?;
+        let config = &self.config;
+        let replaced = |list: &Pem| matches!(list, Pem::File(_));
+        if config.verify && config.revocation_lists.iter().any(replaced) {
+            // shortcut: every file is read for each connection, compare the date of the list if somebody measures that it costs.
+            let store = trust_store(&config.authorities, &config.revocation_lists);
+            // A failure of this connection: with the next one the file may be right.
+            let unusable = |error: Error| match error {
+                Error::Setting { reason, .. } => Error::Handshake(reason),
+                other => other,
+            };
+            ssl.set_verify_cert_store(store.map_err(unusable)?)
+                .map_err(|error| Error::Handshake(handshake_failure::<Socket>(&error.into())))?;
+        }
+        Ok(ssl)
     }
 }
 
@@ -958,7 +1369,7 @@ impl fmt::Debug for Incoming {
 
 /// A connection a server opened.
 pub struct Connection {
-    stream: SslStream<super::tls::Socket>,
+    stream: SslStream<Socket>,
     /// What was read of the stream beyond the last request.
     ahead: Ahead,
     message_timeout: Option<Duration>,
@@ -1020,6 +1431,52 @@ impl Drop for Connection {
 }
 
 impl Connection {
+    /// The connection of a handshake that ended.
+    fn shaken(
+        shaken: Result<SslStream<Socket>, HandshakeError<Socket>>,
+        config: &ListenerConfig,
+    ) -> Result<Connection, Error> {
+        let mut stream = shaken.map_err(|e| {
+            // Not the timeout of `accept`: a server did connect.
+            Error::Handshake(match handshake_timed_out(&e) {
+                true => HANDSHAKE_IN_TIME.into(),
+                false => handshake_failure(&e),
+            })
+        })?;
+        stream.get_mut().set_deadline(None)?;
+        stream
+            .get_ref()
+            .set_nonblocking(false)
+            .map_err(|error| Error::Handshake(error.to_string()))?;
+        crate::logging::log_line_of!(
+            debug,
+            crate::logging::LISTENER,
+            crate::logging::Ids::NONE,
+            "a server connected from {}: {}",
+            stream.get_ref().peer_addr().map_or_else(
+                |_| "an unknown address".to_string(),
+                |address| address.to_string()
+            ),
+            stream.ssl().version_str()
+        );
+        Ok(Connection {
+            encoding: match config.framing {
+                Framing::Tls(encoding) => encoding,
+                Framing::Https(_) => Encoding::Ttlv,
+            },
+            stream,
+            ahead: Ahead::default(),
+            message_timeout: config.message_limit(),
+            framing: config.framing.clone(),
+            limits: config.limits,
+            names: config.names.clone(),
+            hand_over_unreadable: config.hand_over_unreadable,
+            pending: None,
+            open: true,
+            closed: Arc::default(),
+        })
+    }
+
     /// The address of the server.
     pub fn peer_addr(&self) -> Result<SocketAddr, Error> {
         Ok(self.stream.get_ref().peer_addr()?)
@@ -1029,6 +1486,15 @@ impl Connection {
     pub fn peer_certificate(&self) -> Option<Vec<u8>> {
         let certificate = self.stream.ssl().peer_certificate()?;
         certificate.to_der().ok()
+    }
+
+    /// The limits of the next requests, in place of the
+    /// [listener's](ListenerConfig::limits): for the central server of
+    /// `kmipkit-agility`, which expects small ones except when it asked for more.
+    /// Not part of the API.
+    #[doc(hidden)]
+    pub fn set_limits(&mut self, limits: Limits) {
+        self.limits = limits;
     }
 
     /// The encoding of the last request [`receive`](Responder::receive)
@@ -1178,8 +1644,11 @@ impl Connection {
         let request_line = read_line(&mut reader)?;
         let parts: Vec<&str> = request_line.split(' ').collect();
         let &[method, target, version @ ("HTTP/1.0" | "HTTP/1.1")] = parts.as_slice() else {
+            // It can be a message sent without HTTP, key and all: a long one is
+            // not quoted.
             return Err(Error::Http(format!(
-                "not an HTTP request: {request_line:?}"
+                "not an HTTP request: the line {}",
+                quoted_value(&request_line)
             )));
         };
         let mut head = Head::read(&mut reader, version)?;
@@ -1351,6 +1820,56 @@ mod tests {
         assert_eq!(encoding_of("application/json-patch"), None);
         assert_eq!(encoding_of("application/jsonx"), None);
         assert_eq!(encoding_of(""), None);
+    }
+
+    #[test]
+    fn a_handshake_has_thirty_seconds_at_most_unless_it_is_told() {
+        let limit = |config: ListenerConfig| config.handshake_limit();
+        let new = ListenerConfig::new;
+        let (second, hour) = (Duration::from_secs(1), Duration::from_secs(3600));
+        for (timeout, expected) in [
+            (None, DEFAULT_HANDSHAKE_TIMEOUT),
+            (Some(hour), DEFAULT_HANDSHAKE_TIMEOUT),
+            (Some(second), second),
+        ] {
+            assert_eq!(limit(new().timeout(timeout)), Some(expected));
+        }
+        assert_eq!(limit(new().handshake_timeout(Some(hour))), Some(hour));
+        assert_eq!(limit(new().handshake_timeout(None)), None);
+        // Zero handshakes would let nobody in: it is the default.
+        let zero = new().max_handshakes(0).max_handshakes_per_address(0);
+        assert_eq!(
+            (zero.max_handshakes, zero.max_handshakes_per_address),
+            (DEFAULT_MAX_HANDSHAKES, DEFAULT_MAX_HANDSHAKES_PER_ADDRESS)
+        );
+    }
+
+    /// What Windows and the BSD systems answer cannot be had on Linux.
+    #[test]
+    fn only_a_failure_of_the_port_is_one_of_accept() {
+        use std::io::ErrorKind;
+        let error = |kind: ErrorKind| came_to_nothing(kind.into());
+        for kind in [ErrorKind::WouldBlock, ErrorKind::NetworkUnreachable] {
+            assert!(matches!(error(kind), Ok(Came::Nobody)), "{kind}");
+        }
+        for kind in [ErrorKind::ConnectionAborted, ErrorKind::ConnectionReset] {
+            assert!(matches!(error(kind), Ok(Came::Gone)), "{kind}");
+        }
+        assert!(matches!(error(ErrorKind::InvalidInput), Err(Error::Io(_))));
+        // The system's words for "too many open files", whatever the system is.
+        let code = if cfg!(windows) { 10024 } else { 24 };
+        let short = std::io::Error::from_raw_os_error(code);
+        assert!(is_no_descriptor(&short), "{short}");
+        assert!(!is_no_descriptor(&ErrorKind::ConnectionReset.into()));
+    }
+
+    #[test]
+    fn an_address_of_ipv6_counts_by_its_network() {
+        let from = |text: &str| counted_by(text.parse().unwrap());
+        assert_eq!(from("[2001:db8::1]:1"), from("[2001:db8::ffff:2]:2"));
+        assert_ne!(from("[2001:db8::1]:1"), from("[2001:db8:0:1::1]:1"));
+        assert_eq!(from("[::ffff:192.0.2.1]:1"), from("192.0.2.1:2"));
+        assert_ne!(from("192.0.2.2:1"), from("192.0.2.1:1"));
     }
 
     #[test]

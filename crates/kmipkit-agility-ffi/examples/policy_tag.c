@@ -15,12 +15,12 @@
 /* [read] */
 /* The mark of the key `id`, as the server keeps it, for the caller to free
  * with kmip_string_free; null if it has none. */
-static kmip_status read_mark(kmip_client *client, const char *id, char **mark, kmip_error **error)
+static kmip_status read_mark(kmip_client *client, kmip_id id, char **mark, kmip_error **error)
 {
     kmip_item *wanted = kmip_item_attribute_reference(KMIP_TAG_APPLICATION_SPECIFIC_INFORMATION);
     const kmip_item *const references[] = {wanted};
     kmip_get_attributes_request request = KMIP_GET_ATTRIBUTES_REQUEST_INIT;
-    request.unique_identifier.text = id;
+    request.unique_identifier = id;
     request.attribute_references.items = references;
     request.attribute_references.count = 1;
     kmip_get_attributes_response read = KMIP_GET_ATTRIBUTES_RESPONSE_INIT;
@@ -46,7 +46,7 @@ static kmip_status read_mark(kmip_client *client, const char *id, char **mark, k
 /* [locate] */
 /* Every key made under the same versions, by recipe: those with the same
  * mark. */
-static kmip_status find(kmip_client *client, const char *mark, const char *id, kmip_error **error)
+static kmip_status find(kmip_client *client, const char *mark, kmip_id id, kmip_error **error)
 {
     kmip_item *information = kmip_item_structure(KMIP_TAG_APPLICATION_SPECIFIC_INFORMATION);
     bool built = kmip_item_add(information, kmip_item_text(KMIP_TAG_APPLICATION_NAMESPACE,
@@ -64,10 +64,10 @@ static kmip_status find(kmip_client *client, const char *mark, const char *id, k
         bool among = false;
         for (size_t index = 0; index < found.unique_identifiers.count; index++) {
             const char *one = found.unique_identifiers.items[index].text;
-            among = among || (one != NULL && strcmp(one, id) == 0);
+            among = among || (one != NULL && strcmp(one, id.text) == 0);
         }
         printf("a Locate by it finds %zu key(s), %s among them: %s\n", found.unique_identifiers.count,
-               id, among ? "true" : "false");
+               id.text, among ? "true" : "false");
     }
     kmip_response_free(&found);
     kmip_attributes_free(attributes);
@@ -89,7 +89,7 @@ static int example(kmip_client *client, const kmip_agility_guard *guard)
     }
     char *mark = NULL;
     if (status == KMIP_STATUS_OK) {
-        status = read_mark(client, key.unique_identifier.text, &mark, &error);
+        status = read_mark(client, key.unique_identifier, &mark, &error);
     }
     int outcome = EXIT_SUCCESS;
     if (status == KMIP_STATUS_OK && mark == NULL) {
@@ -97,13 +97,13 @@ static int example(kmip_client *client, const kmip_agility_guard *guard)
         outcome = EXIT_FAILURE;
     } else if (status == KMIP_STATUS_OK) {
         printf("%s was made under %s\n", key.unique_identifier.text, mark);
-        status = find(client, mark, key.unique_identifier.text, &error);
+        status = find(client, mark, key.unique_identifier, &error);
     }
     if (status != KMIP_STATUS_OK) {
         outcome = common_report(status, error);
     }
     kmip_string_free(mark);
-    common_retire(client, key.unique_identifier.text);
+    common_retire(client, key.unique_identifier);
     kmip_agility_created_free(&key);
     return outcome;
 }

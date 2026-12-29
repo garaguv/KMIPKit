@@ -31,9 +31,9 @@ EncapsulateResponse made = client.Encapsulate(new EncapsulateRequest()
     .WithUniqueIdentifier(publicKey)
     .WithCryptographicParameters(new CryptographicParameters().WithKemAlgorithm(KemAlgorithm.Mlkem).ToItem()));
 
-string secret = made.UniqueIdentifier!.Text!;     // keep: the secret of this side
+Id secret = made.UniqueIdentifier!;               // keep: the secret of this side
 byte[] encapsulated = made.Data!;                 // send: only the private key opens it
-Console.WriteLine($"secret {secret}, {encapsulated.Length} bytes to send");
+Console.WriteLine($"secret {secret.Text}, {encapsulated.Length} bytes to send");
 ```
 
 ## Advanced example

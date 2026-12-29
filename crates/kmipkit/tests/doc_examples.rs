@@ -68,7 +68,8 @@ mod readme_1 {
 
         let gcm = CryptographicParameters::new()
             .block_cipher_mode(BlockCipherMode::Gcm)
-            .tag_length(16) // in bytes: GCM needs it
+            .iv_length(96) // in bits
+            .tag_length(16) // in bytes: GCM needs both
             .random_iv(true); // the server makes the IV
         let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
         Ok(())
@@ -108,7 +109,8 @@ mod crates_kmipkit_readme_1 {
         // The server encrypts with it.
         let gcm = CryptographicParameters::new()
             .block_cipher_mode(BlockCipherMode::Gcm)
-            .tag_length(16) // in bytes: GCM needs it
+            .iv_length(96) // in bits
+            .tag_length(16) // in bytes: GCM needs both
             .random_iv(true); // the server makes the IV
         let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
         Ok(())
@@ -213,7 +215,7 @@ mod docs_envelope_1 {
         let key: kmipkit::protocol::Identifier = todo!();
         use kmipkit::envelope::Envelope;
 
-        let envelope = Envelope::new(key.to_string());
+        let envelope = Envelope::new(&key);
         let sealed = envelope.seal(&mut client, b"ES91 2100 0418 4502 0005 1332", b"users.iban")?;
         let opened = envelope.open(&mut client, &sealed, b"users.iban")?; // a Secret
         Ok(())
@@ -458,7 +460,8 @@ mod docs_rust_batches_3 {
 
         let gcm = CryptographicParameters::new()
             .block_cipher_mode(spec::BlockCipherMode::Gcm)
-            .tag_length(16) // in bytes: GCM needs it
+            .iv_length(96) // in bits
+            .tag_length(16) // in bytes: GCM needs both
             .random_iv(true); // the server makes the IV
         // The ciphertext, and the IV and the tag its Encrypt returned.
         let decrypt = client
@@ -809,6 +812,18 @@ mod docs_rust_connecting_10 {
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let tls: TlsConfig = todo!();
+        let tls = TlsConfig::new().ca_file("ca.pem").disable_session_reuse();
+        Ok(())
+    }
+}
+
+/// `docs/rust/connecting.md`, example 11.
+#[rustfmt::skip]
+mod docs_rust_connecting_11 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let tls: TlsConfig = todo!();
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
         let reason: kmipkit::protocol::attributes::RevocationReason = todo!();
@@ -823,9 +838,9 @@ mod docs_rust_connecting_10 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 11.
+/// `docs/rust/connecting.md`, example 12.
 #[rustfmt::skip]
-mod docs_rust_connecting_11 {
+mod docs_rust_connecting_12 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -843,9 +858,9 @@ mod docs_rust_connecting_11 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 12.
+/// `docs/rust/connecting.md`, example 13.
 #[rustfmt::skip]
-mod docs_rust_connecting_12 {
+mod docs_rust_connecting_13 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -872,9 +887,9 @@ mod docs_rust_connecting_12 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 13.
+/// `docs/rust/connecting.md`, example 14.
 #[rustfmt::skip]
-mod docs_rust_connecting_13 {
+mod docs_rust_connecting_14 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -893,9 +908,9 @@ mod docs_rust_connecting_13 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 14.
+/// `docs/rust/connecting.md`, example 15.
 #[rustfmt::skip]
-mod docs_rust_connecting_14 {
+mod docs_rust_connecting_15 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -909,9 +924,9 @@ mod docs_rust_connecting_14 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 15.
+/// `docs/rust/connecting.md`, example 16.
 #[rustfmt::skip]
-mod docs_rust_connecting_15 {
+mod docs_rust_connecting_16 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -928,9 +943,9 @@ mod docs_rust_connecting_15 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 16.
+/// `docs/rust/connecting.md`, example 17.
 #[rustfmt::skip]
-mod docs_rust_connecting_16 {
+mod docs_rust_connecting_17 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -942,9 +957,9 @@ mod docs_rust_connecting_16 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 17.
+/// `docs/rust/connecting.md`, example 18.
 #[rustfmt::skip]
-mod docs_rust_connecting_17 {
+mod docs_rust_connecting_18 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -954,9 +969,9 @@ mod docs_rust_connecting_17 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 18.
+/// `docs/rust/connecting.md`, example 19.
 #[rustfmt::skip]
-mod docs_rust_connecting_18 {
+mod docs_rust_connecting_19 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -973,9 +988,9 @@ mod docs_rust_connecting_18 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 19.
+/// `docs/rust/connecting.md`, example 20.
 #[rustfmt::skip]
-mod docs_rust_connecting_19 {
+mod docs_rust_connecting_20 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -991,9 +1006,9 @@ mod docs_rust_connecting_19 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 20.
+/// `docs/rust/connecting.md`, example 21.
 #[rustfmt::skip]
-mod docs_rust_connecting_20 {
+mod docs_rust_connecting_21 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1004,9 +1019,9 @@ mod docs_rust_connecting_20 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 21.
+/// `docs/rust/connecting.md`, example 22.
 #[rustfmt::skip]
-mod docs_rust_connecting_21 {
+mod docs_rust_connecting_22 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1024,9 +1039,9 @@ mod docs_rust_connecting_21 {
     }
 }
 
-/// `docs/rust/connecting.md`, example 22.
+/// `docs/rust/connecting.md`, example 23.
 #[rustfmt::skip]
-mod docs_rust_connecting_22 {
+mod docs_rust_connecting_23 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -1061,7 +1076,8 @@ mod docs_rust_cryptography_1 {
         let gcm = || CryptographicParameters {
             cryptographic_algorithm: Some(CryptographicAlgorithm::Aes.into()),
             block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
-            tag_length: Some(16), // in bytes: GCM needs it
+            iv_length: Some(96), // in bits
+            tag_length: Some(16), // in bytes: GCM needs both
             ..CryptographicParameters::default()
         };
 
@@ -1305,7 +1321,7 @@ mod docs_rust_envelope_1 {
         let key: kmipkit::protocol::Identifier = todo!();
         use kmipkit::envelope::Envelope;
 
-        let envelope = Envelope::new(key.to_string());
+        let envelope = Envelope::new(&key);
         let sealed: Vec<u8> = envelope.seal(&mut client, b"ES91 2100 0418 4502 0005 1332", b"users.iban.42")?;
         let opened = envelope.open(&mut client, &sealed, b"users.iban.42")?;
         assert_eq!(&opened[..], b"ES91 2100 0418 4502 0005 1332");
@@ -1323,7 +1339,7 @@ mod docs_rust_envelope_2 {
         let key: kmipkit::protocol::Identifier = todo!();
         use kmipkit::envelope::Envelope;
 
-        let envelope = Envelope::new(key.to_string());
+        let envelope = Envelope::new(&key);
         let mut lent = pool.get()?;
         let sealed = envelope.seal(&mut lent, b"row 7", b"orders.note.7")?;
         Ok(())
@@ -1370,7 +1386,6 @@ mod docs_rust_envelope_4 {
     fn example() -> Result<(), Box<dyn std::error::Error>> {
         let mut client: Client = todo!();
         let key: kmipkit::protocol::Identifier = todo!();
-        let new_key: kmipkit::protocol::Identifier = todo!();
         use kmipkit::blind_index::BlindIndex;
         use kmipkit::envelope::Envelope;
 
@@ -1379,9 +1394,9 @@ mod docs_rust_envelope_4 {
             iban.replace(' ', "").to_uppercase()
         }
 
-        let envelope = Envelope::new(key.to_string());
+        let envelope = Envelope::new(&key);
         // Once, and kept with the settings of every program that uses the column.
-        let sealed_key: Vec<u8> = BlindIndex::new_key(&envelope, &mut client)?;
+        let sealed_key: Vec<u8> = BlindIndex::new_key_for(&envelope, &mut client, b"customers.iban")?;
         // When the program starts, for each column: one Decrypt.
         let ibans = BlindIndex::open(&envelope, &mut client, &sealed_key, b"customers.iban")?;
 
@@ -1410,7 +1425,7 @@ mod docs_rust_envelope_5 {
         use kmipkit::envelope::Envelope;
         use kmipkit::ErrorKind;
 
-        let envelope = Envelope::new(key.to_string());
+        let envelope = Envelope::new(&key);
         let sealed = envelope.seal(&mut client, b"secret", b"here")?;
         match envelope.open(&mut client, &sealed, b"elsewhere") {
             Err(error) if error.kind() == ErrorKind::Integrity => println!("{error}"),
@@ -1431,8 +1446,8 @@ mod docs_rust_envelope_6 {
         use std::time::Duration;
         use kmipkit::envelope::Envelope;
 
-        let envelope = Envelope::new(new_key.to_string())
-            .accept(old_key.to_string())
+        let envelope = Envelope::new(&new_key)
+            .accept(&old_key)
             .reuse_data_key(500, Duration::from_secs(300))
             .reuse_data_key_bytes(64 * 1024 * 1024)
             .cache_data_keys(100, Duration::from_secs(300));
@@ -1450,7 +1465,7 @@ mod docs_rust_envelope_7 {
         let key: kmipkit::protocol::Identifier = todo!();
         use kmipkit::envelope::Envelope;
 
-        let envelope = Envelope::new(key.to_string());
+        let envelope = Envelope::new(&key);
         envelope.seal_file(&mut client, "report.pdf", "report.pdf.sealed", b"report")?;
         envelope.open_file(&mut client, "report.pdf.sealed", "report-copy.pdf", b"report")?;
         Ok(())
@@ -1469,10 +1484,10 @@ mod docs_rust_envelope_8 {
         let new_key: kmipkit::protocol::Identifier = todo!();
         use kmipkit::envelope::{self, Envelope};
 
-        let envelope = Envelope::new(new_key.to_string()).accept(old_key.to_string());
+        let envelope = Envelope::new(&new_key).accept(&old_key);
         let sealed: Vec<u8> = Vec::new(); // sealed with old_key, as stored
         if envelope::info(&sealed)?.key == old_key.to_string() {
-            let _rewrapped = envelope.rewrap(&mut client, &sealed, &new_key.to_string())?;
+            let _rewrapped = envelope.rewrap(&mut client, &sealed, &new_key)?;
         }
         Ok(())
     }
@@ -1490,7 +1505,7 @@ mod docs_rust_envelope_9 {
         let error: kmipkit::Error = todo!();
         use kmipkit::envelope::{Envelope, RewrapReport};
 
-        let envelope = Envelope::new(new_key.to_string()).accept(old_key.to_string());
+        let envelope = Envelope::new(&new_key).accept(&old_key);
         let files = ["invoices/march.sealed", "invoices/april.sealed"];
         let report: RewrapReport = envelope.rewrap_files(&mut client, files);
         println!("{} rewrapped, {} already done", report.rewrapped, report.already);
@@ -3042,6 +3057,7 @@ mod docs_rust_operations_decrypt_1 {
         let gcm = CryptographicParameters::new()
             .cryptographic_algorithm(CryptographicAlgorithm::Aes)
             .block_cipher_mode(BlockCipherMode::Gcm)
+            .iv_length(96)
             .tag_length(16);
         let decrypted = client
             .decrypt(&key, ciphertext)
@@ -3077,6 +3093,7 @@ mod docs_rust_operations_decrypt_2 {
         let gcm = CryptographicParameters::new()
             .cryptographic_algorithm(CryptographicAlgorithm::Aes)
             .block_cipher_mode(BlockCipherMode::Gcm)
+            .iv_length(96)
             .tag_length(16);
         let answer = client
             .decrypt(&key, ciphertext)
@@ -3504,6 +3521,7 @@ mod docs_rust_operations_encrypt_1 {
             .cryptographic_algorithm(CryptographicAlgorithm::Aes)
             .block_cipher_mode(BlockCipherMode::Gcm)
             .random_iv(true)
+            .iv_length(96)
             .tag_length(16);
         let encrypted = client.encrypt(&key, b"the invoice of March").parameters(gcm).send()?;
 
@@ -3538,6 +3556,7 @@ mod docs_rust_operations_encrypt_2 {
             .cryptographic_algorithm(CryptographicAlgorithm::Aes)
             .block_cipher_mode(BlockCipherMode::Gcm)
             .random_iv(true)
+            .iv_length(96)
             .tag_length(16);
         let mut input = File::open("backup.tar")?;
         let mut output = File::create("backup.tar.encrypted")?;
@@ -3739,11 +3758,8 @@ mod docs_rust_operations_get_attributes_2 {
         for attribute in &all {
             match attribute {
                 Attribute::Name(name) => println!("name: {}", name.value),
-                Attribute::Vendor(vendor) => println!(
-                    "{} / {}: {:?}",
-                    vendor.vendor_identification, vendor.attribute_name, vendor.attribute_value,
-                ),
-                // Any other attribute, with its name and its value.
+                // Any other, one of a vendor too, with its name and its value: of
+                // bytes, which may be a key, only how many.
                 other => println!("{other:?}"),
             }
         }
@@ -6940,7 +6956,8 @@ mod docs_rust_server_requests_2 {
 
         let config = ListenerConfig::new()
             .identity_files("client.pem", "client.key")   // the certificate this end presents
-            .ca_file("kms-ca.pem");                       // who signed the servers to accept
+            .ca_file("kms-ca.pem")                        // who signed the servers to accept
+            .server_name("kms.example.com");              // and which of its certificates they have
         let listener = Listener::bind("0.0.0.0:5696", &config)?;
         loop {
             let mut connection = match listener.accept() {    // waits for a server
@@ -6966,6 +6983,27 @@ mod docs_rust_server_requests_3 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
+        let mut client: Client = todo!();
+        let key: kmipkit::protocol::Identifier = todo!();
+        let listener: kmipkit::transport::listener::Listener = todo!();
+        use kmipkit::transport::listener::ListenerConfig;
+
+        let config = ListenerConfig::new()
+            .identity_files("client.pem", "client.key")
+            .ca_file("kms-ca.pem")
+            .server_name("kms-1.example.com")
+            .server_name("kms-2.example.com")
+            .crl_file("kms-ca.crl");
+        Ok(())
+    }
+}
+
+/// `docs/rust/server-requests.md`, example 4.
+#[rustfmt::skip]
+mod docs_rust_server_requests_4 {
+    use super::given::*;
+
+    fn example() -> Result<(), Box<dyn std::error::Error>> {
         let listener: kmipkit::transport::listener::Listener = todo!();
         use kmipkit::transport::listener::ListenerConfig;
 
@@ -6976,9 +7014,9 @@ mod docs_rust_server_requests_3 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 4.
+/// `docs/rust/server-requests.md`, example 5.
 #[rustfmt::skip]
-mod docs_rust_server_requests_4 {
+mod docs_rust_server_requests_5 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7007,9 +7045,9 @@ mod docs_rust_server_requests_4 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 5.
+/// `docs/rust/server-requests.md`, example 6.
 #[rustfmt::skip]
-mod docs_rust_server_requests_5 {
+mod docs_rust_server_requests_6 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7034,9 +7072,9 @@ mod docs_rust_server_requests_5 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 6.
+/// `docs/rust/server-requests.md`, example 7.
 #[rustfmt::skip]
-mod docs_rust_server_requests_6 {
+mod docs_rust_server_requests_7 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7079,9 +7117,9 @@ mod docs_rust_server_requests_6 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 7.
+/// `docs/rust/server-requests.md`, example 8.
 #[rustfmt::skip]
-mod docs_rust_server_requests_7 {
+mod docs_rust_server_requests_8 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7107,9 +7145,9 @@ mod docs_rust_server_requests_7 {
     }
 }
 
-/// `docs/rust/server-requests.md`, example 8.
+/// `docs/rust/server-requests.md`, example 9.
 #[rustfmt::skip]
-mod docs_rust_server_requests_8 {
+mod docs_rust_server_requests_9 {
     use super::given::*;
 
     fn example() -> Result<(), Box<dyn std::error::Error>> {
@@ -7771,7 +7809,8 @@ mod docs_rust_1 {
         client.activate(&key).send()?; // a new key is Pre-Active: it encrypts nothing yet
         let gcm = CryptographicParameters::new()
             .block_cipher_mode(BlockCipherMode::Gcm)
-            .tag_length(16) // in bytes: GCM needs it
+            .iv_length(96) // in bits
+            .tag_length(16) // in bytes: GCM needs both
             .random_iv(true); // the server makes the IV
         let encrypted = client.encrypt(&key, b"the data").parameters(gcm).send()?;
         Ok(())

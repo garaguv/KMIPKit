@@ -35,8 +35,8 @@ use std::fmt;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub use decode::{DecodeError, DecodeErrorKind, Limits, decode, decode_with, message_length};
-pub(crate) use encode::encode_within;
 pub use encode::{EncodeError, encode};
+pub(crate) use encode::{encode_within, encoded_length};
 
 use zeroize::Zeroize;
 

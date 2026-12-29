@@ -8,7 +8,8 @@ import java.util.Objects;
  *
  * <pre>{@code
  * EncryptResponse encrypted = client.encrypt(key, data)
- *     .parameters(new CryptographicParameters().blockCipherMode(BlockCipherMode.GCM).tagLength(16).item())
+ *     .parameters(new CryptographicParameters().blockCipherMode(BlockCipherMode.GCM)
+ *         .ivLength(96).tagLength(16).item())
  *     .additionalData("customer 42".getBytes(StandardCharsets.UTF_8))
  *     .send();
  * }</pre>

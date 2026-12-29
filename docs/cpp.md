@@ -23,7 +23,8 @@ kmipkit::EncryptResponse encrypt_with_new_key(
     client.activate(key).send(); // a new key is Pre-Active: it encrypts nothing yet
     CryptographicParameters gcm{};
     gcm.block_cipher_mode = spec::BlockCipherMode::GCM;
-    gcm.tag_length = 16;  // in bytes: GCM needs it
+    gcm.iv_length = 96;  // in bits
+    gcm.tag_length = 16;  // in bytes: GCM needs both
     gcm.random_iv = true; // the server makes the IV
     // The ciphertext, and the IV and the tag that decrypting it needs.
     return client.encrypt(key, data).cryptographic_parameters(gcm).send();
@@ -41,7 +42,7 @@ kmipkit::EncryptResponse encrypt_with_new_key(
 | **Systems** | Linux and macOS (x86-64 and arm64) and Windows (x86-64). Tested on Linux, macOS and Windows in CI on every change ([where it is tested](cpp/install.md#where-it-is-tested)). |
 | **Brings in** | Only the C++20 standard library and `kmipkit_c`, which needs OpenSSL 3 where it runs unless it was built with it inside ([building](c/building.md#openssl-built-into-the-library)). |
 | **Is not** | A cryptographic provider or HSM implementation: cryptographic operations run on the KMIP server, except [envelope encryption and the blind index](cpp/envelope.md) and the check of a signature, which run in the program. Not a KMIP server. |
-| **State** | Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](../bindings/cpp/CHANGELOG.md). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](interop.md)). See [stability](cpp/stability.md). |
+| **State** | Version 1.5.1 (the first stable release was 1.0.0), tagged [`cpp-v1.5.1`](https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1). Packaged as `kmipkit-cpp` (`find_package(kmipkit-cpp)` and `pkg-config`), with a [changelog](../bindings/cpp/CHANGELOG.md). Only a MAJOR version breaks a program, though [a MINOR may be stricter](releases.md#where-a-minor-may-be-stricter). Tested against three real servers so far ([what was tested](interop.md)). See [stability](cpp/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md),
@@ -170,8 +171,8 @@ void run() {
     // The server makes a 256-bit AES key that may encrypt and decrypt, and answers with its
     // identifier.
     const auto created = client.create_aes_key(256).usage(Mask::Encrypt | Mask::Decrypt).send();
-    const std::string& key = created.unique_identifier.text;
-    std::cout << "created " << key << '\n';
+    const Id& key = created.unique_identifier;
+    std::cout << "created " << key.text << '\n';
 
     try {
         // Get returns the object. The bytes of the key are a Secret, which erases itself.
@@ -183,7 +184,7 @@ void run() {
         throw;
     }
     (void)client.destroy(key).send();
-    std::cout << "destroyed " << key << '\n';
+    std::cout << "destroyed " << key.text << '\n';
 }
 
 } // namespace

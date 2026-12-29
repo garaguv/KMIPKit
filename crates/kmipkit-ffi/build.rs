@@ -1,4 +1,5 @@
-//! Gives the shared library the name programs that link it will look for,
+//! Keeps the shared library loaded once it is, on Linux (`src/loaded.rs` says why,
+//! and does it on macOS). And gives it the name programs that link it will look for,
 //! when it is built to be installed.
 //!
 //! `KMIPKIT_INSTALL_NAME` is that name: on Linux the soname
@@ -12,11 +13,15 @@
 use std::env;
 
 fn main() {
+    let system = env::var("CARGO_CFG_TARGET_OS");
+    if system.as_deref() == Ok("linux") {
+        println!("cargo:rustc-cdylib-link-arg=-Wl,-z,nodelete");
+    }
     println!("cargo:rerun-if-env-changed=KMIPKIT_INSTALL_NAME");
     let Ok(name) = env::var("KMIPKIT_INSTALL_NAME") else {
         return;
     };
-    match env::var("CARGO_CFG_TARGET_OS").as_deref() {
+    match system.as_deref() {
         Ok("macos") => println!("cargo:rustc-cdylib-link-arg=-Wl,-install_name,{name}"),
         Ok("windows") => {}
         _ => println!("cargo:rustc-cdylib-link-arg=-Wl,-soname,{name}"),

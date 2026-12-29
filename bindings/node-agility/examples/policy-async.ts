@@ -27,7 +27,7 @@ async function example(pool: AsyncPool, guard: Guard): Promise<void> {
     if (!(error instanceof Refused)) throw error;
     console.log(`refused: ${error.message}`);
   } finally {
-    await pool.retire(String(key), reason());
+    await pool.retire(key, reason());
   }
 }
 // [/async]

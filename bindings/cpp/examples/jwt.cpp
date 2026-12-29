@@ -41,7 +41,7 @@ std::string base64url(const Bytes& bytes) {
 
 /// What signs the tokens of this program: a private key of the KMS, and its public key, read once.
 struct Signer {
-    std::string private_key;
+    Id private_key;
     JwsKey key;
 
     /// The token of `claims`, a JSON object: one Sign of the KMS.
@@ -56,7 +56,7 @@ struct Signer {
 /// What was made, to remove it at the end whatever happens.
 struct Made {
     Client& client;
-    std::vector<std::string> ids{};
+    std::vector<Id> ids{};
 
     explicit Made(Client& owner) : client(owner) {}
     Made(const Made&) = delete;
@@ -66,7 +66,7 @@ struct Made {
             try {
                 client.retire(id, examples::revocation_reason());
             } catch (const std::exception& error) {
-                std::cerr << "could not destroy " << examples::escaped(id) << ": "
+                std::cerr << "could not destroy " << examples::escaped(id.text) << ": "
                           << examples::escaped(error.what()) << '\n';
             }
         }
@@ -79,8 +79,8 @@ Signer new_signer(Client& client, Made& made) {
                           .curve(spec::RecommendedCurve::P256)
                           .usage(Mask::Sign, Mask::Verify)
                           .send();
-    const std::string private_key = pair.private_key_unique_identifier.text;
-    const std::string public_key = pair.public_key_unique_identifier.text;
+    const Id private_key = pair.private_key_unique_identifier;
+    const Id public_key = pair.public_key_unique_identifier;
     made.ids.insert(made.ids.end(), {private_key, public_key});
     client.activate(private_key).send();
     return {private_key, JwsKey(client, public_key)};

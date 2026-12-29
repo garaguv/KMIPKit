@@ -350,6 +350,24 @@ pub fn run(target: &Target, plan: &Plan, only: Option<&str>, progress: &dyn Fn(&
             )
         },
     );
+    let mut whole = target.clone();
+    whole.tls = whole.tls.disable_session_reuse();
+    measure(
+        "Connections",
+        "Get, a new connection per request, whole TLS handshake".into(),
+        main,
+        1,
+        &|| {
+            single(
+                &whole,
+                plan,
+                main,
+                target.profile,
+                Connection::PerRequest,
+                &key,
+            )
+        },
+    );
 
     // Several requests in one message.
     for size in [1, 10, 100] {

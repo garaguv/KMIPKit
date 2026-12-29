@@ -44,7 +44,7 @@ use openssl::x509::{X509, X509Crl, X509VerifyResult};
 use zeroize::Zeroizing;
 
 use super::encoding::Ahead;
-use super::{Encoding, Error, Received, Responder, Transport, lines};
+use super::{Encoding, Error, Received, Responder, Transport, lines, sessions};
 use crate::codec::Naming;
 use crate::module;
 use crate::ttlv::Limits;
@@ -177,6 +177,7 @@ pub struct TlsConfig {
     key_passphrase: Option<Zeroizing<String>>,
     server_name: Option<String>,
     verify: bool,
+    require_subject_alt_name: bool,
     cipher_list: Option<String>,
     cipher_suites: Option<String>,
     groups: Option<String>,
@@ -191,6 +192,7 @@ pub struct TlsConfig {
     exchange_timeout: Option<Duration>,
     minimum_version: TlsVersion,
     maximum_version: Option<TlsVersion>,
+    reuse_sessions: bool,
     limits: Limits,
     /// OpenSSL's context, made once and shared by the clones of this
     /// configuration, when a client builder asked for it
@@ -228,6 +230,7 @@ impl TlsConfig {
             key_passphrase: None,
             server_name: None,
             verify: true,
+            require_subject_alt_name: false,
             cipher_list: None,
             cipher_suites: None,
             groups: None,
@@ -238,13 +241,15 @@ impl TlsConfig {
             exchange_timeout: Some(DEFAULT_EXCHANGE_TIMEOUT),
             minimum_version: TlsVersion::Tls12,
             maximum_version: None,
+            reuse_sessions: true,
             limits: Limits::default(),
             context: None,
         }
     }
 
     /// Trusts the certificate authorities in a PEM file, instead of the
-    /// system's. May be called several times.
+    /// system's. May be called several times. A revocation list in it is an
+    /// error: it is given with [`crl_file`](TlsConfig::crl_file).
     pub fn ca_file(mut self, path: impl Into<PathBuf>) -> TlsConfig {
         self.context = None;
         self.authorities.push(Pem::File(path.into()));
@@ -340,6 +345,18 @@ impl TlsConfig {
     pub fn insecure_skip_verification(mut self) -> TlsConfig {
         self.context = None;
         self.verify = false;
+        self
+    }
+
+    /// Looks for the name of the server only in the *Subject Alternative Name*
+    /// of its certificate, as RFC 9525 asks. Without this, the default, a
+    /// certificate that has no host name there is taken by its *Common Name*,
+    /// whatever the version of OpenSSL does by itself. With it, such a
+    /// certificate is an [`Error::Handshake`] that says so. An address is
+    /// never looked for in the *Common Name*.
+    pub fn require_subject_alt_name(mut self) -> TlsConfig {
+        self.context = None;
+        self.require_subject_alt_name = true;
         self
     }
 
@@ -487,6 +504,29 @@ impl TlsConfig {
         self
     }
 
+    /// Makes a whole handshake for every connection. By default the
+    /// connections of a client, or of a pool, after the first to the same
+    /// server offer it a TLS session of the ones before, and the handshake is
+    /// shorter: neither side sends its certificate again.
+    ///
+    /// A session is offered only to the same host, port and
+    /// [name](TlsConfig::server_name), by the clients of the same
+    /// [`ClientBuilder`](crate::client::ClientBuilder), for five minutes from
+    /// the whole handshake it comes from, and not once a certificate of the
+    /// server's chain has ended. With revocation lists
+    /// ([`crl_file`](TlsConfig::crl_file), [`crl_pem`](TlsConfig::crl_pem)) none
+    /// is, since the certificate has to be looked up in them each time. A server
+    /// that does not take it makes a whole handshake, and nobody notices. No
+    /// data is ever sent before the handshake ends (0-RTT).
+    ///
+    /// A connection opened without a client
+    /// ([`TlsTransport::connect`]) always makes a whole handshake.
+    pub fn disable_session_reuse(mut self) -> TlsConfig {
+        self.context = None;
+        self.reuse_sessions = false;
+        self
+    }
+
     /// The largest response accepted (see [`Limits`]).
     pub fn limits(mut self, limits: Limits) -> TlsConfig {
         self.limits = limits;
@@ -561,14 +601,29 @@ impl TlsConfig {
     /// Opens a TCP connection to `host:port` and completes the TLS
     /// handshake on it.
     pub(super) fn open(&self, host: &str, port: u16) -> Result<SslStream<Socket>, Error> {
-        self.open_once(host, port)
-            .inspect_err(|error| lines::not_opened(host, port, error))
+        let mut offered = true;
+        let mut opened = self.open_once(host, port, &mut offered);
+        if let (true, Err(error @ Error::Handshake(_))) = (offered, &opened) {
+            lines::whole_handshake(host, port, error);
+            opened = self
+                .open_once(host, port, &mut false)
+                .inspect(|stream| sessions::offer_no_more(stream.ssl()));
+        }
+        opened.inspect_err(|error| lines::not_opened(host, port, error))
     }
 
-    fn open_once(&self, host: &str, port: u16) -> Result<SslStream<Socket>, Error> {
+    /// `offer` is whether a TLS session may be offered, and then whether one
+    /// was.
+    fn open_once(
+        &self,
+        host: &str,
+        port: u16,
+        offer: &mut bool,
+    ) -> Result<SslStream<Socket>, Error> {
+        let may_offer = std::mem::take(offer);
         check_address(host, port)?;
         self.check_timeouts()?;
-        let session = self.session(host)?;
+        let mut session = self.session(host)?;
         let tcp = connect_tcp(host, port, self.time_to_connect())?;
         tcp.set_read_timeout(self.timeout)?;
         tcp.set_write_timeout(self.timeout)?;
@@ -578,6 +633,7 @@ impl TlsConfig {
         // then does not hold the connection open.
         let mut socket = Socket::new(tcp);
         socket.set_deadline(deadline(self.timeout))?;
+        *offer = sessions::begin(&mut session, self.server(host, port), may_offer);
         let mut stream = session
             .connect(socket)
             .map_err(|e| match handshake_timed_out(&e) {
@@ -593,6 +649,15 @@ impl TlsConfig {
     #[cfg(feature = "tokio")]
     pub(super) fn log_handshaking(&self, host: &str, port: u16) {
         lines::handshaking(host, port, self.peer_name(host), self.verify);
+    }
+
+    /// What a TLS session of a connection to `host:port` is only for.
+    pub(super) fn server(&self, host: &str, port: u16) -> sessions::Server {
+        sessions::Server {
+            host: host.to_owned(),
+            port,
+            name: self.peer_name(host).to_owned(),
+        }
     }
 
     /// The TLS session of a connection to `host` that is not open yet, with
@@ -697,7 +762,7 @@ impl TlsConfig {
         }
         if !self.authorities.is_empty() {
             // Replace the system's authorities, which the builder starts with.
-            builder.set_cert_store(trust_store(&self.authorities)?);
+            builder.set_cert_store(trust_store(&self.authorities, &[])?);
         }
         if !self.revocation_lists.is_empty() {
             check_revocation(builder.cert_store_mut(), &self.revocation_lists)?;
@@ -708,8 +773,14 @@ impl TlsConfig {
                 self.key_passphrase.as_deref().map(String::as_str),
             )?;
         }
+        module::look_for_the_name(&mut builder, self.require_subject_alt_name);
         if !self.verify {
             builder.set_verify(SslVerifyMode::NONE);
+        }
+        // Not with revocation lists: a handshake with a session shows no
+        // certificate to look up in them.
+        if self.context.is_some() && self.reuse_sessions && self.revocation_lists.is_empty() {
+            sessions::keep_in(&mut builder);
         }
         Ok(builder.build())
     }
@@ -1002,7 +1073,10 @@ pub(super) fn with_verification(
 ) -> String {
     let failure = tls_failure(error);
     if verification != X509VerifyResult::OK {
-        let why = verification.error_string();
+        let why = match verification {
+            X509VerifyResult::APPLICATION_VERIFICATION => NO_ALT_NAME,
+            _ => verification.error_string(),
+        };
         return super::with_detail(
             format!("the certificate of the other end was not accepted ({why})"),
             format!("{failure}: {why}"),
@@ -1021,6 +1095,11 @@ pub(super) fn with_verification(
     };
     super::with_detail(summary, failure)
 }
+
+/// Why a certificate is not accepted that has no host name where
+/// [`TlsConfig::require_subject_alt_name`] looks for it.
+const NO_ALT_NAME: &str = "it has no host name in its Subject Alternative Name, and \
+     require_subject_alt_name does not take the Common Name";
 
 /// An error of a TLS connection as text without where in OpenSSL's source
 /// it was raised ([`OpenSslErrors`]), of the same kind; any other error as
@@ -1076,13 +1155,31 @@ impl fmt::Display for TlsFailure {
 
 impl std::error::Error for TlsFailure {}
 
-/// A certificate store with the authorities of these PEMs and no others.
-pub(super) fn trust_store(authorities: &[Pem]) -> Result<X509Store, Error> {
+/// A certificate store with the authorities of these PEMs and no others, and
+/// these revocation lists, if there is any.
+pub(super) fn trust_store(
+    authorities: &[Pem],
+    revocation_lists: &[Pem],
+) -> Result<X509Store, Error> {
     let mut store = X509StoreBuilder::new().map_err(|e| not_started(&e))?;
     for authority in authorities {
         let setting = authority.setting("ca_file", "ca_pem");
-        let certificates = X509::stack_from_pem(&authority.read(setting)?)
-            .map_err(invalid(setting, NOT_A_CA_CERTIFICATE))?;
+        let pem = authority.read(setting)?;
+        if has(&pem, b"-----BEGIN X509 CRL-----") {
+            let what = match authority {
+                Pem::File(path) => format!("the CA file {}", path.display()),
+                Pem::Bytes(_) => "the text of the CA certificates".into(),
+            };
+            return Err(Error::setting(
+                setting,
+                format!(
+                    "{what} has a revocation list, which nobody would look at there: take it out, \
+                     and give it with crl_file or crl_pem"
+                ),
+            ));
+        }
+        let certificates =
+            X509::stack_from_pem(&pem).map_err(invalid(setting, NOT_A_CA_CERTIFICATE))?;
         if certificates.is_empty() {
             return Err(Error::setting(
                 setting,
@@ -1094,6 +1191,9 @@ pub(super) fn trust_store(authorities: &[Pem]) -> Result<X509Store, Error> {
                 .add_cert(certificate)
                 .map_err(invalid(setting, NOT_A_CA_CERTIFICATE))?;
         }
+    }
+    if !revocation_lists.is_empty() {
+        check_revocation(&mut store, revocation_lists)?;
     }
     Ok(store.build())
 }
@@ -1194,8 +1294,12 @@ fn lacks_an_algorithm(error: &ErrorStack) -> bool {
 /// KEY`, RFC 5958) or OpenSSL's older form, which says so in a header
 /// (`Proc-Type: 4,ENCRYPTED`, RFC 1421).
 fn is_encrypted(pem: &[u8]) -> bool {
-    let has = |text: &[u8]| pem.windows(text.len()).any(|window| window == text);
-    has(b"-----BEGIN ENCRYPTED PRIVATE KEY-----") || has(b"Proc-Type: 4,ENCRYPTED")
+    has(pem, b"-----BEGIN ENCRYPTED PRIVATE KEY-----") || has(pem, b"Proc-Type: 4,ENCRYPTED")
+}
+
+/// Whether this text is in the PEM.
+fn has(pem: &[u8], text: &[u8]) -> bool {
+    pem.windows(text.len()).any(|window| window == text)
 }
 
 /// Reads a PEM private key, decrypted with `passphrase` if it is encrypted.
@@ -1301,6 +1405,7 @@ impl fmt::Debug for TlsConfig {
             .field("key_passphrase", &self.key_passphrase.is_some())
             .field("server_name", &self.server_name)
             .field("verify", &self.verify)
+            .field("require_subject_alt_name", &self.require_subject_alt_name)
             .field("cipher_list", &self.cipher_list)
             .field("cipher_suites", &self.cipher_suites)
             .field("groups", &self.groups)
@@ -1311,6 +1416,7 @@ impl fmt::Debug for TlsConfig {
             .field("exchange_timeout", &self.exchange_timeout)
             .field("minimum_version", &self.minimum_version)
             .field("maximum_version", &self.maximum_version)
+            .field("reuse_sessions", &self.reuse_sessions)
             .field("limits", &self.limits)
             .finish()
     }
@@ -1329,12 +1435,23 @@ pub(super) fn say_goodbye(stream: &mut SslStream<Socket>) {
 pub(super) const LOOK: usize = 64;
 pub(super) const LOOKS: usize = 2;
 
+/// The most it takes: OpenSSL goes on for as long as the other end sends what is
+/// not data.
+const LOOK_TIME: Duration = Duration::from_secs(1);
+
 /// Whether the connection can carry another request, as far as can be seen
 /// without waiting: it was not closed, and no bytes but those that
 /// `encoding` lets follow a message wait on it. OpenSSL takes for itself
 /// what is not data, such as the session tickets of TLS 1.3.
 pub(super) fn still_open(stream: &mut SslStream<Socket>, encoding: Encoding) -> bool {
-    if stream.get_ref().set_nonblocking(true).is_err() {
+    still_open_within(stream, encoding, LOOK_TIME)
+}
+
+fn still_open_within(stream: &mut SslStream<Socket>, encoding: Encoding, limit: Duration) -> bool {
+    let limit = deadline(Some(limit));
+    if stream.get_ref().set_nonblocking(true).is_err()
+        || stream.get_mut().set_deadline(limit).is_err()
+    {
         return false;
     }
     let mut bytes = Zeroizing::new([0; LOOK]);
@@ -1345,7 +1462,9 @@ pub(super) fn still_open(stream: &mut SslStream<Socket>, encoding: Encoding) -> 
             Ok(_) => Some(false),
         })
         .unwrap_or(false);
-    stream.get_ref().set_nonblocking(false).is_ok() && quiet
+    let given_back = stream.get_mut().set_deadline(None).is_ok()
+        && stream.get_ref().set_nonblocking(false).is_ok();
+    given_back && quiet
 }
 
 /// OpenSSL's number for its own part that speaks TLS (`ERR_LIB_SSL`), and
@@ -2113,6 +2232,59 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// The records that are not data are read by OpenSSL, as many as there are:
+    /// what ends the look is the time of the reads.
+    #[test]
+    fn a_look_at_a_connection_has_a_time() {
+        const KEY: [u8; 16] = [7; 16];
+        // Without certificates: a key that both have.
+        let context = |method| {
+            let mut context = SslContextBuilder::new(method).unwrap();
+            context
+                .set_max_proto_version(Some(SslVersion::TLS1_2))
+                .unwrap();
+            context.set_cipher_list("PSK-AES128-GCM-SHA256").unwrap();
+            context.set_psk_server_callback(|_, _, key| {
+                key[..KEY.len()].copy_from_slice(&KEY);
+                Ok(KEY.len())
+            });
+            context.set_psk_client_callback(|_, _, name, key| {
+                name[..2].copy_from_slice(b"a\0");
+                key[..KEY.len()].copy_from_slice(&KEY);
+                Ok(KEY.len())
+            });
+            Ssl::new(&context.build()).unwrap()
+        };
+        let connected = || {
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let tcp = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+            let accepted = listener.accept().unwrap().0;
+            let server = context(SslMethod::tls_server());
+            let serving = std::thread::spawn(move || server.accept(accepted).unwrap());
+            let client = context(SslMethod::tls_client());
+            let client = client.connect(Socket::new(tcp)).unwrap();
+            (client, serving.join().unwrap())
+        };
+
+        let (mut client, server) = connected();
+        assert!(still_open(&mut client, Encoding::Ttlv));
+        // The time of a look is not left on the connection.
+        assert!(client.get_ref().deadline.is_none());
+        assert!(still_open(&mut client, Encoding::Ttlv));
+        drop(server);
+        assert!(!still_open(&mut client, Encoding::Ttlv));
+
+        // One that runs out of time ends the connection for OpenSSL 4, and whoever
+        // looks does not use it any more.
+        let (mut client, _server) = connected();
+        assert!(!still_open_within(
+            &mut client,
+            Encoding::Ttlv,
+            Duration::ZERO
+        ));
+        assert!(client.get_ref().deadline.is_none());
     }
 
     /// The group is read from field [19] of the session, wherever it is,

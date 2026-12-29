@@ -10,6 +10,140 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `CentralOptions.MaxConnectionsPerClient`: how many connections of a central server may be open
+  at once with one Common Name, 256 by default.
+- `CentralStatus.Written`: when a central server wrote its status. It writes it every 10 seconds,
+  also with nothing new to say.
+- `Guard.Inventory`, `Inventory.Read` and `Certificates.List`, and those over a pool, take a
+  `timeLimit` after the `pageSize`: how long it may take in all. An hour without it, and with zero;
+  negative, for as long as it takes. It needs `kmipkit_agility_c` 1.6.0.
+- `OldKey` and `ReencryptOptions.OldKeys`: the old keys whose data is encrypted again, each with
+  the *Cryptographic Parameters* of its data. The key and the parameters that the data says have
+  to be those of one of them.
+
+### Changed
+
+- Breaking: the library inside the package comes before one installed on the system, which is the
+  last looked for. A program that uses the installed one names it, with `KMIPKIT_AGILITY_LIBRARY`
+  ([docs/csharp/install.md](../../docs/csharp/install.md#finding-the-native-library)).
+- Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
+  capabilities) `KMIPKIT_AGILITY_LIBRARY` is not read: who started it wrote its environment. It
+  uses the library inside the package.
+- Breaking: an empty list of trusted keys is an `ArgumentException` in
+  `StoreOptions.SignedBy`, `CentralOptions.SignedBy` and `Admin.Validate`. To ask for no
+  signature, leave it null, which is the default.
+- Breaking: a central server reads messages of 64 KiB at most, and of 16,384 items. Only the
+  answer to a check may be larger: `CentralOptions.MaxMessageSize` says how much, 2 MiB if it is
+  not given or is 0. The largest that the library sends has 1 MiB.
+- Breaking: a central server closes a new connection of a client that has 256 open. The copies of
+  a program that share a certificate are one client: with more than some 200, give a larger
+  number.
+- Breaking: `CentralStatus.HasTrouble` is true also of a status that was written over 60 seconds
+  ago: the server does not run, or cannot write its state folder.
+- Breaking: a policy is not deprecated nor restored from a file older than the version published
+  last, as the journal of the server says.
+- Breaking: a key that the server says is not *Sensitive*, or is *Extractable*, where its recipe
+  says `Sensitive: true` or `Extractable: false`, is not what the recipe says: a rotation
+  refuses it and a migration makes another, since *Re-key* gives the new key what the old one
+  has. A key whose server does not say it is rotated as before.
+- Breaking: `Guard.Reencrypt` decrypts data only of the key in use, or of one it replaced as the
+  links of the server say, up to 64 back, and with a tag of 12 bytes at least that the server
+  checks. Other data is refused, `AgilityStatus.Refused`, and no *Decrypt* is sent: give its key,
+  with the *Cryptographic Parameters* of its data, in `OldKeys`
+  ([the page](../../docs/agility.md#re-encrypting-what-the-old-key-encrypted)).
+- Breaking: re-encrypting in the modes OFB and CFB needs the IV in the server's answer, as in CTR: ask
+  for *Random IV* in the parameters.
+- Breaking: a rule on a field of bytes, or on a Big Integer, is applied: its value is compared in
+  hexadecimal, and that of a Big Integer also as a whole number (`deny: 3`, on *Public Exponent*).
+- Breaking: limits on what a program takes from outside. A source of policies gives 1,024 of them
+  at most, of 16 MiB in all, and a server has ten minutes to give them; a policy has at most
+  65,536 recipes times rules, and so do all those in force together, and its name has 1,024 bytes
+  at most; an inventory, or a list of certificates, has 256 MiB of text at most; a certificate with
+  more than 64 names is not renewed.
+- The file of serials of a store and the journal of a central server have the highest serial of
+  each key that signed a policy, and only those of the keys trusted now count: once a key is not
+  trusted, its serials do not decide which versions of the others are taken, and they count again
+  if it is trusted again. A file that an earlier version wrote is read, and its serials count
+  whatever the keys; what is written has also what the earlier versions read ([the
+  format](../../docs/agility/policy-format.md#signed-policies)).
+- The CSV of an inventory puts a `'` also before a formula that comes after blanks, after a `;`,
+  a tab or the end of a line, or that begins with a sign in full width.
+- The documentation says that `Identity` and `Why`, in the reports and in the status of a
+  central server, are text that a program chose: escape it before a terminal or a log sees it.
+- A central server closes a connection when the certificate of its client ends, as it refuses a new
+  one.
+- A central server reads what a client without a line in `clients.yaml` sends only up to 4 KiB, and
+  keeps 32 connections of them open, all together. A few large messages at a time are decoded, over
+  all the connections.
+- A central server reads 256 MiB of its journal at most, has 8 checks under way at once, and cuts a
+  problem in its status at 4,096 characters. A store keeps 4,096 bytes of why a version was refused.
+- With `SignedBy`, a central server warns if its state folder is in the folder of the policies, or
+  if its journal has nothing in it.
+- An inventory, or the list of the certificates, takes an hour at most, unless the program gives it
+  another time limit. If the server has not ended its list by then, it is an error; if it has, the
+  objects that were not read yet are listed with their error.
+
+### Fixed
+
+- The working directory is not searched for the library, nor `PATH` on Windows.
+- What a listener of the program throws is written to the trace on one line, with its control
+  characters escaped.
+- The error of an identifier of a kind that a task does not take says the kind, and not the text
+  of the identifier.
+- The error of a `rotate_every` too long for a `TimeSpan` writes the name of the recipe with
+  its control characters escaped.
+- The certificate of a renewal for a new public key is compared, by the key inside it, with that
+  public key as the server gives it. If the server does not give the public key, its own
+  *Certificate Link* says which certificate it is.
+- A certificate is not renewed for a key pair whose public or private key is *Compromised* in the
+  server.
+- The messages about a key, a policy or a certificate (errors, problems, findings, the changes of a
+  store and the lines of the log) are one line each, whatever a server, a policy or a request
+  has in them: what would break the line is written as an escape.
+- Of a version that a server pushes under a name it does not give, nothing is kept if it can never
+  be put in force.
+- With `WhenUnavailable.Refuse`, a version pushed whose serial cannot be written makes the guards refuse, as one
+  that is read does: the policies are unavailable until it can.
+- The processes of one program may keep their serials in the same file: each keeps the
+  higher ones that the others wrote. They take turns with the file `<path>.lock`.
+- A file of a folder of policies that is changed for a pipe while it is read is not waited for.
+- Reading a policy, writing a CBOM, and rotating, migrating or renewing take time in proportion to
+  what is read: each type of a field is looked for once, and long lists are not compared one by one.
+- The answers to a batch are counted as they are made: a batch whose answers do not fit in the
+  response stops there.
+- The answer of a program to a check has at most 1024 connections and 1024 recipes in each, the
+  answers of all of them have 16 MiB at most, and why a program refuses the question is cut at 500
+  characters.
+- At most eight checks left in the state folder are asked at once: the others wait.
+- A central server removes from `checks/` only its own questions and answers, and nothing if `checks`
+  is a link.
+- The journal, the history, and the questions and answers of a check are read only if they are
+  files, and up to a size. What is not a file is an error at once.
+- What a central server logs and `validate` says of a file or of a policy is one line, with the
+  control characters of its name escaped.
+- A policy file that is gone, or that says another name now, is no longer among the problems of a
+  central server.
+- A version whose serial is below that of the version published last is never published, whatever its
+  identifier is.
+- Of the reports of connections that ended, those of connections that never listened go first, and
+  the last one of each program goes the last.
+- A store told to refuse without its policies does so too when its connection to the central server
+  opens and is lost before the server says anything.
+- A file written whole (the serials a store remembers, a policy, the status) is there after a power
+  cut: its folder is written to the disk too.
+- `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` are not read in a program with more rights than who started it: one that is
+  setuid or setgid, or whose file has capabilities. Such a program turns its logs on by itself
+  ([docs/diagnostics.md](../../docs/diagnostics.md#the-librarys-logs)).
+- A store of a central server that the program let go ends its connection when it has answered the
+  request that the server sent.
+- On a server of KMIP 3.0 whose links say the *Name* of the object they lead to (a *Name
+  Reference*), a certificate can be renewed, a key or a pair migrated or rotated, and what two
+  keys signed verified. The name was taken for an identifier, and no object was found, or the
+  signature was given and then refused. The object that has that *Name* is looked for now, with
+  a *Locate*.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

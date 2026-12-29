@@ -23,10 +23,12 @@ Renews a certificate: same key, same subject, new dates. `certificateId` is
 the identifier of the one that is going to expire.
 
 ```ts
-async function renew(certificateId: string): Promise<string> {
+import type { Identifier } from 'kmipkit';
+
+async function renew(certificateId: Identifier): Promise<Identifier> {
   const renewed = await client.reCertify({ uniqueIdentifier: certificateId });
   console.log(`${certificateId} is replaced by ${renewed.uniqueIdentifier}`);
-  return String(renewed.uniqueIdentifier);
+  return renewed.uniqueIdentifier;
 }
 ```
 
@@ -38,6 +40,7 @@ Renews a certificate with a new PKCS#10 request, to be used from next week,
 and finds which one is the current one by following the links to the last.
 
 ```ts
+import type { Identifier } from 'kmipkit';
 import { CertificateRequestType, Item, LinkType } from 'kmipkit';
 
 async function replacement(identifier: string): Promise<string | undefined> {
@@ -63,14 +66,14 @@ async function newest(identifier: string): Promise<string> {
 async function renewNextWeek(
   certificateId: string,
   requestDer: Buffer,
-): Promise<string> {
+): Promise<Identifier> {
   const renewed = await client.reCertify({
     uniqueIdentifier: await newest(certificateId),
     certificateRequestType: CertificateRequestType.PKCS_10,
     certificateRequestValue: requestDer,
     offset: 7 * 24 * 60 * 60, // seconds
   });
-  return String(renewed.uniqueIdentifier);
+  return renewed.uniqueIdentifier;
 }
 ```
 

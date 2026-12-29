@@ -162,6 +162,7 @@ For those who approve a dependency: security, legal, architecture, risk.
 | [releases.md](releases.md) | The versions of each package, the ABI of the C library, what a release contains and how to check a download. |
 | [upgrading-to-1.5.0.md](upgrading-to-1.5.0.md) | What a program written for 1.4.0 has to change, by language. |
 | [upgrading-to-1.5.1.md](upgrading-to-1.5.1.md) | What changes with the OpenSSL 4 that 1.5.1 has inside. |
+| [upgrading-to-1.6.0.md](upgrading-to-1.6.0.md) | The limits and the refusals of 1.6.0, and what to do if a program meets one. |
 | [branching.md](branching.md) | The branches and their names, where each may be merged, how changes are reviewed, and what is protected. |
 | [`SECURITY.md`](../SECURITY.md) | How to report a vulnerability. |
 

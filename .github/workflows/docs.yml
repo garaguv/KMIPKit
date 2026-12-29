@@ -2,7 +2,7 @@ name: Docs
 
 # The website of the documentation, made from the Markdown of the
 # repository (docs/website/README.md, decision 0030), in English and in the
-# languages of docs/translations (decision 0088): built on every change that
+# languages of docs/translations (decision 0091): built on every change that
 # can break it, failing on a link that leads nowhere; published to GitHub
 # Pages from main.
 

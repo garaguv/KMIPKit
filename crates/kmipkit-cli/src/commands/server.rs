@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 use super::DRY_RUN;
 use crate::args::{Args, Command, Flag, Run, command, flag};
 use crate::connection::Settings;
-use crate::{Done, Failure, items};
+use crate::{Done, Failure, items, one_line};
 
 const ALL: Flag = flag(
     "all",
@@ -123,7 +123,7 @@ fn log(
     client.log(message).send()?;
     Ok(Done::ok(
         json!({"logged": message}),
-        format!("logged: {}\n", message.replace('\n', "\\n")),
+        format!("logged: {}\n", one_line(message)),
     ))
 }
 
@@ -223,7 +223,7 @@ fn info(client: &mut Client, names: Option<&Naming>) -> Result<(Value, String), 
 fn config_check(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let (described, mut text) = settings.describe();
     let found = if args.on("offline") {
-        settings.check().map(|()| None)
+        settings.check(args).map(|()| None)
     } else {
         settings.connect(args).and_then(|(mut client, _)| {
             let tls = client.tls_details();

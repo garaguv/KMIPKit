@@ -188,6 +188,7 @@ export interface KmipErrorFields {
   isNotInVersion?: boolean;
   closedHere?: boolean;
   unreadAnswer?: UnreadAnswer | null;
+  unreadEncoding?: Encoding | null;
   values?: ErrorValues | null;
   cause?: unknown;
 }
@@ -246,6 +247,8 @@ export class KmipError extends Error {
   /** The start of an answer that arrived whole and could not be read (`InvalidResponse`), if the
    * client was told to keep it (`keepUnreadAnswer`); null otherwise. It can hold secrets. */
   declare readonly unreadAnswer: UnreadAnswer | null;
+  /** The encoding that answer arrived in, kept or not; null for any other error. From 1.6.0 on. */
+  readonly unreadEncoding: Encoding | null;
 
   constructor(message: string, fields: KmipErrorFields = {}) {
     super(message, 'cause' in fields ? { cause: fields.cause } : undefined);
@@ -272,6 +275,7 @@ export class KmipError extends Error {
     this.isNotInVersion = fields.isNotInVersion ?? false;
     this.closedHere = fields.closedHere ?? false;
     this.values = fields.values ?? null;
+    this.unreadEncoding = fields.unreadEncoding ?? null;
     // Not among what `console.log` shows of an error.
     Object.defineProperty(this, 'unreadAnswer', { value: fields.unreadAnswer ?? null });
   }
@@ -463,6 +467,7 @@ const ERROR_FIELDS: ReadonlySet<string> = new Set([
   'closedHere',
   'values',
   'unreadAnswer',
+  'unreadEncoding',
 ]);
 
 function nodeName(name: string): string {
@@ -498,8 +503,13 @@ function translate(text: string): string {
     .replace(C_NAME, nodeName);
 }
 
-/** A message or hint of the library with the names Node gives to what it calls by its C name. */
+// No text of the library's own is as long, and a longer one quotes somebody else's.
+const LONGEST = 4096;
+
+/** A message or hint of the library with the names Node gives to what it calls by its C name. One of
+ * more than 4096 characters, as it is. */
 export function inNode(text: string): string {
+  if (text.length > LONGEST) return text;
   if (text.startsWith(LIBRARY_PREFIX)) {
     return LIBRARY_PREFIX + translate(text.slice(LIBRARY_PREFIX.length));
   }
@@ -509,6 +519,7 @@ export function inNode(text: string): string {
 /** A hint in the names of Node: the settings and fields it writes as C does (`trace_x = X`) too. Only
  * a hint has no text of others in its code. */
 export function hintInNode(text: string): string {
+  if (text.length > LONGEST) return text;
   return inNode(text).replace(/`[^`]+`/g, (code) =>
     code
       .replace(/^`([a-z_0-9]+) = /, '`$1: ')
@@ -651,6 +662,9 @@ function readError(status: number, handle: Pointer | null, cause: unknown): Kmip
     isNotInVersion: c.kmip_error_is_not_in_version(handle),
     closedHere: c.kmip_error_closed_here(handle),
     values: readValues(handle),
+    unreadEncoding: c.kmip_error_has_unread_answer(handle)
+      ? c.kmip_error_unread_answer_encoding(handle)
+      : null,
     unreadAnswer:
       answer === null
         ? null

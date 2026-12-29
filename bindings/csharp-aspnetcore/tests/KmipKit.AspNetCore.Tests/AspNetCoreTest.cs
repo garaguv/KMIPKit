@@ -288,6 +288,49 @@ public sealed class AspNetCoreTest
     }
 
     [Fact]
+    public void TheNameOfTheServerIsNotTakenFromTheCommonNameIfToldSo()
+    {
+        string port = TestServer.Get().Say("common-name").Split(' ')[1];
+        Pool PoolOf(IHost host) => host.Services.GetRequiredService<Pool>();
+        Dictionary<string, string?> named = new()
+        {
+            ["KmipKit:Port"] = port,
+            ["KmipKit:ServerName"] = "kms.example.com",
+        };
+        using (IHost host = Host(named))
+        {
+            PoolOf(host).Get().Dispose();
+        }
+        named["KmipKit:RequireSubjectAltName"] = "true";
+        using (IHost host = Host(named))
+        {
+            var refused = Assert.ThrowsAny<KmipException>(() => PoolOf(host).Get());
+            Assert.Contains("Subject Alternative Name", refused.Message, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void TheTlsSessionsAreReusedUnlessToldOtherwise()
+    {
+        string port = TestServer.Get().Say("resumes").Split(' ')[1];
+        foreach (string disabled in new[] { "true", "false" })
+        {
+            using IHost host = Host(new Dictionary<string, string?>
+            {
+                ["KmipKit:Port"] = port,
+                ["KmipKit:Connection"] = "per-request",
+                ["KmipKit:DisableTlsSessionReuse"] = disabled,
+            });
+            using (Client client = host.Services.GetRequiredService<Pool>().Get())
+            {
+                client.DiscoverVersions(new DiscoverVersionsRequest());
+                client.DiscoverVersions(new DiscoverVersionsRequest());
+            }
+            Assert.Equal(disabled == "true", TestServer.Get().Say($"resumed {port}").EndsWith(" 0", StringComparison.Ordinal));
+        }
+    }
+
+    [Fact]
     public void AnEncryptedKeyAndTheWaitOfThePool()
     {
         using IHost host = Host(new Dictionary<string, string?>

@@ -69,7 +69,11 @@ with two keys. Measured on Cosmian KMS 5.30.0:
    additional data and the parameters, and gives the same for the key in
    use, which has to be what its recipe says. The additional data is kept.
    The parameters of the old data are not: they may be of another algorithm.
-   Those of the new are an option.
+   Those of the new are an option. Since 2026-12-28 the key and the parameters
+   that the old data says are not believed: the key is the one in use or one it
+   replaced, by the links of the server, and the data has a tag; or both are in a
+   list that the program gives (`old_keys`). A call without the list is the
+   strict one, because the program that needs another knows its keys.
 9. **The plaintext does not come to the program unless it says so.** If the
    server cannot do it, `reencrypt` fails with `PlaintextNeeded`; the option
    `through_the_client` allows *Decrypt* and *Encrypt* apart, and the
@@ -83,7 +87,7 @@ with two keys. Measured on Cosmian KMS 5.30.0:
     it, since the first trial may have been answered by another server. Then
     the server is asked to open the new data. An error too: additional data,
     or a mode that authenticates, without a tag; a tag that does not depend
-    on the additional data; GCM, CCM, CTR or ChaCha20 without the IV that was used; and
+    on the additional data; GCM, CCM, CTR, ChaCha20 or (from 1.6.0 on) OFB and CFB without the IV that was used; and
     new data shorter than the old allows; and an IV that repeats that of
     other data of the same key, in those modes.
 11. **The program keeps its data.** The library does not walk a database: the

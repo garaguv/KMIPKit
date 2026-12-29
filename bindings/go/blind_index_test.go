@@ -1,8 +1,10 @@
 package kmipkit_test
 
 import (
+	"bytes"
 	"database/sql"
 	"encoding/hex"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -68,6 +70,61 @@ func TestCommonBlindIndexVectors(t *testing.T) {
 	}
 	if checked != 15 {
 		t.Fatalf("%d vectors", checked)
+	}
+}
+
+func TestCommonBlindIndexKeyOfAColumn(t *testing.T) {
+	const iban, email = "customers.iban", "customers.email"
+	s := needServer(t)
+	client := s.connect(t, acmeOptions(s))
+	envelope := newEnvelope(t, kmsKey(t, client))
+	// made is the fingerprint of "a", taking any key and only one of the column;
+	// "" if the key is not of it.
+	made := func(key []byte, column string) (any, bound string) {
+		t.Helper()
+		of := func(index *kmipkit.BlindIndex, err error) string {
+			if err != nil {
+				expect(t, kindOf(err) == kmipkit.StatusIntegrity, fmt.Sprint(err))
+				return ""
+			}
+			defer index.Close()
+			return must(index.Fingerprint([]byte("a")))
+		}
+		return of(kmipkit.OpenBlindIndex(envelope, client, key, []byte(column))),
+			of(kmipkit.OpenBoundBlindIndex(envelope, client, key, []byte(column)))
+	}
+	ofIBAN := must(kmipkit.NewBlindIndexKeyFor(envelope, client, []byte(iban)))
+	any, bound := made(ofIBAN, iban)
+	expect(t, any != "" && any == bound, "the key of the column")
+	any, bound = made(ofIBAN, email)
+	expect(t, any == "" && bound == "", "that of another column")
+	ofAny := must(kmipkit.NewBlindIndexKey(envelope, client))
+	any, bound = made(ofAny, iban)
+	expect(t, any != "" && bound == "", "that of no column")
+	before, _ := made(ofAny, email)
+	ofEmail := must(kmipkit.BindBlindIndexKey(envelope, client, ofAny, []byte(email)))
+	any, bound = made(ofEmail, email)
+	expect(t, before != "" && any == before && bound == before, "bound to its column")
+	any, bound = made(ofEmail, iban)
+	expect(t, any == "" && bound == "", "bound to another")
+
+	_, noKey := kmipkit.NewBlindIndexKeyFor(envelope, client, nil)
+	_, notBound := kmipkit.BindBlindIndexKey(envelope, client, ofAny, nil)
+	_, notOpen := kmipkit.OpenBoundBlindIndex(envelope, client, ofIBAN, nil)
+	for _, err := range []error{noKey, notBound, notOpen} {
+		expect(t, kindOf(err) == kmipkit.StatusConfiguration, fmt.Sprint("no name: ", err))
+	}
+	for _, row := range commonRows(t, "blind_index_key_of_a_column") {
+		sealed := must(envelope.Seal(client, bytes.Repeat([]byte{7}, 32), commonHex(row[0])))
+		wantedAny, wantedBound := row[2], ""
+		switch row[1] {
+		case "-":
+			wantedAny = ""
+		case "bound":
+			wantedBound = row[2]
+		}
+		any, bound := made(sealed, iban)
+		expect(t, any == wantedAny && bound == wantedBound, row[0]+": "+any+" "+bound)
 	}
 }
 

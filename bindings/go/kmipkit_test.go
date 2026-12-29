@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net"
 	"os"
 	"os/exec"
@@ -19,6 +20,7 @@ import (
 	"regexp"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -236,6 +238,20 @@ func TestItems(t *testing.T) {
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "not a tag")
 	_, err = kmipkit.Encode(kmipkit.Structure(kmipkit.TagAttributes, nil), kmipkit.EncodingTTLV)
 	expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "nil child")
+	// Nor is another number written in the place of one that does not fit.
+	for _, item := range []kmipkit.Item{
+		{Tag: kmipkit.TagCryptographicLength, Type: kmipkit.ItemTypeInteger, Number: 1<<32 + 256},
+		{Tag: kmipkit.TagState, Type: kmipkit.ItemTypeEnumeration, Number: -1},
+		{Tag: kmipkit.TagLeaseTime, Type: kmipkit.ItemTypeInterval, Number: 1 << 32},
+	} {
+		_, err = kmipkit.Encode(&item, kmipkit.EncodingTTLV)
+		expect(t, errors.Is(err, kmipkit.StatusInvalidArgument), "a number that does not fit in "+item.Type.String())
+	}
+	for _, item := range []*kmipkit.Item{kmipkit.Integer(kmipkit.TagCryptographicLength, math.MinInt32),
+		kmipkit.Enumeration(kmipkit.TagState, uint32(math.MaxUint32)), kmipkit.Interval(kmipkit.TagLeaseTime, math.MaxUint32)} {
+		_, err = kmipkit.Encode(item, kmipkit.EncodingTTLV)
+		expect(t, err == nil, fmt.Sprint(item.Type, " at its limit: ", err))
+	}
 
 	clone := parameters.Clone()
 	clone.Items[0].Number = 1
@@ -280,7 +296,7 @@ func (tr *trace) on(event kmipkit.Event) {
 		if strings.Contains(event.Message, "AsynchronousIndicator") {
 			tr.asynchronous++
 		}
-		if strings.Contains(event.Message, "a vendor's field") {
+		if strings.Contains(event.Message, "0x540002: (hidden)") {
 			tr.vendorFields++
 		}
 	case kmipkit.EventResponse:
@@ -604,6 +620,56 @@ func TestCommonRevocationListsFromText(t *testing.T) {
 	options.CRLFile, options.CRLPEM = "", read("revoked.crl")
 	_, err := kmipkit.Connect(options)
 	expect(t, errors.Is(err, kmipkit.StatusTLS) && strings.Contains(err.Error(), "certificate revoked"), "revoked")
+}
+
+func TestCommonTlsSessionReused(t *testing.T) {
+	s := needServer(t)
+	number := func(line string) int {
+		words := strings.Fields(s.ask(t, line))
+		value, err := strconv.Atoi(words[len(words)-1])
+		if err != nil {
+			t.Fatal(err)
+		}
+		return value
+	}
+	port := number("resumes")
+	resumed := func(options *kmipkit.Options, requests int) int {
+		options.Port = uint16(port)
+		client := s.connect(t, options)
+		defer client.Close()
+		for range requests {
+			if _, err := client.DiscoverVersions(ctx, &kmipkit.DiscoverVersionsRequest{}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return number(fmt.Sprintf("resumed %d", port))
+	}
+	options := s.options()
+	options.Connection = kmipkit.ConnectionPerRequest
+	reused := resumed(options, 3)
+	expect(t, reused > 0, "no session was reused")
+	options = s.options()
+	options.Connection, options.DisableTLSSessionReuse = kmipkit.ConnectionPerRequest, true
+	expect(t, resumed(options, 3) == reused, "a session was reused though told not to")
+	options = s.options()
+	options.CertificateFile, options.KeyFile = s.file("other.pem"), s.file("other.key")
+	options.Version = kmipkit.Version21
+	expect(t, resumed(options, 1) == reused, "a session of another client was reused")
+}
+
+func TestCommonServerNamedByItsCommonName(t *testing.T) {
+	s := needServer(t)
+	port, err := strconv.Atoi(strings.Fields(s.ask(t, "common-name"))[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	options := s.options()
+	options.Host, options.Port, options.ServerName = "127.0.0.1", uint16(port), "kms.example.com"
+	s.connect(t, options).Close()
+	options.RequireSubjectAltName = true
+	_, err = kmipkit.Connect(options)
+	expect(t, errors.Is(err, kmipkit.StatusTLS) && strings.Contains(err.Error(), "Subject Alternative Name"),
+		fmt.Sprint(err))
 }
 
 func TestCommonTlsCheckedWithoutConnecting(t *testing.T) {

@@ -7,6 +7,7 @@ import (
 	"math"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 
@@ -185,13 +186,21 @@ func (s *server) find(ctx context.Context, name string, objectType kmipkit.Objec
 // page: a server that always gives others would never end.
 const most = 100_000
 
+// mostBytes is how long they may be together, of any length each.
+const mostBytes = 16 << 20
+
+// longest is how long the search of a name may take, what Terraform's own
+// providers give an operation: each identifier is one more question, and each
+// answer may take as long as exchange_timeout. The tests change it.
+var longest = 20 * time.Minute
+
 // everyPage gives the identifiers of every page, each once. page is given
 // how many came in the pages before. Not all of them is an error: the object
 // wanted may be one that is missing.
 func everyPage(page func(received int) (*kmipkit.LocateResponse, error)) ([]string, error) {
 	var ids []string
 	known := map[string]bool{}
-	received := 0
+	received, size := 0, 0
 	count := -1 // the most the server has said there are
 	for {
 		located, err := page(received)
@@ -204,7 +213,11 @@ func everyPage(page func(received int) (*kmipkit.LocateResponse, error)) ([]stri
 			if !known[id.Text] {
 				known[id.Text] = true
 				ids = append(ids, id.Text)
+				size += len(id.Text)
 			}
+		}
+		if size > mostBytes {
+			return nil, fmt.Errorf("the identifiers that the server gives for the name are more than %d MiB", mostBytes>>20)
 		}
 		if len(ids) > most {
 			return nil, fmt.Errorf("the server says that more than %d objects have the name", most)
@@ -230,7 +243,12 @@ func everyPage(page func(received int) (*kmipkit.LocateResponse, error)) ([]stri
 
 // one is the only object with the name; an error if there is none or more.
 func (s *server) one(ctx context.Context, name string, objectType kmipkit.ObjectType) (string, error) {
-	found, err := s.find(ctx, name, objectType)
+	limited, cancel := context.WithTimeout(ctx, longest)
+	defer cancel()
+	found, err := s.find(limited, name, objectType)
+	if err != nil && limited.Err() != nil && ctx.Err() == nil {
+		return "", fmt.Errorf("the search of the name %q took more than %v, and was left. Give the identifier of the object", name, longest)
+	}
 	if err != nil {
 		return "", err
 	}
@@ -244,8 +262,15 @@ func (s *server) one(ctx context.Context, name string, objectType kmipkit.Object
 	case 1:
 		return found[0], nil
 	}
+	var some []string
+	for _, id := range found[:min(len(found), 20)] {
+		some = append(some, shown(id))
+	}
+	if len(some) < len(found) {
+		some = append(some, "...")
+	}
 	return "", fmt.Errorf("the server has %d of %s named %q: %s. Give the identifier of the one wanted",
-		len(found), what, name, strings.Join(found, ", "))
+		len(found), what, name, strings.Join(some, ", "))
 }
 
 // settle activates the object if it must be Active and is not, and gives
@@ -256,19 +281,19 @@ func (s *server) settle(ctx context.Context, id string, activate bool, custom ..
 		return nil, err
 	}
 	if f == nil {
-		return nil, fmt.Errorf("the server says it has no object %s", id)
+		return nil, fmt.Errorf("the server says it has no object %s", shown(id))
 	}
 	if !activate || f.state == kmipkit.StateActive {
 		return f, nil
 	}
 	if f.state != 0 && f.state != kmipkit.StatePreActive {
-		return nil, fmt.Errorf("the object %s is %s, and KMIP has no way back to Active", id, f.state)
+		return nil, fmt.Errorf("the object %s is %s, and KMIP has no way back to Active", shown(id), f.state)
 	}
 	if _, err := s.Activate(ctx, kmipkit.NewActivateRequest(kmipkit.TextID(id))); err != nil {
 		return nil, err
 	}
 	if f, err = s.read(ctx, id, custom...); err == nil && f == nil {
-		err = fmt.Errorf("the server says it has no object %s", id)
+		err = fmt.Errorf("the server says it has no object %s", shown(id))
 	}
 	return f, err
 }
@@ -314,7 +339,7 @@ func (s *server) recustom(ctx context.Context, id string, before, wanted map[str
 		return err
 	}
 	if f == nil {
-		return fmt.Errorf("the server says it has no object %s", id)
+		return fmt.Errorf("the server says it has no object %s", shown(id))
 	}
 	object := kmipkit.TextID(id)
 	for _, key := range keys {
@@ -401,6 +426,8 @@ var arguments = strings.NewReplacer(
 	"`Options.HTTPSPath`", "`https_path`", "`Options.Connection`", "`connection`",
 	"`Options.ConnectTimeout`", "`connect_timeout`", "`Options.ExchangeTimeout`", "`exchange_timeout`",
 	"`Options.Timeout`", "`timeout`", "`Options.InsecureSkipVerification`", "`insecure`",
+	"`Options.RequireSubjectAltName`", "`require_subject_alt_name`",
+	"`Options.DisableTLSSessionReuse`", "`disable_tls_session_reuse`",
 )
 
 // explain is what an error says, with what may fix it.

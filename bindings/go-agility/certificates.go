@@ -172,12 +172,12 @@ func certificatesWith(ctx context.Context, client sender, within time.Duration, 
 	if within < 0 {
 		return nil, argument("the time is negative (%v)", within)
 	}
-	size, err := options.size()
+	given, err := options.toC()
 	if err != nil {
 		return nil, err
 	}
 	done, err := runSteps(ctx, client, false, func(version C.uint32_t, steps **C.kmip_agility_steps, e **C.kmip_agility_error) C.kmip_status {
-		return C.kmip_agility_certificates_start(C.uint64_t(within/time.Second), size, version, steps, e)
+		return C.kmip_agility_certificates_start_with(C.uint64_t(within/time.Second), &given, version, steps, e)
 	})
 	if err != nil {
 		return nil, err

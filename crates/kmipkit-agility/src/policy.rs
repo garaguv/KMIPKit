@@ -30,12 +30,14 @@ pub struct Policy {
     pub(crate) version: String,
     pub(crate) serial: u64,
     pub(crate) deprecated: bool,
+    /// The key that signed it ([`TrustedKey::id`]), if it was asked.
+    pub(crate) signer: Option<String>,
     pub(crate) recipes: Vec<Recipe>,
     pub(crate) rules: Vec<Rule>,
 }
 
 /// The longest name of a policy, in bytes.
-const MAX_NAME: usize = 1024;
+pub(crate) const MAX_NAME: usize = 1024;
 
 /// How a kind of key is made: the object type and the attributes of a
 /// *Create* or, for a key pair, of a *Create Key Pair*.
@@ -245,7 +247,7 @@ impl Policy {
     /// [`SigningKey::sign`]: crate::SigningKey::sign
     pub fn from_signed_yaml(text: &str, keys: &[TrustedKey]) -> Result<Policy, PolicyError> {
         yaml::check_size(text.len())?;
-        let signed = signature::verified(text, keys).map_err(|message| {
+        let (signed, key) = signature::verified(text, keys).map_err(|message| {
             PolicyError::Invalid(Problem {
                 line: 0,
                 column: 0,
@@ -256,6 +258,7 @@ impl Policy {
         let mut policy = Policy::from_yaml(signed)?;
         // The whole file, signature included: as the central server names it.
         policy.version = version_of(text)?;
+        policy.signer = Some(key.id().to_string());
         Ok(policy)
     }
 
@@ -360,6 +363,7 @@ impl Policy {
             version: self.version.clone(),
             serial: self.serial,
             deprecated: false,
+            signer: self.signer.clone(),
             recipes: self.recipes.clone(),
             rules,
         };
@@ -407,6 +411,7 @@ pub(crate) fn combine(members: &[&Policy], floor: Option<&Policy>) -> Result<Pol
         version: String::new(),
         serial: 0,
         deprecated: false,
+        signer: None,
         recipes: Vec::new(),
         rules: Vec::new(),
     };
@@ -441,10 +446,13 @@ pub(crate) fn combine(members: &[&Policy], floor: Option<&Policy>) -> Result<Pol
     }
     let positions = vec![Position::default(); combined.recipes.len()];
     check_recipes(&combined, &positions).map_err(|problem| {
+        if problem.key == "recipes" {
+            return whole(problem.message);
+        }
         let owner = combined
             .recipes
             .iter()
-            .find(|recipe| problem.key == format!("recipes.{}", recipe.name))
+            .find(|recipe| problem.key == names::one_line(&format!("recipes.{}", recipe.name)))
             .map(|recipe| recipe.owner.clone())
             .unwrap_or_default();
         let below = match floor {
@@ -642,6 +650,7 @@ fn parse(text: &str) -> Result<Policy, Problem> {
         version: String::new(),
         serial,
         deprecated,
+        signer: None,
         recipes,
         rules,
     };
@@ -1052,8 +1061,8 @@ fn read_values(field: Tag, node: Node, key: &str) -> Result<Values, Problem> {
 
 /// The type `field`'s values are compared as: the type `kmipkit` reads
 /// it with ([`names::scalar`]); for a field it cannot tell the type of, a
-/// text, which a number or a boolean is compared with by how it is written
-/// (`engine::among`). A list of mixed types is refused even then: it is a
+/// text, which a number, a boolean or bytes are compared with by how they are
+/// written (`engine::among`). A list of mixed types is refused even then: it is a
 /// mistake whatever the type.
 fn scalar_of(field: Tag, texts: &[(String, Position)], key: &str) -> Result<Scalar, Problem> {
     if let Some(scalar) = names::scalar(field) {
@@ -1083,6 +1092,10 @@ fn scalar_of(field: Tag, texts: &[(String, Position)], key: &str) -> Result<Scal
     }
 }
 
+/// The most recipes, times rules, that a policy has, and that those in force
+/// at once have together: each recipe is put through each rule.
+const MOST_CHECKS: usize = 64 * 1024;
+
 /// A recipe its own rules would refuse makes the policy invalid: the
 /// request `Guard::create_key` sends for it, in each version of KMIP that
 /// has all its attributes, is put through the policy as any request is.
@@ -1096,6 +1109,16 @@ fn check_recipes(policy: &Policy, positions: &[Position]) -> Result<(), Problem>
             || of_the_name(rule.field)
             || rule.when.iter().any(|(field, _)| of_the_name(*field))
     };
+    let (recipes, rules) = (policy.recipes.len(), policy.rules.len());
+    if recipes * rules > MOST_CHECKS {
+        return Err(problem(
+            Position::default(),
+            "recipes",
+            format!(
+                "{recipes} recipes and {rules} rules: each recipe is checked against each rule, and at most {MOST_CHECKS} are"
+            ),
+        ));
+    }
     for (recipe, at) in policy.recipes.iter().zip(positions) {
         let key = format!("recipes.{}", recipe.name);
         let mut checked = false;
@@ -1111,8 +1134,10 @@ fn check_recipes(policy: &Policy, positions: &[Position]) -> Result<(), Problem>
             }
             checked = true;
             let message = engine::recipe_message(recipe, version, "a-name-of-the-program");
-            let outcome =
-                engine::evaluate(policy, &message, false, |rule| !depends_on_the_name(rule));
+            // Nor those that only warn, which refuse nothing.
+            let outcome = engine::evaluate(policy, &message, false, |rule| {
+                !depends_on_the_name(rule) && !matches!(rule.effect, Effect::Warn(_))
+            });
             if let Some(refused) = outcome.refused.first() {
                 return Err(problem(
                     *at,

@@ -21,7 +21,7 @@ use crate::channel;
 use crate::generated::measured::MEASURED;
 use crate::policy::{Makes, Policy, Recipe};
 use crate::store::{Connect, Shared, lock};
-use crate::yaml::MAX_BYTES;
+use crate::yaml::{MAX_BYTES, MAX_ITEMS};
 use crate::{LOG_TARGET, names};
 
 /// A key the verification asked a server for: what is made, its algorithm,
@@ -134,7 +134,9 @@ pub struct KmsCheck {
     pub result: Result<KmsReport, String>,
 }
 
-/// What a program answered to a check, or why there is no answer.
+/// What a program answered to a check, or why there is no answer. The texts,
+/// here and in what it holds, are the program's own words or its KMS's, as they
+/// came. Escape them before a terminal, a page or a log.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum CheckOutcome {
@@ -407,7 +409,12 @@ impl KmsCheck {
 
 impl KmsReport {
     fn from_json(value: &Json) -> Option<KmsReport> {
-        let recipes = value["recipes"].as_array()?.iter().map(|recipe| {
+        let recipes = value["recipes"].as_array()?;
+        // No more than a policy may have.
+        if recipes.len() > MAX_ITEMS {
+            return None;
+        }
+        let recipes = recipes.iter().map(|recipe| {
             let can = [Capability::Yes, Capability::No, Capability::Unknown]
                 .into_iter()
                 .find(|can| recipe["can"] == can.word())
@@ -467,8 +474,13 @@ impl CheckOutcome {
         let why = || text_of(&value["why"]);
         Some(match value["state"].as_str()? {
             "checked" => {
-                let connections = value["connections"].as_array()?.iter();
-                CheckOutcome::Checked(connections.map(KmsCheck::from_json).collect())
+                let connections = value["connections"].as_array()?;
+                // Each takes far more than its text, however short this is.
+                if connections.len() > MAX_ITEMS {
+                    let why = format!("it reports over {MAX_ITEMS} connections");
+                    return Some(CheckOutcome::Failed(why));
+                }
+                CheckOutcome::Checked(connections.iter().map(KmsCheck::from_json).collect())
             }
             "no connections" => CheckOutcome::NoConnections,
             "invalid" => CheckOutcome::Invalid(why()?),
@@ -655,6 +667,30 @@ mod tests {
         };
         assert!(why.contains("\"asleep\""), "{why}");
         assert_eq!(CheckOutcome::from_json(&json!({})), None);
+    }
+
+    #[test]
+    fn a_report_has_no_more_than_so_many_connections_and_recipes() {
+        let read = |count: usize| {
+            let connections = vec![json!(0); count];
+            CheckOutcome::from_json(&json!({ "state": "checked", "connections": connections }))
+        };
+        let Some(CheckOutcome::Checked(checks)) = read(MAX_ITEMS) else {
+            panic!("not read")
+        };
+        assert_eq!(checks.len(), MAX_ITEMS);
+        let Some(CheckOutcome::Failed(why)) = read(MAX_ITEMS + 1) else {
+            panic!("read")
+        };
+        assert!(why.contains("over 1024 connections"), "{why}");
+
+        let recipe = json!({ "recipe": "dek", "can": "yes", "why": "because" });
+        let report = |count: usize| {
+            let recipes = vec![recipe.clone(); count];
+            KmsReport::from_json(&json!({ "kmip": "2.1", "recipes": recipes }))
+        };
+        assert!(report(MAX_ITEMS).is_some());
+        assert!(report(MAX_ITEMS + 1).is_none());
     }
 
     /// Closed while it connects to one, it connects to no other.

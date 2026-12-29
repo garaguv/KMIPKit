@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from ctypes import addressof, byref, c_void_p, sizeof, string_at
+from collections.abc import Callable, Iterable
+from ctypes import addressof, byref, c_char_p, c_void_p, cast, sizeof, string_at
 from dataclasses import dataclass
+from datetime import timedelta
 from enum import IntEnum
 from typing import Any
 
@@ -21,6 +22,7 @@ from ._owned import (
     bare,
     c_bytes,
     c_text,
+    encoded,
     expect,
     flag,
     known,
@@ -38,16 +40,17 @@ from .migration import (
     WITHOUT_PRIVATE_KEY,
     Encrypted,
     KeySignature,
+    OldKey,
     SignWith,
     encrypted_to_c,
     keeping,
+    old_keys_to_c,
     parameters,
     sign_with_to_c,
     signature_to_c,
 )
 from .policy import Policy, read_key_request
 from .rotation import (
-    INVENTORY,
     KEY,
     MIGRATE,
     REENCRYPT,
@@ -62,8 +65,8 @@ from .rotation import (
     Rotated,
     Sender,
     answered,
-    inventory_of,
     now,
+    read_inventory,
     rotated_of,
     run,
     stopping,
@@ -259,16 +262,18 @@ class Guard(Owned):
 
     def decide(self, message: Item) -> Verdict:
         """What the policies say of `message`: the request hook's answer."""
-        # shortcut: an immutable copy of the message, which nobody can wipe;
-        # when the core gives an item to C without one, use that.
-        data = message.encode()
+        # It may carry a key, and the credentials of the client.
+        data = encoded(message)
         decision = _ffi.Decision(size=sizeof(_ffi.Decision))
-        with self._use() as handle:
-            check(
-                lambda error: lib().kmip_agility_guard_decide(
-                    handle, data, len(data), byref(decision), error
+        try:
+            with self._use() as handle:
+                check(
+                    lambda error: lib().kmip_agility_guard_decide(
+                        handle, cast(data, c_char_p), len(data), byref(decision), error
+                    )
                 )
-            )
+        finally:
+            wipe(data)
         try:
             return _verdict(
                 decision.verdict,
@@ -460,6 +465,7 @@ class Guard(Owned):
         *,
         cryptographic_parameters: Item | None = None,
         through_the_client: bool = False,
+        old_keys: Iterable[OldKey] = (),
     ) -> Encrypted | None:
         """Encrypts `data`, which an old key did, under the key in use named
         `name`, which has to be what the recipe says now; None if that key
@@ -475,6 +481,13 @@ class Guard(Owned):
         the memory of the C libraries is wiped, but Python cannot wipe the
         `bytes` it was in, which stay until that memory is used again.
 
+        What `data` says of its key and of its parameters is not believed (from
+        1.6.0 on): `old_keys` are the keys whose data is encrypted again, each
+        with the parameters of its data, and both have to be those of one of
+        them. Without any, the key has to be the one in use, or one it
+        replaced, as the server's links say, and the data has to have a tag that
+        the server checks. Other data is `REFUSED`, and is not decrypted.
+
         `WRONG_DATA` if what the server encrypted is not the same data."""
         return now(
             self._reencrypt(
@@ -484,6 +497,7 @@ class Guard(Owned):
                 data,
                 cryptographic_parameters=cryptographic_parameters,
                 through_the_client=through_the_client,
+                old_keys=old_keys,
             )
         )
 
@@ -496,6 +510,7 @@ class Guard(Owned):
         *,
         cryptographic_parameters: Item | None = None,
         through_the_client: bool = False,
+        old_keys: Iterable[OldKey] = (),
     ) -> Encrypted | None:
         """`reencrypt` over the connections of `pool`, without blocking the event loop."""
         return await self._reencrypt(
@@ -505,6 +520,7 @@ class Guard(Owned):
             data,
             cryptographic_parameters=cryptographic_parameters,
             through_the_client=through_the_client,
+            old_keys=old_keys,
         )
 
     async def _reencrypt(
@@ -516,6 +532,7 @@ class Guard(Owned):
         *,
         cryptographic_parameters: Item | None = None,
         through_the_client: bool = False,
+        old_keys: Iterable[OldKey] = (),
     ) -> Encrypted | None:
         through = flag(through_the_client, "through_the_client")
         with keeping() as keep:
@@ -529,6 +546,7 @@ class Guard(Owned):
                     encrypted=encrypted_to_c(data, keep),
                     cryptographic_parameters=parameters(cryptographic_parameters, keep),
                     options=THROUGH_THE_CLIENT if through else 0,
+                    **old_keys_to_c(old_keys, keep),
                 )
             ).encrypted
 
@@ -642,19 +660,25 @@ class Guard(Owned):
         finally:
             wipe(held)
 
-    def inventory(self, client: Client, page_size: int = 500) -> Inventory:
+    def inventory(
+        self, client: Client, page_size: int = 500, *, time_limit: timedelta | None = None
+    ) -> Inventory:
         """The keys `client` sees, and of each, which policies it was made
         under, whether the rules would allow it today and whether it is due
         to rotate. It only reads: `page_size` keys in each *Locate*, then a
-        request for each key. It fails only if the keys cannot be listed."""
-        return now(self._inventory(Now(client), page_size))
+        request for each key. It fails only if the keys cannot be listed.
 
-    async def inventory_async(self, pool: AsyncPool, page_size: int = 500) -> Inventory:
+        `time_limit`: how long it may take in all (None or
+        zero: an hour; negative: for as long as it takes). If the server has not
+        ended its list by then, it fails; if it has, those left have their `error`
+        (from 1.6.0 on)."""
+        return now(read_inventory(Now(client), page_size, time_limit, self))
+
+    async def inventory_async(
+        self, pool: AsyncPool, page_size: int = 500, *, time_limit: timedelta | None = None
+    ) -> Inventory:
         """`inventory` over the connections of `pool`, without blocking the event loop."""
-        return await self._inventory(pool, page_size)
-
-    async def _inventory(self, client: Sender, page_size: int = 500) -> Inventory:
-        return inventory_of((await run(self, client, INVENTORY, page_size=page_size)).answer)
+        return await read_inventory(pool, page_size, time_limit, self)
 
     def close(self) -> None:
         """Frees it, once the calls in progress on it end; its listener is

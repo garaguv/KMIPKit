@@ -28,7 +28,8 @@ client.activate(&key).send()?;
 // The server encrypts with it.
 let gcm = CryptographicParameters::new()
     .block_cipher_mode(BlockCipherMode::Gcm)
-    .tag_length(16) // in bytes: GCM needs it
+    .iv_length(96) // in bits
+    .tag_length(16) // in bytes: GCM needs both
     .random_iv(true); // the server makes the IV
 let encrypted = client.encrypt(&key, b"the data to protect").parameters(gcm).send()?;
 ```
@@ -40,7 +41,8 @@ with the fields the specification gives that operation.
 ## Status
 
 Version 1.5.1 (the first stable release was 1.0.0). Only a MAJOR
-version breaks a program, but for 1.5.0, the one exception. Releases are tagged `rust-vX.Y.Z`, built
+version breaks a program, though a MINOR may be stricter
+([stability](https://github.com/garaguv/KMIPKit/blob/rust-v1.5.1/docs/rust/stability.md)). Releases are tagged `rust-vX.Y.Z`, built
 by CI and published to crates.io ([releases](https://github.com/garaguv/KMIPKit/blob/rust-v1.5.1/docs/releases.md)); what
 each changes is in the [changelog](https://github.com/garaguv/KMIPKit/blob/rust-v1.5.1/crates/kmipkit/CHANGELOG.md). It is tested against the test cases OASIS
 publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one
@@ -93,9 +95,9 @@ clone by path ([installation](https://github.com/garaguv/KMIPKit/blob/rust-v1.5.
 | `profile-files` | off | Loading server profiles and the tables of vendors from YAML files at run time (`Profile::from_file`, `vendors::load_file`), and the crate `saphyr-parser`. |
 | `opentelemetry` | off | Metrics and spans of each call through OpenTelemetry (`kmipkit::telemetry`), and the crate `opentelemetry`. |
 
-By default it depends on eight crates: `openssl`, `openssl-sys` and `foreign-types`,
-which `openssl` is made on, `zeroize`, `serde_json`, `serde_core`, `roxmltree` and
-`log`, the facade its logs are written to.
+By default it depends on nine crates: `openssl`, `openssl-sys` and `foreign-types`,
+which `openssl` is made on, `zeroize`, `serde_json`, `serde_core`, `roxmltree`,
+`log`, the facade its logs are written to, and, on Linux and macOS, `nix`.
 
 ```rust
 // With the feature `tokio`: the same client, with `.await`.

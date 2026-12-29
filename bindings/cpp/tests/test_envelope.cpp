@@ -1,5 +1,6 @@
 // Envelope encryption through the C library, against the server of the test server that
 // authenticates its Encrypt and Decrypt (it says it is Acme KMS).
+#include "cases.hpp"
 #include "test_harness.hpp"
 
 #include <fstream>
@@ -417,6 +418,50 @@ int main() {
             }
             KMIP_CHECK_EQ(checked, 15);
         }},
+        {"common_blind_index_key_of_a_column", [&] {
+            auto client = Client::connect(options);
+            const Envelope envelope(kms_key(client));
+            const std::string iban = "customers.iban", email = "customers.email";
+            // The fingerprint of `a` with the key, taking any and only one of the column; empty if it
+            // is not of the column.
+            const auto of = [&](std::span<const std::uint8_t> key, const std::string& column) {
+                std::pair<std::string, std::string> made;
+                try {
+                    made.first = BlindIndex(envelope, client, key, column).fingerprint("a");
+                } catch (const IntegrityError&) {
+                }
+                try {
+                    made.second = BlindIndex::open_bound(envelope, client, key, column).fingerprint("a");
+                } catch (const IntegrityError&) {
+                }
+                return made;
+            };
+            const std::pair<std::string, std::string> none;
+            const auto of_iban = BlindIndex::new_key(envelope, client, iban);
+            const auto opened = of(of_iban, iban);
+            KMIP_CHECK(!opened.first.empty() && opened.first == opened.second);
+            KMIP_CHECK(of(of_iban, email) == none);
+            const auto of_any = BlindIndex::new_key(envelope, client);
+            KMIP_CHECK(!of(of_any, iban).first.empty() && of(of_any, iban).second.empty());
+            const std::string before = of(of_any, email).first;
+            KMIP_CHECK(!before.empty());
+            const auto of_email = BlindIndex::bind_key(envelope, client, of_any, email);
+            KMIP_CHECK(of(of_email, email) == std::pair(before, before));
+            KMIP_CHECK(of(of_email, iban) == none);
+            (void)error_of<Error>(
+                [&] { (void)BlindIndex::new_key(envelope, client, ""); }, ErrorKind::Configuration);
+            (void)error_of<Error>(
+                [&] { (void)BlindIndex::bind_key(envelope, client, of_any, ""); }, ErrorKind::Configuration);
+            (void)error_of<Error>(
+                [&] { (void)BlindIndex::open_bound(envelope, client, of_iban, ""); },
+                ErrorKind::Configuration);
+            const std::vector<std::uint8_t> key(32, 7);
+            for (const auto& row : rows("blind_index_key_of_a_column")) {
+                const auto made = of(envelope.seal(client, key, from_hex(row[0])), iban);
+                KMIP_CHECK_EQ(made.first, row[1] == "-" ? std::string() : row[2]);
+                KMIP_CHECK_EQ(made.second, row[1] == "bound" ? row[2] : std::string());
+            }
+        }},
         {"a_new_key_of_a_blind_index_outlives_its_kms_key_and_what_is_no_key_does_not_open", [&] {
             auto client = Client::connect(options);
             const std::string rotated = kms_key(client);
@@ -457,7 +502,7 @@ int main() {
                 KMIP_CHECK(refused.kind() == ErrorKind::Server);
             }
         }},
-        {"the_data_keys_are_cleared_while_other_threads_seal", [&] {
+        {"common_envelope_cleared_while_calls_run", [&] {
             std::vector<Client> clients;
             for (int t = 0; t < 5; ++t) {
                 clients.push_back(Client::connect(options));
@@ -490,6 +535,15 @@ int main() {
                 done = true;
             });
             late.reading.get_future().wait();
+            // It waits for the calls running.
+            threads.emplace_back([&] {
+                try {
+                    envelope.segment_size(1024);
+                } catch (...) {
+                    ++failures;
+                }
+            });
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
             envelope.clear_data_keys();
             late.cleared.set_value();
             for (auto& thread : threads) {

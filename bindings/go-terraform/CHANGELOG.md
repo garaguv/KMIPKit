@@ -11,6 +11,28 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `require_subject_alt_name = true`: the name of the server is looked for only in the *Subject
+  Alternative Name* of its certificate, as RFC 9525 asks ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
+- The connections of the provider after the first offer the server the TLS session of an earlier one, and the
+  handshake is shorter. `disable_tls_session_reuse = true` makes a whole handshake for
+  every connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
+
+### Changed
+
+- The search of an object by its name is left after 20 minutes, or if the identifiers the server
+  gives are more than 16 MiB together: the error says to give the Unique Identifier
+  ([docs/terraform.md](../../docs/terraform.md#adopt-keys-that-exist)).
+
+### Fixed
+
+- An error of `key`, or of `KMIP_KEY`, says what is wrong and not what was written there, which may be
+  the key itself.
+- An identifier that is not a plain word is quoted in the warnings and the errors, with its control
+  characters as escapes.
+- An error that lists the objects with one name lists twenty.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

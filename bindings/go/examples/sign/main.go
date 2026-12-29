@@ -28,16 +28,16 @@ var pss = kmipkit.WithParameters(kmipkit.CryptographicParameters{
 }.Item())
 
 // verify says whether signature is the signature of data, as the server says.
-func verify(ctx context.Context, client *kmipkit.Client, publicKey string, data string, signature []byte) (bool, error) {
+func verify(ctx context.Context, client *kmipkit.Client, publicKey kmipkit.ID, data string, signature []byte) (bool, error) {
 	verified, err := client.SignatureVerify(ctx,
-		kmipkit.NewSignatureVerifyRequest(kmipkit.TextID(publicKey), []byte(data), signature, pss))
+		kmipkit.NewSignatureVerifyRequest(publicKey, []byte(data), signature, pss))
 	if err != nil {
 		return false, err
 	}
 	return verified.ValidityIndicator == kmipkit.ValidityIndicatorValid, nil
 }
 
-func example(ctx context.Context, client *kmipkit.Client, privateKey, publicKey string) error {
+func example(ctx context.Context, client *kmipkit.Client, privateKey, publicKey kmipkit.ID) error {
 	if err := common.Activate(ctx, client, privateKey); err != nil {
 		return err
 	}
@@ -46,7 +46,7 @@ func example(ctx context.Context, client *kmipkit.Client, privateKey, publicKey 
 	}
 	document := "pay 100 to Ana"
 
-	signed, err := client.Sign(ctx, kmipkit.NewSignRequest(kmipkit.TextID(privateKey), []byte(document), pss))
+	signed, err := client.Sign(ctx, kmipkit.NewSignRequest(privateKey, []byte(document), pss))
 	if err != nil {
 		return err
 	}
@@ -80,8 +80,8 @@ func withKeyPair(ctx context.Context, client *kmipkit.Client) error {
 	if err != nil {
 		return err
 	}
-	privateKey := pair.PrivateKeyUniqueIdentifier.Text
-	publicKey := pair.PublicKeyUniqueIdentifier.Text
+	privateKey := pair.PrivateKeyUniqueIdentifier
+	publicKey := pair.PublicKeyUniqueIdentifier
 	defer common.Retire(ctx, client, publicKey)
 	defer common.Retire(ctx, client, privateKey)
 	return example(ctx, client, privateKey, publicKey)

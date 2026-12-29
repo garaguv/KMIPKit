@@ -402,9 +402,12 @@ class BatchResults:
 
 def _write_options(batch: Batch, handle: int) -> None:
     """Tells the C batch `handle`, that of `batch`, what its attributes say."""
-    c = _lib()
+    c = _library.lib()
     error_continuation = number(batch.error_continuation, c_uint32, "Batch.error_continuation")
     asynchronous = number(batch.asynchronous, c_uint32, "Batch.asynchronous")
+    # What an attempt that sent nothing said, and the batch no longer does.
+    error = c_void_p()
+    check(c.kmip_batch_clear_settings(handle, byref(error)), error)
     if error_continuation:
         error = c_void_p()
         check(
@@ -414,10 +417,9 @@ def _write_options(batch: Batch, handle: int) -> None:
     if asynchronous:
         error = c_void_p()
         check(c.kmip_batch_set_asynchronous(handle, asynchronous, byref(error)), error)
-    # Also False: it may have been True when it could not be sent.
-    any_order = flag(batch.any_order, "Batch.any_order")
-    error = c_void_p()
-    check(c.kmip_batch_set_any_order(handle, any_order, byref(error)), error)
+    if flag(batch.any_order, "Batch.any_order"):
+        error = c_void_p()
+        check(c.kmip_batch_set_any_order(handle, True, byref(error)), error)
     settings = {name: getattr(batch, name) for name in CALL_SETTINGS}
     settings["keep_unread_answer"] = kept(batch.keep_unread_answer, "Batch.keep_unread_answer")
     settings["exchange_timeout_ms"] = limit(batch.exchange_timeout_ms, "Batch.exchange_timeout_ms")

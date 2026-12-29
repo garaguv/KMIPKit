@@ -1,6 +1,9 @@
 package kmipkit
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 // The hints of the C ABI (crates/kmipkit-ffi/src/status.rs) as C writes
 // them, and as the package must show them.
@@ -68,6 +71,20 @@ func TestInGo(t *testing.T) {
 		if got := inGo(c.c); got != c.goText {
 			t.Errorf("inGo(%q)\n got %q\nwant %q", c.c, got, c.goText)
 		}
+	}
+}
+
+// A text longer than any of the library's stays as it is.
+func TestALongTextIsNotRewritten(t *testing.T) {
+	longest := "kmip_locate" + strings.Repeat(" ", longestInGo-len("kmip_locate"))
+	if got := strings.TrimSpace(inGo(longest)); got != "Client.Locate" {
+		t.Errorf("the longest text: %q", got)
+	}
+	if longer := longest + " "; inGo(longer) != longer {
+		t.Error("a longer one was rewritten")
+	}
+	if argument := "object_type: " + longest; argumentInGo(argument) != argument {
+		t.Error("a longer one of an argument was rewritten")
 	}
 }
 

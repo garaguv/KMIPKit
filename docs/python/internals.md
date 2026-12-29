@@ -111,8 +111,8 @@ tests that need them are skipped.
 | `tests/test_docs.py` | This guide: [below](#how-the-guide-is-checked). |
 
 The battery [`verifications/python`](../../verifications/python/README.md)
-runs every check of the Rust battery against a real server, with this
-package.
+runs the checks of the Rust battery against a real server, with this
+package: all but those of [the suites that only Rust has](../../verifications/README.md#the-suites).
 
 ## How the guide is checked
 

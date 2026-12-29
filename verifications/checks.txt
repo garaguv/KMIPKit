@@ -1483,7 +1483,7 @@ row attributes | Rotate Name | set with Create and read back | Create (AES-256, 
 row attributes | Rotate Offset | set with Create and read back | Create (AES-256, the attribute RotateOffset(3600)); Get Attributes (the attribute)
 row attributes | Sensitive | set with Create and read back | Create (AES-256, the attribute Sensitive(true)); Get Attributes (the attribute)
 row attributes | Usage Limits | set with Create and read back | Create (AES-256, the attribute UsageLimits(UsageLimits { total: 1000, count: None, unit: Object })); Get Attributes (the attribute)
-row attributes | Vendor Attribute | set with Create and read back | Create (AES-256, the attribute Vendor(VendorAttribute { vendor_identification: "kmipkit", attribute_name: "interop", attribute_value: Some(TextString("a vendor value")) })); Get Attributes (the attribute)
+row attributes | Vendor Attribute | set with Create and read back | Create (AES-256, the attribute Vendor(VendorAttribute { vendor_identification: "kmipkit", attribute_name: "interop", attribute_value: [AttributeValue: (hidden)] })); Get Attributes (the attribute)
 request 2.1 Activation Date
 changes ActivationDate, AlternativeName, AlternativeNameType, AlternativeNameValue, ApplicationData, ApplicationNamespace, ApplicationSpecificInformation, Attribute, AttributeName, AttributeValue, BlockCipherMode, Comment, ContactInformation, CryptographicParameters, CryptographicUsageMask, DeactivationDate, Description, Extractable, Link, LinkType, LinkedObjectIdentifier, NISTKeyType, Name, NameType, NameValue, ObjectGroup, PKCS_12FriendlyName, PaddingMethod, ProcessStartDate, ProtectStopDate, ProtectionLevel, ProtectionPeriod, ProtectionStorageMask, QuantumSafe, RotateAutomatic, RotateInterval, RotateName, RotateNameType, RotateNameValue, RotateOffset, Sensitive, UsageLimits, UsageLimitsTotal, UsageLimitsUnit, VendorIdentification
   <Operation type="Enumeration" value="Create"/>
@@ -1522,7 +1522,7 @@ row attributes | Rotate Interval | set on an existing object and read back | Cre
 row attributes | Rotate Name | set on an existing object and read back | Create (AES-256); Add Attribute (RotateName(RotateName { value: "kmipkit-interop-rotated", name_type: UninterpretedTextString })), or Modify Attribute if the object has it already; Get Attributes (the attribute)
 row attributes | Rotate Offset | set on an existing object and read back | Create (AES-256); Add Attribute (RotateOffset(3600)), or Modify Attribute if the object has it already; Get Attributes (the attribute)
 row attributes | Sensitive | set on an existing object and read back | Create (AES-256); Add Attribute (Sensitive(true)), or Modify Attribute if the object has it already; Get Attributes (the attribute)
-row attributes | Vendor Attribute | set on an existing object and read back | Create (AES-256); Add Attribute (Vendor(VendorAttribute { vendor_identification: "kmipkit", attribute_name: "interop", attribute_value: Some(TextString("a vendor value")) })), or Modify Attribute if the object has it already; Get Attributes (the attribute)
+row attributes | Vendor Attribute | set on an existing object and read back | Create (AES-256); Add Attribute (Vendor(VendorAttribute { vendor_identification: "kmipkit", attribute_name: "interop", attribute_value: [AttributeValue: (hidden)] })), or Modify Attribute if the object has it already; Get Attributes (the attribute)
 request 2.1 Activation Date
 changes ActivationDate, AlternativeName, AlternativeNameType, AlternativeNameValue, ApplicationData, ApplicationNamespace, ApplicationSpecificInformation, Attribute, AttributeName, AttributeValue, BlockCipherMode, Comment, ContactInformation, CryptographicParameters, DeactivationDate, Description, Link, LinkType, LinkedObjectIdentifier, Name, NameType, NameValue, ObjectGroup, PKCS_12FriendlyName, PaddingMethod, ProcessStartDate, ProtectStopDate, ProtectionLevel, ProtectionPeriod, QuantumSafe, RotateInterval, RotateName, RotateNameType, RotateNameValue, RotateOffset, Sensitive, VendorIdentification
   <Operation type="Enumeration" value="AddAttribute"/>
@@ -1563,7 +1563,7 @@ row operations | Locate | by Rotate Name | Create (AES-256, the attribute Rotate
 row operations | Locate | by Rotate Offset | Create (AES-256, the attribute RotateOffset(3600)); Create another without it; Locate (the attribute)
 row operations | Locate | by Sensitive | Create (AES-256, the attribute Sensitive(true)); Create another without it; Locate (the attribute)
 row operations | Locate | by Usage Limits | Create (AES-256, the attribute UsageLimits(UsageLimits { total: 1000, count: None, unit: Object })); Create another without it; Locate (the attribute)
-row operations | Locate | by Vendor Attribute | Create (AES-256, the attribute Vendor(VendorAttribute { vendor_identification: "kmipkit", attribute_name: "interop", attribute_value: Some(TextString("a vendor value")) })); Create another without it; Locate (the attribute)
+row operations | Locate | by Vendor Attribute | Create (AES-256, the attribute Vendor(VendorAttribute { vendor_identification: "kmipkit", attribute_name: "interop", attribute_value: [AttributeValue: (hidden)] })); Create another without it; Locate (the attribute)
 request 2.1 by Activation Date
 changes ActivationDate, AlternativeName, AlternativeNameType, AlternativeNameValue, ApplicationData, ApplicationNamespace, ApplicationSpecificInformation, Attribute, AttributeName, AttributeValue, BlockCipherMode, Comment, ContactInformation, CryptographicParameters, CryptographicUsageMask, DeactivationDate, Description, Extractable, Link, LinkType, LinkedObjectIdentifier, NISTKeyType, ObjectGroup, PKCS_12FriendlyName, PaddingMethod, ProcessStartDate, ProtectStopDate, ProtectionLevel, ProtectionPeriod, ProtectionStorageMask, QuantumSafe, RotateAutomatic, RotateInterval, RotateName, RotateNameType, RotateNameValue, RotateOffset, Sensitive, UsageLimits, UsageLimitsTotal, UsageLimitsUnit, VendorIdentification
   <Operation type="Enumeration" value="Locate"/>
@@ -5910,6 +5910,8 @@ request 2.1
     <AttributeReference type="Enumeration" value="CryptographicAlgorithm"/>
     <AttributeReference type="Enumeration" value="CryptographicLength"/>
     <AttributeReference type="Enumeration" value="CryptographicUsageMask"/>
+    <AttributeReference type="Enumeration" value="Sensitive"/>
+    <AttributeReference type="Enumeration" value="Extractable"/>
     <AttributeReference type="Enumeration" value="InitialDate"/>
     <AttributeReference type="Enumeration" value="ActivationDate"/>
     <AttributeReference type="Enumeration" value="ProtectStopDate"/>

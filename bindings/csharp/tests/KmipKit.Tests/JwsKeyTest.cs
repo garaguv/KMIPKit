@@ -87,6 +87,49 @@ public class JwsKeyTest
     }
 
     [Fact]
+    public void CommonKeyErrorAfterTheServerWasAsked()
+    {
+        using Client client = Connect();
+        Id key = client.CreateAesKey(256).WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
+            .Send().UniqueIdentifier;
+        client.Activate(key).Send();
+        string tooLong = new('a', 1025);
+        using var envelope = new Envelope(key);
+        using var none = new Envelope(tooLong);
+        byte[] sealedData = envelope.Seal(client, "data"u8.ToArray(), default);
+        var read = Assert.ThrowsAny<KmipException>(() => JwsKey.Read(client, key));
+        var rewrapped = Assert.ThrowsAny<KmipException>(() => envelope.Rewrap(client, sealedData, tooLong));
+        var unsealed = Assert.ThrowsAny<KmipException>(() => none.Seal(client, "data"u8.ToArray(), default));
+        var wrapped = Assert.ThrowsAny<KmipException>(() => Byok.Wrap(client, key, Cloud.Aws, "none"u8.ToArray()));
+        Assert.Equal((ErrorKind.Configuration, false), (read.Kind, read.NothingWasSent));
+        Assert.Equal((ErrorKind.Configuration, false), (rewrapped.Kind, rewrapped.NothingWasSent));
+        Assert.Equal((ErrorKind.Configuration, true), (wrapped.Kind, wrapped.NothingWasSent));
+        Assert.Equal((ErrorKind.Configuration, true), (unsealed.Kind, unsealed.NothingWasSent));
+    }
+
+    [Fact]
+    public void CommonLaterRequestRefused()
+    {
+        using Client client = Connect();
+        Id key = client.CreateAesKey(256).WithUsage(CryptographicUsageMask.Encrypt | CryptographicUsageMask.Decrypt)
+            .Send().UniqueIdentifier;
+        client.Activate(key).Send();
+        using var envelope = new Envelope(key);
+        byte[] sealedData = envelope.Seal(client, "data"u8.ToArray(), default);
+        client.SetRequestHook(message => message.Find(Tag.Operation)!.EnumerationValue is Operation.Destroy or Operation.Encrypt
+            ? Verdict.Refuse("not now") : Verdict.Send());
+        void Refused(bool nothingWasSent, Action call)
+        {
+            var refused = Assert.ThrowsAny<KmipException>(call);
+            Assert.Equal((ErrorKind.Refused, nothingWasSent), (refused.Kind, refused.NothingWasSent));
+            Assert.Contains("not now", refused.Message);
+        }
+        Refused(false, () => envelope.Rewrap(client, sealedData, key));
+        Refused(false, () => client.Retire(key, Structures.RevocationReason(RevocationReasonCode.Superseded)).Send());
+        Refused(true, () => client.Destroy(key).Send());
+    }
+
+    [Fact]
     public void CommonJwtVectors()
     {
         using Client client = Connect();

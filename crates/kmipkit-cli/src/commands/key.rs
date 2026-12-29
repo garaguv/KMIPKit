@@ -20,7 +20,7 @@ use super::{ALGORITHM, DRY_RUN, GROUP, NAME, YES, describe, line, named, number,
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag, many};
 use crate::connection::Settings;
 use crate::server::every_page;
-use crate::{Done, FINDINGS, Failure, OK, items};
+use crate::{Done, FINDINGS, Failure, OK, items, one_line};
 
 const STATE: Flag = flag(
     "state",
@@ -189,6 +189,29 @@ pub const COMMANDS: &[Command] = &[
     ),
 ];
 
+/// The most bytes that the identifiers of a list take: the server chooses how
+/// long each is.
+const MOST_BYTES: usize = 64 << 20;
+
+/// [`every_page`], or an error if the identifiers take more than [`MOST_BYTES`].
+fn every_id(
+    limit: usize,
+    mut page: impl FnMut(usize) -> Result<(Vec<String>, Option<i32>), Failure>,
+) -> Result<(Vec<String>, Option<bool>), Failure> {
+    let mut bytes = 0;
+    every_page(limit, |received| {
+        let (ids, located) = page(received)?;
+        bytes += ids.iter().map(String::len).sum::<usize>();
+        if bytes > MOST_BYTES {
+            return Err(Failure::Other(
+                format!("the server lists identifiers of more than {MOST_BYTES} bytes in all"),
+                Some("--limit N asks for fewer keys".into()),
+            ));
+        }
+        Ok((ids, located))
+    })
+}
+
 /// 9999-12-31T23:59:59Z. The last date there is means none (KMIP 2.1 6.1.28).
 const FAR: i64 = 253_402_300_799;
 
@@ -247,7 +270,7 @@ fn list(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
     let skipped = number(args, "offset", "a number")?.unwrap_or(0);
     let integer = |of: usize| i32::try_from(of).unwrap_or(i32::MAX);
     let skipped_items = i32::try_from(skipped).unwrap_or(i32::MAX);
-    let (found, more) = every_page(limit, |received| {
+    let (found, more) = every_id(limit, |received| {
         // One more than the limit, to know whether there are more.
         let mut call = client
             .locate()
@@ -269,7 +292,7 @@ fn list(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
         let located = page
             .located_items
             .map(|all| all.saturating_sub(skipped_items));
-        Ok::<_, Failure>((uids.collect(), located))
+        Ok((uids.collect(), located))
     })?;
     match more {
         Some(true) => eprintln!(
@@ -283,10 +306,7 @@ fn list(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
         Some(false) => {}
     }
     if args.on("ids") {
-        let text: String = found
-            .iter()
-            .map(|id| id.replace('\n', "\\n") + "\n")
-            .collect();
+        let text: String = found.iter().map(|id| one_line(id) + "\n").collect();
         return Ok(Done::ok(
             json!({"ids": found, "more": more != Some(false)}),
             text,
@@ -303,7 +323,11 @@ fn list(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
             json!({"id": id, "error": error})
         });
         text.push_str(&match key["error"].as_str() {
-            Some(error) => format!("{id}  (its attributes could not be read: {error})\n"),
+            Some(error) => {
+                one_line(&format!(
+                    "{id}  (its attributes could not be read: {error})"
+                )) + "\n"
+            }
             None => line(&key),
         });
         keys.push(key);
@@ -573,7 +597,9 @@ fn rotate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
         );
         Ok(Done::ok(
             json!({"replaced": id.to_string(), "private_key": private.to_string(), "public_key": public.to_string()}),
-            format!("{id} is replaced by the private key {private} and the public key {public}\n"),
+            one_line(&format!(
+                "{id} is replaced by the private key {private} and the public key {public}"
+            )) + "\n",
         ))
     } else if kind == "Public Key" {
         Err(Failure::Usage(format!(
@@ -583,7 +609,24 @@ fn rotate(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
         let new = client.re_key(&id).send()?.unique_identifier;
         Ok(Done::ok(
             json!({"replaced": id.to_string(), "id": new.to_string()}),
-            format!("{id} is replaced by {new}\n"),
+            one_line(&format!("{id} is replaced by {new}")) + "\n",
         ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_list_of_long_identifiers_has_an_end() {
+        let mut pages = 0;
+        let listed = every_id(usize::MAX, |received| {
+            pages += 1;
+            let long = "x".repeat(MOST_BYTES / 4);
+            Ok((vec![format!("{long}{received}")], None))
+        });
+        assert!(matches!(listed, Err(Failure::Other(..))));
+        assert_eq!(pages, 4);
     }
 }

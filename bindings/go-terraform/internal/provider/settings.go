@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"regexp"
 	"strconv"
@@ -36,6 +37,8 @@ type settings struct {
 	Groups        types.String `tfsdk:"groups"`
 	Signatures    types.String `tfsdk:"signature_algorithms"`
 	CRLFile       types.String `tfsdk:"crl_file"`
+	AltNameOnly   types.Bool   `tfsdk:"require_subject_alt_name"`
+	WholeTLS      types.Bool   `tfsdk:"disable_tls_session_reuse"`
 	KMIPVersion   types.String `tfsdk:"kmip_version"`
 	Profile       types.String `tfsdk:"profile"`
 	ProfileFile   types.String `tfsdk:"profile_file"`
@@ -85,6 +88,8 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 		Username:                 text(s.Username, "KMIP_USERNAME"),
 		Password:                 kmipkit.SecretText(text(s.Password, "KMIP_PASSWORD")),
 		InsecureSkipVerification: s.Insecure.ValueBool(),
+		RequireSubjectAltName:    s.AltNameOnly.ValueBool(),
+		DisableTLSSessionReuse:   s.WholeTLS.ValueBool(),
 		// An attribute that is not as KMIP defines it does not hide the
 		// others: a resource reads the few it asks for.
 		UnreadableAttributes: kmipkit.UnreadableAttributesKeep,
@@ -139,7 +144,11 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 			return []byte(said)
 		}
 		read, err := os.ReadFile(said)
-		if err != nil {
+		var why *fs.PathError
+		if name == "key" && errors.As(err, &why) {
+			// Without what was said: it may be the key itself, in another form.
+			wrong(name, "It is neither PEM text nor a file that can be read: "+why.Err.Error()+".")
+		} else if err != nil {
 			wrong(name, err.Error())
 		}
 		return read
@@ -147,6 +156,8 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 	if texts {
 		options.CertificatePEM, options.KeyPEM = contents("cert", cert), contents("key", key)
 	} else {
+		// The library would say the name of a file it cannot read.
+		clear(contents("key", key))
 		options.CertificateFile, options.KeyFile = cert, key
 	}
 

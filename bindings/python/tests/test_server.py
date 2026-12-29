@@ -7,6 +7,8 @@ import asyncio
 import contextlib
 import dataclasses
 import gc
+import pathlib
+import signal
 import socket
 import threading
 import time
@@ -39,6 +41,7 @@ from kmipkit.constants import (
     AsynchronousIndicator,
     AttestationType,
     BatchErrorContinuationOption,
+    Connection,
     CryptographicAlgorithm,
     Encoding,
     EventKind,
@@ -56,6 +59,7 @@ from kmipkit.constants import (
     Tag,
     TimeStamp,
     TlsVersion,
+    TtlvProblem,
     UnreadableAttributes,
     Version,
 )
@@ -71,6 +75,7 @@ from kmipkit.operations import (
 )
 from kmipkit.structures import MessageExtension
 
+from .cases import rows, unhex
 from .conftest import Servers
 from .test_exchange import TRICKLE, Relay
 
@@ -370,6 +375,36 @@ def test_the_signatures_accepted_and_the_revocation_lists(servers: Servers) -> N
         Client(options(servers, crl_file=lists / "no-such.crl"))
 
 
+def test_common_message_of_too_many_items(servers: Servers) -> None:
+    with pytest.raises(kmipkit.InvalidResponse) as refused:
+        Client(options(servers, max_message_items=2))
+    assert refused.value.values is not None
+    assert refused.value.values.ttlv_problem == TtlvProblem.TOO_MANY_ITEMS
+
+    class Asking:
+        """A server that asks once, and what it is answered."""
+
+        def __init__(self, most: int) -> None:
+            self.max_message_items = most
+            self.requests = [unhex(rows("message_of_too_many_items")[0][0])]
+            self.answer = b""
+
+        def exchange(self, request: bytes) -> bytes:
+            return kmipkit.respond(Handler(), request)[0]
+
+        def receive(self) -> bytes | None:
+            return self.requests.pop() if self.requests else None
+
+        def reply(self, response: bytes) -> None:
+            self.answer = response
+
+    for most in (0, 2):
+        asking = Asking(most)
+        with Client.over(asking, Version.V2_1) as client:
+            assert client.serve(Handler()) == ServeEnd.CLOSED
+        assert (b"item limit" in asking.answer) == (most == 2)
+
+
 def test_common_revocation_lists_from_text(servers: Servers) -> None:
     lists = servers.ca.parent
     nothing = (lists / "ca.crl").read_bytes()
@@ -377,6 +412,37 @@ def test_common_revocation_lists_from_text(servers: Servers) -> None:
     Client(options(servers, crl_pem=nothing, crl_file=lists / "ca.crl")).close()
     with pytest.raises(kmipkit.TlsError, match="certificate revoked"):
         Client(options(servers, crl_pem=(lists / "revoked.crl").read_bytes()))
+
+
+def test_common_tls_session_reused(servers: Servers) -> None:
+    port = servers.another("resumes")
+    each = options(servers, port=port, connection=Connection.PER_REQUEST)
+
+    def resumed(using: Options, requests: int) -> int:
+        with Client(using) as client:
+            for _ in range(requests):
+                client.discover_versions()
+        return servers.another(f"resumed {port}")
+
+    reused = resumed(each, 3)
+    assert reused > 0
+    whole = dataclasses.replace(each, disable_tls_session_reuse=True)
+    assert resumed(whole, 3) == reused
+    files = servers.ca.parent
+    other = {"certificate_file": files / "other.pem", "key_file": files / "other.key"}
+    alone = options(servers, port=port, version=Version.V2_1, **other)
+    assert resumed(alone, 1) == reused
+
+
+def test_common_server_named_by_its_common_name(servers: Servers) -> None:
+    named = {
+        "host": "127.0.0.1",
+        "port": servers.another("common-name"),
+        "server_name": "kms.example.com",
+    }
+    Client(options(servers, **named)).close()
+    with pytest.raises(kmipkit.TlsError, match="Subject Alternative Name"):
+        Client(options(servers, **named, require_subject_alt_name=True))
 
 
 ENCRYPTED_KEY_PASSPHRASE = "kmipkit test passphrase"
@@ -827,6 +893,187 @@ def test_a_silent_server_holds_no_other(servers: Servers) -> None:
                 used.handshake()
     with pytest.raises(kmipkit.ListenerClosed):
         listener.incoming()
+
+
+GOOD = "200:application/octet-stream"
+
+
+def posted(servers: Servers, listener: Listener, what: str = "once") -> tuple[str, str | None]:
+    """What a client that posts to `listener` is answered, and the error of accepting it."""
+    said: list[str] = []
+    port = listener.port
+    posting = threading.Thread(target=lambda: said.append(servers.posts(port, what)))
+    posting.start()
+    refused = None
+    try:
+        with listener.accept() as connection:
+            assert connection.serve(Handler()) == ServeEnd.CLOSED
+    except kmipkit.TlsError as error:
+        refused = str(error)
+    posting.join(30)
+    return said[0], refused
+
+
+def test_common_listener_that_knows_its_servers(servers: Servers) -> None:
+    """The client of the tests has the Common Name `client`, and no host name."""
+    for names in (["client"], ("kms.example.com", "client")):
+        with Listener(listening(servers, https=True, server_names=names)) as listener:
+            assert posted(servers, listener) == (GOOD, None)
+    with Listener(listening(servers, https=True, server_names=["kms.example.com"])) as listener:
+        answer, refused = posted(servers, listener)
+        assert answer == "closed"
+        assert refused is not None and "hostname mismatch" in refused.lower()
+    for wrong in ("client", [None], [b"client"]):
+        with pytest.raises(TypeError):
+            Listener(listening(servers, server_names=wrong))
+
+
+def test_common_listener_that_looks_for_what_was_revoked(
+    servers: Servers, tmp_path: pathlib.Path
+) -> None:
+    folder = pathlib.Path(servers.ca).parent
+    none, revoked = ((folder / name).read_bytes() for name in ("ca.crl", "revoked.crl"))
+    lists = tmp_path / "lists.crl"
+    lists.write_bytes(none)
+    with Listener(listening(servers, https=True, crl_file=lists)) as listener:
+        for content, good in ((none, True), (revoked, False), (none, True)):
+            lists.write_bytes(content)
+            answer, refused = posted(servers, listener)
+            assert answer == (GOOD if good else "closed")
+            assert good or (refused is not None and "certificate revoked" in refused)
+    for content, good in ((none, True), (revoked, False)):
+        with Listener(listening(servers, https=True, crl_pem=content)) as listener:
+            assert (posted(servers, listener)[0] == GOOD) == good
+    both = pathlib.Path(servers.ca).read_bytes() + none
+    with pytest.raises(kmipkit.ConfigurationError) as wrong:
+        Listener(listening(servers, ca_file=None, ca_pem=both))
+    assert wrong.value.values is not None and wrong.value.values.setting == "ca_pem"
+
+
+def test_the_options_of_a_listener_show_no_secret() -> None:
+    shown = repr(ListenerOptions(address="a:1", https_path="/kmip?token=hunter2", key_pem=b"key"))
+    assert "address='a:1'" in shown and "https_path='/kmip'" in shown
+    assert "hunter2" not in shown and "key_pem" not in shown
+
+
+def test_a_signal_before_the_handler_begins_refuses_the_request(
+    servers: Servers, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Python raises it as the function that C called is about to start."""
+
+    class Interrupted(Exception):
+        pass
+
+    def interrupt(*_: object) -> None:
+        raise Interrupted
+
+    seen: list[object] = []
+    raised: list[object] = []
+    answers: list[object] = []
+
+    class Puts(Handler):
+        def on_put(self, request: PutRequest) -> None:
+            seen.append(request.unique_identifier)
+
+    def push(port: int) -> None:
+        with Client(options(servers, port=port, version=Version.V2_1)) as server:
+            for name in ("lost", "kept"):
+                if name == "lost":
+                    time.sleep(0.3)  # `serve` waits in C meanwhile
+                    signal.raise_signal(signal.SIGINT)
+                try:
+                    server.put(
+                        unique_identifier=name,
+                        put_function=PutFunction.NEW,
+                        object=symmetric_key(),
+                    )
+                    answers.append("accepted")
+                except kmipkit.ServerError as error:
+                    answers.append(error.result_reason)
+
+    monkeypatch.setattr("sys.unraisablehook", lambda lost: raised.append(lost.exc_type))
+    before = signal.signal(signal.SIGINT, interrupt)
+    try:
+        with Listener(listening(servers)) as listener:
+            pushing = threading.Thread(target=push, args=(listener.port,))
+            pushing.start()
+            with listener.accept() as connection:
+                assert connection.serve(Puts()) == ServeEnd.CLOSED
+            pushing.join(30)
+    finally:
+        signal.signal(signal.SIGINT, before)
+    assert raised == [Interrupted]
+    assert answers == [ResultReason.GENERAL_FAILURE, "accepted"] and seen == ["kept"]
+
+
+@pytest.mark.parametrize("left", [0, 16])
+def test_what_is_left_of_a_function_that_did_not_run_is_no_answer(
+    servers: Servers, monkeypatch: pytest.MonkeyPatch, left: int
+) -> None:
+    """C receives what was in the place of its result: a 0, at times, or a reason."""
+    monkeypatch.setattr("kmipkit.serve._Functions._put", lambda *_: left)
+    with Listener(listening(servers)) as listener:
+        port = listener.port
+
+        def serve() -> None:
+            with listener.accept() as connection:
+                connection.serve(Received())
+
+        serving = threading.Thread(target=serve)
+        serving.start()
+        with Client(options(servers, port=port, version=Version.V2_1)) as server:
+            with pytest.raises(kmipkit.ServerError) as refused:
+                server.put(
+                    unique_identifier="lost", put_function=PutFunction.NEW, object=symmetric_key()
+                )
+            assert refused.value.result_reason == ResultReason.GENERAL_FAILURE
+        serving.join(30)
+
+
+def test_common_listener_that_nobody_holds(servers: Servers) -> None:
+    """A connection that says nothing, and one that posts beside it."""
+    with Listener(listening(servers, https=True)) as listener:
+        assert posted(servers, listener, "silent") == (GOOD, None)
+    one = listening(servers, https=True, max_handshakes_per_address=1, accept_timeout_ms=300)
+    with Listener(one) as listener:
+        said: list[str] = []
+        port = listener.port
+        posting = threading.Thread(target=lambda: said.append(servers.posts(port, "silent")))
+        posting.start()
+        while posting.is_alive():
+            # Its time ends, although a handshake is under way.
+            with pytest.raises((kmipkit.TimeoutFailure, kmipkit.TlsError)):
+                listener.accept()
+        assert said == ["closed"]
+    with pytest.raises(ValueError, match="max_handshakes"):
+        Listener(listening(servers, max_handshakes=-1))
+
+
+def test_common_listener_that_takes_so_many_items(servers: Servers) -> None:
+    """A request of more items than the listener takes, and the same with no such limit."""
+    for most in (2, 0):
+        heard: list[Version] = []
+
+        class Hears(Handler):
+            def on_message(self, version: Version) -> None:
+                heard.append(version)  # noqa: B023 - it is called in this turn
+
+        said: list[str] = []
+        with Listener(listening(servers, https=True, max_message_items=most)) as listener:
+            port = listener.port
+
+            def ask() -> None:
+                said.append(servers.posts(port, "once"))  # noqa: B023 - as above
+
+            posting = threading.Thread(target=ask)
+            posting.start()
+            with listener.accept() as connection:
+                assert connection.serve(Hears()) == ServeEnd.CLOSED
+            posting.join(30)
+        assert said == [GOOD]
+        assert len(heard) == (0 if most else 1)
+    with pytest.raises(ValueError, match="max_message_items"):
+        Listener(listening(servers, max_message_items=-1))
 
 
 def handshake(servers: Servers, listen: ListenerOptions, **client: object) -> bool:

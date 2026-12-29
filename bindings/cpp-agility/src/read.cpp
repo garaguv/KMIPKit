@@ -315,11 +315,15 @@ std::vector<ClientReport> clients_of(const Json& json) {
 }
 
 CentralStatus status_of(const Json& json) {
-    const auto since = [](const Json& of) {
+    const auto date = [](const Json& seconds) {
         return std::chrono::sys_seconds(
-            std::chrono::seconds(static_cast<std::int64_t>(of["since"].number())));
+            std::chrono::seconds(static_cast<std::int64_t>(seconds.number())));
     };
+    const auto since = [&](const Json& of) { return date(of["since"]); };
     CentralStatus status{};
+    if (const Json& at = json["written"]; !at.is_null()) {
+        status.written = date(at);
+    }
     for (const Json& said : json["policies"].array()) {
         status.policies.push_back({
             .name = said["name"].text(),

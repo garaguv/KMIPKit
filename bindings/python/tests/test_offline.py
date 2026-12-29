@@ -4,6 +4,7 @@ modules, and that every function of the C library is used."""
 from __future__ import annotations
 
 import ctypes
+import ctypes.util
 import dataclasses
 import gc
 import os
@@ -47,6 +48,8 @@ NOT_WRAPPED = {
     "kmip_error_clone": "errors are copied into a KmipError",
     # The class of an error says it (test_origin_and_logs.py compares them).
     "kmip_error_origin": "KmipServerError and KmipLibraryError",
+    # The most items are given too, 0 or not.
+    "kmip_item_decode_with": "Item.decode calls kmip_item_decode_within",
     # kmip_item_get_text gives the same text without a copy to free.
     "kmip_item_copy_text": "Item.get_text reads it without a copy",
     # kmip_profile_find says the same and gives the profile found.
@@ -74,6 +77,8 @@ NOT_WRAPPED = {
     "kmip_envelope_key": "Envelope.key gives what it was made with",
     "kmip_listener_options_verifies_clients": "ListenerOptions.verifies_clients reads its field",
     "kmip_item_find_mut": "items read from an Item are copies",
+    "kmip_client_copy_tls_detail": "Client.tls_details asks for the three at once",
+    "kmip_item_memory": "Python frees an Item as soon as nothing refers to it",
 }
 
 
@@ -194,6 +199,51 @@ def test_a_library_of_another_abi_is_refused() -> None:
     assert _library.abi_problem(abi, abi) is None
     with pytest.raises(TypeError, match="check_abi"):
         kmipkit.load_library(check_abi=1)  # type: ignore[arg-type]
+
+
+def test_a_library_in_the_working_directory_is_not_loaded() -> None:
+    library = Path(kmipkit.library_path())
+    code = "import kmipkit\ntry: print(kmipkit.library_path())\nexcept OSError as none: print(none)"
+    for named in ("", library.name):
+        ran = subprocess.run(
+            [sys.executable, "-c", code],
+            env={**os.environ, "KMIPKIT_LIBRARY": named, "LD_LIBRARY_PATH": ""},
+            cwd=library.parent,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert ran.stdout.startswith("the KMIPKit C library (kmipkit_c) cannot be loaded"), named
+
+
+@pytest.mark.parametrize("found", ["libkmipkit_c.dylib", "kmipkit_c.framework/kmipkit_c", None])
+def test_on_macos_only_whole_paths_are_opened(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, found: str | None
+) -> None:
+    """What `find_library` gives there for one of the working directory, and what the
+    loader is given: its search of a name alone begins there."""
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(ctypes.util, "find_library", lambda name: found)
+    monkeypatch.setattr(ctypes, "CDLL", lambda path: path)
+    files = ["libkmipkit_c.dylib", "libkmipkit_c.2.dylib"]
+    opened = [_library.open_library(file) for file in _library.installed("kmipkit_c", files)]
+    assert cast(list[str], opened) == [
+        "/usr/local/lib/libkmipkit_c.dylib",
+        "/usr/local/lib/libkmipkit_c.2.dylib",
+    ]
+    whole = str(tmp_path / files[0])
+    monkeypatch.setattr(ctypes.util, "find_library", lambda name: whole)
+    assert _library.installed("kmipkit_c", files) == [whole, *files]
+
+
+def test_the_environment_does_not_choose_the_library_of_a_program_with_more_rights(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("KMIPKIT_LIBRARY", "/named/libkmipkit_c.so")
+    assert _library._candidates(None) == ["/named/libkmipkit_c.so"]
+    monkeypatch.setattr(_library, "_privileged", lambda: True)
+    assert "/named/libkmipkit_c.so" not in _library._candidates(None)
+    assert _library._candidates("/given.so") == ["/given.so"]
 
 
 def test_names_and_statuses() -> None:
@@ -641,6 +691,40 @@ def test_an_item_prints_its_value() -> None:
     key = Item.bytes(Tag.KEY_MATERIAL, b"top secret")
     assert repr(key) == "<Item KeyMaterial=(10 bytes, hidden)>"
     assert repr(Item.structure(Tag.CRYPTOGRAPHIC_PARAMETERS)) == "<Item CryptographicParameters={}>"
+
+
+def test_a_nested_item_is_printed_without_copies_of_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    empty = Item.structure(Tag.ATTRIBUTES)
+    inner = Item.structure(
+        Tag.KEY_VALUE,
+        Item.structure(Tag.KEY_MATERIAL, Item.bytes(Tag.MODULUS, bytes(8))),
+        empty,
+        empty,
+        Item.text(Tag.COMMENT, ""),
+        Item.text(Tag.COMMENT, " a: {b}, c=d "),
+    )
+    item = Item.structure(Tag.KEY_BLOCK, inner, Item.integer(Tag.CRYPTOGRAPHIC_LENGTH, 64))
+    copied: list[object] = []
+    monkeypatch.setattr(Item, "_copy_of", copied.append)
+    assert repr(item) == (
+        "<Item KeyBlock={KeyValue={KeyMaterial={Modulus=(8 bytes, hidden)}, Attributes={}, "
+        "Attributes={}, Comment=, Comment= a: {b}, c=d }, CryptographicLength=64}>"
+    )
+    assert repr(Item.text(Tag.COMMENT, "")) == "<Item Comment=''>"
+    assert copied == []
+
+
+def test_a_description_that_was_cut_is_shown_up_to_there(monkeypatch: pytest.MonkeyPatch) -> None:
+    cut = "... (cut at 1 MiB, 1234 items not shown whole)"
+    secret = Item.text(Tag.PASSWORD, "hunter2")
+    item = Item.structure(Tag.CREDENTIAL, Item.structure(Tag.CREDENTIAL_VALUE, secret))
+    described = f"Credential\n  CredentialValue\n{cut}\n"
+    monkeypatch.setattr(Item, "describe", lambda _: described)
+    assert repr(item) == f"<Item Credential={{CredentialValue={{}}}} {cut}>"
+    described = f"Comment: abc\n{cut}\n"
+    assert repr(Item.text(Tag.COMMENT, "abcd")) == "<Item Comment='abcd'>"
+    described = f"Password: (hidden)\n{cut}\n"
+    assert repr(secret) == "<Item Password=(hidden)>"
 
 
 def test_a_text_on_several_lines_is_a_text() -> None:

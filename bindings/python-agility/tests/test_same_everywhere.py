@@ -25,6 +25,7 @@ from kmipkit_agility import (
     certificates,
     renew_certificate,
 )
+from kmipkit_agility._owned import ms as _ms
 from kmipkit_agility.migration import (
     encrypted_of,
     encrypted_to_c,
@@ -32,7 +33,6 @@ from kmipkit_agility.migration import (
     signature_of,
     signature_to_c,
 )
-from kmipkit_agility.store import _ms
 
 from .conftest import Server
 from .test_agility import options
@@ -137,6 +137,20 @@ def test_common_agility_reference_stays_one(server: Server) -> None:
         assert "of one kind" in refused(True)
         with pytest.raises(ValueError, match="not a NAME"):
             renew_certificate(client, Id.name(made))
+
+
+def test_common_agility_link_by_name(server: Server) -> None:
+    """The links of a server of KMIP 3.0 may say the name of the object they lead to."""
+    links = options(server, port=server.another("links-by-name"), version=Version.V3_0)
+    with Client(links) as client:
+        found = certificates(client, timedelta(0)).certificates
+        web = next(one for one in found if one.names == ["web"])
+        first, again = (renew_certificate(client, web.unique_identifier) for _ in range(2))
+        for renewed in (first, again):
+            assert renewed.problems == []
+            assert renewed.created.public_key == renewed.replaced.public_key
+            assert renewed.replaced.replaced_by == first.created.unique_identifier
+        assert again.created.unique_identifier == first.created.unique_identifier
 
 
 @pytest.mark.parametrize("reference", [False, True])

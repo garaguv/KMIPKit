@@ -44,6 +44,11 @@ The addon makes a thread when a call needs one and there is none free, and a
 thread without work ends after ten seconds. They are not those of libuv: a
 slow server does not hold up the files or the DNS of the program.
 
+An `Item` is memory of the library behind a small object, freed when that is
+collected. The addon tells V8 how much each one keeps
+(`kmip_item_memory`, `napi_adjust_external_memory`), which counts for when it
+collects.
+
 A function of the program that the library asks (a request hook, a
 transport, a handler, a stream) runs on the thread of JavaScript, in the
 asynchronous context of the call, while the thread of the call waits for what
@@ -87,19 +92,21 @@ the addon was built without `RTLD_DEEPBIND`, which the sanitizer refuses. CI
 does not do it.
 
 The battery [`verifications/node`](../../verifications/node/README.md) runs
-every check of the Rust battery against a real server, with this package.
+the checks of the Rust battery against a real server, with this package: all
+but those of [the suites that only Rust has](../../verifications/README.md#the-suites).
 
 ## Two versions of TypeScript
 
-TypeScript 7 builds and checks the two packages and the battery: `tsc` is that of
+TypeScript 7 builds the two packages, and checks them and the battery, which is not built:
+Node.js runs its TypeScript as it is. In the three, `tsc` is that of
 `@typescript/native`, the name their `package.json` gives to `typescript` 7. The package
 `typescript` is still 6.0, because two things need its JavaScript API, which 7 replaced with
 another: `typescript-eslint`, which takes nothing above 6.0, and the compiler of the
 [guide's fragments](#how-the-guide-is-checked) (`tests/docs.ts`). Both packages have a
 `tsc`, and npm links that of the first by name, `@typescript/native`.
 
-`node.yml` fails when `tsc` is not 7, and when the versions that `typescript-eslint` takes
-change. If 7 is one of them then:
+`node.yml` fails when `tsc` is not 7 in one of the three, and when the versions that
+`typescript-eslint` takes change. If 7 is one of them then:
 
 1. Write `compileFragments` of `tests/docs.ts` with the API of 7.
 2. In the three `package.json`, make `typescript` the 7 and take out `@typescript/native`.

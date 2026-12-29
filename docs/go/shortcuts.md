@@ -51,7 +51,7 @@ Go has no overloading, and the methods named after the operations
   *Revoke* if the object is Active, or in KMIP 3.0 *Deactivate* unless the
   reason is a compromise, *Destroy*), Rust's `client.retire(id, reason)` ([retiring an object](../shortcuts.md#retiring-an-object)).
   `Client`, `Pool` and `AsyncPool` have it:
-  `client.Retire(ctx, kmipkit.TextID(key), reason.Item())`, with
+  `client.Retire(ctx, key, reason.Item())`, with
   `kmipkit.WithState(state)`, a `RetireOption`, for a state the program
   knows. `AsyncPool.Retire` waits for the answer as the pool's other
   methods do; the pool sends the requests one after the other on one of
@@ -63,11 +63,12 @@ no single request to build; a `New…Request` constructor everywhere else.
 
 ```go
 func encryptOnce(ctx context.Context, client *kmipkit.Client, key kmipkit.ID, data []byte) ([]byte, error) {
-	tagLength, randomIV := int32(16), true // in bytes: GCM needs it; and the server makes the IV
+	ivLength, tagLength, randomIV := int32(96), int32(16), true // in bits and in bytes: GCM needs both; and the server makes the IV
 	encrypted, err := client.Encrypt(ctx, kmipkit.NewEncryptRequest(key, data,
 		kmipkit.WithParameters(kmipkit.CryptographicParameters{
 			BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 			CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+			IVLength:              &ivLength,
 			TagLength:              &tagLength,
 			RandomIV:               &randomIV,
 		}.Item()),
@@ -140,10 +141,10 @@ an algorithm as a `CryptographicAlgorithm`, a tag as a `Tag`.
 | `.key_format(format)` | `kmipkit.WithKeyFormat(format)` | get |
 | `.key_wrap_type(type)` | `kmipkit.WithKeyWrapType(wrapType)` | get |
 | `.key_compression(type)` | `kmipkit.WithKeyCompression(compression)` | get |
-| `.wrapped_with(specification)` | `kmipkit.WithWrapping(specification)` | get |
+| `.wrapped_with(specification)` | `kmipkit.WithWrapping(specification)`; a nil one is refused when sending | get |
 | `.attribute(tag)` | `kmipkit.WithAttributeReference(attribute)`: a `Tag` or an *Attribute Reference* item | get attributes |
 | `.compromised_at(seconds)` | `kmipkit.WithCompromisedAt(seconds)` | revoke |
-| `.replacing(current)` | `kmipkit.WithReplacing(current)` | modify attribute |
+| `.replacing(current)` | `kmipkit.WithReplacing(current)`; a nil one is refused when sending (from 1.6.0 on), as that of `WithWrapping` | modify attribute |
 | `.parameters(parameters)` | `kmipkit.WithParameters(item)` | the six cryptographic starts |
 | `.iv(bytes)` | `kmipkit.WithIV(iv)` | encrypt, decrypt |
 | `.additional_data(bytes)` | `kmipkit.WithAdditionalData(data)` | encrypt, decrypt |

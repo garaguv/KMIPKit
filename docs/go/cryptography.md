@@ -43,13 +43,15 @@ requests; kept in a variable, the same option serves *Encrypt* and
 
 ```go
 var (
-	tagLength int32 = 16   // in bytes: GCM needs it
+	ivLength int32 = 96   // in bits
+	tagLength int32 = 16   // in bytes: GCM needs both
 	randomIV        = true // the server makes the IV
 )
 
 var gcm = kmipkit.WithParameters(kmipkit.CryptographicParameters{
 	BlockCipherMode:        kmipkit.BlockCipherModeGCM,
 	CryptographicAlgorithm: kmipkit.CryptographicAlgorithmAES,
+	IVLength:              &ivLength,
 	TagLength:              &tagLength,
 	RandomIV:               &randomIV,
 }.Item())

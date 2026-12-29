@@ -145,6 +145,7 @@ fn each_cloud_opens_each_key_it_takes() {
                 } else {
                     let error = wrapped.expect_err(&case);
                     assert!(matches!(error, Error::Key(_)), "{case}: {error}");
+                    assert!(!error.nothing_was_sent());
                     assert!(error.to_string().contains("does not import"), "{error}");
                 }
                 // Nothing is left, and the key is as it was.
@@ -217,7 +218,7 @@ fn what_the_kms_does_not_wrap_is_never_given() {
         (Wraps::WithoutEncodingOption, "No Encoding"),
         (Wraps::InStructure, "bytes are not a key of this length"),
         (Wraps::OnlyWithAes, "RSA public key"),
-        (Wraps::WithAnotherKey, "with the key `another`"),
+        (Wraps::WithAnotherKey, "kkk...`, of 208 characters, not"),
     ];
     for (wraps, says) in cases {
         for cloud in [Cloud::Aws, AZURE] {

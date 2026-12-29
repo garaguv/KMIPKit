@@ -20,11 +20,12 @@
 //! the server that needs each and why, is in `docs/profiles.md`.
 
 use crate::client::HeaderFields;
-use crate::codec::Naming;
+use crate::codec::{Hidden, Naming};
 use crate::protocol::message::MessageExtension;
 use crate::spec::AsynchronousIndicator;
 use crate::ttlv::Ttlv;
 use crate::vendors::Product;
+use std::fmt;
 use std::time::Duration;
 
 #[cfg(doc)]
@@ -573,7 +574,7 @@ pub(crate) use setting_methods;
 /// ```
 ///
 /// It is `#[non_exhaustive]`: start from [`CallOptions::new`].
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Clone, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct CallOptions {
     /// Whether the server may perform the request asynchronously
@@ -602,6 +603,26 @@ pub struct CallOptions {
     /// ([`Call::values_as_given`](super::Call::values_as_given)). From 1.5.0
     /// on.
     pub values_as_given: bool,
+    /// Whether a text with a zero byte is sent, and not refused: for the C
+    /// library, whose texts have none unless the program gave them as items.
+    #[doc(hidden)]
+    pub texts_as_given: bool,
+}
+
+// The vendor's fields are raw: of their bytes, only how many.
+impl fmt::Debug for CallOptions {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("CallOptions")
+            .field("asynchronous", &self.asynchronous)
+            .field("extensions", &Hidden(&self.extensions))
+            .field("message_extensions", &self.message_extensions)
+            .field("settings", &self.settings)
+            .field("timeout", &self.timeout)
+            .field("client_correlation_value", &self.client_correlation_value)
+            .field("header_fields", &self.header_fields)
+            .field("values_as_given", &self.values_as_given)
+            .finish()
+    }
 }
 
 impl CallOptions {

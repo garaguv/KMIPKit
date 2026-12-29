@@ -5,7 +5,7 @@ import { inspect } from 'node:util';
 import { withArena } from './errors.ts';
 import { Tag } from './constants.ts';
 import type { CryptographicUsageMask, NameType } from './constants.ts';
-import { Item, shown, tagOf, takeText, vendorNameOf } from './item.ts';
+import { copiesOf, Item, shown, tagOf, takeText, vendorNameOf } from './item.ts';
 import type { VendorAttributeName, VendorAttributeValue } from './item.ts';
 import { Owned } from './life.ts';
 import type { Pointer } from './native.ts';
@@ -250,7 +250,7 @@ export class Attributes extends StandardAttributes {
 
   /** A copy of every attribute with tag `tag`. */
   getAll(tag: number): Item[] {
-    return [...this].filter((item) => item.tag === tag);
+    return copiesOf(tag, this.length, (index) => lib().kmip_attributes_at(this.handle, index));
   }
 
   /** Whether there is an attribute with tag `tag`. */
@@ -266,7 +266,11 @@ export class Attributes extends StandardAttributes {
   /** The attributes with their values, as people read them: `<Attributes Name='k',
    * State=PreActive>`. What may be secret is hidden, as `Item` hides it. */
   override toString(): string {
-    const all = [...this].map(shown).join(', ');
+    const all = Array.from(this, (item) => {
+      const said = shown(item);
+      item.dispose();
+      return said;
+    }).join(', ');
     return all === '' ? '<Attributes>' : `<Attributes ${all}>`;
   }
 

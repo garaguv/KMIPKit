@@ -13,6 +13,7 @@ use std::sync::{Arc, Mutex};
 use fake::moving::{AES, KEK, MADE, Moves, PASSWORD, marked, source, with_wrapping_key};
 use fake::wrapping::{CLOUD_KEY, Wraps};
 use fake::{FakeServer, Shared};
+use kmipkit::client::Verdict;
 use kmipkit::protocol::attributes::{
     AlternativeName, Attribute, CryptographicParameters, DeactivationReason, Digest, Link, Name,
     RevocationReason,
@@ -232,6 +233,14 @@ fn has_no_secret(text: &str) {
         assert!(!text.contains(&base64[..base64.len() - 1]), "{text}");
         assert!(!text.contains(&decimal[1..decimal.len() - 1]), "{text}");
     }
+}
+
+/// The name by which a run from `old` knows that it moved `id`.
+fn mark(id: &str) -> Attribute {
+    Attribute::AlternativeName(AlternativeName {
+        value: format!("kmipkit-transfer:old:{id}"),
+        name_type: AlternativeNameType::UninterpretedTextString.into(),
+    })
 }
 
 const EACH: [Version; 3] = Version::ALL;
@@ -859,6 +868,22 @@ fn a_target_that_keeps_no_mark_is_not_given_an_object_twice() {
     );
 }
 
+/// The source was asked before the target.
+#[test]
+fn a_request_refused_at_the_target_does_not_say_that_nothing_was_sent() {
+    let version = Version::V2_1;
+    let both = Moves::ExportAndImport;
+    let pair = Pair::new((version, version), both, both);
+    for (refuses, nothing_was_sent) in [(0, true), (1, false)] {
+        let mut clients = [&pair.from, &pair.to].map(|line| Client::over(line.clone(), version));
+        clients[refuses].set_request_hook(|_| Verdict::Refuse("not now".into()));
+        let [source, target] = &mut clients;
+        let error = transfer(source, target, "old", &pair.journal, &wrapped()).unwrap_err();
+        assert_eq!(error.kind(), kmipkit::ErrorKind::Refused);
+        assert_eq!(error.nothing_was_sent(), nothing_was_sent, "{error}");
+    }
+}
+
 #[test]
 fn a_refusal_is_not_a_cut() {
     let pair = Pair::new(
@@ -1333,12 +1358,6 @@ fn an_object_that_is_not_the_same_differs() {
         Moves::ExportAndImport,
         Moves::ExportAndImport,
     );
-    let mark = |id: &str| {
-        Attribute::AlternativeName(AlternativeName {
-            value: format!("kmipkit-transfer:old:{id}"),
-            name_type: AlternativeNameType::UninterpretedTextString.into(),
-        })
-    };
     let options = wrapped().only(["aes"]).check_use(true);
     for digests in [true, false] {
         pair.target(|target| {
@@ -1386,6 +1405,101 @@ fn an_object_that_is_not_the_same_differs() {
         "{password:#?}"
     );
     assert_eq!(pair.target(|target| target.stored()), 1);
+}
+
+/// The target would take an object with the mark of another for that one.
+#[test]
+fn a_mark_that_the_source_has_is_not_copied() {
+    for moves in [Moves::ExportAndImport, Moves::GetAndRegister] {
+        let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+        pair.source(|source| say(source, "aes-old", mark("aes")));
+        let options = TransferOptions::new().allow_clear_material(true);
+        let options = options.only(["aes-old", "aes"]);
+        let told = |object: &TransferredObject| {
+            (object.lost.iter()).any(|lost| lost.contains("mark") || lost.contains("not copied"))
+        };
+        let rehearsal = pair.run(&options.clone().dry_run(true));
+        assert!(told(of(&rehearsal, "aes-old")), "{rehearsal:#?}");
+        let report = pair.run(&options);
+        assert!(told(of(&report, "aes-old")), "{report:#?}");
+        let aes = of(&report, "aes");
+        assert_eq!(aes.outcome, TransferOutcome::Moved, "{aes:#?}");
+        assert!(!told(aes), "{aes:#?}");
+        assert_eq!(pair.moved("aes"), [aes.target_id.clone().unwrap()]);
+        assert_eq!(pair.moved("aes-old").len(), 1);
+    }
+}
+
+/// Whoever makes objects in the target can give one that name.
+#[test]
+fn an_object_with_only_the_name_is_not_said_to_be_the_key() {
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    let options = wrapped().only(["aes"]);
+    pair.target(|target| target.digests = false);
+    pair.run(&options);
+    std::fs::remove_file(&pair.journal).unwrap();
+
+    // Nothing shows that it is the same: it is told, and not only once.
+    for _ in 0..2 {
+        let report = pair.run(&options);
+        let aes = of(&report, "aes");
+        assert_eq!(aes.outcome, TransferOutcome::Differs, "{aes:#?}");
+        assert!(reason(aes).contains("nothing shows"), "{aes:#?}");
+        assert!(!report.is_complete());
+        assert!(!pair.journal().contains("done"), "{}", pair.journal());
+    }
+    // Its use shows it, and the journal has it from then on.
+    let report = pair.run(&options.clone().check_use(true));
+    assert_eq!(of(&report, "aes").outcome, TransferOutcome::AlreadyThere);
+    let report = pair.run(&options);
+    assert_eq!(of(&report, "aes").outcome, TransferOutcome::AlreadyThere);
+    assert!(report.is_complete());
+}
+
+/// Without the journal too, and whether the target finds by the mark or not.
+#[test]
+fn what_was_destroyed_in_the_target_is_not_made_again() {
+    for ignores in [false, true] {
+        let moves = Moves::GetAndRegister;
+        let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+        pair.target(|target| target.ignores_alternative_names = ignores);
+        let options = TransferOptions::new()
+            .allow_clear_material(true)
+            .only(["password"]);
+        let first = pair.run(&options);
+        let id = of(&first, "password").target_id.clone().unwrap();
+        let mut to = Client::over(pair.to.clone(), Version::V2_1);
+        to.destroy(&id).send().unwrap();
+        std::fs::remove_file(&pair.journal).unwrap();
+        let before = pair.target(|target| target.stored());
+        let report = pair.run(&options);
+        let object = of(&report, "password");
+        assert_eq!(object.outcome, TransferOutcome::NotMoved, "{object:#?}");
+        assert!(
+            reason(object).contains("it is not made again"),
+            "{object:#?}"
+        );
+        assert_eq!(pair.target(|target| target.stored()), before);
+
+        // A target that does not look for it, or that finds nothing by the mark
+        // and destroyed too many to read each: the report says that.
+        std::fs::remove_file(&pair.journal).unwrap();
+        pair.target(|target| {
+            target.refuses_storage = !ignores;
+            target.repeats_names = true;
+            for index in 0..if ignores { 500 } else { 0 } {
+                let key = KeyBlock::raw(vec![1; 32], CryptographicAlgorithm::Aes, 256);
+                let key = ManagedObject::SymmetricKey(key);
+                target.place(&format!("gone-{index}"), key, State::Destroyed, Vec::new());
+            }
+        });
+        let report = pair.run(&options);
+        let told = |note: &&String| note.contains("archived and destroyed");
+        assert_eq!(report.notes.iter().filter(told).count(), 1, "{report:#?}");
+        let object = of(&report, "password");
+        assert_eq!(object.outcome, TransferOutcome::Moved, "{object:#?}");
+    }
 }
 
 /// Cosmian KMS 5.30.0 gives a *Digest* that is not of the *Key Material* of the
@@ -1739,6 +1853,9 @@ fn what_no_object_can_go_without_is_an_error() {
         assert!(matches!(error, Error::Transfer(_)), "{error:?}");
         assert_eq!(error.kind(), kmipkit::ErrorKind::Configuration);
         assert!(error.to_string().contains(why), "{error}");
+        // Only the journal is read before either server is asked.
+        let journal = error.to_string().contains(&*pair.journal.to_string_lossy());
+        assert_eq!(error.nothing_was_sent(), journal, "{error}");
         assert_eq!(pair.target(|target| target.stored()), 1);
     };
     // The name.
@@ -2119,6 +2236,85 @@ fn only_its_owner_reads_the_journal() {
         .permissions()
         .mode();
     assert_eq!(mode & 0o777, 0o600);
+}
+
+/// It is believed: what it says was moved is not moved again.
+#[cfg(unix)]
+#[test]
+fn a_journal_that_others_may_have_written_is_not_read() {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    let options = wrapped().only(["aes"]);
+    pair.run(&options);
+    let refused = |why: &str| {
+        for options in [options.clone(), options.clone().dry_run(true)] {
+            let error = pair.try_run(&options).unwrap_err();
+            assert!(matches!(error, Error::Transfer(_)), "{error:?}");
+            assert!(error.to_string().contains(why), "{error}");
+        }
+    };
+    let mode = |mode| {
+        let mode = std::fs::Permissions::from_mode(mode);
+        std::fs::set_permissions(&pair.journal, mode).unwrap();
+    };
+    mode(0o620);
+    refused("others than its owner can write it");
+    mode(0o602);
+    refused("others than its owner can write it");
+    mode(0o644);
+    pair.run(&options);
+
+    let real = pair.journal.with_extension("real");
+    std::fs::rename(&pair.journal, &real).unwrap();
+    symlink(&real, &pair.journal).unwrap();
+    refused("it is a link");
+    std::fs::remove_file(&pair.journal).unwrap();
+    std::fs::remove_file(&real).unwrap();
+    // A pipe is not waited for.
+    let made = std::process::Command::new("mkfifo")
+        .args(["-m", "600"])
+        .arg(&pair.journal)
+        .status();
+    assert!(made.unwrap().success());
+    refused("not a regular file");
+}
+
+/// What the journal says and the target does not is told.
+#[test]
+fn what_only_the_journal_says_is_told() {
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    pair.target(|target| target.keeps_alternative_names = false);
+    let options = wrapped().only(["aes"]);
+    let only = |report: &TransferReport| {
+        (of(report, "aes").not_compared.iter()).any(|not| not.contains("only the journal"))
+    };
+    let (first, second) = (pair.run(&options), pair.run(&options));
+    assert_eq!(of(&first, "aes").outcome, TransferOutcome::Moved);
+    assert_eq!(of(&second, "aes").outcome, TransferOutcome::AlreadyThere);
+    assert!(!only(&first) && only(&second), "{second:#?}");
+}
+
+/// A source can say as many attributes as a message has room for.
+#[test]
+fn many_attributes_do_not_hold_the_run() {
+    let moves = Moves::ExportAndImport;
+    let pair = Pair::new((Version::V2_1, Version::V2_1), moves, moves);
+    pair.source(|source| {
+        let (mut its, state, bytes) = source.look("kek-source").unwrap();
+        its.extend((0..60_000).map(|number| {
+            let tag = ttlv::TagId::new(0x54_1000 + number).unwrap();
+            Attribute::Other(ttlv::Ttlv::new(tag, ttlv::Value::Integer(1)))
+        }));
+        let key = KeyBlock::raw(bytes.unwrap(), CryptographicAlgorithm::Aes, 256);
+        source.place("kek-source", ManagedObject::SymmetricKey(key), state, its);
+    });
+    let started = std::time::Instant::now();
+    let report = pair.run(&wrapped().only(["kek-source"]));
+    let took = started.elapsed();
+    assert!(of(&report, "kek-source").lost.len() >= 60_000);
+    assert!(took < std::time::Duration::from_secs(30), "{took:?}");
 }
 
 #[test]

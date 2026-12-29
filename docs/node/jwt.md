@@ -33,9 +33,9 @@ token, before base64url. That is all there is to a signer: the class `KmsSigner`
 export class KmsSigner {
   readonly key: JwsKey;
   readonly #client: Client;
-  readonly #privateKey: string;
+  readonly #privateKey: Identifier;
 
-  constructor(client: Client, privateKey: string, key: JwsKey) {
+  constructor(client: Client, privateKey: Identifier, key: JwsKey) {
     this.#client = client;
     this.#privateKey = privateKey;
     this.key = key;

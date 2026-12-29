@@ -36,8 +36,10 @@ class TransferredObject:
     """What became of an object of the source.
 
     Attributes:
-        source_id: Its *Unique Identifier* in the source.
-        target_id: That in the target, or None if it is not there.
+        source_id: Its *Unique Identifier* in the source; empty if it has a
+            zero byte, and `reason` says so.
+        target_id: That in the target, or None if it is not there, or if it
+            has a zero byte, and `reason` says so.
         object_type: Its *Object Type*, by its name in KMIP; None if the
             source did not say.
         name: Its first *Name*, or None.
@@ -86,8 +88,9 @@ class TransferReport:
         json: The report as one JSON document.
         csv: The table of identifiers,
             `source_id,target_id,object_type,name,outcome`, with a line for
-            each object that is in the target. A cell that a spreadsheet
-            would run as a formula begins with `'`.
+            each object that is in the target, but for one with a zero byte
+            in an identifier. What a spreadsheet would run as a formula has
+            a `'` before it.
     """
 
     complete: bool
@@ -241,7 +244,7 @@ def _known(kind: type[_E], value: int) -> _E | int:
 
 def _object(c: Any) -> TransferredObject:
     return TransferredObject(
-        source_id=c.source_id.decode("utf-8"),
+        source_id=_text(c.source_id) or "",
         target_id=_text(c.target_id),
         object_type=_text(c.object_type),
         name=_text(c.name),

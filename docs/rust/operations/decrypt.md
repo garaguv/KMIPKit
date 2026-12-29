@@ -28,6 +28,7 @@ use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm};
 let gcm = CryptographicParameters::new()
     .cryptographic_algorithm(CryptographicAlgorithm::Aes)
     .block_cipher_mode(BlockCipherMode::Gcm)
+    .iv_length(96)
     .tag_length(16);
 let decrypted = client
     .decrypt(&key, ciphertext)
@@ -55,6 +56,7 @@ use kmipkit::spec::{BlockCipherMode, CryptographicAlgorithm};
 let gcm = CryptographicParameters::new()
     .cryptographic_algorithm(CryptographicAlgorithm::Aes)
     .block_cipher_mode(BlockCipherMode::Gcm)
+    .iv_length(96)
     .tag_length(16);
 let answer = client
     .decrypt(&key, ciphertext)

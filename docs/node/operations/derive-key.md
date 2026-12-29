@@ -29,6 +29,7 @@ Data* that the server already has ([*Register*](register.md)), Active and
 with the usage *Derive Key*.
 
 ```ts
+import type { Identifier } from 'kmipkit';
 import {
   Attributes,
   CryptographicAlgorithm,
@@ -40,7 +41,7 @@ import {
   Tag,
 } from 'kmipkit';
 
-async function keyFromPassword(passwordId: string, salt: Buffer): Promise<string> {
+async function keyFromPassword(passwordId: Identifier, salt: Buffer): Promise<Identifier> {
   const parameters = Item.structure(
     Tag.DERIVATION_PARAMETERS,
     cryptographicParameters({ hashingAlgorithm: HashingAlgorithm.SHA_256 }),
@@ -56,7 +57,7 @@ async function keyFromPassword(passwordId: string, salt: Buffer): Promise<string
       .addEnumeration(Tag.CRYPTOGRAPHIC_ALGORITHM, CryptographicAlgorithm.AES)
       .addInteger(Tag.CRYPTOGRAPHIC_LENGTH, 256),
   });
-  return String(derived.uniqueIdentifier);
+  return derived.uniqueIdentifier;
 }
 ```
 
@@ -70,6 +71,7 @@ keeps the keys, and the program has nothing to store: the name of the
 customer is enough to find the key or to make it.
 
 ```ts
+import type { Identifier } from 'kmipkit';
 import {
   Attributes,
   CryptographicAlgorithm,
@@ -82,11 +84,11 @@ import {
   Tag,
 } from 'kmipkit';
 
-async function customerKey(masterId: string, customer: string): Promise<string> {
+async function customerKey(masterId: Identifier, customer: string): Promise<Identifier> {
   const name = `customer-${customer}`;
   const found = (await client.locate({ name })).uniqueIdentifiers ?? [];
-  if (found.length > 0) {
-    return String(found[0]);
+  if (found[0] !== undefined) {
+    return found[0];
   }
   const parameters = Item.structure(
     Tag.DERIVATION_PARAMETERS,
@@ -106,7 +108,7 @@ async function customerKey(masterId: string, customer: string): Promise<string> 
       .addUsage(CryptographicUsageMask.ENCRYPT | CryptographicUsageMask.DECRYPT),
   });
   await client.activate(derived.uniqueIdentifier);
-  return String(derived.uniqueIdentifier);
+  return derived.uniqueIdentifier;
 }
 ```
 

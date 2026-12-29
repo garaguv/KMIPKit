@@ -77,7 +77,8 @@ await traced.close();
 `event.text` is all of it as text.
 
 - **It never shows** a key, data, an IV, a signature or a password: only
-  the size of the first ones, and `(hidden)` for a password. It does show names, identifiers and numbers.
+  the size of the first ones, and `(hidden)` for a password and for a vendor's text or
+  number, which KMIP does not say what it is. It does show names, identifiers and numbers.
 - It is told a moment after the thing happens, and nothing waits for it: a
   slow function delays the rest of the program, not the exchange. What it
   throws is a warning of the process.
@@ -93,6 +94,9 @@ a file:
 KMIPKIT_LOG=debug node server.js
 KMIPKIT_LOG=debug KMIPKIT_LOG_FILE=kmipkit.log node server.js
 ```
+
+From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with
+capabilities) reads neither variable.
 
 **From the program**, to a function, for the logger it has:
 

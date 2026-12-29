@@ -29,6 +29,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.ToIntFunction;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 
@@ -113,7 +114,7 @@ class ClientTest {
             assertEquals(ErrorKind.SERVER, unknown.kind());
             assertTrue(unknown.resultMessage().contains("0x540002"), unknown.resultMessage());
             assertFalse(unknown.isNotInVersion());
-            assertTrue(lastRequest(events).contains("a vendor's field"));
+            assertTrue(lastRequest(events).contains("0x540002: (hidden)"));
             GetResponse again = client.send(get, new Call().asynchronous(AsynchronousIndicator.PROHIBITED));
             assertEquals(ObjectType.SYMMETRIC_KEY, again.objectType());
             assertTrue(lastRequest(events).contains("AsynchronousIndicator"));
@@ -321,6 +322,38 @@ class ClientTest {
             () -> Client.connect(server.options().crlPem(revoked)));
         assertEquals(ErrorKind.TLS, refused.kind());
         assertTrue(refused.getMessage().contains("certificate revoked"), refused.getMessage());
+    }
+
+    @Test
+    void commonTlsSessionReused() {
+        TestServer server = TestServer.get();
+        int port = Integer.parseInt(server.ask("resumes").split(" ")[1]);
+        ToIntFunction<ClientOptions> resumed = options -> {
+            try (Client client = Client.connect(options.port(port))) {
+                for (int sent = 0; sent < 3; sent++) {
+                    client.discoverVersions(new DiscoverVersionsRequest());
+                }
+            }
+            return Integer.parseInt(server.ask("resumed " + port).split(" ")[2]);
+        };
+        int reused = resumed.applyAsInt(server.options().connection(ConnectionMode.PER_REQUEST));
+        assertTrue(reused > 0);
+        assertEquals(reused, resumed.applyAsInt(
+            server.options().connection(ConnectionMode.PER_REQUEST).disableTlsSessionReuse(true)));
+        assertEquals(reused, resumed.applyAsInt(server.options().version(KmipVersion.V2_1)
+            .certificateFile(server.file("other.pem")).keyFile(server.file("other.key"))));
+    }
+
+    @Test
+    void commonServerNamedByItsCommonName() throws IOException {
+        TestServer server = TestServer.get();
+        int port = Integer.parseInt(server.ask("common-name").split(" ")[1]);
+        ClientOptions named = server.options().host("127.0.0.1").port(port).serverName("kms.example.com");
+        Client.connect(named).close();
+        KmipException refused = assertThrows(KmipException.class,
+            () -> Client.connect(named.requireSubjectAltName(true)));
+        assertEquals(ErrorKind.TLS, refused.kind());
+        assertTrue(refused.getMessage().contains("Subject Alternative Name"), refused.getMessage());
     }
 
     @Test
@@ -543,5 +576,20 @@ class ClientTest {
             .keyPem("-----BEGIN PRIVATE KEY-----".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         assertFalse(options.toString().contains("hunter2"), options.toString());
         assertFalse(options.toString().contains("PRIVATE"), options.toString());
+        options.httpsPath("/kmip?token=hunter2");
+        assertTrue(options.toString().contains("httpsPath=/kmip,"), options.toString());
+        assertFalse(options.toString().contains("hunter2"), options.toString());
+    }
+
+    @Test
+    void aTextOfTheServerStaysOnItsLine() {
+        String sent = "a\nb\r\t\u001b[0m\u2028\\";
+        String shown = "a\\nb\\r\\t\\u{1b}[0m\\u{2028}\\\\";
+        assertEquals("ActivateRequest[uniqueIdentifier=" + shown + "]",
+            new ActivateRequest().uniqueIdentifier(sent).toString());
+        assertEquals("[" + shown + ", REFERENCE:" + shown + "]", Show.value(List.of(Id.of(sent), Id.reference(sent))));
+        assertEquals("X[text=" + shown + "]", Show.structure("X", "text", sent));
+        // The identifier itself is the text.
+        assertEquals(sent, Id.of(sent).toString());
     }
 }

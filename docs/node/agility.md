@@ -102,7 +102,7 @@ async function example(client: Client, guard: Guard): Promise<void> {
   try {
     // 2. A DES key: the rule "no-des" refuses it, and nothing is sent.
     const made = await client.send(symmetricKey(CryptographicAlgorithm.DES, 64));
-    await retire(client, String(made.uniqueIdentifier));
+    await retire(client, made.uniqueIdentifier);
     throw new Error('the policy did not refuse a DES key');
   } catch (error) {
     if (!(error instanceof Refused)) throw error;
@@ -140,7 +140,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.key(client, name)` | The identifier of the *Active* key named `name`. |
 | `guard.rotate(client, recipe, name, offset?)` | Gives it new material. `offset` is the seconds until the new key is *Active*. Gives a `Rotated`. |
 | `guard.rotateIfDue(client, recipe, name, offset?)` | The same if the key is older than the `rotate_every` of its recipe; if not, `null`. |
-| `guard.inventory(client, pageSize?)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate* (500). |
+| `guard.inventory(client, pageSize?, options?)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate* (500). `InventoryOptions` has the `timeLimitMs`, from 1.6.0 on: how long it may take in all ([how long it may take](../agility.md#the-inventory)), an hour without it, and with 0; negative, for as long as it takes; and the [`signal`](#with-an-asyncpool-and-stopping-a-task). |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `publicState`, `replacedState` and `replacedPublicState`, read afterwards (`null` if one could not be); and `problems`. |
 | `RotationProblem`, `RotationProblemKind` | The `message`, with the identifier of the key, and the `kind`: `'name not moved'`, `'not active'`, `'dates'`, `'replaced not active'`, `'not marked'`, `'unread'`, `'not as recipe'` ([what to do with each](../agility.md#rotating-a-key)); `'other'`, one of a later library. |
 | `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory)): the `keys` there are, so `new Inventory(some, complete)` writes only those, or as the program changed them (from 1.4.0 on; before, what the server had said). Of each: `uniqueIdentifier`, `objectType`, `names`, `state`, `algorithm`, `length`, `quantumSafe`, `madeUnder`, `policies` and `recipe` (those its mark names), `today`, `due` and `error`, why it could not be read. What is not known is `null`. |
@@ -178,7 +178,8 @@ const key = await guard.key(client, name);
 const order = Buffer.from('order 1: 3 pens');
 const gcm = {
   blockCipherMode: BlockCipherMode.GCM,
-  tagLength: 16, // in bytes: GCM needs it
+  ivLength: 96, // in bits
+  tagLength: 16, // in bytes: GCM needs both
   cryptographicAlgorithm: CryptographicAlgorithm.AES,
 };
 // To encrypt, the server makes the IV, and returns it.
@@ -281,7 +282,7 @@ policy nor a guard: a client is enough.
 
 | Item | What it is |
 |---|---|
-| `certificates(client, withinMs, options?)` | The certificates the client sees: a `CertificateInventory`. `withinMs` is in milliseconds; `CertificatesOptions` has the `pageSize`, the *Maximum Items* of each *Locate* (500), and the [`signal`](#with-an-asyncpool-and-stopping-a-task). |
+| `certificates(client, withinMs, options?)` | The certificates the client sees: a `CertificateInventory`. `withinMs` is in milliseconds; `CertificatesOptions` has the `pageSize`, the *Maximum Items* of each *Locate* (500), the `timeLimitMs` of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory), and the [`signal`](#with-an-asyncpool-and-stopping-a-task). |
 | `renewCertificate(client, certificate, options?)` | Has the server issue it again: a `Renewed`. `certificate` and the `publicKey` may be an `Id.reference`, a *Reference* of KMIP 3.0 (from 1.4.0 on). `RenewalOptions`, all of which may be left out: `offset`, in seconds; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; the `attributes` of the request, an array of `Item`; and the [`signal`](#with-an-asyncpool-and-stopping-a-task). A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name. |
 | `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `uniqueIdentifier`, `names`, `state`, `subject`, `alternativeNames`, `issuer`, `serialNumber`, `notBefore`, `notAfter`, `publicKey`, `replacedBy`, `expiring` and `error`; from 1.4.0 on, `signatureAlgorithm` (its name in OpenSSL), `keyAlgorithm` (that of its public key, its name in KMIP) and `keyLength` (of an RSA, a DSA or an EC key). What is not known is `null`. |
 | `Renewed` | `created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `'not as replaced'` is only of a renewal. |
@@ -321,7 +322,7 @@ async function expiring(client: Client): Promise<void> {
 
 <!-- node-example: bindings/node-agility/examples/certificate-expiry.ts#renew -->
 ```ts
-async function renew(client: Client, identifier: string): Promise<void> {
+async function renew(client: Client, identifier: Identifier): Promise<void> {
   // Of a new key: with its publicKey, or a certificateRequest.
   const { created, problems } = await renewCertificate(client, identifier);
   console.log(`renewed: ${inspect(created.uniqueIdentifier)} replaces ${inspect(identifier)}`);
@@ -343,7 +344,7 @@ policies](../agility.md#without-policies).
 
 | Item | What it is |
 |---|---|
-| `inventory(client, pageSize?)` | Every key the client sees, compared with nothing: a promise of an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `madeUnder` and `today.rules` are `'not asked'`, `policies` is empty, and `recipe` and `due` are `null`. `error` also says which attribute the server gave and cannot be read. |
+| `inventory(client, pageSize?, options?)` | Every key the client sees, compared with nothing: a promise of an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `madeUnder` and `today.rules` are `'not asked'`, `policies` is empty, and `recipe` and `due` are `null`. `error` also says which attribute the server gave and cannot be read. |
 | `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. It writes the keys and the certificates there are now, also those of a copy that your program changed. |
 
 The texts of the inventory come from the server: escape them before they go to a
@@ -376,10 +377,11 @@ What each does, and what to be careful with, in every language:
 | Item | What it is |
 |---|---|
 | `guard.migrate(client, recipe, name)` | Replaces the key `name` if it is not what the recipe says now: a `Rotated`, or `null` if there was nothing to do. The new key is named with `MIGRATING_SUFFIX` until it gets the name. |
-| `guard.reencrypt(client, recipe, name, data, options?)` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or `null` if that key had encrypted it already. `ReencryptOptions`: `cryptographicParameters`, those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*), and `throughTheClient`. |
+| `guard.reencrypt(client, recipe, name, data, options?)` | Encrypts under the key in use what an old key encrypted: an `Encrypted`, or `null` if that key had encrypted it already. `ReencryptOptions`: `cryptographicParameters`, those of the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*), `throughTheClient`, and `oldKeys`. |
 | `guard.signDual(client, keys, data)` | Two signatures of `data`, with the keys of two `SignWith`: two `KeySignature`, in the same order. |
 | `guard.verifyDual(client, data, signatures, options?)` | Gives what each is, two `SignatureCheck`, only if the two are what was asked for. `VerifyDualOptions`: `oneIsEnough`, `acceptDenied`, `withoutPrivateKey`. |
 | `Encrypted`, `EncryptedFields` | All that *Decrypt* needs: `uniqueIdentifier` of the key, `data`, `ivCounterNonce`, `authenticatedEncryptionTag`, `authenticatedEncryptionAdditionalData`, `cryptographicParameters` (an `Item`) and `reference` (as in `KeySignature`). `encryptedOf(answer, more?)` takes those an *Encrypt* answered, also of a key that the server named with a *Reference* (from 1.5.0 on). Store all of it, and the old one until then. |
+| `OldKey` | What the program knows of an old key, for `oldKeys` (from 1.6.0 on): its `uniqueIdentifier`, the `cryptographicParameters` the data under it has to say, or `null`, and `reference`. The key and the parameters of the data have to be those of one of them; other data is `REFUSED`, and is not decrypted. Without `oldKeys`, the key in use and those it replaced, by the server's links, and data with a tag ([why](../agility.md#re-encrypting-what-the-old-key-encrypted)). |
 | `SignWith` | A `recipe`, a `name`, and `cryptographicParameters` if needed. |
 | `KeySignature` | `publicKey`, `signature`, `cryptographicParameters` and `reference`: whether the public key is a *Reference* of KMIP 3.0, also in what `signDual` gives from a server that names its keys so; not there if it is not one (from 1.4.0 on). Keep it with the rest; in a request of your own, such a key is `Id.reference(publicKey)`. |
 | `SignatureCheck`, `SignatureState` | The `state` (`VALID`, `INVALID`, `DENIED`, `UNKNOWN`) and, of the last two, `why`. |
@@ -449,7 +451,9 @@ const moved = await guard
   });
 if (moved !== null) {
   // Here a program stores all of `moved`, and only then drops `kept`.
-  const read = await client.decrypt(moved.uniqueIdentifier, moved.data, {
+  const { uniqueIdentifier } = moved;
+  const key = moved.reference ? Id.reference(uniqueIdentifier) : uniqueIdentifier;
+  const read = await client.decrypt(key, moved.data, {
     cryptographicParameters: gcm,
     ivCounterNonce: moved.ivCounterNonce,
     authenticatedEncryptionTag: moved.authenticatedEncryptionTag,
@@ -464,10 +468,19 @@ Two signatures, and whether both are good:
 <!-- node-example: bindings/node-agility/examples/policy-migrate.ts#sign -->
 ```ts
 const contract = Buffer.from('contract 1');
+// An RSA key has to be told how it signs; Ed25519 has one way.
+const pss = cryptographicParameters({
+  cryptographicAlgorithm: CryptographicAlgorithm.RSA,
+  paddingMethod: PaddingMethod.PSS,
+  hashingAlgorithm: HashingAlgorithm.SHA_256,
+  saltLength: 32, // that of the digest
+  maskGenerator: MaskGenerator.MGF1,
+  maskGeneratorHashingAlgorithm: HashingAlgorithm.SHA_256,
+});
 const signed = await guard.signDual(
   client,
   [
-    { recipe: 'archive-rsa', name: rsa },
+    { recipe: 'archive-rsa', name: rsa, cryptographicParameters: pss },
     { recipe: 'archive-ed25519', name: ed25519 },
   ],
   contract,
@@ -508,7 +521,7 @@ while the program runs (`setPolicy`), as a store does at each new version
 // 1. Warn mode: the key is made, and the finding says what would be refused.
 guard.onFinding(report);
 const first = await shortKey(client);
-console.log(`warn mode: made ${first}`);
+console.log(`warn mode: made ${String(first)}`);
 await retire(client, first);
 
 // 2. Enforced: the same request is refused, and nothing is sent.
@@ -525,7 +538,7 @@ try {
 //    from now on follow it.
 guard.setPolicy(Policy.fromYaml(RELAXED));
 const last = await shortKey(client);
-console.log(`policy relaxed: made ${last}`);
+console.log(`policy relaxed: made ${String(last)}`);
 await retire(client, last);
 ```
 
@@ -651,7 +664,7 @@ async function example(pool: AsyncPool, guard: Guard): Promise<void> {
     if (!(error instanceof Refused)) throw error;
     console.log(`refused: ${error.message}`);
   } finally {
-    await pool.retire(String(key), reason());
+    await pool.retire(key, reason());
   }
 }
 ```
@@ -823,21 +836,21 @@ its *Name* is read back, so that nothing of someone else's is removed:
 <!-- node-example: bindings/node-agility/examples/policy-from-kmip.ts#publish -->
 ```ts
 /** Keeps `text` on the server as an Opaque Object named `name`. */
-async function publish(admin: Client, name: string, text: string): Promise<string> {
+async function publish(admin: Client, name: string, text: string): Promise<Identifier> {
   const policy = Item.structure(
     Tag.OPAQUE_OBJECT,
     Item.enumeration(Tag.OPAQUE_DATA_TYPE, POLICY_DATA_TYPE),
     Item.bytes(Tag.OPAQUE_DATA_VALUE, Buffer.from(text)),
   );
-  return String((await admin.register(policy, { name })).uniqueIdentifier);
+  return (await admin.register(policy, { name })).uniqueIdentifier;
 }
 
 /** Removes the object, once its Get Attributes says it is named `name`: never an object of someone
  * else's. */
-async function retirePolicy(admin: Client, identifier: string, name: string): Promise<void> {
+async function retirePolicy(admin: Client, identifier: Identifier, name: string): Promise<void> {
   const answer = await admin.getAttributes(identifier, { attributeReferences: [Tag.NAME] });
   if (answer.attributes?.name === name) await retire(admin, identifier);
-  else console.error(`${identifier} is not named ${name}: left as it is`);
+  else console.error(`${String(identifier)} is not named ${name}: left as it is`);
 }
 ```
 
@@ -858,7 +871,7 @@ for (const { kind } of await store.refresh()) {
 }
 try {
   const made = await client.send(symmetricKey(CryptographicAlgorithm.CHACHA20, 256));
-  await retire(client, String(made.uniqueIdentifier));
+  await retire(client, made.uniqueIdentifier);
   throw new Error('the new version did not refuse ChaCha20');
 } catch (error) {
   if (!(error instanceof Refused)) throw error;
@@ -881,8 +894,10 @@ refused, as the new version says: KMIPKit: the request was refused before it was
 A store given trusted keys (`signedBy`) takes only policies signed with one of
 their private keys, and a new version only if its `serial` is higher than the
 one in force
-([signed policies](../agility/policy-format.md#signed-policies)). The example
-signs the sample policy, sees a change made without the key refused, a later
+([signed policies](../agility/policy-format.md#signed-policies)).
+If they are not given no signature is asked for; an empty array is a
+`RangeError`, as in a central server and in `validate`.
+The example signs the sample policy, sees a change made without the key refused, a later
 signed version put in force, and the first version, put back with its good
 signature, refused for its serial
 ([`policy-signed.ts`](../../bindings/node-agility/examples/policy-signed.ts)):
@@ -911,7 +926,7 @@ try {
   console.log(`the store says: ${change.message}`);
   try {
     const made = await client.send(symmetricKey(CryptographicAlgorithm.AES, 128));
-    await retire(client, String(made.uniqueIdentifier));
+    await retire(client, made.uniqueIdentifier);
     throw new Error('an unsigned change is in force');
   } catch (error) {
     if (!(error instanceof Refused)) throw error;
@@ -962,8 +977,8 @@ The [central server](../agility/central-server.md) serves the policies of its
 folder to the programs `clients.yaml` names, and pushes each new version.
 `CentralServer.start(options)` fails if the folder or `clients.yaml` cannot be
 published. It **keeps the process running** until `close()`; one started in a
-worker (`node:worker_threads`) ends with it, once no call of that worker is in progress: a
-`Listener.accept` without a limit keeps it. It has `address`,
+worker (`node:worker_threads`) ends with it, once no call of that server is in progress;
+other calls of the worker, as a `Listener.accept` without a limit, do not keep it. It has `address`,
 `port`, which a closed one still says, `refresh()` (the names of the policies with a new version), `policies()`
 (a `PublishedPolicy` for each it gives, its `name` and the `uniqueIdentifier` of
 its version; from 1.4.0 on), `status()`
@@ -972,7 +987,9 @@ its version; from 1.4.0 on), `status()`
 (a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a `PolicyStanding`
 and its `StandingState` for each policy), the `problems`, and `hasTrouble`, whether something needs a
 person: a problem, a program that no line of `clients.yaml` names (its `line` is
-`null`), or a policy that a program refused (from 1.5.0 on). `JSON.parse` would
+`null`), a policy that a program refused (from 1.5.0 on) or, from 1.6.0 on, a status
+`written` over 60 seconds ago: the server writes its file every 10, so it does not run, or
+cannot write. `JSON.parse` would
 round a `serial` over 2^53: there it is a `bigint`.
 `validate(folder, options)` (`ValidateOptions`), `deprecate` and `restore` are
 its commands.
@@ -983,12 +1000,14 @@ its commands.
 | Its certificate, and the authorities of the programs' certificates | Required | Below |
 | `address` | `0.0.0.0:5696` | Where it listens; port 0 is any free port |
 | `everyMs`, `pingEveryMs` | 1 s, 10 s | How often it reads the folder, and asks each program whether it is there |
-| `signedBy` | None | The keys every policy must be signed by |
+| `signedBy` | None: no signature is asked for | The keys every policy must be signed by |
 | `clients`, `state` | `clients.yaml` and `.state`, in the folder | The assignments; where it keeps the serials it published |
 | `handshakes`, `handshakeTimeoutMs`, `maxConnections` | `[64, 8]`, 5 s, 2048 | TLS handshakes at once in all and from one address, how long one may take, and connections open |
 | `timeoutMs` | 30 s | How long to wait for each read and write, and so for a program's next request; negative, for ever. From 1.4.0 on, as the two rows below |
 | `acceptTimeoutMs` | 5 min | How long each wait for a connection lasts before the server waits again; negative, for as long as it takes |
-| `maxMessageSize`, `maxDepth` | 16 MiB, 64 | The largest message accepted, in bytes, and the deepest nesting, at most 128 |
+| `maxMessageSize` | 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
+| `maxDepth` | 64 | The deepest nesting accepted, at most 128 |
+| `maxConnectionsPerClient` | 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
 | `messageTimeoutMs` | 120 s, or `timeoutMs` if that is longer or for ever | How long a whole message may take, however its bytes are spread; negative, no limit but `timeoutMs` (from 1.4.0 on) |
 | `minimumTlsVersion` | TLS 1.2 | The oldest TLS accepted |
 | `cipherList`, `cipherSuites` | Mozilla's "intermediate" list for servers; the three suites of TLS 1.3 | The TLS 1.2 ciphers accepted and the TLS 1.3 ones, in OpenSSL's syntax. KMIP Profiles 2.1 (3.1.2) requires `'AES256-SHA256:AES128-SHA256'` of TLS 1.2, which the default leaves out. |
@@ -1012,7 +1031,9 @@ certificate), `address` (from where it connected), `connected`, `listening`,
 `policies` (null if no line of `clients.yaml` matches it) and `deliveries`. A
 `Delivery` is the last version of a policy sent to it: `policy`, `object` (its
 *Unique Identifier*), `answer` (a `DeliveryAnswer`: `'applied'`, `'refused'`, `'failed'` or `'kept'`) and `why`.
-From 1.4.0 on.
+From 1.4.0 on. `identity` and `why`, here and in the status, are text that a program
+chose: take it as untrusted, and escape its control characters before a terminal or a log
+sees it.
 
 A central server and a program of the same process that listens to it
 ([`central.ts`](../../bindings/node-agility/examples/central.ts)):
@@ -1163,7 +1184,7 @@ process.stdout.write(await central.status());
 // Restored: the next version, as it was.
 await restore(folder, 'payments');
 told(await expect(changes, ChangeKind.APPLIED));
-console.log(`made ${await make(client, guard)} again`);
+console.log(`made ${String(await make(client, guard))} again`);
 ```
 
 ## Whether a KMS can make the keys

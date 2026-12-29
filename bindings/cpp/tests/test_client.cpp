@@ -1,3 +1,4 @@
+#include "cases.hpp"
 #include "test_harness.hpp"
 
 #include <atomic>
@@ -95,6 +96,27 @@ struct Whole : Written, Responder {
     }
     std::size_t max_message_size() const override { return carriage->largest; }
     bool asked = false;
+};
+
+/// A server that asks once, and what it is answered.
+struct Asking : CustomTransport, Responder {
+    Asking(std::size_t of, std::shared_ptr<std::string> to) : most(of), answer(std::move(to)) {}
+    std::vector<std::uint8_t> exchange(std::span<const std::uint8_t> sent) override {
+        return respond(Handler{}, sent).response;
+    }
+    Responder* responder() override { return this; }
+    std::optional<std::vector<std::uint8_t>> receive() override {
+        return std::exchange(request, std::nullopt);
+    }
+    void reply(std::span<const std::uint8_t> response) override {
+        answer->assign(response.begin(), response.end());
+    }
+    std::size_t max_message_items() const override { return most; }
+
+    std::size_t most;
+    std::shared_ptr<std::string> answer;
+    std::optional<std::vector<std::uint8_t>> request{
+        unhex_bytes(rows("message_of_too_many_items")[0][0])};
 };
 
 /// One that sends nothing while it is down, and says so.
@@ -472,6 +494,19 @@ int main() {
             }
             KMIP_CHECK(refused);
         }},
+        {"common_message_of_too_many_items", [&] {
+            auto options = server.tls_options();
+            options.max_message_items = 2;
+            const auto refused = error_of<InvalidResponseError>(
+                [&] { (void)Client::connect(options); }, ErrorKind::InvalidResponse);
+            KMIP_CHECK(refused.values()->ttlv_problem == TtlvProblem::TooManyItems);
+            for (const std::size_t most : {std::size_t{0}, std::size_t{2}}) {
+                const auto answer = std::make_shared<std::string>();
+                auto client = Client::over(std::make_unique<Asking>(most, answer), Version::V2_1);
+                KMIP_CHECK(client.serve(Handler{}) == ServeEnd::Closed);
+                KMIP_CHECK_EQ(answer->find("item limit") != std::string::npos, most == 2);
+            }
+        }},
         {"common_revocation_lists_from_text", [&] {
             auto options = server.tls_options();
             options.crl_pem = read_file_bytes(server.dir / "ca.crl");
@@ -482,6 +517,40 @@ int main() {
             options.crl_pem = read_file_bytes(server.dir / "revoked.crl");
             const auto revoked = error_of<TlsError>([&] { (void)Client::connect(options); }, ErrorKind::Tls);
             KMIP_CHECK(std::string(revoked.what()).find("certificate revoked") != std::string::npos);
+        }},
+        {"common_tls_session_reused", [&] {
+            const auto number = [&](const std::string& line) {
+                const std::string answer = server.ask_server(line);
+                return std::stoi(answer.substr(answer.rfind(' ') + 1));
+            };
+            const int port = number("resumes");
+            const auto resumed = [&](const ClientOptions& options) {
+                auto client = Client::connect(options);
+                for (int sent = 0; sent < 3; ++sent) (void)client.discover_versions({});
+                return number("resumed " + std::to_string(port));
+            };
+            auto options = server.tls_options(static_cast<std::uint16_t>(port));
+            options.connection = ConnectionMode::PerRequest;
+            const int reused = resumed(options);
+            KMIP_CHECK(reused > 0);
+            options.disable_tls_session_reuse = true;
+            KMIP_CHECK_EQ(resumed(options), reused);
+            auto other = server.tls_options(static_cast<std::uint16_t>(port));
+            other.version = Version::V2_1;
+            other.certificate_file = (server.dir / "other.pem").string();
+            other.key_file = (server.dir / "other.key").string();
+            KMIP_CHECK_EQ(resumed(other), reused);
+        }},
+        {"common_server_named_by_its_common_name", [&] {
+            const std::string answer = server.ask_server("common-name");
+            auto options = server.tls_options();
+            options.host = "127.0.0.1";
+            options.port = static_cast<std::uint16_t>(std::stoi(answer.substr(answer.find(' ') + 1)));
+            options.server_name = "kms.example.com";
+            KMIP_CHECK(Client::connect(options).tls_details().has_value());
+            options.require_subject_alt_name = true;
+            const auto refused = error_of<TlsError>([&] { (void)Client::connect(options); }, ErrorKind::Tls);
+            KMIP_CHECK(std::string(refused.what()).find("Subject Alternative Name") != std::string::npos);
         }},
         {"common_tls_checked_without_connecting", [&] {
             const std::string none = (server.dir / "no-such-file").string();

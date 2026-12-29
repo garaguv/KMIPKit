@@ -1,5 +1,5 @@
 //! The documentation in other languages (`docs/translating.md`, decision
-//! 0088).
+//! 0091).
 //!
 //! The pages are written in English. Each other language has a directory in
 //! `docs/translations`, with its glossary and its catalogues: files `.po` of
@@ -40,7 +40,7 @@ pub(crate) const LANGUAGES: [(&str, &str); 9] = [
 /// Where the languages are, from the root of the repository.
 pub(crate) const DIR: &str = "docs/translations";
 
-/// The pages that stay in English in every language (decision 0088): a
+/// The pages that stay in English in every language (decision 0091): a
 /// directory of the root, or the end of a path.
 const ENGLISH_ONLY: [&str; 22] = [
     "CHANGELOG.md",

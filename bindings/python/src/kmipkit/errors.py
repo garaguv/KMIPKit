@@ -233,6 +233,8 @@ class KmipError(Exception):
             not be read (`InvalidResponse`), if the client was told to keep
             it (`keep_unread_answer`); None otherwise. It can hold secrets:
             it is in none of the other attributes, nor in `str` or `repr`.
+        unread_encoding: The encoding (`Encoding`) that answer arrived in, kept
+            or not; None for any other error. From 1.6.0 on.
 
     A program can make one (a test, a layer of its own): `message` is taken
     as it is. Without a `kind`, it is the one of the class
@@ -255,6 +257,7 @@ class KmipError(Exception):
     is_not_in_version: bool
     closed_here: bool
     unread_answer: UnreadAnswer | None
+    unread_encoding: Encoding | None
     values: ErrorValues | None
 
     #: The kind of an error a program makes without saying which.
@@ -277,6 +280,7 @@ class KmipError(Exception):
         unread_answer: UnreadAnswer | None = None,
         values: ErrorValues | None = None,
         closed_here: bool = False,
+        unread_encoding: Encoding | None = None,
     ) -> None:
         super().__init__(message)
         if kind is None:
@@ -303,6 +307,7 @@ class KmipError(Exception):
         self.is_not_in_version = is_not_in_version
         self.closed_here = closed_here
         self.unread_answer = unread_answer
+        self.unread_encoding = unread_encoding
         self.values = values
 
     @property
@@ -508,9 +513,16 @@ def _in_python(text: str) -> str:
     return _C_NAME.sub(_python_name, text)
 
 
+# The most characters of a text that is translated: no text of the library's
+# own is as long, and a longer one quotes somebody else's.
+_LONGEST = 4096
+
+
 def in_python(text: str) -> str:
     """A message or hint of the library with the Python names of what it
-    calls by its C name."""
+    calls by its C name. One of more than `_LONGEST` characters, as it is."""
+    if len(text) > _LONGEST:
+        return text
     if text.startswith(LIBRARY_PREFIX):
         return LIBRARY_PREFIX + _in_python(text[len(LIBRARY_PREFIX) :])
     return _in_python(text)
@@ -626,6 +638,9 @@ def error_from(status: int, handle: int | None) -> KmipError:
         is_not_in_version=bool(c.kmip_error_is_not_in_version(handle)),
         closed_here=bool(c.kmip_error_closed_here(handle)),
         unread_answer=_unread_answer(c, handle),
+        unread_encoding=Encoding(c.kmip_error_unread_answer_encoding(handle))
+        if c.kmip_error_has_unread_answer(handle)
+        else None,
         values=_values(c, handle),
     )
 

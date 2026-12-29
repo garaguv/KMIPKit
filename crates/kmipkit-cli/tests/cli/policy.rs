@@ -245,6 +245,52 @@ fn policies_are_fetched_from_a_server() {
     assert!(none.err.contains("nobody"), "{}", none.err);
 }
 
+/// What a server gives as policies has an end, in number and in bytes.
+#[test]
+fn so_many_policies_are_fetched_and_no_more() {
+    let lab = Lab::new("policy-fetch-most");
+    keep(&lab, "test", POLICY, 0x8000_0007);
+    let ran = lab.run(&[&["policy", "fetch"][..], &["test"; 1025]].concat());
+    assert_eq!(ran.code, 1, "{}", ran.out);
+    assert!(ran.err.contains("at most 1024"), "{}", ran.err);
+    let large = "#".repeat(9 << 20);
+    keep(&lab, "one", &large, 0x8000_0007);
+    keep(&lab, "two", &large, 0x8000_0007);
+    let ran = lab.run(&["policy", "fetch", "one", "two"]);
+    assert_eq!(ran.code, 1, "{}", ran.out);
+    assert!(ran.err.contains("over 16777216 bytes"), "{}", ran.err);
+}
+
+/// A file that has no end is not read whole.
+#[cfg(unix)]
+#[test]
+fn a_policy_is_read_up_to_a_size() {
+    let lab = Lab::new("policy-endless");
+    let (key, public, _) = signing(&lab, "one");
+    let out = lab.path("signed.yaml");
+    for args in [
+        &[
+            "policy",
+            "sign",
+            "/dev/zero",
+            "--sign-with",
+            &key,
+            "--out",
+            &out,
+        ][..],
+        &["policy", "verify", "/dev/zero", "--trusted", &public],
+    ] {
+        let ran = lab.bare(args, &[]);
+        assert!(
+            [1, 3].contains(&ran.code),
+            "{args:?}: {}{}",
+            ran.out,
+            ran.err
+        );
+        assert!(!std::path::Path::new(&out).exists());
+    }
+}
+
 /// `POLICY` when its keys were of 128 bits.
 fn before() -> String {
     POLICY.replace("256", "128")
@@ -472,7 +518,19 @@ fn two_keys_sign_and_both_signatures_are_verified() {
         let args = ["policy", "verify-dual", &policy, data, &out, "--json"];
         lab.run(&[&args[..], more].concat())
     };
-    let good = verify(&data, &[]);
+    // The file does not say by itself whose signatures count.
+    let ids: Vec<&str> = (made["signatures"].as_array().unwrap().iter())
+        .map(|one| one["public_key"].as_str().unwrap())
+        .collect();
+    let unsaid = verify(&data, &[]);
+    assert_eq!(unsaid.code, 2, "{}", unsaid.out);
+    assert!(unsaid.err.contains("--signed-by"), "{}", unsaid.err);
+    let one = verify(&data, &["--signed-by", ids[0]]);
+    assert_eq!(one.code, 3, "{}{}", one.out, one.err);
+    assert_eq!(one.json()["verified"], false);
+    assert!(one.json()["message"].as_str().unwrap().contains(ids[1]));
+    let both = ["--signed-by", ids[0], "--signed-by", ids[1]];
+    let good = verify(&data, &both);
     assert_eq!(good.code, 0, "{}{}", good.out, good.err);
     let good = good.json();
     assert_eq!(names(&good), ["message", "signatures", "verified"]);
@@ -487,7 +545,10 @@ fn two_keys_sign_and_both_signatures_are_verified() {
     assert_eq!(good["signatures"][1]["check"], "valid");
 
     let other = write(&lab, "other", "another contract");
-    let bad = verify(&other, &["--one-is-enough", "--without-private-key"]);
+    let bad = verify(
+        &other,
+        &["--any-key", "--one-is-enough", "--without-private-key"],
+    );
     assert_eq!(bad.code, 3, "{}{}", bad.out, bad.err);
     assert_eq!(bad.json()["verified"], false);
     assert_eq!(bad.json()["signatures"][0]["check"], "invalid");
@@ -497,7 +558,15 @@ fn two_keys_sign_and_both_signatures_are_verified() {
         PAIRS.replace("RSA", "ECDSA").replace("3072", "256")
     );
     let strict = write(&lab, "strict.yaml", &strict);
-    let denied = lab.run(&["policy", "verify-dual", &strict, &data, &out, "--json"]);
+    let denied = lab.run(&[
+        "policy",
+        "verify-dual",
+        &strict,
+        &data,
+        &out,
+        "--any-key",
+        "--json",
+    ]);
     assert_eq!(denied.code, 3, "{}{}", denied.out, denied.err);
     assert_eq!(denied.json()["signatures"][0]["check"], "denied");
     assert!(denied.json()["signatures"][0]["why"].is_string());
@@ -519,7 +588,7 @@ fn two_keys_sign_and_both_signatures_are_verified() {
     let gone = lab.run(&[&sign[..], &[&never, "--with", "ed=nobody"]].concat());
     assert_eq!(gone.code, 1);
     assert!(!std::path::Path::new(&never).exists());
-    let not_one = lab.run(&["policy", "verify-dual", &policy, &data, &data]);
+    let not_one = lab.run(&["policy", "verify-dual", &policy, &data, &data, "--any-key"]);
     assert_eq!(not_one.code, 1);
     assert!(not_one.err.contains("not the file of"), "{}", not_one.err);
 }
@@ -701,6 +770,7 @@ fn two_signatures_that_the_policies_refuse_are_made_and_told() {
             &strict,
             &data,
             &out,
+            "--any-key",
             "--policy-mode",
             mode,
             "--json",

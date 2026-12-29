@@ -64,7 +64,7 @@ except Refused as error:
 <!-- python-output: guide#hook-refused -->
 ```text
 KMIPKit: the request was refused before it was sent: this program never destroys keys
-hint: a function given to the client (`Options.request_hook`) decided not to send it; its reason is in the message. Nothing reached the server.
+hint: a function given to the client (`Options.request_hook`) decided not to send it; its reason is in the message. That request did not reach the server.
 ```
 
 ## Filling
@@ -213,14 +213,14 @@ def example(client: Client) -> None:
     )
     if GROUP in client.preview_request(request):
         print(f"the request carries the group {GROUP}, which the program did not write")
-    key = str(client.send(request).unique_identifier)
+    key = client.send(request).unique_identifier
     print(f"created {key}")
     try:
         # 2. A key the rule refuses: nothing reaches the server.
         try:
             refused = client.create_symmetric_key(CryptographicAlgorithm.TRIPLE_DES, 192)
             print("the rule let a Triple DES key through", file=sys.stderr)
-            retire(client, str(refused.unique_identifier))
+            retire(client, refused.unique_identifier)
         except Refused as error:
             print(f"refused: {error.message}")
 

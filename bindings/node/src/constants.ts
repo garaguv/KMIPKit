@@ -240,7 +240,7 @@ export type TlsVersion = Open<typeof TlsVersion>;
 export const TlsDetail = {
   /**
    * The TLS version of the connection, as OpenSSL names it (`"TLSv1.3"`):
-   * for `Client.tlsDetails`.
+   * for `kmip_client_copy_tls_detail`.
    */
   VERSION: 0x1,
   /** The cipher suite, by its OpenSSL name (`"TLS_AES_256_GCM_SHA384"`). */
@@ -400,6 +400,8 @@ export const TtlvProblem = {
   STRUCTURE_OVERRUN: 0xa,
   /** The message does not start with a structure. */
   NOT_A_STRUCTURE: 0xb,
+  /** The message has more items than `max_message_items`. From 1.6.0 on. */
+  TOO_MANY_ITEMS: 0xc,
 } as const;
 export type TtlvProblem = Open<typeof TtlvProblem>;
 
