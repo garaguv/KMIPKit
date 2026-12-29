@@ -78,7 +78,7 @@ int main() {
             options.timeout = options.message_timeout = options.accept_timeout = std::chrono::milliseconds(0);
             const auto central = CentralServer::start(options);
             Store store(Source::central(connection(central.port())));
-            KMIP_CHECK_EQ(serial(store.guard(Mode::Enforce)), 1u);
+            KMIP_CHECK_EQ(store.guard(Mode::Enforce).policies().at(0).serial(), 1u);
         }},
         {"common_agility_listener_that_throws", [] {
             Guard guard(
