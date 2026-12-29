@@ -71,7 +71,7 @@ msgstr ""
 
 #: docs/node.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart.ts`](1); it uses nothing of the other examples, so it can be copied as the first file of a new project."
-msgstr ""
+msgstr "一个完整的程序：连接，让服务器创建一个密钥，读回它，销毁它。它就是 [`examples/quickstart.ts`](1)；它不使用其他示例的任何内容，因此可以复制为新项目的第一个文件。"
 
 #: docs/node.md
 msgid "Run it against your server. Node.js runs TypeScript as it is from 22.18 on; with an older one, compile it first."
@@ -543,7 +543,7 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_CONSOLE` set for `enableLogging`). Written with the request form (`CreateRequest`), the one example that is."
-msgstr ""
+msgstr "跟踪各消息，在发送之前预览和检查请求，区分服务器的错误和库的错误，读取错误的提示和详细信息，开启库的日志（`KMIPKIT_LOG=debug`，或为 `enableLogging` 设置 `KMIP_LOG_TO_CONSOLE`）。以请求形式编写（`CreateRequest`），只有这个示例如此。"
 
 #: bindings/node/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.requestHook`, [the guide](1))."

@@ -703,11 +703,11 @@ msgstr "用于 `profiles.py`：首先要从其文件加载的 profile（[加载 
 
 #: bindings/python/examples/README.md
 msgid "For `listener.py`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required)."
-msgstr ""
+msgstr "用于 `listener.py`：要监听的地址。这时 `KMIP_CERT` 和 `KMIP_KEY` 是监听器的证书和密钥，`KMIP_CA` 是它所接受的服务器的 CA（三者都是必需的）。"
 
 #: bindings/python/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.py`, `batch.py`, `pool.py`, `async_pool.py`, `diagnostics.py`, `request_hook.py`, `telemetry.py`, `reencrypt.py`, `tape_key.py`, `connect.py`, `key_lifecycle.py` and `config_secret.py` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.py` (its HTTPS port as the second server). `encrypt.py`, `envelope.py` and `field_encryption.py` need AES-GCM, which a port of its `--identity` does. `sign.py`, `certificate.py` and `wrap_export.py` need what it does not have (key pairs, *Sign*, key wrapping, certificates). `jwt_tokens.py`, `signing_key.py`, `byok_wrap.py`, `transfer_keys.py` and `post_quantum.py` need the servers it starts for the tests, which run them. It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
-msgstr ""
+msgstr "手边没有 KMIP 服务器？仓库的测试服务器响应 *Create*、*Register*、*Get*、*Get Attributes*、*Locate*、*Activate*、*Revoke*、*Deactivate*、*Destroy*、*Add*、*Set*、*Modify* 和 *Delete Attribute*、*Re-key*、*Re-key Key Pair*、*Encrypt* 和 *Decrypt*（是与密钥的 XOR，而不是加密算法）、*Discover Versions* 和 *Query*（不说明自己是哪个产品）（[做法](1)）：这对 `quickstart.py`、`batch.py`、`pool.py`、`async_pool.py`、`diagnostics.py`、`request_hook.py`、`telemetry.py`、`reencrypt.py`、`tape_key.py`、`connect.py`、`key_lifecycle.py` 和 `config_secret.py`（最后两个使用 `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`），以及 `profiles.py`（以其 HTTPS 端口作为第二台服务器）来说已经足够。`encrypt.py`、`envelope.py` 和 `field_encryption.py` 需要 AES-GCM，由它的 `--identity` 的一个端口提供。`sign.py`、`certificate.py` 和 `wrap_export.py` 需要它所没有的内容（密钥对、*Sign*、密钥包装、证书）。`jwt_tokens.py`、`signing_key.py`、`byok_wrap.py`、`transfer_keys.py` 和 `post_quantum.py` 需要它为测试启动的那些服务器，由测试运行它们。它在所给的目录中创建自己的证书，输出 `ready <TLS port> <HTTPS port>`，并在其标准输入关闭时停止："
 
 #: bindings/python/examples/README.md
 msgid "[`_common.py`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
@@ -715,183 +715,183 @@ msgstr "[`_common.py`](1) 含有它们共用的内容（读取这些变量、报
 
 #: bindings/python/examples/README.md
 msgid "A connection is a `Client`, used in a `with` block: it is closed when the block ends (and, failing that, when it is garbage collected)."
-msgstr ""
+msgstr "连接是在 `with` 块中使用的 `Client`：块结束时将其关闭（如果没有这样做，则在垃圾回收时关闭）。"
 
 #: bindings/python/examples/README.md
 msgid "Every operation is a method with keyword arguments named as the fields of the specification; the calls of the Rust client are there with their names and their arguments in the same order (`client.create_aes_key(256, name=..., usage=...)`, `client.encrypt(key, data, cryptographic_parameters=...)`: [shortcuts](1)). Its answer is a frozen dataclass (`EncryptResponse`). The request classes (`operations.EncryptRequest`), the request form, are there to build a request first and send, preview or validate it later: `diagnostics.py` is written that way, and says when to."
-msgstr ""
+msgstr "每个操作都是一个方法，具有按规范字段命名的关键字参数；Rust 客户端的各调用也在其中，名称相同，参数顺序相同（`client.create_aes_key(256, name=..., usage=...)`、`client.encrypt(key, data, cryptographic_parameters=...)`：[快捷方法](1)）。它的响应是冻结的 dataclass（`EncryptResponse`）。各请求类（`operations.EncryptRequest`），即请求形式，用于先构造请求而之后发送、预览或检查：`diagnostics.py` 就是这样编写的，并说明何时使用它。"
 
 #: bindings/python/examples/README.md
 msgid "A failure raises a `KmipError`: a `KmipServerError` if the server refused, a `KmipLibraryError` if there was no answer to act on. Its subclass and `kind` say what kind, `result_reason` what the server said, `hint` what may fix it."
-msgstr ""
+msgstr "失败会引发 `KmipError`：如果服务器拒绝，则为 `KmipServerError`；如果没有可供处理的响应，则为 `KmipLibraryError`。它的子类和 `kind` 说明类别，`result_reason` 说明服务器给出的原因，`hint` 说明可能的解决办法。"
 
 #: bindings/python/examples/README.md
 msgid "The attributes of an object are an `Attributes` list. A structure of KMIP that is not a field of a request goes in as an `Item`: the ones built most from named fields (`CryptographicParameters`, `RevocationReason`, `Name`, the objects of *Register*: [structures](1)), whose `to_item()` gives it, the others (a *Key Wrapping Specification*) built by tag. What a response holds as an item (a key, a certificate) is read with it."
-msgstr ""
+msgstr "对象的属性是 `Attributes` 列表。不属于请求字段的 KMIP 结构以 `Item` 形式放入：最常构造的那些根据具名字段构造（`CryptographicParameters`、`RevocationReason`、`Name`、*Register* 的对象：[结构](1)），由其 `to_item()` 给出条目；其他的（*Key Wrapping Specification*）则按标签构造。响应中以条目形式含有的内容（密钥、证书）也用它读取。"
 
 #: bindings/python/examples/README.md
 msgid "Tags, enumeration values and mask bits are always the enumerations of `kmipkit.constants`, and a vendor's of `kmipkit.vendors`."
-msgstr ""
+msgstr "标签、枚举值和掩码位始终是 `kmipkit.constants` 的枚举，厂商的则是 `kmipkit.vendors` 的枚举。"
 
 #: bindings/python/examples/README.md
 msgid "All the examples there were then pass (those from 1.1.0 on came later, and `post_quantum.py` needs KMIP 3.0, which this server does not speak); `certificate.py` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`)."
-msgstr ""
+msgstr "当时已有的所有示例都通过（自 1.1.0 起的示例是之后加入的，`post_quantum.py` 则需要该服务器不支持的 KMIP 3.0）；`certificate.py` 需要 `KMIP_VENDOR=cosmian`，它在 2026-12-10 由 `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` 代替（服务器只从自有的结构中读取主体：`docs/interop/` 的差异 D13）。"
 
 #: bindings/python/README.md
 msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and 3.0) for Python 3.10 and later: every operation of the specification, over TLS or HTTPS, in TTLV, JSON or XML, with batches, a pool of connections for threads, an asynchronous pool for `asyncio`, and answers to what a server sends to the client. It writes what KMIP says by default; a server that reads only some of the forms KMIP allows gets them from its **profile** (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`) or from a setting of the connection, of one call or of a batch, so that one program talks to several servers with the same code; `client.detect_profile()` asks a server which profile it needs, and a profile the library does not have is loaded from a file at run time. It is the native library of KMIPKit (Rust, with a C interface) called through `ctypes`; the package has no other dependency."
-msgstr ""
+msgstr "用于 Python 3.10 及更高版本的密钥管理互操作性协议（KMIP 2.0、2.1 和 3.0）客户端：规范的每个操作，基于 TLS 或 HTTPS，采用 TTLV、JSON 或 XML，具有批处理、用于线程的连接池、用于 `asyncio` 的异步连接池，并对服务器发送给客户端的内容作出响应。它默认按 KMIP 的规定书写；对于只能读取 KMIP 所允许的部分形式的服务器，通过其 **profile**（`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`）或连接、单个调用或批处理的设置使用这些形式，这样一个程序可以用同样的代码与多台服务器通信；`client.detect_profile()` 询问服务器需要哪个 profile，库所没有的 profile 在运行时从文件加载。它是通过 `ctypes` 调用的 KMIPKit 本机库（用 Rust 编写，具有 C 接口）；软件包没有其他依赖项。"
 
 #: bindings/python/README.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program ([stability](3))."
-msgstr ""
+msgstr "版本 1.5.1（第一个稳定发布版本为 1.0.0），有一名维护者。在 GitHub 上以 `python-v1.5.1` 发布，并由发布工作流从那里把 sdist 和各 wheel 发布到这里（[发布版本](1)）；更改内容见[变更日志](2)。只有 MAJOR 版本会破坏程序（[稳定性](3)）。"
 
 #: bindings/python/README.md
 msgid "A wheel carries the native library, with OpenSSL built in, for:"
-msgstr ""
+msgstr "wheel 带有内置 OpenSSL 的本机库，用于："
 
 #: bindings/python/README.md
 msgid "Linux x86-64 and arm64, glibc 2.34 or newer"
-msgstr ""
+msgstr "Linux x86-64 和 arm64，glibc 2.34 或更新的版本"
 
 #: bindings/python/README.md
 msgid "macOS 11 or newer, Apple silicon and Intel"
-msgstr ""
+msgstr "macOS 11 或更新的版本，Apple 芯片和 Intel"
 
 #: bindings/python/README.md
 msgid "There `pip install kmipkit` is all a program needs. Anywhere else pip takes the sdist, which has no library: build it from the repository (Rust 1.94, OpenSSL 3 with its headers) and say where it is:"
-msgstr ""
+msgstr "在这些系统上，程序只需要 `pip install kmipkit`。在其他任何系统上，pip 使用没有库的 sdist：请从仓库构建库（Rust 1.94、OpenSSL 3 及其头文件），并说明它在哪里："
 
 #: bindings/python/README.md
 msgid "What each system needs, how the library is found, and installing a commit that is not released, from a clone or from Git: [install](1)."
-msgstr ""
+msgstr "每种系统需要什么、如何找到库，以及从克隆的仓库或 Git 安装尚未发布的提交：[安装](1)。"
 
 #: bindings/python/README.md
 msgid "[The guide](1): a first request in five minutes, then a page per task (connecting, server profiles, keys, cryptography, batches, threads and asyncio, what a server sends, vendors), every setting, every exception, every operation, every shortcut of the Rust client with its Python, and troubleshooting with the real messages."
-msgstr ""
+msgstr "[指南](1)：五分钟内的第一个请求，然后每项任务一页（连接、服务器 profile、密钥、密码运算、批处理、线程和 asyncio、服务器所发送的内容、厂商）、每个设置、每个异常、每个操作、Rust 客户端的每个快捷方法及其 Python 写法，以及使用真实消息的故障排查。"
 
 #: bindings/python/README.md
 msgid "A failure raises a `KmipServerError` (the server answered, and refused) or a `KmipLibraryError` (no answer to act on), both `KmipError`, with a hint. `KMIPKIT_LOG=debug`, or `kmipkit.enable_logging()`, shows what the library does."
-msgstr ""
+msgstr "失败会引发 `KmipServerError`（服务器作出了响应，并拒绝）或 `KmipLibraryError`（没有可供处理的响应），两者都是 `KmipError`，并带有提示。`KMIPKIT_LOG=debug` 或 `kmipkit.enable_logging()` 会显示库所做的事。"
 
 #: bindings/python/README.md
 msgid "[The probe](1): for a server the library has no profile for, the command `kmipkit-probe`, or `kmipkit.probe.run`, measures what it needs and writes its profile. It is in every release from 0.3.0 on."
-msgstr ""
+msgstr "[探测工具](1)：对于库没有相应 profile 的服务器，命令 `kmipkit-probe` 或 `kmipkit.probe.run` 会实测它需要什么，并写出它的 profile。自 0.3.0 起的每个发布版本中都有它。"
 
 #: bindings/python/README.md
 msgid "[Envelope encryption](1): from 1.1.0 on, `kmipkit.Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again."
-msgstr ""
+msgstr "[信封加密](1)：自 1.1.0 起，`kmipkit.Envelope` 在程序中用由 KMS 密钥保护的自有密钥密封数据，并在不再次加密数据的情况下轮换 KMS 密钥。"
 
 #: bindings/python/README.md
 msgid "`help(kmipkit)` and the docstrings: every request and response class says what each field is."
-msgstr ""
+msgstr "`help(kmipkit)` 和各文档字符串：每个请求类和响应类都说明每个字段是什么。"
 
 #: bindings/python/README.md
 msgid "Five modules are generated by `cargo xtask python` and are not edited by hand; how the package is made and tested, and how its guide is checked, is in [internals](1)."
-msgstr ""
+msgstr "有五个模块由 `cargo xtask python` 生成，不手工编辑；如何构造和测试软件包以及如何检查其指南，见[内部结构](1)。"
 
 #: docs/python/connecting.md
 msgid "Everything about a connection is said once, in `Options`, and the connection is made when the `Client` is: `Client(options)` opens it, does the TLS handshake and agrees on a KMIP version with the server, or raises. [`examples/connect.py`](1) does each step and asks the server what it offers; it is the first thing to run against a new server."
-msgstr ""
+msgstr "关于连接的一切都在 `Options` 中说明一次，连接在创建 `Client` 时建立：`Client(options)` 打开它，进行 TLS 握手，并与服务器协商 KMIP 版本，否则引发异常。[`examples/connect.py`](1) 完成每一步，并询问服务器提供什么；它是针对新服务器应首先运行的程序。"
 
 #: docs/python/connecting.md
 msgid "Every setting, with its default, is in [settings.md](1); this page is how to use them. The TLS of the connection is OpenSSL's, inside the native library: Python's `ssl` module, its default context and its certificate store play no part."
-msgstr ""
+msgstr "每个设置及其默认值见 [settings.md](1)；本页说明如何使用它们。连接的 TLS 由本机库内的 OpenSSL 提供：Python 的 `ssl` 模块、它的默认上下文和证书存储都不参与。"
 
 #: docs/python/connecting.md
 msgid "Talk to a server that reads only some forms; several servers at once"
-msgstr ""
+msgstr "与只能读取部分形式的服务器通信；同时与多台服务器通信"
 
 #: docs/python/connecting.md
 msgid "[Detecting a server's profile](1), [loading a profile from a file](2)"
-msgstr ""
+msgstr "[检测服务器的 profile](1)、[从文件加载 profile](2)"
 
 #: docs/python/connecting.md
 msgid "[User names, passwords and other credentials](1)"
-msgstr ""
+msgstr "[用户名、密码和其他凭据](1)"
 
 #: docs/python/connecting.md
 msgid "A PEM file with the certificates of the authorities to trust."
-msgstr ""
+msgstr "含有要信任的 CA 证书的 PEM 文件。"
 
 #: docs/python/connecting.md
 msgid "The same, in memory (`bytes` of PEM)."
-msgstr ""
+msgstr "同上，在内存中（PEM 的 `bytes`）。"
 
 #: docs/python/connecting.md
 msgid "The authorities of the system, as OpenSSL finds them (`SSL_CERT_FILE`, `SSL_CERT_DIR`, its default directory)."
-msgstr ""
+msgstr "系统的 CA，按 OpenSSL 查找它们的方式（`SSL_CERT_FILE`、`SSL_CERT_DIR`、它的默认目录）。"
 
 #: docs/python/connecting.md
 msgid "The name the certificate must have, when it is not `host`: connecting by IP address, or through a tunnel."
-msgstr ""
+msgstr "证书必须具有的名称，如果与 `host` 不同：例如按 IP 地址连接或通过隧道连接时。"
 
 #: docs/python/connecting.md
 msgid "Paths are `str` or any `os.PathLike` (`pathlib.Path`). A KMIP server usually has a private authority: without `ca_file` the handshake fails with `TlsError` ([what that looks like](1))."
-msgstr ""
+msgstr "路径为 `str` 或任何 `os.PathLike`（`pathlib.Path`）。KMIP 服务器通常使用私有 CA：没有 `ca_file` 时，握手以 `TlsError` 失败（[显示的样子](1)）。"
 
 #: docs/python/connecting.md
 msgid "Most KMIP servers identify the user by the certificate the client presents. Give it in one of three ways:"
-msgstr ""
+msgstr "大多数 KMIP 服务器通过客户端所出示的证书识别用户。请用三种方式之一给出它："
 
 #: docs/python/connecting.md
 msgid "PEM files: the certificate (followed by its chain, if the server needs it) and its private key. An encrypted key needs `key_passphrase`."
-msgstr ""
+msgstr "PEM 文件：证书（如果服务器需要，后面跟着其证书链）和它的私钥。已加密的密钥需要 `key_passphrase`。"
 
 #: docs/python/connecting.md
 msgid "The bytes of a PKCS #12 archive (`.p12`, `.pfx`) with the certificate and key, and its password."
-msgstr ""
+msgstr "含有证书和密钥的 PKCS #12 归档（`.p12`、`.pfx`）的字节，以及它的密码。"
 
 #: docs/python/connecting.md
 msgid "From memory, for keys that come from a secret store or the environment rather than from files:"
-msgstr ""
+msgstr "从内存中给出，用于来自机密存储或环境而不是文件的密钥："
 
 #: docs/python/connecting.md
 msgid "A PKCS #12 archive is read as bytes:"
-msgstr ""
+msgstr "PKCS #12 归档以字节形式读取："
 
 #: docs/python/connecting.md
 msgid "A private key in PEM that is encrypted with a passphrase (`BEGIN ENCRYPTED PRIVATE KEY`) needs it in `key_passphrase`:"
-msgstr ""
+msgstr "用口令加密的 PEM 私钥（`BEGIN ENCRYPTED PRIVATE KEY`）需要在 `key_passphrase` 中给出口令："
 
 #: docs/python/connecting.md
 msgid "Without it, an encrypted key is a `ConfigurationError` when connecting, with a hint that names the option: nothing asks for the passphrase on the terminal. A key that is not encrypted ignores it. The key and certificate formats that work, and the messages of those that do not, are in [troubleshooting](1)."
-msgstr ""
+msgstr "没有它时，已加密的密钥在连接时为 `ConfigurationError`，并有指明该选项的提示：不会在终端上询问口令。没有加密的密钥会忽略它。可以使用的密钥和证书格式，以及不能使用的格式所显示的消息，见[故障排查](1)。"
 
 #: docs/python/connecting.md
 msgid "`key_pem`, `pkcs12`, `pkcs12_password` and `key_passphrase` are left out of the `repr` of `Options`. The copies of `key_pem` and `pkcs12` handed to the library are erased once the client is made; the password, a `str`, cannot be ([secrets](1))."
-msgstr ""
+msgstr "`Options` 的 `repr` 中略去了 `key_pem`、`pkcs12`、`pkcs12_password` 和 `key_passphrase`。交给库的 `key_pem` 和 `pkcs12` 的副本在创建客户端之后擦除；密码是 `str`，无法擦除（[机密信息](1)）。"
 
 #: docs/python/connecting.md
 msgid "`0`: the newest OpenSSL has"
-msgstr ""
+msgstr "`0`：OpenSSL 所具有的最新版本"
 
 #: docs/python/connecting.md
 msgid "The newest TLS offered, to see whether a server accepts TLS 1.2 (`TlsVersion.TLS_1_2`). Older than `minimum_tls_version` is a `ConfigurationError`."
-msgstr ""
+msgstr "所提供的最新 TLS 版本，用于查看服务器是否接受 TLS 1.2（`TlsVersion.TLS_1_2`）。如果比 `minimum_tls_version` 更旧，则为 `ConfigurationError`。"
 
 #: docs/python/connecting.md
 msgid "The TLS 1.2 suites, in OpenSSL's syntax (`\"ECDHE-ECDSA-AES256-GCM-SHA384\"`)."
-msgstr ""
+msgstr "TLS 1.2 的套件，采用 OpenSSL 的语法（`\"ECDHE-ECDSA-AES256-GCM-SHA384\"`）。"
 
 #: docs/python/connecting.md
 msgid "The TLS 1.3 suites (`\"TLS_AES_256_GCM_SHA384\"`)."
-msgstr ""
+msgstr "TLS 1.3 的套件（`\"TLS_AES_256_GCM_SHA384\"`）。"
 
 #: docs/python/connecting.md
 msgid "A list OpenSSL does not accept is a `ConfigurationError` when the client is made."
-msgstr ""
+msgstr "OpenSSL 不接受的列表在创建客户端时为 `ConfigurationError`。"
 
 #: docs/python/connecting.md
 msgid "`client.tls_details` is a `TlsDetails`, with `version`, `cipher_suite` and `group`, or `None` when no connection is open. (`kmipkit.constants.TlsDetail` numbers the three as the C ABI asks for them; a program has no use for it.)"
-msgstr ""
+msgstr "`client.tls_details` 是一个 `TlsDetails`，含有 `version`、`cipher_suite` 和 `group`；没有打开的连接时为 `None`。（`kmipkit.constants.TlsDetail` 按 C ABI 请求这三项的方式为它们编号；程序用不到它。）"
 
 #: docs/python/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is a `ConfigurationError` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`minimum_tls_version=TlsVersion.TLS_1_3`), and check the group agreed on (`client.tls_details`)."
-msgstr ""
+msgstr "**混合组需要 OpenSSL 3.5 或更高版本**（在本端），以及 TLS 具有 ML-KEM 混合组的服务器。该 OpenSSL 所没有的名称，在连接时为 `ConfigurationError`。如果只有混合组，没有其中任何一个的服务器会拒绝 TLS 1.3；但默认允许的 TLS 1.2 仍可以协商不使用任何组的密钥交换（RSA、有限域 Diffie-Hellman），它不是后量子的。要强制使用混合组，请同时把最低版本设为 TLS 1.3（`minimum_tls_version=TlsVersion.TLS_1_3`），并检查所协商的组（`client.tls_details`）。"
 
 #: docs/python/connecting.md
 msgid "An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made. It is `None` for a pool over a transport of the program's own that does not say its `tls_details` ([custom transports](1))."
-msgstr ""
+msgstr "`AsyncPool` 也有它（`pool.tls_details`，自 1.4.0 起）：为其最近使用的连接所协商的内容，从创建连接池的那一刻起就已知。对于基于程序自己的传输、而该传输没有说明其 `tls_details` 的连接池，为 `None`（[自定义传输](1)）。"
 
 #: docs/python/connecting.md
 msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -899,15 +899,15 @@ msgstr "`Options.check_tls` 会像连接时那样读取文件并把一切交给 
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
-msgstr ""
+msgstr "默认情况下，消息为直接基于 TLS 的 TTLV。服务器也可以在 HTTPS 请求中提供 KMIP，以及采用 JSON 或 XML。没有指明端口时，与基于 TLS 时一样为 5696；服务器的 HTTPS 可能使用另一个端口（Cosmian KMS：9998）："
 
 #: docs/python/connecting.md
 msgid "Send each message in an HTTPS POST request."
-msgstr ""
+msgstr "在 HTTPS POST 请求中发送每条消息。"
 
 #: docs/python/connecting.md
 msgid "The path of those requests. It turns `https` on by itself."
-msgstr ""
+msgstr "这些请求的路径。它自身就会开启 `https`。"
 
 #: docs/python/connecting.md
 msgid "`Encoding.JSON` or `Encoding.XML`."
@@ -915,27 +915,27 @@ msgstr "`Encoding.JSON` 或 `Encoding.XML`。"
 
 #: docs/python/connecting.md
 msgid "The test server answers KMIP 3.0 over HTTPS; a real one answers what it offers. TTLV is the encoding every KMIP server must have; JSON and XML are optional, and a server may take them only over HTTPS. Talking TTLV over TLS to an HTTPS port, or the reverse, fails in ways that do not say so at once ([troubleshooting](1))."
-msgstr ""
+msgstr "测试服务器通过 HTTPS 以 KMIP 3.0 响应；真实的服务器以它所提供的内容响应。TTLV 是每台 KMIP 服务器都必须具有的编码；JSON 和 XML 是可选的，并且服务器可能只在 HTTPS 上接受它们。向 HTTPS 端口使用基于 TLS 的 TTLV，或相反的情况，其失败方式不会立即说明这一点（[故障排查](1)）。"
 
 #: docs/python/connecting.md
 msgid "By default the client writes and reads what KMIP says, which every server that follows the standard understands. Where KMIP allows two forms (a mask by the names of its bits or as a number, in JSON and XML), or a server does not follow it, a setting of `Options` chooses ([settings](1)). What a server the library knows needs is its **profile**: a product at a version, `Profile.find(\"Cosmian KMS\", \"5.30.0\")`, given as `Options.profile`."
-msgstr ""
+msgstr "默认情况下，客户端按 KMIP 的规定书写和读取，遵循标准的每台服务器都能理解。在 KMIP 允许两种形式的地方（在 JSON 和 XML 中，掩码用各个位的名称或写成数字），或服务器没有遵循它时，由 `Options` 的设置选择（[设置](1)）。库所知道的服务器的需要就是它的 **profile**：某个产品的某个版本，即 `Profile.find(\"Cosmian KMS\", \"5.30.0\")`，以 `Options.profile` 给出。"
 
 #: docs/python/connecting.md
 msgid "A program that talks to several servers gives each client its own options, and the code that uses them is the same; it never asks which server it talks to:"
-msgstr ""
+msgstr "与多台服务器通信的程序为每个客户端给出各自的选项，而使用它们的代码是相同的；它从不询问自己在与哪台服务器通信："
 
 #: docs/python/connecting.md
 msgid "Four levels decide what a message uses, the most specific first: a [`Call`](1) (or the [`Batch`](2)), then `Options`, then the profile, then the standard. A field of `Options` set with a profile comes before what the profile says for it; `call=Call(mask_names=MaskNames.BY_NAME)` changes one request only."
-msgstr ""
+msgstr "由四级决定消息使用什么，最具体的优先：[`Call`](1)（或 [`Batch`](2)），然后是 `Options`，然后是 profile，最后是标准。与 profile 一起设置的 `Options` 字段，优先于 profile 对它的指定；`call=Call(mask_names=MaskNames.BY_NAME)` 只更改一个请求。"
 
 #: docs/python/connecting.md
 msgid "The whole program, `examples/profiles.py`: two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, the same code for both, and one request with a setting of its own. It is the same program in every language ([profiles.md](1)), and runs against the test server of the repository, its HTTPS port as the second server ([the examples](2)):"
-msgstr ""
+msgstr "完整的程序 `examples/profiles.py`：两台服务器，一台按 KMIP 的规定，一台使用 Cosmian KMS 5.30.0 的 profile，两者使用同样的代码，以及一个带有自己设置的请求。它在每种语言中都是同一个程序（[profiles.md](1)），并针对仓库的测试服务器运行，以其 HTTPS 端口作为第二台服务器（[各示例](2)）："
 
 #: docs/python/connecting.md
 msgid "`Profile.find` knows only the versions a profile was prepared for: another is `InvalidArgument`, whose message names the ones it knows ([troubleshooting](1)). Which profiles exist, what each sets and why, and the same names in the other languages: [profiles.md](2)."
-msgstr ""
+msgstr "`Profile.find` 只知道 profile 所针对的那些版本：其他版本为 `InvalidArgument`，其消息指明它所知道的版本（[故障排查](1)）。有哪些 profile、每个设置什么以及原因，以及在其他语言中的相同名称：[profiles.md](2)。"
 
 #: docs/python/connecting.md
 msgid "A program that does not know which server it talks to can ask it. `client.detect_profile()` sends one *Query* (*Query Server Information*) and gives a `DetectedProfile`: what the server says it is, and the profile there is for it, built in or [loaded](1) ([profiles.md](2)). **It only suggests**: the connection goes on exactly as it was, no setting changes, and no connection ever asks this by itself. The program decides whether to connect again with the profile:"
@@ -943,43 +943,43 @@ msgstr "不知道自己在与哪台服务器通信的程序可以询问它。`cl
 
 #: docs/python/connecting.md
 msgid "What the server wrote, without the spaces around it; `None` for what it did not say."
-msgstr ""
+msgstr "服务器所写的内容，去掉前后的空格；对于它没有说明的内容为 `None`。"
 
 #: docs/python/connecting.md
 msgid "The *Server Version*, when it is `major.minor.patch` (`\"5.30.0\"`); `None` otherwise."
-msgstr ""
+msgstr "*Server Version*，当它为 `major.minor.patch`（`\"5.30.0\"`）时；否则为 `None`。"
 
 #: docs/python/connecting.md
 msgid "The product a profile recognises in the answer (`\"Cosmian KMS\"`), or `None`."
-msgstr ""
+msgstr "profile 在响应中识别出的产品（`\"Cosmian KMS\"`），或 `None`。"
 
 #: docs/python/connecting.md
 msgid "The profiles prepared for that product at that version, loaded ones first, as a tuple; `profile` is the first, or `None`. Mostly one."
-msgstr ""
+msgstr "为该产品的该版本准备的 profile，已加载的在前，为 tuple；`profile` 是第一个，或 `None`。多数情况下只有一个。"
 
 #: docs/python/connecting.md
 msgid "When there is none for that version, the profile of the nearest **older** one, or `None`. Never a profile for this server: a newer server may have fixed what it works around, or broken something else. Only the program can decide to try it."
-msgstr ""
+msgstr "没有针对该版本的 profile 时，最接近的**更旧**版本的 profile，或 `None`。它绝不是针对这台服务器的 profile：更新的服务器可能已修正它所规避的问题，或破坏了其他内容。只有程序才能决定试用它。"
 
 #: docs/python/connecting.md
 msgid "A frozen dataclass: a copy, with nothing to close. A refusal of *Query*, or an answer that cannot be read, is a `KmipError`, as for any call. `await async_pool.detect_profile()` does the same on an `AsyncPool`. With an answer to *Query* the program already has (from a `Pool`, or a *Query* of its own), `Profile.identify(answer)` gives the same: only *Vendor Identification* and *Server Information* are read."
-msgstr ""
+msgstr "冻结的 dataclass：它是一个副本，没有需要关闭的内容。拒绝 *Query* 或无法读取的响应，与任何调用一样为 `KmipError`。`await async_pool.detect_profile()` 在 `AsyncPool` 上做同样的事。如果程序已有对 *Query* 的响应（来自 `Pool` 或自己的 *Query*），`Profile.identify(answer)` 给出同样的内容：只读取 *Vendor Identification* 和 *Server Information*。"
 
 #: docs/python/connecting.md
 msgid "How each profile recognises its product is `profile.identifies`: a `ProfileIdentity` with the `vendor_identification` (`\"cosmian\"`), the `server_name` and `product_name` it compares (`None` when it does not), and where the version is read, `version_from` (`VersionFrom.SERVER_VERSION`, or the number of a place this package does not name, from a newer library); `None` for a profile that cannot be detected. Texts are compared whole, without regard to ASCII case."
-msgstr ""
+msgstr "每个 profile 如何识别其产品由 `profile.identifies` 给出：即 `ProfileIdentity`，含有 `vendor_identification`（`\"cosmian\"`）、它所比较的 `server_name` 和 `product_name`（不比较时为 `None`），以及从哪里读取版本，`version_from`（`VersionFrom.SERVER_VERSION`，或来自更新的库的、该软件包没有名称的位置的编号）；对于无法检测的 profile 为 `None`。文本整体比较，不区分 ASCII 大小写。"
 
 #: docs/python/connecting.md
 msgid "Load the profile in the file (a `str` or a `pathlib.Path`), or in the text, and give it at that version."
-msgstr ""
+msgstr "加载文件（`str` 或 `pathlib.Path`）或文本中的 profile，并给出该版本的 profile。"
 
 #: docs/python/connecting.md
 msgid "Whether a profile is built into the library (`False`: loaded), and where what it sets was measured (the `source` of its file)."
-msgstr ""
+msgstr "profile 是否内置在库中（`False`：已加载的），以及它所设置的内容是在哪里实测的（其文件的 `source`）。"
 
 #: docs/python/connecting.md
 msgid "**The file is checked as strictly as a built-in profile**: a file may come from anyone. A refusal is `InvalidArgument` whose message names the file and, for what is wrong in its text, the line, the column and the key (`the profile acme-kms.yaml was refused: line 14, column 12: settings[0].value: ...`); a file that cannot be read, or a version it does not have, is the same. A version the file does not have leaves the profile loaded, at the versions it has."
-msgstr ""
+msgstr "**对文件的检查与内置 profile 一样严格**：文件可能来自任何人。拒绝为 `InvalidArgument`，其消息指明文件，对于文本中的错误还指明行、列和键（`the profile acme-kms.yaml was refused: line 14, column 12: settings[0].value: ...`）；无法读取的文件，或文件中没有的版本，也是如此。文件中没有该版本时，profile 仍以它所具有的版本保持加载。"
 
 #: docs/python/connecting.md
 msgid "**A loaded profile belongs to the library** for as long as the program runs: `Profile.find`, `Profile.all()` (after the built-in ones), `detect_profile()` and the hints of the errors see it as they see the built-in ones. It is never freed nor changed, and can be used from any thread."
@@ -991,63 +991,63 @@ msgstr "**profile 只设置[服务器兼容性](1)的各设置**：绝不设置 
 
 #: docs/python/connecting.md
 msgid "Every connection made with the options sends them: those of a `Pool` or an `AsyncPool`, and those opened again after a failure. `credentials` is in the options from 1.4.0 on. `add_credential` is for a credential the program gets later, such as the ticket of a *Login*."
-msgstr ""
+msgstr "用这些选项建立的每个连接都会发送它们：`Pool` 或 `AsyncPool` 的连接，以及失败之后重新打开的连接。选项中的 `credentials` 自 1.4.0 起提供。`add_credential` 用于程序之后得到的凭据，例如 *Login* 的票据。"
 
 #: docs/python/connecting.md
 msgid "`remove_credential` removes every credential equal to the one given, added this way or given in the options. A program does this with the ticket of a *Login* after its *Logout*. An `AsyncPool` has both methods too, for every task that shares it ([changing the pool](1)). With a `Pool`, a credential is added to each client it lends, where it lasts until the client is given back."
-msgstr ""
+msgstr "`remove_credential` 移除与所给凭据相等的每个凭据，无论是以这种方式加入的还是在选项中给出的。程序在 *Logout* 之后对 *Login* 的票据会这样做。`AsyncPool` 也有这两个方法，对共用它的每个任务有效（[更改连接池](1)）。使用 `Pool` 时，凭据加入它所借出的每个客户端，在那里持续到归还该客户端。"
 
 #: docs/python/connecting.md
 msgid "`username` and `password` make a *Username and Password* credential sent in the header of every request, besides the client certificate (most servers want the certificate in any case). Neither the password nor `credentials` is in the `repr` of `Options`, and a trace or a preview shows `(hidden)` in the place of the password."
-msgstr ""
+msgstr "`username` 和 `password` 构成在每个请求的头部发送的 *Username and Password* 凭据，与客户端证书一起使用（大多数服务器无论如何都需要证书）。`Options` 的 `repr` 中既没有密码，也没有 `credentials`；跟踪或预览在密码的位置显示 `(hidden)`。"
 
 #: docs/python/connecting.md
 msgid "empty (the default)"
-msgstr ""
+msgstr "空（默认值）"
 
 #: docs/python/connecting.md
 msgid "Asks the server (*Discover Versions*) and speaks the first of its list that the client has too (2.0, 2.1 or 3.0)."
-msgstr ""
+msgstr "询问服务器（*Discover Versions*），并使用其列表中第一个客户端也具有的版本（2.0、2.1 或 3.0）。"
 
 #: docs/python/connecting.md
 msgid "Agrees on the first of the server's list that is one of those."
-msgstr ""
+msgstr "协商服务器列表中第一个属于其中的版本。"
 
 #: docs/python/connecting.md
 msgid "Speaks that one, without asking: for a server that does not answer *Discover Versions*."
-msgstr ""
+msgstr "使用该版本而不询问：用于不响应 *Discover Versions* 的服务器。"
 
 #: docs/python/connecting.md
 msgid "`client.version` is the version agreed, a `Version`: `str()` and an f-string write it as people do (`2.1`), and it is a number too, `Version.V2_1` being `0x0201` (the major in the high byte, the minor in the low). Every request is then checked against that version before it is sent, and what it does not have is refused as `InvalidRequest` with `is_not_in_version` ([versioning](1)). A server that speaks none of them raises `NoCommonVersion`."
-msgstr ""
+msgstr "`client.version` 是所协商的版本，为 `Version`：`str()` 和 f-string 按人们的写法书写它（`2.1`），它也是一个数字，`Version.V2_1` 为 `0x0201`（高位字节为主版本，低位字节为次版本）。之后每个请求在发送之前都会对照该版本检查，它所没有的内容会以 `InvalidRequest` 遭到拒绝，并带有 `is_not_in_version`（[版本](1)）。不支持其中任何一个版本的服务器会引发 `NoCommonVersion`。"
 
 #: docs/python/connecting.md
 msgid "A server may list versions the library does not speak (1.4): each is a `Version` too, named `V1_4`, written `1.4`. To ask for some versions only, `client.discover_versions(protocol_versions=[Item.protocol_version(Version.V2_1)])`."
-msgstr ""
+msgstr "服务器可能列出库不支持的版本（1.4）：每个也都是 `Version`，名为 `V1_4`，写作 `1.4`。要只询问某些版本，使用 `client.discover_versions(protocol_versions=[Item.protocol_version(Version.V2_1)])`。"
 
 #: docs/python/connecting.md
 msgid "How long to wait for each read and write (a request, each read of its answer) and for the whole TLS handshake, in milliseconds; also for the connection to open when `connect_timeout_ms` is not set. Negative: forever."
-msgstr ""
+msgstr "对每次读取和写入（请求、对其响应的每次读取）以及整个 TLS 握手等待多久，以毫秒为单位；没有设置 `connect_timeout_ms` 时，也用于打开连接。负数：一直等待。"
 
 #: docs/python/connecting.md
 msgid "How long to wait for the connection to open (TCP, for each address of the host). When set, it is what opening waits, and `timeout_ms` what everything after it waits ([which wins](1))."
-msgstr ""
+msgstr "等待连接打开多久（TCP，针对主机的每个地址）。设置之后，打开连接时等待它，其后的一切等待 `timeout_ms`（[哪个优先](1)）。"
 
 #: docs/python/connecting.md
 msgid "`None`: 120 seconds"
-msgstr ""
+msgstr "`None`：120 秒"
 
 #: docs/python/connecting.md
 msgid "The longest a whole exchange may take (a request and its whole answer), against a server that answers a few bytes at a time; `TimeoutFailure` when it passes. Negative: no bound beyond `timeout_ms`."
-msgstr ""
+msgstr "整个交互最多可以用多长时间（请求及其全部响应），用于应对每次只响应几个字节的服务器；超过时为 `TimeoutFailure`。负数：除 `timeout_ms` 之外没有限制。"
 
 #: docs/python/connecting.md
 msgid "one more try, at once, of what only reads"
-msgstr ""
+msgstr "对只进行读取的内容立即再尝试一次"
 
 #: docs/python/connecting.md
 msgid "When to send a request again after the connection failed (`Retry`)."
-msgstr ""
+msgstr "连接失败之后，何时再次发送请求（`Retry`）。"
 
 #: docs/python/connecting.md
 msgid "`None`: one attempt"
@@ -1055,79 +1055,79 @@ msgstr "`None`：尝试一次"
 
 #: docs/python/connecting.md
 msgid "How many more times `Client(options)` (and a pool, when it opens a connection) tries to open the first connection, and the waits (`Retry`; its `also` means nothing here): for a server that is starting or restarting ([connecting to a server that is not ready](1))."
-msgstr ""
+msgstr "`Client(options)`（以及打开连接时的连接池）再尝试打开第一个连接多少次，以及各次等待（`Retry`；它的 `also` 在这里没有意义）：用于正在启动或重新启动的服务器（[连接到尚未就绪的服务器](1)）。"
 
 #: docs/python/connecting.md
 msgid "One connection kept open, or one per request (`Connection.PER_REQUEST`)."
-msgstr ""
+msgstr "保持打开的一个连接，或每个请求一个连接（`Connection.PER_REQUEST`）。"
 
 #: docs/python/connecting.md
 msgid "A connection the server closed while it was idle, or that failed in an earlier request, is opened again by the next request, speaking the version agreed the first time. A request that may have reached the server is sent again only if it only reads, unless `Retry.also` names its operation:"
-msgstr ""
+msgstr "在空闲期间由服务器关闭的连接，或在先前的请求中失败的连接，由下一个请求重新打开，并使用第一次所协商的版本。可能已到达服务器的请求，只有在只进行读取时才会再次发送，除非 `Retry.also` 指明了它的操作："
 
 #: docs/python/connecting.md
 msgid "What is sent again and why, and how waits add up, is the same in every language: [connections.md](1). A blocking call cannot be interrupted from Python, not even by Ctrl+C: the timeout is what bounds it ([concurrency](2))."
-msgstr ""
+msgstr "什么会再次发送以及原因，以及各次等待如何累加，在每种语言中都相同：[connections.md](1)。阻塞的调用无法从 Python 中断，Ctrl+C 也不行：由超时限制它（[并发](2)）。"
 
 #: docs/python/connecting.md
 msgid "A `Client` is closed by the end of its `with` block or by `close()`; a closed client raises `ValueError` on the next call, and closing again does nothing. A client nobody closed is closed when it is garbage collected. What closing waits for, and what happens at the exit of the interpreter, is in [safety](1)."
-msgstr ""
+msgstr "`Client` 在其 `with` 块结束时或由 `close()` 关闭；已关闭的客户端在下一次调用时引发 `ValueError`，再次关闭则没有任何作用。没有关闭的客户端在垃圾回收时关闭。关闭会等待什么，以及解释器退出时会怎样，见[安全](1)。"
 
 #: docs/python/connecting.md
 msgid "`Client.over(transport, version)` makes a client that hands each message, as TTLV bytes, to an object of the program's, to carry KMIP over something the library does not have (a tunnel, a message queue, a test double):"
-msgstr ""
+msgstr "`Client.over(transport, version)` 创建一个把每条消息以 TTLV 字节形式交给程序的一个对象的客户端，用于通过库所没有的方式传送 KMIP（隧道、消息队列、测试替身）："
 
 #: docs/python/connecting.md
 msgid "`exchange(request: bytes) -> bytes` is the `Transport` protocol. An exception it raises fails that request as a `ConnectionFailure` whose message is the exception's text. It runs on the thread of the call."
-msgstr ""
+msgstr "`exchange(request: bytes) -> bytes` 就是 `Transport` 协议。它所引发的异常会使该请求以 `ConnectionFailure` 失败，其消息为该异常的文本。它在进行调用的线程上运行。"
 
 #: docs/python/connecting.md
 msgid "`request` is an immutable `bytes` with the whole message, key material included, and nothing can erase it: it stays in memory until the collector takes it. The same holds for the `bytes` `exchange` returns ([what is erased](1))."
-msgstr ""
+msgstr "`request` 是不可变的 `bytes`，含有整条消息，包括密钥材料，没有任何内容能够擦除它：它会留在内存中，直到收集器将其回收。`exchange` 所返回的 `bytes` 也是如此（[擦除什么](1)）。"
 
 #: docs/python/connecting.md
 msgid "`close()` is optional. It is called once: when the client is closed, or as soon as an exchange fails."
-msgstr ""
+msgstr "`close()` 是可选的。它只调用一次：在关闭客户端时，或在某次交互失败时立即调用。"
 
 #: docs/python/connecting.md
 msgid "`version` is the KMIP version to speak, or `None` to ask the server with a first exchange."
-msgstr ""
+msgstr "`version` 是要使用的 KMIP 版本，或为 `None`，表示用第一次交互询问服务器。"
 
 #: docs/python/connecting.md
 msgid "Such a client reconnects nothing and sends nothing twice: the transport is what it was given. Once an exchange fails (`exchange` raises, or returns something that is not bytes), the transport is closed at once (its `close`, if it has one), since a late answer must not be read as the answer to the next request; every later call raises `ConnectionFailure` without sending anything. Make a new client over a new transport then. Bytes that come back keep the transport, even bytes that cannot be read as a response (the call raises `InvalidResponse`)."
-msgstr ""
+msgstr "这样的客户端不会重新连接，也不会发送任何内容两次：它只有所得到的传输。一旦某次交互失败（`exchange` 引发异常，或返回不是字节的内容），会立即关闭传输（调用其 `close`，如果有），因为迟到的响应绝不能当作下一个请求的响应来读取；之后的每个调用都会引发 `ConnectionFailure`，不发送任何内容。这时请基于新的传输创建新的客户端。只要有字节返回，即使是不能作为响应读取的字节，也会保留传输（该调用引发 `InvalidResponse`）。"
 
 #: docs/python/connecting.md
 msgid "`exchange` cannot use the client that called it (`RuntimeError`)."
-msgstr ""
+msgstr "`exchange` 不能使用调用它的客户端（`RuntimeError`）。"
 
 #: docs/python/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `raise kmipkit.ConfigurationError(why)`. The call raises one too, whose `nothing_was_sent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr ""
+msgstr "如果传输在写入任何内容之前发现无法发送（消息对隧道来说过大、隧道尚未建立），则用 `raise kmipkit.ConfigurationError(why)` 说明。该调用也会引发它，其 `nothing_was_sent` 为 true。不关闭该传输：下一个调用会使用它。自 1.5.0 起。"
 
 #: docs/python/connecting.md
 msgid "Attribute or method"
-msgstr ""
+msgstr "属性或方法"
 
 #: docs/python/connecting.md
 msgid "A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tls_details`. Read each time that is."
-msgstr ""
+msgstr "一个 `TlsDetails`：TLS 为传输所打开的连接协商的内容，用于 `client.tls_details`。每次使用后者时都会读取。"
 
 #: docs/python/connecting.md
 msgid "Called before `exchange` for a call with `Call.exchange_timeout_ms`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns True."
-msgstr ""
+msgstr "对于带有 `Call.exchange_timeout_ms` 的调用，在 `exchange` 之前调用，给出该次交互可以使用的时间（负数：没有限制）。由于库无法中断 `exchange`，由传输遵守该限制，并返回 True。"
 
 #: docs/python/connecting.md
 msgid "Such a call raises `ConfigurationError`, nothing sent"
-msgstr ""
+msgstr "这样的调用会引发 `ConfigurationError`，不发送任何内容"
 
 #: docs/python/connecting.md
 msgid "The next request of the server (None: it closed the connection) and the response to it, for [`client.serve`](1)."
-msgstr ""
+msgstr "服务器的下一个请求（None：它关闭了连接）以及对它的响应，用于 [`client.serve`](1)。"
 
 #: docs/python/connecting.md
 msgid "`serve` raises `ConfigurationError`, nothing sent"
-msgstr ""
+msgstr "`serve` 会引发 `ConfigurationError`，不发送任何内容"
 
 #: docs/python/connecting.md
 msgid "`max_message_size` and `max_depth`"
@@ -1139,63 +1139,63 @@ msgstr "基于流的传输读取响应的前 8 个字节，用 `kmipkit.message_
 
 #: docs/python/connecting.md
 msgid "For an `AsyncPool` there is `AsyncTransport`, whose `exchange` is a coroutine, with the same `encoding` and `tls_details`. The pool keeps the time of each call itself, and tells it to `limit_next_exchange(timeout_ms)`, which returns nothing here: [over a transport of your own](1)."
-msgstr ""
+msgstr "对于 `AsyncPool` 有 `AsyncTransport`，它的 `exchange` 是协程，并有同样的 `encoding` 和 `tls_details`。连接池自行计算每个调用的时间，并将其告知 `limit_next_exchange(timeout_ms)`，后者在这里不返回任何内容：[基于你自己的传输](1)。"
 
 #: docs/python/requests.md
 msgid "How KMIP looks in Python"
-msgstr ""
+msgstr "KMIP 在 Python 中的样子"
 
 #: docs/python/requests.md
 msgid "What a request and a response are made of, and how each piece of KMIP is written in Python: fields, identifiers, numbers, bytes, attributes, items and the constants of the specification. The task guides use all of it."
-msgstr ""
+msgstr "请求和响应由什么组成，以及 KMIP 的每项内容在 Python 中如何书写：字段、标识符、数字、字节、属性、条目以及规范的常量。各任务的指南会使用全部这些内容。"
 
 #: docs/python/requests.md
 msgid "Build a request first, send it later; the request form, and when to use it"
-msgstr ""
+msgstr "先构造请求而之后发送；请求形式以及何时使用它"
 
 #: docs/python/requests.md
 msgid "Write a request as a Rust program does"
-msgstr ""
+msgstr "像 Rust 程序那样编写请求"
 
 #: docs/python/requests.md
 msgid "[More than the fields: `Call`](1)"
-msgstr ""
+msgstr "[字段之外的内容：`Call`](1)"
 
 #: docs/python/requests.md
 msgid "Have mypy check all of it"
-msgstr ""
+msgstr "由 mypy 检查全部内容"
 
 #: docs/python/requests.md
 msgid "[Types](1)"
-msgstr ""
+msgstr "[类型](1)"
 
 #: docs/python/requests.md
 msgid "Every operation has a request class and a response class in `kmipkit.operations` (`CreateRequest`, `CreateResponse`), generated from the same declarations as the Rust and C ones: the fields have the names of the specification in snake case, and each class's docstring says what each field is. A method of the client takes the request's fields as keyword arguments, and those of the Rust client's shortcuts also by position, in the order of the Rust call and required as there (`client.encrypt(key, data)`: [shortcuts](1)); the response is a frozen dataclass."
-msgstr ""
+msgstr "每个操作在 `kmipkit.operations` 中都有一个请求类和一个响应类（`CreateRequest`、`CreateResponse`），由与 Rust 和 C 相同的声明生成：各字段使用规范的名称，采用 snake_case，每个类的文档字符串说明每个字段是什么。客户端的方法以关键字参数形式接受请求的各字段；对于 Rust 客户端有快捷方法的字段，也按位置接受，顺序与 Rust 调用相同，并与那里一样是必需的（`client.encrypt(key, data)`：[快捷方法](1)）；响应是冻结的 dataclass。"
 
 #: docs/python/requests.md
 msgid "`str`, or an `Id` ([below](1))"
-msgstr ""
+msgstr "`str` 或 `Id`（[见下文](1)）"
 
 #: docs/python/requests.md
 msgid "`str` (an `Id` only for the forms that are not text)"
-msgstr ""
+msgstr "`str`（只有对于不是文本的形式才为 `Id`）"
 
 #: docs/python/requests.md
 msgid "`int`: the enumerations of `kmipkit.constants` are `IntEnum` and `IntFlag`. `0` (or `None` where the field is optional) is \"not given\"."
-msgstr ""
+msgstr "`int`：`kmipkit.constants` 的各枚举为 `IntEnum` 和 `IntFlag`。`0`（在字段可选时也可以是 `None`）表示“没有给出”。"
 
 #: docs/python/requests.md
 msgid "`int`, or `None` if absent. A plain `int`, not the enumeration: compare with it (`== ObjectType.SYMMETRIC_KEY`) or name it with `value_name`."
-msgstr ""
+msgstr "`int`，没有时为 `None`。它是普通的 `int`，而不是枚举：请与枚举比较（`== ObjectType.SYMMETRIC_KEY`），或用 `value_name` 得到其名称。"
 
 #: docs/python/requests.md
 msgid "A boolean"
-msgstr ""
+msgstr "布尔值"
 
 #: docs/python/requests.md
 msgid "`bool`, or `None` for \"not given\""
-msgstr ""
+msgstr "`bool`，或表示“没有给出”的 `None`"
 
 #: docs/python/requests.md
 msgid "`bool` or `None`"
@@ -1207,11 +1207,11 @@ msgstr "`str` 或 `None`"
 
 #: docs/python/requests.md
 msgid "Bytes (*Data*, *IV/Counter/Nonce*...)"
-msgstr ""
+msgstr "字节（*Data*、*IV/Counter/Nonce*……）"
 
 #: docs/python/requests.md
 msgid "`bytes`, `bytearray` or `memoryview`; *Data* can also be a `DataSource` in a batch ([batches](1))"
-msgstr ""
+msgstr "`bytes`、`bytearray` 或 `memoryview`；在批处理中，*Data* 也可以是 `DataSource`（[批处理](1)）"
 
 #: docs/python/requests.md
 msgid "`bytes` or `None`"
@@ -1219,19 +1219,19 @@ msgstr "`bytes` 或 `None`"
 
 #: docs/python/requests.md
 msgid "`int`: seconds since 1970-01-01 UTC"
-msgstr ""
+msgstr "`int`：自 1970-01-01 UTC 起的秒数"
 
 #: docs/python/requests.md
 msgid "A structure (*Cryptographic Parameters*, *Revocation Reason*...)"
-msgstr ""
+msgstr "结构（*Cryptographic Parameters*、*Revocation Reason*……）"
 
 #: docs/python/requests.md
 msgid "The object (*Symmetric Key*, *Certificate*...)"
-msgstr ""
+msgstr "对象（*Symmetric Key*、*Certificate*……）"
 
 #: docs/python/requests.md
 msgid "any sequence (`list`, `tuple`)"
-msgstr ""
+msgstr "任何序列（`list`、`tuple`）"
 
 #: docs/python/requests.md
 msgid "a `tuple`"
@@ -1239,99 +1239,99 @@ msgstr "一个 `tuple`"
 
 #: docs/python/requests.md
 msgid "Every response also has `raw_ttlv`, `raw_json` and `raw_xml` (the whole message as it arrived, in the encoding of the connection; the others are `None`), `extensions` (the fields with a vendor's tag) and `unread_attributes` (what a lenient client could not read: [settings](1)). None of them is in the `repr` of the response."
-msgstr ""
+msgstr "每个响应还有 `raw_ttlv`、`raw_json` 和 `raw_xml`（到达时的整条消息，采用连接的编码；其他的为 `None`）、`extensions`（带有厂商标签的字段）和 `unread_attributes`（宽松的客户端无法读取的内容：[设置](1)）。它们都不在响应的 `repr` 中。"
 
 #: docs/python/requests.md
 msgid "What a request holds is read when it is sent: the same request can be changed and sent again. What a response holds was copied into Python when it arrived, so it stays valid after the client is closed. A zero byte in a text of the server is U+FFFD there; an `Item` has the text whole."
-msgstr ""
+msgstr "请求所含的内容在发送时读取：同一个请求可以更改并再次发送。响应所含的内容在到达时就已复制到 Python 中，因此在客户端关闭之后仍然有效。服务器文本中的零字节在那里为 U+FFFD；`Item` 含有完整的文本。"
 
 #: docs/python/requests.md
 msgid "Almost every identifier is the text a server returned, given and received as a `str`. The other forms the specification allows are made by `Id`:"
-msgstr ""
+msgstr "几乎每个标识符都是服务器返回的文本，以 `str` 形式给出和接收。规范所允许的其他形式由 `Id` 创建："
 
 #: docs/python/requests.md
 msgid "In a batch, the object of the request before ([batches](1)). `Id.placeholder(value)` gives another value of the *Unique Identifier* enumeration (`UniqueIdentifier`)."
-msgstr ""
+msgstr "在批处理中，前一个请求的对象（[批处理](1)）。`Id.placeholder(value)` 给出 *Unique Identifier* 枚举（`UniqueIdentifier`）的另一个值。"
 
 #: docs/python/requests.md
 msgid "In a batch, the `n`th identifier of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "在批处理中，批处理的第 `n` 个标识符，从 0 开始计数；负数往回计数。"
 
 #: docs/python/requests.md
 msgid "KMIP 3.0: a *Reference*."
-msgstr ""
+msgstr "KMIP 3.0：一个 *Reference*。"
 
 #: docs/python/requests.md
 msgid "KMIP 3.0: the object whose *Name* is the text."
-msgstr ""
+msgstr "KMIP 3.0：其 *Name* 为该文本的对象。"
 
 #: docs/python/requests.md
 msgid "`None` as the identifier of a [shortcut](1) (`client.destroy(None)`, `batch.get(None)`) is a `TypeError`: without an identifier, in a batch, the server takes the object of the request before. Write `Id.placeholder()` when it is what you mean. An empty text is sent as it is, and the server says that there is no such object. `certify` takes `None` with a `certificate_request_value`, which has the key in it. A request object is sent as written, and so is an operation whose fields are all optional (`client.archive()`): without an identifier, the server uses the placeholder. `None` as the data is a `TypeError` too, and `b\"\"` is no data. It is right where the call gives a digest (`digested_data`) or says that it is a part of a longer operation (`correlation_value`, `init_indicator`, `final_indicator`)."
-msgstr ""
+msgstr "以 `None` 作为[快捷方法](1)的标识符（`client.destroy(None)`、`batch.get(None)`）为 `TypeError`：在批处理中没有标识符时，服务器会使用前一个请求的对象。如果这就是你想要的，请写 `Id.placeholder()`。空文本会按原样发送，由服务器说明没有这样的对象。`certify` 在有 `certificate_request_value` 时接受 `None`，因为其中含有密钥。请求对象会按所写的内容发送，字段全部可选的操作也是如此（`client.archive()`）：没有标识符时，服务器使用占位符。以 `None` 作为数据也是 `TypeError`，而 `b\"\"` 表示没有数据。当调用给出摘要（`digested_data`）或说明自己是较长操作的一部分（`correlation_value`、`init_indicator`、`final_indicator`）时，这样做是正确的。"
 
 #: docs/python/requests.md
 msgid "An `Id` is a frozen dataclass of `kind` (`IdKind.TEXT`, `IdKind.REFERENCE`, `IdKind.NAME`, `IdKind.PLACEHOLDER`, `IdKind.INDEX`), `text` and `number`; `str()` of it is its text, or its form and its number (`PLACEHOLDER:1`) when it has none. A form the KMIP version of the connection does not have is refused before it is sent ([as here](1)). Inside an item built by hand, where the library cannot know the version, `Item.unique_identifier(tag, text, client.version)` writes an identifier as that version does: a Text String before 3.0, an Identifier from 3.0."
-msgstr ""
+msgstr "`Id` 是由 `kind`（`IdKind.TEXT`、`IdKind.REFERENCE`、`IdKind.NAME`、`IdKind.PLACEHOLDER`、`IdKind.INDEX`）、`text` 和 `number` 组成的冻结 dataclass；对它使用 `str()` 得到其文本，没有文本时得到其形式及编号（`PLACEHOLDER:1`）。连接的 KMIP 版本所没有的形式会在发送之前遭到拒绝（[如此处所示](1)）。在手工构造的条目内部，库无法知道版本，`Item.unique_identifier(tag, text, client.version)` 按该版本的方式书写标识符：3.0 之前为 Text String，自 3.0 起为 Identifier。"
 
 #: docs/python/requests.md
 msgid "`Attributes` is a list of items, each an attribute. Its `add_*` methods check that the number is a tag and that the value is of the type and in its range (`TypeError`, `ValueError`), and return the list, so that they chain. Whether the attribute has that type in KMIP, and whether the KMIP version of the connection has the attribute, is checked when the request is sent (`InvalidRequest`, with `is_not_in_version` for the version)."
-msgstr ""
+msgstr "`Attributes` 是条目的列表，每个条目都是一个属性。它的各 `add_*` 方法检查数字是否为标签，以及值是否属于该类型并在其范围之内（`TypeError`、`ValueError`），并返回该列表，因此可以连在一起。该属性在 KMIP 中是否为该类型，以及连接的 KMIP 版本是否具有该属性，在发送请求时检查（`InvalidRequest`，对于版本则带有 `is_not_in_version`）。"
 
 #: docs/python/requests.md
 msgid "Adds an attribute whose value is"
-msgstr ""
+msgstr "加入一个属性，其值为"
 
 #: docs/python/requests.md
 msgid "an Integer (*Cryptographic Length*)"
-msgstr ""
+msgstr "Integer（*Cryptographic Length*）"
 
 #: docs/python/requests.md
 msgid "a mask (*Cryptographic Usage Mask*, with `CryptographicUsageMask`)"
-msgstr ""
+msgstr "掩码（*Cryptographic Usage Mask*，使用 `CryptographicUsageMask`）"
 
 #: docs/python/requests.md
 msgid "the attribute *Cryptographic Usage Mask*: `add_mask(Tag.CRYPTOGRAPHIC_USAGE_MASK, bits)`, what `usage=` of a shortcut adds"
-msgstr ""
+msgstr "属性 *Cryptographic Usage Mask*：`add_mask(Tag.CRYPTOGRAPHIC_USAGE_MASK, bits)`，即快捷方法的 `usage=` 所加入的内容"
 
 #: docs/python/requests.md
 msgid "a Long Integer"
-msgstr ""
+msgstr "Long Integer"
 
 #: docs/python/requests.md
 msgid "an Enumeration (*Cryptographic Algorithm*, *Object Type*, *State*)"
-msgstr ""
+msgstr "Enumeration（*Cryptographic Algorithm*、*Object Type*、*State*）"
 
 #: docs/python/requests.md
 msgid "a Boolean (*Sensitive*, *Extractable*)"
-msgstr ""
+msgstr "Boolean（*Sensitive*、*Extractable*）"
 
 #: docs/python/requests.md
 msgid "a Text String (*Object Group*)"
-msgstr ""
+msgstr "Text String（*Object Group*）"
 
 #: docs/python/requests.md
 msgid "a Date Time (*Activation Date*)"
-msgstr ""
+msgstr "Date Time（*Activation Date*）"
 
 #: docs/python/requests.md
 msgid "an Interval"
-msgstr ""
+msgstr "Interval"
 
 #: docs/python/requests.md
 msgid "any item, sent as it is: not checked against the specification. For what a server accepts that KMIP does not say, and for testing servers."
-msgstr ""
+msgstr "任何条目，按原样发送：不对照规范检查。用于服务器接受而 KMIP 没有规定的内容，以及测试服务器。"
 
 #: docs/python/requests.md
 msgid "`Attributes(*items)` makes a list with copies of the items. What a response returns (`client.get_attributes(...).attributes`) reads the same way: `len()`, `attributes[i]`, iteration, `tag in attributes`, `get(tag)` (the first with that tag, or `None`), `get_all(tag)` and `name` (the text of the first *Name*). What is read is a copy: changing it does not change the list."
-msgstr ""
+msgstr "`Attributes(*items)` 用各条目的副本创建列表。响应所返回的内容（`client.get_attributes(...).attributes`）以同样的方式读取：`len()`、`attributes[i]`、迭代、`tag in attributes`、`get(tag)`（带有该标签的第一个，或 `None`）、`get_all(tag)` 和 `name`（第一个 *Name* 的文本）。所读取的是副本：更改它不会更改列表。"
 
 #: docs/python/requests.md
 msgid "The first attribute of that name is read, and `None` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure raises what `from_item` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "读取具有该名称的第一个属性；如果列表中没有，或其类型与 KMIP 的规定不同，则为 `None`：它的条目仍在那里，可以按标签取得。为结构的属性会引发与 `from_item` 相同的异常（[见下文](1)）。KMIP 3.0 的各链接（*Private Key Link*、*Next Link*……）每个都是只有 3.0 才有的属性；*Link* 是 2.0 和 2.1 的属性。"
 
 #: docs/python/requests.md
 msgid "An `Item` is a tag, a type and a value, or a structure of items: anything the specification defines. It is built with a class method per type and read with a getter per type, which returns `None` if the item is not of that type."
-msgstr ""
+msgstr "`Item` 是一个标签、一个类型和一个值，或由条目组成的结构：即规范所定义的任何内容。它用每种类型的类方法构造，用每种类型的读取方法读取；如果条目不是该类型，读取方法返回 `None`。"
 
 #: docs/python/requests.md
 msgid "`Item.structure(tag, *children)`; `item.add(*children)` adds more and returns the item"
