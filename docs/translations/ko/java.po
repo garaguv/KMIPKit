@@ -131,7 +131,7 @@ msgstr ""
 
 #: docs/java.md
 msgid "Each starts from a program of [`bindings/java/examples/`](1) that runs against any KMIP server."
-msgstr ""
+msgstr "각각, 어떤 KMIP 서버에서든 실행되는 [`bindings/java/examples/`](1)의 프로그램에서 시작합니다."
 
 #: docs/java.md
 msgid "Build it, add it to a Maven or Gradle project, start the JVM"
@@ -663,11 +663,11 @@ msgstr ""
 
 #: bindings/java/examples/README.md
 msgid "none, standard KMIP (`Profiles.java`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "없음, 표준 KMIP(`Profiles.java`: `Cosmian KMS 5.30.0`)"
 
 #: bindings/java/examples/README.md
 msgid "For `Profiles.java`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "`Profiles.java`용: `KMIP_HOST`에 있는 두 번째 서버의 포트와, HTTPS를 쓰는지 여부(그러면 JSON으로)."
 
 #: bindings/java/examples/README.md
 msgid "For `Profiles.java`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
@@ -887,7 +887,7 @@ msgstr ""
 
 #: docs/java/connecting.md
 msgid "`.insecureSkipVerification(true)` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
-msgstr ""
+msgstr "`.insecureSkipVerification(true)`은 어떤 인증서든 받아들입니다. 그러면 연결은 암호화되지만 인증되지 않습니다. 가로챌 수 있는 쪽은 모든 메시지를 읽고 바꿉니다. 한 번 쓰고 버리는 인증서가 있는 서버에서 하는 테스트를 위한 것이며, 다른 용도로는 쓰지 않습니다."
 
 #: docs/java/connecting.md
 msgid "Without `keyPassphrase`, an encrypted key is a `KmipException` of kind `CONFIGURATION` at once, with a hint that names the setting: nothing asks for the passphrase on the terminal. A key that is not encrypted ignores it."

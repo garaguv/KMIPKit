@@ -595,11 +595,11 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "none, standard KMIP (`profiles.ts`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "없음, 표준 KMIP(`profiles.ts`: `Cosmian KMS 5.30.0`)"
 
 #: bindings/node/examples/README.md
 msgid "For `profiles.ts`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "`profiles.ts`용: `KMIP_HOST`에 있는 두 번째 서버의 포트와, HTTPS를 쓰는지 여부(그러면 JSON으로)."
 
 #: bindings/node/examples/README.md
 msgid "For `profiles.ts`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."

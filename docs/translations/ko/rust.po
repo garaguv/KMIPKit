@@ -3,795 +3,795 @@ msgstr "Language: ko\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/rust.md
 msgid "KMIPKit for Rust"
-msgstr ""
+msgstr "Rust용 KMIPKit"
 
 #: docs/rust.md
 msgid "`kmipkit` is a client library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A program uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written."
-msgstr ""
+msgstr "`kmipkit`은 키 관리 서버(KMS, HSM 프런트엔드)가 사용하는 OASIS 프로토콜인 [KMIP](1)의 클라이언트 라이브러리입니다. 프로그램은 프로토콜이 어떻게 쓰이는지 몰라도, 서버가 키, 인증서, 시크릿을 만들고 저장하고 내주고 사용하게 할 수 있습니다."
 
 #: docs/rust.md
 msgid "Every client-to-server operation of those versions has a call ([the list](1)); the five server-to-client ones are answered ([guide](2))."
-msgstr ""
+msgstr "그 버전들의 클라이언트에서 서버로 가는 모든 작업에 호출이 있고([목록](1)), 서버에서 클라이언트로 오는 다섯 개에는 응답합니다([가이드](2))."
 
 #: docs/rust.md
 msgid "Synchronous by default. The same client with `.await`, on tokio, behind the feature `tokio`. A pool for threads and one for tasks."
-msgstr ""
+msgstr "기본적으로 동기입니다. 같은 클라이언트를 `.await`로, tokio 위에서 쓰려면 `tokio` feature를 켭니다. 스레드를 위한 풀과 태스크를 위한 풀이 있습니다."
 
 #: docs/rust.md
 msgid "Rust 1.94 or later. OpenSSL 3.0 or later with its headers, found at build time ([platforms.md](1))."
-msgstr ""
+msgstr "Rust 1.94 이상. 헤더가 있는 OpenSSL 3.0 이상. 빌드할 때 찾습니다([platforms.md](1))."
 
 #: docs/rust.md
 msgid "Linux, macOS and Windows: the tests run on the three on every change ([where it is tested](1))."
-msgstr ""
+msgstr "Linux, macOS, Windows: 변경마다 셋 모두에서 테스트를 실행합니다([테스트하는 곳](1))."
 
 #: docs/rust.md
 msgid "Eight crates and what they need: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json` and `serde_core` (JSON), `roxmltree` (XML) and `log`, the facade its [logs](1) are written to. With the feature `tokio`, also `tokio` and `tokio-openssl`; with `profile-files`, the YAML parser `saphyr-parser` ([supply chain](2)); with `opentelemetry`, the crate of that name ([supply chain](3))."
-msgstr ""
+msgstr "크레이트 여덟 개와 이들에 필요한 것: `openssl`, `openssl`의 바탕인 `openssl-sys`와 `foreign-types`, `zeroize`, `serde_json`과 `serde_core`(JSON), `roxmltree`(XML), 그리고 [로그](1)를 쓰는 퍼사드인 `log`. `tokio` feature가 있으면 `tokio`와 `tokio-openssl`도, `profile-files`가 있으면 YAML 파서 `saphyr-parser`도([공급망](2)), `opentelemetry`가 있으면 그 이름의 크레이트도 필요합니다([공급망](3))."
 
 #: docs/rust.md
 msgid "A KMIP server or proxy, a key store, or a cryptography library: the server makes and uses its keys, and what is computed in the program (TLS, [envelope encryption](1), the check of a signature) is OpenSSL's."
-msgstr ""
+msgstr "KMIP 서버나 프록시, 키 저장소, 암호 라이브러리: 키는 서버가 만들고 사용하며, 프로그램에서 계산하는 것(TLS, [봉투 암호화](1), 서명 확인)은 OpenSSL의 것입니다."
 
 #: docs/rust.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr ""
+msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0), [crates.io](1)에 있습니다. 릴리스에는 `rust-vX.Y.Z` 태그를 붙여 crates.io에 게시하며, 각각 [변경 이력](2)에 절이 있습니다([릴리스](3)). 유일한 예외인 1.5.0을 제외하고 MAJOR 버전만 프로그램의 호환성을 깹니다. 지금까지 실제 서버 세 개에서 테스트했습니다([테스트한 내용](4)). [안정성](5)을 참고하세요."
 
 #: docs/rust.md
 msgid "Using it from C, Java, C#, C++, Python, Go or Node.js: [c-abi.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
-msgstr ""
+msgstr "C, Java, C#, C++, Python, Go, Node.js에서 사용하기: [c-abi.md](1), [java.md](2), [csharp.md](3), [cpp.md](4), [python.md](5), [go.md](6), [node.md](7)."
 
 #: docs/rust.md
 msgid "The crate is on crates.io:"
-msgstr ""
+msgstr "크레이트는 crates.io에 있습니다:"
 
 #: docs/rust.md
 msgid "That writes `kmipkit = \"1.5.1\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
-msgstr ""
+msgstr "그러면 `[dependencies]` 아래에 `kmipkit = \"1.5.1\"`이 쓰이며, 이후의 모든 1.x도 받습니다. 비동기 클라이언트에는 `cargo add kmipkit --features tokio`를 쓰세요. 빌드에는 Rust 1.94 이상, 헤더가 있는 OpenSSL 3.0 이상, C 컴파일러가 필요합니다. Debian과 Ubuntu에서는 다음과 같습니다:"
 
 #: docs/rust.md
 msgid "[Installation](1) has the rest: what is not released yet from Git or a clone, the `.crate` file of a release, and what each system needs."
-msgstr ""
+msgstr "나머지는 [설치](1)에 있습니다: Git이나 복제본에서 가져오는 아직 릴리스되지 않은 것, 릴리스의 `.crate` 파일, 시스템마다 필요한 것."
 
 #: docs/rust.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart.rs`](1); copy it as the `src/main.rs` of a new project."
-msgstr ""
+msgstr "완전한 프로그램입니다: 연결하고, 서버가 키를 만들게 하고, 다시 읽고, 파기합니다. [`examples/quickstart.rs`](1)이며, 새 프로젝트의 `src/main.rs`로 복사하세요."
 
 #: docs/rust.md
 msgid "**No KMIP server at hand?** The repository has the one its tests use. It answers *Create*, *Get*, *Destroy* and *Discover Versions*, which is what this program needs, and *Register*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, the four attribute operations, *Re-key*, *Re-key Key Pair*, *Query*, *Encrypt* and *Decrypt* (a XOR with the key, not cryptography), keeping its objects in memory ([how](1)). In a clone of the repository:"
-msgstr ""
+msgstr "**쓸 수 있는 KMIP 서버가 없나요?** 저장소에는 자체 테스트가 사용하는 서버가 있습니다. 이 프로그램에 필요한 *Create*, *Get*, *Destroy*, *Discover Versions*에 응답하고, *Register*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, 속성 작업 네 개, *Re-key*, *Re-key Key Pair*, *Query*, *Encrypt*와 *Decrypt*(암호가 아니라 키와의 XOR)에도 응답하며, 객체는 메모리에 보관합니다([방법](1)). 저장소의 복제본에서:"
 
 #: docs/rust.md
 msgid "It wrote a certificate authority, a server certificate and a client certificate into `/tmp/kmipkit-certs`, and listens on the first port (KMIP over TLS; the second is HTTPS) until its standard input is closed. In another terminal:"
-msgstr ""
+msgstr "인증 기관, 서버 인증서, 클라이언트 인증서를 `/tmp/kmipkit-certs`에 썼고, 표준 입력이 닫힐 때까지 첫 번째 포트에서 수신합니다(TLS를 통한 KMIP. 두 번째는 HTTPS). 다른 터미널에서:"
 
 #: docs/rust.md
 msgid "That one is a missing `KMIP_CA`. The ones that come up first are in [troubleshooting](1)."
-msgstr ""
+msgstr "이것은 `KMIP_CA`가 없는 경우입니다. 처음에 자주 만나는 오류는 [문제 해결](1)에 있습니다."
 
 #: docs/rust.md
 msgid "**`Client`** is one connection to one server. It is made by `Client::builder(host)`, where everything about the connection is said, once ([settings](1))."
-msgstr ""
+msgstr "**`Client`** 는 서버 하나로 가는 연결 하나입니다. `Client::builder(host)`로 만들며, 연결에 관한 모든 것을 거기에서 한 번 지정합니다([설정](1))."
 
 #: docs/rust.md
 msgid "**A call** does nothing until `send`. Before that it can be checked (`validate`) and printed (`preview`) without a server ([diagnostics](1)). The request it holds is a plain struct, which can also be written whole and sent with `client.send` ([requests](2))."
-msgstr ""
+msgstr "**호출**은 `send`까지 아무것도 하지 않습니다. 그 전에 서버 없이 확인하고(`validate`) 출력할(`preview`) 수 있습니다([진단](1)). 호출에 담긴 요청은 평범한 구조체이며, 전부 직접 작성해 `client.send`로 보낼 수도 있습니다([요청](2))."
 
 #: docs/rust.md
 msgid "**A response** has the fields the specification gives that operation, with Rust types: `response.unique_identifier`, `response.object`, `response.data`."
-msgstr ""
+msgstr "**응답**에는 명세가 그 작업에 정한 필드가 Rust 타입으로 있습니다: `response.unique_identifier`, `response.object`, `response.data`."
 
 #: docs/rust.md
 msgid "**An error** is a `kmipkit::Error`. `error.kind()` says which of fifteen kinds it is, and `error.hint()` what may fix it ([errors](1))."
-msgstr ""
+msgstr "**오류**는 `kmipkit::Error`입니다. `error.kind()`는 열다섯 종류 중 무엇인지, `error.hint()`는 무엇으로 고칠 수 있을지 말합니다([오류](1))."
 
 #: docs/rust.md
 msgid "**Nothing of the protocol shows** unless you ask for it: no tags, no TTLV, no batch items. They are there when needed (`kmipkit::protocol`, `kmipkit::ttlv`: [requests](1))."
-msgstr ""
+msgstr "요청하지 않으면 **프로토콜은 드러나지 않습니다.** 태그도, TTLV도, 배치 항목도 없습니다. 필요할 때는 있습니다(`kmipkit::protocol`, `kmipkit::ttlv`: [요청](1))."
 
 #: docs/rust.md
 msgid "Each starts from a program of [`crates/kmipkit/examples/`](1) that runs against any KMIP server."
-msgstr ""
+msgstr "각각, 어떤 KMIP 서버에서든 실행되는 [`crates/kmipkit/examples/`](1)의 프로그램에서 시작합니다."
 
 #: docs/rust.md
 msgid "Add the crate to a project: from crates.io, Git, a clone or a release's file; what the build needs"
-msgstr ""
+msgstr "프로젝트에 크레이트 추가하기: crates.io, Git, 복제본, 릴리스의 파일에서. 빌드에 필요한 것"
 
 #: docs/rust.md
 msgid "Write a request whole, read a response, build any structure of KMIP; send a request built by hand"
-msgstr ""
+msgstr "요청 전체 작성하기, 응답 읽기, KMIP의 아무 구조체나 만들기. 직접 만든 요청 보내기"
 
 #: docs/rust.md
 msgid "Write the requests programs write most: `create_aes_key(256).name(..)`, `encrypt(key, data)`; every call and refinement"
-msgstr ""
+msgstr "프로그램이 가장 많이 쓰는 요청 작성하기: `create_aes_key(256).name(..)`, `encrypt(key, data)`. 모든 호출과 세부 지정"
 
 #: docs/rust.md
 msgid "Find out why something fails; see an answer that cannot be read; see a payload the library will not read (`send_raw`)"
-msgstr ""
+msgstr "무언가 실패하는 이유 찾기. 읽을 수 없는 응답 보기. 라이브러리가 읽지 않으려는 페이로드 보기(`send_raw`)"
 
 #: docs/rust.md
 msgid "Talk to a server that reads only some forms: its profile, the settings of a connection and of a call; several servers at once"
-msgstr ""
+msgstr "일부 형식만 읽는 서버와 통신하기: 그 프로필, 연결의 설정과 호출의 설정. 한꺼번에 여러 서버"
 
 #: docs/rust.md
 msgid "[Server profiles and settings](1), [connecting: a server's profile](2), [settings](3)"
-msgstr ""
+msgstr "[서버 프로필과 설정](1), [연결: 서버의 프로필](2), [설정](3)"
 
 #: docs/rust.md
 msgid "Use it from `async` code"
-msgstr ""
+msgstr "`async` 코드에서 사용하기"
 
 #: docs/rust.md
 msgid "[Asynchronous code](1)"
-msgstr ""
+msgstr "[비동기 코드](1)"
 
 #: docs/rust.md
 msgid "Receive what a server sends: *Put*, *Notify*, *Query*; listen, and stop listening"
-msgstr ""
+msgstr "서버가 보내는 것 받기: *Put*, *Notify*, *Query*. 수신하기와 수신 멈추기"
 
 #: docs/rust.md
 msgid "[Answering the server](1), [stopping a listener](2)"
-msgstr ""
+msgstr "[서버에 응답하기](1), [리스너 멈추기](2)"
 
 #: docs/rust.md
 msgid "Measure what a server needs beyond the standard, and write its profile: the crate and the command `kmipkit-probe`"
-msgstr ""
+msgstr "서버에 표준 외에 필요한 것을 측정해 프로필 작성하기: 크레이트이자 명령인 `kmipkit-probe`"
 
 #: docs/rust.md
 msgid "[The probe](1), [from Rust](2)"
-msgstr ""
+msgstr "[프로브](1), [Rust에서](2)"
 
 #: docs/rust.md
 msgid "Give rustls, or another crate, a private key that stays in the KMS (from 1.3.0 on)"
-msgstr ""
+msgstr "rustls나 다른 크레이트에 KMS에 머무는 개인 키 주기(1.3.0부터)"
 
 #: docs/rust.md
 msgid "Know which certificates of the KMS end soon, and have them issued again (from 1.2.0 of `kmipkit-agility` on)"
-msgstr ""
+msgstr "KMS의 어떤 인증서가 곧 만료되는지 알고 다시 발급받기(`kmipkit-agility` 1.2.0부터)"
 
 #: docs/rust.md
 msgid "Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.3.0 of `kmipkit-agility` on)"
-msgstr ""
+msgstr "정책 없이 KMS에 어떤 키와 인증서가 있는지 알고, 그 CycloneDX CBOM 쓰기(`kmipkit-agility` 1.3.0부터)"
 
 #: docs/rust.md
 msgid "Change algorithms without changing the program: a policy file says how each key is made and what is refused (the crate `kmipkit-agility`)"
-msgstr ""
+msgstr "프로그램을 바꾸지 않고 알고리즘 바꾸기: 정책 파일이 키마다 어떻게 만드는지와 무엇을 거부하는지 말함(크레이트 `kmipkit-agility`)"
 
 #: docs/rust.md
 msgid "[Crypto-agility in Rust](1), [the format of a policy](2)"
-msgstr ""
+msgstr "[Rust의 암호 민첩성](1), [정책의 형식](2)"
 
 #: docs/rust.md
 msgid "Every setting and where it is given"
-msgstr ""
+msgstr "모든 설정과 지정하는 곳"
 
 #: docs/rust.md
 msgid "[rust/settings.md](1); what each decides, its default and when to change it, in every language: [configuration.md](2)"
-msgstr ""
+msgstr "[rust/settings.md](1). 각각 무엇을 정하는지, 기본값, 바꿀 때를 모든 언어에 대해: [configuration.md](2)"
 
 #: docs/rust.md
 msgid "Threads, pools, `async`"
-msgstr ""
+msgstr "스레드, 풀, `async`"
 
 #: docs/rust.md
 msgid "[rust/concurrency.md](1)"
-msgstr ""
+msgstr "[rust/concurrency.md](1)"
 
 #: docs/rust.md
 msgid "[rust/operations.md](1)"
-msgstr ""
+msgstr "[rust/operations.md](1)"
 
 #: docs/rust.md
 msgid "Every shortcut and refinement, and which the bindings have"
-msgstr ""
+msgstr "모든 단축 호출과 세부 지정, 그리고 바인딩에 있는 것"
 
 #: docs/rust.md
 msgid "[rust/shortcuts.md](1); what each fills, in every language: [shortcuts.md](2)"
-msgstr ""
+msgstr "[rust/shortcuts.md](1). 각각 채우는 것을 모든 언어에 대해: [shortcuts.md](2)"
 
 #: docs/rust.md
 msgid "[rust/errors.md](1); the kinds, in every language: [diagnostics.md](2)"
-msgstr ""
+msgstr "[rust/errors.md](1). 종류는 모든 언어에 대해: [diagnostics.md](2)"
 
 #: docs/rust.md
 msgid "Threads, closing, lifetimes, cancelling"
-msgstr ""
+msgstr "스레드, 닫기, 수명, 취소"
 
 #: docs/rust.md
 msgid "[rust/safety.md](1)"
-msgstr ""
+msgstr "[rust/safety.md](1)"
 
 #: docs/rust.md
 msgid "[secrets.md](1), and [in Rust](2)"
-msgstr ""
+msgstr "[secrets.md](1), 그리고 [Rust에서](2)"
 
 #: docs/rust.md
 msgid "What is stable, what may change, supported Rust"
-msgstr ""
+msgstr "안정된 것, 바뀔 수 있는 것, 지원하는 Rust"
 
 #: docs/rust.md
 msgid "[rust/stability.md](1)"
-msgstr ""
+msgstr "[rust/stability.md](1)"
 
 #: docs/rust.md
 msgid "How the crate is made and tested"
-msgstr ""
+msgstr "크레이트를 만들고 테스트하는 방법"
 
 #: docs/rust.md
 msgid "[rust/internals.md](1)"
-msgstr ""
+msgstr "[rust/internals.md](1)"
 
 #: docs/rust.md
 msgid "The crate's rustdoc, below"
-msgstr ""
+msgstr "아래의, 크레이트의 rustdoc"
 
 #: docs/rust.md
 msgid "The rustdoc is the reference to search: every operation is a method of `Client`, every request and response a type of `kmipkit::protocol::operations`, every tag, enumeration and mask of the specification a constant of `kmipkit::spec`. docs.rs builds it for every version published on crates.io, with every feature: [docs.rs/kmipkit](1). To read it offline, or for a commit not released, build it in a clone:"
-msgstr ""
+msgstr "rustdoc은 검색할 레퍼런스입니다. 모든 작업은 `Client`의 메서드이고, 모든 요청과 응답은 `kmipkit::protocol::operations`의 타입이며, 명세의 모든 태그, 열거형, 마스크는 `kmipkit::spec`의 상수입니다. crates.io에 게시한 모든 버전에 대해 docs.rs가 모든 feature를 켜고 빌드합니다: [docs.rs/kmipkit](1). 오프라인으로 읽거나 릴리스하지 않은 커밋의 것을 읽으려면 복제본에서 빌드하세요:"
 
 #: docs/rust.md
 msgid "A program that wants to be able to change library keeps `kmipkit` behind a trait of its own with the few things it does (`encrypt`, `decrypt`, `new_key`...). Nothing in the library works against that: `Client` is a plain value, the identifiers are text (`Identifier::Id`), and keys and data come out as bytes. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "라이브러리를 바꿀 수 있기를 원하는 프로그램은, 하는 몇 가지 일(`encrypt`, `decrypt`, `new_key`...)이 있는 자체 트레이트 뒤에 `kmipkit`을 둡니다. 라이브러리의 어떤 것도 이를 방해하지 않습니다. `Client`는 평범한 값이고, 식별자는 텍스트이며(`Identifier::Id`), 키와 데이터는 바이트로 나옵니다. 서버 쪽에 남는 것(키, 그 이름과 속성)은 이 라이브러리가 아니라 KMIP의 것이므로, 다른 모든 KMIP 클라이언트가 읽습니다."
 
 #: docs/rust/install.md
 msgid "Part of the [Rust guide](1). How to add `kmipkit` to a project: from crates.io, from Git or a clone (for what is not released yet), or from the `.crate` file of a release; what the build needs; and the optional features."
-msgstr ""
+msgstr "[Rust 가이드](1)의 일부입니다. 프로젝트에 `kmipkit`을 추가하는 방법을 설명합니다: crates.io에서, (아직 릴리스되지 않은 것은) Git이나 복제본에서, 또는 릴리스의 `.crate` 파일에서. 그리고 빌드에 필요한 것과 선택적인 feature도 설명합니다."
 
 #: docs/rust/install.md
 msgid "Know what the build needs"
-msgstr ""
+msgstr "빌드에 필요한 것 알기"
 
 #: docs/rust/install.md
 msgid "Add the crate to a project"
-msgstr ""
+msgstr "프로젝트에 크레이트 추가하기"
 
 #: docs/rust/install.md
 msgid "[From crates.io](1)"
-msgstr ""
+msgstr "[crates.io에서](1)"
 
 #: docs/rust/install.md
 msgid "Use what is on `main` and not released yet"
-msgstr ""
+msgstr "`main`에 있고 아직 릴리스되지 않은 것 사용하기"
 
 #: docs/rust/install.md
 msgid "[From Git](1), [from a clone](2)"
-msgstr ""
+msgstr "[Git에서](1), [복제본에서](2)"
 
 #: docs/rust/install.md
 msgid "Use the `.crate` file of a release"
-msgstr ""
+msgstr "릴리스의 `.crate` 파일 사용하기"
 
 #: docs/rust/install.md
 msgid "[From a release's files](1)"
-msgstr ""
+msgstr "[릴리스의 파일에서](1)"
 
 #: docs/rust/install.md
 msgid "Use the asynchronous client"
-msgstr ""
+msgstr "비동기 클라이언트 사용하기"
 
 #: docs/rust/install.md
 msgid "[The `tokio` feature](1)"
-msgstr ""
+msgstr "[`tokio` feature](1)"
 
 #: docs/rust/install.md
 msgid "Load server profiles, or the tables of a vendor, from files at run time"
-msgstr ""
+msgstr "실행 중에 파일에서 서버 프로필이나 벤더의 표 불러오기"
 
 #: docs/rust/install.md
 msgid "[The `profile-files` feature](1)"
-msgstr ""
+msgstr "[`profile-files` feature](1)"
 
 #: docs/rust/install.md
 msgid "Measure the calls with OpenTelemetry"
-msgstr ""
+msgstr "OpenTelemetry로 호출 측정하기"
 
 #: docs/rust/install.md
 msgid "[The `opentelemetry` feature](1)"
-msgstr ""
+msgstr "[`opentelemetry` feature](1)"
 
 #: docs/rust/install.md
 msgid "Know which version a project has"
-msgstr ""
+msgstr "프로젝트에 어떤 버전이 있는지 알기"
 
 #: docs/rust/install.md
 msgid "[Which version a project has](1)"
-msgstr ""
+msgstr "[프로젝트에 있는 버전](1)"
 
 #: docs/rust/install.md
 msgid "The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler. [platforms.md](1) says what that is on each system and where it is tested. On Debian and Ubuntu:"
-msgstr ""
+msgstr "빌드에는 Rust 1.94 이상, 헤더가 있는 OpenSSL 3.0 이상, C 컴파일러가 필요합니다. 시스템마다 무엇인지와 어디에서 테스트하는지는 [platforms.md](1)에 있습니다. Debian과 Ubuntu에서는 다음과 같습니다:"
 
 #: docs/rust/install.md
 msgid "The program links the system's OpenSSL, which must then be on the machine where it runs. To carry OpenSSL inside the program instead, built from source, add to its `Cargo.toml`:"
-msgstr ""
+msgstr "프로그램은 시스템의 OpenSSL에 링크하므로, 실행하는 컴퓨터에 OpenSSL이 있어야 합니다. 대신 소스에서 빌드한 OpenSSL을 프로그램 안에 넣으려면 `Cargo.toml`에 다음을 추가하세요:"
 
 #: docs/rust/install.md
 msgid "Why each language does what it does: [OpenSSL: installed apart, or inside](1). To run with OpenSSL's FIPS provider: [FIPS 140](2)."
-msgstr ""
+msgstr "언어마다 그렇게 하는 이유: [OpenSSL: 따로 설치하거나 포함하거나](1). OpenSSL의 FIPS 프로바이더로 실행하려면: [FIPS 140](2)."
 
 #: docs/rust/install.md
 msgid "From crates.io"
-msgstr ""
+msgstr "crates.io에서"
 
 #: docs/rust/install.md
 msgid "The crate is published on [crates.io](1), from version 0.1.0, and this is all:"
-msgstr ""
+msgstr "크레이트는 버전 0.1.0부터 [crates.io](1)에 게시되어 있으며, 다음이 전부입니다:"
 
 #: docs/rust/install.md
 msgid "It writes the dependency into `Cargo.toml`:"
-msgstr ""
+msgstr "`Cargo.toml`에 의존성을 씁니다:"
 
 #: docs/rust/install.md
 msgid "`\"1.5.1\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, and never a 2.0 ([stability](1)). The release workflow publishes each release there ([releases](2)), and docs.rs builds its reference: [docs.rs/kmipkit](3)."
-msgstr ""
+msgstr "`\"1.5.1\"`은 (`\"1\"`처럼) 이후의 모든 1.x를 받습니다. 1.x는 추가하고 고치지만 프로그램의 호환성을 깨지 않으며, 2.0은 절대 받지 않습니다([안정성](1)). 릴리스 워크플로가 릴리스마다 거기에 게시하고([릴리스](2)), docs.rs가 레퍼런스를 빌드합니다: [docs.rs/kmipkit](3)."
 
 #: docs/rust/install.md
 msgid "From Git"
-msgstr ""
+msgstr "Git에서"
 
 #: docs/rust/install.md
 msgid "For a change on `main` that is not released yet, cargo takes the crate from the repository on GitHub:"
-msgstr ""
+msgstr "`main`에 있고 아직 릴리스되지 않은 변경이라면 cargo가 GitHub의 저장소에서 크레이트를 가져옵니다:"
 
 #: docs/rust/install.md
 msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.5.1\"` names a release the same way."
-msgstr ""
+msgstr "cargo는 저장소 안에서 이름으로 크레이트 `kmipkit`을 찾고, 기본 브랜치를 가져오고, 커밋을 `Cargo.lock`에 기록합니다. 커밋을 직접 지정하려면 `rev = \"<commit>\"`을, 어느 브랜치인지 말하려면 `branch = \"main\"`을 추가하세요. 형식마다 빈 프로젝트에서 동작합니다: cargo 1.100.1로 `rev` 없음, `rev`, `branch`, `features = [\"tokio\"]`. 크레이트가 지원하는 가장 오래된 cargo 1.94.1로 `rev` 없음. 그리고 시스템의 `git`을 사용하는 `net.git-fetch-with-cli = true`로 `cargo fetch`([시험한 것](1)). `tag = \"rust-v1.5.1\"`은 같은 방법으로 릴리스를 지정합니다."
 
 #: docs/rust/install.md
 msgid "Clone the repository next to your project and depend on the clone by path, which is what to do to work on the crate itself:"
-msgstr ""
+msgstr "저장소를 프로젝트 옆에 복제하고 경로로 복제본에 의존하세요. 크레이트 자체를 작업할 때 하는 방법입니다:"
 
 #: docs/rust/install.md
 msgid "[The GitHub release](1) has `kmipkit-X.Y.Z.crate` among its files ([releases](2)), the file crates.io serves for that version: `cargo add kmipkit` is the normal way and takes the same file. Without crates.io (a machine with no access to it), the `.crate` is a gzipped tar of the crate's sources: unpack it into the project and depend on it by path."
-msgstr ""
+msgstr "[GitHub 릴리스](1)의 파일 중에 `kmipkit-X.Y.Z.crate`가 있으며([릴리스](2)), crates.io가 그 버전에 제공하는 파일입니다. `cargo add kmipkit`이 일반적인 방법이며 같은 파일을 가져옵니다. crates.io가 없는 경우(접근할 수 없는 컴퓨터), `.crate`는 크레이트 소스의 gzip으로 압축한 tar입니다. 프로젝트 안에 풀고 경로로 의존하세요."
 
 #: docs/rust/install.md
 msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.5.1.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
-msgstr ""
+msgstr "먼저 체크섬인 `SHA256SUMS-rust-X.Y.Z`로 파일을 확인하세요([다운로드 확인하기](1)). cargo는 URL이나 파일에서 직접 `.crate`를 받지 않습니다. 크레이트 자체의 의존성은 여전히 crates.io에서, 또는 `.cargo/config.toml`에 구성한(`[source]`) 미러나 `cargo vendor` 디렉터리에서 옵니다. 이미 crates.io나 git에서 `kmipkit`에 의존하는 프로젝트는 의존성을 바꾸는 대신 `[patch.crates-io]`나 `[patch.\"<git url>\"]`로 풀어 놓은 사본을 가리킬 수 있습니다. 새 프로젝트는 `cargo package`의 `kmipkit-1.5.1.crate`를 푼 것을 상대로, 의존성이 cargo의 캐시에 있을 때 `cargo build --offline`으로 빌드됩니다([시험한 것](2))."
 
 #: docs/rust/install.md
 msgid "The `tokio` feature"
-msgstr ""
+msgstr "`tokio` feature"
 
 #: docs/rust/install.md
 msgid "For the asynchronous client, `kmipkit::aio`, add `features = [\"tokio\"]` to the dependency, whichever form it has:"
-msgstr ""
+msgstr "비동기 클라이언트인 `kmipkit::aio`에는 의존성이 어떤 형식이든 `features = [\"tokio\"]`를 추가하세요:"
 
 #: docs/rust/install.md
 msgid "It brings in `tokio` and `tokio-openssl`; without it the crate has no asynchronous dependency ([supply chain](1)). How the asynchronous client is used is in [concurrency](2)."
-msgstr ""
+msgstr "`tokio`와 `tokio-openssl`을 들여옵니다. 없으면 크레이트에 비동기 의존성이 없습니다([공급망](1)). 비동기 클라이언트를 사용하는 방법은 [동시성](2)에 있습니다."
 
 #: docs/rust/install.md
 msgid "The `profile-files` feature"
-msgstr ""
+msgstr "`profile-files` feature"
 
 #: docs/rust/install.md
 msgid "For loading server profiles from files at run time (`Profile::from_file`, `profiles::load_file`; [profiles](1)), and the tables of a vendor the library does not have (`vendors::load_file`; [vendors](2)), add `features = [\"profile-files\"]`:"
-msgstr ""
+msgstr "실행 중에 파일에서 서버 프로필을 불러오려면(`Profile::from_file`, `profiles::load_file`. [프로필](1)), 그리고 라이브러리에 없는 벤더의 표를 불러오려면(`vendors::load_file`. [벤더](2)) `features = [\"profile-files\"]`를 추가하세요:"
 
 #: docs/rust/install.md
 msgid "It brings in the YAML parser `saphyr-parser` and what it uses ([supply chain](1)); without it the crate reads no YAML. The profiles built into the library, and detecting a server's (`client.detect_profile()`), need nothing."
-msgstr ""
+msgstr "YAML 파서 `saphyr-parser`와 이것이 사용하는 것을 들여옵니다([공급망](1)). 없으면 크레이트는 YAML을 읽지 않습니다. 라이브러리에 내장된 프로필과 서버의 프로필 감지(`client.detect_profile()`)에는 필요한 것이 없습니다."
 
 #: docs/rust/install.md
 msgid "The `opentelemetry` feature"
-msgstr ""
+msgstr "`opentelemetry` feature"
 
 #: docs/rust/install.md
 msgid "For metrics and spans of each call through OpenTelemetry (`kmipkit::telemetry`, [metrics and traces](1)), from 1.2.0 on, add `features = [\"opentelemetry\"]`:"
-msgstr ""
+msgstr "OpenTelemetry로 호출마다 메트릭과 스팬을 얻으려면(`kmipkit::telemetry`, [메트릭과 트레이스](1)) 1.2.0부터 `features = [\"opentelemetry\"]`를 추가하세요:"
 
 #: docs/rust/install.md
 msgid "It brings in the crate `opentelemetry`, the API alone ([supply chain](1)): the program chooses the SDK and the exporter."
-msgstr ""
+msgstr "API만 있는 크레이트 `opentelemetry`를 들여옵니다([공급망](1)). SDK와 익스포터는 프로그램이 고릅니다."
 
 #: docs/rust/install.md
 msgid "Which version a project has"
-msgstr ""
+msgstr "프로젝트에 있는 버전"
 
 #: docs/rust/install.md
 msgid "From crates.io, the version: `Cargo.lock` holds the one cargo chose within what `Cargo.toml` allows (`cargo tree -p kmipkit --depth 0` prints it), and the tag `rust-vX.Y.Z` names the commit it was built from ([releases](1)). What each version changed is in the [changelog](2)."
-msgstr ""
+msgstr "crates.io에서 가져왔으면 버전입니다. `Cargo.toml`이 허용하는 것 중 cargo가 고른 것이 `Cargo.lock`에 있고(`cargo tree -p kmipkit --depth 0`이 출력함), `rust-vX.Y.Z` 태그가 빌드한 커밋을 말합니다([릴리스](1)). 버전마다 바뀐 것은 [변경 이력](2)에 있습니다."
 
 #: docs/rust/install.md
 msgid "From Git or a clone, a commit: `Cargo.lock` holds the one a `git` dependency is at (`source = \"git+https://...#<commit>\"`), and `git rev-parse HEAD` the one of a clone. Move it on purpose ([stability](1))."
-msgstr ""
+msgstr "Git이나 복제본에서 가져왔으면 커밋입니다. `git` 의존성의 커밋은 `Cargo.lock`에 있고(`source = \"git+https://...#<commit>\"`), 복제본의 커밋은 `git rev-parse HEAD`가 말합니다. 의도해서 옮기세요([안정성](1))."
 
 #: crates/kmipkit/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. The guide that explains them is [docs/rust.md](1)."
-msgstr ""
+msgstr "어떤 KMIP 서버에서든 실행되는, 작업마다 하나씩 있는 완전한 프로그램입니다. 각각 위에서 아래로 읽고 복사할 수 있게 만든 파일 하나이며, 프로토콜을 알 필요는 전혀 없습니다. 이를 설명하는 가이드는 [docs/rust.md](1)입니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "The first request: connect, have the server make a key, read it back, destroy it. It uses nothing of the other examples, so it can be copied as the `src/main.rs` of a new project."
-msgstr ""
+msgstr "첫 요청: 연결하고, 서버가 키를 만들게 하고, 다시 읽고, 파기합니다. 다른 예제의 것을 사용하지 않으므로 새 프로젝트의 `src/main.rs`로 복사할 수 있습니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "The asynchronous client (tokio): tasks that share a pool of connections. Run it with `cargo run -p kmipkit --features tokio --example async_pool`."
-msgstr ""
+msgstr "비동기 클라이언트(tokio): 연결의 풀을 함께 쓰는 태스크. `cargo run -p kmipkit --features tokio --example async_pool`로 실행하세요."
 
 #: crates/kmipkit/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`)."
-msgstr ""
+msgstr "메시지를 추적하고, 보내기 전에 요청을 검증하고 미리 보고, 서버의 오류를 라이브러리의 오류와 구별하고, 오류의 힌트와 세부 정보를 읽고, 라이브러리의 로그를 켭니다(`KMIPKIT_LOG=debug`)."
 
 #: crates/kmipkit/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass ([the guide](1))."
-msgstr ""
+msgstr "프로그램이 서버에 만들어 달라고 요청하는 키에 대한 규칙을 한곳에 둡니다. 요청마다 나가기 전에 보는 함수가 AES가 아닌 *Create*와 모든 *Create Key Pair*를 거부하고, *Create*의 키를 그룹에 넣습니다. *Register*, *Import*, *Derive Key*와 키를 만드는 다른 작업은 통과합니다([가이드](1))."
 
 #: crates/kmipkit/examples/README.md
 msgid "Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool ([the guide](1)). Run it with `--features opentelemetry`. From 1.2.0 on."
-msgstr ""
+msgstr "OpenTelemetry로 모든 호출의 메트릭과 스팬: 작업마다의 호출, 걸린 시간, 종류와 사유별 실패, 풀의 연결([가이드](1)). `--features opentelemetry`로 실행하세요. 1.2.0부터."
 
 #: crates/kmipkit/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: tokens of its own, verified by josekit ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "KMS를 절대 벗어나지 않는 키로 서명한 JSON Web Token과, 키가 바뀌는 동안에도 이를 검증하는 JWK Set: josekit으로 검증하는 자체 토큰([가이드](1)). 1.3.0부터"
 
 #: crates/kmipkit/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS: the two traits of rustls over a `SigningKey`, to copy, and a client with OpenSSL that connects ([the guide](1)). From 1.3.0 on"
-msgstr ""
+msgstr "개인 키가 KMS를 절대 벗어나지 않는 TLS 서버: 복사해서 쓸, `SigningKey` 위의 rustls 트레이트 두 개와, 연결하는 OpenSSL 클라이언트([가이드](1)). 1.3.0부터"
 
 #: crates/kmipkit/examples/README.md
 msgid "A key moved to another KMIP server without being in clear: the same wrapping key put in both, a rehearsal, the transfer, its report and its table ([the guide](1)). It needs a second server, `KMIP_TARGET_HOST`. From 1.3.0 on"
-msgstr ""
+msgstr "평문이 되지 않고 다른 KMIP 서버로 이전하는 키: 양쪽에 넣은 같은 래핑 키, 모의 실행, 이전, 그 보고서와 표([가이드](1)). 두 번째 서버 `KMIP_TARGET_HOST`가 필요합니다. 1.3.0부터"
 
 #: crates/kmipkit/examples/README.md
 msgid "[`probe.rs`](1), of the crate `kmipkit-probe`"
-msgstr ""
+msgstr "크레이트 `kmipkit-probe`의 [`probe.rs`](1)"
 
 #: crates/kmipkit/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the guide](1)); stop it with Ctrl-C and leave nothing on the server. Run it with `cargo run -p kmipkit-probe --example probe`; its own variables are at its beginning."
-msgstr ""
+msgstr "프로그램 자체의 코드에서 서버에 표준 외에 필요한 것을 측정합니다([가이드](1)). Ctrl-C로 멈추며 서버에 아무것도 남기지 않습니다. `cargo run -p kmipkit-probe --example probe`로 실행하세요. 자체 변수는 파일의 첫 부분에 있습니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "The server is named with environment variables. `connect.rs` and `quickstart.rs` make their own client: they do not read `KMIP_TRACE` nor `KMIP_CONNECTION`, and `connect.rs` does not read `KMIP_PROFILE` either."
-msgstr ""
+msgstr "서버는 환경 변수로 지정합니다. `connect.rs`와 `quickstart.rs`는 자체 클라이언트를 만듭니다. 둘 다 `KMIP_TRACE`와 `KMIP_CONNECTION`을 읽지 않으며, `connect.rs`는 `KMIP_PROFILE`도 읽지 않습니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.rs` then sends the subject in Cosmian's own structure. For `profiles.rs`: the profile of the second server; the first has none."
-msgstr ""
+msgstr "서버 프로필의 제품과 버전. 그 서버이면 `Cosmian KMS 5.30.0`([프로필](1)): 모든 예제가 이것으로 연결하며, `certificate.rs`는 주체를 Cosmian 자체의 구조체로 보냅니다. `profiles.rs`에서는 두 번째 서버의 프로필이며, 첫 번째 서버에는 없습니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "none, standard KMIP (`profiles.rs`: `Cosmian KMS 5.30.0`)"
-msgstr ""
+msgstr "없음, 표준 KMIP(`profiles.rs`: `Cosmian KMS 5.30.0`)"
 
 #: crates/kmipkit/examples/README.md
 msgid "For `profiles.rs`: the port of the second server, on `KMIP_HOST`, and whether it speaks HTTPS (then in JSON)."
-msgstr ""
+msgstr "`profiles.rs`용: `KMIP_HOST`에 있는 두 번째 서버의 포트와, HTTPS를 쓰는지 여부(그러면 JSON으로)."
 
 #: crates/kmipkit/examples/README.md
 msgid "For `profiles.rs`, built with the feature `profile-files`: a profile to load first, from a file in [the format of a profile](1), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "`profile-files` feature로 빌드한 `profiles.rs`용: 먼저 불러올, [프로필의 형식](1)으로 된 파일의 프로필. 그러면 `KMIP_PROFILE`이 이를 지정할 수 있습니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "Every example that runs to its end removes what it created; one that stops on an error may leave an object on the server. When one fails it prints the error and, when the library can tell, a hint of what to check."
-msgstr ""
+msgstr "끝까지 실행한 예제는 만든 것을 제거합니다. 오류로 멈춘 예제는 서버에 객체를 남길 수 있습니다. 실패하면 오류를 출력하고, 라이브러리가 알 수 있으면 무엇을 확인할지 힌트도 출력합니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "[`common/mod.rs`](1) holds what they share (reading those variables, reporting an error, removing an object); it is not an example. `quickstart.rs` and `listener.rs` do not use it."
-msgstr ""
+msgstr "[`common/mod.rs`](1)에는 예제들에 공통인 것(변수 읽기, 오류 보고하기, 객체 제거하기)이 있으며 예제가 아닙니다. `quickstart.rs`와 `listener.rs`는 이를 사용하지 않습니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "The server the tests of this repository use answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, the four attribute operations, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key), *Discover Versions* and *Query* (without saying which product it is) ([how](1)). That is enough for `quickstart`, `connect`, `batch`, `profiles`, `pool`, `async_pool`, `diagnostics`, `request_hook`, `reencrypt` and `telemetry`. The others stop against this one: `sign` and `certificate` at *Create Key Pair*, `key_lifecycle` at the *Short Unique Identifier* it sends as a Text String on purpose, `encrypt` and `envelope` because it returns no IV nor tag, `wrap_export` because it does not wrap the key."
-msgstr ""
+msgstr "이 저장소의 테스트가 사용하는 서버는 *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, 속성 작업 네 개, *Re-key*, *Re-key Key Pair*, *Encrypt*와 *Decrypt*(키와의 XOR), *Discover Versions*, *Query*(어떤 제품인지는 말하지 않음)에 응답합니다([방법](1)). `quickstart`, `connect`, `batch`, `profiles`, `pool`, `async_pool`, `diagnostics`, `request_hook`, `reencrypt`, `telemetry`에는 충분합니다. 나머지는 이 서버에서 멈춥니다: `sign`과 `certificate`는 *Create Key Pair*에서, `key_lifecycle`은 서버가 일부러 Text String으로 보내는 *Short Unique Identifier*에서, `encrypt`와 `envelope`는 IV도 태그도 반환하지 않으므로, `wrap_export`는 키를 래핑하지 않으므로."
 
 #: crates/kmipkit/examples/README.md
 msgid "The same program has other servers for most of those. It prints the port of each on a line that starts with its name:"
-msgstr ""
+msgstr "같은 프로그램에는 그 대부분을 위한 다른 서버가 있습니다. 각각의 포트를 그 이름으로 시작하는 줄에 출력합니다:"
 
 #: crates/kmipkit/examples/README.md
 msgid "`identity`, started with the argument `--identity 'acme\\|Acme KMS\\|1.0.0'`"
-msgstr ""
+msgstr "인수 `--identity 'acme\\|Acme KMS\\|1.0.0'`으로 시작하는 `identity`"
 
 #: crates/kmipkit/examples/README.md
 msgid "`signing`, started by the line `signing` on its standard input"
-msgstr ""
+msgstr "표준 입력에 `signing` 줄을 넣어 시작하는 `signing`"
 
 #: crates/kmipkit/examples/README.md
 msgid "`post-quantum`, by the line `post-quantum`; it needs the program `openssl` 3.5 or later"
-msgstr ""
+msgstr "`post-quantum` 줄로 시작하는 `post-quantum`. 3.5 이상의 `openssl` 프로그램이 필요함"
 
 #: crates/kmipkit/examples/README.md
 msgid "`wraps`, by the line `wraps well`, which also writes `wrapping-key.pem`, the file for `WRAPPING_KEY`, beside the certificates"
-msgstr ""
+msgstr "`wraps well` 줄로 시작하는 `wraps`. 인증서 옆에 `WRAPPING_KEY`에 쓸 파일 `wrapping-key.pem`도 씀"
 
 #: crates/kmipkit/examples/README.md
 msgid "`transfer`, by the line `transfer import`: two ports, for `KMIP_PORT` and `KMIP_TARGET_PORT`"
-msgstr ""
+msgstr "`transfer import` 줄로 시작하는 `transfer`: `KMIP_PORT`와 `KMIP_TARGET_PORT`에 쓸 포트 두 개"
 
 #: crates/kmipkit/examples/README.md
 msgid "`key_lifecycle`, `certificate` and `wrap_export` need a real server."
-msgstr ""
+msgstr "`key_lifecycle`, `certificate`, `wrap_export`에는 실제 서버가 필요합니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "It writes `ca.pem`, `client.pem` and `client.key` into that directory, prints `ready` and two ports (KMIP over TLS, then HTTPS), and runs until its standard input is closed. In another terminal, with the first port:"
-msgstr ""
+msgstr "그 디렉터리에 `ca.pem`, `client.pem`, `client.key`를 쓰고, `ready`와 포트 두 개(TLS를 통한 KMIP, 그다음 HTTPS)를 출력하고, 표준 입력이 닫힐 때까지 실행합니다. 다른 터미널에서 첫 번째 포트로:"
 
 #: crates/kmipkit/examples/README.md
 msgid "`profiles` takes its second port, HTTPS, as the second server:"
-msgstr ""
+msgstr "`profiles`는 두 번째 포트인 HTTPS를 두 번째 서버로 씁니다:"
 
 #: crates/kmipkit/examples/README.md
 msgid "`listener.rs` is a server for the five operations a KMIP server may send to a client, so its variables are other:"
-msgstr ""
+msgstr "`listener.rs`는 KMIP 서버가 클라이언트에 보낼 수 있는 다섯 작업을 위한 서버이므로 변수가 다릅니다:"
 
 #: crates/kmipkit/examples/README.md
 msgid "It runs until it is stopped (Ctrl+C): five minutes with no server is an accept timeout, after which it accepts again. Nothing in it closes the listener; a program that does (`listener.close()` from another thread) ends the loop on `transport::Error::ListenerClosed`, as [Stopping](1) shows. [Answering the server](2) explains it."
-msgstr ""
+msgstr "멈출 때까지 실행합니다(Ctrl+C). 서버가 없이 5분이 지나면 수락 타임아웃이며, 그 뒤에 다시 수락합니다. 이 예제에는 리스너를 닫는 것이 없습니다. 닫는 프로그램(다른 스레드에서 `listener.close()`)은 [멈추기](1)에 있는 것처럼 `transport::Error::ListenerClosed`에서 반복문을 끝냅니다. 설명은 [서버에 응답하기](2)에 있습니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "`connect`, `key_lifecycle`, `encrypt`, `sign`, `wrap_export`, `certificate`, `pool`, `async_pool` and `diagnostics` pass; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of [`docs/interop/`](1))."
-msgstr ""
+msgstr "`connect`, `key_lifecycle`, `encrypt`, `sign`, `wrap_export`, `certificate`, `pool`, `async_pool`, `diagnostics`가 통과합니다. `certificate`에는 `KMIP_VENDOR=cosmian`이 필요하며, 2026-12-10에 `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`이 이를 대체했습니다(서버는 자체 구조체에서만 주체를 읽음: [`docs/interop/`](1)의 차이 D13)."
 
 #: crates/kmipkit/examples/README.md
 msgid "`quickstart` and `batch` pass. They were written after the run above and have not been run against a real server."
-msgstr ""
+msgstr "`quickstart`와 `batch`가 통과합니다. 위의 실행 뒤에 작성했으며 실제 서버에서는 실행하지 않았습니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "The test server of this repository, TTLV over TLS, KMIP 2.1"
-msgstr ""
+msgstr "이 저장소의 테스트 서버, TLS를 통한 TTLV, KMIP 2.1"
 
 #: crates/kmipkit/examples/README.md
 msgid "`quickstart`, `batch`, `pool`, `async_pool` and `diagnostics` pass."
-msgstr ""
+msgstr "`quickstart`, `batch`, `pool`, `async_pool`, `diagnostics`가 통과합니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "The test server of this repository, its TLS port and its HTTPS port (JSON) as the second server"
-msgstr ""
+msgstr "이 저장소의 테스트 서버, 그 TLS 포트와, 두 번째 서버로 쓰는 HTTPS 포트(JSON)"
 
 #: crates/kmipkit/examples/README.md
 msgid "`profiles` passes. Written after the run against Cosmian KMS: not run against a real server yet."
-msgstr ""
+msgstr "`profiles`가 통과합니다. Cosmian KMS에서 실행한 뒤에 작성했으며 아직 실제 서버에서 실행하지 않았습니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "The library's own client, sending *Put* and *Notify*"
-msgstr ""
+msgstr "*Put*과 *Notify*를 보내는 라이브러리 자체의 클라이언트"
 
 #: crates/kmipkit/examples/README.md
 msgid "`listener` receives and answers both. No real server that pushes to clients has been tried."
-msgstr ""
+msgstr "`listener`가 둘 다 받아서 응답합니다. 클라이언트로 보내는 실제 서버는 시험하지 않았습니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "The servers of `kmipkit-test-server`, TTLV over TLS, KMIP 2.1 and 3.0"
-msgstr ""
+msgstr "`kmipkit-test-server`의 서버들, TLS를 통한 TTLV, KMIP 2.1과 3.0"
 
 #: crates/kmipkit/examples/README.md
 msgid "The ten examples and the eight of the table of [Without a KMIP server](1) pass."
-msgstr ""
+msgstr "예제 열 개와 [KMIP 서버 없이](1)의 표에 있는 여덟 개가 통과합니다."
 
 #: crates/kmipkit/examples/README.md
 msgid "`certificate` and `connect` changed on 2026-12-09, and `encrypt` on 2026-12-24 (it now asks the server for the IV with *Random IV*): no run of them against a real server since then is written here. What the library was tested against, with the dates, is in [the servers tested](1)."
-msgstr ""
+msgstr "`certificate`와 `connect`는 2026-12-09에, `encrypt`는 2026-12-24에 바뀌었습니다(이제 *Random IV*로 서버에 IV를 요청함). 그 뒤에 실제 서버에서 실행한 기록은 여기에 없습니다. 라이브러리를 무엇에서 테스트했는지는 날짜와 함께 [테스트한 서버](1)에 있습니다."
 
 #: crates/kmipkit/README.md
 msgid "kmipkit"
-msgstr ""
+msgstr "kmipkit"
 
 #: crates/kmipkit/README.md
 msgid "A client library for KMIP, the OASIS Key Management Interoperability Protocol: the protocol key management servers and HSM front ends speak. A program uses it to have a server create, store, hand out and use keys, certificates and secrets, without writing the protocol."
-msgstr ""
+msgstr "OASIS의 Key Management Interoperability Protocol인 KMIP의 클라이언트 라이브러리입니다. 키 관리 서버와 HSM 프런트엔드가 사용하는 프로토콜입니다. 프로그램은 프로토콜을 작성하지 않고도, 서버가 키, 인증서, 시크릿을 만들고 저장하고 내주고 사용하게 할 수 있습니다."
 
 #: crates/kmipkit/README.md
 msgid "Every operation is a call of that shape: a method of `Client` starts it, more methods refine it, `send()` exchanges it, and the response is a type with the fields the specification gives that operation."
-msgstr ""
+msgstr "모든 작업은 이런 형태의 호출입니다. `Client`의 메서드가 시작하고, 다른 메서드들이 세부 지정하고, `send()`가 주고받으며, 응답은 명세가 그 작업에 정한 필드가 있는 타입입니다."
 
 #: crates/kmipkit/README.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](1)); what each changes is in the [changelog](2). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
-msgstr ""
+msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0). 유일한 예외인 1.5.0을 제외하고 MAJOR 버전만 프로그램의 호환성을 깹니다. 릴리스에는 `rust-vX.Y.Z` 태그를 붙이고 CI가 빌드해 crates.io에 게시합니다([릴리스](1)). 각각 바뀐 것은 [변경 이력](2)에 있습니다. OASIS가 게시하는 테스트 케이스와, 실제 서버 세 개인 Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 서버 0.17.0에서 테스트합니다. 관리자는 한 명입니다."
 
 #: crates/kmipkit/README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is a draft at OASIS). Not 1.x. The client speaks the first version of the server's list, its order of preference, that it also has."
-msgstr ""
+msgstr "2.0, 2.1, 3.0(3.0은 OASIS의 초안). 1.x는 지원하지 않습니다. 클라이언트는 서버가 선호하는 순서인 서버의 목록에서, 자신에게도 있는 첫 번째 버전을 사용합니다."
 
 #: crates/kmipkit/README.md
 msgid "A call for every operation a client sends in those versions; answering the five a server can send (*Put*, *Notify*, *Query*, *Discover Versions*, *Set Endpoint Role*)."
-msgstr ""
+msgstr "그 버전들에서 클라이언트가 보내는 모든 작업의 호출. 서버가 보낼 수 있는 다섯 개(*Put*, *Notify*, *Query*, *Discover Versions*, *Set Endpoint Role*)에 응답하기."
 
 #: crates/kmipkit/README.md
 msgid "TTLV, JSON or XML, straight over TLS (port 5696) or as HTTPS requests."
-msgstr ""
+msgstr "TTLV, JSON, XML을 바로 TLS로(포트 5696) 또는 HTTPS 요청으로."
 
 #: crates/kmipkit/README.md
 msgid "OpenSSL's: TLS 1.2 and 1.3, mutual TLS, PEM and PKCS#12."
-msgstr ""
+msgstr "OpenSSL의 것: TLS 1.2와 1.3, 상호 TLS, PEM과 PKCS#12."
 
 #: crates/kmipkit/README.md
 msgid "What KMIP says, unless told otherwise. A server's profile (`profiles::cosmian_kms(\"5.30.0\")`, or one loaded from a file) sets what one product at one version needs, and `client.detect_profile()` says which one a server needs; the connection, then one call or batch, can say more ([profiles](1))."
-msgstr ""
+msgstr "달리 지시하지 않으면 KMIP가 정한 것. 서버의 프로필(`profiles::cosmian_kms(\"5.30.0\")`, 또는 파일에서 불러온 것)은 한 제품의 한 버전에 필요한 것을 설정하고, 서버에 어느 것이 필요한지는 `client.detect_profile()`이 말합니다. 연결이, 그다음 호출이나 배치 하나가 더 지정할 수 있습니다([프로필](1))."
 
 #: crates/kmipkit/README.md
 msgid "Being called by the server"
-msgstr ""
+msgstr "서버의 호출 받기"
 
 #: crates/kmipkit/README.md
 msgid "A listener for the connections a server opens to push objects and notices; it can be closed from another thread ([answering the server](1))."
-msgstr ""
+msgstr "서버가 객체와 알림을 보내려고 여는 연결을 위한 리스너. 다른 스레드에서 닫을 수 있습니다([서버에 응답하기](1))."
 
 #: crates/kmipkit/README.md
 msgid "Clients"
-msgstr ""
+msgstr "클라이언트"
 
 #: crates/kmipkit/README.md
 msgid "Blocking, and asynchronous on tokio (feature `tokio`). A pool of connections for each."
-msgstr ""
+msgstr "블로킹 클라이언트와, tokio 위의 비동기 클라이언트(`tokio` feature). 각각 연결의 풀이 있습니다."
 
 #: crates/kmipkit/README.md
 msgid "Opened again when lost. By default, only requests that only read are sent again by themselves; `Retry::also` adds others, which the server may then perform twice."
-msgstr ""
+msgstr "끊기면 다시 엽니다. 기본적으로 읽기만 하는 요청만 스스로 다시 보냅니다. `Retry::also`로 다른 것을 추가하며, 그러면 서버가 이를 두 번 수행할 수 있습니다."
 
 #: crates/kmipkit/README.md
 msgid "`kmipkit::envelope`: data sealed here with a key of its own that a KMS key protects; streams and files; rewrap for another KMS key ([the guide](1)). From 1.1.0 on. `kmipkit::blind_index`, from 1.3.0 on: an encrypted column searched by its exact value."
-msgstr ""
+msgstr "`kmipkit::envelope`: KMS 키가 보호하는 자체 키로 여기서 봉인하는 데이터. 스트림과 파일. 다른 KMS 키로 다시 래핑([가이드](1)). 1.1.0부터. 1.3.0부터 `kmipkit::blind_index`: 정확한 값으로 검색하는 암호화된 컬럼."
 
 #: crates/kmipkit/README.md
 msgid "One type, from the server or from the library, fifteen kinds with stable numbers, and a hint of what to check when the library can tell."
-msgstr ""
+msgstr "서버의 것이든 라이브러리의 것이든 타입 하나, 번호가 안정된 열다섯 종류, 그리고 라이브러리가 알 수 있을 때 무엇을 확인할지에 대한 힌트."
 
 #: crates/kmipkit/README.md
 msgid "Validate and preview a request without a server; trace every message without its secrets; the library's own logs go to the `log` facade."
-msgstr ""
+msgstr "서버 없이 요청을 검증하고 미리 봅니다. 시크릿 없이 모든 메시지를 추적합니다. 라이브러리 자체의 로그는 `log` 퍼사드로 갑니다."
 
 #: crates/kmipkit/README.md
 msgid "Key material, passwords and data are overwritten in memory when dropped, and print as `<redacted>`."
-msgstr ""
+msgstr "키 자료, 비밀번호, 데이터는 드롭할 때 메모리에서 덮어쓰며 `<redacted>`로 출력합니다."
 
 #: crates/kmipkit/README.md
 msgid "It is not a KMIP server or a proxy, and it has no cryptographic algorithm of its own: the server makes and uses its keys, and what is computed in the program (TLS, envelope encryption, blind indexes, the check of a signature) is OpenSSL's. Its only `unsafe` code is one file of a few calls to OpenSSL, `src/module.rs`; the compiler refuses it anywhere else."
-msgstr ""
+msgstr "KMIP 서버도 프록시도 아니며 자체 암호 알고리즘이 없습니다. 키는 서버가 만들고 사용하며, 프로그램에서 계산하는 것(TLS, 봉투 암호화, 블라인드 인덱스, 서명 확인)은 OpenSSL의 것입니다. 유일한 `unsafe` 코드는 OpenSSL을 몇 번 호출하는 파일 하나인 `src/module.rs`이며, 다른 곳에서는 컴파일러가 거부합니다."
 
 #: crates/kmipkit/README.md
 msgid "Usage"
-msgstr ""
+msgstr "사용법"
 
 #: crates/kmipkit/README.md
 msgid "That is `kmipkit = \"1.5.1\"` under `[dependencies]`. What is on `main` and not released yet can be taken from Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, or from a clone by path ([installation](1))."
-msgstr ""
+msgstr "`[dependencies]` 아래의 `kmipkit = \"1.5.1\"`입니다. `main`에 있고 아직 릴리스되지 않은 것은 Git에서 `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`로, 또는 경로로 지정한 복제본에서 가져올 수 있습니다([설치](1))."
 
 #: crates/kmipkit/README.md
 msgid "1.94 or later."
-msgstr ""
+msgstr "1.94 이상."
 
 #: crates/kmipkit/README.md
 msgid "3.0 or later, with its headers, found when building (`libssl-dev` and `pkg-config` on Debian and Ubuntu)."
-msgstr ""
+msgstr "3.0 이상. 헤더가 있어야 하며 빌드할 때 찾습니다(Debian과 Ubuntu에서는 `libssl-dev`와 `pkg-config`)."
 
 #: crates/kmipkit/README.md
 msgid "The tests run on Linux, macOS and Windows on every change."
-msgstr ""
+msgstr "변경마다 Linux, macOS, Windows에서 테스트를 실행합니다."
 
 #: crates/kmipkit/README.md
 msgid "The asynchronous client, `kmipkit::aio`, and the crates `tokio` and `tokio-openssl`."
-msgstr ""
+msgstr "비동기 클라이언트 `kmipkit::aio`와, 크레이트 `tokio`와 `tokio-openssl`."
 
 #: crates/kmipkit/README.md
 msgid "Loading server profiles and the tables of vendors from YAML files at run time (`Profile::from_file`, `vendors::load_file`), and the crate `saphyr-parser`."
-msgstr ""
+msgstr "실행 중에 YAML 파일에서 서버 프로필과 벤더의 표 불러오기(`Profile::from_file`, `vendors::load_file`)와, 크레이트 `saphyr-parser`."
 
 #: crates/kmipkit/README.md
 msgid "Metrics and spans of each call through OpenTelemetry (`kmipkit::telemetry`), and the crate `opentelemetry`."
-msgstr ""
+msgstr "OpenTelemetry로 호출마다 메트릭과 스팬(`kmipkit::telemetry`)과, 크레이트 `opentelemetry`."
 
 #: crates/kmipkit/README.md
 msgid "By default it depends on eight crates: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json`, `serde_core`, `roxmltree` and `log`, the facade its logs are written to."
-msgstr ""
+msgstr "기본적으로 크레이트 여덟 개에 의존합니다: `openssl`, `openssl`의 바탕인 `openssl-sys`와 `foreign-types`, `zeroize`, `serde_json`, `serde_core`, `roxmltree`, 그리고 로그를 쓰는 퍼사드인 `log`."
 
 #: crates/kmipkit/README.md
 msgid "[The guide](1)"
-msgstr ""
+msgstr "[가이드](1)"
 
 #: crates/kmipkit/README.md
 msgid "Install, the first request in five minutes, and a guide for each task: connecting, the life of a key, cryptography, batches, pools, asynchronous code, answering a server, vendors' extensions."
-msgstr ""
+msgstr "설치, 5분 만에 하는 첫 요청, 그리고 작업마다의 가이드: 연결, 키의 수명 주기, 암호 기능, 배치, 풀, 비동기 코드, 서버에 응답하기, 벤더 확장."
 
 #: crates/kmipkit/README.md
 msgid "Complete programs, one per task, that run against any KMIP server."
-msgstr ""
+msgstr "어떤 KMIP 서버에서든 실행되는, 작업마다 하나씩 있는 완전한 프로그램."
 
 #: crates/kmipkit/README.md
 msgid "[Every operation and its call](1)"
-msgstr ""
+msgstr "[모든 작업과 그 호출](1)"
 
 #: crates/kmipkit/README.md
 msgid "The reference of the calls."
-msgstr ""
+msgstr "호출의 레퍼런스."
 
 #: crates/kmipkit/README.md
 msgid "With its default and when to change it."
-msgstr ""
+msgstr "기본값과 바꿀 때를 함께."
 
 #: crates/kmipkit/README.md
 msgid "Every point where servers differ, its default, the profile of each known server, and which level wins: the call, the connection, the profile, the standard."
-msgstr ""
+msgstr "서버마다 다른 모든 점, 그 기본값, 알려진 서버마다의 프로필, 그리고 어느 단계가 우선하는지: 호출, 연결, 프로필, 표준."
 
 #: crates/kmipkit/README.md
 msgid "[Errors](1), [troubleshooting](2)"
-msgstr ""
+msgstr "[오류](1), [문제 해결](2)"
 
 #: crates/kmipkit/README.md
 msgid "What each error means and what to do."
-msgstr ""
+msgstr "오류마다의 의미와 할 일."
 
 #: crates/kmipkit/README.md
 msgid "Threads, closing, lifetimes, cancelling, secrets."
-msgstr ""
+msgstr "스레드, 닫기, 수명, 취소, 시크릿."
 
 #: crates/kmipkit/README.md
 msgid "What can be relied on today and what can change."
-msgstr ""
+msgstr "지금 의지할 수 있는 것과 바뀔 수 있는 것."
 
 #: crates/kmipkit/README.md
 msgid "[The reference of every type](1)"
-msgstr ""
+msgstr "[모든 타입의 레퍼런스](1)"
 
 #: crates/kmipkit/README.md
 msgid "On docs.rs, built for every version published, with every feature."
-msgstr ""
+msgstr "게시한 모든 버전에 대해 모든 feature를 켜고 빌드한 것이 docs.rs에 있습니다."
 
 #: crates/kmipkit/README.md
 msgid "For a server the library has no profile for, [`kmipkit-probe`](1), a program and a crate of its own, measures what it needs and writes its profile."
-msgstr ""
+msgstr "라이브러리에 프로필이 없는 서버에는, 별도의 프로그램이자 크레이트인 [`kmipkit-probe`](1)가 필요한 것을 측정해 프로필을 작성합니다."
 
 #: crates/kmipkit/README.md
 msgid "The same library is used from C, Java, C#, C++, Python, Go and Node.js: see the [repository](1)."
-msgstr ""
+msgstr "같은 라이브러리를 C, Java, C#, C++, Python, Go, Node.js에서 사용합니다: [저장소](1)를 참고하세요."
 
 #: docs/rust/connecting.md
 msgid "Part of the [Rust guide](1). The program to start from is [`connect.rs`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
-msgstr ""
+msgstr "[Rust 가이드](1)의 일부입니다. 시작할 프로그램은 [`connect.rs`](2)입니다. 상호 TLS로 연결하고 서버가 제공하는 KMIP 버전, 작업, 객체 타입을 출력합니다. 새 서버를 상대로 먼저 실행하세요. 동작하면 인증서가 올바른 것입니다."
 
 #: docs/rust/connecting.md
 msgid "Everything about a connection is said once, on `Client::builder(host)`, and ends in `connect()`:"
-msgstr ""
+msgstr "연결에 관한 모든 것은 `Client::builder(host)`에서 한 번 지정하고 `connect()`로 끝냅니다:"
 
 #: docs/rust/connecting.md
 msgid "That is TTLV over TLS on port 5696, which every KMIP server offers. The rest of this page is what to add when the server wants something else. Every setting, with its default, is in [configuration.md](1)."
-msgstr ""
+msgstr "모든 KMIP 서버가 제공하는, 포트 5696에서 TLS를 통한 TTLV입니다. 이 페이지의 나머지는 서버가 다른 것을 원할 때 추가할 것입니다. 모든 설정과 그 기본값은 [configuration.md](1)에 있습니다."
 
 #: docs/rust/connecting.md
 msgid "When the server is a product the library has a profile for (today Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9), name it: the profile sets what that server needs beyond KMIP, each setting with its reason, and a server that follows KMIP needs none ([a server's profile](1))."
-msgstr ""
+msgstr "서버가 라이브러리에 프로필이 있는 제품이면(현재 Cosmian KMS 5.30.0과 Utimaco ESKM 8.54.9) 이를 지정하세요. 프로필은 KMIP 외에 그 서버에 필요한 것을 설정마다 이유와 함께 설정하며, KMIP를 따르는 서버에는 필요 없습니다([서버의 프로필](1))."
 
 #: docs/rust/connecting.md
 msgid "Nothing: `TlsConfig::new()` trusts the authorities OpenSSL finds on the system."
-msgstr ""
+msgstr "없음: `TlsConfig::new()`는 OpenSSL이 시스템에서 찾는 인증 기관을 신뢰합니다."
 
 #: docs/rust/connecting.md
 msgid "`.ca_file(\"ca.pem\")`. Then only that authority is trusted, not the system's. It may be called several times."
-msgstr ""
+msgstr "`.ca_file(\"ca.pem\")`. 그러면 시스템의 것이 아니라 그 인증 기관만 신뢰합니다. 여러 번 호출할 수 있습니다."
 
 #: docs/rust/connecting.md
 msgid "`TlsConfig::insecure_skip_verification()` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
-msgstr ""
+msgstr "`TlsConfig::insecure_skip_verification()`은 어떤 인증서든 받아들입니다. 그러면 연결은 암호화되지만 인증되지 않습니다. 가로챌 수 있는 쪽은 모든 메시지를 읽고 바꿉니다. 한 번 쓰고 버리는 인증서가 있는 서버에서 하는 테스트를 위한 것이며, 다른 용도로는 쓰지 않습니다."
 
 #: docs/rust/connecting.md
 msgid "A PEM private key that is encrypted (`BEGIN ENCRYPTED PRIVATE KEY`, or `Proc-Type: 4,ENCRYPTED` in OpenSSL's older form) needs its passphrase:"
-msgstr ""
+msgstr "암호화된 PEM 개인 키(`BEGIN ENCRYPTED PRIVATE KEY`, 또는 OpenSSL의 이전 형식인 `Proc-Type: 4,ENCRYPTED`)에는 패스프레이즈가 필요합니다:"
 
 #: docs/rust/connecting.md
 msgid "Without `key_passphrase`, an encrypted key is an error of `connect()` at once, of the kind `Configuration`, with a hint that names the setting. The library never lets OpenSSL ask for the passphrase on the terminal, which would block a program that has one. A key that is not encrypted ignores the passphrase. The key, the password and the passphrase are erased from memory when the configuration is dropped ([secrets.md](1)), and `{:?}` shows none of them."
-msgstr ""
+msgstr "`key_passphrase`가 없으면 암호화된 키는 바로 종류가 `Configuration`인 `connect()`의 오류이며, 설정의 이름을 말하는 힌트가 있습니다. 라이브러리는 OpenSSL이 터미널에서 패스프레이즈를 묻게 하는 일이 절대 없습니다. 터미널이 있는 프로그램이 멈추게 되기 때문입니다. 암호화되지 않은 키는 패스프레이즈를 무시합니다. 구성을 드롭할 때 키, 비밀번호, 패스프레이즈를 메모리에서 지우며([secrets.md](1)), `{:?}`는 어느 것도 보여 주지 않습니다."
 
 #: docs/rust/connecting.md
 msgid "Files are read when connecting, not when `TlsConfig` is built, so a file that is missing or not PEM is an error of `connect()`, of the kind `Configuration`."
-msgstr ""
+msgstr "파일은 `TlsConfig`를 만들 때가 아니라 연결할 때 읽습니다. 그래서 없거나 PEM이 아닌 파일은 종류가 `Configuration`인 `connect()`의 오류입니다."
 
 #: docs/rust/connecting.md
 msgid "The clients of a builder, and of its clones, read the files of the authorities and of the client's certificate and key once, when the first of them connects, and make OpenSSL's context from them; every connection after (again after one is lost, one for each request, those of a pool) uses that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients of a builder given `.tls(...)` again. A `TlsConfig` given straight to `TlsTransport::connect` is read for each connection. With [`crl_file`](2) they are read for each connection."
-msgstr ""
+msgstr "빌더와 그 클론의 클라이언트들은 그중 첫 번째가 연결할 때 인증 기관과 클라이언트 인증서와 키의 파일을 한 번 읽고 OpenSSL의 컨텍스트를 만듭니다. 그 뒤의 모든 연결(끊긴 뒤 다시 여는 것, 요청마다 여는 것, 풀의 것)은 파일이나 시스템의 인증 기관을 다시 읽지 않고 그 컨텍스트를 사용합니다([성능](1)). 디스크에서 갱신한 인증서는 `.tls(...)`를 다시 지정한 빌더의 클라이언트가 사용합니다. `TlsTransport::connect`에 직접 넘긴 `TlsConfig`는 연결마다 읽습니다. [`crl_file`](2)이 있으면 연결마다 읽습니다."
 
 #: docs/rust/connecting.md
 msgid "`maximum_version(TlsVersion::Tls12)` offers nothing newer than TLS 1.2: a way to see whether a server accepts it. A maximum older than the minimum is an error of `connect()`, of the kind `Configuration`."
-msgstr ""
+msgstr "`maximum_version(TlsVersion::Tls12)`는 TLS 1.2보다 새로운 것을 제안하지 않습니다. 서버가 이를 받아들이는지 보는 방법입니다. 최소보다 오래된 최대는 종류가 `Configuration`인 `connect()`의 오류입니다."
 
 #: docs/rust/connecting.md
 msgid "Both lists are in OpenSSL's format. The KMIP Profiles name suites that a server must offer; whether the library should offer only those by default is an open question ([decision 0008](1)). Today it leaves the choice to OpenSSL."
-msgstr ""
+msgstr "두 목록 모두 OpenSSL의 형식입니다. KMIP Profiles는 서버가 제공해야 하는 스위트를 말합니다. 라이브러리가 기본적으로 그것만 제안하는 것이 좋을지는 아직 정하지 않은 문제입니다([결정 0008](1)). 현재는 선택을 OpenSSL에 맡깁니다."
 
 #: docs/rust/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `Configuration` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`.minimum_version(TlsVersion::Tls13)`), and check the group agreed on (`client.tls_details()`; `tls_details()` of an `aio::Pool`, from 1.4.0 on, gives that of the idle connection used last)."
-msgstr ""
+msgstr "**하이브리드 그룹에는** 이쪽에 **OpenSSL 3.5 이상**과, TLS에 ML-KEM 하이브리드가 있는 서버가 **필요합니다.** 이 OpenSSL에 없는 이름은 연결할 때 종류가 `Configuration`인 오류입니다. 하이브리드 그룹만 지정하면 이것이 하나도 없는 서버는 TLS 1.3을 거부합니다. 그러나 기본적으로 허용되는 TLS 1.2는 여전히 그룹 없는 키 교환(RSA, 유한체 Diffie-Hellman)으로 협상할 수 있으며, 이는 양자 내성이 아닙니다. 하이브리드 그룹을 요구하려면 최소 버전도 TLS 1.3으로 설정하고(`.minimum_version(TlsVersion::Tls13)`), 협상한 그룹을 확인하세요(`client.tls_details()`. 1.4.0부터 `aio::Pool`의 `tls_details()`는 마지막으로 사용한 유휴 연결의 것을 줌)."
 
 #: docs/rust/connecting.md
 msgid "The names are OpenSSL's, separated by colons, the first preferred (`mldsa87` needs OpenSSL 3.5 or later). A name it does not have is an error of the kind `Configuration` when connecting, and the message says which. A server whose certificate has a key of another kind is refused. TLS announces the list for the signatures of the certificates too, so list those of the whole chain. The TLS details do not say which one was used. From 1.5.0 on."
-msgstr ""
+msgstr "이름은 OpenSSL의 것이며, 콜론으로 구분하고, 첫 번째 것을 선호합니다(`mldsa87`에는 OpenSSL 3.5 이상이 필요함). OpenSSL에 없는 이름은 연결할 때 종류가 `Configuration`인 오류이며, 메시지가 어느 것인지 말합니다. 인증서의 키가 다른 종류인 서버는 거부합니다. TLS는 인증서의 서명에 대해서도 이 목록을 알리므로 체인 전체의 것을 나열하세요. TLS 세부 정보는 어느 것을 사용했는지 말하지 않습니다. 1.5.0부터."
 
 #: docs/rust/connecting.md
 msgid "The file needs the list of **every** authority of the chain, the root's included. A certificate that was revoked does not connect (`ErrorKind::Tls`), and neither does one whose authority has no list there, or one out of date or signed by somebody else. All the files of TLS are then read for each connection that is opened, so a new list needs no restart; a connection already open is not checked again. The library never downloads a list, and with `insecure_skip_verification` nothing is checked: [how to keep the file](1). From 1.5.0 on."
@@ -799,23 +799,23 @@ msgstr "이 파일에는 루트를 포함해 체인에 있는 **모든** 인증 
 
 #: docs/rust/connecting.md
 msgid "`TlsConfig::check` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
-msgstr ""
+msgstr "`TlsConfig::check`는 연결할 때처럼 파일을 읽고 모두 OpenSSL에 넘기며 아무것도 보관하지 않습니다. 아무것도 보내지 않고 이름도 조회하지 않으므로, 프로그램은 시작할 때 구성에서 잘못된 것을 알릴 수 있습니다:"
 
 #: docs/rust/connecting.md
 msgid "A server may take messages as HTTPS requests, and in JSON or XML instead of TTLV. Each is one line on the builder, and nothing else in the program changes. The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
-msgstr ""
+msgstr "서버는 메시지를 HTTPS 요청으로, TTLV 대신 JSON이나 XML로 받을 수 있습니다. 각각 빌더에서 한 줄이며 프로그램의 다른 것은 바뀌지 않습니다. 지정하지 않으면 포트는 TLS와 마찬가지로 5696입니다. Cosmian KMS의 HTTPS는 여기처럼 9998에 있습니다:"
 
 #: docs/rust/connecting.md
 msgid "A server that reads JSON or XML but not every form KMIP allows is talked to with its profile, or with the setting it needs:"
-msgstr ""
+msgstr "JSON이나 XML을 읽지만 KMIP가 허용하는 모든 형식을 읽지는 않는 서버와는 그 프로필이나 필요한 설정으로 통신합니다:"
 
 #: docs/rust/connecting.md
 msgid "A version the profile was not prepared for is an error that names those it knows. Every point where servers differ, its default and its setting: [profiles.md](1)."
-msgstr ""
+msgstr "프로필이 준비되지 않은 버전은, 아는 버전을 말하는 오류입니다. 서버마다 다른 모든 점과 그 기본값과 설정: [profiles.md](1)."
 
 #: docs/rust/connecting.md
 msgid "Which profile a server needs, the library can ask it: `client.detect_profile()` sends *Query Server Information* and names the profile there is for the product and version the server says it is (`profiles::identify` does the same with a *Query* answer the program already has); nothing is applied by itself ([detecting](1)). A server the library has no profile for gets one as a YAML file, loaded at run time with the feature `profile-files`: `Profile::from_file(path, version)`, or `profiles::load_file(path)` and then `profiles::find` ([loading](2), [the format](3))."
-msgstr ""
+msgstr "서버에 어떤 프로필이 필요한지는 라이브러리가 서버에 물을 수 있습니다. `client.detect_profile()`은 *Query Server Information*을 보내고, 서버가 자신이라고 하는 제품과 버전을 위한 프로필을 알려 줍니다(`profiles::identify`는 프로그램에 이미 있는 *Query* 응답으로 같은 일을 함). 스스로 적용하는 것은 없습니다([감지하기](1)). 라이브러리에 프로필이 없는 서버는 `profile-files` feature로 실행 중에 불러오는 YAML 파일에서 프로필을 얻습니다: `Profile::from_file(path, version)`, 또는 `profiles::load_file(path)` 다음에 `profiles::find`([불러오기](2), [형식](3))."
 
 #: docs/rust/connecting.md
 msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. `profiles.rs` does it with two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, and one request with a setting of its own. Against the test server of the repository, its HTTPS port as the second server (`KMIP_PROFILE_PORT=<HTTPS port> KMIP_PROFILE_HTTPS=1`), it prints what the same program prints in every language ([C](1)):"
