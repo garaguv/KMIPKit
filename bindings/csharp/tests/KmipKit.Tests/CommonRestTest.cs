@@ -7,6 +7,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
 using System.Threading.Tasks;
 using KmipKit.Spec;
 using KmipKit.Types;
@@ -503,6 +504,33 @@ public sealed class CommonRestTest
             new DecryptRequest().WithUniqueIdentifier("k").WithData(some).WithCryptographicParameters(parameters)
                 .WithIvCounterNonce([9]).WithAuthenticatedEncryptionAdditionalData([8])
                 .WithAuthenticatedEncryptionTag([7]).WithCorrelationValue([6]));
+        // Of what an earlier request of a batch gave, with a client or with a pool.
+        OperationData earlier = OperationData.OutputOf(1);
+        var later = new InMemory();
+        using AsyncPool pool = AsyncPool.Over(later, KmipVersion.V2_1);
+        IShortcuts now = client;
+        IAsyncShortcuts waits = pool;
+        void Both(Action send, Func<Task> wait, Request request)
+        {
+            Same(send, request);
+            Assert.ThrowsAny<KmipException>(() => wait().GetAwaiter().GetResult());
+            Assert.Equal(Convert.ToHexString(transport.Sent[^1]), Convert.ToHexString(later.Sent[^1]));
+        }
+        Both(() => now.Encrypt("k", earlier).Send(), () => waits.Encrypt("k", earlier).Send(),
+            new EncryptRequest().WithUniqueIdentifier("k").WithData(earlier));
+        Both(() => now.Decrypt("k", earlier).Send(), () => waits.Decrypt("k", earlier).Send(),
+            new DecryptRequest().WithUniqueIdentifier("k").WithData(earlier));
+        Both(() => now.Sign("k", earlier).Send(), () => waits.Sign("k", earlier).Send(),
+            new SignRequest().WithUniqueIdentifier("k").WithData(earlier));
+        Both(() => now.SignatureVerify("k", earlier, some).Send(),
+            () => waits.SignatureVerify("k", earlier, some).Send(),
+            new SignatureVerifyRequest().WithUniqueIdentifier("k").WithData(earlier).WithSignatureData(some));
+        Both(() => now.Mac("k", earlier).Send(), 
+            () => AsyncShortcutExtensions.Send(waits.Mac("k", earlier), CancellationToken.None),
+            new MacRequest().WithUniqueIdentifier("k").WithData(earlier));
+        Both(() => now.MacVerify("k", earlier, some).Send(), () => waits.MacVerify("k", earlier, some).Send(),
+            new MacVerifyRequest().WithUniqueIdentifier("k").WithData(earlier).WithMacData(some));
+
         Same(() => client.Sign("k", some).NextPart([6]).LastPart().Send(),
             new SignRequest().WithUniqueIdentifier("k").WithData(some).WithCorrelationValue([6])
                 .WithFinalIndicator(true));
@@ -641,6 +669,15 @@ public sealed class CommonRestTest
         using Client client = Client.Over(new InMemory(), KmipVersion.V3_0);
         Assert.Equal(Item.UniqueIdentifier(Tag.UniqueIdentifier, "k", KmipVersion.V3_0),
             client.UniqueIdentifier(Tag.UniqueIdentifier, "k"));
+    }
+
+    [Fact]
+    public void ABatchHasATimeOfItsOwn()
+    {
+        using Client client = Client.Connect(To(Watch("silent")));
+        using Batch batch = client.Batch().WithExchangeTimeout(TimeSpan.FromMilliseconds(300));
+        batch.Add(new LocateRequest());
+        Assert.Equal(ErrorKind.Timeout, Assert.ThrowsAny<KmipException>(() => batch.Send()).Kind);
     }
 
     /// <summary>An answer that is cut says so, and one that was kept whole does not.</summary>

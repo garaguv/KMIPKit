@@ -148,6 +148,8 @@ fn the_defaults_are_those_of_new() {
         format!("{:?}", ListenerConfig::default()),
         format!("{:?}", ListenerConfig::new()),
     );
+    #[cfg(feature = "opentelemetry")]
+    drop(kmipkit::telemetry::Telemetry::default());
 }
 
 /// The identity and the authority of a listener from files, and from an archive.
@@ -195,6 +197,43 @@ fn a_listener_reads_its_files() {
         .ca_file(&authority);
     assert!(transport::listener::Listener::bind("localhost:0", &nowhere).is_err());
     std::fs::remove_dir_all(folder).unwrap();
+}
+
+/// A listener writes its answers as its naming says.
+#[test]
+fn a_listener_answers_with_its_naming() {
+    let certificates = Certificates::new();
+    let server = &certificates.server;
+    let mut naming = kmipkit::codec::Naming::default();
+    naming.hexadecimal_tags = true;
+    let config = ListenerConfig::new()
+        .identity_pem(server.certificate_pem(), server.key_pem())
+        .ca_pem(certificates.authority.certificate_pem())
+        .encoding(Encoding::Json)
+        .naming(naming);
+    let listener = transport::listener::Listener::bind("localhost:0", &config).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            let mut connection = listener.accept().unwrap();
+            let asked = connection.receive().unwrap().unwrap();
+            let answer = Shared::new(&[Version::V2_1]).exchange(&asked).unwrap();
+            connection.reply(&answer).unwrap();
+        });
+        let mut client = Client::builder("localhost")
+            .port(port)
+            .tls(certificates.config())
+            .encoding(Encoding::Json)
+            .version(Version::V2_1)
+            .connect()
+            .unwrap();
+        let answer = client.locate().send().unwrap();
+        let text = answer.raw_json.text().unwrap();
+        assert!(
+            text.contains("0x42007B") && !text.contains("ResponseMessage"),
+            "{text}"
+        );
+    });
 }
 
 /// A transport of the program that says nothing of itself, and one in a box.
@@ -277,6 +316,21 @@ fn the_options_of_a_get() {
         request.key_compression_type,
         Some(KeyCompressionType::EcPublicKeyTypeUncompressed.into())
     );
+    // What a vendor adds to a message goes with the request.
+    let shared = Shared::new(&[Version::V2_1]);
+    let mut client = Client::over(shared.clone(), Version::V2_1);
+    let extension = MessageExtension {
+        vendor_identification: "acme".into(),
+        criticality_indicator: false,
+        vendor_extension: Vec::new(),
+    };
+    let locate = client.locate().into_request();
+    let options = CallOptions::new().message_extension(extension.clone());
+    client.send_with(&locate, &options).unwrap();
+    let sent = shared.0.lock().unwrap().received[0].batch_items[0]
+        .message_extensions
+        .clone();
+    assert_eq!(sent, [extension]);
     let options = CallOptions::new().tag_names(TagNames::Hexadecimal);
     let settings = CallOptions::new()
         .settings(kmipkit::client::Settings::new().tag_names(TagNames::Hexadecimal));

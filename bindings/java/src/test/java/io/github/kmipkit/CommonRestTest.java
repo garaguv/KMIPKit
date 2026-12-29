@@ -462,6 +462,8 @@ class CommonRestTest {
             assertThrows(KmipException.class, () -> client.retire(Id.of("key"), reason).send());
             assertEquals(now.size(), later.size());
             assertArrayEquals(now.get(shortcuts), later.get(shortcuts));
+            assertThrows(CompletionException.class, () -> pool.retire("key", reason).send().join());
+            assertArrayEquals(now.get(shortcuts), later.get(shortcuts + 1));
         }
     }
 
@@ -519,6 +521,14 @@ class CommonRestTest {
     }
 
     /** The answer of a batch as the server wrote it, in the encoding of the client and in no other. */
+    @Test
+    void aBatchHasATimeOfItsOwn() {
+        try (Client client = Client.connect(to(watch("silent"))); Batch batch = client.batch()) {
+            batch.exchangeTimeout(Duration.ofMillis(300)).add(new LocateRequest());
+            assertEquals(ErrorKind.TIMEOUT, assertThrows(KmipException.class, batch::send).kind());
+        }
+    }
+
     @Test
     void theAnswerOfABatchAsItCame() {
         for (Encoding encoding : Encoding.values()) {

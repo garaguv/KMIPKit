@@ -610,6 +610,10 @@ void options_of_the_shortcuts() {
     CryptographicParameters gcm{};
     gcm.block_cipher_mode = spec::BlockCipherMode::GCM;
 
+    ActivateRequest activated{};
+    activated.unique_identifier = id;
+    KMIP_CHECK_EQ(client.activate(id).preview(), client.preview_request(activated));
+
     CreateRequest made{};
     made.object_type = spec::ObjectType::SecretData;
     made.attributes.object_group("g");

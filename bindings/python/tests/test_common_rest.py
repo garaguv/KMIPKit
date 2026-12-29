@@ -114,6 +114,14 @@ def said(given: Settings) -> dict[str, Any]:
     return {name: value for name, value in fields if value not in (0, None)}
 
 
+def answer_to(send: Callable[[], Any], receipt: Any) -> object:
+    return send().get(receipt)
+
+
+def run(ask: Callable[[], Any]) -> object:
+    return asyncio.run(ask())
+
+
 def came(ask: Callable[[], object]) -> str:
     """What came of a request, in the words of the lines, or what the server says."""
     try:
@@ -173,12 +181,12 @@ class Asked:
             for one_by_one in (True, False):
                 batch, receipt = self.batch(client, given, one_by_one=one_by_one)
                 sent = partial(client.send_batch, batch)
-                found[f"batch, {one_by_one}"] = came(lambda s=sent, r=receipt: s().get(r))
+                found[f"batch, {one_by_one}"] = came(partial(answer_to, sent, receipt))
             client.set_settings(given)
             found["open client"] = came(partial(client.send, self.request, call=plain))
         for in_a_batch in (False, True):
             asked = partial(self.without_waiting, given, batch=in_a_batch)
-            found[f"asynchronous, {in_a_batch}"] = came(lambda a=asked: asyncio.run(a()))
+            found[f"asynchronous, {in_a_batch}"] = came(partial(run, asked))
         return found
 
 
@@ -276,7 +284,8 @@ def test_common_naming_of_an_item() -> None:
         encoding = Encoding.XML if how == "xml" else Encoding.JSON
         item, wanted = Item.decode(unhex(ttlv)), unhex(text)
         more: dict[str, Any] = {"vendors": ["Cosmian KMS"]} if name == "vendor_names" else {}
-        naming = Naming(**{name: True}, **more)
+        more[name] = True
+        naming = Naming(**more)
         if name == "strict_reading":
             with pytest.raises(KmipError):
                 Item.decode(wanted, encoding, naming)
@@ -308,7 +317,7 @@ def test_common_batch_that_may_be_answered_later() -> None:
 def test_common_retry_as_it_was_said(servers: Servers) -> None:
     for numbers, least in rows("retry_as_it_was_said"):
         attempts, delay, backoff, most = map(int, numbers.split(":"))
-        more = {"backoff": backoff} if backoff else {}
+        more: dict[str, Any] = {"backoff": backoff} if backoff else {}
         if most:
             more["max_delay_ms"] = most
         retry = Retry(attempts=attempts, delay_ms=delay, **more)

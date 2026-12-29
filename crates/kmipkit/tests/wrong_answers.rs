@@ -424,7 +424,7 @@ fn a_call_over_https_has_a_time_of_its_own() {
 #[cfg(feature = "tokio")]
 mod asynchronous {
     use super::*;
-    use kmipkit::client::TagNames;
+    use kmipkit::client::{Connection, TagNames};
 
     #[tokio::test]
     async fn a_call_over_https_has_a_time_of_its_own() {
@@ -488,10 +488,12 @@ mod asynchronous {
         assert_eq!(error.kind(), ErrorKind::InvalidResponse, "{error:?}");
     }
 
-    /// JSON and XML as a setting says, with their own transport.
-    #[tokio::test]
+    /// JSON and XML as a setting says, with their own transport, and that of the
+    /// blocking client; and a connection for each request ends in order.
+    #[tokio::test(flavor = "multi_thread")]
     async fn the_settings_reach_json_over_https() {
         static SEEN: Mutex<Vec<Vec<u8>>> = Mutex::new(Vec::new());
+        static ENDED: Mutex<Vec<Option<usize>>> = Mutex::new(Vec::new());
         let certificates = Certificates::new();
         for encoding in [Encoding::Json, Encoding::Xml] {
             let port = serve_tls(&certificates, Duration::ZERO, |mut stream| {
@@ -507,15 +509,19 @@ mod asynchronous {
                 let head = String::from_utf8(head).unwrap();
                 let head = head.replace("application/octet-stream", &request.content_type);
                 let _ = stream.write_all(&[head.as_bytes(), &body].concat());
-                let _ = stream.shutdown();
+                // An error if the client does not say that it ends.
+                let ended = std::io::Read::read(&mut stream, &mut [0]);
+                ENDED.lock().unwrap().push(ended.ok());
             });
-            let mut client = over_https(&(certificates.clone(), port))
+            let builder = over_https(&(certificates.clone(), port))
                 .encoding(encoding)
-                .connect_async()
-                .await
-                .unwrap();
+                .connection(Connection::PerRequest);
+            let mut client = builder.clone().connect_async().await.unwrap();
             let call = client.create_aes_key(256);
             call.tag_names(TagNames::Hexadecimal).send().await.unwrap();
+            let mut client = builder.connect().unwrap();
+            let call = client.create_aes_key(256);
+            call.tag_names(TagNames::Hexadecimal).send().unwrap();
         }
         let seen = SEEN.lock().unwrap();
         for request in seen.iter() {
@@ -525,7 +531,13 @@ mod asynchronous {
                 "{text}"
             );
         }
-        assert_eq!(seen.len(), 2);
+        assert_eq!(seen.len(), 4);
+        drop(seen);
+        let started = Instant::now();
+        while ENDED.lock().unwrap().len() < 4 && started.elapsed() < Duration::from_secs(20) {
+            thread::sleep(Duration::from_millis(5));
+        }
+        assert_eq!(*ENDED.lock().unwrap(), [Some(0); 4]);
     }
 }
 

@@ -57,7 +57,7 @@ rows = CASES["rows"]
 
 def retry(value: str) -> Retry:
     attempts, delay, backoff, most = map(int, value.split(":"))
-    more = {"backoff": backoff} if backoff else {}
+    more: dict[str, Any] = {"backoff": backoff} if backoff else {}
     if most:
         more["max_delay_ms"] = most
     return Retry(attempts=attempts, delay_ms=delay, **more)
