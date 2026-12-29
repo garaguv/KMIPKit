@@ -1559,483 +1559,483 @@ msgstr "O resto da conexão"
 
 #: docs/profiles.md
 msgid "The encoding"
-msgstr ""
+msgstr "A codificação"
 
 #: docs/profiles.md
 msgid "TTLV, which every server must offer"
-msgstr ""
+msgstr "TTLV, que todo servidor tem que oferecer"
 
 #: docs/profiles.md
 msgid "HTTPS or straight over TLS"
-msgstr ""
+msgstr "HTTPS ou diretamente sobre TLS"
 
 #: docs/profiles.md
 msgid "straight over TLS, port 5696"
-msgstr ""
+msgstr "diretamente sobre TLS, porta 5696"
 
 #: docs/profiles.md
 msgid "TLS: oldest version, cipher suites, verification"
-msgstr ""
+msgstr "TLS: versão mais antiga, conjuntos de cifras, verificação"
 
 #: docs/profiles.md
 msgid "TLS 1.2, OpenSSL's suites, verified"
-msgstr ""
+msgstr "TLS 1.2, os conjuntos do OpenSSL, verificado"
 
 #: docs/profiles.md
 msgid "`TlsConfig` ([configuration.md](1))"
-msgstr ""
+msgstr "`TlsConfig` ([configuration.md](1))"
 
 #: docs/profiles.md
 msgid "no: TLS belongs to the connection"
-msgstr ""
+msgstr "não: o TLS pertence à conexão"
 
 #: docs/profiles.md
 msgid "Which products the server is"
-msgstr ""
+msgstr "Quais produtos é o servidor"
 
 #: docs/profiles.md
 msgid "the product's vendor tables, if any"
-msgstr ""
+msgstr "as tabelas de fabricante do produto, se há"
 
 #: docs/profiles.md
 msgid "Whether the server may answer later"
-msgstr ""
+msgstr "Se o servidor pode responder mais tarde"
 
 #: docs/profiles.md
 msgid "nothing said (Prohibited)"
-msgstr ""
+msgstr "não se diz nada (Prohibited)"
 
 #: docs/profiles.md
 msgid "yes: `Call::asynchronous`"
-msgstr ""
+msgstr "sim: `Call::asynchronous`"
 
 #: docs/profiles.md
 msgid "Fields of a vendor in a request"
-msgstr ""
+msgstr "Campos de um fabricante em uma requisição"
 
 #: docs/profiles.md
 msgid "yes: `Call::extension_field`"
-msgstr ""
+msgstr "sim: `Call::extension_field`"
 
 #: docs/profiles.md
 msgid "Everything else the client decides (timeouts, retries, pools, limits) is in [configuration.md](1): those differ between programs, not between servers."
-msgstr ""
+msgstr "Todo o resto que o cliente decide (timeouts, novas tentativas, pools, limites) está em [configuration.md](1): isso difere entre programas, não entre servidores."
 
 #: docs/profiles.md
 msgid "Adding a profile"
-msgstr ""
+msgstr "Acrescentar um perfil"
 
 #: docs/profiles.md
 msgid "A profile is data: one file, `profiles/<product>/profile.yaml`, in [the format](1). The same file serves a program that loads it at run time and, once contributed, the library, which builds it in."
-msgstr ""
+msgstr "Um perfil são dados: um arquivo, `profiles/<product>/profile.yaml`, [no formato](1). O mesmo arquivo serve a um programa que o carrega em tempo de execução e, uma vez contribuído, à biblioteca, que o incorpora."
 
 #: docs/profiles.md
 msgid "**Measure the server** with [`kmipkit-probe`](1), which tries every setting and writes the file and a report:"
-msgstr ""
+msgstr "**Meça o servidor** com [`kmipkit-probe`](1), que experimenta todas as configurações e escreve o arquivo e um relatório:"
 
 #: docs/profiles.md
 msgid "It leaves no object on the server that can be used ([what it leaves](1))."
-msgstr ""
+msgstr "Não deixa no servidor nenhum objeto que possa ser usado ([o que deixa](1))."
 
 #: docs/profiles.md
 msgid "**Read the file and the report.** The notes say what the server did, with the numbers of the requests in the report. Improve the text where you know more: the version that fixes it, the issue you opened. A file can also be written by hand: `product`, `versions` (those you measured), `source` (what you ran), `identifies` (what its answer to *Query* says: `client.detect_profile()` shows the raw texts), one row per setting with its note, and `vendor` if the library has the product's vendor tables."
-msgstr ""
+msgstr "**Leia o arquivo e o relatório.** As notas dizem o que o servidor fez, com os números das requisições do relatório. Melhore o texto onde você sabe mais: a versão que o corrige, a issue que abriu. Um arquivo também pode ser escrito à mão: `product`, `versions` (as que você mediu), `source` (o que você executou), `identifies` (o que diz sua resposta a *Query*: `client.detect_profile()` mostra os textos como são), uma linha por configuração com sua nota, e `vendor` se a biblioteca tem as tabelas de fabricante do produto."
 
 #: docs/profiles.md
 msgid "**Use it.** `Profile::from_file(path, version)` (or its equivalent in your language), on the connections to that server. `validate` checks the file in a build or a test."
-msgstr ""
+msgstr "**Use-o.** `Profile::from_file(path, version)` (ou seu equivalente em sua linguagem), nas conexões com esse servidor. `validate` verifica o arquivo em uma compilação ou em um teste."
 
 #: docs/profiles.md
 msgid "**Contribute it** ([CONTRIBUTING](1)): the file in `profiles/<name>/`, named after the product (`Acme KMS` is `acme-kms/`), and `cargo xtask generate` writes `crates/kmipkit/src/profiles/generated.rs` (a function `profiles::acme_kms` and its table) and the JSON Schema, with the same checks as the loader. The pull request has the report of the probe; tests of the settings it uses that run without the server, if the existing ones do not cover them; the table of [Profiles](2); the page of the server among the [tested KMS servers](3), with what the profile sets ([an example](4)); and the rows of [interop.md](5)."
-msgstr ""
+msgstr "**Contribua com ele** ([CONTRIBUTING](1)): o arquivo em `profiles/<name>/`, com o nome do produto (`Acme KMS` é `acme-kms/`), e `cargo xtask generate` escreve `crates/kmipkit/src/profiles/generated.rs` (uma função `profiles::acme_kms` e sua tabela) e o JSON Schema, com as mesmas verificações que o carregador. O pull request tem o relatório da sonda; testes das configurações que ele usa que sejam executados sem o servidor, se os que existem não as cobrem; a tabela de [Perfis](2); a página do servidor entre os [servidores KMS testados](3), com o que o perfil define ([um exemplo](4)); e as linhas de [interop.md](5)."
 
 #: docs/profiles.md
 msgid "A server that needs something no setting does is a reason for a new setting, with the standard as its default, not for code that asks which server it is."
-msgstr ""
+msgstr "Um servidor que precisa de algo que nenhuma configuração faz é um motivo para uma configuração nova, com o padrão KMIP como valor padrão, não para código que pergunte qual servidor é."
 
 #: docs/profiles.md
 msgid "The tests are in `crates/kmipkit/tests/profiles.rs` (every form on the wire, for the connection and for a call, and which level wins), `crates/kmipkit-ffi/tests/c/abi.c` (the same in C), and in each binding: `ProfilesTest` in Java, `ProfilesAndProbeTest` in C#, `tests/test_profiles_probe.cpp` in C++, `tests/test_profiles.py` in Python, `profiles_test.go` in Go, `tests/client.test.ts` in Node.js. All of them send to a server that answers with the request as it arrived (`kmipkit-test-server --echo`, [testing.md](1)), so what they check is what reached the wire."
-msgstr ""
+msgstr "Os testes estão em `crates/kmipkit/tests/profiles.rs` (cada forma na rede, para a conexão e para uma chamada, e qual nível prevalece), `crates/kmipkit-ffi/tests/c/abi.c` (o mesmo em C), e em cada binding: `ProfilesTest` em Java, `ProfilesAndProbeTest` em C#, `tests/test_profiles_probe.cpp` em C++, `tests/test_profiles.py` em Python, `profiles_test.go` em Go, `tests/client.test.ts` em Node.js. Todos enviam a um servidor que responde com a requisição como chegou (`kmipkit-test-server --echo`, [testing.md](1)), portanto o que verificam é o que chegou à rede."
 
 #: docs/profiles/format.md
 msgid "The format of a server profile"
-msgstr ""
+msgstr "O formato de um perfil de servidor"
 
 #: docs/profiles/format.md
 msgid "A server profile says what a client needs, beyond KMIP, to talk to one product at the versions it was prepared for: the settings, each with why ([profiles](1)). This page specifies the file that holds one, for the profiles built into KMIPKit (`profiles/<product>/profile.yaml`) and for those a program loads at run time. It is an open format: any tool may read or write it."
-msgstr ""
+msgstr "Um perfil de servidor diz o que um cliente precisa, além do KMIP, para falar com um produto nas versões para as quais foi preparado: as configurações, cada uma com o porquê ([perfis](1)). Esta página especifica o arquivo que contém um, para os perfis incorporados ao KMIPKit (`profiles/<product>/profile.yaml`) e para os que um programa carrega em tempo de execução. É um formato aberto: qualquer ferramenta pode lê-lo ou escrevê-lo."
 
 #: docs/profiles/format.md
 msgid "`format: 1` is settled: a file written as this page says will be read the same way by every later version of the libraries. What does not fit in it gets a new number, and this one is still read. A new setting or a new value of one is not a new format: an older library says it does not know it, with its line ([decision 0033](1)). [`kmipkit-probe`](2) writes these files by measuring a server."
-msgstr ""
+msgstr "`format: 1` está assentado: um arquivo escrito como esta página diz será lido do mesmo modo por todas as versões posteriores das bibliotecas. O que não cabe nele recebe um número novo, e este continua sendo lido. Uma configuração nova ou um valor novo de uma não é um formato novo: uma biblioteca mais antiga diz que não a conhece, com sua linha ([decisão 0033](1)). [`kmipkit-probe`](2) escreve esses arquivos medindo um servidor."
 
 #: docs/profiles/format.md
 msgid "[An example](1)"
-msgstr ""
+msgstr "[Um exemplo](1)"
 
 #: docs/profiles/format.md
 msgid "[The keys](1)"
-msgstr ""
+msgstr "[As chaves](1)"
 
 #: docs/profiles/format.md
 msgid "[What a reader refuses](1)"
-msgstr ""
+msgstr "[O que um leitor recusa](1)"
 
 #: docs/profiles/format.md
 msgid "[What a profile never sets](1)"
-msgstr ""
+msgstr "[O que um perfil nunca define](1)"
 
 #: docs/profiles/format.md
 msgid "[The JSON Schema](1)"
-msgstr ""
+msgstr "[O JSON Schema](1)"
 
 #: docs/profiles/format.md
 msgid "[Loading a file](1)"
-msgstr ""
+msgstr "[Carregar um arquivo](1)"
 
 #: docs/profiles/format.md
 msgid "The profile of Cosmian KMS, [`profiles/cosmian-kms/profile.yaml`](1), is a complete one."
-msgstr ""
+msgstr "O perfil do Cosmian KMS, [`profiles/cosmian-kms/profile.yaml`](1), é um completo."
 
 #: docs/profiles/format.md
 msgid "One YAML document: a mapping with these keys and no others. **Every value is text**: `1.2.0`, `1` and `true` are the texts they spell, so a version needs no quotes (quotes are allowed). An empty value is no value. A text may span lines with a block scalar (`>-` folds the lines into one, `|` keeps them); a value marked \"one line\" may not."
-msgstr ""
+msgstr "Um documento YAML: um mapeamento com estas chaves e nenhuma outra. **Todo valor é texto**: `1.2.0`, `1` e `true` são os textos que se leem, portanto uma versão não precisa de aspas (aspas são permitidas). Um valor vazio é nenhum valor. Um texto pode ocupar várias linhas com um bloco escalar (`>-` junta as linhas em uma, `|` as mantém); um valor marcado “uma linha” não pode."
 
 #: docs/profiles/format.md
 msgid "`1`: the version of this format. A reader refuses a format it does not know."
-msgstr ""
+msgstr "`1`: a versão deste formato. Um leitor recusa um formato que não conhece."
 
 #: docs/profiles/format.md
 msgid "The product, as people call it (`Cosmian KMS`); one line, with at least one ASCII letter or digit. Its **name** is the same in lower case with `_` for every run of characters that are not ASCII letters or digits (`cosmian_kms`); a built-in profile's directory is the name with `-` (`cosmian-kms/`), and its Rust function the name."
-msgstr ""
+msgstr "O produto, como as pessoas o chamam (`Cosmian KMS`); uma linha, com pelo menos uma letra ou um dígito ASCII. Seu **nome** é o mesmo em minúsculas com `_` por cada sequência de caracteres que não são letras nem dígitos ASCII (`cosmian_kms`); o diretório de um perfil incorporado é o nome com `-` (`cosmian-kms/`), e sua função em Rust, o nome."
 
 #: docs/profiles/format.md
 msgid "The vendor tables of the product's own items, by the name of their directory in [`vendors/`](1) (`cosmian`): one the library has. A connection with the profile is then told the product, so that its items are read by name in JSON and XML ([vendors](2))."
-msgstr ""
+msgstr "As tabelas de fabricante dos itens próprios do produto, pelo nome de seu diretório em [`vendors/`](1) (`cosmian`): uma que a biblioteca tenha. Então se diz o produto a uma conexão com o perfil, para que seus itens sejam lidos pelo nome em JSON e XML ([fabricantes](2))."
 
 #: docs/profiles/format.md
 msgid "How the answer to *Query* names the product, for [detection](1). A mapping, below."
-msgstr ""
+msgstr "Como a resposta a *Query* nomeia o produto, para a [detecção](1). Um mapeamento, abaixo."
 
 #: docs/profiles/format.md
 msgid "The versions of the product the profile was prepared for: a list of at least one `major.minor.patch`, each once. Any other version is refused by the library, never guessed."
-msgstr ""
+msgstr "As versões do produto para as quais o perfil foi preparado: uma lista de pelo menos uma `major.minor.patch`, cada uma uma vez. Qualquer outra versão é recusada pela biblioteca, nunca adivinhada."
 
 #: docs/profiles/format.md
 msgid "Where what the profile says was measured."
-msgstr ""
+msgstr "Onde se mediu o que o perfil diz."
 
 #: docs/profiles/format.md
 msgid "A list of rows, below; it may be empty (`[]`)."
-msgstr ""
+msgstr "Uma lista de linhas, abaixo; pode estar vazia (`[]`)."
 
 #: docs/profiles/format.md
 msgid "*Vendor Identification* of the answer to *Query*, compared whole, without regard to ASCII case. One line."
-msgstr ""
+msgstr "A *Vendor Identification* da resposta a *Query*, comparada inteira, sem distinguir maiúsculas e minúsculas ASCII. Uma linha."
 
 #: docs/profiles/format.md
 msgid "*Server Name* of *Server Information*, if it must match too, compared the same way."
-msgstr ""
+msgstr "O *Server Name* de *Server Information*, se também tem que coincidir, comparado do mesmo modo."
 
 #: docs/profiles/format.md
 msgid "*Product Name* of *Server Information*, likewise."
-msgstr ""
+msgstr "O *Product Name* de *Server Information*, igualmente."
 
 #: docs/profiles/format.md
 msgid "Where the product's version is: `server_version` (*Server Version* of *Server Information*), the only value of format 1."
-msgstr ""
+msgstr "Onde está a versão do produto: `server_version` (*Server Version* de *Server Information*), o único valor do formato 1."
 
 #: docs/profiles/format.md
 msgid "A row of `settings`:"
-msgstr ""
+msgstr "Uma linha de `settings`:"
 
 #: docs/profiles/format.md
 msgid "The name of a setting, below."
-msgstr ""
+msgstr "O nome de uma configuração, abaixo."
 
 #: docs/profiles/format.md
 msgid "One of its values."
-msgstr ""
+msgstr "Um de seus valores."
 
 #: docs/profiles/format.md
 msgid "The first version of the product that needs it."
-msgstr ""
+msgstr "A primeira versão do produto que precisa dela."
 
 #: docs/profiles/format.md
 msgid "The last one, when a later version does not; absent while the newest still does."
-msgstr ""
+msgstr "A última, quando uma versão posterior não precisa; falta enquanto a mais nova ainda precisa."
 
 #: docs/profiles/format.md
 msgid "Why: the fields of an `INTEROP` note ([interop.md](1)), every one required."
-msgstr ""
+msgstr "Por quê: os campos de uma nota `INTEROP` ([interop.md](1)), todos obrigatórios."
 
 #: docs/profiles/format.md
 msgid "When the server's behaviour was observed: `YYYY-MM-DD`."
-msgstr ""
+msgstr "Quando se observou o comportamento do servidor: `YYYY-MM-DD`."
 
 #: docs/profiles/format.md
 msgid "What the client does with the setting that it would not do without it."
-msgstr ""
+msgstr "O que o cliente faz com a configuração que não faria sem ela."
 
 #: docs/profiles/format.md
 msgid "What the server does, as observed."
-msgstr ""
+msgstr "O que o servidor faz, como se observou."
 
 #: docs/profiles/format.md
 msgid "What the specification or the KMIP Profiles say, with the section."
-msgstr ""
+msgstr "O que dizem a especificação ou os KMIP Profiles, com a seção."
 
 #: docs/profiles/format.md
 msgid "What shows it: a test that runs without the server, or the request that measured it. In the libraries it is the note's `tested`."
-msgstr ""
+msgstr "O que o mostra: um teste que é executado sem o servidor, ou a requisição que o mediu. Nas bibliotecas é o `tested` da nota."
 
 #: docs/profiles/format.md
 msgid "Two rows may not set the same setting for one version of `versions`; one row may say what the standard already does (the profile then keeps working if a default changes)."
-msgstr ""
+msgstr "Duas linhas não podem definir a mesma configuração para uma versão de `versions`; uma linha pode dizer o que o padrão KMIP já faz (o perfil então continua funcionando se um valor padrão muda)."
 
 #: docs/profiles/format.md
 msgid "The settings and their values"
-msgstr ""
+msgstr "As configurações e seus valores"
 
 #: docs/profiles/format.md
 msgid "The default, the standard's, first. They are the settings of [docs/profiles.md](1), in `snake_case`:"
-msgstr ""
+msgstr "O valor padrão, o do padrão KMIP, primeiro. São as configurações de [docs/profiles.md](1), em `snake_case`:"
 
 #: docs/profiles/format.md
 msgid "What a reader refuses"
-msgstr ""
+msgstr "O que um leitor recusa"
 
 #: docs/profiles/format.md
 msgid "A file may come from someone else, so the reader of KMIPKit is strict, and every refusal says the line, the column and the key (`line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`). It refuses:"
-msgstr ""
+msgstr "Um arquivo pode vir de outra pessoa, portanto o leitor do KMIPKit é estrito, e toda recusa diz a linha, a coluna e a chave (`line 14, column 12: settings[0].value: mask_names is one of by_name, number, not \"numbers\"`). Recusa:"
 
 #: docs/profiles/format.md
 msgid "anchors (`&a`), aliases (`*a`) and tags (`!x`, `!!str`);"
-msgstr ""
+msgstr "âncoras (`&a`), aliases (`*a`) e tags (`!x`, `!!str`);"
 
 #: docs/profiles/format.md
 msgid "more than one document, and an empty one;"
-msgstr ""
+msgstr "mais de um documento, e um vazio;"
 
 #: docs/profiles/format.md
 msgid "a key given twice in one mapping, and a key this page does not list;"
-msgstr ""
+msgstr "uma chave dada duas vezes em um mapeamento, e uma chave que esta página não lista;"
 
 #: docs/profiles/format.md
 msgid "a file larger than 64 KiB (65 536 bytes), mappings and lists nested more than four deep, a list of more than 256 items;"
-msgstr ""
+msgstr "um arquivo maior que 64 KiB (65 536 bytes), mapeamentos e listas aninhados a mais de quatro níveis, uma lista de mais de 256 itens;"
 
 #: docs/profiles/format.md
 msgid "text that is not UTF-8, and a control character in a value (a tab or a line break only where a value may span lines);"
-msgstr ""
+msgstr "texto que não é UTF-8, e um caractere de controle em um valor (um tab ou uma quebra de linha só onde um valor pode ocupar várias linhas);"
 
 #: docs/profiles/format.md
 msgid "a setting, a value or a vendor it does not know, a version or a date not written as this page says (`major.minor.patch`, `YYYY-MM-DD`), a required key that is missing, an `until` before its `since`, and two rows that set one thing for the same version."
-msgstr ""
+msgstr "uma configuração, um valor ou um fabricante que não conhece, uma versão ou uma data que não está escrita como esta página diz (`major.minor.patch`, `YYYY-MM-DD`), uma chave obrigatória que falta, um `until` anterior a seu `since`, e duas linhas que definem a mesma coisa para a mesma versão."
 
 #: docs/profiles/format.md
 msgid "What a profile never sets"
-msgstr ""
+msgstr "O que um perfil nunca define"
 
 #: docs/profiles/format.md
 msgid "A profile says how to talk to a product, not who the client is or where the server is, and nothing that hides a fault or keeps secrets. These are refused by name, with why, as the `setting` of a row or as a key anywhere in the file:"
-msgstr ""
+msgstr "Um perfil diz como falar com um produto, não quem é o cliente nem onde está o servidor, e nada que oculte uma falha ou guarde segredos. Estas são recusadas por seu nome, com o porquê, como o `setting` de uma linha ou como uma chave em qualquer lugar do arquivo:"
 
 #: docs/profiles/format.md
 msgid "Never"
-msgstr ""
+msgstr "Nunca"
 
 #: docs/profiles/format.md
 msgid "A response about another object is a fault whatever the server; only the program may stop checking it ([decision 0029](1))."
-msgstr ""
+msgstr "Uma resposta sobre outro objeto é uma falha seja qual for o servidor; só o programa pode deixar de verificá-lo ([decisão 0029](1))."
 
 #: docs/profiles/format.md
 msgid "What it keeps can hold secrets: keeping it is a decision of whoever diagnoses a server ([decision 0024](1))."
-msgstr ""
+msgstr "O que ela guarda pode conter segredos: guardá-lo é uma decisão de quem diagnostica um servidor ([decisão 0024](1))."
 
 #: docs/profiles/format.md
 msgid "TLS and who the client is belong to the program."
-msgstr ""
+msgstr "O TLS e quem é o cliente pertencem ao programa."
 
 #: docs/profiles/format.md
 msgid "Where the server is belongs to the program."
-msgstr ""
+msgstr "Onde está o servidor pertence ao programa."
 
 #: docs/profiles/format.md
 msgid "The JSON Schema"
-msgstr ""
+msgstr "O JSON Schema"
 
 #: docs/profiles/format.md
 msgid "[`kmip-profile.schema.json`](1) describes the same keys for editors that check YAML against a JSON Schema (with the YAML extension of VS Code, for example, a first line `# yaml-language-server: $schema=https://garaguv.github.io/KMIPKit/docs/schemas/kmip-profile.schema.json`; the [plugins](2) apply it to files named `*.kmip-profile.yaml`). It is generated from the table of settings of the reader (`cargo xtask codegen`; CI fails if it is out of date). The reader is what decides. It refuses what a schema cannot see: anchors, tags, keys given twice, or two rows that set one thing for a version. And it reads every value as text, so a value the schema wants as a string but YAML reads as a number (`source: 2024`) is flagged by an editor and accepted by the reader; quoting it satisfies both."
-msgstr ""
+msgstr "[`kmip-profile.schema.json`](1) descreve as mesmas chaves para os editores que verificam YAML contra um JSON Schema (com a extensão YAML do VS Code, por exemplo, uma primeira linha `# yaml-language-server: $schema=https://garaguv.github.io/KMIPKit/docs/schemas/kmip-profile.schema.json`; os [plugins](2) o aplicam aos arquivos chamados `*.kmip-profile.yaml`). É gerado a partir da tabela de configurações do leitor (`cargo xtask codegen`; a CI falha se está desatualizado). Quem decide é o leitor. Ele recusa o que um schema não pode ver: âncoras, tags, chaves dadas duas vezes, ou duas linhas que definem a mesma coisa para uma versão. E lê todo valor como texto, portanto um valor que o schema quer como uma string mas que YAML lê como um número (`source: 2024`) é marcado por um editor e aceito pelo leitor; pô-lo entre aspas satisfaz os dois."
 
 #: docs/profiles/format.md
 msgid "Loading a file"
-msgstr ""
+msgstr "Carregar um arquivo"
 
 #: docs/profiles/format.md
 msgid "Load, and give the profile at a version"
-msgstr ""
+msgstr "Carregar, e dar o perfil em uma versão"
 
 #: docs/profiles/format.md
 msgid "Load only"
-msgstr ""
+msgstr "Só carregar"
 
 #: docs/profiles/format.md
 msgid "Check only"
-msgstr ""
+msgstr "Só verificar"
 
 #: docs/profiles/format.md
 msgid "Rust (feature `profile-files`)"
-msgstr ""
+msgstr "Rust (feature `profile-files`)"
 
 #: docs/profiles/format.md
 msgid "`profiles::load_file(path)`, `profiles::load_str(text)`: the table, whose `at(version)` gives a profile"
-msgstr ""
+msgstr "`profiles::load_file(path)`, `profiles::load_str(text)`: a tabela, cujo `at(version)` dá um perfil"
 
 #: docs/profiles/format.md
 msgid "the same, with `version` null"
-msgstr ""
+msgstr "o mesmo, com `version` null"
 
 #: docs/profiles/format.md
 msgid "A loaded profile belongs to the library for as long as the program runs: `find` and detection see it as they see the built-in ones. Loading the same profile twice gives the first; a profile of a product and version the library already has is refused unless it says exactly the same (the file of a built-in profile, loaded, gives the built-in one); a program loads at most 256 profile files. [docs/profiles.md](1) says more."
-msgstr ""
+msgstr "Um perfil carregado pertence à biblioteca enquanto o programa está em execução: `find` e a detecção o veem como veem os incorporados. Carregar o mesmo perfil duas vezes dá o primeiro; um perfil de um produto e de uma versão que a biblioteca já tem é recusado a menos que diga exatamente o mesmo (o arquivo de um perfil incorporado, carregado, dá o incorporado); um programa carrega no máximo 256 arquivos de perfis. [docs/profiles.md](1) diz mais."
 
 #: docs/probe.md
 msgid "The profile probe: `kmipkit-probe`"
-msgstr ""
+msgstr "A sonda de perfis: `kmipkit-probe`"
 
 #: docs/probe.md
 msgid "A KMIP server may need something from its clients that KMIP does not say: masks written as numbers, names in hexadecimal, an answer read with a setting. A [server profile](1) holds what one product needs. `kmipkit-probe` finds it out: it talks to the server, tries each setting, and writes"
-msgstr ""
+msgstr "Um servidor KMIP pode precisar de algo de seus clientes que o KMIP não diz: máscaras escritas como números, nomes em hexadecimal, uma resposta lida com uma configuração. Um [perfil de servidor](1) contém o que um produto precisa. `kmipkit-probe` o descobre: fala com o servidor, experimenta cada configuração, e escreve"
 
 #: docs/probe.md
 msgid "the **profile**, a file every KMIPKit library loads, each setting with why and the requests that show it;"
-msgstr ""
+msgstr "o **perfil**, um arquivo que toda biblioteca KMIPKit carrega, cada configuração com o porquê e as requisições que o mostram;"
 
 #: docs/probe.md
 msgid "a **report** of everything it tried and what the server answered."
-msgstr ""
+msgstr "um **relatório** de tudo o que experimentou e do que o servidor respondeu."
 
 #: docs/probe.md
 msgid "It decides by rules, with the same result for the same answers, and it **leaves nothing of its own on the server that can be used** ([what that means exactly](1))."
-msgstr ""
+msgstr "Decide por regras, com o mesmo resultado para as mesmas respostas, e **não deixa no servidor nada seu que possa ser usado** ([o que isso significa exatamente](1))."
 
 #: docs/probe.md
 msgid "[Installing it](1)"
-msgstr ""
+msgstr "[Instalá-la](1)"
 
 #: docs/probe.md
 msgid "[What the server says it is](1)"
-msgstr ""
+msgstr "[O que o servidor diz que é](1)"
 
 #: docs/probe.md
 msgid "[What it leaves on the server](1)"
-msgstr ""
+msgstr "[O que ela deixa no servidor](1)"
 
 #: docs/probe.md
 msgid "[Stopping a run](1)"
-msgstr ""
+msgstr "[Parar uma execução](1)"
 
 #: docs/probe.md
 msgid "[If a run is cut](1)"
-msgstr ""
+msgstr "[Se uma execução é cortada](1)"
 
 #: docs/probe.md
 msgid "[What the account needs](1)"
-msgstr ""
+msgstr "[O que a conta precisa](1)"
 
 #: docs/probe.md
 msgid "[How each setting is measured](1)"
-msgstr ""
+msgstr "[Como se mede cada configuração](1)"
 
 #: docs/probe.md
 msgid "[What else it looks at](1)"
-msgstr ""
+msgstr "[O que mais ela olha](1)"
 
 #: docs/probe.md
 msgid "[Reading the report](1)"
-msgstr ""
+msgstr "[Ler o relatório](1)"
 
 #: docs/probe.md
 msgid "[When something needs a person](1)"
-msgstr ""
+msgstr "[Quando algo precisa de uma pessoa](1)"
 
 #: docs/probe.md
 msgid "[Using the profile](1)"
-msgstr ""
+msgstr "[Usar o perfil](1)"
 
 #: docs/probe.md
 msgid "[Options](1)"
-msgstr ""
+msgstr "[Opções](1)"
 
 #: docs/probe.md
 msgid "Installing it"
-msgstr ""
+msgstr "Instalá-la"
 
 #: docs/probe.md
 msgid "The command comes with KMIPKit in every language. It is one program, inside the library: the options, the files it writes, what it prints and the exit codes are the same everywhere, so take it from the language you have:"
-msgstr ""
+msgstr "O comando vem com o KMIPKit em todas as linguagens. É um só programa, dentro da biblioteca: as opções, os arquivos que escreve, o que imprime e os códigos de saída são os mesmos em toda parte, portanto tome-o da linguagem que você tem:"
 
 #: docs/probe.md
 msgid "Install it"
-msgstr ""
+msgstr "Instalar"
 
 #: docs/probe.md
 msgid "What it needs"
-msgstr ""
+msgstr "O que precisa"
 
 #: docs/probe.md
 msgid "Nothing else: the wheel has the library inside."
-msgstr ""
+msgstr "Nada mais: o wheel tem a biblioteca dentro."
 
 #: docs/probe.md
 msgid "[the jar and the native library](1)"
-msgstr ""
+msgstr "[o jar e a biblioteca nativa](1)"
 
 #: docs/probe.md
 msgid "`KMIPKIT_LIBRARY`, the path of the library (from 1.1.0 on, only to use another than the jar's)."
-msgstr ""
+msgstr "`KMIPKIT_LIBRARY`, o caminho da biblioteca (a partir da 1.1.0, só para usar uma que não seja a do jar)."
 
 #: docs/probe.md
 msgid "[the package](1) and the native library"
-msgstr ""
+msgstr "[o pacote](1) e a biblioteca nativa"
 
 #: docs/probe.md
 msgid "A program of yours that calls [`Probe.Command(args)`](1)"
-msgstr ""
+msgstr "Um programa seu que chama [`Probe.Command(args)`](1)"
 
 #: docs/probe.md
 msgid "`KMIPKIT_LIBRARY`, the path of the library (from 1.1.0 on, only to use another than the package's)."
-msgstr ""
+msgstr "`KMIPKIT_LIBRARY`, o caminho da biblioteca (a partir da 1.1.0, só para usar uma que não seja a do pacote)."
 
 #: docs/probe.md
 msgid "[the binding](1)"
-msgstr ""
+msgstr "[o binding](1)"
 
 #: docs/probe.md
 msgid "A program of yours that calls [`kmipkit::Probe::command(args)`](1)"
-msgstr ""
+msgstr "Um programa seu que chama [`kmipkit::Probe::command(args)`](1)"
 
 #: docs/probe.md
 msgid "The C library."
-msgstr ""
+msgstr "A biblioteca C."
 
 #: docs/probe.md
 msgid "The C library, [where Go finds it](1)."
-msgstr ""
+msgstr "A biblioteca C, [onde Go a encontra](1)."
 
 #: docs/probe.md
 msgid "`npm install kmipkit`, from 1.3.0 on ([install](1))"
-msgstr ""
+msgstr "`npm install kmipkit`, a partir da 1.3.0 ([instalação](1))"
 
 #: docs/probe.md
 msgid "Nothing else: the package has the library inside."
-msgstr ""
+msgstr "Nada mais: o pacote tem a biblioteca dentro."
 
 #: docs/probe.md
 msgid "[the C library](1), and the example [`kmipkit_probe.c`](2), compiled"
-msgstr ""
+msgstr "[a biblioteca C](1), e o exemplo [`kmipkit_probe.c`](2), compilado"
 
 #: docs/probe.md
 msgid "`cargo install --locked kmipkit-probe` ([crates.io](1))"
@@ -2043,883 +2043,883 @@ msgstr "`cargo install --locked kmipkit-probe` ([crates.io](1))"
 
 #: docs/probe.md
 msgid "Rust, and OpenSSL with its headers ([platforms](1))."
-msgstr ""
+msgstr "Rust, e o OpenSSL com seus headers ([plataformas](1))."
 
 #: docs/probe.md
 msgid "It is in every release from 0.3.0 on of Python, Java, Go and C, and in every one of C# and C++. From a clone, `cargo run -p kmipkit-probe --` takes the place of `kmipkit-probe`."
-msgstr ""
+msgstr "Está em todas as releases a partir da 0.3.0 de Python, Java, Go e C, e em todas as de C# e C++. A partir de um clone, `cargo run -p kmipkit-probe --` toma o lugar de `kmipkit-probe`."
 
 #: docs/probe.md
 msgid "`kmipkit-probe` is also a [package of its own](1), from 0.1.0 on. Its [releases](2) have the program ready to run for Linux (x86-64 and arm64, with the system's OpenSSL 3), macOS and Windows (OpenSSL inside), for whoever has none of those languages."
-msgstr ""
+msgstr "`kmipkit-probe` é também um [pacote próprio](1), a partir da 0.1.0. Suas [releases](2) têm o programa pronto para executar para Linux (x86-64 e arm64, com o OpenSSL 3 do sistema), macOS e Windows (o OpenSSL dentro), para quem não tem nenhuma dessas linguagens."
 
 #: docs/probe.md
 msgid "It tries KMIP over TLS (port 5696) and over HTTPS (port 5696 too, path `/kmip`) in TTLV, JSON and XML, in KMIP 3.0, 2.1 and 2.0, and leaves out what the server does not answer. Against Cosmian KMS 5.30.0, whose HTTPS is at another port (`--https-port 9998`), it takes some 20 seconds and 250 requests:"
-msgstr ""
+msgstr "Experimenta KMIP sobre TLS (porta 5696) e sobre HTTPS (também a porta 5696, caminho `/kmip`) em TTLV, JSON e XML, no KMIP 3.0, 2.1 e 2.0, e deixa de fora o que o servidor não responde. Contra o Cosmian KMS 5.30.0, cujo HTTPS está em outra porta (`--https-port 9998`), leva uns 20 segundos e 250 requisições:"
 
 #: docs/probe.md
 msgid "On Windows, a server of the same machine that listens only in IPv4 is measured much faster as `--host 127.0.0.1` (with `--server-name localhost` if that is the name in its certificate): `localhost` is tried in IPv6 first, and Windows takes some two seconds to say that nobody listens there, each time the probe connects."
-msgstr ""
+msgstr "No Windows, um servidor da mesma máquina que só escuta em IPv4 é medido muito mais rápido como `--host 127.0.0.1` (com `--server-name localhost` se esse é o nome de seu certificado): `localhost` é tentado antes em IPv6, e o Windows leva uns dois segundos para dizer que ninguém escuta ali, cada vez que a sonda se conecta."
 
 #: docs/probe.md
 msgid "The two files are named after the product: `--product` and `--product-version`, or else what the server says of itself. **No file that is there is written over**: if one of the two is, both take a number (`cosmian-kms-5.30.0-2-report.md`), and the command prints the names it used. A file of `--transcript` that is there is refused before anything is sent."
-msgstr ""
+msgstr "Os dois arquivos levam o nome do produto: `--product` e `--product-version`, ou senão o que o servidor diz de si mesmo. **Nenhum arquivo que esteja ali é sobrescrito**: se um dos dois está, ambos levam um número (`cosmian-kms-5.30.0-2-report.md`), e o comando imprime os nomes que usou. Um arquivo de `--transcript` que já está ali é recusado antes de enviar qualquer coisa."
 
 #: docs/probe.md
 msgid "To send nothing that creates or changes anything, add `--read-only`. All but two settings are measured the same."
-msgstr ""
+msgstr "Para não enviar nada que crie ou mude algo, acrescente `--read-only`. Todas as configurações menos duas são medidas do mesmo modo."
 
 #: docs/probe.md
 msgid "Every setting was decided (or says why it was not probed), and nothing of the probe's own can be used."
-msgstr ""
+msgstr "Todas as configurações foram decididas (ou dizem por que não foram sondadas), e nada próprio da sonda pode ser usado."
 
 #: docs/probe.md
 msgid "The measure is done and [something needs a person](1)."
-msgstr ""
+msgstr "A medição está feita e [algo precisa de uma pessoa](1)."
 
 #: docs/probe.md
 msgid "The run could not be done ([nothing says which product it is](1), no channel answers...) or was interrupted, or an object of its own may still be usable or be left: the report says which."
-msgstr ""
+msgstr "A execução não pôde ser feita ([nada diz qual produto é](1), nenhum canal responde...) ou foi interrompida, ou um objeto próprio seu ainda pode ser utilizável ou ter ficado: o relatório diz qual."
 
 #: docs/probe.md
 msgid "To see what the library does under a run (each connection, request and refusal), turn on [its logs](1), which carry no key and no password. They are off by default, and go to the standard error, among the progress, or to the end of the file `KMIPKIT_LOG_FILE` names:"
-msgstr ""
+msgstr "Para ver o que a biblioteca faz por baixo de uma execução (cada conexão, requisição e recusa), ative [seus logs](1), que não levam nenhuma chave nem senha. Estão desativados por padrão, e vão para a saída de erro padrão, entre o progresso, ou para o fim do arquivo que `KMIPKIT_LOG_FILE` nomeia:"
 
 #: docs/probe.md
 msgid "What the server says it is"
-msgstr ""
+msgstr "O que o servidor diz que é"
 
 #: docs/probe.md
 msgid "A profile is of one product at one version, so the probe first asks the server what it is: its *Server Name* (or its *Product Name*), its *Server Version* and its *Vendor Identification*, in the answer to *Query*. What the first answer leaves out is asked again in every other version and channel the server has."
-msgstr ""
+msgstr "Um perfil é de um produto em uma versão, portanto a sonda pergunta antes ao servidor o que ele é: seu *Server Name* (ou seu *Product Name*), sua *Server Version* e sua *Vendor Identification*, na resposta a *Query*. O que a primeira resposta omite é perguntado de novo em todas as outras versões e canais que o servidor tem."
 
 #: docs/probe.md
 msgid "**What nobody says, you have to say.** KMIP requires none of it but the vendor, and some servers give only that (Utimaco ESKM 8.54.9 does). If one of the three is missing, or the version is not `major.minor.patch`, the probe measures nothing, makes nothing on the server, and ends with code 1 and what to give:"
-msgstr ""
+msgstr "**O que ninguém diz, você tem que dizer.** O KMIP não exige nada disso além do fabricante, e alguns servidores só dão isso (o Utimaco ESKM 8.54.9 faz assim). Se falta um dos três, ou a versão não é `major.minor.patch`, a sonda não mede nada, não cria nada no servidor, e termina com o código 1 e o que é preciso informar:"
 
 #: docs/probe.md
 msgid "Missing"
-msgstr ""
+msgstr "Falta"
 
 #: docs/probe.md
 msgid "Give"
-msgstr ""
+msgstr "Informe"
 
 #: docs/probe.md
 msgid "The name"
-msgstr ""
+msgstr "O nome"
 
 #: docs/probe.md
 msgid "`--product-version 8.5.0`: the one its administrator sees"
-msgstr ""
+msgstr "`--product-version 8.5.0`: a que seu administrador vê"
 
 #: docs/probe.md
 msgid "Who makes it"
-msgstr ""
+msgstr "Quem o faz"
 
 #: docs/probe.md
 msgid "`--product-vendor \"Acme Inc.\"`. It is not `--vendor`, which names tables KMIPKit has."
-msgstr ""
+msgstr "`--product-vendor \"Acme Inc.\"`. Não é `--vendor`, que nomeia tabelas que o KMIPKit tem."
 
 #: docs/probe.md
 msgid "The vendor is never taken for the name of the product, and what one answer says is not put together with what another says of a different product. If no single answer has the name, the version and the vendor, the profile has no `identifies` either. What you give wins over what the server says, and the profile says in `source` what was given by hand. Such a profile has no `identifies`, because nothing in the server's answers could lead [the detection](1) back to it: the program names it."
-msgstr ""
+msgstr "O fabricante nunca é tomado pelo nome do produto, e o que uma resposta diz não se junta com o que outra diz de um produto diferente. Se nenhuma resposta sozinha tem o nome, a versão e o fabricante, o perfil também não tem `identifies`. O que você informa prevalece sobre o que o servidor diz, e o perfil diz em `source` o que foi informado à mão. Um perfil assim não tem `identifies`, porque nada nas respostas do servidor poderia levar [a detecção](1) de volta a ele: quem o nomeia é o programa."
 
 #: docs/probe.md
 msgid "What it leaves on the server"
-msgstr ""
+msgstr "O que ela deixa no servidor"
 
 #: docs/probe.md
 msgid "**It creates as little as it can.** Nine of the eleven settings are measured with requests that create and change nothing: *Query*, *Discover Versions*, *Locate* of a name no object has, *Get* of an identifier that does not exist. A refusal says enough: *Item Not Found* shows that the server read the request, *Invalid Message* that it did not."
-msgstr ""
+msgstr "**Cria o mínimo que pode.** Nove das onze configurações são medidas com requisições que não criam nem mudam nada: *Query*, *Discover Versions*, *Locate* de um nome que nenhum objeto tem, *Get* de um identificador que não existe. Uma recusa já diz o suficiente: *Item Not Found* mostra que o servidor leu a requisição, *Invalid Message* que não."
 
 #: docs/probe.md
 msgid "Two settings cannot be measured without an object:"
-msgstr ""
+msgstr "Duas configurações não podem ser medidas sem um objeto:"
 
 #: docs/probe.md
 msgid "What the probe makes"
-msgstr ""
+msgstr "O que a sonda cria"
 
 #: docs/probe.md
 msgid "One AES key of 128 bits, to read its attributes. The *ID Placeholder* case of `enumeration_names` uses the same key."
-msgstr ""
+msgstr "Uma chave AES de 128 bits, para ler seus atributos. O caso *ID Placeholder* de `enumeration_names` usa a mesma chave."
 
 #: docs/probe.md
 msgid "Always, but with `--read-only`"
-msgstr ""
+msgstr "Sempre, menos com `--read-only`"
 
 #: docs/probe.md
 msgid "An RSA key pair and a few certificates of it."
-msgstr ""
+msgstr "Um par de chaves RSA e alguns certificados dele."
 
 #: docs/probe.md
 msgid "Only with `--vendor cosmian`, and not with `--read-only`"
-msgstr ""
+msgstr "Só com `--vendor cosmian`, e não com `--read-only`"
 
 #: docs/probe.md
 msgid "The requests about an object that does not exist name it `kmipkit-probe-<run>-0`. Before any other of them, the probe asks the server for the *State* of that identifier (*Get Attributes*). If there is an object with it, nothing is measured and the run fails, asking for another `--run`: those requests would reach somebody's key."
-msgstr ""
+msgstr "As requisições sobre um objeto que não existe o nomeiam `kmipkit-probe-<run>-0`. Antes de qualquer outra delas, a sonda pede ao servidor o *State* desse identificador (*Get Attributes*). Se há um objeto com ele, nada é medido e a execução falha, pedindo outro `--run`: essas requisições chegariam à chave de alguém."
 
 #: docs/probe.md
 msgid "**It touches only what it made.** Its objects are named `kmipkit-probe-<run>-<n>`, with the random identifier of the run. It activates, revokes, destroys and reads the objects it made and no others: it never adds or changes an attribute, and never reads the key material of anyone. What the server says is not trusted: an answer may name the object of somebody else, and a server that does not read the *Name* it is asked for may answer *Locate* with every object the client can see. So:"
-msgstr ""
+msgstr "**Só toca no que criou.** Seus objetos se chamam `kmipkit-probe-<run>-<n>`, com o identificador aleatório da execução. Ela ativa, revoga, destrói e lê os objetos que criou e nenhum outro: nunca acrescenta nem muda um atributo, e nunca lê o material de chave de ninguém. Não se confia no que o servidor diz: uma resposta pode nomear o objeto de outra pessoa, e um servidor que não lê o *Name* que lhe pedem pode responder a *Locate* com todos os objetos que o cliente pode ver. Portanto:"
 
 #: docs/probe.md
 msgid "When the server has made an object, the first thing the probe asks is its *Name* and its *Object Type* (*Get Attributes*). With another name or another type, the identifier is of somebody else's object: it is not touched, and the name of the probe's is reported as one that may be left. With no name, or if the server does not answer that, the object is taken for the probe's, because the answer to its own request says so, unless the identifier is one that a *Locate* had shown before, or that another request had given. An identifier refused once stays refused: it is not taken later because it has the name looked for."
-msgstr ""
+msgstr "Quando o servidor criou um objeto, a primeira coisa que a sonda pede é seu *Name* e seu *Object Type* (*Get Attributes*). Com outro nome ou outro tipo, o identificador é do objeto de outra pessoa: não se toca nele, e o nome do da sonda é informado como um que pode ter ficado. Sem nome, ou se o servidor não responde a isso, o objeto é tomado como da sonda, porque a resposta à sua própria requisição o diz, a menos que o identificador seja um que um *Locate* tinha mostrado antes, ou que outra requisição tinha dado. Um identificador recusado uma vez continua recusado: não é tomado depois por ter o nome procurado."
 
 #: docs/probe.md
 msgid "A creating answer that gives a name, a placeholder or a number in the place of the identifier gives none: the object is looked for by its name."
-msgstr ""
+msgstr "Uma resposta de criação que dá um nome, um placeholder ou um número em lugar do identificador não dá nenhum: o objeto é procurado por seu nome."
 
 #: docs/probe.md
 msgid "Before any search by name, the probe asks *Locate* for a name no object has. If the server gives something for it, nothing that *Locate* gives is used."
-msgstr ""
+msgstr "Antes de qualquer busca por nome, a sonda pede a *Locate* um nome que nenhum objeto tem. Se o servidor dá algo para ele, nada do que *Locate* dá é usado."
 
 #: docs/probe.md
 msgid "An object found by its name is the probe's only if the server, asked for the *Name* and the *Object Type* of that identifier (*Get Attributes*), answers exactly the name looked for and no other, and the type the probe makes with that name. With another name or type, none, one that cannot be read, or an error, the object is not touched. At most four are asked for each name."
-msgstr ""
+msgstr "Um objeto encontrado por seu nome só é da sonda se o servidor, ao lhe pedirem o *Name* e o *Object Type* desse identificador (*Get Attributes*), responde exatamente o nome procurado e nenhum outro, e o tipo que a sonda cria com esse nome. Com outro nome ou tipo, nenhum, um que não pode ser lido, ou um erro, não se toca no objeto. Pergunta-se por no máximo quatro para cada nome."
 
 #: docs/probe.md
 msgid "The run makes one object with each name. If more than one has it, or *Locate* says that there are more than it gives, none of those that were found is touched, and the name is reported: they may be of another run with the same `--run`."
-msgstr ""
+msgstr "A execução cria um só objeto com cada nome. Se mais de um o tem, ou *Locate* diz que há mais do que dá, não se toca em nenhum dos que foram encontrados, e o nome é informado: podem ser de outra execução com o mesmo `--run`."
 
 #: docs/probe.md
 msgid "The port of TLS and the port of HTTPS may lead to two servers. An object is destroyed at the port it was made at."
-msgstr ""
+msgstr "A porta de TLS e a de HTTPS podem levar a dois servidores. Um objeto é destruído na porta em que foi criado."
 
 #: docs/probe.md
 msgid "**It always cleans up, and then checks.** When the measure ends, fails, panics, or is stopped with Ctrl-C or SIGTERM, it destroys every object it made, the newest first (with *Revoke* before, where the server does not destroy an active object). If *Destroy* fails for anything else, or is not answered, the server has to say again that the object is the probe's before another request changes it. An object whose *Create* was not answered, or was answered with neither success nor failure, is looked for by its name, and destroyed if it is proved to be the probe's. Then it asks the server: *Get* of every identifier must give nothing, and *Locate* by every name no other object of the probe. Only an answer of the server counts: if *Get* could not be asked, the object is reported as one that may still be usable, if *Locate* was not answered, its name is reported as one that may be left, and the exit code is 1. (A server that has no *Locate*, or does not look at the *Name*, cannot be asked the second; the report says so, and that alone is no failure.)"
-msgstr ""
+msgstr "**Sempre limpa, e depois verifica.** Quando a medição termina, falha, entra em panic, ou é interrompida com Ctrl-C ou SIGTERM, ela destrói cada objeto que criou, o mais novo primeiro (com *Revoke* antes, onde o servidor não destrói um objeto ativo). Se *Destroy* falha por qualquer outra coisa, ou não é respondido, o servidor tem que dizer de novo que o objeto é da sonda antes que outra requisição o mude. Um objeto cujo *Create* não foi respondido, ou foi respondido sem sucesso nem falha, é procurado por seu nome, e destruído se fica provado que é da sonda. Depois pergunta ao servidor: *Get* de cada identificador não deve dar nada, e *Locate* por cada nome, nenhum outro objeto da sonda. Só conta uma resposta do servidor: se não se pôde pedir *Get*, o objeto é informado como um que ainda pode ser utilizável, se *Locate* não foi respondido, seu nome é informado como um que pode ter ficado, e o código de saída é 1. (A um servidor que não tem *Locate*, ou que não olha o *Name*, não se pode perguntar o segundo; o relatório o diz, e isso sozinho não é uma falha.)"
 
 #: docs/probe.md
 msgid "**It says what it cannot know.** If the answer to a *Create* was lost and the object could not be found, or what was found could not be proved to be the probe's, the report has its name under *Objects that may be left*, with the reason, and the exit code is 1. That does not mean it is there: a server may not have made it, or may not keep the name of every object (Cosmian KMS 5.30.0 keeps none of a certificate). Look for it with the server's own tools."
-msgstr ""
+msgstr "**Diz o que não pode saber.** Se a resposta a um *Create* se perdeu e o objeto não pôde ser encontrado, ou não se pôde provar que o encontrado é da sonda, o relatório tem seu nome em *Objects that may be left*, com o motivo, e o código de saída é 1. Isso não significa que ele esteja ali: um servidor pode não tê-lo criado, ou pode não guardar o nome de todos os objetos (o Cosmian KMS 5.30.0 não guarda nenhum de um certificado). Procure-o com as ferramentas do próprio servidor."
 
 #: docs/probe.md
 msgid "**Its ledger and its transcript are their owner's alone** (on Unix, mode `0600`), and neither has a password or a key."
-msgstr ""
+msgstr "**Seu registro do que foi criado e sua transcrição são só de seu dono** (no Unix, modo `0600`), e nenhum dos dois tem uma senha nem uma chave."
 
 #: docs/probe.md
 msgid "What KMIP cannot erase"
-msgstr ""
+msgstr "O que o KMIP não pode apagar"
 
 #: docs/probe.md
 msgid "The probe uses *Destroy*, the strongest operation of KMIP 2.0 and 2.1. It destroys the key material; those versions have no operation that removes the trace of the object. KMIP 3.0 has one, *Obliterate*, which a server may have or not, and the probe does not use it. So two things may stay:"
-msgstr ""
+msgstr "A sonda usa *Destroy*, a operação mais forte do KMIP 2.0 e 2.1. Destrói o material de chave; essas versões não têm nenhuma operação que remova o rastro do objeto. O KMIP 3.0 tem uma, *Obliterate*, que um servidor pode ter ou não, e a sonda não a usa. Portanto podem ficar duas coisas:"
 
 #: docs/probe.md
 msgid "**A record of each destroyed object**, where the server keeps them: its name, its dates and other attributes, in the state *Destroyed*. The report says it for each object."
-msgstr ""
+msgstr "**Um registro de cada objeto destruído**, onde o servidor os guarda: seu nome, suas datas e outros atributos, no estado *Destroyed*. O relatório o diz para cada objeto."
 
 #: docs/probe.md
 msgid "**The server's own logs**, with every request received, these included. No KMIP request reads or changes them, so the report cannot say what they have."
-msgstr ""
+msgstr "**Os logs do próprio servidor**, com cada requisição recebida, incluídas estas. Nenhuma requisição KMIP os lê nem os muda, portanto o relatório não pode dizer o que eles têm."
 
 #: docs/probe.md
 msgid "With `--read-only` there is no object, and so no record: only the logs."
-msgstr ""
+msgstr "Com `--read-only` não há objeto, e portanto nenhum registro: só os logs."
 
 #: docs/probe.md
 msgid "Measured on Cosmian KMS 5.30.0 (2026-12-10), comparing its database before and after:"
-msgstr ""
+msgstr "Medido no Cosmian KMS 5.30.0 (2026-12-10), comparando seu banco de dados antes e depois:"
 
 #: docs/probe.md
 msgid "After `--read-only`"
-msgstr ""
+msgstr "Depois de `--read-only`"
 
 #: docs/probe.md
 msgid "After a complete run"
-msgstr ""
+msgstr "Depois de uma execução completa"
 
 #: docs/probe.md
 msgid "Objects that were there"
-msgstr ""
+msgstr "Objetos que estavam ali"
 
 #: docs/probe.md
 msgid "The same, unchanged"
-msgstr ""
+msgstr "Os mesmos, sem mudanças"
 
 #: docs/probe.md
 msgid "*Locate* without attributes"
-msgstr ""
+msgstr "*Locate* sem atributos"
 
 #: docs/probe.md
 msgid "The same identifiers"
-msgstr ""
+msgstr "Os mesmos identificadores"
 
 #: docs/probe.md
 msgid "What is new"
-msgstr ""
+msgstr "O que há de novo"
 
 #: docs/probe.md
 msgid "One record for each object the probe made (one, or six with `--vendor cosmian`), in the state *Destroyed*"
-msgstr ""
+msgstr "Um registro para cada objeto que a sonda criou (um, ou seis com `--vendor cosmian`), no estado *Destroyed*"
 
 #: docs/probe.md
 msgid "In that server, the record of a destroyed **key** keeps its attributes (name, algorithm, length, usage mask, dates, links, the reason of the revocation, and the SHA-256 digest of the destroyed material) and not the key material, which is empty. The record of a destroyed **certificate** keeps the certificate itself, which is public, with the name the probe gave it as its subject. *Get* of any of them is refused (*Object Destroyed*), *Locate* does not find them, and *Get Attributes* still answers. Cosmian KMS has a way of its own to remove a record, outside KMIP; the probe does not use it, as it uses nothing that is not KMIP."
-msgstr ""
+msgstr "Nesse servidor, o registro de uma **chave** destruída mantém seus atributos (nome, algoritmo, comprimento, máscara de uso, datas, links, o motivo da revogação, e o hash SHA-256 do material destruído) e não o material de chave, que está vazio. O registro de um **certificado** destruído mantém o próprio certificado, que é público, com o nome que a sonda lhe deu como sujeito. *Get* de qualquer um deles é recusado (*Object Destroyed*), *Locate* não os encontra, e *Get Attributes* ainda responde. O Cosmian KMS tem uma maneira própria de remover um registro, fora do KMIP; a sonda não a usa, já que não usa nada que não seja KMIP."
 
 #: docs/probe.md
 msgid "If not even a record may stay, use `--read-only`, or run the probe against a test installation of the same version: what a product needs does not depend on what it stores."
-msgstr ""
+msgstr "Se nem um registro pode ficar, use `--read-only`, ou execute a sonda contra uma instalação de testes da mesma versão: o que um produto precisa não depende do que ele guarda."
 
 #: docs/probe.md
 msgid "Stopping a run"
-msgstr ""
+msgstr "Parar uma execução"
 
 #: docs/probe.md
 msgid "Ctrl-C or SIGTERM for the command; for a program, [what its language has](1). The rule is one, in every language:"
-msgstr ""
+msgstr "Ctrl-C ou SIGTERM para o comando; para um programa, [o que sua linguagem tem](1). A regra é uma só, em todas as linguagens:"
 
 #: docs/probe.md
 msgid "**A stop can be asked at any moment, and as many times as wanted. It stops the measuring, the cleanup runs to its end, the call does not return before that, and the caller learns that the run was stopped.**"
-msgstr ""
+msgstr "**Uma parada pode ser pedida a qualquer momento, e quantas vezes se quiser. Ela interrompe a medição, a limpeza é executada até o fim, a chamada não retorna antes disso, e quem chama fica sabendo que a execução foi interrompida.**"
 
 #: docs/probe.md
 msgid "When it is asked"
-msgstr ""
+msgstr "Quando é pedida"
 
 #: docs/probe.md
 msgid "Before the run starts"
-msgstr ""
+msgstr "Antes de a execução começar"
 
 #: docs/probe.md
 msgid "Nothing is sent."
-msgstr ""
+msgstr "Nada é enviado."
 
 #: docs/probe.md
 msgid "While the probe connects, or waits for an answer"
-msgstr ""
+msgstr "Enquanto a sonda se conecta, ou espera uma resposta"
 
 #: docs/probe.md
 msgid "That is waited for: at most `--timeout` without hearing from the server, and at most 120 seconds for a request and its whole answer. Nothing else is measured."
-msgstr ""
+msgstr "Espera-se por isso: no máximo `--timeout` sem notícias do servidor, e no máximo 120 segundos para uma requisição e sua resposta inteira. Nada mais é medido."
 
 #: docs/probe.md
 msgid "From the function that is told each request"
-msgstr ""
+msgstr "A partir da função que é avisada de cada requisição"
 
 #: docs/probe.md
 msgid "That request is not sent, and the function is not called again."
-msgstr ""
+msgstr "Essa requisição não é enviada, e a função não é chamada de novo."
 
 #: docs/probe.md
 msgid "While the cleanup runs, the first time or again"
-msgstr ""
+msgstr "Enquanto a limpeza é executada, na primeira vez ou de novo"
 
 #: docs/probe.md
 msgid "The cleanup goes on: no Ctrl-C cuts it. The run ends as one that was stopped."
-msgstr ""
+msgstr "A limpeza continua: nenhum Ctrl-C a corta. A execução termina como uma que foi interrompida."
 
 #: docs/probe.md
 msgid "When the program ends"
-msgstr ""
+msgstr "Quando o programa termina"
 
 #: docs/probe.md
 msgid "It ends after the cleanup, if the language lets a program wait: [Java](1), [C#](2) and [Python](3) do it alone; in Go, C, C++, Rust and Node.js the program waits for the call before it ends."
-msgstr ""
+msgstr "Termina depois da limpeza, se a linguagem deixa um programa esperar: [Java](1), [C#](2) e [Python](3) o fazem sozinhas; em Go, C, C++, Rust e Node.js o programa espera a chamada antes de terminar."
 
 #: docs/probe.md
 msgid "The run ends with code 1 and the report, without a profile, and the settings it did not reach are *not probed*. The cleanup is short: some requests for each object of the run, each waited for as above. To end the process without it, kill it (`kill -9`): its ledger is then what finishes."
-msgstr ""
+msgstr "A execução termina com o código 1 e o relatório, sem um perfil, e as configurações a que não chegou ficam *não sondadas*. A limpeza é curta: algumas requisições para cada objeto da execução, e cada uma se espera como acima. Para terminar o processo sem ela, mate-o (`kill -9`): seu registro do que foi criado é então o que a termina."
 
 #: docs/probe.md
 msgid "If a run is cut"
-msgstr ""
+msgstr "Se uma execução é cortada"
 
 #: docs/probe.md
 msgid "A process that is killed (`kill -9`, a power cut) cannot finish. The probe writes each name in a **ledger** before it asks for the object, and the identifier as soon as it has it: `kmipkit-probe-<run>.ledger`, in the directory of `--out`. If the ledger cannot be made, nothing is measured; if a line of it cannot be written, the probe makes no object from then on. The exit code is 1 in both cases. It never writes over a ledger that is there. `--read-only` writes none. To finish:"
-msgstr ""
+msgstr "Um processo que é morto (`kill -9`, uma queda de energia) não pode terminar. A sonda escreve cada nome em um **registro do que foi criado** antes de pedir o objeto, e o identificador assim que o tem: `kmipkit-probe-<run>.ledger`, no diretório de `--out`. Se o registro não pode ser criado, nada é medido; se uma linha dele não pode ser escrita, a sonda não cria nenhum objeto a partir de então. O código de saída é 1 nos dois casos. Nunca escreve por cima de um registro que está ali. `--read-only` não escreve nenhum. Para terminar:"
 
 #: docs/probe.md
 msgid "destroys what the ledgers of that directory list, checks it as above, and writes a report for each, `kmipkit-probe-<run>-cleanup.md`, with a number if it is there. Ledgers of runs that ended clean are passed over. On Unix, the ledger of a run that is still going on, or that another cleanup is using, is refused; everywhere, one that changed during its cleanup is not marked clean. A ledger or a report that fails is said, and does not stop the others; the exit code is then 1. So it is if the directory has no ledger."
-msgstr ""
+msgstr "destrói o que os registros desse diretório listam, verifica-o como acima, e escreve um relatório para cada um, `kmipkit-probe-<run>-cleanup.md`, com um número se já está ali. Os registros de execuções que terminaram limpas são pulados. No Unix, o registro de uma execução que ainda está em curso, ou que outra limpeza está usando, é recusado; em toda parte, um que mudou durante sua limpeza não é marcado como limpo. Um registro ou um relatório que falha é dito, e não interrompe os outros; o código de saída é então 1. Também é 1 se o diretório não tem nenhum registro."
 
 #: docs/probe.md
 msgid "**A ledger is not believed.** Time has passed and the file may have changed, so each object must be proved to be the probe's: the server must say that it has exactly the name in the ledger and no other, and the type. If it says another, none, one that cannot be read, or does not answer, the object is not touched, and the report has it under *Objects that may be left*. There is one exception: a certificate without a name, if the ledger says it is one, the server says so too, and its subject is the one the probe gives (`O=KMIPKit probe`, and the name as `CN`). Cosmian KMS 5.30.0 keeps no name of a certificate, so this is how those of a run are proved there; one made while that server did not read the subject cannot be, and has to be destroyed by hand."
-msgstr ""
+msgstr "**Não se acredita em um registro.** Passou tempo e o arquivo pode ter mudado, portanto é preciso provar que cada objeto é da sonda: o servidor tem que dizer que ele tem exatamente o nome do registro e nenhum outro, e o tipo. Se diz outro, nenhum, um que não pode ser lido, ou não responde, não se toca no objeto, e o relatório o tem em *Objects that may be left*. Há uma exceção: um certificado sem nome, se o registro diz que é um, o servidor também o diz, e seu sujeito é o que a sonda dá (`O=KMIPKit probe`, e o nome como `CN`). O Cosmian KMS 5.30.0 não guarda nenhum nome de um certificado, portanto é assim que se provam ali os de uma execução; um criado enquanto esse servidor não lia o sujeito não pode ser provado, e tem que ser destruído à mão."
 
 #: docs/probe.md
 msgid "The ledger has the server of its run (the host, the two ports, the HTTPS path and the name its certificate is checked against), and `--cleanup` does nothing with the ledger of another: give them as they were then. It also has the transport, the version and the settings the run had found to work, which are tried first, so a server that does not read the standard forms is cleaned up too. If the port an object was made at does not answer, the other is asked, and there only an object proved to be the probe's counts: that it has none does not say that it is gone. Of a query in the HTTPS path, which may be a credential, the ledger has only a digest. On Unix, a ledger that is a symbolic link, that another user owns, or that others can write is refused."
-msgstr ""
+msgstr "O registro tem o servidor de sua execução (o host, as duas portas, o caminho HTTPS e o nome contra o qual se verifica seu certificado), e `--cleanup` não faz nada com o registro de outro: informe-os como eram então. Tem também o transporte, a versão e as configurações que a execução tinha descoberto que funcionavam, que são tentados primeiro, para que se limpe também um servidor que não lê as formas do padrão KMIP. Se a porta em que um objeto foi criado não responde, pergunta-se na outra, e ali só conta um objeto que fique provado ser da sonda: que ela não tenha nenhum não diz que ele desapareceu. De uma consulta no caminho HTTPS, que pode ser uma credencial, o registro só tem um hash. No Unix, recusa-se um registro que é um link simbólico, que é de outro usuário, ou em que outros podem escrever."
 
 #: docs/probe.md
 msgid "Without the ledger, `--cleanup --run 3f09c2b7` looks for the names of that run, from `kmipkit-probe-3f09c2b7-1` to `-32`. KMIP has no search by the start of a name, so the identifier of the run is needed; it is the first line the program prints. Here every object comes from *Locate*, so each one must be proved to be the probe's as above. The search is 33 requests, and a *Locate* can be slow on a server with hundreds of thousands of objects: each object is destroyed as soon as it is found, and the command can be given again if it was cut."
-msgstr ""
+msgstr "Sem o registro, `--cleanup --run 3f09c2b7` procura os nomes dessa execução, de `kmipkit-probe-3f09c2b7-1` a `-32`. O KMIP não tem uma busca pelo começo de um nome, portanto é preciso o identificador da execução; é a primeira linha que o programa imprime. Aqui todo objeto vem de *Locate*, portanto é preciso provar que cada um é da sonda como acima. A busca são 33 requisições, e um *Locate* pode ser lento em um servidor com centenas de milhares de objetos: cada objeto é destruído assim que é encontrado, e o comando pode ser dado de novo se foi cortado."
 
 #: docs/probe.md
 msgid "If `--cleanup` keeps saying that an object may be left and you have seen on the server that it is not, delete the ledger."
-msgstr ""
+msgstr "Se `--cleanup` continua dizendo que um objeto pode ter ficado e você viu no servidor que não, apague o registro."
 
 #: docs/probe.md
 msgid "What the account needs"
-msgstr ""
+msgstr "O que a conta precisa"
 
 #: docs/probe.md
 msgid "The client's certificate or credential must be allowed to do:"
-msgstr ""
+msgstr "O certificado ou a credencial do cliente tem que ter permissão para:"
 
 #: docs/probe.md
 msgid "Everything, `--read-only` included"
-msgstr ""
+msgstr "Tudo, incluído `--read-only`"
 
 #: docs/probe.md
 msgid "*Discover Versions*, *Query*, *Locate*, *Get*, *Get Attributes*"
-msgstr ""
+msgstr "*Discover Versions*, *Query*, *Locate*, *Get*, *Get Attributes*"
 
 #: docs/probe.md
 msgid "The operations of its table; one the account may not use is *not clear* in the report, and nothing else changes"
-msgstr ""
+msgstr "As operações de sua tabela; uma que a conta não pode usar fica *não claro* no relatório, e nada mais muda"
 
 #: docs/probe.md
 msgid "`unreadable_attributes`, and the cleanup"
-msgstr ""
+msgstr "`unreadable_attributes`, e a limpeza"
 
 #: docs/probe.md
 msgid "*Create*, *Revoke*, *Destroy*"
-msgstr ""
+msgstr "*Create*, *Revoke*, *Destroy*"
 
 #: docs/probe.md
 msgid "Also *Create Key Pair*, *Activate*, *Certify*"
-msgstr ""
+msgstr "Também *Create Key Pair*, *Activate*, *Certify*"
 
 #: docs/probe.md
 msgid "An account of its own, with no access to other keys, is the safest. If the server refuses *Create*, the settings that need an object are not probed and the report says why; the rest is measured."
-msgstr ""
+msgstr "Uma conta própria, sem acesso a outras chaves, é o mais seguro. Se o servidor recusa *Create*, as configurações que precisam de um objeto não são sondadas e o relatório diz por quê; o resto é medido."
 
 #: docs/probe.md
 msgid "Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), where other users do not see them. No password is in any file the probe writes."
-msgstr ""
+msgstr "Dê as senhas no ambiente (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), onde outros usuários não as veem. Nenhuma senha está em nenhum arquivo que a sonda escreve."
 
 #: docs/probe.md
 msgid "How each setting is measured"
-msgstr ""
+msgstr "Como se mede cada configuração"
 
 #: docs/probe.md
 msgid "A form of JSON or XML **works** when the server answers a request written that way as it answers the same request in TTLV, where there is only one form. If TTLV is refused too, the request says nothing and is not used. A server without TTLV is measured [in another way](1)."
-msgstr ""
+msgstr "Uma forma de JSON ou XML **funciona** quando o servidor responde a uma requisição escrita assim como responde à mesma requisição em TTLV, onde só há uma forma. Se em TTLV também é recusada, a requisição não diz nada e não é usada. Um servidor sem TTLV é medido [de outra maneira](1)."
 
 #: docs/probe.md
 msgid "The requests"
-msgstr ""
+msgstr "As requisições"
 
 #: docs/probe.md
 msgid "*Locate* of a name no object has; *Query*"
-msgstr ""
+msgstr "*Locate* de um nome que nenhum objeto tem; *Query*"
 
 #: docs/probe.md
 msgid "*Get* of an object that does not exist, asking for `PKCS_8`; *Locate* with `X_509`; *Locate* and *Get Attributes* of the *ID Placeholder* in one message"
-msgstr ""
+msgstr "*Get* de um objeto que não existe, pedindo `PKCS_8`; *Locate* com `X_509`; *Locate* e *Get Attributes* do *ID Placeholder* em uma mensagem"
 
 #: docs/probe.md
 msgid "the last one, the probe's key"
-msgstr ""
+msgstr "a última, a chave da sonda"
 
 #: docs/probe.md
 msgid "*Locate* with a mask of one bit, and of two"
-msgstr ""
+msgstr "*Locate* com uma máscara de um bit, e de dois"
 
 #: docs/probe.md
 msgid "*Locate* with *Maximum Items*"
-msgstr ""
+msgstr "*Locate* com *Maximum Items*"
 
 #: docs/probe.md
 msgid "*Locate* with an *Activation Date*"
-msgstr ""
+msgstr "*Locate* com uma *Activation Date*"
 
 #: docs/probe.md
 msgid "*Query*; *Locate*"
-msgstr ""
+msgstr "*Query*; *Locate*"
 
 #: docs/probe.md
 msgid "Every answer in JSON and XML is read strictly first; if that fails and reading it leniently does not, the server needs `lenient`"
-msgstr ""
+msgstr "Toda resposta em JSON e XML é lida antes de forma estrita; se isso falha e lê-la de forma tolerante não, o servidor precisa de `lenient`"
 
 #: docs/probe.md
 msgid "*Discover Versions* in each version: an answer that cannot be read where a refusal was due"
-msgstr ""
+msgstr "*Discover Versions* em cada versão: uma resposta que não pode ser lida onde cabia uma recusa"
 
 #: docs/probe.md
 msgid "*Get Attributes* of the probe's key, on every channel and version"
-msgstr ""
+msgstr "*Get Attributes* da chave da sonda, em cada canal e versão"
 
 #: docs/probe.md
 msgid "the probe's key"
-msgstr ""
+msgstr "a chave da sonda"
 
 #: docs/probe.md
 msgid "*Certify* with the subject in the vendor's own structure, in each form; the certificate must have it"
-msgstr ""
+msgstr "*Certify* com o sujeito na estrutura própria do fabricante, em cada forma; o certificado tem que tê-lo"
 
 #: docs/probe.md
 msgid "a key pair and certificates"
-msgstr ""
+msgstr "um par de chaves e certificados"
 
 #: docs/probe.md
 msgid "For each channel in JSON or XML and each version, the probe starts from the standard forms and tries each setting with each of its values, the others as found so far, until a round changes nothing. A setting no value of which works alone is tried together with each other one. If the server answers no message at all in the standard forms, the probe first looks for the forms it does answer, the fewest changes first, and starts from them. Where the standard form works, it stays. At the end, the settings needed anywhere are tried all together on each channel: where they do not work together, they are a conflict."
-msgstr ""
+msgstr "Para cada canal em JSON ou XML e cada versão, a sonda parte das formas do padrão KMIP e experimenta cada configuração com cada um de seus valores, as outras como estão até então, até que uma rodada não mude nada. Uma configuração da qual nenhum valor funciona sozinho é experimentada junto com cada uma das outras. Se o servidor não responde a nenhuma mensagem nas formas do padrão KMIP, a sonda procura antes as formas a que ele responde sim, as de menos mudanças primeiro, e parte delas. Onde a forma do padrão KMIP funciona, ela fica. No fim, as configurações necessárias em qualquer lugar são experimentadas todas juntas em cada canal: onde não funcionam juntas, são um conflito."
 
 #: docs/probe.md
 msgid "Without TTLV"
-msgstr ""
+msgstr "Sem TTLV"
 
 #: docs/probe.md
 msgid "A server with nothing but JSON or XML over HTTPS gets a profile too (from kmipkit-probe 1.6.0 on; before, only the forms without which it answered nothing were in it). Each request is then compared with **the same request without what the setting changes**, over the same channel: a *Locate* with a mask, with the *Locate* of the name alone; a *Get* that asks for `PKCS_8`, with one that asks for no format, which is refused because the object does not exist. Where nothing is left without it (*Query*, the *Locate* of the name, the *ID Placeholder* of the probe's key), the form works if the server does what is asked, as KMIP says."
-msgstr ""
+msgstr "Um servidor que só tem JSON ou XML sobre HTTPS também recebe um perfil (a partir de kmipkit-probe 1.6.0; antes, só estavam nele as formas sem as quais ele não respondia nada). Cada requisição é então comparada com **a mesma requisição sem o que a configuração muda**, pelo mesmo canal: um *Locate* com uma máscara, com o *Locate* só do nome; um *Get* que pede `PKCS_8`, com um que não pede nenhum formato, que é recusado porque o objeto não existe. Onde sem isso não resta nada (*Query*, o *Locate* do nome, o *ID Placeholder* da chave da sonda), a forma funciona se o servidor faz o que se pede, como diz o KMIP."
 
 #: docs/probe.md
 msgid "It shows less in one case. If a request works in no form, nobody can say whether the server reads none of them or does not do what is asked, which TTLV tells apart. The request is not used, and a setting with no other is **not probed**, where with TTLV it would be *no value works*. If the server has TTLV at some port, measure it too."
-msgstr ""
+msgstr "Mostra menos em um caso. Se uma requisição não funciona em nenhuma forma, ninguém pode dizer se o servidor não lê nenhuma delas ou não faz o que se pede, o que TTLV distingue. A requisição não é usada, e uma configuração sem nenhuma outra fica **não sondada**, onde com TTLV ficaria *nenhum valor funciona*. Se o servidor tem TTLV em alguma porta, meça-a também."
 
 #: docs/probe.md
 msgid "**What it cannot see.** A server that ignores what it does not understand, and answers as if nothing had happened, looks like one that read it. That is why `extension_names` needs certificates. For the rest, the complete [verification](1) with the profile is the check that remains."
-msgstr ""
+msgstr "**O que não pode ver.** Um servidor que ignora o que não entende, e responde como se nada tivesse acontecido, se parece com um que o leu. Por isso `extension_names` precisa de certificados. Para o resto, a [verificação](1) completa com o perfil é a comprovação que resta."
 
 #: docs/probe.md
 msgid "What else it looks at"
-msgstr ""
+msgstr "O que mais ela olha"
 
 #: docs/probe.md
 msgid "Settings are what a client can do about a server. After them, the probe looks at what a client cannot change, in each version, over the TTLV channel where it made its key (attributes, on every channel). None of these requests creates or changes anything: an operation that acts on an object is asked to act on one that does not exist, and the answer (*Item Not Found*, or *Operation Not Supported*) already tells whether the server has it."
-msgstr ""
+msgstr "As configurações são o que um cliente pode fazer a respeito de um servidor. Depois delas, a sonda olha o que um cliente não pode mudar, em cada versão, pelo canal TTLV em que criou sua chave (os atributos, em todos os canais). Nenhuma dessas requisições cria nem muda nada: a uma operação que atua sobre um objeto se pede que atue sobre um que não existe, e a resposta (*Item Not Found*, ou *Operation Not Supported*) já diz se o servidor a tem."
 
 #: docs/probe.md
 msgid "Departs from KMIP when"
-msgstr ""
+msgstr "Afasta-se do KMIP quando"
 
 #: docs/probe.md
 msgid "Protocol versions"
-msgstr ""
+msgstr "Versões do protocolo"
 
 #: docs/probe.md
 msgid "The answers to *Discover Versions*"
-msgstr ""
+msgstr "As respostas a *Discover Versions*"
 
 #: docs/probe.md
 msgid "It lists a version it does not answer in, or answers in one it does not list"
-msgstr ""
+msgstr "Lista uma versão em que não responde, ou responde em uma que não lista"
 
 #: docs/probe.md
 msgid "Each *Query Function* of the version"
-msgstr ""
+msgstr "Cada *Query Function* da versão"
 
 #: docs/probe.md
 msgid "One *Query* for each"
-msgstr ""
+msgstr "Um *Query* para cada uma"
 
 #: docs/probe.md
 msgid "It is refused, or cannot be read, or lacks what KMIP requires (the operations, the object types, the vendor and *Server Information*, the random number generators, the tag and type of each extension)"
-msgstr ""
+msgstr "É recusada, ou não pode ser lida, ou falta o que o KMIP exige (as operações, os tipos de objeto, o fabricante e *Server Information*, os geradores de números aleatórios, a tag e o tipo de cada extensão)"
 
 #: docs/probe.md
 msgid "Several operations in one message"
-msgstr ""
+msgstr "Várias operações em uma mensagem"
 
 #: docs/probe.md
 msgid "Two *Query*"
-msgstr ""
+msgstr "Dois *Query*"
 
 #: docs/probe.md
 msgid "It is not answered"
-msgstr ""
+msgstr "Não é respondida"
 
 #: docs/probe.md
 msgid "*Locate* by *Name*"
-msgstr ""
+msgstr "*Locate* por *Name*"
 
 #: docs/probe.md
 msgid "A name no object has"
-msgstr ""
+msgstr "Um nome que nenhum objeto tem"
 
 #: docs/probe.md
 msgid "It finds something"
-msgstr ""
+msgstr "Encontra algo"
 
 #: docs/probe.md
 msgid "*Get*, *Get Attributes*, *Get Attribute List*, *Check*, *Obtain Lease*, *Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify*, *Validate*, *Hash*, *RNG Retrieve*; from KMIP 2.1 *Ping* and *Get Constraints*"
-msgstr ""
+msgstr "*Get*, *Get Attributes*, *Get Attribute List*, *Check*, *Obtain Lease*, *Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify*, *Validate*, *Hash*, *RNG Retrieve*; a partir do KMIP 2.1 *Ping* e *Get Constraints*"
 
 #: docs/probe.md
 msgid "Each once"
-msgstr ""
+msgstr "Cada uma uma vez"
 
 #: docs/probe.md
 msgid "*Query* lists it and the server does not have it, or the other way round; or the answer cannot be read"
-msgstr ""
+msgstr "*Query* a lista e o servidor não a tem, ou o contrário; ou a resposta não pode ser lida"
 
 #: docs/probe.md
 msgid "*Get Attributes* of the probe's key (not with `--read-only`)"
-msgstr ""
+msgstr "*Get Attributes* da chave da sonda (não com `--read-only`)"
 
 #: docs/probe.md
 msgid "It sends an attribute otherwise than KMIP defines it: which ones"
-msgstr ""
+msgstr "Envia um atributo de maneira diferente de como o KMIP o define: quais"
 
 #: docs/probe.md
 msgid "Each has a verdict: **as KMIP says**, **departs from KMIP**, **not supported** (which KMIP allows) or **not clear** (a permission that is missing, for example). The command prints the second; the report has them all, with what the server said: its operations, its object types, its profiles."
-msgstr ""
+msgstr "Cada uma tem um veredito: **como diz o KMIP**, **afasta-se do KMIP**, **não oferecida** (o que o KMIP permite) ou **não claro** (uma permissão que falta, por exemplo). O comando imprime o segundo; o relatório tem todos, com o que o servidor disse: suas operações, seus tipos de objeto, seus perfis."
 
 #: docs/probe.md
 msgid "**None of it changes the exit code or the profile**: there is no setting for it. It is for knowing, before a program meets it, that this server's *Query Extension Map* cannot be read, for instance. What each operation does with real objects is not looked at here, nor the operations that would create or change something: that is what [the complete verification](1) measures."
-msgstr ""
+msgstr "**Nada disso muda o código de saída nem o perfil**: não há uma configuração para isso. Serve para saber, antes que um programa o encontre, que o *Query Extension Map* deste servidor não pode ser lido, por exemplo. O que cada operação faz com objetos reais não é olhado aqui, nem as operações que criariam ou mudariam algo: isso é o que mede [a verificação completa](1)."
 
 #: docs/probe.md
 msgid "Reading the report"
-msgstr ""
+msgstr "Ler o relatório"
 
 #: docs/probe.md
 msgid "Outcome"
-msgstr ""
+msgstr "Resultado"
 
 #: docs/probe.md
 msgid "In the profile"
-msgstr ""
+msgstr "No perfil"
 
 #: docs/probe.md
 msgid "**standard works**"
-msgstr ""
+msgstr "**o padrão funciona**"
 
 #: docs/probe.md
 msgid "KMIP's own form works everywhere it was tried."
-msgstr ""
+msgstr "A forma do próprio KMIP funciona em todos os lugares em que foi experimentada."
 
 #: docs/probe.md
 msgid "**needs** *value*"
-msgstr ""
+msgstr "**precisa de** *valor*"
 
 #: docs/probe.md
 msgid "The standard form does not work, and this value does, everywhere."
-msgstr ""
+msgstr "A forma do padrão KMIP não funciona, e este valor sim, em todos os lugares."
 
 #: docs/probe.md
 msgid "the setting"
-msgstr ""
+msgstr "a configuração"
 
 #: docs/probe.md
 msgid "**no value works**"
-msgstr ""
+msgstr "**nenhum valor funciona**"
 
 #: docs/probe.md
 msgid "Neither value works."
-msgstr ""
+msgstr "Nenhum dos valores funciona."
 
 #: docs/probe.md
 msgid "**conflict**"
-msgstr ""
+msgstr "**conflito**"
 
 #: docs/probe.md
 msgid "One channel or version needs a value that another refuses."
-msgstr ""
+msgstr "Um canal ou uma versão precisa de um valor que outro recusa."
 
 #: docs/probe.md
 msgid "**not observed**"
-msgstr ""
+msgstr "**não observada**"
 
 #: docs/probe.md
 msgid "**not probed**"
-msgstr ""
+msgstr "**não sondada**"
 
 #: docs/probe.md
 msgid "It was not measured; it says why."
-msgstr ""
+msgstr "Não foi medida; diz por quê."
 
 #: docs/probe.md
 msgid "The report has, in order: the result; how it compares with the profile the library has of that server, if it has one; the table of settings and, for each, what happened on each channel; [what else it saw](1), what departs from KMIP first; the probe's own objects and what remains of them; and every request, numbered. The notes of the profile refer to those numbers: the report is its evidence, so keep both."
-msgstr ""
+msgstr "O relatório tem, em ordem: o resultado; como ele se compara com o perfil que a biblioteca tem desse servidor, se tem um; a tabela de configurações e, para cada uma, o que aconteceu em cada canal; [o que mais viu](1), primeiro o que se afasta do KMIP; os objetos próprios da sonda e o que resta deles; e cada requisição, numerada. As notas do perfil remetem a esses números: o relatório é sua evidência, portanto guarde os dois."
 
 #: docs/probe.md
 msgid "There are no passwords or key material in it. What the server wrote is shown as text and cannot format the page. It does have the host name, and the messages of the server may name things of yours: read it before you publish it."
-msgstr ""
+msgstr "Não há senhas nem material de chave nele. O que o servidor escreveu é mostrado como texto e não pode dar formato à página. Tem sim o nome do host, e as mensagens do servidor podem nomear coisas suas: leia-o antes de publicá-lo."
 
 #: docs/probe.md
 msgid "When something needs a person"
-msgstr ""
+msgstr "Quando algo precisa de uma pessoa"
 
 #: docs/probe.md
 msgid "Exit code 2. The profile is still written, with the settings that were decided."
-msgstr ""
+msgstr "Código de saída 2. O perfil é escrito do mesmo modo, com as configurações que foram decididas."
 
 #: docs/probe.md
 msgid "**No value works.** First look at the messages of the server in *Every request*: perhaps it does not support the operation or the attribute, and no form would help. If it supports it and reads no form of it, this is a deviation KMIPKit has no setting for: [open an issue](1) with the report."
-msgstr ""
+msgstr "**Nenhum valor funciona.** Olhe antes as mensagens do servidor em *Every request*: talvez ele não ofereça a operação ou o atributo, e nenhuma forma ajudaria. Se o oferece e não lê nenhuma forma dele, este é um desvio para o qual o KMIPKit não tem uma configuração: [abra uma issue](1) com o relatório."
 
 #: docs/probe.md
 msgid "**Conflict.** A profile has one value for each setting. Put in it the one of the channel you use and give the other on the connection that needs it ([three levels](1)), or measure only your channel: `--transports json-https`."
-msgstr ""
+msgstr "**Conflito.** Um perfil tem um só valor para cada configuração. Ponha nele o do canal que você usa e dê o outro na conexão que precisa dele ([três níveis](1)), ou meça só seu canal: `--transports json-https`."
 
 #: docs/probe.md
 msgid "Using the profile"
-msgstr ""
+msgstr "Usar o perfil"
 
 #: docs/probe.md
 msgid "Load it and give it to the connection ([loading a profile](1)):"
-msgstr ""
+msgstr "Carregue-o e dê-o à conexão ([carregar um perfil](1)):"
 
 #: docs/probe.md
 msgid "To see what the server does with it, run the verification with the profile ([interop.md](1)): it creates many objects, so use a test server."
-msgstr ""
+msgstr "Para ver o que o servidor faz com ele, execute a verificação com o perfil ([interop.md](1)): ela cria muitos objetos, portanto use um servidor de testes."
 
 #: docs/probe.md
 msgid "[adding-a-server.md](1) has the whole way, with the server's preparation and how to read what comes. Then [contribute it](2), so that everyone has it without measuring."
-msgstr ""
+msgstr "[adding-a-server.md](1) tem o caminho completo, com a preparação do servidor e como ler o que sai. Depois [contribua com ele](2), para que todos o tenham sem medir."
 
 #: docs/probe.md
 msgid "If the library already has a profile of that product and version, it does not load another that says something else. The report says where the two differ. To try yours all the same, give it another name with `--product`."
-msgstr ""
+msgstr "Se a biblioteca já tem um perfil desse produto e dessa versão, não carrega outro que diga outra coisa. O relatório diz em que os dois diferem. Para experimentar o seu mesmo assim, dê-lhe outro nome com `--product`."
 
 #: docs/probe.md
 msgid "Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag wins. The variable of an option without a value is `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or empty, the command says so and does nothing. So it does with a variable `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option that is missing its value (a value that begins with `--` is given as `--product=--x`): what was lost could be `--read-only`."
-msgstr ""
+msgstr "As da conexão têm os nomes das de `kmipkit-verify`, e há mais algumas. Cada uma também pode ser dada no ambiente: `--tls-port` é `KMIPKIT_PROBE_TLS_PORT`. Prevalece uma flag. A variável de uma opção sem valor é `1`, `true`, `yes` ou `on`, ou `0`, `false`, `no` ou `off`, em maiúsculas ou minúsculas; com qualquer outra coisa, ou vazia, o comando o diz e não faz nada. O mesmo com uma variável `KMIPKIT_PROBE_...` de nenhuma opção, ou que não é UTF-8, e com uma opção a que falta seu valor (um valor que começa com `--` é dado como `--product=--x`): o que se perdeu poderia ser `--read-only`."
 
 #: docs/probe.md
 msgid "The server. The only one required."
-msgstr ""
+msgstr "O servidor. A única obrigatória."
 
 #: docs/probe.md
 msgid "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Default: all. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separados por vírgulas. Por padrão: todos. Um em TTLV diz mais: JSON e XML são comparados com ele ([sem ele](1))."
 
 #: docs/probe.md
 msgid "`2.0`, `2.1`, `3.0`. Default: all."
-msgstr ""
+msgstr "`2.0`, `2.1`, `3.0`. Por padrão: todas."
 
 #: docs/probe.md
 msgid "Default: 5696 both, and `/kmip`. Cosmian KMS has HTTPS on 9998: `--https-port 9998`."
-msgstr ""
+msgstr "Por padrão: 5696 as duas, e `/kmip`. O Cosmian KMS tem o HTTPS na 9998: `--https-port 9998`."
 
 #: docs/probe.md
 msgid "TLS: how the server is verified and who the client is."
-msgstr ""
+msgstr "TLS: como se verifica o servidor e quem é o cliente."
 
 #: docs/probe.md
 msgid "TLS too: what is offered, for a server or a policy with [a list](1). From 1.5.0 on."
-msgstr ""
+msgstr "Também TLS: o que se oferece, para um servidor ou uma política com [uma lista](1). A partir da 1.5.0."
 
 #: docs/probe.md
 msgid "The [revocation lists](1) (PEM) that the server's certificate and its chain are looked for in, read for each connection. From 1.5.0 on."
-msgstr ""
+msgstr "As [listas de revogação](1) (PEM) em que se procuram o certificado do servidor e sua cadeia, lidas a cada conexão. A partir da 1.5.0."
 
 #: docs/probe.md
 msgid "The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on."
-msgstr ""
+msgstr "A frase secreta de `--key`, quando está criptografada. Só uma variável: todo usuário da máquina vê uma linha de comando. A partir da 1.5.0."
 
 #: docs/probe.md
 msgid "How long to wait in each read and write, at least 1. Default: 30."
-msgstr ""
+msgstr "Quanto esperar em cada leitura e escrita, pelo menos 1. Por padrão: 30."
 
 #: docs/probe.md
 msgid "In seconds: how long to wait for the connection to open (default: `--timeout`), and how long a request and its whole answer may take (default: 120). From 1.5.0 on."
-msgstr ""
+msgstr "Em segundos: quanto esperar que a conexão abra (por padrão: `--timeout`), e quanto podem durar uma requisição e sua resposta inteira (por padrão: 120). A partir da 1.5.0."
 
 #: docs/probe.md
 msgid "`persistent` (default), or `per-request`: a connection for each request, for a server that closes it after its answer. From 1.5.0 on."
-msgstr ""
+msgstr "`persistent` (valor padrão), ou `per-request`: uma conexão para cada requisição, para um servidor que a fecha depois de sua resposta. A partir da 1.5.0."
 
 #: docs/probe.md
 msgid "A *Username and Password* credential in every request."
-msgstr ""
+msgstr "Uma credencial *Username and Password* em cada requisição."
 
 #: docs/probe.md
 msgid "A *Device* credential in every request, with the former or without. Any of its fields but the password sends it. From 1.5.0 on."
-msgstr ""
+msgstr "Uma credencial *Device* em cada requisição, com a anterior ou sem ela. Qualquer um de seus campos menos a senha a envia. A partir da 1.5.0."
 
 #: docs/probe.md
 msgid "The product's [vendor tables](1), if KMIPKit has them (`cosmian`): the profile then has `vendor`, and `extension_names` is measured."
-msgstr ""
+msgstr "As [tabelas de fabricante](1) do produto, se o KMIPKit as tem (`cosmian`): o perfil então tem `vendor`, e mede-se `extension_names`."
 
 #: docs/probe.md
 msgid "What the profile says the product is, instead of what the server says. Required when [the server does not say it](1)."
-msgstr ""
+msgstr "O que o perfil diz que é o produto, em vez do que o servidor diz. Obrigatórias quando [o servidor não o diz](1)."
 
 #: docs/probe.md
 msgid "Where the files go, never over one that is there. Default: the current directory."
-msgstr ""
+msgstr "Para onde vão os arquivos, nunca por cima de um que está ali. Por padrão: o diretório atual."
 
 #: docs/probe.md
 msgid "[Finish a run that was cut](1). Not with `--read-only`, `--replay` or `--transcript`."
-msgstr ""
+msgstr "[Terminar uma execução que foi cortada](1). Não com `--read-only`, `--replay` nem `--transcript`."
 
 #: docs/probe.md
 msgid "With `--cleanup`, the run to finish. Without it, the identifier of this run."
-msgstr ""
+msgstr "Com `--cleanup`, a execução a terminar. Sem ele, o identificador desta execução."
 
 #: docs/probe.md
 msgid "Also write every exchange in a new file, [without credentials or key material](1), to play the run back."
-msgstr ""
+msgstr "Escrever também cada troca em um arquivo novo, [sem credenciais nem material de chave](1), para reproduzir a execução."
 
 #: docs/probe.md
 msgid "Play a transcript back instead of talking to a server: the same `--run`, `--date`, `--vendor`... as the run it records. Not with `--transcript`."
-msgstr ""
+msgstr "Reproduzir uma transcrição em vez de falar com um servidor: os mesmos `--run`, `--date`, `--vendor`... que a execução que ela registra. Não com `--transcript`."
 
 #: docs/probe.md
 msgid "A wrong setting of TLS is said before the run, by the name it was given with, `--crl-file` or `KMIPKIT_PROBE_CRL_FILE`: a file that cannot be read or has something else, a passphrase that does not open the key, a name that OpenSSL does not have. A key in a device is asked for then, once more than the connections of the run ask for it. From 1.5.0 on."
-msgstr ""
+msgstr "Uma configuração errada de TLS é dita antes da execução, pelo nome com que foi dada, `--crl-file` ou `KMIPKIT_PROBE_CRL_FILE`: um arquivo que não pode ser lido ou tem outra coisa, uma frase secreta que não abre a chave, um nome que o OpenSSL não tem. Uma chave em um dispositivo é pedida então, uma vez mais do que a pedem as conexões da execução. A partir da 1.5.0."
 
 #: docs/probe.md
 msgid "What a transcript has"
-msgstr ""
+msgstr "O que uma transcrição tem"
 
 #: docs/probe.md
 msgid "Every request and answer, in TTLV and in the text that was sent, without what may be secret: the *Authentication* of the requests is taken out, the bytes of every Byte String and Big Integer are zeros (but a certificate and the number of a request), and so is everything inside *Key Value*, *Key Material*, *Opaque Data Value*, *Credential*, *Password* and the others that hold secrets. **An answer that could not be read is left out**, because nobody can say what it has: the transcript says that there was one. Like the report, it has the names and the messages of the server: read it before you publish it."
-msgstr ""
+msgstr "Cada requisição e resposta, em TTLV e no texto que foi enviado, sem o que pode ser secreto: tira-se a *Authentication* das requisições, os bytes de todo Byte String e Big Integer são zeros (menos os de um certificado e o número de uma requisição), e também tudo o que está dentro de *Key Value*, *Key Material*, *Opaque Data Value*, *Credential*, *Password* e os outros que contêm segredos. **Uma resposta que não pôde ser lida é omitida**, porque ninguém pode dizer o que ela tem: a transcrição diz que houve uma. Como o relatório, ela tem os nomes e as mensagens do servidor: leia-a antes de publicá-la."
 
 #: docs/probe.md
 msgid "A program can measure a server itself, and have the findings, the objects, the profile and the report as values:"
-msgstr ""
+msgstr "Um programa pode medir ele mesmo um servidor, e ter os achados, os objetos, o perfil e o relatório como valores:"
 
 #: docs/probe.md
 msgid "Finish a run that was killed"
-msgstr ""
+msgstr "Terminar uma execução que foi morta"
 
 #: docs/probe.md
 msgid "How it is stopped"
-msgstr ""
+msgstr "Como se para"
 
 #: docs/probe.md
 msgid "The flag `Options::stop`"
-msgstr ""
+msgstr "A flag `Options::stop`"
 
 #: docs/probe.md
 msgid "`kmip_probe_stop_now`, from any thread or a signal handler"
-msgstr ""
+msgstr "`kmip_probe_stop_now`, a partir de qualquer thread ou de um tratador de sinais"
 
 #: docs/probe.md
 msgid "`Thread.interrupt()`, or the end of the JVM"
-msgstr ""
+msgstr "`Thread.interrupt()`, ou o fim da JVM"
 
 #: docs/probe.md
 msgid "A `CancellationToken`, Ctrl-C, or the end of the process"
-msgstr ""
+msgstr "Um `CancellationToken`, Ctrl-C, ou o fim do processo"
 
 #: docs/probe.md
 msgid "`ProbeStop::stop()`, from any thread"
-msgstr ""
+msgstr "`ProbeStop::stop()`, a partir de qualquer thread"
 
 #: docs/probe.md
 msgid "Ctrl-C (`KeyboardInterrupt`), or a `ProbeStop`"
-msgstr ""
+msgstr "Ctrl-C (`KeyboardInterrupt`), ou um `ProbeStop`"
 
 #: docs/probe.md
 msgid "The end of the context"
-msgstr ""
+msgstr "O fim do contexto"
 
 #: docs/probe.md
 msgid "An `AbortSignal` in `signal`"
-msgstr ""
+msgstr "Um `AbortSignal` em `signal`"
 
 #: docs/probe.md
 msgid "In all of them:"
-msgstr ""
+msgstr "Em todas elas:"
 
 #: docs/probe.md
 msgid "What is measured, the rules of [what it leaves](1) and the result are the same: there is one implementation."
-msgstr ""
+msgstr "O que se mede, as regras do [que ela deixa](1) e o resultado são os mesmos: há uma só implementação."
 
 #: docs/probe.md
 msgid "However the run ends, the cleanup has run when the call returns ([the rule](1)). The library catches no signal: the program does, as each language's page says."
-msgstr ""
+msgstr "Termine a execução como terminar, a limpeza já foi executada quando a chamada retorna ([a regra](1)). A biblioteca não captura nenhum sinal: quem faz isso é o programa, como diz a página de cada linguagem."
 
 #: docs/probe.md
 msgid "The only file it writes is the ledger, if it is given a path. Without one, nothing says what a process that is killed had made: only the identifier of the run, if the program knows it, finds it again."
-msgstr ""
+msgstr "O único arquivo que ela escreve é o registro do que foi criado, se lhe dão um caminho. Sem um, nada diz o que um processo que é morto tinha criado: só o identificador da execução, se o programa o conhece, o encontra de novo."
 
 #: docs/probe.md
 msgid "A function of the program's can be told each request before it is sent."
-msgstr ""
+msgstr "Uma função do programa pode ser avisada de cada requisição antes de ela ser enviada."
 
 #: docs/probe.md
 msgid "The profile is for programs, and its format is settled ([`format: 1`](1)). So are the exit codes and the names of the settings and their values. The report, what the command prints and the words of a finding or of an observation are for people, and change between versions; so do the requests of a run and their numbers, so a transcript may play back only with the version that recorded it. A later version may measure more settings."
-msgstr ""
+msgstr "O perfil é para programas, e seu formato está assentado ([`format: 1`](1)). Também os códigos de saída e os nomes das configurações e de seus valores. O relatório, o que o comando imprime e as palavras de um achado ou de uma observação são para pessoas, e mudam entre versões; também as requisições de uma execução e seus números, portanto uma transcrição pode só ser reproduzida com a versão que a registrou. Uma versão posterior pode medir mais configurações."
 
 #: docs/probe.md
 msgid "How it is tested, and against what: [testing.md](1). Why it is made this way: [decision 0033](2)."
-msgstr ""
+msgstr "Como é testada, e contra o quê: [testing.md](1). Por que é feita assim: [decisão 0033](2)."
 
 #: crates/kmipkit-probe/README.md
 msgid "kmipkit-probe"
-msgstr ""
+msgstr "kmipkit-probe"
 
 #: crates/kmipkit-probe/README.md
 msgid "Measures what a KMIP server needs from its clients beyond the standard, and writes it as a [KMIPKit](1) server profile, with a report of every request."
-msgstr ""
+msgstr "Mede o que um servidor KMIP precisa de seus clientes além do padrão KMIP, e o escreve como um perfil de servidor do [KMIPKit](1), com um relatório de cada requisição."
 
 #: crates/kmipkit-probe/README.md
 msgid "KMIP servers differ in the forms of JSON and XML they read and in the attributes they write. A profile holds the settings that make a client work with one product. This program finds them: it tries each setting against the server and compares the answer with the same request in TTLV, or, if the server has only JSON or XML, with the same request without what the setting changes."
-msgstr ""
+msgstr "Os servidores KMIP diferem nas formas de JSON e XML que leem e nos atributos que escrevem. Um perfil contém as configurações que fazem um cliente funcionar com um produto. Este programa as encontra: experimenta cada configuração contra o servidor e compara a resposta com a mesma requisição em TTLV, ou, se o servidor só tem JSON ou XML, com a mesma requisição sem o que a configuração muda."
 
 #: crates/kmipkit-probe/README.md
 msgid "A server that does not say its name, its version or its vendor is not measured until you give them (`--product`, `--product-version`, `--product-vendor`): a profile is of one product at one version."
-msgstr ""
+msgstr "Um servidor que não diz seu nome, sua versão ou seu fabricante não é medido até que você os informe (`--product`, `--product-version`, `--product-vendor`): um perfil é de um produto em uma versão."
 
 #: crates/kmipkit-probe/README.md
 msgid "It writes `<product>-<version>-profile.yaml`, which KMIPKit loads at run time in Rust, C, Java, C#, C++, Python, Go and Node.js, and `<product>-<version>-report.md`."
-msgstr ""
+msgstr "Escreve `<product>-<version>-profile.yaml`, que o KMIPKit carrega em tempo de execução em Rust, C, Java, C#, C++, Python, Go e Node.js, e `<product>-<version>-report.md`."
 
 #: crates/kmipkit-probe/README.md
 msgid "The report also says what the server has and what departs from KMIP where no setting can help: each *Query Function*, the operations it lists and those it has, the versions, the attributes it writes otherwise."
-msgstr ""
+msgstr "O relatório também diz o que o servidor tem e o que se afasta do KMIP onde nenhuma configuração pode ajudar: cada *Query Function*, as operações que ele lista e as que tem, as versões, os atributos que escreve de outra maneira."
 
 #: crates/kmipkit-probe/README.md
 msgid "**What it leaves on the server.** Nine of the eleven settings are measured without creating anything. For the other two it makes objects of its own, named `kmipkit-probe-<run>-<n>`, destroys them whatever happens (an error, a panic, Ctrl-C, SIGTERM) and checks with the server that none can be used. It touches no other object: one that it finds by its name counts as its own only when the server says it has that name. `--read-only` makes none. KMIP cannot erase the record a server may keep of a destroyed object, nor its logs: [what that means](1)."
-msgstr ""
+msgstr "**O que ela deixa no servidor.** Nove das onze configurações são medidas sem criar nada. Para as outras duas cria objetos próprios, chamados `kmipkit-probe-<run>-<n>`, destrói-os aconteça o que acontecer (um erro, um panic, Ctrl-C, SIGTERM) e verifica com o servidor que nenhum pode ser usado. Não toca em nenhum outro objeto: um que encontra por seu nome só conta como seu quando o servidor diz que ele tem esse nome. `--read-only` não cria nenhum. O KMIP não pode apagar o registro que um servidor pode guardar de um objeto destruído, nem seus logs: [o que isso significa](1)."
 
 #: crates/kmipkit-probe/README.md
 msgid "Every setting was decided or says why it was not probed."
-msgstr ""
+msgstr "Todas as configurações foram decididas ou dizem por que não foram sondadas."
 
 #: crates/kmipkit-probe/README.md
 msgid "Something needs a person: no value of a setting works, two channels need different ones, or no profile could be written."
-msgstr ""
+msgstr "Algo precisa de uma pessoa: nenhum valor de uma configuração funciona, dois canais precisam de valores diferentes, ou não se pôde escrever nenhum perfil."
 
 #: crates/kmipkit-probe/README.md
 msgid "The run could not be done (nothing says which product it is, no channel answers...) or was interrupted, or an object of its own may be left."
-msgstr ""
+msgstr "A execução não pôde ser feita (nada diz qual produto é, nenhum canal responde...) ou foi interrompida, ou um objeto próprio seu pode ter ficado."
 
 #: crates/kmipkit-probe/README.md
 msgid "[The guide](1) has every option, what the account needs, how each setting is measured and how to read the report. The crate is also a library, `kmipkit_probe::run`: [the probe from Rust](2), with a whole program, [`examples/probe.rs`](3)."
-msgstr ""
+msgstr "[O guia](1) tem todas as opções, o que a conta precisa, como se mede cada configuração e como ler o relatório. O crate é também uma biblioteca, `kmipkit_probe::run`: [a sonda a partir de Rust](2), com um programa inteiro, [`examples/probe.rs`](3)."
 
 #: crates/kmipkit-probe/README.md
 msgid "The crate needs Rust 1.94 or later and OpenSSL with its headers, as `kmipkit` does; with the feature `vendored-openssl` it compiles an OpenSSL in. The programs of the [releases](1) need no Rust."
-msgstr ""
+msgstr "O crate precisa do Rust 1.94 ou posterior e do OpenSSL com seus headers, como `kmipkit`; com a feature `vendored-openssl` compila um OpenSSL dentro. Os programas das [releases](1) não precisam do Rust."
 
 #: crates/kmipkit-probe/README.md
 msgid "Licensed under the Apache License 2.0."
-msgstr ""
+msgstr "Licenciado sob a Apache License 2.0."
 
 #: docs/interop.md
 msgid "Interoperability: real servers"
-msgstr ""
+msgstr "Interoperabilidade: servidores reais"
 
 #: docs/interop.md
 msgid "A KMIP server implements the part of the standard it needs, and not always as the standard says. This page is about meeting real ones:"
-msgstr ""
+msgstr "Um servidor KMIP implementa a parte do padrão KMIP de que precisa, e nem sempre como o padrão KMIP diz. Esta página trata de lidar com os reais:"
 
 #: docs/interop.md
 msgid "[Standard first, flexible on request](1): what the library does when a server is not strict."
-msgstr ""
+msgstr "[O padrão KMIP primeiro, flexível quando se pede](1): o que a biblioteca faz quando um servidor não é estrito."
 
 #: docs/interop.md
 msgid "[Quick tests against a real server](1): six tests of the library, and one more of its asynchronous client; a minute."
-msgstr ""
+msgstr "[Testes rápidos contra um servidor real](1): seis testes da biblioteca, e mais um de seu cliente assíncrono; um minuto."
 
 #: docs/interop.md
 msgid "[Verifying a server completely](1): some 620 checks and a report."
-msgstr ""
+msgstr "[Verificar um servidor por completo](1): umas 620 verificações e um relatório."
 
 #: docs/interop.md
 msgid "[Servers tested](1): the record. Three so far: Cosmian KMS 5.31.0 (first as 5.30.0), Utimaco ESKM 8.54.9 (first as 8.50.0) and the PQCToday KMIP server 0.17.0."
-msgstr ""
+msgstr "[Servidores testados](1): o registro. Três até agora: Cosmian KMS 5.31.0 (primeiro como 5.30.0), Utimaco ESKM 8.54.9 (primeiro como 8.50.0) e o servidor KMIP do PQCToday 0.17.0."
 
 #: docs/interop.md
 msgid "[Marking code written for a server](1): the `INTEROP` note."
-msgstr ""
+msgstr "[Marcar o código escrito para um servidor](1): a nota `INTEROP`."
 
 #: docs/interop.md
 msgid "Standard first, flexible on request"
-msgstr ""
+msgstr "O padrão KMIP primeiro, flexível quando se pede"
 
 #: docs/interop.md
 msgid "The library does what KMIP says, and only that, unless it is told otherwise. What a server needs beyond that is a setting, never a change of the default, and the settings a known server needs are kept together in its **profile** ([profiles.md](1)):"
