@@ -5055,723 +5055,723 @@ msgstr "**不在文件中的吊销列表**：把它加入连接所信任证书�
 
 #: docs/evaluating/security.md
 msgid "Its functions take nothing, slices or values of the crate `openssl`, and give values of Rust: no pointer leaves the file, and each block says why it is sound (a lint fails without it). The test program of the C ABI calls them under the sanitizers."
-msgstr ""
+msgstr "它的函数不接受参数，或接受切片或 `openssl` crate 的值，并返回 Rust 的值：没有指针离开该文件，每个块都说明了它为什么是可靠的（没有说明时 lint 会失败）。C ABI 的测试程序在 sanitizer 下调用它们。"
 
 #: docs/evaluating/security.md
 msgid "It cannot spread by accident: `unsafe_code = \"deny\"` in the crate makes it a compile error in every other file, and `cargo xtask check` fails if a second one allows it to itself. In the probe, in `kmipkit-agility`, in the tools and in the verification program, the workspace's `unsafe_code = \"forbid\"` allows none. Up to 1.4.0 the library had none either. The rest of its memory safety is the compiler's, plus that of its dependencies."
-msgstr ""
+msgstr "它不会意外扩散：该 crate 中的 `unsafe_code = \"deny\"` 使它在其他每个文件中都成为编译错误，如果有第二个文件为自己放开限制，`cargo xtask check` 会失败。在探测工具、`kmipkit-agility`、各工具和验证程序中，工作区的 `unsafe_code = \"forbid\"` 完全不允许它。在 1.4.0 及之前，库中也没有。它其余的内存安全由编译器保证，再加上各依赖自身的内存安全。"
 
 #: docs/evaluating/security.md
 msgid "**Two crates are made of it: `crates/kmipkit-ffi`, the C ABI, and `crates/kmipkit-agility-ffi`, that of crypto-agility, made in the same way.** A C interface is pointers, so it cannot be otherwise. What bounds the risk, with the figures of the first:"
-msgstr ""
+msgstr "**有两个 crate 就是由它构成的：`crates/kmipkit-ffi`，即 C ABI，以及 `crates/kmipkit-agility-ffi`，即密码敏捷性的 C ABI，构造方式相同。** C 接口就是指针，因此不可能是别的样子。以下内容限制了风险，数字针对前者："
 
 #: docs/evaluating/security.md
 msgid "It adds no behaviour. Each of its functions converts what C gives into the Rust types, calls the library and converts the answer back ([decision 0019](1)). About 24,000 lines of code, blank lines, comments and tests left out; 9,800 of them, in `src/generated.rs`, generated from the Rust source by `cargo xtask ffi`."
-msgstr ""
+msgstr "它不增加任何行为。它的每个函数都把 C 给出的内容转换为 Rust 类型，调用库，再把响应转换回去（[决策 0019](1)）。约 24,000 行代码，不计空行、注释和测试；其中 `src/generated.rs` 的 9,800 行由 `cargo xtask ffi` 根据 Rust 源代码生成。"
 
 #: docs/evaluating/security.md
 msgid "The contract is short and stated once, at the top of the header: who owns what and for how long ([c-abi.md](1))."
-msgstr ""
+msgstr "契约很短，只在头文件开头说明一次：谁拥有什么，以及拥有多久（[c-abi.md](1)）。"
 
 #: docs/evaluating/security.md
 msgid "`unsafe_op_in_unsafe_fn` is denied: every unsafe operation is in a block of its own."
-msgstr ""
+msgstr "禁止 `unsafe_op_in_unsafe_fn`：每个不安全的操作都在单独的块中。"
 
 #: docs/evaluating/security.md
 msgid "**No panic crosses into C.** Every function of the ABI runs inside `catch_unwind` (a test of `crates/kmipkit-ffi/src/status.rs` fails if one does not), but `kmip_probe_stop_now`, which only sets a flag, so that a signal handler can call it. A function that returns a status returns `KMIP_STATUS_INTERNAL`; one that returns a pointer, a number or a `bool` returns null, 0 or `false`; a `_free` stops where it was, leaving the rest unfreed; a request lost by the asynchronous pool calls its completion with `KMIP_STATUS_INTERNAL` ([C safety](1))."
-msgstr ""
+msgstr "**没有 panic 会穿越到 C。** ABI 的每个函数都在 `catch_unwind` 中运行（如果有一个不是，`crates/kmipkit-ffi/src/status.rs` 的一个测试会失败），只有 `kmip_probe_stop_now` 例外，它只设置一个标志，以便信号处理程序可以调用它。返回状态的函数返回 `KMIP_STATUS_INTERNAL`；返回指针、数字或 `bool` 的函数返回空指针、0 或 `false`；`_free` 函数在当时的位置停止，其余部分不再释放；异步连接池丢失的请求会以 `KMIP_STATUS_INTERNAL` 调用其完成函数（[C 安全](1)）。"
 
 #: docs/evaluating/security.md
 msgid "Memory handed to C that may hold a secret is erased before it is freed."
-msgstr ""
+msgstr "交给 C 的、可能含有机密信息的内存，在释放之前会擦除。"
 
 #: docs/evaluating/security.md
 msgid "It is tested from C, as C: `crates/kmipkit-ffi/tests/c/abi.c` is compiled with every warning as an error and with the address and undefined-behaviour sanitizers, and run against a server on every change; on Linux a leak is a failure ([testing.md](1))."
-msgstr ""
+msgstr "它从 C 的角度、作为 C 来测试：`crates/kmipkit-ffi/tests/c/abi.c` 把每个警告都当作错误来编译，使用地址和未定义行为 sanitizer，并在每次更改时针对服务器运行；在 Linux 上，内存泄漏算作失败（[testing.md](1)）。"
 
 #: docs/evaluating/security.md
 msgid "**The PKCS#11 module** (`crates/kmipkit-pkcs11`, from 1.3.0 on) is the third crate that allows it: PKCS#11 is an interface of C too. The pointers of a program are followed in one file, `src/memory.rs`, which checks each for null and each length before, and what comes out are values of Rust; the functions of C and the pointer to the module of the process are the other two places. No panic crosses either. The program is trusted no more than its pointers have to be: `tests/hostile.rs` gives the module null pointers, lengths that lie, handles of nothing and calls out of order, and ends it while other threads use it ([its safety](1)). From 1.4.0 on it is also a provider of OpenSSL, whose interface is in one file more, `src/provider/mod.rs`. What reads the file with the address of the key (`file.rs`) and what signs (`key.rs`) have no `unsafe`. The tests that fill the memory of OpenSSL were run under [Miri](2) on 2026-12-25, by hand and not in the CI, and `tests/provider.rs` makes handshakes in the OpenSSL of real programs."
-msgstr ""
+msgstr "**PKCS#11 模块**（`crates/kmipkit-pkcs11`，自 1.3.0 起）是第三个允许它的 crate：PKCS#11 也是一个 C 接口。程序给出的指针只在一个文件 `src/memory.rs` 中解引用，它先检查每个指针是否为空以及每个长度，给出的是 Rust 的值；另外两处是 C 的函数和指向进程中该模块的指针。同样没有 panic 会穿越过去。对程序的信任仅限于其指针所必需的程度：`tests/hostile.rs` 向模块提供空指针、虚假的长度、不对应任何内容的句柄和顺序错乱的调用，并在其他线程使用它时将其结束（[它的安全性](1)）。自 1.4.0 起，它还是 OpenSSL 的 provider，其接口在另一个文件 `src/provider/mod.rs` 中。读取含有密钥地址的文件的部分（`file.rs`）和负责签名的部分（`key.rs`）没有 `unsafe`。填写 OpenSSL 内存的那些测试于 2026-12-25 在 [Miri](2) 下运行过，是手工运行的，不在 CI 中；`tests/provider.rs` 在真实程序的 OpenSSL 中进行握手。"
 
 #: docs/evaluating/security.md
 msgid "**The bindings** reach that ABI with what each language has for it: the Foreign Function & Memory API in Java, `[LibraryImport]` P/Invoke in C#, the header itself in C++, `ctypes` in Python, cgo in Go, Node-API in Node.js. Java, C# and Python have no native glue code of their own to audit; Go has the C of `bindings/go/shim.c`, Node.js that of `bindings/node/native`, and the whole C++ binding is native code, compiled into the program (`bindings/cpp/src` and its headers). Values are copied out of native memory, which lives inside one call; only connections are handles ([decision 0020](1)). A mistake in a binding's hand-written runtime can still crash the process, as with any foreign call; each binding's tests run on Linux, macOS and Windows."
-msgstr ""
+msgstr "**各绑定**用各自语言的机制访问该 ABI：Java 中是 Foreign Function & Memory API，C# 中是 `[LibraryImport]` P/Invoke，C++ 中是头文件本身，Python 中是 `ctypes`，Go 中是 cgo，Node.js 中是 Node-API。Java、C# 和 Python 没有需要审计的自己的原生胶水代码；Go 有 `bindings/go/shim.c` 的 C 代码，Node.js 有 `bindings/node/native` 的 C 代码，而整个 C++ 绑定都是编译到程序中的原生代码（`bindings/cpp/src` 及其头文件）。值从原生内存中复制出来，原生内存只在一次调用之内存在；只有连接是句柄（[决策 0020](1)）。绑定中手工编写的运行时如果有错误，仍可能使进程崩溃，任何外部调用都是如此；每个绑定的测试都在 Linux、macOS 和 Windows 上运行。"
 
 #: docs/evaluating/security.md
 msgid "[secrets.md](1) is the full account: which fields are secrets, what is erased and when, and what is not. In two lines: a field whose KMIP tag can hold a key, a password or plaintext is a `Secret`, which is erased on drop, prints as `<redacted>` and compares in constant time; and every byte string of every message tree is erased, because a tree cannot tell a key from a certificate."
-msgstr ""
+msgstr "完整的说明见 [secrets.md](1)：哪些字段是机密，擦除什么、何时擦除，以及哪些不会擦除。用两句话概括：如果一个字段的 KMIP 标签可以承载密钥、密码或明文，它就是 `Secret`，丢弃时擦除，输出为 `<redacted>`，并在恒定时间内比较；并且每个消息树的每个字节串都会擦除，因为从树中无法区分密钥和证书。"
 
 #: docs/evaluating/security.md
 msgid "What CI checks"
-msgstr ""
+msgstr "CI 检查什么"
 
 #: docs/evaluating/security.md
 msgid "Eighteen workflows in [`.github/workflows/`](1) check changes: thirteen of them any change (one, `docs.yml`, also publishes the website; another, `branches.yml`, looks only at the branches of a pull request), and five only a change of what they check. `interop.yml` verifies Cosmian KMS every night, never on a change, `release.yml` makes the releases, and `interop-published.yml` tries what each one published ([all of them](2)). \"Every change\" below is every pull request and every push to `main`, `release/*` and `hotfix/*`, but a pull request with the file of a vendor alone, which is data, has only `vendors.yml` and is not merged as it is ([vendors](3)). The ones that matter here:"
-msgstr ""
+msgstr "[`.github/workflows/`](1) 中有十八个工作流检查更改：其中十三个针对任何更改（其中 `docs.yml` 还发布网站；另一个 `branches.yml` 只查看拉取请求的分支），五个只针对其检查内容的更改。`interop.yml` 每晚验证 Cosmian KMS，从不在更改时运行；`release.yml` 制作发布版本；`interop-published.yml` 试用每个发布版本所发布的内容（[全部工作流](2)）。下面的“每次更改”是指每个拉取请求以及每次推送到 `main`、`release/*` 和 `hotfix/*`；但只含一个厂商文件（即数据）的拉取请求只运行 `vendors.yml`，并且不会原样合并（[厂商](3)）。以下是与此处有关的："
 
 #: docs/evaluating/security.md
 msgid "What it checks"
-msgstr ""
+msgstr "它检查什么"
 
 #: docs/evaluating/security.md
 msgid "[cargo-deny](1) with [`deny.toml`](2): no known vulnerability or unmaintained crate, only the allowed licences, only crates.io."
-msgstr ""
+msgstr "使用 [`deny.toml`](2) 的 [cargo-deny](1)：没有已知漏洞或无人维护的 crate，只有允许的许可证，只使用 crates.io。"
 
 #: docs/evaluating/security.md
 msgid "Every change, and daily."
-msgstr ""
+msgstr "每次更改时，以及每天。"
 
 #: docs/evaluating/security.md
 msgid "That the OpenSSL inside the packages is of a line that OpenSSL supports and the newest of it, and the tests of the crates with it ([decision 0087](1))."
-msgstr ""
+msgstr "各个包内置的 OpenSSL 属于 OpenSSL 支持的版本线，并且是其中最新的；以及使用它运行各 crate 的测试（[决策 0087](1)）。"
 
 #: docs/evaluating/security.md
 msgid "A change of a lock file, and daily."
-msgstr ""
+msgstr "锁文件更改时，以及每天。"
 
 #: docs/evaluating/security.md
 msgid "The twelve fuzzers."
-msgstr ""
+msgstr "十二个模糊测试器。"
 
 #: docs/evaluating/security.md
 msgid "Every change (twenty seconds each), and nightly (ten minutes each)."
-msgstr ""
+msgstr "每次更改时（各二十秒），以及每晚（各十分钟）。"
 
 #: docs/evaluating/security.md
 msgid "GitHub's CodeQL static analysis of the Rust code and of the workflows."
-msgstr ""
+msgstr "GitHub 的 CodeQL 对 Rust 代码和工作流的静态分析。"
 
 #: docs/evaluating/security.md
 msgid "Every change but a pull request from a fork (which has no permission to publish findings), and weekly."
-msgstr ""
+msgstr "每次更改时，来自分叉的拉取请求除外（它没有发布分析结果的权限），以及每周。"
 
 #: docs/evaluating/security.md
 msgid "[zizmor](1) audits the workflows themselves: permissions, unpinned actions, injection."
-msgstr ""
+msgstr "[zizmor](1) 审计工作流本身：权限、未固定的 action、注入。"
 
 #: docs/evaluating/security.md
 msgid "Every change, and weekly. On a pull request from a fork, which has no permission to publish findings, they are in the log and one of low severity or more fails the job."
-msgstr ""
+msgstr "每次更改时，以及每周。对于来自分叉的拉取请求，由于没有发布分析结果的权限，结果写在日志中，严重程度为低或更高的结果会使任务失败。"
 
 #: docs/evaluating/security.md
 msgid "Clippy with warnings as errors; the tests on Linux, macOS and Windows; the C test program under the sanitizers; that generated code and headers are what the sources generate; that no protocol number is typed by hand."
-msgstr ""
+msgstr "把警告当作错误的 Clippy；在 Linux、macOS 和 Windows 上的测试；在 sanitizer 下运行的 C 测试程序；生成的代码和头文件与其来源所生成的一致；没有手工录入的协议编号。"
 
 #: docs/evaluating/security.md
 msgid "Every change, and weekly."
-msgstr ""
+msgstr "每次更改时，以及每周。"
 
 #: docs/evaluating/security.md
 msgid "Each binding's tests on the three systems; Go also under the race detector."
-msgstr ""
+msgstr "每个绑定在三种系统上的测试；Go 还在竞态检测器下运行。"
 
 #: docs/evaluating/security.md
 msgid "The tests of the Terraform provider, of what runs in Kubernetes, of the PKCS#11 module and of the plugins of the editors; the files of the vendors, and that what is made from them compiles."
-msgstr ""
+msgstr "Terraform provider、在 Kubernetes 中运行的内容、PKCS#11 模块和编辑器插件的测试；厂商的文件，以及由它们生成的内容能够编译。"
 
 #: docs/evaluating/security.md
 msgid "A change of the files each one names."
-msgstr ""
+msgstr "各自所指明的文件更改时。"
 
 #: docs/evaluating/security.md
 msgid "The rules the workflows themselves keep ([testing.md](1)):"
-msgstr ""
+msgstr "工作流自身遵守的规则（[testing.md](1)）："
 
 #: docs/evaluating/security.md
 msgid "every action is named by its commit hash, with the version in a comment (and the repository's settings refuse an action that is not);"
-msgstr ""
+msgstr "每个 action 都用提交哈希指定，并在注释中写明版本（仓库的设置会拒绝不是这样指定的 action）；"
 
 #: docs/evaluating/security.md
 msgid "`permissions` are `contents: read`, or nothing; only the two analysis jobs may write, and only security findings; in the release workflow, only the job that makes the tags and releases (`publish`) writes them, and only `ghcr` writes a package (`packages: write`), the image for Kubernetes; and `deploy` of `docs.yml` may publish the website (`pages: write`, below), nothing else;"
-msgstr ""
+msgstr "`permissions` 为 `contents: read` 或没有权限；只有两个分析任务可以写入，并且只能写入安全分析结果；在发布工作流中，只有创建 Git 标签和发布版本的任务（`publish`）可以写入它们，只有 `ghcr` 可以写入包（`packages: write`），即用于 Kubernetes 的镜像；`docs.yml` 的 `deploy` 可以发布网站（`pages: write`，见下），除此之外没有其他权限；"
 
 #: docs/evaluating/security.md
 msgid "`id-token: write`, which lets a job ask GitHub for an OpenID Connect token that names the workflow and the commit, is given to seven jobs: six of the release workflow, `publish` (the build provenance attestations, with `attestations: write`), `crates-io` (crates.io's trusted publishing), `pypi` (PyPI's trusted publishing and the attestations of its files), `npm` (npm's trusted publishing), `nuget` (NuGet's trusted publishing) and `ghcr` (the attestation of the image, with `attestations: write`); and `deploy` of `docs.yml`, with `pages: write`, which GitHub Pages requires to publish the website. That job runs only on `main`, after the site is built and checked, and checks out nothing. No job that checks a change has it;"
-msgstr ""
+msgstr "`id-token: write` 允许任务向 GitHub 请求一个指明工作流和提交的 OpenID Connect 令牌，它给予七个任务：发布工作流中的六个，即 `publish`（构建来源证明，带有 `attestations: write`）、`crates-io`（crates.io 的可信发布）、`pypi`（PyPI 的可信发布及其文件的证明）、`npm`（npm 的可信发布）、`nuget`（NuGet 的可信发布）和 `ghcr`（镜像的证明，带有 `attestations: write`）；以及 `docs.yml` 的 `deploy`，带有 `pages: write`，这是 GitHub Pages 发布网站所要求的。该任务只在 `main` 上、在网站构建并检查之后运行，并且不检出任何内容。检查更改的任务都没有它；"
 
 #: docs/evaluating/security.md
 msgid "checkouts do not keep the token (`persist-credentials: false`);"
-msgstr ""
+msgstr "检出时不保留令牌（`persist-credentials: false`）；"
 
 #: docs/evaluating/security.md
 msgid "no workflow that checks a change uses a secret: the only secrets are the registries', given to the release workflow's registry jobs in their environments, after the maintainer's approval ([releases](1));"
-msgstr ""
+msgstr "检查更改的工作流都不使用机密信息：仅有的机密信息属于各 registry，在维护者批准之后，于各自的环境中提供给发布工作流的 registry 任务（[发布版本](1)）；"
 
 #: docs/evaluating/security.md
 msgid "a pull request, from a fork too, runs with a read-only token and no secret (`pull_request`), and the first one of a new contributor waits for the maintainer's approval. No workflow runs on `pull_request_target`;"
-msgstr ""
+msgstr "拉取请求（包括来自分叉的）以只读令牌运行，没有机密信息（`pull_request`），新贡献者的第一个拉取请求要等待维护者批准。没有任何工作流在 `pull_request_target` 上运行；"
 
 #: docs/evaluating/security.md
 msgid "cargo runs with `--locked`."
-msgstr ""
+msgstr "cargo 使用 `--locked` 运行。"
 
 #: docs/evaluating/security.md
 msgid "SonarCloud"
-msgstr ""
+msgstr "SonarCloud"
 
 #: docs/evaluating/security.md
 msgid "[SonarCloud](1) also analyses the repository, outside the workflows: its automatic analysis reads `main` and every pull request, with no workflow and no token in the repository. It covers the Rust, Python, Go and TypeScript code and the workflows, not the Java or the C; what it does with the C# and the C++ has not been checked. Its quality gate is on the code that is new since the previous version."
-msgstr ""
+msgstr "[SonarCloud](1) 也分析本仓库，在工作流之外：它的自动分析读取 `main` 和每个拉取请求，仓库中不需要工作流，也没有令牌。它涵盖 Rust、Python、Go 和 TypeScript 代码以及工作流，不包括 Java 和 C；它如何处理 C# 和 C++ 尚未检查。它的质量门针对自上一版本以来的新代码。"
 
 #: docs/evaluating/security.md
 msgid "A finding is fixed, unless it is not a fault. Then it is kept from being reported, and the reason is written down:"
-msgstr ""
+msgstr "分析结果会得到修复，除非它不是缺陷。这时会使其不再报告，并写明原因："
 
 #: docs/evaluating/security.md
 msgid "When the finding is on a line that can hold a comment, that line ends in `NOSONAR`, with the rule and the reason in a comment above it. This covers the weak algorithms and the test passphrase that the Python battery uses on purpose, to check a server's 3DES, SHA-1 and PBKDF2 (`verifications/python/src/kmipkit_verify/`), three lines of the Node.js code (a file that who runs an example names, the `cargo` of the tests, an object identifier taken for an address), and the installs of the repository's own Python packages from the checkout in `python.yml`."
-msgstr ""
+msgstr "如果结果所在的行可以有注释，该行以 `NOSONAR` 结尾，并在上方的注释中写明规则和原因。这包括 Python 验证用例集为检查服务器的 3DES、SHA-1 和 PBKDF2 而有意使用的弱算法和测试口令（`verifications/python/src/kmipkit_verify/`），Node.js 代码的三行（由运行示例的人指定的文件、测试的 `cargo`、被误认为地址的对象标识符），以及 `python.yml` 中从检出内容安装仓库自己的 Python 包。"
 
 #: docs/evaluating/security.md
 msgid "Otherwise the rule is ignored for that one file in the project's settings on SonarCloud (Analysis Scope, \"Ignore Issues on Multiple Criteria\"), and every such entry is listed below. Automatic analysis does not read issue exclusions from the repository (`.sonarcloud.properties` holds only the scope of the analysis). The scanner that would read them runs in a workflow with a token, and no workflow that checks a change has one."
-msgstr ""
+msgstr "否则，在 SonarCloud 的项目设置中针对该文件忽略该规则（Analysis Scope，“Ignore Issues on Multiple Criteria”），每个这样的条目都列在下面。自动分析不会从仓库读取问题排除设置（`.sonarcloud.properties` 只含有分析范围）。会读取它们的扫描器要在带有令牌的工作流中运行，而检查更改的工作流都没有令牌。"
 
 #: docs/evaluating/security.md
 msgid "Why it is not a fault"
-msgstr ""
+msgstr "为什么它不是缺陷"
 
 #: docs/evaluating/security.md
 msgid "`githubactions:S7631`, untrusted code from a fork"
-msgstr ""
+msgstr "`githubactions:S7631`，来自分叉的不可信代码"
 
 #: docs/evaluating/security.md
 msgid "`.github/workflows/release.yml`, its checkouts"
-msgstr ""
+msgstr "`.github/workflows/release.yml`，其中的检出"
 
 #: docs/evaluating/security.md
 msgid "The workflow runs on `workflow_run` only after a push to `main`, `release/` or `hotfix/` of this repository: the `if` of `plan` checks it, and every other job needs `plan`. A pull request, from a fork or not, starts nothing. The comment at the trigger says so; it cannot go on the checkout lines, whose comment Dependabot rewrites."
-msgstr ""
+msgstr "该工作流通过 `workflow_run` 运行，并且只在推送到本仓库的 `main`、`release/` 或 `hotfix/` 之后：`plan` 的 `if` 会检查这一点，其他每个任务都依赖 `plan`。拉取请求，无论是否来自分叉，都不会启动任何内容。触发器处的注释说明了这一点；它不能写在检出的行上，因为 Dependabot 会改写那些行的注释。"
 
 #: docs/evaluating/security.md
 msgid "`text:S8565`, no lock file"
-msgstr ""
+msgstr "`text:S8565`，没有锁文件"
 
 #: docs/evaluating/security.md
 msgid "The package has no dependency (`dependencies = []`). What builds and tests it is locked, with SHA-256, in `requirements-build.txt` and `requirements-dev.txt`, which the rule does not count."
-msgstr ""
+msgstr "该包没有依赖（`dependencies = []`）。构建和测试它的内容已用 SHA-256 锁定在 `requirements-build.txt` 和 `requirements-dev.txt` 中，而该规则没有把它们计算在内。"
 
 #: docs/evaluating/security.md
 msgid "`text:S8566`, no `go.sum`"
-msgstr ""
+msgstr "`text:S8566`，没有 `go.sum`"
 
 #: docs/evaluating/security.md
 msgid "Its requirements are the binding and its package of crypto-agility, replaced by directories of this repository. Go keeps no checksum for a directory, so `go.sum` would be empty."
-msgstr ""
+msgstr "它所需要的是绑定及其密码敏捷性的包，两者都替换为本仓库的目录。Go 不为目录保存校验和，因此 `go.sum` 会是空的。"
 
 #: docs/evaluating/security.md
 msgid "What is not checked: CodeQL analyses Rust and the workflows, and SonarCloud analyses Rust, Python, Go, TypeScript and the workflows. Neither analyses the Java or the C in the repository; CodeQL does not analyse the C# or the C++ either, and whether SonarCloud does has not been checked. `main` changes only by pull request with the required checks passed, the maintainer's changes too, but no second person reviews those ([governance](1)). The `release/` and `hotfix/` branches and the release tags are protected too ([what GitHub enforces](2))."
-msgstr ""
+msgstr "没有检查的内容：CodeQL 分析 Rust 和工作流，SonarCloud 分析 Rust、Python、Go、TypeScript 和工作流。两者都不分析仓库中的 Java 和 C；CodeQL 也不分析 C# 和 C++，SonarCloud 是否分析它们尚未检查。`main` 只能通过已通过必需检查的拉取请求来更改，维护者的更改也是如此，但没有第二个人审阅这些更改（[治理](1)）。`release/` 和 `hotfix/` 分支以及发布版本的 Git 标签也受到保护（[GitHub 强制执行什么](2)）。"
 
 #: docs/evaluating/security.md
 msgid "An external audit, a penetration test or a bug bounty."
-msgstr ""
+msgstr "外部审计、渗透测试或漏洞赏金。"
 
 #: docs/evaluating/security.md
 msgid "A history of handled vulnerabilities to judge the response by."
-msgstr ""
+msgstr "可以据以判断响应能力的漏洞处理历史。"
 
 #: docs/evaluating/security.md
 msgid "Published security advisories (none has been needed)."
-msgstr ""
+msgstr "已发布的安全公告（目前还没有需要）。"
 
 #: docs/evaluating/security.md
 msgid "A long release history: every release so far is of December 2026. The release workflow attaches checksums and a build provenance attestation to every file, and an SBOM to the release of every package (from 1.2.0 on, of every package in every language, not only of the Rust crates, the C libraries and the programs; of the two editor plugins, after 1.2.0). The project has one signing key, a GPG key ([`docs/release-signing-key.asc`](1)), and it signs only the files published to Maven Central; that of the Terraform Registry is not made yet ([the key](2), [supply chain](3))."
-msgstr ""
+msgstr "较长的发布历史：目前的每个发布版本都在 2026 年 12 月。发布工作流为每个文件附上校验和以及构建来源证明，并为每个包的发布版本附上 SBOM（自 1.2.0 起包括每种语言的每个包，而不只是 Rust crate、C 库和各程序；两个编辑器插件自 1.2.0 之后才有）。本项目有一个签名密钥，即 GPG 密钥（[`docs/release-signing-key.asc`](1)），它只为发布到 Maven Central 的文件签名；用于 Terraform Registry 的密钥尚未创建（[该密钥](2)、[供应链](3)）。"
 
 #: docs/evaluating/security.md
 msgid "FIPS 140 validation. The cryptography is OpenSSL's, and so is the module that can be validated. With OpenSSL's FIPS provider the Rust, C and PKCS#11 crates are tested, on Linux; sealing an envelope with suite 1, the default, is not an approved service ([FIPS 140](1)). The OpenSSL [built into files of a release](2) brings no FIPS provider."
-msgstr ""
+msgstr "FIPS 140 验证。密码功能属于 OpenSSL，可以经过验证的模块也属于 OpenSSL。Rust、C 和 PKCS#11 的各 crate 在 Linux 上用 OpenSSL 的 FIPS provider 测试过；用默认的套件 1 密封信封不是获批准的服务（[FIPS 140](1)）。[发布版本的文件中内置](2)的 OpenSSL 不带 FIPS provider。"
 
 #: docs/evaluating/security.md
 msgid "Revocation of the server's certificate by OCSP, stapled or not, and lists that the library fetches by itself: it only reads the ones it is given, and by default none ([why](1)). The listener has no setting for it: the certificate of whoever connects is not looked for in any list."
-msgstr ""
+msgstr "通过 OCSP（无论是否装订）检查服务器证书的吊销，以及由库自行获取的吊销列表：它只读取所给的列表，默认一个也没有（[原因](1)）。监听器没有这方面的设置：不会在任何列表中查找连接方的证书。"
 
 #: docs/evaluating/security.md
 msgid "Memory protection beyond erasing: no `mlock`, no guard pages."
-msgstr ""
+msgstr "擦除之外的内存保护：没有 `mlock`，没有保护页。"
 
 #: docs/evaluating/security.md
 msgid "Envelope encryption has not been reviewed by anyone outside the project, and no other tool reads its format yet."
-msgstr ""
+msgstr "信封加密没有经过项目之外的任何人审阅，目前也没有其他工具读取它的格式。"
 
 #: docs/evaluating/stack.md
 msgid "The stack of the caller's thread"
-msgstr ""
+msgstr "调用方线程的栈"
 
 #: docs/evaluating/stack.md
 msgid "How much stack each call of the library uses, measured: what a thread must have left when it calls, from any language. The calls run in the thread that makes them, except those of the [probe](1) and what an asynchronous pool does in its own."
-msgstr ""
+msgstr "库的每次调用使用多少栈，实测结果：即从任何语言调用时，线程必须剩余多少。调用在发出它的线程中运行，但[探测工具](1)的调用以及异步连接池在自己的线程中所做的工作除外。"
 
 #: docs/evaluating/stack.md
 msgid "In short, for the release build: an ordinary call uses less than 40 KB, and an answer as deep as the default `max_depth` allows (64 levels of structures), 106 KB. A thread that calls the library should have 320 KB free: that is enough for the deepest message a program can allow (128 levels, 201 KB), with room for what differs between systems."
-msgstr ""
+msgstr "简而言之，对于 release 构建：普通调用使用少于 40 KB；深度达到默认 `max_depth` 上限（64 级结构）的响应使用 106 KB。调用该库的线程应该有 320 KB 的剩余空间：这足以应付程序能够允许的最深消息（128 级，201 KB），并为系统之间的差异留有余地。"
 
 #: docs/evaluating/stack.md
 msgid "Ordinary calls"
-msgstr ""
+msgstr "普通调用"
 
 #: docs/evaluating/stack.md
 msgid "In KB (1024 bytes), release build."
-msgstr ""
+msgstr "单位为 KB（1024 字节），release 构建。"
 
 #: docs/evaluating/stack.md
 msgid "Connect, EC keys"
-msgstr ""
+msgstr "连接，EC 密钥"
 
 #: docs/evaluating/stack.md
 msgid "Connect, RSA keys and a chain of 3"
-msgstr ""
+msgstr "连接，RSA 密钥和长度为 3 的证书链"
 
 #: docs/evaluating/stack.md
 msgid "Connect over HTTPS, JSON, EC keys"
-msgstr ""
+msgstr "基于 HTTPS 连接，JSON，EC 密钥"
 
 #: docs/evaluating/stack.md
 msgid "Connect over HTTPS, JSON, RSA keys and a chain of 3"
-msgstr ""
+msgstr "基于 HTTPS 连接，JSON，RSA 密钥和长度为 3 的证书链"
 
 #: docs/evaluating/stack.md
 msgid "Connect, trace and logs at trace"
-msgstr ""
+msgstr "连接，跟踪和 trace 级别的日志"
 
 #: docs/evaluating/stack.md
 msgid "Connect, nobody listens"
-msgstr ""
+msgstr "连接，没有程序在监听"
 
 #: docs/evaluating/stack.md
 msgid "Connect, no such host"
-msgstr ""
+msgstr "连接，没有这个主机"
 
 #: docs/evaluating/stack.md
 msgid "Connect, a certificate not trusted"
-msgstr ""
+msgstr "连接，证书不受信任"
 
 #: docs/evaluating/stack.md
 msgid "Create over HTTPS, JSON"
-msgstr ""
+msgstr "Create，基于 HTTPS，JSON"
 
 #: docs/evaluating/stack.md
 msgid "Get, trace and logs at trace"
-msgstr ""
+msgstr "Get，跟踪和 trace 级别的日志"
 
 #: docs/evaluating/stack.md
 msgid "Locate, 301 found"
-msgstr ""
+msgstr "Locate，找到 301 个"
 
 #: docs/evaluating/stack.md
 msgid "Locate, trace and logs at trace"
-msgstr ""
+msgstr "Locate，跟踪和 trace 级别的日志"
 
 #: docs/evaluating/stack.md
 msgid "Close"
-msgstr ""
+msgstr "关闭"
 
 #: docs/evaluating/stack.md
 msgid "Client of the pool"
-msgstr ""
+msgstr "连接池的客户端"
 
 #: docs/evaluating/stack.md
 msgid "Load a profile"
-msgstr ""
+msgstr "加载 profile"
 
 #: docs/evaluating/stack.md
 msgid "Detect the profile"
-msgstr ""
+msgstr "检测 profile"
 
 #: docs/evaluating/stack.md
 msgid "Listener"
-msgstr ""
+msgstr "监听器"
 
 #: docs/evaluating/stack.md
 msgid "Accept a server, RSA keys and a chain of 3"
-msgstr ""
+msgstr "接受服务器，RSA 密钥和长度为 3 的证书链"
 
 #: docs/evaluating/stack.md
 msgid "Serve its requests"
-msgstr ""
+msgstr "响应它的请求"
 
 #: docs/evaluating/stack.md
 msgid "Async pool"
-msgstr ""
+msgstr "异步连接池"
 
 #: docs/evaluating/stack.md
 msgid "Send without waiting"
-msgstr ""
+msgstr "发送而不等待"
 
 #: docs/evaluating/stack.md
 msgid "Connect and Get on the thread of the pool"
-msgstr ""
+msgstr "在连接池的线程上连接并执行 Get"
 
 #: docs/evaluating/stack.md
 msgid "On macOS (arm64, in CI) the most is 38 KB, for a name that does not exist; the answer in JSON of 64 levels below takes 95 KB there."
-msgstr ""
+msgstr "在 macOS（arm64，在 CI 中）上，最大为 38 KB，出现在名称不存在时；下面 64 级的 JSON 响应在那里占用 95 KB。"
 
 #: docs/evaluating/stack.md
 msgid "\"Get\" includes the reading of the answer into the structure of C and its release. The last row is what the pool's thread uses, not the caller's."
-msgstr ""
+msgstr "“Get”包括把响应读入 C 结构以及将其释放。最后一行是连接池的线程所使用的，而不是调用方的线程。"
 
 #: docs/evaluating/stack.md
 msgid "Messages by depth"
-msgstr ""
+msgstr "按深度的消息"
 
 #: docs/evaluating/stack.md
 msgid "The messages of the OASIS test cases have at most 9 levels. A server can answer with more, up to `max_depth`."
-msgstr ""
+msgstr "OASIS 测试用例的消息最多有 9 级。服务器的响应可以更深，直到 `max_depth`。"
 
 #: docs/evaluating/stack.md
 msgid "A *Get* whose answer has these levels, over HTTPS, read into its structure:"
-msgstr ""
+msgstr "响应具有以下级数的 *Get*，基于 HTTPS，读入其结构："
 
 #: docs/evaluating/stack.md
 msgid "Levels of structures"
-msgstr ""
+msgstr "结构的级数"
 
 #: docs/evaluating/stack.md
 msgid "JSON, Linux"
-msgstr ""
+msgstr "JSON，Linux"
 
 #: docs/evaluating/stack.md
 msgid "JSON, Windows"
-msgstr ""
+msgstr "JSON，Windows"
 
 #: docs/evaluating/stack.md
 msgid "XML, Linux"
-msgstr ""
+msgstr "XML，Linux"
 
 #: docs/evaluating/stack.md
 msgid "XML, Windows"
-msgstr ""
+msgstr "XML，Windows"
 
 #: docs/evaluating/stack.md
 msgid "TTLV, Linux"
-msgstr ""
+msgstr "TTLV，Linux"
 
 #: docs/evaluating/stack.md
 msgid "TTLV, Windows"
-msgstr ""
+msgstr "TTLV，Windows"
 
 #: docs/evaluating/stack.md
 msgid "Reading an item (`kmip_item_decode`):"
-msgstr ""
+msgstr "读取一个条目（`kmip_item_decode`）："
 
 #: docs/evaluating/stack.md
 msgid "4 or less"
-msgstr ""
+msgstr "4 或更少"
 
 #: docs/evaluating/stack.md
 msgid "With `max_depth` at its most, reading JSON of 128 levels uses 177 KB on Linux and 194 KB on Windows."
-msgstr ""
+msgstr "当 `max_depth` 为最大值时，读取 128 级的 JSON 在 Linux 上使用 177 KB，在 Windows 上使用 194 KB。"
 
 #: docs/evaluating/stack.md
 msgid "Writing one (`kmip_item_encode`):"
-msgstr ""
+msgstr "写出一个条目（`kmip_item_encode`）："
 
 #: docs/evaluating/stack.md
 msgid "Copying it, describing it as text and freeing it:"
-msgstr ""
+msgstr "复制它、以文本描述它，以及释放它："
 
 #: docs/evaluating/stack.md
 msgid "Copy, Linux"
-msgstr ""
+msgstr "复制，Linux"
 
 #: docs/evaluating/stack.md
 msgid "Copy, Windows"
-msgstr ""
+msgstr "复制，Windows"
 
 #: docs/evaluating/stack.md
 msgid "Describe, Linux"
-msgstr ""
+msgstr "描述，Linux"
 
 #: docs/evaluating/stack.md
 msgid "Describe, Windows"
-msgstr ""
+msgstr "描述，Windows"
 
 #: docs/evaluating/stack.md
 msgid "Free, Linux"
-msgstr ""
+msgstr "释放，Linux"
 
 #: docs/evaluating/stack.md
 msgid "Free, Windows"
-msgstr ""
+msgstr "释放，Windows"
 
 #: docs/evaluating/stack.md
 msgid "How it is measured"
-msgstr ""
+msgstr "如何测量"
 
 #: docs/evaluating/stack.md
 msgid "`crates/kmipkit-ffi/tests/stack.rs` calls the functions of the C ABI. Before each call it writes a pattern over 1 MB of the stack below; after it, the lowest byte that changed says how deep the call went, whatever ran: this library, OpenSSL or the system. The first 4 KB are not looked at. The server is the one of the tests, on the loopback interface, with TLS 1.3 and a certificate on each side."
-msgstr ""
+msgstr "`crates/kmipkit-ffi/tests/stack.rs` 调用 C ABI 的函数。每次调用之前，它在下方 1 MB 的栈上写入一个图案；调用之后，发生改变的最低字节说明了调用到达的深度，无论运行的是什么：该库、OpenSSL 还是系统。不查看最前面的 4 KB。服务器是测试用的服务器，在回环接口上，使用 TLS 1.3，双方各有一个证书。"
 
 #: docs/evaluating/stack.md
 msgid "The tables are of 2026-12-11, and the reading of JSON on Linux of 2026-12-28: 1.5.0 had another reader of it, which takes less since 1.6.0. On Windows it is of the old one still. On x86-64: Linux with OpenSSL 3 of the system, and the `windows-latest` machine of GitHub with the OpenSSL installed there. Another OpenSSL, another version of Windows or a name service that loads modules of its own may take more. A debug build takes several times more: 430 KB for the answer in JSON of 64 levels, on Windows."
-msgstr ""
+msgstr "各表的日期为 2026-12-11，在 Linux 上读取 JSON 的数据为 2026-12-28：1.5.0 使用另一个 JSON 读取器，自 1.6.0 起占用更少。Windows 的数据仍是旧读取器的。平台为 x86-64：使用系统 OpenSSL 3 的 Linux，以及 GitHub 的 `windows-latest` 机器，使用安装在那里的 OpenSSL。其他 OpenSSL、其他 Windows 版本，或会加载自身模块的名称服务，可能占用更多。debug 构建占用数倍于此：在 Windows 上，64 级的 JSON 响应为 430 KB。"
 
 #: docs/evaluating/stack.md
 msgid "CI runs it on Linux, macOS and Windows, in debug and in release, and fails if a call uses more than three quarters of what the library makes ready on Windows: 240 KB of 320 in release."
-msgstr ""
+msgstr "CI 在 Linux、macOS 和 Windows 上以 debug 和 release 方式运行它；如果某次调用使用的栈超过库在 Windows 上所准备空间的四分之三，即 release 下 320 KB 中的 240 KB，就会失败。"
 
 #: docs/evaluating/stack.md
 msgid "There each function of the library makes those 320 KB ready before it uses them, if the thread does not have them, letting Windows grow the stack as any function does: a defect of the JDKs before 28 can leave a thread with 32 KB and no way to get more ([decision 0034](1)). They count as memory of the process, once for each thread that calls."
-msgstr ""
+msgstr "在 Windows 上，库的每个函数在使用之前都会准备好这 320 KB：如果线程还没有，就像任何函数那样让 Windows 扩展栈；28 之前的 JDK 有一个缺陷，可能使线程只剩 32 KB 而无法得到更多（[决策 0034](1)）。它们计入进程的内存，每个发出调用的线程一次。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Supply chain and dependencies"
-msgstr ""
+msgstr "供应链和依赖"
 
 #: docs/evaluating/supply-chain.md
 msgid "What comes into your build when you depend on KMIPKit, why each piece is there, and how to check it yourself. Every number on this page comes from a command you can run in a clone; the numbers are those of `Cargo.lock` at the time of writing. `cargo xtask check`, in CI, fails when a tree shown below, a version this page names or its count of the packages of `Cargo.lock` no longer agrees with `Cargo.lock`."
-msgstr ""
+msgstr "依赖 KMIPKit 时，会有什么进入你的构建，每一部分为何存在，以及如何自己检查。本页的每个数字都来自可以在克隆的仓库中运行的命令；数字以编写时的 `Cargo.lock` 为准。如果下面所示的某个依赖树、本页提到的某个版本，或它对 `Cargo.lock` 中包的计数不再与 `Cargo.lock` 一致，CI 中的 `cargo xtask check` 会失败。"
 
 #: docs/evaluating/supply-chain.md
 msgid "How many crates does the Rust library bring?"
-msgstr ""
+msgstr "Rust 库带来多少个 crate？"
 
 #: docs/evaluating/supply-chain.md
 msgid "20 on Linux: 8 chosen, 12 that those bring. 15 end in your program; 5 only run in the compiler. With the asynchronous client, 6 more; with profile files, 4 more."
-msgstr ""
+msgstr "在 Linux 上为 20 个：8 个是选定的，12 个由它们带来。15 个最终进入你的程序；5 个只在编译器中运行。使用异步客户端时再加 6 个；使用 profile 文件时再加 4 个。"
 
 #: docs/evaluating/supply-chain.md
 msgid "And the native library every other language loads?"
-msgstr ""
+msgstr "其他每种语言加载的原生库呢？"
 
 #: docs/evaluating/supply-chain.md
 msgid "Those 26, the 4 of [profile files](1) and, on Linux and macOS, `nix`, which the probe uses: 31, and nothing else."
-msgstr ""
+msgstr "上述 26 个、[profile 文件](1)的 4 个，以及在 Linux 和 macOS 上探测工具使用的 `nix`：共 31 个，没有其他内容。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What does each binding add?"
-msgstr ""
+msgstr "每个绑定增加什么？"
 
 #: docs/evaluating/supply-chain.md
 msgid "Nothing beyond its language's standard library."
-msgstr ""
+msgstr "除其语言的标准库外，没有任何内容。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What native code?"
-msgstr ""
+msgstr "有哪些原生代码？"
 
 #: docs/evaluating/supply-chain.md
 msgid "Built from source, and in the Linux archives of a release: the system's OpenSSL (`libssl`, `libcrypto`), linked dynamically. The macOS and Windows archives, the Python wheels, the Terraform provider, the PKCS#11 module (but not its archives `-system-openssl`, from 1.5.0 on) and the image for Kubernetes carry OpenSSL built in; the jars and NuGet packages (from 1.1.0 on) and the npm packages carry both kinds on Linux and the second elsewhere ([why](1))."
-msgstr ""
+msgstr "从源代码构建时，以及在发布版本的 Linux 归档中：系统的 OpenSSL（`libssl`、`libcrypto`），动态链接。macOS 和 Windows 归档、Python wheel、Terraform provider、PKCS#11 模块（自 1.5.0 起，其 `-system-openssl` 归档除外）和用于 Kubernetes 的镜像内置 OpenSSL；jar 和 NuGet 包（自 1.1.0 起）以及 npm 包在 Linux 上带有两种，在其他系统上带有后一种（[原因](1)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Where do dependencies come from?"
-msgstr ""
+msgstr "依赖来自哪里？"
 
 #: docs/evaluating/supply-chain.md
 msgid "crates.io only. A git or other registry source fails the build of the policy."
-msgstr ""
+msgstr "只来自 crates.io。使用 git 或其他 registry 来源会使政策检查的构建失败。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Are versions pinned?"
-msgstr ""
+msgstr "版本是否固定？"
 
 #: docs/evaluating/supply-chain.md
 msgid "`Cargo.lock` is committed and CI builds with `--locked`. The Python package's build backend and test tools are pinned with their SHA-256, and the release workflow builds with a Rust of a fixed version ([below](1))."
-msgstr ""
+msgstr "`Cargo.lock` 已提交，CI 使用 `--locked` 构建。Python 包的构建后端和测试工具用其 SHA-256 固定，发布工作流使用固定版本的 Rust 构建（[见下文](1)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Who watches for vulnerabilities in them?"
-msgstr ""
+msgstr "由谁关注其中的漏洞？"
 
 #: docs/evaluating/supply-chain.md
 msgid "`cargo-deny`, on every change and every day, against the RustSec advisory database. Dependabot proposes updates every week ([below](1)). Whether the OpenSSL inside the packages has support and is the newest of its line, from 1.5.1 on, [`openssl.yml`](2), every day."
-msgstr ""
+msgstr "`cargo-deny`，在每次更改时以及每天，对照 RustSec 公告数据库。Dependabot 每周提出更新（[见下文](1)）。自 1.5.1 起，[`openssl.yml`](2) 每天检查各个包内置的 OpenSSL 是否受支持，以及是否为其版本线中最新的。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Are there prebuilt binaries?"
-msgstr ""
+msgstr "有预构建的二进制文件吗？"
 
 #: docs/evaluating/supply-chain.md
 msgid "Yes, from 0.1.0 on: the C library for five platforms, the packages of the other languages that carry it, and the programs. Each release has checksums, a build provenance attestation of each file and an SBOM (the two editor plugins, after 1.2.0) ([releases](1)). Or you build from source ([below](2))."
-msgstr ""
+msgstr "有，自 0.1.0 起：五个平台的 C 库、带有它的其他语言的包，以及各程序。每个发布版本都有校验和、每个文件的构建来源证明，以及 SBOM（两个编辑器插件自 1.2.0 之后才有）（[发布版本](1)）。你也可以从源代码构建（[见下文](2)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The dependency tree"
-msgstr ""
+msgstr "依赖树"
 
 #: docs/evaluating/supply-chain.md
 msgid "The eight that were chosen"
-msgstr ""
+msgstr "选定的八个"
 
 #: docs/evaluating/supply-chain.md
 msgid "What KMIPKit uses it for"
-msgstr ""
+msgstr "KMIPKit 用它做什么"
 
 #: docs/evaluating/supply-chain.md
 msgid "Why this one"
-msgstr ""
+msgstr "为什么选它"
 
 #: docs/evaluating/supply-chain.md
 msgid "What it pulls in"
-msgstr ""
+msgstr "它引入什么"
 
 #: docs/evaluating/supply-chain.md
 msgid "The library's own logs ([diagnostics](1)): the lines it writes, which a program sends where it wants with the logger of its choice. KMIPKit never installs a logger; the C library installs its own, which the other languages reach ([decision 0032](2))."
-msgstr ""
+msgstr "库自己的日志（[诊断](1)）：它写出的行，由程序用自选的日志记录器送往想要的地方。KMIPKit 从不安装日志记录器；C 库会安装自己的，其他语言通过它使用（[决策 0032](2)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The facade of the Rust project, which most Rust logging libraries read (`env_logger`, `tracing` with `tracing-log`...). A line that is off costs a comparison and nothing is formatted. MIT OR Apache-2.0, no `unsafe` beyond its global logger, and no dependency of its own."
-msgstr ""
+msgstr "Rust 项目的门面，大多数 Rust 日志库都读取它（`env_logger`、带 `tracing-log` 的 `tracing`……）。已关闭的行只花费一次比较，不进行任何格式化。MIT OR Apache-2.0，除全局日志记录器外没有 `unsafe`，自身没有依赖。"
 
 #: docs/evaluating/supply-chain.md
 msgid "TLS; reading certificates, keys and PKCS#12 archives; comparing secrets in constant time; and what is computed in the program: envelope encryption, blind indexes, hashes, the verification of signatures ([the whole list](1))."
-msgstr ""
+msgstr "TLS；读取证书、密钥和 PKCS#12 归档；在恒定时间内比较机密信息；以及在程序中计算的内容：信封加密、盲索引、哈希、验证签名（[完整列表](1)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The KMIP profiles require TLS 1.2 cipher suites that rustls does not implement ([decision 0008](1)). It is the Rust interface to OpenSSL: the system's, or one built into the library ([native code](2))."
-msgstr ""
+msgstr "KMIP profile 要求的 TLS 1.2 密码套件，rustls 没有实现（[决策 0008](1)）。它是 OpenSSL 的 Rust 接口：系统的 OpenSSL，或内置在库中的 OpenSSL（[原生代码](2)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "`openssl-sys` (the C declarations), `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `libc`; and `openssl-macros`, a procedural macro, with `proc-macro2`, `quote`, `syn` and `unicode-ident`."
-msgstr ""
+msgstr "`openssl-sys`（C 声明）、`bitflags`、`cfg-if`、`foreign-types`、`foreign-types-shared`、`libc`；以及过程宏 `openssl-macros`，它带来 `proc-macro2`、`quote`、`syn` 和 `unicode-ident`。"
 
 #: docs/evaluating/supply-chain.md
 msgid "[`openssl-sys`](1) and [`foreign-types`](2) (named from 1.5.0 on)"
-msgstr ""
+msgstr "[`openssl-sys`](1) 和 [`foreign-types`](2)（自 1.5.0 起明确列出）"
 
 #: docs/evaluating/supply-chain.md
 msgid "The two functions of OpenSSL that the crate `openssl` does not offer and [suite 2](1) of the envelope needs, and the one that adds a revocation list from memory, in one file ([security](2))."
-msgstr ""
+msgstr "`openssl` crate 没有提供而信封的[套件 2](1) 需要的两个 OpenSSL 函数，以及从内存添加吊销列表的函数，都在一个文件中（[安全](2)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "`openssl` is made on both and already brought them: no crate is added."
-msgstr ""
+msgstr "`openssl` 就是基于两者构建的，原本就会带来它们：没有增加任何 crate。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Nothing more than `openssl`."
-msgstr ""
+msgstr "除 `openssl` 已有的之外没有其他内容。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Reading the XML encoding."
-msgstr ""
+msgstr "读取 XML 编码。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Read-only, small, and it refuses DTDs and never fetches external entities. XML is written by KMIPKit's own code."
-msgstr ""
+msgstr "只读、小巧，拒绝 DTD，并且从不获取外部实体。XML 由 KMIPKit 自己的代码写出。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The traits through which `serde_json` hands over what it reads, one value at a time: the items of a message are made as their JSON is read, with no tree in between."
-msgstr ""
+msgstr "`serde_json` 通过这些 trait 交出它读取的内容，每次一个值：消息的条目在读取 JSON 的同时生成，中间没有树。"
 
 #: docs/evaluating/supply-chain.md
 msgid "It is what `serde_json` is written with, so it brings nothing new."
-msgstr ""
+msgstr "`serde_json` 就是用它编写的，因此它不带来任何新内容。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Reading the JSON encoding."
-msgstr ""
+msgstr "读取 JSON 编码。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The JSON parser most Rust programs already have. JSON is written by KMIPKit's own code."
-msgstr ""
+msgstr "大多数 Rust 程序已经具有的 JSON 解析器。JSON 由 KMIPKit 自己的代码写出。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Overwriting keys, passwords and plaintext in memory before it is freed ([secrets.md](1))."
-msgstr ""
+msgstr "在释放内存之前，覆盖其中的密钥、密码和明文（[secrets.md](1)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Small, and what RustCrypto and rustls use ([decision 0011](1))."
-msgstr ""
+msgstr "小巧，也是 RustCrypto 和 rustls 所使用的（[决策 0011](1)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "There is no HTTP library: the HTTPS transport is a few hundred lines of KMIPKit's own, because KMIP needs one `POST` ([decision 0010](1)). There is no logging library, serialization framework or error-handling crate in this tree: `log` is the interface a logging library implements, not one. The feature `profile-files`, which the native library of the other languages turns on, brings one: `thiserror`, which the YAML parser uses for its own error type ([below](2))."
-msgstr ""
+msgstr "没有 HTTP 库：HTTPS 传输是 KMIPKit 自己的几百行代码，因为 KMIP 只需要一个 `POST`（[决策 0010](1)）。该树中没有日志库、序列化框架或错误处理 crate：`log` 是日志库所实现的接口，它本身不是日志库。其他语言的原生库会开启 feature `profile-files`，它会带来一个：`thiserror`，由 YAML 解析器用于自己的错误类型（[见下文](2)）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What ends in your program, and what only runs when compiling"
-msgstr ""
+msgstr "哪些最终进入你的程序，哪些只在编译时运行"
 
 #: docs/evaluating/supply-chain.md
 msgid "Of the 20, five exist only while the compiler runs (`openssl-macros` and the four crates it is written with). They generate code and are not part of the binary. Leaving them out:"
-msgstr ""
+msgstr "在这 20 个中，有五个只在编译器运行期间存在（`openssl-macros` 以及用来编写它的四个 crate）。它们生成代码，不属于二进制文件。去掉它们："
 
 #: docs/evaluating/supply-chain.md
 msgid "lists the 15 that are linked: `bitflags`, `cfg-if`, `foreign-types`, `foreign-types-shared`, `itoa`, `libc`, `log`, `memchr`, `openssl`, `openssl-sys`, `roxmltree`, `serde_core`, `serde_json`, `zeroize`, `zmij`."
-msgstr ""
+msgstr "列出链接的 15 个：`bitflags`、`cfg-if`、`foreign-types`、`foreign-types-shared`、`itoa`、`libc`、`log`、`memchr`、`openssl`、`openssl-sys`、`roxmltree`、`serde_core`、`serde_json`、`zeroize`、`zmij`。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Building also runs the build script of `openssl-sys`, which finds the system's OpenSSL. It uses five more crates that are never linked: `cc`, `find-msvc-tools`, `pkg-config`, `shlex` and `vcpkg` (`cargo tree -p kmipkit -e normal,build --locked` shows them)."
-msgstr ""
+msgstr "构建时还会运行 `openssl-sys` 的构建脚本，它查找系统的 OpenSSL。它使用另外五个从不链接的 crate：`cc`、`find-msvc-tools`、`pkg-config`、`shlex` 和 `vcpkg`（可用 `cargo tree -p kmipkit -e normal,build --locked` 查看）。"
 
 #: docs/evaluating/supply-chain.md
 msgid "With the asynchronous client"
-msgstr ""
+msgstr "使用异步客户端时"
 
 #: docs/evaluating/supply-chain.md
 msgid "The feature `tokio` is off by default. Turned on, it adds `tokio` (with only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`, which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 26 crates on Linux. On Windows `tokio` also brings Microsoft's `windows-sys`."
-msgstr ""
+msgstr "feature `tokio` 默认关闭。开启后，它增加 `tokio`（只有其 `net`、`time`、`io-util` 和 `sync` 部分）和 `tokio-openssl`，两者带来 `bytes`、`mio`、`pin-project-lite` 和 `socket2`：在 Linux 上为 26 个 crate。在 Windows 上，`tokio` 还带来 Microsoft 的 `windows-sys`。"
 
 #: docs/evaluating/supply-chain.md
 msgid "With profile files"
-msgstr ""
+msgstr "使用 profile 文件时"
 
 #: docs/evaluating/supply-chain.md
 msgid "The feature `profile-files` is off by default. Turned on, it lets a program load server profiles from YAML files at run time ([format](1), [decision 0031](2)), and the tables of a vendor ([format](3)), and adds the YAML parser and what it brings: 4 crates, besides those that the macro of `openssl` has already."
-msgstr ""
+msgstr "feature `profile-files` 默认关闭。开启后，程序可以在运行时从 YAML 文件加载服务器 profile（[格式](1)、[决策 0031](2)）以及厂商的表（[格式](3)），并增加 YAML 解析器及其带来的内容：4 个 crate，不包括 `openssl` 的宏已经具有的那些。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Reading a profile file as a stream of YAML events, on which KMIPKit's loader refuses anchors, aliases, tags, keys given twice and deep nesting before it reads a value."
-msgstr ""
+msgstr "把 profile 文件作为 YAML 事件流读取，KMIPKit 的加载程序在读取值之前，会基于这些事件拒绝锚点、别名、标签、重复给出的键和过深的嵌套。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Pure Rust, YAML 1.2, maintained, and with an event API that lets the loader be strict; `serde_yaml` is archived and `serde_yml` has an advisory. It has no `unsafe` code and asks for Rust 1.85."
-msgstr ""
+msgstr "纯 Rust、YAML 1.2、有人维护，并且其事件 API 使加载程序能够做到严格；`serde_yaml` 已归档，`serde_yml` 有一份安全公告。它没有 `unsafe` 代码，要求 Rust 1.85。"
 
 #: docs/evaluating/supply-chain.md
 msgid "`arraydeque` (a ring buffer of fixed size, its look-ahead; it has `unsafe` code, in that buffer over memory not yet written), and `thiserror` with its procedural macro `thiserror-impl`."
-msgstr ""
+msgstr "`arraydeque`（固定大小的环形缓冲区，用于预读；它在该缓冲区中有针对尚未写入内存的 `unsafe` 代码），以及 `thiserror` 和它的过程宏 `thiserror-impl`。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Of the 4, one only runs in the compiler (`thiserror-impl`); `arraydeque`, `saphyr-parser` and `thiserror` are linked. The built-in profiles are generated into the library from the same files by `cargo xtask codegen`, with the same module, and need none of them."
-msgstr ""
+msgstr "在这 4 个中，有一个只在编译器中运行（`thiserror-impl`）；`arraydeque`、`saphyr-parser` 和 `thiserror` 会链接。内置的 profile 由 `cargo xtask codegen` 用同一个模块、根据同样的文件生成到库中，不需要其中任何一个。"
 
 #: docs/evaluating/supply-chain.md
 msgid "With OpenTelemetry"
-msgstr ""
+msgstr "使用 OpenTelemetry 时"
 
 #: docs/evaluating/supply-chain.md
 msgid "The feature `opentelemetry` is off by default. Turned on, it adds the OpenTelemetry API for Rust, for the metrics and spans of [`kmipkit::telemetry`](1), and what it brings: 6 crates, of which `thiserror` and its macro are those of profile files."
-msgstr ""
+msgstr "feature `opentelemetry` 默认关闭。开启后，它增加 Rust 的 OpenTelemetry API，用于 [`kmipkit::telemetry`](1) 的指标和 span，以及它带来的内容：6 个 crate，其中 `thiserror` 及其宏就是 profile 文件所用的那些。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Making a measure and a span of each call, through the providers the program installed."
-msgstr ""
+msgstr "通过程序所安装的 provider，为每次调用生成一个度量值和一个 span。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The project's own API for Rust, the one every OpenTelemetry exporter for Rust works with; only its `metrics` and `trace` parts. The program chooses the SDK and the exporter."
-msgstr ""
+msgstr "该项目自己的 Rust API，每个用于 Rust 的 OpenTelemetry 导出器都与它配合；只使用其 `metrics` 和 `trace` 部分。SDK 和导出器由程序选择。"
 
 #: docs/evaluating/supply-chain.md
 msgid "`futures-core`, `futures-sink`, `pin-project-lite`, and `thiserror` with `thiserror-impl`."
-msgstr ""
+msgstr "`futures-core`、`futures-sink`、`pin-project-lite`，以及 `thiserror` 和 `thiserror-impl`。"
 
 #: docs/evaluating/supply-chain.md
 msgid "The native library of the other languages"
-msgstr ""
+msgstr "其他语言的原生库"
 
 #: docs/evaluating/supply-chain.md
 msgid "`kmipkit-ffi` (the library `kmipkit_c`) depends on `kmipkit` with the asynchronous client and profile files, and on `tokio` and `zeroize`, which are already there, and on `log`, which is too: 30 crates, the 26 of the asynchronous client and the 4 of profile files. It also depends on `kmipkit-probe`, the [profile probe](1), which is of this repository and, on Linux and macOS, brings one crate more: `nix`, with only its `user` part, to know whose process it is before it reads the ledger of a run; what `nix` needs is there already. That makes 31. The handling of signals is only in the probe's program. The tree of Linux, which is also that of macOS (`--target` gives it on any system):"
-msgstr ""
+msgstr "`kmipkit-ffi`（库 `kmipkit_c`）依赖带有异步客户端和 profile 文件的 `kmipkit`，以及已经包括在内的 `tokio`、`zeroize` 和 `log`：共 30 个 crate，即异步客户端的 26 个和 profile 文件的 4 个。它还依赖 `kmipkit-probe`，即 [profile 探测工具](1)，后者属于本仓库，并在 Linux 和 macOS 上多带来一个 crate：`nix`，只使用其 `user` 部分，用于在读取某次运行的台账之前得知它属于谁的进程；`nix` 所需要的都已存在。这样共 31 个。对信号的处理只在探测工具的程序中。以下是 Linux 的树，macOS 的也相同（用 `--target` 可以在任何系统上得到它）："
 
 #: docs/evaluating/supply-chain.md
 msgid "Built without its `async` feature (`cargo build -p kmipkit-ffi --no-default-features`) it is the 20 of the first tree and the 4 of profile files."
-msgstr ""
+msgstr "不带其 `async` feature 构建时（`cargo build -p kmipkit-ffi --no-default-features`），为第一个树的 20 个加上 profile 文件的 4 个。"
 
 #: docs/evaluating/supply-chain.md
 msgid "Built with its feature `vendored-openssl`, as the macOS and Windows archives of a release, every Python wheel and [other files](1) are ([why](2)), one more crate comes in: `openssl-src` (400.0.3+4.0.4 in `Cargo.lock`), which carries the source of OpenSSL 4.0.4 ([why this one](3)). Its code runs only at build time, but what it compiles, OpenSSL, is linked into the library: in those files OpenSSL is part of what KMIPKit ships."
-msgstr ""
+msgstr "使用其 feature `vendored-openssl` 构建时，如发布版本的 macOS 和 Windows 归档、每个 Python wheel 以及[其他文件](1)（[原因](2)），会多一个 crate：`openssl-src`（在 `Cargo.lock` 中为 400.0.3+4.0.4），它带有 OpenSSL 4.0.4 的源代码（[为什么选这个版本](3)）。它的代码只在构建时运行，但它所编译的 OpenSSL 会链接到库中：在这些文件中，OpenSSL 是 KMIPKit 所分发内容的一部分。"
 
 #: docs/evaluating/supply-chain.md
 msgid "What is in `Cargo.lock` and not in the library"
-msgstr ""
+msgstr "在 `Cargo.lock` 中但不在库中的内容"
 
 #: docs/evaluating/supply-chain.md
 msgid "`Cargo.lock` lists 150 packages: the 12 of this workspace and 138 from crates.io. More than the trees above, because it also holds:"
-msgstr ""
+msgstr "`Cargo.lock` 列出 150 个包：本工作区的 12 个，以及来自 crates.io 的 138 个。它比上面的树多，因为还包括："
 
 #: docs/evaluating/supply-chain.md
 msgid "**the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they bring, to read the OASIS documents and generate code, and `pulldown-cmark` with `unicase`, to read the pages of the documentation that are [translated](1). Its output is committed, so building the library never runs it, and the library has no build script of its own;"
-msgstr ""
+msgstr "**仓库的工具**，`crates/xtask`：`zip`、`sha2` 以及它们带来的内容，用来读取 OASIS 文档并生成代码；以及 `pulldown-cmark` 和 `unicase`，用来读取[需要翻译](1)的文档页面。它的输出已提交，因此构建库时从不运行它，并且库自身没有构建脚本；"
 
 #: docs/evaluating/supply-chain.md
 msgid "**what only the program `kmipkit-probe` uses** (`crates/kmipkit-probe`, with its feature `command`): `signal-hook` and what it brings (`signal-hook-registry`, `errno`), so that Ctrl-C ends a run through its cleanup;"
