@@ -12939,607 +12939,607 @@ msgstr "Verlangt das Token eine [PIN](1), verwenden Sie den Agent: `ssh-add` gib
 
 #: docs/pkcs11.md
 msgid "SSH makes the hash itself and has it signed. A server that hashes it again cannot serve it: Utimaco ESKM 8.54.9 ([E5](1)). The module notices, and fails instead of giving a wrong signature. The programs that send the whole message, such as Java, work with such a server. PSS works on that one only for a program that asks for the longest salt, which Java does not ([E29](2))."
-msgstr ""
+msgstr "SSH berechnet den Hash selbst und lässt ihn signieren. Ein Server, der ihn noch einmal hasht, kann es nicht bedienen: Utimaco ESKM 8.54.9 ([E5](1)). Das Modul bemerkt es und schlägt fehl, statt eine falsche Signatur zu geben. Die Programme, die die ganze Nachricht senden, wie Java, funktionieren mit einem solchen Server. PSS funktioniert auf diesem nur für ein Programm, das das längste Salt verlangt, was Java nicht tut ([E29](2))."
 
 #: docs/pkcs11.md
 msgid "The JDK has a provider for PKCS#11. With this file:"
-msgstr ""
+msgstr "Das JDK hat einen Provider für PKCS#11. Mit dieser Datei:"
 
 #: docs/pkcs11.md
 msgid "An RSA or EC key is in the `KeyStore` only if its certificate is in the KMS, and its alias there is the *Name* of the certificate. [`Token.java`](1) is a whole program: it signs with RSA (PKCS#1 v1.5 and PSS) and encrypts with AES (CBC and GCM). And `jarsigner` signs code:"
-msgstr ""
+msgstr "Ein RSA- oder EC-Schlüssel ist nur dann im `KeyStore`, wenn sein Zertifikat im KMS ist, und sein Alias dort ist der *Name* des Zertifikats. [`Token.java`](1) ist ein ganzes Programm: Es signiert mit RSA (PKCS#1 v1.5 und PSS) und verschlüsselt mit AES (CBC und GCM). Und `jarsigner` signiert Code:"
 
 #: docs/pkcs11.md
 msgid "AWS KMS can use a key that stays outside AWS, through a proxy that you run. The sample proxy that AWS publishes speaks PKCS#11, and with this module the key is that of a KMIP server: [an external key store of AWS KMS](1)."
-msgstr ""
+msgstr "AWS KMS kann einen Schlüssel verwenden, der außerhalb von AWS bleibt, über einen Proxy, den Sie betreiben. Der Beispiel-Proxy, den AWS veröffentlicht, spricht PKCS#11, und mit diesem Modul ist der Schlüssel der eines KMIP-Servers: [ein externer Schlüsselspeicher von AWS KMS](1)."
 
 #: docs/pkcs11.md
 msgid "Functions and mechanisms"
-msgstr ""
+msgstr "Funktionen und Mechanismen"
 
 #: docs/pkcs11.md
 msgid "PKCS#11 2.40, which programs of version 3 use too. The module exports `C_GetFunctionList` (and `OSSL_provider_init`, for [OpenSSL](1)), and the list has:"
-msgstr ""
+msgstr "PKCS#11 2.40, das auch Programme der Version 3 verwenden. Das Modul exportiert `C_GetFunctionList` (und `OSSL_provider_init`, für [OpenSSL](1)), und die Liste enthält:"
 
 #: docs/pkcs11.md
 msgid "General"
-msgstr ""
+msgstr "Allgemein"
 
 #: docs/pkcs11.md
 msgid "Slots and tokens"
-msgstr ""
+msgstr "Slots und Tokens"
 
 #: docs/pkcs11.md
 msgid "Sessions"
-msgstr ""
+msgstr "Sitzungen"
 
 #: docs/pkcs11.md
 msgid "`C_Sign*`, `C_Verify*`, `C_Encrypt*`, `C_Decrypt*`, `C_Digest*`, whole or in parts"
-msgstr ""
+msgstr "`C_Sign*`, `C_Verify*`, `C_Encrypt*`, `C_Decrypt*`, `C_Digest*`, ganz oder in Teilen"
 
 #: docs/pkcs11.md
 msgid "Random numbers"
-msgstr ""
+msgstr "Zufallszahlen"
 
 #: docs/pkcs11.md
 msgid "`C_GenerateRandom`, from 1.5.0 on. `C_SeedRandom` is `CKR_RANDOM_SEED_NOT_SUPPORTED`"
-msgstr ""
+msgstr "`C_GenerateRandom`, ab 1.5.0. `C_SeedRandom` ist `CKR_RANDOM_SEED_NOT_SUPPORTED`"
 
 #: docs/pkcs11.md
 msgid "Any other, `C_DigestKey` and the ones with `Recover` among them, answers `CKR_FUNCTION_NOT_SUPPORTED`. (`C_GetFunctionStatus` and `C_CancelFunction`, `CKR_FUNCTION_NOT_PARALLEL`, as the standard says.)"
-msgstr ""
+msgstr "Jede andere, darunter `C_DigestKey` und die mit `Recover`, antwortet `CKR_FUNCTION_NOT_SUPPORTED`. (`C_GetFunctionStatus` und `C_CancelFunction` antworten `CKR_FUNCTION_NOT_PARALLEL`, wie der Standard es sagt.)"
 
 #: docs/pkcs11.md
 msgid "Mechanism"
-msgstr ""
+msgstr "Mechanismus"
 
 #: docs/pkcs11.md
 msgid "Sign, verify"
-msgstr ""
+msgstr "Signieren, verifizieren"
 
 #: docs/pkcs11.md
 msgid "Signed in the KMS; verified in the module"
-msgstr ""
+msgstr "Signiert im KMS; verifiziert im Modul"
 
 #: docs/pkcs11.md
 msgid "Encrypt, decrypt"
-msgstr ""
+msgstr "Verschlüsseln, entschlüsseln"
 
 #: docs/pkcs11.md
 msgid "Digest"
-msgstr ""
+msgstr "Digest"
 
 #: docs/pkcs11.md
 msgid "In the module"
-msgstr ""
+msgstr "Im Modul"
 
 #: docs/pkcs11.md
 msgid "Any other is `CKR_MECHANISM_INVALID`. `CKM_RSA_PKCS` signs the *DigestInfo* of SHA-1, SHA-224, SHA-256, SHA-384 or SHA-512 and nothing else, since KMIP signs a hash that it knows. That is what TLS 1.2, SSH and OpenSSL give it; anything else is `CKR_DATA_INVALID`. For the same reason `CKM_ECDSA` takes only what is as long as one of those hashes (20, 28, 32, 48 or 64 bytes), and `CKM_RSA_PKCS_PSS` only the length of the hash in its parameters; another length is `CKR_DATA_LEN_RANGE`."
-msgstr ""
+msgstr "Jeder andere ist `CKR_MECHANISM_INVALID`. `CKM_RSA_PKCS` signiert das *DigestInfo* von SHA-1, SHA-224, SHA-256, SHA-384 oder SHA-512 und sonst nichts, weil KMIP einen Hash signiert, den es kennt. Das ist, was TLS 1.2, SSH und OpenSSL ihm geben; alles andere ist `CKR_DATA_INVALID`. Aus demselben Grund nimmt `CKM_ECDSA` nur, was so lang ist wie einer dieser Hashes (20, 28, 32, 48 oder 64 Bytes), und `CKM_RSA_PKCS_PSS` nur die Länge des Hashes in seinen Parametern; eine andere Länge ist `CKR_DATA_LEN_RANGE`."
 
 #: docs/pkcs11.md
 msgid "A key or parameters of PSS that OpenSSL refuses to verify with are an error when the operation begins, from 1.5.0 on, and the KMS is not asked: `CKR_KEY_SIZE_RANGE` or `CKR_MECHANISM_PARAM_INVALID`. What it refuses only later (a salt longer than the hash, or the hash of a *DigestInfo*) has the second code when the operation ends. Without its FIPS provider, OpenSSL refuses none of the table. With it, version 3.6.3, it refused RSA keys of less than 1024 bits and, installed with `-pedantic`, a salt longer than the hash. The provider of a distribution may refuse more: the least RSA key that `C_GetMechanismInfo` gives, 1024 or 2048 bits, is the least that the OpenSSL in use verifies."
-msgstr ""
+msgstr "Ein Schlüssel oder PSS-Parameter, mit denen OpenSSL zu verifizieren ablehnt, sind ab 1.5.0 ein Fehler, wenn die Operation beginnt, und das KMS wird nicht gefragt: `CKR_KEY_SIZE_RANGE` oder `CKR_MECHANISM_PARAM_INVALID`. Was es erst später ablehnt (ein Salt, das länger als der Hash ist, oder den Hash eines *DigestInfo*), hat den zweiten Code, wenn die Operation endet. Ohne seinen FIPS-Provider lehnt OpenSSL nichts aus der Tabelle ab. Mit ihm, Version 3.6.3, lehnte es RSA-Schlüssel mit weniger als 1024 Bit ab und, mit `-pedantic` installiert, ein Salt, das länger als der Hash ist. Der Provider einer Distribution kann mehr ablehnen: Der kleinste RSA-Schlüssel, den `C_GetMechanismInfo` angibt, 1024 oder 2048 Bit, ist der kleinste, mit dem das verwendete OpenSSL verifiziert."
 
 #: docs/pkcs11.md
 msgid "**The random bytes of `C_GenerateRandom` are not of the KMS**: the OpenSSL that the module uses makes them, in the program's machine. KMIP has an operation for it, *RNG Retrieve*, but not every server has the operation, and it would be one more request for each IV. A program that has to use the generator of the KMS asks for it with [the library](1)."
-msgstr ""
+msgstr "**Die Zufallsbytes von `C_GenerateRandom` stammen nicht vom KMS**: Das OpenSSL, das das Modul verwendet, erzeugt sie, auf der Maschine des Programms. KMIP hat dafür eine Operation, *RNG Retrieve*, aber nicht jeder Server hat sie, und es wäre eine weitere Anfrage für jeden IV. Ein Programm, das den Generator des KMS verwenden muss, fragt ihn mit [der Bibliothek](1)."
 
 #: docs/pkcs11.md
 msgid "An operation takes up to 15 MiB of data. What is encrypted or decrypted in parts is kept until the last one, and comes out then."
-msgstr ""
+msgstr "Eine Operation nimmt bis zu 15 MiB Daten. Was in Teilen verschlüsselt oder entschlüsselt wird, wird bis zum letzten behalten und kommt dann heraus."
 
 #: docs/pkcs11.md
 msgid "**Each signature is verified** with the public key before a program gets it. One that is not right, from a server that understood something else, is `CKR_FUNCTION_FAILED`. So is what the KMS says it encrypted with an IV that is not the one of the program. If OpenSSL cannot check a signature here, that is `CKR_FUNCTION_FAILED` too, or the code of [what it refuses](1), and the log says so: it is not a fault of the KMS."
-msgstr ""
+msgstr "**Jede Signatur wird verifiziert**, mit dem öffentlichen Schlüssel, bevor ein Programm sie bekommt. Eine, die nicht stimmt, von einem Server, der etwas anderes verstanden hat, ist `CKR_FUNCTION_FAILED`. Ebenso, was das KMS mit einem IV verschlüsselt haben will, der nicht der des Programms ist. Kann OpenSSL eine Signatur hier nicht prüfen, ist das ebenfalls `CKR_FUNCTION_FAILED` oder der Code dessen, [was es ablehnt](1), und das Log sagt es: Es ist kein Fehler des KMS."
 
 #: docs/pkcs11.md
 msgid "**No secret in a log.** `KMIPKIT_LOG=info` says what fails and why, in the standard error or in the file of `KMIPKIT_LOG_FILE` ([logs](1)). PKCS#11 has only numbers for errors, so look there first. When it starts it also says which OpenSSL it has and [whether its FIPS module is in use](2), from 1.5.0 on."
-msgstr ""
+msgstr "**Kein Geheimnis in einem Log.** `KMIPKIT_LOG=info` sagt, was fehlschlägt und warum, auf der Standardfehlerausgabe oder in der Datei von `KMIPKIT_LOG_FILE` ([Logs](1)). PKCS#11 hat nur Zahlen für Fehler, sehen Sie also dort zuerst nach. Beim Start sagt es ab 1.5.0 auch, welches OpenSSL es hat und [ob dessen FIPS-Modul verwendet wird](2)."
 
 #: docs/pkcs11.md
 msgid "**In a program with more rights than who runs it** (setuid) the module does not start: that person wrote `KMIP_CONFIG`."
-msgstr ""
+msgstr "**In einem Programm mit mehr Rechten, als der hat, der es ausführt** (setuid), startet das Modul nicht: Diese Person hat `KMIP_CONFIG` geschrieben."
 
 #: docs/pkcs11.md
 msgid "**A child of a process** starts again, with connections of its own, as PKCS#11 says. When it calls `C_Initialize`, the module erases from the child's memory the configuration that the parent had read (the client's key and the password in it) and the data of the parent's unfinished operations, but for what another thread of the parent was using at the `fork`. It does **not** erase what the parent's connections keep, if it had made any: the client's key, and the password or the PIN. To close them in the child would close them for the parent. They stay there until the child ends or runs another program (`exec`); a child that must not have them has to do one of the two."
-msgstr ""
+msgstr "**Ein Kind eines Prozesses** beginnt von vorn, mit eigenen Verbindungen, wie PKCS#11 es sagt. Wenn es `C_Initialize` aufruft, löscht das Modul aus dem Speicher des Kindes die Konfiguration, die der Elternprozess gelesen hatte (den Schlüssel des Clients und das Passwort darin), und die Daten der nicht beendeten Operationen des Elternprozesses, außer dem, was ein anderer Thread des Elternprozesses beim `fork` gerade verwendet hat. Es löscht **nicht**, was die Verbindungen des Elternprozesses enthalten, falls er welche geöffnet hatte: den Schlüssel des Clients und das Passwort oder die PIN. Sie im Kind zu schließen würde sie für den Elternprozess schließen. Sie bleiben dort, bis das Kind endet oder ein anderes Programm ausführt (`exec`); ein Kind, das sie nicht haben darf, muss eines von beidem tun."
 
 #: docs/pkcs11.md
 msgid "**A request that was lost** with its connection is sent once more. A signature may then count twice for a key with a *Usage Limits*."
-msgstr ""
+msgstr "**Eine Anfrage, die mit ihrer Verbindung verloren ging**, wird noch einmal gesendet. Eine Signatur kann dann bei einem Schlüssel mit *Usage Limits* zweimal zählen."
 
 #: docs/pkcs11.md
 msgid "**Who can read the client's key** of the configuration can use the keys the KMS gives that client. Protect it as you would the key itself, and give each program a client of its own."
-msgstr ""
+msgstr "**Wer den Schlüssel des Clients lesen kann**, der in der Konfiguration steht, kann die Schlüssel verwenden, die das KMS diesem Client gibt. Schützen Sie ihn, wie Sie den Schlüssel selbst schützen würden, und geben Sie jedem Programm einen eigenen Client."
 
 #: docs/pkcs11.md
 msgid "When something fails"
-msgstr ""
+msgstr "Wenn etwas fehlschlägt"
 
 #: docs/pkcs11.md
 msgid "Look at"
-msgstr ""
+msgstr "Nachsehen bei"
 
 #: docs/pkcs11.md
 msgid "`CKR_GENERAL_ERROR` when it starts"
-msgstr ""
+msgstr "`CKR_GENERAL_ERROR` beim Start"
 
 #: docs/pkcs11.md
 msgid "The configuration: `KMIPKIT_LOG=error` says the file and the line"
-msgstr ""
+msgstr "Die Konfiguration: `KMIPKIT_LOG=error` nennt die Datei und die Zeile"
 
 #: docs/pkcs11.md
 msgid "The connection: [`kmipkit config check`](1) with the same file"
-msgstr ""
+msgstr "Die Verbindung: [`kmipkit config check`](1) mit derselben Datei"
 
 #: docs/pkcs11.md
 msgid "No objects"
-msgstr ""
+msgstr "Keine Objekte"
 
 #: docs/pkcs11.md
 msgid "`KMIPKIT_LOG=debug` says each one that is left out. Most often: no public key linked to the private one, a key that is not *Active*, a PIN that was not given"
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug` nennt jedes, das ausgelassen wird. Am häufigsten: kein öffentlicher Schlüssel, der mit dem privaten verknüpft ist, ein Schlüssel, der nicht *Active* ist, eine PIN, die nicht angegeben wurde"
 
 #: docs/pkcs11.md
 msgid "The *Cryptographic Usage Mask* or the *State* of the key, or what the KMS lets that client do"
-msgstr ""
+msgstr "Die *Cryptographic Usage Mask* oder der *State* des Schlüssels, oder was das KMS diesen Client tun lässt"
 
 #: docs/pkcs11.md
 msgid "What OpenSSL [refuses to verify](1), its FIPS provider above all"
-msgstr ""
+msgstr "Was OpenSSL [zu verifizieren ablehnt](1), vor allem sein FIPS-Provider"
 
 #: docs/pkcs11.md
 msgid "The log: the answer of the KMS, or that a signature could not be checked here. A server with habits of its own may need its [profile](1)"
-msgstr ""
+msgstr "Das Log: die Antwort des KMS, oder dass sich eine Signatur hier nicht prüfen ließ. Ein Server mit eigenen Gewohnheiten braucht womöglich sein [Profil](1)"
 
 #: docs/pkcs11.md
 msgid "The program prints the errors of the provider with those of its OpenSSL, as far as it prints them:"
-msgstr ""
+msgstr "Das Programm gibt die Fehler des Providers mit denen seines OpenSSL aus, soweit es sie ausgibt:"
 
 #: docs/pkcs11.md
 msgid "`DECODER routines::unsupported`, or `PEM lib` in Python"
-msgstr ""
+msgstr "`DECODER routines::unsupported`, oder `PEM lib` in Python"
 
 #: docs/pkcs11.md
 msgid "The module was not loaded, or the file is not one with an address: `OPENSSL_CONF`, the path in it, and `nodejs_conf` for Node.js"
-msgstr ""
+msgstr "Das Modul wurde nicht geladen, oder die Datei enthält keine Adresse: `OPENSSL_CONF`, der Pfad darin, und `nodejs_conf` für Node.js"
 
 #: docs/pkcs11.md
 msgid "What follows it, if the program prints it; if not, `KMIPKIT_LOG=error` says why"
-msgstr ""
+msgstr "Was darauf folgt, wenn das Programm es ausgibt; wenn nicht, sagt `KMIPKIT_LOG=error`, warum"
 
 #: docs/pkcs11.md
 msgid "Decryption with RSA, Ed25519, post-quantum signatures, other modes of AES, HMAC, wrapping and deriving keys, making and destroying objects, the interfaces of PKCS#11 3, and authentication for each use of a key. If a program needs one, open an [issue](1)."
-msgstr ""
+msgstr "Entschlüsseln mit RSA, Ed25519, Post-Quanten-Signaturen, andere Modi von AES, HMAC, Schlüssel verpacken und ableiten, Objekte erzeugen und vernichten, die Schnittstellen von PKCS#11 3 und die Authentifizierung für jede Verwendung eines Schlüssels. Braucht ein Programm eines davon, eröffnen Sie ein [Issue](1)."
 
 #: docs/pkcs11.md
 msgid "Against the fake KMIP server of the repository, which signs and encrypts: every mechanism, wrong and hostile arguments, threads and `fork`, through the functions that a program in C calls. `tests/provider.rs` makes handshakes with the module as a provider, in the Python, the Node.js and the OpenSSL that are there. `tests/programs.rs` runs the programs of this page with these configurations; one that is not installed is skipped, and says so. [`pkcs11-build.yml`](1) builds the files as they are released and tries them, on Linux with every program of this page, from the packages of Debian 13, but for Node.js, which is that of nodejs.org, and .NET 10. The one with [the OpenSSL of the system](2) is tried there too, through its functions and with `pkcs11-tool`, SSH and Java, as Debian is and with OpenSSL's FIPS provider alone."
-msgstr ""
+msgstr "Gegen den simulierten KMIP-Server des Repositorys, der signiert und verschlüsselt: jeder Mechanismus, falsche und feindliche Argumente, Threads und `fork`, über die Funktionen, die ein Programm in C aufruft. `tests/provider.rs` macht Handshakes mit dem Modul als Provider, in dem Python, dem Node.js und dem OpenSSL, die da sind. `tests/programs.rs` führt die Programme dieser Seite mit diesen Konfigurationen aus; eines, das nicht installiert ist, wird übersprungen, und das wird gesagt. [`pkcs11-build.yml`](1) baut die Dateien, wie sie veröffentlicht werden, und probiert sie aus, unter Linux mit jedem Programm dieser Seite, aus den Paketen von Debian 13, außer Node.js, das von nodejs.org stammt, und .NET 10. Die mit [dem OpenSSL des Systems](2) wird dort auch ausprobiert, über ihre Funktionen und mit `pkcs11-tool`, SSH und Java, so wie Debian ist und allein mit dem FIPS-Provider von OpenSSL."
 
 #: docs/pkcs11.md
 msgid "[`tests/aws-xks/run.sh`](1) runs the tests of AWS's client for [external key stores](2) through its sample proxy, in [`pkcs11.yml`](3) too."
-msgstr ""
+msgstr "[`tests/aws-xks/run.sh`](1) führt die Tests des AWS-Clients für [externe Schlüsselspeicher](2) über dessen Beispiel-Proxy aus, auch in [`pkcs11.yml`](3)."
 
 #: docs/pkcs11.md
 msgid "On 2026-12-26 a module linked to the system's OpenSSL 3.5.5 was tried on Linux x86-64 against the fake server, without the FIPS provider and with that of OpenSSL 3.6.3, installed as usual and with `-pedantic`: its functions, SSH (`ssh-keygen -D`, the agent), the `KeyStore` of Java and `jarsigner` work in the three. So do its functions with OpenSSL 3.0.13, in Ubuntu 24.04."
-msgstr ""
+msgstr "Am 2026-12-26 wurde ein gegen das OpenSSL 3.5.5 des Systems gelinktes Modul unter Linux x86-64 gegen den simulierten Server ausprobiert, ohne den FIPS-Provider und mit dem von OpenSSL 3.6.3, wie üblich und mit `-pedantic` installiert: Seine Funktionen, SSH (`ssh-keygen -D`, der Agent), der `KeyStore` von Java und `jarsigner` funktionieren in allen drei Fällen. Ebenso seine Funktionen mit OpenSSL 3.0.13 in Ubuntu 24.04."
 
 #: docs/pkcs11.md
 msgid "On 2026-12-23 it was tried against Cosmian KMS 5.30.0: every mechanism of signing and of AES, with pairs made there and pairs registered with `register.rs`, and SSH and Java as this page says (`ssh-keygen -D`, the agent, the `KeyStore`, `jarsigner`). The same day, against Utimaco ESKM 8.54.9, over KMIP 2.1 and 3.0: what hashes the message (RSA PKCS#1 v1.5, ECDSA), AES, `ssh-keygen -D`, the `KeyStore` and `jarsigner` work; what is given a hash does not, the agent of SSH among them, nor PSS but with the longest salt."
-msgstr ""
+msgstr "Am 2026-12-23 wurde es gegen Cosmian KMS 5.30.0 ausprobiert: jeder Mechanismus zum Signieren und von AES, mit dort erzeugten Paaren und mit `register.rs` registrierten, sowie SSH und Java, wie diese Seite es sagt (`ssh-keygen -D`, der Agent, der `KeyStore`, `jarsigner`). Am selben Tag gegen Utimaco ESKM 8.54.9, über KMIP 2.1 und 3.0: Was die Nachricht hasht (RSA PKCS#1 v1.5, ECDSA), AES, `ssh-keygen -D`, der `KeyStore` und `jarsigner` funktionieren; was einen Hash bekommt, nicht, darunter der Agent von SSH, und PSS nur mit dem längsten Salt."
 
 #: docs/pkcs11.md
 msgid "On 2026-12-24 the released file of 1.3.0 for `linux-x86_64` was tried against Cosmian KMS 5.30.0 with a token that asks for a PIN: `C_Login`, the agent of SSH and its signatures, `ssh-keygen -D`, `keytool -list` and AES-GCM from Java work with it. A wrong PIN could not be tried, since that server takes [any](1)."
-msgstr ""
+msgstr "Am 2026-12-24 wurde die veröffentlichte Datei von 1.3.0 für `linux-x86_64` gegen Cosmian KMS 5.30.0 mit einem Token ausprobiert, das eine PIN verlangt: `C_Login`, der Agent von SSH und seine Signaturen, `ssh-keygen -D`, `keytool -list` und AES-GCM aus Java funktionieren damit. Eine falsche PIN ließ sich nicht ausprobieren, weil dieser Server [jede](1) annimmt."
 
 #: docs/pkcs11.md
 msgid "The same day and with the same file, `pkcs11-tool`, OpenSSL (`dgst`, `s_server`, and `req -x509` to make a certificate) and nginx were tried against both servers as this page says, with the packages of Debian 13 (OpenSC 0.26.1, OpenSSL 3.5, `pkcs11-provider` 1.0) and nginx 1.31.11, without a PIN:"
-msgstr ""
+msgstr "Am selben Tag und mit derselben Datei wurden `pkcs11-tool`, OpenSSL (`dgst`, `s_server` und `req -x509`, um ein Zertifikat zu erzeugen) und nginx gegen beide Server ausprobiert, wie diese Seite es sagt, mit den Paketen von Debian 13 (OpenSC 0.26.1, OpenSSL 3.5, `pkcs11-provider` 1.0) und nginx 1.31.11, ohne PIN:"
 
 #: docs/pkcs11.md
 msgid "Works but for PSS, which it asks for with the salt of the size of the hash"
-msgstr ""
+msgstr "Funktioniert, außer PSS, das es mit dem Salt in der Größe des Hashes verlangt"
 
 #: docs/pkcs11.md
 msgid "Work, RSA and EC"
-msgstr ""
+msgstr "Funktionieren, RSA und EC"
 
 #: docs/pkcs11.md
 msgid "TLS 1.2 and 1.3 with an EC key, in `s_server` and nginx"
-msgstr ""
+msgstr "TLS 1.2 und 1.3 mit einem EC-Schlüssel, in `s_server` und nginx"
 
 #: docs/pkcs11.md
 msgid "Work"
-msgstr ""
+msgstr "Funktionieren"
 
 #: docs/pkcs11.md
 msgid "TLS 1.2 and 1.3 with an RSA key"
-msgstr ""
+msgstr "TLS 1.2 und 1.3 mit einem RSA-Schlüssel"
 
 #: docs/pkcs11.md
 msgid "Fail, for PSS. In nginx, TLS 1.2 with the two lines [above](1) works"
-msgstr ""
+msgstr "Schlagen fehl, wegen PSS. In nginx funktioniert TLS 1.2 mit den beiden Zeilen [oben](1)"
 
 #: docs/pkcs11.md
 msgid "On ESKM the EC keys were registered, since it makes none. No PIN has been tried there, nor has any server refused one."
-msgstr ""
+msgstr "Auf ESKM wurden die EC-Schlüssel registriert, weil es keine erzeugt. Eine PIN wurde dort nicht ausprobiert, und kein Server hat bisher eine abgelehnt."
 
 #: docs/pkcs11.md
 msgid "On 2026-12-24 too, TLS servers in Python 3.14, Node.js 26 and .NET 10, in Debian 13, were tried against Cosmian KMS 5.30.0 with an EC key and an RSA one, in TLS 1.2 and 1.3: all work, .NET with an EC key only from 1.4.0 on. They have not been tried against ESKM."
-msgstr ""
+msgstr "Ebenfalls am 2026-12-24 wurden TLS-Server in Python 3.14, Node.js 26 und .NET 10, unter Debian 13, gegen Cosmian KMS 5.30.0 mit einem EC-Schlüssel und einem RSA-Schlüssel ausprobiert, in TLS 1.2 und 1.3: Alle funktionieren, .NET mit einem EC-Schlüssel erst ab 1.4.0. Gegen ESKM wurden sie nicht ausprobiert."
 
 #: docs/pkcs11.md
 msgid "On 2026-12-26 the module as a [provider of OpenSSL](1) was tried against Cosmian KMS 5.30.0, on Linux: Python 3.14 and Node.js 26 make handshakes of TLS 1.2 and 1.3 with an RSA key and with keys on P-256, P-384 and P-521. Python makes them from several threads at once and in a child of the process too. This has not been tried against ESKM either."
-msgstr ""
+msgstr "Am 2026-12-26 wurde das Modul als [Provider von OpenSSL](1) gegen Cosmian KMS 5.30.0 ausprobiert, unter Linux: Python 3.14 und Node.js 26 machen Handshakes von TLS 1.2 und 1.3 mit einem RSA-Schlüssel und mit Schlüsseln auf P-256, P-384 und P-521. Python macht sie auch aus mehreren Threads gleichzeitig und in einem Kind des Prozesses. Auch das wurde nicht gegen ESKM ausprobiert."
 
 #: docs/pkcs11.md
 msgid "On 2026-12-27 the module with OpenSSL 4.0.4 inside, which is that of 1.5.1, was tried against the fake server on Linux x86-64: its functions and, as a provider, handshakes of TLS 1.2 and 1.3 in Python 3.14 and in OpenSSL 3.5.5, and in Node.js 26, whose OpenSSL is 3.5.9."
-msgstr ""
+msgstr "Am 2026-12-27 wurde das Modul mit OpenSSL 4.0.4 darin, das das von 1.5.1 ist, gegen den simulierten Server unter Linux x86-64 ausprobiert: seine Funktionen und, als Provider, Handshakes von TLS 1.2 und 1.3 in Python 3.14 und in OpenSSL 3.5.5 sowie in Node.js 26, dessen OpenSSL 3.5.9 ist."
 
 #: docs/aws-external-key-store.md
 msgid "An external key store of AWS KMS"
-msgstr ""
+msgstr "Ein externer Schlüsselspeicher von AWS KMS"
 
 #: docs/aws-external-key-store.md
 msgid "From 1.5.0 on. The services of AWS encrypt your data with keys of AWS KMS. With an *external key store* (AWS calls it XKS), the root key is not in AWS: it is in your KMIP server, and AWS KMS asks for each operation through a proxy that you run. If you stop answering, AWS KMS can open nothing more that was encrypted with it."
-msgstr ""
+msgstr "Ab 1.5.0. Die Dienste von AWS verschlüsseln Ihre Daten mit Schlüsseln von AWS KMS. Mit einem *externen Schlüsselspeicher* (AWS nennt ihn XKS) ist der Wurzelschlüssel nicht in AWS: Er liegt in Ihrem KMIP-Server, und AWS KMS fragt für jede Operation über einen Proxy, den Sie betreiben. Wenn Sie nicht mehr antworten, kann AWS KMS nichts mehr öffnen, was mit ihm verschlüsselt wurde."
 
 #: docs/aws-external-key-store.md
 msgid "AWS publishes [a sample of that proxy](1), which speaks PKCS#11. With [the PKCS#11 module](2) of KMIPKit, it uses the keys of any KMIP server."
-msgstr ""
+msgstr "AWS veröffentlicht [ein Beispiel dieses Proxys](1), das PKCS#11 spricht. Mit [dem PKCS#11-Modul](2) von KMIPKit verwendet er die Schlüssel eines beliebigen KMIP-Servers."
 
 #: docs/aws-external-key-store.md
 msgid "AWS KMS encrypts first with a key of its own, and then asks you to encrypt the result. So the proxy and your KMS never see your data, and AWS never sees your key."
-msgstr ""
+msgstr "AWS KMS verschlüsselt zuerst mit einem eigenen Schlüssel und bittet Sie dann, das Ergebnis zu verschlüsseln. Der Proxy und Ihr KMS sehen Ihre Daten also nie, und AWS sieht Ihren Schlüssel nie."
 
 #: docs/aws-external-key-store.md
 msgid "If you want AWS to have a copy of a key that you made, and to depend on nobody after that, you want [BYOK](1) and not this."
-msgstr ""
+msgstr "Wenn AWS eine Kopie eines Schlüssels haben soll, den Sie erzeugt haben, und danach von niemandem abhängen soll, wollen Sie [BYOK](1) und nicht dies."
 
 #: docs/aws-external-key-store.md
 msgid "**A destroyed key is the data lost for ever.** Nobody can get it back, AWS included. Before you use a key, have a backup of the KMIP server that you have restored once."
-msgstr ""
+msgstr "**Ein vernichteter Schlüssel bedeutet, dass die Daten für immer verloren sind.** Niemand kann ihn zurückholen, auch AWS nicht. Bevor Sie einen Schlüssel verwenden, haben Sie ein Backup des KMIP-Servers, das Sie einmal wiederhergestellt haben."
 
 #: docs/aws-external-key-store.md
 msgid "**While the proxy or the KMIP server is down, AWS cannot decrypt.** What needs the key stops with them. Your KMS becomes part of whatever you run in AWS."
-msgstr ""
+msgstr "**Solange der Proxy oder der KMIP-Server nicht erreichbar ist, kann AWS nicht entschlüsseln.** Was den Schlüssel braucht, steht mit ihnen still. Ihr KMS wird Teil von allem, was Sie in AWS betreiben."
 
 #: docs/aws-external-key-store.md
 msgid "**The proxy is a door from outside to your key server.** Whoever has its SigV4 credential can encrypt and decrypt with the keys it lists. Put it in a machine of its own, let only AWS in, and let it reach nothing but the KMIP server."
-msgstr ""
+msgstr "**Der Proxy ist eine Tür von außen zu Ihrem Schlüsselserver.** Wer seine SigV4-Zugangsdaten hat, kann mit den Schlüsseln, die er auflistet, verschlüsseln und entschlüsseln. Setzen Sie ihn auf eine eigene Maschine, lassen Sie nur AWS hinein, und lassen Sie ihn nichts als den KMIP-Server erreichen."
 
 #: docs/aws-external-key-store.md
 msgid "**What was tried.** The proxy with AWS's [test client](1): its 49 tests pass with the test server of this repository, with Cosmian KMS 5.31.0 and with the PQCToday laboratory server (KMIP 3.0). **It was not tried with AWS itself**: the project has no account there. AWS calls its proxy a sample. Whoever runs it answers for it: read it, keep its dependencies up to date, and watch it."
-msgstr ""
+msgstr "**Was ausprobiert wurde.** Der Proxy mit dem [Testclient](1) von AWS: Seine 49 Tests bestehen mit dem Testserver dieses Repositorys, mit Cosmian KMS 5.31.0 und mit dem Laborserver PQCToday (KMIP 3.0). **Mit AWS selbst wurde es nicht ausprobiert**: Das Projekt hat dort kein Konto. AWS nennt seinen Proxy ein Beispiel. Wer ihn betreibt, ist dafür verantwortlich: Lesen Sie ihn, halten Sie seine Abhängigkeiten aktuell, und überwachen Sie ihn."
 
 #: docs/aws-external-key-store.md
 msgid "What AWS takes"
-msgstr ""
+msgstr "Was AWS annimmt"
 
 #: docs/aws-external-key-store.md
 msgid "From [the pages of AWS](1), read on 2026-12-27."
-msgstr ""
+msgstr "Nach [den Seiten von AWS](1), gelesen am 2026-12-27."
 
 #: docs/aws-external-key-store.md
 msgid "AES of 256 bits, *Active*, that may encrypt and decrypt"
-msgstr ""
+msgstr "AES mit 256 Bit, *Active*, der verschlüsseln und entschlüsseln darf"
 
 #: docs/aws-external-key-store.md
 msgid "Its identifier"
-msgstr ""
+msgstr "Seine Kennung"
 
 #: docs/aws-external-key-store.md
 msgid "Up to 128 letters, digits, `-`, `_` and `.`. It cannot be changed afterwards"
-msgstr ""
+msgstr "Bis zu 128 Buchstaben, Ziffern, `-`, `_` und `.`. Sie lässt sich danach nicht ändern"
 
 #: docs/aws-external-key-store.md
 msgid "Keys of AWS"
-msgstr ""
+msgstr "Schlüssel von AWS"
 
 #: docs/aws-external-key-store.md
 msgid "One key of yours for each KMS key"
-msgstr ""
+msgstr "Ein Schlüssel von Ihnen für jeden KMS-Schlüssel"
 
 #: docs/aws-external-key-store.md
 msgid "Not available"
-msgstr ""
+msgstr "Nicht verfügbar"
 
 #: docs/aws-external-key-store.md
 msgid "Asymmetric keys, HMAC keys, imported material, automatic rotation, multi-Region keys"
-msgstr ""
+msgstr "Asymmetrische Schlüssel, HMAC-Schlüssel, importiertes Material, automatische Rotation, Schlüssel für mehrere Regionen"
 
 #: docs/aws-external-key-store.md
 msgid "250 ms for each answer. AWS recommends 35 ms or less of network there and back"
-msgstr ""
+msgstr "250 ms für jede Antwort. AWS empfiehlt höchstens 35 ms Netzwerkzeit hin und zurück"
 
 #: docs/aws-external-key-store.md
 msgid "AWS recommends that a proxy can take up to 1800 requests a second"
-msgstr ""
+msgstr "AWS empfiehlt, dass ein Proxy bis zu 1800 Anfragen pro Sekunde bewältigt"
 
 #: docs/aws-external-key-store.md
 msgid "Set it up"
-msgstr ""
+msgstr "Einrichten"
 
 #: docs/aws-external-key-store.md
 msgid "1. The key"
-msgstr ""
+msgstr "1. Der Schlüssel"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy finds a key by its label, which is the *Name* in KMIP. AWS knows it by the same text."
-msgstr ""
+msgstr "Der Proxy findet einen Schlüssel über sein Label, das in KMIP der *Name* ist. AWS kennt ihn unter demselben Text."
 
 #: docs/aws-external-key-store.md
 msgid "**Use a name that only one key has.** If two have it, the proxy uses the one that the server gives first, and says nothing. That order may change, and what one key encrypted, the other does not decrypt. Not every server refuses a second key with the name of another."
-msgstr ""
+msgstr "**Verwenden Sie einen Namen, den nur ein Schlüssel hat.** Haben ihn zwei, verwendet der Proxy den, den der Server zuerst zurückgibt, und sagt nichts. Diese Reihenfolge kann sich ändern, und was der eine Schlüssel verschlüsselt hat, entschlüsselt der andere nicht. Nicht jeder Server lehnt einen zweiten Schlüssel mit dem Namen eines anderen ab."
 
 #: docs/aws-external-key-store.md
 msgid "**Never rotate this key in the KMIP server.** *Re-key* gives the name to the new key, and what the old one encrypted no longer opens. Turn off any automatic rotation. To change it, make another key with another name, and a new KMS key in AWS with it."
-msgstr ""
+msgstr "**Rotieren Sie diesen Schlüssel nie im KMIP-Server.** *Re-key* gibt den Namen dem neuen Schlüssel, und was der alte verschlüsselt hat, lässt sich nicht mehr öffnen. Schalten Sie jede automatische Rotation aus. Um ihn zu wechseln, erzeugen Sie einen anderen Schlüssel mit einem anderen Namen und damit einen neuen KMS-Schlüssel in AWS."
 
 #: docs/aws-external-key-store.md
 msgid "2. The user of the KMIP server"
-msgstr ""
+msgstr "2. Der Benutzer des KMIP-Servers"
 
 #: docs/aws-external-key-store.md
 msgid "Give the proxy a user, or a certificate, of its own, and only what it needs:"
-msgstr ""
+msgstr "Geben Sie dem Proxy einen eigenen Benutzer oder ein eigenes Zertifikat, und nur, was er braucht:"
 
 #: docs/aws-external-key-store.md
 msgid "It must not have"
-msgstr ""
+msgstr "Er darf nicht haben"
 
 #: docs/aws-external-key-store.md
 msgid "*Locate*, *Get Attributes*, *Encrypt*, *Decrypt*, on these keys, *Discover Versions*, and *Query* if [the check below](1) is made as this user"
-msgstr ""
+msgstr "*Locate*, *Get Attributes*, *Encrypt*, *Decrypt*, mit diesen Schlüsseln, *Discover Versions*, und *Query*, wenn [die Prüfung weiter unten](1) als dieser Benutzer erfolgt"
 
 #: docs/aws-external-key-store.md
 msgid "*Get*, *Export*, *Revoke*, *Destroy*, *Create*, *Re-key*, or anything on other keys"
-msgstr ""
+msgstr "*Get*, *Export*, *Revoke*, *Destroy*, *Create*, *Re-key* oder irgendetwas mit anderen Schlüsseln"
 
 #: docs/aws-external-key-store.md
 msgid "3. The module"
-msgstr ""
+msgstr "3. Das Modul"
 
 #: docs/aws-external-key-store.md
 msgid "[Install it](1), and write its configuration:"
-msgstr ""
+msgstr "[Installieren Sie es](1), und schreiben Sie seine Konfiguration:"
 
 #: docs/aws-external-key-store.md
 msgid "**The time limits.** AWS waits 250 ms, and the module 30 seconds if nothing is said. The short ones do not make an answer arrive in time: they free the proxy from a server that does not answer."
-msgstr ""
+msgstr "**Die Zeitlimits.** AWS wartet 250 ms, und das Modul 30 Sekunden, wenn nichts angegeben ist. Die kurzen lassen keine Antwort rechtzeitig ankommen: Sie befreien den Proxy von einem Server, der nicht antwortet."
 
 #: docs/aws-external-key-store.md
 msgid "**`pool`** is how many requests the KMIP server gets at once. The proxy works on as many as the machine has processors: the variable `TOKIO_WORKER_THREADS` of the proxy changes that. Give both about the same."
-msgstr ""
+msgstr "**`pool`** ist, wie viele Anfragen der KMIP-Server gleichzeitig bekommt. Der Proxy arbeitet an so vielen, wie die Maschine Prozessoren hat: Die Variable `TOKIO_WORKER_THREADS` des Proxys ändert das. Geben Sie beiden etwa denselben Wert."
 
 #: docs/aws-external-key-store.md
 msgid "**`remember-labels: 5`**, from 1.6.0 on, if the KMIP server is slow for what AWS asks. The proxy looks for the key by its name in every request; with this the module asks the server for it once every five seconds, which is [half the work](1). It is not above because it has a price: for those seconds, a key that was destroyed, or whose name was given to another, is still the one that is used ([read this first](2))."
-msgstr ""
+msgstr "**`remember-labels: 5`**, ab 1.6.0, wenn der KMIP-Server für das, was AWS verlangt, langsam ist. Der Proxy sucht den Schlüssel bei jeder Anfrage über seinen Namen; damit fragt das Modul den Server einmal alle fünf Sekunden danach, was [die halbe Arbeit](1) ist. Es steht nicht oben, weil es einen Preis hat: Während dieser Sekunden wird ein Schlüssel, der vernichtet wurde oder dessen Name einem anderen gegeben wurde, noch verwendet ([lesen Sie zuerst dies](2))."
 
 #: docs/aws-external-key-store.md
 msgid "4. The proxy"
-msgstr ""
+msgstr "4. Der Proxy"
 
 #: docs/aws-external-key-store.md
 msgid "From its repository, at the commit above and with Rust installed:"
-msgstr ""
+msgstr "Aus seinem Repository, beim Commit oben und mit installiertem Rust:"
 
 #: docs/aws-external-key-store.md
 msgid "The repository has no `Cargo.lock`, so each build may take other versions of its dependencies. Keep the one that your first build makes, and give `--locked` from then on. [The one of our tests](1) is that of 2026-12-27."
-msgstr ""
+msgstr "Das Repository hat keine `Cargo.lock`, jeder Build kann also andere Versionen seiner Abhängigkeiten nehmen. Behalten Sie die, die Ihr erster Build erzeugt, und geben Sie von da an `--locked` an. [Die unserer Tests](1) ist vom 2026-12-27."
 
 #: docs/aws-external-key-store.md
 msgid "Its configuration is a TOML file, which the variable `XKS_PROXY_SETTINGS_TOML` names. Start from [AWS's](1), and change these:"
-msgstr ""
+msgstr "Seine Konfiguration ist eine TOML-Datei, die die Variable `XKS_PROXY_SETTINGS_TOML` nennt. Beginnen Sie mit [der von AWS](1), und ändern Sie diese:"
 
 #: docs/aws-external-key-store.md
 msgid "443, or that of your load balancer"
-msgstr ""
+msgstr "443, oder der Ihres Load-Balancers"
 
 #: docs/aws-external-key-store.md
 msgid "A port for a health check without TLS, 80 if nothing is said. The same as `port` for not having it"
-msgstr ""
+msgstr "Ein Port für eine Zustandsprüfung ohne TLS, 80, wenn nichts angegeben ist. Derselbe wie `port`, um keinen zu haben"
 
 #: docs/aws-external-key-store.md
 msgid "The region of AWS that will call"
-msgstr ""
+msgstr "Die Region von AWS, die aufrufen wird"
 
 #: docs/aws-external-key-store.md
 msgid "`true`, with `[tls]` `tls_cert_pem` and `tls_key_pem`"
-msgstr ""
+msgstr "`true`, mit `tls_cert_pem` und `tls_key_pem` in `[tls]`"
 
 #: docs/aws-external-key-store.md
 msgid "`true`, always: it is all that tells AWS from anybody else"
-msgstr ""
+msgstr "`true`, immer: Nur das unterscheidet AWS von allen anderen"
 
 #: docs/aws-external-key-store.md
 msgid "One, without the two examples: `uri_path_prefix`, such as `/a-long-random-text`; `sigv4_access_key_id`, 20 to 30 characters of `A-Z2-7`; `sigv4_secret_access_key`, 43 to 64 characters; `xks_key_id_set = [\"aws-root-1\"]`"
-msgstr ""
+msgstr "Einer, ohne die beiden Beispiele: `uri_path_prefix`, etwa `/a-long-random-text`; `sigv4_access_key_id`, 20 bis 30 Zeichen aus `A-Z2-7`; `sigv4_secret_access_key`, 43 bis 64 Zeichen; `xks_key_id_set = [\"aws-root-1\"]`"
 
 #: docs/aws-external-key-store.md
 msgid "Any text, if the certificate is enough for the KMIP server. If not, see [the PIN](1)"
-msgstr ""
+msgstr "Ein beliebiger Text, wenn dem KMIP-Server das Zertifikat genügt. Wenn nicht, siehe [die PIN](1)"
 
 #: docs/aws-external-key-store.md
 msgid "Both `false`"
-msgstr ""
+msgstr "Beide `false`"
 
 #: docs/aws-external-key-store.md
 msgid "`INFO`. The reason of an error is only shown with `DEBUG`"
-msgstr ""
+msgstr "`INFO`. Der Grund eines Fehlers wird nur mit `DEBUG` gezeigt"
 
 #: docs/aws-external-key-store.md
 msgid "Make the credential at random, for this only, and let only the user of the proxy read the file:"
-msgstr ""
+msgstr "Erzeugen Sie die Zugangsdaten zufällig, nur hierfür, und lassen Sie nur den Benutzer des Proxys die Datei lesen:"
 
 #: docs/aws-external-key-store.md
 msgid "And start it:"
-msgstr ""
+msgstr "Und starten Sie ihn:"
 
 #: docs/aws-external-key-store.md
 msgid "It answers `/ping` even if the module is not well configured: an error there ends the program at the first request. Do the next step before you call it done."
-msgstr ""
+msgstr "Er antwortet auf `/ping`, auch wenn das Modul nicht richtig konfiguriert ist: Ein Fehler dort beendet das Programm bei der ersten Anfrage. Führen Sie den nächsten Schritt aus, bevor Sie es für erledigt erklären."
 
 #: docs/aws-external-key-store.md
 msgid "5. Try it without AWS"
-msgstr ""
+msgstr "5. Ohne AWS ausprobieren"
 
 #: docs/aws-external-key-store.md
 msgid "AWS's test client sends the same requests that AWS KMS sends, signed the same way. It needs `curl` 7.75 or later, `jq`, `xxd` and `uuidgen`:"
-msgstr ""
+msgstr "Der Testclient von AWS sendet dieselben Anfragen, die AWS KMS sendet, auf dieselbe Weise signiert. Er braucht `curl` ab 7.75, `jq`, `xxd` und `uuidgen`:"
 
 #: docs/aws-external-key-store.md
 msgid "Read its last line: it ends with status 0 even when a test fails."
-msgstr ""
+msgstr "Lesen Sie seine letzte Zeile: Er endet mit dem Exit-Code 0, auch wenn ein Test fehlschlägt."
 
 #: docs/aws-external-key-store.md
 msgid "To try everything on one machine with nothing of yours, a script of this repository starts a KMIP server for tests, the proxy and the client, all on 127.0.0.1. It needs a clone of KMIPKit and those two of AWS:"
-msgstr ""
+msgstr "Um alles auf einer Maschine und ohne etwas von Ihnen auszuprobieren, startet ein Skript dieses Repositorys einen KMIP-Server für Tests, den Proxy und den Client, alle auf 127.0.0.1. Es braucht einen Klon von KMIPKit und die beiden von AWS:"
 
 #: docs/aws-external-key-store.md
 msgid "With `KMIP_CONFIG` it uses your KMIP server instead. It makes four keys there, whose names begin with `xks-test-`, and destroys them at the end."
-msgstr ""
+msgstr "Mit `KMIP_CONFIG` verwendet es stattdessen Ihren KMIP-Server. Es erzeugt dort vier Schlüssel, deren Namen mit `xks-test-` beginnen, und vernichtet sie am Ende."
 
 #: docs/aws-external-key-store.md
 msgid "6. With AWS"
-msgstr ""
+msgstr "6. Mit AWS"
 
 #: docs/aws-external-key-store.md
 msgid "Not tried by us. By the pages of AWS ([requirements](1), [steps](2), read on 2026-12-27) you need:"
-msgstr ""
+msgstr "Von uns nicht ausprobiert. Nach den Seiten von AWS ([Anforderungen](1), [Schritte](2), gelesen am 2026-12-27) brauchen Sie:"
 
 #: docs/aws-external-key-store.md
 msgid "a public name for the proxy, or a VPC endpoint service, which does not go through the Internet;"
-msgstr ""
+msgstr "einen öffentlichen Namen für den Proxy, oder einen VPC-Endpunktdienst, der nicht durch das Internet geht;"
 
 #: docs/aws-external-key-store.md
 msgid "a certificate for that name from [an authority that AWS takes](1). One of your own authority does not work;"
-msgstr ""
+msgstr "ein Zertifikat für diesen Namen von [einer Zertifizierungsstelle, die AWS akzeptiert](1). Eines Ihrer eigenen Zertifizierungsstelle funktioniert nicht;"
 
 #: docs/aws-external-key-store.md
 msgid "port 443, with IPv4, and TLS 1.2 or 1.3;"
-msgstr ""
+msgstr "Port 443, mit IPv4, und TLS 1.2 oder 1.3;"
 
 #: docs/aws-external-key-store.md
 msgid "in AWS, the right to `kms:CreateCustomKeyStore`, `kms:ConnectCustomKeyStore`, `kms:DescribeCustomKeyStores` and `kms:CreateKey`."
-msgstr ""
+msgstr "in AWS das Recht auf `kms:CreateCustomKeyStore`, `kms:ConnectCustomKeyStore`, `kms:DescribeCustomKeyStores` und `kms:CreateKey`."
 
 #: docs/aws-external-key-store.md
 msgid "[AWS's prices](1), read the same day: 1 USD a month for each KMS key, also those of an external key store, and the requests. It lists no other charge for the store."
-msgstr ""
+msgstr "[Die Preise von AWS](1), am selben Tag gelesen: 1 USD im Monat für jeden KMS-Schlüssel, auch für die eines externen Schlüsselspeichers, und die Anfragen. Für den Speicher führen sie keine weitere Gebühr auf."
 
 #: docs/aws-external-key-store.md
 msgid "Two credentials to rotate"
-msgstr ""
+msgstr "Zweierlei Zugangsdaten sind zu rotieren"
 
 #: docs/aws-external-key-store.md
 msgid "The SigV4 credential, between AWS and the proxy"
-msgstr ""
+msgstr "Die SigV4-Zugangsdaten, zwischen AWS und dem Proxy"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy knows one for each path. Add a second `[[external_key_stores]]` with another path, another credential and the same keys, restart it, and give AWS both with `update-custom-key-store`. Then remove the first. Not tried with AWS"
-msgstr ""
+msgstr "Der Proxy kennt je Pfad ein Paar davon. Fügen Sie ein zweites `[[external_key_stores]]` mit einem anderen Pfad, anderen Zugangsdaten und denselben Schlüsseln hinzu, starten Sie ihn neu, und geben Sie AWS beides mit `update-custom-key-store`. Entfernen Sie dann das erste. Mit AWS nicht ausprobiert"
 
 #: docs/aws-external-key-store.md
 msgid "The certificate or the password, between the proxy and the KMIP server"
-msgstr ""
+msgstr "Das Zertifikat oder das Passwort, zwischen dem Proxy und dem KMIP-Server"
 
 #: docs/aws-external-key-store.md
 msgid "Change the files and restart the proxy: the module reads them when it starts"
-msgstr ""
+msgstr "Ändern Sie die Dateien, und starten Sie den Proxy neu: Das Modul liest sie, wenn es startet"
 
 #: docs/aws-external-key-store.md
 msgid "A new key also needs a line in the configuration of the proxy, and a restart. To go on answering meanwhile, have two proxies behind a balancer and restart one at a time."
-msgstr ""
+msgstr "Ein neuer Schlüssel braucht auch eine Zeile in der Konfiguration des Proxys und einen Neustart. Um währenddessen weiter zu antworten, haben Sie zwei Proxys hinter einem Load-Balancer, und starten Sie einen nach dem anderen neu."
 
 #: docs/aws-external-key-store.md
 msgid "Watch the KMIP server apart"
-msgstr ""
+msgstr "Den KMIP-Server getrennt überwachen"
 
 #: docs/aws-external-key-store.md
 msgid "**The proxy's health check says `ACTIVE` with the KMIP server down**: it asks the module, and the module does not ask the server for that. AWS sees a healthy proxy that fails every request. Watch the server from the machine of the proxy, with its configuration:"
-msgstr ""
+msgstr "**Die Zustandsprüfung des Proxys sagt `ACTIVE`, auch wenn der KMIP-Server nicht erreichbar ist**: Sie fragt das Modul, und das Modul fragt dafür nicht den Server. AWS sieht einen gesunden Proxy, bei dem jede Anfrage fehlschlägt. Überwachen Sie den Server von der Maschine des Proxys aus, mit dessen Konfiguration:"
 
 #: docs/aws-external-key-store.md
 msgid "The first ends with an error if the server does not answer. In the second, count the keys: one."
-msgstr ""
+msgstr "Der erste endet mit einem Fehler, wenn der Server nicht antwortet. Zählen Sie im zweiten die Schlüssel: einer."
 
 #: docs/aws-external-key-store.md
 msgid "What happens when something fails"
-msgstr ""
+msgstr "Was geschieht, wenn etwas ausfällt"
 
 #: docs/aws-external-key-store.md
 msgid "Tried with the test server of this repository and `timeout: 2`:"
-msgstr ""
+msgstr "Ausprobiert mit dem Testserver dieses Repositorys und `timeout: 2`:"
 
 #: docs/aws-external-key-store.md
 msgid "The proxy answers"
-msgstr ""
+msgstr "Der Proxy antwortet"
 
 #: docs/aws-external-key-store.md
 msgid "The KMIP server is not there when the proxy starts"
-msgstr ""
+msgstr "Der KMIP-Server ist nicht da, wenn der Proxy startet"
 
 #: docs/aws-external-key-store.md
 msgid "`InternalException` to each request"
-msgstr ""
+msgstr "`InternalException` auf jede Anfrage"
 
 #: docs/aws-external-key-store.md
 msgid "Works by itself once the server is there"
-msgstr ""
+msgstr "Funktioniert von selbst, sobald der Server da ist"
 
 #: docs/aws-external-key-store.md
 msgid "It stops"
-msgstr ""
+msgstr "Er hält an"
 
 #: docs/aws-external-key-store.md
 msgid "`InternalException`, in milliseconds. With many requests at once, a few say `KeyNotFoundException`, which is not true"
-msgstr ""
+msgstr "`InternalException`, in Millisekunden. Bei vielen Anfragen gleichzeitig sagen einige `KeyNotFoundException`, was nicht stimmt"
 
 #: docs/aws-external-key-store.md
 msgid "Works at the first request after it is back"
-msgstr ""
+msgstr "Funktioniert bei der ersten Anfrage, nachdem er wieder da ist"
 
 #: docs/aws-external-key-store.md
 msgid "It takes connections and does not answer"
-msgstr ""
+msgstr "Er nimmt Verbindungen an und antwortet nicht"
 
 #: docs/aws-external-key-store.md
 msgid "`InternalException` after 4 seconds, twice the `timeout`: the module tries again once"
-msgstr ""
+msgstr "`InternalException` nach 4 Sekunden, dem Doppelten des `timeout`: Das Modul versucht es noch einmal"
 
 #: docs/aws-external-key-store.md
 msgid "The key is revoked"
-msgstr ""
+msgstr "Der Schlüssel wird widerrufen"
 
 #: docs/aws-external-key-store.md
 msgid "`InvalidKeyUsageException`, also to decrypt; the key's metadata still says `ENABLED`"
-msgstr ""
+msgstr "`InvalidKeyUsageException`, auch beim Entschlüsseln; die Metadaten des Schlüssels sagen weiterhin `ENABLED`"
 
 #: docs/aws-external-key-store.md
 msgid "A server may still let a revoked key decrypt"
-msgstr ""
+msgstr "Ein Server kann einen widerrufenen Schlüssel noch entschlüsseln lassen"
 
 #: docs/aws-external-key-store.md
 msgid "The key is destroyed"
-msgstr ""
+msgstr "Der Schlüssel wird vernichtet"
 
 #: docs/aws-external-key-store.md
 msgid "**The data is lost**"
-msgstr ""
+msgstr "**Die Daten sind verloren**"
 
 #: docs/aws-external-key-store.md
 msgid "In the last two the health check says `ACTIVE` as well. The log of the module ([`KMIPKIT_LOG=warn`](1)) says what the KMIP server answered; that of the proxy does not."
-msgstr ""
+msgstr "In den letzten beiden sagt auch die Zustandsprüfung `ACTIVE`. Das Log des Moduls ([`KMIPKIT_LOG=warn`](1)) sagt, was der KMIP-Server geantwortet hat; das des Proxys nicht."
 
 #: docs/aws-external-key-store.md
 msgid "How fast it was"
-msgstr ""
+msgstr "Wie schnell es war"
 
 #: docs/aws-external-key-store.md
 msgid "On one laptop, with other work on it, and with the proxy, the KMIP server and the clients all inside. **It promises nothing of yours**: the network is missing, and it may be the greater part."
-msgstr ""
+msgstr "Auf einem Laptop, mit anderer Arbeit darauf, und mit dem Proxy, dem KMIP-Server und den Clients alle darin. **Es verspricht nichts über Ihres**: Das Netzwerk fehlt, und es kann der größere Teil sein."
 
 #: docs/aws-external-key-store.md
 msgid "With the test server of this repository, which only answers"
