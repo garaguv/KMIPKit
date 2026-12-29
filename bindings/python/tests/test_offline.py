@@ -78,6 +78,7 @@ NOT_WRAPPED = {
     "kmip_listener_options_verifies_clients": "ListenerOptions.verifies_clients reads its field",
     "kmip_item_find_mut": "items read from an Item are copies",
     "kmip_client_copy_tls_detail": "Client.tls_details asks for the three at once",
+    "kmip_error_set_later_request": "kmipkit-agility sets nothing_was_sent of the error",
     "kmip_item_memory": "Python frees an Item as soon as nothing refers to it",
 }
 
