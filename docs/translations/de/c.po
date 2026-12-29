@@ -2711,7 +2711,7 @@ msgstr ""
 
 #: docs/c/memory.md
 msgid "`exchange` of a `kmip_transport`"
-msgstr ""
+msgstr "`exchange` eines `kmip_transport`"
 
 #: docs/c/memory.md
 msgid "The bytes of the request, and the `kmip_reply`"
@@ -2723,7 +2723,7 @@ msgstr ""
 
 #: docs/c/memory.md
 msgid "`exchange` of a `kmip_async_transport`"
-msgstr ""
+msgstr "`exchange` eines `kmip_async_transport`"
 
 #: docs/c/memory.md
 msgid "The bytes of the request. The `kmip_async_reply` is not lent: it is yours to give back once"
@@ -2979,7 +2979,7 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`request.object_type = ...` of a `kmip_create_request`"
-msgstr ""
+msgstr "`request.object_type = ...` eines `kmip_create_request`"
 
 #: docs/c/shortcuts.md
 msgid "`kmip_register_request_set_object(&request, attributes, object, &error)`: the object type is the object's (`kmip_item_object_type`)"
@@ -2991,15 +2991,15 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_get_request`"
-msgstr ""
+msgstr "`unique_identifier` eines `kmip_get_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_get_attributes_request`"
-msgstr ""
+msgstr "`unique_identifier` eines `kmip_get_attributes_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_activate_request`"
-msgstr ""
+msgstr "`unique_identifier` eines `kmip_activate_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` and `revocation_reason` (`kmip_item_revocation_reason`) of a `kmip_revoke_request`"
@@ -3007,7 +3007,7 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_destroy_request`"
-msgstr ""
+msgstr "`unique_identifier` eines `kmip_destroy_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `new_attribute` of a `kmip_add_attribute_request`"
@@ -3027,15 +3027,15 @@ msgstr ""
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_re_key_request`"
-msgstr ""
+msgstr "`unique_identifier` eines `kmip_re_key_request`"
 
 #: docs/c/shortcuts.md
 msgid "`private_key_unique_identifier` of a `kmip_re_key_key_pair_request`"
-msgstr ""
+msgstr "`private_key_unique_identifier` eines `kmip_re_key_key_pair_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier` of a `kmip_certify_request`"
-msgstr ""
+msgstr "`unique_identifier` eines `kmip_certify_request`"
 
 #: docs/c/shortcuts.md
 msgid "`unique_identifier`, `data` of a `kmip_encrypt_request`"
@@ -8003,7 +8003,7 @@ msgstr ""
 
 #: docs/c/stability.md
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
-msgstr ""
+msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1): ein Abschnitt je Release; was auf `main` und noch nicht veröffentlicht ist, steht unter *Unreleased*."
 
 #: docs/c/stability.md
 msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. 1.5.0 is the one exception ([why](2), [what to change](3))."

@@ -5459,7 +5459,7 @@ msgstr ""
 
 #: docs/python/safety.md
 msgid "`raw_ttlv`, `raw_json`, `raw_xml` of a response"
-msgstr ""
+msgstr "`raw_ttlv`, `raw_json`, `raw_xml` einer Antwort"
 
 #: docs/python/safety.md
 msgid "No: `bytes`, with everything in the message, key material included."

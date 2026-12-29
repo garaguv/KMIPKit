@@ -3659,296 +3659,296 @@ msgstr "**Alles**, was der Server gesendet hat, wie es ankam: nur wenn der Aufru
 
 #: docs/rust/safety.md
 msgid "`{:?}` of a `ttlv::Ttlv`"
-msgstr ""
+msgstr "`{:?}` eines `ttlv::Ttlv`"
 
 #: docs/rust/safety.md
 msgid "**Everything, bytes included** (in hexadecimal), with the names of tags and enumeration values. A raw tree does not know which of its bytes are a key."
-msgstr ""
+msgstr "**Alles, auch die Bytes** (hexadezimal), mit den Namen von Tags und Aufzählungswerten. Ein roher Baum weiß nicht, welche seiner Bytes ein Schlüssel sind."
 
 #: docs/rust/safety.md
 msgid "`raw_ttlv.bytes()`, `raw_json.text()`, `raw_xml.text()` of a response"
-msgstr ""
+msgstr "`raw_ttlv.bytes()`, `raw_json.text()`, `raw_xml.text()` einer Antwort"
 
 #: docs/rust/safety.md
 msgid "So: log errors, events and typed values freely; never log a raw tree, a raw message or a kept unread answer. The raw trees of a response (its `extensions` and `unread_attributes`, and the `fields` of a `PollResponse`) and the payloads of a `RequestMessage` or a `ResponseMessage` (what a request hook is given) show in its `{:?}` with the size of each byte string and big integer in its place, and passwords hidden. A few other typed values hold raw trees that their `{:?}` shows whole: `Attribute::Vendor`, `Attribute::Other`, the `vendor_specific` items of a *Server Information* and the `extensions` of `CallOptions`. Print those, and any tree taken out of a response, with `kmipkit::codec::describe`, which hides what may be secret."
-msgstr ""
+msgstr "Also: Loggen Sie Fehler, Ereignisse und typisierte Werte frei; loggen Sie nie einen rohen Baum, eine rohe Nachricht oder eine behaltene ungelesene Antwort. Die rohen Bäume einer Antwort (ihre `extensions` und `unread_attributes` und die `fields` einer `PollResponse`) und die Payloads einer `RequestMessage` oder einer `ResponseMessage` (was ein Anfrage-Hook bekommt) erscheinen in deren `{:?}` mit der Größe jeder Bytefolge und jeder großen Ganzzahl an deren Stelle und mit verborgenen Passwörtern. Einige andere typisierte Werte halten rohe Bäume, die ihr `{:?}` ganz zeigt: `Attribute::Vendor`, `Attribute::Other`, die `vendor_specific`-Items einer *Server Information* und die `extensions` von `CallOptions`. Geben Sie diese, und jeden aus einer Antwort herausgenommenen Baum, mit `kmipkit::codec::describe` aus, das verbirgt, was geheim sein kann."
 
 #: docs/rust/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`insecure_skip_verification`) has encryption without knowing who is at the other end."
-msgstr ""
+msgstr "**Auf der Leitung.** Alles wird innerhalb von TLS übertragen. Ein Programm, das die Verifizierung ausschaltet (`insecure_skip_verification`), hat Verschlüsselung, ohne zu wissen, wer am anderen Ende ist."
 
 #: docs/rust/stability.md
 msgid "Stability of the Rust interface"
-msgstr ""
+msgstr "Stabilität der Rust-Schnittstelle"
 
 #: docs/rust/stability.md
 msgid "Part of the [Rust guide](1). What can be relied on today, what can change, and how to live with that. The project's releases, versions and promises that hold for every language are in [releases](2) and [governance](3); this page is what they mean for a Rust program."
-msgstr ""
+msgstr "Teil der [Rust-Anleitung](1). Worauf heute Verlass ist, was sich ändern kann und wie damit umzugehen ist. Die Releases des Projekts, die Versionen und Zusagen, die für jede Sprache gelten, stehen unter [Releases](2) und [Governance](3); diese Seite ist, was sie für ein Rust-Programm bedeuten."
 
 #: docs/rust/stability.md
 msgid "`1.5.1` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
-msgstr ""
+msgstr "`1.5.1` in `crates/kmipkit/Cargo.toml`, die eigene des Crates: Die C-Bibliothek und die Bindings haben ihre ([Releases](1))."
 
 #: docs/rust/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
-msgstr ""
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 und 1.5.1. Der Release-Workflow baut jedes, mit dem Tag `rust-vX.Y.Z`, mit der `.crate`-Datei und einer SBOM und veröffentlicht das Crate auf [crates.io](1) ([Releases](2)), woraus docs.rs seine Dokumentation baut ([docs.rs/kmipkit](3))."
 
 #: docs/rust/stability.md
 msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
-msgstr ""
+msgstr "[`crates/kmipkit/CHANGELOG.md`](1): ein Abschnitt je Release; was auf `main` und noch nicht veröffentlicht ist, steht unter *Unreleased*."
 
 #: docs/rust/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). On `main`, between two releases, the interface can change from one commit to the next."
-msgstr ""
+msgstr "Semantic Versioning nach Kompatibilität. Ab 1.0.0 macht nur eine MAJOR-Version ein Programm inkompatibel: Eine MINOR fügt hinzu, eine PATCH behebt, und was veraltet ist, wird eine MINOR vor dem Entfernen gesagt ([was eine Versionsnummer sagt](1)). 1.5.0 ist die einzige Ausnahme ([warum](2), [was zu ändern ist](3)). Auf `main`, zwischen zwei Releases, kann sich die Schnittstelle von einem Commit zum nächsten ändern."
 
 #: docs/rust/stability.md
 msgid "A program that takes the crate from crates.io has a version: `kmipkit = \"1\"` takes every later 1.x and never a 2.0, and `Cargo.lock` records the one it has. A program that takes what is on `main` and not released yet, as a `git` dependency or from a clone by path ([installation](1)), has a commit instead."
-msgstr ""
+msgstr "Ein Programm, das das Crate von crates.io nimmt, hat eine Version: `kmipkit = \"1\"` nimmt jede spätere 1.x und nie eine 2.0, und `Cargo.lock` hält fest, welche es hat. Ein Programm, das nimmt, was auf `main` und noch nicht veröffentlicht ist, als `git`-Abhängigkeit oder über den Pfad aus einem Klon ([Installation](1)), hat stattdessen einen Commit."
 
 #: docs/rust/stability.md
 msgid "With a `git` dependency, `Cargo.lock` records the commit (`source = \"git+https://github.com/garaguv/KMIPKit#<commit>\"`), and the build stays there until `cargo update -p kmipkit` moves it to the newest commit of the branch. To make the commit part of `Cargo.toml` itself, where a reviewer reads it, name it:"
-msgstr ""
+msgstr "Bei einer `git`-Abhängigkeit hält `Cargo.lock` den Commit fest (`source = \"git+https://github.com/garaguv/KMIPKit#<commit>\"`), und der Build bleibt dort, bis `cargo update -p kmipkit` ihn auf den neuesten Commit des Branches bringt. Um den Commit zu einem Teil von `Cargo.toml` selbst zu machen, wo ein Reviewer ihn liest, nennen Sie ihn:"
 
 #: docs/rust/stability.md
 msgid "With a clone, the commit it is at is the version:"
-msgstr ""
+msgstr "Bei einem Klon ist der Commit, auf dem er steht, die Version:"
 
 #: docs/rust/stability.md
 msgid "`Cargo.lock` does not record the commit of a path dependency, so write it down where a reviewer reads it, for example in the project's own README."
-msgstr ""
+msgstr "`Cargo.lock` hält den Commit einer Pfad-Abhängigkeit nicht fest, schreiben Sie ihn also dort auf, wo ein Reviewer ihn liest, zum Beispiel in der eigenen README des Projekts."
 
 #: docs/rust/stability.md
 msgid "The number of each `ErrorKind` (`kind.code()`)"
-msgstr ""
+msgstr "Die Nummer jeder `ErrorKind` (`kind.code()`)"
 
 #: docs/rust/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test holds the list."
-msgstr ""
+msgstr "Eine Nummer wird nie geändert oder wieder verwendet; eine neue Art bekommt die nächste ([Entscheidung 0018](1)). Ein Test hält die Liste fest."
 
 #: docs/rust/stability.md
 msgid "Which kind comes from where (`kind.origin()`)"
-msgstr ""
+msgstr "Welche Art woher kommt (`kind.origin()`)"
 
 #: docs/rust/stability.md
 msgid "Part of the interface, as the numbers are ([decision 0032](1)). The words of a message, a hint, a detail or a line of the logs are not: they change between versions. Decide by the kind and the `ResultReason`."
-msgstr ""
+msgstr "Teil der Schnittstelle, wie die Nummern ([Entscheidung 0032](1)). Die Worte einer Meldung, eines Hinweises, eines Details oder einer Zeile der Logs sind es nicht: Sie ändern sich zwischen Versionen. Entscheiden Sie nach der Art und dem `ResultReason`."
 
 #: docs/rust/stability.md
 msgid "The names in `kmipkit::spec`"
-msgstr ""
+msgstr "Die Namen in `kmipkit::spec`"
 
 #: docs/rust/stability.md
 msgid "Tags, enumerations and masks are generated from the tables of the specification and are named as it names them ([codegen.md](1))."
-msgstr ""
+msgstr "Tags, Aufzählungen und Masken werden aus den Tabellen der Spezifikation generiert und heißen, wie sie sie nennt ([codegen.md](1))."
 
 #: docs/rust/stability.md
 msgid "1.94: `rust-version` in `Cargo.toml`, built on every change by the job `msrv` of [`ci.yml`](1)."
-msgstr ""
+msgstr "1.94: `rust-version` in `Cargo.toml`, bei jeder Änderung vom Job `msrv` von [`ci.yml`](1) gebaut."
 
 #: docs/rust/stability.md
 msgid "Everything public of the crate stays as it is until a MAJOR release: the names of methods and types, what a builder takes, the fields of a response. A MINOR release adds to it, in the ways below. What may change in any release, because no program should decide by it, is the text of a message, a hint, a line of the logs or a report, and what `{:?}` prints."
-msgstr ""
+msgstr "Alles Öffentliche des Crates bleibt bis zu einem MAJOR-Release, wie es ist: die Namen von Methoden und Typen, was ein Builder nimmt, die Felder einer Antwort. Ein MINOR-Release fügt etwas hinzu, auf die Arten unten. Was sich in jedem Release ändern darf, weil kein Programm danach entscheiden sollte, ist der Text einer Meldung, eines Hinweises, einer Zeile der Logs oder eines Berichts und was `{:?}` ausgibt."
 
 #: docs/rust/stability.md
 msgid "The public enumerations and structs that a later release can foreseeably grow are `#[non_exhaustive]`, so that a new variant or field is not a breaking change. A `match` on one of these enums needs a `_` arm; a struct among them cannot be written as a literal outside the crate, and is made from its constructor or `default()` and changed field by field:"
-msgstr ""
+msgstr "Die öffentlichen Aufzählungen und Structs, die ein späteres Release absehbar erweitern kann, sind `#[non_exhaustive]`, damit eine neue Variante oder ein neues Feld keine inkompatible Änderung ist. Ein `match` auf eine dieser Aufzählungen braucht einen `_`-Zweig; ein Struct darunter lässt sich außerhalb des Crates nicht als Literal schreiben und wird aus seinem Konstruktor oder `default()` erzeugt und Feld für Feld geändert:"
 
 #: docs/rust/stability.md
 msgid "A variant; a kind, with the next number; an origin."
-msgstr ""
+msgstr "Eine Variante; eine Art, mit der nächsten Nummer; eine Herkunft."
 
 #: docs/rust/stability.md
 msgid "`client::Sent` (made with `Sent::new`)"
-msgstr ""
+msgstr "`client::Sent` (mit `Sent::new` erzeugt)"
 
 #: docs/rust/stability.md
 msgid "Something more of how a refused request was written."
-msgstr ""
+msgstr "Etwas mehr darüber, wie eine abgelehnte Anfrage geschrieben war."
 
 #: docs/rust/stability.md
 msgid "An event of the trace."
-msgstr ""
+msgstr "Ein Ereignis des Trace."
 
 #: docs/rust/stability.md
 msgid "An answer of a request hook."
-msgstr ""
+msgstr "Eine Antwort eines Anfrage-Hooks."
 
 #: docs/rust/stability.md
 msgid "A way for an exchange to fail (`ListenerClosed` was one)."
-msgstr ""
+msgstr "Eine Art, wie ein Austausch fehlschlägt (`ListenerClosed` war eine)."
 
 #: docs/rust/stability.md
 msgid "`protocol::Error`, `codec::Error` (made with `codec::Error::new`), `profiles::{Error, LoadError}`"
-msgstr ""
+msgstr "`protocol::Error`, `codec::Error` (mit `codec::Error::new` erzeugt), `profiles::{Error, LoadError}`"
 
 #: docs/rust/stability.md
 msgid "A failure; a field."
-msgstr ""
+msgstr "Ein Fehler; ein Feld."
 
 #: docs/rust/stability.md
 msgid "A failure; a TTLV type of a later KMIP."
-msgstr ""
+msgstr "Ein Fehler; ein TTLV-Typ eines späteren KMIP."
 
 #: docs/rust/stability.md
 msgid "A bound or a setting (from `default()` / `CallOptions::new()`)."
-msgstr ""
+msgstr "Eine Grenze oder eine Einstellung (aus `default()` / `CallOptions::new()`)."
 
 #: docs/rust/stability.md
 msgid "A KMIP version, a TLS version, an encoding."
-msgstr ""
+msgstr "Eine KMIP-Version, eine TLS-Version, eine Kodierung."
 
 #: docs/rust/stability.md
 msgid "The settings enums (`TagNames`, `MaskNames`, `EnumerationNames`, `ExtensionNames`, `JsonNumbers`, `JsonDateTimes`, `StructureTypes`, `XmlNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck`, `Negotiation`) and `profiles::{Setting, Note, Entry, Table, Identifies, VersionFrom, Detected}`"
-msgstr ""
+msgstr "Die Aufzählungen der Einstellungen (`TagNames`, `MaskNames`, `EnumerationNames`, `ExtensionNames`, `JsonNumbers`, `JsonDateTimes`, `StructureTypes`, `XmlNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck`, `Negotiation`) und `profiles::{Setting, Note, Entry, Table, Identifies, VersionFrom, Detected}`"
 
 #: docs/rust/stability.md
 msgid "A form a server needs; a way a server names itself; what a detection finds."
-msgstr ""
+msgstr "Eine Form, die ein Server braucht; eine Art, wie ein Server sich nennt; was eine Erkennung findet."
 
 #: docs/rust/stability.md
 msgid "A transport."
-msgstr ""
+msgstr "Ein Transport."
 
 #: docs/rust/stability.md
 msgid "Something more of a connection."
-msgstr ""
+msgstr "Etwas mehr über eine Verbindung."
 
 #: docs/rust/stability.md
 msgid "Something more of sealed data, or of a run."
-msgstr ""
+msgstr "Etwas mehr über versiegelte Daten oder über einen Lauf."
 
 #: docs/rust/stability.md
 msgid "A cloud."
-msgstr ""
+msgstr "Eine Cloud."
 
 #: docs/rust/stability.md
 msgid "A format of a tape."
-msgstr ""
+msgstr "Ein Format eines Bandes."
 
 #: docs/rust/stability.md
 msgid "An outcome, a way, a field of the report."
-msgstr ""
+msgstr "Ein Ergebnis, ein Weg, ein Feld des Berichts."
 
 #: docs/rust/stability.md
 msgid "An end of a request a server sends; a field."
-msgstr ""
+msgstr "Ein Ende einer Anfrage, die ein Server sendet; ein Feld."
 
 #: docs/rust/stability.md
 msgid "A kind of credential, object, key material or attribute a later KMIP adds."
-msgstr ""
+msgstr "Eine Art von Zugangsdaten, Objekt, Schlüsselmaterial oder Attribut, die ein späteres KMIP hinzufügt."
 
 #: docs/rust/stability.md
 msgid "Every enumeration of `kmipkit::spec`, and `Tag` (generated)"
-msgstr ""
+msgstr "Jede Aufzählung von `kmipkit::spec`, und `Tag` (generiert)"
 
 #: docs/rust/stability.md
 msgid "A value a later KMIP version adds."
-msgstr ""
+msgstr "Ein Wert, den eine spätere KMIP-Version hinzufügt."
 
 #: docs/rust/stability.md
 msgid "Left exhaustive on purpose, because a program builds them as literals or destructures them and what they hold is fixed:"
-msgstr ""
+msgstr "Absichtlich nicht so gekennzeichnet, weil ein Programm sie als Literale baut oder destrukturiert und feststeht, was sie enthalten:"
 
 #: docs/rust/stability.md
 msgid "The request and response payload structs of `kmipkit::protocol`"
-msgstr ""
+msgstr "Die Payload-Structs der Anfragen und Antworten von `kmipkit::protocol`"
 
 #: docs/rust/stability.md
 msgid "Their fields are those of the specification's payload; a program reads them by field and destructures them, and the builders make them. They change only when KMIP changes a payload, which only a new KMIP version does. (1.5.0, the exception, gave every response `message_extensions`.) Supporting another version is a MINOR release when the payloads stay as they are ([releases](1)); a version that adds a field to an existing payload changes what a program sends and reads, and is released as a breaking change (MAJOR). `#[non_exhaustive]` would cost every program its struct literals and patterns to spare a break that such a version brings anyway."
-msgstr ""
+msgstr "Ihre Felder sind die des Payloads der Spezifikation; ein Programm liest sie über ihre Felder und destrukturiert sie, und die Builder erzeugen sie. Sie ändern sich nur, wenn KMIP ein Payload ändert, was nur eine neue KMIP-Version tut. (1.5.0, die Ausnahme, gab jeder Antwort `message_extensions`.) Eine weitere Version zu unterstützen ist ein MINOR-Release, wenn die Payloads bleiben, wie sie sind ([Releases](1)); eine Version, die einem bestehenden Payload ein Feld hinzufügt, ändert, was ein Programm sendet und liest, und wird als inkompatible Änderung veröffentlicht (MAJOR). `#[non_exhaustive]` würde jedes Programm seine Struct-Literale und Muster kosten, um einen Bruch zu ersparen, den eine solche Version ohnehin mitbringt."
 
 #: docs/rust/stability.md
 msgid "A value with a fixed shape (a known value or a raw number; bytes or a structure) that a program matches on both ways."
-msgstr ""
+msgstr "Ein Wert mit fester Form (ein bekannter Wert oder eine rohe Nummer; Bytes oder eine Struktur), bei dem ein Programm beide Fälle unterscheidet."
 
 #: docs/rust/stability.md
 msgid "A tag, a type and a value: the TTLV item itself, which has no more parts."
-msgstr ""
+msgstr "Ein Tag, ein Typ und ein Wert: das TTLV-Item selbst, das keine weiteren Teile hat."
 
 #: docs/rust/stability.md
 msgid "The vendor tables (`vendors::{Vendor, TagEntry, ValueEntry, Life, Since}`) and the products they belong to (`vendors::{Product, ProductVersion}`)"
-msgstr ""
+msgstr "Die Herstellertabellen (`vendors::{Vendor, TagEntry, ValueEntry, Life, Since}`) und die Produkte, zu denen sie gehören (`vendors::{Product, ProductVersion}`)"
 
 #: docs/rust/stability.md
 msgid "Rows of generated tables, written as literals by the generator."
-msgstr ""
+msgstr "Zeilen generierter Tabellen, vom Generator als Literale geschrieben."
 
 #: docs/rust/stability.md
 msgid "Adding to one of these is a breaking change, for a MAJOR release."
-msgstr ""
+msgstr "Einem davon etwas hinzuzufügen ist eine inkompatible Änderung, für ein MAJOR-Release."
 
 #: docs/rust/stability.md
 msgid "The lists of every value (`ErrorKind::ALL`, `Version::ALL`, the `ALL` of the vendors' enumerations, `logging::TARGETS`) are arrays, so their length grows when a MINOR release adds one. Go through them with `for kind in ErrorKind::ALL`, and do not write their length in a type."
-msgstr ""
+msgstr "Die Listen aller Werte (`ErrorKind::ALL`, `Version::ALL`, das `ALL` der Aufzählungen der Hersteller, `logging::TARGETS`) sind Arrays, ihre Länge wächst also, wenn ein MINOR-Release einen hinzufügt. Gehen Sie sie mit `for kind in ErrorKind::ALL` durch, und schreiben Sie ihre Länge nicht in einen Typ."
 
 #: docs/rust/stability.md
 msgid "The asynchronous client, `kmipkit::aio`, and the crates `tokio` and `tokio-openssl`. Without it the crate has no asynchronous dependency."
-msgstr ""
+msgstr "Der asynchrone Client, `kmipkit::aio`, und die Crates `tokio` und `tokio-openssl`. Ohne es hat das Crate keine asynchrone Abhängigkeit."
 
 #: docs/rust/stability.md
 msgid "Loading server profiles and the tables of vendors from files at run time (`profiles::load_file`, `vendors::load_file`), and the crate `saphyr-parser`."
-msgstr ""
+msgstr "Serverprofile und die Tabellen von Herstellern zur Laufzeit aus Dateien laden (`profiles::load_file`, `vendors::load_file`), und das Crate `saphyr-parser`."
 
 #: docs/rust/stability.md
 msgid "Metrics and spans of each call, `kmipkit::telemetry`, and the crate `opentelemetry`. From 1.2.0 on."
-msgstr ""
+msgstr "Metriken und Spans jedes Aufrufs, `kmipkit::telemetry`, und das Crate `opentelemetry`. Ab 1.2.0."
 
 #: docs/rust/stability.md
 msgid "There is no other feature. The three encodings and both transports are always built."
-msgstr ""
+msgstr "Ein anderes Feature gibt es nicht. Die drei Kodierungen und beide Transporte werden immer gebaut."
 
 #: docs/rust/stability.md
 msgid "Dependencies in the interface"
-msgstr ""
+msgstr "Abhängigkeiten in der Schnittstelle"
 
 #: docs/rust/stability.md
 msgid "No type of `openssl`, `tokio`, `serde_json` or `roxmltree` appears in the public interface, so a new major version of one of them does not change it. The exceptions are `zeroize`, as `Secret<T>` asks `T: zeroize::Zeroize`; `log`, whose `LevelFilter` is how `kmipkit::logging` gives a level; and, with the feature `opentelemetry`, the crate `opentelemetry`, whose `MeterProvider` and `ObjectSafeTracerProvider` are what `Telemetry::with_providers` takes."
-msgstr ""
+msgstr "Kein Typ von `openssl`, `tokio`, `serde_json` oder `roxmltree` erscheint in der öffentlichen Schnittstelle, eine neue Major-Version eines davon ändert sie also nicht. Die Ausnahmen sind `zeroize`, da `Secret<T>` `T: zeroize::Zeroize` verlangt; `log`, mit dessen `LevelFilter` `kmipkit::logging` eine Stufe angibt; und mit dem Feature `opentelemetry` das Crate `opentelemetry`, dessen `MeterProvider` und `ObjectSafeTracerProvider` das sind, was `Telemetry::with_providers` nimmt."
 
 #: docs/rust/stability.md
 msgid "What the crate brings into a build, and how that is kept small, is in [supply chain](1)."
-msgstr ""
+msgstr "Was das Crate in einen Build bringt und wie das klein gehalten wird, steht unter [Lieferkette](1)."
 
 #: docs/rust/stability.md
 msgid "Minimum supported Rust version"
-msgstr ""
+msgstr "Mindestens unterstützte Rust-Version"
 
 #: docs/rust/stability.md
 msgid "Rust 1.94, the edition 2024. It is checked on every change. When it may be raised is not decided: there is no policy yet, such as \"the last N stable versions\". Raising it changes `rust-version`, so cargo says so instead of failing in the middle of a build."
-msgstr ""
+msgstr "Rust 1.94, die Edition 2024. Das wird bei jeder Änderung geprüft. Wann sie angehoben werden darf, ist nicht entschieden: Es gibt noch keine Regel wie „die letzten N stabilen Versionen“. Sie anzuheben ändert `rust-version`, cargo sagt es also, statt mitten in einem Build fehlzuschlagen."
 
 #: docs/rust/stability.md
 msgid "From 1.0 to 1.1"
-msgstr ""
+msgstr "Von 1.0 auf 1.1"
 
 #: docs/rust/stability.md
 msgid "Nothing to change, unless a program names the type of `ErrorKind::ALL`: it has 15 kinds from 1.1.0 on, with `Integrity` (envelope encryption), so `[ErrorKind; 14]` becomes `[ErrorKind; 15]`. A `match` on `ErrorKind` or on `Error` already has its `_` arm: both are `#[non_exhaustive]`."
-msgstr ""
+msgstr "Nichts zu ändern, es sei denn, ein Programm nennt den Typ von `ErrorKind::ALL`: Es hat ab 1.1.0 15 Arten, mit `Integrity` (Envelope-Verschlüsselung), aus `[ErrorKind; 14]` wird also `[ErrorKind; 15]`. Ein `match` auf `ErrorKind` oder auf `Error` hat schon seinen `_`-Zweig: Beide sind `#[non_exhaustive]`."
 
 #: docs/rust/stability.md
 msgid "The changelog says what each release changed or removed, under *Changed* and *Removed*. To move:"
-msgstr ""
+msgstr "Das Changelog sagt unter *Changed* und *Removed*, was jedes Release geändert oder entfernt hat. Um umzusteigen:"
 
 #: docs/rust/stability.md
 msgid "Read the changelog's sections between the version you have and the one you move to. From one commit of `main` to another, read `git log <old>..<new> -- crates/kmipkit` instead: the commit messages say what changed."
-msgstr ""
+msgstr "Lesen Sie die Abschnitte des Changelogs zwischen der Version, die Sie haben, und der, auf die Sie umsteigen. Von einem Commit von `main` zu einem anderen lesen Sie stattdessen `git log <old>..<new> -- crates/kmipkit`: Die Commit-Nachrichten sagen, was sich geändert hat."
 
 #: docs/rust/stability.md
 msgid "Change the version in `Cargo.toml` (`kmipkit = \"1\"`), or the commit, and write down which."
-msgstr ""
+msgstr "Ändern Sie die Version in `Cargo.toml` (`kmipkit = \"1\"`) oder den Commit, und schreiben Sie auf, welche es ist."
 
 #: docs/rust/stability.md
 msgid "Build. The compiler finds what was renamed. What it cannot find is a change of behaviour, and those are the commits to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "Bauen Sie. Der Compiler findet, was umbenannt wurde. Was er nicht finden kann, ist eine Änderung des Verhaltens, und das sind die Commits, die zu lesen sind: ein Standardwert, was wiederholt wird, was geprüft wird."
 
 #: docs/rust/stability.md
 msgid "A program that keeps `kmipkit` behind an interface of its own has one place to change ([how](1))."
-msgstr ""
+msgstr "Ein Programm, das `kmipkit` hinter einer eigenen Schnittstelle hält, hat nur eine Stelle zu ändern ([wie](1))."
 
 #: docs/rust/stability.md
 msgid "A check of semantic versioning by a machine: no `cargo-semver-checks` or similar in CI. The rule is written ([releases](1)); it is kept by review."
-msgstr ""
+msgstr "Eine maschinelle Prüfung des Semantic Versioning: kein `cargo-semver-checks` oder Ähnliches in der CI. Die Regel ist geschrieben ([Releases](1)); eingehalten wird sie durch Review."
 
 #: docs/rust/stability.md
 msgid "A policy for raising the minimum Rust version."
-msgstr ""
+msgstr "Eine Regel für das Anheben der mindestens unterstützten Rust-Version."
