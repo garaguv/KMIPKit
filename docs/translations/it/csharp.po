@@ -5443,348 +5443,348 @@ msgstr "**Nessuna eccezione gestita passa a C:** ogni trampolino `[UnmanagedCall
 
 #: docs/csharp/safety.md
 msgid "**No GC pointers passed to C:** `Upcalls` maps a monotonic integer ID to the managed target in a `ConcurrentDictionary<nint, object>`. Native code never holds raw pointers into the .NET GC heap. The table refers weakly to what a client or a pool was given, which that object keeps alive."
-msgstr ""
+msgstr "**Nessun puntatore del GC si passa a C:** `Upcalls` associa un ID intero crescente all'oggetto gestito in un `ConcurrentDictionary<nint, object>`. Il codice nativo non contiene mai puntatori grezzi allo heap del GC di .NET. La tabella ha un riferimento debole a ciò che si è dato a un client o a un pool, che quell'oggetto mantiene in vita."
 
 #: docs/csharp/safety.md
 msgid "NativeAOT safety"
-msgstr ""
+msgstr "Sicurezza con NativeAOT"
 
 #: docs/csharp/safety.md
 msgid "`KmipKit` is built with `<IsAotCompatible>true</IsAotCompatible>` and `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`:"
-msgstr ""
+msgstr "`KmipKit` si compila con `<IsAotCompatible>true</IsAotCompatible>` e `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`:"
 
 #: docs/csharp/safety.md
 msgid "All P/Invoke imports use `[LibraryImport(\"kmipkit_c\")]` (compile-time source generation, zero runtime marshalling stubs)."
-msgstr ""
+msgstr "Tutti gli import P/Invoke usano `[LibraryImport(\"kmipkit_c\")]` (sorgenti generati durante la compilazione, nessuno stub di marshalling a runtime)."
 
 #: docs/csharp/safety.md
 msgid "All native callbacks use `[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]` static function pointers (`delegate* unmanaged[Cdecl]<...>`)."
-msgstr ""
+msgstr "Tutte le callback native usano puntatori a funzione statici `[UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]` (`delegate* unmanaged[Cdecl]<...>`)."
 
 #: docs/csharp/safety.md
 msgid "No code is generated at run time, and no member is looked up by reflection: `ToString()` and `Equals()` are written out for each type. What the library asks of reflection is the name of a type (`GetType().Name`, in the `ToString()` of an exception and of a shortcut), the version of its assembly and the resource `c-names.txt` embedded in it."
-msgstr ""
+msgstr "Non si genera codice a runtime, e nessun membro si cerca con la reflection: `ToString()` ed `Equals()` sono scritti per ogni tipo. Ciò che la libreria chiede alla reflection è il nome di un tipo (`GetType().Name`, nel `ToString()` di un'eccezione e di una scorciatoia), la versione del suo assembly e la risorsa `c-names.txt` che vi è incorporata."
 
 #: docs/csharp/safety.md
 msgid "The analyzers of trimming and of NativeAOT run in every build, where a warning is an error. No job of CI publishes a program with `<PublishAot>true</PublishAot>` ([install](1))."
-msgstr ""
+msgstr "Gli analizzatori del trimming e di NativeAOT si eseguono in ogni compilazione, dove un avviso è un errore. Nessun job della CI pubblica un programma con `<PublishAot>true</PublishAot>` ([installazione](1))."
 
 #: docs/csharp/safety.md
 msgid "**Normal errors** return a C status code and native error object, converted to `KmipServerException` or `KmipLibraryException` ([errors](1))."
-msgstr ""
+msgstr "**Gli errori normali** restituiscono un codice di stato C e un oggetto errore nativo, convertiti in `KmipServerException` o `KmipLibraryException` ([errori](1))."
 
 #: docs/csharp/safety.md
 msgid "**Rust panics** are caught at every `extern \"C\"` boundary in `kmipkit_c`: status-returning calls throw `KmipLibraryException` (`ErrorKind.Internal`) and the process remains alive."
-msgstr ""
+msgstr "**I panic di Rust** si intercettano a ogni confine `extern \"C\"` di `kmipkit_c`: le chiamate che restituiscono uno stato lanciano una `KmipLibraryException` (`ErrorKind.Internal`) e il processo resta vivo."
 
 #: docs/csharp/safety.md
 msgid "**Native memory faults** (e.g. a bug in OpenSSL or a mismatched native binary bypassing ABI checks) terminate the .NET process with a fatal signal (`SIGSEGV` / `0xC0000005`). Always match `kmipkit_c`'s ABI to `Abi.AbiVersion`."
-msgstr ""
+msgstr "**Gli errori di memoria nativi** (per esempio un bug di OpenSSL o un file binario nativo che non corrisponde e che evita i controlli dell'ABI) terminano il processo .NET con un segnale fatale (`SIGSEGV` / `0xC0000005`). L'ABI di `kmipkit_c` deve sempre corrispondere ad `Abi.AbiVersion`."
 
 #: docs/csharp/safety.md
 msgid "The library-wide secret-erasure design is in [secrets.md](1). Here is what happens on the .NET side:"
-msgstr ""
+msgstr "Come si cancellano i segreti in tutta la libreria è in [secrets.md](1). Ecco cosa succede dalla parte di .NET:"
 
 #: docs/csharp/safety.md
 msgid "Location"
-msgstr ""
+msgstr "Posto"
 
 #: docs/csharp/safety.md
 msgid "Behavior"
-msgstr ""
+msgstr "Comportamento"
 
 #: docs/csharp/safety.md
 msgid "`kmipkit_c` native buffers"
-msgstr ""
+msgstr "I buffer nativi di `kmipkit_c`"
 
 #: docs/csharp/safety.md
 msgid "Zeroed with `zeroize` before freeing ([secrets.md](1))."
-msgstr ""
+msgstr "Si riempiono di zeri con `zeroize` prima di liberarli ([secrets.md](1))."
 
 #: docs/csharp/safety.md
 msgid "Temporary native memory allocated per call (`MarshalArena`)"
-msgstr ""
+msgstr "La memoria nativa temporanea allocata per ogni chiamata (`MarshalArena`)"
 
 #: docs/csharp/safety.md
 msgid "Every native block (`NativeMemory.AllocZeroed`) — including UTF-8 strings, byte arrays, passwords, and request structs — is overwritten with `CryptographicOperations.ZeroMemory` in `MarshalArena.Dispose()` before calling `NativeMemory.Free`."
-msgstr ""
+msgstr "Ogni blocco nativo (`NativeMemory.AllocZeroed`), comprese le stringhe UTF-8, gli array di byte, le password e le struct delle richieste, si sovrascrive con `CryptographicOperations.ZeroMemory` in `MarshalArena.Dispose()` prima di chiamare `NativeMemory.Free`."
 
 #: docs/csharp/safety.md
 msgid "Temporary native buffers from `ObjectKeyBytes` and `Item.Encode`"
-msgstr ""
+msgstr "I buffer nativi temporanei di `ObjectKeyBytes` e `Item.Encode`"
 
 #: docs/csharp/safety.md
 msgid "Wiped via `NativeRead.WipeBuffer` before calling `kmip_buffer_free`."
-msgstr ""
+msgstr "Si cancellano con `NativeRead.WipeBuffer` prima di chiamare `kmip_buffer_free`."
 
 #: docs/csharp/safety.md
 msgid "Request `byte[]` passed to `ITransport.Exchange`"
-msgstr ""
+msgstr "Il `byte[]` della richiesta passato a `ITransport.Exchange`"
 
 #: docs/csharp/safety.md
 msgid "Wiped with `CryptographicOperations.ZeroMemory` in a `finally` block as soon as `Exchange` returns or throws."
-msgstr ""
+msgstr "Si cancella con `CryptographicOperations.ZeroMemory` in un blocco `finally` appena `Exchange` ritorna o lancia un'eccezione."
 
 #: docs/csharp/safety.md
 msgid "Request `byte[]` passed to `IAsyncTransport.ExchangeAsync`"
-msgstr ""
+msgstr "Il `byte[]` della richiesta passato a `IAsyncTransport.ExchangeAsync`"
 
 #: docs/csharp/safety.md
 msgid "The same, when its task ends, when it throws, or when the transport is closed."
-msgstr ""
+msgstr "Lo stesso, quando finisce il suo task, quando lancia un'eccezione, o quando si chiude il trasporto."
 
 #: docs/csharp/safety.md
 msgid "Internal `_bytes` and `_textBytes` arrays are wiped with `CryptographicOperations.ZeroMemory` when you call `error.UnreadAnswer.Erase()`."
-msgstr ""
+msgstr "Gli array interni `_bytes` e `_textBytes` si cancellano con `CryptographicOperations.ZeroMemory` quando chiami `error.UnreadAnswer.Erase()`."
 
 #: docs/csharp/safety.md
 msgid "Managed `byte[]` returned by `Client.KeyBytes`, `DecryptResponse.Data`, `Response.RawTtlv`"
-msgstr ""
+msgstr "Il `byte[]` gestito restituito da `Client.KeyBytes`, `DecryptResponse.Data`, `Response.RawTtlv`"
 
 #: docs/csharp/safety.md
 msgid "Lives on the .NET GC heap. Wipe arrays you hold with `CryptographicOperations.ZeroMemory(bytes)` when done. `DecryptResponse.Data`, as every array of a response but the `Raw*` ones, is the response's own: wiping it wipes the response's. The `Raw*` ones are copies, and the response and an `Item` keep theirs until garbage collected."
-msgstr ""
+msgstr "Vive nello heap del GC di .NET. Cancella gli array che tieni con `CryptographicOperations.ZeroMemory(bytes)` quando hai finito. `DecryptResponse.Data`, come ogni array di una risposta tranne i `Raw*`, è della risposta stessa: cancellarlo cancella quello della risposta. I `Raw*` sono copie, e la risposta e un `Item` conservano i propri finché non li raccoglie il garbage collector."
 
 #: docs/csharp/safety.md
 msgid "`KeyPem` and `Pkcs12` of `ClientOptions` and `ListenerOptions`"
-msgstr ""
+msgstr "`KeyPem` e `Pkcs12` di `ClientOptions` e `ListenerOptions`"
 
 #: docs/csharp/safety.md
 msgid "The options keep a copy, erased when you set another or null; the getter gives a copy, which is yours to wipe."
-msgstr ""
+msgstr "Le opzioni ne conservano una copia, che si cancella quando ne imposti un'altra o null; il getter dà una copia, che devi cancellare tu."
 
 #: docs/csharp/safety.md
 msgid "Managed `string` values (`Password`, `KeyPassphrase`, `Pkcs12Password`, `UnreadAnswer.Text()`)"
-msgstr ""
+msgstr "I valori `string` gestiti (`Password`, `KeyPassphrase`, `Pkcs12Password`, `UnreadAnswer.Text()`)"
 
 #: docs/csharp/safety.md
 msgid "Immutable in .NET and cannot be erased until collected."
-msgstr ""
+msgstr "In .NET sono immutabili e non si possono cancellare finché non si raccolgono."
 
 #: docs/csharp/safety.md
 msgid "To avoid keeping key bytes on the managed heap at all, perform cryptographic operations on the server ([cryptography](1)) rather than calling *Get*."
-msgstr ""
+msgstr "Per non tenere affatto i byte della chiave nello heap gestito, fai le operazioni crittografiche nel server ([crittografia](1)) invece di chiamare *Get*."
 
 #: docs/csharp/safety.md
 msgid "**In logs and `ToString()`.**"
-msgstr ""
+msgstr "**Nei log e in `ToString()`.**"
 
 #: docs/csharp/safety.md
 msgid "`ClientOptions.ToString()` and `ListenerOptions.ToString()` redact `KeyPem`, `Pkcs12`, `KeyPassphrase`, and `Password` as `<set>`."
-msgstr ""
+msgstr "`ClientOptions.ToString()` e `ListenerOptions.ToString()` oscurano `KeyPem`, `Pkcs12`, `KeyPassphrase` e `Password` come `<set>`."
 
 #: docs/csharp/safety.md
 msgid "Request and response `ToString()` methods show `<N bytes>` in place of byte arrays."
-msgstr ""
+msgstr "I metodi `ToString()` delle richieste e delle risposte mostrano `<N bytes>` al posto degli array di byte."
 
 #: docs/csharp/safety.md
 msgid "`Item.ToString()` and `Item.Describe()` hide byte strings, passwords and one time passwords."
-msgstr ""
+msgstr "`Item.ToString()` e `Item.Describe()` nascondono le stringhe di byte, le password e le password monouso."
 
 #: docs/csharp/safety.md
 msgid "`UnreadAnswer.ToString()` prints only encoding and sizes, never content."
-msgstr ""
+msgstr "`UnreadAnswer.ToString()` stampa solo la codifica e le dimensioni, mai il contenuto."
 
 #: docs/csharp/safety.md
 msgid "Traces, `PreviewRequest`, and native logs (`Kmip.EnableLogging` / `KMIPKIT_LOG`) never emit keys, passwords, plaintexts, or ciphertexts."
-msgstr ""
+msgstr "Le tracce, `PreviewRequest` e i log nativi (`Kmip.EnableLogging` / `KMIPKIT_LOG`) non mostrano mai chiavi, password, testi in chiaro o testi cifrati."
 
 #: docs/csharp/safety.md
 msgid "**Never log** `Response.RawTtlv`/`RawJson`/`RawXml`, `Item.Encode(...)`, `UnreadAnswer.Bytes()`/`Text()`, or raw `byte[]` buffers."
-msgstr ""
+msgstr "**Non registrare mai nei log** `Response.RawTtlv`/`RawJson`/`RawXml`, `Item.Encode(...)`, `UnreadAnswer.Bytes()`/`Text()`, o buffer `byte[]` grezzi."
 
 #: docs/csharp/stability.md
 msgid "Stability of the C# interface"
-msgstr ""
+msgstr "Stabilità dell'interfaccia C#"
 
 #: docs/csharp/stability.md
 msgid "Part of the [C# guide](1). What can be relied on today, what can change, and how releases work for `KmipKit` on .NET. Project-wide release policies are in [releases](2) and [governance](3)."
-msgstr ""
+msgstr "Parte della [guida di C#](1). Su cosa si può contare oggi, cosa può cambiare, e come funzionano le release di `KmipKit` in .NET. Le regole delle release dell'intero progetto sono in [release](2) e [governance](3)."
 
 #: docs/csharp/stability.md
 msgid "`1.5.1` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
-msgstr ""
+msgstr "`1.5.1` (la prima release è stata la 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, indipendente dalla versione della libreria C ([release](1))."
 
 #: docs/csharp/stability.md
 msgid "Release line"
-msgstr ""
+msgstr "Linea di release"
 
 #: docs/csharp/stability.md
 msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.5.1`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
-msgstr ""
+msgstr "Con il tag `csharp-vX.Y.Z` (l'ultima è [`csharp-v1.5.1`](1)). Il workflow di release compila `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), lo allega alla release di GitHub, e lo pubblica su NuGet ([release](2))."
 
 #: docs/csharp/stability.md
 msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased*."
-msgstr ""
+msgstr "[`bindings/csharp/CHANGELOG.md`](1): il formato di Keep a Changelog, con il lavoro non pubblicato sotto *Unreleased*."
 
 #: docs/csharp/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3))."
-msgstr ""
+msgstr "Versionamento semantico secondo la compatibilità. Dalla 1.0.0, solo una versione MAJOR rompe un programma: una MINOR aggiunge, una PATCH corregge, e ciò che è deprecato si dice una MINOR prima di rimuoverlo ([cosa dice un numero di versione](1)). La 1.5.0 è l'unica eccezione ([perché](2), [cosa modificare](3))."
 
 #: docs/csharp/stability.md
 msgid "The package and `kmipkit_c`"
-msgstr ""
+msgstr "Il pacchetto e `kmipkit_c`"
 
 #: docs/csharp/stability.md
 msgid "Released apart. `KmipKit` is generated for `Abi.AbiVersion` (`2`) and verifies `kmip_abi_version()` on load, refusing a library of another ABI ([the library and the package](1))."
-msgstr ""
+msgstr "Si pubblicano a parte. `KmipKit` si genera per `Abi.AbiVersion` (`2`) e controlla `kmip_abi_version()` al caricamento, rifiutando una libreria di un altro ABI ([la libreria e il pacchetto](1))."
 
 #: docs/csharp/stability.md
 msgid "`ErrorKind` numeric values (`error.Kind.Number()`)"
-msgstr ""
+msgstr "I valori numerici di `ErrorKind` (`error.Kind.Number()`)"
 
 #: docs/csharp/stability.md
 msgid "Never changed or reused; new kinds take the next available number ([decision 0018](1))."
-msgstr ""
+msgstr "Non si cambiano né si riusano mai; i nuovi tipi prendono il numero disponibile successivo ([decisione 0018](1))."
 
 #: docs/csharp/stability.md
 msgid "Error origin (`Origin.Server` vs `Origin.Library`, `KmipServerException` vs `KmipLibraryException`)"
-msgstr ""
+msgstr "L'origine dell'errore (`Origin.Server` o `Origin.Library`, `KmipServerException` o `KmipLibraryException`)"
 
 #: docs/csharp/stability.md
 msgid "Part of the stable contract ([decision 0032](1))."
-msgstr ""
+msgstr "Fa parte del contratto stabile ([decisione 0032](1))."
 
 #: docs/csharp/stability.md
 msgid "`KmipKit.Types.*` classes"
-msgstr ""
+msgstr "Le classi `KmipKit.Types.*`"
 
 #: docs/csharp/stability.md
 msgid "Generated from the types of the Rust API for the structures of KMIP."
-msgstr ""
+msgstr "Si generano dai tipi dell'API di Rust per le strutture di KMIP."
 
 #: docs/csharp/stability.md
 msgid "`KmipKit.Spec.*` constants"
-msgstr ""
+msgstr "Le costanti `KmipKit.Spec.*`"
 
 #: docs/csharp/stability.md
 msgid "Generated directly from the OASIS KMIP specification tables (`spec/`)."
-msgstr ""
+msgstr "Si generano direttamente dalle tabelle della specifica KMIP di OASIS (`spec/`)."
 
 #: docs/csharp/stability.md
 msgid "Standard-first defaults"
-msgstr ""
+msgstr "Valori predefiniti che seguono prima lo standard"
 
 #: docs/csharp/stability.md
 msgid "Standard KMIP is always the default; server-specific workarounds are opt-in settings or profiles ([decision 0013](1))."
-msgstr ""
+msgstr "KMIP standard è sempre il valore predefinito; gli adattamenti per un server specifico sono impostazioni o profili da attivare esplicitamente ([decisione 0013](1))."
 
 #: docs/csharp/stability.md
 msgid ".NET 8 LTS target"
-msgstr ""
+msgstr "Il target .NET 8 LTS"
 
 #: docs/csharp/stability.md
 msgid "Targets `net8.0` with `IsAotCompatible=true` and zero external NuGet runtime dependencies."
-msgstr ""
+msgstr "Ha come target `net8.0` con `IsAotCompatible=true` e nessuna dipendenza NuGet esterna a runtime."
 
 #: docs/csharp/stability.md
 msgid "Everything public of the package stays as it is until a MAJOR release. A MINOR release adds to it, in the ways below. One addition needs care: when the KMIP specification gains a field, the generated response class gains a property and its constructor a parameter. Read response properties (`response.UniqueIdentifier`, `response.Data`) and do not call the constructors, and such a change never breaks your code."
-msgstr ""
+msgstr "Tutto ciò che è pubblico nel pacchetto resta com'è fino a una release MAJOR. Una release MINOR vi aggiunge, nei modi qui sotto. Un'aggiunta richiede attenzione: quando la specifica di KMIP guadagna un campo, la classe di risposta generata guadagna una proprietà e il suo costruttore un parametro. Leggi le proprietà delle risposte (`response.UniqueIdentifier`, `response.Data`) e non chiamare i costruttori, e una modifica simile non rompe mai il tuo codice."
 
 #: docs/csharp/stability.md
 msgid "KMIP 3.0 is still a draft at OASIS and may evolve with the specification. Server profile YAML `format: 1` is settled ([format](1)). For [the probe](2), branch on `ProbeExit`, `ProbeOutcome`, `ProbeRemains`, `ProbeVerdict`, and setting/value names; human-readable report prose may change between versions."
-msgstr ""
+msgstr "KMIP 3.0 è ancora una bozza in OASIS e può evolvere con la specifica. Il `format: 1` del YAML dei profili dei server è fissato ([formato](1)). Per [la sonda](2), decidi in base a `ProbeExit`, `ProbeOutcome`, `ProbeRemains`, `ProbeVerdict` e ai nomi delle impostazioni e dei valori; il testo del rapporto per le persone può cambiare da una versione all'altra."
 
 #: docs/csharp/stability.md
 msgid "Of the library inside the package (from 1.1.0 on), what is stable is how to choose it: `KMIPKIT_OPENSSL`, and that a library named or installed comes first ([install](1)); its file names (`kmipkit_c-system`, `kmipkit_c-bundled`) are not."
-msgstr ""
+msgstr "Della libreria dentro il pacchetto (dalla 1.1.0), ciò che è stabile è come sceglierla: `KMIPKIT_OPENSSL`, e che una libreria indicata o installata viene prima ([installazione](1)); i nomi dei suoi file (`kmipkit_c-system`, `kmipkit_c-bundled`) no."
 
 #: docs/csharp/stability.md
 msgid "Addition"
-msgstr ""
+msgstr "Aggiunta"
 
 #: docs/csharp/stability.md
 msgid "Impact on existing C# code"
-msgstr ""
+msgstr "Effetto sul codice C# esistente"
 
 #: docs/csharp/stability.md
 msgid "New KMIP or vendor enumeration values"
-msgstr ""
+msgstr "Nuovi valori di enumerazione di KMIP o di un produttore"
 
 #: docs/csharp/stability.md
 msgid "None: enumerations are `uint`, so unknown values pass through unchanged."
-msgstr ""
+msgstr "Nessuno: le enumerazioni sono `uint`, quindi i valori sconosciuti passano senza cambiare."
 
 #: docs/csharp/stability.md
 msgid "New `ErrorKind` value"
-msgstr ""
+msgstr "Un nuovo valore di `ErrorKind`"
 
 #: docs/csharp/stability.md
 msgid "Add a `default` / `_` arm when switching on `error.Kind`."
-msgstr ""
+msgstr "Aggiungi un ramo `default` / `_` quando fai uno switch su `error.Kind`."
 
 #: docs/csharp/stability.md
 msgid "New `EventKind` value (`Call` and `PoolWaited` in 1.2.0)"
-msgstr ""
+msgstr "Un nuovo valore di `EventKind` (`Call` e `PoolWaited` nella 1.2.0)"
 
 #: docs/csharp/stability.md
 msgid "Add a `default` / `_` arm when switching on `ev.Kind`: a trace receives every kind."
-msgstr ""
+msgstr "Aggiungi un ramo `default` / `_` quando fai uno switch su `ev.Kind`: una traccia riceve ogni tipo."
 
 #: docs/csharp/stability.md
 msgid "New exception wording or hints"
-msgstr ""
+msgstr "Nuove parole di un'eccezione o nuovi suggerimenti"
 
 #: docs/csharp/stability.md
 msgid "`Message`, `Hint`, and `Detail` are for humans: branch on exception type, `Kind`, and `ResultReason`."
-msgstr ""
+msgstr "`Message`, `Hint` e `Detail` sono per le persone: decidi in base al tipo dell'eccezione, a `Kind` e a `ResultReason`."
 
 #: docs/csharp/stability.md
 msgid "New `ClientOptions` / `Call` / `Settings` property"
-msgstr ""
+msgstr "Una nuova proprietà di `ClientOptions` / `Call` / `Settings`"
 
 #: docs/csharp/stability.md
 msgid "Additive; unset properties keep standard defaults."
-msgstr ""
+msgstr "Si aggiunge soltanto; le proprietà non impostate mantengono i valori predefiniti dello standard."
 
 #: docs/csharp/stability.md
 msgid "New operation or shortcut"
-msgstr ""
+msgstr "Una nuova operazione o scorciatoia"
 
 #: docs/csharp/stability.md
 msgid "Additive methods on `Client`, `AsyncPool`, `IOperations`, `IAsyncOperations`, `IShortcuts`, `IAsyncShortcuts`."
-msgstr ""
+msgstr "Si aggiungono soltanto metodi a `Client`, `AsyncPool`, `IOperations`, `IAsyncOperations`, `IShortcuts`, `IAsyncShortcuts`."
 
 #: docs/csharp/stability.md
 msgid ".NET runtime support"
-msgstr ""
+msgstr "I runtime .NET supportati"
 
 #: docs/csharp/stability.md
 msgid "`KmipKit` targets **`net8.0`** (.NET 8 LTS), which runs on .NET 8 and newer runtimes (.NET 9, .NET 10, etc.). CI builds and tests against .NET 8 (`8.0.x`) on Linux x86-64, macOS arm64, and Windows x86-64, and of newer runtimes only the encrypted columns of `KmipKit.AspNetCore`, on .NET 10 ([where it is tested](1))."
-msgstr ""
+msgstr "`KmipKit` ha come target **`net8.0`** (.NET 8 LTS), che funziona sui runtime .NET 8 e più recenti (.NET 9, .NET 10, ecc.). La CI compila e testa con .NET 8 (`8.0.x`) su Linux x86-64, macOS arm64 e Windows x86-64, e dei runtime più recenti solo le colonne cifrate di `KmipKit.AspNetCore`, su .NET 10 ([dove si testa](1))."
 
 #: docs/csharp/stability.md
 msgid "From one release to the next (1.0.0 was the first):"
-msgstr ""
+msgstr "Da una release alla successiva (la 1.0.0 è stata la prima):"
 
 #: docs/csharp/stability.md
 msgid "Read [`bindings/csharp/CHANGELOG.md`](1) (and `crates/kmipkit-ffi/CHANGELOG.md` if updating `kmipkit_c`)."
-msgstr ""
+msgstr "Leggi [`bindings/csharp/CHANGELOG.md`](1) (e `crates/kmipkit-ffi/CHANGELOG.md` se aggiorni `kmipkit_c`)."
 
 #: docs/csharp/stability.md
 msgid "Bump the `KmipKit` `<PackageReference>` version and rebuild."
-msgstr ""
+msgstr "Alza la versione del `<PackageReference>` di `KmipKit` e ricompila."
 
 #: docs/csharp/stability.md
 msgid "Ensure your deployed `kmipkit_c` binary has the matching `Abi.AbiVersion` and is at least the C release the package was generated against. A newer `kmipkit_c` of the same ABI can be upgraded independently to pick up core or OpenSSL fixes ([releases](1))."
-msgstr ""
+msgstr "Assicurati che la `kmipkit_c` che distribuisci abbia l'`Abi.AbiVersion` corrispondente e sia almeno la release di C con cui è stato generato il pacchetto. Una `kmipkit_c` più recente dello stesso ABI si può aggiornare da sola per avere le correzioni della libreria principale o di OpenSSL ([release](1))."
 
 #: docs/csharp/stability.md
 msgid "Test against your target KMIP server before rolling out."
-msgstr ""
+msgstr "Testa contro il server KMIP a cui è destinato prima di distribuire."
 
 #: docs/csharp/stability.md
 msgid "Up to 1.0.0 no native library is inside the `KmipKit` NuGet package (ship `kmipkit_c` from the C release archive or build from source); from 1.1.0 on it is, for the five platforms of a release."
-msgstr ""
+msgstr "Fino alla 1.0.0 nel pacchetto NuGet `KmipKit` non c'è nessuna libreria nativa (distribuisci `kmipkit_c` dall'archivio della release di C o compilala dai sorgenti); dalla 1.1.0 c'è, per le cinque piattaforme di una release."
 
 #: docs/csharp/stability.md
 msgid "No prebuilt C release archives for Alpine/musl, 32-bit systems, or Windows ARM64 ([building from source](1))."
-msgstr ""
+msgstr "Nessun archivio precompilato delle release di C per Alpine/musl, i sistemi a 32 bit o Windows ARM64 ([compilare dai sorgenti](1))."
 
 #: docs/csharp/stability.md
 msgid "No hosted HTML API docs website (XML docs `KmipKit.xml` are bundled in the NuGet package for IDE tooling)."
-msgstr ""
+msgstr "Nessun sito web con la documentazione HTML dell'API (la documentazione XML `KmipKit.xml` è inclusa nel pacchetto NuGet per gli strumenti degli IDE)."
 
 #: docs/csharp/stability.md
 msgid "No long-term-support branch and no backports: fixes go in the latest release."
-msgstr ""
+msgstr "Nessun branch con supporto a lungo termine e nessun backport: le correzioni vanno nell'ultima release."
