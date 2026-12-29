@@ -1137,7 +1137,7 @@ msgstr "`maxMessageSize()` et `maxDepth()`, de `Responder`"
 
 #: docs/java/connecting.md
 msgid "`maxMessageItems()`, of `Responder`"
-msgstr ""
+msgstr "`maxMessageItems()`, de `Responder`"
 
 #: docs/java/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.messageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -2191,7 +2191,7 @@ msgstr "Un paramètre ne peut pas être utilisé : un fichier qui ne peut pas �
 
 #: docs/java/errors.md
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothingWasSent()` says (from 1.6.0 on)."
-msgstr ""
+msgstr "Non, sauf pour une clé qui ne signe pas, une signature qui ne peut pas être vérifiée ici, ou une [enveloppe](1) ou un [transfert](2) qui échoue après sa première requête : `nothingWasSent()` le dit (à partir de la 1.6.0)."
 
 #: docs/java/errors.md
 msgid "The connection could not be opened, or was lost while in use."
@@ -2229,7 +2229,7 @@ msgstr "Le hook de requêtes (`ClientOptions.requestHook`) a refusé la requête
 
 #: docs/java/errors.md
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothingWasSent()` says (from 1.6.0 on)."
-msgstr ""
+msgstr "Non, sauf pour un appel qui envoie plusieurs requêtes (`retire`, `rewrap`, un transfert) et qui est refusé après la première : `nothingWasSent()` le dit (à partir de la 1.6.0)."
 
 #: docs/java/errors.md
 msgid "The binding was given something it cannot pass on: no host in the options, a field the operation requires left out (`objectType: is required`, the setter's name), a text with a NUL character (U+0000) or half of a surrogate pair, an item whose tag is not one, a product the library has no tables for; a profile the library does not have, a version not written `major.minor.patch` (`Profile.find`), a profile file that cannot be read or is refused, or that lacks the version asked for (`Profile.fromFile`, `Profile.load`, `Profile.validate`)."
@@ -4067,19 +4067,19 @@ msgstr "Un listener est un serveur TLS. Il faut lui donner un certificat à pré
 
 #: docs/java/server-requests.md
 msgid "**Every certificate of that authority gets in**, not only the one of the KMS. If the authority also signs the certificates of the clients of the KMS, each of them can push keys to this program. Say which servers are expected with `serverNames(...)` (from 1.6.0 on), or give an authority that signs nothing else."
-msgstr ""
+msgstr "**Tout certificat de cette autorité entre**, pas seulement celui du KMS. Si l'autorité signe aussi les certificats des clients du KMS, chacun d'eux peut pousser des clés à ce programme. Dites quels serveurs sont attendus avec `serverNames(...)` (à partir de la 1.6.0), ou donnez une autorité qui ne signe rien d'autre."
 
 #: docs/java/server-requests.md
 msgid "`serverNames(...)` takes host names and IP addresses, and a certificate for any of them is enough. They are looked for as a client looks for the name of its server: in the *Subject Alternative Name* of the certificate, or in its *Common Name* if it has no host name there."
-msgstr ""
+msgstr "`serverNames(...)` prend des noms d'hôte et des adresses IP, et un certificat pour l'un d'eux suffit. Ils sont cherchés comme un client cherche le nom de son serveur : dans le *Subject Alternative Name* du certificat, ou dans son *Common Name* s'il n'y a là aucun nom d'hôte."
 
 #: docs/java/server-requests.md
 msgid "`crlFile(Path)`, or `crlPem(byte[])` in memory, has the revocation lists of the authorities of the chain, as [for a client](1): whose certificate is in one does not get in. The file is read again for each connection. Replace it before its *Next Update*: **with a list that has ended, or a file that cannot be used, nobody gets in**. Without them nothing looks at whether a certificate was revoked. From 1.6.0 on."
-msgstr ""
+msgstr "`crlFile(Path)`, ou `crlPem(byte[])` en mémoire, contient les listes de révocation des autorités de la chaîne, comme [pour un client](1) : celui dont le certificat figure dans l'une d'elles n'entre pas. Le fichier est relu à chaque connexion. Remplacez-le avant son *Next Update* : **avec une liste expirée, ou un fichier inutilisable, personne n'entre**. Sans ces options, rien ne regarde si un certificat a été révoqué. À partir de la 1.6.0."
 
 #: docs/java/server-requests.md
 msgid "At most 64 servers may be in their TLS handshake at once (`maxHandshakes(long)`), and 16 from one address (`maxHandshakesPerAddress(long)`): who connects past that is closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same address, raise the second. Many addresses can still take them all: keep the port behind a firewall where others than the servers can reach it. From 1.6.0 on."
-msgstr ""
+msgstr "64 serveurs au plus peuvent être en négociation TLS en même temps (`maxHandshakes(long)`), et 16 depuis une même adresse (`maxHandshakesPerAddress(long)`) : la connexion de qui arrive au-delà est fermée, et le listener continue. Derrière un répartiteur de charge ou un NAT, où tous les serveurs viennent de la même adresse, augmentez la seconde valeur. De nombreuses adresses peuvent malgré tout prendre toutes les places : gardez le port derrière un pare-feu là où d'autres que les serveurs peuvent l'atteindre. À partir de la 1.6.0."
 
 #: docs/java/server-requests.md
 msgid "Every setter of `ListenerOptions` and its default is in [settings](1); TLS is OpenSSL's, as for a client, with the versions and cipher suites the [Rust guide](2) says."

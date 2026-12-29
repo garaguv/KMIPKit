@@ -3673,7 +3673,7 @@ msgstr "Le hook de requêtes (`kmip_options.request_hook`) a refusé la requête
 
 #: docs/c/errors.md
 msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
-msgstr ""
+msgstr "Non, sauf pour un appel qui envoie plusieurs requêtes (`kmip_retire`, `kmip_envelope_rewrap`, un transfert) et qui est refusé après la première : `kmip_error_nothing_was_sent` le dit (à partir de la 1.6.0)."
 
 #: docs/c/errors.md
 msgid "The program gave the function something it cannot use: a null pointer where one is required, a structure without its `_INIT`, text that is not UTF-8, a number that names nothing."
