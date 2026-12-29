@@ -4249,7 +4249,7 @@ msgstr ""
 
 #: docs/c/troubleshooting.md
 msgid "Give the port apart (`kmip_options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "Indica la porta a parte (`kmip_options.port`), e un indirizzo IPv6 come `::1` o `fe80::1%eth0`."
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONNECTION`: `could not connect to <host>:<port> (connection refused)`, or `could not find the address of <host>` for a host name that does not resolve (its hint says to check the name and the DNS). In both, nothing left the program: `kmip_error_nothing_was_sent` is true. To a port where nothing listens:"
@@ -5313,11 +5313,11 @@ msgstr ""
 
 #: docs/c/batches.md
 msgid "`kmip_batch_send` fails only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses is not a failure of `kmip_batch_send`: its error is what `kmip_batch_get_<operation>` returns for that request."
-msgstr ""
+msgstr "`kmip_batch_send` dà un errore solo se il messaggio non si è potuto scambiare o se la risposta non è KMIP valido. Una richiesta che il server rifiuta non è un errore di `kmip_batch_send`: il suo errore è ciò che `kmip_batch_get_<operation>` restituisce per quella richiesta."
 
 #: docs/c/batches.md
 msgid "`kmip_batch_get_<operation>` returns"
-msgstr ""
+msgstr "Cosa restituisce `kmip_batch_get_<operation>`"
 
 #: docs/c/batches.md
 msgid "The server performed it: the response is filled."
@@ -5385,7 +5385,7 @@ msgstr "Programma: [`reencrypt.c`](1)."
 
 #: docs/c/batches.md
 msgid "A request of a batch can ask the server to keep its *Data* instead of returning it (*Ephemeral*), and a later request of the same batch can name that output instead of bytes (`KMIP_DATA_OUTPUT_OF`). So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Una richiesta di un batch può chiedere al server di tenere i suoi *Data* invece di restituirli (*Ephemeral*), e una richiesta successiva dello stesso batch può indicare quell'output invece di byte (`KMIP_DATA_OUTPUT_OF`). Così i dati passano a una nuova chiave, o a un nuovo algoritmo, senza che il testo in chiaro arrivi mai al programma:"
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_set_ephemeral(batch, receipt, &error)`** marks a request already added. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a null `data`."
@@ -5905,11 +5905,11 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "Your `on_put`."
-msgstr ""
+msgstr "Il tuo `on_put`."
 
 #: docs/c/server-requests.md
 msgid "Your `on_notify`."
-msgstr ""
+msgstr "Il tuo `on_notify`."
 
 #: docs/c/server-requests.md
 msgid "The library; your `on_query` to say more."
@@ -6125,7 +6125,7 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time."
-msgstr ""
+msgstr "Dalla 1.5.1, ogni connessione fa un handshake intero: il listener non conserva nessuna sessione TLS e non dà nessun ticket per una. A meno che non accetti chiunque (`insecure_accept_anyone`), il certificato, le sue date e la sua autorità si guardano ogni volta."
 
 #: docs/c/server-requests.md
 msgid "A server that is not accepted makes `kmip_listener_accept` fail with `KMIP_STATUS_TLS`, and an accept timeout with `KMIP_STATUS_TIMEOUT` (no other failure of `kmip_listener_accept` has that status, and its hint says \"accept again\"): the listener is still usable either way, and the example goes on to the next connection. A loop that serves treats both as \"accept again\", and `KMIP_STATUS_LISTENER_CLOSED` as the end. **Any other status is a failure of the listener itself**, such as no file descriptors left (`KMIP_STATUS_CONNECTION`): the next call would fail at once with the same, so a loop that ignores it spins. Say what happened and leave the loop, or wait before calling again."
@@ -6161,7 +6161,7 @@ msgstr ""
 
 #: docs/c/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `kmip_client_serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "Un server può anche inviare le sue richieste su una connessione aperta dal client, dopo che i due si sono scambiati i ruoli con *Set Endpoint Role*. `kmip_client_serve` chiede lo scambio e risponde finché il server non restituisce il ruolo o non chiude:"
 
 #: docs/c/server-requests.md
 msgid "It needs a persistent connection straight over TLS (the default): over HTTPS, or with `KMIP_CONNECTION_PER_REQUEST`, it fails with `KMIP_STATUS_CONFIGURATION` before anything is sent. Waiting for each request is subject to the client's timeout: connect with a negative `timeout_ms` to wait for as long as it takes."

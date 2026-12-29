@@ -2251,7 +2251,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "**`kmipkit.ErrServer`**: the server answered in KMIP, and its answer is not a success. It refused or failed (`StatusServer`), it is doing it later (`StatusPending`), or it skipped it in a batch (`StatusNotPerformed`). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words."
-msgstr ""
+msgstr "**`kmipkit.ErrServer`**: il server ha risposto in KMIP, e la sua risposta non è un successo. Ha rifiutato o non è riuscito (`StatusServer`), lo farà più tardi (`StatusPending`), o l'ha saltata in un batch (`StatusNotPerformed`). Il messaggio comincia con `KMIP server: ` e indica l'operazione, il motivo e le parole del server stesso."
 
 #: docs/go/errors.md
 msgid "**`kmipkit.ErrLibrary`**: there is no KMIP answer to act on. Every other kind: a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, the library's own refusal of a request, a mistake of the program. The message starts with `KMIPKit: `."
@@ -2411,7 +2411,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Every connection of the pool was in use for as long as `Options.PoolWait` allows."
-msgstr ""
+msgstr "Ogni connessione del pool è stata in uso per tutto il tempo che permette `Options.PoolWait`."
 
 #: docs/go/errors.md
 msgid "`listener.Accept()` or `listener.Incoming()` on a listener that was closed (`listener.Close()`), before or while it waited. Not a failure: the end of accepting."
@@ -2515,11 +2515,11 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "*Locate* that finds nothing: an empty `UniqueIdentifiers`."
-msgstr ""
+msgstr "Un *Locate* che non trova nulla: `UniqueIdentifiers` vuoto."
 
 #: docs/go/errors.md
 msgid "A request of a batch that failed: `SendBatch` succeeds, and `results.Err(receipt)` returns that request's error."
-msgstr ""
+msgstr "Una richiesta di un batch che non è riuscita: `SendBatch` riesce, e `results.Err(receipt)` restituisce l'errore di quella richiesta."
 
 #: docs/go/errors.md
 msgid "A panic in a trace function: it is recovered and logged, and the request goes on ([safety](1))."
@@ -2607,7 +2607,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "`no server connected to the listener in time` from `listener.Accept()`"
-msgstr ""
+msgstr "`no server connected to the listener in time` da `listener.Accept()`"
 
 #: docs/go/troubleshooting.md
 msgid "Goroutines that do not wake up, a cancelled context that changes nothing, many threads"
@@ -2799,7 +2799,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "Give the port apart (`Options.Port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "Indica la porta a parte (`Options.Port`), e un indirizzo IPv6 come `::1` o `fe80::1%eth0`."
 
 #: docs/go/troubleshooting.md
 msgid "The first is a wrong port, a server that is not running, or a firewall that refuses. In both, nothing left the program (`NothingWasSent` is true). The second is a host name that does not resolve; names are resolved by the system's resolver in C, not by Go's (`GODEBUG=netdns` does not apply). A firewall that drops packets without refusing gives neither: `Connect` waits for the connection timeout (30 seconds unless told otherwise) and fails with the kind `TIMEOUT`; `ConnectTimeout: 2 * time.Second` makes that shorter. `HTTPS_PROXY` and `HTTP_PROXY` do not apply: the connection is made by the native library."
@@ -2811,11 +2811,11 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "Sends HTTPS (`HTTPS: true`)"
-msgstr ""
+msgstr "Invia HTTPS (`HTTPS: true`)"
 
 #: docs/go/troubleshooting.md
 msgid "Sends JSON or XML (`Encoding`)"
-msgstr ""
+msgstr "Invia JSON o XML (`Encoding`)"
 
 #: docs/go/troubleshooting.md
 msgid "The hint of the first names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer. Find out from the server's documentation which port takes what, and say it ([connecting](1))."
@@ -4351,15 +4351,15 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "Your `Handler.OnPut`."
-msgstr ""
+msgstr "Il tuo `Handler.OnPut`."
 
 #: docs/go/server-requests.md
 msgid "Your `Handler.OnNotify`."
-msgstr ""
+msgstr "Il tuo `Handler.OnNotify`."
 
 #: docs/go/server-requests.md
 msgid "The library; `Handler.OnQuery` to say more."
-msgstr ""
+msgstr "La libreria; `Handler.OnQuery` per dire di più."
 
 #: docs/go/server-requests.md
 msgid "To read them (from 1.5.0 on), set `OnMessageExtensions` of the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the slice of its extensions (each a `MessageExtension`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or nil. If it does not understand one that is critical, it returns a `Refusal` with `ResultReasonUnknownMessageExtension`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
@@ -4483,7 +4483,7 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "A server can also send its requests on a connection the client opened, after the two exchange roles with *Set Endpoint Role*. `client.Serve` asks for the exchange and answers until the server gives the role back or closes:"
-msgstr ""
+msgstr "Un server può anche inviare le sue richieste su una connessione aperta dal client, dopo che i due si sono scambiati i ruoli con *Set Endpoint Role*. `client.Serve` chiede lo scambio e risponde finché il server non restituisce il ruolo o non chiude:"
 
 #: docs/go/server-requests.md
 msgid "It needs a connection straight over TLS that stays open (the default): over HTTPS, with a connection per request (`ConnectionPerRequest`) or over a [transport of the program's](1) that is no `Responder`, it fails with `StatusConfiguration` before anything is sent. Waiting for each request is subject to the client's timeout: make the client with `Timeout: -1` to wait for as long as it takes. The client is busy meanwhile: its other methods and `Close` wait for `Serve` to return."
@@ -4531,7 +4531,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "[`kmipkit.Probe`](1), to measure from the program's own code."
-msgstr ""
+msgstr "[`kmipkit.Probe`](1), per misurare dal codice stesso del programma."
 
 #: docs/go/probe.md
 msgid "Both need a library built with the probe, as those of the releases are. For one built without it, the tag `kmipkit_no_probe` leaves them out ([build tags](1))."

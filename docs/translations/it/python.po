@@ -2695,7 +2695,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "Give the port apart (`Options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
-msgstr ""
+msgstr "Indica la porta a parte (`Options.port`), e un indirizzo IPv6 come `::1` o `fe80::1%eth0`."
 
 #: docs/python/troubleshooting.md
 msgid "A name that cannot be resolved reads `KMIPKit: could not find the address of kms.example.com`, and its hint says to check the name and the DNS. Check the spelling of `host`, and that the machine can resolve it (`getent hosts kms.example.com`). In both cases nothing left the program: `nothing_was_sent` is true."
@@ -2743,7 +2743,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(unique_identifier=key_id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
-msgstr ""
+msgstr "L'utente non può fare quello a quell'oggetto (il suo certificato o la sua credenziale), o l'oggetto appartiene a un altro utente; oppure la policy del server lo nega nello stato dell'oggetto: Cosmian KMS 5.30.0 nega un *Get* di una chiave Deactivated, quella che lascia ogni *Re-key*, e la dà con `client.export(unique_identifier=key_id)` ([D17](1)). Il suggerimento indica entrambe le cause. Quale di questi due motivi dà un server per uno stato può cambiare."
 
 #: docs/python/troubleshooting.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `kmipkit.vendors.Cosmian.CertificateAttributes(...).to_item()`, given as an attribute ([vendors](1)). The hint says so, and names the profile if the connection has none."
@@ -2799,7 +2799,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "To see what the server answered, as items, `client.send_raw(request)` sends the request as always and gives the payload unread. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](1)):"
-msgstr ""
+msgstr "Per vedere cosa ha risposto il server, come item, `client.send_raw(request)` invia la richiesta come sempre e dà il payload non letto. Nulla si mette da parte né si riscrive, qualunque cosa dica `unreadable_attributes` ([profili](1)):"
 
 #: docs/python/troubleshooting.md
 msgid "`await async_pool.send_raw(request)` of an `AsyncPool` does the same, with the same guarantee."
@@ -3435,7 +3435,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.max_message_size`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: il massimo di byte di TTLV che può ricevere il programma. Un server che risponderebbe con di più invece rifiuta (`ResultReason.RESPONSE_TOO_LARGE`). Non si ricava mai da `Options.max_message_size`, che è ciò che legge la libreria. 0 si rifiuta."
 
 #: docs/python/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `TimeStamp.AT` with `time_stamp_at`."
@@ -3619,7 +3619,7 @@ msgstr ""
 
 #: docs/python/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch(client, any_order=True)` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Un server esegue le richieste nell'ordine in cui si sono aggiunte. `Batch(client, any_order=True)` gli lascia scegliere l'ordine (la *Batch Order Option*, false), quando nessuna indica l'oggetto di un'altra. Solo KMIP 2.0 e 2.1: la 3.0 non ha un campo simile, e l'invio del batch è un `InvalidRequest`, senza inviare nulla. Dalla 1.4.0."
 
 #: docs/python/batches.md
 msgid "A request sent with `Call(asynchronous=AsynchronousIndicator.OPTIONAL)` (or `MANDATORY`) lets the server answer later. If it does, the call raises `Pending`, which is not a failure: its `correlation_value` is what *Poll* and *Cancel* take."
@@ -3915,7 +3915,7 @@ msgstr ""
 
 #: docs/python/concurrency.md
 msgid "[`examples/async_pool.py`](1) is a complete program."
-msgstr ""
+msgstr "[`examples/async_pool.py`](1) è un programma completo."
 
 #: docs/python/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `await pool.acquire()` gives an `AsyncClient`. The end of its `async with` gives the connection back. (`pool.get` is the operation *Get*.) From 1.5.0 on."
@@ -4447,7 +4447,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "[`kmipkit.probe.run`](1), to measure from the program's own code."
-msgstr ""
+msgstr "[`kmipkit.probe.run`](1), per misurare dal codice stesso del programma."
 
 #: docs/python/probe.md
 msgid "Both need a library built with the probe, as the one inside a wheel is. With one built without it they raise `RuntimeError` (`the KMIPKit library was built without the probe`)."

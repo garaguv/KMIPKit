@@ -3027,7 +3027,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.ResponseTooLarge`). It is never taken from `ClientOptions.MaxMessageSize`, which is what the library reads. 0 is refused."
-msgstr ""
+msgstr "*Maximum Response Size*: il massimo di byte di TTLV che può ricevere il programma. Un server che risponderebbe con di più invece rifiuta (`ResultReason.ResponseTooLarge`). Non si ricava mai da `ClientOptions.MaxMessageSize`, che è ciò che legge la libreria. 0 si rifiuta."
 
 #: docs/csharp/settings.md
 msgid "*Time Stamp*: `TimeStamp.Omitted`, `TimeStamp.Now`, or `TimeStamp.At` with `TimeStampAt`."
@@ -3315,7 +3315,7 @@ msgstr ""
 
 #: docs/csharp/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.WithAnyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind.InvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "Un server esegue le richieste nell'ordine in cui si sono aggiunte. `Batch.WithAnyOrder` gli lascia scegliere l'ordine (la *Batch Order Option*, false), quando nessuna indica l'oggetto di un'altra. Solo KMIP 2.0 e 2.1: la 3.0 non ha un campo simile, e l'invio del batch è un `ErrorKind.InvalidRequest`, senza inviare nulla. Dalla 1.4.0."
 
 #: docs/csharp/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is an `ErrorKind.InvalidResponse`, with `IdentifierCheck.Off` too: the order of the answers says nothing here."
