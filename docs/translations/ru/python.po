@@ -1735,7 +1735,7 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "`None`: the connection's"
-msgstr ""
+msgstr "`None`: как у соединения"
 
 #: docs/python/requests.md
 msgid "The longest the exchange of this request may take, in milliseconds; negative: no limit ([settings](1))."
@@ -1743,7 +1743,7 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "`None`: none is sent"
-msgstr ""
+msgstr "`None`: не отправляется"
 
 #: docs/python/requests.md
 msgid "The *Client Correlation Value* of the request header, a text a server may write in its logs ([settings](1))."
@@ -2987,7 +2987,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "`None`: one of `versions` is agreed on"
-msgstr ""
+msgstr "`None`: согласуется одна из `versions`"
 
 #: docs/python/settings.md
 msgid "The KMIP version to speak (`Version`), without asking the server; `versions` does nothing then. From 1.5.0 on."
@@ -3051,7 +3051,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "`None`: none"
-msgstr ""
+msgstr "`None`: нет"
 
 #: docs/python/settings.md
 msgid "Which wins: opening the connection waits `connect_timeout_ms` if it is set and `timeout_ms` if not; everything after it (the handshake, and every request and answer) waits `timeout_ms`, whatever `connect_timeout_ms` says. Each is a bound on one wait, not on the whole call: a call that opens the connection, sends and reads its answer in several reads, or is tried again (`retry`), can take longer than either, and a server that answers a few bytes at a time could stretch an exchange for as long as it liked. `exchange_timeout_ms` (120 seconds by default) bounds each exchange as a whole (a request and its whole answer), on top of `timeout_ms` for each read and write; opening the connection is not part of it. When one runs out the call raises `TimeoutFailure`, and the connection is closed (the next request opens another). One request can have a limit of its own: `Call(exchange_timeout_ms=...)` ([below](1)). Nothing else bounds a call: a call cannot be interrupted from Python ([concurrency](2))."
@@ -3099,7 +3099,7 @@ msgstr "В XML: находится ли сообщение в `urn:oasis:tc:kmip
 
 #: docs/python/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReading.STRICT` reads only the Profiles' forms."
-msgstr ""
+msgstr "Может ли ответ в JSON или XML использовать и имя, которое отличается от имени в KMIP только подчёркиваниями или регистром, или короткое шестнадцатеричное число; со `TextReading.STRICT` читаются только формы из Profiles."
 
 #: docs/python/settings.md
 msgid "An attribute of a response that is not as KMIP defines it fails the response; with `UnreadableAttributes.KEEP` the response is read without it, and the attribute is kept, as it came, in `unread_attributes`. `Client.set_unreadable_attributes` changes it later."
