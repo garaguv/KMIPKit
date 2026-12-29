@@ -4234,10 +4234,8 @@ msgid "**`Close` of a lent client gives its connection back.** A client that is 
 msgstr "**对借出的客户端调用 `Close` 会归还其连接。** 从不关闭的客户端在垃圾收集器找到它时归还，这可能会晚得多：在此之前，连接池会少一个连接。"
 
 #: docs/go/concurrency.md
-#, fuzzy
-#| msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
 msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many nobody is using, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
-msgstr "**`Size`** 是连接池最多可以有的连接数，**`Idle`** 是已打开而空闲的连接数，**`InUse`**（自 1.2.0 起）是已借出的连接数。连接池关闭之后，三者都为 0。**`Closed`**（自 1.3.0 起）说明它是否已关闭。"
+msgstr "**`Size`** 是连接池最多可以有的连接数，**`Idle`** 是没有人使用的连接数，**`InUse`**（自 1.2.0 起）是已借出的连接数。连接池关闭之后，三者都为 0。**`Closed`**（自 1.3.0 起）说明它是否已关闭。"
 
 #: docs/go/concurrency.md
 msgid "**`ValidateRequest` and `PreviewRequest`** are those of a client ([diagnostics](1)) for a request that would go through the pool. They take no connection, send nothing and do not wait: the request is checked for the version the pool's first connection agreed on."

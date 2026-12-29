@@ -3842,10 +3842,8 @@ msgid "Gives the connection back."
 msgstr "归还连接。"
 
 #: docs/python/concurrency.md
-#, fuzzy
-#| msgid "How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
 msgid "How many connections it may have; how many nobody is using; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
-msgstr "它最多可以有多少个连接；有多少个已打开而没有借出；借出了多少个（自 1.2.0 起）。在已关闭的连接池上为 `ClosedError`。"
+msgstr "它最多可以有多少个连接；有多少个没有人使用；借出了多少个（自 1.2.0 起）。在已关闭的连接池上为 `ClosedError`。"
 
 #: docs/python/concurrency.md
 msgid "`pool.close()`, or the end of its `with`"
@@ -3924,10 +3922,8 @@ msgid "As for a client, in the version the pool speaks. They need no connection:
 msgstr "与客户端的相同，采用连接池所使用的版本。它们不需要连接：既不打开连接，也不等待连接，不发送任何内容，并立即返回。"
 
 #: docs/python/concurrency.md
-#, fuzzy
-#| msgid "The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
 msgid "The version agreed; the most connections; those nobody is using; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
-msgstr "所协商的版本；最多的连接数；已打开而没有使用的连接数；借给请求的连接数（自 1.2.0 起）；已接受而尚未完成的请求数。"
+msgstr "所协商的版本；最多的连接数；没有人使用的连接数；借给请求的连接数（自 1.2.0 起）；已接受而尚未完成的请求数。"
 
 #: docs/python/concurrency.md
 msgid "`await pool.aclose()`, or the end of `async with`"
