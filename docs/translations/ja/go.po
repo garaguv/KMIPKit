@@ -3259,7 +3259,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or in hexadecimal (`EnumerationNamesHexadecimal`). Both are always read."
-msgstr ""
+msgstr "JSON と XML で、列挙型の値を名前で書くか、16 進数（`EnumerationNamesHexadecimal`）で書くか。読み取りでは常に両方を受け付けます。"
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a mask is written by the names of its bits (`\"Encrypt\\|Decrypt\"`) or as its number (`MaskNamesNumber`: `12`). Both are always read."
@@ -4367,7 +4367,7 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "A `*kmipkit.Handler` says what to do with them. It serves in one of three places: connections a server opens to a `Listener`, the client's own connection (`client.Serve`), or message by message (`kmipkit.Respond`)."
-msgstr ""
+msgstr "`*kmipkit.Handler` が、それらをどうするかを示します。使う場所は 3 つのどれかです: サーバーが `Listener` に開く接続、クライアント自身の接続（`client.Serve`）、またはメッセージごと（`kmipkit.Respond`）。"
 
 #: docs/go/server-requests.md
 msgid "The program is [`examples/listener`](1). It needs a certificate to present and the authority that signed the servers it accepts:"
@@ -4495,7 +4495,7 @@ msgstr ""
 
 #: docs/go/server-requests.md
 msgid "For a program that carries the messages itself, `kmipkit.Respond(handler, request)` turns one request message, in TTLV, into its response message, without touching a connection:"
-msgstr ""
+msgstr "自分でメッセージを運ぶプログラムのために、`kmipkit.Respond(handler, request)` は、接続には触れずに、TTLV の 1 つのリクエストメッセージを、そのレスポンスメッセージに変えます。"
 
 #: docs/go/server-requests.md
 msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
@@ -4551,7 +4551,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. [`examples/probe`](1) is a whole program."
-msgstr ""
+msgstr "自分で接続を開くので、`Client` ではなくオプションを受け取り、数秒から数分かかります。[`examples/probe`](1) が完全なプログラムです。"
 
 #: docs/go/probe.md
 msgid "**What is an error.** Only options that cannot be (`StatusInvalidArgument`, before anything is sent) and the end of the context. A setting the server refuses and a server that does not answer are results: `result.Exit` says how it ended and `result.Problems` why."
@@ -4575,7 +4575,7 @@ msgstr "サーバーが述べるもの。[サーバーが述べず、これも�
 
 #: docs/go/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.Transcript`."
-msgstr ""
+msgstr "認証情報と鍵マテリアルを除いて、すべてのやり取りを `result.Transcript` に保持します。"
 
 #: docs/go/probe.md
 msgid "A transcript to play back instead of talking to a server, with the `Run` and the `Date` of its run."
@@ -4591,7 +4591,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "A `ProbeExit`: `ProbeExitDone` (0), `ProbeExitFailed` (1) or `ProbeExitNeedsPerson` (2), [the exit codes of the command](1)."
-msgstr ""
+msgstr "`ProbeExit`: `ProbeExitDone`（0）、`ProbeExitFailed`（1）、`ProbeExitNeedsPerson`（2）。[コマンドの終了コード](1)です。"
 
 #: docs/go/probe.md
 msgid "Whether the end of the context stopped it while it measured or cleaned up ([below](1))."
@@ -4683,7 +4683,7 @@ msgstr ""
 
 #: docs/go/vendors.md
 msgid "Everything the product adds, each a `kmipkit.VendorEntry` with its number (`Value`), its names (`Name` for people, `WireName` in JSON and XML), the type of a tag (`ItemType`) or the enumeration of a value (`Enumeration`, and the `Tags` that hold it), and the versions of the product that have it (`Since`, `Until`; `Introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "製品が加えるすべてのもの。それぞれが `kmipkit.VendorEntry` で、番号（`Value`）、名前（人のための `Name`、JSON と XML での `WireName`）、タグの型（`ItemType`）または値の列挙型（`Enumeration` と、それを持つ `Tags`）、それがある製品のバージョン（`Since`、`Until`。`Introduced` は、最初のもので現れたのか、確認した最も古いバージョンにすぎないのか）があります（1.4.0 以降）。"
 
 #: docs/go/vendors.md
 msgid "Tells a client."
@@ -4747,7 +4747,7 @@ msgstr ""
 
 #: docs/go/vendors.md
 msgid "In JSON and XML a vendor's items are written in hexadecimal unless told otherwise, since KMIP gives them no names ([JSON and XML](1)). For a connection that is `Options.ExtensionNames: kmipkit.ExtensionNamesByName`; for an item encoded by hand it is a `*kmipkit.Naming`:"
-msgstr ""
+msgstr "JSON と XML では、KMIP が名前を定めていないので、別の指示がない限り、ベンダーのアイテムは 16 進数で書かれます（[JSON と XML](1)）。接続では `Options.ExtensionNames: kmipkit.ExtensionNamesByName`、手でエンコードするアイテムでは `*kmipkit.Naming` で指定します。"
 
 #: docs/go/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `LoadVendor` reads for the rest of the program (`ParseVendor`, its text). From then on the library takes the name of the product wherever it takes one:"
@@ -4785,7 +4785,7 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`failure.Hint`: [below](1)"
-msgstr ""
+msgstr "`failure.Hint`: [下記](1)"
 
 #: docs/go/diagnostics.md
 msgid "`failure.Detail()`: [errors](1)"
@@ -4793,11 +4793,11 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`client.ValidateRequest(request, nil)`, `client.PreviewRequest(request, nil)`: [below](1)"
-msgstr ""
+msgstr "`client.ValidateRequest(request, nil)`、`client.PreviewRequest(request, nil)`: [下記](1)"
 
 #: docs/go/diagnostics.md
 msgid "`Options.Trace`: [below](1)"
-msgstr ""
+msgstr "`Options.Trace`: [下記](1)"
 
 #: docs/go/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`, or `kmipkit.EnableLogging`: [below](1)"
@@ -4805,11 +4805,11 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`response.RawTTLV`: [below](1)"
-msgstr ""
+msgstr "`response.RawTTLV`: [下記](1)"
 
 #: docs/go/diagnostics.md
 msgid "`Options.KeepUnreadAnswer`, then `failure.UnreadAnswer()`: [below](1)"
-msgstr ""
+msgstr "`Options.KeepUnreadAnswer`、その後 `failure.UnreadAnswer()`: [下記](1)"
 
 #: docs/go/diagnostics.md
 msgid "The hint is advice for the person who writes or runs the program, `\"\"` when there is nothing to add. The library writes it once for every language; the binding puts Go's names in it (`Client.Locate`, `Options.CAFile`) in place of the C ABI's. It is not part of `Error()`, and its words may change between versions: print it, do not match on it ([errors](1))."
@@ -4841,15 +4841,15 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "`Message`: the message alone."
-msgstr ""
+msgstr "`Message`: メッセージだけ。"
 
 #: docs/go/diagnostics.md
 msgid "`Message`; `Elapsed`, how long the server took."
-msgstr ""
+msgstr "`Message`。`Elapsed`、サーバーがかかった時間。"
 
 #: docs/go/diagnostics.md
 msgid "A request is sent again ([what is](1)), or connecting is tried again (`ConnectRetry`)."
-msgstr ""
+msgstr "リクエストを再送するか（[何を再送するか](1)）、接続を再試行します（`ConnectRetry`）。"
 
 #: docs/go/diagnostics.md
 msgid "An event of a newer native library that this package does not know has a `Kind` of its own number; its `Text` still says what."
@@ -4869,11 +4869,11 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "**Changing it.** `client.SetTrace(function)` replaces it on a client that is connected, and `client.SetTrace(nil)` removes it. On a client lent by a `Pool` that lasts until the client is given back. `SetTrace` of an `AsyncPool` does it for the requests sent from then on; those sent before may still call the old function until they are answered."
-msgstr ""
+msgstr "**変更する。** `client.SetTrace(function)` は、接続済みのクライアントで置き換え、`client.SetTrace(nil)` は取り除きます。`Pool` が貸し出したクライアントでは、クライアントを戻すまで有効です。`AsyncPool` の `SetTrace` は、以後に送信するリクエストについて行います。前に送信したものは、応答があるまで、まだ古い関数を呼び出すことがあります。"
 
 #: docs/go/diagnostics.md
 msgid "`examples/diagnostics` always traces, to standard error; the other examples trace when `KMIP_TRACE` is set to anything (`examples/internal/common`)."
-msgstr ""
+msgstr "`examples/diagnostics` は、常に標準エラーにトレースします。ほかのサンプルは、`KMIP_TRACE` に何かが設定されているとトレースします（`examples/internal/common`）。"
 
 #: docs/go/diagnostics.md
 msgid "**From the program**, `kmipkit.EnableLogging` gives each line to a `*slog.Logger`, or to `slog.Default()` if it is given `nil`:"
@@ -5053,7 +5053,7 @@ msgstr ""
 
 #: docs/go/jwt.md
 msgid "From `ReadJWSKey`: it is not a public key, JOSE has no algorithm for it, it is not of the algorithm asked for, or it is an RSA key of less than 2048 bits. From `Sign`: OpenSSL could not check the signature here, and it is not given"
-msgstr ""
+msgstr "`ReadJWSKey` から: 公開鍵ではないか、JOSE にそのアルゴリズムがないか、求めたアルゴリズムのものではないか、2048 ビット未満の RSA の鍵です。`Sign` から: OpenSSL がここで署名を検証できず、署名は渡されません"
 
 #: docs/go/jwt.md
 msgid "[The example](1) signs with go-jose, verifies with it and changes the key."

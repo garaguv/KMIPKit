@@ -2863,7 +2863,7 @@ msgstr "`Client`"
 
 #: docs/node/concurrency.md
 msgid "An `AsyncPool`"
-msgstr ""
+msgstr "An `AsyncPool`"
 
 #: docs/node/concurrency.md
 msgid "A `Pool`"
@@ -3475,7 +3475,7 @@ msgstr ""
 
 #: docs/node/vendors.md
 msgid "For a server that was given another vendor, write the pair: `['other', Cosmian.Attribute.TAG[1]]`."
-msgstr ""
+msgstr "別のベンダーを設定したサーバーには、組を自分で書いてください: `['other', Cosmian.Attribute.TAG[1]]`。"
 
 #: docs/node/vendors.md
 msgid "Cosmian KMS 5.30.0 refuses the attributes that KMIP has for the subject of *Certify* and reads a structure of its own, with 24 fields. `Cosmian.certificateAttributes` builds it from those the program gives (their type is `CertificateAttributesFields`, exported from 1.4.0 on):"
