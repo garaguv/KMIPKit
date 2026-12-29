@@ -4563,7 +4563,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr ""
+msgstr "`Options` mit `Host`, den Feldern für TLS, dem Warten (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` und `Credentials`, `HTTPSPath` und in `Versions` den zu messenden Versionen. Alles andere entscheidet die Sonde selbst: Jedes andere gesetzte Feld wird abgelehnt, mit seinem Namen."
 
 #: docs/go/probe.md
 msgid "Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4889,7 +4889,7 @@ msgstr ""
 
 #: docs/go/diagnostics.md
 msgid "What the program sets wins over the environment. A value of `KMIPKIT_LOG` that is not a level leaves the logs off, and one line on the standard error says so. The environment is read once, when the native library is first used: not at all if `EnableLogging` comes first."
-msgstr ""
+msgstr "Was das Programm setzt, gewinnt gegen die Umgebung. Ein Wert von `KMIPKIT_LOG`, der keine Stufe ist, lässt die Logs ausgeschaltet, und eine Zeile auf der Standardfehlerausgabe sagt es. Die Umgebung wird einmal gelesen, wenn die native Bibliothek zum ersten Mal verwendet wird: überhaupt nicht, wenn `EnableLogging` zuerst kommt."
 
 #: docs/go/diagnostics.md
 msgid "Each line has the part of the library that wrote it in the attribute `target` (`kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`), and starts with `conn=N call=M`: the connection and the call it is about, so that the lines of one request can be told from those of another in a pool."

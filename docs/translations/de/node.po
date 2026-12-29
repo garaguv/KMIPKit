@@ -3495,7 +3495,7 @@ msgstr ""
 
 #: docs/node/vendors.md
 msgid "`vendorTags(product)` and `vendorValues(product)` list everything the product adds, each a `VendorEntry` with its number (`value`), its names (`name` for people, `wireName` in JSON and XML), the type of a tag (`itemType`) or the enumeration of a value (`enumeration`, and the `tags` that hold it), and the versions of the product that have it (`since`, `until`; `introduced`, whether it appeared in the first or that is only the oldest one checked) (from 1.4.0 on)."
-msgstr ""
+msgstr "`vendorTags(product)` und `vendorValues(product)` listen alles auf, was das Produkt hinzufügt, jedes ein `VendorEntry` mit seiner Nummer (`value`), seinen Namen (`name` für Menschen, `wireName` in JSON und XML), dem Typ eines Tags (`itemType`) oder der Aufzählung eines Werts (`enumeration` und den `tags`, die ihn enthalten) und den Versionen des Produkts, die es haben (`since`, `until`; `introduced`, ob es in der ersten erschienen ist oder das nur die älteste geprüfte ist) (ab 1.4.0)."
 
 #: docs/node/vendors.md
 msgid "A product the library does not have is described in a file, a `vendor.yaml` in [the format of the library's own tables](1), which `loadVendor` reads for the rest of the program (`loadVendorText`, its text). From then on the library takes the name of the product wherever it takes one:"
