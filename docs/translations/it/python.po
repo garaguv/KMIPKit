@@ -54,10 +54,8 @@ msgid "A KMIP server or proxy. A cryptography library: the server computes. What
 msgstr "Un server o un proxy KMIP. Una libreria di crittografia: chi calcola è il server. Ciò che si calcola nel programma è [la cifratura envelope e l'indice cieco](1), il controllo di ogni firma fatta per un [token](2) o con una [chiave privata del KMS](3), e l'hash di un messaggio lungo da firmare. Python puro fino in fondo: il protocollo si esegue in codice nativo."
 
 #: docs/python.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
 msgid "Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "Versione 1.5.1 (la prima release stabile è stata la 1.0.0): su PyPI come `kmipkit` (`pip install kmipkit`), con il tag `python-v1.5.1`, con un [changelog](1) ([release](2)). Solo una versione MAJOR rompe un programma, tranne la 1.5.0, l'unica eccezione. Finora testato con tre server reali ([cosa si è testato](3)). Vedi [stabilità](4)."
+msgstr "Versione 1.5.1 (la prima release stabile è stata la 1.0.0): su PyPI come `kmipkit` (`pip install kmipkit`), con il tag `python-v1.5.1`, con un [changelog](1) ([release](2)). Solo una versione MAJOR rompe un programma, anche se [una MINOR può essere più rigorosa](3). Finora testato con tre server reali ([cosa si è testato](4)). Vedi [stabilità](5)."
 
 #: docs/python.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."
@@ -76,10 +74,8 @@ msgid "**From a clone**, for a commit that is not released, or where no wheel fi
 msgstr "**Da un clone**, per un commit che non è pubblicato, o dove non va bene nessuna wheel: con Rust, gli header di OpenSSL e un compilatore C installati ([cosa sono su ogni sistema](1)),"
 
 #: docs/python.md
-#, fuzzy
-#| msgid "The package is found by `import` like any other; the native library is found through `KMIPKIT_LIBRARY`, a copy inside the package, or the system's loader ([in that order](1)). This says whether both are there:"
 msgid "The package is found by `import` like any other; the native library is found through `KMIPKIT_LIBRARY`, a copy inside the package, or one installed on the system ([in that order](1)). This says whether both are there:"
-msgstr "Il pacchetto lo trova `import` come qualsiasi altro; la libreria nativa si trova con `KMIPKIT_LIBRARY`, una copia dentro il pacchetto, o il loader del sistema ([in quell'ordine](1)). Questo dice se ci sono entrambi:"
+msgstr "Il pacchetto lo trova `import` come qualsiasi altro; la libreria nativa si trova con `KMIPKIT_LIBRARY`, una copia dentro il pacchetto, o una installata nel sistema ([in quell'ordine](1)). Questo dice se ci sono entrambi:"
 
 #: docs/python.md
 msgid "The package alone can also be installed from the repository at a commit, without a clone, with pip or uv:"
@@ -542,14 +538,12 @@ msgid "A copy inside the package, `kmipkit/_lib/` (what a [wheel](1) for one pla
 msgstr "Una copia dentro il pacchetto, `kmipkit/_lib/` (ciò che contiene una [wheel](1) per una piattaforma)."
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "The system's loader: `ctypes.util.find_library(\"kmipkit_c\")`, then the bare file name (`libkmipkit_c.so` and `libkmipkit_c.so.2`, `libkmipkit_c.dylib` and `libkmipkit_c.2.dylib`, `kmipkit_c.dll`; the number is the package's ABI, the name `make install` gives the library), which the loader looks for where it always does (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, the directories of the system)."
 msgid "One installed on the system: what `ctypes.util.find_library(\"kmipkit_c\")` finds (on Windows, in `PATH`), then the file name (`libkmipkit_c.so` and `libkmipkit_c.so.2`, `libkmipkit_c.dylib` and `libkmipkit_c.2.dylib`, `kmipkit_c.dll`; the number is the package's ABI, the name `make install` gives the library). On Linux the loader looks for it where it always does (`LD_LIBRARY_PATH`, the directories of the system), and on Windows next to `python.exe` and in `System32`. On macOS it is the one in `/usr/local/lib`."
-msgstr "Il loader del sistema: `ctypes.util.find_library(\"kmipkit_c\")`, poi il solo nome del file (`libkmipkit_c.so` e `libkmipkit_c.so.2`, `libkmipkit_c.dylib` e `libkmipkit_c.2.dylib`, `kmipkit_c.dll`; il numero è l'ABI del pacchetto, il nome che `make install` dà alla libreria), che il loader cerca dove fa sempre (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, le directory del sistema)."
+msgstr "Una installata nel sistema: ciò che trova `ctypes.util.find_library(\"kmipkit_c\")` (su Windows, in `PATH`), poi il nome del file (`libkmipkit_c.so` e `libkmipkit_c.so.2`, `libkmipkit_c.dylib` e `libkmipkit_c.2.dylib`, `kmipkit_c.dll`; il numero è l'ABI del pacchetto, il nome che `make install` dà alla libreria). Su Linux il loader lo cerca dove fa sempre (`LD_LIBRARY_PATH`, le directory del sistema), e su Windows accanto a `python.exe` e in `System32`. Su macOS è quella in `/usr/local/lib`."
 
 #: docs/python/install.md
 msgid "The working directory is not searched, on any system. A program with more rights than who started it (setuid, setgid, or a Python with capabilities) does not read `KMIPKIT_LIBRARY`, nor `KMIPKIT_AGILITY_LIBRARY`: who started it wrote its environment. It gives the path to `load_library`."
-msgstr ""
+msgstr "Nella directory di lavoro non si cerca, in nessun sistema. Un programma con più permessi di chi lo ha avviato (setuid, setgid, o un Python con capability) non legge `KMIPKIT_LIBRARY`, né `KMIPKIT_AGILITY_LIBRARY`: il suo ambiente lo ha scritto chi lo ha avviato. Dà il percorso a `load_library`."
 
 #: docs/python/install.md
 msgid "When none loads, the error says what was tried and why each failed ([what that looks like](1))."
@@ -564,14 +558,12 @@ msgid "`kmipkit.__version__` is the version of the package (the one in `pyprojec
 msgstr "`kmipkit.__version__` è la versione del pacchetto (quella in `pyproject.toml`), `library_version()` quella della libreria, e `abi_version()` l'ABI della libreria. Qui le due versioni sono uguali perché entrambe sono alla `1.5.1`; si pubblicano a parte e non serve che lo siano."
 
 #: docs/python/install.md
-#, fuzzy
-#| msgid "On Windows, the directory of the library is added to the DLL search path (`os.add_dll_directory`) before it is loaded, so that DLLs next to it (OpenSSL's) are found. A bare name (`kmipkit_c.dll`) has none, and it is not looked for in the working directory: give a path for that (`.\\kmipkit_c.dll`). On Linux and macOS the library finds OpenSSL as any program does."
 msgid "On Windows, the directory of the library is added to the DLL search path (`os.add_dll_directory`) before it is loaded, so that DLLs next to it (OpenSSL's) are found. On Linux and macOS the library finds OpenSSL as any program does."
-msgstr "Su Windows, la directory della libreria si aggiunge al percorso di ricerca delle DLL (`os.add_dll_directory`) prima di caricarla, così che si trovino le DLL che le stanno accanto (quelle di OpenSSL). Un solo nome (`kmipkit_c.dll`) non ne ha, e non lo si cerca nella directory di lavoro: per quello dai un percorso (`.\\kmipkit_c.dll`). Su Linux e macOS la libreria trova OpenSSL come fa qualsiasi programma."
+msgstr "Su Windows, la directory della libreria si aggiunge al percorso di ricerca delle DLL (`os.add_dll_directory`) prima di caricarla, così che si trovino le DLL che le stanno accanto (quelle di OpenSSL). Su Linux e macOS la libreria trova OpenSSL come fa qualsiasi programma."
 
 #: docs/python/install.md
 msgid "A bare name given in 1 or 2 (`kmipkit_c.dll`) is looked for where the last of 4 says, and not in the working directory: give a path for that (`./kmipkit_c.dll`)."
-msgstr ""
+msgstr "Un solo nome dato in 1 o 2 (`kmipkit_c.dll`) si cerca dove dice l'ultimo di 4, e non nella directory di lavoro: per quella dai un percorso (`./kmipkit_c.dll`)."
 
 #: docs/python/install.md
 msgid "Wheels"
@@ -698,10 +690,8 @@ msgid "The package and the C library it calls, from the root of the repository:"
 msgstr "Il pacchetto e la libreria C che chiama, dalla radice del repository:"
 
 #: bindings/python/examples/README.md
-#, fuzzy
-#| msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then asks the system loader ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.5.1`): those of this directory on `main` may use what is not released yet."
 msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then for one installed on the system ([how the library is found](1)). With the package from PyPI instead (`pip install kmipkit`, a wheel with the library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release (`python-v1.5.1`): those of this directory on `main` may use what is not released yet."
-msgstr "`KMIPKIT_LIBRARY` indica il file della libreria (`kmipkit_c.dll` su Windows, `libkmipkit_c.dylib` su macOS); senza, il pacchetto cerca una propria copia e poi chiede al loader del sistema ([come si trova la libreria](1)). Con il pacchetto di PyPI invece (`pip install kmipkit`, una wheel con la libreria dentro), non servono né cargo né `KMIPKIT_LIBRARY`, ma prendi gli esempi dal tag di quella release (`python-v1.5.1`): quelli di questa directory su `main` possono usare ciò che non è ancora pubblicato."
+msgstr "`KMIPKIT_LIBRARY` indica il file della libreria (`kmipkit_c.dll` su Windows, `libkmipkit_c.dylib` su macOS); senza, il pacchetto cerca una propria copia e poi una installata nel sistema ([come si trova la libreria](1)). Con il pacchetto di PyPI invece (`pip install kmipkit`, una wheel con la libreria dentro), non servono né cargo né `KMIPKIT_LIBRARY`, ma prendi gli esempi dal tag di quella release (`python-v1.5.1`): quelli di questa directory su `main` possono usare ciò che non è ancora pubblicato."
 
 #: bindings/python/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.py` then sends the subject in Cosmian's own structure. For `profiles.py`: the profile of the second server; the first has none."
@@ -725,7 +715,7 @@ msgstr "Per `listener.py`: l'indirizzo su cui mettersi in ascolto. `KMIP_CERT` e
 
 #: bindings/python/examples/README.md
 msgid "For `listener.py`: the name that the certificate of the servers it accepts must be for."
-msgstr ""
+msgstr "Per `listener.py`: il nome per cui deve valere il certificato dei server che accetta."
 
 #: bindings/python/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.py`, `batch.py`, `pool.py`, `async_pool.py`, `diagnostics.py`, `request_hook.py`, `telemetry.py`, `reencrypt.py`, `tape_key.py`, `connect.py`, `key_lifecycle.py` and `config_secret.py` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.py` (its HTTPS port as the second server). `encrypt.py`, `envelope.py` and `field_encryption.py` need AES-GCM, which a port of its `--identity` does. `sign.py`, `certificate.py` and `wrap_export.py` need what it does not have (key pairs, *Sign*, key wrapping, certificates). `jwt_tokens.py`, `signing_key.py`, `byok_wrap.py`, `transfer_keys.py` and `post_quantum.py` need the servers it starts for the tests, which run them. It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
@@ -764,10 +754,8 @@ msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 a
 msgstr "Un client del Key Management Interoperability Protocol (KMIP 2.0, 2.1 e 3.0) per Python 3.10 e successivi: ogni operazione della specifica, su TLS o HTTPS, in TTLV, JSON o XML, con batch, un pool di connessioni per i thread, un pool asincrono per `asyncio`, e le risposte a ciò che un server invia al client. Di default scrive ciò che dice KMIP; un server che legge solo alcune delle forme che KMIP permette le riceve dal suo **profilo** (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`) o da un'impostazione della connessione, di una chiamata o di un batch, così che un solo programma parli con più server con lo stesso codice; `client.detect_profile()` chiede a un server di quale profilo ha bisogno, e un profilo che la libreria non ha si carica da un file a runtime. È la libreria nativa di KMIPKit (Rust, con un'interfaccia C) chiamata con `ctypes`; il pacchetto non ha nessun'altra dipendenza."
 
 #: bindings/python/README.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program ([stability](3))."
 msgid "Version 1.5.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program, though a MINOR may be stricter ([stability](3))."
-msgstr "Versione 1.5.1 (la prima release stabile è stata la 1.0.0), con una sola persona che la mantiene. Pubblicata come `python-v1.5.1` su GitHub, da dove il workflow di release pubblica qui la sdist e le wheel ([release](1)); cosa cambia è nel [changelog](2). Solo una versione MAJOR rompe un programma ([stabilità](3))."
+msgstr "Versione 1.5.1 (la prima release stabile è stata la 1.0.0), con una sola persona che la mantiene. Pubblicata come `python-v1.5.1` su GitHub, da dove il workflow di release pubblica qui la sdist e le wheel ([release](1)); cosa cambia è nel [changelog](2). Solo una versione MAJOR rompe un programma, anche se una MINOR può essere più rigorosa ([stabilità](3))."
 
 #: bindings/python/README.md
 msgid "A wheel carries the native library, with OpenSSL built in, for:"
@@ -1291,7 +1279,7 @@ msgstr "KMIP 3.0: l'oggetto il cui *Name* è il testo."
 
 #: docs/python/requests.md
 msgid "A server of KMIP 3.0 may name its objects by a *Reference* in its answers, and take nothing else back. So give the next call the identifier as the response has it, a `str` or an `Id`, and not its `str(...)`; if you store the text, store its `kind` with it."
-msgstr ""
+msgstr "Un server di KMIP 3.0 può indicare i suoi oggetti con un *Reference* nelle sue risposte, e non accettare nient'altro in cambio. Quindi dai alla chiamata successiva l'identificatore come lo ha la risposta, una `str` o un `Id`, e non il suo `str(...)`; se salvi il testo, salva con esso il suo `kind`."
 
 #: docs/python/requests.md
 msgid "`None` as the identifier of a [shortcut](1) (`client.destroy(None)`, `batch.get(None)`) is a `TypeError`: without an identifier, in a batch, the server takes the object of the request before. Write `Id.placeholder()` when it is what you mean. An empty text is sent as it is, and the server says that there is no such object. `certify` takes `None` with a `certificate_request_value`, which has the key in it. A request object is sent as written, and so is an operation whose fields are all optional (`client.archive()`): without an identifier, the server uses the placeholder. `None` as the data is a `TypeError` too, and `b\"\"` is no data. It is right where the call gives a digest (`digested_data`) or says that it is a part of a longer operation (`correlation_value`, `init_indicator`, `final_indicator`)."
@@ -1363,7 +1351,7 @@ msgstr "Un `Item` è un tag, un tipo e un valore, o una struttura di item: quals
 
 #: docs/python/requests.md
 msgid "Two items are equal (`==`) if their tag, type and value are, with all that is inside. A *Big Integer* is its bytes, so one of `01` is not equal to one of `00 01`; before 1.6.0 they were compared as TTLV writes them, which is what `encode()` gives."
-msgstr ""
+msgstr "Due item sono uguali (`==`) se lo sono il loro tag, tipo e valore, con tutto ciò che contengono. Un *Big Integer* sono i suoi byte, quindi uno di `01` non è uguale a uno di `00 01`; prima della 1.6.0 si confrontavano come li scrive TTLV, che è ciò che dà `encode()`."
 
 #: docs/python/requests.md
 msgid "`Item.structure(tag, *children)`; `item.add(*children)` adds more and returns the item"
@@ -1386,10 +1374,8 @@ msgid "An object's identifier, typed as a version writes it"
 msgstr "L'identificatore di un oggetto, con il tipo con cui lo scrive una versione"
 
 #: docs/python/requests.md
-#, fuzzy
-#| msgid "`Item.decode(data, encoding, max_message_size=65536, max_depth=8)`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it raises `KmipError`. With one set, the other, or 0, is 16 MiB or 64 levels. With none, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on"
 msgid "`Item.decode(data, encoding, max_message_size=65536, max_depth=8, max_message_items=1000)`: the most bytes read, in the three encodings, the deepest nesting (at most 128) and, from 1.6.0 on, the most items, counting each structure and each field; beyond one it raises `KmipError`. With one set, another, or 0, is 16 MiB, 64 levels or 262,144 items (or one for each 64 bytes of `max_message_size` if that is more). With none, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on"
-msgstr "`Item.decode(data, encoding, max_message_size=65536, max_depth=8)`: il massimo di byte che si leggono, nelle tre codifiche, e l'annidamento più profondo (al massimo 128); oltre uno dei due lancia `KmipError`. Se se ne imposta uno, l'altro, o 0, è 16 MiB o 64 livelli. Senza nessuno, TTLV di qualsiasi dimensione e JSON e XML fino a 16 MiB, annidati fino a 64 livelli. Dalla 1.4.0"
+msgstr "`Item.decode(data, encoding, max_message_size=65536, max_depth=8, max_message_items=1000)`: il massimo di byte che si leggono, nelle tre codifiche, l'annidamento più profondo (al massimo 128) e, dalla 1.6.0, il massimo di item, contando ogni struttura e ogni campo; oltre uno di essi lancia `KmipError`. Se se ne imposta uno, un altro, o 0, è 16 MiB, 64 livelli o 262,144 item (o uno per ogni 64 byte di `max_message_size` se sono di più). Senza nessuno, TTLV di qualsiasi dimensione e JSON e XML fino a 16 MiB, annidati fino a 64 livelli. Dalla 1.4.0"
 
 #: docs/python/requests.md
 msgid "`item.tag` (a `Tag`, or an `int` for a vendor's), `item.type` (`ItemType`)"
@@ -1408,10 +1394,8 @@ msgid "`item.key_bytes(version)`: the *Key Material* of a Symmetric Key, a Secre
 msgstr "`item.key_bytes(version)`: il *Key Material* di una Symmetric Key, un Secret Data, una chiave in PKCS #8... in un formato il cui materiale è fatto di byte, purché non abbia un wrapping. Qualsiasi altra cosa (un certificato, una chiave con wrapping, un formato trasparente) lancia `InvalidArgument`, il cui messaggio dice perché e il cui suggerimento dice cosa leggere invece (i byte di un certificato sono il suo `child(Tag.CERTIFICATE_VALUE)`)"
 
 #: docs/python/requests.md
-#, fuzzy
-#| msgid "`item.describe()`: names, the size instead of every Byte String and Big Integer, and `(hidden)` instead of a password. `item.describe(Naming(vendors=[Cosmian.PRODUCT]))` writes what is of those products by its name instead of its number (from 1.4.0 on)"
 msgid "`item.describe()`: names, the size instead of every Byte String and Big Integer, and `(hidden)` instead of a password or of a vendor's text or number. It is cut at 1 MiB. `item.describe(Naming(vendors=[Cosmian.PRODUCT]))` writes what is of those products by its name instead of its number (from 1.4.0 on)"
-msgstr "`item.describe()`: i nomi, la dimensione invece di ogni Byte String e Big Integer, e `(hidden)` invece di una password. `item.describe(Naming(vendors=[Cosmian.PRODUCT]))` scrive ciò che è di quei prodotti con il suo nome invece del suo numero (dalla 1.4.0)"
+msgstr "`item.describe()`: i nomi, la dimensione invece di ogni Byte String e Big Integer, e `(hidden)` invece di una password o di un testo o un numero di un produttore. Si taglia a 1 MiB. `item.describe(Naming(vendors=[Cosmian.PRODUCT]))` scrive ciò che è di quei prodotti con il suo nome invece del suo numero (dalla 1.4.0)"
 
 #: docs/python/requests.md
 msgid "`item.encode(encoding, naming=None)`: TTLV, or the UTF-8 text of JSON or XML"
@@ -2119,7 +2103,7 @@ msgstr "**Portarla fuori con wrapping**: lo stesso *Get*, con una *Key Wrapping 
 
 #: docs/python/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`wrap_export.py`](1) does."
-msgstr ""
+msgstr "La chiave di wrapping ha bisogno di `CryptographicUsageMask.WRAP_KEY`, e deve essere attiva. I suoi *Cryptographic Parameters* devono essere quelli che dice la richiesta, altrimenti il server rifiuta (KMIP 2.1, *Key Wrapping Specification*): creala con essi, come fa [`wrap_export.py`](1)."
 
 #: docs/python/keys.md
 msgid "*Export* and *Import* do the same with the object's attributes along: `client.export(...)` returns `object` and `attributes`, and `client.import_(...)` (with a `_`: `import` is a keyword of Python) takes them. The whole program, with the checks, is [`wrap_export.py`](1)."
@@ -2315,7 +2299,7 @@ msgstr "Un'impostazione non si può usare: un file che non c'è, un certificato 
 
 #: docs/python/errors.md
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothing_was_sent` says (from 1.6.0 on)"
-msgstr ""
+msgstr "No, tranne per una chiave che non firma, una firma che non si può controllare qui, o un [envelope](1) o un [trasferimento](2) che non riesce dopo la sua prima richiesta: lo dice `nothing_was_sent` (dalla 1.6.0)"
 
 #: docs/python/errors.md
 msgid "The server cannot be reached (name not found, connection refused), or the connection broke."
@@ -2334,10 +2318,8 @@ msgid "Maybe (nothing, from `accept`, or if it was the connection or its TLS han
 msgstr "Forse (nulla, da `accept`, o se è stata la connessione o il suo handshake TLS a impiegare troppo: `nothing_was_sent`)"
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "The TLS handshake failed: the server's certificate is not trusted, or not for that name. (Under TLS 1.3 a server refuses the client's certificate after the handshake, so that one is a `ConnectionFailure`: [troubleshooting](1).)"
 msgid "The TLS handshake failed: the server's certificate is not trusted, or not for that name. From `Listener.accept`: of one server that connected; the listener is still usable, accept again. (Under TLS 1.3 a server refuses the client's certificate after the handshake, so that one is a `ConnectionFailure`: [troubleshooting](1).)"
-msgstr "L'handshake TLS non è riuscito: il certificato del server non è attendibile, o non per quel nome. (Con TLS 1.3 un server rifiuta il certificato del client dopo l'handshake, quindi quello è un `ConnectionFailure`: [risoluzione dei problemi](1).)"
+msgstr "L'handshake TLS non è riuscito: il certificato del server non è attendibile, o non per quel nome. Da `Listener.accept`: di un server che si è connesso; il listener si può ancora usare, accetta di nuovo. (Con TLS 1.3 un server rifiuta il certificato del client dopo l'handshake, quindi quello è un `ConnectionFailure`: [risoluzione dei problemi](1).)"
 
 #: docs/python/errors.md
 msgid "The request is not valid KMIP in the version in use (`is_not_in_version`), cannot be written in the connection's XML (a control character in a text: nothing was sent, and TTLV holds every request), is too large to encode, or uses what the declared product does not have."
@@ -2385,7 +2367,7 @@ msgstr "L'hook delle richieste (`Options.request_hook`) ha rifiutato la richiest
 
 #: docs/python/errors.md
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
-msgstr ""
+msgstr "No, tranne per una chiamata che invia più richieste (`retire`, `rewrap`, un trasferimento) e che viene rifiutata dopo la prima: lo dice `nothing_was_sent` (dalla 1.6.0)"
 
 #: docs/python/errors.md
 msgid "*Decrypt* of the data key, perhaps, which changes nothing"
@@ -2440,20 +2422,16 @@ msgid "For `Pending`, the *Asynchronous Correlation Value*; `b\"\"` otherwise."
 msgstr "Per `Pending`, l'*Asynchronous Correlation Value*; altrimenti `b\"\"`."
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "Whether it is certain that the server received nothing, so that the request can be sent again safely."
 msgid "Whether it is certain that the server received nothing, so that the request can be sent again safely. False once a call that sends several requests (`retire`, `rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr "Se è certo che il server non ha ricevuto nulla, così che la richiesta si possa inviare di nuovo in sicurezza."
+msgstr "Se è certo che il server non ha ricevuto nulla, così che la richiesta si possa inviare di nuovo in sicurezza. False una volta che una chiamata che invia più richieste (`retire`, `rewrap`, un trasferimento) ne ha inviata una, qualunque cosa la fermi (dalla 1.6.0)."
 
 #: docs/python/errors.md
 msgid "Whether the request uses what the KMIP version of the connection does not have."
 msgstr "Se la richiesta usa ciò che la versione di KMIP della connessione non ha."
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited_ms` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `None`, empty or 0. `None` if the failure has none of them."
 msgid "What the error knows as values, an `ErrorValues`, so that a program does not look for them in the text: `requested_identifier` and `answered_identifier` (an answer about another object; they are whole, and the message has the first 128 characters of each), `unreadable_attributes` (the tags of the attributes not read), `server_versions` (those the server offered when none is in common, as `\"1.4\"`), `waited_ms` (for a pool whose connections were all in use; in whole milliseconds, what is less than one is left out), `item_name` with `kmip_version`, or with `product` and `product_version` (what that version of KMIP or of a vendor's product lacks), `product_versions` (those a profile knows, when it is asked for another), `tag`, `parent_tag`, `expected_tag`, `expected_type` and `found_type` (the item of a message that is not as KMIP defines it, the structure it is in, and what was expected), `missing` and `unexpected` (whether that structure lacks the item, or has it and should not, or more times than KMIP allows), `ttlv_problem` (a `TtlvProblem`), `ttlv_offset` and `ttlv_value` (what is wrong with the TTLV, at which byte, and the number it is about), `item_path` (where a JSON or XML document is wrong), `problem` (what is wrong with a value, a document or a profile, without where), `step` (what the wrapping of a key for a cloud was doing), and `profile_file`, `profile_line`, `profile_column` and `profile_key` (where a profile is wrong). `setting` is the setting of TLS that cannot be used, by [a word that is the same in every language](1) (from 1.5.0 on). What is not of the failure is `None`, empty or 0. `None` if the failure has none of them."
-msgstr "Ciò che l'errore sa come valori, un `ErrorValues`, perché un programma non li cerchi nel testo: `requested_identifier` e `answered_identifier` (una risposta su un altro oggetto), `unreadable_attributes` (i tag degli attributi non letti), `server_versions` (quelle che ha offerto il server quando non ce n'è nessuna in comune, come `\"1.4\"`), `waited_ms` (per un pool le cui connessioni erano tutte in uso; in millisecondi interi, ciò che è meno di uno si omette), `item_name` con `kmip_version`, o con `product` e `product_version` (cosa manca a quella versione di KMIP o del prodotto di un produttore), `product_versions` (quelle che conosce un profilo, quando gliene si chiede un'altra), `tag`, `parent_tag`, `expected_tag`, `expected_type` e `found_type` (l'item di un messaggio che non è come lo definisce KMIP, la struttura in cui è, e cosa ci si aspettava), `missing` e `unexpected` (se a quella struttura manca l'item, o se ce l'ha e non dovrebbe, o più volte di quante ne permette KMIP), `ttlv_problem` (un `TtlvProblem`), `ttlv_offset` e `ttlv_value` (cosa non va nel TTLV, a quale byte, e il numero che riguarda), `item_path` (dove un documento JSON o XML non va bene), `problem` (cosa non va in un valore, un documento o un profilo, senza dove), `step` (cosa stava facendo il wrapping di una chiave per un cloud), e `profile_file`, `profile_line`, `profile_column` e `profile_key` (dove un profilo non va bene). `setting` è l'impostazione di TLS che non si può usare, con [una parola uguale in ogni linguaggio](1) (dalla 1.5.0). Ciò che non è dell'errore è `None`, vuoto o 0. `None` se l'errore non ne ha nessuno."
+msgstr "Ciò che l'errore sa come valori, un `ErrorValues`, perché un programma non li cerchi nel testo: `requested_identifier` e `answered_identifier` (una risposta su un altro oggetto; sono interi, e il messaggio ha i primi 128 caratteri di ognuno), `unreadable_attributes` (i tag degli attributi non letti), `server_versions` (quelle che ha offerto il server quando non ce n'è nessuna in comune, come `\"1.4\"`), `waited_ms` (per un pool le cui connessioni erano tutte in uso; in millisecondi interi, ciò che è meno di uno si omette), `item_name` con `kmip_version`, o con `product` e `product_version` (cosa manca a quella versione di KMIP o del prodotto di un produttore), `product_versions` (quelle che conosce un profilo, quando gliene si chiede un'altra), `tag`, `parent_tag`, `expected_tag`, `expected_type` e `found_type` (l'item di un messaggio che non è come lo definisce KMIP, la struttura in cui è, e cosa ci si aspettava), `missing` e `unexpected` (se a quella struttura manca l'item, o se ce l'ha e non dovrebbe, o più volte di quante ne permette KMIP), `ttlv_problem` (un `TtlvProblem`), `ttlv_offset` e `ttlv_value` (cosa non va nel TTLV, a quale byte, e il numero che riguarda), `item_path` (dove un documento JSON o XML non va bene), `problem` (cosa non va in un valore, un documento o un profilo, senza dove), `step` (cosa stava facendo il wrapping di una chiave per un cloud), e `profile_file`, `profile_line`, `profile_column` e `profile_key` (dove un profilo non va bene). `setting` è l'impostazione di TLS che non si può usare, con [una parola uguale in ogni linguaggio](1) (dalla 1.5.0). Ciò che non è dell'errore è `None`, vuoto o 0. `None` se l'errore non ne ha nessuno."
 
 #: docs/python/errors.md
 msgid "For an `InvalidResponse` whose answer arrived whole but could not be read, its start as an [`UnreadAnswer`](1), if the client was told to keep it (`keep_unread_answer`); `None` otherwise. It can hold secrets."
@@ -2461,7 +2439,7 @@ msgstr "Per un `InvalidResponse` la cui risposta è arrivata intera ma non si è
 
 #: docs/python/errors.md
 msgid "The encoding (`Encoding`) that answer arrived in, kept or not; `None` for any other error. From 1.6.0 on."
-msgstr ""
+msgstr "La codifica (`Encoding`) in cui è arrivata quella risposta, conservata o no; `None` per qualsiasi altro errore. Dalla 1.6.0."
 
 #: docs/python/errors.md
 msgid "`str(error)` is the message, and the hint on a second line. `error.args` is `(message,)`. The texts are for people and can change between versions: decide by the class, `kind` and `result_reason`."
@@ -2500,10 +2478,8 @@ msgid "A hint of a refusal fits the connection it came on: a form of JSON or XML
 msgstr "Il suggerimento di un rifiuto è adatto alla connessione su cui è arrivato: una forma di JSON o XML (`mask_names = MaskNames.NUMBER` in `Options` o `Call`) solo su una connessione in JSON o XML la cui richiesta si è scritta in quel modo, e il profilo del server solo su una connessione che non ne ha. Una richiesta rifiutata come malformata (*Invalid Message*, *Invalid Field*, o nessun motivo) su una connessione in JSON o XML senza un profilo, quando non si sa nulla di più preciso, ha un suggerimento che dice che i server sono diversi nelle forme che leggono. Ogni suggerimento che indica i profili indica anche `Client.detect_profile`, che chiede al server quale prodotto è e ne indica il profilo, integrato o caricato ([rilevare il profilo di un server](1))."
 
 #: docs/python/errors.md
-#, fuzzy
-#| msgid "The library writes its messages and hints once, for every language, and the package rewrites the names in them into Python's: the names of the C interface (`kmip_locate`, `kmip_options.timeout_ms`) become what Python calls the same thing (`Client.locate`, `Options.timeout_ms`), the attributes of an error (`kmip_error_unread_answer`) become those of `KmipError` (`KmipError.unread_answer`), and a group of constants (`not one of KMIP_ENCODING_*`) its enumeration (`not one of Encoding.*`). What the server wrote is never changed. `kmipkit.errors.in_python(text)` does the same to any text of the library. `tests/test_hints.py` reads every hint the library has and checks that it names only what the package has: no name of C or Rust, no setting `Options` or `Call` does not have. A name left as the C interface has it (`kmip_...`) would be a gap to report, not a different error."
 msgid "The library writes its messages and hints once, for every language, and the package rewrites the names in them into Python's: the names of the C interface (`kmip_locate`, `kmip_options.timeout_ms`) become what Python calls the same thing (`Client.locate`, `Options.timeout_ms`), the attributes of an error (`kmip_error_unread_answer`) become those of `KmipError` (`KmipError.unread_answer`), and a group of constants (`not one of KMIP_ENCODING_*`) its enumeration (`not one of Encoding.*`). What the server wrote is never changed. `kmipkit.errors.in_python(text)` does the same to any text of the library; one of more than 4096 characters, which none of the library's own is, stays as it is. `tests/test_hints.py` reads every hint the library has and checks that it names only what the package has: no name of C or Rust, no setting `Options` or `Call` does not have. A name left as the C interface has it (`kmip_...`) would be a gap to report, not a different error."
-msgstr "La libreria scrive i suoi messaggi e suggerimenti una volta, per ogni linguaggio, e il pacchetto ne riscrive i nomi in quelli di Python: i nomi dell'interfaccia C (`kmip_locate`, `kmip_options.timeout_ms`) diventano come Python chiama la stessa cosa (`Client.locate`, `Options.timeout_ms`), gli attributi di un errore (`kmip_error_unread_answer`) diventano quelli di `KmipError` (`KmipError.unread_answer`), e un gruppo di costanti (`not one of KMIP_ENCODING_*`) la sua enumerazione (`not one of Encoding.*`). Ciò che ha scritto il server non si cambia mai. `kmipkit.errors.in_python(text)` fa lo stesso a qualsiasi testo della libreria. `tests/test_hints.py` legge ogni suggerimento che ha la libreria e controlla che indichi solo ciò che ha il pacchetto: nessun nome di C o di Rust, nessuna impostazione che `Options` o `Call` non ha. Un nome rimasto come lo ha l'interfaccia C (`kmip_...`) sarebbe una mancanza da segnalare, non un errore diverso."
+msgstr "La libreria scrive i suoi messaggi e suggerimenti una volta, per ogni linguaggio, e il pacchetto ne riscrive i nomi in quelli di Python: i nomi dell'interfaccia C (`kmip_locate`, `kmip_options.timeout_ms`) diventano come Python chiama la stessa cosa (`Client.locate`, `Options.timeout_ms`), gli attributi di un errore (`kmip_error_unread_answer`) diventano quelli di `KmipError` (`KmipError.unread_answer`), e un gruppo di costanti (`not one of KMIP_ENCODING_*`) la sua enumerazione (`not one of Encoding.*`). Ciò che ha scritto il server non si cambia mai. `kmipkit.errors.in_python(text)` fa lo stesso a qualsiasi testo della libreria; uno di più di 4096 caratteri, che non è mai uno proprio della libreria, resta com'è. `tests/test_hints.py` legge ogni suggerimento che ha la libreria e controlla che indichi solo ciò che ha il pacchetto: nessun nome di C o di Rust, nessuna impostazione che `Options` o `Call` non ha. Un nome rimasto come lo ha l'interfaccia C (`kmip_...`) sarebbe una mancanza da segnalare, non un errore diverso."
 
 #: docs/python/errors.md
 msgid "With `keep_unread_answer` on the connection, a call or a batch ([settings](1)), an `InvalidResponse` for an answer that arrived whole and is not TTLV that can be read, or not KMIP in JSON or XML, keeps its start in `unread_answer`, an `UnreadAnswer`, a frozen dataclass:"
@@ -2946,10 +2922,8 @@ msgid "Its port (KMIP's). A 0 is refused (`ValueError`)."
 msgstr "La sua porta (quella di KMIP). Uno 0 si rifiuta (`ValueError`)."
 
 #: docs/python/settings.md
-#, fuzzy
-#| msgid "A PEM file of the authorities to trust. Several go in one PEM, one after another. With neither this nor `ca_pem`, the system's."
 msgid "A PEM file of the authorities to trust. Several go in one PEM, one after another. With neither this nor `ca_pem`, the system's. A revocation list in it is refused: that goes in `crl_file` ([how](1); from 1.6.0 on)."
-msgstr "Un file PEM con le autorità attendibili. Più d'una va in un solo PEM, una dopo l'altra. Senza questo né `ca_pem`, quelle del sistema."
+msgstr "Un file PEM con le autorità attendibili. Più d'una va in un solo PEM, una dopo l'altra. Senza questo né `ca_pem`, quelle del sistema. Una lista di revoca in esso si rifiuta: quella va in `crl_file` ([come](1); dalla 1.6.0)."
 
 #: docs/python/settings.md
 msgid "A list of more such files: the authorities of all of them are trusted. From 1.5.0 on."
@@ -3205,7 +3179,7 @@ msgstr "L'annidamento più profondo di strutture che si legge. Al massimo 128: d
 
 #: docs/python/settings.md
 msgid "`0`: 262,144, or one for each 64 bytes of `max_message_size` if that is more"
-msgstr ""
+msgstr "`0`: 262,144, o uno per ogni 64 byte di `max_message_size` se sono di più"
 
 #: docs/python/settings.md
 msgid "A function given an `Event` for every exchange ([diagnostics](1)). `set_trace` of a `Client` or an `AsyncPool` changes it later."
@@ -3572,10 +3546,8 @@ msgid "`client.batch()` gives a `Batch`, to which requests are added. Every oper
 msgstr "`client.batch()` dà un `Batch`, a cui si aggiungono richieste. Ogni operazione ne è un metodo che aggiunge la richiesta costruita dai suoi argomenti (`batch.create(...)`, `batch.get(...)`) e restituisce un `Receipt`, comprese le scorciatoie del client Rust (`batch.create_aes_key(256)`, `batch.get(key)`: [scorciatoie](1)); `batch.add(request)` aggiunge un oggetto richiesta, e `receipt.request` è la richiesta che ha costruito un metodo. Non si invia nulla fino a `client.send_batch(batch)`, che scambia l'intero batch in un solo messaggio e restituisce `BatchResults`:"
 
 #: docs/python/batches.md
-#, fuzzy
-#| msgid "A batch is sent once: after that, adding to it and sending it again raise `InvalidRequest`, and another has to be made. If the error of `send_batch` says that nothing was sent (`error.nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
 msgid "A batch is sent once: after that, adding to it and sending it again raise `InvalidRequest`, and another has to be made. If the error of `send_batch` says that nothing was sent (`error.nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again, with its settings of then: one that was taken back (`batch.client_correlation_value = None`) is not sent."
-msgstr "Un batch si invia una volta: dopo, aggiungervi richieste e inviarlo di nuovo lanciano `InvalidRequest`, e bisogna crearne un altro. Se l'errore di `send_batch` dice che non si è inviato nulla (`error.nothing_was_sent`: un batch senza richieste, un hook delle richieste che ha rifiutato, un server che non si raggiunge), il batch resta com'era, e si può inviare di nuovo."
+msgstr "Un batch si invia una volta: dopo, aggiungervi richieste e inviarlo di nuovo lanciano `InvalidRequest`, e bisogna crearne un altro. Se l'errore di `send_batch` dice che non si è inviato nulla (`error.nothing_was_sent`: un batch senza richieste, un hook delle richieste che ha rifiutato, un server che non si raggiunge), il batch resta com'era, e si può inviare di nuovo, con le impostazioni che ha in quel momento: una che si è annullata (`batch.client_correlation_value = None`) non si invia."
 
 #: docs/python/batches.md
 msgid "A request is read when it is added. One that the KMIP version of the connection does not have, or that cannot be written, is refused there, and the batch keeps the others. An object can be changed and added again, and a `bytearray` of it can be erased at once."
@@ -4310,10 +4282,8 @@ msgid "`Refusal(reason, message)` answers with that *Result Reason* (`ResultReas
 msgstr "`Refusal(reason, message)` risponde con quel *Result Reason* (`ResultReason`, di default `GENERAL_FAILURE`) e quel *Result Message*. Un byte zero nel messaggio diventa uno spazio; un motivo che non è un numero di 32 bit diventa *General Failure*."
 
 #: docs/python/server-requests.md
-#, fuzzy
-#| msgid "**Any other exception** is answered as *General Failure* with a fixed message, `the client failed to handle the request`, the same in every language: its own text is not sent, because it may tell the server what it should not know. It is logged, with its traceback, to the logger `kmipkit` at `ERROR` (`a handler failed; the request is refused`). Whatever the handler does, the library gets a defined answer and the connection goes on."
 msgid "**Any other exception** is answered as *General Failure* with a fixed message, `the client failed to handle the request`, the same in every language: its own text is not sent, because it may tell the server what it should not know. It is logged, with its traceback, to the logger `kmipkit` at `ERROR` (`a handler failed; the request is refused`). Whatever the handler does, the library gets a defined answer and the connection goes on. So it does if a signal arrives as the method is about to start, and it never runs: the request is refused (from 1.6.0 on)."
-msgstr "**A qualsiasi altra eccezione** si risponde come *General Failure* con un messaggio fisso, `the client failed to handle the request`, uguale in ogni linguaggio: il suo testo non si invia, perché può dire al server ciò che non dovrebbe sapere. Si registra, con il suo traceback, nel logger `kmipkit` a `ERROR` (`a handler failed; the request is refused`). Qualunque cosa faccia l'handler, la libreria riceve una risposta definita e la connessione continua."
+msgstr "**A qualsiasi altra eccezione** si risponde come *General Failure* con un messaggio fisso, `the client failed to handle the request`, uguale in ogni linguaggio: il suo testo non si invia, perché può dire al server ciò che non dovrebbe sapere. Si registra, con il suo traceback, nel logger `kmipkit` a `ERROR` (`a handler failed; the request is refused`). Qualunque cosa faccia l'handler, la libreria riceve una risposta definita e la connessione continua. Lo stesso se arriva un segnale quando il metodo sta per cominciare, e questo non si esegue mai: la richiesta si rifiuta (dalla 1.6.0)."
 
 #: docs/python/server-requests.md
 msgid "A method runs on the thread that called `serve`, and cannot use the `Connection` or `Client` that is serving, nor close the `Client` (`RuntimeError`). It can read `connection.peer` and `connection.peer_certificate`, and [close the connection](1)."
@@ -4344,22 +4314,20 @@ msgid "required, unless `insecure_accept_anyone`"
 msgstr "obbligatorio, a meno che non ci sia `insecure_accept_anyone`"
 
 #: docs/python/server-requests.md
-#, fuzzy
-#| msgid "The authorities whose servers are accepted: what connects must present a certificate they signed."
 msgid "The authorities whose servers are accepted: what connects must present a certificate they signed. A revocation list in them is refused by `Listener`: nobody would look at it."
-msgstr "Le autorità di cui si accettano i server: chi si connette deve presentare un certificato che hanno firmato."
+msgstr "Le autorità di cui si accettano i server: chi si connette deve presentare un certificato che hanno firmato. Una lista di revoca tra esse la rifiuta `Listener`: nessuno la guarderebbe."
 
 #: docs/python/server-requests.md
 msgid "empty: every certificate of the authorities"
-msgstr ""
+msgstr "vuoto: ogni certificato delle autorità"
 
 #: docs/python/server-requests.md
 msgid "`0`: 64 and 16"
-msgstr ""
+msgstr "`0`: 64 e 16"
 
 #: docs/python/server-requests.md
 msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). From 1.6.0 on."
-msgstr ""
+msgstr "Quanti server possono essere allo stesso tempo tra la connessione e la fine del loro handshake, in tutto e da uno stesso indirizzo (una stessa rete di 64 bit, in IPv6). Dalla 1.6.0."
 
 #: docs/python/server-requests.md
 msgid "Accept whoever connects, with or without a certificate. For tests. `options.verifies_clients` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on)."
@@ -4391,13 +4359,11 @@ msgstr "Quanto aspetta `accept` che un server si connetta prima di lanciare `Tim
 
 #: docs/python/server-requests.md
 msgid "`None`: `timeout_ms`, and 30 seconds at most"
-msgstr ""
+msgstr "`None`: `timeout_ms`, e al massimo 30 secondi"
 
 #: docs/python/server-requests.md
-#, fuzzy
-#| msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write."
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout_ms` for each read and write, and then `accept` makes one handshake after another: a server that says nothing holds the rest."
-msgstr "Quanto può durare l'intero handshake TLS con un server che si è connesso, comunque siano distribuite le sue letture e scritture: oltre quel tempo, l'handshake non riesce e la connessione si chiude, così chi invia un byte ogni tanto non può tenerla occupata. Negativo: nessun limite oltre a `timeout_ms` per ogni lettura e scrittura."
+msgstr "Quanto può durare l'intero handshake TLS con un server che si è connesso, comunque siano distribuite le sue letture e scritture: oltre quel tempo, l'handshake non riesce e la connessione si chiude, così chi invia un byte ogni tanto non può tenerla occupata. Negativo: nessun limite oltre a `timeout_ms` per ogni lettura e scrittura, e allora `accept` fa un handshake dopo l'altro: un server che non dice nulla blocca gli altri."
 
 #: docs/python/server-requests.md
 msgid "`None`: 120 seconds, or `timeout_ms` if that is longer; none if that is off"
@@ -4444,10 +4410,8 @@ msgid "`listener.closed` says whether `close` was called: nothing is accepted an
 msgstr "`listener.closed` dice se si è chiamato `close`: non si accetta più nulla."
 
 #: docs/python/server-requests.md
-#, fuzzy
-#| msgid "A listener accepts only servers whose certificate the authority signed: what arrives is key material, to be trusted only from a server the program trusts. `key_pem`, `pkcs12`, `pkcs12_password` and `key_passphrase` are left out of the `repr` of `ListenerOptions`."
 msgid "Whoever has no certificate of the authority does not get in: what arrives is key material, to be trusted only from a server the program trusts. `key_pem`, `pkcs12`, `pkcs12_password` and `key_passphrase` are left out of the `repr` of `ListenerOptions`."
-msgstr "Un listener accetta solo server il cui certificato è firmato dall'autorità: ciò che arriva è materiale di chiavi, di cui fidarsi solo se viene da un server di cui il programma si fida. `key_pem`, `pkcs12`, `pkcs12_password` e `key_passphrase` restano fuori dal `repr` di `ListenerOptions`."
+msgstr "Chi non ha un certificato dell'autorità non entra: ciò che arriva è materiale di chiavi, di cui fidarsi solo se viene da un server di cui il programma si fida. `key_pem`, `pkcs12`, `pkcs12_password` e `key_passphrase` restano fuori dal `repr` di `ListenerOptions`."
 
 #: docs/python/server-requests.md
 msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone`), the certificate, its dates and its authority are looked at each time. This is in the native library: the one inside a wheel does it, and another ([which is used](1)) has to be `kmipkit_c` 1.5.1 or newer."
@@ -4474,10 +4438,8 @@ msgid "A server that fails the handshake makes `accept` raise `TlsError`, and an
 msgstr "Un server a cui non riesce l'handshake fa lanciare ad `accept` `TlsError`, e un'attesa che scade (5 minuti a meno che `accept_timeout_ms` non dica altrimenti) `TimeoutFailure`, il cui suggerimento dice \"accept again\": in entrambi i casi il listener può continuare ad accettare. Possono chiamare `accept` di uno stesso listener più thread, ognuno servendo ciò che ha ricevuto, per servire più server insieme:"
 
 #: docs/python/server-requests.md
-#, fuzzy
-#| msgid "`accept` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`handshake_timeout_ms`). From 1.4.0 on `listener.incoming()` only waits, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`:"
 msgid "`accept` does two things: it waits for a server to connect, and makes the TLS handshake with it. The handshakes of several servers go on beside each other: one that connects and says nothing holds no other. From 1.4.0 on `listener.incoming()` only waits, and gives an `Incoming`, for a program that looks at who connected first: its `peer` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`:"
-msgstr "`accept` fa due cose: aspetta che si connetta un server, e fa con esso l'handshake TLS. Un server che si connette e non dice nulla trattiene quella chiamata per tutto il tempo che può impiegare l'handshake (`handshake_timeout_ms`). Dalla 1.4.0 `listener.incoming()` aspetta soltanto, e dà un `Incoming`: il suo `peer` è l'indirizzo del server, e il suo `handshake()`, in un thread proprio, dà la `Connection`:"
+msgstr "`accept` fa due cose: aspetta che si connetta un server, e fa con esso l'handshake TLS. Gli handshake di più server procedono uno accanto all'altro: uno che si connette e non dice nulla non ne blocca nessun altro. Dalla 1.4.0 `listener.incoming()` aspetta soltanto, e dà un `Incoming`, per un programma che guarda prima chi si è connesso: il suo `peer` è l'indirizzo del server, e il suo `handshake()`, in un thread proprio, dà la `Connection`:"
 
 #: docs/python/server-requests.md
 msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `Incoming` whose handshake was not made closes its connection."
@@ -4493,7 +4455,7 @@ msgstr "**Fermarsi**: `listener.close()`, da qualsiasi thread, interrompe entro 
 
 #: docs/python/server-requests.md
 msgid "The servers whose handshake was under way when the listener is closed are closed."
-msgstr ""
+msgstr "Ai server il cui handshake era in corso quando si chiude il listener si chiude la connessione."
 
 #: docs/python/server-requests.md
 msgid "`Connection.close()`, from another thread, ends a `serve` in progress: it raises `ConnectionFailure` at once, or when the handler's method it is in returns, and `close` waits for that. A method of the handler may call it for its own connection: it returns at once, and `serve` raises when that method has returned. `closed_here` of the exception is true in both cases: the program closed the connection, it was not lost."
@@ -4512,10 +4474,8 @@ msgid "`respond(handler, message)` answers one request message (TTLV bytes) of a
 msgstr "`respond(handler, message)` risponde a un solo messaggio di richiesta (byte TTLV) di un server e restituisce il messaggio di risposta e il ruolo che ha il client dopo di esso (`EndpointRole`): per un programma che riceve i messaggi a modo suo. Qui risponde ai messaggi di un client nello stesso processo, come li porterebbe un [trasporto](1):"
 
 #: docs/python/server-requests.md
-#, fuzzy
-#| msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*."
 msgid "`respond` also takes `time_stamp`, the *Time Stamp* of the response in seconds since 1970 (`None`: now), and `max_message_size` and `max_depth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `max_message_size` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `max_message_size`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`respond` prende anche `time_stamp`, il *Time Stamp* della risposta in secondi dal 1970 (`None`: adesso), e `max_message_size` e `max_depth`, i limiti con cui si legge la richiesta (0: 16 MiB e 64 livelli). A una richiesta che li supera si risponde *Invalid Message*."
+msgstr "`respond` prende anche `time_stamp`, il *Time Stamp* della risposta in secondi dal 1970 (`None`: adesso), e `max_message_size` e `max_depth`, i limiti con cui si legge la richiesta (0: 16 MiB e 64 livelli). A una richiesta che li supera si risponde *Invalid Message*. La richiesta può avere 262,144 item, o uno per ogni 64 byte di `max_message_size` se sono di più, il che questa chiamata non cambia. Dalla 1.6.0 la risposta ha al massimo i byte che dice la *Maximum Response Size* della richiesta, e al massimo `max_message_size`, o 64 KiB se sono di più: ciò che non ci sta si rifiuta con *Response Too Large*."
 
 #: docs/python/server-requests.md
 msgid "On a connection of a listener, `receive()` and `reply(response)` do what `serve` does, one message at a time: for a program that does something between two of them. `receive()` returns `None` when the server closed the connection. The times and the limits are those of the listener."
@@ -4739,7 +4699,7 @@ msgstr "`Options(vendors=[...])`, o `client.add_vendor(...)` in un client già c
 
 #: docs/python/vendors.md
 msgid "names the vendor's tags, and the values of its enumerations, in the client's traces and previews (a text or a number under such a tag is [`(hidden)`](1) all the same);"
-msgstr ""
+msgstr "dà un nome ai tag del produttore, e ai valori delle sue enumerazioni, nelle tracce e nelle anteprime del client (un testo o un numero sotto un tag così è comunque [`(hidden)`](1));"
 
 #: docs/python/vendors.md
 msgid "reads the vendor's names in JSON and XML responses, which are converted before anyone can say whose a name is;"
@@ -4850,10 +4810,8 @@ msgid "`event.text` is the event in one line, then the message if there is one: 
 msgstr "`event.text` è l'evento in una riga, poi il messaggio se ce n'è uno: ciò che scrivono gli esempi qui sopra."
 
 #: docs/python/diagnostics.md
-#, fuzzy
-#| msgid "**What a trace never shows**: every Byte String and Big Integer (keys, plaintext, ciphertext, IVs, signatures) is shown by its size only, and a secret of a credential that is a text or a number (a password) as `(hidden)`. Tags, enumeration values, numbers, dates, names and identifiers are shown; if those are sensitive for the program, filter the events."
 msgid "**What a trace never shows**: every Byte String and Big Integer (keys, plaintext, ciphertext, IVs, signatures) is shown by its size only, and a secret of a credential that is a text or a number (a password) as `(hidden)`. So is a vendor's text or number, which KMIP does not say what it is, from 1.6.0 on. Tags, enumeration values, numbers, dates, names and identifiers are shown; if those are sensitive for the program, filter the events."
-msgstr "**Cosa non mostra mai una traccia**: di ogni Byte String e Big Integer (chiavi, testo in chiaro, testo cifrato, IV, firme) si mostra solo la dimensione, e un segreto di una credenziale che è un testo o un numero (una password) come `(hidden)`. I tag, i valori di enumerazione, i numeri, le date, i nomi e gli identificatori si mostrano; se sono sensibili per il programma, filtra gli eventi."
+msgstr "**Cosa non mostra mai una traccia**: di ogni Byte String e Big Integer (chiavi, testo in chiaro, testo cifrato, IV, firme) si mostra solo la dimensione, e un segreto di una credenziale che è un testo o un numero (una password) come `(hidden)`. Lo stesso vale per un testo o un numero di un produttore, di cui KMIP non dice cosa sia, dalla 1.6.0. I tag, i valori di enumerazione, i numeri, le date, i nomi e gli identificatori si mostrano; se sono sensibili per il programma, filtra gli eventi."
 
 #: docs/python/diagnostics.md
 msgid "The function runs on the thread that made the call, or on the thread of an `AsyncPool` ([concurrency](1)). It should be quick: the request waits for it."
@@ -5104,10 +5062,8 @@ msgid "`TransferReport` has `objects`, `notes`, `complete`, `stopped`, `source` 
 msgstr "`TransferReport` ha `objects`, `notes`, `complete`, `stopped`, `source` (il nome) e `dry_run`, e come testo `text`, `json` e `csv`, la tabella degli identificatori. Di ogni `TransferredObject` (`None` è ciò che non c'è; le enumerazioni sono in `kmipkit.constants`):"
 
 #: docs/python/transfer.md
-#, fuzzy
-#| msgid "Its identifier in each server. `target_id` is `None` if it is not in the target"
 msgid "Its identifier in each server. `target_id` is `None` if it is not in the target. One with a zero byte is not given (empty, and `None`), and `reason` says so"
-msgstr "Il suo identificatore in ogni server. `target_id` è `None` se non è nella destinazione"
+msgstr "Il suo identificatore in ogni server. `target_id` è `None` se non è nella destinazione. Uno con un byte zero non si dà (vuoto, e `None`), e lo dice `reason`"
 
 #: docs/python/transfer.md
 msgid "A `TransferWay`: `IMPORT` or `REGISTER`. `None` if it did not get to the target"
@@ -5199,7 +5155,7 @@ msgstr "È di una sola colonna, serve molti thread insieme, e chiede al KMS solo
 
 #: docs/python/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `new_key` without the column makes one that opens for any, as those of 1.5, which `BlindIndex(...)` still reads. `BlindIndex.bind_key(envelope, client, sealed_key, b\"customers.iban\")` seals one of those again for its column, with the same fingerprints, and `BlindIndex.open_bound` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "Dalla 1.6.0 la chiave sigillata si apre solo per la sua colonna. `new_key` senza la colonna ne crea una che si apre per qualsiasi, come quelle della 1.5, che `BlindIndex(...)` legge ancora. `BlindIndex.bind_key(envelope, client, sealed_key, b\"customers.iban\")` sigilla di nuovo una di quelle per la sua colonna, con le stesse impronte, e `BlindIndex.open_bound` non ne accetta altre: [di una colonna, o di qualsiasi](1)."
 
 #: docs/python/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and `seconds`. Zero for either turns it off; less than a millisecond counts as one."
@@ -5218,10 +5174,8 @@ msgid "**While a data key is reused or cached, a KMS key that was revoked goes o
 msgstr "**Finché una chiave dati si riutilizza o resta in cache, una chiave del KMS che è stata revocata continua a funzionare**, fino allo scadere del tempo indicato. `envelope.clear_data_keys()` (dalla 1.3.0) cancella le chiavi dati conservate, così che la chiamata successiva interroghi il KMS. A differenza di un'impostazione, non aspetta le chiamate in corso, e può chiamarla una funzione chiamata da una di esse (uno stream, una traccia, un hook delle richieste) (dalla 1.4.0). Cos'altro costano queste impostazioni, e come scegliere i numeri, è in [envelope.md](1)."
 
 #: docs/python/envelope.md
-#, fuzzy
-#| msgid "`seal_stream` and `open_stream` read a binary file object (`read`) to its end and write another (`write`), a segment at a time; neither is closed (`kmipkit.envelope.Reader` and `Writer` are their types, for a type checker). What a stream raises, the call raises. A stream cannot use the client of the call, nor close the envelope or change its settings: `RuntimeError` (up to 1.3.0, a change waited for the call for ever). So it is in a trace or a request hook of that client."
 msgid "`seal_stream` and `open_stream` read a binary file object (`read`) to its end and write another (`write`), a segment at a time; neither is closed (`kmipkit.envelope.Reader` and `Writer` are their types, for a type checker). What a stream raises, the call raises, and so does what the handler of a signal raises meanwhile (Ctrl-C, a time limit of the program): the call ends, and what it wrote is not whole. A stream cannot use the client of the call, nor close the envelope or change its settings: `RuntimeError` (up to 1.3.0, a change waited for the call for ever). So it is in a trace or a request hook of that client."
-msgstr "`seal_stream` e `open_stream` leggono un oggetto file binario (`read`) fino alla fine e ne scrivono un altro (`write`), un segmento alla volta; nessuno dei due si chiude (i loro tipi, per un type checker, sono `kmipkit.envelope.Reader` e `Writer`). Ciò che lancia uno stream, lo lancia la chiamata. Uno stream non può usare il client della chiamata, né chiudere l'envelope o cambiarne le impostazioni: `RuntimeError` (fino alla 1.3.0, una modifica aspettava la chiamata per sempre). Lo stesso in una traccia o in un hook delle richieste di quel client."
+msgstr "`seal_stream` e `open_stream` leggono un oggetto file binario (`read`) fino alla fine e ne scrivono un altro (`write`), un segmento alla volta; nessuno dei due si chiude (i loro tipi, per un type checker, sono `kmipkit.envelope.Reader` e `Writer`). Ciò che lancia uno stream, lo lancia la chiamata, e lo stesso ciò che lancia nel frattempo l'handler di un segnale (Ctrl-C, un limite di tempo del programma): la chiamata termina, e ciò che ha scritto non è completo. Uno stream non può usare il client della chiamata, né chiudere l'envelope o cambiarne le impostazioni: `RuntimeError` (fino alla 1.3.0, una modifica aspettava la chiamata per sempre). Lo stesso in una traccia o in un hook delle richieste di quel client."
 
 #: docs/python/envelope.md
 msgid "`write` gives how many bytes it took, as in Python's `io`, and is called again with the rest until it has taken all (from 1.4.0 on; before, the rest was lost). One that takes none is an `OSError`. `None` from an `io.RawIOBase` says that it can take none now: `BlockingIOError`. `None` from any other object says nothing, and counts as all."
@@ -5264,16 +5218,12 @@ msgid "The example above has it: a column of `String(64)`, and `fingerprint_of(c
 msgstr "L'esempio qui sopra ce l'ha: una colonna di `String(64)`, e `fingerprint_of(column, fingerprint, index)` una volta, dopo aver dichiarato la classe. Ogni volta che si imposta l'attributo di un oggetto, si imposta anche l'impronta, `None` per `None`. Una query confronta la colonna con `index.fingerprint(value)`."
 
 #: docs/python/field-encryption.md
-#, fuzzy
-#| msgid "The key of the fingerprints is made once, with `BlindIndex.new_key(envelope, client)` or [the command line](1), and kept with the settings of the program."
 msgid "The key of the fingerprints is made once, with `BlindIndex.new_key(envelope, client, context)` or [the command line](1), and kept with the settings of the program."
-msgstr "La chiave delle impronte si crea una volta, con `BlindIndex.new_key(envelope, client)` o [la riga di comando](1), e si conserva con le impostazioni del programma."
+msgstr "La chiave delle impronte si crea una volta, con `BlindIndex.new_key(envelope, client, context)` o [la riga di comando](1), e si conserva con le impostazioni del programma."
 
 #: docs/python/field-encryption.md
-#, fuzzy
-#| msgid "`BlindIndex(envelope, client, sealed_key, context)` asks the KMS, once. Make it when the program starts, not where the tables are declared."
 msgid "`BlindIndex.open_bound(envelope, client, sealed_key, context)` asks the KMS, once. Make it when the program starts, not where the tables are declared. It takes only a key of that column; `BlindIndex(...)` takes one of any column too, as those of 1.5 ([of one column, or of any](1))."
-msgstr "`BlindIndex(envelope, client, sealed_key, context)` chiede al KMS, una volta. Crealo quando si avvia il programma, non dove si dichiarano le tabelle."
+msgstr "`BlindIndex.open_bound(envelope, client, sealed_key, context)` chiede al KMS, una volta. Crealo quando si avvia il programma, non dove si dichiarano le tabelle. Accetta solo una chiave di quella colonna; `BlindIndex(...)` ne accetta anche una di qualsiasi colonna, come quelle della 1.5 ([di una colonna, o di qualsiasi](1))."
 
 #: docs/python/field-encryption.md
 msgid "Write the value in one way before it is set and before it is looked for, as `normalised` does."
@@ -5301,21 +5251,19 @@ msgstr "Ogni valore è una transazione a sé, quindi nessuna aspetta il KMS."
 
 #: docs/python/field-encryption.md
 msgid "No error of these types carries a clear value, in its text or in the errors behind it. What SQLAlchemy writes itself:"
-msgstr ""
+msgstr "Nessun errore di questi tipi porta un valore in chiaro, nel suo testo o negli errori che ha dietro. Ciò che scrive SQLAlchemy stesso:"
 
 #: docs/python/field-encryption.md
-#, fuzzy
-#| msgid "No error of these types carries a clear value, in its text or in the errors behind it. What SQLAlchemy writes itself is as always: an error of the database, and the log of `echo=True`, show the parameters as they were sent, which are the sealed values, while a parameter of a column that is not encrypted is in clear. A statement with a value of these types cannot be compiled with `literal_binds`, which would write the clear value in its text."
 msgid "An error of the database, and the log of `echo=True`, show the parameters as they were sent, which are the sealed values, while a parameter of a column that is not encrypted is in clear. `create_engine(..., hide_parameters=True)` leaves out all of them."
-msgstr "Nessun errore di questi tipi porta un valore in chiaro, nel suo testo o negli errori che ha dietro. Ciò che scrive SQLAlchemy stesso è come sempre: un errore del database, e il log di `echo=True`, mostrano i parametri come si sono inviati, che sono i valori sigillati, mentre un parametro di una colonna che non è cifrata è in chiaro. Un'istruzione con un valore di questi tipi non si può compilare con `literal_binds`, che scriverebbe il valore in chiaro nel suo testo."
+msgstr "Un errore del database, e il log di `echo=True`, mostrano i parametri come si sono inviati, che sono i valori sigillati, mentre un parametro di una colonna che non è cifrata è in chiaro. `create_engine(..., hide_parameters=True)` li omette tutti."
 
 #: docs/python/field-encryption.md
 msgid "A `StatementError` that comes before the statement is sent, as when another column refuses its value or a parameter is missing, has no parameters, for they were not sealed yet: it says `without its parameters`, and its `params` is `None`. So it is, from 1.6.0 on, for every statement of an engine that has used a column of these types."
-msgstr ""
+msgstr "Uno `StatementError` che arriva prima che si invii l'istruzione, come quando un'altra colonna rifiuta il suo valore o manca un parametro, non ha parametri, perché non si erano ancora sigillati: dice `without its parameters`, e i suoi `params` sono `None`. Lo stesso vale, dalla 1.6.0, per ogni istruzione di un engine che ha usato una colonna di questi tipi."
 
 #: docs/python/field-encryption.md
 msgid "A listener of the program for `handle_error` still has them in the `parameters` of its context: do not log those. A statement with a value of these types cannot be compiled with `literal_binds`, which would write the clear value in its text."
-msgstr ""
+msgstr "Un listener del programma per `handle_error` li ha ancora nei `parameters` del suo contesto: non registrare quelli nei log. Un'istruzione con un valore di questi tipi non si può compilare con `literal_binds`, che scriverebbe il valore in chiaro nel suo testo."
 
 #: docs/python/field-encryption.md
 msgid "`Integrity` when a row is read"
@@ -5483,7 +5431,7 @@ msgstr "una `str` senza un byte zero; quella di un `Item` può averne uno"
 
 #: docs/python/safety.md
 msgid "`bytes`, a zero byte, half a surrogate pair (a `ValueError` that names the field and has nothing of the text)"
-msgstr ""
+msgstr "`bytes`, un byte zero, mezza coppia surrogata (un `ValueError` che indica il campo e non contiene nulla del testo)"
 
 #: docs/python/safety.md
 msgid "`bytes`, `bytearray`, `memoryview` (contiguous)"
@@ -5518,10 +5466,8 @@ msgid "Everything read from the network is read by the Rust library, not by Pyth
 msgstr "Tutto ciò che si legge dalla rete lo legge la libreria Rust, non Python, ed è limitato e ciò che non va diventa un errore:"
 
 #: docs/python/safety.md
-#, fuzzy
-#| msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`Options.max_message_size` and `Options.max_depth` change both; `ListenerOptions` has the same two for what a listener reads; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it, and one with more than 262,144 items before they are kept (`Options.max_message_size`, `Options.max_depth` and `Options.max_message_items` change the three; `ListenerOptions` has the first two for what a listener reads; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
-msgstr "Una risposta più grande di 16 MiB o annidata per più di 64 livelli si rifiuta prima di riservarle memoria (`Options.max_message_size` e `Options.max_depth` cambiano entrambi; `ListenerOptions` ha gli stessi due per ciò che legge un listener; non si accetta nessuna profondità oltre 128, così che un messaggio non possa far traboccare lo stack che lo legge)."
+msgstr "Una risposta più grande di 16 MiB o annidata per più di 64 livelli si rifiuta prima di riservarle memoria, e una con più di 262,144 item prima di conservarli (`Options.max_message_size`, `Options.max_depth` e `Options.max_message_items` cambiano i tre; `ListenerOptions` ha i primi due per ciò che legge un listener; non si accetta nessuna profondità oltre 128, così che un messaggio non possa far traboccare lo stack che lo legge)."
 
 #: docs/python/safety.md
 msgid "A response that is not valid KMIP is an `InvalidResponse`, never skipped over in silence; a panic of the library on what it reads would be an `InternalError`, not a crash ([native code](1))."
@@ -5612,16 +5558,12 @@ msgid "No: `bytes` and a `str`, copied from the error of the library, which eras
 msgstr "No: dei `bytes` e una `str`, copiati dall'errore della libreria, che cancella la propria copia quando si libera. Possono contenere qualsiasi cosa avesse la risposta, comprese una chiave o una password ([fare una diagnosi](1))."
 
 #: docs/python/safety.md
-#, fuzzy
-#| msgid "The fields that can hold a secret are left out of the `repr` of the dataclasses (settings, requests and responses), and an item shows its value as `describe()` does, without a Byte String or a Big Integer (a key, a digest), which it shows by its size, nor a password:"
 msgid "The fields that can hold a secret are left out of the `repr` of the dataclasses (settings, requests and responses), `https_path` is shown without its query, and an item shows its value as `describe()` does, without a Byte String or a Big Integer (a key, a digest), which it shows by its size, nor a password:"
-msgstr "I campi che possono contenere un segreto restano fuori dal `repr` delle dataclass (impostazioni, richieste e risposte), e un item mostra il suo valore come fa `describe()`, senza una Byte String o un Big Integer (una chiave, un digest), di cui mostra la dimensione, né una password:"
+msgstr "I campi che possono contenere un segreto restano fuori dal `repr` delle dataclass (impostazioni, richieste e risposte), `https_path` si mostra senza la sua query, e un item mostra il suo valore come fa `describe()`, senza una Byte String o un Big Integer (una chiave, un digest), di cui mostra la dimensione, né una password:"
 
 #: docs/python/safety.md
-#, fuzzy
-#| msgid "`Attributes` shows its attributes the same way. `describe()`, a trace and a preview show every Byte String and Big Integer by its size only, and passwords not at all ([diagnostics](1)). A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item. The raw messages are not in any `repr`."
 msgid "`Attributes` shows its attributes the same way. `describe()`, a trace and a preview show every Byte String and Big Integer by its size only, and passwords and a vendor's texts and numbers not at all ([diagnostics](1)). A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item. The raw messages are not in any `repr`."
-msgstr "`Attributes` mostra i suoi attributi allo stesso modo. `describe()`, una traccia e un'anteprima mostrano di ogni Byte String e Big Integer solo la dimensione, e delle password nulla ([diagnostica](1)). Un testo resta sulla sua riga: un'interruzione di riga o un altro carattere di controllo si scrive con l'escape (`\\n`), così che un testo non possa passare per un altro item. I messaggi grezzi non sono in nessun `repr`."
+msgstr "`Attributes` mostra i suoi attributi allo stesso modo. `describe()`, una traccia e un'anteprima mostrano di ogni Byte String e Big Integer solo la dimensione, e delle password e dei testi e numeri di un produttore nulla ([diagnostica](1)). Un testo resta sulla sua riga: un'interruzione di riga o un altro carattere di controllo si scrive con l'escape (`\\n`), così che un testo non possa passare per un altro item. I messaggi grezzi non sono in nessun `repr`."
 
 #: docs/python/safety.md
 msgid "In tracebacks and logs"
@@ -5668,10 +5610,8 @@ msgid "[`bindings/python/CHANGELOG.md`](1): a section per release, and what is n
 msgstr "[`bindings/python/CHANGELOG.md`](1): una sezione per release, e ciò che non è ancora pubblicato sotto *Unreleased*."
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). Between two releases, the names, signatures and behaviour of `main` can change from one commit to the next."
-msgstr "Versionamento semantico secondo la compatibilità. Dalla 1.0.0, solo una versione MAJOR rompe un programma: una MINOR aggiunge, una PATCH corregge, e ciò che è deprecato si dice una MINOR prima di rimuoverlo ([cosa dice un numero di versione](1)). La 1.5.0 è l'unica eccezione ([perché](2), [cosa modificare](3)). Tra due release, i nomi, le firme e il comportamento di `main` possono cambiare da un commit all'altro."
+msgstr "Versionamento semantico secondo la compatibilità. Dalla 1.0.0, solo una versione MAJOR rompe un programma: una MINOR aggiunge, una PATCH corregge, e ciò che è deprecato si dice una MINOR prima di rimuoverlo ([cosa dice un numero di versione](1)). Un'eccezione: una MINOR può rendere la libreria più rigorosa dove questo rende più sicuro un programma ([dove](2)). La 1.5.0 è l'unica versione che è andata oltre ([perché](3), [cosa modificare](4)). Tra due release, i nomi, le firme e il comportamento di `main` possono cambiare da un commit all'altro."
 
 #: docs/python/stability.md
 msgid "Maintainers"
@@ -5726,10 +5666,8 @@ msgid "The public interface is what `kmipkit`, `kmipkit.constants`, `kmipkit.ope
 msgstr "L'interfaccia pubblica è ciò che esportano `kmipkit`, `kmipkit.constants`, `kmipkit.operations`, `kmipkit.structures`, `kmipkit.vendors`, `kmipkit.errors`, `kmipkit.aio`, `kmipkit.probe`, `kmipkit.envelope`, `kmipkit.blind_index`, `kmipkit.byok`, `kmipkit.tape`, `kmipkit.transfer`, `kmipkit.jws`, `kmipkit.cryptography`, `kmipkit.sqlalchemy` e `kmipkit.telemetry` (il loro `__all__`), e ciò che descrive questa guida. `kmipkit.client`, `kmipkit.item`, `kmipkit.attributes`, `kmipkit.batch` e `kmipkit.serve` non esportano nulla che `kmipkit` non esporti: importa i loro nomi da `kmipkit`. I moduli il cui nome comincia con `_` (`_ffi`, `_library`, `_convert`, `_values`, `_life`, `_names`, `_core`, `_logs`, `_shortcuts`, `_vendor_cosmian`) non ne fanno parte, e nemmeno qualsiasi altra cosa con un `_` iniziale."
 
 #: docs/python/stability.md
-#, fuzzy
-#| msgid "[The public interface](1) stays as it is until a MAJOR release: the names of classes, methods and keyword arguments, what an argument takes, the fields of a response, the exception classes. A MINOR release adds to it, in the ways below."
 msgid "[The public interface](1) stays as it is until a MAJOR release: the names of classes, methods and keyword arguments, what an argument takes, the fields of a response, the exception classes. A MINOR release adds to it, in the ways below, and may [be stricter](2)."
-msgstr "[L'interfaccia pubblica](1) resta com'è fino a una release MAJOR: i nomi delle classi, dei metodi e degli argomenti con nome, ciò che prende un argomento, i campi di una risposta, le classi di eccezione. Una release MINOR vi aggiunge, nei modi qui sotto."
+msgstr "[L'interfaccia pubblica](1) resta com'è fino a una release MAJOR: i nomi delle classi, dei metodi e degli argomenti con nome, ciò che prende un argomento, i campi di una risposta, le classi di eccezione. Una release MINOR vi aggiunge, nei modi qui sotto, e può [essere più rigorosa](2)."
 
 #: docs/python/stability.md
 msgid "The generated classes follow the C header. A field added to an operation there is one more keyword argument of its method and its request class, which breaks nothing for a program that passes them by keyword, and one more field of its response, which breaks only code that builds a response itself with positional arguments or unpacks it with `dataclasses.astuple`. Read responses by their fields, `response.unique_identifier`, and such a change passes unseen."
