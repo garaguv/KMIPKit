@@ -1863,7 +1863,7 @@ msgstr ""
 
 #: docs/node/errors.md
 msgid "`nothingWasSent` says"
-msgstr ""
+msgstr "`nothingWasSent` le dit"
 
 #: docs/node/errors.md
 msgid "The server did not answer in time. From `listener.accept()`: no server connected in time; accept again."
