@@ -3,7 +3,7 @@ msgstr "Language: pt-BR\nContent-Type: text/plain; charset=UTF-8\nContent-Transf
 
 #: README.md
 msgid "The documentation in **English** · [Español](1) · [Français](2) · [Italiano](3) · [Deutsch](4) · [Português (Brasil)](5) · [Русский](6) · [简体中文](7) · [日本語](8) · [한국어](9)"
-msgstr ""
+msgstr "A documentação em **English** · [Español](1) · [Français](2) · [Italiano](3) · [Deutsch](4) · [Português (Brasil)](5) · [Русский](6) · [简体中文](7) · [日本語](8) · [한국어](9)"
 
 #: README.md
 msgid "A client library for **KMIP**, the OASIS Key Management Interoperability Protocol: the protocol key managers and HSMs speak, so that an application can create, find, use and retire keys that never leave the server ([what KMIP is, in one page](1))."
@@ -14,10 +14,8 @@ msgid "One library written in Rust, and the same library from **C**, **Java**, *
 msgstr "Uma só biblioteca escrita em Rust, e a mesma biblioteca a partir de **C**, **Java**, **C#**, **C++**, **Python**, **Go** e **Node.js**."
 
 #: README.md
-#, fuzzy
-#| msgid "**Status: version 1.5.1; the first stable release was 1.0.0.** Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and publishes its releases ([versions and releases](1)); 1.3.0 is the first of Node.js. Every operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS test cases are read and written: they cover 56 of the 64 a client sends ([testing](2)); three real servers have been tested so far (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface is settled: only a MAJOR version breaks a program, but for 1.5.0, the one exception ([why](3), [what to change](4)). [What exists and what does not](5) is written down for those who have to approve it."
 msgid "**Status: version 1.5.1; the first stable release was 1.0.0.** Each package (Rust, C, Java, C#, C++, Python, Go, Node.js) has its own version, changelog and tag, and CI builds and publishes its releases ([versions and releases](1)); 1.3.0 is the first of Node.js. Every operation of KMIP 2.0, 2.1 and 3.0 is implemented and tested, and the OASIS test cases are read and written: they cover 56 of the 64 a client sends ([testing](2)); three real servers have been tested so far (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9, and the PQCToday KMIP server 0.17.0, of KMIP 3.0). The interface is settled: only a MAJOR version breaks a program, though [a MINOR may be stricter](3); 1.5.0 is the one that went further ([why](4), [what to change](5)). [What exists and what does not](6) is written down for those who have to approve it."
-msgstr "**Situação: versão 1.5.1; a primeira release estável foi a 1.0.0.** Cada pacote (Rust, C, Java, C#, C++, Python, Go, Node.js) tem sua própria versão, changelog e tag, e a CI compila e publica suas releases ([versões e releases](1)); a 1.3.0 é a primeira do Node.js. Todas as operações do KMIP 2.0, 2.1 e 3.0 estão implementadas e testadas, e os casos de teste da OASIS são lidos e escritos: eles cobrem 56 das 64 que um cliente envia ([testes](2)); até agora foram testados três servidores reais (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 e o servidor KMIP da PQCToday 0.17.0, de KMIP 3.0). A interface está definida: só uma versão MAJOR quebra um programa, com exceção da 1.5.0, a única ([por quê](3), [o que mudar](4)). [O que existe e o que não existe](5) está escrito para quem tem que aprová-la."
+msgstr "**Situação: versão 1.5.1; a primeira release estável foi a 1.0.0.** Cada pacote (Rust, C, Java, C#, C++, Python, Go, Node.js) tem sua própria versão, changelog e tag, e a CI compila e publica suas releases ([versões e releases](1)); a 1.3.0 é a primeira do Node.js. Todas as operações do KMIP 2.0, 2.1 e 3.0 estão implementadas e testadas, e os casos de teste da OASIS são lidos e escritos: eles cobrem 56 das 64 que um cliente envia ([testes](2)); até agora foram testados três servidores reais (Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 e o servidor KMIP da PQCToday 0.17.0, de KMIP 3.0). A interface está definida: só uma versão MAJOR quebra um programa, embora [uma MINOR possa ser mais estrita](3); a 1.5.0 é a única que foi mais longe ([por quê](4), [o que mudar](5)). [O que existe e o que não existe](6) está escrito para quem tem que aprová-la."
 
 #: README.md
 msgid "2.0, 2.1 and 3.0 (3.0 is still a draft at OASIS). The client speaks the first version in the server's list, its order of preference, that it also has. KMIP 1.x is not supported."
@@ -492,10 +490,8 @@ msgid "[SECURITY.md](1)"
 msgstr "[SECURITY.md](1)"
 
 #: README.md
-#, fuzzy
-#| msgid "Everything else is in the index, [docs/README.md](1). The whole documentation, with a sidebar and search, is also a website, in English and in other languages: <https://garaguv.github.io/KMIPKit/>."
 msgid "Everything else is in the index, [docs/README.md](1). The whole documentation, with a sidebar and search, is also a website, in English and in nine other languages: <https://garaguv.github.io/KMIPKit/>. English is the source, and no native reader has reviewed the translations yet."
-msgstr "Todo o resto está no índice, [docs/README.md](1). A documentação inteira, com uma barra lateral e busca, também é um site, em inglês e em outros idiomas: <https://garaguv.github.io/KMIPKit/>."
+msgstr "Todo o resto está no índice, [docs/README.md](1). A documentação inteira, com uma barra lateral e busca, também é um site, em inglês e em outros nove idiomas: <https://garaguv.github.io/KMIPKit/>. O inglês é a fonte, e nenhum leitor nativo revisou as traduções ainda."
 
 #: README.md
 msgid "What is in the repository"
@@ -598,10 +594,8 @@ msgid "KMIPKit documentation"
 msgstr "Documentação do KMIPKit"
 
 #: docs/README.md
-#, fuzzy
-#| msgid "Everything written about KMIPKit, by who reads it. The [README](1) at the root is the one-minute version. The same pages, with a sidebar and search, are on the website: <https://garaguv.github.io/KMIPKit/> ([how it is made](2)). It has them in other languages too: the menu of the bar changes from one to another ([translating](3)). The pages in English are the ones that count."
 msgid "Everything written about KMIPKit, by who reads it. The [README](1) at the root is the one-minute version. The same pages, with a sidebar and search, are on the website: <https://garaguv.github.io/KMIPKit/> ([how it is made](2)). It has them in nine other languages too: the menu of the bar changes from one to another ([translating](3)). English is the source, and its pages are the ones that count: no native reader has reviewed the translations yet."
-msgstr "Tudo o que está escrito sobre o KMIPKit, por quem o lê. O [README](1) na raiz é a versão de um minuto. As mesmas páginas, com uma barra lateral e busca, estão no site: <https://garaguv.github.io/KMIPKit/> ([como é feito](2)). Ele também as tem em outros idiomas: o menu da barra muda de um para outro ([traduzir](3)). As páginas em inglês são as que valem."
+msgstr "Tudo o que está escrito sobre o KMIPKit, por quem o lê. O [README](1) na raiz é a versão de um minuto. As mesmas páginas, com uma barra lateral e busca, estão no site: <https://garaguv.github.io/KMIPKit/> ([como é feito](2)). Ele também as tem em outros nove idiomas: o menu da barra muda de um para outro ([traduzir](3)). O inglês é a fonte, e suas páginas são as que valem: nenhum leitor nativo revisou as traduções ainda."
 
 #: docs/README.md
 msgid "These pages describe the branch `main`, which can be ahead of the last release: the changelog of each package says, under *Unreleased*, what is not in a release yet. For the pages of a release, open its tag on GitHub (`rust-v1.5.1`, `c-v1.5.1`, `java-v1.5.1`, `csharp-v1.5.1`, `cpp-v1.5.1`, `python-v1.5.1`, `bindings/go/v1.5.1`, `node-v1.5.1`, `probe-v1.5.1`, `cli-v1.5.1`; for crypto-agility, `rust-agility-v1.5.1` and so on; [all of them](1))."
@@ -920,10 +914,8 @@ msgid "[cli.md](1)"
 msgstr "[cli.md](1)"
 
 #: docs/README.md
-#, fuzzy
-#| msgid "The command line `kmipkit`: keys, files sealed with envelope encryption and crypto-agility policies from a terminal or a script, and a program run with secrets of the KMS; its configuration file, `--json`, exit status and safety."
 msgid "The command line `kmipkit`: keys, certificates, secrets and their attributes, files sealed with envelope encryption, cryptography done by the server, its administration and crypto-agility policies from a terminal or a script, and a program run with secrets of the KMS; its configuration file, `--json`, exit status and safety."
-msgstr "A linha de comando `kmipkit`: chaves, arquivos selados com criptografia de envelope e políticas de agilidade criptográfica a partir de um terminal ou de um script, e um programa executado com segredos do KMS; seu arquivo de configuração, `--json`, o código de saída e a segurança."
+msgstr "A linha de comando `kmipkit`: chaves, certificados, segredos e seus atributos, arquivos selados com criptografia de envelope, criptografia feita pelo servidor, a administração dele e políticas de agilidade criptográfica a partir de um terminal ou de um script, e um programa executado com segredos do KMS; seu arquivo de configuração, `--json`, o código de saída e a segurança."
 
 #: docs/README.md
 msgid "[probe.md](1)"
@@ -1171,11 +1163,11 @@ msgstr "O que muda com o OpenSSL 4 que a 1.5.1 tem dentro."
 
 #: docs/README.md
 msgid "[upgrading-to-1.6.0.md](1)"
-msgstr ""
+msgstr "[upgrading-to-1.6.0.md](1)"
 
 #: docs/README.md
 msgid "The limits and the refusals of 1.6.0, and what to do if a program meets one."
-msgstr ""
+msgstr "Os limites e as recusas da 1.6.0, e o que fazer se um programa se depara com um."
 
 #: docs/README.md
 msgid "[branching.md](1)"
@@ -2547,7 +2539,7 @@ msgstr "Um lote é enviado uma vez, e fica como estava se nada foi enviado"
 
 #: docs/languages.md
 msgid "The settings of a batch taken back after an attempt that sent nothing [(25)](1)"
-msgstr ""
+msgstr "As configurações de um lote retiradas depois de uma tentativa que não enviou nada [(25)](1)"
 
 #: docs/languages.md
 msgid "A request that the KMIP version does not have is refused when it is added to a batch, which keeps the others"
@@ -2614,10 +2606,8 @@ msgid "The answer as the server wrote it, beside the typed one, in TTLV, JSON or
 msgstr "A resposta como o servidor a escreveu, ao lado da tipada, em TTLV, JSON ou XML"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "An item read from TTLV, JSON or XML within limits of the program's own: the most bytes and the deepest nesting"
 msgid "An item read from TTLV, JSON or XML within limits of the program's own: the most bytes, the deepest nesting and the most items"
-msgstr "Um item lido de TTLV, JSON ou XML dentro de limites do próprio programa: o máximo de bytes e o aninhamento mais profundo"
+msgstr "Um item lido de TTLV, JSON ou XML dentro de limites do próprio programa: o máximo de bytes, o aninhamento mais profundo e o máximo de itens"
 
 #: docs/languages.md
 msgid "The same with no limit given: TTLV of any size, JSON and XML up to 16 MiB; a limit of 0 is its default"
@@ -2640,14 +2630,12 @@ msgid "An item whose text has a zero character, read and written again in TTLV a
 msgstr "Um item cujo texto tem um caractere zero, lido e escrito de novo em TTLV e JSON"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "A text with a zero byte, as an identifier, in a link or in an option"
 msgid "The same text as an identifier, in a link or in an option is refused, and nothing is sent [(26)](1)"
-msgstr "Um texto com um byte zero, como identificador, em um link ou em uma opção"
+msgstr "O mesmo texto como identificador, em um link ou em uma opção é recusado, e nada é enviado [(26)](1)"
 
 #: docs/languages.md
 msgid "Whether two items are equal: the tag, the type and the value of each and of all that is inside [(27)](1)"
-msgstr ""
+msgstr "Se dois itens são iguais: a tag, o tipo e o valor de cada um e de tudo o que está dentro [(27)](1)"
 
 #: docs/languages.md
 msgid "Checking and showing a request without sending it (`validate`, `preview`)"
@@ -2747,7 +2735,7 @@ msgstr "Qualquer outra, nas opções da conexão"
 
 #: docs/languages.md
 msgid "A user name goes before the other credentials of the options, also in the command line and in the PKCS#11 module"
-msgstr ""
+msgstr "Um nome de usuário vai antes das outras credenciais das opções, também na linha de comando e no módulo PKCS#11"
 
 #: docs/languages.md
 msgid "Any, added to an open client or asynchronous pool, and taken away"
@@ -2795,11 +2783,11 @@ msgstr "Algoritmos de assinatura do TLS; as listas de certificados revogados, de
 
 #: docs/languages.md
 msgid "Reusing the TLS session of an earlier connection, or not"
-msgstr ""
+msgstr "Reutilizar a sessão TLS de uma conexão anterior, ou não"
 
 #: docs/languages.md
 msgid "Looking for the name of the server only in the *Subject Alternative Name* of its certificate; without that, the same places with every version of OpenSSL"
-msgstr ""
+msgstr "Procurar o nome do servidor só no *Subject Alternative Name* de seu certificado; sem isso, os mesmos lugares com todas as versões do OpenSSL"
 
 #: docs/languages.md
 msgid "Checking the settings of TLS without connecting, and which one is wrong ([the words](1))"
@@ -2811,7 +2799,7 @@ msgstr "A versão, a cifra e o grupo de uma conexão aberta: cliente"
 
 #: docs/languages.md
 msgid "The version, the cipher and the group, the three of one connection, also over a transport that connects again meanwhile"
-msgstr ""
+msgstr "A versão, a cifra e o grupo, os três de uma mesma conexão, também sobre um transporte que se conecta de novo nesse meio-tempo"
 
 #: docs/languages.md
 msgid "The same: asynchronous pool"
@@ -2826,10 +2814,8 @@ msgid "Opening the connection again, and retrying what is safe to send again"
 msgstr "Abrir a conexão de novo, e tentar de novo o que é seguro enviar outra vez"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "Limits of the size and the depth of a message"
 msgid "Limits of the size, the depth and the items of a message"
-msgstr "Limites do tamanho e da profundidade de uma mensagem"
+msgstr "Limites do tamanho, da profundidade e dos itens de uma mensagem"
 
 #: docs/languages.md
 msgid "A pool of connections"
@@ -2957,15 +2943,15 @@ msgstr "Um cliente que volta a um listener e lhe oferece uma sessão TLS, admiti
 
 #: docs/languages.md
 msgid "The names of the servers a listener lets in, whoever signed their certificates"
-msgstr ""
+msgstr "Os nomes dos servidores que um listener deixa entrar, assine quem assinar seus certificados"
 
 #: docs/languages.md
 msgid "The revocation lists of a listener, from a file read again for each connection and from memory"
-msgstr ""
+msgstr "As listas de revogação de um listener, de um arquivo lido de novo a cada conexão e em memória"
 
 #: docs/languages.md
 msgid "A server that connects to a listener and says nothing holds no other, and how many may at once"
-msgstr ""
+msgstr "Um servidor que se conecta a um listener e não diz nada não retém nenhum outro, e quantos podem fazê-lo ao mesmo tempo"
 
 #: docs/languages.md
 msgid "Receiving and answering them one by one; the time and the limits of an answer"
@@ -2996,14 +2982,12 @@ msgid "The kind of error, whose it is, the status, reason and message of the ser
 msgstr "O tipo do erro, de quem é, o status, o motivo e a mensagem do servidor, uma dica, se nada foi enviado, e uma resposta que não pode ser lida"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "The encoding of an answer that cannot be read"
 msgid "The encoding of an answer that cannot be read, kept or not"
-msgstr "A codificação de uma resposta que não pode ser lida"
+msgstr "A codificação de uma resposta que não pode ser lida, guardada ou não"
 
 #: docs/languages.md
 msgid "An error of what the server gave (a key that does not sign, a signature that cannot be checked here), or of an envelope or a transfer after the server was asked, does not say that nothing was sent"
-msgstr ""
+msgstr "Um erro do que o servidor deu (uma chave que não assina, uma assinatura que não pode ser verificada aqui), ou de um envelope ou uma transferência depois que se perguntou ao servidor, não diz que nada foi enviado"
 
 #: docs/languages.md
 msgid "Every detail as a field: versions offered, tags not read, time waited, line of a wrong profile..."
@@ -3067,7 +3051,7 @@ msgstr "Índice cego"
 
 #: docs/languages.md
 msgid "The sealed key of a blind index is of one column, and one of 1.5 is still read and can be bound to its own (from 1.6.0 on)"
-msgstr ""
+msgstr "A chave selada de um índice cego é de uma única coluna, e uma da 1.5 ainda é lida e pode ser vinculada à sua (a partir da 1.6.0)"
 
 #: docs/languages.md
 msgid "Signing JWT and JWS, and the public keys as a JWK Set"
@@ -3123,11 +3107,11 @@ msgstr "Agilidade criptográfica"
 
 #: docs/languages.md
 msgid "Policies in YAML, signed or not; from a file, a folder, a KMS or a central server; refreshed [(24)](1)"
-msgstr ""
+msgstr "Políticas em YAML, assinadas ou não; de um arquivo, uma pasta, um KMS ou um servidor central; atualizadas [(24)](1)"
 
 #: docs/languages.md
 msgid "A store that remembers the serials of its policies in a file, the highest of each key that signed them"
-msgstr ""
+msgstr "Um armazenamento que guarda em um arquivo os números de série de suas políticas, o mais alto de cada chave que as assinou"
 
 #: docs/languages.md
 msgid "Reading them from a KMS over any connection"
@@ -3147,7 +3131,7 @@ msgstr "Chaves por receita e por nome; rotacionar, migrar, criptografar de novo,
 
 #: docs/languages.md
 msgid "Encrypting again only what the program, or the links of the server, say: the old keys, and the parameters of their data"
-msgstr ""
+msgstr "Criptografar de novo só o que o programa, ou os links do servidor, dizem: as chaves antigas, e os parâmetros de seus dados"
 
 #: docs/languages.md
 msgid "The inventory of keys, with policies or without; CSV and CBOM, with the certificates"
@@ -3187,7 +3171,7 @@ msgstr "A chave com que verificar, descriptografar ou renovar, como uma *Referen
 
 #: docs/languages.md
 msgid "The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *Name Reference*, when it is renewed, migrated or signs with another"
-msgstr ""
+msgstr "O certificado, a chave ou o par a que um link do KMIP 3.0 leva por um *Name Reference*, quando se renova, se migra ou se assina com outro"
 
 #: docs/languages.md
 msgid "Whether a server can make the keys of a policy"
@@ -3199,7 +3183,7 @@ msgstr "O servidor central de políticas, seus comandos e seu estado"
 
 #: docs/languages.md
 msgid "How many connections one client may have with a central server, and when the server wrote its status"
-msgstr ""
+msgstr "Quantas conexões um cliente pode ter com um servidor central, e quando o servidor escreveu seu estado"
 
 #: docs/languages.md
 msgid "Its certificate in PKCS#12 or from memory"
@@ -3214,14 +3198,12 @@ msgid "Its status, field by field, and whether something in it needs a person [(
 msgstr "Sua situação, campo por campo, e se algo nela precisa de uma pessoa [(23)](1)"
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server and of an inventory"
 msgid "A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server (those of its listener too) and of an inventory"
-msgstr "Um tempo, um número ou um tamanho de zero é o valor padrão, como se não fosse fornecido, nas opções de um armazenamento, de um servidor central e de um inventário"
+msgstr "Um tempo, um número ou um tamanho de zero é o valor padrão, como se não fosse fornecido, nas opções de um armazenamento, de um servidor central (também as de seu listener) e de um inventário"
 
 #: docs/languages.md
 msgid "How long an inventory, or the list of the certificates, may take in all"
-msgstr ""
+msgstr "Quanto pode levar no total um inventário, ou a lista dos certificados"
 
 #: docs/languages.md
 msgid "All its reports: address of each client, whether it listens, the object of each delivery, the policies it gives and the version of each"
@@ -3317,15 +3299,15 @@ msgstr "Não conte com ter sido avisado quando a chamada retorna"
 
 #: docs/languages.md
 msgid "Where the native library is looked for, if the program names none"
-msgstr ""
+msgstr "Onde se procura a biblioteca nativa, se o programa não nomeia nenhuma"
 
 #: docs/languages.md
 msgid "Java, C#, Python and Node.js: the package's own, then one installed on the system, and never one of the working directory. C, C++ and Go are linked with it: the loader of the system finds it when the program starts. Rust has none."
-msgstr ""
+msgstr "Java, C#, Python e Node.js: a do próprio pacote, depois uma instalada no sistema, e nunca uma do diretório de trabalho. C, C++ e Go são linkados com ela: o carregador do sistema a encontra quando o programa inicia. Rust não tem nenhuma."
 
 #: docs/languages.md
 msgid "Name it, or link with its directory: the page of installation of each language"
-msgstr ""
+msgstr "Nomeie-a, ou linke com seu diretório: a página de instalação de cada linguagem"
 
 #: docs/languages.md
 msgid "The tests of each row"
@@ -3369,7 +3351,7 @@ msgstr "Um lote é enviado uma vez: `batch_is_sent_once`."
 
 #: docs/languages.md
 msgid "The settings of a batch taken back: `batch_setting_taken_back`."
-msgstr ""
+msgstr "As configurações de um lote retiradas: `batch_setting_taken_back`."
 
 #: docs/languages.md
 msgid "An identifier that is an empty text is sent: `request_with_an_empty_identifier`."
@@ -3413,13 +3395,11 @@ msgstr "Um item cujo texto tem um caractere zero: `item_written_and_read`, `requ
 
 #: docs/languages.md
 msgid "The same text as an identifier: `request_with_a_zero_in_a_text`."
-msgstr ""
+msgstr "O mesmo texto como identificador: `request_with_a_zero_in_a_text`."
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "Whether two items are equal"
 msgid "Whether two items are equal: `item_equal_to_another`."
-msgstr "Se dois itens são iguais"
+msgstr "Se dois itens são iguais: `item_equal_to_another`."
 
 #: docs/languages.md
 msgid "Checking and showing a request without sending it: `secrets_are_not_shown`."
@@ -3447,7 +3427,7 @@ msgstr "O mesmo: *Attribute Reference*: `attribute_reference_of_a_tag`."
 
 #: docs/languages.md
 msgid "A user name goes before: `credentials_in_their_order`."
-msgstr ""
+msgstr "Um nome de usuário vai antes: `credentials_in_their_order`."
 
 #: docs/languages.md
 msgid "Lowest and highest version of TLS, ciphers, groups: `tls_suite_that_openssl_does_not_have`."
@@ -3459,11 +3439,11 @@ msgstr "Algoritmos de assinatura do TLS; as listas de certificados revogados: `r
 
 #: docs/languages.md
 msgid "Reusing the TLS session of an earlier connection, or not: `tls_session_reused`."
-msgstr ""
+msgstr "Reutilizar a sessão TLS de uma conexão anterior, ou não: `tls_session_reused`."
 
 #: docs/languages.md
 msgid "Looking for the name of the server only: `server_named_by_its_common_name`."
-msgstr ""
+msgstr "Procurar só o nome do servidor: `server_named_by_its_common_name`."
 
 #: docs/languages.md
 msgid "Checking the settings of TLS without connecting: `tls_checked_without_connecting`, `tls_suite_that_openssl_does_not_have`."
@@ -3471,13 +3451,11 @@ msgstr "Verificar as configurações de TLS sem conectar: `tls_checked_without_c
 
 #: docs/languages.md
 msgid "The version, the cipher and the group, the three of one connection: `tls_details_of_one_connection`."
-msgstr ""
+msgstr "A versão, a cifra e o grupo, os três de uma mesma conexão: `tls_details_of_one_connection`."
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "Limits of the size and the depth of a message"
 msgid "Limits of the size, the depth and the items of a message: `message_of_too_many_items`, `listener_that_takes_so_many_items`."
-msgstr "Limites do tamanho e da profundidade de uma mensagem"
+msgstr "Limites do tamanho, da profundidade e dos itens de uma mensagem: `message_of_too_many_items`, `listener_that_takes_so_many_items`."
 
 #: docs/languages.md
 msgid "A pool of connections: `pool_shared_by_threads`."
@@ -3513,7 +3491,7 @@ msgstr "Um transporte próprio do programa: `transport_that_throws`."
 
 #: docs/languages.md
 msgid "The profiles of the servers known, one from a file or a text: `profile_that_is_refused`."
-msgstr ""
+msgstr "Os perfis dos servidores conhecidos, um de um arquivo ou de um texto: `profile_that_is_refused`."
 
 #: docs/languages.md
 msgid "A vendor the library does not know, from its file: `vendor_of_the_program`."
@@ -3529,7 +3507,7 @@ msgstr "Os valores de uma enumeração própria de um fabricante, por nome: `ven
 
 #: docs/languages.md
 msgid "An item as text for a person: `item_shown_to_a_person`."
-msgstr ""
+msgstr "Um item como texto para uma pessoa: `item_shown_to_a_person`."
 
 #: docs/languages.md
 msgid "Measuring what a server needs: `probe_scenarios`."
@@ -3549,31 +3527,27 @@ msgstr "Um cliente que volta a um listener e lhe oferece uma sessão TLS: `liste
 
 #: docs/languages.md
 msgid "The names of the servers a listener lets in: `listener_that_knows_its_servers`."
-msgstr ""
+msgstr "Os nomes dos servidores que um listener deixa entrar: `listener_that_knows_its_servers`."
 
 #: docs/languages.md
 msgid "The revocation lists of a listener: `listener_that_looks_for_what_was_revoked`."
-msgstr ""
+msgstr "As listas de revogação de um listener: `listener_that_looks_for_what_was_revoked`."
 
 #: docs/languages.md
 msgid "A server that connects to a listener and says nothing: `listener_that_nobody_holds`."
-msgstr ""
+msgstr "Um servidor que se conecta a um listener e não diz nada: `listener_that_nobody_holds`."
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "The kind of error, whose it is: `nobody_listens`, `error_of_the_server`, `closed_says_so`."
 msgid "The kind of error, whose it is: `nobody_listens`, `error_with_a_long_identifier`, `error_of_the_server`, `closed_says_so`."
-msgstr "O tipo do erro, de quem é: `nobody_listens`, `error_of_the_server`, `closed_says_so`."
+msgstr "O tipo do erro, de quem é: `nobody_listens`, `error_with_a_long_identifier`, `error_of_the_server`, `closed_says_so`."
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "The encoding of an answer that cannot be read"
 msgid "The encoding of an answer that cannot be read: `unread_answer_says_its_encoding`."
-msgstr "A codificação de uma resposta que não pode ser lida"
+msgstr "A codificação de uma resposta que não pode ser lida: `unread_answer_says_its_encoding`."
 
 #: docs/languages.md
 msgid "An error of what the server gave: `key_error_after_the_server_was_asked`."
-msgstr ""
+msgstr "Um erro do que o servidor deu: `key_error_after_the_server_was_asked`."
 
 #: docs/languages.md
 msgid "Every detail as a field: `error_of_the_server`."
@@ -3588,34 +3562,28 @@ msgid "A cancelled call told from one that ran out of time: `async_pool_after_a_
 msgstr "Uma chamada cancelada distinguida de uma cujo tempo se esgotou: `async_pool_after_a_cancel`."
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "A hook that sees, fills or refuses each request: `hook_refuses`, `hook_that_throws`."
 msgid "A hook that sees, fills or refuses each request: `hook_refuses`, `later_request_refused`, `hook_that_throws`."
-msgstr "Um hook que vê, preenche ou recusa cada requisição: `hook_refuses`, `hook_that_throws`."
+msgstr "Um hook que vê, preenche ou recusa cada requisição: `hook_refuses`, `later_request_refused`, `hook_that_throws`."
 
 #: docs/languages.md
 msgid "A log, and an event for each call and each wait: `trace_that_throws`."
 msgstr "Um log, e um evento para cada chamada e cada espera: `trace_that_throws`."
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`."
 msgid "Envelope encryption: values: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`."
-msgstr "Criptografia de envelope: valores: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`."
+msgstr "Criptografia de envelope: valores: `envelope_vectors`, `envelope_streams_in_pieces`, `envelope_written_in_parts`, `envelope_writer_that_fails`, `envelope_reader_that_fails`, `envelope_of_a_large_file`, `envelope_same_file_twice`, `envelope_cleared_from_a_stream`, `envelope_cleared_while_calls_run`, `envelope_time_under_a_millisecond`, `envelope_time_that_is_negative`."
 
 #: docs/languages.md
 msgid "Its limits as constants: `envelope_limits`."
 msgstr "Seus limites como constantes: `envelope_limits`."
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "Blind index: `blind_index_vectors`, `blind_index_with_a_new_key`."
 msgid "Blind index: `blind_index_vectors`, `blind_index_key_of_a_column`, `blind_index_with_a_new_key`."
-msgstr "Índice cego: `blind_index_vectors`, `blind_index_with_a_new_key`."
+msgstr "Índice cego: `blind_index_vectors`, `blind_index_key_of_a_column`, `blind_index_with_a_new_key`."
 
 #: docs/languages.md
 msgid "The sealed key of a blind index is of one column: `blind_index_key_of_a_column`."
-msgstr ""
+msgstr "A chave selada de um índice cego é de uma única coluna: `blind_index_key_of_a_column`."
 
 #: docs/languages.md
 msgid "Signing JWT and JWS: `jwt_vectors`."
@@ -3634,14 +3602,12 @@ msgid "Moving keys from a server to another: `transfer_of_a_key`."
 msgstr "Mover chaves de um servidor para outro: `transfer_of_a_key`."
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "Policies in YAML: `agility_name_with_a_zero`."
 msgid "Policies in YAML: `agility_name_with_a_zero`, `agility_empty_list_of_signers`."
-msgstr "Políticas em YAML: `agility_name_with_a_zero`."
+msgstr "Políticas em YAML: `agility_name_with_a_zero`, `agility_empty_list_of_signers`."
 
 #: docs/languages.md
 msgid "A store that remembers the serials of its policies: `agility_serials_of_each_key`."
-msgstr ""
+msgstr "Um armazenamento que guarda os números de série de suas políticas: `agility_serials_of_each_key`."
 
 #: docs/languages.md
 msgid "Refusing or reporting what the policy does not allow: `agility_listener_that_throws`."
@@ -3653,7 +3619,7 @@ msgstr "Chaves por receita e por nome: `agility_two_policies_do_not_sign_togethe
 
 #: docs/languages.md
 msgid "Encrypting again only what the program, or the links of the server, say: `agility_old_keys_of_a_reencryption`."
-msgstr ""
+msgstr "Criptografar de novo só o que o programa, ou os links do servidor, dizem: `agility_old_keys_of_a_reencryption`."
 
 #: docs/languages.md
 msgid "The CSV and the CBOM of an inventory that the program filtered: `agility_inventory_as_it_is_now`."
@@ -3673,21 +3639,19 @@ msgstr "A chave com que verificar, descriptografar ou renovar: `agility_referenc
 
 #: docs/languages.md
 msgid "The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *Name Reference*: `agility_link_by_name`."
-msgstr ""
+msgstr "O certificado, a chave ou o par a que um link do KMIP 3.0 leva por um *Name Reference*: `agility_link_by_name`."
 
 #: docs/languages.md
 msgid "Its status, field by field: `agility_status_that_needs_a_person`."
 msgstr "Sua situação, campo por campo: `agility_status_that_needs_a_person`."
 
 #: docs/languages.md
-#, fuzzy
-#| msgid "A time, a number or a size of zero is the default: `agility_page_of_size_zero`."
 msgid "A time, a number or a size of zero is the default: `agility_page_of_size_zero`, `agility_listener_with_times_of_zero`."
-msgstr "Um tempo, um número ou um tamanho de zero é o valor padrão: `agility_page_of_size_zero`."
+msgstr "Um tempo, um número ou um tamanho de zero é o valor padrão: `agility_page_of_size_zero`, `agility_listener_with_times_of_zero`."
 
 #: docs/languages.md
 msgid "How long an inventory: `agility_inventory_ends_in_time`."
-msgstr ""
+msgstr "Quanto dura um inventário: `agility_inventory_ends_in_time`."
 
 #: docs/languages.md
 msgid "What is inside a recipe: `agility_interval_of_a_recipe`."
@@ -3787,19 +3751,19 @@ msgstr "**(23)** Em C a situação é seu JSON, e `kmip_agility_status_has_troub
 
 #: docs/languages.md
 msgid "**(24)** A list of the keys that sign policies with no key in it is refused: it would ask for no signature. In C it is a pointer that is not null with a count of 0. Rust and C++ cannot tell it from one that is not given: in Rust each key is given with a call of its own, and in C++ the number of keys says it. There the program has to look at whether it has any."
-msgstr ""
+msgstr "**(24)** Uma lista das chaves que assinam políticas sem nenhuma chave nela é recusada: não pediria nenhuma assinatura. Em C é um ponteiro que não é null com um número de 0. Rust e C++ não podem distingui-la de uma que não foi dada: em Rust cada chave é dada com uma chamada própria, e em C++ quem o diz é o número de chaves. Ali o programa tem que olhar se tem alguma."
 
 #: docs/languages.md
 msgid "**(25)** In Python, Go and Node.js the settings of a batch are fields, and those of now are the ones that are sent. In Rust, C, Java, C# and C++ each is told by a call that adds to those before, and one call takes them all back: `clear_settings`, `kmip_batch_clear_settings`, `clearSettings`, `ClearSettings`."
-msgstr ""
+msgstr "**(25)** Em Python, Go e Node.js as configurações de um lote são campos, e são enviadas as de agora. Em Rust, C, Java, C# e C++ cada uma é dita por uma chamada que se soma às anteriores, e uma única chamada retira todas: `clear_settings`, `kmip_batch_clear_settings`, `clearSettings`, `ClearSettings`."
 
 #: docs/languages.md
 msgid "**(26)** In C a text ends at its zero, and the library cannot see what comes after. An item can have a zero in its text, in every language, and is sent whole: the payload of `send_operation`, or the *Attribute Value* of a vendor attribute. An answer whose identifier has one is given by Rust, and in the others it cannot be read (`InvalidResponse`): the payload as an item has it."
-msgstr ""
+msgstr "**(26)** Em C um texto termina em seu zero, e a biblioteca não pode ver o que vem depois. Um item pode ter um zero em seu texto, em todas as linguagens, e é enviado inteiro: o conteúdo de `send_operation`, ou o *Attribute Value* de um atributo de fabricante. Uma resposta cujo identificador tem um é dada por Rust, e nas outras não pode ser lida (`InvalidResponse`): o conteúdo como item o tem."
 
 #: docs/languages.md
 msgid "**(27)** A *Big Integer* is its bytes: `01` is not `00 01`, though TTLV may write both alike."
-msgstr ""
+msgstr "**(27)** Um *Big Integer* é seus bytes: `01` não é `00 01`, embora o TTLV possa escrever os dois da mesma forma."
 
 #: docs/languages.md
 msgid "How it is known"
@@ -3886,10 +3850,8 @@ msgid "Almost always: the profiles of KMIP 2.0 and 2.1 have the server require a
 msgstr "Quase sempre: os perfis do KMIP 2.0 e 2.1 fazem o servidor exigir um certificado de cliente, e o do próprio servidor pode vir de uma autoridade privada."
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "Who may have signed the server's certificate. Several files are trusted together: `ca_file` is called once for each; the other languages have a list, `ca_files` (`caFiles`, `CaFiles`, `CAFiles`)."
 msgid "Who may have signed the server's certificate. Several files are trusted together: `ca_file` is called once for each; the other languages have a list, `ca_files` (`caFiles`, `CaFiles`, `CAFiles`). A [revocation list](1) in one is refused, from 1.6.0 on: that goes in `crl_file`."
-msgstr "Quem pode ter assinado o certificado do servidor. Confia-se em vários arquivos ao mesmo tempo: `ca_file` é chamado uma vez para cada um; as outras linguagens têm uma lista, `ca_files` (`caFiles`, `CaFiles`, `CAFiles`)."
+msgstr "Quem pode ter assinado o certificado do servidor. Confia-se em vários arquivos ao mesmo tempo: `ca_file` é chamado uma vez para cada um; as outras linguagens têm uma lista, `ca_files` (`caFiles`, `CaFiles`, `CAFiles`). Uma [lista de revogação](1) em um deles é recusada, a partir da 1.6.0: ela vai em `crl_file`."
 
 #: docs/configuration.md
 msgid "The server's certificate comes from a private authority."
@@ -3929,15 +3891,15 @@ msgstr "Só em um teste com certificados descartáveis."
 
 #: docs/configuration.md
 msgid "the *Common Name* too, if the certificate has no host name in its *Subject Alternative Name*"
-msgstr ""
+msgstr "também o *Common Name*, se o certificado não tem nenhum nome de host em seu *Subject Alternative Name*"
 
 #: docs/configuration.md
 msgid "Where the name of the server is looked for in its certificate, the same with every version of OpenSSL ([decision 0090](1)). From 1.6.0 on."
-msgstr ""
+msgstr "Onde se procura o nome do servidor em seu certificado, o mesmo com todas as versões do OpenSSL ([decisão 0090](1)). A partir da 1.6.0."
 
 #: docs/configuration.md
 msgid "Always, once the certificate of the KMS has its name in the *Subject Alternative Name*, as RFC 9525 asks."
-msgstr ""
+msgstr "Sempre, desde que o certificado do KMS tenha seu nome no *Subject Alternative Name*, como pede a RFC 9525."
 
 #: docs/configuration.md
 msgid "A KMIP credential sent with every request, of any type; each call adds one. In the other languages, a user name and a password have settings of their own, and the rest are a list of *Credential* structures."
@@ -4224,20 +4186,16 @@ msgid "The server does not answer *Discover Versions*, or a test needs a fixed o
 msgstr "O servidor não responde a *Discover Versions*, ou um teste precisa de uma fixa."
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "`.limits(limits)` (`Limits::default()` with `max_message_size` or `max_depth` changed)"
 msgid "`.limits(limits)` (`Limits::default()` with `max_message_size`, `max_depth` or `max_message_items` changed)"
-msgstr "`.limits(limits)` (`Limits::default()` com `max_message_size` ou `max_depth` alterados)"
+msgstr "`.limits(limits)` (`Limits::default()` com `max_message_size`, `max_depth` ou `max_message_items` alterados)"
 
 #: docs/configuration.md
 msgid "16 MiB, 64 levels, 262,144 items (or one for each 64 bytes of `max_message_size` if that is more); so is 0, in every language"
-msgstr ""
+msgstr "16 MiB, 64 níveis, 262,144 itens (ou um para cada 64 bytes de `max_message_size` se isso for mais); 0 é o mesmo, em todas as linguagens"
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "The largest and most deeply nested response read. The depth is at most `Limits::DEEPEST` (128): more is taken as 128, so that no message can overflow the stack of the thread that reads it."
 msgid "The largest and most deeply nested response read, and the most items it may have, counting each structure and each field (from 1.6.0 on), which bounds the memory it takes once it is read: up to some 180 bytes for each. The depth is at most `Limits::DEEPEST` (128): more is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr "A maior resposta e a mais aninhada que se leem. A profundidade é no máximo `Limits::DEEPEST` (128): mais que isso é tomado como 128, para que nenhuma mensagem possa estourar a pilha da thread que a lê."
+msgstr "A maior resposta e a mais aninhada que se leem, e o máximo de itens que ela pode ter, contando cada estrutura e cada campo (a partir da 1.6.0), o que limita a memória que ocupa depois de lida: até uns 180 bytes para cada um. A profundidade é no máximo `Limits::DEEPEST` (128): mais que isso é tomado como 128, para que nenhuma mensagem possa estourar a pilha da thread que a lê."
 
 #: docs/configuration.md
 msgid "Responses are legitimately larger (a *Locate* of very many objects), or a tighter bound is wanted."
@@ -4305,15 +4263,15 @@ msgstr "O programa não tem disco onde manter o arquivo, como em um contêiner c
 
 #: docs/configuration.md
 msgid "sessions are reused"
-msgstr ""
+msgstr "as sessões são reutilizadas"
 
 #: docs/configuration.md
 msgid "Makes a whole TLS handshake for every connection. By default the connections after the first offer the server the TLS session of an earlier one, for five minutes at most and never with revocation lists ([what is kept](1)). From 1.6.0 on."
-msgstr ""
+msgstr "Faz um handshake TLS inteiro em cada conexão. Por padrão, as conexões depois da primeira oferecem ao servidor a sessão TLS de uma anterior, durante cinco minutos no máximo e nunca com listas de revogação ([o que se guarda](1)). A partir da 1.6.0."
 
 #: docs/configuration.md
 msgid "The certificate has to be checked in every connection, or the server refuses the second connection of a client and not the first."
-msgstr ""
+msgstr "O certificado tem que ser verificado em cada conexão, ou o servidor recusa a segunda conexão de um cliente e não a primeira."
 
 #: docs/configuration.md
 msgid "the system's authorities; the host; verify"
@@ -4584,10 +4542,8 @@ msgid "the standard error"
 msgstr "a saída de erro padrão"
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "The file the lines of `KMIPKIT_LOG` are appended to; it is created readable by its owner only."
 msgid "The file the lines of `KMIPKIT_LOG` are appended to; it is created readable by its owner only. From 1.6.0 on, neither variable is read in a program with more rights than who started it (setuid)."
-msgstr "O arquivo ao qual se acrescentam as linhas de `KMIPKIT_LOG`; é criado de modo que só seu dono possa lê-lo."
+msgstr "O arquivo ao qual se acrescentam as linhas de `KMIPKIT_LOG`; é criado de modo que só seu dono possa lê-lo. A partir da 1.6.0, nenhuma das duas variáveis é lida em um programa com mais direitos que quem o iniciou (setuid)."
 
 #: docs/configuration.md
 msgid "`-Dkmipkit.log`, in Java"
@@ -4627,13 +4583,11 @@ msgstr "A thread que aceita tem que fazer outra coisa entre conexões com mais f
 
 #: docs/configuration.md
 msgid "the listener's `timeout`, and 30 seconds at most (`listener::DEFAULT_HANDSHAKE_TIMEOUT`): a program that lets a server be silent for an hour does not wait so long for who has not said who it is; C `handshake_timeout_ms`, Java `handshakeTimeout`, C# `HandshakeTimeout`, C++ `handshake_timeout`, Python `handshake_timeout_ms`, Go `HandshakeTimeout`, Node.js `handshakeTimeoutMs` (unset: that)"
-msgstr ""
+msgstr "o `timeout` do listener, e 30 segundos no máximo (`listener::DEFAULT_HANDSHAKE_TIMEOUT`): um programa que deixa um servidor ficar calado por uma hora não espera tanto por quem não disse quem é; C `handshake_timeout_ms`, Java `handshakeTimeout`, C# `HandshakeTimeout`, C++ `handshake_timeout`, Python `handshake_timeout_ms`, Go `HandshakeTimeout`, Node.js `handshakeTimeoutMs` (não informado: isso)"
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "How long the whole TLS handshake with a server that connected may take, however its bytes are spread: whoever sends one now and then cannot hold the connection. `None` bounds only each read and write."
 msgid "How long the whole TLS handshake with a server may take, however its bytes are spread, with what the program reads before it. `None` (a negative value or duration in the others) bounds only each read and write, and then `accept` makes one handshake after another."
-msgstr "Quanto pode durar o handshake TLS inteiro com um servidor que se conectou, repartam-se seus bytes como se repartirem: quem envia um de vez em quando não consegue reter a conexão. `None` só limita cada leitura e escrita."
+msgstr "Quanto pode durar o handshake TLS inteiro com um servidor, repartam-se seus bytes como se repartirem, com o que o programa lê antes dele. `None` (um valor ou uma duração negativos nas outras) só limita cada leitura e escrita, e então `accept` faz um handshake depois do outro."
 
 #: docs/configuration.md
 msgid "Others can reach the port: shorter, so that nobody holds a connection by sending a byte now and then."
@@ -4653,63 +4607,63 @@ msgstr "Outros podem chegar à porta: mais curto, alguns segundos a mais do que 
 
 #: docs/configuration.md
 msgid "as [those of a client](1); C, C++ and Python `max_message_size`, `max_depth` and `max_message_items`, Java and Node.js `maxMessageSize`, `maxDepth` and `maxMessageItems`, C# and Go `MaxMessageSize`, `MaxDepth` and `MaxMessageItems` (the items, from 1.6.0 on)"
-msgstr ""
+msgstr "como [os de um cliente](1); C, C++ e Python `max_message_size`, `max_depth` e `max_message_items`, Java e Node.js `maxMessageSize`, `maxDepth` e `maxMessageItems`, C# e Go `MaxMessageSize`, `MaxDepth` e `MaxMessageItems` (os itens, a partir da 1.6.0)"
 
 #: docs/configuration.md
 msgid "The largest and most deeply nested request read, and the most items it may have. An answer has at most as many bytes too, or 64 KiB if that is more."
-msgstr ""
+msgstr "A maior requisição e a mais aninhada que se leem, e o máximo de itens que ela pode ter. Uma resposta também tem no máximo esses bytes, ou 64 KiB se isso for mais."
 
 #: docs/configuration.md
 msgid "As for a client."
-msgstr ""
+msgstr "Como para um cliente."
 
 #: docs/configuration.md
 msgid "64 (`listener::DEFAULT_MAX_HANDSHAKES`), and with 0; C, C++ and Python `max_handshakes`, Java and Node.js `maxHandshakes`, C# and Go `MaxHandshakes`"
-msgstr ""
+msgstr "64 (`listener::DEFAULT_MAX_HANDSHAKES`), e com 0; C, C++ e Python `max_handshakes`, Java e Node.js `maxHandshakes`, C# e Go `MaxHandshakes`"
 
 #: docs/configuration.md
 msgid "How many servers may be between connecting and the end of their TLS handshake at once: those `accept` is dealing with, and each one that `incoming` gave until its handshake ends. Who connects past it is closed at once, and the listener goes on. The connections accepted are not counted. `usize::MAX`: no limit. From 1.6.0 on."
-msgstr ""
+msgstr "Quantos servidores podem estar ao mesmo tempo entre a conexão e o fim de seu handshake TLS: aqueles de que `accept` está cuidando, e cada um que `incoming` deu até que seu handshake termine. A conexão de quem passa disso é fechada na hora, e o listener continua. As conexões aceitas não contam. `usize::MAX`: sem limite. A partir da 1.6.0."
 
 #: docs/configuration.md
 msgid "More servers than that connect at the same moment."
-msgstr ""
+msgstr "Mais servidores que esses se conectam no mesmo momento."
 
 #: docs/configuration.md
 msgid "16 (`listener::DEFAULT_MAX_HANDSHAKES_PER_ADDRESS`), and with 0; C, C++ and Python `max_handshakes_per_address`, Java and Node.js `maxHandshakesPerAddress`, C# and Go `MaxHandshakesPerAddress`"
-msgstr ""
+msgstr "16 (`listener::DEFAULT_MAX_HANDSHAKES_PER_ADDRESS`), e com 0; C, C++ e Python `max_handshakes_per_address`, Java e Node.js `maxHandshakesPerAddress`, C# e Go `MaxHandshakesPerAddress`"
 
 #: docs/configuration.md
 msgid "How many of them may come from one address, or from one network of 64 bits of IPv6. From 1.6.0 on."
-msgstr ""
+msgstr "Quantos deles podem vir de um mesmo endereço, ou de uma mesma rede de 64 bits de IPv6. A partir da 1.6.0."
 
 #: docs/configuration.md
 msgid "The servers come through a balancer or a NAT, all from one address: as many as `max_handshakes`."
-msgstr ""
+msgstr "Os servidores chegam através de um balanceador ou de um NAT, todos a partir de um mesmo endereço: tantos quanto `max_handshakes`."
 
 #: docs/configuration.md
 msgid "none: every certificate of the authorities given is accepted; C, C++ and Python `server_names`, Java and Node.js `serverNames`, C# and Go `ServerNames`"
-msgstr ""
+msgstr "nenhum: aceita-se todo certificado das autoridades dadas; C, C++ e Python `server_names`, Java e Node.js `serverNames`, C# e Go `ServerNames`"
 
 #: docs/configuration.md
 msgid "The names of the servers accepted, host names or IP addresses: whose certificate is for none of them does not get in. From 1.6.0 on."
-msgstr ""
+msgstr "Os nomes dos servidores aceitos, nomes de host ou endereços IP: aquele cujo certificado não é para nenhum deles não entra. A partir da 1.6.0."
 
 #: docs/configuration.md
 msgid "Always, unless the authority signs nothing but the certificates of those servers: another client of the KMS with a certificate of the same authority could push keys to the program."
-msgstr ""
+msgstr "Sempre, a menos que a autoridade não assine nada além dos certificados desses servidores: outro cliente do KMS com um certificado da mesma autoridade poderia enviar chaves ao programa."
 
 #: docs/configuration.md
 msgid "nothing is checked; C, C++ and Python `crl_file` / `crl_pem`, Java and Node.js `crlFile` / `crlPem`, C# `CrlFile` / `CrlPem`, Go `CRLFile` / `CRLPEM`"
-msgstr ""
+msgstr "não se verifica nada; C, C++ e Python `crl_file` / `crl_pem`, Java e Node.js `crlFile` / `crlPem`, C# `CrlFile` / `CrlPem`, Go `CRLFile` / `CRLPEM`"
 
 #: docs/configuration.md
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in, as [for a client](1). The file is read again for each connection. While it cannot be used, or once it has ended, nobody is accepted. From 1.6.0 on."
-msgstr ""
+msgstr "As listas de revogação em que se procura o certificado de quem se conecta, e sua cadeia, como [para um cliente](1). O arquivo é lido de novo a cada conexão. Enquanto ele não pode ser usado, ou depois de vencido, ninguém é aceito. A partir da 1.6.0."
 
 #: docs/configuration.md
 msgid "You have to refuse a server whose certificate was revoked."
-msgstr ""
+msgstr "Você tem que recusar um servidor cujo certificado foi revogado."
 
 #: docs/configuration.md
 msgid "TLS 1.2; C `minimum_tls_version` 0, Java `minimumTlsVersion` null, C# `MinimumTlsVersion` null, C++ `minimum_tls_version` empty, Python `minimum_tls_version` 0, Go `MinimumTLSVersion` 0, Node.js `minimumTlsVersion` left out"
@@ -4808,14 +4762,12 @@ msgid "The library inside the packages"
 msgstr "A biblioteca dentro dos pacotes"
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "From 1.1.0 on the jars and the NuGet packages carry the C library (core and crypto-agility), and are the last place it is looked for: a file named (`KMIPKIT_LIBRARY`, `-Dkmipkit.library.path`, `Kmip.LoadLibrary`) or one the system finds comes first, and one found of another ABI gives way to the package's ([Java](1), [C#](2)). Go and C++ fetch the release's archive instead, by a command or an option."
 msgid "From 1.1.0 on the jars and the NuGet packages carry the C library (core and crypto-agility). A file named (`KMIPKIT_LIBRARY`, `-Dkmipkit.library.path`, `Kmip.LoadLibrary`) comes before it, and from 1.6.0 on one installed on the system comes after it ([Java](1), [C#](2)). The working directory is not searched. Go and C++ fetch the release's archive instead, by a command or an option."
-msgstr "A partir da 1.1.0 os jars e os pacotes NuGet levam a biblioteca C (o núcleo e a agilidade criptográfica), e são o último lugar onde ela é procurada: um arquivo indicado (`KMIPKIT_LIBRARY`, `-Dkmipkit.library.path`, `Kmip.LoadLibrary`) ou um que o sistema encontra vem primeiro, e um encontrado de outra ABI cede o lugar ao do pacote ([Java](1), [C#](2)). Go e C++ baixam em vez disso o pacote compactado da release, com um comando ou uma opção."
+msgstr "A partir da 1.1.0 os jars e os pacotes NuGet levam a biblioteca C (o núcleo e a agilidade criptográfica). Um arquivo indicado (`KMIPKIT_LIBRARY`, `-Dkmipkit.library.path`, `Kmip.LoadLibrary`) vem antes dela, e a partir da 1.6.0 uma instalada no sistema vem depois ([Java](1), [C#](2)). Não se procura no diretório de trabalho. Go e C++ baixam em vez disso o pacote compactado da release, com um comando ou uma opção."
 
 #: docs/configuration.md
 msgid "A program with more rights than who started it (setuid, setgid, or a file with capabilities) does not read `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY` nor `KMIPKIT_OPENSSL`, in Java, C#, Python and Node.js: who started it wrote its environment. The program names the file itself."
-msgstr ""
+msgstr "Um programa com mais direitos que quem o iniciou (setuid, setgid, ou um arquivo com capabilities) não lê `KMIPKIT_LIBRARY`, `KMIPKIT_AGILITY_LIBRARY` nem `KMIPKIT_OPENSSL`, em Java, C#, Python e Node.js: quem o iniciou escreveu seu ambiente. O próprio programa nomeia o arquivo."
 
 #: docs/configuration.md
 msgid "`KMIPKIT_OPENSSL=system` or `bundled`; Java also `-Dkmipkit.openssl=`, which comes first"
@@ -4838,14 +4790,12 @@ msgid "Java: `-Dkmipkit.library.extractDir=<directory>`"
 msgstr "Java: `-Dkmipkit.library.extractDir=<directory>`"
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "Where the jar's library is copied before it is loaded (a new directory of a random name, owner-only, removed at the end; on Windows at a later start)."
 msgid "Where the jar's library is copied before it is loaded (a new directory of a random name, open to its user only, removed at the end; on Windows at a later start)."
-msgstr "Onde a biblioteca do jar é copiada antes de ser carregada (um diretório novo de nome aleatório, só do dono, removido no fim; no Windows, em um início posterior)."
+msgstr "Onde a biblioteca do jar é copiada antes de ser carregada (um diretório novo de nome aleatório, aberto só a seu usuário, removido no fim; no Windows, em um início posterior)."
 
 #: docs/configuration.md
 msgid "`/tmp` is mounted `noexec`, or is not writable; on Windows, a disk without access lists (FAT), which is refused."
-msgstr ""
+msgstr "`/tmp` está montado com `noexec`, ou não se pode escrever nele; no Windows, um disco sem listas de acesso (FAT), que é recusado."
 
 #: docs/configuration.md
 msgid "Go: `kmipkit-library -dir <directory>`"
@@ -5025,19 +4975,19 @@ msgstr "O servidor é lento com respostas longas, ou tem um limite para o tamanh
 
 #: docs/configuration.md
 msgid "`InventoryOptions::time_limit(limit)`, given to `inventory` and to `certificates`; the time limit in the other languages"
-msgstr ""
+msgstr "`InventoryOptions::time_limit(limit)`, dado a `inventory` e a `certificates`; o limite de tempo nas outras linguagens"
 
 #: docs/configuration.md
 msgid "an hour"
-msgstr ""
+msgstr "uma hora"
 
 #: docs/configuration.md
 msgid "How long an inventory, or the list of the certificates, may take in all ([what happens then](1)). `Duration::MAX`, and a negative time in the other languages, is for as long as it takes. From 1.6.0 on."
-msgstr ""
+msgstr "Quanto pode levar no total um inventário, ou a lista dos certificados ([o que acontece então](1)). `Duration::MAX`, e um tempo negativo nas outras linguagens, é pelo tempo que for preciso. A partir da 1.6.0."
 
 #: docs/configuration.md
 msgid "A program must have its answer sooner, or the server has so many keys, or is so far, that an hour is not enough."
-msgstr ""
+msgstr "Um programa precisa ter sua resposta antes, ou o servidor tem tantas chaves, ou está tão longe, que uma hora não basta."
 
 #: docs/configuration.md
 msgid "`ReencryptOptions::through_the_client(allowed)`, given to `reencrypt`; an option of the same name in the other languages, as those that follow"
@@ -5073,19 +5023,19 @@ msgstr "A chave não tem nenhum, ou o modo precisa de *Random IV*."
 
 #: docs/configuration.md
 msgid "`ReencryptOptions::old_key(key)`, given to `reencrypt`, once for each; a list, `old_keys`, in the other languages (from 1.6.0 on)"
-msgstr ""
+msgstr "`ReencryptOptions::old_key(key)`, dado a `reencrypt`, uma vez para cada uma; uma lista, `old_keys`, nas outras linguagens (a partir da 1.6.0)"
 
 #: docs/configuration.md
 msgid "none: the key in use and those it replaced, as the server's links say, with a tag that is checked"
-msgstr ""
+msgstr "nenhuma: a chave em uso e as que ela substituiu, como dizem os links do servidor, com uma tag que é verificada"
 
 #: docs/configuration.md
 msgid "The old keys whose data is encrypted again, each with the *Cryptographic Parameters* of its data ([what is refused](1))."
-msgstr ""
+msgstr "As chaves antigas cujos dados são criptografados de novo, cada uma com os *Cryptographic Parameters* de seus dados ([o que é recusado](1))."
 
 #: docs/configuration.md
 msgid "The server does not keep the links, or the data is in a mode without a tag."
-msgstr ""
+msgstr "O servidor não guarda os links, ou os dados estão em um modo sem tag."
 
 #: docs/configuration.md
 msgid "`VerifyOptions::one_is_enough(enough)`, given to `verify_dual`"
@@ -5152,10 +5102,8 @@ msgid "none: no file is written"
 msgstr "nenhum: não se escreve nenhum arquivo"
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "Where the highest serial of each signed policy is kept, so that a restart takes no older version."
 msgid "Where the highest serial of each signed policy is kept, of each key that signed it, so that a restart takes no older version. The processes of one program may share it."
-msgstr "Onde se guarda o número de série mais alto de cada política assinada, para que um reinício não aceite uma versão mais antiga."
+msgstr "Onde se guarda o número de série mais alto de cada política assinada, de cada chave que a assinou, para que um reinício não aceite uma versão mais antiga. Os processos de um mesmo programa podem compartilhá-lo."
 
 #: docs/configuration.md
 msgid "With signatures, on a program that restarts."
@@ -5182,16 +5130,12 @@ msgid "Many programs share one central server."
 msgstr "Muitos programas compartilham um servidor central."
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "The settings of the central server, the program `kmipkit-agility-server`, are on [its page](1). A central server inside a program also chooses its minimum TLS version, its cipher list, its cipher suites, how long it waits for each read and write and for a connection, how long a whole message may take, and the largest message and the deepest nesting it accepts, with the names and the defaults of [a listener](2): in Rust, in the `ListenerConfig` it is given; in the other languages, in its own options."
 msgid "The settings of the central server, the program `kmipkit-agility-server`, are on [its page](1). A central server inside a program also chooses its minimum TLS version, its cipher list, its cipher suites, how long it waits for each read and write and for a connection, how long a whole message may take, and the largest message and the deepest nesting it accepts, with the names and the defaults of [a listener](2): in Rust, in the `ListenerConfig` it is given; in the other languages, in its own options. From 1.6.0 on, what a client sends has 64 KiB at most, and the largest message is that of its answer to a [check](3): 2 MiB by default in the program and in the languages but Rust, where the listener is given it (`limits`, with `max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`). How many connections one client may have open is `max_connections_per_client`, 256 by default, and `--max-connections-per-client` in the program: the copies of a program that share a certificate are one client."
-msgstr "As configurações do servidor central, o programa `kmipkit-agility-server`, estão em [sua página](1). Um servidor central dentro de um programa também escolhe sua versão mínima de TLS, sua lista de cifras, seus conjuntos de cifras, quanto espera em cada leitura e escrita e por uma conexão, quanto pode durar uma mensagem inteira, e a maior mensagem e o aninhamento mais profundo que aceita, com os nomes e os valores padrão de [um listener](2): em Rust, no `ListenerConfig` que lhe é dado; nas outras linguagens, em suas próprias opções."
+msgstr "As configurações do servidor central, o programa `kmipkit-agility-server`, estão em [sua página](1). Um servidor central dentro de um programa também escolhe sua versão mínima de TLS, sua lista de cifras, seus conjuntos de cifras, quanto espera em cada leitura e escrita e por uma conexão, quanto pode durar uma mensagem inteira, e a maior mensagem e o aninhamento mais profundo que aceita, com os nomes e os valores padrão de [um listener](2): em Rust, no `ListenerConfig` que lhe é dado; nas outras linguagens, em suas próprias opções. A partir da 1.6.0, o que um cliente envia tem 64 KiB no máximo, e a maior mensagem é a de sua resposta a uma [verificação](3): 2 MiB por padrão no programa e nas linguagens, salvo Rust, onde quem a recebe é o listener (`limits`, com `max_message_size` em `DEFAULT_MAX_MESSAGE_SIZE`). Quantas conexões um cliente pode ter abertas é `max_connections_per_client`, 256 por padrão, e `--max-connections-per-client` no programa: as cópias de um programa que compartilham um certificado são um só cliente."
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "**Zero, and not given**, are the same in these settings, in every language: a time, a number or a size of zero is the default (in Rust, not the times of the `ListenerConfig` of a central server: a `timeout` or a `message_timeout` of zero is refused, and an `accept_timeout` of zero does not wait, which keeps a thread busy: do not give it), and an interval of zero for `StoreBuilder::every` is no periodic refresh. An interval above zero and under 10 ms is 10 ms."
 msgid "**Zero, and not given**, are the same in these settings, in every language: a time, a number or a size of zero is the default (in Rust too for the times of the `ListenerConfig` of a central server, from 1.6.0 on), and an interval of zero for `StoreBuilder::every` is no periodic refresh. An interval above zero and under 10 ms is 10 ms."
-msgstr "**Zero, e não informado**, são o mesmo nestas configurações, em todas as linguagens: um tempo, um número ou um tamanho de zero é o valor padrão (em Rust, não os tempos do `ListenerConfig` de um servidor central: um `timeout` ou um `message_timeout` de zero é recusado, e um `accept_timeout` de zero não espera, o que mantém uma thread ocupada: não o informe), e um intervalo de zero para `StoreBuilder::every` é nenhuma atualização periódica. Um intervalo acima de zero e abaixo de 10 ms é de 10 ms."
+msgstr "**Zero, e não informado**, são o mesmo nestas configurações, em todas as linguagens: um tempo, um número ou um tamanho de zero é o valor padrão (em Rust, também para os tempos do `ListenerConfig` de um servidor central, a partir da 1.6.0), e um intervalo de zero para `StoreBuilder::every` é nenhuma atualização periódica. Um intervalo acima de zero e abaixo de 10 ms é de 10 ms."
 
 #: docs/configuration.md
 msgid "In C++ the settings are the fields of `StoreOptions`, `ReencryptOptions`, `VerifyOptions` and `CentralOptions` ([the page](1))."
@@ -5210,30 +5154,28 @@ msgid "**Forms that are not a choice.** A Long Integer beyond ±2^52 or a Big In
 msgstr "**Formas que não são uma escolha.** Um Long Integer além de ±2^52 ou um Big Integer é uma string hexadecimal em JSON (um número JSON não pode contê-lo); os dígitos hexadecimais são maiúsculos; o `name` opcional ao lado de uma tag em hexadecimal é omitido ([profiles.md](1))."
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "**What protects the client from a broken server and no program needs to tune.** A line of an HTTP response longer than 8 KiB, or more than 100 headers, is refused."
 msgid "**What protects the client from a broken server and no program needs to tune.** A line of an HTTP response longer than 8 KiB, or more than 100 headers, is refused. From 1.6.0 on, so is an element of XML with more than four attributes, those KMIP writes, or in more than 32 declarations of namespaces; and looking whether an open connection can be used again [takes a second at most](1)."
-msgstr "**O que protege o cliente de um servidor com defeito e nenhum programa precisa ajustar.** Uma linha de uma resposta HTTP com mais de 8 KiB, ou mais de 100 cabeçalhos, é recusada."
+msgstr "**O que protege o cliente de um servidor com defeito e nenhum programa precisa ajustar.** Uma linha de uma resposta HTTP com mais de 8 KiB, ou mais de 100 cabeçalhos, é recusada. A partir da 1.6.0, também um elemento de XML com mais de quatro atributos, os que o KMIP escreve, ou dentro de mais de 32 declarações de namespaces; e olhar se uma conexão aberta pode ser usada de novo [leva um segundo no máximo](1)."
 
 #: docs/configuration.md
 msgid "**How large an answer to a server is** (from 1.6.0 on): what the *Maximum Response Size* of its request says, and at most `max_message_size`, or 64 KiB if that is more ([the requests of a server](1))."
-msgstr ""
+msgstr "**Que tamanho tem uma resposta a um servidor** (a partir da 1.6.0): o que diz o *Maximum Response Size* de sua requisição, e no máximo `max_message_size`, ou 64 KiB se isso for mais ([as requisições de um servidor](1))."
 
 #: docs/configuration.md
 msgid "**How much of a text of the server is shown** (from 1.6.0 on). An item or a message as text is cut at 1 MiB, the message of an error in a line of the log at 8,192 characters, and an identifier in an error at 128. Each says so where it is cut, and the value itself has everything."
-msgstr ""
+msgstr "**Quanto se mostra de um texto do servidor** (a partir da 1.6.0). Um item ou uma mensagem como texto são cortados em 1 MiB, a mensagem de um erro em uma linha do log em 8,192 caracteres, e um identificador em um erro em 128. Cada um diz onde foi cortado, e o próprio valor tem tudo."
 
 #: docs/configuration.md
 msgid "**How large the file of a profile or of a vendor is**: 64 KiB, and lists of 256 items; and a program loads 256 of each at most ([a profile](1), [a vendor](2))."
-msgstr ""
+msgstr "**Que tamanho pode ter o arquivo de um perfil ou de um fabricante**: 64 KiB, e listas de 256 itens; e um programa carrega no máximo 256 de cada ([um perfil](1), [um fabricante](2))."
 
 #: docs/configuration.md
 msgid "**What crypto-agility takes from outside** (from 1.6.0 on): its limits are in [its page](1), in those of [the format of a policy](2) and of [certificates](3), and in that of [the central server](4). Data that is encrypted again without `old_keys` needs a tag of 12 bytes at least, and its key is looked for among the 64 that the one in use replaced last ([what is refused](5))."
-msgstr ""
+msgstr "**O que a agilidade criptográfica aceita de fora** (a partir da 1.6.0): seus limites estão em [sua página](1), nas [do formato de uma política](2) e dos [certificados](3), e na [do servidor central](4). Os dados que são criptografados de novo sem `old_keys` precisam de uma tag de pelo menos 12 bytes, e sua chave é procurada entre as 64 que a que está em uso substituiu por último ([o que é recusado](5))."
 
 #: docs/configuration.md
 msgid "**How much is taken from a KMS that goes on giving** (from 1.6.0 on), which each page says: [a transfer](1), [the probe](2), [the PKCS#11 module](3), [the Terraform provider](4), [the operator and the provider of Kubernetes](5), and [the secrets](6) of Spring Boot and ASP.NET Core. The time of [an inventory](7), an hour, and that of [a search of the PKCS#11 module](8), a day, are settings."
-msgstr ""
+msgstr "**Quanto se aceita de um KMS que continua dando** (a partir da 1.6.0), que cada página diz: [uma transferência](1), [a sonda](2), [o módulo PKCS#11](3), [o provider do Terraform](4), [o operador e o provider do Kubernetes](5), e [os segredos](6) de Spring Boot e ASP.NET Core. O tempo de [um inventário](7), uma hora, e o de [uma busca do módulo PKCS#11](8), um dia, são configurações."
 
 #: docs/configuration.md
 msgid "**`TCP_NODELAY`**, always on: a KMIP request is one small write that must leave at once."
@@ -5272,20 +5214,16 @@ msgid "In Kubernetes"
 msgstr "No Kubernetes"
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "From 1.3.0 on, a [`KmipConnection`](1) has the settings of a connection, with the names of the command line in the form of Kubernetes (`serverName`, `kmipVersion`). It decides three itself: a client for each look, without a pool; no way to skip the verification of the server; and no authority but the one given."
 msgid "From 1.3.0 on, a [`KmipConnection`](1) has the settings of a connection, with the names of the command line in the form of Kubernetes (`serverName`, `kmipVersion`). It decides three itself: a client for each look, without a pool; no way to skip the verification of the server; and no authority but the one given. From 1.6.0 on, whoever runs the program also sets [what one namespace may take](2) of it, in its environment: `KMIPKIT_LOOK_SECONDS` (120), `KMIPKIT_LOOK_BYTES` (1048576), `KMIPKIT_LOOKS` (8) and `KMIPKIT_LOOKS_PER_NAMESPACE` (2)."
-msgstr "A partir da 1.3.0, um [`KmipConnection`](1) tem as configurações de uma conexão, com os nomes da linha de comando na forma do Kubernetes (`serverName`, `kmipVersion`). Decide três ele mesmo: um cliente para cada consulta, sem pool; nenhuma forma de pular a verificação do servidor; e nenhuma autoridade além da informada."
+msgstr "A partir da 1.3.0, um [`KmipConnection`](1) tem as configurações de uma conexão, com os nomes da linha de comando na forma do Kubernetes (`serverName`, `kmipVersion`). Decide três ele mesmo: um cliente para cada consulta, sem pool; nenhuma forma de pular a verificação do servidor; e nenhuma autoridade além da informada. A partir da 1.6.0, quem executa o programa também define, em seu ambiente, [o que um namespace pode tomar](2) dele: `KMIPKIT_LOOK_SECONDS` (120), `KMIPKIT_LOOK_BYTES` (1048576), `KMIPKIT_LOOKS` (8) e `KMIPKIT_LOOKS_PER_NAMESPACE` (2)."
 
 #: docs/configuration.md
 msgid "In the PKCS#11 module"
 msgstr "No módulo PKCS#11"
 
 #: docs/configuration.md
-#, fuzzy
-#| msgid "From 1.3.0 on, the [PKCS#11 module](1) reads the configuration file of the command line, and three settings of its own in it, `pool`, `pool-wait` and `remember-labels` (from 1.6.0 on). It decides three itself: a request that was lost is sent once more, also to sign, to encrypt and to decrypt; an attribute it cannot read is left out; and, in the released files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities."
 msgid "From 1.3.0 on, the [PKCS#11 module](1) reads the configuration file of the command line, and four settings of its own in it: `pool`, `pool-wait` and, from 1.6.0 on, `find-timeout`, [how long a whole search may take](2), a day if it is not said, and `remember-labels`, [for how long it remembers which objects have a label](3): it asks each time if it is not said. As a [provider of OpenSSL](4) it has one more, in the configuration of OpenSSL: `keys`, the keys that it may use, from 1.6.0 on. It decides three itself: a request that was lost is sent once more, also to sign, to encrypt and to decrypt; an attribute it cannot read is left out; and, in the released files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities."
-msgstr "A partir da 1.3.0, o [módulo PKCS#11](1) lê o arquivo de configuração da linha de comando, e nele três configurações próprias, `pool`, `pool-wait` e `remember-labels` (a partir da 1.6.0). Decide três ele mesmo: uma requisição que se perdeu é enviada mais uma vez, também para assinar, criptografar e descriptografar; um atributo que não consegue ler é omitido; e, nos arquivos publicados, seu OpenSSL é próprio, portanto sem `ca` confia no que `SSL_CERT_FILE` e `SSL_CERT_DIR` nomeiam e não nas autoridades do sistema."
+msgstr "A partir da 1.3.0, o [módulo PKCS#11](1) lê o arquivo de configuração da linha de comando, e nele quatro configurações próprias: `pool`, `pool-wait` e, a partir da 1.6.0, `find-timeout`, [quanto pode durar uma busca inteira](2), um dia se não é dito, e `remember-labels`, [por quanto tempo ele lembra quais objetos têm um rótulo](3): pergunta a cada vez se não é dito. Como [provider do OpenSSL](4) tem mais uma, na configuração do OpenSSL: `keys`, as chaves que pode usar, a partir da 1.6.0. Decide três ele mesmo: uma requisição que se perdeu é enviada mais uma vez, também para assinar, criptografar e descriptografar; um atributo que não consegue ler é omitido; e, nos arquivos publicados, seu OpenSSL é próprio, portanto sem `ca` confia no que `SSL_CERT_FILE` e `SSL_CERT_DIR` nomeiam e não nas autoridades do sistema."
 
 #: docs/configuration.md
 msgid "In Spring Boot and ASP.NET Core"
@@ -5321,11 +5259,11 @@ msgstr "Um endpoint de saúde deve responder logo, seja qual for o timeout das r
 
 #: docs/configuration.md
 msgid "`kmipkit.exchange-timeout`, `KmipKit:ExchangeTimeout`, also for the objects that a server gives for the name of a [secret](1)"
-msgstr ""
+msgstr "`kmipkit.exchange-timeout`, `KmipKit:ExchangeTimeout`, também para os objetos que um servidor dá para o nome de um [segredo](1)"
 
 #: docs/configuration.md
 msgid "Each object is a request more, and the server says how many there are. From 1.6.0 on."
-msgstr ""
+msgstr "Cada objeto é uma requisição a mais, e é o servidor que diz quantos há. A partir da 1.6.0."
 
 #: docs/connections.md
 msgid "Connections: reconnecting, retries, pools and threads"
@@ -5428,10 +5366,8 @@ msgid "A server may close a connection that stays idle, and a network may drop i
 msgstr "Um servidor pode fechar uma conexão que fica ociosa, e uma rede pode derrubá-la. Um cliente criado com `Client::builder(...).connect()` se lembra de como se conectou, e abre uma conexão nova, falando a versão do KMIP combinada da primeira vez, em dois casos. Um cliente nunca fica inutilizável."
 
 #: docs/connections.md
-#, fuzzy
-#| msgid "**The server closed the connection while it was idle.** Before it writes a request, the client looks, without waiting, at whether the connection was closed, or holds bytes nobody asked for (an answer in them could be taken for the answer to the request). If so, it opens another and sends the request there, **whatever the request is**: nothing had been sent. It is not a repetition, so it does not depend on `retry`."
 msgid "**The server closed the connection while it was idle.** Before it writes a request, the client looks, without waiting, at whether the connection was closed, or holds bytes nobody asked for (an answer in them could be taken for the answer to the request). From 1.6.0 on the look takes a second at most, whatever the server sends. If so, it opens another and sends the request there, **whatever the request is**: nothing had been sent. It is not a repetition, so it does not depend on `retry`."
-msgstr "**O servidor fechou a conexão enquanto ela estava ociosa.** Antes de escrever uma requisição, o cliente olha, sem esperar, se a conexão foi fechada, ou se contém bytes que ninguém pediu (uma resposta neles poderia ser tomada pela resposta à requisição). Se for assim, abre outra e envia a requisição por ela, **seja qual for a requisição**: nada tinha sido enviado. Não é uma repetição, portanto não depende de `retry`."
+msgstr "**O servidor fechou a conexão enquanto ela estava ociosa.** Antes de escrever uma requisição, o cliente olha, sem esperar, se a conexão foi fechada, ou se contém bytes que ninguém pediu (uma resposta neles poderia ser tomada pela resposta à requisição). A partir da 1.6.0 esse olhar leva um segundo no máximo, envie o servidor o que enviar. Se for assim, abre outra e envia a requisição por ela, **seja qual for a requisição**: nada tinha sido enviado. Não é uma repetição, portanto não depende de `retry`."
 
 #: docs/connections.md
 msgid "**An exchange fails.** The client discards the connection, and the next request opens another. Whether the request that failed is sent again is [below](1)."
@@ -5523,7 +5459,7 @@ msgstr "Só se tenta de novo por uma conexão que falhou, nunca por uma resposta
 
 #: docs/connections.md
 msgid "When every attempt fails, the error is that of the last one that may have reached the server, even if a later one could not connect: \"nothing was sent\" (`nothing_was_sent`) is said only of a request that never left. Why the last one failed is then in the [logs](1)."
-msgstr ""
+msgstr "Quando todas as tentativas falham, o erro é o da última que pode ter chegado ao servidor, mesmo que uma posterior não tenha conseguido se conectar: “nada foi enviado” (`nothing_was_sent`) só se diz de uma requisição que nunca saiu. Por que a última falhou está então nos [logs](1)."
 
 #: docs/connections.md
 msgid "The `retry` setting sets the policy; the default is one repetition, at once. The wait before each repetition doubles each time up to 30 seconds (`backoff` and `max_delay` change both). A program for which repeating some other operation is harmless says so (`also`), and the last row no longer applies to it. Each language's connecting page shows it in code."
@@ -5922,14 +5858,12 @@ msgid "A trace is a function of the program, given to the client, that is told e
 msgstr "Um trace é uma função do programa, dada ao cliente, que é avisada de cada coisa quando acontece: uma requisição, uma resposta (com o tempo que levou), uma reconexão, uma nova tentativa, e uma falha (com o erro e sua dica). Cada evento tem uma forma em texto, abaixo. A função decide para onde vão os eventos. Um trace é do programa, para um cliente; as linhas da própria biblioteca, para toda ela, são [seus logs](1)."
 
 #: docs/diagnostics.md
-#, fuzzy
-#| msgid "The text is made by `codec::describe`, which **hides every Byte String and Big Integer** (it shows their size), everything a *Credential Value* holds but who it is for (the *Username* and the identifiers of a device), and a text or a number that stands where a secret goes (*Password*, *Ticket Value*, *OTP Seed*, *Key Material*, *Data*...). A tree cannot tell a key from a certificate, so it hides them all: keys, plaintext, ciphertext, IVs, signatures, digests. Tags, enumeration values, numbers, dates, names and identifiers are shown."
 msgid "The text is made by `codec::describe`, which **hides every Byte String and Big Integer** (it shows their size), everything a *Credential Value* holds but who it is for (the *Username* and the identifiers of a device), and a text or a number that stands where a secret goes (*Password*, *Ticket Value*, *OTP Seed*, *Key Material*, *Data*...). A tree cannot tell a key from a certificate, so it hides them all: keys, plaintext, ciphertext, IVs, signatures, digests. It hides too, from 1.6.0 on, every text and number that KMIP does not say what it is: the value of a vendor's attribute (its name is shown), and what is under a tag that is not KMIP's. Tags, enumeration values, numbers, dates, names and identifiers are shown."
-msgstr "O texto é feito por `codec::describe`, que **oculta todo Byte String e todo Big Integer** (mostra o tamanho), tudo o que um *Credential Value* contém salvo para quem é (o *Username* e os identificadores de um dispositivo), e um texto ou um número que esteja onde vai um segredo (*Password*, *Ticket Value*, *OTP Seed*, *Key Material*, *Data*...). Uma árvore não pode distinguir uma chave de um certificado, portanto oculta todos: chaves, texto em claro, texto cifrado, IVs, assinaturas, hashes. Mostram-se as tags, os valores das enumerações, os números, as datas, os nomes e os identificadores."
+msgstr "O texto é feito por `codec::describe`, que **oculta todo Byte String e todo Big Integer** (mostra o tamanho), tudo o que um *Credential Value* contém salvo para quem é (o *Username* e os identificadores de um dispositivo), e um texto ou um número que esteja onde vai um segredo (*Password*, *Ticket Value*, *OTP Seed*, *Key Material*, *Data*...). Uma árvore não pode distinguir uma chave de um certificado, portanto oculta todos: chaves, texto em claro, texto cifrado, IVs, assinaturas, hashes. Oculta também, a partir da 1.6.0, todo texto e todo número dos quais o KMIP não diz o que são: o valor de um atributo de fabricante (seu nome é mostrado), e o que está sob uma tag que não é do KMIP. Mostram-se as tags, os valores das enumerações, os números, as datas, os nomes e os identificadores."
 
 #: docs/diagnostics.md
 msgid "Declaring the product of a [vendor](1), one of the library or one that a program loads from [its file](2), gives names and shows nothing more: its tags and the values of its enumerations are written by name, and a text or a number under one of its tags is still `(hidden)`, since its file does not say whether it is a secret."
-msgstr ""
+msgstr "Declarar o produto de um [fabricante](1), um da biblioteca ou um que um programa carrega de [seu arquivo](2), dá nomes e não mostra nada mais: suas tags e os valores de suas enumerações são escritos pelo nome, e um texto ou um número sob uma de suas tags continua `(hidden)`, já que seu arquivo não diz se é um segredo."
 
 #: docs/diagnostics.md
 msgid "Each item is on a line of its own: a line break, a tab or another control character in a text is written escaped (`\\n`, `\\t`, `\\u{1b}`), and so a backslash is `\\\\`, so that a value the server sent cannot start a line that looks like another item in a log."
@@ -5937,7 +5871,7 @@ msgstr "Cada item vai em uma linha própria: uma quebra de linha, um tab ou outr
 
 #: docs/diagnostics.md
 msgid "The text is cut at 1 MiB, from 1.6.0 on: its last line is then `... (cut at 1 MiB, 1234 items not shown whole)`. A message of a few megabytes can be a hundred of text. The whole message is in [the raw one](1)."
-msgstr ""
+msgstr "O texto é cortado em 1 MiB, a partir da 1.6.0: sua última linha é então `... (cut at 1 MiB, 1234 items not shown whole)`. Uma mensagem de alguns megabytes pode ser uma centena em texto. A mensagem inteira está na [bruta](1)."
 
 #: docs/diagnostics.md
 msgid "So a trace is safe to write to a log as far as key material goes. Names and identifiers are in it; if those are sensitive for you, filter the events."
@@ -5992,10 +5926,8 @@ msgid "What the library tolerated or adjusted: a request sent again, a connectio
 msgstr "O que a biblioteca tolerou ou ajustou: uma requisição enviada de novo, uma conexão aberta de novo, uma resposta que leu além do que o KMIP define (`UnreadableAttributes::Keep`, uma resposta ilegível a *Discover Versions* tomada como uma recusa), uma resposta em outra versão do KMIP."
 
 #: docs/diagnostics.md
-#, fuzzy
-#| msgid "Connections opened and closed (to where, over what, in which KMIP version, with which profile), pools made and closed, profiles loaded and detected, listeners started and stopped."
 msgid "Connections opened and closed (to where, over what, in which KMIP version, with which profile), pools made and closed, profiles loaded and detected, listeners started and stopped, and the key of a [blind index](1) that is of no column."
-msgstr "As conexões abertas e fechadas (para onde, sobre o quê, em qual versão do KMIP, com qual perfil), os pools criados e fechados, os perfis carregados e detectados, os listeners iniciados e parados."
+msgstr "As conexões abertas e fechadas (para onde, sobre o quê, em qual versão do KMIP, com qual perfil), os pools criados e fechados, os perfis carregados e detectados, os listeners iniciados e parados, e a chave de um [índice cego](1) que não é de nenhuma coluna."
 
 #: docs/diagnostics.md
 msgid "Each request and response in short (the operations, the size, how long the server took), the settings in force, the technical detail of each failure, a connection lent by a pool."
@@ -6014,10 +5946,8 @@ msgid "(The C library, every language through it, and the programs below write a
 msgstr "(A biblioteca C, toda linguagem através dela, e os programas abaixo escrevem uma hora em UTC antes de cada linha que vai para a saída de erro padrão ou para um arquivo: `2026-12-10T21:21:54.361Z ERROR kmipkit::client: conn=1 call=3 ...`.)"
 
 #: docs/diagnostics.md
-#, fuzzy
-#| msgid "**One line is one line**, but for the messages at `trace`, which are written as a trace writes them. In an `error` line, what follows the first `; hint: ` is the library's hint: those characters in the server's words are escaped (`; hint\\u{3a} `). Each language writes the hint with its own names, and nothing else of the line."
 msgid "**One line is one line**, but for the messages at `trace`, which are written as a trace writes them. In an `error` line, what follows the first `; hint: ` is the library's hint: those characters in the server's words are escaped (`; hint\\u{3a} `). Each language writes the hint with its own names, and nothing else of the line. From 1.6.0 on a line has 8,192 characters of the message of an error at most, and says how many there are: the error has it whole."
-msgstr "**Uma linha é uma linha**, salvo as mensagens em `trace`, que são escritas como um trace as escreve. Em uma linha de `error`, o que vem depois do primeiro `; hint: ` é a dica da biblioteca: esses caracteres nas palavras do servidor são escritos com escape (`; hint\\u{3a} `). Cada linguagem escreve a dica com seus próprios nomes, e nada mais da linha."
+msgstr "**Uma linha é uma linha**, salvo as mensagens em `trace`, que são escritas como um trace as escreve. Em uma linha de `error`, o que vem depois do primeiro `; hint: ` é a dica da biblioteca: esses caracteres nas palavras do servidor são escritos com escape (`; hint\\u{3a} `). Cada linguagem escreve a dica com seus próprios nomes, e nada mais da linha. A partir da 1.6.0 uma linha tem no máximo 8,192 caracteres da mensagem de um erro, e diz quantos são: o erro a tem inteira."
 
 #: docs/diagnostics.md
 msgid "**Turning them on.** From the program, or without touching it:"
@@ -6096,10 +6026,8 @@ msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when a program first calls 
 msgstr "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, lidas quando um programa o chama pela primeira vez."
 
 #: docs/diagnostics.md
-#, fuzzy
-#| msgid "`KMIPKIT_LOG` takes `off`, `error`, `warn`, `info`, `debug` or `trace`, in any case. The native library reads it, and `KMIPKIT_LOG_FILE`, once, when it is first used (asking its version does not count; the two programs, when they start), and writes to the standard error or appends to the file, which it creates readable by its owner only. A value that is not a level leaves the logs off and says so in one line on the standard error (in Java's property, it leaves them as the variable says). **What the program sets wins** over the environment, and if it is the first thing the program does, the environment is not read at all: its file is not opened, and no line is written but where the program said."
 msgid "`KMIPKIT_LOG` takes `off`, `error`, `warn`, `info`, `debug` or `trace`, in any case. The native library reads it, and `KMIPKIT_LOG_FILE`, once, when it is first used (asking its version does not count; the two programs, when they start), and writes to the standard error or appends to the file, which it creates readable by its owner only. A value that is not a level leaves the logs off and says so in one line on the standard error (in Java's property, it leaves them as the variable says). **A program with more rights than who started it reads neither variable**, from 1.6.0 on: one that is setuid or setgid or whose file has capabilities. That person wrote its environment, and would choose a file that it writes. Such a program turns its logs on by itself. **What the program sets wins** over the environment, and if it is the first thing the program does, the environment is not read at all: its file is not opened, and no line is written but where the program said."
-msgstr "`KMIPKIT_LOG` aceita `off`, `error`, `warn`, `info`, `debug` ou `trace`, em maiúsculas ou minúsculas. A biblioteca nativa a lê, e `KMIPKIT_LOG_FILE`, uma vez, quando é usada pela primeira vez (perguntar sua versão não conta; os dois programas, quando iniciam), e escreve na saída de erro padrão ou acrescenta ao arquivo, que cria de modo que só seu dono possa lê-lo. Um valor que não é um nível deixa os logs desativados e avisa disso em uma linha na saída de erro padrão (na propriedade de Java, deixa-os como diz a variável). **O que o programa define prevalece** sobre o ambiente, e se é a primeira coisa que o programa faz, o ambiente nem é lido: seu arquivo não é aberto, e nenhuma linha é escrita senão onde o programa disse."
+msgstr "`KMIPKIT_LOG` aceita `off`, `error`, `warn`, `info`, `debug` ou `trace`, em maiúsculas ou minúsculas. A biblioteca nativa a lê, e `KMIPKIT_LOG_FILE`, uma vez, quando é usada pela primeira vez (perguntar sua versão não conta; os dois programas, quando iniciam), e escreve na saída de erro padrão ou acrescenta ao arquivo, que cria de modo que só seu dono possa lê-lo. Um valor que não é um nível deixa os logs desativados e avisa disso em uma linha na saída de erro padrão (na propriedade de Java, deixa-os como diz a variável). **Um programa com mais direitos que quem o iniciou não lê nenhuma das duas variáveis**, a partir da 1.6.0: um que é setuid ou setgid ou cujo arquivo tem capabilities. Essa pessoa escreveu seu ambiente, e escolheria um arquivo em que ele escreve. Um programa assim ativa seus logs por si mesmo. **O que o programa define prevalece** sobre o ambiente, e se é a primeira coisa que o programa faz, o ambiente nem é lido: seu arquivo não é aberto, e nenhuma linha é escrita senão onde o programa disse."
 
 #: docs/diagnostics.md
 msgid "**Turning them off or changing them.** When the call returns, no line is being written any more for what was set before: a line in flight goes to the logger it was for, and its call is waited for. So the call is not made holding a lock the logger needs. A logger may itself turn the logs off or change them while it is given a line, also when several threads do it at once: the change is made, and the lines other threads are writing are not waited for. The library holds no lock of its own while it calls a function of the program: a logger, a trace, a transport, a handler, the progress of a probe. At the end of the process the logs of Java, C# and Python end before the language does, and cannot be turned on again; C and Go need nothing. In Node.js, once the thread that turned them on ends (the program's, or a worker's), their lines go nowhere. A C++ program turns its logger off (or lets its `ScopedLogger` end) before what its function uses is destroyed."
@@ -6202,10 +6130,8 @@ msgid "Histogram, one measure per call"
 msgstr "Histograma, uma medida por chamada"
 
 #: docs/telemetry.md
-#, fuzzy
-#| msgid "`rpc.system.name` = `kmip`, `rpc.method` = the operation, `error.type` = the kind of error (`SERVER`, `TIMEOUT`, ...) if it failed, `kmip.result_reason` = the server's reason (`Item Not Found`) if it gave one"
 msgid "`rpc.system.name` = `kmip`, `rpc.method` = the operation, `error.type` = the kind of error (`SERVER`, `TIMEOUT`, ...) if it failed, `kmip.result_reason` = the server's reason (`Item Not Found`) if it gave one, `_OTHER` if KMIP does not name it"
-msgstr "`rpc.system.name` = `kmip`, `rpc.method` = a operação, `error.type` = o tipo de erro (`SERVER`, `TIMEOUT`, ...) se falhou, `kmip.result_reason` = o motivo do servidor (`Item Not Found`) se deu um"
+msgstr "`rpc.system.name` = `kmip`, `rpc.method` = a operação, `error.type` = o tipo de erro (`SERVER`, `TIMEOUT`, ...) se falhou, `kmip.result_reason` = o motivo do servidor (`Item Not Found`) se deu um, `_OTHER` se o KMIP não o nomeia"
 
 #: docs/telemetry.md
 msgid "Histogram, one measure per wait"
@@ -6229,13 +6155,11 @@ msgstr "O número de chamadas, e de falhas, é a contagem do histograma: um back
 
 #: docs/telemetry.md
 msgid "A backend keeps a series for each set of values the attributes have, so the measures only have values from lists that end. A *Result Reason* that KMIP does not name is a number the server chooses: it is `_OTHER` in the measure, the word OpenTelemetry has for a value that is not one of those known, and only the span says which it was (`0x80000001`). From 1.6.0 on; before, the measure had the number."
-msgstr ""
+msgstr "Um backend guarda uma série para cada conjunto de valores que os atributos têm, portanto as medidas só têm valores de listas que terminam. Um *Result Reason* que o KMIP não nomeia é um número que o servidor escolhe: na medida é `_OTHER`, a palavra que o OpenTelemetry tem para um valor que não é um dos conhecidos, e só o span diz qual era (`0x80000001`). A partir da 1.6.0; antes, a medida tinha o número."
 
 #: docs/telemetry.md
-#, fuzzy
-#| msgid "**Spans.** Each call is a span of kind *client* named `KMIP` and the operation (`KMIP Create`), with the attributes of the measure, and the status *error* with the kind of error when it failed. It is made when the call ends, with its start time set back. The meter and the tracer are named `kmipkit`."
 msgid "**Spans.** Each call is a span of kind *client* named `KMIP` and the operation (`KMIP Create`), with the attributes of the measure (the reason as the server gave it), and the status *error* with the kind of error when it failed. It is made when the call ends, with its start time set back. The meter and the tracer are named `kmipkit`."
-msgstr "**Spans.** Cada chamada é um span do tipo *client* chamado `KMIP` e a operação (`KMIP Create`), com os atributos da medida, e o status *error* com o tipo de erro quando falhou. É criado quando a chamada termina, com sua hora de início ajustada para trás. O meter e o tracer se chamam `kmipkit`."
+msgstr "**Spans.** Cada chamada é um span do tipo *client* chamado `KMIP` e a operação (`KMIP Create`), com os atributos da medida (o motivo como o servidor o deu), e o status *error* com o tipo de erro quando falhou. É criado quando a chamada termina, com sua hora de início ajustada para trás. O meter e o tracer se chamam `kmipkit`."
 
 #: docs/telemetry.md
 msgid "**The parent of the span is the span that was current where the call was made**, in every language, from 1.4.0 on:"
@@ -6567,7 +6491,7 @@ msgstr "[`Tokens`](1): Microsoft.IdentityModel, e o endereço do JWKS"
 
 #: docs/jwt.md
 msgid "From a script, [`kmipkit jwt sign`](1) (from 1.6.0 on) gives the whole token, and `kmipkit jwt jwks` the set."
-msgstr ""
+msgstr "A partir de um script, [`kmipkit jwt sign`](1) (a partir da 1.6.0) dá o token inteiro, e `kmipkit jwt jwks` o conjunto."
 
 #: docs/jwt.md
 msgid "The signer is some twenty lines in each example, to copy. The examples in Rust, Java, C#, Python, Go and Node.js print this; those in C and C++ print the sets and the tokens, for another library to verify:"
@@ -7495,7 +7419,7 @@ msgstr "Para localizá-la"
 
 #: docs/tape.md
 msgid "From a terminal or a script, [`kmipkit tape`](1) shows these attributes, makes a key with them and finds it."
-msgstr ""
+msgstr "A partir de um terminal ou de um script, [`kmipkit tape`](1) mostra esses atributos, cria uma chave com eles e a encontra."
 
 #: docs/tape.md
 msgid "KMIPKit does not speak to the tape drive. Your program writes the KAD on the tape and reads it back."
@@ -7850,10 +7774,8 @@ msgid "Stopping and going on"
 msgstr "Parar e continuar"
 
 #: docs/transfer.md
-#, fuzzy
-#| msgid "Stop it as you like, also with the machine: run the same command again. The journal is a text file with the identifiers of what was begun and what was ended, and no key. On Unix only its owner can read it."
 msgid "Stop it as you like, also with the machine: run the same command again. The journal is a text file with the identifiers of what was begun and what was ended, and no key. On Unix only its owner can read it. **It is believed**, so it is not read if somebody else may have written it: from 1.6.0 on a link is an error, and on Unix so is a journal of another user or one that others can write (`chmod 600` it if they have not). A disk that has no permissions, such as one of Windows seen from WSL, cannot keep one."
-msgstr "Pare-o como quiser, também junto com a máquina: execute o mesmo comando de novo. O diário é um arquivo de texto com os identificadores do que se começou e do que se terminou, e nenhuma chave. No Unix só seu dono pode lê-lo."
+msgstr "Pare-o como quiser, também junto com a máquina: execute o mesmo comando de novo. O diário é um arquivo de texto com os identificadores do que se começou e do que se terminou, e nenhuma chave. No Unix só seu dono pode lê-lo. **Acredita-se nele**, por isso não é lido se outra pessoa pode tê-lo escrito: a partir da 1.6.0 um link é um erro, e no Unix também um diário de outro usuário ou um em que outros podem escrever (execute `chmod 600` nele se não o fizeram). Um disco que não tem permissões, como um do Windows visto a partir do WSL, não pode guardar um."
 
 #: docs/transfer.md
 msgid "What was ended is compared and **not changed**, since it may be in use. Only the links to objects that were moved later are added."
@@ -7865,23 +7787,19 @@ msgstr "O que foi cortado no meio é procurado no destino, e terminado."
 
 #: docs/transfer.md
 msgid "What somebody destroyed in the target is not made again. Without the journal, from 1.6.0 on, the target is asked for destroyed and archived objects too. If it refuses to look for them, or it does not search by *Alternative Name* and has 500 of them or more, a note of the report says that they were not looked at: do not lose the journal there."
-msgstr ""
+msgstr "O que alguém destruiu no destino não é criado de novo. Sem o diário, a partir da 1.6.0, pergunta-se ao destino também pelos objetos destruídos e arquivados. Se ele se recusa a procurá-los, ou se não busca por *Alternative Name* e tem 500 deles ou mais, uma nota do relatório diz que não foram olhados: não perca o diário nesse caso."
 
 #: docs/transfer.md
-#, fuzzy
-#| msgid "**Without the journal**, an object is known by its *Alternative Name*, `kmipkit-transfer:NAME:OLD-IDENTIFIER`, where NAME is the name you gave the source. Use always the same name for the same server. Two sources into one target take two names and two journals; one source into two targets, two journals. If the target keeps the name, an object of the journal that does not have it is told as not moved."
 msgid "**Without the journal**, an object is known by its *Alternative Name*, `kmipkit-transfer:NAME:OLD-IDENTIFIER`, where NAME is the name you gave the source. A name does not show that it is the same key: from 1.6.0 on it is `already_there` only if its *Digest*, or its use with `--check-use`, does; if nothing does, it `differs`, and the reason says so. Use always the same name for the same server. Two sources into one target take two names and two journals; one source into two targets, two journals. If the target keeps the name, an object of the journal that does not have it is told as not moved."
-msgstr "**Sem o diário**, um objeto é reconhecido por seu *Alternative Name*, `kmipkit-transfer:NAME:OLD-IDENTIFIER`, onde NAME é o nome que você deu à origem. Use sempre o mesmo nome para o mesmo servidor. Duas origens para um destino levam dois nomes e dois diários; uma origem para dois destinos, dois diários. Se o destino guarda o nome, um objeto do diário que não o tem é informado como não movido."
+msgstr "**Sem o diário**, um objeto é reconhecido por seu *Alternative Name*, `kmipkit-transfer:NAME:OLD-IDENTIFIER`, onde NAME é o nome que você deu à origem. Um nome não mostra que seja a mesma chave: a partir da 1.6.0 ele só é `already_there` se o mostra seu *Digest*, ou seu uso com `--check-use`; se nada o mostra, ele `differs`, e o motivo o diz. Use sempre o mesmo nome para o mesmo servidor. Duas origens para um destino levam dois nomes e dois diários; uma origem para dois destinos, dois diários. Se o destino guarda o nome, um objeto do diário que não o tem é informado como não movido."
 
 #: docs/transfer.md
 msgid "If the target does not keep the *Alternative Name*, the journal is all there is: do not lose it. If it keeps it and does not search by it, it depends on what it answers:"
 msgstr "Se o destino não guarda o *Alternative Name*, o diário é tudo o que há: não o perca. Se o guarda e não busca por ele, depende do que responde:"
 
 #: docs/transfer.md
-#, fuzzy
-#| msgid "Other objects: every object of the target is asked once in each run for its *Alternative Name*, a request for each, to find the marks. If none gives one, they are asked once more for all their attributes, since a server may not give that one alone."
 msgid "Other objects: every object of the target is asked once in each run for its *Alternative Name*, a request for each, to find the marks. From 1.6.0 on, so are the destroyed and archived ones, if they are fewer than 500. If none gives one, they are asked once more for all their attributes, since a server may not give that one alone."
-msgstr "Outros objetos: pergunta-se a cada objeto do destino, uma vez em cada execução, seu *Alternative Name*, uma requisição para cada um, para encontrar as marcas. Se nenhum dá um, pedem-se mais uma vez todos os seus atributos, já que um servidor pode não dar esse sozinho."
+msgstr "Outros objetos: pergunta-se a cada objeto do destino, uma vez em cada execução, seu *Alternative Name*, uma requisição para cada um, para encontrar as marcas. A partir da 1.6.0, também aos destruídos e arquivados, se são menos de 500. Se nenhum dá um, pedem-se mais uma vez todos os seus atributos, já que um servidor pode não dar esse sozinho."
 
 #: docs/transfer.md
 msgid "None, or a refusal: an object is known without the journal only where it kept its identifier, as *Import* does."
@@ -7897,7 +7815,7 @@ msgstr "O que foi cortado vai por último na execução seguinte. Pode então te
 
 #: docs/transfer.md
 msgid "An *Alternative Name* of the source that begins with `kmipkit-transfer:`, from a transfer to it, is not copied, and is told under `lost`: in the target it would say that the object is another one."
-msgstr ""
+msgstr "Um *Alternative Name* da origem que começa com `kmipkit-transfer:`, de uma transferência para ela, não é copiado, e é informado em `lost`: no destino diria que o objeto é outro."
 
 #: docs/transfer.md
 msgid "The *Alternative Name* stays. When no other run is needed you may delete it with *Delete Attribute*."
@@ -7929,7 +7847,7 @@ msgstr "O que não pôde ser comparado, e por quê"
 
 #: docs/transfer.md
 msgid "The table has a line for each object that is in the target. What a spreadsheet would run as a formula has a `'` before it, also after blanks, and after a `;`, a tab or the end of a line inside a cell. An object with a zero byte in one of its identifiers has no line: it is in the JSON, and in C and the languages over it the identifier is not given and `reason` says why."
-msgstr ""
+msgstr "A tabela tem uma linha para cada objeto que está no destino. O que uma planilha executaria como fórmula leva um `'` antes, também depois de espaços em branco, e depois de um `;`, uma tabulação ou o fim de uma linha dentro de uma célula. Um objeto com um byte zero em um de seus identificadores não tem linha: está no JSON, e em C e nas linguagens sobre ele o identificador não é dado e `reason` diz por quê."
 
 #: docs/transfer.md
 msgid "**What says that it is the same key** is *Digest* under `compared`, or `Use`; the rest are attributes, which the target may only repeat as they were given to it. The *Digest* compared is the one the target makes: that of the source is never sent. If the target gives none, or none of the same hash and *Key Format Type*, `not_compared` has `the material`, and the object is `moved` all the same: then only `--check-use` shows that the key is the same, and of the keys it does not take, nothing does."
@@ -8084,10 +8002,8 @@ msgid "What it lists is moved, and the run ends as stopped, with why. Name the r
 msgstr "O que ela lista é movido, e a execução termina como parada, com o porquê. Nomeie o resto com `--only`"
 
 #: docs/transfer.md
-#, fuzzy
-#| msgid "More than 1,048,576 objects in a server: the list is taken for one that does not end"
 msgid "More than 1,048,576 objects in a server, or more than 64 MiB of identifiers: the list is taken for one that does not end"
-msgstr "Mais de 1,048,576 objetos em um servidor: a lista é tomada por uma que não termina"
+msgstr "Mais de 1,048,576 objetos em um servidor, ou mais de 64 MiB de identificadores: a lista é tomada por uma que não termina"
 
 #: docs/transfer.md
 msgid "Name those to move with `--only`"
@@ -8191,7 +8107,7 @@ msgstr "Espere por ela, ou pare-a"
 
 #: docs/transfer.md
 msgid "Somebody else may have written it ([Stopping and going on](1))"
-msgstr ""
+msgstr "Outra pessoa pode tê-lo escrito ([Parar e continuar](1))"
 
 #: docs/transfer.md
 msgid "It is not Active, not AES, not for wrapping, or, with *Register*, not the same key in both by its *Digest*. With *Import* that is a note of the report: a target with another key unwraps nothing"
@@ -8354,30 +8270,24 @@ msgid "What it does, in this order"
 msgstr "O que faz, nesta ordem"
 
 #: docs/certificates.md
-#, fuzzy
-#| msgid "It reads the old certificate. If it cannot, it stops: nobody could say whether the new one is right. The same if its *State* cannot be read: it may be *Compromised*, and that key is not to be used again."
 msgid "It reads the old certificate. If it cannot, it stops: nobody could say whether the new one is right. The same if its *State* cannot be read: it may be *Compromised*, and that key is not to be used again. From 1.6.0 on it reads too the *State* of the public key the new one is for, and of its private key, if the server links them: *Revoke* changes one object, not the certificate of its pair. If one is *Compromised*, nothing is asked for: renew it for another pair. What the server does not say of them is in the log. A certificate with more than 64 names is not renewed."
-msgstr "Lê o certificado antigo. Se não consegue, para: ninguém poderia dizer se o novo está correto. O mesmo se seu *State* não pode ser lido: pode estar *Compromised*, e essa chave não deve ser usada de novo."
+msgstr "Lê o certificado antigo. Se não consegue, para: ninguém poderia dizer se o novo está correto. O mesmo se seu *State* não pode ser lido: pode estar *Compromised*, e essa chave não deve ser usada de novo. A partir da 1.6.0 lê também o *State* da chave pública para a qual é o novo, e o de sua chave privada, se o servidor as liga: *Revoke* muda um objeto, não o certificado de seu par. Se uma está *Compromised*, nada é pedido: renove-o para outro par. O que o servidor não diz delas está no log. Um certificado com mais de 64 nomes não é renovado."
 
 #: docs/certificates.md
 msgid "It asks the server for the new one. **Until here an error is an error**, and nothing has changed."
 msgstr "Pede o novo ao servidor. **Até aqui um erro é um erro**, e nada mudou."
 
 #: docs/certificates.md
-#, fuzzy
-#| msgid "It reads the new one, and compares it: the same subject, at least the same alternative names, the key it had to be of, valid now (or once `offset` has passed) and not ended by then."
 msgid "It reads the new one, and compares it: the same subject, at least the same alternative names, the key it had to be of, valid now (or once `offset` has passed) and not ended by then. The key is the one inside the certificate: for a new public key it is compared with that key as the server gives it (*Get*; from 1.6.0 on), and only if that cannot be read is the *Certificate Link* of the public key enough."
-msgstr "Lê o novo, e o compara: o mesmo sujeito, pelo menos os mesmos nomes alternativos, a chave de que tinha que ser, válido agora (ou quando `offset` tiver passado) e não terminado até então."
+msgstr "Lê o novo, e o compara: o mesmo sujeito, pelo menos os mesmos nomes alternativos, a chave de que tinha que ser, válido agora (ou quando `offset` tiver passado) e não terminado até então. A chave é a que está dentro do certificado: para uma chave pública nova ela é comparada com essa chave como o servidor a dá (*Get*; a partir da 1.6.0), e só se esta não pode ser lida é que basta o *Certificate Link* da chave pública."
 
 #: docs/certificates.md
 msgid "It activates it if the server did not, and it does not have to wait (`offset`)."
 msgstr "Ativa-o se o servidor não o fez, e se ele não precisa esperar (`offset`)."
 
 #: docs/certificates.md
-#, fuzzy
-#| msgid "It writes the links KMIP gives a replacement (*Replacement Object Link*, *Replaced Object Link*) if the server did not, and moves the names of the old one to it, so that a program that looks for the certificate by name finds the new one."
 msgid "It writes the links KMIP gives a replacement (*Replacement Object Link*, *Replaced Object Link*) if the server did not, and moves the names of the old one to it, so that a program that looks for the certificate by name finds the new one. A server of KMIP 3.0 may say in a link the *Name* of the object it leads to, in place of its identifier: the object that has that name at that moment is looked for, with a *Locate*, here and in every step."
-msgstr "Escreve os links que o KMIP dá a um substituto (*Replacement Object Link*, *Replaced Object Link*) se o servidor não o fez, e passa para ele os nomes do antigo, para que um programa que procura o certificado pelo nome encontre o novo."
+msgstr "Escreve os links que o KMIP dá a um substituto (*Replacement Object Link*, *Replaced Object Link*) se o servidor não o fez, e passa para ele os nomes do antigo, para que um programa que procura o certificado pelo nome encontre o novo. Um servidor de KMIP 3.0 pode dizer em um link o *Name* do objeto a que ele leva, em lugar de seu identificador: procura-se, com um *Locate*, o objeto que tem esse nome nesse momento, aqui e em todos os passos."
 
 #: docs/certificates.md
 msgid "It reads both again and says how they were left."
@@ -8424,10 +8334,8 @@ msgid "The new one is for another subject, lacks an alternative name, or is of a
 msgstr "O novo é para outro sujeito, falta-lhe um nome alternativo, ou é de outra chave, ou nenhum link diz de qual chave pública é; ou o servidor respondeu com o antigo."
 
 #: docs/certificates.md
-#, fuzzy
-#| msgid "Do not install it. See what the authority behind the KMS issues, and [undo it](1)."
 msgid "Do not install it. See what the authority behind the KMS issues, and who registered it, and [undo it](1)."
-msgstr "Não o instale. Veja o que a autoridade que está por trás do KMS emite, e [desfaça-o](1)."
+msgstr "Não o instale. Veja o que a autoridade que está por trás do KMS emite, e quem o registrou, e [desfaça-o](1)."
 
 #: docs/certificates.md
 msgid "Dates"
@@ -8487,7 +8395,7 @@ msgstr "O servidor tirou o antigo de uso na hora."
 
 #: docs/certificates.md
 msgid "Install the new one now. If the text says that the old one is *Compromised* and the new one is of the same key, do not: renew it with another."
-msgstr ""
+msgstr "Instale o novo já. Se o texto diz que o antigo está *Compromised* e o novo é da mesma chave, não o faça: renove-o com outra."
 
 #: docs/certificates.md
 msgid "Unread"
@@ -8742,10 +8650,8 @@ msgid "**What it is given lives only during the call**: the message, and in C th
 msgstr "**O que recebe só vive durante a chamada**: a mensagem, e em C o veredito. O que se queira guardar, copia-se."
 
 #: docs/request-hook.md
-#, fuzzy
-#| msgid "**It fails closed.** A hook that fails (an exception; a panic in Rust and Go), answers something that is not a verdict, or refuses with a reason that cannot be read, refuses the request: a request the rule could not judge is not sent. Before 1.5.0 a panic in Rust went on through the call. A program built with `panic = \"abort\"` ends there: nothing can catch a panic in it."
 msgid "**It fails closed.** A hook that fails (an exception; a panic in Rust and Go), answers something that is not a verdict, or refuses with a reason that cannot be read, refuses the request: a request the rule could not judge is not sent. In C a hook that says nothing lets the request go, unless it is given through `kmip_request_hook_answered` ([C](1)). In Python that covers an exception of a signal (Ctrl+C) that comes before the first line of the hook, from 1.6.0 on: the call raises `Refused`, and the exception is given to `sys.unraisablehook`. Before 1.5.0 a panic in Rust went on through the call. A program built with `panic = \"abort\"` ends there: nothing can catch a panic in it."
-msgstr "**Na dúvida, recusa.** Um hook que falha (uma exceção; um panic em Rust e Go), responde algo que não é um veredito, ou recusa com um motivo que não pode ser lido, recusa a requisição: uma requisição que a regra não pôde julgar não é enviada. Antes da 1.5.0 um panic em Rust seguia adiante através da chamada. Um programa compilado com `panic = \"abort\"` termina ali: nada pode capturar um panic nele."
+msgstr "**Na dúvida, recusa.** Um hook que falha (uma exceção; um panic em Rust e Go), responde algo que não é um veredito, ou recusa com um motivo que não pode ser lido, recusa a requisição: uma requisição que a regra não pôde julgar não é enviada. Em C, um hook que não diz nada deixa a requisição sair, a menos que seja dado por meio de `kmip_request_hook_answered` ([C](1)). Em Python isso cobre uma exceção de um sinal (Ctrl+C) que chega antes da primeira linha do hook, a partir da 1.6.0: a chamada lança `Refused`, e a exceção é entregue a `sys.unraisablehook`. Antes da 1.5.0 um panic em Rust seguia adiante através da chamada. Um programa compilado com `panic = \"abort\"` termina ali: nada pode capturar um panic nele."
 
 #: docs/request-hook.md
 msgid "**It is set where the client is made**, and every client of a pool made there asks it; or on a client that exists, which then asks the new one from its next request. Setting none stops asking."
@@ -8920,18 +8826,16 @@ msgid "Sealing writes its new file for its owner only too: a target that others 
 msgstr "Selar também escreve seu arquivo novo só para seu dono: um destino que outros podiam ler passa a ser só do dono (use `chmod` de novo se um grupo precisa ler o arquivo selado)."
 
 #: docs/envelope.md
-#, fuzzy
-#| msgid "Rewrapping keeps, from 1.2.0 on, what the target had: its permissions, its owner and its group (on Unix). Only root may give a file to another user, and another user only a group it is in: a file whose owner, or whose group if it has any permission on it, cannot be kept is **left as it was**, and the call fails (in `rewrap_files`, that file is among the failed) and says as whom to run it. Otherwise whoever used the file could not open it any more. Access lists and extended attributes are not kept. If the target is a link, the file it points to is the one replaced; a link to nothing is an error. A target that did not exist is its owner's alone."
 msgid "Rewrapping keeps, from 1.2.0 on, what the target had: its permissions, its owner and its group (on Unix). Only root may give a file to another user, and another user only a group it is in: a file whose owner, or whose group if it has any permission on it, cannot be kept is **left as it was**, and the call fails (in `rewrap_files`, that file is among the failed) and says as whom to run it. Otherwise whoever used the file could not open it any more. Access lists and extended attributes are not kept. A target that did not exist is its owner's alone."
-msgstr "Empacotar de novo mantém, a partir da 1.2.0, o que o destino tinha: suas permissões, seu dono e seu grupo (no Unix). Só o root pode dar um arquivo a outro usuário, e outro usuário só a um grupo em que está: um arquivo cujo dono, ou cujo grupo se este tem alguma permissão sobre ele, não pode ser mantido é **deixado como estava**, e a chamada falha (em `rewrap_files`, esse arquivo está entre os que falharam) e diz com qual usuário executá-la. De outro modo quem usava o arquivo não poderia mais abri-lo. As listas de acesso e os atributos estendidos não são mantidos. Se o destino é um link, o arquivo para o qual ele aponta é o que é substituído; um link para nada é um erro. Um destino que não existia fica só para seu dono."
+msgstr "Empacotar de novo mantém, a partir da 1.2.0, o que o destino tinha: suas permissões, seu dono e seu grupo (no Unix). Só o root pode dar um arquivo a outro usuário, e outro usuário só a um grupo em que está: um arquivo cujo dono, ou cujo grupo se este tem alguma permissão sobre ele, não pode ser mantido é **deixado como estava**, e a chamada falha (em `rewrap_files`, esse arquivo está entre os que falharam) e diz com qual usuário executá-la. De outro modo quem usava o arquivo não poderia mais abri-lo. As listas de acesso e os atributos estendidos não são mantidos. Um destino que não existia fica só para seu dono."
 
 #: docs/envelope.md
 msgid "Rewrapping in place (the target is the source) follows a link once: the file it leads to is read, and replaced in the folder where it is, whatever the path leads to by then. On Unix, if another file has taken its place when it ends, that file **is left as it is** and the call fails. From 1.6.0 on, any other target that is a link is an error: give the file it leads to."
-msgstr ""
+msgstr "Empacotar de novo no mesmo lugar (o destino é a origem) segue um link uma vez: o arquivo a que ele leva é lido, e substituído na pasta em que está, leve o caminho aonde levar nesse momento. No Unix, se outro arquivo tomou seu lugar quando termina, esse arquivo **é deixado como está** e a chamada falha. A partir da 1.6.0, qualquer outro destino que seja um link é um erro: dê o arquivo a que ele leva."
 
 #: docs/envelope.md
 msgid "What is opened or rewrapped, and what `info_file` reads, is a regular file: from 1.6.0 on a pipe or a device is an error, and is not waited for. Use the streams for one. `seal_file` takes a pipe as its source."
-msgstr ""
+msgstr "O que se abre ou se empacota de novo, e o que `info_file` lê, é um arquivo comum: a partir da 1.6.0 um pipe ou um dispositivo é um erro, e não se espera por ele. Use os fluxos para um. `seal_file` aceita um pipe como sua origem."
 
 #: docs/envelope.md
 msgid "The streams (`seal_stream`, `open_stream`) are for data that is not a file: a socket, an upload. **Opening a stream writes data before its end is verified**: each segment is authenticated before it is written, but data cut short at a segment's edge is found only at the end. When it fails, discard everything it wrote."
@@ -8998,20 +8902,16 @@ msgid "The report says how many files were rewrapped and how many were already d
 msgstr "O relatório diz quantos arquivos foram empacotados de novo e quantos já estavam feitos, e lista cada falha. Execute de novo até que não liste nenhuma e não empacote nenhum."
 
 #: docs/envelope.md
-#, fuzzy
-#| msgid "A link in the list is followed: the file it points to moves. A file with several hard links stops being shared: give every name of it, and each gets a copy of its own under the new key."
 msgid "A link in the list is followed: the file it leads to moves, as [Files](1) says. A pipe is among the failed. A file with several hard links stops being shared: give every name of it, and each gets a copy of its own under the new key."
-msgstr "Um link na lista é seguido: muda o arquivo para o qual ele aponta. Um arquivo com vários hard links deixa de ser compartilhado: dê todos os seus nomes, e cada um recebe uma cópia própria sob a chave nova."
+msgstr "Um link na lista é seguido: muda o arquivo a que ele leva, como diz [Arquivos](1). Um pipe fica entre os que falharam. Um arquivo com vários hard links deixa de ser compartilhado: dê todos os seus nomes, e cada um recebe uma cópia própria sob a chave nova."
 
 #: docs/envelope.md
 msgid "A path given twice to the call that takes many files is done, and counted, once."
 msgstr "Um caminho dado duas vezes à chamada que recebe muitos arquivos é feito, e contado, uma vez."
 
 #: docs/envelope.md
-#, fuzzy
-#| msgid "Do not rewrap a file while a program seals it again: the one that ends last wins, and that can be the old content."
 msgid "Do not rewrap a file while a program seals it again. On Unix the rewrap sees that another file is there and fails, but for an instant before it ends; on Windows the one that ends last wins, and that can be the old content."
-msgstr "Não empacote de novo um arquivo enquanto um programa o sela outra vez: vence o que terminar por último, e isso pode ser o conteúdo antigo."
+msgstr "Não empacote de novo um arquivo enquanto um programa o sela outra vez. No Unix, quem empacota de novo vê que ali há outro arquivo e falha, salvo durante um instante antes de terminar; no Windows vence o que terminar por último, e isso pode ser o conteúdo antigo."
 
 #: docs/envelope.md
 msgid "The same in every language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). From the terminal, `kmipkit rewrap-all` walks folders ([cli.md](9))."
@@ -9023,7 +8923,7 @@ msgstr "A linha de comando [`kmipkit`](1) (a partir da 1.1.0) sela, abre, empaco
 
 #: docs/envelope.md
 msgid "From 1.6.0 on, `rewrap` needs `--from` and `decrypt` needs `--key-id`: like an envelope, they take only what that key sealed ([below](1))."
-msgstr ""
+msgstr "A partir da 1.6.0, `rewrap` precisa de `--from` e `decrypt` precisa de `--key-id`: como um envelope, só aceitam o que essa chave selou ([abaixo](1))."
 
 #: docs/envelope.md
 msgid "Which keys it opens with"
@@ -10202,10 +10102,8 @@ msgid "A row found is a **hint, not a proof**: who can write to the table can co
 msgstr "Uma linha encontrada é uma **pista, não uma prova**: quem pode escrever na tabela pode copiar uma impressão digital para outra linha. Se muito depende disso (um login, um pagamento), compare o valor da linha, uma vez aberto, com o que se procurava."
 
 #: docs/blind-index.md
-#, fuzzy
-#| msgid "The fingerprints have a key of their own, 32 random bytes, which encrypts nothing. `new_key` makes it and gives it **sealed by your [envelope](1)**, so it can be kept with the settings of the program or in a table: only the KMS can open it."
 msgid "The fingerprints have a key of their own, 32 random bytes, which encrypts nothing. `new_key`, given [the name of the column](1), makes it and gives it **sealed by your [envelope](2)**, so it can be kept with the settings of the program or in a table: only the KMS can open it, and from 1.6.0 on **it opens for that column alone**."
-msgstr "As impressões digitais têm uma chave própria, 32 bytes aleatórios, que não criptografa nada. `new_key` a cria e a dá **selada por seu [envelope](1)**, portanto pode ser guardada com as configurações do programa ou em uma tabela: só o KMS pode abri-la."
+msgstr "As impressões digitais têm uma chave própria, 32 bytes aleatórios, que não criptografa nada. `new_key`, à qual se dá [o nome da coluna](1), a cria e a dá **selada por seu [envelope](2)**, portanto pode ser guardada com as configurações do programa ou em uma tabela: só o KMS pode abri-la, e a partir da 1.6.0 **ela só abre para essa coluna**."
 
 #: docs/blind-index.md
 msgid "**Make it once.** Every program that writes or searches the column needs the same one, in whatever language."
@@ -10225,81 +10123,79 @@ msgstr "**Quando a chave do KMS é rotacionada**, faça um [`rewrap`](1) da chav
 
 #: docs/blind-index.md
 msgid "Each language makes it with one call, and so does the [command line](1) (from 1.6.0 on):"
-msgstr ""
+msgstr "Cada linguagem a cria com uma chamada, e também a [linha de comando](1) (a partir da 1.6.0):"
 
 #: docs/blind-index.md
 msgid "Of one column, or of any"
-msgstr ""
+msgstr "De uma coluna, ou de qualquer uma"
 
 #: docs/blind-index.md
 msgid "The sealed key"
-msgstr ""
+msgstr "A chave selada"
 
 #: docs/blind-index.md
 msgid "What it opens for"
-msgstr ""
+msgstr "Para o que ela abre"
 
 #: docs/blind-index.md
 msgid "**Of one column**, from 1.6.0 on"
-msgstr ""
+msgstr "**De uma coluna**, a partir da 1.6.0"
 
 #: docs/blind-index.md
 msgid "`new_key` with the name of the column (`new_key_for` in Rust, `kmip_blind_index_new_key_for` in C, `NewBlindIndexKeyFor` in Go); `bind_key`"
-msgstr ""
+msgstr "`new_key` com o nome da coluna (`new_key_for` em Rust, `kmip_blind_index_new_key_for` em C, `NewBlindIndexKeyFor` em Go); `bind_key`"
 
 #: docs/blind-index.md
 msgid "That column. For another it is an error, `Integrity`"
-msgstr ""
+msgstr "Essa coluna. Para outra é um erro, `Integrity`"
 
 #: docs/blind-index.md
 msgid "**Of any column**"
-msgstr ""
+msgstr "**De qualquer coluna**"
 
 #: docs/blind-index.md
 msgid "`new_key` without a name; every version before 1.6.0"
-msgstr ""
+msgstr "`new_key` sem um nome; todas as versões anteriores à 1.6.0"
 
 #: docs/blind-index.md
 msgid "Any column. For a key that several columns share, or that a program older than 1.6.0 reads: those do not open the other form"
-msgstr ""
+msgstr "Qualquer coluna. Para uma chave que várias colunas compartilham, ou que um programa anterior à 1.6.0 lê: esses não abrem a outra forma"
 
 #: docs/blind-index.md
 msgid "`open` reads both, and for ever. When the key is of any column it says so in a line of the [logs](1), at `info`. `open_bound` takes only a key of the column: use it once yours are."
-msgstr ""
+msgstr "`open` lê as duas, e para sempre. Quando a chave é de qualquer coluna, ele o diz em uma linha dos [logs](1), em `info`. `open_bound` só aceita uma chave da coluna: use-o quando as suas o forem."
 
 #: docs/blind-index.md
 msgid "**To move the keys you have to the new form**, `bind_key` opens the sealed key and seals it again for one column, with one *Decrypt* and one *Encrypt*. The key inside is the same: **the fingerprints do not change, and no row is written**."
-msgstr ""
+msgstr "**Para passar à forma nova as chaves que você tem**, `bind_key` abre a chave selada e a sela de novo para uma coluna, com um *Decrypt* e um *Encrypt*. A chave de dentro é a mesma: **as impressões digitais não mudam, e nenhuma linha é escrita**."
 
 #: docs/blind-index.md
 msgid "Update every program that uses the column to 1.6.0."
-msgstr ""
+msgstr "Atualize para a 1.6.0 todos os programas que usam a coluna."
 
 #: docs/blind-index.md
 msgid "For each column, `bind_key(envelope, client, sealed_key, \"customers.iban\")`, and keep what it gives in the place of the old one. If several columns shared the key, each has its own from then on: in Spring Boot, [`column-index-keys`](1)."
-msgstr ""
+msgstr "Para cada coluna, `bind_key(envelope, client, sealed_key, \"customers.iban\")`, e guarde o que ele dá no lugar da antiga. Se várias colunas compartilhavam a chave, cada uma tem a sua a partir daí: em Spring Boot, [`column-index-keys`](1)."
 
 #: docs/blind-index.md
 msgid "Open them with `open_bound` (`bound: true` in `IsFingerprintedWithKmip`), and delete every copy of the old one."
-msgstr ""
+msgstr "Abra-as com `open_bound` (`bound: true` em `IsFingerprintedWithKmip`), e apague todas as cópias da antiga."
 
 #: docs/blind-index.md
 msgid "Knowing that it is the key of the column"
-msgstr ""
+msgstr "Saber que é a chave da coluna"
 
 #: docs/blind-index.md
 msgid "A former key made with the same name opens too, and then nothing is found, without an error. To notice it when the program starts, make the fingerprint of a fixed text, such as `check`, when the key is new. Keep it in the program, and not beside the sealed key; it says nothing of the key. Then compare it each time the index is opened, and stop if it is another:"
-msgstr ""
+msgstr "Uma chave anterior criada com o mesmo nome também abre, e então nada é encontrado, sem um erro. Para percebê-lo quando o programa inicia, calcule a impressão digital de um texto fixo, como `check`, quando a chave é nova. Guarde-a no programa, e não ao lado da chave selada; ela não diz nada da chave. Depois compare-a cada vez que o índice é aberto, e pare se for outra:"
 
 #: docs/blind-index.md
 msgid "The context: which column it is of"
 msgstr "O contexto: de qual coluna é"
 
 #: docs/blind-index.md
-#, fuzzy
-#| msgid "An index is opened for one column, by the name given as its context, `customers.iban` by custom. The context goes into every fingerprint, so equal values of two columns do not match. As with sealing, choose it once: under another context nothing is found, **and there is no error**."
 msgid "An index is opened for one column, by the name given as its context, `customers.iban` by custom. The context goes into every fingerprint, so equal values of two columns do not match. As with sealing, choose it once. Under another context a key [of one column](1) does not open; one of any column does, nothing is found, **and there is no error**."
-msgstr "Um índice é aberto para uma coluna, pelo nome dado como seu contexto, `customers.iban` por costume. O contexto entra em cada impressão digital, portanto valores iguais de duas colunas não coincidem. Como ao selar, escolha-o uma única vez: sob outro contexto nada é encontrado, **e não há nenhum erro**."
+msgstr "Um índice é aberto para uma coluna, pelo nome dado como seu contexto, `customers.iban` por costume. O contexto entra em cada impressão digital, portanto valores iguais de duas colunas não coincidem. Como ao selar, escolha-o uma única vez. Sob outro contexto uma chave [de uma coluna](1) não abre; uma de qualquer coluna abre, nada é encontrado, **e não há nenhum erro**."
 
 #: docs/blind-index.md
 msgid "To join two columns by their value, give both the same context, knowing that the equal values of the two then show."
@@ -10367,7 +10263,7 @@ msgstr "As duas coisas são o mesmo trabalho. Uma impressão digital não pode s
 
 #: docs/blind-index.md
 msgid "Make the key and add an empty column, `iban_fingerprint_2`, that takes `NULL`. If the key is changed because someone may have seen it, give the new index a name of its own, `customers.iban.2`: the old key does not open for it."
-msgstr ""
+msgstr "Crie a chave e acrescente uma coluna vazia, `iban_fingerprint_2`, que aceite `NULL`. Se a chave é trocada porque alguém pode tê-la visto, dê ao índice novo um nome próprio, `customers.iban.2`: a chave antiga não abre para ele."
 
 #: docs/blind-index.md
 msgid "Deploy the program writing **both** columns, and still searching by the old one (if there was one). Wait until no older copy of the program runs: it would change a value and leave its new fingerprint behind."
@@ -10382,10 +10278,8 @@ msgid "Make the unique index, if there is one, and deploy the program searching 
 msgstr "Crie o índice único, se há um, e implante o programa buscando pela coluna nova, ainda escrevendo as duas."
 
 #: docs/blind-index.md
-#, fuzzy
-#| msgid "When no copy searches by the old column, stop writing it, drop it, and delete the old key."
 msgid "When no copy searches by the old column, stop writing it, drop it, and delete the old key, with every copy of it, sealed too: it still opens for the name it was made with."
-msgstr "Quando nenhuma cópia busca pela coluna antiga, deixe de escrevê-la, elimine-a, e apague a chave antiga."
+msgstr "Quando nenhuma cópia busca pela coluna antiga, deixe de escrevê-la, elimine-a, e apague a chave antiga, com todas as suas cópias, também as seladas: ela ainda abre para o nome com que foi criada."
 
 #: docs/blind-index.md
 msgid "Do it when the key may have been seen by someone. The backups made before keep the old fingerprints. There is no need to change it on a calendar, nor when the KMS key is rotated."
@@ -10412,18 +10306,16 @@ msgid "The KMS could compute each fingerprint with its *MAC* operation, and the 
 msgstr "O KMS poderia calcular cada impressão digital com sua operação *MAC*, e a chave nunca estaria na memória do programa. Custaria uma chamada para cada valor escrito e para **cada busca**, portanto nada seria encontrado com o KMS fora de alcance, e o KMS veria cada valor. O programa já vê os valores e pode abrir todos, portanto a chave em sua memória dá pouco mais a um intruso. Um programa que prefira isso pode chamar *MAC* ele mesmo (a página da operação de cada linguagem) e guardar o resultado: é só outra maneira de preencher a coluna."
 
 #: docs/blind-index.md
-#, fuzzy
-#| msgid "`HMAC-SHA-256(key, n || context || value)`, where `n` is the length of the context in bytes, as 8 bytes, big-endian. It is written in hexadecimal, in lower case. The key is 32 bytes, [sealed](1) with the context `kmipkit blind index key 1`: do not use that context for anything else."
 msgid "`HMAC-SHA-256(key, n || context || value)`, where `n` is the length of the context in bytes, as 8 bytes, big-endian. It is written in hexadecimal, in lower case. The key is 32 bytes, [sealed](1) with one of two contexts: do not use one that starts like them for anything else."
-msgstr "`HMAC-SHA-256(key, n || context || value)`, onde `n` é o comprimento do contexto em bytes, como 8 bytes, big-endian. É escrita em hexadecimal, em minúsculas. A chave são 32 bytes, [selados](1) com o contexto `kmipkit blind index key 1`: não use esse contexto para mais nada."
+msgstr "`HMAC-SHA-256(key, n || context || value)`, onde `n` é o comprimento do contexto em bytes, como 8 bytes, big-endian. É escrita em hexadecimal, em minúsculas. A chave são 32 bytes, [selados](1) com um de dois contextos: não use para mais nada um que comece como eles."
 
 #: docs/blind-index.md
 msgid "Context of the sealed key"
-msgstr ""
+msgstr "Contexto da chave selada"
 
 #: docs/blind-index.md
 msgid "`kmipkit blind index key 2 ` (with the space), and the bytes of the context of the column"
-msgstr ""
+msgstr "`kmipkit blind index key 2 ` (com o espaço), e os bytes do contexto da coluna"
 
 #: docs/blind-index.md
 msgid "For a key of one column, from 1.6.0 on"
