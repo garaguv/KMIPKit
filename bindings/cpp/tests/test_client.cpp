@@ -515,9 +515,17 @@ int main() {
             options.crl_file = (server.dir / "ca.crl").string();
             KMIP_CHECK(Client::connect(options).tls_details().has_value());
             options.crl_file.reset();
+            const auto revoked = [&] {
+                const auto refused = error_of<TlsError>([&] { (void)Client::connect(options); }, ErrorKind::Tls);
+                return std::string(refused.what()).find("certificate revoked") != std::string::npos;
+            };
             options.crl_pem = read_file_bytes(server.dir / "revoked.crl");
-            const auto revoked = error_of<TlsError>([&] { (void)Client::connect(options); }, ErrorKind::Tls);
-            KMIP_CHECK(std::string(revoked.what()).find("certificate revoked") != std::string::npos);
+            KMIP_CHECK(revoked());
+            options.crl_pem.reset();
+            options.crl_files = {(server.dir / "ca.crl").string()};
+            KMIP_CHECK(Client::connect(options).tls_details().has_value());
+            options.crl_files = {(server.dir / "revoked.crl").string()};
+            KMIP_CHECK(revoked());
         }},
         {"common_tls_session_reused", [&] {
             const auto number = [&](const std::string& line) {

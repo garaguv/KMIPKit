@@ -280,6 +280,8 @@ class CentralServer(Owned):
         crl_pem: bytes | bytearray | memoryview | None = None,
         server_names: Sequence[str] = (),
         max_message_items: int = 0,
+        ca_files: Sequence[str | os.PathLike[str]] = (),
+        crl_files: Sequence[str | os.PathLike[str]] = (),
     ) -> None:
         """Starts a server of the policies of `folder`, with its certificate
         and key, accepting the clients `ca_file` signs. `address`: where it
@@ -317,7 +319,7 @@ class CentralServer(Owned):
         The certificate is required, in one of three ways: `certificate_file`
         and `key_file`; the same in memory, `certificate_pem` and `key_pem`;
         or `pkcs12`, an archive, with its `pkcs12_password`. So are the
-        authorities of the clients: `ca_file`, `ca_pem` or both.
+        authorities of the clients: `ca_file`, `ca_files`, `ca_pem` or several.
         `key_passphrase` is that of an encrypted key: without it, one is an
         error. All but the files are from 1.4.0 on.
 
@@ -336,7 +338,9 @@ class CentralServer(Owned):
         used, or its *Next Update* has passed, nobody is let in.
         `server_names`: only clients whose certificate is for one of these names
         are let in (none: any that the authorities signed). `max_message_items`:
-        the most items of a message of a client (0: 16,384).
+        the most items of a message of a client (0: 16,384). `ca_files` and
+        `crl_files`: more files like `ca_file` and like `crl_file`, each read
+        again as those are: what is in all of them counts.
 
         A time or a number of zero is the default of each."""
         total, per_address = handshakes if handshakes is not None else (0, 0)
@@ -371,11 +375,16 @@ class CentralServer(Owned):
             crl_file=_c(crl_file),
             max_message_items=whole(max_message_items, "max_message_items", size_t),
         )
-        if isinstance(server_names, str):
-            raise TypeError("server_names is a sequence of names, not a name")
-        names = [_c(name) for name in server_names]
-        options.server_names = (c_char_p * len(names))(*names)
-        options.server_names_count = len(names)
+        for name, texts in (
+            ("server_names", server_names),
+            ("ca_files", ca_files),
+            ("crl_files", crl_files),
+        ):
+            if isinstance(texts, (str, os.PathLike)):
+                raise TypeError(f"{name} is a sequence, not one alone")
+            each = [_c(text) for text in texts]
+            setattr(options, name, (c_char_p * len(each))(*each))
+            setattr(options, f"{name}_count", len(each))
         options.pkcs12_password = _c(pkcs12_password, "pkcs12_password")
         options.key_passphrase = _c(key_passphrase, "key_passphrase")
         copies = []

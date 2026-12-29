@@ -154,6 +154,8 @@ identifier with another tag, for the version of that client.
 Three more read an item: `object_type_of(object)` says which type of object it is,
 and `link_type_of(link)` and `linked_object_of(link)`, the type of a *Link* and the
 object it names. Each is empty if the item does not say.
+In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `link_to` takes an `Id`
+(`Id::by_name("new-key")`), and `linked_id_of(link)` gives one, with its kind. From 1.6.0 on.
 
 The identifiers of KMIP 3.0 have types of their own (`Item::identifier`,
 `Item::reference`, `Item::name_reference`); `as_text()` reads them as it reads

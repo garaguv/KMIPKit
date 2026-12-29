@@ -47,13 +47,16 @@ from ctypes import (
 )
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, NamedTuple, NoReturn
+from typing import TYPE_CHECKING, Any, NamedTuple, NoReturn
 
 from . import _ffi, _library
 from ._life import received, taken
 from ._values import buffer, flag, number, text, utf8, wipe
-from .constants import Encoding, ItemType, LinkType, Tag, Version
+from .constants import Encoding, ItemType, LinkType, ObjectType, Tag, Version
 from .errors import check
+
+if TYPE_CHECKING:
+    from ._core import Id
 
 
 def _lib() -> Any:
@@ -470,15 +473,19 @@ class Item:
         )
 
     @classmethod
-    def link(cls, link_type: int, linked_object: str, version: int) -> Item:
+    def link(cls, link_type: int, linked_object: str | Id, version: int) -> Item:
         """A link to the object `linked_object` as an attribute of KMIP
         `version`: a *Link* of type `link_type` (`LinkType`) in 2.0 and 2.1,
         and in 3.0, which has an attribute for each kind of link, the one of
-        that kind (*Replacement Object Link*...). Raises `ValueError` for a
-        type 3.0 does not have."""
-        made = _lib().kmip_item_link(
+        that kind (*Replacement Object Link*...). From 1.6.0 on it takes an
+        `Id` too: in 3.0, `Id.reference(...)` or, with `Id.name(...)`, the *Name*
+        of the object. Raises `ValueError` for a type 3.0 does not have, or a
+        kind of identifier that `version` does not have."""
+        from ._convert import id_pointer
+
+        made = _lib().kmip_item_link_to(
             number(link_type, c_uint32, "the link type"),
-            _text(linked_object, "the linked object"),
+            id_pointer(linked_object, "the linked object"),
             number(version, c_uint32, "the version"),
         )
         if not made:
@@ -517,6 +524,34 @@ class Item:
             return LinkType(found), linked
         except ValueError:
             return found, linked
+
+    def linked_id(self) -> str | Id | None:
+        """The identifier of the object that this attribute, a link, points
+        to: a str, or an `Id` for a kind that is not a text, which tells the
+        *Name* of the object (KMIP 3.0) from its identifier. None for what is
+        not a link to `as_link`. From 1.6.0 on."""
+        from ._convert import _read_id
+
+        out = _ffi.kmip_id()
+        with self._lock:
+            if not _lib().kmip_item_copy_linked_id(self._handle, byref(out)):
+                return None
+        try:
+            return _read_id(out)
+        finally:
+            # Where the text is, which `out.text` copies.
+            _lib().kmip_string_free(c_void_p.from_buffer(out, _ffi.kmip_id.text.offset))
+
+    def object_type(self) -> int | None:
+        """The *Object Type* (`ObjectType`) of this item as a managed object (a
+        *Symmetric Key*, a *Certificate*...), read from its tag; None if it is
+        not one. From 1.6.0 on."""
+        with self._lock:
+            found: int = _lib().kmip_item_object_type(self._handle)
+        try:
+            return ObjectType(found) if found else None
+        except ValueError:
+            return found
 
     @classmethod
     def decode(

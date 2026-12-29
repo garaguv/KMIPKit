@@ -156,6 +156,27 @@ type HeaderFields struct {
 	TimeStampAt time.Time
 }
 
+// Or is h, and fallback for what h does not say, as the fields of a call over those
+// of its connection. From 1.6.0 on.
+func (h HeaderFields) Or(fallback HeaderFields) HeaderFields {
+	if h.MaximumResponseSize == 0 {
+		h.MaximumResponseSize = fallback.MaximumResponseSize
+	}
+	if h.AttestationCapable == nil {
+		h.AttestationCapable = fallback.AttestationCapable
+	}
+	if len(h.AttestationTypes) == 0 {
+		h.AttestationTypes = fallback.AttestationTypes
+	}
+	if h.ServerCorrelationValue == "" {
+		h.ServerCorrelationValue = fallback.ServerCorrelationValue
+	}
+	if h.TimeStamp == 0 {
+		h.TimeStamp, h.TimeStampAt = fallback.TimeStamp, fallback.TimeStampAt
+	}
+	return h
+}
+
 // headerFields are the fields as the library takes them, or nil for nil.
 func (a *arena) headerFields(fields *HeaderFields) *C.kmip_header_fields {
 	if fields == nil {
@@ -471,6 +492,9 @@ type Options struct {
 	// again for each connection that is opened; the library never downloads a
 	// list. With InsecureSkipVerification nothing is checked. From 1.5.0 on.
 	CRLFile string
+	// CRLFiles are more files like it, each read again as it is: the lists of all of
+	// them count. From 1.6.0 on.
+	CRLFiles []string
 	// CRLPEM is the same as CRLFile, in memory: one list or several, one after
 	// another. With both, the lists of both count. nil: none; an empty one is
 	// refused. They are those of the client, or of the pool, for as long as it
@@ -480,7 +504,7 @@ type Options struct {
 	// false: the connections of a client, or of a pool, after the first offer
 	// the server a TLS session of the ones before, for five minutes at most,
 	// and the handshake is shorter. A session is only for the same server and
-	// these same options, and with CRLFile or CRLPEM none is offered. From
+	// these same options, and with a revocation list none is offered. From
 	// 1.6.0 on.
 	DisableTLSSessionReuse bool
 	// MinimumTLSVersion is the oldest TLS accepted. 0: TLS 1.2.
@@ -777,6 +801,7 @@ func (a *arena) options(options *Options) (*C.kmip_options, optionHandles) {
 	c.groups = a.cTextOrNil(options.Groups)
 	c.signature_algorithms = a.cTextOrNil(options.SignatureAlgorithms)
 	c.crl_file = a.cTextOrNil(options.CRLFile)
+	c.crl_files = a.texts(options.CRLFiles)
 	c.crl_pem = a.bytes(options.CRLPEM)
 	c.disable_tls_session_reuse = C.bool(options.DisableTLSSessionReuse)
 	c.minimum_tls_version = C.uint32_t(options.MinimumTLSVersion)

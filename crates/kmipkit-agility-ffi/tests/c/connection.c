@@ -20,6 +20,7 @@
 struct given {
     kmip_options options;
     const char *ca_files[1];
+    const char *crl_files[1];
     uint32_t versions[1];
     kmip_vendor vendors[1];
     kmip_retry retry;
@@ -133,6 +134,10 @@ static void set(struct given *given, const char *name, char *value)
         options->maximum_tls_version = KMIP_TLS_1_2;
     } else if (IS("crl_file")) {
         options->crl_file = path(value);
+    } else if (IS("crl_files")) {
+        given->crl_files[0] = path(value);
+        options->crl_files.items = given->crl_files;
+        options->crl_files.count = 1;
     } else if (IS("crl_pem")) {
         options->crl_pem = contents(value);
     } else if (IS("disable_tls_session_reuse")) {

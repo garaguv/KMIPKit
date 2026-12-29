@@ -225,7 +225,7 @@ export const kmip_agility_change = {
 } as const;
 
 export const kmip_agility_central_options = {
-  size: 328,
+  size: 360,
   fields: {
     size: [0, 'z'],
     folder: [8, 'p'],
@@ -263,6 +263,10 @@ export const kmip_agility_central_options = {
     server_names: [304, 'p'],
     server_names_count: [312, 'z'],
     max_message_items: [320, 'z'],
+    ca_files: [328, 'p'],
+    ca_files_count: [336, 'z'],
+    crl_files: [344, 'p'],
+    crl_files_count: [352, 'z'],
   },
 } as const;
 

@@ -150,7 +150,7 @@ What is sent again and what is not:
 | `cipher_list`, `cipher_suites` | OpenSSL's | `TlsConfig::cipher_list`, `cipher_suites` |
 | `groups` | OpenSSL's | `TlsConfig::groups` |
 | `signature_algorithms` | OpenSSL's | `TlsConfig::signature_algorithms` |
-| `crl_file` | nothing is checked | `TlsConfig::crl_file` |
+| `crl_file`, `crl_files` (a list of more files; from 1.6.0 on) | nothing is checked | `TlsConfig::crl_file` |
 | `crl_pem` | nothing is checked | `TlsConfig::crl_pem` |
 | `disable_tls_session_reuse` | `false`: a later connection offers the TLS session of an earlier one | `TlsConfig::disable_session_reuse` |
 

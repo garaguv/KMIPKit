@@ -400,6 +400,12 @@ func replacement(ctx context.Context, client *kmipkit.Client, id string) (string
 }
 ```
 
+In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `LinkAttributeTo` takes an `ID`
+(`kmipkit.NameID("new-key")`), and `item.LinkedID()` gives the `ID`, with its kind. From 1.6.0 on.
+
+`item.ObjectType()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...),
+from its tag. From 1.6.0 on.
+
 Reading one: `Child(tag)` is the first item with the tag directly inside,
 `Children(tag)` all of them, `Find(tag)` searches the whole tree; each is
 `nil` (or empty) when there is none, and a method of a `nil` item returns

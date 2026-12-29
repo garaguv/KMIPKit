@@ -53,7 +53,7 @@ public partial class AsyncPool : IAsyncOperations, IAsyncShortcuts, IDisposable,
         _client = client;
         _requests = pool._requests;
         Version = pool.Version;
-        _lock = new HandleLock(Native.kmip_async_client_pool(client), Free, "asynchronous client", nests: true);
+        _lock = new HandleLock(Native.kmip_async_client_pool(client), Free, "asynchronous client", nests: true, from: pool._lock);
     }
 
     /// <summary>

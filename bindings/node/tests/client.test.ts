@@ -1258,14 +1258,17 @@ test('common_revocation_lists_from_text', async () => {
   await (await Client.connect(server.options({ crlPem }))).close();
   const both = server.options({ crlPem, crlFile: server.file('ca.crl') });
   await (await Client.connect(both)).close();
-  const revoked = server.options({ crlPem: readFileSync(server.file('revoked.crl')) });
-  await assert.rejects(Client.connect(revoked), (error: Error) => {
-    assert.ok(
-      error instanceof k.TlsError && error.message.includes('certificate revoked'),
-      error.message,
-    );
-    return true;
-  });
+  await (await Client.connect(server.options({ crlFiles: [server.file('ca.crl')] }))).close();
+  const revoked = server.file('revoked.crl');
+  for (const lists of [{ crlPem: readFileSync(revoked) }, { crlFiles: [revoked] }]) {
+    await assert.rejects(Client.connect(server.options(lists)), (error: Error) => {
+      assert.ok(
+        error instanceof k.TlsError && error.message.includes('certificate revoked'),
+        error.message,
+      );
+      return true;
+    });
+  }
 });
 
 test('common_tls_session_reused', async () => {

@@ -402,14 +402,19 @@ public class CommonCasesTest
         byte[]? crlPem = null,
         string[]? names = null,
         int items = 0,
-        TimeSpan? every = null)
+        TimeSpan? every = null,
+        string[]? crlFiles = null)
     {
         Put(folder, 1);
         File.WriteAllText(folder.At("clients.yaml"), "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
         TestServer server = TestServer.Get();
-        return CentralServer.Start(new CentralOptions(
-            folder.Path, server.File("server.pem"), server.File("server.key"), server.File("ca.pem"))
+        return CentralServer.Start(new CentralOptions(folder.Path)
         {
+            CertificateFile = server.File("server.pem"),
+            KeyFile = server.File("server.key"),
+            CaFile = crlFiles is null ? server.File("ca.pem") : null,
+            CaFiles = crlFiles is null ? null : [server.File("ca.pem")],
+            CrlFiles = crlFiles,
             Address = "127.0.0.1:0",
             CrlFile = crlFile,
             CrlPem = crlPem,
@@ -458,6 +463,8 @@ public class CommonCasesTest
             (() => Start(folder, crlFile: withClient), false),
             (() => Start(folder, crlPem: File.ReadAllBytes(none)), true),
             (() => Start(folder, crlPem: File.ReadAllBytes(withClient)), false),
+            (() => Start(folder, crlFiles: [none]), true),
+            (() => Start(folder, crlFiles: [withClient]), false),
             (() => Start(folder, items: 2), false),
         })
         {

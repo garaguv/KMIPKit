@@ -434,6 +434,12 @@ public sealed class ServeAndDiagnosticsTest
         {
             Assert.Equal("posts closed", (await Post(server, listener, "once")).Answer);
         }
+        foreach ((string file, string expected) in new[] { ("ca.crl", Posted), ("revoked.crl", "posts closed") })
+        {
+            using var listener =
+                Listener.Bind(Listening(server, 10, 10).WithHttps().WithCrlFiles(server.FilePath(file)));
+            Assert.Equal(expected, (await Post(server, listener, "once")).Answer);
+        }
         byte[] both = [.. File.ReadAllBytes(server.FilePath("ca.pem")), .. none];
         var wrong = Assert.ThrowsAny<KmipException>(
             () => Listener.Bind(Listening(server, 10, 10).WithCaFile(null).WithCaPem(both)));

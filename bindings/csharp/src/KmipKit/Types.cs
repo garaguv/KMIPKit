@@ -349,6 +349,24 @@ public sealed class HeaderFields
 
     /// <summary>The time of <see cref="KmipKit.TimeStamp.At"/>, to the second.</summary>
     public DateTimeOffset TimeStampAt { get; set; } = DateTimeOffset.UnixEpoch;
+
+    /// <summary>
+    /// These fields, and those of <paramref name="fallback"/> for what these do not say, as the fields of a call over
+    /// those of its connection. From 1.6.0 on.
+    /// </summary>
+    public HeaderFields Or(HeaderFields fallback)
+    {
+        ArgumentNullException.ThrowIfNull(fallback);
+        return new HeaderFields
+        {
+            MaximumResponseSize = MaximumResponseSize ?? fallback.MaximumResponseSize,
+            AttestationCapable = AttestationCapable ?? fallback.AttestationCapable,
+            AttestationTypes = AttestationTypes is null or [] ? fallback.AttestationTypes : AttestationTypes,
+            ServerCorrelationValue = ServerCorrelationValue ?? fallback.ServerCorrelationValue,
+            TimeStamp = TimeStamp ?? fallback.TimeStamp,
+            TimeStampAt = TimeStamp is null ? fallback.TimeStampAt : TimeStampAt,
+        };
+    }
 }
 
 /// <summary>Wire compatibility and decoding settings for a connection or profile.</summary>

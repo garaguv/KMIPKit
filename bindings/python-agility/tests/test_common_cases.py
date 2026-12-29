@@ -375,9 +375,7 @@ class Central:
             self.folder,
             file("server.pem"),
             file("server.key"),
-            file("ca.pem"),
-            address="127.0.0.1:0",
-            **settings,
+            **{"ca_file": file("ca.pem"), "address": "127.0.0.1:0", **settings},
         )
 
 
@@ -391,6 +389,8 @@ def test_common_agility_central_that_looks_at_who_comes(tmp_path: Path, server: 
         ({"crl_file": with_client}, False),
         ({"crl_pem": none.read_bytes()}, True),
         ({"crl_pem": with_client.read_bytes()}, False),
+        ({"ca_file": None, "ca_files": [server.file("ca.pem")], "crl_files": [none]}, True),
+        ({"ca_file": None, "ca_files": [server.file("ca.pem")], "crl_files": [with_client]}, False),
         ({"max_message_items": 2}, False),
     ]
     for settings, let_in in cases:

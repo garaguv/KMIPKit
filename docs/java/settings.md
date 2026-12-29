@@ -153,6 +153,7 @@ executor)` (`ForkJoinPool.commonPool()` if not given).
 | `groups(String)` | OpenSSL's | The key exchange groups to offer, in OpenSSL's format (`"X25519MLKEM768:x25519"`); `client.tlsDetails()` says which one was agreed on ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)). |
 | `signatureAlgorithms(String)` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
 | `crlFile(Path)` | nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
+| `crlFiles(Path...)` | none | More such files, each read again for each connection: the lists of all of them count. From 1.6.0 on. |
 | `crlPem(byte[])` | nothing is checked | The same lists, in memory. With `crlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. |
 | `disableTlsSessionReuse(boolean)` | `false` | Make a whole TLS handshake for every connection, instead of offering the server the TLS session of an earlier one ([what is kept](connecting.md#reusing-tls-sessions)). From 1.6.0 on. |
 
@@ -429,6 +430,9 @@ static GetResponse small(Client client, GetRequest request) {
 }
 ```
 
+`fields.or(others)` gives these fields, and those of `others` for what these do not say. What was said is read with
+the same names without a value (`maximumResponseSize()`). From 1.6.0 on.
+
 ## A listener
 
 `ListenerOptions` is for a program that receives what a server sends
@@ -455,7 +459,7 @@ the system choose one, which `listener.port()` then says.
 | `cipherList(String)`, `cipherSuites(String)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `handOverUnreadable(boolean)` | false | Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([one message at a time](server-requests.md#carrying-the-messages-yourself)). From 1.5.0 on. |
 | `serverNames(String...)` | none: every certificate of the authorities | The names of the servers accepted: host names or IP addresses ([who gets in](server-requests.md#what-the-listener-accepts)). From 1.6.0 on. |
-| `crlFile(Path)`, `crlPem(byte[])` | null: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file, read again for each connection, and the same in memory. From 1.6.0 on. |
+| `crlFile(Path)`, `crlFiles(Path...)`, `crlPem(byte[])` | null: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file and more of them, read again for each connection, and the same in memory. From 1.6.0 on. |
 | `maxHandshakes(long)`, `maxHandshakesPerAddress(long)` | 64, 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on. |
 | `maxMessageSize(long)` | 16 MiB | The largest request read. |
 | `maxDepth(long)` | 64 levels | The most deeply nested request read. At most 128. |

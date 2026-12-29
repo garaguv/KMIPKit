@@ -363,11 +363,15 @@ public sealed class ClientTest
         byte[] nothing = File.ReadAllBytes(server.FilePath("ca.crl"));
         Client.Connect(server.Options().WithCrlPem(nothing)).Dispose();
         Client.Connect(server.Options().WithCrlPem(nothing).WithCrlFile(server.FilePath("ca.crl"))).Dispose();
-        byte[] revoked = File.ReadAllBytes(server.FilePath("revoked.crl"));
-        var refused = Assert.Throws<KmipLibraryException>(
-            () => Client.Connect(server.Options().WithCrlPem(revoked)));
-        Assert.Equal(ErrorKind.Tls, refused.Kind);
-        Assert.Contains("certificate revoked", refused.Message);
+        Client.Connect(server.Options().WithCrlFiles(server.FilePath("ca.crl"))).Dispose();
+        string revoked = server.FilePath("revoked.crl");
+        foreach (ClientOptions options in (ClientOptions[])
+            [server.Options().WithCrlPem(File.ReadAllBytes(revoked)), server.Options().WithCrlFiles(revoked)])
+        {
+            var refused = Assert.Throws<KmipLibraryException>(() => Client.Connect(options));
+            Assert.Equal(ErrorKind.Tls, refused.Kind);
+            Assert.Contains("certificate revoked", refused.Message);
+        }
     }
 
     [Fact]

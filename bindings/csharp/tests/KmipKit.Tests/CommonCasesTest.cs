@@ -669,8 +669,54 @@ public sealed class CommonCasesTest
     [Fact]
     public void CommonAttributeReferenceOfATag()
     {
-        byte[] bytes = Unhex(Rows("attribute_reference_of_a_tag").First()[0]);
-        Assert.Equal(bytes, Structures.AttributeReference(Tag.State).Encode(Encoding.Ttlv));
+        byte[][] lines = [.. Rows("attribute_reference_of_a_tag").Select(row => Unhex(row[0]))];
+        Assert.Equal(lines[0], Structures.AttributeReference(Tag.State).Encode(Encoding.Ttlv));
+        Assert.Equal(lines[1], Structures.AttributeReference(("example", "tier")).Encode(Encoding.Ttlv));
+    }
+
+    [Fact]
+    public void CommonLinkToAName()
+    {
+        const uint type = LinkType.ReplacementObjectLink;
+        Item named = Item.Link(type, Id.Name("new-key"), KmipVersion.V3_0);
+        Assert.Equal(Unhex(Rows("link_to_a_name").First()[0]), named.Encode(Encoding.Ttlv));
+        Assert.Equal(Id.Name("new-key"), named.LinkedId());
+        Assert.Equal("new-key", named.AsLink()!.Value.LinkedObject);
+        Assert.Equal(Id.Of("new-key"), Item.Link(type, "new-key", KmipVersion.V2_1).LinkedId());
+        Assert.Null(Structures.Name("new-key").LinkedId());
+        Fails(ErrorKind.InvalidArgument, () => Item.Link(type, Id.Name("new-key"), KmipVersion.V2_1));
+    }
+
+    [Fact]
+    public void CommonObjectTypeOfAnItem()
+    {
+        Item block = new KeyBlock { KeyFormatType = KeyFormatType.Raw, KeyMaterial = new byte[] { 1 } }.ToItem();
+        Assert.Equal(ObjectType.SymmetricKey, Structures.SymmetricKey(block).ObjectType());
+        Assert.Null(Structures.Name("a-key").ObjectType());
+    }
+
+    [Fact]
+    public void CommonHeaderFieldsOverOthers()
+    {
+        var first = new HeaderFields { MaximumResponseSize = 4096, TimeStamp = TimeStamp.Now };
+        var others = new HeaderFields
+        {
+            MaximumResponseSize = 512,
+            AttestationCapable = true,
+            AttestationTypes = [AttestationType.TpmQuote],
+            ServerCorrelationValue = "srv-1",
+            TimeStamp = TimeStamp.At,
+            TimeStampAt = DateTimeOffset.FromUnixTimeSeconds(7),
+        };
+        HeaderFields both = first.Or(others);
+        Assert.Equal(4096, both.MaximumResponseSize);
+        Assert.True(both.AttestationCapable);
+        Assert.Equal([AttestationType.TpmQuote], both.AttestationTypes!);
+        Assert.Equal("srv-1", both.ServerCorrelationValue);
+        Assert.Equal(TimeStamp.Now, both.TimeStamp);
+        HeaderFields same = new HeaderFields().Or(others);
+        Assert.Equal((512, TimeStamp.At, others.TimeStampAt), (same.MaximumResponseSize, same.TimeStamp, same.TimeStampAt));
+        Assert.Null(new HeaderFields().Or(first).AttestationCapable);
     }
 
     [Fact]
@@ -837,6 +883,9 @@ public sealed class CommonCasesTest
         Fails(ErrorKind.Connection, () => Client.Connect(options));
         Assert.Equal(3, retries);
         Assert.True(clock.Elapsed < TimeSpan.FromSeconds(30));
+        Retry never = Retry.Of(0, TimeSpan.Zero).WithBackoff(2).MaxDelay(TimeSpan.FromSeconds(30));
+        Fails(ErrorKind.Connection, () => Client.Connect(options.WithConnectRetry(never)));
+        Assert.Equal(3, retries);
     }
 
     [Fact]
@@ -873,6 +922,13 @@ public sealed class CommonCasesTest
                 () => client.Send(new DiscoverVersionsRequest(), new Call().WithKeepUnreadAnswer(kept)));
             Assert.Equal(Encoding.Json, unread.UnreadEncoding);
             Assert.Equal(kept > 0, unread.UnreadAnswer is not null);
+        }
+        foreach (int kept in (int[])[1, 0])
+        {
+            client.SetSettings(new Settings().WithKeepUnreadAnswer(kept));
+            Settings settings = client.Settings();
+            Assert.Equal(kept, settings.KeepUnreadAnswer);
+            client.SetSettings(settings);
         }
         Assert.Null(Fails(ErrorKind.Connection,
             () => Client.Connect(new ClientOptions("127.0.0.1").WithPort(1))).UnreadEncoding);
@@ -1009,9 +1065,10 @@ public sealed class CommonCasesTest
         using (client)
         using (Batch batch = client.Batch())
         {
-            batch.Add(new DiscoverVersionsRequest());
+            Receipt<DiscoverVersionsResponse> receipt = batch.Add(new DiscoverVersionsRequest());
             batch.Send();
             Assert.ThrowsAny<Exception>(batch.Send);
+            Assert.ThrowsAny<Exception>(() => batch.Extensions(receipt, []));
         }
         Assert.Single(sent);
     }
@@ -1182,6 +1239,13 @@ public sealed class CommonCasesTest
         }
         await closed;
         await pool.DisposeAsync();
+
+        AsyncPool other = AsyncPool.Over(new Told(), KmipVersion.V2_1);
+        AsyncClient client = await other.GetAsync();
+        other.CloseNow();
+        Assert.True(client.IsClosed);
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => client.SendAsync(new DiscoverVersionsRequest()));
+        await other.DisposeAsync();
     }
 
     [Fact]

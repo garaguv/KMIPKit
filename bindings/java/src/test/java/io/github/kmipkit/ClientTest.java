@@ -320,11 +320,14 @@ class ClientTest {
         byte[] nothing = Files.readAllBytes(server.file("ca.crl"));
         Client.connect(server.options().crlPem(nothing)).close();
         Client.connect(server.options().crlPem(nothing).crlFile(server.file("ca.crl"))).close();
-        byte[] revoked = Files.readAllBytes(server.file("revoked.crl"));
-        KmipException refused = assertThrows(KmipException.class,
-            () -> Client.connect(server.options().crlPem(revoked)));
-        assertEquals(ErrorKind.TLS, refused.kind());
-        assertTrue(refused.getMessage().contains("certificate revoked"), refused.getMessage());
+        Client.connect(server.options().crlFiles(server.file("ca.crl"))).close();
+        Path revoked = server.file("revoked.crl");
+        for (ClientOptions options : List.of(server.options().crlPem(Files.readAllBytes(revoked)),
+            server.options().crlFiles(revoked))) {
+            KmipException refused = assertThrows(KmipException.class, () -> Client.connect(options));
+            assertEquals(ErrorKind.TLS, refused.kind());
+            assertTrue(refused.getMessage().contains("certificate revoked"), refused.getMessage());
+        }
     }
 
     @Test

@@ -683,8 +683,44 @@ int main() {
             }
         }},
         {"common_attribute_reference_of_a_tag", [] {
-            const Bytes bytes = unhex_bytes(rows("attribute_reference_of_a_tag").at(0).at(0));
-            KMIP_CHECK(Structures::attribute_reference(Tag::State).encode(Encoding::Ttlv) == bytes);
+            const auto lines = rows("attribute_reference_of_a_tag");
+            KMIP_CHECK(Structures::attribute_reference(Tag::State).encode(Encoding::Ttlv) ==
+                unhex_bytes(lines.at(0).at(0)));
+            KMIP_CHECK(Structures::attribute_reference(VendorAttributeName{"example", "tier"}).encode(Encoding::Ttlv) ==
+                unhex_bytes(lines.at(1).at(0)));
+        }},
+        {"common_link_to_a_name", [] {
+            const auto type = spec::LinkType::ReplacementObjectLink;
+            const Item named = Structures::link_to(type, Id::by_name("new-key"), Version::V3_0);
+            KMIP_CHECK(named.encode(Encoding::Ttlv) == unhex_bytes(rows("link_to_a_name").at(0).at(0)));
+            KMIP_CHECK(Structures::linked_id_of(named) == Id::by_name("new-key"));
+            KMIP_CHECK(Structures::linked_object_of(named) == std::string("new-key"));
+            const Item plain = Structures::link(type, "new-key", Version::V2_1);
+            KMIP_CHECK(Structures::linked_id_of(plain) == Id::of("new-key"));
+            KMIP_CHECK(!Structures::linked_id_of(Structures::name("new-key")).has_value());
+            fails([&] { (void)Structures::link_to(type, Id::by_name("new-key"), Version::V2_1); });
+        }},
+        {"common_object_type_of_an_item", [] {
+            KMIP_CHECK(Structures::object_type_of(Item::structure(Tag::SymmetricKey)) == spec::ObjectType::SymmetricKey);
+            KMIP_CHECK(!Structures::object_type_of(Structures::name("a-key")).has_value());
+        }},
+        {"common_header_fields_over_others", [] {
+            HeaderFields first{};
+            first.maximum_response_size = 4096;
+            first.time_stamp = TimeStamp::Now;
+            HeaderFields others{};
+            others.maximum_response_size = 512;
+            others.attestation_capable = true;
+            others.attestation_types = {spec::AttestationType::TPMQuote};
+            others.server_correlation_value = "srv-1";
+            others.time_stamp = TimeStamp::At;
+            others.time_stamp_at = std::chrono::sys_seconds(std::chrono::seconds(7));
+            HeaderFields both = others;
+            both.maximum_response_size = 4096;
+            both.time_stamp = TimeStamp::Now;
+            both.time_stamp_at = {};
+            KMIP_CHECK(first.or_else(others) == both);
+            KMIP_CHECK(HeaderFields{}.or_else(first) == first);
         }},
         {"common_structure_with_a_zero", [] {
             for (const std::optional<std::int32_t> length : {std::optional<std::int32_t>(0), std::optional<std::int32_t>()}) {
@@ -837,6 +873,14 @@ int main() {
             (void)error_of<ConnectionError>([&] { (void)Client::connect(options); }, ErrorKind::Connection);
             KMIP_CHECK_EQ(retries.load(), 3);
             KMIP_CHECK(std::chrono::steady_clock::now() - started < std::chrono::seconds(30));
+            retry = RetryPolicy{};
+            retry.attempts = 0;
+            retry.delay = std::chrono::milliseconds(0);
+            retry.backoff = 2;
+            retry.max_delay = std::chrono::seconds(30);
+            options.connect_retry = retry;
+            (void)error_of<ConnectionError>([&] { (void)Client::connect(options); }, ErrorKind::Connection);
+            KMIP_CHECK_EQ(retries.load(), 3);
         }},
         {"common_tls_suite_that_openssl_does_not_have", [] {
             const std::string good = "TLS_AES_256_GCM_SHA384";
@@ -882,6 +926,14 @@ int main() {
                     [&] { (void)client.send(DiscoverVersionsRequest{}, call); }, ErrorKind::InvalidResponse);
                 KMIP_CHECK(unread.unread_encoding() == Encoding::Json);
                 KMIP_CHECK_EQ(unread.unread_answer().has_value(), kept > 0);
+            }
+            for (const std::int64_t kept : {1, 0}) {
+                Settings settings{};
+                settings.keep_unread_answer = kept;
+                client.set_settings(settings);
+                settings = client.settings();
+                KMIP_CHECK(settings.keep_unread_answer == kept);
+                client.set_settings(settings);
             }
             const auto failed = error_of<ConnectionError>(
                 [] { (void)Client::connect(nobody()); }, ErrorKind::Connection);
@@ -978,9 +1030,10 @@ int main() {
         {"common_batch_is_sent_once", [] {
             Connected on;
             Batch batch = on.client.batch();
-            (void)batch.add(DiscoverVersionsRequest{});
+            const auto receipt = batch.add(DiscoverVersionsRequest{});
             (void)batch.send();
             fails([&] { (void)batch.send(); });
+            fails([&] { batch.extensions(receipt, {}); });
             KMIP_CHECK_EQ(on.sent->size(), 1u);
         }},
         {"common_batch_setting_taken_back", [] {
@@ -1084,6 +1137,16 @@ int main() {
                     (void)second.get();
                     closed.get();
                 }
+            }
+            auto pool = AsyncPool::over(
+                std::make_unique<Tunnel>(std::make_shared<Told>()), Version::V2_1);
+            auto client = pool.get().get();
+            pool.close_now();
+            KMIP_CHECK(!client.is_open());
+            try {
+                (void)client.send(DiscoverVersionsRequest{}).get();
+                KMIP_CHECK(false);
+            } catch (const ClosedError&) {
             }
         }},
         {"common_async_transport_with_a_time_of_its_own", [] {

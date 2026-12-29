@@ -325,6 +325,7 @@ internal unsafe struct KmipOptions
     public nuint MaxMessageItems;
     public byte DisableTlsSessionReuse;
     public byte RequireSubjectAltName;
+    public KmipTextList CrlFiles;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -506,6 +507,7 @@ internal unsafe struct KmipListenerOptions
     public nuint MaxHandshakes;
     public nuint MaxHandshakesPerAddress;
     public nuint MaxMessageItems;
+    public KmipTextList CrlFiles;
 }
 
 [StructLayout(LayoutKind.Sequential)]

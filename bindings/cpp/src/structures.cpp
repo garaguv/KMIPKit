@@ -85,12 +85,14 @@ Item revocation_reason(spec::RevocationReasonCode code, std::optional<std::strin
 }
 
 Item link(spec::LinkType type, std::string_view linked_object_identifier, Version version) {
+    return link_to(type, Id::of(std::string(linked_object_identifier)), version);
+}
+
+Item link_to(spec::LinkType type, const Id& linked_object, Version version) {
     detail::Arena arena;
+    const kmip_id id = arena.id(linked_object);
     return detail::owned_item(
-        kmip_item_link(
-            spec::to_raw(type),
-            arena.c_str(linked_object_identifier),
-            static_cast<std::uint32_t>(version)),
+        kmip_item_link_to(spec::to_raw(type), &id, static_cast<std::uint32_t>(version)),
         "the Link");
 }
 
@@ -204,6 +206,15 @@ std::optional<std::string> linked_object_of(const Item& link_item) {
         return std::nullopt;
     }
     return detail::take_text(id);
+}
+
+std::optional<Id> linked_id_of(const Item& link_item) {
+    kmip_id id{};
+    if (link_item.empty() || !kmip_item_copy_linked_id(detail::to_c_item(link_item).get(), &id)) {
+        return std::nullopt;
+    }
+    const detail::Owned<char, kmip_string_free> text(const_cast<char*>(id.text));
+    return detail::get_id(id);
 }
 
 } // namespace Structures

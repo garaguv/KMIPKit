@@ -477,6 +477,8 @@ class ListenerOptions:
             BE USED, OR ITS *Next Update* HAS PASSED, NOBODY IS ACCEPTED: each
             handshake fails, and says why. None, the default: nothing is
             checked. From 1.6.0 on.
+        crl_files: More files like it, each read again as it is: the lists of
+            all of them count. From 1.6.0 on.
         crl_pem: The same lists as those of `crl_file`, in memory: they are those
             of the listener while it lives. With both, every list counts. From
             1.6.0 on.
@@ -521,6 +523,7 @@ class ListenerOptions:
     hand_over_unreadable: bool = False
     server_names: Sequence[str] = field(default_factory=tuple)
     crl_file: str | os.PathLike[str] | None = None
+    crl_files: Sequence[str | os.PathLike[str]] = field(default_factory=tuple)
     crl_pem: bytes | None = None
     max_handshakes: int = 0
     max_handshakes_per_address: int = 0
@@ -556,6 +559,7 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
     for name in ("certificate_file", "key_file", "ca_file", "crl_file"):
         setattr(c, name, _path(getattr(options, name), keep, f"ListenerOptions.{name}"))
     c.ca_files = _paths(options.ca_files, keep, "ListenerOptions.ca_files")
+    c.crl_files = _paths(options.crl_files, keep, "ListenerOptions.crl_files")
     what = "ListenerOptions.server_names"
     names = [keep.text(name, what) for name in _convert._sequence(options.server_names, what)]
     if names:

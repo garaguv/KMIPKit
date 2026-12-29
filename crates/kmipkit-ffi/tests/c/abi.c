@@ -2989,6 +2989,18 @@ static void common_listener_that_looks_for_what_was_revoked(void)
     posted(listener, "once", "closed", "certificate revoked");
     kmip_listener_free(listener);
 
+    listen.crl_pem = (kmip_bytes){NULL, 0};
+    const char *files[] = {env("KMIP_TEST_CRL")};
+    listen.crl_files.items = files;
+    listen.crl_files.count = 1;
+    OK(kmip_listener_bind(&listen, &listener, &error));
+    posted(listener, "once", good_post, NULL);
+    kmip_listener_free(listener);
+    files[0] = env("KMIP_TEST_REVOKED_CRL");
+    OK(kmip_listener_bind(&listen, &listener, &error));
+    posted(listener, "once", "closed", "certificate revoked");
+    kmip_listener_free(listener);
+
     /* A list among the authorities, where nobody would look at it. */
     memcpy(ca + ca_length, none, none_length);
     listen = listener_options();
@@ -5445,6 +5457,25 @@ static void common_async_pool_closed_at_once(void)
         outcomes_end(&second);
         outcomes_end(&first);
     }
+
+    struct taken taken = {.arrived = 0};
+    pthread_mutex_init(&taken.lock, NULL);
+    pthread_cond_init(&taken.done, NULL);
+    struct outcomes late;
+    outcomes_start(&late);
+    struct tunnel tunnel;
+    tunnel_start(&tunnel, HELD);
+    kmip_async_pool *pool = pool_over(&tunnel, KMIP_VERSION_2_1);
+    kmip_async_client *client = take(pool, &taken);
+    kmip_async_pool_close(pool);
+    ask_versions(kmip_async_client_pool(client), NULL, &late);
+    CHECK(outcome(&late, 1) == KMIP_STATUS_CONFIGURATION && tunnel.asked == 0);
+    kmip_async_client_free(client);
+    kmip_async_pool_free(pool);
+    tunnel_end(&tunnel);
+    outcomes_end(&late);
+    pthread_cond_destroy(&taken.done);
+    pthread_mutex_destroy(&taken.lock);
 }
 
 static void *cancel_later(void *opening)

@@ -95,6 +95,8 @@ func connectionSetting(s *testServer, o *kmipkit.Options, name, value string) {
 		o.MaximumTLSVersion = kmipkit.TLS12
 	case "crl_file":
 		o.CRLFile = path
+	case "crl_files":
+		o.CRLFiles = []string{path}
 	case "crl_pem":
 		o.CRLPEM = read()
 	case "disable_tls_session_reuse":

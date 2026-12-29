@@ -320,6 +320,16 @@ pub struct kmip_agility_central_options {
     /// The most items of a message read; 0: 16,384, and in the answer to a
     /// check too.
     pub max_message_items: usize,
+    /// More files of authorities, PEM: those of all of them, of `ca_file` and of
+    /// `ca_pem` count.
+    pub ca_files: *const *const c_char,
+    /// How many.
+    pub ca_files_count: usize,
+    /// More files of revocation lists, PEM, each read again for each connection:
+    /// those of all of them, of `crl_file` and of `crl_pem` count.
+    pub crl_files: *const *const c_char,
+    /// How many.
+    pub crl_files_count: usize,
 }
 
 /// The listener with the certificate of `options`, given in one of the three
@@ -370,13 +380,29 @@ unsafe fn identity(options: &kmip_agility_central_options) -> Result<ListenerCon
     if let Some(passphrase) = passphrase {
         listener = listener.key_passphrase(passphrase);
     }
-    if ca_file.is_none() && ca_pem.is_none() {
+    // SAFETY: the header says each has its count of texts.
+    let (ca_files, crl_files) = unsafe {
+        (
+            array_at(options.ca_files, options.ca_files_count, "options.ca_files"),
+            array_at(
+                options.crl_files,
+                options.crl_files_count,
+                "options.crl_files",
+            ),
+        )
+    };
+    let (ca_files, crl_files) = (ca_files?, crl_files?);
+    if ca_file.is_none() && ca_pem.is_none() && ca_files.is_empty() {
         return Err(Failure::argument(
-            "options.ca_file or options.ca_pem is required: every client shows a certificate",
+            "options.ca_file, ca_files or ca_pem is required: every client shows a certificate",
         ));
     }
     if let Some(path) = ca_file {
         listener = listener.ca_file(path);
+    }
+    for path in ca_files {
+        // SAFETY: each is a text of the caller.
+        listener = listener.ca_file(unsafe { str_at(*path, "a file of ca_files") }?);
     }
     if let Some(pem) = ca_pem {
         listener = listener.ca_pem(pem);
@@ -384,6 +410,10 @@ unsafe fn identity(options: &kmip_agility_central_options) -> Result<ListenerCon
     // SAFETY: the header's contract for the text.
     if let Some(path) = unsafe { optional(options.crl_file, "options.crl_file") }? {
         listener = listener.crl_file(path);
+    }
+    for path in crl_files {
+        // SAFETY: each is a text of the caller.
+        listener = listener.crl_file(unsafe { str_at(*path, "a file of crl_files") }?);
     }
     if let Some(pem) = given(options.crl_pem, "crl_pem")? {
         listener = listener.crl_pem(pem);

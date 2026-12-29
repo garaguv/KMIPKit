@@ -86,6 +86,7 @@ from kmipkit.constants import (
     TagNames,
     TapeFormat,
     TextReading,
+    TimeStamp,
     Version,
     XmlNamespace,
 )
@@ -589,12 +590,44 @@ def test_common_helpers_take_a_reference() -> None:
 
 
 def test_common_attribute_reference_of_a_tag() -> None:
-    bytes_ = unhex(rows("attribute_reference_of_a_tag")[0][0])
-    assert Item.attribute_reference(Tag.STATE).encode() == bytes_
-    tier = Item.attribute_reference(("example", "tier")).child(Tag.ATTRIBUTE_NAME)
-    assert tier is not None and tier.value == "tier"
+    standard, vendors = (unhex(row[0]) for row in rows("attribute_reference_of_a_tag"))
+    assert Item.attribute_reference(Tag.STATE).encode() == standard
+    assert Item.attribute_reference(("example", "tier")).encode() == vendors
     with pytest.raises(ValueError, match="is not a tag"):
         Item.attribute_reference(0x12)
+
+
+def test_common_link_to_a_name() -> None:
+    kind = LinkType.REPLACEMENT_OBJECT_LINK
+    named = Item.link(kind, Id.name("new-key"), Version.V3_0)
+    assert named.encode() == unhex(rows("link_to_a_name")[0][0])
+    assert named.linked_id() == Id.name("new-key")
+    assert named.as_link() == (kind, "new-key")
+    assert Item.link(kind, "new-key", Version.V2_1).linked_id() == "new-key"
+    assert Item.text(Tag.NAME, "new-key").linked_id() is None
+    with pytest.raises(ValueError):
+        Item.link(kind, Id.name("new-key"), Version.V2_1)
+
+
+def test_common_object_type_of_an_item() -> None:
+    assert Item.structure(Tag.SYMMETRIC_KEY).object_type() == ObjectType.SYMMETRIC_KEY
+    assert Item.text(Tag.NAME, "a-key").object_type() is None
+
+
+def test_common_header_fields_over_others() -> None:
+    first = HeaderFields(maximum_response_size=4096, time_stamp=TimeStamp.NOW)
+    others = HeaderFields(
+        maximum_response_size=512,
+        attestation_capable=True,
+        attestation_types=[AttestationType.TPM_QUOTE],
+        server_correlation_value="srv-1",
+        time_stamp=TimeStamp.AT,
+        time_stamp_at=7,
+    )
+    assert first.or_(others) == dataclasses.replace(
+        others, maximum_response_size=4096, time_stamp=TimeStamp.NOW, time_stamp_at=0
+    )
+    assert HeaderFields().or_(first) == first
 
 
 def test_common_request_with_a_zero_in_a_text() -> None:
@@ -740,15 +773,26 @@ def test_common_retry_without_a_wait() -> None:
         )
     assert kinds.count(EventKind.RETRYING) == 3
     assert time.monotonic() - started < 30
+    never = Retry(attempts=0, delay_ms=0, backoff=2, max_delay_ms=30_000)
+    with pytest.raises(ConnectionFailure):
+        Client(
+            Options(
+                host="127.0.0.1",
+                port=1,
+                connect_retry=never,
+                trace=lambda event: kinds.append(event.kind),
+            )
+        )
+    assert kinds.count(EventKind.RETRYING) == 3
 
 
 def test_common_tls_suite_that_openssl_does_not_have() -> None:
     good = "TLS_AES_256_GCM_SHA384"
     with pytest.raises(kmipkit.ConfigurationError, match="TLS_AES_256_GCM_SHA348") as refused:
-        Options(host="h", cipher_suites=f"{good}:TLS_AES_256_GCM_SHA348").check_tls()
+        Options(cipher_suites=f"{good}:TLS_AES_256_GCM_SHA348").check_tls()
     assert refused.value.values is not None
     assert refused.value.values.setting == "cipher_suites"
-    Options(host="h", cipher_suites=good).check_tls()
+    Options(cipher_suites=good).check_tls()
 
 
 def test_common_nobody_listens() -> None:
@@ -767,6 +811,10 @@ def test_common_unread_answer_says_its_encoding() -> None:
                 client.discover_versions(call=Call(keep_unread_answer=kept))
             assert unread.value.unread_encoding == Encoding.JSON
             assert (unread.value.unread_answer is None) == (kept is None)
+        for keeps in (1, 0):
+            client.set_settings(kmipkit.Settings(keep_unread_answer=keeps))
+            assert client.settings().keep_unread_answer == keeps
+            client.set_settings(client.settings())
     with pytest.raises(ConnectionFailure) as nobody_there:
         Client(Options(host="127.0.0.1", port=1))
     assert nobody_there.value.unread_encoding is None
@@ -897,11 +945,13 @@ def test_common_batch_with_the_receipt_of_another() -> None:
 def test_common_batch_is_sent_once() -> None:
     client, sent = in_memory()
     batch = client.batch()
-    batch.discover_versions()
+    receipt = batch.discover_versions()
     with client:
         client.send_batch(batch)
         with pytest.raises(InvalidRequest):
             client.send_batch(batch)
+        with pytest.raises(InvalidRequest):
+            batch.extensions(receipt, [])
     assert len(sent) == 1
 
 
@@ -1005,6 +1055,13 @@ def test_common_async_pool_closed_at_once(waits: bool) -> None:
         if closing is not None:
             await second
             await closing
+        await pool.aclose()
+        pool = await AsyncPool.over(Told(), Version.V2_1)
+        client = await pool.acquire()
+        pool.close_now()
+        assert client.closed
+        with pytest.raises(kmipkit.ClosedError):
+            await client.discover_versions()
         await pool.aclose()
 
     asyncio.run(main())

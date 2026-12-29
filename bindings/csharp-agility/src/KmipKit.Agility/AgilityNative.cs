@@ -745,4 +745,8 @@ internal struct KmipAgilityCentralOptions
     public nint ServerNames;
     public nuint ServerNamesCount;
     public nuint MaxMessageItems;
+    public nint CaFiles;
+    public nuint CaFilesCount;
+    public nint CrlFiles;
+    public nuint CrlFilesCount;
 }

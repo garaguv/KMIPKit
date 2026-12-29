@@ -3468,6 +3468,18 @@ typedef struct kmip_agility_central_options {
      * field; the answer to a check too. 0: 16,384.
      */
     size_t max_message_items;
+    /**
+     * More files like ca_file, ca_files_count of them: the authorities of all of
+     * them, of ca_file and of ca_pem count. None by default.
+     */
+    const char *const *ca_files;
+    size_t ca_files_count;
+    /**
+     * More files like crl_file, crl_files_count of them, each read again as it is:
+     * the lists of all of them, of crl_file and of crl_pem count. None by default.
+     */
+    const char *const *crl_files;
+    size_t crl_files_count;
 } kmip_agility_central_options;
 
 /** A kmip_agility_central_options ready to be filled. */

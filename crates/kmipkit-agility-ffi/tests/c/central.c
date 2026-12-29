@@ -956,6 +956,17 @@ static void common_agility_central_that_looks_at_who_comes(kmip_agility_central_
     CHECK(let_in(&options, connection) == 0);
     options.crl_pem.data = NULL;
     options.crl_pem.len = 0;
+    kmip_agility_central_options by_lists = options;
+    const char *authorities[] = {options.ca_file};
+    const char *lists[] = {getenv("KMIP_TEST_CRL")};
+    by_lists.ca_file = NULL;
+    by_lists.ca_files = authorities;
+    by_lists.ca_files_count = 1;
+    by_lists.crl_files = lists;
+    by_lists.crl_files_count = 1;
+    CHECK(let_in(&by_lists, connection) == 1);
+    lists[0] = getenv("KMIP_TEST_CRL_WITH_CLIENT");
+    CHECK(let_in(&by_lists, connection) == 0);
     options.max_message_items = 2;
     CHECK(let_in(&options, connection) == 0);
     free(none);

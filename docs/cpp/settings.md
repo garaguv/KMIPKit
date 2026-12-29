@@ -35,6 +35,7 @@ In the others, the table says what 0 does.
 | `groups` | `std::optional<std::string>` | OpenSSL's | The key exchange groups to offer, in OpenSSL's format (`"X25519MLKEM768:x25519"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)). |
 | `signature_algorithms` | `std::optional<std::string>` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
 | `crl_file` | `std::optional<std::string>` | none: nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
+| `crl_files` | `std::vector<std::string>` | none | More such files, each read again for each connection: the lists of all of them count. From 1.6.0 on. |
 | `crl_pem` | `std::optional<std::vector<std::uint8_t>>` | none: nothing is checked | The same lists, in memory. With `crl_file` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. |
 | `disable_tls_session_reuse` | `bool` | `false` | Make a whole TLS handshake for every connection, instead of offering the server the TLS session of an earlier one ([what is kept](connecting.md#reusing-tls-sessions)). From 1.6.0 on. |
 | `https` / `https_path` | `bool` / `std::optional<std::string>` | `false` / `"/kmip"` | Send each message as an HTTPS `POST` request to that path, instead of straight over TLS. A path turns `https` on by itself. |
@@ -155,6 +156,8 @@ fields.maximum_response_size = 65'536;
 const auto got = client.get("payroll").header_fields(fields).send();
 ```
 
+`fields.or_else(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on.
+
 ## `ListenerOptions`
 
 Given to `Listener::bind` ([answering the server](server-requests.md)). Zero in
@@ -175,7 +178,7 @@ overwrites its secrets with zeros.
 | `accept_timeout` | the same | 5 minutes | How long `accept()` waits for a server to connect before it throws `TimeoutError`. 0 does not wait: it takes a server that has already connected. Negative: for ever. |
 | `handshake_timeout` | the same | `timeout`, and 30 seconds at most | How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write. |
 | `server_names` | `std::vector<std::string>` | none: every certificate of the authorities | The names of the servers accepted: host names or IP addresses ([who gets in](server-requests.md#what-the-listener-accepts)). From 1.6.0 on. |
-| `crl_file` / `crl_pem` | `std::optional<std::string>` / `std::optional<std::vector<std::uint8_t>>` | none: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The file is read again for each connection. From 1.6.0 on. |
+| `crl_file` / `crl_files` / `crl_pem` | `std::optional<std::string>` / `std::vector<std::string>` / `std::optional<std::vector<std::uint8_t>>` | none: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in: all count. A file is read again for each connection. From 1.6.0 on. |
 | `max_handshakes` / `max_handshakes_per_address` | `std::size_t` | 0: 64 and 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). `SIZE_MAX`: no limit. From 1.6.0 on. |
 | `message_timeout` | the same | 120 seconds, or `timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve()` throws `TimeoutError` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout`. Negative: no bound beyond `timeout` for each read and write. From 1.2.0 on. |
 | `minimum_tls_version` | `std::optional<TlsVersion>` | none: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept()`). From 1.2.0 on. |

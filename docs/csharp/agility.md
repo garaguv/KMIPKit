@@ -1214,7 +1214,7 @@ clients:
 | `CertificatePem`, `KeyPem` | The same, in memory, for a key that a secrets manager gives and no file has. From 1.4.0 on, as the rows below. |
 | `Pkcs12`, `Pkcs12Password` | A PKCS#12 archive in memory, with the certificate, its chain and its key, and its password (null: an empty one). |
 | `KeyPassphrase` | The passphrase of the key, if it is encrypted. An encrypted key without it is an error: nothing asks for it on the terminal. |
-| `CaFile`, `CaPem` | The authorities of the clients' certificates: a PEM file, PEM in memory, or both. |
+| `CaFile`, `CaFiles`, `CaPem` | The authorities of the clients' certificates: a PEM file, more files (from 1.6.0 on), PEM in memory, or several of these: all count. |
 
 The other options are those of [a listener](server-requests.md): which
 TLS it accepts (unset, TLS 1.2 or later with the default cipher suites),
@@ -1230,7 +1230,7 @@ and numbers above:
 | `MaxMessageSize` | 0: 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
 | `MaxDepth` | 0: 64 | The deepest nesting accepted, at most 128. |
 | `MaxConnectionsPerClient` | 0: 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
-| `CrlFile`, `CrlPem` | null: nothing is looked for | The certificate revocation lists (CRL), PEM, in a file or in memory, in which the certificate of each client and those of its chain are looked for: a revoked one is not let in. The file is read again for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in ([revoked certificates](../tls-recipes.md#revoked-certificates)). A connection already open goes on. From 1.6.0 on, as the two rows below. |
+| `CrlFile`, `CrlFiles`, `CrlPem` | null: nothing is looked for | The certificate revocation lists (CRL), PEM, in a file, in more files or in memory (all count), in which the certificate of each client and those of its chain are looked for: a revoked one is not let in. A file is read again for each connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in ([revoked certificates](../tls-recipes.md#revoked-certificates)). A connection already open goes on. From 1.6.0 on, as the two rows below. |
 | `ServerNames` | none: any certificate of the authorities | Lets in only the clients whose certificate is for one of these names, a host name or an IP address. |
 | `MaxMessageItems` | 0: 16,384 | The most items of a message of a client, counting each structure and each field. |
 | `MessageTimeout` | null: 120 seconds, or `Timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` (from 1.4.0 on). From 1.2.0 on. |

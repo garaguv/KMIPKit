@@ -49,8 +49,10 @@ func AsyncPoolOver(transport Transport, version Version) (*AsyncPool, error) {
 	var pool *C.kmip_async_pool
 	var failure *C.kmip_error
 	if status := C.kmipkit_go_async_pool_over(C.uintptr_t(handle), carried, C.uint32_t(version), &pool, &failure); status != C.KMIP_STATUS_OK {
-		// The library has called close, which deleted the handle, as for
-		// ClientOver.
+		// As for ClientOver. Nothing of the pool runs any more.
+		if !marked.letGo.Load() {
+			handle.Delete()
+		}
 		return nil, newError(status, failure)
 	}
 	p := newAsyncPool(pool, optionHandles{})
@@ -63,6 +65,8 @@ func AsyncPoolOver(transport Transport, version Version) (*AsyncPool, error) {
 type asyncTransport struct {
 	Transport
 	thread atomic.Uintptr
+	// letGo is whether the library has called close, which deletes the handle.
+	letGo atomic.Bool
 }
 
 func (t *asyncTransport) Exchange(request []byte) ([]byte, error) {
@@ -77,6 +81,7 @@ func (t *asyncTransport) given() Transport { return t.Transport }
 
 // Close is called by the library.
 func (t *asyncTransport) Close() error {
+	t.letGo.Store(true)
 	closeTransport(t.Transport)
 	return nil
 }

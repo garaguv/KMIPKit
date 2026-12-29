@@ -10,7 +10,8 @@ namespace KmipKit.Agility;
 /// <summary>
 /// How a <see cref="CentralServer"/> starts. It needs a certificate, given in one of three ways (<see cref="CertificateFile"/>
 /// and <see cref="KeyFile"/>, <see cref="CertificatePem"/> and <see cref="KeyPem"/>, or <see cref="Pkcs12"/>), and the
-/// authorities of the clients (<see cref="CaFile"/>, <see cref="CaPem"/> or both). Every other setting has a default.
+/// authorities of the clients (<see cref="CaFile"/>, <see cref="CaFiles"/>, <see cref="CaPem"/> or several). Every other setting has a
+/// default.
 /// </summary>
 /// <param name="folder">The folder of the policies.</param>
 public sealed class CentralOptions(string folder)
@@ -100,6 +101,9 @@ public sealed class CentralOptions(string folder)
     /// <summary>The authorities of the clients' certificates, a PEM file: every client shows a certificate.</summary>
     public string? CaFile { get; init; }
 
+    /// <summary>More files like <see cref="CaFile"/>: the authorities of all of them count. From 1.6.0 on.</summary>
+    public IReadOnlyList<string>? CaFiles { get; init; }
+
     /// <summary>Where it listens; <c>0.0.0.0:5696</c> by default. Port 0 is any free port.</summary>
     public string? Address { get; init; }
 
@@ -174,6 +178,11 @@ public sealed class CentralOptions(string folder)
     /// the three settings after it; as those of <see cref="ListenerOptions"/>.
     /// </summary>
     public string? CrlFile { get; init; }
+
+    /// <summary>
+    /// More files like <see cref="CrlFile"/>, each read again as it is: the lists of all of them count. From 1.6.0 on.
+    /// </summary>
+    public IReadOnlyList<string>? CrlFiles { get; init; }
 
     /// <summary>The lists in memory (PEM), those of the server while it runs; with <see cref="CrlFile"/>, all count.</summary>
     public byte[]? CrlPem { get; init; }
@@ -278,17 +287,23 @@ public sealed unsafe class CentralServer : NativeObject
         made.CrlFile = arena.WriteText(options.CrlFile, nameof(options.CrlFile));
         made.CrlPem = arena.WriteBytes(options.CrlPem);
         made.MaxMessageItems = Count(options.MaxMessageItems);
-        int names = options.ServerNames?.Count ?? 0;
-        nint* array = arena.AllocArray<nint>(names);
-        for (int index = 0; index < names; index++)
-        {
-            array[index] = arena.Required(options.ServerNames![index]);
-        }
-        made.ServerNames = names == 0 ? 0 : (nint)array;
-        made.ServerNamesCount = (nuint)names;
+        (made.ServerNames, made.ServerNamesCount) = Texts(arena, options.ServerNames);
+        (made.CaFiles, made.CaFilesCount) = Texts(arena, options.CaFiles);
+        (made.CrlFiles, made.CrlFilesCount) = Texts(arena, options.CrlFiles);
         AgilityException.Check(
             AgilityNative.kmip_agility_central_start((nint)(&made), out nint server, out nint error), error);
         return new CentralServer(server);
+    }
+
+    private static unsafe (nint, nuint) Texts(MarshalArena arena, IReadOnlyList<string>? texts)
+    {
+        int count = texts?.Count ?? 0;
+        nint* array = arena.AllocArray<nint>(count);
+        for (int index = 0; index < count; index++)
+        {
+            array[index] = arena.Required(texts![index]);
+        }
+        return (count == 0 ? 0 : (nint)array, (nuint)count);
     }
 
     private static nuint Count(int count, [CallerArgumentExpression(nameof(count))] string name = "")

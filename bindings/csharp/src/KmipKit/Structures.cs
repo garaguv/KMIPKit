@@ -33,6 +33,12 @@ public static class Structures
             "invalid AttributeReference");
 
     /// <summary>
+    /// The Attribute Reference to a vendor's attribute, by its name:
+    /// <c>Structures.AttributeReference(("example", "tier"))</c>. From 1.6.0 on.
+    /// </summary>
+    public static Item AttributeReference(VendorAttributeName name) => name.ToItem(Spec.Tag.AttributeReference);
+
+    /// <summary>
     /// Cryptographic Domain Parameters. 0 is "none" for both: one that is really 0 is made with
     /// <see cref="Item.Structure(uint, Item[])"/>.
     /// </summary>

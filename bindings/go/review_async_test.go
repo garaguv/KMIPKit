@@ -6,10 +6,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
 	"time"
+	"weak"
 
 	kmipkit "github.com/garaguv/KMIPKit/bindings/go"
 )
@@ -236,4 +238,26 @@ func TestACopyOfAPendingSaysItsAnswer(t *testing.T) {
 	<-pending.Done
 	expect(t, pending.Err != nil && strings.Contains(pending.String(), "failed"), "it failed: "+pending.String())
 	expect(t, other.String() == pending.String(), "a copy says: "+other.String())
+}
+
+// A transport that the library refuses before it has it, as one with an encoding that there is
+// not, is let go: nothing keeps it.
+func TestATransportRefusedIsLetGo(t *testing.T) {
+	var kept []weak.Pointer[written]
+	for _, over := range []func(kmipkit.Transport) error{
+		func(transport kmipkit.Transport) error {
+			_, err := kmipkit.ClientOver(transport, kmipkit.Version21)
+			return err
+		},
+		func(transport kmipkit.Transport) error {
+			_, err := kmipkit.AsyncPoolOver(transport, kmipkit.Version21)
+			return err
+		},
+	} {
+		transport := &written{encoding: 99}
+		kept = append(kept, weak.Make(transport))
+		expect(t, errors.Is(over(transport), kmipkit.StatusInvalidArgument), "the encoding is refused")
+	}
+	runtime.GC()
+	expect(t, kept[0].Value() == nil && kept[1].Value() == nil, "nothing keeps a transport")
 }

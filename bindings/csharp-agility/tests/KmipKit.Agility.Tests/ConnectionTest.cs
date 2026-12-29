@@ -57,6 +57,7 @@ public class ConnectionTest
             "minimum_tls_version" => options.WithMinimumTlsVersion(TlsVersion.Tls1_3),
             "maximum_tls_version" => options.WithMaximumTlsVersion(TlsVersion.Tls1_2),
             "crl_file" => options.WithCrlFile(path),
+            "crl_files" => options.WithCrlFiles(path!),
             "crl_pem" => options.WithCrlPem(File.ReadAllBytes(path!)),
             "disable_tls_session_reuse" => options.WithDisableTlsSessionReuse(),
             "connection" => options.WithConnection(ConnectionMode.PerRequest),

@@ -414,6 +414,7 @@ class kmip_options(Structure):
         ("max_message_items", c_size_t),
         ("disable_tls_session_reuse", c_bool),
         ("require_subject_alt_name", c_bool),
+        ("crl_files", kmip_text_list),
     ]
 
 
@@ -2974,6 +2975,7 @@ class kmip_listener_options(Structure):
         ("max_handshakes", c_size_t),
         ("max_handshakes_per_address", c_size_t),
         ("max_message_items", c_size_t),
+        ("crl_files", kmip_text_list),
     ]
 
 kmip_read_function = CFUNCTYPE(c_int32, c_void_p, c_void_p, c_size_t, c_void_p)
@@ -3214,8 +3216,10 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_item_attribute_reference": (c_void_p, (c_uint32,)),
     "kmip_link_tag": (c_uint32, (c_uint32, c_uint32)),
     "kmip_item_link": (c_void_p, (c_uint32, c_char_p, c_uint32)),
+    "kmip_item_link_to": (c_void_p, (c_uint32, POINTER(kmip_id), c_uint32)),
     "kmip_item_link_type": (c_uint32, (c_void_p,)),
     "kmip_item_copy_linked_object": (c_void_p, (c_void_p,)),
+    "kmip_item_copy_linked_id": (c_bool, (c_void_p, POINTER(kmip_id))),
     "kmip_item_object_type": (c_uint32, (c_void_p,)),
     "kmip_item_cryptographic_domain_parameters": (c_void_p, (c_uint32, c_int32)),
     "kmip_item_cryptographic_parameters": (c_void_p, (POINTER(kmip_cryptographic_parameters),)),

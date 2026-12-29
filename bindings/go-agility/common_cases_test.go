@@ -416,6 +416,12 @@ func TestCommonAgilityCentralThatLooksAtWhoComes(t *testing.T) {
 		{func(o *agility.CentralOptions) { o.CRLFile = withClient }, false},
 		{func(o *agility.CentralOptions) { o.CRLPEM = must(os.ReadFile(none)) }, true},
 		{func(o *agility.CentralOptions) { o.CRLPEM = must(os.ReadFile(withClient)) }, false},
+		{func(o *agility.CentralOptions) {
+			o.CAFile, o.CAFiles, o.CRLFiles = "", []string{s.file("ca.pem")}, []string{none}
+		}, true},
+		{func(o *agility.CentralOptions) {
+			o.CAFile, o.CAFiles, o.CRLFiles = "", []string{s.file("ca.pem")}, []string{withClient}
+		}, false},
 		{func(o *agility.CentralOptions) { o.MaxMessageItems = 2 }, false},
 	} {
 		options := centralOf(t, t.TempDir())

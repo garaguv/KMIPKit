@@ -95,6 +95,7 @@ public final class CentralServer extends Owned {
         private Path certificate;
         private Path key;
         private Path caFile;
+        private List<Path> caFiles = List.of();
         private byte[] certificatePem;
         private byte[] keyPem;
         private byte[] pkcs12;
@@ -118,6 +119,7 @@ public final class CentralServer extends Owned {
         private long maxConnections;
         private long maxConnectionsPerClient;
         private Path crlFile;
+        private List<Path> crlFiles = List.of();
         private byte[] crlPem;
         private List<String> serverNames = List.of();
         private long maxMessageItems;
@@ -215,6 +217,18 @@ public final class CentralServer extends Owned {
          */
         public Builder caFile(Path path) {
             this.caFile = path;
+            return this;
+        }
+
+        /**
+         * More files like {@link #caFile}: the authorities of all of them count.
+         *
+         * @param paths the files
+         * @return this builder
+         * @since 1.6.0
+         */
+        public Builder caFiles(Path... paths) {
+            this.caFiles = List.of(paths);
             return this;
         }
 
@@ -424,6 +438,19 @@ public final class CentralServer extends Owned {
         }
 
         /**
+         * More files like {@link #crlFile}, each read again as it is: the lists of
+         * all of them count.
+         *
+         * @param paths the files
+         * @return this
+         * @since 1.6.0
+         */
+        public Builder crlFiles(Path... paths) {
+            this.crlFiles = List.of(paths);
+            return this;
+        }
+
+        /**
          * The same lists in memory, those of the server while it runs; with
          * {@link #crlFile}, all count.
          *
@@ -548,12 +575,9 @@ public final class CentralServer extends Owned {
                 set(options, "max_connections_per_client", maxConnectionsPerClient);
                 set(options, "crl_file", Native.c(arena, crlFile));
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "crl_pem", crlPem);
-                MemorySegment names = arena.allocate(ADDRESS, Math.max(1, serverNames.size()));
-                for (int index = 0; index < serverNames.size(); index++) {
-                    names.setAtIndex(ADDRESS, index, Native.c(arena, serverNames.get(index)));
-                }
-                set(options, "server_names", names);
-                set(options, "server_names_count", serverNames.size());
+                texts(arena, options, "server_names", serverNames);
+                texts(arena, options, "ca_files", caFiles.stream().map(Path::toString).toList());
+                texts(arena, options, "crl_files", crlFiles.stream().map(Path::toString).toList());
                 set(options, "max_message_items", maxMessageItems);
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "certificate_pem", certificatePem);
                 Steps.put(arena, options, Native.CENTRAL_OPTIONS, "key_pem", keyPem);
@@ -566,6 +590,15 @@ public final class CentralServer extends Owned {
                     signedBy.toArray(Owned[]::new));
                 return new CentralServer(out.get(ADDRESS, 0));
             }
+        }
+
+        private static void texts(Arena arena, MemorySegment options, String field, List<String> texts) {
+            MemorySegment array = arena.allocate(ADDRESS, Math.max(1, texts.size()));
+            for (int index = 0; index < texts.size(); index++) {
+                array.setAtIndex(ADDRESS, index, Native.c(arena, texts.get(index)));
+            }
+            set(options, field, array);
+            set(options, field + "_count", texts.size());
         }
 
         private static void set(MemorySegment options, String field, MemorySegment value) {

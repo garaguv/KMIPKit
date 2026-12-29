@@ -141,6 +141,25 @@ class HeaderFields:
     time_stamp: int = 0
     time_stamp_at: int = 0
 
+    def or_(self, fallback: HeaderFields) -> HeaderFields:
+        """These fields, and those of `fallback` for what these do not say
+        (`HeaderFields::or` in Rust): a call's fields over a connection's. From
+        1.6.0 on."""
+        if not isinstance(fallback, HeaderFields):
+            raise TypeError(f"expected HeaderFields, not {type(fallback).__name__}")
+        said: dict[str, Any] = {}
+        if self.maximum_response_size is not None:
+            said["maximum_response_size"] = self.maximum_response_size
+        if self.attestation_capable is not None:
+            said["attestation_capable"] = self.attestation_capable
+        if self.attestation_types:
+            said["attestation_types"] = self.attestation_types
+        if self.server_correlation_value is not None:
+            said["server_correlation_value"] = self.server_correlation_value
+        if self.time_stamp:
+            said.update(time_stamp=self.time_stamp, time_stamp_at=self.time_stamp_at)
+        return dataclasses.replace(fallback, **said)
+
 
 @dataclass(kw_only=True)
 class Call:

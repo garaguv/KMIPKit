@@ -11,7 +11,7 @@ use std::io;
 use certificates::Certificates;
 use fake::Shared;
 use kmipkit::byok::{self, Cloud};
-use kmipkit::client::{CallOptions, Event, HeaderFields, Retry, Verdict};
+use kmipkit::client::{CallOptions, Event, HeaderFields, Retry, TimeStamp, Verdict};
 #[cfg(feature = "profile-files")]
 use kmipkit::codec::Naming;
 use kmipkit::codec::describe;
@@ -777,12 +777,56 @@ fn common_helpers_take_a_reference() {
 
 #[test]
 fn common_attribute_reference_of_a_tag() {
-    let row = &rows("attribute_reference_of_a_tag")[0];
-    let reference = AttributeReference::from(Tag::State);
-    let item = reference
-        .encode(Tag::AttributeReference, Version::V2_1)
-        .unwrap();
-    assert_eq!(ttlv::encode(&item).unwrap(), hex(row[0]));
+    let lines = rows("attribute_reference_of_a_tag");
+    let of_a_vendor = AttributeReference::from(("example", "tier"));
+    for (row, reference) in lines.iter().zip([Tag::State.into(), of_a_vendor]) {
+        let item = reference
+            .encode(Tag::AttributeReference, Version::V2_1)
+            .unwrap();
+        assert_eq!(ttlv::encode(&item).unwrap(), hex(row[0]));
+    }
+}
+
+#[test]
+fn common_link_to_a_name() {
+    let link = |to| Link::new(LinkType::ReplacementObjectLink, to);
+    let to_a_name = link(Identifier::Name("new-key".into()));
+    let attribute = to_a_name.to_attribute(Version::V3_0).unwrap();
+    let written = attribute.encode(Version::V3_0).unwrap();
+    assert_eq!(
+        ttlv::encode(&written).unwrap(),
+        hex(rows("link_to_a_name")[0][0])
+    );
+    let read = Attribute::decode(&written, Version::V3_0).unwrap();
+    assert_eq!(read.as_link(), Some(to_a_name.clone()));
+    let to_an_id = link("new-key".into());
+    let attribute = to_an_id.to_attribute(Version::V2_1).unwrap();
+    assert_eq!(attribute.as_link(), Some(to_an_id));
+    let refused = to_a_name.to_attribute(Version::V2_1);
+    assert!(refused.and_then(|link| link.encode(Version::V2_1)).is_err());
+}
+
+#[test]
+fn common_object_type_of_an_item() {
+    let of = ManagedObject::object_type_of;
+    assert_eq!(of(Tag::SymmetricKey), Some(ObjectType::SymmetricKey));
+    assert_eq!(of(Tag::Name), None);
+}
+
+#[test]
+fn common_header_fields_over_others() {
+    let first = HeaderFields::new()
+        .maximum_response_size(4096)
+        .time_stamp(TimeStamp::Now);
+    let rest = HeaderFields::new()
+        .attestation_capable(true)
+        .attestation_type(AttestationType::TpmQuote)
+        .server_correlation_value("srv-1");
+    let others = rest.clone().maximum_response_size(512);
+    let others = others.time_stamp(TimeStamp::At(7));
+    let both = rest.maximum_response_size(4096).time_stamp(TimeStamp::Now);
+    assert_eq!(first.clone().or(&others), both);
+    assert_eq!(HeaderFields::new().or(&first), first);
 }
 
 #[test]
@@ -968,6 +1012,20 @@ fn common_retry_without_a_wait() {
     assert_eq!(error.kind(), ErrorKind::Connection);
     assert_eq!(*retries.lock().unwrap(), 3);
     assert!(started.elapsed() < Duration::from_secs(30));
+    let never = Retry::times(0).delay(Duration::ZERO).backoff(2);
+    let count = Arc::clone(&retries);
+    let error = Client::builder("127.0.0.1")
+        .port(1)
+        .connect_retry(never.max_delay(Duration::from_secs(30)))
+        .trace(move |event| {
+            if matches!(event, Event::Retrying { .. }) {
+                *count.lock().unwrap() += 1;
+            }
+        })
+        .connect()
+        .unwrap_err();
+    assert_eq!(error.kind(), ErrorKind::Connection);
+    assert_eq!(*retries.lock().unwrap(), 3);
 }
 
 #[test]
@@ -1001,6 +1059,12 @@ fn common_unread_answer_says_its_encoding() {
         assert_eq!(error.kind(), ErrorKind::InvalidResponse);
         assert_eq!(error.unread_encoding(), Some(Encoding::Json));
         assert_eq!(error.unread_answer().is_some(), kept > 0);
+    }
+    for kept in [1, 0] {
+        client.set_settings(kmipkit::client::Settings::new().keep_unread_answer(kept));
+        let settings = client.settings();
+        assert_eq!(settings.keep_unread_answer, Some(kept));
+        client.set_settings(settings);
     }
     let nobody = Client::builder("127.0.0.1").port(1).connect().unwrap_err();
     assert_eq!(nobody.unread_encoding(), None);
@@ -1168,9 +1232,10 @@ fn common_batch_with_the_receipt_of_another() {
 fn common_batch_is_sent_once() {
     let (mut client, shared) = in_memory();
     let mut batch = client.batch();
-    batch.add(&DiscoverVersionsRequest::default()).unwrap();
+    let receipt = batch.add(&DiscoverVersionsRequest::default()).unwrap();
     batch.send().unwrap();
     batch.send().unwrap_err();
+    batch.extensions(&receipt, Vec::new()).unwrap_err();
     assert_eq!(received(&shared).len(), 1);
 }
 
@@ -1473,6 +1538,11 @@ mod asynchronous {
             closed.await.unwrap();
             assert_eq!(pool.in_flight(), 0);
         }
+        let pool = Pool::over(Told::new(), Version::V2_1);
+        let mut client = pool.get().await.unwrap();
+        pool.close();
+        let refused = client.send(&destroy("a-key")).await.unwrap_err();
+        assert!(matches!(refused, Error::PoolClosed), "{refused:?}");
     }
 
     /// An opening is ended as any other future: it is dropped.

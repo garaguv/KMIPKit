@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -668,8 +669,49 @@ class CommonCasesTest {
         byte[] bytes = unhex(rows("attribute_reference_of_a_tag").get(0)[0]);
         assertArrayEquals(bytes, Structures.attributeReference(Tag.STATE).encode(Encoding.TTLV));
         Item tier = Structures.attributeReference(new VendorAttributeName("example", "tier"));
-        assertEquals("tier", tier.child(Tag.ATTRIBUTE_NAME).textValue());
+        assertArrayEquals(unhex(rows("attribute_reference_of_a_tag").get(1)[0]), tier.encode(Encoding.TTLV));
         fails(ErrorKind.INVALID_ARGUMENT, () -> Structures.attributeReference(0x12));
+    }
+
+    @Test
+    void commonLinkToAName() {
+        int type = LinkType.REPLACEMENT_OBJECT_LINK;
+        Item named = Item.link(type, Id.name("new-key"), KmipVersion.V3_0);
+        assertArrayEquals(unhex(rows("link_to_a_name").get(0)[0]), named.encode(Encoding.TTLV));
+        assertEquals(Id.name("new-key"), named.linkedId().orElseThrow());
+        assertEquals("new-key", named.asLink().orElseThrow().linkedObject());
+        Item plain = Item.link(type, "new-key", KmipVersion.V2_1);
+        assertEquals(Id.of("new-key"), plain.linkedId().orElseThrow());
+        assertTrue(Structures.name("new-key").linkedId().isEmpty());
+        fails(ErrorKind.INVALID_ARGUMENT, () -> Item.link(type, Id.name("new-key"), KmipVersion.V2_1));
+    }
+
+    @Test
+    void commonObjectTypeOfAnItem() {
+        Item key = Structures.symmetricKey(new KeyBlock().keyFormatType(KeyFormatType.RAW)
+            .keyMaterial(new byte[] {1}).item());
+        assertEquals(ObjectType.SYMMETRIC_KEY, key.objectType().orElseThrow());
+        assertTrue(Structures.name("a-key").objectType().isEmpty());
+    }
+
+    @Test
+    void commonHeaderFieldsOverOthers() {
+        HeaderFields first = new HeaderFields().maximumResponseSize(4096).timeStamp(TimeStamp.NOW);
+        HeaderFields others = new HeaderFields().maximumResponseSize(512).attestationCapable(true)
+            .attestationType(AttestationType.TPM_QUOTE).serverCorrelationValue("srv-1")
+            .timeStampAt(Instant.ofEpochSecond(7));
+        HeaderFields both = first.or(others);
+        assertEquals(4096, both.maximumResponseSize());
+        assertEquals(true, both.attestationCapable());
+        assertEquals(List.of(AttestationType.TPM_QUOTE), both.attestationTypes());
+        assertEquals("srv-1", both.serverCorrelationValue());
+        assertEquals(TimeStamp.NOW, both.timeStamp());
+        assertNull(both.timeStampAt());
+        assertEquals(Instant.ofEpochSecond(7), others.timeStampAt());
+        HeaderFields same = new HeaderFields().or(first);
+        assertEquals(first, same);
+        assertEquals(first.hashCode(), same.hashCode());
+        assertNotEquals(first, both);
     }
 
     @Test
@@ -820,6 +862,9 @@ class CommonCasesTest {
         fails(ErrorKind.CONNECTION, () -> Client.connect(options));
         assertEquals(3, retries.get());
         assertTrue(Duration.between(started, Instant.now()).toSeconds() < 30);
+        options.connectRetry(new Retry(0, Duration.ZERO, 2, Duration.ofSeconds(30), List.of()));
+        fails(ErrorKind.CONNECTION, () -> Client.connect(options));
+        assertEquals(3, retries.get());
     }
 
     @Test
@@ -857,6 +902,12 @@ class CommonCasesTest {
                     () -> client.send(new DiscoverVersionsRequest(), new Call().keepUnreadAnswer(kept)));
                 assertEquals(Encoding.JSON, unread.unreadEncoding().orElseThrow());
                 assertEquals(kept > 0, unread.unreadAnswer().isPresent());
+            }
+            for (int kept : new int[] {1, 0}) {
+                client.setSettings(new Settings().keepUnreadAnswer(kept));
+                Settings settings = client.settings();
+                assertEquals(kept, settings.keepUnreadAnswer());
+                client.setSettings(settings);
             }
         }
         assertTrue(fails(ErrorKind.CONNECTION,
@@ -975,9 +1026,10 @@ class CommonCasesTest {
     @Test
     void commonBatchIsSentOnce() {
         try (InMemory on = new InMemory(); Batch batch = on.client.batch()) {
-            batch.add(new DiscoverVersionsRequest());
+            Receipt<DiscoverVersionsResponse> receipt = batch.add(new DiscoverVersionsRequest());
             batch.send();
             assertThrows(RuntimeException.class, batch::send);
+            assertThrows(RuntimeException.class, () -> batch.extensions(receipt, List.of()));
             assertEquals(1, on.sent.size());
         }
     }
@@ -1141,6 +1193,14 @@ class CommonCasesTest {
             closed.get(30, TimeUnit.SECONDS);
             pool.close();
         }
+        AsyncPool pool = AsyncPool.over(new Told(), KmipVersion.V2_1);
+        AsyncClient client = pool.get().get(30, TimeUnit.SECONDS);
+        pool.closeNow();
+        assertTrue(client.isClosed());
+        CompletionException late = assertThrows(CompletionException.class,
+            () -> client.discoverVersions(new DiscoverVersionsRequest()).join());
+        assertTrue(late.getCause() instanceof IllegalStateException, late.toString());
+        pool.close();
     }
 
     @Test

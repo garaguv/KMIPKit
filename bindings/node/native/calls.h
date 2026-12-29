@@ -490,6 +490,10 @@ static void call_kmip_item_link(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((kmip_item * (*)(uint32_t, const char *, uint32_t))f)((uint32_t)a[0].u, a[1].p, (uint32_t)a[2].u);
 }
+static void call_kmip_item_link_to(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->c = ((kmip_item * (*)(uint32_t, const kmip_id *, uint32_t))f)((uint32_t)a[0].u, a[1].p, (uint32_t)a[2].u);
+}
 static void call_kmip_item_link_type(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((uint32_t (*)(const kmip_item *))f)(a[0].p);
@@ -497,6 +501,10 @@ static void call_kmip_item_link_type(void *f, const value *a, value *r) {
 static void call_kmip_item_copy_linked_object(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->c = ((char * (*)(const kmip_item *))f)(a[0].p);
+}
+static void call_kmip_item_copy_linked_id(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->b = ((bool (*)(const kmip_item *, kmip_id *))f)(a[0].p, a[1].p);
 }
 static void call_kmip_item_object_type(void *f, const value *a, value *r) {
     (void)a, (void)r;
@@ -731,7 +739,7 @@ _Static_assert(offsetof(kmip_event, error_kind) == 96, "kmip_event.error_kind");
 _Static_assert(offsetof(kmip_event, result_reason) == 104, "kmip_event.result_reason");
 _Static_assert(offsetof(kmip_event, call_user) == 112, "kmip_event.call_user");
 _Static_assert(offsetof(kmip_event, nothing_was_sent) == 120, "kmip_event.nothing_was_sent");
-_Static_assert(sizeof(kmip_options) == 520, "kmip_options");
+_Static_assert(sizeof(kmip_options) == 536, "kmip_options");
 _Static_assert(offsetof(kmip_options, size) == 0, "kmip_options.size");
 _Static_assert(offsetof(kmip_options, host) == 8, "kmip_options.host");
 _Static_assert(offsetof(kmip_options, port) == 16, "kmip_options.port");
@@ -796,6 +804,7 @@ _Static_assert(offsetof(kmip_options, crl_pem) == 488, "kmip_options.crl_pem");
 _Static_assert(offsetof(kmip_options, max_message_items) == 504, "kmip_options.max_message_items");
 _Static_assert(offsetof(kmip_options, disable_tls_session_reuse) == 512, "kmip_options.disable_tls_session_reuse");
 _Static_assert(offsetof(kmip_options, require_subject_alt_name) == 513, "kmip_options.require_subject_alt_name");
+_Static_assert(offsetof(kmip_options, crl_files) == 520, "kmip_options.crl_files");
 static void call_kmip_verdict_send(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_verdict *, kmip_error **))f)(a[0].p, a[1].p);
@@ -3032,7 +3041,7 @@ static void call_kmip_respond_within(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_handler *, kmip_bytes, const int64_t *, size_t, size_t, size_t, kmip_buffer *, uint32_t *, kmip_error **))f)(a[0].p, a[1].s, a[2].p, (size_t)a[3].u, (size_t)a[4].u, (size_t)a[5].u, a[6].p, a[7].p, a[8].p);
 }
-_Static_assert(sizeof(kmip_listener_options) == 312, "kmip_listener_options");
+_Static_assert(sizeof(kmip_listener_options) == 328, "kmip_listener_options");
 _Static_assert(offsetof(kmip_listener_options, size) == 0, "kmip_listener_options.size");
 _Static_assert(offsetof(kmip_listener_options, address) == 8, "kmip_listener_options.address");
 _Static_assert(offsetof(kmip_listener_options, certificate_file) == 16, "kmip_listener_options.certificate_file");
@@ -3066,6 +3075,7 @@ _Static_assert(offsetof(kmip_listener_options, crl_pem) == 272, "kmip_listener_o
 _Static_assert(offsetof(kmip_listener_options, max_handshakes) == 288, "kmip_listener_options.max_handshakes");
 _Static_assert(offsetof(kmip_listener_options, max_handshakes_per_address) == 296, "kmip_listener_options.max_handshakes_per_address");
 _Static_assert(offsetof(kmip_listener_options, max_message_items) == 304, "kmip_listener_options.max_message_items");
+_Static_assert(offsetof(kmip_listener_options, crl_files) == 312, "kmip_listener_options.crl_files");
 static void call_kmip_incoming_socket(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->i = ((int64_t (*)(const kmip_incoming *))f)(a[0].p);
@@ -4210,7 +4220,7 @@ static void call_kmip_agility_restore(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const char *, const char *, const kmip_agility_signing_key *, char **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p);
 }
-_Static_assert(sizeof(kmip_agility_central_options) == 328, "kmip_agility_central_options");
+_Static_assert(sizeof(kmip_agility_central_options) == 360, "kmip_agility_central_options");
 _Static_assert(offsetof(kmip_agility_central_options, size) == 0, "kmip_agility_central_options.size");
 _Static_assert(offsetof(kmip_agility_central_options, folder) == 8, "kmip_agility_central_options.folder");
 _Static_assert(offsetof(kmip_agility_central_options, certificate_file) == 16, "kmip_agility_central_options.certificate_file");
@@ -4247,6 +4257,10 @@ _Static_assert(offsetof(kmip_agility_central_options, crl_pem) == 288, "kmip_agi
 _Static_assert(offsetof(kmip_agility_central_options, server_names) == 304, "kmip_agility_central_options.server_names");
 _Static_assert(offsetof(kmip_agility_central_options, server_names_count) == 312, "kmip_agility_central_options.server_names_count");
 _Static_assert(offsetof(kmip_agility_central_options, max_message_items) == 320, "kmip_agility_central_options.max_message_items");
+_Static_assert(offsetof(kmip_agility_central_options, ca_files) == 328, "kmip_agility_central_options.ca_files");
+_Static_assert(offsetof(kmip_agility_central_options, ca_files_count) == 336, "kmip_agility_central_options.ca_files_count");
+_Static_assert(offsetof(kmip_agility_central_options, crl_files) == 344, "kmip_agility_central_options.crl_files");
+_Static_assert(offsetof(kmip_agility_central_options, crl_files_count) == 352, "kmip_agility_central_options.crl_files_count");
 static void call_kmip_agility_central_start(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_agility_central_options *, kmip_agility_central **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -4395,8 +4409,10 @@ static const struct function FUNCTIONS[] = {
     {"kmip_item_attribute_reference", call_kmip_item_attribute_reference, "u", 'p'},
     {"kmip_link_tag", call_kmip_link_tag, "uu", 'u'},
     {"kmip_item_link", call_kmip_item_link, "upu", 'p'},
+    {"kmip_item_link_to", call_kmip_item_link_to, "upu", 'p'},
     {"kmip_item_link_type", call_kmip_item_link_type, "p", 'u'},
     {"kmip_item_copy_linked_object", call_kmip_item_copy_linked_object, "p", 'p'},
+    {"kmip_item_copy_linked_id", call_kmip_item_copy_linked_id, "pp", 'b'},
     {"kmip_item_object_type", call_kmip_item_object_type, "p", 'u'},
     {"kmip_item_cryptographic_domain_parameters", call_kmip_item_cryptographic_domain_parameters, "ui", 'p'},
     {"kmip_item_cryptographic_parameters", call_kmip_item_cryptographic_parameters, "p", 'p'},

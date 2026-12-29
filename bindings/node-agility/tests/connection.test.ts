@@ -88,7 +88,8 @@ function setting(name: string, value: string): Partial<Options> {
     case 'crl_file':
       return { [own]: path };
     case 'ca_files':
-      return { caFiles: [path!] };
+    case 'crl_files':
+      return { [own]: [path!] };
     case 'ca_pem':
     case 'certificate_pem':
     case 'key_pem':

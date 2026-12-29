@@ -50,7 +50,8 @@ public record Retry(int attempts, Duration delay, int backoff, Duration maxDelay
             throw new IllegalArgumentException("maxDelay cannot be negative: " + maxDelay);
         }
         also = also == null ? List.of() : List.copyOf(also);
-        if (attempts == 0 && !(delay.isZero() && backoff == 2 && maxDelay == null && also.isEmpty())) {
+        boolean usual = maxDelay == null || maxDelay.equals(Duration.ofSeconds(30));
+        if (attempts == 0 && !(delay.isZero() && backoff == 2 && usual && also.isEmpty())) {
             throw new IllegalArgumentException("attempts is 0, and how to try again is said: say how many");
         }
     }

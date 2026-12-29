@@ -721,12 +721,14 @@ test('common_listener_that_looks_for_what_was_revoked', { timeout: 60_000 }, asy
   assert.match(refused, /certificate revoked/);
   writeFileSync(crlFile, none);
   assert.deepEqual(await post(listener), [posted, '']);
-  for (const [crlPem, expected] of [
-    [none, posted],
-    [revoked, 'closed'],
+  for (const [lists, expected] of [
+    [{ crlPem: none }, posted],
+    [{ crlPem: revoked }, 'closed'],
+    [{ crlFiles: [server.file('ca.crl')] }, posted],
+    [{ crlFiles: [server.file('revoked.crl')] }, 'closed'],
   ] as const) {
-    const fromMemory = closing(await Listener.bind(listening({ https: true, crlPem })));
-    assert.equal((await post(fromMemory))[0], expected);
+    const another = closing(await Listener.bind(listening({ https: true, ...lists })));
+    assert.equal((await post(another))[0], expected);
   }
   const caPem = Buffer.concat([readFileSync(server.file('ca.pem')), none]);
   await assert.rejects(

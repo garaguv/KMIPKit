@@ -51,14 +51,7 @@ final class Starts {
 
     /** The <em>Object Type</em> of a managed object, read from it. */
     static int objectTypeOf(Item object) {
-        Objects.requireNonNull(object, "object");
-        MemorySegment item = object.toNative();
-        int objectType;
-        try {
-            objectType = Native.kmip_item_object_type(item);
-        } finally {
-            Native.kmip_item_free(item);
-        }
+        int objectType = Objects.requireNonNull(object, "object").objectType().orElse(0);
         if (objectType == 0) {
             String tag = Kmip.tagName(object.tag());
             throw KmipException.ofBinding(ErrorKind.INVALID_ARGUMENT, "the object is not a managed "

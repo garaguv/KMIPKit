@@ -45,7 +45,7 @@ inline constexpr std::string_view kStatusFile = "status.json";
 
 /// How a central server starts. Required: the folder; a certificate, in one of three ways
 /// (`certificate_file` with `key_file`, `certificate_pem` with `key_pem`, or `pkcs12`); and the
-/// authorities of the clients (`ca_file`, `ca_pem` or both). Every other setting has a default,
+/// authorities of the clients (`ca_file`, `ca_files`, `ca_pem` or several). Every other setting has a default,
 /// which zero, or none, is.
 struct CentralOptions {
     /// The folder of the policies.
@@ -137,6 +137,10 @@ struct CentralOptions {
     /// The most items of a message of a client, counting each structure and each field; 16,384 by
     /// default.
     std::size_t max_message_items{0};
+    /// More files like `ca_file`: the authorities of all of them count.
+    std::vector<std::string> ca_files{};
+    /// More files like `crl_file`, each read again as it is: the lists of all of them count.
+    std::vector<std::string> crl_files{};
 };
 
 /// The last version of a policy that a central server sent to a program, and its answer.

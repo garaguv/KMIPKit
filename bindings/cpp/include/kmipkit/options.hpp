@@ -141,8 +141,12 @@ struct ClientOptions {
     /// Make a whole TLS handshake for every connection. false: the connections of a client, or of a
     /// pool, after the first offer the server a TLS session of the ones before, for five minutes at
     /// most, and the handshake is shorter. A session is only for the same server and these same
-    /// options, and with `crl_file` or `crl_pem` none is offered. From 1.6.0 on.
+    /// options, and with a revocation list none is offered. From 1.6.0 on.
     bool disable_tls_session_reuse{false};
+
+    /// More files like `crl_file`, each read again as it is: the lists of all of them count. From
+    /// 1.6.0 on.
+    std::vector<std::string> crl_files{};
 
     /// Checks the settings of TLS without connecting: it reads the files and gives everything to
     /// OpenSSL, as `Client::connect` would, and keeps nothing. Nothing is sent and no name is looked
@@ -286,6 +290,9 @@ struct ListenerOptions {
     /// The most items a request may have, counting each structure and each field. 0: the default,
     /// 262,144, or one for each 64 bytes of `max_message_size` if that is more. From 1.6.0 on.
     std::size_t max_message_items{0};
+    /// More files like `crl_file`, each read again as it is: the lists of all of them count. From
+    /// 1.6.0 on.
+    std::vector<std::string> crl_files{};
 
     void wipe() noexcept {
         if (key_pem) key_pem->wipe();

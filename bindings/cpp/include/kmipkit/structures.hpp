@@ -81,6 +81,9 @@ namespace Structures {
     spec::LinkType type,
     std::string_view linked_object_identifier,
     Version version = Version::V2_1);
+/// `link` with an identifier of any kind: in KMIP 3.0, an `Id::reference` or, with `Id::by_name`, the
+/// *Name* of the object. From 1.6.0 on.
+[[nodiscard]] Item link_to(spec::LinkType type, const Id& linked_object, Version version);
 
 [[nodiscard]] Item name(std::string_view value);
 [[nodiscard]] Item attribute_reference(Tag tag);
@@ -116,6 +119,9 @@ namespace Structures {
 
 /// Returns the linked object identifier from a `Link` structure item, if present.
 [[nodiscard]] std::optional<std::string> linked_object_of(const Item& link_item);
+/// The same with its kind, which tells the *Name* of the object (KMIP 3.0) from its identifier. From
+/// 1.6.0 on.
+[[nodiscard]] std::optional<Id> linked_id_of(const Item& link_item);
 
 } // namespace Structures
 

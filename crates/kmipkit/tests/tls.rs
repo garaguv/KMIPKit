@@ -790,6 +790,13 @@ fn common_revocation_lists_from_text() {
     assert!(revoked(connect(
         config().crl_file(&file).crl_pem(with_server.clone())
     )));
+    // Two files.
+    let second = file.with_extension("second.crl");
+    fs::write(&second, &of_between).unwrap();
+    connect(config().crl_file(&file).crl_file(&second)).unwrap();
+    fs::write(&second, &with_server).unwrap();
+    assert!(revoked(connect(config().crl_file(&file).crl_file(&second))));
+    fs::remove_file(&second).unwrap();
 
     // The clients of a builder share it.
     let builder = Client::builder("localhost").port(port);

@@ -370,7 +370,8 @@ final class Structs {
         Structs.KMIP_BYTES.withName("crl_pem"),
         JAVA_LONG.withName("max_message_items"),
         JAVA_BOOLEAN.withName("disable_tls_session_reuse"),
-        JAVA_BOOLEAN.withName("require_subject_alt_name"));
+        JAVA_BOOLEAN.withName("require_subject_alt_name"),
+        Structs.KMIP_TEXT_LIST.withName("crl_files"));
 
     /**
      * The settings of a connection, a call or a profile as one value: what a
@@ -574,7 +575,8 @@ final class Structs {
         Structs.KMIP_BYTES.withName("crl_pem"),
         JAVA_LONG.withName("max_handshakes"),
         JAVA_LONG.withName("max_handshakes_per_address"),
-        JAVA_LONG.withName("max_message_items"));
+        JAVA_LONG.withName("max_message_items"),
+        Structs.KMIP_TEXT_LIST.withName("crl_files"));
 
     /**
      * What sealed data says of itself, read without the KMS

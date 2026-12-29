@@ -87,6 +87,7 @@ var noWrapper = map[string]string{
 	"kmip_create_request_set_symmetric_key":      "NewSymmetricKeyRequest fills the Go CreateRequest",
 	"kmip_create_request_set_aes_key":            "NewAESKeyRequest fills the Go CreateRequest",
 	"kmip_create_key_pair_request_set_algorithm": "NewCreateKeyPairRequest fills the Go CreateKeyPairRequest",
+	"kmip_item_link":                             "LinkAttribute gives the identifier to kmip_item_link_to",
 	"kmip_register_request_set_object":           "NewRegisterRequest fills the Go RegisterRequest, its type from kmip_item_object_type",
 }
 

@@ -652,6 +652,11 @@ int main() {
             KMIP_CHECK_EQ(posted(server, Listener::bind(options), "once"), POSTED);
             options.crl_pem = revoked;
             KMIP_CHECK_EQ(posted(server, Listener::bind(options), "once"), "posts closed");
+            options.crl_pem.reset();
+            options.crl_files = {(server.dir / "ca.crl").string()};
+            KMIP_CHECK_EQ(posted(server, Listener::bind(options), "once"), POSTED);
+            options.crl_files = {(server.dir / "revoked.crl").string()};
+            KMIP_CHECK_EQ(posted(server, Listener::bind(options), "once"), "posts closed");
             auto both = file_bytes(server.dir / "ca.pem");
             both.insert(both.end(), none.begin(), none.end());
             auto wrong = listening(server);
