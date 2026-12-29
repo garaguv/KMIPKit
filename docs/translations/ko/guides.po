@@ -3815,7 +3815,7 @@ msgstr "Rust에서는 세 가지 타임아웃이 전송 방식을 단독으로 �
 
 #: docs/configuration.md
 msgid "**Zero, and not given.** Rust, Java, C#, C++, Python and Node.js can say that a setting is not given, so there a zero is a zero. In C and Go a field left at 0 is one not given, and another value says \"no wait\":"
-msgstr "**0과 지정하지 않음.** Rust, Java, C#, C++, Python, Node.js는 설정을 지정하지 않았다고 나타낼 수 있으므로 0은 0입니다. C와 Go에서는 0으로 둔 필드가 지정하지 않은 것이며, \"기다리지 않음\"은 다른 값으로 나타냅니다."
+msgstr "**0과 지정하지 않음.** Rust, Java, C#, C++, Python, Node.js는 설정을 지정하지 않았다고 나타낼 수 있으므로 0은 0입니다. C와 Go에서는 0으로 둔 필드가 지정하지 않은 것이며, \"기다리지 않음\"은 다른 값으로 나타냅니다:"
 
 #: docs/configuration.md
 msgid "Not given"
@@ -5435,7 +5435,7 @@ msgstr "서버가 허용된 시간 안에 응답하지 않았습니다. 리스�
 
 #: docs/diagnostics.md
 msgid "Perhaps; for a listener, no."
-msgstr "그럴 수 있음. 리스너라면 아니요."
+msgstr "보냈을 수도 있습니다. 리스너라면 아니요."
 
 #: docs/diagnostics.md
 msgid "As for `Connection`. If it is the first request ever, check the port and the transport. A listener accepts again: its timeout is not a failure."
@@ -5523,7 +5523,7 @@ msgstr "봉인할 때의 컨텍스트와, 그 키를 허용하는 봉투로 여�
 
 #: docs/diagnostics.md
 msgid "\"Perhaps\" is the case that needs care: the request may have reached the server and been performed. The library never sends such a request again by itself unless it only reads ([what is sent again](1)). Every language asks it of an error in one call (in Rust `error.nothing_was_sent()`, which also knows a connection that never opened)."
-msgstr "\"그럴 수 있음\"은 주의해야 하는 경우입니다. 요청이 서버에 도달해서 수행되었을 수 있습니다. 라이브러리는 읽기만 하는 요청이 아니면 이런 요청을 절대 스스로 다시 보내지 않습니다([다시 보내는 것](1)). 모든 언어에서 호출 하나로 오류에 이를 물을 수 있습니다(Rust에서는 `error.nothing_was_sent()`이며, 연결이 아예 열리지 않은 경우도 구별합니다)."
+msgstr "\"보냈을 수도 있습니다\"는 주의해야 하는 경우입니다. 요청이 서버에 도달해서 수행되었을 수 있습니다. 라이브러리는 읽기만 하는 요청이 아니면 이런 요청을 절대 스스로 다시 보내지 않습니다([다시 보내는 것](1)). 모든 언어에서 호출 하나로 오류에 이를 물을 수 있습니다(Rust에서는 `error.nothing_was_sent()`이며, 연결이 아예 열리지 않은 경우도 구별합니다)."
 
 #: docs/diagnostics.md
 msgid "**The numbers are part of the interface.** A kind keeps its number in every version of the library and in every language that uses it through C; a new kind gets the next number; zero is never an error ([decision 0018](1)). A test in `client/kind.rs` is the list that must not change."
@@ -5535,515 +5535,515 @@ msgstr "오류는 무슨 일이 일어났는지 알려 줍니다. 힌트는 라�
 
 #: docs/diagnostics.md
 msgid "What is in parentheses is why, in OpenSSL's words. The error's [detail](1) has the whole of what OpenSSL said, each of its errors as its own `ERR_error_string` writes it (its code, its part, its function, its reason), followed by what the error carries besides (`:SSL alert number 116`) and, after a handshake, why the other end's certificate was not accepted (`: self-signed certificate in certificate chain`). The file and line of OpenSSL's source each error was raised at are left out: they say nothing to whoever reads the error. The library writes both texts once, for every language."
-msgstr ""
+msgstr "괄호 안에 있는 것은 이유이며, OpenSSL의 말입니다. 오류의 [세부 정보](1)에는 OpenSSL이 말한 것이 모두 있습니다. OpenSSL의 오류마다 자체 `ERR_error_string`이 쓰는 형식(코드, 부분, 함수, 이유)으로 적고, 그 뒤에 오류에 딸린 내용(`:SSL alert number 116`)과, 핸드셰이크 뒤라면 상대방의 인증서를 받아들이지 않은 이유(`: self-signed certificate in certificate chain`)를 적습니다. 오류마다 발생한 OpenSSL 소스의 파일과 줄은 생략합니다. 오류를 읽는 사람에게 아무 도움이 되지 않기 때문입니다. 두 텍스트는 라이브러리가 모든 언어를 위해 한 번만 씁니다."
 
 #: docs/diagnostics.md
 msgid "A hint is advice for the person who writes or runs the program: it is not part of the error's message, and there is none when the error says all there is to say. Hints exist for connection and TLS failures, HTTP and encoding failures, a JSON or XML answer that cannot be read and TTLV that is not valid (what may cause it, the profile of a server that writes names of its own, the setting that keeps the answer in the error, and the raw send over TTLV to see what the server answered: [below](1)), the server's refusals whose *Result Reason* suggests something, a refusal that sounds like a server that does not read masks or enumeration values by name (`MaskNames::Number`, `EnumerationNames::Hexadecimal`, and the profiles that set them), a response with attributes that are not as KMIP defines them (`Error::UnreadableAttributes`, which names them, and `UnreadableAttributes::Keep`), a request in JSON or XML refused as malformed on a connection without a profile (servers differ in the forms they read), and a listener's accept timeout (\"accept again\") or closing (\"stop accepting\"). Every hint that names the profiles also says how to ask the server which one it needs, `client.detect_profile()` ([profiles](2))."
-msgstr ""
+msgstr "힌트는 프로그램을 작성하거나 실행하는 사람을 위한 조언입니다. 오류 메시지의 일부가 아니며, 오류가 할 말을 다 했을 때는 힌트가 없습니다. 힌트가 있는 경우는 다음과 같습니다. 연결과 TLS의 실패. HTTP와 인코딩의 실패. 읽을 수 없는 JSON이나 XML 응답과 유효하지 않은 TTLV(원인일 수 있는 것, 자체 이름을 쓰는 서버의 프로필, 응답을 오류에 남기는 설정, 서버가 무엇을 응답했는지 보는 TTLV 원시 전송을 알려 줍니다. [아래](1)). *Result Reason*이 무언가를 시사하는 서버의 거부. 마스크나 열거형 값을 이름으로 읽지 못하는 서버로 보이는 거부(`MaskNames::Number`, `EnumerationNames::Hexadecimal`, 이를 지정하는 프로필). KMIP의 정의와 다른 속성이 있는 응답(속성의 이름을 알려 주는 `Error::UnreadableAttributes`와 `UnreadableAttributes::Keep`). 프로필이 없는 연결에서 형식이 잘못되었다고 거부된 JSON이나 XML 요청(읽는 형식은 서버마다 다릅니다). 리스너의 수락 타임아웃(\"다시 수락하세요\")과 닫힘(\"수락을 멈추세요\"). 프로필을 언급하는 모든 힌트는 어떤 프로필이 필요한지 서버에 묻는 방법인 `client.detect_profile()`도 알려 줍니다([프로필](2))."
 
 #: docs/diagnostics.md
 msgid "Validating a request makes, without sending anything, every check that needs no server: the request can be written in the KMIP version of the connection (each field, attribute and enumeration value exists in it), it uses nothing of a vendor that the declared product does not have, and it fits in a message. Sending makes the same checks, so validating is never required: it is for tests, and for knowing before the server that matters is at hand."
-msgstr ""
+msgstr "요청을 확인하면 아무것도 보내지 않고, 서버가 필요 없는 검사를 모두 합니다. 요청을 연결의 KMIP 버전으로 쓸 수 있는지(필드, 속성, 열거형 값이 모두 그 버전에 있는지), 선언한 제품에 없는 벤더의 것을 사용하지 않는지, 메시지에 들어가는 크기인지 검사합니다. 보낼 때도 같은 검사를 하므로 미리 확인해야 하는 것은 절대 아닙니다. 테스트할 때와, 중요한 서버를 쓸 수 있기 전에 미리 알고 싶을 때를 위한 것입니다."
 
 #: docs/diagnostics.md
 msgid "It does **not** know what a particular server supports or requires, and it does not check the rules of each operation that the specification states in prose (which fields go together). Those are the server's to enforce."
-msgstr ""
+msgstr "이 확인은 특정 서버가 무엇을 지원하거나 요구하는지는 **알지 못하며**, 명세가 글로 설명하는 작업마다의 규칙(어떤 필드를 함께 쓰는지)은 검사하지 않습니다. 그 규칙은 서버가 적용할 일입니다."
 
 #: docs/diagnostics.md
 msgid "Previewing a request returns the whole message as text, credentials included, without its secrets, written in the forms the call's settings say ([profiles.md](1))."
-msgstr ""
+msgstr "요청을 미리 보면 자격 증명을 포함한 메시지 전체를, 시크릿 없이, 호출의 설정이 정한 형식으로 쓴 텍스트로 돌려줍니다([profiles.md](1))."
 
 #: docs/diagnostics.md
 msgid "Every language has both, for a request built by hand as well as for a shortcut (in C, `kmip_request_validate` and `kmip_request_preview`). An asynchronous pool has them too, in every language, in the version the pool speaks: they need no connection, and neither open one nor wait for one. The pool for threads has them in the same way (in C `kmip_pool_request_validate` and `kmip_pool_request_preview`; from 1.4.0 on outside Rust), in the version its first connection agreed on; before there is one, in the newest it may ask for. That of Go takes one of its connections for the check and sends nothing on it."
-msgstr ""
+msgstr "두 가지 모두 모든 언어에 있으며, 단축 호출뿐 아니라 직접 만든 요청에도 쓸 수 있습니다(C에서는 `kmip_request_validate`와 `kmip_request_preview`). 비동기 풀에도 모든 언어에 있으며, 풀이 사용하는 버전으로 합니다. 연결이 필요 없으므로 연결을 열지도 기다리지도 않습니다. 스레드용 풀에도 똑같이 있으며(C에서는 `kmip_pool_request_validate`와 `kmip_pool_request_preview`. Rust 외에는 1.4.0부터), 첫 연결이 협상한 버전으로 합니다. 아직 연결이 없으면 요청할 수 있는 가장 새로운 버전으로 합니다. Go의 풀은 확인하려고 연결 하나를 꺼내지만 거기로 아무것도 보내지 않습니다."
 
 #: docs/diagnostics.md
 msgid "A trace is a function of the program, given to the client, that is told each thing as it happens: a request, a response (with the time it took), a reconnection, a retry, and a failure (with the error and its hint). Each event has a text form, below. The function decides where the events go. A trace is the program's, for one client; the library's own lines, for all of it, are [its logs](1)."
-msgstr ""
+msgstr "트레이스는 클라이언트에 넘기는 프로그램의 함수이며, 일이 일어날 때마다 통지를 받습니다. 요청, 응답(걸린 시간 포함), 재연결, 재시도, 실패(오류와 힌트 포함)를 알려 줍니다. 이벤트마다 아래와 같은 텍스트 형식이 있습니다. 이벤트를 어디로 보낼지는 함수가 정합니다. 트레이스는 클라이언트 하나에 대한 프로그램의 것이고, 라이브러리 전체에 대한 라이브러리 자체의 줄은 [로그](1)입니다."
 
 #: docs/diagnostics.md
 msgid "The text is made by `codec::describe`, which **hides every Byte String and Big Integer** (it shows their size), everything a *Credential Value* holds but who it is for (the *Username* and the identifiers of a device), and a text or a number that stands where a secret goes (*Password*, *Ticket Value*, *OTP Seed*, *Key Material*, *Data*...). A tree cannot tell a key from a certificate, so it hides them all: keys, plaintext, ciphertext, IVs, signatures, digests. Tags, enumeration values, numbers, dates, names and identifiers are shown."
-msgstr ""
+msgstr "텍스트는 `codec::describe`가 만들며, **모든 Byte String과 Big Integer를 숨깁니다**(크기는 보여 줍니다). *Credential Value*에 담긴 것은 누구의 것인지(*Username*과 장치의 식별자)를 제외하고 모두 숨기고, 시크릿이 들어가는 자리(*Password*, *Ticket Value*, *OTP Seed*, *Key Material*, *Data*...)에 있는 텍스트나 숫자도 숨깁니다. 트리만 보고는 키와 인증서를 구별할 수 없으므로 키, 평문, 암호문, IV, 서명, 다이제스트를 모두 숨깁니다. 태그, 열거형 값, 숫자, 날짜, 이름, 식별자는 보여 줍니다."
 
 #: docs/diagnostics.md
 msgid "Each item is on a line of its own: a line break, a tab or another control character in a text is written escaped (`\\n`, `\\t`, `\\u{1b}`), and so a backslash is `\\\\`, so that a value the server sent cannot start a line that looks like another item in a log."
-msgstr ""
+msgstr "항목마다 한 줄씩 씁니다. 텍스트 안의 줄 바꿈, 탭, 그 밖의 제어 문자는 이스케이프해서 쓰고(`\\n`, `\\t`, `\\u{1b}`), 그래서 백슬래시는 `\\\\`로 씁니다. 따라서 서버가 보낸 값이 로그에서 다른 항목처럼 보이는 줄을 만들 수 없습니다."
 
 #: docs/diagnostics.md
 msgid "So a trace is safe to write to a log as far as key material goes. Names and identifiers are in it; if those are sensitive for you, filter the events."
-msgstr ""
+msgstr "그래서 키 자료에 관한 한 트레이스를 로그에 써도 안전합니다. 이름과 식별자는 들어 있습니다. 이것이 민감한 정보라면 이벤트를 거르세요."
 
 #: docs/diagnostics.md
 msgid "Every response keeps the message it was read from, byte for byte (in Rust `raw_ttlv`, `raw_json` or `raw_xml`, whichever the connection uses). This one does have the secrets, and is erased from memory when the response is dropped ([secrets.md](1))."
-msgstr ""
+msgstr "모든 응답은 읽어 온 메시지를 바이트 그대로 보관합니다(Rust에서는 연결이 사용하는 것에 따라 `raw_ttlv`, `raw_json`, `raw_xml`). 여기에는 시크릿이 들어 있으며, 응답이 드롭될 때 메모리에서 지워집니다([secrets.md](1))."
 
 #: docs/diagnostics.md
 msgid "For a response the library refuses to read once it has its tree (a field KMIP does not define there, an attribute not as KMIP defines it), the trace shows it (it is traced before it is interpreted), and a tree can be written in the standard XML form with everything in it (in Rust `kmipkit::codec::xml::encode`). A message that does not even give a tree, TTLV that is not valid (`Error::Decode`) or JSON or XML that is not KMIP in that encoding (`Error::DecodeText`: a name KMIP does not define, an answer in another KMIP version), has no `Response` event: the trace has only the `Failed` one, and the error says where in the message and what was found. A raw send in the same encoding fails the same way. To see such an answer, keep it in the error ([below](1)); over TTLV, which has no names, the same request may also be read, and a raw send shows what the server answered. A raw send (in Rust `Client::send_raw`, and `aio::Client::send_raw` without blocking) sends a request and gives the payload of its response as a tree, unread, with every attribute where the server put it ([profiles](2), which names it in every language; the asynchronous pools have it as well)."
-msgstr ""
+msgstr "트리는 얻었지만 라이브러리가 읽기를 거부한 응답(KMIP가 그 자리에 정의하지 않은 필드, KMIP의 정의와 다른 속성)은 트레이스가 보여 줍니다(해석하기 전에 추적합니다). 트리는 모든 내용을 담은 표준 XML 형식으로 쓸 수 있습니다(Rust에서는 `kmipkit::codec::xml::encode`). 트리조차 얻을 수 없는 메시지에는 `Response` 이벤트가 없습니다. 유효하지 않은 TTLV(`Error::Decode`)나 그 인코딩의 KMIP가 아닌 JSON이나 XML(`Error::DecodeText`: KMIP가 정의하지 않은 이름, 다른 KMIP 버전의 응답)이 그렇습니다. 이때 트레이스에는 `Failed` 이벤트만 있고, 메시지의 어디에서 무엇이 발견되었는지는 오류가 알려 줍니다. 같은 인코딩의 원시 전송도 똑같이 실패합니다. 이런 응답을 보려면 오류에 남기세요([아래](1)). 이름이 없는 TTLV로는 같은 요청을 읽을 수 있는 경우도 있고, 원시 전송이 서버의 응답을 보여 줍니다. 원시 전송(Rust에서는 `Client::send_raw`, 블로킹하지 않는 것은 `aio::Client::send_raw`)은 요청을 보내고 응답의 페이로드를 해석하지 않은 트리로 돌려줍니다. 모든 속성이 서버가 둔 자리에 그대로 있습니다(언어마다의 이름은 [프로필](2)에 있으며, 비동기 풀에도 있습니다)."
 
 #: docs/diagnostics.md
 msgid "An answer that arrived whole and cannot be read (TTLV that is not valid, `Error::Decode`; JSON or XML that is not KMIP, `Error::DecodeText`) is shown by none of the tools above. The setting `keep_unread_answer` keeps its start in the error, which gives it to the program that asks (in Rust `Error::unread_answer`). A program that prints the error and then that answer, against a server that answers with a tag KMIP does not have (`kmipkit-test-server --unreadable`, [testing.md](1)), prints:"
-msgstr ""
+msgstr "온전히 도착했지만 읽을 수 없는 응답(유효하지 않은 TTLV는 `Error::Decode`, KMIP가 아닌 JSON이나 XML은 `Error::DecodeText`)은 위의 어느 도구로도 볼 수 없습니다. `keep_unread_answer` 설정은 그 앞부분을 오류에 남기고, 오류는 요청하는 프로그램에 이를 제공합니다(Rust에서는 `Error::unread_answer`). KMIP에 없는 태그로 응답하는 서버(`kmipkit-test-server --unreadable`, [testing.md](1))를 상대로 오류와 그 응답을 차례로 출력하는 프로그램은 다음을 출력합니다:"
 
 #: docs/diagnostics.md
 msgid "**Off by default, in every language**, and no profile turns it on. One call can ask for it alone, a batch too, and a call can turn it off over the connection: with 0, and in C and Go with a negative number, as 0 there leaves it as the connection says ([configuration.md](1))."
-msgstr ""
+msgstr "**모든 언어에서 기본적으로 꺼져 있으며**, 이를 켜는 프로필은 없습니다. 호출 하나나 배치 하나에서만 켤 수 있고, 연결에서 켠 것을 호출에서 끌 수도 있습니다. 끌 때는 0을 지정합니다. C와 Go에서는 0이 연결의 설정을 그대로 둔다는 뜻이므로 음수를 지정합니다([configuration.md](1))."
 
 #: docs/diagnostics.md
 msgid "**Capped**: at most the limit given, and never more than 1 MiB. A longer answer is kept truncated, says so, and gives the whole answer's length; its text ends with `[truncated: 4096 of 10000 bytes kept]`."
-msgstr ""
+msgstr "**한도가 있습니다**: 최대 지정한 한도까지이며, 절대 1 MiB를 넘지 않습니다. 더 긴 응답은 잘라서 남기고, 잘랐다는 사실과 응답 전체의 길이를 알려 줍니다. 텍스트는 `[truncated: 4096 of 10000 bytes kept]`로 끝납니다."
 
 #: docs/diagnostics.md
 msgid "**Exact**: its bytes are what arrived; its text is them for a person, TTLV in hexadecimal."
-msgstr ""
+msgstr "**정확합니다**: 바이트는 도착한 그대로입니다. 텍스트는 이를 사람이 읽을 수 있게 한 것이며, TTLV는 16진수입니다."
 
 #: docs/diagnostics.md
 msgid "**Secret**: the answer is the server's message with every key, password and plaintext in it. It is never in the error's message or debug form (which give its sizes only), its hint, or the trace: only the accessor gives it, and the library's copy is erased from memory with the error ([secrets.md](1)). Do not write it to a log that others read."
-msgstr ""
+msgstr "**비밀입니다**: 이 응답은 모든 키, 비밀번호, 평문이 들어 있는 서버의 메시지입니다. 오류의 메시지나 디버그 형식(크기만 알려 줍니다), 힌트, 트레이스에는 절대 나오지 않습니다. 접근자만 이를 제공하며, 라이브러리의 사본은 오류와 함께 메모리에서 지워집니다([secrets.md](1)). 다른 사람이 읽는 로그에 쓰지 마세요."
 
 #: docs/diagnostics.md
 msgid "It covers what arrived and could not be decoded. An answer that gives a tree but is not a valid response (`Error::InvalidResponse`) is in the trace and in a raw send already; what a transport refuses before the answer is whole (`transport::Error::Framing`, an HTTP status other than 200) is not kept."
-msgstr ""
+msgstr "대상은 도착했지만 디코딩할 수 없었던 것입니다. 트리는 얻었지만 유효한 응답이 아닌 것(`Error::InvalidResponse`)은 이미 트레이스와 원시 전송에 있습니다. 응답이 온전히 도착하기 전에 전송 방식이 거부하는 것(`transport::Error::Framing`, 200이 아닌 HTTP 상태)은 남기지 않습니다."
 
 #: docs/diagnostics.md
 msgid "In Rust it is the setting `keep_unread_answer` and `Error::unread_answer` ([Rust diagnostics](1)); in C, `keep_unread_answer` of `kmip_options` and `kmip_call`, and `kmip_error_unread_answer` and its like ([C errors](2)); each binding has it on its exception or error (its errors page)."
-msgstr ""
+msgstr "Rust에서는 `keep_unread_answer` 설정과 `Error::unread_answer`입니다([Rust 진단](1)). C에서는 `kmip_options`와 `kmip_call`의 `keep_unread_answer`, 그리고 `kmip_error_unread_answer`와 그에 딸린 함수입니다([C 오류](2)). 바인딩마다 예외나 오류에 이것이 있습니다(해당 언어의 오류 페이지)."
 
 #: docs/diagnostics.md
 msgid "The library can say what it does, as lines for a person. They are **off by default**, and cost nothing then: a line that is off is never formatted."
-msgstr ""
+msgstr "라이브러리는 무엇을 하는지 사람이 읽을 줄로 알려 줄 수 있습니다. **기본적으로 꺼져 있으며**, 그때는 비용이 없습니다. 꺼진 줄은 만들어지지도 않습니다."
 
 #: docs/diagnostics.md
 msgid "Each call that failed: where it comes from, its kind, its message and its hint."
-msgstr ""
+msgstr "실패한 호출마다 출처, 종류, 메시지, 힌트."
 
 #: docs/diagnostics.md
 msgid "What the library tolerated or adjusted: a request sent again, a connection opened again, an answer it read past what KMIP defines (`UnreadableAttributes::Keep`, an unreadable answer to *Discover Versions* taken as a refusal), an answer in another KMIP version."
-msgstr ""
+msgstr "라이브러리가 용인하거나 조정한 것: 다시 보낸 요청, 다시 연 연결, KMIP의 정의를 벗어나지만 읽은 응답(`UnreadableAttributes::Keep`, 거부로 처리한 읽을 수 없는 *Discover Versions* 응답), 다른 KMIP 버전의 응답."
 
 #: docs/diagnostics.md
 msgid "Connections opened and closed (to where, over what, in which KMIP version, with which profile), pools made and closed, profiles loaded and detected, listeners started and stopped."
-msgstr ""
+msgstr "열고 닫은 연결(어디로, 어떤 방식으로, 어떤 KMIP 버전으로, 어떤 프로필로), 만들고 닫은 풀, 불러오고 감지한 프로필, 시작하고 멈춘 리스너."
 
 #: docs/diagnostics.md
 msgid "Each request and response in short (the operations, the size, how long the server took), the settings in force, the technical detail of each failure, a connection lent by a pool."
-msgstr ""
+msgstr "요청과 응답마다의 요약(작업, 크기, 서버가 걸린 시간), 적용 중인 설정, 실패마다의 기술적인 세부 정보, 풀이 빌려준 연결."
 
 #: docs/diagnostics.md
 msgid "Each message as text, as a trace shows it, without its secrets; the steps of TLS (the handshake, its version and cipher), of HTTPS and of the encodings."
-msgstr ""
+msgstr "트레이스가 보여 주는 것처럼 시크릿 없이 텍스트로 쓴 메시지마다. TLS의 단계(핸드셰이크, 버전과 암호 스위트), HTTPS와 인코딩의 단계."
 
 #: docs/diagnostics.md
 msgid "Every line has a **target**, the part of the library that wrote it: `kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener` and `kmipkit::ffi` (the C library itself). Every line starts with **`conn=N call=M`**, the connection and the call it is about (`-` where there is none), so that the lines of one request can be told from the others on a pool:"
-msgstr ""
+msgstr "모든 줄에는 그 줄을 쓴 라이브러리의 부분인 **대상(target)** 이 있습니다: `kmipkit::client`, `kmipkit::transport`, `kmipkit::pool`, `kmipkit::profiles`, `kmipkit::listener`, `kmipkit::ffi`(C 라이브러리 자체). 모든 줄은 **`conn=N call=M`** 으로 시작합니다. 어느 연결과 어느 호출에 대한 것인지를 나타내며, 없으면 `-`입니다. 그래서 풀에서도 한 요청의 줄을 다른 요청의 줄과 구별할 수 있습니다:"
 
 #: docs/diagnostics.md
 msgid "(The C library, every language through it, and the programs below write a time in UTC before each line that goes to the standard error or a file: `2026-12-10T21:21:54.361Z ERROR kmipkit::client: conn=1 call=3 ...`.)"
-msgstr ""
+msgstr "(C 라이브러리, 이를 통하는 모든 언어, 아래의 프로그램들은 표준 오류나 파일로 가는 줄마다 앞에 UTC 시각을 씁니다: `2026-12-10T21:21:54.361Z ERROR kmipkit::client: conn=1 call=3 ...`.)"
 
 #: docs/diagnostics.md
 msgid "**One line is one line**, but for the messages at `trace`, which are written as a trace writes them. In an `error` line, what follows the first `; hint: ` is the library's hint: those characters in the server's words are escaped (`; hint\\u{3a} `). Each language writes the hint with its own names, and nothing else of the line."
-msgstr ""
+msgstr "**한 줄은 정말로 한 줄입니다.** 단, `trace`의 메시지는 트레이스와 같은 형식으로 씁니다. `error` 줄에서 첫 번째 `; hint: ` 뒤에 오는 것은 라이브러리의 힌트입니다. 서버의 말에 있는 그 문자들은 이스케이프합니다(`; hint\\u{3a} `). 언어마다 힌트는 자체 이름으로 쓰며, 줄의 나머지는 바뀌지 않습니다."
 
 #: docs/diagnostics.md
 msgid "**Turning them on.** From the program, or without touching it:"
-msgstr ""
+msgstr "**켜기.** 프로그램에서, 또는 프로그램을 건드리지 않고 켭니다:"
 
 #: docs/diagnostics.md
 msgid "From the program"
-msgstr ""
+msgstr "프로그램에서"
 
 #: docs/diagnostics.md
 msgid "Without changing it"
-msgstr ""
+msgstr "프로그램을 바꾸지 않고"
 
 #: docs/diagnostics.md
 msgid "Any logger of the `log` facade: `env_logger`, `tracing` with `tracing-log`... (`RUST_LOG=kmipkit=debug` with `env_logger`). The crate never installs one."
-msgstr ""
+msgstr "`log` 퍼사드의 모든 로거: `env_logger`, `tracing-log`를 쓰는 `tracing`...(`env_logger`에서는 `RUST_LOG=kmipkit=debug`). 이 크레이트는 절대 로거를 설치하지 않습니다."
 
 #: docs/diagnostics.md
 msgid "Its logger's own (`RUST_LOG`). `kmipkit::logging::env_level()` reads `KMIPKIT_LOG` for a program that wants to honour it too."
-msgstr ""
+msgstr "그 로거의 방법(`RUST_LOG`). `kmipkit::logging::env_level()`은 `KMIPKIT_LOG`도 따르려는 프로그램을 위해 그 값을 읽습니다."
 
 #: docs/diagnostics.md
 msgid "`kmip_log_set(KMIP_LOG_DEBUG, function, context)`; a null function writes to the standard error."
-msgstr ""
+msgstr "`kmip_log_set(KMIP_LOG_DEBUG, function, context)`. 함수가 null이면 표준 오류에 씁니다."
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`, and `KMIPKIT_LOG_FILE=<path>` for a file."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`, 파일에 쓰려면 `KMIPKIT_LOG_FILE=<path>`도 지정합니다."
 
 #: docs/diagnostics.md
 msgid "`Kmip.enableLogging(System.Logger.Level.DEBUG)`: to the `System.Logger` named `io.github.kmipkit`."
-msgstr ""
+msgstr "`Kmip.enableLogging(System.Logger.Level.DEBUG)`: 이름이 `io.github.kmipkit`인 `System.Logger`로 보냅니다."
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`. Or `-Dkmipkit.log=debug`, for one JVM: it wins over both variables and always writes to the standard error."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`와 `KMIPKIT_LOG_FILE`. 또는 JVM 하나에 대해 `-Dkmipkit.log=debug`: 두 변수보다 우선하고 항상 표준 오류에 씁니다."
 
 #: docs/diagnostics.md
 msgid "`Kmip.EnableLogging(LogLevel.Debug, (level, target, message) => ...)`; without a function, to `System.Diagnostics.Trace`."
-msgstr ""
+msgstr "`Kmip.EnableLogging(LogLevel.Debug, (level, target, message) => ...)`. 함수가 없으면 `System.Diagnostics.Trace`로 보냅니다."
 
 #: docs/diagnostics.md
 msgid "`kmipkit::set_logger(LogLevel::Debug, function)`, or a `ScopedLogger`, which turns them off when it ends; without a function, to the standard error."
-msgstr ""
+msgstr "`kmipkit::set_logger(LogLevel::Debug, function)`, 또는 끝날 때 로그를 끄는 `ScopedLogger`. 함수가 없으면 표준 오류로 보냅니다."
 
 #: docs/diagnostics.md
 msgid "`kmipkit.enable_logging(logging.DEBUG)`: to the logger `kmipkit` and its children (`kmipkit.client`...)."
-msgstr ""
+msgstr "`kmipkit.enable_logging(logging.DEBUG)`: `kmipkit` 로거와 그 하위 로거(`kmipkit.client`...)로 보냅니다."
 
 #: docs/diagnostics.md
 msgid "`kmipkit.EnableLogging(slog.LevelDebug, logger)`: to a `*slog.Logger`."
-msgstr ""
+msgstr "`kmipkit.EnableLogging(slog.LevelDebug, logger)`: `*slog.Logger`로 보냅니다."
 
 #: docs/diagnostics.md
 msgid "`enableLogging('debug', ({ level, target, text }) => ...)`; without a function, to the standard error."
-msgstr ""
+msgstr "`enableLogging('debug', ({ level, target, text }) => ...)`. 함수가 없으면 표준 오류로 보냅니다."
 
 #: docs/diagnostics.md
 msgid "The programs [`kmipkit-probe`](1) and [`kmipkit-verify`](2)"
-msgstr ""
+msgstr "[`kmipkit-probe`](1)와 [`kmipkit-verify`](2) 프로그램"
 
 #: docs/diagnostics.md
 msgid "The C library of [crypto-agility](1), `kmipkit_agility_c`"
-msgstr ""
+msgstr "[암호 민첩성](1)의 C 라이브러리, `kmipkit_agility_c`"
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when it is first used. The core's `kmip_log_set` does not reach it."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`와 `KMIPKIT_LOG_FILE`. 처음 사용할 때 읽습니다. 코어의 `kmip_log_set`은 여기에 영향을 주지 않습니다."
 
 #: docs/diagnostics.md
 msgid "The [PKCS#11 module](1)"
-msgstr ""
+msgstr "[PKCS#11 모듈](1)"
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG=debug`; `KMIPKIT_LOG_FILE`, read when a program first calls it."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`와 `KMIPKIT_LOG_FILE`. 프로그램이 처음 호출할 때 읽습니다."
 
 #: docs/diagnostics.md
 msgid "`KMIPKIT_LOG` takes `off`, `error`, `warn`, `info`, `debug` or `trace`, in any case. The native library reads it, and `KMIPKIT_LOG_FILE`, once, when it is first used (asking its version does not count; the two programs, when they start), and writes to the standard error or appends to the file, which it creates readable by its owner only. A value that is not a level leaves the logs off and says so in one line on the standard error (in Java's property, it leaves them as the variable says). **What the program sets wins** over the environment, and if it is the first thing the program does, the environment is not read at all: its file is not opened, and no line is written but where the program said."
-msgstr ""
+msgstr "`KMIPKIT_LOG`의 값은 `off`, `error`, `warn`, `info`, `debug`, `trace`이며 대소문자를 가리지 않습니다. 네이티브 라이브러리는 이 변수와 `KMIPKIT_LOG_FILE`을 처음 사용할 때 한 번 읽습니다(버전을 묻는 것은 사용으로 치지 않습니다. 두 프로그램은 시작할 때 읽습니다). 그리고 표준 오류에 쓰거나 파일에 덧붙이며, 파일은 소유자만 읽을 수 있도록 만듭니다. 수준이 아닌 값이면 로그를 끈 채로 두고 표준 오류에 한 줄로 알립니다(Java의 속성이라면 변수가 정한 대로 둡니다). **프로그램이 지정한 것이** 환경보다 **우선합니다**. 프로그램이 맨 먼저 이를 지정하면 환경은 아예 읽지 않습니다. 그 파일을 열지 않고, 프로그램이 지정한 곳 외에는 한 줄도 쓰지 않습니다."
 
 #: docs/diagnostics.md
 msgid "**Turning them off or changing them.** When the call returns, no line is being written any more for what was set before: a line in flight goes to the logger it was for, and its call is waited for. So the call is not made holding a lock the logger needs. A logger may itself turn the logs off or change them while it is given a line, also when several threads do it at once: the change is made, and the lines other threads are writing are not waited for. The library holds no lock of its own while it calls a function of the program: a logger, a trace, a transport, a handler, the progress of a probe. At the end of the process the logs of Java, C# and Python end before the language does, and cannot be turned on again; C and Go need nothing. In Node.js, once the thread that turned them on ends (the program's, or a worker's), their lines go nowhere. A C++ program turns its logger off (or lets its `ScopedLogger` end) before what its function uses is destroyed."
-msgstr ""
+msgstr "**끄기나 바꾸기.** 호출이 반환되면 이전 설정으로 쓰는 줄은 더 이상 없습니다. 처리 중인 줄은 원래의 로거로 가며, 그 호출이 끝나기를 기다립니다. 그러므로 로거에 필요한 잠금을 가진 채로 이 호출을 하지 마세요. 로거는 줄을 받는 동안에도 스스로 로그를 끄거나 바꿀 수 있으며, 여러 스레드가 동시에 그렇게 해도 됩니다. 변경은 이루어지고, 다른 스레드가 쓰고 있는 줄은 기다리지 않습니다. 라이브러리는 프로그램의 함수(로거, 트레이스, 전송 방식, 핸들러, 프로브의 진행 상황)를 호출하는 동안 자체 잠금을 갖지 않습니다. 프로세스가 끝날 때 Java, C#, Python의 로그는 언어보다 먼저 끝나며 다시 켤 수 없습니다. C와 Go에는 할 일이 없습니다. Node.js에서는 로그를 켠 스레드(프로그램의 스레드나 워커의 스레드)가 끝나면 그 줄은 어디로도 가지 않습니다. C++ 프로그램은 로거의 함수가 사용하는 것을 소멸시키기 전에 로거를 끄세요(또는 `ScopedLogger`가 끝나게 하세요)."
 
 #: docs/diagnostics.md
 msgid "**What a line never carries**: keys, passwords, plaintext, ciphertext, or any other Byte String or Big Integer; the messages are written as a trace writes them ([above](1)). A test in each language runs a key's whole life at `trace` and looks for each secret, as text, hexadecimal and base64. A line does carry host names, ports, the identifiers and names of objects and the server's messages: the logs are for developing and diagnosing. A program in production leaves them off, or at `error`."
-msgstr ""
+msgstr "**줄에 절대 들어가지 않는 것**: 키, 비밀번호, 평문, 암호문, 그 밖의 모든 Byte String과 Big Integer입니다. 메시지는 트레이스와 같은 형식으로 씁니다([위](1)). 언어마다 있는 테스트가 키의 수명 주기 전체를 `trace`로 실행하고, 시크릿을 하나씩 텍스트, 16진수, base64로 찾아봅니다. 줄에는 호스트 이름, 포트, 객체의 식별자와 이름, 서버의 메시지가 들어갑니다. 로그는 개발과 진단을 위한 것입니다. 운영 중인 프로그램에서는 꺼 두거나 `error`로 두세요."
 
 #: docs/diagnostics.md
 msgid "**Logs and a trace.** A trace is set by the program on one client and is told each exchange as an event it can read field by field; it is how a program measures or records what it does. The logs are the library's, for every client and pool at once, as lines for a person, and can be turned on by whoever runs the program. They do not replace each other."
-msgstr ""
+msgstr "**로그와 트레이스.** 트레이스는 프로그램이 클라이언트 하나에 지정하며, 교환마다 필드별로 읽을 수 있는 이벤트로 통지를 받습니다. 프로그램이 하는 일을 측정하거나 기록하는 방법입니다. 로그는 라이브러리의 것이고, 모든 클라이언트와 풀에 한꺼번에 적용되는, 사람이 읽을 줄이며, 프로그램을 실행하는 사람이 켤 수 있습니다. 서로를 대신하지 않습니다."
 
 #: docs/diagnostics.md
 msgid "For contributors"
-msgstr ""
+msgstr "기여자용"
 
 #: docs/diagnostics.md
 msgid "When you add an error or meet a failure whose cause took time to find, add its hint in `Error::hint` (`client/mod.rs`) and a line to `errors_say_what_may_fix_them` (`tests/client_calls.rs`)."
-msgstr ""
+msgstr "오류를 추가하거나 원인을 찾는 데 시간이 걸린 실패를 만나면, `Error::hint`(`client/mod.rs`)에 힌트를, `errors_say_what_may_fix_them`(`tests/client_calls.rs`)에 한 줄을 추가하세요."
 
 #: docs/diagnostics.md
 msgid "The numbers of the kinds are held by a test in `client/kind.rs`; a new kind is added at the end, there and in the table above."
-msgstr ""
+msgstr "종류의 번호는 `client/kind.rs`의 테스트가 고정합니다. 새 종류는 거기와 위의 표에서 맨 끝에 추가합니다."
 
 #: docs/telemetry.md
 msgid "A program that runs KMIPKit in production can see, in Prometheus, Grafana or any OpenTelemetry backend: how many calls it makes of each operation, how long they take, which fail and why, and how busy its pools are. From 1.2.0 on."
-msgstr ""
+msgstr "KMIPKit을 운영 환경에서 실행하는 프로그램은 Prometheus, Grafana나 어떤 OpenTelemetry 백엔드에서든 작업마다 호출이 몇 번인지, 얼마나 걸리는지, 무엇이 왜 실패하는지, 풀이 얼마나 바쁜지 볼 수 있습니다. 1.2.0부터."
 
 #: docs/telemetry.md
 msgid "It is in two parts:"
-msgstr ""
+msgstr "두 부분으로 되어 있습니다:"
 
 #: docs/telemetry.md
 msgid "**The events of the trace.** Every client tells the function given as its trace one `Call` event when a call ends, and a pool tells it a `PoolWaited` event when a call had to wait for a connection. They are there in every language, C and C++ included, with no other dependency. A pool also says how many of its connections are in use."
-msgstr ""
+msgstr "**트레이스의 이벤트.** 모든 클라이언트는 호출이 끝나면 트레이스로 지정한 함수에 `Call` 이벤트를 하나 알리고, 풀은 호출이 연결을 기다려야 했을 때 `PoolWaited` 이벤트를 알립니다. C와 C++를 포함한 모든 언어에 있으며 다른 의존성이 없습니다. 풀은 사용 중인 연결이 몇 개인지도 알려 줍니다."
 
 #: docs/telemetry.md
 msgid "**An adapter for OpenTelemetry**, optional, in every language: it turns those events into metrics and spans with the language's standard OpenTelemetry API, and reads the pools' connections. A program that does not use OpenTelemetry does not get its dependency. C and C++ have theirs from 1.4.0 on, over opentelemetry-cpp."
-msgstr ""
+msgstr "**OpenTelemetry용 어댑터**. 모든 언어에 있는 선택 사항입니다. 언어의 표준 OpenTelemetry API로 이 이벤트를 메트릭과 스팬으로 바꾸고, 풀의 연결 수를 읽습니다. OpenTelemetry를 쓰지 않는 프로그램에는 그 의존성이 생기지 않습니다. C와 C++에는 1.4.0부터 opentelemetry-cpp를 사용하는 어댑터가 있습니다."
 
 #: docs/telemetry.md
 msgid "How each language does it: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). Why it is made so: [decision 0047](9)."
-msgstr ""
+msgstr "언어마다의 방법: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). 이렇게 만든 이유: [결정 0047](9)."
 
 #: docs/telemetry.md
 msgid "Event"
-msgstr ""
+msgstr "이벤트"
 
 #: docs/telemetry.md
 msgid "Once for each call of the program, when it ends, after the `Failed` event if it failed. A batch is one call."
-msgstr ""
+msgstr "프로그램의 호출마다 한 번, 호출이 끝날 때. 실패했으면 `Failed` 이벤트 뒤에. 배치는 호출 하나입니다."
 
 #: docs/telemetry.md
 msgid "The operation as KMIP names it (`Create`, `Get`; `Batch` for a batch, `Message` for one the program encoded itself); how long the whole call took, retries and waits included; the kind of error if it failed ([the kinds](1)); the server's *Result Reason* (`Item Not Found`) if the server refused and said why."
-msgstr ""
+msgstr "KMIP의 이름으로 쓴 작업(`Create`, `Get`. 배치는 `Batch`, 프로그램이 직접 인코딩한 것은 `Message`). 재시도와 대기를 포함해 호출 전체에 걸린 시간. 실패했으면 오류의 종류([종류](1)). 서버가 거부하면서 이유를 알려 주었으면 서버의 *Result Reason*(`Item Not Found`)."
 
 #: docs/telemetry.md
 msgid "When a pool had every connection in use and a call waited for one, whether it got one or failed with `PoolTimeout`."
-msgstr ""
+msgstr "풀의 모든 연결이 사용 중이어서 호출이 기다렸을 때. 연결을 얻었든 `PoolTimeout`으로 실패했든 마찬가지입니다."
 
 #: docs/telemetry.md
 msgid "How long it waited."
-msgstr ""
+msgstr "기다린 시간."
 
 #: docs/telemetry.md
 msgid "**A call that is cancelled**, from 1.4.0 on. A request of an asynchronous pool that the program cancels while it is under way ends as a `Call` whose kind of error is `CANCELLED`. In Rust, where cancelling is dropping the future of the call (`tokio::time::timeout`, `select!`), the event is `Cancelled`, with the operation, the time and, from 1.5.0 on, whether it may have been sent. Before 1.4.0 such a call left no event, and so no measure and no span."
-msgstr ""
+msgstr "**취소된 호출**, 1.4.0부터. 비동기 풀의 요청이 처리 중일 때 프로그램이 취소하면, 오류의 종류가 `CANCELLED`인 `Call`로 끝납니다. 호출의 future를 드롭하는 것이 취소인 Rust(`tokio::time::timeout`, `select!`)에서는 이벤트가 `Cancelled`이며, 작업, 시간, 그리고 1.5.0부터는 보냈을 수 있는지 여부를 담습니다. 1.4.0 전에는 이런 호출이 이벤트를 남기지 않았고, 따라서 측정값도 스팬도 없었습니다."
 
 #: docs/telemetry.md
 msgid "**A call that never had a connection has no `Call` event**: one that fails with `PoolTimeout`, one whose connection cannot be opened by a pool, and one cancelled while it still waited. A `PoolWaited` says how long it waited."
-msgstr ""
+msgstr "**연결을 얻지 못한 호출에는 `Call` 이벤트가 없습니다**: `PoolTimeout`으로 실패한 호출, 풀이 연결을 열 수 없었던 호출, 아직 기다리는 동안 취소된 호출입니다. 얼마나 기다렸는지는 `PoolWaited`가 알려 줍니다."
 
 #: docs/telemetry.md
 msgid "The *Discover Versions* a client sends while it connects is not a call of the program, and has no `Call` event. A call that is only checked or previewed (`validate`, `preview`) sends nothing and has none either."
-msgstr ""
+msgstr "클라이언트가 연결하면서 보내는 *Discover Versions*는 프로그램의 호출이 아니므로 `Call` 이벤트가 없습니다. 확인하거나 미리 보기만 하는 호출(`validate`, `preview`)도 아무것도 보내지 않으므로 이벤트가 없습니다."
 
 #: docs/telemetry.md
 msgid "The trace is one function: a program that sets the adapter and also wants to log the trace calls the adapter from its own function."
-msgstr ""
+msgstr "트레이스는 함수 하나입니다. 어댑터를 지정하면서 트레이스를 로그에도 남기려는 프로그램은 자체 함수에서 어댑터를 호출하세요."
 
 #: docs/telemetry.md
 msgid "The names follow OpenTelemetry's stable conventions for RPC, and those for connection pools, and say `kmip` where there is no convention. They are the same in every language."
-msgstr ""
+msgstr "이름은 OpenTelemetry의 안정된 RPC 규약과 연결 풀 규약을 따르고, 규약이 없는 곳에서는 `kmip`을 넣습니다. 모든 언어에서 같습니다."
 
 #: docs/telemetry.md
 msgid "Metric"
-msgstr ""
+msgstr "메트릭"
 
 #: docs/telemetry.md
 msgid "Instrument"
-msgstr ""
+msgstr "계측기"
 
 #: docs/telemetry.md
 msgid "Unit"
-msgstr ""
+msgstr "단위"
 
 #: docs/telemetry.md
 msgid "Histogram, one measure per call"
-msgstr ""
+msgstr "히스토그램, 호출마다 측정값 하나"
 
 #: docs/telemetry.md
 msgid "`rpc.system.name` = `kmip`, `rpc.method` = the operation, `error.type` = the kind of error (`SERVER`, `TIMEOUT`, ...) if it failed, `kmip.result_reason` = the server's reason (`Item Not Found`) if it gave one"
-msgstr ""
+msgstr "`rpc.system.name` = `kmip`, `rpc.method` = 작업, 실패했으면 `error.type` = 오류의 종류(`SERVER`, `TIMEOUT`, ...), 서버가 알려 주었으면 `kmip.result_reason` = 서버의 사유(`Item Not Found`)"
 
 #: docs/telemetry.md
 msgid "Histogram, one measure per wait"
-msgstr ""
+msgstr "히스토그램, 대기마다 측정값 하나"
 
 #: docs/telemetry.md
 msgid "Gauge (an up-down counter read when exported)"
-msgstr ""
+msgstr "게이지(내보낼 때 읽는 up-down counter)"
 
 #: docs/telemetry.md
 msgid "`kmip.pool.name`, `kmip.client.connection.state` = `used` or `idle`"
-msgstr ""
+msgstr "`kmip.pool.name`, `kmip.client.connection.state` = `used` 또는 `idle`"
 
 #: docs/telemetry.md
 msgid "The two histograms have buckets in seconds, from 0.1 ms to one minute, those the conventions give for `rpc.client.call.duration`: 0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60. In Rust, Java, Python, Go and Node.js the library asks the SDK for them, and a view of the program's own comes before. In [C](1), [C#](2) and [C++](3), OpenTelemetry has no way to ask: the program gives them, with a view."
-msgstr ""
+msgstr "두 히스토그램의 버킷은 0.1 ms부터 1분까지 초 단위이며, 규약이 `rpc.client.call.duration`에 정한 값입니다: 0.0001, 0.00025, 0.0005, 0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60. Rust, Java, Python, Go, Node.js에서는 라이브러리가 SDK에 이 버킷을 요청하며, 프로그램 자체의 뷰가 우선합니다. [C](1), [C#](2), [C++](3)에서는 OpenTelemetry에 요청할 방법이 없으므로 프로그램이 뷰로 지정합니다."
 
 #: docs/telemetry.md
 msgid "The number of calls, and of failures, is the count of the histogram: a backend counts its measures (in Prometheus, `rpc_client_call_duration_seconds_count`, by `rpc_method` and `error_type`)."
-msgstr ""
+msgstr "호출의 수와 실패의 수는 히스토그램의 개수입니다. 백엔드가 측정값의 수를 셉니다(Prometheus에서는 `rpc_client_call_duration_seconds_count`를 `rpc_method`와 `error_type`별로)."
 
 #: docs/telemetry.md
 msgid "**Spans.** Each call is a span of kind *client* named `KMIP` and the operation (`KMIP Create`), with the attributes of the measure, and the status *error* with the kind of error when it failed. It is made when the call ends, with its start time set back. The meter and the tracer are named `kmipkit`."
-msgstr ""
+msgstr "**스팬.** 호출마다 *client* 종류의 스팬이 하나 생기며, 이름은 `KMIP`에 작업을 붙인 것입니다(`KMIP Create`). 측정값의 속성을 담고, 실패했으면 상태가 *error*이며 오류의 종류가 있습니다. 호출이 끝날 때 시작 시각을 앞당겨서 만듭니다. 미터와 트레이서의 이름은 `kmipkit`입니다."
 
 #: docs/telemetry.md
 msgid "**The parent of the span is the span that was current where the call was made**, in every language, from 1.4.0 on:"
-msgstr ""
+msgstr "**스팬의 부모는 호출한 곳에서 활성 상태였던 스팬입니다.** 1.4.0부터 모든 언어에서 그렇습니다:"
 
 #: docs/telemetry.md
 msgid "A call of a client, of a pool of clients, a batch, and what makes calls through them (the envelope, moving keys, a signing key, a crypto-agility task): the trace function is called by the thread that makes the call, and the adapter finds the span of the program there. In Go it is the span of the `ctx` the call was given, or that of `WithContext` ([Go](1))."
-msgstr ""
+msgstr "클라이언트의 호출, 클라이언트 풀의 호출, 배치, 그리고 이들을 통해 호출하는 것(봉투, 키 이전, 서명 키, 암호 민첩성 작업): 트레이스 함수를 호출하는 것은 호출한 스레드이며, 어댑터는 거기서 프로그램의 스팬을 찾습니다. Go에서는 호출에 넘긴 `ctx`의 스팬이나 `WithContext`의 스팬입니다([Go](1))."
 
 #: docs/telemetry.md
 msgid "A request of an asynchronous pool: its events are told on a thread of the library, so each binding takes the context where the request is made, keeps it with the request until its answer is delivered, and runs the trace function in it. Nothing is kept after the answer, and nothing is taken when no trace is set. In C, `kmip_otel_call` does it, which the program calls for each request ([C](1)). In Rust the trace is called in the task that made the call."
-msgstr ""
+msgstr "비동기 풀의 요청: 이벤트는 라이브러리의 스레드에서 알립니다. 그래서 바인딩마다 요청하는 곳에서 컨텍스트를 가져와 응답을 전달할 때까지 요청과 함께 보관하고, 그 컨텍스트에서 트레이스 함수를 실행합니다. 응답 뒤에는 아무것도 보관하지 않으며, 트레이스를 지정하지 않았으면 아무것도 가져오지 않습니다. C에서는 프로그램이 요청마다 호출하는 `kmip_otel_call`이 이 일을 합니다([C](1)). Rust에서는 호출한 비동기 작업에서 트레이스를 호출합니다."
 
 #: docs/telemetry.md
 msgid "How each language takes the context, and what a program that wraps the adapter in its own trace function does to keep it, is on its page."
-msgstr ""
+msgstr "언어마다 컨텍스트를 가져오는 방법과, 어댑터를 자체 트레이스 함수로 감싸는 프로그램이 컨텍스트를 유지하는 방법은 해당 언어의 페이지에 있습니다."
 
 #: docs/telemetry.md
 msgid "**Known differences from the conventions of OpenTelemetry** for the spans of an RPC client, kept because the names were released in 1.2.0:"
-msgstr ""
+msgstr "RPC 클라이언트의 스팬에 대한 **OpenTelemetry 규약과의 알려진 차이**입니다. 이 이름들은 1.2.0에서 릴리스되었으므로 유지합니다:"
 
 #: docs/telemetry.md
 msgid "The name of the span is `KMIP` and the operation. The conventions ask for the method alone (`Create`), which `rpc.method` has."
-msgstr ""
+msgstr "스팬의 이름은 `KMIP`에 작업을 붙인 것입니다. 규약은 메서드만(`Create`) 요구하며, 이는 `rpc.method`에 있습니다."
 
 #: docs/telemetry.md
 msgid "The spans and the measures have no `server.address` nor `server.port`, which the conventions ask for when they are available: the events do not say which server the call went to."
-msgstr ""
+msgstr "스팬과 측정값에는 규약이 가능하면 넣으라고 하는 `server.address`와 `server.port`가 없습니다. 이벤트가 호출이 어느 서버로 갔는지 알려 주지 않기 때문입니다."
 
 #: docs/telemetry.md
 msgid "The pool's gauges are given the name the program gives the pool, so that several pools can be told apart: give each its own, since a backend adds up those of one name. What `observePool` returns stops them, to put another pool under a name; in Rust, `stop_observing_pool` or dropping the pool does. In C and C++ it must be stopped before the pool goes. A pool is reported once: observed again, under its last name. Nothing is reported of a pool that is closed; in C, once its observation is freed. They do not keep the pool open, except in Go, which holds it until it is closed or the function `ObservePool` returned is called."
-msgstr ""
+msgstr "풀의 게이지에는 프로그램이 풀에 지정한 이름이 붙어서 여러 풀을 구별할 수 있습니다. 백엔드는 이름이 같은 것을 합하므로 풀마다 다른 이름을 지정하세요. 다른 풀에 같은 이름을 쓰려면 `observePool`이 반환한 것으로 게이지를 멈춥니다. Rust에서는 `stop_observing_pool`이나 풀을 드롭하는 것이 게이지를 멈춥니다. C와 C++에서는 풀이 사라지기 전에 반드시 멈춰야 합니다. 풀은 한 번만 보고됩니다. 다시 관찰하면 마지막 이름으로 보고됩니다. 닫힌 풀에 대해서는 아무것도 보고하지 않습니다. C에서는 관찰을 해제한 뒤부터입니다. 게이지는 풀을 열어 두지 않습니다. 단, Go에서는 풀이 닫히거나 `ObservePool`이 반환한 함수를 호출할 때까지 풀을 붙잡고 있습니다."
 
 #: docs/telemetry.md
 msgid "The calls an envelope makes"
-msgstr ""
+msgstr "봉투가 하는 호출"
 
 #: docs/telemetry.md
 msgid "[Envelope encryption](1) has no metric of its own. Sealing is one *Encrypt* and opening one *Decrypt*, counted as any call. With [data keys kept](2), a message that used one makes no call and is not counted: the calls that remain are the times there was none to use."
-msgstr ""
+msgstr "[봉투 암호화](1)에는 자체 메트릭이 없습니다. 봉인은 *Encrypt* 하나, 열기는 *Decrypt* 하나이며, 다른 호출처럼 집계됩니다. [데이터 키를 보관하면](2) 보관한 키를 사용한 메시지는 호출하지 않으므로 집계되지 않습니다. 남아 있는 호출은 사용할 키가 없었던 횟수입니다."
 
 #: docs/telemetry.md
 msgid "What it costs"
-msgstr ""
+msgstr "비용"
 
 #: docs/telemetry.md
 msgid "**Without a trace**: nothing that can be measured. A call reads the clock once more; no event is made."
-msgstr ""
+msgstr "**트레이스가 없을 때**: 측정할 수 있는 비용이 없습니다. 호출이 시계를 한 번 더 읽을 뿐이며 이벤트는 만들지 않습니다."
 
 #: docs/telemetry.md
 msgid "**With the adapter**: the events of the trace are made, the request and the response as text too (a few microseconds a call), and passed to the adapter (across the C ABI, in the bindings). A histogram measure and a span are cheap next to a round trip to the server; with no OpenTelemetry provider installed they are thrown away."
-msgstr ""
+msgstr "**어댑터가 있을 때**: 트레이스의 이벤트를, 요청과 응답의 텍스트까지 포함해 만들어서(호출마다 몇 마이크로초) 어댑터에 넘깁니다(바인딩에서는 C ABI를 거칩니다). 히스토그램 측정값과 스팬은 서버와의 왕복에 비하면 비용이 적습니다. OpenTelemetry 프로바이더가 설치되어 있지 않으면 버려집니다."
 
 #: docs/post-quantum.md
 msgid "Post-quantum keys: ML-DSA and ML-KEM"
-msgstr ""
+msgstr "양자 내성 키: ML-DSA와 ML-KEM"
 
 #: docs/post-quantum.md
 msgid "Two kinds of keys that a quantum computer is not known to break, made and used in the server:"
-msgstr ""
+msgstr "양자 컴퓨터로 깨는 방법이 알려져 있지 않은 두 종류의 키이며, 서버 안에서 만들고 사용합니다:"
 
 #: docs/post-quantum.md
 msgid "**ML-DSA** (FIPS 204) signs and verifies, as RSA and ECDSA do."
-msgstr ""
+msgstr "**ML-DSA**(FIPS 204)는 RSA나 ECDSA처럼 서명하고 검증합니다."
 
 #: docs/post-quantum.md
 msgid "**ML-KEM** (FIPS 203) gives two parties the same secret. The sender uses the receiver's public key and gets a secret and some bytes to send; the receiver gets the same secret from those bytes with the private key."
-msgstr ""
+msgstr "**ML-KEM**(FIPS 203)은 두 당사자에게 같은 비밀을 줍니다. 보내는 쪽은 받는 쪽의 공개 키를 사용해서 비밀과 보낼 바이트를 얻고, 받는 쪽은 그 바이트와 개인 키로 같은 비밀을 얻습니다."
 
 #: docs/post-quantum.md
 msgid "The private keys and the secrets stay in the server. What a program sees is the signature and the bytes to send. The connection itself is another matter: a post-quantum key exchange in TLS is a setting of the connection (in [Rust](1), and in the page *Connecting* of each language)."
-msgstr ""
+msgstr "개인 키와 비밀은 서버에 남아 있습니다. 프로그램이 보는 것은 서명과 보낼 바이트입니다. 연결 자체는 별개의 문제입니다. TLS의 양자 내성 키 교환은 연결의 설정입니다([Rust](1)와 언어마다의 *연결* 페이지에 있습니다)."
 
 #: docs/post-quantum.md
 msgid "Every language does it with the ordinary operations, and has an example that does everything on this page:"
-msgstr ""
+msgstr "모든 언어가 일반 작업으로 이 일을 하며, 언어마다 이 페이지의 모든 것을 하는 예제가 있습니다:"
 
 #: docs/post-quantum.md
 msgid "[rust/post-quantum.md](1)"
-msgstr ""
+msgstr "[rust/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[c/post-quantum.md](1)"
-msgstr ""
+msgstr "[c/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[java/post-quantum.md](1)"
-msgstr ""
+msgstr "[java/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[csharp/post-quantum.md](1)"
-msgstr ""
+msgstr "[csharp/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[cpp/post-quantum.md](1)"
-msgstr ""
+msgstr "[cpp/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[python/post-quantum.md](1)"
-msgstr ""
+msgstr "[python/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[go/post-quantum.md](1)"
-msgstr ""
+msgstr "[go/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "[node/post-quantum.md](1)"
-msgstr ""
+msgstr "[node/post-quantum.md](1)"
 
 #: docs/post-quantum.md
 msgid "All of them print this:"
-msgstr ""
+msgstr "모든 예제가 다음을 출력합니다:"
 
 #: docs/post-quantum.md
 msgid "It needs KMIP 3.0"
-msgstr ""
+msgstr "KMIP 3.0이 필요함"
 
 #: docs/post-quantum.md
 msgid "KMIP 2.0 and 2.1"
-msgstr ""
+msgstr "KMIP 2.0과 2.1"
 
 #: docs/post-quantum.md
 msgid "The algorithms ML-DSA and ML-KEM"
-msgstr ""
+msgstr "ML-DSA와 ML-KEM 알고리즘"
 
 #: docs/post-quantum.md
 msgid "*Encapsulate* and *Decapsulate*"
-msgstr ""
+msgstr "*Encapsulate*와 *Decapsulate*"
 
 #: docs/post-quantum.md
 msgid "*Create Key Pair*, *Sign*, *Signature Verify*, *Derive Key*"
-msgstr ""
+msgstr "*Create Key Pair*, *Sign*, *Signature Verify*, *Derive Key*"
 
 #: docs/post-quantum.md
 msgid "Yes, with other algorithms"
-msgstr ""
+msgstr "예, 다른 알고리즘으로"
 
 #: docs/post-quantum.md
 msgid "With a server that only speaks 2.0 or 2.1, the library refuses the request and sends nothing. The error says why: `Cryptographic Algorithm ML-DSA-65 does not exist in KMIP 2.1`."
-msgstr ""
+msgstr "2.0이나 2.1만 지원하는 서버라면 라이브러리는 요청을 거부하고 아무것도 보내지 않습니다. 이유는 오류가 알려 줍니다: `Cryptographic Algorithm ML-DSA-65 does not exist in KMIP 2.1`."
 
 #: docs/post-quantum.md
 msgid "INTEROP: Cosmian KMS 5.30.0 speaks KMIP 2.1 and takes the numbers that KMIP 3.0 gives these algorithms, as an extension of its own (D22 of [its report](1)). The library lets a program send an algorithm as a bare number. That server has no *Encapsulate*. It is not KMIP 2.1, and another server may refuse it."
-msgstr ""
+msgstr "INTEROP: Cosmian KMS 5.30.0은 KMIP 2.1을 사용하지만, KMIP 3.0이 이 알고리즘에 부여한 번호를 자체 확장으로 받아들입니다([보고서](1)의 D22). 라이브러리는 프로그램이 알고리즘을 숫자 그대로 보낼 수 있게 합니다. 이 서버에는 *Encapsulate*가 없습니다. 이것은 KMIP 2.1이 아니며, 다른 서버는 거부할 수 있습니다."
 
 #: docs/post-quantum.md
 msgid "Making the keys"
-msgstr ""
+msgstr "키 만들기"
 
 #: docs/post-quantum.md
 msgid "**No length.** `ML-DSA-65` and `ML-KEM-768` name a parameter set, which fixes the sizes. KMIP 3.0 asks for a *Cryptographic Length* only when the algorithm has more than one. So the request is written with its fields, and the shortcut that takes an algorithm and a length is not used. That is the only difference from an RSA pair, and why the library has no function of its own for these keys."
-msgstr ""
+msgstr "**길이는 없습니다.** `ML-DSA-65`와 `ML-KEM-768`은 크기를 정하는 매개변수 집합의 이름입니다. KMIP 3.0은 알고리즘에 길이가 둘 이상 있을 때만 *Cryptographic Length*를 요구합니다. 그래서 요청은 필드로 쓰며, 알고리즘과 길이를 받는 단축 호출은 사용하지 않습니다. RSA 키 쌍과 다른 점은 이것뿐이며, 라이브러리에 이 키들을 위한 별도의 함수가 없는 이유입니다."
 
 #: docs/post-quantum.md
 msgid "**Usage.** ML-DSA: *Sign* on the private key, *Verify* on the public one. ML-KEM: KMIP has no usage for encapsulation; the examples give *Key Agreement* to both keys."
-msgstr ""
+msgstr "**용도.** ML-DSA: 개인 키에 *Sign*, 공개 키에 *Verify*. ML-KEM: KMIP에는 캡슐화를 위한 용도가 없습니다. 예제는 두 키 모두에 *Key Agreement*를 지정합니다."
 
 #: docs/post-quantum.md
 msgid "**Both keys start Pre-Active** and each is activated on its own."
-msgstr ""
+msgstr "**두 키 모두 Pre-Active로 시작하며** 각각 따로 활성화합니다."
 
 #: docs/post-quantum.md
 msgid "INTEROP: Utimaco ESKM 8.54.9 does not have these algorithms. Without a *Cryptographic Length*, which KMIP 3.0 does not ask for, it says that the length is missing; with one, tried on 2026-12-22, it says *Feature Not Supported* (E11 of [its report](1))."
-msgstr ""
+msgstr "INTEROP: Utimaco ESKM 8.54.9에는 이 알고리즘들이 없습니다. KMIP 3.0이 요구하지 않는 *Cryptographic Length*를 생략하면 길이가 없다고 응답합니다. 2026-12-22에 길이를 넣어 시험했을 때는 *Feature Not Supported*라고 응답했습니다([보고서](1)의 E11)."
 
 #: docs/post-quantum.md
 msgid "Signing"
-msgstr ""
+msgstr "서명하기"
 
 #: docs/post-quantum.md
 msgid "*Sign* with the private key and *Signature Verify* with the public key, with no cryptographic parameters: the key says the algorithm. An altered document is not an error; the answer says *Invalid*. Compare the *Validity Indicator* with *Valid*, and take anything else as a refusal."
-msgstr ""
+msgstr "개인 키로 *Sign*, 공개 키로 *Signature Verify*를 하며, 암호 매개변수는 지정하지 않습니다. 알고리즘은 키가 정합니다. 문서가 변경된 것은 오류가 아니며, 응답이 *Invalid*라고 알려 줍니다. *Validity Indicator*를 *Valid*와 비교하고, 그 밖의 것은 모두 거부로 처리하세요."
 
 #: docs/post-quantum.md
 msgid "Agreeing on a key"
-msgstr ""
+msgstr "키 합의하기"
 
 #: docs/post-quantum.md
 msgid "The sender calls *Encapsulate* with the public key. The server keeps the secret as a *Secret Data* object and returns its identifier and the bytes to send."
-msgstr ""
+msgstr "보내는 쪽은 공개 키로 *Encapsulate*를 호출합니다. 서버는 비밀을 *Secret Data* 객체로 보관하고, 그 식별자와 보낼 바이트를 돌려줍니다."
 
 #: docs/post-quantum.md
 msgid "The receiver calls *Decapsulate* with the private key and those bytes. The server keeps the same secret as another object. The two sides may use two servers."
-msgstr ""
+msgstr "받는 쪽은 개인 키와 그 바이트로 *Decapsulate*를 호출합니다. 서버는 같은 비밀을 다른 객체로 보관합니다. 양쪽은 서로 다른 서버를 사용할 수 있습니다."
 
 #: docs/post-quantum.md
 msgid "Each side derives a key from its secret with *Derive Key*. The same method and the same *Derivation Data* give the same key."
-msgstr ""
+msgstr "양쪽은 각자의 비밀에서 *Derive Key*로 키를 파생합니다. 같은 방법과 같은 *Derivation Data*는 같은 키를 만듭니다."
 
 #: docs/post-quantum.md
 msgid "Give the secret the usage *Derive Key* and an *Activation Date*, in the attributes of steps 1 and 2; without the date it cannot be used until it is activated."
-msgstr ""
+msgstr "1단계와 2단계의 속성에서 비밀에 *Derive Key* 용도와 *Activation Date*를 지정하세요. 날짜가 없으면 활성화할 때까지 사용할 수 없습니다."
 
 #: docs/post-quantum.md
 msgid "**Altered bytes give no error.** ML-KEM answers with another secret. The two sides find out when the key does not work, so use it with something that notices: AES-GCM, as the example does, or a MAC."
