@@ -5463,267 +5463,267 @@ msgstr "关闭它所借出的客户端，等待每个进行中的请求得到响
 
 #: docs/go/safety.md
 msgid "a listening socket"
-msgstr ""
+msgstr "一个监听套接字"
 
 #: docs/go/safety.md
 msgid "Interrupts an `Accept` or `Incoming` in progress (it fails with `StatusListenerClosed` within a few milliseconds), waits for it to return, and stops listening ([stopping](1))."
-msgstr ""
+msgstr "中断正在进行的 `Accept` 或 `Incoming`（它会在几毫秒之内以 `StatusListenerClosed` 失败），等待其返回，并停止监听（[停止](1)）。"
 
 #: docs/go/safety.md
 msgid "a connection a server opened, before its TLS handshake"
-msgstr ""
+msgstr "服务器所打开的连接，在其 TLS 握手之前"
 
 #: docs/go/safety.md
 msgid "Closes the connection, if its handshake was not made."
-msgstr ""
+msgstr "如果没有进行握手，则关闭该连接。"
 
 #: docs/go/safety.md
 msgid "a connection a server opened"
-msgstr ""
+msgstr "服务器所打开的连接"
 
 #: docs/go/safety.md
 msgid "Ends a `Serve` in progress (it fails with `StatusConnection`), waits for it to return, and closes the connection ([stopping](1))."
-msgstr ""
+msgstr "结束正在进行的 `Serve`（它以 `StatusConnection` 失败），等待其返回，并关闭该连接（[停止](1)）。"
 
 #: docs/go/safety.md
 msgid "the settings, and the data keys it reuses or caches"
-msgstr ""
+msgstr "各设置，以及它所重用或缓存的数据密钥"
 
 #: docs/go/safety.md
 msgid "Waits for the calls running, erases those keys and frees the envelope."
-msgstr ""
+msgstr "等待正在运行的调用，擦除这些密钥，并释放信封。"
 
 #: docs/go/safety.md
 msgid "the key of the fingerprints of a column"
-msgstr ""
+msgstr "列的指纹的密钥"
 
 #: docs/go/safety.md
 msgid "Waits for the calls running, erases the key and frees the index."
-msgstr ""
+msgstr "等待正在运行的调用，擦除该密钥，并释放索引。"
 
 #: docs/go/safety.md
 msgid "Each is closed with `defer x.Close()` where it is made. `Close` returns an `error` to satisfy `io.Closer`; it is `nil`, unless a `Client`, an `Envelope` or an `AsyncPool` is closed from inside one of [its own functions](1), or an `AsyncPool` from a handler of the [library's logs](2): the error is then of kind `StatusInvalidArgument`, and nothing is closed. A function of a handler can close its `Connection`, which ends when the function returns. Closing twice does nothing, and `Closed()`, from 1.3.0 on, says whether it is closed (a `BlindIndex` has no such method); using an object after `Close` fails with `StatusInvalidArgument` (`the client is closed`, `the pool is closed`, `the asynchronous pool is closed`...), except `Accept` or `Incoming` on a closed listener, which fails with `StatusListenerClosed`, the end of accepting. The `Closed()` of an `Incoming`, from 1.4.0 on, is true also once its handshake was made."
-msgstr ""
+msgstr "每个都在创建它的地方用 `defer x.Close()` 关闭。`Close` 返回 `error` 以满足 `io.Closer`；它为 `nil`，除非从[自己的某个函数](1)内部关闭 `Client`、`Envelope` 或 `AsyncPool`，或从[库日志](2)的处理程序中关闭 `AsyncPool`：这时错误的类别为 `StatusInvalidArgument`，不会关闭任何内容。处理程序的函数可以关闭其 `Connection`，后者在该函数返回时结束。关闭两次没有任何作用，自 1.3.0 起，`Closed()` 说明它是否已关闭（`BlindIndex` 没有该方法）；在 `Close` 之后使用对象会以 `StatusInvalidArgument` 失败（`the client is closed`、`the pool is closed`、`the asynchronous pool is closed`……），但在已关闭的监听器上使用 `Accept` 或 `Incoming` 除外，它们以 `StatusListenerClosed` 失败，表示不再接受连接。`Incoming` 的 `Closed()`（自 1.4.0 起）在进行握手之后也为 true。"
 
 #: docs/go/safety.md
 msgid "**A value that is never closed** is closed when the garbage collector finds it unreachable (`runtime.AddCleanup`, the reason Go 1.24 is the oldest supported), **unless a function it calls uses it**: a trace, a request hook or a transport that captures its own `Client`, `Pool` or `AsyncPool` keeps it reachable for ever, with its connections and its thread, so such an object must be closed. That is a safety net, not a plan: the collector may run much later, or not before the program ends, and until then the connection stays open on the server, and a client of a pool is a connection the pool cannot lend. The tests check that the net works, and that what the C side holds for handlers does not grow during a long `Serve`."
-msgstr ""
+msgstr "**从不关闭的值**在垃圾收集器发现它不可访问时关闭（`runtime.AddCleanup`，这就是所支持的最旧版本为 Go 1.24 的原因），**除非它所调用的函数使用它**：捕获了自己的 `Client`、`Pool` 或 `AsyncPool` 的跟踪、请求钩子或传输，会使其连同各连接和线程永远可以访问，因此必须关闭这样的对象。这是一张安全网，而不是可以依靠的方案：收集器可能会晚得多才运行，或在程序结束之前都不运行，在此之前，连接在服务器上保持打开，而连接池的客户端就是连接池无法借出的一个连接。各测试检查该安全网能够起作用，以及 C 一侧为处理程序所持有的内容不会在长时间的 `Serve` 期间增长。"
 
 #: docs/go/safety.md
 msgid "**A copy of one of these structs** (`other := *client`, which `go vet` reports) is the same object: closing either closes both, once. Pass pointers."
-msgstr ""
+msgstr "**这些结构的副本**（`other := *client`，`go vet` 会报告它）就是同一个对象：关闭其中任何一个都会关闭两者，且只关闭一次。请传递指针。"
 
 #: docs/go/safety.md
 msgid "Nothing else needs closing: requests, responses, items, attributes and batches are Go memory. A `JWSKey` and a `SigningKey` hold a public key in C: they have no `Close`, and the garbage collector frees it."
-msgstr ""
+msgstr "其他内容都不需要关闭：请求、响应、条目、属性和批处理是 Go 的内存。`JWSKey` 和 `SigningKey` 在 C 中持有公钥：它们没有 `Close`，由垃圾收集器释放。"
 
 #: docs/go/safety.md
 msgid "The library calls these functions of the program, on the goroutine (or, for an `AsyncPool`'s trace and request hook, the thread) described in [goroutines](1):"
-msgstr ""
+msgstr "库在 [goroutine](1) 一页所说明的 goroutine（对于 `AsyncPool` 的跟踪和请求钩子则为线程）上调用程序的以下函数："
 
 #: docs/go/safety.md
 msgid "A panic in it"
-msgstr ""
+msgstr "其中发生 panic 时"
 
 #: docs/go/safety.md
 msgid "It must not"
-msgstr ""
+msgstr "它不得"
 
 #: docs/go/safety.md
 msgid "is recovered and logged (`a trace failed; the call goes on`): the request goes on."
-msgstr ""
+msgstr "会恢复并记入日志（`a trace failed; the call goes on`）：请求会继续。"
 
 #: docs/go/safety.md
 msgid "use the client it is the trace of: each of its methods, `Close` too, is an error of kind `StatusInvalidArgument` there (in another goroutine that the trace waits for, it would wait for ever). Nor wait in `Acquire` for a connection of the pool of its client: it may be the one in use."
-msgstr ""
+msgstr "使用它所跟踪的客户端：在那里，它的每个方法（包括 `Close`）都是类别为 `StatusInvalidArgument` 的错误（在跟踪所等待的另一个 goroutine 中，则会永远等待）。也不得在 `Acquire` 中等待其客户端所属连接池的连接：它可能就是使用中的那个。"
 
 #: docs/go/safety.md
 msgid "The trace of an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` 的跟踪"
 
 #: docs/go/safety.md
 msgid "wait for a request of the pool, whose answer needs its thread, or close the pool (`Close` returns an error). It may [change the pool](1)."
-msgstr ""
+msgstr "等待该连接池的请求（其响应需要它的线程），或关闭该连接池（`Close` 返回错误）。它可以[更改连接池](1)。"
 
 #: docs/go/safety.md
 msgid "refuses the request, with `the request hook panicked: ` and the value ([checking requests](1))."
-msgstr ""
+msgstr "拒绝请求，并带有 `the request hook panicked: ` 和该值（[检查请求](1)）。"
 
 #: docs/go/safety.md
 msgid "use the client or pool it is the hook of, in the same way."
-msgstr ""
+msgstr "以同样的方式使用它所属的客户端或连接池。"
 
 #: docs/go/safety.md
 msgid "The request hook of an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` 的请求钩子"
 
 #: docs/go/safety.md
 msgid "refuses the request, in the same way."
-msgstr ""
+msgstr "以同样的方式拒绝请求。"
 
 #: docs/go/safety.md
 msgid "use the pool: `ValidateRequest` and `PreviewRequest` ask the hook too, and a change of the pool from there would wait for itself. `Close` returns an error."
-msgstr ""
+msgstr "使用该连接池：`ValidateRequest` 和 `PreviewRequest` 也会询问钩子，而从那里更改连接池会等待自己。`Close` 返回错误。"
 
 #: docs/go/safety.md
 msgid "fails the request, with `the transport panicked: ` and the value."
-msgstr ""
+msgstr "使请求失败，并带有 `the transport panicked: ` 和该值。"
 
 #: docs/go/safety.md
 msgid "use the client it is the transport of (an error, as in a trace), or wait for a request of the `AsyncPool` it is the transport of, or close that pool (`Close` returns an error)."
-msgstr ""
+msgstr "使用它作为其传输的客户端（为错误，与在跟踪中相同），或等待它作为其传输的 `AsyncPool` 的请求，或关闭该连接池（`Close` 返回错误）。"
 
 #: docs/go/safety.md
 msgid "`Close` of the transport of a `Client`"
-msgstr ""
+msgstr "`Client` 的传输的 `Close`"
 
 #: docs/go/safety.md
 msgid "is recovered and dropped."
-msgstr ""
+msgstr "会恢复并丢弃。"
 
 #: docs/go/safety.md
 msgid "(It may use the client and close it: it is called once the call that ended the transport no longer holds it.)"
-msgstr ""
+msgstr "（它可以使用客户端并将其关闭：在结束该传输的调用不再持有客户端之后才会调用它。）"
 
 #: docs/go/safety.md
 msgid "`Close` of the transport of an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` 的传输的 `Close`"
 
 #: docs/go/safety.md
 msgid "wait for long, or close the pool (`Close` returns an error)."
-msgstr ""
+msgstr "长时间等待，或关闭该连接池（`Close` 返回错误）。"
 
 #: docs/go/safety.md
 msgid "A `Handler`'s `OnMessage`"
-msgstr ""
+msgstr "`Handler` 的 `OnMessage`"
 
 #: docs/go/safety.md
 msgid "goes to the `slog` log, with its stack: the requests of the message are then handled as always."
-msgstr ""
+msgstr "连同其栈写入 `slog` 日志：之后像平常一样处理该消息的各请求。"
 
 #: docs/go/safety.md
 msgid "use the `Connection` or `Client` that is serving: an error, as in a trace."
-msgstr ""
+msgstr "使用正在提供服务的 `Connection` 或 `Client`：为错误，与在跟踪中相同。"
 
 #: docs/go/safety.md
 msgid "A `Handler`'s `OnPut`, `OnNotify`, `OnQuery`"
-msgstr ""
+msgstr "`Handler` 的 `OnPut`、`OnNotify`、`OnQuery`"
 
 #: docs/go/safety.md
 msgid "refuses the request with *General Failure* and the fixed message `the client failed to handle the request`; the value and the stack go to the `slog` log ([what a handler's function does](1))."
-msgstr ""
+msgstr "以 *General Failure* 和固定的消息 `the client failed to handle the request` 拒绝请求；该值及其栈写入 `slog` 日志（[处理程序的函数的作用](1)）。"
 
 #: docs/go/safety.md
 msgid "use the `Connection` or `Client` that is serving, except to [close the connection](1)."
-msgstr ""
+msgstr "使用正在提供服务的 `Connection` 或 `Client`，但[关闭连接](1)除外。"
 
 #: docs/go/safety.md
 msgid "The `io.Reader` and the `io.Writer` of `SealStream` and `OpenStream`"
-msgstr ""
+msgstr "`SealStream` 和 `OpenStream` 的 `io.Reader` 和 `io.Writer`"
 
 #: docs/go/safety.md
 msgid "ends the call, which panics with the same value."
-msgstr ""
+msgstr "结束该调用，由它以同样的值发生 panic。"
 
 #: docs/go/safety.md
 msgid "use the client of the call, close the envelope or change its settings: an error, as in a trace (up to 1.3.0, the last two waited for ever)."
-msgstr ""
+msgstr "使用该调用的客户端，关闭信封或更改其设置：为错误，与在跟踪中相同（在 1.3.0 及之前，后两者会永远等待）。"
 
 #: docs/go/safety.md
 msgid "is recovered and dropped: the run goes on."
-msgstr ""
+msgstr "会恢复并丢弃：运行会继续。"
 
 #: docs/go/safety.md
 msgid "take long: the run waits for it. It may [end the context](1)."
-msgstr ""
+msgstr "用时过长：运行会等待它。它可以[结束上下文](1)。"
 
 #: docs/go/safety.md
 msgid "The `slog.Handler` of the [library's logs](1)"
-msgstr ""
+msgstr "[库日志](1)的 `slog.Handler`"
 
 #: docs/go/safety.md
 msgid "is recovered and dropped, and the line with it."
-msgstr ""
+msgstr "会恢复并丢弃，该行也随之丢弃。"
 
 #: docs/go/safety.md
 msgid "close an `AsyncPool` (`Close` returns an error)."
-msgstr ""
+msgstr "关闭 `AsyncPool`（`Close` 返回错误）。"
 
 #: docs/go/safety.md
 msgid "While one of them runs, the call that called it waits, and with it the client's turn; a function that takes long makes every goroutine that uses that client wait. A trace should hand the event to a channel or a logger and return."
-msgstr ""
+msgstr "在其中一个函数运行期间，调用它的调用会等待，客户端的使用权也随之等待；用时过长的函数会使每个使用该客户端的 goroutine 等待。跟踪应把事件交给 channel 或日志记录器，然后返回。"
 
 #: docs/go/safety.md
 msgid "The values these functions receive are Go memory and remain valid after they return: an `Event`, the request message (a `[]byte` the binding erases once `Exchange` returns or panics, so copy what is to be kept), a `*PutRequest`."
-msgstr ""
+msgstr "这些函数所得到的值是 Go 的内存，在它们返回之后仍然有效：`Event`、请求消息（一个 `[]byte`，绑定在 `Exchange` 返回或发生 panic 时将其擦除，因此请复制要保留的内容）、`*PutRequest`。"
 
 #: docs/go/safety.md
 msgid "Everything read from the network is read by the Rust library, not by Go, and is bounded and parsed into errors:"
-msgstr ""
+msgstr "从网络读取的一切都由 Rust 库读取，而不是由 Go 读取，并有界限，解析的问题会成为错误："
 
 #: docs/go/safety.md
 msgid "A response larger than 16 MiB or nested deeper than 64 levels is refused before memory is set aside for it (`Options.MaxMessageSize` and `Options.MaxDepth` change both; no depth above 128 is accepted, so that a message cannot overflow the stack that reads it)."
-msgstr ""
+msgstr "大于 16 MiB 或嵌套深度超过 64 级的响应，会在为其分配内存之前遭到拒绝（`Options.MaxMessageSize` 和 `Options.MaxDepth` 更改两者；不接受超过 128 的深度，这样消息就不能使读取它的栈溢出）。"
 
 #: docs/go/safety.md
 msgid "A response that is not valid KMIP is an error of the kind `StatusInvalidResponse`, never skipped over in silence."
-msgstr ""
+msgstr "不是有效 KMIP 的响应为类别为 `StatusInvalidResponse` 的错误，绝不会悄悄略过。"
 
 #: docs/go/safety.md
 msgid "A server that answers a few bytes at a time keeps each read within `Options.Timeout`, but cannot stretch an exchange beyond `Options.ExchangeTimeout` (120 seconds by default) ([timeouts](1))."
-msgstr ""
+msgstr "每次只响应几个字节的服务器可以使每次读取都在 `Options.Timeout` 之内，但不能把一次交互拉长到超过 `Options.ExchangeTimeout`（默认为 120 秒）（[超时](1)）。"
 
 #: docs/go/safety.md
 msgid "The parsers are fuzzed; what that covers and what it does not is in [security.md](1). Nothing received is decoded into Go values by reflection or by name, and nothing is loaded or run: a response becomes the structs of the package, `*Item`s, numbers, texts and byte slices."
-msgstr ""
+msgstr "对各解析器进行模糊测试；其涵盖和不涵盖的内容见 [security.md](1)。所收到的任何内容都不会通过反射或按名称解码为 Go 值，也不会加载或运行任何内容：响应成为软件包的结构、`*Item`、数字、文本和字节切片。"
 
 #: docs/go/safety.md
 msgid "The full account for the library, with what is **not** erased, is [secrets.md](1). Go adds its own part: the garbage collector frees memory without overwriting it, and a `string` cannot be overwritten at all."
-msgstr ""
+msgstr "针对库的完整说明，包括**不**擦除什么，见 [secrets.md](1)。Go 有自己的情况：垃圾收集器释放内存而不覆盖它，而 `string` 完全无法覆盖。"
 
 #: docs/go/safety.md
 msgid "**Two types mark what may be secret:**"
-msgstr ""
+msgstr "**有两个类型标记可能是机密的内容：**"
 
 #: docs/go/safety.md
 msgid "**`kmipkit.Secret`** is a `[]byte` (a key, a decrypted plaintext, random bytes, a raw message, a private key in PEM). It prints as `<redacted>` whatever the verb (`%v`, `%s`, `%x`, `%d`, `%#v`), encodes in `encoding/json` and as text as `\"<redacted>\"`, and `Wipe` overwrites it with zeros. It is read, sliced and given as any `[]byte`; `[]byte(secret)` is the plain slice, which prints. (Its methods `String`, `GoString`, `Format`, `MarshalJSON` and `MarshalText` are what make it so.)"
-msgstr ""
+msgstr "**`kmipkit.Secret`** 是 `[]byte`（密钥、已解密的明文、随机字节、原始消息、PEM 私钥）。无论使用哪个动词（`%v`、`%s`、`%x`、`%d`、`%#v`），它都输出为 `<redacted>`，在 `encoding/json` 中和作为文本编码时为 `\"<redacted>\"`，`Wipe` 用零覆盖它。可以像任何 `[]byte` 一样读取、切片和传递它；`[]byte(secret)` 是普通的切片，会输出其内容。（由它的方法 `String`、`GoString`、`Format`、`MarshalJSON` 和 `MarshalText` 做到这一点。）"
 
 #: docs/go/safety.md
 msgid "**`kmipkit.SecretText`** is a `string` (a password) that prints and encodes the same way, through the same five methods. `string(text)` is the text. It cannot be erased."
-msgstr ""
+msgstr "**`kmipkit.SecretText`** 是 `string`（密码），通过同样的五个方法，以同样的方式输出和编码。`string(text)` 为其文本。它无法擦除。"
 
 #: docs/go/safety.md
 msgid "C memory the binding uses to pass a request or read a response"
-msgstr ""
+msgstr "绑定用来传递请求或读取响应的 C 内存"
 
 #: docs/go/safety.md
 msgid "Lives for one call. Every byte of it is overwritten with zeros when the call ends, then freed."
-msgstr ""
+msgstr "只在一次调用期间存在。调用结束时用零覆盖其每个字节，然后释放。"
 
 #: docs/go/safety.md
 msgid "A `[]byte` the program gave (`DataBytes(b)`, `Bytes(tag, b)`, `Options.KeyPEM`)"
-msgstr ""
+msgstr "程序所给出的 `[]byte`（`DataBytes(b)`、`Bytes(tag, b)`、`Options.KeyPEM`）"
 
 #: docs/go/safety.md
 msgid "The program's: the binding copies it into C and keeps nothing."
-msgstr ""
+msgstr "属于程序：绑定将其复制到 C 中，不保留任何内容。"
 
 #: docs/go/safety.md
 msgid "A response nobody asked for (`Send` with a nil response, `Batch.Add` with one)"
-msgstr ""
+msgstr "没有人要求的响应（使用 nil 响应的 `Send`、使用 nil 响应的 `Batch.Add`）"
 
 #: docs/go/safety.md
 msgid "Not copied into Go; of a batch, `results.Raw` still has the message, and `results.Payload` what an operation of a vendor gave, or could not be read: `results.Wipe` erases both."
-msgstr ""
+msgstr "不复制到 Go 中；对于批处理，`results.Raw` 仍含有消息，`results.Payload` 仍含有厂商的操作所给出的内容或无法读取的内容：`results.Wipe` 擦除两者。"
 
 #: docs/go/safety.md
 msgid "A `Secret` in a response (`Data`, `ObjectKeyBytes(...)`, `RawTTLV`...)"
-msgstr ""
+msgstr "响应中的 `Secret`（`Data`、`ObjectKeyBytes(...)`、`RawTTLV`……）"
 
 #: docs/go/safety.md
 msgid "A fresh slice on the Go heap. `Wipe` on the response erases every secret it holds, its raw message included; `Wipe` on the slice erases that one."
-msgstr ""
+msgstr "Go 堆上的新切片。对响应使用 `Wipe` 会擦除它所含的每个机密，包括其原始消息；对切片使用 `Wipe` 则擦除该切片。"
 
 #: docs/go/safety.md
 msgid "An `*Item` (the object of a *Get*, a credential built by hand)"
@@ -5731,35 +5731,35 @@ msgstr "`*Item`（*Get* 的对象、手工构造的凭据）"
 
 #: docs/go/safety.md
 msgid "Its `Bytes` are a plain slice: `item.Wipe()` overwrites them, and those of every item inside."
-msgstr ""
+msgstr "它的 `Bytes` 是普通的切片：`item.Wipe()` 会覆盖它们以及内部每个条目的字节。"
 
 #: docs/go/safety.md
 msgid "A `string` (`SecretText`, a password in an item, an identifier)"
-msgstr ""
+msgstr "`string`（`SecretText`、条目中的密码、标识符）"
 
 #: docs/go/safety.md
 msgid "Cannot be erased in Go."
-msgstr ""
+msgstr "在 Go 中无法擦除。"
 
 #: docs/go/safety.md
 msgid "The answer an error kept (`failure.UnreadAnswer()`, only with `KeepUnreadAnswer`)"
-msgstr ""
+msgstr "错误所保留的响应（`failure.UnreadAnswer()`，只在使用 `KeepUnreadAnswer` 时）"
 
 #: docs/go/safety.md
 msgid "A Go copy made with the error; the library's own is erased when it frees the error, before the call returns. `answer.Wipe()` erases the bytes and the text the `*UnreadAnswer` holds; a string `Text()` returned cannot be erased."
-msgstr ""
+msgstr "与错误一起创建的 Go 副本；库自己的副本在它释放该错误时、调用返回之前擦除。`answer.Wipe()` 擦除 `*UnreadAnswer` 所含的字节和文本；由 `Text()` 返回的字符串无法擦除。"
 
 #: docs/go/safety.md
 msgid "So a key the program reads with *Get* is on the Go heap until it is wiped or collected, and a core dump of the process contains it until then. That is true of any Go program that holds a key. The way not to have it there is not to take it out: [use the key on the server](1)."
-msgstr ""
+msgstr "因此，程序用 *Get* 读取的密钥在擦除或回收之前位于 Go 堆上，在此之前，进程的核心转储会含有它。任何持有密钥的 Go 程序都是如此。要使密钥不在那里，办法就是不取出它：[在服务器上使用密钥](1)。"
 
 #: docs/go/safety.md
 msgid "`fmt` of a request or a response (`%v`, `%+v`)"
-msgstr ""
+msgstr "对请求或响应使用 `fmt`（`%v`、`%+v`）"
 
 #: docs/go/safety.md
 msgid "Every `Secret` field as `<redacted>`, every `*Item` as its description, the attributes as theirs. Plain `[]byte` fields, which KMIP does not count as secret (an IV, a signature, additional authenticated data), print as numbers: `IVCounterNonce:[1 2]`."
-msgstr ""
+msgstr "每个 `Secret` 字段为 `<redacted>`，每个 `*Item` 为其描述，各属性为它们的描述。KMIP 不视为机密的普通 `[]byte` 字段（IV、签名、附加认证数据）输出为数字：`IVCounterNonce:[1 2]`。"
 
 #: docs/go/safety.md
 msgid "`fmt` and `json.Marshal` of an `*Item`"
@@ -5767,7 +5767,7 @@ msgstr "`*Item` 的 `fmt` 和 `json.Marshal`"
 
 #: docs/go/safety.md
 msgid "Its description (`Item.String`, `GoString`, `Format`, `MarshalJSON`), for every verb: every Byte String and Big Integer as its size, `KeyMaterial: (32 bytes, hidden)`; a *Password* as `Password: (hidden)`. A text stays on its line: a line break or another control character is written escaped (`\\n`)."
-msgstr ""
+msgstr "它的描述（`Item.String`、`GoString`、`Format`、`MarshalJSON`），适用于每个动词：每个 Byte String 和 Big Integer 为其大小，`KeyMaterial: (32 bytes, hidden)`；*Password* 为 `Password: (hidden)`。文本保持在自己的一行：换行或其他控制字符以转义形式书写（`\\n`）。"
 
 #: docs/go/safety.md
 msgid "`fmt` of `Options`, `ListenerOptions`"
@@ -5775,51 +5775,51 @@ msgstr "`Options`、`ListenerOptions` 的 `fmt`"
 
 #: docs/go/safety.md
 msgid "`KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password` as `<redacted>`. The user name, the host and the paths of files are shown. `json.Marshal` of an `Options` fails (its `Trace` is a function)."
-msgstr ""
+msgstr "`KeyPEM`、`PKCS12`、`PKCS12Password`、`KeyPassphrase`、`Password` 为 `<redacted>`。会显示用户名、主机和文件路径。对 `Options` 使用 `json.Marshal` 会失败（它的 `Trace` 是函数）。"
 
 #: docs/go/safety.md
 msgid "`fmt` of a `Batch`, `BatchResults`, `Pending`"
-msgstr ""
+msgstr "对 `Batch`、`BatchResults`、`Pending` 使用 `fmt`"
 
 #: docs/go/safety.md
 msgid "The operations and how many failed; nothing they hold. Each has `String`, `GoString` and `Format` for every verb, and `BatchResults` a `MarshalJSON` that writes the same."
-msgstr ""
+msgstr "各操作以及有多少个失败；不含它们的任何内容。每个都有适用于每个动词的 `String`、`GoString` 和 `Format`，`BatchResults` 还有书写同样内容的 `MarshalJSON`。"
 
 #: docs/go/safety.md
 msgid "A trace `Event`, `client.PreviewRequest(...)`"
-msgstr ""
+msgstr "跟踪的 `Event`、`client.PreviewRequest(...)`"
 
 #: docs/go/safety.md
 msgid "What was wrong and what the server said (its *Result Message*). Not the values of a request or a response."
-msgstr ""
+msgstr "出现了什么问题以及服务器所说的内容（它的 *Result Message*）。不含请求或响应的值。"
 
 #: docs/go/safety.md
 msgid "`fmt` and `json.Marshal` of an `*Error`, of an `*UnreadAnswer`"
-msgstr ""
+msgstr "对 `*Error`、`*UnreadAnswer` 使用 `fmt` 和 `json.Marshal`"
 
 #: docs/go/safety.md
 msgid "The error's fields; the answer it kept, never: an `UnreadAnswer` prints, with every verb, as its encoding and sizes (`UnreadAnswer{encoding: JSON, length: 93, kept: 9, bytes: <redacted>}`)."
-msgstr ""
+msgstr "错误的各字段；绝不包括它所保留的响应：`UnreadAnswer` 使用每个动词时都输出为其编码和各大小（`UnreadAnswer{encoding: JSON, length: 93, kept: 9, bytes: <redacted>}`）。"
 
 #: docs/go/safety.md
 msgid "`failure.UnreadAnswer().Bytes()` turned into `[]byte`, `.Text()`"
-msgstr ""
+msgstr "转换为 `[]byte` 的 `failure.UnreadAnswer().Bytes()`、`.Text()`"
 
 #: docs/go/safety.md
 msgid "**Everything** the error kept of an answer that could not be read: turned on by `KeepUnreadAnswer`, for diagnosing only."
-msgstr ""
+msgstr "错误为无法读取的响应所保留的**一切内容**：由 `KeepUnreadAnswer` 开启，只用于诊断。"
 
 #: docs/go/safety.md
 msgid "`[]byte(response.RawTTLV)`, `results.Raw(...)` turned into `[]byte`"
-msgstr ""
+msgstr "`[]byte(response.RawTTLV)`、转换为 `[]byte` 的 `results.Raw(...)`"
 
 #: docs/go/safety.md
 msgid "So: log errors, events, requests, responses and items freely; never log a conversion of a `Secret` or an encoded item. The examples of the package (`go doc kmipkit.Secret`, `ExampleSecret`) show what printing gives, and a test of the binding goes over every request and response type by reflection and fails if `fmt` shows the bytes of a `Secret` it was given."
-msgstr ""
+msgstr "因此：可以随意把错误、事件、请求、响应和条目记入日志；绝不要把 `Secret` 的转换结果或已编码的条目记入日志。软件包的各示例（`go doc kmipkit.Secret`、`ExampleSecret`）展示输出时给出什么，绑定的一个测试通过反射检查每个请求和响应类型，如果 `fmt` 显示了所给 `Secret` 的字节则会失败。"
 
 #: docs/go/safety.md
 msgid "A tree cannot tell a key from a certificate, so the sizes replace all bytes in an item's description: ciphertexts, IVs, signatures and certificates too."
-msgstr ""
+msgstr "条目树无法区分密钥和证书，因此在条目的描述中，所有字节都由大小代替：也包括密文、IV、签名和证书。"
 
 #: docs/go/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`InsecureSkipVerification: true`) has encryption without knowing who is at the other end."
@@ -5827,19 +5827,19 @@ msgstr "**在传输中。** 一切都在 TLS 内部传输。关闭验证（`Inse
 
 #: docs/go/stability.md
 msgid "Stability of the Go interface"
-msgstr ""
+msgstr "Go 接口的稳定性"
 
 #: docs/go/stability.md
 msgid "Part of the [Go guide](1). What can be relied on today, what can change, and how to live with that. The project's releases, versions and promises that hold for every language are in [releases](2) and [governance](3); this page is what they mean for a Go program."
-msgstr ""
+msgstr "[Go 指南](1)的一部分。目前可以依赖什么，什么可能改变，以及如何应对。项目的发布版本、各版本以及对每种语言都有效的承诺，见[发布版本](2)和[治理](3)；本页说明它们对 Go 程序意味着什么。"
 
 #: docs/go/stability.md
 msgid "`1.5.1`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.5.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.5.1` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
-msgstr ""
+msgstr "`1.5.1`，这是模块自己的版本：`bindings/go/version.go` 中的 `ModuleVersion`，以 Git 标签 `bindings/go/v1.5.1` 发布（`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`：[安装](1)）。本机库有自己的版本（`kmipkit.LibraryVersion()`，目前为 `1.5.1`）和 ABI（`kmipkit.ABIVersion()`，`2`）。"
 
 #: docs/go/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
-msgstr ""
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0 和 1.5.1。发布工作流为模块加上 Git 标签 `bindings/go/vX.Y.Z`（Go 对位于子目录中的模块所要求的形式），并创建 GitHub 发布页，其说明指明需要哪个 `kmipkit_c` 以及哪个 ABI。`go get ...@vX.Y.Z` 取得它；不涉及任何注册表。在加上标签之后，工作流向 proxy.golang.org 询问新的版本，这样代理会保留它，pkg.go.dev 会得知它（[发布版本](1)）。"
 
 #: docs/go/stability.md
 msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
@@ -5847,67 +5847,67 @@ msgstr "[`bindings/go/CHANGELOG.md`](1)：每个发布版本一个部分，尚�
 
 #: docs/go/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing."
-msgstr ""
+msgstr "按兼容性采用语义化版本。自 1.0.0 起，只有 MAJOR 版本会破坏程序：MINOR 增加内容，PATCH 进行修正，弃用的内容会在移除之前的一个 MINOR 版本中说明（[版本号说明什么](1)）。1.5.0 是唯一的例外（[原因](2)、[需要更改什么](3)）。这也是 Go 自己的规则：此后的 MAJOR 版本在其路径末尾有 `/v2`，因此 `go get -u` 绝不会取得它。在两个发布版本之间，接口可能在各提交之间改变：没有加上标签的提交不作任何承诺。"
 
 #: docs/go/stability.md
 msgid "The package and the native library"
-msgstr ""
+msgstr "软件包和本机库"
 
 #: docs/go/stability.md
 msgid "Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When the program starts, a library of another ABI stops it ([troubleshooting](1)). They work together when they have the same ABI and the library is the release of the headers or newer."
-msgstr ""
+msgstr "针对 C 头文件编译，使用它们的 ABI（`kmipkit.ABI`，`2`）。程序启动时，具有另一个 ABI 的库会使其停止（[故障排查](1)）。当两者的 ABI 相同，并且库是头文件所属的发布版本或更新的版本时，两者可以一起工作。"
 
 #: docs/go/stability.md
 msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.5.1` for 1.5.1), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
-msgstr ""
+msgstr "使用发布版本的程序在 `go.mod` 中有其版本（`github.com/garaguv/KMIPKit/bindings/go v1.5.1`），并与具有其 ABI 的 `kmipkit_c` 一起运行：即其说明所指明的 C 发布版本（对于 1.5.1 为 `c-v1.5.1`），或具有该 ABI 的更新版本。使用尚未发布的提交的程序在 `go.mod` 中则为伪版本，并需要从同一提交构建的本机库："
 
 #: docs/go/stability.md
 msgid "Keep the two the same, and write the commit down where a reviewer reads it (the project's README, the image's labels)."
-msgstr ""
+msgstr "请使两者保持相同，并在审查者能够看到的地方写下该提交（项目的 README、镜像的标签）。"
 
 #: docs/go/stability.md
 msgid "The number of each `Status`"
-msgstr ""
+msgstr "每个 `Status` 的编号"
 
 #: docs/go/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test of the library holds the list, and the Go constants take their values from the C header."
-msgstr ""
+msgstr "编号绝不会更改，也绝不会重新使用；新的类别使用下一个编号（[决策 0018](1)）。库的一个测试保存该列表，Go 常量的值取自 C 头文件。"
 
 #: docs/go/stability.md
 msgid "Which kind comes from where (`Origin()`, `ErrServer`, `ErrLibrary`)"
-msgstr ""
+msgstr "哪种类别来自哪里（`Origin()`、`ErrServer`、`ErrLibrary`）"
 
 #: docs/go/stability.md
 msgid "The constants of the specification"
-msgstr ""
+msgstr "规范的各常量"
 
 #: docs/go/stability.md
 msgid "`Tag...`, every enumeration and every mask are generated from the tables of the specification, named as it names them ([codegen.md](1)). A value never changes: it is the specification's number."
-msgstr ""
+msgstr "`Tag...`、每个枚举和每个掩码都由规范的各表生成，并按规范的名称命名（[codegen.md](1)）。值绝不改变：它是规范的编号。"
 
 #: docs/go/stability.md
 msgid "The oldest Go"
-msgstr ""
+msgstr "最旧的 Go"
 
 #: docs/go/stability.md
 msgid "1.24: `go.mod` says `go 1.24`, and CI runs every test on 1.24 and on the newest Go ([where it is tested](1))."
-msgstr ""
+msgstr "1.24：`go.mod` 中为 `go 1.24`，CI 在 1.24 和最新的 Go 上运行每个测试（[在哪里测试](1)）。"
 
 #: docs/go/stability.md
 msgid "No dependency"
-msgstr ""
+msgstr "没有依赖项"
 
 #: docs/go/stability.md
 msgid "The package imports the standard library and nothing else; `go.mod` has no `require`. A dependency added would be a change of `go.mod` that a reviewer sees."
-msgstr ""
+msgstr "软件包只导入标准库；`go.mod` 没有 `require`。加入依赖项会成为 `go.mod` 的更改，审查者会看到它。"
 
 #: docs/go/stability.md
 msgid "Everything exported by the module stays as it is until a MAJOR release: the names of types and functions, the fields of a request or a response, what a function returns. A MINOR release adds to it, in the ways below."
-msgstr ""
+msgstr "在 MAJOR 发布版本之前，模块所导出的一切都保持不变：类型和函数的名称、请求或响应的字段、函数返回什么。MINOR 发布版本以下列方式向其中增加内容。"
 
 #: docs/go/stability.md
 msgid "The generated structs follow the C header. A field added to an operation there is one more field of its request and response structs. That breaks nothing written with field names (`kmipkit.GetRequest{UniqueIdentifier: id}`), which is how every example writes them; a struct literal without field names (`kmipkit.GetRequest{id, 0, 0, 0, nil}`) stops compiling, and `go vet` already warns about those for types of another package."
-msgstr ""
+msgstr "所生成的结构与 C 头文件对应。在那里为操作增加的字段，会使其请求结构和响应结构各多一个字段。这不会破坏用字段名称书写的任何内容（`kmipkit.GetRequest{UniqueIdentifier: id}`），每个示例都这样书写；没有字段名称的结构字面量（`kmipkit.GetRequest{id, 0, 0, 0, nil}`）会无法编译，`go vet` 已经对其他软件包的类型的这种写法发出警告。"
 
 #: docs/go/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `Setting` and `Value`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
@@ -5915,343 +5915,343 @@ msgstr "对于[探测工具](1)所给出的内容，请依据 `ProbeOutcome`、`
 
 #: docs/go/stability.md
 msgid "Nothing: an enumeration is a `uint32` type, so a value the package has no constant for is sent and received as it is, and prints as its number."
-msgstr ""
+msgstr "没有：枚举是 `uint32` 类型，因此软件包没有常量的值会按原样发送和接收，并输出为其编号。"
 
 #: docs/go/stability.md
 msgid "`Status` is a number. A kind of a newer native library keeps its number and prints as `STATUS 99`. A `switch` over `failure.Kind` with a `default` handles it."
-msgstr ""
+msgstr "`Status` 是数字。来自更新的本机库的类别保留其编号，并输出为 `STATUS 99`。对 `failure.Kind` 使用带有 `default` 的 `switch` 可以处理它。"
 
 #: docs/go/stability.md
 msgid "`Message`, `Hint`, `Detail()` and the lines of the logs are for people, and change between versions: decide by `Kind`, `Origin()` and `ResultReason`."
-msgstr ""
+msgstr "`Message`、`Hint`、`Detail()` 和日志的各行供人阅读，并在各版本之间改变：请依据 `Kind`、`Origin()` 和 `ResultReason` 作出决定。"
 
 #: docs/go/stability.md
 msgid "An `EventKind` of its own number, with its `Text`."
-msgstr ""
+msgstr "具有自己编号的 `EventKind`，带有其 `Text`。"
 
 #: docs/go/stability.md
 msgid "A new field of `Options`, whose zero value is the library's default: code that does not set it is unchanged."
-msgstr ""
+msgstr "`Options` 的新字段，其零值为库的默认值：没有设置它的代码不变。"
 
 #: docs/go/stability.md
 msgid "Go itself"
-msgstr ""
+msgstr "Go 自身"
 
 #: docs/go/stability.md
 msgid "The package is cgo and will stay cgo: the client is the native library ([decision 0020](1)). A pure-Go KMIP client is not planned."
-msgstr ""
+msgstr "软件包使用 cgo，并将继续使用 cgo：客户端就是本机库（[决策 0020](1)）。没有计划提供纯 Go 的 KMIP 客户端。"
 
 #: docs/go/stability.md
 msgid "What the package relies on beyond cgo itself; both are in Go 1.24."
-msgstr ""
+msgstr "除 cgo 自身之外软件包所依赖的内容；两者都在 Go 1.24 中。"
 
 #: docs/go/stability.md
 msgid "Not decided: there is no policy, such as \"the two newest Go releases\" (the ones the Go project supports). Raising it changes the `go` line of `go.mod`, and with `GOTOOLCHAIN=local` an older Go then says so."
-msgstr ""
+msgstr "尚未决定：没有诸如“最新的两个 Go 发布版本”（即 Go 项目所支持的版本）之类的政策。提高它会更改 `go.mod` 的 `go` 行，使用 `GOTOOLCHAIN=local` 时，更旧的 Go 会说明这一点。"
 
 #: docs/go/stability.md
 msgid "The changelog of each release says what it changed or removed, under *Changed* and *Removed*. To move:"
-msgstr ""
+msgstr "每个发布版本的变更日志在 *Changed* 和 *Removed* 之下说明更改或移除了什么。更换版本："
 
 #: docs/go/stability.md
 msgid "Read the changelog's sections between the two versions; to follow commits that are not released, `git log <old>..<new> -- bindings/go crates/kmipkit-ffi crates/kmipkit` in a clone."
-msgstr ""
+msgstr "请阅读变更日志中两个版本之间的各部分；要跟进尚未发布的提交，请在克隆的仓库中运行 `git log <old>..<new> -- bindings/go crates/kmipkit-ffi crates/kmipkit`。"
 
 #: docs/go/stability.md
 msgid "`go get github.com/garaguv/KMIPKit/bindings/go@vX.Y.Z` (or `@<commit>`), and take the native library of the same release (the C release its notes name) or build it from the same commit. The compiler finds what was renamed. What it cannot find is a change of behaviour: a default, what is retried, what is validated. Those are what to read for in the changelog (and in the commits)."
-msgstr ""
+msgstr "运行 `go get github.com/garaguv/KMIPKit/bindings/go@vX.Y.Z`（或 `@<commit>`），并使用同一发布版本的本机库（其说明所指明的 C 发布版本），或从同一提交构建它。编译器会发现重命名的内容。它无法发现的是行为的更改：默认值、什么会重试、检查什么。请在变更日志（以及各提交）中查看这些内容。"
 
 #: docs/go/stability.md
 msgid "Build the program with `go build -a` once, if the library is found through pkg-config ([why](1)), and deploy it with the new native library, never one of them alone."
-msgstr ""
+msgstr "如果通过 pkg-config 找到库，请用 `go build -a` 构建程序一次（[原因](1)），并与新的本机库一起部署，绝不要只部署其中一个。"
 
 #: docs/go/stability.md
 msgid "Anything signed with a key of the project: the tag of the module is not signed; Go's checksum database (sum.golang.org) records the module's hash the first time it is fetched. The C archives have GitHub's attestations, not a signature of the project ([checking a download](1))."
-msgstr ""
+msgstr "用项目的密钥签名的任何内容：模块的 Git 标签没有签名；Go 的校验和数据库（sum.golang.org）在首次取得模块时记录其哈希。C 归档具有 GitHub 的证明，而不是项目的签名（[检查下载内容](1)）。"
 
 #: docs/go/stability.md
 msgid "A check, when the program starts, that the native library is the very build the package was compiled against: the package checks the ABI, not the release."
-msgstr ""
+msgstr "在程序启动时检查本机库是否就是软件包编译时所针对的那个构建：软件包检查 ABI，而不检查发布版本。"
 
 #: docs/go/stability.md
 msgid "No tool in CI (`apidiff`, `gorelease`) compares the Go interface between commits."
-msgstr ""
+msgstr "CI 中没有工具（`apidiff`、`gorelease`）在各提交之间比较 Go 接口。"
 
 #: docs/go/stability.md
 msgid "A policy for raising the minimum Go."
-msgstr ""
+msgstr "关于提高最低 Go 版本的政策。"
 
 #: docs/go/stability.md
 msgid "Tested cross-compiling, fully static binaries, musl, or Linux on arm64 ([what cgo costs](1))."
-msgstr ""
+msgstr "经过测试的交叉编译、完全静态的二进制文件、musl 或 arm64 上的 Linux（[cgo 的代价](1)）。"
 
 #: bindings/go-terraform/README.md
 msgid "terraform-provider-kmip"
-msgstr ""
+msgstr "terraform-provider-kmip"
 
 #: bindings/go-terraform/README.md
 msgid "The Terraform and OpenTofu provider of [KMIPKit](1): the keys of any KMIP 2.0, 2.1 or 3.0 server as resources. `terraform apply` creates them, `plan` shows what changed outside Terraform, `import` adopts those that exist, and `destroy` retires them, **for ever** unless you say otherwise."
-msgstr ""
+msgstr "[KMIPKit](1) 的 Terraform 和 OpenTofu provider：以资源的形式管理任何 KMIP 2.0、2.1 或 3.0 服务器的密钥。`terraform apply` 创建它们，`plan` 显示在 Terraform 之外更改了什么，`import` 接管已存在的密钥，`destroy` 使它们退役，除非你另行指定，否则是**永久的**。"
 
 #: bindings/go-terraform/README.md
 msgid "The guide, with how to install it: [docs/terraform.md](1). The arguments: [docs/index.md](2)."
-msgstr ""
+msgstr "指南，包括如何安装它：[docs/terraform.md](1)。各参数：[docs/index.md](2)。"
 
 #: bindings/go-terraform/README.md
 msgid "The source is [`bindings/go-terraform`](1) of the repository of KMIPKit, where issues and changes go. What the registries read goes to a repository of its own, with no source in it. From a clone, with Go, Rust and OpenSSL 3:"
-msgstr ""
+msgstr "源代码为 KMIPKit 仓库的 [`bindings/go-terraform`](1)，issue 和更改都提交到那里。各注册表所读取的内容放在单独的仓库中，其中没有源代码。使用 Go、Rust 和 OpenSSL 3，从克隆的仓库："
 
 #: bindings/go-terraform/README.md
 msgid "The changes: [CHANGELOG.md](1). Licence: Apache-2.0."
-msgstr ""
+msgstr "更改内容：[CHANGELOG.md](1)。许可证：Apache-2.0。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "page_title: \"KMIP Provider\" description: |- Manages the keys and secrets of any KMIP 2.0, 2.1 or 3.0 server."
-msgstr ""
+msgstr "page_title: \"KMIP Provider\" description: |- 管理任何 KMIP 2.0、2.1 或 3.0 服务器的密钥和机密。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "KMIP Provider"
-msgstr ""
+msgstr "KMIP provider"
 
 #: bindings/go-terraform/docs/index.md
 msgid "Manages the keys and secrets of a key manager (KMS, HSM, key server) that speaks KMIP 2.0, 2.1 or 3.0, of any vendor: `terraform apply` creates them, `plan` shows what changed outside Terraform, `import` adopts those that exist, and `destroy` retires them. It is built on [KMIPKit](1), and needs Terraform or OpenTofu 1.11.1 or later."
-msgstr ""
+msgstr "管理支持 KMIP 2.0、2.1 或 3.0 的任何厂商的密钥管理器（KMS、HSM、密钥服务器）的密钥和机密：`terraform apply` 创建它们，`plan` 显示在 Terraform 之外更改了什么，`import` 接管已存在的内容，`destroy` 使它们退役。它基于 [KMIPKit](1) 构建，需要 Terraform 或 OpenTofu 1.11.1 或更高版本。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "~> **`terraform destroy` destroys the keys on the server, for ever.** What they encrypted can never be opened again, and KMIP has no undo. So does a change that replaces a key: the plan says so (`must be replaced`), with a warning. Read [Destroying](1) before using this provider with keys that matter."
-msgstr ""
+msgstr "~> **`terraform destroy` 会永远销毁服务器上的密钥。** 它们加密过的内容再也无法打开，KMIP 没有撤销的方式。会替换密钥的更改也是如此：计划会说明这一点（`must be replaced`），并给出警告。在对重要的密钥使用该 provider 之前，请阅读[销毁](1)。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "A resource that is destroyed, or replaced, is revoked if it is *Active* and then destroyed on the server. To avoid it:"
-msgstr ""
+msgstr "销毁或替换资源时，如果它为 *Active*，会将其吊销，然后在服务器上销毁。要避免这种情况："
 
 #: bindings/go-terraform/docs/index.md
 msgid "`lifecycle { prevent_destroy = true }` makes Terraform refuse every plan that would destroy or replace the resource. Use it for each key that protects data."
-msgstr ""
+msgstr "`lifecycle { prevent_destroy = true }` 使 Terraform 拒绝每个会销毁或替换该资源的计划。请对每个保护数据的密钥使用它。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`skip_destroy = true` makes Terraform forget the object and leave it on the server as it is. Apply it **before** the destroy: what counts is the value in the state."
-msgstr ""
+msgstr "`skip_destroy = true` 使 Terraform 不再管理该对象，并将其原样留在服务器上。请在销毁**之前**应用它：起作用的是状态中的值。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "A `removed` block takes a resource out of the state without touching the server, as does `terraform state rm`:"
-msgstr ""
+msgstr "`removed` 块把资源从状态中移除，而不改动服务器，`terraform state rm` 也是如此："
 
 #: bindings/go-terraform/docs/index.md
 msgid "A key to be replaced by another while both are needed (what one encrypted is still to be read) is not a change of its resource: write a second resource, and take the first away when nothing needs it."
-msgstr ""
+msgstr "如果要用另一个密钥代替某个密钥，而在一段时间内两者都需要（仍要读取其中一个所加密的内容），这不是对其资源的更改：请编写第二个资源，并在没有任何内容需要第一个时将其移除。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "What is in the state"
-msgstr ""
+msgstr "状态中有什么"
 
 #: bindings/go-terraform/docs/index.md
 msgid "The identifiers, names, states and attributes of the objects: never a key, which does not leave the server, nor the value of a `kmip_secret_data`, which is a write-only argument. The settings of the provider are not in the state either. A saved plan has those the configuration gives: give `password`, `key_passphrase` and the PEM text of `key` in the environment or as ephemeral variables, and they are not in it. `key` as the path of a file puts only the path there."
-msgstr ""
+msgstr "各对象的标识符、名称、状态和属性：绝不包括密钥，它不会离开服务器；也不包括 `kmip_secret_data` 的值，它是只写参数。provider 的各设置也不在状态中。已保存的计划含有由配置给出的设置：请在环境中或以 ephemeral 变量给出 `password`、`key_passphrase` 和 `key` 的 PEM 文本，这样它们就不在其中。以文件路径给出 `key` 时，只会在其中放入该路径。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "What changes in place"
-msgstr ""
+msgstr "哪些内容就地更改"
 
 #: bindings/go-terraform/docs/index.md
 msgid "The name, the custom attributes and the activation. KMIP has no way to change the algorithm, the length, the curve, the usage or the value of an object, so changing one of them replaces it."
-msgstr ""
+msgstr "名称、自定义属性和激活。KMIP 没有办法更改对象的算法、长度、曲线、用途或值，因此更改其中之一会替换该对象。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "Names of KMIP"
-msgstr ""
+msgstr "KMIP 的名称"
 
 #: bindings/go-terraform/docs/index.md
 msgid "Algorithms, curves, usages, types and states are written as the KMIP specification names them: `AES`, `ML-KEM-768`, `P-256`, `Wrap Key`. A wrong name is an error of `terraform validate` that lists the right ones. The names a vendor gives to values of its own are known too."
-msgstr ""
+msgstr "算法、曲线、用途、类型和状态按 KMIP 规范的名称书写：`AES`、`ML-KEM-768`、`P-256`、`Wrap Key`。错误的名称为 `terraform validate` 的错误，并列出正确的名称。也支持厂商为自有的值所给出的名称。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "One whose description names an environment variable can come from it; the configuration wins. They are those of the [command line `kmipkit`](1), and `KMIP_KEY_PASSPHRASE`, but not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor `KMIP_SERVER`, which the provider does not read: the password comes from `password` or `KMIP_PASSWORD`. `insecure` and `vendors` have none. All must be known when Terraform plans: a server made by the same configuration needs an apply of its own first."
-msgstr ""
+msgstr "如果某个参数的说明指明了环境变量，就可以从该变量给出；配置优先。它们就是[命令行 `kmipkit`](1) 的变量，以及 `KMIP_KEY_PASSPHRASE`，但不包括 provider 不读取的 `KMIP_PASSWORD_FILE`、`KMIP_CONFIG` 和 `KMIP_SERVER`：密码来自 `password` 或 `KMIP_PASSWORD`。`insecure` 和 `vendors` 没有环境变量。在 Terraform 制定计划时，全部参数都必须已知：由同一配置创建的服务器，需要先单独进行一次 apply。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`ca` (text) The CA certificates the server is verified with: a PEM file, or the PEM text itself. `KMIP_CA`. Without it, those `SSL_CERT_FILE` and `SSL_CERT_DIR` name: the provider has its own OpenSSL, which does not know where the system keeps its."
-msgstr ""
+msgstr "`ca`（文本）用于验证服务器的 CA 证书：PEM 文件，或 PEM 文本自身。`KMIP_CA`。没有它时，使用 `SSL_CERT_FILE` 和 `SSL_CERT_DIR` 所指明的证书：provider 有自己的 OpenSSL，它不知道系统把自己的证书保存在哪里。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cert` (text) The client certificate, with `key`: a PEM file, or the PEM text itself. `KMIP_CERT`."
-msgstr ""
+msgstr "`cert`（文本）客户端证书，与 `key` 一起使用：PEM 文件，或 PEM 文本自身。`KMIP_CERT`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cipher_list` (text) The cipher suites of TLS 1.2, as OpenSSL names them, separated by colons. `KMIP_CIPHER_LIST`. Default: OpenSSL's."
-msgstr ""
+msgstr "`cipher_list`（文本）TLS 1.2 的密码套件，采用 OpenSSL 的名称，用冒号分隔。`KMIP_CIPHER_LIST`。默认值：OpenSSL 的默认值。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`cipher_suites` (text) The cipher suites of TLS 1.3, separated by colons: `TLS_AES_256_GCM_SHA384`. `KMIP_CIPHER_SUITES`. Default: OpenSSL's."
-msgstr ""
+msgstr "`cipher_suites`（文本）TLS 1.3 的密码套件，用冒号分隔：`TLS_AES_256_GCM_SHA384`。`KMIP_CIPHER_SUITES`。默认值：OpenSSL 的默认值。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`connect_timeout` (text) The longest that connecting may take. `KMIP_CONNECT_TIMEOUT`, in seconds. Default: that of `timeout`."
-msgstr ""
+msgstr "`connect_timeout`（文本）连接最多可以用多长时间。`KMIP_CONNECT_TIMEOUT`，以秒为单位。默认值：`timeout` 的值。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`connection` (text) `persistent`, or `per-request` for a server that closes the connection after its answer. `KMIP_CONNECTION`. Default: `persistent`."
-msgstr ""
+msgstr "`connection`（文本）`persistent`，对于在响应之后关闭连接的服务器则为 `per-request`。`KMIP_CONNECTION`。默认值：`persistent`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`crl_file` (text) A PEM file with the revocation lists that the server's certificate and its chain are looked for in: that of every authority of the chain. `KMIP_CRL_FILE`. Default: nothing is checked."
-msgstr ""
+msgstr "`crl_file`（文本）含有吊销列表的 PEM 文件，在其中查找服务器的证书及其证书链：需要证书链中每个 CA 的列表。`KMIP_CRL_FILE`。默认值：不作任何检查。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_identifier` (text) The device identifier. `KMIP_DEVICE_IDENTIFIER`."
-msgstr ""
+msgstr "`device_identifier`（文本）设备标识符。`KMIP_DEVICE_IDENTIFIER`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_password` (text, sensitive) The password of the device. `KMIP_DEVICE_PASSWORD`."
-msgstr ""
+msgstr "`device_password`（文本，敏感）设备的密码。`KMIP_DEVICE_PASSWORD`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`device_serial_number` (text) The serial number of a Device credential, sent with every request to a server that knows its clients by it. Any attribute of the device sends it. `KMIP_DEVICE_SERIAL_NUMBER`."
-msgstr ""
+msgstr "`device_serial_number`（文本）Device 凭据的序列号，随每个请求发送给通过它识别客户端的服务器。给出设备的任何属性都会发送该凭据。`KMIP_DEVICE_SERIAL_NUMBER`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`exchange_timeout` (text) The longest that a request and its whole answer may take. `KMIP_EXCHANGE_TIMEOUT`, in seconds. Default: 2 minutes."
-msgstr ""
+msgstr "`exchange_timeout`（文本）请求及其全部响应最多可以用多长时间。`KMIP_EXCHANGE_TIMEOUT`，以秒为单位。默认值：2 分钟。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`groups` (text) The key exchange groups of TLS, separated by colons, the first preferred: `X25519MLKEM768:x25519`. `KMIP_GROUPS`. Default: OpenSSL's."
-msgstr ""
+msgstr "`groups`（文本）TLS 的密钥交换组，用冒号分隔，第一个优先：`X25519MLKEM768:x25519`。`KMIP_GROUPS`。默认值：OpenSSL 的默认值。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`host` (text) The server. Required, here or in `KMIP_HOST`."
-msgstr ""
+msgstr "`host`（文本）服务器。必需，在这里或在 `KMIP_HOST` 中给出。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`https_path` (text) The path of the requests over HTTPS. `KMIP_HTTPS_PATH`. Default: `/kmip`."
-msgstr ""
+msgstr "`https_path`（文本）使用 HTTPS 时各请求的路径。`KMIP_HTTPS_PATH`。默认值：`/kmip`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`insecure` (true or false) Do not verify the server's certificate: whoever answers gets your credentials and your secrets. For tests only. Default: `false`."
-msgstr ""
+msgstr "`insecure`（true 或 false）不验证服务器的证书：无论由谁响应，都会得到你的凭据和机密。只用于测试。默认值：`false`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`key` (text, sensitive) The private key of the client certificate: a PEM file, or the PEM text itself. `KMIP_KEY`."
-msgstr ""
+msgstr "`key`（文本，敏感）客户端证书的私钥：PEM 文件，或 PEM 文本自身。`KMIP_KEY`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`key_passphrase` (text, sensitive) The passphrase of `key`, if it is encrypted. `KMIP_KEY_PASSPHRASE`."
-msgstr ""
+msgstr "`key_passphrase`（文本，敏感）`key` 的口令，如果它已加密。`KMIP_KEY_PASSPHRASE`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`kmip_version` (text) `2.0`, `2.1` or `3.0`. `KMIP_VERSION`. Default: agreed with the server."
-msgstr ""
+msgstr "`kmip_version`（文本）`2.0`、`2.1` 或 `3.0`。`KMIP_VERSION`。默认值：与服务器协商。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`machine_identifier` (text) The machine identifier of the device. `KMIP_MACHINE_IDENTIFIER`."
-msgstr ""
+msgstr "`machine_identifier`（文本）设备的机器标识符。`KMIP_MACHINE_IDENTIFIER`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`maximum_tls_version` (text) The newest TLS offered: `1.2` or `1.3`. `KMIP_MAXIMUM_TLS_VERSION`. Default: `1.3`."
-msgstr ""
+msgstr "`maximum_tls_version`（文本）所提供的最新 TLS 版本：`1.2` 或 `1.3`。`KMIP_MAXIMUM_TLS_VERSION`。默认值：`1.3`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`media_identifier` (text) The media identifier of the device. `KMIP_MEDIA_IDENTIFIER`."
-msgstr ""
+msgstr "`media_identifier`（文本）设备的介质标识符。`KMIP_MEDIA_IDENTIFIER`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`minimum_tls_version` (text) The oldest TLS accepted: `1.2` or `1.3`. `KMIP_MINIMUM_TLS_VERSION`. Default: `1.2`."
-msgstr ""
+msgstr "`minimum_tls_version`（文本）所接受的最旧 TLS 版本：`1.2` 或 `1.3`。`KMIP_MINIMUM_TLS_VERSION`。默认值：`1.2`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`network_identifier` (text) The network identifier of the device. `KMIP_NETWORK_IDENTIFIER`."
-msgstr ""
+msgstr "`network_identifier`（文本）设备的网络标识符。`KMIP_NETWORK_IDENTIFIER`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`password` (text, sensitive) Its password. `KMIP_PASSWORD`."
-msgstr ""
+msgstr "`password`（文本，敏感）它的密码。`KMIP_PASSWORD`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`pkcs12` (text) A PKCS#12 file with the client certificate and its key, instead of `cert` and `key`. `KMIP_PKCS12`."
-msgstr ""
+msgstr "`pkcs12`（文本）含有客户端证书及其密钥的 PKCS#12 文件，代替 `cert` 和 `key`。`KMIP_PKCS12`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`pkcs12_password` (text, sensitive) The password of the archive. `KMIP_PKCS12_PASSWORD`."
-msgstr ""
+msgstr "`pkcs12_password`（文本，敏感）归档的密码。`KMIP_PKCS12_PASSWORD`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`port` (number) Its port. `KMIP_PORT`. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998."
-msgstr ""
+msgstr "`port`（数字）它的端口。`KMIP_PORT`。默认值：5696，使用 HTTPS 时也是如此，而 Cosmian KMS 的 HTTPS 在 9998 上。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`profile` (text) The server's profile, product and version: `Cosmian KMS 5.30.0`. `KMIP_PROFILE`. Default: standard KMIP."
-msgstr ""
+msgstr "`profile`（文本）服务器的 profile，即产品和版本：`Cosmian KMS 5.30.0`。`KMIP_PROFILE`。默认值：标准 KMIP。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`profile_file` (text) A profile file to load first; `profile` then names it. `KMIP_PROFILE_FILE`."
-msgstr ""
+msgstr "`profile_file`（文本）要先加载的 profile 文件；之后由 `profile` 指明它。`KMIP_PROFILE_FILE`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`server_name` (text) The name the server's certificate is checked against, when it is not the host. `KMIP_SERVER_NAME`."
-msgstr ""
+msgstr "`server_name`（文本）检查服务器证书时所对照的名称，如果与主机不同。`KMIP_SERVER_NAME`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`signature_algorithms` (text) The signature algorithms of the TLS handshake, separated by colons: `ecdsa_secp384r1_sha384`. `KMIP_SIGNATURE_ALGORITHMS`. Default: OpenSSL's."
-msgstr ""
+msgstr "`signature_algorithms`（文本）TLS 握手的签名算法，用冒号分隔：`ecdsa_secp384r1_sha384`。`KMIP_SIGNATURE_ALGORITHMS`。默认值：OpenSSL 的默认值。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`timeout` (text) The longest that connecting, a read or a write may take, as `10s` or `2m`. `KMIP_TIMEOUT`, in seconds. Default: 30 seconds."
-msgstr ""
+msgstr "`timeout`（文本）连接、一次读取或一次写入最多可以用多长时间，例如 `10s` 或 `2m`。`KMIP_TIMEOUT`，以秒为单位。默认值：30 秒。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`transport` (text) `ttlv-tls`, `ttlv-https`, `json-https` or `xml-https`. `KMIP_TRANSPORT`. Default: `ttlv-tls`."
-msgstr ""
+msgstr "`transport`（文本）`ttlv-tls`、`ttlv-https`、`json-https` 或 `xml-https`。`KMIP_TRANSPORT`。默认值：`ttlv-tls`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`username` (text) A user name sent with every request. `KMIP_USERNAME`."
-msgstr ""
+msgstr "`username`（文本）随每个请求发送的用户名。`KMIP_USERNAME`。"
 
 #: bindings/go-terraform/docs/index.md
 msgid "`vendors` (list of texts) The products the server is, whose names KMIPKit then knows, each with its version or without it: `Cosmian KMS 5.30.0`. A profile already says its own."
-msgstr ""
+msgstr "`vendors`（文本列表）服务器是哪些产品，使 KMIPKit 知道它们的名称，每个可以带有版本或不带版本：`Cosmian KMS 5.30.0`。profile 已经说明自己的产品。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "page_title: \"kmip_symmetric_key Resource - KMIP\" description: |- A symmetric key the server makes."
-msgstr ""
+msgstr "page_title: \"kmip_symmetric_key Resource - KMIP\" description: |- 由服务器创建的对称密钥。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "kmip_symmetric_key (Resource)"
-msgstr ""
+msgstr "kmip_symmetric_key（资源）"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "A symmetric key the server makes. The key itself never leaves the server, and is not in the state."
-msgstr ""
+msgstr "由服务器创建的对称密钥。密钥自身绝不会离开服务器，也不在状态中。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "~> Destroying this resource, or changing its algorithm, length or usage, destroys the key on the server **for ever**. See [Destroying](1)."
-msgstr ""
+msgstr "~> 销毁该资源，或更改其算法、长度或用途，会**永远**销毁服务器上的密钥。见[销毁](1)。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "Arguments and attributes"
-msgstr ""
+msgstr "参数和属性"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`algorithm` (text) Its *Cryptographic Algorithm* as KMIP names it, such as `AES`. Changing it replaces the key."
-msgstr ""
+msgstr "`algorithm`（文本）它的 *Cryptographic Algorithm*，采用 KMIP 的名称，例如 `AES`。更改它会替换密钥。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`length` (number) Its length in bits, such as `256`. Changing it replaces the key."
-msgstr ""
+msgstr "`length`（数字）它的长度，以位为单位，例如 `256`。更改它会替换密钥。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`name` (text) Its *Name*. Changed in place."
-msgstr ""
+msgstr "`name`（文本）它的 *Name*。就地更改。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`usage` (set of texts) What the key may do, its *Cryptographic Usage Mask*: names as KMIP writes them, such as `Encrypt`, `Decrypt`, `Wrap Key`, `Unwrap Key`. Changing it replaces the key: KMIP does not let a client change it."
-msgstr ""
+msgstr "`usage`（文本集合）密钥可以做什么，即它的 *Cryptographic Usage Mask*：采用 KMIP 书写的名称，例如 `Encrypt`、`Decrypt`、`Wrap Key`、`Unwrap Key`。更改它会替换密钥：KMIP 不允许客户端更改它。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`activate` (true or false) Make the object *Active*, so that it can be used. With `false` Terraform leaves its state alone: a new object is *Pre-Active* unless the server says otherwise. An object that is Active stays so when this changes to `false`: KMIP has no way back. Default: `true`."
-msgstr ""
+msgstr "`activate`（true 或 false）使对象成为 *Active*，这样就可以使用它。为 `false` 时，Terraform 不改动其状态：除非服务器另行指定，否则新的对象为 *Pre-Active*。已为 Active 的对象在它改为 `false` 时保持不变：KMIP 没有办法恢复。默认值：`true`。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`custom_attributes` (map of texts) Attributes of your own, text by name. The key `name` is the attribute of the client's vendor `x`, as KMIP keeps for custom attributes; `vendor:name` is that of another vendor. Those the object has and this does not name are left alone."
-msgstr ""
+msgstr "`custom_attributes`（文本映射）你自己的属性，按名称给出文本。键 `name` 是客户端的厂商 `x` 的属性，KMIP 将其保留用于自定义属性；`vendor:name` 是另一个厂商的属性。对象具有而这里没有指明的属性不受影响。"
 
 #: bindings/go-terraform/docs/resources/symmetric_key.md
 msgid "`skip_destroy` (true or false) Leave the object on the server when Terraform destroys or replaces the resource, and only forget it. Apply it before the destroy: what counts is the value in the state. Default: `false`: the object is revoked and destroyed, **which cannot be undone**."
