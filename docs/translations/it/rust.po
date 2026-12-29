@@ -2883,7 +2883,7 @@ msgstr "Il registro è l'unico file che scrivono `run` e `cleanup_run`. L'esecuz
 
 #: docs/rust/vendors.md
 msgid "Part of the [Rust guide](1). KMIP lets a product add tags of its own (`540000` to `54FFFF`) and values to the enumerations of the standard (from `80000000`). A program that uses only what KMIP defines needs nothing of this page. Why the library never takes a vendor's number for anything until the program says whose it is, how the tables are made, and how a vendor is added, is the same in every language and is in [vendors.md](2)."
-msgstr "Parte della [guida di Rust](1). KMIP permette a un prodotto di aggiungere tag propri (da `540000` a `54FFFF`) e valori alle enumerazioni dello standard (da `80000000`). Un programma che usa solo ciò che definisce KMIP non ha bisogno di nulla di questa pagina. Perché la libreria non prende mai per nulla il numero di un produttore finché il programma non dice di chi è, come sono fatte le tabelle, e come si aggiunge un produttore, è uguale in ogni linguaggio ed è in [vendors.md](2)."
+msgstr "Parte della [guida di Rust](1). KMIP permette a un prodotto di aggiungere tag propri (da `540000` a `54FFFF`) e valori alle enumerazioni dello standard (da `80000000`). Un programma che usa solo ciò che definisce KMIP non ha bisogno di nulla di questa pagina. Perché la libreria non dà mai nessun significato al numero di un produttore finché il programma non dice di chi è, come sono fatte le tabelle, e come si aggiunge un produttore, è uguale in ogni linguaggio ed è in [vendors.md](2)."
 
 #: docs/rust/vendors.md
 msgid "What the crate has"
