@@ -173,8 +173,8 @@ def test_common_agility_serials_of_each_key(tmp_path: Path) -> None:
         return True
 
     assert taken("both", "two", "2") and taken("both", "one", "9")
-    for trusted, signer, serial, said in rows("agility_serials_of_each_key"):
-        assert taken(trusted, signer, serial) == (said == "taken"), (trusted, signer, serial)
+    for trusted, signer, number, said in rows("agility_serials_of_each_key"):
+        assert taken(trusted, signer, number) == (said == "taken"), (trusted, signer, number)
 
 
 def test_common_agility_old_keys_of_a_reencryption(server: Server) -> None:

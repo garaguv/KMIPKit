@@ -314,11 +314,29 @@ final class Native {
 
     /**
      * The encoding the answer that could not be read arrived in
-     * ({@code KMIP_ENCODING_*}); 0, {@code KMIP_ENCODING_TTLV}, also if nothing was kept.
+     * ({@code KMIP_ENCODING_*}), kept or not: before 1.6.0, {@code KMIP_ENCODING_TTLV} if it
+     * was not kept. 0, {@code KMIP_ENCODING_TTLV}, also for an error of anything else:
+     * {@code kmip_error_has_unread_answer} tells it.
      */
     static int kmip_error_unread_answer_encoding(MemorySegment error) {
         try {
             return (int) KMIP_ERROR_UNREAD_ANSWER_ENCODING.invokeExact(error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ERROR_HAS_UNREAD_ANSWER =
+        Library.function("kmip_error_has_unread_answer", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS));
+
+    /**
+     * Whether the error is that an answer arrived whole and could not be read,
+     * also if the call was not told to keep it: {@code kmip_error_unread_answer_encoding}
+     * says the encoding it arrived in. From 1.6.0 on.
+     */
+    static boolean kmip_error_has_unread_answer(MemorySegment error) {
+        try {
+            return (boolean) KMIP_ERROR_HAS_UNREAD_ANSWER.invokeExact(error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -749,6 +767,24 @@ final class Native {
     static MemorySegment kmip_item_clone(MemorySegment item) {
         try {
             return (MemorySegment) KMIP_ITEM_CLONE.invokeExact(item);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_ITEM_EQUAL =
+        Library.function("kmip_item_equal", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS, ADDRESS));
+
+    /**
+     * Whether two items are the same: the tag, the type and the value of each, and
+     * of all that is inside, in the same order. A <em>Big Integer</em> is its bytes: {@code 01}
+     * is not {@code 00 01}, though TTLV may write both alike. Two null are equal, and a
+     * null is equal to no item; nor is one nested deeper than 128 levels. From
+     * 1.6.0 on.
+     */
+    static boolean kmip_item_equal(MemorySegment item, MemorySegment other) {
+        try {
+            return (boolean) KMIP_ITEM_EQUAL.invokeExact(item, other);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -2540,6 +2576,28 @@ final class Native {
         }
     }
 
+    private static final MethodHandle KMIP_CLIENT_COPY_TLS_DETAILS =
+        Library.function("kmip_client_copy_tls_details", FunctionDescriptor.of(JAVA_BOOLEAN, ADDRESS, ADDRESS, ADDRESS, ADDRESS));
+
+    /**
+     * What TLS agreed on for the connection the client has open, all of it at
+     * once: its version, cipher suite and key exchange group, as
+     * {@code kmip_client_copy_tls_detail} says each. The three are of one connection:
+     * asked for one by one, a transport of the caller that connects again between
+     * two of them may answer of two. Each text is for the caller to free with
+     * {@code kmip_string_free}, and null when it is not known (a key exchange may use no
+     * group); a place that is null is not written. False, with the three null,
+     * when no connection is open, when the transport is not TLS or if {@code client} is
+     * null. From 1.6.0 on.
+     */
+    static boolean kmip_client_copy_tls_details(MemorySegment client, MemorySegment version, MemorySegment cipherSuite, MemorySegment group) {
+        try {
+            return (boolean) KMIP_CLIENT_COPY_TLS_DETAILS.invokeExact(client, version, cipherSuite, group);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
     private static final MethodHandle KMIP_CLIENT_ADD_CREDENTIAL =
         Library.function("kmip_client_add_credential", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
 
@@ -3427,6 +3485,25 @@ final class Native {
     static int kmip_batch_set_call(MemorySegment batchPointer, MemorySegment call, MemorySegment error) {
         try {
             return (int) KMIP_BATCH_SET_CALL.invokeExact(batchPointer, call, error);
+        } catch (Throwable failure) {
+            throw Library.rethrow(failure);
+        }
+    }
+
+    private static final MethodHandle KMIP_BATCH_CLEAR_SETTINGS =
+        Library.function("kmip_batch_clear_settings", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS));
+
+    /**
+     * Takes back what was said of how the batch is sent, as if nothing had been:
+     * {@code kmip_batch_set_error_continuation}, {@code kmip_batch_set_asynchronous},
+     * {@code kmip_batch_set_any_order} and {@code kmip_batch_set_call}, but for its
+     * {@code values_as_given}, which is of the requests. Its requests stay as they are.
+     * For a batch that is sent again after an attempt that sent nothing, and in
+     * another way. From 1.6.0 on.
+     */
+    static int kmip_batch_clear_settings(MemorySegment batchPointer, MemorySegment error) {
+        try {
+            return (int) KMIP_BATCH_CLEAR_SETTINGS.invokeExact(batchPointer, error);
         } catch (Throwable failure) {
             throw Library.rethrow(failure);
         }
@@ -7196,6 +7273,7 @@ final class Native {
         "kmip_error_unread_answer",
         "kmip_error_unread_answer_length",
         "kmip_error_unread_answer_encoding",
+        "kmip_error_has_unread_answer",
         "kmip_error_unread_answer_text",
         "kmip_error_get_values",
         "kmip_error_clone",
@@ -7222,6 +7300,7 @@ final class Native {
         "kmip_item_text_of",
         "kmip_item_add",
         "kmip_item_clone",
+        "kmip_item_equal",
         "kmip_item_memory",
         "kmip_item_free",
         "kmip_item_tag",
@@ -7327,6 +7406,7 @@ final class Native {
         "kmip_client_free",
         "kmip_client_version",
         "kmip_client_copy_tls_detail",
+        "kmip_client_copy_tls_details",
         "kmip_client_add_credential",
         "kmip_client_remove_credential",
         "kmip_client_add_vendor",
@@ -7377,6 +7457,7 @@ final class Native {
         "kmip_batch_set_asynchronous",
         "kmip_batch_set_any_order",
         "kmip_batch_set_call",
+        "kmip_batch_clear_settings",
         "kmip_batch_add",
         "kmip_batch_add_operation",
         "kmip_batch_set_ephemeral",
