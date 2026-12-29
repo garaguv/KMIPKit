@@ -3511,23 +3511,23 @@ msgstr "`random_iv` 要求服务器生成它，响应中会有它。没有该参
 
 #: docs/c/cryptography.md
 msgid "Decrypting with other additional data, or a changed ciphertext"
-msgstr ""
+msgstr "使用不同的附加认证数据或已更改的密文进行解密"
 
 #: docs/c/cryptography.md
 msgid "The server refuses: `KMIP_STATUS_SERVER`. It is how tampering shows."
-msgstr ""
+msgstr "服务器会拒绝：`KMIP_STATUS_SERVER`。篡改就是这样显现的。"
 
 #: docs/c/cryptography.md
 msgid "Needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT` and `_DECRYPT` in its usage mask, and to be active."
-msgstr ""
+msgstr "用途掩码中需要 `KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT` 和 `_DECRYPT`，并且必须处于激活状态。"
 
 #: docs/c/cryptography.md
 msgid "Both the plaintext and the ciphertext of a response are erased when the response is freed: the library cannot tell which of the two a *Data* field holds."
-msgstr ""
+msgstr "释放响应时，会擦除其中的明文和密文：库无法判断 *Data* 字段含有的是哪一种。"
 
 #: docs/c/cryptography.md
 msgid "The whole program is [`sign.c`](1)."
-msgstr ""
+msgstr "完整的程序为 [`sign.c`](1)。"
 
 #: docs/c/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. A `kmip_signing_key` says them by itself ([keys of the platform](1))."
@@ -3535,551 +3535,551 @@ msgstr "除填充方式外，还要指定掩码、掩码的哈希和盐值：对
 
 #: docs/c/cryptography.md
 msgid "A signature that does not match is **not an error**: the call succeeds and `validity_indicator` is `KMIP_VALIDITY_INDICATOR_INVALID`. Check it. The private key needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN` and the public key `KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY` ([a key pair](1)). The public key can also be fetched with `kmip_get` and used locally."
-msgstr ""
+msgstr "不匹配的签名**不是错误**：调用成功，而 `validity_indicator` 为 `KMIP_VALIDITY_INDICATOR_INVALID`。请检查它。私钥需要 `KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN`，公钥需要 `KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY`（[密钥对](1)）。也可以用 `kmip_get` 取得公钥并在本地使用。"
 
 #: docs/c/cryptography.md
 msgid "`kmip_rng_seed` gives the server's generator more to work with. KMIP 3.0 adds key encapsulation: `kmip_encapsulate` and `kmip_decapsulate`."
-msgstr ""
+msgstr "`kmip_rng_seed` 为服务器的生成器提供更多素材。KMIP 3.0 增加了密钥封装：`kmip_encapsulate` 和 `kmip_decapsulate`。"
 
 #: docs/c/cryptography.md
 msgid "Data that does not fit in one message, or that arrives in parts, is sent in several requests that the server joins. The first says so; each answer carries a *Correlation Value* that the next request gives back. The two indicators are optional Booleans, so they are pointers ([the fields](1)):"
-msgstr ""
+msgstr "一条消息容纳不下的数据，或分段到达的数据，用多个请求发送，由服务器将其合并。第一个请求会说明这一点；每个响应带有 *Correlation Value*，由下一个请求交还。两个指示是可选的布尔值，因此是指针（[各字段](1)）："
 
 #: docs/c/cryptography.md
 msgid "**Keep the IV and the tag too**, if the mode has them, as AES-GCM does: without them the data cannot be decrypted. An IV that the server chose comes in the `iv_counter_nonce` of an answer, and the tag in the `authenticated_encryption_tag` of the last one. The whole loop, with both, is in [Encrypt](1)."
-msgstr ""
+msgstr "如果该模式有 **IV 和认证标签，也请保存它们**，AES-GCM 就是如此：没有它们就无法解密数据。由服务器选择的 IV 在某个响应的 `iv_counter_nonce` 中，认证标签在最后一个响应的 `authenticated_encryption_tag` 中。包括两者的完整循环见[加密](1)。"
 
 #: docs/c/cryptography.md
 msgid "A request in the middle has the correlation value and neither indicator. *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify* and *Hash* have the same three fields. Not every server streams: a *Query* with `KMIP_QUERY_FUNCTION_QUERY_CAPABILITIES` answers, in `capability_information`, whether it does. The largest message the library reads is a setting, 16 MiB by default ([options](1))."
-msgstr ""
+msgstr "中间的请求带有关联值，而没有任何一个指示。*Decrypt*、*Sign*、*Signature Verify*、*MAC*、*MAC Verify* 和 *Hash* 有同样的三个字段。并非每台服务器都支持流式处理：带有 `KMIP_QUERY_FUNCTION_QUERY_CAPABILITIES` 的 *Query* 会在 `capability_information` 中说明是否支持。库所读取的最大消息是一项设置，默认为 16 MiB（[选项](1)）。"
 
 #: docs/c/cryptography.md
 msgid "In a batch, the data of a request can be what an earlier request of the same batch produced, without the program sending it again: a `kmip_data` whose kind is `KMIP_DATA_OUTPUT_OF` ([data](1), [batches](2)). To keep that output on the server too, mark the earlier request ephemeral ([batches](3))."
-msgstr ""
+msgstr "在批处理中，请求的数据可以是同一批处理中先前某个请求所产生的内容，程序不必再次发送：即类别为 `KMIP_DATA_OUTPUT_OF` 的 `kmip_data`（[数据](1)、[批处理](2)）。要使该输出也留在服务器上，请把先前的请求标记为 ephemeral（[批处理](3)）。"
 
 #: docs/c/errors.md
 msgid "Errors and statuses"
-msgstr ""
+msgstr "错误和状态"
 
 #: docs/c/errors.md
 msgid "Part of the [C guide](1). Every function that can fail returns a `kmip_status`: 0, `KMIP_STATUS_OK`, when it worked, and otherwise the kind of failure. The details are in a `kmip_error`, which the function gives through its last argument."
-msgstr ""
+msgstr "[C 指南](1)的一部分。每个可能失败的函数都返回 `kmip_status`：成功时为 0，即 `KMIP_STATUS_OK`，否则为失败的类别。详细信息在 `kmip_error` 中，由函数通过其最后一个参数给出。"
 
 #: docs/c/errors.md
 msgid "Three rules:"
-msgstr ""
+msgstr "三条规则："
 
 #: docs/c/errors.md
 msgid "**The status is the answer to \"did it work\".** The error only adds detail. A program that wants none passes null as the last argument."
-msgstr ""
+msgstr "**状态回答“是否成功”。** 错误只增加详细信息。不需要它的程序以空指针作为最后一个参数。"
 
 #: docs/c/errors.md
 msgid "**On failure nothing else is written.** The response is as it was before the call, so freeing it is harmless and reading it is a mistake."
-msgstr ""
+msgstr "**失败时不写入其他任何内容。** 响应与调用之前相同，因此释放它没有害处，而读取它是错误的做法。"
 
 #: docs/c/errors.md
 msgid "**The error is the caller's**, to free with `kmip_error_free`. Set the pointer to null before using it again: a second failure overwrites the pointer without freeing what it pointed to ([memory](1))."
-msgstr ""
+msgstr "**错误归调用方所有**，用 `kmip_error_free` 释放。请在再次使用之前把指针设为空指针：第二次失败会覆盖该指针，而不释放它所指向的内容（[内存](1)）。"
 
 #: docs/c/errors.md
 msgid "Every status"
-msgstr ""
+msgstr "每个状态"
 
 #: docs/c/errors.md
 msgid "The numbers 1 to 15 are the kinds of error of the library, the same in every language ([error kinds](1) says what to do about each). 100, 101 and 102 are the header's own."
-msgstr ""
+msgstr "编号 1 到 15 是库的错误类别，在每种语言中都相同（[错误类别](1)说明如何处理每一种）。100、101 和 102 是头文件自己的。"
 
 #: docs/c/errors.md
 msgid "The call worked."
-msgstr ""
+msgstr "调用成功。"
 
 #: docs/c/errors.md
 msgid "A setting cannot be used: a certificate or key that cannot be read, a cipher list that is refused, a host that is not a name or an address alone (`kms.example.com:5696`). From an [envelope](1): a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write."
-msgstr ""
+msgstr "无法使用某项设置：无法读取的证书或密钥、遭到拒绝的密码套件列表、不是单独名称或地址的主机（`kms.example.com:5696`）。来自[信封](1)时：超出界限的设置、它不接受的 KMS 密钥、无法读取或写入的文件或流。"
 
 #: docs/c/errors.md
 msgid "No, but for `kmip_signing_key_sign` and `kmip_jws_key_sign` when the signature cannot be checked here, or the server gave something that is not a public key: the server was asked, and may have signed. `kmip_error_nothing_was_sent` says true there too."
-msgstr ""
+msgstr "否，但 `kmip_signing_key_sign` 和 `kmip_jws_key_sign` 在无法于此处检查签名，或服务器给出的内容不是公钥时除外：已向服务器发出请求，它可能已经签名。在这种情况下 `kmip_error_nothing_was_sent` 也为 true。"
 
 #: docs/c/errors.md
 msgid "The connection could not be opened, or was lost."
-msgstr ""
+msgstr "无法打开连接，或连接丢失。"
 
 #: docs/c/errors.md
 msgid "The server did not answer in the time allowed (`timeout_ms` for each read and write, `exchange_timeout_ms` for a whole exchange). From `kmip_listener_accept`: no server connected in the accept timeout (`accept_timeout_ms`, 5 minutes by default); the listener is still usable, accept again."
-msgstr ""
+msgstr "服务器没有在允许的时间内响应（`timeout_ms` 针对每次读取和写入，`exchange_timeout_ms` 针对整个交互）。来自 `kmip_listener_accept` 时：在接受超时之内没有服务器连接（`accept_timeout_ms`，默认 5 分钟）；监听器仍可使用，请再次接受连接。"
 
 #: docs/c/errors.md
 msgid "Perhaps (nothing, from `kmip_listener_accept`, or if it was the connection or its TLS handshake that took too long: `kmip_error_nothing_was_sent`)."
-msgstr ""
+msgstr "可能（来自 `kmip_listener_accept` 时没有发送任何内容；如果用时过长的是连接或其 TLS 握手，也没有发送：`kmip_error_nothing_was_sent`）。"
 
 #: docs/c/errors.md
 msgid "What the server answered is not a valid KMIP response: not valid TTLV, not KMIP in the connection's JSON or XML (a name KMIP does not define, an answer in another KMIP version), or a field the version does not have; or it is about another object than the one the request named (`identifier_check`, [options](1))."
-msgstr ""
+msgstr "服务器的响应不是有效的 KMIP 响应：不是有效的 TTLV，不是连接所用的 JSON 或 XML 中的 KMIP（KMIP 没有定义的名称、使用另一个 KMIP 版本的响应），或具有该版本所没有的字段；或者它涉及的对象与请求所指明的不同（`identifier_check`，[选项](1)）。"
 
 #: docs/c/errors.md
 msgid "The server refused or failed. The error has its *Result Status*, *Result Reason* and *Result Message*."
-msgstr ""
+msgstr "服务器拒绝或失败。错误中有其 *Result Status*、*Result Reason* 和 *Result Message*。"
 
 #: docs/c/errors.md
 msgid "The server is doing it asynchronously. Not a failure ([batches](1))."
-msgstr ""
+msgstr "服务器正在异步执行。不是失败（[批处理](1)）。"
 
 #: docs/c/errors.md
 msgid "Every connection of the pool was in use for as long as `pool_wait_ms` says."
-msgstr ""
+msgstr "在 `pool_wait_ms` 所指定的整段时间内，连接池的每个连接都在使用中。"
 
 #: docs/c/errors.md
 msgid "The HTTPS request was not answered with a KMIP message."
-msgstr ""
+msgstr "HTTPS 请求没有得到 KMIP 消息作为响应。"
 
 #: docs/c/errors.md
 msgid "`kmip_listener_accept` on a listener that was closed (`kmip_listener_close`, or `kmip_listener_free` from another thread), before or while it waited. Not a failure: the end of accepting."
-msgstr ""
+msgstr "对已关闭的监听器使用 `kmip_listener_accept`（`kmip_listener_close`，或从另一个线程使用 `kmip_listener_free`），无论是在等待之前还是等待期间关闭。不是失败：而是接受连接到此结束。"
 
 #: docs/c/errors.md
 msgid "The request hook (`kmip_options.request_hook`) refused the request (`kmip_verdict_refuse`), or gave back one that changes what the program wrote; its reason is in the message ([checking requests](1))."
-msgstr ""
+msgstr "请求钩子（`kmip_options.request_hook`）拒绝了请求（`kmip_verdict_refuse`），或交回了一个更改程序所写内容的请求；其原因在消息中（[检查请求](1)）。"
 
 #: docs/c/errors.md
 msgid "The program gave the function something it cannot use: a null pointer where one is required, a structure without its `_INIT`, text that is not UTF-8, a number that names nothing."
-msgstr ""
+msgstr "程序给函数的内容无法使用：在需要指针的地方给出空指针、没有使用 `_INIT` 的结构、不是 UTF-8 的文本、不对应任何内容的编号。"
 
 #: docs/c/errors.md
 msgid "No. Every argument is checked before anything is sent, the places for the answer too (a null or `{0}` response, a null `payload` or `results`): `kmip_error_nothing_was_sent` is true, and the server did nothing."
-msgstr ""
+msgstr "否。在发送任何内容之前会检查每个参数，包括存放响应的位置（为空指针或 `{0}` 的响应、为空指针的 `payload` 或 `results`）：`kmip_error_nothing_was_sent` 为 true，服务器没有做任何事。"
 
 #: docs/c/errors.md
 msgid "A defect of the library: it panicked. The panic does not cross into the program ([what a function returns then](1)). Or the system gave no thread for [a probe](2)."
-msgstr ""
+msgstr "库的缺陷：它发生了 panic。panic 不会穿越到程序中（[这时函数返回什么](1)）。或者系统没有为[探测工具](2)提供线程。"
 
 #: docs/c/errors.md
 msgid "Not known; nothing, if there was no thread (`kmip_error_nothing_was_sent`)."
-msgstr ""
+msgstr "未知；如果没有线程，则没有发送任何内容（`kmip_error_nothing_was_sent`）。"
 
 #: docs/c/errors.md
 msgid "The program cancelled the request with `kmip_async_pool_cancel` ([pools](1)). No time ran out: that is `KMIP_STATUS_TIMEOUT`. From 1.4.0 on."
-msgstr ""
+msgstr "程序用 `kmip_async_pool_cancel` 取消了请求（[连接池](1)）。并没有超时：那是 `KMIP_STATUS_TIMEOUT`。自 1.4.0 起。"
 
 #: docs/c/errors.md
 msgid "Perhaps; `kmip_error_nothing_was_sent` says if nothing of it had been sent."
-msgstr ""
+msgstr "可能；`kmip_error_nothing_was_sent` 说明是否完全没有发送过它的任何内容。"
 
 #: docs/c/errors.md
 msgid "`kmip_status_name` gives the name of a status without its prefix (`\"TIMEOUT\"`), or null for a number that is not one."
-msgstr ""
+msgstr "`kmip_status_name` 给出状态的名称，不含前缀（`\"TIMEOUT\"`）；对于不是状态的编号为空指针。"
 
 #: docs/c/errors.md
 msgid "**The numbers are part of the interface** ([decision 0018](1)): a kind keeps its number, a new kind gets the next one, and zero is never an error. A program written today can meet a status it does not know: treat it as a failure about which nothing is known."
-msgstr ""
+msgstr "**编号是接口的一部分**（[决策 0018](1)）：类别保持其编号，新的类别使用下一个编号，零绝不是错误。现在编写的程序以后可能会遇到它不认识的状态：请将其视为情况完全未知的失败。"
 
 #: docs/c/errors.md
 msgid "What an error says"
-msgstr ""
+msgstr "错误说明什么"
 
 #: docs/c/errors.md
 msgid "When there is none"
-msgstr ""
+msgstr "没有错误时"
 
 #: docs/c/errors.md
 msgid "The status the failed call returned."
-msgstr ""
+msgstr "失败的调用所返回的状态。"
 
 #: docs/c/errors.md
 msgid "What happened, in English, starting with where it comes from: `KMIP server: ` or `KMIPKit: ` ([below](1))."
-msgstr ""
+msgstr "发生了什么，用英文，以来源开头：`KMIP server: ` 或 `KMIPKit: `（[见下文](1)）。"
 
 #: docs/c/errors.md
 msgid "Where it comes from: `KMIP_ORIGIN_SERVER` or `KMIP_ORIGIN_LIBRARY`."
-msgstr ""
+msgstr "它来自哪里：`KMIP_ORIGIN_SERVER` 或 `KMIP_ORIGIN_LIBRARY`。"
 
 #: docs/c/errors.md
 msgid "What may fix it."
-msgstr ""
+msgstr "可能的解决办法。"
 
 #: docs/c/errors.md
 msgid "Null."
-msgstr ""
+msgstr "空指针。"
 
 #: docs/c/errors.md
 msgid "The technical detail, apart from the message: what OpenSSL or the operating system said, where in the server's answer the problem is."
-msgstr ""
+msgstr "与消息分开的技术详细信息：OpenSSL 或操作系统所说的内容，服务器响应中问题所在的位置。"
 
 #: docs/c/errors.md
 msgid "Whether it is certain that the server received nothing. Do not rely on it for a `KMIP_STATUS_CONFIGURATION` of a signature ([above](1))."
-msgstr ""
+msgstr "是否确定服务器没有收到任何内容。对于与签名有关的 `KMIP_STATUS_CONFIGURATION`，不要依赖它（[见上文](1)）。"
 
 #: docs/c/errors.md
 msgid "Whether the connection is what failed, and connecting again may help."
-msgstr ""
+msgstr "失败的是否为连接，再次连接可能会有帮助。"
 
 #: docs/c/errors.md
 msgid "Whether the request was refused because it uses something the KMIP version of the connection does not have."
-msgstr ""
+msgstr "请求是否因使用了连接的 KMIP 版本所没有的内容而遭到拒绝。"
 
 #: docs/c/errors.md
 msgid "Whether the connection of a listener ended because this program closed it (`kmip_connection_close`), and was not lost. From 1.5.0 on."
-msgstr ""
+msgstr "监听器的连接是否因该程序关闭它（`kmip_connection_close`）而结束，而不是丢失。自 1.5.0 起。"
 
 #: docs/c/errors.md
 msgid "The *Result Status* of the server's answer: `KMIP_RESULT_STATUS_OPERATION_FAILED`, `KMIP_RESULT_STATUS_OPERATION_PENDING` (a `KMIP_STATUS_PENDING`)..."
-msgstr ""
+msgstr "服务器响应的 *Result Status*：`KMIP_RESULT_STATUS_OPERATION_FAILED`、`KMIP_RESULT_STATUS_OPERATION_PENDING`（即 `KMIP_STATUS_PENDING`）……"
 
 #: docs/c/errors.md
 msgid "Its *Result Reason*: `KMIP_RESULT_REASON_ITEM_NOT_FOUND`..."
-msgstr ""
+msgstr "它的 *Result Reason*：`KMIP_RESULT_REASON_ITEM_NOT_FOUND`……"
 
 #: docs/c/errors.md
 msgid "Its *Result Message*: the server's own words."
-msgstr ""
+msgstr "它的 *Result Message*：服务器自己的说明。"
 
 #: docs/c/errors.md
 msgid "The *Asynchronous Correlation Value* of a `KMIP_STATUS_PENDING`: what to give to Poll."
-msgstr ""
+msgstr "`KMIP_STATUS_PENDING` 的 *Asynchronous Correlation Value*：交给 Poll 的内容。"
 
 #: docs/c/errors.md
 msgid "Empty."
-msgstr ""
+msgstr "空。"
 
 #: docs/c/errors.md
 msgid "The start of an answer that arrived whole and could not be read (a `KMIP_STATUS_INVALID_RESPONSE` for TTLV that is not valid, or JSON or XML that is not KMIP), exactly as the server sent it: only if the call was told to keep it (`keep_unread_answer`, [below](1)). It can hold secrets."
-msgstr ""
+msgstr "完整到达却无法读取的响应的开头（对于无效的 TTLV，或不是 KMIP 的 JSON 或 XML，为 `KMIP_STATUS_INVALID_RESPONSE`），与服务器所发送的完全相同：只在要求调用保留它时才有（`keep_unread_answer`，[见下文](1)）。它可能含有机密信息。"
 
 #: docs/c/errors.md
 msgid "Empty, `data` null."
-msgstr ""
+msgstr "空，`data` 为空指针。"
 
 #: docs/c/errors.md
 msgid "The length of that whole answer: more than the `len` of the bytes if only their start was kept."
-msgstr ""
+msgstr "整个响应的长度：如果只保留了开头，则大于字节的 `len`。"
 
 #: docs/c/errors.md
 msgid "The encoding it arrived in: `KMIP_ENCODING_*`."
-msgstr ""
+msgstr "它到达时所用的编码：`KMIP_ENCODING_*`。"
 
 #: docs/c/errors.md
 msgid "The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets."
-msgstr ""
+msgstr "供人阅读的同一响应的文本：JSON 和 XML 按原样，TTLV 为十六进制；如果只保留了开头，最后还有一行 `[truncated: 12 of 93 bytes kept]`。它可能含有机密信息。"
 
 #: docs/c/errors.md
 msgid "What the error knows as values, a `kmip_error_values` ([below](1)). From 1.4.0 on."
-msgstr ""
+msgstr "错误以值的形式所知道的内容，即 `kmip_error_values`（[见下文](1)）。自 1.4.0 起。"
 
 #: docs/c/errors.md
 msgid "A copy, to keep an error that is only lent."
-msgstr ""
+msgstr "一个副本，用于保留只是借出的错误。"
 
 #: docs/c/errors.md
 msgid "Frees it."
-msgstr ""
+msgstr "释放它。"
 
 #: docs/c/errors.md
 msgid "Every one of them accepts a null error and answers as \"there is none\". The texts are the error's: they last until it is freed."
-msgstr ""
+msgstr "它们都接受空的错误，并按“没有错误”来回答。各文本归错误所有：持续到释放错误。"
 
 #: docs/c/errors.md
 msgid "Every error comes from one of two places, and the first thing a program handling it wants to know is which:"
-msgstr ""
+msgstr "每个错误来自两处之一，处理错误的程序首先想知道的就是来自哪一处："
 
 #: docs/c/errors.md
 msgid "**The server** (`KMIP_ORIGIN_SERVER`): it answered in KMIP, and its answer is not a success. `KMIP_STATUS_SERVER` (it refused or failed: its *Result Reason* says why), `KMIP_STATUS_PENDING` (it is doing it asynchronously) and `KMIP_STATUS_NOT_PERFORMED` (it skipped it in a batch). The message starts with `KMIP server: ` and names the operation, the reason and the server's own words: `KMIP server: Get refused (Item Not Found): \"no object with id 42\"`."
-msgstr ""
+msgstr "**服务器**（`KMIP_ORIGIN_SERVER`）：它用 KMIP 作出了响应，而其响应不是成功。`KMIP_STATUS_SERVER`（它拒绝或失败了：其 *Result Reason* 说明原因）、`KMIP_STATUS_PENDING`（正在异步执行）和 `KMIP_STATUS_NOT_PERFORMED`（在批处理中跳过了它）。消息以 `KMIP server: ` 开头，并指明操作、原因以及服务器自己的说明：`KMIP server: Get refused (Item Not Found): \"no object with id 42\"`。"
 
 #: docs/c/errors.md
 msgid "**The library** (`KMIP_ORIGIN_LIBRARY`): there is no KMIP answer to act on. Every other status: its own refusal of a request, a setting, the network, TLS, a timeout, an answer that is not valid KMIP, the pool, a mistake of the program (`KMIP_STATUS_INVALID_ARGUMENT`) and a defect of the library (`KMIP_STATUS_INTERNAL`). The message starts with `KMIPKit: `. What kind of failure it is stays in the status: a timeout is `KMIP_STATUS_TIMEOUT` and comes from the library."
-msgstr ""
+msgstr "**库**（`KMIP_ORIGIN_LIBRARY`）：没有可供处理的 KMIP 响应。其他每个状态：库自己对请求的拒绝、设置、网络、TLS、超时、不是有效 KMIP 的响应、连接池、程序的错误（`KMIP_STATUS_INVALID_ARGUMENT`）以及库的缺陷（`KMIP_STATUS_INTERNAL`）。消息以 `KMIPKit: ` 开头。属于哪种失败仍由状态说明：超时为 `KMIP_STATUS_TIMEOUT`，来自库。"
 
 #: docs/c/errors.md
 msgid "`kmip_status_origin` says the same of a status alone: 0 for `KMIP_STATUS_OK`, which is no error, and for a number that is not a status. Which status comes from where is part of the interface ([decision 0032](1))."
-msgstr ""
+msgstr "`kmip_status_origin` 只根据状态说明同样的内容：对于不是错误的 `KMIP_STATUS_OK`，以及不是状态的编号，为 0。哪个状态来自哪里是接口的一部分（[决策 0032](1)）。"
 
 #: docs/c/errors.md
 msgid "The message is one or two sentences for a person: what failed, in words that do not need the library's source to be understood. What a person diagnosing it may also want, and that is technical, is apart, in `kmip_error_detail`: OpenSSL's own errors for a handshake, what the operating system said for a connection or a file, where in the server's answer the library could not read it. Neither carries a secret."
-msgstr ""
+msgstr "消息是供人阅读的一两句话：什么失败了，所用的措辞不需要了解库的源代码就能理解。诊断它的人可能还需要的技术内容单独放在 `kmip_error_detail` 中：对于握手为 OpenSSL 自己的错误，对于连接或文件为操作系统所说的内容，以及库无法读取服务器响应的位置。两者都不含有机密信息。"
 
 #: docs/c/errors.md
 msgid "The details that are values"
-msgstr ""
+msgstr "以值的形式给出的详细信息"
 
 #: docs/c/errors.md
 msgid "`kmip_error_get_values` gives what some failures know as values, so that a program does not look for them in the text: a `kmip_error_values`, which belongs to the error, or null if the failure has none. A field that is not of the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative)."
-msgstr ""
+msgstr "`kmip_error_get_values` 以值的形式给出某些失败所知道的内容，使程序不必在文本中查找：即归错误所有的 `kmip_error_values`；如果该失败没有，则为空指针。不属于该失败的字段为空指针、空或 0（`waited_ms` 和 `ttlv_offset`：负数）。"
 
 #: docs/c/errors.md
 msgid "The answer is about another object."
-msgstr ""
+msgstr "响应涉及另一个对象。"
 
 #: docs/c/errors.md
 msgid "The identifier the request named, and the one the answer carries."
-msgstr ""
+msgstr "请求所指明的标识符，以及响应所带有的标识符。"
 
 #: docs/c/errors.md
 msgid "The answer has attributes that are not as KMIP defines them."
-msgstr ""
+msgstr "响应中有不符合 KMIP 定义的属性。"
 
 #: docs/c/errors.md
 msgid "Their tags."
-msgstr ""
+msgstr "它们的标签。"
 
 #: docs/c/errors.md
 msgid "The server has no version of KMIP in common with the client."
-msgstr ""
+msgstr "服务器与客户端没有共同的 KMIP 版本。"
 
 #: docs/c/errors.md
 msgid "Those it offered: `\"1.4\"`."
-msgstr ""
+msgstr "服务器所提供的版本：`\"1.4\"`。"
 
 #: docs/c/errors.md
 msgid "Every connection of the pool was in use."
-msgstr ""
+msgstr "连接池的每个连接都在使用中。"
 
 #: docs/c/errors.md
 msgid "How long the call waited, in whole milliseconds: 0 if it was less than one."
-msgstr ""
+msgstr "调用等待了多久，以整毫秒计：不到一毫秒时为 0。"
 
 #: docs/c/errors.md
 msgid "The version of KMIP of the connection lacks something of the request."
-msgstr ""
+msgstr "连接的 KMIP 版本缺少请求中的某项内容。"
 
 #: docs/c/errors.md
 msgid "What it lacks, and that version: `\"2.1\"`. Alone, `kmip_version` is one this library does not support."
-msgstr ""
+msgstr "它缺少什么，以及该版本：`\"2.1\"`。如果只有 `kmip_version`，则为该库不支持的版本。"
 
 #: docs/c/errors.md
 msgid "The version of the vendor's product lacks something of the request."
-msgstr ""
+msgstr "厂商产品的版本缺少请求中的某项内容。"
 
 #: docs/c/errors.md
 msgid "What it lacks, and the product."
-msgstr ""
+msgstr "它缺少什么，以及该产品。"
 
 #: docs/c/errors.md
 msgid "There is no profile for that product, or for that version."
-msgstr ""
+msgstr "没有适用于该产品或该版本的 profile。"
 
 #: docs/c/errors.md
 msgid "What was asked for, and the versions the profile knows."
-msgstr ""
+msgstr "所请求的内容，以及 profile 所知道的版本。"
 
 #: docs/c/errors.md
 msgid "A message is not as KMIP defines it."
-msgstr ""
+msgstr "消息不符合 KMIP 的定义。"
 
 #: docs/c/errors.md
 msgid "The item that is wrong, and the structure that lacks it or that it does not belong in. The other three, when another tag or type was expected."
-msgstr ""
+msgstr "有误的条目，以及缺少它或它不属于的结构。当应为另一个标签或类型时，还有另外三项。"
 
 #: docs/c/errors.md
 msgid "A field of a structure is not there, or is there and should not be."
-msgstr ""
+msgstr "结构缺少某个字段，或有不应该有的字段。"
 
 #: docs/c/errors.md
 msgid "`missing`: `parent_tag` lacks `tag`. `unexpected`: `tag` does not belong in `parent_tag`, or is in it more times than KMIP allows. Both false for any other failure."
-msgstr ""
+msgstr "`missing`：`parent_tag` 缺少 `tag`。`unexpected`：`tag` 不属于 `parent_tag`，或在其中出现的次数超过 KMIP 所允许的。对于其他任何失败，两者都为 false。"
 
 #: docs/c/errors.md
 msgid "A setting of TLS cannot be used."
-msgstr ""
+msgstr "无法使用某项 TLS 设置。"
 
 #: docs/c/errors.md
 msgid "Which: the name of its field in `kmip_options`, as `key_passphrase`; the times are without `_ms` ([the list](1)). From 1.5.0 on."
-msgstr ""
+msgstr "是哪一项：它在 `kmip_options` 中的字段名称，例如 `key_passphrase`；各时间不带 `_ms`（[列表](1)）。自 1.5.0 起。"
 
 #: docs/c/errors.md
 msgid "The TTLV is wrong."
-msgstr ""
+msgstr "TTLV 有误。"
 
 #: docs/c/errors.md
 msgid "What (`KMIP_TTLV_PROBLEM_*`), at which byte, and the number it is about: a length, a boolean, the levels a message to send can have."
-msgstr ""
+msgstr "是什么错误（`KMIP_TTLV_PROBLEM_*`），在哪个字节，以及它所涉及的数字：长度、布尔值、要发送的消息可以具有的级数。"
 
 #: docs/c/errors.md
 msgid "The JSON or XML is wrong."
-msgstr ""
+msgstr "JSON 或 XML 有误。"
 
 #: docs/c/errors.md
 msgid "Where: `\"ResponseMessage/BatchItem/Operation\"`."
-msgstr ""
+msgstr "位置：`\"ResponseMessage/BatchItem/Operation\"`。"
 
 #: docs/c/errors.md
 msgid "A value of an item, a JSON or XML document, or a profile is wrong."
-msgstr ""
+msgstr "条目的值、JSON 或 XML 文档，或 profile 有误。"
 
 #: docs/c/errors.md
 msgid "What is wrong, without where."
-msgstr ""
+msgstr "有什么错误，不含位置。"
 
 #: docs/c/errors.md
 msgid "Wrapping a key for a cloud failed."
-msgstr ""
+msgstr "为云包装密钥失败。"
 
 #: docs/c/errors.md
 msgid "What it was doing. The other fields are those of that failure."
-msgstr ""
+msgstr "当时正在做什么。其他字段就是该失败的字段。"
 
 #: docs/c/errors.md
 msgid "A profile was refused."
-msgstr ""
+msgstr "profile 遭到拒绝。"
 
 #: docs/c/errors.md
 msgid "Where it is wrong. The file is null for a profile read from text."
-msgstr ""
+msgstr "有误的位置。对于从文本读取的 profile，文件为空指针。"
 
 #: docs/c/errors.md
 msgid "The message is larger than `max_message_size`, or an item to send than 4 GiB."
-msgstr ""
+msgstr "消息大于 `max_message_size`，或要发送的条目大于 4 GiB。"
 
 #: docs/c/errors.md
 msgid "Structures are nested deeper than `max_depth`."
-msgstr ""
+msgstr "结构的嵌套深于 `max_depth`。"
 
 #: docs/c/errors.md
 msgid "When the server's answer arrives whole but is not TTLV that can be read, or is JSON or XML that is not KMIP, the message says what is wrong and where, and nothing shows the answer itself: the trace is made of messages that were read, and `kmip_send_raw` fails the same way in the same encoding. To see it, tell the connection or the call to keep its start in the error, for as many bytes as you want to read:"
-msgstr ""
+msgstr "当服务器的响应完整到达，却不是可以读取的 TTLV，或是不属于 KMIP 的 JSON 或 XML 时，消息会说明哪里有误以及位置，而没有任何内容会显示响应本身：跟踪由已读取的消息组成，使用相同编码的 `kmip_send_raw` 也会以同样的方式失败。要查看它，请要求连接或调用在错误中保留其开头，长度为你想读取的字节数："
 
 #: docs/c/errors.md
 msgid "It is off by default, and no profile turns it on: **the answer can hold secrets** (keys, passwords, plaintext), and nothing hides them. The message, the hint and the trace never show it; only the four `kmip_error_unread_answer*` functions do. It is erased from memory when the error is freed; a copy you make is yours to erase. The field, its values and the cap (`KMIP_UNREAD_ANSWER_MAX`, 1 MiB) are in [options](1); `abi.c` (`test_unread_answer`) checks all of it against a server that only answers what cannot be read."
-msgstr ""
+msgstr "它默认关闭，也没有任何 profile 会开启它：**响应可能含有机密信息**（密钥、密码、明文），并且没有任何内容会隐藏它们。消息、提示和跟踪绝不会显示它；只有四个 `kmip_error_unread_answer*` 函数会给出。释放错误时会从内存中擦除它；你所制作的副本由你负责擦除。该字段、它的值和上限（`KMIP_UNREAD_ANSWER_MAX`，1 MiB）见[选项](1)；`abi.c`（`test_unread_answer`）针对只给出无法读取的响应的服务器检查全部内容。"
 
 #: docs/c/errors.md
 msgid "A function that reports whatever failed:"
-msgstr ""
+msgstr "一个报告任何失败的函数："
 
 #: docs/c/errors.md
 msgid "Four failures, as that function prints them. A server that refuses:"
-msgstr ""
+msgstr "四种失败，按该函数输出的样子。拒绝请求的服务器："
 
 #: docs/c/errors.md
 msgid "A request the KMIP version of the connection cannot carry (a *Name Reference*, which is of KMIP 3.0, on a 2.1 connection):"
-msgstr ""
+msgstr "连接的 KMIP 版本不能传送的请求（在 2.1 的连接上使用属于 KMIP 3.0 的 *Name Reference*）："
 
 #: docs/c/errors.md
 msgid "A mistake of the program (a request that did not start from its `_INIT` macro):"
-msgstr ""
+msgstr "程序的错误（没有从其 `_INIT` 宏开始的请求）："
 
 #: docs/c/errors.md
 msgid "A server whose certificate is not trusted. Its message says that the TLS handshake failed and why, in OpenSSL's words, which depend on its version, so only the rest is shown:"
-msgstr ""
+msgstr "证书不受信任的服务器。它的消息说明 TLS 握手失败以及原因，使用 OpenSSL 的措辞，而这取决于其版本，因此这里只显示其余部分："
 
 #: docs/c/errors.md
 msgid "The message, the hint and the detail are for people: their words can change. What a program decides by is the status, its origin, the three functions that answer yes or no, and the server's *Result Reason*."
-msgstr ""
+msgstr "消息、提示和详细信息供人阅读：它们的措辞可能会改变。程序应该依据状态、它的来源、三个回答是或否的函数，以及服务器的 *Result Reason* 作出决定。"
 
 #: docs/c/errors.md
 msgid "`kmip_error_hint` is advice for the person who writes or runs the program: a field of `kmip_options` or `kmip_call` to check, a function to call. It is not part of the message, so that the message stays what happened; print it next to it, as `report` above does. It is null when there is nothing to add."
-msgstr ""
+msgstr "`kmip_error_hint` 是给编写或运行程序的人的建议：应检查的 `kmip_options` 或 `kmip_call` 的字段，应调用的函数。它不属于消息，这样消息只说明所发生的事；请把它与消息一起输出，如上面的 `report` 所做的那样。没有可补充的内容时为空指针。"
 
 #: docs/c/errors.md
 msgid "The library writes its hints once, for every language, with the names of the Rust API; the C library rewrites them into the names of the header (`ca_file` in `kmip_options`, `kmip_locate`, `keep_unread_answer` in `kmip_options` or `kmip_call`), and its tests fail if a Rust name is left in one. Every hint as C gives it is in [`crates/kmipkit-ffi/tests/hints.txt`](1), which the tests keep equal to what the library says; the bindings translate each line into their own names."
-msgstr ""
+msgstr "库为每种语言统一编写一次提示，使用 Rust API 的名称；C 库把它们改写为头文件的名称（`kmip_options` 中的 `ca_file`、`kmip_locate`、`kmip_options` 或 `kmip_call` 中的 `keep_unread_answer`），如果其中留有 Rust 的名称，它的测试会失败。C 所给出的每个提示都在 [`crates/kmipkit-ffi/tests/hints.txt`](1) 中，由测试保证它与库所说的一致；各绑定把每一行转换为自己的名称。"
 
 #: docs/c/errors.md
 msgid "A hint of a refusal fits the connection it came on. When the server could not read a value, the hint names a form of JSON and XML (`mask_names = KMIP_MASK_NAMES_NUMBER`, `enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`) only on a connection in JSON or XML whose request was written that way, and the server's profile only on a connection that has none; over TTLV, an *Unknown Enumeration* says to check the values given. When the server sends what KMIP does not define, the hint names the setting that reads past it and the profiles ([profiles](1)). A request refused as malformed (*Invalid Message*, *Invalid Field*, or no reason) on a connection in JSON or XML without a profile, when nothing more precise is known, has a hint that says servers differ in the forms they read. Every hint that names the profiles also names `kmip_profile_detect`, which asks the server which product it is and names its profile, built in or loaded ([options](2))."
-msgstr ""
+msgstr "拒绝的提示与产生它的连接相符。当服务器无法读取某个值时，只有在使用 JSON 或 XML 且请求以那种方式书写的连接上，提示才会指明 JSON 和 XML 的某种形式（`mask_names = KMIP_MASK_NAMES_NUMBER`、`enumeration_names = KMIP_ENUMERATION_NAMES_HEXADECIMAL`）；只有在没有 profile 的连接上，才会提到服务器的 profile；使用 TTLV 时，*Unknown Enumeration* 会说明要检查所给的值。当服务器发送 KMIP 没有定义的内容时，提示会指明能够越过它继续读取的设置以及 profile（[profile](1)）。在使用 JSON 或 XML 且没有 profile 的连接上，如果请求因格式错误而遭到拒绝（*Invalid Message*、*Invalid Field* 或没有原因），并且没有更确切的信息，提示会说明各服务器读取的形式不同。每个提到 profile 的提示还会指明 `kmip_profile_detect`，它询问服务器是哪个产品，并指明其内置或已加载的 profile（[选项](2)）。"
 
 #: docs/c/errors.md
 msgid "The message, the hint and the detail carry no key, data or password: the library writes them without ([secrets](1)). They do carry the server's *Result Message*, identifiers of objects, host names and the paths of certificate files. What `kmip_error_unread_answer` and `kmip_error_unread_answer_text` give is not for a log ([above](2))."
-msgstr ""
+msgstr "消息、提示和详细信息不含有密钥、数据或密码：库在书写时会略去它们（[机密信息](1)）。它们确实含有服务器的 *Result Message*、对象的标识符、主机名以及证书文件的路径。`kmip_error_unread_answer` 和 `kmip_error_unread_answer_text` 给出的内容不能记入日志（[见上文](2)）。"
 
 #: docs/c/errors.md
 msgid "The question that matters for a request that changes something. Asking again for a key to be created, after a failure that may have reached the server, can create two."
-msgstr ""
+msgstr "对于会更改内容的请求，这是关键的问题。在可能已到达服务器的失败之后再次请求创建密钥，可能会创建两个。"
 
 #: docs/c/errors.md
 msgid "The library never sends such a request again by itself, unless it is told to ([trying again](1))."
-msgstr ""
+msgstr "除非另行指定，库绝不会自行再次发送这样的请求（[再次尝试](1)）。"
 
 #: docs/c/errors.md
 msgid "`KMIP_STATUS_SERVER` covers everything a server refuses. Its *Result Reason* says which refusal it is:"
-msgstr ""
+msgstr "`KMIP_STATUS_SERVER` 涵盖服务器所拒绝的一切。它的 *Result Reason* 说明是哪种拒绝："
 
 #: docs/c/errors.md
 msgid "The reasons are the `KMIP_RESULT_REASON_*` constants; `kmip_value_name` with `KMIP_TAG_RESULT_REASON` gives the name of one. A reason of a vendor's own has no name there. The *Result Message* is whatever the server chose to write, and may be missing."
-msgstr ""
+msgstr "各原因是 `KMIP_RESULT_REASON_*` 常量；使用 `KMIP_TAG_RESULT_REASON` 的 `kmip_value_name` 给出原因的名称。厂商自己的原因在那里没有名称。*Result Message* 是服务器自行决定书写的内容，也可能没有。"
 
 #: docs/c/errors.md
 msgid "A request is checked before it is sent ([handling KMIP versions](1)). One that uses a field, an attribute or a value that the version agreed with the server does not have fails with `KMIP_STATUS_INVALID_REQUEST`, and `kmip_error_is_not_in_version` answers `true` for it. `kmip_client_version` says which version that is."
-msgstr ""
+msgstr "请求在发送之前会进行检查（[处理 KMIP 版本](1)）。如果请求使用了与服务器协商的版本所没有的字段、属性或值，则以 `KMIP_STATUS_INVALID_REQUEST` 失败，对此 `kmip_error_is_not_in_version` 返回 `true`。`kmip_client_version` 说明是哪个版本。"
 
 #: docs/c/errors.md
 msgid "What to do depends on why it happened:"
-msgstr ""
+msgstr "应该怎么做取决于发生的原因："
 
 #: docs/c/errors.md
 msgid "The program can do without it: send the request without that field."
-msgstr ""
+msgstr "程序可以不使用它：发送不含该字段的请求。"
 
 #: docs/c/errors.md
 msgid "The server speaks a newer version on another port or transport: connect there ([the KMIP version](1))."
-msgstr ""
+msgstr "服务器在另一个端口或传输方式上支持更新的版本：请连接到那里（[KMIP 版本](1)）。"
 
 #: docs/c/errors.md
 msgid "The server accepts the value although its version does not define it: `values_as_given` ([what a server accepts and KMIP does not say](1))."
-msgstr ""
+msgstr "服务器接受该值，尽管其版本没有定义它：`values_as_given`（[服务器接受而 KMIP 没有规定的内容](1)）。"
 
 #: docs/c/errors.md
 msgid "`kmip_request_validate` makes the same check without sending anything ([diagnostics](1))."
-msgstr ""
+msgstr "`kmip_request_validate` 进行同样的检查，而不发送任何内容（[诊断](1)）。"
 
 #: docs/c/errors.md
 msgid "In a batch, in a completion function, in a handler"
-msgstr ""
+msgstr "在批处理、完成函数和处理程序中"
 
 #: docs/c/errors.md
 msgid "**A batch.** `kmip_batch_send` fails if the message could not be exchanged. If it worked, each request has its own outcome: the status and the error that `kmip_batch_get_<operation>` returns for it ([each request has its own outcome](1))."
-msgstr ""
+msgstr "**批处理。** 如果消息无法交互，`kmip_batch_send` 会失败。如果成功，每个请求有自己的结果：即 `kmip_batch_get_<operation>` 为它返回的状态和错误（[每个请求有自己的结果](1)）。"
 
 #: docs/c/errors.md
 msgid "**A completion function** of the asynchronous pool is given the status and an error that is lent: `kmip_error_clone` to keep it ([pools](1)). A request the library lost (a defect) still calls it, with `KMIP_STATUS_INTERNAL`."
-msgstr ""
+msgstr "异步连接池的**完成函数**得到状态和一个借出的错误：用 `kmip_error_clone` 保留它（[连接池](1)）。由库丢失的请求（缺陷）仍会以 `KMIP_STATUS_INTERNAL` 调用它。"
 
 #: docs/c/errors.md
 msgid "**A handler** of what a server sends does not return a status: it returns 0 to accept the request or the `KMIP_RESULT_REASON_*` it refuses it with ([the handler](1))."
-msgstr ""
+msgstr "针对服务器所发送内容的**处理程序**不返回状态：它返回 0 表示接受请求，或返回用来拒绝它的 `KMIP_RESULT_REASON_*`（[处理程序](1)）。"
 
 #: docs/c/errors.md
 msgid "**An object that is not what was expected.** `kmip_get` of a certificate works; the program reads `object_type`."
-msgstr ""
+msgstr "**对象与预期的不同。** 对证书使用 `kmip_get` 会成功；由程序读取 `object_type`。"
 
 #: docs/c/errors.md
 msgid "**A field the server did not send.** It is null, empty or 0 ([the fields](1))."
-msgstr ""
+msgstr "**服务器没有发送的字段。** 它为空指针、空或 0（[各字段](1)）。"
 
 #: docs/c/errors.md
 msgid "**`kmip_pool_try_get` with no connection free.** It returns `KMIP_STATUS_OK` and a null client."
-msgstr ""
+msgstr "**没有空闲连接时的 `kmip_pool_try_get`。** 它返回 `KMIP_STATUS_OK` 和为空指针的客户端。"
 
 #: docs/c/errors.md
 msgid "**Functions that return what they made.** `kmip_attributes_new`, `kmip_item_text` and the like return null instead of a status when they are given something they cannot use, and the functions that read accept null ([messages](1))."
-msgstr ""
+msgstr "**返回所创建内容的函数。** 当 `kmip_attributes_new`、`kmip_item_text` 等函数得到无法使用的内容时，返回空指针而不是状态；进行读取的函数接受空指针（[消息](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "Part of the [C guide](1). The things that go wrong first, in the order they tend to: building, linking, starting, connecting, the first request, the requests after it. Each entry has what is seen and what to do."
-msgstr ""
+msgstr "[C 指南](1)的一部分。最先出错的事情，按通常出现的顺序：构建、链接、启动、连接、第一个请求、之后的请求。每个条目都有所看到的内容以及应该怎么做。"
 
 #: docs/c/troubleshooting.md
 msgid "The outputs of the library on this page are what [`tests/c/guide.c`](1) prints against the test server of this repository; `cargo test -p kmipkit-ffi` fails if they change. Where the message of an error is the system's or OpenSSL's, which differ from one machine to the next, only the status and the hint are shown. The messages of the compiler and the linker are GCC 15's and GNU ld's on Linux, reproduced by hand."
-msgstr ""
+msgstr "本页中库的输出，是 [`tests/c/guide.c`](1) 针对本仓库的测试服务器所输出的内容；如果它们改变，`cargo test -p kmipkit-ffi` 会失败。如果错误的消息来自系统或 OpenSSL，在各机器之间有所不同，则只显示状态和提示。编译器和链接器的消息来自 Linux 上的 GCC 15 和 GNU ld，由手工重现。"
 
 #: docs/c/troubleshooting.md
 msgid "Print the status, the message and the hint, as [`quickstart.c`](1) does. The hint is often the answer ([what an error says](2)). A message that starts with `KMIP server: ` is the server's refusal; one that starts with `KMIPKit: ` had no KMIP answer behind it ([where an error comes from](3)), and `kmip_error_detail` has what OpenSSL or the system said. To see what the library did before it failed, run the program again with `KMIPKIT_LOG=debug` ([the library's logs](4))."
-msgstr ""
+msgstr "请输出状态、消息和提示，如 [`quickstart.c`](1) 所做的那样。提示往往就是答案（[错误说明什么](2)）。以 `KMIP server: ` 开头的消息是服务器的拒绝；以 `KMIPKit: ` 开头的消息背后没有 KMIP 响应（[错误来自哪里](3)），`kmip_error_detail` 中有 OpenSSL 或系统所说的内容。要查看库在失败之前做了什么，请用 `KMIPKIT_LOG=debug` 再次运行程序（[库的日志](4)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`Could not find directory of OpenSSL installation` when cargo builds"
-msgstr ""
+msgstr "cargo 构建时出现 `Could not find directory of OpenSSL installation`"
 
 #: docs/c/troubleshooting.md
 msgid "[The compiler does not find the header](1)"
-msgstr ""
+msgstr "[编译器找不到头文件](1)"
 
 #: docs/c/troubleshooting.md
 msgid "[strdup is not declared](1)"
-msgstr ""
+msgstr "[没有声明 strdup](1)"
 
 #: docs/c/troubleshooting.md
 msgid "[The linker does not find the library](1)"
-msgstr ""
+msgstr "[链接器找不到库](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`undefined reference to 'kmip_async_...'` or `'kmip_probe_...'`"
@@ -4087,163 +4087,163 @@ msgstr "`undefined reference to 'kmip_async_...'` 或 `'kmip_probe_...'`"
 
 #: docs/c/troubleshooting.md
 msgid "[Linking the static library](1)"
-msgstr ""
+msgstr "[链接静态库](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONNECTION`: `the other end closed the connection`, or `KMIP_STATUS_TLS` with an alert, right after connecting"
-msgstr ""
+msgstr "在连接之后立即出现 `KMIP_STATUS_CONNECTION`：`the other end closed the connection`，或带有警报的 `KMIP_STATUS_TLS`"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_TIMEOUT`, `the other end closed the connection`, `KMIP_STATUS_HTTP` with `404 Not Found`"
-msgstr ""
+msgstr "`KMIP_STATUS_TIMEOUT`、`the other end closed the connection`、带有 `404 Not Found` 的 `KMIP_STATUS_HTTP`"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_NO_COMMON_VERSION`, or *Invalid Message* when connecting"
-msgstr ""
+msgstr "连接时出现 `KMIP_STATUS_NO_COMMON_VERSION` 或 *Invalid Message*"
 
 #: docs/c/troubleshooting.md
 msgid "[A structure that did not start from its macro](1)"
-msgstr ""
+msgstr "[没有从其宏开始的结构](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_SERVER`: *Operation Not Supported*, *Item Not Found*, *Permission Denied*"
-msgstr ""
+msgstr "`KMIP_STATUS_SERVER`：*Operation Not Supported*、*Item Not Found*、*Permission Denied*"
 
 #: docs/c/troubleshooting.md
 msgid "A call that does not return, a thread that waits forever"
-msgstr ""
+msgstr "不返回的调用，一直等待的线程"
 
 #: docs/c/troubleshooting.md
 msgid "A crash, or the sanitizer reports a use after free, a double free or a leak"
-msgstr ""
+msgstr "崩溃，或 sanitizer 报告释放后使用、重复释放或泄漏"
 
 #: docs/c/troubleshooting.md
 msgid "[The program crashes or leaks](1)"
-msgstr ""
+msgstr "[程序崩溃或泄漏内存](1)"
 
 #: docs/c/troubleshooting.md
 msgid "`cargo build` stops in the crate `openssl-sys`, with a message that starts `Could not find directory of OpenSSL installation`. The library links to the system's OpenSSL and needs its headers to be built. What to install on each system, and the variables that point the build at an OpenSSL in an unusual place, are the same as for the Rust library: [the build does not find OpenSSL](1). On Windows, the variables CI sets are in [building](2)."
-msgstr ""
+msgstr "`cargo build` 在 crate `openssl-sys` 中停止，消息以 `Could not find directory of OpenSSL installation` 开头。库链接到系统的 OpenSSL，构建时需要其头文件。在每种系统上安装什么，以及用哪些变量使构建指向位于不常见位置的 OpenSSL，都与 Rust 库相同：[构建找不到 OpenSSL](1)。在 Windows 上，CI 所设置的变量见[构建](2)。"
 
 #: docs/c/troubleshooting.md
 msgid "The compiler does not find the header"
-msgstr ""
+msgstr "编译器找不到头文件"
 
 #: docs/c/troubleshooting.md
 msgid "The headers are in `include/` of the prefix it was installed to, or in `crates/kmipkit-ffi/include` of the repository: give that directory with `-I`, or let pkg-config say it (`pkg-config --cflags kmipkit`). If pkg-config does not know `kmipkit`, set `PKG_CONFIG_PATH` to the `lib/pkgconfig` of the prefix ([building](1))."
-msgstr ""
+msgstr "头文件在安装前缀的 `include/` 中，或在仓库的 `crates/kmipkit-ffi/include` 中：请用 `-I` 给出该目录，或由 pkg-config 给出（`pkg-config --cflags kmipkit`）。如果 pkg-config 不认识 `kmipkit`，请把 `PKG_CONFIG_PATH` 设为该前缀的 `lib/pkgconfig`（[构建](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "strdup is not declared"
-msgstr ""
+msgstr "没有声明 strdup"
 
 #: docs/c/troubleshooting.md
 msgid "Not the library's: with `-std=c11`, the C library declares only what C11 has, and `strdup` is POSIX. Define `_POSIX_C_SOURCE` as 200809L before the first `#include` (as [`tests/c/guide.c`](1) does), compile with `-std=gnu11`, or copy with `snprintf` into a buffer of your own. The examples define it in `portable.h`, which `common.h` includes."
-msgstr ""
+msgstr "这不是该库的问题：使用 `-std=c11` 时，C 库只声明 C11 所具有的内容，而 `strdup` 属于 POSIX。请在第一个 `#include` 之前把 `_POSIX_C_SOURCE` 定义为 200809L（如 [`tests/c/guide.c`](1) 所做的那样），用 `-std=gnu11` 编译，或用 `snprintf` 复制到自己的缓冲区中。各示例在 `portable.h` 中定义它，由 `common.h` 包含。"
 
 #: docs/c/troubleshooting.md
 msgid "The linker does not find the library"
-msgstr ""
+msgstr "链接器找不到库"
 
 #: docs/c/troubleshooting.md
 msgid "The directory of the library is missing: add `-L` and that directory, or use `pkg-config --libs kmipkit`."
-msgstr ""
+msgstr "缺少库所在的目录：请加上 `-L` 和该目录，或使用 `pkg-config --libs kmipkit`。"
 
 #: docs/c/troubleshooting.md
 msgid "`-lkmipkit_c` is missing, or comes before the file that uses it. Every function of an operation (`kmip_create`, `kmip_get`) is written in the header and calls `kmip_send`, so that is the name the linker misses first."
-msgstr ""
+msgstr "缺少 `-lkmipkit_c`，或它位于使用它的文件之前。每个操作的函数（`kmip_create`、`kmip_get`）都写在头文件中，并调用 `kmip_send`，因此链接器最先报告缺少的就是该名称。"
 
 #: docs/c/troubleshooting.md
 msgid "`undefined reference to 'kmip_async_pool_new'` and the like, with a library built with `--no-default-features` or `make FEATURES=\"\"`: that library has none of the `kmip_async_*` functions. The same with `kmip_probe_run` and a library built without its feature `probe`. Define `KMIP_NO_ASYNC` or `KMIP_NO_PROBE` before including the header, so that a call to one of them fails when compiling instead of when linking, or build the library with the default features ([building](1))."
-msgstr ""
+msgstr "使用以 `--no-default-features` 或 `make FEATURES=\"\"` 构建的库时，出现 `undefined reference to 'kmip_async_pool_new'` 等：该库没有任何 `kmip_async_*` 函数。对于 `kmip_probe_run` 和没有 feature `probe` 的库也是如此。请在包含头文件之前定义 `KMIP_NO_ASYNC` 或 `KMIP_NO_PROBE`，使对其中之一的调用在编译时而不是链接时失败；或使用默认的 feature 构建库（[构建](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "Linking the static library"
-msgstr ""
+msgstr "链接静态库"
 
 #: docs/c/troubleshooting.md
 msgid "`libkmipkit_c.a` holds KMIPKit, not OpenSSL or the system's libraries: they come after it on the command line. On Linux, `-lssl -lcrypto -lpthread -ldl -lm`; `pkg-config --static --libs kmipkit` lists them for the system it was installed on ([static](1))."
-msgstr ""
+msgstr "`libkmipkit_c.a` 含有 KMIPKit，而不含 OpenSSL 或系统的库：在命令行中，它们要放在它之后。在 Linux 上为 `-lssl -lcrypto -lpthread -ldl -lm`；`pkg-config --static --libs kmipkit` 会列出安装它的系统所需的库（[静态](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "The `2` is the ABI the program was built for. The program was linked, and the system's loader does not look where the library is. `-Wl,-rpath,<directory>` when linking, `sudo ldconfig` after installing into a system prefix, or `LD_LIBRARY_PATH` when running; on macOS the message is `Library not loaded` and the variable is `DYLD_LIBRARY_PATH`; on Windows `kmipkit_c.dll` goes next to the program or on `PATH` ([finding the shared library](1))."
-msgstr ""
+msgstr "`2` 是程序构建时所针对的 ABI。程序已链接，而系统的加载器没有在库所在的位置查找。请在链接时使用 `-Wl,-rpath,<directory>`，在安装到系统前缀之后运行 `sudo ldconfig`，或在运行时使用 `LD_LIBRARY_PATH`；在 macOS 上，消息为 `Library not loaded`，变量为 `DYLD_LIBRARY_PATH`；在 Windows 上，`kmipkit_c.dll` 要放在程序旁边或 `PATH` 中（[查找共享库](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "A program linked to a library that `make` built, used where it was built (in `target/release`), has the same message: that library is named to be installed. Use the installed one, or build with `cargo build` for a program that uses `target/` ([from the repository](1))."
-msgstr ""
+msgstr "链接到由 `make` 构建的库的程序，如果在构建位置（`target/release`）使用它，也会出现同样的消息：该库按安装后的名称命名。请使用已安装的库，或对使用 `target/` 的程序用 `cargo build` 构建（[从仓库使用](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_connect` fails with `KMIP_STATUS_TLS`, and the message says that the certificate of the other end was not accepted, with OpenSSL's reason (`self-signed certificate in certificate chain`, `unable to get local issuer certificate`); `kmip_error_detail` has OpenSSL's errors (`certificate verify failed`). Without `ca_file`, against the test server:"
-msgstr ""
+msgstr "`kmip_connect` 以 `KMIP_STATUS_TLS` 失败，消息说明没有接受对端的证书，并带有 OpenSSL 的原因（`self-signed certificate in certificate chain`、`unable to get local issuer certificate`）；`kmip_error_detail` 中有 OpenSSL 的错误（`certificate verify failed`）。没有 `ca_file` 时，针对测试服务器："
 
 #: docs/c/troubleshooting.md
 msgid "`ca_file` (or `ca_pem`) is the authority that signed the server's certificate, in PEM. A KMIP server almost always has a certificate of a private authority, which the system's authorities do not have: ask the server's administrator for it. `kmip_error_nothing_was_sent` is true for this failure: the server received no request."
-msgstr ""
+msgstr "`ca_file`（或 `ca_pem`）是为服务器证书签名的 CA，采用 PEM。KMIP 服务器的证书几乎总是来自私有 CA，系统的 CA 中没有它：请向服务器的管理员索取。对于该失败，`kmip_error_nothing_was_sent` 为 true：服务器没有收到任何请求。"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_TLS`: the certificate of the other end was not accepted (`hostname mismatch`). The certificate is trusted, but it is not for the name connected to. With `server_name` set to a name the test server's certificate does not have:"
-msgstr ""
+msgstr "`KMIP_STATUS_TLS`：没有接受对端的证书（`hostname mismatch`）。证书受信任，但不适用于所连接的名称。把 `server_name` 设为测试服务器的证书所没有的名称时："
 
 #: docs/c/troubleshooting.md
 msgid "Connect with the name that is in the certificate, or, when connecting by IP address or through a tunnel, set `server_name` to it. `insecure_skip_verification` makes the error go away by not checking the server at all: for a test with throwaway certificates, not for this ([connecting](1))."
-msgstr ""
+msgstr "请使用证书中的名称进行连接；在按 IP 地址连接或通过隧道连接时，把 `server_name` 设为该名称。`insecure_skip_verification` 通过完全不检查服务器来使该错误消失：它用于使用一次性证书的测试，不能用来解决这个问题（[连接](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "Most KMIP servers want a client certificate. A server that does not get one it accepts ends the connection during or right after the TLS handshake. With TLS 1.3 the client learns it only when it reads, so `kmip_connect` fails with `KMIP_STATUS_CONNECTION` and the message `KMIPKit: the other end closed the connection` (seen against the test server on Linux) or, if it reads the server's alert first, `KMIPKit: the other end ended the TLS connection (tlsv13 alert certificate required)`. With TLS 1.2 it fails with `KMIP_STATUS_TLS`, and the alert after `the other end refused it`."
-msgstr ""
+msgstr "大多数 KMIP 服务器需要客户端证书。如果服务器没有得到它所接受的证书，会在 TLS 握手期间或刚结束时终止连接。使用 TLS 1.3 时，客户端只有在读取时才会得知，因此 `kmip_connect` 以 `KMIP_STATUS_CONNECTION` 和消息 `KMIPKit: the other end closed the connection` 失败（在 Linux 上针对测试服务器所见）；如果先读取到服务器的警报，则为 `KMIPKit: the other end ended the TLS connection (tlsv13 alert certificate required)`。使用 TLS 1.2 时，它以 `KMIP_STATUS_TLS` 失败，警报在 `the other end refused it` 之后。"
 
 #: docs/c/troubleshooting.md
 msgid "A certificate is given"
-msgstr ""
+msgstr "给出了证书"
 
 #: docs/c/troubleshooting.md
 msgid "`certificate_file` and `key_file`, `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` ([who the client is](1))."
-msgstr ""
+msgstr "`certificate_file` 和 `key_file`、`certificate_pem` 和 `key_pem`，或 `pkcs12` 和 `pkcs12_password`（[客户端是谁](1)）。"
 
 #: docs/c/troubleshooting.md
 msgid "It is the one the server knows"
-msgstr ""
+msgstr "它是服务器所认识的证书"
 
 #: docs/c/troubleshooting.md
 msgid "Signed by an authority the server trusts, and registered with the server as a user if it asks for that."
-msgstr ""
+msgstr "由服务器所信任的 CA 签名，并在服务器要求时已在服务器中注册为用户。"
 
 #: docs/c/troubleshooting.md
 msgid "The chain is complete"
-msgstr ""
+msgstr "证书链是完整的"
 
 #: docs/c/troubleshooting.md
 msgid "The certificate file has the intermediate certificates after the client's own."
-msgstr ""
+msgstr "证书文件在客户端自己的证书之后含有各中间证书。"
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONFIGURATION`, before anything is sent. A file that is not there:"
-msgstr ""
+msgstr "`KMIP_STATUS_CONFIGURATION`，在发送任何内容之前。文件不存在时："
 
 #: docs/c/troubleshooting.md
 msgid "The path is wrong, or the program may not read the file. A relative path is relative to where the program runs."
-msgstr ""
+msgstr "路径错误，或程序没有读取该文件的权限。相对路径相对于程序运行的位置。"
 
 #: docs/c/troubleshooting.md
 msgid "The file is not what the field wants: a key in DER (convert it with `openssl pkey -inform DER -in key.der -out key.pem`), a PKCS #12 archive (give its bytes to `pkcs12` instead), or the certificate given twice."
-msgstr ""
+msgstr "文件不是该字段所需要的：采用 DER 的密钥（用 `openssl pkey -inform DER -in key.der -out key.pem` 转换它）、PKCS #12 归档（请改为把它的字节交给 `pkcs12`），或两次都给出了证书。"
 
 #: docs/c/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase in `key_passphrase` ([connecting](1)). Nothing is asked on the terminal."
-msgstr ""
+msgstr "PEM 密钥已加密：请在 `key_passphrase` 中给出它的口令（[连接](1)）。不会在终端上询问任何内容。"
 
 #: docs/c/troubleshooting.md
 msgid "`key_passphrase` is not the key's, or the key file is not the one meant."
-msgstr ""
+msgstr "`key_passphrase` 不是该密钥的口令，或密钥文件不是所要的那个。"
 
 #: docs/c/troubleshooting.md
 msgid "The two fields of a pair go together: `certificate_file` without `key_file` is `KMIP_STATUS_INVALID_ARGUMENT`."
-msgstr ""
+msgstr "一对中的两个字段要一起给出：有 `certificate_file` 而没有 `key_file` 为 `KMIP_STATUS_INVALID_ARGUMENT`。"
 
 #: docs/c/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `KMIP_STATUS_CONFIGURATION`: nothing was sent."
-msgstr ""
+msgstr "主机是单独的名称或地址。其中如果有端口，或为带方括号的 IPv6 地址，会在查询任何内容之前以 `KMIP_STATUS_CONFIGURATION` 遭到拒绝：没有发送任何内容。"
 
 #: docs/c/troubleshooting.md
 msgid "Give the port apart (`kmip_options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
@@ -4251,7 +4251,7 @@ msgstr "请单独给出端口（`kmip_options.port`），并以 `::1` 或 `fe80:
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_CONNECTION`: `could not connect to <host>:<port> (connection refused)`, or `could not find the address of <host>` for a host name that does not resolve (its hint says to check the name and the DNS). In both, nothing left the program: `kmip_error_nothing_was_sent` is true. To a port where nothing listens:"
-msgstr ""
+msgstr "`KMIP_STATUS_CONNECTION`：`could not connect to <host>:<port> (connection refused)`，或对于无法解析的主机名为 `could not find the address of <host>`（其提示会说明要检查名称和 DNS）。两种情况都没有任何内容离开程序：`kmip_error_nothing_was_sent` 为 true。连接到没有程序监听的端口时："
 
 #: docs/c/troubleshooting.md
 msgid "Check `host` and `port`. 5696 is KMIP over TLS; a server that also takes HTTPS has another port for it (Cosmian KMS: 9998). Between the program and the server there may be a firewall: `openssl s_client -connect host:port` from the same machine tells whether TLS gets through at all."
