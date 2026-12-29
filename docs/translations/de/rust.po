@@ -835,7 +835,7 @@ msgstr "`Credential` hat die anderen Arten, die KMIP definiert: Device, Attestat
 
 #: docs/rust/connecting.md
 msgid "Passwords are held in `Secret`s: erased from memory when dropped and never shown by `{:?}`, in previews or in traces."
-msgstr "Passwörter liegen in `Secret`s: aus dem Speicher gelöscht, wenn sie freigegeben werden, und nie von `{:?}`, in Vorschauen oder in Mitschnitten gezeigt."
+msgstr "Passwörter liegen in `Secret`s: aus dem Speicher gelöscht, wenn sie freigegeben werden, und nie von `{:?}`, in Vorschauen oder in Traces gezeigt."
 
 #: docs/rust/connecting.md
 msgid "By default `connect()` asks the server which versions it speaks (*Discover Versions*) and uses the first of its list that the client has too. The program can narrow that:"
@@ -1415,7 +1415,7 @@ msgstr "Wie ein Server das Subject liest, ist verschieden. Cosmian KMS 5.30.0 li
 
 #: docs/rust/cryptography.md
 msgid "Part of the [Rust guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing that runs the program can leak the key, and the server decides who may use it."
-msgstr "Teil der [Rust-Anleitung](1). Das Programm sendet Daten und bekommt das Ergebnis zurück; der Schlüssel verlässt den Server nie. Dafür ist ein Schlüsselverwaltungsserver da: Nichts, was das Programm ausführt, kann den Schlüssel preisgeben, und der Server entscheidet, wer ihn verwenden darf."
+msgstr "Teil der [Rust-Anleitung](1). Das Programm sendet Daten und bekommt das Ergebnis zurück; der Schlüssel verlässt den Server nie. Dafür ist ein Schlüsselverwaltungsserver da: Nichts, worauf das Programm läuft, kann den Schlüssel preisgeben, und der Server entscheidet, wer ihn verwenden darf."
 
 #: docs/rust/cryptography.md
 msgid "Every operation on this page is a request to the server: the library only sends it and reads the answer. To encrypt in the program with a key that the server protects, see [envelope encryption](1). What algorithms and modes exist is the server's to say (`client.query(..)`, in [Connecting](2))."
@@ -3083,7 +3083,7 @@ msgstr "`error` ist eine `ErrorKind`, `None`, wenn der Aufruf gelungen ist; `rea
 
 #: docs/rust/telemetry.md
 msgid "**A call whose future is dropped**, from 1.4.0 on. An asynchronous call that `tokio::time::timeout` or `select!` gives up, or whose task is aborted, never returns: its trace is given an `Event::Cancelled` with the `operation` and the `duration` it had taken, in the place of its `Call`, by whoever drops the future. Its `sent` (from 1.5.0 on) is `false` if the server certainly received nothing of it, and `true` if it may have done it. Before 1.4.0 such a call left no event. A future dropped while it waited for a connection (`pool.get()`) had made no call, and has no event: nothing was sent. The adapter below measures a cancelled call as any other, with `error.type` `CANCELLED`."
-msgstr "**Ein Aufruf, dessen Future fallengelassen wird**, ab 1.4.0. Ein asynchroner Aufruf, den `tokio::time::timeout` oder `select!` aufgibt oder dessen Task abgebrochen wird, kehrt nie zurück: Sein Trace bekommt ein `Event::Cancelled` mit der `operation` und der `duration`, die er gebraucht hatte, anstelle seines `Call`, von dem, der das Future fallenlässt. Dessen `sent` (ab 1.5.0) ist `false`, wenn der Server sicher nichts davon empfangen hat, und `true`, wenn er es getan haben kann. Vor 1.4.0 hinterließ ein solcher Aufruf kein Ereignis. Ein Future, das fallengelassen wurde, während es auf eine Verbindung wartete (`pool.get()`), hatte keinen Aufruf gemacht und hat kein Ereignis: Es wurde nichts gesendet. Der Adapter unten misst einen abgebrochenen Aufruf wie jeden anderen, mit `error.type` `CANCELLED`."
+msgstr "**Ein Aufruf, dessen Future fallengelassen wird**, ab 1.4.0. Ein asynchroner Aufruf, den `tokio::time::timeout` oder `select!` aufgibt oder dessen Task abgebrochen wird, kehrt nie zurück: Sein Trace bekommt ein `Event::Cancelled` mit der `operation` und der `duration`, die er gebraucht hatte, anstelle seines `Call`, von dem, der das Future fallenlässt. Das `sent` dieses Ereignisses (ab 1.5.0) ist `false`, wenn der Server sicher nichts davon empfangen hat, und `true`, wenn er es getan haben kann. Vor 1.4.0 hinterließ ein solcher Aufruf kein Ereignis. Ein Future, das fallengelassen wurde, während es auf eine Verbindung wartete (`pool.get()`), hatte keinen Aufruf gemacht und hat kein Ereignis: Es wurde nichts gesendet. Der Adapter unten misst einen abgebrochenen Aufruf wie jeden anderen, mit `error.type` `CANCELLED`."
 
 #: docs/rust/telemetry.md
 msgid "A pool says how many connections it has lent with `in_use()`, next to `idle()` and `size()` (the asynchronous pool too)."
