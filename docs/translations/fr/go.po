@@ -4761,11 +4761,11 @@ msgstr "Les noms en JSON et en XML, le texte pour une personne et la vérificati
 
 #: docs/go/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperation` and `AsyncPool.GoOperation`). What comes back is the *Response Payload* as the server sent it:"
-msgstr ""
+msgstr "Une opération que KMIP ne définit pas, dont le numéro va de `0x80000000` à `0x8FFFFFFF`, se demande par son numéro et les champs de son *Request Payload*, avec `Client.SendOperation` (ou `AsyncPool.SendOperation` et `AsyncPool.GoOperation`). Ce qui revient est le *Response Payload* tel que le serveur l'a envoyé :"
 
 #: docs/go/vendors.md
 msgid "It is a call as any other: the version, the credentials and the header of the connection, its errors and its trace. The library cannot know what the operation does, so the request is sent again only if nothing of it had been sent. In a batch it is `Batch.AddOperation`, whose answer `BatchResults.Payload` gives. From 1.4.0 on. All of them take the number of an operation of KMIP too, for a payload of the program's own ([requests](1))."
-msgstr ""
+msgstr "C'est un appel comme un autre : la version, les informations d'identification et l'en-tête de la connexion, ses erreurs et sa trace. La bibliothèque ne peut pas savoir ce que fait l'opération : la requête n'est donc renvoyée que si rien n'en avait été envoyé. Dans un lot, c'est `Batch.AddOperation`, dont `BatchResults.Payload` donne la réponse. À partir de la 1.4.0. Toutes prennent aussi le numéro d'une opération de KMIP, pour une charge utile propre au programme ([requêtes](1))."
 
 #: docs/go/vendors.md
 msgid "Those of [vendors.md](1). In Go, also: a vendor's tag is a `kmipkit.Tag` and its values plain numbers, found at run time, so the compiler does not stop a program from giving one vendor's value to a server of another, as the Rust types do."

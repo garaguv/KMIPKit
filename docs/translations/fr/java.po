@@ -3767,7 +3767,7 @@ msgstr "Elles n'envoient rien et n'attendent pas, quoi qu'il y ait en cours. N'i
 
 #: docs/java/concurrency.md
 msgid "The old trace may still be called by the requests sent before `setTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
-msgstr "L'ancienne trace peut encore être appelée par les requêtes envoyées avant le retour de `setTrace`, jusqu'à ce que chacune ait sa réponse. Elle est ensuite libérée. Il en va de même de l'ancien hook de requêtes : aucune requête n'est envoyée sans avoir été jugée à cause du changement."
+msgstr "L'ancienne trace peut encore être appelée par les requêtes envoyées avant le retour de `setTrace`, jusqu'à ce que chacune ait sa réponse. Elle est ensuite libérée. Il en va de même de l'ancien hook de requêtes : le changement ne laisse partir aucune requête sans qu'elle ait été jugée."
 
 #: docs/java/concurrency.md
 msgid "`AsyncPool.over(transport, version)` is [`Client.over`](1) for an `AsyncPool`. The transport is an `AsyncTransport`: `exchange` starts sending the message and returns the `CompletionStage` of the answer."
