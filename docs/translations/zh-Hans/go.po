@@ -3,127 +3,127 @@ msgstr "Language: zh-Hans\nContent-Type: text/plain; charset=UTF-8\nContent-Tran
 
 #: docs/go.md
 msgid "KMIPKit for Go"
-msgstr ""
+msgstr "用于 Go 的 KMIPKit"
 
 #: docs/go.md
 msgid "`github.com/garaguv/KMIPKit/bindings/go` (package `kmipkit`) is a client library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A program uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written."
-msgstr ""
+msgstr "`github.com/garaguv/KMIPKit/bindings/go`（软件包 `kmipkit`）是用于 [KMIP](1) 的客户端库；KMIP 是密钥管理服务器（KMS、HSM 前端）所使用的 OASIS 协议。程序用它让服务器创建、存储、提供和使用密钥、证书和机密，而不需要了解协议如何书写。"
 
 #: docs/go.md
 msgid "Every client-to-server operation of those versions is a method of `Client`, `Pool` and `AsyncPool` ([the list](1)); the server-to-client ones are answered ([guide](2)). The 24 requests programs write most have the Rust client's shortcuts, with Rust's names ([shortcuts](3))."
-msgstr ""
+msgstr "这些版本的每个客户端到服务器操作都是 `Client`、`Pool` 和 `AsyncPool` 的一个方法（[列表](1)）；对服务器到客户端的操作作出响应（[指南](2)）。程序最常编写的 24 个请求有 Rust 客户端的快捷方法，使用 Rust 的名称（[快捷方法](3)）。"
 
 #: docs/go.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by `crypto/tls`."
-msgstr ""
+msgstr "TTLV、JSON 或 XML；直接基于 TLS（端口 5696）或作为 HTTPS 请求。TLS 1.2 和 1.3，由本机库内的 OpenSSL 提供，而不是由 `crypto/tls` 提供。"
 
 #: docs/go.md
 msgid "A `Client` that waits for each answer, closed with `defer client.Close()`. A `Pool` for goroutines. An `AsyncPool` that keeps hundreds of requests in flight on one thread, with `context.Context` honoured while waiting ([what a context cancels](1))."
-msgstr ""
+msgstr "等待每个响应的 `Client`，用 `defer client.Close()` 关闭。用于 goroutine 的 `Pool`。`AsyncPool`，在一个线程上保持数百个进行中的请求，并在等待时遵循 `context.Context`（[上下文会取消什么](1)）。"
 
 #: docs/go.md
 msgid "The Rust library of this project behind its [C ABI](1), called through cgo. The Go types are generated from the same source as the C header."
-msgstr ""
+msgstr "本项目的 Rust 库，位于其 [C ABI](1) 之后，通过 cgo 调用。Go 类型由与 C 头文件相同的来源生成。"
 
 #: docs/go.md
 msgid "Go 1.24 or later with cgo, so a C compiler (on Windows, MinGW-w64's GCC). The native library `kmipkit_c`: the archive of a C release (fetched by the command `kmipkit-library` from 1.1.0 on), or built from this repository (Rust 1.94, OpenSSL 3 with its headers: [platforms.md](1)); found with pkg-config or the build tag `kmipkit_manual` ([how](2))."
-msgstr ""
+msgstr "Go 1.24 或更高版本并启用 cgo，因此需要 C 编译器（在 Windows 上为 MinGW-w64 的 GCC）。本机库 `kmipkit_c`：C 发布版本的归档（自 1.1.0 起由命令 `kmipkit-library` 取得），或从本仓库构建（Rust 1.94、OpenSSL 3 及其头文件：[platforms.md](1)）；用 pkg-config 或构建标签 `kmipkit_manual` 找到它（[做法](2)）。"
 
 #: docs/go.md
 msgid "64-bit. The tests run on Linux x86-64 (also with `-race`), macOS arm64 and Windows x86-64, with Go 1.24 and the newest Go, on every change ([where it is tested](1))."
-msgstr ""
+msgstr "64 位。每次更改时，测试都在 Linux x86-64（也使用 `-race`）、macOS arm64 和 Windows x86-64 上使用 Go 1.24 和最新的 Go 运行（[在哪里测试](1)）。"
 
 #: docs/go.md
 msgid "No Go module: the package imports the standard library and nothing else. One native library, which, built from source, links to the system's OpenSSL; the C release's archives for macOS and Windows have OpenSSL built in ([which OpenSSL](1))."
-msgstr ""
+msgstr "没有 Go 模块：软件包只导入标准库。一个本机库，从源代码构建时链接到系统的 OpenSSL；C 发布版本用于 macOS 和 Windows 的归档内置 OpenSSL（[使用哪个 OpenSSL](1)）。"
 
 #: docs/go.md
 msgid "Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](1)). A cryptography library: the server computes, but for the data that an [envelope](2) seals and the fingerprints of a [blind index](3), which are made in the program. A KMIP server."
-msgstr ""
+msgstr "纯 Go：`CGO_ENABLED=0` 无法构建它（[cgo 及其代价](1)）。密码库：由服务器进行计算，但由[信封](2)密封的数据和[盲索引](3)的指纹除外，它们在程序中生成。KMIP 服务器。"
 
 #: docs/go.md
 msgid "Version 1.5.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.5.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr ""
+msgstr "版本 1.5.1（`kmipkit.ModuleVersion`；第一个稳定发布版本为 1.0.0）：Git 标签为 `bindings/go/v1.5.1`，由 `go get` 取得（[安装](1)）。每个发布版本都是一个 Git 标签 `bindings/go/vX.Y.Z`，并有[变更日志](2)；程序需要具有其构建时所针对 ABI 的 `kmipkit_c`（[发布版本](3)）。目前针对三台真实的服务器测试过（[测试了什么](4)）。见[稳定性](5)。"
 
 #: docs/go.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Node.js](7)."
-msgstr ""
+msgstr "从其他语言使用它：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Node.js](7)。"
 
 #: docs/go.md
 msgid "The Go package and the native library come separately: `go get` fetches the package, and from 1.1.0 on the command `kmipkit-library` fetches the library, the archive of its C release for your platform, checked against the release's checksums, into your cache, and prints what to set. With Go and a C compiler installed (on Linux, OpenSSL 3 too):"
-msgstr ""
+msgstr "Go 软件包和本机库分别取得：`go get` 取得软件包；自 1.1.0 起，命令 `kmipkit-library` 取得库，即适用于你的平台的 C 发布版本归档，对照该发布版本的校验和检查，放入你的缓存，并输出需要设置的内容。在安装了 Go 和 C 编译器之后（在 Linux 上还有 OpenSSL 3）："
 
 #: docs/go.md
 msgid "The archives are for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); the library can also be built from source with cargo ([installing](1)). `go get` works with Go 1.24 and later, through the default module proxy and from Git itself (`GOPROXY=direct`). It fetches only the Go package: `go build` then needs the native library, found with pkg-config, and fails with `Package kmipkit was not found` until it is installed ([troubleshooting](2)). Without a C compiler, cgo is off and the build fails with `kmipkit needs cgo` ([troubleshooting](3))."
-msgstr ""
+msgstr "各归档用于 Linux（x86-64、arm64）、macOS（arm64、x86-64）和 Windows（x86-64）；也可以用 cargo 从源代码构建库（[安装](1)）。`go get` 适用于 Go 1.24 及更高版本，可以通过默认的模块代理，也可以直接从 Git（`GOPROXY=direct`）。它只取得 Go 软件包：之后 `go build` 需要用 pkg-config 找到本机库，在安装本机库之前会以 `Package kmipkit was not found` 失败（[故障排查](2)）。没有 C 编译器时，cgo 会关闭，构建以 `kmipkit needs cgo` 失败（[故障排查](3)）。"
 
 #: docs/go.md
 msgid "[Installing and building](1) has the rest: the library built from source, working from a clone with `replace` or a workspace, how the native library is found at build time and at run time, Windows, the build tags, cross-compiling, static linking, the race detector, what to ship."
-msgstr ""
+msgstr "[安装和构建](1)含有其余内容：从源代码构建的库、用 `replace` 或工作区使用克隆的仓库、在构建时和运行时如何找到本机库、Windows、构建标签、交叉编译、静态链接、竞态检测器、需要分发什么。"
 
 #: docs/go.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart/main.go`](1); it uses nothing of the other examples, so it can be copied as the `main.go` of a new module."
-msgstr ""
+msgstr "一个完整的程序：连接，让服务器创建一个密钥，读回它，销毁它。它就是 [`examples/quickstart/main.go`](1)；它不使用其他示例的任何内容，因此可以复制为新模块的 `main.go`。"
 
 #: docs/go.md
 msgid "**No KMIP server at hand?** The repository has the one its tests use. It answers *Create*, *Get*, *Destroy* and *Discover Versions*, which is what this program needs, and *Register*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, the four that change attributes, *Re-key*, *Re-key Key Pair*, *Query*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), keeping its objects in memory ([which](1)); it is not a KMS. In the clone:"
-msgstr ""
+msgstr "**手边没有 KMIP 服务器？** 仓库中有其测试所用的服务器。它响应 *Create*、*Get*、*Destroy* 和 *Discover Versions*，这就是该程序所需要的，此外还有 *Register*、*Get Attributes*、*Locate*、*Activate*、*Revoke*、*Deactivate*、四个更改属性的操作、*Re-key*、*Re-key Key Pair*、*Query*、*Encrypt* 和 *Decrypt*（是与密钥的 XOR，而不是加密算法），并把对象保存在内存中（[有哪些](1)）；它不是 KMS。在克隆的仓库中："
 
 #: docs/go.md
 msgid "It wrote a certificate authority, a server certificate and a client certificate into `/tmp/kmipkit-certs`, and listens on the first port (KMIP over TLS; the second is HTTPS) until its standard input is closed. In another terminal, from `bindings/go` of the clone, with that first port:"
-msgstr ""
+msgstr "它把一个 CA、一个服务器证书和一个客户端证书写入 `/tmp/kmipkit-certs`，并监听第一个端口（基于 TLS 的 KMIP；第二个为 HTTPS），直到其标准输入关闭。在另一个终端中，从克隆的仓库的 `bindings/go` 使用该第一个端口："
 
 #: docs/go.md
 msgid "The identifier is whatever the server chose; `fake-1` is what the test server answers. The `kmipkit.pc` that `make` writes names the library in `target/debug` and records where it is (an rpath), so the program runs without `LD_LIBRARY_PATH`."
-msgstr ""
+msgstr "标识符由服务器选定；`fake-1` 是测试服务器的响应。`make` 所写的 `kmipkit.pc` 指明 `target/debug` 中的库，并记录它的位置（rpath），因此程序不需要 `LD_LIBRARY_PATH` 即可运行。"
 
 #: docs/go.md
 msgid "**When the server is a product the library has a profile for** (today Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9), say so in the `Options`: the library then writes and reads what that product needs where it departs from KMIP, and nothing else changes in the program ([a server's profile](1)):"
-msgstr ""
+msgstr "**当服务器是库具有其 profile 的产品时**（目前为 Cosmian KMS 5.30.0、Utimaco ESKM 8.50.0 和 8.54.9），请在 `Options` 中说明：这样，在该产品偏离 KMIP 的地方，库会书写和读取它所需的内容，程序中的其他内容不变（[服务器的 profile](1)）："
 
 #: docs/go.md
 msgid "Without it, the library writes what KMIP says, and a server that departs from KMIP answers with an error whose hint names the profile to use."
-msgstr ""
+msgstr "没有它时，库按 KMIP 的规定书写，偏离 KMIP 的服务器会以错误响应，其提示指明应使用的 profile。"
 
 #: docs/go.md
 msgid "That one is a missing `KMIP_CA`. `KMIPKit: ` says the error is not an answer of the server, whose refusals start with `KMIP server: `. `Package kmipkit was not found in the pkg-config search path` is the native library not found when building; `error while loading shared libraries: libkmipkit_c.so` is the same when running. These and the others that come up first are in [troubleshooting](1)."
-msgstr ""
+msgstr "这是缺少 `KMIP_CA` 的情况。`KMIPKit: ` 表示该错误不是服务器的响应，服务器的拒绝以 `KMIP server: ` 开头。`Package kmipkit was not found in the pkg-config search path` 表示构建时找不到本机库；`error while loading shared libraries: libkmipkit_c.so` 表示运行时找不到。这些以及其他最先出现的错误见[故障排查](1)。"
 
 #: docs/go.md
 msgid "**`Client`** is one connection to one server, made by `kmipkit.Connect(options)`. `Options` is where everything about the connection is said, once; a field left at zero is the library's default ([every setting](1)). `Close` frees it, usually deferred."
-msgstr ""
+msgstr "**`Client`** 是到一台服务器的一个连接，由 `kmipkit.Connect(options)` 创建。`Options` 一次说明关于连接的一切；保持为零的字段使用库的默认值（[每个设置](1)）。`Close` 将其释放，通常使用 defer。"
 
 #: docs/go.md
 msgid "**A request** is a plain struct: `CreateRequest`, `GetRequest`... Nothing happens until it is given to a method. Before that it can be checked (`client.ValidateRequest`) and printed (`client.PreviewRequest`) without a server ([diagnostics](1))."
-msgstr ""
+msgstr "**请求**是普通的结构：`CreateRequest`、`GetRequest`……在把它交给方法之前，不会发生任何事。在此之前，可以在没有服务器的情况下检查它（`client.ValidateRequest`）和输出它（`client.PreviewRequest`）（[诊断](1)）。"
 
 #: docs/go.md
 msgid "**A shortcut** builds the requests programs write most in one line, with the Rust client's names and defaults: `kmipkit.NewAESKeyRequest(256, kmipkit.WithName(\"backups\"))` is the request above with a name, Rust's `client.create_aes_key(256).name(\"backups\")`, and `client.CreateAESKey(ctx, 256, ...)` sends it. The guides use them; the struct written whole, as above, reaches every field ([shortcuts](1))."
-msgstr ""
+msgstr "**快捷方法**用一行构造程序最常编写的请求，使用 Rust 客户端的名称和默认值：`kmipkit.NewAESKeyRequest(256, kmipkit.WithName(\"backups\"))` 就是上面的请求加上名称，即 Rust 的 `client.create_aes_key(256).name(\"backups\")`，`client.CreateAESKey(ctx, 256, ...)` 则发送它。各指南使用它们；像上面那样完整书写的结构可以设置每个字段（[快捷方法](1)）。"
 
 #: docs/go.md
 msgid "**A response** is a struct with the fields the specification gives that operation: `response.UniqueIdentifier`, `response.Object`, `response.Data`. It is Go memory: it stays valid after the client is closed."
-msgstr ""
+msgstr "**响应**是一个结构，具有规范为该操作规定的字段：`response.UniqueIdentifier`、`response.Object`、`response.Data`。它是 Go 的内存：在客户端关闭之后仍然有效。"
 
 #: docs/go.md
 msgid "**The context** comes first, as everywhere in Go. On a `Client` it is looked at before the request is sent; a request on the wire is bounded by `Options.Timeout` (each read and write) and `Options.ExchangeTimeout` (a whole exchange), not by the context. The `AsyncPool` stops waiting when the context ends ([what a context does](1))."
-msgstr ""
+msgstr "**上下文**位于最前面，与 Go 的各处相同。在 `Client` 上，在发送请求之前查看它；传输中的请求由 `Options.Timeout`（每次读取和写入）和 `Options.ExchangeTimeout`（整个交互）限制，而不是由上下文限制。`AsyncPool` 在上下文结束时停止等待（[上下文的作用](1)）。"
 
 #: docs/go.md
 msgid "**An error** is a `*kmipkit.Error`. `errors.Is(err, kmipkit.ErrServer)` asks whether the server answered and refused, `kmipkit.ErrLibrary` whether there was no answer to act on, and `kmipkit.StatusTimeout` (or another) for one kind; `errors.As` gives the kind, the server's reason and a hint of what may fix it ([errors](1))."
-msgstr ""
+msgstr "**错误**是 `*kmipkit.Error`。`errors.Is(err, kmipkit.ErrServer)` 询问服务器是否作出响应并拒绝，`kmipkit.ErrLibrary` 询问是否没有可供处理的响应，`kmipkit.StatusTimeout`（或其他）用于某个类别；`errors.As` 给出类别、服务器的原因以及可能的解决办法的提示（[错误](1)）。"
 
 #: docs/go.md
 msgid "**The numbers of the protocol** (tags, enumeration values, mask bits) are typed constants generated from the specification: `kmipkit.ObjectTypeSymmetricKey`, `kmipkit.TagCryptographicLength`, `kmipkit.CryptographicUsageMaskEncrypt`. A structure of KMIP that is not a field of a request is an `*Item`; the attributes of an object are an `*Attributes` list ([requests, responses, attributes and items](1))."
-msgstr ""
+msgstr "**协议的编号**（标签、枚举值、掩码位）是由规范生成的类型化常量：`kmipkit.ObjectTypeSymmetricKey`、`kmipkit.TagCryptographicLength`、`kmipkit.CryptographicUsageMaskEncrypt`。不属于请求字段的 KMIP 结构为 `*Item`；对象的属性为 `*Attributes` 列表（[请求、响应、属性和条目](1)）。"
 
 #: docs/go.md
 msgid "The names are the specification's in Go's case: *Re-key* is `client.ReKey(ctx, &kmipkit.ReKeyRequest{...})`, *Unique Identifier* is `UniqueIdentifier`, *MAC Verify* is `MACVerify`."
-msgstr ""
+msgstr "名称就是规范的名称，采用 Go 的大小写：*Re-key* 为 `client.ReKey(ctx, &kmipkit.ReKeyRequest{...})`，*Unique Identifier* 为 `UniqueIdentifier`，*MAC Verify* 为 `MACVerify`。"
 
 #: docs/go.md
 msgid "Every block of Go in these pages is a whole function or type that compiles against the package; the tests of the binding compile and vet them all, and run the programs whose output a page shows ([how](1))."
-msgstr ""
+msgstr "这些页面中的每个 Go 代码块都是可以针对软件包编译的完整函数或类型；绑定的测试会对它们全部进行编译和 vet，并运行页面展示了其输出的程序（[做法](1)）。"
 
 #: docs/go.md
 msgid "Each starts from a program of [`bindings/go/examples/`](1) that runs against any KMIP server."
@@ -131,43 +131,43 @@ msgstr "每一项都从 [`bindings/go/examples/`](1) 的一个程序开始，它
 
 #: docs/go.md
 msgid "Add it to a module, find the native library, build for another system, ship it"
-msgstr ""
+msgstr "把它加入模块，找到本机库，为其他系统构建，分发它"
 
 #: docs/go.md
 msgid "Build a request, read a response; attributes; any structure of KMIP"
-msgstr ""
+msgstr "构造请求，读取响应；属性；KMIP 的任何结构"
 
 #: docs/go.md
 msgid "Write the requests programs send most in one line, as the Rust client does: `CreateAESKey`, `NewEncryptRequest(id, data, WithIV(iv))`..."
-msgstr ""
+msgstr "像 Rust 客户端那样，用一行编写程序最常发送的请求：`CreateAESKey`、`NewEncryptRequest(id, data, WithIV(iv))`……"
 
 #: docs/go.md
 msgid "[Shortcuts: the Rust calls in Go](1)"
-msgstr ""
+msgstr "[快捷方法：用 Go 编写 Rust 的调用](1)"
 
 #: docs/go.md
 msgid "[Keys: attributes](1), [Locate](2)"
-msgstr ""
+msgstr "[密钥：属性](1)、[Locate](2)"
 
 #: docs/go.md
 msgid "Find out why something fails; see a response the library will not read"
-msgstr ""
+msgstr "查明某项内容为什么失败；查看库不读取的响应"
 
 #: docs/go.md
 msgid "[Diagnostics](1), [the library's logs](2), [Troubleshooting](3), [`SendRaw`](4), [an answer that cannot be read](5)"
-msgstr ""
+msgstr "[诊断](1)、[库的日志](2)、[故障排查](3)、[`SendRaw`](4)、[无法读取的响应](5)"
 
 #: docs/go.md
 msgid "Use the server from many goroutines: a pool, `Acquire`"
-msgstr ""
+msgstr "从多个 goroutine 使用服务器：连接池、`Acquire`"
 
 #: docs/go.md
 msgid "[Goroutines, pools and contexts](1)"
-msgstr ""
+msgstr "[goroutine、连接池和上下文](1)"
 
 #: docs/go.md
 msgid "Keep many requests in flight; cancel the wait with a context"
-msgstr ""
+msgstr "保持许多进行中的请求；用上下文取消等待"
 
 #: docs/go.md
 msgid "Measure what a server needs beyond the standard, and write its profile: `kmipkit.Probe` and the command `kmipkit-probe`"
@@ -175,27 +175,27 @@ msgstr "实测服务器在标准之外需要什么，并写出其 profile：`kmi
 
 #: docs/go.md
 msgid "Talk to a server that reads only some forms of JSON and XML: its profile, the settings of a connection, a call or a batch; several servers at once; list the profiles; change the settings of a connected client"
-msgstr ""
+msgstr "与只能读取 JSON 和 XML 部分形式的服务器通信：它的 profile，连接、调用或批处理的设置；同时与多台服务器通信；列出各 profile；更改已连接的客户端的设置"
 
 #: docs/go.md
 msgid "[Connecting: a server's profile](1), [Settings](2); for every language, [profiles.md](3)"
-msgstr ""
+msgstr "[连接：服务器的 profile](1)、[设置](2)；适用于每种语言：[profiles.md](3)"
 
 #: docs/go.md
 msgid "Find out which server it is and which profile it needs (`client.DetectProfile()`, `kmipkit.IdentifyProfile`); load the profile of a server the library has none for, from a file (`kmipkit.LoadProfile`)"
-msgstr ""
+msgstr "查明是哪台服务器以及它需要哪个 profile（`client.DetectProfile()`、`kmipkit.IdentifyProfile`）；对于库没有相应 profile 的服务器，从文件加载其 profile（`kmipkit.LoadProfile`）"
 
 #: docs/go.md
 msgid "[Connecting: detecting the profile of a server](1), [loading a profile at run time](2); for every language, [profiles.md](3)"
-msgstr ""
+msgstr "[连接：检测服务器的 profile](1)、[在运行时加载 profile](2)；适用于每种语言：[profiles.md](3)"
 
 #: docs/go.md
 msgid "Mark a column of a database with `database/sql`, so that it is sealed on write and opened on read (from 1.2.0 on); find a row by its exact value (from 1.3.0 on)"
-msgstr ""
+msgstr "用 `database/sql` 标记数据库的列，使其在写入时密封、在读取时解封（自 1.2.0 起）；按精确的值查找行（自 1.3.0 起）"
 
 #: docs/go.md
 msgid "Manage the keys of a KMS with Terraform or OpenTofu: a provider written with this package"
-msgstr ""
+msgstr "用 Terraform 或 OpenTofu 管理 KMS 的密钥：用该软件包编写的 provider"
 
 #: docs/go.md
 msgid "Give `crypto/tls` or `crypto/x509` a private key that stays in the KMS (from 1.3.0 on)"
@@ -203,535 +203,535 @@ msgstr "为 `crypto/tls` 或 `crypto/x509` 提供留在 KMS 中的私钥（自 1
 
 #: docs/go.md
 msgid "Know which certificates of the KMS end soon, and have them issued again (from 1.2.0 of the crypto-agility module on)"
-msgstr ""
+msgstr "了解 KMS 的哪些证书即将到期，并重新签发它们（自密码敏捷性模块的 1.2.0 起）"
 
 #: docs/go.md
 msgid "Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.3.0 of the crypto-agility module on)"
-msgstr ""
+msgstr "在没有任何策略的情况下，了解 KMS 中有哪些密钥和证书，并写出它们的 CycloneDX CBOM（自密码敏捷性模块的 1.3.0 起）"
 
 #: docs/go.md
 msgid "[Crypto-agility in Go](1), [the format of a policy](2)"
-msgstr ""
+msgstr "[Go 中的密码敏捷性](1)、[策略的格式](2)"
 
 #: docs/go.md
 msgid "Every setting, how Go spells it, its default"
-msgstr ""
+msgstr "每个设置、它在 Go 中的写法以及默认值"
 
 #: docs/go.md
 msgid "[go/settings.md](1); when to change each: [configuration.md](2)"
-msgstr ""
+msgstr "[go/settings.md](1)；何时更改每个设置：[configuration.md](2)"
 
 #: docs/go.md
 msgid "Every operation and its method, and its shortcut"
-msgstr ""
+msgstr "每个操作及其方法和快捷方法"
 
 #: docs/go.md
 msgid "[go/operations.md](1), [go/shortcuts.md](2)"
-msgstr ""
+msgstr "[go/operations.md](1)、[go/shortcuts.md](2)"
 
 #: docs/go.md
 msgid "[go/errors.md](1), [diagnostics.md](2)"
-msgstr ""
+msgstr "[go/errors.md](1)、[diagnostics.md](2)"
 
 #: docs/go.md
 msgid "Closing, goroutines, cgo, callbacks, what blocks in C"
-msgstr ""
+msgstr "关闭、goroutine、cgo、回调、什么会在 C 中阻塞"
 
 #: docs/go.md
 msgid "[go/safety.md](1), [go/concurrency.md](2)"
-msgstr ""
+msgstr "[go/safety.md](1)、[go/concurrency.md](2)"
 
 #: docs/go.md
 msgid "Secrets in memory, in `fmt` and in JSON"
-msgstr ""
+msgstr "内存、`fmt` 和 JSON 中的机密信息"
 
 #: docs/go.md
 msgid "[go/safety.md](1), [secrets.md](2)"
-msgstr ""
+msgstr "[go/safety.md](1)、[secrets.md](2)"
 
 #: docs/go.md
 msgid "What is stable, what may change, supported Go"
-msgstr ""
+msgstr "哪些是稳定的，哪些可能改变，所支持的 Go 版本"
 
 #: docs/go.md
 msgid "[go/stability.md](1)"
-msgstr ""
+msgstr "[go/stability.md](1)"
 
 #: docs/go.md
 msgid "[go/internals.md](1)"
-msgstr ""
+msgstr "[go/internals.md](1)"
 
 #: docs/go.md
 msgid "`go doc`, below"
-msgstr ""
+msgstr "`go doc`，见下文"
 
 #: docs/go.md
 msgid "`go doc` is the reference to search: every operation is a method of `Client`, `Pool` and `AsyncPool`, every request and response a struct of the package, every tag, enumeration and mask of the specification a typed constant. pkg.go.dev renders it for each tagged version, at `https://pkg.go.dev/github.com/garaguv/KMIPKit/bindings/go` (the release workflow asks the module proxy for a new version, and pkg.go.dev learns of it from there). `go doc` shows the same from the module, for any version, a commit not released included:"
-msgstr ""
+msgstr "`go doc` 是供查找的参考：每个操作都是 `Client`、`Pool` 和 `AsyncPool` 的方法，每个请求和响应都是软件包的结构，规范的每个标签、枚举和掩码都是类型化的常量。pkg.go.dev 为每个带有 Git 标签的版本呈现它，地址为 `https://pkg.go.dev/github.com/garaguv/KMIPKit/bindings/go`（发布工作流向模块代理询问新的版本，pkg.go.dev 从那里得知它）。`go doc` 从模块显示同样的内容，适用于任何版本，也包括尚未发布的提交："
 
 #: docs/go.md
 msgid "A program that wants to be able to change library keeps this one behind an interface of its own with the few things it does (`Encrypt`, `Decrypt`, `NewKey`...); [adoption](1) shows how, and in Go that interface is also what a test replaces with a fake. Nothing in the library works against that: identifiers are text (`id.Text`), and keys and data come out as `[]byte`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "希望能够更换库的程序，可以把该库放在自己的接口之后，其中只含有所需的少数几项功能（`Encrypt`、`Decrypt`、`NewKey`……）；[采用](1)说明了做法，在 Go 中，测试也用模拟实现替换该接口。库中没有任何内容妨碍这样做：标识符是文本（`id.Text`），密钥和数据以 `[]byte` 给出。留在服务器那一侧的内容（密钥、它们的名称和属性）属于 KMIP，而不属于该库：其他任何 KMIP 客户端都能读取。"
 
 #: docs/go/install.md
 msgid "Part of the [Go guide](1). What the package needs, how to add it to a module, how the native library is found when building and when running, and what cgo means for cross-compiling, static binaries and the race detector."
-msgstr ""
+msgstr "[Go 指南](1)的一部分。软件包需要什么，如何把它加入模块，在构建时和运行时如何找到本机库，以及 cgo 对交叉编译、静态二进制文件和竞态检测器意味着什么。"
 
 #: docs/go/install.md
 msgid "1.24 or later (`go.mod` says `go 1.24`)"
-msgstr ""
+msgstr "1.24 或更高版本（`go.mod` 中为 `go 1.24`）"
 
 #: docs/go/install.md
 msgid "`runtime.AddCleanup`, which frees what a forgotten client holds, appeared in 1.24. CI tests 1.24 and the newest Go."
-msgstr ""
+msgstr "用于释放遗忘的客户端所持有内容的 `runtime.AddCleanup` 出现在 1.24 中。CI 测试 1.24 和最新的 Go。"
 
 #: docs/go/install.md
 msgid "cgo and a C compiler"
-msgstr ""
+msgstr "cgo 和 C 编译器"
 
 #: docs/go/install.md
 msgid "`gcc` or `clang`; on Windows, MinGW-w64's GCC"
-msgstr ""
+msgstr "`gcc` 或 `clang`；在 Windows 上为 MinGW-w64 的 GCC"
 
 #: docs/go/install.md
 msgid "The package calls the native library through cgo. Without a C compiler Go turns cgo off by itself, and the package does not build ([what is seen](1))."
-msgstr ""
+msgstr "软件包通过 cgo 调用本机库。没有 C 编译器时，Go 会自行关闭 cgo，软件包无法构建（[显示的样子](1)）。"
 
 #: docs/go/install.md
 msgid "`kmipkit_c` and its headers, of the ABI the package is built for (`kmipkit.ABI`): the archive of a release of the C library, which the command `kmipkit-library` fetches from 1.1.0 on ([how](1)), or built from this repository ([how](2))"
-msgstr ""
+msgstr "`kmipkit_c` 及其头文件，具有软件包构建时所针对的 ABI（`kmipkit.ABI`）：C 库发布版本的归档，自 1.1.0 起由命令 `kmipkit-library` 取得（[做法](1)），或从本仓库构建（[做法](2)）"
 
 #: docs/go/install.md
 msgid "It is the client: the Go package is its interface. Building it from source needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
-msgstr ""
+msgstr "它就是客户端：Go 软件包是它的接口。从源代码构建它需要 Rust 1.94 或更高版本以及 OpenSSL 3 及其头文件（[platforms.md](1)）。"
 
 #: docs/go/install.md
 msgid "on Linux and macOS, unless the tag `kmipkit_manual` is used"
-msgstr ""
+msgstr "在 Linux 和 macOS 上，除非使用标签 `kmipkit_manual`"
 
 #: docs/go/install.md
 msgid "How the package finds the library and its headers ([below](1))."
-msgstr ""
+msgstr "软件包如何找到库及其头文件（[见下文](1)）。"
 
 #: docs/go/install.md
 msgid "At run time"
-msgstr ""
+msgstr "在运行时"
 
 #: docs/go/install.md
 msgid "`libkmipkit_c` (unless linked statically), of the same ABI, and OpenSSL 3's `libssl` and `libcrypto` (unless the library carries OpenSSL, as the macOS and Windows archives of a release do: nothing to install there, [why](1))"
-msgstr ""
+msgstr "具有相同 ABI 的 `libkmipkit_c`（除非静态链接），以及 OpenSSL 3 的 `libssl` 和 `libcrypto`（除非库带有 OpenSSL，发布版本的 macOS 和 Windows 归档就是如此：在那里不需要安装任何内容，[原因](1)）"
 
 #: docs/go/install.md
 msgid "What the program loads when it starts."
-msgstr ""
+msgstr "程序启动时所加载的内容。"
 
 #: docs/go/install.md
 msgid "The package imports nothing outside the standard library: `go.mod` has no `require`."
-msgstr ""
+msgstr "软件包不导入标准库以外的任何内容：`go.mod` 没有 `require`。"
 
 #: docs/go/install.md
 msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.5.1`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
-msgstr ""
+msgstr "模块通过 Git 标签 `bindings/go/vX.Y.Z` 发布（Go 对位于仓库子目录中的模块所要求的形式）；第一个为 `bindings/go/v0.1.0`，最新的为 `bindings/go/v1.5.1`。需要两项内容：由 `go get` 取得的 Go 软件包，以及 `go get` 不会取得的本机库 `kmipkit_c`（如果 Go 模块带有它，仓库的每次下载都会变得很大）。自 1.1.0 起，用一个命令取得它："
 
 #: docs/go/install.md
 msgid "On Linux the library uses the system's OpenSSL 3 (`libssl.so.3`), which must be installed; on macOS and Windows it carries its own. To run with a FIPS provider: [FIPS 140](1). `kmipkit.OpenSSLVersion()` returns which OpenSSL the program runs with."
-msgstr ""
+msgstr "在 Linux 上，库使用系统的 OpenSSL 3（`libssl.so.3`），它必须已安装；在 macOS 和 Windows 上，库带有自己的 OpenSSL。要与 FIPS provider 一起运行：[FIPS 140](1)。`kmipkit.OpenSSLVersion()` 返回程序运行时使用哪个 OpenSSL。"
 
 #: docs/go/install.md
 msgid "With the command kmipkit-library"
-msgstr ""
+msgstr "使用命令 kmipkit-library"
 
 #: docs/go/install.md
 msgid "From 1.1.0 on, `kmipkit-library`, a command of the module, downloads the archive of the C library's release for this platform from GitHub over HTTPS, checks it against the checksums of the release, unpacks it (an entry out of the archive's directory, or a link out of it, stops it) under the user's cache directory (`~/.cache/kmipkit` on Linux, `~/Library/Caches/kmipkit` on macOS, `%LocalAppData%\\kmipkit` on Windows), and prints, for a POSIX shell, what to set:"
-msgstr ""
+msgstr "自 1.1.0 起，模块的命令 `kmipkit-library` 通过 HTTPS 从 GitHub 下载适用于该平台的 C 库发布版本归档，对照该发布版本的校验和检查，将其解压到用户的缓存目录下（在 Linux 上为 `~/.cache/kmipkit`，在 macOS 上为 `~/Library/Caches/kmipkit`，在 Windows 上为 `%LocalAppData%\\kmipkit`；如果有位于归档目录之外的条目或指向其外的链接，则会停止），并输出用于 POSIX shell 的、需要设置的内容："
 
 #: docs/go/install.md
 msgid "`PKG_CONFIG_PATH` is for `go build`; the rpath lets the program find the library when it runs, without `LD_LIBRARY_PATH`. On Windows (Git Bash) it prints the tag `kmipkit_manual` in `GOFLAGS`, `CGO_CFLAGS`, `CGO_LDFLAGS` and `PATH` instead ([on Windows](1)). What it says goes to the standard error, the commands to the standard output, so `eval \"$(...)\"` takes only these. A second run finds the directory and downloads nothing. After changing where the library comes from, build once with `go build -a` ([the build cache](2))."
-msgstr ""
+msgstr "`PKG_CONFIG_PATH` 用于 `go build`；rpath 使程序在运行时无需 `LD_LIBRARY_PATH` 即可找到库。在 Windows 上（Git Bash），它改为输出 `GOFLAGS` 中的标签 `kmipkit_manual`、`CGO_CFLAGS`、`CGO_LDFLAGS` 和 `PATH`（[在 Windows 上](1)）。它的说明写到标准错误，各命令写到标准输出，因此 `eval \"$(...)\"` 只取得后者。第二次运行会找到该目录，不下载任何内容。更改库的来源之后，请用 `go build -a` 构建一次（[构建缓存](2)）。"
 
 #: docs/go/install.md
 msgid "Also `kmipkit_agility_c`, for [the module of crypto-agility](1)."
-msgstr ""
+msgstr "还取得 `kmipkit_agility_c`，用于[密码敏捷性模块](1)。"
 
 #: docs/go/install.md
 msgid "Unpack there instead of the cache."
-msgstr ""
+msgstr "解压到那里，而不是缓存。"
 
 #: docs/go/install.md
 msgid "Another version of `kmipkit_c` (by default the one the module was released with), of the same ABI."
-msgstr ""
+msgstr "`kmipkit_c` 的另一个版本（默认为随模块一起发布的版本），具有相同的 ABI。"
 
 #: docs/go/install.md
 msgid "The same for `kmipkit_agility_c`."
-msgstr ""
+msgstr "对 `kmipkit_agility_c` 做同样的事。"
 
 #: docs/go/install.md
 msgid "From 1.4.0 on: [the release of KMIPKit](1) that has those versions, when its number is not theirs."
-msgstr ""
+msgstr "自 1.4.0 起：含有这些版本的 [KMIPKit 发布版本](1)，当其编号与它们的不同时使用。"
 
 #: docs/go/install.md
 msgid "It is written with the standard library only, and builds without cgo and without the C library. What it does by hand is the next section."
-msgstr ""
+msgstr "它只用标准库编写，构建时不需要 cgo，也不需要 C 库。下一节说明如何手工完成它所做的事。"
 
 #: docs/go/install.md
 msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.5.1`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.5.1 are of ABI 2, the ABI the module 1.5.1 is built for: it does not compile against the headers of a library before 1.5.0, of ABI 1. Take the library 1.5.1. That of 1.5.0 works too, without what 1.5.1 [corrects in it](4). No Rust, cargo or clone is needed:"
-msgstr ""
+msgstr "C 库的每个发布版本 `c-vX.Y.Z`（最新的为 `c-v1.5.1`）在其 [GitHub 发布页](1)上为每个平台提供一个归档：用于 `linux-x86_64`、`linux-aarch64`、`macos-arm64` 和 `macos-x86_64` 的 `kmipkit_c-1.5.1-<platform>.tar.gz`，以及 `kmipkit_c-1.5.1-windows-x86_64.zip`（[其中有什么](2)、[如何检查下载内容](3)）。1.5.1 的归档具有 ABI 2，即模块 1.5.1 构建时所针对的 ABI：它无法针对 1.5.0 之前的、具有 ABI 1 的库的头文件编译。请使用 1.5.1 的库。1.5.0 的库也可以工作，但没有 1.5.1 [在其中修正的内容](4)。不需要 Rust、cargo 或克隆的仓库："
 
 #: docs/go/install.md
 msgid "Unpack it anywhere, and point pkg-config at its `lib/pkgconfig`. Its `kmipkit.pc` finds the headers and the library from where it is, but adds no rpath, so the program must also be told where the library is when it runs: with an rpath written into it when it is linked, or, on Linux, with `LD_LIBRARY_PATH` each time it runs. On macOS the library is named `@rpath/libkmipkit_c.2.dylib`, so the rpath is the way. With `<archive>` the directory it was unpacked into:"
-msgstr ""
+msgstr "请将其解压到任何位置，并使 pkg-config 指向其 `lib/pkgconfig`。其中的 `kmipkit.pc` 根据自己所在的位置找到头文件和库，但不加入 rpath，因此还必须告知程序在运行时库在哪里：用链接时写入程序的 rpath，或在 Linux 上每次运行时使用 `LD_LIBRARY_PATH`。在 macOS 上，库的名称为 `@rpath/libkmipkit_c.2.dylib`，因此应使用 rpath。`<archive>` 为解压到的目录："
 
 #: docs/go/install.md
 msgid "or, on Linux, without the rpath:"
-msgstr ""
+msgstr "或在 Linux 上不使用 rpath："
 
 #: docs/go/install.md
 msgid "The Linux archives link the system's OpenSSL 3 (`libssl.so.3`), which must be installed; the macOS and Windows archives carry OpenSSL. The Windows archive has no `kmipkit.pc`: build with the tag `kmipkit_manual`, as [on Windows](1), with its `include/` in `CGO_CFLAGS`, its `bin/kmipkit_c.dll` in `CGO_LDFLAGS` and `bin/` in `PATH` (not tried with the archive; CI builds the library on Windows with cargo). After changing where the library comes from, build once with `go build -a` ([the build cache](2))."
-msgstr ""
+msgstr "Linux 归档链接到系统的 OpenSSL 3（`libssl.so.3`），它必须已安装；macOS 和 Windows 归档带有 OpenSSL。Windows 归档没有 `kmipkit.pc`：请像[在 Windows 上](1)那样使用标签 `kmipkit_manual` 构建，在 `CGO_CFLAGS` 中使用其 `include/`，在 `CGO_LDFLAGS` 中使用其 `bin/kmipkit_c.dll`，并把 `bin/` 放入 `PATH`（没有用该归档试用过；CI 在 Windows 上用 cargo 构建库）。更改库的来源之后，请用 `go build -a` 构建一次（[构建缓存](2)）。"
 
 #: docs/go/install.md
 msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.5.1`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
-msgstr ""
+msgstr "对于没有归档的平台、具有其他 feature 的库或尚未发布的更改：请从克隆的仓库构建，使用发布版本的 Git 标签（`c-v1.5.1`）或 `main`。它需要 Rust 1.94 或更高版本以及 OpenSSL 3 及其头文件（[platforms.md](1)）。"
 
 #: docs/go/install.md
 msgid "`make install` builds the library for release with cargo and installs the headers, the shared library named for its ABI (`libkmipkit_c.so.2`, and the link `libkmipkit_c.so`; macOS `libkmipkit_c.2.dylib` and `libkmipkit_c.dylib`), `libkmipkit_c.a`, and `lib/pkgconfig/kmipkit.pc` ([the C guide](1) has the details). With the default `PREFIX=/usr/local` (and `sudo`), pkg-config and the system's loader already look there; under another prefix, say where:"
-msgstr ""
+msgstr "`make install` 用 cargo 以 release 方式构建库，并安装头文件、按其 ABI 命名的共享库（`libkmipkit_c.so.2` 和链接 `libkmipkit_c.so`；在 macOS 上为 `libkmipkit_c.2.dylib` 和 `libkmipkit_c.dylib`）、`libkmipkit_c.a` 以及 `lib/pkgconfig/kmipkit.pc`（详细信息见 [C 指南](1)）。使用默认的 `PREFIX=/usr/local`（以及 `sudo`）时，pkg-config 和系统的加载器已经会在那里查找；使用其他前缀时，请说明位置："
 
 #: docs/go/install.md
 msgid "The package, with go get"
-msgstr ""
+msgstr "用 go get 取得软件包"
 
 #: docs/go/install.md
 msgid "`@v1.5.1` is the tag `bindings/go/v1.5.1`, published with 1.5.1. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
-msgstr ""
+msgstr "`@v1.5.1` 就是随 1.5.1 发布的 Git 标签 `bindings/go/v1.5.1`。发布工作流在创建该标签时向 proxy.golang.org 询问了该版本，这样代理会保留它，pkg.go.dev 会列出它（[发布版本](1)）。没有给出版本时，`go get` 使用最新的发布版本。`@main` 或 `@<commit>` 以伪版本形式使用尚未发布的提交（对于该标签之后的提交为 `v1.4.1-0.<date and time>-<commit>`），并需要从同一提交构建的本机库。"
 
 #: docs/go/install.md
 msgid "`go get` brings only the Go package: until the native library is installed, `go build` stops with `Package kmipkit was not found in the pkg-config search path` ([troubleshooting](1))."
-msgstr ""
+msgstr "`go get` 只取得 Go 软件包：在安装本机库之前，`go build` 会停止，并显示 `Package kmipkit was not found in the pkg-config search path`（[故障排查](1)）。"
 
 #: docs/go/install.md
 msgid "How the module is fetched has been tried each way, from an empty module cache and an empty `GOPATH`, with Git 2.53, then building a program that calls the library against a library built from source (before the first tag, so `go get` resolved a pseudo-version of the default branch):"
-msgstr ""
+msgstr "已经以每种方式试用过如何取得模块，从空的模块缓存和空的 `GOPATH` 开始，使用 Git 2.53，然后针对从源代码构建的库构建调用该库的程序（在第一个 Git 标签之前，因此 `go get` 解析为默认分支的伪版本）："
 
 #: docs/go/install.md
 msgid "How the module is fetched"
-msgstr ""
+msgstr "如何取得模块"
 
 #: docs/go/install.md
 msgid "the default proxy (`GOPROXY=https://proxy.golang.org,direct`)"
-msgstr ""
+msgstr "默认代理（`GOPROXY=https://proxy.golang.org,direct`）"
 
 #: docs/go/install.md
 msgid "Works."
-msgstr ""
+msgstr "可以工作。"
 
 #: docs/go/install.md
 msgid "the default proxy"
-msgstr ""
+msgstr "默认代理"
 
 #: docs/go/install.md
 msgid "from Git itself (`GOPROXY=direct`)"
-msgstr ""
+msgstr "直接从 Git（`GOPROXY=direct`）"
 
 #: docs/go/install.md
 msgid "from Git itself, because of `GOPRIVATE=github.com/garaguv`"
-msgstr ""
+msgstr "直接从 Git，因为设置了 `GOPRIVATE=github.com/garaguv`"
 
 #: docs/go/install.md
 msgid "So `go get` works through the public proxy and where Go fetches from Git itself ([what was tried](1)); 1.25 and 1.26 were not tried, and neither was a company proxy."
-msgstr ""
+msgstr "因此，`go get` 可以通过公共代理工作，也可以在 Go 直接从 Git 取得时工作（[试用了什么](1)）；没有试用过 1.25 和 1.26，也没有试用过公司的代理。"
 
 #: docs/go/install.md
 msgid "The package, from a clone"
-msgstr ""
+msgstr "从克隆的仓库取得软件包"
 
 #: docs/go/install.md
 msgid "To work on the binding, or to use a change that is not released yet, with the clone next to the module that uses it: a `replace` directive in that module's `go.mod` points the import path at the clone. The version in `require` is a placeholder (`v0.0.0`): the `replace` decides what is built."
-msgstr ""
+msgstr "要开发该绑定，或使用尚未发布的更改，而克隆的仓库位于使用它的模块旁边时：在该模块的 `go.mod` 中用 `replace` 指令使导入路径指向克隆的仓库。`require` 中的版本是占位符（`v0.0.0`）：由 `replace` 决定构建什么。"
 
 #: docs/go/install.md
 msgid "or, to keep `go.mod` free of a local path, a workspace (`go work init .`, then `go work use ../KMIPKit/bindings/go`), whose `go.work` is:"
-msgstr ""
+msgstr "或者，为了使 `go.mod` 中没有本地路径，使用工作区（`go work init .`，然后 `go work use ../KMIPKit/bindings/go`），其 `go.work` 为："
 
 #: docs/go/install.md
 msgid "A `go.work` is usually not committed; the `replace` is the one to commit when every developer and the build machine have the clone in the same place. The tests of the binding compile the quickstart (`go vet`) in a module of each kind, with the text above as it is, so neither can go stale."
-msgstr ""
+msgstr "通常不提交 `go.work`；当每位开发人员和构建机器都把克隆的仓库放在同一位置时，应提交的是 `replace`。绑定的测试在每种模块中按上面的原文编译快速入门程序（`go vet`），因此两者都不会过时。"
 
 #: docs/go/install.md
 msgid "This is how [`verifications/go`](1), the battery written with the package, uses it."
-msgstr ""
+msgstr "用该软件包编写的验证用例集 [`verifications/go`](1) 就是这样使用它的。"
 
 #: docs/go/install.md
 msgid "How the native library is found"
-msgstr ""
+msgstr "如何找到本机库"
 
 #: docs/go/install.md
 msgid "When building"
-msgstr ""
+msgstr "构建时"
 
 #: docs/go/install.md
 msgid "The package says `#cgo pkg-config: kmipkit` (in [`link_pkgconfig.go`](1)): cgo asks pkg-config for the flags of `kmipkit.pc`, and pkg-config looks for it in `PKG_CONFIG_PATH` and its own directories. Four `.pc` files exist:"
-msgstr ""
+msgstr "软件包指明了 `#cgo pkg-config: kmipkit`（在 [`link_pkgconfig.go`](1) 中）：cgo 向 pkg-config 询问 `kmipkit.pc` 的各标志，pkg-config 在 `PKG_CONFIG_PATH` 和自己的目录中查找它。有四种 `.pc` 文件："
 
 #: docs/go/install.md
 msgid "Written by"
-msgstr ""
+msgstr "由谁写出"
 
 #: docs/go/install.md
 msgid "Points at"
-msgstr ""
+msgstr "指向"
 
 #: docs/go/install.md
 msgid "Rpath"
-msgstr ""
+msgstr "rpath"
 
 #: docs/go/install.md
 msgid "the installed library"
-msgstr ""
+msgstr "已安装的库"
 
 #: docs/go/install.md
 msgid "`make` in `bindings/go` (any target)"
-msgstr ""
+msgstr "`bindings/go` 中的 `make`（任何目标）"
 
 #: docs/go/install.md
 msgid "`target/debug` of the clone, or `KMIPKIT_LIB`"
-msgstr ""
+msgstr "克隆的仓库的 `target/debug`，或 `KMIPKIT_LIB`"
 
 #: docs/go/install.md
 msgid "the archive of a release of the C library"
-msgstr ""
+msgstr "C 库发布版本的归档"
 
 #: docs/go/install.md
 msgid "the unpacked library, wherever it is"
-msgstr ""
+msgstr "已解压的库，无论它在哪里"
 
 #: docs/go/install.md
 msgid "your own"
-msgstr ""
+msgstr "你自己的"
 
 #: docs/go/install.md
 msgid "you"
-msgstr ""
+msgstr "你"
 
 #: docs/go/install.md
 msgid "where your build system puts the library"
-msgstr ""
+msgstr "你的构建系统放置库的位置"
 
 #: docs/go/install.md
 msgid "your choice"
-msgstr ""
+msgstr "由你选择"
 
 #: docs/go/install.md
 msgid "The second is for working in the repository: it adds `-Wl,-rpath,<the directory>`, so the programs built with it run without `LD_LIBRARY_PATH`. `make KMIPKIT_LIB=$PWD/../../target/release` points it at a release build (then build with `-a` once: [below](1))."
-msgstr ""
+msgstr "第二种用于在仓库中工作：它加入 `-Wl,-rpath,<the directory>`，因此用它构建的程序不需要 `LD_LIBRARY_PATH` 即可运行。`make KMIPKIT_LIB=$PWD/../../target/release` 使它指向 release 构建（然后用 `-a` 构建一次：[见下文](1)）。"
 
 #: docs/go/install.md
 msgid "**By hand, with the build tag `kmipkit_manual`**, the package says nothing about where the library is, and `CGO_CFLAGS` and `CGO_LDFLAGS` do:"
-msgstr ""
+msgstr "**手工方式，使用构建标签 `kmipkit_manual`** 时，软件包不说明库在哪里，由 `CGO_CFLAGS` 和 `CGO_LDFLAGS` 说明："
 
 #: docs/go/install.md
 msgid "That is the way when pkg-config is not available (Windows), or when a build system already knows the paths."
-msgstr ""
+msgstr "当 pkg-config 不可用时（Windows），或构建系统已经知道各路径时，使用这种方式。"
 
 #: docs/go/install.md
 msgid "The build cache and kmipkit.pc"
-msgstr ""
+msgstr "构建缓存和 kmipkit.pc"
 
 #: docs/go/install.md
 msgid "**Go's build cache does not see a change of `kmipkit.pc`.** Pointing `PKG_CONFIG_PATH` at another `.pc` (the repository's, then the installed one) or editing the one in use leaves the package built with the flags of the first: tried with Go 1.27.5, the program kept the rpath of the old `.pc`, and once a linker line that named a directory since deleted. After changing where the library comes from, build once with `go build -a` or clear the cache (`go clean -cache`). `CGO_CFLAGS` and `CGO_LDFLAGS` are part of the cache key, so the tag `kmipkit_manual` does not have the problem. A tag given with `-tags` holds for that command; in `GOFLAGS=-tags=kmipkit_manual` it holds for every go command, tests that run the go command themselves included."
-msgstr ""
+msgstr "**Go 的构建缓存看不到 `kmipkit.pc` 的更改。** 使 `PKG_CONFIG_PATH` 指向另一个 `.pc`（先是仓库的，然后是已安装的），或编辑使用中的那个，软件包仍保持用第一个的标志构建的结果：用 Go 1.27.5 试用时，程序保留了旧 `.pc` 的 rpath，有一次还保留了指明已删除目录的链接器行。更改库的来源之后，请用 `go build -a` 构建一次，或清除缓存（`go clean -cache`）。`CGO_CFLAGS` 和 `CGO_LDFLAGS` 属于缓存键，因此标签 `kmipkit_manual` 没有该问题。用 `-tags` 给出的标签只对该命令有效；在 `GOFLAGS=-tags=kmipkit_manual` 中则对每个 go 命令有效，也包括自行运行 go 命令的测试。"
 
 #: docs/go/install.md
 msgid "When running"
-msgstr ""
+msgstr "运行时"
 
 #: docs/go/install.md
 msgid "A program linked with the shared library loads `libkmipkit_c.so` (`libkmipkit_c.dylib`, `kmipkit_c.dll`) when it starts. If it is not found it does not start:"
-msgstr ""
+msgstr "与共享库链接的程序在启动时加载 `libkmipkit_c.so`（`libkmipkit_c.dylib`、`kmipkit_c.dll`）。如果找不到，程序不会启动："
 
 #: docs/go/install.md
 msgid "The `2` is the library's ABI: the program asks the loader for a library of the ABI it was built for. One that is found but has another ABI stops the program when it starts ([troubleshooting](1))."
-msgstr ""
+msgstr "其中的 `2` 是库的 ABI：程序向加载器要求具有其构建时所针对 ABI 的库。找到但具有另一个 ABI 的库，会使程序在启动时停止（[故障排查](1)）。"
 
 #: docs/go/install.md
 msgid "The library is"
-msgstr ""
+msgstr "库的位置"
 
 #: docs/go/install.md
 msgid "It is found because"
-msgstr ""
+msgstr "能够找到它的原因"
 
 #: docs/go/install.md
 msgid "in `/usr/local/lib` after `make install`"
-msgstr ""
+msgstr "在 `make install` 之后位于 `/usr/local/lib`"
 
 #: docs/go/install.md
 msgid "the system's loader looks there (run `sudo ldconfig` once on Linux)"
-msgstr ""
+msgstr "系统的加载器在那里查找（在 Linux 上运行一次 `sudo ldconfig`）"
 
 #: docs/go/install.md
 msgid "under another prefix, on Linux"
-msgstr ""
+msgstr "在其他前缀之下，在 Linux 上"
 
 #: docs/go/install.md
 msgid "`LD_LIBRARY_PATH` names the directory"
-msgstr ""
+msgstr "`LD_LIBRARY_PATH` 指明该目录"
 
 #: docs/go/install.md
 msgid "installed with `make install`, on macOS"
-msgstr ""
+msgstr "用 `make install` 安装，在 macOS 上"
 
 #: docs/go/install.md
 msgid "the library's install name is its full path under the prefix (`make install` sets it), and the linker copies that into the program"
-msgstr ""
+msgstr "库的安装名称是它在该前缀之下的完整路径（由 `make install` 设置），链接器将其复制到程序中"
 
 #: docs/go/install.md
 msgid "in `target/` of the clone"
-msgstr ""
+msgstr "在克隆的仓库的 `target/` 中"
 
 #: docs/go/install.md
 msgid "the rpath the repository's `.pc` adds"
-msgstr ""
+msgstr "仓库的 `.pc` 所加入的 rpath"
 
 #: docs/go/install.md
 msgid "fetched by `kmipkit-library`"
-msgstr ""
+msgstr "由 `kmipkit-library` 取得"
 
 #: docs/go/install.md
 msgid "the rpath it prints in `CGO_LDFLAGS` ([how](1))"
-msgstr ""
+msgstr "它在 `CGO_LDFLAGS` 中输出的 rpath（[做法](1)）"
 
 #: docs/go/install.md
 msgid "unpacked from the archive of a release, on Linux or macOS"
-msgstr ""
+msgstr "从发布版本的归档解压，在 Linux 或 macOS 上"
 
 #: docs/go/install.md
 msgid "the program was linked with an rpath to its `lib/`, `CGO_LDFLAGS=\"-Wl,-rpath,<archive>/lib\"`, or, on Linux, `LD_LIBRARY_PATH` names that `lib/` (its `lib/pkgconfig/kmipkit.pc`, which works wherever the archive is unpacked, adds no rpath): [from a release archive](1)"
-msgstr ""
+msgstr "程序在链接时使用了指向其 `lib/` 的 rpath，`CGO_LDFLAGS=\"-Wl,-rpath,<archive>/lib\"`，或在 Linux 上由 `LD_LIBRARY_PATH` 指明该 `lib/`（其 `lib/pkgconfig/kmipkit.pc` 无论归档解压到哪里都可以工作，但不加入 rpath）：[来自发布归档](1)"
 
 #: docs/go/install.md
 msgid "next to the program"
-msgstr ""
+msgstr "在程序旁边"
 
 #: docs/go/install.md
 msgid "an rpath of `$ORIGIN` (Linux), given when building: below"
-msgstr ""
+msgstr "构建时给出的 `$ORIGIN` 的 rpath（Linux）：见下文"
 
 #: docs/go/install.md
 msgid "on Windows"
-msgstr ""
+msgstr "在 Windows 上"
 
 #: docs/go/install.md
 msgid "its directory, and OpenSSL's, are in `PATH`"
-msgstr ""
+msgstr "它的目录和 OpenSSL 的目录在 `PATH` 中"
 
 #: docs/go/install.md
 msgid "To ship the library next to the program, link with an rpath of `$ORIGIN`:"
-msgstr ""
+msgstr "要把库放在程序旁边分发，请用 `$ORIGIN` 的 rpath 链接："
 
 #: docs/go/install.md
 msgid "The program then finds `libkmipkit_c.so.2` in its own directory wherever `dist/` is copied (`readelf -d dist/app` shows `RUNPATH [$ORIGIN]`). On macOS the install name decides instead (`otool -L app` shows it); moving the library next to the program there means changing it (`install_name_tool`), which was not tried."
-msgstr ""
+msgstr "这样，无论把 `dist/` 复制到哪里，程序都会在自己的目录中找到 `libkmipkit_c.so.2`（`readelf -d dist/app` 显示 `RUNPATH [$ORIGIN]`）。在 macOS 上则由安装名称决定（`otool -L app` 会显示它）；在那里要把库移到程序旁边，就需要更改该名称（`install_name_tool`），没有试用过。"
 
 #: docs/go/install.md
 msgid "Windows has no pkg-config, so the tag `kmipkit_manual` is the way. cgo on Windows needs MinGW-w64's GCC, and `cargo build` there makes `kmipkit_c.dll` with Microsoft's toolchain. The GNU linker links the DLL itself, named whole (the import library `kmipkit_c.dll.lib` is Microsoft's and GCC does not read it), and the DLL, with OpenSSL's, must be in `PATH` when the program runs. In Git Bash, from the clone:"
-msgstr ""
+msgstr "Windows 没有 pkg-config，因此使用标签 `kmipkit_manual`。Windows 上的 cgo 需要 MinGW-w64 的 GCC，而那里的 `cargo build` 用 Microsoft 的工具链生成 `kmipkit_c.dll`。GNU 链接器直接链接以完整名称指明的 DLL（导入库 `kmipkit_c.dll.lib` 是 Microsoft 的，GCC 无法读取它），并且程序运行时，该 DLL 和 OpenSSL 的 DLL 必须在 `PATH` 中。在 Git Bash 中，从克隆的仓库："
 
 #: docs/go/install.md
 msgid "That is what the Windows job of [`go.yml`](1) does, every step on its own so that a failure says which one did not hold."
-msgstr ""
+msgstr "[`go.yml`](1) 的 Windows 作业就是这样做的，每一步都是单独的，这样失败时会说明是哪一步不成立。"
 
 #: docs/go/install.md
 msgid "The build tags"
-msgstr ""
+msgstr "构建标签"
 
 #: docs/go/install.md
 msgid "Leaves out `#cgo pkg-config: kmipkit`: `CGO_CFLAGS` and `CGO_LDFLAGS` say where the header and the library are."
-msgstr ""
+msgstr "略去 `#cgo pkg-config: kmipkit`：由 `CGO_CFLAGS` 和 `CGO_LDFLAGS` 说明头文件和库在哪里。"
 
 #: docs/go/install.md
 msgid "No pkg-config (Windows), a build system that knows the paths, a static link."
-msgstr ""
+msgstr "没有 pkg-config（Windows），构建系统知道各路径，静态链接。"
 
 #: docs/go/install.md
 msgid "Leaves out `AsyncPool`, `Pending` and everything that uses the `kmip_async_*` functions."
-msgstr ""
+msgstr "略去 `AsyncPool`、`Pending` 以及使用 `kmip_async_*` 函数的一切内容。"
 
 #: docs/go/install.md
 msgid "The library was built without its asynchronous pool: `cargo build -p kmipkit-ffi --no-default-features`, or `make install FEATURES=\"\"`. Such a library has no tokio in it."
-msgstr ""
+msgstr "库在构建时没有包括异步连接池：`cargo build -p kmipkit-ffi --no-default-features`，或 `make install FEATURES=\"\"`。这样的库中没有 tokio。"
 
 #: docs/go/install.md
 msgid "Leaves out `Probe`, `ProbeCleanup`, `ProbeCommand` and the command `kmipkit-probe` ([the probe](1))."
-msgstr ""
+msgstr "略去 `Probe`、`ProbeCleanup`、`ProbeCommand` 和命令 `kmipkit-probe`（[探测工具](1)）。"
 
 #: docs/go/install.md
 msgid "The library was built without the probe: the same two ways, or `FEATURES=async`."
-msgstr ""
+msgstr "库在构建时没有包括探测工具：同样的两种方式，或 `FEATURES=async`。"
 
 #: docs/go/install.md
 msgid "A library built with `--no-default-features` needs both tags: `-tags kmipkit_no_async,kmipkit_no_probe`. Built with `kmipkit_no_async`, a program that names `kmipkit.AsyncPool` does not compile; one that does not is the same. The other way round (the tag missing for a library without the pool) fails when linking, with `undefined reference to kmip_async_pool_new`. CI builds and vets the package both ways."
-msgstr ""
+msgstr "用 `--no-default-features` 构建的库需要两个标签：`-tags kmipkit_no_async,kmipkit_no_probe`。使用 `kmipkit_no_async` 构建时，指明 `kmipkit.AsyncPool` 的程序无法编译；没有指明它的程序则不变。相反的情况（对没有连接池的库缺少该标签）会在链接时失败，并显示 `undefined reference to kmip_async_pool_new`。CI 以两种方式构建软件包并对其运行 vet。"
 
 #: docs/go/install.md
 msgid "What cgo costs"
-msgstr ""
+msgstr "cgo 的代价"
 
 #: docs/go/install.md
 msgid "The questions a reviewer asks of any cgo dependency, answered for this one."
-msgstr ""
+msgstr "审查者对任何 cgo 依赖项所提出的问题，在这里针对该软件包回答。"
 
 #: docs/go/install.md
 msgid "The package cannot be built without cgo: it is the native library. With cgo off (explicitly, by cross-compiling, or because Go found no C compiler) the files that use it are left out, and the one file left in their place ([`nocgo.go`](1)) stops the build with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`. A program that must build with `CGO_ENABLED=0` (for a `scratch` image, say) cannot use this package ([when not to use it](2))."
-msgstr ""
+msgstr "没有 cgo 就无法构建软件包：它就是本机库。关闭 cgo 时（明确关闭、因交叉编译，或因 Go 没有找到 C 编译器），会略去使用它的文件，而留在其位置上的一个文件（[`nocgo.go`](1)）会以 `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler` 停止构建。必须使用 `CGO_ENABLED=0` 构建的程序（例如用于 `scratch` 镜像）不能使用该软件包（[何时不使用它](2)）。"
 
 #: docs/go/install.md
 msgid "Cross-compiling"
-msgstr ""
+msgstr "交叉编译"
 
 #: docs/go/install.md
 msgid "Not tested. With cgo, cross-compiling takes what any cgo package takes, and one thing more:"
-msgstr ""
+msgstr "没有测试。使用 cgo 时，交叉编译需要任何 cgo 软件包所需的内容，以及另外一项："
 
 #: docs/go/install.md
 msgid "`CGO_ENABLED=1`, which Go does not set when `GOOS` or `GOARCH` differ from the host's, and `CC` naming a C compiler for the target (`aarch64-linux-gnu-gcc`)."
-msgstr ""
+msgstr "`CGO_ENABLED=1`，当 `GOOS` 或 `GOARCH` 与主机不同时 Go 不会设置它，以及指明用于目标的 C 编译器的 `CC`（`aarch64-linux-gnu-gcc`）。"
 
 #: docs/go/install.md
 msgid "The native library built for the target, `cargo build -p kmipkit-ffi --target aarch64-unknown-linux-gnu`, which needs that Rust target, a linker for it, and OpenSSL's headers and libraries for the target ([how cargo finds OpenSSL](1))."
-msgstr ""
+msgstr "为目标构建的本机库，`cargo build -p kmipkit-ffi --target aarch64-unknown-linux-gnu`，它需要该 Rust 目标、用于它的链接器，以及用于目标的 OpenSSL 头文件和库（[cargo 如何找到 OpenSSL](1)）。"
 
 #: docs/go/install.md
 msgid "The tag `kmipkit_manual` with `CGO_CFLAGS` and `CGO_LDFLAGS` pointing at that build (or a `.pc` for the target and `PKG_CONFIG_SYSROOT_DIR`)."
-msgstr ""
+msgstr "标签 `kmipkit_manual`，以及指向该构建的 `CGO_CFLAGS` 和 `CGO_LDFLAGS`（或用于目标的 `.pc` 和 `PKG_CONFIG_SYSROOT_DIR`）。"
 
 #: docs/go/install.md
 msgid "Building on the target system (or in a container of it) is simpler and is what CI does for each of its three systems."
-msgstr ""
+msgstr "在目标系统上（或在其容器中）构建更简单，CI 对其三种系统都是这样做的。"
 
 #: docs/go/install.md
 msgid "`libkmipkit_c.a` can be linked into the program, so that only OpenSSL and the C library of the system are loaded at run time. Tried on Linux with the library `make install` installed:"
-msgstr ""
+msgstr "可以把 `libkmipkit_c.a` 链接到程序中，这样在运行时只加载 OpenSSL 和系统的 C 库。在 Linux 上用 `make install` 所安装的库试用过："
 
 #: docs/go/install.md
 msgid "The `.a` is named whole: with `-lkmipkit_c`, a linker that finds the `.so` too prefers it. macOS adds `-framework Security -framework CoreFoundation` (what `Libs.private` of the installed `kmipkit.pc` lists)."
-msgstr ""
+msgstr "`.a` 以完整名称指明：使用 `-lkmipkit_c` 时，如果链接器也找到 `.so`，则会优先使用后者。macOS 还要加上 `-framework Security -framework CoreFoundation`（即已安装的 `kmipkit.pc` 的 `Libs.private` 所列出的内容）。"
 
 #: docs/go/install.md
 msgid "**A fully static binary** (`-ldflags '-linkmode external -extldflags \"-static\"'`) was not obtained: Ubuntu's static `libcrypto.a` wants static libraries of jitterentropy, zlib and zstd that its packages do not install, and glibc warns about static programs that resolve host names. KMIPKit does not build its own OpenSSL ([platforms](1)). Static musl builds (Alpine) have not been tried."
-msgstr ""
+msgstr "**完全静态的二进制文件**（`-ldflags '-linkmode external -extldflags \"-static\"'`）没有能够得到：Ubuntu 的静态 `libcrypto.a` 需要 jitterentropy、zlib 和 zstd 的静态库，而其软件包不安装它们，glibc 也会对解析主机名的静态程序发出警告。KMIPKit 不构建自己的 OpenSSL（[平台](1)）。没有试用过静态的 musl 构建（Alpine）。"
 
 #: docs/go/install.md
 msgid "The race detector"
-msgstr ""
+msgstr "竞态检测器"
 
 #: docs/go/install.md
 msgid "`go test -race` works, and CI runs the package's tests with it on Linux. What it watches is Go memory: the C copies the binding makes for a call, and the library's own threads, are outside its view. The package's own synchronisation is Go's (`sync.Mutex`), so a program that shares a `Client`, a `Pool` or an `AsyncPool` between goroutines is checked as any Go program is. `-race` needs cgo itself, so it costs nothing more here."
-msgstr ""
+msgstr "`go test -race` 可以工作，CI 在 Linux 上用它运行软件包的测试。它所监视的是 Go 的内存：绑定为调用所创建的 C 副本以及库自己的线程不在其视野之内。软件包自身的同步使用 Go 的方式（`sync.Mutex`），因此对在各 goroutine 之间共用 `Client`、`Pool` 或 `AsyncPool` 的程序的检查，与任何 Go 程序相同。`-race` 自身就需要 cgo，因此在这里没有额外的代价。"
 
 #: docs/go/install.md
 msgid "Goroutines in C, and the size of the program"
-msgstr ""
+msgstr "C 中的 goroutine，以及程序的大小"
 
 #: docs/go/install.md
 msgid "Each call that reaches the server holds an operating system thread for as long as it waits, as every cgo call does; [goroutines, pools and contexts](1) says which calls and how to keep the number of threads bounded."
