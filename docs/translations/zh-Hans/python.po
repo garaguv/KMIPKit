@@ -3419,15 +3419,15 @@ msgstr "批处理消息的设置，与 [`Call`](1) 的设置相同；为 `Batch(
 
 #: docs/python/settings.md
 msgid "The longest the exchange of the batch may take, as that of a [`Call`](1)."
-msgstr ""
+msgstr "批处理的交互最多可以用多长时间，与 [`Call`](1) 的相同。"
 
 #: docs/python/settings.md
 msgid "The *Client Correlation Value* of the header of the batch, as that of a [`Call`](1)."
-msgstr ""
+msgstr "批处理头部的 *Client Correlation Value*，与 [`Call`](1) 的相同。"
 
 #: docs/python/settings.md
 msgid "`BatchResults.payload` gives the payload of every answer ([batches](1)). From 1.5.0 on."
-msgstr ""
+msgstr "`BatchResults.payload` 给出每个响应的载荷（[批处理](1)）。自 1.5.0 起。"
 
 #: docs/python/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`Options.header_fields`), for a call (`Call.header_fields`) or for a batch (`Batch(client, header_fields=...)`); the nearest that says one is heard, field by field. From 1.4.0 on."
@@ -3443,163 +3443,163 @@ msgstr "*Time Stamp*：`TimeStamp.OMITTED`、`TimeStamp.NOW`，或使用 `time_s
 
 #: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."
-msgstr ""
+msgstr "以标志表示的同样选择，与 C 库的 `kmip_naming` 相同：用于监听器（`ListenerOptions.naming`，[响应服务器](1)）以及 `Item.encode` 和 `Item.decode`（[厂商](2)）。为冻结的 dataclass；每个标志默认都为 `False`，即标准的形式。"
 
 #: docs/python/settings.md
 msgid "Meaning, when `True`"
-msgstr ""
+msgstr "为 `True` 时的含义"
 
 #: docs/python/settings.md
 msgid "(A list of products, `vendor_product`.) Their names are understood when reading."
-msgstr ""
+msgstr "（产品的列表，`vendor_product`。）读取时理解它们的名称。"
 
 #: docs/python/settings.md
 msgid "Their items are written by name instead of in hexadecimal."
-msgstr ""
+msgstr "它们的条目按名称书写，而不是以十六进制书写。"
 
 #: docs/python/settings.md
 msgid "The values of KMIP's enumerations are written in hexadecimal instead of by name."
-msgstr ""
+msgstr "KMIP 枚举的值以十六进制书写，而不是按名称书写。"
 
 #: docs/python/settings.md
 msgid "KMIP's tags are written in hexadecimal instead of by name."
-msgstr ""
+msgstr "KMIP 的标签以十六进制书写，而不是按名称书写。"
 
 #: docs/python/settings.md
 msgid "Masks are written as their numbers instead of the names of their bits."
-msgstr ""
+msgstr "掩码写成数字，而不是各个位的名称。"
 
 #: docs/python/settings.md
 msgid "JSON only: Integer, Long Integer, Interval, Date-Time Extended and Boolean values are hexadecimal strings."
-msgstr ""
+msgstr "只用于 JSON：Integer、Long Integer、Interval、Date-Time Extended 和 Boolean 值为十六进制字符串。"
 
 #: docs/python/settings.md
 msgid "JSON only: Date-Time values are written in hexadecimal."
-msgstr ""
+msgstr "只用于 JSON：Date-Time 值以十六进制书写。"
 
 #: docs/python/settings.md
 msgid "Only the forms the KMIP Profiles define are read."
-msgstr ""
+msgstr "只读取 KMIP Profiles 所定义的各形式。"
 
 #: docs/python/settings.md
 msgid "The package reads one: `KMIPKIT_LIBRARY`, the path of the native library ([install](1)). The native library reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](2)). The command `kmipkit-probe` reads its options from `KMIPKIT_PROBE_...` too ([the probe](3)). The examples read their own (`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`, ...; [examples](4)), and the tests read `KMIPKIT_TEST_SERVER` ([internals](5)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) when no authority is given."
-msgstr ""
+msgstr "软件包读取一个：`KMIPKIT_LIBRARY`，即本机库的路径（[安装](1)）。本机库在首次使用时读取一次两个变量：`KMIPKIT_LOG`，即其日志的级别；`KMIPKIT_LOG_FILE`，即代替标准错误写入的文件（[库的日志](2)）。命令 `kmipkit-probe` 还从 `KMIPKIT_PROBE_...` 读取其选项（[探测工具](3)）。各示例读取自己的变量（`KMIP_HOST`、`KMIP_PORT`、`KMIP_CA`、`KMIP_CERT`、`KMIP_KEY`……；[示例](4)），测试读取 `KMIPKIT_TEST_SERVER`（[内部结构](5)）。没有给出 CA 时，OpenSSL 读取自己的变量（`SSL_CERT_FILE`、`SSL_CERT_DIR`）。"
 
 #: docs/python/batches.md
 msgid "A KMIP message carries one or more requests, which the server performs in order and answers in one message. That saves round trips, and it lets a request act on what the one before it made. And a server may answer a request later rather than at once. The program is [`batch.py`](1):"
-msgstr ""
+msgstr "KMIP 消息带有一个或多个请求，服务器按顺序执行它们，并在一条消息中响应。这样可以节省往返，并使请求能够作用于前一个请求所创建的内容。服务器也可以稍后而不是立即对请求作出响应。该程序为 [`batch.py`](1)："
 
 #: docs/python/batches.md
 msgid "Against the test server of the repository:"
-msgstr ""
+msgstr "针对仓库的测试服务器："
 
 #: docs/python/batches.md
 msgid "[Chaining requests in a batch](1)"
-msgstr ""
+msgstr "[在批处理中链接各请求](1)"
 
 #: docs/python/batches.md
 msgid "Keep that output on the server: change the key under data without seeing it"
-msgstr ""
+msgstr "使该输出留在服务器上：在不查看数据的情况下更换其密钥"
 
 #: docs/python/batches.md
 msgid "`client.batch()` gives a `Batch`, to which requests are added. Every operation is a method of it that adds the request built from its arguments (`batch.create(...)`, `batch.get(...)`) and returns a `Receipt`, the shortcuts of the Rust client included (`batch.create_aes_key(256)`, `batch.get(key)`: [shortcuts](1)); `batch.add(request)` adds a request object, and `receipt.request` is the request a method built. Nothing is sent until `client.send_batch(batch)`, which exchanges the whole batch in one message and returns `BatchResults`:"
-msgstr ""
+msgstr "`client.batch()` 给出 `Batch`，向其中加入请求。每个操作都是它的一个方法，加入根据其参数构造的请求（`batch.create(...)`、`batch.get(...)`），并返回 `Receipt`，也包括 Rust 客户端的各快捷方法（`batch.create_aes_key(256)`、`batch.get(key)`：[快捷方法](1)）；`batch.add(request)` 加入请求对象，`receipt.request` 是方法所构造的请求。在调用 `client.send_batch(batch)` 之前不发送任何内容，它在一条消息中交互整个批处理，并返回 `BatchResults`："
 
 #: docs/python/batches.md
 msgid "A batch is sent once: after that, adding to it and sending it again raise `InvalidRequest`, and another has to be made. If the error of `send_batch` says that nothing was sent (`error.nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "批处理只发送一次：之后向它加入内容和再次发送它都会引发 `InvalidRequest`，必须创建另一个。如果 `send_batch` 的错误表明没有发送任何内容（`error.nothing_was_sent`：没有请求的批处理、请求钩子拒绝、无法连接的服务器），批处理会保持原样，并可以再次发送。"
 
 #: docs/python/batches.md
 msgid "A request is read when it is added. One that the KMIP version of the connection does not have, or that cannot be written, is refused there, and the batch keeps the others. An object can be changed and added again, and a `bytearray` of it can be erased at once."
-msgstr ""
+msgstr "请求在加入时读取。连接的 KMIP 版本所没有的或无法书写的请求，会在那里遭到拒绝，批处理保留其他请求。可以更改对象并再次加入它，也可以立即擦除其中的 `bytearray`。"
 
 #: docs/python/batches.md
 msgid "What the server does after a failure (`BatchErrorContinuationOption`: `STOP`, `CONTINUE`, `UNDO`; 0, the server's default, which KMIP says is `STOP`), and whether it may answer later (`AsynchronousIndicator`). `client.batch()` is a batch without options; `client` may be an `AsyncPool` or a client of it. Both are attributes of the batch too, checked when it is sent: a number that is not of 32 bits is a `ValueError`, `True` a `TypeError`. `batch.requests` is a tuple of them, in their order: only `add` changes it."
-msgstr ""
+msgstr "服务器在失败之后做什么（`BatchErrorContinuationOption`：`STOP`、`CONTINUE`、`UNDO`；0 为服务器的默认值，KMIP 规定它为 `STOP`），以及它是否可以稍后响应（`AsynchronousIndicator`）。`client.batch()` 是没有选项的批处理；`client` 可以是 `AsyncPool` 或它的客户端。两者也都是批处理的属性，在发送时检查：不是 32 位的数字为 `ValueError`，`True` 为 `TypeError`。`batch.requests` 是各请求按其顺序组成的 tuple：只有 `add` 会更改它。"
 
 #: docs/python/batches.md
 msgid "The settings of the message of the batch, before those of the connection and its profile: the twelve of a [`Call`](1) (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), keyword arguments and attributes, 0 to leave it to the connection ([profiles.md](2)). `values_as_given`, from 1.5.0 on, sends the enumeration values of the requests added after it is set as given. `exchange_timeout_ms` and `client_correlation_value` are those of a `Call` too, and `batch.set_settings(settings)` sets several at once ([settings](3))."
-msgstr ""
+msgstr "批处理消息的设置，优先于连接及其 profile 的设置：[`Call`](1) 的十二个设置（`tag_names`、`enumeration_names`、`mask_names`、`extension_names`、`json_numbers`、`json_date_times`、`structure_types`、`xml_namespace`、`text_reading`、`unreadable_attributes`、`keep_unread_answer`、`identifier_check`），为关键字参数和属性，0 表示交由连接决定（[profiles.md](2)）。`values_as_given`（自 1.5.0 起）按所给的内容发送在设置它之后加入的请求的枚举值。`exchange_timeout_ms` 和 `client_correlation_value` 也与 `Call` 的相同，`batch.set_settings(settings)` 一次设置多个（[设置](3)）。"
 
 #: docs/python/batches.md
 msgid "Whether `results.payload` gives the payload of every answer, those `get` reads too, each then kept twice. Off by default; an attribute of the batch too. From 1.5.0 on."
-msgstr ""
+msgstr "`results.payload` 是否给出每个响应的载荷，也包括 `get` 所读取的响应，这时每个载荷会保留两份。默认关闭；也是批处理的属性。自 1.5.0 起。"
 
 #: docs/python/batches.md
 msgid "`batch.add(request)` and the methods of the operations"
-msgstr ""
+msgstr "`batch.add(request)` 和各操作的方法"
 
 #: docs/python/batches.md
 msgid "Add one request; give its `Receipt`, which knows its index and its type. One that cannot be sent is an error here, and the batch keeps the others."
-msgstr ""
+msgstr "加入一个请求；给出其 `Receipt`，后者知道自己的索引和类型。无法发送的请求在这里就是错误，批处理保留其他请求。"
 
 #: docs/python/batches.md
 msgid "Ask the server to keep the *Data* output of that request instead of returning it ([below](1))."
-msgstr ""
+msgstr "要求服务器保留该请求的 *Data* 输出，而不是返回它（[见下文](1)）。"
 
 #: docs/python/batches.md
 msgid "Send fields of a vendor in that request, after its own, and in no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "在该请求中、在它自己的字段之后发送厂商的字段，不涉及其他任何请求。再次调用时会增加。自 1.4.0 起（[厂商](1)）。"
 
 #: docs/python/batches.md
 msgid "How many requests it has."
-msgstr ""
+msgstr "它有多少个请求。"
 
 #: docs/python/batches.md
 msgid "Send it, with what it was made for."
-msgstr ""
+msgstr "用创建它时所针对的对象发送它。"
 
 #: docs/python/batches.md
 msgid "That request's response, typed (`Receipt[CreateResponse]` gives a `CreateResponse`), or raises the error it had."
-msgstr ""
+msgstr "该请求的类型化响应（`Receipt[CreateResponse]` 给出 `CreateResponse`），或引发它的错误。"
 
 #: docs/python/batches.md
 msgid "The payload of an answer that `get` cannot read, as an `Item` with every field the server sent, and of the answer to a request of `add_operation` ([a payload you write yourself](1)). Raises the error of a request the server refused; for a response that was read, a `ValueError`, unless the batch says `keep_payloads`. From 1.4.0 on."
-msgstr ""
+msgstr "`get` 无法读取的响应的载荷，为 `Item`，含有服务器所发送的每个字段；也用于对 `add_operation` 请求的响应（[你自己编写的载荷](1)）。对于服务器拒绝的请求，引发其错误；对于已读取的响应，则为 `ValueError`，除非批处理指定了 `keep_payloads`。自 1.4.0 起。"
 
 #: docs/python/batches.md
 msgid "That request's error (a `KmipError`), or `None` if it worked. A receipt of another batch is a `ValueError`, for `get` too."
-msgstr ""
+msgstr "该请求的错误（一个 `KmipError`），成功时为 `None`。属于另一个批处理的回执为 `ValueError`，对 `get` 也是如此。"
 
 #: docs/python/batches.md
 msgid "How many results; the response message as it arrived."
-msgstr ""
+msgstr "有多少个结果；到达时的响应消息。"
 
 #: docs/python/batches.md
 msgid "`send_batch` raises only if the message could not be exchanged (the connection, TLS, a response that cannot be read). A request the server refuses is the error of that request alone, raised by `results.get` for its receipt: a `ServerError` as it would be alone, or `NotPerformed` for a request the server skipped because an earlier one failed and the batch says `STOP`. A request not performed can be sent again. A response about another object than its request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared) is that request's `InvalidResponse` ([decision 0029](1)); `Batch(client, identifier_check=IdentifierCheck.OFF)` does not compare."
-msgstr ""
+msgstr "`send_batch` 只在无法交互该消息时引发异常（连接、TLS、无法读取的响应）。服务器拒绝的请求只是该请求自己的错误，由 `results.get` 对其回执引发：为 `ServerError`，与单独发送时相同；对于因先前的请求失败且批处理指定 `STOP` 而由服务器略过的请求，则为 `NotPerformed`。没有执行的请求可以再次发送。如果响应涉及的对象与其请求所指明的不同，则为该请求的 `InvalidResponse`（[决策 0029](1)）；对于使用占位符的请求，这是指该批处理中没有任何先前的请求在响应中得到过的对象；以其 *Correlation Value* 继续分段操作的请求不进行比较。`Batch(client, identifier_check=IdentifierCheck.OFF)` 不进行比较。"
 
 #: docs/python/batches.md
 msgid "A batch is all or nothing only if the server undoes what was done (`BatchErrorContinuationOption.UNDO`), and not every server does."
-msgstr ""
+msgstr "只有当服务器会撤销已完成的内容时（`BatchErrorContinuationOption.UNDO`），批处理才是全有或全无的，而并非每台服务器都会这样做。"
 
 #: docs/python/batches.md
 msgid "Chaining requests in a batch"
-msgstr ""
+msgstr "在批处理中链接各请求"
 
 #: docs/python/batches.md
 msgid "A request of a batch can name what an earlier one of the same batch made:"
-msgstr ""
+msgstr "批处理的请求可以指明同一批处理中先前的请求所创建的内容："
 
 #: docs/python/batches.md
 msgid "The object of the request before: create a key and activate it, or get it, in one message."
-msgstr ""
+msgstr "前一个请求的对象：在一条消息中创建密钥并激活它，或取得它。"
 
 #: docs/python/batches.md
 msgid "The `n`th identifier of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "批处理的第 `n` 个标识符，从 0 开始计数；负数往回计数。"
 
 #: docs/python/batches.md
 msgid "What an earlier *Encrypt* of the batch output (`Data` names which output: `Data.DECRYPT`, `Data.HASH`, `Data.SIGN_SIGNATURE_DATA`...)."
-msgstr ""
+msgstr "批处理中先前的 *Encrypt* 所输出的内容（由 `Data` 指明是哪个输出：`Data.DECRYPT`、`Data.HASH`、`Data.SIGN_SIGNATURE_DATA`……）。"
 
 #: docs/python/batches.md
 msgid "The `n`th data of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "批处理的第 `n` 个数据，从 0 开始计数；负数往回计数。"
 
 #: docs/python/batches.md
 msgid "A `DataSource` is not bytes: outside a batch it is refused before it is sent. Not every server implements these references; the [verification battery](1) says which does."
-msgstr ""
+msgstr "`DataSource` 不是字节：在批处理之外，它会在发送之前遭到拒绝。并非每台服务器都实现了这些引用；[验证用例集](1)会说明哪些服务器实现了。"
 
 #: docs/python/batches.md
 msgid "Program: [`reencrypt.py`](1)."
@@ -3607,15 +3607,15 @@ msgstr "程序：[`reencrypt.py`](1)。"
 
 #: docs/python/batches.md
 msgid "Each request of a batch answers with its output, so in `encrypt_twice` above the first ciphertext comes back too. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `DataSource.output_of`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "批处理的每个请求都以其输出响应，因此在上面的 `encrypt_twice` 中，第一个密文也会返回。请求可以改为要求服务器保留其 *Data*（*Ephemeral*），由之后的请求用 `DataSource.output_of` 指明它。这样，数据就可以改用新的密钥或新的算法，而明文从不到达程序："
 
 #: docs/python/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added; a receipt of another batch is a `ValueError`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has `data` None. `batch.ephemeral_requests` is the set of the indexes marked, to read."
-msgstr ""
+msgstr "**`batch.ephemeral(receipt)`** 标记已加入的请求；属于另一个批处理的回执为 `ValueError`。KMIP 2.0 和 2.1 把它写成布尔值 true，KMIP 3.0 写成 *Ephemeral* 枚举 *Data*；两者都表示“不返回该操作的 Data 输出”。该请求的响应中 `data` 为 None。`batch.ephemeral_requests` 是已标记的索引的集合，用于读取。"
 
 #: docs/python/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: their result is an error. Use it with those whose output another request takes."
-msgstr ""
+msgstr "**响应必须有 *Data* 的操作**（*RNG Retrieve*、*Encapsulate*）在没有它时无法读取：其结果为错误。请把它用于其输出由另一个请求接受的那些操作。"
 
 #: docs/python/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch(client, any_order=True)` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -3623,295 +3623,295 @@ msgstr "服务器按加入的顺序执行各请求。当没有请求指明另一
 
 #: docs/python/batches.md
 msgid "A request sent with `Call(asynchronous=AsynchronousIndicator.OPTIONAL)` (or `MANDATORY`) lets the server answer later. If it does, the call raises `Pending`, which is not a failure: its `correlation_value` is what *Poll* and *Cancel* take."
-msgstr ""
+msgstr "使用 `Call(asynchronous=AsynchronousIndicator.OPTIONAL)`（或 `MANDATORY`）发送的请求允许服务器稍后响应。如果服务器这样做，调用会引发 `Pending`，它不是失败：它的 `correlation_value` 就是 *Poll* 和 *Cancel* 所接受的内容。"
 
 #: docs/python/batches.md
 msgid "A batch says the same with `Batch(client, asynchronous=...)`. `client.query_asynchronous_requests()` (KMIP 2.1 and later) lists what is pending. *Poll* returns the payload as items (`polled.fields`), because the library does not know which operation it was: `from_poll`, of the response of that operation, reads them."
-msgstr ""
+msgstr "批处理用 `Batch(client, asynchronous=...)` 指定同样的内容。`client.query_asynchronous_requests()`（KMIP 2.1 及更高版本）列出待处理的内容。*Poll* 以条目形式返回载荷（`polled.fields`），因为库不知道它属于哪个操作：该操作响应的 `from_poll` 会读取它们。"
 
 #: docs/python/concurrency.md
 msgid "Threads and asyncio"
-msgstr ""
+msgstr "线程和 asyncio"
 
 #: docs/python/concurrency.md
 msgid "How the package behaves with threads, the GIL, callbacks and `asyncio`. What happens to the connection itself (reconnecting, retries, what is sent again) is the same in every language and is in [connections.md](1)."
-msgstr ""
+msgstr "软件包在线程、GIL、回调和 `asyncio` 方面的行为。连接自身会发生什么（重新连接、重试、什么会再次发送）在每种语言中都相同，见 [connections.md](1)。"
 
 #: docs/python/concurrency.md
 msgid "[One client, one connection](1)"
-msgstr ""
+msgstr "[一个客户端，一个连接](1)"
 
 #: docs/python/concurrency.md
 msgid "Whether other threads run while a request waits"
-msgstr ""
+msgstr "请求等待期间，其他线程是否运行"
 
 #: docs/python/concurrency.md
 msgid "[The GIL](1)"
-msgstr ""
+msgstr "[The GIL](1)"
 
 #: docs/python/concurrency.md
 msgid "Whether a call can be stopped, by Ctrl+C or otherwise"
-msgstr ""
+msgstr "是否可以停止调用，用 Ctrl+C 或其他方式"
 
 #: docs/python/concurrency.md
 msgid "[A call cannot be interrupted](1)"
-msgstr ""
+msgstr "[无法中断调用](1)"
 
 #: docs/python/concurrency.md
 msgid "How to serve many threads"
-msgstr ""
+msgstr "如何为多个线程提供服务"
 
 #: docs/python/concurrency.md
 msgid "[Several threads: a pool](1)"
-msgstr ""
+msgstr "[多个线程：连接池](1)"
 
 #: docs/python/concurrency.md
 msgid "Whether the settings of a client in use can change"
-msgstr ""
+msgstr "是否可以更改使用中的客户端的设置"
 
 #: docs/python/concurrency.md
 msgid "[Changing the settings of a client](1)"
-msgstr ""
+msgstr "[更改客户端的设置](1)"
 
 #: docs/python/concurrency.md
 msgid "How to use it from `asyncio`"
-msgstr ""
+msgstr "如何从 `asyncio` 使用它"
 
 #: docs/python/concurrency.md
 msgid "[asyncio: the asynchronous pool](1)"
-msgstr ""
+msgstr "[asyncio：异步连接池](1)"
 
 #: docs/python/concurrency.md
 msgid "How to send several requests over the same connection"
-msgstr ""
+msgstr "如何通过同一个连接发送多个请求"
 
 #: docs/python/concurrency.md
 msgid "[Keeping one connection](1)"
-msgstr ""
+msgstr "[保留一个连接](1)"
 
 #: docs/python/concurrency.md
 msgid "How to change an `AsyncPool` in use: a new ticket, its settings, its trace"
-msgstr ""
+msgstr "如何更改使用中的 `AsyncPool`：新的票据、它的设置、它的跟踪"
 
 #: docs/python/concurrency.md
 msgid "[Changing the asynchronous pool](1)"
-msgstr ""
+msgstr "[更改异步连接池](1)"
 
 #: docs/python/concurrency.md
 msgid "How to carry its messages over something else than TLS"
-msgstr ""
+msgstr "如何通过 TLS 以外的方式传送其消息"
 
 #: docs/python/concurrency.md
 msgid "[The asynchronous pool over a transport of your own](1)"
-msgstr ""
+msgstr "[基于你自己的传输的异步连接池](1)"
 
 #: docs/python/concurrency.md
 msgid "What a cancelled coroutine does to its request"
-msgstr ""
+msgstr "取消的协程对其请求有什么作用"
 
 #: docs/python/concurrency.md
 msgid "[Cancelling](1)"
-msgstr ""
+msgstr "[取消](1)"
 
 #: docs/python/concurrency.md
 msgid "What happens to an `AsyncPool` that is not closed"
-msgstr ""
+msgstr "没有关闭的 `AsyncPool` 会怎样"
 
 #: docs/python/concurrency.md
 msgid "[An `AsyncPool` nobody closed](1)"
-msgstr ""
+msgstr "[没有关闭的 `AsyncPool`](1)"
 
 #: docs/python/concurrency.md
 msgid "On which thread a trace, a transport or a handler runs"
-msgstr ""
+msgstr "跟踪、传输或处理程序在哪个线程上运行"
 
 #: docs/python/concurrency.md
 msgid "[Which thread runs your functions](1)"
-msgstr ""
+msgstr "[哪个线程运行你的函数](1)"
 
 #: docs/python/concurrency.md
 msgid "Processes"
-msgstr ""
+msgstr "进程"
 
 #: docs/python/concurrency.md
 msgid "[Processes and fork](1)"
-msgstr ""
+msgstr "[进程和 fork](1)"
 
 #: docs/python/concurrency.md
 msgid "A `Client` is one connection and sends one request at a time. Several threads may share one: it has a lock, and a thread that calls while another is in a call waits for it. That is correct but serial; to send from several threads at once, give each its own connection with a [pool](1)."
-msgstr ""
+msgstr "`Client` 是一个连接，一次发送一个请求。多个线程可以共用一个：它有锁，如果某个线程在另一个线程处于调用中时进行调用，会等待后者。这是正确的，但是依次进行的；要从多个线程同时发送，请用[连接池](1)为每个线程提供自己的连接。"
 
 #: docs/python/concurrency.md
 msgid "An `Item` and an `Attributes` may be read by several threads while one adds to it, and a request is sent with what they held when it was written."
-msgstr ""
+msgstr "可以在一个线程向 `Item` 和 `Attributes` 加入内容的同时，由多个线程读取它们，请求则按书写它时其中所含的内容发送。"
 
 #: docs/python/concurrency.md
 msgid "`Client.set_settings` (and `set_unreadable_attributes`, `add_credential`, `remove_credential`, `add_vendor`, `set_trace`, `set_request_hook`) takes the same lock as a call: called while another thread is in a call on that client, it waits for the call to end, and what it sets applies to the calls that start after it returns. A call never sees half of it. On a client lent by a `Pool`, what is set lasts until the client is given back: the next thread gets the connection as the pool's `Options` say. A `Pool` itself has no settings to change once made: every thread shares them, and what a request would use would depend on when it ran. A request that needs other settings says so itself, with `call=Call(...)` ([settings](1)). An `AsyncPool` [can be changed](2)."
-msgstr ""
+msgstr "`Client.set_settings`（以及 `set_unreadable_attributes`、`add_credential`、`remove_credential`、`add_vendor`、`set_trace`、`set_request_hook`）使用与调用相同的锁：如果在另一个线程处于该客户端的调用中时调用它，它会等待该调用结束，它所设置的内容适用于在它返回之后开始的调用。调用绝不会只看到其中的一半。在由 `Pool` 借出的客户端上，所设置的内容持续到归还该客户端：下一个线程所得到的连接符合连接池的 `Options` 的指定。`Pool` 自身创建之后没有可以更改的设置：每个线程都共用它们，否则请求使用什么将取决于它何时运行。需要其他设置的请求由自己指定，使用 `call=Call(...)`（[设置](1)）。`AsyncPool` 则[可以更改](2)。"
 
 #: docs/python/concurrency.md
 msgid "The GIL"
-msgstr ""
+msgstr "The GIL"
 
 #: docs/python/concurrency.md
 msgid "Each call into the native library releases the GIL for as long as it lasts (`ctypes` does so for every function of a `CDLL`): while one thread waits for the server, the other threads of the program run Python. A function the library calls back (a trace, a transport's `exchange`, a handler's method) takes the GIL again to run, and so waits for it like any other Python code."
-msgstr ""
+msgstr "对本机库的每次调用在其持续期间都会释放 GIL（`ctypes` 对 `CDLL` 的每个函数都这样做）：当一个线程等待服务器时，程序的其他线程会运行 Python。由库回调的函数（跟踪、传输的 `exchange`、处理程序的方法）会重新取得 GIL 才能运行，因此像其他任何 Python 代码一样等待它。"
 
 #: docs/python/concurrency.md
 msgid "The free-threaded build of Python (`python3.13t` and later) is not tested."
-msgstr ""
+msgstr "没有测试 Python 的自由线程构建（`python3.13t` 及更高版本）。"
 
 #: docs/python/concurrency.md
 msgid "A call cannot be interrupted"
-msgstr ""
+msgstr "无法中断调用"
 
 #: docs/python/concurrency.md
 msgid "A call blocks its thread until the server answers, the connection fails, or a timeout runs out. Nothing in Python can stop it before that: not `KeyboardInterrupt` (Ctrl+C), which Python raises in the main thread only after the call returns (and which then replaces the call's own outcome), and not another thread. Measured on Linux: with `timeout_ms=3000` and a server that never answers, Ctrl+C sent half a second into the call raised `KeyboardInterrupt` 3.6 seconds after the call started."
-msgstr ""
+msgstr "调用会阻塞其线程，直到服务器响应、连接失败或超时耗尽。在此之前，Python 中没有任何内容可以停止它：`KeyboardInterrupt`（Ctrl+C）不行，Python 只在调用返回之后才在主线程中引发它（这时它会代替该调用自己的结果）；另一个线程也不行。在 Linux 上的实测：使用 `timeout_ms=3000` 和从不响应的服务器，在调用进行半秒后发送 Ctrl+C，在调用开始 3.6 秒之后才引发 `KeyboardInterrupt`。"
 
 #: docs/python/concurrency.md
 msgid "So the timeouts are what bound a call: `timeout_ms` for each read and write, `exchange_timeout_ms` for a request and its whole answer, `connect_timeout_ms` for connecting, `pool_wait_ms` for waiting for a connection of a pool ([settings](1)). The defaults are 30 seconds, 120 seconds for a whole exchange and, for the pool, forever."
-msgstr ""
+msgstr "因此，由各超时限制调用：`timeout_ms` 用于每次读取和写入，`exchange_timeout_ms` 用于请求及其全部响应，`connect_timeout_ms` 用于连接，`pool_wait_ms` 用于等待连接池的连接（[设置](1)）。默认值为 30 秒、整个交互 120 秒，对连接池则为一直等待。"
 
 #: docs/python/concurrency.md
 msgid "`Pool(options, size)` keeps up to `size` connections to one server, opened as they are needed, and lends them to whichever thread asks:"
-msgstr ""
+msgstr "`Pool(options, size)` 保持最多 `size` 个到一台服务器的连接，在需要时打开，并把它们借给提出要求的任何线程："
 
 #: docs/python/concurrency.md
 msgid "A client of the pool, waiting for one if all are in use, for as long as `Options.pool_wait_ms` says (by default forever); past it, `PoolTimeout`."
-msgstr ""
+msgstr "连接池的一个客户端；如果全部都在使用中则等待一个，等待时间由 `Options.pool_wait_ms` 指定（默认为一直等待）；超过之后为 `PoolTimeout`。"
 
 #: docs/python/concurrency.md
 msgid "The same without waiting: `None` if every connection is in use."
-msgstr ""
+msgstr "同上，但不等待：如果每个连接都在使用中，则为 `None`。"
 
 #: docs/python/concurrency.md
 msgid "Sends one request without taking a client, and gives its response: the pool takes a client for it and has it back at the end. For several requests one after another, or for the methods of each operation (`client.encrypt(...)`), take a client. From 1.5.0 on."
-msgstr ""
+msgstr "发送一个请求而不必取得客户端，并给出其响应：连接池为它取得一个客户端，并在结束时收回。如果要逐个发送多个请求，或使用每个操作的方法（`client.encrypt(...)`），请取得客户端。自 1.5.0 起。"
 
 #: docs/python/concurrency.md
 msgid "Check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `Options.versions`. From 1.4.0 on."
-msgstr ""
+msgstr "检查和显示请求，不使用连接池的客户端：它们不需要连接，也不发送任何内容。按第一个连接所协商的 KMIP 版本检查请求；在有连接之前，则按 `Options.versions` 中最新的版本。自 1.4.0 起。"
 
 #: docs/python/concurrency.md
 msgid "`client.close()`, or the end of its `with`"
-msgstr ""
+msgstr "`client.close()`，或其 `with` 结束"
 
 #: docs/python/concurrency.md
 msgid "Gives the connection back."
-msgstr ""
+msgstr "归还连接。"
 
 #: docs/python/concurrency.md
 msgid "How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
-msgstr ""
+msgstr "它最多可以有多少个连接；有多少个已打开而没有借出；借出了多少个（自 1.2.0 起）。在已关闭的连接池上为 `ClosedError`。"
 
 #: docs/python/concurrency.md
 msgid "`pool.close()`, or the end of its `with`"
-msgstr ""
+msgstr "`pool.close()`，或其 `with` 结束"
 
 #: docs/python/concurrency.md
 msgid "Closes the clients it lent, each after the call it is in, waits for a `get` in progress, and closes the connections."
-msgstr ""
+msgstr "关闭它所借出的客户端，每个都在其所处的调用之后关闭，等待正在进行的 `get`，并关闭各连接。"
 
 #: docs/python/concurrency.md
 msgid "A client whose connection failed is not thrown away: it reconnects when next used."
-msgstr ""
+msgstr "连接失败的客户端不会丢弃：它在下次使用时重新连接。"
 
 #: docs/python/concurrency.md
 msgid "A lent client can be changed (`set_trace`, `set_request_hook`, `add_vendor`...); when it is given back, the pool's own settings come back with it, whatever the borrower changed."
-msgstr ""
+msgstr "可以更改借出的客户端（`set_trace`、`set_request_hook`、`add_vendor`……）；归还时，无论借用者更改了什么，都会恢复连接池自己的设置。"
 
 #: docs/python/concurrency.md
 msgid "With `concurrent.futures.ThreadPoolExecutor`, a pool the size of the executor's workers is the usual fit."
-msgstr ""
+msgstr "使用 `concurrent.futures.ThreadPoolExecutor` 时，通常适合使连接池的大小与 executor 的 worker 数量相同。"
 
 #: docs/python/concurrency.md
 msgid "[`examples/pool.py`](1) is a complete program, with retries."
-msgstr ""
+msgstr "[`examples/pool.py`](1) 是带有重试的完整程序。"
 
 #: docs/python/concurrency.md
 msgid "asyncio: the asynchronous pool"
-msgstr ""
+msgstr "asyncio：异步连接池"
 
 #: docs/python/concurrency.md
 msgid "`AsyncPool` sends requests without blocking a thread per request: every operation is a coroutine of it, as `send` and `send_batch` are."
-msgstr ""
+msgstr "`AsyncPool` 发送请求而不会让每个请求阻塞一个线程：每个操作都是它的一个协程，`send` 和 `send_batch` 也是如此。"
 
 #: docs/python/concurrency.md
 msgid "How it works: the pool has a thread of its own, started by the native library, where every request in flight advances (a hundred requests are one thread, not a hundred). A coroutine hands its request to that thread and returns to the event loop at once; when the answer arrives, it is read and converted into Python on the pool's thread and handed to the event loop that awaits it (`loop.call_soon_threadsafe`). Nothing of the event loop is blocked meanwhile."
-msgstr ""
+msgstr "工作方式：连接池有一个自己的线程，由本机库启动，所有进行中的请求都在其中推进（一百个请求使用一个线程，而不是一百个）。协程把其请求交给该线程，并立即返回到事件循环；响应到达时，在连接池的线程上读取它并转换到 Python 中，然后交给等待它的事件循环（`loop.call_soon_threadsafe`）。在此期间，不会阻塞事件循环的任何内容。"
 
 #: docs/python/concurrency.md
 msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking."
-msgstr ""
+msgstr "在另一个线程上创建连接池并打开其第一个连接（协商版本）。`AsyncPool(options, size)` 做同样的事，但会阻塞。"
 
 #: docs/python/concurrency.md
 msgid "The same [over a transport of yours](1)."
-msgstr ""
+msgstr "同上，[基于你的传输](1)。"
 
 #: docs/python/concurrency.md
 msgid "[Change the pool](1). Not coroutines."
-msgstr ""
+msgstr "[更改连接池](1)。它们不是协程。"
 
 #: docs/python/concurrency.md
 msgid "A request, without blocking: every method of an operation of `Client`, and its shortcuts ([shortcuts](1)), as a coroutine."
-msgstr ""
+msgstr "以非阻塞方式发送请求：`Client` 的每个操作方法及其快捷方法（[快捷方法](1)），为协程。"
 
 #: docs/python/concurrency.md
 msgid "[`Client.retire`](1) without blocking: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), *Destroy*, one after the other on one connection of the pool."
-msgstr ""
+msgstr "非阻塞的 [`Client.retire`](1)：*Get Attributes*、Active 时的 *Revoke*（在 KMIP 3.0 中，除非原因是泄露，否则为 *Deactivate*）、*Destroy*，在连接池的一个连接上逐个进行。"
 
 #: docs/python/concurrency.md
 msgid "Which profile the server needs: [`Client.detect_profile`](1) without blocking. Only a suggestion: the pool goes on as it was."
-msgstr ""
+msgstr "服务器需要哪个 profile：非阻塞的 [`Client.detect_profile`](1)。只是建议：连接池保持原样。"
 
 #: docs/python/concurrency.md
 msgid "The payload of the response as the server sent it, as an `Item`, without reading it: [`Client.send_raw`](1) without blocking."
-msgstr ""
+msgstr "服务器所发送的响应载荷，为 `Item`，而不读取它：非阻塞的 [`Client.send_raw`](1)。"
 
 #: docs/python/concurrency.md
 msgid "[A payload you write yourself](1) and [a message already encoded](2), without blocking."
-msgstr ""
+msgstr "非阻塞的[你自己编写的载荷](1)和[已编码的消息](2)。"
 
 #: docs/python/concurrency.md
 msgid "[One connection to keep](1) for several requests."
-msgstr ""
+msgstr "用于多个请求的[要保留的一个连接](1)。"
 
 #: docs/python/concurrency.md
 msgid "As for a client, in the version the pool speaks. They need no connection: they neither open one nor wait for one, send nothing, and return at once."
-msgstr ""
+msgstr "与客户端的相同，采用连接池所使用的版本。它们不需要连接：既不打开连接，也不等待连接，不发送任何内容，并立即返回。"
 
 #: docs/python/concurrency.md
 msgid "The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
-msgstr ""
+msgstr "所协商的版本；最多的连接数；已打开而没有使用的连接数；借给请求的连接数（自 1.2.0 起）；已接受而尚未完成的请求数。"
 
 #: docs/python/concurrency.md
 msgid "`await pool.aclose()`, or the end of `async with`"
-msgstr ""
+msgstr "`await pool.aclose()`，或 `async with` 结束"
 
 #: docs/python/concurrency.md
 msgid "Closes the clients taken with `acquire`, waits for every request in flight (on another thread), closes the connections and stops the pool's thread. `close()` is the same, blocking."
-msgstr ""
+msgstr "关闭用 `acquire` 取得的客户端，等待每个进行中的请求（在另一个线程上），关闭各连接，并停止连接池的线程。`close()` 与此相同，但会阻塞。"
 
 #: docs/python/concurrency.md
 msgid "A pool can be used from several threads and several event loops at once."
-msgstr ""
+msgstr "可以同时从多个线程和多个事件循环使用一个连接池。"
 
 #: docs/python/concurrency.md
 msgid "`in_flight` counts a request until its answer has been handed over, and the coroutine that awaits it is resumed during that hand-over: right after an `await` it may still count. It is a gauge of the load, not a way to know that everything is done; `aclose` is."
-msgstr ""
+msgstr "`in_flight` 会计入请求，直到其响应交付完毕，而等待它的协程在交付期间恢复：紧接在 `await` 之后，它可能仍会计入。它用于衡量负载，而不是得知一切都已完成的方式；`aclose` 才是。"
 
 #: docs/python/concurrency.md
 msgid "A library built without its asynchronous pool ([install](1)) makes `AsyncPool` raise `RuntimeError`."
-msgstr ""
+msgstr "使用构建时没有包括异步连接池的库时（[安装](1)），`AsyncPool` 会引发 `RuntimeError`。"
 
 #: docs/python/concurrency.md
 msgid "A blocking `Client` or `Pool` in a coroutine blocks the event loop for the whole request. If the asynchronous pool is not wanted, run the blocking call on a thread, with a `Pool` the size of the requests in flight:"
-msgstr ""
+msgstr "在协程中使用阻塞式的 `Client` 或 `Pool`，会在整个请求期间阻塞事件循环。如果不想使用异步连接池，请在线程上运行阻塞的调用，并使用大小与进行中的请求数相同的 `Pool`："
 
 #: docs/python/concurrency.md
 msgid "Measured with 1000 concurrent *Get* against the test server, 8 connections ([decision 0048](1)): the `AsyncPool` made about 3900 requests a second, `asyncio.to_thread` about 2000, with twice the latency; the blocking `Pool` in the coroutine held the loop for the whole run."
-msgstr ""
+msgstr "针对测试服务器以 1000 个并发的 *Get* 和 8 个连接进行的实测（[决策 0048](1)）：`AsyncPool` 每秒约 3900 个请求，`asyncio.to_thread` 约 2000 个，延迟为前者的两倍；在协程中使用阻塞式的 `Pool` 则在整个运行期间占住事件循环。"
 
 #: docs/python/concurrency.md
 msgid "[`examples/async_pool.py`](1) is a complete program."
@@ -3919,7 +3919,7 @@ msgstr "[`examples/async_pool.py`](1) 是一个完整的程序。"
 
 #: docs/python/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `await pool.acquire()` gives an `AsyncClient`. The end of its `async with` gives the connection back. (`pool.get` is the operation *Get*.) From 1.5.0 on."
-msgstr ""
+msgstr "每个请求使用任意空闲的连接。对于必须通过同一个连接的多个请求，例如服务器与其连接绑定的会话，`await pool.acquire()` 给出 `AsyncClient`。其 `async with` 结束时归还连接。（`pool.get` 是操作 *Get*。）自 1.5.0 起。"
 
 #: docs/python/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `acquire` waits for one, as long as `Options.pool_wait_ms` says."
@@ -3927,19 +3927,19 @@ msgstr "在将其关闭之前，**其他请求可用的连接会少一个**。�
 
 #: docs/python/concurrency.md
 msgid "**A wait that is cancelled** (`task.cancel()`, `asyncio.wait_for`) loses no connection: a client that was already on its way goes back by itself."
-msgstr ""
+msgstr "**取消等待**（`task.cancel()`、`asyncio.wait_for`）不会丢失连接：已在交付途中的客户端会自行归还。"
 
 #: docs/python/concurrency.md
 msgid "**Closing it does not wait**, and may be done in a function the library calls, but for the request hook that its own `validate_request` or `preview_request` asks: its requests in flight end first. One that is lost without closing goes back when the garbage collector takes it."
-msgstr ""
+msgstr "**关闭它时不等待**，并且可以在由库调用的函数中进行，但由它自己的 `validate_request` 或 `preview_request` 询问的请求钩子除外：它的进行中的请求会先结束。没有关闭而丢失的客户端，在垃圾收集器将其回收时归还。"
 
 #: docs/python/concurrency.md
 msgid "What the `Options` said can be changed while the pool is used, with the methods of a connected client: `add_credential`, `remove_credential`, `add_vendor`, `set_unreadable_attributes`, `set_settings`, `settings`, `set_trace` and `set_request_hook` ([settings](1)). To renew a ticket, for one:"
-msgstr ""
+msgstr "可以在使用连接池期间更改 `Options` 所指定的内容，使用已连接的客户端的各方法：`add_credential`、`remove_credential`、`add_vendor`、`set_unreadable_attributes`、`set_settings`、`settings`、`set_trace` 和 `set_request_hook`（[设置](1)）。例如续期票据："
 
 #: docs/python/concurrency.md
 msgid "They are not coroutines: they send nothing and do not wait, whatever is in flight. Any thread may call them, the pool's own (its trace) included."
-msgstr ""
+msgstr "它们不是协程：它们不发送任何内容，也不等待，无论有什么正在进行。任何线程都可以调用它们，包括连接池自己的线程（它的跟踪）。"
 
 #: docs/python/concurrency.md
 msgid "The old trace may still be called by the requests sent before `set_trace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
@@ -3947,211 +3947,211 @@ msgstr "在 `set_trace` 返回之前发送的请求，仍可能调用旧的跟�
 
 #: docs/python/concurrency.md
 msgid "`await AsyncPool.over(transport, version)` is [`Client.over`](1) for an `AsyncPool`. The transport is an `AsyncTransport`: its `exchange` is a coroutine."
-msgstr ""
+msgstr "`await AsyncPool.over(transport, version)` 就是用于 `AsyncPool` 的 [`Client.over`](1)。传输为 `AsyncTransport`：它的 `exchange` 是协程。"
 
 #: docs/python/concurrency.md
 msgid "The transport runs on the event loop that awaited `over`, so that loop must keep running while the pool is used. The pool itself can be used from any loop."
-msgstr ""
+msgstr "传输在等待 `over` 的事件循环上运行，因此在使用连接池期间，该循环必须保持运行。连接池自身可以从任何循环使用。"
 
 #: docs/python/concurrency.md
 msgid "The pool has one connection: `exchange` runs for one request at a time."
-msgstr ""
+msgstr "该连接池只有一个连接：`exchange` 一次为一个请求运行。"
 
 #: docs/python/concurrency.md
 msgid "An exception `exchange` raises fails the request as a `ConnectionFailure` with its text; so does returning something that is not bytes."
-msgstr ""
+msgstr "`exchange` 所引发的异常会使请求以带有其文本的 `ConnectionFailure` 失败；返回不是字节的内容也是如此。"
 
 #: docs/python/concurrency.md
 msgid "A `ConfigurationError` that `exchange` raises says that nothing was sent: the request raises one too, its `nothing_was_sent` is true, and the transport stays for the next one."
-msgstr ""
+msgstr "`exchange` 所引发的 `ConfigurationError` 表示没有发送任何内容：请求也会引发它，其 `nothing_was_sent` 为 true，并为下一个请求保留该传输。"
 
 #: docs/python/concurrency.md
 msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
-msgstr ""
+msgstr "在 120 秒之内，或在其 `Call` 的 `exchange_timeout_ms` 之内没有得到响应的交互，会引发 `TimeoutFailure`，并取消协程。继续传递调用限制的传输要定义 `limit_next_exchange(timeout_ms)`，它在 `exchange` 之前、在连接池的线程上调用。"
 
 #: docs/python/concurrency.md
 msgid "`close()` is called once: when an exchange fails or runs out of time, before its request is answered on that loop, or when the pool is closed (on the loop, or on the thread that closes the pool if the loop is not running)."
-msgstr ""
+msgstr "`close()` 只调用一次：某次交互失败或超时时，在该循环上对其请求作出响应之前；或在关闭连接池时（在该循环上；如果循环没有运行，则在关闭连接池的线程上）。"
 
 #: docs/python/concurrency.md
 msgid "The pool cannot open the transport again: after a failure every request raises `ConnectionFailure` without sending anything. Make a new pool over a new transport."
-msgstr ""
+msgstr "连接池不能再次打开该传输：失败之后，每个请求都会引发 `ConnectionFailure`，不发送任何内容。请基于新的传输创建新的连接池。"
 
 #: docs/python/concurrency.md
 msgid "Version `None`, the default, asks the other end."
-msgstr ""
+msgstr "版本为默认的 `None` 时，会询问另一端。"
 
 #: docs/python/concurrency.md
 msgid "Close it with `aclose()`. `close()` on the loop of the transport raises `RuntimeError`: it would block the loop the last answers need. So does `aclose()` in an exchange, which it would wait for."
-msgstr ""
+msgstr "请用 `aclose()` 关闭它。在传输的循环上调用 `close()` 会引发 `RuntimeError`：它会阻塞最后的各响应所需要的循环。在交互中调用 `aclose()` 也是如此，因为它会等待该次交互。"
 
 #: docs/python/concurrency.md
 msgid "`exchange` must not await another request of its own pool: it would wait for the only connection, which is this one, until its time runs out."
-msgstr ""
+msgstr "`exchange` 不得等待自己连接池的另一个请求：后者会等待唯一的连接，也就是当前这个，直到其时间耗尽。"
 
 #: docs/python/concurrency.md
 msgid "Cancelling"
-msgstr ""
+msgstr "取消"
 
 #: docs/python/concurrency.md
 msgid "A coroutine of the pool that is cancelled (`task.cancel()`, `asyncio.wait_for` running out, a `TaskGroup` that fails) abandons its request: one that was waiting for a connection of the pool is not sent; the connection of one already sent is closed, and the next request opens another. A connection with nothing under way stays open. **The server may have done it all the same**: nothing is undone there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1))."
-msgstr ""
+msgstr "取消连接池的协程（`task.cancel()`、`asyncio.wait_for` 超时、失败的 `TaskGroup`）会放弃其请求：正在等待连接池连接的请求不会发送；对于已经发送的请求，会关闭其连接，下一个请求会打开另一个。没有进行中内容的连接保持打开。**服务器仍可能已经执行了它**：不会撤销那里的任何内容。要查明，请在再次发送之前，按所给的名称用 *Locate* 查找它所创建的内容，或读取它所更改内容的状态（[是否发送了内容](1)）。"
 
 #: docs/python/concurrency.md
 msgid "From 1.5.0 on, the `CancelledError` says whether the request had left: its `__cause__` is the `KmipError` of the library, and `cancelled.__cause__.nothing_was_sent` is true if nothing was. With no `__cause__` take it as sent: its answer arrived at that moment, or a request hook of the pool took more than a second to return."
-msgstr ""
+msgstr "自 1.5.0 起，`CancelledError` 说明请求是否已发出：它的 `__cause__` 是库的 `KmipError`，如果没有发送任何内容，则 `cancelled.__cause__.nothing_was_sent` 为 true。没有 `__cause__` 时，请将其视为已发送：可能其响应恰好在那一刻到达，或连接池的请求钩子用了超过一秒才返回。"
 
 #: docs/python/concurrency.md
 msgid "`asyncio.timeout` and `asyncio.wait_for` raise their `TimeoutError` from that `CancelledError`: it is the `__cause__` of theirs. With Python 3.10, who awaits a task that was cancelled gets another `CancelledError`, whose `__context__` is this one."
-msgstr ""
+msgstr "`asyncio.timeout` 和 `asyncio.wait_for` 从该 `CancelledError` 引发自己的 `TimeoutError`：前者是后者的 `__cause__`。使用 Python 3.10 时，等待已取消任务的一方得到另一个 `CancelledError`，其 `__context__` 就是这一个。"
 
 #: docs/python/concurrency.md
 msgid "(`asyncio.TimeoutError` is the built-in `TimeoutError` from Python 3.11; on 3.10 it is its own class, so it is the one to catch.) If the event loop is closed while requests are in flight, their answers are dropped and nothing is left registered. If an answer cannot be converted into Python, the coroutine that awaits it gets the exception."
-msgstr ""
+msgstr "（自 Python 3.11 起，`asyncio.TimeoutError` 就是内置的 `TimeoutError`；在 3.10 上它是单独的类，因此应捕获的是它。）如果在请求进行期间关闭事件循环，会丢弃它们的响应，并且不会留下任何登记的内容。如果响应无法转换到 Python 中，等待它的协程会得到该异常。"
 
 #: docs/python/concurrency.md
 msgid "A request in flight keeps its pool alive, cancelled or not: a program that cancels its coroutines and drops its last reference to the pool does not free the pool under its requests. The pool is collected when the last of them has ended; see [an `AsyncPool` nobody closed](1)."
-msgstr ""
+msgstr "进行中的请求会使其连接池保持存在，无论是否已取消：取消其协程并丢弃对连接池最后一个引用的程序，不会在请求仍在进行时释放连接池。连接池在其中最后一个请求结束时回收；见[没有关闭的 `AsyncPool`](1)。"
 
 #: docs/python/concurrency.md
 msgid "An `AsyncPool` nobody closed"
-msgstr ""
+msgstr "没有关闭的 `AsyncPool`"
 
 #: docs/python/concurrency.md
 msgid "`aclose()` or the end of `async with` is the way to end a pool: it waits for every request in flight, and the program knows when the connections are closed. A pool nobody closed is freed when the garbage collector takes it, like the other objects ([closing](1)), with three differences, because freeing it waits for its requests and for its own thread:"
-msgstr ""
+msgstr "结束连接池的方式是 `aclose()` 或 `async with` 结束：它会等待每个进行中的请求，并使程序知道连接何时关闭。没有关闭的连接池与其他对象一样，在垃圾收集器将其回收时释放（[关闭](1)），但有三点不同，因为释放它时会等待其请求和它自己的线程："
 
 #: docs/python/concurrency.md
 msgid "It is not collected while a request of it is in flight, even one whose coroutine was cancelled: the request keeps it."
-msgstr ""
+msgstr "在它的某个请求进行期间，即使该请求的协程已取消，也不会回收它：由请求保留它。"
 
 #: docs/python/concurrency.md
 msgid "It is never freed on the thread where it was collected, which may be the event loop's (the loop would stop until the requests end) or the pool's own (which would wait for itself). A thread named `kmipkit-free` frees it, and is not a daemon: the interpreter waits for it at exit. At the exit itself, when no thread can be started, the pool is freed by the thread that exits, unless that is the pool's own thread: then it is left to the end of the process."
-msgstr ""
+msgstr "绝不在回收它的线程上释放它，该线程可能是事件循环的线程（循环会停住，直到各请求结束），也可能是连接池自己的线程（它会等待自己）。由名为 `kmipkit-free` 的线程释放它，该线程不是守护线程：解释器在退出时会等待它。在退出过程中无法启动任何线程时，由正在退出的线程释放连接池，除非它就是连接池自己的线程：这时会将其留到进程结束。"
 
 #: docs/python/concurrency.md
 msgid "Its trace is not called any more once the pool is collected: what the library traces while it frees the pool (connections closing) is dropped. A request its hook would still be asked about is refused. Either may refer to its pool; that does not keep the pool alive."
-msgstr ""
+msgstr "连接池回收之后，不再调用它的跟踪：库在释放连接池期间所跟踪的内容（关闭各连接）会丢弃。仍需询问其钩子的请求会遭到拒绝。两者都可以引用自己的连接池；这不会使连接池保持存在。"
 
 #: docs/python/concurrency.md
 msgid "While"
-msgstr ""
+msgstr "期间"
 
 #: docs/python/concurrency.md
 msgid "A trace of a `Client` or a `Pool` (`Options.trace`)"
-msgstr ""
+msgstr "`Client` 或 `Pool` 的跟踪（`Options.trace`）"
 
 #: docs/python/concurrency.md
 msgid "The thread that made the call"
-msgstr ""
+msgstr "进行调用的线程"
 
 #: docs/python/concurrency.md
 msgid "the call"
-msgstr ""
+msgstr "调用"
 
 #: docs/python/concurrency.md
 msgid "The pool's own thread"
-msgstr ""
+msgstr "连接池自己的线程"
 
 #: docs/python/concurrency.md
 msgid "it works on a request"
-msgstr ""
+msgstr "它处理请求时"
 
 #: docs/python/concurrency.md
 msgid "A request hook of a `Client` or a `Pool` (`Options.request_hook`)"
-msgstr ""
+msgstr "`Client` 或 `Pool` 的请求钩子（`Options.request_hook`）"
 
 #: docs/python/concurrency.md
 msgid "the call, before the request is sent"
-msgstr ""
+msgstr "调用，在发送请求之前"
 
 #: docs/python/concurrency.md
 msgid "The pool's own thread; in `validate_request` and `preview_request`, the one that calls them"
-msgstr ""
+msgstr "连接池自己的线程；在 `validate_request` 和 `preview_request` 中，则为调用它们的线程"
 
 #: docs/python/concurrency.md
 msgid "`exchange` and `close` of a transport (`Client.over`)"
-msgstr ""
+msgstr "传输的 `exchange` 和 `close`（`Client.over`）"
 
 #: docs/python/concurrency.md
 msgid "The thread that made the call, or closed the client"
-msgstr ""
+msgstr "进行调用或关闭客户端的线程"
 
 #: docs/python/concurrency.md
 msgid "`exchange` and `close` of a transport of an `AsyncPool` (`AsyncPool.over`)"
-msgstr ""
+msgstr "`AsyncPool` 的传输的 `exchange` 和 `close`（`AsyncPool.over`）"
 
 #: docs/python/concurrency.md
 msgid "The event loop that awaited `over`"
-msgstr ""
+msgstr "等待 `over` 的事件循环"
 
 #: docs/python/concurrency.md
 msgid "it works on a request, or is closed"
-msgstr ""
+msgstr "它处理请求或关闭时"
 
 #: docs/python/concurrency.md
 msgid "The methods of a `Handler`"
-msgstr ""
+msgstr "`Handler` 的各方法"
 
 #: docs/python/concurrency.md
 msgid "The thread that called `serve` (or `respond`)"
-msgstr ""
+msgstr "调用 `serve`（或 `respond`）的线程"
 
 #: docs/python/concurrency.md
 msgid "serving"
-msgstr ""
+msgstr "提供服务"
 
 #: docs/python/concurrency.md
 msgid "What resumes a coroutine of an `AsyncPool`"
-msgstr ""
+msgstr "恢复 `AsyncPool` 协程的内容"
 
 #: docs/python/concurrency.md
 msgid "Its event loop, through `call_soon_threadsafe`"
-msgstr ""
+msgstr "它的事件循环，通过 `call_soon_threadsafe`"
 
 #: docs/python/concurrency.md
 msgid "A function the library calls cannot use, or close, the object that is calling it: that raises `RuntimeError` (`the client is already in a call on this thread...`). It would deadlock or free what is in use. Nor can one that a client lent by a `Pool` calls close the pool, or wait in its `get`."
-msgstr ""
+msgstr "由库调用的函数不能使用或关闭调用它的对象：这会引发 `RuntimeError`（`the client is already in a call on this thread...`）。否则会死锁，或释放使用中的内容。由 `Pool` 借出的客户端所调用的函数，也不能关闭该连接池或在其 `get` 中等待。"
 
 #: docs/python/concurrency.md
 msgid "An `AsyncPool` cannot be closed, by `close()` or `aclose()`, from its own thread (from a trace of it, or from what runs while an answer is delivered), nor from a handler of the [library's logs](1), which may run on it: `RuntimeError`. A trace of it may [change it](2)."
-msgstr ""
+msgstr "不能从 `AsyncPool` 自己的线程（从它的跟踪，或从交付响应期间运行的内容）用 `close()` 或 `aclose()` 关闭它，也不能从[库日志](1)的处理程序中关闭它，后者可能在该线程上运行：为 `RuntimeError`。它的跟踪可以[更改它](2)。"
 
 #: docs/python/concurrency.md
 msgid "An exception a trace raises does not reach the client: it is logged on `kmipkit` (`a trace failed; the call goes on`), Python reports it through `sys.unraisablehook` too, and the request goes on. An exception a transport raises fails that request; one a handler raises refuses the server's request ([answering the server](1))."
-msgstr ""
+msgstr "跟踪所引发的异常不会到达客户端：它在 `kmipkit` 上记入日志（`a trace failed; the call goes on`），Python 也通过 `sys.unraisablehook` 报告它，请求会继续。传输所引发的异常使该请求失败；处理程序所引发的异常则拒绝服务器的请求（[响应服务器](1)）。"
 
 #: docs/python/concurrency.md
 msgid "A function given to a client lives as long as the client; one that refers to its client does not keep it alive forever."
-msgstr ""
+msgstr "交给客户端的函数与客户端存在同样长的时间；引用自己客户端的函数不会使客户端永远存在。"
 
 #: docs/python/concurrency.md
 msgid "Processes and fork"
-msgstr ""
+msgstr "进程和 fork"
 
 #: docs/python/concurrency.md
 msgid "Nothing is done about `fork`: a client, pool or listener made before a `fork` must not be used in the child (the connection, and the TLS state in it, would be shared by two processes). Make them after the fork, or start processes with `spawn` (`multiprocessing.set_start_method(\"spawn\")`), the default on macOS and Windows: each new process loads the library when it first uses the package."
-msgstr ""
+msgstr "没有对 `fork` 作任何处理：在 `fork` 之前创建的客户端、连接池或监听器不得在子进程中使用（两个进程会共用连接及其中的 TLS 状态）。请在 fork 之后创建它们，或用 `spawn` 启动进程（`multiprocessing.set_start_method(\"spawn\")`），它是 macOS 和 Windows 上的默认方式：每个新进程在首次使用软件包时加载库。"
 
 #: docs/python/server-requests.md
 msgid "A KMIP server can send requests to a client: *Put* gives it an object (a new key, or one that replaces another), *Notify* tells it that attributes of an object changed, and *Query* and *Discover Versions* ask what it supports. The program says what to do with *Put* and *Notify* in a `Handler`; the library answers the rest and writes the responses. The requests arrive over a connection the server opens to a `Listener` of the program, or over the client's own connection after the two exchange roles."
-msgstr ""
+msgstr "KMIP 服务器可以向客户端发送请求：*Put* 给它一个对象（新的密钥，或替换另一个密钥的密钥），*Notify* 告知它某个对象的属性已改变，*Query* 和 *Discover Versions* 询问它支持什么。程序在 `Handler` 中说明如何处理 *Put* 和 *Notify*；由库响应其余的内容并书写各响应。请求通过服务器向程序的 `Listener` 打开的连接到达，或在两者交换角色之后通过客户端自己的连接到达。"
 
 #: docs/python/server-requests.md
 msgid "To read them (from 1.5.0 on), define `on_message_extensions` in the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension` of `kmipkit.structures`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or `None`. If it does not understand one that is critical, it raises `Refusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
-msgstr ""
+msgstr "要读取它们（自 1.5.0 起），请在 `Handler` 中定义 `on_message_extensions`。对于每个带有扩展的请求，在执行该消息的任何请求之前调用它一次，并传入操作、其扩展的列表（每个都是 `kmipkit.structures` 的 `MessageExtension`：*Vendor Identification*、*Criticality Indicator* 和 *Vendor Extension*）以及 KMIP 版本。它返回要放入响应的扩展，或 `None`。如果它不理解某个关键的扩展，则引发带有 `ResultReason.UNKNOWN_MESSAGE_EXTENSION` 的 `Refusal`，整条消息会遭到拒绝；如果没有任何扩展是关键的，同样的拒绝则表示忽略它们。其他任何拒绝都会拒绝整条消息。"
 
 #: docs/python/server-requests.md
 msgid "Know what a handler's methods may do"
-msgstr ""
+msgstr "了解处理程序的各方法可以做什么"
 
 #: docs/python/server-requests.md
 msgid "Choose the address and certificates of the listener"
-msgstr ""
+msgstr "选择监听器的地址和证书"
 
 #: docs/python/server-requests.md
 msgid "Serve several servers; stop"
-msgstr ""
+msgstr "为多台服务器提供服务；停止"
 
 #: docs/python/server-requests.md
 msgid "[More than one server, and stopping](1)"
