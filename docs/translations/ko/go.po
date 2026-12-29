@@ -2731,51 +2731,51 @@ msgstr "macOS에서 로더는 `Library not loaded`라고 말하며 라이브러�
 
 #: docs/go/troubleshooting.md
 msgid "The package is compiled against the C headers, for their binary interface, `kmipkit.ABI`. The shared library is loaded when the program starts, and it can be another one than the headers came from: a release installed since, another file found first in the library path, a program built on one machine and run on another. A library of another ABI would misread the structures the package gives it, so the package stops the program at once, in its `init`, naming the file loaded and both numbers (or `linked into the program` for a static build). There is no switch to turn it off."
-msgstr ""
+msgstr "패키지는 C 헤더를 상대로, 그 바이너리 인터페이스인 `kmipkit.ABI`를 위해 컴파일됩니다. 공유 라이브러리는 프로그램이 시작할 때 로드하며, 헤더가 온 곳과 다른 것일 수 있습니다: 그 뒤에 설치한 릴리스, 라이브러리 경로에서 먼저 찾은 다른 파일, 한 컴퓨터에서 빌드해 다른 컴퓨터에서 실행한 프로그램. ABI가 다른 라이브러리는 패키지가 주는 구조체를 잘못 읽게 되므로, 패키지는 `init`에서 로드한 파일(정적 빌드이면 `linked into the program`)과 두 번호를 말하며 프로그램을 바로 멈춥니다. 이를 끄는 스위치는 없습니다."
 
 #: docs/go/troubleshooting.md
 msgid "One of:"
-msgstr ""
+msgstr "다음 중 하나입니다:"
 
 #: docs/go/troubleshooting.md
 msgid "Run the program with a library of its ABI: a release of `kmipkit_c` with that ABI, the one whose headers it was built against or a newer one ([releases](1))."
-msgstr ""
+msgstr "그 ABI의 라이브러리로 프로그램을 실행하세요: 그 ABI인 `kmipkit_c`의 릴리스로, 빌드할 때 쓴 헤더의 것이나 더 새로운 것([릴리스](1))."
 
 #: docs/go/troubleshooting.md
 msgid "Build the program again against the headers of the library it runs with (`go build -a` once if pkg-config finds them: [the build cache](1))."
-msgstr ""
+msgstr "함께 실행하는 라이브러리의 헤더로 프로그램을 다시 빌드하세요(pkg-config가 헤더를 찾으면 `go build -a`로 한 번: [빌드 캐시](1))."
 
 #: docs/go/troubleshooting.md
 msgid "`kmipkit.ABIVersion()` is the ABI of the library loaded, `kmipkit.LibraryVersion()` its version and, from 1.3.0 on, `kmipkit.LibraryPath()` its file. With a library of the program's ABI but older than its headers, the loader or the linker says a function is missing."
-msgstr ""
+msgstr "`kmipkit.ABIVersion()`은 로드한 라이브러리의 ABI, `kmipkit.LibraryVersion()`은 그 버전, 1.3.0부터 `kmipkit.LibraryPath()`는 그 파일입니다. ABI는 프로그램의 것이지만 헤더보다 오래된 라이브러리이면, 로더나 링커가 함수가 없다고 말합니다."
 
 #: docs/go/troubleshooting.md
 msgid "The native library is built by cargo and links to the system's OpenSSL, which it needs with its headers. The cure for each system is in the [Rust troubleshooting](1), since it is the same build. The archive of a C release needs no build; those for macOS and Windows have OpenSSL inside ([from a release archive](2))."
-msgstr ""
+msgstr "네이티브 라이브러리는 cargo로 빌드하며 시스템의 OpenSSL에 링크하므로 이것이 헤더와 함께 필요합니다. 같은 빌드이므로 시스템마다의 해결 방법은 [Rust 문제 해결](1)에 있습니다. C 릴리스의 아카이브에는 빌드가 필요 없으며, macOS와 Windows용에는 OpenSSL이 내장되어 있습니다([릴리스 아카이브에서](2))."
 
 #: docs/go/troubleshooting.md
 msgid "The words in parentheses are OpenSSL's reason. `self-signed certificate in certificate chain` and `unable to get local issuer certificate` mean that the authority that signed the server's certificate is not one the client trusts. Without `CAFile` the client trusts the authorities OpenSSL finds on the machine, and the one that signed the server's certificate may be a private one. Give it:"
-msgstr ""
+msgstr "괄호 안의 말은 OpenSSL의 이유입니다. `self-signed certificate in certificate chain`과 `unable to get local issuer certificate`는 서버의 인증서에 서명한 인증 기관이 클라이언트가 신뢰하는 것이 아니라는 뜻입니다. `CAFile`이 없으면 클라이언트는 OpenSSL이 컴퓨터에서 찾는 인증 기관을 신뢰하는데, 서버의 인증서에 서명한 것은 사설 인증 기관일 수 있습니다. 이를 주세요:"
 
 #: docs/go/troubleshooting.md
 msgid "`crypto/x509`'s system pool and a `tls.Config` play no part: TLS is OpenSSL's ([why](1)). To see the certificate the server presents:"
-msgstr ""
+msgstr "`crypto/x509`의 시스템 풀과 `tls.Config`는 관여하지 않습니다. TLS는 OpenSSL의 것입니다([이유](1)). 서버가 제시하는 인증서를 보려면:"
 
 #: docs/go/troubleshooting.md
 msgid "`InsecureSkipVerification: true` makes the error go away by not checking who the server is. It is for a test with throwaway certificates."
-msgstr ""
+msgstr "`InsecureSkipVerification: true`는 서버가 누구인지 확인하지 않음으로써 오류를 없앱니다. 한 번 쓰고 버리는 인증서로 하는 테스트를 위한 것입니다."
 
 #: docs/go/troubleshooting.md
 msgid "A server may send a TLS alert instead, which the message has by its name in OpenSSL: `tlsv13 alert certificate required`, `alert unknown ca`, `alert bad certificate`, `alert certificate expired` ([as the Rust guide shows](1)). The server asks every client for a certificate, and this one sent none or one it does not trust. A KMIP server knows the user by that certificate: `CertificateFile` and `KeyFile` ([mutual TLS](2))."
-msgstr ""
+msgstr "서버는 대신 TLS 알림을 보낼 수 있으며, 메시지에 OpenSSL의 이름으로 나옵니다: `tlsv13 alert certificate required`, `alert unknown ca`, `alert bad certificate`, `alert certificate expired`([Rust 가이드가 보여 주는 대로](1)). 서버는 모든 클라이언트에 인증서를 요구하는데, 이 클라이언트는 보내지 않았거나 서버가 신뢰하지 않는 것을 보냈습니다. KMIP 서버는 그 인증서로 사용자를 압니다: `CertificateFile`과 `KeyFile`([상호 TLS](2))."
 
 #: docs/go/troubleshooting.md
 msgid "The path is wrong, or the program may not read the file. A relative path is relative to the working directory of the process, not to the source file or the binary."
-msgstr ""
+msgstr "경로가 잘못되었거나 프로그램이 파일을 읽을 수 없습니다. 상대 경로는 소스 파일이나 바이너리가 아니라 프로세스의 작업 디렉터리를 기준으로 합니다."
 
 #: docs/go/troubleshooting.md
 msgid "`KeyFile` and `CertificateFile` are not a pair."
-msgstr ""
+msgstr "`KeyFile`과 `CertificateFile`이 쌍이 아닙니다."
 
 #: docs/go/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase in `KeyPassphrase` ([connecting](1)). Nothing is asked on the terminal."
@@ -2787,11 +2787,11 @@ msgstr "`KeyPassphrase`가 그 키의 것이 아니거나, 키 파일이 의도�
 
 #: docs/go/troubleshooting.md
 msgid "A key from `crypto/tls`, an HSM or a cloud KMS (a `crypto.Signer`)"
-msgstr ""
+msgstr "`crypto/tls`, HSM, 클라우드 KMS의 키(`crypto.Signer`)"
 
 #: docs/go/troubleshooting.md
 msgid "Not usable: the library needs the private key as PEM or PKCS #12 ([OpenSSL, not crypto/tls](1))."
-msgstr ""
+msgstr "사용할 수 없습니다. 라이브러리에는 PEM이나 PKCS #12로 된 개인 키가 필요합니다([crypto/tls가 아니라 OpenSSL](1))."
 
 #: docs/go/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `StatusConfiguration`: nothing was sent."
@@ -2803,11 +2803,11 @@ msgstr "포트는 따로 지정하고(`Options.Port`), IPv6 주소는 `::1`이�
 
 #: docs/go/troubleshooting.md
 msgid "The first is a wrong port, a server that is not running, or a firewall that refuses. In both, nothing left the program (`NothingWasSent` is true). The second is a host name that does not resolve; names are resolved by the system's resolver in C, not by Go's (`GODEBUG=netdns` does not apply). A firewall that drops packets without refusing gives neither: `Connect` waits for the connection timeout (30 seconds unless told otherwise) and fails with the kind `TIMEOUT`; `ConnectTimeout: 2 * time.Second` makes that shorter. `HTTPS_PROXY` and `HTTP_PROXY` do not apply: the connection is made by the native library."
-msgstr ""
+msgstr "첫 번째는 잘못된 포트, 실행 중이 아닌 서버, 또는 거부하는 방화벽입니다. 두 경우 모두 프로그램에서 나간 것은 없습니다(`NothingWasSent`가 참). 두 번째는 해석되지 않는 호스트 이름입니다. 이름은 Go의 해석기가 아니라 C에서 시스템의 해석기가 해석합니다(`GODEBUG=netdns`는 적용되지 않음). 거부하지 않고 패킷을 버리는 방화벽은 둘 다 주지 않습니다. `Connect`가 연결 타임아웃(달리 지정하지 않으면 30초)까지 기다리고 종류 `TIMEOUT`으로 실패합니다. `ConnectTimeout: 2 * time.Second`로 이를 줄입니다. `HTTPS_PROXY`와 `HTTP_PROXY`는 적용되지 않습니다. 연결은 네이티브 라이브러리가 맺습니다."
 
 #: docs/go/troubleshooting.md
 msgid "The client and the server do not speak the same thing on that port. KMIP travels straight over TLS or as HTTPS requests, which may be on another port, and in three encodings:"
-msgstr ""
+msgstr "클라이언트와 서버가 그 포트에서 같은 것을 쓰지 않습니다. KMIP는 바로 TLS로, 또는 다른 포트에 있을 수 있는 HTTPS 요청으로, 세 가지 인코딩으로 오갑니다:"
 
 #: docs/go/troubleshooting.md
 msgid "Sends HTTPS (`HTTPS: true`)"
@@ -2819,111 +2819,111 @@ msgstr "JSON이나 XML을 보냄(`Encoding`)"
 
 #: docs/go/troubleshooting.md
 msgid "The hint of the first names both the timeout and HTTPS: when the very first request to a server times out, look at the port and the transport before making the timeout longer. Find out from the server's documentation which port takes what, and say it ([connecting](1))."
-msgstr ""
+msgstr "첫 번째의 힌트는 타임아웃과 HTTPS를 모두 말합니다. 서버에 보낸 맨 첫 요청의 시간이 다 되었으면, 타임아웃을 늘리기 전에 포트와 전송 방식을 살펴보세요. 서버의 문서에서 어느 포트가 무엇을 받는지 알아내고 그렇게 지정하세요([연결](1))."
 
 #: docs/go/troubleshooting.md
 msgid "A request the agreed version does not define is refused before it is sent (kind `INVALID_REQUEST`, `NotInVersion` true): `KMIPKit: the request cannot be sent: Operation Deactivate does not exist in KMIP 2.1`, with its hint ([errors](1)). [Operations](2) marks the operations that are not in all three; `client.Version()` says which one the connection speaks. A program for servers of several versions asks first:"
-msgstr ""
+msgstr "협상한 버전이 정의하지 않는 요청은 보내기 전에 거부합니다(종류 `INVALID_REQUEST`, `NotInVersion`이 참): `KMIPKit: the request cannot be sent: Operation Deactivate does not exist in KMIP 2.1`과 그 힌트([오류](1)). 세 버전 모두에 있지는 않은 작업은 [작업](2)에 표시되어 있고, 연결이 어느 버전을 쓰는지는 `client.Version()`이 말합니다. 여러 버전의 서버를 위한 프로그램은 먼저 묻습니다:"
 
 #: docs/go/troubleshooting.md
 msgid "A `Version` is a number (`0x0201` for 2.1), so versions compare with `<`. A server that speaks none of the versions the client may use fails `Connect` with the kind `NO_COMMON_VERSION`: it is a KMIP 1.x server, which this library does not speak, or the client was limited with `Versions` to versions the server lacks. A server that does not answer *Discover Versions* is given the version, and is not asked: `Version: kmipkit.Version21` ([connecting](1))."
-msgstr ""
+msgstr "`Version`은 숫자이므로(2.1은 `0x0201`) 버전을 `<`로 비교합니다. 클라이언트가 쓸 수 있는 버전을 하나도 쓰지 않는 서버이면 `Connect`가 종류 `NO_COMMON_VERSION`으로 실패합니다. 이 라이브러리가 쓰지 않는 KMIP 1.x 서버이거나, `Versions`로 클라이언트를 서버에 없는 버전으로 제한한 것입니다. *Discover Versions*에 응답하지 않는 서버에는 버전을 주면 묻지 않습니다: `Version: kmipkit.Version21`([연결](1))."
 
 #: docs/go/troubleshooting.md
 msgid "The kind is `SERVER`: the request arrived, was understood and was refused. In parentheses is KMIP's *Result Reason* (`failure.ResultReason`); after it, the server's own message, in the server's words. Two of them as they read are in [errors](1). What each reason usually means is in the [Rust troubleshooting](2), which is the same for every language."
-msgstr ""
+msgstr "종류는 `SERVER`입니다. 요청이 도착했고, 이해되었고, 거부되었습니다. 괄호 안은 KMIP의 *Result Reason*(`failure.ResultReason`)이고, 그 뒤는 서버의 말로 된 서버 자신의 메시지입니다. 둘의 모습은 [오류](1)에 있습니다. 사유마다 보통 무엇을 뜻하는지는 모든 언어에서 같으며 [Rust 문제 해결](2)에 있습니다."
 
 #: docs/go/troubleshooting.md
 msgid "The server does not read a form of JSON or XML"
-msgstr ""
+msgstr "서버가 JSON이나 XML의 한 형식을 읽지 못함"
 
 #: docs/go/troubleshooting.md
 msgid "KMIP lets a client write a mask by the names of its bits or as a number, an enumeration value by name or in hexadecimal, and so on; a server must read both, and some read only one. The library writes the form of KMIP's own examples, and when the server's refusal sounds like one of these, the hint says which setting writes the other form and which profiles the library has:"
-msgstr ""
+msgstr "KMIP에서 클라이언트는 마스크를 비트의 이름으로나 숫자로, 열거형 값을 이름으로나 16진수로 쓸 수 있으며, 다른 것도 마찬가지입니다. 서버는 둘 다 읽어야 하지만 일부는 하나만 읽습니다. 라이브러리는 KMIP 자체의 예제의 형식을 씁니다. 서버의 거부가 이런 문제로 보이면, 힌트는 어떤 설정이 다른 형식을 쓰는지와 라이브러리에 어떤 프로필이 있는지 말합니다:"
 
 #: docs/go/troubleshooting.md
 msgid "The server's profile (`Options.Profile`) sets everything a known product needs at once ([connecting](1)); for another server, the settings are the fields of `Options`, or of `CallOptions` for one request ([settings](2)). Which product a server is, and which profile the library has for it, built in or loaded, `client.DetectProfile()` asks it ([connecting](3)); a server the library has no profile for can be given one from a file ([loading a profile](4))."
-msgstr ""
+msgstr "서버의 프로필(`Options.Profile`)은 아는 제품에 필요한 모든 것을 한 번에 설정합니다([연결](1)). 다른 서버이면 설정은 `Options`의 필드이고, 요청 하나에는 `CallOptions`의 필드입니다([설정](2)). 서버가 어떤 제품이고 내장되었거나 불러온 어떤 프로필이 라이브러리에 있는지는 `client.DetectProfile()`이 서버에 묻습니다([연결](3)). 라이브러리에 프로필이 없는 서버에는 파일에서 하나를 줄 수 있습니다([프로필 불러오기](4))."
 
 #: docs/go/troubleshooting.md
 msgid "A request refused as malformed on a connection in JSON or XML without a profile, when nothing more precise is known, has a hint that says so:"
-msgstr ""
+msgstr "프로필이 없는 JSON이나 XML 연결에서 형식이 잘못되었다고 거부된 요청에는, 더 정확히 아는 것이 없으면 그렇다고 말하는 힌트가 있습니다:"
 
 #: docs/go/troubleshooting.md
 msgid "A version the profile was not prepared for is refused when the profile is asked for, with the versions it knows: [connecting](1) shows the message."
-msgstr ""
+msgstr "프로필이 준비되지 않은 버전은 프로필을 요청할 때 아는 버전을 말하며 거부합니다. 그 메시지는 [연결](1)에 있습니다."
 
 #: docs/go/troubleshooting.md
 msgid "The kind is `INVALID_RESPONSE`: the answer is not valid KMIP in the version and the encoding of the connection, and the library does not guess. The server may have done what was asked."
-msgstr ""
+msgstr "종류는 `INVALID_RESPONSE`입니다. 응답이 연결의 버전과 인코딩에서 유효한 KMIP가 아니며, 라이브러리는 추측하지 않습니다. 서버가 요청받은 것을 했을 수 있습니다."
 
 #: docs/go/troubleshooting.md
 msgid "An attribute that is not as KMIP defines it makes the whole response fail by default. `UnreadableAttributes: kmipkit.UnreadableAttributesKeep` (in `Options`, or in `CallOptions` for one request) reads the rest, and keeps those attributes, as they arrived, in the response's `UnreadAttributes` ([settings](1))."
-msgstr ""
+msgstr "KMIP가 정의한 대로가 아닌 속성은 기본적으로 응답 전체를 실패하게 합니다. `UnreadableAttributes: kmipkit.UnreadableAttributesKeep`(`Options`에서, 요청 하나에는 `CallOptions`에서)은 나머지를 읽고, 그 속성은 도착한 그대로 응답의 `UnreadAttributes`에 보관합니다([설정](1))."
 
 #: docs/go/troubleshooting.md
 msgid "A JSON or XML answer that is not KMIP in that encoding reads `the server's answer is not KMIP in JSON: ...` (or `in XML`), with where in the message and what was found. A server that writes names of its own is read with its profile (`Options.Profile`, [connecting](1)). The same request over TTLV, which has no names, may be read, and there `client.SendRaw` shows what the server answered; in JSON or XML a raw send cannot read this answer either."
-msgstr ""
+msgstr "그 인코딩의 KMIP가 아닌 JSON이나 XML 응답은 `the server's answer is not KMIP in JSON: ...`(또는 `in XML`)이며, 메시지의 어디에서 무엇이 발견되었는지 나옵니다. 자체 이름을 쓰는 서버는 그 프로필(`Options.Profile`, [연결](1))로 읽습니다. 이름이 없는 TTLV로는 같은 요청을 읽을 수도 있으며, 거기서는 `client.SendRaw`가 서버가 무엇으로 응답했는지 보여 줍니다. JSON이나 XML에서는 원시 전송도 이 응답을 읽을 수 없습니다."
 
 #: docs/go/troubleshooting.md
 msgid "`client.SendRaw` (and `SendRaw` and `GoRaw` of an `AsyncPool`) sends the request as always and gives the payload as the server wrote it, every attribute in it, whatever `UnreadableAttributes` says ([requests](1))."
-msgstr ""
+msgstr "`client.SendRaw`(와 `AsyncPool`의 `SendRaw`와 `GoRaw`)는 평소처럼 요청을 보내고, `UnreadableAttributes`가 무엇이든 모든 속성이 들어 있는, 서버가 쓴 그대로의 페이로드를 줍니다([요청](1))."
 
 #: docs/go/troubleshooting.md
 msgid "A trace shows the whole message, when it is KMIP in its encoding; JSON or XML that is not has only the failure in it ([diagnostics](1))."
-msgstr ""
+msgstr "트레이스는 그 인코딩의 KMIP이면 메시지 전체를 보여 줍니다. 그렇지 않은 JSON이나 XML이면 실패만 있습니다([진단](1))."
 
 #: docs/go/troubleshooting.md
 msgid "An answer that cannot be read at all (TTLV that is not valid, JSON or XML that is not KMIP) is shown by nothing unless asked: `KeepUnreadAnswer` (in `Options`, or in `CallOptions` or a `Batch` for one request) keeps its start in the error, and `failure.UnreadAnswer().Text()` shows it ([diagnostics](1)). It can hold secrets: turn it on while diagnosing only."
-msgstr ""
+msgstr "전혀 읽을 수 없는 응답(유효하지 않은 TTLV, KMIP가 아닌 JSON이나 XML)은 요청하지 않으면 아무것도 보여 주지 않습니다. `KeepUnreadAnswer`(`Options`에서, 요청 하나에는 `CallOptions`나 `Batch`에서)는 그 앞부분을 오류에 보관하고, `failure.UnreadAnswer().Text()`가 이를 보여 줍니다([진단](1)). 시크릿이 있을 수 있으므로 진단하는 동안에만 켜세요."
 
 #: docs/go/troubleshooting.md
 msgid "A JSON answer with a tag KMIP does not have reads:"
-msgstr ""
+msgstr "KMIP에 없는 태그가 있는 JSON 응답은 다음과 같습니다:"
 
 #: docs/go/troubleshooting.md
 msgid "If it is the server that does not follow KMIP, tell its vendor; if it is the library that reads it wrong, report it with the trace ([below](1))."
-msgstr ""
+msgstr "KMIP를 따르지 않는 것이 서버이면 그 벤더에 알리고, 잘못 읽는 것이 라이브러리이면 트레이스와 함께 보고해 주세요([아래](1))."
 
 #: docs/go/troubleshooting.md
 msgid "The kind is `INVALID_RESPONSE`, and the message names both objects: KMIP says the response to an operation on one object (*Get*, *Activate*, *Destroy*, *Encrypt*...) names the object its request named, and this one names another. The server may have mixed up two requests, and may have done what was asked to either object: check that object before going on."
-msgstr ""
+msgstr "종류는 `INVALID_RESPONSE`이고 메시지가 두 객체를 모두 말합니다. KMIP는 객체 하나에 대한 작업(*Get*, *Activate*, *Destroy*, *Encrypt*...)의 응답이 요청이 지정한 객체를 지정한다고 정하는데, 이것은 다른 것을 지정합니다. 서버가 두 요청을 혼동했을 수 있으며, 요청받은 것을 둘 중 어느 객체에든 했을 수 있습니다. 계속하기 전에 그 객체를 확인하세요."
 
 #: docs/go/troubleshooting.md
 msgid "A server known to write identifiers in a form of its own (the same object under another spelling) is read with `IdentifierCheck: kmipkit.IdentifierCheckOff`, in `Options` for the connection, or in `CallOptions` or a `Batch` for one request ([settings](1))."
-msgstr ""
+msgstr "식별자를 자체 형식으로 쓴다고(같은 객체를 다른 표기로) 알려진 서버는 `IdentifierCheck: kmipkit.IdentifierCheckOff`로 읽습니다. 연결에는 `Options`에서, 요청 하나에는 `CallOptions`나 `Batch`에서 지정합니다([설정](1))."
 
 #: docs/go/troubleshooting.md
 msgid "This happens only when `PoolWait` was set: by default `Pool.Acquire` waits for as long as it takes. A client goes back to the pool when it is closed, so the usual cause is a client held across work that does not use it, or taken without `defer client.Close()`."
-msgstr ""
+msgstr "이는 `PoolWait`를 설정했을 때만 일어납니다. 기본적으로 `Pool.Acquire`는 얼마가 걸리든 기다립니다. 클라이언트는 닫을 때 풀로 돌아가므로, 흔한 원인은 클라이언트를 사용하지 않는 작업 동안 붙잡고 있거나 `defer client.Close()` 없이 가져간 것입니다."
 
 #: docs/go/troubleshooting.md
 msgid "A goroutine waits forever"
-msgstr ""
+msgstr "고루틴이 영원히 기다림"
 
 #: docs/go/troubleshooting.md
 msgid "Cancelling the context does not stop a request of a `Client` or a `Pool`"
-msgstr ""
+msgstr "컨텍스트를 취소해도 `Client`나 `Pool`의 요청이 멈추지 않음"
 
 #: docs/go/troubleshooting.md
 msgid "The goroutine is in C ([what a context does](1))."
-msgstr ""
+msgstr "고루틴이 C에 있습니다([컨텍스트가 하는 일](1))."
 
 #: docs/go/troubleshooting.md
 msgid "Bound the wait with `Options.ExchangeTimeout` (a whole exchange) and `Options.Timeout` (each read and write), or use the `AsyncPool`."
-msgstr ""
+msgstr "`Options.ExchangeTimeout`(교환 전체)과 `Options.Timeout`(읽기와 쓰기마다)으로 대기를 제한하거나 `AsyncPool`을 사용하세요."
 
 #: docs/go/troubleshooting.md
 msgid "`Pool.Acquire` ignores the context's deadline"
-msgstr ""
+msgstr "`Pool.Acquire`가 컨텍스트의 마감 시간을 무시함"
 
 #: docs/go/troubleshooting.md
 msgid "It waits in C; only `PoolWait` bounds it."
-msgstr ""
+msgstr "C에서 기다립니다. `PoolWait`만 이를 제한합니다."
 
 #: docs/go/troubleshooting.md
 msgid "Set `PoolWait`, or put a semaphore in front of the pool ([what blocks in C](1))."
-msgstr ""
+msgstr "`PoolWait`를 설정하거나 풀 앞에 세마포어를 두세요([C에서 블록하는 것](1))."
 
 #: docs/go/troubleshooting.md
 msgid "`Close` of a client does not return"
@@ -2931,7 +2931,7 @@ msgstr "클라이언트의 `Close`가 반환하지 않습니다"
 
 #: docs/go/troubleshooting.md
 msgid "It waits for the call another goroutine is making with it."
-msgstr ""
+msgstr "다른 고루틴이 이것으로 하고 있는 호출을 기다립니다."
 
 #: docs/go/troubleshooting.md
 msgid "Bound that call with `Options.ExchangeTimeout` and `Options.Timeout`. A listener's `Close` does not wait for a server: it interrupts the `Accept` in a few milliseconds ([stopping](1))."
@@ -2939,15 +2939,15 @@ msgstr "`Options.ExchangeTimeout`과 `Options.Timeout`으로 그 호출을 제�
 
 #: docs/go/troubleshooting.md
 msgid "Thousands of OS threads, `runtime: program exceeds 10000-thread limit`"
-msgstr ""
+msgstr "OS 스레드 수천 개, `runtime: program exceeds 10000-thread limit`"
 
 #: docs/go/troubleshooting.md
 msgid "Each goroutine waiting in C holds a thread."
-msgstr ""
+msgstr "C에서 기다리는 고루틴마다 스레드를 잡고 있습니다."
 
 #: docs/go/troubleshooting.md
 msgid "A semaphore the size of the pool, or the `AsyncPool` ([what blocks in C](1))."
-msgstr ""
+msgstr "풀과 같은 크기의 세마포어, 또는 `AsyncPool`([C에서 블록하는 것](1))."
 
 #: docs/go/troubleshooting.md
 msgid "`client.Serve(...)` returns with the kind `TIMEOUT`"
@@ -2959,27 +2959,27 @@ msgstr "그 클라이언트에 `Timeout: -1`([서버에 응답하기](1))."
 
 #: docs/go/troubleshooting.md
 msgid "A goroutine dump (`SIGQUIT`, or `runtime/pprof`'s `goroutine` profile with `debug=2`) shows a goroutine waiting in C as `[syscall]`, with a `_Cfunc_kmip_...` function of the package on its stack."
-msgstr ""
+msgstr "고루틴 덤프(`SIGQUIT`, 또는 `debug=2`인 `runtime/pprof`의 `goroutine` 프로필)는 C에서 기다리는 고루틴을 `[syscall]`로 보여 주며, 그 스택에 패키지의 `_Cfunc_kmip_...` 함수가 있습니다."
 
 #: docs/go/troubleshooting.md
 msgid "The program crashes"
-msgstr ""
+msgstr "프로그램이 비정상 종료됨"
 
 #: docs/go/troubleshooting.md
 msgid "A fault in C ends the process: Go prints `fatal error: unexpected signal during runtime execution` and `[signal SIGSEGV: segmentation violation ...]`, then the goroutines' stacks. `recover` cannot catch it ([C code in a Go program](1)). None has been seen with the binding. With `GOTRACEBACK=crash` the runtime also prints its own frames and, where the system allows it (`ulimit -c unlimited`), leaves a core dump for `gdb`."
-msgstr ""
+msgstr "C의 결함은 프로세스를 끝냅니다. Go는 `fatal error: unexpected signal during runtime execution`과 `[signal SIGSEGV: segmentation violation ...]`, 그다음 고루틴들의 스택을 출력합니다. `recover`는 이를 잡을 수 없습니다([Go 프로그램 안의 C 코드](1)). 바인딩에서 이런 일을 본 적은 없습니다. `GOTRACEBACK=crash`이면 런타임이 자신의 프레임도 출력하고, 시스템이 허용하면(`ulimit -c unlimited`) `gdb`를 위한 코어 덤프를 남깁니다."
 
 #: docs/go/troubleshooting.md
 msgid "A panic of the Rust library is not a crash: it becomes an error of the kind `INTERNAL`."
-msgstr ""
+msgstr "Rust 라이브러리의 패닉은 비정상 종료가 아닙니다. 종류가 `INTERNAL`인 오류가 됩니다."
 
 #: docs/go/troubleshooting.md
 msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.5.1`, or a pseudo-version for a commit not released)."
-msgstr ""
+msgstr "네이티브 라이브러리의 버전과 ABI인 `kmipkit.LibraryVersion()`과 `kmipkit.ABIVersion()`. 라이브러리가 어디에서 왔는지(C 릴리스의 아카이브와 그 플랫폼, 또는 빌드한 커밋: 복제본에서 `git rev-parse HEAD`). 그리고 `go.mod`에 있는 대로의 모듈 버전(`v1.5.1`, 또는 릴리스되지 않은 커밋의 의사 버전)."
 
 #: docs/go/troubleshooting.md
 msgid "`go version`, `go env CGO_ENABLED CC`, the system and processor, the OpenSSL the library runs with (`kmipkit.OpenSSLVersion()`), and from 1.3.0 on the file that was loaded (`kmipkit.LibraryPath()`)."
-msgstr ""
+msgstr "`go version`, `go env CGO_ENABLED CC`, 시스템과 프로세서, 라이브러리가 사용하는 OpenSSL(`kmipkit.OpenSSLVersion()`), 그리고 1.3.0부터 로드한 파일(`kmipkit.LibraryPath()`)."
 
 #: docs/go/troubleshooting.md
 msgid "The server, its version, and the KMIP version of the connection (`client.Version()`)."
@@ -2987,15 +2987,15 @@ msgstr "서버와 그 버전, 연결의 KMIP 버전(`client.Version()`)."
 
 #: docs/go/troubleshooting.md
 msgid "The error with its kind, message, hint and detail (`failure.Kind`, `err.Error()`, `failure.Hint`, `failure.Detail()`)."
-msgstr ""
+msgstr "종류, 메시지, 힌트, 세부 정보가 있는 오류(`failure.Kind`, `err.Error()`, `failure.Hint`, `failure.Detail()`)."
 
 #: docs/go/troubleshooting.md
 msgid "The library's logs, with `KMIPKIT_LOG=debug` ([diagnostics](1)). Like a trace, they never show key material, but they do show hosts, names and identifiers: read them before posting them."
-msgstr ""
+msgstr "`KMIPKIT_LOG=debug`로 얻은 라이브러리의 로그([진단](1)). 트레이스처럼 키 자료를 절대 보여 주지 않지만 호스트, 이름, 식별자는 보여 주므로 올리기 전에 읽어 보세요."
 
 #: docs/go/troubleshooting.md
 msgid "For a crash, what Go printed, all of it."
-msgstr ""
+msgstr "비정상 종료이면 Go가 출력한 것 전체."
 
 #: docs/go/troubleshooting.md
 msgid "For `INTERNAL` (`the library panicked: this is a defect, report it`), the request that caused it, as `client.PreviewRequest(request, nil)` prints it."
@@ -3003,15 +3003,15 @@ msgstr "`INTERNAL`(`the library panicked: this is a defect, report it`)이면 �
 
 #: docs/go/settings.md
 msgid "Part of the [Go guide](1). Every field of `Options`, `Retry`, `Vendor`, `Profile`, `Settings`, `CallOptions`, `Batch`, `ListenerOptions` and `Naming`, with its default. The settings and their defaults are the same in every language: [configuration.md](2) says what each decides and when to change it, with the Rust names; this page is how Go spells them. A test of the binding fails if a field is missing from this page."
-msgstr ""
+msgstr "[Go 가이드](1)의 일부입니다. `Options`, `Retry`, `Vendor`, `Profile`, `Settings`, `CallOptions`, `Batch`, `ListenerOptions`, `Naming`의 모든 필드를 기본값과 함께 설명합니다. 설정과 기본값은 모든 언어에서 같습니다. 각각 무엇을 정하고 언제 바꾸는지는 [configuration.md](2)가 Rust의 이름으로 말하며, 이 페이지는 Go에서 쓰는 방법입니다. 이 페이지에 빠진 필드가 있으면 바인딩의 테스트가 실패합니다."
 
 #: docs/go/settings.md
 msgid "**The zero value of every field is the library's default**: `Options` is a plain struct, and what is left out is not said. An empty text is one left out: to give one, as an empty password, write `kmipkit.EmptyText`. The options are read when a `Client`, `Pool` or `AsyncPool` is made from them, and copied into C for that call only: changing the struct afterwards changes nothing in what was made, and one `Options` can make several."
-msgstr ""
+msgstr "**모든 필드의 제로 값은 라이브러리의 기본값입니다.** `Options`는 평범한 구조체이며, 빠진 것은 지정하지 않은 것입니다. 빈 텍스트도 빠진 것입니다. 빈 비밀번호처럼 빈 것을 주려면 `kmipkit.EmptyText`라고 쓰세요. 옵션은 이것으로 `Client`, `Pool`, `AsyncPool`을 만들 때 읽으며, 그 호출을 위해서만 C로 복사합니다. 그 뒤에 구조체를 바꿔도 이미 만든 것에서는 아무것도 바뀌지 않으며, `Options` 하나로 여러 개를 만들 수 있습니다."
 
 #: docs/go/settings.md
 msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (`StatusConfiguration`). Without it: `KMIPKit: host is required`."
-msgstr ""
+msgstr "서버: 이름, IPv4 주소, 또는 대괄호 없는 IPv6 주소(`::1`, `fe80::1%eth0`). 자체 설정인 포트를 절대 넣지 마세요. `kms.example.com:5696`, `[::1]`, 또는 `/`, `?`, `#`, `@`, `\\`, `%`(IPv6 주소의 존은 제외), 공백, 제어 문자가 있는 호스트는 연결하기 전에 거부합니다(`StatusConfiguration`). 없으면: `KMIPKit: host is required`."
 
 #: docs/go/settings.md
 msgid "`nil`: none"
@@ -3019,23 +3019,23 @@ msgstr "`nil`: 없음"
 
 #: docs/go/settings.md
 msgid "The certificate the client presents (with its chain), a PEM file."
-msgstr ""
+msgstr "클라이언트가 제시하는 인증서(와 그 체인), PEM 파일."
 
 #: docs/go/settings.md
 msgid "The certificate, in memory."
-msgstr ""
+msgstr "메모리에 있는 인증서."
 
 #: docs/go/settings.md
 msgid "The key, in memory: a `Secret`."
-msgstr ""
+msgstr "메모리에 있는 키: `Secret`."
 
 #: docs/go/settings.md
 msgid "Certificate and key as a PKCS #12 archive: a `Secret`."
-msgstr ""
+msgstr "PKCS #12 아카이브로 된 인증서와 키: `Secret`."
 
 #: docs/go/settings.md
 msgid "The archive's password: a `SecretText`."
-msgstr ""
+msgstr "아카이브의 비밀번호: `SecretText`."
 
 #: docs/go/settings.md
 msgid "none: an encrypted key is `StatusConfiguration` when connecting"
@@ -3043,35 +3043,35 @@ msgstr "없음: 암호화된 키는 연결할 때 `StatusConfiguration`"
 
 #: docs/go/settings.md
 msgid "The passphrase of the PEM private key, if it is encrypted: a `SecretText`. Nothing asks for it on the terminal."
-msgstr ""
+msgstr "암호화되어 있으면 PEM 개인 키의 패스프레이즈: `SecretText`. 터미널에서 묻는 것은 없습니다."
 
 #: docs/go/settings.md
 msgid "Its password: a `SecretText`."
-msgstr ""
+msgstr "그 비밀번호: `SecretText`."
 
 #: docs/go/settings.md
 msgid "Timeouts and retries"
-msgstr ""
+msgstr "타임아웃과 재시도"
 
 #: docs/go/settings.md
 msgid "How long to wait for each read and write on the connection, and for the TLS handshake as a whole ([which timeout applies where](1))."
-msgstr ""
+msgstr "연결의 읽기와 쓰기마다, 그리고 TLS 핸드셰이크 전체를 기다리는 시간([어떤 타임아웃이 어디에 적용되는지](1))."
 
 #: docs/go/settings.md
 msgid "How long to wait for the TCP connection to open, to each address of the host."
-msgstr ""
+msgstr "호스트의 주소마다 TCP 연결이 열리기를 기다리는 시간."
 
 #: docs/go/settings.md
 msgid "The longest a whole exchange may take: writing a request and reading its whole response. Negative: no bound beyond `Timeout`. When it passes, the call fails with `StatusTimeout`, and is sent again as `Retry` says."
-msgstr ""
+msgstr "교환 전체, 즉 요청을 쓰고 그 응답 전체를 읽는 데 걸릴 수 있는 최대 시간. 음수: `Timeout` 외에 제한 없음. 지나면 호출이 `StatusTimeout`으로 실패하며, `Retry`가 말하는 대로 다시 보냅니다."
 
 #: docs/go/settings.md
 msgid "How long `Pool.Acquire` (and the methods of a `Pool`) waits when every connection is in use, before failing with `StatusPoolTimeout`. `kmipkit.NoWait`: it does not wait."
-msgstr ""
+msgstr "모든 연결이 사용 중일 때 `StatusPoolTimeout`으로 실패하기 전에 `Pool.Acquire`(와 `Pool`의 메서드)가 기다리는 시간. `kmipkit.NoWait`: 기다리지 않습니다."
 
 #: docs/go/settings.md
 msgid "When a request is sent again after the connection failed: a `*Retry`, below."
-msgstr ""
+msgstr "연결이 실패한 뒤 요청을 다시 보내는 경우: 아래의 `*Retry`."
 
 #: docs/go/settings.md
 msgid "`nil`: one attempt"
@@ -3079,11 +3079,11 @@ msgstr "`nil`: 한 번만 시도"
 
 #: docs/go/settings.md
 msgid "How many more times `Connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: a `*Retry`, whose `Also` means nothing here. For a server that is starting or restarting ([connecting to a server that is not ready](1))."
-msgstr ""
+msgstr "`Connect`(와 연결을 여는 풀)가 첫 연결 열기를 몇 번 더 시도하는지와 그 대기 시간: `Also`가 여기서 아무 의미가 없는 `*Retry`. 시작하거나 다시 시작하고 있는 서버를 위한 것입니다([준비되지 않은 서버에 연결하기](1))."
 
 #: docs/go/settings.md
 msgid "A `time.Duration` of these four means:"
-msgstr ""
+msgstr "이 네 가지의 `time.Duration`이 뜻하는 것:"
 
 #: docs/go/settings.md
 msgid "Negative (`-1`)"
@@ -3091,87 +3091,87 @@ msgstr "음수(`-1`)"
 
 #: docs/go/settings.md
 msgid "Waits forever (for `ExchangeTimeout`, no bound beyond `Timeout`)."
-msgstr ""
+msgstr "영원히 기다립니다(`ExchangeTimeout`이면 `Timeout` 외에 제한 없음)."
 
 #: docs/go/settings.md
 msgid "Under a millisecond"
-msgstr ""
+msgstr "1밀리초 미만"
 
 #: docs/go/settings.md
 msgid "Which timeout applies where"
-msgstr ""
+msgstr "어떤 타임아웃이 어디에 적용되는지"
 
 #: docs/go/settings.md
 msgid "Each wait bounds one step, and none of them replaces another: whichever step is under way is bounded by its own. Only `ExchangeTimeout` bounds an exchange as a whole (120 seconds by default; negative, no bound beyond `Timeout` for each read and write)."
-msgstr ""
+msgstr "각 대기 시간은 한 단계를 제한하며 어느 것도 다른 것을 대신하지 않습니다. 진행 중인 단계는 자체 시간으로 제한됩니다. `ExchangeTimeout`만 교환 전체를 제한합니다(기본적으로 120초. 음수이면 읽기와 쓰기마다의 `Timeout` 외에 제한 없음)."
 
 #: docs/go/settings.md
 msgid "Bounded by"
-msgstr ""
+msgstr "제한하는 것"
 
 #: docs/go/settings.md
 msgid "Waiting for a free connection of a `Pool`"
-msgstr ""
+msgstr "`Pool`의 비어 있는 연결 기다리기"
 
 #: docs/go/settings.md
 msgid "Before anything is opened or sent. `StatusPoolTimeout`."
-msgstr ""
+msgstr "무언가를 열거나 보내기 전. `StatusPoolTimeout`."
 
 #: docs/go/settings.md
 msgid "Opening the TCP connection"
-msgstr ""
+msgstr "TCP 연결 열기"
 
 #: docs/go/settings.md
 msgid "`ConnectTimeout`, or `Timeout` when it is 0"
-msgstr ""
+msgstr "`ConnectTimeout`, 0이면 `Timeout`"
 
 #: docs/go/settings.md
 msgid "For each address the host has, one after the other: a host with two addresses that do not answer can take twice as long. Resolving the name is the system's and has no limit here."
-msgstr ""
+msgstr "호스트의 주소마다, 차례로 적용됩니다. 응답하지 않는 주소가 두 개인 호스트는 두 배가 걸릴 수 있습니다. 이름 해석은 시스템의 일이며 여기에는 제한이 없습니다."
 
 #: docs/go/settings.md
 msgid "The TLS handshake"
-msgstr ""
+msgstr "TLS 핸드셰이크"
 
 #: docs/go/settings.md
 msgid "For the handshake as a whole, not for each read and write of it."
-msgstr ""
+msgstr "그 읽기와 쓰기마다가 아니라 핸드셰이크 전체에 적용됩니다."
 
 #: docs/go/settings.md
 msgid "Sending the request, reading the answer"
-msgstr ""
+msgstr "요청 보내기, 응답 읽기"
 
 #: docs/go/settings.md
 msgid "`Timeout`, and `ExchangeTimeout`"
-msgstr ""
+msgstr "`Timeout`과 `ExchangeTimeout`"
 
 #: docs/go/settings.md
 msgid "`Timeout` for each read and each write, not for the request as a whole: a server that sends a long answer slowly, a little within each `Timeout`, can take longer. `ExchangeTimeout` bounds the whole: the request written and the whole answer read. `StatusTimeout`; the connection is closed and opened again for the next request."
-msgstr ""
+msgstr "`Timeout`은 요청 전체가 아니라 읽기와 쓰기마다 적용됩니다. 긴 응답을 `Timeout`마다 조금씩 천천히 보내는 서버는 더 오래 걸릴 수 있습니다. `ExchangeTimeout`은 전체, 즉 요청 쓰기와 응답 전체 읽기를 제한합니다. `StatusTimeout`이며, 연결을 닫고 다음 요청을 위해 다시 엽니다."
 
 #: docs/go/settings.md
 msgid "Waiting before sending again"
-msgstr ""
+msgstr "다시 보내기 전에 기다리기"
 
 #: docs/go/settings.md
 msgid "Between attempts; each attempt has the waits above again."
-msgstr ""
+msgstr "시도 사이. 시도마다 위의 대기 시간이 다시 적용됩니다."
 
 #: docs/go/settings.md
 msgid "So `ConnectTimeout` wins over `Timeout` only for opening the connection, and only when it is set; everything after that is `Timeout`, and the exchange as a whole `ExchangeTimeout` (and one call, `CallOptions.ExchangeTimeout`). A context bounds a call only before it is sent, and on an `AsyncPool` while it waits ([what a context does](1)). The same waits, in Rust and C: [connections.md](2)."
-msgstr ""
+msgstr "따라서 `ConnectTimeout`은 연결을 여는 데에만, 설정했을 때만 `Timeout`보다 우선합니다. 그 뒤의 모든 것은 `Timeout`이고, 교환 전체는 `ExchangeTimeout`입니다(호출 하나에는 `CallOptions.ExchangeTimeout`). 컨텍스트는 호출을 보내기 전에만 제한하며, `AsyncPool`에서는 기다리는 동안에도 제한합니다([컨텍스트가 하는 일](1)). Rust와 C에서의 같은 대기 시간: [connections.md](2)."
 
 #: docs/go/settings.md
 msgid "`Retry`, when given, is the whole rule:"
-msgstr ""
+msgstr "`Retry`를 주면 그것이 규칙 전체입니다:"
 
 #: docs/go/settings.md
 msgid "How many more times, at most. Left at 0 with another field given, it is refused with `StatusInvalidArgument`."
-msgstr ""
+msgstr "최대 몇 번 더 시도할지. 다른 필드를 주고 0으로 두면 `StatusInvalidArgument`로 거부합니다."
 
 #: docs/go/settings.md
 msgid "0: none"
-msgstr ""
+msgstr "0: 없음"
 
 #: docs/go/settings.md
 msgid "0, which means 2"
@@ -3179,7 +3179,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "By how much the wait is multiplied each time. 1 waits the same every time."
-msgstr ""
+msgstr "매번 대기 시간에 곱하는 수. 1이면 매번 똑같이 기다립니다."
 
 #: docs/go/settings.md
 msgid "0, which means 30 seconds"
@@ -3187,15 +3187,15 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "Operations (`kmipkit.OperationEncrypt`...) sent again besides those that only read."
-msgstr ""
+msgstr "읽기만 하는 것 외에 다시 보내는 작업(`kmipkit.OperationEncrypt`...)."
 
 #: docs/go/settings.md
 msgid "A negative `Delay` or `MaxDelay` is refused with `StatusInvalidArgument`; under a millisecond counts as one. What is sent again by default, and why nothing else is, is in [connections.md](1)."
-msgstr ""
+msgstr "음의 `Delay`나 `MaxDelay`는 `StatusInvalidArgument`로 거부합니다. 1밀리초 미만은 1밀리초로 봅니다. 기본적으로 무엇을 다시 보내는지와 왜 다른 것은 보내지 않는지는 [connections.md](1)에 있습니다."
 
 #: docs/go/settings.md
 msgid "A `ConnectionMode`: whether the connection stays open between requests, or one is opened and closed for each (`ConnectionPerRequest`)."
-msgstr ""
+msgstr "`ConnectionMode`: 요청 사이에 연결을 열어 두는지, 요청마다 하나를 열고 닫는지(`ConnectionPerRequest`)."
 
 #: docs/go/settings.md
 msgid "The path of those requests. It turns `HTTPS` on by itself."
@@ -3207,15 +3207,15 @@ msgstr "`EncodingTTLV`, `EncodingJSON` 또는 `EncodingXML`."
 
 #: docs/go/settings.md
 msgid "The size of a pool is the second argument of `NewPool(options, size)` and `NewAsyncPool(options, size)`."
-msgstr ""
+msgstr "풀의 크기는 `NewPool(options, size)`와 `NewAsyncPool(options, size)`의 두 번째 인수입니다."
 
 #: docs/go/settings.md
 msgid "The KMIP versions the client may agree on with the server, which is asked, also if there is one: the first of the server's list, its order of preference, that is one of them."
-msgstr ""
+msgstr "클라이언트가 서버와 협상할 수 있는 KMIP 버전. 하나만 있어도 서버에 물으며, 서버가 선호하는 순서인 그 목록에서 이들 중 하나인 첫 번째 것입니다."
 
 #: docs/go/settings.md
 msgid "0: one is agreed on"
-msgstr ""
+msgstr "0: 하나로 협상함"
 
 #: docs/go/settings.md
 msgid "The KMIP version to speak, without asking the server; `Versions` does nothing then. From 1.5.0 on."
@@ -3223,15 +3223,15 @@ msgstr "서버에 묻지 않고 사용할 KMIP 버전. 지정하면 `Versions`�
 
 #: docs/go/settings.md
 msgid "The largest response read, in bytes. Negative is refused."
-msgstr ""
+msgstr "읽는 응답의 최대 크기(바이트). 음수는 거부합니다."
 
 #: docs/go/settings.md
 msgid "The most deeply nested response read. Negative is refused. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "읽는 응답의 최대 중첩. 음수는 거부합니다. 최대 128: 메시지가 읽는 스레드의 스택을 넘치게 할 수 없도록, 더 큰 것은 128로 봅니다."
 
 #: docs/go/settings.md
 msgid "The oldest TLS accepted, a `TLSVersion`: `TLS12` or `TLS13`."
-msgstr ""
+msgstr "받아들이는 가장 오래된 TLS. `TLSVersion`: `TLS12`나 `TLS13`."
 
 #: docs/go/settings.md
 msgid "The newest TLS offered: `TLS12` to see whether a server accepts TLS 1.2."
@@ -3247,15 +3247,15 @@ msgstr "같은 목록을 메모리에서 받습니다. `CRLFile`도 지정하면
 
 #: docs/go/settings.md
 msgid "Where KMIP servers differ, the default is what KMIP says ([interop.md](1)). What a known server needs is its **profile**; what the options say comes before the profile, and what a call or a batch says comes before the options ([profiles.md](2), which has the same names in every language: [in each language](3)). For every field of this table, 0 leaves it unset: the next level decides."
-msgstr ""
+msgstr "KMIP 서버마다 다른 곳에서 기본값은 KMIP가 정한 것입니다([interop.md](1)). 알려진 서버에 필요한 것은 그 **프로필**입니다. 옵션이 말하는 것은 프로필보다, 호출이나 배치가 말하는 것은 옵션보다 우선합니다([profiles.md](2). 모든 언어의 같은 이름이 있음: [언어마다](3)). 이 표의 모든 필드에서 0은 설정하지 않은 것이며 다음 단계가 정합니다."
 
 #: docs/go/settings.md
 msgid "`nil`: none, the standard"
-msgstr ""
+msgstr "`nil`: 없음, 표준"
 
 #: docs/go/settings.md
 msgid "The server's profile, a `*Profile` that `kmipkit.FindProfile(product, version)` makes (or `kmipkit.LoadProfile(path, version)`, for one loaded from a file): the settings below that the product at that version needs, where the options say nothing. Its product is also told, as `Vendors` would ([connecting](1))."
-msgstr ""
+msgstr "서버의 프로필. `kmipkit.FindProfile(product, version)`(파일에서 불러온 것이면 `kmipkit.LoadProfile(path, version)`)이 만드는 `*Profile`: 옵션이 아무것도 말하지 않는 곳에서, 그 버전의 제품에 필요한 아래의 설정. `Vendors`로 하듯이 제품도 알려 줍니다([연결](1))."
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or in hexadecimal (`EnumerationNamesHexadecimal`). Both are always read."
@@ -3287,19 +3287,19 @@ msgstr "XML에서 메시지가 `urn:oasis:tc:kmip:xmlns`에 있는지(`XMLNamesp
 
 #: docs/go/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReadingStrict` reads only the forms of the KMIP Profiles."
-msgstr ""
+msgstr "JSON이나 XML 응답이 KMIP의 것과 밑줄이나 대소문자만 다른 이름이나 짧은 16진수를 쓰는 것도 허용하는지. `TextReadingStrict`는 KMIP Profiles의 형식만 읽습니다."
 
 #: docs/go/settings.md
 msgid "What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`UnreadableAttributesKeep`) is read without it, and the attribute is in the response's `UnreadAttributes`."
-msgstr ""
+msgstr "KMIP가 정의한 대로가 아닌 속성이 있는 응답을 어떻게 할지: 응답이 실패하거나, (`UnreadableAttributesKeep`) 그 속성 없이 읽고 속성은 응답의 `UnreadAttributes`에 둡니다."
 
 #: docs/go/settings.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or ends the agreement (`NegotiationOnlyRefusals`). The connection's only: a call cannot change it."
-msgstr ""
+msgstr "읽을 수 없는 *Discover Versions* 응답을 그 버전의 거부로 보는지(다음 것을 시도함), 협상을 끝내는지(`NegotiationOnlyRefusals`). 연결에만 있으며 호출이 바꿀 수 없습니다."
 
 #: docs/go/settings.md
 msgid "Which products the server is: a `Vendor` each ([vendor extensions](1))."
-msgstr ""
+msgstr "서버의 제품. 각각 `Vendor`입니다([벤더 확장](1))."
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a vendor's items are written in hexadecimal or by the product's names (`ExtensionNamesByName`)."
@@ -3307,31 +3307,31 @@ msgstr "JSON과 XML에서 벤더의 항목을 16진수로 쓰는지 제품의 �
 
 #: docs/go/settings.md
 msgid "Whether a response must be about the object its request named; `IdentifierCheckOff` does not compare ([below](1))."
-msgstr ""
+msgstr "응답이 요청이 지정한 객체에 관한 것이어야 하는지. `IdentifierCheckOff`는 비교하지 않습니다([아래](1))."
 
 #: docs/go/settings.md
 msgid "Each of `TagNames`, `EnumerationNames`, `MaskNames`, `ExtensionNames`, `JSONNumbers`, `JSONDateTimes`, `StructureTypes`, `XMLNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck` and `Negotiation` is a type of its own with the two constants named above; a number that is not one of them is refused with `StatusInvalidArgument` when the client is made (or the call sent)."
-msgstr ""
+msgstr "`TagNames`, `EnumerationNames`, `MaskNames`, `ExtensionNames`, `JSONNumbers`, `JSONDateTimes`, `StructureTypes`, `XMLNamespace`, `TextReading`, `UnreadableAttributes`, `IdentifierCheck`, `Negotiation`은 각각 위에 나온 두 상수가 있는 자체 타입입니다. 그중 하나가 아닌 숫자는 클라이언트를 만들 때(또는 호출을 보낼 때) `StatusInvalidArgument`로 거부합니다."
 
 #: docs/go/settings.md
 msgid "A `Profile`:"
-msgstr ""
+msgstr "`Profile`:"
 
 #: docs/go/settings.md
 msgid "The product: `\"Cosmian KMS\"`, in any case."
-msgstr ""
+msgstr "제품: `\"Cosmian KMS\"`. 대소문자와 관계없습니다."
 
 #: docs/go/settings.md
 msgid "Its version: `\"5.30.0\"`. A version the profile was not prepared for is an error."
-msgstr ""
+msgstr "그 버전: `\"5.30.0\"`. 프로필이 준비되지 않은 버전은 오류입니다."
 
 #: docs/go/settings.md
 msgid "`kmipkit.FindProfile(product, version)` makes one, with the product as the library names it (`\"Cosmian KMS\"`, found by that name in any case or by `\"cosmian_kms\"`), or fails with `StatusInvalidArgument` and a message that names the versions the profile knows; a `Profile` written by hand fails the same way when the client is made. `profile.String()` is its `Product` and `Version`: `\"Cosmian KMS 5.30.0\"` for a profile from `FindProfile`."
-msgstr ""
+msgstr "`kmipkit.FindProfile(product, version)`은 라이브러리가 부르는 이름의 제품으로 하나를 만들거나(`\"Cosmian KMS\"`. 대소문자와 관계없이 그 이름이나 `\"cosmian_kms\"`로 찾음), 프로필이 아는 버전을 말하는 메시지와 함께 `StatusInvalidArgument`로 실패합니다. 직접 쓴 `Profile`은 클라이언트를 만들 때 똑같이 실패합니다. `profile.String()`은 그 `Product`와 `Version`입니다: `FindProfile`에서 얻은 프로필이면 `\"Cosmian KMS 5.30.0\"`."
 
 #: docs/go/settings.md
 msgid "`kmipkit.Profiles()` lists every profile the library has, those built in and then those [loaded](1) (it reads the list again on each call), and each says what it sets and why:"
-msgstr ""
+msgstr "`kmipkit.Profiles()`는 라이브러리에 있는 모든 프로필을, 내장된 것 다음에 [불러온](1) 것 순서로 나열하며(호출할 때마다 목록을 다시 읽음), 각각 무엇을 왜 설정하는지 말합니다:"
 
 #: docs/go/settings.md
 msgid "`Profile` method"
@@ -3339,227 +3339,227 @@ msgstr "`Profile`의 메서드"
 
 #: docs/go/settings.md
 msgid "The product in lower case with `_` between its words, which `FindProfile` also accepts, and the name of its function in Rust if it is built in: `\"cosmian_kms\"`."
-msgstr ""
+msgstr "단어 사이에 `_`를 넣은 소문자 제품 이름. `FindProfile`도 이를 받으며, 내장되어 있으면 Rust에서 그 함수의 이름입니다: `\"cosmian_kms\"`."
 
 #: docs/go/settings.md
 msgid "`true` if it is built into the library, `false` if it was loaded at run time."
-msgstr ""
+msgstr "라이브러리에 내장되어 있으면 `true`, 실행 중에 불러왔으면 `false`."
 
 #: docs/go/settings.md
 msgid "Where what it sets was measured: the `source` of its file, as its author wrote it."
-msgstr ""
+msgstr "설정하는 것을 어디에서 측정했는지: 작성자가 쓴 그대로의, 파일의 `source`."
 
 #: docs/go/settings.md
 msgid "How its server says, in its answer to *Query*, that it is the product: a `*ProfileIdentity` with `VendorIdentification` (`\"cosmian\"`), `ServerName` (`\"Cosmian KMS\"`), `ProductName` (`\"\"` when the profile does not compare them) and `VersionFrom` (`VersionFromServerVersion`: the *Server Version*). `nil` if the profile does not say: it cannot be detected ([connecting](1))."
-msgstr ""
+msgstr "서버가 *Query*의 응답에서 자신이 그 제품이라고 말하는 방법: `VendorIdentification`(`\"cosmian\"`), `ServerName`(`\"Cosmian KMS\"`), `ProductName`(프로필이 비교하지 않으면 `\"\"`), `VersionFrom`(`VersionFromServerVersion`: *Server Version*)이 있는 `*ProfileIdentity`. 프로필이 말하지 않으면 `nil`이며, 감지할 수 없습니다([연결](1))."
 
 #: docs/go/settings.md
 msgid "The `*Vendor` the connection is told, at the profile's version; `nil` if the library has no extensions of the product."
-msgstr ""
+msgstr "연결에 알려 주는, 프로필의 버전의 `*Vendor`. 라이브러리에 그 제품의 확장이 없으면 `nil`."
 
 #: docs/go/settings.md
 msgid "A `ProfileEntry` per setting: `Setting` (`\"mask_names\"`), `Value` (the constant of the setting's own type, `MaskNamesNumber`), `Since` and `Until` (the versions that need it; `Until` is `\"\"` for every later one the profile knows), and `Note`, a `ProfileNote` with why: `Date`, `Change`, `Reason`, `Standard`, `Tested`."
-msgstr ""
+msgstr "설정마다 `ProfileEntry` 하나: `Setting`(`\"mask_names\"`), `Value`(설정 자체 타입의 상수 `MaskNamesNumber`), `Since`와 `Until`(이것이 필요한 버전. 프로필이 아는 이후의 모든 버전이면 `Until`은 `\"\"`), 그리고 이유가 있는 `ProfileNote`인 `Note`: `Date`, `Change`, `Reason`, `Standard`, `Tested`."
 
 #: docs/go/settings.md
 msgid "What it sets, as `Settings`, 0 where it says nothing."
-msgstr ""
+msgstr "`Settings`로 된, 설정하는 것. 아무것도 말하지 않는 곳은 0."
 
 #: docs/go/settings.md
 msgid "What it says of the agreement on the version, 0 if nothing."
-msgstr ""
+msgstr "버전 협상에 대해 말하는 것. 없으면 0."
 
 #: docs/go/settings.md
 msgid "For a `Profile` the library does not have (one written by hand), each is the zero value (`nil` for `Identifies()`): `FindProfile` says why."
-msgstr ""
+msgstr "라이브러리에 없는 `Profile`(직접 쓴 것)이면 각각 제로 값입니다(`Identifies()`는 `nil`). 이유는 `FindProfile`이 말합니다."
 
 #: docs/go/settings.md
 msgid "`Settings` holds the twelve settings that a connection, a call and a batch share, with the same names and types as the fields of `Options` (all but `Negotiation`, which belongs to the connection): for a program that reads them from its configuration. 0 leaves a field unset."
-msgstr ""
+msgstr "`Settings`에는 연결, 호출, 배치가 함께 쓰는 설정 열두 개가 `Options`의 필드와 같은 이름과 타입으로 있습니다(연결에 속하는 `Negotiation`은 제외). 구성에서 이를 읽는 프로그램을 위한 것입니다. 0은 설정하지 않은 필드입니다."
 
 #: docs/go/settings.md
 msgid "0: nothing said"
-msgstr ""
+msgstr "0: 아무것도 말하지 않음"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`."
-msgstr ""
+msgstr "`Options`의 필드와 같음."
 
 #: docs/go/settings.md
 msgid "As the field of `Options` ([below](1)); negative keeps nothing. No profile sets it: `profile.Settings()` has 0."
-msgstr ""
+msgstr "`Options`의 필드와 같음([아래](1)). 음수는 아무것도 보관하지 않습니다. 어떤 프로필도 이를 설정하지 않으므로 `profile.Settings()`는 0입니다."
 
 #: docs/go/settings.md
 msgid "As the field of `Options` ([below](1)). No profile sets it: `profile.Settings()` has 0."
-msgstr ""
+msgstr "`Options`의 필드와 같음([아래](1)). 어떤 프로필도 이를 설정하지 않으므로 `profile.Settings()`는 0입니다."
 
 #: docs/go/settings.md
 msgid "`options.SetSettings(s)`, `callOptions.SetSettings(s)` and `batch.SetSettings(s)` set the fields `s` says over what they said; what `s` does not say stays. `s.Or(fallback)` is `s`, and `fallback` for what `s` does not say: `call.Or(connection)` is what a call uses."
-msgstr ""
+msgstr "`options.SetSettings(s)`, `callOptions.SetSettings(s)`, `batch.SetSettings(s)`는 있던 것 위에 `s`가 말하는 필드를 설정하며, `s`가 말하지 않는 것은 그대로입니다. `s.Or(fallback)`은 `s`이고, `s`가 말하지 않는 것은 `fallback`입니다. `call.Or(connection)`은 호출이 사용하는 것입니다."
 
 #: docs/go/settings.md
 msgid "A `Vendor`:"
-msgstr ""
+msgstr "`Vendor`:"
 
 #: docs/go/settings.md
 msgid "The product: `\"Cosmian KMS\"`, or its first word. `kmipkit.VendorProducts()` lists those the library knows."
-msgstr ""
+msgstr "제품: `\"Cosmian KMS\"`, 또는 그 첫 단어. 라이브러리가 아는 것은 `kmipkit.VendorProducts()`가 나열합니다."
 
 #: docs/go/settings.md
 msgid "The product's major version, when `Versioned`."
-msgstr ""
+msgstr "`Versioned`일 때 제품의 주 버전."
 
 #: docs/go/settings.md
 msgid "Its minor version."
-msgstr ""
+msgstr "그 부 버전."
 
 #: docs/go/settings.md
 msgid "Its patch version."
-msgstr ""
+msgstr "그 패치 버전."
 
 #: docs/go/settings.md
 msgid "`nil`: nothing"
-msgstr ""
+msgstr "`nil`: 없음"
 
 #: docs/go/settings.md
 msgid "A `func(kmipkit.Event)` told about every exchange, reconnection and retry ([diagnostics](1))."
-msgstr ""
+msgstr "모든 교환, 재연결, 재시도를 통지받는 `func(kmipkit.Event)`([진단](1))."
 
 #: docs/go/settings.md
 msgid "A `kmipkit.RequestHook` asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](1))."
-msgstr ""
+msgstr "모든 요청에 대해 나가기 전에 묻는 `kmipkit.RequestHook`: 보내거나, 거부하거나, 필드를 추가해 보냄([요청 확인하기](1))."
 
 #: docs/go/settings.md
 msgid "0: nothing kept"
-msgstr ""
+msgstr "0: 아무것도 보관하지 않음"
 
 #: docs/go/settings.md
 msgid "How many bytes of an answer that cannot be read the error keeps, for `failure.UnreadAnswer()` ([below](1))."
-msgstr ""
+msgstr "읽을 수 없는 응답을 `failure.UnreadAnswer()`를 위해 오류가 몇 바이트까지 보관하는지([아래](1))."
 
 #: docs/go/settings.md
 msgid "Unless its logs are turned on ([from the program or with `KMIPKIT_LOG`](1)), the library writes nothing anywhere by itself: no standard output, no file. The one exception is the message of a panic of the library (a defect), on standard error ([safety](2)). It reads no environment variable to decide how to connect; OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities. Finding the native library is the build's business ([install](3))."
-msgstr ""
+msgstr "로그를 켜지 않으면([프로그램에서, 또는 `KMIPKIT_LOG`로](1)) 라이브러리는 스스로 어디에도 아무것도 쓰지 않습니다. 표준 출력도 파일도 없습니다. 유일한 예외는 표준 오류에 쓰는, 라이브러리의 패닉(결함) 메시지입니다([안전](2)). 연결하는 방법을 정하는 데 환경 변수를 읽지 않습니다. OpenSSL은 시스템의 인증 기관을 찾으려고 자신의 것(`SSL_CERT_FILE`, `SSL_CERT_DIR`)을 읽습니다. 네이티브 라이브러리를 찾는 것은 빌드의 일입니다([설치](3))."
 
 #: docs/go/settings.md
 msgid "When the server's answer arrives whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP; the kind is `StatusInvalidResponse`), nothing shows it by default: the trace is made of messages the library read, and `SendRaw` cannot read it either. `KeepUnreadAnswer` keeps its start in the error, where `failure.UnreadAnswer()` gives it ([errors](1))."
-msgstr ""
+msgstr "서버의 응답이 온전히 도착했지만 읽을 수 없으면(유효하지 않은 TTLV, KMIP가 아닌 JSON이나 XML. 종류는 `StatusInvalidResponse`) 기본적으로 아무것도 이를 보여 주지 않습니다. 트레이스는 라이브러리가 읽은 메시지로 만들고, `SendRaw`도 읽을 수 없습니다. `KeepUnreadAnswer`는 그 앞부분을 오류에 보관하고, 거기에서 `failure.UnreadAnswer()`가 이를 줍니다([오류](1))."
 
 #: docs/go/settings.md
 msgid "Leaves it unset: the next level decides. For the connection, nothing is kept."
-msgstr ""
+msgstr "설정하지 않은 것: 다음 단계가 정합니다. 연결에서는 아무것도 보관하지 않습니다."
 
 #: docs/go/settings.md
 msgid "Keeps nothing, whatever the connection says: what a call or a batch gives to turn it off for one request."
-msgstr ""
+msgstr "연결이 무엇이라고 하든 아무것도 보관하지 않음: 요청 하나에 대해 끄려고 호출이나 배치가 주는 것입니다."
 
 #: docs/go/settings.md
 msgid "Positive"
-msgstr ""
+msgstr "양수"
 
 #: docs/go/settings.md
 msgid "Keeps up to that many bytes; more than `kmipkit.UnreadAnswerMax` (1 MiB) keeps that many."
-msgstr ""
+msgstr "최대 그만큼의 바이트를 보관함. `kmipkit.UnreadAnswerMax`(1 MiB)보다 크면 1 MiB까지 보관합니다."
 
 #: docs/go/settings.md
 msgid "It is a field of `Options`, `CallOptions`, `Batch` and `Settings`; a call or a batch comes before the connection, as for the settings [above](1), and `client.SetSettings` changes it on a connected client (`client.Settings()` reads it back, `-1` for a connection told to keep nothing). It is for diagnosing, not a property of a server: no profile sets it. It also keeps the answer to *Discover Versions* when connecting, when that answer ends the agreement (`NegotiationOnlyRefusals`), and the answer to a `SendRaw`."
-msgstr ""
+msgstr "`Options`, `CallOptions`, `Batch`, `Settings`의 필드입니다. [위](1)의 설정처럼 호출이나 배치가 연결보다 우선하며, 연결된 클라이언트에서는 `client.SetSettings`로 바꿉니다(`client.Settings()`로 다시 읽음. 아무것도 보관하지 말라고 지정한 연결이면 `-1`). 서버의 성질이 아니라 진단을 위한 것이므로 어떤 프로필도 이를 설정하지 않습니다. 연결할 때 협상을 끝내는(`NegotiationOnlyRefusals`) *Discover Versions* 응답과, `SendRaw`에 대한 응답도 보관합니다."
 
 #: docs/go/settings.md
 msgid "It is off by default because the answer can hold secrets: the key of a *Get*, a password, a decrypted plaintext. What is kept is shown by `UnreadAnswer()` alone, never by the error's message, its hint, a trace or `fmt` ([secrets](1)). Turn it on while diagnosing a server, and do not log what it gives."
-msgstr ""
+msgstr "응답에는 *Get*의 키, 비밀번호, 복호화한 평문 같은 시크릿이 있을 수 있으므로 기본적으로 꺼져 있습니다. 보관한 것은 `UnreadAnswer()`만 보여 주며, 오류의 메시지, 힌트, 트레이스, `fmt`는 절대 보여 주지 않습니다([시크릿](1)). 서버를 진단하는 동안 켜고, 주는 것을 로그에 남기지 마세요."
 
 #: docs/go/settings.md
 msgid "KMIP says the response to an operation on one object (*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...) names the object its request named. By default a response that names another fails with `StatusInvalidResponse`, and the message names both identifiers: the server may have mixed up two requests, and may have done what was asked to either object. In a batch, a request that names its object by an ID placeholder must be answered with an identifier that an earlier item of the same batch returned. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. Nothing changes on the wire."
-msgstr ""
+msgstr "KMIP는 객체 하나에 대한 작업(*Get*, *Activate*, *Revoke*, *Destroy*, *Encrypt*, *Decrypt*, *Sign*, *Get Attributes*...)의 응답이 요청이 지정한 객체를 지정한다고 정합니다. 기본적으로 다른 것을 지정하는 응답은 `StatusInvalidResponse`로 실패하며, 메시지가 두 식별자를 모두 말합니다. 서버가 두 요청을 혼동했을 수 있으며, 요청받은 것을 둘 중 어느 객체에든 했을 수 있습니다. 배치에서 ID 자리 표시자로 객체를 지정한 요청에는, 같은 배치의 앞선 항목이 반환한 식별자로 응답해야 합니다. 다중 파트 작업을 이어 가는 식별자 없는 요청(*Correlation Value*가 있음)은 비교하지 않습니다. 그 키는 이어 가는 작업의 것입니다. 주고받는 것은 바뀌지 않습니다."
 
 #: docs/go/settings.md
 msgid "Leaves it unset: the next level decides. For the connection, `IdentifierCheckMatch`."
-msgstr ""
+msgstr "설정하지 않은 것: 다음 단계가 정합니다. 연결에서는 `IdentifierCheckMatch`입니다."
 
 #: docs/go/settings.md
 msgid "The identifiers are not compared: for a server known to write identifiers in a form of its own."
-msgstr ""
+msgstr "식별자를 비교하지 않음: 식별자를 자체 형식으로 쓴다고 알려진 서버를 위한 것입니다."
 
 #: docs/go/settings.md
 msgid "It is a field of `Options`, `CallOptions`, `Batch` and `Settings`; a call or a batch comes before the connection, and `client.SetSettings` changes it on a connected client (`client.Settings()` reads it back). No profile sets it."
-msgstr ""
+msgstr "`Options`, `CallOptions`, `Batch`, `Settings`의 필드입니다. 호출이나 배치가 연결보다 우선하며, 연결된 클라이언트에서는 `client.SetSettings`로 바꿉니다(`client.Settings()`로 다시 읽음). 어떤 프로필도 이를 설정하지 않습니다."
 
 #: docs/go/settings.md
 msgid "What can change after `Connect`:"
-msgstr ""
+msgstr "`Connect` 뒤에 바꿀 수 있는 것:"
 
 #: docs/go/settings.md
 msgid "The twelve fields of [`Settings`](1) (the [table above](2) except `Profile`, `Vendors` and `Negotiation`, and with [`KeepUnreadAnswer`](3)), as one `Settings`: what it says over what the client had; a field that is 0 stays as it was. A call or a batch still comes first ([below](4))."
-msgstr ""
+msgstr "`Settings` 하나로 된, [`Settings`](1)의 필드 열두 개([위의 표](2)에서 `Profile`, `Vendors`, `Negotiation`을 뺀 것과 [`KeepUnreadAnswer`](3)): 클라이언트에 있던 것보다 우선하는, 이것이 말하는 것. 0인 필드는 그대로입니다. 호출이나 배치는 여전히 이보다 우선합니다([아래](4))."
 
 #: docs/go/settings.md
 msgid "The connection's settings now: what it was told, and its profile's where it was told nothing; 0 where neither says anything, the standard."
-msgstr ""
+msgstr "연결의 현재 설정: 지정한 것과, 아무것도 지정하지 않은 곳에서는 프로필의 것. 어느 쪽도 말하지 않은 곳은 표준인 0입니다."
 
 #: docs/go/settings.md
 msgid "As the option."
-msgstr ""
+msgstr "옵션과 같음."
 
 #: docs/go/settings.md
 msgid "Stops sending a credential; whether it was there."
-msgstr ""
+msgstr "자격 증명을 더 이상 보내지 않게 합니다. 있었는지 반환합니다."
 
 #: docs/go/settings.md
 msgid "One more product the server is: from now on, requests are checked against its version and its names in JSON and XML are written and read as it does, as `Options.Vendors` does from the start."
-msgstr ""
+msgstr "서버의 제품을 하나 더함: 처음부터 `Options.Vendors`에 준 것처럼, 지금부터 요청을 그 버전에 대해 확인하고 JSON과 XML에서 그 제품이 하는 대로 이름을 쓰고 읽습니다."
 
 #: docs/go/settings.md
 msgid "Another trace function, or `nil` for none."
-msgstr ""
+msgstr "다른 트레이스 함수, 없애려면 `nil`."
 
 #: docs/go/settings.md
 msgid "Another request hook, or `nil` for none ([checking requests](1))."
-msgstr ""
+msgstr "다른 요청 훅, 없애려면 `nil`([요청 확인하기](1))."
 
 #: docs/go/settings.md
 msgid "A `Client` makes one call at a time: a change waits for a call another goroutine is making on it, and applies to the calls that start after it returns. On a client lent by a `Pool` the changes last until `Close` gives it back: the pool lends the connection again as its `Options` say. A `Pool` has nothing to change once made, because all its goroutines share its settings: a request that needs others says so in its `CallOptions` (or its `Batch`), which no other request sees. An `AsyncPool` has the methods of this table; they do not wait, and change it for every goroutine ([changing the pool](1))."
-msgstr ""
+msgstr "`Client`는 한 번에 호출 하나를 합니다. 변경은 다른 고루틴이 하고 있는 호출을 기다리며, 반환한 뒤에 시작하는 호출에 적용됩니다. `Pool`이 빌려준 클라이언트에서 변경은 `Close`로 돌려줄 때까지 유지됩니다. 풀은 자신의 `Options`가 말하는 대로 그 연결을 다시 빌려줍니다. 모든 고루틴이 설정을 함께 쓰므로 `Pool`에는 만든 뒤에 바꿀 것이 없습니다. 다른 설정이 필요한 요청은 `CallOptions`(또는 `Batch`)에서 말하며, 다른 요청은 이를 보지 않습니다. `AsyncPool`에는 이 표의 메서드가 있으며, 기다리지 않고 모든 고루틴에 대해 바꿉니다([풀 바꾸기](1))."
 
 #: docs/go/settings.md
 msgid "`CallOptions` is what one request is sent with besides its fields (`client.SendWith(ctx, request, response, options)`)."
-msgstr ""
+msgstr "`CallOptions`는 요청 하나를 그 필드 외에 무엇과 함께 보내는지입니다(`client.SendWith(ctx, request, response, options)`)."
 
 #: docs/go/settings.md
 msgid "Whether the server may perform the request later: an `AsynchronousIndicator` ([asynchronous operations](1))."
-msgstr ""
+msgstr "서버가 요청을 나중에 수행해도 되는지: `AsynchronousIndicator`([비동기 작업](1))."
 
 #: docs/go/settings.md
 msgid "A vendor's fields, sent after the request's own ([vendor extensions](1))."
-msgstr ""
+msgstr "요청 자체의 것 뒤에 보내는 벤더의 필드([벤더 확장](1))."
 
 #: docs/go/settings.md
 msgid "0: the connection's"
-msgstr ""
+msgstr "0: 연결의 값"
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for this request only."
-msgstr ""
+msgstr "이 요청에만 적용되는, `Options`의 필드와 같은 것."
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for the response to this request."
-msgstr ""
+msgstr "이 요청의 응답에 적용되는, `Options`의 필드와 같은 것."
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for the answer to this request; negative keeps nothing whatever the connection says ([above](1))."
-msgstr ""
+msgstr "이 요청에 대한 응답에 적용되는, `Options`의 필드와 같은 것. 음수는 연결이 무엇이라고 하든 아무것도 보관하지 않습니다([위](1))."
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for the response to this request ([above](1))."
-msgstr ""
+msgstr "이 요청의 응답에 적용되는, `Options`의 필드와 같은 것([위](1))."
 
 #: docs/go/settings.md
 msgid "As the field of `Options`, for this request only; negative: no limit. When it passes the call fails with `StatusTimeout` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`ClientOver`) the call fails before anything is sent, unless the transport has `LimitNextExchange`. An `AsyncPool` over one (`AsyncPoolOver`) does limit it."
-msgstr ""
+msgstr "이 요청에만 적용되는, `Options`의 필드와 같은 것. 음수: 제한 없음. 지나면 호출이 `StatusTimeout`으로 실패하고 연결을 닫습니다. 서버는 그래도 요청받은 것을 할 수 있습니다. 프로그램 자체의 전송 계층 위에서는(`ClientOver`), 전송 계층에 `LimitNextExchange`가 없으면 무언가를 보내기 전에 호출이 실패합니다. 그 위의 `AsyncPool`(`AsyncPoolOver`)은 이를 적용합니다."
 
 #: docs/go/settings.md
 msgid "\"\": none is sent; `EmptyText`: an empty one"
-msgstr ""
+msgstr "\"\": 보내지 않음. `EmptyText`: 빈 것을 보냄"
 
 #: docs/go/settings.md
 msgid "`nil`: the connection's"
@@ -3567,11 +3567,11 @@ msgstr "`nil`: 연결의 것"
 
 #: docs/go/settings.md
 msgid "A setting of a call comes before the connection's, which comes before its profile's ([profiles.md](1)). What belongs to the connection, which all its calls share, a call cannot change: TLS, the transport, the version and `Negotiation`."
-msgstr ""
+msgstr "호출의 설정은 연결의 것보다, 연결의 것은 그 프로필의 것보다 우선합니다([profiles.md](1)). 모든 호출이 함께 쓰는, 연결에 속한 것은 호출이 바꿀 수 없습니다: TLS, 전송 방식, 버전, `Negotiation`."
 
 #: docs/go/settings.md
 msgid "A `Batch` is sent as one message, and says how that message is written with the same fields as `CallOptions` (`ValuesAsGiven` from 1.5.0 on, for every request in it) but `Extensions` (a method, which gives them to one request), besides its own two ([batches](1)):"
-msgstr ""
+msgstr "`Batch`는 메시지 하나로 보내며, 그 메시지를 어떻게 쓰는지 `CallOptions`와 같은 필드로 말합니다(1.5.0부터 `ValuesAsGiven`은 그 안의 모든 요청에 적용됨). 요청 하나에 주는 메서드인 `Extensions`는 예외이며, 자체 필드가 두 개 더 있습니다([배치](1)):"
 
 #: docs/go/settings.md
 msgid "0: the server's default"
