@@ -19676,12 +19676,24 @@ msgstr "Una richiesta che rifiuta l'hook del programma, o la libreria, quando la
 #: docs/upgrading-to-1.6.0.md
 #, fuzzy
 #| msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before"
-msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed*"
+msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`; in a task of crypto-agility, a request that is refused before it is sent has it only in Rust. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed*"
 msgstr "`nothing_was_sent` è false, dove era true, e il testo di ciò che dice la libreria stessa finisce con `(the call had sent others before)`. In Rust l'errore è un `Error::LaterRequest`, con l'altro dentro. Il tipo è quello di prima"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Before the call is made again, look at what the first one did. In Rust, a `match` on the variant looks at `error.cause()`, or decides by `error.kind()`"
 msgstr "Prima di rifare la chiamata, guarda cosa ha fatto la prima. In Rust, un `match` sulla variante guarda `error.cause()`, o decide con `error.kind()`"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "A message that the program encoded itself, sent with an option of the call for an answer that the library reads: `Match`, which compares its identifier, or `Keep`, which keeps the attributes that cannot be read"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Is refused, and not sent. The option was ignored"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Leave the option out, and look at the answer in the program; or send the request with the library, which does what the option says"
+msgstr ""
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A TLS handshake with a listener"

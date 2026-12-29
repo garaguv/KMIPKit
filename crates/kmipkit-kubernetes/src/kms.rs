@@ -1047,14 +1047,16 @@ fn not_retired(error: Error, version: Version) -> Failure {
 /// for a pair only that of the private key is kept, so it is gone if it is gone as
 /// both.
 fn is_there(client: &mut Client, id: &Identifier) -> Result<bool, Failure> {
-    if read(client, id)?.is_some() {
-        return Ok(true);
+    let text = Identifier::Id(id.to_string());
+    // Only KMIP 3.0 has a Reference, and the connection may have changed since.
+    if client.version() != Version::V3_0 {
+        return Ok(read(client, &text)?.is_some());
     }
     let other = match id {
         Identifier::Id(id) => Identifier::Reference(id.clone()),
-        id => Identifier::Id(id.to_string()),
+        _ => text,
     };
-    Ok(client.version() == Version::V3_0 && read(client, &other)?.is_some())
+    Ok(read(client, id)?.is_some() || read(client, &other)?.is_some())
 }
 
 /// Revokes and destroys the objects `spec` declares, if they are those the

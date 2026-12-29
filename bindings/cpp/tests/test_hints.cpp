@@ -29,6 +29,8 @@ bool texts_are_translated() {
             "`ClientOptions.timeout`, ClientOptions.encoding."},
         {"kmip_options.timeout_ms_x kmip_locate", "ClientOptions.timeout_ms_x Client::locate"},
         {"KMIP_ENCODING_*, KMIP_TAPE_FORMAT_* KMIP_MASK_NAMES_*", "Encoding::*, TapeFormat::* MaskNames::*"},
+        {"KMIP_DATA_*, KMIP_ID_*; KMIP_DATA_OUTPUT_OF KMIP_DATA_DECRYPT",
+            "DataKind::*, IdKind::*; DataKind::OutputOf spec::Data::Decrypt"},
         {"KMIP_* KMIP_NOTHING_* KMIP_ENCODING_", "KMIP_* KMIP_NOTHING_* KMIP_ENCODING_"},
         {"akmip_locate kmip_locates kmip_", "akmip_locate kmip_locates kmip_"},
         {"", ""},

@@ -19676,12 +19676,24 @@ msgstr "호출이 그 전에 다른 요청들을 보낸 뒤에, 프로그램 자
 #: docs/upgrading-to-1.6.0.md
 #, fuzzy
 #| msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before"
-msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed*"
+msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`; in a task of crypto-agility, a request that is refused before it is sent has it only in Rust. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed*"
 msgstr "전에는 true였던 `nothing_was_sent`가 false이며, 라이브러리가 스스로 말하는 텍스트는 `(the call had sent others before)`로 끝납니다. Rust에서 오류는 원래 오류가 안에 든 `Error::LaterRequest`입니다. 종류는 전과 같습니다"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Before the call is made again, look at what the first one did. In Rust, a `match` on the variant looks at `error.cause()`, or decides by `error.kind()`"
 msgstr "호출을 다시 하기 전에 첫 호출이 무엇을 했는지 살펴보세요. Rust에서 variant에 대한 `match`는 `error.cause()`를 보거나 `error.kind()`로 판단하세요"
+
+#: docs/upgrading-to-1.6.0.md
+msgid "A message that the program encoded itself, sent with an option of the call for an answer that the library reads: `Match`, which compares its identifier, or `Keep`, which keeps the attributes that cannot be read"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Is refused, and not sent. The option was ignored"
+msgstr ""
+
+#: docs/upgrading-to-1.6.0.md
+msgid "Leave the option out, and look at the answer in the program; or send the request with the library, which does what the option says"
+msgstr ""
 
 #: docs/upgrading-to-1.6.0.md
 msgid "A TLS handshake with a listener"

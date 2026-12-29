@@ -127,6 +127,9 @@ says so, and the heading of the release gives the new number.
 - Breaking: bytes with a length and a null pointer are refused with `KMIP_STATUS_INVALID_ARGUMENT`,
   as a list was already: a certificate, a revocation list, a key or a field of a request that the
   program meant to give was left out without a word. Of bytes that are not given, the length is 0.
+- Breaking: a message that the program encoded itself is refused, and not sent, if the call has an option for an
+  answer that the library reads: `Match`, which compares its identifier, or `Keep`, which keeps the attributes that
+  cannot be read. They were ignored. `Off` and `Fail` are taken, since that is what happens anyway.
 - A file of a vendor that is refused says all that is wrong, and not only the first thing, each with its
   line, what it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
@@ -215,9 +218,6 @@ says so, and the heading of the release gives the new number.
   meanwhile, and agreeing on a version of KMIP. It was true.
 - A program may unload the library (`dlclose`) while a thread that called it is alive: the library stays in
   memory once it was used. With OpenSSL inside, the program ended when that thread did.
-- A message that the program encoded itself is refused, and not sent, if the call has an option for an answer
-  that the library reads: the check of the identifier, and what to do with attributes that cannot be read.
-  They were ignored.
 - An answer that says an operation is pending, without the *Asynchronous Correlation Value* that KMIP
   requires, is an invalid response, and not a refusal of the server: the operation may still be done. A
   transfer does not ask for the object again after such an answer.

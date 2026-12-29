@@ -1438,7 +1438,7 @@ pub(super) const LOOKS: usize = 2;
 
 /// The most it takes: OpenSSL goes on for as long as the other end sends what is
 /// not data.
-const LOOK_TIME: Duration = Duration::from_secs(1);
+pub(super) const LOOK_TIME: Duration = Duration::from_secs(1);
 
 /// Whether the connection can carry another request, as far as can be seen
 /// without waiting: it was not closed, and no bytes but those that
@@ -2183,7 +2183,7 @@ impl fmt::Debug for TlsTransport {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
 
     /// A word that is the option of no language tells a program nothing.
@@ -2246,36 +2246,37 @@ mod tests {
         }
     }
 
+    /// One end of a connection without certificates: a key that both have.
+    pub(in crate::transport) fn with_a_key(method: SslMethod) -> Ssl {
+        const KEY: [u8; 16] = [7; 16];
+        let mut context = SslContextBuilder::new(method).unwrap();
+        context
+            .set_max_proto_version(Some(SslVersion::TLS1_2))
+            .unwrap();
+        context.set_cipher_list("PSK-AES128-GCM-SHA256").unwrap();
+        context.set_psk_server_callback(|_, _, key| {
+            key[..KEY.len()].copy_from_slice(&KEY);
+            Ok(KEY.len())
+        });
+        context.set_psk_client_callback(|_, _, name, key| {
+            name[..2].copy_from_slice(b"a\0");
+            key[..KEY.len()].copy_from_slice(&KEY);
+            Ok(KEY.len())
+        });
+        Ssl::new(&context.build()).unwrap()
+    }
+
     /// The records that are not data are read by OpenSSL, as many as there are:
     /// what ends the look is the time of the reads.
     #[test]
     fn a_look_at_a_connection_has_a_time() {
-        const KEY: [u8; 16] = [7; 16];
-        // Without certificates: a key that both have.
-        let context = |method| {
-            let mut context = SslContextBuilder::new(method).unwrap();
-            context
-                .set_max_proto_version(Some(SslVersion::TLS1_2))
-                .unwrap();
-            context.set_cipher_list("PSK-AES128-GCM-SHA256").unwrap();
-            context.set_psk_server_callback(|_, _, key| {
-                key[..KEY.len()].copy_from_slice(&KEY);
-                Ok(KEY.len())
-            });
-            context.set_psk_client_callback(|_, _, name, key| {
-                name[..2].copy_from_slice(b"a\0");
-                key[..KEY.len()].copy_from_slice(&KEY);
-                Ok(KEY.len())
-            });
-            Ssl::new(&context.build()).unwrap()
-        };
         let connected = || {
             let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
             let tcp = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
             let accepted = listener.accept().unwrap().0;
-            let server = context(SslMethod::tls_server());
+            let server = with_a_key(SslMethod::tls_server());
             let serving = std::thread::spawn(move || server.accept(accepted).unwrap());
-            let client = context(SslMethod::tls_client());
+            let client = with_a_key(SslMethod::tls_client());
             let client = client.connect(Socket::new(tcp)).unwrap();
             (client, serving.join().unwrap())
         };

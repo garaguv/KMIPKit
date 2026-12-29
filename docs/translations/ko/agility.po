@@ -5252,7 +5252,9 @@ msgid "It runs as a program, `kmipkit-agility-server`, or inside a Rust program.
 msgstr "프로그램인 `kmipkit-agility-server`로, 또는 Rust 프로그램 안에서 실행합니다."
 
 #: docs/agility.md
-msgid "**One trusted certificate can hold every connection.** The server limits the connections open in all, not those of one program: whoever has a certificate of its authority can take them all, and the other programs get no new version meanwhile. Give it an authority of its own."
+#, fuzzy
+#| msgid "**One trusted certificate can hold every connection.** The server limits the connections open in all, not those of one program: whoever has a certificate of its authority can take them all, and the other programs get no new version meanwhile. Give it an authority of its own."
+msgid "**Many trusted certificates can hold every connection.** The server limits the connections open in all, and those of one Common Name: 256 unless told otherwise, and 32 for all the clients without a line in `clients.yaml`, together (from 1.6.0 on). Whoever has certificates of its authority with enough names that have a line can still take them all, and the other programs get no new version meanwhile. Give it an authority of its own."
 msgstr "**신뢰하는 인증서 하나가 모든 연결을 차지할 수 있습니다.** 서버는 한 프로그램의 것이 아니라 전체로 열려 있는 연결을 제한합니다. 그 인증 기관의 인증서가 있는 쪽은 연결을 모두 차지할 수 있고, 그동안 다른 프로그램은 새 버전을 받지 못합니다. 전용 인증 기관을 두세요."
 
 #: docs/agility.md

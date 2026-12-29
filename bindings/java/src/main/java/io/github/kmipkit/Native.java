@@ -3320,8 +3320,10 @@ final class Native {
      * hook is shown it, and may only let it go or refuse it: one it would add fields
      * to, or that is not a request it can be shown, is not sent
      * ({@code KMIP_STATUS_REFUSED}). Of {@code call}, which may be null, only
-     * {@code exchange_timeout_ms} and the settings of JSON and XML are for such a message:
-     * anything else that is given is refused, and nothing is sent.
+     * {@code exchange_timeout_ms}, the settings of JSON and XML and {@code keep_unread_answer} are
+     * for such a message: anything else that is given is refused, and nothing is sent,
+     * but for what is so anyway ({@code KMIP_IDENTIFIER_CHECK_OFF},
+     * {@code KMIP_UNREADABLE_ATTRIBUTES_FAIL}).
      */
     static int kmip_client_exchange(MemorySegment client, MemorySegment message, long messageLen, MemorySegment call, MemorySegment answer, MemorySegment error) {
         try {

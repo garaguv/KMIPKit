@@ -13,9 +13,9 @@ use kmipkit::spec::{LinkType, Operation, State, Tag};
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, Error, Secret, Version};
 use kmipkit_agility::{
-    Asked, Done, Encrypted, Guard, Inventory, InventoryOptions, KeyError, Mode, Next, OldKey,
-    Policy, ReencryptOptions, RenewOptions, RotateOptions, SendAnswer, SignWith, SignatureCheck,
-    Step, Steps, StepsError, VerifyOptions, certificates, inventory,
+    Asked, Done, Encrypted, Guard, Inventory, InventoryOptions, KeyError, KeySignature, Mode, Next,
+    OldKey, Policy, ReencryptOptions, RenewOptions, RotateOptions, SendAnswer, SignWith,
+    SignatureCheck, Step, Steps, StepsError, VerifyOptions, certificates, inventory,
 };
 
 const POLICY: &str = "format: 1
@@ -549,6 +549,24 @@ recipes:
             }))
         ));
     }
+}
+
+/// What the server refused was sent: the error does not say that nothing was.
+#[test]
+fn a_request_that_failed_was_sent() {
+    let (mut client, _, guard) = keys::connected(Version::V2_1);
+    let signature = |id: &str, it| KeySignature::new(Identifier::from(id), vec![it]);
+    let asked = Asked::VerifyDual {
+        data: b"data".to_vec().into(),
+        signatures: [signature("nobody", 1), signature("no-one", 2)],
+        options: VerifyOptions::default(),
+    };
+    let (done, sent) = run(&guard, &mut client, asked, usize::MAX);
+    assert_eq!(sent.len(), 2);
+    let Err(StepsError::Key(why)) = done else {
+        panic!("{done:?}")
+    };
+    assert!(!Error::from(why).nothing_was_sent());
 }
 
 /// A refusal the program was told is still of its kind.

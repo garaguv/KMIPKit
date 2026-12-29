@@ -108,6 +108,9 @@ its shared library: the notes of each release say which release of
   bits is refused when it is sent.
 - Breaking: the whole TLS handshake with a listener has 30 seconds at most unless `HandshakeTimeout` says
   otherwise. It was the `timeout` of the listener, also when that is longer, or none.
+- Breaking: a message that the program encoded itself is refused, and not sent, if the call has an option for an
+  answer that the library reads: `Match`, which compares its identifier, or `Keep`, which keeps the attributes that
+  cannot be read. They were ignored. `Off` and `Fail` are taken, since that is what happens anyway.
 - A file of a vendor that is refused says all that is wrong, and not only the first thing, each with its
   line, what it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
@@ -203,9 +206,6 @@ its shared library: the notes of each release say which release of
 - The name of the server is looked for in the same places of its certificate with every version of OpenSSL.
   With OpenSSL 4.1 or later, a certificate that has it only in the *Common Name* was refused, and with an older
   one it was not.
-- A message that the program encoded itself is refused, and not sent, if the call has an option for an answer
-  that the library reads: the check of the identifier, and what to do with attributes that cannot be read.
-  They were ignored.
 - An answer that says an operation is pending, without the *Asynchronous Correlation Value* that KMIP
   requires, is an invalid response, and not a refusal of the server: the operation may still be done. A
   transfer does not ask for the object again after such an answer.

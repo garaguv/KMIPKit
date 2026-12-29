@@ -185,6 +185,10 @@ and a release gathers those files here, under its version and its date
 - The inventory leaves out a rule whose `when` names a field, inside an attribute, that the key does
   not have. Before, if anything else was not known, it said that it could not tell whether the key
   was allowed.
+- A central server answers *Response Too Large* to a request with a negative *Maximum Response Size*. It was
+  taken as if the request gave none.
+- A central server refuses an operation that the version of the message does not have in the answer to that
+  operation alone. The whole batch was answered with one error, even if some of it had been done.
 
 ## [1.5.1] - 2026-12-28
 

@@ -112,6 +112,9 @@ of the package (docs/releases.md).
   it is given as one.
 - Breaking: the whole TLS handshake with a listener has 30 seconds at most unless `handshake_timeout_ms`
   says otherwise. It was the `timeout` of the listener, also when that is longer, or none.
+- Breaking: a message that the program encoded itself is refused, and not sent, if the call has an option for an
+  answer that the library reads: `Match`, which compares its identifier, or `Keep`, which keeps the attributes that
+  cannot be read. They were ignored. `Off` and `Fail` are taken, since that is what happens anyway.
 - A file of a vendor that is refused says all that is wrong, and not only the first thing, each with its
   line, what it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
@@ -226,9 +229,6 @@ of the package (docs/releases.md).
   one it was not.
 - `Item.big_integer` makes the fewest bytes of -128, -32768 and the other numbers where a negative one
   begins to need a byte more, as Node.js does: `80`, and not `ff80`. In a message they are the same.
-- A message that the program encoded itself is refused, and not sent, if the call has an option for an answer
-  that the library reads: the check of the identifier, and what to do with attributes that cannot be read.
-  They were ignored.
 - An answer that says an operation is pending, without the *Asynchronous Correlation Value* that KMIP
   requires, is an invalid response, and not a refusal of the server: the operation may still be done. A
   transfer does not ask for the object again after such an answer.

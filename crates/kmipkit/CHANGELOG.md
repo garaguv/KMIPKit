@@ -112,6 +112,9 @@ and a release gathers those files here, under its version and its date
 - Breaking: the whole TLS handshake with a listener has 30 seconds at most unless
   `ListenerConfig::handshake_timeout` says otherwise. It was the `timeout` of the listener, also
   when that is longer, or none.
+- Breaking: a message that the program encoded itself is refused, and not sent, if the call has an option for an
+  answer that the library reads: `Match`, which compares its identifier, or `Keep`, which keeps the attributes that
+  cannot be read. They were ignored. `Off` and `Fail` are taken, since that is what happens anyway.
 - A file of a vendor that is refused says all that is wrong, and not only the first thing, each with its
   line, what it must be and an example. `LoadError::others` has those after the first.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
@@ -134,6 +137,7 @@ and a release gathers those files here, under its version and its date
 - `{:?}` of an `Attribute::Vendor`, an `Attribute::Other`, a `ServerInformation` and a `CallOptions`
   shows the byte strings of a vendor's items as how many bytes they have, and hides their passwords, as
   that of a response does ([docs/rust/safety.md](../../docs/rust/safety.md#secrets)).
+- The feature `tokio` needs version 1.47 of the crate `tokio`, or a later 1.x.
 
 ### Fixed
 
@@ -190,9 +194,6 @@ and a release gathers those files here, under its version and its date
 - The name of the server is looked for in the same places of its certificate with every version of OpenSSL.
   With OpenSSL 4.1 or later, a certificate that has it only in the *Common Name* was refused, and with an older
   one it was not.
-- A message that the program encoded itself is refused, and not sent, if the call has an option for an answer
-  that the library reads: the check of the identifier, and what to do with attributes that cannot be read.
-  They were ignored.
 - `Error::nothing_was_sent` is false for an `io::Error` of a transport of the program, whatever its kind. Of
   *connection refused* and *not found* it was true, and a batch could be sent again after an answer that was
   not found. It is still true for a connection that the library could not open.

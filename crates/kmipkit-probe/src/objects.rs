@@ -234,7 +234,7 @@ impl Located {
             given = given.max(pages.total.unwrap_or(0));
         }
         let mut ids = pages.ids;
-        ids.retain(|id| *id != "".into());
+        ids.retain(|id| !id.to_string().is_empty());
         Located {
             more: given - ids.len(),
             ids,
@@ -695,8 +695,8 @@ fn search(
     }
     if !located.is_whole {
         return Some(format!(
-            "Locate gave {count} for it, and the same again when it was asked for the next ones, \
-             without how many there are: the server may have others, and nothing was touched"
+            "Locate gave {count} for it, and nothing it said shows that they are all: the server \
+             may have others, and nothing was touched"
         ));
     }
     match &ours[..] {
@@ -1086,7 +1086,11 @@ mod tests {
         let ids = (0..MANY)
             .chain([7])
             .map(|id| Identifier::Id(id.to_string()));
-        let ids = ids.chain([literal(&Identifier::placeholder())]).collect();
+        let empty = [
+            literal(&Identifier::placeholder()),
+            Identifier::Reference(String::new()),
+        ];
+        let ids = ids.chain(empty).collect();
         let start = std::time::Instant::now();
         let mut pages = Pages::default();
         pages.add(ids, Some(MANY as i32 + 6));

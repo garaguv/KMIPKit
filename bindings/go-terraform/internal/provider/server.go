@@ -366,13 +366,14 @@ func (s *server) rename(ctx context.Context, id kmipkit.ID, before, wanted strin
 	if err != nil {
 		return err
 	}
-	if f != nil {
-		id = f.id
+	if f == nil {
+		return fmt.Errorf("the server says it has no object %s", shown(id.Text))
 	}
-	if f != nil && slices.Contains(f.names, wanted) {
+	id = f.id
+	if slices.Contains(f.names, wanted) {
 		return nil
 	}
-	if f != nil && slices.Contains(f.names, before) {
+	if slices.Contains(f.names, before) {
 		_, err = s.ModifyAttribute(ctx, kmipkit.NewModifyAttributeRequest(id, kmipkit.Name(wanted),
 			kmipkit.WithReplacing(kmipkit.Name(before))))
 		return err
