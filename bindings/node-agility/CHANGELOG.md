@@ -10,8 +10,6 @@ follow [Semantic Versioning](https://semver.org/) as
 
 ### Fixed
 
-- `store.onChange` fails with `ERR_KMIP_REENTRANT` in the function that gives the store its
-  connection, as every other call of the store there.
 - A central server started in a worker (`node:worker_threads`) ends with it, whatever other calls of
   the worker are in progress: a `Listener.accept` without a limit kept it.
 

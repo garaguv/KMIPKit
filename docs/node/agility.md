@@ -758,8 +758,8 @@ const store = new Store(Source.kmip(ofNow, ['payments']));
   `close()` and the `checkWith` that replaces it. The `timeoutMs` of the
   connection does not count it: give a limit to what it waits for. Once
   `close()` began it is not called any more.
-- **It cannot use its store**: inside it, `refresh()`, `guard()`, `checkWith()`,
-  `onChange()` and `close()` fail with `ERR_KMIP_REENTRANT`.
+- **It cannot use its store**: inside it, `refresh()`, `guard()`, `checkWith()`
+  and `close()` fail with `ERR_KMIP_REENTRANT`.
 - The copies the library makes of a password are wiped. A text of JavaScript
   cannot be ([secrets](../secrets.md)).
 
