@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include <optional>
 #include <stdexcept>
 #include <string_view>
 
@@ -862,339 +863,416 @@ void each_field([[maybe_unused]] ValidateResponse& value, [[maybe_unused]] Visit
     visit("validity_indicator", value.validity_indicator);
 }
 
+/// What a field has, which may be one that can be absent.
+template <typename T>
+T said(const T& value) {
+    return value;
+}
+template <typename T>
+T said(const std::optional<T>& value) {
+    return value.value();
+}
+
 /// Calls `use` with an empty request of the operation named, what calls its method of a
-/// client or of an asynchronous pool, and what adds it to a batch.
+/// client or of an asynchronous pool, what adds it to a batch, and what calls its
+/// shortcut with the values of a request (null for those that are written by hand).
 template <typename Use>
 void with_operation(std::string_view name, Use&& use) {
     if (name == "Activate") {
         return use(ActivateRequest{},
             [](auto& on, const ActivateRequest& request) { return on.activate(request); },
-            [](Batch& batch, const ActivateRequest& request) { return batch.add_activate(request); });
+            [](Batch& batch, const ActivateRequest& request) { return batch.add_activate(request); },
+            nullptr);
     }
     if (name == "AddAttribute") {
         return use(AddAttributeRequest{},
             [](auto& on, const AddAttributeRequest& request) { return on.add_attribute(request); },
-            [](Batch& batch, const AddAttributeRequest& request) { return batch.add_add_attribute(request); });
+            [](Batch& batch, const AddAttributeRequest& request) { return batch.add_add_attribute(request); },
+            nullptr);
     }
     if (name == "AdjustAttribute") {
         return use(AdjustAttributeRequest{},
             [](auto& on, const AdjustAttributeRequest& request) { return on.adjust_attribute(request); },
-            [](Batch& batch, const AdjustAttributeRequest& request) { return batch.add_adjust_attribute(request); });
+            [](Batch& batch, const AdjustAttributeRequest& request) { return batch.add_adjust_attribute(request); },
+            [](auto& on, [[maybe_unused]] const AdjustAttributeRequest& request) { return on.adjust_attribute(said(request.unique_identifier), said(request.attribute_reference), said(request.adjustment_type)); });
     }
     if (name == "Archive") {
         return use(ArchiveRequest{},
             [](auto& on, const ArchiveRequest& request) { return on.archive(request); },
-            [](Batch& batch, const ArchiveRequest& request) { return batch.add_archive(request); });
+            [](Batch& batch, const ArchiveRequest& request) { return batch.add_archive(request); },
+            [](auto& on, [[maybe_unused]] const ArchiveRequest& request) { return on.archive(said(request.unique_identifier)); });
     }
     if (name == "Cancel") {
         return use(CancelRequest{},
             [](auto& on, const CancelRequest& request) { return on.cancel(request); },
-            [](Batch& batch, const CancelRequest& request) { return batch.add_cancel(request); });
+            [](Batch& batch, const CancelRequest& request) { return batch.add_cancel(request); },
+            [](auto& on, [[maybe_unused]] const CancelRequest& request) { return on.cancel(said(request.asynchronous_correlation_value)); });
     }
     if (name == "Certify") {
         return use(CertifyRequest{},
             [](auto& on, const CertifyRequest& request) { return on.certify(request); },
-            [](Batch& batch, const CertifyRequest& request) { return batch.add_certify(request); });
+            [](Batch& batch, const CertifyRequest& request) { return batch.add_certify(request); },
+            nullptr);
     }
     if (name == "Check") {
         return use(CheckRequest{},
             [](auto& on, const CheckRequest& request) { return on.check(request); },
-            [](Batch& batch, const CheckRequest& request) { return batch.add_check(request); });
+            [](Batch& batch, const CheckRequest& request) { return batch.add_check(request); },
+            [](auto& on, [[maybe_unused]] const CheckRequest& request) { return on.check(said(request.unique_identifier)); });
     }
     if (name == "Create") {
         return use(CreateRequest{},
             [](auto& on, const CreateRequest& request) { return on.create(request); },
-            [](Batch& batch, const CreateRequest& request) { return batch.add_create(request); });
+            [](Batch& batch, const CreateRequest& request) { return batch.add_create(request); },
+            nullptr);
     }
     if (name == "CreateCredential") {
         return use(CreateCredentialRequest{},
             [](auto& on, const CreateCredentialRequest& request) { return on.create_credential(request); },
-            [](Batch& batch, const CreateCredentialRequest& request) { return batch.add_create_credential(request); });
+            [](Batch& batch, const CreateCredentialRequest& request) { return batch.add_create_credential(request); },
+            [](auto& on, [[maybe_unused]] const CreateCredentialRequest& request) { return on.create_credential(said(request.credential_type), said(request.credential)); });
     }
     if (name == "CreateGroup") {
         return use(CreateGroupRequest{},
             [](auto& on, const CreateGroupRequest& request) { return on.create_group(request); },
-            [](Batch& batch, const CreateGroupRequest& request) { return batch.add_create_group(request); });
+            [](Batch& batch, const CreateGroupRequest& request) { return batch.add_create_group(request); },
+            [](auto& on, [[maybe_unused]] const CreateGroupRequest& request) { return on.create_group(); });
     }
     if (name == "CreateKeyPair") {
         return use(CreateKeyPairRequest{},
             [](auto& on, const CreateKeyPairRequest& request) { return on.create_key_pair(request); },
-            [](Batch& batch, const CreateKeyPairRequest& request) { return batch.add_create_key_pair(request); });
+            [](Batch& batch, const CreateKeyPairRequest& request) { return batch.add_create_key_pair(request); },
+            nullptr);
     }
     if (name == "CreateSplitKey") {
         return use(CreateSplitKeyRequest{},
             [](auto& on, const CreateSplitKeyRequest& request) { return on.create_split_key(request); },
-            [](Batch& batch, const CreateSplitKeyRequest& request) { return batch.add_create_split_key(request); });
+            [](Batch& batch, const CreateSplitKeyRequest& request) { return batch.add_create_split_key(request); },
+            [](auto& on, [[maybe_unused]] const CreateSplitKeyRequest& request) { return on.create_split_key(said(request.split_key_parts), said(request.split_key_threshold), said(request.split_key_method)); });
     }
     if (name == "CreateUser") {
         return use(CreateUserRequest{},
             [](auto& on, const CreateUserRequest& request) { return on.create_user(request); },
-            [](Batch& batch, const CreateUserRequest& request) { return batch.add_create_user(request); });
+            [](Batch& batch, const CreateUserRequest& request) { return batch.add_create_user(request); },
+            [](auto& on, [[maybe_unused]] const CreateUserRequest& request) { return on.create_user(); });
     }
     if (name == "Deactivate") {
         return use(DeactivateRequest{},
             [](auto& on, const DeactivateRequest& request) { return on.deactivate(request); },
-            [](Batch& batch, const DeactivateRequest& request) { return batch.add_deactivate(request); });
+            [](Batch& batch, const DeactivateRequest& request) { return batch.add_deactivate(request); },
+            [](auto& on, [[maybe_unused]] const DeactivateRequest& request) { return on.deactivate(said(request.unique_identifier)); });
     }
     if (name == "Decapsulate") {
         return use(DecapsulateRequest{},
             [](auto& on, const DecapsulateRequest& request) { return on.decapsulate(request); },
-            [](Batch& batch, const DecapsulateRequest& request) { return batch.add_decapsulate(request); });
+            [](Batch& batch, const DecapsulateRequest& request) { return batch.add_decapsulate(request); },
+            [](auto& on, [[maybe_unused]] const DecapsulateRequest& request) { return on.decapsulate(said(request.unique_identifier), said(request.data)); });
     }
     if (name == "Decrypt") {
         return use(DecryptRequest{},
             [](auto& on, const DecryptRequest& request) { return on.decrypt(request); },
-            [](Batch& batch, const DecryptRequest& request) { return batch.add_decrypt(request); });
+            [](Batch& batch, const DecryptRequest& request) { return batch.add_decrypt(request); },
+            nullptr);
     }
     if (name == "DelegatedLogin") {
         return use(DelegatedLoginRequest{},
             [](auto& on, const DelegatedLoginRequest& request) { return on.delegated_login(request); },
-            [](Batch& batch, const DelegatedLoginRequest& request) { return batch.add_delegated_login(request); });
+            [](Batch& batch, const DelegatedLoginRequest& request) { return batch.add_delegated_login(request); },
+            [](auto& on, [[maybe_unused]] const DelegatedLoginRequest& request) { return on.delegated_login(said(request.rights)); });
     }
     if (name == "DeleteAttribute") {
         return use(DeleteAttributeRequest{},
             [](auto& on, const DeleteAttributeRequest& request) { return on.delete_attribute(request); },
-            [](Batch& batch, const DeleteAttributeRequest& request) { return batch.add_delete_attribute(request); });
+            [](Batch& batch, const DeleteAttributeRequest& request) { return batch.add_delete_attribute(request); },
+            nullptr);
     }
     if (name == "DeriveKey") {
         return use(DeriveKeyRequest{},
             [](auto& on, const DeriveKeyRequest& request) { return on.derive_key(request); },
-            [](Batch& batch, const DeriveKeyRequest& request) { return batch.add_derive_key(request); });
+            [](Batch& batch, const DeriveKeyRequest& request) { return batch.add_derive_key(request); },
+            [](auto& on, [[maybe_unused]] const DeriveKeyRequest& request) { return on.derive_key(said(request.object_type), request.unique_identifiers.at(0), said(request.derivation_method), said(request.derivation_parameters)); });
     }
     if (name == "Destroy") {
         return use(DestroyRequest{},
             [](auto& on, const DestroyRequest& request) { return on.destroy(request); },
-            [](Batch& batch, const DestroyRequest& request) { return batch.add_destroy(request); });
+            [](Batch& batch, const DestroyRequest& request) { return batch.add_destroy(request); },
+            nullptr);
     }
     if (name == "DiscoverVersions") {
         return use(DiscoverVersionsRequest{},
             [](auto& on, const DiscoverVersionsRequest& request) { return on.discover_versions(request); },
-            [](Batch& batch, const DiscoverVersionsRequest& request) { return batch.add_discover_versions(request); });
+            [](Batch& batch, const DiscoverVersionsRequest& request) { return batch.add_discover_versions(request); },
+            [](auto& on, [[maybe_unused]] const DiscoverVersionsRequest& request) { return on.discover_versions(); });
     }
     if (name == "Encapsulate") {
         return use(EncapsulateRequest{},
             [](auto& on, const EncapsulateRequest& request) { return on.encapsulate(request); },
-            [](Batch& batch, const EncapsulateRequest& request) { return batch.add_encapsulate(request); });
+            [](Batch& batch, const EncapsulateRequest& request) { return batch.add_encapsulate(request); },
+            [](auto& on, [[maybe_unused]] const EncapsulateRequest& request) { return on.encapsulate(said(request.unique_identifier)); });
     }
     if (name == "Encrypt") {
         return use(EncryptRequest{},
             [](auto& on, const EncryptRequest& request) { return on.encrypt(request); },
-            [](Batch& batch, const EncryptRequest& request) { return batch.add_encrypt(request); });
+            [](Batch& batch, const EncryptRequest& request) { return batch.add_encrypt(request); },
+            nullptr);
     }
     if (name == "Export") {
         return use(ExportRequest{},
             [](auto& on, const ExportRequest& request) { return on.export_object(request); },
-            [](Batch& batch, const ExportRequest& request) { return batch.add_export_object(request); });
+            [](Batch& batch, const ExportRequest& request) { return batch.add_export_object(request); },
+            [](auto& on, [[maybe_unused]] const ExportRequest& request) { return on.export_object(said(request.unique_identifier)); });
     }
     if (name == "Get") {
         return use(GetRequest{},
             [](auto& on, const GetRequest& request) { return on.get(request); },
-            [](Batch& batch, const GetRequest& request) { return batch.add_get(request); });
+            [](Batch& batch, const GetRequest& request) { return batch.add_get(request); },
+            nullptr);
     }
     if (name == "GetAttributeList") {
         return use(GetAttributeListRequest{},
             [](auto& on, const GetAttributeListRequest& request) { return on.get_attribute_list(request); },
-            [](Batch& batch, const GetAttributeListRequest& request) { return batch.add_get_attribute_list(request); });
+            [](Batch& batch, const GetAttributeListRequest& request) { return batch.add_get_attribute_list(request); },
+            [](auto& on, [[maybe_unused]] const GetAttributeListRequest& request) { return on.get_attribute_list(said(request.unique_identifier)); });
     }
     if (name == "GetAttributes") {
         return use(GetAttributesRequest{},
             [](auto& on, const GetAttributesRequest& request) { return on.get_attributes(request); },
-            [](Batch& batch, const GetAttributesRequest& request) { return batch.add_get_attributes(request); });
+            [](Batch& batch, const GetAttributesRequest& request) { return batch.add_get_attributes(request); },
+            nullptr);
     }
     if (name == "GetConstraints") {
         return use(GetConstraintsRequest{},
             [](auto& on, const GetConstraintsRequest& request) { return on.get_constraints(request); },
-            [](Batch& batch, const GetConstraintsRequest& request) { return batch.add_get_constraints(request); });
+            [](Batch& batch, const GetConstraintsRequest& request) { return batch.add_get_constraints(request); },
+            [](auto& on, [[maybe_unused]] const GetConstraintsRequest& request) { return on.get_constraints(); });
     }
     if (name == "GetUsageAllocation") {
         return use(GetUsageAllocationRequest{},
             [](auto& on, const GetUsageAllocationRequest& request) { return on.get_usage_allocation(request); },
-            [](Batch& batch, const GetUsageAllocationRequest& request) { return batch.add_get_usage_allocation(request); });
+            [](Batch& batch, const GetUsageAllocationRequest& request) { return batch.add_get_usage_allocation(request); },
+            [](auto& on, [[maybe_unused]] const GetUsageAllocationRequest& request) { return on.get_usage_allocation(said(request.unique_identifier), said(request.usage_limits_count)); });
     }
     if (name == "Hash") {
         return use(HashRequest{},
             [](auto& on, const HashRequest& request) { return on.hash(request); },
-            [](Batch& batch, const HashRequest& request) { return batch.add_hash(request); });
+            [](Batch& batch, const HashRequest& request) { return batch.add_hash(request); },
+            [](auto& on, [[maybe_unused]] const HashRequest& request) { return on.hash(said(request.cryptographic_parameters), said(request.data)); });
     }
     if (name == "Import") {
         return use(ImportRequest{},
             [](auto& on, const ImportRequest& request) { return on.import_object(request); },
-            [](Batch& batch, const ImportRequest& request) { return batch.add_import_object(request); });
+            [](Batch& batch, const ImportRequest& request) { return batch.add_import_object(request); },
+            [](auto& on, [[maybe_unused]] const ImportRequest& request) { return on.import_object(said(request.unique_identifier), said(request.object)); });
     }
     if (name == "Interop") {
         return use(InteropRequest{},
             [](auto& on, const InteropRequest& request) { return on.interop(request); },
-            [](Batch& batch, const InteropRequest& request) { return batch.add_interop(request); });
+            [](Batch& batch, const InteropRequest& request) { return batch.add_interop(request); },
+            [](auto& on, [[maybe_unused]] const InteropRequest& request) { return on.interop(said(request.interop_function), said(request.interop_identifier)); });
     }
     if (name == "JoinSplitKey") {
         return use(JoinSplitKeyRequest{},
             [](auto& on, const JoinSplitKeyRequest& request) { return on.join_split_key(request); },
-            [](Batch& batch, const JoinSplitKeyRequest& request) { return batch.add_join_split_key(request); });
+            [](Batch& batch, const JoinSplitKeyRequest& request) { return batch.add_join_split_key(request); },
+            [](auto& on, [[maybe_unused]] const JoinSplitKeyRequest& request) { return on.join_split_key(said(request.object_type), said(request.unique_identifiers)); });
     }
     if (name == "Locate") {
         return use(LocateRequest{},
             [](auto& on, const LocateRequest& request) { return on.locate(request); },
-            [](Batch& batch, const LocateRequest& request) { return batch.add_locate(request); });
+            [](Batch& batch, const LocateRequest& request) { return batch.add_locate(request); },
+            nullptr);
     }
     if (name == "Log") {
         return use(LogRequest{},
             [](auto& on, const LogRequest& request) { return on.log(request); },
-            [](Batch& batch, const LogRequest& request) { return batch.add_log(request); });
+            [](Batch& batch, const LogRequest& request) { return batch.add_log(request); },
+            [](auto& on, [[maybe_unused]] const LogRequest& request) { return on.log(said(request.log_message)); });
     }
     if (name == "Login") {
         return use(LoginRequest{},
             [](auto& on, const LoginRequest& request) { return on.login(request); },
-            [](Batch& batch, const LoginRequest& request) { return batch.add_login(request); });
+            [](Batch& batch, const LoginRequest& request) { return batch.add_login(request); },
+            [](auto& on, [[maybe_unused]] const LoginRequest& request) { return on.login(); });
     }
     if (name == "Logout") {
         return use(LogoutRequest{},
             [](auto& on, const LogoutRequest& request) { return on.logout(request); },
-            [](Batch& batch, const LogoutRequest& request) { return batch.add_logout(request); });
+            [](Batch& batch, const LogoutRequest& request) { return batch.add_logout(request); },
+            [](auto& on, [[maybe_unused]] const LogoutRequest& request) { return on.logout(said(request.ticket)); });
     }
     if (name == "Mac") {
         return use(MACRequest{},
             [](auto& on, const MACRequest& request) { return on.mac(request); },
-            [](Batch& batch, const MACRequest& request) { return batch.add_mac(request); });
+            [](Batch& batch, const MACRequest& request) { return batch.add_mac(request); },
+            nullptr);
     }
     if (name == "MacVerify") {
         return use(MACVerifyRequest{},
             [](auto& on, const MACVerifyRequest& request) { return on.mac_verify(request); },
-            [](Batch& batch, const MACVerifyRequest& request) { return batch.add_mac_verify(request); });
+            [](Batch& batch, const MACVerifyRequest& request) { return batch.add_mac_verify(request); },
+            nullptr);
     }
     if (name == "ModifyAttribute") {
         return use(ModifyAttributeRequest{},
             [](auto& on, const ModifyAttributeRequest& request) { return on.modify_attribute(request); },
-            [](Batch& batch, const ModifyAttributeRequest& request) { return batch.add_modify_attribute(request); });
+            [](Batch& batch, const ModifyAttributeRequest& request) { return batch.add_modify_attribute(request); },
+            nullptr);
     }
     if (name == "Notify") {
         return use(NotifyRequest{},
             [](auto& on, const NotifyRequest& request) { return on.notify(request); },
-            [](Batch& batch, const NotifyRequest& request) { return batch.add_notify(request); });
+            [](Batch& batch, const NotifyRequest& request) { return batch.add_notify(request); },
+            [](auto& on, [[maybe_unused]] const NotifyRequest& request) { return on.notify(said(request.unique_identifier), said(request.attributes)); });
     }
     if (name == "Obliterate") {
         return use(ObliterateRequest{},
             [](auto& on, const ObliterateRequest& request) { return on.obliterate(request); },
-            [](Batch& batch, const ObliterateRequest& request) { return batch.add_obliterate(request); });
+            [](Batch& batch, const ObliterateRequest& request) { return batch.add_obliterate(request); },
+            [](auto& on, [[maybe_unused]] const ObliterateRequest& request) { return on.obliterate(said(request.unique_identifier)); });
     }
     if (name == "ObtainLease") {
         return use(ObtainLeaseRequest{},
             [](auto& on, const ObtainLeaseRequest& request) { return on.obtain_lease(request); },
-            [](Batch& batch, const ObtainLeaseRequest& request) { return batch.add_obtain_lease(request); });
+            [](Batch& batch, const ObtainLeaseRequest& request) { return batch.add_obtain_lease(request); },
+            [](auto& on, [[maybe_unused]] const ObtainLeaseRequest& request) { return on.obtain_lease(said(request.unique_identifier)); });
     }
     if (name == "Ping") {
         return use(PingRequest{},
             [](auto& on, const PingRequest& request) { return on.ping(request); },
-            [](Batch& batch, const PingRequest& request) { return batch.add_ping(request); });
+            [](Batch& batch, const PingRequest& request) { return batch.add_ping(request); },
+            [](auto& on, [[maybe_unused]] const PingRequest& request) { return on.ping(); });
     }
     if (name == "Pkcs11") {
         return use(PKCS11Request{},
             [](auto& on, const PKCS11Request& request) { return on.pkcs11(request); },
-            [](Batch& batch, const PKCS11Request& request) { return batch.add_pkcs11(request); });
+            [](Batch& batch, const PKCS11Request& request) { return batch.add_pkcs11(request); },
+            [](auto& on, [[maybe_unused]] const PKCS11Request& request) { return on.pkcs11(said(request.function)); });
     }
     if (name == "Poll") {
         return use(PollRequest{},
             [](auto& on, const PollRequest& request) { return on.poll(request); },
-            [](Batch& batch, const PollRequest& request) { return batch.add_poll(request); });
+            [](Batch& batch, const PollRequest& request) { return batch.add_poll(request); },
+            [](auto& on, [[maybe_unused]] const PollRequest& request) { return on.poll(said(request.asynchronous_correlation_value)); });
     }
     if (name == "Process") {
         return use(ProcessRequest{},
             [](auto& on, const ProcessRequest& request) { return on.process(request); },
-            [](Batch& batch, const ProcessRequest& request) { return batch.add_process(request); });
+            [](Batch& batch, const ProcessRequest& request) { return batch.add_process(request); },
+            [](auto& on, [[maybe_unused]] const ProcessRequest& request) { return on.process(said(request.asynchronous_correlation_value)); });
     }
     if (name == "Put") {
         return use(PutRequest{},
             [](auto& on, const PutRequest& request) { return on.put(request); },
-            [](Batch& batch, const PutRequest& request) { return batch.add_put(request); });
+            [](Batch& batch, const PutRequest& request) { return batch.add_put(request); },
+            [](auto& on, [[maybe_unused]] const PutRequest& request) { return on.put(said(request.unique_identifier), said(request.object)); });
     }
     if (name == "Query") {
         return use(QueryRequest{},
             [](auto& on, const QueryRequest& request) { return on.query(request); },
-            [](Batch& batch, const QueryRequest& request) { return batch.add_query(request); });
+            [](Batch& batch, const QueryRequest& request) { return batch.add_query(request); },
+            [](auto& on, [[maybe_unused]] const QueryRequest& request) { return on.query(said(request.query_functions)); });
     }
     if (name == "QueryAsynchronousRequests") {
         return use(QueryAsynchronousRequestsRequest{},
             [](auto& on, const QueryAsynchronousRequestsRequest& request) { return on.query_asynchronous_requests(request); },
-            [](Batch& batch, const QueryAsynchronousRequestsRequest& request) { return batch.add_query_asynchronous_requests(request); });
+            [](Batch& batch, const QueryAsynchronousRequestsRequest& request) { return batch.add_query_asynchronous_requests(request); },
+            [](auto& on, [[maybe_unused]] const QueryAsynchronousRequestsRequest& request) { return on.query_asynchronous_requests(); });
     }
     if (name == "ReCertify") {
         return use(ReCertifyRequest{},
             [](auto& on, const ReCertifyRequest& request) { return on.re_certify(request); },
-            [](Batch& batch, const ReCertifyRequest& request) { return batch.add_re_certify(request); });
+            [](Batch& batch, const ReCertifyRequest& request) { return batch.add_re_certify(request); },
+            [](auto& on, [[maybe_unused]] const ReCertifyRequest& request) { return on.re_certify(said(request.unique_identifier)); });
     }
     if (name == "ReKey") {
         return use(ReKeyRequest{},
             [](auto& on, const ReKeyRequest& request) { return on.re_key(request); },
-            [](Batch& batch, const ReKeyRequest& request) { return batch.add_re_key(request); });
+            [](Batch& batch, const ReKeyRequest& request) { return batch.add_re_key(request); },
+            nullptr);
     }
     if (name == "ReKeyKeyPair") {
         return use(ReKeyKeyPairRequest{},
             [](auto& on, const ReKeyKeyPairRequest& request) { return on.re_key_key_pair(request); },
-            [](Batch& batch, const ReKeyKeyPairRequest& request) { return batch.add_re_key_key_pair(request); });
+            [](Batch& batch, const ReKeyKeyPairRequest& request) { return batch.add_re_key_key_pair(request); },
+            nullptr);
     }
     if (name == "ReProvision") {
         return use(ReProvisionRequest{},
             [](auto& on, const ReProvisionRequest& request) { return on.re_provision(request); },
-            [](Batch& batch, const ReProvisionRequest& request) { return batch.add_re_provision(request); });
+            [](Batch& batch, const ReProvisionRequest& request) { return batch.add_re_provision(request); },
+            [](auto& on, [[maybe_unused]] const ReProvisionRequest& request) { return on.re_provision(); });
     }
     if (name == "Recover") {
         return use(RecoverRequest{},
             [](auto& on, const RecoverRequest& request) { return on.recover(request); },
-            [](Batch& batch, const RecoverRequest& request) { return batch.add_recover(request); });
+            [](Batch& batch, const RecoverRequest& request) { return batch.add_recover(request); },
+            [](auto& on, [[maybe_unused]] const RecoverRequest& request) { return on.recover(said(request.unique_identifier)); });
     }
     if (name == "Register") {
         return use(RegisterRequest{},
             [](auto& on, const RegisterRequest& request) { return on.register_object(request); },
-            [](Batch& batch, const RegisterRequest& request) { return batch.add_register_object(request); });
+            [](Batch& batch, const RegisterRequest& request) { return batch.add_register_object(request); },
+            nullptr);
     }
     if (name == "Revoke") {
         return use(RevokeRequest{},
             [](auto& on, const RevokeRequest& request) { return on.revoke(request); },
-            [](Batch& batch, const RevokeRequest& request) { return batch.add_revoke(request); });
+            [](Batch& batch, const RevokeRequest& request) { return batch.add_revoke(request); },
+            nullptr);
     }
     if (name == "RngRetrieve") {
         return use(RNGRetrieveRequest{},
             [](auto& on, const RNGRetrieveRequest& request) { return on.rng_retrieve(request); },
-            [](Batch& batch, const RNGRetrieveRequest& request) { return batch.add_rng_retrieve(request); });
+            [](Batch& batch, const RNGRetrieveRequest& request) { return batch.add_rng_retrieve(request); },
+            [](auto& on, [[maybe_unused]] const RNGRetrieveRequest& request) { return on.rng_retrieve(said(request.data_length)); });
     }
     if (name == "RngSeed") {
         return use(RNGSeedRequest{},
             [](auto& on, const RNGSeedRequest& request) { return on.rng_seed(request); },
-            [](Batch& batch, const RNGSeedRequest& request) { return batch.add_rng_seed(request); });
+            [](Batch& batch, const RNGSeedRequest& request) { return batch.add_rng_seed(request); },
+            [](auto& on, [[maybe_unused]] const RNGSeedRequest& request) { return on.rng_seed(said(request.data)); });
     }
     if (name == "SetAttribute") {
         return use(SetAttributeRequest{},
             [](auto& on, const SetAttributeRequest& request) { return on.set_attribute(request); },
-            [](Batch& batch, const SetAttributeRequest& request) { return batch.add_set_attribute(request); });
+            [](Batch& batch, const SetAttributeRequest& request) { return batch.add_set_attribute(request); },
+            nullptr);
     }
     if (name == "SetConstraints") {
         return use(SetConstraintsRequest{},
             [](auto& on, const SetConstraintsRequest& request) { return on.set_constraints(request); },
-            [](Batch& batch, const SetConstraintsRequest& request) { return batch.add_set_constraints(request); });
+            [](Batch& batch, const SetConstraintsRequest& request) { return batch.add_set_constraints(request); },
+            [](auto& on, [[maybe_unused]] const SetConstraintsRequest& request) { return on.set_constraints(said(request.constraints)); });
     }
     if (name == "SetDefaults") {
         return use(SetDefaultsRequest{},
             [](auto& on, const SetDefaultsRequest& request) { return on.set_defaults(request); },
-            [](Batch& batch, const SetDefaultsRequest& request) { return batch.add_set_defaults(request); });
+            [](Batch& batch, const SetDefaultsRequest& request) { return batch.add_set_defaults(request); },
+            [](auto& on, [[maybe_unused]] const SetDefaultsRequest& request) { return on.set_defaults(said(request.defaults_information)); });
     }
     if (name == "SetEndpointRole") {
         return use(SetEndpointRoleRequest{},
             [](auto& on, const SetEndpointRoleRequest& request) { return on.set_endpoint_role(request); },
-            [](Batch& batch, const SetEndpointRoleRequest& request) { return batch.add_set_endpoint_role(request); });
+            [](Batch& batch, const SetEndpointRoleRequest& request) { return batch.add_set_endpoint_role(request); },
+            [](auto& on, [[maybe_unused]] const SetEndpointRoleRequest& request) { return on.set_endpoint_role(said(request.endpoint_role)); });
     }
     if (name == "Sign") {
         return use(SignRequest{},
             [](auto& on, const SignRequest& request) { return on.sign(request); },
-            [](Batch& batch, const SignRequest& request) { return batch.add_sign(request); });
+            [](Batch& batch, const SignRequest& request) { return batch.add_sign(request); },
+            nullptr);
     }
     if (name == "SignatureVerify") {
         return use(SignatureVerifyRequest{},
             [](auto& on, const SignatureVerifyRequest& request) { return on.signature_verify(request); },
-            [](Batch& batch, const SignatureVerifyRequest& request) { return batch.add_signature_verify(request); });
+            [](Batch& batch, const SignatureVerifyRequest& request) { return batch.add_signature_verify(request); },
+            nullptr);
     }
     if (name == "Validate") {
         return use(ValidateRequest{},
             [](auto& on, const ValidateRequest& request) { return on.validate(request); },
-            [](Batch& batch, const ValidateRequest& request) { return batch.add_validate(request); });
+            [](Batch& batch, const ValidateRequest& request) { return batch.add_validate(request); },
+            [](auto& on, [[maybe_unused]] const ValidateRequest& request) { return on.validate(); });
     }
     throw std::runtime_error("no operation " + std::string(name));
 }

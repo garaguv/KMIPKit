@@ -7,6 +7,7 @@
 mod certificates;
 mod fake;
 mod servers;
+mod starts;
 
 use std::collections::HashMap;
 use std::fmt::Display;
@@ -216,5 +217,54 @@ fn common_operations_polled() {
         let list = List::new(version);
         let mut client = builder(&certificates, version).connect().unwrap();
         every_operation!(is_polled(&mut client, &list));
+    }
+}
+
+/// The shortcuts of a client, with the values of the requests of the list.
+struct Starting<'a> {
+    client: &'a mut Client,
+    list: &'a List,
+    seen: usize,
+}
+
+impl starts::Each for Starting<'_> {
+    fn start<O: starts::Started>(&mut self) {
+        let Some(full) = self.list.request::<O>() else {
+            return;
+        };
+        let version = self.list.version;
+        let started = full.started(self.client).encode(version).unwrap();
+        let mut rest = full.encode(version).unwrap();
+        // Each field it has is one of the request, with its value.
+        let mut placed = 0;
+        for field in started {
+            // A list that has to be there, and that nobody filled.
+            if field.value == Value::Structure(Vec::new()) {
+                continue;
+            }
+            let place = rest.iter().position(|each| *each == field);
+            let place = place.unwrap_or_else(|| panic!("{:?}: {field:?}", O::OPERATION));
+            rest.remove(place);
+            placed += 1;
+        }
+        assert!(placed >= O::FIELDS, "{:?}: {placed} fields", O::OPERATION);
+        self.seen += 1;
+    }
+}
+
+/// What the asynchronous client's make is in `client_calls.rs`.
+#[test]
+fn every_shortcut_puts_its_values_in_their_fields() {
+    let certificates = Certificates::new();
+    for version in Version::ALL {
+        let list = List::new(version);
+        let mut client = builder(&certificates, version).connect().unwrap();
+        let mut each = Starting {
+            client: &mut client,
+            list: &list,
+            seen: 0,
+        };
+        starts::all(&mut each);
+        assert!(each.seen > 30, "{} shortcuts", each.seen);
     }
 }

@@ -244,6 +244,30 @@ func forEachVersion(t *testing.T, each func(t *testing.T, version kmipkit.Versio
 	}
 }
 
+// referenceIn is the attribute of a vendor that an Attribute Reference names.
+func referenceIn(item *kmipkit.Item) kmipkit.AttributeReference {
+	return kmipkit.VendorAttributeName{
+		VendorIdentification: item.Child(kmipkit.TagVendorIdentification).Text,
+		AttributeName:        item.Child(kmipkit.TagAttributeName).Text,
+	}
+}
+
+// started is the request that the shortcut of the operation makes, with the
+// fields that the shortcut leaves empty; nil if it is written by hand.
+func started(request kmipkit.Request) kmipkit.Request {
+	start := startOf(request)
+	if start == nil {
+		return nil
+	}
+	from, into := reflect.ValueOf(request).Elem(), reflect.ValueOf(start).Elem()
+	for at := range into.NumField() {
+		if into.Field(at).IsZero() {
+			into.Field(at).Set(from.Field(at))
+		}
+	}
+	return start
+}
+
 // requestOf is the sample of the request a response answers.
 func requestOf(requests []*operationSample, name string) *operationSample {
 	return requests[slices.IndexFunc(requests, func(each *operationSample) bool { return each.name == name })]
@@ -260,6 +284,7 @@ func TestCommonOperationsInEveryForm(t *testing.T) {
 		}
 		defer pool.Close()
 		async := asyncPoolFor(t, options)
+		shortcuts := 0
 		for _, sample := range responses {
 			request := operationRequest(t, requestOf(requests, sample.name))
 			response, err := callOperation(t, client, request)
@@ -270,11 +295,24 @@ func TestCommonOperationsInEveryForm(t *testing.T) {
 				response, err = callOperation(t, async, request)
 				checkResponse(t, sample, response, err)
 			}
+			requests := []kmipkit.Request{request, request}
+			if start := started(request); start != nil {
+				shortcuts++
+				requests[1] = start
+				response, err = callOperation(t, client, start)
+				checkResponse(t, sample, response, err)
+				response, err = callOperation(t, pool, start)
+				checkResponse(t, sample, response, err)
+				if async != nil {
+					response, err = callOperation(t, async, start)
+					checkResponse(t, sample, response, err)
+				}
+			}
 			batch := client.NewBatch()
 			answers := []kmipkit.Response{kmipkit.NewResponse(request.Op()), kmipkit.NewResponse(request.Op())}
 			receipts := make([]kmipkit.Receipt, len(answers))
 			for at, answer := range answers {
-				if receipts[at], err = batch.Add(request, answer); err != nil {
+				if receipts[at], err = batch.Add(requests[at], answer); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -290,6 +328,9 @@ func TestCommonOperationsInEveryForm(t *testing.T) {
 				checkGetters(t, answer)
 				checkWiped(t, answer.(interface{ Wipe() }))
 			}
+		}
+		if shortcuts <= 30 {
+			t.Errorf("%d shortcuts", shortcuts)
 		}
 	})
 }

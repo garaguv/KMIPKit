@@ -140,6 +140,25 @@ public sealed class OperationsTest
         return Invoke(method.MakeGenericMethod(response), on, with);
     }
 
+    /// <summary>
+    /// The request that a shortcut started, with the fields that it leaves empty; it is sent with <c>Send</c>.
+    /// </summary>
+    private static object Complete(object started, IEnumerable<Line> lines)
+    {
+        object request = started.GetType().GetProperty("Request")!.GetValue(started)!;
+        foreach (Line line in lines)
+        {
+            PropertyInfo property = TypesTest.Property(request.GetType(), line.Field);
+            if (property.GetValue(request) is null or 0u or 0 or 0L)
+            {
+                property.SetValue(request, Value(line, property.PropertyType));
+            }
+        }
+        return request;
+    }
+
+    private static object Send(object started) => Invoke(started.GetType().GetMethod("Send", Type.EmptyTypes)!, started);
+
     private static void Check(string operation, Sample sample, object response)
     {
         Type type = response.GetType();
@@ -185,6 +204,7 @@ public sealed class OperationsTest
             using Client client = Client.Connect(options);
             using Pool pool = Pool.Open(options, 1);
             using AsyncPool async = AsyncPool.Open(options, 1);
+            int shortcuts = 0;
             foreach (string operation in Operations(samples))
             {
                 Sample sample = samples[$"{operation} response"];
@@ -201,14 +221,32 @@ public sealed class OperationsTest
                 var task = (Task)Call(async, request);
                 await task.WaitAsync(Limit);
                 Check(operation, sample, task.GetType().GetProperty("Result")!.GetValue(task)!);
+                object last = request;
+                if (OperationStarts.Of(client, request) is { } started)
+                {
+                    List<Line> lines = samples[$"{operation} request"].Lines;
+                    last = Complete(started, lines);
+                    Check(operation, sample, Send(started));
+                    using (Client lent = pool.Get())
+                    {
+                        Check(operation, sample, Call(lent, last));
+                    }
+                    object startedAsync = OperationStarts.Of(async, request)!;
+                    Complete(startedAsync, lines);
+                    var answer = (Task)Send(startedAsync);
+                    await answer.WaitAsync(Limit);
+                    Check(operation, sample, answer.GetType().GetProperty("Result")!.GetValue(answer)!);
+                    shortcuts++;
+                }
                 using Batch batch = client.Batch();
-                object[] receipts = [CallGeneric(batch, "Add", request), CallGeneric(batch, "Add", request)];
+                object[] receipts = [CallGeneric(batch, "Add", request), CallGeneric(batch, "Add", last)];
                 BatchResults results = batch.Send();
                 foreach (object receipt in receipts)
                 {
                     Check(operation, sample, CallGeneric(results, "Get", receipt));
                 }
             }
+            Assert.True(shortcuts > 30, $"{shortcuts} shortcuts");
         }
     }
 

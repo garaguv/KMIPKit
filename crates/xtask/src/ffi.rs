@@ -26,6 +26,7 @@ const RUST_OUT: &str = "crates/kmipkit-ffi/src/generated.rs";
 const SAMPLES_OUT: &str = "crates/kmipkit-ffi/src/samples.rs";
 const OPERATIONS_HEADER: &str = "crates/kmipkit-ffi/include/kmipkit_operations.h";
 const CONSTANTS_HEADER: &str = "crates/kmipkit-ffi/include/kmipkit_constants.h";
+const STARTS_TEST: &str = "crates/kmipkit/tests/starts/mod.rs";
 const OPERATIONS_TEST: &str = "crates/kmipkit-ffi/tests/c/operations.inc";
 const ATTRIBUTES_TEST: &str = "crates/kmipkit-ffi/tests/c/attributes.inc";
 
@@ -210,6 +211,10 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         (
             ATTRIBUTES_TEST,
             format!("/* {NOTICE} */\n\n{}", attributes::test_list(&attributes)),
+        ),
+        (
+            STARTS_TEST,
+            codegen::rustfmt(root, &crate::samples::starts_of_rust(&operations, NOTICE)?)?,
         ),
         (
             OPERATIONS_TEST,

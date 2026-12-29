@@ -153,6 +153,8 @@ bool same(const T& one, const T& other) {
             [](const auto& a, const auto& b) { return same(a, b); });
     } else if constexpr (std::is_same_v<T, Secret>) {
         return std::ranges::equal(one.span(), other.span());
+    } else if constexpr (std::is_same_v<T, OperationData>) {
+        return one.kind == other.kind && one.number == other.number && same(one.bytes, other.bytes);
     } else if constexpr (std::is_same_v<T, Attributes>) {
         bool equal = one.size() == other.size();
         for (std::size_t i = 0; equal && i < one.size(); ++i) {

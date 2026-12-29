@@ -162,15 +162,28 @@ ClientOptions options_of(TestServer& server, Version version) {
     return options;
 }
 
+/// Gives the request that a shortcut started the fields that it leaves empty.
+template <typename Request>
+void complete(Request& request, const std::vector<Line>& lines) {
+    each_field(request, [&](std::string_view field, auto& into) {
+        const std::remove_cvref_t<decltype(into)> nothing{};
+        for (const Line& line : lines) {
+            if (line.field == field && same(into, nothing)) {
+                put(into, line.kind, line.value);
+            }
+        }
+    });
+}
+
 /// Calls `use` with the request of each operation that the version has, what calls its method,
-/// what adds it to a batch and what its answer has.
+/// what adds it to a batch, its shortcut and what its answer has.
 template <typename Use>
 void with_requests(const List& list, Use&& use) {
     for (const auto& [name, response] : list.responses) {
         try {
-            with_operation(name, [&, &name = name, &response = response](auto request, auto call, auto add) {
+            with_operation(name, [&, &name = name, &response = response](auto request, auto call, auto add, auto start) {
                 fill(request, list.requests.at(name).lines);
-                use(request, call, add, response);
+                use(request, call, add, start, response);
             });
         } catch (const std::exception& failed) {
             throw AssertionFailed(name + ": " + failed.what());
@@ -185,7 +198,25 @@ void operations_in_every_form() {
         auto client = Client::connect(options);
         const auto pool = Pool::open(options, 1);
         auto calls = AsyncPool::open(options, 1);
-        with_requests(list_of(number), [&](const auto& request, auto call, auto add, const Payload& sample) {
+        int shortcuts = 0;
+        const List list = list_of(number);
+        with_requests(list, [&](const auto& request, auto call, auto add, auto start, const Payload& sample) {
+            auto last = request;
+            if constexpr (!std::is_null_pointer_v<decltype(start)>) {
+                const std::string& name = std::ranges::find_if(list.responses, [&](const auto& each) {
+                    return &each.second == &sample;
+                })->first;
+                const auto rest = [&](auto& started) { complete(started, list.requests.at(name).lines); };
+                auto started = start(client, request);
+                started.with(rest);
+                last = started.request();
+                check(sample, started.send());
+                check(sample, pool.send(last));
+                auto pending = start(calls, request).with(rest).send();
+                KMIP_CHECK(pending.wait_for(std::chrono::seconds(30)) == std::future_status::ready);
+                check(sample, pending.get());
+                ++shortcuts;
+            }
             check(sample, call(client, request));
             check(sample, pool.send(request));
             auto pending = call(calls, request);
@@ -193,12 +224,13 @@ void operations_in_every_form() {
             check(sample, pending.get());
             auto batch = client.batch();
             const auto one = add(batch, request);
-            const auto other = add(batch, request);
+            const auto other = add(batch, last);
             const auto results = batch.send();
             check(sample, results.get(one));
             check(sample, results.get(other));
             wipes(request);
         });
+        KMIP_CHECK(shortcuts > 30);
     }
 }
 
@@ -209,7 +241,7 @@ void operations_refused_by_a_version() {
         auto client = Client::connect(options_of(server, version));
         const List list = list_of(number);
         for (const auto& [name, sample] : list.requests) {
-            with_operation(name, [&, &name = name, &sample = sample](auto empty, auto call, auto) {
+            with_operation(name, [&, &name = name, &sample = sample](auto empty, auto call, auto, auto) {
                 const auto is_refused = [&](const std::vector<Line>& lines, const std::string& why) {
                     auto request = empty;
                     fill(request, lines);
@@ -242,7 +274,7 @@ void operations_in_json_and_xml() {
             auto options = options_of(server, version);
             options.encoding = encoding;
             auto client = Client::connect(options);
-            with_requests(list_of(number), [&](const auto& request, auto call, auto, const Payload& sample) {
+            with_requests(list_of(number), [&](const auto& request, auto call, auto, auto, const Payload& sample) {
                 check(sample, call(client, request));
             });
         }
@@ -256,7 +288,7 @@ void operations_polled() {
         const List list = list_of(number);
         for (const auto& [name, sample] : list.responses) {
             with_operation(name, [&, &version = version, &name = name, &sample = sample](
-                                     auto request, auto, auto) {
+                                     auto request, auto, auto, auto) {
                 using Response = typename OperationTraits<decltype(request)>::response_type;
                 if constexpr (!std::is_same_v<Response, PollResponse>) {
                     PollRequest poll;

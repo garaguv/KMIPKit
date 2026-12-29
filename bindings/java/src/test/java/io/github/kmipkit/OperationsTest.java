@@ -100,6 +100,19 @@ class OperationsTest {
         }
     }
 
+    /** Gives the request that a shortcut started the fields that it leaves empty. */
+    private static void complete(Shortcut<?, ?, ?> started, List<TypesTest.Line> lines) throws ReflectiveOperationException {
+        Request<?> request = (Request<?>) started.request();
+        for (TypesTest.Line line : lines) {
+            Method setter = TypesTest.setters(request.getClass(), line.field()).stream()
+                .filter(each -> !line.kind().equals("data") || each.getParameterTypes()[0] != byte[].class).findFirst().orElseThrow();
+            Object now = request.getClass().getMethod(setter.getName()).invoke(request);
+            if (now == null || now.equals(0) || now.equals(0L)) {
+                setter.invoke(request, value(line, setter.getParameterTypes()[0]));
+            }
+        }
+    }
+
     private static void check(String operation, Sample sample, Object response) throws ReflectiveOperationException {
         assertEquals(operation + "Response", response.getClass().getSimpleName());
         Map<String, RecordComponent> parts = new LinkedHashMap<>();
@@ -160,6 +173,7 @@ class OperationsTest {
         for (KmipVersion version : KmipVersion.values()) {
             Map<String, Sample> samples = samples(version);
             ClientOptions options = options(version);
+            int shortcuts = 0;
             try (Client client = Client.connect(options); Pool pool = Pool.open(options, 1);
                     AsyncPool async = AsyncPool.open(options, 1)) {
                 for (String operation : operations(samples)) {
@@ -170,8 +184,21 @@ class OperationsTest {
                     List<Object> others = new ArrayList<>();
                     others.add(pool.send(request));
                     others.add(((java.util.concurrent.Future<?>) call(async, request)).get(30, TimeUnit.SECONDS));
+                    Request<?> last = request;
+                    Shortcut<?, ?, ?> started = OperationStarts.of(client, request);
+                    if (started != null) {
+                        List<TypesTest.Line> lines = samples.get(operation + " request").lines();
+                        complete(started, lines);
+                        last = (Request<?>) started.request();
+                        others.add(started.send());
+                        others.add(pool.send(last));
+                        Shortcut<?, ?, ?> startedAsync = OperationStarts.of(async, request);
+                        complete(startedAsync, lines);
+                        others.add(((java.util.concurrent.Future<?>) startedAsync.send()).get(30, TimeUnit.SECONDS));
+                        shortcuts++;
+                    }
                     try (Batch batch = client.batch()) {
-                        List<Receipt<?>> receipts = List.of(batch.add(request), batch.add(request));
+                        List<Receipt<?>> receipts = List.of(batch.add(request), batch.add(last));
                         BatchResults results = batch.send();
                         for (Receipt<?> receipt : receipts) {
                             Object answer = results.get(receipt);
@@ -184,6 +211,7 @@ class OperationsTest {
                         assertEquals(response.hashCode(), other.hashCode());
                     }
                 }
+                assertTrue(shortcuts > 30, shortcuts + " shortcuts");
             }
         }
     }
@@ -264,6 +292,9 @@ class OperationsTest {
             case "String" -> "id-" + place;
             case "Id" -> Id.of("id-" + place);
             case "int" -> io.github.kmipkit.spec.Tag.CRYPTOGRAPHIC_LENGTH;
+            case "long" -> 5L + place;
+            case "List" -> List.of();
+            case "Attributes" -> new Attributes();
             case "byte[]" -> new byte[3 + place];
             case "OperationData" -> OperationData.of(new byte[3 + place]);
             case "VendorAttributeName" -> new VendorAttributeName("x.vendor", "tier");
@@ -285,7 +316,8 @@ class OperationsTest {
                 }
                 Class<?>[] types = method.getParameterTypes();
                 Object[] arguments = java.util.stream.IntStream.range(0, types.length)
-                    .mapToObj(at -> method.getName().equals("register") ? key : argument(types[at], at)).toArray();
+                    .mapToObj(at -> types[at] == Item.class && List.of("register", "import_", "put").contains(method.getName())
+                        ? key : argument(types[at], at)).toArray();
                 Shortcut<?, ?, ?> made = (Shortcut<?, ?, ?>) method.invoke(pool, arguments);
                 Shortcut<?, ?, ?> expected =
                     (Shortcut<?, ?, ?>) Shortcuts.class.getMethod(method.getName(), types).invoke(client, arguments);

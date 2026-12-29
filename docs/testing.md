@@ -607,13 +607,18 @@ gives the whole answer only to a request that is byte for byte that of the
 list. Then every field of the answer has to have the value of the list. The same
 is done in JSON and in XML, and with the answer of a *Poll*.
 
+The [shortcuts](shortcuts.md) that `crates/xtask/src/starts.rs` lists are called
+with the values of the same requests, and what they make, with the other fields,
+goes the same ways.
+
 `cargo xtask ffi` chooses the fields and the values, from the types of the
 operations: a new operation, or a new field, comes into the list by itself, and
 the test of a language that does not have it fails. The bytes are written by
 Rust:
 
 ```sh
-cargo xtask ffi cpp
+cargo xtask ffi
+for binding in cpp java csharp go; do cargo xtask $binding; done
 KMIPKIT_WRITE_TYPES=1 cargo test -p kmipkit-ffi --lib every_operation
 ```
 

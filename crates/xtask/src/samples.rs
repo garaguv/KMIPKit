@@ -11,6 +11,7 @@ use crate::attributes::{Attribute, Kind};
 use crate::codegen::Spec;
 use crate::ffi::{self, Field, Operation, Payload, Type};
 use crate::ident;
+use crate::starts;
 
 /// A field with a value: as the list says it, and as Rust does.
 struct Value {
@@ -348,7 +349,7 @@ pub fn rust(
         let snake = ffi::snake(&each.payload.name);
         let _ = writeln!(
             out,
-            "fn {snake}_{variant}() -> {path} {{\n{path} {{ {fields} }}\n}}\n",
+            "pub(crate) fn {snake}_{variant}() -> {path} {{\n{path} {{ {fields} }}\n}}\n",
             path = each.path
         );
     };
@@ -401,7 +402,29 @@ pub fn rust(
 }
 
 /// What the type of a field of a payload does not say, as [`CHOSEN`].
-const CHOSEN_IN_PAYLOADS: [(&str, &str, &str, &str, &str); 4] = [
+const CHOSEN_IN_PAYLOADS: [(&str, &str, &str, &str, &str); 7] = [
+    // What a shortcut fills by itself, or takes one of (`starts.rs`).
+    (
+        "CreateSplitKeyRequest",
+        "object_type",
+        "number",
+        "5",
+        "Enumerated::from_value(5)",
+    ),
+    (
+        "PutRequest",
+        "put_function",
+        "number",
+        "1",
+        "Enumerated::from_value(1)",
+    ),
+    (
+        "DeriveKeyRequest",
+        "unique_identifiers",
+        "ids",
+        "a-key",
+        "vec![Identifier::from(\"a-key\")]",
+    ),
     // That of the object beside it, a Symmetric Key.
     (
         "",
@@ -434,6 +457,15 @@ const CHOSEN_IN_PAYLOADS: [(&str, &str, &str, &str, &str); 4] = [
         "42009407000000026964000000000000",
         "vec![item(\"42009407000000026964000000000000\")]",
     ),
+];
+
+/// The structures that payloads have in every version, and that have fields of
+/// a later one: `operation_samples.rs` has each without those, and not empty.
+const WITHOUT_THE_NEW: [&str; 4] = [
+    "CryptographicParameters",
+    "DerivationParameters",
+    "Rights",
+    "CapabilityInformation",
 ];
 
 /// The value of a field of a payload. The text is empty if it depends on the
@@ -484,8 +516,8 @@ fn payload_value(
             "Secret<Vec<u8>>" => made("bytes", hex, format!("Secret::from({vec})")),
             "bool" => made(
                 "boolean",
-                (at % 2 == 0).to_string(),
-                (at % 2 == 0).to_string(),
+                at.is_multiple_of(2).to_string(),
+                at.is_multiple_of(2).to_string(),
             ),
             "i32" | "u32" => made("number", at.to_string(), at.to_string()),
             "i64" => made("number", long.clone(), long),
@@ -545,7 +577,10 @@ fn payload_value(
                     format!(
                         "fit(version, Tag::{tag}, [{}, {}])",
                         of("full"),
-                        of("minimal")
+                        match WITHOUT_THE_NEW.contains(&inner) {
+                            true => format!("crate::operation_samples::{name}_of_2"),
+                            false => of("minimal"),
+                        }
                     ),
                 )
             }
@@ -693,3 +728,63 @@ pub fn c(operations: &[Operation], spec: &Spec) -> Result<String, String> {
     );
     Ok(out)
 }
+
+/// Each shortcut of Rust that `starts.rs` has, called with the values of a
+/// request that has every field, for `crates/kmipkit/tests/operations.rs`.
+pub fn starts_of_rust(operations: &[Operation], notice: &str) -> Result<String, String> {
+    let (mut impls, mut all) = (String::new(), String::new());
+    for each in operations {
+        let Some(start) = starts::of(&each.snake)? else {
+            continue;
+        };
+        let mut given = Vec::new();
+        for name in start.takes {
+            let field = each.request.fields.iter().find(|field| field.name == *name);
+            let field = field.ok_or_else(|| format!("{}: no field {name}", each.snake))?;
+            let value = format!("self.{name}.clone()");
+            let whole = field.rust_type.as_str();
+            given.push(if (each.snake.as_str(), *name) == starts::ONE {
+                format!("self.{name}[0].clone()")
+            } else if whole.starts_with("Vec<Enumerated<") {
+                format!("self.{name}.iter().map(|each| each.known().unwrap())")
+            } else if whole.starts_with("Enumerated<") {
+                format!("self.{name}.known().unwrap()")
+            } else if whole.starts_with("Option<") && !OPTIONS_TAKEN.contains(name) {
+                format!("{value}.unwrap()")
+            } else if matches!(whole, "i32" | "i64" | "u32") {
+                format!("self.{name}")
+            } else {
+                value
+            });
+        }
+        let (name, snake) = (&each.request.name, &each.snake);
+        let fields = start.takes.len() + usize::from(start.fills.is_some());
+        let _ = writeln!(
+            impls,
+            "impl Started for operations::{name} {{\n\
+             const FIELDS: usize = {fields};\n\
+             fn started(&self, client: &mut Client) -> Self {{\n\
+             client.{snake}({}).into_request()\n}}\n}}\n",
+            given.join(", ")
+        );
+        let _ = writeln!(all, "each.start::<operations::{name}>();");
+    }
+    Ok(format!(
+        "// {notice}\n\n\
+         //! The shortcuts of the operations, called with the values of a request.\n\n\
+         use kmipkit::Client;\n\
+         use kmipkit::protocol::operations::{{self, Operation}};\n\n\
+         /// A request that a shortcut makes from the values of this one.\n\
+         pub trait Started: Operation {{\n\
+         /// How many fields it has at least.\n\
+         const FIELDS: usize;\n\
+         fn started(&self, client: &mut Client) -> Self;\n}}\n\n\
+         /// What is done with each of them.\n\
+         pub trait Each {{\nfn start<O: Started>(&mut self);\n}}\n\n\
+         {impls}\n\
+         pub fn all(each: &mut impl Each) {{\n{all}}}\n"
+    ))
+}
+
+/// The fields that the calls of Rust take as they are, with none to clear them.
+const OPTIONS_TAKEN: [&str; 2] = ["defaults_information", "constraints"];

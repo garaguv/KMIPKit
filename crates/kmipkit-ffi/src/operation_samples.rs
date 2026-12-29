@@ -10,9 +10,12 @@ use std::fmt::{Debug, Write as _};
 use std::{env, fs};
 
 use kmipkit::Version;
+use kmipkit::protocol::attributes::CryptographicParameters;
 use kmipkit::protocol::message::{RequestBatchItem, RequestMessage};
 use kmipkit::protocol::objects::{ManagedObject, PasswordCredential};
-use kmipkit::protocol::operations::{Operation, Payload, Response};
+use kmipkit::protocol::operations::{
+    CapabilityInformation, DerivationParameters, Operation, Payload, Response, Right, Rights,
+};
 use kmipkit::protocol::{Error, Item};
 use kmipkit::spec::{Enumeration, Tag};
 use kmipkit::ttlv::{self, Ttlv, Value};
@@ -20,6 +23,7 @@ use kmipkit::ttlv::{self, Ttlv, Value};
 use crate::convert::Context;
 use crate::memory::kmip_owner;
 use crate::operations::Structure;
+use crate::samples;
 
 /// The list the tests of the bindings read.
 const LIST: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/operations.txt");
@@ -50,6 +54,44 @@ pub(crate) fn fit<T: Item>(version: Version, tag: Tag, values: [fn() -> T; 2]) -
     match full.encode(tag, version) {
         Ok(_) => full,
         Err(_) => values[1](),
+    }
+}
+
+/// Structures with every field but those of a later version.
+pub(crate) fn cryptographic_parameters_of_2() -> CryptographicParameters {
+    CryptographicParameters {
+        kem_algorithm: None,
+        deterministic: None,
+        context_string: None,
+        input_key_material: None,
+        internal: None,
+        external_mu: None,
+        random: None,
+        ..samples::cryptographic_parameters_full()
+    }
+}
+
+pub(crate) fn derivation_parameters_of_2() -> DerivationParameters {
+    DerivationParameters {
+        cryptographic_parameters: Some(cryptographic_parameters_of_2()),
+        ..samples::derivation_parameters_full()
+    }
+}
+
+pub(crate) fn rights_of_2() -> Rights {
+    let right = Right {
+        object_groups: None,
+        ..samples::right_full()
+    };
+    Rights {
+        rights: vec![right],
+    }
+}
+
+pub(crate) fn capability_information_of_2() -> CapabilityInformation {
+    CapabilityInformation {
+        performs_crl_checks: None,
+        ..samples::capability_information_full()
     }
 }
 

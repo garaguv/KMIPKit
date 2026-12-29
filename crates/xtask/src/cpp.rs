@@ -1237,6 +1237,7 @@ fn generate_operations_fields_hpp(operations: &[Operation], spec: &Spec) -> Resu
     let mut out = format!(
         "{NOTICE}\n\n\
          #pragma once\n\n\
+         #include <optional>\n\
          #include <stdexcept>\n\
          #include <string_view>\n\n\
          #include <kmipkit/kmipkit.hpp>\n\n\
@@ -1260,20 +1261,49 @@ fn generate_operations_fields_hpp(operations: &[Operation], spec: &Spec) -> Resu
             }
             out.push_str("}\n");
         }
+        // The shortcut of the operation, with the values of a request that has them all.
+        let shortcut = match starts::of(&operation.snake)? {
+            None => "nullptr".to_string(),
+            Some(start) => {
+                let mut given = Vec::new();
+                for name in start.takes {
+                    let field = operation.request.fields.iter();
+                    let field = field.clone().find(|field| field.name == *name);
+                    let field = field.ok_or_else(|| format!("{method}: no field {name}"))?;
+                    let member = types::name_of(field);
+                    given.push(if (operation.snake.as_str(), *name) == starts::ONE {
+                        format!("request.{member}.at(0)")
+                    } else {
+                        format!("said(request.{member})")
+                    });
+                }
+                format!(
+                    "[](auto& on, [[maybe_unused]] const {request}& request) {{ return on.{method}({}); }}",
+                    given.join(", ")
+                )
+            }
+        };
         let _ = writeln!(
             uses,
             "    if (name == \"{}\") {{\n\
              \x20       return use({request}{{}},\n\
              \x20           [](auto& on, const {request}& request) {{ return on.{method}(request); }},\n\
-             \x20           [](Batch& batch, const {request}& request) {{ return batch.add_{method}(request); }});\n\
+             \x20           [](Batch& batch, const {request}& request) {{ return batch.add_{method}(request); }},\n\
+             \x20           {shortcut});\n\
              \x20   }}",
             operation.variant
         );
     }
     let _ = writeln!(
         out,
-        "\n/// Calls `use` with an empty request of the operation named, what calls its method of a\n\
-         /// client or of an asynchronous pool, and what adds it to a batch.\n\
+        "\n/// What a field has, which may be one that can be absent.\n\
+         template <typename T>\n\
+         T said(const T& value) {{\n    return value;\n}}\n\
+         template <typename T>\n\
+         T said(const std::optional<T>& value) {{\n    return value.value();\n}}\n\n\
+         /// Calls `use` with an empty request of the operation named, what calls its method of a\n\
+         /// client or of an asynchronous pool, what adds it to a batch, and what calls its\n\
+         /// shortcut with the values of a request (null for those that are written by hand).\n\
          template <typename Use>\n\
          void with_operation(std::string_view name, Use&& use) {{\n\
          {uses}\

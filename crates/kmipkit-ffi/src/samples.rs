@@ -18,57 +18,57 @@ use crate::generated::{self, types};
 use crate::operation_samples::{Given, OperationSample, fit, operation, password, vendor_field};
 use crate::types::tests::{Sample, attribute, item, sample};
 
-fn protocol_version_full() -> kmipkit::protocol::operations::ProtocolVersion {
+pub(crate) fn protocol_version_full() -> kmipkit::protocol::operations::ProtocolVersion {
     kmipkit::protocol::operations::ProtocolVersion { major: 1, minor: 2 }
 }
 
-fn protocol_version_minimal() -> kmipkit::protocol::operations::ProtocolVersion {
+pub(crate) fn protocol_version_minimal() -> kmipkit::protocol::operations::ProtocolVersion {
     kmipkit::protocol::operations::ProtocolVersion { major: 1, minor: 2 }
 }
 
-fn name_full() -> kmipkit::protocol::attributes::Name {
+pub(crate) fn name_full() -> kmipkit::protocol::attributes::Name {
     kmipkit::protocol::attributes::Name {
         value: "value é 1".to_string(),
         name_type: Enumerated::from_value(1),
     }
 }
 
-fn name_minimal() -> kmipkit::protocol::attributes::Name {
+pub(crate) fn name_minimal() -> kmipkit::protocol::attributes::Name {
     kmipkit::protocol::attributes::Name {
         value: "value é 1".to_string(),
         name_type: Enumerated::from_value(1),
     }
 }
 
-fn rotate_name_full() -> kmipkit::protocol::attributes::RotateName {
+pub(crate) fn rotate_name_full() -> kmipkit::protocol::attributes::RotateName {
     kmipkit::protocol::attributes::RotateName {
         value: "value é 1".to_string(),
         name_type: Enumerated::from_value(1),
     }
 }
 
-fn rotate_name_minimal() -> kmipkit::protocol::attributes::RotateName {
+pub(crate) fn rotate_name_minimal() -> kmipkit::protocol::attributes::RotateName {
     kmipkit::protocol::attributes::RotateName {
         value: "value é 1".to_string(),
         name_type: Enumerated::from_value(1),
     }
 }
 
-fn alternative_name_full() -> kmipkit::protocol::attributes::AlternativeName {
+pub(crate) fn alternative_name_full() -> kmipkit::protocol::attributes::AlternativeName {
     kmipkit::protocol::attributes::AlternativeName {
         value: "value é 1".to_string(),
         name_type: Enumerated::from_value(1),
     }
 }
 
-fn alternative_name_minimal() -> kmipkit::protocol::attributes::AlternativeName {
+pub(crate) fn alternative_name_minimal() -> kmipkit::protocol::attributes::AlternativeName {
     kmipkit::protocol::attributes::AlternativeName {
         value: "value é 1".to_string(),
         name_type: Enumerated::from_value(1),
     }
 }
 
-fn application_specific_information_full()
+pub(crate) fn application_specific_information_full()
 -> kmipkit::protocol::attributes::ApplicationSpecificInformation {
     kmipkit::protocol::attributes::ApplicationSpecificInformation {
         namespace: "namespace é 1".to_string(),
@@ -76,7 +76,7 @@ fn application_specific_information_full()
     }
 }
 
-fn application_specific_information_minimal()
+pub(crate) fn application_specific_information_minimal()
 -> kmipkit::protocol::attributes::ApplicationSpecificInformation {
     kmipkit::protocol::attributes::ApplicationSpecificInformation {
         namespace: "namespace é 1".to_string(),
@@ -84,7 +84,7 @@ fn application_specific_information_minimal()
     }
 }
 
-fn cryptographic_domain_parameters_full()
+pub(crate) fn cryptographic_domain_parameters_full()
 -> kmipkit::protocol::attributes::CryptographicDomainParameters {
     kmipkit::protocol::attributes::CryptographicDomainParameters {
         qlength: Some(1),
@@ -92,7 +92,7 @@ fn cryptographic_domain_parameters_full()
     }
 }
 
-fn cryptographic_domain_parameters_minimal()
+pub(crate) fn cryptographic_domain_parameters_minimal()
 -> kmipkit::protocol::attributes::CryptographicDomainParameters {
     kmipkit::protocol::attributes::CryptographicDomainParameters {
         qlength: None,
@@ -100,7 +100,8 @@ fn cryptographic_domain_parameters_minimal()
     }
 }
 
-fn cryptographic_parameters_full() -> kmipkit::protocol::attributes::CryptographicParameters {
+pub(crate) fn cryptographic_parameters_full()
+-> kmipkit::protocol::attributes::CryptographicParameters {
     kmipkit::protocol::attributes::CryptographicParameters {
         block_cipher_mode: Some(Enumerated::from_value(1)),
         padding_method: Some(Enumerated::from_value(1)),
@@ -130,7 +131,8 @@ fn cryptographic_parameters_full() -> kmipkit::protocol::attributes::Cryptograph
     }
 }
 
-fn cryptographic_parameters_minimal() -> kmipkit::protocol::attributes::CryptographicParameters {
+pub(crate) fn cryptographic_parameters_minimal()
+-> kmipkit::protocol::attributes::CryptographicParameters {
     kmipkit::protocol::attributes::CryptographicParameters {
         block_cipher_mode: None,
         padding_method: None,
@@ -160,7 +162,7 @@ fn cryptographic_parameters_minimal() -> kmipkit::protocol::attributes::Cryptogr
     }
 }
 
-fn digest_full() -> kmipkit::protocol::attributes::Digest {
+pub(crate) fn digest_full() -> kmipkit::protocol::attributes::Digest {
     kmipkit::protocol::attributes::Digest {
         hashing_algorithm: Enumerated::from_value(1),
         digest_value: Some(vec![33, 34, 35, 36, 37, 38, 39, 40]),
@@ -168,7 +170,7 @@ fn digest_full() -> kmipkit::protocol::attributes::Digest {
     }
 }
 
-fn digest_minimal() -> kmipkit::protocol::attributes::Digest {
+pub(crate) fn digest_minimal() -> kmipkit::protocol::attributes::Digest {
     kmipkit::protocol::attributes::Digest {
         hashing_algorithm: Enumerated::from_value(1),
         digest_value: None,
@@ -176,35 +178,35 @@ fn digest_minimal() -> kmipkit::protocol::attributes::Digest {
     }
 }
 
-fn key_value_location_full() -> kmipkit::protocol::attributes::KeyValueLocation {
+pub(crate) fn key_value_location_full() -> kmipkit::protocol::attributes::KeyValueLocation {
     kmipkit::protocol::attributes::KeyValueLocation {
         value: "value é 1".to_string(),
         location_type: Enumerated::from_value(1),
     }
 }
 
-fn key_value_location_minimal() -> kmipkit::protocol::attributes::KeyValueLocation {
+pub(crate) fn key_value_location_minimal() -> kmipkit::protocol::attributes::KeyValueLocation {
     kmipkit::protocol::attributes::KeyValueLocation {
         value: "value é 1".to_string(),
         location_type: Enumerated::from_value(1),
     }
 }
 
-fn link_full() -> kmipkit::protocol::attributes::Link {
+pub(crate) fn link_full() -> kmipkit::protocol::attributes::Link {
     kmipkit::protocol::attributes::Link {
         link_type: Enumerated::from_value(257),
         linked_object: Identifier::from("id-2"),
     }
 }
 
-fn link_minimal() -> kmipkit::protocol::attributes::Link {
+pub(crate) fn link_minimal() -> kmipkit::protocol::attributes::Link {
     kmipkit::protocol::attributes::Link {
         link_type: Enumerated::from_value(257),
         linked_object: Identifier::from("id-2"),
     }
 }
 
-fn rng_parameters_full() -> kmipkit::protocol::attributes::RngParameters {
+pub(crate) fn rng_parameters_full() -> kmipkit::protocol::attributes::RngParameters {
     kmipkit::protocol::attributes::RngParameters {
         rng_algorithm: Enumerated::from_value(1),
         cryptographic_algorithm: Some(Enumerated::from_value(1)),
@@ -217,7 +219,7 @@ fn rng_parameters_full() -> kmipkit::protocol::attributes::RngParameters {
     }
 }
 
-fn rng_parameters_minimal() -> kmipkit::protocol::attributes::RngParameters {
+pub(crate) fn rng_parameters_minimal() -> kmipkit::protocol::attributes::RngParameters {
     kmipkit::protocol::attributes::RngParameters {
         rng_algorithm: Enumerated::from_value(1),
         cryptographic_algorithm: None,
@@ -230,35 +232,35 @@ fn rng_parameters_minimal() -> kmipkit::protocol::attributes::RngParameters {
     }
 }
 
-fn revocation_reason_full() -> kmipkit::protocol::attributes::RevocationReason {
+pub(crate) fn revocation_reason_full() -> kmipkit::protocol::attributes::RevocationReason {
     kmipkit::protocol::attributes::RevocationReason {
         code: Enumerated::from_value(1),
         message: Some("message é 2".to_string()),
     }
 }
 
-fn revocation_reason_minimal() -> kmipkit::protocol::attributes::RevocationReason {
+pub(crate) fn revocation_reason_minimal() -> kmipkit::protocol::attributes::RevocationReason {
     kmipkit::protocol::attributes::RevocationReason {
         code: Enumerated::from_value(1),
         message: None,
     }
 }
 
-fn deactivation_reason_full() -> kmipkit::protocol::attributes::DeactivationReason {
+pub(crate) fn deactivation_reason_full() -> kmipkit::protocol::attributes::DeactivationReason {
     kmipkit::protocol::attributes::DeactivationReason {
         code: Enumerated::from_value(1),
         message: Some("message é 2".to_string()),
     }
 }
 
-fn deactivation_reason_minimal() -> kmipkit::protocol::attributes::DeactivationReason {
+pub(crate) fn deactivation_reason_minimal() -> kmipkit::protocol::attributes::DeactivationReason {
     kmipkit::protocol::attributes::DeactivationReason {
         code: Enumerated::from_value(1),
         message: None,
     }
 }
 
-fn usage_limits_full() -> kmipkit::protocol::attributes::UsageLimits {
+pub(crate) fn usage_limits_full() -> kmipkit::protocol::attributes::UsageLimits {
     kmipkit::protocol::attributes::UsageLimits {
         total: 1,
         count: Some(2),
@@ -266,7 +268,7 @@ fn usage_limits_full() -> kmipkit::protocol::attributes::UsageLimits {
     }
 }
 
-fn usage_limits_minimal() -> kmipkit::protocol::attributes::UsageLimits {
+pub(crate) fn usage_limits_minimal() -> kmipkit::protocol::attributes::UsageLimits {
     kmipkit::protocol::attributes::UsageLimits {
         total: 1,
         count: None,
@@ -274,22 +276,24 @@ fn usage_limits_minimal() -> kmipkit::protocol::attributes::UsageLimits {
     }
 }
 
-fn x509_certificate_identifier_full() -> kmipkit::protocol::attributes::X509CertificateIdentifier {
+pub(crate) fn x509_certificate_identifier_full()
+-> kmipkit::protocol::attributes::X509CertificateIdentifier {
     kmipkit::protocol::attributes::X509CertificateIdentifier {
         issuer_distinguished_name: vec![17, 18, 19, 20, 21, 22, 23, 24],
         certificate_serial_number: vec![33, 34, 35, 36, 37, 38, 39, 40],
     }
 }
 
-fn x509_certificate_identifier_minimal() -> kmipkit::protocol::attributes::X509CertificateIdentifier
+pub(crate) fn x509_certificate_identifier_minimal()
+-> kmipkit::protocol::attributes::X509CertificateIdentifier {
+    kmipkit::protocol::attributes::X509CertificateIdentifier {
+        issuer_distinguished_name: vec![17, 18, 19, 20, 21, 22, 23, 24],
+        certificate_serial_number: vec![33, 34, 35, 36, 37, 38, 39, 40],
+    }
+}
+
+pub(crate) fn x509_certificate_issuer_full() -> kmipkit::protocol::attributes::X509CertificateIssuer
 {
-    kmipkit::protocol::attributes::X509CertificateIdentifier {
-        issuer_distinguished_name: vec![17, 18, 19, 20, 21, 22, 23, 24],
-        certificate_serial_number: vec![33, 34, 35, 36, 37, 38, 39, 40],
-    }
-}
-
-fn x509_certificate_issuer_full() -> kmipkit::protocol::attributes::X509CertificateIssuer {
     kmipkit::protocol::attributes::X509CertificateIssuer {
         issuer_distinguished_name: vec![17, 18, 19, 20, 21, 22, 23, 24],
         issuer_alternative_names: vec![
@@ -299,14 +303,16 @@ fn x509_certificate_issuer_full() -> kmipkit::protocol::attributes::X509Certific
     }
 }
 
-fn x509_certificate_issuer_minimal() -> kmipkit::protocol::attributes::X509CertificateIssuer {
+pub(crate) fn x509_certificate_issuer_minimal()
+-> kmipkit::protocol::attributes::X509CertificateIssuer {
     kmipkit::protocol::attributes::X509CertificateIssuer {
         issuer_distinguished_name: vec![17, 18, 19, 20, 21, 22, 23, 24],
         issuer_alternative_names: Vec::new(),
     }
 }
 
-fn x509_certificate_subject_full() -> kmipkit::protocol::attributes::X509CertificateSubject {
+pub(crate) fn x509_certificate_subject_full()
+-> kmipkit::protocol::attributes::X509CertificateSubject {
     kmipkit::protocol::attributes::X509CertificateSubject {
         subject_distinguished_name: vec![17, 18, 19, 20, 21, 22, 23, 24],
         subject_alternative_names: vec![
@@ -316,14 +322,15 @@ fn x509_certificate_subject_full() -> kmipkit::protocol::attributes::X509Certifi
     }
 }
 
-fn x509_certificate_subject_minimal() -> kmipkit::protocol::attributes::X509CertificateSubject {
+pub(crate) fn x509_certificate_subject_minimal()
+-> kmipkit::protocol::attributes::X509CertificateSubject {
     kmipkit::protocol::attributes::X509CertificateSubject {
         subject_distinguished_name: vec![17, 18, 19, 20, 21, 22, 23, 24],
         subject_alternative_names: Vec::new(),
     }
 }
 
-fn vendor_attribute_full() -> crate::mirror::VendorAttribute {
+pub(crate) fn vendor_attribute_full() -> crate::mirror::VendorAttribute {
     crate::mirror::VendorAttribute {
         vendor_identification: "x.vendor_1".to_string(),
         attribute_name: "attribute_name é 2".to_string(),
@@ -331,7 +338,7 @@ fn vendor_attribute_full() -> crate::mirror::VendorAttribute {
     }
 }
 
-fn vendor_attribute_minimal() -> crate::mirror::VendorAttribute {
+pub(crate) fn vendor_attribute_minimal() -> crate::mirror::VendorAttribute {
     crate::mirror::VendorAttribute {
         vendor_identification: "x.vendor_1".to_string(),
         attribute_name: "attribute_name é 2".to_string(),
@@ -339,21 +346,21 @@ fn vendor_attribute_minimal() -> crate::mirror::VendorAttribute {
     }
 }
 
-fn key_information_full() -> kmipkit::protocol::objects::KeyInformation {
+pub(crate) fn key_information_full() -> kmipkit::protocol::objects::KeyInformation {
     kmipkit::protocol::objects::KeyInformation {
         unique_identifier: Identifier::from("id-1"),
         cryptographic_parameters: Some(cryptographic_parameters_full().try_into().unwrap()),
     }
 }
 
-fn key_information_minimal() -> kmipkit::protocol::objects::KeyInformation {
+pub(crate) fn key_information_minimal() -> kmipkit::protocol::objects::KeyInformation {
     kmipkit::protocol::objects::KeyInformation {
         unique_identifier: Identifier::from("id-1"),
         cryptographic_parameters: None,
     }
 }
 
-fn key_wrapping_data_full() -> kmipkit::protocol::objects::KeyWrappingData {
+pub(crate) fn key_wrapping_data_full() -> kmipkit::protocol::objects::KeyWrappingData {
     kmipkit::protocol::objects::KeyWrappingData {
         wrapping_method: Enumerated::from_value(1),
         encryption_key_information: Some(key_information_full().try_into().unwrap()),
@@ -364,7 +371,7 @@ fn key_wrapping_data_full() -> kmipkit::protocol::objects::KeyWrappingData {
     }
 }
 
-fn key_wrapping_data_minimal() -> kmipkit::protocol::objects::KeyWrappingData {
+pub(crate) fn key_wrapping_data_minimal() -> kmipkit::protocol::objects::KeyWrappingData {
     kmipkit::protocol::objects::KeyWrappingData {
         wrapping_method: Enumerated::from_value(1),
         encryption_key_information: None,
@@ -375,7 +382,8 @@ fn key_wrapping_data_minimal() -> kmipkit::protocol::objects::KeyWrappingData {
     }
 }
 
-fn key_wrapping_specification_full() -> kmipkit::protocol::operations::KeyWrappingSpecification {
+pub(crate) fn key_wrapping_specification_full()
+-> kmipkit::protocol::operations::KeyWrappingSpecification {
     kmipkit::protocol::operations::KeyWrappingSpecification {
         wrapping_method: Enumerated::from_value(1),
         encryption_key_information: Some(key_information_full().try_into().unwrap()),
@@ -388,7 +396,8 @@ fn key_wrapping_specification_full() -> kmipkit::protocol::operations::KeyWrappi
     }
 }
 
-fn key_wrapping_specification_minimal() -> kmipkit::protocol::operations::KeyWrappingSpecification {
+pub(crate) fn key_wrapping_specification_minimal()
+-> kmipkit::protocol::operations::KeyWrappingSpecification {
     kmipkit::protocol::operations::KeyWrappingSpecification {
         wrapping_method: Enumerated::from_value(1),
         encryption_key_information: None,
@@ -398,19 +407,19 @@ fn key_wrapping_specification_minimal() -> kmipkit::protocol::operations::KeyWra
     }
 }
 
-fn transparent_symmetric_key_full() -> crate::mirror::TransparentSymmetricKey {
+pub(crate) fn transparent_symmetric_key_full() -> crate::mirror::TransparentSymmetricKey {
     crate::mirror::TransparentSymmetricKey {
         key: Secret::from(vec![17, 18, 19, 20, 21, 22, 23, 24]),
     }
 }
 
-fn transparent_symmetric_key_minimal() -> crate::mirror::TransparentSymmetricKey {
+pub(crate) fn transparent_symmetric_key_minimal() -> crate::mirror::TransparentSymmetricKey {
     crate::mirror::TransparentSymmetricKey {
         key: Secret::from(vec![17, 18, 19, 20, 21, 22, 23, 24]),
     }
 }
 
-fn transparent_dsa_private_key_full() -> crate::mirror::TransparentDsaPrivateKey {
+pub(crate) fn transparent_dsa_private_key_full() -> crate::mirror::TransparentDsaPrivateKey {
     crate::mirror::TransparentDsaPrivateKey {
         p: vec![17, 18, 19, 20, 21, 22, 23, 24],
         q: vec![33, 34, 35, 36, 37, 38, 39, 40],
@@ -419,7 +428,7 @@ fn transparent_dsa_private_key_full() -> crate::mirror::TransparentDsaPrivateKey
     }
 }
 
-fn transparent_dsa_private_key_minimal() -> crate::mirror::TransparentDsaPrivateKey {
+pub(crate) fn transparent_dsa_private_key_minimal() -> crate::mirror::TransparentDsaPrivateKey {
     crate::mirror::TransparentDsaPrivateKey {
         p: vec![17, 18, 19, 20, 21, 22, 23, 24],
         q: vec![33, 34, 35, 36, 37, 38, 39, 40],
@@ -428,7 +437,7 @@ fn transparent_dsa_private_key_minimal() -> crate::mirror::TransparentDsaPrivate
     }
 }
 
-fn transparent_dsa_public_key_full() -> crate::mirror::TransparentDsaPublicKey {
+pub(crate) fn transparent_dsa_public_key_full() -> crate::mirror::TransparentDsaPublicKey {
     crate::mirror::TransparentDsaPublicKey {
         p: vec![17, 18, 19, 20, 21, 22, 23, 24],
         q: vec![33, 34, 35, 36, 37, 38, 39, 40],
@@ -437,7 +446,7 @@ fn transparent_dsa_public_key_full() -> crate::mirror::TransparentDsaPublicKey {
     }
 }
 
-fn transparent_dsa_public_key_minimal() -> crate::mirror::TransparentDsaPublicKey {
+pub(crate) fn transparent_dsa_public_key_minimal() -> crate::mirror::TransparentDsaPublicKey {
     crate::mirror::TransparentDsaPublicKey {
         p: vec![17, 18, 19, 20, 21, 22, 23, 24],
         q: vec![33, 34, 35, 36, 37, 38, 39, 40],
@@ -446,7 +455,7 @@ fn transparent_dsa_public_key_minimal() -> crate::mirror::TransparentDsaPublicKe
     }
 }
 
-fn transparent_rsa_private_key_full() -> crate::mirror::TransparentRsaPrivateKey {
+pub(crate) fn transparent_rsa_private_key_full() -> crate::mirror::TransparentRsaPrivateKey {
     crate::mirror::TransparentRsaPrivateKey {
         modulus: vec![17, 18, 19, 20, 21, 22, 23, 24],
         private_exponent: Some(Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40])),
@@ -459,7 +468,7 @@ fn transparent_rsa_private_key_full() -> crate::mirror::TransparentRsaPrivateKey
     }
 }
 
-fn transparent_rsa_private_key_minimal() -> crate::mirror::TransparentRsaPrivateKey {
+pub(crate) fn transparent_rsa_private_key_minimal() -> crate::mirror::TransparentRsaPrivateKey {
     crate::mirror::TransparentRsaPrivateKey {
         modulus: vec![17, 18, 19, 20, 21, 22, 23, 24],
         private_exponent: None,
@@ -472,21 +481,21 @@ fn transparent_rsa_private_key_minimal() -> crate::mirror::TransparentRsaPrivate
     }
 }
 
-fn transparent_rsa_public_key_full() -> crate::mirror::TransparentRsaPublicKey {
+pub(crate) fn transparent_rsa_public_key_full() -> crate::mirror::TransparentRsaPublicKey {
     crate::mirror::TransparentRsaPublicKey {
         modulus: vec![17, 18, 19, 20, 21, 22, 23, 24],
         public_exponent: vec![33, 34, 35, 36, 37, 38, 39, 40],
     }
 }
 
-fn transparent_rsa_public_key_minimal() -> crate::mirror::TransparentRsaPublicKey {
+pub(crate) fn transparent_rsa_public_key_minimal() -> crate::mirror::TransparentRsaPublicKey {
     crate::mirror::TransparentRsaPublicKey {
         modulus: vec![17, 18, 19, 20, 21, 22, 23, 24],
         public_exponent: vec![33, 34, 35, 36, 37, 38, 39, 40],
     }
 }
 
-fn transparent_dh_private_key_full() -> crate::mirror::TransparentDhPrivateKey {
+pub(crate) fn transparent_dh_private_key_full() -> crate::mirror::TransparentDhPrivateKey {
     crate::mirror::TransparentDhPrivateKey {
         p: vec![17, 18, 19, 20, 21, 22, 23, 24],
         q: Some(vec![33, 34, 35, 36, 37, 38, 39, 40]),
@@ -496,7 +505,7 @@ fn transparent_dh_private_key_full() -> crate::mirror::TransparentDhPrivateKey {
     }
 }
 
-fn transparent_dh_private_key_minimal() -> crate::mirror::TransparentDhPrivateKey {
+pub(crate) fn transparent_dh_private_key_minimal() -> crate::mirror::TransparentDhPrivateKey {
     crate::mirror::TransparentDhPrivateKey {
         p: vec![17, 18, 19, 20, 21, 22, 23, 24],
         q: None,
@@ -506,7 +515,7 @@ fn transparent_dh_private_key_minimal() -> crate::mirror::TransparentDhPrivateKe
     }
 }
 
-fn transparent_dh_public_key_full() -> crate::mirror::TransparentDhPublicKey {
+pub(crate) fn transparent_dh_public_key_full() -> crate::mirror::TransparentDhPublicKey {
     crate::mirror::TransparentDhPublicKey {
         p: vec![17, 18, 19, 20, 21, 22, 23, 24],
         q: Some(vec![33, 34, 35, 36, 37, 38, 39, 40]),
@@ -516,7 +525,7 @@ fn transparent_dh_public_key_full() -> crate::mirror::TransparentDhPublicKey {
     }
 }
 
-fn transparent_dh_public_key_minimal() -> crate::mirror::TransparentDhPublicKey {
+pub(crate) fn transparent_dh_public_key_minimal() -> crate::mirror::TransparentDhPublicKey {
     crate::mirror::TransparentDhPublicKey {
         p: vec![17, 18, 19, 20, 21, 22, 23, 24],
         q: None,
@@ -526,49 +535,49 @@ fn transparent_dh_public_key_minimal() -> crate::mirror::TransparentDhPublicKey 
     }
 }
 
-fn transparent_ec_private_key_full() -> crate::mirror::TransparentEcPrivateKey {
+pub(crate) fn transparent_ec_private_key_full() -> crate::mirror::TransparentEcPrivateKey {
     crate::mirror::TransparentEcPrivateKey {
         recommended_curve: Enumerated::from_value(1),
         d: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
     }
 }
 
-fn transparent_ec_private_key_minimal() -> crate::mirror::TransparentEcPrivateKey {
+pub(crate) fn transparent_ec_private_key_minimal() -> crate::mirror::TransparentEcPrivateKey {
     crate::mirror::TransparentEcPrivateKey {
         recommended_curve: Enumerated::from_value(1),
         d: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
     }
 }
 
-fn transparent_ec_public_key_full() -> crate::mirror::TransparentEcPublicKey {
+pub(crate) fn transparent_ec_public_key_full() -> crate::mirror::TransparentEcPublicKey {
     crate::mirror::TransparentEcPublicKey {
         recommended_curve: Enumerated::from_value(1),
         q_string: vec![33, 34, 35, 36, 37, 38, 39, 40],
     }
 }
 
-fn transparent_ec_public_key_minimal() -> crate::mirror::TransparentEcPublicKey {
+pub(crate) fn transparent_ec_public_key_minimal() -> crate::mirror::TransparentEcPublicKey {
     crate::mirror::TransparentEcPublicKey {
         recommended_curve: Enumerated::from_value(1),
         q_string: vec![33, 34, 35, 36, 37, 38, 39, 40],
     }
 }
 
-fn seed_private_key_full() -> crate::mirror::SeedPrivateKey {
+pub(crate) fn seed_private_key_full() -> crate::mirror::SeedPrivateKey {
     crate::mirror::SeedPrivateKey {
         seed: Some(Secret::from(vec![17, 18, 19, 20, 21, 22, 23, 24])),
         key: Some(Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40])),
     }
 }
 
-fn seed_private_key_minimal() -> crate::mirror::SeedPrivateKey {
+pub(crate) fn seed_private_key_minimal() -> crate::mirror::SeedPrivateKey {
     crate::mirror::SeedPrivateKey {
         seed: None,
         key: None,
     }
 }
 
-fn key_block_full() -> crate::mirror::KeyBlock {
+pub(crate) fn key_block_full() -> crate::mirror::KeyBlock {
     crate::mirror::KeyBlock {
         key_format_type: Enumerated::from_value(1),
         key_compression_type: Some(Enumerated::from_value(1)),
@@ -582,7 +591,7 @@ fn key_block_full() -> crate::mirror::KeyBlock {
     }
 }
 
-fn key_block_minimal() -> crate::mirror::KeyBlock {
+pub(crate) fn key_block_minimal() -> crate::mirror::KeyBlock {
     crate::mirror::KeyBlock {
         key_format_type: Enumerated::from_value(1),
         key_compression_type: None,
@@ -596,7 +605,7 @@ fn key_block_minimal() -> crate::mirror::KeyBlock {
     }
 }
 
-fn key_block_structure() -> crate::mirror::KeyBlock {
+pub(crate) fn key_block_structure() -> crate::mirror::KeyBlock {
     crate::mirror::KeyBlock {
         key_format_type: Enumerated::from_value(7),
         key_compression_type: None,
@@ -610,7 +619,7 @@ fn key_block_structure() -> crate::mirror::KeyBlock {
     }
 }
 
-fn key_block_wrapped() -> crate::mirror::KeyBlock {
+pub(crate) fn key_block_wrapped() -> crate::mirror::KeyBlock {
     crate::mirror::KeyBlock {
         key_format_type: Enumerated::from_value(1),
         key_compression_type: None,
@@ -624,101 +633,101 @@ fn key_block_wrapped() -> crate::mirror::KeyBlock {
     }
 }
 
-fn certificate_full() -> kmipkit::protocol::objects::Certificate {
+pub(crate) fn certificate_full() -> kmipkit::protocol::objects::Certificate {
     kmipkit::protocol::objects::Certificate {
         certificate_type: Enumerated::from_value(1),
         certificate_value: vec![33, 34, 35, 36, 37, 38, 39, 40],
     }
 }
 
-fn certificate_minimal() -> kmipkit::protocol::objects::Certificate {
+pub(crate) fn certificate_minimal() -> kmipkit::protocol::objects::Certificate {
     kmipkit::protocol::objects::Certificate {
         certificate_type: Enumerated::from_value(1),
         certificate_value: vec![33, 34, 35, 36, 37, 38, 39, 40],
     }
 }
 
-fn certificate_request_full() -> kmipkit::protocol::objects::CertificateRequest {
+pub(crate) fn certificate_request_full() -> kmipkit::protocol::objects::CertificateRequest {
     kmipkit::protocol::objects::CertificateRequest {
         certificate_request_type: Enumerated::from_value(1),
         certificate_request_value: vec![33, 34, 35, 36, 37, 38, 39, 40],
     }
 }
 
-fn certificate_request_minimal() -> kmipkit::protocol::objects::CertificateRequest {
+pub(crate) fn certificate_request_minimal() -> kmipkit::protocol::objects::CertificateRequest {
     kmipkit::protocol::objects::CertificateRequest {
         certificate_request_type: Enumerated::from_value(1),
         certificate_request_value: vec![33, 34, 35, 36, 37, 38, 39, 40],
     }
 }
 
-fn opaque_object_full() -> kmipkit::protocol::objects::OpaqueObject {
+pub(crate) fn opaque_object_full() -> kmipkit::protocol::objects::OpaqueObject {
     kmipkit::protocol::objects::OpaqueObject {
         opaque_data_type: 0x8000_0001,
         opaque_data_value: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
     }
 }
 
-fn opaque_object_minimal() -> kmipkit::protocol::objects::OpaqueObject {
+pub(crate) fn opaque_object_minimal() -> kmipkit::protocol::objects::OpaqueObject {
     kmipkit::protocol::objects::OpaqueObject {
         opaque_data_type: 0x8000_0001,
         opaque_data_value: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
     }
 }
 
-fn pgp_key_full() -> kmipkit::protocol::objects::PgpKey {
+pub(crate) fn pgp_key_full() -> kmipkit::protocol::objects::PgpKey {
     kmipkit::protocol::objects::PgpKey {
         pgp_key_version: 1,
         key_block: key_block_full().try_into().unwrap(),
     }
 }
 
-fn pgp_key_minimal() -> kmipkit::protocol::objects::PgpKey {
+pub(crate) fn pgp_key_minimal() -> kmipkit::protocol::objects::PgpKey {
     kmipkit::protocol::objects::PgpKey {
         pgp_key_version: 1,
         key_block: key_block_minimal().try_into().unwrap(),
     }
 }
 
-fn private_key_full() -> crate::mirror::PrivateKey {
+pub(crate) fn private_key_full() -> crate::mirror::PrivateKey {
     crate::mirror::PrivateKey {
         key_block: key_block_full().try_into().unwrap(),
     }
 }
 
-fn private_key_minimal() -> crate::mirror::PrivateKey {
+pub(crate) fn private_key_minimal() -> crate::mirror::PrivateKey {
     crate::mirror::PrivateKey {
         key_block: key_block_minimal().try_into().unwrap(),
     }
 }
 
-fn public_key_full() -> crate::mirror::PublicKey {
+pub(crate) fn public_key_full() -> crate::mirror::PublicKey {
     crate::mirror::PublicKey {
         key_block: key_block_full().try_into().unwrap(),
     }
 }
 
-fn public_key_minimal() -> crate::mirror::PublicKey {
+pub(crate) fn public_key_minimal() -> crate::mirror::PublicKey {
     crate::mirror::PublicKey {
         key_block: key_block_minimal().try_into().unwrap(),
     }
 }
 
-fn secret_data_full() -> kmipkit::protocol::objects::SecretData {
+pub(crate) fn secret_data_full() -> kmipkit::protocol::objects::SecretData {
     kmipkit::protocol::objects::SecretData {
         secret_data_type: Enumerated::from_value(1),
         key_block: key_block_full().try_into().unwrap(),
     }
 }
 
-fn secret_data_minimal() -> kmipkit::protocol::objects::SecretData {
+pub(crate) fn secret_data_minimal() -> kmipkit::protocol::objects::SecretData {
     kmipkit::protocol::objects::SecretData {
         secret_data_type: Enumerated::from_value(1),
         key_block: key_block_minimal().try_into().unwrap(),
     }
 }
 
-fn split_key_full() -> kmipkit::protocol::objects::SplitKey {
+pub(crate) fn split_key_full() -> kmipkit::protocol::objects::SplitKey {
     kmipkit::protocol::objects::SplitKey {
         split_key_parts: 1,
         key_part_identifier: 2,
@@ -729,7 +738,7 @@ fn split_key_full() -> kmipkit::protocol::objects::SplitKey {
     }
 }
 
-fn split_key_minimal() -> kmipkit::protocol::objects::SplitKey {
+pub(crate) fn split_key_minimal() -> kmipkit::protocol::objects::SplitKey {
     kmipkit::protocol::objects::SplitKey {
         split_key_parts: 1,
         key_part_identifier: 2,
@@ -740,19 +749,19 @@ fn split_key_minimal() -> kmipkit::protocol::objects::SplitKey {
     }
 }
 
-fn symmetric_key_full() -> crate::mirror::SymmetricKey {
+pub(crate) fn symmetric_key_full() -> crate::mirror::SymmetricKey {
     crate::mirror::SymmetricKey {
         key_block: key_block_full().try_into().unwrap(),
     }
 }
 
-fn symmetric_key_minimal() -> crate::mirror::SymmetricKey {
+pub(crate) fn symmetric_key_minimal() -> crate::mirror::SymmetricKey {
     crate::mirror::SymmetricKey {
         key_block: key_block_minimal().try_into().unwrap(),
     }
 }
 
-fn password_credential_full() -> kmipkit::protocol::objects::PasswordCredential {
+pub(crate) fn password_credential_full() -> kmipkit::protocol::objects::PasswordCredential {
     kmipkit::protocol::objects::PasswordCredential {
         password: Some(Secret::from("password é 1")),
         password_salt: Some(vec![33, 34, 35, 36, 37, 38, 39, 40]),
@@ -762,7 +771,7 @@ fn password_credential_full() -> kmipkit::protocol::objects::PasswordCredential 
     }
 }
 
-fn password_credential_minimal() -> kmipkit::protocol::objects::PasswordCredential {
+pub(crate) fn password_credential_minimal() -> kmipkit::protocol::objects::PasswordCredential {
     kmipkit::protocol::objects::PasswordCredential {
         password: None,
         password_salt: None,
@@ -772,7 +781,7 @@ fn password_credential_minimal() -> kmipkit::protocol::objects::PasswordCredenti
     }
 }
 
-fn device_credential_full() -> kmipkit::protocol::objects::DeviceCredential {
+pub(crate) fn device_credential_full() -> kmipkit::protocol::objects::DeviceCredential {
     kmipkit::protocol::objects::DeviceCredential {
         device_serial_number: Some("device_serial_number é 1".to_string()),
         device_identifier: Some("device_identifier é 2".to_string()),
@@ -782,7 +791,7 @@ fn device_credential_full() -> kmipkit::protocol::objects::DeviceCredential {
     }
 }
 
-fn device_credential_minimal() -> kmipkit::protocol::objects::DeviceCredential {
+pub(crate) fn device_credential_minimal() -> kmipkit::protocol::objects::DeviceCredential {
     kmipkit::protocol::objects::DeviceCredential {
         device_serial_number: None,
         device_identifier: None,
@@ -792,7 +801,7 @@ fn device_credential_minimal() -> kmipkit::protocol::objects::DeviceCredential {
     }
 }
 
-fn otp_credential_full() -> kmipkit::protocol::objects::OtpCredential {
+pub(crate) fn otp_credential_full() -> kmipkit::protocol::objects::OtpCredential {
     kmipkit::protocol::objects::OtpCredential {
         otp_algorithm: Enumerated::from_value(1),
         otp_digest: Some(Enumerated::from_value(1)),
@@ -803,7 +812,7 @@ fn otp_credential_full() -> kmipkit::protocol::objects::OtpCredential {
     }
 }
 
-fn otp_credential_minimal() -> kmipkit::protocol::objects::OtpCredential {
+pub(crate) fn otp_credential_minimal() -> kmipkit::protocol::objects::OtpCredential {
     kmipkit::protocol::objects::OtpCredential {
         otp_algorithm: Enumerated::from_value(1),
         otp_digest: None,
@@ -814,7 +823,8 @@ fn otp_credential_minimal() -> kmipkit::protocol::objects::OtpCredential {
     }
 }
 
-fn hashed_password_credential_full() -> kmipkit::protocol::objects::HashedPasswordCredential {
+pub(crate) fn hashed_password_credential_full()
+-> kmipkit::protocol::objects::HashedPasswordCredential {
     kmipkit::protocol::objects::HashedPasswordCredential {
         hashing_algorithm: Some(Enumerated::from_value(1)),
         hashed_username_password: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
@@ -822,7 +832,8 @@ fn hashed_password_credential_full() -> kmipkit::protocol::objects::HashedPasswo
     }
 }
 
-fn hashed_password_credential_minimal() -> kmipkit::protocol::objects::HashedPasswordCredential {
+pub(crate) fn hashed_password_credential_minimal()
+-> kmipkit::protocol::objects::HashedPasswordCredential {
     kmipkit::protocol::objects::HashedPasswordCredential {
         hashing_algorithm: None,
         hashed_username_password: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
@@ -830,49 +841,51 @@ fn hashed_password_credential_minimal() -> kmipkit::protocol::objects::HashedPas
     }
 }
 
-fn nonce_full() -> kmipkit::protocol::credential::Nonce {
+pub(crate) fn nonce_full() -> kmipkit::protocol::credential::Nonce {
     kmipkit::protocol::credential::Nonce {
         id: vec![17, 18, 19, 20, 21, 22, 23, 24],
         value: vec![33, 34, 35, 36, 37, 38, 39, 40],
     }
 }
 
-fn nonce_minimal() -> kmipkit::protocol::credential::Nonce {
+pub(crate) fn nonce_minimal() -> kmipkit::protocol::credential::Nonce {
     kmipkit::protocol::credential::Nonce {
         id: vec![17, 18, 19, 20, 21, 22, 23, 24],
         value: vec![33, 34, 35, 36, 37, 38, 39, 40],
     }
 }
 
-fn ticket_full() -> kmipkit::protocol::credential::Ticket {
+pub(crate) fn ticket_full() -> kmipkit::protocol::credential::Ticket {
     kmipkit::protocol::credential::Ticket {
         ticket_type: Enumerated::from_value(1),
         ticket_value: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
     }
 }
 
-fn ticket_minimal() -> kmipkit::protocol::credential::Ticket {
+pub(crate) fn ticket_minimal() -> kmipkit::protocol::credential::Ticket {
     kmipkit::protocol::credential::Ticket {
         ticket_type: Enumerated::from_value(1),
         ticket_value: Secret::from(vec![33, 34, 35, 36, 37, 38, 39, 40]),
     }
 }
 
-fn credential_username_and_password_full() -> crate::mirror::CredentialUsernameAndPassword {
+pub(crate) fn credential_username_and_password_full() -> crate::mirror::CredentialUsernameAndPassword
+{
     crate::mirror::CredentialUsernameAndPassword {
         username: "username é 1".to_string(),
         password: Some(Secret::from("password é 2")),
     }
 }
 
-fn credential_username_and_password_minimal() -> crate::mirror::CredentialUsernameAndPassword {
+pub(crate) fn credential_username_and_password_minimal()
+-> crate::mirror::CredentialUsernameAndPassword {
     crate::mirror::CredentialUsernameAndPassword {
         username: "username é 1".to_string(),
         password: None,
     }
 }
 
-fn credential_device_full() -> crate::mirror::CredentialDevice {
+pub(crate) fn credential_device_full() -> crate::mirror::CredentialDevice {
     crate::mirror::CredentialDevice {
         device_serial_number: Some("device_serial_number é 1".to_string()),
         password: Some(Secret::from("password é 2")),
@@ -883,7 +896,7 @@ fn credential_device_full() -> crate::mirror::CredentialDevice {
     }
 }
 
-fn credential_device_minimal() -> crate::mirror::CredentialDevice {
+pub(crate) fn credential_device_minimal() -> crate::mirror::CredentialDevice {
     crate::mirror::CredentialDevice {
         device_serial_number: None,
         password: None,
@@ -894,7 +907,7 @@ fn credential_device_minimal() -> crate::mirror::CredentialDevice {
     }
 }
 
-fn credential_attestation_full() -> crate::mirror::CredentialAttestation {
+pub(crate) fn credential_attestation_full() -> crate::mirror::CredentialAttestation {
     crate::mirror::CredentialAttestation {
         nonce: nonce_full().try_into().unwrap(),
         attestation_type: Enumerated::from_value(1),
@@ -903,7 +916,7 @@ fn credential_attestation_full() -> crate::mirror::CredentialAttestation {
     }
 }
 
-fn credential_attestation_minimal() -> crate::mirror::CredentialAttestation {
+pub(crate) fn credential_attestation_minimal() -> crate::mirror::CredentialAttestation {
     crate::mirror::CredentialAttestation {
         nonce: nonce_minimal().try_into().unwrap(),
         attestation_type: Enumerated::from_value(1),
@@ -912,7 +925,7 @@ fn credential_attestation_minimal() -> crate::mirror::CredentialAttestation {
     }
 }
 
-fn credential_one_time_password_full() -> crate::mirror::CredentialOneTimePassword {
+pub(crate) fn credential_one_time_password_full() -> crate::mirror::CredentialOneTimePassword {
     crate::mirror::CredentialOneTimePassword {
         username: "username é 1".to_string(),
         password: Some(Secret::from("password é 2")),
@@ -920,7 +933,7 @@ fn credential_one_time_password_full() -> crate::mirror::CredentialOneTimePasswo
     }
 }
 
-fn credential_one_time_password_minimal() -> crate::mirror::CredentialOneTimePassword {
+pub(crate) fn credential_one_time_password_minimal() -> crate::mirror::CredentialOneTimePassword {
     crate::mirror::CredentialOneTimePassword {
         username: "username é 1".to_string(),
         password: None,
@@ -928,7 +941,7 @@ fn credential_one_time_password_minimal() -> crate::mirror::CredentialOneTimePas
     }
 }
 
-fn credential_hashed_password_full() -> crate::mirror::CredentialHashedPassword {
+pub(crate) fn credential_hashed_password_full() -> crate::mirror::CredentialHashedPassword {
     crate::mirror::CredentialHashedPassword {
         username: "username é 1".to_string(),
         timestamp: 2,
@@ -937,7 +950,7 @@ fn credential_hashed_password_full() -> crate::mirror::CredentialHashedPassword 
     }
 }
 
-fn credential_hashed_password_minimal() -> crate::mirror::CredentialHashedPassword {
+pub(crate) fn credential_hashed_password_minimal() -> crate::mirror::CredentialHashedPassword {
     crate::mirror::CredentialHashedPassword {
         username: "username é 1".to_string(),
         timestamp: 2,
@@ -946,19 +959,19 @@ fn credential_hashed_password_minimal() -> crate::mirror::CredentialHashedPasswo
     }
 }
 
-fn credential_ticket_full() -> crate::mirror::CredentialTicket {
+pub(crate) fn credential_ticket_full() -> crate::mirror::CredentialTicket {
     crate::mirror::CredentialTicket {
         ticket: ticket_full().try_into().unwrap(),
     }
 }
 
-fn credential_ticket_minimal() -> crate::mirror::CredentialTicket {
+pub(crate) fn credential_ticket_minimal() -> crate::mirror::CredentialTicket {
     crate::mirror::CredentialTicket {
         ticket: ticket_minimal().try_into().unwrap(),
     }
 }
 
-fn credential_password_full() -> crate::mirror::CredentialPassword {
+pub(crate) fn credential_password_full() -> crate::mirror::CredentialPassword {
     crate::mirror::CredentialPassword {
         password: Some(Secret::from("password é 1")),
         password_salt: Some(vec![33, 34, 35, 36, 37, 38, 39, 40]),
@@ -968,7 +981,7 @@ fn credential_password_full() -> crate::mirror::CredentialPassword {
     }
 }
 
-fn credential_password_minimal() -> crate::mirror::CredentialPassword {
+pub(crate) fn credential_password_minimal() -> crate::mirror::CredentialPassword {
     crate::mirror::CredentialPassword {
         password: Some(Secret::from("password é 1")),
         password_salt: None,
@@ -978,21 +991,21 @@ fn credential_password_minimal() -> crate::mirror::CredentialPassword {
     }
 }
 
-fn credential_certificate_full() -> crate::mirror::CredentialCertificate {
+pub(crate) fn credential_certificate_full() -> crate::mirror::CredentialCertificate {
     crate::mirror::CredentialCertificate {
         certificate_type: Enumerated::from_value(1),
         certificate_value: vec![33, 34, 35, 36, 37, 38, 39, 40],
     }
 }
 
-fn credential_certificate_minimal() -> crate::mirror::CredentialCertificate {
+pub(crate) fn credential_certificate_minimal() -> crate::mirror::CredentialCertificate {
     crate::mirror::CredentialCertificate {
         certificate_type: Enumerated::from_value(1),
         certificate_value: vec![33, 34, 35, 36, 37, 38, 39, 40],
     }
 }
 
-fn derivation_parameters_full() -> kmipkit::protocol::operations::DerivationParameters {
+pub(crate) fn derivation_parameters_full() -> kmipkit::protocol::operations::DerivationParameters {
     kmipkit::protocol::operations::DerivationParameters {
         cryptographic_parameters: Some(cryptographic_parameters_full().try_into().unwrap()),
         initialization_vector: Some(vec![33, 34, 35, 36, 37, 38, 39, 40]),
@@ -1005,7 +1018,8 @@ fn derivation_parameters_full() -> kmipkit::protocol::operations::DerivationPara
     }
 }
 
-fn derivation_parameters_minimal() -> kmipkit::protocol::operations::DerivationParameters {
+pub(crate) fn derivation_parameters_minimal() -> kmipkit::protocol::operations::DerivationParameters
+{
     kmipkit::protocol::operations::DerivationParameters {
         cryptographic_parameters: None,
         initialization_vector: None,
@@ -1015,41 +1029,41 @@ fn derivation_parameters_minimal() -> kmipkit::protocol::operations::DerivationP
     }
 }
 
-fn operations_full() -> kmipkit::protocol::operations::Operations {
+pub(crate) fn operations_full() -> kmipkit::protocol::operations::Operations {
     kmipkit::protocol::operations::Operations {
         operations: vec![Enumerated::from_value(1), Enumerated::from_value(1)],
     }
 }
 
-fn operations_minimal() -> kmipkit::protocol::operations::Operations {
+pub(crate) fn operations_minimal() -> kmipkit::protocol::operations::Operations {
     kmipkit::protocol::operations::Operations {
         operations: Vec::new(),
     }
 }
 
-fn object_types_full() -> kmipkit::protocol::operations::ObjectTypes {
+pub(crate) fn object_types_full() -> kmipkit::protocol::operations::ObjectTypes {
     kmipkit::protocol::operations::ObjectTypes {
         object_types: vec![Enumerated::from_value(1), Enumerated::from_value(1)],
     }
 }
 
-fn object_types_minimal() -> kmipkit::protocol::operations::ObjectTypes {
+pub(crate) fn object_types_minimal() -> kmipkit::protocol::operations::ObjectTypes {
     kmipkit::protocol::operations::ObjectTypes {
         object_types: Vec::new(),
     }
 }
 
-fn object_groups_full() -> kmipkit::protocol::operations::ObjectGroups {
+pub(crate) fn object_groups_full() -> kmipkit::protocol::operations::ObjectGroups {
     kmipkit::protocol::operations::ObjectGroups {
         groups: vec![Identifier::from("id-1"), Identifier::from("id-2")],
     }
 }
 
-fn object_groups_minimal() -> kmipkit::protocol::operations::ObjectGroups {
+pub(crate) fn object_groups_minimal() -> kmipkit::protocol::operations::ObjectGroups {
     kmipkit::protocol::operations::ObjectGroups { groups: Vec::new() }
 }
 
-fn object_defaults_full() -> kmipkit::protocol::operations::ObjectDefaults {
+pub(crate) fn object_defaults_full() -> kmipkit::protocol::operations::ObjectDefaults {
     kmipkit::protocol::operations::ObjectDefaults {
         object_type: Some(Enumerated::from_value(1)),
         object_types: Some(object_types_full().try_into().unwrap()),
@@ -1058,7 +1072,7 @@ fn object_defaults_full() -> kmipkit::protocol::operations::ObjectDefaults {
     }
 }
 
-fn object_defaults_minimal() -> kmipkit::protocol::operations::ObjectDefaults {
+pub(crate) fn object_defaults_minimal() -> kmipkit::protocol::operations::ObjectDefaults {
     kmipkit::protocol::operations::ObjectDefaults {
         object_type: None,
         object_types: None,
@@ -1067,7 +1081,7 @@ fn object_defaults_minimal() -> kmipkit::protocol::operations::ObjectDefaults {
     }
 }
 
-fn defaults_information_full() -> kmipkit::protocol::operations::DefaultsInformation {
+pub(crate) fn defaults_information_full() -> kmipkit::protocol::operations::DefaultsInformation {
     kmipkit::protocol::operations::DefaultsInformation {
         object_defaults: vec![
             object_defaults_full().try_into().unwrap(),
@@ -1076,13 +1090,13 @@ fn defaults_information_full() -> kmipkit::protocol::operations::DefaultsInforma
     }
 }
 
-fn defaults_information_minimal() -> kmipkit::protocol::operations::DefaultsInformation {
+pub(crate) fn defaults_information_minimal() -> kmipkit::protocol::operations::DefaultsInformation {
     kmipkit::protocol::operations::DefaultsInformation {
         object_defaults: Vec::new(),
     }
 }
 
-fn constraint_full() -> kmipkit::protocol::operations::Constraint {
+pub(crate) fn constraint_full() -> kmipkit::protocol::operations::Constraint {
     kmipkit::protocol::operations::Constraint {
         object_types: Some(object_types_full().try_into().unwrap()),
         object_groups: Some(object_groups_full().try_into().unwrap()),
@@ -1090,7 +1104,7 @@ fn constraint_full() -> kmipkit::protocol::operations::Constraint {
     }
 }
 
-fn constraint_minimal() -> kmipkit::protocol::operations::Constraint {
+pub(crate) fn constraint_minimal() -> kmipkit::protocol::operations::Constraint {
     kmipkit::protocol::operations::Constraint {
         object_types: None,
         object_groups: None,
@@ -1098,7 +1112,7 @@ fn constraint_minimal() -> kmipkit::protocol::operations::Constraint {
     }
 }
 
-fn constraints_full() -> kmipkit::protocol::operations::Constraints {
+pub(crate) fn constraints_full() -> kmipkit::protocol::operations::Constraints {
     kmipkit::protocol::operations::Constraints {
         constraints: vec![
             constraint_full().try_into().unwrap(),
@@ -1107,25 +1121,25 @@ fn constraints_full() -> kmipkit::protocol::operations::Constraints {
     }
 }
 
-fn constraints_minimal() -> kmipkit::protocol::operations::Constraints {
+pub(crate) fn constraints_minimal() -> kmipkit::protocol::operations::Constraints {
     kmipkit::protocol::operations::Constraints {
         constraints: Vec::new(),
     }
 }
 
-fn objects_full() -> kmipkit::protocol::operations::Objects {
+pub(crate) fn objects_full() -> kmipkit::protocol::operations::Objects {
     kmipkit::protocol::operations::Objects {
         unique_identifiers: vec![Identifier::from("id-1"), Identifier::from("id-2")],
     }
 }
 
-fn objects_minimal() -> kmipkit::protocol::operations::Objects {
+pub(crate) fn objects_minimal() -> kmipkit::protocol::operations::Objects {
     kmipkit::protocol::operations::Objects {
         unique_identifiers: Vec::new(),
     }
 }
 
-fn right_full() -> kmipkit::protocol::operations::Right {
+pub(crate) fn right_full() -> kmipkit::protocol::operations::Right {
     kmipkit::protocol::operations::Right {
         usage_limits: Some(usage_limits_full().try_into().unwrap()),
         operations: Some(operations_full().try_into().unwrap()),
@@ -1134,7 +1148,7 @@ fn right_full() -> kmipkit::protocol::operations::Right {
     }
 }
 
-fn right_minimal() -> kmipkit::protocol::operations::Right {
+pub(crate) fn right_minimal() -> kmipkit::protocol::operations::Right {
     kmipkit::protocol::operations::Right {
         usage_limits: None,
         operations: None,
@@ -1143,7 +1157,7 @@ fn right_minimal() -> kmipkit::protocol::operations::Right {
     }
 }
 
-fn rights_full() -> kmipkit::protocol::operations::Rights {
+pub(crate) fn rights_full() -> kmipkit::protocol::operations::Rights {
     kmipkit::protocol::operations::Rights {
         rights: vec![
             right_full().try_into().unwrap(),
@@ -1152,11 +1166,11 @@ fn rights_full() -> kmipkit::protocol::operations::Rights {
     }
 }
 
-fn rights_minimal() -> kmipkit::protocol::operations::Rights {
+pub(crate) fn rights_minimal() -> kmipkit::protocol::operations::Rights {
     kmipkit::protocol::operations::Rights { rights: Vec::new() }
 }
 
-fn server_information_full() -> kmipkit::protocol::operations::ServerInformation {
+pub(crate) fn server_information_full() -> kmipkit::protocol::operations::ServerInformation {
     kmipkit::protocol::operations::ServerInformation {
         server_name: Some("server_name é 1".to_string()),
         server_serial_number: Some("server_serial_number é 2".to_string()),
@@ -1177,7 +1191,7 @@ fn server_information_full() -> kmipkit::protocol::operations::ServerInformation
     }
 }
 
-fn server_information_minimal() -> kmipkit::protocol::operations::ServerInformation {
+pub(crate) fn server_information_minimal() -> kmipkit::protocol::operations::ServerInformation {
     kmipkit::protocol::operations::ServerInformation {
         server_name: None,
         server_serial_number: None,
@@ -1192,7 +1206,7 @@ fn server_information_minimal() -> kmipkit::protocol::operations::ServerInformat
     }
 }
 
-fn extension_information_full() -> kmipkit::protocol::operations::ExtensionInformation {
+pub(crate) fn extension_information_full() -> kmipkit::protocol::operations::ExtensionInformation {
     kmipkit::protocol::operations::ExtensionInformation {
         extension_name: "extension_name é 1".to_string(),
         extension_tag: Some(2),
@@ -1204,7 +1218,8 @@ fn extension_information_full() -> kmipkit::protocol::operations::ExtensionInfor
     }
 }
 
-fn extension_information_minimal() -> kmipkit::protocol::operations::ExtensionInformation {
+pub(crate) fn extension_information_minimal() -> kmipkit::protocol::operations::ExtensionInformation
+{
     kmipkit::protocol::operations::ExtensionInformation {
         extension_name: "extension_name é 1".to_string(),
         extension_tag: None,
@@ -1216,15 +1231,15 @@ fn extension_information_minimal() -> kmipkit::protocol::operations::ExtensionIn
     }
 }
 
-fn profile_version_full() -> kmipkit::protocol::operations::ProfileVersion {
+pub(crate) fn profile_version_full() -> kmipkit::protocol::operations::ProfileVersion {
     kmipkit::protocol::operations::ProfileVersion { major: 1, minor: 2 }
 }
 
-fn profile_version_minimal() -> kmipkit::protocol::operations::ProfileVersion {
+pub(crate) fn profile_version_minimal() -> kmipkit::protocol::operations::ProfileVersion {
     kmipkit::protocol::operations::ProfileVersion { major: 1, minor: 2 }
 }
 
-fn profile_information_full() -> kmipkit::protocol::operations::ProfileInformation {
+pub(crate) fn profile_information_full() -> kmipkit::protocol::operations::ProfileInformation {
     kmipkit::protocol::operations::ProfileInformation {
         profile_name: Enumerated::from_value(260),
         profile_version: Some(profile_version_full().try_into().unwrap()),
@@ -1233,7 +1248,7 @@ fn profile_information_full() -> kmipkit::protocol::operations::ProfileInformati
     }
 }
 
-fn profile_information_minimal() -> kmipkit::protocol::operations::ProfileInformation {
+pub(crate) fn profile_information_minimal() -> kmipkit::protocol::operations::ProfileInformation {
     kmipkit::protocol::operations::ProfileInformation {
         profile_name: Enumerated::from_value(260),
         profile_version: None,
@@ -1242,7 +1257,8 @@ fn profile_information_minimal() -> kmipkit::protocol::operations::ProfileInform
     }
 }
 
-fn validation_information_full() -> kmipkit::protocol::operations::ValidationInformation {
+pub(crate) fn validation_information_full() -> kmipkit::protocol::operations::ValidationInformation
+{
     kmipkit::protocol::operations::ValidationInformation {
         validation_authority_type: Enumerated::from_value(1),
         validation_authority_country: Some("validation_authority_country é 2".to_string()),
@@ -1263,7 +1279,8 @@ fn validation_information_full() -> kmipkit::protocol::operations::ValidationInf
     }
 }
 
-fn validation_information_minimal() -> kmipkit::protocol::operations::ValidationInformation {
+pub(crate) fn validation_information_minimal()
+-> kmipkit::protocol::operations::ValidationInformation {
     kmipkit::protocol::operations::ValidationInformation {
         validation_authority_type: Enumerated::from_value(1),
         validation_authority_country: None,
@@ -1279,7 +1296,8 @@ fn validation_information_minimal() -> kmipkit::protocol::operations::Validation
     }
 }
 
-fn capability_information_full() -> kmipkit::protocol::operations::CapabilityInformation {
+pub(crate) fn capability_information_full() -> kmipkit::protocol::operations::CapabilityInformation
+{
     kmipkit::protocol::operations::CapabilityInformation {
         streaming_capability: Some(true),
         asynchronous_capability: Some(true),
@@ -1295,7 +1313,8 @@ fn capability_information_full() -> kmipkit::protocol::operations::CapabilityInf
     }
 }
 
-fn capability_information_minimal() -> kmipkit::protocol::operations::CapabilityInformation {
+pub(crate) fn capability_information_minimal()
+-> kmipkit::protocol::operations::CapabilityInformation {
     kmipkit::protocol::operations::CapabilityInformation {
         streaming_capability: None,
         asynchronous_capability: None,
@@ -1311,19 +1330,21 @@ fn capability_information_minimal() -> kmipkit::protocol::operations::Capability
     }
 }
 
-fn credential_information_full() -> kmipkit::protocol::operations::CredentialInformation {
+pub(crate) fn credential_information_full() -> kmipkit::protocol::operations::CredentialInformation
+{
     kmipkit::protocol::operations::CredentialInformation {
         credential_types: vec![Enumerated::from_value(1), Enumerated::from_value(1)],
     }
 }
 
-fn credential_information_minimal() -> kmipkit::protocol::operations::CredentialInformation {
+pub(crate) fn credential_information_minimal()
+-> kmipkit::protocol::operations::CredentialInformation {
     kmipkit::protocol::operations::CredentialInformation {
         credential_types: Vec::new(),
     }
 }
 
-fn asynchronous_correlation_values_full()
+pub(crate) fn asynchronous_correlation_values_full()
 -> kmipkit::protocol::operations::AsynchronousCorrelationValues {
     kmipkit::protocol::operations::AsynchronousCorrelationValues {
         values: vec![
@@ -1333,12 +1354,12 @@ fn asynchronous_correlation_values_full()
     }
 }
 
-fn asynchronous_correlation_values_minimal()
+pub(crate) fn asynchronous_correlation_values_minimal()
 -> kmipkit::protocol::operations::AsynchronousCorrelationValues {
     kmipkit::protocol::operations::AsynchronousCorrelationValues { values: Vec::new() }
 }
 
-fn asynchronous_request_full() -> kmipkit::protocol::operations::AsynchronousRequest {
+pub(crate) fn asynchronous_request_full() -> kmipkit::protocol::operations::AsynchronousRequest {
     kmipkit::protocol::operations::AsynchronousRequest {
         asynchronous_correlation_value: vec![17, 18, 19, 20, 21, 22, 23, 24],
         operation: Enumerated::from_value(1),
@@ -1347,7 +1368,7 @@ fn asynchronous_request_full() -> kmipkit::protocol::operations::AsynchronousReq
     }
 }
 
-fn asynchronous_request_minimal() -> kmipkit::protocol::operations::AsynchronousRequest {
+pub(crate) fn asynchronous_request_minimal() -> kmipkit::protocol::operations::AsynchronousRequest {
     kmipkit::protocol::operations::AsynchronousRequest {
         asynchronous_correlation_value: vec![17, 18, 19, 20, 21, 22, 23, 24],
         operation: Enumerated::from_value(1),
@@ -1356,7 +1377,7 @@ fn asynchronous_request_minimal() -> kmipkit::protocol::operations::Asynchronous
     }
 }
 
-fn message_extension_full() -> kmipkit::protocol::message::MessageExtension {
+pub(crate) fn message_extension_full() -> kmipkit::protocol::message::MessageExtension {
     kmipkit::protocol::message::MessageExtension {
         vendor_identification: "x.vendor_1".to_string(),
         criticality_indicator: true,
@@ -1367,7 +1388,7 @@ fn message_extension_full() -> kmipkit::protocol::message::MessageExtension {
     }
 }
 
-fn message_extension_minimal() -> kmipkit::protocol::message::MessageExtension {
+pub(crate) fn message_extension_minimal() -> kmipkit::protocol::message::MessageExtension {
     kmipkit::protocol::message::MessageExtension {
         vendor_identification: "x.vendor_1".to_string(),
         criticality_indicator: true,
@@ -3052,7 +3073,7 @@ fn create_split_key_request(
     given: Given<'_>,
 ) -> operations::CreateSplitKeyRequest {
     operations::CreateSplitKeyRequest {
-        object_type: Enumerated::from_value(2),
+        object_type: Enumerated::from_value(5),
         unique_identifier: if given("unique_identifier") {
             Some(Identifier::from("a-key"))
         } else {
@@ -3182,7 +3203,7 @@ fn decapsulate_request(version: Version, given: Given<'_>) -> operations::Decaps
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
-                    || cryptographic_parameters_minimal().try_into().unwrap(),
+                    crate::operation_samples::cryptographic_parameters_of_2,
                 ],
             ))
         } else {
@@ -3227,7 +3248,7 @@ fn decrypt_request(version: Version, given: Given<'_>) -> operations::DecryptReq
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
-                    || cryptographic_parameters_minimal().try_into().unwrap(),
+                    crate::operation_samples::cryptographic_parameters_of_2,
                 ],
             ))
         } else {
@@ -3335,7 +3356,7 @@ fn delegated_login_request(
             Tag::Rights,
             [
                 || rights_full().try_into().unwrap(),
-                || rights_minimal().try_into().unwrap(),
+                crate::operation_samples::rights_of_2,
             ],
         ),
     }
@@ -3409,10 +3430,7 @@ fn derive_key_request(version: Version, given: Given<'_>) -> operations::DeriveK
     operations::DeriveKeyRequest {
         object_type: Enumerated::from_value(2),
         unique_identifiers: if given("unique_identifiers") {
-            vec![
-                Identifier::from("unique-identifiers-2"),
-                Identifier::from("unique-identifiers-3"),
-            ]
+            vec![Identifier::from("a-key")]
         } else {
             Default::default()
         },
@@ -3422,7 +3440,7 @@ fn derive_key_request(version: Version, given: Given<'_>) -> operations::DeriveK
             Tag::DerivationParameters,
             [
                 || derivation_parameters_full().try_into().unwrap(),
-                || derivation_parameters_minimal().try_into().unwrap(),
+                crate::operation_samples::derivation_parameters_of_2,
             ],
         ),
         attributes: if given("attributes") {
@@ -3551,7 +3569,7 @@ fn encapsulate_request(version: Version, given: Given<'_>) -> operations::Encaps
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
-                    || cryptographic_parameters_minimal().try_into().unwrap(),
+                    crate::operation_samples::cryptographic_parameters_of_2,
                 ],
             ))
         } else {
@@ -3596,7 +3614,7 @@ fn encrypt_request(version: Version, given: Given<'_>) -> operations::EncryptReq
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
-                    || cryptographic_parameters_minimal().try_into().unwrap(),
+                    crate::operation_samples::cryptographic_parameters_of_2,
                 ],
             ))
         } else {
@@ -3945,7 +3963,7 @@ fn hash_request(version: Version, given: Given<'_>) -> operations::HashRequest {
             Tag::CryptographicParameters,
             [
                 || cryptographic_parameters_full().try_into().unwrap(),
-                || cryptographic_parameters_minimal().try_into().unwrap(),
+                crate::operation_samples::cryptographic_parameters_of_2,
             ],
         ),
         data: if given("data") {
@@ -4275,7 +4293,7 @@ fn mac_request(version: Version, given: Given<'_>) -> operations::MacRequest {
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
-                    || cryptographic_parameters_minimal().try_into().unwrap(),
+                    crate::operation_samples::cryptographic_parameters_of_2,
                 ],
             ))
         } else {
@@ -4347,7 +4365,7 @@ fn mac_verify_request(version: Version, given: Given<'_>) -> operations::MacVeri
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
-                    || cryptographic_parameters_minimal().try_into().unwrap(),
+                    crate::operation_samples::cryptographic_parameters_of_2,
                 ],
             ))
         } else {
@@ -4837,7 +4855,7 @@ fn query_response(version: Version, given: Given<'_>) -> operations::QueryRespon
                     Tag::CapabilityInformation,
                     [
                         || capability_information_full().try_into().unwrap(),
-                        || capability_information_minimal().try_into().unwrap(),
+                        crate::operation_samples::capability_information_of_2,
                     ],
                 ),
                 fit(
@@ -4845,7 +4863,7 @@ fn query_response(version: Version, given: Given<'_>) -> operations::QueryRespon
                     Tag::CapabilityInformation,
                     [
                         || capability_information_full().try_into().unwrap(),
-                        || capability_information_minimal().try_into().unwrap(),
+                        crate::operation_samples::capability_information_of_2,
                     ],
                 ),
             ]
@@ -5476,7 +5494,7 @@ fn sign_request(version: Version, given: Given<'_>) -> operations::SignRequest {
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
-                    || cryptographic_parameters_minimal().try_into().unwrap(),
+                    crate::operation_samples::cryptographic_parameters_of_2,
                 ],
             ))
         } else {
@@ -5556,7 +5574,7 @@ fn signature_verify_request(
                 Tag::CryptographicParameters,
                 [
                     || cryptographic_parameters_full().try_into().unwrap(),
-                    || cryptographic_parameters_minimal().try_into().unwrap(),
+                    crate::operation_samples::cryptographic_parameters_of_2,
                 ],
             ))
         } else {
@@ -6119,7 +6137,7 @@ pub(crate) fn operations() -> Vec<OperationSample> {
             (
                 create_split_key_request,
                 &[
-                    ("object_type", "number", "2", Some(Tag::ObjectType), false),
+                    ("object_type", "number", "5", Some(Tag::ObjectType), false),
                     (
                         "unique_identifier",
                         "id",
@@ -6442,7 +6460,7 @@ pub(crate) fn operations() -> Vec<OperationSample> {
                     (
                         "unique_identifiers",
                         "ids",
-                        "unique-identifiers-2|unique-identifiers-3",
+                        "a-key",
                         Some(Tag::UniqueIdentifier),
                         true,
                     ),
