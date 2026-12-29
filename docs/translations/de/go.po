@@ -3623,7 +3623,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`Options.HeaderFields`), for a call (`CallOptions.HeaderFields`) or for a batch (`Batch.HeaderFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "Die Bibliothek schreibt in den *Request Header*, was sie selbst weiß: die Version, die Zugangsdaten, die Anzahl der Anfragen. Diese Felder kann nur das Programm angeben, für eine Verbindung (`Options.HeaderFields`), für einen Aufruf (`CallOptions.HeaderFields`) oder für einen Batch (`Batch.HeaderFields`); gehört wird, Feld für Feld, das Nächstliegende, das eines angibt. Ab 1.4.0."
 
 #: docs/go/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReasonResponseTooLarge`). It is never taken from `Options.MaxMessageSize`, which is what the library reads. 0 is not given."
@@ -3663,7 +3663,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "none: an encrypted key is `StatusConfiguration` from `Listen`"
-msgstr ""
+msgstr "keine: Ein verschlüsselter Schlüssel ist `StatusConfiguration` von `Listen`"
 
 #: docs/go/settings.md
 msgid "Whether messages arrive as HTTPS `POST` requests, each in the encoding its `Content-Type` says."
@@ -3691,11 +3691,11 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake (`StatusTLS` from `Accept`). From 1.2.0 on."
-msgstr ""
+msgstr "Die älteste TLS-Version, die von dem akzeptiert wird, der sich verbindet. Mit `kmipkit.TLS13` schlägt der Handshake bei einem fehl, der nur TLS 1.2 anbietet (`StatusTLS` von `Accept`). Ab 1.2.0."
 
 #: docs/go/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `Listen`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "Die akzeptierten Cipher-Suites für TLS 1.2 und die für TLS 1.3, jeweils in der Syntax von OpenSSL: zwei Einstellungen, wie in `Options`. Bei dem, der keine gemeinsam hat, schlägt der Handshake fehl; eine Liste, die OpenSSL nicht akzeptiert, ist `StatusConfiguration` von `Listen`. KMIP Profiles 2.1 (3.1.2) verlangt für TLS 1.2 `\"AES256-SHA256:AES128-SHA256\"`, was die Voreinstellung auslässt. Ab 1.2.0."
 
 #: docs/go/settings.md
 msgid "`nil`: the forms of the standard, KMIP's names only"
@@ -3835,7 +3835,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; [decision 0029](1)). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` does not compare."
-msgstr ""
+msgstr "Die Antwort darauf ist nicht gültig oder betrifft ein anderes Objekt, als die Anfrage nannte (bei einer Anfrage über den Platzhalter ein Objekt, mit dem keine frühere Anfrage des Batches beantwortet wurde; eine Anfrage, die eine mehrteilige Operation über ihren *Correlation Value* fortsetzt, wird nicht verglichen; [Entscheidung 0029](1)). `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` vergleicht nicht."
 
 #: docs/go/batches.md
 msgid "one of the kind `StatusPending`"
@@ -3855,7 +3855,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "**Vendor fields** are given to one request: `batch.Extensions(receipt, []*kmipkit.Item{item})` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**Felder eines Herstellers** werden einer Anfrage gegeben: `batch.Extensions(receipt, []*kmipkit.Item{item})` sendet sie nach den Feldern dieser Anfrage und keiner anderen. Noch einmal aufgerufen, fügt es hinzu. Ab 1.4.0 ([Hersteller](1))."
 
 #: docs/go/batches.md
 msgid "**Each response names its object.** A response to a request on one object must name the object the request named, and one to a request by the ID placeholder an object an earlier request of the batch was answered with (one that goes on with a multi-part operation, by its *Correlation Value*, is not compared); otherwise `results.Err(receipt)` is an error of kind `StatusInvalidResponse`. `batch.IdentifierCheck = kmipkit.IdentifierCheckOff` stops the comparison for the batch ([settings](1))."
@@ -3887,7 +3887,7 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `kmipkit.DataOutputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Jede Anfrage eines Batches antwortet mit ihrer Ausgabe. Eine Anfrage kann vom Server verlangen, ihre *Data* stattdessen zu behalten (*Ephemeral*), und eine spätere Anfrage nennt sie mit `kmipkit.DataOutputOf(...)`. So ziehen Daten auf einen neuen Schlüssel oder einen neuen Algorithmus um, ohne dass der Klartext je das Programm erreicht:"
 
 #: docs/go/batches.md
 msgid "**`batch.Ephemeral(receipt)`** marks a request already added; a receipt the batch does not have is an error of the kind `StatusInvalidArgument`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has a nil `Data`."

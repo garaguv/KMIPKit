@@ -3187,75 +3187,75 @@ msgstr "Die Einstellungen der Verbindung: was ihr gesagt wurde, und die ihres Pr
 
 #: docs/java/settings.md
 msgid "Stops sending a credential: every one equal to the item given is removed, added this way or given in the options. Returns whether there was one."
-msgstr ""
+msgstr "Beendet das Senden von Zugangsdaten: Alle, die dem angegebenen Item gleichen, werden entfernt, so hinzugefügt oder in den Optionen angegeben. Gibt zurück, ob es welche gab."
 
 #: docs/java/settings.md
 msgid "One more product the server is, as the option `vendor` says from the start: a request that uses what its version does not have fails without being sent, and from now on its names in JSON and XML (tags, enumerations...) are written and read as that product does."
-msgstr ""
+msgstr "Ein weiteres Produkt, das der Server ist, wie es die Option `vendor` von Anfang an sagt: Eine Anfrage, die verwendet, was seine Version nicht hat, schlägt fehl, ohne gesendet zu werden, und von da an werden seine Namen in JSON und XML (Tags, Aufzählungen …) geschrieben und gelesen, wie dieses Produkt es tut."
 
 #: docs/java/settings.md
 msgid "As the option; the same as `setSettings(new Settings().unreadableAttributes(..))`."
-msgstr ""
+msgstr "Wie die Option; dasselbe wie `setSettings(new Settings().unreadableAttributes(..))`."
 
 #: docs/java/settings.md
 msgid "Another trace function, or null for none."
-msgstr ""
+msgstr "Eine andere Trace-Funktion, oder null für keine."
 
 #: docs/java/settings.md
 msgid "Another request hook, or null for none ([checking requests](1))."
-msgstr ""
+msgstr "Ein anderer Anfrage-Hook, oder null für keinen ([Anfragen prüfen](1))."
 
 #: docs/java/settings.md
 msgid "A client is used by one call at a time: a change waits for a call another thread is making on it to end, and applies to the calls that start after. On a client lent by a `Pool` the changes last until it is closed, which gives it back: the pool lends the connection again with its own options. A `Pool` has nothing to change once made, since all its threads share it: a request that needs other settings says so with a `Call` ([concurrency](1)). An `AsyncPool` has the methods of this table; they do not wait, and change it for every thread ([changing the pool](2))."
-msgstr ""
+msgstr "Ein Client wird jeweils nur von einem Aufruf verwendet: Eine Änderung wartet, bis ein Aufruf endet, den ein anderer Thread damit macht, und gilt für die Aufrufe, die danach beginnen. An einem von einem `Pool` ausgeliehenen Client gelten die Änderungen, bis er geschlossen wird, was ihn zurückgibt: Der Pool leiht die Verbindung wieder mit seinen eigenen Optionen aus. An einem `Pool` ist nach dem Erzeugen nichts zu ändern, da alle seine Threads ihn teilen: Eine Anfrage, die andere Einstellungen braucht, sagt es mit einem `Call` ([Nebenläufigkeit](1)). Ein `AsyncPool` hat die Methoden dieser Tabelle; sie warten nicht und ändern ihn für jeden Thread ([den Pool ändern](2))."
 
 #: docs/java/settings.md
 msgid "`Call` is what one request is sent with besides its fields (`client.send(request, call)`; also `validateRequest`, `previewRequest`, `sendRaw`, and the same methods of `AsyncPool`)."
-msgstr ""
+msgstr "`Call` ist, womit eine Anfrage außer ihren Feldern gesendet wird (`client.send(request, call)`; auch `validateRequest`, `previewRequest`, `sendRaw` und dieselben Methoden von `AsyncPool`)."
 
 #: docs/java/settings.md
 msgid "Whether the server may perform the request later: a value of `AsynchronousIndicator` ([asynchronous operations](1))."
-msgstr ""
+msgstr "Ob der Server die Anfrage später ausführen darf: ein Wert von `AsynchronousIndicator` ([asynchrone Operationen](1))."
 
 #: docs/java/settings.md
 msgid "A vendor's field, sent after the request's own. Call it once per field ([vendor extensions](1))."
-msgstr ""
+msgstr "Ein Feld eines Herstellers, nach den eigenen der Anfrage gesendet. Rufen Sie es einmal je Feld auf ([Herstellererweiterungen](1))."
 
 #: docs/java/settings.md
 msgid "As the option of the same name, for this request only."
-msgstr ""
+msgstr "Wie die Option desselben Namens, nur für diese Anfrage."
 
 #: docs/java/settings.md
 msgid "The same, for the response to this request."
-msgstr ""
+msgstr "Dasselbe, für die Antwort auf diese Anfrage."
 
 #: docs/java/settings.md
 msgid "How many bytes of an answer to this request that cannot be read the exception keeps; 0 keeps nothing, over the connection ([above](1)). It can hold secrets."
-msgstr ""
+msgstr "Wie viele Bytes einer Antwort auf diese Anfrage, die sich nicht lesen lässt, die Exception behält; 0 behält nichts, vor der Verbindung ([oben](1)). Sie kann Geheimnisse enthalten."
 
 #: docs/java/settings.md
 msgid "The longest the exchange of this request may take, instead of the option `exchangeTimeout`; negative: no limit. When it passes the call fails with `TIMEOUT` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limitNextExchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it."
-msgstr ""
+msgstr "Wie lange der Austausch dieser Anfrage höchstens dauern darf, statt der Option `exchangeTimeout`; negativ: kein Limit. Ist die Zeit abgelaufen, schlägt der Aufruf mit `TIMEOUT` fehl, und die Verbindung wird geschlossen; der Server kann das Verlangte trotzdem noch tun. Über einem eigenen Transport des Programms (`Client.over`) schlägt der Aufruf fehl, bevor etwas gesendet wird, es sei denn, der Transport hat `limitNextExchange`. Ein `AsyncPool` über einem solchen (`AsyncPool.over`) begrenzt ihn."
 
 #: docs/java/settings.md
 msgid "One more *Message Extension*. What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.messageExtensions` gives them to one request. From 1.5.0 on."
-msgstr ""
+msgstr "Eine weitere *Message Extension*. Was ein Hersteller einen Client über eine Anfrage neben ihrem Payload sagen lässt ([vendors.md](1)). Ein Batch lehnt sie ab: `Batch.messageExtensions` gibt sie einer einzelnen Anfrage mit. Ab 1.5.0."
 
 #: docs/java/settings.md
 msgid "Sets the twelve of `Settings` at once (the rows above from `tagNames` to `identifierCheck`), from one [`Settings`](1): what it says over what the call said."
-msgstr ""
+msgstr "Setzt die zwölf von `Settings` auf einmal (die Zeilen oben von `tagNames` bis `identifierCheck`), aus einem [`Settings`](1): was es sagt, über das, was der Aufruf gesagt hat."
 
 #: docs/java/settings.md
 msgid "A call cannot change what belongs to the connection, which every call shares: TLS, the transport, the encoding, and the agreement on the version (`negotiation`)."
-msgstr ""
+msgstr "Ein Aufruf kann nicht ändern, was zur Verbindung gehört, die sich alle Aufrufe teilen: TLS, den Transport, die Kodierung und das Vereinbaren der Version (`negotiation`)."
 
 #: docs/java/settings.md
 msgid "A `Batch` is one message, and takes the settings of a call for it: the same setters, `asynchronous`, `tagNames`, `enumerationNames`, `maskNames`, `extensionNames`, `jsonNumbers`, `jsonDateTimes`, `structureTypes`, `xmlNamespace`, `textReading`, `unreadableAttributes`, `keepUnreadAnswer` (an `int`, 0 for none), `identifierCheck`, `exchangeTimeout`, `clientCorrelationValue` and `headerFields`, and `settings(Settings)` for the twelve of `Settings` at once, which return the batch ([batches](1)). `valuesAsGiven()`, from 1.5.0 on, is for the requests added after it. `extensions(Receipt, List)` gives fields of a vendor to one of its requests. Three setters are the batch's alone: `onError(int)`, what the server does with the rest when a request fails; `anyOrder()`, which lets the server perform the requests in any order; and `keepPayloads(boolean)`, off by default, whether `BatchResults.payload` gives the payload of every answer, from 1.5.0 on ([each request has its own outcome](2)). Each of the settings comes before the connection's for the batch's message, and adds to those given before. None of them takes null, which in a `Call` leaves the setting to the connection: it is a `NullPointerException`."
-msgstr ""
+msgstr "Ein `Batch` ist eine Nachricht und nimmt dafür die Einstellungen eines Aufrufs: dieselben Setter, `asynchronous`, `tagNames`, `enumerationNames`, `maskNames`, `extensionNames`, `jsonNumbers`, `jsonDateTimes`, `structureTypes`, `xmlNamespace`, `textReading`, `unreadableAttributes`, `keepUnreadAnswer` (ein `int`, 0 für keine), `identifierCheck`, `exchangeTimeout`, `clientCorrelationValue` und `headerFields` und `settings(Settings)` für die zwölf von `Settings` auf einmal, die den Batch zurückgeben ([Batches](1)). `valuesAsGiven()`, ab 1.5.0, gilt für die danach hinzugefügten Anfragen. `extensions(Receipt, List)` gibt einer seiner Anfragen Felder eines Herstellers. Drei Setter hat nur der Batch: `onError(int)`, was der Server mit dem Rest tut, wenn eine Anfrage fehlschlägt; `anyOrder()`, das den Server die Anfragen in beliebiger Reihenfolge ausführen lässt; und `keepPayloads(boolean)`, standardmäßig ausgeschaltet, ob `BatchResults.payload` das Payload jeder Antwort liefert, ab 1.5.0 ([jede Anfrage hat ihr eigenes Ergebnis](2)). Jede der Einstellungen kommt für die Nachricht des Batches vor denen der Verbindung und ergänzt die vorher angegebenen. Keiner davon nimmt null, was in einem `Call` die Einstellung der Verbindung überlässt: Es ist eine `NullPointerException`."
 
 #: docs/java/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientOptions.headerFields`), for a call (`Call.headerFields`) or for a batch (`Batch.headerFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "Die Bibliothek schreibt in den *Request Header*, was sie selbst weiß: die Version, die Zugangsdaten, die Anzahl der Anfragen. Diese Felder kann nur das Programm angeben, für eine Verbindung (`ClientOptions.headerFields`), für einen Aufruf (`Call.headerFields`) oder für einen Batch (`Batch.headerFields`); gehört wird, Feld für Feld, das Nächstliegende, das eines angibt. Ab 1.4.0."
 
 #: docs/java/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `ClientOptions.maxMessageSize`, which is what the library reads. 0 is refused."
@@ -3263,123 +3263,123 @@ msgstr "*Maximum Response Size*: die meisten Bytes TTLV, die das Programm empfan
 
 #: docs/java/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `timeStampAt(Instant)`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW` oder `timeStampAt(Instant)`."
 
 #: docs/java/settings.md
 msgid "`ListenerOptions` is for a program that receives what a server sends ([answering the server](1)). Its constructor takes the address to listen on: `new ListenerOptions(\"0.0.0.0:5696\")`; port 0 lets the system choose one, which `listener.port()` then says."
-msgstr ""
+msgstr "`ListenerOptions` ist für ein Programm, das empfängt, was ein Server sendet ([dem Server antworten](1)). Sein Konstruktor nimmt die Adresse, an der gelauscht wird: `new ListenerOptions(\"0.0.0.0:5696\")`; Port 0 lässt das System einen wählen, den dann `listener.port()` sagt."
 
 #: docs/java/settings.md
 msgid "The certificate and private key this end presents, PEM files."
-msgstr ""
+msgstr "Das Zertifikat und der private Schlüssel, die diese Seite vorlegt, PEM-Dateien."
 
 #: docs/java/settings.md
 msgid "The same as a PKCS#12 archive and its password."
-msgstr ""
+msgstr "Dasselbe als PKCS#12-Archiv und dessen Passwort."
 
 #: docs/java/settings.md
 msgid "none: an encrypted key is `CONFIGURATION` from `bind`"
-msgstr ""
+msgstr "keine: Ein verschlüsselter Schlüssel ist `CONFIGURATION` von `bind`"
 
 #: docs/java/settings.md
 msgid "Messages arrive as HTTPS `POST` requests to this path (null: `/kmip`), each in the encoding its `Content-Type` says."
-msgstr ""
+msgstr "Nachrichten kommen als HTTPS-`POST`-Anfragen an diesen Pfad an (null: `/kmip`), jede in der Kodierung, die ihr `Content-Type` sagt."
 
 #: docs/java/settings.md
 msgid "How long to wait for each read and write, and so for a server's next request. Negative waits forever; zero is refused."
-msgstr ""
+msgstr "Wie lange auf jedes Lesen und Schreiben gewartet wird, und damit auf die nächste Anfrage eines Servers. Negativ wartet unbegrenzt; 0 wird abgelehnt."
 
 #: docs/java/settings.md
 msgid "How long `listener.accept()` waits for a server to connect before it throws `TIMEOUT` (hint: \"accept again\"); the listener is still usable, and a loop that serves accepts again. Zero does not wait: it takes a server that has already connected. Negative waits forever. `listener.close()` interrupts the wait either way."
-msgstr ""
+msgstr "Wie lange `listener.accept()` darauf wartet, dass sich ein Server verbindet, bevor es `TIMEOUT` wirft (Hinweis: „accept again“); der Listener ist weiterhin verwendbar, und eine Schleife, die bedient, nimmt wieder an. 0 wartet nicht: Es nimmt einen Server, der sich schon verbunden hat. Negativ wartet unbegrenzt. In jedem Fall unterbricht `listener.close()` das Warten."
 
 #: docs/java/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `timeout` of each read and write; zero is refused."
-msgstr ""
+msgstr "Wie lange der gesamte TLS-Handshake mit einem Server, der sich verbunden hat, dauern darf, wie auch immer sich seine Lese- und Schreibvorgänge verteilen: Danach schlägt der Handshake fehl, und die Verbindung wird geschlossen, damit niemand sie offen halten kann, indem er hin und wieder ein Byte sendet. Negativ: keine Grenze außer dem `timeout` für jeden Lese- und Schreibvorgang; 0 wird abgelehnt."
 
 #: docs/java/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` throws a `KmipException` of the kind `TIMEOUT` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is the `timeout`. Negative: no bound beyond the `timeout` of each read and write; zero is refused. From 1.2.0 on."
-msgstr ""
+msgstr "Wie lange eine ganze Nachricht auf einer Verbindung dauern darf, von ihrem ersten Byte bis zum letzten, wie auch immer ihre Bytes verteilt sind: was empfangen wird (über HTTPS die ganze Anfrage) und die gesendete Antwort. Darüber hinaus wirft `serve` eine `KmipException` der Art `TIMEOUT`, und die Verbindung wird geschlossen, damit jemand, der ab und zu ein Byte sendet, sie nicht festhalten kann. Das Warten auf die nächste Nachricht gehört nicht dazu: Das ist der `timeout`. Negativ: keine Grenze außer dem `timeout` für jedes Lesen und Schreiben; 0 wird abgelehnt. Ab 1.2.0."
 
 #: docs/java/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TLS` from `accept`). From 1.2.0 on."
-msgstr ""
+msgstr "Die älteste TLS-Version, die von dem akzeptiert wird, der sich verbindet. Mit `TlsVersion.TLS_1_3` schlägt der Handshake bei einem fehl, der nur TLS 1.2 anbietet (`TLS` von `accept`). Ab 1.2.0."
 
 #: docs/java/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "Die akzeptierten Cipher-Suites für TLS 1.2 und die für TLS 1.3, jeweils in der Syntax von OpenSSL: zwei Einstellungen, wie in `ClientOptions`. Bei dem, der keine gemeinsam hat, schlägt der Handshake fehl; eine Liste, die OpenSSL nicht akzeptiert, ist `CONFIGURATION` von `bind`. KMIP Profiles 2.1 (3.1.2) verlangt für TLS 1.2 `\"AES256-SHA256:AES128-SHA256\"`, was die Voreinstellung auslässt. Ab 1.2.0."
 
 #: docs/java/settings.md
 msgid "Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `options.verifiesClients()` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on)."
-msgstr ""
+msgstr "Akzeptiert jede Gegenseite, mit oder ohne Zertifikat. Wer den Port erreicht, kann dem Programm dann Schlüssel schicken. Nur für Tests. `options.verifiesClients()` sagt, ob ein Listener mit den Optionen dieses Zertifikat verlangt: true, es sei denn, dies ist gesetzt (ab 1.4.0)."
 
 #: docs/java/settings.md
 msgid "null: the forms of the standard, KMIP's names only"
-msgstr ""
+msgstr "null: die Formen des Standards, nur die Namen von KMIP"
 
 #: docs/java/settings.md
 msgid "How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: for a server that reads only some forms, as for a client."
-msgstr ""
+msgstr "Wie die Antworten in JSON und XML geschrieben werden, wie streng die Anfragen gelesen werden und welche Namen von Produkten verstanden werden: für einen Server, der nur einige Formen liest, wie bei einem Client."
 
 #: docs/java/settings.md
 msgid "`Naming` says how JSON and XML are written and read, with flags, as `kmip_naming` does in C: for a listener (`ListenerOptions.naming`) and for `item.encode(encoding, naming)` and `Item.decode(encoding, bytes, naming)` ([vendors](1)). A new `Naming()` is the standard's forms with KMIP's names only; each setter returns it."
-msgstr ""
+msgstr "`Naming` sagt, wie JSON und XML geschrieben und gelesen werden, mit Flags, wie `kmip_naming` in C: für einen Listener (`ListenerOptions.naming`) und für `item.encode(encoding, naming)` und `Item.decode(encoding, bytes, naming)` ([Hersteller](1)). Ein neues `Naming()` sind die Formen des Standards, nur mit den Namen von KMIP; jeder Setter gibt es zurück."
 
 #: docs/java/settings.md
 msgid "A product (`Kmip.vendorProduct`) whose names are understood when reading. Call it once per product."
-msgstr ""
+msgstr "Ein Produkt (`Kmip.vendorProduct`), dessen Namen beim Lesen verstanden werden. Rufen Sie es einmal je Produkt auf."
 
 #: docs/java/settings.md
 msgid "Writes their items by name instead of in hexadecimal."
-msgstr ""
+msgstr "Schreibt ihre Items mit Namen statt hexadezimal."
 
 #: docs/java/settings.md
 msgid "Writes the enumeration values of KMIP in hexadecimal instead of by name."
-msgstr ""
+msgstr "Schreibt die Aufzählungswerte von KMIP hexadezimal statt mit Namen."
 
 #: docs/java/settings.md
 msgid "Writes the tags of KMIP in hexadecimal instead of by name."
-msgstr ""
+msgstr "Schreibt die Tags von KMIP hexadezimal statt mit Namen."
 
 #: docs/java/settings.md
 msgid "Writes masks as their numbers instead of the names of their bits."
-msgstr ""
+msgstr "Schreibt Masken als ihre Zahlen statt mit den Namen ihrer Bits."
 
 #: docs/java/settings.md
 msgid "JSON only: writes Integer, Long Integer, Interval, Date-Time Extended and Boolean values as hexadecimal strings."
-msgstr ""
+msgstr "Nur JSON: schreibt Werte vom Typ Integer, Long Integer, Interval, Date-Time Extended und Boolean als hexadezimale Zeichenketten."
 
 #: docs/java/settings.md
 msgid "JSON only: writes Date-Time values in hexadecimal instead of ISO 8601 text."
-msgstr ""
+msgstr "Nur JSON: schreibt Werte vom Typ Date-Time hexadezimal statt als Text nach ISO 8601."
 
 #: docs/java/settings.md
 msgid "Writes structures with their type."
-msgstr ""
+msgstr "Schreibt Strukturen mit ihrem Typ."
 
 #: docs/java/settings.md
 msgid "XML only: puts the root element in KMIP's namespace."
-msgstr ""
+msgstr "Nur XML: setzt das Wurzelelement in den Namensraum von KMIP."
 
 #: docs/java/settings.md
 msgid "Reads only the forms the KMIP Profiles define."
-msgstr ""
+msgstr "Liest nur die Formen, die die KMIP Profiles definieren."
 
 #: docs/java/settings.md
 msgid "What `toString()` shows"
-msgstr ""
+msgstr "Was `toString()` zeigt"
 
 #: docs/java/settings.md
 msgid "`ClientOptions.toString()` and `ListenerOptions.toString()` show every setting but the functions (`trace`, `requestHook`), and of the secrets only that they are there:"
-msgstr ""
+msgstr "`ClientOptions.toString()` und `ListenerOptions.toString()` zeigen jede Einstellung außer den Funktionen (`trace`, `requestHook`) und von den Geheimnissen nur, dass sie da sind:"
 
 #: docs/java/settings.md
 msgid "An item in a `Call` or anywhere else prints as items do: sizes of bytes and of secret texts, never their content ([secrets](1))."
-msgstr ""
+msgstr "Ein Item in einem `Call` oder sonst irgendwo wird ausgegeben, wie Items es werden: Größen von Bytes und von geheimen Texten, nie ihr Inhalt ([Geheimnisse](1))."
 
 #: docs/java/batches.md
 msgid "Part of the [Java guide](1). Two things KMIP calls by names that mean something else in Java: a *batch* is several requests in one message, and an *asynchronous operation* is one the server performs later. Neither is about threads or futures; those are in [threads, pools and futures](2)."
-msgstr ""
+msgstr "Teil der [Java-Anleitung](1). Zwei Dinge, die KMIP mit Namen nennt, die in Java etwas anderes bedeuten: Ein *Batch* sind mehrere Anfragen in einer Nachricht, und eine *asynchrone Operation* ist eine, die der Server später ausführt. Bei keinem geht es um Threads oder Futures; die sind unter [Threads, Pools und Futures](2)."
 
 #: docs/java/batches.md
 msgid "Program: [`BatchExample.java`](1)."
@@ -3387,15 +3387,15 @@ msgstr "Programm: [`BatchExample.java`](1)."
 
 #: docs/java/batches.md
 msgid "Against the test server of the repository, the program prints:"
-msgstr ""
+msgstr "Gegen den Testserver des Repositorys gibt das Programm aus:"
 
 #: docs/java/batches.md
 msgid "**`client.batch()`** makes an empty batch, which is `AutoCloseable`. It is sent once: after that `add`, `send` and its settings throw, and another batch has to be made. If the exception says that nothing was sent (`nothingWasSent()`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "**`client.batch()`** erzeugt einen leeren Batch, der `AutoCloseable` ist. Er wird einmal gesendet: Danach werfen `add`, `send` und seine Einstellungen, und es muss ein anderer Batch erzeugt werden. Sagt die Exception, dass nichts gesendet wurde (`nothingWasSent()`: ein Batch ohne Anfrage, ein Anfrage-Hook, der abgelehnt hat, ein Server, der sich nicht erreichen lässt), bleibt der Batch, wie er war, und lässt sich noch einmal senden."
 
 #: docs/java/batches.md
 msgid "**`batch.add(request)`** returns a `Receipt<R>`, typed by the response of the operation. The request is one of the request form (`new CreateRequest()...`) or the one a [shortcut](1) built, `.request()`. A request that the connection's KMIP version does not have, or that cannot be written, is refused: `add` throws, and the batch keeps the others."
-msgstr ""
+msgstr "**`batch.add(request)`** gibt einen `Receipt<R>` zurück, typisiert nach der Antwort der Operation. Die Anfrage ist eine der Anfrageform (`new CreateRequest()...`) oder die, die eine [Kurzform](1) gebaut hat, `.request()`. Eine Anfrage, die die KMIP-Version der Verbindung nicht hat oder die sich nicht schreiben lässt, wird abgelehnt: `add` wirft, und der Batch behält die anderen."
 
 #: docs/java/batches.md
 msgid "**`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** is the *ID Placeholder*: the object of the last request of the batch that had one. The server keeps it; the client never sees the identifier in between."
@@ -3403,47 +3403,47 @@ msgstr "**`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** ist der *ID Placeh
 
 #: docs/java/batches.md
 msgid "**Data, too.** `OperationData.outputOf(Data.ENCRYPT)` in place of the bytes of `.data(...)`, or of the shortcut (`client.sign(key, output)`, from 1.3.0 on), is the output of an earlier *Encrypt* of the batch (`io.github.kmipkit.spec.Data` has the others), and `OperationData.index(n)` is the nth data of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "**Auch Daten.** `OperationData.outputOf(Data.ENCRYPT)` anstelle der Bytes von `.data(...)` oder der Kurzform (`client.sign(key, output)`, ab 1.3.0) ist die Ausgabe eines früheren *Encrypt* des Batches (`io.github.kmipkit.spec.Data` hat die anderen), und `OperationData.index(n)` sind die n-ten Daten des Batches, von 0 an gezählt; eine negative Zahl zählt rückwärts."
 
 #: docs/java/batches.md
 msgid "**A batch is for one thread at a time.**"
-msgstr ""
+msgstr "**Ein Batch ist jeweils nur für einen Thread.**"
 
 #: docs/java/batches.md
 msgid "`batch.send()` throws only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses does not make `send` throw: its error is what `results.get(receipt)` throws for that request."
-msgstr ""
+msgstr "`batch.send()` wirft nur, wenn sich die Nachricht nicht austauschen ließ oder die Antwort kein gültiges KMIP ist. Eine Anfrage, die der Server ablehnt, lässt `send` nicht werfen: Ihr Fehler ist, was `results.get(receipt)` für diese Anfrage wirft."
 
 #: docs/java/batches.md
 msgid "returns the response"
-msgstr ""
+msgstr "gibt die Antwort zurück"
 
 #: docs/java/batches.md
 msgid "throws a `KmipException` of the kind `SERVER`"
-msgstr ""
+msgstr "wirft eine `KmipException` der Art `SERVER`"
 
 #: docs/java/batches.md
 msgid "throws one of the kind `NOT_PERFORMED`"
-msgstr ""
+msgstr "wirft eine der Art `NOT_PERFORMED`"
 
 #: docs/java/batches.md
 msgid "throws one of the kind `INVALID_RESPONSE`"
-msgstr ""
+msgstr "wirft eine der Art `INVALID_RESPONSE`"
 
 #: docs/java/batches.md
 msgid "The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; [decision 0029](1)). `batch.identifierCheck(IdentifierCheck.OFF)` does not compare."
-msgstr ""
+msgstr "Die Antwort darauf ist nicht gültig oder betrifft ein anderes Objekt, als die Anfrage nannte (bei einer Anfrage über den Platzhalter ein Objekt, mit dem keine frühere Anfrage des Batches beantwortet wurde; eine Anfrage, die eine mehrteilige Operation über ihren *Correlation Value* fortsetzt, wird nicht verglichen; [Entscheidung 0029](1)). `batch.identifierCheck(IdentifierCheck.OFF)` vergleicht nicht."
 
 #: docs/java/batches.md
 msgid "throws one of the kind `PENDING`"
-msgstr ""
+msgstr "wirft eine der Art `PENDING`"
 
 #: docs/java/batches.md
 msgid "**`results.payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `addOperation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `IllegalArgumentException`, unless the batch was told `keepPayloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.payload(receipt)`** ist das Payload einer Antwort, die sich nicht lesen ließ, als Item mit jedem Feld, das der Server gesendet hat, und der Antwort auf eine Anfrage von `addOperation` ([ein selbst geschriebenes Payload](1)). Der Fehler einer vom Server abgelehnten Anfrage wird geworfen. Bei einer Antwort, die gelesen wurde, ist es eine `IllegalArgumentException`, es sei denn, dem Batch wurde vor dem Senden `keepPayloads(true)` gesagt, ab 1.5.0: Dann hat jede Antwort ihr Payload und wird zweimal behalten."
 
 #: docs/java/batches.md
 msgid "`results.succeeded(receipt)` says which without throwing, and `results.error(receipt)`, from 1.5.0 on, gives the error, or `null`. What the server does with the rest of a batch when a request fails is said on the batch:"
-msgstr ""
+msgstr "`results.succeeded(receipt)` sagt, was davon, ohne zu werfen, und `results.error(receipt)`, ab 1.5.0, liefert den Fehler oder `null`. Was der Server mit dem Rest eines Batches tut, wenn eine Anfrage fehlschlägt, wird am Batch gesagt:"
 
 #: docs/java/batches.md
 msgid "`STOP` is what happens when nothing is said; `CONTINUE` goes on with the next request; `UNDO` asks the server to undo the ones already performed, where the server can."
@@ -3451,11 +3451,11 @@ msgstr "`STOP` geschieht, wenn nichts gesagt wird; `CONTINUE` macht mit der näc
 
 #: docs/java/batches.md
 msgid "**A `Call` does not go into a batch.** `batch.add` takes the request alone, and what `.call(...)`, `.asynchronous(...)` and `.extensionField(...)` gave a shortcut is not in it; `batch.asynchronous(...)` says for the whole batch whether the server may answer later, and the batch's own setters say how its message is written ([below](1)). `batch.valuesAsGiven()`, from 1.5.0 on, sends the enumeration values of every request in it as given."
-msgstr ""
+msgstr "**Ein `Call` kommt nicht in einen Batch.** `batch.add` nimmt nur die Anfrage, und was `.call(...)`, `.asynchronous(...)` und `.extensionField(...)` einer Kurzform gegeben haben, ist nicht darin; `batch.asynchronous(...)` sagt für den ganzen Batch, ob der Server später antworten darf, und die eigenen Setter des Batches sagen, wie seine Nachricht geschrieben wird ([unten](1)). `batch.valuesAsGiven()`, ab 1.5.0, sendet die Aufzählungswerte jeder Anfrage darin, wie sie angegeben sind."
 
 #: docs/java/batches.md
 msgid "**Vendor fields** are given to one request: `batch.extensions(receipt, List.of(item))` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**Felder eines Herstellers** werden einer Anfrage gegeben: `batch.extensions(receipt, List.of(item))` sendet sie nach den Feldern dieser Anfrage und keiner anderen. Noch einmal aufgerufen, fügt es hinzu. Ab 1.4.0 ([Hersteller](1))."
 
 #: docs/java/batches.md
 msgid "**The raw message.** `results.rawTtlv()` (or `rawJson()`, `rawXml()`) is the response message as it arrived, readable even when no request succeeded."
@@ -3463,19 +3463,19 @@ msgstr "**Die rohe Nachricht.** `results.rawTtlv()` (oder `rawJson()`, `rawXml()
 
 #: docs/java/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal ([interop.md](1)), which its profile does (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). In TTLV it does."
-msgstr ""
+msgstr "**JSON und ein bestimmter Server.** Cosmian KMS 5.30.0 liest den Platzhalter in JSON nicht, es sei denn, der Client schreibt Aufzählungen hexadezimal ([interop.md](1)), was sein Profil tut (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). In TTLV liest es ihn."
 
 #: docs/java/batches.md
 msgid "A batch of an [`AsyncPool`](1) is the same, sent with `batch.sendAsync()`, which returns a `CompletableFuture<BatchResults>`. If the pool is closed, that future fails at once with an `IllegalStateException` and the batch keeps its requests."
-msgstr ""
+msgstr "Ein Batch eines [`AsyncPool`](1) ist derselbe, gesendet mit `batch.sendAsync()`, das ein `CompletableFuture<BatchResults>` zurückgibt. Ist der Pool geschlossen, schlägt dieses Future sofort mit einer `IllegalStateException` fehl, und der Batch behält seine Anfragen."
 
 #: docs/java/batches.md
 msgid "A batch is one message, and says how it is written as a `Call` does, with the same setters on the batch: `tagNames`, `enumerationNames`, `maskNames`, `extensionNames`, `jsonNumbers`, `jsonDateTimes`, `structureTypes`, `xmlNamespace`, `textReading` and `unreadableAttributes`, or all of them from one [`Settings`](1) with `settings(Settings)`; and `keepUnreadAnswer(int)`, which keeps the start of an answer to the batch that cannot be read in the exception ([settings](2)); and `identifierCheck(IdentifierCheck)`, whether each response must be about the object its request named (by default it must: a request by an ID placeholder, or by the identifier of an earlier item, must be answered with an identifier an earlier item of the batch returned, but for one that goes on with a multi-part operation, by its *Correlation Value*; `OFF` compares nothing); `keepPayloads(boolean)`, whether the payload of every answer is kept ([above](3)); and `exchangeTimeout(Duration)`, `clientCorrelationValue(String)` and `headerFields`, as in a [`Call`](4). None of them takes null (`NullPointerException`). They come before the connection's settings and its profile, for this batch only ([profiles.md](5)):"
-msgstr ""
+msgstr "Ein Batch ist eine Nachricht und sagt wie ein `Call`, wie sie geschrieben wird, mit denselben Settern am Batch: `tagNames`, `enumerationNames`, `maskNames`, `extensionNames`, `jsonNumbers`, `jsonDateTimes`, `structureTypes`, `xmlNamespace`, `textReading` und `unreadableAttributes`, oder alle aus einem [`Settings`](1) mit `settings(Settings)`; und `keepUnreadAnswer(int)`, das den Anfang einer Antwort auf den Batch, die sich nicht lesen lässt, in der Exception behält ([Einstellungen](2)); und `identifierCheck(IdentifierCheck)`, ob jede Antwort das Objekt betreffen muss, das ihre Anfrage genannt hat (standardmäßig muss sie es: Eine Anfrage über einen ID Placeholder oder über die Kennung eines früheren Elements muss mit einer Kennung beantwortet werden, die ein früheres Element des Batches zurückgegeben hat, außer bei einer, die eine mehrteilige Operation über ihren *Correlation Value* fortsetzt; `OFF` vergleicht nichts); `keepPayloads(boolean)`, ob das Payload jeder Antwort behalten wird ([oben](3)); und `exchangeTimeout(Duration)`, `clientCorrelationValue(String)` und `headerFields`, wie in einem [`Call`](4). Keiner davon nimmt null (`NullPointerException`). Sie kommen vor den Einstellungen der Verbindung und ihrem Profil, nur für diesen Batch ([profiles.md](5)):"
 
 #: docs/java/batches.md
 msgid "Each setter adds to what was said before. Over TTLV only `unreadableAttributes`, `keepUnreadAnswer`, `identifierCheck`, `exchangeTimeout`, `clientCorrelationValue` and `headerFields` change anything."
-msgstr ""
+msgstr "Jeder Setter ergänzt, was vorher gesagt wurde. Über TTLV ändern nur `unreadableAttributes`, `keepUnreadAnswer`, `identifierCheck`, `exchangeTimeout`, `clientCorrelationValue` und `headerFields` etwas."
 
 #: docs/java/batches.md
 msgid "Program: [`ReencryptExample.java`](1)."
@@ -3483,11 +3483,11 @@ msgstr "Programm: [`ReencryptExample.java`](1)."
 
 #: docs/java/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData.outputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Jede Anfrage eines Batches antwortet mit ihrer Ausgabe. Eine Anfrage kann vom Server verlangen, ihre *Data* stattdessen zu behalten (*Ephemeral*), und eine spätere Anfrage nennt sie mit `OperationData.outputOf(...)`. So ziehen Daten auf einen neuen Schlüssel oder einen neuen Algorithmus um, ohne dass der Klartext je das Programm erreicht:"
 
 #: docs/java/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added and returns the batch; a receipt of another batch, or of one already sent, is an `IllegalArgumentException`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has `data()` null."
-msgstr ""
+msgstr "**`batch.ephemeral(receipt)`** kennzeichnet eine schon hinzugefügte Anfrage und gibt den Batch zurück; ein Beleg eines anderen Batches oder eines schon gesendeten ist eine `IllegalArgumentException`. KMIP 2.0 und 2.1 schreiben es als Boolean true, KMIP 3.0 als die *Ephemeral*-Aufzählung *Data*; beide bedeuten „die Data-Ausgabe der Operation wird nicht zurückgegeben“. Bei der Antwort dieser Anfrage ist `data()` null."
 
 #: docs/java/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.anyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind.INVALID_REQUEST`, with nothing sent. From 1.4.0 on."
@@ -3499,7 +3499,7 @@ msgstr "Jede Antwort muss dann sagen, zu welcher Anfrage sie gehört (die *Uniqu
 
 #: docs/java/batches.md
 msgid "A server may take a request and perform it later. It does so only when the request lets it, with a [`Call`](1), or `.asynchronous(AsynchronousIndicator.OPTIONAL)` on a [shortcut](2):"
-msgstr ""
+msgstr "Ein Server kann eine Anfrage annehmen und sie später ausführen. Er tut es nur, wenn die Anfrage es ihm erlaubt, mit einem [`Call`](1) oder mit `.asynchronous(AsynchronousIndicator.OPTIONAL)` an einer [Kurzform](2):"
 
 #: docs/java/batches.md
 msgid "not said, or `PROHIBITED`"
@@ -3507,111 +3507,111 @@ msgstr "nicht angegeben, oder `PROHIBITED`"
 
 #: docs/java/batches.md
 msgid "may answer *Operation Pending*: the call throws a `KmipException` of the kind `PENDING`, with the *Asynchronous Correlation Value* in `correlationValue()`."
-msgstr ""
+msgstr "kann *Operation Pending* antworten: Der Aufruf wirft eine `KmipException` der Art `PENDING`, mit dem *Asynchronous Correlation Value* in `correlationValue()`."
 
 #: docs/java/batches.md
 msgid "With the correlation value: `client.poll(...)` asks for the result, which `fromPoll` of the response of the operation reads, `client.cancel(...)` asks the server to stop, and, from KMIP 2.1, `client.process(...)` asks it to start without waiting and `client.queryAsynchronousRequests(...)` lists what is pending."
-msgstr ""
+msgstr "Mit dem Correlation Value fragt `client.poll(...)` nach dem Ergebnis, das `fromPoll` der Antwort der Operation liest, `client.cancel(...)` verlangt vom Server anzuhalten, und ab KMIP 2.1 verlangt `client.process(...)` von ihm, ohne Warten zu beginnen, und `client.queryAsynchronousRequests(...)` listet auf, was aussteht."
 
 #: docs/java/batches.md
 msgid "`PENDING` is the one kind of `KmipException` that is not a failure."
-msgstr ""
+msgstr "`PENDING` ist die eine Art von `KmipException`, die kein Fehler ist."
 
 #: docs/java/concurrency.md
 msgid "Part of the [Java guide](1). What can be shared between threads, what blocks, and the three ways to talk to a server from more than one place at once."
-msgstr ""
+msgstr "Teil der [Java-Anleitung](1). Was sich zwischen Threads teilen lässt, was blockiert und die drei Wege, von mehr als einer Stelle zugleich mit einem Server zu sprechen."
 
 #: docs/java/concurrency.md
 msgid "One thread"
-msgstr ""
+msgstr "Einen Thread"
 
 #: docs/java/concurrency.md
 msgid "blocks the thread until the answer."
-msgstr ""
+msgstr "blockiert den Thread bis zur Antwort."
 
 #: docs/java/concurrency.md
 msgid "Several platform threads"
-msgstr ""
+msgstr "Mehrere Plattformthreads"
 
 #: docs/java/concurrency.md
 msgid "`Pool`: each takes a `Client`, uses it, gives it back"
-msgstr ""
+msgstr "`Pool`: Jeder nimmt einen `Client`, verwendet ihn, gibt ihn zurück"
 
 #: docs/java/concurrency.md
 msgid "blocks its thread."
-msgstr ""
+msgstr "blockiert ihren Thread."
 
 #: docs/java/concurrency.md
 msgid "Virtual threads, or many requests in flight"
-msgstr ""
+msgstr "Virtuelle Threads oder viele laufende Anfragen"
 
 #: docs/java/concurrency.md
 msgid "`AsyncPool`: every method returns a `CompletableFuture`"
-msgstr ""
+msgstr "`AsyncPool`: Jede Methode gibt ein `CompletableFuture` zurück"
 
 #: docs/java/concurrency.md
 msgid "blocks no thread of yours."
-msgstr ""
+msgstr "blockiert keinen Ihrer Threads."
 
 #: docs/java/concurrency.md
 msgid "What the library does when a connection is lost, and what it sends again, is the same for the three: [connections.md](1)."
-msgstr ""
+msgstr "Was die Bibliothek tut, wenn eine Verbindung verloren geht, und was sie erneut sendet, ist bei allen dreien dasselbe: [connections.md](1)."
 
 #: docs/java/concurrency.md
 msgid "A `Client` is one connection and serves one request at a time. It has a lock: two threads that share a client do not corrupt anything, they wait for each other. Sharing one client is therefore safe and slow; to work in parallel, each thread needs its own, and a pool is how they get one."
-msgstr ""
+msgstr "Ein `Client` ist eine Verbindung und bedient eine Anfrage zugleich. Er hat einen Lock: Zwei Threads, die sich einen Client teilen, beschädigen nichts, sie warten aufeinander. Einen Client zu teilen ist also sicher und langsam; um parallel zu arbeiten, braucht jeder Thread seinen eigenen, und über einen Pool bekommen sie einen."
 
 #: docs/java/concurrency.md
 msgid "Every other object of the binding:"
-msgstr ""
+msgstr "Jedes andere Objekt des Bindings:"
 
 #: docs/java/concurrency.md
 msgid "From several threads at once"
-msgstr ""
+msgstr "Aus mehreren Threads zugleich"
 
 #: docs/java/concurrency.md
 msgid "Safe; one request at a time. `setSettings` and the other changes wait their turn like a request, and apply to the requests that start after."
-msgstr ""
+msgstr "Sicher; eine Anfrage zugleich. `setSettings` und die anderen Änderungen warten wie eine Anfrage, bis sie an der Reihe sind, und gelten für die Anfragen, die danach beginnen."
 
 #: docs/java/concurrency.md
 msgid "Safe: that is what they are for."
-msgstr ""
+msgstr "Sicher: Dafür sind sie da."
 
 #: docs/java/concurrency.md
 msgid "Its methods are synchronized, but a batch is built and sent by one piece of code: do not share it."
-msgstr ""
+msgstr "Seine Methoden sind synchronisiert, aber ein Batch wird von einem einzigen Stück Code gebaut und gesendet: Teilen Sie ihn nicht."
 
 #: docs/java/concurrency.md
 msgid "`ClientOptions`, `ListenerOptions`, `ProbeOptions`, `TransferOptions`, `Call`, `Handler`, a request, `Attributes`"
-msgstr ""
+msgstr "`ClientOptions`, `ListenerOptions`, `ProbeOptions`, `TransferOptions`, `Call`, `Handler`, eine Anfrage, `Attributes`"
 
 #: docs/java/concurrency.md
 msgid "Plain mutable objects with no lock. Build them in one thread; once built and no longer changed, any thread may read them."
-msgstr ""
+msgstr "Einfache veränderliche Objekte ohne Lock. Bauen Sie sie in einem Thread; einmal gebaut und nicht mehr geändert, darf jeder Thread sie lesen."
 
 #: docs/java/concurrency.md
 msgid "A response, `Item`, `Id`, `Retry`, `Vendor`, `Event`, `Settings`, `Profile`, `Profile.Detected`, `ProbeResult`, `TransferReport`"
-msgstr ""
+msgstr "Eine Antwort, `Item`, `Id`, `Retry`, `Vendor`, `Event`, `Settings`, `Profile`, `Profile.Detected`, `ProbeResult`, `TransferReport`"
 
 #: docs/java/concurrency.md
 msgid "Immutable. (The `byte[]` a response returns is the response's own array: a thread that changes it changes it for all.)"
-msgstr ""
+msgstr "Unveränderlich. (Das `byte[]`, das eine Antwort zurückgibt, ist das eigene Array der Antwort: Ein Thread, der es ändert, ändert es für alle.)"
 
 #: docs/java/concurrency.md
 msgid "Safe, each call with a client of its own. A setting of an `Envelope` waits for the calls running."
-msgstr ""
+msgstr "Sicher, jeder Aufruf mit einem eigenen Client. Eine Einstellung eines `Envelope` wartet auf die laufenden Aufrufe."
 
 #: docs/java/concurrency.md
 msgid "Immutable: any thread signs with them."
-msgstr ""
+msgstr "Unveränderlich: Jeder Thread signiert damit."
 
 #: docs/java/concurrency.md
 msgid "One thread accepts; each connection is served by one thread ([answering the server](1))."
-msgstr ""
+msgstr "Ein Thread nimmt an; jede Verbindung wird von einem Thread bedient ([dem Server antworten](1))."
 
 #: docs/java/concurrency.md
 msgid "A thread that is waiting for an answer is waiting inside native code. `Thread.interrupt()` does not wake it, and neither does closing the client from another thread: `close()` waits for the request to end. What bounds the wait are the timeouts of the options: `timeout`, 30 seconds for each read and write unless said otherwise, and `exchangeTimeout`, 120 seconds for a whole exchange unless said otherwise, which a server that answers a few bytes at a time cannot stretch ([settings](1)). Choose them with that in mind; do not set it to wait forever in a service that must shut down in bounded time. A request of an [`AsyncPool`](2) can be cancelled."
-msgstr ""
+msgstr "Ein Thread, der auf eine Antwort wartet, wartet in nativem Code. `Thread.interrupt()` weckt ihn nicht, und den Client aus einem anderen Thread zu schließen auch nicht: `close()` wartet, bis die Anfrage endet. Was das Warten begrenzt, sind die Timeouts der Optionen: `timeout`, 30 Sekunden für jedes Lesen und Schreiben, wenn nichts anderes gesagt ist, und `exchangeTimeout`, 120 Sekunden für einen ganzen Austausch, wenn nichts anderes gesagt ist, den ein Server, der immer nur einige Bytes antwortet, nicht ausdehnen kann ([Einstellungen](1)). Wählen Sie sie mit Blick darauf; setzen Sie sie nicht auf unbegrenztes Warten in einem Dienst, der sich in begrenzter Zeit beenden muss. Eine Anfrage eines [`AsyncPool`](2) lässt sich abbrechen."
 
 #: docs/java/concurrency.md
 msgid "Program: [`PoolExample.java`](1)."

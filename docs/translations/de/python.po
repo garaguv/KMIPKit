@@ -3219,7 +3219,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "What `repr` shows"
-msgstr ""
+msgstr "Was `repr` zeigt"
 
 #: docs/python/settings.md
 msgid "`0`: never"
@@ -3431,7 +3431,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`Options.header_fields`), for a call (`Call.header_fields`) or for a batch (`Batch(client, header_fields=...)`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "Die Bibliothek schreibt in den *Request Header*, was sie selbst weiß: die Version, die Zugangsdaten, die Anzahl der Anfragen. Diese Felder kann nur das Programm angeben, für eine Verbindung (`Options.header_fields`), für einen Aufruf (`Call.header_fields`) oder für einen Batch (`Batch(client, header_fields=...)`); gehört wird, Feld für Feld, das Nächstliegende, das eines angibt. Ab 1.4.0."
 
 #: docs/python/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `Options.max_message_size`, which is what the library reads. 0 is refused."
@@ -4315,7 +4315,7 @@ msgstr ""
 
 #: docs/python/server-requests.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept`). From 1.2.0 on."
-msgstr ""
+msgstr "Die älteste TLS-Version, die von dem akzeptiert wird, der sich verbindet. Mit `TlsVersion.TLS_1_3` schlägt der Handshake bei einem fehl, der nur TLS 1.2 anbietet (`TlsError` von `accept`). Ab 1.2.0."
 
 #: docs/python/server-requests.md
 msgid "`None`: Mozilla's \"intermediate\" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3"

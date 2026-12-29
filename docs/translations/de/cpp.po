@@ -2099,7 +2099,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept()`). From 1.2.0 on."
-msgstr ""
+msgstr "Die älteste TLS-Version, die von dem akzeptiert wird, der sich verbindet. Mit `TlsVersion::Tls1_3` schlägt der Handshake bei einem fehl, der nur TLS 1.2 anbietet (`TlsError` von `accept()`). Ab 1.2.0."
 
 #: docs/cpp/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener::bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
@@ -2175,7 +2175,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "**`results.payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `add_operation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `InvalidArgumentError`, unless the batch was told `keep_payloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.payload(receipt)`** ist das Payload einer Antwort, die sich nicht lesen ließ, als Item mit jedem Feld, das der Server gesendet hat, und der Antwort auf eine Anfrage von `add_operation` ([ein selbst geschriebenes Payload](1)). Der Fehler einer vom Server abgelehnten Anfrage wird geworfen. Bei einer Antwort, die gelesen wurde, ist es eine `InvalidArgumentError`, es sei denn, dem Batch wurde vor dem Senden `keep_payloads(true)` gesagt, ab 1.5.0: Dann hat jede Antwort ihr Payload und wird zweimal behalten."
 
 #: docs/cpp/batches.md
 msgid "`results.count()` is how many answers the batch has, and `results.raw(encoding)` the whole response as it arrived, a `Secret`: empty for an encoding it did not arrive in."
@@ -2207,7 +2207,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData::output_of(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "Jede Anfrage eines Batches antwortet mit ihrer Ausgabe. Eine Anfrage kann vom Server verlangen, ihre *Data* stattdessen zu behalten (*Ephemeral*), und eine spätere Anfrage nennt sie mit `OperationData::output_of(...)`. So ziehen Daten auf einen neuen Schlüssel oder einen neuen Algorithmus um, ohne dass der Klartext je das Programm erreicht:"
 
 #: docs/cpp/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not of this batch throws `InvalidArgumentError`, and so does `results.get` (from 1.4.0 on; before, one of another batch was not detected). KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has no `data`."
