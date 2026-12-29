@@ -4506,10 +4506,8 @@ msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `
 msgstr "`incoming` falha como `accept`, menos pelo handshake. O `close` de um `Incoming` cujo handshake não foi feito fecha sua conexão."
 
 #: docs/python/server-requests.md
-#, fuzzy
-#| msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=os.dup(incoming.fileno()))` has the methods. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
 msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=os.dup(incoming.fileno()))` has the methods. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
-msgstr "`incoming.fileno()`, a partir da 1.6.0, é o número de seu socket, para uma opção para a qual o listener não tem uma configuração: `socket.socket(fileno=os.dup(incoming.fileno()))` tem os métodos. O socket continua sendo da biblioteca: não se fecha, não se lê dele nem se escreve nele, e não se usa depois do handshake."
+msgstr "`incoming.fileno()`, a partir da 1.6.0, é o número de seu socket, para uma opção para a qual o listener não tem uma configuração: `socket.socket(fileno=os.dup(incoming.fileno()))` tem os métodos. O socket continua sendo da biblioteca: não o feche, não leia dele nem escreva nele, nem o use depois do handshake."
 
 #: docs/python/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with a `TimeoutFailure`; if the other end closes the connection before, with a `ConnectionFailure`. After either the connection is of no use: close it."
