@@ -7827,583 +7827,583 @@ msgstr "Продление"
 
 #: docs/certificates.md
 msgid "The CBOM of the KMS can have the certificates too, with the keys ([The certificates in the CBOM](1))."
-msgstr ""
+msgstr "В CBOM из KMS могут быть и сертификаты, вместе с ключами ([сертификаты в CBOM](1))."
 
 #: docs/certificates.md
 msgid "Which end soon"
-msgstr ""
+msgstr "Какие скоро истекают"
 
 #: docs/certificates.md
 msgid "Every certificate has one of three answers:"
-msgstr ""
+msgstr "Для каждого сертификата ответ — один из трёх:"
 
 #: docs/certificates.md
 msgid "It ends within that time, or has ended already."
-msgstr ""
+msgstr "Он истекает за это время или уже истёк."
 
 #: docs/certificates.md
 msgid "It lasts longer; or it is out of use in the KMS: it was revoked, its *Deactivation Date* has passed, or another one that is in use replaces it."
-msgstr ""
+msgstr "Он действует дольше либо выведен в KMS из использования: отозван, прошла его *Deactivation Date* или его заменяет другой, который используется."
 
 #: docs/certificates.md
 msgid "not known"
-msgstr ""
+msgstr "неизвестно"
 
 #: docs/certificates.md
 msgid "Its value or its dates could not be read, or it ends within that time and the one that replaces it, or the *State* of that one, could not be read; `error` says why. **It is not a no**: a program that warns has to warn of these too."
-msgstr ""
+msgstr "Не удалось прочитать его значение или даты, либо он истекает за это время, а тот, который его заменяет, или *State* того прочитать не удалось; `error` говорит почему. **Это не «нет»**: программа, которая предупреждает, должна предупреждать и о таких."
 
 #: docs/certificates.md
 msgid "The answer is about the KMS, which does not know where a certificate is installed. One whose *Deactivation Date* passed is a no although the certificate inside may last longer and still be on a server: look at `state` and `not_after` for those. And while the one that replaces it is in use, the old one is a no: if a renewal went wrong, [revoke the new one](1) and the old one warns again."
-msgstr ""
+msgstr "Ответ относится к KMS, который не знает, где установлен сертификат. Для сертификата, чья *Deactivation Date* прошла, ответ — «нет», хотя сам сертификат внутри может действовать дольше и всё ещё стоять на сервере: для таких смотрите на `state` и `not_after`. И пока используется тот, который его заменяет, для старого ответ — «нет»: если продление прошло неудачно, [отзовите новый](1), и о старом снова будут предупреждать."
 
 #: docs/certificates.md
 msgid "The list is not complete if the server gave fewer certificates than it says it has, which it also says (`complete`)."
-msgstr ""
+msgstr "Список неполон, если сервер вернул меньше сертификатов, чем у него, по его словам, есть; об этом тоже сообщается (`complete`)."
 
 #: docs/certificates.md
 msgid "The dates are read by OpenSSL from the certificate itself. So it costs a *Locate* for each page and, for each certificate, a *Get Attributes* and a *Get*: once a day is plenty. It changes nothing on the server. A certificate that is not X.509 (PGP) is told as not known."
-msgstr ""
+msgstr "Даты OpenSSL читает из самого сертификата. Поэтому это стоит одного *Locate* на страницу, а на каждый сертификат — *Get Attributes* и *Get*: раза в день более чем достаточно. На сервере ничего не меняется. О сертификате не X.509 (PGP) говорится, что неизвестно."
 
 #: docs/certificates.md
 msgid "If the server gives a *State* that cannot be read, `state` is empty and `error` says it: the certificate may be revoked. It still warns if it ends."
-msgstr ""
+msgstr "Если сервер возвращает *State*, который не удалось прочитать, `state` пуст, а `error` об этом говорит: сертификат может быть отозван. Если он истекает, предупреждение всё равно есть."
 
 #: docs/certificates.md
 msgid "From a monitor"
-msgstr ""
+msgstr "Из системы мониторинга"
 
 #: docs/certificates.md
 msgid "The exit status is made for it: 0, every certificate in use lasts longer; 3, at least one ends soon; 1, none does, but one could not be read, the list is not complete, or the server did not answer. Anything but 0 is a warning, so the service of a systemd timer that runs it fails when there is something to do. Nagios and those that read its plugins take a 3 for *unknown*; give them a 2, *critical*:"
-msgstr ""
+msgstr "Код завершения рассчитан именно на это: 0 — все используемые сертификаты действуют дольше; 3 — хотя бы один скоро истекает; 1 — ни один не истекает, но какой-то не удалось прочитать, список неполон или сервер не ответил. Всё, кроме 0, — предупреждение, поэтому служба таймера systemd, которая запускает команду, завершается ошибкой, когда нужно что-то сделать. Nagios и те, кто читает его плагины, понимают 3 как *unknown*; давайте им 2, *critical*:"
 
 #: docs/certificates.md
 msgid "As a metric"
-msgstr ""
+msgstr "Как метрика"
 
 #: docs/certificates.md
 msgid "The [telemetry](1) of KMIPKit measures the calls a program makes, and there is no metric of certificates in it: the library has no thread that asks the server by itself. The date is what a metric needs, and the alert is a rule on it. For Prometheus, through the textfile collector of its node exporter:"
-msgstr ""
+msgstr "[Телеметрия](1) KMIPKit измеряет вызовы, которые делает программа, и метрики сертификатов в ней нет: у библиотеки нет потока, который сам опрашивал бы сервер. Метрике нужна дата, а оповещение — это правило над ней. Для Prometheus — через textfile collector его node exporter:"
 
 #: docs/certificates.md
 msgid "A program that has a gauge of its own sets it from `not_after` each time it asks for the list."
-msgstr ""
+msgstr "Программа, у которой есть собственный датчик, задаёт его из `not_after` каждый раз, когда запрашивает список."
 
 #: docs/certificates.md
 msgid "Renewing one"
-msgstr ""
+msgstr "Продление одного"
 
 #: docs/certificates.md
 msgid "Three ways, and what you give says which:"
-msgstr ""
+msgstr "Способов три, и какой из них, определяет то, что вы передаёте:"
 
 #: docs/certificates.md
 msgid "What the server is asked"
-msgstr ""
+msgstr "О чём просят сервер"
 
 #: docs/certificates.md
 msgid "The new certificate is of"
-msgstr ""
+msgstr "Для чего новый сертификат"
 
 #: docs/certificates.md
 msgid "The same key pair"
-msgstr ""
+msgstr "Для той же пары ключей"
 
 #: docs/certificates.md
 msgid "The public key of a new pair of the server"
-msgstr ""
+msgstr "Открытый ключ новой пары на сервере"
 
 #: docs/certificates.md
 msgid "The new pair"
-msgstr ""
+msgstr "Для новой пары"
 
 #: docs/certificates.md
 msgid "A PKCS#10 request, DER or PEM"
-msgstr ""
+msgstr "Запрос PKCS#10, DER или PEM"
 
 #: docs/certificates.md
 msgid "*Re-certify* if its key is that of the certificate; otherwise *Certify*"
-msgstr ""
+msgstr "*Re-certify*, если его ключ — это ключ сертификата; иначе *Certify*"
 
 #: docs/certificates.md
 msgid "The key of the request"
-msgstr ""
+msgstr "Для ключа из запроса"
 
 #: docs/certificates.md
 msgid "For a new key, make the pair first (*Create Key Pair*, or [by recipe](1)) and give its public key. The renewal does not call *Re-key Key Pair* itself: that moves the names of the pair, and on some servers deactivates the old key (Cosmian KMS 5.30.0 does), before there is a certificate for the new one."
-msgstr ""
+msgstr "Для нового ключа сначала создайте пару (*Create Key Pair* или [по рецепту](1)) и передайте её открытый ключ. Продление само не вызывает *Re-key Key Pair*: эта операция переносит имена пары, а на некоторых серверах и деактивирует старый ключ (так делает Cosmian KMS 5.30.0), до того как для нового появится сертификат."
 
 #: docs/certificates.md
 msgid "KMIP has no attribute to ask for *Subject Alternative Names* with: the one that has them, *X.509 Certificate Subject*, is set by the server. If the old certificate has them, which any for a web server does, one for a new public key is refused before anything is sent: give a PKCS#10 request, which has them, or the attributes your server reads for it. With *Re-certify* the server copies them."
-msgstr ""
+msgstr "В KMIP нет атрибута, чтобы запросить *Subject Alternative Names*: тот, в котором они есть, *X.509 Certificate Subject*, задаёт сервер. Если они есть в старом сертификате, а в любом сертификате веб-сервера они есть, сертификат для нового открытого ключа отклоняется до отправки чего бы то ни было: передайте запрос PKCS#10, где они есть, или атрибуты, которые для этого читает ваш сервер. При *Re-certify* сервер их копирует."
 
 #: docs/certificates.md
 msgid "What it does, in this order"
-msgstr ""
+msgstr "Что делается и в каком порядке"
 
 #: docs/certificates.md
 msgid "It reads the old certificate. If it cannot, it stops: nobody could say whether the new one is right. The same if its *State* cannot be read: it may be *Compromised*, and that key is not to be used again."
-msgstr ""
+msgstr "Читается старый сертификат. Если это не удаётся, всё останавливается: никто не смог бы сказать, правилен ли новый. То же, если не удалось прочитать его *State*: он может быть *Compromised*, а такой ключ больше использовать нельзя."
 
 #: docs/certificates.md
 msgid "It asks the server for the new one. **Until here an error is an error**, and nothing has changed."
-msgstr ""
+msgstr "У сервера запрашивается новый. **До этого момента ошибка — это ошибка**, и ничего не изменилось."
 
 #: docs/certificates.md
 msgid "It reads the new one, and compares it: the same subject, at least the same alternative names, the key it had to be of, valid now (or once `offset` has passed) and not ended by then."
-msgstr ""
+msgstr "Читается новый и сравнивается: тот же субъект, по меньшей мере те же альтернативные имена, тот ключ, для которого он должен быть, действителен сейчас (или когда пройдёт `offset`) и к тому времени не истёк."
 
 #: docs/certificates.md
 msgid "It activates it if the server did not, and it does not have to wait (`offset`)."
-msgstr ""
+msgstr "Он активируется, если этого не сделал сервер и если ему не нужно ждать (`offset`)."
 
 #: docs/certificates.md
 msgid "It writes the links KMIP gives a replacement (*Replacement Object Link*, *Replaced Object Link*) if the server did not, and moves the names of the old one to it, so that a program that looks for the certificate by name finds the new one."
-msgstr ""
+msgstr "Записываются связи, которые KMIP даёт замене (*Replacement Object Link*, *Replaced Object Link*), если этого не сделал сервер, и имена старого переносятся на него, чтобы программа, которая ищет сертификат по имени, нашла новый."
 
 #: docs/certificates.md
 msgid "It reads both again and says how they were left."
-msgstr ""
+msgstr "Оба читаются снова, и сообщается, в каком виде они остались."
 
 #: docs/certificates.md
 msgid "From step 3 on it does not fail: the server has a certificate, and its identifier is what matters. What is not right is in `problems`, and a problem that leaves the new certificate in doubt stops there. Who has the names then depends on the operation:"
-msgstr ""
+msgstr "Начиная с шага 3 ошибок уже не бывает: у сервера есть сертификат, и важен его идентификатор. То, что не в порядке, перечислено в `problems`, и на проблеме, из-за которой новый сертификат вызывает сомнение, всё останавливается. У кого тогда имена, зависит от операции:"
 
 #: docs/certificates.md
 msgid "With *Certify*, **the old one**: the names move last, in step 5."
-msgstr ""
+msgstr "При *Certify* — **у старого**: имена переносятся последними, в шаге 5."
 
 #: docs/certificates.md
 msgid "With *Re-certify*, **the new one**. KMIP has the server move the names, write the links and lead the public key to the new certificate in the operation itself (2.1 §6.1.45), before anybody can compare anything. KMIPKit cannot prevent it; the problem says it, and [this is how it is undone](1)."
-msgstr ""
+msgstr "При *Re-certify* — **у нового**. По KMIP сервер переносит имена, записывает связи и направляет открытый ключ к новому сертификату в самой операции (2.1 §6.1.45), прежде чем кто-либо может что-то сравнить. KMIPKit не может этому помешать; проблема об этом говорит, и [вот как это отменить](1)."
 
 #: docs/certificates.md
 msgid "If a program takes its certificate from the KMS by name, and what the authority issues may differ, renew with *Certify*: a new pair, or a PKCS#10 request of another key."
-msgstr ""
+msgstr "Если программа берёт сертификат из KMS по имени, а то, что выпускает центр сертификации, может отличаться, продлевайте через *Certify*: с новой парой или с запросом PKCS#10 для другого ключа."
 
 #: docs/certificates.md
 msgid "**The old certificate is neither revoked nor destroyed**, and it is still valid for whoever receives it. Install the new one everywhere, and then revoke the old one."
-msgstr ""
+msgstr "**Старый сертификат не отзывается и не уничтожается** и по-прежнему действителен для тех, кто его получает. Установите новый везде, а затем отзовите старый."
 
 #: docs/certificates.md
 msgid "The renewal can be called again. After a cut, or a problem that was put right, the same call goes on with the certificate that was made, and does not ask for another: it finds it by the link of the old one, by that of the public key or by its name (`NAME-renewing`, with the constant `RENEWING_SUFFIX`, which a *Certify* gives it until it takes the name of the old one; if the old one has several names, each is written so before it moves). An old certificate without a name that is renewed for a PKCS#10 request of another key leaves nothing to find it by: see what the server has before you call it again. It does not go on with one that was revoked."
-msgstr ""
+msgstr "Продление можно вызывать снова. После обрыва или исправленной проблемы тот же вызов продолжает с сертификатом, который уже создан, и не запрашивает другой: он находит его по связи старого, по связи открытого ключа или по имени (`NAME-renewing`, с константой `RENEWING_SUFFIX`: его даёт *Certify*, пока сертификат не получит имя старого; если у старого несколько имён, каждое записывается так, прежде чем перейти). Если старый сертификат без имени продлевается по запросу PKCS#10 для другого ключа, найти новый не по чему: прежде чем вызывать снова, посмотрите, что есть на сервере. С отозванным сертификатом продление не продолжается."
 
 #: docs/certificates.md
 msgid "What to do with each problem"
-msgstr ""
+msgstr "Что делать с каждой проблемой"
 
 #: docs/certificates.md
 msgid "Problem"
-msgstr ""
+msgstr "Проблема"
 
 #: docs/certificates.md
 msgid "Not as replaced"
-msgstr ""
+msgstr "Не такой, как заменённый"
 
 #: docs/certificates.md
 msgid "The new one is for another subject, lacks an alternative name, or is of another key, or no link says of which public key it is; or the server answered with the old one."
-msgstr ""
+msgstr "Новый — для другого субъекта, в нём нет какого-то альтернативного имени, он для другого ключа или ни одна связь не говорит, для какого он открытого ключа; либо сервер ответил старым."
 
 #: docs/certificates.md
 msgid "Do not install it. See what the authority behind the KMS issues, and [undo it](1)."
-msgstr ""
+msgstr "Не устанавливайте его. Посмотрите, что выпускает центр сертификации за KMS, и [отмените](1)."
 
 #: docs/certificates.md
 msgid "Dates"
-msgstr ""
+msgstr "Даты"
 
 #: docs/certificates.md
 msgid "It has ended already, it is not valid yet, or it does not last longer than the old one: many authorities end a certificate when they end themselves."
-msgstr ""
+msgstr "Он уже истёк, ещё не действителен или действует не дольше старого: многие центры сертификации заканчивают срок сертификата вместе со своим собственным."
 
 #: docs/certificates.md
 msgid "Look at `not_before` and `not_after`. If it is not valid yet, call it again when it is. If it had ended, or ends before it is *Active*, [undo it](1). If it only ends too soon, the renewal went on."
-msgstr ""
+msgstr "Посмотрите на `not_before` и `not_after`. Если он ещё не действителен, вызовите снова, когда станет. Если он истёк или истекает раньше, чем станет *Active*, [отмените](1). Если он лишь истекает слишком рано, продление продолжилось."
 
 #: docs/certificates.md
 msgid "Not active"
-msgstr ""
+msgstr "Не активен"
 
 #: docs/certificates.md
 msgid "It could not be activated."
-msgstr ""
+msgstr "Его не удалось активировать."
 
 #: docs/certificates.md
 msgid "Put the cause right and call it again."
-msgstr ""
+msgstr "Устраните причину и вызовите снова."
 
 #: docs/certificates.md
 msgid "Not linked"
-msgstr ""
+msgstr "Не связан"
 
 #: docs/certificates.md
 msgid "A link could not be written, or leads to another certificate; or the server did not link the public key to the new one."
-msgstr ""
+msgstr "Связь не удалось записать, или она ведёт к другому сертификату; либо сервер не связал открытый ключ с новым."
 
 #: docs/certificates.md
 msgid "If it leads to another, somebody else renewed it too. If it is that of the public key, the new certificate is good and has the names: only who looks for it from the key does not find it. Otherwise, call it again."
-msgstr ""
+msgstr "Если она ведёт к другому, его продлил ещё кто-то. Если это связь открытого ключа, новый сертификат в порядке и имена у него: его не найдёт только тот, кто ищет его от ключа. В остальных случаях вызовите снова."
 
 #: docs/certificates.md
 msgid "Name not moved"
-msgstr ""
+msgstr "Имя не перенесено"
 
 #: docs/certificates.md
 msgid "The new one does not have the names."
-msgstr ""
+msgstr "У нового нет имён."
 
 #: docs/certificates.md
 msgid "Who looks for it by name still finds the old one: call it again."
-msgstr ""
+msgstr "Тот, кто ищет по имени, по-прежнему находит старый: вызовите снова."
 
 #: docs/certificates.md
 msgid "Replaced not active"
-msgstr ""
+msgstr "Заменённый не активен"
 
 #: docs/certificates.md
 msgid "The server took the old one out of use at once."
-msgstr ""
+msgstr "Сервер сразу вывел старый из использования."
 
 #: docs/certificates.md
 msgid "Install the new one now."
-msgstr ""
+msgstr "Установите новый сейчас."
 
 #: docs/certificates.md
 msgid "Unread"
-msgstr ""
+msgstr "Не прочитано"
 
 #: docs/certificates.md
 msgid "Something could not be read, so it is not known to be right."
-msgstr ""
+msgstr "Что-то не удалось прочитать, поэтому неизвестно, всё ли в порядке."
 
 #: docs/certificates.md
 msgid "Call it again."
-msgstr ""
+msgstr "Вызовите снова."
 
 #: docs/certificates.md
 msgid "When the new certificate is not to be used"
-msgstr ""
+msgstr "Когда новый сертификат использовать не следует"
 
 #: docs/certificates.md
 msgid "Revoking it is not enough: names are unique in a server, and it has one. With its identifier, `NEW`, and that of the old one, `OLD`, from any of the [languages](1) (the command line has nothing for attributes):"
-msgstr ""
+msgstr "Отозвать его недостаточно: имена на сервере уникальны, и одно из них у него. Имея его идентификатор, `NEW`, и идентификатор старого, `OLD`, на любом из [языков](1) (в командной строке для атрибутов ничего нет):"
 
 #: docs/certificates.md
 msgid "*Delete Attribute* of each *Name* of `NEW`: after a *Certify*, `NAME-renewing`; after a *Re-certify*, those of `OLD`."
-msgstr ""
+msgstr "*Delete Attribute* для каждого *Name* у `NEW`: после *Certify* это `NAME-renewing`; после *Re-certify* — имена `OLD`."
 
 #: docs/certificates.md
 msgid "After a *Re-certify*, *Add Attribute* of those names to `OLD`: programs that look for it by name find it again."
-msgstr ""
+msgstr "После *Re-certify* — *Add Attribute* этих имён к `OLD`: программы, которые ищут его по имени, снова его найдут."
 
 #: docs/certificates.md
 msgid "*Revoke* `NEW`. From now on the list warns of `OLD` again, by its date."
-msgstr ""
+msgstr "*Revoke* для `NEW`. С этого момента список снова предупреждает о `OLD` по его дате."
 
 #: docs/certificates.md
 msgid "After a *Re-certify*, *Delete Attribute* of the *Replacement Object Link* of `OLD` (in KMIP 2.x, the *Link* of that type). Until then a renewal of `OLD` is refused, and says this: that link says it was renewed."
-msgstr ""
+msgstr "После *Re-certify* — *Delete Attribute* для *Replacement Object Link* у `OLD` (в KMIP 2.x — *Link* этого типа). До этого продление `OLD` отклоняется с таким объяснением: эта связь говорит, что он уже продлён."
 
 #: docs/certificates.md
 msgid "Then renew `OLD` again. If you destroy `NEW` and it was for a new public key, the key may keep a *Certificate Link* to it: take that away too, or make another pair. Until then a renewal for that key is refused, and says this."
-msgstr ""
+msgstr "Затем продлите `OLD` снова. Если вы уничтожите `NEW`, а он был для нового открытого ключа, у ключа может остаться *Certificate Link* к нему: уберите и её или создайте другую пару. До этого продление для этого ключа отклоняется с таким объяснением."
 
 #: docs/certificates.md
 msgid "The dates of the object are not those of the certificate"
-msgstr ""
+msgstr "Даты объекта — это не даты сертификата"
 
 #: docs/certificates.md
 msgid "*Re-certify* without an *Offset* copies the *Activation Date* and the *Deactivation Date* of the old object (KMIP 2.1 §6.1.45): the new certificate would stop being usable in the KMS when the old one did. So if the old object has a *Deactivation Date*, KMIPKit sends an *Offset* of 0, and the server moves both. `offset` with another number says after how many seconds the new one is *Active* in the KMS. An *Activation Date* among the attributes is refused if there is an `offset`, or if the old object has a *Deactivation Date*: give the `offset`. Who receives the certificate looks only at the dates inside it."
-msgstr ""
+msgstr "*Re-certify* без *Offset* копирует *Activation Date* и *Deactivation Date* старого объекта (KMIP 2.1 §6.1.45): новый сертификат перестал бы действовать в KMS тогда же, когда и старый. Поэтому, если у старого объекта есть *Deactivation Date*, KMIPKit отправляет *Offset*, равный 0, и сервер сдвигает обе даты. `offset` с другим числом говорит, через сколько секунд новый станет *Active* в KMS. *Activation Date* среди атрибутов отклоняется, если задан `offset` или если у старого объекта есть *Deactivation Date*: задайте `offset`. Тот, кто получает сертификат, смотрит только на даты внутри него."
 
 #: docs/certificates.md
 msgid "A server that cannot renew"
-msgstr ""
+msgstr "Сервер, который не умеет продлевать"
 
 #: docs/certificates.md
 msgid "A KMIP server only certifies if it has a certificate authority behind it, and not every one has: of the three below, PQCToday has none, and that of Utimaco ESKM is off until its administrator turns it on. What the reports of [`docs/interop/`](1) say:"
-msgstr ""
+msgstr "Сервер KMIP выпускает сертификаты, только если за ним стоит центр сертификации, а он есть не у каждого: из трёх перечисленных ниже у PQCToday его нет, а у Utimaco ESKM он выключен, пока его не включит администратор. Что говорят отчёты из [`docs/interop/`](1):"
 
 #: docs/certificates.md
 msgid "*Certify* for a new public key"
-msgstr ""
+msgstr "*Certify* для нового открытого ключа"
 
 #: docs/certificates.md
 msgid "Yes, of one that is Active or Deactivated, and it deactivates the old certificate at once: install the new one now, as the problem `ReplacedNotActive` says ([D32](1))"
-msgstr ""
+msgstr "Да, для сертификата в состоянии Active или Deactivated, причём старый он деактивирует сразу: установите новый немедленно, как говорит проблема `ReplacedNotActive` ([D32](1))"
 
 #: docs/certificates.md
 msgid "Only with the subject in [a structure of its own](1) (D13), which you give in the attributes. A PKCS#10 request needs among them a link to the private key of the issuer."
-msgstr ""
+msgstr "Только с субъектом в [собственной структуре](1) (D13), которую вы передаёте в атрибутах. Запросу PKCS#10 нужна среди них связь с закрытым ключом издателя."
 
 #: docs/certificates.md
 msgid "Only with the PKCS#10 request again (`--request`), for the same key or another, and with its local authority turned on. Without it: *General Failure*, `StoreCA not enabled`"
-msgstr ""
+msgstr "Только снова с запросом PKCS#10 (`--request`), для того же ключа или другого, и с включённым локальным центром сертификации. Без этого: *General Failure*, `StoreCA not enabled`"
 
 #: docs/certificates.md
 msgid "No: it takes only a PKCS#10 request"
-msgstr ""
+msgstr "Нет: он принимает только запрос PKCS#10"
 
 #: docs/certificates.md
 msgid "PQCToday 0.17.0"
-msgstr ""
+msgstr "PQCToday 0.17.0"
 
 #: docs/certificates.md
 msgid "It gives a certificate inside a structure of another type: every one is not known"
-msgstr ""
+msgstr "Он отдаёт сертификат внутри структуры другого типа: для каждого ответ — «неизвестно»"
 
 #: docs/certificates.md
 msgid "The list and the three ways to renew were run on Cosmian KMS and on Utimaco ESKM on 2026-12-23. The row of PQCToday comes from its report. The rows `Certificates:` of [`verifications/`](1) try them on yours, and `kmipkit info` says whether a server has *Re-certify* and *Certify* among its operations."
-msgstr ""
+msgstr "Список и три способа продления запускали на Cosmian KMS и Utimaco ESKM 2026-12-23. Строка PQCToday взята из его отчёта. Строки `Certificates:` из [`verifications/`](1) проверяют их на вашем сервере, а `kmipkit info` говорит, есть ли среди его операций *Re-certify* и *Certify*."
 
 #: docs/certificates.md
 msgid "Without them the renewal is an error of the server (*Operation Not Supported*), with nothing changed, and the list is as useful as before. The certificate comes from outside then:"
-msgstr ""
+msgstr "Без них продление — это ошибка сервера (*Operation Not Supported*), ничего не изменилось, а список так же полезен, как прежде. Тогда сертификат приходит извне:"
 
 #: docs/certificates.md
 msgid "Ask your authority for it, with a PKCS#10 request signed by the key. KMIPKit does not write one: with the key in the KMS, use the tool your authority gives for it (one that works through PKCS#11 takes [the module](1))."
-msgstr ""
+msgstr "Запросите его в своём центре сертификации с запросом PKCS#10, подписанным этим ключом. KMIPKit такой запрос не создаёт: когда ключ в KMS, используйте инструмент, который для этого даёт ваш центр сертификации (тот, что работает через PKCS#11, принимает [модуль](1))."
 
 #: docs/certificates.md
 msgid "*Register* the new certificate in the KMS, with the link to its public key and another name."
-msgstr ""
+msgstr "*Register* нового сертификата в KMS, со связью с его открытым ключом и другим именем."
 
 #: docs/certificates.md
 msgid "Once it is installed, move the name and revoke the old one."
-msgstr ""
+msgstr "Когда он установлен, перенесите имя и отзовите старый."
 
 #: docs/certificates.md
 msgid "It does not renew by itself: no thread, no calendar. Call it from a scheduled task, and from one place."
-msgstr ""
+msgstr "Само оно не продлевает: нет ни потока, ни расписания. Вызывайте его из задания по расписанию и только из одного места."
 
 #: docs/certificates.md
 msgid "It does not install the certificate where it is used, nor check a chain or a revocation list."
-msgstr ""
+msgstr "Оно не устанавливает сертификат там, где он используется, и не проверяет цепочку или список отозванных."
 
 #: docs/certificates.md
 msgid "It does not speak ACME, EST or SCEP: only KMIP."
-msgstr ""
+msgstr "Оно не поддерживает ACME, EST и SCEP: только KMIP."
 
 #: docs/certificates.md
 msgid "Why it is like this: [decision 0059](1)."
-msgstr ""
+msgstr "Почему это устроено так: [решение 0059](1)."
 
 #: docs/request-hook.md
 msgid "A client can be given a function, the **request hook**, that sees every request message before it is sent, and says one of three things:"
-msgstr ""
+msgstr "Клиенту можно передать функцию, **хук запросов**, которая видит каждое сообщение с запросом перед отправкой и говорит одно из трёх:"
 
 #: docs/request-hook.md
 msgid "**send it** as it is;"
-msgstr ""
+msgstr "**отправить** как есть;"
 
 #: docs/request-hook.md
 msgid "**refuse it**, with a reason: the call fails with the kind of error `REFUSED`, and nothing reaches the server;"
-msgstr ""
+msgstr "**отклонить**, с причиной: вызов завершается ошибкой вида `REFUSED`, и до сервера ничего не доходит;"
 
 #: docs/request-hook.md
 msgid "**fill it**: send it with fields the program did not write, such as the length of a key or the group it goes in."
-msgstr ""
+msgstr "**дополнить**: отправить с полями, которых программа не написала, например с длиной ключа или группой, в которую он входит."
 
 #: docs/request-hook.md
 msgid "Nothing is asked by default, and the library sends what the program wrote. The hook is the one point through which every request passes, whatever the call: a single request, a batch, the synchronous or the asynchronous client, every client of a pool. So a rule written there holds for the whole program, and no call can forget it."
-msgstr ""
+msgstr "По умолчанию никого не спрашивают, и библиотека отправляет то, что написала программа. Хук — единственная точка, через которую проходит каждый запрос, каким бы ни был вызов: одиночный запрос, батч, синхронный или асинхронный клиент, любой клиент пула. Поэтому записанное там правило действует для всей программы, и ни один вызов не может о нём забыть."
 
 #: docs/request-hook.md
 msgid "**It is a building block, not where policies are written.** A policy of algorithms (only AES, how each key is made) is a file that [`kmipkit-agility`](1) reads and applies through this hook, with no code of the program's, in every language. A program writes a hook of its own for what a policy does not cover: to refuse an operation it must never make, or to measure or log in a way of its own. The examples on these pages write a small rule by hand only to show what a hook can answer."
-msgstr ""
+msgstr "**Это строительный блок, а не место, где пишутся политики.** Политика алгоритмов (только AES, как создаётся каждый ключ) — это файл, который [`kmipkit-agility`](1) читает и применяет через этот хук, без кода в программе, на любом языке. Собственный хук программа пишет для того, чего политика не охватывает: чтобы отклонить операцию, которую нельзя выполнять никогда, или чтобы измерять либо писать лог по-своему. Примеры на этих страницах пишут маленькое правило вручную, только чтобы показать, что может ответить хук."
 
 #: docs/request-hook.md
 msgid "How each language gives it: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "Как его задают на каждом языке: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
 
 #: docs/request-hook.md
 msgid "What the hook sees"
-msgstr ""
+msgstr "Что видит хук"
 
 #: docs/request-hook.md
 msgid "**The whole request message**, as it will be sent: header and batch items. Rust gives it as a `RequestMessage`, C as the bytes of its TTLV, which `kmip_item_decode` reads, and the bindings as an `Item`."
-msgstr ""
+msgstr "**Всё сообщение с запросом** таким, каким оно будет отправлено: заголовок и элементы батча. Rust передаёт его как `RequestMessage`, C — как байты его TTLV, которые читает `kmip_item_decode`, а биндинги — как `Item`."
 
 #: docs/request-hook.md
 msgid "**Without the credentials of the header.** The hook decides on what is asked, not on who asks. The message that is sent keeps them. **The rest is there**, with its secrets: the key of a *Register*, the password of a *Create Credential*, the ticket of a *Logout*. A hook does not log a message nor keep it."
-msgstr ""
+msgstr "**Без учётных данных из заголовка.** Хук решает по тому, о чём просят, а не по тому, кто просит. В отправляемом сообщении они остаются. **Всё остальное есть**, вместе с секретами: ключ в *Register*, пароль в *Create Credential*, тикет в *Logout*. Хук не пишет сообщение в лог и не хранит его."
 
 #: docs/request-hook.md
 msgid "**A batch as one message**, once: the hook sees all its requests together, and a refusal fails the whole batch."
-msgstr ""
+msgstr "**Батч как одно сообщение**, один раз: хук видит все его запросы вместе, и отказ завершает ошибкой весь батч."
 
 #: docs/request-hook.md
 msgid "**A message the program encoded itself**, too (`exchange_message` in Rust, `kmip_client_exchange` in C, `exchange` in the others). It is sent as it is, so the hook may only let it go or refuse it: one it would add fields to is refused, and so is one that is not a request message, which it cannot be shown."
-msgstr ""
+msgstr "**Сообщение, которое закодировала сама программа**, — тоже (`exchange_message` в Rust, `kmip_client_exchange` в C, `exchange` в остальных). Оно отправляется как есть, поэтому хук может его только пропустить или отклонить: если он добавляет поля, сообщение отклоняется, как и то, которое не является сообщением с запросом и которое хуку показать нельзя."
 
 #: docs/request-hook.md
 msgid "**Not the agreement on the KMIP version**: the *Discover Versions* that a client sends while it connects, before it has a hook to ask."
-msgstr ""
+msgstr "**Но не согласование версии KMIP**: *Discover Versions*, который клиент отправляет при подключении, раньше, чем у него появляется хук."
 
 #: docs/request-hook.md
 msgid "**`preview` and `validate` too.** They show what would be sent, so they show what the hook makes of it; a refusal makes them fail the same way."
-msgstr ""
+msgstr "**И `preview` с `validate`.** Они показывают то, что было бы отправлено, а значит, и то, что из этого делает хук; отказ завершает их той же ошибкой."
 
 #: docs/request-hook.md
 msgid "The call fails before anything is written to the connection:"
-msgstr ""
+msgstr "Вызов завершается ошибкой до того, как в соединение что-либо записано:"
 
 #: docs/request-hook.md
 msgid "Kind of error"
-msgstr ""
+msgstr "Вид ошибки"
 
 #: docs/request-hook.md
 msgid "`REFUSED`, number 14 in every language"
-msgstr ""
+msgstr "`REFUSED`, номер 14 на всех языках"
 
 #: docs/request-hook.md
 msgid "Origin"
-msgstr ""
+msgstr "Происхождение"
 
 #: docs/request-hook.md
 msgid "Always true: asking again sends nothing either, unless the hook changes its mind"
-msgstr ""
+msgstr "Всегда true: повторный запрос тоже ничего не отправит, если только хук не передумает"
 
 #: docs/request-hook.md
 msgid "`KMIPKit: the request was refused before it was sent: ` and the hook's reason"
-msgstr ""
+msgstr "`KMIPKit: the request was refused before it was sent: ` и причина от хука"
 
 #: docs/request-hook.md
 msgid "The reason is the hook's: say in it what was refused and why, for whoever reads the error."
-msgstr ""
+msgstr "Причину пишет хук: скажите в ней, что отклонено и почему, для того, кто прочитает ошибку."
 
 #: docs/request-hook.md
 msgid "The hook gives back a request message: the same one with fields added. The library takes only its batch items (the header stays the client's, with its credentials), and checks that they only add to what the program wrote:"
-msgstr ""
+msgstr "Хук возвращает сообщение с запросом: то же самое с добавленными полями. Библиотека берёт из него только элементы батча (заголовок остаётся за клиентом, вместе с его учётными данными) и проверяет, что они только дополняют написанное программой:"
 
 #: docs/request-hook.md
 msgid "every field the program wrote is still there, with the same value, and in the same order;"
-msgstr ""
+msgstr "каждое поле, которое написала программа, на месте, с тем же значением и в том же порядке;"
 
 #: docs/request-hook.md
 msgid "new fields may go anywhere between them, inside structures too;"
-msgstr ""
+msgstr "новые поля могут стоять где угодно между ними, в том числе внутри структур;"
 
 #: docs/request-hook.md
 msgid "a new field never has the tag of one the program wrote in the same structure: a second *Unique Identifier* or *Cryptographic Algorithm*, read by a server that takes the first, would change the program's choice without changing its field. A field the program did not write may be added more than once (two *Names* where it wrote none);"
-msgstr ""
+msgstr "у нового поля никогда нет тега, который программа уже написала в той же структуре: второй *Unique Identifier* или *Cryptographic Algorithm*, прочитанный сервером, который берёт первый, изменил бы выбор программы, не меняя её поля. Поле, которого программа не написала, можно добавить несколько раз (два *Name* там, где она не написала ни одного);"
 
 #: docs/request-hook.md
 msgid "the batch has the same number of items."
-msgstr ""
+msgstr "в батче то же число элементов."
 
 #: docs/request-hook.md
 msgid "A message that changes or takes away anything the program wrote fails the call with `REFUSED`, and is not sent. A field that the KMIP version of the connection does not have fails it with `INVALID_REQUEST`. A rule that wants another value than the program's refuses the request and says so: it never changes the program's choice behind its back."
-msgstr ""
+msgstr "Сообщение, в котором изменено или убрано что-либо из написанного программой, завершает вызов с `REFUSED` и не отправляется. Поле, которого нет в версии KMIP соединения, завершает его с `INVALID_REQUEST`. Правило, которому нужно другое значение, чем у программы, отклоняет запрос и говорит об этом: оно никогда не меняет выбор программы у неё за спиной."
 
 #: docs/request-hook.md
 msgid "The examples of these pages add an *Object Group* to each *Create*. KMIP 3.0 does not have that attribute, so they are for 2.0 and 2.1: in 3.0 those requests fail. A rule for every new key also looks at *Create Key Pair*, *Register*, *Import*, *Derive Key* and the rest."
-msgstr ""
+msgstr "Примеры на этих страницах добавляют *Object Group* к каждому *Create*. В KMIP 3.0 этого атрибута нет, поэтому они рассчитаны на 2.0 и 2.1: в 3.0 такие запросы завершаются ошибкой. Правило для всех новых ключей смотрит ещё и на *Create Key Pair*, *Register*, *Import*, *Derive Key* и остальные."
 
 #: docs/request-hook.md
 msgid "The [trace](1) shows the message as it was sent, filled."
-msgstr ""
+msgstr "[Трассировка](1) показывает сообщение таким, каким оно отправлено, то есть дополненным."
 
 #: docs/request-hook.md
 msgid "The rules of a hook"
-msgstr ""
+msgstr "Правила для хука"
 
 #: docs/request-hook.md
 msgid "**It runs inside the call**, on the thread that makes it; with a pool, on any of the threads that use the pool, perhaps several at once; with an asynchronous client or pool, on the thread that runs it. It must be quick and must not block: a hook that waits for the network makes every request wait. A policy that comes from somewhere else is fetched apart and kept where the hook reads it."
-msgstr ""
+msgstr "**Он выполняется внутри вызова**, в том потоке, который его делает; с пулом — в любом из потоков, которые им пользуются, возможно, в нескольких сразу; с асинхронным клиентом или пулом — в том потоке, который его выполняет. Он должен быть быстрым и не должен блокироваться: хук, который ждёт сети, заставляет ждать каждый запрос. Политику, которая приходит откуда-то ещё, получают отдельно и держат там, где её читает хук."
 
 #: docs/request-hook.md
 msgid "**It must not use the client it was given to**: that client is in the middle of the request."
-msgstr ""
+msgstr "**Он не должен использовать клиента, которому передан**: этот клиент как раз выполняет запрос."
 
 #: docs/request-hook.md
 msgid "**What it is given lives only during the call**: the message, and in C the verdict. What is to be kept is copied."
-msgstr ""
+msgstr "**То, что ему передано, существует только во время вызова**: сообщение, а в C ещё и вердикт. То, что нужно сохранить, копируется."
 
 #: docs/request-hook.md
 msgid "**It fails closed.** A hook that fails (an exception; a panic in Rust and Go), answers something that is not a verdict, or refuses with a reason that cannot be read, refuses the request: a request the rule could not judge is not sent. Before 1.5.0 a panic in Rust went on through the call. A program built with `panic = \"abort\"` ends there: nothing can catch a panic in it."
-msgstr ""
+msgstr "**При сбое он закрывает путь.** Хук, который завершается сбоем (исключение; паника в Rust и Go), отвечает не вердиктом или отклоняет с причиной, которую не удалось прочитать, отклоняет запрос: запрос, о котором правило не смогло судить, не отправляется. До 1.5.0 паника в Rust проходила сквозь вызов. Программа, собранная с `panic = \"abort\"`, на этом завершается: панику в ней ничто не может перехватить."
 
 #: docs/request-hook.md
 msgid "**It is set where the client is made**, and every client of a pool made there asks it; or on a client that exists, which then asks the new one from its next request. Setting none stops asking."
-msgstr ""
+msgstr "**Его задают там, где создаётся клиент**, и его спрашивает каждый клиент созданного там пула; или у уже существующего клиента, и тот спрашивает новый хук начиная со следующего запроса. Если убрать хук, спрашивать перестают."
 
 #: docs/request-hook.md
 msgid "**An asynchronous pool can change it while requests run**, in every language: the requests that take a connection from then on ask the new one. A request already on a connection was judged, or is judged, by the one it had, so none is sent unjudged because of the change. It is how a pool over a transport of the program, which is made without options, is given a hook. The old one is let go once the requests sent before are answered; in C, the program frees what it points to ([when](1))."
-msgstr ""
+msgstr "**Асинхронный пул может сменить его во время выполнения запросов**, на любом языке: запросы, которые берут соединение после этого, спрашивают новый. Запрос, который уже получил соединение, был или будет оценён прежним, поэтому из-за смены ни один не отправляется без оценки. Так хук получает и пул поверх транспорта программы, который создаётся без параметров. Старый отпускают, когда получены ответы на запросы, отправленные раньше; в C программа освобождает то, на что он указывает ([когда](1))."
 
 #: docs/envelope.md
 msgid "From 1.1.0 on. Encrypt data in the program, with a key of its own that a key of the KMS protects. The KMS never sees the data, its key never leaves it, and changing that key does not mean encrypting the data again."
-msgstr ""
+msgstr "Начиная с 1.1.0. Шифруйте данные в программе собственным ключом, который защищает ключ KMS. KMS никогда не видит данных, его ключ никогда его не покидает, а смена этого ключа не означает, что данные нужно шифровать заново."
 
 #: docs/envelope.md
 msgid "**Sealing** makes a random *data key* (32 bytes, from OpenSSL), encrypts the data with it here (AES-256-GCM, in segments), and asks the KMS to encrypt the data key with the *KMS key* (one *Encrypt*). The sealed data holds both: the data encrypted, and the data key that only the KMS can open."
-msgstr ""
+msgstr "**Запечатывание** создаёт случайный *ключ данных* (32 байта, из OpenSSL), шифрует им данные здесь (AES-256-GCM, по сегментам) и просит KMS зашифровать ключ данных *ключом KMS* (один *Encrypt*). В запечатанных данных есть и то и другое: зашифрованные данные и ключ данных, который может открыть только KMS."
 
 #: docs/envelope.md
 msgid "**Opening** asks the KMS to decrypt the data key (one *Decrypt*) and decrypts the data here."
-msgstr ""
+msgstr "**Открытие** просит KMS расшифровать ключ данных (один *Decrypt*) и расшифровывает данные здесь."
 
 #: docs/envelope.md
 msgid "**The context** is bytes of yours, such as `table=users;column=iban;id=42`, that are not stored and must be the same to open. Sealed data copied to another row, column or file does not open there."
-msgstr ""
+msgstr "**Контекст** — это ваши байты, например `table=users;column=iban;id=42`, которые не хранятся и при открытии должны быть теми же. Запечатанные данные, скопированные в другую строку, столбец или файл, там не открываются."
 
 #: docs/envelope.md
 msgid "The format of what is sealed, and its cryptography, are in [envelope/format.md](1); why it is made so, in [decision 0043](2)."
-msgstr ""
+msgstr "Формат запечатанных данных и их криптография описаны в [envelope/format.md](1); почему это сделано так — в [решении 0043](2)."
 
 #: docs/envelope.md
 msgid "When to use it, and when not"
-msgstr ""
+msgstr "Когда это использовать, а когда нет"
 
 #: docs/envelope.md
 msgid "Use it for"
-msgstr ""
+msgstr "Подходит для"
 
 #: docs/envelope.md
 msgid "Rather not for"
-msgstr ""
+msgstr "Лучше не использовать для"
 
 #: docs/envelope.md
 msgid "Fields of a database: an IBAN, a document number, a column of personal data."
-msgstr ""
+msgstr "Полей базы данных: IBAN, номера документа, столбца с персональными данными."
 
 #: docs/envelope.md
 msgid "A few bytes that the KMS can encrypt itself, if a call per value is acceptable: *Encrypt* with the KMS key is simpler ([the operation](1))."
-msgstr ""
+msgstr "Нескольких байт, которые может зашифровать сам KMS, если вызов на каждое значение приемлем: *Encrypt* ключом KMS проще ([операция](1))."
 
 #: docs/envelope.md
 msgid "Files, backups, exports, of any size: the KMS sees 32 bytes per file."
-msgstr ""
+msgstr "Файлов, резервных копий, выгрузок любого размера: KMS видит 32 байта на файл."
 
 #: docs/envelope.md
 msgid "Data that must be searched or sorted while encrypted: it is opaque. Only an exact value can be found, with [a second column](1)."
-msgstr ""
+msgstr "Данных, по которым нужно искать или сортировать в зашифрованном виде: они непрозрачны. Найти можно только точное значение, с помощью [второго столбца](1)."
 
 #: docs/envelope.md
 msgid "Many messages at a rate the KMS would not take one by one (with [reuse](1))."
-msgstr ""
+msgstr "Множества сообщений с такой частотой, с какой KMS не принял бы их по одному (с [повторным использованием](1))."
 
 #: docs/envelope.md
 msgid "Keys of a protocol (TLS, signatures): those are the KMS's keys, not data."
-msgstr ""
+msgstr "Ключей протокола (TLS, подписи): это ключи самого KMS, а не данные."
 
 #: docs/envelope.md
 msgid "Rotating the KMS key without touching the data ([rewrap](1))."
-msgstr ""
+msgstr "Ротации ключа KMS без изменения данных ([переобёртывание](1))."
 
 #: docs/envelope.md
 msgid "Data another program must open without KMIPKit: the format is KMIPKit's own, documented, but no other tool reads it today."
-msgstr ""
+msgstr "Данных, которые должна открывать другая программа без KMIPKit: формат — собственный формат KMIPKit, он описан, но других инструментов, которые его читают, сейчас нет."
 
 #: docs/envelope.md
 msgid "The KMS key is an AES key, *Active*, whose *Cryptographic Usage Mask* has *Encrypt* and *Decrypt*, on a server that does AES-GCM with additional data ([which servers](1))."
-msgstr ""
+msgstr "Ключ KMS — это ключ AES в состоянии *Active*, в *Cryptographic Usage Mask* которого есть *Encrypt* и *Decrypt*, на сервере, который поддерживает AES-GCM с дополнительными данными ([какие серверы](1))."
 
 #: docs/envelope.md
 msgid "The simplest example"
-msgstr ""
+msgstr "Самый простой пример"
 
 #: docs/envelope.md
 msgid "Seal a field and open it, in each language. The client is a connected client (or one taken from a pool), and `key` the *Unique Identifier* of the KMS key."
@@ -8411,387 +8411,387 @@ msgstr ""
 
 #: docs/envelope.md
 msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the envelope the identifier as the server gave it. The sealed data keeps only its text, so the program that opens it says the kind: with the key of the envelope, or with each older key that it accepts. An envelope that accepts any key takes the kind of its own."
-msgstr ""
+msgstr "Сервер KMIP 3.0 может называть свои ключи с помощью *Reference* и ничего другого обратно не принимать: передайте конверту идентификатор таким, каким его дал сервер. В запечатанных данных хранится только его текст, поэтому его вид указывает программа, которая их открывает: вместе с ключом конверта или с каждым старым ключом, который он принимает. Конверт, который принимает любой ключ, берёт вид собственного."
 
 #: docs/envelope.md
 msgid "Rust ([`envelope.rs`](1)):"
-msgstr ""
+msgstr "Rust ([`envelope.rs`](1)):"
 
 #: docs/envelope.md
 msgid "C ([`envelope.c`](1)):"
-msgstr ""
+msgstr "C ([`envelope.c`](1)):"
 
 #: docs/envelope.md
 msgid "Java ([`EnvelopeExample.java`](1)):"
-msgstr ""
+msgstr "Java ([`EnvelopeExample.java`](1)):"
 
 #: docs/envelope.md
 msgid "C# ([`EnvelopeExample.cs`](1)):"
-msgstr ""
+msgstr "C# ([`EnvelopeExample.cs`](1)):"
 
 #: docs/envelope.md
 msgid "C++ ([`envelope.cpp`](1)):"
-msgstr ""
+msgstr "C++ ([`envelope.cpp`](1)):"
 
 #: docs/envelope.md
 msgid "Python ([`envelope.py`](1)):"
-msgstr ""
+msgstr "Python ([`envelope.py`](1)):"
 
 #: docs/envelope.md
 msgid "Go ([`envelope`](1)):"
-msgstr ""
+msgstr "Go ([`envelope`](1)):"
 
 #: docs/envelope.md
 msgid "Node.js ([`envelope.ts`](1)):"
-msgstr ""
+msgstr "Node.js ([`envelope.ts`](1)):"
 
 #: docs/envelope.md
 msgid "Every language goes through the C library: the cryptography is written once, in Rust. Each language's page: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
-msgstr ""
+msgstr "Все языки работают через библиотеку C: криптография написана один раз, на Rust. Страница каждого языка: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
 
 #: docs/envelope.md
 msgid "It is **synchronous only**, in every language but Node.js, where every call gives a promise: the asynchronous clients have no envelope in this version. With a pool, take a client from it for each call; one envelope serves many threads at once."
-msgstr ""
+msgstr "Он **только синхронный** на всех языках, кроме Node.js, где каждый вызов возвращает promise: у асинхронных клиентов в этой версии конверта нет. С пулом берите из него клиента на каждый вызов; один конверт обслуживает много потоков одновременно."
 
 #: docs/envelope.md
 msgid "Fields of a database"
-msgstr ""
+msgstr "Поля базы данных"
 
 #: docs/envelope.md
 msgid "Seal each value with a context that names where it lives, and store the sealed bytes (a `BYTEA`, a `VARBINARY`, base64 in a text column). A value of up to 64 KiB takes one segment: the sealed bytes are the value plus 16 bytes of tag (28 bytes with [suite 2](1)), plus a header of 179 bytes when the key's identifier is a UUID (76 fixed; then the method, and the key's identifier, IV, tag and data key encrypted by the KMS, each with its length)."
-msgstr ""
+msgstr "Запечатывайте каждое значение с контекстом, который говорит, где оно находится, и храните запечатанные байты (`BYTEA`, `VARBINARY`, base64 в текстовом столбце). Значение до 64 KiB занимает один сегмент: запечатанные байты — это значение плюс 16 байт тега (28 байт с [набором 2](1)) и заголовок в 179 байт, если идентификатор ключа — UUID (76 постоянных; затем способ, а также идентификатор ключа, IV, тег и ключ данных, зашифрованный KMS, каждый со своей длиной)."
 
 #: docs/envelope.md
 msgid "**The context**: the table, the column and the row's own key (`users.iban.42`). A value copied to another row does not open there. Do not put in it what changes (a version, a date): the same context is needed to open."
-msgstr ""
+msgstr "**Контекст**: таблица, столбец и собственный ключ строки (`users.iban.42`). Значение, скопированное в другую строку, там не открывается. Не включайте в него то, что меняется (версию, дату): для открытия нужен тот же контекст."
 
 #: docs/envelope.md
 msgid "**One call to the KMS per value**, to seal and to open. For many values at once, [reuse and cache](1) cut that, at a cost."
-msgstr ""
+msgstr "**Один вызов KMS на каждое значение** — и чтобы запечатать, и чтобы открыть. Для множества значений сразу их число сокращают [повторное использование и кеш](1), но не бесплатно."
 
 #: docs/envelope.md
 msgid "To mark a column once and have it sealed and opened by JPA, Entity Framework Core, SQLAlchemy or `database/sql`: [encrypted columns](1) (from 1.2.0 on). To find a row by the exact value of one: [a blind index](2) (from 1.3.0 on), and what it reveals."
-msgstr ""
+msgstr "Чтобы один раз пометить столбец и чтобы его запечатывали и открывали JPA, Entity Framework Core, SQLAlchemy или `database/sql`: [зашифрованные столбцы](1) (начиная с 1.2.0). Чтобы найти строку по точному значению такого столбца: [слепой индекс](2) (начиная с 1.3.0) и то, что он раскрывает."
 
 #: docs/envelope.md
 msgid "`seal_file` and `open_file` (with each language's spelling) take two paths, and stream: memory stays at two segments whatever the size."
-msgstr ""
+msgstr "`seal_file` и `open_file` (в написании каждого языка) принимают два пути и работают потоком данных: при любом размере в памяти находятся два сегмента."
 
 #: docs/envelope.md
 msgid "The target is written to a new file beside it, with a random name, and renamed to the target only at the end: it is whole or untouched."
-msgstr ""
+msgstr "Файл назначения записывается в новый файл рядом, со случайным именем, и только в конце переименовывается: он либо целый, либо нетронутый."
 
 #: docs/envelope.md
 msgid "Opening writes that new file with permissions for its owner only (on Unix; on Windows it gets those of its directory) and renames it only once the last segment is verified. A failure removes it and leaves the target as it was: no plaintext is left behind."
-msgstr ""
+msgstr "При открытии этот новый файл создаётся с правами только для владельца (в Unix; в Windows он получает права своего каталога) и переименовывается, только когда проверен последний сегмент. При сбое он удаляется, а файл назначения остаётся прежним: открытый текст нигде не остаётся."
 
 #: docs/envelope.md
 msgid "One failure comes after the rename. On Unix the folder is then written to the disk, so that a power cut does not undo the rename. If that fails, the call fails and its error says that the target **was replaced** and is whole: what is not known is whether it outlasts a power cut. Sealing, opening or rewrapping again is safe."
-msgstr ""
+msgstr "Один сбой возможен после переименования. В Unix папка затем записывается на диск, чтобы отключение питания не отменило переименование. Если это не удаётся, вызов завершается ошибкой, и она говорит, что файл назначения **был заменён** и он целый: неизвестно только, переживёт ли замена отключение питания. Запечатать, открыть или переобернуть ещё раз безопасно."
 
 #: docs/envelope.md
 msgid "Windows does not replace a file that another program has open: from 1.3.0 on it is tried for a second, and then the call fails."
-msgstr ""
+msgstr "Windows не заменяет файл, который открыт в другой программе: начиная с 1.3.0 попытки продолжаются в течение секунды, а затем вызов завершается ошибкой."
 
 #: docs/envelope.md
 msgid "Sealing writes its new file for its owner only too: a target that others could read is the owner's alone afterwards (`chmod` it again if a group must read the sealed file)."
-msgstr ""
+msgstr "Запечатывание тоже создаёт новый файл только для владельца: файл назначения, который могли читать другие, после этого доступен только владельцу (если запечатанный файл должна читать группа, снова выполните `chmod`)."
 
 #: docs/envelope.md
 msgid "Rewrapping keeps, from 1.2.0 on, what the target had: its permissions, its owner and its group (on Unix). Only root may give a file to another user, and another user only a group it is in: a file whose owner, or whose group if it has any permission on it, cannot be kept is **left as it was**, and the call fails (in `rewrap_files`, that file is among the failed) and says as whom to run it. Otherwise whoever used the file could not open it any more. Access lists and extended attributes are not kept. If the target is a link, the file it points to is the one replaced; a link to nothing is an error. A target that did not exist is its owner's alone."
-msgstr ""
+msgstr "Переобёртывание начиная с 1.2.0 сохраняет то, что было у файла назначения: права, владельца и группу (в Unix). Отдать файл другому пользователю может только root, а другой пользователь — только группе, в которой состоит: файл, для которого нельзя сохранить владельца или группу, если у неё есть на него какие-либо права, **остаётся прежним**, а вызов завершается ошибкой (в `rewrap_files` этот файл попадает в число неудачных) и говорит, от чьего имени его запускать. Иначе тот, кто пользовался файлом, больше не смог бы его открыть. Списки доступа и расширенные атрибуты не сохраняются. Если файл назначения — ссылка, заменяется тот файл, на который она указывает; ссылка в никуда — ошибка. Файл назначения, которого не было, доступен только владельцу."
 
 #: docs/envelope.md
 msgid "The streams (`seal_stream`, `open_stream`) are for data that is not a file: a socket, an upload. **Opening a stream writes data before its end is verified**: each segment is authenticated before it is written, but data cut short at a segment's edge is found only at the end. When it fails, discard everything it wrote."
-msgstr ""
+msgstr "Потоки данных (`seal_stream`, `open_stream`) нужны для данных, которые не являются файлом: сокета, загрузки. **При открытии поток данных отдаёт данные раньше, чем проверен его конец**: каждый сегмент аутентифицируется перед записью, но то, что данные обрезаны по границе сегмента, обнаруживается только в конце. При ошибке отбросьте всё, что он записал."
 
 #: docs/envelope.md
 msgid "The KMS key can be replaced by a new one without stopping the programs that use it and without decrypting any data:"
-msgstr ""
+msgstr "Ключ KMS можно заменить новым, не останавливая программы, которые им пользуются, и не расшифровывая данные:"
 
 #: docs/envelope.md
 msgid "Make the new KMS key: `kmipkit key rotate OLD` ([command line](1)), *Re-key* from a program, or `rotate` of [crypto-agility](2), which does it by name. The old key stays in the KMS."
-msgstr ""
+msgstr "Создайте новый ключ KMS: `kmipkit key rotate OLD` ([командная строка](1)), *Re-key* из программы или `rotate` из [криптогибкости](2), который делает это по имени. Старый ключ остаётся в KMS."
 
 #: docs/envelope.md
 msgid "Make the envelope with the new key and `accept` the old one, and deploy the programs: what they seal uses the new key, and they open what either key sealed."
-msgstr ""
+msgstr "Создайте конверт с новым ключом, примите старый через `accept` и разверните программы: то, что они запечатывают, использует новый ключ, а открывают они запечатанное любым из двух."
 
 #: docs/envelope.md
 msgid "Rewrap the stored data, when convenient. `rewrap(client, sealed, new_key)` asks the KMS to decrypt the data key with the old key and encrypt it with the new one. Only the key part changes: the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for one file, in place if asked. `rewrap_files(client, files)` (from 1.2.0 on) does it for many files, as the next part says."
-msgstr ""
+msgstr "Переоберните сохранённые данные, когда удобно. `rewrap(client, sealed, new_key)` просит KMS расшифровать ключ данных старым ключом и зашифровать новым. Меняется только часть с ключом: данные копируются, а не расшифровываются, и контекст не нужен. `rewrap_file` делает это для одного файла, на месте, если попросить. `rewrap_files(client, files)` (начиная с 1.2.0) делает это для многих файлов, как сказано в следующей части."
 
 #: docs/envelope.md
 msgid "Prove that nothing is left: rewrap everything again. It must find nothing to move. It reads the header of every file, every time, so its answer is about the files as they are now. If it moved one, a program still seals with the old key: find it, and repeat."
-msgstr ""
+msgstr "Убедитесь, что ничего не осталось: переоберните всё ещё раз. Переносить должно быть нечего. Заголовок каждого файла читается каждый раз, поэтому ответ относится к файлам в их нынешнем виде. Если какой-то файл перенесён, какая-то программа всё ещё запечатывает старым ключом: найдите её и повторите."
 
 #: docs/envelope.md
 msgid "Revoke the old key in the KMS (`kmipkit key revoke OLD --reason superseded`) and stop accepting it. It becomes *Deactivated*: KMIP lets it decrypt but never encrypt, so nothing new is sealed with it. From a program, in KMIP 3.0 send *Deactivate* and not *Revoke*, which there makes the key *Compromised* whatever the reason is (`kmipkit key revoke` does it for you)."
-msgstr ""
+msgstr "Отзовите старый ключ в KMS (`kmipkit key revoke OLD --reason superseded`) и перестаньте его принимать. Он становится *Deactivated*: KMIP позволяет ему расшифровывать, но никогда не шифровать, поэтому ничего нового им не запечатывается. Из программы в KMIP 3.0 отправляйте *Deactivate*, а не *Revoke*, который там делает ключ *Compromised*, какой бы ни была причина (`kmipkit key revoke` учитывает это за вас)."
 
 #: docs/envelope.md
 msgid "**Before you destroy the old key, repeat step 4**, over every place that holds sealed data: what was put back from a backup since then is under the old key again. Backups themselves are not rewrapped: keep the key while you may need one. What it sealed never opens again once it is destroyed."
-msgstr ""
+msgstr "**Прежде чем уничтожить старый ключ, повторите шаг 4** для всех мест, где есть запечатанные данные: то, что с тех пор восстановлено из резервной копии, снова под старым ключом. Сами резервные копии не переобёртываются: храните ключ, пока они могут понадобиться. После его уничтожения запечатанное им больше никогда не откроется."
 
 #: docs/envelope.md
 msgid "The command line does steps 3 and 4 for files: [the whole rotation](1), command by command."
-msgstr ""
+msgstr "Для файлов шаги 3 и 4 выполняет командная строка: [вся ротация](1), команда за командой."
 
 #: docs/envelope.md
 msgid "`info(sealed)` and `info_file(path)` say which KMS key a piece of sealed data names, and its sizes, without the KMS: to find what is left to rewrap."
-msgstr ""
+msgstr "`info(sealed)` и `info_file(path)` без обращения к KMS говорят, какой ключ KMS назван в запечатанных данных и каковы их размеры: чтобы найти то, что осталось переобернуть."
 
 #: docs/envelope.md
 msgid "`rewrap_files` takes a list of sealed files:"
-msgstr ""
+msgstr "`rewrap_files` принимает список запечатанных файлов:"
 
 #: docs/envelope.md
 msgid "The header of each file is read. A file that names the envelope's key is left alone and counted as already done; any other is rewrapped in place (to a new file beside it, renamed over it at the end), so its key must be one the envelope accepts. Nothing but the file itself says that it is done: files put back from a backup, a second rotation and paths relative to another folder are all seen as they are."
-msgstr ""
+msgstr "Читается заголовок каждого файла. Файл, в котором назван ключ конверта, не трогают и считают уже готовым; любой другой переобёртывается на месте (в новый файл рядом, который в конце переименовывается поверх него), поэтому его ключ должен быть среди тех, что конверт принимает. О том, что файл готов, говорит только он сам: файлы, восстановленные из резервной копии, вторая ротация и пути относительно другой папки — всё это видно таким, как есть."
 
 #: docs/envelope.md
 msgid "If the run stops (the program killed, the machine restarted), run it again: each file is whole, under the old key or the new one, and those already moved cost one small read. On Unix the rename is written to the disk before the file is counted."
-msgstr ""
+msgstr "Если прогон остановился (программу прервали, машина перезагрузилась), запустите его снова: каждый файл цел, под старым ключом или под новым, а уже перенесённые стоят одного небольшого чтения. В Unix переименование записывается на диск раньше, чем файл учитывается."
 
 #: docs/envelope.md
 msgid "A program killed while it writes leaves the new file, hidden and maybe half written: `.NAME.kmipkit-....tmp`. A program that walks a folder to make its list leaves those out, as `kmipkit rewrap-all` does; delete them when no run is going on."
-msgstr ""
+msgstr "Программа, прерванная во время записи, оставляет новый файл, скрытый и, возможно, записанный наполовину: `.NAME.kmipkit-....tmp`. Программа, которая обходит папку, чтобы составить список, пропускает такие, как это делает `kmipkit rewrap-all`; удаляйте их, когда ни один прогон не идёт."
 
 #: docs/envelope.md
 msgid "A file that fails (not sealed data, under a key the envelope does not accept, refused by the KMS) is put in the report with its error and left as it was, unless its error says that it was replaced ([Files](1)); the other files still move."
-msgstr ""
+msgstr "Файл, с которым произошла ошибка (это не запечатанные данные, он под ключом, который конверт не принимает, KMS отказал), попадает в отчёт со своей ошибкой и остаётся прежним, если только ошибка не говорит, что он заменён ([файлы](1)); остальные файлы переносятся."
 
 #: docs/envelope.md
 msgid "The report says how many files were rewrapped and how many were already done, and lists each failure. Run again until it lists none and rewraps none."
-msgstr ""
+msgstr "Отчёт говорит, сколько файлов переобёрнуто и сколько уже было готово, и перечисляет каждую ошибку. Запускайте снова, пока он не перестанет перечислять ошибки и переобёртывать файлы."
 
 #: docs/envelope.md
 msgid "A link in the list is followed: the file it points to moves. A file with several hard links stops being shared: give every name of it, and each gets a copy of its own under the new key."
-msgstr ""
+msgstr "По ссылке в списке переходят: переносится файл, на который она указывает. Файл с несколькими жёсткими ссылками перестаёт быть общим: укажите все его имена, и у каждого будет своя копия под новым ключом."
 
 #: docs/envelope.md
 msgid "A path given twice to the call that takes many files is done, and counted, once."
-msgstr ""
+msgstr "Путь, указанный дважды в вызове, который принимает много файлов, обрабатывается и считается один раз."
 
 #: docs/envelope.md
 msgid "Do not rewrap a file while a program seals it again: the one that ends last wins, and that can be the old content."
-msgstr ""
+msgstr "Не переобёртывайте файл, пока программа запечатывает его заново: остаётся результат того, кто закончил последним, и это может быть старое содержимое."
 
 #: docs/envelope.md
 msgid "The same in every language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). From the terminal, `kmipkit rewrap-all` walks folders ([cli.md](9))."
-msgstr ""
+msgstr "То же на каждом языке: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). В терминале папки обходит `kmipkit rewrap-all` ([cli.md](9))."
 
 #: docs/envelope.md
 msgid "The command line [`kmipkit`](1) (from 1.1.0 on) seals, opens, rewraps and inspects files in the same format:"
-msgstr ""
+msgstr "Командная строка [`kmipkit`](1) (начиная с 1.1.0) запечатывает, открывает, переобёртывает и показывает сведения о файлах в том же формате:"
 
 #: docs/envelope.md
 msgid "Which keys it opens with"
-msgstr ""
+msgstr "Какими ключами он открывает"
 
 #: docs/envelope.md
 msgid "The identifier of the KMS key is written in the sealed data, and anyone who can write the data can change it. So an envelope opens only with its own key and those added with `accept`: data that names another fails before anything is sent (kind `Configuration`). `accept_any_key` opens with whatever key the data names, among those the client may use: for a program that only ever talks to a KMS whose keys are all for this."
-msgstr ""
+msgstr "Идентификатор ключа KMS записан в запечатанных данных, и его может изменить любой, кто может изменить данные. Поэтому конверт открывает только собственным ключом и теми, что добавлены через `accept`: для данных, где назван другой, вызов завершается ошибкой до отправки чего бы то ни было (вид `Configuration`). `accept_any_key` открывает любым ключом, который назван в данных, из тех, что клиент может использовать: для программы, которая обращается только к KMS, где все ключи предназначены для этого."
 
 #: docs/envelope.md
 msgid "Reusing a data key and caching opened ones"
-msgstr ""
+msgstr "Повторное использование ключа данных и кеш открытых"
 
 #: docs/envelope.md
 msgid "By default every message has a data key of its own, and sealing or opening it is one call to the KMS. A busy program can keep data keys in memory, for a time, and call the KMS once for many messages. Two settings, both off by default:"
-msgstr ""
+msgstr "По умолчанию у каждого сообщения свой ключ данных, и запечатать или открыть его — это один вызов KMS. Нагруженная программа может какое-то время хранить ключи данных в памяти и вызывать KMS один раз на много сообщений. Для этого есть две настройки, по умолчанию обе выключены:"
 
 #: docs/envelope.md
 msgid "`reuse_data_key(messages, time)`: sealing uses one data key for up to `messages` messages, for up to `time`, and for up to 1 GiB of data (`reuse_data_key_bytes(bytes)` changes it, from 1.3.0 on). Whichever comes first, the next message gets a new one. It saves *Encrypt*."
-msgstr ""
+msgstr "`reuse_data_key(messages, time)`: один ключ данных запечатывает до `messages` сообщений, в течение не более `time` и не более 1 GiB данных (это меняет `reuse_data_key_bytes(bytes)`, начиная с 1.3.0). Как только достигнут первый из пределов, следующее сообщение получает новый. Экономит *Encrypt*."
 
 #: docs/envelope.md
 msgid "`cache_data_keys(entries, time)`: opening keeps up to `entries` data keys the KMS opened, each for up to `time`. It saves *Decrypt*, for values sealed with a reused data key or opened again and again."
-msgstr ""
+msgstr "`cache_data_keys(entries, time)`: при открытии хранится до `entries` ключей данных, открытых KMS, каждый не дольше `time`. Экономит *Decrypt* для значений, которые запечатаны повторно используемым ключом данных или открываются снова и снова."
 
 #: docs/envelope.md
 msgid "**While a data key is kept, the KMS is not asked.** If the KMS key is revoked, destroyed or rotated, or the program's permission is withdrawn, an envelope with these settings **goes on sealing and opening until `time` passes**. `time` is that window: choose the longest you accept. To close it at once, call `clear_data_keys()` in every program (from 1.3.0 on), or restart them."
-msgstr ""
+msgstr "**Пока ключ данных хранится, KMS никто не спрашивает.** Если ключ KMS отозван, уничтожен или ротирован либо у программы отобрано разрешение, конверт с этими настройками **продолжает запечатывать и открывать, пока не пройдёт `time`**. `time` и есть это окно: выберите самое длинное, которое вы готовы допустить. Чтобы закрыть его сразу, вызовите `clear_data_keys()` в каждой программе (начиная с 1.3.0) или перезапустите их."
 
 #: docs/envelope.md
 msgid "There is no default for the messages, the entries and the times: the program says them. A prudent start is 1000 messages, 100 entries and 5 minutes for both."
-msgstr ""
+msgstr "Для сообщений, записей и времени значений по умолчанию нет: их задаёт программа. Осторожное начало — 1000 сообщений, 100 записей и 5 минут для обеих настроек."
 
 #: docs/envelope.md
 msgid "Limit"
-msgstr ""
+msgstr "Предел"
 
 #: docs/envelope.md
 msgid "Not beyond"
-msgstr ""
+msgstr "Не больше"
 
 #: docs/envelope.md
 msgid "Messages of a reused data key"
-msgstr ""
+msgstr "Сообщений на повторно используемый ключ данных"
 
 #: docs/envelope.md
 msgid "2^32; more counts as 2^32"
-msgstr ""
+msgstr "2^32; большее значение считается за 2^32"
 
 #: docs/envelope.md
 msgid "[The arithmetic](1)."
-msgstr ""
+msgstr "[Арифметика](1)."
 
 #: docs/envelope.md
 msgid "Bytes of a reused data key"
-msgstr ""
+msgstr "Байт на повторно используемый ключ данных"
 
 #: docs/envelope.md
 msgid "1 TiB; more counts as 1 TiB"
-msgstr ""
+msgstr "1 TiB; большее значение считается за 1 TiB"
 
 #: docs/envelope.md
 msgid "A data key that leaks opens all it sealed: 1 GiB bounds that, and one call per GiB is not noticed."
-msgstr ""
+msgstr "Утёкший ключ данных открывает всё, что им запечатано: 1 GiB это ограничивает, а один вызов на GiB незаметен."
 
 #: docs/envelope.md
 msgid "Time of a reused or an opened data key"
-msgstr ""
+msgstr "Время для повторно используемого или открытого ключа данных"
 
 #: docs/envelope.md
 msgid "It is the window above."
-msgstr ""
+msgstr "Это окно, о котором сказано выше."
 
 #: docs/envelope.md
 msgid "Opened data keys"
-msgstr ""
+msgstr "Открытых ключей данных"
 
 #: docs/envelope.md
 msgid "Memory: about 250 bytes each. When full, the oldest goes."
-msgstr ""
+msgstr "Память: около 250 байт на каждый. При заполнении вытесняется самый старый."
 
 #: docs/envelope.md
 msgid "Zero for any of them turns its setting off."
-msgstr ""
+msgstr "Ноль в любом из них выключает его настройку."
 
 #: docs/envelope.md
 msgid "What it costs in safety, and what stays as it was:"
-msgstr ""
+msgstr "Чего это стоит для безопасности и что остаётся прежним:"
 
 #: docs/envelope.md
 msgid "**A leaked data key opens every message it sealed**, instead of one. It is in the program's memory while it is kept."
-msgstr ""
+msgstr "**Утёкший ключ данных открывает все сообщения, которые им запечатаны**, а не одно. Пока он хранится, он находится в памяти программы."
 
 #: docs/envelope.md
 msgid "**The KMS sees fewer calls**: its log no longer shows each message, and it cannot refuse one. Nor can a [policy or a request hook](1) of the client, which look at calls."
-msgstr ""
+msgstr "**KMS видит меньше вызовов**: его лог больше не показывает каждое сообщение, и отказать в отдельном он не может. Не может и [политика или хук запросов](1) клиента, которые смотрят на вызовы."
 
 #: docs/envelope.md
 msgid "**The cache is the envelope's, not the client's.** A data key opened with one client's credentials opens for every client the envelope is used with. If your clients have different rights, or talk to different servers, give each its own envelope."
-msgstr ""
+msgstr "**Кеш принадлежит конверту, а не клиенту.** Ключ данных, открытый с учётными данными одного клиента, открывает для любого клиента, с которым используется конверт. Если у ваших клиентов разные права или они обращаются к разным серверам, дайте каждому собственный конверт."
 
 #: docs/envelope.md
 msgid "Each message still has an encryption key of its own, derived with a fresh random salt, and its context is checked every time: values that share a data key do not open in each other's place."
-msgstr ""
+msgstr "У каждого сообщения по-прежнему свой ключ шифрования, выработанный с новой случайной солью, и его контекст проверяется каждый раз: значения с общим ключом данных не открываются одно вместо другого."
 
 #: docs/envelope.md
 msgid "The format does not change: what is sealed with these settings opens without them, and, in suite 1, with 1.1.0 and 1.2.0."
-msgstr ""
+msgstr "Формат не меняется: то, что запечатано с этими настройками, открывается без них, а с набором 1 — и версиями 1.1.0 и 1.2.0."
 
 #: docs/envelope.md
 msgid "Details that matter sometimes:"
-msgstr ""
+msgstr "Подробности, которые иногда важны:"
 
 #: docs/envelope.md
 msgid "**Bytes.** What `seal` and `seal_file` are given counts before it is sealed, so it never passes the limit: a message that does not fit gets a new data key. The size of a stream is known only at its end and counts then. Until then nothing else uses its data key, so only that one stream can pass the limit, and streams sealed at the same moment ask the KMS for a data key each (one *Encrypt*). A file that grows while it is sealed is sealed again as a stream."
-msgstr ""
+msgstr "**Байты.** То, что передано `seal` и `seal_file`, учитывается до запечатывания, поэтому предел никогда не превышается: сообщение, которое не помещается, получает новый ключ данных. Размер потока данных известен только в его конце и учитывается тогда. До этого его ключ данных больше ничто не использует, поэтому превысить предел может только этот один поток данных, а потоки данных, запечатываемые одновременно, запрашивают у KMS каждый свой ключ данных (один *Encrypt*). Файл, который растёт во время запечатывания, запечатывается заново как поток данных."
 
 #: docs/envelope.md
 msgid "**Threads** share the kept keys. When a data key runs out, those sealing at that moment ask for one each, and one is kept."
-msgstr ""
+msgstr "**Потоки** (threads) используют хранимые ключи совместно. Когда ключ данных исчерпан, те, кто запечатывает в этот момент, запрашивают по одному, и один сохраняется."
 
 #: docs/envelope.md
 msgid "**Processes.** A process made with `fork` starts with no data key, whatever its parent had (from 1.3.0 on), so each limit is for one process. Call `fork` while no other thread uses the envelope, and give the child clients of its own."
-msgstr ""
+msgstr "**Процессы.** Процесс, созданный через `fork`, начинает без ключей данных, что бы ни было у родителя (начиная с 1.3.0), поэтому каждый предел относится к одному процессу. Вызывайте `fork`, когда конвертом не пользуется другой поток, и дайте дочернему процессу собственных клиентов."
 
 #: docs/envelope.md
 msgid "**Erasing.** A data key is overwritten in memory when it is let go: replaced, pushed out, cleared, or the envelope freed. One past a limit is let go at the next seal or open with the envelope: a program that does neither for a while and must not hold it calls `clear_data_keys()`."
-msgstr ""
+msgstr "**Стирание.** Ключ данных затирается в памяти, когда его отпускают: он заменён, вытеснен, очищен или конверт освобождён. Ключ, превысивший предел, отпускают при следующем запечатывании или открытии этим конвертом: программа, которая какое-то время не делает ни того, ни другого и не должна его удерживать, вызывает `clear_data_keys()`."
 
 #: docs/envelope.md
 msgid "**Sleep.** On Linux and macOS the time does not run while the machine is suspended."
-msgstr ""
+msgstr "**Сон.** В Linux и macOS время не идёт, пока машина приостановлена."
 
 #: docs/envelope.md
 msgid "**Rewrapping** always asks the KMS. Values that shared a data key each get a key part of their own, so opening them afterwards is one *Decrypt* for each, the first time."
-msgstr ""
+msgstr "**Переобёртывание** всегда обращается к KMS. Значения с общим ключом данных получают каждое свою часть с ключом, поэтому открыть их потом — это один *Decrypt* на каждое в первый раз."
 
 #: docs/envelope.md
 msgid "How much it saves is in [performance.md](1); how many calls a program makes, in the [metrics](2) of *Encrypt* and *Decrypt*."
-msgstr ""
+msgstr "Сколько это экономит, сказано в [performance.md](1); сколько вызовов делает программа — в [метриках](2) *Encrypt* и *Decrypt*."
 
 #: docs/envelope.md
 msgid "The two suites"
-msgstr ""
+msgstr "Два набора алгоритмов"
 
 #: docs/envelope.md
 msgid "From 1.5.0 on, sealed data can be written in two ways. Both encrypt with AES-256-GCM, and both are read by every language with no setting: which one it is, the data says."
-msgstr ""
+msgstr "Начиная с 1.5.0 запечатанные данные можно записывать двумя способами. Оба шифруют с AES-256-GCM, и оба читаются на любом языке без настройки: какой это из них, говорят сами данные."
 
 #: docs/envelope.md
 msgid "Suite 1, the default"
-msgstr ""
+msgstr "Набор 1, по умолчанию"
 
 #: docs/envelope.md
 msgid "Suite 2"
-msgstr ""
+msgstr "Набор 2"
 
 #: docs/envelope.md
 msgid "The nonce of each segment"
-msgstr ""
+msgstr "Nonce каждого сегмента"
 
 #: docs/envelope.md
 msgid "Made by KMIPKit: a prefix derived from the data key, and the number of the segment"
-msgstr ""
+msgstr "Создаёт KMIPKit: префикс, выработанный из ключа данных, и номер сегмента"
 
 #: docs/envelope.md
 msgid "Made inside the cryptographic module of OpenSSL, at random, and written with the segment"
-msgstr ""
+msgstr "Создаётся внутри криптографического модуля OpenSSL, случайный, и записывается вместе с сегментом"
 
 #: docs/envelope.md
 msgid "Two equal nonces in one message"
-msgstr ""
+msgstr "Два одинаковых nonce в одном сообщении"
 
 #: docs/envelope.md
 msgid "Cannot happen"
-msgstr ""
+msgstr "Невозможны"
 
 #: docs/envelope.md
 msgid "Can happen, by chance: less than 2^-49 for a message of 1 TiB"
-msgstr ""
+msgstr "Возможны случайно: вероятность меньше 2^-49 для сообщения в 1 TiB"
 
 #: docs/envelope.md
 msgid "1.1.0 and later"
-msgstr ""
+msgstr "1.1.0 и новее"
 
 #: docs/envelope.md
 msgid "1.5.0 and later"
-msgstr ""
+msgstr "1.5.0 и новее"
 
 #: docs/envelope.md
 msgid "Each segment adds"
-msgstr ""
+msgstr "Каждый сегмент добавляет"
 
 #: docs/envelope.md
 msgid "16 bytes"
-msgstr ""
+msgstr "16 байт"
 
 #: docs/envelope.md
 msgid "28 bytes"
-msgstr ""
+msgstr "28 байт"
 
 #: docs/envelope.md
 msgid "**When to choose suite 2.** When you have to work with a validated module (FIPS 140), whose rules want the module to make the nonce of AES-GCM: [what was measured](1). For anything else, stay with suite 1. Suite 2 is not safer: it is for who needs that approval."
-msgstr ""
+msgstr "**Когда выбирать набор 2.** Когда нужно работать с модулем, прошедшим валидацию (FIPS 140), правила которого требуют, чтобы nonce для AES-GCM создавал сам модуль: [что было измерено](1). Во всех остальных случаях оставайтесь на наборе 1. Набор 2 не безопаснее: он для тех, кому нужно это одобрение."
 
 #: docs/envelope.md
 msgid "**How to choose it.** One setting of the envelope, which decides what it seals from then on:"
-msgstr ""
+msgstr "**Как его выбрать.** Одной настройкой конверта, которая решает, чем он запечатывает с этого момента:"
 
 #: docs/envelope.md
 msgid "`new Envelope(key, { suite: 2 })`, or `await envelope.suite(2)`"
@@ -8799,83 +8799,83 @@ msgstr "`new Envelope(key, { suite: 2 })` или `await envelope.suite(2)`"
 
 #: docs/envelope.md
 msgid "Another number is refused when something is sealed, with the kind `Configuration`, and by the two frameworks when the envelope is made."
-msgstr ""
+msgstr "Другое число отклоняется при запечатывании, с видом `Configuration`, а в двух фреймворках — при создании конверта."
 
 #: docs/envelope.md
 msgid "**Update every reader first.** A program with KMIPKit 1.1.0 to 1.4.0 does not open suite 2. It fails before asking the KMS, with the kind `Integrity` and this message:"
-msgstr ""
+msgstr "**Сначала обновите всех, кто читает.** Программа с KMIPKit от 1.1.0 до 1.4.0 не открывает набор 2. Она завершается ошибкой до обращения к KMS, с видом `Integrity` и таким сообщением:"
 
 #: docs/envelope.md
 msgid "So update every program that reads, then set the suite in those that write."
-msgstr ""
+msgstr "Поэтому обновите каждую программу, которая читает, а затем задайте набор в тех, которые пишут."
 
 #: docs/envelope.md
 msgid "**To move data from one suite to the other**, open it and seal it again. A [rewrap](1) changes the KMS key and leaves the data in the suite it has, whatever the setting says."
-msgstr ""
+msgstr "**Чтобы перевести данные с одного набора на другой**, откройте их и запечатайте снова. [Переобёртывание](1) меняет ключ KMS и оставляет данные в том наборе, который у них есть, что бы ни говорила настройка."
 
 #: docs/envelope.md
 msgid "**OpenSSL.** Suite 2 needs two things of it: a nonce that it makes itself, and the key derivation KBKDF. Every OpenSSL from 3.0 on has both, unless it was built without them. If the one in use does not, sealing and opening suite 2 fail with the kind `Configuration` and `the OpenSSL in use cannot do the envelope's suite 2`. Nothing is then sealed in another way, and suite 1 goes on working."
-msgstr ""
+msgstr "**OpenSSL.** Набору 2 нужны от неё две вещи: nonce, который она создаёт сама, и выработка ключа KBKDF. И то и другое есть в любой OpenSSL начиная с 3.0, если она не собрана без них. Если в используемой их нет, запечатывание и открытие с набором 2 завершаются ошибкой вида `Configuration` и `the OpenSSL in use cannot do the envelope's suite 2`. Ничего при этом не запечатывается иным способом, а набор 1 продолжает работать."
 
 #: docs/envelope.md
 msgid "**The limits.** Three keys take part, and each has its own:"
-msgstr ""
+msgstr "**Пределы.** Участвуют три ключа, и у каждого свои:"
 
 #: docs/envelope.md
 msgid "What it encrypts"
-msgstr ""
+msgstr "Что он шифрует"
 
 #: docs/envelope.md
 msgid "The key of the message"
-msgstr ""
+msgstr "Ключ сообщения"
 
 #: docs/envelope.md
 msgid "Its segments. Each message has another."
-msgstr ""
+msgstr "Его сегменты. У каждого сообщения свой ключ."
 
 #: docs/envelope.md
 msgid "2^32 segments. The probability that two of its nonces are equal is less than n² / 2^97 for n segments: with segments of 64 KiB, 2^-69 for 1 GiB and 2^-49 for 1 TiB. Larger segments make it smaller. Two equal ones would show the difference between two segments, and let them be forged."
-msgstr ""
+msgstr "2^32 сегментов. Вероятность, что два его nonce совпадут, меньше n² / 2^97 для n сегментов: с сегментами по 64 KiB это 2^-69 для 1 GiB и 2^-49 для 1 TiB. С сегментами побольше она меньше. Два одинаковых показали бы разность двух сегментов и позволили бы их подделать."
 
 #: docs/envelope.md
 msgid "The data key"
-msgstr ""
+msgstr "Ключ данных"
 
 #: docs/envelope.md
 msgid "Nothing: the others are derived from it"
-msgstr ""
+msgstr "Ничего: из него вырабатываются остальные"
 
 #: docs/envelope.md
 msgid "Those of [reuse](1), as in suite 1."
-msgstr ""
+msgstr "Пределы [повторного использования](1), как в наборе 1."
 
 #: docs/envelope.md
 msgid "The KMS key"
-msgstr ""
+msgstr "Ключ KMS"
 
 #: docs/envelope.md
 msgid "The data keys, one for each message without reuse and one for each rewrap"
-msgstr ""
+msgstr "Ключи данных: по одному на каждое сообщение без повторного использования и по одному на каждое переобёртывание"
 
 #: docs/envelope.md
 msgid "2^32 in all, of all the programs that use it, as in suite 1. KMIPKit cannot count them: change the KMS key before."
-msgstr ""
+msgstr "2^32 всего, для всех программ, которые его используют, как в наборе 1. KMIPKit не может их подсчитать: смените ключ KMS раньше."
 
 #: docs/envelope.md
 msgid "Byte by byte: [the format](1). Why it is so: [decision 0071](2)."
-msgstr ""
+msgstr "Байт за байтом: [формат](1). Почему это так: [решение 0071](2)."
 
 #: docs/envelope.md
 msgid "The data was changed, cut, reordered or extended; the context is another; the KMS key is another one the envelope accepts"
-msgstr ""
+msgstr "Данные изменены, обрезаны, переставлены или дополнены; контекст другой; ключ KMS — другой из тех, что принимает конверт"
 
 #: docs/envelope.md
 msgid "One text for all, which does not say which: \"the sealed data does not open: it was changed, or the context or the key is not the one it was sealed with\"."
-msgstr ""
+msgstr "Один текст на все случаи, который не говорит, какой именно: \"the sealed data does not open: it was changed, or the context or the key is not the one it was sealed with\"."
 
 #: docs/envelope.md
 msgid "The part of the header the KMS opens (the wrapped data key, its IV or tag) was changed"
-msgstr ""
+msgstr "Изменена та часть заголовка, которую открывает KMS (обёрнутый ключ данных, его IV или тег)"
 
 #: docs/envelope.md
 msgid "`Integrity`, or `Server`"
@@ -8883,171 +8883,171 @@ msgstr "`Integrity` или `Server`"
 
 #: docs/envelope.md
 msgid "`Integrity` with the same text when the KMS answers *Cryptographic Failure*, as Cosmian KMS does; a KMS that refuses with another reason gives its own, as for any call."
-msgstr ""
+msgstr "`Integrity` с тем же текстом, если KMS отвечает *Cryptographic Failure*, как Cosmian KMS; KMS, который отказывает по другой причине, даёт свою, как для любого вызова."
 
 #: docs/envelope.md
 msgid "It is not sealed data: another magic, an unknown version, suite, flag or wrapping method, a length out of bounds, a header cut short"
-msgstr ""
+msgstr "Это не запечатанные данные: другая сигнатура, неизвестные версия, набор, флаг или способ обёртывания, длина вне допустимых границ, обрезанный заголовок"
 
 #: docs/envelope.md
 msgid "\"this is not sealed data KMIPKit can open: ...\" with what."
-msgstr ""
+msgstr "\"this is not sealed data KMIPKit can open: ...\" и что именно не так."
 
 #: docs/envelope.md
 msgid "A KMS key the envelope does not accept; a segment size out of bounds; a suite that is not known, to seal; a file or stream that cannot be read or written"
-msgstr ""
+msgstr "Ключ KMS, который конверт не принимает; недопустимый размер сегмента; неизвестный набор при запечатывании; файл или поток данных, который не удалось прочитать или записать"
 
 #: docs/envelope.md
 msgid "What, and which."
-msgstr ""
+msgstr "Что и какой именно."
 
 #: docs/envelope.md
 msgid "The OpenSSL in use lacks what suite 2 needs"
-msgstr ""
+msgstr "В используемой OpenSSL нет того, что нужно набору 2"
 
 #: docs/envelope.md
 msgid "\"the OpenSSL in use cannot do the envelope's suite 2: ...\" with its reason."
-msgstr ""
+msgstr "\"the OpenSSL in use cannot do the envelope's suite 2: ...\" и причина."
 
 #: docs/envelope.md
 msgid "The KMS refused (a key that is not *Active*, not allowed to *Encrypt*)"
-msgstr ""
+msgstr "KMS отказал (ключ не *Active*, ему не разрешён *Encrypt*)"
 
 #: docs/envelope.md
 msgid "The server's reason, as for any call."
-msgstr ""
+msgstr "Причина от сервера, как для любого вызова."
 
 #: docs/envelope.md
 msgid "The request hook or a policy refused the *Encrypt* or *Decrypt*"
-msgstr ""
+msgstr "Хук запросов или политика отклонили *Encrypt* или *Decrypt*"
 
 #: docs/envelope.md
 msgid "The reason."
-msgstr ""
+msgstr "Причина."
 
 #: docs/envelope.md
 msgid "What does not open must not be used. `Integrity` from data that should open is worth an alert: data at rest was changed, or the program mixed contexts."
-msgstr ""
+msgstr "То, что не открывается, использовать нельзя. `Integrity` для данных, которые должны открываться, заслуживает оповещения: сохранённые данные изменены, или программа перепутала контексты."
 
 #: docs/envelope.md
 msgid "With crypto-agility policies"
-msgstr ""
+msgstr "С политиками криптогибкости"
 
 #: docs/envelope.md
 msgid "Sealing and opening are calls of the client like any other, so the [request hook and the policies](1) apply to them. What a policy must allow for an envelope to work:"
-msgstr ""
+msgstr "Запечатывание и открытие — такие же вызовы клиента, как любые другие, поэтому к ним применяются [хук запросов и политики](1). Что должна разрешать политика, чтобы конверт работал:"
 
 #: docs/envelope.md
 msgid "*Encrypt* and *Decrypt* on the KMS key, with *Cryptographic Algorithm* AES, *Block Cipher Mode* GCM, *Tag Length* 16 and *IV Length* 96, an *IV/Counter/Nonce* of 12 bytes chosen by the client, and *Authenticated Encryption Additional Data*."
-msgstr ""
+msgstr "*Encrypt* и *Decrypt* ключом KMS, с *Cryptographic Algorithm* AES, *Block Cipher Mode* GCM, *Tag Length* 16 и *IV Length* 96, *IV/Counter/Nonce* из 12 байт, выбранный клиентом, и *Authenticated Encryption Additional Data*."
 
 #: docs/envelope.md
 msgid "No rule that fills *Random IV* in those requests: the envelope gives its own IV."
-msgstr ""
+msgstr "Никаких правил, которые заполняют *Random IV* в этих запросах: конверт передаёт собственный IV."
 
 #: docs/envelope.md
 msgid "The KMS key's recipe with *Cryptographic Usage Mask* [Encrypt, Decrypt] (the KMS checks it)."
-msgstr ""
+msgstr "Рецепт ключа KMS с *Cryptographic Usage Mask* [Encrypt, Decrypt] (её проверяет KMS)."
 
 #: docs/envelope.md
 msgid "A policy that refuses AES-GCM refuses envelopes; one that only reports (Warn) lets them through and says so. The data's own encryption, here in the program, is AES-256-GCM whatever the policy says: [the suite](1) is the envelope's setting, and a policy neither sees it nor changes it."
-msgstr ""
+msgstr "Политика, которая запрещает AES-GCM, запрещает и конверты; та, которая только сообщает (Warn), пропускает их и говорит об этом. Само шифрование данных, здесь, в программе, — это AES-256-GCM, что бы ни говорила политика: [набор](1) — это настройка конверта, и политика его не видит и не меняет."
 
 #: docs/envelope.md
 msgid "Servers"
-msgstr ""
+msgstr "Серверы"
 
 #: docs/envelope.md
 msgid "The data key is wrapped by *Encrypt* with AES-GCM and additional data, and the IV chosen by the client, and with the *Tag Length* and the *IV Length* that KMIP 2.1 §4.16 has go with GCM. Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse additional data without an IV, and Cosmian KMS 5.30.0 takes either ([the interop reports](1)). AES Key Wrap is not offered: no server measured needs it. Each language's example is the check to run against a server."
-msgstr ""
+msgstr "Ключ данных обёртывается через *Encrypt* с AES-GCM и дополнительными данными, с IV, который выбирает клиент, и с *Tag Length* и *IV Length*, которые по KMIP 2.1 §4.16 сопутствуют GCM. Utimaco ESKM 8.54.9 и PQCToday KMIP 0.17.0 отклоняют дополнительные данные без IV, а Cosmian KMS 5.30.0 принимает оба варианта ([отчёты о совместимости](1)). AES Key Wrap не предлагается: ни одному из измеренных серверов он не нужен. Проверкой для сервера служит пример на каждом языке."
 
 #: docs/envelope.md
 msgid "Sealing, opening and the refusal of another context were tried on Cosmian KMS 5.30.0 (KMIP 2.1), Utimaco ESKM 8.54.9 (2.1 and 3.0) and PQCToday KMIP 0.17.0 (3.0). Rewrapping to another key, one envelope and many files, was tried on the three."
-msgstr ""
+msgstr "Запечатывание, открытие и отказ при другом контексте проверены на Cosmian KMS 5.30.0 (KMIP 2.1), Utimaco ESKM 8.54.9 (2.1 и 3.0) и PQCToday KMIP 0.17.0 (3.0). Переобёртывание на другой ключ, для одного конверта и для многих файлов, проверено на всех трёх."
 
 #: docs/envelope.md
 msgid "The format is version 1, with [two suites](1): 1 (AES-256-GCM, HKDF-SHA-256) and 2 (AES-256-GCM, KBKDF with HMAC-SHA-256). Data sealed today keeps opening."
-msgstr ""
+msgstr "Версия формата — 1, с [двумя наборами](1): 1 (AES-256-GCM, HKDF-SHA-256) и 2 (AES-256-GCM, KBKDF с HMAC-SHA-256). Данные, запечатанные сегодня, будут открываться и дальше."
 
 #: docs/envelope.md
 msgid "A message has at most 2^32 segments: 256 TiB with 64 KiB segments."
-msgstr ""
+msgstr "В сообщении не больше 2^32 сегментов: 256 TiB с сегментами по 64 KiB."
 
 #: docs/envelope.md
 msgid "One KMS key should protect at most 2^32 data keys (one for each message, without reuse): its IVs are random, and that is the limit NIST SP 800-38D gives for them. Change to a new KMS key before."
-msgstr ""
+msgstr "Один ключ KMS должен защищать не больше 2^32 ключей данных (по одному на сообщение, без повторного использования): его IV случайны, и именно такой предел для них задаёт NIST SP 800-38D. Перейдите на новый ключ KMS раньше."
 
 #: docs/envelope.md
 msgid "Segments of 16 bytes to 16 MiB. The KMS key's identifier up to 1024 bytes."
-msgstr ""
+msgstr "Сегменты от 16 байт до 16 MiB. Идентификатор ключа KMS — до 1024 байт."
 
 #: docs/envelope.md
 msgid "Synchronous only, except in Node.js."
-msgstr ""
+msgstr "Только синхронно, кроме Node.js."
 
 #: docs/envelope.md
 msgid "The opened bytes are erased where the language lets the library do it (Rust's `Secret`, C's `kmip_buffer`); a copy the program makes is its to erase ([secrets.md](1))."
-msgstr ""
+msgstr "Открытые байты стираются там, где язык позволяет библиотеке это сделать (`Secret` в Rust, `kmip_buffer` в C); копию, которую сделала программа, стирает она сама ([secrets.md](1))."
 
 #: docs/envelope.md
 msgid "The threat model is in [what it protects against](1)."
-msgstr ""
+msgstr "Модель угроз описана в разделе [от чего он защищает](1)."
 
 #: docs/envelope/format.md
 msgid "The format of sealed data"
-msgstr ""
+msgstr "Формат запечатанных данных"
 
 #: docs/envelope/format.md
 msgid "What [envelope encryption](1) writes, byte by byte, version 1. Every number is big-endian. The code is [`crates/kmipkit/src/envelope.rs`](2); why it is so, [decision 0043](3). There are two suites: this page describes suite 1, and [suite 2](4) by what it changes."
-msgstr ""
+msgstr "Что записывает [конвертное шифрование](1), байт за байтом, версия 1. Все числа — big-endian. Код — в [`crates/kmipkit/src/envelope.rs`](2); почему это так — [решение 0043](3). Наборов алгоритмов два: эта страница описывает набор 1, а [набор 2](4) — через то, чем он отличается."
 
 #: docs/envelope/format.md
 msgid "The fixed part"
-msgstr ""
+msgstr "Постоянная часть"
 
 #: docs/envelope/format.md
 msgid "Magic"
-msgstr ""
+msgstr "Сигнатура"
 
 #: docs/envelope/format.md
 msgid "1. Another is refused."
-msgstr ""
+msgstr "1. Другая отклоняется."
 
 #: docs/envelope/format.md
 msgid "1: AES-256-GCM for the payload, HKDF-SHA-256 to derive its keys. 2, from 1.5.0 on: AES-256-GCM with nonces made by the module, KBKDF ([below](1)). Another is refused."
-msgstr ""
+msgstr "1: AES-256-GCM для полезной нагрузки, HKDF-SHA-256 для выработки её ключей. 2, начиная с 1.5.0: AES-256-GCM с nonce, которые создаёт модуль, и KBKDF ([ниже](1)). Другой отклоняется."
 
 #: docs/envelope/format.md
 msgid "Flags"
-msgstr ""
+msgstr "Флаги"
 
 #: docs/envelope/format.md
 msgid "0. Any bit set is refused."
-msgstr ""
+msgstr "0. Если установлен любой бит, данные отклоняются."
 
 #: docs/envelope/format.md
 msgid "Segment size"
-msgstr ""
+msgstr "Размер сегмента"
 
 #: docs/envelope/format.md
 msgid "Bytes of data per segment, 16 to 16 777 216 (16 MiB); 65 536 by default."
-msgstr ""
+msgstr "Байт данных на сегмент, от 16 до 16 777 216 (16 MiB); по умолчанию 65 536."
 
 #: docs/envelope/format.md
 msgid "Salt"
-msgstr ""
+msgstr "Соль"
 
 #: docs/envelope/format.md
 msgid "32 random bytes from OpenSSL, new for every message."
-msgstr ""
+msgstr "32 случайных байта из OpenSSL, новые для каждого сообщения."
 
 #: docs/envelope/format.md
 msgid "Key commitment"
-msgstr ""
+msgstr "Обязательство ключа (*key commitment*)"
 
 #: docs/envelope/format.md
 msgid "32 bytes derived from the data key ([below](1))."
-msgstr ""
+msgstr "32 байта, выработанные из ключа данных ([ниже](1))."
 
 #: docs/envelope/format.md
 msgid "The first 12 bytes (magic to segment size) are the **bound part**: the additional data of the KMS's encryption of the data key."
