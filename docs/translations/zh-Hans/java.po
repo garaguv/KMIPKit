@@ -1283,7 +1283,7 @@ msgstr ""
 
 #: docs/java/requests.md
 msgid "`\"7c2e...\"` or `Id.of(\"7c2e...\")`"
-msgstr ""
+msgstr "`\"7c2e...\"` 或 `Id.of(\"7c2e...\")`"
 
 #: docs/java/requests.md
 msgid "An object by a reference."

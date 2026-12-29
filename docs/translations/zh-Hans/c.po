@@ -4085,7 +4085,7 @@ msgstr ""
 
 #: docs/c/troubleshooting.md
 msgid "`undefined reference to 'kmip_async_...'` or `'kmip_probe_...'`"
-msgstr ""
+msgstr "`undefined reference to 'kmip_async_...'` 或 `'kmip_probe_...'`"
 
 #: docs/c/troubleshooting.md
 msgid "[Linking the static library](1)"

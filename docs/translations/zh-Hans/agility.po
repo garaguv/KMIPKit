@@ -5679,1155 +5679,1155 @@ msgstr "**`fill`：如果请求没有该字段，则加上它**，使用所给�
 
 #: docs/agility/policy-format.md
 msgid "The values"
-msgstr ""
+msgstr "各种值"
 
 #: docs/agility/policy-format.md
 msgid "`allow`, `deny` and `warn` take values of the field's type:"
-msgstr ""
+msgstr "`allow`、`deny` 和 `warn` 接受字段类型的值："
 
 #: docs/agility/policy-format.md
 msgid "The field holds"
-msgstr ""
+msgstr "字段所含的内容"
 
 #: docs/agility/policy-format.md
 msgid "one name, or a list"
-msgstr ""
+msgstr "一个名称，或一个列表"
 
 #: docs/agility/policy-format.md
 msgid "one number, a list, or a range"
-msgstr ""
+msgstr "一个数字、一个列表，或一个范围"
 
 #: docs/agility/policy-format.md
 msgid "one text, or a list; `*` stands for any text"
-msgstr ""
+msgstr "一个文本，或一个列表；`*` 代表任意文本"
 
 #: docs/agility/policy-format.md
 msgid "the identifier of an object (*Unique Identifier*, *Public Key Link*)"
-msgstr ""
+msgstr "对象的标识符（*Unique Identifier*、*Public Key Link*）"
 
 #: docs/agility/policy-format.md
 msgid "a text, as above, or the name of a value of the *Unique Identifier* enumeration"
-msgstr ""
+msgstr "文本，如上，或 *Unique Identifier* 枚举中某个值的名称"
 
 #: docs/agility/policy-format.md
 msgid "an attribute (*Attribute Reference*)"
-msgstr ""
+msgstr "属性（*Attribute Reference*）"
 
 #: docs/agility/policy-format.md
 msgid "its name, as a value of an enumeration"
-msgstr ""
+msgstr "它的名称，作为枚举的值"
 
 #: docs/agility/policy-format.md
 msgid "The type is the field's: the one the library reads the attribute with (`Object Group: \"2019\"` is a text, `Cryptographic Length: abc` is a mistake), or, for a field inside one, the one it reads it with there (*Tag Length*, inside *Cryptographic Parameters*, is a number). For a field whose type the library cannot tell (*Application Data*, which it does not read alone), the values say it, and must all be of one type: `[4, abc]` is a mistake; a number or `true` so written also matches a text that is written the same, so `\"007\"` matches the text `007` and not `7`. A range takes `at_least`, `at_most` or both, is for numbers only (not for a field whose type the library cannot tell), and may not be empty."
-msgstr ""
+msgstr "类型就是字段的类型：即库读取该属性时所用的类型（`Object Group: \"2019\"` 是文本，`Cryptographic Length: abc` 是错误）；对于位于属性内部的字段，则为库在那里读取它时所用的类型（*Cryptographic Parameters* 内部的 *Tag Length* 是数字）。对于库无法判断类型的字段（*Application Data*，库不会单独读取它），由所写的值说明类型，并且必须全部属于同一类型：`[4, abc]` 是错误；这样写的数字或 `true` 也与写法相同的文本匹配，因此 `\"007\"` 与文本 `007` 匹配，而与 `7` 不匹配。范围使用 `at_least`、`at_most` 或两者，只用于数字（不用于库无法判断类型的字段），并且不得为空。"
 
 #: docs/agility/policy-format.md
 msgid "The order"
-msgstr ""
+msgstr "顺序"
 
 #: docs/agility/policy-format.md
 msgid "The rules are applied to a request in two passes:"
-msgstr ""
+msgstr "规则分两轮应用于请求："
 
 #: docs/agility/policy-format.md
 msgid "**What fills in**, in order: each `fill` rule in scope adds its field if the request does not have it."
-msgstr ""
+msgstr "**进行填写的规则**，按顺序：适用范围内的每条 `fill` 规则，如果请求没有该字段，则加上它。"
 
 #: docs/agility/policy-format.md
 msgid "**What allows, denies, requires and warns**, in order, on the request as it will be sent (with what the first pass added). The first refusal wins: the request is refused with its rule's name and message, and no rule after it is looked at. A batch is one message: if any request in it is refused, none is sent. In warn mode every rule is looked at, past a refusal, so that everything the policy would do is reported."
-msgstr ""
+msgstr "**允许、禁止、要求和警告的规则**，按顺序，针对将要发送的请求（包括第一轮所加上的内容）。以第一次拒绝为准：以该规则的名称和消息拒绝请求，不再查看其后的任何规则。一个批处理是一条消息：如果其中任何一个请求遭到拒绝，则一个也不发送。在警告模式下会查看每条规则，拒绝之后的规则也继续检查，从而报告策略将会做的一切。"
 
 #: docs/agility/policy-format.md
 msgid "A refusal says the policy, the rule, what it found and its reason:"
-msgstr ""
+msgstr "拒绝会说明策略、规则、所发现的内容以及原因："
 
 #: docs/agility/policy-format.md
 msgid "What is checked when a policy is read"
-msgstr ""
+msgstr "读取策略时检查什么"
 
 #: docs/agility/policy-format.md
 msgid "A policy is checked whole before it is used, and is not read at all if anything is wrong; the message says the line, the column, the key and why. For a first rule on *Block Cipher Mode* whose line 6 is `    deny: [ECB, ECD]`:"
-msgstr ""
+msgstr "策略在使用之前会经过完整检查，如果有任何错误，就完全不会读取；消息会说明行、列、键和原因。对于第一条规则针对 *Block Cipher Mode*、第 6 行为 `    deny: [ECB, ECD]` 的策略："
 
 #: docs/agility/policy-format.md
 msgid "the YAML is read strictly: anchors and aliases (`&a`, `*a`), tags (`!x`), a key given twice, a second document, more than 256 KiB, a nesting deeper than five levels and more than 1024 items in one list are refused. A policy may come from a server, and nothing in it is trusted;"
-msgstr ""
+msgstr "严格读取 YAML：拒绝锚点和别名（`&a`、`*a`）、标签（`!x`）、给出两次的键、第二个文档、超过 256 KiB 的内容、深于五级的嵌套，以及一个列表中超过 1024 个条目。策略可能来自服务器，其中的任何内容都不可信；"
 
 #: docs/agility/policy-format.md
 msgid "every key is one the format has, and every required key is there;"
-msgstr ""
+msgstr "每个键都是格式中具有的，并且每个必需的键都存在；"
 
 #: docs/agility/policy-format.md
 msgid "every name is one of the specification, and every value is of its field's type;"
-msgstr ""
+msgstr "每个名称都是规范中的名称，每个值都属于其字段的类型；"
 
 #: docs/agility/policy-format.md
 msgid "every rule has exactly one effect, and no two rules share a name;"
-msgstr ""
+msgstr "每条规则恰好有一种效果，并且没有两条规则使用同一个名称；"
 
 #: docs/agility/policy-format.md
 msgid "**every recipe passes the policy's own rules**: the request that makes it (the *Create* or *Create Key Pair*, with a name) is put through the policy as any request is, fills included, in each version of KMIP that has all its attributes, and a recipe its own rules would refuse makes the policy invalid. Rules that depend on the key's name (with `names`, on the field *Name*, or with *Name* in `when`) are left to the request itself, since the program names the key when it makes it. A recipe no version of KMIP can make is a mistake too."
-msgstr ""
+msgstr "**每个配方都通过策略自身的规则**：创建它的请求（带有名称的 *Create* 或 *Create Key Pair*）会像任何请求一样经过策略，包括填写，并在具有其全部属性的每个 KMIP 版本中进行；如果配方会遭到自身规则的拒绝，则该策略无效。取决于密钥名称的规则（带有 `names`、针对字段 *Name*，或在 `when` 中有 *Name*）留待请求本身判断，因为由程序在创建密钥时命名。没有任何 KMIP 版本能够创建的配方同样是错误。"
 
 #: docs/agility/policy-format.md
 msgid "A program can accept only policies signed by whoever administers them ([the store](1) given a public key). Signing is optional, and off by default. A signed policy is the policy, then one last line with the signature:"
-msgstr ""
+msgstr "程序可以只接受由策略管理者签名的策略（给出公钥的[存储](1)）。签名是可选的，默认关闭。已签名的策略就是策略本身，再加上最后一行签名："
 
 #: docs/agility/policy-format.md
 msgid "The second form is for keys that sign a digest of the text: the line names the digest first, by the name OpenSSL knows it by: `sha256`, `sha384`, `sha512`, `sha3-256`, `sha3-384`, `sha3-512` or `sm3`. Any other (`sha1`, `md5`) is refused, whoever signed. A line that names none means SHA-256 for those keys."
-msgstr ""
+msgstr "第二种形式用于对文本的摘要签名的密钥：该行首先指明摘要，使用 OpenSSL 所认识的名称：`sha256`、`sha384`、`sha512`、`sha3-256`、`sha3-384`、`sha3-512` 或 `sm3`。其他任何摘要（`sha1`、`md5`）都会遭到拒绝，无论由谁签名。对于这些密钥，没有指明摘要的行表示 SHA-256。"
 
 #: docs/agility/policy-format.md
 msgid "The signature is over the exact bytes before that line, the last newline included; nothing may follow the line but its own line ending. The YAML reader takes the line for a comment, so a signed policy is still a valid policy, and the file or the object holds the policy and its signature together. The whole file, signature included, must fit in 256 KiB: an SLH-DSA signature takes up to about 66 KiB of it."
-msgstr ""
+msgstr "签名针对该行之前的确切字节，包括最后的换行符；该行之后除自身的行尾外不能有任何内容。YAML 读取程序把该行当作注释，因此已签名的策略仍是有效的策略，文件或对象把策略及其签名保存在一起。整个文件，包括签名，不得超过 256 KiB：SLH-DSA 签名最多占用其中约 66 KiB。"
 
 #: docs/agility/policy-format.md
 msgid "**An older version cannot come back.** A store that asks for signatures takes a new version only if its [`serial`](1) is higher than the serial of the version in force, so a version signed in the past, which an attacker who controls the folder or the server could put back, is refused. Raise `serial` with every version. The store remembers the serial in force while it runs. A program that starts again takes the signed version it finds, unless it keeps its serials in a file of its own (`remember_serials` in Rust; a version is put in force once its serial is written there, and while it cannot be, the policies count as unavailable): then it takes only the version it had, or a later one, and a policy it applied is not dropped because its file or its object is gone: the source counts as unavailable until it is given again, unless its last version taken was a deprecation. Off by default, since the library writes no file it was not asked for: a store that asks for signatures says at `warn` that it has none. Without it the [local floor](2) stays the defence of what must never be allowed. A deprecation is a version like any other: with the file, an older version cannot undo it after a restart either."
-msgstr ""
+msgstr "**旧版本不能恢复使用。** 要求签名的存储只有当新版本的 [`serial`](1) 高于生效版本的序号时才接受它，因此控制文件夹或服务器的攻击者可能放回的、过去签名的版本会遭到拒绝。请在每个版本中提高 `serial`。存储在运行期间会记住生效的序号。重新启动的程序会接受它所找到的已签名版本，除非它把序号保存在自己的文件中（Rust 中为 `remember_serials`；在把序号写入那里之后版本才会生效，在无法写入期间，策略算作不可用）：这时它只接受原有的版本或之后的版本，并且不会因为文件或对象消失而丢弃它应用过的策略：来源在再次给出该策略之前算作不可用，除非最后接受的版本是弃用。默认关闭，因为库不写入没有要求它写的任何文件：要求签名的存储会以 `warn` 级别说明没有该文件。没有它时，[本地 floor](2) 仍是对绝不能允许的内容的防御。弃用与其他任何版本一样是一个版本：有了该文件，旧版本在重新启动之后也不能撤销它。"
 
 #: docs/agility/policy-format.md
 msgid "**The key** is any key OpenSSL verifies with ([decision 0037](1)):"
-msgstr ""
+msgstr "**密钥**是 OpenSSL 能用来验证的任何密钥（[决策 0037](1)）："
 
 #: docs/agility/policy-format.md
 msgid "Signs"
-msgstr ""
+msgstr "签名对象"
 
 #: docs/agility/policy-format.md
 msgid "The line"
-msgstr ""
+msgstr "该行"
 
 #: docs/agility/policy-format.md
 msgid "Ed25519, Ed448, ML-DSA, SLH-DSA (the last two with OpenSSL 3.5 or later)"
-msgstr ""
+msgstr "Ed25519、Ed448、ML-DSA、SLH-DSA（后两者需要 OpenSSL 3.5 或更高版本）"
 
 #: docs/agility/policy-format.md
 msgid "the text itself"
-msgstr ""
+msgstr "文本本身"
 
 #: docs/agility/policy-format.md
 msgid "the signature alone"
-msgstr ""
+msgstr "只有签名"
 
 #: docs/agility/policy-format.md
 msgid "RSA (PKCS #1 v1.5), RSA-PSS (PSS, as its key says), ECDSA, DSA, SM2"
-msgstr ""
+msgstr "RSA（PKCS #1 v1.5）、RSA-PSS（PSS，按其密钥所说）、ECDSA、DSA、SM2"
 
 #: docs/agility/policy-format.md
 msgid "a digest of the text"
-msgstr ""
+msgstr "文本的摘要"
 
 #: docs/agility/policy-format.md
 msgid "`<digest>:` and the signature; SHA-256 unless another is named"
-msgstr ""
+msgstr "`<digest>:` 和签名；没有指明其他摘要时为 SHA-256"
 
 #: docs/agility/policy-format.md
 msgid "A key that cannot verify (X25519, ML-KEM...) is refused when it is read; an RSA-PSS key bound to another digest (SHA-384) is taken, and verifies signatures whose line names that digest. A signing key must not be encrypted: one that is is refused, and no password is asked for. The library signs in every language (`sign`, or `sign_with` to name the digest), and so does the `openssl` command line. A key pair:"
-msgstr ""
+msgstr "不能用来验证的密钥（X25519、ML-KEM……）在读取时会遭到拒绝；绑定到其他摘要（SHA-384）的 RSA-PSS 密钥可以接受，并验证其行中指明该摘要的签名。签名密钥不得加密：已加密的会遭到拒绝，并且不会询问密码。库在每种语言中都可以签名（`sign`，或用 `sign_with` 指明摘要），`openssl` 命令行也可以。一个密钥对："
 
 #: docs/agility/policy-format.md
 msgid "`-algorithm ML-DSA-65` makes a post-quantum key the same way, and `-algorithm EC -pkeyopt ec_paramgen_curve:P-256` or `-algorithm RSA` a key that signs a digest. The program is given `trusted.pem`; only whoever signs has `signing.pem`."
-msgstr ""
+msgstr "`-algorithm ML-DSA-65` 以同样的方式创建后量子密钥，`-algorithm EC -pkeyopt ec_paramgen_curve:P-256` 或 `-algorithm RSA` 创建对摘要签名的密钥。把 `trusted.pem` 交给程序；只有签名的人持有 `signing.pem`。"
 
 #: docs/agility/policy-format.md
 msgid "To sign `payments.yaml`: remove the signature it has, if any; end it with a newline, if it lacks one; then add the signature line. The three commands can be run again on a file already signed. With an Ed25519, Ed448, ML-DSA or SLH-DSA key:"
-msgstr ""
+msgstr "要为 `payments.yaml` 签名：如果已有签名，请将其去掉；如果末尾没有换行符，请加上；然后加上签名行。这三条命令可以对已签名的文件再次运行。使用 Ed25519、Ed448、ML-DSA 或 SLH-DSA 密钥时："
 
 #: docs/agility/policy-format.md
 msgid "With an RSA, ECDSA, DSA or SM2 key the last command is instead (`-sha384` and `sha384:` for SHA-384, and so on):"
-msgstr ""
+msgstr "使用 RSA、ECDSA、DSA 或 SM2 密钥时，最后一条命令改为以下内容（SHA-384 用 `-sha384` 和 `sha384:`，依此类推）："
 
 #: docs/agility/policy-format.md
 msgid "To check a signed file as the store will:"
-msgstr ""
+msgstr "要按存储的方式检查已签名的文件："
 
 #: docs/agility/policy-format.md
 msgid "or, for a key that signs a digest:"
-msgstr ""
+msgstr "或者，对于对摘要签名的密钥："
 
 #: docs/agility/policy-format.md
 msgid "Every byte counts: a signed file whose line endings are changed (Git on Windows, an editor) no longer verifies. Keep policies with their line endings as they are, for example with a `.gitattributes` line `*.yaml -text`."
-msgstr ""
+msgstr "每个字节都重要：行尾有改动（Windows 上的 Git、编辑器）的已签名文件不再能通过验证。请使策略保持其原有的行尾，例如在 `.gitattributes` 中加上一行 `*.yaml -text`。"
 
 #: docs/agility/policy-format.md
 msgid "What a signature does not cover: a policy the program reads itself (`Policy::from_yaml` or `from_file`, rather than `from_signed_yaml`), and one it puts in force by hand in a guard of a store (`set_policy`), which holds until the store's next change. Both are the program's own doing."
-msgstr ""
+msgstr "签名不涵盖的内容：由程序自己读取的策略（用 `Policy::from_yaml` 或 `from_file`，而不是 `from_signed_yaml`），以及由程序手工在存储的守卫中使其生效的策略（`set_policy`），后者持续到存储的下一次更改。两者都是程序自己的行为。"
 
 #: docs/agility/policy-format.md
 msgid "What a policy is not"
-msgstr ""
+msgstr "策略不是什么"
 
 #: docs/agility/policy-format.md
 msgid "A policy in the client is a guard rail for the program, not a security boundary: a program can leave it out or turn it off, and only the server can enforce anything. Where the server has them, KMIP's *Set Constraints* and *Set Defaults* do part of this on the server ([decision 0036](1))."
-msgstr ""
+msgstr "客户端中的策略是程序的护栏，而不是安全边界：程序可以不使用它或将其关闭，只有服务器才能强制执行任何内容。如果服务器具有 KMIP 的 *Set Constraints* 和 *Set Defaults*，它们可以在服务器上完成其中一部分（[决策 0036](1)）。"
 
 #: docs/agility/samples.md
 msgid "Sample policies, from the first to a company's baseline"
-msgstr ""
+msgstr "示例策略，从第一个到公司的基线"
 
 #: docs/agility/samples.md
 msgid "Policies to read, copy and change, from the smallest to one that uses almost everything [the format](1) has. Each file says in its first lines what it refuses, what it reports, what it fills in and what it lets pass, and each line that is not obvious has its comment."
-msgstr ""
+msgstr "供阅读、复制和更改的策略，从最小的到几乎使用[格式](1)全部内容的。每个文件都在开头几行说明它拒绝什么、报告什么、填写什么以及放行什么，每个不明显的行都有注释。"
 
 #: docs/agility/samples.md
 msgid "What the comments say is tested: a test reads every file of the folder and puts to it the requests its comments name ([`tests/samples.rs`](1)). A rule no request proves, or a comment that names no rule, fails the test."
-msgstr ""
+msgstr "注释所说的内容经过测试：一个测试会读取该文件夹的每个文件，并用其注释所指明的请求来检验它（[`tests/samples.rs`](1)）。没有任何请求证明的规则，或没有指明任何规则的注释，会使测试失败。"
 
 #: docs/agility/samples.md
 msgid "To start from a standard (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS), see the [policies for standards](1)."
-msgstr ""
+msgstr "要从某项标准（PCI DSS、NIST SP 800-57、CNSA 2.0、ENS）开始，见[针对各标准的策略](1)。"
 
 #: docs/agility/samples.md
 msgid "To try one, give it to a guard ([in Rust](1), and the same section of each language's page), or check it without a program:"
-msgstr ""
+msgstr "要试用其中一个，请把它交给守卫（[在 Rust 中](1)，以及各语言页面的相同部分），或不使用程序进行检查："
 
 #: docs/agility/samples.md
 msgid "The samples"
-msgstr ""
+msgstr "各示例"
 
 #: docs/agility/samples.md
 msgid "Read them in this order: each uses what the ones before it explained."
-msgstr ""
+msgstr "请按以下顺序阅读：每个都会使用之前各示例所讲解的内容。"
 
 #: docs/agility/samples.md
 msgid "Sample"
-msgstr ""
+msgstr "示例"
 
 #: docs/agility/samples.md
 msgid "What it uses of the format"
-msgstr ""
+msgstr "它使用格式中的哪些内容"
 
 #: docs/agility/samples.md
 msgid "The smallest useful policy: no DES, anywhere"
-msgstr ""
+msgstr "最小的有用策略：任何地方都不使用 DES"
 
 #: docs/agility/samples.md
 msgid "`format`, `name`, `rules`; `rule`, `field`, `deny` with a list of an enumeration; a rule without `operations`"
-msgstr ""
+msgstr "`format`、`name`、`rules`；`rule`、`field`、带有枚举列表的 `deny`；没有 `operations` 的规则"
 
 #: docs/agility/samples.md
 msgid "Minimum key sizes, by kind of key"
-msgstr ""
+msgstr "按密钥种类规定的最小密钥长度"
 
 #: docs/agility/samples.md
 msgid "`operations`, `object_types`, `when` (one value, a list), `reason`; `allow` and `deny` with a number: `{at_least}`, `{at_most}`, both, a list; `require`"
-msgstr ""
+msgstr "`operations`、`object_types`、`when`（一个值，一个列表）、`reason`；带有数字的 `allow` 和 `deny`：`{at_least}`、`{at_most}`、两者、一个列表；`require`"
 
 #: docs/agility/samples.md
 msgid "One key, one job: what each key may be used for"
-msgstr ""
+msgstr "一个密钥，一种工作：每个密钥可以用于什么"
 
 #: docs/agility/samples.md
 msgid "`recipes` of a `Symmetric Key` and of a `Key Pair`, with `attributes`, `private_key_attributes` and `public_key_attributes`; the bits of a mask in `allow`, `deny` and `when`; a rule for one key of a pair"
-msgstr ""
+msgstr "`Symmetric Key` 和 `Key Pair` 的 `recipes`，带有 `attributes`、`private_key_attributes` 和 `public_key_attributes`；`allow`、`deny` 和 `when` 中的掩码位；针对密钥对中一个密钥的规则"
 
 #: docs/agility/samples.md
 msgid "Key material stays in the KMS"
-msgstr ""
+msgstr "密钥材料留在 KMS 中"
 
 #: docs/agility/samples.md
 msgid "`fill`; a boolean in `fill`, `allow` and `deny`; `names`; `require` on a field of a *Get*"
-msgstr ""
+msgstr "`fill`；`fill`、`allow` 和 `deny` 中的布尔值；`names`；针对 *Get* 的字段的 `require`"
 
 #: docs/agility/samples.md
 msgid "Naming conventions, and each key in its group"
-msgstr ""
+msgstr "命名约定，以及每个密钥放入自己的组"
 
 #: docs/agility/samples.md
 msgid "texts with `*` in `allow`, `deny` and `names`; `require` on *Name*; `fill` with a text; a field KMIP 3.0 does not have"
-msgstr ""
+msgstr "`allow`、`deny` 和 `names` 中带有 `*` 的文本；针对 *Name* 的 `require`；带有文本的 `fill`；KMIP 3.0 没有的字段"
 
 #: docs/agility/samples.md
 msgid "Rules on *Encrypt*, *Sign*, *Destroy* and *Delete Attribute*"
-msgstr ""
+msgstr "针对 *Encrypt*、*Sign*、*Destroy* 和 *Delete Attribute* 的规则"
 
 #: docs/agility/samples.md
 msgid "fields inside *Cryptographic Parameters*; `warn`; a range of a number that is not a length; an identifier and the name of its enumeration (`ID Placeholder`); an *Attribute Reference*"
-msgstr ""
+msgstr "*Cryptographic Parameters* 内部的字段；`warn`；不表示长度的数字的范围；标识符及其枚举的名称（`ID Placeholder`）；*Attribute Reference*"
 
 #: docs/agility/samples.md
 msgid "A migration with a calendar: AES-128 replaced by AES-256"
-msgstr ""
+msgstr "按日程进行的迁移：用 AES-256 替换 AES-128"
 
 #: docs/agility/samples.md
 msgid "`serial`; `rotate_every` in days and in hours; `warn` with a date in its `reason`; the names a migration needs"
-msgstr ""
+msgstr "`serial`；以天和小时为单位的 `rotate_every`；`reason` 中带有日期的 `warn`；迁移所需的名称"
 
 #: docs/agility/samples.md
 msgid "Warn first, enforce later, then retire: three versions of one policy ([1](1), [2](2), [3](3))"
-msgstr ""
+msgstr "先警告，再强制执行，然后退役：一个策略的三个版本（[1](1)、[2](2)、[3](3)）"
 
 #: docs/agility/samples.md
 msgid "`warn` that becomes `deny`; `serial` raised; `deprecated: true`"
-msgstr ""
+msgstr "变为 `deny` 的 `warn`；提高的 `serial`；`deprecated: true`"
 
 #: docs/agility/samples.md
 msgid "Two signatures, one classical and one post-quantum"
-msgstr ""
+msgstr "两个签名，一个经典的和一个后量子的"
 
 #: docs/agility/samples.md
 msgid "two recipes for `sign_dual`; a value only KMIP 3.0 has (`ML-DSA-65`); `allow` and `warn` on the same field"
-msgstr ""
+msgstr "用于 `sign_dual` 的两个配方；只有 KMIP 3.0 才有的值（`ML-DSA-65`）；针对同一字段的 `allow` 和 `warn`"
 
 #: docs/agility/samples.md
 msgid "The few rules a program keeps whatever its policies say"
-msgstr ""
+msgstr "无论策略说什么，程序都保留的少数规则"
 
 #: docs/agility/samples.md
 msgid "a policy used as the floor of a store"
-msgstr ""
+msgstr "用作存储的 floor 的策略"
 
 #: docs/agility/samples.md
 msgid "Several policies, each program its own: a folder a central server serves as it is ([`clients.yaml`](1), [`base.yaml`](2), [`cards.yaml`](3), [`cards-pqc.yaml`](4))"
-msgstr ""
+msgstr "多个策略，每个程序有自己的策略：可以由中央服务器原样提供的文件夹（[`clients.yaml`](1)、[`base.yaml`](2)、[`cards.yaml`](3)、[`cards-pqc.yaml`](4)）"
 
 #: docs/agility/samples.md
 msgid "[the clients file](1): `cn` (one name, a list, patterns, `\"*\"`), `policies` (a list, one, `[]`); two policies applied together; the same recipe names in two policies"
-msgstr ""
+msgstr "[客户端文件](1)：`cn`（一个名称、一个列表、模式、`\"*\"`）、`policies`（一个列表、一个、`[]`）；一起应用的两个策略；两个策略中的同名配方"
 
 #: docs/agility/samples.md
 msgid "A whole baseline: algorithms, sizes, usage, key material, names and use"
-msgstr ""
+msgstr "完整的基线：算法、长度、用途、密钥材料、名称和使用"
 
 #: docs/agility/samples.md
 msgid "almost everything above in one file; a recipe of `Secret Data`; a boolean and a text in a recipe"
-msgstr ""
+msgstr "把以上几乎全部内容放在一个文件中；`Secret Data` 的配方；配方中的布尔值和文本"
 
 #: docs/agility/samples.md
 msgid "Two more are the ones the examples of every language use: [`payments.yaml`](1), a service's policy with all five effects, and [`post-quantum.yaml`](2), signatures moved to ML-DSA."
-msgstr ""
+msgstr "另外两个是每种语言的示例所使用的：[`payments.yaml`](1)，具有全部五种效果的服务策略；以及 [`post-quantum.yaml`](2)，改用 ML-DSA 的签名。"
 
 #: docs/agility/samples.md
 msgid "Where each option is"
-msgstr ""
+msgstr "每个选项在哪里"
 
 #: docs/agility/samples.md
 msgid "Every key and every form of value of the two formats, and a sample that uses it. The test checks that each is in at least one sample."
-msgstr ""
+msgstr "两种格式的每个键和每种值形式，以及使用它的示例。测试会检查每一项至少在一个示例中。"
 
 #: docs/agility/samples.md
 msgid "A sample that uses it"
-msgstr ""
+msgstr "使用它的示例"
 
 #: docs/agility/samples.md
 msgid "the document"
-msgstr ""
+msgstr "文档"
 
 #: docs/agility/samples.md
 msgid "every one"
-msgstr ""
+msgstr "每一个"
 
 #: docs/agility/samples.md
 msgid "a recipe"
-msgstr ""
+msgstr "一个配方"
 
 #: docs/agility/samples.md
 msgid "`rotate_every`, in `days` and in `hours`"
-msgstr ""
+msgstr "`rotate_every`，以 `days` 和 `hours` 为单位"
 
 #: docs/agility/samples.md
 msgid "an attribute that is an enumeration, a mask, a number"
-msgstr ""
+msgstr "为枚举、掩码、数字的属性"
 
 #: docs/agility/samples.md
 msgid "an attribute that is a boolean, a text"
-msgstr ""
+msgstr "为布尔值、文本的属性"
 
 #: docs/agility/samples.md
 msgid "a rule"
-msgstr ""
+msgstr "一条规则"
 
 #: docs/agility/samples.md
 msgid "a rule's scope"
-msgstr ""
+msgstr "规则的适用范围"
 
 #: docs/agility/samples.md
 msgid "`02-key-sizes`; one key of a pair, `03-usage-separation`"
-msgstr ""
+msgstr "`02-key-sizes`；密钥对中的一个密钥，`03-usage-separation`"
 
 #: docs/agility/samples.md
 msgid "`02-key-sizes`; with a mask, `03-usage-separation`"
-msgstr ""
+msgstr "`02-key-sizes`；使用掩码，`03-usage-separation`"
 
 #: docs/agility/samples.md
 msgid "an effect"
-msgstr ""
+msgstr "一种效果"
 
 #: docs/agility/samples.md
 msgid "`02-key-sizes`; of a field that is not an attribute, `04-extractable-sensitive`"
-msgstr ""
+msgstr "`02-key-sizes`；针对不是属性的字段，`04-extractable-sensitive`"
 
 #: docs/agility/samples.md
 msgid "`04-extractable-sensitive` (a boolean), `05-names-and-groups` (a text)"
-msgstr ""
+msgstr "`04-extractable-sensitive`（布尔值）、`05-names-and-groups`（文本）"
 
 #: docs/agility/samples.md
 msgid "a value of an enumeration, one or a list"
-msgstr ""
+msgstr "枚举的值，一个或一个列表"
 
 #: docs/agility/samples.md
 msgid "a value"
-msgstr ""
+msgstr "一个值"
 
 #: docs/agility/samples.md
 msgid "a number, a list of numbers"
-msgstr ""
+msgstr "数字、数字的列表"
 
 #: docs/agility/samples.md
 msgid "`{at_least: }`, `{at_most: }`, both"
-msgstr ""
+msgstr "`{at_least: }`、`{at_most: }`、两者"
 
 #: docs/agility/samples.md
 msgid "a text with `*`"
-msgstr ""
+msgstr "带有 `*` 的文本"
 
 #: docs/agility/samples.md
 msgid "an identifier: `ID Placeholder`"
-msgstr ""
+msgstr "标识符：`ID Placeholder`"
 
 #: docs/agility/samples.md
 msgid "an *Attribute Reference*"
-msgstr ""
+msgstr "*Attribute Reference*"
 
 #: docs/agility/samples.md
 msgid "[the clients file](1)"
-msgstr ""
+msgstr "[客户端文件](1)"
 
 #: docs/agility/samples.md
 msgid "`cn` with `*`, a list of `cn`, `\"*\"` alone"
-msgstr ""
+msgstr "带有 `*` 的 `cn`、`cn` 的列表、单独的 `\"*\"`"
 
 #: docs/agility/samples.md
 msgid "the clients file"
-msgstr ""
+msgstr "客户端文件"
 
 #: docs/agility/samples.md
 msgid "`policies: []`, one policy without a list"
-msgstr ""
+msgstr "`policies: []`，不用列表给出的一个策略"
 
 #: docs/agility/samples.md
 msgid "What is not in a policy file"
-msgstr ""
+msgstr "哪些内容不在策略文件中"
 
 #: docs/agility/samples.md
 msgid "Some of what decides how a policy is applied is not written in it: it is the program's, or the administrator's."
-msgstr ""
+msgstr "决定策略如何应用的一些内容没有写在策略中：它们属于程序或管理员。"
 
 #: docs/agility/samples.md
 msgid "Where it is set"
-msgstr ""
+msgstr "在哪里设置"
 
 #: docs/agility/samples.md
 msgid "Enforce, Warn or Off"
-msgstr ""
+msgstr "Enforce、Warn 或 Off"
 
 #: docs/agility/samples.md
 msgid "The guard's mode, in the program ([how it is applied](1)). A rule's `warn` is the policy's; the Warn mode is the program's"
-msgstr ""
+msgstr "守卫的模式，在程序中（[如何应用](1)）。规则的 `warn` 属于策略；Warn 模式属于程序"
 
 #: docs/agility/samples.md
 msgid "A deadline"
-msgstr ""
+msgstr "截止日期"
 
 #: docs/agility/samples.md
 msgid "Nothing reads a date: a deadline is a new version of the policy, published on its day ([`07-migration.yaml`](1), [`rollout/`](2))"
-msgstr ""
+msgstr "没有任何内容读取日期：截止日期就是在那一天发布的策略新版本（[`07-migration.yaml`](1)、[`rollout/`](2)）"
 
 #: docs/agility/samples.md
 msgid "Which program gets which policy"
-msgstr ""
+msgstr "哪个程序得到哪个策略"
 
 #: docs/agility/samples.md
 msgid "[`clients.yaml`](1), on the central server; from a folder or a KMS, the program takes what its source has"
-msgstr ""
+msgstr "[`clients.yaml`](1)，在中央服务器上；对于文件夹或 KMS，程序使用其来源所具有的内容"
 
 #: docs/agility/samples.md
 msgid "The floor"
-msgstr ""
+msgstr "floor"
 
 #: docs/agility/samples.md
 msgid "A policy the program gives its store, from a file of its own ([`09-local-floor.yaml`](1))"
-msgstr ""
+msgstr "程序从自己的文件交给存储的策略（[`09-local-floor.yaml`](1)）"
 
 #: docs/agility/samples.md
 msgid "One last line, added by whoever signs ([signed policies](1)); the keys trusted are the program's"
-msgstr ""
+msgstr "由签名者加上的最后一行（[已签名的策略](1)）；受信任的密钥属于程序"
 
 #: docs/agility/samples.md
 msgid "Where the mark of the policies goes in each key"
-msgstr ""
+msgstr "策略的标记放在每个密钥的什么位置"
 
 #: docs/agility/samples.md
 msgid "The guard's tag, in the program ([the mark](1))"
-msgstr ""
+msgstr "守卫的标记方式，在程序中（[标记](1)）"
 
 #: docs/agility/samples.md
 msgid "What to do when the policies cannot be had"
-msgstr ""
+msgstr "无法取得策略时怎么办"
 
 #: docs/agility/samples.md
 msgid "The store, in the program: keep the last, or refuse ([the store](1))"
-msgstr ""
+msgstr "存储，在程序中：保留最后的策略，或拒绝（[存储](1)）"
 
 #: docs/agility/samples.md
 msgid "The parameters of an *Encrypt* or a *Sign*"
-msgstr ""
+msgstr "*Encrypt* 或 *Sign* 的参数"
 
 #: docs/agility/samples.md
 msgid "The request, or the key's own on the server: a recipe cannot hold *Cryptographic Parameters*"
-msgstr ""
+msgstr "请求，或服务器上密钥自身的参数：配方不能含有 *Cryptographic Parameters*"
 
 #: docs/agility/packs.md
 msgid "Policies for standards: PCI DSS, NIST SP 800-57, CNSA 2.0 and ENS"
-msgstr ""
+msgstr "针对各标准的策略：PCI DSS、NIST SP 800-57、CNSA 2.0 和 ENS"
 
 #: docs/agility/packs.md
 msgid "Four [policies](1) written against known standards, to start from a file and not from a blank page. Each rule says in a comment which clause, table or section it comes from, and whether that was checked in the standard's own text."
-msgstr ""
+msgstr "四个针对已知标准编写的[策略](1)，使你可以从一个文件开始，而不是从空白页开始。每条规则都在注释中说明它来自哪个条款、表或章节，以及是否在标准自身的文本中核对过。"
 
 #: docs/agility/packs.md
 msgid "**A starting point, not a certification.** A program that passes one of these does not comply with the standard by that. Most of each standard is about procedures, people and systems, which a KMS client cannot see: each page says what is left out. Have whoever answers for compliance read the file before you rely on it."
-msgstr ""
+msgstr "**它是起点，而不是认证。** 通过其中之一的程序，并不因此就符合该标准。每项标准的大部分内容涉及流程、人员和系统，KMS 客户端看不到这些：每个页面都说明了没有包括什么。在依赖该文件之前，请让负责合规的人阅读它。"
 
 #: docs/agility/packs.md
 msgid "Pack"
-msgstr ""
+msgstr "策略包"
 
 #: docs/agility/packs.md
 msgid "Written against"
-msgstr ""
+msgstr "编写时所针对的内容"
 
 #: docs/agility/packs.md
 msgid "How it was checked (last on 2026-12-26)"
-msgstr ""
+msgstr "如何核对（最近一次为 2026-12-26）"
 
 #: docs/agility/packs.md
 msgid "[PCI DSS](1): [`pci-dss.yaml`](2)"
-msgstr ""
+msgstr "[PCI DSS](1)：[`pci-dss.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "PCI DSS v4.0.1, June 2024 (v4.0 with corrections; v4.0 was retired on 31 December 2024)"
-msgstr ""
+msgstr "PCI DSS v4.0.1，2024 年 6 月（经过更正的 v4.0；v4.0 已于 2024 年 12 月 31 日停用）"
 
 #: docs/agility/packs.md
 msgid "In the text, on 2026-12-22. No later version was found"
-msgstr ""
+msgstr "在文本中，于 2026-12-22。没有发现更新的版本"
 
 #: docs/agility/packs.md
 msgid "[NIST SP 800-57](1): [`nist-sp-800-57.yaml`](2)"
-msgstr ""
+msgstr "[NIST SP 800-57](1)：[`nist-sp-800-57.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "SP 800-57 Part 1 Revision 5, May 2020, with SP 800-131A Revision 2"
-msgstr ""
+msgstr "SP 800-57 Part 1 Revision 5，2020 年 5 月，以及 SP 800-131A Revision 2"
 
 #: docs/agility/packs.md
 msgid "In the text, on 2026-12-22. Both are still in force; their next revisions are drafts"
-msgstr ""
+msgstr "在文本中，于 2026-12-22。两者仍然有效；它们的下一个修订版是草案"
 
 #: docs/agility/packs.md
 msgid "[CNSA 2.0](1): [`cnsa-2.0.yaml`](2)"
-msgstr ""
+msgstr "[CNSA 2.0](1)：[`cnsa-2.0.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "The suite as two drafts of the NSA list it, of December 2026"
-msgstr ""
+msgstr "NSA 的两份草案所列的套件，2026 年 12 月"
 
 #: docs/agility/packs.md
 msgid "The algorithms, in those drafts. **The dates, not in the NSA's text**: the FAQ could not be read, [nor its edition confirmed](1)"
-msgstr ""
+msgstr "算法，在这些草案中。**日期没有在 NSA 的文本中核对**：无法阅读 FAQ，[也无法确认其版本](1)"
 
 #: docs/agility/packs.md
 msgid "[ENS](1): [`ens.yaml`](2)"
-msgstr ""
+msgstr "[ENS](1)：[`ens.yaml`](2)"
 
 #: docs/agility/packs.md
 msgid "Real Decreto 311/2022, and guide CCN-STIC 807, November 2026"
-msgstr ""
+msgstr "Real Decreto 311/2022，以及指南 CCN-STIC 807，2026 年 11 月"
 
 #: docs/agility/packs.md
 msgid "The decree, in the text, on 2026-12-22. **The guide, only in passages** a search engine shows"
-msgstr ""
+msgstr "法令，在文本中，于 2026-12-22。**指南只核对了**搜索引擎所显示的**片段**"
 
 #: docs/agility/packs.md
 msgid "Using one"
-msgstr ""
+msgstr "使用策略包"
 
 #: docs/agility/packs.md
 msgid "A pack is a policy like any other: a file. Copy it, make it yours, and give it to the program, the central server or the command line."
-msgstr ""
+msgstr "策略包与其他任何策略一样：是一个文件。请复制它，改为自己的，并交给程序、中央服务器或命令行。"
 
 #: docs/agility/packs.md
 msgid "**Get the file.** It is in `policies/`, next to the program, in each [release of the command line](1) from 1.3.0 on, or here:"
-msgstr ""
+msgstr "**取得文件。** 自 1.3.0 起，它在[命令行的每个发布版本](1)中，位于程序旁边的 `policies/` 中；也可以在这里取得："
 
 #: docs/agility/packs.md
 msgid "**Read it and change what is yours**: the cryptoperiods (`rotate_every`), which keys it applies to ([`names`](1)), and the names of the recipes. Raise `serial` with each change."
-msgstr ""
+msgstr "**阅读它，并更改由你决定的内容**：密码周期（`rotate_every`）、它适用于哪些密钥（[`names`](1)），以及配方的名称。每次更改都要提高 `serial`。"
 
 #: docs/agility/packs.md
 msgid "**See what it would say of the keys you have.** Nothing is changed:"
-msgstr ""
+msgstr "**查看它会对你现有的密钥得出什么结论。** 不会更改任何内容："
 
 #: docs/agility/packs.md
 msgid "**Give it to the programs**, first in Warn, then in Enforce ([how it is applied](1))."
-msgstr ""
+msgstr "**把它交给各程序**，先使用 Warn，然后使用 Enforce（[如何应用](1)）。"
 
 #: docs/agility/packs.md
 msgid "In a program it is read as any policy file:"
-msgstr ""
+msgstr "在程序中，读取它的方式与任何策略文件相同："
 
 #: docs/agility/packs.md
 msgid "There is no call that gives a pack by its name, on purpose: an upgrade of the library would then change your policy without you ([decision 0052](1))."
-msgstr ""
+msgstr "有意不提供按名称给出策略包的调用：否则库的升级会在你不参与的情况下更改你的策略（[决策 0052](1)）。"
 
 #: docs/agility/packs.md
 msgid "What to know before using one"
-msgstr ""
+msgstr "使用之前需要了解什么"
 
 #: docs/agility/packs.md
 msgid "**Cryptoperiods are in the recipes only.** A key made by a recipe of the pack is due after its `rotate_every` ([rotating a key](1)). A key made in any other way has no age for the policy, and no rule can refuse it for being old."
-msgstr ""
+msgstr "**密码周期只在配方中。** 按策略包的配方创建的密钥，在其 `rotate_every` 之后到期（[轮换密钥](1)）。以其他任何方式创建的密钥，对策略来说没有存在时间，任何规则都不能因为它旧而拒绝它。"
 
 #: docs/agility/packs.md
 msgid "**\"Reports\" is not \"refuses\".** What a standard only recommends, or allows until a date, is a `warn`: the request is sent, and the program is told. Nothing reads a date: when it comes, you change the `warn` to a `deny`."
-msgstr ""
+msgstr "**“报告”不是“拒绝”。** 标准只是建议的内容，或允许到某个日期的内容，为 `warn`：会发送请求，并告知程序。没有任何内容读取日期：到了那一天，由你把 `warn` 改为 `deny`。"
 
 #: docs/agility/packs.md
 msgid "**What a request does not say is not seen.** An *Encrypt* names a key, not its algorithm; a *Sign* with no hash is not refused for its hash ([what a rule cannot see](1))."
-msgstr ""
+msgstr "**请求没有说明的内容看不到。** *Encrypt* 指明的是密钥，而不是它的算法；没有写明哈希的 *Sign* 不会因其哈希而遭到拒绝（[规则看不到什么](1)）。"
 
 #: docs/agility/packs.md
 msgid "**A key that comes wrapped is judged by its own algorithm**, not by that of the key that wraps it, which no rule of these looks at ([where a field is looked for](1))."
-msgstr ""
+msgstr "**以包装形式到来的密钥按其自身的算法判断**，而不是按包装它的密钥的算法，这些规则都不查看后者（[在哪里查找字段](1)）。"
 
 #: docs/agility/packs.md
 msgid "**In the inventory, a key can be \"unknown\"**: an elliptic curve key whose curve the server does not say, for instance."
-msgstr ""
+msgstr "**在清单中，密钥可能为“未知”**：例如服务器没有说明其曲线的椭圆曲线密钥。"
 
 #: docs/agility/packs.md
 msgid "**Do not put the four in one folder.** They would be applied together, and they do not agree: CNSA 2.0 refuses the RSA pairs the others make. One pack and your own policy go well together."
-msgstr ""
+msgstr "**不要把这四个放在同一个文件夹中。** 它们会一起应用，而它们并不一致：CNSA 2.0 会拒绝其他策略包所创建的 RSA 密钥对。一个策略包和你自己的策略可以很好地一起使用。"
 
 #: docs/agility/packs.md
 msgid "**They do not follow the standards by themselves.** Each says the version it was written against. A new version of a standard is a new version of the file, which you look at and publish."
-msgstr ""
+msgstr "**它们不会自行跟随标准。** 每个都说明编写时所针对的版本。标准的新版本对应文件的新版本，由你查看并发布。"
 
 #: docs/agility/packs.md
 msgid "What each file says is tested: every rule is put to a request it decides, and every pack lets a few keys pass ([`tests/samples.rs`](1)). That proves the file does what it says, not that the standard says so."
-msgstr ""
+msgstr "每个文件所说的内容都经过测试：每条规则都用它所判断的请求来检验，每个策略包都会放行若干密钥（[`tests/samples.rs`](1)）。这证明文件的行为与它所说的相同，而不证明标准就是这样规定的。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The policy for PCI DSS"
-msgstr ""
+msgstr "针对 PCI DSS 的策略"
 
 #: docs/agility/packs/pci-dss.md
 msgid "[`pci-dss.yaml`](1): what a KMS client can see of PCI DSS, which is strong cryptography and part of key management."
-msgstr ""
+msgstr "[`pci-dss.yaml`](1)：KMS 客户端所能看到的 PCI DSS 内容，即强加密以及密钥管理的一部分。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "**A starting point, not an assessment.** Passing it is not complying with PCI DSS. [What it does not cover](1) is most of the standard."
-msgstr ""
+msgstr "**它是起点，而不是评估。** 通过它并不等于符合 PCI DSS。[它不涵盖的内容](1)是该标准的大部分。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "**Written against** PCI DSS v4.0.1, *Requirements and Testing Procedures*, June 2024. No later version was found on 2026-12-26, in a search nor on the PCI SSC's [page of the standard](1), which says \"v4.x\". It is v4.0 (March 2022) with corrections; v4.0 was retired on 31 December 2024. It was read in [a copy a university publishes](2); the official one is at the [PCI SSC](3)."
-msgstr ""
+msgstr "**针对** PCI DSS v4.0.1 **编写**，即 2024 年 6 月的 *Requirements and Testing Procedures*。于 2026-12-26 通过搜索以及在 PCI SSC 的[标准页面](1)上（其中写的是“v4.x”），都没有发现更新的版本。它是经过更正的 v4.0（2022 年 3 月）；v4.0 已于 2024 年 12 月 31 日停用。阅读的是[某大学发布的副本](2)；官方文本在 [PCI SSC](3)。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Why NIST is in it"
-msgstr ""
+msgstr "为什么其中有 NIST"
 
 #: docs/agility/packs/pci-dss.md
 msgid "PCI DSS names no algorithm. Appendix G defines strong cryptography as \"industry-tested and accepted algorithms along with key lengths that provide a minimum of 112-bits of effective key strength\", and lists examples of references: NIST SP 800-57 Part 1, BSI TR-02102-1, ECRYPT-CSA, ISO/IEC 18033. **This pack takes NIST: that is its choice, not a requirement.** The one place where it shows is 3DES: with three keys it reaches 112 bits, but [SP 800-131A](1) disallows it to encrypt after 2023, so the pack refuses new 3DES keys."
-msgstr ""
+msgstr "PCI DSS 没有指明任何算法。附录 G 把强加密定义为“industry-tested and accepted algorithms along with key lengths that provide a minimum of 112-bits of effective key strength”（经过业界检验并认可的算法，以及提供至少 112 位有效密钥强度的密钥长度），并列出参考文献的示例：NIST SP 800-57 Part 1、BSI TR-02102-1、ECRYPT-CSA、ISO/IEC 18033。**该策略包采用 NIST：这是它的选择，而不是要求。** 唯一体现出这一点的是 3DES：使用三个密钥时它达到 112 位，但 [SP 800-131A](1) 在 2023 年之后不允许用它加密，因此该策略包拒绝新的 3DES 密钥。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The recipes"
-msgstr ""
+msgstr "各配方"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Recipe"
-msgstr ""
+msgstr "配方"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Cryptoperiod"
-msgstr ""
+msgstr "密码周期"
 
 #: docs/agility/packs/pci-dss.md
 msgid "AES 256, encrypts data"
-msgstr ""
+msgstr "AES 256，加密数据"
 
 #: docs/agility/packs/pci-dss.md
 msgid "365 days, **yours to set**"
-msgstr ""
+msgstr "365 天，**由你设定**"
 
 #: docs/agility/packs/pci-dss.md
 msgid "AES 256, wraps keys"
-msgstr ""
+msgstr "AES 256，包装密钥"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Requirement 3.7.4 asks for \"a defined cryptoperiod for each key type in use\" and for changing the keys at its end. It gives no number: the application vendor or the key owner defines it, and the guidance sends to table 1 of SP 800-57, which suggests up to two years for both. 365 days is this pack's."
-msgstr ""
+msgstr "要求 3.7.4 规定要有“a defined cryptoperiod for each key type in use”（为所使用的每种密钥类型规定的密码周期），并在周期结束时更换密钥。它没有给出数字：由应用厂商或密钥所有者规定，其指导说明指向 SP 800-57 的表 1，后者对两者都建议最多两年。365 天是该策略包的选择。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "\"Checked\" is in the text of PCI DSS v4.0.1, and of SP 800-57 and SP 800-131A where they are named."
-msgstr ""
+msgstr "“已核对”是指在 PCI DSS v4.0.1 的文本中；在指明 SP 800-57 和 SP 800-131A 的地方，则指在它们的文本中。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Checked"
-msgstr ""
+msgstr "已核对"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new key names its algorithm"
-msgstr ""
+msgstr "新密钥要指明其算法"
 
 #: docs/agility/packs/pci-dss.md
 msgid "None: the other rules need it"
-msgstr ""
+msgstr "没有：其他规则需要它"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new symmetric key names its length"
-msgstr ""
+msgstr "新的对称密钥要指明其长度"
 
 #: docs/agility/packs/pci-dss.md
 msgid "None: as above"
-msgstr ""
+msgstr "没有：同上"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new RSA, DSA or DH pair names its length"
-msgstr ""
+msgstr "新的 RSA、DSA 或 DH 密钥对要指明其长度"
 
 #: docs/agility/packs/pci-dss.md
 msgid "AES and HMAC only"
-msgstr ""
+msgstr "只允许 AES 和 HMAC"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; the list, SP 800-57 section 4.2 and SP 800-131A tables 1 and 9"
-msgstr ""
+msgstr "附录 G；列表来自 SP 800-57 第 4.2 节以及 SP 800-131A 表 1 和表 9"
 
 #: docs/agility/packs/pci-dss.md
 msgid "RSA, DH, elliptic curves, ML-KEM, ML-DSA, SLH-DSA only; not DSA"
-msgstr ""
+msgstr "只允许 RSA、DH、椭圆曲线、ML-KEM、ML-DSA、SLH-DSA；不允许 DSA"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; the list, SP 800-57 table 2, FIPS 186-5 section 4 and FIPS 203 to 205"
-msgstr ""
+msgstr "附录 G；列表来自 SP 800-57 表 2、FIPS 186-5 第 4 节以及 FIPS 203 到 205"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Refuses under 112 bits"
-msgstr ""
+msgstr "拒绝低于 112 位的"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G, 3.7.1"
-msgstr ""
+msgstr "附录 G，3.7.1"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Refuses RSA, DSA and DH under 2048"
-msgstr ""
+msgstr "拒绝低于 2048 的 RSA、DSA 和 DH"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; SP 800-57 table 2"
-msgstr ""
+msgstr "附录 G；SP 800-57 表 2"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Refuses elliptic curves under 224"
-msgstr ""
+msgstr "拒绝低于 224 的椭圆曲线"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The same, by the curve's name"
-msgstr ""
+msgstr "同上，按曲线的名称"
 
 #: docs/agility/packs/pci-dss.md
 msgid "As `ec-224`; the names are the pack's"
-msgstr ""
+msgstr "与 `ec-224` 相同；名称由策略包选定"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A new signature uses SHA-2 or SHA-3"
-msgstr ""
+msgstr "新签名使用 SHA-2 或 SHA-3"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G; SP 800-57 table 3"
-msgstr ""
+msgstr "附录 G；SP 800-57 表 3"
 
 #: docs/agility/packs/pci-dss.md
 msgid "The same, by the signature's name"
-msgstr ""
+msgstr "同上，按签名的名称"
 
 #: docs/agility/packs/pci-dss.md
 msgid "As `signature-hashes`"
-msgstr ""
+msgstr "与 `signature-hashes` 相同"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Reports 112 to 127 bits"
-msgstr ""
+msgstr "报告 112 到 127 位的"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G, **a recommendation**"
-msgstr ""
+msgstr "附录 G，**属于建议**"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Reports 2048 to 3071"
-msgstr ""
+msgstr "报告 2048 到 3071 的"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Appendix G, **a recommendation**; SP 800-57 table 2"
-msgstr ""
+msgstr "附录 G，**属于建议**；SP 800-57 表 2"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Reports 224 to 255"
-msgstr ""
+msgstr "报告 224 到 255 的"
 
 #: docs/agility/packs/pci-dss.md
 msgid "As `ec-256-recommended`; the names are the pack's"
-msgstr ""
+msgstr "与 `ec-256-recommended` 相同；名称由策略包选定"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A key that wraps keys has 256 bits"
-msgstr ""
+msgstr "用来包装密钥的密钥为 256 位"
 
 #: docs/agility/packs/pci-dss.md
 msgid "3.6.1, 3.6.1.2: \"at least as strong as the data-encrypting keys they protect\""
-msgstr ""
+msgstr "3.6.1、3.6.1.2：“at least as strong as the data-encrypting keys they protect”（至少与它们所保护的数据加密密钥一样强）"
 
 #: docs/agility/packs/pci-dss.md
 msgid "DSA is out, as in NIST's: [FIPS 186-5](1) (February 2023, section 4) approves it only to verify what was signed before. To bring in an old DSA public key, put `DSA` back in the list of `key-pair-algorithms`."
-msgstr ""
+msgstr "不包括 DSA，与 NIST 的策略包相同：[FIPS 186-5](1)（2023 年 2 月，第 4 节）只批准用它来验证以前签名的内容。要引入旧的 DSA 公钥，请把 `DSA` 放回 `key-pair-algorithms` 的列表。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "An elliptic curve pair that names neither its length nor its curve passes: no rule can ask for one or the other."
-msgstr ""
+msgstr "既没有指明长度也没有指明曲线的椭圆曲线密钥对会通过：任何规则都不能要求二者之一。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "A rule sees one key at a time and cannot compare two, so `wrapping-keys-256` asks for the most: if all your data keys have 128 bits, 128 is enough for PCI DSS. A pair that wraps keys is not looked at: RSA 3072 has 128 bits of strength, less than an AES-256 key."
-msgstr ""
+msgstr "规则一次只看到一个密钥，无法比较两个密钥，因此 `wrapping-keys-256` 要求最大值：如果你的所有数据密钥都是 128 位，对 PCI DSS 来说 128 就足够了。不查看用来包装密钥的密钥对：RSA 3072 的强度为 128 位，低于 AES-256 密钥。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "What is yours to decide"
-msgstr ""
+msgstr "由你决定的内容"
 
 #: docs/agility/packs/pci-dss.md
 msgid "**The cryptoperiods**, with the reasons written down (3.7.4)."
-msgstr ""
+msgstr "**密码周期**，并写明理由（3.7.4）。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "**The reference** for algorithms, if it is not NIST."
-msgstr ""
+msgstr "算法所依据的**参考标准**，如果不是 NIST。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "**Which keys it applies to.** PCI DSS asks for this of keys that protect account data; the pack looks at every key the program makes. If yours have a name of their own, add `names: [cards-*]` to the rules."
-msgstr ""
+msgstr "**它适用于哪些密钥。** PCI DSS 对保护账户数据的密钥提出这些要求；该策略包查看程序创建的每个密钥。如果你的这类密钥有专用的名称，请在规则中加上 `names: [cards-*]`。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "**When 128 bits stops being a recommendation** for you."
-msgstr ""
+msgstr "对你来说，**128 位何时不再只是建议**。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "What it does not cover"
-msgstr ""
+msgstr "它不涵盖什么"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Who has access to keys, and how many custodians (3.6.1, 3.6.1.3)."
-msgstr ""
+msgstr "谁有权访问密钥，以及有多少保管人（3.6.1、3.6.1.3）。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Where keys are, and that wrapping keys are kept apart (3.6.1, 3.6.1.2, 3.6.1.4)."
-msgstr ""
+msgstr "密钥在哪里，以及包装密钥是否分开存放（3.6.1、3.6.1.2、3.6.1.4）。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Secure distribution and storage (3.7.2, 3.7.3)."
-msgstr ""
+msgstr "安全的分发和存储（3.7.2、3.7.3）。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Retiring and replacing compromised keys (3.7.5), split knowledge, substitution and acknowledgements (3.7.6 to 3.7.8)."
-msgstr ""
+msgstr "使已泄露的密钥退役并替换它们（3.7.5），知识拆分、替换和确认（3.7.6 到 3.7.8）。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Documentation and the review every 12 months (12.3.3). The [inventory](1) of the keys may help with it; it is not the inventory of cipher suites and protocols asked for."
-msgstr ""
+msgstr "文档以及每 12 个月的审查（12.3.3）。密钥的[清单](1)可能对此有所帮助；但它不是所要求的密码套件和协议的清单。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "Keyed hashes of PAN (3.5.1.1), TLS (4.2.1), and all that is not cryptography."
-msgstr ""
+msgstr "PAN 的带密钥哈希（3.5.1.1）、TLS（4.2.1），以及密码学之外的一切。"
 
 #: docs/agility/packs/pci-dss.md
 msgid "How to get the file and use it: [policies for standards](1)."
-msgstr ""
+msgstr "如何取得并使用该文件：[针对各标准的策略](1)。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The policy for NIST SP 800-57"
-msgstr ""
+msgstr "针对 NIST SP 800-57 的策略"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[`nist-sp-800-57.yaml`](1): the security strengths, the single purpose of each key and the cryptoperiods of NIST SP 800-57 Part 1."
-msgstr ""
+msgstr "[`nist-sp-800-57.yaml`](1)：NIST SP 800-57 Part 1 的安全强度、每个密钥的单一用途以及密码周期。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**A starting point, not an audit.** Passing it is not complying with SP 800-57. See [what it does not cover](1)."
-msgstr ""
+msgstr "**它是起点，而不是审计。** 通过它并不等于符合 SP 800-57。见[它不涵盖什么](1)。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Written against**"
-msgstr ""
+msgstr "**编写时所针对的内容**"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[SP 800-57 Part 1 Revision 5](1), May 2020, the version in force on 2026-12-26. The [draft of Revision 6](2) (December 2025) is not final, and is not used."
-msgstr ""
+msgstr "[SP 800-57 Part 1 Revision 5](1)，2020 年 5 月，即 2026-12-26 时有效的版本。[Revision 6 的草案](2)（2025 年 12 月）不是最终版本，没有使用。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[SP 800-131A Revision 2](1), March 2019, which SP 800-57 names for the approval status of each algorithm. In force on 2026-12-26; its [Revision 3](2) is a draft of October 2024, and is not used."
-msgstr ""
+msgstr "[SP 800-131A Revision 2](1)，2019 年 3 月，SP 800-57 用它来说明每种算法的批准状态。在 2026-12-26 时有效；它的 [Revision 3](2) 是 2024 年 10 月的草案，没有使用。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "[FIPS 203, 204 and 205](1), August 2024: ML-KEM, ML-DSA and SLH-DSA came after Revision 5."
-msgstr ""
+msgstr "[FIPS 203、204 和 205](1)，2024 年 8 月：ML-KEM、ML-DSA 和 SLH-DSA 在 Revision 5 之后才出现。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Strengths"
-msgstr ""
+msgstr "强度"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Table 4 (section 5.6.3) says what may protect new data. Reading and verifying old data is \"legacy use\", and the pack lets it pass."
-msgstr ""
+msgstr "表 4（第 5.6.3 节）说明什么可以保护新数据。读取和验证旧数据属于“legacy use”（沿用旧用途），该策略包予以放行。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Strength"
-msgstr ""
+msgstr "强度"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Through 2030"
-msgstr ""
+msgstr "到 2030 年为止"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "From 2031"
-msgstr ""
+msgstr "自 2031 年起"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The pack"
-msgstr ""
+msgstr "该策略包"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA, DSA, DH"
-msgstr ""
+msgstr "RSA、DSA、DH"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Curves"
-msgstr ""
+msgstr "曲线"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 112 bits"
-msgstr ""
+msgstr "低于 112 位"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Disallowed"
-msgstr ""
+msgstr "不允许"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses"
-msgstr ""
+msgstr "拒绝"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 2048"
-msgstr ""
+msgstr "低于 2048"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Under 224"
-msgstr ""
+msgstr "低于 224"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Acceptable"
-msgstr ""
+msgstr "可接受"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports"
-msgstr ""
+msgstr "报告"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "2048 to 3071"
-msgstr ""
+msgstr "2048 到 3071"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "224 to 255"
-msgstr ""
+msgstr "224 到 255"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "128 or more"
-msgstr ""
+msgstr "128 或更高"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Lets pass"
-msgstr ""
+msgstr "放行"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "3072 or more"
-msgstr ""
+msgstr "3072 或更高"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "256 or more"
-msgstr ""
+msgstr "256 或更高"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Nothing reads a date: before 2031, change the six `...-until-2030` rules from `warn` to `deny`."
-msgstr ""
+msgstr "没有任何内容读取日期：在 2031 年之前，请把六条 `...-until-2030` 规则从 `warn` 改为 `deny`。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Suggested by table 1"
-msgstr ""
+msgstr "表 1 的建议"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years; a day or a week for large volumes"
-msgstr ""
+msgstr "最多 2 年；数据量大时为一天或一周"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years"
-msgstr ""
+msgstr "最多 2 年"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "HMAC-SHA256, 256 bits"
-msgstr ""
+msgstr "HMAC-SHA256，256 位"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA 3072, signs"
-msgstr ""
+msgstr "RSA 3072，用于签名"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "1 to 3 years, the private key"
-msgstr ""
+msgstr "1 到 3 年，私钥"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "RSA 3072, wraps keys"
-msgstr ""
+msgstr "RSA 3072，用于包装密钥"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Up to 2 years the private key, 1 to 2 the public one"
-msgstr ""
+msgstr "私钥最多 2 年，公钥 1 到 2 年"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "The periods of table 1 are for protecting (the originator-usage period), and section 5.3.6 calls them \"rough order-of-magnitude guidelines\". For reading, it suggests up to three years more. 365 days is this pack's, at or under every one of them."
-msgstr ""
+msgstr "表 1 的周期用于保护数据（发起方使用期），第 5.3.6 节称其为“rough order-of-magnitude guidelines”（粗略的数量级指导）。对于读取，它建议最多再加三年。365 天是该策略包的选择，不超过其中任何一个。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "\"Checked\" is in the text of the documents above."
-msgstr ""
+msgstr "“已核对”是指在上述文档的文本中。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "AES and HMAC only; not 3DES"
-msgstr ""
+msgstr "只允许 AES 和 HMAC；不允许 3DES"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 section 4.2; SP 800-131A tables 1, 6 and 9"
-msgstr ""
+msgstr "SP 800-57 第 4.2 节；SP 800-131A 表 1、表 6 和表 9"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 2; FIPS 186-5 section 4; FIPS 203 to 205"
-msgstr ""
+msgstr "SP 800-57 表 2；FIPS 186-5 第 4 节；FIPS 203 到 205"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A table 9"
-msgstr ""
+msgstr "SP 800-57 表 2 和表 4；SP 800-131A 表 9"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports 112 to 127"
-msgstr ""
+msgstr "报告 112 到 127 的"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 4"
-msgstr ""
+msgstr "SP 800-57 表 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses under 2048"
-msgstr ""
+msgstr "拒绝低于 2048 的"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A tables 2, 4 and 5"
-msgstr ""
+msgstr "SP 800-57 表 2 和表 4；SP 800-131A 表 2、表 4 和表 5"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4"
-msgstr ""
+msgstr "SP 800-57 表 2 和表 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses under 224"
-msgstr ""
+msgstr "拒绝低于 224 的"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 2 and 4; SP 800-131A table 2"
-msgstr ""
+msgstr "SP 800-57 表 2 和表 4；SP 800-131A 表 2"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "`ec-224`, by the curve's name"
-msgstr ""
+msgstr "`ec-224`，按曲线的名称"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "`ec-until-2030`, by the curve's name"
-msgstr ""
+msgstr "`ec-until-2030`，按曲线的名称"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "As `ec-until-2030`; the names are the pack's"
-msgstr ""
+msgstr "与 `ec-until-2030` 相同；名称由策略包选定"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 table 3; SP 800-131A table 8"
-msgstr ""
+msgstr "SP 800-57 表 3；SP 800-131A 表 8"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Reports a signature with a hash of 224 bits"
-msgstr ""
+msgstr "报告使用 224 位哈希的签名"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 tables 3 and 4"
-msgstr ""
+msgstr "SP 800-57 表 3 和表 4"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "As `hashes-until-2030`"
-msgstr ""
+msgstr "与 `hashes-until-2030` 相同"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "Refuses RSA encryption with PKCS #1 v1.5"
-msgstr ""
+msgstr "拒绝使用 PKCS #1 v1.5 的 RSA 加密"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-131A section 6, table 5"
-msgstr ""
+msgstr "SP 800-131A 第 6 节，表 5"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that wraps does nothing else"
-msgstr ""
+msgstr "用于包装的密钥不做其他事"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 section 5.2"
-msgstr ""
+msgstr "SP 800-57 第 5.2 节"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that authenticates does nothing else"
-msgstr ""
+msgstr "用于认证的密钥不做其他事"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "A key that signs does nothing else"
-msgstr ""
+msgstr "用于签名的密钥不做其他事"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "DSA is out although Revision 5 of SP 800-57 has it: [FIPS 186-5](1) (February 2023, section 4) no longer approves it to sign, only to verify what was signed before. The rule looks at keys that are registered too: to bring in an old DSA public key, put `DSA` back in its list."
-msgstr ""
+msgstr "不包括 DSA，尽管 SP 800-57 的 Revision 5 有它：[FIPS 186-5](1)（2023 年 2 月，第 4 节）不再批准用它签名，只批准用它验证以前签名的内容。该规则也查看所注册的密钥：要引入旧的 DSA 公钥，请把 `DSA` 放回它的列表。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Not checked**, and said in the file: which curves SP 800-186 approves, so a curve that passes for its size may not be a NIST one. X25519 and X448 are refused because SP 800-57 does not name them."
-msgstr ""
+msgstr "**没有核对的内容**，文件中也已说明：SP 800-186 批准哪些曲线，因此因大小而通过的曲线可能不是 NIST 的曲线。X25519 和 X448 遭到拒绝，因为 SP 800-57 没有提到它们。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Every cryptoperiod.** They depend on how much data, how exposed the key is and what it protects (sections 5.3.1 to 5.3.3)."
-msgstr ""
+msgstr "**每个密码周期。** 它们取决于数据量、密钥的暴露程度以及它所保护的内容（第 5.3.1 到 5.3.3 节）。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**When to stop at 112 bits**: any day before 2031. Data that must stay secret beyond 2030 needs 128 bits now (section 5.6.3)."
-msgstr ""
+msgstr "**何时停止使用 112 位**：2031 年之前的任何一天。必须在 2030 年之后仍保密的数据，现在就需要 128 位（第 5.6.3 节）。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "**Old 3DES keys**: to register one only to decrypt, take *Register* and *Import* out of `symmetric-algorithms`."
-msgstr ""
+msgstr "**旧的 3DES 密钥**：如果只为解密而注册，请从 `symmetric-algorithms` 中去掉 *Register* 和 *Import*。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "SP 800-57 is written for US federal agencies; anybody else may follow it, and nobody else has to."
-msgstr ""
+msgstr "SP 800-57 是为美国联邦机构编写的；其他任何人都可以遵循它，但没有义务遵循。"
 
 #: docs/agility/packs/nist-sp-800-57.md
 msgid "How keys are generated, and the strength of the random bit generator; storage, backup, archive and destruction; validated modules (FIPS 140); how much data a key has protected; the age of keys not made by a recipe; people, roles, audit and recovery from a compromise. Parts 2 and 3 of SP 800-57 are not in it."

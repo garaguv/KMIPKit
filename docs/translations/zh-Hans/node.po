@@ -851,7 +851,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "`Encoding.JSON` or `Encoding.XML`"
-msgstr ""
+msgstr "`Encoding.JSON` 或 `Encoding.XML`"
 
 #: docs/node/connecting.md
 msgid "The port is 5696 if it is not said, as over TLS; Cosmian KMS has HTTPS on 9998, as here:"
@@ -1131,7 +1131,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`number` or `bigint`"
-msgstr ""
+msgstr "`number` 或 `bigint`"
 
 #: docs/node/requests.md
 msgid "A Boolean"
@@ -2363,7 +2363,7 @@ msgstr ""
 
 #: docs/node/settings.md
 msgid "`TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`"
-msgstr ""
+msgstr "`TlsVersion.TLS_1_2` 或 `TlsVersion.TLS_1_3`"
 
 #: docs/node/settings.md
 msgid "The newest TLS offered"
@@ -4123,7 +4123,7 @@ msgstr ""
 
 #: docs/node/transfer.md
 msgid "`IMPORT` or `REGISTER`"
-msgstr ""
+msgstr "`IMPORT` 或 `REGISTER`"
 
 #: docs/node/transfer.md
 msgid "`WRAPPED`, `AS_STORED`, `PUBLIC` or `CLEAR`"
