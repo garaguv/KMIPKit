@@ -3277,7 +3277,7 @@ msgstr "Wie lange `accept` wartet, bevor ein `TimeoutFailure` kommt; nehmen Sie 
 
 #: docs/node/server-requests.md
 msgid "`timeoutMs`, and 30 seconds at most"
-msgstr ""
+msgstr "`timeoutMs`, höchstens aber 30 Sekunden"
 
 #: docs/node/server-requests.md
 msgid "The longest a whole TLS handshake may take. Negative: each read and write has `timeoutMs`, and `accept` makes one handshake after another"
