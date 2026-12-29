@@ -1339,419 +1339,419 @@ msgstr "到服务器的连接。各 goroutine 可以共用它；它们轮流使�
 
 #: docs/go/requests.md
 msgid "Connections shared by goroutines that send at the same time."
-msgstr ""
+msgstr "由同时发送请求的各 goroutine 共用的连接。"
 
 #: docs/go/requests.md
 msgid "Connections for requests that do not hold a thread each."
-msgstr ""
+msgstr "用于不各占一个线程的请求的连接。"
 
 #: docs/go/requests.md
 msgid "The request of an operation: a struct with its fields, written whole or built by a [shortcut](1) (`kmipkit.NewGetRequest(id)`)."
-msgstr ""
+msgstr "操作的请求：带有其各字段的结构，可以完整书写，也可以由[快捷方法](1)构造（`kmipkit.NewGetRequest(id)`）。"
 
 #: docs/go/requests.md
 msgid "nothing: Go memory"
-msgstr ""
+msgstr "不需要：Go 的内存"
 
 #: docs/go/requests.md
 msgid "The response of an operation."
-msgstr ""
+msgstr "操作的响应。"
 
 #: docs/go/requests.md
 msgid "nothing (`Wipe` to erase secrets)"
-msgstr ""
+msgstr "不需要（用 `Wipe` 擦除机密信息）"
 
 #: docs/go/requests.md
 msgid "Several operations in one message, and their results ([batches](1))."
-msgstr ""
+msgstr "一条消息中的多个操作及其结果（[批处理](1)）。"
 
 #: docs/go/requests.md
 msgid "Where servers connect to, and one that did, before and after its TLS handshake ([answering the server](1))."
-msgstr ""
+msgstr "服务器连接到哪里，以及已连接的服务器，在其 TLS 握手之前和之后（[响应服务器](1)）。"
 
 #: docs/go/requests.md
 msgid "The details of a failure ([errors](1))."
-msgstr ""
+msgstr "失败的详细信息（[错误](1)）。"
 
 #: docs/go/requests.md
 msgid "Everything that is not a connection or a thread is Go memory: requests, responses, items, attributes and batches are converted to C for the length of a call, and the C copies are erased and freed before it returns."
-msgstr ""
+msgstr "不是连接或线程的一切都是 Go 的内存：请求、响应、条目、属性和批处理在调用期间转换到 C，C 副本在调用返回之前擦除并释放。"
 
 #: docs/go/requests.md
 msgid "The same request, written two ways:"
-msgstr ""
+msgstr "同一个请求，以两种方式书写："
 
 #: docs/go/requests.md
 msgid "The shortcuts are the 24 requests programs write most, with Rust's names ([shortcuts](1)): the guides use them. The request form is for the rest:"
-msgstr ""
+msgstr "快捷方法是程序最常编写的 24 个请求，使用 Rust 的名称（[快捷方法](1)）：各指南使用它们。请求形式用于其余情况："
 
 #: docs/go/requests.md
 msgid "**A field no shortcut covers**: `ProtectionStorageMasks` of *Create*, `StorageStatusMask` and `ObjectGroupMember` of *Locate*, `Offset` of *Re-key*, a *Certificate Request* for *Certify*, data an earlier item of a batch produced. Either set it on the request a shortcut returned, or write the request whole."
-msgstr ""
+msgstr "**没有快捷方法涵盖的字段**：*Create* 的 `ProtectionStorageMasks`、*Locate* 的 `StorageStatusMask` 和 `ObjectGroupMember`、*Re-key* 的 `Offset`、用于 *Certify* 的 *Certificate Request*、批处理中先前的条目所产生的数据。请在快捷方法所返回的请求上设置它，或完整书写该请求。"
 
 #: docs/go/requests.md
 msgid "**An operation without a shortcut**: *Export*, *Check*, *Derive Key*, *Query*, *Hash*, *RNG Retrieve* and every other operation that is not among the 24 ([which have one](1))."
-msgstr ""
+msgstr "**没有快捷方法的操作**：*Export*、*Check*、*Derive Key*、*Query*、*Hash*、*RNG Retrieve* 以及不在这 24 个之中的其他每个操作（[哪些有快捷方法](1)）。"
 
 #: docs/go/requests.md
 msgid "**A request built from data**, or by code that handles requests of any operation ([Send](1))."
-msgstr ""
+msgstr "**根据数据构造的请求**，或由处理任何操作的请求的代码构造（[Send](1)）。"
 
 #: docs/go/requests.md
 msgid "One request struct and one response struct per operation, named after it: `CreateRequest` and `CreateResponse`, `ReKeyKeyPairRequest` and `ReKeyKeyPairResponse`. Their fields are the fields the specification gives the operation, in its order, with its names in Go's case, and `go doc` shows the documentation of each:"
-msgstr ""
+msgstr "每个操作有一个请求结构和一个响应结构，以操作命名：`CreateRequest` 和 `CreateResponse`、`ReKeyKeyPairRequest` 和 `ReKeyKeyPairResponse`。它们的字段就是规范为该操作规定的字段，按规范的顺序，采用规范的名称和 Go 的大小写，`go doc` 会显示每个字段的文档："
 
 #: docs/go/requests.md
 msgid "What each kind of field of KMIP is in Go:"
-msgstr ""
+msgstr "KMIP 的每种字段在 Go 中是什么："
 
 #: docs/go/requests.md
 msgid "In Go"
-msgstr ""
+msgstr "在 Go 中"
 
 #: docs/go/requests.md
 msgid "Absent"
-msgstr ""
+msgstr "没有时"
 
 #: docs/go/requests.md
 msgid "Unique Identifier"
-msgstr ""
+msgstr "Unique Identifier"
 
 #: docs/go/requests.md
 msgid "`kmipkit.ID`: `TextID(\"...\")`; in a batch `IndexID(n)`, `PlaceholderID(...)`; in KMIP 3.0 `NameID(...)`, `ReferenceID(...)`"
-msgstr ""
+msgstr "`kmipkit.ID`：`TextID(\"...\")`；在批处理中为 `IndexID(n)`、`PlaceholderID(...)`；在 KMIP 3.0 中为 `NameID(...)`、`ReferenceID(...)`"
 
 #: docs/go/requests.md
 msgid "the zero `ID` ([in a shortcut, an error](1))"
-msgstr ""
+msgstr "零值 `ID`（[在快捷方法中为错误](1)）"
 
 #: docs/go/requests.md
 msgid "Data of a cryptographic operation"
-msgstr ""
+msgstr "密码运算操作的数据"
 
 #: docs/go/requests.md
 msgid "`kmipkit.OperationData`: `DataBytes(b)`; in a batch `DataIndex(n)`, `DataOutputOf(...)`"
-msgstr ""
+msgstr "`kmipkit.OperationData`：`DataBytes(b)`；在批处理中为 `DataIndex(n)`、`DataOutputOf(...)`"
 
 #: docs/go/requests.md
 msgid "the zero value"
-msgstr ""
+msgstr "零值"
 
 #: docs/go/requests.md
 msgid "`[]byte`; `kmipkit.Secret` if it may be secret"
-msgstr ""
+msgstr "`[]byte`；如果可能是机密则为 `kmipkit.Secret`"
 
 #: docs/go/requests.md
 msgid "`string`; `*string` if optional"
-msgstr ""
+msgstr "`string`；可选时为 `*string`"
 
 #: docs/go/requests.md
 msgid "Integer, Long Integer, Interval, Boolean"
-msgstr ""
+msgstr "Integer、Long Integer、Interval、Boolean"
 
 #: docs/go/requests.md
 msgid "`int32`, `int64`, `uint32`, `bool`; a pointer if optional"
-msgstr ""
+msgstr "`int32`、`int64`、`uint32`、`bool`；可选时为指针"
 
 #: docs/go/requests.md
 msgid "`int64`, seconds since 1970; a pointer if optional"
-msgstr ""
+msgstr "`int64`，自 1970 年起的秒数；可选时为指针"
 
 #: docs/go/requests.md
 msgid "its type (`kmipkit.ObjectType`)"
-msgstr ""
+msgstr "它的类型（`kmipkit.ObjectType`）"
 
 #: docs/go/requests.md
 msgid "Mask"
-msgstr ""
+msgstr "掩码"
 
 #: docs/go/requests.md
 msgid "its type (`kmipkit.CryptographicUsageMask`); a pointer if optional"
-msgstr ""
+msgstr "它的类型（`kmipkit.CryptographicUsageMask`）；可选时为指针"
 
 #: docs/go/requests.md
 msgid "Any other structure (Cryptographic Parameters, a managed object, a credential...)"
-msgstr ""
+msgstr "其他任何结构（Cryptographic Parameters、托管对象、凭据……）"
 
 #: docs/go/requests.md
 msgid "`*kmipkit.Item`, of the tag the field's documentation names: the `ToItem` of [its struct](1)"
-msgstr ""
+msgstr "`*kmipkit.Item`，使用该字段文档所指明的标签：即[其结构](1)的 `ToItem`"
 
 #: docs/go/requests.md
 msgid "A list of any of these"
-msgstr ""
+msgstr "以上任何内容的列表"
 
 #: docs/go/requests.md
 msgid "a slice"
-msgstr ""
+msgstr "切片"
 
 #: docs/go/requests.md
 msgid "The zero value of a field is \"not sent\": a request has only the fields it sets. A field the specification requires and the program left out is refused before anything is sent, with `StatusInvalidArgument` (`KMIPKit: ObjectType: is required`)."
-msgstr ""
+msgstr "字段的零值表示“不发送”：请求只有它所设置的字段。规范所要求而程序略去的字段，会在发送任何内容之前以 `StatusInvalidArgument` 遭到拒绝（`KMIPKit: ObjectType: is required`）。"
 
 #: docs/go/requests.md
 msgid "What a request holds is read when it is sent; the request can be changed and sent again, and the library keeps nothing of it. What a response holds is Go memory: it stays valid after the client is closed, and is the caller's to keep, change or erase. A zero byte in a text of the server is U+FFFD here; an `Item` gives the text whole."
-msgstr ""
+msgstr "请求所含的内容在发送时读取；请求可以更改并再次发送，库不保留其任何内容。响应所含的内容是 Go 的内存：在客户端关闭之后仍然有效，由调用者保留、更改或擦除。服务器文本中的零字节在这里为 U+FFFD；`Item` 给出完整的文本。"
 
 #: docs/go/requests.md
 msgid "An optional value is given through a pointer. The package has no helper for it; a function of your own of one line does it:"
-msgstr ""
+msgstr "可选的值通过指针给出。软件包没有用于它的辅助函数；你自己的一行函数即可做到："
 
 #: docs/go/requests.md
 msgid "A *Unique Identifier* is almost always the text the server returned: `created.UniqueIdentifier` is a `kmipkit.ID` whose `Text` is that text, and which prints as it. It is given back as it is, or built from a string kept elsewhere:"
-msgstr ""
+msgstr "*Unique Identifier* 几乎总是服务器返回的文本：`created.UniqueIdentifier` 是一个 `kmipkit.ID`，它的 `Text` 就是该文本，并以该文本输出。它按原样交回，或根据保存在其他地方的字符串构造："
 
 #: docs/go/requests.md
 msgid "The other forms:"
-msgstr ""
+msgstr "其他形式："
 
 #: docs/go/requests.md
 msgid "An object by a *Reference*."
-msgstr ""
+msgstr "用 *Reference* 指明的对象。"
 
 #: docs/go/requests.md
 msgid "A form the connection's version does not have is refused before anything is sent. `ID.Kind` says which form an `ID` is (`IDText`, `IDReference`, `IDName`, `IDPlaceholder`, `IDIndex`, of the type `IDKind`), and `ID.IsZero` whether there is one at all."
-msgstr ""
+msgstr "连接的版本所没有的形式，会在发送任何内容之前遭到拒绝。`ID.Kind` 说明 `ID` 是哪种形式（`IDText`、`IDReference`、`IDName`、`IDPlaceholder`、`IDIndex`，类型为 `IDKind`），`ID.IsZero` 说明是否完全没有。"
 
 #: docs/go/requests.md
 msgid "A request left without its identifier is about the ID Placeholder: in a batch, the object an earlier request made, and a *Destroy* destroys it. A [shortcut](1) that is given none, `ID{}`, is a `StatusInvalidArgument` when the request is sent, validated, previewed or added to a batch: write `PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)` when it is what you mean. An empty text, `TextID(\"\")`, is an identifier: it is sent as it is, and the server says that there is no such object (from 1.4.0 on; before, it was none, the ID Placeholder). Make an `ID` with `TextID`: Go cannot tell the literal `ID{Text: \"\"}` from `ID{}`. The identifier may still be put in the request before it is sent, and `NewCertifyRequest` needs none with a `CertificateRequestValue`. A request written with its fields (`&kmipkit.DestroyRequest{}`) is sent as written."
-msgstr ""
+msgstr "没有给出标识符的请求针对 ID Placeholder：在批处理中为先前的请求所创建的对象，而 *Destroy* 会销毁它。没有给出标识符（`ID{}`）的[快捷方法](1)，在发送、检查、预览该请求或将其加入批处理时为 `StatusInvalidArgument`：如果这就是你想要的，请写 `PlaceholderID(kmipkit.UniqueIdentifierIDPlaceholder)`。空文本 `TextID(\"\")` 是标识符：它按原样发送，由服务器说明没有这样的对象（自 1.4.0 起；在此之前，它表示没有标识符，即 ID Placeholder）。请用 `TextID` 创建 `ID`：Go 无法区分字面量 `ID{Text: \"\"}` 和 `ID{}`。仍可以在发送之前把标识符放入请求中，而 `NewCertifyRequest` 在有 `CertificateRequestValue` 时不需要它。用各字段书写的请求（`&kmipkit.DestroyRequest{}`）按所写的内容发送。"
 
 #: docs/go/requests.md
 msgid "The *Data* of a cryptographic operation has the same shape: `kmipkit.DataBytes(b)` is the bytes (a `nil` is no data, and the request is sent without its *Data*; an empty slice that is not `nil` is sent), and `DataIndex` and `DataOutputOf` (whose `Kind`, a `DataKind`, is `DataKindIndex` and `DataKindOutputOf`; `DataKindBytes` otherwise) take what an earlier request of the batch produced."
-msgstr ""
+msgstr "密码运算操作的 *Data* 具有同样的形式：`kmipkit.DataBytes(b)` 为字节（`nil` 表示没有数据，发送的请求不含其 *Data*；不是 `nil` 的空切片则会发送），`DataIndex` 和 `DataOutputOf`（其 `Kind` 为 `DataKind`，分别是 `DataKindIndex` 和 `DataKindOutputOf`；其他情况为 `DataKindBytes`）则取得批处理中先前的请求所产生的内容。"
 
 #: docs/go/requests.md
 msgid "Every response embeds `kmipkit.ResponseInfo`:"
-msgstr ""
+msgstr "每个响应都内嵌 `kmipkit.ResponseInfo`："
 
 #: docs/go/requests.md
 msgid "The whole response message as it arrived: one of the three, in the encoding of the connection; the other two `nil`. A `Secret`: it may hold a key."
-msgstr ""
+msgstr "到达时的整条响应消息：三者之一，采用连接的编码；另外两个为 `nil`。为 `Secret`：它可能含有密钥。"
 
 #: docs/go/requests.md
 msgid "The fields of the response with a vendor's tag ([vendors](1))."
-msgstr ""
+msgstr "响应中带有厂商标签的字段（[厂商](1)）。"
 
 #: docs/go/requests.md
 msgid "The attributes the library could not read, when told to keep them (`Options.UnreadableAttributes`)."
-msgstr ""
+msgstr "库无法读取的属性，前提是要求保留它们（`Options.UnreadableAttributes`）。"
 
 #: docs/go/requests.md
 msgid "`Wipe`, which every request and response has, overwrites with zeros the secrets the value holds, `ResponseInfo` included."
-msgstr ""
+msgstr "每个请求和响应都有的 `Wipe`，用零覆盖该值所含的机密信息，包括 `ResponseInfo`。"
 
 #: docs/go/requests.md
 msgid "`NewAttributes` is an empty list; each method adds one attribute and returns the list, so that the calls chain. The tag says which attribute, the method (or the function that builds the item) which type its value has:"
-msgstr ""
+msgstr "`NewAttributes` 是空的列表；每个方法加入一个属性并返回该列表，因此各调用可以连在一起。标签说明是哪个属性，方法（或构造条目的函数）说明其值为哪种类型："
 
 #: docs/go/requests.md
 msgid "any item: `Enumeration(...)`, `Mask(...)`, a `Structure(...)`"
-msgstr ""
+msgstr "任何条目：`Enumeration(...)`、`Mask(...)`、`Structure(...)`"
 
 #: docs/go/requests.md
 msgid "everything, typed constants included"
-msgstr ""
+msgstr "一切内容，包括类型化的常量"
 
 #: docs/go/requests.md
 msgid "an Integer, a Long Integer"
-msgstr ""
+msgstr "Integer、Long Integer"
 
 #: docs/go/requests.md
 msgid "*Cryptographic Length*"
-msgstr ""
+msgstr "*Cryptographic Length*"
 
 #: docs/go/requests.md
 msgid "an Enumeration from a `uint32`"
-msgstr ""
+msgstr "根据 `uint32` 的 Enumeration"
 
 #: docs/go/requests.md
 msgid "values without a typed constant"
-msgstr ""
+msgstr "没有类型化常量的值"
 
 #: docs/go/requests.md
 msgid "a mask from a `uint32`"
-msgstr ""
+msgstr "根据 `uint32` 的掩码"
 
 #: docs/go/requests.md
 msgid "the same, for masks"
-msgstr ""
+msgstr "同上，用于掩码"
 
 #: docs/go/requests.md
 msgid "the *Cryptographic Usage Mask*, from its typed bits"
-msgstr ""
+msgstr "*Cryptographic Usage Mask*，根据其类型化的位"
 
 #: docs/go/requests.md
 msgid "what `WithUsage` of a shortcut adds; from 1.3.0 on"
-msgstr ""
+msgstr "快捷方法的 `WithUsage` 所加入的内容；自 1.3.0 起"
 
 #: docs/go/requests.md
 msgid "a Boolean"
-msgstr ""
+msgstr "Boolean"
 
 #: docs/go/requests.md
 msgid "*Sensitive*, *Extractable*"
-msgstr ""
+msgstr "*Sensitive*、*Extractable*"
 
 #: docs/go/requests.md
 msgid "a Text String"
-msgstr ""
+msgstr "Text String"
 
 #: docs/go/requests.md
 msgid "*Object Group*, *Contact Information*"
-msgstr ""
+msgstr "*Object Group*、*Contact Information*"
 
 #: docs/go/requests.md
 msgid "a Date Time, an Interval in seconds"
-msgstr ""
+msgstr "Date Time、以秒为单位的 Interval"
 
 #: docs/go/requests.md
 msgid "*Activation Date*, *Lease Time*"
-msgstr ""
+msgstr "*Activation Date*、*Lease Time*"
 
 #: docs/go/requests.md
 msgid "the *Name* attribute"
-msgstr ""
+msgstr "*Name* 属性"
 
 #: docs/go/requests.md
 msgid "written as the connection's version writes a Name: a structure in 2.x, a text in 3.0; a type of 0 is `NameTypeUninterpretedTextString`, what `WithName` adds"
-msgstr ""
+msgstr "按连接的版本书写 Name 的方式书写：在 2.x 中为结构，在 3.0 中为文本；类型 0 为 `NameTypeUninterpretedTextString`，即 `WithName` 所加入的内容"
 
 #: docs/go/requests.md
 msgid "any item, sent unchecked"
-msgstr ""
+msgstr "任何条目，不经检查即发送"
 
 #: docs/go/requests.md
 msgid "what a server reads its own way"
-msgstr ""
+msgstr "服务器以自有方式读取的内容"
 
 #: docs/go/requests.md
 msgid "The library checks each attribute against the specification when the request is sent: its type, and whether the version of KMIP in use has it. `AddRaw` skips that check, for a server that wants something KMIP does not say; the standard way is `Add`."
-msgstr ""
+msgstr "库在发送请求时对照规范检查每个属性：其类型，以及所用的 KMIP 版本是否具有它。`AddRaw` 会略过该检查，用于需要 KMIP 没有规定的内容的服务器；标准的方式是 `Add`。"
 
 #: docs/go/requests.md
 msgid "Reading: `Get(tag)` is the first attribute with the tag (an `*Item`, or `nil`), `All(tag)` every one (every attribute with tag `0`), `Name()` the text of the first name whatever the version wrote it as, `At(n)` and `Len()` the list. `Len` of a `nil` list is 0, so a response's optional `Attributes` can be read without a check:"
-msgstr ""
+msgstr "读取：`Get(tag)` 是带有该标签的第一个属性（`*Item` 或 `nil`），`All(tag)` 是全部（标签为 `0` 时为每个属性），`Name()` 是第一个名称的文本，无论该版本如何书写它，`At(n)` 和 `Len()` 用于列表。`nil` 列表的 `Len` 为 0，因此可以不经检查就读取响应的可选 `Attributes`："
 
 #: docs/go/requests.md
 msgid "`String` describes the attributes one per line, as `Item.String` does, and `Wipe` overwrites what they hold."
-msgstr ""
+msgstr "`String` 每行描述一个属性，与 `Item.String` 相同，`Wipe` 覆盖它们所含的内容。"
 
 #: docs/go/requests.md
 msgid "The first attribute of that name is read, and `false` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure gives a pointer, `nil` if there is none, and the error of its `FromItem`; one added with a field missing is an error of the request that takes the list. The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "读取具有该名称的第一个属性；如果列表中没有，或其类型与 KMIP 的规定不同，则为 `false`：它的条目仍在那里，可以按标签取得。为结构的属性给出指针（没有时为 `nil`）以及其 `FromItem` 的错误；加入时缺少字段的属性，为接受该列表的请求的错误。KMIP 3.0 的各链接（*Private Key Link*、*Next Link*……）每个都是只有 3.0 才有的属性；*Link* 是 2.0 和 2.1 的属性。"
 
 #: docs/go/requests.md
 msgid "An `*Item` is a tag, a type and a value, or a tag and the items inside it. It is a plain struct (`Tag`, `Type`, `Number`, `Bool`, `Text`, `Bytes`, `Items`), built with the functions named after the types:"
-msgstr ""
+msgstr "`*Item` 是一个标签、一个类型和一个值，或一个标签及其内部的各条目。它是普通的结构（`Tag`、`Type`、`Number`、`Bool`、`Text`、`Bytes`、`Items`），用以各类型命名的函数构造："
 
 #: docs/go/requests.md
 msgid "The items of a structure can be in any order: the library writes them in the order the specification gives them. `Add` appends items to a structure and returns it."
-msgstr ""
+msgstr "结构的各条目可以采用任意顺序：库按规范所规定的顺序书写它们。`Add` 把条目追加到结构中并返回它。"
 
 #: docs/go/requests.md
 msgid "Its `Type`"
-msgstr ""
+msgstr "它的 `Type`"
 
 #: docs/go/requests.md
 msgid "a structure"
-msgstr ""
+msgstr "结构"
 
 #: docs/go/requests.md
 msgid "an Integer, Long Integer, Big Integer"
-msgstr ""
+msgstr "Integer、Long Integer、Big Integer"
 
 #: docs/go/requests.md
 msgid "`Integer`, `LongInteger`, `BigInteger` (two's complement, big endian)"
-msgstr ""
+msgstr "`Integer`、`LongInteger`、`BigInteger`（二进制补码，大端序）"
 
 #: docs/go/requests.md
 msgid "an Enumeration"
-msgstr ""
+msgstr "Enumeration"
 
 #: docs/go/requests.md
 msgid "`Enumeration(tag, value)`, with any typed constant"
-msgstr ""
+msgstr "`Enumeration(tag, value)`，使用任何类型化的常量"
 
 #: docs/go/requests.md
 msgid "a mask"
-msgstr ""
+msgstr "掩码"
 
 #: docs/go/requests.md
 msgid "`Mask(tag, bits)`: an Integer"
-msgstr ""
+msgstr "`Mask(tag, bits)`：一个 Integer"
 
 #: docs/go/requests.md
 msgid "a Boolean, Text String, Byte String"
-msgstr ""
+msgstr "Boolean、Text String、Byte String"
 
 #: docs/go/requests.md
 msgid "a Date Time, Date Time Extended, Interval"
-msgstr ""
+msgstr "Date Time、Date Time Extended、Interval"
 
 #: docs/go/requests.md
 msgid "an Identifier, Reference, Name Reference (KMIP 3.0)"
-msgstr ""
+msgstr "Identifier、Reference、Name Reference（KMIP 3.0）"
 
 #: docs/go/requests.md
 msgid "the identifier of an object inside a structure"
-msgstr ""
+msgstr "结构内部的对象标识符"
 
 #: docs/go/requests.md
 msgid "`UniqueIdentifierItem(tag, id, client.Version())`: a Text String in 2.x, an Identifier in 3.0"
-msgstr ""
+msgstr "`UniqueIdentifierItem(tag, id, client.Version())`：在 2.x 中为 Text String，在 3.0 中为 Identifier"
 
 #: docs/go/requests.md
 msgid "Every structure of KMIP the Rust API has as a type is also a [struct with named fields](1). For the ones used most there is a shorter way, an `Item` that gives no error (it is `nil` if the fields cannot be written): `Name(value)` (Add and Modify Attribute), `RevocationReason`, `CryptographicParameters`, `CryptographicDomainParameters`, `KeyBlock` with `SymmetricKey`, `PrivateKey`, `PublicKey`, `SecretData` and `Certificate` (Register), and Cosmian KMS's `cosmian.CertificateAttributes` ([vendors](2)). `Item.AsProtocolVersion` reads a *Protocol Version*:"
-msgstr ""
+msgstr "Rust API 中以类型形式具有的每个 KMIP 结构，也都是[带有具名字段的结构](1)。最常用的那些还有更短的方式，即不给出错误的 `Item`（如果无法书写各字段，则为 `nil`）：`Name(value)`（Add 和 Modify Attribute）、`RevocationReason`、`CryptographicParameters`、`CryptographicDomainParameters`、`KeyBlock` 以及 `SymmetricKey`、`PrivateKey`、`PublicKey`、`SecretData` 和 `Certificate`（Register），以及 Cosmian KMS 的 `cosmian.CertificateAttributes`（[厂商](2)）。`Item.AsProtocolVersion` 读取 *Protocol Version*："
 
 #: docs/go/requests.md
 msgid "`Item` gives nil when a field the structure needs is left out (a `RevocationReason` without its code, a `KeyBlock` without its format or its material) or a text cannot be carried (a zero byte); a request whose required field is then nil is refused before anything is sent. The text of an `Item` can have a zero byte, from 1.4.0 on, so an item that was read is written again as it was, but in XML, which has no such character."
-msgstr ""
+msgstr "当略去了结构所需的字段（没有代码的 `RevocationReason`、没有格式或材料的 `KeyBlock`），或无法传送某个文本（零字节）时，`Item` 给出 nil；这时必需字段为 nil 的请求会在发送任何内容之前遭到拒绝。自 1.4.0 起，`Item` 的文本可以含有零字节，因此读取的条目会按原样再次书写，但 XML 除外，因为它没有这样的字符。"
 
 #: docs/go/requests.md
 msgid "`ItemType` names every type: `ItemTypeStructure`, `ItemTypeInteger`, `ItemTypeLongInteger`, `ItemTypeBigInteger`, `ItemTypeEnumeration`, `ItemTypeBoolean`, `ItemTypeTextString`, `ItemTypeByteString`, `ItemTypeDateTime`, `ItemTypeInterval`, `ItemTypeDateTimeExtended`, `ItemTypeIdentifier`, `ItemTypeReference`, `ItemTypeNameReference`. An *Attribute Reference* is an Enumeration whose value is the tag of the attribute: `kmipkit.NewAttributeReference(kmipkit.TagState)` makes it (from 1.5.0 on), and `kmipkit.WithAttributeReference(kmipkit.TagState)` and `kmipkit.NewDeleteAttributeRequest(id, tag)` write for an attribute given by its tag. A vendor's attribute named by its vendor and name has a structure instead, which the three make of a `VendorAttributeName` ([vendors](1))."
-msgstr ""
+msgstr "`ItemType` 指明每种类型：`ItemTypeStructure`、`ItemTypeInteger`、`ItemTypeLongInteger`、`ItemTypeBigInteger`、`ItemTypeEnumeration`、`ItemTypeBoolean`、`ItemTypeTextString`、`ItemTypeByteString`、`ItemTypeDateTime`、`ItemTypeInterval`、`ItemTypeDateTimeExtended`、`ItemTypeIdentifier`、`ItemTypeReference`、`ItemTypeNameReference`。*Attribute Reference* 是一个 Enumeration，其值为该属性的标签：`kmipkit.NewAttributeReference(kmipkit.TagState)` 创建它（自 1.5.0 起），`kmipkit.WithAttributeReference(kmipkit.TagState)` 和 `kmipkit.NewDeleteAttributeRequest(id, tag)` 则为以标签给出的属性书写它。以厂商和名称指明的厂商属性则为结构，由这三者根据 `VendorAttributeName` 创建（[厂商](1)）。"
 
 #: docs/go/requests.md
 msgid "A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Type*, and in 3.0 an attribute for each kind of link (*Replacement Object Link*...). `kmipkit.LinkTag(linkType, version)` is the tag of the link in a version, `kmipkit.LinkAttribute(linkType, id, version)` makes the attribute, and `item.Link()` reads one in either form:"
-msgstr ""
+msgstr "到另一个对象的链接在 KMIP 2.0 和 2.1 中为 *Link*，带有 *Link Type*；在 3.0 中则每种链接有一个属性（*Replacement Object Link*……）。`kmipkit.LinkTag(linkType, version)` 是链接在某个版本中的标签，`kmipkit.LinkAttribute(linkType, id, version)` 创建该属性，`item.Link()` 读取两种形式中的任何一种："
 
 #: docs/go/requests.md
 msgid "Reading one: `Child(tag)` is the first item with the tag directly inside, `Children(tag)` all of them, `Find(tag)` searches the whole tree; each is `nil` (or empty) when there is none, and a method of a `nil` item returns nothing, so a path reads in one line:"
-msgstr ""
+msgstr "读取条目：`Child(tag)` 是直接位于内部的、带有该标签的第一个条目，`Children(tag)` 是全部，`Find(tag)` 搜索整个树；没有时各为 `nil`（或空），`nil` 条目的方法不返回任何内容，因此可以用一行读取一条路径："
 
 #: docs/go/requests.md
 msgid "`AsInteger`, `AsLongInteger`, `AsEnumeration`, `AsBoolean`, `AsText`, `AsBytes`, `AsDateTime`, `AsInterval` return the value and whether the item has that type. `Clone` is a deep copy; `Wipe` overwrites its bytes and those of every item inside with zeros."
-msgstr ""
+msgstr "`AsInteger`、`AsLongInteger`、`AsEnumeration`、`AsBoolean`、`AsText`、`AsBytes`、`AsDateTime`、`AsInterval` 返回值以及条目是否为该类型。`Clone` 是深层副本；`Wipe` 用零覆盖其字节以及内部每个条目的字节。"
 
 #: docs/go/requests.md
 msgid "**Printing** an item gives the library's description of it, names instead of numbers, one item per line (a line break in a text is written `\\n`), and never the bytes of a byte string, a big integer or a password:"
-msgstr ""
+msgstr "**输出**条目会给出库对它的描述，使用名称而不是编号，每行一个条目（文本中的换行写作 `\\n`），并且绝不给出字节串、大整数或密码的字节："
 
 #: docs/go/requests.md
 msgid "That is what `fmt` prints for an `Item` and an `*Item` with any verb (`%v`, `%+v`, `%#v`, `%s`, `%x`), and what `encoding/json` writes for one (as a string): an item that holds a key can go to a log."
-msgstr ""
+msgstr "`fmt` 以任何动词（`%v`、`%+v`、`%#v`、`%s`、`%x`）输出 `Item` 和 `*Item` 时，以及 `encoding/json` 书写它时（为字符串），给出的就是它：含有密钥的条目可以写入日志。"
 
 #: docs/go/requests.md
 msgid "**Encoding.** `Encode(item, encoding)` writes an item in TTLV, JSON or XML (`EncodingTTLV`, `EncodingJSON`, `EncodingXML`), as the KMIP profiles define them, and `Decode(encoding, data)` reads one; `EncodeNaming` and `DecodeNaming` take a `*Naming` that says how a vendor's names are written ([vendors](1)). For data the program does not trust, `DecodeWith(encoding, data, naming, maxMessageSize, maxDepth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels, and what is beyond one is an error of kind `StatusInvalidArgument`. `Decode` reads TTLV of any size. And `item.DescribeNaming(naming)` is the text of `String()` with what is of the products in `naming.Vendors` by its name instead of its number. Both from 1.4.0 on. In JSON the structure above is:"
-msgstr ""
+msgstr "**编码。** `Encode(item, encoding)` 按 KMIP 各 profile 的定义，以 TTLV、JSON 或 XML（`EncodingTTLV`、`EncodingJSON`、`EncodingXML`）书写条目，`Decode(encoding, data)` 读取条目；`EncodeNaming` 和 `DecodeNaming` 接受一个说明如何书写厂商名称的 `*Naming`（[厂商](1)）。对于程序不信任的数据，`DecodeWith(encoding, data, naming, maxMessageSize, maxDepth)` 在限制之内读取：三种编码的最大字节数，以及最深的嵌套（最多为 128）；0 表示各自的默认值，即 16 MiB 和 64 级，超出其中之一的内容为类别为 `StatusInvalidArgument` 的错误。`Decode` 读取任意大小的 TTLV。`item.DescribeNaming(naming)` 是 `String()` 的文本，但对属于 `naming.Vendors` 中各产品的内容使用名称而不是编号。两者都自 1.4.0 起提供。上面的结构在 JSON 中为："
 
 #: docs/go/requests.md
 msgid "`ObjectKeyBytes(object, version)` takes the key material out of a managed object (a *Symmetric Key*, a *Secret Data*, a key in PKCS #8...) that is not wrapped, as a `Secret`, in any format whose material is bytes. On anything else (a certificate, a wrapped key, a transparent format) it fails with `StatusInvalidArgument`, whose message says why and whose hint what to read instead: a certificate's bytes are its `Child(kmipkit.TagCertificateValue)`."
-msgstr ""
+msgstr "`ObjectKeyBytes(object, version)` 从没有包装的托管对象（*Symmetric Key*、*Secret Data*、PKCS #8 格式的密钥等）中以 `Secret` 形式取出密钥材料，适用于材料为字节的任何格式。对于其他任何内容（证书、已包装的密钥、透明格式），它以 `StatusInvalidArgument` 失败，其消息说明原因，其提示说明应改为读取什么：证书的字节为它的 `Child(kmipkit.TagCertificateValue)`。"
 
 #: docs/go/requests.md
 msgid "`UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` and the rest: the package has a struct for each structure the Rust API has as a type, with the same fields. `ToItem` makes the `*Item` that a request, a list of attributes or another item takes, and `FromItem` reads the one of a response. One inside another is given as it is, with no item in between."
-msgstr ""
+msgstr "`UsageLimits`、`KeyWrappingSpecification`、`Digest`、`SplitKey`、`OpaqueObject`、`KeyBlock` 等：对于 Rust API 中以类型形式具有的每个结构，软件包都有一个具有同样字段的结构。`ToItem` 创建请求、属性列表或另一个条目所接受的 `*Item`，`FromItem` 读取响应中的条目。位于另一个结构内部的结构按原样给出，中间不需要条目。"
 
 #: docs/go/requests.md
 msgid "[Taking a key out wrapped](1) has one inside another."
-msgstr ""
+msgstr "[以包装形式取出密钥](1)中有一个结构位于另一个内部的例子。"
 
 #: docs/go/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the structure has no place for, a required one that is absent or one repeated where it cannot be is an error of kind `StatusInvalidArgument` that names it, nothing is changed, and the item can still be read by tag."
-msgstr ""
+msgstr "**任何内容都不会悄悄丢失。** 库所不认识的枚举值就是其编号。如果某个字段在结构中没有相应的位置，或缺少必需的字段，或某个字段在不能重复的地方重复，则为类别为 `StatusInvalidArgument` 的、指明它的错误，不会更改任何内容，仍可以按标签读取条目。"
 
 #: docs/go/requests.md
 msgid "**The key of a `KeyBlock` is one of three**: `KeyMaterial`, the bytes of most formats; `KeyMaterialStructure`, an item that `TransparentRSAPrivateKey` and the other transparent formats make and read (and `SeedPrivateKey`); or `WrappedKeyValue`, with `KeyWrappingData`."
@@ -1767,191 +1767,191 @@ msgstr "**用于请求头部的凭据**为 `CredentialDevice`、`CredentialAttes
 
 #: docs/go/requests.md
 msgid "***Name* is `ObjectName`**, since `Name` is the function above."
-msgstr ""
+msgstr "***Name* 为 `ObjectName`**，因为 `Name` 是上面的函数。"
 
 #: docs/go/requests.md
 msgid "**Keys and passwords are a `Secret` or a `SecretText`**, printed as `<redacted>`. `Wipe` overwrites the bytes and lets the texts go, which Go cannot overwrite."
-msgstr ""
+msgstr "**密钥和密码为 `Secret` 或 `SecretText`**，输出为 `<redacted>`。`Wipe` 覆盖字节，并放弃 Go 无法覆盖的文本。"
 
 #: docs/go/requests.md
 msgid "An optional field is a pointer, with a method that gives its value or zero (`GetCount`...). A 0 behind the pointer is sent, and nil is not."
-msgstr ""
+msgstr "可选的字段为指针，并有一个给出其值或零的方法（`GetCount`……）。指针所指的 0 会发送，nil 则不会。"
 
 #: docs/go/requests.md
 msgid "Sending any request: Send"
-msgstr ""
+msgstr "发送任何请求：Send"
 
 #: docs/go/requests.md
 msgid "The methods named after operations are `Send` with the response of the operation. `Send(ctx, request, response)` takes any request, and the response it is to fill (or `nil` when only success matters); `NewRequest` and `NewResponse` make an empty one of an `Operation`. That is the way for code that holds a request of any operation (a proxy, a replay, a test):"
-msgstr ""
+msgstr "以操作命名的各方法就是带有该操作响应的 `Send`。`Send(ctx, request, response)` 接受任何请求以及要填写的响应（只关心是否成功时为 `nil`）；`NewRequest` 和 `NewResponse` 为某个 `Operation` 创建空的请求和响应。这种方式用于持有任何操作的请求的代码（代理、重放、测试）："
 
 #: docs/go/requests.md
 msgid "`Request` and `Response` are interfaces that every request and response struct satisfies; `Op` is the operation, an `Operation` that prints as its name. A response of another operation than the request's is refused with `StatusInvalidArgument`, nothing sent."
-msgstr ""
+msgstr "`Request` 和 `Response` 是每个请求结构和响应结构都满足的接口；`Op` 是操作，为 `Operation`，以其名称输出。如果响应与请求属于不同的操作，会以 `StatusInvalidArgument` 遭到拒绝，不发送任何内容。"
 
 #: docs/go/requests.md
 msgid "More than the fields: CallOptions"
-msgstr ""
+msgstr "字段之外的内容：CallOptions"
 
 #: docs/go/requests.md
 msgid "`SendWith(ctx, request, response, options)` sends with a `*kmipkit.CallOptions`:"
-msgstr ""
+msgstr "`SendWith(ctx, request, response, options)` 使用 `*kmipkit.CallOptions` 发送："
 
 #: docs/go/requests.md
 msgid "The *Asynchronous Indicator*: whether the server may answer later ([batches](1))."
-msgstr ""
+msgstr "*Asynchronous Indicator*：服务器是否可以稍后响应（[批处理](1)）。"
 
 #: docs/go/requests.md
 msgid "A vendor's fields, sent after those of the request ([vendors](1))."
-msgstr ""
+msgstr "厂商的字段，在请求的各字段之后发送（[厂商](1)）。"
 
 #: docs/go/requests.md
 msgid "Sends enumeration values as the numbers given, without checking that the version in use defines them. For a server that accepts what KMIP does not say, and for testing servers."
-msgstr ""
+msgstr "按所给的数字发送枚举值，而不检查所用的版本是否定义了它们。用于接受 KMIP 没有规定的内容的服务器，以及测试服务器。"
 
 #: docs/go/requests.md
 msgid "How this request is written in JSON and XML, and how its response is read, before what the connection and its profile say; 0 leaves each to the connection ([settings](1), [profiles.md](2))."
-msgstr ""
+msgstr "在 JSON 和 XML 中如何书写该请求以及如何读取其响应，优先于连接及其 profile 的指定；0 表示各项交由连接决定（[设置](1)、[profiles.md](2)）。"
 
 #: docs/go/requests.md
 msgid "How many bytes of an answer to this request that cannot be read the error keeps, for `failure.UnreadAnswer()`; 0 leaves it to the connection, negative keeps nothing. It can hold secrets: for diagnosing only ([settings](1))."
-msgstr ""
+msgstr "对该请求的响应无法读取时，错误为 `failure.UnreadAnswer()` 保留多少字节；0 表示交由连接决定，负数表示不保留任何内容。它可能含有机密信息：只用于诊断（[设置](1)）。"
 
 #: docs/go/requests.md
 msgid "Whether the response must name the object the request named (`IdentifierCheckMatch`, the default) or is read whatever object it names (`IdentifierCheckOff`); 0 leaves it to the connection ([settings](1))."
-msgstr ""
+msgstr "响应是否必须指明请求所指明的对象（`IdentifierCheckMatch`，默认值），还是无论指明哪个对象都读取（`IdentifierCheckOff`）；0 表示交由连接决定（[设置](1)）。"
 
 #: docs/go/requests.md
 msgid "The longest the exchange of this request may take, instead of `Options.ExchangeTimeout`; 0 leaves it to the connection, negative is no limit ([settings](1))."
-msgstr ""
+msgstr "该请求的交互最多可以用多长时间，代替 `Options.ExchangeTimeout`；0 表示交由连接决定，负数表示没有限制（[设置](1)）。"
 
 #: docs/go/requests.md
 msgid "The *Client Correlation Value* of the request header, a text a server may write in its logs; \"\" sends none ([settings](1))."
-msgstr ""
+msgstr "请求头部的 *Client Correlation Value*，即服务器可以写入其日志的一段文本；\"\" 表示不发送（[设置](1)）。"
 
 #: docs/go/requests.md
 msgid "`nil` options is `Send`. A setting of a call is for that request only: the next one is written as the connection says again."
-msgstr ""
+msgstr "`nil` 选项就是 `Send`。调用的设置只用于该请求：下一个请求重新按连接的指定书写。"
 
 #: docs/go/requests.md
 msgid "The typed methods (`client.Create`...) and the methods of the shortcuts (`client.CreateAESKey`...) send with nothing more; a request that needs a setting of its own, written whole or built by a shortcut, goes through `SendWith`, on a `Client`, a `Pool` or an `AsyncPool` alike (`AsyncPool.Go` takes the same options). `ValidateRequest(request, options)` and `PreviewRequest(request, options)` take the same options ([diagnostics](1))."
-msgstr ""
+msgstr "类型化的方法（`client.Create`……）和快捷方法的各方法（`client.CreateAESKey`……）发送时不带其他内容；需要自己的设置的请求，无论是完整书写的还是由快捷方法构造的，都通过 `SendWith` 发送，在 `Client`、`Pool` 或 `AsyncPool` 上都一样（`AsyncPool.Go` 接受同样的选项）。`ValidateRequest(request, options)` 和 `PreviewRequest(request, options)` 接受同样的选项（[诊断](1)）。"
 
 #: docs/go/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are a `StatusInvalidRequest`, and nothing is sent. `AsyncPool.GoOperation` does it without waiting, and `Batch.AddOperation` in a batch, whose answer `BatchResults.Payload` gives."
-msgstr ""
+msgstr "各字段按所给的内容发送：库不检查其中任何一个，由服务器说明它们有什么错误。其余的与该操作自己的请求相同：凭据、请求钩子、是否再次发送，以及响应要涉及载荷所指明的对象。连接的 KMIP 版本所没有的操作，以及不属于任何操作的编号，为 `StatusInvalidRequest`，不发送任何内容。`AsyncPool.GoOperation` 以不等待的方式进行，`Batch.AddOperation` 则在批处理中进行，其响应由 `BatchResults.Payload` 给出。"
 
 #: docs/go/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an error. What is of the connection holds: its limits of size, its time limits (`CallOptions.ExchangeTimeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.GoExchange` does it without waiting."
-msgstr ""
+msgstr "**不会加入客户端的凭据**：消息必须带有自己的凭据，或服务器必须通过客户端的证书识别它。消息按原样发送，也不判断响应：服务器的拒绝与其他任何响应一样是响应，而不是错误。属于连接的内容仍然有效：它的大小限制、时间限制（对该消息为 `CallOptions.ExchangeTimeout`）、编码（采用 JSON 或 XML 的连接会对两者进行转换）、在丢失时重新打开，以及跟踪。可能已到达服务器的消息绝不会再次发送。会向[请求钩子](1)显示它，由后者放行或拒绝。`AsyncPool.GoExchange` 以不等待的方式进行。"
 
 #: docs/go/requests.md
 msgid "A server that does not follow KMIP may answer something the response struct cannot hold, and the call fails with `StatusInvalidResponse`. `SendRaw` sends the request as always and returns the *Response Payload* as an item, unread. Nothing is set apart or rewritten: with `UnreadableAttributesKeep` in the call or the connection, the attributes a typed response would put in `UnreadAttributes` are still where the server put them ([profiles](1)):"
-msgstr ""
+msgstr "不遵循 KMIP 的服务器可能会以响应结构无法容纳的内容响应，这时调用以 `StatusInvalidResponse` 失败。`SendRaw` 像平常一样发送请求，并以条目形式返回 *Response Payload*，而不读取它。不会分出或改写任何内容：在调用或连接中使用 `UnreadableAttributesKeep` 时，类型化的响应会放入 `UnreadAttributes` 的属性，仍位于服务器所放置的位置（[profile](1)）："
 
 #: docs/go/requests.md
 msgid "`AsyncPool.SendRaw` does the same through an asynchronous pool, with the same guarantee, and `AsyncPool.GoRaw` without waiting: the `Pending` it returns has the payload in `Payload` when it is sent on its channel."
-msgstr ""
+msgstr "`AsyncPool.SendRaw` 通过异步连接池做同样的事，保证也相同；`AsyncPool.GoRaw` 则不等待：它所返回的 `Pending` 在通过其 channel 发送时，在 `Payload` 中含有载荷。"
 
 #: docs/go/requests.md
 msgid "The names follow those of the pool's other calls: `Go` sends without waiting and `Send` waits for it, so `GoRaw` is the raw `Go` and `SendRaw` the raw `Send`. C has one function for both, `kmip_async_send_raw`, as it has `kmip_async_send_with` for `Go` and `Send`; a message or a hint of the library that names it reads `AsyncPool.GoRaw` in Go, the call that is the same as the C one (it gives a completion, not an answer)."
-msgstr ""
+msgstr "这些名称与连接池的其他调用一致：`Go` 发送而不等待，`Send` 则等待它，因此 `GoRaw` 是原始方式的 `Go`，`SendRaw` 是原始方式的 `Send`。C 对两者只有一个函数 `kmip_async_send_raw`，正如它对 `Go` 和 `Send` 只有 `kmip_async_send_with`；库中指明该函数的消息或提示，在 Go 中显示为 `AsyncPool.GoRaw`，即与 C 的函数相同的调用（它给出完成结果，而不是响应）。"
 
 #: docs/go/requests.md
 msgid "Tags, enumeration values and mask bits are typed constants, generated from the tables of the specification (`spec/` in the repository); nothing of KMIP is written by hand in the package:"
-msgstr ""
+msgstr "标签、枚举值和掩码位是类型化的常量，由规范的各表生成（仓库中的 `spec/`）；软件包中没有任何 KMIP 内容是手工编写的："
 
 #: docs/go/requests.md
 msgid "`Tag` is every tag: `TagUniqueIdentifier`, `TagCryptographicLength`. It prints as the specification's name (`Cryptographic Length`), or its number in hexadecimal if it has none. `tag.InVersion(kmipkit.Version20)` says whether a version has it."
-msgstr ""
+msgstr "`Tag` 是每个标签：`TagUniqueIdentifier`、`TagCryptographicLength`。它以规范的名称输出（`Cryptographic Length`），没有名称时则为十六进制编号。`tag.InVersion(kmipkit.Version20)` 说明某个版本是否具有它。"
 
 #: docs/go/requests.md
 msgid "Every enumeration is a type of its own whose values are named after it: `ObjectType` and `ObjectTypeSymmetricKey`, `BlockCipherMode` and `BlockCipherModeGCM`, `Operation` and `OperationReKey`. A value prints as its name (`Symmetric Key`, `Re-key`)."
-msgstr ""
+msgstr "每个枚举都是单独的类型，其值以它命名：`ObjectType` 和 `ObjectTypeSymmetricKey`、`BlockCipherMode` 和 `BlockCipherModeGCM`、`Operation` 和 `OperationReKey`。值以其名称输出（`Symmetric Key`、`Re-key`）。"
 
 #: docs/go/requests.md
 msgid "Every mask is a type whose bits combine with `|`: `CryptographicUsageMaskEncrypt | CryptographicUsageMaskDecrypt`, which prints as `Encrypt | Decrypt`."
-msgstr ""
+msgstr "每个掩码都是一个类型，其各个位用 `|` 组合：`CryptographicUsageMaskEncrypt | CryptographicUsageMaskDecrypt`，输出为 `Encrypt | Decrypt`。"
 
 #: docs/go/requests.md
 msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.5.1`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
-msgstr ""
+msgstr "在运行时，`ValueName(tag, value)` 给出标签所含枚举的某个值（或掩码的一个位）的名称，`DescribeMask(tag, bits)` 给出每个位的名称，两者都根据数字。`LibraryVersion()` 是本机库的版本（`1.5.1`），`LibraryPath()`（自 1.3.0 起）是它的文件，`ABIVersion()` 是它的二进制接口（`2`，必须为 `ABI`），`ModuleVersion` 是该模块的版本。"
 
 #: docs/go/shortcuts.md
 msgid "Shortcuts: the Rust calls in Go"
-msgstr ""
+msgstr "快捷方法：用 Go 编写 Rust 的调用"
 
 #: docs/go/shortcuts.md
 msgid "Part of the [Go guide](1). The Rust client writes the requests programs send most in one line, `client.create_aes_key(256).name(\"backups\")`; the Go binding has the same shortcuts, with Rust's names, in Go's way of writing them. What each one fills is the same in every language and is listed once, in [shortcuts.md](2); this page is how Go spells them."
-msgstr ""
+msgstr "[Go 指南](1)的一部分。Rust 客户端用一行编写程序最常发送的请求，`client.create_aes_key(256).name(\"backups\")`；Go 绑定有同样的快捷方法，使用 Rust 的名称，并按 Go 的方式书写。每个快捷方法填写什么在每种语言中都相同，在 [shortcuts.md](2) 中统一列出；本页说明它们在 Go 中的写法。"
 
 #: docs/go/shortcuts.md
 msgid "That is Rust's `client.create_aes_key(256).name(\"backups\").usage(ENCRYPT | DECRYPT).send()`, and the request it sends is the one the [request form](1) builds with its fields: *Create* of a *Symmetric Key* with the attributes *Cryptographic Algorithm* AES, *Cryptographic Length* 256, *Name* `backups` and *Cryptographic Usage Mask* Encrypt | Decrypt, in that order."
-msgstr ""
+msgstr "这就是 Rust 的 `client.create_aes_key(256).name(\"backups\").usage(ENCRYPT | DECRYPT).send()`，它所发送的请求就是[请求形式](1)用各字段构造的请求：对 *Symmetric Key* 的 *Create*，属性依次为 *Cryptographic Algorithm* AES、*Cryptographic Length* 256、*Name* `backups` 和 *Cryptographic Usage Mask* Encrypt | Decrypt。"
 
 #: docs/go/shortcuts.md
 msgid "The two forms"
-msgstr ""
+msgstr "两种形式"
 
 #: docs/go/shortcuts.md
 msgid "Go has no overloading, and the methods named after the operations (`client.Create(ctx, *CreateRequest)`) are the request form. So:"
-msgstr ""
+msgstr "Go 没有重载，而以操作命名的方法（`client.Create(ctx, *CreateRequest)`）是请求形式。因此："
 
 #: docs/go/shortcuts.md
 msgid "**Every shortcut is a constructor of the request**, named after Rust's call: `kmipkit.NewEncryptRequest(id, data, options...)` is `client.encrypt(id, data)`. It returns the request struct of the operation, which is given to the method of the operation, to `Send`, `SendWith`, `Batch.Add`, `AsyncPool.Go`, `ValidateRequest` and `PreviewRequest`, of a `Client`, a `Pool` or an `AsyncPool` alike."
-msgstr ""
+msgstr "**每个快捷方法都是请求的构造函数**，以 Rust 的调用命名：`kmipkit.NewEncryptRequest(id, data, options...)` 就是 `client.encrypt(id, data)`。它返回该操作的请求结构，可以交给该操作的方法、`Send`、`SendWith`、`Batch.Add`、`AsyncPool.Go`、`ValidateRequest` 和 `PreviewRequest`，在 `Client`、`Pool` 或 `AsyncPool` 上都一样。"
 
 #: docs/go/shortcuts.md
 msgid "**Rust's refining methods are options**, given after the arguments: `.name(\"backups\")` is `kmipkit.WithName(\"backups\")`. They are applied in the order given, and each adds to the request what Rust's method adds."
-msgstr ""
+msgstr "**Rust 的细化方法为选项**，在参数之后给出：`.name(\"backups\")` 就是 `kmipkit.WithName(\"backups\")`。它们按所给的顺序应用，每个都向请求加入 Rust 的方法所加入的内容。"
 
 #: docs/go/shortcuts.md
 msgid "**Two shortcuts are also methods**, the two whose Rust name is free in Go: `client.CreateAESKey(ctx, length, options...)` and `client.CreateSymmetricKey(ctx, algorithm, length, options...)`, which send `NewAESKeyRequest` and `NewSymmetricKeyRequest` and wait for the answer. `Client`, `Pool` and `AsyncPool` have both."
-msgstr ""
+msgstr "**有两个快捷方法也是方法**，即 Rust 名称在 Go 中没有占用的那两个：`client.CreateAESKey(ctx, length, options...)` 和 `client.CreateSymmetricKey(ctx, algorithm, length, options...)`，它们发送 `NewAESKeyRequest` 和 `NewSymmetricKeyRequest` 并等待响应。`Client`、`Pool` 和 `AsyncPool` 都有两者。"
 
 #: docs/go/shortcuts.md
 msgid "**`Retire` is a method too**, and has no request: it is not a shortcut of one operation but several requests in a row (*Get Attributes*, *Revoke* if the object is Active, or in KMIP 3.0 *Deactivate* unless the reason is a compromise, *Destroy*), Rust's `client.retire(id, reason)` ([retiring an object](1)). `Client`, `Pool` and `AsyncPool` have it: `client.Retire(ctx, kmipkit.TextID(key), reason.Item())`, with `kmipkit.WithState(state)`, a `RetireOption`, for a state the program knows. `AsyncPool.Retire` waits for the answer as the pool's other methods do; the pool sends the requests one after the other on one of its connections. There is no request to give to `Go` or to a `Batch` ([where retire is](2))."
-msgstr ""
+msgstr "**`Retire` 也是方法**，并且没有请求：它不是单个操作的快捷方法，而是连续的多个请求（*Get Attributes*、对象为 Active 时的 *Revoke*（在 KMIP 3.0 中，除非原因是泄露，否则为 *Deactivate*）、*Destroy*），即 Rust 的 `client.retire(id, reason)`（[使对象退役](1)）。`Client`、`Pool` 和 `AsyncPool` 都有它：`client.Retire(ctx, kmipkit.TextID(key), reason.Item())`，对于程序所知道的状态，可以加上 `kmipkit.WithState(state)`，它是一个 `RetireOption`。`AsyncPool.Retire` 像连接池的其他方法一样等待响应；连接池在自己的一个连接上逐个发送各请求。没有可以交给 `Go` 或 `Batch` 的请求（[哪里有 retire](2)）。"
 
 #: docs/go/shortcuts.md
 msgid "So the rule is: a method where Rust's name is free in Go or where there is no single request to build; a `New…Request` constructor everywhere else."
-msgstr ""
+msgstr "因此规则为：在 Rust 的名称在 Go 中没有占用的地方，或没有单个请求可以构造的地方，使用方法；在其他所有地方使用 `New…Request` 构造函数。"
 
 #: docs/go/shortcuts.md
 msgid "An identifier is a `kmipkit.ID`, as in every request: `kmipkit.TextID(s)` for one kept as text, `created.UniqueIdentifier` as the server returned it, `kmipkit.PlaceholderID(...)` in a batch ([identifiers](1))."
-msgstr ""
+msgstr "标识符为 `kmipkit.ID`，与每个请求中相同：对于以文本保存的标识符为 `kmipkit.TextID(s)`，对于服务器返回的标识符为 `created.UniqueIdentifier`，在批处理中为 `kmipkit.PlaceholderID(...)`（[标识符](1)）。"
 
 #: docs/go/shortcuts.md
 msgid "Every starting call"
-msgstr ""
+msgstr "每个起始调用"
 
 #: docs/go/shortcuts.md
 msgid "The 24 calls every binding has ([the list](1)). The other operations have no shortcut in Go: their request is written with its fields ([every operation](2))."
-msgstr ""
+msgstr "每个绑定都有的 24 个调用（[列表](1)）。其他操作在 Go 中没有快捷方法：它们的请求用各字段书写（[每个操作](2)）。"
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.NewSymmetricKeyRequest(algorithm, length, ...)`; sent at once: `client.CreateSymmetricKey(ctx, algorithm, length, ...)`"
-msgstr ""
+msgstr "`kmipkit.NewSymmetricKeyRequest(algorithm, length, ...)`；立即发送：`client.CreateSymmetricKey(ctx, algorithm, length, ...)`"
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.NewAESKeyRequest(length, ...)`; sent at once: `client.CreateAESKey(ctx, length, ...)`"
-msgstr ""
+msgstr "`kmipkit.NewAESKeyRequest(length, ...)`；立即发送：`client.CreateAESKey(ctx, length, ...)`"
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.NewDeleteAttributeRequest(id, attribute)`: a `Tag` or an *Attribute Reference* item (`AttributeReference`)"
-msgstr ""
+msgstr "`kmipkit.NewDeleteAttributeRequest(id, attribute)`：一个 `Tag` 或 *Attribute Reference* 条目（`AttributeReference`）"
 
 #: docs/go/shortcuts.md
 msgid "The arguments have the types of the fields they fill: an `ID`, data and signatures as `[]byte`, an attribute, a reason, an object or a wrapping specification as an `*Item` (built with the typed structures: `RevocationReason{...}.Item()`, `SymmetricKey{...}.Item()`, `CryptographicParameters{...}.Item()`; [items](1)), an algorithm as a `CryptographicAlgorithm`, a tag as a `Tag`."
-msgstr ""
+msgstr "各参数的类型就是它们所填写字段的类型：标识符为 `ID`，数据和签名为 `[]byte`，属性、原因、对象或包装规范为 `*Item`（用类型化的结构构造：`RevocationReason{...}.Item()`、`SymmetricKey{...}.Item()`、`CryptographicParameters{...}.Item()`；[条目](1)），算法为 `CryptographicAlgorithm`，标签为 `Tag`。"
 
 #: docs/go/shortcuts.md
 msgid "Every refinement"
-msgstr ""
+msgstr "每个附加设置"
 
 #: docs/go/shortcuts.md
 msgid "create, symmetric and AES key, key pair (both keys), register, locate, re-key, certify"
-msgstr ""
+msgstr "create、对称密钥和 AES 密钥、密钥对（两个密钥）、register、locate、re-key、certify"
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.WithVendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
@@ -1959,143 +1959,143 @@ msgstr "`kmipkit.WithVendorAttribute(name, value)`：[厂商属性](1)的名称�
 
 #: docs/go/shortcuts.md
 msgid "create, symmetric and AES key, register"
-msgstr ""
+msgstr "create、对称密钥和 AES 密钥、register"
 
 #: docs/go/shortcuts.md
 msgid "key pair"
-msgstr ""
+msgstr "密钥对"
 
 #: docs/go/shortcuts.md
 msgid "locate"
-msgstr ""
+msgstr "locate"
 
 #: docs/go/shortcuts.md
 msgid "get"
-msgstr ""
+msgstr "get"
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.WithAttributeReference(attribute)`: a `Tag` or an *Attribute Reference* item"
-msgstr ""
+msgstr "`kmipkit.WithAttributeReference(attribute)`：一个 `Tag` 或 *Attribute Reference* 条目"
 
 #: docs/go/shortcuts.md
 msgid "get attributes"
-msgstr ""
+msgstr "get attributes"
 
 #: docs/go/shortcuts.md
 msgid "revoke"
-msgstr ""
+msgstr "revoke"
 
 #: docs/go/shortcuts.md
 msgid "modify attribute"
-msgstr ""
+msgstr "modify attribute"
 
 #: docs/go/shortcuts.md
 msgid "encrypt, decrypt"
-msgstr ""
+msgstr "encrypt、decrypt"
 
 #: docs/go/shortcuts.md
 msgid "decrypt"
-msgstr ""
+msgstr "decrypt"
 
 #: docs/go/shortcuts.md
 msgid "Rust's `.attribute` is two methods, one for the calls that make objects (an attribute) and one for *Get Attributes* (a tag, or an `AttributeReference`); Go names the second `WithAttributeReference`. Rust's methods with an attribute's name (`.extractable(false)`, the trait `WithAttributes`) are Rust only: in Go, `kmipkit.WithAttribute(kmipkit.Boolean(kmipkit.TagExtractable, false))`."
-msgstr ""
+msgstr "Rust 的 `.attribute` 是两个方法，一个用于创建对象的调用（一个属性），一个用于 *Get Attributes*（一个标签或 `AttributeReference`）；Go 把第二个命名为 `WithAttributeReference`。Rust 中以属性命名的方法（`.extractable(false)`，即 trait `WithAttributes`）只有 Rust 才有：在 Go 中为 `kmipkit.WithAttribute(kmipkit.Boolean(kmipkit.TagExtractable, false))`。"
 
 #: docs/go/shortcuts.md
 msgid "An option fits only the requests it refines"
-msgstr ""
+msgstr "选项只适用于它所细化的请求"
 
 #: docs/go/shortcuts.md
 msgid "Each start takes its own interface of options (`CreateOption`, `EncryptOption`...), and each option is a type that has the methods of the interfaces it fits:"
-msgstr ""
+msgstr "每个起始方法都接受自己的选项接口（`CreateOption`、`EncryptOption`……），每个选项都是一个类型，具有它所适用的各接口的方法："
 
 #: docs/go/shortcuts.md
 msgid "An option of type"
-msgstr ""
+msgstr "选项的类型"
 
 #: docs/go/shortcuts.md
 msgid "Fits"
-msgstr ""
+msgstr "适用于"
 
 #: docs/go/shortcuts.md
 msgid "that one"
-msgstr ""
+msgstr "该请求"
 
 #: docs/go/shortcuts.md
 msgid "An option given to a request it does not refine does not compile:"
-msgstr ""
+msgstr "把选项交给它不细化的请求时无法编译："
 
 #: docs/go/shortcuts.md
 msgid "The methods of the interfaces are not exported: the options are the package's. An option can be kept in a variable and given to several requests (an `EncryptOption` and a `DecryptOption` at once, for a `CryptographicOption`); a `nil` option is skipped. A list of options of one kind is a slice of its interface:"
-msgstr ""
+msgstr "各接口的方法没有导出：选项由软件包提供。可以把选项保存在变量中，并交给多个请求（对于 `CryptographicOption`，同时是 `EncryptOption` 和 `DecryptOption`）；会略过 `nil` 选项。同一种选项的列表是其接口的切片："
 
 #: docs/go/shortcuts.md
 msgid "What they fill"
-msgstr ""
+msgstr "它们填写什么"
 
 #: docs/go/shortcuts.md
 msgid "Exactly what Rust's calls fill, listed in [shortcuts.md](1). In Go:"
-msgstr ""
+msgstr "与 Rust 的各调用所填写的完全相同，列在 [shortcuts.md](1) 中。在 Go 中："
 
 #: docs/go/shortcuts.md
 msgid "`NewSymmetricKeyRequest` and `NewAESKeyRequest` set `ObjectType` to `ObjectTypeSymmetricKey` and start `Attributes` with *Cryptographic Algorithm* and *Cryptographic Length*; `NewCreateKeyPairRequest` starts `CommonAttributes` with the same two. The options add after them, in their order."
-msgstr ""
+msgstr "`NewSymmetricKeyRequest` 和 `NewAESKeyRequest` 把 `ObjectType` 设为 `ObjectTypeSymmetricKey`，并以 *Cryptographic Algorithm* 和 *Cryptographic Length* 作为 `Attributes` 的开头；`NewCreateKeyPairRequest` 以同样的两者作为 `CommonAttributes` 的开头。各选项按其顺序加在它们之后。"
 
 #: docs/go/shortcuts.md
 msgid "`WithName` adds the *Name* as `Attributes.AddName(text, kmipkit.NameTypeUninterpretedTextString)` does, or `AddName(text, 0)`, the same: a structure in KMIP 2.x, a text in 3.0, as the connection writes a name."
-msgstr ""
+msgstr "`WithName` 加入 *Name*，与 `Attributes.AddName(text, kmipkit.NameTypeUninterpretedTextString)` 或等效的 `AddName(text, 0)` 相同：在 KMIP 2.x 中为结构，在 3.0 中为文本，与连接书写名称的方式一致。"
 
 #: docs/go/shortcuts.md
 msgid "`WithUsage` adds `kmipkit.Mask(kmipkit.TagCryptographicUsageMask, mask)`. `WithKeyPairUsage(private, public)` adds one to `PrivateKeyAttributes` and one to `PublicKeyAttributes`."
-msgstr ""
+msgstr "`WithUsage` 加入 `kmipkit.Mask(kmipkit.TagCryptographicUsageMask, mask)`。`WithKeyPairUsage(private, public)` 向 `PrivateKeyAttributes` 和 `PublicKeyAttributes` 各加入一个。"
 
 #: docs/go/shortcuts.md
 msgid "`NewRegisterRequest(object)` reads `ObjectType` from the object: a `SymmetricKey{...}.Item()` is `ObjectTypeSymmetricKey`, a `Certificate{...}.Item()` `ObjectTypeCertificate`. An item that is not a managed object leaves it 0, and sending the request fails before anything is sent."
-msgstr ""
+msgstr "`NewRegisterRequest(object)` 从对象读取 `ObjectType`：`SymmetricKey{...}.Item()` 为 `ObjectTypeSymmetricKey`，`Certificate{...}.Item()` 为 `ObjectTypeCertificate`。不是托管对象的条目使其保持为 0，这时发送请求会在发送任何内容之前失败。"
 
 #: docs/go/shortcuts.md
 msgid "`NewDeleteAttributeRequest(id, attribute)` and `WithAttributeReference(attribute)` take a `kmipkit.AttributeReference`, as Rust's take a `Tag` or an `AttributeReference`: a `Tag` (`TagState`, or a tag of a vendor, `cosmian.TagCertificateAttributes`), of which they write the *Attribute Reference*, a `VendorAttributeName`, a vendor attribute by its vendor and name ([vendors](1)), or an `*Item`, the *Attribute Reference* itself, sent as it is. No other type is one, so a number written without a type does not compile there: `kmipkit.Tag(0x540001)`. A number that is not a tag is refused when the request is sent (`invalid Attribute Reference: 0x000012 is not a tag`), and so is a nil reference given to `WithAttributeReference`."
-msgstr ""
+msgstr "`NewDeleteAttributeRequest(id, attribute)` 和 `WithAttributeReference(attribute)` 接受 `kmipkit.AttributeReference`，就像 Rust 的接受 `Tag` 或 `AttributeReference` 一样：可以是 `Tag`（`TagState`，或厂商的标签 `cosmian.TagCertificateAttributes`），由它们为其书写 *Attribute Reference*；可以是 `VendorAttributeName`，即以厂商和名称指明的厂商属性（[厂商](1)）；也可以是 `*Item`，即 *Attribute Reference* 自身，按原样发送。没有其他类型属于它，因此没有写明类型的数字在那里无法编译：`kmipkit.Tag(0x540001)`。不是标签的数字会在发送请求时遭到拒绝（`invalid Attribute Reference: 0x000012 is not a tag`），交给 `WithAttributeReference` 的 nil 引用也是如此。"
 
 #: docs/go/shortcuts.md
 msgid "`WithFirstPart` and `WithLastPart` set `InitIndicator` and `FinalIndicator` to true."
-msgstr ""
+msgstr "`WithFirstPart` 和 `WithLastPart` 把 `InitIndicator` 和 `FinalIndicator` 设为 true。"
 
 #: docs/go/shortcuts.md
 msgid "A list of attributes no option adds to stays `nil`, as in the request form: a *Locate* without options finds every object; a *Re-key* without them sends no attributes."
-msgstr ""
+msgstr "没有选项向其加入内容的属性列表保持为 `nil`，与请求形式相同：没有选项的 *Locate* 会找到每个对象；没有选项的 *Re-key* 不发送属性。"
 
 #: docs/go/shortcuts.md
 msgid "A tag and the name of a vendor attribute, in one request and the next:"
-msgstr ""
+msgstr "标签和厂商属性的名称，先后用于一个请求和下一个请求："
 
 #: docs/go/shortcuts.md
 msgid "A batch, the asynchronous pool, validating and previewing"
-msgstr ""
+msgstr "批处理、异步连接池、检查和预览"
 
 #: docs/go/shortcuts.md
 msgid "A constructor's request is a request: it goes wherever one goes."
-msgstr ""
+msgstr "构造函数所创建的请求就是请求：可以用在任何使用请求的地方。"
 
 #: docs/go/shortcuts.md
 msgid "`ValidateRequest` and `PreviewRequest` are methods of a `Pool` and of an `AsyncPool` too, with the same arguments: they need no connection, and none sends anything ([pools](1)). An `AsyncPool` has the methods of the shortcuts too: `pool.CreateAESKey(ctx, 256, ...)` waits for the answer while the pool's thread carries the request ([the asynchronous pool](2))."
-msgstr ""
+msgstr "`ValidateRequest` 和 `PreviewRequest` 也是 `Pool` 和 `AsyncPool` 的方法，参数相同：它们不需要连接，也都不发送任何内容（[连接池](1)）。`AsyncPool` 也有快捷方法的各方法：`pool.CreateAESKey(ctx, 256, ...)` 在连接池的线程处理请求期间等待响应（[异步连接池](2)）。"
 
 #: docs/go/shortcuts.md
 msgid "Settings of a call"
-msgstr ""
+msgstr "调用的设置"
 
 #: docs/go/shortcuts.md
 msgid "What a request is sent with besides its fields (the *Asynchronous Indicator*, a vendor's field, how its JSON or XML is written, Rust's `.asynchronous(...)`, `.extension_field(...)`, `.mask_names(...)`) is a `*kmipkit.CallOptions`, given to `SendWith` with the request the shortcut built ([more than the fields](1)):"
-msgstr ""
+msgstr "除字段之外用什么发送请求（*Asynchronous Indicator*、厂商的字段、如何书写其 JSON 或 XML，即 Rust 的 `.asynchronous(...)`、`.extension_field(...)`、`.mask_names(...)`），由 `*kmipkit.CallOptions` 说明，它与快捷方法所构造的请求一起交给 `SendWith`（[字段之外的内容](1)）："
 
 #: docs/go/shortcuts.md
 msgid "`CreateAESKey` and `CreateSymmetricKey` send with nothing more; for a setting, send their request, `NewAESKeyRequest(...)`, with `SendWith`."
-msgstr ""
+msgstr "`CreateAESKey` 和 `CreateSymmetricKey` 发送时不带其他内容；需要设置时，请用 `SendWith` 发送它们的请求 `NewAESKeyRequest(...)`。"
 
 #: docs/go/shortcuts.md
 msgid "The constructor returns the request struct, whose every field can be set before it is sent: Rust's `.with(|request| ...)`. The request form, the struct written whole, is the other way ([the request form](1))."
-msgstr ""
+msgstr "构造函数返回请求结构，在发送之前可以设置其每个字段：相当于 Rust 的 `.with(|request| ...)`。另一种方式是请求形式，即完整书写的结构（[请求形式](1)）。"
 
 #: docs/go/shortcuts.md
 msgid "`bindings/go/shortcuts_test.go`, against the test server of the repository: every start with every option, compared with the request form both as a Go value and as the message each would send; each sent to the server, with a round trip for each it carries out (*Create*, *Register*, *Get*, *Get Attributes*, *Locate* by name, *Activate*, *Revoke*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Encrypt* and *Decrypt*), *Re-key Key Pair* refused for a key that is of no pair, and the others (*Create Key Pair*, *Certify*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify*) read and refused as not supported; a batch, a `Pool` (with its `ValidateRequest` and `PreviewRequest`) and an `AsyncPool` (`shortcuts_async_test.go`); that every start of [shortcuts.md](1) marked \"all\" is in the package, with its Rust name in its documentation and a row in this page; and that options given to requests they do not refine do not compile. `go doc` shows each constructor and option with the Rust call it is:"
