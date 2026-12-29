@@ -3,131 +3,131 @@ msgstr "Language: ko\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/java.md
 msgid "KMIPKit for Java"
-msgstr ""
+msgstr "Java용 KMIPKit"
 
 #: docs/java.md
 msgid "`io.github.kmipkit:kmipkit` is a client library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A program uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written. It works from any language of the JVM that calls Java (Kotlin, Scala)."
-msgstr ""
+msgstr "`io.github.kmipkit:kmipkit`은 키 관리 서버(KMS, HSM 프런트엔드)가 사용하는 OASIS 프로토콜인 [KMIP](1)의 클라이언트 라이브러리입니다. 프로그램은 프로토콜이 어떻게 쓰이는지 몰라도, 서버가 키, 인증서, 시크릿을 만들고 저장하고 내주고 사용하게 할 수 있습니다. Java를 호출하는 JVM의 모든 언어(Kotlin, Scala)에서 동작합니다."
 
 #: docs/java.md
 msgid "Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](1)); the 22 asked most also start with a shortcut named as in Rust (24 in all), `client.createAesKey(256).name(\"k\").send()` ([shortcuts](2)). The server-to-client ones are answered ([guide](3))."
-msgstr ""
+msgstr "그 버전들의 클라이언트에서 서버로 가는 모든 작업이, 요청을 받는 `Client`의 메서드입니다([목록](1)). 가장 많이 요청하는 22개는 Rust와 이름이 같은 단축 호출(모두 24개)로도 시작합니다: `client.createAesKey(256).name(\"k\").send()`([단축 호출](2)). 서버에서 클라이언트로 오는 것에는 응답합니다([가이드](3))."
 
 #: docs/java.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by the JDK."
-msgstr ""
+msgstr "TTLV, JSON, XML. 바로 TLS로(포트 5696) 또는 HTTPS 요청으로. JDK가 아니라 네이티브 라이브러리 안의 OpenSSL이 하는 TLS 1.2와 1.3."
 
 #: docs/java.md
 msgid "A blocking `Client`, closed with try-with-resources. A `Pool` for threads. An `AsyncPool` whose methods return `CompletableFuture`s."
-msgstr ""
+msgstr "try-with-resources로 닫는 블로킹 `Client`. 스레드를 위한 `Pool`. 메서드가 `CompletableFuture`를 반환하는 `AsyncPool`."
 
 #: docs/java.md
 msgid "The Rust library of this project behind its [C ABI](1), called through the Foreign Function & Memory API (`java.lang.foreign`). No JNI, and no C code of the binding's own."
-msgstr ""
+msgstr "[C ABI](1) 뒤에 있는 이 프로젝트의 Rust 라이브러리이며, Foreign Function & Memory API(`java.lang.foreign`)로 호출합니다. JNI도, 바인딩 자체의 C 코드도 없습니다."
 
 #: docs/java.md
 msgid "Java 22 or later. The native library `kmipkit_c`: inside the jar from 1.1.0 on, for the five platforms of a release; otherwise the archive of a C release, or built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](1)). The JVM started with `--enable-native-access` ([why](2))."
-msgstr ""
+msgstr "Java 22 이상. 네이티브 라이브러리 `kmipkit_c`: 1.1.0부터 릴리스의 다섯 플랫폼용이 jar 안에 있습니다. 아니면 C 릴리스의 아카이브, 또는 이 저장소에서 빌드한 것(Rust 1.94, 헤더가 있는 OpenSSL 3, C 컴파일러: [platforms.md](1)). JVM은 `--enable-native-access`로 시작합니다([이유](2))."
 
 #: docs/java.md
 msgid "64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with Java 22 and Java 25, on every change ([where it is tested](1))."
-msgstr ""
+msgstr "64비트만 됩니다. 변경마다 Linux x86-64, macOS arm64, Windows x86-64에서 Java 22와 Java 25로 테스트를 실행합니다([테스트하는 곳](1))."
 
 #: docs/java.md
 msgid "No Java dependency: the jar uses the module `java.base`. Only [`Telemetry`](1) needs the OpenTelemetry API, which the program that uses it adds. One native library: the jar's (from 1.1.0 on) uses the system's OpenSSL 3 on Linux if there is one, and its own otherwise and on macOS and Windows; built from source, it links to the system's ([which OpenSSL](2))."
-msgstr ""
+msgstr "Java 의존성은 없습니다. jar는 `java.base` 모듈을 사용합니다. [`Telemetry`](1)에만 OpenTelemetry API가 필요하며, 이를 사용하는 프로그램이 추가합니다. 네이티브 라이브러리 하나: jar의 것(1.1.0부터)은 Linux에서 시스템의 OpenSSL 3이 있으면 그것을, 없을 때와 macOS와 Windows에서는 자체의 것을 사용합니다. 소스에서 빌드한 것은 시스템의 것에 링크합니다([어떤 OpenSSL인지](2))."
 
 #: docs/java.md
 msgid "Pure Java. A `KeyStore`, or a provider of every `Cipher`: the operations are the server's. The one provider of the JCA, [`KmipProvider`](1), signs, and decrypts RSA with OAEP, with keys that stay in the KMS. What is computed in the program is [envelope encryption and the blind index](2), and the hash of a long message to sign. A KMIP server."
-msgstr ""
+msgstr "순수한 Java, `KeyStore`, 모든 `Cipher`의 프로바이더가 아닙니다. 작업은 서버의 것입니다. JCA의 유일한 프로바이더인 [`KmipProvider`](1)는 KMS에 머무는 키로 서명하고, OAEP를 쓰는 RSA를 복호화합니다. 프로그램에서 계산하는 것은 [봉투 암호화와 블라인드 인덱스](2), 그리고 서명할 긴 메시지의 해시입니다. KMIP 서버도 아닙니다."
 
 #: docs/java.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0): on Maven Central as `io.github.kmipkit:kmipkit:1.5.1`, tagged `java-v1.5.1`, with a [changelog](1). The jar needs a `kmipkit_c` of the same ABI, released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
-msgstr ""
+msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0): Maven Central에 `io.github.kmipkit:kmipkit:1.5.1`로 있고, 태그는 `java-v1.5.1`이며, [변경 이력](1)이 있습니다. jar에는 별도로 `c-v1.5.1`로 릴리스한, 같은 ABI의 `kmipkit_c`가 필요합니다([릴리스](2)). 유일한 예외인 1.5.0을 제외하고 MAJOR 버전만 프로그램의 호환성을 깹니다. 지금까지 실제 서버 세 개에서 테스트했습니다([테스트한 내용](3)). [안정성](4)을 참고하세요."
 
 #: docs/java.md
 msgid "Using it from another language: [Rust](1), [C](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
-msgstr ""
+msgstr "다른 언어에서 사용하기: [Rust](1), [C](2), [C#](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
 
 #: docs/java.md
 msgid "The jar from Maven Central, which from 1.1.0 on carries the native library for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64). Maven:"
-msgstr ""
+msgstr "Maven Central의 jar. 1.1.0부터 Linux(x86-64, arm64), macOS(arm64, x86-64), Windows(x86-64)용 네이티브 라이브러리가 들어 있습니다. Maven:"
 
 #: docs/java.md
 msgid "Gradle: `implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`, with `repositories { mavenCentral() }` ([both, with the JVM flags](1))."
-msgstr ""
+msgstr "Gradle: `repositories { mavenCentral() }`와 함께 `implementation(\"io.github.kmipkit:kmipkit:1.5.1\")`([둘 다, JVM 플래그와 함께](1))."
 
 #: docs/java.md
 msgid "The JVM is allowed native access, and nothing else is needed:"
-msgstr ""
+msgstr "JVM에 네이티브 접근을 허용하며, 그 밖에 필요한 것은 없습니다:"
 
 #: docs/java.md
 msgid "On Linux the jar's library uses the system's OpenSSL 3 if it is installed, and one with OpenSSL inside if not; on macOS and Windows, its own. `Kmip.openSslVersion()` says which. A library of your own, named with `-Dkmipkit.library.path` or installed on the system, comes first (up to 1.0.0 it was needed: the jar had none); all of it is in [installing](1)."
-msgstr ""
+msgstr "Linux에서 jar의 라이브러리는 시스템의 OpenSSL 3이 설치되어 있으면 그것을, 없으면 OpenSSL이 들어 있는 것을 사용합니다. macOS와 Windows에서는 자체의 것입니다. 어느 것인지는 `Kmip.openSslVersion()`이 말합니다. `-Dkmipkit.library.path`로 지정하거나 시스템에 설치한 자체 라이브러리가 우선합니다(1.0.0까지는 jar에 없었으므로 이것이 필요했음). 모두 [설치](1)에 있습니다."
 
 #: docs/java.md
 msgid "**From source**, for another platform or a commit that is not released: with Rust, a JDK (22 or later) and Maven (3.9 or later) installed,"
-msgstr ""
+msgstr "다른 플랫폼이나 릴리스되지 않은 커밋을 위해 **소스에서** 빌드하려면, Rust, JDK(22 이상), Maven(3.9 이상)을 설치한 상태에서:"
 
 #: docs/java.md
 msgid "[Installing and running](1) has the rest: Maven and Gradle, [the files of a release](2) and how to check them, the release build and the debug one, where the native library is looked for, the native-access flag, the module path, the systems tested."
-msgstr ""
+msgstr "나머지는 [설치와 실행](1)에 있습니다: Maven과 Gradle, [릴리스의 파일](2)과 확인하는 방법, 릴리스 빌드와 디버그 빌드, 네이티브 라이브러리를 찾는 곳, 네이티브 접근 플래그, 모듈 경로, 테스트한 시스템."
 
 #: docs/java.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/Quickstart.java`](1); it uses nothing of the other examples, so it can be copied as the main class of a new project."
-msgstr ""
+msgstr "완전한 프로그램입니다: 연결하고, 서버가 키를 만들게 하고, 다시 읽고, 파기합니다. [`examples/Quickstart.java`](1)이며, 다른 예제의 것을 사용하지 않으므로 새 프로젝트의 메인 클래스로 복사할 수 있습니다."
 
 #: docs/java.md
 msgid "`java` compiles the source file in memory and runs it. `-cp` is the jar, `-Dkmipkit.library.path` the native library, and `--enable-native-access` lets the jar call it. The identifier is whatever the server chose; `fake-1` is what the test server answers."
-msgstr ""
+msgstr "`java`는 메모리에서 소스 파일을 컴파일해 실행합니다. `-cp`는 jar, `-Dkmipkit.library.path`는 네이티브 라이브러리이고, `--enable-native-access`는 jar가 이를 호출할 수 있게 합니다. 식별자는 서버가 정한 것이며, `fake-1`은 테스트 서버가 응답하는 것입니다."
 
 #: docs/java.md
 msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and names its own way, the quickstart takes it from the environment:"
-msgstr ""
+msgstr "**KMIP를 모두 따르지는 않는 서버에는** 그 프로필이 필요합니다. 프로그램 자체는 표준으로 남도록, 라이브러리가 그 제품과 버전에 대해 가지고 있는 설정입니다. 일부 속성과 이름을 자체 방식으로 쓰는 Cosmian KMS 5.30.0에 대해, 빠른 시작은 환경 변수에서 이를 가져옵니다:"
 
 #: docs/java.md
 msgid "In a program of your own it is one line, `options.profile(Profile.find(\"Cosmian KMS\", \"5.30.0\"))`; without it the client speaks standard KMIP. The products and versions the library has profiles for, and what each sets, are in [a server's profile](1). When a server refuses something a profile fixes, the error's hint names the profile. `client.detectProfile()` asks a server which product it is and names its profile, only as a suggestion, and a profile the library does not have is loaded from its file ([detecting and loading](2))."
-msgstr ""
+msgstr "직접 작성한 프로그램에서는 `options.profile(Profile.find(\"Cosmian KMS\", \"5.30.0\"))` 한 줄이며, 없으면 클라이언트는 표준 KMIP를 사용합니다. 라이브러리에 프로필이 있는 제품과 버전, 각각 설정하는 것은 [서버의 프로필](1)에 있습니다. 프로필로 해결되는 것을 서버가 거부하면 오류의 힌트가 프로필을 말합니다. `client.detectProfile()`은 서버에 어떤 제품인지 묻고 그 프로필을 제안으로만 알려 주며, 라이브러리에 없는 프로필은 파일에서 불러옵니다([감지하기와 불러오기](2))."
 
 #: docs/java.md
 msgid "That one is a missing `KMIP_CA`. An `UnsatisfiedLinkError` is the native library not found, and lines that start with `WARNING: A restricted method` are a missing `--enable-native-access`. These and the others that come up first are in [troubleshooting](1)."
-msgstr ""
+msgstr "이것은 `KMIP_CA`가 없는 경우입니다. `UnsatisfiedLinkError`는 네이티브 라이브러리를 찾지 못한 것이고, `WARNING: A restricted method`로 시작하는 줄은 `--enable-native-access`가 없는 것입니다. 이들과 처음에 자주 만나는 나머지는 [문제 해결](1)에 있습니다."
 
 #: docs/java.md
 msgid "**In a project of your own**, add the dependency of [Installation](1) and start the JVM with `--enable-native-access`. The jar of Maven Central needs nothing else. A jar built from the clone has no native library inside: it is the one `mvn install` put in the local Maven repository, and the JVM is also given `-Dkmipkit.library.path`, as above. Gradle, the module path and where to put the native library in a deployment are in [Installing and running](2)."
-msgstr ""
+msgstr "**자체 프로젝트에서는** [설치](1)의 의존성을 추가하고 `--enable-native-access`로 JVM을 시작하세요. Maven Central의 jar에는 다른 것이 필요 없습니다. 복제본에서 빌드한 jar 안에는 네이티브 라이브러리가 없습니다. `mvn install`이 로컬 Maven 저장소에 둔 것이며, 위와 같이 JVM에 `-Dkmipkit.library.path`도 줍니다. Gradle, 모듈 경로, 배포할 때 네이티브 라이브러리를 둘 곳은 [설치와 실행](2)에 있습니다."
 
 #: docs/java.md
 msgid "The shortcuts are the Rust client's calls, with the same names in Java's case (`create_aes_key` is `createAesKey`), for the 24 requests programs write most ([shortcuts](1)). Under each is the request form, which every one of the sixty-odd operations has: a request class per operation, with a setter per field of KMIP, given to the method of its operation. The shortcut above builds exactly this request:"
-msgstr ""
+msgstr "단축 호출은 Rust 클라이언트의 호출이며, 프로그램이 가장 많이 쓰는 요청 24개에 대해 이름이 같고 Java의 표기를 따릅니다(`create_aes_key`는 `createAesKey`)([단축 호출](1)). 각각의 아래에는 예순 개가 넘는 작업 모두에 있는 요청 형식이 있습니다. KMIP의 필드마다 setter가 있는, 작업마다 하나인 요청 클래스를 그 작업의 메서드에 줍니다. 위의 단축 호출은 정확히 다음 요청을 만듭니다:"
 
 #: docs/java.md
 msgid "**`Client`** is one connection to one server. It is made by `Client.connect(options)`; `ClientOptions` is where everything about the connection is said, once ([every setting](1)). It is `AutoCloseable`."
-msgstr ""
+msgstr "**`Client`** 는 서버 하나로 가는 연결 하나입니다. `Client.connect(options)`로 만들며, 연결에 관한 모든 것은 `ClientOptions`에 한 번 지정합니다([모든 설정](1)). `AutoCloseable`입니다."
 
 #: docs/java.md
 msgid "**A request** is a plain object: `CreateRequest`, `GetRequest`... A shortcut fills one (`.request()` gives it). Nothing happens until it is sent. Before that it can be checked (`.validate()`, `client.validateRequest(request)`) and printed (`.preview()`, `client.previewRequest(request)`) without a server ([diagnostics](1))."
-msgstr ""
+msgstr "**요청**은 평범한 객체입니다: `CreateRequest`, `GetRequest`... 단축 호출이 하나를 채웁니다(`.request()`가 이를 줌). 보낼 때까지 아무 일도 일어나지 않습니다. 그 전에 서버 없이 확인하고(`.validate()`, `client.validateRequest(request)`) 출력할(`.preview()`, `client.previewRequest(request)`) 수 있습니다([진단](1))."
 
 #: docs/java.md
 msgid "**A response** is a record with the fields the specification gives that operation: `response.uniqueIdentifier()`, `response.object()`, `response.data()`. It is a copy in Java: it stays valid after the client is closed."
-msgstr ""
+msgstr "**응답**은 명세가 그 작업에 정한 필드가 있는 레코드입니다: `response.uniqueIdentifier()`, `response.object()`, `response.data()`. Java에 있는 사본이므로 클라이언트를 닫은 뒤에도 유효합니다."
 
 #: docs/java.md
 msgid "**An error** is a `KmipException`, unchecked: a `KmipServerException` if the server answered and refused, a `KmipLibraryException` if there was no answer to act on. `error.kind()` says which kind it is, and `error.hint()` what may fix it ([errors](1))."
-msgstr ""
+msgstr "**오류**는 비검사 예외인 `KmipException`입니다: 서버가 응답해 거부했으면 `KmipServerException`, 처리할 응답이 없었으면 `KmipLibraryException`. `error.kind()`는 어떤 종류인지, `error.hint()`는 무엇으로 고칠 수 있을지 말합니다([오류](1))."
 
 #: docs/java.md
 msgid "**The numbers of the protocol** (tags, enumeration values, mask bits) are `int` constants in `io.github.kmipkit.spec`: `ObjectType.SYMMETRIC_KEY`, `Tag.CRYPTOGRAPHIC_LENGTH`. A structure of KMIP that is not a field of a request is an `Item`; the attributes of an object are an `Attributes` list ([requests, responses, attributes and items](1))."
-msgstr ""
+msgstr "**프로토콜의 숫자**(태그, 열거형 값, 마스크의 비트)는 `io.github.kmipkit.spec`의 `int` 상수입니다: `ObjectType.SYMMETRIC_KEY`, `Tag.CRYPTOGRAPHIC_LENGTH`. 요청의 필드가 아닌 KMIP의 구조체는 `Item`이고, 객체의 속성은 `Attributes` 목록입니다([요청, 응답, 속성, 항목](1))."
 
 #: docs/java.md
 msgid "The names are the specification's in Java's case: *Re-key* is `client.reKey(key)` and `client.reKey(new ReKeyRequest())`, *Unique Identifier* is `uniqueIdentifier`. Two names end with `_` because they are keywords of Java: `client.import_(...)` and `Pkcs11Request.interface_(...)`."
-msgstr ""
+msgstr "이름은 명세의 것을 Java의 표기로 쓴 것입니다: *Re-key*는 `client.reKey(key)`와 `client.reKey(new ReKeyRequest())`, *Unique Identifier*는 `uniqueIdentifier`. Java의 키워드이기 때문에 `_`로 끝나는 이름이 두 개 있습니다: `client.import_(...)`와 `Pkcs11Request.interface_(...)`."
 
 #: docs/java.md
 msgid "In the pages of this guide, a fragment that is not a whole method takes these as given: `client` (a connected `Client`), `options` (a `ClientOptions`), `key`, `privateKey`, `publicKey`, `certificate` and `wrappingKey` (identifiers, as `String`), `data` and `signature` (`byte[]`) and `handler` (a `Handler`). The imports are those of `io.github.kmipkit`, `io.github.kmipkit.spec` and the JDK. Every fragment is compiled by the tests of the binding ([how](1))."
-msgstr ""
+msgstr "이 가이드의 페이지에서 메서드 전체가 아닌 코드 조각은 다음이 이미 있다고 봅니다: `client`(연결된 `Client`), `options`(`ClientOptions`), `key`, `privateKey`, `publicKey`, `certificate`, `wrappingKey`(`String`으로 된 식별자), `data`와 `signature`(`byte[]`), `handler`(`Handler`). import는 `io.github.kmipkit`, `io.github.kmipkit.spec`, JDK의 것입니다. 모든 조각은 바인딩의 테스트가 컴파일합니다([방법](1))."
 
 #: docs/java.md
 msgid "Each starts from a program of [`bindings/java/examples/`](1) that runs against any KMIP server."
@@ -135,519 +135,519 @@ msgstr "각각, 어떤 KMIP 서버에서든 실행되는 [`bindings/java/example
 
 #: docs/java.md
 msgid "Build it, add it to a Maven or Gradle project, start the JVM"
-msgstr ""
+msgstr "빌드하기, Maven이나 Gradle 프로젝트에 추가하기, JVM 시작하기"
 
 #: docs/java.md
 msgid "[Shortcuts: the Rust calls in Java](1)"
-msgstr ""
+msgstr "[단축 호출: Java로 쓰는 Rust의 호출](1)"
 
 #: docs/java.md
 msgid "Use the server from several threads, or from virtual threads"
-msgstr ""
+msgstr "여러 스레드에서, 또는 가상 스레드에서 서버 사용하기"
 
 #: docs/java.md
 msgid "Send requests without a thread waiting for each: `CompletableFuture`"
-msgstr ""
+msgstr "요청마다 스레드가 기다리지 않게 요청 보내기: `CompletableFuture`"
 
 #: docs/java.md
 msgid "Measure what a server needs beyond the standard, and write its profile: `Probe.run`, and the command with `java -jar`"
-msgstr ""
+msgstr "서버에 표준 외에 필요한 것을 측정해 프로필 작성하기: `Probe.run`, 그리고 `java -jar`로 쓰는 명령"
 
 #: docs/java.md
 msgid "Mark a column of a database with JPA, so that it is sealed on write and opened on read; find a row by its exact value (from 1.3.0 on)"
-msgstr ""
+msgstr "JPA로 데이터베이스의 컬럼을 표시해 쓸 때 봉인하고 읽을 때 열기. 정확한 값으로 행 찾기(1.3.0부터)"
 
 #: docs/java.md
 msgid "Give `SSLContext` or `Signature` a private key that stays in the KMS (from 1.3.0 on)"
-msgstr ""
+msgstr "`SSLContext`나 `Signature`에 KMS에 머무는 개인 키 주기(1.3.0부터)"
 
 #: docs/java.md
 msgid "[Crypto-agility in Java](1), [the format of a policy](2)"
-msgstr ""
+msgstr "[Java의 암호 민첩성](1), [정책의 형식](2)"
 
 #: docs/java.md
 msgid "Use it in Spring Boot: `kmipkit.*` in `application.yml`, a pool to inject, the envelope, policies and a health indicator (a package of its own)"
-msgstr ""
+msgstr "Spring Boot에서 사용하기: `application.yml`의 `kmipkit.*`, 주입할 풀, 봉투, 정책, 상태 표시기(별도 패키지)"
 
 #: docs/java.md
 msgid "Every setting, how Java spells it, its default"
-msgstr ""
+msgstr "모든 설정, Java에서 쓰는 방법, 기본값"
 
 #: docs/java.md
 msgid "[java/settings.md](1); when to change each: [configuration.md](2)"
-msgstr ""
+msgstr "[java/settings.md](1). 각각 바꿀 때: [configuration.md](2)"
 
 #: docs/java.md
 msgid "[java/operations.md](1)"
-msgstr ""
+msgstr "[java/operations.md](1)"
 
 #: docs/java.md
 msgid "[java/shortcuts.md](1); what each fills: [shortcuts.md](2)"
-msgstr ""
+msgstr "[java/shortcuts.md](1). 각각 채우는 것: [shortcuts.md](2)"
 
 #: docs/java.md
 msgid "[java/errors.md](1), [diagnostics.md](2)"
-msgstr ""
+msgstr "[java/errors.md](1), [diagnostics.md](2)"
 
 #: docs/java.md
 msgid "Closing, threads, callbacks, native memory, what a crash looks like"
-msgstr ""
+msgstr "닫기, 스레드, 콜백, 네이티브 메모리, 비정상 종료의 모습"
 
 #: docs/java.md
 msgid "[java/safety.md](1)"
-msgstr ""
+msgstr "[java/safety.md](1)"
 
 #: docs/java.md
 msgid "[java/safety.md](1), [secrets.md](2)"
-msgstr ""
+msgstr "[java/safety.md](1), [secrets.md](2)"
 
 #: docs/java.md
 msgid "What is stable, what may change, supported Java"
-msgstr ""
+msgstr "안정된 것, 바뀔 수 있는 것, 지원하는 Java"
 
 #: docs/java.md
 msgid "[java/stability.md](1)"
-msgstr ""
+msgstr "[java/stability.md](1)"
 
 #: docs/java.md
 msgid "[java/internals.md](1)"
-msgstr ""
+msgstr "[java/internals.md](1)"
 
 #: docs/java.md
 msgid "The Javadoc, below"
-msgstr ""
+msgstr "아래의 Javadoc"
 
 #: docs/java.md
 msgid "The Javadoc is the reference to search: every operation is a method of `Client` (the interface `Operations`), every shortcut too (the interface `Shortcuts`, the classes it returns), every request and response a class of `io.github.kmipkit`, every tag, enumeration and mask of the specification a constant of `io.github.kmipkit.spec`. It is published with the jar, as `kmipkit-1.5.1-javadoc.jar` on Maven Central (and in the GitHub release `java-v1.5.1`), which an IDE attaches by itself, as it does the sources jar. The project hosts no Javadoc web site. To read it in a browser, build it from a clone and open `bindings/java/target/reports/apidocs/index.html`:"
-msgstr ""
+msgstr "Javadoc은 검색할 레퍼런스입니다. 모든 작업은 `Client`의 메서드이고(인터페이스 `Operations`), 모든 단축 호출도 그렇습니다(인터페이스 `Shortcuts`와 그것이 반환하는 클래스). 모든 요청과 응답은 `io.github.kmipkit`의 클래스이며, 명세의 모든 태그, 열거형, 마스크는 `io.github.kmipkit.spec`의 상수입니다. jar와 함께 Maven Central에(그리고 GitHub 릴리스 `java-v1.5.1`에) `kmipkit-1.5.1-javadoc.jar`로 게시되며, IDE가 소스 jar처럼 스스로 연결합니다. 프로젝트가 호스팅하는 Javadoc 웹 사이트는 없습니다. 브라우저에서 읽으려면 복제본에서 빌드하고 `bindings/java/target/reports/apidocs/index.html`을 여세요:"
 
 #: docs/java.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`encrypt`, `decrypt`, `newKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "다른 라이브러리로 옮길 수 있기를 원하는 프로그램은 하는 몇 가지 일(`encrypt`, `decrypt`, `newKey`...)이 있는 자체 인터페이스 뒤에 이 라이브러리를 둡니다. 방법은 [도입](1)에 있습니다. 라이브러리의 어떤 것도 이를 방해하지 않습니다. 식별자는 텍스트이고, 키와 데이터는 `byte[]`로 나옵니다. 서버 쪽에 남는 것(키, 그 이름과 속성)은 이 라이브러리가 아니라 KMIP의 것이므로, 다른 모든 KMIP 클라이언트가 읽습니다."
 
 #: docs/java/install.md
 msgid "Part of the [Java guide](1). What the binding needs, how to get it into a project, and how the JVM must be started."
-msgstr ""
+msgstr "[Java 가이드](1)의 일부입니다. 바인딩에 필요한 것, 프로젝트에 넣는 방법, JVM을 시작하는 방법을 설명합니다."
 
 #: docs/java/install.md
 msgid "From 1.1.0 on, the jar carries the C library it runs on, for every platform of a release: add the dependency, start Java with one flag, and the program runs."
-msgstr ""
+msgstr "1.1.0부터 jar에는 릴리스의 모든 플랫폼용으로, 그 바탕인 C 라이브러리가 들어 있습니다. 의존성을 추가하고 플래그 하나로 Java를 시작하면 프로그램이 실행됩니다."
 
 #: docs/java/install.md
 msgid "`Kmip.libraryVersion()` and `Kmip.openSslVersion()` say which library and which OpenSSL the program runs with. What is inside the jar, and how to use a library of your own instead, is [below](1)."
-msgstr ""
+msgstr "프로그램이 사용하는 라이브러리와 OpenSSL은 `Kmip.libraryVersion()`과 `Kmip.openSslVersion()`이 말합니다. jar 안에 있는 것과, 대신 자체 라이브러리를 사용하는 방법은 [아래](1)에 있습니다."
 
 #: docs/java/install.md
 msgid "The binding is two parts: the Java classes (no dependency but the module `java.base`; [`Telemetry`](1) alone needs one, that the program adds) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The jar needs a library of the binary interface it was generated for (its ABI, `Kmip.abiVersion()`; [the library and the jar](2)). Up to 1.0.0 the jar had no library: it came from the archive of a C release or a build, and the JVM was told where it was ([a library of your own](3)). The jar is tagged `java-vX.Y.Z`, the C library `c-vX.Y.Z`, each with its own version; the latest jar is 1.5.1, the latest C library 1.5.1, of ABI 2."
-msgstr ""
+msgstr "바인딩은 두 부분입니다: Java 클래스(의존성은 `java.base` 모듈뿐. [`Telemetry`](1)에만 하나 필요하며 프로그램이 추가함)와, C ABI 뒤에 있는 Rust로 된 라이브러리 자체(Linux에서 `libkmipkit_c.so`, macOS에서 `libkmipkit_c.dylib`, Windows에서 `kmipkit_c.dll`)이며, 시스템과 프로세서마다 빌드가 하나씩 있습니다. jar에는 생성에 쓴 바이너리 인터페이스(ABI, `Kmip.abiVersion()`. [라이브러리와 jar](2))의 라이브러리가 필요합니다. 1.0.0까지 jar에는 라이브러리가 없었습니다. C 릴리스의 아카이브나 빌드에서 얻고 JVM에 위치를 지정했습니다([자체 라이브러리](3)). jar의 태그는 `java-vX.Y.Z`, C 라이브러리의 태그는 `c-vX.Y.Z`이며 각각 자체 버전이 있습니다. 최신 jar는 1.5.1, 최신 C 라이브러리는 ABI 2인 1.5.1입니다."
 
 #: docs/java/install.md
 msgid "A Java runtime"
-msgstr ""
+msgstr "Java 런타임"
 
 #: docs/java/install.md
 msgid "The Foreign Function & Memory API (`java.lang.foreign`) is final from Java 22. Java 21 and earlier cannot load the classes: they are compiled for 22."
-msgstr ""
+msgstr "Foreign Function & Memory API(`java.lang.foreign`)는 Java 22에서 확정되었습니다. 클래스를 22용으로 컴파일하므로 Java 21 이하는 로드할 수 없습니다."
 
 #: docs/java/install.md
 msgid "From 1.1.0 on, nothing to install: on Linux the jar's library uses the system's OpenSSL 3 (`libssl.so.3`) if it has one, and else carries its own; on macOS and Windows it carries its own ([which, and why](1)). A library of your own built from source, or from a Linux archive of a C release, needs the system's."
-msgstr ""
+msgstr "1.1.0부터 설치할 것이 없습니다. Linux에서 jar의 라이브러리는 시스템에 OpenSSL 3(`libssl.so.3`)이 있으면 그것을 사용하고, 없으면 자체의 것을 가지고 있습니다. macOS와 Windows에서는 자체의 것이 들어 있습니다([어느 것이고 왜 그런지](1)). 소스나 C 릴리스의 Linux 아카이브에서 얻은 자체 라이브러리에는 시스템의 것이 필요합니다."
 
 #: docs/java/install.md
 msgid "To build the jar and the library from source, also:"
-msgstr ""
+msgstr "소스에서 jar와 라이브러리를 빌드하려면 다음도 필요합니다:"
 
 #: docs/java/install.md
 msgid "Maven"
-msgstr ""
+msgstr "Maven"
 
 #: docs/java/install.md
 msgid "3.9 or later"
-msgstr ""
+msgstr "3.9 이상"
 
 #: docs/java/install.md
 msgid "Building the jar. The build refuses older ones."
-msgstr ""
+msgstr "jar 빌드. 더 오래된 것은 빌드가 거부합니다."
 
 #: docs/java/install.md
 msgid "The Rust build of OpenSSL's bindings needs one. The binding itself has no C code."
-msgstr ""
+msgstr "OpenSSL 바인딩의 Rust 빌드에 필요합니다. 바인딩 자체에는 C 코드가 없습니다."
 
 #: docs/java/install.md
 msgid "On Windows no option of the JVM is needed: the library works around [a defect of the JDKs before 28](1) that can end a program in a native library."
-msgstr ""
+msgstr "Windows에서 JVM의 옵션은 필요 없습니다. 네이티브 라이브러리 안에서 프로그램을 끝낼 수 있는, [28 이전 JDK의 결함](1)을 라이브러리가 우회합니다."
 
 #: docs/java/install.md
 msgid "TLS is done by the native library, not by the JDK: `javax.net.ssl`, `KeyStore` and the JDK's trust store play no part ([Connecting](1))."
-msgstr ""
+msgstr "TLS는 JDK가 아니라 네이티브 라이브러리가 합니다. `javax.net.ssl`, `KeyStore`, JDK의 신뢰 저장소는 관여하지 않습니다([연결](1))."
 
 #: docs/java/install.md
 msgid "In a Maven or Gradle project"
-msgstr ""
+msgstr "Maven이나 Gradle 프로젝트에서"
 
 #: docs/java/install.md
 msgid "The coordinates are **`io.github.kmipkit:kmipkit:<version>`**, published to Maven Central by the release workflow with the release `java-vX.Y.Z` ([releases](1)): the jar, its sources and its Javadoc, each with a GPG signature (`.asc`) made with the project's release key ([a signature from Maven Central](2)). The jar of Maven Central is the jar of the GitHub release, with the C library inside from 1.1.0 on ([the library inside the jar](3)). The group id is expected to move to a domain of the project's own in a future MAJOR version ([stability](4))."
-msgstr ""
+msgstr "좌표는 **`io.github.kmipkit:kmipkit:<version>`** 이며, 릴리스 `java-vX.Y.Z`와 함께 릴리스 워크플로가 Maven Central에 게시합니다([릴리스](1)): jar, 그 소스, 그 Javadoc. 각각 프로젝트의 릴리스 키로 만든 GPG 서명(`.asc`)이 있습니다([Maven Central의 서명](2)). Maven Central의 jar는 GitHub 릴리스의 jar이며, 1.1.0부터 안에 C 라이브러리가 있습니다([jar 안의 라이브러리](3)). 그룹 id는 이후 MAJOR 버전에서 프로젝트 자체의 도메인으로 옮길 예정입니다([안정성](4))."
 
 #: docs/java/install.md
 msgid "Maven:"
-msgstr ""
+msgstr "Maven:"
 
 #: docs/java/install.md
 msgid "with `<maven.compiler.release>22</maven.compiler.release>` or later, and for the tests, the flag of [native access](1) in the `argLine` of the Surefire plugin (with 1.0.0, or a library of your own, also `-Dkmipkit.library.path=/path/to/libkmipkit_c.so`):"
-msgstr ""
+msgstr "`<maven.compiler.release>22</maven.compiler.release>` 이상과 함께 사용하며, 테스트에는 Surefire 플러그인의 `argLine`에 [네이티브 접근](1)의 플래그를 넣습니다(1.0.0이나 자체 라이브러리이면 `-Dkmipkit.library.path=/path/to/libkmipkit_c.so`도):"
 
 #: docs/java/install.md
 msgid "Gradle (Kotlin DSL):"
-msgstr ""
+msgstr "Gradle(Kotlin DSL):"
 
 #: docs/java/install.md
 msgid "The Maven dependency and the Gradle file were tried by hand against the test server of the repository (Maven 3.9, Gradle 9, Java 25), before the first release, with the jar taken from the local Maven repository (`mavenLocal()` in Gradle) where `mvn install` had put it; the Surefire lines are those of the binding's own `pom.xml`. In the continuous integration, the two other packages of the project (`kmipkit-agility` and the Spring Boot starter) take the jar as a Maven dependency; no job builds a Gradle project that depends on it."
-msgstr ""
+msgstr "Maven 의존성과 Gradle 파일은 첫 릴리스 전에, `mvn install`이 둔 로컬 Maven 저장소에서 jar를 가져와(Gradle에서는 `mavenLocal()`) 저장소의 테스트 서버를 상대로 직접 시험했습니다(Maven 3.9, Gradle 9, Java 25). Surefire의 줄은 바인딩 자체의 `pom.xml`에 있는 것입니다. 지속적 통합에서는 프로젝트의 다른 두 패키지(`kmipkit-agility`와 Spring Boot 스타터)가 jar를 Maven 의존성으로 사용합니다. 이에 의존하는 Gradle 프로젝트를 빌드하는 작업은 없습니다."
 
 #: docs/java/install.md
 msgid "To use a version of the binding that is not released (a commit of `main`), build it from source: `mvn install` puts it in the local Maven repository under the version of its `pom.xml`, and Gradle reads that repository with `repositories { mavenLocal() }`; that jar has no C library inside ([building from source](1)). Services and plugins that build a dependency from its Git address (JitPack, Gradle's source dependencies) were not tried; one that did would build only the jar, not the native library."
-msgstr ""
+msgstr "릴리스되지 않은 바인딩의 버전(`main`의 커밋)을 사용하려면 소스에서 빌드하세요. `mvn install`이 이를 그 `pom.xml`의 버전으로 로컬 Maven 저장소에 두며, Gradle은 `repositories { mavenLocal() }`로 그 저장소를 읽습니다. 그 jar 안에는 C 라이브러리가 없습니다([소스에서 빌드하기](1)). Git 주소에서 의존성을 빌드하는 서비스와 플러그인(JitPack, Gradle의 소스 의존성)은 시험하지 않았습니다. 된다고 해도 네이티브 라이브러리가 아니라 jar만 빌드하게 됩니다."
 
 #: docs/java/install.md
 msgid "For a team, the same three jars can be put in the organisation's own repository manager (as a proxy of Maven Central, or with its usual `deploy` step); from 1.1.0 on the C library goes with them, inside the jar."
-msgstr ""
+msgstr "팀에서는 같은 jar 세 개를 조직 자체의 저장소 관리자에 둘 수 있습니다(Maven Central의 프록시로, 또는 평소의 `deploy` 단계로). 1.1.0부터 C 라이브러리도 jar 안에 함께 갑니다."
 
 #: docs/java/install.md
 msgid "[The release of KMIPKit](1) has the jar and the native library, each with its own version ([what a release contains](2)); up to 1.3.0 each had a release of its own, `java-vX.Y.Z` and `c-vA.B.C`. Check what you download against its checksums and its attestations first ([checking a download](3))."
-msgstr ""
+msgstr "[KMIPKit의 릴리스](1)에는 각각 자체 버전이 있는 jar와 네이티브 라이브러리가 있습니다([릴리스에 들어 있는 것](2)). 1.3.0까지는 각각 자체 릴리스인 `java-vX.Y.Z`와 `c-vA.B.C`가 있었습니다. 다운로드한 것은 먼저 체크섬과 증명(attestation)으로 확인하세요([다운로드 확인하기](3))."
 
 #: docs/java/install.md
 msgid "**The native library.** From 1.1.0 on the jar has it, and this is needed only for [a library of your own](1) (and for 1.0.0): the archive of `kmipkit_c` A.B.C for the platform the program runs on, `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows), of the ABI the jar was generated for, the release it was generated against or a newer one ([the library and the jar](2)). The platforms are `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` and `windows-x86_64` ([which systems each runs on](3)). Unpack it anywhere: the library is one file of it, and the JVM is given that **file**:"
-msgstr ""
+msgstr "**네이티브 라이브러리.** 1.1.0부터 jar에 있으며, [자체 라이브러리](1)를 쓸 때(와 1.0.0에서)만 필요합니다: 프로그램을 실행할 플랫폼용 `kmipkit_c` A.B.C의 아카이브 `kmipkit_c-A.B.C-<platform>.tar.gz`(Windows에서는 `.zip`)이며, jar를 생성한 ABI의 것으로, 생성에 쓴 릴리스이거나 더 새로운 것이어야 합니다([라이브러리와 jar](2)). 플랫폼은 `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`, `windows-x86_64`입니다([각각 실행되는 시스템](3)). 어디에든 푸세요. 라이브러리는 그중 파일 하나이며, JVM에 그 **파일**을 지정합니다:"
 
 #: docs/java/install.md
 msgid "`-Dkmipkit.library.path` names the file, not its directory ([finding the native library](1)). The headers, the static library and `kmipkit.pc` of the archive are for C programs: Java needs none of them. [What to ship](2) is the same as for a build."
-msgstr ""
+msgstr "`-Dkmipkit.library.path`는 디렉터리가 아니라 파일을 지정합니다([네이티브 라이브러리 찾기](1)). 아카이브의 헤더, 정적 라이브러리, `kmipkit.pc`는 C 프로그램을 위한 것이며 Java에는 하나도 필요 없습니다. [배포할 것](2)은 빌드한 경우와 같습니다."
 
 #: docs/java/install.md
 msgid "**The jar, without Maven Central.** The release has `kmipkit-X.Y.Z.jar`, `kmipkit-X.Y.Z-sources.jar`, `kmipkit-X.Y.Z-javadoc.jar` and `kmipkit-X.Y.Z.pom`: the files Maven Central serves, without their signatures. A program run by hand needs only the jar, on the class path; the jar has no dependency. To use them from Maven or Gradle without Maven Central, put them in the local Maven repository:"
-msgstr ""
+msgstr "**Maven Central 없이 jar.** 릴리스에는 `kmipkit-X.Y.Z.jar`, `kmipkit-X.Y.Z-sources.jar`, `kmipkit-X.Y.Z-javadoc.jar`, `kmipkit-X.Y.Z.pom`이 있습니다. Maven Central이 제공하는 파일이며 그 서명은 없습니다. 직접 실행하는 프로그램에는 클래스 경로에 jar만 있으면 됩니다. jar에는 의존성이 없습니다. Maven Central 없이 Maven이나 Gradle에서 사용하려면 로컬 Maven 저장소에 두세요:"
 
 #: docs/java/install.md
 msgid "The project then depends on `io.github.kmipkit:kmipkit` as in [the section above](1), reading `mavenLocal()`."
-msgstr ""
+msgstr "그러면 프로젝트는 [위의 절](1)처럼 `mavenLocal()`을 읽어 `io.github.kmipkit:kmipkit`에 의존합니다."
 
 #: docs/java/install.md
 msgid "For a platform no C release has an archive for, a library that links to the system's OpenSSL everywhere, or a commit that is not released. The jar `mvn install` makes has no C library inside (the release puts it in with `-Dkmipkit.native=<directory>`): the program is given the one cargo builds."
-msgstr ""
+msgstr "C 릴리스에 아카이브가 없는 플랫폼, 어디서나 시스템의 OpenSSL에 링크하는 라이브러리, 릴리스되지 않은 커밋을 위한 것입니다. `mvn install`이 만드는 jar 안에는 C 라이브러리가 없습니다(릴리스는 `-Dkmipkit.native=<directory>`로 넣음). 프로그램에는 cargo가 빌드한 것을 줍니다."
 
 #: docs/java/install.md
 msgid "`--release` is the build to deploy: about a tenth of the size of the debug build that `cargo build -p kmipkit-ffi` leaves in `target/debug/`, which is over 100 MB on Linux. Both behave the same."
-msgstr ""
+msgstr "`--release`가 배포할 빌드입니다. `cargo build -p kmipkit-ffi`가 `target/debug/`에 두는, Linux에서 100 MB가 넘는 디버그 빌드의 10분의 1 정도 크기입니다. 둘의 동작은 같습니다."
 
 #: docs/java/install.md
 msgid "`mvn install` compiles the classes, makes three jars in `bindings/java/target/` and copies them to the local Maven repository (`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`):"
-msgstr ""
+msgstr "`mvn install`은 클래스를 컴파일하고, `bindings/java/target/`에 jar 세 개를 만들고, 로컬 Maven 저장소(`~/.m2/repository/io/github/kmipkit/kmipkit/1.5.1/`)에 복사합니다:"
 
 #: docs/java/install.md
 msgid "Its sources, for the IDE."
-msgstr ""
+msgstr "IDE를 위한 소스."
 
 #: docs/java/install.md
 msgid "Its Javadoc, for the IDE."
-msgstr ""
+msgstr "IDE를 위한 Javadoc."
 
 #: docs/java/install.md
 msgid "`-DskipTests` skips the tests of the binding, which need the debug build of the native library and of the test server (`cargo build -p kmipkit-ffi -p kmipkit-test-server`); without the flag, `mvn install` runs them ([how it is tested](1)). A jar built at a commit after a release still says the version of its `pom.xml`, which is the last release's until the next one is prepared: in the local Maven repository it takes the place of the released jar of that version."
-msgstr ""
+msgstr "`-DskipTests`는 네이티브 라이브러리와 테스트 서버의 디버그 빌드(`cargo build -p kmipkit-ffi -p kmipkit-test-server`)가 필요한 바인딩의 테스트를 건너뜁니다. 플래그가 없으면 `mvn install`이 테스트를 실행합니다([테스트하는 방법](1)). 릴리스 뒤의 커밋에서 빌드한 jar도 `pom.xml`의 버전을 말하며, 다음 릴리스를 준비할 때까지 이는 마지막 릴리스의 것입니다. 로컬 Maven 저장소에서 그 버전으로 릴리스된 jar의 자리를 차지합니다."
 
 #: docs/java/install.md
 msgid "**Kotlin and Scala** call the same classes: there is nothing Java-only in the interface (no annotation processor, no reflection asked of the caller). The classes carry no nullability annotations, so Kotlin sees platform types; the Javadoc of each method says when it returns null. Neither language is tested by this project."
-msgstr ""
+msgstr "**Kotlin과 Scala**는 같은 클래스를 호출합니다. 인터페이스에는 Java에만 있는 것이 없습니다(애너테이션 프로세서도, 호출자에게 요구하는 리플렉션도 없음). 클래스에는 널 허용 여부 애너테이션이 없으므로 Kotlin은 플랫폼 타입으로 봅니다. 널을 반환하는 경우는 메서드마다 Javadoc이 말합니다. 이 프로젝트는 두 언어를 테스트하지 않습니다."
 
 #: docs/java/install.md
 msgid "Native access"
-msgstr ""
+msgstr "네이티브 접근"
 
 #: docs/java/install.md
 msgid "The binding calls native code, which Java treats as a *restricted* operation: the JVM wants to be told that the program allows it."
-msgstr ""
+msgstr "바인딩은 네이티브 코드를 호출하며, Java는 이를 *제한된* 작업으로 다룹니다. JVM은 프로그램이 이를 허용한다는 말을 듣기를 원합니다."
 
 #: docs/java/install.md
 msgid "The jar is on"
-msgstr ""
+msgstr "jar가 있는 곳"
 
 #: docs/java/install.md
 msgid "The class path (`-cp`, the usual case)"
-msgstr ""
+msgstr "클래스 경로(`-cp`, 일반적인 경우)"
 
 #: docs/java/install.md
 msgid "The module path (`--module-path`)"
-msgstr ""
+msgstr "모듈 경로(`--module-path`)"
 
 #: docs/java/install.md
 msgid "`ALL-UNNAMED` allows native calls to everything on the class path, not only to this jar: the class path has no finer grain. The module path has, and names this library alone."
-msgstr ""
+msgstr "`ALL-UNNAMED`는 이 jar만이 아니라 클래스 경로에 있는 모든 것에 네이티브 호출을 허용합니다. 클래스 경로에서는 더 세밀하게 지정할 수 없습니다. 모듈 경로에서는 할 수 있으며, 이 라이브러리만 지정합니다."
 
 #: docs/java/install.md
 msgid "**Without the flag** Java 22 to 25 still run the program, and print this on standard error the first time the library is used:"
-msgstr ""
+msgstr "**플래그가 없어도** Java 22부터 25까지는 프로그램을 실행하며, 라이브러리를 처음 사용할 때 표준 오류에 다음을 출력합니다:"
 
 #: docs/java/install.md
 msgid "As the last line says, a later Java will refuse instead of warning. Java 24 and later can be told to refuse already, which is what that future looks like:"
-msgstr ""
+msgstr "마지막 줄이 말하는 대로, 이후의 Java는 경고하는 대신 거부합니다. Java 24 이상에는 지금부터 거부하라고 지정할 수 있으며, 앞으로의 모습은 다음과 같습니다:"
 
 #: docs/java/install.md
 msgid "So: give the flag now, wherever the JVM is started."
-msgstr ""
+msgstr "그러므로 JVM을 시작하는 곳 어디서든 지금 플래그를 지정하세요."
 
 #: docs/java/install.md
 msgid "Started by"
-msgstr ""
+msgstr "시작하는 방법"
 
 #: docs/java/install.md
 msgid "Where the flag goes"
-msgstr ""
+msgstr "플래그를 넣는 곳"
 
 #: docs/java/install.md
 msgid "`java` on a command line or in a script"
-msgstr ""
+msgstr "명령줄이나 스크립트의 `java`"
 
 #: docs/java/install.md
 msgid "On the command line, before `-cp` or `-jar`."
-msgstr ""
+msgstr "명령줄에서 `-cp`나 `-jar` 앞."
 
 #: docs/java/install.md
 msgid "The same; or the line `Enable-Native-Access: ALL-UNNAMED` in the manifest of `app.jar` itself."
-msgstr ""
+msgstr "같음. 또는 `app.jar` 자체의 매니페스트에 `Enable-Native-Access: ALL-UNNAMED` 줄."
 
 #: docs/java/install.md
 msgid "Something that hides the command line"
-msgstr ""
+msgstr "명령줄을 숨기는 것"
 
 #: docs/java/install.md
 msgid "The environment variable `JDK_JAVA_OPTIONS`, which the `java` launcher reads."
-msgstr ""
+msgstr "`java` 런처가 읽는 환경 변수 `JDK_JAVA_OPTIONS`."
 
 #: docs/java/install.md
 msgid "Maven Surefire, Gradle"
-msgstr ""
+msgstr "Maven Surefire, Gradle"
 
 #: docs/java/install.md
 msgid "`argLine`, `jvmArgs`: [above](1)."
-msgstr ""
+msgstr "`argLine`, `jvmArgs`: [위](1)."
 
 #: docs/java/install.md
 msgid "The manifest of `kmipkit-1.5.1.jar` has `Enable-Native-Access: ALL-UNNAMED` too, but Java reads that attribute only from the jar given to `java -jar`: it serves the command of the jar ([the probe](1)), and for a library on the class path it changes nothing."
-msgstr ""
+msgstr "`kmipkit-1.5.1.jar`의 매니페스트에도 `Enable-Native-Access: ALL-UNNAMED`가 있지만, Java는 `java -jar`에 준 jar에서만 그 속성을 읽습니다. jar의 명령([프로브](1))에는 도움이 되고, 클래스 경로에 있는 라이브러리로서는 아무것도 바꾸지 않습니다."
 
 #: docs/java/install.md
 msgid "The library is loaded the first time a class of the binding needs it, once per JVM. It is looked for in this order:"
-msgstr ""
+msgstr "라이브러리는 바인딩의 클래스에 처음 필요할 때 JVM마다 한 번 로드합니다. 다음 순서로 찾습니다:"
 
 #: docs/java/install.md
 msgid "The file named by the system property `kmipkit.library.path`"
-msgstr ""
+msgstr "시스템 속성 `kmipkit.library.path`가 지정하는 파일"
 
 #: docs/java/install.md
 msgid "A deployment that knows where it put the file: `-Dkmipkit.library.path=/opt/app/lib/libkmipkit_c.so`"
-msgstr ""
+msgstr "파일을 둔 곳을 아는 배포: `-Dkmipkit.library.path=/opt/app/lib/libkmipkit_c.so`"
 
 #: docs/java/install.md
 msgid "The same, when the command line is not yours."
-msgstr ""
+msgstr "명령줄을 바꿀 수 없을 때의 같은 것."
 
 #: docs/java/install.md
 msgid "Where the system's loader looks for a library called `kmipkit_c`"
-msgstr ""
+msgstr "시스템의 로더가 `kmipkit_c`라는 라이브러리를 찾는 곳"
 
 #: docs/java/install.md
 msgid "A library installed on the system: `LD_LIBRARY_PATH` and the system's directories on Linux, `DYLD_LIBRARY_PATH` on macOS, the directory of the program and `PATH` on Windows."
-msgstr ""
+msgstr "시스템에 설치된 라이브러리: Linux에서는 `LD_LIBRARY_PATH`와 시스템의 디렉터리, macOS에서는 `DYLD_LIBRARY_PATH`, Windows에서는 프로그램의 디렉터리와 `PATH`."
 
 #: docs/java/install.md
 msgid "The directories of `java.library.path`"
-msgstr ""
+msgstr "`java.library.path`의 디렉터리"
 
 #: docs/java/install.md
 msgid "From 1.1.0 on, the one inside the jar"
-msgstr ""
+msgstr "1.1.0부터, jar 안에 있는 것"
 
 #: docs/java/install.md
 msgid "Everything else: [the library inside the jar](1)."
-msgstr ""
+msgstr "나머지 모두: [jar 안의 라이브러리](1)."
 
 #: docs/java/install.md
 msgid "The first two name the **file**, not its directory. A file named and not found, or not usable, is an error at once; the search does not go on to the next row. A library found in rows 3 and 4 wins over the jar's, so that one an administrator installed is the one used; if it is of another ABI than the jar's, the jar's is used instead."
-msgstr ""
+msgstr "처음 둘은 디렉터리가 아니라 **파일**을 지정합니다. 지정했는데 없거나 사용할 수 없는 파일은 바로 오류이며, 다음 행으로 넘어가지 않습니다. 3행과 4행에서 찾은 라이브러리는 관리자가 설치한 것을 사용하도록 jar의 것보다 우선합니다. ABI가 jar의 것과 다르면 대신 jar의 것을 사용합니다."
 
 #: docs/java/install.md
 msgid "The file's own dependencies are found by the system, not by Java: OpenSSL 3 must be where the system's loader finds it, unless the library carries it (the jar's on macOS and Windows, its second one on Linux, and the macOS and Windows archives of a C release do). For a library built from source on Windows, that means the directory of OpenSSL's DLLs in `PATH` (`C:\\Program Files\\OpenSSL\\bin` in the project's tests)."
-msgstr ""
+msgstr "파일 자체의 의존성은 Java가 아니라 시스템이 찾습니다. 라이브러리에 OpenSSL 3이 들어 있지 않으면(macOS와 Windows에서 jar의 것, Linux에서 jar의 두 번째 것, C 릴리스의 macOS와 Windows 아카이브에는 들어 있음) 시스템의 로더가 찾는 곳에 있어야 합니다. Windows에서 소스로 빌드한 라이브러리라면 OpenSSL의 DLL 디렉터리가 `PATH`에 있어야 한다는 뜻입니다(프로젝트의 테스트에서는 `C:\\Program Files\\OpenSSL\\bin`)."
 
 #: docs/java/install.md
 msgid "Only 64-bit systems are supported: the binding refuses to load on a 32-bit JVM."
-msgstr ""
+msgstr "64비트 시스템만 지원합니다. 바인딩은 32비트 JVM에서 로드를 거부합니다."
 
 #: docs/java/install.md
 msgid "A library that cannot be used fails no class of the binding: every use of it throws the same `UnsatisfiedLinkError`, which names the file and why."
-msgstr ""
+msgstr "사용할 수 없는 라이브러리가 바인딩의 클래스를 실패하게 하지는 않습니다. 사용할 때마다 파일과 이유를 말하는 같은 `UnsatisfiedLinkError`를 던집니다."
 
 #: docs/java/install.md
 msgid "When it is not found, see [troubleshooting](1)."
-msgstr ""
+msgstr "찾지 못하면 [문제 해결](1)을 참고하세요."
 
 #: docs/java/install.md
 msgid "The library inside the jar"
-msgstr ""
+msgstr "jar 안의 라이브러리"
 
 #: docs/java/install.md
 msgid "From 1.1.0 on, the jar has the C library of the same release of the repository for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` and `windows-x86_64`, in `native/<platform>/`, with OpenSSL's licence (`native/LICENSE-OpenSSL.txt`). Two on Linux, one elsewhere:"
-msgstr ""
+msgstr "1.1.0부터 jar에는 저장소의 같은 릴리스의 C 라이브러리가 `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`, `windows-x86_64`용으로 `native/<platform>/`에, OpenSSL의 라이선스(`native/LICENSE-OpenSSL.txt`)와 함께 있습니다. Linux에는 두 개, 다른 곳에는 한 개입니다:"
 
 #: docs/java/install.md
 msgid "`system`: linked to the system's OpenSSL 3"
-msgstr ""
+msgstr "`system`: 시스템의 OpenSSL 3에 링크함"
 
 #: docs/java/install.md
 msgid "`bundled`: OpenSSL built in"
-msgstr ""
+msgstr "`bundled`: OpenSSL이 내장됨"
 
 #: docs/java/install.md
 msgid "`KMIPKIT_OPENSSL=system` or `bundled` (or `-Dkmipkit.openssl=`) takes only that one; `system` on macOS or Windows is an error, as is any other value ([configuration](1)). `Kmip.openSslVersion()` says which OpenSSL is in use. A fix of OpenSSL reaches the `bundled` library only with a new release of the jar ([releases](2))."
-msgstr ""
+msgstr "`KMIPKIT_OPENSSL=system`이나 `bundled`(또는 `-Dkmipkit.openssl=`)는 그것만 사용합니다. macOS나 Windows에서 `system`은 다른 모든 값처럼 오류입니다([구성](1)). 사용 중인 OpenSSL은 `Kmip.openSslVersion()`이 말합니다. OpenSSL의 수정은 jar의 새 릴리스로만 `bundled` 라이브러리에 도달합니다([릴리스](2))."
 
 #: docs/java/install.md
 msgid "Java cannot load a library from inside a jar: it is copied to a new directory first, made by the process with a random name, readable only by its user where the system has POSIX permissions, under `java.io.tmpdir`. `-Dkmipkit.library.extractDir=<directory>` puts it elsewhere, for a `/tmp` mounted `noexec`. On Linux and macOS the copy is removed as soon as it is loaded, and the directory when the program ends. Windows does not let a loaded DLL be removed: the copy stays until a later start removes what no program uses any more (directories `kmipkit-native-*` older than an hour)."
-msgstr ""
+msgstr "Java는 jar 안에서 라이브러리를 로드할 수 없습니다. 먼저 `java.io.tmpdir` 아래에 프로세스가 임의의 이름으로 만든, 시스템에 POSIX 권한이 있으면 그 사용자만 읽을 수 있는 새 디렉터리로 복사합니다. `noexec`로 마운트한 `/tmp`를 위해 `-Dkmipkit.library.extractDir=<directory>`로 다른 곳에 둘 수 있습니다. Linux와 macOS에서는 로드하는 즉시 사본을 제거하고, 프로그램이 끝날 때 디렉터리를 제거합니다. Windows에서는 로드한 DLL을 제거할 수 없습니다. 이후의 시작이 어떤 프로그램도 더 이상 사용하지 않는 것(한 시간보다 오래된 `kmipkit-native-*` 디렉터리)을 제거할 때까지 사본이 남습니다."
 
 #: docs/java/install.md
 msgid "The jar of kmipkit-agility does the same for its library, and takes the OpenSSL the core's took ([agility](1))."
-msgstr ""
+msgstr "kmipkit-agility의 jar도 자신의 라이브러리에 같은 일을 하며, 코어의 것이 사용한 OpenSSL을 사용합니다([암호 민첩성](1))."
 
 #: docs/java/install.md
 msgid "A library built from source, one with a newer OpenSSL, or one for a platform the jar does not cover: name it with `-Dkmipkit.library.path` or `KMIPKIT_LIBRARY`, or install it where the system finds libraries (rows 1 to 4 above). From the archive of a C release, as 1.0.0 needed: [from a release's files](1)."
-msgstr ""
+msgstr "소스에서 빌드한 라이브러리, 더 새로운 OpenSSL이 있는 것, jar가 다루지 않는 플랫폼용: `-Dkmipkit.library.path`나 `KMIPKIT_LIBRARY`로 지정하거나, 시스템이 라이브러리를 찾는 곳에 설치하세요(위의 1행부터 4행까지). 1.0.0에 필요했던 대로 C 릴리스의 아카이브에서: [릴리스의 파일에서](1)."
 
 #: docs/java/install.md
 msgid "The library and the jar"
-msgstr ""
+msgstr "라이브러리와 jar"
 
 #: docs/java/install.md
 msgid "The jar is generated for one binary interface of the C library, its ABI (`Abi.ABI_VERSION`, `2` today). When the library is loaded, the jar asks it its ABI (`kmip_abi_version()`) and refuses one of another, unless the system property `kmipkit.library.checkAbi` is `false` ([troubleshooting](1)). `Kmip.abiVersion()` gives the ABI of the library loaded, `Kmip.libraryVersion()` its version, and `Kmip.libraryPath()` (from 1.3.0 on) its file ([diagnostics](2)), for information."
-msgstr ""
+msgstr "jar는 C 라이브러리의 한 바이너리 인터페이스, 즉 ABI(`Abi.ABI_VERSION`, 현재 `2`)를 위해 생성됩니다. 라이브러리를 로드할 때 jar는 그 ABI를 묻고(`kmip_abi_version()`), 시스템 속성 `kmipkit.library.checkAbi`가 `false`가 아니면 다른 ABI의 것을 거부합니다([문제 해결](1)). 참고용으로 `Kmip.abiVersion()`은 로드한 라이브러리의 ABI를, `Kmip.libraryVersion()`은 그 버전을, `Kmip.libraryPath()`(1.3.0부터)는 그 파일을 줍니다([진단](2))."
 
 #: docs/java/install.md
 msgid "A jar and a library work together when they have the same ABI and the library is the release the jar was generated against, or a newer one ([releases](1)). The jar of `java-v1.5.1` and the library of `c-v1.5.1` are such a pair, and so are a jar and a library built from the same commit."
-msgstr ""
+msgstr "jar와 라이브러리는 ABI가 같고, 라이브러리가 jar의 생성에 쓴 릴리스이거나 더 새로운 것이면 함께 동작합니다([릴리스](1)). `java-v1.5.1`의 jar와 `c-v1.5.1`의 라이브러리가 그런 쌍이며, 같은 커밋에서 빌드한 jar와 라이브러리도 그렇습니다."
 
 #: docs/java/install.md
 msgid "The module path"
-msgstr ""
+msgstr "모듈 경로"
 
 #: docs/java/install.md
 msgid "The jar has no `module-info`: it is an automatic module named `io.github.kmipkit` (the `Automatic-Module-Name` of its manifest). A modular program writes `requires io.github.kmipkit;` and is started like this:"
-msgstr ""
+msgstr "jar에는 `module-info`가 없습니다. 이름이 `io.github.kmipkit`(매니페스트의 `Automatic-Module-Name`)인 자동 모듈입니다. 모듈식 프로그램은 `requires io.github.kmipkit;`을 쓰고 다음과 같이 시작합니다:"
 
 #: docs/java/install.md
 msgid "Loading the automatic module this way, with the flag naming it, was run by hand on Java 22 and 25. The tests of the project use the class path. A runtime image made with `jlink` was not tried: `jlink` does not take automatic modules."
-msgstr ""
+msgstr "플래그에 이름을 지정해 이렇게 자동 모듈을 로드하는 것은 Java 22와 25에서 직접 실행해 보았습니다. 프로젝트의 테스트는 클래스 경로를 사용합니다. `jlink`로 만든 런타임 이미지는 시험하지 않았습니다. `jlink`는 자동 모듈을 받지 않습니다."
 
 #: docs/java/install.md
 msgid "With the program's other jars. From 1.1.0 on it carries the native library: nothing else to ship."
-msgstr ""
+msgstr "프로그램의 다른 jar와 함께. 1.1.0부터 네이티브 라이브러리가 들어 있으므로 다른 것은 배포할 필요가 없습니다."
 
 #: docs/java/install.md
 msgid "The flag"
-msgstr ""
+msgstr "플래그"
 
 #: docs/java/install.md
 msgid "A library of your own, if any"
-msgstr ""
+msgstr "자체 라이브러리(있으면)"
 
 #: docs/java/install.md
 msgid "One build per system and processor the program runs on, of the jar's ABI ([the library and the jar](1)), named with `-Dkmipkit.library.path` unless it is on the system's path; and OpenSSL 3 on the machine, unless the library carries it."
-msgstr ""
+msgstr "프로그램을 실행할 시스템과 프로세서마다 빌드 하나이며, jar의 ABI여야 합니다([라이브러리와 jar](1)). 시스템의 경로에 있지 않으면 `-Dkmipkit.library.path`로 지정합니다. 그리고 라이브러리에 들어 있지 않으면 컴퓨터에 OpenSSL 3이 있어야 합니다."
 
 #: docs/java/install.md
 msgid "On Linux the native library also links to the C library it was built against (glibc): build it on a system no newer than the oldest it runs on. A build for musl (Alpine) is not tested."
-msgstr ""
+msgstr "Linux에서 네이티브 라이브러리는 빌드할 때의 C 라이브러리(glibc)에도 링크합니다. 실행할 가장 오래된 시스템보다 새롭지 않은 시스템에서 빌드하세요. musl(Alpine)용 빌드는 테스트하지 않습니다."
 
 #: docs/java/install.md
 msgid "On every change, and every week, `.github/workflows/java.yml` builds the native library and runs the whole test suite of the binding (`mvn install`) on six combinations:"
-msgstr ""
+msgstr "변경마다, 그리고 매주 `.github/workflows/java.yml`이 여섯 조합에서 네이티브 라이브러리를 빌드하고 바인딩의 테스트 모음 전체(`mvn install`)를 실행합니다:"
 
 #: docs/java/install.md
 msgid "Java 22"
-msgstr ""
+msgstr "Java 22"
 
 #: docs/java/install.md
 msgid "Java 25"
-msgstr ""
+msgstr "Java 25"
 
 #: docs/java/install.md
 msgid "The JDK is Eclipse Temurin. 22 is the oldest Java the binding runs on; 25 is the long-term-support release current when this was written. Other JDK builds and the versions between are not tested. What no job covers (Linux on arm64, musl, 32-bit systems) is in [platforms.md](1)."
-msgstr ""
+msgstr "JDK는 Eclipse Temurin입니다. 22는 바인딩이 실행되는 가장 오래된 Java이고, 25는 이 글을 쓸 때의 장기 지원 릴리스입니다. 다른 JDK 빌드와 그 사이의 버전은 테스트하지 않습니다. 어떤 작업도 다루지 않는 것(arm64의 Linux, musl, 32비트 시스템)은 [platforms.md](1)에 있습니다."
 
 #: bindings/java/examples/README.md
 msgid "Examples in Java"
-msgstr ""
+msgstr "Java 예제"
 
 #: bindings/java/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. They are the examples of the Rust library ([`crates/kmipkit/examples`](1)) and of the C library ([`crates/kmipkit-ffi/examples`](2)) written in Java: the same steps, the same output. The guide of the Java binding is [`docs/java.md`](3)."
-msgstr ""
+msgstr "어떤 KMIP 서버에서든 실행되는, 작업마다 하나씩 있는 완전한 프로그램입니다. 각각 위에서 아래로 읽고 복사할 수 있게 만든 파일 하나이며, 프로토콜을 알 필요는 전혀 없습니다. Rust 라이브러리([`crates/kmipkit/examples`](1))와 C 라이브러리([`crates/kmipkit-ffi/examples`](2))의 예제를 Java로 쓴 것입니다: 같은 단계, 같은 출력. Java 바인딩의 가이드는 [`docs/java.md`](3)입니다."
 
 #: bindings/java/examples/README.md
 msgid "They start their requests with the [shortcuts](1), the Rust client's calls with the same names in Java's case: `client.createAesKey(256).name(name).send()`. `Diagnostics.java` writes its requests in the request form instead (`client.create(new CreateRequest()...)`), the one every operation and every field has, and says when to use it."
-msgstr ""
+msgstr "요청은 [단축 호출](1), 즉 이름이 같고 Java의 표기를 따르는 Rust 클라이언트의 호출로 시작합니다: `client.createAesKey(256).name(name).send()`. `Diagnostics.java`는 대신 모든 작업과 모든 필드에 있는 요청 형식으로 요청을 작성하고(`client.create(new CreateRequest()...)`), 언제 쓰는지 말합니다."
 
 #: bindings/java/examples/README.md
 msgid "The first request: connect, have the server make a key, read it back, destroy it. It uses nothing of the other examples, so it can be copied as the main class of a new project."
-msgstr ""
+msgstr "첫 요청: 연결하고, 서버가 키를 만들게 하고, 다시 읽고, 파기합니다. 다른 예제의 것을 사용하지 않으므로 새 프로젝트의 메인 클래스로 복사할 수 있습니다."
 
 #: bindings/java/examples/README.md
 msgid "A setting of the program that comes from the KMS: a password read by its name when the program starts, and no start without it ([the guide](1))."
-msgstr ""
+msgstr "KMS에서 오는 프로그램의 설정: 프로그램이 시작할 때 이름으로 읽는 비밀번호. 이것 없이는 시작하지 않습니다([가이드](1))."
 
 #: bindings/java/examples/README.md
 msgid "The asynchronous pool: requests in flight as `CompletableFuture`s, without a thread waiting for each."
-msgstr ""
+msgstr "비동기 풀: 요청마다 스레드가 기다리지 않는, `CompletableFuture`로 된 처리 중인 요청."
 
 #: bindings/java/examples/README.md
 msgid "Two servers that need different things, with the same code: one as KMIP says, one with its server profile (Cosmian KMS 5.30.0); one request with a setting of its own. Each server is asked which product it is, and which profile there is for it."
-msgstr ""
+msgstr "필요한 것이 서로 다른 두 서버를 같은 코드로: 하나는 KMIP가 정한 대로, 하나는 그 서버 프로필(Cosmian KMS 5.30.0)로. 자체 설정이 있는 요청 하나. 서버마다 어떤 제품이고 어떤 프로필이 있는지 묻습니다."
 
 #: bindings/java/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_JAVA` set for `Kmip.enableLogging`). Written in the request form."
-msgstr ""
+msgstr "메시지를 추적하고, 보내기 전에 요청을 검증하고 미리 보고, 서버의 오류를 라이브러리의 오류와 구별하고, 오류의 힌트와 세부 정보를 읽고, 라이브러리의 로그를 켭니다(`KMIPKIT_LOG=debug`, 또는 `KMIP_LOG_TO_JAVA`를 설정하고 `Kmip.enableLogging`). 요청 형식으로 작성했습니다."
 
 #: bindings/java/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the probe](1)); nothing is left on the server, also after Ctrl-C. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables, and `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION` and `KMIP_PROBE_PRODUCT_VENDOR`, for a server that does not say what it is. The jar with `java -jar` is the same as a command."
-msgstr ""
+msgstr "프로그램 자체의 코드에서 서버에 표준 외에 필요한 것을 측정합니다([프로브](1)). Ctrl-C 뒤에도 서버에 아무것도 남기지 않습니다. 자체 변수는 `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR`, `KMIP_PROBE_READ_ONLY`이며, 자신이 무엇인지 말하지 않는 서버에는 `KMIP_PROBE_PRODUCT`, `KMIP_PROBE_PRODUCT_VERSION`, `KMIP_PROBE_PRODUCT_VENDOR`입니다. `java -jar`로 실행하는 jar는 명령으로 된 같은 것입니다."
 
 #: bindings/java/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`ClientOptions.requestHook`, [the guide](1))."
-msgstr ""
+msgstr "프로그램이 서버에 만들어 달라고 요청하는 키에 대한 규칙을 한곳에 둡니다. 요청마다 나가기 전에 보는 함수가 AES가 아닌 *Create*와 모든 *Create Key Pair*를 거부하고, *Create*의 키를 그룹에 넣습니다. *Register*, *Import*, *Derive Key*와 키를 만드는 다른 작업은 통과합니다(`ClientOptions.requestHook`, [가이드](1))."
 
 #: bindings/java/examples/README.md
 msgid "Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`io.github.kmipkit.telemetry.Telemetry`, [the guide](1)). It needs `opentelemetry-sdk` and `opentelemetry-sdk-testing` on the class path. From 1.2.0 on."
-msgstr ""
+msgstr "OpenTelemetry로 모든 호출의 메트릭과 스팬: 작업마다의 호출, 걸린 시간, 종류와 사유별 실패, 풀의 연결(`io.github.kmipkit.telemetry.Telemetry`, [가이드](1)). 클래스 경로에 `opentelemetry-sdk`와 `opentelemetry-sdk-testing`이 필요합니다. 1.2.0부터."
 
 #: bindings/java/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with Nimbus JOSE + JWT, which it needs on the class path (`com.nimbusds:nimbus-jose-jwt`) ([the guide](1)). From 1.3.0 on."
-msgstr ""
+msgstr "KMS를 절대 벗어나지 않는 키로 서명한 JSON Web Token과, 키가 바뀌는 동안에도 이를 검증하는 JWK Set: Nimbus JOSE + JWT를 사용하며, 클래스 경로에 필요합니다(`com.nimbusds:nimbus-jose-jwt`)([가이드](1)). 1.3.0부터."
 
 #: bindings/java/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS, with `SSLContext`; its certificate is made with Bouncy Castle, which it needs on the class path (`org.bouncycastle:bcpkix-jdk18on`) ([the guide](1)). From 1.3.0 on."
-msgstr ""
+msgstr "`SSLContext`를 쓰는, 개인 키가 KMS를 절대 벗어나지 않는 TLS 서버. 인증서는 클래스 경로에 필요한 Bouncy Castle로 만듭니다(`org.bouncycastle:bcpkix-jdk18on`)([가이드](1)). 1.3.0부터."
 
 #: bindings/java/examples/README.md
 msgid "A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](1)). It needs the identifier of the wrapping key on each server, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`; the second server is in `KMIP_TARGET_HOST`. From 1.3.0 on."
-msgstr ""
+msgstr "가는 동안 래핑되어 다른 KMIP 서버로 이전하는 키: 모의 실행, 이전, 그 보고서와 표([가이드](1)). 서버마다 래핑 키의 식별자인 `KMIP_WRAPPING_KEY`와 `KMIP_TARGET_WRAPPING_KEY`가 필요하며, 두 번째 서버는 `KMIP_TARGET_HOST`에 있습니다. 1.3.0부터."
 
 #: bindings/java/examples/README.md
 msgid "(Many names end with `Example` so that they do not hide a class of the binding, such as `Pool` or `Envelope`.)"
-msgstr ""
+msgstr "(`Pool`이나 `Envelope` 같은 바인딩의 클래스를 가리지 않도록 많은 이름이 `Example`로 끝납니다.)"
 
 #: bindings/java/examples/README.md
 msgid "The C library and the binding, from the root of the repository (Rust, Java 22 or later, Maven 3.9 or later):"
-msgstr ""
+msgstr "저장소의 루트에서 C 라이브러리와 바인딩(Rust, Java 22 이상, Maven 3.9 이상):"
 
 #: bindings/java/examples/README.md
 msgid "Each example is run as a source file: the `java` launcher compiles it in memory, and `Common.java` next to it when it uses it."
@@ -5701,7 +5701,7 @@ msgstr ""
 
 #: docs/java/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`insecureSkipVerification(true)`) has encryption without knowing who is at the other end."
-msgstr "**전송 중에.** 모든 것이 TLS 안에서 오갑니다. 검증을 끈 프로그램(`insecureSkipVerification(true)`)은 상대가 누구인지 모르는 채 암호화만 합니다."
+msgstr "**전송 중에.** 모든 것이 TLS 안에서 오갑니다. 검증을 끈 프로그램(`insecureSkipVerification(true)`)은 상대방이 누구인지 모르는 채 암호화만 합니다."
 
 #: docs/java/stability.md
 msgid "Stability of the Java interface"

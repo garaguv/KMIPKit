@@ -547,7 +547,7 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.requestHook`, [the guide](1))."
-msgstr ""
+msgstr "프로그램이 서버에 만들어 달라고 요청하는 키에 대한 규칙을 한곳에 둡니다. 요청마다 나가기 전에 보는 함수가 AES가 아닌 *Create*와 모든 *Create Key Pair*를 거부하고, *Create*의 키를 그룹에 넣습니다. *Register*, *Import*, *Derive Key*와 키를 만드는 다른 작업은 통과합니다(`Options.requestHook`, [가이드](1))."
 
 #: bindings/node/examples/README.md
 msgid "A column of a database sealed on write and opened on read, in SQLite (`node:sqlite`) with `EncryptedString`, and found by the fingerprint of a second column ([the guide](1)). It needs a server as `envelope.ts` does."

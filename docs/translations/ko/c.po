@@ -2771,7 +2771,7 @@ msgstr "`kmip_pool_free`. 빌려준 클라이언트를 닫으며, 각각은 여�
 
 #: docs/c/memory.md
 msgid "`kmip_async_pool_free`, which waits for what is in flight"
-msgstr "`kmip_async_pool_free`. 진행 중인 것을 기다림"
+msgstr "`kmip_async_pool_free`. 처리 중인 것을 기다림"
 
 #: docs/c/memory.md
 msgid "The library, for each `exchange` of a `kmip_async_transport`"
@@ -3259,7 +3259,7 @@ msgstr "완전한 프로그램은 [`key_lifecycle.c`](1)입니다."
 
 #: docs/c/keys.md
 msgid "**Create.** The server makes the key; it never has to leave it. The usage mask says what the key may do, and the server refuses the rest. `kmip_create_request_set_aes_key` fills the request as Rust's `client.create_aes_key(256)` does: a *Symmetric Key*, with *Cryptographic Algorithm* AES and *Cryptographic Length* 256 first in the list of attributes, to which the program adds the rest ([shortcuts](1))."
-msgstr "**만들기.** 서버가 키를 만들며, 키는 서버를 벗어날 필요가 전혀 없습니다. 용도 마스크는 키가 할 수 있는 일을 말하고, 서버는 나머지를 거부합니다. `kmip_create_request_set_aes_key`는 Rust의 `client.create_aes_key(256)`처럼 요청을 채웁니다: *Symmetric Key*와, 속성 목록의 맨 앞에 *Cryptographic Algorithm* AES와 *Cryptographic Length* 256. 프로그램은 여기에 나머지를 추가합니다([단축 호출](1))."
+msgstr "**만들기.** 서버가 키를 만들며, 키는 서버를 벗어날 필요가 전혀 없습니다. 사용 마스크는 키가 할 수 있는 일을 말하고, 서버는 나머지를 거부합니다. `kmip_create_request_set_aes_key`는 Rust의 `client.create_aes_key(256)`처럼 요청을 채웁니다: *Symmetric Key*와, 속성 목록의 맨 앞에 *Cryptographic Algorithm* AES와 *Cryptographic Length* 256. 프로그램은 여기에 나머지를 추가합니다([단축 호출](1))."
 
 #: docs/c/keys.md
 msgid "Written field by field, the same request is:"
@@ -3307,7 +3307,7 @@ msgstr "`KMIP_REVOCATION_REASON_CODE_KEY_COMPROMISE`이면 키는 *Deactivated* 
 
 #: docs/c/keys.md
 msgid "A key pair is two objects. Each gets its own usage mask; what both share goes in the common attributes. `kmip_create_key_pair_request_set_algorithm` puts the algorithm and the length in the common attributes, as Rust's `client.create_key_pair(algorithm, length)` does. The whole program is [`sign.c`](1)."
-msgstr "키 쌍은 객체 두 개입니다. 각각 자체 용도 마스크를 받으며, 둘에 공통된 것은 공통 속성에 들어갑니다. `kmip_create_key_pair_request_set_algorithm`은 Rust의 `client.create_key_pair(algorithm, length)`처럼 알고리즘과 길이를 공통 속성에 넣습니다. 완전한 프로그램은 [`sign.c`](1)입니다."
+msgstr "키 쌍은 객체 두 개입니다. 각각 자체 사용 마스크를 받으며, 둘에 공통된 것은 공통 속성에 들어갑니다. `kmip_create_key_pair_request_set_algorithm`은 Rust의 `client.create_key_pair(algorithm, length)`처럼 알고리즘과 길이를 공통 속성에 넣습니다. 완전한 프로그램은 [`sign.c`](1)입니다."
 
 #: docs/c/keys.md
 msgid "Other kinds of key are the same functions with other arguments. An elliptic curve pair names its curve in *Cryptographic Domain Parameters*, an attribute of both keys; a symmetric key of another algorithm is `kmip_create_request_set_symmetric_key` (Rust's `create_symmetric_key(algorithm, length)`):"
@@ -3519,7 +3519,7 @@ msgstr "서버가 거부합니다: `KMIP_STATUS_SERVER`. 변조는 이렇게 드
 
 #: docs/c/cryptography.md
 msgid "Needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT` and `_DECRYPT` in its usage mask, and to be active."
-msgstr "용도 마스크에 `KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT`와 `_DECRYPT`가 있어야 하고, 활성 상태여야 합니다."
+msgstr "사용 마스크에 `KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT`와 `_DECRYPT`가 있어야 하고, 활성 상태여야 합니다."
 
 #: docs/c/cryptography.md
 msgid "Both the plaintext and the ciphertext of a response are erased when the response is freed: the library cannot tell which of the two a *Data* field holds."
@@ -4175,7 +4175,7 @@ msgstr "`make`가 빌드한 라이브러리에 링크하고 빌드한 곳(`targe
 
 #: docs/c/troubleshooting.md
 msgid "`kmip_connect` fails with `KMIP_STATUS_TLS`, and the message says that the certificate of the other end was not accepted, with OpenSSL's reason (`self-signed certificate in certificate chain`, `unable to get local issuer certificate`); `kmip_error_detail` has OpenSSL's errors (`certificate verify failed`). Without `ca_file`, against the test server:"
-msgstr "`kmip_connect`가 `KMIP_STATUS_TLS`로 실패하고, 메시지는 상대의 인증서를 받아들이지 않았다고 OpenSSL의 이유와 함께 말합니다(`self-signed certificate in certificate chain`, `unable to get local issuer certificate`). OpenSSL의 오류는 `kmip_error_detail`에 있습니다(`certificate verify failed`). `ca_file` 없이 테스트 서버를 상대로:"
+msgstr "`kmip_connect`가 `KMIP_STATUS_TLS`로 실패하고, 메시지는 상대방의 인증서를 받아들이지 않았다고 OpenSSL의 이유와 함께 말합니다(`self-signed certificate in certificate chain`, `unable to get local issuer certificate`). OpenSSL의 오류는 `kmip_error_detail`에 있습니다(`certificate verify failed`). `ca_file` 없이 테스트 서버를 상대로:"
 
 #: docs/c/troubleshooting.md
 msgid "`ca_file` (or `ca_pem`) is the authority that signed the server's certificate, in PEM. A KMIP server almost always has a certificate of a private authority, which the system's authorities do not have: ask the server's administrator for it. `kmip_error_nothing_was_sent` is true for this failure: the server received no request."
@@ -4183,7 +4183,7 @@ msgstr "`ca_file`(또는 `ca_pem`)은 서버의 인증서에 서명한 인증 �
 
 #: docs/c/troubleshooting.md
 msgid "`KMIP_STATUS_TLS`: the certificate of the other end was not accepted (`hostname mismatch`). The certificate is trusted, but it is not for the name connected to. With `server_name` set to a name the test server's certificate does not have:"
-msgstr "`KMIP_STATUS_TLS`: 상대의 인증서를 받아들이지 않았습니다(`hostname mismatch`). 인증서는 신뢰하지만 연결한 이름의 것이 아닙니다. `server_name`을 테스트 서버의 인증서에 없는 이름으로 설정하면:"
+msgstr "`KMIP_STATUS_TLS`: 상대방의 인증서를 받아들이지 않았습니다(`hostname mismatch`). 인증서는 신뢰하지만 연결한 이름의 것이 아닙니다. `server_name`을 테스트 서버의 인증서에 없는 이름으로 설정하면:"
 
 #: docs/c/troubleshooting.md
 msgid "Connect with the name that is in the certificate, or, when connecting by IP address or through a tunnel, set `server_name` to it. `insecure_skip_verification` makes the error go away by not checking the server at all: for a test with throwaway certificates, not for this ([connecting](1))."
@@ -5283,7 +5283,7 @@ msgstr "프로그램: [`batch.c`](1). 저장소의 테스트 서버를 상대로
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_add_<operation>`** takes the request structure of the operation, copies it, and gives a receipt: a number to ask for that request's result with. It fails for what it cannot read (a structure without its `_INIT`, a required field that is missing: `KMIP_STATUS_INVALID_ARGUMENT`), and for a request that the KMIP version of the connection does not have or that cannot be written (`KMIP_STATUS_INVALID_REQUEST`). The batch then keeps the others."
-msgstr "**`kmip_batch_add_<operation>`** 은 작업의 요청 구조체를 받아 복사하고, 그 요청의 결과를 요청할 때 쓰는 숫자인 영수증을 줍니다. 읽을 수 없는 것(`_INIT`이 없는 구조체, 빠진 필수 필드: `KMIP_STATUS_INVALID_ARGUMENT`)과, 연결의 KMIP 버전에 없거나 쓸 수 없는 요청(`KMIP_STATUS_INVALID_REQUEST`)이면 실패합니다. 그때 배치는 나머지를 유지합니다."
+msgstr "**`kmip_batch_add_<operation>`** 은 작업의 요청 구조체를 받아 복사하고, 그 요청의 결과를 요청할 때 쓰는 숫자인 접수 번호를 줍니다. 읽을 수 없는 것(`_INIT`이 없는 구조체, 빠진 필수 필드: `KMIP_STATUS_INVALID_ARGUMENT`)과, 연결의 KMIP 버전에 없거나 쓸 수 없는 요청(`KMIP_STATUS_INVALID_REQUEST`)이면 실패합니다. 그때 배치는 나머지를 유지합니다."
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_send`** sends the batch, once: after that it takes no more requests and is not sent again (`KMIP_STATUS_INVALID_REQUEST`); free it and make another. If the error says that nothing was sent (`kmip_error_nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
@@ -5291,11 +5291,11 @@ msgstr "**`kmip_batch_send`** 는 배치를 한 번 보냅니다. 그 뒤에는 
 
 #: docs/c/batches.md
 msgid "**`kmip_batch_get_<operation>`** fills the response structure of the operation from the results. The receipt must be one of that operation: another is `KMIP_STATUS_INVALID_ARGUMENT`, not a wrong structure."
-msgstr "**`kmip_batch_get_<operation>`** 은 결과에서 작업의 응답 구조체를 채웁니다. 영수증은 그 작업의 것이어야 합니다. 다른 것이면 틀린 구조체가 아니라 `KMIP_STATUS_INVALID_ARGUMENT`입니다."
+msgstr "**`kmip_batch_get_<operation>`** 은 결과에서 작업의 응답 구조체를 채웁니다. 접수 번호는 그 작업의 것이어야 합니다. 다른 것이면 틀린 구조체가 아니라 `KMIP_STATUS_INVALID_ARGUMENT`입니다."
 
 #: docs/c/batches.md
 msgid "**A receipt is of its batch.** Another batch and its results refuse it, with `KMIP_STATUS_INVALID_ARGUMENT`. It is a number to give back, and nothing else: not the index of an array."
-msgstr "**영수증은 자신의 배치에 속합니다.** 다른 배치와 그 결과는 `KMIP_STATUS_INVALID_ARGUMENT`로 거부합니다. 돌려줄 숫자일 뿐이며 다른 것이 아닙니다. 배열의 인덱스가 아닙니다."
+msgstr "**접수 번호는 자신의 배치에 속합니다.** 다른 배치와 그 결과는 `KMIP_STATUS_INVALID_ARGUMENT`로 거부합니다. 돌려줄 숫자일 뿐이며 다른 것이 아닙니다. 배열의 인덱스가 아닙니다."
 
 #: docs/c/batches.md
 msgid "**`KMIP_ID_PLACEHOLDER`** with `KMIP_UNIQUE_IDENTIFIER_ID_PLACEHOLDER` is the *ID Placeholder*: the object of the last request of the batch that had one ([identifiers](1)). The server keeps it; the client never sees the identifier in between."
@@ -5475,11 +5475,11 @@ msgstr "바로 반환합니다. 응답은 직접 작성한 함수에 줍니다."
 
 #: docs/c/pools.md
 msgid "Yours: one per request in flight."
-msgstr "프로그램의 것: 진행 중인 요청마다 하나."
+msgstr "프로그램의 것: 처리 중인 요청마다 하나."
 
 #: docs/c/pools.md
 msgid "One, of the library, for every request in flight."
-msgstr "라이브러리의 것 하나로 진행 중인 모든 요청을 처리."
+msgstr "라이브러리의 것 하나로 처리 중인 모든 요청을 처리."
 
 #: docs/c/pools.md
 msgid "The same as for one client: `kmip_<operation>`, `kmip_retire`."
@@ -5571,7 +5571,7 @@ msgstr "기다리지 않고: 비동기 풀"
 
 #: docs/c/pools.md
 msgid "`kmip_async_<operation>` returns as soon as the request is read. The answer is given to a *completion function* of yours, on a thread the pool owns, where all the requests in flight advance: a hundred requests are one thread, not a hundred."
-msgstr "`kmip_async_<operation>`은 요청을 읽는 즉시 반환합니다. 응답은 풀이 소유한 스레드에서 직접 작성한 *완료 함수*에 주며, 진행 중인 모든 요청이 그 스레드에서 진행됩니다. 요청 백 개는 스레드 백 개가 아니라 하나입니다."
+msgstr "`kmip_async_<operation>`은 요청을 읽는 즉시 반환합니다. 응답은 풀이 소유한 스레드에서 직접 작성한 *완료 함수*에 주며, 처리 중인 모든 요청이 그 스레드에서 진행됩니다. 요청 백 개는 스레드 백 개가 아니라 하나입니다."
 
 #: docs/c/pools.md
 msgid "The completion functions, and what they share with the rest of the program:"
@@ -5667,7 +5667,7 @@ msgstr "받은 모든 요청에 응답이 오고 그 함수가 반환할 때까�
 
 #: docs/c/pools.md
 msgid "Cancels the requests in flight given with a `user` ([below](1)). From 1.4.0 on."
-msgstr "`user`와 함께 준 진행 중인 요청을 취소합니다([아래](1)). 1.4.0부터."
+msgstr "`user`와 함께 준 처리 중인 요청을 취소합니다([아래](1)). 1.4.0부터."
 
 #: docs/c/pools.md
 msgid "The KMIP version the pool speaks."
@@ -5719,7 +5719,7 @@ msgstr "다른 이벤트 루프에서 통지받을 방법(폴링할 파일 디�
 
 #: docs/c/pools.md
 msgid "`kmip_async_pool_cancel` cancels the requests in flight that were given with a `user`, and returns how many: give each request a `user` of its own to cancel one alone. It returns 0 if they had all been answered."
-msgstr "`kmip_async_pool_cancel`은 `user`와 함께 준 진행 중인 요청을 취소하고 몇 개인지 반환합니다. 하나만 취소하려면 요청마다 자체 `user`를 주세요. 모두 이미 응답받았으면 0을 반환합니다."
+msgstr "`kmip_async_pool_cancel`은 `user`와 함께 준 처리 중인 요청을 취소하고 몇 개인지 반환합니다. 하나만 취소하려면 요청마다 자체 `user`를 주세요. 모두 이미 응답받았으면 0을 반환합니다."
 
 #: docs/c/pools.md
 msgid "The completion function is still called once, on the pool's thread, soon after; it is what says that `user` can be freed. Its status is `KMIP_STATUS_CANCELLED`, unless the answer arrived first."
@@ -5759,7 +5759,7 @@ msgstr "한꺼번에 몇 개를 주든 **호출은 차례로 갑니다.**"
 
 #: docs/c/pools.md
 msgid "**It is one connection less for the others** until it is freed. If all are in use, `kmip_async_pool_get` waits for one, as long as `pool_wait_ms` says; it is a request in flight, which `kmip_async_pool_cancel` ends. A cancel that comes too late does not lose the client: the function is called with it."
-msgstr "해제할 때까지 **나머지가 쓸 연결이 하나 줄어듭니다.** 모두 사용 중이면 `kmip_async_pool_get`은 `pool_wait_ms`가 말하는 만큼 하나를 기다립니다. 이는 진행 중인 요청이며 `kmip_async_pool_cancel`로 끝낼 수 있습니다. 너무 늦은 취소가 클라이언트를 잃게 하지는 않습니다. 함수는 클라이언트와 함께 호출됩니다."
+msgstr "해제할 때까지 **나머지가 쓸 연결이 하나 줄어듭니다.** 모두 사용 중이면 `kmip_async_pool_get`은 `pool_wait_ms`가 말하는 만큼 하나를 기다립니다. 이는 처리 중인 요청이며 `kmip_async_pool_cancel`로 끝낼 수 있습니다. 너무 늦은 취소가 클라이언트를 잃게 하지는 않습니다. 함수는 클라이언트와 함께 호출됩니다."
 
 #: docs/c/pools.md
 msgid "**What you change through it is its own** (a credential, the settings, the trace, the request hook) and ends when it goes back."
@@ -5771,7 +5771,7 @@ msgstr "**연결이 끊기거나** 호출이 도중에 취소되면, 풀에서�
 
 #: docs/c/pools.md
 msgid "`kmip_async_client_free` never waits, and may be called in a completion function: the calls in flight end first."
-msgstr "`kmip_async_client_free`는 절대 기다리지 않으며 완료 함수에서 호출할 수 있습니다. 진행 중인 호출이 먼저 끝납니다."
+msgstr "`kmip_async_client_free`는 절대 기다리지 않으며 완료 함수에서 호출할 수 있습니다. 처리 중인 호출이 먼저 끝납니다."
 
 #: docs/c/pools.md
 msgid "`kmip_async_pool_free` closes the clients too: from then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is sent. It does not wait for them to be freed, and the connection of each, and the thread of the pool, end when the last of them is. Free them before, for nothing to be left."
@@ -6079,7 +6079,7 @@ msgstr "그 서버가 연결해 온 주소. `kmip_string_free`로 해제합니�
 
 #: docs/c/server-requests.md
 msgid "The next bytes of what comes before the TLS handshake, as many as asked for ([behind a balancer](1)). From 1.5.0 on."
-msgstr "TLS 핸드셰이크 전에 오는 것의 다음 바이트들. 요청한 만큼 줍니다([밸런서 뒤에서](1)). 1.5.0부터."
+msgstr "TLS 핸드셰이크 전에 오는 것의 다음 바이트들. 요청한 만큼 줍니다([로드 밸런서 뒤에서](1)). 1.5.0부터."
 
 #: docs/c/server-requests.md
 msgid "The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread, so that a slow server holds no other."
@@ -6135,7 +6135,7 @@ msgstr "TLS를 그대로 전달하는 로드 밸런서는 TLS 핸드셰이크 �
 
 #: docs/c/server-requests.md
 msgid "The first of these reads starts the time of the handshake (`handshake_timeout_ms`), which is for all of them and the handshake together. Past it, the read fails with `KMIP_STATUS_TIMEOUT`; if the other end closes the connection before, with `KMIP_STATUS_CONNECTION`. After either the connection is of no use: `kmip_incoming_free`."
-msgstr "이 읽기 중 첫 번째가 핸드셰이크의 시간(`handshake_timeout_ms`)을 시작하며, 이 시간은 읽기 전부와 핸드셰이크를 합친 것입니다. 이를 넘으면 읽기는 `KMIP_STATUS_TIMEOUT`으로, 그 전에 상대가 연결을 닫으면 `KMIP_STATUS_CONNECTION`으로 실패합니다. 어느 쪽이든 그 뒤에는 연결을 쓸 수 없습니다: `kmip_incoming_free`."
+msgstr "이 읽기 중 첫 번째가 핸드셰이크의 시간(`handshake_timeout_ms`)을 시작하며, 이 시간은 읽기 전부와 핸드셰이크를 합친 것입니다. 이를 넘으면 읽기는 `KMIP_STATUS_TIMEOUT`으로, 그 전에 상대방이 연결을 닫으면 `KMIP_STATUS_CONNECTION`으로 실패합니다. 어느 쪽이든 그 뒤에는 연결을 쓸 수 없습니다: `kmip_incoming_free`."
 
 #: docs/c/server-requests.md
 msgid "`kmip_listener_close` stops a thread that accepts: the call that waits returns `KMIP_STATUS_LISTENER_CLOSED` within a few milliseconds (the library looks every 10 ms), whatever `accept_timeout_ms` says, and so does every call after it. The thread ends its loop there; the program waits for it, then frees the listener:"
@@ -7639,7 +7639,7 @@ msgstr "첫 호출 전에 초기화할 것도 마지막 호출 뒤에 정리할 
 
 #: docs/c/safety.md
 msgid "The library does not change what the program does with signals. A server that goes away while a request is in flight is `KMIP_STATUS_CONNECTION`, not a `SIGPIPE` (checked on Linux)."
-msgstr "라이브러리는 프로그램이 시그널을 다루는 방식을 바꾸지 않습니다. 요청이 진행되는 동안 서버가 없어지면 `SIGPIPE`가 아니라 `KMIP_STATUS_CONNECTION`입니다(Linux에서 확인함)."
+msgstr "라이브러리는 프로그램이 시그널을 다루는 방식을 바꾸지 않습니다. 요청을 처리하는 동안 서버가 없어지면 `SIGPIPE`가 아니라 `KMIP_STATUS_CONNECTION`입니다(Linux에서 확인함)."
 
 #: docs/c/safety.md
 msgid "Callbacks, and how long they must live"
@@ -7791,7 +7791,7 @@ msgstr "두 함수는 달리 지정하지 않으면 제한 없이 기다립니�
 
 #: docs/c/safety.md
 msgid "A request in flight of a `kmip_async_pool` can be cancelled ([how](1)); one of a `kmip_client`, lent by a `kmip_pool` or not, cannot."
-msgstr "`kmip_async_pool`의 진행 중인 요청은 취소할 수 있습니다([방법](1)). `kmip_client`의 요청은 `kmip_pool`이 빌려준 것이든 아니든 취소할 수 없습니다."
+msgstr "`kmip_async_pool`의 처리 중인 요청은 취소할 수 있습니다([방법](1)). `kmip_client`의 요청은 `kmip_pool`이 빌려준 것이든 아니든 취소할 수 없습니다."
 
 #: docs/c/safety.md
 msgid "Freed"

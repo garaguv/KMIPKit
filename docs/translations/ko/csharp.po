@@ -11,7 +11,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](1)); the 22 asked most also start with a shortcut named as in Rust (24 in all), `client.CreateAesKey(256).WithName(\"k\").Send()` ([shortcuts](2)). The server-to-client ones are answered ([guide](3))."
-msgstr ""
+msgstr "그 버전들의 클라이언트에서 서버로 가는 모든 작업이, 요청을 받는 `Client`의 메서드입니다([목록](1)). 가장 많이 요청하는 22개는 Rust와 이름이 같은 단축 호출(모두 24개)로도 시작합니다: `client.CreateAesKey(256).WithName(\"k\").Send()`([단축 호출](2)). 서버에서 클라이언트로 오는 것에는 응답합니다([가이드](3))."
 
 #: docs/csharp.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by `SslStream` or `HttpClient`."
@@ -99,7 +99,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "**A request** is a plain object: `CreateRequest`, `GetRequest`... A shortcut fills one (`.Request` gives it). Nothing happens until it is sent. Before that it can be checked (`.Validate()`, `client.ValidateRequest(request)`) and printed (`.Preview()`, `client.PreviewRequest(request)`) without a server ([diagnostics](1))."
-msgstr ""
+msgstr "**요청**은 평범한 객체입니다: `CreateRequest`, `GetRequest`... 단축 호출이 하나를 채웁니다(`.Request`가 이를 줌). 보낼 때까지 아무 일도 일어나지 않습니다. 그 전에 서버 없이 확인하고(`.Validate()`, `client.ValidateRequest(request)`) 출력할(`.Preview()`, `client.PreviewRequest(request)`) 수 있습니다([진단](1))."
 
 #: docs/csharp.md
 msgid "**A response** is an immutable managed object with the fields the specification gives that operation: `response.UniqueIdentifier`, `response.Object`, `response.Data`. It is a copy in .NET memory: it stays valid after the client is disposed."
@@ -111,7 +111,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "**The numbers of the protocol** (tags, enumeration values, mask bits) are `uint` constants in `KmipKit.Spec`: `ObjectType.SymmetricKey`, `Tag.CryptographicLength`. A structure of KMIP that is not a field of a request is an `Item`; the attributes of an object are an `Attributes` list ([requests, responses, attributes and items](1))."
-msgstr ""
+msgstr "**프로토콜의 숫자**(태그, 열거형 값, 마스크의 비트)는 `KmipKit.Spec`의 `uint` 상수입니다: `ObjectType.SymmetricKey`, `Tag.CryptographicLength`. 요청의 필드가 아닌 KMIP의 구조체는 `Item`이고, 객체의 속성은 `Attributes` 목록입니다([요청, 응답, 속성, 항목](1))."
 
 #: docs/csharp.md
 msgid "The names are the specification's in C# PascalCase: *Re-key* is `client.ReKey(key)` and `client.ReKey(new ReKeyRequest())`, *Unique Identifier* is `UniqueIdentifier`, *Import* is `client.Import(...)`, and *PKCS#11* *Interface* is `Pkcs11Request.Interface`."
@@ -227,7 +227,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`Encrypt`, `Decrypt`, `NewKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "다른 라이브러리로 옮길 수 있기를 원하는 프로그램은 하는 몇 가지 일(`Encrypt`, `Decrypt`, `NewKey`...)이 있는 자체 인터페이스 뒤에 이 라이브러리를 둡니다. 방법은 [도입](1)에 있습니다. 라이브러리의 어떤 것도 이를 방해하지 않습니다. 식별자는 텍스트이고, 키와 데이터는 `byte[]`로 나옵니다. 서버 쪽에 남는 것(키, 그 이름과 속성)은 이 라이브러리가 아니라 KMIP의 것이므로, 다른 모든 KMIP 클라이언트가 읽습니다."
 
 #: docs/csharp/install.md
 msgid "Part of the [C# guide](1). What the binding needs, how to add it to a .NET project, how it locates `kmipkit_c`, and how to build or ship it."
@@ -391,11 +391,11 @@ msgstr ""
 
 #: docs/csharp/install.md
 msgid "`kmipkit_c-system`: linked to the system's OpenSSL 3"
-msgstr ""
+msgstr "`kmipkit_c-system`: 시스템의 OpenSSL 3에 링크함"
 
 #: docs/csharp/install.md
 msgid "`kmipkit_c-bundled`: OpenSSL built in"
-msgstr ""
+msgstr "`kmipkit_c-bundled`: OpenSSL이 내장됨"
 
 #: docs/csharp/install.md
 msgid "`KMIPKIT_OPENSSL=system` or `bundled` takes only that one; `system` on macOS or Windows is an error, as is any other value ([configuration](1)). `Kmip.OpenSslVersion` says which OpenSSL is in use. A fix of OpenSSL reaches the `bundled` library only with a new release of the package ([releases](2)). The names differ from `kmipkit_c` so that a library of your own, with that name, is never mistaken for the package's."
