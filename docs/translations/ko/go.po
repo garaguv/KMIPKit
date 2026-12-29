@@ -1279,7 +1279,7 @@ msgstr "무언가를 쓰기 전에 보낼 수 없음을 알게 된 전송 계층
 
 #: docs/go/connecting.md
 msgid "Whatever else `exchange` returns as its error is the kind `StatusConnection` in the call, and the transport is closed. A `*kmipkit.Error` of another kind that a connection fails with is that of the call too, from 1.6.0 on: `StatusTimeout`, `StatusTLS` (the handshake failed, so that nothing was sent), `StatusHTTP` and `StatusInvalidResponse`. A time-out of Go (a `net.Error` whose `Timeout` is true, as `context.DeadlineExceeded`), alone or wrapped, is `StatusTimeout`."
-msgstr ""
+msgstr "`exchange`가 오류로 반환하는 다른 모든 것은 호출에서 종류 `StatusConnection`이며, 전송 계층을 닫습니다. 연결이 실패하면서 반환하는 다른 종류의 `*kmipkit.Error`는 1.6.0부터 호출의 종류도 됩니다: `StatusTimeout`, `StatusTLS`(핸드셰이크가 실패하여 아무것도 보내지 않음), `StatusHTTP`, `StatusInvalidResponse`. Go의 타임아웃(`context.DeadlineExceeded`처럼 `Timeout`이 참인 `net.Error`)은 단독이든 감싸여 있든 `StatusTimeout`입니다."
 
 #: docs/go/connecting.md
 msgid "`Exchange` runs on the goroutine that called the client, inside the call: [what such a function may do](1)."
@@ -1404,10 +1404,6 @@ msgstr "단축 호출은 프로그램이 가장 많이 쓰는 요청 24개이며
 #: docs/go/requests.md
 msgid "**A field no shortcut covers**: `ProtectionStorageMasks` of *Create*, `StorageStatusMask` and `ObjectGroupMember` of *Locate*, `Offset` of *Re-key*, a *Certificate Request* for *Certify*, data an earlier item of a batch produced. Either set it on the request a shortcut returned, or write the request whole."
 msgstr "**어떤 단축 호출도 다루지 않는 필드**: *Create*의 `ProtectionStorageMasks`, *Locate*의 `StorageStatusMask`와 `ObjectGroupMember`, *Re-key*의 `Offset`, *Certify*의 *Certificate Request*, 배치의 앞선 항목이 만든 데이터. 단축 호출이 반환한 요청에 설정하거나, 요청을 모두 쓰세요."
-
-#: docs/go/requests.md
-msgid "**An operation without a shortcut**: *Export*, *Check*, *Derive Key*, *Query*, *Hash*, *RNG Retrieve* and every other operation that is not among the 24 ([which have one](1))."
-msgstr "**단축 호출이 없는 작업**: *Export*, *Check*, *Derive Key*, *Query*, *Hash*, *RNG Retrieve*, 그리고 24개에 들지 않는 다른 모든 작업([있는 것](1))."
 
 #: docs/go/requests.md
 msgid "**A request built from data**, or by code that handles requests of any operation ([Send](1))."
@@ -1739,11 +1735,11 @@ msgstr "다른 객체로 가는 링크는 KMIP 2.0과 2.1에서는 *Link Type*�
 
 #: docs/go/requests.md
 msgid "In KMIP 3.0 a link may say the *Name* of the object instead of its identifier: `LinkAttributeTo` takes an `ID` (`kmipkit.NameID(\"new-key\")`), and `item.LinkedID()` gives the `ID`, with its kind. From 1.6.0 on."
-msgstr ""
+msgstr "KMIP 3.0에서 링크는 객체의 식별자 대신 *Name*을 말할 수 있습니다. `LinkAttributeTo`는 `ID`(`kmipkit.NameID(\"new-key\")`)를 받고, `item.LinkedID()`는 종류와 함께 `ID`를 줍니다. 1.6.0부터."
 
 #: docs/go/requests.md
 msgid "`item.ObjectType()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
-msgstr ""
+msgstr "`item.ObjectType()`은 항목으로 만든 관리 객체(*Symmetric Key*, *Certificate* 등)의 *Object Type*을 그 태그에서 알아내 알려 줍니다. 1.6.0부터."
 
 #: docs/go/requests.md
 msgid "Reading one: `Child(tag)` is the first item with the tag directly inside, `Children(tag)` all of them, `Find(tag)` searches the whole tree; each is `nil` (or empty) when there is none, and a method of a `nil` item returns nothing. `Equal(other)` is whether two items are the same, with all that is inside; a *Big Integer* is its bytes, so `01` is not `00 01` (from 1.6.0 on). A path reads in one line:"
@@ -1875,7 +1871,7 @@ msgstr "**클라이언트의 자격 증명은 추가하지 않습니다.** 메�
 
 #: docs/go/requests.md
 msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `Extensions` of a response go with it, and nothing else of its `ResponseInfo`. A request that the version cannot say is a `StatusInvalidRequest`, and an item that is not the payload of that operation a `StatusInvalidArgument`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
-msgstr ""
+msgstr "모든 작업에서 양방향으로 동작합니다. 프로그램의 전송 계층이 받거나 [요청 훅](1)이 보는 항목에서 요청을 만들 수도 있고, 스스로 응답하는 전송 계층을 위해 응답의 항목을 만들 수도 있습니다. 응답의 `Extensions`는 함께 들어가지만, `ResponseInfo`의 다른 것은 들어가지 않습니다. 버전이 나타낼 수 없는 요청은 `StatusInvalidRequest`이고, 그 작업의 페이로드가 아닌 항목은 `StatusInvalidArgument`입니다. 메시지의 나머지인 헤더와 배치 항목은 [태그로](2) 접근합니다."
 
 #: docs/go/requests.md
 msgid "A server that does not follow KMIP may answer something the response struct cannot hold, and the call fails with `StatusInvalidResponse`. `SendRaw` sends the request as always and returns the *Response Payload* as an item, unread. Nothing is set apart or rewritten: with `UnreadableAttributesKeep` in the call or the connection, the attributes a typed response would put in `UnreadAttributes` are still where the server put them ([profiles](1)):"
@@ -1906,14 +1902,12 @@ msgid "Every mask is a type whose bits combine with `|`: `CryptographicUsageMask
 msgstr "모든 마스크는 비트를 `|`로 합치는 타입입니다: `CryptographicUsageMaskEncrypt | CryptographicUsageMaskDecrypt`는 `Encrypt | Decrypt`로 출력됩니다."
 
 #: docs/go/requests.md
-msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. The other way round, for a name that a program reads from its configuration, `ValueFromName(TagHashingAlgorithm, \"SHA-256\")` and `TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `tag.InVersion(version)` does of a tag. `tag.WireName()` and `ValueWireName(tag, value)` give the name of JSON and XML; `AllTags()` is every tag, and `ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. All this from 1.6.0 on."
-msgstr ""
+msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. The other way round, for a name that a program reads from its configuration, `ValueFromName(TagHashingAlgorithm, \"SHA-256\")` and `TagFromName(\"Unique Identifier\")` take the name of the specification or that of JSON and XML (`SHA_256`, `UniqueIdentifier`), as it is written there; `ValueInVersion(tag, value, version)` says whether a version of KMIP has a value, as `tag.InVersion(version)` does of a tag. `tag.WireName()` and `ValueWireName(tag, value)` give the name of JSON and XML; `AllTags()` is every tag, and `ValuesOf(tag)` every value of the enumeration a tag holds, or every bit of its mask. A *PKCS#11 Function* and a *PKCS#11 Return Code* have the names of PKCS#11 (`C_Initialize`, `OK`), which a message has as their number. `ValueName`, `DescribeMask` and `tag.InVersion` were there before; the rest is from 1.6.0 on."
+msgstr "실행 중에 `ValueName(tag, value)`는 태그가 담는 열거형의 값(또는 마스크의 비트)의 이름을, `DescribeMask(tag, bits)`는 모든 비트의 이름을 줍니다. 둘 다 숫자에서 얻습니다. 반대로, 프로그램이 구성에서 읽는 이름을 위해, `ValueFromName(TagHashingAlgorithm, \"SHA-256\")`과 `TagFromName(\"Unique Identifier\")`는 명세의 이름이나 JSON과 XML의 이름(`SHA_256`, `UniqueIdentifier`)을 거기에 쓰인 그대로 받습니다. `ValueInVersion(tag, value, version)`은 `tag.InVersion(version)`이 태그에 대해 하는 것처럼 KMIP의 버전에 값이 있는지 알려 줍니다. `tag.WireName()`과 `ValueWireName(tag, value)`는 JSON과 XML의 이름을 줍니다. `AllTags()`는 모든 태그이고, `ValuesOf(tag)`는 태그가 담는 열거형의 모든 값, 또는 마스크의 모든 비트입니다. *PKCS#11 Function*과 *PKCS#11 Return Code*에는 PKCS#11의 이름(`C_Initialize`, `OK`)이 있으며, 메시지에는 그 번호로 들어갑니다. `ValueName`, `DescribeMask`, `tag.InVersion`은 전부터 있었고, 나머지는 1.6.0부터입니다."
 
 #: docs/go/requests.md
-#, fuzzy
-#| msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
 msgid "`LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
-msgstr "실행 중에 `ValueName(tag, value)`는 태그가 담는 열거형의 값(또는 마스크의 비트)의 이름을, `DescribeMask(tag, bits)`는 모든 비트의 이름을 줍니다. 둘 다 숫자에서 얻습니다. `LibraryVersion()`은 네이티브 라이브러리의 버전(`1.6.0`), `LibraryPath()`(1.3.0부터)는 그 파일, `ABIVersion()`은 그 바이너리 인터페이스(`2`. `ABI`여야 함), `ModuleVersion`은 이 모듈의 버전입니다."
+msgstr "`LibraryVersion()`은 네이티브 라이브러리의 버전(`1.6.0`), `LibraryPath()`(1.3.0부터)는 그 파일, `ABIVersion()`은 그 바이너리 인터페이스(`2`. `ABI`여야 함), `ModuleVersion`은 이 모듈의 버전입니다."
 
 #: docs/go/shortcuts.md
 msgid "Shortcuts: the Rust calls in Go"
@@ -1965,7 +1959,7 @@ msgstr "모든 시작 호출"
 
 #: docs/go/shortcuts.md
 msgid "The 24 calls every binding has ([the list](1)). Those of the other operations have no options ([below](2))."
-msgstr ""
+msgstr "모든 바인딩에 있는 호출 24개([목록](1)). 다른 작업의 호출에는 옵션이 없습니다([아래](2))."
 
 #: docs/go/shortcuts.md
 msgid "`kmipkit.NewSymmetricKeyRequest(algorithm, length, ...)`; sent at once: `client.CreateSymmetricKey(ctx, algorithm, length, ...)`"
@@ -1985,11 +1979,11 @@ msgstr "인수의 타입은 채우는 필드의 타입입니다: `ID`, `[]byte`�
 
 #: docs/go/shortcuts.md
 msgid "From 1.6.0 on there is one for each other operation too, which takes what Rust's takes. It has no options: the other fields are set in the request it returns."
-msgstr ""
+msgstr "1.6.0부터는 다른 작업마다 하나씩 있으며, Rust의 것과 같은 것을 받습니다. 옵션은 없습니다. 다른 필드는 이 함수가 반환하는 요청에서 지정합니다."
 
 #: docs/go/shortcuts.md
 msgid "The *Object Type* of `NewImportRequest` is read from the object, that of `NewCreateSplitKeyRequest` is *Split Key*, and the *Put Function* of `NewPutRequest` is *New*."
-msgstr ""
+msgstr "`NewImportRequest`의 *Object Type*은 객체에서 읽고, `NewCreateSplitKeyRequest`의 것은 *Split Key*이며, `NewPutRequest`의 *Put Function*은 *New*입니다."
 
 #: docs/go/shortcuts.md
 msgid "Every refinement"
@@ -2176,8 +2170,8 @@ msgid "`client.Retire` is a convenience of this library over standard operations
 msgstr "`client.Retire`는 표준 작업 위에 있는 이 라이브러리의 편의 기능이며 KMIP의 작업이 아닙니다. 객체 *State*의 *Get Attributes*(상태만 읽습니다. 라이브러리가 읽을 수 없는 응답의 속성은 옵션이 무엇이든 따로 둡니다), 상태가 *Active*일 때만 *Revoke*(KMIP 3.0에서는 사유가 침해가 아니면 *Deactivate*), 그리고 *Destroy*를 각각 별도의 메시지로 보냅니다. `kmipkit.WithState(kmipkit.StateDeactivated)`는 프로그램이 아는 상태를 주어 *Get Attributes*를 아낍니다. 처음 실패한 요청이 오류이며, 이미 한 일은 그대로 남습니다([객체 사용 종료](1))."
 
 #: docs/go/keys.md
-msgid "The other operations of an object's life: *Archive* and *Recover* move it to and from storage the server keeps apart, *Obliterate* (KMIP 3.0) removes even its record, *Check* asks whether it may be used for something, and *Obtain Lease* asks for a lease to use it. All are methods with the same shape, written with the request form as they have no shortcut ([every operation](1)). A key that was compromised is revoked with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened, `kmipkit.WithCompromisedAt(seconds)`."
-msgstr "객체의 수명에 관한 다른 작업: *Archive*와 *Recover*는 서버가 따로 두는 저장소로 옮기고 거기서 가져오고, *Obliterate*(KMIP 3.0)는 그 기록까지 제거하고, *Check*는 무언가에 사용할 수 있는지 묻고, *Obtain Lease*는 사용할 임대를 요청합니다. 모두 모양이 같은 메서드이며, 단축 호출이 없으므로 요청 형식으로 씁니다([모든 작업](1)). 침해된 키는 `kmipkit.RevocationReasonCodeKeyCompromise`와, 일어난 날짜인 `kmipkit.WithCompromisedAt(seconds)`로 폐기합니다."
+msgid "The other operations of an object's life: *Archive* and *Recover* move it to and from storage the server keeps apart, *Obliterate* (KMIP 3.0) removes even its record, *Check* asks whether it may be used for something, and *Obtain Lease* asks for a lease to use it. All are methods with the same shape ([every operation](1)). A key that was compromised is revoked with `kmipkit.RevocationReasonCodeKeyCompromise` and the date it happened, `kmipkit.WithCompromisedAt(seconds)`."
+msgstr "객체의 수명에 관한 다른 작업: *Archive*와 *Recover*는 서버가 따로 두는 저장소로 옮기고 거기서 가져오고, *Obliterate*(KMIP 3.0)는 그 기록까지 제거하고, *Check*는 무언가에 사용할 수 있는지 묻고, *Obtain Lease*는 사용할 임대를 요청합니다. 모두 모양이 같은 메서드입니다([모든 작업](1)). 침해된 키는 `kmipkit.RevocationReasonCodeKeyCompromise`와, 일어난 날짜인 `kmipkit.WithCompromisedAt(seconds)`로 폐기합니다."
 
 #: docs/go/keys.md
 msgid "A key pair is created in one request, with attributes for both halves and for each: the algorithm and the length, and `WithAttribute`, go in the common attributes; `WithKeyPairName(private, public)`, `WithKeyPairUsage(private, public)`, `WithPrivateKeyAttribute` and `WithPublicKeyAttribute` in those of one key. In KMIP a name is of one object only, so each key has its own:"
@@ -2369,11 +2363,11 @@ msgstr "프로그램이 텍스트에서 찾지 않아도 되도록 오류가 아
 
 #: docs/go/errors.md
 msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A slice of `LoadProblem`."
-msgstr ""
+msgstr "거부된 벤더 파일([직접 만드는 벤더](1))에서 잘못된 것 모두를 하나씩: 줄, 열, 키, 그리고 무엇이 잘못되었는지. 프로필이면 첫 번째 것만. 1.6.0부터. `LoadProblem`의 슬라이스."
 
 #: docs/go/errors.md
 msgid "A `*Sent`: how the request that the server refused was written: its operation, the encoding, the settings in use (those of the call, then of the connection, then of its profile) and the profile. It tells whether a setting may be why. `nil` if the server did not refuse it, or if the library did not write it. From 1.6.0 on."
-msgstr ""
+msgstr "`*Sent`: 서버가 거부한 요청을 어떻게 썼는지: 작업, 인코딩, 사용한 설정(호출의 것, 그다음 연결의 것, 그다음 프로필의 것), 프로필. 설정이 원인일 수 있는지 알려 줍니다. 서버가 거부한 것이 아니거나 라이브러리가 요청을 쓰지 않았으면 `nil`. 1.6.0부터."
 
 #: docs/go/errors.md
 msgid "The message is larger than MaxMessageSize, or an item to send than 4 GiB."
@@ -3865,7 +3859,7 @@ msgstr "KMIP Profiles가 정의하는 형식만 읽음(`TextReadingStrict`)."
 
 #: docs/go/settings.md
 msgid "`settings.Naming(\"Cosmian KMS\")`, of the `Settings` that `client.Settings()` gives, gives the one that writes and reads as a client does, from its settings, with the products whose names are understood. From 1.6.0 on."
-msgstr ""
+msgstr "`client.Settings()`가 주는 `Settings`의 `settings.Naming(\"Cosmian KMS\")`는 클라이언트의 설정에서, 클라이언트처럼 쓰고 읽는 것을 만들어 줍니다. 이름을 이해할 제품을 함께 지정합니다. 1.6.0부터."
 
 #: docs/go/settings.md
 msgid "What printing shows"
@@ -4289,7 +4283,7 @@ msgstr "**`Pool.Close`** 는 풀과 빌려준 클라이언트를 닫습니다. �
 
 #: docs/go/concurrency.md
 msgid "**`Pool.CloseNow`**, from 1.6.0 on, does not wait: the calls under way end as they would, and what the pool has is freed then, in another goroutine. Every other call fails with `kmipkit.ErrClosed`. A `Close` after it waits."
-msgstr ""
+msgstr "1.6.0부터 있는 **`Pool.CloseNow`** 는 기다리지 않습니다. 진행 중인 호출은 원래대로 끝나고, 풀이 가진 것은 그때 다른 고루틴에서 해제합니다. 다른 모든 호출은 `kmipkit.ErrClosed`로 실패합니다. 그 뒤의 `Close`는 기다립니다."
 
 #: docs/go/concurrency.md
 msgid "**What is changed on a lent client** (`SetSettings`, `SetTrace`, `SetRequestHook`, `AddCredential`...) is that borrower's until `Close`: the next one gets the connection as the pool's `Options` say. The pool itself, which all its goroutines share, has no settings to change once made; a request that needs others says so in its `CallOptions` ([settings](1))."
@@ -4349,11 +4343,11 @@ msgstr "**`Close`** 는 `Acquire`로 가져간 클라이언트를 닫고, 처리
 
 #: docs/go/concurrency.md
 msgid "**`CloseNow`**, from 1.6.0 on, does not wait, and may be called from anywhere. The requests under way end as they would; those that wait for a connection fail with the kind `StatusConfiguration` and are not sent; those given later, with `kmipkit.ErrClosed`."
-msgstr ""
+msgstr "1.6.0부터 있는 **`CloseNow`** 는 기다리지 않으며, 어디에서든 호출할 수 있습니다. 진행 중인 요청은 원래대로 끝납니다. 연결을 기다리는 요청은 종류 `StatusConfiguration`으로 실패하며 보내지 않습니다. 나중에 넘긴 요청은 `kmipkit.ErrClosed`로 실패합니다."
 
 #: docs/go/concurrency.md
 msgid "**`kmipkit.NewAsyncPoolContext(ctx, options, size)`**, from 1.6.0 on, is `NewAsyncPool` until `ctx` ends: then the opening ends too, with an error of kind `StatusCancelled` in which `errors.Is` finds that of `ctx`."
-msgstr ""
+msgstr "1.6.0부터 있는 **`kmipkit.NewAsyncPoolContext(ctx, options, size)`** 는 `ctx`가 끝날 때까지는 `NewAsyncPool`과 같습니다. `ctx`가 끝나면 여는 것도 끝나며, 오류의 종류는 `StatusCancelled`이고 `errors.Is`로 그 안에서 컨텍스트의 오류를 찾을 수 있습니다."
 
 #: docs/go/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.Acquire(ctx)` gives an `AsyncClient`. `Close` it to give the connection back. From 1.5.0 on."
@@ -4388,10 +4382,8 @@ msgid "The pool has one connection. `Exchange` is called for one request at a ti
 msgstr "풀에는 연결이 하나 있습니다. `Exchange`는 한 번에 요청 하나에 대해 자체 고루틴에서 호출되므로 블록해도 되며, 다른 고루틴은 계속됩니다. 자신을 기다리는 풀을 닫을 수는 없습니다. 거기서 `Close`는 오류입니다. 받은 슬라이스는 반환할 때 지워집니다."
 
 #: docs/go/concurrency.md
-#, fuzzy
-#| msgid "An exchange that is not answered in 120 seconds, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
 msgid "An exchange that is not answered in the time that `ExchangeTimeout() time.Duration` of the transport (from 1.6.0 on; without it, or 0, 120 seconds; negative, no limit) says, or in the `ExchangeTimeout` of its `CallOptions`, fails with `StatusTimeout`. `Exchange` is not interrupted: the transport's `Close` should make it return. What it returns then is dropped. `LimitNextExchange`, if the transport has it, is told that limit before `Exchange`, on the pool's thread."
-msgstr "120초 안에, 또는 `CallOptions`의 `ExchangeTimeout` 안에 응답받지 못한 교환은 `StatusTimeout`으로 실패합니다. `Exchange`는 중단되지 않으므로, 전송 계층의 `Close`가 이를 반환하게 하는 것이 좋습니다. 그때 반환한 것은 버립니다. 전송 계층에 `LimitNextExchange`가 있으면 `Exchange` 전에, 풀의 스레드에서 그 제한을 알려 줍니다."
+msgstr "전송 계층의 `ExchangeTimeout() time.Duration`이 말하는 시간(1.6.0부터. 없거나 0: 120초, 음수: 제한 없음) 안에, 또는 `CallOptions`의 `ExchangeTimeout` 안에 응답받지 못한 교환은 `StatusTimeout`으로 실패합니다. `Exchange`는 중단되지 않으므로, 전송 계층의 `Close`가 이를 반환하게 하는 것이 좋습니다. 그때 반환한 것은 버립니다. 전송 계층에 `LimitNextExchange`가 있으면 `Exchange` 전에, 풀의 스레드에서 그 제한을 알려 줍니다."
 
 #: docs/go/concurrency.md
 msgid "An `*Error` of kind `StatusConfiguration` that `Exchange` returns says that nothing was sent: the request fails with that kind, its `NothingWasSent` is true, and the transport stays for the next one. From 1.5.0 on."
@@ -4606,8 +4598,8 @@ msgid "`Incoming` fails as `Accept` does, but for the handshake. `Close` of an `
 msgstr "`Incoming`은 핸드셰이크에 관한 것을 제외하고 `Accept`처럼 실패합니다. 핸드셰이크를 하지 않은 `*Incoming`의 `Close`는 그 연결을 닫으며, `Closed()`는 핸드셰이크를 더 이상 할 수 없는지 말합니다."
 
 #: docs/go/server-requests.md
-msgid "`incoming.Fd()`, from 1.6.0 on, is the number of its socket, for `syscall.SetsockoptInt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
-msgstr ""
+msgid "`incoming.Fd()`, from 1.6.0 on, is the number of its socket, for `syscall.SetsockoptInt` of what the listener has no setting for. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
+msgstr "1.6.0부터 있는 `incoming.Fd()`는 소켓의 번호입니다. 리스너에 설정이 없는 것을 `syscall.SetsockoptInt`로 지정하기 위한 것입니다. 소켓은 계속 라이브러리의 것입니다. 닫거나 읽거나 쓰지 말고, 핸드셰이크 뒤에는 사용하지 마세요."
 
 #: docs/go/server-requests.md
 msgid "A balancer that passes the TLS on can say who connected, in a header that it sends before the TLS handshake (the PROXY protocol). The library does not read that header. From 1.5.0 on, `incoming.ReadExactly(n)` gives the program the next bytes of the connection, as many as it asks for and none beyond."
@@ -4642,10 +4634,8 @@ msgid "For a program that carries the messages itself, `kmipkit.Respond(handler,
 msgstr "메시지를 직접 전달하는 프로그램을 위해, `kmipkit.Respond(handler, request)`는 연결을 건드리지 않고 TTLV로 된 요청 메시지 하나를 응답 메시지로 바꿉니다:"
 
 #: docs/go/server-requests.md
-#, fuzzy
-#| msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `MaxMessageSize` if that is more, which this call does not change. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
 msgid "`kmipkit.RespondWith` takes a `*kmipkit.RespondOptions` too: `TimeStamp`, the *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`, the limits the request is read with (0: 16 MiB and 64 levels). A request over them is answered with *Invalid Message*. The request may have 262,144 items, or one for each 64 bytes of `MaxMessageSize` if that is more. `MaxMessageItems`, from 1.6.0 on, sets it. From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of the request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what does not fit is refused with *Response Too Large*."
-msgstr "`kmipkit.RespondWith`는 `*kmipkit.RespondOptions`도 받습니다. `TimeStamp`는 응답의 *Time Stamp*(0 값이면 지금)이고, `MaxMessageSize`와 `MaxDepth`는 요청을 읽을 때의 한도(0: 16 MiB와 64단계)입니다. 이를 넘는 요청에는 *Invalid Message*로 응답합니다. 요청에는 항목이 262,144개까지, 또는 `MaxMessageSize`의 64바이트마다 하나씩 센 값이 더 크면 그만큼까지 있을 수 있으며, 이 호출은 이를 바꾸지 않습니다. 1.6.0부터 응답은 요청의 *Maximum Response Size*가 말하는 바이트를 넘지 않고, `MaxMessageSize`(64 KiB가 더 크면 64 KiB)도 넘지 않습니다. 들어가지 않는 것은 *Response Too Large*로 거부합니다."
+msgstr "`kmipkit.RespondWith`는 `*kmipkit.RespondOptions`도 받습니다. `TimeStamp`는 응답의 *Time Stamp*(0 값이면 지금)이고, `MaxMessageSize`와 `MaxDepth`는 요청을 읽을 때의 한도(0: 16 MiB와 64단계)입니다. 이를 넘는 요청에는 *Invalid Message*로 응답합니다. 요청에는 항목이 262,144개까지, 또는 `MaxMessageSize`의 64바이트마다 하나씩 센 값이 더 크면 그만큼까지 있을 수 있습니다. 1.6.0부터 `MaxMessageItems`로 이를 정합니다. 1.6.0부터 응답은 요청의 *Maximum Response Size*가 말하는 바이트를 넘지 않고, `MaxMessageSize`(64 KiB가 더 크면 64 KiB)도 넘지 않습니다. 들어가지 않는 것은 *Response Too Large*로 거부합니다."
 
 #: docs/go/server-requests.md
 msgid "On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve` does, one message at a time: for a program that does something between two of them. `Receive` returns nil when the server closed the connection. The times and the limits are those of the listener."
@@ -4708,10 +4698,8 @@ msgid "Zero value"
 msgstr "제로 값"
 
 #: docs/go/probe.md
-#, fuzzy
-#| msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
 msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, `Connection` (`ConnectionPerRequest`, from 1.6.0 on, for a server that closes the connection after its answer), and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr "`Host`, TLS의 필드, 대기 시간(`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password`, `Credentials`, `HTTPSPath`, 그리고 `Versions`에 측정할 버전이 있는 `Options`. 나머지는 모두 프로브가 스스로 정합니다. 설정한 다른 필드는 그 이름을 말하며 거부합니다."
+msgstr "`Host`, TLS의 필드, 대기 시간(`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password`, `Credentials`, `HTTPSPath`, `Connection`(1.6.0부터. `ConnectionPerRequest`는 응답한 뒤에 연결을 닫는 서버를 위한 것), 그리고 `Versions`에 측정할 버전이 있는 `Options`. 나머지는 모두 프로브가 스스로 정합니다. 설정한 다른 필드는 그 이름을 말하며 거부합니다."
 
 #: docs/go/probe.md
 msgid "Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
@@ -4911,7 +4899,7 @@ msgstr "그다음에는 JSON과 XML의 이름, 사람이 읽는 텍스트, 제�
 
 #: docs/go/vendors.md
 msgid "Each of the things that are wrong is a value too, with its line, its column, its key and what it is: `Problems` of the error. And `ValidateVendor(text)` checks the text of a file without loading it, as `kmipkit vendor check` does: there, a file without `format` is refused. Both from 1.6.0 on."
-msgstr ""
+msgstr "잘못된 것 각각은 줄, 열, 키, 무엇이 잘못되었는지를 담은 값이기도 합니다: 오류의 `Problems`. 그리고 `ValidateVendor(text)`는 `kmipkit vendor check`처럼 파일의 텍스트를 불러오지 않고 확인합니다. 여기서는 `format`이 없는 파일을 거부합니다. 둘 다 1.6.0부터."
 
 #: docs/go/vendors.md
 msgid "An operation KMIP does not define, whose number is `0x80000000` to `0x8FFFFFFF`, is asked for by its number and the fields of its *Request Payload*, with `Client.SendOperation` (or `AsyncPool.SendOperation` and `AsyncPool.GoOperation`). What comes back is the *Response Payload* as the server sent it:"
@@ -5007,7 +4995,7 @@ msgstr "요청을 다시 보내거나([다시 보내는 것](1)), 연결을 다�
 
 #: docs/go/diagnostics.md
 msgid "`Operation`, `Duration`, `ErrorKind`, `ResultReason`; `NothingWasSent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent."
-msgstr ""
+msgstr "`Operation`, `Duration`, `ErrorKind`, `ResultReason`. 1.6.0부터 `NothingWasSent`: 취소된 호출에서, 아무것도 보내지 않은 것이 확실한지."
 
 #: docs/go/diagnostics.md
 msgid "An event of a newer native library that this package does not know has a `Kind` of its own number; its `Text` still says what."
@@ -5307,11 +5295,11 @@ msgstr "`Transfer`는 서버마다의 클라이언트, 직접 정해서 보관�
 
 #: docs/go/transfer.md
 msgid "All the client can see, which in the other languages is what a transfer does if nothing says what. An error with `Only`"
-msgstr ""
+msgstr "클라이언트가 볼 수 있는 모든 것. 다른 언어에서는 아무것도 지정하지 않으면 이전이 이렇게 동작합니다. `Only`와 함께 쓰면 오류입니다"
 
 #: docs/go/transfer.md
 msgid "Only these objects, by their identifier in the source. With neither of the two nothing is moved, and a note of the report says so (from 1.6.0 on)"
-msgstr ""
+msgstr "원본에서의 식별자로 지정한 이 객체들만. 둘 다 지정하지 않으면 아무것도 이전하지 않으며, 보고서의 참고 사항에 그렇게 나옵니다(1.6.0부터)"
 
 #: docs/go/transfer.md
 msgid "The AES key, in both servers, that wraps the others on the way: a `TextID`. An empty text is refused, and is not \"no key\""
