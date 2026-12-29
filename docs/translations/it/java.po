@@ -5547,155 +5547,155 @@ msgstr "Una risposta che non è KMIP valido è una `KmipException` di tipo `INVA
 
 #: docs/java/safety.md
 msgid "The parsers are fuzzed; what that covers and what it does not is in [security.md](1). Nothing received is deserialized into Java classes by name, and nothing is loaded or run: a response becomes records, `Item`s, numbers, texts and `byte[]`."
-msgstr ""
+msgstr "Dei parser si fa il fuzzing; cosa copre e cosa no è in [security.md](1). Nulla di ciò che si riceve si deserializza in classi Java per nome, e nulla si carica né si esegue: una risposta diventa record, `Item`, numeri, testi e `byte[]`."
 
 #: docs/java/safety.md
 msgid "The full account for the library, with what is **not** erased, is [secrets.md](1). The JVM adds its own part: Java cannot erase what the garbage collector manages, except an array the program fills itself."
-msgstr ""
+msgstr "Il resoconto completo per la libreria, con ciò che **non** si cancella, è [secrets.md](1). La JVM aggiunge la propria parte: Java non può cancellare ciò che gestisce il garbage collector, tranne un array che riempie il programma stesso."
 
 #: docs/java/safety.md
 msgid "Native memory the binding uses to pass a request or read a response"
-msgstr ""
+msgstr "La memoria nativa che usa il binding per passare una richiesta o leggere una risposta"
 
 #: docs/java/safety.md
 msgid "Lives for one call, in a confined `Arena`. Every text and byte string written there is overwritten with zeros when the call ends, then freed."
-msgstr ""
+msgstr "Vive per una sola chiamata, in una `Arena` confinata. Ogni testo e stringa di byte scritti lì si sovrascrivono con zeri quando finisce la chiamata, poi si liberano."
 
 #: docs/java/safety.md
 msgid "A `byte[]` the program gave (`data(bytes)`, `Item.bytes(tag, bytes)`)"
-msgstr ""
+msgstr "Un `byte[]` che ha dato il programma (`data(bytes)`, `Item.bytes(tag, bytes)`)"
 
 #: docs/java/safety.md
 msgid "The program's. A request keeps the array it was given; an `Item` keeps a copy."
-msgstr ""
+msgstr "Del programma. Una richiesta conserva l'array che le si è dato; un `Item` ne conserva una copia."
 
 #: docs/java/safety.md
 msgid "A `byte[]` in a response (`data()`, `client.keyBytes(...)`)"
-msgstr ""
+msgstr "Un `byte[]` in una risposta (`data()`, `client.keyBytes(...)`)"
 
 #: docs/java/safety.md
 msgid "A fresh array on the Java heap. The program can fill it with zeros when done; a response returns its own array each time, so that erases the response's copy too."
-msgstr ""
+msgstr "Un nuovo array nello heap di Java. Il programma può riempirlo di zeri quando ha finito; una risposta restituisce ogni volta il proprio array, quindi questo cancella anche la copia della risposta."
 
 #: docs/java/safety.md
 msgid "The raw message of a response (`rawTtlv()`...)"
-msgstr ""
+msgstr "Il messaggio grezzo di una risposta (`rawTtlv()`...)"
 
 #: docs/java/safety.md
 msgid "A `byte[]` with everything in it, the key of a *Get* included, kept by the response until the collector frees it."
-msgstr ""
+msgstr "Un `byte[]` che contiene tutto, compresa la chiave di un *Get*, conservato dalla risposta finché non lo libera il collector."
 
 #: docs/java/safety.md
 msgid "An answer that could not be read (`error.unreadAnswer()`)"
-msgstr ""
+msgstr "Una risposta che non si è potuta leggere (`error.unreadAnswer()`)"
 
 #: docs/java/safety.md
 msgid "Only if the program turned `keepUnreadAnswer` on. The library's copy is erased when the exception is made; the exception holds a copy, its bytes and its text as arrays, until it is collected. `bytes()` is that array: `erase()` fills both with zeros. A `String` from `text()` cannot be erased. Serializing the exception leaves it out."
-msgstr ""
+msgstr "Solo se il programma ha attivato `keepUnreadAnswer`. La copia della libreria si cancella quando si crea l'eccezione; l'eccezione ne contiene una copia, i suoi byte e il suo testo come array, finché non la raccoglie il collector. `bytes()` è quell'array: `erase()` li riempie entrambi di zeri. Una `String` di `text()` non si può cancellare. La serializzazione dell'eccezione la lascia fuori."
 
 #: docs/java/safety.md
 msgid "The request a `Transport` is handed (`exchange(byte[] request)`, [own transport](1))"
-msgstr ""
+msgstr "La richiesta che si passa a un `Transport` (`exchange(byte[] request)`, [un tuo trasporto](1))"
 
 #: docs/java/safety.md
 msgid "A copy of the whole message, key material included, filled with zeros as soon as `exchange` returns or throws. What the transport copied from it, and the array it returns, are the program's; the binding erases its own native copy of the answer."
-msgstr ""
+msgstr "Una copia dell'intero messaggio, compreso il materiale delle chiavi, che si riempie di zeri appena `exchange` ritorna o lancia un'eccezione. Ciò che ne ha copiato il trasporto, e l'array che restituisce, sono del programma; il binding cancella la propria copia nativa della risposta."
 
 #: docs/java/safety.md
 msgid "The request an `AsyncTransport` is handed"
-msgstr ""
+msgstr "La richiesta che si passa a un `AsyncTransport`"
 
 #: docs/java/safety.md
 msgid "The same, filled with zeros when the stage ends, when `exchange` throws, or when the transport is closed."
-msgstr ""
+msgstr "Lo stesso, riempita di zeri quando finisce lo stage, quando `exchange` lancia un'eccezione, o quando si chiude il trasporto."
 
 #: docs/java/safety.md
 msgid "An `Item` (the object of a *Get*, a credential built by hand)"
-msgstr ""
+msgstr "Un `Item` (l'oggetto di un *Get*, una credenziale costruita a mano)"
 
 #: docs/java/safety.md
 msgid "Immutable: its bytes cannot be erased, only collected."
-msgstr ""
+msgstr "Immutabile: i suoi byte non si possono cancellare, solo raccogliere."
 
 #: docs/java/safety.md
 msgid "A `String` (a password, a PKCS#12 password)"
-msgstr ""
+msgstr "Una `String` (una password, una password PKCS#12)"
 
 #: docs/java/safety.md
 msgid "Cannot be erased in Java."
-msgstr ""
+msgstr "In Java non si può cancellare."
 
 #: docs/java/safety.md
 msgid "So a key the program reads with *Get* is in the Java heap, in more than one place, until the collector runs; and a heap dump of the JVM contains it. That is true of any Java program that holds a key. The way not to have it there is not to take it out: [use the key on the server](1)."
-msgstr ""
+msgstr "Quindi una chiave che il programma legge con *Get* è nello heap di Java, in più di un posto, finché non si esegue il collector; e un heap dump della JVM la contiene. Questo vale per qualsiasi programma Java che contiene una chiave. Il modo di non averla lì è non farla uscire: [usa la chiave nel server](1)."
 
 #: docs/java/safety.md
 msgid "`toString()` of a request, a response, `Attributes`, a `Call`"
-msgstr ""
+msgstr "`toString()` di una richiesta, di una risposta, di `Attributes`, di una `Call`"
 
 #: docs/java/safety.md
 msgid "Sizes in place of bytes: `EncryptRequest[uniqueIdentifier=key-1, data=<5 bytes>, ivCounterNonce=<12 bytes>]`."
-msgstr ""
+msgstr "Le dimensioni al posto dei byte: `EncryptRequest[uniqueIdentifier=key-1, data=<5 bytes>, ivCounterNonce=<12 bytes>]`."
 
 #: docs/java/safety.md
 msgid "`toString()` and `describe()` of an `Item`"
-msgstr ""
+msgstr "`toString()` e `describe()` di un `Item`"
 
 #: docs/java/safety.md
 msgid "The same, for every Byte String and Big Integer: `Key Material=<32 bytes>`, `KeyMaterial: (32 bytes, hidden)`. A *Password* is `<6 characters>`. A text stays on its line: a line break is written `\\n`."
-msgstr ""
+msgstr "Lo stesso, per ogni Byte String e ogni Big Integer: `Key Material=<32 bytes>`, `KeyMaterial: (32 bytes, hidden)`. Una *Password* è `<6 characters>`. Un testo resta sulla sua riga: un'interruzione di riga si scrive `\\n`."
 
 #: docs/java/safety.md
 msgid "`toString()` of `ClientOptions`, `ListenerOptions`"
-msgstr ""
+msgstr "`toString()` di `ClientOptions`, `ListenerOptions`"
 
 #: docs/java/safety.md
 msgid "`keyPem=<set>`, `pkcs12=<set>`, `password=<set>`. The user name, the host and the paths of files are shown."
-msgstr ""
+msgstr "`keyPem=<set>`, `pkcs12=<set>`, `password=<set>`. Il nome utente, l'host e i percorsi dei file si mostrano."
 
 #: docs/java/safety.md
 msgid "A trace event, `client.previewRequest(...)`"
-msgstr ""
+msgstr "Un evento di traccia, `client.previewRequest(...)`"
 
 #: docs/java/safety.md
 msgid "`getMessage()`, `hint()`, `detail()`, `toString()` of a `KmipException`"
-msgstr ""
+msgstr "`getMessage()`, `hint()`, `detail()`, `toString()` di una `KmipException`"
 
 #: docs/java/safety.md
 msgid "What was wrong and what the server said (its *Result Message*). Not the values of a request or a response, nor the answer `unreadAnswer()` gives."
-msgstr ""
+msgstr "Cosa non andava e cosa ha detto il server (il suo *Result Message*). Non i valori di una richiesta o di una risposta, né la risposta che dà `unreadAnswer()`."
 
 #: docs/java/safety.md
 msgid "`toString()` of an `UnreadAnswer`"
-msgstr ""
+msgstr "`toString()` di una `UnreadAnswer`"
 
 #: docs/java/safety.md
 msgid "Its encoding and sizes: `UnreadAnswer[encoding=JSON, length=93, kept=9, bytes=<redacted>]`."
-msgstr ""
+msgstr "La sua codifica e le sue dimensioni: `UnreadAnswer[encoding=JSON, length=93, kept=9, bytes=<redacted>]`."
 
 #: docs/java/safety.md
 msgid "`bytes()`, `text()` of an `UnreadAnswer`"
-msgstr ""
+msgstr "`bytes()`, `text()` di una `UnreadAnswer`"
 
 #: docs/java/safety.md
 msgid "**Everything** that was kept of the answer."
-msgstr ""
+msgstr "**Tutto** ciò che si è conservato della risposta."
 
 #: docs/java/safety.md
 msgid "`rawTtlv()`, `rawJson()`, `rawXml()` of a response or of `BatchResults`"
-msgstr ""
+msgstr "`rawTtlv()`, `rawJson()`, `rawXml()` di una risposta o di `BatchResults`"
 
 #: docs/java/safety.md
 msgid "The `byte[]` itself (`Arrays.toString`, `HexFormat`)"
-msgstr ""
+msgstr "Il `byte[]` stesso (`Arrays.toString`, `HexFormat`)"
 
 #: docs/java/safety.md
 msgid "So: log exceptions, events, requests, responses and items freely; never log a raw message, an encoded item, an array or the text of an unread answer. A test of the binding (`SecretsTest`) goes over every request and response class by reflection and fails if a `toString()` shows the bytes it was given."
-msgstr ""
+msgstr "Quindi: registra liberamente nei log eccezioni, eventi, richieste, risposte e item; non registrare mai un messaggio grezzo, un item codificato, un array o il testo di una risposta non letta. Un test del binding (`SecretsTest`) percorre con la reflection ogni classe di richiesta e di risposta e dà un errore se un `toString()` mostra i byte che gli si sono dati."
 
 #: docs/java/safety.md
 msgid "A tree cannot tell a key from a certificate, so the sizes replace all bytes: ciphertexts, IVs, signatures and certificates too."
-msgstr ""
+msgstr "Un albero non può distinguere una chiave da un certificato, quindi le dimensioni sostituiscono tutti i byte: anche quelli di testi cifrati, IV, firme e certificati."
 
 #: docs/java/safety.md
 msgid "**On the wire.** Everything travels inside TLS. A program that turns verification off (`insecureSkipVerification(true)`) has encryption without knowing who is at the other end."
@@ -5703,43 +5703,43 @@ msgstr "**In rete.** Tutto viaggia dentro TLS. Un programma che disattiva la ver
 
 #: docs/java/stability.md
 msgid "Stability of the Java interface"
-msgstr ""
+msgstr "Stabilità dell'interfaccia Java"
 
 #: docs/java/stability.md
 msgid "Part of the [Java guide](1). What can be relied on today, what can change, and how to live with that. The project's releases, versions and promises that hold for every language are in [releases](2) and [governance](3); this page is what they mean for a Java program."
-msgstr ""
+msgstr "Parte della [guida di Java](1). Su cosa si può contare oggi, cosa può cambiare, e come conviverci. Le release, le versioni e le promesse del progetto che valgono per ogni linguaggio sono in [release](2) e [governance](3); questa pagina è cosa significano per un programma Java."
 
 #: docs/java/stability.md
 msgid "`1.5.1` in `bindings/java/pom.xml`, the jar's own: the C library has its own version ([releases](1))."
-msgstr ""
+msgstr "`1.5.1` in `bindings/java/pom.xml`, quella del jar stesso: la libreria C ha la propria versione ([release](1))."
 
 #: docs/java/stability.md
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1, tagged `java-v1.5.1`. The release workflow builds each one, with the jar, its sources, its Javadoc and the pom, and publishes those files to Maven Central, signed, as `io.github.kmipkit:kmipkit:X.Y.Z` ([releases](1)). The Javadoc is the `-javadoc.jar` published with it; the project hosts no Javadoc web site."
-msgstr ""
+msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 e 1.5.1, con il tag `java-v1.5.1`. Il workflow di release compila ognuna, con il jar, i suoi sorgenti, il suo Javadoc e il pom, e pubblica quei file su Maven Central, firmati, come `io.github.kmipkit:kmipkit:X.Y.Z` ([release](1)). Il Javadoc è il `-javadoc.jar` pubblicato con esso; il progetto non ospita nessun sito web del Javadoc."
 
 #: docs/java/stability.md
 msgid "[`bindings/java/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
-msgstr ""
+msgstr "[`bindings/java/CHANGELOG.md`](1): una sezione per release, e ciò che non è ancora pubblicato sotto *Unreleased*."
 
 #: docs/java/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). Between two releases, the interface of `main` can change from one commit to the next."
-msgstr ""
+msgstr "Versionamento semantico secondo la compatibilità. Dalla 1.0.0, solo una versione MAJOR rompe un programma: una MINOR aggiunge, una PATCH corregge, e ciò che è deprecato si dice una MINOR prima di rimuoverlo ([cosa dice un numero di versione](1)). La 1.5.0 è l'unica eccezione ([perché](2), [cosa modificare](3)). Tra due release, l'interfaccia di `main` può cambiare da un commit all'altro."
 
 #: docs/java/stability.md
 msgid "The jar and the native library"
-msgstr ""
+msgstr "Il jar e la libreria nativa"
 
 #: docs/java/stability.md
 msgid "Two files, released apart. The jar is generated for one ABI of the C library (`Abi.ABI_VERSION`, `2`) and refuses a library of another when it loads it (`-Dkmipkit.library.checkAbi=false` turns that off). They work together when they have the same ABI and the library is the release the jar was generated against or newer ([the library and the jar](1))."
-msgstr ""
+msgstr "Due file, pubblicati a parte. Il jar si genera per un solo ABI della libreria C (`Abi.ABI_VERSION`, `2`) e rifiuta una libreria di un altro quando la carica (lo disattiva `-Dkmipkit.library.checkAbi=false`). Funzionano insieme quando hanno lo stesso ABI e la libreria è la release con cui è stato generato il jar o una più recente ([la libreria e il jar](1))."
 
 #: docs/java/stability.md
 msgid "A jar built from a clone says the version of its `pom.xml`, which stays the last release's until the next release is prepared: a build of `main` after 1.5.1 also says `1.5.1`. For such a build, the commit it was built from is what tells it apart from the release:"
-msgstr ""
+msgstr "Un jar compilato da un clone dice la versione del suo `pom.xml`, che resta quella dell'ultima release finché non si prepara la successiva: anche una build di `main` dopo la 1.5.1 dice `1.5.1`. Una build simile si distingue dalla release per il commit da cui è stata compilata:"
 
 #: docs/java/stability.md
 msgid "Write it down where a reviewer reads it (the project's README, the image's labels), since the jar in the local Maven repository does not carry it."
-msgstr ""
+msgstr "Annotalo dove lo legga chi fa la revisione (il README del progetto, le etichette dell'immagine), dato che il jar nel repository Maven locale non lo contiene."
 
 #: docs/java/stability.md
 msgid "The number of each `ErrorKind` (`kind.number()`)"
@@ -5747,172 +5747,172 @@ msgstr "Il numero di ogni `ErrorKind` (`kind.number()`)"
 
 #: docs/java/stability.md
 msgid "A number is never changed or used again; a new kind gets the next one ([decision 0018](1)). A test of the library holds the list, and the Java enum is generated from the C header."
-msgstr ""
+msgstr "Un numero non si cambia mai e non si usa di nuovo; un nuovo tipo prende il successivo ([decisione 0018](1)). Un test della libreria protegge l'elenco, e l'enum di Java si genera dall'header C."
 
 #: docs/java/stability.md
 msgid "Which kind comes from where (`origin()`, and whether the exception is a `KmipServerException` or a `KmipLibraryException`)"
-msgstr ""
+msgstr "Quale tipo viene da dove (`origin()`, e se l'eccezione è una `KmipServerException` o una `KmipLibraryException`)"
 
 #: docs/java/stability.md
 msgid "The constants of `io.github.kmipkit.spec`"
-msgstr ""
+msgstr "Le costanti di `io.github.kmipkit.spec`"
 
 #: docs/java/stability.md
 msgid "Tags, enumerations and masks are generated from the tables of the specification, named as it names them ([codegen.md](1)). A value never changes: it is the specification's number."
-msgstr ""
+msgstr "I tag, le enumerazioni e le maschere si generano dalle tabelle della specifica, e si chiamano come li chiama questa ([codegen.md](1)). Un valore non cambia mai: è il numero della specifica."
 
 #: docs/java/stability.md
 msgid "The oldest Java"
-msgstr ""
+msgstr "Il Java più vecchio"
 
 #: docs/java/stability.md
 msgid "22: the build refuses an older JDK (the enforcer rule of `pom.xml`), and CI runs every test on 22 and on 25 ([where it is tested](1))."
-msgstr ""
+msgstr "22: la compilazione rifiuta un JDK più vecchio (la regola enforcer di `pom.xml`), e la CI esegue ogni test su 22 e su 25 ([dove si testa](1))."
 
 #: docs/java/stability.md
 msgid "No dependency that a program gets"
-msgstr ""
+msgstr "Nessuna dipendenza che arrivi a un programma"
 
 #: docs/java/stability.md
 msgid "The jar uses `java.base`. The only dependency of its `pom.xml` is optional: the OpenTelemetry API, which a program that uses [`Telemetry`](1) adds itself. Another would be a change of `pom.xml` that a reviewer sees."
-msgstr ""
+msgstr "Il jar usa `java.base`. L'unica dipendenza del suo `pom.xml` è opzionale: l'API di OpenTelemetry, che aggiunge da sé un programma che usa [`Telemetry`](1). Un'altra sarebbe una modifica di `pom.xml` che vede chi fa la revisione."
 
 #: docs/java/stability.md
 msgid "The Maven coordinates"
-msgstr ""
+msgstr "Le coordinate Maven"
 
 #: docs/java/stability.md
 msgid "`io.github.kmipkit:kmipkit:<version>`, and the Java package `io.github.kmipkit` (with `io.github.kmipkit.spec`, `io.github.kmipkit.types`, `io.github.kmipkit.vendors` and `io.github.kmipkit.telemetry`), which is also the name of the automatic module."
-msgstr ""
+msgstr "`io.github.kmipkit:kmipkit:<version>`, e il package Java `io.github.kmipkit` (con `io.github.kmipkit.spec`, `io.github.kmipkit.types`, `io.github.kmipkit.vendors` e `io.github.kmipkit.telemetry`), che è anche il nome del modulo automatico."
 
 #: docs/java/stability.md
 msgid "**They are expected to move.** `io.github.kmipkit` is the namespace that the GitHub organisation `KMIPKit` gives on Maven Central, without a domain. When the project has a domain of its own, the group id and the Java package move to it:"
-msgstr ""
+msgstr "**Si prevede che cambino.** `io.github.kmipkit` è il namespace che l'organizzazione di GitHub `KMIPKit` dà su Maven Central, senza un dominio. Quando il progetto avrà un dominio proprio, il group id e il package Java passeranno a quello:"
 
 #: docs/java/stability.md
 msgid "in a **MAJOR** release of the Java binding (a program has to change its imports and its dependency), announced in its [changelog](1) before it is made;"
-msgstr ""
+msgstr "in una release **MAJOR** del binding Java (un programma deve cambiare i suoi import e la sua dipendenza), annunciata nel suo [changelog](1) prima di farla;"
 
 #: docs/java/stability.md
 msgid "with a **relocation pom** published under the old coordinates, so that Maven and Gradle tell whoever asks for `io.github.kmipkit:kmipkit` where the new artifact is."
-msgstr ""
+msgstr "con un **relocation pom** pubblicato con le vecchie coordinate, perché Maven e Gradle dicano a chi chiede `io.github.kmipkit:kmipkit` dov'è il nuovo artefatto."
 
 #: docs/java/stability.md
 msgid "No domain has been chosen, and there is no date. Until then the coordinates and the package do not change."
-msgstr ""
+msgstr "Non si è scelto nessun dominio, e non c'è una data. Fino ad allora le coordinate e il package non cambiano."
 
 #: docs/java/stability.md
 msgid "Everything public of the jar stays as it is until a MAJOR release: the names of classes and methods, what a setter takes, what a response gives. A MINOR release adds to it, in the ways below."
-msgstr ""
+msgstr "Tutto ciò che è pubblico nel jar resta com'è fino a una release MAJOR: i nomi delle classi e dei metodi, ciò che prende un setter, ciò che dà una risposta. Una release MINOR vi aggiunge, nei modi qui sotto."
 
 #: docs/java/stability.md
 msgid "The generated classes follow the C header. A field added to an operation there is one more setter of its request, which breaks nothing, and one more component of its response record, which breaks code that calls the record's constructor or takes it apart with a record pattern (`if (response instanceof GetResponse(var a, var b, ...))`). Read responses with their accessors, `response.uniqueIdentifier()`, and such a change passes unseen. A new KMIP version that adds a field is a MINOR release of the jar, so this is the one change of a MINOR that such code has to follow. The records written by hand may grow too, at their end and with the constructor they had: 1.2.0 adds components to `Event` and, in kmipkit-agility, to `InventoryKey` and `Inventory`."
-msgstr ""
+msgstr "Le classi generate seguono l'header C. Un campo aggiunto lì a un'operazione è un altro setter della sua richiesta, che non rompe nulla, e un altro componente del record della sua risposta, che rompe il codice che chiama il costruttore del record o lo scompone con un record pattern (`if (response instanceof GetResponse(var a, var b, ...))`). Leggi le risposte con i loro metodi di accesso, `response.uniqueIdentifier()`, e una modifica simile non si nota. Una nuova versione di KMIP che aggiunge un campo è una release MINOR del jar, quindi questa è l'unica modifica di una MINOR che un codice simile deve seguire. Possono crescere anche i record scritti a mano, alla fine e con il costruttore che avevano: la 1.2.0 aggiunge componenti a `Event` e, in kmipkit-agility, a `InventoryKey` e `Inventory`."
 
 #: docs/java/stability.md
 msgid "`io.github.kmipkit.NativeLibraries` is public only so that the jar of kmipkit-agility can load its library as the core's does: it is not part of the interface and may change in any release. What is stable of the library inside the jar (from 1.1.0 on) is how to choose it: `KMIPKIT_OPENSSL`, `-Dkmipkit.openssl`, `-Dkmipkit.library.extractDir`, and that a library named or installed comes first ([installing](1)); where in the jar it is, and its file names, are not."
-msgstr ""
+msgstr "`io.github.kmipkit.NativeLibraries` è pubblica solo perché il jar di kmipkit-agility possa caricare la sua libreria come fa quello del pacchetto principale: non fa parte dell'interfaccia e può cambiare in qualsiasi release. Ciò che è stabile della libreria dentro il jar (dalla 1.1.0) è come sceglierla: `KMIPKIT_OPENSSL`, `-Dkmipkit.openssl`, `-Dkmipkit.library.extractDir`, e che una libreria indicata o installata viene prima ([installazione](1)); dov'è nel jar, e i nomi dei suoi file, no."
 
 #: docs/java/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `setting()` and `value()`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
-msgstr ""
+msgstr "Di ciò che dà [la sonda](1), decidi in base a `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, e ai nomi in `setting()` e `value()`. I suoi testi, il suo rapporto e ciò che stampa il suo comando sono per le persone, e cambiano da una versione all'altra ([cosa può cambiare](2))."
 
 #: docs/java/stability.md
 msgid "Nothing: enumerations are `int`, so a value the jar has no constant for is sent and received as it is, and `Kmip.valueName` returns null for it."
-msgstr ""
+msgstr "Nulla: le enumerazioni sono `int`, quindi un valore per cui il jar non ha una costante si invia e si riceve così com'è, e `Kmip.valueName` restituisce null per esso."
 
 #: docs/java/stability.md
 msgid "`ErrorKind` is a Java `enum`. A kind of a newer native library that this jar does not know is read as `INTERNAL`. A `switch` over `kind()` with a `default` keeps compiling when a jar adds a constant; one without needs a new case."
-msgstr ""
+msgstr "`ErrorKind` è un `enum` di Java. Un tipo di una libreria nativa più recente che questo jar non conosce si legge come `INTERNAL`. Uno `switch` su `kind()` con un `default` continua a compilarsi quando un jar aggiunge una costante; uno senza ha bisogno di un nuovo caso."
 
 #: docs/java/stability.md
 msgid "The text of an exception"
-msgstr ""
+msgstr "Il testo di un'eccezione"
 
 #: docs/java/stability.md
 msgid "`getMessage()`, `hint()`, `detail()` and the lines of the logs are for people, and change between versions: decide by the class, `kind()` and `resultReason()`."
-msgstr ""
+msgstr "`getMessage()`, `hint()`, `detail()` e le righe dei log sono per le persone, e cambiano da una versione all'altra: decidi in base alla classe, a `kind()` e a `resultReason()`."
 
 #: docs/java/stability.md
 msgid "What the probe found (`ProbeOutcome`, `ProbeRemains`, `ProbeExit`)"
-msgstr ""
+msgstr "Ciò che ha trovato la sonda (`ProbeOutcome`, `ProbeRemains`, `ProbeExit`)"
 
 #: docs/java/stability.md
 msgid "A number of a newer native library that this jar does not know is kept, in `number()`. They are classes with constants, not `enum`s, so a `switch` is over `number()`."
-msgstr ""
+msgstr "Un numero di una libreria nativa più recente che questo jar non conosce si conserva, in `number()`. Sono classi con costanti, non `enum`, quindi uno `switch` è su `number()`."
 
 #: docs/java/stability.md
 msgid "A kind of a newer native library is `EventKind.OTHER`, with its `text()`. A newer jar adds constants (`CALL` and `POOL_WAITED` in 1.2.0), and a trace receives them: a `switch` over `kind()` needs a `default` that ignores what it does not know."
-msgstr ""
+msgstr "Un tipo di una libreria nativa più recente è `EventKind.OTHER`, con il suo `text()`. Un jar più recente aggiunge costanti (`CALL` e `POOL_WAITED` nella 1.2.0), e una traccia le riceve: uno `switch` su `kind()` ha bisogno di un `default` che ignori ciò che non conosce."
 
 #: docs/java/stability.md
 msgid "A new setter of `ClientOptions`. A setting not set is the library's default."
-msgstr ""
+msgstr "Un nuovo setter di `ClientOptions`. Un'impostazione non impostata è il valore predefinito della libreria."
 
 #: docs/java/stability.md
 msgid "A [shortcut](1) or a method of one"
-msgstr ""
+msgstr "Una [scorciatoia](1) o un suo metodo"
 
 #: docs/java/stability.md
 msgid "Nothing: a start is a new method of `Shortcuts` and `AsyncShortcuts`, which no class outside the binding can implement (they are sealed), and a refinement a new method of its class."
-msgstr ""
+msgstr "Nulla: un inizio è un nuovo metodo di `Shortcuts` e `AsyncShortcuts`, che nessuna classe fuori dal binding può implementare (sono sealed), e una precisazione un nuovo metodo della sua classe."
 
 #: docs/java/stability.md
 msgid "The JVM"
-msgstr ""
+msgstr "La JVM"
 
 #: docs/java/stability.md
 msgid "Final since Java 22 (JEP 454): nothing of the binding uses a preview or incubator API."
-msgstr ""
+msgstr "Definitiva da Java 22 (JEP 454): nulla del binding usa un'API preview o incubator."
 
 #: docs/java/stability.md
 msgid "Without it, Java 22 to 25 warn. Java has said that a future release will refuse instead (JEP 472); the flag is what keeps a program working then ([native access](1))."
-msgstr ""
+msgstr "Senza, Java da 22 a 25 avvisa. Java ha detto che una release futura invece rifiuterà (JEP 472); è il flag a far funzionare allora un programma ([accesso nativo](1))."
 
 #: docs/java/stability.md
 msgid "A native call pins its virtual thread in every Java so far ([virtual threads](1)). If a later Java changes that, the binding needs no change to benefit."
-msgstr ""
+msgstr "Una chiamata nativa blocca il suo virtual thread in ogni Java finora ([virtual thread](1)). Se un Java successivo lo cambia, il binding ne beneficia senza bisogno di nessuna modifica."
 
 #: docs/java/stability.md
 msgid "Not decided: there is no policy, such as \"the last two long-term-support releases\". Raising it changes `maven.compiler.release` and the enforcer rule, so the build says so."
-msgstr ""
+msgstr "Non è deciso: non c'è una policy, come \"le ultime due release con supporto a lungo termine\". Alzarla cambia `maven.compiler.release` e la regola enforcer, quindi lo dice la compilazione."
 
 #: docs/java/stability.md
 msgid "Read the changelog of the Java binding between the two versions, and that of the C library if its release changes too."
-msgstr ""
+msgstr "Leggi il changelog del binding Java tra le due versioni, e quello della libreria C se cambia anche la sua release."
 
 #: docs/java/stability.md
 msgid "Change the version of the dependency. The compiler finds what was renamed. What it cannot find is a change of behaviour, and those are the entries to read: a default, what is retried, what is validated."
-msgstr ""
+msgstr "Cambia la versione della dipendenza. Il compilatore trova ciò che ha cambiato nome. Ciò che non può trovare è un cambiamento di comportamento, e quelle sono le voci da leggere: un valore predefinito, cosa si riprova, cosa si valida."
 
 #: docs/java/stability.md
 msgid "A new jar may need a newer `kmipkit_c`: the release that has the jar has that library too, and says its ABI. A newer release of `kmipkit_c` of the same ABI can replace the library alone: that is how a fix of the library reaches a program ([releases](1))."
-msgstr ""
+msgstr "Un nuovo jar può aver bisogno di una `kmipkit_c` più recente: la release che ha il jar ha anche quella libreria, e ne dice l'ABI. Una release più recente di `kmipkit_c` dello stesso ABI può sostituire solo la libreria: è così che una correzione della libreria arriva a un programma ([release](1))."
 
 #: docs/java/stability.md
 msgid "**A program built from commits of `main`** stays at one commit and writes down which; to move, it reads `git log <old>..<new> -- bindings/java crates/kmipkit-ffi crates/kmipkit`, builds both parts again from the new commit, and deploys the new jar and the new native library together, never one of them alone ([when native code fails](1))."
-msgstr ""
+msgstr "**Un programma compilato da commit di `main`** resta a un commit e annota quale; per passare a un altro, legge `git log <old>..<new> -- bindings/java crates/kmipkit-ffi crates/kmipkit`, compila di nuovo entrambe le parti dal nuovo commit, e distribuisce insieme il nuovo jar e la nuova libreria nativa, mai uno solo dei due ([quando il codice nativo non riesce](1))."
 
 #: docs/java/stability.md
 msgid "A hosted Javadoc web site: the Javadoc is the `-javadoc.jar` on Maven Central, or built from a clone."
-msgstr ""
+msgstr "Un sito web del Javadoc: il Javadoc è il `-javadoc.jar` su Maven Central, o compilato da un clone."
 
 #: docs/java/stability.md
 msgid "A native library inside the jar for a platform the C release has no archive for (Linux on musl, 32-bit systems, Windows on arm64): it is built from source there ([building from source](1))."
-msgstr ""
+msgstr "Una libreria nativa dentro il jar per una piattaforma per cui la release di C non ha un archivio (Linux su musl, i sistemi a 32 bit, Windows su arm64): lì si compila dai sorgenti ([compilare dai sorgenti](1))."
 
 #: docs/java/stability.md
 msgid "A check, when loading, that the native library is the very build the jar was made with: the jar checks the ABI, not the release ([the library and the jar](1))."
-msgstr ""
+msgstr "Un controllo, al caricamento, che la libreria nativa sia proprio la build con cui si è creato il jar: il jar controlla l'ABI, non la release ([la libreria e il jar](1))."
 
 #: docs/java/stability.md
 msgid "No tool in CI compares the Java interface between commits."
-msgstr ""
+msgstr "Nella CI nessuno strumento confronta l'interfaccia Java tra un commit e l'altro."
 
 #: docs/java/stability.md
 msgid "A policy for raising the minimum Java."
-msgstr ""
+msgstr "Una policy per alzare la versione minima di Java."
 
 #: docs/java/stability.md
 msgid "A recipe for publishing the jar to an organisation's repository manager."
-msgstr ""
+msgstr "Una ricetta per pubblicare il jar nel gestore di repository di un'organizzazione."

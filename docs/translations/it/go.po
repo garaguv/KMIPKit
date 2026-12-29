@@ -4299,7 +4299,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "`Options.Trace` of an `AsyncPool`"
-msgstr ""
+msgstr "`Options.Trace` di una `AsyncPool`"
 
 #: docs/go/concurrency.md
 msgid "the pool's thread (a C thread Go adopts for the call)"
@@ -4315,7 +4315,7 @@ msgstr ""
 
 #: docs/go/concurrency.md
 msgid "`Options.RequestHook` of an `AsyncPool`"
-msgstr ""
+msgstr "`Options.RequestHook` di una `AsyncPool`"
 
 #: docs/go/concurrency.md
 msgid "the pool's thread; in `ValidateRequest` and `PreviewRequest`, the goroutine that calls them"
@@ -4327,7 +4327,7 @@ msgstr "`Transport.Exchange` di un `Client`"
 
 #: docs/go/concurrency.md
 msgid "`Transport.Exchange` of an `AsyncPool`"
-msgstr ""
+msgstr "`Transport.Exchange` di una `AsyncPool`"
 
 #: docs/go/concurrency.md
 msgid "a goroutine of its own for each exchange"
@@ -5729,7 +5729,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "An `*Item` (the object of a *Get*, a credential built by hand)"
-msgstr ""
+msgstr "Un `*Item` (l'oggetto di un *Get*, una credenziale costruita a mano)"
 
 #: docs/go/safety.md
 msgid "Its `Bytes` are a plain slice: `item.Wipe()` overwrites them, and those of every item inside."
@@ -5765,7 +5765,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "`fmt` and `json.Marshal` of an `*Item`"
-msgstr ""
+msgstr "`fmt` e `json.Marshal` di un `*Item`"
 
 #: docs/go/safety.md
 msgid "Its description (`Item.String`, `GoString`, `Format`, `MarshalJSON`), for every verb: every Byte String and Big Integer as its size, `KeyMaterial: (32 bytes, hidden)`; a *Password* as `Password: (hidden)`. A text stays on its line: a line break or another control character is written escaped (`\\n`)."
@@ -5773,7 +5773,7 @@ msgstr ""
 
 #: docs/go/safety.md
 msgid "`fmt` of `Options`, `ListenerOptions`"
-msgstr ""
+msgstr "`fmt` di `Options`, `ListenerOptions`"
 
 #: docs/go/safety.md
 msgid "`KeyPEM`, `PKCS12`, `PKCS12Password`, `KeyPassphrase`, `Password` as `<redacted>`. The user name, the host and the paths of files are shown. `json.Marshal` of an `Options` fails (its `Trace` is a function)."
@@ -5845,7 +5845,7 @@ msgstr ""
 
 #: docs/go/stability.md
 msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased*."
-msgstr ""
+msgstr "[`bindings/go/CHANGELOG.md`](1): una sezione per release, e ciò che non è ancora pubblicato sotto *Unreleased*."
 
 #: docs/go/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). 1.5.0 is the one exception ([why](2), [what to change](3)). It is Go's own rule too: a MAJOR after this one has `/v2` at the end of its path, so `go get -u` never brings it. Between two releases, the interface can change from one commit to the next: a commit that is not tagged promises nothing."
@@ -5913,7 +5913,7 @@ msgstr ""
 
 #: docs/go/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `Setting` and `Value`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
-msgstr ""
+msgstr "Di ciò che dà [la sonda](1), decidi in base a `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, e ai nomi in `Setting` e `Value`. I suoi testi, il suo rapporto e ciò che stampa il suo comando sono per le persone, e cambiano da una versione all'altra ([cosa può cambiare](2))."
 
 #: docs/go/stability.md
 msgid "Nothing: an enumeration is a `uint32` type, so a value the package has no constant for is sent and received as it is, and prints as its number."
