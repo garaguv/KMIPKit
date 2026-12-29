@@ -244,3 +244,4 @@ de uma palavra que não está aqui a acrescenta na mesma mudança.
 | due to rotate | que já deveria ter sido rotacionada; “já é hora de rotacioná-la” |
 | tape, drive, cartridge | fita, unidade, cartucho |
 | convenience (over the standard) | conveniência |
+| archive (of a server, for objects) | arquivo morto |
