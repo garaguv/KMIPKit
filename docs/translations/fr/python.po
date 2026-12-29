@@ -3,551 +3,551 @@ msgstr "Language: fr\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 
 #: docs/python.md
 msgid "KMIPKit for Python"
-msgstr ""
+msgstr "KMIPKit pour Python"
 
 #: docs/python.md
 msgid "`kmipkit` is a client library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A Python program uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written."
-msgstr ""
+msgstr "`kmipkit` est une bibliothèque cliente pour [KMIP](1), le protocole de l'OASIS que parlent les serveurs de gestion de clés (KMS, frontaux de HSM). Un programme en Python l'utilise pour faire créer, stocker, remettre et utiliser par un serveur des clés, des certificats et des secrets, sans savoir comment s'écrit le protocole."
 
 #: docs/python.md
 msgid "Every client-to-server operation of those versions is a method of `Client` ([the list](1)); the server-to-client ones are answered ([guide](2)). The shortcuts of the Rust client are there too, with the same names and arguments: `client.create_aes_key(256, name=\"backups\")` ([shortcuts](3))."
-msgstr ""
+msgstr "Chaque opération du client vers le serveur de ces versions est une méthode de `Client` ([la liste](1)) ; à celles du serveur vers le client, on répond ([guide](2)). Les raccourcis du client Rust y sont aussi, avec les mêmes noms et les mêmes arguments : `client.create_aes_key(256, name=\"backups\")` ([raccourcis](3))."
 
 #: docs/python.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by Python's `ssl` module."
-msgstr ""
+msgstr "TTLV, JSON ou XML ; directement sur TLS (port 5696) ou en requêtes HTTPS. TLS 1.2 et 1.3, par OpenSSL à l'intérieur de la bibliothèque native, pas par le module `ssl` de Python."
 
 #: docs/python.md
 msgid "The default is what KMIP says. A server that reads only some of the forms KMIP allows gets them from a setting of its connection, of one call or of a batch, or from its **profile** (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`); a program that talks to several servers gives each its own, and never asks which one it talks to ([connecting](1), [profiles.md](2)). `client.detect_profile()` asks a server which profile it needs, and only suggests it; a profile the library does not have is loaded from a file at run time (`Profile.from_file`)."
-msgstr ""
+msgstr "La valeur par défaut est ce que dit KMIP. Un serveur qui ne lit que certaines des formes que permet KMIP les reçoit d'un paramètre de sa connexion, d'un appel ou d'un lot, ou de son **profil** (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`) ; un programme qui parle à plusieurs serveurs donne le sien à chacun, et ne demande jamais auquel il parle ([se connecter](1), [profiles.md](2)). `client.detect_profile()` demande à un serveur quel profil il lui faut, et ne fait que le suggérer ; un profil que la bibliothèque n'a pas se charge depuis un fichier à l'exécution (`Profile.from_file`)."
 
 #: docs/python.md
 msgid "A blocking `Client`, closed by a `with` block. A `Pool` for threads. An `AsyncPool` whose methods are coroutines, for `asyncio`."
-msgstr ""
+msgstr "Un `Client` bloquant, fermé par un bloc `with`. Un `Pool` pour les threads. Un `AsyncPool` dont les méthodes sont des coroutines, pour `asyncio`."
 
 #: docs/python.md
 msgid "The Rust library of this project behind its [C ABI](1), called through `ctypes`. The package is pure Python: no compiled extension, nothing to build at install time."
-msgstr ""
+msgstr "La bibliothèque Rust de ce projet derrière son [ABI C](1), appelée par `ctypes`. Le paquet est du Python pur : pas d'extension compilée, rien à compiler à l'installation."
 
 #: docs/python.md
 msgid "Python 3.10 or later. The native library `kmipkit_c`: the wheels on PyPI carry it, with OpenSSL built in, for Linux (x86-64 and arm64, glibc 2.34 or newer), macOS 11 or newer (arm64 and x86-64) and Windows (x86-64) ([from PyPI](1)). Elsewhere it is built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](2)) and links to the system's OpenSSL 3."
-msgstr ""
+msgstr "Python 3.10 ou ultérieur. La bibliothèque native `kmipkit_c` : les wheels sur PyPI la contiennent, avec OpenSSL intégré, pour Linux (x86-64 et arm64, glibc 2.34 ou plus récente), macOS 11 ou plus récent (arm64 et x86-64) et Windows (x86-64) ([depuis PyPI](1)). Ailleurs, elle est compilée à partir de ce dépôt (Rust 1.94, OpenSSL 3 avec ses headers, un compilateur C : [platforms.md](2)) et se lie à l'OpenSSL 3 du système."
 
 #: docs/python.md
 msgid "Linux, macOS and Windows: the tests run on the three, with Python 3.10 and 3.15, on every change ([where it is tested](1))."
-msgstr ""
+msgstr "Linux, macOS et Windows : les tests s'exécutent sur les trois, avec Python 3.10 et 3.15, à chaque changement ([où il est testé](1))."
 
 #: docs/python.md
 msgid "No Python dependency (`dependencies = []`): the standard library's `ctypes`. One native library, which, built from source, links to the system's OpenSSL; in a wheel it has OpenSSL built in ([which OpenSSL](1))."
-msgstr ""
+msgstr "Aucune dépendance Python (`dependencies = []`) : le `ctypes` de la bibliothèque standard. Une seule bibliothèque native qui, compilée à partir des sources, se lie à l'OpenSSL du système ; dans une wheel, elle a OpenSSL intégré ([quel OpenSSL](1))."
 
 #: docs/python.md
 msgid "**Typed**"
-msgstr ""
+msgstr "**Typé**"
 
 #: docs/python.md
 msgid "Yes: the package ships `py.typed`, and CI checks it, its tests and its examples with `mypy --strict`."
-msgstr ""
+msgstr "Oui : le paquet distribue `py.typed`, et la CI le vérifie, avec ses tests et ses exemples, avec `mypy --strict`."
 
 #: docs/python.md
 msgid "A KMIP server or proxy. A cryptography library: the server computes. What is computed in the program is [envelope encryption and the blind index](1), the check of each signature made for a [token](2) or with a [private key of the KMS](3), and the hash of a long message to sign. Pure Python all the way down: the protocol runs in native code."
-msgstr ""
+msgstr "Un serveur ou un proxy KMIP. Une bibliothèque de cryptographie : c'est le serveur qui calcule. Ce qui est calculé dans le programme est [le chiffrement d'enveloppe et l'index aveugle](1), la vérification de chaque signature faite pour un [token](2) ou avec une [clé privée du KMS](3), et le hachage d'un long message à signer. Du Python pur de bout en bout : le protocole s'exécute dans du code natif."
 
 #: docs/python.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0): on PyPI as `kmipkit` (`pip install kmipkit`), tagged `python-v1.5.1`, with a [changelog](1) ([releases](2)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
-msgstr ""
+msgstr "Version 1.5.1 (la première version stable a été la 1.0.0) : sur PyPI comme `kmipkit` (`pip install kmipkit`), avec le tag `python-v1.5.1` et un [changelog](1) ([versions publiées](2)). Seule une version MAJOR casse un programme, sauf la 1.5.0, la seule exception. Testé jusqu'ici avec trois vrais serveurs ([ce qui a été testé](3)). Voyez [stabilité](4)."
 
 #: docs/python.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."
-msgstr ""
+msgstr "L'utiliser depuis un autre langage : [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Go](6), [Node.js](7)."
 
 #: docs/python.md
 msgid "Into the virtual environment of your project:"
-msgstr ""
+msgstr "Dans l'environnement virtuel de votre projet :"
 
 #: docs/python.md
 msgid "On Linux (x86-64 and arm64, glibc 2.34 or newer), macOS 11 or newer and Windows x86-64, pip takes a wheel that carries the native library, with OpenSSL built in: nothing else to install. Anywhere else it takes the sdist, which has no library: build it with cargo and point `KMIPKIT_LIBRARY` at it, as below ([from PyPI](1))."
-msgstr ""
+msgstr "Sous Linux (x86-64 et arm64, glibc 2.34 ou plus récente), macOS 11 ou plus récent et Windows x86-64, pip prend une wheel qui contient la bibliothèque native, avec OpenSSL intégré : rien d'autre à installer. Partout ailleurs, il prend la sdist, qui n'a pas de bibliothèque : compilez-la avec cargo et désignez-la avec `KMIPKIT_LIBRARY`, comme ci-dessous ([depuis PyPI](1))."
 
 #: docs/python.md
 msgid "**From a clone**, for a commit that is not released, or where no wheel fits: with Rust, OpenSSL's headers and a C compiler installed ([what that is on each system](1)),"
-msgstr ""
+msgstr "**À partir d'un clone**, pour un commit qui n'est pas publié, ou là où aucune wheel ne convient : avec Rust, les headers d'OpenSSL et un compilateur C installés ([ce que c'est sur chaque système](1)),"
 
 #: docs/python.md
 msgid "The package is found by `import` like any other; the native library is found through `KMIPKIT_LIBRARY`, a copy inside the package, or the system's loader ([in that order](1)). This says whether both are there:"
-msgstr ""
+msgstr "Le paquet est trouvé par `import` comme n'importe quel autre ; la bibliothèque native est trouvée par `KMIPKIT_LIBRARY`, une copie à l'intérieur du paquet, ou le chargeur du système ([dans cet ordre](1)). Ceci dit si les deux y sont :"
 
 #: docs/python.md
 msgid "The package alone can also be installed from the repository at a commit, without a clone, with pip or uv:"
-msgstr ""
+msgstr "Le paquet seul peut aussi s'installer depuis le dépôt à un commit, sans clone, avec pip ou uv :"
 
 #: docs/python.md
 msgid "That brings only the Python package: `import kmipkit` works, and the first call that needs the native library (a `Client`, `load_library()`) raises `OSError` until the library is built with cargo and found, through `KMIPKIT_LIBRARY` as above. [Installing and running](1) has the rest: the wheels and the sdist, what works and what does not, Windows, a build without the asynchronous pool, the systems tested."
-msgstr ""
+msgstr "Cela n'apporte que le paquet Python : `import kmipkit` fonctionne, et le premier appel qui a besoin de la bibliothèque native (un `Client`, `load_library()`) lève `OSError` tant que la bibliothèque n'est pas compilée avec cargo et trouvée, par `KMIPKIT_LIBRARY` comme ci-dessus. [Installer et exécuter](1) a le reste : les wheels et la sdist, ce qui fonctionne et ce qui ne fonctionne pas, Windows, une compilation sans le pool asynchrone, les systèmes testés."
 
 #: docs/python.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart.py`](1); it uses nothing of the other examples, so it can be copied as the first file of a new project."
-msgstr ""
+msgstr "Un programme complet : se connecter, faire créer une clé par le serveur, la relire, la détruire. C'est [`examples/quickstart.py`](1), qui n'utilise rien des autres exemples : il peut donc être copié comme le premier fichier d'un nouveau projet."
 
 #: docs/python.md
 msgid "A server that follows KMIP needs nothing more. One the library has a **profile** for (Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 and 8.54.9) reads only some of the forms KMIP allows, or writes some of its own: the program says which server it is (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`, what `KMIP_PROFILE` sets above) and the library writes what that server reads ([connecting](1))."
-msgstr ""
+msgstr "Un serveur qui suit KMIP n'a besoin de rien de plus. Celui dont la bibliothèque a un **profil** (Cosmian KMS 5.30.0, Utimaco ESKM 8.50.0 et 8.54.9) ne lit que certaines des formes que permet KMIP, ou en écrit à lui : le programme dit de quel serveur il s'agit (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`, ce que fixe `KMIP_PROFILE` ci-dessus) et la bibliothèque écrit ce que lit ce serveur ([se connecter](1))."
 
 #: docs/python.md
 msgid "The repository has the one its tests use. It answers *Create*, *Get*, *Destroy* and *Discover Versions*, which is what this program needs, and *Register*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, the four that change attributes, *Re-key*, *Re-key Key Pair*, *Query*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), keeping its objects in memory ([which](1)). In the clone:"
-msgstr ""
+msgstr "Le dépôt a celui qu'utilisent ses tests. Il répond à *Create*, *Get*, *Destroy* et *Discover Versions*, ce dont ce programme a besoin, et à *Register*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, aux quatre qui changent des attributs, à *Re-key*, *Re-key Key Pair*, *Query*, *Encrypt* et *Decrypt* (un XOR avec la clé, pas un chiffrement), et garde ses objets en mémoire ([lequel](1)). Dans le clone :"
 
 #: docs/python.md
 msgid "**When it fails** the program prints the error and, when the library can tell, a hint of what to check. With `KMIP_CA` left out, the server's certificate is not trusted, and the hint names `ca_file` ([what that looks like](1)). The failures met first are in [troubleshooting](2)."
-msgstr ""
+msgstr "**Quand il échoue**, le programme affiche l'erreur et, quand la bibliothèque peut le dire, une indication de ce qu'il faut vérifier. Sans `KMIP_CA`, le certificat du serveur n'est pas de confiance, et l'indication nomme `ca_file` ([à quoi cela ressemble](1)). Les échecs que l'on rencontre en premier sont dans [dépannage](2)."
 
 #: docs/python.md
 msgid "**`Client`** is one connection to one server, made from `Options`, where everything about the connection is said, once ([every setting](1)). It is a context manager."
-msgstr ""
+msgstr "**`Client`** est une connexion à un serveur, construite à partir d'`Options`, où tout ce qui concerne la connexion se dit, une seule fois ([tous les paramètres](1)). C'est un gestionnaire de contexte."
 
 #: docs/python.md
 msgid "**A method** per operation, named as the specification names it in snake case (`re_key`, `get_attributes`; *Import* is `import_`), takes the fields of the request as keyword arguments, and `call=` ([what a call adds](1)). The 22 operations the Rust client has a shortcut for take the arguments of the Rust call first, in its order and required (`client.encrypt(key, data)`), and `name=` and `usage=` where Rust has `.name` and `.usage`; `create_symmetric_key` and `create_aes_key` are two more; and `operations.encrypt_request(key, data)`, one function per shortcut, gives the request without sending it ([shortcuts](2))."
-msgstr ""
+msgstr "**Une méthode** par opération, nommée comme la nomme la spécification en snake case (`re_key`, `get_attributes` ; *Import* est `import_`), prend les champs de la requête comme des arguments nommés, et `call=` ([ce qu'ajoute un appel](1)). Les 22 opérations pour lesquelles le client Rust a un raccourci prennent d'abord les arguments de l'appel de Rust, dans son ordre et obligatoires (`client.encrypt(key, data)`), et `name=` et `usage=` là où Rust a `.name` et `.usage` ; `create_symmetric_key` et `create_aes_key` en sont deux de plus ; et `operations.encrypt_request(key, data)`, une fonction par raccourci, donne la requête sans l'envoyer ([raccourcis](2))."
 
 #: docs/python.md
 msgid "**A response** is a frozen dataclass with the fields the specification gives that operation: `response.unique_identifier`, `response.object`, `response.data`. It is a copy in Python's memory and outlives the client."
-msgstr ""
+msgstr "**Une réponse** est une dataclass figée avec les champs que la spécification donne à cette opération : `response.unique_identifier`, `response.object`, `response.data`. C'est une copie dans la mémoire de Python, et elle survit au client."
 
 #: docs/python.md
 msgid "**A failure** raises a `KmipError`: a `KmipServerError` if the server answered and refused, a `KmipLibraryError` if there was no answer to act on, with a subclass per kind under them (`ServerError`, `TlsError`, `TimeoutFailure`...). It says what happened, a hint of what may fix it and whether anything was sent ([exceptions](1)). A mistake of the program (a value of the wrong type or out of range) is a `TypeError` or `ValueError` raised before anything reaches the library."
-msgstr ""
+msgstr "**Un échec** lève une `KmipError` : une `KmipServerError` si le serveur a répondu et refusé, une `KmipLibraryError` s'il n'y a pas eu de réponse sur laquelle agir, avec une sous-classe par type sous elles (`ServerError`, `TlsError`, `TimeoutFailure`...). Elle dit ce qui s'est passé, une indication de ce qui peut le corriger et si quelque chose a été envoyé ([exceptions](1)). Une erreur du programme (une valeur du mauvais type ou hors limites) est une `TypeError` ou une `ValueError` levée avant que rien n'atteigne la bibliothèque."
 
 #: docs/python.md
 msgid "**A structure of KMIP** that is not a plain field (*Cryptographic Parameters*, a key, a certificate) is an `Item`; the ones built most have a class with named fields whose `to_item()` gives it (`CryptographicParameters(block_cipher_mode=...)`); the attributes of an object are `Attributes`; tags, enumeration values and mask bits are the enumerations of `kmipkit.constants` ([how KMIP looks in Python](1))."
-msgstr ""
+msgstr "**Une structure de KMIP** qui n'est pas un simple champ (*Cryptographic Parameters*, une clé, un certificat) est un `Item` ; celles que l'on construit le plus ont une classe avec des champs nommés dont le `to_item()` le donne (`CryptographicParameters(block_cipher_mode=...)`) ; les attributs d'un objet sont des `Attributes` ; les tags, les valeurs d'énumération et les bits de masque sont les énumérations de `kmipkit.constants` ([à quoi ressemble KMIP en Python](1))."
 
 #: docs/python.md
 msgid "Each starts from a program of [`bindings/python/examples/`](1) that runs against any KMIP server; they are the Rust examples, written in Python."
-msgstr ""
+msgstr "Chacun part d'un programme de [`bindings/python/examples/`](1) qui s'exécute avec n'importe quel serveur KMIP ; ce sont les exemples de Rust, écrits en Python."
 
 #: docs/python.md
 msgid "Install the package and the library; how the library is found; wheels, Windows, the systems tested"
-msgstr ""
+msgstr "Installer le paquet et la bibliothèque ; comment est trouvée la bibliothèque ; les wheels, Windows, les systèmes testés"
 
 #: docs/python.md
 msgid "[How KMIP looks in Python](1)"
-msgstr ""
+msgstr "[À quoi ressemble KMIP en Python](1)"
 
 #: docs/python.md
 msgid "[`diagnostics.py`](1) (the request form)"
-msgstr ""
+msgstr "[`diagnostics.py`](1) (la forme avec requête)"
 
 #: docs/python.md
 msgid "Write what a Rust program writes: `create_aes_key(256, name=...)`, `encrypt(key, data)`; each Rust call and refinement in Python"
-msgstr ""
+msgstr "Écrire ce qu'écrit un programme en Rust : `create_aes_key(256, name=...)`, `encrypt(key, data)` ; chaque appel et chaque précision de Rust en Python"
 
 #: docs/python.md
 msgid "[Shortcuts: the Rust calls in Python](1)"
-msgstr ""
+msgstr "[Les raccourcis : les appels de Rust en Python](1)"
 
 #: docs/python.md
 msgid "Build *Cryptographic Parameters*, a *Revocation Reason*, a key to register... from named fields"
-msgstr ""
+msgstr "Construire des *Cryptographic Parameters*, une *Revocation Reason*, une clé à enregistrer... à partir de champs nommés"
 
 #: docs/python.md
 msgid "[Structures from named fields](1)"
-msgstr ""
+msgstr "[Les structures à partir de champs nommés](1)"
 
 #: docs/python.md
 msgid "Find out why something fails; see an answer that cannot be read"
-msgstr ""
+msgstr "Trouver pourquoi quelque chose échoue ; voir une réponse qui ne peut pas être lue"
 
 #: docs/python.md
 msgid "[Diagnostics](1), [the library's logs](2), [an answer that cannot be read](3), [Troubleshooting](4)"
-msgstr ""
+msgstr "[Diagnostic](1), [les logs de la bibliothèque](2), [une réponse qui ne peut pas être lue](3), [Dépannage](4)"
 
 #: docs/python.md
 msgid "Talk to a server that reads only some forms of KMIP, or to several servers at once: profiles and the settings of a connection, a call, a batch"
-msgstr ""
+msgstr "Parler à un serveur qui ne lit que certaines formes de KMIP, ou à plusieurs serveurs à la fois : les profils et les paramètres d'une connexion, d'un appel, d'un lot"
 
 #: docs/python.md
 msgid "[Connecting: a server that is not strict](1), [every setting](2)"
-msgstr ""
+msgstr "[Se connecter : un serveur qui n'est pas strict](1), [tous les paramètres](2)"
 
 #: docs/python.md
 msgid "[Threads and asyncio: a pool](1)"
-msgstr ""
+msgstr "[Threads et asyncio : un pool](1)"
 
 #: docs/python.md
 msgid "Use it from `asyncio`"
-msgstr ""
+msgstr "L'utiliser depuis `asyncio`"
 
 #: docs/python.md
 msgid "[Threads and asyncio: the asynchronous pool](1)"
-msgstr ""
+msgstr "[Threads et asyncio : le pool asynchrone](1)"
 
 #: docs/python.md
 msgid "Measure what a server needs beyond the standard, and write its profile: `kmipkit.probe` and the command `kmipkit-probe`"
-msgstr ""
+msgstr "Mesurer ce dont un serveur a besoin au-delà du standard, et écrire son profil : `kmipkit.probe` et la commande `kmipkit-probe`"
 
 #: docs/python.md
 msgid "Receive what a server sends: *Put*, *Notify*, *Query*; listen, serve several servers, stop a listener"
-msgstr ""
+msgstr "Recevoir ce qu'envoie un serveur : *Put*, *Notify*, *Query* ; écouter, servir plusieurs serveurs, arrêter un listener"
 
 #: docs/python.md
 msgid "Mark a column of a database with SQLAlchemy, so that it is sealed on write and opened on read; find a row by its exact value (from 1.3.0 on)"
-msgstr ""
+msgstr "Marquer une colonne d'une base de données avec SQLAlchemy, pour qu'elle soit scellée à l'écriture et ouverte à la lecture ; trouver une ligne par sa valeur exacte (à partir de la 1.3.0)"
 
 #: docs/python.md
 msgid "Give `cryptography` a private key that stays in the KMS (from 1.3.0 on)"
-msgstr ""
+msgstr "Donner à `cryptography` une clé privée qui reste dans le KMS (à partir de la 1.3.0)"
 
 #: docs/python.md
 msgid "[Crypto-agility in Python](1), [the format of a policy](2)"
-msgstr ""
+msgstr "[La crypto-agilité en Python](1), [le format d'une politique](2)"
 
 #: docs/python.md
 msgid "Every setting, its default and when to change it"
-msgstr ""
+msgstr "Tous les paramètres, leur valeur par défaut et quand les changer"
 
 #: docs/python.md
 msgid "[python/settings.md](1); what each decides, in every language: [configuration.md](2)"
-msgstr ""
+msgstr "[python/settings.md](1) ; ce que décide chacun, dans tous les langages : [configuration.md](2)"
 
 #: docs/python.md
 msgid "Every exception, what causes it, what to do"
-msgstr ""
+msgstr "Toutes les exceptions, ce qui les cause, que faire"
 
 #: docs/python.md
 msgid "[python/errors.md](1); the kinds, in every language: [diagnostics.md](2)"
-msgstr ""
+msgstr "[python/errors.md](1) ; les types, dans tous les langages : [diagnostics.md](2)"
 
 #: docs/python.md
 msgid "Threads, the GIL, callbacks, `asyncio` and cancelling"
-msgstr ""
+msgstr "Les threads, le GIL, les callbacks, `asyncio` et l'annulation"
 
 #: docs/python.md
 msgid "[python/concurrency.md](1)"
-msgstr ""
+msgstr "[python/concurrency.md](1)"
 
 #: docs/python.md
 msgid "Closing, values checked before they cross, secrets, tracebacks, native code"
-msgstr ""
+msgstr "La fermeture, les valeurs vérifiées avant de passer, les secrets, les traces de pile, le code natif"
 
 #: docs/python.md
 msgid "[python/safety.md](1)"
-msgstr ""
+msgstr "[python/safety.md](1)"
 
 #: docs/python.md
 msgid "[secrets.md](1), and [in Python](2)"
-msgstr ""
+msgstr "[secrets.md](1), et [en Python](2)"
 
 #: docs/python.md
 msgid "[python/operations.md](1)"
-msgstr ""
+msgstr "[python/operations.md](1)"
 
 #: docs/python.md
 msgid "Every shortcut of the Rust client and its Python"
-msgstr ""
+msgstr "Tous les raccourcis du client Rust et leur Python"
 
 #: docs/python.md
 msgid "[python/shortcuts.md](1); the list, in every language: [shortcuts.md](2)"
-msgstr ""
+msgstr "[python/shortcuts.md](1) ; la liste, dans tous les langages : [shortcuts.md](2)"
 
 #: docs/python.md
 msgid "What is stable, what may change, supported Pythons"
-msgstr ""
+msgstr "Ce qui est stable, ce qui peut changer, les versions de Python prises en charge"
 
 #: docs/python.md
 msgid "[python/stability.md](1)"
-msgstr ""
+msgstr "[python/stability.md](1)"
 
 #: docs/python.md
 msgid "How the package is made and tested"
-msgstr ""
+msgstr "Comment le paquet est fait et testé"
 
 #: docs/python.md
 msgid "[python/internals.md](1)"
-msgstr ""
+msgstr "[python/internals.md](1)"
 
 #: docs/python.md
 msgid "Every class, function and constant"
-msgstr ""
+msgstr "Toutes les classes, fonctions et constantes"
 
 #: docs/python.md
 msgid "The docstrings, below"
-msgstr ""
+msgstr "Les docstrings, ci-dessous"
 
 #: docs/python.md
 msgid "Every module, class and method has a docstring: `help(kmipkit)`, `help(kmipkit.Client)`, `help(kmipkit.operations.EncryptRequest)` (which says what each field is), or an editor's hover. Each request class says what its fields are, from the same text as the Rust and C documentation. Python's own `pydoc` renders them as pages, with nothing to install and without the C library (the package loads it only when it is first used):"
-msgstr ""
+msgstr "Chaque module, chaque classe et chaque méthode a une docstring : `help(kmipkit)`, `help(kmipkit.Client)`, `help(kmipkit.operations.EncryptRequest)` (qui dit ce qu'est chaque champ), ou l'infobulle d'un éditeur. Chaque classe de requête dit ce que sont ses champs, avec le même texte que la documentation de Rust et de C. Le `pydoc` de Python lui-même en fait des pages, sans rien à installer et sans la bibliothèque C (le paquet ne la charge qu'à sa première utilisation) :"
 
 #: docs/python.md
 msgid "No rendered reference is published with a release: the docstrings are the reference, and `pydoc` shows them as they are in the version installed."
-msgstr ""
+msgstr "Aucune référence mise en page n'est publiée avec une version : les docstrings sont la référence, et `pydoc` les montre telles qu'elles sont dans la version installée."
 
 #: docs/python.md
 msgid "A program that wants to be able to change library keeps `kmipkit` behind a few functions or a `Protocol` of its own (`encrypt`, `decrypt`, `new_key`...): nothing in the package works against that. The identifiers are `str`, keys and data come out as `bytes`, and there is no global state to unwind but the loaded library. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it ([adoption](1))."
-msgstr ""
+msgstr "Un programme qui veut pouvoir changer de bibliothèque garde `kmipkit` derrière quelques fonctions ou un `Protocol` à lui (`encrypt`, `decrypt`, `new_key`...) : rien dans le paquet ne s'y oppose. Les identifiants sont des `str`, les clés et les données sortent comme des `bytes`, et il n'y a pas d'état global à défaire sauf la bibliothèque chargée. Ce qui reste de l'autre côté, dans le serveur (les clés, leurs noms et leurs attributs), appartient à KMIP, pas à cette bibliothèque : n'importe quel autre client KMIP le lit ([adoption](1))."
 
 #: docs/python/install.md
 msgid "The package `kmipkit` is pure Python; what it calls is a native library, `kmipkit_c`, which is the Rust library of this project behind its C ABI. Both are on PyPI: `pip install kmipkit` takes the wheel of the platform, which carries the library ([from PyPI](1)). Elsewhere pip takes the sdist, which has no library, and the library is installed apart. A clone of the repository is the way to a commit that is not released."
-msgstr ""
+msgstr "Le paquet `kmipkit` est du Python pur ; ce qu'il appelle est une bibliothèque native, `kmipkit_c`, qui est la bibliothèque Rust de ce projet derrière son ABI C. Les deux sont sur PyPI : `pip install kmipkit` prend la wheel de la plateforme, qui contient la bibliothèque ([depuis PyPI](1)). Ailleurs, pip prend la sdist, qui n'a pas de bibliothèque, et celle-ci s'installe à part. Un clone du dépôt est la façon d'avoir un commit qui n'est pas publié."
 
 #: docs/python/install.md
 msgid "Know what is needed"
-msgstr ""
+msgstr "Savoir ce qui est nécessaire"
 
 #: docs/python/install.md
 msgid "Install the package from PyPI"
-msgstr ""
+msgstr "Installer le paquet depuis PyPI"
 
 #: docs/python/install.md
 msgid "[From PyPI](1)"
-msgstr ""
+msgstr "[Depuis PyPI](1)"
 
 #: docs/python/install.md
 msgid "Build the native library"
-msgstr ""
+msgstr "Compiler la bibliothèque native"
 
 #: docs/python/install.md
 msgid "[Building the library](1)"
-msgstr ""
+msgstr "[Compiler la bibliothèque](1)"
 
 #: docs/python/install.md
 msgid "Put the package in a project from a clone or from Git"
-msgstr ""
+msgstr "Mettre le paquet dans un projet à partir d'un clone ou de Git"
 
 #: docs/python/install.md
 msgid "[Installing the package](1)"
-msgstr ""
+msgstr "[Installer le paquet](1)"
 
 #: docs/python/install.md
 msgid "Know where the library is looked for, and point at it"
-msgstr ""
+msgstr "Savoir où est cherchée la bibliothèque, et la désigner"
 
 #: docs/python/install.md
 msgid "[How the library is found](1)"
-msgstr ""
+msgstr "[Comment est trouvée la bibliothèque](1)"
 
 #: docs/python/install.md
 msgid "Know which library a package can use"
-msgstr ""
+msgstr "Savoir quelle bibliothèque peut utiliser un paquet"
 
 #: docs/python/install.md
 msgid "[The package and the library](1)"
-msgstr ""
+msgstr "[Le paquet et la bibliothèque](1)"
 
 #: docs/python/install.md
 msgid "Ship the library inside the package"
-msgstr ""
+msgstr "Distribuer la bibliothèque à l'intérieur du paquet"
 
 #: docs/python/install.md
 msgid "[Wheels](1)"
-msgstr ""
+msgstr "[Wheels](1)"
 
 #: docs/python/install.md
 msgid "Install a wheel file you have"
-msgstr ""
+msgstr "Installer un fichier wheel que vous avez"
 
 #: docs/python/install.md
 msgid "[Installing a wheel file you have](1)"
-msgstr ""
+msgstr "[Installer un fichier wheel que vous avez](1)"
 
 #: docs/python/install.md
 msgid "Know what is tested"
-msgstr ""
+msgstr "Savoir ce qui est testé"
 
 #: docs/python/install.md
 msgid "[Where it is tested](1)"
-msgstr ""
+msgstr "[Où il est testé](1)"
 
 #: docs/python/install.md
 msgid "The package. It has no dependency outside the standard library."
-msgstr ""
+msgstr "Le paquet. Il n'a aucune dépendance hors de la bibliothèque standard."
 
 #: docs/python/install.md
 msgid "Building the native library, once, when it does not come in a wheel. Not at run time."
-msgstr ""
+msgstr "Compiler la bibliothèque native, une seule fois, quand elle ne vient pas dans une wheel. Pas à l'exécution."
 
 #: docs/python/install.md
 msgid "3.0 or later, with its headers (and `pkg-config` on Linux and macOS)"
-msgstr ""
+msgstr "3.0 ou ultérieur, avec ses headers (et `pkg-config` sous Linux et macOS)"
 
 #: docs/python/install.md
 msgid "Building the library, which links to the system's OpenSSL; at run time, its shared libraries (`libssl`, `libcrypto`). A wheel needs neither: its library has OpenSSL built in ([wheels](1))."
-msgstr ""
+msgstr "Compiler la bibliothèque, qui se lie à l'OpenSSL du système ; à l'exécution, ses bibliothèques dynamiques (`libssl`, `libcrypto`). Une wheel n'a besoin d'aucun des deux : sa bibliothèque a OpenSSL intégré ([wheels](1))."
 
 #: docs/python/install.md
 msgid "The build of the `openssl-sys` crate."
-msgstr ""
+msgstr "La compilation de la crate `openssl-sys`."
 
 #: docs/python/install.md
 msgid "With a wheel from PyPI, only the first line applies: OpenSSL is inside the wheel, on every system ([why](1)). On Debian and Ubuntu that is `sudo apt install build-essential pkg-config libssl-dev python3-venv` and Rust from <https://rustup.rs>. On macOS, OpenSSL is Homebrew's. What each system needs in detail is in [platforms.md](2); if the build does not find OpenSSL, see [the Rust troubleshooting](3)."
-msgstr ""
+msgstr "Avec une wheel de PyPI, seule la première ligne s'applique : OpenSSL est à l'intérieur de la wheel, sur tous les systèmes ([pourquoi](1)). Sous Debian et Ubuntu, c'est `sudo apt install build-essential pkg-config libssl-dev python3-venv` et Rust depuis <https://rustup.rs>. Sous macOS, OpenSSL est celui de Homebrew. Ce dont a besoin chaque système est détaillé dans [platforms.md](2) ; si la compilation ne trouve pas OpenSSL, voyez [le dépannage de Rust](3)."
 
 #: docs/python/install.md
 msgid "From PyPI"
-msgstr ""
+msgstr "Depuis PyPI"
 
 #: docs/python/install.md
 msgid "Into the virtual environment of a project:"
-msgstr ""
+msgstr "Dans l'environnement virtuel d'un projet :"
 
 #: docs/python/install.md
 msgid "The release workflow publishes the package to PyPI with each release `python-vX.Y.Z`, the first being 0.1.0 and the latest 1.5.1 ([releases](1)): the sdist and five wheels. pip takes the wheel of the machine when there is one:"
-msgstr ""
+msgstr "Le workflow de publication publie le paquet sur PyPI avec chaque version `python-vX.Y.Z`, la première étant la 0.1.0 et la dernière la 1.5.1 ([versions publiées](1)) : la sdist et cinq wheels. pip prend la wheel de la machine quand il y en a une :"
 
 #: docs/python/install.md
 msgid "Wheel tag"
-msgstr ""
+msgstr "Tag de la wheel"
 
 #: docs/python/install.md
 msgid "Linux x86-64, glibc 2.34 or newer"
-msgstr ""
+msgstr "Linux x86-64, glibc 2.34 ou plus récente"
 
 #: docs/python/install.md
 msgid "Linux arm64, glibc 2.34 or newer"
-msgstr ""
+msgstr "Linux arm64, glibc 2.34 ou plus récente"
 
 #: docs/python/install.md
 msgid "macOS 11 or newer, Apple silicon"
-msgstr ""
+msgstr "macOS 11 ou plus récent, Apple silicon"
 
 #: docs/python/install.md
 msgid "macOS 11 or newer, Intel"
-msgstr ""
+msgstr "macOS 11 ou plus récent, Intel"
 
 #: docs/python/install.md
 msgid "Windows 10 or newer, x86-64"
-msgstr ""
+msgstr "Windows 10 ou plus récent, x86-64"
 
 #: docs/python/install.md
 msgid "Each wheel is `py3-none-<tag>`: one for every Python from 3.10 on. It carries `kmipkit_c` in `kmipkit/_lib/`, with OpenSSL built in: nothing else is installed, no cargo, no OpenSSL, no `KMIPKIT_LIBRARY` ([wheels](1)). The library inside is `kmipkit_c` built from the same commit as the package; `kmipkit.library_version()` and `kmipkit.abi_version()` give its version and ABI."
-msgstr ""
+msgstr "Chaque wheel est `py3-none-<tag>` : une seule pour tous les Python à partir du 3.10. Elle contient `kmipkit_c` dans `kmipkit/_lib/`, avec OpenSSL intégré : rien d'autre ne s'installe, ni cargo, ni OpenSSL, ni `KMIPKIT_LIBRARY` ([wheels](1)). La bibliothèque à l'intérieur est une `kmipkit_c` compilée à partir du même commit que le paquet ; `kmipkit.library_version()` et `kmipkit.abi_version()` donnent sa version et son ABI."
 
 #: docs/python/install.md
 msgid "The wheel's OpenSSL is the one built into its library, fixed only by a new release of the package; `kmipkit.openssl_version()` (from 1.1.0 on) says which it is. A wheel cannot carry a library linked to the system's OpenSSL, as the jars and the NuGet packages do on Linux: the `manylinux` rules do not let it link `libssl`. To use the system's OpenSSL (its updates, its configuration, [a FIPS provider](1)), point `KMIPKIT_LIBRARY` at a library that links it, as the Linux archive of a C release or one built from source does: it comes before the wheel's ([how the library is found](2))."
-msgstr ""
+msgstr "L'OpenSSL de la wheel est celui qui est intégré à sa bibliothèque, et n'est corrigé que par une nouvelle version publiée du paquet ; `kmipkit.openssl_version()` (à partir de la 1.1.0) dit lequel c'est. Une wheel ne peut pas contenir une bibliothèque liée à l'OpenSSL du système, comme le font les jars et les paquets NuGet sous Linux : les règles `manylinux` ne la laissent pas se lier à `libssl`. Pour utiliser l'OpenSSL du système (ses mises à jour, sa configuration, [un provider FIPS](1)), désignez avec `KMIPKIT_LIBRARY` une bibliothèque qui s'y lie, comme le font l'archive Linux d'une version publiée de C ou une bibliothèque compilée à partir des sources : elle passe avant celle de la wheel ([comment est trouvée la bibliothèque](2))."
 
 #: docs/python/install.md
 msgid "Anywhere else (Linux with musl, a glibc older than 2.34, another processor), pip takes the sdist, `kmipkit-X.Y.Z.tar.gz`. It installs the package and no library: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` until a `kmipkit_c` of the package's ABI is [found](1). The archives of a C release are built for the same systems as the wheels, so there the library is built from source ([below](2)), from the release's tag (`c-v1.5.1` for the package 1.5.1), and `KMIPKIT_LIBRARY` names the file ([the package and the library](3))."
-msgstr ""
+msgstr "Partout ailleurs (Linux avec musl, une glibc antérieure à la 2.34, un autre processeur), pip prend la sdist, `kmipkit-X.Y.Z.tar.gz`. Elle installe le paquet et aucune bibliothèque : `import kmipkit` fonctionne, et le premier `Client` ou `load_library()` lève `OSError` tant qu'une `kmipkit_c` de l'ABI du paquet n'est pas [trouvée](1). Les archives d'une version publiée de C sont compilées pour les mêmes systèmes que les wheels : la bibliothèque y est donc compilée à partir des sources ([ci-dessous](2)), au tag de la version publiée (`c-v1.5.1` pour le paquet 1.5.1), et `KMIPKIT_LIBRARY` nomme le fichier ([le paquet et la bibliothèque](3))."
 
 #: docs/python/install.md
 msgid "Building the library"
-msgstr ""
+msgstr "Compiler la bibliothèque"
 
 #: docs/python/install.md
 msgid "Without `--release` it goes to `target/debug/`: what the tests use, larger and slower. On Windows the build is told where OpenSSL is, as the continuous integration does with the runner's OpenSSL:"
-msgstr ""
+msgstr "Sans `--release`, elle va dans `target/debug/` : c'est ce qu'utilisent les tests, plus grande et plus lente. Sous Windows, on dit à la compilation où est OpenSSL, comme le fait l'intégration continue avec l'OpenSSL du runner :"
 
 #: docs/python/install.md
 msgid "and, because Python does not look for the DLLs a library needs in `PATH`, `libcrypto-3-x64.dll` and `libssl-3-x64.dll` are copied next to `kmipkit_c.dll` (the package adds that directory to the DLL search when it loads the library)."
-msgstr ""
+msgstr "et, parce que Python ne cherche pas dans le `PATH` les DLL dont a besoin une bibliothèque, `libcrypto-3-x64.dll` et `libssl-3-x64.dll` sont copiées à côté de `kmipkit_c.dll` (le paquet ajoute ce répertoire à la recherche des DLL quand il charge la bibliothèque)."
 
 #: docs/python/install.md
 msgid "`cargo build -p kmipkit-ffi --release --no-default-features` builds a library without its asynchronous pool and [the probe](1). The package loads it as well; only `AsyncPool` and `kmipkit.probe` then raise `RuntimeError` (`the KMIPKit library was built without its asynchronous pool`, `the KMIPKit library was built without the probe`)."
-msgstr ""
+msgstr "`cargo build -p kmipkit-ffi --release --no-default-features` compile une bibliothèque sans son pool asynchrone ni [la sonde](1). Le paquet la charge aussi ; seuls `AsyncPool` et `kmipkit.probe` lèvent alors `RuntimeError` (`the KMIPKit library was built without its asynchronous pool`, `the KMIPKit library was built without the probe`)."
 
 #: docs/python/install.md
 msgid "Installing the package"
-msgstr ""
+msgstr "Installer le paquet"
 
 #: docs/python/install.md
 msgid "For a commit that is not released, into the virtual environment of a project, from the clone:"
-msgstr ""
+msgstr "Pour un commit qui n'est pas publié, dans l'environnement virtuel d'un projet, à partir du clone :"
 
 #: docs/python/install.md
 msgid "What else has been tried:"
-msgstr ""
+msgstr "Ce qui a été essayé d'autre :"
 
 #: docs/python/install.md
 msgid "A copy of the package; install again after pulling."
-msgstr ""
+msgstr "Une copie du paquet ; réinstallez-le après un pull."
 
 #: docs/python/install.md
 msgid "Editable: the clone is what is imported. What the tests and the examples use."
-msgstr ""
+msgstr "Modifiable : c'est le clone qui est importé. C'est ce qu'utilisent les tests et les exemples."
 
 #: docs/python/install.md
 msgid "A line `./KMIPKit/bindings/python` in `requirements.txt`"
-msgstr ""
+msgstr "Une ligne `./KMIPKit/bindings/python` dans `requirements.txt`"
 
 #: docs/python/install.md
 msgid "pip takes a directory as a requirement."
-msgstr ""
+msgstr "pip accepte un répertoire comme dépendance."
 
 #: docs/python/install.md
 msgid "Tried with pip 26.3 (Python 3.15, Git 2.53), in an empty virtual environment. pip clones with the system's `git`. It installs the package only: `import kmipkit` works, and the first `Client` or `load_library()` raises `OSError` (`the KMIPKit C library (kmipkit_c) cannot be loaded; ...`) until the native library is [built with cargo](1) and [found](2)."
-msgstr ""
+msgstr "Essayé avec pip 26.3 (Python 3.15, Git 2.53), dans un environnement virtuel vide. pip clone avec le `git` du système. Il n'installe que le paquet : `import kmipkit` fonctionne, et le premier `Client` ou `load_library()` lève `OSError` (`the KMIPKit C library (kmipkit_c) cannot be loaded; ...`) tant que la bibliothèque native n'est pas [compilée avec cargo](1) et [trouvée](2)."
 
 #: docs/python/install.md
 msgid "The same with `uv pip install`, or `uv add` (a `git` source in `[tool.uv.sources]`)"
-msgstr ""
+msgstr "La même chose avec `uv pip install`, ou `uv add` (une source `git` dans `[tool.uv.sources]`)"
 
 #: docs/python/install.md
 msgid "Tried with uv 0.13.13. The same: the package only."
-msgstr ""
+msgstr "Essayé avec uv 0.13.13. De même : le paquet seulement."
 
 #: docs/python/install.md
 msgid "The same address with a commit, `...KMIPKit@<commit>#subdirectory=bindings/python`"
-msgstr ""
+msgstr "La même adresse avec un commit, `...KMIPKit@<commit>#subdirectory=bindings/python`"
 
 #: docs/python/install.md
 msgid "Installs that commit. Tried with uv 0.13.13."
-msgstr ""
+msgstr "Installe ce commit. Essayé avec uv 0.13.13."
 
 #: docs/python/install.md
 msgid "The same address with a release's tag, `...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
-msgstr ""
+msgstr "La même adresse avec le tag d'une version publiée, `...KMIPKit@python-v1.5.1#subdirectory=bindings/python`"
 
 #: docs/python/install.md
 msgid "expected"
-msgstr ""
+msgstr "attendu"
 
 #: docs/python/install.md
 msgid "Not tried: a tag is a Git reference as a commit is. PyPI is the simpler way to a release."
-msgstr ""
+msgstr "Pas essayé : un tag est une référence Git comme l'est un commit. PyPI est la façon la plus simple d'avoir une version publiée."
 
 #: docs/python/install.md
 msgid "Installed this way, a version is a commit: the package still says the version of the last release in its `pyproject.toml` until the next one is prepared. Note which commit (`git rev-parse HEAD` in the clone), or name it in the Git address (`@<commit>`; `uv add` records it in `uv.lock`), and move it on purpose ([stability](1)). A package installed from Git and a library built from a clone come from two places: build the library at the commit of the package ([the package and the library](2))."
-msgstr ""
+msgstr "Installée ainsi, une version est un commit : le paquet dit toujours la version de la dernière version publiée dans son `pyproject.toml` jusqu'à la préparation de la suivante. Notez quel commit (`git rev-parse HEAD` dans le clone), ou nommez-le dans l'adresse Git (`@<commit>` ; `uv add` l'enregistre dans `uv.lock`), et changez-en à dessein ([stabilité](1)). Un paquet installé depuis Git et une bibliothèque compilée à partir d'un clone viennent de deux endroits : compilez la bibliothèque au commit du paquet ([le paquet et la bibliothèque](2))."
 
 #: docs/python/install.md
 msgid "The package is generated for one binary interface of the library, its ABI (`2` today). When it loads the library, it checks:"
-msgstr ""
+msgstr "Le paquet est généré pour une seule interface binaire de la bibliothèque, son ABI (`2` aujourd'hui). Quand il charge la bibliothèque, il vérifie :"
 
 #: docs/python/install.md
 msgid "that the library's ABI (`kmip_abi_version()`) is the package's, and refuses one of another (`<file>: it has ABI 1 of the KMIPKit library, and this package needs ABI 2: use a release of kmipkit_c with ABI 2 (docs/releases.md), or kmipkit.load_library(check_abi=False) to load it anyway`);"
-msgstr ""
+msgstr "que l'ABI de la bibliothèque (`kmip_abi_version()`) est celle du paquet, et en refuse une d'une autre (`<file>: it has ABI 1 of the KMIPKit library, and this package needs ABI 2: use a release of kmipkit_c with ABI 2 (docs/releases.md), or kmipkit.load_library(check_abi=False) to load it anyway`) ;"
 
 #: docs/python/install.md
 msgid "that every function the package needs is there, and refuses a library that lacks one: `... has no function kmip_...: it is not the KMIPKit library this package was generated for`."
-msgstr ""
+msgstr "que chaque fonction dont a besoin le paquet y est, et refuse une bibliothèque à laquelle il en manque une : `... has no function kmip_...: it is not the KMIPKit library this package was generated for`."
 
 #: docs/python/install.md
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1)). The versions of the two are their own and need not be equal. A wheel of a release carries such a library; for the sdist, `kmipkit_c` 1.5.1 (the C release `c-v1.5.1`, ABI 2) fits the package 1.5.1. From a clone, building both from the same checkout is the simple way to have that. The check cannot see a library that claims the package's ABI and lays out a structure otherwise (one built apart from a modified source): build both from one clone."
-msgstr ""
+msgstr "Un paquet et une bibliothèque fonctionnent ensemble quand ils ont la même ABI et que la bibliothèque est de la version publiée avec laquelle a été généré le paquet, ou d'une plus récente ([versions publiées](1)). Les versions des deux leur sont propres et n'ont pas besoin d'être égales. La wheel d'une version publiée contient une telle bibliothèque ; pour la sdist, `kmipkit_c` 1.5.1 (la version publiée de C `c-v1.5.1`, ABI 2) convient au paquet 1.5.1. À partir d'un clone, compiler les deux à partir de la même copie est la façon simple de l'avoir. La vérification ne peut pas voir une bibliothèque qui prétend avoir l'ABI du paquet et dispose une structure autrement (une compilée à part à partir d'une source modifiée) : compilez les deux à partir d'un seul clone."
 
 #: docs/python/install.md
 msgid "The library is loaded the first time something needs it (the first `Client`, `Item`, `Attributes`...), once per process. It is looked for in this order. A path that was given (1 or 2) is the only one tried; without one, the first of 3 and 4 that loads is used:"
-msgstr ""
+msgstr "La bibliothèque est chargée la première fois que quelque chose en a besoin (le premier `Client`, `Item`, `Attributes`...), une seule fois par processus. Elle est cherchée dans cet ordre. Un chemin qui a été donné (1 ou 2) est le seul essayé ; sans chemin, c'est la première de 3 et 4 qui se charge qui est utilisée :"
 
 #: docs/python/install.md
 msgid "The path given to `kmipkit.load_library(path)`, called before anything else of the package."
-msgstr ""
+msgstr "Le chemin donné à `kmipkit.load_library(path)`, appelée avant toute autre chose du paquet."
 
 #: docs/python/install.md
 msgid "A copy inside the package, `kmipkit/_lib/` (what a [wheel](1) for one platform carries)."
-msgstr ""
+msgstr "Une copie à l'intérieur du paquet, `kmipkit/_lib/` (ce que contient une [wheel](1) pour une plateforme)."
 
 #: docs/python/install.md
 msgid "The system's loader: `ctypes.util.find_library(\"kmipkit_c\")`, then the bare file name (`libkmipkit_c.so` and `libkmipkit_c.so.2`, `libkmipkit_c.dylib` and `libkmipkit_c.2.dylib`, `kmipkit_c.dll`; the number is the package's ABI, the name `make install` gives the library), which the loader looks for where it always does (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, the directories of the system)."
-msgstr ""
+msgstr "Le chargeur du système : `ctypes.util.find_library(\"kmipkit_c\")`, puis le nom de fichier seul (`libkmipkit_c.so` et `libkmipkit_c.so.2`, `libkmipkit_c.dylib` et `libkmipkit_c.2.dylib`, `kmipkit_c.dll` ; le numéro est l'ABI du paquet, le nom que donne `make install` à la bibliothèque), que le chargeur cherche là où il cherche toujours (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, les répertoires du système)."
 
 #: docs/python/install.md
 msgid "When none loads, the error says what was tried and why each failed ([what that looks like](1))."
-msgstr ""
+msgstr "Quand aucune ne se charge, l'erreur dit ce qui a été essayé et pourquoi chacune a échoué ([à quoi cela ressemble](1))."
 
 #: docs/python/install.md
 msgid "`load_library()` with no argument loads it now from where it is looked for, so that a program finds out at start rather than at its first request; with a path, it uses that file and nothing else. Once loaded, the library stays for the life of the process: `load_library(path)` again raises `RuntimeError` (`the KMIPKit library is already loaded`), and `load_library()` again does nothing."
-msgstr ""
+msgstr "`load_library()` sans argument la charge maintenant depuis là où elle est cherchée, pour qu'un programme le sache au démarrage plutôt qu'à sa première requête ; avec un chemin, elle utilise ce fichier et rien d'autre. Une fois chargée, la bibliothèque reste pendant toute la vie du processus : `load_library(path)` de nouveau lève `RuntimeError` (`the KMIPKit library is already loaded`), et `load_library()` de nouveau ne fait rien."
 
 #: docs/python/install.md
 msgid "`kmipkit.__version__` is the version of the package (the one in `pyproject.toml`), `library_version()` that of the library, and `abi_version()` the library's ABI. The two versions are equal here because both are at `1.5.1`; they are released apart and need not be."
