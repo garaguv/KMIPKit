@@ -4506,7 +4506,9 @@ msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `
 msgstr "`incoming` schlägt fehl wie `accept`, bis auf den Handshake. `close` eines `Incoming`, dessen Handshake nicht gemacht wurde, schließt seine Verbindung."
 
 #: docs/python/server-requests.md
-msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=os.dup(incoming.fileno()))` has the methods. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+#, fuzzy
+#| msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=os.dup(incoming.fileno()))` has the methods. The socket stays the library's: it is not closed, read nor written, nor used after the handshake."
+msgid "`incoming.fileno()`, from 1.6.0 on, is the number of its socket, for an option that the listener has no setting for: `socket.socket(fileno=os.dup(incoming.fileno()))` has the methods. The socket stays the library's: do not close it, read from it or write to it, nor use it after the handshake."
 msgstr "`incoming.fileno()`, ab 1.6.0, ist die Nummer seines Sockets, für eine Option, für die der Listener keine Einstellung hat: `socket.socket(fileno=os.dup(incoming.fileno()))` hat die Methoden. Der Socket bleibt Eigentum der Bibliothek: Er wird nicht geschlossen, weder gelesen noch beschrieben und nach dem Handshake nicht mehr verwendet."
 
 #: docs/python/server-requests.md

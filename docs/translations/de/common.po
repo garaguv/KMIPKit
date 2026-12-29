@@ -4902,8 +4902,10 @@ msgid "null: nothing is checked"
 msgstr "null: Nichts wird geprüft"
 
 #: docs/c/server-requests.md
-msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on."
-msgstr "Die Sperrlisten, in denen das Zertifikat dessen, der sich verbindet, und seine Kette gesucht werden. Jede Liste aus allen zählt. Ab 1.6.0."
+#, fuzzy
+#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on"
+msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The lists of all three count. From 1.6.0 on."
+msgstr "Die Sperrlisten, in denen das Zertifikat dessen, der sich verbindet, und seine Kette gesucht werden. Jede Liste aus allen zählt. Ab 1.6.0"
 
 #: docs/c/server-requests.md
 msgid "0: 64 and 16"
@@ -5266,7 +5268,9 @@ msgid "A request is started with a shortcut, refined, and sent:"
 msgstr "Eine Anfrage wird mit einer Kurzform begonnen, ergänzt und gesendet:"
 
 #: docs/java.md
-msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
+#, fuzzy
+#| msgid "The request form is for an operation with no shortcut (*Query*, *Export*, *Derive Key*...), a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
+msgid "The request form is for a field no shortcut covers, and code that handles requests of any operation ([requests](1))."
 msgstr "Die Form mit Anfrage ist für eine Operation ohne Kurzform (*Query*, *Export*, *Derive Key* …), für ein Feld, das keine Kurzform abdeckt, und für Code, der Anfragen beliebiger Operationen verarbeitet ([Anfragen](1))."
 
 #: docs/java.md
