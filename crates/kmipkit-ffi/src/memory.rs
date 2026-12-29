@@ -50,27 +50,31 @@ impl kmip_bytes {
     }
 
     /// The bytes where they are, not copied; `None` if the pointer is null.
+    /// Bytes that are counted and point to none are a mistake of the caller, as
+    /// in a list ([`kmip_list::values`]), and not bytes that were not given.
     ///
     /// # Safety
     /// `data` is null or points to `len` readable bytes, which outlive `'a`.
-    pub(crate) unsafe fn lent<'a>(&self) -> Option<&'a [u8]> {
+    pub(crate) unsafe fn lent<'a>(&self) -> Result<Option<&'a [u8]>, Failure> {
         if self.data.is_null() {
-            None
-        } else if self.len == 0 {
-            Some(&[])
-        } else {
-            // SAFETY: the caller's promise.
-            Some(unsafe { std::slice::from_raw_parts(self.data, self.len) })
+            return match self.len {
+                0 => Ok(None),
+                len => Err(Failure::argument(format!(
+                    "it says it has {len} bytes and its pointer is null"
+                ))),
+            };
         }
+        // SAFETY: the caller's promise.
+        unsafe { in_a_row(self.data, self.len) }.map(Some)
     }
 
     /// A copy of the bytes; `None` if the pointer is null.
     ///
     /// # Safety
     /// `data` is null or points to `len` readable bytes.
-    pub(crate) unsafe fn read(&self) -> Option<Vec<u8>> {
+    pub(crate) unsafe fn read(&self) -> Result<Option<Vec<u8>>, Failure> {
         // SAFETY: the caller's promise.
-        unsafe { self.lent() }.map(<[u8]>::to_vec)
+        Ok(unsafe { self.lent() }?.map(<[u8]>::to_vec))
     }
 
     /// A copy of bytes that may be secret (a private key, a request that
@@ -80,9 +84,9 @@ impl kmip_bytes {
     ///
     /// # Safety
     /// As [`kmip_bytes::read`].
-    pub(crate) unsafe fn secret(&self) -> Option<Zeroizing<Vec<u8>>> {
+    pub(crate) unsafe fn secret(&self) -> Result<Option<Zeroizing<Vec<u8>>>, Failure> {
         // SAFETY: the caller's promise.
-        unsafe { self.read() }.map(Zeroizing::new)
+        Ok(unsafe { self.read() }?.map(Zeroizing::new))
     }
 }
 
@@ -354,14 +358,35 @@ impl<T> kmip_list<T> {
     /// # Safety
     /// `items` is null or points to `count` values.
     pub(crate) unsafe fn values(&self) -> Result<&[T], Failure> {
-        if self.count == 0 {
-            return Ok(&[]);
-        }
-        if self.items.is_null() {
-            return Err(no_items(self.count));
-        }
         // SAFETY: the caller's promise.
-        Ok(unsafe { std::slice::from_raw_parts(self.items, self.count) })
+        unsafe { in_a_row(self.items, self.count) }
+    }
+}
+
+/// `count` values of the caller, once it is known that they can be there: Rust
+/// takes no slice of a null pointer, nor of more bytes than `isize` says.
+///
+/// # Safety
+/// `items` is null or points to `count` values, which outlive `'a`.
+unsafe fn in_a_row<'a, T>(items: *const T, count: usize) -> Result<&'a [T], Failure> {
+    if count == 0 {
+        return Ok(&[]);
+    }
+    if items.is_null() {
+        return Err(no_items(count));
+    }
+    fits(count, size_of::<T>())?;
+    // SAFETY: the caller's promise.
+    Ok(unsafe { std::slice::from_raw_parts(items, count) })
+}
+
+/// Refuses a count of elements that no memory has.
+fn fits(count: usize, stride: usize) -> Result<(), Failure> {
+    match stride.checked_mul(count) {
+        Some(bytes) if bytes <= isize::MAX as usize => Ok(()),
+        _ => Err(Failure::argument(format!(
+            "a list of {count} elements of {stride} bytes cannot be in memory"
+        ))),
     }
 }
 
@@ -504,15 +529,7 @@ pub(crate) unsafe fn sized_values<T>(list: &kmip_list<T>) -> Result<Vec<T>, Fail
              _INIT macro",
         ));
     }
-    if stride
-        .checked_mul(list.count)
-        .is_none_or(|end| end > isize::MAX as usize)
-    {
-        return Err(Failure::argument(format!(
-            "a list of {} elements of {stride} bytes cannot be in memory",
-            list.count
-        )));
-    }
+    fits(list.count, stride)?;
     // Grown as elements are read: `count` is the caller's word, not yet
     // checked against what is there.
     let mut values = Vec::new();
@@ -669,6 +686,21 @@ mod tests {
             count: 0,
         };
         assert!(unsafe { empty.values() }.unwrap().is_empty());
+        // More than any memory has.
+        let endless = kmip_list {
+            items: &7,
+            count: usize::MAX / 2,
+        };
+        let why = format!("{:?}", unsafe { endless.values() }.err());
+        assert!(why.contains("cannot be in memory"), "{why}");
+        // Bytes, the same; and none at all are not given.
+        let bytes = |data, len| unsafe { kmip_bytes { data, len }.lent() };
+        let why = format!("{:?}", bytes(ptr::null(), 2).err());
+        assert!(why.contains("its pointer is null"), "{why}");
+        let why = format!("{:?}", bytes(&7, usize::MAX).err());
+        assert!(why.contains("cannot be in memory"), "{why}");
+        assert_eq!(bytes(ptr::null(), 0).unwrap(), None);
+        assert_eq!(bytes(&7, 0).unwrap(), Some(&[][..]));
         let two = kmip_list::of(&[7, 8]);
         assert_eq!(unsafe { two.values() }.unwrap(), [7, 8]);
         assert!(kmip_list::<u32>::of(&[]).is_none());

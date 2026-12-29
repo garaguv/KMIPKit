@@ -2144,6 +2144,7 @@ kmip_error_result_reason	KmipException.ResultReason
 kmip_error_result_status	KmipException.ResultStatus
 kmip_error_status	KmipException.Kind
 kmip_error_unread_answer	KmipException.UnreadAnswer
+kmip_error_unread_encoding	KmipException.UnreadEncoding
 kmip_error_values	ErrorValues
 kmip_error_values.answered_identifier	ErrorValues.AnsweredIdentifier
 kmip_error_values.expected_tag	ErrorValues.ExpectedTag

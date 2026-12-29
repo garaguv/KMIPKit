@@ -26,7 +26,7 @@ use kmipkit_agility::{Change, ChangeKind, Policy, Source, Store, StoreError, Whe
 use crate::options::{self, kmip_options};
 use crate::steps::{kmip_bytes, version_of};
 use crate::{
-    Failure, Slot, bytes_at, call, guard_at, guard_value, guard_void, kmip_agility_error,
+    Failure, Slot, array_at, bytes_at, call, guard_at, guard_value, guard_void, kmip_agility_error,
     kmip_agility_guard, kmip_agility_policy, kmip_agility_trusted_key, kmip_status, may_wait,
     mode_of, policy_at, required, signers, sized, str_at, text,
 };
@@ -407,19 +407,12 @@ pub unsafe extern "C" fn kmip_agility_source_kmip(
 ) -> kmip_status {
     call(error, || {
         required(out, "out")?;
-        if count > 0 && names.is_null() {
-            return Err(Failure::argument("names is null"));
-        }
-        let names: Vec<String> = if count == 0 {
-            Vec::new()
-        } else {
-            // SAFETY: the header says `names` has `count` texts.
-            unsafe { std::slice::from_raw_parts(names, count) }
-                .iter()
-                // SAFETY: each is a text of the caller.
-                .map(|name| unsafe { str_at(*name, "a name of names") }.map(str::to_string))
-                .collect::<Result<_, _>>()?
-        };
+        // SAFETY: the header says `names` has `count` texts.
+        let names: Vec<String> = unsafe { array_at(names, count, "names") }?
+            .iter()
+            // SAFETY: each is a text of the caller.
+            .map(|name| unsafe { str_at(*name, "a name of names") }.map(str::to_string))
+            .collect::<Result<_, _>>()?;
         // SAFETY: the header's contract for `connection`.
         let (connect, asked) = unsafe { connector(connection) }?;
         give_source(Source::kmip(connect, names), asked, out);

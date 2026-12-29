@@ -66,8 +66,11 @@ static kmip_status move(kmip_client *source, kmip_client *target, kmip_id key,
     /* kmip_transfer_report_json has all of it, for a program. */
     printf("%s\n%s", kmip_transfer_report_text(report), kmip_transfer_report_csv(report));
     for (size_t index = 0; index < kmip_transfer_report_object_count(report); index++) {
-        const char *moved = kmip_transfer_report_object(report, index)->target_id;
-        common_retire(target, (kmip_id){.text = moved});
+        const kmip_transferred_object *object = kmip_transfer_report_object(report, index);
+        /* Only what this run made: with no way, it was there already. */
+        if (object->way != 0) {
+            common_retire(target, (kmip_id){.text = object->target_id});
+        }
     }
     kmip_transfer_report_free(report);
     remove(journal);

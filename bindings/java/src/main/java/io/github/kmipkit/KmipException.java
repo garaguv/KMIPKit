@@ -129,7 +129,7 @@ public class KmipException extends RuntimeException {
         this.notInVersion = Native.kmip_error_is_not_in_version(error);
         this.unreadAnswer = unreadAnswer(error);
         this.unreadEncoding = Native.kmip_error_has_unread_answer(error)
-            ? Encoding.of(Native.kmip_error_unread_answer_encoding(error)) : null;
+            ? Encoding.of(Native.kmip_error_unread_encoding(error)) : null;
         this.values = ErrorValues.of(error);
     }
 

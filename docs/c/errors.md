@@ -86,7 +86,8 @@ treat it as a failure about which nothing is known.
 | `kmip_error_unread_answer` | The start of an answer that arrived whole and could not be read (a `KMIP_STATUS_INVALID_RESPONSE` for TTLV that is not valid, or JSON or XML that is not KMIP), exactly as the server sent it: only if the call was told to keep it (`keep_unread_answer`, [below](#an-answer-that-cannot-be-read)). It can hold secrets. | Empty, `data` null. |
 | `kmip_error_unread_answer_length` | The length of that whole answer: more than the `len` of the bytes if only their start was kept. | 0 |
 | `kmip_error_has_unread_answer` | Whether an answer arrived whole and could not be read, kept or not. From 1.6.0 on. | `false` |
-| `kmip_error_unread_answer_encoding` | The encoding it arrived in, kept or not (before 1.6.0, only if it was kept): `KMIP_ENCODING_*`. | 0 (`KMIP_ENCODING_TTLV`): `kmip_error_has_unread_answer` tells whether there was one |
+| `kmip_error_unread_encoding` | The encoding it arrived in, kept or not: `KMIP_ENCODING_*`. From 1.6.0 on. | 0 (`KMIP_ENCODING_TTLV`): `kmip_error_has_unread_answer` tells whether there was one |
+| `kmip_error_unread_answer_encoding` | The same, only if it was kept. | 0 (`KMIP_ENCODING_TTLV`) |
 | `kmip_error_unread_answer_text` | The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets. | Null. |
 | `kmip_error_get_values` | What the error knows as values, a `kmip_error_values` ([below](#the-details-that-are-values)). From 1.4.0 on. | Null. |
 | `kmip_error_clone` | A copy, to keep an error that is only lent. | |

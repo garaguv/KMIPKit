@@ -46,7 +46,7 @@ fn optional<T: kmipkit::spec::Enumeration>(value: u32) -> Option<Enumerated<T>> 
 /// `bytes` are bytes of the caller.
 unsafe fn read(bytes: kmip_bytes) -> Option<Vec<u8>> {
     // SAFETY: the caller's promise.
-    unsafe { bytes.read() }
+    unsafe { bytes.read() }.ok().flatten()
 }
 
 /// A *Name* of type *Uninterpreted Text String*: the attribute that

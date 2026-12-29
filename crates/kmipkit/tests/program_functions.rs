@@ -12,13 +12,15 @@ mod fake;
 mod servers;
 
 use std::cell::Cell;
-use std::sync::{Mutex, mpsc};
+use std::net::TcpStream;
+use std::sync::{Arc, Mutex, mpsc};
 use std::time::Duration;
 
 use certificates::Certificates;
 use fake::Shared;
 use kmipkit::client::Pool;
 use kmipkit::logging::LevelFilter;
+use kmipkit::transport::listener::{Listener, ListenerConfig};
 use kmipkit::transport::{self, Transport};
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, Error, Version, profiles};
@@ -31,6 +33,7 @@ struct Watched {
     pools: Vec<Pool>,
     #[cfg(feature = "tokio")]
     asynchronous: Vec<kmipkit::aio::Pool>,
+    listener: Option<Arc<Listener>>,
     lines: Vec<String>,
     held: Vec<String>,
 }
@@ -57,6 +60,9 @@ fn no_lock_is_held(during: &str) {
     let pools = watched(|watched| watched.pools.clone());
     #[cfg(feature = "tokio")]
     let asynchronous = watched(|watched| watched.asynchronous.clone());
+    // Only here: the listener is of no use after it.
+    let refuses = during.contains("too many handshakes");
+    let listener = watched(|watched| watched.listener.take_if(|_| refuses));
     let (done, answered) = mpsc::channel();
     std::thread::spawn(move || {
         ASKING.set(true);
@@ -68,6 +74,9 @@ fn no_lock_is_held(during: &str) {
             pool.idle();
         }
         profiles::tables();
+        if let Some(listener) = listener {
+            listener.close();
+        }
         // The last clones of a pool would log that it closes: the test's own
         // are dropped later.
         drop(pools);
@@ -169,6 +178,24 @@ fn no_function_of_the_program_is_called_with_a_lock_held_nor_given_a_forged_line
             drop(lent);
         });
 
+    // A listener that closes a connection for want of a place, and says so.
+    let config = ListenerConfig::new()
+        .identity_pem(
+            certificates.server.certificate_pem(),
+            certificates.server.key_pem(),
+        )
+        .insecure_accept_anyone()
+        .max_handshakes(1);
+    let listener = Arc::new(Listener::bind("127.0.0.1:0", &config).unwrap());
+    watched(|watched| watched.listener = Some(Arc::clone(&listener)));
+    let connect = || TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let _silent = [connect(), connect()];
+    let ended = listener.accept();
+    assert!(
+        matches!(ended, Err(transport::Error::ListenerClosed)),
+        "{ended:?}"
+    );
+
     #[cfg(feature = "profile-files")]
     {
         let path = concat!(
@@ -205,6 +232,7 @@ fn no_function_of_the_program_is_called_with_a_lock_held_nor_given_a_forged_line
     for expected in [
         "lends this connection",
         "had no free connection",
+        "too many handshakes",
         "connected to",
         "the server's answer is about the object",
     ] {

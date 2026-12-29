@@ -115,7 +115,9 @@ fn check_shape(text: &str, max_depth: usize, max_items: usize) -> Result<(), Err
     while let Some(at) = rest.find('<') {
         rest = &rest[at..];
         let skipped = SKIPPED.iter().find(|(start, _)| rest.starts_with(start));
-        if skipped.is_none_or(|(start, _)| *start != "</") {
+        // The declaration of the document, which the parser takes only at its
+        // start, is nothing of the message.
+        if !rest.starts_with("</") && !rest.starts_with("<?xml ") {
             items += 1;
             if items > max_items {
                 return wrong(format!("document has more than {max_items} items"));
@@ -482,11 +484,10 @@ mod shape_tests {
             if depth > 1 {
                 assert!(check_shape(&text, depth - 2, usize::MAX).is_err(), "{text}");
             }
-            // The declaration at the start of a document is no node of it, and
-            // CDATA is text.
+            // CDATA is text, and no node of its own.
             let nodes = document.descendants().skip(1);
             let nodes = nodes.filter(|node| !node.is_text()).count();
-            let marks = nodes + text.matches("<?xml ").count() + text.matches("<![CDATA[").count();
+            let marks = nodes + text.matches("<![CDATA[").count();
             assert!(check_shape(&text, usize::MAX, marks).is_ok(), "{text}");
             assert!(check_shape(&text, usize::MAX, nodes - 1).is_err(), "{text}");
         }

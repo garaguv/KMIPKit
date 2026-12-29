@@ -176,13 +176,16 @@ impl Naming {
 
     /// The vendor value with this name, of the enumeration `tag` holds.
     fn value_named(&self, tag: TagId, name: &str) -> Option<u32> {
-        let entry = self.vendors.iter().find_map(|v| v.value_named(tag, name))?;
+        let entry = self
+            .vendors
+            .iter()
+            .find_map(|v| v.value_of_named(tag, name))?;
         Some(entry.value)
     }
 
     /// The name to write a vendor value with, if it is written by name.
     fn value_name(&self, tag: TagId, value: u32) -> Option<&'static str> {
-        let entry = self.vendors.iter().find_map(|v| v.value(tag, value))?;
+        let entry = self.vendors.iter().find_map(|v| v.value_of(tag, value))?;
         (self.vendor_names && !entry.wire_name.is_empty()).then_some(entry.wire_name)
     }
 }
@@ -499,9 +502,7 @@ fn value_from_text(
             quoted_value(text)
         )
     };
-    let names = tag
-        .known()
-        .and_then(|tag| tag_values(tag).or_else(|| pkcs11_names(tag)));
+    let names = tag.known().and_then(tag_values);
     let strict = vendors.strict_reading;
     let hex = |text: &str, digits| parse_hex_number(text, digits, strict);
     // A name of KMIP's, one of a vendor's and, unless reading is strict, one
@@ -574,6 +575,11 @@ fn value_from_text(
             } else if let Some(value) = vendors.value_named(tag, text) {
                 // An enumeration for which KMIP defines no values.
                 Value::Enumeration(value)
+            } else if let Some(TagValues::Enumeration(e)) = tag.known().and_then(pkcs11_names) {
+                Value::Enumeration(
+                    named(&e, text)
+                        .ok_or_else(|| format!("unknown value {}", quoted_value(text)))?,
+                )
             } else {
                 return Err(format!(
                     "no enumeration names are known for this tag; write {} in hexadecimal",

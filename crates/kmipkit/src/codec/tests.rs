@@ -293,6 +293,29 @@ mod values {
                 assert_eq!(written, number);
             }
         }
+        // A vendor's come first: what is written with them is read back.
+        static OWN: Vendor = Vendor {
+            values: &[crate::vendors::ValueEntry {
+                enumeration: "PKCS#11 Return Code",
+                tags: &[Tag::Pkcs11ReturnCode],
+                value: 0x8000_0001,
+                name: "OK",
+                wire_name: "OK",
+                ..crate::vendors::cosmian::VENDOR.values[0]
+            }],
+            ..crate::vendors::cosmian::VENDOR
+        };
+        let own = Naming {
+            vendors: vec![&OWN],
+            vendor_names: true,
+            ..Naming::default()
+        };
+        let value = Value::Enumeration(0x8000_0001);
+        let written = value_text(return_code, &value, Syntax::Xml, &own);
+        assert_eq!(written, "OK");
+        let of_vendor = Syntax::Xml;
+        let read = value_from_text(return_code, ItemType::Enumeration, "OK", of_vendor, &own);
+        assert_eq!(read, Ok(value));
         // They are not names of KMIP's.
         assert_eq!(crate::spec::value_name(Tag::Pkcs11Function, 1), None);
         assert_eq!(crate::spec::value_name(Tag::Pkcs11ReturnCode, 0), None);
@@ -816,6 +839,14 @@ mod shared {
         assert_eq!(ttlv::decode_with(&bytes, &limits).unwrap(), tree);
         assert_eq!(json::decode_with(&json, &limits).unwrap(), tree);
         assert_eq!(xml::decode_with(&xml, &limits).unwrap(), tree);
+        // What starts the document is no item.
+        for start in [
+            "<?xml version=\"1.0\"?>",
+            "\u{feff}<?xml version=\"1.0\"?>\n",
+        ] {
+            let declared = format!("{start}{xml}");
+            assert_eq!(xml::decode_with(&declared, &limits).unwrap(), tree);
+        }
         limits.max_message_items = 40;
         let error = ttlv::decode_with(&bytes, &limits).unwrap_err();
         assert_eq!(error.kind, ttlv::DecodeErrorKind::TooManyItems);

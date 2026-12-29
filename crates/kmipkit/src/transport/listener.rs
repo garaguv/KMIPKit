@@ -661,9 +661,13 @@ pub struct Listener {
     /// Whether the system had no descriptor for the last connection.
     short: AtomicBool,
     under_way: Arc<Mutex<UnderWay>>,
-    /// The handshakes that `accept` makes. Whoever is in it looks at all of
-    /// them, and gives the first that ends.
+    /// The handshakes that `accept` makes. Whoever is in it takes all of them
+    /// out, looks at each without the lock, for a line of the log may bring the
+    /// program back here, gives the first that ends, and leaves the others.
     shaking: Mutex<VecDeque<Shaking>>,
+    /// The connections whose handshake an `accept` waits in, for it has no time
+    /// of its own: `close` ends them.
+    waiting: Mutex<Vec<Weak<TcpStream>>>,
 }
 
 impl Listener {
@@ -698,6 +702,7 @@ impl Listener {
             short: AtomicBool::new(false),
             under_way: Arc::default(),
             shaking: Mutex::default(),
+            waiting: Mutex::default(),
         })
     }
 
@@ -737,8 +742,11 @@ impl Listener {
                 )
             );
         }
-        // After the mark: `accept` looks at it with the lock.
+        // After the mark: with the lock, `accept` looks at it before it leaves any.
         locked(&self.shaking).clear();
+        for tcp in locked(&self.waiting).iter().filter_map(Weak::upgrade) {
+            let _ = tcp.shutdown(Shutdown::Both);
+        }
     }
 
     /// Whether [`close`](Listener::close) was called.
@@ -775,42 +783,70 @@ impl Listener {
         // With no time of its own a handshake ends when one of its reads takes too
         // long, and for that they have to wait.
         let Some(limit) = self.config.handshake_limit() else {
-            return self.incoming()?.handshake();
+            let incoming = self.incoming()?;
+            let tcp = incoming.socket.shared();
+            locked(&self.waiting).push(tcp.clone());
+            // `close` marks it first: either this sees it, or it sees the connection.
+            let ended = match self.is_closed() {
+                true => Err(Error::ListenerClosed),
+                false => incoming.handshake(),
+            };
+            locked(&self.waiting).retain(|one| !one.ptr_eq(&tcp));
+            return match ended {
+                Err(_) if self.is_closed() => Err(Error::ListenerClosed),
+                ended => ended,
+            };
         };
         let started = Instant::now();
         loop {
-            let mut shaking = locked(&self.shaking);
             if self.is_closed() {
                 return Err(Error::ListenerClosed);
             }
-            // Before taking another: one that ended leaves its place.
-            for _ in 0..shaking.len() {
-                let Some(oldest) = shaking.pop_front() else {
-                    break;
-                };
-                match oldest.go_on(limit) {
-                    ControlFlow::Break(ended) => return ended,
-                    ControlFlow::Continue(going) => shaking.push_back(going),
-                }
-            }
-            match self.came()? {
-                Came::Taken(incoming) => {
-                    shaking.push_back(incoming.shaking()?);
-                    continue;
-                }
-                Came::Gone => continue,
-                Came::Nobody => {}
-            }
+            let mut shaking = std::mem::take(&mut *locked(&self.shaking));
+            let looked = self.look(&mut shaking, limit);
             // One that has just begun is waited for although the time of `accept`
             // is over: it is a server that connected in it.
             let soon = shaking.iter().any(|one| one.took < JUST_BEGUN);
-            drop(shaking);
+            {
+                let mut all = locked(&self.shaking);
+                if !self.is_closed() {
+                    all.append(&mut shaking);
+                }
+            }
+            match looked? {
+                Looked::Ended(connection) => return Ok(connection),
+                Looked::Another => continue,
+                Looked::Nobody => {}
+            }
             if soon {
                 std::thread::sleep(HANDSHAKE_INTERVAL);
             } else {
                 self.wait(started)?;
             }
         }
+    }
+
+    /// Goes on with the handshakes of `shaking`, up to the first that ends, or
+    /// begins that of whoever connected.
+    fn look(&self, shaking: &mut VecDeque<Shaking>, limit: Duration) -> Result<Looked, Error> {
+        // Before taking another: one that ended leaves its place.
+        for _ in 0..shaking.len() {
+            let Some(oldest) = shaking.pop_front() else {
+                break;
+            };
+            match oldest.go_on(limit) {
+                ControlFlow::Break(ended) => return ended.map(Looked::Ended),
+                ControlFlow::Continue(going) => shaking.push_back(going),
+            }
+        }
+        Ok(match self.came()? {
+            Came::Taken(incoming) => {
+                shaking.push_back(incoming.shaking()?);
+                Looked::Another
+            }
+            Came::Gone => Looked::Another,
+            Came::Nobody => Looked::Nobody,
+        })
     }
 
     /// Waits for a server to connect, as [`accept`](Listener::accept)
@@ -894,6 +930,14 @@ impl Listener {
         std::thread::sleep(pause);
         Ok(())
     }
+}
+
+/// What a look at the handshakes and at the port found.
+enum Looked {
+    Ended(Connection),
+    /// Somebody connected: there may be more.
+    Another,
+    Nobody,
 }
 
 /// What a look at the port found.

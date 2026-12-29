@@ -3088,6 +3088,7 @@ FUNCTIONS: dict[str, tuple[Any, tuple[Any, ...]]] = {
     "kmip_error_unread_answer": (kmip_bytes, (c_void_p,)),
     "kmip_error_unread_answer_length": (c_size_t, (c_void_p,)),
     "kmip_error_unread_answer_encoding": (c_uint32, (c_void_p,)),
+    "kmip_error_unread_encoding": (c_uint32, (c_void_p,)),
     "kmip_error_has_unread_answer": (c_bool, (c_void_p,)),
     "kmip_error_unread_answer_text": (c_char_p, (c_void_p,)),
     "kmip_error_get_values": (POINTER(kmip_error_values), (c_void_p,)),

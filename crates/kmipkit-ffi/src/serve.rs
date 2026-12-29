@@ -148,7 +148,8 @@ struct Foreign {
     version: Version,
 }
 
-fn refused(reason: u32, refusal: kmip_refusal, confirms: bool) -> Result<(), Refusal> {
+/// Fails if what a function returned counts only once it said it, and it did not.
+fn confirmed(reason: u32, refusal: &kmip_refusal, confirms: bool) -> Result<(), Refusal> {
     let said = match reason {
         0 => refusal.accepted,
         _ => refusal.message.is_some(),
@@ -159,6 +160,11 @@ fn refused(reason: u32, refusal: kmip_refusal, confirms: bool) -> Result<(), Ref
             "the client did not finish handling the request",
         ));
     }
+    Ok(())
+}
+
+fn refused(reason: u32, refusal: kmip_refusal, confirms: bool) -> Result<(), Refusal> {
+    confirmed(reason, &refusal, confirms)?;
     if reason == 0 {
         return Ok(());
     }
@@ -271,6 +277,7 @@ impl Handler for Foreign {
                 &mut refusal,
             )
         };
+        confirmed(reason, &refusal, self.handler.confirms)?;
         if reason == ResultReason::UnknownMessageExtension.value() && refusal.message.is_none() {
             return s2c::default_message_extensions(extensions);
         }
@@ -405,7 +412,7 @@ pub unsafe extern "C" fn kmip_respond_with(
         // carries an object.
         // SAFETY: bytes of the caller (kmipkit.h).
         let request =
-            unsafe { request.secret() }.ok_or_else(|| Failure::argument("request is required"))?;
+            unsafe { request.secret() }?.ok_or_else(|| Failure::argument("request is required"))?;
         if reply.is_null() {
             return Err(Failure::argument("reply is required"));
         }
@@ -707,14 +714,17 @@ pub unsafe extern "C" fn kmip_listener_bind(
                 ));
             }
         }
-        match (bytes(options.certificate_pem), secret(options.key_pem)) {
+        match (
+            bytes(options.certificate_pem).map_err(|f| f.at("certificate_pem"))?,
+            secret(options.key_pem).map_err(|f| f.at("key_pem"))?,
+        ) {
             (Some(certificate), Some(mut key)) => {
                 config = config.identity_pem(certificate, std::mem::take(&mut *key));
             }
             (None, None) => {}
             _ => return Err(Failure::argument("certificate_pem and key_pem go together")),
         }
-        if let Some(mut archive) = secret(options.pkcs12) {
+        if let Some(mut archive) = secret(options.pkcs12).map_err(|f| f.at("pkcs12"))? {
             let password = text(options.pkcs12_password)?.unwrap_or_default();
             config = config.identity_pkcs12(std::mem::take(&mut *archive), password);
         }
@@ -728,7 +738,7 @@ pub unsafe extern "C" fn kmip_listener_bind(
         for path in unsafe { memory::texts(&options.ca_files) }.map_err(|f| f.at("ca_files"))? {
             config = config.ca_file(path);
         }
-        if let Some(pem) = bytes(options.ca_pem) {
+        if let Some(pem) = bytes(options.ca_pem).map_err(|f| f.at("ca_pem"))? {
             config = config.ca_pem(pem);
         }
         // SAFETY: as above.
@@ -739,7 +749,7 @@ pub unsafe extern "C" fn kmip_listener_bind(
         if let Some(path) = text(options.crl_file)? {
             config = config.crl_file(path);
         }
-        if let Some(pem) = bytes(options.crl_pem) {
+        if let Some(pem) = bytes(options.crl_pem).map_err(|f| f.at("crl_pem"))? {
             config = config.crl_pem(pem);
         }
         config = config
@@ -1278,7 +1288,7 @@ pub unsafe extern "C" fn kmip_connection_reply(
         let mut connection = connection(connection_pointer)?;
         // SAFETY: bytes of the caller (kmipkit.h).
         let response =
-            unsafe { response.lent() }.ok_or_else(|| Failure::argument("response is required"))?;
+            unsafe { response.lent() }?.ok_or_else(|| Failure::argument("response is required"))?;
         Ok(connection.reply(response)?)
     })
 }
@@ -1422,6 +1432,55 @@ mod tests {
                 }),
                 attributes: None,
             });
+            assert_eq!(answered.err().map(|refusal| refusal.reason), reason);
+        }
+    }
+
+    /// [`confirm`], of the extensions of a message.
+    unsafe extern "C" fn confirm_extensions(
+        user: *mut c_void,
+        _: u32,
+        _: *const kmip_item,
+        _: u32,
+        _: *mut kmip_item,
+        refusal: *mut kmip_refusal,
+    ) -> u32 {
+        // SAFETY: what this was given.
+        unsafe { confirm(user, std::ptr::null(), refusal) }
+    }
+
+    #[test]
+    fn extensions_that_nobody_confirmed_refuse_the_message() {
+        let unknown = ResultReason::UnknownMessageExtension.value();
+        let failure = Some(ResultReason::GeneralFailure);
+        for (confirms, returns, says, reason) in [
+            (false, unknown, false, None),
+            (true, unknown, true, None),
+            (true, unknown, false, failure),
+            (true, 0, false, failure),
+            (true, 0, true, None),
+        ] {
+            let mut accepts = (returns, says);
+            let mut foreign = Foreign {
+                handler: kmip_handler {
+                    size: size_of::<kmip_handler>(),
+                    user: (&raw mut accepts).cast(),
+                    on_put: None,
+                    on_notify: None,
+                    on_query: None,
+                    on_message: None,
+                    on_message_extensions: Some(confirm_extensions),
+                    confirms,
+                },
+                version: Version::V2_1,
+            };
+            let extension = MessageExtension {
+                vendor_identification: "example".into(),
+                criticality_indicator: false,
+                vendor_extension: Vec::new(),
+            };
+            let answered =
+                foreign.on_message_extensions(Operation::Put.into(), &[extension], Version::V2_1);
             assert_eq!(answered.err().map(|refusal| refusal.reason), reason);
         }
     }

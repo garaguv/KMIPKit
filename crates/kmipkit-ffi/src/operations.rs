@@ -498,14 +498,14 @@ impl Visitor for FromPoll {
             })
             .map_err(|failure| failure.at("polled"))?;
         // SAFETY: bytes of the caller (kmipkit.h).
-        let raw = |bytes: kmip_bytes| match unsafe { bytes.secret() } {
-            Some(message) => Raw::new(message.to_vec()),
-            None => Raw::default(),
+        let raw = |bytes: kmip_bytes| match unsafe { bytes.secret() }? {
+            Some(message) => Ok::<_, Failure>(Raw::new(message.to_vec())),
+            None => Ok(Raw::default()),
         };
         polled.set_raw(RawMessages {
-            ttlv: raw(c.raw_ttlv),
-            json: raw(c.raw_json),
-            xml: raw(c.raw_xml),
+            ttlv: raw(c.raw_ttlv)?,
+            json: raw(c.raw_json)?,
+            xml: raw(c.raw_xml)?,
         });
         let version = self.version;
         let answer = polled.response::<Rs::Rust>(version);
@@ -624,7 +624,7 @@ pub(crate) unsafe fn encoded<'a>(
     context: Context,
 ) -> Result<(&'a [u8], CallOptions), Failure> {
     // SAFETY: the caller's promise.
-    let message = unsafe { (kmip_bytes { data: message, len }).lent() }
+    let message = unsafe { (kmip_bytes { data: message, len }).lent() }?
         .ok_or_else(|| Failure::argument("message is required"))?;
     // SAFETY: the caller's promise.
     let options = unsafe { kmip_call::read(call, context) }?;

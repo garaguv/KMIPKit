@@ -73,7 +73,8 @@ void example(Client& source, Client& target, const Id& key) {
     std::cout << report.text << '\n' << report.csv;
 
     for (const auto& object : report.objects) {
-        if (!object.target_id.empty()) {
+        // Only what this run made: with no way, it was there already.
+        if (object.way && !object.target_id.empty()) {
             retire(target, Id::of(object.target_id));
         }
     }

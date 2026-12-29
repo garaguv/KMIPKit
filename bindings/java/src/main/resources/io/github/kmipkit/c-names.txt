@@ -2026,6 +2026,7 @@ kmip_error_result_reason	KmipException.resultReason()
 kmip_error_result_status	KmipException.resultStatus()
 kmip_error_status	KmipException.status()
 kmip_error_unread_answer	KmipException.unreadAnswer()
+kmip_error_unread_encoding	KmipException.unreadEncoding()
 kmip_error_values	ErrorValues
 kmip_error_values.answered_identifier	ErrorValues.answeredIdentifier()
 kmip_error_values.expected_tag	ErrorValues.expectedTag()

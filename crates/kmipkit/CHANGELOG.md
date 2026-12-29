@@ -37,7 +37,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   name of the product is asked for beside the rows; `source` is `evidence`, `note` is `description`, and they and the
   versions are optional. A file of 1.5.0, without `format`, is still loaded.
 - An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
-  JSON and XML, and `Vendor::value` and `Vendor::value_named` take the tag of the vendor.
+  JSON and XML. `Vendor::value_of` and `Vendor::value_of_named` take the tag of the vendor, as
+  `Vendor::value` and `Vendor::value_named` take one of KMIP.
 - `Limits::max_message_items`: the most items a message may have, counting each
   structure and each field, in TTLV, JSON and XML. 0 is the default: 262,144, or one for
   each 64 bytes of `max_message_size` if that is more.
@@ -136,7 +137,8 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 - `Error::nothing_was_sent` is false for a request that is refused before it
   is sent if the call had sent others: `Client::retire`, `Envelope::rewrap` or `transfer`, stopped by the request hook
-  at its second request. The error is an `Error::LaterRequest`, with that of the request inside:
+  at its second request; and also for wrapping a key for a cloud (BYOK), sealing a file that grew
+  meanwhile, and agreeing on a version of KMIP. The error is an `Error::LaterRequest`, with that of the request inside:
   `kind` answers as before, and a `match` on the variant looks at `cause()`.
 - `Error::nothing_was_sent` is false for an `Error::Key`, an `Error::Envelope` and an
   `Error::Transfer` that come after the KMS was asked, or may: a signature that cannot be checked here,

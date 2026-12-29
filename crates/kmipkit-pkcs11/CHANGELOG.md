@@ -49,11 +49,8 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 - A line of the log is one line, whatever the KMS puts in an identifier: a control character is written as an escape
   (`\n`). So is what the provider tells OpenSSL.
-
-### Fixed
-
-- On macOS too, the module stays in memory once it was used, if a program closes it while a thread that
-  called it is alive.
+- On macOS and Windows too, the module stays in memory once it was used, if a program closes it while a
+  thread that called it is alive.
 
 ## [1.5.1] - 2026-12-28
 

@@ -22,7 +22,8 @@ import { bytes } from './values.ts';
  *     ibans.fingerprint('ES9121000418450200051332');
  *
  * **Equal values are seen as equal** by whoever reads the table, and how often each appears: a column
- * of few possible values must not have one. The KMS is asked only by `newKey` and `open`.
+ * of few possible values must not have one. The KMS is asked only by `newKey`, `bindKey` and
+ * `open`, and less than each says if the envelope reuses its data keys or keeps them in its cache.
  */
 export class BlindIndex {
   readonly #owned: Owned;

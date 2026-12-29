@@ -1024,6 +1024,7 @@ function kmip_error_unread_answer(const kmip_error *) -> kmip_bytes
 function kmip_error_unread_answer_encoding(const kmip_error *) -> uint32_t
 function kmip_error_unread_answer_length(const kmip_error *) -> size_t
 function kmip_error_unread_answer_text(const kmip_error *) -> const char *
+function kmip_error_unread_encoding(const kmip_error *) -> uint32_t
 struct-sized kmip_error_values
     size_t size
     const char * requested_identifier
