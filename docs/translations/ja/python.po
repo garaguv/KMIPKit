@@ -2995,59 +2995,59 @@ msgstr "サーバーに問い合わせずに使う KMIP バージョン（`Versi
 
 #: docs/python/settings.md
 msgid "The *Username* of a credential sent with every request."
-msgstr ""
+msgstr "すべてのリクエストと一緒に送る認証情報の *Username*。"
 
 #: docs/python/settings.md
 msgid "Its *Password*. Not in the `repr`."
-msgstr ""
+msgstr "その *Password*。`repr` には含まれません。"
 
 #: docs/python/settings.md
 msgid "More credentials, of any type, sent with every request: *Credential* structures ([how](1)). Not in the `repr`. From 1.4.0 on."
-msgstr ""
+msgstr "すべてのリクエストと一緒に送る、任意の型の認証情報の追加。*Credential* 構造体です（[方法](1)）。`repr` には含まれません。1.4.0 以降。"
 
 #: docs/python/settings.md
 msgid "`0`: persistent"
-msgstr ""
+msgstr "`0`: 持続的"
 
 #: docs/python/settings.md
 msgid "`Connection.PERSISTENT`, or `Connection.PER_REQUEST`: one connection per request."
-msgstr ""
+msgstr "`Connection.PERSISTENT`、または、リクエストごとに 1 つの接続を使う `Connection.PER_REQUEST`。"
 
 #: docs/python/settings.md
 msgid "`None`: 30 seconds"
-msgstr ""
+msgstr "`None`: 30 秒"
 
 #: docs/python/settings.md
 msgid "How long to wait for each read and each write (sending a request, each read of its answer), and for the whole TLS handshake. Also for the connection to open, unless `connect_timeout_ms` says otherwise. Negative: forever. 0 is refused, as in the two below."
-msgstr ""
+msgstr "それぞれの読み取りと書き込み（リクエストの送信、そのレスポンスのそれぞれの読み取り）と、TLS ハンドシェイク全体を待つ時間。`connect_timeout_ms` で指定しない限り、接続が開くのを待つ時間でもあります。負の値: 無制限。下の 2 つと同じく、0 は拒否されます。"
 
 #: docs/python/settings.md
 msgid "How long to wait for the connection to open (TCP), for each address the host has. Negative: for as long as the system waits."
-msgstr ""
+msgstr "ホストのアドレスごとに、接続が開くのを待つ時間（TCP）。負の値: システムが待つ限り。"
 
 #: docs/python/settings.md
 msgid "The longest a whole exchange may take: writing a request and reading its whole answer. When it passes, the call raises `TimeoutFailure`, and is sent again only as `retry` says. Negative: no bound beyond `timeout_ms`."
-msgstr ""
+msgstr "やり取り全体にかけてよい最長の時間: リクエストの書き出しと、そのレスポンス全体の読み取り。過ぎると、呼び出しは `TimeoutFailure` を送出し、再送されるのは `retry` の指定に従う場合だけです。負の値: `timeout_ms` のほかに制限はありません。"
 
 #: docs/python/settings.md
 msgid "`None`: forever"
-msgstr ""
+msgstr "`None`: 無制限"
 
 #: docs/python/settings.md
 msgid "How long `Pool.get`, or a request of an `AsyncPool`, waits for a free connection before `PoolTimeout`; then the request has the waits above. Negative: forever too. 0: it does not wait."
-msgstr ""
+msgstr "`PoolTimeout` になる前に、`Pool.get`、または `AsyncPool` のリクエストが、空いている接続を待つ時間。その後、リクエストには上の待ち時間が適用されます。負の値: これも無制限。0: 待ちません。"
 
 #: docs/python/settings.md
 msgid "`None`: once more, at once, the operations that only read"
-msgstr ""
+msgstr "`None`: 読み取るだけの操作を、すぐにもう 1 回"
 
 #: docs/python/settings.md
 msgid "When to send again after the connection failed ([`Retry`](1))."
-msgstr ""
+msgstr "接続が失敗した後、いつ再送するか（[`Retry`](1)）。"
 
 #: docs/python/settings.md
 msgid "How many more times connecting is tried when the first connection cannot be opened, and the waits ([`Retry`](1); `also` means nothing here). For a server that is starting or restarting ([connecting to a server that is not ready](2))."
-msgstr ""
+msgstr "最初の接続を開けないときに、接続をあと何回試すかと、その待ち時間（[`Retry`](1)。ここでの `also` に意味はありません）。起動中または再起動中のサーバーのためのものです（[準備ができていないサーバーへの接続](2)）。"
 
 #: docs/python/settings.md
 msgid "`None`: none"
@@ -3055,15 +3055,15 @@ msgstr "`None`: なし"
 
 #: docs/python/settings.md
 msgid "Which wins: opening the connection waits `connect_timeout_ms` if it is set and `timeout_ms` if not; everything after it (the handshake, and every request and answer) waits `timeout_ms`, whatever `connect_timeout_ms` says. Each is a bound on one wait, not on the whole call: a call that opens the connection, sends and reads its answer in several reads, or is tried again (`retry`), can take longer than either, and a server that answers a few bytes at a time could stretch an exchange for as long as it liked. `exchange_timeout_ms` (120 seconds by default) bounds each exchange as a whole (a request and its whole answer), on top of `timeout_ms` for each read and write; opening the connection is not part of it. When one runs out the call raises `TimeoutFailure`, and the connection is closed (the next request opens another). One request can have a limit of its own: `Call(exchange_timeout_ms=...)` ([below](1)). Nothing else bounds a call: a call cannot be interrupted from Python ([concurrency](2))."
-msgstr ""
+msgstr "どちらが優先されるか: 接続を開くときは、設定していれば `connect_timeout_ms`、していなければ `timeout_ms` の間待ちます。その後のすべて（ハンドシェイクと、すべてのリクエストとレスポンス）には、`connect_timeout_ms` の値にかかわらず `timeout_ms` が適用されます。どちらも、呼び出し全体ではなく、1 回の待ち時間の制限です。接続を開き、送信し、レスポンスを何回かに分けて読み取る呼び出しや、再試行される呼び出し（`retry`）は、どちらよりも長くかかることがあり、少しずつ応答するサーバーは、やり取りを好きなだけ引き延ばせます。`exchange_timeout_ms`（デフォルトは 120 秒）は、それぞれの読み書きの `timeout_ms` に加えて、それぞれのやり取り全体（リクエストと、そのレスポンス全体）を制限します。接続を開くことは含まれません。どれかが過ぎると、呼び出しは `TimeoutFailure` を送出し、接続は閉じられます（次のリクエストが別の接続を開きます）。1 つのリクエストに独自の制限を付けることもできます: `Call(exchange_timeout_ms=...)`（[下記](1)）。ほかに呼び出しを制限するものはありません。Python から呼び出しを中断することはできません（[並行性](2)）。"
 
 #: docs/python/settings.md
 msgid "Where KMIP allows two forms, or a server does not follow KMIP, the default is what KMIP says. What a known server needs is its `profile`; a field of `Options` comes before the profile, and the same field of a [`Call`](1) or a [`Batch`](2) before `Options`. `0`, or `None` for `keep_unread_answer`, leaves it unset: the next level decides. Every point, and the same names in the other languages: [profiles.md](3). Which profile a server needs, `client.detect_profile()` asks it, and a profile the library does not have is loaded from a file, `Profile.from_file(path, version)` ([connecting](4)): nothing is applied by itself, the program gives the profile here."
-msgstr ""
+msgstr "KMIP が 2 つの形を許すところや、サーバーが KMIP に従っていないところでは、デフォルトは KMIP が定めるとおりです。既知のサーバーに必要なものは、その `profile` です。`Options` のフィールドはプロファイルより優先され、[`Call`](1) または [`Batch`](2) の同じフィールドは `Options` より優先されます。`0`、または `keep_unread_answer` では `None` は、設定なしで、次のレベルが決めます。すべての点と、ほかの言語での同じ名前: [profiles.md](3)。サーバーにどのプロファイルが必要かは `client.detect_profile()` が尋ね、ライブラリにないプロファイルは、ファイルから `Profile.from_file(path, version)` で読み込みます（[接続](4)）。自動的に適用されるものはなく、プログラムがここでプロファイルを指定します。"
 
 #: docs/python/settings.md
 msgid "`None`: the standard"
-msgstr ""
+msgstr "`None`: 標準"
 
 #: docs/python/settings.md
 msgid "The server's [`Profile`](1), built in or loaded: `Profile.find(\"Cosmian KMS\", \"5.30.0\")`. Its settings apply where these fields are `0`, and the product is declared as `vendors` would."
@@ -3071,23 +3071,23 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or (`EnumerationNames.HEXADECIMAL`) as numbers. Both are always read."
-msgstr ""
+msgstr "JSON と XML で、列挙型の値を名前で書くか、番号で（`EnumerationNames.HEXADECIMAL`）書くか。読み取りでは常に両方を受け付けます。"
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether a mask is written by the names of its bits (`\"Encrypt\\|Decrypt\"`) or (`MaskNames.NUMBER`) as its number (`12`). Both are always read."
-msgstr ""
+msgstr "JSON と XML で、マスクをビットの名前（`\"Encrypt\\|Decrypt\"`）で書くか、数値で（`MaskNames.NUMBER`。`12`）書くか。読み取りでは常に両方を受け付けます。"
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether KMIP's tags are written by name or (`TagNames.HEXADECIMAL`) as numbers (`\"0x420001\"`)."
-msgstr ""
+msgstr "JSON と XML で、KMIP のタグを名前で書くか、番号で（`TagNames.HEXADECIMAL`。`\"0x420001\"`）書くか。"
 
 #: docs/python/settings.md
 msgid "In JSON, whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are JSON numbers or (`JsonNumbers.HEXADECIMAL`) hexadecimal strings."
-msgstr ""
+msgstr "JSON で、Integer、Long Integer、Interval、Date-Time Extended、Boolean の値を、JSON の数値で書くか、16 進数の文字列で（`JsonNumbers.HEXADECIMAL`）書くか。"
 
 #: docs/python/settings.md
 msgid "In JSON, whether Date-Time values are ISO 8601 text or (`JsonDateTimes.HEXADECIMAL`) hexadecimal."
-msgstr ""
+msgstr "JSON で、Date-Time の値を ISO 8601 のテキストで書くか、16 進数で（`JsonDateTimes.HEXADECIMAL`）書くか。"
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether a structure says its type (`StructureTypes.WRITTEN`)."
@@ -3103,55 +3103,55 @@ msgstr "JSON または XML のレスポンスで、KMIP の名前とアンダー
 
 #: docs/python/settings.md
 msgid "An attribute of a response that is not as KMIP defines it fails the response; with `UnreadableAttributes.KEEP` the response is read without it, and the attribute is kept, as it came, in `unread_attributes`. `Client.set_unreadable_attributes` changes it later."
-msgstr ""
+msgstr "KMIP が定めるとおりではない属性がレスポンスにあると、レスポンスは失敗します。`UnreadableAttributes.KEEP` では、それを除いてレスポンスが読み取られ、属性は、届いたまま `unread_attributes` に保持されます。後から `Client.set_unreadable_attributes` で変えられます。"
 
 #: docs/python/settings.md
 msgid "`None`: nothing is kept"
-msgstr ""
+msgstr "`None`: 何も保持しない"
 
 #: docs/python/settings.md
 msgid "The start of an answer that arrives whole and cannot be read, kept in the error, up to this many bytes: [below](1). For diagnosing only; no profile sets it."
-msgstr ""
+msgstr "全体が届いたものの読み取れないレスポンスの先頭部分を、最大でこのバイト数まで、エラーに保持します: [下記](1)。診断のためだけのもので、設定するプロファイルはありません。"
 
 #: docs/python/settings.md
 msgid "Whether a response must be about the object its request named: [below](1). `IdentifierCheck.OFF` does not compare. No profile sets it."
-msgstr ""
+msgstr "リクエストが示したオブジェクトについてのレスポンスでなければならないかどうか: [下記](1)。`IdentifierCheck.OFF` では比較しません。設定するプロファイルはありません。"
 
 #: docs/python/settings.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or, with `Negotiation.ONLY_REFUSALS`, ends the agreement with its error. The connection's only: a call cannot change it."
-msgstr ""
+msgstr "*Discover Versions* への読み取れないレスポンスを、そのバージョンの拒否とみなすか（次のものを試します）、`Negotiation.ONLY_REFUSALS` を指定して、そのエラーで合意を終わらせるか。接続だけのもので、呼び出しでは変えられません。"
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether the items of the `vendors` are written as numbers or (`ExtensionNames.BY_NAME`) by their names."
-msgstr ""
+msgstr "JSON と XML で、`vendors` のアイテムを、番号で書くか、（`ExtensionNames.BY_NAME`）名前で書くか。"
 
 #: docs/python/settings.md
 msgid "The products the server is ([`Vendor`](1), or the name): [vendors](2). `Client.add_vendor` adds one later."
-msgstr ""
+msgstr "サーバーがどの製品か（[`Vendor`](1)、または名前）: [ベンダー](2)。`Client.add_vendor` で後から追加できます。"
 
 #: docs/python/settings.md
 msgid "`0`: 16 MiB"
-msgstr ""
+msgstr "`0`: 16 MiB"
 
 #: docs/python/settings.md
 msgid "The largest response read, in bytes."
-msgstr ""
+msgstr "読み取る最大のレスポンス（バイト数）。"
 
 #: docs/python/settings.md
 msgid "The deepest nesting of structures read. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "読み取る構造体の最も深いネスト。最大は 128 です。それより大きい値は 128 とみなされるので、読み取るスレッドのスタックをあふれさせるメッセージはありえません。"
 
 #: docs/python/settings.md
 msgid "A function given an `Event` for every exchange ([diagnostics](1)). `set_trace` of a `Client` or an `AsyncPool` changes it later."
-msgstr ""
+msgstr "すべてのやり取りについて `Event` が渡される関数（[診断](1)）。`Client` または `AsyncPool` の `set_trace` で、後から変えられます。"
 
 #: docs/python/settings.md
 msgid "Of these, the twelve that a [`Call`](1) also has (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`) change on a connected client with `Client.set_settings` ([below](2)), `vendors` with `Client.add_vendor`, `trace` with `Client.set_trace` and `request_hook` with `Client.set_request_hook`. The rest belongs to the connection, which is open already: TLS, the transport, the version and `negotiation`. A call or a batch says otherwise for itself."
-msgstr ""
+msgstr "このうち、[`Call`](1) にもある 12 のもの（`tag_names`、`enumeration_names`、`mask_names`、`extension_names`、`json_numbers`、`json_date_times`、`structure_types`、`xml_namespace`、`text_reading`、`unreadable_attributes`、`keep_unread_answer`、`identifier_check`）は、接続済みのクライアントで `Client.set_settings` によって（[下記](2)）、`vendors` は `Client.add_vendor`、`trace` は `Client.set_trace`、`request_hook` は `Client.set_request_hook` によって変えられます。残りは、すでに開いている接続のものです: TLS、トランスポート、バージョン、`negotiation`。呼び出しまたはバッチは、自身について別の指定ができます。"
 
 #: docs/python/settings.md
 msgid "When the server's answer arrives whole but cannot be read (TTLV that is not valid, or JSON or XML that is not KMIP), the client raises `InvalidResponse`, whose message says the reason and where in the answer. Nobody sees the answer itself: a trace is made of messages that were read, and `send_raw` fails the same way. `keep_unread_answer` keeps its start in the error, as `KmipError.unread_answer` ([exceptions](1)):"
-msgstr ""
+msgstr "サーバーのレスポンス全体が届いたものの読み取れない場合（有効ではない TTLV、または KMIP ではない JSON か XML）、クライアントは `InvalidResponse` を送出し、メッセージが、理由とレスポンスの中の位置を示します。レスポンス自体は、誰にも見えません。トレースは読み取れたメッセージから作られ、`send_raw` も同じように失敗します。`keep_unread_answer` は、その先頭部分を `KmipError.unread_answer` としてエラーに保持します（[例外](1)）。"
 
 #: docs/python/settings.md
 msgid "`None`, the default"
@@ -3159,23 +3159,23 @@ msgstr "`None`、デフォルト"
 
 #: docs/python/settings.md
 msgid "What the next level says: a `Call` or `Batch` leaves it unset, and the connection decides; on `Options`, nothing."
-msgstr ""
+msgstr "次のレベルが示すもの: `Call` または `Batch` では設定なしで、接続が決めます。`Options` では、何も保持しません。"
 
 #: docs/python/settings.md
 msgid "Nothing: a call turns off what the connection keeps. A negative number is refused (`ValueError`)."
-msgstr ""
+msgstr "何も保持しません。接続が保持するものを、呼び出しが無効にします。負の数は拒否されます（`ValueError`）。"
 
 #: docs/python/settings.md
 msgid "Up to that many bytes; a larger number keeps `UnreadAnswer.MAX` (1 MiB)."
-msgstr ""
+msgstr "最大でそのバイト数。より大きい数では `UnreadAnswer.MAX`（1 MiB）まで保持します。"
 
 #: docs/python/settings.md
 msgid "It is off by default because the answer can hold secrets: a key, a password, data. The kept bytes are in no message, hint, `str`, `repr`, trace or log: only `KmipError.unread_answer` gives them, as Python `bytes` and a `str` that cannot be erased ([safety](1)). Keep it on while diagnosing a server, not in production. It is not a property of a server, so no profile sets it. It also applies to `send_raw`, to a batch, to the asynchronous pool, and to the agreement on the version when the client connects with `negotiation=Negotiation.ONLY_REFUSALS`."
-msgstr ""
+msgstr "レスポンスはシークレット（鍵、パスワード、データ）を含むことがあるので、デフォルトでは無効です。保持したバイト列は、メッセージ、ヒント、`str`、`repr`、トレース、ログのどれにもありません。返すのは `KmipError.unread_answer` だけで、消去できない Python の `bytes` と `str` になります（[安全性](1)）。本番環境ではなく、サーバーを診断する間だけ有効にしてください。サーバーの性質ではないので、設定するプロファイルはありません。`send_raw`、バッチ、非同期プール、`negotiation=Negotiation.ONLY_REFUSALS` で接続するときのバージョンの合意にも適用されます。"
 
 #: docs/python/settings.md
 msgid "KMIP says the response to an operation on one object (Get, Activate, Revoke, Destroy, Encrypt, Decrypt, Sign, Get Attributes and the others whose response returns the *Unique Identifier*) names the object its request named. One that names another raises `InvalidResponse`, whose message names both: the server may have mixed up two requests, and may have done what was asked to either object. In a batch, the request that got such an answer has that error (`BatchResults.get`), and an answer to a request by `Id.placeholder()` or `Id.index(n)` must name an object that an earlier request of the batch returned. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. Nothing changes on the wire."
-msgstr ""
+msgstr "KMIP によれば、1 つのオブジェクトについての操作（Get、Activate、Revoke、Destroy、Encrypt、Decrypt、Sign、Get Attributes、およびレスポンスが *Unique Identifier* を返すほかのもの）へのレスポンスは、リクエストが示したオブジェクトを示します。別のものを示すレスポンスでは `InvalidResponse` が送出され、メッセージが両方を示します。サーバーが 2 つのリクエストを取り違えた可能性があり、求めたことをどちらかのオブジェクトに行った可能性があります。バッチでは、そのようなレスポンスを受け取ったリクエストが、そのエラーになります（`BatchResults.get`）。`Id.placeholder()` または `Id.index(n)` によるリクエストへのレスポンスは、バッチの前のリクエストが返したオブジェクトを示さなければなりません。複数パートの操作を続ける、識別子のないリクエスト（*Correlation Value* があるもの）は比較されません。その鍵は、続けている操作のものだからです。送信されるものは何も変わりません。"
 
 #: docs/python/settings.md
 msgid "`0`, the default"
@@ -3183,39 +3183,39 @@ msgstr "`0`、デフォルト"
 
 #: docs/python/settings.md
 msgid "What the next level says: a `Call` or `Batch` leaves it unset, and the connection decides; on `Options`, `MATCH`."
-msgstr ""
+msgstr "次のレベルが示すもの: `Call` または `Batch` では設定なしで、接続が決めます。`Options` では `MATCH` です。"
 
 #: docs/python/settings.md
 msgid "Nothing is compared: for a server known to write identifiers in a form of its own."
-msgstr ""
+msgstr "何も比較しません。識別子を独自の形で書くことが分かっているサーバーのためのものです。"
 
 #: docs/python/settings.md
 msgid "It is set on `Options`, on a connected client with `Client.set_settings`, on a `Call` for one request and on a `Batch` for its message; a call's `MATCH` comes before the connection's `OFF`. No profile sets it. The check runs wherever a response is read: `send_raw`, a batch, and the requests of an `AsyncPool` too ([decision 0029](1))."
-msgstr ""
+msgstr "`Options`、接続済みのクライアントの `Client.set_settings`、1 つのリクエストのための `Call`、そのメッセージのための `Batch` で設定します。呼び出しの `MATCH` は、接続の `OFF` より優先されます。設定するプロファイルはありません。検査は、レスポンスが読み取られるすべてのところで行われます: `send_raw`、バッチ、`AsyncPool` のリクエストでも（[決定 0029](1)）。"
 
 #: docs/python/settings.md
 msgid "What the [`Settings`](1) say, over what the client had (its `Options`, their profile, and what it was told since). A `Call` still comes first. `Client.set_unreadable_attributes(value)` is the same for that one setting."
-msgstr ""
+msgstr "[`Settings`](1) が示すものを、クライアントが持っていたもの（`Options`、そのプロファイル、その後に指定されたもの）の上に適用します。それでも `Call` が優先されます。`Client.set_unreadable_attributes(value)` は、その 1 つの設定について同じことを行います。"
 
 #: docs/python/settings.md
 msgid "The client's settings now, as `Settings`: what it was told and, where it was told nothing, its profile's; `0` where neither says anything, which is the standard."
-msgstr ""
+msgstr "今のクライアントの設定を `Settings` で返します: 指定されたもの、指定されていないところではプロファイルのもの。どちらも何も示さないところは `0` で、標準を意味します。"
 
 #: docs/python/settings.md
 msgid "One more credential in every request from now on, or one fewer (`True` if it was there)."
-msgstr ""
+msgstr "以後のすべてのリクエストに認証情報を 1 つ加えるか、1 つ減らします（あった場合は `True`）。"
 
 #: docs/python/settings.md
 msgid "One more product the server is, as `Options.vendors` says from the start."
-msgstr ""
+msgstr "`Options.vendors` が最初に指定するものに加えて、サーバーの製品をもう 1 つ。"
 
 #: docs/python/settings.md
 msgid "Another trace or [request hook](1), or `None` for none."
-msgstr ""
+msgstr "別のトレースまたは[リクエストフック](1)、または `None` でなし。"
 
 #: docs/python/settings.md
 msgid "A client is used by one call at a time: `set_settings` from another thread waits for the call in progress, and the new settings apply to the calls that start after it returns, and to the connections the client opens again. On a client lent by a `Pool` they last until it is given back: the pool lends it again with its own `Options`. A `Pool` has no settings to change once made, since every thread shares them: a request that needs others says so with `call=Call(...)` ([concurrency](1)). An `AsyncPool` has the same methods; they do not wait, and change it for every task ([changing the pool](2))."
-msgstr ""
+msgstr "クライアントは、一度に 1 つの呼び出しが使います。別のスレッドからの `set_settings` は、進行中の呼び出しを待ちます。新しい設定は、それが戻った後に始まる呼び出しと、クライアントが開き直す接続に適用されます。`Pool` が貸し出したクライアントでは、返すまで有効です。プールは、自身の `Options` でそれをまた貸し出します。`Pool` には、作った後に変えられる設定はありません。すべてのスレッドが共有するためです。別のものが必要なリクエストは、`call=Call(...)` で指定します（[並行性](1)）。`AsyncPool` には同じメソッドがあります。待つことはなく、すべてのタスクについて変えます（[プールの変更](2)）。"
 
 #: docs/python/settings.md
 msgid "What `repr` shows"
@@ -3223,23 +3223,23 @@ msgstr "`repr` が示すもの"
 
 #: docs/python/settings.md
 msgid "`0`: never"
-msgstr ""
+msgstr "`0`: 再試行しない"
 
 #: docs/python/settings.md
 msgid "How many times more, at most. At 0 the other fields mean nothing: one that is given is refused (`ValueError`)."
-msgstr ""
+msgstr "さらに最大で何回試すか。0 では、ほかのフィールドに意味はなく、指定されているものがあると、拒否されます（`ValueError`）。"
 
 #: docs/python/settings.md
 msgid "`0`: at once"
-msgstr ""
+msgstr "`0`: すぐに"
 
 #: docs/python/settings.md
 msgid "How long to wait before the first, in milliseconds."
-msgstr ""
+msgstr "最初の再試行の前に待つ時間（ミリ秒）。"
 
 #: docs/python/settings.md
 msgid "`30_000`: 30 seconds"
-msgstr ""
+msgstr "`30_000`: 30 秒"
 
 #: docs/python/settings.md
 msgid "Operations (`Operation`) sent again besides those that only read."
@@ -3247,139 +3247,139 @@ msgstr "読み取るだけのもののほかに再送する操作（`Operation`�
 
 #: docs/python/settings.md
 msgid "`Options(retry=None)`, the default, is one more attempt at once; a `Retry` given replaces it, so `Retry()` with its own defaults is **never**. What is sent again, and why only what only reads: [connections.md](1)."
-msgstr ""
+msgstr "デフォルトの `Options(retry=None)` は、すぐにもう 1 回試すことを意味します。`Retry` を指定するとそれに代わるので、デフォルトのままの `Retry()` は **決して再試行しない** という意味です。何が再送されるかと、なぜ読み取るだけのものだけなのか: [connections.md](1)。"
 
 #: docs/python/settings.md
 msgid "`\"Cosmian KMS\"`, or its first word, `\"cosmian\"`."
-msgstr ""
+msgstr "`\"Cosmian KMS\"`、またはその最初の語 `\"cosmian\"`。"
 
 #: docs/python/settings.md
 msgid "`None`: any"
-msgstr ""
+msgstr "`None`: 任意"
 
 #: docs/python/settings.md
 msgid "The version of the product, `(major, minor, patch)`. With it, what that version does not have is refused before it is sent."
-msgstr ""
+msgstr "製品のバージョン `(major, minor, patch)`。指定すると、そのバージョンにないものは、送信する前に拒否されます。"
 
 #: docs/python/settings.md
 msgid "A server product at one version, whose settings the library keeps: built into the library, or loaded from a file ([profiles.md](1)). A frozen dataclass."
-msgstr ""
+msgstr "ライブラリが設定を持っている、1 つのバージョンのサーバー製品。ライブラリに組み込みか、ファイルから読み込んだものです（[profiles.md](1)）。frozen dataclass です。"
 
 #: docs/python/settings.md
 msgid "The profile, or `InvalidArgument` if the library has none: the message names the products it has or the versions it knows, and suggests the nearest older one to ask for explicitly. The product is its name in any case (`\"Cosmian KMS\"`) or its name, in lower case with `_` between its words (`\"cosmian_kms\"`); the profile found has the product's own name."
-msgstr ""
+msgstr "プロファイル。ライブラリになければ `InvalidArgument` で、メッセージが、ある製品または知っているバージョンを示し、明示的に求めるための最も近い古いものを提案します。製品は、大文字と小文字を区別しない名前（`\"Cosmian KMS\"`）、または語の間を `_` でつないだ小文字の名前（`\"cosmian_kms\"`）です。見つかったプロファイルは、製品自身の名前を持ちます。"
 
 #: docs/python/settings.md
 msgid "Every profile the library has, one per product and version: the built-in ones, then those loaded, in the order they were loaded. Read again at each call, so it has those loaded since."
-msgstr ""
+msgstr "ライブラリにあるすべてのプロファイルを、製品とバージョンごとに 1 つずつ: 組み込みのもの、次に、読み込んだものを読み込んだ順に。呼び出しのたびに読み直すので、その後に読み込んだものも含みます。"
 
 #: docs/python/settings.md
 msgid "Which profile the server that gave an answer to *Query* needs: a `DetectedProfile`, as `client.detect_profile()` gives ([connecting](1))."
-msgstr ""
+msgstr "*Query* にそのように応答したサーバーにどのプロファイルが必要か: `client.detect_profile()` が返すものと同じ `DetectedProfile`（[接続](1)）。"
 
 #: docs/python/settings.md
 msgid "A profile from a file or a text, for the rest of the program ([connecting](1)); a refusal is `InvalidArgument` with the line and the key."
-msgstr ""
+msgstr "ファイルまたはテキストからの、プログラムの残りの間使えるプロファイル（[接続](1)）。拒否は、行とキーを示す `InvalidArgument` です。"
 
 #: docs/python/settings.md
 msgid "The product, as people call it: `\"Cosmian KMS\"`."
-msgstr ""
+msgstr "人が呼ぶとおりの製品名: `\"Cosmian KMS\"`。"
 
 #: docs/python/settings.md
 msgid "The version: `\"5.30.0\"`."
-msgstr ""
+msgstr "バージョン: `\"5.30.0\"`。"
 
 #: docs/python/settings.md
 msgid "The product in lower case with `_` between its words, which `find` also accepts, and the name of its Rust function if it is built in: `\"cosmian_kms\"`."
-msgstr ""
+msgstr "語の間を `_` でつないだ小文字の製品名。`find` も受け取り、組み込みのものでは Rust の関数の名前でもあります: `\"cosmian_kms\"`。"
 
 #: docs/python/settings.md
 msgid "Whether it is built into the library; `False` for one loaded."
-msgstr ""
+msgstr "ライブラリに組み込みかどうか。読み込んだものでは `False`。"
 
 #: docs/python/settings.md
 msgid "Where what it sets was measured: the `source` of its file."
-msgstr ""
+msgstr "設定するものをどこで測定したか: ファイルの `source`。"
 
 #: docs/python/settings.md
 msgid "How the server says it is the product in its answer to *Query*: a `ProfileIdentity` (`vendor_identification`, `server_name`, `product_name`, `version_from`), or `None` if the profile does not say."
-msgstr ""
+msgstr "*Query* への応答で、サーバーが自身をその製品であるとどう示すか: `ProfileIdentity`（`vendor_identification`、`server_name`、`product_name`、`version_from`）。プロファイルが示していなければ `None`。"
 
 #: docs/python/settings.md
 msgid "The product whose extensions the connection is told, at the profile's version (`Vendor(\"Cosmian KMS\", (5, 30, 0))`), or `None`."
-msgstr ""
+msgstr "接続に拡張を伝える製品。プロファイルのバージョンのもの（`Vendor(\"Cosmian KMS\", (5, 30, 0))`）、または `None`。"
 
 #: docs/python/settings.md
 msgid "What it sets, each a `ProfileEntry`: `setting` (`\"mask_names\"`), `value` (`MaskNames.NUMBER`), `since` and `until` (the versions of the product that need it; `until` is `None` when the later ones do too), and `note`, a `ProfileNote` with why: `date`, `change`, `reason`, `standard`, `tested`."
-msgstr ""
+msgstr "設定するもの。それぞれが `ProfileEntry` です: `setting`（`\"mask_names\"`）、`value`（`MaskNames.NUMBER`）、`since` と `until`（それを必要とする製品のバージョン。後のものも必要とする場合、`until` は `None`）、理由を示す `ProfileNote` の `note`: `date`、`change`、`reason`、`standard`、`tested`。"
 
 #: docs/python/settings.md
 msgid "What it sets, as [`Settings`](1)."
-msgstr ""
+msgstr "設定するものを [`Settings`](1) として。"
 
 #: docs/python/settings.md
 msgid "What it says of the agreement on the version (`Negotiation`), or `0`."
-msgstr ""
+msgstr "バージョンの合意について示すもの（`Negotiation`）、または `0`。"
 
 #: docs/python/settings.md
 msgid "A `Profile` made directly, without `find`, is checked when the client is made: an unknown one is `InvalidArgument` then, `Options.profile: ...`; its methods raise the same."
-msgstr ""
+msgstr "`find` を使わずに直接作った `Profile` は、クライアントを作るときに検査されます。知らないものは、そのとき `InvalidArgument` になります: `Options.profile: ...`。そのメソッドも同じものを送出します。"
 
 #: docs/python/settings.md
 msgid "`Settings` holds the twelve settings that a call can also give (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), each `0` (`None` for `keep_unread_answer`) or the value of the field of `Options` of the same name: for a program that reads them from its configuration. A frozen dataclass; `negotiation` is not in it, since the version is agreed once, when the connection opens. No profile sets `keep_unread_answer` or `identifier_check`, so `profile.settings()` never says them."
-msgstr ""
+msgstr "`Settings` には、呼び出しでも指定できる 12 の設定があります（`tag_names`、`enumeration_names`、`mask_names`、`extension_names`、`json_numbers`、`json_date_times`、`structure_types`、`xml_namespace`、`text_reading`、`unreadable_attributes`、`keep_unread_answer`、`identifier_check`）。それぞれ `0`（`keep_unread_answer` では `None`）、または `Options` の同じ名前のフィールドの値です。設定を構成から読み取るプログラムのためのものです。frozen dataclass で、`negotiation` は含まれません。バージョンの合意は、接続を開くときの 1 回だけだからです。`keep_unread_answer` と `identifier_check` を設定するプロファイルはないので、`profile.settings()` がそれらを示すことは決してありません。"
 
 #: docs/python/settings.md
 msgid "These settings, and those of `fallback` for what these do not say: a call's over a connection's."
-msgstr ""
+msgstr "これらの設定と、これらが示さないものについては `fallback` の設定: 接続のものの上に呼び出しのものを重ねます。"
 
 #: docs/python/settings.md
 msgid "A copy of the `Options` with what `settings` says over its fields."
-msgstr ""
+msgstr "フィールドの上に `settings` が示すものを適用した、`Options` のコピー。"
 
 #: docs/python/settings.md
 msgid "The same for a [`Call`](1)."
-msgstr ""
+msgstr "[`Call`](1) について同じもの。"
 
 #: docs/python/settings.md
 msgid "The same for a [`Batch`](1), in place."
-msgstr ""
+msgstr "[`Batch`](1) について同じことを、その場で。"
 
 #: docs/python/settings.md
 msgid "A connected client's ([above](1))."
-msgstr ""
+msgstr "接続済みのクライアントのもの（[上記](1)）。"
 
 #: docs/python/settings.md
 msgid "`0`: not said (a server takes it as Prohibited)"
-msgstr ""
+msgstr "`0`: 示さない（サーバーは Prohibited とみなす）"
 
 #: docs/python/settings.md
 msgid "`AsynchronousIndicator`: whether the server may answer later ([batches](1))."
-msgstr ""
+msgstr "`AsynchronousIndicator`: サーバーが後で応答してもよいかどうか（[バッチ](1)）。"
 
 #: docs/python/settings.md
 msgid "Items with a vendor's tag, sent after the request's fields."
-msgstr ""
+msgstr "リクエストのフィールドの後に送信する、ベンダーのタグを持つアイテム。"
 
 #: docs/python/settings.md
 msgid "Send enumeration values as given, without checking that the version has them."
-msgstr ""
+msgstr "バージョンにあるかどうかを検査せずに、列挙型の値を指定したまま送信します。"
 
 #: docs/python/settings.md
 msgid "`0`, or `None` for `keep_unread_answer`: what the connection says"
-msgstr ""
+msgstr "`0`、または `keep_unread_answer` では `None`: 接続が示すもの"
 
 #: docs/python/settings.md
 msgid "This request's own settings, before those of `Options` and its profile: the [fields of `Options`](1) of the same names, with the same values. `negotiation` is not among them: the version is agreed once, for the connection."
-msgstr ""
+msgstr "`Options` とそのプロファイルのものより優先される、このリクエスト独自の設定: 同じ名前の [`Options` のフィールド](1)で、値も同じです。`negotiation` は含まれません。バージョンの合意は、接続について 1 回だけだからです。"
 
 #: docs/python/settings.md
 msgid "`None`: what the connection says"
-msgstr ""
+msgstr "`None`: 接続が示すもの"
 
 #: docs/python/settings.md
 msgid "The longest the exchange of this request may take, in milliseconds, instead of `Options.exchange_timeout_ms`; negative: no limit. When it passes the call raises `TimeoutFailure` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limit_next_exchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it."
-msgstr ""
+msgstr "`Options.exchange_timeout_ms` の代わりの、このリクエストのやり取りにかけてよい最長の時間（ミリ秒）。負の値: 制限なし。過ぎると、呼び出しは `TimeoutFailure` を送出し、接続は閉じられます。求めたことを、サーバーが行う可能性はまだあります。プログラム独自のトランスポート（`Client.over`）では、トランスポートに `limit_next_exchange` がない限り、呼び出しは何かを送信する前に失敗します。その上の `AsyncPool`（`AsyncPool.over`）は、制限します。"
 
 #: docs/python/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.message_extensions` gives them to one request. From 1.5.0 on."
@@ -3387,47 +3387,47 @@ msgstr "ペイロードとは別に、リクエストについてクライアン
 
 #: docs/python/settings.md
 msgid "A call that keeps it while the connection does not, and what it prints: [diagnostics](1)."
-msgstr ""
+msgstr "接続が保持しないものを保持する呼び出しと、表示されるもの: [診断](1)。"
 
 #: docs/python/settings.md
 msgid "`validate_request`, `preview_request`, `send` and `send_raw` take the same `Call`, and so do the methods of an `AsyncPool`."
-msgstr ""
+msgstr "`validate_request`、`preview_request`、`send`、`send_raw` は同じ `Call` を受け取り、`AsyncPool` のメソッドも同じです。"
 
 #: docs/python/settings.md
 msgid "It has the fields of a `Call` (`values_as_given` from 1.5.0 on, for the requests added after it is set) but `extensions`, which the method `batch.extensions(receipt, items)` gives to one request."
-msgstr ""
+msgstr "`Call` のフィールドがあります（`values_as_given` は 1.5.0 以降で、設定した後に追加したリクエストのためのものです）。ただし `extensions` は除きます。それは、メソッド `batch.extensions(receipt, items)` で 1 つのリクエストに付けます。"
 
 #: docs/python/settings.md
 msgid "`0`: not said (KMIP: stop)"
-msgstr ""
+msgstr "`0`: 示さない（KMIP: 停止）"
 
 #: docs/python/settings.md
 msgid "`BatchErrorContinuationOption`: `STOP`, `CONTINUE` or `UNDO` after a request fails."
-msgstr ""
+msgstr "`BatchErrorContinuationOption`: リクエストが失敗した後の `STOP`、`CONTINUE`、`UNDO`。"
 
 #: docs/python/settings.md
 msgid "`0`: not said"
-msgstr ""
+msgstr "`0`: 示さない"
 
 #: docs/python/settings.md
 msgid "`AsynchronousIndicator`, for the whole batch."
-msgstr ""
+msgstr "バッチ全体のための `AsynchronousIndicator`。"
 
 #: docs/python/settings.md
 msgid "The settings of the message of the batch, as those of a [`Call`](1); keyword arguments of `Batch(...)`, and attributes."
-msgstr ""
+msgstr "[`Call`](1) のものと同じ、バッチのメッセージの設定。`Batch(...)` のキーワード引数で、属性でもあります。"
 
 #: docs/python/settings.md
 msgid "The longest the exchange of the batch may take, as that of a [`Call`](1)."
-msgstr ""
+msgstr "[`Call`](1) のものと同じ、バッチのやり取りにかけてよい最長の時間。"
 
 #: docs/python/settings.md
 msgid "The *Client Correlation Value* of the header of the batch, as that of a [`Call`](1)."
-msgstr ""
+msgstr "[`Call`](1) のものと同じ、バッチのヘッダーの *Client Correlation Value*。"
 
 #: docs/python/settings.md
 msgid "`BatchResults.payload` gives the payload of every answer ([batches](1)). From 1.5.0 on."
-msgstr ""
+msgstr "`BatchResults.payload` が、すべてのレスポンスのペイロードを返します（[バッチ](1)）。1.5.0 以降。"
 
 #: docs/python/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`Options.header_fields`), for a call (`Call.header_fields`) or for a batch (`Batch(client, header_fields=...)`); the nearest that says one is heard, field by field. From 1.4.0 on."
@@ -3443,163 +3443,163 @@ msgstr "*Time Stamp*: `TimeStamp.OMITTED`、`TimeStamp.NOW`、または `time_st
 
 #: docs/python/settings.md
 msgid "The same choices as flags, as the C library's `kmip_naming` has them: for a listener (`ListenerOptions.naming`, [answering the server](1)) and for `Item.encode` and `Item.decode` ([vendors](2)). A frozen dataclass; every flag is `False` by default, the standard's form."
-msgstr ""
+msgstr "C ライブラリの `kmip_naming` と同じく、同じ選択をフラグにしたものです。リスナー（`ListenerOptions.naming`、[サーバーへの応答](1)）と、`Item.encode` と `Item.decode`（[ベンダー](2)）のためのものです。frozen dataclass で、すべてのフラグはデフォルトで `False`、つまり標準の形です。"
 
 #: docs/python/settings.md
 msgid "Meaning, when `True`"
-msgstr ""
+msgstr "`True` の場合の意味"
 
 #: docs/python/settings.md
 msgid "(A list of products, `vendor_product`.) Their names are understood when reading."
-msgstr ""
+msgstr "（製品 `vendor_product` のリスト。）読み取るときに、その名前を理解します。"
 
 #: docs/python/settings.md
 msgid "Their items are written by name instead of in hexadecimal."
-msgstr ""
+msgstr "それらのアイテムを、16 進数ではなく名前で書きます。"
 
 #: docs/python/settings.md
 msgid "The values of KMIP's enumerations are written in hexadecimal instead of by name."
-msgstr ""
+msgstr "KMIP の列挙型の値を、名前ではなく 16 進数で書きます。"
 
 #: docs/python/settings.md
 msgid "KMIP's tags are written in hexadecimal instead of by name."
-msgstr ""
+msgstr "KMIP のタグを、名前ではなく 16 進数で書きます。"
 
 #: docs/python/settings.md
 msgid "Masks are written as their numbers instead of the names of their bits."
-msgstr ""
+msgstr "マスクを、ビットの名前ではなく数値で書きます。"
 
 #: docs/python/settings.md
 msgid "JSON only: Integer, Long Integer, Interval, Date-Time Extended and Boolean values are hexadecimal strings."
-msgstr ""
+msgstr "JSON だけ: Integer、Long Integer、Interval、Date-Time Extended、Boolean の値を 16 進数の文字列にします。"
 
 #: docs/python/settings.md
 msgid "JSON only: Date-Time values are written in hexadecimal."
-msgstr ""
+msgstr "JSON だけ: Date-Time の値を 16 進数で書きます。"
 
 #: docs/python/settings.md
 msgid "Only the forms the KMIP Profiles define are read."
-msgstr ""
+msgstr "KMIP Profiles が定める形だけを読み取ります。"
 
 #: docs/python/settings.md
 msgid "The package reads one: `KMIPKIT_LIBRARY`, the path of the native library ([install](1)). The native library reads two, once, when it is first used: `KMIPKIT_LOG`, the level of its logs, and `KMIPKIT_LOG_FILE`, the file they go to instead of the standard error ([the library's logs](2)). The command `kmipkit-probe` reads its options from `KMIPKIT_PROBE_...` too ([the probe](3)). The examples read their own (`KMIP_HOST`, `KMIP_PORT`, `KMIP_CA`, `KMIP_CERT`, `KMIP_KEY`, ...; [examples](4)), and the tests read `KMIPKIT_TEST_SERVER` ([internals](5)). OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) when no authority is given."
-msgstr ""
+msgstr "パッケージが読み取るのは 1 つ、ネイティブライブラリのパス `KMIPKIT_LIBRARY` です（[インストール](1)）。ネイティブライブラリは、最初に使われるときに 1 回だけ、2 つを読み取ります: ログのレベルである `KMIPKIT_LOG` と、標準エラーの代わりにログを書くファイル `KMIPKIT_LOG_FILE`（[ライブラリのログ](2)）。コマンド `kmipkit-probe` は、オプションを `KMIPKIT_PROBE_...` からも読み取ります（[プローブ](3)）。サンプルは自身のもの（`KMIP_HOST`、`KMIP_PORT`、`KMIP_CA`、`KMIP_CERT`、`KMIP_KEY` など。[サンプル](4)）を、テストは `KMIPKIT_TEST_SERVER` を読み取ります（[内部](5)）。認証局を指定しなければ、OpenSSL が自身のもの（`SSL_CERT_FILE`、`SSL_CERT_DIR`）を読み取ります。"
 
 #: docs/python/batches.md
 msgid "A KMIP message carries one or more requests, which the server performs in order and answers in one message. That saves round trips, and it lets a request act on what the one before it made. And a server may answer a request later rather than at once. The program is [`batch.py`](1):"
-msgstr ""
+msgstr "1 つの KMIP メッセージは 1 つ以上のリクエストを運び、サーバーは、それらを順に実行し、1 つのメッセージで応答します。往復が減り、リクエストは、前のリクエストが作ったものに対して動作できます。また、サーバーは、すぐにではなく後でリクエストに応答することもあります。プログラムは [`batch.py`](1) です。"
 
 #: docs/python/batches.md
 msgid "Against the test server of the repository:"
-msgstr ""
+msgstr "リポジトリのテストサーバーに対しては:"
 
 #: docs/python/batches.md
 msgid "[Chaining requests in a batch](1)"
-msgstr ""
+msgstr "[バッチでのリクエストの連鎖](1)"
 
 #: docs/python/batches.md
 msgid "Keep that output on the server: change the key under data without seeing it"
-msgstr ""
+msgstr "その出力をサーバーに留める: データを見ずに、その鍵を替える"
 
 #: docs/python/batches.md
 msgid "`client.batch()` gives a `Batch`, to which requests are added. Every operation is a method of it that adds the request built from its arguments (`batch.create(...)`, `batch.get(...)`) and returns a `Receipt`, the shortcuts of the Rust client included (`batch.create_aes_key(256)`, `batch.get(key)`: [shortcuts](1)); `batch.add(request)` adds a request object, and `receipt.request` is the request a method built. Nothing is sent until `client.send_batch(batch)`, which exchanges the whole batch in one message and returns `BatchResults`:"
-msgstr ""
+msgstr "`client.batch()` は、リクエストを追加する `Batch` を返します。すべての操作がそのメソッドで、引数から組み立てたリクエストを追加し（`batch.create(...)`、`batch.get(...)`）、`Receipt` を返します。Rust のクライアントのショートカットも含みます（`batch.create_aes_key(256)`、`batch.get(key)`: [ショートカット](1)）。`batch.add(request)` はリクエストオブジェクトを追加し、`receipt.request` はメソッドが組み立てたリクエストです。`client.send_batch(batch)` まで何も送信されず、それがバッチ全体を 1 つのメッセージでやり取りし、`BatchResults` を返します。"
 
 #: docs/python/batches.md
 msgid "A batch is sent once: after that, adding to it and sending it again raise `InvalidRequest`, and another has to be made. If the error of `send_batch` says that nothing was sent (`error.nothing_was_sent`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "バッチは 1 回だけ送信されます。その後の追加と再度の送信では `InvalidRequest` が送出され、別のものを作らなければなりません。`send_batch` のエラーが、何も送信されなかったことを示す場合は（`error.nothing_was_sent`: リクエストのないバッチ、拒否したリクエストフック、到達できないサーバー）、バッチは以前のままで、もう一度送信できます。"
 
 #: docs/python/batches.md
 msgid "A request is read when it is added. One that the KMIP version of the connection does not have, or that cannot be written, is refused there, and the batch keeps the others. An object can be changed and added again, and a `bytearray` of it can be erased at once."
-msgstr ""
+msgstr "リクエストは、追加するときに読み取られます。接続の KMIP バージョンにないか、書けないものは、そこで拒否され、バッチはほかのものを保ちます。オブジェクトは、変えてもう一度追加でき、その `bytearray` はすぐに消去できます。"
 
 #: docs/python/batches.md
 msgid "What the server does after a failure (`BatchErrorContinuationOption`: `STOP`, `CONTINUE`, `UNDO`; 0, the server's default, which KMIP says is `STOP`), and whether it may answer later (`AsynchronousIndicator`). `client.batch()` is a batch without options; `client` may be an `AsyncPool` or a client of it. Both are attributes of the batch too, checked when it is sent: a number that is not of 32 bits is a `ValueError`, `True` a `TypeError`. `batch.requests` is a tuple of them, in their order: only `add` changes it."
-msgstr ""
+msgstr "失敗の後にサーバーが何をするか（`BatchErrorContinuationOption`: `STOP`、`CONTINUE`、`UNDO`。0 はサーバーのデフォルトで、KMIP によれば `STOP`）と、後で応答してもよいかどうか（`AsynchronousIndicator`）。`client.batch()` は、オプションのないバッチです。`client` は、`AsyncPool` またはそのクライアントでもかまいません。どちらもバッチの属性でもあり、送信するときに検査されます: 32 ビットではない数値は `ValueError`、`True` は `TypeError`。`batch.requests` は、順序どおりのリクエストのタプルで、変えるのは `add` だけです。"
 
 #: docs/python/batches.md
 msgid "The settings of the message of the batch, before those of the connection and its profile: the twelve of a [`Call`](1) (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), keyword arguments and attributes, 0 to leave it to the connection ([profiles.md](2)). `values_as_given`, from 1.5.0 on, sends the enumeration values of the requests added after it is set as given. `exchange_timeout_ms` and `client_correlation_value` are those of a `Call` too, and `batch.set_settings(settings)` sets several at once ([settings](3))."
-msgstr ""
+msgstr "接続とそのプロファイルのものより優先される、バッチのメッセージの設定: [`Call`](1) の 12 のもの（`tag_names`、`enumeration_names`、`mask_names`、`extension_names`、`json_numbers`、`json_date_times`、`structure_types`、`xml_namespace`、`text_reading`、`unreadable_attributes`、`keep_unread_answer`、`identifier_check`）。キーワード引数と属性で、接続に任せるには 0 にします（[profiles.md](2)）。1.5.0 以降の `values_as_given` は、設定した後に追加したリクエストの列挙型の値を、指定したまま送ります。`exchange_timeout_ms` と `client_correlation_value` も `Call` のものと同じで、`batch.set_settings(settings)` は複数を一度に設定します（[設定](3)）。"
 
 #: docs/python/batches.md
 msgid "Whether `results.payload` gives the payload of every answer, those `get` reads too, each then kept twice. Off by default; an attribute of the batch too. From 1.5.0 on."
-msgstr ""
+msgstr "`results.payload` が、`get` も読み取るものを含む、すべてのレスポンスのペイロードを返すかどうか。その場合、それぞれが 2 回保持されます。デフォルトでは無効で、バッチの属性でもあります。1.5.0 以降。"
 
 #: docs/python/batches.md
 msgid "`batch.add(request)` and the methods of the operations"
-msgstr ""
+msgstr "`batch.add(request)` と、操作のメソッド"
 
 #: docs/python/batches.md
 msgid "Add one request; give its `Receipt`, which knows its index and its type. One that cannot be sent is an error here, and the batch keeps the others."
-msgstr ""
+msgstr "1 つのリクエストを追加し、その番号と型を知っている `Receipt` を返します。送信できないものはここでエラーになり、バッチはほかのものを保ちます。"
 
 #: docs/python/batches.md
 msgid "Ask the server to keep the *Data* output of that request instead of returning it ([below](1))."
-msgstr ""
+msgstr "そのリクエストの *Data* の出力を、返す代わりに保持するようサーバーに求めます（[下記](1)）。"
 
 #: docs/python/batches.md
 msgid "Send fields of a vendor in that request, after its own, and in no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "ベンダーのフィールドを、そのリクエストの自身のものの後にだけ送信します。もう一度呼び出すと追加します。1.4.0 以降（[ベンダー](1)）。"
 
 #: docs/python/batches.md
 msgid "How many requests it has."
-msgstr ""
+msgstr "リクエストの数。"
 
 #: docs/python/batches.md
 msgid "Send it, with what it was made for."
-msgstr ""
+msgstr "作られた対象のもので、送信します。"
 
 #: docs/python/batches.md
 msgid "That request's response, typed (`Receipt[CreateResponse]` gives a `CreateResponse`), or raises the error it had."
-msgstr ""
+msgstr "そのリクエストの型付きのレスポンス（`Receipt[CreateResponse]` は `CreateResponse` を返します）。またはそのエラーを送出します。"
 
 #: docs/python/batches.md
 msgid "The payload of an answer that `get` cannot read, as an `Item` with every field the server sent, and of the answer to a request of `add_operation` ([a payload you write yourself](1)). Raises the error of a request the server refused; for a response that was read, a `ValueError`, unless the batch says `keep_payloads`. From 1.4.0 on."
-msgstr ""
+msgstr "`get` が読み取れないレスポンスのペイロードを、サーバーが送ったすべてのフィールドを持つ `Item` として返します。`add_operation` のリクエストへのレスポンスのものも返します（[自分で書くペイロード](1)）。サーバーが拒否したリクエストでは、そのエラーを送出します。読み取れたレスポンスでは、バッチが `keep_payloads` を指定していない限り `ValueError` です。1.4.0 以降。"
 
 #: docs/python/batches.md
 msgid "That request's error (a `KmipError`), or `None` if it worked. A receipt of another batch is a `ValueError`, for `get` too."
-msgstr ""
+msgstr "そのリクエストのエラー（`KmipError`）、成功した場合は `None`。別のバッチのレシートは、`get` でも `ValueError` です。"
 
 #: docs/python/batches.md
 msgid "How many results; the response message as it arrived."
-msgstr ""
+msgstr "結果の数。届いたままのレスポンスメッセージ。"
 
 #: docs/python/batches.md
 msgid "`send_batch` raises only if the message could not be exchanged (the connection, TLS, a response that cannot be read). A request the server refuses is the error of that request alone, raised by `results.get` for its receipt: a `ServerError` as it would be alone, or `NotPerformed` for a request the server skipped because an earlier one failed and the batch says `STOP`. A request not performed can be sent again. A response about another object than its request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared) is that request's `InvalidResponse` ([decision 0029](1)); `Batch(client, identifier_check=IdentifierCheck.OFF)` does not compare."
-msgstr ""
+msgstr "`send_batch` が例外を送出するのは、メッセージをやり取りできなかった場合（接続、TLS、読み取れないレスポンス）だけです。サーバーが拒否したリクエストは、そのリクエストだけのエラーで、そのレシートについて `results.get` が送出します: 単独の場合と同じ `ServerError`、または、前のものが失敗してバッチが `STOP` を指定しているためにサーバーが飛ばしたリクエストの `NotPerformed`。実行されなかったリクエストは、もう一度送信できます。リクエストが示したものとは別のオブジェクトについてのレスポンスは（プレースホルダーによるリクエストでは、バッチの前のどのリクエストのレスポンスにもなかったオブジェクトについてのもの。*Correlation Value* で複数パートの操作を続けるリクエストは比較されません）、そのリクエストの `InvalidResponse` です（[決定 0029](1)）。`Batch(client, identifier_check=IdentifierCheck.OFF)` では比較しません。"
 
 #: docs/python/batches.md
 msgid "A batch is all or nothing only if the server undoes what was done (`BatchErrorContinuationOption.UNDO`), and not every server does."
-msgstr ""
+msgstr "バッチが「すべてか無か」になるのは、サーバーが行ったことを元に戻す場合（`BatchErrorContinuationOption.UNDO`）だけで、すべてのサーバーが行うわけではありません。"
 
 #: docs/python/batches.md
 msgid "Chaining requests in a batch"
-msgstr ""
+msgstr "バッチでのリクエストの連鎖"
 
 #: docs/python/batches.md
 msgid "A request of a batch can name what an earlier one of the same batch made:"
-msgstr ""
+msgstr "バッチのリクエストは、同じバッチの前のリクエストが作ったものを指定できます。"
 
 #: docs/python/batches.md
 msgid "The object of the request before: create a key and activate it, or get it, in one message."
-msgstr ""
+msgstr "前のリクエストのオブジェクト: 1 つのメッセージで、鍵を作り、アクティブ化するか取得します。"
 
 #: docs/python/batches.md
 msgid "The `n`th identifier of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "バッチの `n` 番目の識別子。0 から数えます。負の数は後ろから数えます。"
 
 #: docs/python/batches.md
 msgid "What an earlier *Encrypt* of the batch output (`Data` names which output: `Data.DECRYPT`, `Data.HASH`, `Data.SIGN_SIGNATURE_DATA`...)."
-msgstr ""
+msgstr "バッチの前の *Encrypt* の出力（`Data` がどの出力かを示します: `Data.DECRYPT`、`Data.HASH`、`Data.SIGN_SIGNATURE_DATA` など）。"
 
 #: docs/python/batches.md
 msgid "The `n`th data of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "バッチの `n` 番目のデータ。0 から数えます。負の数は後ろから数えます。"
 
 #: docs/python/batches.md
 msgid "A `DataSource` is not bytes: outside a batch it is refused before it is sent. Not every server implements these references; the [verification battery](1) says which does."
-msgstr ""
+msgstr "`DataSource` はバイト列ではありません。バッチの外では、送信する前に拒否されます。すべてのサーバーがこれらの参照を実装しているわけではありません。どのサーバーが実装しているかは、[検証スイート](1)が示します。"
 
 #: docs/python/batches.md
 msgid "Program: [`reencrypt.py`](1)."
@@ -3607,15 +3607,15 @@ msgstr "プログラム: [`reencrypt.py`](1)。"
 
 #: docs/python/batches.md
 msgid "Each request of a batch answers with its output, so in `encrypt_twice` above the first ciphertext comes back too. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `DataSource.output_of`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "バッチの各リクエストは、その出力で応答するので、上の `encrypt_twice` では、最初の暗号文も返ってきます。リクエストは、代わりに *Data* を保持するようサーバーに求めることができ（*Ephemeral*）、後のリクエストは `DataSource.output_of` でそれを指定します。そのため、平文がプログラムに届くことが決してないまま、データを新しい鍵、または新しいアルゴリズムに移せます。"
 
 #: docs/python/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added; a receipt of another batch is a `ValueError`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has `data` None. `batch.ephemeral_requests` is the set of the indexes marked, to read."
-msgstr ""
+msgstr "**`batch.ephemeral(receipt)`** は、すでに追加したリクエストに印を付けます。別のバッチのレシートは `ValueError` です。KMIP 2.0 と 2.1 では Boolean の true、KMIP 3.0 では *Ephemeral* の列挙型 *Data* として書かれます。どちらも「操作の Data の出力を返さない」という意味です。そのリクエストのレスポンスの `data` は None です。`batch.ephemeral_requests` は、印を付けたものの番号の集合で、読み取り用です。"
 
 #: docs/python/batches.md
 msgid "**Operations whose answer must have *Data*** (*RNG Retrieve*, *Encapsulate*) cannot be read without it: their result is an error. Use it with those whose output another request takes."
-msgstr ""
+msgstr "**レスポンスに *Data* が必須の操作**（*RNG Retrieve*、*Encapsulate*）は、それがないと読み取れません。ephemeral のリクエストの結果はエラーになります。別のリクエストが受け取る出力を持つ操作に使ってください。"
 
 #: docs/python/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch(client, any_order=True)` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `InvalidRequest`, with nothing sent. From 1.4.0 on."
@@ -3623,295 +3623,295 @@ msgstr "サーバーは、追加した順にリクエストを実行します。
 
 #: docs/python/batches.md
 msgid "A request sent with `Call(asynchronous=AsynchronousIndicator.OPTIONAL)` (or `MANDATORY`) lets the server answer later. If it does, the call raises `Pending`, which is not a failure: its `correlation_value` is what *Poll* and *Cancel* take."
-msgstr ""
+msgstr "`Call(asynchronous=AsynchronousIndicator.OPTIONAL)`（または `MANDATORY`）を付けて送信したリクエストには、サーバーが後で応答できます。その場合、呼び出しは `Pending` を送出します。失敗ではなく、その `correlation_value` を *Poll* と *Cancel* が受け取ります。"
 
 #: docs/python/batches.md
 msgid "A batch says the same with `Batch(client, asynchronous=...)`. `client.query_asynchronous_requests()` (KMIP 2.1 and later) lists what is pending. *Poll* returns the payload as items (`polled.fields`), because the library does not know which operation it was: `from_poll`, of the response of that operation, reads them."
-msgstr ""
+msgstr "バッチでは、`Batch(client, asynchronous=...)` で同じことを指定します。`client.query_asynchronous_requests()`（KMIP 2.1 以降）は、保留中のものを一覧にします。*Poll* は、どの操作だったかをライブラリが知らないので、ペイロードをアイテムとして返します（`polled.fields`）。その操作のレスポンスの `from_poll` が、それを読み取ります。"
 
 #: docs/python/concurrency.md
 msgid "Threads and asyncio"
-msgstr ""
+msgstr "スレッドと asyncio"
 
 #: docs/python/concurrency.md
 msgid "How the package behaves with threads, the GIL, callbacks and `asyncio`. What happens to the connection itself (reconnecting, retries, what is sent again) is the same in every language and is in [connections.md](1)."
-msgstr ""
+msgstr "スレッド、GIL、コールバック、`asyncio` でのパッケージの動作を説明します。接続自体に起こること（再接続、再試行、何が再送されるか）は、すべての言語で同じで、[connections.md](1) にあります。"
 
 #: docs/python/concurrency.md
 msgid "[One client, one connection](1)"
-msgstr ""
+msgstr "[1 つのクライアント、1 つの接続](1)"
 
 #: docs/python/concurrency.md
 msgid "Whether other threads run while a request waits"
-msgstr ""
+msgstr "リクエストが待っている間、ほかのスレッドが動作するかどうか"
 
 #: docs/python/concurrency.md
 msgid "[The GIL](1)"
-msgstr ""
+msgstr "[GIL](1)"
 
 #: docs/python/concurrency.md
 msgid "Whether a call can be stopped, by Ctrl+C or otherwise"
-msgstr ""
+msgstr "Ctrl+C またはほかの方法で、呼び出しを止められるかどうか"
 
 #: docs/python/concurrency.md
 msgid "[A call cannot be interrupted](1)"
-msgstr ""
+msgstr "[呼び出しは中断できない](1)"
 
 #: docs/python/concurrency.md
 msgid "How to serve many threads"
-msgstr ""
+msgstr "多数のスレッドでどう使うか"
 
 #: docs/python/concurrency.md
 msgid "[Several threads: a pool](1)"
-msgstr ""
+msgstr "[複数のスレッド: プール](1)"
 
 #: docs/python/concurrency.md
 msgid "Whether the settings of a client in use can change"
-msgstr ""
+msgstr "使用中のクライアントの設定を変えられるかどうか"
 
 #: docs/python/concurrency.md
 msgid "[Changing the settings of a client](1)"
-msgstr ""
+msgstr "[クライアントの設定の変更](1)"
 
 #: docs/python/concurrency.md
 msgid "How to use it from `asyncio`"
-msgstr ""
+msgstr "`asyncio` からどう使うか"
 
 #: docs/python/concurrency.md
 msgid "[asyncio: the asynchronous pool](1)"
-msgstr ""
+msgstr "[asyncio: 非同期プール](1)"
 
 #: docs/python/concurrency.md
 msgid "How to send several requests over the same connection"
-msgstr ""
+msgstr "同じ接続で複数のリクエストを送信する方法"
 
 #: docs/python/concurrency.md
 msgid "[Keeping one connection](1)"
-msgstr ""
+msgstr "[1 つの接続を保持する](1)"
 
 #: docs/python/concurrency.md
 msgid "How to change an `AsyncPool` in use: a new ticket, its settings, its trace"
-msgstr ""
+msgstr "使用中の `AsyncPool` を変える方法: 新しいチケット、設定、トレース"
 
 #: docs/python/concurrency.md
 msgid "[Changing the asynchronous pool](1)"
-msgstr ""
+msgstr "[非同期プールの変更](1)"
 
 #: docs/python/concurrency.md
 msgid "How to carry its messages over something else than TLS"
-msgstr ""
+msgstr "TLS 以外のものでメッセージを運ぶ方法"
 
 #: docs/python/concurrency.md
 msgid "[The asynchronous pool over a transport of your own](1)"
-msgstr ""
+msgstr "[独自のトランスポートの上の非同期プール](1)"
 
 #: docs/python/concurrency.md
 msgid "What a cancelled coroutine does to its request"
-msgstr ""
+msgstr "取り消されたコルーチンが、そのリクエストに何をするか"
 
 #: docs/python/concurrency.md
 msgid "[Cancelling](1)"
-msgstr ""
+msgstr "[取り消し](1)"
 
 #: docs/python/concurrency.md
 msgid "What happens to an `AsyncPool` that is not closed"
-msgstr ""
+msgstr "閉じられなかった `AsyncPool` に何が起こるか"
 
 #: docs/python/concurrency.md
 msgid "[An `AsyncPool` nobody closed](1)"
-msgstr ""
+msgstr "[誰も閉じなかった `AsyncPool`](1)"
 
 #: docs/python/concurrency.md
 msgid "On which thread a trace, a transport or a handler runs"
-msgstr ""
+msgstr "トレース、トランスポート、ハンドラーがどのスレッドで実行されるか"
 
 #: docs/python/concurrency.md
 msgid "[Which thread runs your functions](1)"
-msgstr ""
+msgstr "[自分の関数を実行するスレッド](1)"
 
 #: docs/python/concurrency.md
 msgid "Processes"
-msgstr ""
+msgstr "プロセス"
 
 #: docs/python/concurrency.md
 msgid "[Processes and fork](1)"
-msgstr ""
+msgstr "[プロセスと fork](1)"
 
 #: docs/python/concurrency.md
 msgid "A `Client` is one connection and sends one request at a time. Several threads may share one: it has a lock, and a thread that calls while another is in a call waits for it. That is correct but serial; to send from several threads at once, give each its own connection with a [pool](1)."
-msgstr ""
+msgstr "`Client` は 1 つの接続で、一度に 1 つのリクエストを送信します。複数のスレッドが 1 つを共有できます。ロックがあり、別のスレッドの呼び出し中に呼び出したスレッドは、それを待ちます。正しく動作しますが、順に実行されます。複数のスレッドから同時に送信するには、[プール](1)で、それぞれに専用の接続を渡してください。"
 
 #: docs/python/concurrency.md
 msgid "An `Item` and an `Attributes` may be read by several threads while one adds to it, and a request is sent with what they held when it was written."
-msgstr ""
+msgstr "`Item` と `Attributes` は、1 つのスレッドが追加している間に、複数のスレッドが読み取れます。リクエストは、書かれたときにそれらが持っていたもので送信されます。"
 
 #: docs/python/concurrency.md
 msgid "`Client.set_settings` (and `set_unreadable_attributes`, `add_credential`, `remove_credential`, `add_vendor`, `set_trace`, `set_request_hook`) takes the same lock as a call: called while another thread is in a call on that client, it waits for the call to end, and what it sets applies to the calls that start after it returns. A call never sees half of it. On a client lent by a `Pool`, what is set lasts until the client is given back: the next thread gets the connection as the pool's `Options` say. A `Pool` itself has no settings to change once made: every thread shares them, and what a request would use would depend on when it ran. A request that needs other settings says so itself, with `call=Call(...)` ([settings](1)). An `AsyncPool` [can be changed](2)."
-msgstr ""
+msgstr "`Client.set_settings`（と `set_unreadable_attributes`、`add_credential`、`remove_credential`、`add_vendor`、`set_trace`、`set_request_hook`）は、呼び出しと同じロックを取得します。別のスレッドがそのクライアントの呼び出し中に使うと、呼び出しが終わるのを待ち、設定したものは、それが戻った後に始まる呼び出しに適用されます。呼び出しがその途中の状態を見ることは決してありません。`Pool` が貸し出したクライアントでは、設定したものは、クライアントを返すまで有効です。次のスレッドは、プールの `Options` のとおりの接続を受け取ります。`Pool` 自体には、作った後に変えられる設定はありません。すべてのスレッドが共有していて、リクエストが何を使うかが、いつ実行されたかによって変わってしまうからです。別の設定が必要なリクエストは、`call=Call(...)` で自身について指定します（[設定](1)）。`AsyncPool` は[変更できます](2)。"
 
 #: docs/python/concurrency.md
 msgid "The GIL"
-msgstr ""
+msgstr "GIL"
 
 #: docs/python/concurrency.md
 msgid "Each call into the native library releases the GIL for as long as it lasts (`ctypes` does so for every function of a `CDLL`): while one thread waits for the server, the other threads of the program run Python. A function the library calls back (a trace, a transport's `exchange`, a handler's method) takes the GIL again to run, and so waits for it like any other Python code."
-msgstr ""
+msgstr "ネイティブライブラリへのそれぞれの呼び出しは、続いている間 GIL を解放します（`ctypes` は `CDLL` のすべての関数でそうします）。1 つのスレッドがサーバーを待つ間、プログラムのほかのスレッドは Python を実行します。ライブラリが呼び返す関数（トレース、トランスポートの `exchange`、ハンドラーのメソッド）は、実行するために再び GIL を取得するので、ほかの Python のコードと同じようにそれを待ちます。"
 
 #: docs/python/concurrency.md
 msgid "The free-threaded build of Python (`python3.13t` and later) is not tested."
-msgstr ""
+msgstr "Python のフリースレッド版（`python3.13t` 以降）はテストしていません。"
 
 #: docs/python/concurrency.md
 msgid "A call cannot be interrupted"
-msgstr ""
+msgstr "呼び出しは中断できない"
 
 #: docs/python/concurrency.md
 msgid "A call blocks its thread until the server answers, the connection fails, or a timeout runs out. Nothing in Python can stop it before that: not `KeyboardInterrupt` (Ctrl+C), which Python raises in the main thread only after the call returns (and which then replaces the call's own outcome), and not another thread. Measured on Linux: with `timeout_ms=3000` and a server that never answers, Ctrl+C sent half a second into the call raised `KeyboardInterrupt` 3.6 seconds after the call started."
-msgstr ""
+msgstr "呼び出しは、サーバーが応答するか、接続が失敗するか、タイムアウトが過ぎるまで、スレッドをブロックします。それより前に、Python で止められるものはありません。`KeyboardInterrupt`（Ctrl+C）でも止められず、Python は、呼び出しが戻った後にだけ、メインスレッドでそれを送出します（その場合、呼び出し自身の結果に代わります）。別のスレッドからも止められません。Linux で測定したところ、`timeout_ms=3000` で決して応答しないサーバーに対し、呼び出しの 0.5 秒後に送った Ctrl+C は、呼び出しの開始から 3.6 秒後に `KeyboardInterrupt` を送出しました。"
 
 #: docs/python/concurrency.md
 msgid "So the timeouts are what bound a call: `timeout_ms` for each read and write, `exchange_timeout_ms` for a request and its whole answer, `connect_timeout_ms` for connecting, `pool_wait_ms` for waiting for a connection of a pool ([settings](1)). The defaults are 30 seconds, 120 seconds for a whole exchange and, for the pool, forever."
-msgstr ""
+msgstr "そのため、呼び出しを制限するのはタイムアウトです: それぞれの読み書きの `timeout_ms`、リクエストとそのレスポンス全体の `exchange_timeout_ms`、接続の `connect_timeout_ms`、プールの接続を待つ `pool_wait_ms`（[設定](1)）。デフォルトは、30 秒、やり取り全体では 120 秒、プールでは無制限です。"
 
 #: docs/python/concurrency.md
 msgid "`Pool(options, size)` keeps up to `size` connections to one server, opened as they are needed, and lends them to whichever thread asks:"
-msgstr ""
+msgstr "`Pool(options, size)` は、1 つのサーバーへの最大 `size` 個の接続を、必要に応じて開いて保持し、求めたスレッドに貸し出します。"
 
 #: docs/python/concurrency.md
 msgid "A client of the pool, waiting for one if all are in use, for as long as `Options.pool_wait_ms` says (by default forever); past it, `PoolTimeout`."
-msgstr ""
+msgstr "プールのクライアント。すべてが使用中なら、`Options.pool_wait_ms` が示す間（デフォルトでは無制限に）1 つを待ちます。過ぎると `PoolTimeout` になります。"
 
 #: docs/python/concurrency.md
 msgid "The same without waiting: `None` if every connection is in use."
-msgstr ""
+msgstr "待たずに同じことを行います: すべての接続が使用中なら `None`。"
 
 #: docs/python/concurrency.md
 msgid "Sends one request without taking a client, and gives its response: the pool takes a client for it and has it back at the end. For several requests one after another, or for the methods of each operation (`client.encrypt(...)`), take a client. From 1.5.0 on."
-msgstr ""
+msgstr "クライアントを取り出さずに 1 つのリクエストを送信し、そのレスポンスを返します。プールがそのために 1 つを使い、最後に戻します。続けて送る複数のリクエストや、操作ごとのメソッド（`client.encrypt(...)`）には、クライアントを取り出してください。1.5.0 以降。"
 
 #: docs/python/concurrency.md
 msgid "Check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `Options.versions`. From 1.4.0 on."
-msgstr ""
+msgstr "プールのクライアントなしでリクエストを検査し、表示します。接続は必要なく、何も送信しません。リクエストは、最初の接続が合意した KMIP バージョンについて検査します。まだなければ、`Options.versions` のうち最新のものです。1.4.0 以降。"
 
 #: docs/python/concurrency.md
 msgid "`client.close()`, or the end of its `with`"
-msgstr ""
+msgstr "`client.close()`、またはその `with` の終わり"
 
 #: docs/python/concurrency.md
 msgid "Gives the connection back."
-msgstr ""
+msgstr "接続を戻します。"
 
 #: docs/python/concurrency.md
 msgid "How many connections it may have; how many are open and not lent; how many are lent (from 1.2.0 on). On a closed pool, a `ClosedError`."
-msgstr ""
+msgstr "持てる接続の数。開いていて貸し出していない数。貸し出している数（1.2.0 以降）。閉じたプールでは `ClosedError`。"
 
 #: docs/python/concurrency.md
 msgid "`pool.close()`, or the end of its `with`"
-msgstr ""
+msgstr "`pool.close()`、またはその `with` の終わり"
 
 #: docs/python/concurrency.md
 msgid "Closes the clients it lent, each after the call it is in, waits for a `get` in progress, and closes the connections."
-msgstr ""
+msgstr "貸し出したクライアントを、それぞれ実行中の呼び出しの後に閉じ、進行中の `get` を待ち、接続を閉じます。"
 
 #: docs/python/concurrency.md
 msgid "A client whose connection failed is not thrown away: it reconnects when next used."
-msgstr ""
+msgstr "接続に失敗したクライアントは捨てられません。次に使うときに再接続します。"
 
 #: docs/python/concurrency.md
 msgid "A lent client can be changed (`set_trace`, `set_request_hook`, `add_vendor`...); when it is given back, the pool's own settings come back with it, whatever the borrower changed."
-msgstr ""
+msgstr "貸し出したクライアントは変更できます（`set_trace`、`set_request_hook`、`add_vendor` など）。返すと、借りた側が何を変えていても、プール自身の設定に戻ります。"
 
 #: docs/python/concurrency.md
 msgid "With `concurrent.futures.ThreadPoolExecutor`, a pool the size of the executor's workers is the usual fit."
-msgstr ""
+msgstr "`concurrent.futures.ThreadPoolExecutor` では、エグゼキューターのワーカーの数と同じサイズのプールが普通は合います。"
 
 #: docs/python/concurrency.md
 msgid "[`examples/pool.py`](1) is a complete program, with retries."
-msgstr ""
+msgstr "[`examples/pool.py`](1) は、再試行も含む完全なプログラムです。"
 
 #: docs/python/concurrency.md
 msgid "asyncio: the asynchronous pool"
-msgstr ""
+msgstr "asyncio: 非同期プール"
 
 #: docs/python/concurrency.md
 msgid "`AsyncPool` sends requests without blocking a thread per request: every operation is a coroutine of it, as `send` and `send_batch` are."
-msgstr ""
+msgstr "`AsyncPool` は、リクエストごとにスレッドをブロックせずに、リクエストを送信します。すべての操作がそのコルーチンで、`send` と `send_batch` も同じです。"
 
 #: docs/python/concurrency.md
 msgid "How it works: the pool has a thread of its own, started by the native library, where every request in flight advances (a hundred requests are one thread, not a hundred). A coroutine hands its request to that thread and returns to the event loop at once; when the answer arrives, it is read and converted into Python on the pool's thread and handed to the event loop that awaits it (`loop.call_soon_threadsafe`). Nothing of the event loop is blocked meanwhile."
-msgstr ""
+msgstr "仕組み: プールには、ネイティブライブラリが起動する専用のスレッドがあり、処理中のすべてのリクエストがそこで進みます（100 のリクエストは、100 ではなく 1 つのスレッドです）。コルーチンは、リクエストをそのスレッドに渡し、すぐにイベントループに戻ります。レスポンスが届くと、プールのスレッドで読み取られ、Python に変換され、それを await しているイベントループに渡されます（`loop.call_soon_threadsafe`）。その間、イベントループは何もブロックされません。"
 
 #: docs/python/concurrency.md
 msgid "Makes the pool and opens its first connection (agreeing on the version) on another thread. `AsyncPool(options, size)` does the same, blocking."
-msgstr ""
+msgstr "別のスレッドでプールを作り、その最初の接続を開きます（バージョンに合意します）。`AsyncPool(options, size)` は、ブロックして同じことを行います。"
 
 #: docs/python/concurrency.md
 msgid "The same [over a transport of yours](1)."
-msgstr ""
+msgstr "[独自のトランスポートの上](1)での同じもの。"
 
 #: docs/python/concurrency.md
 msgid "[Change the pool](1). Not coroutines."
-msgstr ""
+msgstr "[プールの変更](1)。コルーチンではありません。"
 
 #: docs/python/concurrency.md
 msgid "A request, without blocking: every method of an operation of `Client`, and its shortcuts ([shortcuts](1)), as a coroutine."
-msgstr ""
+msgstr "ブロックしないリクエスト: `Client` の操作のすべてのメソッドと、そのショートカット（[ショートカット](1)）が、コルーチンとしてあります。"
 
 #: docs/python/concurrency.md
 msgid "[`Client.retire`](1) without blocking: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), *Destroy*, one after the other on one connection of the pool."
-msgstr ""
+msgstr "ブロックしない [`Client.retire`](1): *Get Attributes*、Active の場合に *Revoke*（KMIP 3.0 では、理由が危殆化でない限り *Deactivate*）、*Destroy* を、プールの 1 つの接続で順に。"
 
 #: docs/python/concurrency.md
 msgid "Which profile the server needs: [`Client.detect_profile`](1) without blocking. Only a suggestion: the pool goes on as it was."
-msgstr ""
+msgstr "サーバーにどのプロファイルが必要か: ブロックしない [`Client.detect_profile`](1)。提案するだけで、プールは以前のまま続きます。"
 
 #: docs/python/concurrency.md
 msgid "The payload of the response as the server sent it, as an `Item`, without reading it: [`Client.send_raw`](1) without blocking."
-msgstr ""
+msgstr "サーバーが送ったとおりのレスポンスのペイロードを、読み取らずに `Item` として: ブロックしない [`Client.send_raw`](1)。"
 
 #: docs/python/concurrency.md
 msgid "[A payload you write yourself](1) and [a message already encoded](2), without blocking."
-msgstr ""
+msgstr "ブロックしない、[自分で書くペイロード](1)と[エンコード済みのメッセージ](2)。"
 
 #: docs/python/concurrency.md
 msgid "[One connection to keep](1) for several requests."
-msgstr ""
+msgstr "複数のリクエストのために[保持する 1 つの接続](1)。"
 
 #: docs/python/concurrency.md
 msgid "As for a client, in the version the pool speaks. They need no connection: they neither open one nor wait for one, send nothing, and return at once."
-msgstr ""
+msgstr "クライアントと同じで、プールが使うバージョンについて行います。接続は必要ありません。開くことも待つこともなく、何も送信せず、すぐに戻ります。"
 
 #: docs/python/concurrency.md
 msgid "The version agreed; the most connections; those open and unused; those lent to a request (from 1.2.0 on); the requests taken and not yet finished with."
-msgstr ""
+msgstr "合意したバージョン。最大の接続の数。開いていて使われていない数。リクエストに貸し出している数（1.2.0 以降）。受け付けて、まだ終わっていないリクエストの数。"
 
 #: docs/python/concurrency.md
 msgid "`await pool.aclose()`, or the end of `async with`"
-msgstr ""
+msgstr "`await pool.aclose()`、または `async with` の終わり"
 
 #: docs/python/concurrency.md
 msgid "Closes the clients taken with `acquire`, waits for every request in flight (on another thread), closes the connections and stops the pool's thread. `close()` is the same, blocking."
-msgstr ""
+msgstr "`acquire` で取り出したクライアントを閉じ、処理中のすべてのリクエストを（別のスレッドで）待ち、接続を閉じ、プールのスレッドを止めます。`close()` は、ブロックして同じことを行います。"
 
 #: docs/python/concurrency.md
 msgid "A pool can be used from several threads and several event loops at once."
-msgstr ""
+msgstr "プールは、複数のスレッドと複数のイベントループから同時に使えます。"
 
 #: docs/python/concurrency.md
 msgid "`in_flight` counts a request until its answer has been handed over, and the coroutine that awaits it is resumed during that hand-over: right after an `await` it may still count. It is a gauge of the load, not a way to know that everything is done; `aclose` is."
-msgstr ""
+msgstr "`in_flight` は、レスポンスが渡されるまでリクエストを数え、それを await しているコルーチンはその受け渡しの間に再開します。そのため、`await` の直後は、まだ数えられていることがあります。負荷の目安であり、すべてが終わったことを知る方法ではありません。それには `aclose` を使います。"
 
 #: docs/python/concurrency.md
 msgid "A library built without its asynchronous pool ([install](1)) makes `AsyncPool` raise `RuntimeError`."
-msgstr ""
+msgstr "非同期プールなしでビルドしたライブラリ（[インストール](1)）では、`AsyncPool` が `RuntimeError` を送出します。"
 
 #: docs/python/concurrency.md
 msgid "A blocking `Client` or `Pool` in a coroutine blocks the event loop for the whole request. If the asynchronous pool is not wanted, run the blocking call on a thread, with a `Pool` the size of the requests in flight:"
-msgstr ""
+msgstr "コルーチンの中のブロッキングの `Client` または `Pool` は、リクエスト全体の間、イベントループをブロックします。非同期プールを使わない場合は、処理中のリクエストの数と同じサイズの `Pool` を使って、ブロッキングの呼び出しをスレッドで実行してください。"
 
 #: docs/python/concurrency.md
 msgid "Measured with 1000 concurrent *Get* against the test server, 8 connections ([decision 0048](1)): the `AsyncPool` made about 3900 requests a second, `asyncio.to_thread` about 2000, with twice the latency; the blocking `Pool` in the coroutine held the loop for the whole run."
-msgstr ""
+msgstr "テストサーバーに対する 1000 の同時の *Get* を、8 つの接続で測定しました（[決定 0048](1)）。`AsyncPool` は 1 秒あたり約 3900 リクエスト、`asyncio.to_thread` は約 2000 リクエストで、レイテンシーは 2 倍でした。コルーチンの中のブロッキングの `Pool` は、実行の間ずっとループを占有しました。"
 
 #: docs/python/concurrency.md
 msgid "[`examples/async_pool.py`](1) is a complete program."
@@ -3919,7 +3919,7 @@ msgstr "[`examples/async_pool.py`](1) が、完全なプログラムです。"
 
 #: docs/python/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `await pool.acquire()` gives an `AsyncClient`. The end of its `async with` gives the connection back. (`pool.get` is the operation *Get*.) From 1.5.0 on."
-msgstr ""
+msgstr "それぞれのリクエストは、空いている接続のどれかを使います。サーバーが接続に結び付けるセッションのように、同じ接続を通さなければならない複数のリクエストには、`await pool.acquire()` が `AsyncClient` を返します。その `async with` が終わると接続が戻されます。（`pool.get` は操作 *Get* です。）1.5.0 以降。"
 
 #: docs/python/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `acquire` waits for one, as long as `Options.pool_wait_ms` says."
@@ -3927,19 +3927,19 @@ msgstr "閉じるまで、**ほかが使える接続が 1 つ減ります**。�
 
 #: docs/python/concurrency.md
 msgid "**A wait that is cancelled** (`task.cancel()`, `asyncio.wait_for`) loses no connection: a client that was already on its way goes back by itself."
-msgstr ""
+msgstr "**取り消された待機**（`task.cancel()`、`asyncio.wait_for`）で接続が失われることはありません。すでに届く途中だったクライアントは、自動的に戻ります。"
 
 #: docs/python/concurrency.md
 msgid "**Closing it does not wait**, and may be done in a function the library calls, but for the request hook that its own `validate_request` or `preview_request` asks: its requests in flight end first. One that is lost without closing goes back when the garbage collector takes it."
-msgstr ""
+msgstr "**閉じるときは待たず**、ライブラリが呼び出す関数の中で閉じてもかまいません。ただし、自身の `validate_request` または `preview_request` が問い合わせるリクエストフックは除きます。処理中のリクエストは先に終わります。閉じずに失われたクライアントは、ガベージコレクターが回収するときに戻ります。"
 
 #: docs/python/concurrency.md
 msgid "What the `Options` said can be changed while the pool is used, with the methods of a connected client: `add_credential`, `remove_credential`, `add_vendor`, `set_unreadable_attributes`, `set_settings`, `settings`, `set_trace` and `set_request_hook` ([settings](1)). To renew a ticket, for one:"
-msgstr ""
+msgstr "`Options` で指定したものは、プールを使っている間に、接続済みのクライアントと同じメソッドで変えられます: `add_credential`、`remove_credential`、`add_vendor`、`set_unreadable_attributes`、`set_settings`、`settings`、`set_trace`、`set_request_hook`（[設定](1)）。たとえば、チケットを更新するには:"
 
 #: docs/python/concurrency.md
 msgid "They are not coroutines: they send nothing and do not wait, whatever is in flight. Any thread may call them, the pool's own (its trace) included."
-msgstr ""
+msgstr "コルーチンではありません。処理中のものにかかわらず、何も送信せず、待つこともありません。プール自身のスレッド（トレース）も含めて、どのスレッドからでも呼び出せます。"
 
 #: docs/python/concurrency.md
 msgid "The old trace may still be called by the requests sent before `set_trace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
@@ -3947,195 +3947,195 @@ msgstr "古いトレースは、`set_trace` が戻る前に送られたリクエ
 
 #: docs/python/concurrency.md
 msgid "`await AsyncPool.over(transport, version)` is [`Client.over`](1) for an `AsyncPool`. The transport is an `AsyncTransport`: its `exchange` is a coroutine."
-msgstr ""
+msgstr "`await AsyncPool.over(transport, version)` は、`AsyncPool` のための [`Client.over`](1) です。トランスポートは `AsyncTransport` で、その `exchange` はコルーチンです。"
 
 #: docs/python/concurrency.md
 msgid "The transport runs on the event loop that awaited `over`, so that loop must keep running while the pool is used. The pool itself can be used from any loop."
-msgstr ""
+msgstr "トランスポートは `over` を await したイベントループで実行されるので、プールを使っている間、そのループは動作し続けていなければなりません。プール自体は、どのループからでも使えます。"
 
 #: docs/python/concurrency.md
 msgid "The pool has one connection: `exchange` runs for one request at a time."
-msgstr ""
+msgstr "プールの接続は 1 つです。`exchange` は、一度に 1 つのリクエストについて実行されます。"
 
 #: docs/python/concurrency.md
 msgid "An exception `exchange` raises fails the request as a `ConnectionFailure` with its text; so does returning something that is not bytes."
-msgstr ""
+msgstr "`exchange` が送出した例外は、そのテキストを持つ `ConnectionFailure` としてリクエストを失敗させます。バイト列ではないものを返しても同じです。"
 
 #: docs/python/concurrency.md
 msgid "A `ConfigurationError` that `exchange` raises says that nothing was sent: the request raises one too, its `nothing_was_sent` is true, and the transport stays for the next one."
-msgstr ""
+msgstr "`exchange` が送出する `ConfigurationError` は、何も送信されなかったことを示します。リクエストもこれを送出し、その `nothing_was_sent` は true で、トランスポートは次のために残ります。"
 
 #: docs/python/concurrency.md
 msgid "An exchange that is not answered in 120 seconds, or in the `exchange_timeout_ms` of its `Call`, raises `TimeoutFailure`, and the coroutine is cancelled. A transport that passes the limit of a call on defines `limit_next_exchange(timeout_ms)`, which is called before `exchange` on a thread of the pool."
-msgstr ""
+msgstr "120 秒以内、またはその `Call` の `exchange_timeout_ms` 以内に応答のないやり取りでは `TimeoutFailure` が送出され、コルーチンは取り消されます。呼び出しの制限をさらに伝えるトランスポートは、プールのスレッドで `exchange` の前に呼び出される `limit_next_exchange(timeout_ms)` を定義します。"
 
 #: docs/python/concurrency.md
 msgid "`close()` is called once: when an exchange fails or runs out of time, before its request is answered on that loop, or when the pool is closed (on the loop, or on the thread that closes the pool if the loop is not running)."
-msgstr ""
+msgstr "`close()` は 1 回だけ呼び出されます: やり取りが失敗したか時間切れになったときは、そのループでリクエストに応答がある前に。または、プールが閉じられたとき（そのループで、ループが動作していなければプールを閉じるスレッドで）。"
 
 #: docs/python/concurrency.md
 msgid "The pool cannot open the transport again: after a failure every request raises `ConnectionFailure` without sending anything. Make a new pool over a new transport."
-msgstr ""
+msgstr "プールはトランスポートを開き直せません。失敗の後は、すべてのリクエストが、何も送信せずに `ConnectionFailure` を送出します。新しいトランスポートの上に新しいプールを作ってください。"
 
 #: docs/python/concurrency.md
 msgid "Version `None`, the default, asks the other end."
-msgstr ""
+msgstr "デフォルトのバージョン `None` では、相手に尋ねます。"
 
 #: docs/python/concurrency.md
 msgid "Close it with `aclose()`. `close()` on the loop of the transport raises `RuntimeError`: it would block the loop the last answers need. So does `aclose()` in an exchange, which it would wait for."
-msgstr ""
+msgstr "`aclose()` で閉じてください。トランスポートのループでの `close()` は `RuntimeError` を送出します。最後のレスポンスに必要なループをブロックしてしまうからです。やり取りの中での `aclose()` も同じです。そのやり取りを待つことになるからです。"
 
 #: docs/python/concurrency.md
 msgid "`exchange` must not await another request of its own pool: it would wait for the only connection, which is this one, until its time runs out."
-msgstr ""
+msgstr "`exchange` は、自身のプールの別のリクエストを await してはなりません。唯一の接続、つまりこの接続を、時間切れになるまで待つことになります。"
 
 #: docs/python/concurrency.md
 msgid "Cancelling"
-msgstr ""
+msgstr "取り消し"
 
 #: docs/python/concurrency.md
 msgid "A coroutine of the pool that is cancelled (`task.cancel()`, `asyncio.wait_for` running out, a `TaskGroup` that fails) abandons its request: one that was waiting for a connection of the pool is not sent; the connection of one already sent is closed, and the next request opens another. A connection with nothing under way stays open. **The server may have done it all the same**: nothing is undone there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1))."
-msgstr ""
+msgstr "取り消されたプールのコルーチン（`task.cancel()`、時間切れになった `asyncio.wait_for`、失敗した `TaskGroup`）は、そのリクエストを放棄します。プールの接続を待っていたものは送信されません。すでに送信したものの接続は閉じられ、次のリクエストが別の接続を開きます。進行中のものがない接続は、開いたままです。**それでも、サーバーが行った可能性があります**。そこでは何も元に戻りません。調べるには、もう一度送信する前に、作ったものを付けた名前で *Locate* で探すか、変更したものの状態を読み取ってください（[何かが送信されたか](1)）。"
 
 #: docs/python/concurrency.md
 msgid "From 1.5.0 on, the `CancelledError` says whether the request had left: its `__cause__` is the `KmipError` of the library, and `cancelled.__cause__.nothing_was_sent` is true if nothing was. With no `__cause__` take it as sent: its answer arrived at that moment, or a request hook of the pool took more than a second to return."
-msgstr ""
+msgstr "1.5.0 以降、リクエストが出たかどうかは `CancelledError` が示します。その `__cause__` はライブラリの `KmipError` で、何も出ていなければ `cancelled.__cause__.nothing_was_sent` は true です。`__cause__` がなければ、送信されたとみなしてください。その瞬間にレスポンスが届いたか、プールのリクエストフックが戻るのに 1 秒より長くかかっています。"
 
 #: docs/python/concurrency.md
 msgid "`asyncio.timeout` and `asyncio.wait_for` raise their `TimeoutError` from that `CancelledError`: it is the `__cause__` of theirs. With Python 3.10, who awaits a task that was cancelled gets another `CancelledError`, whose `__context__` is this one."
-msgstr ""
+msgstr "`asyncio.timeout` と `asyncio.wait_for` は、その `CancelledError` から `TimeoutError` を送出します。それが、これらの `__cause__` です。Python 3.10 では、取り消されたタスクを await したものは別の `CancelledError` を受け取り、その `__context__` がこれです。"
 
 #: docs/python/concurrency.md
 msgid "(`asyncio.TimeoutError` is the built-in `TimeoutError` from Python 3.11; on 3.10 it is its own class, so it is the one to catch.) If the event loop is closed while requests are in flight, their answers are dropped and nothing is left registered. If an answer cannot be converted into Python, the coroutine that awaits it gets the exception."
-msgstr ""
+msgstr "（Python 3.11 以降、`asyncio.TimeoutError` は組み込みの `TimeoutError` です。3.10 では独自のクラスなので、そちらを捕捉してください。）リクエストの処理中にイベントループが閉じられると、そのレスポンスは捨てられ、登録されたまま残るものはありません。レスポンスを Python に変換できなければ、それを await しているコルーチンが例外を受け取ります。"
 
 #: docs/python/concurrency.md
 msgid "A request in flight keeps its pool alive, cancelled or not: a program that cancels its coroutines and drops its last reference to the pool does not free the pool under its requests. The pool is collected when the last of them has ended; see [an `AsyncPool` nobody closed](1)."
-msgstr ""
+msgstr "処理中のリクエストは、取り消されていてもいなくても、そのプールを存続させます。プログラムがコルーチンを取り消し、プールへの最後の参照を手放しても、リクエストの下でプールが解放されることはありません。プールは、最後のリクエストが終わったときに回収されます。[誰も閉じなかった `AsyncPool`](1) を参照してください。"
 
 #: docs/python/concurrency.md
 msgid "An `AsyncPool` nobody closed"
-msgstr ""
+msgstr "誰も閉じなかった `AsyncPool`"
 
 #: docs/python/concurrency.md
 msgid "`aclose()` or the end of `async with` is the way to end a pool: it waits for every request in flight, and the program knows when the connections are closed. A pool nobody closed is freed when the garbage collector takes it, like the other objects ([closing](1)), with three differences, because freeing it waits for its requests and for its own thread:"
-msgstr ""
+msgstr "プールを終わらせる方法は、`aclose()` または `async with` の終わりです。処理中のすべてのリクエストを待ち、接続がいつ閉じられたかがプログラムに分かります。誰も閉じなかったプールは、ほかのオブジェクトと同じように、ガベージコレクターが回収するときに解放されます（[閉じること](1)）。ただし、解放するときに、そのリクエストと自身のスレッドを待つので、3 つの違いがあります。"
 
 #: docs/python/concurrency.md
 msgid "It is not collected while a request of it is in flight, even one whose coroutine was cancelled: the request keeps it."
-msgstr ""
+msgstr "コルーチンが取り消されたものも含めて、そのリクエストが処理中の間は回収されません。リクエストがプールを保持しています。"
 
 #: docs/python/concurrency.md
 msgid "It is never freed on the thread where it was collected, which may be the event loop's (the loop would stop until the requests end) or the pool's own (which would wait for itself). A thread named `kmipkit-free` frees it, and is not a daemon: the interpreter waits for it at exit. At the exit itself, when no thread can be started, the pool is freed by the thread that exits, unless that is the pool's own thread: then it is left to the end of the process."
-msgstr ""
+msgstr "回収されたスレッドで解放されることは決してありません。それは、イベントループのもの（リクエストが終わるまでループが止まります）か、プール自身のもの（自分自身を待つことになります）かもしれないからです。`kmipkit-free` という名前のスレッドが解放します。デーモンではないので、インタープリターは終了時にそれを待ちます。終了時に、スレッドを起動できないときは、終了するスレッドがプールを解放します。ただし、それがプール自身のスレッドであれば、プロセスの終わりに任されます。"
 
 #: docs/python/concurrency.md
 msgid "Its trace is not called any more once the pool is collected: what the library traces while it frees the pool (connections closing) is dropped. A request its hook would still be asked about is refused. Either may refer to its pool; that does not keep the pool alive."
-msgstr ""
+msgstr "プールが回収されると、そのトレースはもう呼び出されません。プールを解放する間にライブラリがトレースするもの（閉じられる接続）は捨てられます。フックにまだ問い合わせるはずのリクエストは、拒否されます。どちらも自身のプールを参照してかまいません。それがプールを存続させることはありません。"
 
 #: docs/python/concurrency.md
 msgid "While"
-msgstr ""
+msgstr "実行中のもの"
 
 #: docs/python/concurrency.md
 msgid "A trace of a `Client` or a `Pool` (`Options.trace`)"
-msgstr ""
+msgstr "`Client` または `Pool` のトレース（`Options.trace`）"
 
 #: docs/python/concurrency.md
 msgid "The thread that made the call"
-msgstr ""
+msgstr "呼び出しを行ったスレッド"
 
 #: docs/python/concurrency.md
 msgid "the call"
-msgstr ""
+msgstr "呼び出し"
 
 #: docs/python/concurrency.md
 msgid "The pool's own thread"
-msgstr ""
+msgstr "プール自身のスレッド"
 
 #: docs/python/concurrency.md
 msgid "it works on a request"
-msgstr ""
+msgstr "リクエストの処理"
 
 #: docs/python/concurrency.md
 msgid "A request hook of a `Client` or a `Pool` (`Options.request_hook`)"
-msgstr ""
+msgstr "`Client` または `Pool` のリクエストフック（`Options.request_hook`）"
 
 #: docs/python/concurrency.md
 msgid "the call, before the request is sent"
-msgstr ""
+msgstr "リクエストが送信される前の、呼び出し"
 
 #: docs/python/concurrency.md
 msgid "The pool's own thread; in `validate_request` and `preview_request`, the one that calls them"
-msgstr ""
+msgstr "プール自身のスレッド。`validate_request` と `preview_request` では、それを呼び出すスレッド"
 
 #: docs/python/concurrency.md
 msgid "`exchange` and `close` of a transport (`Client.over`)"
-msgstr ""
+msgstr "トランスポートの `exchange` と `close`（`Client.over`）"
 
 #: docs/python/concurrency.md
 msgid "The thread that made the call, or closed the client"
-msgstr ""
+msgstr "呼び出しを行った、またはクライアントを閉じたスレッド"
 
 #: docs/python/concurrency.md
 msgid "`exchange` and `close` of a transport of an `AsyncPool` (`AsyncPool.over`)"
-msgstr ""
+msgstr "`AsyncPool` のトランスポートの `exchange` と `close`（`AsyncPool.over`）"
 
 #: docs/python/concurrency.md
 msgid "The event loop that awaited `over`"
-msgstr ""
+msgstr "`over` を await したイベントループ"
 
 #: docs/python/concurrency.md
 msgid "it works on a request, or is closed"
-msgstr ""
+msgstr "リクエストの処理、または閉じること"
 
 #: docs/python/concurrency.md
 msgid "The methods of a `Handler`"
-msgstr ""
+msgstr "`Handler` のメソッド"
 
 #: docs/python/concurrency.md
 msgid "The thread that called `serve` (or `respond`)"
-msgstr ""
+msgstr "`serve`（または `respond`）を呼び出したスレッド"
 
 #: docs/python/concurrency.md
 msgid "serving"
-msgstr ""
+msgstr "応答"
 
 #: docs/python/concurrency.md
 msgid "What resumes a coroutine of an `AsyncPool`"
-msgstr ""
+msgstr "`AsyncPool` のコルーチンを再開するもの"
 
 #: docs/python/concurrency.md
 msgid "Its event loop, through `call_soon_threadsafe`"
-msgstr ""
+msgstr "`call_soon_threadsafe` を通した、そのイベントループ"
 
 #: docs/python/concurrency.md
 msgid "A function the library calls cannot use, or close, the object that is calling it: that raises `RuntimeError` (`the client is already in a call on this thread...`). It would deadlock or free what is in use. Nor can one that a client lent by a `Pool` calls close the pool, or wait in its `get`."
-msgstr ""
+msgstr "ライブラリが呼び出す関数は、それを呼び出しているオブジェクトを、使うことも閉じることもできません。`RuntimeError`（`the client is already in a call on this thread...`）が送出されます。デッドロックするか、使用中のものを解放してしまうからです。`Pool` が貸し出したクライアントが呼び出す関数も、プールを閉じることも、その `get` で待つこともできません。"
 
 #: docs/python/concurrency.md
 msgid "An `AsyncPool` cannot be closed, by `close()` or `aclose()`, from its own thread (from a trace of it, or from what runs while an answer is delivered), nor from a handler of the [library's logs](1), which may run on it: `RuntimeError`. A trace of it may [change it](2)."
-msgstr ""
+msgstr "`AsyncPool` は、自身のスレッドから（そのトレース、またはレスポンスが渡される間に実行されるものから）も、そこで実行されることのある[ライブラリのログ](1)のハンドラーからも、`close()` でも `aclose()` でも閉じられません: `RuntimeError`。トレースは、プールを[変更できます](2)。"
 
 #: docs/python/concurrency.md
 msgid "An exception a trace raises does not reach the client: it is logged on `kmipkit` (`a trace failed; the call goes on`), Python reports it through `sys.unraisablehook` too, and the request goes on. An exception a transport raises fails that request; one a handler raises refuses the server's request ([answering the server](1))."
-msgstr ""
+msgstr "トレースが送出した例外は、クライアントには届きません。`kmipkit` のログに記録され（`a trace failed; the call goes on`）、Python も `sys.unraisablehook` で報告し、リクエストは続きます。トランスポートが送出した例外は、そのリクエストを失敗させ、ハンドラーが送出した例外は、サーバーのリクエストを拒否します（[サーバーへの応答](1)）。"
 
 #: docs/python/concurrency.md
 msgid "A function given to a client lives as long as the client; one that refers to its client does not keep it alive forever."
-msgstr ""
+msgstr "クライアントに渡した関数は、クライアントと同じだけ存続します。自身のクライアントを参照する関数が、それをいつまでも存続させることはありません。"
 
 #: docs/python/concurrency.md
 msgid "Processes and fork"
-msgstr ""
+msgstr "プロセスと fork"
 
 #: docs/python/concurrency.md
 msgid "Nothing is done about `fork`: a client, pool or listener made before a `fork` must not be used in the child (the connection, and the TLS state in it, would be shared by two processes). Make them after the fork, or start processes with `spawn` (`multiprocessing.set_start_method(\"spawn\")`), the default on macOS and Windows: each new process loads the library when it first uses the package."
-msgstr ""
+msgstr "`fork` については何も行いません。`fork` の前に作ったクライアント、プール、リスナーを、子プロセスで使ってはなりません（接続と、その中の TLS の状態が、2 つのプロセスで共有されてしまいます）。fork の後に作るか、macOS と Windows のデフォルトである `spawn` でプロセスを起動してください（`multiprocessing.set_start_method(\"spawn\")`）。新しいプロセスはそれぞれ、パッケージを最初に使うときにライブラリを読み込みます。"
 
 #: docs/python/server-requests.md
 msgid "A KMIP server can send requests to a client: *Put* gives it an object (a new key, or one that replaces another), *Notify* tells it that attributes of an object changed, and *Query* and *Discover Versions* ask what it supports. The program says what to do with *Put* and *Notify* in a `Handler`; the library answers the rest and writes the responses. The requests arrive over a connection the server opens to a `Listener` of the program, or over the client's own connection after the two exchange roles."
-msgstr ""
+msgstr "KMIP サーバーは、クライアントにリクエストを送れます。*Put* はオブジェクト（新しい鍵、または別のものに代わる鍵）を渡し、*Notify* はオブジェクトの属性が変わったことを伝え、*Query* と *Discover Versions* は何に対応しているかを尋ねます。*Put* と *Notify* をどう扱うかは、プログラムが `Handler` で指定します。残りには、ライブラリが応答し、レスポンスを書きます。リクエストは、サーバーがプログラムの `Listener` に開く接続、または、両者が役割を入れ替えた後のクライアント自身の接続で届きます。"
 
 #: docs/python/server-requests.md
 msgid "To read them (from 1.5.0 on), define `on_message_extensions` in the `Handler`. It is called once for each request that has any, before any request of the message is performed, with the operation, the list of its extensions (each a `MessageExtension` of `kmipkit.structures`: *Vendor Identification*, *Criticality Indicator* and *Vendor Extension*) and the KMIP version. It returns the extensions to put in the response, or `None`. If it does not understand one that is critical, it raises `Refusal` with `ResultReason.UNKNOWN_MESSAGE_EXTENSION`, and the whole message is refused; the same refusal when none is critical means that they are ignored. Any other refusal refuses the whole message."
