@@ -1110,7 +1110,9 @@ msgid "Every operation of KMIP 2.0, 2.1 and 3.0 is a function of that shape: a r
 msgstr "KMIP 2.0、2.1 和 3.0 的每个操作都是这种形式的函数：输入请求结构，输出响应结构，并返回 `kmip_status`。"
 
 #: crates/kmipkit-ffi/README.md
-msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
+#, fuzzy
+#| msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
+msgid "Version 1.6.0 (the first stable release was 1.0.0), ABI 2, and 1 before 1.5.0 (`KMIP_ABI_VERSION`, `kmip_abi_version()`). Releases are tagged `c-vX.Y.Z` and carry an archive per platform, built by CI, on GitHub ([releases](1)); no system package has it. What each changes is in the [changelog](2). The ABI number changes only when a program built against an older header could no longer use the library ([stability](3)). Tested against three real servers so far, Cosmian KMS 5.31.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0 ([interop](4)). It has one maintainer."
 msgstr "版本 1.6.0（第一个稳定发布版本为 1.0.0），ABI 为 2，在 1.5.0 之前为 1（`KMIP_ABI_VERSION`、`kmip_abi_version()`）。发布版本的 Git 标签为 `c-vX.Y.Z`，在 GitHub 上为每个平台带有一个由 CI 构建的归档（[发布版本](1)）；没有任何系统软件包提供它。每个版本更改了什么，见[变更日志](2)。只有当针对旧头文件构建的程序不再能使用该库时，ABI 编号才会改变（[稳定性](3)）。目前针对三台真实的服务器测试过：Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9 和 PQCToday KMIP 服务器 0.17.0（[互操作](4)）。它有一名维护者。"
 
 #: crates/kmipkit-ffi/README.md
@@ -5730,7 +5732,9 @@ msgid "The KMIP version the pool speaks."
 msgstr "连接池所使用的 KMIP 版本。"
 
 #: docs/c/pools.md
-msgid "How many connections it may have, how many are open and free, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
+#, fuzzy
+#| msgid "How many connections it may have, how many are open and free, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
+msgid "How many connections it may have, how many nobody is using, how many are lent to requests now (from 1.2.0 on), and how many requests are not finished: one counts until its completion function has returned, not only until its answer arrives."
 msgstr "它可以有多少个连接，有多少个已打开并空闲，目前有多少个借给请求（自 1.2.0 起），以及有多少个请求没有完成：请求一直计入，直到其完成函数返回，而不仅仅是响应到达。"
 
 #: docs/c/pools.md
@@ -7090,7 +7094,9 @@ msgid "The texts live only during the call of the trace function: a program that
 msgstr "各文本只在跟踪函数的调用期间存在：要把文本保留为标签的程序需复制它。使用该连接池的客户端的每个线程都会调用该函数，可能同时调用：它所计数的内容要用锁保护。"
 
 #: docs/c/telemetry.md
-msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many are open and unused, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
+#, fuzzy
+#| msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many are open and unused, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
+msgid "`kmip_pool_in_use(pool)` says how many connections the pool has lent and not had back, `kmip_pool_idle(pool)` how many nobody is using, and `kmip_pool_size(pool)` the most it opens. `kmip_async_pool_in_use`, `kmip_async_pool_idle` and `kmip_async_pool_size` are the same for an asynchronous pool. A program reads them when its metrics are collected."
 msgstr "`kmip_pool_in_use(pool)` 说明连接池借出而尚未收回的连接数，`kmip_pool_idle(pool)` 说明已打开而没有使用的连接数，`kmip_pool_size(pool)` 说明它最多打开的连接数。对于异步连接池，同样的函数为 `kmip_async_pool_in_use`、`kmip_async_pool_idle` 和 `kmip_async_pool_size`。程序在收集其指标时读取它们。"
 
 #: docs/c/telemetry.md

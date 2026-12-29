@@ -8834,7 +8834,9 @@ msgid "Rewrapping in place (the target is the source) follows a link once: the f
 msgstr "就地重新包装（目标就是源）时，链接只跟随一次：读取它所指向的文件，并在该文件所在的文件夹中替换它，无论那时路径指向什么。在 Unix 上，会在即将重命名之前再次查看该名称：如果另一个文件已经占据了它的位置，那个文件会**保持原样**，调用失败。自 1.6.0 起，其他任何为链接的目标都是错误：请给出它所指向的文件。"
 
 #: docs/envelope.md
-msgid "**There is no lock: programs that write the same file have to take turns.** Of two that rewrap it at once, the one that ends later usually fails, and the file is whole and moved. No system looks and renames in one step, so if both do it in the same instant the later one replaces the other: two rewraps have the same data, for the key of the later, but what another program had just put there is lost."
+#, fuzzy
+#| msgid "**There is no lock: programs that write the same file have to take turns.** Of two that rewrap it at once, the one that ends later usually fails, and the file is whole and moved. No system looks and renames in one step, so if both do it in the same instant the later one replaces the other: two rewraps have the same data, for the key of the later, but what another program had just put there is lost."
+msgid "**There is no lock: programs that write the same file have to take turns.** Of two that rewrap it at once, the one that ends later usually fails, and the file is whole and under its new key. No system looks and renames in one step, so if both do it in the same instant the later one replaces the other: two rewraps have the same data, for the key of the later, but what another program had just put there is lost."
 msgstr "**没有锁：写入同一个文件的各程序必须轮流进行。** 如果两个程序同时重新包装它，较晚结束的那个通常会失败，而文件是完整的，并且已经换用新密钥。没有任何系统能把查看和重命名作为一步完成，因此如果两者恰好在同一瞬间进行，较晚的会替换另一个：两次重新包装的数据相同，使用的是较晚那次的密钥；但如果是另一个程序刚刚放在那里的内容，则会丢失。"
 
 #: docs/envelope.md
@@ -19494,7 +19496,9 @@ msgid "1.6.0 brings [most of what the library does](1) to the command line `kmip
 msgstr "1.6.0 为命令行 `kmipkit` 带来[库的大部分功能](1)，还带来可以重用的 TLS 会话、对监听器的更多控制、磁带的密钥，以及统一的厂商文件格式。它还限制程序从服务器、文件或环境中接受的内容，并拒绝它无法信任或检查的内容：**大多数程序无需为此更改任何内容**。"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "This page has what a program may meet, and what to do then. Each row is in the changelog of its package, under *Changed*, first word *Breaking*, but for those of [the last table](1)."
+#, fuzzy
+#| msgid "This page has what a program may meet, and what to do then. Each row is in the changelog of its package, under *Changed*, first word *Breaking*, but for those of [the last table](1)."
+msgid "This page has what a program may meet, and what to do then. Each row is in the changelog of its package, under *Changed*, first word *Breaking*, except where the row says otherwise and in [the last table](1)."
 msgstr "本页列出程序可能遇到的情况，以及这时该怎么做。每一行都在相应包的变更日志中，位于 *Changed* 之下，第一个词为 *Breaking*，但[最后一张表](1)中的各行除外。"
 
 #: docs/upgrading-to-1.6.0.md
@@ -19610,7 +19614,9 @@ msgid "A request that the program's own hook refuses, or the library, when the c
 msgstr "在调用已经发送过其他请求之后，由程序自己的钩子或库拒绝的请求：`retire`、`rewrap`、`transfer`、为云包装密钥，以及密码敏捷性的任务"
 
 #: docs/upgrading-to-1.6.0.md
-msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`; in a task of crypto-agility, a request that is refused before it is sent has it only in Rust. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed*"
+#, fuzzy
+#| msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself says ends in `(the call had sent others before)`; in a task of crypto-agility, a request that is refused before it is sent has it only in Rust. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed*"
+msgid "`nothing_was_sent` is false, where it was true, and the text of what the library itself refuses ends in `(the call had sent others before)`. In a task of crypto-agility, the languages other than Rust add those words only to what the task itself refuses, and not to the error of a request that the hook or the client refuses. In Rust the error is an `Error::LaterRequest`, with the other inside. The kind is that of before. It is *Breaking* in the changelogs of Rust; in those of the other languages it is under *Fixed*"
 msgstr "`nothing_was_sent` 为 false，而之前为 true；库自身给出的文本以 `(the call had sent others before)` 结尾；在密码敏捷性的任务中，发送之前就遭到拒绝的请求，只有在 Rust 中才带有这段文本。在 Rust 中，错误是 `Error::LaterRequest`，其中含有另一个错误。类别与之前相同。它在 Rust 的变更日志中标为 *Breaking*；在其他语言的变更日志中，它位于 *Fixed* 之下"
 
 #: docs/upgrading-to-1.6.0.md
