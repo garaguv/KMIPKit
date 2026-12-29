@@ -3986,10 +3986,8 @@ msgid "All the client can see"
 msgstr "客户端能看到的全部对象"
 
 #: docs/rust/transfer.md
-#, fuzzy
-#| msgid "Only these objects, by their identifier in the source. An empty list moves none"
 msgid "Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so"
-msgstr "只处理这些对象，以它们在源服务器中的标识符指定。空列表表示一个也不转移"
+msgstr "只处理这些对象，以它们在源服务器中的标识符指定。空列表表示一个也不转移，并由报告中的一条说明指出"
 
 #: docs/rust/transfer.md
 msgid "None"
@@ -4453,11 +4451,11 @@ msgstr "标签"
 
 #: docs/c/messages.md
 msgid "Every tag of KMIP 2.0, 2.1 and 3.0, in the order of their numbers. From 1.6.0 on."
-msgstr ""
+msgstr "KMIP 2.0、2.1 和 3.0 的每个标签，按编号排列。自 1.6.0 起。"
 
 #: docs/c/messages.md
 msgid "The same of a value of the enumeration, or of one bit of the mask. From 1.6.0 on."
-msgstr ""
+msgstr "对枚举的值或掩码的一个位做同样的事。自 1.6.0 起。"
 
 #: docs/c/messages.md
 msgid "Every attribute by its name"
@@ -4489,7 +4487,7 @@ msgstr "**不需要指定版本。** 条目按 KMIP 2.1 的方式写出；如果
 
 #: docs/c/messages.md
 msgid "The payload as an item"
-msgstr ""
+msgstr "以条目表示的载荷"
 
 #: docs/c/memory.md
 msgid "What you give"
@@ -4904,10 +4902,8 @@ msgid "null: nothing is checked"
 msgstr "空指针：不检查任何内容"
 
 #: docs/c/server-requests.md
-#, fuzzy
-#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. With both, every list counts. From 1.6.0 on"
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in. Every list of all of them counts. From 1.6.0 on."
-msgstr "吊销列表，会在其中查找连接方的证书及其证书链。两者都给出时，每个列表都算数。自 1.6.0 起"
+msgstr "吊销列表，会在其中查找连接方的证书及其证书链。其中所有文件和文本的每个列表都算数。自 1.6.0 起。"
 
 #: docs/c/server-requests.md
 msgid "0: 64 and 16"
@@ -5679,7 +5675,7 @@ msgstr "`client.exchange` 通过客户端的连接发送一条由程序编码的
 
 #: docs/java/requests.md
 msgid "The payload that goes in such a message is made from the typed request, and the one of an answer is read as the typed response, both in the version of the message. From 1.6.0 on."
-msgstr ""
+msgstr "这种消息中的载荷由带类型的请求生成，响应的载荷则读取为带类型的响应，两者都使用消息的版本。自 1.6.0 起。"
 
 #: docs/java/requests.md
 msgid "The operation *Re-key Key Pair*"
@@ -5707,7 +5703,7 @@ msgstr "快捷方法的结构"
 
 #: docs/java/shortcuts.md
 msgid "The other operations"
-msgstr ""
+msgstr "其他操作"
 
 #: docs/java/shortcuts.md
 msgid "The refinements"
@@ -5755,7 +5751,7 @@ msgstr "**在 KMIP 3.0 中，*Revoke* 总是使对象变为 Compromised**，无�
 
 #: docs/java/keys.md
 msgid "`item.objectType()` says the *Object Type* of a managed object built as an item (a *Symmetric Key*, a *Certificate*...), from its tag. From 1.6.0 on."
-msgstr ""
+msgstr "`item.objectType()` 根据标签说明以条目形式构造的托管对象（*Symmetric Key*、*Certificate*……）的 *Object Type*。自 1.6.0 起。"
 
 #: docs/java/errors.md
 msgid "Exceptions"
@@ -5775,7 +5771,7 @@ msgstr "请求是否使用了连接的 KMIP 版本所没有的内容。"
 
 #: docs/java/errors.md
 msgid "All that is wrong in the file of a vendor that was refused ([your own vendor](1)), one by one: its line, its column, its key and what it is; of a profile, the first thing only. From 1.6.0 on. A list of `LoadProblem`."
-msgstr ""
+msgstr "遭到拒绝的厂商文件（[你自己的厂商](1)）中的所有错误，逐项列出：所在行、列、键以及错误内容；对于 profile，只有第一个错误。自 1.6.0 起。为 `LoadProblem` 的列表。"
 
 #: docs/java/errors.md
 msgid "The answer that could not be read"
@@ -6071,7 +6067,7 @@ msgstr "PEM 文件，包含服务器证书链中每个 CA 的吊销列表；证�
 
 #: docs/java/settings.md
 msgid "More such files, each read again for each connection: the lists of all of them count. From 1.6.0 on."
-msgstr ""
+msgstr "更多这样的文件，每个连接都会重新读取每个文件：所有文件中的列表都算数。自 1.6.0 起。"
 
 #: docs/java/settings.md
 msgid "The same lists, in memory. With `crlFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
@@ -6174,10 +6170,8 @@ msgid "The names of the servers accepted: host names or IP addresses ([who gets 
 msgstr "所接受的服务器的名称：主机名或 IP 地址（[谁能进入](1)）。自 1.6.0 起。"
 
 #: docs/java/settings.md
-#, fuzzy
-#| msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file, read again for each connection, and the same in memory. From 1.6.0 on."
 msgid "The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file and more of them, read again for each connection, and the same in memory. From 1.6.0 on."
-msgstr "吊销列表，会在其中查找连接方的证书及其证书链：一个 PEM 文件，每个连接都会重新读取；以及内存中的同样内容。自 1.6.0 起。"
+msgstr "吊销列表，会在其中查找连接方的证书及其证书链：一个 PEM 文件以及更多这样的文件，每个连接都会重新读取；以及内存中的同样内容。自 1.6.0 起。"
 
 #: docs/java/settings.md
 msgid "How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default. From 1.6.0 on."
@@ -7021,7 +7015,7 @@ msgstr "厂商允许客户端在载荷之外为请求附加的内容（[vendors.
 
 #: docs/csharp/settings.md
 msgid "`fields.Or(others)` gives these fields, and those of `others` for what these do not say. From 1.6.0 on."
-msgstr ""
+msgstr "`fields.Or(others)` 给出这些字段，其中没有指定的取自 `others`。自 1.6.0 起。"
 
 #: docs/csharp/concurrency.md
 msgid "The old trace may still be called by the requests sent before `SetTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."
@@ -7661,7 +7655,7 @@ msgstr "请求头的其他字段，例如 *Maximum Response Size*（[设置](1)�
 
 #: docs/python/requests.md
 msgid "It works for every operation, both ways: a request from its item too, as a transport of the program gets one or a [request hook](1) sees one, and the item of a response, for a transport that answers by itself. The `extensions` of a response go with it, and nothing else of what surrounds it. A request that the version cannot say is an `InvalidRequest`, and an item that is not the payload of that operation an `InvalidArgument`. The rest of the message, its header and its batch items, is reached [by its tags](2)."
-msgstr ""
+msgstr "它适用于每个操作，并且双向可用：也可以从请求的条目得到请求，即程序的传输所得到的或[请求钩子](1)所看到的条目；还可以得到响应的条目，用于自行响应的传输。响应的 `extensions` 随之一起，其周围的其他内容则不包括。版本无法表达的请求为 `InvalidRequest`，不是该操作载荷的条目为 `InvalidArgument`。消息的其余部分，即消息头和各批处理项，[按标签](2)访问。"
 
 #: docs/python/shortcuts.md
 msgid "*Create* of a *Symmetric Key*"
