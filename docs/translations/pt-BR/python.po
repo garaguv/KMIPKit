@@ -1051,7 +1051,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "`None`: one attempt"
-msgstr ""
+msgstr "`None`: uma tentativa"
 
 #: docs/python/connecting.md
 msgid "How many more times `Client(options)` (and a pool, when it opens a connection) tries to open the first connection, and the waits (`Retry`; its `also` means nothing here): for a server that is starting or restarting ([connecting to a server that is not ready](1))."
@@ -3155,7 +3155,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "`None`, the default"
-msgstr ""
+msgstr "`None`, o valor padrão"
 
 #: docs/python/settings.md
 msgid "What the next level says: a `Call` or `Batch` leaves it unset, and the connection decides; on `Options`, nothing."
@@ -3179,7 +3179,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "`0`, the default"
-msgstr ""
+msgstr "`0`, o valor padrão"
 
 #: docs/python/settings.md
 msgid "What the next level says: a `Call` or `Batch` leaves it unset, and the connection decides; on `Options`, `MATCH`."

@@ -4267,7 +4267,7 @@ msgstr "Um servidor envia atributos assim e o resto da resposta é necessário."
 
 #: docs/configuration.md
 msgid "Whether the response to an operation on one object (Get, Activate, Destroy, Encrypt...) must name the object its request named, as KMIP says: one about another object fails with `Error::IdentifierMismatch` (kind `InvalidResponse`). In a batch, a request by the *ID Placeholder* or an earlier request's index must be answered about an object an earlier request was answered with; one with no identifier that goes on with a multi-part operation (a *Correlation Value*) is not compared. In a batch of KMIP 2.x, an answer without the *Unique Batch Item ID* of its request, other than a failure, fails the batch. Nothing changes on the wire. `Off` stops the comparison and takes the answers of a batch in the order of the requests, unless it let the server choose the order. No profile sets it."
-msgstr "Se a resposta a uma operação sobre um objeto (Get, Activate, Destroy, Encrypt...) deve nomear o objeto que sua requisição nomeou, como diz o KMIP: uma sobre outro objeto falha com `Error::IdentifierMismatch` (tipo `InvalidResponse`). Em um lote, uma requisição pelo *ID Placeholder* ou pelo índice de uma requisição anterior deve ser respondida sobre um objeto com que se respondeu a uma requisição anterior; uma sem identificador que continua uma operação de várias partes (um *Correlation Value*) não é comparada. Em um lote do KMIP 2.x, uma resposta sem o *Unique Batch Item ID* de sua requisição, que não seja uma falha, faz o lote falhar. Nada muda na rede. `Off` para a comparação e toma as respostas de um lote na ordem das requisições, a menos que o lote tenha deixado o servidor escolher a ordem. Nenhum perfil a define."
+msgstr "Se a resposta a uma operação sobre um objeto (Get, Activate, Destroy, Encrypt...) deve nomear o objeto que sua requisição nomeou, como diz o KMIP: uma sobre outro objeto falha com `Error::IdentifierMismatch` (tipo `InvalidResponse`). Em um lote, uma requisição pelo *ID Placeholder* ou pelo índice de uma requisição anterior deve ser respondida sobre um objeto com que se respondeu a uma requisição anterior; uma sem identificador que continua uma operação de várias partes (um *Correlation Value*) não é comparada. Em um lote do KMIP 2.x, uma resposta sem o *Unique Batch Item ID* de sua requisição, que não seja uma falha, faz o lote falhar. Nada muda na rede. `Off` interrompe a comparação e toma as respostas de um lote na ordem das requisições, a menos que o lote tenha deixado o servidor escolher a ordem. Nenhum perfil a define."
 
 #: docs/configuration.md
 msgid "A server known to write identifiers in a form of its own, or not to return the *Unique Batch Item ID* (`Off`)."
@@ -5883,7 +5883,7 @@ msgstr "Os spans e as medidas não têm `server.address` nem `server.port`, que 
 
 #: docs/telemetry.md
 msgid "The pool's gauges are given the name the program gives the pool, so that several pools can be told apart: give each its own, since a backend adds up those of one name. What `observePool` returns stops them, to put another pool under a name; in Rust, `stop_observing_pool` or dropping the pool does. In C and C++ it must be stopped before the pool goes. A pool is reported once: observed again, under its last name. Nothing is reported of a pool that is closed; in C, once its observation is freed. They do not keep the pool open, except in Go, which holds it until it is closed or the function `ObservePool` returned is called."
-msgstr "As medidas do pool recebem o nome que o programa dá ao pool, para que se possam distinguir vários pools: dê a cada um o seu, já que um backend soma as que têm o mesmo nome. O que `observePool` devolve as para, para pôr outro pool sob um nome; em Rust, `stop_observing_pool` ou descartar o pool faz isso. Em C e C++ é preciso pará-las antes que o pool deixe de existir. Um pool é informado uma vez: observado de novo, com seu último nome. Nada se informa de um pool que está fechado; em C, uma vez liberada sua observação. Elas não mantêm o pool aberto, salvo em Go, que o retém até que seja fechado ou se chame a função que `ObservePool` devolveu."
+msgstr "As medidas do pool recebem o nome que o programa dá ao pool, para que se possam distinguir vários pools: dê a cada um o seu, já que um backend soma as que têm o mesmo nome. O que `observePool` devolve as interrompe, para pôr outro pool sob um nome; em Rust, `stop_observing_pool` ou descartar o pool faz isso. Em C e C++ é preciso pará-las antes que o pool deixe de existir. Um pool é informado uma vez: observado de novo, com seu último nome. Nada se informa de um pool que está fechado; em C, uma vez liberada sua observação. Elas não mantêm o pool aberto, salvo em Go, que o retém até que seja fechado ou se chame a função que `ObservePool` devolveu."
 
 #: docs/telemetry.md
 msgid "The calls an envelope makes"
@@ -7439,7 +7439,7 @@ msgstr "**Sem uma chave de empacotamento nada secreto é movido**, a menos que v
 
 #: docs/transfer.md
 msgid "**A source that answers with a key in clear when it was asked for it wrapped stops the run**, in a rehearsal too. That key is erased and is not sent, but it did travel in clear inside TLS, and the others would. What it stores wrapped with another key is asked for as it is stored; if the first comes in clear, the rest are asked for wrapped with the wrapping key, or, without one and with `--allow-clear-material`, in clear. A *Sensitive* key is never sent in clear, nor asked for in clear. One that it says is wrapped with another key, or in another way than it was asked, is not sent: the object is told as not moved."
-msgstr "**Uma origem que responde com uma chave em claro quando lhe foi pedida empacotada para a execução**, também em um ensaio. Essa chave é apagada e não é enviada, mas ela viajou sim em claro dentro do TLS, e as outras viajariam. O que ela guarda empacotado com outra chave é pedido como está guardado; se o primeiro chega em claro, os demais são pedidos empacotados com a chave de empacotamento, ou, sem uma e com `--allow-clear-material`, em claro. Uma chave *Sensitive* nunca é enviada em claro, nem pedida em claro. Uma que ela diz estar empacotada com outra chave, ou de maneira diferente da pedida, não é enviada: o objeto é informado como não movido."
+msgstr "**Uma origem que responde com uma chave em claro quando lhe foi pedida empacotada interrompe a execução**, também em um ensaio. Essa chave é apagada e não é enviada, mas ela viajou sim em claro dentro do TLS, e as outras viajariam. O que ela guarda empacotado com outra chave é pedido como está guardado; se o primeiro chega em claro, os demais são pedidos empacotados com a chave de empacotamento, ou, sem uma e com `--allow-clear-material`, em claro. Uma chave *Sensitive* nunca é enviada em claro, nem pedida em claro. Uma que ela diz estar empacotada com outra chave, ou de maneira diferente da pedida, não é enviada: o objeto é informado como não movido."
 
 #: docs/transfer.md
 msgid "The rehearsal"
@@ -7491,7 +7491,7 @@ msgstr "Nenhum, ou uma recusa: um objeto só é reconhecido sem o diário onde m
 
 #: docs/transfer.md
 msgid "An object of the target whose answer cannot be read does not stop the others. A note of the report says how many there are: any of them may be what an earlier run moved, so without the journal an object may be moved again."
-msgstr "Um objeto do destino cuja resposta não pode ser lida não para os outros. Uma nota do relatório diz quantos há: qualquer um deles pode ser o que uma execução anterior moveu, portanto sem o diário um objeto pode ser movido de novo."
+msgstr "Um objeto do destino cuja resposta não pode ser lida não interrompe os outros. Uma nota do relatório diz quantos há: qualquer um deles pode ser o que uma execução anterior moveu, portanto sem o diário um objeto pode ser movido de novo."
 
 #: docs/transfer.md
 msgid "What was cut goes last in the next run. It may then end as \"the target does not say whether it did\", if nothing else was moved that shows that the target keeps the names, or the identifiers: look for it there, and do what the reason says."
@@ -7767,7 +7767,7 @@ msgstr "É executado uma vez por um operador: chame-o a partir de uma thread"
 
 #: docs/transfer.md
 msgid "What stops it before the first object. What happens to each object is in the report."
-msgstr "O que o para antes do primeiro objeto. O que acontece com cada objeto está no relatório."
+msgstr "O que a interrompe antes do primeiro objeto. O que acontece com cada objeto está no relatório."
 
 #: docs/transfer.md
 msgid "Letters, digits, `-`, `_` and `.`: it goes in the mark"
@@ -10447,7 +10447,7 @@ msgstr "A partir da 1.6.0, um comando cujo operando é `ID|-` é executado para 
 
 #: docs/cli.md
 msgid "One that fails does not stop the others: the output says why, and the exit status is 1. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`."
-msgstr "Um que falha não para os outros: a saída diz por quê, e o código de saída é 1. Se o servidor não responde mais, os demais não são tentados, e isso é dito. O que pede um `yes` não pode pedi-lo ali: precisa de `--yes`."
+msgstr "Um que falha não interrompe os outros: a saída diz por quê, e o código de saída é 1. Se o servidor não responde mais, os demais não são tentados, e isso é dito. O que pede um `yes` não pode pedi-lo ali: precisa de `--yes`."
 
 #: docs/cli.md
 msgid "Trying it first: `--dry-run`"
@@ -10863,7 +10863,7 @@ msgstr "Os identificadores antigos e novos, como CSV. Uma tabela de uma execuç�
 
 #: docs/cli/transfer.md
 msgid "The exit status is 1 if an object was not moved, or is not the same in both, or if it stopped before the end; the report is printed all the same. Run it again to go on: after a connection that was lost it goes on where it was; a source that gave a key in clear, or that does not list all of its objects, stops it again until that is mended."
-msgstr "O código de saída é 1 se um objeto não foi movido, ou não é o mesmo nos dois, ou se parou antes do fim; o relatório é impresso mesmo assim. Execute de novo para continuar: depois de uma conexão que se perdeu, continua onde estava; uma origem que deu uma chave em claro, ou que não lista todos os seus objetos, o para de novo até que isso seja corrigido."
+msgstr "O código de saída é 1 se um objeto não foi movido, ou não é o mesmo nos dois, ou se parou antes do fim; o relatório é impresso mesmo assim. Execute de novo para continuar: depois de uma conexão que se perdeu, continua onde estava; uma origem que deu uma chave em claro, ou que não lista todos os seus objetos, a interrompe de novo até que isso seja corrigido."
 
 #: docs/cli/transfer.md
 msgid "`{\"source\", \"dry_run\", \"complete\", \"stopped\": why it did not get to the end, or null, \"notes\": [...], \"objects\": [{\"source_id\", \"target_id\", \"object_type\", \"name\", \"outcome\": \"moved\"/\"already_there\"/\"would_move\"/\"differs\"/\"not_moved\", \"reason\", \"way\": \"import\"/\"register\", \"material\": \"wrapped\"/\"as_stored\"/\"public\"/\"clear\", \"lost\": [...], \"compared\": [...], \"not_compared\": [...]}]}`; exit status 1 if not `complete`"
@@ -12695,7 +12695,7 @@ msgstr "Que *nenhum* objeto tem um rótulo não é lembrado: uma chave criada ag
 
 #: docs/pkcs11.md
 msgid "**For that time, a program may use a key that it should not.** When the name is given to another key (a *Re-key* does it), or the key is revoked or destroyed, the label still finds the old one until the seconds end, and never longer. If the KMS still lets it be used, what is encrypted meanwhile is encrypted with it. So before you destroy a key whose name you gave to another, wait for more than that time, and look for what was encrypted in it. Give a few seconds. To stop a key at once, revoke it: that, the KMS looks at in each use."
-msgstr "**Durante esse tempo, um programa pode usar uma chave que não deveria.** Quando o nome é dado a outra chave (um *Re-key* faz isso), ou a chave é revogada ou destruída, o rótulo ainda encontra a antiga até que os segundos terminem, e nunca por mais tempo. Se o KMS ainda a deixa ser usada, o que se criptografa nesse meio-tempo é criptografado com ela. Portanto, antes de destruir uma chave cujo nome você deu a outra, espere mais que esse tempo, e procure o que foi criptografado durante ele. Dê poucos segundos. Para parar uma chave na hora, revogue-a: isso o KMS verifica em cada uso."
+msgstr "**Durante esse tempo, um programa pode usar uma chave que não deveria.** Quando o nome é dado a outra chave (um *Re-key* faz isso), ou a chave é revogada ou destruída, o rótulo ainda encontra a antiga até que os segundos terminem, e nunca por mais tempo. Se o KMS ainda a deixa ser usada, o que se criptografa nesse meio-tempo é criptografado com ela. Portanto, antes de destruir uma chave cujo nome você deu a outra, espere mais que esse tempo, e procure o que foi criptografado durante ele. Dê poucos segundos. Para impedir na hora o uso de uma chave, revogue-a: isso o KMS verifica em cada uso."
 
 #: docs/pkcs11.md
 msgid "The PIN"
@@ -13203,7 +13203,7 @@ msgstr "**Uma chave destruída são os dados perdidos para sempre.** Ninguém po
 
 #: docs/aws-external-key-store.md
 msgid "**While the proxy or the KMIP server is down, AWS cannot decrypt.** What needs the key stops with them. Your KMS becomes part of whatever you run in AWS."
-msgstr "**Enquanto o proxy ou o servidor KMIP está fora do ar, a AWS não consegue descriptografar.** O que precisa da chave para junto com eles. Seu KMS passa a fazer parte de tudo o que você executa na AWS."
+msgstr "**Enquanto o proxy ou o servidor KMIP está fora do ar, a AWS não consegue descriptografar.** O que precisa da chave deixa de funcionar junto com eles. Seu KMS passa a fazer parte de tudo o que você executa na AWS."
 
 #: docs/aws-external-key-store.md
 msgid "**The proxy is a door from outside to your key server.** Whoever has its SigV4 credential can encrypt and decrypt with the keys it lists. Put it in a machine of its own, let only AWS in, and let it reach nothing but the KMIP server."
@@ -15187,7 +15187,7 @@ msgstr "O módulo está ali e nada faz o OpenSSL usá-lo, ou usar só ele. É in
 
 #: docs/fips.md
 msgid "OpenSSL as it comes. Or a configuration that OpenSSL did not read, or not whole: OpenSSL 4, which the packages have inside from 1.5.1 on, [stops at a line `engines`](1)"
-msgstr "O OpenSSL como vem. Ou uma configuração que o OpenSSL não leu, ou não inteira: o OpenSSL 4, que os pacotes têm dentro a partir da 1.5.1, [para em uma linha `engines`](1)"
+msgstr "O OpenSSL como vem. Ou uma configuração que o OpenSSL não leu, ou não inteira: o OpenSSL 4, que os pacotes têm dentro a partir da 1.5.1, [detém-se em uma linha `engines`](1)"
 
 #: docs/fips.md
 msgid "**Which OpenSSL it is about.** The one of the library, always:"
@@ -16847,7 +16847,7 @@ msgstr "O KMIPKit só fala TLS 1.2 e 1.3, e nunca o teve"
 
 #: docs/upgrading-to-1.5.1.md
 msgid "**A configuration of OpenSSL with a line `engines = ...`** (the file that `OPENSSL_CONF` names). OpenSSL 4 has no engines: it stops at that line, says nothing, and does not read what comes after it in the same section. If the lines of the FIPS provider or `alg_section` come after, **they no longer count**, and the program goes on without them. Take the line out. Then ask **from inside the program**, with [`fips_state()`](1) in its language, whether the module is in use. The command `kmipkit fips-state` speaks of its own OpenSSL, which on Linux is that of the system, and not of the one inside a Python wheel."
-msgstr "**Uma configuração do OpenSSL com uma linha `engines = ...`** (o arquivo que `OPENSSL_CONF` nomeia). O OpenSSL 4 não tem engines: para nessa linha, não diz nada, e não lê o que vem depois dela na mesma seção. Se as linhas do provider FIPS ou `alg_section` vêm depois, **não contam mais**, e o programa continua sem elas. Retire a linha. Depois pergunte **de dentro do programa**, com [`fips_state()`](1) em sua linguagem, se o módulo está em uso. O comando `kmipkit fips-state` fala de seu próprio OpenSSL, que no Linux é o do sistema, e não do que está dentro de um wheel de Python."
+msgstr "**Uma configuração do OpenSSL com uma linha `engines = ...`** (o arquivo que `OPENSSL_CONF` nomeia). O OpenSSL 4 não tem engines: detém-se nessa linha, não diz nada, e não lê o que vem depois dela na mesma seção. Se as linhas do provider FIPS ou `alg_section` vêm depois, **não contam mais**, e o programa continua sem elas. Retire a linha. Depois pergunte **de dentro do programa**, com [`fips_state()`](1) em sua linguagem, se o módulo está em uso. O comando `kmipkit fips-state` fala de seu próprio OpenSSL, que no Linux é o do sistema, e não do que está dentro de um wheel de Python."
 
 #: docs/upgrading-to-1.5.1.md
 msgid "The FIPS provider of an OpenSSL 3 works with the OpenSSL 4 inside, with the [same limits as before](1): it serves one OpenSSL in each process, a static program loads none, and the PKCS#11 module with OpenSSL inside reads no configuration."

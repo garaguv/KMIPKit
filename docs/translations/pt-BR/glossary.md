@@ -233,3 +233,14 @@ de uma palavra que não está aqui a acrescenta na mesma mudança.
 | warning (the block) | aviso |
 | wrap, unwrap, wrapped key | empacotar, desempacotar, chave empacotada |
 | wrapping key | chave de empacotamento |
+| magic (of a format) | número mágico |
+| key commitment | compromisso da chave |
+| bound part (of an envelope) | parte vinculada |
+| rename, renamed over it | renomear, renomeado sobre ele |
+| snippet (of an editor) | trecho |
+| drift (of a Secret) | desvio |
+| kept in step | sincronizado |
+| to stop (a run, a comparison) | interromper; “parar” só onde não se confunde com a preposição “para” |
+| due to rotate | que já deveria ter sido rotacionada; “já é hora de rotacioná-la” |
+| tape, drive, cartridge | fita, unidade, cartucho |
+| convenience (over the standard) | conveniência |

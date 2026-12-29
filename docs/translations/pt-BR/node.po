@@ -2383,7 +2383,7 @@ msgstr ""
 
 #: docs/node/settings.md
 msgid "`Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML`"
-msgstr ""
+msgstr "`Encoding.TTLV`, `Encoding.JSON` ou `Encoding.XML`"
 
 #: docs/node/settings.md
 msgid "the one the server prefers"
@@ -2859,7 +2859,7 @@ msgstr ""
 
 #: docs/node/concurrency.md
 msgid "A `Client`"
-msgstr ""
+msgstr "Um `Client`"
 
 #: docs/node/concurrency.md
 msgid "An `AsyncPool`"
@@ -2867,7 +2867,7 @@ msgstr ""
 
 #: docs/node/concurrency.md
 msgid "A `Pool`"
-msgstr ""
+msgstr "Um `Pool`"
 
 #: docs/node/concurrency.md
 msgid "up to `size`"
@@ -3371,7 +3371,7 @@ msgstr ""
 
 #: docs/node/probe.md
 msgid "`ProbeExit.DONE`, `ProbeExit.FAILED` or `ProbeExit.NEEDS_PERSON`"
-msgstr ""
+msgstr "`ProbeExit.DONE`, `ProbeExit.FAILED` ou `ProbeExit.NEEDS_PERSON`"
 
 #: docs/node/probe.md
 msgid "Whether it was stopped, its identifier, and why it did not end with `DONE`"
@@ -4239,7 +4239,7 @@ msgstr ""
 
 #: docs/node/safety.md
 msgid "A `string`"
-msgstr ""
+msgstr "Um `string`"
 
 #: docs/node/safety.md
 msgid "**Nobody.** JavaScript cannot erase a string: `password`, `keyPassphrase` and `pkcs12Password` stay in memory until they are collected. Prefer a client certificate."

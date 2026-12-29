@@ -919,7 +919,7 @@ msgstr ""
 
 #: docs/profiles.md
 msgid "`naming` of `kmip_listener_options`"
-msgstr ""
+msgstr "`naming` de `kmip_listener_options`"
 
 #: docs/profiles.md
 msgid "`naming` of the `ListenerOptions`"
@@ -2039,7 +2039,7 @@ msgstr ""
 
 #: docs/probe.md
 msgid "`cargo install --locked kmipkit-probe` ([crates.io](1))"
-msgstr ""
+msgstr "`cargo install --locked kmipkit-probe` ([crates.io](1))"
 
 #: docs/probe.md
 msgid "Rust, and OpenSSL with its headers ([platforms](1))."
@@ -5611,7 +5611,7 @@ msgstr ""
 
 #: docs/verifying-your-server.md
 msgid "`kmip`, the default"
-msgstr ""
+msgstr "`kmip`, o valor padrão"
 
 #: docs/verifying-your-server.md
 msgid "Whether it is ready for post-quantum keys"
