@@ -6759,7 +6759,7 @@ msgstr "1.3.0 以降。AWS KMS、Azure Key Vault、Google Cloud KMS では、*�
 
 #: docs/byok.md
 msgid "The same in a program: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). If the key must not leave your KMS at all, AWS KMS can call it there instead: [an external key store](9). KMIPKit calls no cloud: the commands before and after are [below](10)."
-msgstr "同じことをプログラムで行うには: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。鍵を自分の KMS から一切出せない場合は、代わりに AWS KMS がそこにある鍵を呼び出せます: [外部キーストア](9)。KMIPKit は、どのクラウドも呼び出しません。前後に実行するコマンドは[下](10)にあります。"
+msgstr "同じことをプログラムで行うには: [Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)、[Node.js](8)。鍵を自分の KMS から一切出してはならない場合は、代わりに AWS KMS がそこにある鍵を呼び出せます: [外部キーストア](9)。KMIPKit は、どのクラウドも呼び出しません。前後に実行するコマンドは[下](10)にあります。"
 
 #: docs/byok.md
 msgid "**The import itself has not been tried in any cloud.** The project has no account in them. What is tested is that each file opens with OpenSSL as each provider's documentation says it opens it, and gives the key back. Try yours first with a key that protects nothing."

@@ -6663,7 +6663,7 @@ msgstr "自身の鍵のコピーを保持するプログラムです。鍵が変
 
 #: docs/java/operations/server/notify.md
 msgid "The handler does not call the server: the connection it runs on is busy with the notification. A notification may be lost while nobody listens, so a copy should also have an end ([Obtain Lease](1))."
-msgstr "ハンドラーは、サーバーを呼び出しません。それが動作している接続は、通知の処理中です。誰も受信していない間に通知が失われることがあるので、コピーには期限も必要です（[Obtain Lease](1)）。"
+msgstr "ハンドラーは、サーバーを呼び出しません。それが動作している接続は、通知の処理中です。誰も受信していない間に通知が失われることがあるので、コピーには期限も付けてください（[Obtain Lease](1)）。"
 
 #: docs/java/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `Tag.ATTRIBUTE_REFERENCE`."
@@ -9435,7 +9435,7 @@ msgstr "1 つの規則を変更し、残りを保ちます。すべてを読み�
 
 #: docs/python/operations/set-constraints.md
 msgid "Nobody else should change the rules between the reading and the writing: what they wrote would be lost, because KMIP has no way to lock them."
-msgstr "読み取りと書き込みの間に、ほかの誰も規則を変更してはなりません。KMIP には規則をロックする方法がないので、その人が書いたものが失われます。"
+msgstr "読み取りと書き込みの間は、ほかの誰も規則を変更しないようにしてください。KMIP には規則をロックする方法がないので、その人が書いたものが失われます。"
 
 #: docs/python/operations/set-defaults.md
 msgid "Set Defaults (Python)"
