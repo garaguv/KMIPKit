@@ -1,16 +1,5 @@
 # KMIPKit
 
-The documentation in **English** ·
-[Español](https://garaguv.github.io/KMIPKit/es/) ·
-[Français](https://garaguv.github.io/KMIPKit/fr/) ·
-[Italiano](https://garaguv.github.io/KMIPKit/it/) ·
-[Deutsch](https://garaguv.github.io/KMIPKit/de/) ·
-[Português (Brasil)](https://garaguv.github.io/KMIPKit/pt-BR/) ·
-[Русский](https://garaguv.github.io/KMIPKit/ru/) ·
-[简体中文](https://garaguv.github.io/KMIPKit/zh-Hans/) ·
-[日本語](https://garaguv.github.io/KMIPKit/ja/) ·
-[한국어](https://garaguv.github.io/KMIPKit/ko/)
-
 A client library for **KMIP**, the OASIS Key Management Interoperability
 Protocol: the protocol key managers and HSMs speak, so that an application
 can create, find, use and retire keys that never leave the server
