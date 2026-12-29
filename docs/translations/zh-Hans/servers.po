@@ -1995,47 +1995,47 @@ msgstr "[jar 和原生库](1)"
 
 #: docs/probe.md
 msgid "`KMIPKIT_LIBRARY`, the path of the library (from 1.1.0 on, only to use another than the jar's)."
-msgstr ""
+msgstr "`KMIPKIT_LIBRARY`，库的路径（自 1.1.0 起，只在使用 jar 之外的其他库时需要）。"
 
 #: docs/probe.md
 msgid "[the package](1) and the native library"
-msgstr ""
+msgstr "[包](1)和原生库"
 
 #: docs/probe.md
 msgid "A program of yours that calls [`Probe.Command(args)`](1)"
-msgstr ""
+msgstr "你自己的程序，调用 [`Probe.Command(args)`](1)"
 
 #: docs/probe.md
 msgid "`KMIPKIT_LIBRARY`, the path of the library (from 1.1.0 on, only to use another than the package's)."
-msgstr ""
+msgstr "`KMIPKIT_LIBRARY`，库的路径（自 1.1.0 起，只在使用包之外的其他库时需要）。"
 
 #: docs/probe.md
 msgid "[the binding](1)"
-msgstr ""
+msgstr "[绑定](1)"
 
 #: docs/probe.md
 msgid "A program of yours that calls [`kmipkit::Probe::command(args)`](1)"
-msgstr ""
+msgstr "你自己的程序，调用 [`kmipkit::Probe::command(args)`](1)"
 
 #: docs/probe.md
 msgid "The C library."
-msgstr ""
+msgstr "C 库。"
 
 #: docs/probe.md
 msgid "The C library, [where Go finds it](1)."
-msgstr ""
+msgstr "C 库，放在 [Go 能找到的位置](1)。"
 
 #: docs/probe.md
 msgid "`npm install kmipkit`, from 1.3.0 on ([install](1))"
-msgstr ""
+msgstr "`npm install kmipkit`，自 1.3.0 起（[安装](1)）"
 
 #: docs/probe.md
 msgid "Nothing else: the package has the library inside."
-msgstr ""
+msgstr "没有其他需要：包内部带有库。"
 
 #: docs/probe.md
 msgid "[the C library](1), and the example [`kmipkit_probe.c`](2), compiled"
-msgstr ""
+msgstr "[C 库](1)，以及编译后的示例 [`kmipkit_probe.c`](2)"
 
 #: docs/probe.md
 msgid "`cargo install --locked kmipkit-probe` ([crates.io](1))"
@@ -2043,643 +2043,643 @@ msgstr "`cargo install --locked kmipkit-probe` ([crates.io](1))"
 
 #: docs/probe.md
 msgid "Rust, and OpenSSL with its headers ([platforms](1))."
-msgstr ""
+msgstr "Rust，以及 OpenSSL 及其头文件（[平台](1)）。"
 
 #: docs/probe.md
 msgid "It is in every release from 0.3.0 on of Python, Java, Go and C, and in every one of C# and C++. From a clone, `cargo run -p kmipkit-probe --` takes the place of `kmipkit-probe`."
-msgstr ""
+msgstr "Python、Java、Go 和 C 自 0.3.0 起的每个发布版本都有它，C# 和 C++ 的每个发布版本也都有。在克隆的仓库中，用 `cargo run -p kmipkit-probe --` 代替 `kmipkit-probe`。"
 
 #: docs/probe.md
 msgid "`kmipkit-probe` is also a [package of its own](1), from 0.1.0 on. Its [releases](2) have the program ready to run for Linux (x86-64 and arm64, with the system's OpenSSL 3), macOS and Windows (OpenSSL inside), for whoever has none of those languages."
-msgstr ""
+msgstr "`kmipkit-probe` 自 0.1.0 起也是一个[单独的包](1)。它的[发布版本](2)有可以直接运行的程序，适用于 Linux（x86-64 和 arm64，使用系统的 OpenSSL 3）、macOS 和 Windows（内置 OpenSSL），供不使用这些语言的人使用。"
 
 #: docs/probe.md
 msgid "It tries KMIP over TLS (port 5696) and over HTTPS (port 5696 too, path `/kmip`) in TTLV, JSON and XML, in KMIP 3.0, 2.1 and 2.0, and leaves out what the server does not answer. Against Cosmian KMS 5.30.0, whose HTTPS is at another port (`--https-port 9998`), it takes some 20 seconds and 250 requests:"
-msgstr ""
+msgstr "它试用基于 TLS（端口 5696）和基于 HTTPS（端口也是 5696，路径 `/kmip`）的 KMIP，使用 TTLV、JSON 和 XML，版本为 KMIP 3.0、2.1 和 2.0，并略过服务器没有响应的组合。对于 HTTPS 使用另一个端口的 Cosmian KMS 5.30.0（`--https-port 9998`），大约需要 20 秒和 250 个请求："
 
 #: docs/probe.md
 msgid "On Windows, a server of the same machine that listens only in IPv4 is measured much faster as `--host 127.0.0.1` (with `--server-name localhost` if that is the name in its certificate): `localhost` is tried in IPv6 first, and Windows takes some two seconds to say that nobody listens there, each time the probe connects."
-msgstr ""
+msgstr "在 Windows 上，如果服务器在同一台机器上并且只监听 IPv4，用 `--host 127.0.0.1` 测量会快得多（如果证书中的名称是 localhost，再加上 `--server-name localhost`）：`localhost` 会先尝试 IPv6，而探测工具每次连接时，Windows 都需要大约两秒才能得知那里没有程序在监听。"
 
 #: docs/probe.md
 msgid "The two files are named after the product: `--product` and `--product-version`, or else what the server says of itself. **No file that is there is written over**: if one of the two is, both take a number (`cosmian-kms-5.30.0-2-report.md`), and the command prints the names it used. A file of `--transcript` that is there is refused before anything is sent."
-msgstr ""
+msgstr "这两个文件以产品命名：使用 `--product` 和 `--product-version`，否则使用服务器对自己的说明。**不会覆盖任何已存在的文件**：如果其中一个已存在，两者都会加上编号（`cosmian-kms-5.30.0-2-report.md`），命令会输出所用的名称。如果 `--transcript` 指定的文件已存在，会在发送任何内容之前拒绝。"
 
 #: docs/probe.md
 msgid "To send nothing that creates or changes anything, add `--read-only`. All but two settings are measured the same."
-msgstr ""
+msgstr "要使它不发送任何会创建或更改内容的请求，请加上 `--read-only`。除两项设置外，其余的实测都相同。"
 
 #: docs/probe.md
 msgid "Every setting was decided (or says why it was not probed), and nothing of the probe's own can be used."
-msgstr ""
+msgstr "每个设置都已有结论（或说明了为什么没有探测），并且探测工具自己的内容都不能再使用。"
 
 #: docs/probe.md
 msgid "The measure is done and [something needs a person](1)."
-msgstr ""
+msgstr "实测已完成，并且[有需要人工处理的内容](1)。"
 
 #: docs/probe.md
 msgid "The run could not be done ([nothing says which product it is](1), no channel answers...) or was interrupted, or an object of its own may still be usable or be left: the report says which."
-msgstr ""
+msgstr "无法进行运行（[没有任何信息说明是哪个产品](1)、没有任何通道响应……），或运行中断，或它自己的某个对象可能仍可使用或仍然留存：报告会说明是哪一种。"
 
 #: docs/probe.md
 msgid "To see what the library does under a run (each connection, request and refusal), turn on [its logs](1), which carry no key and no password. They are off by default, and go to the standard error, among the progress, or to the end of the file `KMIPKIT_LOG_FILE` names:"
-msgstr ""
+msgstr "要查看库在一次运行中做了什么（每个连接、请求和拒绝），请开启[它的日志](1)，其中没有密钥和密码。日志默认关闭，会写到标准错误，与进度信息混在一起，或追加到 `KMIPKIT_LOG_FILE` 指定的文件末尾："
 
 #: docs/probe.md
 msgid "What the server says it is"
-msgstr ""
+msgstr "服务器如何说明自己"
 
 #: docs/probe.md
 msgid "A profile is of one product at one version, so the probe first asks the server what it is: its *Server Name* (or its *Product Name*), its *Server Version* and its *Vendor Identification*, in the answer to *Query*. What the first answer leaves out is asked again in every other version and channel the server has."
-msgstr ""
+msgstr "profile 针对一个产品的一个版本，因此探测工具首先询问服务器它是什么：在 *Query* 的响应中取得它的 *Server Name*（或 *Product Name*）、*Server Version* 和 *Vendor Identification*。第一个响应没有给出的内容，会在服务器的其他每个版本和通道中再次询问。"
 
 #: docs/probe.md
 msgid "**What nobody says, you have to say.** KMIP requires none of it but the vendor, and some servers give only that (Utimaco ESKM 8.54.9 does). If one of the three is missing, or the version is not `major.minor.patch`, the probe measures nothing, makes nothing on the server, and ends with code 1 and what to give:"
-msgstr ""
+msgstr "**没有任何信息说明的内容，必须由你说明。** 除厂商外，KMIP 对这些都没有要求，有些服务器也只给出厂商（Utimaco ESKM 8.54.9 就是这样）。如果三者缺少其一，或版本不是 `major.minor.patch`，探测工具不会进行任何实测，不会在服务器上创建任何内容，并以退出码 1 结束，同时说明应该提供什么："
 
 #: docs/probe.md
 msgid "Missing"
-msgstr ""
+msgstr "缺少"
 
 #: docs/probe.md
 msgid "Give"
-msgstr ""
+msgstr "请提供"
 
 #: docs/probe.md
 msgid "The name"
-msgstr ""
+msgstr "名称"
 
 #: docs/probe.md
 msgid "`--product-version 8.5.0`: the one its administrator sees"
-msgstr ""
+msgstr "`--product-version 8.5.0`：其管理员所看到的版本"
 
 #: docs/probe.md
 msgid "Who makes it"
-msgstr ""
+msgstr "由谁制造"
 
 #: docs/probe.md
 msgid "`--product-vendor \"Acme Inc.\"`. It is not `--vendor`, which names tables KMIPKit has."
-msgstr ""
+msgstr "`--product-vendor \"Acme Inc.\"`。它不是 `--vendor`，后者用来指明 KMIPKit 所具有的表。"
 
 #: docs/probe.md
 msgid "The vendor is never taken for the name of the product, and what one answer says is not put together with what another says of a different product. If no single answer has the name, the version and the vendor, the profile has no `identifies` either. What you give wins over what the server says, and the profile says in `source` what was given by hand. Such a profile has no `identifies`, because nothing in the server's answers could lead [the detection](1) back to it: the program names it."
-msgstr ""
+msgstr "绝不会把厂商当作产品的名称，也不会把一个响应所说的内容与另一个响应关于不同产品的内容拼在一起。如果没有任何一个响应同时具有名称、版本和厂商，profile 中也不会有 `identifies`。你提供的内容优先于服务器所说的内容，profile 会在 `source` 中写明哪些是手工提供的。这样的 profile 没有 `identifies`，因为服务器的响应中没有任何内容能让[检测](1)找到它：要由程序指明它。"
 
 #: docs/probe.md
 msgid "What it leaves on the server"
-msgstr ""
+msgstr "它在服务器上留下什么"
 
 #: docs/probe.md
 msgid "**It creates as little as it can.** Nine of the eleven settings are measured with requests that create and change nothing: *Query*, *Discover Versions*, *Locate* of a name no object has, *Get* of an identifier that does not exist. A refusal says enough: *Item Not Found* shows that the server read the request, *Invalid Message* that it did not."
-msgstr ""
+msgstr "**它尽可能少地创建内容。** 十一项设置中有九项用不创建也不更改任何内容的请求来实测：*Query*、*Discover Versions*、对没有任何对象使用的名称执行 *Locate*、对不存在的标识符执行 *Get*。一次拒绝就足以说明问题：*Item Not Found* 表明服务器读懂了请求，*Invalid Message* 表明没有读懂。"
 
 #: docs/probe.md
 msgid "Two settings cannot be measured without an object:"
-msgstr ""
+msgstr "有两项设置没有对象就无法实测："
 
 #: docs/probe.md
 msgid "What the probe makes"
-msgstr ""
+msgstr "探测工具创建什么"
 
 #: docs/probe.md
 msgid "One AES key of 128 bits, to read its attributes. The *ID Placeholder* case of `enumeration_names` uses the same key."
-msgstr ""
+msgstr "一个 128 位的 AES 密钥，用来读取其属性。`enumeration_names` 的 *ID Placeholder* 情况也使用同一个密钥。"
 
 #: docs/probe.md
 msgid "Always, but with `--read-only`"
-msgstr ""
+msgstr "始终创建，使用 `--read-only` 时除外"
 
 #: docs/probe.md
 msgid "An RSA key pair and a few certificates of it."
-msgstr ""
+msgstr "一个 RSA 密钥对及其若干证书。"
 
 #: docs/probe.md
 msgid "Only with `--vendor cosmian`, and not with `--read-only`"
-msgstr ""
+msgstr "只在使用 `--vendor cosmian` 且没有使用 `--read-only` 时"
 
 #: docs/probe.md
 msgid "The requests about an object that does not exist name it `kmipkit-probe-<run>-0`. Before any other of them, the probe asks the server for the *State* of that identifier (*Get Attributes*). If there is an object with it, nothing is measured and the run fails, asking for another `--run`: those requests would reach somebody's key."
-msgstr ""
+msgstr "针对不存在的对象的请求，把它命名为 `kmipkit-probe-<run>-0`。在其中任何其他请求之前，探测工具先向服务器询问该标识符的 *State*（*Get Attributes*）。如果有对象使用该标识符，则不进行任何实测，运行失败，并要求使用另一个 `--run`：因为这些请求会触及他人的密钥。"
 
 #: docs/probe.md
 msgid "**It touches only what it made.** Its objects are named `kmipkit-probe-<run>-<n>`, with the random identifier of the run. It activates, revokes, destroys and reads the objects it made and no others: it never adds or changes an attribute, and never reads the key material of anyone. What the server says is not trusted: an answer may name the object of somebody else, and a server that does not read the *Name* it is asked for may answer *Locate* with every object the client can see. So:"
-msgstr ""
+msgstr "**它只触及自己创建的内容。** 它的对象名为 `kmipkit-probe-<run>-<n>`，带有本次运行的随机标识符。它只激活、吊销、销毁和读取自己创建的对象，不涉及其他任何对象：它从不增加或更改属性，也从不读取任何人的密钥材料。它不信任服务器所说的内容：响应可能指明他人的对象，而不读取所询问的 *Name* 的服务器，可能会用客户端能看到的每个对象来响应 *Locate*。因此："
 
 #: docs/probe.md
 msgid "When the server has made an object, the first thing the probe asks is its *Name* and its *Object Type* (*Get Attributes*). With another name or another type, the identifier is of somebody else's object: it is not touched, and the name of the probe's is reported as one that may be left. With no name, or if the server does not answer that, the object is taken for the probe's, because the answer to its own request says so, unless the identifier is one that a *Locate* had shown before, or that another request had given. An identifier refused once stays refused: it is not taken later because it has the name looked for."
-msgstr ""
+msgstr "服务器创建对象之后，探测工具首先询问的是它的 *Name* 和 *Object Type*（*Get Attributes*）。如果名称或类型不同，该标识符就属于他人的对象：不会触及它，并把探测工具所用的名称报告为可能留存。如果没有名称，或服务器没有响应该询问，则把该对象当作探测工具的，因为对它自己请求的响应是这样说的，除非该标识符之前已由某次 *Locate* 显示过，或由另一个请求给出过。标识符一旦被拒绝，就一直保持被拒绝：不会因为它具有所查找的名称而在之后接受它。"
 
 #: docs/probe.md
 msgid "A creating answer that gives a name, a placeholder or a number in the place of the identifier gives none: the object is looked for by its name."
-msgstr ""
+msgstr "如果创建请求的响应在标识符的位置上给出的是名称、占位符或数字，就视为没有给出：改为按名称查找该对象。"
 
 #: docs/probe.md
 msgid "Before any search by name, the probe asks *Locate* for a name no object has. If the server gives something for it, nothing that *Locate* gives is used."
-msgstr ""
+msgstr "在任何按名称的查找之前，探测工具先用 *Locate* 查找一个没有任何对象使用的名称。如果服务器对它给出了内容，则不使用 *Locate* 给出的任何内容。"
 
 #: docs/probe.md
 msgid "An object found by its name is the probe's only if the server, asked for the *Name* and the *Object Type* of that identifier (*Get Attributes*), answers exactly the name looked for and no other, and the type the probe makes with that name. With another name or type, none, one that cannot be read, or an error, the object is not touched. At most four are asked for each name."
-msgstr ""
+msgstr "按名称找到的对象，只有在向服务器询问该标识符的 *Name* 和 *Object Type*（*Get Attributes*）时，响应恰好是所查找的名称而没有其他名称，并且类型是探测工具用该名称创建的类型，才属于探测工具。如果名称或类型不同、没有名称、名称无法读取，或返回错误，则不触及该对象。每个名称最多询问四个对象。"
 
 #: docs/probe.md
 msgid "The run makes one object with each name. If more than one has it, or *Locate* says that there are more than it gives, none of those that were found is touched, and the name is reported: they may be of another run with the same `--run`."
-msgstr ""
+msgstr "每次运行对每个名称只创建一个对象。如果有多个对象使用它，或 *Locate* 说有的比给出的多，则不触及找到的任何一个，并报告该名称：它们可能属于使用同一个 `--run` 的另一次运行。"
 
 #: docs/probe.md
 msgid "The port of TLS and the port of HTTPS may lead to two servers. An object is destroyed at the port it was made at."
-msgstr ""
+msgstr "TLS 的端口和 HTTPS 的端口可能通向两台服务器。对象在创建它的端口上销毁。"
 
 #: docs/probe.md
 msgid "**It always cleans up, and then checks.** When the measure ends, fails, panics, or is stopped with Ctrl-C or SIGTERM, it destroys every object it made, the newest first (with *Revoke* before, where the server does not destroy an active object). If *Destroy* fails for anything else, or is not answered, the server has to say again that the object is the probe's before another request changes it. An object whose *Create* was not answered, or was answered with neither success nor failure, is looked for by its name, and destroyed if it is proved to be the probe's. Then it asks the server: *Get* of every identifier must give nothing, and *Locate* by every name no other object of the probe. Only an answer of the server counts: if *Get* could not be asked, the object is reported as one that may still be usable, if *Locate* was not answered, its name is reported as one that may be left, and the exit code is 1. (A server that has no *Locate*, or does not look at the *Name*, cannot be asked the second; the report says so, and that alone is no failure.)"
-msgstr ""
+msgstr "**它始终会清理，然后进行检查。** 当实测结束、失败、panic，或由 Ctrl-C 或 SIGTERM 停止时，它会销毁自己创建的每个对象，最新的在前（如果服务器不销毁 Active 的对象，则先执行 *Revoke*）。如果 *Destroy* 因其他任何原因失败或没有得到响应，在另一个请求更改该对象之前，服务器必须再次说明该对象属于探测工具。如果某个对象的 *Create* 没有得到响应，或响应既不是成功也不是失败，则按名称查找它，并在证明属于探测工具之后销毁。然后它询问服务器：对每个标识符的 *Get* 必须得不到任何内容，按每个名称的 *Locate* 必须找不到探测工具的其他对象。只有服务器的响应才算数：如果无法询问 *Get*，该对象会报告为可能仍可使用；如果 *Locate* 没有得到响应，其名称会报告为可能留存；退出码为 1。（没有 *Locate* 或不查看 *Name* 的服务器，无法进行第二项询问；报告会说明这一点，仅此不算失败。）"
 
 #: docs/probe.md
 msgid "**It says what it cannot know.** If the answer to a *Create* was lost and the object could not be found, or what was found could not be proved to be the probe's, the report has its name under *Objects that may be left*, with the reason, and the exit code is 1. That does not mean it is there: a server may not have made it, or may not keep the name of every object (Cosmian KMS 5.30.0 keeps none of a certificate). Look for it with the server's own tools."
-msgstr ""
+msgstr "**它会说明自己无法得知什么。** 如果 *Create* 的响应丢失而找不到该对象，或无法证明找到的内容属于探测工具，报告会在 *Objects that may be left* 之下列出其名称和原因，退出码为 1。这并不表示它一定存在：服务器可能没有创建它，也可能不保留每个对象的名称（Cosmian KMS 5.30.0 对证书不保留任何名称）。请用服务器自己的工具查找它。"
 
 #: docs/probe.md
 msgid "**Its ledger and its transcript are their owner's alone** (on Unix, mode `0600`), and neither has a password or a key."
-msgstr ""
+msgstr "**它的台账和会话记录只属于其所有者**（在 Unix 上，模式为 `0600`），两者都不含密码或密钥。"
 
 #: docs/probe.md
 msgid "What KMIP cannot erase"
-msgstr ""
+msgstr "KMIP 无法清除什么"
 
 #: docs/probe.md
 msgid "The probe uses *Destroy*, the strongest operation of KMIP 2.0 and 2.1. It destroys the key material; those versions have no operation that removes the trace of the object. KMIP 3.0 has one, *Obliterate*, which a server may have or not, and the probe does not use it. So two things may stay:"
-msgstr ""
+msgstr "探测工具使用 *Destroy*，它是 KMIP 2.0 和 2.1 中最彻底的操作。它会销毁密钥材料；这些版本没有能去掉对象痕迹的操作。KMIP 3.0 有一个，即 *Obliterate*，服务器可能有也可能没有，探测工具不使用它。因此有两项内容可能会留下："
 
 #: docs/probe.md
 msgid "**A record of each destroyed object**, where the server keeps them: its name, its dates and other attributes, in the state *Destroyed*. The report says it for each object."
-msgstr ""
+msgstr "**每个已销毁对象的记录**，如果服务器保留它们：名称、日期和其他属性，状态为 *Destroyed*。报告会针对每个对象说明这一点。"
 
 #: docs/probe.md
 msgid "**The server's own logs**, with every request received, these included. No KMIP request reads or changes them, so the report cannot say what they have."
-msgstr ""
+msgstr "**服务器自己的日志**，含有收到的每个请求，包括这些请求。没有任何 KMIP 请求能读取或更改日志，因此报告无法说明其中有什么。"
 
 #: docs/probe.md
 msgid "With `--read-only` there is no object, and so no record: only the logs."
-msgstr ""
+msgstr "使用 `--read-only` 时没有对象，因此也没有记录：只有日志。"
 
 #: docs/probe.md
 msgid "Measured on Cosmian KMS 5.30.0 (2026-12-10), comparing its database before and after:"
-msgstr ""
+msgstr "在 Cosmian KMS 5.30.0 上实测（2026-12-10），比较其数据库前后的情况："
 
 #: docs/probe.md
 msgid "After `--read-only`"
-msgstr ""
+msgstr "使用 `--read-only` 之后"
 
 #: docs/probe.md
 msgid "After a complete run"
-msgstr ""
+msgstr "完整运行之后"
 
 #: docs/probe.md
 msgid "Objects that were there"
-msgstr ""
+msgstr "原有的对象"
 
 #: docs/probe.md
 msgid "The same, unchanged"
-msgstr ""
+msgstr "相同，没有改变"
 
 #: docs/probe.md
 msgid "*Locate* without attributes"
-msgstr ""
+msgstr "没有属性的 *Locate*"
 
 #: docs/probe.md
 msgid "The same identifiers"
-msgstr ""
+msgstr "标识符相同"
 
 #: docs/probe.md
 msgid "What is new"
-msgstr ""
+msgstr "新增的内容"
 
 #: docs/probe.md
 msgid "One record for each object the probe made (one, or six with `--vendor cosmian`), in the state *Destroyed*"
-msgstr ""
+msgstr "探测工具创建的每个对象一条记录（一条；使用 `--vendor cosmian` 时六条），状态为 *Destroyed*"
 
 #: docs/probe.md
 msgid "In that server, the record of a destroyed **key** keeps its attributes (name, algorithm, length, usage mask, dates, links, the reason of the revocation, and the SHA-256 digest of the destroyed material) and not the key material, which is empty. The record of a destroyed **certificate** keeps the certificate itself, which is public, with the name the probe gave it as its subject. *Get* of any of them is refused (*Object Destroyed*), *Locate* does not find them, and *Get Attributes* still answers. Cosmian KMS has a way of its own to remove a record, outside KMIP; the probe does not use it, as it uses nothing that is not KMIP."
-msgstr ""
+msgstr "在该服务器中，已销毁**密钥**的记录会保留其属性（名称、算法、长度、用途掩码、日期、链接、吊销原因，以及已销毁材料的 SHA-256 摘要），而不保留密钥材料，该项为空。已销毁**证书**的记录会保留证书本身，它是公开的，以探测工具所起的名称作为主体。对其中任何一个执行 *Get* 都会遭到拒绝（*Object Destroyed*），*Locate* 找不到它们，*Get Attributes* 则仍会响应。Cosmian KMS 有自己的、KMIP 之外的移除记录的办法；探测工具不使用它，因为它不使用任何不属于 KMIP 的内容。"
 
 #: docs/probe.md
 msgid "If not even a record may stay, use `--read-only`, or run the probe against a test installation of the same version: what a product needs does not depend on what it stores."
-msgstr ""
+msgstr "如果连记录都不得留下，请使用 `--read-only`，或针对同一版本的测试环境运行探测工具：产品需要什么，与它存储了什么无关。"
 
 #: docs/probe.md
 msgid "Stopping a run"
-msgstr ""
+msgstr "停止一次运行"
 
 #: docs/probe.md
 msgid "Ctrl-C or SIGTERM for the command; for a program, [what its language has](1). The rule is one, in every language:"
-msgstr ""
+msgstr "对命令使用 Ctrl-C 或 SIGTERM；对程序，使用[其语言所提供的方式](1)。每种语言中的规则都相同："
 
 #: docs/probe.md
 msgid "**A stop can be asked at any moment, and as many times as wanted. It stops the measuring, the cleanup runs to its end, the call does not return before that, and the caller learns that the run was stopped.**"
-msgstr ""
+msgstr "**可以在任何时刻要求停止，次数不限。它会停止实测，清理会一直运行到结束，调用不会在此之前返回，并且调用方会得知运行已停止。**"
 
 #: docs/probe.md
 msgid "When it is asked"
-msgstr ""
+msgstr "何时要求停止"
 
 #: docs/probe.md
 msgid "Before the run starts"
-msgstr ""
+msgstr "在运行开始之前"
 
 #: docs/probe.md
 msgid "Nothing is sent."
-msgstr ""
+msgstr "不发送任何内容。"
 
 #: docs/probe.md
 msgid "While the probe connects, or waits for an answer"
-msgstr ""
+msgstr "探测工具正在连接或等待响应时"
 
 #: docs/probe.md
 msgid "That is waited for: at most `--timeout` without hearing from the server, and at most 120 seconds for a request and its whole answer. Nothing else is measured."
-msgstr ""
+msgstr "会等待其完成：没有收到服务器内容的时间最多为 `--timeout`，一个请求及其完整响应最多 120 秒。不再进行其他任何实测。"
 
 #: docs/probe.md
 msgid "From the function that is told each request"
-msgstr ""
+msgstr "在得知每个请求的函数中"
 
 #: docs/probe.md
 msgid "That request is not sent, and the function is not called again."
-msgstr ""
+msgstr "不发送该请求，也不再调用该函数。"
 
 #: docs/probe.md
 msgid "While the cleanup runs, the first time or again"
-msgstr ""
+msgstr "清理运行期间，无论是第一次还是再次要求"
 
 #: docs/probe.md
 msgid "The cleanup goes on: no Ctrl-C cuts it. The run ends as one that was stopped."
-msgstr ""
+msgstr "清理会继续：任何 Ctrl-C 都不会中断它。该运行以已停止的方式结束。"
 
 #: docs/probe.md
 msgid "When the program ends"
-msgstr ""
+msgstr "程序结束时"
 
 #: docs/probe.md
 msgid "It ends after the cleanup, if the language lets a program wait: [Java](1), [C#](2) and [Python](3) do it alone; in Go, C, C++, Rust and Node.js the program waits for the call before it ends."
-msgstr ""
+msgstr "如果语言允许程序等待，它会在清理之后结束：[Java](1)、[C#](2) 和 [Python](3) 会自行这样做；在 Go、C、C++、Rust 和 Node.js 中，由程序在结束之前等待该调用。"
 
 #: docs/probe.md
 msgid "The run ends with code 1 and the report, without a profile, and the settings it did not reach are *not probed*. The cleanup is short: some requests for each object of the run, each waited for as above. To end the process without it, kill it (`kill -9`): its ledger is then what finishes."
-msgstr ""
+msgstr "运行以退出码 1 和报告结束，没有 profile，尚未处理到的设置为*未探测*。清理很快：本次运行的每个对象需要几个请求，每个请求按上述方式等待。要在没有清理的情况下结束进程，请将其强行终止（`kill -9`）：这时要由它的台账来完成清理。"
 
 #: docs/probe.md
 msgid "If a run is cut"
-msgstr ""
+msgstr "如果运行中断"
 
 #: docs/probe.md
 msgid "A process that is killed (`kill -9`, a power cut) cannot finish. The probe writes each name in a **ledger** before it asks for the object, and the identifier as soon as it has it: `kmipkit-probe-<run>.ledger`, in the directory of `--out`. If the ledger cannot be made, nothing is measured; if a line of it cannot be written, the probe makes no object from then on. The exit code is 1 in both cases. It never writes over a ledger that is there. `--read-only` writes none. To finish:"
-msgstr ""
+msgstr "被强行终止的进程（`kill -9`、断电）无法完成清理。探测工具在请求创建对象之前，先把每个名称写入**台账**，并在得到标识符后立即写入：`kmipkit-probe-<run>.ledger`，在 `--out` 的目录中。如果无法创建台账，则不进行任何实测；如果台账的某一行无法写入，从那时起探测工具不再创建任何对象。两种情况下退出码都是 1。它绝不会覆盖已存在的台账。`--read-only` 不写台账。要完成清理："
 
 #: docs/probe.md
 msgid "destroys what the ledgers of that directory list, checks it as above, and writes a report for each, `kmipkit-probe-<run>-cleanup.md`, with a number if it is there. Ledgers of runs that ended clean are passed over. On Unix, the ledger of a run that is still going on, or that another cleanup is using, is refused; everywhere, one that changed during its cleanup is not marked clean. A ledger or a report that fails is said, and does not stop the others; the exit code is then 1. So it is if the directory has no ledger."
-msgstr ""
+msgstr "它会销毁该目录的台账所列的内容，按上述方式进行检查，并为每个台账写出报告 `kmipkit-probe-<run>-cleanup.md`，如果已存在则加上编号。已干净结束的运行，其台账会略过。在 Unix 上，仍在进行的运行的台账，或另一次清理正在使用的台账，会遭到拒绝；在所有系统上，清理期间发生改变的台账都不会标记为干净。失败的台账或报告会予以说明，不会使其他的停止；这时退出码为 1。如果目录中没有台账，也是如此。"
 
 #: docs/probe.md
 msgid "**A ledger is not believed.** Time has passed and the file may have changed, so each object must be proved to be the probe's: the server must say that it has exactly the name in the ledger and no other, and the type. If it says another, none, one that cannot be read, or does not answer, the object is not touched, and the report has it under *Objects that may be left*. There is one exception: a certificate without a name, if the ledger says it is one, the server says so too, and its subject is the one the probe gives (`O=KMIPKit probe`, and the name as `CN`). Cosmian KMS 5.30.0 keeps no name of a certificate, so this is how those of a run are proved there; one made while that server did not read the subject cannot be, and has to be destroyed by hand."
-msgstr ""
+msgstr "**不会轻信台账。** 时间已经过去，文件也可能已改变，因此必须证明每个对象都属于探测工具：服务器必须说明它恰好具有台账中的名称而没有其他名称，并且类型相符。如果服务器给出另一个名称、没有名称、名称无法读取，或没有响应，则不触及该对象，报告会把它列在 *Objects that may be left* 之下。有一个例外：没有名称的证书，如果台账说它是证书，服务器也这样说，并且其主体就是探测工具所给的主体（`O=KMIPKit probe`，并以该名称作为 `CN`）。Cosmian KMS 5.30.0 不保留证书的名称，因此在那里就是这样证明一次运行的证书；如果证书是在该服务器没有读取主体时创建的，则无法证明，必须手工销毁。"
 
 #: docs/probe.md
 msgid "The ledger has the server of its run (the host, the two ports, the HTTPS path and the name its certificate is checked against), and `--cleanup` does nothing with the ledger of another: give them as they were then. It also has the transport, the version and the settings the run had found to work, which are tried first, so a server that does not read the standard forms is cleaned up too. If the port an object was made at does not answer, the other is asked, and there only an object proved to be the probe's counts: that it has none does not say that it is gone. Of a query in the HTTPS path, which may be a credential, the ledger has only a digest. On Unix, a ledger that is a symbolic link, that another user owns, or that others can write is refused."
-msgstr ""
+msgstr "台账中有其运行所用的服务器（主机、两个端口、HTTPS 路径，以及检查证书所用的名称），`--cleanup` 不会处理属于另一台服务器的台账：请按当时的情况给出它们。台账中还有该次运行发现可用的传输方式、版本和设置，会首先尝试它们，因此不能读取标准形式的服务器也能清理。如果创建对象的端口没有响应，会询问另一个端口，在那里只有证明属于探测工具的对象才算数：那里没有它，并不说明它已消失。HTTPS 路径中的查询部分可能是凭据，台账中只保存其摘要。在 Unix 上，如果台账是符号链接、属于另一个用户，或他人可以写入，会遭到拒绝。"
 
 #: docs/probe.md
 msgid "Without the ledger, `--cleanup --run 3f09c2b7` looks for the names of that run, from `kmipkit-probe-3f09c2b7-1` to `-32`. KMIP has no search by the start of a name, so the identifier of the run is needed; it is the first line the program prints. Here every object comes from *Locate*, so each one must be proved to be the probe's as above. The search is 33 requests, and a *Locate* can be slow on a server with hundreds of thousands of objects: each object is destroyed as soon as it is found, and the command can be given again if it was cut."
-msgstr ""
+msgstr "没有台账时，`--cleanup --run 3f09c2b7` 会查找该次运行的各名称，从 `kmipkit-probe-3f09c2b7-1` 到 `-32`。KMIP 没有按名称开头查找的功能，因此需要运行的标识符；它就是程序输出的第一行。这里的每个对象都来自 *Locate*，因此每个都必须按上述方式证明属于探测工具。查找需要 33 个请求，在有数十万个对象的服务器上，*Locate* 可能很慢：每个对象找到后立即销毁，如果命令中断，可以再次运行。"
 
 #: docs/probe.md
 msgid "If `--cleanup` keeps saying that an object may be left and you have seen on the server that it is not, delete the ledger."
-msgstr ""
+msgstr "如果 `--cleanup` 一直说某个对象可能留存，而你已在服务器上确认它不存在，请删除台账。"
 
 #: docs/probe.md
 msgid "What the account needs"
-msgstr ""
+msgstr "账户需要什么"
 
 #: docs/probe.md
 msgid "The client's certificate or credential must be allowed to do:"
-msgstr ""
+msgstr "客户端的证书或凭据必须获准执行："
 
 #: docs/probe.md
 msgid "Everything, `--read-only` included"
-msgstr ""
+msgstr "全部，包括 `--read-only`"
 
 #: docs/probe.md
 msgid "*Discover Versions*, *Query*, *Locate*, *Get*, *Get Attributes*"
-msgstr ""
+msgstr "*Discover Versions*、*Query*、*Locate*、*Get*、*Get Attributes*"
 
 #: docs/probe.md
 msgid "The operations of its table; one the account may not use is *not clear* in the report, and nothing else changes"
-msgstr ""
+msgstr "其表中的各操作；账户不能使用的操作在报告中为*不明确*，其他内容不受影响"
 
 #: docs/probe.md
 msgid "`unreadable_attributes`, and the cleanup"
-msgstr ""
+msgstr "`unreadable_attributes`，以及清理"
 
 #: docs/probe.md
 msgid "*Create*, *Revoke*, *Destroy*"
-msgstr ""
+msgstr "*Create*、*Revoke*、*Destroy*"
 
 #: docs/probe.md
 msgid "Also *Create Key Pair*, *Activate*, *Certify*"
-msgstr ""
+msgstr "还有 *Create Key Pair*、*Activate*、*Certify*"
 
 #: docs/probe.md
 msgid "An account of its own, with no access to other keys, is the safest. If the server refuses *Create*, the settings that need an object are not probed and the report says why; the rest is measured."
-msgstr ""
+msgstr "最安全的是使用一个专用账户，它不能访问其他密钥。如果服务器拒绝 *Create*，则不探测需要对象的设置，报告会说明原因；其余的照常实测。"
 
 #: docs/probe.md
 msgid "Give passwords in the environment (`KMIPKIT_PROBE_PASSWORD`, `KMIPKIT_PROBE_PKCS12_PASSWORD`), where other users do not see them. No password is in any file the probe writes."
-msgstr ""
+msgstr "请通过环境提供密码（`KMIPKIT_PROBE_PASSWORD`、`KMIPKIT_PROBE_PKCS12_PASSWORD`），其他用户在那里看不到。探测工具写出的任何文件中都没有密码。"
 
 #: docs/probe.md
 msgid "How each setting is measured"
-msgstr ""
+msgstr "如何实测每个设置"
 
 #: docs/probe.md
 msgid "A form of JSON or XML **works** when the server answers a request written that way as it answers the same request in TTLV, where there is only one form. If TTLV is refused too, the request says nothing and is not used. A server without TTLV is measured [in another way](1)."
-msgstr ""
+msgstr "当服务器对以某种 JSON 或 XML 形式书写的请求的响应，与对同一请求的 TTLV 版本（只有一种形式）的响应相同时，该形式**可用**。如果 TTLV 也遭到拒绝，该请求不能说明任何问题，不予使用。没有 TTLV 的服务器[以另一种方式](1)实测。"
 
 #: docs/probe.md
 msgid "The requests"
-msgstr ""
+msgstr "各请求"
 
 #: docs/probe.md
 msgid "*Locate* of a name no object has; *Query*"
-msgstr ""
+msgstr "对没有任何对象使用的名称执行 *Locate*；*Query*"
 
 #: docs/probe.md
 msgid "*Get* of an object that does not exist, asking for `PKCS_8`; *Locate* with `X_509`; *Locate* and *Get Attributes* of the *ID Placeholder* in one message"
-msgstr ""
+msgstr "对不存在的对象执行 *Get*，请求 `PKCS_8`；带 `X_509` 的 *Locate*；在一条消息中执行 *Locate* 以及对 *ID Placeholder* 执行 *Get Attributes*"
 
 #: docs/probe.md
 msgid "the last one, the probe's key"
-msgstr ""
+msgstr "最后一个需要探测工具的密钥"
 
 #: docs/probe.md
 msgid "*Locate* with a mask of one bit, and of two"
-msgstr ""
+msgstr "带有一个位的掩码和两个位的掩码的 *Locate*"
 
 #: docs/probe.md
 msgid "*Locate* with *Maximum Items*"
-msgstr ""
+msgstr "带 *Maximum Items* 的 *Locate*"
 
 #: docs/probe.md
 msgid "*Locate* with an *Activation Date*"
-msgstr ""
+msgstr "带 *Activation Date* 的 *Locate*"
 
 #: docs/probe.md
 msgid "*Query*; *Locate*"
-msgstr ""
+msgstr "*Query*；*Locate*"
 
 #: docs/probe.md
 msgid "Every answer in JSON and XML is read strictly first; if that fails and reading it leniently does not, the server needs `lenient`"
-msgstr ""
+msgstr "每个 JSON 和 XML 响应都先严格读取；如果失败而宽松读取成功，则该服务器需要 `lenient`"
 
 #: docs/probe.md
 msgid "*Discover Versions* in each version: an answer that cannot be read where a refusal was due"
-msgstr ""
+msgstr "用每个版本执行 *Discover Versions*：本应拒绝却得到无法读取的响应"
 
 #: docs/probe.md
 msgid "*Get Attributes* of the probe's key, on every channel and version"
-msgstr ""
+msgstr "在每个通道和版本上，对探测工具的密钥执行 *Get Attributes*"
 
 #: docs/probe.md
 msgid "the probe's key"
-msgstr ""
+msgstr "探测工具的密钥"
 
 #: docs/probe.md
 msgid "*Certify* with the subject in the vendor's own structure, in each form; the certificate must have it"
-msgstr ""
+msgstr "主体使用厂商自有结构的 *Certify*，分别用每种形式；证书中必须有该主体"
 
 #: docs/probe.md
 msgid "a key pair and certificates"
-msgstr ""
+msgstr "一个密钥对和若干证书"
 
 #: docs/probe.md
 msgid "For each channel in JSON or XML and each version, the probe starts from the standard forms and tries each setting with each of its values, the others as found so far, until a round changes nothing. A setting no value of which works alone is tried together with each other one. If the server answers no message at all in the standard forms, the probe first looks for the forms it does answer, the fewest changes first, and starts from them. Where the standard form works, it stays. At the end, the settings needed anywhere are tried all together on each channel: where they do not work together, they are a conflict."
-msgstr ""
+msgstr "对于使用 JSON 或 XML 的每个通道和每个版本，探测工具从标准形式开始，用每个值试用每个设置，其他设置采用目前的结论，直到某一轮没有任何改变。如果某个设置单独使用任何值都不可用，则与其他每个设置一起试用。如果服务器对标准形式的任何消息都没有响应，探测工具会先查找它能响应的形式（从改动最少的开始），并以此为起点。标准形式可用时就保持标准形式。最后，在每个通道上一起试用任何地方所需的全部设置：如果它们不能一起使用，就是冲突。"
 
 #: docs/probe.md
 msgid "Without TTLV"
-msgstr ""
+msgstr "没有 TTLV"
 
 #: docs/probe.md
 msgid "A server with nothing but JSON or XML over HTTPS gets a profile too (from kmipkit-probe 1.6.0 on; before, only the forms without which it answered nothing were in it). Each request is then compared with **the same request without what the setting changes**, over the same channel: a *Locate* with a mask, with the *Locate* of the name alone; a *Get* that asks for `PKCS_8`, with one that asks for no format, which is refused because the object does not exist. Where nothing is left without it (*Query*, the *Locate* of the name, the *ID Placeholder* of the probe's key), the form works if the server does what is asked, as KMIP says."
-msgstr ""
+msgstr "只有基于 HTTPS 的 JSON 或 XML 的服务器也能得到 profile（自 kmipkit-probe 1.6.0 起；之前其中只有缺少它们服务器就完全不响应的那些形式）。这时每个请求都与**去掉该设置所改变内容的同一请求**在同一通道上比较：带掩码的 *Locate* 与只有名称的 *Locate* 比较；请求 `PKCS_8` 的 *Get* 与没有请求格式的 *Get* 比较，后者因为对象不存在而遭到拒绝。如果去掉之后什么也不剩（*Query*、按名称的 *Locate*、探测工具密钥的 *ID Placeholder*），当服务器按 KMIP 的规定完成了所请求的内容时，该形式可用。"
 
 #: docs/probe.md
 msgid "It shows less in one case. If a request works in no form, nobody can say whether the server reads none of them or does not do what is asked, which TTLV tells apart. The request is not used, and a setting with no other is **not probed**, where with TTLV it would be *no value works*. If the server has TTLV at some port, measure it too."
-msgstr ""
+msgstr "有一种情况下它能说明的更少。如果一个请求的任何形式都不可用，就无法判断服务器是一种形式也不能读取，还是没有执行所请求的内容，而 TTLV 可以区分这两者。该请求不予使用；没有其他请求可用的设置为**未探测**，而使用 TTLV 时会是*没有可用的值*。如果服务器在某个端口上有 TTLV，请也对它进行实测。"
 
 #: docs/probe.md
 msgid "**What it cannot see.** A server that ignores what it does not understand, and answers as if nothing had happened, looks like one that read it. That is why `extension_names` needs certificates. For the rest, the complete [verification](1) with the profile is the check that remains."
-msgstr ""
+msgstr "**它看不到什么。** 如果服务器忽略自己不理解的内容，并像什么都没发生一样响应，看起来就与读懂了它的服务器相同。这就是 `extension_names` 需要证书的原因。对于其他设置，使用该 profile 进行完整的[验证](1)是剩下的检查手段。"
 
 #: docs/probe.md
 msgid "What else it looks at"
-msgstr ""
+msgstr "它还查看什么"
 
 #: docs/probe.md
 msgid "Settings are what a client can do about a server. After them, the probe looks at what a client cannot change, in each version, over the TTLV channel where it made its key (attributes, on every channel). None of these requests creates or changes anything: an operation that acts on an object is asked to act on one that does not exist, and the answer (*Item Not Found*, or *Operation Not Supported*) already tells whether the server has it."
-msgstr ""
+msgstr "设置是客户端针对服务器能够做的事情。在此之后，探测工具会查看客户端无法改变的内容，针对每个版本，在创建密钥所用的 TTLV 通道上（属性则在每个通道上）。这些请求都不创建也不更改任何内容：对于作用于对象的操作，要求它作用于一个不存在的对象，响应（*Item Not Found* 或 *Operation Not Supported*）就已说明服务器是否具有它。"
 
 #: docs/probe.md
 msgid "Departs from KMIP when"
-msgstr ""
+msgstr "在以下情况下偏离 KMIP"
 
 #: docs/probe.md
 msgid "Protocol versions"
-msgstr ""
+msgstr "协议版本"
 
 #: docs/probe.md
 msgid "The answers to *Discover Versions*"
-msgstr ""
+msgstr "对 *Discover Versions* 的各响应"
 
 #: docs/probe.md
 msgid "It lists a version it does not answer in, or answers in one it does not list"
-msgstr ""
+msgstr "它列出了一个自己不响应的版本，或对没有列出的版本作出响应"
 
 #: docs/probe.md
 msgid "Each *Query Function* of the version"
-msgstr ""
+msgstr "该版本的每个 *Query Function*"
 
 #: docs/probe.md
 msgid "One *Query* for each"
-msgstr ""
+msgstr "每个一次 *Query*"
 
 #: docs/probe.md
 msgid "It is refused, or cannot be read, or lacks what KMIP requires (the operations, the object types, the vendor and *Server Information*, the random number generators, the tag and type of each extension)"
-msgstr ""
+msgstr "它遭到拒绝，或无法读取，或缺少 KMIP 所要求的内容（操作、对象类型、厂商和 *Server Information*、随机数生成器、每个扩展的标签和类型）"
 
 #: docs/probe.md
 msgid "Several operations in one message"
-msgstr ""
+msgstr "一条消息中有多个操作"
 
 #: docs/probe.md
 msgid "Two *Query*"
-msgstr ""
+msgstr "两个 *Query*"
 
 #: docs/probe.md
 msgid "It is not answered"
-msgstr ""
+msgstr "没有得到响应"
 
 #: docs/probe.md
 msgid "*Locate* by *Name*"
-msgstr ""
+msgstr "按 *Name* 执行 *Locate*"
 
 #: docs/probe.md
 msgid "A name no object has"
-msgstr ""
+msgstr "没有任何对象使用的名称"
 
 #: docs/probe.md
 msgid "It finds something"
-msgstr ""
+msgstr "它找到了内容"
 
 #: docs/probe.md
 msgid "*Get*, *Get Attributes*, *Get Attribute List*, *Check*, *Obtain Lease*, *Encrypt*, *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify*, *Validate*, *Hash*, *RNG Retrieve*; from KMIP 2.1 *Ping* and *Get Constraints*"
-msgstr ""
+msgstr "*Get*、*Get Attributes*、*Get Attribute List*、*Check*、*Obtain Lease*、*Encrypt*、*Decrypt*、*Sign*、*Signature Verify*、*MAC*、*MAC Verify*、*Validate*、*Hash*、*RNG Retrieve*；自 KMIP 2.1 起还有 *Ping* 和 *Get Constraints*"
 
 #: docs/probe.md
 msgid "Each once"
-msgstr ""
+msgstr "每个一次"
 
 #: docs/probe.md
 msgid "*Query* lists it and the server does not have it, or the other way round; or the answer cannot be read"
-msgstr ""
+msgstr "*Query* 列出了它而服务器没有，或相反；或响应无法读取"
 
 #: docs/probe.md
 msgid "*Get Attributes* of the probe's key (not with `--read-only`)"
-msgstr ""
+msgstr "对探测工具的密钥执行 *Get Attributes*（使用 `--read-only` 时除外）"
 
 #: docs/probe.md
 msgid "It sends an attribute otherwise than KMIP defines it: which ones"
-msgstr ""
+msgstr "它发送的某个属性与 KMIP 的定义不同：是哪些"
 
 #: docs/probe.md
 msgid "Each has a verdict: **as KMIP says**, **departs from KMIP**, **not supported** (which KMIP allows) or **not clear** (a permission that is missing, for example). The command prints the second; the report has them all, with what the server said: its operations, its object types, its profiles."
-msgstr ""
+msgstr "每一项都有结论：**符合 KMIP**、**偏离 KMIP**、**不支持**（KMIP 允许）或**不明确**（例如缺少权限）。命令会输出第二种；报告中有全部，并附有服务器所说的内容：它的操作、对象类型和 profile。"
 
 #: docs/probe.md
 msgid "**None of it changes the exit code or the profile**: there is no setting for it. It is for knowing, before a program meets it, that this server's *Query Extension Map* cannot be read, for instance. What each operation does with real objects is not looked at here, nor the operations that would create or change something: that is what [the complete verification](1) measures."
-msgstr ""
+msgstr "**这些都不会改变退出码或 profile**：没有针对它们的设置。它的用途是在程序遇到之前就了解情况，例如该服务器的 *Query Extension Map* 无法读取。这里不查看每个操作对真实对象的作用，也不查看会创建或更改内容的操作：那是[完整的验证](1)所测量的。"
 
 #: docs/probe.md
 msgid "Reading the report"
-msgstr ""
+msgstr "阅读报告"
 
 #: docs/probe.md
 msgid "Outcome"
-msgstr ""
+msgstr "结论"
 
 #: docs/probe.md
 msgid "In the profile"
-msgstr ""
+msgstr "在 profile 中"
 
 #: docs/probe.md
 msgid "**standard works**"
-msgstr ""
+msgstr "**标准形式可用**"
 
 #: docs/probe.md
 msgid "KMIP's own form works everywhere it was tried."
-msgstr ""
+msgstr "在试用过的所有地方，KMIP 自己的形式都可用。"
 
 #: docs/probe.md
 msgid "**needs** *value*"
-msgstr ""
+msgstr "**需要***某个值*"
 
 #: docs/probe.md
 msgid "The standard form does not work, and this value does, everywhere."
-msgstr ""
+msgstr "标准形式不可用，而这个值在所有地方都可用。"
 
 #: docs/probe.md
 msgid "the setting"
-msgstr ""
+msgstr "该设置"
 
 #: docs/probe.md
 msgid "**no value works**"
-msgstr ""
+msgstr "**没有可用的值**"
 
 #: docs/probe.md
 msgid "Neither value works."
-msgstr ""
+msgstr "两个值都不可用。"
 
 #: docs/probe.md
 msgid "**conflict**"
-msgstr ""
+msgstr "**冲突**"
 
 #: docs/probe.md
 msgid "One channel or version needs a value that another refuses."
-msgstr ""
+msgstr "某个通道或版本需要的值，遭到另一个通道或版本拒绝。"
 
 #: docs/probe.md
 msgid "**not observed**"
-msgstr ""
+msgstr "**未观察到**"
 
 #: docs/probe.md
 msgid "**not probed**"
-msgstr ""
+msgstr "**未探测**"
 
 #: docs/probe.md
 msgid "It was not measured; it says why."
-msgstr ""
+msgstr "没有进行实测；会说明原因。"
 
 #: docs/probe.md
 msgid "The report has, in order: the result; how it compares with the profile the library has of that server, if it has one; the table of settings and, for each, what happened on each channel; [what else it saw](1), what departs from KMIP first; the probe's own objects and what remains of them; and every request, numbered. The notes of the profile refer to those numbers: the report is its evidence, so keep both."
-msgstr ""
+msgstr "报告依次包括：结果；如果库有该服务器的 profile，则与它的比较；各设置的表，以及每个设置在每个通道上的情况；[还看到了什么](1)，偏离 KMIP 的在前；探测工具自己的对象及其剩余内容；以及每个请求，带有编号。profile 的说明引用这些编号：报告就是它的依据，因此请两者都保留。"
 
 #: docs/probe.md
 msgid "There are no passwords or key material in it. What the server wrote is shown as text and cannot format the page. It does have the host name, and the messages of the server may name things of yours: read it before you publish it."
-msgstr ""
+msgstr "其中没有密码或密钥材料。服务器所写的内容以文本形式显示，不能影响页面的格式。其中确实有主机名，服务器的消息也可能提到你的内容：在发布之前请先阅读。"
 
 #: docs/probe.md
 msgid "When something needs a person"
-msgstr ""
+msgstr "需要人工处理时"
 
 #: docs/probe.md
 msgid "Exit code 2. The profile is still written, with the settings that were decided."
-msgstr ""
+msgstr "退出码 2。仍会写出 profile，含有已有结论的设置。"
 
 #: docs/probe.md
 msgid "**No value works.** First look at the messages of the server in *Every request*: perhaps it does not support the operation or the attribute, and no form would help. If it supports it and reads no form of it, this is a deviation KMIPKit has no setting for: [open an issue](1) with the report."
-msgstr ""
+msgstr "**没有可用的值。** 请先在 *Every request* 中查看服务器的消息：也许它不支持该操作或属性，那么任何形式都没有帮助。如果它支持却不能读取其任何形式，这就是 KMIPKit 没有相应设置的偏离：请附上报告[提交 issue](1)。"
 
 #: docs/probe.md
 msgid "**Conflict.** A profile has one value for each setting. Put in it the one of the channel you use and give the other on the connection that needs it ([three levels](1)), or measure only your channel: `--transports json-https`."
-msgstr ""
+msgstr "**冲突。** profile 对每个设置只有一个值。请在其中写上你所用通道的值，并在需要另一个值的连接上给出它（[三个级别](1)），或只实测你的通道：`--transports json-https`。"
 
 #: docs/probe.md
 msgid "Using the profile"
-msgstr ""
+msgstr "使用 profile"
 
 #: docs/probe.md
 msgid "Load it and give it to the connection ([loading a profile](1)):"
-msgstr ""
+msgstr "加载它并交给连接（[加载 profile](1)）："
 
 #: docs/probe.md
 msgid "To see what the server does with it, run the verification with the profile ([interop.md](1)): it creates many objects, so use a test server."
-msgstr ""
+msgstr "要查看服务器如何处理它，请使用该 profile 运行验证程序（[interop.md](1)）：它会创建很多对象，因此请使用测试服务器。"
 
 #: docs/probe.md
 msgid "[adding-a-server.md](1) has the whole way, with the server's preparation and how to read what comes. Then [contribute it](2), so that everyone has it without measuring."
-msgstr ""
+msgstr "[adding-a-server.md](1) 有完整的过程，包括服务器的准备以及如何阅读结果。然后请[贡献它](2)，这样每个人不必实测就能拥有它。"
 
 #: docs/probe.md
 msgid "If the library already has a profile of that product and version, it does not load another that says something else. The report says where the two differ. To try yours all the same, give it another name with `--product`."
-msgstr ""
+msgstr "如果库已有该产品和版本的 profile，就不会加载内容不同的另一个。报告会说明两者的不同之处。如果仍要试用你的，请用 `--product` 给它另一个名称。"
 
 #: docs/probe.md
 msgid "Those of the connection have the names of `kmipkit-verify`, and there are some more. Each can be given in the environment too: `--tls-port` is `KMIPKIT_PROBE_TLS_PORT`. A flag wins. The variable of an option without a value is `1`, `true`, `yes` or `on`, or `0`, `false`, `no` or `off`, in any case; with anything else, or empty, the command says so and does nothing. So it does with a variable `KMIPKIT_PROBE_...` of no option, or that is not UTF-8, and with an option that is missing its value (a value that begins with `--` is given as `--product=--x`): what was lost could be `--read-only`."
-msgstr ""
+msgstr "连接的选项与 `kmipkit-verify` 的名称相同，此外还有一些。每个选项也可以在环境中给出：`--tls-port` 为 `KMIPKIT_PROBE_TLS_PORT`。标志优先。对于没有值的选项，其变量为 `1`、`true`、`yes` 或 `on`，或 `0`、`false`、`no` 或 `off`，不区分大小写；如果是其他内容或为空，命令会说明并且什么也不做。对于不对应任何选项或不是 UTF-8 的 `KMIPKIT_PROBE_...` 变量，以及缺少值的选项，也是如此（以 `--` 开头的值写成 `--product=--x`）：因为丢失的可能是 `--read-only`。"
 
 #: docs/probe.md
 msgid "The server. The only one required."
-msgstr ""
+msgstr "服务器。唯一必需的选项。"
 
 #: docs/probe.md
 msgid "`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`, separated by commas. Default: all. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
-msgstr ""
+msgstr "`ttlv-tls`、`ttlv-https`、`json-https`、`xml-https`，用逗号分隔。默认：全部。使用 TTLV 的通道能说明更多：JSON 和 XML 与它比较（[没有它时](1)）。"
 
 #: docs/probe.md
 msgid "`2.0`, `2.1`, `3.0`. Default: all."
