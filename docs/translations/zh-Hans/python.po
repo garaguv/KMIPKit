@@ -2683,11 +2683,11 @@ msgstr "在应为 PEM 的地方给出采用 DER 的证书（`openssl x509 -in ca
 
 #: docs/python/troubleshooting.md
 msgid "A PKCS #12 archive with the wrong password:"
-msgstr ""
+msgstr "密码错误的 PKCS #12 归档："
 
 #: docs/python/troubleshooting.md
 msgid "**A private key encrypted with a passphrase** needs it in `key_passphrase` ([connecting](1)). Without it, connecting fails at once, and nothing is asked on the terminal: `KMIPKit: a setting cannot be used: the private key is encrypted and no passphrase was given for it`, with a hint that names `Options.key_passphrase`. A passphrase that is not the key's fails with `cannot decrypt the private key with the passphrase`."
-msgstr ""
+msgstr "**用口令加密的私钥**需要在 `key_passphrase` 中给出口令（[连接](1)）。没有它时，连接会立即失败，并且不会在终端上询问任何内容：`KMIPKit: a setting cannot be used: the private key is encrypted and no passphrase was given for it`，并有指明 `Options.key_passphrase` 的提示。不属于该密钥的口令会以 `cannot decrypt the private key with the passphrase` 失败。"
 
 #: docs/python/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `ConfigurationError`: nothing was sent."
@@ -2699,47 +2699,47 @@ msgstr "请单独给出端口（`Options.port`），并以 `::1` 或 `fe80::1%et
 
 #: docs/python/troubleshooting.md
 msgid "A name that cannot be resolved reads `KMIPKit: could not find the address of kms.example.com`, and its hint says to check the name and the DNS. Check the spelling of `host`, and that the machine can resolve it (`getent hosts kms.example.com`). In both cases nothing left the program: `nothing_was_sent` is true."
-msgstr ""
+msgstr "无法解析的名称显示 `KMIPKit: could not find the address of kms.example.com`，其提示要求检查名称和 DNS。请检查 `host` 的拼写，以及机器能否解析它（`getent hosts kms.example.com`）。两种情况下都没有任何内容离开程序：`nothing_was_sent` 为 true。"
 
 #: docs/python/troubleshooting.md
 msgid "TTLV over TLS sent to a port that expects HTTPS: the server waits for an HTTP request that never comes, and the client for an answer, until the timeout (here half a second):"
-msgstr ""
+msgstr "把基于 TLS 的 TTLV 发送到需要 HTTPS 的端口：服务器等待永远不来的 HTTP 请求，客户端等待响应，直到超时（这里为半秒）："
 
 #: docs/python/troubleshooting.md
 msgid "HTTPS sent to a port that expects TTLV: the server cannot read the request and closes the connection:"
-msgstr ""
+msgstr "把 HTTPS 发送到需要 TTLV 的端口：服务器无法读取请求，并关闭连接："
 
 #: docs/python/troubleshooting.md
 msgid "Ask the server's administrator which port speaks what: 5696 is KMIP's port for TTLV over TLS; HTTPS may be on another, with `https=True` and perhaps another `https_path`."
-msgstr ""
+msgstr "请向服务器的管理员询问每个端口使用什么：5696 是 KMIP 用于基于 TLS 的 TTLV 的端口；HTTPS 可能在另一个端口上，使用 `https=True`，可能还有另一个 `https_path`。"
 
 #: docs/python/troubleshooting.md
 msgid "A request that uses what the KMIP version of the connection does not have is refused before it is sent. *Deactivate* is KMIP 3.0's, and the test server speaks 2.1:"
-msgstr ""
+msgstr "使用了连接的 KMIP 版本所没有的内容的请求，会在发送之前遭到拒绝。*Deactivate* 属于 KMIP 3.0，而测试服务器使用 2.1："
 
 #: docs/python/troubleshooting.md
 msgid "Nothing was sent (`nothing_was_sent` is true). The library knows what each KMIP version has, and refuses a request the agreed version does not define instead of letting the server answer something obscure; the same goes for a field or a value ([diagnostics](1)). [Every operation](2) marks the operations that are not in all three versions, and `client.version` says which one the connection speaks. A program for servers of several versions asks first:"
-msgstr ""
+msgstr "没有发送任何内容（`nothing_was_sent` 为 true）。库知道每个 KMIP 版本具有什么，并拒绝所协商的版本没有定义的请求，而不是让服务器给出难以理解的响应；对于字段或值也是如此（[诊断](1)）。[每个操作](2)标出了并非三个版本都有的操作，`client.version` 说明连接使用哪个版本。用于多个版本服务器的程序会先询问："
 
 #: docs/python/troubleshooting.md
 msgid "A server that speaks none of the versions the client may use fails `Client(...)` with `NoCommonVersion`. Here a transport plays a KMIP 1.x server, which this library does not speak:"
-msgstr ""
+msgstr "如果服务器不支持客户端可以使用的任何版本，`Client(...)` 会以 `NoCommonVersion` 失败。这里由传输扮演该库不支持的 KMIP 1.x 服务器："
 
 #: docs/python/troubleshooting.md
 msgid "A KMIP 1.x server cannot be used with this library. If `Options.versions` was limited to versions the server lacks, widen it. A server that does not answer *Discover Versions* is given one version, which asks nothing: `Options(version=Version.V2_1)` ([connecting](1))."
-msgstr ""
+msgstr "KMIP 1.x 服务器不能与该库一起使用。如果 `Options.versions` 限制为服务器所没有的版本，请将其放宽。对于不响应 *Discover Versions* 的服务器，请给出一个版本，这样不会询问任何内容：`Options(version=Version.V2_1)`（[连接](1)）。"
 
 #: docs/python/troubleshooting.md
 msgid "The request arrived, was understood and was refused: a `ServerError` (`Status.SERVER`). The message names the operation and KMIP's *Result Reason* (`error.result_reason`) and quotes the server's own message (`error.result_message`). A server implements a part of KMIP. The test server of the repository has *Create*, *Register*, *Get*, *Activate*, *Revoke*, *Destroy*, the operations on attributes, *Locate*, *Re-key*, *Encrypt*, *Decrypt* and a few more ([which](1)), and no *Sign*:"
-msgstr ""
+msgstr "请求已到达并得到理解，但遭到拒绝：为 `ServerError`（`Status.SERVER`）。消息指明操作和 KMIP 的 *Result Reason*（`error.result_reason`），并引用服务器自己的消息（`error.result_message`）。服务器只实现 KMIP 的一部分。仓库的测试服务器有 *Create*、*Register*、*Get*、*Activate*、*Revoke*、*Destroy*、针对属性的各操作、*Locate*、*Re-key*、*Encrypt*、*Decrypt* 以及另外几个（[有哪些](1)），没有 *Sign*："
 
 #: docs/python/troubleshooting.md
 msgid "An identifier the server does not know:"
-msgstr ""
+msgstr "服务器不知道的标识符："
 
 #: docs/python/troubleshooting.md
 msgid "No server has every operation. `client.query(query_functions=[QueryFunction.QUERY_OPERATIONS])` lists what a server says it does ([connecting](1)); the [verification battery](2) tries it."
-msgstr ""
+msgstr "没有任何服务器具有每个操作。`client.query(query_functions=[QueryFunction.QUERY_OPERATIONS])` 列出服务器自称能够执行的操作（[连接](1)）；[验证用例集](2)则进行实际尝试。"
 
 #: docs/python/troubleshooting.md
 msgid "The user may not do that to that object (its certificate or credential), or the object belongs to another user; or the server's policy denies it in the object's state: Cosmian KMS 5.30.0 denies a *Get* of a Deactivated key, which every *Re-key* leaves behind, and gives it with `client.export(unique_identifier=key_id)` ([D17](1)). The hint names both causes. Which of these two reasons a server gives for a state can differ."
@@ -2747,19 +2747,19 @@ msgstr "该用户不能对该对象执行此操作（由其证书或凭据决定
 
 #: docs/python/troubleshooting.md
 msgid "Cosmian KMS 5.30.0 reads the subject of *Certify* only from its own structure, `kmipkit.vendors.Cosmian.CertificateAttributes(...).to_item()`, given as an attribute ([vendors](1)). The hint says so, and names the profile if the connection has none."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0 只从自有的结构中读取 *Certify* 的主体，即 `kmipkit.vendors.Cosmian.CertificateAttributes(...).to_item()`，以属性形式给出（[厂商](1)）。提示会说明这一点，并在连接没有 profile 时指明它。"
 
 #: docs/python/troubleshooting.md
 msgid "How to read the reason in code: [exceptions](1)."
-msgstr ""
+msgstr "如何在代码中读取原因：[异常](1)。"
 
 #: docs/python/troubleshooting.md
 msgid "Over JSON and XML, KMIP allows two forms of some values, and a server must read both: a mask by the names of its bits (`\"Encrypt|Decrypt\"`) or as its number (`12`), an enumeration value by name or in hexadecimal. The client writes the first, as KMIP's own test cases do. A server that reads only the second refuses the request; when its message sounds like it, the hint says which setting writes the other form and which profiles the library has: `mask_names = MaskNames.NUMBER` in `Options` or `Call` writes their numbers instead ... its profile (`Options.profile`) sets everything it needs: `Profile.find(\"Cosmian KMS\", \"5.30.0\")`, `Profile.find(\"Utimaco ESKM\", \"8.54.9\")`. `Client.detect_profile` asks the server which product it is and names the profile there is for it, built in or loaded .... A request refused as malformed in JSON or XML, on a connection without a profile, when nothing more precise is known, has a hint of its own: servers differ in the forms of JSON or XML they read."
-msgstr ""
+msgstr "使用 JSON 和 XML 时，KMIP 允许某些值有两种形式，服务器必须能够读取两者：掩码用各个位的名称（`\"Encrypt|Decrypt\"`）或写成数字（`12`），枚举值按名称或以十六进制书写。客户端书写第一种形式，与 KMIP 自己的测试用例相同。只能读取第二种形式的服务器会拒绝请求；如果其消息看起来属于这种情况，提示会说明哪个设置书写另一种形式，以及库有哪些 profile：“`mask_names = MaskNames.NUMBER` in `Options` or `Call` writes their numbers instead ... its profile (`Options.profile`) sets everything it needs: `Profile.find(\"Cosmian KMS\", \"5.30.0\")`, `Profile.find(\"Utimaco ESKM\", \"8.54.9\")`. `Client.detect_profile` asks the server which product it is and names the profile there is for it, built in or loaded ...”。在没有 profile 的连接上，如果采用 JSON 或 XML 的请求因格式错误遭到拒绝，并且没有更确切的信息，则有单独的提示：各服务器所读取的 JSON 或 XML 形式不同。"
 
 #: docs/python/troubleshooting.md
 msgid "If the server is one the library has a profile for, give it as `Options.profile` ([connecting](1)). A version the profile does not know is refused with the versions it knows; choose one explicitly. If which product the server is is not known, `client.detect_profile()` asks it, and names its profile if there is one ([detecting a server's profile](2))."
-msgstr ""
+msgstr "如果库有该服务器的 profile，请以 `Options.profile` 给出它（[连接](1)）。对于 profile 不知道的版本，会予以拒绝，并给出它所知道的版本；请明确选择一个。如果不知道服务器是哪个产品，`client.detect_profile()` 会询问它，并在有 profile 时给出其名称（[检测服务器的 profile](2)）。"
 
 #: docs/python/troubleshooting.md
 msgid "The library has no profile for it: one can be written and loaded, `Profile.from_file(path, version)` ([loading a profile](1))."
@@ -2767,35 +2767,35 @@ msgstr "库没有适用于它的 profile：可以编写并加载一个，即 `Pr
 
 #: docs/python/troubleshooting.md
 msgid "Otherwise, set the field the hint names in `Options`, or in the `Call` of the one request that needs it ([settings](1))."
-msgstr ""
+msgstr "否则，请在 `Options` 中设置提示所指明的字段，或在需要它的那个请求的 `Call` 中设置（[设置](1)）。"
 
 #: docs/python/troubleshooting.md
 msgid "Over TTLV none of this arises: TTLV has one form."
-msgstr ""
+msgstr "使用 TTLV 时不会出现这些情况：TTLV 只有一种形式。"
 
 #: docs/python/troubleshooting.md
 msgid "`InvalidResponse` (`Status.INVALID_RESPONSE`): the answer is not what KMIP defines for that request. The server may have done what was asked."
-msgstr ""
+msgstr "`InvalidResponse`（`Status.INVALID_RESPONSE`）：响应不是 KMIP 为该请求定义的内容。服务器可能已经执行了所请求的内容。"
 
 #: docs/python/troubleshooting.md
 msgid "Turn on [a trace](1) and look at the message. JSON or XML that is not KMIP, and TTLV that is not valid (step 3), are not in it: the trace has only the failure, and the message of the error says where and what was found. To see that answer, `keep_unread_answer` keeps its start in the error, as `error.unread_answer` ([diagnostics](2)); only while diagnosing, since it can hold secrets."
-msgstr ""
+msgstr "请开启[跟踪](1)并查看消息。不是 KMIP 的 JSON 或 XML，以及无效的 TTLV（第 3 步）不在其中：跟踪只有该失败，由错误的消息说明在哪里以及发现了什么。要查看该响应，`keep_unread_answer` 会在错误中以 `error.unread_answer` 保留其开头（[诊断](2)）；只在诊断期间使用，因为它可能含有机密信息。"
 
 #: docs/python/troubleshooting.md
 msgid "If the message names attributes that are not as KMIP defines them, the hint names the setting: `unreadable_attributes=UnreadableAttributes.KEEP` in `Options` (or in the `Call` of one request) reads the rest and keeps those attributes as they arrived, in the response's `unread_attributes`."
-msgstr ""
+msgstr "如果消息指明了不符合 KMIP 定义的属性，提示会指明相应的设置：在 `Options`（或单个请求的 `Call`）中使用 `unreadable_attributes=UnreadableAttributes.KEEP`，会读取其余内容，并在响应的 `unread_attributes` 中按到达时的样子保留这些属性。"
 
 #: docs/python/troubleshooting.md
 msgid "If the message says `the server's answer is not KMIP in JSON` (or `in XML`), the answer arrived whole but is not KMIP in that encoding: a name KMIP does not define, a document that is not JSON or XML. A server that writes names of its own is read with its profile (`Options.profile`, [connecting](1)). The same request over TTLV, which has no names, may be read, and there `client.send_raw` (below) shows what the server answered; in JSON or XML a raw send cannot read this answer either, and `keep_unread_answer` is what shows it. This is not a failure of the connection: the exchange worked."
-msgstr ""
+msgstr "如果消息说 `the server's answer is not KMIP in JSON`（或 `in XML`），则响应完整到达，但在该编码中不是 KMIP：KMIP 没有定义的名称，或不是 JSON 或 XML 的文档。书写自有名称的服务器用其 profile 读取（`Options.profile`，[连接](1)）。同样的请求使用没有名称的 TTLV 时可能可以读取，那时 `client.send_raw`（见下文）会显示服务器响应了什么；在 JSON 或 XML 中，原始发送同样无法读取该响应，要用 `keep_unread_answer` 来显示它。这不是连接失败：交互是成功的。"
 
 #: docs/python/troubleshooting.md
 msgid "If the message says `the server's answer is about the object ..., not the one the request named`, the server answered about another object than the request named, and may have done what was asked to either: check that object before going on. For a server known to write identifiers in a form of its own, the hint names the setting: `identifier_check=IdentifierCheck.OFF` in `Options` (or in the `Call` of one request) stops the comparison ([settings](1))."
-msgstr ""
+msgstr "如果消息说 `the server's answer is about the object ..., not the one the request named`，则服务器的响应涉及的对象与请求所指明的不同，并且可能已对其中任何一个执行了所请求的内容：在继续之前，请检查该对象。对于已知以自有形式书写标识符的服务器，提示会指明相应的设置：在 `Options`（或单个请求的 `Call`）中使用 `identifier_check=IdentifierCheck.OFF` 会停止比较（[设置](1)）。"
 
 #: docs/python/troubleshooting.md
 msgid "If the server is a product with items of its own, see [vendors](1)."
-msgstr ""
+msgstr "如果服务器是具有自有条目的产品，见[厂商](1)。"
 
 #: docs/python/troubleshooting.md
 msgid "To see what the server answered, as items, `client.send_raw(request)` sends the request as always and gives the payload unread. Nothing is set apart or rewritten, whatever `unreadable_attributes` says ([profiles](1)):"
@@ -2803,131 +2803,131 @@ msgstr "要以条目形式查看服务器的响应，`client.send_raw(request)` 
 
 #: docs/python/troubleshooting.md
 msgid "`await async_pool.send_raw(request)` of an `AsyncPool` does the same, with the same guarantee."
-msgstr ""
+msgstr "`AsyncPool` 的 `await async_pool.send_raw(request)` 做同样的事，保证也相同。"
 
 #: docs/python/troubleshooting.md
 msgid "A profile is prepared for the versions of the product it was measured against, and `Profile.find` refuses any other:"
-msgstr ""
+msgstr "profile 是为实测过的产品版本准备的，`Profile.find` 会拒绝其他任何版本："
 
 #: docs/python/troubleshooting.md
 msgid "A newer version may have fixed what the profile works around, or broken something else: the library does not guess. If the server behaves as the version named did, ask for that one; if not, set the fields of `Options` it needs ([settings](1)), or write a profile for that version and load it ([loading a profile](2)). `client.detect_profile()` on such a server gives no profile, and in `nearest` the one of the nearest older version: only for the program to decide to try."
-msgstr ""
+msgstr "更新的版本可能已修正 profile 所规避的问题，或破坏了其他内容：库不作猜测。如果服务器的行为与所指明的版本相同，请要求那个版本；如果不同，请设置它所需的 `Options` 字段（[设置](1)），或为该版本编写 profile 并加载它（[加载 profile](2)）。对这样的服务器，`client.detect_profile()` 不给出 profile，而在 `nearest` 中给出最接近的更旧版本的 profile：是否试用只由程序决定。"
 
 #: docs/python/troubleshooting.md
 msgid "Every connection was lent for longer than `pool_wait_ms` (here 1 ms):"
-msgstr ""
+msgstr "每个连接的借出时间都超过了 `pool_wait_ms`（这里为 1 毫秒）："
 
 #: docs/python/troubleshooting.md
 msgid "Give clients back sooner (the end of their `with` block), make the pool larger, or wait longer ([concurrency](1)). By default a pool waits forever, which looks like a call that hangs."
-msgstr ""
+msgstr "请更早地归还客户端（在其 `with` 块结束时），增大连接池，或等待更长时间（[并发](1)）。默认情况下，连接池会一直等待，看起来就像停住的调用。"
 
 #: docs/python/troubleshooting.md
 msgid "A call waits for the server for `timeout_ms` (30 seconds by default) for each read and write; a server that answers a few bytes at a time can make one exchange last longer, up to `exchange_timeout_ms` (120 seconds by default, no bound if negative; [waiting](1)). Ctrl+C is not seen until it returns ([concurrency](2)). A `Pool.get` waits forever unless `pool_wait_ms` says otherwise, and a listener's `accept` 5 minutes unless `accept_timeout_ms` says otherwise (another thread can end it within a few milliseconds with `listener.close()`: [stopping](3)). A trace shows the last thing that happened ([diagnostics](4)); in a program that is stuck, `py-spy dump --pid` shows where each thread is (and a program started with `python -X faulthandler` prints it when sent `SIGABRT`, which also ends it)."
-msgstr ""
+msgstr "调用在每次读取和写入时等待服务器的时间为 `timeout_ms`（默认为 30 秒）；每次只响应几个字节的服务器可以使一次交互持续更久，最长为 `exchange_timeout_ms`（默认为 120 秒，为负数时没有限制；[等待](1)）。在调用返回之前，不会处理 Ctrl+C（[并发](2)）。除非由 `pool_wait_ms` 另行指定，否则 `Pool.get` 会一直等待；除非由 `accept_timeout_ms` 另行指定，否则监听器的 `accept` 等待 5 分钟（另一个线程可以用 `listener.close()` 在几毫秒之内结束它：[停止](3)）。跟踪会显示最后发生的事（[诊断](4)）；对于停住的程序，`py-spy dump --pid` 会显示每个线程所在的位置（用 `python -X faulthandler` 启动的程序在收到 `SIGABRT` 时会输出它，这也会结束程序）。"
 
 #: docs/python/troubleshooting.md
 msgid "`InternalError` (kind `INTERNAL`, `the library panicked: this is a defect, report it`) is a defect of the native library, not of the program: the call failed and the process goes on. Close that client and make another, and report it with the request that caused it, as `client.preview_request(request)` prints it."
-msgstr ""
+msgstr "`InternalError`（类别为 `INTERNAL`，`the library panicked: this is a defect, report it`）是本机库的缺陷，而不是程序的缺陷：调用失败，进程会继续。请关闭该客户端并创建另一个，并连同引起它的请求一起报告，该请求采用 `client.preview_request(request)` 所输出的样子。"
 
 #: docs/python/troubleshooting.md
 msgid "[Diagnostics](1) has the tools in the order that finds things soonest. The project has one maintainer: when reporting what is wrong, give the exception with its `detail`, the library's logs at `debug` (`KMIPKIT_LOG=debug`; they show no key material, but they do show hosts and names: read them first) and the versions: `python -c \"import kmipkit; print(kmipkit.__version__, kmipkit.library_version(), kmipkit.abi_version())\"`."
-msgstr ""
+msgstr "[诊断](1)按最快查明问题的顺序列出了各工具。项目有一名维护者：报告问题时，请给出异常及其 `detail`、`debug` 级别的库日志（`KMIPKIT_LOG=debug`；其中不显示密钥材料，但会显示主机和名称：请先阅读它们）以及各版本：`python -c \"import kmipkit; print(kmipkit.__version__, kmipkit.library_version(), kmipkit.abi_version())\"`。"
 
 #: docs/python/settings.md
 msgid "Every setting of the package, with its default. The settings are dataclasses with keyword arguments; a field left as it is (`0`, `None`, `False`, empty) takes the library's default, the same in every language. Why each default is what it is, and when to change it, is in [configuration.md](1)."
-msgstr ""
+msgstr "软件包的每个设置及其默认值。各设置是具有关键字参数的 dataclass；保持不变的字段（`0`、`None`、`False`、空）使用库的默认值，在每种语言中都相同。每个默认值的原因以及何时更改它，见 [configuration.md](1)。"
 
 #: docs/python/settings.md
 msgid "Everything about a connection to a server."
-msgstr ""
+msgstr "关于到服务器的连接的一切。"
 
 #: docs/python/settings.md
 msgid "When to send a request again after the connection failed."
-msgstr ""
+msgstr "连接失败之后，何时再次发送请求。"
 
 #: docs/python/settings.md
 msgid "A product the server is."
-msgstr ""
+msgstr "服务器是哪个产品。"
 
 #: docs/python/settings.md
 msgid "A server product at a version, whose settings the library keeps."
-msgstr ""
+msgstr "某个版本的服务器产品，由库保存其设置。"
 
 #: docs/python/settings.md
 msgid "The settings of `Options`, a `Call` or a profile as one value."
-msgstr ""
+msgstr "`Options`、`Call` 或 profile 的各设置，作为单个值。"
 
 #: docs/python/settings.md
 msgid "What one request is sent with besides its fields, and its own settings."
-msgstr ""
+msgstr "除字段之外，用什么发送单个请求，以及它自己的设置。"
 
 #: docs/python/settings.md
 msgid "`call=` of every operation"
-msgstr ""
+msgstr "每个操作的 `call=`"
 
 #: docs/python/settings.md
 msgid "What the server does with a batch, and the batch's own settings."
-msgstr ""
+msgstr "服务器如何处理批处理，以及批处理自己的设置。"
 
 #: docs/python/settings.md
 msgid "Where servers connect to."
-msgstr ""
+msgstr "服务器连接到哪里。"
 
 #: docs/python/settings.md
 msgid "`Options` is not frozen (a program may build it step by step), but a client reads it once, when it is made: changing it afterwards changes nothing. `dataclasses.replace(options, ...)` makes a changed copy for another client. Values of the wrong type or out of range are refused when the client is made, before anything is sent ([values](1))."
-msgstr ""
+msgstr "`Options` 不是冻结的（程序可以逐步构造它），但客户端只在创建时读取它一次：之后更改它没有任何作用。`dataclasses.replace(options, ...)` 为另一个客户端创建经过更改的副本。类型错误或超出范围的值会在创建客户端时、发送任何内容之前遭到拒绝（[值](1)）。"
 
 #: docs/python/settings.md
 msgid "The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (`ConfigurationError`)."
-msgstr ""
+msgstr "服务器：名称、IPv4 地址或不带方括号的 IPv6 地址（`::1`、`fe80::1%eth0`）。绝不带有端口，端口是单独的设置：`kms.example.com:5696`、`[::1]`，或带有 `/`、`?`、`#`、`@`、`\\`、`%`（IPv6 地址的区域除外）、空格或控制字符的主机，会在连接之前遭到拒绝（`ConfigurationError`）。"
 
 #: docs/python/settings.md
 msgid "Its port (KMIP's). A 0 is refused (`ValueError`)."
-msgstr ""
+msgstr "它的端口（KMIP 的端口）。0 会遭到拒绝（`ValueError`）。"
 
 #: docs/python/settings.md
 msgid "A PEM file of the authorities to trust. Several go in one PEM, one after another. With neither this nor `ca_pem`, the system's."
-msgstr ""
+msgstr "含有要信任的 CA 的 PEM 文件。多个 CA 放在一个 PEM 中，逐个排列。既没有它也没有 `ca_pem` 时，使用系统的 CA。"
 
 #: docs/python/settings.md
 msgid "A list of more such files: the authorities of all of them are trusted. From 1.5.0 on."
-msgstr ""
+msgstr "更多此类文件的列表：信任全部文件中的 CA。自 1.5.0 起。"
 
 #: docs/python/settings.md
 msgid "The same, as `bytes`."
-msgstr ""
+msgstr "同上，为 `bytes`。"
 
 #: docs/python/settings.md
 msgid "The client's certificate (and its chain), a PEM file."
-msgstr ""
+msgstr "客户端的证书（及其证书链），为 PEM 文件。"
 
 #: docs/python/settings.md
 msgid "The certificate, as `bytes`."
-msgstr ""
+msgstr "证书，为 `bytes`。"
 
 #: docs/python/settings.md
 msgid "The key, as `bytes`. Not in the `repr`."
-msgstr ""
+msgstr "密钥，为 `bytes`。不在 `repr` 中。"
 
 #: docs/python/settings.md
 msgid "Certificate and key as the bytes of a PKCS #12 archive. Not in the `repr`."
-msgstr ""
+msgstr "以 PKCS #12 归档的字节形式给出的证书和密钥。不在 `repr` 中。"
 
 #: docs/python/settings.md
 msgid "The password of the archive. Not in the `repr`."
-msgstr ""
+msgstr "归档的密码。不在 `repr` 中。"
 
 #: docs/python/settings.md
 msgid "`None`: an encrypted key is a `ConfigurationError` when connecting"
-msgstr ""
+msgstr "`None`：已加密的密钥在连接时为 `ConfigurationError`"
 
 #: docs/python/settings.md
 msgid "The passphrase of the PEM private key, if it is encrypted. Nothing asks for it on the terminal. Not in the `repr`."
-msgstr ""
+msgstr "PEM 私钥的口令，如果它已加密。不会在终端上询问它。不在 `repr` 中。"
 
 #: docs/python/settings.md
 msgid "`None`: `host`, an IPv6 address without its zone"
-msgstr ""
+msgstr "`None`：`host`，IPv6 地址则不含其区域"
 
 #: docs/python/settings.md
 msgid "`TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`."
@@ -2935,43 +2935,43 @@ msgstr "`TlsVersion.TLS_1_2` 或 `TlsVersion.TLS_1_3`。"
 
 #: docs/python/settings.md
 msgid "`0`: the newest"
-msgstr ""
+msgstr "`0`：最新版本"
 
 #: docs/python/settings.md
 msgid "The newest TLS offered: `TlsVersion.TLS_1_2` or `TlsVersion.TLS_1_3`."
-msgstr ""
+msgstr "所提供的最新 TLS 版本：`TlsVersion.TLS_1_2` 或 `TlsVersion.TLS_1_3`。"
 
 #: docs/python/settings.md
 msgid "`None`: OpenSSL's"
-msgstr ""
+msgstr "`None`：OpenSSL 的默认值"
 
 #: docs/python/settings.md
 msgid "The TLS 1.2 ciphers, in OpenSSL's syntax."
-msgstr ""
+msgstr "TLS 1.2 的密码套件，采用 OpenSSL 的语法。"
 
 #: docs/python/settings.md
 msgid "The TLS 1.3 suites, in OpenSSL's syntax."
-msgstr ""
+msgstr "TLS 1.3 的套件，采用 OpenSSL 的语法。"
 
 #: docs/python/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's syntax (`\"X25519MLKEM768:x25519\"`); `client.tls_details` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "要提供的密钥交换组，采用 OpenSSL 的语法（`\"X25519MLKEM768:x25519\"`）；`client.tls_details` 说明所协商的是哪一个（[后量子 TLS](1)）。"
 
 #: docs/python/settings.md
 msgid "`None`: nothing is checked"
-msgstr ""
+msgstr "`None`：不作任何检查"
 
 #: docs/python/settings.md
 msgid "How to use them: [connecting](1)."
-msgstr ""
+msgstr "如何使用它们：[连接](1)。"
 
 #: docs/python/settings.md
 msgid "Send the messages in HTTPS POST requests, not straight over TLS."
-msgstr ""
+msgstr "在 HTTPS POST 请求中发送消息，而不是直接基于 TLS。"
 
 #: docs/python/settings.md
 msgid "`0`: TTLV"
-msgstr ""
+msgstr "`0`：TTLV"
 
 #: docs/python/settings.md
 msgid "`Encoding.TTLV`, `Encoding.JSON` or `Encoding.XML`."
@@ -2979,11 +2979,11 @@ msgstr "`Encoding.TTLV`、`Encoding.JSON` 或 `Encoding.XML`。"
 
 #: docs/python/settings.md
 msgid "empty: the one the server prefers"
-msgstr ""
+msgstr "空：服务器优先的版本"
 
 #: docs/python/settings.md
 msgid "The KMIP versions to accept (`Version`). The server is asked also if there is one."
-msgstr ""
+msgstr "所接受的 KMIP 版本（`Version`）。只有一个时也会询问服务器。"
 
 #: docs/python/settings.md
 msgid "`None`: one of `versions` is agreed on"
@@ -2991,63 +2991,63 @@ msgstr "`None`：协商 `versions` 中的一个"
 
 #: docs/python/settings.md
 msgid "The KMIP version to speak (`Version`), without asking the server; `versions` does nothing then. From 1.5.0 on."
-msgstr ""
+msgstr "要使用的 KMIP 版本（`Version`），不询问服务器；这时 `versions` 没有任何作用。自 1.5.0 起。"
 
 #: docs/python/settings.md
 msgid "The *Username* of a credential sent with every request."
-msgstr ""
+msgstr "随每个请求发送的凭据的 *Username*。"
 
 #: docs/python/settings.md
 msgid "Its *Password*. Not in the `repr`."
-msgstr ""
+msgstr "它的 *Password*。不在 `repr` 中。"
 
 #: docs/python/settings.md
 msgid "More credentials, of any type, sent with every request: *Credential* structures ([how](1)). Not in the `repr`. From 1.4.0 on."
-msgstr ""
+msgstr "随每个请求发送的更多凭据，可以是任何类型：*Credential* 结构（[做法](1)）。不在 `repr` 中。自 1.4.0 起。"
 
 #: docs/python/settings.md
 msgid "`0`: persistent"
-msgstr ""
+msgstr "`0`：持久连接"
 
 #: docs/python/settings.md
 msgid "`Connection.PERSISTENT`, or `Connection.PER_REQUEST`: one connection per request."
-msgstr ""
+msgstr "`Connection.PERSISTENT`，或 `Connection.PER_REQUEST`：每个请求一个连接。"
 
 #: docs/python/settings.md
 msgid "`None`: 30 seconds"
-msgstr ""
+msgstr "`None`：30 秒"
 
 #: docs/python/settings.md
 msgid "How long to wait for each read and each write (sending a request, each read of its answer), and for the whole TLS handshake. Also for the connection to open, unless `connect_timeout_ms` says otherwise. Negative: forever. 0 is refused, as in the two below."
-msgstr ""
+msgstr "对每次读取和每次写入（发送请求、对其响应的每次读取）以及整个 TLS 握手等待多久。除非由 `connect_timeout_ms` 另行指定，否则也用于打开连接。负数：一直等待。0 会遭到拒绝，下面两项也是如此。"
 
 #: docs/python/settings.md
 msgid "How long to wait for the connection to open (TCP), for each address the host has. Negative: for as long as the system waits."
-msgstr ""
+msgstr "对主机的每个地址，等待连接打开多久（TCP）。负数：等待时间与系统的相同。"
 
 #: docs/python/settings.md
 msgid "The longest a whole exchange may take: writing a request and reading its whole answer. When it passes, the call raises `TimeoutFailure`, and is sent again only as `retry` says. Negative: no bound beyond `timeout_ms`."
-msgstr ""
+msgstr "整个交互最多可以用多长时间：写入请求并读取其全部响应。超过时，调用引发 `TimeoutFailure`，并且只按 `retry` 的指定再次发送。负数：除 `timeout_ms` 之外没有限制。"
 
 #: docs/python/settings.md
 msgid "`None`: forever"
-msgstr ""
+msgstr "`None`：一直等待"
 
 #: docs/python/settings.md
 msgid "How long `Pool.get`, or a request of an `AsyncPool`, waits for a free connection before `PoolTimeout`; then the request has the waits above. Negative: forever too. 0: it does not wait."
-msgstr ""
+msgstr "`Pool.get` 或 `AsyncPool` 的请求等待空闲连接多久，之后为 `PoolTimeout`；然后请求使用上面的各等待时间。负数：也是一直等待。0：不等待。"
 
 #: docs/python/settings.md
 msgid "`None`: once more, at once, the operations that only read"
-msgstr ""
+msgstr "`None`：对只进行读取的操作立即再尝试一次"
 
 #: docs/python/settings.md
 msgid "When to send again after the connection failed ([`Retry`](1))."
-msgstr ""
+msgstr "连接失败之后，何时再次发送（[`Retry`](1)）。"
 
 #: docs/python/settings.md
 msgid "How many more times connecting is tried when the first connection cannot be opened, and the waits ([`Retry`](1); `also` means nothing here). For a server that is starting or restarting ([connecting to a server that is not ready](2))."
-msgstr ""
+msgstr "无法打开第一个连接时，再尝试连接多少次，以及各次等待（[`Retry`](1)；`also` 在这里没有意义）。用于正在启动或重新启动的服务器（[连接到尚未就绪的服务器](2)）。"
 
 #: docs/python/settings.md
 msgid "`None`: none"
@@ -3055,39 +3055,39 @@ msgstr "`None`：没有"
 
 #: docs/python/settings.md
 msgid "Which wins: opening the connection waits `connect_timeout_ms` if it is set and `timeout_ms` if not; everything after it (the handshake, and every request and answer) waits `timeout_ms`, whatever `connect_timeout_ms` says. Each is a bound on one wait, not on the whole call: a call that opens the connection, sends and reads its answer in several reads, or is tried again (`retry`), can take longer than either, and a server that answers a few bytes at a time could stretch an exchange for as long as it liked. `exchange_timeout_ms` (120 seconds by default) bounds each exchange as a whole (a request and its whole answer), on top of `timeout_ms` for each read and write; opening the connection is not part of it. When one runs out the call raises `TimeoutFailure`, and the connection is closed (the next request opens another). One request can have a limit of its own: `Call(exchange_timeout_ms=...)` ([below](1)). Nothing else bounds a call: a call cannot be interrupted from Python ([concurrency](2))."
-msgstr ""
+msgstr "哪个优先：打开连接时，如果设置了 `connect_timeout_ms` 则等待它，否则等待 `timeout_ms`；其后的一切（握手以及每个请求和响应）等待 `timeout_ms`，无论 `connect_timeout_ms` 如何指定。每个都是对单次等待的限制，而不是对整个调用的限制：打开连接、发送请求并分多次读取响应的调用，或再次尝试的调用（`retry`），可能比两者都更久，而每次只响应几个字节的服务器可以任意拉长一次交互。`exchange_timeout_ms`（默认为 120 秒）在每次读取和写入的 `timeout_ms` 之外，对每次交互整体（请求及其全部响应）加以限制；打开连接不属于其中。其中一个耗尽时，调用引发 `TimeoutFailure`，并关闭连接（下一个请求会打开另一个）。单个请求可以有自己的限制：`Call(exchange_timeout_ms=...)`（[见下文](1)）。没有其他内容限制调用：无法从 Python 中断调用（[并发](2)）。"
 
 #: docs/python/settings.md
 msgid "Where KMIP allows two forms, or a server does not follow KMIP, the default is what KMIP says. What a known server needs is its `profile`; a field of `Options` comes before the profile, and the same field of a [`Call`](1) or a [`Batch`](2) before `Options`. `0`, or `None` for `keep_unread_answer`, leaves it unset: the next level decides. Every point, and the same names in the other languages: [profiles.md](3). Which profile a server needs, `client.detect_profile()` asks it, and a profile the library does not have is loaded from a file, `Profile.from_file(path, version)` ([connecting](4)): nothing is applied by itself, the program gives the profile here."
-msgstr ""
+msgstr "在 KMIP 允许两种形式或服务器没有遵循 KMIP 的地方，默认值就是 KMIP 的规定。已知服务器所需的内容就是它的 `profile`；`Options` 的字段优先于 profile，[`Call`](1) 或 [`Batch`](2) 的同名字段优先于 `Options`。`0`（对于 `keep_unread_answer` 为 `None`）表示不设置：由下一级决定。每一处内容以及在其他语言中的相同名称：[profiles.md](3)。服务器需要哪个 profile，由 `client.detect_profile()` 询问它；库所没有的 profile 从文件加载，`Profile.from_file(path, version)`（[连接](4)）：不会自动应用任何内容，由程序在这里给出 profile。"
 
 #: docs/python/settings.md
 msgid "`None`: the standard"
-msgstr ""
+msgstr "`None`：标准"
 
 #: docs/python/settings.md
 msgid "The server's [`Profile`](1), built in or loaded: `Profile.find(\"Cosmian KMS\", \"5.30.0\")`. Its settings apply where these fields are `0`, and the product is declared as `vendors` would."
-msgstr ""
+msgstr "服务器的 [`Profile`](1)，内置的或已加载的：`Profile.find(\"Cosmian KMS\", \"5.30.0\")`。它的设置在以下字段为 `0` 时适用，并像 `vendors` 那样声明产品。"
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or (`EnumerationNames.HEXADECIMAL`) as numbers. Both are always read."
-msgstr ""
+msgstr "在 JSON 和 XML 中，枚举值按名称书写，还是写成数字（`EnumerationNames.HEXADECIMAL`）。两者始终都会读取。"
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether a mask is written by the names of its bits (`\"Encrypt\\|Decrypt\"`) or (`MaskNames.NUMBER`) as its number (`12`). Both are always read."
-msgstr ""
+msgstr "在 JSON 和 XML 中，掩码用各个位的名称书写（`\"Encrypt\\|Decrypt\"`），还是写成数字（`MaskNames.NUMBER`，例如 `12`）。两者始终都会读取。"
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether KMIP's tags are written by name or (`TagNames.HEXADECIMAL`) as numbers (`\"0x420001\"`)."
-msgstr ""
+msgstr "在 JSON 和 XML 中，KMIP 的标签按名称书写，还是写成数字（`TagNames.HEXADECIMAL`，例如 `\"0x420001\"`）。"
 
 #: docs/python/settings.md
 msgid "In JSON, whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are JSON numbers or (`JsonNumbers.HEXADECIMAL`) hexadecimal strings."
-msgstr ""
+msgstr "在 JSON 中，Integer、Long Integer、Interval、Date-Time Extended 和 Boolean 值为 JSON 数字，还是十六进制字符串（`JsonNumbers.HEXADECIMAL`）。"
 
 #: docs/python/settings.md
 msgid "In JSON, whether Date-Time values are ISO 8601 text or (`JsonDateTimes.HEXADECIMAL`) hexadecimal."
-msgstr ""
+msgstr "在 JSON 中，Date-Time 值为 ISO 8601 文本，还是十六进制（`JsonDateTimes.HEXADECIMAL`）。"
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether a structure says its type (`StructureTypes.WRITTEN`)."
@@ -3103,55 +3103,55 @@ msgstr "JSON 或 XML 响应是否也可以使用只在下划线或大小写上�
 
 #: docs/python/settings.md
 msgid "An attribute of a response that is not as KMIP defines it fails the response; with `UnreadableAttributes.KEEP` the response is read without it, and the attribute is kept, as it came, in `unread_attributes`. `Client.set_unreadable_attributes` changes it later."
-msgstr ""
+msgstr "响应中不符合 KMIP 定义的属性会使响应失败；使用 `UnreadableAttributes.KEEP` 时，会在没有它的情况下读取响应，并在 `unread_attributes` 中按到达时的样子保留该属性。`Client.set_unreadable_attributes` 在之后更改它。"
 
 #: docs/python/settings.md
 msgid "`None`: nothing is kept"
-msgstr ""
+msgstr "`None`：不保留任何内容"
 
 #: docs/python/settings.md
 msgid "The start of an answer that arrives whole and cannot be read, kept in the error, up to this many bytes: [below](1). For diagnosing only; no profile sets it."
-msgstr ""
+msgstr "完整到达而无法读取的响应的开头，保留在错误中，最多为该字节数：[见下文](1)。只用于诊断；没有任何 profile 设置它。"
 
 #: docs/python/settings.md
 msgid "Whether a response must be about the object its request named: [below](1). `IdentifierCheck.OFF` does not compare. No profile sets it."
-msgstr ""
+msgstr "响应是否必须涉及其请求所指明的对象：[见下文](1)。`IdentifierCheck.OFF` 不进行比较。没有任何 profile 设置它。"
 
 #: docs/python/settings.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or, with `Negotiation.ONLY_REFUSALS`, ends the agreement with its error. The connection's only: a call cannot change it."
-msgstr ""
+msgstr "无法读取的 *Discover Versions* 响应，是对该版本的拒绝（尝试下一个），还是以其错误结束协商（使用 `Negotiation.ONLY_REFUSALS`）。只属于连接：调用不能更改它。"
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether the items of the `vendors` are written as numbers or (`ExtensionNames.BY_NAME`) by their names."
-msgstr ""
+msgstr "在 JSON 和 XML 中，`vendors` 的条目写成数字，还是按名称书写（`ExtensionNames.BY_NAME`）。"
 
 #: docs/python/settings.md
 msgid "The products the server is ([`Vendor`](1), or the name): [vendors](2). `Client.add_vendor` adds one later."
-msgstr ""
+msgstr "服务器是哪些产品（[`Vendor`](1) 或名称）：[厂商](2)。`Client.add_vendor` 在之后加入一个。"
 
 #: docs/python/settings.md
 msgid "`0`: 16 MiB"
-msgstr ""
+msgstr "`0`：16 MiB"
 
 #: docs/python/settings.md
 msgid "The largest response read, in bytes."
-msgstr ""
+msgstr "所读取的最大响应，以字节为单位。"
 
 #: docs/python/settings.md
 msgid "The deepest nesting of structures read. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "所读取结构的最深嵌套。最多为 128：更大的值按 128 处理，这样任何消息都不能使读取它的线程的栈溢出。"
 
 #: docs/python/settings.md
 msgid "A function given an `Event` for every exchange ([diagnostics](1)). `set_trace` of a `Client` or an `AsyncPool` changes it later."
-msgstr ""
+msgstr "在每次交互时得到一个 `Event` 的函数（[诊断](1)）。`Client` 或 `AsyncPool` 的 `set_trace` 在之后更改它。"
 
 #: docs/python/settings.md
 msgid "Of these, the twelve that a [`Call`](1) also has (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`) change on a connected client with `Client.set_settings` ([below](2)), `vendors` with `Client.add_vendor`, `trace` with `Client.set_trace` and `request_hook` with `Client.set_request_hook`. The rest belongs to the connection, which is open already: TLS, the transport, the version and `negotiation`. A call or a batch says otherwise for itself."
-msgstr ""
+msgstr "其中，[`Call`](1) 也有的十二个设置（`tag_names`、`enumeration_names`、`mask_names`、`extension_names`、`json_numbers`、`json_date_times`、`structure_types`、`xml_namespace`、`text_reading`、`unreadable_attributes`、`keep_unread_answer`、`identifier_check`）在已连接的客户端上用 `Client.set_settings` 更改（[见下文](2)），`vendors` 用 `Client.add_vendor`，`trace` 用 `Client.set_trace`，`request_hook` 用 `Client.set_request_hook`。其余的属于已打开的连接：TLS、传输、版本和 `negotiation`。调用或批处理可以为自己另行指定。"
 
 #: docs/python/settings.md
 msgid "When the server's answer arrives whole but cannot be read (TTLV that is not valid, or JSON or XML that is not KMIP), the client raises `InvalidResponse`, whose message says the reason and where in the answer. Nobody sees the answer itself: a trace is made of messages that were read, and `send_raw` fails the same way. `keep_unread_answer` keeps its start in the error, as `KmipError.unread_answer` ([exceptions](1)):"
-msgstr ""
+msgstr "当服务器的响应完整到达而无法读取时（无效的 TTLV，或不是 KMIP 的 JSON 或 XML），客户端引发 `InvalidResponse`，其消息说明原因以及在响应中的位置。没有人能看到响应自身：跟踪由已读取的消息构成，`send_raw` 也以同样的方式失败。`keep_unread_answer` 在错误中以 `KmipError.unread_answer` 保留其开头（[异常](1)）："
 
 #: docs/python/settings.md
 msgid "`None`, the default"
@@ -3159,23 +3159,23 @@ msgstr "`None`，默认值"
 
 #: docs/python/settings.md
 msgid "What the next level says: a `Call` or `Batch` leaves it unset, and the connection decides; on `Options`, nothing."
-msgstr ""
+msgstr "下一级的指定：`Call` 或 `Batch` 不设置它，由连接决定；在 `Options` 上则没有。"
 
 #: docs/python/settings.md
 msgid "Nothing: a call turns off what the connection keeps. A negative number is refused (`ValueError`)."
-msgstr ""
+msgstr "没有：调用关闭连接所保留的内容。负数会遭到拒绝（`ValueError`）。"
 
 #: docs/python/settings.md
 msgid "Up to that many bytes; a larger number keeps `UnreadAnswer.MAX` (1 MiB)."
-msgstr ""
+msgstr "最多为该字节数；更大的数字保留 `UnreadAnswer.MAX`（1 MiB）。"
 
 #: docs/python/settings.md
 msgid "It is off by default because the answer can hold secrets: a key, a password, data. The kept bytes are in no message, hint, `str`, `repr`, trace or log: only `KmipError.unread_answer` gives them, as Python `bytes` and a `str` that cannot be erased ([safety](1)). Keep it on while diagnosing a server, not in production. It is not a property of a server, so no profile sets it. It also applies to `send_raw`, to a batch, to the asynchronous pool, and to the agreement on the version when the client connects with `negotiation=Negotiation.ONLY_REFUSALS`."
-msgstr ""
+msgstr "它默认关闭，因为响应可能含有机密信息：密钥、密码、数据。所保留的字节不在任何消息、提示、`str`、`repr`、跟踪或日志中：只有 `KmipError.unread_answer` 给出它们，为无法擦除的 Python `bytes` 和 `str`（[安全](1)）。请在诊断服务器期间开启它，不要在生产环境中开启。它不是服务器的特性，因此没有任何 profile 设置它。它还适用于 `send_raw`、批处理、异步连接池，以及客户端使用 `negotiation=Negotiation.ONLY_REFUSALS` 连接时对版本的协商。"
 
 #: docs/python/settings.md
 msgid "KMIP says the response to an operation on one object (Get, Activate, Revoke, Destroy, Encrypt, Decrypt, Sign, Get Attributes and the others whose response returns the *Unique Identifier*) names the object its request named. One that names another raises `InvalidResponse`, whose message names both: the server may have mixed up two requests, and may have done what was asked to either object. In a batch, the request that got such an answer has that error (`BatchResults.get`), and an answer to a request by `Id.placeholder()` or `Id.index(n)` must name an object that an earlier request of the batch returned. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. Nothing changes on the wire."
-msgstr ""
+msgstr "KMIP 规定，对针对单个对象的操作（Get、Activate、Revoke、Destroy、Encrypt、Decrypt、Sign、Get Attributes 以及响应返回 *Unique Identifier* 的其他操作）的响应，要指明其请求所指明的对象。指明另一个对象的响应会引发 `InvalidResponse`，其消息指明两者：服务器可能混淆了两个请求，并且可能已对其中任何一个对象执行了所请求的内容。在批处理中，得到这种响应的请求具有该错误（`BatchResults.get`），而对使用 `Id.placeholder()` 或 `Id.index(n)` 的请求的响应，必须指明由该批处理中先前的请求返回的对象。没有标识符而继续分段操作的请求（它有 *Correlation Value*）不进行比较：它的密钥就是所继续的操作的密钥。所传输的内容没有任何改变。"
 
 #: docs/python/settings.md
 msgid "`0`, the default"
@@ -3183,39 +3183,39 @@ msgstr "`0`，默认值"
 
 #: docs/python/settings.md
 msgid "What the next level says: a `Call` or `Batch` leaves it unset, and the connection decides; on `Options`, `MATCH`."
-msgstr ""
+msgstr "下一级的指定：`Call` 或 `Batch` 不设置它，由连接决定；在 `Options` 上为 `MATCH`。"
 
 #: docs/python/settings.md
 msgid "Nothing is compared: for a server known to write identifiers in a form of its own."
-msgstr ""
+msgstr "不进行任何比较：用于已知以自有形式书写标识符的服务器。"
 
 #: docs/python/settings.md
 msgid "It is set on `Options`, on a connected client with `Client.set_settings`, on a `Call` for one request and on a `Batch` for its message; a call's `MATCH` comes before the connection's `OFF`. No profile sets it. The check runs wherever a response is read: `send_raw`, a batch, and the requests of an `AsyncPool` too ([decision 0029](1))."
-msgstr ""
+msgstr "它可以在 `Options` 上设置，在已连接的客户端上用 `Client.set_settings` 设置，在 `Call` 上为单个请求设置，以及在 `Batch` 上为其消息设置；调用的 `MATCH` 优先于连接的 `OFF`。没有任何 profile 设置它。在读取响应的任何地方都会进行该检查：也包括 `send_raw`、批处理和 `AsyncPool` 的请求（[决策 0029](1)）。"
 
 #: docs/python/settings.md
 msgid "What the [`Settings`](1) say, over what the client had (its `Options`, their profile, and what it was told since). A `Call` still comes first. `Client.set_unreadable_attributes(value)` is the same for that one setting."
-msgstr ""
+msgstr "[`Settings`](1) 的指定，覆盖客户端原有的指定（它的 `Options`、它们的 profile，以及此后对它的指定）。`Call` 仍然最优先。`Client.set_unreadable_attributes(value)` 对该单个设置做同样的事。"
 
 #: docs/python/settings.md
 msgid "The client's settings now, as `Settings`: what it was told and, where it was told nothing, its profile's; `0` where neither says anything, which is the standard."
-msgstr ""
+msgstr "客户端当前的设置，为 `Settings`：对它的指定，没有指定时则为其 profile 的设置；两者都没有指定时为 `0`，即标准。"
 
 #: docs/python/settings.md
 msgid "One more credential in every request from now on, or one fewer (`True` if it was there)."
-msgstr ""
+msgstr "从现在起，在每个请求中增加一个凭据，或减少一个（如果原来有它则为 `True`）。"
 
 #: docs/python/settings.md
 msgid "One more product the server is, as `Options.vendors` says from the start."
-msgstr ""
+msgstr "服务器还是哪个产品，相当于一开始就由 `Options.vendors` 指定。"
 
 #: docs/python/settings.md
 msgid "Another trace or [request hook](1), or `None` for none."
-msgstr ""
+msgstr "另一个跟踪或[请求钩子](1)，或为 `None`，表示没有。"
 
 #: docs/python/settings.md
 msgid "A client is used by one call at a time: `set_settings` from another thread waits for the call in progress, and the new settings apply to the calls that start after it returns, and to the connections the client opens again. On a client lent by a `Pool` they last until it is given back: the pool lends it again with its own `Options`. A `Pool` has no settings to change once made, since every thread shares them: a request that needs others says so with `call=Call(...)` ([concurrency](1)). An `AsyncPool` has the same methods; they do not wait, and change it for every task ([changing the pool](2))."
-msgstr ""
+msgstr "客户端一次由一个调用使用：从另一个线程调用 `set_settings` 会等待正在进行的调用，新的设置适用于它返回之后开始的调用，以及客户端重新打开的连接。在由 `Pool` 借出的客户端上，它们持续到归还该客户端：连接池再次借出它时使用自己的 `Options`。`Pool` 创建之后没有可以更改的设置，因为每个线程都共用它们：需要其他设置的请求用 `call=Call(...)` 指定（[并发](1)）。`AsyncPool` 有同样的方法；它们不等待，并为每个任务更改设置（[更改连接池](2)）。"
 
 #: docs/python/settings.md
 msgid "What `repr` shows"
@@ -3223,23 +3223,23 @@ msgstr "`repr` 显示什么"
 
 #: docs/python/settings.md
 msgid "`0`: never"
-msgstr ""
+msgstr "`0`：绝不"
 
 #: docs/python/settings.md
 msgid "How many times more, at most. At 0 the other fields mean nothing: one that is given is refused (`ValueError`)."
-msgstr ""
+msgstr "最多再尝试多少次。为 0 时其他字段没有意义：给出其中之一会遭到拒绝（`ValueError`）。"
 
 #: docs/python/settings.md
 msgid "`0`: at once"
-msgstr ""
+msgstr "`0`：立即"
 
 #: docs/python/settings.md
 msgid "How long to wait before the first, in milliseconds."
-msgstr ""
+msgstr "第一次之前等待多久，以毫秒为单位。"
 
 #: docs/python/settings.md
 msgid "`30_000`: 30 seconds"
-msgstr ""
+msgstr "`30_000`：30 秒"
 
 #: docs/python/settings.md
 msgid "Operations (`Operation`) sent again besides those that only read."
@@ -3247,139 +3247,139 @@ msgstr "除只进行读取的操作之外，还会再次发送的操作（`Opera
 
 #: docs/python/settings.md
 msgid "`Options(retry=None)`, the default, is one more attempt at once; a `Retry` given replaces it, so `Retry()` with its own defaults is **never**. What is sent again, and why only what only reads: [connections.md](1)."
-msgstr ""
+msgstr "默认的 `Options(retry=None)` 表示立即再尝试一次；给出的 `Retry` 会代替它，因此使用自身默认值的 `Retry()` 表示**绝不**。什么会再次发送，以及为什么只针对只进行读取的内容：[connections.md](1)。"
 
 #: docs/python/settings.md
 msgid "`\"Cosmian KMS\"`, or its first word, `\"cosmian\"`."
-msgstr ""
+msgstr "`\"Cosmian KMS\"`，或它的第一个词 `\"cosmian\"`。"
 
 #: docs/python/settings.md
 msgid "`None`: any"
-msgstr ""
+msgstr "`None`：任何版本"
 
 #: docs/python/settings.md
 msgid "The version of the product, `(major, minor, patch)`. With it, what that version does not have is refused before it is sent."
-msgstr ""
+msgstr "产品的版本，`(major, minor, patch)`。给出时，该版本所没有的内容会在发送之前遭到拒绝。"
 
 #: docs/python/settings.md
 msgid "A server product at one version, whose settings the library keeps: built into the library, or loaded from a file ([profiles.md](1)). A frozen dataclass."
-msgstr ""
+msgstr "单个版本的服务器产品，由库保存其设置：内置在库中，或从文件加载（[profiles.md](1)）。为冻结的 dataclass。"
 
 #: docs/python/settings.md
 msgid "The profile, or `InvalidArgument` if the library has none: the message names the products it has or the versions it knows, and suggests the nearest older one to ask for explicitly. The product is its name in any case (`\"Cosmian KMS\"`) or its name, in lower case with `_` between its words (`\"cosmian_kms\"`); the profile found has the product's own name."
-msgstr ""
+msgstr "该 profile；如果库没有它，则为 `InvalidArgument`：消息指明它所具有的产品或所知道的版本，并建议可以明确要求的最接近的更旧版本。产品为其名称，不区分大小写（`\"Cosmian KMS\"`），或小写并用 `_` 分隔各词的名称（`\"cosmian_kms\"`）；所找到的 profile 使用产品自己的名称。"
 
 #: docs/python/settings.md
 msgid "Every profile the library has, one per product and version: the built-in ones, then those loaded, in the order they were loaded. Read again at each call, so it has those loaded since."
-msgstr ""
+msgstr "库所具有的每个 profile，每个产品和版本一个：先是内置的，然后是已加载的，按加载的顺序。每次调用时重新读取，因此包括此后加载的 profile。"
 
 #: docs/python/settings.md
 msgid "Which profile the server that gave an answer to *Query* needs: a `DetectedProfile`, as `client.detect_profile()` gives ([connecting](1))."
-msgstr ""
+msgstr "给出某个 *Query* 响应的服务器需要哪个 profile：一个 `DetectedProfile`，与 `client.detect_profile()` 所给出的相同（[连接](1)）。"
 
 #: docs/python/settings.md
 msgid "A profile from a file or a text, for the rest of the program ([connecting](1)); a refusal is `InvalidArgument` with the line and the key."
-msgstr ""
+msgstr "来自文件或文本的 profile，用于程序的其余部分（[连接](1)）；拒绝为带有行和键的 `InvalidArgument`。"
 
 #: docs/python/settings.md
 msgid "The product, as people call it: `\"Cosmian KMS\"`."
-msgstr ""
+msgstr "产品，按人们的称呼：`\"Cosmian KMS\"`。"
 
 #: docs/python/settings.md
 msgid "The version: `\"5.30.0\"`."
-msgstr ""
+msgstr "版本：`\"5.30.0\"`。"
 
 #: docs/python/settings.md
 msgid "The product in lower case with `_` between its words, which `find` also accepts, and the name of its Rust function if it is built in: `\"cosmian_kms\"`."
-msgstr ""
+msgstr "小写并用 `_` 分隔各词的产品名称，`find` 也接受它；如果是内置的，也是其 Rust 函数的名称：`\"cosmian_kms\"`。"
 
 #: docs/python/settings.md
 msgid "Whether it is built into the library; `False` for one loaded."
-msgstr ""
+msgstr "它是否内置在库中；对于已加载的为 `False`。"
 
 #: docs/python/settings.md
 msgid "Where what it sets was measured: the `source` of its file."
-msgstr ""
+msgstr "它所设置的内容是在哪里实测的：其文件的 `source`。"
 
 #: docs/python/settings.md
 msgid "How the server says it is the product in its answer to *Query*: a `ProfileIdentity` (`vendor_identification`, `server_name`, `product_name`, `version_from`), or `None` if the profile does not say."
-msgstr ""
+msgstr "服务器在对 *Query* 的响应中如何说明自己是该产品：一个 `ProfileIdentity`（`vendor_identification`、`server_name`、`product_name`、`version_from`）；如果 profile 没有说明，则为 `None`。"
 
 #: docs/python/settings.md
 msgid "The product whose extensions the connection is told, at the profile's version (`Vendor(\"Cosmian KMS\", (5, 30, 0))`), or `None`."
-msgstr ""
+msgstr "告知连接使用其扩展的产品，为 profile 的版本（`Vendor(\"Cosmian KMS\", (5, 30, 0))`），或 `None`。"
 
 #: docs/python/settings.md
 msgid "What it sets, each a `ProfileEntry`: `setting` (`\"mask_names\"`), `value` (`MaskNames.NUMBER`), `since` and `until` (the versions of the product that need it; `until` is `None` when the later ones do too), and `note`, a `ProfileNote` with why: `date`, `change`, `reason`, `standard`, `tested`."
-msgstr ""
+msgstr "它设置什么，每项为一个 `ProfileEntry`：`setting`（`\"mask_names\"`）、`value`（`MaskNames.NUMBER`）、`since` 和 `until`（需要它的产品版本；如果之后的版本也需要，则 `until` 为 `None`），以及 `note`，即说明原因的 `ProfileNote`：`date`、`change`、`reason`、`standard`、`tested`。"
 
 #: docs/python/settings.md
 msgid "What it sets, as [`Settings`](1)."
-msgstr ""
+msgstr "它设置什么，为 [`Settings`](1)。"
 
 #: docs/python/settings.md
 msgid "What it says of the agreement on the version (`Negotiation`), or `0`."
-msgstr ""
+msgstr "它对版本协商的指定（`Negotiation`），或为 `0`。"
 
 #: docs/python/settings.md
 msgid "A `Profile` made directly, without `find`, is checked when the client is made: an unknown one is `InvalidArgument` then, `Options.profile: ...`; its methods raise the same."
-msgstr ""
+msgstr "不使用 `find` 而直接创建的 `Profile`，会在创建客户端时检查：未知的 profile 这时为 `InvalidArgument`，`Options.profile: ...`；它的各方法也会引发同样的异常。"
 
 #: docs/python/settings.md
 msgid "`Settings` holds the twelve settings that a call can also give (`tag_names`, `enumeration_names`, `mask_names`, `extension_names`, `json_numbers`, `json_date_times`, `structure_types`, `xml_namespace`, `text_reading`, `unreadable_attributes`, `keep_unread_answer`, `identifier_check`), each `0` (`None` for `keep_unread_answer`) or the value of the field of `Options` of the same name: for a program that reads them from its configuration. A frozen dataclass; `negotiation` is not in it, since the version is agreed once, when the connection opens. No profile sets `keep_unread_answer` or `identifier_check`, so `profile.settings()` never says them."
-msgstr ""
+msgstr "`Settings` 含有调用也可以给出的十二个设置（`tag_names`、`enumeration_names`、`mask_names`、`extension_names`、`json_numbers`、`json_date_times`、`structure_types`、`xml_namespace`、`text_reading`、`unreadable_attributes`、`keep_unread_answer`、`identifier_check`），每个为 `0`（对于 `keep_unread_answer` 为 `None`）或 `Options` 同名字段的值：用于从自己的配置中读取它们的程序。为冻结的 dataclass；`negotiation` 不在其中，因为版本只在打开连接时协商一次。没有任何 profile 设置 `keep_unread_answer` 或 `identifier_check`，因此 `profile.settings()` 绝不会指定它们。"
 
 #: docs/python/settings.md
 msgid "These settings, and those of `fallback` for what these do not say: a call's over a connection's."
-msgstr ""
+msgstr "这些设置，而对于它们没有指定的内容则使用 `fallback` 的设置：例如调用的设置覆盖连接的设置。"
 
 #: docs/python/settings.md
 msgid "A copy of the `Options` with what `settings` says over its fields."
-msgstr ""
+msgstr "`Options` 的副本，其各字段由 `settings` 的指定覆盖。"
 
 #: docs/python/settings.md
 msgid "The same for a [`Call`](1)."
-msgstr ""
+msgstr "对 [`Call`](1) 做同样的事。"
 
 #: docs/python/settings.md
 msgid "The same for a [`Batch`](1), in place."
-msgstr ""
+msgstr "对 [`Batch`](1) 就地做同样的事。"
 
 #: docs/python/settings.md
 msgid "A connected client's ([above](1))."
-msgstr ""
+msgstr "已连接的客户端的设置（[见上文](1)）。"
 
 #: docs/python/settings.md
 msgid "`0`: not said (a server takes it as Prohibited)"
-msgstr ""
+msgstr "`0`：没有指定（服务器将其视为 Prohibited）"
 
 #: docs/python/settings.md
 msgid "`AsynchronousIndicator`: whether the server may answer later ([batches](1))."
-msgstr ""
+msgstr "`AsynchronousIndicator`：服务器是否可以稍后响应（[批处理](1)）。"
 
 #: docs/python/settings.md
 msgid "Items with a vendor's tag, sent after the request's fields."
-msgstr ""
+msgstr "带有厂商标签的条目，在请求的各字段之后发送。"
 
 #: docs/python/settings.md
 msgid "Send enumeration values as given, without checking that the version has them."
-msgstr ""
+msgstr "按所给的内容发送枚举值，而不检查该版本是否具有它们。"
 
 #: docs/python/settings.md
 msgid "`0`, or `None` for `keep_unread_answer`: what the connection says"
-msgstr ""
+msgstr "`0`，对于 `keep_unread_answer` 为 `None`：连接的指定"
 
 #: docs/python/settings.md
 msgid "This request's own settings, before those of `Options` and its profile: the [fields of `Options`](1) of the same names, with the same values. `negotiation` is not among them: the version is agreed once, for the connection."
-msgstr ""
+msgstr "该请求自己的设置，优先于 `Options` 及其 profile 的设置：即同名的 [`Options` 字段](1)，值也相同。`negotiation` 不在其中：版本为连接协商一次。"
 
 #: docs/python/settings.md
 msgid "`None`: what the connection says"
-msgstr ""
+msgstr "`None`：连接的指定"
 
 #: docs/python/settings.md
 msgid "The longest the exchange of this request may take, in milliseconds, instead of `Options.exchange_timeout_ms`; negative: no limit. When it passes the call raises `TimeoutFailure` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limit_next_exchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it."
-msgstr ""
+msgstr "该请求的交互最多可以用多长时间，以毫秒为单位，代替 `Options.exchange_timeout_ms`；负数：没有限制。超过时，调用引发 `TimeoutFailure`，并关闭连接；服务器仍可能执行所请求的内容。在程序自己的传输上（`Client.over`），除非该传输有 `limit_next_exchange`，否则调用会在发送任何内容之前失败。基于这种传输的 `AsyncPool`（`AsyncPool.over`）则可以限制它。"
 
 #: docs/python/settings.md
 msgid "What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.message_extensions` gives them to one request. From 1.5.0 on."
@@ -3387,35 +3387,35 @@ msgstr "厂商允许客户端在载荷之外为请求附加的内容（[vendors.
 
 #: docs/python/settings.md
 msgid "A call that keeps it while the connection does not, and what it prints: [diagnostics](1)."
-msgstr ""
+msgstr "连接不保留而由调用保留它的例子，以及它所输出的内容：[诊断](1)。"
 
 #: docs/python/settings.md
 msgid "`validate_request`, `preview_request`, `send` and `send_raw` take the same `Call`, and so do the methods of an `AsyncPool`."
-msgstr ""
+msgstr "`validate_request`、`preview_request`、`send` 和 `send_raw` 接受同样的 `Call`，`AsyncPool` 的各方法也是如此。"
 
 #: docs/python/settings.md
 msgid "It has the fields of a `Call` (`values_as_given` from 1.5.0 on, for the requests added after it is set) but `extensions`, which the method `batch.extensions(receipt, items)` gives to one request."
-msgstr ""
+msgstr "它具有 `Call` 的各字段（`values_as_given` 自 1.5.0 起提供，用于设置它之后加入的请求），但 `extensions` 除外，由方法 `batch.extensions(receipt, items)` 把它们交给一个请求。"
 
 #: docs/python/settings.md
 msgid "`0`: not said (KMIP: stop)"
-msgstr ""
+msgstr "`0`：没有指定（KMIP：停止）"
 
 #: docs/python/settings.md
 msgid "`BatchErrorContinuationOption`: `STOP`, `CONTINUE` or `UNDO` after a request fails."
-msgstr ""
+msgstr "`BatchErrorContinuationOption`：在某个请求失败之后使用 `STOP`、`CONTINUE` 或 `UNDO`。"
 
 #: docs/python/settings.md
 msgid "`0`: not said"
-msgstr ""
+msgstr "`0`：没有指定"
 
 #: docs/python/settings.md
 msgid "`AsynchronousIndicator`, for the whole batch."
-msgstr ""
+msgstr "`AsynchronousIndicator`，用于整个批处理。"
 
 #: docs/python/settings.md
 msgid "The settings of the message of the batch, as those of a [`Call`](1); keyword arguments of `Batch(...)`, and attributes."
-msgstr ""
+msgstr "批处理消息的设置，与 [`Call`](1) 的设置相同；为 `Batch(...)` 的关键字参数，也是属性。"
 
 #: docs/python/settings.md
 msgid "The longest the exchange of the batch may take, as that of a [`Call`](1)."

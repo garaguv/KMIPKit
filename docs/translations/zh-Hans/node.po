@@ -1863,7 +1863,7 @@ msgstr ""
 
 #: docs/node/errors.md
 msgid "`nothingWasSent` says"
-msgstr ""
+msgstr "由 `nothingWasSent` 说明"
 
 #: docs/node/errors.md
 msgid "The server did not answer in time. From `listener.accept()`: no server connected in time; accept again."
@@ -2055,7 +2055,7 @@ msgstr ""
 
 #: docs/node/errors.md
 msgid "These are not a `KmipError` and have no `nothingWasSent`: nothing was sent."
-msgstr ""
+msgstr "它们不是 `KmipError`，也没有 `nothingWasSent`：没有发送任何内容。"
 
 #: docs/node/errors.md
 msgid "What a function of a handler throws refuses the request of the server ([answering the server](1)). What a trace or a log function throws has nobody waiting for it: it is a warning of the process (`process.on('warning')`), named `KmipkitWarning`, and the call goes on. That of a trace says `a trace failed; the call goes on`, with what it threw."
@@ -2067,7 +2067,7 @@ msgstr ""
 
 #: docs/node/errors.md
 msgid "*Locate* that finds nothing: `uniqueIdentifiers` is `null` or empty."
-msgstr ""
+msgstr "没有找到任何内容的 *Locate*：`uniqueIdentifiers` 为 `null` 或空。"
 
 #: docs/node/errors.md
 msgid "A request of a batch that failed: `sendBatch` resolves, and `results.get(receipt)` throws the error of that request ([batches](1))."
