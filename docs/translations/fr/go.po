@@ -4563,7 +4563,7 @@ msgstr ""
 
 #: docs/go/probe.md
 msgid "`Options` with `Host`, the fields of TLS, the waiting (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` and `Credentials`, `HTTPSPath`, and in `Versions` the versions to measure. The probe decides everything else itself: any other field that is set is refused, by its name."
-msgstr ""
+msgstr "Des `Options` avec `Host`, les champs de TLS, les attentes (`Timeout`, `ConnectTimeout`, `ExchangeTimeout`), `MaxMessageSize`, `MaxDepth`, `Username`, `Password` et `Credentials`, `HTTPSPath`, et dans `Versions` les versions à mesurer. La sonde décide elle-même de tout le reste : tout autre champ fixé est refusé, par son nom."
 
 #: docs/go/probe.md
 msgid "Which ways of talking to the server to measure (`ProbeTransport`): `ProbeTransportTTLVTLS`, `ProbeTransportTTLVHTTPS`, `ProbeTransportJSONHTTPS`, `ProbeTransportXMLHTTPS`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
