@@ -3,11 +3,11 @@ msgstr "Language: pt-BR\nContent-Type: text/plain; charset=UTF-8\nContent-Transf
 
 #: docs/csharp.md
 msgid "KMIPKit for C# (.NET)"
-msgstr ""
+msgstr "KMIPKit para C# (.NET)"
 
 #: docs/csharp.md
 msgid "`KmipKit` is a client library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A program uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written. It works from any .NET language that calls C# (F#, VB.NET)."
-msgstr ""
+msgstr "`KmipKit` é uma biblioteca cliente de [KMIP](1), o protocolo da OASIS que falam os servidores de gerenciamento de chaves (KMS, front-ends de HSM). Um programa a usa para que um servidor crie, guarde, entregue e use chaves, certificados e segredos, sem saber como o protocolo é escrito. Funciona a partir de qualquer linguagem de .NET que chame C# (F#, VB.NET)."
 
 #: docs/csharp.md
 msgid "Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](1)); the 22 asked most also start with a shortcut named as in Rust (24 in all), `client.CreateAesKey(256).WithName(\"k\").Send()` ([shortcuts](2)). The server-to-client ones are answered ([guide](3))."
@@ -15,87 +15,87 @@ msgstr "Toda operação do cliente para o servidor dessas versões é um método
 
 #: docs/csharp.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by `SslStream` or `HttpClient`."
-msgstr ""
+msgstr "TTLV, JSON ou XML; diretamente sobre TLS (porta 5696) ou como requisições HTTPS. TLS 1.2 e 1.3, pelo OpenSSL dentro da biblioteca nativa, não por `SslStream` nem `HttpClient`."
 
 #: docs/csharp.md
 msgid "A blocking `Client`, disposed with `using`. A `Pool` for threads. An `AsyncPool` whose methods return `Task<T>` and implements `IAsyncDisposable`."
-msgstr ""
+msgstr "Um `Client` bloqueante, descartado com `using`. Um `Pool` para threads. Um `AsyncPool` cujos métodos retornam `Task<T>` e que implementa `IAsyncDisposable`."
 
 #: docs/csharp.md
 msgid "The Rust library of this project behind its [C ABI](1), called through source-generated `[LibraryImport(\"kmipkit_c\")]` P/Invoke and `[UnmanagedCallersOnly]` callbacks. No C glue code, and NativeAOT compatible (`IsAotCompatible=true`)."
-msgstr ""
+msgstr "A biblioteca Rust deste projeto atrás de sua [ABI de C](1), chamada através de P/Invoke `[LibraryImport(\"kmipkit_c\")]` gerado como código-fonte e de funções de callback `[UnmanagedCallersOnly]`. Sem código C de ligação, e compatível com NativeAOT (`IsAotCompatible=true`)."
 
 #: docs/csharp.md
 msgid ".NET 8 (LTS) or later. The native library `kmipkit_c`: inside the package from 1.1.0 on, for the five platforms of a release; otherwise the archive of a C release, or built from this repository (Rust 1.94, OpenSSL 3 with its headers, a C compiler: [platforms.md](1))."
-msgstr ""
+msgstr ".NET 8 (LTS) ou posterior. A biblioteca nativa `kmipkit_c`: dentro do pacote a partir da 1.1.0, para as cinco plataformas de uma release; senão, o pacote compactado de uma release de C, ou compilada a partir deste repositório (Rust 1.94, OpenSSL 3 com seus headers, um compilador de C: [platforms.md](1))."
 
 #: docs/csharp.md
 msgid "64-bit only. The tests run on Linux x86-64, macOS arm64 and Windows x86-64, with .NET 8, on every change ([where it is tested](1))."
-msgstr ""
+msgstr "Só 64 bits. Os testes são executados em Linux x86-64, macOS arm64 e Windows x86-64, com .NET 8, a cada mudança ([onde é testado](1))."
 
 #: docs/csharp.md
 msgid "Zero external NuGet runtime dependencies: only the .NET 8 BCL. One native library: the package's (from 1.1.0 on) uses the system's OpenSSL 3 on Linux if there is one, and its own otherwise and on macOS and Windows; built from source, it links to the system's ([which OpenSSL](1))."
-msgstr ""
+msgstr "Nenhuma dependência externa de NuGet em tempo de execução: só a BCL do .NET 8. Uma biblioteca nativa: a do pacote (a partir da 1.1.0) usa o OpenSSL 3 do sistema em Linux se há um, e senão o seu próprio, como em macOS e Windows; compilada a partir do código-fonte, é linkada com o do sistema ([qual OpenSSL](1))."
 
 #: docs/csharp.md
 msgid "Pure managed C#. A key store, or a provider that `SslStream` could use: the operations are the server's. Two classes of `System.Security.Cryptography`, [`KmipRsa` and `KmipECDsa`](1), use keys that stay in the KMS. What is computed in the program is [envelope encryption and the blind index](2), what needs only the public key of those two classes, of a `KmipEd25519` or of a [`JwsKey`](3), and the hash of a long message to sign. An Ed25519 key, for which .NET has no class, is a [`KmipEd25519`](4). A KMIP server."
-msgstr ""
+msgstr "C# gerenciado puro. Um repositório de chaves, ou um provider que `SslStream` pudesse usar: as operações são do servidor. Duas classes de `System.Security.Cryptography`, [`KmipRsa` e `KmipECDsa`](1), usam chaves que ficam no KMS. O que se calcula no programa é a [criptografia de envelope e o índice cego](2), o que só precisa da chave pública dessas duas classes, de uma `KmipEd25519` ou de uma [`JwsKey`](3), e o hash de uma mensagem longa a assinar. Uma chave Ed25519, para a qual .NET não tem uma classe, é uma [`KmipEd25519`](4). Um servidor KMIP."
 
 #: docs/csharp.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.5.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](3)). See [stability](4)."
-msgstr ""
+msgstr "Versão 1.5.1 (a primeira release estável foi a 1.0.0): no NuGet como `KmipKit`, com a tag `csharp-v1.5.1`, com um [registro de mudanças](1). O pacote precisa de uma `kmipkit_c` da mesma ABI (`Abi.AbiVersion`, 2), publicada à parte como `c-v1.5.1` ([releases](2)). Só uma versão MAJOR quebra um programa, menos a 1.5.0, a única exceção. Testado até agora contra três servidores reais ([o que foi testado](3)). Veja [estabilidade](4)."
 
 #: docs/csharp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
-msgstr ""
+msgstr "Para usá-lo a partir de outra linguagem: [Rust](1), [C](2), [Java](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
 
 #: docs/csharp.md
 msgid "`KmipKit` is on [NuGet](1). Add it to your project, of .NET 8 or later:"
-msgstr ""
+msgstr "`KmipKit` está no [NuGet](1). Acrescente-o a seu projeto, de .NET 8 ou posterior:"
 
 #: docs/csharp.md
 msgid "Or in your `.csproj`:"
-msgstr ""
+msgstr "Ou em seu `.csproj`:"
 
 #: docs/csharp.md
 msgid "From 1.1.0 on the package carries the native library `kmipkit_c` for `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` and `win-x64`, and `dotnet run` is all it takes. On Linux it uses the system's OpenSSL 3 if it is installed, and a library with OpenSSL inside if not; on macOS and Windows, its own. `Kmip.OpenSslVersion` says which. A library of your own (`KMIPKIT_LIBRARY`, `Kmip.LoadLibrary(path)`, or next to the program) comes first; up to 1.0.0 it was needed, as the package had none ([finding the native library](1))."
-msgstr ""
+msgstr "A partir da 1.1.0 o pacote leva a biblioteca nativa `kmipkit_c` para `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` e `win-x64`, e basta `dotnet run`. Em Linux ela usa o OpenSSL 3 do sistema se está instalado, e senão uma biblioteca com o OpenSSL dentro; em macOS e Windows, o seu próprio. `Kmip.OpenSslVersion` diz qual. Uma biblioteca sua (`KMIPKIT_LIBRARY`, `Kmip.LoadLibrary(path)`, ou ao lado do programa) vem primeiro; até a 1.0.0 era necessária, já que o pacote não tinha nenhuma ([encontrar a biblioteca nativa](1))."
 
 #: docs/csharp.md
 msgid "**From source**, for another platform or a commit that is not released: with Rust, OpenSSL 3 with its headers, and the .NET 8 SDK installed,"
-msgstr ""
+msgstr "**A partir do código-fonte**, para outra plataforma ou um commit que não foi publicado: com Rust, OpenSSL 3 com seus headers, e o SDK do .NET 8 instalados,"
 
 #: docs/csharp.md
 msgid "If the Rust build does not find OpenSSL, see [troubleshooting](1)."
-msgstr ""
+msgstr "Se a compilação de Rust não encontra o OpenSSL, veja [solução de problemas](1)."
 
 #: docs/csharp.md
 msgid "[Installing and running](1) has the rest: NuGet and local packages, [from a release's files](2), [finding the native library](3), NativeAOT compatibility, what to ship, and the systems tested."
-msgstr ""
+msgstr "[Instalar e executar](1) tem o resto: NuGet e pacotes locais, [a partir dos arquivos de uma release](2), [encontrar a biblioteca nativa](3), a compatibilidade com NativeAOT, o que distribuir, e os sistemas testados."
 
 #: docs/csharp.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is what [`examples/Quickstart.cs`](1) does, written here as the `Program.cs` of a new project; the example also takes the server's profile from `KMIP_PROFILE`."
-msgstr ""
+msgstr "Um programa inteiro: conectar, fazer o servidor criar uma chave, lê-la de volta, destruí-la. É o que faz [`examples/Quickstart.cs`](1), escrito aqui como o `Program.cs` de um projeto novo; o exemplo também toma o perfil do servidor de `KMIP_PROFILE`."
 
 #: docs/csharp.md
 msgid "**A server that does not follow KMIP in everything** needs its profile: the settings the library has for that product and version, so that the program itself stays standard. For Cosmian KMS 5.30.0, which writes some attributes and names its own way, pass it via `ClientOptions.WithProfile`:"
-msgstr ""
+msgstr "**Um servidor que não segue o KMIP em tudo** precisa de seu perfil: as configurações que a biblioteca tem para esse produto e versão, para que o próprio programa continue conforme ao padrão KMIP. Para o Cosmian KMS 5.30.0, que escreve alguns atributos e nomes à sua maneira, dê-o com `ClientOptions.WithProfile`:"
 
 #: docs/csharp.md
 msgid "Without a profile, the client speaks standard KMIP. The products and versions the library has profiles for, and what each sets, are in [a server's profile](1). When a server refuses something a profile fixes, the error's hint names the profile. `client.DetectProfile()` asks a server which product it is and names its profile, only as a suggestion, and a profile the library does not have is loaded from its file ([detecting and loading](2))."
-msgstr ""
+msgstr "Sem um perfil, o cliente fala o KMIP padrão. Os produtos e versões para os quais a biblioteca tem perfis, e o que cada um define, estão em [o perfil de um servidor](1). Quando um servidor recusa algo que um perfil corrige, a dica do erro nomeia o perfil. `client.DetectProfile()` pergunta a um servidor qual produto ele é e nomeia seu perfil, só como uma sugestão, e um perfil que a biblioteca não tem é carregado de seu arquivo ([detectar e carregar](2))."
 
 #: docs/csharp.md
 msgid "That one is a missing `KMIP_CA`. A `DllNotFoundException` is the native library not found. These and the others that come up first are in [troubleshooting](1)."
-msgstr ""
+msgstr "Esse é um `KMIP_CA` que falta. Uma `DllNotFoundException` é a biblioteca nativa não encontrada. Estes e os outros que aparecem primeiro estão em [solução de problemas](1)."
 
 #: docs/csharp.md
 msgid "The shortcuts are the Rust client's calls, with the same names in PascalCase (`create_aes_key` is `CreateAesKey`), for the 24 requests programs write most ([shortcuts](1)). Under each is the request form, which every one of the sixty-odd operations has: a request class per operation, with a property and fluent `With...` setter per field of KMIP, given to the method of its operation. The shortcut above builds exactly this request:"
-msgstr ""
+msgstr "Os atalhos são as chamadas do cliente de Rust, com os mesmos nomes em PascalCase (`create_aes_key` é `CreateAesKey`), para as 24 requisições que os programas mais escrevem ([atalhos](1)). Debaixo de cada um está a forma com requisição, que todas as mais de sessenta operações têm: uma classe de requisição por operação, com uma propriedade e um setter encadeável `With...` por campo do KMIP, dada ao método de sua operação. O atalho acima monta exatamente esta requisição:"
 
 #: docs/csharp.md
 msgid "**`Client`** is one connection to one server. It is made by `Client.Connect(options)`; `ClientOptions` is where everything about the connection is said, once ([every setting](1)). It implements `IDisposable`."
-msgstr ""
+msgstr "**`Client`** é uma conexão com um servidor. É criado por `Client.Connect(options)`; `ClientOptions` é onde se diz tudo sobre a conexão, uma só vez ([todas as configurações](1)). Implementa `IDisposable`."
 
 #: docs/csharp.md
 msgid "**A request** is a plain object: `CreateRequest`, `GetRequest`... A shortcut fills one (`.Request` gives it). Nothing happens until it is sent. Before that it can be checked (`.Validate()`, `client.ValidateRequest(request)`) and printed (`.Preview()`, `client.PreviewRequest(request)`) without a server ([diagnostics](1))."
@@ -103,11 +103,11 @@ msgstr "**Uma requisição** é um objeto simples: `CreateRequest`, `GetRequest`
 
 #: docs/csharp.md
 msgid "**A response** is an immutable managed object with the fields the specification gives that operation: `response.UniqueIdentifier`, `response.Object`, `response.Data`. It is a copy in .NET memory: it stays valid after the client is disposed."
-msgstr ""
+msgstr "**Uma resposta** é um objeto gerenciado imutável com os campos que a especificação dá a essa operação: `response.UniqueIdentifier`, `response.Object`, `response.Data`. É uma cópia na memória de .NET: continua válida depois de o cliente ser descartado."
 
 #: docs/csharp.md
 msgid "**An error** is a `KmipException`: a `KmipServerException` if the server answered and refused, a `KmipLibraryException` if there was no answer to act on. `error.Kind` says which kind it is, and `error.Hint` what may fix it ([errors](1))."
-msgstr ""
+msgstr "**Um erro** é uma `KmipException`: uma `KmipServerException` se o servidor respondeu e recusou, uma `KmipLibraryException` se não houve uma resposta sobre a qual agir. `error.Kind` diz de que tipo é, e `error.Hint` o que pode corrigi-lo ([erros](1))."
 
 #: docs/csharp.md
 msgid "**The numbers of the protocol** (tags, enumeration values, mask bits) are `uint` constants in `KmipKit.Spec`: `ObjectType.SymmetricKey`, `Tag.CryptographicLength`. A structure of KMIP that is not a field of a request is an `Item`; the attributes of an object are an `Attributes` list ([requests, responses, attributes and items](1))."
@@ -115,11 +115,11 @@ msgstr "**Os números do protocolo** (tags, valores de enumerações, bits de m�
 
 #: docs/csharp.md
 msgid "The names are the specification's in C# PascalCase: *Re-key* is `client.ReKey(key)` and `client.ReKey(new ReKeyRequest())`, *Unique Identifier* is `UniqueIdentifier`, *Import* is `client.Import(...)`, and *PKCS#11* *Interface* is `Pkcs11Request.Interface`."
-msgstr ""
+msgstr "Os nomes são os da especificação no PascalCase de C#: *Re-key* é `client.ReKey(key)` e `client.ReKey(new ReKeyRequest())`, *Unique Identifier* é `UniqueIdentifier`, *Import* é `client.Import(...)`, e *Interface* de *PKCS#11* é `Pkcs11Request.Interface`."
 
 #: docs/csharp.md
 msgid "In the pages of this guide, a fragment that is not a whole method takes these as given: `client` (a connected `Client`), `options` (a `ClientOptions`), `key`, `privateKey`, `publicKey`, `certificate` and `wrappingKey` (identifiers, as `string`), `data` and `signature` (`byte[]`), `handler` (a `Handler`), `pool` (an `AsyncPool`) and `cancellationToken`, with `using KmipKit;`, `using KmipKit.Spec;` and, besides those a new project has, the namespaces of .NET `System.Buffers.Binary`, `System.Collections.Concurrent` and `System.Security.Cryptography`."
-msgstr ""
+msgstr "Nas páginas deste guia, um fragmento que não é um método inteiro dá por dados estes: `client` (um `Client` conectado), `options` (um `ClientOptions`), `key`, `privateKey`, `publicKey`, `certificate` e `wrappingKey` (identificadores, como `string`), `data` e `signature` (`byte[]`), `handler` (um `Handler`), `pool` (um `AsyncPool`) e `cancellationToken`, com `using KmipKit;`, `using KmipKit.Spec;` e, além dos que tem um projeto novo, os namespaces de .NET `System.Buffers.Binary`, `System.Collections.Concurrent` e `System.Security.Cryptography`."
 
 #: docs/csharp.md
 msgid "Each starts from a program of [`bindings/csharp/examples/`](1) that runs against any KMIP server."
@@ -127,103 +127,103 @@ msgstr "Cada um parte de um programa de [`bindings/csharp/examples/`](1) que é 
 
 #: docs/csharp.md
 msgid "Build it, add the NuGet package, locate `kmipkit_c`"
-msgstr ""
+msgstr "Compilá-lo, acrescentar o pacote NuGet, localizar `kmipkit_c`"
 
 #: docs/csharp.md
 msgid "[Shortcuts: the Rust calls in C#](1)"
-msgstr ""
+msgstr "[Atalhos: as chamadas de Rust em C#](1)"
 
 #: docs/csharp.md
 msgid "[Keys: a secret for the program's settings](1)"
-msgstr ""
+msgstr "[Chaves: um segredo para as configurações do programa](1)"
 
 #: docs/csharp.md
 msgid "Mark a column of a database with Entity Framework Core, so that it is sealed on write and opened on read (from 1.2.0 on); find a row by its exact value (from 1.3.0 on)"
-msgstr ""
+msgstr "Marcar uma coluna de um banco de dados com Entity Framework Core, para que seja selada ao escrever e aberta ao ler (a partir da 1.2.0); encontrar uma linha por seu valor exato (a partir da 1.3.0)"
 
 #: docs/csharp.md
 msgid "Give `CertificateRequest`, or what takes an `RSA` or an `ECDsa`, a private key that stays in the KMS (from 1.3.0 on)"
-msgstr ""
+msgstr "Dar a `CertificateRequest`, ou ao que recebe um `RSA` ou um `ECDsa`, uma chave privada que fica no KMS (a partir da 1.3.0)"
 
 #: docs/csharp.md
 msgid "Serve TLS with a private key that stays in the KMS, on Windows, macOS and Linux"
-msgstr ""
+msgstr "Servir TLS com uma chave privada que fica no KMS, em Windows, macOS e Linux"
 
 #: docs/csharp.md
 msgid "[TLS with Bouncy Castle](1)"
-msgstr ""
+msgstr "[TLS com Bouncy Castle](1)"
 
 #: docs/csharp.md
 msgid "Change algorithms without changing the program: a policy file says how each key is made and what is refused (the package `KmipKit.Agility`)"
-msgstr ""
+msgstr "Mudar de algoritmos sem mudar o programa: um arquivo de política diz como cada chave é criada e o que se recusa (o pacote `KmipKit.Agility`)"
 
 #: docs/csharp.md
 msgid "[Crypto-agility in C#](1), [the format of a policy](2)"
-msgstr ""
+msgstr "[Agilidade criptográfica em C#](1), [o formato de uma política](2)"
 
 #: docs/csharp.md
 msgid "Use it in ASP.NET Core: `AddKmipKit`, a pool to inject, the envelope, a health check, and the Data Protection key ring sealed with a KMS key (the package `KmipKit.AspNetCore`)"
-msgstr ""
+msgstr "Usá-lo no ASP.NET Core: `AddKmipKit`, um pool a injetar, o envelope, uma verificação de saúde, e o anel de chaves de Data Protection selado com uma chave do KMS (o pacote `KmipKit.AspNetCore`)"
 
 #: docs/csharp.md
 msgid "Send requests without blocking a thread: `Task<T>` and `async`/`await`"
-msgstr ""
+msgstr "Enviar requisições sem bloquear uma thread: `Task<T>` e `async`/`await`"
 
 #: docs/csharp.md
 msgid "Measure what a server needs beyond the standard, and write its profile: `Probe.Run` and `Probe.Command`"
-msgstr ""
+msgstr "Medir o que um servidor precisa além do padrão KMIP, e escrever seu perfil: `Probe.Run` e `Probe.Command`"
 
 #: docs/csharp.md
 msgid "Every setting, how C# spells it, its default"
-msgstr ""
+msgstr "Cada configuração, como C# a escreve, seu valor padrão"
 
 #: docs/csharp.md
 msgid "[csharp/settings.md](1); when to change each: [configuration.md](2)"
-msgstr ""
+msgstr "[csharp/settings.md](1); quando mudar cada uma: [configuration.md](2)"
 
 #: docs/csharp.md
 msgid "[csharp/operations.md](1)"
-msgstr ""
+msgstr "[csharp/operations.md](1)"
 
 #: docs/csharp.md
 msgid "[csharp/shortcuts.md](1); what each fills: [shortcuts.md](2)"
-msgstr ""
+msgstr "[csharp/shortcuts.md](1); o que cada um preenche: [shortcuts.md](2)"
 
 #: docs/csharp.md
 msgid "[csharp/errors.md](1), [diagnostics.md](2)"
-msgstr ""
+msgstr "[csharp/errors.md](1), [diagnostics.md](2)"
 
 #: docs/csharp.md
 msgid "Closing, threads, callbacks, native memory, NativeAOT"
-msgstr ""
+msgstr "Fechar, threads, funções de callback, memória nativa, NativeAOT"
 
 #: docs/csharp.md
 msgid "[csharp/safety.md](1)"
-msgstr ""
+msgstr "[csharp/safety.md](1)"
 
 #: docs/csharp.md
 msgid "[csharp/safety.md](1), [secrets.md](2)"
-msgstr ""
+msgstr "[csharp/safety.md](1), [secrets.md](2)"
 
 #: docs/csharp.md
 msgid "What is stable, what may change, supported .NET"
-msgstr ""
+msgstr "O que é estável, o que pode mudar, os .NET aceitos"
 
 #: docs/csharp.md
 msgid "[csharp/stability.md](1)"
-msgstr ""
+msgstr "[csharp/stability.md](1)"
 
 #: docs/csharp.md
 msgid "[csharp/internals.md](1)"
-msgstr ""
+msgstr "[csharp/internals.md](1)"
 
 #: docs/csharp.md
 msgid "XML documentation bundled in the NuGet package"
-msgstr ""
+msgstr "A documentação XML incluída no pacote NuGet"
 
 #: docs/csharp.md
 msgid "The NuGet package ships `KmipKit.xml` alongside `KmipKit.dll` (`<GenerateDocumentationFile>true</GenerateDocumentationFile>`), so Visual Studio, Rider and VS Code show the full API documentation inline: every operation is a method of `Client` (`IOperations`) and `AsyncPool` (`IAsyncOperations`), every shortcut is on `IShortcuts` and `IAsyncShortcuts`, every request and response is a class in `KmipKit`, every tag, enumeration and mask of the specification is a `uint` constant in `KmipKit.Spec`, and vendor extensions live in `KmipKit.Vendors`."
-msgstr ""
+msgstr "O pacote NuGet traz `KmipKit.xml` junto a `KmipKit.dll` (`<GenerateDocumentationFile>true</GenerateDocumentationFile>`), portanto Visual Studio, Rider e VS Code mostram no próprio editor toda a documentação da API: cada operação é um método de `Client` (`IOperations`) e `AsyncPool` (`IAsyncOperations`), cada atalho está em `IShortcuts` e `IAsyncShortcuts`, cada requisição e resposta é uma classe de `KmipKit`, cada tag, enumeração e máscara da especificação é uma constante `uint` em `KmipKit.Spec`, e as extensões de fabricante estão em `KmipKit.Vendors`."
 
 #: docs/csharp.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`Encrypt`, `Decrypt`, `NewKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
@@ -231,163 +231,163 @@ msgstr "Um programa que quer poder passar a outra biblioteca mantém esta atrás
 
 #: docs/csharp/install.md
 msgid "Part of the [C# guide](1). What the binding needs, how to add it to a .NET project, how it locates `kmipkit_c`, and how to build or ship it."
-msgstr ""
+msgstr "Parte do [guia de C#](1). O que o binding precisa, como acrescentá-lo a um projeto de .NET, como ele localiza `kmipkit_c`, e como compilá-lo ou distribuí-lo."
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on, the NuGet package carries the C library it runs on, for every platform of a release: add the package and run."
-msgstr ""
+msgstr "A partir da 1.1.0, o pacote NuGet leva a biblioteca C sobre a qual funciona, para todas as plataformas de uma release: acrescente o pacote e execute."
 
 #: docs/csharp/install.md
 msgid "`Kmip.LibraryVersion` and `Kmip.OpenSslVersion` say which library and which OpenSSL the program runs with. What is inside the package, and how to use a library of your own instead, is [below](1)."
-msgstr ""
+msgstr "`Kmip.LibraryVersion` e `Kmip.OpenSslVersion` dizem com qual biblioteca e com qual OpenSSL o programa funciona. O que há dentro do pacote, e como usar em vez disso uma biblioteca sua, está [abaixo](1)."
 
 #: docs/csharp/install.md
 msgid "The binding is two parts: the managed assembly (`KmipKit.dll`, .NET 8, no other NuGet dependency) and the library itself, in Rust, behind its C ABI (`libkmipkit_c.so` on Linux, `libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows), one build per system and processor. The assembly needs a `kmipkit_c` of the binary interface it was generated for (`Abi.AbiVersion`, checked against `Kmip.AbiVersion`; [the library and the package](1)). Up to 1.0.0 the package had no library: it came from the archive of a C release or a build ([a library of your own](2)). They are released apart, each with its own version."
-msgstr ""
+msgstr "O binding são duas partes: o assembly gerenciado (`KmipKit.dll`, .NET 8, sem outra dependência de NuGet) e a própria biblioteca, em Rust, atrás de sua ABI de C (`libkmipkit_c.so` em Linux, `libkmipkit_c.dylib` em macOS, `kmipkit_c.dll` no Windows), uma compilação por sistema e processador. O assembly precisa de uma `kmipkit_c` da interface binária para a qual foi gerado (`Abi.AbiVersion`, comparada com `Kmip.AbiVersion`; [a biblioteca e o pacote](1)). Até a 1.0.0 o pacote não tinha uma biblioteca: ela vinha do pacote compactado de uma release de C ou de uma compilação ([uma biblioteca sua](2)). São publicados à parte, cada um com sua própria versão."
 
 #: docs/csharp/install.md
 msgid ".NET runtime"
-msgstr ""
+msgstr "O runtime de .NET"
 
 #: docs/csharp/install.md
 msgid "Targets `net8.0` and uses source-generated `[LibraryImport]` P/Invoke and `NativeLibrary.SetDllImportResolver`."
-msgstr ""
+msgstr "Tem como alvo `net8.0` e usa P/Invoke `[LibraryImport]` gerado como código-fonte e `NativeLibrary.SetDllImportResolver`."
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on, nothing to install: on Linux the package's library uses the system's OpenSSL 3 (`libssl.so.3`) if it has one, and else carries its own; on macOS and Windows it carries its own ([which, and why](1)). A library of your own built from source, or from a Linux archive of a C release, needs the system's ([OpenSSL in the prebuilt libraries](2))."
-msgstr ""
+msgstr "A partir da 1.1.0, nada a instalar: em Linux a biblioteca do pacote usa o OpenSSL 3 do sistema (`libssl.so.3`) se ele tem um, e senão leva o seu próprio; em macOS e Windows leva o seu próprio ([qual, e por quê](1)). Uma biblioteca sua compilada a partir do código-fonte, ou de um pacote compactado de Linux de uma release de C, precisa do do sistema ([o OpenSSL nas bibliotecas já compiladas](2))."
 
 #: docs/csharp/install.md
 msgid "To build the NuGet package and the native library from source, also:"
-msgstr ""
+msgstr "Para compilar o pacote NuGet e a biblioteca nativa a partir do código-fonte, também:"
 
 #: docs/csharp/install.md
 msgid ".NET SDK"
-msgstr ""
+msgstr "O SDK do .NET"
 
 #: docs/csharp/install.md
 msgid "8.0 or later"
-msgstr ""
+msgstr "8.0 ou posterior"
 
 #: docs/csharp/install.md
 msgid "Building, testing and packing `bindings/csharp`."
-msgstr ""
+msgstr "Compilar, testar e empacotar `bindings/csharp`."
 
 #: docs/csharp/install.md
 msgid "The Rust build of OpenSSL's bindings needs one. The C# binding itself has no C code."
-msgstr ""
+msgstr "A compilação em Rust dos bindings do OpenSSL precisa de um. O próprio binding de C# não tem código C."
 
 #: docs/csharp/install.md
 msgid "TLS is done by OpenSSL inside the native library, not by .NET's `SslStream`, `HttpClient`, or `X509Store` ([Connecting](1))."
-msgstr ""
+msgstr "O TLS é feito pelo OpenSSL dentro da biblioteca nativa, não pelo `SslStream`, `HttpClient` ou `X509Store` de .NET ([Conectar](1))."
 
 #: docs/csharp/install.md
 msgid "In a .NET project"
-msgstr ""
+msgstr "Em um projeto de .NET"
 
 #: docs/csharp/install.md
 msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.5.1."
-msgstr ""
+msgstr "O identificador do pacote NuGet é **`KmipKit`**, publicado no NuGet pelo workflow de publicação com a release `csharp-vX.Y.Z` ([releases](1)). O último é o 1.5.1."
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on the package's library goes to the build output by itself (`runtimes/<rid>/native/`, or next to the program for a build for one runtime identifier). With 1.0.0, or [a library of your own](1), the program is given `kmipkit_c` from a C release archive or a build."
-msgstr ""
+msgstr "A partir da 1.1.0 a biblioteca do pacote vai sozinha para a saída da compilação (`runtimes/<rid>/native/`, ou ao lado do programa em uma compilação para um só identificador de runtime). Com a 1.0.0, ou [uma biblioteca sua](1), ao programa se dá uma `kmipkit_c` do pacote compactado de uma release de C ou de uma compilação."
 
 #: docs/csharp/install.md
 msgid "To use an unreleased commit from a local clone, pack it into a local directory and reference that folder as a NuGet source (that package has no C library inside: the release puts it in with `-p:KmipKitNative=<directory>`, and the program is given the one cargo builds):"
-msgstr ""
+msgstr "Para usar um commit não publicado de um clone local, empacote-o em um diretório local e use essa pasta como uma origem de NuGet (esse pacote não tem a biblioteca C dentro: a release a põe com `-p:KmipKitNative=<directory>`, e ao programa se dá a que o cargo compila):"
 
 #: docs/csharp/install.md
 msgid "[The release of KMIPKit](1) has the NuGet package and the native library, each with its own version ([what a release contains](2)); up to 1.3.0 each had a release of its own, `csharp-vX.Y.Z` and `c-vA.B.C`. Check what you download against its checksums and its attestations first ([checking a download](3))."
-msgstr ""
+msgstr "[A release do KMIPKit](1) tem o pacote NuGet e a biblioteca nativa, cada um com sua própria versão ([o que uma release contém](2)); até a 1.3.0 cada um tinha uma release própria, `csharp-vX.Y.Z` e `c-vA.B.C`. Verifique antes o que você baixa contra suas somas de verificação e seus atestados ([verificar um download](3))."
 
 #: docs/csharp/install.md
 msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.5.1 it is `c-v1.5.1`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
-msgstr ""
+msgstr "**A biblioteca nativa.** A partir da 1.1.0 o pacote a tem, e isto só é necessário para [uma biblioteca sua](1) (e para a 1.0.0). É a da mesma release, ou uma mais nova de sua ABI. Para `KmipKit` 1.5.1 é `c-v1.5.1`. Descompacte `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` no Windows) para `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` ou `windows-x86_64`:"
 
 #: docs/csharp/install.md
 msgid "The headers, the static library and `kmipkit.pc` of the archive are for C programs: C# needs none of them."
-msgstr ""
+msgstr "Os headers, a biblioteca estática e o `kmipkit.pc` do pacote compactado são para programas em C: C# não precisa de nenhum deles."
 
 #: docs/csharp/install.md
 msgid "**The `.nupkg`, without NuGet.org.** The release carries `KmipKit.X.Y.Z.nupkg`, which you can install from a local folder or push to an internal NuGet feed."
-msgstr ""
+msgstr "**O `.nupkg`, sem NuGet.org.** A release leva `KmipKit.X.Y.Z.nupkg`, que você pode instalar de uma pasta local ou enviar a um feed interno de NuGet."
 
 #: docs/csharp/install.md
 msgid "For another platform, a library that links to the system's OpenSSL everywhere, or an unreleased commit:"
-msgstr ""
+msgstr "Para outra plataforma, uma biblioteca que seja linkada em todas com o OpenSSL do sistema, ou um commit não publicado:"
 
 #: docs/csharp/install.md
 msgid "`--release` is the build to deploy: about a tenth of the size of the debug build that `cargo build -p kmipkit-ffi` leaves in `target/debug/`, which is over 100 MB on Linux. Both behave the same. `AsyncPool` and `Probe` are in it by default (the features `async` and `probe`). It links to the system's OpenSSL; `--features vendored-openssl` builds OpenSSL from source inside it, which needs Perl (and NASM on Windows)."
-msgstr ""
+msgstr "`--release` é a compilação a implantar: cerca de um décimo do tamanho da compilação de depuração que `cargo build -p kmipkit-ffi` deixa em `target/debug/`, que passa de 100 MB em Linux. As duas se comportam do mesmo modo. `AsyncPool` e `Probe` estão nela por padrão (as features `async` e `probe`). É linkada com o OpenSSL do sistema; `--features vendored-openssl` compila o OpenSSL a partir do código-fonte dentro dela, o que precisa de Perl (e de NASM no Windows)."
 
 #: docs/csharp/install.md
 msgid "To run the full test suite against `kmipkit-test-server`:"
-msgstr ""
+msgstr "Para executar a suíte de testes inteira contra `kmipkit-test-server`:"
 
 #: docs/csharp/install.md
 msgid "**F# and VB.NET** call the same assembly: there are no C#-only source generators or reflection hooks required of the caller. Nullable reference types are annotated throughout (`#nullable enable`), and `KmipKit.xml` provides full IntelliSense documentation. Neither F# nor VB.NET is tested by CI."
-msgstr ""
+msgstr "**F# e VB.NET** chamam o mesmo assembly: não se pede a quem chama nenhum gerador de código só de C# nem ganchos de reflexão. Os tipos de referência anuláveis estão anotados em toda parte (`#nullable enable`), e `KmipKit.xml` dá a documentação completa ao IntelliSense. A CI não testa nem F# nem VB.NET."
 
 #: docs/csharp/install.md
 msgid "The native library is loaded once per process, on the first call that needs it (or explicitly with `Kmip.LoadLibrary(path)`). `Library` installs a `NativeLibrary.SetDllImportResolver` callback for the `KmipKit` assembly and searches in this order:"
-msgstr ""
+msgstr "A biblioteca nativa é carregada uma vez por processo, na primeira chamada que precisa dela (ou explicitamente com `Kmip.LoadLibrary(path)`). `Library` instala uma função de callback `NativeLibrary.SetDllImportResolver` para o assembly `KmipKit` e procura nesta ordem:"
 
 #: docs/csharp/install.md
 msgid "The path given to `Kmip.LoadLibrary(path)`"
-msgstr ""
+msgstr "O caminho dado a `Kmip.LoadLibrary(path)`"
 
 #: docs/csharp/install.md
 msgid "Code that locates the native binary itself before any KMIP call."
-msgstr ""
+msgstr "Código que localiza ele mesmo o binário nativo antes de qualquer chamada KMIP."
 
 #: docs/csharp/install.md
 msgid "Deployments, containers, and scripts: `KMIPKIT_LIBRARY=/opt/app/lib/libkmipkit_c.so`."
-msgstr ""
+msgstr "Implantações, contêineres e scripts: `KMIPKIT_LIBRARY=/opt/app/lib/libkmipkit_c.so`."
 
 #: docs/csharp/install.md
 msgid "A native library placed right next to the executable or `KmipKit.dll`."
-msgstr ""
+msgstr "Uma biblioteca nativa posta bem ao lado do executável ou de `KmipKit.dll`."
 
 #: docs/csharp/install.md
 msgid "Standard .NET RID layout (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`, `win-x64`)."
-msgstr ""
+msgstr "A disposição padrão por RID de .NET (`linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64`, `win-x64`)."
 
 #: docs/csharp/install.md
 msgid "The system dynamic loader (`NativeLibrary.TryLoad(\"kmipkit_c\", ...)`)"
-msgstr ""
+msgstr "O carregador dinâmico do sistema (`NativeLibrary.TryLoad(\"kmipkit_c\", ...)`)"
 
 #: docs/csharp/install.md
 msgid "System-wide installations (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, `PATH`, `/usr/lib`)."
-msgstr ""
+msgstr "Instalações para todo o sistema (`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, `PATH`, `/usr/lib`)."
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on, the package's own (`kmipkit_c-system`, `kmipkit_c-bundled`), where the build put it"
-msgstr ""
+msgstr "A partir da 1.1.0, a do próprio pacote (`kmipkit_c-system`, `kmipkit_c-bundled`), onde a compilação a pôs"
 
 #: docs/csharp/install.md
 msgid "Everything else: [the library inside the package](1)."
-msgstr ""
+msgstr "Todo o resto: [a biblioteca dentro do pacote](1)."
 
 #: docs/csharp/install.md
 msgid "Rows 1 and 2 name the **file**, not its directory. When `Kmip.LoadLibrary(path)` or `KMIPKIT_LIBRARY` is set, only that file is tried: if it cannot be loaded, loading fails at once with `DllNotFoundException` rather than silently falling back to another copy. A library found in rows 3 to 5 wins over the package's, so that one an administrator installed is the one used; if it is of another ABI than the package's, the package's is used instead. Calling `Kmip.LoadLibrary(path)` after the library is already loaded throws `InvalidOperationException` (calling `Kmip.LoadLibrary()` with `null` is a no-op once loaded)."
-msgstr ""
+msgstr "As linhas 1 e 2 nomeiam o **arquivo**, não seu diretório. Quando se define `Kmip.LoadLibrary(path)` ou `KMIPKIT_LIBRARY`, só se tenta esse arquivo: se não pode ser carregado, o carregamento falha na hora com `DllNotFoundException` em vez de passar em silêncio a outra cópia. Uma biblioteca encontrada nas linhas 3 a 5 prevalece sobre a do pacote, para que a usada seja a que um administrador instalou; se é de outra ABI que a do pacote, usa-se em vez dela a do pacote. Chamar `Kmip.LoadLibrary(path)` depois de a biblioteca já estar carregada lança `InvalidOperationException` (chamar `Kmip.LoadLibrary()` com `null` não faz nada uma vez carregada)."
 
 #: docs/csharp/install.md
 msgid "The file's own dependencies are resolved by the operating system's loader: OpenSSL 3 must be on the loader's search path unless the library carries OpenSSL inside (the package's on macOS and Windows, its second one on Linux, and the macOS and Windows release archives do). For a build from source on Windows, put OpenSSL's `bin` directory in `PATH` (`C:\\Program Files\\OpenSSL\\bin` in CI)."
-msgstr ""
+msgstr "As dependências do próprio arquivo são resolvidas pelo carregador do sistema operacional: o OpenSSL 3 tem que estar no caminho de busca do carregador a menos que a biblioteca leve o OpenSSL dentro (levam-no a do pacote em macOS e Windows, sua segunda em Linux, e os pacotes compactados de macOS e Windows de uma release). Para uma compilação a partir do código-fonte no Windows, ponha o diretório `bin` do OpenSSL no `PATH` (`C:\\Program Files\\OpenSSL\\bin` na CI)."
 
 #: docs/csharp/install.md
 msgid "When the library cannot be found or loaded, every call that touches native code throws `DllNotFoundException`, listing every candidate path tried ([troubleshooting](1))."
-msgstr ""
+msgstr "Quando a biblioteca não pode ser encontrada ou carregada, toda chamada que toca código nativo lança `DllNotFoundException`, que lista cada caminho tentado ([solução de problemas](1))."
 
 #: docs/csharp/install.md
 msgid "The library inside the package"
-msgstr ""
+msgstr "A biblioteca dentro do pacote"
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on, the package has the C library of the same release of the repository for `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` and `win-x64`, in `runtimes/<rid>/native/`, with OpenSSL's licence (`LICENSE-OpenSSL.txt`). Two on Linux, one elsewhere:"
-msgstr ""
+msgstr "A partir da 1.1.0, o pacote tem a biblioteca C da mesma release do repositório para `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` e `win-x64`, em `runtimes/<rid>/native/`, com a licença do OpenSSL (`LICENSE-OpenSSL.txt`). Duas em Linux, uma nos outros:"
 
 #: docs/csharp/install.md
 msgid "`kmipkit_c-system`: linked to the system's OpenSSL 3"
@@ -399,307 +399,307 @@ msgstr "`kmipkit_c-bundled`: com o OpenSSL incorporado"
 
 #: docs/csharp/install.md
 msgid "`KMIPKIT_OPENSSL=system` or `bundled` takes only that one; `system` on macOS or Windows is an error, as is any other value ([configuration](1)). `Kmip.OpenSslVersion` says which OpenSSL is in use. A fix of OpenSSL reaches the `bundled` library only with a new release of the package ([releases](2)). The names differ from `kmipkit_c` so that a library of your own, with that name, is never mistaken for the package's."
-msgstr ""
+msgstr "`KMIPKIT_OPENSSL=system` ou `bundled` toma só essa; `system` em macOS ou Windows é um erro, como qualquer outro valor ([configuração](1)). `Kmip.OpenSslVersion` diz qual OpenSSL está em uso. Uma correção do OpenSSL só chega à biblioteca `bundled` com uma release nova do pacote ([releases](2)). Os nomes são diferentes de `kmipkit_c` para que uma biblioteca sua, com esse nome, nunca seja confundida com a do pacote."
 
 #: docs/csharp/install.md
 msgid "The package `KmipKit.Agility` does the same for its library, and takes the OpenSSL the core's took ([agility](1))."
-msgstr ""
+msgstr "O pacote `KmipKit.Agility` faz o mesmo com sua biblioteca, e toma o OpenSSL que tomou a do principal ([agility](1))."
 
 #: docs/csharp/install.md
 msgid "A library built from source, one with a newer OpenSSL, or one for a platform the package does not cover: name it with `KMIPKIT_LIBRARY` or `Kmip.LoadLibrary(path)`, put it next to the program, or install it where the system finds libraries (rows 1 to 5 above). From the archive of a C release, as 1.0.0 needed: [from a release's files](1)."
-msgstr ""
+msgstr "Uma biblioteca compilada a partir do código-fonte, uma com um OpenSSL mais novo, ou uma para uma plataforma que o pacote não cobre: nomeie-a com `KMIPKIT_LIBRARY` ou `Kmip.LoadLibrary(path)`, ponha-a ao lado do programa, ou instale-a onde o sistema encontra as bibliotecas (linhas 1 a 5 acima). A partir do pacote compactado de uma release de C, como a 1.0.0 precisava: [a partir dos arquivos de uma release](1)."
 
 #: docs/csharp/install.md
 msgid "The library and the package"
-msgstr ""
+msgstr "A biblioteca e o pacote"
 
 #: docs/csharp/install.md
 msgid "The assembly is generated for one binary interface of the C library, its ABI (`Abi.AbiVersion`, `2` today). When the library is loaded, `KmipKit` calls `kmip_abi_version()` and refuses a library of another ABI, or without that function. One that the program or `KMIPKIT_LIBRARY` names, and the package's own, are refused with `InvalidOperationException` naming the file and both ABI numbers ([troubleshooting](1)). One found in rows 3 to 5 is passed over; if no other is found, the `DllNotFoundException` says why it was. `Kmip.AbiVersion` gives the loaded library's ABI and `Kmip.LibraryVersion` its version string. `Kmip.LibraryPath`, from 1.3.0 on, is the file it was loaded from, or only its name when the system's loader or .NET's found it, since they do not say where."
-msgstr ""
+msgstr "O assembly é gerado para uma interface binária da biblioteca C, sua ABI (`Abi.AbiVersion`, hoje `2`). Quando a biblioteca é carregada, `KmipKit` chama `kmip_abi_version()` e recusa uma biblioteca de outra ABI, ou sem essa função. Uma que o programa ou `KMIPKIT_LIBRARY` nomeia, e as do próprio pacote, são recusadas com uma `InvalidOperationException` que nomeia o arquivo e os dois números de ABI ([solução de problemas](1)). Uma encontrada nas linhas 3 a 5 é passada por alto; se não se encontra outra, a `DllNotFoundException` diz por quê. `Kmip.AbiVersion` dá a ABI da biblioteca carregada e `Kmip.LibraryVersion` sua versão como texto. `Kmip.LibraryPath`, a partir da 1.3.0, é o arquivo de que foi carregada, ou só seu nome quando a encontrou o carregador do sistema ou o de .NET, já que eles não dizem onde."
 
 #: docs/csharp/install.md
 msgid "`Kmip.HasAsync` and `Kmip.HasProbe` report whether the loaded `kmipkit_c` exports the optional `async` and `probe` features. Calling `AsyncPool.Open` or `Probe.Run` against a library built without the corresponding feature throws `NotSupportedException`."
-msgstr ""
+msgstr "`Kmip.HasAsync` e `Kmip.HasProbe` informam se a `kmipkit_c` carregada exporta as features opcionais `async` e `probe`. Chamar `AsyncPool.Open` ou `Probe.Run` com uma biblioteca compilada sem a feature correspondente lança `NotSupportedException`."
 
 #: docs/csharp/install.md
 msgid "A package and a library work together when they have the same ABI and the library is the release the package was generated against, or a newer one ([releases](1))."
-msgstr ""
+msgstr "Um pacote e uma biblioteca funcionam juntos quando têm a mesma ABI e a biblioteca é a release com que o pacote foi gerado, ou uma mais nova ([releases](1))."
 
 #: docs/csharp/install.md
 msgid "NativeAOT compatibility"
-msgstr ""
+msgstr "Compatibilidade com NativeAOT"
 
 #: docs/csharp/install.md
 msgid "`KmipKit.csproj` sets `<IsAotCompatible>true</IsAotCompatible>` and uses source-generated `[LibraryImport(\"kmipkit_c\")]` P/Invoke declarations and `[UnmanagedCallersOnly]` function pointers for all native callbacks. There is no runtime marshalling reflection, no `Marshal.GetFunctionPointerForDelegate`, and no dynamic code generation. The analyzers of trimming and of NativeAOT that `IsAotCompatible` turns on run in every build of `KmipKit`, where a warning is an error: that is what checks it. No job of CI publishes a program with `<PublishAot>true</PublishAot>`. The native library is still loaded dynamically via `NativeLibrary`: from 1.1.0 on, `dotnet publish -r <rid>` puts the package's next to the executable, where it is found; a library of your own goes there too, or in `runtimes/<rid>/native/`."
-msgstr ""
+msgstr "`KmipKit.csproj` define `<IsAotCompatible>true</IsAotCompatible>` e usa declarações P/Invoke `[LibraryImport(\"kmipkit_c\")]` geradas como código-fonte e ponteiros de função `[UnmanagedCallersOnly]` para todas as funções de callback nativas. Não há reflexão de marshalling em tempo de execução, nem `Marshal.GetFunctionPointerForDelegate`, nem geração dinâmica de código. Os analisadores de trimming e de NativeAOT que `IsAotCompatible` ativa são executados em cada compilação de `KmipKit`, em que um aviso é um erro: é isso que o verifica. Nenhum job da CI publica um programa com `<PublishAot>true</PublishAot>`. A biblioteca nativa continua sendo carregada dinamicamente com `NativeLibrary`: a partir da 1.1.0, `dotnet publish -r <rid>` põe a do pacote ao lado do executável, onde é encontrada; uma biblioteca sua também vai ali, ou em `runtimes/<rid>/native/`."
 
 #: docs/csharp/install.md
 msgid "Included automatically by `dotnet publish` from the NuGet package."
-msgstr ""
+msgstr "`dotnet publish` o inclui automaticamente a partir do pacote NuGet."
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on, included by `dotnet publish` from the package too: nothing else to ship. A library of your own: one build per OS and architecture the program runs on, of matching ABI (`Abi.AbiVersion`), next to the app, in `runtimes/<rid>/native/`, or pointed to by `KMIPKIT_LIBRARY` or `Kmip.LoadLibrary(path)`."
-msgstr ""
+msgstr "A partir da 1.1.0, `dotnet publish` também a inclui a partir do pacote: nada mais a distribuir. Uma biblioteca sua: uma compilação por sistema e arquitetura em que o programa é executado, da ABI correspondente (`Abi.AbiVersion`), ao lado da aplicação, em `runtimes/<rid>/native/`, ou apontada por `KMIPKIT_LIBRARY` ou `Kmip.LoadLibrary(path)`."
 
 #: docs/csharp/install.md
 msgid "OpenSSL 3"
-msgstr ""
+msgstr "OpenSSL 3"
 
 #: docs/csharp/install.md
 msgid "Only for a library of your own built from source or from a Linux release archive: installed on the machine or container image. The package's carries its own where the system has none."
-msgstr ""
+msgstr "Só para uma biblioteca sua compilada a partir do código-fonte ou de um pacote compactado de Linux de uma release: instalado na máquina ou na imagem do contêiner. A do pacote leva o seu próprio onde o sistema não tem nenhum."
 
 #: docs/csharp/install.md
 msgid "On Linux the native library also links to the glibc it was built against: build on a system no newer than the oldest target system. The Linux release archives require glibc 2.34 or newer (RHEL 9, Debian 12, Ubuntu 22.04 and newer). Alpine (musl) is not tested."
-msgstr ""
+msgstr "Em Linux a biblioteca nativa também é linkada com a glibc com que foi compilada: compile em um sistema não mais novo que o mais antigo de destino. Os pacotes compactados de Linux de uma release exigem glibc 2.34 ou mais nova (RHEL 9, Debian 12, Ubuntu 22.04 e mais novos). Alpine (musl) não é testado."
 
 #: docs/csharp/install.md
 msgid "On every change, and every week, `.github/workflows/csharp.yml` builds `kmipkit_c` and `kmipkit-test-server`, runs `cargo xtask csharp --check`, runs `dotnet build`, `dotnet test`, and `dotnet pack` on three platforms with .NET 8:"
-msgstr ""
+msgstr "A cada mudança, e a cada semana, `.github/workflows/csharp.yml` compila `kmipkit_c` e `kmipkit-test-server`, executa `cargo xtask csharp --check`, e executa `dotnet build`, `dotnet test` e `dotnet pack` em três plataformas com .NET 8:"
 
 #: docs/csharp/install.md
 msgid ".NET 8 (`8.0.x`)"
-msgstr ""
+msgstr ".NET 8 (`8.0.x`)"
 
 #: docs/csharp/install.md
 msgid "Of .NET 9 and later, one thing is tested: on Linux, the [encrypted columns](1) of `KmipKit.AspNetCore` with .NET 10 and EF Core 10. The systems no job covers (Linux arm64, musl, 32-bit systems) are in [platforms.md](2)."
-msgstr ""
+msgstr "Do .NET 9 e posteriores se testa uma coisa: em Linux, as [colunas criptografadas](1) de `KmipKit.AspNetCore` com .NET 10 e EF Core 10. Os sistemas que nenhum job cobre (Linux arm64, musl, sistemas de 32 bits) estão em [platforms.md](2)."
 
 #: bindings/csharp/examples/README.md
 msgid "Examples in C#"
-msgstr ""
+msgstr "Exemplos em C#"
 
 #: bindings/csharp/examples/README.md
 msgid "Complete, runnable examples, one per task, that run against any KMIP server. They mirror the Rust, C, Java, C++, Python, Go and Node.js examples. `Common.cs` has what they share (the options read from the environment, how a failure is reported, the removal of what an example made) and is not an example. The full guide is [`docs/csharp.md`](1)."
-msgstr ""
+msgstr "Exemplos completos e executáveis, um por tarefa, que são executados contra qualquer servidor KMIP. São os mesmos de Rust, C, Java, C++, Python, Go e Node.js. `Common.cs` tem o que eles compartilham (as opções lidas do ambiente, como se informa uma falha, a remoção do que um exemplo criou) e não é um exemplo. O guia completo é [`docs/csharp.md`](1)."
 
 #: bindings/csharp/examples/README.md
 msgid "First request: connect, create a key, read it back, destroy it."
-msgstr ""
+msgstr "A primeira requisição: conectar, criar uma chave, lê-la de volta, destruí-la."
 
 #: bindings/csharp/examples/README.md
 msgid "Mutual TLS connection; query supported KMIP versions, operations, and object types; print the TLS version, cipher suite and key exchange group agreed on."
-msgstr ""
+msgstr "Uma conexão com TLS mútuo; perguntar pelas versões do KMIP, operações e tipos de objeto que o servidor oferece; imprimir a versão do TLS, o conjunto de cifras e o grupo de troca de chaves combinados."
 
 #: bindings/csharp/examples/README.md
 msgid "Create, locate by name, activate, rotate (Re-key), and retire with `client.Retire`."
-msgstr ""
+msgstr "Criar, encontrar pelo nome, ativar, rotacionar (Re-key) e aposentar com `client.Retire`."
 
 #: bindings/csharp/examples/README.md
 msgid "Server-side AES-GCM encryption and decryption with AAD."
-msgstr ""
+msgstr "Criptografar e descriptografar no servidor com AES-GCM e AAD."
 
 #: bindings/csharp/examples/README.md
 msgid "Create an RSA key pair, sign with RSASSA-PSS on the server, and verify."
-msgstr ""
+msgstr "Criar um par de chaves RSA, assinar com RSASSA-PSS no servidor, e verificar."
 
 #: bindings/csharp/examples/README.md
 msgid "Wrap and export a key using AES Key Wrap."
-msgstr ""
+msgstr "Empacotar e exportar uma chave com AES Key Wrap."
 
 #: bindings/csharp/examples/README.md
 msgid "Issue an X.509 certificate for a key pair, write PEM, and use a vendor extension."
-msgstr ""
+msgstr "Emitir um certificado X.509 para um par de chaves, escrevê-lo em PEM, e usar uma extensão de fabricante."
 
 #: bindings/csharp/examples/README.md
 msgid "Share a synchronous `Pool` across threads with retries."
-msgstr ""
+msgstr "Compartilhar um `Pool` síncrono entre threads, com novas tentativas."
 
 #: bindings/csharp/examples/README.md
 msgid "Non-blocking `AsyncPool` with concurrent `Task<T>` requests."
-msgstr ""
+msgstr "Um `AsyncPool` que não bloqueia, com requisições `Task<T>` simultâneas."
 
 #: bindings/csharp/examples/README.md
 msgid "Multiple operations in one message with `Id.Placeholder()` and error continuation."
-msgstr ""
+msgstr "Várias operações em uma mensagem com `Id.Placeholder()` e a continuação depois de um erro."
 
 #: bindings/csharp/examples/README.md
 msgid "Standard KMIP vs a server profile (`Cosmian KMS 5.30.0`), profile detection, and per-call overrides."
-msgstr ""
+msgstr "O KMIP padrão frente a um perfil de servidor (`Cosmian KMS 5.30.0`), a detecção do perfil, e configurações próprias de uma chamada."
 
 #: bindings/csharp/examples/README.md
 msgid "Tracing, `ValidateRequest`, `PreviewRequest`, server vs library exceptions, hints, details, and native logs."
-msgstr ""
+msgstr "Traces, `ValidateRequest`, `PreviewRequest`, as exceções do servidor frente às da biblioteca, as dicas, os detalhes, e os logs nativos."
 
 #: bindings/csharp/examples/README.md
 msgid "Measure a server with `Probe.Run` and clean up automatically on cancellation or exit."
-msgstr ""
+msgstr "Medir um servidor com `Probe.Run` e limpar automaticamente ao cancelar ou ao sair."
 
 #: bindings/csharp/examples/README.md
 msgid "A rule for the keys the program asks the server to create: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`ClientOptions.RequestHook`, [the guide](1))."
-msgstr ""
+msgstr "Uma regra para as chaves que o programa pede ao servidor que crie: uma função que vê cada requisição antes que ela saia recusa um *Create* que não é de AES e todo *Create Key Pair*, e põe a chave de um *Create* em um grupo. *Register*, *Import*, *Derive Key* e as outras que criam chaves passam (`ClientOptions.RequestHook`, [o guia](1))."
 
 #: bindings/csharp/examples/README.md
 msgid "Metrics of every call: calls per operation, duration, failures by kind and reason, the connections of a pool (`Telemetry.Record`, [the guide](1)). From 1.2.0 on."
-msgstr ""
+msgstr "Métricas de cada chamada: chamadas por operação, duração, falhas por tipo e motivo, as conexões de um pool (`Telemetry.Record`, [o guia](1)). A partir da 1.2.0."
 
 #: bindings/csharp/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with Microsoft.IdentityModel.JsonWebTokens, which it needs ([the guide](1)). From 1.3.0 on."
-msgstr ""
+msgstr "JSON Web Tokens assinados com uma chave que nunca sai do KMS, e o JWK Set que os verifica, ao longo da troca da chave: com Microsoft.IdentityModel.JsonWebTokens, de que precisa ([o guia](1)). A partir da 1.3.0."
 
 #: bindings/csharp/examples/README.md
 msgid "A certificate request and a certificate, each signed with a key that never leaves the KMS, with `CertificateRequest` ([the guide](1)). From 1.3.0 on."
-msgstr ""
+msgstr "Uma solicitação de certificado e um certificado, cada um assinado com uma chave que nunca sai do KMS, com `CertificateRequest` ([o guia](1)). A partir da 1.3.0."
 
 #: bindings/csharp/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS, on Windows, macOS and Linux: with the TLS of Bouncy Castle, which it needs (`BouncyCastle.Cryptography`), since `SslStream` does not take such a key ([the guide](1))."
-msgstr ""
+msgstr "Um servidor TLS cuja chave privada nunca sai do KMS, em Windows, macOS e Linux: com o TLS do Bouncy Castle, de que precisa (`BouncyCastle.Cryptography`), já que `SslStream` não aceita uma chave assim ([o guia](1))."
 
 #: bindings/csharp/examples/README.md
 msgid "A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](1)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key by its identifier in each, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`. From 1.3.0 on."
-msgstr ""
+msgstr "Uma chave movida para outro servidor KMIP, empacotada no caminho: um ensaio, a transferência, seu relatório e sua tabela ([o guia](1)). Precisa de um segundo servidor, `KMIP_TARGET_HOST`, e da chave de empacotamento por seu identificador em cada um, `KMIP_WRAPPING_KEY` e `KMIP_TARGET_WRAPPING_KEY`. A partir da 1.3.0."
 
 #: bindings/csharp/examples/README.md
 msgid "Listen for inbound server-to-client connections (*Put*, *Notify*, *Query*)."
-msgstr ""
+msgstr "Escutar as conexões que chegam do servidor ao cliente (*Put*, *Notify*, *Query*)."
 
 #: bindings/csharp/examples/README.md
 msgid "Build the native library and run any example by name:"
-msgstr ""
+msgstr "Compile a biblioteca nativa e execute qualquer exemplo pelo nome:"
 
 #: bindings/csharp/examples/README.md
 msgid "Run without arguments to list all available examples."
-msgstr ""
+msgstr "Execute sem argumentos para listar todos os exemplos."
 
 #: bindings/csharp/examples/README.md
 msgid "Server host name"
-msgstr ""
+msgstr "Nome do host do servidor"
 
 #: bindings/csharp/examples/README.md
 msgid "Server port"
-msgstr ""
+msgstr "Porta do servidor"
 
 #: bindings/csharp/examples/README.md
 msgid "PEM file of trusted CA certificates"
-msgstr ""
+msgstr "Arquivo PEM dos certificados das autoridades em que se confia"
 
 #: bindings/csharp/examples/README.md
 msgid "system store"
-msgstr ""
+msgstr "o repositório do sistema"
 
 #: bindings/csharp/examples/README.md
 msgid "Client certificate and private key PEM files"
-msgstr ""
+msgstr "Arquivos PEM do certificado de cliente e da chave privada"
 
 #: bindings/csharp/examples/README.md
 msgid "Set to any non-empty value to print trace events to stderr"
-msgstr ""
+msgstr "Defina-a com qualquer valor não vazio para imprimir os eventos de trace na saída de erro padrão"
 
 #: bindings/csharp/examples/README.md
 msgid "Server profile (`\"Cosmian KMS 5.30.0\"`)"
-msgstr ""
+msgstr "O perfil do servidor (`\"Cosmian KMS 5.30.0\"`)"
 
 #: bindings/csharp/examples/README.md
 msgid "Second server port and HTTPS toggle for `Profiles`"
-msgstr ""
+msgstr "A porta do segundo servidor e se usa HTTPS, para `Profiles`"
 
 #: bindings/csharp/examples/README.md
 msgid "External profile YAML file to load for `Profiles`"
-msgstr ""
+msgstr "Um arquivo YAML de perfil externo a carregar, para `Profiles`"
 
 #: bindings/csharp/examples/README.md
 msgid "Bind address for `ListenerExample`"
-msgstr ""
+msgstr "O endereço em que escuta `ListenerExample`"
 
 #: bindings/csharp/examples/README.md
 msgid "HTTPS port of the server, for `ProbeExample`"
-msgstr ""
+msgstr "A porta HTTPS do servidor, para `ProbeExample`"
 
 #: bindings/csharp/examples/README.md
 msgid "Set to any non-empty value for `ProbeExample` to send only requests that change nothing"
-msgstr ""
+msgstr "Defina-a com qualquer valor não vazio para que `ProbeExample` só envie requisições que não mudam nada"
 
 #: bindings/csharp/examples/README.md
 msgid "Vendor table for `ProbeExample` to try (`cosmian`)"
-msgstr ""
+msgstr "A tabela de fabricante que `ProbeExample` experimenta (`cosmian`)"
 
 #: bindings/csharp/examples/README.md
 msgid "What the server is, for the profile `ProbeExample` writes"
-msgstr ""
+msgstr "O que é o servidor, para o perfil que `ProbeExample` escreve"
 
 #: bindings/csharp/examples/README.md
 msgid "Set to any non-empty value for `Diagnostics` to receive the library's logs in a `LogSink`"
-msgstr ""
+msgstr "Defina-a com qualquer valor não vazio para que `Diagnostics` receba os logs da biblioteca em um `LogSink`"
 
 #: bindings/csharp/examples/README.md
 msgid "File with the public key the cloud gave, for `ByokExample`"
-msgstr ""
+msgstr "O arquivo com a chave pública que a nuvem deu, para `ByokExample`"
 
 #: bindings/csharp/examples/README.md
 msgid "The AES key both servers have, by its identifier in the source and in the target, for `TransferExample`"
-msgstr ""
+msgstr "A chave AES que os dois servidores têm, por seu identificador na origem e no destino, para `TransferExample`"
 
 #: bindings/csharp/examples/README.md
 msgid "The server `TransferExample` moves the key to"
-msgstr ""
+msgstr "O servidor para o qual `TransferExample` move a chave"
 
 #: bindings/csharp/examples/README.md
 msgid "as the source"
-msgstr ""
+msgstr "como a origem"
 
 #: bindings/csharp/examples/README.md
 msgid "Client certificate and private key for that server, together"
-msgstr ""
+msgstr "O certificado de cliente e a chave privada para esse servidor, juntos"
 
 #: bindings/csharp/README.md
 msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and 3.0) for .NET 8 and later: every operation, over TLS or HTTPS, in TTLV, JSON or XML, with batches, a synchronous connection pool (`Pool`) and an asynchronous pool (`AsyncPool`) returning `Task<T>`, and the profiles of the servers that need more than the standard, built in or loaded from a file, with a way to ask the server which one it needs ([profiles](1)). It wraps the Rust library of KMIPKit behind its C ABI through source-generated `[LibraryImport]` P/Invoke: no C glue code, NativeAOT compatible, zero external NuGet runtime dependencies."
-msgstr ""
+msgstr "Um cliente do Key Management Interoperability Protocol (KMIP 2.0, 2.1 e 3.0) para .NET 8 e posteriores: todas as operações, sobre TLS ou HTTPS, em TTLV, JSON ou XML, com lotes, um pool de conexões síncrono (`Pool`) e um pool assíncrono (`AsyncPool`) que retorna `Task<T>`, e os perfis dos servidores que precisam de mais que o padrão KMIP, incorporados ou carregados de um arquivo, com uma maneira de perguntar ao servidor de qual ele precisa ([perfis](1)). Envolve a biblioteca Rust do KMIPKit atrás de sua ABI de C através de P/Invoke `[LibraryImport]` gerado como código-fonte: sem código C de ligação, compatível com NativeAOT, sem nenhuma dependência externa de NuGet em tempo de execução."
 
 #: bindings/csharp/README.md
 msgid "The calls are the Rust client's, with the same names in PascalCase (`create_aes_key` is `CreateAesKey`): the [shortcuts](1) start the requests programs write most. Every operation of KMIP also has its request class (`connected.Create(new CreateRequest()...)`), with a property and fluent `With...` setter for every field."
-msgstr ""
+msgstr "As chamadas são as do cliente de Rust, com os mesmos nomes em PascalCase (`create_aes_key` é `CreateAesKey`): os [atalhos](1) começam as requisições que os programas mais escrevem. Toda operação do KMIP tem também sua classe de requisição (`connected.Create(new CreateRequest()...)`), com uma propriedade e um setter encadeável `With...` para cada campo."
 
 #: bindings/csharp/README.md
 msgid "**The guide is [`docs/csharp.md`](1)**: what it needs, a first request in five minutes, a page per task, every setting, every exception, concurrency, troubleshooting. The examples, one per task, are in [`examples`](2)."
-msgstr ""
+msgstr "**O guia é [`docs/csharp.md`](1)**: o que ele precisa, uma primeira requisição em cinco minutos, uma página por tarefa, cada configuração, cada exceção, concorrência, solução de problemas. Os exemplos, um por tarefa, estão em [`examples`](2)."
 
 #: bindings/csharp/README.md
 msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.5.1."
-msgstr ""
+msgstr "Acrescente o pacote NuGet `KmipKit` (publicado como `csharp-vX.Y.Z`: [releases](1)). O último é o 1.5.1."
 
 #: bindings/csharp/README.md
 msgid "From 1.1.0 on it carries the native library `kmipkit_c` for `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` and `win-x64`; on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 it had none: `kmipkit_c` came from the archive of a C release, or was built from source ([installing](1))."
-msgstr ""
+msgstr "A partir da 1.1.0 leva a biblioteca nativa `kmipkit_c` para `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` e `win-x64`; em Linux usa o OpenSSL 3 do sistema quando há um, e senão o seu próprio. Até a 1.0.0 não tinha nenhuma: `kmipkit_c` vinha do pacote compactado de uma release de C, ou era compilada a partir do código-fonte ([instalar](1))."
 
 #: bindings/csharp/README.md
 msgid "A failure is a `KmipServerException` (the server answered, and refused) or a `KmipLibraryException` (no answer to act on), both subclasses of `KmipException`, with a hint of what may fix it ([exceptions](1)). `KMIPKIT_LOG=debug` or `Kmip.EnableLogging` shows what the library does ([diagnostics](2))."
-msgstr ""
+msgstr "Uma falha é uma `KmipServerException` (o servidor respondeu, e recusou) ou uma `KmipLibraryException` (nenhuma resposta sobre a qual agir), ambas subclasses de `KmipException`, com uma dica do que pode corrigi-la ([exceções](1)). `KMIPKIT_LOG=debug` ou `Kmip.EnableLogging` mostra o que a biblioteca faz ([diagnóstico](2))."
 
 #: bindings/csharp/README.md
 msgid "For a server the library has no profile for, `Probe.Run` or `Probe.Command` measures what it needs and writes its profile ([the probe](1))."
-msgstr ""
+msgstr "Para um servidor para o qual a biblioteca não tem um perfil, `Probe.Run` ou `Probe.Command` mede o que ele precisa e escreve seu perfil ([a sonda](1))."
 
 #: bindings/csharp/README.md
 msgid "From a clone of the repository, with Rust, OpenSSL 3 and its headers, and the .NET 8 SDK:"
-msgstr ""
+msgstr "A partir de um clone do repositório, com Rust, OpenSSL 3 e seus headers, e o SDK do .NET 8:"
 
 #: bindings/csharp/README.md
 msgid "The tests automatically locate `target/debug/libkmipkit_c.{so,dylib,dll}` (or `KMIPKIT_LIBRARY`) and start [`crates/kmipkit-test-server`](1)."
-msgstr ""
+msgstr "Os testes localizam sozinhos `target/debug/libkmipkit_c.{so,dylib,dll}` (ou `KMIPKIT_LIBRARY`) e iniciam [`crates/kmipkit-test-server`](1)."
 
 #: bindings/csharp/README.md
 msgid "The binding finds `kmipkit_c` through `Kmip.LoadLibrary(path)`, the `KMIPKIT_LIBRARY` environment variable, the folder of the application or its `runtimes/<rid>/native/`, or the system dynamic loader, and then (from 1.1.0 on) the one the package carries ([finding the native library](1))."
-msgstr ""
+msgstr "O binding encontra `kmipkit_c` com `Kmip.LoadLibrary(path)`, a variável de ambiente `KMIPKIT_LIBRARY`, a pasta da aplicação ou seu `runtimes/<rid>/native/`, ou o carregador dinâmico do sistema, e depois (a partir da 1.1.0) a que o pacote leva ([encontrar a biblioteca nativa](1))."
 
 #: bindings/csharp/README.md
 msgid "The library (`KmipKit.csproj`, `net8.0`, `IsAotCompatible=true`, zero NuGet dependencies). `Generated/` holds all `*Request`/`*Response` classes, `IOperations`, `IAsyncOperations`, `Native`, `Structs`, `Abi`, `ErrorKind`, `Spec/`, `Vendors/Cosmian.g.cs`, and `c-names.txt` generated by `cargo xtask csharp`; the rest is written by hand ([internals](1))."
-msgstr ""
+msgstr "A biblioteca (`KmipKit.csproj`, `net8.0`, `IsAotCompatible=true`, nenhuma dependência de NuGet). `Generated/` contém todas as classes `*Request`/`*Response`, `IOperations`, `IAsyncOperations`, `Native`, `Structs`, `Abi`, `ErrorKind`, `Spec/`, `Vendors/Cosmian.g.cs` e `c-names.txt`, gerados por `cargo xtask csharp`; o resto é escrito à mão ([detalhes internos](1))."
 
 #: bindings/csharp/README.md
 msgid "xUnit integration and unit tests covering the full binding against `kmipkit-test-server`."
-msgstr ""
+msgstr "Testes de integração e unitários em xUnit que cobrem o binding inteiro contra `kmipkit-test-server`."
 
 #: bindings/csharp/README.md
 msgid "Runnable examples, one per task (`dotnet run --project bindings/csharp/examples -- <name>`)."
-msgstr ""
+msgstr "Exemplos executáveis, um por tarefa (`dotnet run --project bindings/csharp/examples -- <name>`)."
 
 #: bindings/csharp/README.md
 msgid "Licence: Apache-2.0 ([stability](1), [changelog](2)). The package requires a native `kmipkit_c` matching the ABI it was generated for (`Abi.AbiVersion`, 2)."
-msgstr ""
+msgstr "Licença: Apache-2.0 ([estabilidade](1), [registro de mudanças](2)). O pacote exige uma `kmipkit_c` nativa da ABI para a qual foi gerado (`Abi.AbiVersion`, 2)."
 
 #: docs/csharp/connecting.md
 msgid "Part of the [C# guide](1). The program to start from is [`Connect.cs`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
-msgstr ""
+msgstr "Parte do [guia de C#](1). O programa de que partir é [`Connect.cs`](2): conecta com TLS mútuo e imprime quais versões do KMIP, operações e tipos de objeto o servidor oferece. Execute-o primeiro contra um servidor novo; se funciona, os certificados estão certos."
 
 #: docs/csharp/connecting.md
 msgid "Everything about a connection is said once, in a `ClientOptions`, and `Client.Connect` reads it:"
@@ -707,35 +707,35 @@ msgstr "Tudo sobre uma conexão se diz uma só vez, em um `ClientOptions`, e `Cl
 
 #: docs/csharp/connecting.md
 msgid "The rest of this page is what to add when the server wants something else. Every property and fluent `With...` setter, with its default, is in [settings](1); when to change each is in [configuration.md](2)."
-msgstr ""
+msgstr "O resto desta página é o que acrescentar quando o servidor quer outra coisa. Cada propriedade e setter encadeável `With...`, com seu valor padrão, está em [configurações](1); quando mudar cada um está em [configuration.md](2)."
 
 #: docs/csharp/connecting.md
 msgid "The options are read when the client is made. Changing the `ClientOptions` afterwards changes nothing in a client that already exists; the same options can make several clients."
-msgstr ""
+msgstr "As opções são lidas quando o cliente é criado. Mudar depois o `ClientOptions` não muda nada em um cliente que já existe; as mesmas opções podem criar vários clientes."
 
 #: docs/csharp/connecting.md
 msgid "OpenSSL, not .NET's TLS"
-msgstr ""
+msgstr "O OpenSSL, não o TLS de .NET"
 
 #: docs/csharp/connecting.md
 msgid "`System.Net.Security.SslStream`, `HttpClientHandler`, and `X509Store` take no part."
-msgstr ""
+msgstr "`System.Net.Security.SslStream`, `HttpClientHandler` e `X509Store` não intervêm."
 
 #: docs/csharp/connecting.md
 msgid "The Windows or macOS OS certificate store is not consulted automatically via .NET APIs. \"The system's authorities\" below are the ones OpenSSL finds on the machine (`SSL_CERT_FILE`, `SSL_CERT_DIR`, and OpenSSL's default directory)."
-msgstr ""
+msgstr "O repositório de certificados do sistema operacional Windows ou macOS não é consultado automaticamente através das API de .NET. “As autoridades do sistema” abaixo são as que o OpenSSL encontra na máquina (`SSL_CERT_FILE`, `SSL_CERT_DIR`, e o diretório padrão do OpenSSL)."
 
 #: docs/csharp/connecting.md
 msgid "Certificates and keys are given as PEM files/bytes, or as a PKCS#12 archive (`.p12`, `.pfx`). If you have an `X509Certificate2`, export it to PEM (`ExportCertificatePem()`) or PKCS#12 (`Export(X509ContentType.Pkcs12, password)`)."
-msgstr ""
+msgstr "Os certificados e as chaves são dados como arquivos ou bytes PEM, ou como um arquivo PKCS#12 (`.p12`, `.pfx`). Se você tem um `X509Certificate2`, exporte-o para PEM (`ExportCertificatePem()`) ou PKCS#12 (`Export(X509ContentType.Pkcs12, password)`)."
 
 #: docs/csharp/connecting.md
 msgid ".NET proxy settings (`HttpClient.DefaultProxy`, `HTTP_PROXY`) do not apply."
-msgstr ""
+msgstr "As configurações de proxy de .NET (`HttpClient.DefaultProxy`, `HTTP_PROXY`) não se aplicam."
 
 #: docs/csharp/connecting.md
 msgid "An authority OpenSSL trusts on the system"
-msgstr ""
+msgstr "Uma autoridade em que o OpenSSL confia no sistema"
 
 #: docs/csharp/connecting.md
 msgid "`.WithCaFile(\"ca.pem\")`. Then only that authority is trusted, not the system's."
@@ -747,35 +747,35 @@ msgstr "`.WithInsecureSkipVerification(true)` aceita qualquer certificado. A con
 
 #: docs/csharp/connecting.md
 msgid "Without `KeyPassphrase`, an encrypted key fails with `KmipLibraryException` of kind `ErrorKind.Configuration` at once, with a hint naming the setting: nothing prompts on the terminal. An unencrypted key ignores it."
-msgstr ""
+msgstr "Sem `KeyPassphrase`, uma chave criptografada falha na hora com uma `KmipLibraryException` do tipo `ErrorKind.Configuration`, com uma dica que nomeia a configuração: nada pergunta no terminal. Uma chave não criptografada a ignora."
 
 #: docs/csharp/connecting.md
 msgid "Files are read when connecting, not when the options are built, so a missing or invalid file throws `KmipLibraryException` (`ErrorKind.Configuration`) from `Client.Connect`."
-msgstr ""
+msgstr "Os arquivos são lidos ao conectar, não quando se montam as opções, portanto um arquivo que falta ou não é válido lança uma `KmipLibraryException` (`ErrorKind.Configuration`) de `Client.Connect`."
 
 #: docs/csharp/connecting.md
 msgid "`ClientOptions` clones any byte arrays it is given and keeps them (along with passwords and passphrases) for as long as it is reachable; `ToString()` shows none of them ([secrets](1))."
-msgstr ""
+msgstr "`ClientOptions` clona os arrays de bytes que recebe e os mantém (junto com as senhas e as frases secretas) enquanto é alcançável; `ToString()` não mostra nenhum deles ([segredos](1))."
 
 #: docs/csharp/connecting.md
 msgid "A client reads the CA, certificate and key files once, when it opens its first connection, and builds OpenSSL's context from them; subsequent connections (reconnection after a drop, per-request connections, other connections in a pool) reuse that context without re-reading disk ([performance](1)). A certificate renewed on disk is picked up by clients and pools connected afterwards. With [`CrlFile`](2) they are read for each connection."
-msgstr ""
+msgstr "Um cliente lê uma vez os arquivos das autoridades, do certificado e da chave, quando abre sua primeira conexão, e monta com eles o contexto do OpenSSL; as conexões seguintes (reconectar depois de uma queda, as conexões por requisição, as outras conexões de um pool) reutilizam esse contexto sem voltar a ler o disco ([desempenho](1)). Um certificado renovado no disco é tomado pelos clientes e pools que se conectam depois. Com [`CrlFile`](2) são lidos para cada conexão."
 
 #: docs/csharp/connecting.md
 msgid "TLS 1.2 and 1.3 are accepted, with the cipher suites OpenSSL offers by default. KMIP allows nothing older than 1.2, so nothing older can be requested."
-msgstr ""
+msgstr "Aceitam-se TLS 1.2 e 1.3, com os conjuntos de cifras que o OpenSSL oferece por padrão. O KMIP não permite nada anterior ao 1.2, portanto não se pode pedir nada anterior."
 
 #: docs/csharp/connecting.md
 msgid "Both lists use OpenSSL syntax, not .NET `TlsCipherSuite` names. The library leaves the default choice to OpenSSL ([decision 0008](1))."
-msgstr ""
+msgstr "As duas listas usam a sintaxe do OpenSSL, não os nomes de `TlsCipherSuite` de .NET. A biblioteca deixa a escolha padrão ao OpenSSL ([decisão 0008](1))."
 
 #: docs/csharp/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have throws `ErrorKind.Configuration` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`.WithMinimumTlsVersion(TlsVersion.Tls1_3)`), and check the group agreed on (`client.TlsDetails()`)."
-msgstr ""
+msgstr "**Um grupo híbrido precisa do OpenSSL 3.5 ou posterior**, neste lado, e de um servidor cujo TLS tenha os híbridos de ML-KEM. Um nome que este OpenSSL não tem lança `ErrorKind.Configuration` ao conectar. Só com grupos híbridos, um servidor que não tem nenhum deles recusa o TLS 1.3; mas o TLS 1.2, permitido por padrão, ainda pode combinar uma troca de chaves sem nenhum grupo (RSA, Diffie-Hellman de corpo finito), que não é pós-quântica. Para exigir um grupo híbrido, defina também o mínimo como TLS 1.3 (`.WithMinimumTlsVersion(TlsVersion.Tls1_3)`), e verifique o grupo combinado (`client.TlsDetails()`)."
 
 #: docs/csharp/connecting.md
 msgid "**The group agreed on** is read from the connection, with the version and the cipher suite. It has the same names, and a group with none is its number (`0x11ee`). `Group` is null when TLS 1.2 used RSA key transport or finite-field Diffie-Hellman. Over HTTPS, the details are those of the last connection opened. With a connection for each request, they are those of the last one closed after its request."
-msgstr ""
+msgstr "**O grupo combinado** é lido da conexão, com a versão e o conjunto de cifras. Tem os mesmos nomes, e um grupo sem nome é seu número (`0x11ee`). `Group` é null quando o TLS 1.2 usou transporte de chave RSA ou Diffie-Hellman de corpo finito. Sobre HTTPS, os detalhes são os da última conexão aberta. Com uma conexão para cada requisição, são os da última fechada depois de sua requisição."
 
 #: docs/csharp/connecting.md
 msgid "An `AsyncPool` has it too (`pool.TlsDetails()`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made."
@@ -803,171 +803,171 @@ msgstr "`ClientOptions.CheckTls` lê os arquivos e dá tudo ao OpenSSL, como se 
 
 #: docs/csharp/connecting.md
 msgid "The library sends any of the three encodings over either transport. Which combinations a server accepts depends on the server: Cosmian KMS 5.30.0, for example, accepts TTLV over both and JSON over HTTPS only ([interop.md](1)). An unsupported combination shows as a closed connection, an HTTP status or a timeout ([troubleshooting](2))."
-msgstr ""
+msgstr "A biblioteca envia qualquer uma das três codificações sobre qualquer um dos dois transportes. Quais combinações um servidor aceita depende do servidor: o Cosmian KMS 5.30.0, por exemplo, aceita TTLV sobre os dois e JSON só sobre HTTPS ([interop.md](1)). Uma combinação que ele não aceita aparece como uma conexão fechada, um status HTTP ou um timeout ([solução de problemas](2))."
 
 #: docs/csharp/connecting.md
 msgid "The HTTPS requests are performed by the native library, not `HttpClient`."
-msgstr ""
+msgstr "Quem faz as requisições HTTPS é a biblioteca nativa, não `HttpClient`."
 
 #: docs/csharp/connecting.md
 msgid "The library writes what KMIP specifies unless told otherwise. What a known server needs beyond that is its **profile**: the settings that one product at one version needs, each with its rationale ([profiles.md](1)). Choose it per connection by product and version:"
-msgstr ""
+msgstr "A biblioteca escreve o que o KMIP especifica a menos que se lhe diga outra coisa. O que um servidor conhecido precisa além disso é seu **perfil**: as configurações de que precisa um produto em uma versão, cada uma com seu motivo ([profiles.md](1)). Escolha-o por conexão, pelo produto e sua versão:"
 
 #: docs/csharp/connecting.md
 msgid "`Profile.Find` knows only the versions the profile was prepared for: any other throws `KmipLibraryException` with `ErrorKind.InvalidArgument`, whose message lists the known versions so the program can choose one explicitly before connecting."
-msgstr ""
+msgstr "`Profile.Find` só conhece as versões para as quais o perfil foi preparado: qualquer outra lança uma `KmipLibraryException` com `ErrorKind.InvalidArgument`, cuja mensagem lista as versões conhecidas para que o programa escolha uma explicitamente antes de conectar."
 
 #: docs/csharp/connecting.md
 msgid "A program talking to several servers creates one `Client` for each with its server's profile, and sends the same calls to all of them without branching on the server. Settings on `ClientOptions` override the profile, and a [`Call`](1) or [batch](2) overrides `ClientOptions`:"
-msgstr ""
+msgstr "Um programa que fala com vários servidores cria um `Client` para cada um com o perfil de seu servidor, e envia as mesmas chamadas a todos sem distinguir segundo o servidor. As configurações de `ClientOptions` prevalecem sobre o perfil, e uma [`Call`](1) ou um [lote](2) sobre `ClientOptions`:"
 
 #: docs/csharp/connecting.md
 msgid "[`examples/Profiles.cs`](1) is a complete runnable program demonstrating two servers, profile detection, loading an external profile file, and per-call overrides."
-msgstr ""
+msgstr "[`examples/Profiles.cs`](1) é um programa completo e executável que mostra dois servidores, a detecção do perfil, o carregamento de um arquivo de perfil externo, e configurações próprias de uma chamada."
 
 #: docs/csharp/connecting.md
 msgid "A program can inspect what every built-in or loaded profile sets and why via `Profile.All()`, `profile.Entries()`, and `profile.Settings()`:"
-msgstr ""
+msgstr "Um programa pode ver o que cada perfil incorporado ou carregado define e por quê com `Profile.All()`, `profile.Entries()` e `profile.Settings()`:"
 
 #: docs/csharp/connecting.md
 msgid "Every setting, its default and precedence are in [settings](1)."
-msgstr ""
+msgstr "Cada configuração, seu valor padrão e qual prevalece estão em [configurações](1)."
 
 #: docs/csharp/connecting.md
 msgid "A program that does not know which server it is talking to can ask it. `client.DetectProfile()` sends one *Query* (*Query Server Information*) and returns a `DetectedProfile`: what the server reports about itself, and any matching profile, built-in or [loaded](1) ([profiles.md](2)). **It only suggests**: the connection continues unchanged, and no connection ever calls it automatically. The program decides whether to reconnect with the suggested profile:"
-msgstr ""
+msgstr "Um programa que não sabe com qual servidor fala pode perguntar-lhe. `client.DetectProfile()` envia um *Query* (*Query Server Information*) e retorna um `DetectedProfile`: o que o servidor informa sobre si, e o perfil que lhe corresponda, incorporado ou [carregado](1) ([profiles.md](2)). **Só sugere**: a conexão continua sem mudanças, e nenhuma conexão o chama por conta própria. O programa decide se conecta de novo com o perfil sugerido:"
 
 #: docs/csharp/connecting.md
 msgid "Trimmed strings reported by the server; `null` if omitted."
-msgstr ""
+msgstr "Os textos que o servidor informa, sem os espaços ao redor; `null` se ele os omite."
 
 #: docs/csharp/connecting.md
 msgid "Parsed `major.minor.patch` version, or `null`."
-msgstr ""
+msgstr "A versão `major.minor.patch` interpretada, ou `null`."
 
 #: docs/csharp/connecting.md
 msgid "Recognized product name (e.g. `\"Cosmian KMS\"`), or `null`."
-msgstr ""
+msgstr "O nome do produto reconhecido (por exemplo `\"Cosmian KMS\"`), ou `null`."
 
 #: docs/csharp/connecting.md
 msgid "Exact matching profiles (loaded profiles before built-in ones); `Profile` is the first or `null`."
-msgstr ""
+msgstr "Os perfis que correspondem exatamente (os carregados antes dos incorporados); `Profile` é o primeiro ou `null`."
 
 #: docs/csharp/connecting.md
 msgid "When there is no exact match, the profile of the nearest **older** known version, or `null`. Never applied automatically: only the program can choose to try it."
-msgstr ""
+msgstr "Quando nenhum corresponde exatamente, o perfil da versão conhecida **anterior** mais próxima, ou `null`. Nunca é aplicado por conta própria: só o programa pode escolher experimentá-lo."
 
 #: docs/csharp/connecting.md
 msgid "Human-readable one-sentence summary."
-msgstr ""
+msgstr "Um resumo de uma frase para uma pessoa."
 
 #: docs/csharp/connecting.md
 msgid "`DetectedProfile` is a managed copy with nothing to dispose. `AsyncPool` offers `await pool.DetectProfileAsync(cancellationToken)` without blocking ([concurrency](1))."
-msgstr ""
+msgstr "`DetectedProfile` é uma cópia gerenciada sem nada a descartar. `AsyncPool` oferece `await pool.DetectProfileAsync(cancellationToken)` sem bloquear ([concorrência](1))."
 
 #: docs/csharp/connecting.md
 msgid "With a `QueryResponse` already in hand, `Profile.Identify(answer)` runs the same matching locally, reading only `VendorIdentification` and `ServerInformation`:"
-msgstr ""
+msgstr "Com uma `QueryResponse` já na mão, `Profile.Identify(answer)` faz a mesma comparação localmente, lendo só `VendorIdentification` e `ServerInformation`:"
 
 #: docs/csharp/connecting.md
 msgid "`profile.Identifies()` returns a `ProfileIdentifies` record (`VendorIdentification`, `ServerName`, `ProductName`, `VersionFrom`), or `null` if the profile cannot be auto-detected."
-msgstr ""
+msgstr "`profile.Identifies()` retorna um record `ProfileIdentifies` (`VendorIdentification`, `ServerName`, `ProductName`, `VersionFrom`), ou `null` se o perfil não pode ser detectado."
 
 #: docs/csharp/connecting.md
 msgid "A server the library has no profile for, or a version it has not measured, can load a YAML profile file at run time ([profiles/format.md](1)):"
-msgstr ""
+msgstr "Para um servidor para o qual a biblioteca não tem um perfil, ou uma versão que não mediu, pode-se carregar em tempo de execução um arquivo YAML de perfil ([profiles/format.md](1)):"
 
 #: docs/csharp/connecting.md
 msgid "Load the profile from a file or string into the process registry and return it at `version`."
-msgstr ""
+msgstr "Carrega o perfil de um arquivo ou de um texto no registro do processo e o retorna em `version`."
 
 #: docs/csharp/connecting.md
 msgid "Load all versions from a file or string so `Profile.Find` and `DetectProfile` can use them."
-msgstr ""
+msgstr "Carrega todas as versões de um arquivo ou de um texto para que `Profile.Find` e `DetectProfile` possam usá-las."
 
 #: docs/csharp/connecting.md
 msgid "Validate profile YAML text without loading it or comparing against existing profiles."
-msgstr ""
+msgstr "Valida o texto YAML de um perfil sem carregá-lo nem compará-lo com os perfis existentes."
 
 #: docs/csharp/connecting.md
 msgid "Whether the profile is built into `kmipkit_c` (`false` if loaded), and its measurement provenance."
-msgstr ""
+msgstr "Se o perfil está incorporado a `kmipkit_c` (`false` se foi carregado), e onde ele foi medido."
 
 #: docs/csharp/connecting.md
 msgid "**Strictly validated**: invalid YAML or missing files throw `KmipLibraryException` with `ErrorKind.InvalidArgument`, naming the file, line, column and key."
-msgstr ""
+msgstr "**Validados com rigor**: um YAML que não é válido ou um arquivo que falta lançam uma `KmipLibraryException` com `ErrorKind.InvalidArgument`, que nomeia o arquivo, a linha, a coluna e a chave."
 
 #: docs/csharp/connecting.md
 msgid "**Process-wide**: once loaded, a profile lives for the rest of the process and is visible to `Profile.Find`, `Profile.All()`, `DetectProfile()`, and error hints from any thread."
-msgstr ""
+msgstr "**De todo o processo**: uma vez carregado, um perfil vive pelo resto do processo e o veem `Profile.Find`, `Profile.All()`, `DetectProfile()` e as dicas dos erros, a partir de qualquer thread."
 
 #: docs/csharp/connecting.md
 msgid "**No silent overwrites**: loading an identical profile returns the first one; conflicting definitions for an existing product and version are refused. At most 256 profile files can be loaded per process."
-msgstr ""
+msgstr "**Nada se sobrescreve em silêncio**: carregar um perfil idêntico retorna o primeiro; recusam-se definições contraditórias de um produto e uma versão que já existem. Podem ser carregados no máximo 256 arquivos de perfil por processo."
 
 #: docs/csharp/connecting.md
 msgid "**Wire settings only**: a profile sets only the settings under [server compatibility](1) — never TLS, credentials, host, port, `IdentifierCheck` or `KeepUnreadAnswer`."
-msgstr ""
+msgstr "**Só configurações do que se envia**: um perfil só define as configurações de [compatibilidade com servidores](1) — nunca o TLS, as credenciais, o host, a porta, `IdentifierCheck` nem `KeepUnreadAnswer`."
 
 #: docs/csharp/connecting.md
 msgid "Besides a client certificate, a server may require a KMIP credential in every request. Given to `ClientOptions`, it is sent with every call:"
-msgstr ""
+msgstr "Além de um certificado de cliente, um servidor pode exigir uma credencial KMIP em cada requisição. Dada a `ClientOptions`, é enviada com cada chamada:"
 
 #: docs/csharp/connecting.md
 msgid "Other KMIP credential types (device, attestation, one-time password, hashed password, ticket and, in KMIP 3.0, password and certificate) are built as `Item` structures and given to the options too, one call for each (from 1.4.0 on):"
-msgstr ""
+msgstr "Os outros tipos de credencial do KMIP (dispositivo, atestação, senha de uso único, senha com hash, ticket e, no KMIP 3.0, senha e certificado) são montados como estruturas `Item` e também dados às opções, uma chamada para cada um (a partir da 1.4.0):"
 
 #: docs/csharp/connecting.md
 msgid "A credential the program gets later, such as the ticket of a *Login*, is added to a connected client:"
-msgstr ""
+msgstr "Uma credencial que o programa obtém depois, como o ticket de um *Login*, é acrescentada a um cliente conectado:"
 
 #: docs/csharp/connecting.md
 msgid "`client.RemoveCredential(cred)` stops sending it and returns `true` if at least one matching credential was removed (for example after `Logout`). An `AsyncPool` has both methods too, for every thread that shares it ([changing the pool](1)). With a `Pool`, add it to each client it lends, where it lasts until the client is returned."
-msgstr ""
+msgstr "`client.RemoveCredential(cred)` deixa de enviá-la e retorna `true` se se removeu ao menos uma credencial igual (por exemplo depois de `Logout`). Um `AsyncPool` também tem os dois métodos, para todas as threads que o compartilham ([mudar o pool](1)). Com um `Pool`, acrescente-a a cada cliente que ele empresta, em que dura até que o cliente seja devolvido."
 
 #: docs/csharp/connecting.md
 msgid "`ClientOptions.ToString()` prints `Password=<set>`, and no preview or trace ever prints a *Password*."
-msgstr ""
+msgstr "`ClientOptions.ToString()` imprime `Password=<set>`, e nenhuma prévia nem trace imprime nunca um *Password*."
 
 #: docs/csharp/connecting.md
 msgid "By default `Client.Connect` asks the server which versions it speaks (*Discover Versions*) and takes the first of its list, its order of preference, that the client allows. You can narrow or pin it:"
-msgstr ""
+msgstr "Por padrão `Client.Connect` pergunta ao servidor quais versões ele fala (*Discover Versions*) e toma a primeira de sua lista, sua ordem de preferência, que o cliente permite. Você pode limitá-las ou fixar uma:"
 
 #: docs/csharp/connecting.md
 msgid "`client.Version` reports the negotiated `KmipVersion` (`client.Version.Label()` gives `\"2.0\"`, `\"2.1\"`, or `\"3.0\"`). Every version the server advertises — including older ones like 1.4 — can be read from `DiscoverVersions`:"
-msgstr ""
+msgstr "`client.Version` informa a `KmipVersion` combinada (`client.Version.Label()` dá `\"2.0\"`, `\"2.1\"` ou `\"3.0\"`). Todas as versões que o servidor anuncia — também as mais antigas como a 1.4 — podem ser lidas de `DiscoverVersions`:"
 
 #: docs/csharp/connecting.md
 msgid "The API is identical across versions. Anything absent from the negotiated version is refused locally before sending, with a `KmipLibraryException` where `IsNotInVersion` is `true` ([versioning.md](1))."
-msgstr ""
+msgstr "A API é idêntica em todas as versões. O que falta à versão combinada é recusado localmente antes de enviar, com uma `KmipLibraryException` em que `IsNotInVersion` é `true` ([versioning.md](1))."
 
 #: docs/csharp/connecting.md
 msgid "`Connect.cs` prints this along with the versions. An unsupported operation throws `KmipServerException` (`ErrorKind.Server`) with `ResultReason == ResultReason.OperationNotSupported`."
-msgstr ""
+msgstr "`Connect.cs` imprime isto junto com as versões. Uma operação que o servidor não oferece lança uma `KmipServerException` (`ErrorKind.Server`) com `ResultReason == ResultReason.OperationNotSupported`."
 
 #: docs/csharp/connecting.md
 msgid "By default a client waits 30 seconds for each read and write (`WithTimeout`, `WithConnectTimeout`), bounds a whole exchange to 120 seconds (`WithExchangeTimeout`), reconnects automatically when a connection drops, and retries read-only requests once. The rules are in [connections.md](1); every timeout and retry knob is in [settings](2)."
-msgstr ""
+msgstr "Por padrão um cliente espera 30 segundos por cada leitura e escrita (`WithTimeout`, `WithConnectTimeout`), limita uma troca inteira a 120 segundos (`WithExchangeTimeout`), reconecta sozinho quando uma conexão cai, e tenta de novo uma vez as requisições que só leem. As regras estão em [connections.md](1); cada configuração de timeouts e de novas tentativas está em [configurações](2)."
 
 #: docs/csharp/connecting.md
 msgid "Initial connection is attempted once by default. If your service may start before the KMS is ready, configure `WithConnectRetry`:"
-msgstr ""
+msgstr "A primeira conexão se tenta por padrão uma vez. Se seu serviço pode iniciar antes de o KMS estar pronto, configure `WithConnectRetry`:"
 
 #: docs/csharp/connecting.md
 msgid "A synchronous request blocks inside native code and cannot be cancelled mid-flight; `Timeout` and `ExchangeTimeout` bound the wait. One of an `AsyncPool` takes a `CancellationToken` ([threads](1))."
-msgstr ""
+msgstr "Uma requisição síncrona bloqueia dentro de código nativo e não pode ser cancelada em andamento; `Timeout` e `ExchangeTimeout` limitam a espera. Uma de um `AsyncPool` recebe um `CancellationToken` ([threads](1))."
 
 #: docs/csharp/connecting.md
 msgid "`Client` implements `IDisposable`: open it with `using`. Disposing sends a clean TLS close_notify alert ([connections.md](1)) and frees the native handle. See [safety](2) for what `Dispose()` waits for and how finalizers act as a safety net."
-msgstr ""
+msgstr "`Client` implementa `IDisposable`: abra-o com `using`. Descartá-lo envia um alerta TLS close_notify limpo ([connections.md](1)) e libera o handle nativo. Veja em [segurança](2) pelo que `Dispose()` espera e como os finalizadores servem de rede de segurança."
 
 #: docs/csharp/connecting.md
 msgid "`Client.Connect` covers TLS and HTTPS. For anything else (a tunnel, a test double, or a custom transport), implement `ITransport` — one `Exchange(byte[])` method taking a request and returning the response, both in TTLV unless it says another encoding, plus an optional `Dispose()` — and pass it to `Client.Over`:"
-msgstr ""
+msgstr "`Client.Connect` cobre TLS e HTTPS. Para qualquer outra coisa (um túnel, um dublê de teste ou um transporte próprio), implemente `ITransport` — um método `Exchange(byte[])` que recebe uma requisição e retorna a resposta, as duas em TTLV a menos que ele diga outra codificação, mais um `Dispose()` opcional — e dê-o a `Client.Over`:"
 
 #: docs/csharp/connecting.md
 msgid "Passing `null` for `version` negotiates with *Discover Versions*. An exception thrown by `Exchange` (or returning `null`) fails the call with `KmipLibraryException`, closes the transport immediately via `Dispose()`, and marks the client closed for further calls (`ErrorKind.Connection`). The request `byte[]` passed to `Exchange` is wiped with `CryptographicOperations.ZeroMemory` as soon as `Exchange` returns or throws, because it may contain key material: copy anything that must outlive the call ([secrets](1))."
-msgstr ""
+msgstr "Dar `null` como `version` negocia com *Discover Versions*. Uma exceção lançada por `Exchange` (ou retornar `null`) faz a chamada falhar com uma `KmipLibraryException`, fecha na hora o transporte com `Dispose()`, e marca o cliente como fechado para as chamadas seguintes (`ErrorKind.Connection`). O `byte[]` da requisição que `Exchange` recebe é apagado com `CryptographicOperations.ZeroMemory` assim que `Exchange` retorna ou lança, porque pode conter material de chave: copie o que tiver que viver mais que a chamada ([segredos](1))."
 
 #: docs/csharp/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `new KmipException(ErrorKind.Configuration, why)`. The call fails with that kind and `NothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
@@ -975,11 +975,11 @@ msgstr "Um transporte que descobre, antes de escrever qualquer coisa, que não p
 
 #: docs/csharp/connecting.md
 msgid "A client created with `Client.Over` cannot reconnect or retry on its own. `Exchange` runs synchronously on the calling thread inside the native call ([what such a callback may do](1))."
-msgstr ""
+msgstr "Um cliente criado com `Client.Over` não pode reconectar nem tentar de novo por conta própria. `Exchange` é executado de forma síncrona na thread que chama, dentro da chamada nativa ([o que uma função assim pode fazer](1))."
 
 #: docs/csharp/connecting.md
 msgid "The rest is optional: members of `ITransport` with a default. From 1.4.0 on."
-msgstr ""
+msgstr "O resto é opcional: membros de `ITransport` com uma implementação padrão. A partir da 1.4.0."
 
 #: docs/csharp/connecting.md
 msgid "`Json` or `Xml`: `Exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
@@ -1027,147 +1027,147 @@ msgstr "Para um `AsyncPool` há `IAsyncTransport`, cujo `ExchangeAsync` retorna 
 
 #: docs/csharp/requests.md
 msgid "Part of the [C# guide](1). How KMIP concepts look in C#: operation fields, object attributes, and arbitrary KMIP structures."
-msgstr ""
+msgstr "Parte do [guia de C#](1). Que aspecto têm em C# as coisas do KMIP: os campos de uma operação, os atributos de um objeto, e qualquer estrutura do KMIP."
 
 #: docs/csharp/requests.md
 msgid "This page covers the request form: a request class per operation, with a property and fluent `With...` setter per field, passed to the operation's method on `Client` or `AsyncPool`. The [shortcuts](1) (`client.CreateAesKey(256).WithName(\"k\").Send()`) build the same request objects for the 22 operations programs write most. Use the request form when:"
-msgstr ""
+msgstr "Esta página cobre a forma com requisição: uma classe de requisição por operação, com uma propriedade e um setter encadeável `With...` por campo, dada ao método da operação em `Client` ou `AsyncPool`. Os [atalhos](1) (`client.CreateAesKey(256).WithName(\"k\").Send()`) montam os mesmos objetos de requisição para as 22 operações que os programas mais escrevem. Use a forma com requisição quando:"
 
 #: docs/csharp/requests.md
 msgid "calling an operation with no shortcut (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
-msgstr ""
+msgstr "você chama uma operação sem atalho (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
 
 #: docs/csharp/requests.md
 msgid "setting a field no shortcut covers, when `.With(req => ...)` on a shortcut is not simpler;"
-msgstr ""
+msgstr "você define um campo que nenhum atalho cobre, quando `.With(req => ...)` em um atalho não é mais simples;"
 
 #: docs/csharp/requests.md
 msgid "writing generic code over any operation with `client.Send(request)`;"
-msgstr ""
+msgstr "você escreve código genérico sobre qualquer operação com `client.Send(request)`;"
 
 #: docs/csharp/requests.md
 msgid "building a request in one place and sending it in another, or reusing it."
-msgstr ""
+msgstr "você monta uma requisição em um lugar e a envia em outro, ou a reutiliza."
 
 #: docs/csharp/requests.md
 msgid "[`bindings/csharp/examples/Diagnostics.cs`](1) is written in the request form."
-msgstr ""
+msgstr "[`bindings/csharp/examples/Diagnostics.cs`](1) está escrito na forma com requisição."
 
 #: docs/csharp/requests.md
 msgid "One method per operation (`IOperations`; on `AsyncPool`, `IAsyncOperations` with `CreateAsync`, `GetAsync`...)."
-msgstr ""
+msgstr "Um método por operação (`IOperations`; em `AsyncPool`, `IAsyncOperations` com `CreateAsync`, `GetAsync`...)."
 
 #: docs/csharp/requests.md
 msgid "A shortcut building a request as Rust does ([shortcuts](1)); `.Request` exposes the underlying request."
-msgstr ""
+msgstr "Um atalho que monta uma requisição como faz Rust ([atalhos](1)); `.Request` dá a requisição que está por baixo."
 
 #: docs/csharp/requests.md
 msgid "The request class (`Request<TResponse>`) and immutable response class (`Response`) of each operation."
-msgstr ""
+msgstr "A classe de requisição (`Request<TResponse>`) e a classe de resposta imutável (`Response`) de cada operação."
 
 #: docs/csharp/requests.md
 msgid "Sends any `Request<TResponse>` and returns `TResponse` (`SendAsync` on `AsyncPool`)."
-msgstr ""
+msgstr "Envia qualquer `Request<TResponse>` e retorna `TResponse` (`SendAsync` em `AsyncPool`)."
 
 #: docs/csharp/requests.md
 msgid "Sends any `Request` and returns the raw decoded Response Payload `Item` ([below](1))."
-msgstr ""
+msgstr "Envia qualquer `Request` e retorna sem interpretar o `Item` do Response Payload decodificado ([abaixo](1))."
 
 #: docs/csharp/requests.md
 msgid "A *Unique Identifier*: server text, batch placeholder/index, or KMIP 3.0 reference/name."
-msgstr ""
+msgstr "Um *Unique Identifier*: um texto do servidor, um placeholder ou índice de um lote, ou uma referência ou um nome do KMIP 3.0."
 
 #: docs/csharp/requests.md
 msgid "Data for cryptographic operations: raw `byte[]`, batch output reference, or batch index."
-msgstr ""
+msgstr "Os dados das operações criptográficas: um `byte[]`, uma referência a um resultado do lote, ou um índice do lote."
 
 #: docs/csharp/requests.md
 msgid "The attributes of an object: an ordered list of `Item`s."
-msgstr ""
+msgstr "Os atributos de um objeto: uma lista ordenada de `Item`s."
 
 #: docs/csharp/requests.md
 msgid "Any KMIP TTLV item (scalar or structure)."
-msgstr ""
+msgstr "Qualquer item TTLV do KMIP (um valor simples ou uma estrutura)."
 
 #: docs/csharp/requests.md
 msgid "Every tag, enumeration and mask of the specification as `uint` constants."
-msgstr ""
+msgstr "Cada tag, enumeração e máscara da especificação, como constantes `uint`."
 
 #: docs/csharp/requests.md
 msgid "Library loading, logging, tag/value names, vendor lookups, key extraction, stateless replies."
-msgstr ""
+msgstr "Carregar a biblioteca, os logs, os nomes de tags e valores, procurar o que é de um fabricante, extrair uma chave, responder sem uma conexão."
 
 #: docs/csharp/requests.md
 msgid "`client.Create(request)` and `client.Send(request)` do the same thing. `Send` also accepts a [`Call`](1) and works generically over `Request<TResponse>`."
-msgstr ""
+msgstr "`client.Create(request)` e `client.Send(request)` fazem o mesmo. `Send` também recebe uma [`Call`](1) e funciona de forma genérica sobre `Request<TResponse>`."
 
 #: docs/csharp/requests.md
 msgid "Every request class inherits from `Request<TResponse>` (which inherits from `Request`) and exposes both get/set properties and chainable `With...` methods in PascalCase. Every response class inherits from `Response` and exposes read-only properties, value equality (`IEquatable<T>`), and non-mutating `With...` copy methods (useful when customizing `QueryResponse` in a `Handler`)."
-msgstr ""
+msgstr "Toda classe de requisição herda de `Request<TResponse>` (que herda de `Request`) e tem propriedades de leitura e escrita e métodos encadeáveis `With...`, em PascalCase. Toda classe de resposta herda de `Response` e tem propriedades só de leitura, igualdade por valor (`IEquatable<T>`), e métodos de cópia `With...` que não a mudam (úteis para adaptar uma `QueryResponse` em um `Handler`)."
 
 #: docs/csharp/requests.md
 msgid "In a request (property / `With...`)"
-msgstr ""
+msgstr "Em uma requisição (propriedade / `With...`)"
 
 #: docs/csharp/requests.md
 msgid "In a response (property)"
-msgstr ""
+msgstr "Em uma resposta (propriedade)"
 
 #: docs/csharp/requests.md
 msgid "`Id?` (implicit conversion from `string`)"
-msgstr ""
+msgstr "`Id?` (conversão implícita a partir de `string`)"
 
 #: docs/csharp/requests.md
 msgid "`Id?` (`id.Text` is the text)"
-msgstr ""
+msgstr "`Id?` (`id.Text` é o texto)"
 
 #: docs/csharp/requests.md
 msgid "An enumeration or bitmask"
-msgstr ""
+msgstr "Uma enumeração ou uma máscara de bits"
 
 #: docs/csharp/requests.md
 msgid "`uint` (constants in `KmipKit.Spec`); `0` if absent"
-msgstr ""
+msgstr "`uint` (constantes em `KmipKit.Spec`); `0` se está ausente"
 
 #: docs/csharp/requests.md
 msgid "`uint`; `0` if absent"
-msgstr ""
+msgstr "`uint`; `0` se está ausente"
 
 #: docs/csharp/requests.md
 msgid "An optional integer, long, or boolean"
-msgstr ""
+msgstr "Um inteiro, um inteiro longo ou um booleano opcional"
 
 #: docs/csharp/requests.md
 msgid "`int?`, `long?`, `bool?`; `null` if absent"
-msgstr ""
+msgstr "`int?`, `long?`, `bool?`; `null` se está ausente"
 
 #: docs/csharp/requests.md
 msgid "`OperationData?` (implicit conversion from `byte[]`)"
-msgstr ""
+msgstr "`OperationData?` (conversão implícita a partir de `byte[]`)"
 
 #: docs/csharp/requests.md
 msgid "A structure (*Cryptographic Parameters*...), managed object"
-msgstr ""
+msgstr "Uma estrutura (*Cryptographic Parameters*...), um objeto gerenciado"
 
 #: docs/csharp/requests.md
 msgid "Repeated fields"
-msgstr ""
+msgstr "Campos repetidos"
 
 #: docs/csharp/requests.md
 msgid "`IReadOnlyList<T>?` (a server that sends none gives an empty list; `null` only for an optional list it left out)"
-msgstr ""
+msgstr "`IReadOnlyList<T>?` (um servidor que não envia nenhum dá uma lista vazia; `null` só para uma lista opcional que ele omitiu)"
 
 #: docs/csharp/requests.md
 msgid "Requests are plain mutable C# objects: you can build one once and send it multiple times or modify it between calls. Responses are completely managed copies: nothing inside a response points to native memory, and it remains valid after the client is disposed."
-msgstr ""
+msgstr "As requisições são objetos simples mutáveis de C#: você pode montar uma vez uma e enviá-la várias vezes, ou mudá-la entre chamadas. As respostas são cópias inteiramente gerenciadas: nada dentro de uma resposta aponta para memória nativa, e ela continua válida depois de o cliente ser descartado."
 
 #: docs/csharp/requests.md
 msgid "Enumerations and masks are `uint` constants rather than C# `enum`s so that values the binding does not know yet (vendor extensions or newer KMIP editions) pass through unchanged. `Kmip.ValueName(Tag.State, value)` returns the specification name of a value, `Kmip.TagName(tag)` returns the name of a tag, and `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` formats mask bits joined by `\" | \"`."
-msgstr ""
+msgstr "As enumerações e as máscaras são constantes `uint` e não `enum`s de C# para que os valores que o binding ainda não conhece (extensões de fabricante ou edições mais novas do KMIP) passem sem mudança. `Kmip.ValueName(Tag.State, value)` retorna o nome de um valor na especificação, `Kmip.TagName(tag)` o de uma tag, e `Kmip.MaskDescribe(Tag.CryptographicUsageMask, bits)` escreve os bits de uma máscara unidos por `\" | \"`."
 
 #: docs/csharp/requests.md
 msgid "An identifier is normally a text assigned by the server (`Id.Of(\"...\")`, or a plain `string` via implicit conversion). Where KMIP supports other forms, `Id` provides static factories:"
-msgstr ""
+msgstr "Um identificador é normalmente um texto que o servidor atribui (`Id.Of(\"...\")`, ou uma simples `string` por conversão implícita). Onde o KMIP oferece outras formas, `Id` tem métodos estáticos que as criam:"
 
 #: docs/csharp/requests.md
 msgid "`\"7c2e...\"` or `Id.Of(\"7c2e...\")`"
@@ -1175,7 +1175,7 @@ msgstr "`\"7c2e...\"` ou `Id.Of(\"7c2e...\")`"
 
 #: docs/csharp/requests.md
 msgid "The object with that server-assigned identifier (`IdKind.Text`)."
-msgstr ""
+msgstr "O objeto com esse identificador atribuído pelo servidor (`IdKind.Text`)."
 
 #: docs/csharp/requests.md
 msgid "`Id.Placeholder()` or `Id.Placeholder(UniqueIdentifier.IdPlaceholder)`"
@@ -1183,23 +1183,23 @@ msgstr "`Id.Placeholder()` ou `Id.Placeholder(UniqueIdentifier.IdPlaceholder)`"
 
 #: docs/csharp/requests.md
 msgid "The *ID Placeholder*: object produced by the preceding batch item ([batches](1))."
-msgstr ""
+msgstr "O *ID Placeholder*: o objeto que produziu o item anterior do lote ([lotes](1))."
 
 #: docs/csharp/requests.md
 msgid "The nth identifier in a batch, counting from 0; a negative number counts back (`IdKind.Index`)."
-msgstr ""
+msgstr "O n-ésimo identificador de um lote, contando a partir de 0; um número negativo conta para trás (`IdKind.Index`)."
 
 #: docs/csharp/requests.md
 msgid "A KMIP 3.0 Reference (`IdKind.Reference`)."
-msgstr ""
+msgstr "Uma Reference do KMIP 3.0 (`IdKind.Reference`)."
 
 #: docs/csharp/requests.md
 msgid "A KMIP 3.0 Name Reference (`IdKind.Name`)."
-msgstr ""
+msgstr "Uma Name Reference do KMIP 3.0 (`IdKind.Name`)."
 
 #: docs/csharp/requests.md
 msgid "An identifier that is missing (`null`) is refused by the shortcuts: it is never taken for the placeholder, which is said with `Id.Placeholder()`. An empty text (`\"\"`) is sent as it is, and the server says that there is no such object. A form unsupported by the negotiated KMIP version is refused locally before anything is sent. In a response, `id.Text` returns the identifier string and `id.ToString()` formats it. A zero byte in a text of a response is given as U+FFFD; an `Item` has the text whole."
-msgstr ""
+msgstr "Um identificador que falta (`null`) é recusado pelos atalhos: nunca é tomado pelo placeholder, que se diz com `Id.Placeholder()`. Um texto vazio (`\"\"`) é enviado como está, e o servidor diz que esse objeto não existe. Uma forma que a versão combinada do KMIP não tem é recusada localmente antes de enviar qualquer coisa. Em uma resposta, `id.Text` retorna o texto do identificador e `id.ToString()` o escreve. Um byte zero em um texto de uma resposta é dado como U+FFFD; um `Item` tem o texto inteiro."
 
 #: docs/csharp/requests.md
 msgid "A null inside a list of texts or of bytes is a `KmipException` of kind `InvalidArgument`, and nothing is sent."
