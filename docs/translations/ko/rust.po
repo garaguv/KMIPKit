@@ -26,7 +26,7 @@ msgid "Linux, macOS and Windows: the tests run on the three on every change ([wh
 msgstr ""
 
 #: docs/rust.md
-msgid "Six crates and what they need: `openssl`, `zeroize`, `serde_json` and `serde_core` (JSON), `roxmltree` (XML) and `log`, the facade its [logs](1) are written to. With the feature `tokio`, also `tokio` and `tokio-openssl`; with `profile-files`, the YAML parser `saphyr-parser` ([supply chain](2)); with `opentelemetry`, the crate of that name ([supply chain](3))."
+msgid "Eight crates and what they need: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json` and `serde_core` (JSON), `roxmltree` (XML) and `log`, the facade its [logs](1) are written to. With the feature `tokio`, also `tokio` and `tokio-openssl`; with `profile-files`, the YAML parser `saphyr-parser` ([supply chain](2)); with `opentelemetry`, the crate of that name ([supply chain](3))."
 msgstr ""
 
 #: docs/rust.md
@@ -34,7 +34,7 @@ msgid "A KMIP server or proxy, a key store, or a cryptography library: the serve
 msgstr ""
 
 #: docs/rust.md
-msgid "Version 1.5.0 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program. Tested against three real servers so far ([what was tested](4)). See [stability](5)."
+msgid "Version 1.5.1 (the first stable release was 1.0.0), on [crates.io](1). Releases are tagged `rust-vX.Y.Z` and published to crates.io, each with its section of the [changelog](2) ([releases](3)). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgstr ""
 
 #: docs/rust.md
@@ -46,7 +46,7 @@ msgid "The crate is on crates.io:"
 msgstr ""
 
 #: docs/rust.md
-msgid "That writes `kmipkit = \"1.5.0\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
+msgid "That writes `kmipkit = \"1.5.1\"` under `[dependencies]`, which takes any later 1.x as well. For the asynchronous client, `cargo add kmipkit --features tokio`. The build needs Rust 1.94 or later, OpenSSL 3.0 or later with its headers, and a C compiler; on Debian and Ubuntu:"
 msgstr ""
 
 #: docs/rust.md
@@ -322,7 +322,7 @@ msgid "It writes the dependency into `Cargo.toml`:"
 msgstr ""
 
 #: docs/rust/install.md
-msgid "`\"1.5.0\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, and never a 2.0 ([stability](1)). The release workflow publishes each release there ([releases](2)), and docs.rs builds its reference: [docs.rs/kmipkit](3)."
+msgid "`\"1.5.1\"` (as `\"1\"`) takes any later 1.x, which adds and fixes but does not break a program, and never a 2.0 ([stability](1)). The release workflow publishes each release there ([releases](2)), and docs.rs builds its reference: [docs.rs/kmipkit](3)."
 msgstr ""
 
 #: docs/rust/install.md
@@ -334,7 +334,7 @@ msgid "For a change on `main` that is not released yet, cargo takes the crate fr
 msgstr ""
 
 #: docs/rust/install.md
-msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.5.0\"` names a release the same way."
+msgid "Cargo finds the crate `kmipkit` inside the repository by its name, fetches the default branch, and records the commit in `Cargo.lock`. Add `rev = \"<commit>\"` to name the commit yourself, or `branch = \"main\"` to say which branch. Each form works from an empty project: with cargo 1.100.1, no `rev`, `rev`, `branch` and `features = [\"tokio\"]`; with cargo 1.94.1, the oldest the crate supports, no `rev`; and `cargo fetch` with `net.git-fetch-with-cli = true`, which uses the system's `git` ([what was tried](1)). `tag = \"rust-v1.5.1\"` names a release the same way."
 msgstr ""
 
 #: docs/rust/install.md
@@ -346,7 +346,7 @@ msgid "[The GitHub release](1) has `kmipkit-X.Y.Z.crate` among its files ([relea
 msgstr ""
 
 #: docs/rust/install.md
-msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.5.0.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
+msgid "Check the file against its checksums, `SHA256SUMS-rust-X.Y.Z`, first ([checking a download](1)). cargo takes no `.crate` from a URL or a file directly. The crate's own dependencies still come from crates.io, or from a mirror or a `cargo vendor` directory configured in `.cargo/config.toml` (`[source]`); a project that already depends on `kmipkit` from crates.io or git can point it at the unpacked copy with `[patch.crates-io]` or `[patch.\"<git url>\"]` instead of changing the dependency. A new project builds against the unpacked `kmipkit-1.5.1.crate` of `cargo package` with `cargo build --offline` and the dependencies in cargo's cache ([what was tried](2))."
 msgstr ""
 
 #: docs/rust/install.md
@@ -574,7 +574,7 @@ msgid "Every operation is a call of that shape: a method of `Client` starts it, 
 msgstr ""
 
 #: crates/kmipkit/README.md
-msgid "Version 1.5.0 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](1)); what each changes is in the [changelog](2). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
+msgid "Version 1.5.1 (the first stable release was 1.0.0). Only a MAJOR version breaks a program, but for 1.5.0, the one exception. Releases are tagged `rust-vX.Y.Z`, built by CI and published to crates.io ([releases](1)); what each changes is in the [changelog](2). It is tested against the test cases OASIS publishes and against three real servers, Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and the PQCToday KMIP server 0.17.0. It has one maintainer."
 msgstr ""
 
 #: crates/kmipkit/README.md
@@ -642,7 +642,7 @@ msgid "Usage"
 msgstr ""
 
 #: crates/kmipkit/README.md
-msgid "That is `kmipkit = \"1.5.0\"` under `[dependencies]`. What is on `main` and not released yet can be taken from Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, or from a clone by path ([installation](1))."
+msgid "That is `kmipkit = \"1.5.1\"` under `[dependencies]`. What is on `main` and not released yet can be taken from Git, `kmipkit = { git = \"https://github.com/garaguv/KMIPKit\" }`, or from a clone by path ([installation](1))."
 msgstr ""
 
 #: crates/kmipkit/README.md
@@ -670,7 +670,7 @@ msgid "Metrics and spans of each call through OpenTelemetry (`kmipkit::telemetry
 msgstr ""
 
 #: crates/kmipkit/README.md
-msgid "By default it depends on six crates: `openssl`, `zeroize`, `serde_json`, `serde_core`, `roxmltree` and `log`, the facade its logs are written to."
+msgid "By default it depends on eight crates: `openssl`, `openssl-sys` and `foreign-types`, which `openssl` is made on, `zeroize`, `serde_json`, `serde_core`, `roxmltree` and `log`, the facade its logs are written to."
 msgstr ""
 
 #: crates/kmipkit/README.md
@@ -2642,6 +2642,10 @@ msgid "Unless set, TLS is 1.2 or later, with the cipher suites of Mozilla's \"in
 msgstr ""
 
 #: docs/rust/server-requests.md
+msgid "From 1.5.1 on, every connection makes a whole handshake: the listener keeps no TLS session and gives no ticket for one. Unless it accepts anyone (`insecure_accept_anyone()`), the certificate, its dates and its authority are looked at each time."
+msgstr ""
+
+#: docs/rust/server-requests.md
 msgid "A server that is not accepted makes `listener.accept()` return `transport::Error::Handshake`; the listener is still usable, and the example goes on to the next connection. `connection.peer_addr()` and `connection.peer_certificate()` (DER) tell servers apart. `listener.local_addr()` is the address the listener is bound to: after binding to port 0, the port the system chose."
 msgstr ""
 
@@ -2774,7 +2778,7 @@ msgid "5696 both, `/kmip`"
 msgstr ""
 
 #: docs/rust/probe.md
-msgid "Which ways of talking to the server to measure: `Channel::TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. Keep one in TTLV: JSON and XML are compared with it."
+msgid "Which ways of talking to the server to measure: `Channel::TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. One in TTLV says more: JSON and XML are compared with it ([without it](1))."
 msgstr ""
 
 #: docs/rust/probe.md
@@ -2910,7 +2914,7 @@ msgid "A *Vendor Attribute* has no tag of its own: it is named by its *Vendor Id
 msgstr ""
 
 #: docs/rust/vendors.md
-msgid "`VendorAttribute::find` gives the *Attribute Value*, or `None` if the attribute is not there. A request with a list of attributes takes one with `.vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
+msgid "`VendorAttribute::find` gives the *Attribute Value* of the first attribute with this name that has one, or `None` if none has. A request with a list of attributes takes one with `.vendor_attribute(name, value)`. The names of Cosmian KMS are constants, each with its vendor ([the list](1)). A certificate that is valid for a year:"
 msgstr ""
 
 #: docs/rust/vendors.md
@@ -2954,7 +2958,15 @@ msgid "Or it reads the description from a file, a `vendor.yaml` in [the format o
 msgstr ""
 
 #: docs/rust/vendors.md
-msgid "The file is loaded for the rest of the program, and `vendors::find` and `vendors::all` have it too. The same file loaded again changes nothing. One that is not in the format, or that says something else than the tables the library has of that product, is refused with the reason, and the line of what is not in the format: a `vendors::LoadError`. Its vendor attributes are checked and not kept: they need no table ([by vendor and name](1)). From 1.5.0 on. To have the types of the product in the library, for everybody: [adding a vendor](2)."
+msgid "The file is loaded for the rest of the program, and `vendors::find` and `vendors::all` have it too. The same file loaded again changes nothing. One that is not in the format is refused with all that is wrong, each thing with its line and what it must be: a `vendors::LoadError`, whose text has them all, and whose `others` are those after the first (`kmipkit vendor check` says the same [before a program does](1)). One that says something else than the tables the library has of that product is refused too. Its vendor attributes are checked and not kept: they need no table ([by vendor and name](2)). From 1.5.0 on; a file of then, without `format`, is still loaded."
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "An enumeration of the product's own has the name of its tag, and its values are asked for with that tag: `acme.value_named(tag.id(), \"DarkRed\")`, `tag` being the one that `acme.tag_named(\"RackColor\")` gives. From 1.6.0 on."
+msgstr ""
+
+#: docs/rust/vendors.md
+msgid "To have the types of the product in the library, for everybody: [adding a vendor](1)."
 msgstr ""
 
 #: docs/rust/vendors.md
@@ -3207,6 +3219,26 @@ msgstr ""
 
 #: docs/rust/byok.md
 msgid "[The example](1) makes a key in the KMS and writes the file for AWS:"
+msgstr ""
+
+#: docs/rust/tape.md
+msgid "The keys of tapes, in Rust"
+msgstr ""
+
+#: docs/rust/tape.md
+msgid "The module `tape` has three functions. They ask nothing of the KMS: they give attributes, which `with` adds to the call:"
+msgstr ""
+
+#: docs/rust/tape.md
+msgid "The *Alternative Name* and the *Application Specific Information*, as a `Vec<Attribute>`"
+msgstr ""
+
+#: docs/rust/tape.md
+msgid "A KAD longer than its format allows, two empty ones and an empty barcode are `Error::InvalidRequest`, with the reason in the message. Nothing was sent."
+msgstr ""
+
+#: docs/rust/tape.md
+msgid "With `kmipkit::aio` it is the same: the functions wait for nothing. [The example](1) makes the key of a tape and finds it:"
 msgstr ""
 
 #: docs/rust/transfer.md
@@ -3654,11 +3686,11 @@ msgid "Part of the [Rust guide](1). What can be relied on today, what can change
 msgstr ""
 
 #: docs/rust/stability.md
-msgid "`1.5.0` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
+msgid "`1.5.1` in `crates/kmipkit/Cargo.toml`, the crate's own: the C library and the bindings have theirs ([releases](1))."
 msgstr ""
 
 #: docs/rust/stability.md
-msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0 and 1.5.0. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
+msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow builds each, tagged `rust-vX.Y.Z`, with the `.crate` file and an SBOM, and publishes the crate to [crates.io](1) ([releases](2)), from where docs.rs builds its documentation ([docs.rs/kmipkit](3))."
 msgstr ""
 
 #: docs/rust/stability.md
@@ -3787,6 +3819,10 @@ msgstr ""
 
 #: docs/rust/stability.md
 msgid "A cloud."
+msgstr ""
+
+#: docs/rust/stability.md
+msgid "A format of a tape."
 msgstr ""
 
 #: docs/rust/stability.md
