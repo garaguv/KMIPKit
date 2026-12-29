@@ -1594,10 +1594,8 @@ msgid "[Moving the objects of a server to another](1) cannot begin: the name of 
 msgstr "[Das Übertragen der Objekte eines Servers auf einen anderen](1) kann nicht beginnen: Der Name der Quelle, das Journal oder der Wrapping-Schlüssel lässt sich nicht verwenden, oder das Ziel erzeugt keine Objekte. Ab 1.3.0."
 
 #: docs/rust/errors.md
-#, fuzzy
-#| msgid "A request that was refused before it was sent, of a call that had sent others: `retire`, `rewrap`, `transfer`. `error` is what an only request would give, and `cause()` gives it. From 1.6.0 on."
 msgid "A request that was refused before it was sent, of a call that had sent others: `retire`, `rewrap`, `transfer`, and those of [crypto-agility](1) on keys and certificates. `error` is what an only request would give, and `cause()` gives it. From 1.6.0 on."
-msgstr "Eine Anfrage, die abgelehnt wurde, bevor sie gesendet wurde, in einem Aufruf, der andere gesendet hatte: `retire`, `rewrap`, `transfer`. `error` ist, was eine einzelne Anfrage liefern würde, und `cause()` liefert es. Ab 1.6.0."
+msgstr "Eine Anfrage, die abgelehnt wurde, bevor sie gesendet wurde, in einem Aufruf, der andere gesendet hatte: `retire`, `rewrap`, `transfer` und die der [Kryptoagilität](1) an Schlüsseln und Zertifikaten. `error` ist, was eine einzelne Anfrage liefern würde, und `cause()` liefert es. Ab 1.6.0."
 
 #: docs/rust/errors.md
 msgid "The request cannot be written in the connection's KMIP version. `protocol::Error::NotInVersion` says what the version lacks."
@@ -3764,10 +3762,8 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5
 msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.0.1, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 und 1.5.1. Der Release-Workflow baut jedes, mit dem Tag `rust-vX.Y.Z`, mit der `.crate`-Datei und einer SBOM und veröffentlicht das Crate auf [crates.io](1) ([Releases](2)), woraus docs.rs seine Dokumentation baut ([docs.rs/kmipkit](3))."
 
 #: docs/rust/stability.md
-#, fuzzy
-#| msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
 msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](2)."
-msgstr "[`crates/kmipkit/CHANGELOG.md`](1): ein Abschnitt je Release; was auf `main` und noch nicht veröffentlicht ist, steht unter *Unreleased*."
+msgstr "[`crates/kmipkit/CHANGELOG.md`](1): ein Abschnitt je Release; was auf `main` und noch nicht veröffentlicht ist, steht unter *Unreleased* und in [`docs/changes`](2)."
 
 #: docs/rust/stability.md
 msgid "Semantic Versioning by compatibility. From 1.0.0 on, only a MAJOR version breaks a program: a MINOR adds, a PATCH fixes, and what is deprecated is said one MINOR before it is removed ([what a version number says](1)). One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). On `main`, between two releases, the interface can change from one commit to the next."
