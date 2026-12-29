@@ -2691,7 +2691,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `ConfigurationError`: nothing was sent."
-msgstr ""
+msgstr "L'hôte est un nom ou une adresse seuls. Un port à l'intérieur, ou une adresse IPv6 entre crochets, est refusé avant toute résolution, avec `ConfigurationError` : rien n'a été envoyé."
 
 #: docs/python/troubleshooting.md
 msgid "Give the port apart (`Options.port`), and an IPv6 address as `::1` or `fe80::1%eth0`."

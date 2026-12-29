@@ -1431,7 +1431,7 @@ msgstr ""
 
 #: docs/cpp/troubleshooting.md
 msgid "`ConnectionError`: `the other end closed the connection`, or `TlsError` with an alert, right after connecting"
-msgstr ""
+msgstr "`ConnectionError` : `the other end closed the connection`, ou `TlsError` avec une alerte, juste après la connexion"
 
 #: docs/cpp/troubleshooting.md
 msgid "[The files cannot be read](1)"

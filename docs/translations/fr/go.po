@@ -2443,7 +2443,7 @@ msgstr ""
 
 #: docs/go/errors.md
 msgid "Perhaps; `NothingWasSent` says if nothing of it had been sent."
-msgstr ""
+msgstr "Peut-être ; `NothingWasSent` dit si rien n'en avait été envoyé."
 
 #: docs/go/errors.md
 msgid "The fifteen from `StatusConfiguration` to `StatusIntegrity` are the library's kinds, the same in every language; what to do about each is in [diagnostics.md](1). The last three exist only across the C ABI. `StatusInvalidArgument` is a mistake of the program; `StatusInternal` is a bug to report ([troubleshooting](2)). A number this package does not know (a kind added by a newer native library) keeps its number and prints as `STATUS 99`: build the package against the headers of the native library it runs with (the same commit, or that release of `kmipkit_c`)."
@@ -2779,11 +2779,11 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The PEM key is encrypted: give its passphrase in `KeyPassphrase` ([connecting](1)). Nothing is asked on the terminal."
-msgstr ""
+msgstr "La clé PEM est chiffrée : donnez sa phrase secrète dans `KeyPassphrase` ([Se connecter](1)). Rien n'est demandé dans le terminal."
 
 #: docs/go/troubleshooting.md
 msgid "`KeyPassphrase` is not the key's, or the key file is not the one meant."
-msgstr ""
+msgstr "`KeyPassphrase` n'est pas celle de la clé, ou le fichier de clé n'est pas celui qu'on voulait."
 
 #: docs/go/troubleshooting.md
 msgid "A key from `crypto/tls`, an HSM or a cloud KMS (a `crypto.Signer`)"
@@ -2795,7 +2795,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The host is a name or an address alone. A port in it, or an IPv6 address in brackets, is refused before anything is looked up, with `StatusConfiguration`: nothing was sent."
-msgstr ""
+msgstr "L'hôte est un nom ou une adresse seuls. Un port à l'intérieur, ou une adresse IPv6 entre crochets, est refusé avant toute résolution, avec `StatusConfiguration` : rien n'a été envoyé."
 
 #: docs/go/troubleshooting.md
 msgid "Give the port apart (`Options.Port`), and an IPv6 address as `::1` or `fe80::1%eth0`."
