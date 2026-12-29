@@ -26,6 +26,74 @@ func aes(name string) values {
 	return values{"name": name, "algorithm": "AES", "length": 256, "usage": []string{"Encrypt", "Decrypt"}}
 }
 
+// A server of KMIP 3.0 that names its objects by references takes nothing else
+// back: the provider keeps which they are, apart from the attributes.
+func TestAnObjectNamedByAReference(t *testing.T) {
+	kms := startFake(t)
+	fmt.Fprintln(kms.in, "references")
+	var port int
+	if _, err := fmt.Fscanf(kms.out, "references %d\n", &port); err != nil {
+		t.Fatal(err)
+	}
+	c := kms.core(t, port)
+	config := with(aes("payments"), values{"custom_attributes": map[string]string{"team": "payments"}})
+	state := c.make(symmetric, config)
+	config = with(config, values{"name": "payments-2027", "custom_attributes": map[string]string{"cost": "42"}})
+	state = c.change(symmetric, state, config)
+	found, diagnostics := c.data(values{"name": "payments-2027"})
+	none(t, diagnostics)
+	equal(t, "id", found.text(t, "id"), state.text(t, "id"))
+
+	// A state that does not say it, as those of 1.5.1, says it once it is read; and
+	// the object is not lost if it is not.
+	state.private = nil
+	state = c.settled(symmetric, state, config)
+	if !strings.Contains(string(state.private), `"id"`) {
+		t.Fatalf("kept: %s", state.private)
+	}
+	state.private = nil
+	c.destroy(symmetric, state)
+	if _, diagnostics = c.data(values{"name": "payments-2027"}); !failed(diagnostics) {
+		t.Fatal("the key was not destroyed")
+	}
+
+	// By its identifier, as a person writes it.
+	state = c.make(symmetric, config)
+	_, diagnostics = c.data(values{"id": state.text(t, "id")})
+	none(t, diagnostics)
+	_, diagnostics = c.adopt(symmetric, state.text(t, "id"))
+	none(t, diagnostics)
+
+	state, diagnostics = c.adopt(symmetric, "name=payments-2027")
+	none(t, diagnostics)
+	c.destroy(symmetric, state)
+
+	keys := values{"private_key_name": "signing", "public_key_name": "signing-public", "algorithm": "RSA", "length": 2048,
+		"private_key_usage": []string{"Sign"}, "public_key_usage": []string{"Verify"}}
+	c.make(pair, keys)
+	state, diagnostics = c.adopt(pair, "name=signing")
+	none(t, diagnostics)
+	state = c.change(pair, state, with(keys, values{"public_key_name": "verifying"}))
+	c.destroy(pair, state)
+	if _, diagnostics = c.data(values{"name": "verifying"}); !failed(diagnostics) {
+		t.Fatal("the public key was not destroyed")
+	}
+}
+
+// An identifier as text needs nothing kept: a state is as those of 1.5.1.
+func TestAStateOfAnEarlierVersion(t *testing.T) {
+	kms := startFake(t)
+	c := kms.core(t, kms.tls)
+	state := c.make(symmetric, aes("before"))
+	if strings.Contains(string(state.private), `"id"`) {
+		t.Fatalf("kept: %s", state.private)
+	}
+	state.private = nil
+	state = c.change(symmetric, state, aes("after"))
+	state.private = nil
+	c.destroy(symmetric, state)
+}
+
 // The whole life of a key, in each version and encoding the server speaks:
 // made, read, changed in place, and destroyed.
 func TestSymmetricKey(t *testing.T) {
@@ -558,7 +626,7 @@ func TestAnswersThatAreLost(t *testing.T) {
 // factsAt are the attributes another client reads of an object that is there.
 func factsAt(t *testing.T, other *server, id string, custom ...string) *facts {
 	t.Helper()
-	f := must(other.read(t.Context(), id, custom...))(t)
+	f := must(other.read(t.Context(), kmipkit.TextID(id), custom...))(t)
 	if f == nil {
 		t.Fatalf("no object %s", id)
 	}

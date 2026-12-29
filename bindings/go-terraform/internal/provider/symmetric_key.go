@@ -70,7 +70,11 @@ func (r *symmetricKey) Create(ctx context.Context, request resource.CreateReques
 	plan.State = types.StringNull()
 	// In the state before anything else can fail: the key is on the server.
 	response.Diagnostics.Append(response.State.Set(ctx, &plan)...)
-	f, err := r.kms.settle(ctx, plan.ID.ValueString(), plan.Activate.ValueBool())
+	keep(ctx, response.Private, ofID, created.UniqueIdentifier, &response.Diagnostics)
+	if response.Diagnostics.HasError() {
+		return
+	}
+	f, err := r.kms.settle(ctx, created.UniqueIdentifier, plan.Activate.ValueBool())
 	if err != nil {
 		fail(&response.Diagnostics, "The key was made, and could not be activated", err)
 		return
@@ -85,10 +89,12 @@ func (r *symmetricKey) Create(ctx context.Context, request resource.CreateReques
 func (r *symmetricKey) Read(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {
 	var state symmetricKeyModel
 	response.Diagnostics.Append(request.State.Get(ctx, &state)...)
-	f := r.look(ctx, &state.object, &response.State, &response.Diagnostics)
+	id := kept(ctx, request.Private, ofID, state.ID, &response.Diagnostics)
+	f := r.look(ctx, id, &state.object, &response.State, &response.Diagnostics)
 	if f == nil {
 		return
 	}
+	keep(ctx, response.Private, ofID, f.id, &response.Diagnostics)
 	state.Name = refreshName(state.Name, f)
 	state.Algorithm = refreshValue(state.Algorithm, kmipkit.TagCryptographicAlgorithm, f.algorithm)
 	state.Length = refreshLength(state.Length, f.length)
@@ -103,7 +109,8 @@ func (r *symmetricKey) Update(ctx context.Context, request resource.UpdateReques
 	if response.Diagnostics.HasError() {
 		return
 	}
-	if r.change(ctx, &state.object, &plan.object, state.Name, plan.Name, &response.Diagnostics) {
+	id := kept(ctx, request.Private, ofID, state.ID, &response.Diagnostics)
+	if r.change(ctx, id, &state.object, &plan.object, state.Name, plan.Name, &response.Diagnostics) {
 		response.Diagnostics.Append(response.State.Set(ctx, &plan)...)
 	}
 }
@@ -111,11 +118,12 @@ func (r *symmetricKey) Update(ctx context.Context, request resource.UpdateReques
 func (r *symmetricKey) Delete(ctx context.Context, request resource.DeleteRequest, response *resource.DeleteResponse) {
 	var state symmetricKeyModel
 	response.Diagnostics.Append(request.State.Get(ctx, &state)...)
-	r.remove(ctx, &state.object, &response.Diagnostics)
+	id := kept(ctx, request.Private, ofID, state.ID, &response.Diagnostics)
+	r.remove(ctx, id, &state.object, &response.Diagnostics)
 }
 
 func (r *symmetricKey) ImportState(ctx context.Context, request resource.ImportStateRequest, response *resource.ImportStateResponse) {
-	r.importAs(ctx, request, response, kmipkit.ObjectTypeSymmetricKey)
+	r.importNamed(ctx, request.ID, response, kmipkit.ObjectTypeSymmetricKey)
 }
 
 func (r *symmetricKey) ModifyPlan(ctx context.Context, request resource.ModifyPlanRequest, response *resource.ModifyPlanResponse) {

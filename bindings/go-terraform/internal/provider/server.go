@@ -20,6 +20,8 @@ type server struct{ *kmipkit.Pool }
 // facts are the attributes of an object the provider looks at. What the
 // server does not say is zero.
 type facts struct {
+	// id is the identifier the server took.
+	id         kmipkit.ID
 	objectType kmipkit.ObjectType
 	state      kmipkit.State
 	// stateUnread is that the server gave a State that cannot be read.
@@ -29,8 +31,9 @@ type facts struct {
 	length      int32
 	curve       uint32
 	usage       *kmipkit.CryptographicUsageMask
-	publicKey   string
-	custom      map[string]string
+	// publicKey is what a link says: of no kind (linked).
+	publicKey string
+	custom    map[string]string
 }
 
 // customVendor is the Vendor Identification of an attribute a client made
@@ -64,13 +67,24 @@ func customReference(key string) *kmipkit.Item {
 }
 
 // read asks for the attributes of the object id, and for the custom ones
-// named; nil if the server no longer has the object, or only its record.
-func (s *server) read(ctx context.Context, id string, custom ...string) (*facts, error) {
+// named; nil if the server no longer has the object, or only its record. An
+// identifier as text may be one that a person wrote, or of a state that does not
+// say its kind: KMIP 3.0 has two, and the other is tried too.
+func (s *server) read(ctx context.Context, id kmipkit.ID, custom ...string) (*facts, error) {
 	client, err := s.Acquire(ctx)
 	if err != nil {
 		return nil, err
 	}
 	defer client.Close()
+	return s.readWith(ctx, client, id, custom...)
+}
+
+// ofUnknownKind says whether id may also be a Reference: nobody kept that it is.
+func ofUnknownKind(client *kmipkit.Client, id kmipkit.ID) bool {
+	return id.Kind == kmipkit.IDText && client.Version() == kmipkit.Version30
+}
+
+func (s *server) readWith(ctx context.Context, client *kmipkit.Client, id kmipkit.ID, custom ...string) (*facts, error) {
 	options := []kmipkit.GetAttributesOption{}
 	for _, tag := range []kmipkit.Tag{
 		kmipkit.TagObjectType, kmipkit.TagState, kmipkit.TagName, kmipkit.TagCryptographicAlgorithm,
@@ -82,7 +96,10 @@ func (s *server) read(ctx context.Context, id string, custom ...string) (*facts,
 	for _, key := range custom {
 		options = append(options, kmipkit.WithAttributeReference(customReference(key)))
 	}
-	answer, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(kmipkit.TextID(id), options...))
+	answer, err := client.GetAttributes(ctx, kmipkit.NewGetAttributesRequest(id, options...))
+	if gone(err) && ofUnknownKind(client, id) {
+		return s.readWith(ctx, client, kmipkit.ReferenceID(id.Text), custom...)
+	}
 	if gone(err) {
 		return nil, nil
 	}
@@ -91,6 +108,7 @@ func (s *server) read(ctx context.Context, id string, custom ...string) (*facts,
 	}
 	f := factsOf(answer.Attributes)
 	if f != nil {
+		f.id = id
 		f.stateUnread = slices.ContainsFunc(answer.UnreadAttributes, func(item *kmipkit.Item) bool {
 			return item.Tag == kmipkit.TagState
 		})
@@ -120,7 +138,8 @@ func factsOf(all *kmipkit.Attributes) *facts {
 		f.usage = &usage
 	}
 	for _, item := range all.All(0) {
-		if kind, to, ok := item.Link(); ok && kind == kmipkit.LinkTypePublicKeyLink {
+		// One by its Name (KMIP 3.0) is not followed: it is not its identifier.
+		if kind, to, ok := item.Link(); ok && kind == kmipkit.LinkTypePublicKeyLink && item.Type != kmipkit.ItemTypeNameReference {
 			f.publicKey = to
 		}
 	}
@@ -155,7 +174,7 @@ func (f *facts) customValue(key string) (string, bool) {
 // find gives the objects with the name, of the type if it is not 0: only
 // those that have that very name and are not destroyed, whatever the
 // server makes of a Locate.
-func (s *server) find(ctx context.Context, name string, objectType kmipkit.ObjectType) ([]string, error) {
+func (s *server) find(ctx context.Context, name string, objectType kmipkit.ObjectType) ([]kmipkit.ID, error) {
 	ids, err := everyPage(func(received int) (*kmipkit.LocateResponse, error) {
 		options := []kmipkit.LocateOption{kmipkit.WithName(name)}
 		if objectType != 0 {
@@ -169,7 +188,7 @@ func (s *server) find(ctx context.Context, name string, objectType kmipkit.Objec
 	if err != nil {
 		return nil, err
 	}
-	var found []string
+	var found []kmipkit.ID
 	for _, id := range ids {
 		f, err := s.read(ctx, id)
 		if err != nil {
@@ -197,8 +216,8 @@ var longest = 20 * time.Minute
 // everyPage gives the identifiers of every page, each once. page is given
 // how many came in the pages before. Not all of them is an error: the object
 // wanted may be one that is missing.
-func everyPage(page func(received int) (*kmipkit.LocateResponse, error)) ([]string, error) {
-	var ids []string
+func everyPage(page func(received int) (*kmipkit.LocateResponse, error)) ([]kmipkit.ID, error) {
+	var ids []kmipkit.ID
 	known := map[string]bool{}
 	received, size := 0, 0
 	count := -1 // the most the server has said there are
@@ -210,9 +229,12 @@ func everyPage(page func(received int) (*kmipkit.LocateResponse, error)) ([]stri
 		before := len(ids)
 		received += len(located.UniqueIdentifiers)
 		for _, id := range located.UniqueIdentifiers {
+			if err := ofObject(id); err != nil {
+				return nil, err
+			}
 			if !known[id.Text] {
 				known[id.Text] = true
-				ids = append(ids, id.Text)
+				ids = append(ids, id)
 				size += len(id.Text)
 			}
 		}
@@ -241,16 +263,35 @@ func everyPage(page func(received int) (*kmipkit.LocateResponse, error)) ([]stri
 	}
 }
 
+// ofObject fails if what the server names an object by is not its identifier:
+// as text it might be that of another object.
+func ofObject(id kmipkit.ID) error {
+	if id.Kind != kmipkit.IDText && id.Kind != kmipkit.IDReference {
+		return fmt.Errorf("the server answered with %s, which is not the identifier of an object", shown(id.String()))
+	}
+	return nil
+}
+
+// linked is the object id that a link of the object of says. KMIP 3.0 writes
+// every link as a Reference, whichever kind the server takes: that of of, which
+// it took.
+func linked(id string, of kmipkit.ID) kmipkit.ID {
+	if of.Kind == kmipkit.IDReference {
+		return kmipkit.ReferenceID(id)
+	}
+	return kmipkit.TextID(id)
+}
+
 // one is the only object with the name; an error if there is none or more.
-func (s *server) one(ctx context.Context, name string, objectType kmipkit.ObjectType) (string, error) {
+func (s *server) one(ctx context.Context, name string, objectType kmipkit.ObjectType) (kmipkit.ID, error) {
 	limited, cancel := context.WithTimeout(ctx, longest)
 	defer cancel()
 	found, err := s.find(limited, name, objectType)
 	if err != nil && limited.Err() != nil && ctx.Err() == nil {
-		return "", fmt.Errorf("the search of the name %q took more than %v, and was left. Give the identifier of the object", name, longest)
+		return kmipkit.ID{}, fmt.Errorf("the search of the name %q took more than %v, and was left. Give the identifier of the object", name, longest)
 	}
 	if err != nil {
-		return "", err
+		return kmipkit.ID{}, err
 	}
 	what := "object"
 	if objectType != 0 {
@@ -258,69 +299,73 @@ func (s *server) one(ctx context.Context, name string, objectType kmipkit.Object
 	}
 	switch len(found) {
 	case 0:
-		return "", fmt.Errorf("the server has no %s named %q", what, name)
+		return kmipkit.ID{}, fmt.Errorf("the server has no %s named %q", what, name)
 	case 1:
 		return found[0], nil
 	}
 	var some []string
 	for _, id := range found[:min(len(found), 20)] {
-		some = append(some, shown(id))
+		some = append(some, shown(id.Text))
 	}
 	if len(some) < len(found) {
 		some = append(some, "...")
 	}
-	return "", fmt.Errorf("the server has %d of %s named %q: %s. Give the identifier of the one wanted",
+	return kmipkit.ID{}, fmt.Errorf("the server has %d of %s named %q: %s. Give the identifier of the one wanted",
 		len(found), what, name, strings.Join(some, ", "))
 }
 
 // settle activates the object if it must be Active and is not, and gives
 // the attributes the server says it has then.
-func (s *server) settle(ctx context.Context, id string, activate bool, custom ...string) (*facts, error) {
+func (s *server) settle(ctx context.Context, id kmipkit.ID, activate bool, custom ...string) (*facts, error) {
 	f, err := s.read(ctx, id, custom...)
 	if err != nil {
 		return nil, err
 	}
 	if f == nil {
-		return nil, fmt.Errorf("the server says it has no object %s", shown(id))
+		return nil, fmt.Errorf("the server says it has no object %s", shown(id.Text))
 	}
+	id = f.id
 	if !activate || f.state == kmipkit.StateActive {
 		return f, nil
 	}
 	if f.state != 0 && f.state != kmipkit.StatePreActive {
-		return nil, fmt.Errorf("the object %s is %s, and KMIP has no way back to Active", shown(id), f.state)
+		return nil, fmt.Errorf("the object %s is %s, and KMIP has no way back to Active", shown(id.Text), f.state)
 	}
-	if _, err := s.Activate(ctx, kmipkit.NewActivateRequest(kmipkit.TextID(id))); err != nil {
+	if _, err := s.Activate(ctx, kmipkit.NewActivateRequest(id)); err != nil {
 		return nil, err
 	}
 	if f, err = s.read(ctx, id, custom...); err == nil && f == nil {
-		err = fmt.Errorf("the server says it has no object %s", shown(id))
+		err = fmt.Errorf("the server says it has no object %s", shown(id.Text))
 	}
 	return f, err
 }
 
 // rename gives the object the name wanted in place of the one before, and
 // leaves any other name it has.
-func (s *server) rename(ctx context.Context, id, before, wanted string) error {
+func (s *server) rename(ctx context.Context, id kmipkit.ID, before, wanted string) error {
 	f, err := s.read(ctx, id)
 	if err != nil {
 		return err
+	}
+	if f != nil {
+		id = f.id
 	}
 	if f != nil && slices.Contains(f.names, wanted) {
 		return nil
 	}
 	if f != nil && slices.Contains(f.names, before) {
-		_, err = s.ModifyAttribute(ctx, kmipkit.NewModifyAttributeRequest(kmipkit.TextID(id), kmipkit.Name(wanted),
+		_, err = s.ModifyAttribute(ctx, kmipkit.NewModifyAttributeRequest(id, kmipkit.Name(wanted),
 			kmipkit.WithReplacing(kmipkit.Name(before))))
 		return err
 	}
-	_, err = s.AddAttribute(ctx, kmipkit.NewAddAttributeRequest(kmipkit.TextID(id), kmipkit.Name(wanted)))
+	_, err = s.AddAttribute(ctx, kmipkit.NewAddAttributeRequest(id, kmipkit.Name(wanted)))
 	return err
 }
 
 // recustom makes the custom attributes of the object the ones wanted: what
 // was in before and is not wanted is deleted; one the provider never
 // managed stays.
-func (s *server) recustom(ctx context.Context, id string, before, wanted map[string]string) error {
+func (s *server) recustom(ctx context.Context, id kmipkit.ID, before, wanted map[string]string) error {
 	keys := make([]string, 0, len(before)+len(wanted))
 	for key := range before {
 		keys = append(keys, key)
@@ -339,20 +384,20 @@ func (s *server) recustom(ctx context.Context, id string, before, wanted map[str
 		return err
 	}
 	if f == nil {
-		return fmt.Errorf("the server says it has no object %s", shown(id))
+		return fmt.Errorf("the server says it has no object %s", shown(id.Text))
 	}
-	object := kmipkit.TextID(id)
+	id = f.id
 	for _, key := range keys {
 		value, want := wanted[key]
 		has, present := f.customValue(key)
 		switch {
 		case want && !present:
-			_, err = s.AddAttribute(ctx, kmipkit.NewAddAttributeRequest(object, customAttribute(key, value)))
+			_, err = s.AddAttribute(ctx, kmipkit.NewAddAttributeRequest(id, customAttribute(key, value)))
 		case want && has != value:
-			_, err = s.ModifyAttribute(ctx, kmipkit.NewModifyAttributeRequest(object, customAttribute(key, value),
+			_, err = s.ModifyAttribute(ctx, kmipkit.NewModifyAttributeRequest(id, customAttribute(key, value),
 				kmipkit.WithReplacing(customAttribute(key, has))))
 		case !want && present:
-			_, err = s.DeleteAttribute(ctx, kmipkit.NewDeleteAttributeRequest(object, customReference(key)))
+			_, err = s.DeleteAttribute(ctx, kmipkit.NewDeleteAttributeRequest(id, customReference(key)))
 		}
 		if err != nil {
 			return fmt.Errorf("the custom attribute %q: %w", key, err)
@@ -363,7 +408,7 @@ func (s *server) recustom(ctx context.Context, id string, before, wanted map[str
 
 // destroy revokes the object if it is Active and destroys it: nothing
 // brings it back. An object already gone is no error.
-func (s *server) destroy(ctx context.Context, id string) error {
+func (s *server) destroy(ctx context.Context, id kmipkit.ID) error {
 	reason := kmipkit.RevocationReason{
 		Code:    kmipkit.RevocationReasonCodeCessationOfOperation,
 		Message: "destroyed by Terraform",
@@ -373,7 +418,10 @@ func (s *server) destroy(ctx context.Context, id string) error {
 		return err
 	}
 	defer client.Close()
-	_, err = client.Retire(ctx, kmipkit.TextID(id), reason.Item())
+	_, err = client.Retire(ctx, id, reason.Item())
+	if gone(err) && ofUnknownKind(client, id) {
+		_, err = client.Retire(ctx, kmipkit.ReferenceID(id.Text), reason.Item())
+	}
 	if gone(err) {
 		return nil
 	}
