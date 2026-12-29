@@ -251,6 +251,28 @@ public sealed class KmipSecretsTest
         Assert.Contains("the KMS has no such object", Failure(name, changes: settings));
     }
 
+    /// <summary>Nor is an answer taken that comes after the limit, though each comes before it.</summary>
+    [Fact]
+    public void TheLastObjectOfANameIsLookedAtInTheTimeThatIsLeft()
+    {
+        string port = TestServer.Get().AnyName(750);
+        int number = int.Parse(port, System.Globalization.CultureInfo.InvariantCulture);
+        string name = Unique("late");
+        Register(Unique("another"), SecretData([1]), number);
+        Register(name, SecretData([.. "value"u8]), number);
+        Dictionary<string, string?> settings = new()
+        {
+            ["KmipKit:Port"] = port,
+            ["KmipKit:ExchangeTimeout"] = "00:00:01",
+        };
+        Assert.Contains(
+            "the KMS gave 2 objects for that name, and to look at them took longer than KmipKit:ExchangeTimeout",
+            Failure("name=" + name, changes: settings));
+        settings["KmipKit:ExchangeTimeout"] = "00:00:10";
+        using IHost host = Builder("name=" + name, changes: settings).Build();
+        Assert.Equal("value", host.Services.GetRequiredService<IOptions<Mail>>().Value.Password);
+    }
+
     /// <summary>A server of KMIP 3.0 that names every object by a Reference, and wants it back so.</summary>
     [Fact]
     public void AReferenceIsGivenBackAsAReference()

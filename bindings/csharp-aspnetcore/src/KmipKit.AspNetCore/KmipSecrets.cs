@@ -143,25 +143,41 @@ internal sealed class KmipSecretsProvider(IConfiguration section, bool optional)
         }
         var found = new List<(Id Id, uint? State)>();
         // Each is a request more, and the server says how many there are.
+        bool limited = limit >= TimeSpan.Zero && candidates.Count > 1;
         long start = Stopwatch.GetTimestamp();
+
+        // What is left of the limit; an error if nothing is.
+        TimeSpan Left()
+        {
+            TimeSpan left = limit - Stopwatch.GetElapsedTime(start);
+            return left > TimeSpan.Zero ? left : throw new KmipException(ErrorKind.Timeout,
+                $"the KMS gave {candidates.Count} objects for that name, "
+                + "and to look at them took longer than KmipKit:ExchangeTimeout");
+        }
+
         foreach (Id id in candidates)
         {
-            if (limit >= TimeSpan.Zero && Stopwatch.GetElapsedTime(start) > limit)
-            {
-                throw new KmipException(ErrorKind.Timeout, $"the KMS gave {candidates.Count} objects for that name, "
-                    + "and to look at them took longer than KmipKit:ExchangeTimeout");
-            }
+            Call call = limited ? new Call().WithExchangeTimeout(Left()) : new Call();
             GetAttributesResponse answer;
             try
             {
                 var asked = client.GetAttributes(id).WithAttribute(Tag.State);
                 // Of one given by its identifier the Name is not looked at: it may be one that cannot be read.
-                answer = (name is null ? asked : asked.WithAttribute(Tag.Name)).Send();
+                answer = (name is null ? asked : asked.WithAttribute(Tag.Name)).WithCall(call).Send();
             }
             catch (KmipException failure) when (failure.ResultReason
                 is ResultReason.ItemNotFound or ResultReason.ObjectNotFound or ResultReason.ObjectDestroyed)
             {
                 continue;
+            }
+            catch (KmipException failure) when (limited && failure.Kind == ErrorKind.Timeout)
+            {
+                Left();
+                throw;
+            }
+            if (limited)
+            {
+                Left();
             }
             // The profiles of Cosmian KMS and Utimaco ESKM read an answer without what cannot be read.
             if (answer.UnreadAttributes.Any(each => each.Tag is Tag.State or Tag.Name))
