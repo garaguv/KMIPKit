@@ -1315,7 +1315,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`cryptographicParameters` of Encrypt, Sign, MAC...; an attribute"
-msgstr ""
+msgstr "Encrypt, Sign, MAC 등의 `cryptographicParameters`. 속성"
 
 #: docs/node/requests.md
 msgid "*Cryptographic Domain Parameters* (`CryptographicDomainParametersFields`)"
@@ -1411,7 +1411,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`event.kind` ([diagnostics](1))"
-msgstr ""
+msgstr "`event.kind`([진단](1))"
 
 #: docs/node/requests.md
 msgid "what `serve` gives ([answering the server](1))"
@@ -1483,7 +1483,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "More than the fields: `call`"
-msgstr ""
+msgstr "필드 외의 것: `call`"
 
 #: docs/node/requests.md
 msgid "`call` says what a request is sent with besides its own fields. Every method of an operation takes it, among the fields:"
@@ -1607,7 +1607,7 @@ msgstr ""
 
 #: docs/node/shortcuts.md
 msgid "`name: ['signing', 'verifying']`; one name for both is a `TypeError`: in KMIP a name is of one object only"
-msgstr ""
+msgstr "`name: ['signing', 'verifying']`. 둘에 이름 하나를 주면 `TypeError`: KMIP에서 이름은 객체 하나만의 것임"
 
 #: docs/node/shortcuts.md
 msgid "the same as `.name`"
