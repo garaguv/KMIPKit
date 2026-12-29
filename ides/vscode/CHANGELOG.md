@@ -24,6 +24,8 @@ A change to the extension adds a line under **Unreleased** in the same commit.
 
 - *Open a sealed file* asks for the KMS key that sealed it, and opens it only if it was that one. The
   command line of 1.6.0 needs it.
+- The schema of the configuration file of `kmipkit` says that the settings of a server are for its `host`
+  alone.
 
 ## [1.5.0] - 2026-12-27
 
