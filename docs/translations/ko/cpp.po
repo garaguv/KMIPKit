@@ -2047,7 +2047,7 @@ msgstr "*Maximum Response Size*: 프로그램이 받을 수 있는 TTLV의 최�
 
 #: docs/cpp/settings.md
 msgid "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now`, or `TimeStamp::At` with `time_stamp_at`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp::Omitted`, `TimeStamp::Now`, 또는 `time_stamp_at`과 함께 쓰는 `TimeStamp::At`."
 
 #: docs/cpp/settings.md
 msgid "Given to `Listener::bind` ([answering the server](1)). Zero in `timeout`, `handshake_timeout` or `message_timeout` is refused (`InvalidArgumentError`). `lopts.wipe()` overwrites its secrets with zeros."

@@ -3627,7 +3627,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReasonResponseTooLarge`). It is never taken from `Options.MaxMessageSize`, which is what the library reads. 0 is not given."
-msgstr ""
+msgstr "*Maximum Response Size*: 프로그램이 받을 수 있는 TTLV의 최대 바이트 수. 더 많이 응답하게 될 서버는 대신 거부합니다(`ResultReasonResponseTooLarge`). 라이브러리가 읽는 한도인 `Options.MaxMessageSize`에서 가져오는 일은 절대 없습니다. 0은 지정하지 않은 것입니다."
 
 #: docs/go/settings.md
 msgid "*Time Stamp*: `TimeStampOmitted`, `TimeStampNow`, or `TimeStampAt` with the field `TimeStampAt`."
@@ -3899,11 +3899,11 @@ msgstr ""
 
 #: docs/go/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.AnyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is a `StatusInvalidRequest`, with nothing sent. From 1.4.0 on."
-msgstr ""
+msgstr "서버는 추가한 순서대로 요청을 수행합니다. 다른 요청의 객체를 지정하는 요청이 없으면, `Batch.AnyOrder`로 서버가 순서를 고르게 할 수 있습니다(*Batch Order Option*, 거짓). KMIP 2.0과 2.1에만 있습니다. 3.0에는 그런 필드가 없으므로 배치를 보내면 `StatusInvalidRequest`이며 아무것도 보내지 않습니다. 1.4.0부터."
 
 #: docs/go/batches.md
 msgid "Each answer then has to say which request it is of (the *Unique Batch Item ID*). If one of several does not, sending the batch is a `StatusInvalidResponse`, with `IdentifierCheckOff` too: the order of the answers says nothing here."
-msgstr ""
+msgstr "그러면 응답마다 어떤 요청의 것인지 말해야 합니다(*Unique Batch Item ID*). 여러 개 중 하나라도 말하지 않으면 배치를 보낸 결과는 `StatusInvalidResponse`이며, `IdentifierCheckOff`여도 그렇습니다. 여기서 응답의 순서는 아무것도 말해 주지 않습니다."
 
 #: docs/go/batches.md
 msgid "A server may take a request and perform it later. It does so only when the request lets it, with [`CallOptions`](1) (Rust's `.asynchronous(...)`; the request may be one a shortcut built, `kmipkit.NewAESKeyRequest(256)`):"

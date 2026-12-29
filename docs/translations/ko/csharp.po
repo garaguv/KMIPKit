@@ -3031,7 +3031,7 @@ msgstr "*Maximum Response Size*: 프로그램이 받을 수 있는 TTLV의 최�
 
 #: docs/csharp/settings.md
 msgid "*Time Stamp*: `TimeStamp.Omitted`, `TimeStamp.Now`, or `TimeStamp.At` with `TimeStampAt`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp.Omitted`, `TimeStamp.Now`, 또는 `TimeStampAt`과 함께 쓰는 `TimeStamp.At`."
 
 #: docs/csharp/settings.md
 msgid "`ListenerOptions` constructor takes the bind address (`\"0.0.0.0:5696\"` or `\"127.0.0.1:0\"`):"
