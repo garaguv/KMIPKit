@@ -129,6 +129,7 @@
 | fill (a field) | 填写 |
 | finding, observation (of the probe) | 结论、观察结果 |
 | fingerprint (of a value) | 指纹 |
+| from 1.5.0 on | 自 1.5.0 起 |
 | flag | 标志 |
 | free (memory) | 释放 |
 | guard (of crypto-agility) | 守卫 |
@@ -169,6 +170,7 @@
 | object | 对象 |
 | on, off | 开启、关闭 |
 | open (an envelope, sealed data) | 解封；打开的是文件和连接 |
+| opened data key (by the KMS) | 已解开的数据密钥 |
 | operation | 操作 |
 | option, setting | 选项、设置 |
 | outcome, result | 结果 |
@@ -191,6 +193,7 @@
 | refuse | 拒绝 |
 | rehearsal, dry run | 演练 |
 | release | 发布版本；动词是“发布” |
+| release page (of GitHub) | （GitHub 的）发布页 |
 | renew, renewal (of a certificate) | 续期 |
 | report | 报告 |
 | repository, clone | 仓库、克隆 |

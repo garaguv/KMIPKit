@@ -2259,7 +2259,7 @@ msgstr "在此列出，以免有人吃了亏才发现："
 
 #: docs/platforms.md
 msgid "**Other processors and systems.** The tests of the library and of the bindings do not run on Linux arm64, on 32-bit systems, on musl (Alpine), on the BSDs, on Android or on iOS. For Rust, C and Python, nothing in the code is known to prevent them; nothing proves them either. (On Linux arm64, the PKCS#11 module and the Terraform provider are tried as the table above says, and the release workflow runs a small C program with the C library and tries the jars, the NuGet packages and the npm packages. On macOS x86-64 it builds the C library and runs the C program only where the runner has Rosetta. The Terraform provider and the image for Kubernetes are linked to musl.)"
-msgstr "**其他处理器和系统。** 库和绑定的测试没有在 Linux arm64、32 位系统、musl（Alpine）、各种 BSD、Android 或 iOS 上运行。对于 Rust、C 和 Python，已知的代码中没有什么会妨碍它们在这些系统上运行，但也没有什么能证明可以运行。（在 Linux arm64 上，PKCS#11 模块和 Terraform provider 按上表所述进行测试；发布工作流会用 C 库运行一个小型 C 程序，并试用 jar、NuGet 包和 npm 包。在 macOS x86-64 上，它会构建 C 库，且仅在运行器装有 Rosetta 时才运行该 C 程序。Terraform provider 和 Kubernetes 镜像链接的是 musl。）"
+msgstr "**其他处理器和系统。** 库和绑定的测试没有在 Linux arm64、32 位系统、musl（Alpine）、各种 BSD、Android 或 iOS 上运行。对于 Rust、C 和 Python，据目前所知，代码中没有什么会妨碍它们在这些系统上运行，但也没有什么能证明可以运行。（在 Linux arm64 上，PKCS#11 模块和 Terraform provider 按上表所述进行测试；发布工作流会用 C 库运行一个小型 C 程序，并试用 jar、NuGet 包和 npm 包。在 macOS x86-64 上，它会构建 C 库，且仅在运行器装有 Rosetta 时才运行该 C 程序。Terraform provider 和 Kubernetes 镜像链接的是 musl。）"
 
 #: docs/platforms.md
 msgid "**32-bit systems.** What is known: the Java binding refuses to load on a 32-bit JVM (it checks that `size_t` has 8 bytes; [Java install](1)). The Go binding is documented for 64-bit systems only ([go.md](2)), though no build constraint refuses another. The addon of Node.js does not compile for one: it checks the sizes of a 64-bit system. The C# and C++ bindings are for 64-bit systems only too, and do not check it. Rust, C and Python have no such check either, and none of these has been built or run on a 32-bit system. On one, build the program against the header of the same release as the `kmipkit_c` it runs with, and update both together: where `int64_t` is aligned to 8 bytes (ARM, Windows), `kmip_options` grew inside the padding at its end in 1.4.0, so a program and a library of different releases do not agree on it."
@@ -4491,7 +4491,7 @@ msgstr "程序是 KMIP 服务器：它用 KMIP 的失败来响应，并计入统
 
 #: docs/configuration.md
 msgid "Closing a listener (`Listener::close`, `kmip_listener_close`, `close()` / `Close()` in the bindings) is not a setting: it interrupts an `accept` that waits, in any thread, within about 10 ms (the listener looks that often), and that `accept` and every later one fail with the kind `ListenerClosed` (13). A loop that serves ends there ([decision 0023](1)). Neither is ending a connection that another thread serves, from 1.2.0 on: `Connection::closer` in Rust, `kmip_connection_close` in C, and the `close()` / `Close()` / `Dispose()` of the connection in the bindings. What the connection was doing fails with the kind `Connection`, at once or, on Windows, within a second."
-msgstr "关闭监听器（`Listener::close`、`kmip_listener_close`，绑定中的 `close()` / `Close()`）不是设置：它会在大约 10 ms 内（监听器按这个间隔检查）中断任何线程中正在等待的 `accept`，该 `accept` 和之后的每一次都会失败，类别为 `ListenerClosed`（13）。提供服务的循环就在这里结束（[决策 0023](1)）。从 1.2.0 起，结束另一个线程正在服务的连接也不是设置：Rust 中是 `Connection::closer`，C 中是 `kmip_connection_close`，绑定中是连接的 `close()` / `Close()` / `Dispose()`。该连接正在进行的工作会失败，类别为 `Connection`；失败立即发生，在 Windows 上则在一秒之内。"
+msgstr "关闭监听器（`Listener::close`、`kmip_listener_close`，绑定中的 `close()` / `Close()`）不是设置：它会在大约 10 ms 内（监听器按这个间隔检查）中断任何线程中正在等待的 `accept`，该 `accept` 和之后的每一次都会失败，类别为 `ListenerClosed`（13）。提供服务的循环就在这里结束（[决策 0023](1)）。自 1.2.0 起，结束另一个线程正在服务的连接也不是设置：Rust 中是 `Connection::closer`，C 中是 `kmip_connection_close`，绑定中是连接的 `close()` / `Close()` / `Dispose()`。该连接正在进行的工作会失败，类别为 `Connection`；失败立即发生，在 Windows 上则在一秒之内。"
 
 #: docs/configuration.md
 msgid "Loading the library (bindings)"
@@ -4539,7 +4539,7 @@ msgstr "包内自带的库"
 
 #: docs/configuration.md
 msgid "From 1.1.0 on the jars and the NuGet packages carry the C library (core and crypto-agility), and are the last place it is looked for: a file named (`KMIPKIT_LIBRARY`, `-Dkmipkit.library.path`, `Kmip.LoadLibrary`) or one the system finds comes first, and one found of another ABI gives way to the package's ([Java](1), [C#](2)). Go and C++ fetch the release's archive instead, by a command or an option."
-msgstr "从 1.1.0 起，jar 和 NuGet 包都带有 C 库（核心和密码敏捷性），并且那里是最后查找的位置：指定的文件（`KMIPKIT_LIBRARY`、`-Dkmipkit.library.path`、`Kmip.LoadLibrary`）或系统找到的文件优先；如果找到的库 ABI 不同，则改用包中的库（[Java](1)、[C#](2)）。Go 和 C++ 则通过一条命令或一个选项获取发布版本的归档。"
+msgstr "自 1.1.0 起，jar 和 NuGet 包都带有 C 库（核心和密码敏捷性），并且那里是最后查找的位置：指定的文件（`KMIPKIT_LIBRARY`、`-Dkmipkit.library.path`、`Kmip.LoadLibrary`）或系统找到的文件优先；如果找到的库 ABI 不同，则改用包中的库（[Java](1)、[C#](2)）。Go 和 C++ 则通过一条命令或一个选项获取发布版本的归档。"
 
 #: docs/configuration.md
 msgid "`KMIPKIT_OPENSSL=system` or `bundled`; Java also `-Dkmipkit.openssl=`, which comes first"
@@ -4599,11 +4599,11 @@ msgstr "构建环境没有安装 C 库，但可以访问 GitHub。"
 
 #: docs/configuration.md
 msgid "`KMIPKIT_LIBRARY` still decides over all of these, and is how a library built with a newer OpenSSL than the package's is used. Python leaves its loading as it was: its wheels carry the library with OpenSSL inside (the `manylinux` rules do not let them link the system's); to use the system's OpenSSL, point `KMIPKIT_LIBRARY` at a library that links it (a Linux archive of a C release, or one built from source; [Python install](1)). The packages of Node.js carry the same libraries as the jars and obey `KMIPKIT_OPENSSL`, before the system's loader is asked ([Node.js install](2)). Every language says which OpenSSL is in use: `openssl_version()` and its like ([releases](3)), and, from 1.5.0 on, whether its FIPS module is in use ([FIPS 140](4))."
-msgstr "`KMIPKIT_LIBRARY` 仍然优先于以上所有设置；要使用以比包中更新的 OpenSSL 构建的库，也是通过它。Python 的加载方式没有变化：它的 wheel 带有内置 OpenSSL 的库（`manylinux` 的规则不允许链接系统的 OpenSSL）；要使用系统的 OpenSSL，让 `KMIPKIT_LIBRARY` 指向链接了它的库（C 发布版本的 Linux 归档，或从源代码构建的库；[Python 安装](1)）。Node.js 的包带有与 jar 相同的库，并遵从 `KMIPKIT_OPENSSL`，它先于系统的加载器（[Node.js 安装](2)）。每种语言都能说明正在使用哪个 OpenSSL：`openssl_version()` 及其对应函数（[发布版本](3)）；从 1.5.0 起，还能说明是否在使用它的 FIPS 模块（[FIPS 140](4)）。"
+msgstr "`KMIPKIT_LIBRARY` 仍然优先于以上所有设置；要使用以比包中更新的 OpenSSL 构建的库，也是通过它。Python 的加载方式没有变化：它的 wheel 带有内置 OpenSSL 的库（`manylinux` 的规则不允许链接系统的 OpenSSL）；要使用系统的 OpenSSL，让 `KMIPKIT_LIBRARY` 指向链接了它的库（C 发布版本的 Linux 归档，或从源代码构建的库；[Python 安装](1)）。Node.js 的包带有与 jar 相同的库，并遵从 `KMIPKIT_OPENSSL`，它先于系统的加载器（[Node.js 安装](2)）。每种语言都能说明正在使用哪个 OpenSSL：`openssl_version()` 及其对应函数（[发布版本](3)）；自 1.5.0 起，还能说明是否在使用它的 FIPS 模块（[FIPS 140](4)）。"
 
 #: docs/configuration.md
 msgid "The settings of an [envelope](1) (from 1.1.0 on), with the Rust names; each language's page has its own spelling."
-msgstr "[信封](1)的设置（从 1.1.0 起），使用 Rust 名称；各语言的页面有自己的写法。"
+msgstr "[信封](1)的设置（自 1.1.0 起），使用 Rust 名称；各语言的页面有自己的写法。"
 
 #: docs/configuration.md
 msgid "The KMS key it seals with, and opens with."
@@ -4643,7 +4643,7 @@ msgstr "在内存充裕的机器上处理非常大的文件，或数据很小、
 
 #: docs/configuration.md
 msgid "`suite(number)` (from 1.5.0 on)"
-msgstr "`suite(number)`（从 1.5.0 起）"
+msgstr "`suite(number)`（自 1.5.0 起）"
 
 #: docs/configuration.md
 msgid "1 (1 or 2)"
@@ -4667,7 +4667,7 @@ msgstr "KMS 承受不了每条消息一次 *Encrypt*。[代价](1)。"
 
 #: docs/configuration.md
 msgid "`reuse_data_key_bytes(bytes)` (from 1.3.0 on)"
-msgstr "`reuse_data_key_bytes(bytes)`（从 1.3.0 起）"
+msgstr "`reuse_data_key_bytes(bytes)`（自 1.3.0 起）"
 
 #: docs/configuration.md
 msgid "1 GiB (`REUSE_BYTES`; 1 TiB at most)"
@@ -4927,7 +4927,7 @@ msgstr "在 Terraform 中"
 
 #: docs/configuration.md
 msgid "From 1.3.0 on, the [Terraform provider](1) has the settings a connection needs, with the names and the environment variables of the [command line](2), but for `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` and `KMIP_SERVER`, which it does not read ([its arguments](3)). It decides four itself: a pool of 10 connections, Terraform's own parallelism; an attribute it cannot read is left out rather than an error; nothing connects until an object needs it; and its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities."
-msgstr "从 1.3.0 起，[Terraform provider](1) 具有连接所需的设置，名称和环境变量与[命令行](2)相同，但它不读取 `KMIP_PASSWORD_FILE`、`KMIP_CONFIG` 和 `KMIP_SERVER`（[它的参数](3)）。有四项由它自己决定：使用 10 个连接的连接池，这是 Terraform 自身的并行度；无法读取的属性会略过，而不是报错；在某个对象需要之前不建立任何连接；它使用自带的 OpenSSL，因此没有 `ca` 时，它信任 `SSL_CERT_FILE` 和 `SSL_CERT_DIR` 指定的 CA，而不是系统的 CA。"
+msgstr "自 1.3.0 起，[Terraform provider](1) 具有连接所需的设置，名称和环境变量与[命令行](2)相同，但它不读取 `KMIP_PASSWORD_FILE`、`KMIP_CONFIG` 和 `KMIP_SERVER`（[它的参数](3)）。有四项由它自己决定：使用 10 个连接的连接池，这是 Terraform 自身的并行度；无法读取的属性会略过，而不是报错；在某个对象需要之前不建立任何连接；它使用自带的 OpenSSL，因此没有 `ca` 时，它信任 `SSL_CERT_FILE` 和 `SSL_CERT_DIR` 指定的 CA，而不是系统的 CA。"
 
 #: docs/configuration.md
 msgid "In Kubernetes"
@@ -4935,7 +4935,7 @@ msgstr "在 Kubernetes 中"
 
 #: docs/configuration.md
 msgid "From 1.3.0 on, a [`KmipConnection`](1) has the settings of a connection, with the names of the command line in the form of Kubernetes (`serverName`, `kmipVersion`). It decides three itself: a client for each look, without a pool; no way to skip the verification of the server; and no authority but the one given."
-msgstr "从 1.3.0 起，[`KmipConnection`](1) 具有连接的设置，名称取自命令行，写成 Kubernetes 的形式（`serverName`、`kmipVersion`）。有三项由它自己决定：每次查看使用一个客户端，不用连接池；没有办法跳过对服务器的验证；除了指定的 CA，不信任其他 CA。"
+msgstr "自 1.3.0 起，[`KmipConnection`](1) 具有连接的设置，名称取自命令行，写成 Kubernetes 的形式（`serverName`、`kmipVersion`）。有三项由它自己决定：每次查看使用一个客户端，不用连接池；没有办法跳过对服务器的验证；除了指定的 CA，不信任其他 CA。"
 
 #: docs/configuration.md
 msgid "In the PKCS#11 module"
@@ -4943,7 +4943,7 @@ msgstr "在 PKCS#11 模块中"
 
 #: docs/configuration.md
 msgid "From 1.3.0 on, the [PKCS#11 module](1) reads the configuration file of the command line, and three settings of its own in it, `pool`, `pool-wait` and `remember-labels` (from 1.6.0 on). It decides three itself: a request that was lost is sent once more, also to sign, to encrypt and to decrypt; an attribute it cannot read is left out; and, in the released files, its OpenSSL is its own, so without `ca` it trusts what `SSL_CERT_FILE` and `SSL_CERT_DIR` name and not the system's authorities."
-msgstr "从 1.3.0 起，[PKCS#11 模块](1)读取命令行的配置文件，其中有三个它自己的设置：`pool`、`pool-wait` 和 `remember-labels`（从 1.6.0 起）。有三项由它自己决定：丢失的请求会再发送一次，签名、加密和解密也是如此；无法读取的属性会略过；在发布的文件中，它使用自带的 OpenSSL，因此没有 `ca` 时，它信任 `SSL_CERT_FILE` 和 `SSL_CERT_DIR` 指定的 CA，而不是系统的 CA。"
+msgstr "自 1.3.0 起，[PKCS#11 模块](1)读取命令行的配置文件，其中有三个它自己的设置：`pool`、`pool-wait` 和 `remember-labels`（自 1.6.0 起）。有三项由它自己决定：丢失的请求会再发送一次，签名、加密和解密也是如此；无法读取的属性会略过；在发布的文件中，它使用自带的 OpenSSL，因此没有 `ca` 时，它信任 `SSL_CERT_FILE` 和 `SSL_CERT_DIR` 指定的 CA，而不是系统的 CA。"
 
 #: docs/configuration.md
 msgid "In Spring Boot and ASP.NET Core"
@@ -4951,7 +4951,7 @@ msgstr "在 Spring Boot 和 ASP.NET Core 中"
 
 #: docs/configuration.md
 msgid "From 1.1.0 on, the [Spring Boot starter](1) and [`KmipKit.AspNetCore`](2) make these settings from the framework's configuration, with the names of the [command line](3). Skipping the verification of the server is only in code there. The few they decide themselves, each with its setting:"
-msgstr "从 1.1.0 起，[Spring Boot starter](1) 和 [`KmipKit.AspNetCore`](2) 根据框架的配置生成这些设置，名称与[命令行](3)相同。在那里，只有用代码才能跳过对服务器的验证。有少数几项由它们自己决定，每项都有对应的设置："
+msgstr "自 1.1.0 起，[Spring Boot starter](1) 和 [`KmipKit.AspNetCore`](2) 根据框架的配置生成这些设置，名称与[命令行](3)相同。在那里，只有用代码才能跳过对服务器的验证。有少数几项由它们自己决定，每项都有对应的设置："
 
 #: docs/configuration.md
 msgid "A service uses the server from several threads; the library's own default is no pool."
@@ -5515,7 +5515,7 @@ msgstr "阅读消息中钩子给出的原因：表示拒绝的是程序自己的
 
 #: docs/diagnostics.md
 msgid "Sealed data of [envelope encryption](1) does not open: it was changed, or the context or the KMS key is not the one it was sealed with, or it is not sealed data. From 1.1.0 on."
-msgstr "[信封加密](1)的密封数据无法解封：数据已被更改，或上下文、KMS 密钥不是密封时所用的，或它不是密封数据。从 1.1.0 起。"
+msgstr "[信封加密](1)的密封数据无法解封：数据已被更改，或上下文、KMS 密钥不是密封时所用的，或它不是密封数据。自 1.1.0 起。"
 
 #: docs/diagnostics.md
 msgid "Open it with the context it was sealed with and an envelope that accepts its key; if both are right, the data was changed: do not use it."
@@ -5555,7 +5555,7 @@ msgstr "预览请求会以文本形式返回整条消息，包括凭据，但不
 
 #: docs/diagnostics.md
 msgid "Every language has both, for a request built by hand as well as for a shortcut (in C, `kmip_request_validate` and `kmip_request_preview`). An asynchronous pool has them too, in every language, in the version the pool speaks: they need no connection, and neither open one nor wait for one. The pool for threads has them in the same way (in C `kmip_pool_request_validate` and `kmip_pool_request_preview`; from 1.4.0 on outside Rust), in the version its first connection agreed on; before there is one, in the newest it may ask for. That of Go takes one of its connections for the check and sends nothing on it."
-msgstr "每种语言都有这两个功能，既可用于手工构造的请求，也可用于快捷方法（C 中是 `kmip_request_validate` 和 `kmip_request_preview`）。在每种语言中，异步连接池也有这两个功能，使用连接池所用的版本：它们不需要连接，既不打开连接，也不等待连接。供多线程使用的连接池同样具有它们（C 中是 `kmip_pool_request_validate` 和 `kmip_pool_request_preview`；在 Rust 以外从 1.4.0 起），使用第一个连接协商的版本；在有连接之前，使用它可以请求的最新版本。Go 的连接池会占用一个连接来做检查，但不在其上发送任何内容。"
+msgstr "每种语言都有这两个功能，既可用于手工构造的请求，也可用于快捷方法（C 中是 `kmip_request_validate` 和 `kmip_request_preview`）。在每种语言中，异步连接池也有这两个功能，使用连接池所用的版本：它们不需要连接，既不打开连接，也不等待连接。供多线程使用的连接池同样具有它们（C 中是 `kmip_pool_request_validate` 和 `kmip_pool_request_preview`；在 Rust 以外自 1.4.0 起），使用第一个连接协商的版本；在有连接之前，使用它可以请求的最新版本。Go 的连接池会占用一个连接来做检查，但不在其上发送任何内容。"
 
 #: docs/diagnostics.md
 msgid "A trace is a function of the program, given to the client, that is told each thing as it happens: a request, a response (with the time it took), a reconnection, a retry, and a failure (with the error and its hint). Each event has a text form, below. The function decides where the events go. A trace is the program's, for one client; the library's own lines, for all of it, are [its logs](1)."
@@ -5751,7 +5751,7 @@ msgstr "类别的编号由 `client/kind.rs` 中的一个测试固定；新类别
 
 #: docs/telemetry.md
 msgid "A program that runs KMIPKit in production can see, in Prometheus, Grafana or any OpenTelemetry backend: how many calls it makes of each operation, how long they take, which fail and why, and how busy its pools are. From 1.2.0 on."
-msgstr "在生产环境中运行 KMIPKit 的程序，可以在 Prometheus、Grafana 或任何 OpenTelemetry 后端中看到：每种操作有多少次调用、耗时多久、哪些失败以及原因，还有连接池有多繁忙。从 1.2.0 起。"
+msgstr "在生产环境中运行 KMIPKit 的程序，可以在 Prometheus、Grafana 或任何 OpenTelemetry 后端中看到：每种操作有多少次调用、耗时多久、哪些失败以及原因，还有连接池有多繁忙。自 1.2.0 起。"
 
 #: docs/telemetry.md
 msgid "It is in two parts:"
@@ -5763,7 +5763,7 @@ msgstr "**跟踪的事件。** 每个客户端在一次调用结束时，都会�
 
 #: docs/telemetry.md
 msgid "**An adapter for OpenTelemetry**, optional, in every language: it turns those events into metrics and spans with the language's standard OpenTelemetry API, and reads the pools' connections. A program that does not use OpenTelemetry does not get its dependency. C and C++ have theirs from 1.4.0 on, over opentelemetry-cpp."
-msgstr "**OpenTelemetry 适配器**，可选，每种语言都有：它用该语言标准的 OpenTelemetry API 把这些事件转换为指标和 span，并读取连接池的连接情况。不使用 OpenTelemetry 的程序不会引入它的依赖。C 和 C++ 从 1.4.0 起有自己的适配器，基于 opentelemetry-cpp。"
+msgstr "**OpenTelemetry 适配器**，可选，每种语言都有：它用该语言标准的 OpenTelemetry API 把这些事件转换为指标和 span，并读取连接池的连接情况。不使用 OpenTelemetry 的程序不会引入它的依赖。C 和 C++ 自 1.4.0 起有自己的适配器，基于 opentelemetry-cpp。"
 
 #: docs/telemetry.md
 msgid "How each language does it: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). Why it is made so: [decision 0047](9)."
@@ -5791,7 +5791,7 @@ msgstr "等待了多久。"
 
 #: docs/telemetry.md
 msgid "**A call that is cancelled**, from 1.4.0 on. A request of an asynchronous pool that the program cancels while it is under way ends as a `Call` whose kind of error is `CANCELLED`. In Rust, where cancelling is dropping the future of the call (`tokio::time::timeout`, `select!`), the event is `Cancelled`, with the operation, the time and, from 1.5.0 on, whether it may have been sent. Before 1.4.0 such a call left no event, and so no measure and no span."
-msgstr "**取消的调用**，从 1.4.0 起。异步连接池中正在进行的请求如果由程序取消，会以一个 `Call` 结束，其错误类别为 `CANCELLED`。在 Rust 中，取消就是丢弃该调用的 future（`tokio::time::timeout`、`select!`），事件是 `Cancelled`，含有操作、耗时，以及从 1.5.0 起它是否可能已经发送。在 1.4.0 之前，这样的调用不留下任何事件，因此也没有度量值和 span。"
+msgstr "**取消的调用**，自 1.4.0 起。异步连接池中正在进行的请求如果由程序取消，会以一个 `Call` 结束，其错误类别为 `CANCELLED`。在 Rust 中，取消就是丢弃该调用的 future（`tokio::time::timeout`、`select!`），事件是 `Cancelled`，含有操作、耗时，以及自 1.5.0 起它是否可能已经发送。在 1.4.0 之前，这样的调用不留下任何事件，因此也没有度量值和 span。"
 
 #: docs/telemetry.md
 msgid "**A call that never had a connection has no `Call` event**: one that fails with `PoolTimeout`, one whose connection cannot be opened by a pool, and one cancelled while it still waited. A `PoolWaited` says how long it waited."
@@ -5855,7 +5855,7 @@ msgstr "**Span。** 每次调用是一个 *client* 类型的 span，名称为 `K
 
 #: docs/telemetry.md
 msgid "**The parent of the span is the span that was current where the call was made**, in every language, from 1.4.0 on:"
-msgstr "**span 的父级是发出调用处的当前 span**，每种语言都是如此，从 1.4.0 起："
+msgstr "**span 的父级是发出调用处的当前 span**，每种语言都是如此，自 1.4.0 起："
 
 #: docs/telemetry.md
 msgid "A call of a client, of a pool of clients, a batch, and what makes calls through them (the envelope, moving keys, a signing key, a crypto-agility task): the trace function is called by the thread that makes the call, and the adapter finds the span of the program there. In Go it is the span of the `ctx` the call was given, or that of `WithContext` ([Go](1))."
@@ -6079,7 +6079,7 @@ msgstr "签名 JSON Web Token"
 
 #: docs/jwt.md
 msgid "From 1.3.0 on. A program signs its tokens (JWT, compact JWS) with a private key that never leaves the KMS, and publishes the public keys as a JWK Set (JWKS), so that whoever receives a token can verify it."
-msgstr "从 1.3.0 起。程序用一个从不离开 KMS 的私钥为自己的令牌（JWT，紧凑形式的 JWS）签名，并把公钥发布为 JWK Set（JWKS），这样收到令牌的一方就能验证它。"
+msgstr "自 1.3.0 起。程序用一个从不离开 KMS 的私钥为自己的令牌（JWT，紧凑形式的 JWS）签名，并把公钥发布为 JWK Set（JWKS），这样收到令牌的一方就能验证它。"
 
 #: docs/jwt.md
 msgid "KMIPKit does the two things a JWT library cannot do when the key is in a KMS, with one type, `JwsKey`:"
@@ -6391,7 +6391,7 @@ msgstr "向 KMS 请求什么，检查什么"
 
 #: docs/jwt.md
 msgid "A server of KMIP 3.0 may name its keys by a *Reference*, and take nothing else back: give the identifier as the server gave it, which every language takes from 1.5.0 on."
-msgstr "KMIP 3.0 服务器可能用 *Reference* 来指定密钥，并且不接受其他形式：请按服务器给出的样子提供标识符，从 1.5.0 起每种语言都接受。"
+msgstr "KMIP 3.0 服务器可能用 *Reference* 来指定密钥，并且不接受其他形式：请按服务器给出的样子提供标识符，自 1.5.0 起每种语言都接受。"
 
 #: docs/jwt.md
 msgid "**The KMS gets the whole text that is signed**, not its digest, and hashes it. *Digested Data* exists in KMIP, but of the three servers in [the reports](1) one hashes the digest again (E5 of Utimaco ESKM) and the signature of another (PQCToday) is not of the message either. So the KMS sees the claims of each token."
@@ -6451,7 +6451,7 @@ msgstr "把 KMS 的密钥用作平台的私钥"
 
 #: docs/platform-keys.md
 msgid "From 1.3.0 on. Most languages have an interface for private keys, and its TLS stack and its certificate library sign through it. KMIPKit gives a key of that interface whose private half stays in the KMS: the library that uses it does not know that KMIP is there, and **each signature is one *Sign***."
-msgstr "从 1.3.0 起。大多数语言都有私钥接口，其 TLS 栈和证书库通过它签名。KMIPKit 提供一个实现该接口的密钥，其私钥部分留在 KMS 中：使用它的库不知道背后是 KMIP，而且**每个签名就是一次 *Sign***。"
+msgstr "自 1.3.0 起。大多数语言都有私钥接口，其 TLS 栈和证书库通过它签名。KMIPKit 提供一个实现该接口的密钥，其私钥部分留在 KMS 中：使用它的库不知道背后是 KMIP，而且**每个签名就是一次 *Sign***。"
 
 #: docs/platform-keys.md
 msgid "What you get"
@@ -6575,7 +6575,7 @@ msgstr "DER；在 C# 中是 R 和 S，即 `ECDsa` 所用的形式；在 Java 中
 
 #: docs/platform-keys.md
 msgid "Ed25519 (in C#, from 1.4.0 on)"
-msgstr "Ed25519（在 C# 中，从 1.4.0 起）"
+msgstr "Ed25519（在 C# 中，自 1.4.0 起）"
 
 #: docs/platform-keys.md
 msgid "64 bytes"
@@ -6647,15 +6647,15 @@ msgstr "RSA 密钥还可以解密，**只支持 OAEP**，通过 KMS 的一次 *D
 
 #: docs/platform-keys.md
 msgid "[`SigningKey::decrypt`](1), from 1.4.0 on"
-msgstr "[`SigningKey::decrypt`](1)，从 1.4.0 起"
+msgstr "[`SigningKey::decrypt`](1)，自 1.4.0 起"
 
 #: docs/platform-keys.md
 msgid "[`kmip_signing_key_decrypt`](1), from 1.4.0 on"
-msgstr "[`kmip_signing_key_decrypt`](1)，从 1.4.0 起"
+msgstr "[`kmip_signing_key_decrypt`](1)，自 1.4.0 起"
 
 #: docs/platform-keys.md
 msgid "[A `Cipher`, or `KmipKey.decrypt`](1), from 1.4.0 on"
-msgstr "[`Cipher`，或 `KmipKey.decrypt`](1)，从 1.4.0 起"
+msgstr "[`Cipher`，或 `KmipKey.decrypt`](1)，自 1.4.0 起"
 
 #: docs/platform-keys.md
 msgid "[`Decrypt` of `KmipRsa`](1)"
@@ -6663,7 +6663,7 @@ msgstr "[`KmipRsa` 的 `Decrypt`](1)"
 
 #: docs/platform-keys.md
 msgid "[`KmipKey::decrypt`](1), from 1.4.0 on"
-msgstr "[`KmipKey::decrypt`](1)，从 1.4.0 起"
+msgstr "[`KmipKey::decrypt`](1)，自 1.4.0 起"
 
 #: docs/platform-keys.md
 msgid "[`decrypt` of the key](1)"
@@ -6671,11 +6671,11 @@ msgstr "[密钥的 `decrypt`](1)"
 
 #: docs/platform-keys.md
 msgid "[`KmipKey.decrypt`](1), from 1.4.0 on"
-msgstr "[`KmipKey.decrypt`](1)，从 1.4.0 起"
+msgstr "[`KmipKey.decrypt`](1)，自 1.4.0 起"
 
 #: docs/platform-keys.md
 msgid "The hash is SHA-1, SHA-256, SHA-384 or SHA-512, and so is that of the mask (MGF1), which can be another: in C#, whose `RSAEncryptionPadding` has one hash for both, with `DecryptOaep` of `KmipRsa` (from 1.4.0 on). Both sides have to say the same: what was encrypted with other hashes is an error of the KMS."
-msgstr "哈希为 SHA-1、SHA-256、SHA-384 或 SHA-512，掩码（MGF1）的哈希也是如此，两者可以不同：C# 的 `RSAEncryptionPadding` 对两者只有一个哈希，这时使用 `KmipRsa` 的 `DecryptOaep`（从 1.4.0 起）。双方必须使用相同的设置：用其他哈希加密的内容，会得到 KMS 的错误。"
+msgstr "哈希为 SHA-1、SHA-256、SHA-384 或 SHA-512，掩码（MGF1）的哈希也是如此，两者可以不同：C# 的 `RSAEncryptionPadding` 对两者只有一个哈希，这时使用 `KmipRsa` 的 `DecryptOaep`（自 1.4.0 起）。双方必须使用相同的设置：用其他哈希加密的内容，会得到 KMS 的错误。"
 
 #: docs/platform-keys.md
 msgid "PKCS#1 v1.5 is refused: whoever can see whether it failed can decrypt what others encrypted, one question at a time, and a KMS says whether it failed. TLS only needs it for the RSA key exchange of TLS 1.2, which you should have turned off. OAEP with a label is refused too."
@@ -6691,7 +6691,7 @@ msgstr "OpenSSL 不接受程序提供的密钥对象：它的密钥来自 *provi
 
 #: docs/platform-keys.md
 msgid "The way is **the PKCS#11 module of KMIPKit** (`kmipkit-pkcs11`). From 1.4.0 on it is itself a [provider of OpenSSL](1), on Linux, macOS and Windows. The key is then a PEM file that has an address, `pkcs11:token=default;object=web;type=private`, which any program that reads its key from a file takes without knowing. It has RSA and EC keys, and not Ed25519. It is all configuration."
-msgstr "办法是使用 **KMIPKit 的 PKCS#11 模块**（`kmipkit-pkcs11`）。从 1.4.0 起，它本身就是 [OpenSSL 的 provider](1)，适用于 Linux、macOS 和 Windows。这时密钥是一个含有地址的 PEM 文件，`pkcs11:token=default;object=web;type=private`，任何从文件读取密钥的程序都可以直接使用，不会察觉差别。它支持 RSA 和 EC 密钥，不支持 Ed25519。一切都通过配置完成。"
+msgstr "办法是使用 **KMIPKit 的 PKCS#11 模块**（`kmipkit-pkcs11`）。自 1.4.0 起，它本身就是 [OpenSSL 的 provider](1)，适用于 Linux、macOS 和 Windows。这时密钥是一个含有地址的 PEM 文件，`pkcs11:token=default;object=web;type=private`，任何从文件读取密钥的程序都可以直接使用，不会察觉差别。它支持 RSA 和 EC 密钥，不支持 Ed25519。一切都通过配置完成。"
 
 #: docs/platform-keys.md
 msgid ".NET and the command `openssl` want the address and not the file. They need [pkcs11-provider](1) between OpenSSL and the module, on Linux, where it is a package of the distribution. [Which one takes each program](2)."
@@ -6755,7 +6755,7 @@ msgstr "把 KMS 的密钥带到 AWS、Azure 或 Google"
 
 #: docs/byok.md
 msgid "From 1.3.0 on. AWS KMS, Azure Key Vault and Google Cloud KMS let you *bring your own key* (BYOK): the key is made in your KMS, and a copy of it is imported in the cloud. The cloud gives a public key, your key is wrapped (encrypted) with it, and the cloud imports that. KMIPKit asks **the KMS** to wrap it and writes the file the cloud's own command line takes. The key is never in clear outside the KMS, nor in the memory of your program."
-msgstr "从 1.3.0 起。AWS KMS、Azure Key Vault 和 Google Cloud KMS 允许*自带密钥*（BYOK）：密钥在你的 KMS 中创建，然后把一份副本导入云中。云提供一个公钥，用它包装（加密）你的密钥，再由云导入。KMIPKit 请求 **KMS** 来包装，并写出云自己的命令行所接受的文件。密钥在 KMS 之外绝不会以明文形式出现，也不会出现在你的程序的内存中。"
+msgstr "自 1.3.0 起。AWS KMS、Azure Key Vault 和 Google Cloud KMS 允许*自带密钥*（BYOK）：密钥在你的 KMS 中创建，然后把一份副本导入云中。云提供一个公钥，用它包装（加密）你的密钥，再由云导入。KMIPKit 请求 **KMS** 来包装，并写出云自己的命令行所接受的文件。密钥在 KMS 之外绝不会以明文形式出现，也不会出现在你的程序的内存中。"
 
 #: docs/byok.md
 msgid "The same in a program: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8). If the key must not leave your KMS at all, AWS KMS can call it there instead: [an external key store](9). KMIPKit calls no cloud: the commands before and after are [below](10)."
@@ -7055,7 +7055,7 @@ msgstr "磁带的密钥"
 
 #: docs/tape.md
 msgid "From 1.6.0 on. An encrypted tape says which key it was written with in a few bytes of its own format, its *Key Associated Data* (KAD). KMIP has a profile for the program that makes those keys and finds them again, the *Tape Library Client* (KMIP Profiles, section 5.12, the same in KMIP 2.0, 2.1 and 3.0). Each key has to have the first of these attributes, and should have the second. KMIPKit writes both:"
-msgstr "从 1.6.0 起。加密的磁带用自身格式中的几个字节说明它是用哪个密钥写入的，这就是 *Key Associated Data*（KAD）。KMIP 为创建并找回这些密钥的程序规定了一个 profile，即 *Tape Library Client*（KMIP Profiles，第 5.12 节，在 KMIP 2.0、2.1 和 3.0 中相同）。每个密钥必须有以下属性中的第一个，并且应该有第二个。KMIPKit 两个都写："
+msgstr "自 1.6.0 起。加密的磁带用自身格式中的几个字节说明它是用哪个密钥写入的，这就是 *Key Associated Data*（KAD）。KMIP 为创建并找回这些密钥的程序规定了一个 profile，即 *Tape Library Client*（KMIP Profiles，第 5.12 节，在 KMIP 2.0、2.1 和 3.0 中相同）。每个密钥必须有以下属性中的第一个，并且应该有第二个。KMIPKit 两个都写："
 
 #: docs/tape.md
 msgid "Attribute of the key"
@@ -7251,7 +7251,7 @@ msgstr "把一台 KMIP 服务器的密钥转移到另一台"
 
 #: docs/transfer.md
 msgid "From 1.3.0 on. For a change of vendor, a consolidation of two servers or a copy for disaster recovery: every key, secret, certificate and other object of one server (the *source*) is made in another (the *target*), with its attributes, its state and its links. The end is a report and the table of old and new identifiers that your applications need."
-msgstr "从 1.3.0 起。适用于更换厂商、合并两台服务器，或为灾难恢复制作副本：把一台服务器（*源*）的每个密钥、机密、证书和其他对象，连同其属性、状态和链接，在另一台服务器（*目标*）中重新创建。最后得到一份报告，以及你的应用所需的新旧标识符对照表。"
+msgstr "自 1.3.0 起。适用于更换厂商、合并两台服务器，或为灾难恢复制作副本：把一台服务器（*源*）的每个密钥、机密、证书和其他对象，连同其属性、状态和链接，在另一台服务器（*目标*）中重新创建。最后得到一份报告，以及你的应用所需的新旧标识符对照表。"
 
 #: docs/transfer.md
 msgid "The same in a program: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7), [Node.js](8)."
@@ -7819,7 +7819,7 @@ msgstr "**续期**：为同一个密钥对或新的密钥对签发新证书，�
 
 #: docs/certificates.md
 msgid "They are in the packages of [crypto-agility](1) (from 1.3.0 on for Java, C#, C++, Python and Node.js, and from 1.2.0 on for Rust, C and Go) and in the command line (from 1.3.0 on), and need no policy and no `Guard`: a client is enough. The private key is never asked for: it stays in the KMS."
-msgstr "这些功能在[密码敏捷性](1)的包中（Java、C#、C++、Python 和 Node.js 从 1.3.0 起，Rust、C 和 Go 从 1.2.0 起），也在命令行中（从 1.3.0 起），不需要策略，也不需要 `Guard`：有一个客户端就够了。从不请求私钥：它留在 KMS 中。"
+msgstr "这些功能在[密码敏捷性](1)的包中（Java、C#、C++、Python 和 Node.js 自 1.3.0 起，Rust、C 和 Go 自 1.2.0 起），也在命令行中（自 1.3.0 起），不需要策略，也不需要 `Guard`：有一个客户端就够了。从不请求私钥：它留在 KMS 中。"
 
 #: docs/certificates.md
 msgid "The renewal"
@@ -8335,7 +8335,7 @@ msgstr "**异步连接池可以在请求运行期间更改它**，每种语言�
 
 #: docs/envelope.md
 msgid "From 1.1.0 on. Encrypt data in the program, with a key of its own that a key of the KMS protects. The KMS never sees the data, its key never leaves it, and changing that key does not mean encrypting the data again."
-msgstr "从 1.1.0 起。在程序中加密数据，使用数据自己的密钥，而该密钥由 KMS 的一个密钥保护。KMS 从不会看到数据，它的密钥从不离开 KMS，更换该密钥也不需要重新加密数据。"
+msgstr "自 1.1.0 起。在程序中加密数据，使用数据自己的密钥，而该密钥由 KMS 的一个密钥保护。KMS 从不会看到数据，它的密钥从不离开 KMS，更换该密钥也不需要重新加密数据。"
 
 #: docs/envelope.md
 msgid "**Sealing** makes a random *data key* (32 bytes, from OpenSSL), encrypts the data with it here (AES-256-GCM, in segments), and asks the KMS to encrypt the data key with the *KMS key* (one *Encrypt*). The sealed data holds both: the data encrypted, and the data key that only the KMS can open."
@@ -8471,7 +8471,7 @@ msgstr "**每个值一次 KMS 调用**，密封和解封都是如此。要一次
 
 #: docs/envelope.md
 msgid "To mark a column once and have it sealed and opened by JPA, Entity Framework Core, SQLAlchemy or `database/sql`: [encrypted columns](1) (from 1.2.0 on). To find a row by the exact value of one: [a blind index](2) (from 1.3.0 on), and what it reveals."
-msgstr "只标记一次某列，就由 JPA、Entity Framework Core、SQLAlchemy 或 `database/sql` 负责密封和解封：[加密列](1)（从 1.2.0 起）。要按某列的精确值查找行：[盲索引](2)（从 1.3.0 起），以及它会泄露什么。"
+msgstr "只标记一次某列，就由 JPA、Entity Framework Core、SQLAlchemy 或 `database/sql` 负责密封和解封：[加密列](1)（自 1.2.0 起）。要按某列的精确值查找行：[盲索引](2)（自 1.3.0 起），以及它会泄露什么。"
 
 #: docs/envelope.md
 msgid "`seal_file` and `open_file` (with each language's spelling) take two paths, and stream: memory stays at two segments whatever the size."
@@ -8491,7 +8491,7 @@ msgstr "有一种失败发生在重命名之后。在 Unix 上，随后会把文
 
 #: docs/envelope.md
 msgid "Windows does not replace a file that another program has open: from 1.3.0 on it is tried for a second, and then the call fails."
-msgstr "Windows 不会替换其他程序正在打开的文件：从 1.3.0 起会尝试一秒钟，之后调用失败。"
+msgstr "Windows 不会替换其他程序正在打开的文件：自 1.3.0 起会尝试一秒钟，之后调用失败。"
 
 #: docs/envelope.md
 msgid "Sealing writes its new file for its owner only too: a target that others could read is the owner's alone afterwards (`chmod` it again if a group must read the sealed file)."
@@ -8499,7 +8499,7 @@ msgstr "密封时写入的新文件也只有其所有者有权限：原本其他
 
 #: docs/envelope.md
 msgid "Rewrapping keeps, from 1.2.0 on, what the target had: its permissions, its owner and its group (on Unix). Only root may give a file to another user, and another user only a group it is in: a file whose owner, or whose group if it has any permission on it, cannot be kept is **left as it was**, and the call fails (in `rewrap_files`, that file is among the failed) and says as whom to run it. Otherwise whoever used the file could not open it any more. Access lists and extended attributes are not kept. If the target is a link, the file it points to is the one replaced; a link to nothing is an error. A target that did not exist is its owner's alone."
-msgstr "从 1.2.0 起，重新包装会保留目标原有的权限、所有者和组（在 Unix 上）。只有 root 才能把文件交给另一个用户，其他用户只能把文件交给自己所在的组：如果文件的所有者无法保留，或者组对文件有任何权限而组无法保留，文件会**保持原样**，调用失败（在 `rewrap_files` 中，该文件列在失败的文件中），并说明应该以哪个用户运行。否则，原来使用该文件的人就再也无法打开它。访问控制列表和扩展属性不会保留。如果目标是链接，替换的是它所指向的文件；指向不存在内容的链接会报错。原本不存在的目标只属于其所有者。"
+msgstr "自 1.2.0 起，重新包装会保留目标原有的权限、所有者和组（在 Unix 上）。只有 root 才能把文件交给另一个用户，其他用户只能把文件交给自己所在的组：如果文件的所有者无法保留，或者组对文件有任何权限而组无法保留，文件会**保持原样**，调用失败（在 `rewrap_files` 中，该文件列在失败的文件中），并说明应该以哪个用户运行。否则，原来使用该文件的人就再也无法打开它。访问控制列表和扩展属性不会保留。如果目标是链接，替换的是它所指向的文件；指向不存在内容的链接会报错。原本不存在的目标只属于其所有者。"
 
 #: docs/envelope.md
 msgid "The streams (`seal_stream`, `open_stream`) are for data that is not a file: a socket, an upload. **Opening a stream writes data before its end is verified**: each segment is authenticated before it is written, but data cut short at a segment's edge is found only at the end. When it fails, discard everything it wrote."
@@ -8519,7 +8519,7 @@ msgstr "用新密钥创建信封，并 `accept` 旧密钥，然后部署程序�
 
 #: docs/envelope.md
 msgid "Rewrap the stored data, when convenient. `rewrap(client, sealed, new_key)` asks the KMS to decrypt the data key with the old key and encrypt it with the new one. Only the key part changes: the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for one file, in place if asked. `rewrap_files(client, files)` (from 1.2.0 on) does it for many files, as the next part says."
-msgstr "在方便的时候重新包装已存储的数据。`rewrap(client, sealed, new_key)` 请求 KMS 用旧密钥解密数据密钥，再用新密钥加密。只有密钥部分会改变：数据只是复制，不会解密，也不需要上下文。`rewrap_file` 处理一个文件，需要时可以原地进行。`rewrap_files(client, files)`（从 1.2.0 起）处理多个文件，见下一部分。"
+msgstr "在方便的时候重新包装已存储的数据。`rewrap(client, sealed, new_key)` 请求 KMS 用旧密钥解密数据密钥，再用新密钥加密。只有密钥部分会改变：数据只是复制，不会解密，也不需要上下文。`rewrap_file` 处理一个文件，需要时可以原地进行。`rewrap_files(client, files)`（自 1.2.0 起）处理多个文件，见下一部分。"
 
 #: docs/envelope.md
 msgid "Prove that nothing is left: rewrap everything again. It must find nothing to move. It reads the header of every file, every time, so its answer is about the files as they are now. If it moved one, a program still seals with the old key: find it, and repeat."
@@ -8583,7 +8583,7 @@ msgstr "每种语言都相同：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++]
 
 #: docs/envelope.md
 msgid "The command line [`kmipkit`](1) (from 1.1.0 on) seals, opens, rewraps and inspects files in the same format:"
-msgstr "命令行 [`kmipkit`](1)（从 1.1.0 起）用同样的格式密封、解封、重新包装和查看文件："
+msgstr "命令行 [`kmipkit`](1)（自 1.1.0 起）用同样的格式密封、解封、重新包装和查看文件："
 
 #: docs/envelope.md
 msgid "Which keys it opens with"
@@ -8603,7 +8603,7 @@ msgstr "默认情况下，每条消息都有自己的数据密钥，密封或解
 
 #: docs/envelope.md
 msgid "`reuse_data_key(messages, time)`: sealing uses one data key for up to `messages` messages, for up to `time`, and for up to 1 GiB of data (`reuse_data_key_bytes(bytes)` changes it, from 1.3.0 on). Whichever comes first, the next message gets a new one. It saves *Encrypt*."
-msgstr "`reuse_data_key(messages, time)`：密封时，一个数据密钥最多用于 `messages` 条消息，最长 `time`，最多 1 GiB 数据（可用 `reuse_data_key_bytes(bytes)` 更改，从 1.3.0 起）。先达到其中任何一项，下一条消息就使用新的数据密钥。它节省 *Encrypt*。"
+msgstr "`reuse_data_key(messages, time)`：密封时，一个数据密钥最多用于 `messages` 条消息，最长 `time`，最多 1 GiB 数据（可用 `reuse_data_key_bytes(bytes)` 更改，自 1.3.0 起）。先达到其中任何一项，下一条消息就使用新的数据密钥。它节省 *Encrypt*。"
 
 #: docs/envelope.md
 msgid "`cache_data_keys(entries, time)`: opening keeps up to `entries` data keys the KMS opened, each for up to `time`. It saves *Decrypt*, for values sealed with a reused data key or opened again and again."
@@ -8611,7 +8611,7 @@ msgstr "`cache_data_keys(entries, time)`：解封时，最多保留 `entries` �
 
 #: docs/envelope.md
 msgid "**While a data key is kept, the KMS is not asked.** If the KMS key is revoked, destroyed or rotated, or the program's permission is withdrawn, an envelope with these settings **goes on sealing and opening until `time` passes**. `time` is that window: choose the longest you accept. To close it at once, call `clear_data_keys()` in every program (from 1.3.0 on), or restart them."
-msgstr "**保留数据密钥期间，不会询问 KMS。** 如果 KMS 密钥已吊销、销毁或轮换，或程序的权限已收回，使用这些设置的信封**会继续密封和解封，直到 `time` 过去**。`time` 就是这个窗口：请选择你能接受的最长时间。要立即关闭它，请在每个程序中调用 `clear_data_keys()`（从 1.3.0 起），或重启这些程序。"
+msgstr "**保留数据密钥期间，不会询问 KMS。** 如果 KMS 密钥已吊销、销毁或轮换，或程序的权限已收回，使用这些设置的信封**会继续密封和解封，直到 `time` 过去**。`time` 就是这个窗口：请选择你能接受的最长时间。要立即关闭它，请在每个程序中调用 `clear_data_keys()`（自 1.3.0 起），或重启这些程序。"
 
 #: docs/envelope.md
 msgid "There is no default for the messages, the entries and the times: the program says them. A prudent start is 1000 messages, 100 entries and 5 minutes for both."
@@ -8707,7 +8707,7 @@ msgstr "**线程**共用保留的密钥。一个数据密钥用完时，那一�
 
 #: docs/envelope.md
 msgid "**Processes.** A process made with `fork` starts with no data key, whatever its parent had (from 1.3.0 on), so each limit is for one process. Call `fork` while no other thread uses the envelope, and give the child clients of its own."
-msgstr "**进程。** 用 `fork` 创建的进程，无论父进程有什么，开始时都没有数据密钥（从 1.3.0 起），因此每项限制都针对单个进程。请在没有其他线程使用信封时调用 `fork`，并让子进程使用自己的客户端。"
+msgstr "**进程。** 用 `fork` 创建的进程，无论父进程有什么，开始时都没有数据密钥（自 1.3.0 起），因此每项限制都针对单个进程。请在没有其他线程使用信封时调用 `fork`，并让子进程使用自己的客户端。"
 
 #: docs/envelope.md
 msgid "**Erasing.** A data key is overwritten in memory when it is let go: replaced, pushed out, cleared, or the envelope freed. One past a limit is let go at the next seal or open with the envelope: a program that does neither for a while and must not hold it calls `clear_data_keys()`."
@@ -8731,7 +8731,7 @@ msgstr "两种套件"
 
 #: docs/envelope.md
 msgid "From 1.5.0 on, sealed data can be written in two ways. Both encrypt with AES-256-GCM, and both are read by every language with no setting: which one it is, the data says."
-msgstr "从 1.5.0 起，密封数据可以有两种写法。两者都用 AES-256-GCM 加密，每种语言都能读取两者，不需要任何设置：数据本身会说明是哪一种。"
+msgstr "自 1.5.0 起，密封数据可以有两种写法。两者都用 AES-256-GCM 加密，每种语言都能读取两者，不需要任何设置：数据本身会说明是哪一种。"
 
 #: docs/envelope.md
 msgid "Suite 1, the default"
@@ -9015,7 +9015,7 @@ msgstr "1. 其他值会遭到拒绝。"
 
 #: docs/envelope/format.md
 msgid "1: AES-256-GCM for the payload, HKDF-SHA-256 to derive its keys. 2, from 1.5.0 on: AES-256-GCM with nonces made by the module, KBKDF ([below](1)). Another is refused."
-msgstr "1：载荷使用 AES-256-GCM，用 HKDF-SHA-256 派生其密钥。2，从 1.5.0 起：AES-256-GCM，nonce 由模块生成，使用 KBKDF（[见下文](1)）。其他值会遭到拒绝。"
+msgstr "1：载荷使用 AES-256-GCM，用 HKDF-SHA-256 派生其密钥。2，自 1.5.0 起：AES-256-GCM，nonce 由模块生成，使用 KBKDF（[见下文](1)）。其他值会遭到拒绝。"
 
 #: docs/envelope/format.md
 msgid "Flags"
@@ -9255,7 +9255,7 @@ msgstr "一条消息最多有 2^32 个分段。"
 
 #: docs/envelope/format.md
 msgid "From 1.5.0 on. The fixed part and the key part are those above, with 2 in the byte of the suite. The keys and the payload are others."
-msgstr "从 1.5.0 起。固定部分和密钥部分与上面相同，套件字节为 2。密钥和载荷则不同。"
+msgstr "自 1.5.0 起。固定部分和密钥部分与上面相同，套件字节为 2。密钥和载荷则不同。"
 
 #: docs/envelope/format.md
 msgid "**Keys.** Two values of 32 bytes are derived from the data key with KBKDF (NIST SP 800-108) in counter mode with HMAC-SHA-256, a counter of 32 bits before the rest and the length at the end. One block is enough, so each is"
@@ -9447,7 +9447,7 @@ msgstr "数据库的加密列"
 
 #: docs/field-encryption.md
 msgid "From 1.2.0 on. Mark a column in the program: it is sealed when it is written and opened when it is read, and the database, its backups and its administrators see only sealed bytes. It is the [envelope](1) put where each language's database library converts values, with the envelope and the pool the program already has."
-msgstr "从 1.2.0 起。在程序中标记一列：写入时密封，读取时解封，而数据库、它的备份和它的管理员只能看到密封后的字节。这就是把[信封](1)放在各语言的数据库库转换值的地方，使用程序已有的信封和连接池。"
+msgstr "自 1.2.0 起。在程序中标记一列：写入时密封，读取时解封，而数据库、它的备份和它的管理员只能看到密封后的字节。这就是把[信封](1)放在各语言的数据库库转换值的地方，使用程序已有的信封和连接池。"
 
 #: docs/field-encryption.md
 msgid "What it plugs into"
@@ -9559,7 +9559,7 @@ msgstr "**NULL 不会密封**：数据库会显示哪些行没有值。空文本
 
 #: docs/field-encryption.md
 msgid "An envelope that seals with [suite 2](1) (from 1.5.0 on) takes 12 bytes more for a value of up to 64 KiB: 16 characters in base64."
-msgstr "使用[套件 2](1) 密封的信封（从 1.5.0 起），对于不超过 64 KiB 的值多占 12 字节：base64 中为 16 个字符。"
+msgstr "使用[套件 2](1) 密封的信封（自 1.5.0 起），对于不超过 64 KiB 的值多占 12 字节：base64 中为 16 个字符。"
 
 #: docs/field-encryption.md
 msgid "The length of a sealed value tells the length of the value."
@@ -9583,7 +9583,7 @@ msgstr "同一个值密封两次得到不同的字节，这是有意为之：否
 
 #: docs/field-encryption.md
 msgid "**To find a row by the exact value**, from 1.3.0 on, give the column a second one with a keyed fingerprint of the value: a [blind index](1). It shows which rows have equal values, so it is not for every column: that page starts with what it reveals."
-msgstr "**要按精确值查找行**，从 1.3.0 起，可以为该列增加第二列，存放该值的带密钥的指纹：[盲索引](1)。它会显示哪些行的值相等，因此并不适合每一列：该页面首先说明它会泄露什么。"
+msgstr "**要按精确值查找行**，自 1.3.0 起，可以为该列增加第二列，存放该值的带密钥的指纹：[盲索引](1)。它会显示哪些行的值相等，因此并不适合每一列：该页面首先说明它会泄露什么。"
 
 #: docs/field-encryption.md
 msgid "How many calls to the KMS"
@@ -9647,7 +9647,7 @@ msgstr "按精确值搜索加密列"
 
 #: docs/blind-index.md
 msgid "From 1.3.0 on. A query by an [encrypted column](1) finds nothing, because each sealing of a value is different. A *blind index* is a second column beside it, with a **fingerprint** of the value: a keyed hash (HMAC-SHA-256) that is always the same for the same value. The program stores it when it writes the value, and looks for it in its queries:"
-msgstr "从 1.3.0 起。对[加密列](1)的查询什么都找不到，因为同一个值每次密封的结果都不同。*盲索引*是它旁边的第二列，存放该值的**指纹**：带密钥的哈希（HMAC-SHA-256），同一个值的指纹始终相同。程序在写入值时存储它，并在查询中按它查找："
+msgstr "自 1.3.0 起。对[加密列](1)的查询什么都找不到，因为同一个值每次密封的结果都不同。*盲索引*是它旁边的第二列，存放该值的**指纹**：带密钥的哈希（HMAC-SHA-256），同一个值的指纹始终相同。程序在写入值时存储它，并在查询中按它查找："
 
 #: docs/blind-index.md
 msgid "The fingerprint does not give the value back, and without its key nobody can compute the one of a guess. **But it is not encryption: read the next part before you use it.**"
@@ -9931,7 +9931,7 @@ msgstr "程序配置中的机密"
 
 #: docs/config-secrets.md
 msgid "From 1.3.0 on. A database password, an API token or a certificate lives in the KMS. The configuration of the program has its name, and the program reads its settings as always:"
-msgstr "从 1.3.0 起。数据库密码、API 令牌或证书存放在 KMS 中。程序的配置中只有它的名称，程序照常读取自己的设置："
+msgstr "自 1.3.0 起。数据库密码、API 令牌或证书存放在 KMS 中。程序的配置中只有它的名称，程序照常读取自己的设置："
 
 #: docs/config-secrets.md
 msgid "The program"
@@ -10167,11 +10167,11 @@ msgstr "`kmipkit` 是一个程序，可以从终端或脚本管理任何 KMIP �
 
 #: docs/cli.md
 msgid "It is the crate `kmipkit-cli`, written over the Rust library, from 1.1.0 on. Anything it does, a program can do with the library in any language; the tool is for the work an administrator or a CI job does by hand."
-msgstr "它是 crate `kmipkit-cli`，基于 Rust 库编写，从 1.1.0 起提供。它能做的任何事，程序都可以在任何语言中用库来完成；该工具适用于管理员手工完成的工作或 CI 任务。"
+msgstr "它是 crate `kmipkit-cli`，基于 Rust 库编写，自 1.1.0 起提供。它能做的任何事，程序都可以在任何语言中用库来完成；该工具适用于管理员手工完成的工作或 CI 任务。"
 
 #: docs/cli.md
 msgid "**A program for your platform**: the [GitHub release](1) has `kmipkit-cli-X.Y.Z-<platform>.tar.gz` (`linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`) and `kmipkit-cli-X.Y.Z-windows-x86_64.zip`. Unpack it and put `kmipkit` in your `PATH`. On Linux it needs OpenSSL 3 (RHEL 9, Debian 12, Ubuntu 22.04 and newer have it); on macOS and Windows OpenSSL is built in. How to check a download: [releases.md](2). From 1.3.0 on, its folder `policies/` has the [policies for standards](3) (PCI DSS, NIST SP 800-57, CNSA 2.0, ENS), to copy and use one at a time."
-msgstr "**适用于你的平台的程序**：[GitHub 发布页](1)有 `kmipkit-cli-X.Y.Z-<platform>.tar.gz`（`linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`）和 `kmipkit-cli-X.Y.Z-windows-x86_64.zip`。解压后把 `kmipkit` 放到 `PATH` 中。在 Linux 上它需要 OpenSSL 3（RHEL 9、Debian 12、Ubuntu 22.04 及更新的版本都有）；在 macOS 和 Windows 上已内置 OpenSSL。如何检查下载的文件：[releases.md](2)。从 1.3.0 起，它的 `policies/` 文件夹含有[针对各标准的策略](3)（PCI DSS、NIST SP 800-57、CNSA 2.0、ENS），可以复制使用，每次用一个。"
+msgstr "**适用于你的平台的程序**：[GitHub 发布页](1)有 `kmipkit-cli-X.Y.Z-<platform>.tar.gz`（`linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`）和 `kmipkit-cli-X.Y.Z-windows-x86_64.zip`。解压后把 `kmipkit` 放到 `PATH` 中。在 Linux 上它需要 OpenSSL 3（RHEL 9、Debian 12、Ubuntu 22.04 及更新的版本都有）；在 macOS 和 Windows 上已内置 OpenSSL。如何检查下载的文件：[releases.md](2)。自 1.3.0 起，它的 `policies/` 文件夹含有[针对各标准的策略](3)（PCI DSS、NIST SP 800-57、CNSA 2.0、ENS），可以复制使用，每次用一个。"
 
 #: docs/cli.md
 msgid "**With Rust** 1.94 or later and OpenSSL 3 with its headers: `cargo install --locked kmipkit-cli`."
@@ -10279,11 +10279,11 @@ msgstr "首先加载的 [profile 文件](1)；然后用 `--profile` 指定它。
 
 #: docs/cli.md
 msgid "The [vendor](1) whose tags, values and operations are known by their names: `cosmian`, or that of the file below. Default: that of the profile. From 1.6.0 on."
-msgstr "其标签、值和操作可以按名称识别的[厂商](1)：`cosmian`，或下面文件中的厂商。默认：profile 中的厂商。从 1.6.0 起。"
+msgstr "其标签、值和操作可以按名称识别的[厂商](1)：`cosmian`，或下面文件中的厂商。默认：profile 中的厂商。自 1.6.0 起。"
 
 #: docs/cli.md
 msgid "The [file](1) of a vendor the library does not know; [`kmipkit vendor check`](2) says what is wrong in it. From 1.6.0 on."
-msgstr "库不认识的厂商的[文件](1)；[`kmipkit vendor check`](2) 会说明其中有什么错误。从 1.6.0 起。"
+msgstr "库不认识的厂商的[文件](1)；[`kmipkit vendor check`](2) 会说明其中有什么错误。自 1.6.0 起。"
 
 #: docs/cli.md
 msgid "`ttlv-tls` (default), `ttlv-https`, `json-https` or `xml-https`."
@@ -10339,11 +10339,11 @@ msgstr "其他三项机密信息也是如此，但不会在终端上询问：`KM
 
 #: docs/cli.md
 msgid "From 1.5.0 on: the key's passphrase and PKCS#12, the settings of TLS from `--minimum-tls-version` to `--crl-file`, the path, the time limits, `--connection` and the device."
-msgstr "从 1.5.0 起：密钥的口令和 PKCS#12、从 `--minimum-tls-version` 到 `--crl-file` 的 TLS 设置、路径、时间限制、`--connection` 以及设备。"
+msgstr "自 1.5.0 起：密钥的口令和 PKCS#12、从 `--minimum-tls-version` 到 `--crl-file` 的 TLS 设置、路径、时间限制、`--connection` 以及设备。"
 
 #: docs/cli.md
 msgid "A wrong setting of TLS is said before anything is sent, by the name it was given with, `--crl-file` or `KMIP_CRL_FILE`: a file that cannot be read or has something else, a passphrase that does not open the key, a list with a name that OpenSSL does not have. From 1.5.0 on."
-msgstr "错误的 TLS 设置会在发送任何内容之前指出，并使用指定它时的名称，即 `--crl-file` 或 `KMIP_CRL_FILE`：无法读取或内容不符的文件、不能打开密钥的口令、含有 OpenSSL 没有的名称的列表。从 1.5.0 起。"
+msgstr "错误的 TLS 设置会在发送任何内容之前指出，并使用指定它时的名称，即 `--crl-file` 或 `KMIP_CRL_FILE`：无法读取或内容不符的文件、不能打开密钥的口令、含有 OpenSSL 没有的名称的列表。自 1.5.0 起。"
 
 #: docs/cli.md
 msgid "The configuration file"
@@ -10355,7 +10355,7 @@ msgstr "`~/.config/kmipkit/config.yaml`（或 `$XDG_CONFIG_HOME/kmipkit/config.y
 
 #: docs/cli.md
 msgid "It is the YAML subset of the profiles, and no more: `key: value` lines, two spaces deeper at each level, comments after `#`, values quoted or not (a value with ` #` in it needs quotes); no tabs, lists or anchors. The keys are those of the table above. `~/` at the start of a value is the home folder (the variable `HOME`: on Windows, where it is usually not set, write the whole path). A key it does not know, or a secret (`password:`), is an error with its line. Its JSON Schema, [`kmipkit-cli.schema.json`](1), gives an editor the keys and their meaning ([editors](2)). From 1.3.0 on, the [PKCS#11 module](3) reads this file too, and `pool`, `pool-wait` and `remember-labels`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it."
-msgstr "它是 profile 所用的 YAML 子集，仅此而已：`key: value` 形式的行，每级多缩进两个空格，`#` 之后是注释，值可以加引号也可以不加（含有 ` #` 的值需要引号）；不能有制表符、列表或锚点。键就是上表中的那些。值开头的 `~/` 是主文件夹（变量 `HOME`：在 Windows 上通常没有设置它，请写出完整路径）。不认识的键或机密信息（`password:`）是错误，并给出所在行。它的 JSON Schema [`kmipkit-cli.schema.json`](1) 可以让编辑器给出各个键及其含义（[编辑器](2)）。从 1.3.0 起，[PKCS#11 模块](3)也读取该文件，以及只供它使用的 `pool`、`pool-wait` 和 `remember-labels`。`timeout` 两者都使用：在 1.5.0 之前，它对命令行没有任何作用。"
+msgstr "它是 profile 所用的 YAML 子集，仅此而已：`key: value` 形式的行，每级多缩进两个空格，`#` 之后是注释，值可以加引号也可以不加（含有 ` #` 的值需要引号）；不能有制表符、列表或锚点。键就是上表中的那些。值开头的 `~/` 是主文件夹（变量 `HOME`：在 Windows 上通常没有设置它，请写出完整路径）。不认识的键或机密信息（`password:`）是错误，并给出所在行。它的 JSON Schema [`kmipkit-cli.schema.json`](1) 可以让编辑器给出各个键及其含义（[编辑器](2)）。自 1.3.0 起，[PKCS#11 模块](3)也读取该文件，以及只供它使用的 `pool`、`pool-wait` 和 `remember-labels`。`timeout` 两者都使用：在 1.5.0 之前，它对命令行没有任何作用。"
 
 #: docs/cli.md
 msgid "The commands"
@@ -10443,7 +10443,7 @@ msgstr "来自标准输入的标识符"
 
 #: docs/cli.md
 msgid "From 1.6.0 on, a command whose operand is `ID|-` is done for each line of the standard input when it is given `-`, over one connection:"
-msgstr "从 1.6.0 起，操作数为 `ID|-` 的命令在给出 `-` 时，会通过一个连接对标准输入的每一行执行："
+msgstr "自 1.6.0 起，操作数为 `ID|-` 的命令在给出 `-` 时，会通过一个连接对标准输入的每一行执行："
 
 #: docs/cli.md
 msgid "One that fails does not stop the others: the output says why, and the exit status is 1. If the server does not answer any more, the rest are not tried, and it says so. What asks for a `yes` cannot ask there: it needs `--yes`."
@@ -10455,7 +10455,7 @@ msgstr "先试一试：`--dry-run`"
 
 #: docs/cli.md
 msgid "A command that changes something has `--dry-run` (from 1.6.0 on; before, only `transfer` and `policy rotate`, which say what they would do with each key). It does what it does until the first request that would change the server. That one is shown, without its secrets, and not sent. The exit status is 0. What the policies of `--policy` refuse is refused here too."
-msgstr "会更改内容的命令都有 `--dry-run`（从 1.6.0 起；之前只有 `transfer` 和 `policy rotate`，它们会说明将对每个密钥做什么）。它照常执行，直到第一个会更改服务器的请求为止。该请求会显示出来，不含其中的机密信息，并且不发送。退出状态为 0。`--policy` 的策略所拒绝的内容，在这里同样会遭到拒绝。"
+msgstr "会更改内容的命令都有 `--dry-run`（自 1.6.0 起；之前只有 `transfer` 和 `policy rotate`，它们会说明将对每个密钥做什么）。它照常执行，直到第一个会更改服务器的请求为止。该请求会显示出来，不含其中的机密信息，并且不发送。退出状态为 0。`--policy` 的策略所拒绝的内容，在这里同样会遭到拒绝。"
 
 #: docs/cli.md
 msgid "It does not say what the server would answer. A command that needs that answer to go on, as one that creates a key and then activates it, shows only its first request."
@@ -10467,7 +10467,7 @@ msgstr "传输了什么：`--trace`"
 
 #: docs/cli.md
 msgid "`--trace` (from 1.6.0 on) writes on standard error each message sent and received, as text, for who has to know what a server is asked and what it answers. Keys, data and passwords are written as `(32 bytes, hidden)`; names and identifiers are there: look at it before you send it to somebody."
-msgstr "`--trace`（从 1.6.0 起）把发送和收到的每条消息以文本形式写到标准错误，供需要知道向服务器请求了什么、服务器如何响应的人使用。密钥、数据和密码写成 `(32 bytes, hidden)`；名称和标识符会出现在其中：发送给别人之前请先查看。"
+msgstr "`--trace`（自 1.6.0 起）把发送和收到的每条消息以文本形式写到标准错误，供需要知道向服务器请求了什么、服务器如何响应的人使用。密钥、数据和密码写成 `(32 bytes, hidden)`；名称和标识符会出现在其中：发送给别人之前请先查看。"
 
 #: docs/cli.md
 msgid "`--policy FILE|DIR`: what the tool makes follows the policies"
@@ -10571,7 +10571,7 @@ msgstr "服务器是什么、与它的连接，以及本程序。"
 
 #: docs/cli/server.md
 msgid "Says where each setting came from, then connects and says what TLS agreed on (from 1.5.0 on) and what it found. On a failure it says what to check."
-msgstr "说明每个设置来自哪里，然后连接，并说明 TLS 协商的结果（从 1.5.0 起）以及发现的内容。失败时说明应检查什么。"
+msgstr "说明每个设置来自哪里，然后连接，并说明 TLS 协商的结果（自 1.5.0 起）以及发现的内容。失败时说明应检查什么。"
 
 #: docs/cli/server.md
 msgid "What the server is: the KMIP versions it speaks, its vendor and product, its operations and object types, and the profile KMIPKit has for it. When there is none for its version, it names the nearest one, to try with care."
@@ -10579,7 +10579,7 @@ msgstr "服务器是什么：它支持的 KMIP 版本、厂商和产品、操作
 
 #: docs/cli/server.md
 msgid "Whether OpenSSL's FIPS module is in use by the command line, with the OpenSSL and the configuration it finds, and which version. From 1.5.0 on. It needs no server."
-msgstr "命令行是否正在使用 OpenSSL 的 FIPS 模块，使用它找到的 OpenSSL 和配置，以及模块是哪个版本。从 1.5.0 起。它不需要服务器。"
+msgstr "命令行是否正在使用 OpenSSL 的 FIPS 模块，使用它找到的 OpenSSL 和配置，以及模块是哪个版本。自 1.5.0 起。它不需要服务器。"
 
 #: docs/cli/server.md
 msgid "It is a fact, not a certificate, and speaks of this program, not of yours: [how to read it](1). The exit status is 0 whatever the answer; a script looks at `in_use` of `--json`."
@@ -10587,7 +10587,7 @@ msgstr "它陈述的是事实，不是证书，而且说的是本程序，不是
 
 #: docs/cli/server.md
 msgid "The version of the program, `kmipkit 1.5.1`, and nothing else. Also `-V`. From 1.4.0 on."
-msgstr "程序的版本，即 `kmipkit 1.5.1`，没有其他内容。也可以用 `-V`。从 1.4.0 起。"
+msgstr "程序的版本，即 `kmipkit 1.5.1`，没有其他内容。也可以用 `-V`。自 1.4.0 起。"
 
 #: docs/cli/server.md
 msgid "A completion script for `bash`, `zsh`, `fish` or `powershell` ([Install](1))."
@@ -10611,7 +10611,7 @@ msgstr "服务器中对象的创建、写入文件和从文件读取。它们之
 
 #: docs/cli/objects.md
 msgid "Makes a key. AES 256 by default; `--algorithm RSA`, `EC`, `ECDSA`, `ECDH` or `DSA` make a key pair. The other algorithms of pairs (`Ed25519`, `ML-DSA-65`) are made with a recipe, and are wrong usage here (from 1.4.0 on). Options: `--name NAME`, `--algorithm NAME`, `--length BITS` (256 for AES and EC, 3072 for RSA; for `DSA` say it, as the default of 256 is no DSA key; of an EC pair, 256, 384 and 521 are the curves P-256, P-384 and P-521, which are named in the request from 1.3.0 on), `--usage LIST` (`encrypt`, `decrypt`, `sign`, `verify`, `wrap`, `unwrap`; default `encrypt,decrypt`, and `sign` for a pair, whose public key gets the other half: `verify`), `--group NAME` (its *Object Group*, which KMIP 3.0 does not have: over it, wrong), `--activate` (a key is made *Pre-Active*). With `--policy` and `--recipe NAME`, the key is the one the policy's recipe says, named `--name`. Of a pair, the private key is called NAME and the public key NAME`-public`, because a name is of one object in KMIP."
-msgstr "创建一个密钥。默认为 AES 256；`--algorithm RSA`、`EC`、`ECDSA`、`ECDH` 或 `DSA` 创建密钥对。其他密钥对算法（`Ed25519`、`ML-DSA-65`）要用配方创建，在这里属于用法错误（从 1.4.0 起）。选项：`--name NAME`、`--algorithm NAME`、`--length BITS`（AES 和 EC 为 256，RSA 为 3072；`DSA` 必须指定，因为默认的 256 不是 DSA 密钥的长度；对于 EC 密钥对，256、384 和 521 就是曲线 P-256、P-384 和 P-521，从 1.3.0 起会在请求中指明曲线）、`--usage LIST`（`encrypt`、`decrypt`、`sign`、`verify`、`wrap`、`unwrap`；默认 `encrypt,decrypt`，密钥对则为 `sign`，其公钥得到另一半：`verify`）、`--group NAME`（它的 *Object Group*，KMIP 3.0 没有：在 3.0 上使用是错误）、`--activate`（密钥创建时为 *Pre-Active*）。使用 `--policy` 和 `--recipe NAME` 时，密钥按策略的配方创建，名称由 `--name` 指定。对于密钥对，私钥名为 NAME，公钥名为 NAME`-public`，因为在 KMIP 中一个名称只属于一个对象。"
+msgstr "创建一个密钥。默认为 AES 256；`--algorithm RSA`、`EC`、`ECDSA`、`ECDH` 或 `DSA` 创建密钥对。其他密钥对算法（`Ed25519`、`ML-DSA-65`）要用配方创建，在这里属于用法错误（自 1.4.0 起）。选项：`--name NAME`、`--algorithm NAME`、`--length BITS`（AES 和 EC 为 256，RSA 为 3072；`DSA` 必须指定，因为默认的 256 不是 DSA 密钥的长度；对于 EC 密钥对，256、384 和 521 就是曲线 P-256、P-384 和 P-521，自 1.3.0 起会在请求中指明曲线）、`--usage LIST`（`encrypt`、`decrypt`、`sign`、`verify`、`wrap`、`unwrap`；默认 `encrypt,decrypt`，密钥对则为 `sign`，其公钥得到另一半：`verify`）、`--group NAME`（它的 *Object Group*，KMIP 3.0 没有：在 3.0 上使用是错误）、`--activate`（密钥创建时为 *Pre-Active*）。使用 `--policy` 和 `--recipe NAME` 时，密钥按策略的配方创建，名称由 `--name` 指定。对于密钥对，私钥名为 NAME，公钥名为 NAME`-public`，因为在 KMIP 中一个名称只属于一个对象。"
 
 #: docs/cli/objects.md
 msgid "Writes the key's material, as the server gives it (raw bytes for a symmetric key), to a new file that only its owner can read: `--out FILE`. It does not overwrite a file. To the terminal, in hexadecimal, only with `--show`. The server must let the key leave it."
@@ -10619,7 +10619,7 @@ msgstr "把密钥的材料按服务器给出的样子（对称密钥为原始字
 
 #: docs/cli/objects.md
 msgid "From 1.3.0 on. Takes a key to a cloud (*bring your own key*): the server wraps it with the public key the cloud gave, and the program writes the file that the cloud's own command line imports. The key is never in clear here. [Its page](1) has the commands of AWS, Azure and Google before and after, and what the server has to support."
-msgstr "从 1.3.0 起。把密钥带到云中（*自带密钥*）：服务器用云提供的公钥包装它，本程序写出云自己的命令行可以导入的文件。密钥在这里绝不会以明文形式出现。[其页面](1)有 AWS、Azure 和 Google 之前和之后的命令，以及服务器必须支持什么。"
+msgstr "自 1.3.0 起。把密钥带到云中（*自带密钥*）：服务器用云提供的公钥包装它，本程序写出云自己的命令行可以导入的文件。密钥在这里绝不会以明文形式出现。[其页面](1)有 AWS、Azure 和 Google 之前和之后的命令，以及服务器必须支持什么。"
 
 #: docs/cli/objects.md
 msgid "`aws`, `azure` or `google`"
@@ -10675,7 +10675,7 @@ msgstr "**已吊销的密钥不能再次激活**，无论原因是什么。它�
 
 #: docs/cli/key.md
 msgid "With `compromise` (or *CA Compromise*, *AA Compromise*) the key becomes *Compromised*; with any other reason, *Deactivated*. In KMIP 3.0 *Revoke* makes a key *Compromised* whatever the reason is, so there, for any other reason, *Deactivate* is sent instead (from 1.2.0 on; 1.1.0 sent *Revoke*)."
-msgstr "使用 `compromise`（或 *CA Compromise*、*AA Compromise*）时，密钥成为 *Compromised*；使用其他任何原因时，成为 *Deactivated*。在 KMIP 3.0 中，*Revoke* 无论原因是什么都会使密钥成为 *Compromised*，因此在那里，对于其他原因会改为发送 *Deactivate*（从 1.2.0 起；1.1.0 发送的是 *Revoke*）。"
+msgstr "使用 `compromise`（或 *CA Compromise*、*AA Compromise*）时，密钥成为 *Compromised*；使用其他任何原因时，成为 *Deactivated*。在 KMIP 3.0 中，*Revoke* 无论原因是什么都会使密钥成为 *Compromised*，因此在那里，对于其他原因会改为发送 *Deactivate*（自 1.2.0 起；1.1.0 发送的是 *Revoke*）。"
 
 #: docs/cli/key.md
 msgid "Destroys a key. A server destroys no *Active* key: revoke it first. It asks first."
@@ -10715,7 +10715,7 @@ msgstr "其中哪些即将到期，以及如何续期：[证书](1)说明了其�
 
 #: docs/cli/certificate.md
 msgid "The certificates of the server that end soon, by the date inside each one ([Certificates](1)); from 1.3.0 on. `--within DAYS` says how soon: 30 if it is not given. It changes nothing. The exit status is for a monitor: 3 if one ends within that time or has ended; 1 if none does, but one could not be read or the server did not list them all, which is not a no; 0 if every certificate in use lasts longer."
-msgstr "服务器中即将到期的证书，依据每个证书内部的日期（[证书](1)）；从 1.3.0 起。`--within DAYS` 说明在多少天之内：不指定时为 30。它不改变任何内容。退出状态供监控使用：有证书在该时间内到期或已经到期时为 3；没有，但有一个无法读取或服务器没有列出全部证书时为 1，这不等于“否”；所有使用中的证书有效期都更长时为 0。"
+msgstr "服务器中即将到期的证书，依据每个证书内部的日期（[证书](1)）；自 1.3.0 起。`--within DAYS` 说明在多少天之内：不指定时为 30。它不改变任何内容。退出状态供监控使用：有证书在该时间内到期或已经到期时为 3；没有，但有一个无法读取或服务器没有列出全部证书时为 1，这不等于“否”；所有使用中的证书有效期都更长时为 0。"
 
 #: docs/cli/certificate.md
 msgid "Has the server issue the certificate again: for the same key pair with *Re-certify*, or for another with *Certify*, if `--public-key ID` names the public key of a new pair of the server or `--request FILE` gives a PKCS#10 request of another key. The new one gets the names of the old one, which stays in the server, neither revoked nor destroyed. `--offset SECONDS`: it is *Active* in the server only after that time. If something is not as it should be (a `problem:` line), the exit status is 3: look at it before you install the certificate. Who has the names then depends on the operation. With *Certify* they move last, and stay with the old one if the new one is in doubt: not what it had to be, with no link to the public key asked for, or not valid yet. With *Re-certify* the server moves them itself, before the new one can be compared: it has them whatever the problem is ([more](1)). A server may not have *Re-certify* (PQCToday KMIP 0.17.0 does not): [what to do then](2)."
@@ -10739,7 +10739,7 @@ msgstr "数据在这里、在本机加密，使用由 KMS 密钥加密的数据�
 
 #: docs/cli/envelope.md
 msgid "Seals a file with [envelope encryption](1): the KMS key `--key-id ID` encrypts a data key, the data key encrypts the file here. `--out FILE` is written whole or not at all, and **replaces a file of that name** without asking. `--context TEXT` binds the data to a text that must be given again to open it (a file name, a tenant). `--suite 2` (from 1.5.0 on) writes the [suite](2) for programs that must use approved cryptography; versions before 1.5.0 do not open it. The others need no option: they read the suite from the file, and `rewrap` keeps it."
-msgstr "用[信封加密](1)密封一个文件：KMS 密钥 `--key-id ID` 加密数据密钥，数据密钥在本机加密文件。`--out FILE` 要么完整写出，要么完全不写，并且**会替换同名文件**，不会询问。`--context TEXT` 把数据与一段文本绑定，解封时必须再次给出该文本（文件名、租户）。`--suite 2`（从 1.5.0 起）写出供必须使用获批准密码算法的程序使用的[套件](2)；1.5.0 之前的版本无法解封。其他命令不需要选项：它们从文件中读取套件，`rewrap` 会保留它。"
+msgstr "用[信封加密](1)密封一个文件：KMS 密钥 `--key-id ID` 加密数据密钥，数据密钥在本机加密文件。`--out FILE` 要么完整写出，要么完全不写，并且**会替换同名文件**，不会询问。`--context TEXT` 把数据与一段文本绑定，解封时必须再次给出该文本（文件名、租户）。`--suite 2`（自 1.5.0 起）写出供必须使用获批准密码算法的程序使用的[套件](2)；1.5.0 之前的版本无法解封。其他命令不需要选项：它们从文件中读取套件，`rewrap` 会保留它。"
 
 #: docs/cli/envelope.md
 msgid "Opens a sealed file into `--out FILE`, which only its owner can read, written only once the whole file is verified. It **replaces a file of that name** without asking. To the terminal only with `--show`, as it is: with `--json` too, and no `--out`, it is wrong usage (up to 1.3.0, `--json` did nothing there). With both `--out` and `--show`, only to the file, and a line on standard error says so. With `--key-id ID` it opens only what that key sealed; without, it opens with the key the file names. `--context` as when it was sealed."
@@ -10751,7 +10751,7 @@ msgstr "用另一个 KMS 密钥 `--to ID` 加密密封文件的数据密钥，�
 
 #: docs/cli/envelope.md
 msgid "After a rotation of the KMS key (from 1.2.0 on): moves every sealed file of the PATHs to the new key `--to ID`, in place, without decrypting the data. A folder is walked with its subfolders. The header of each file is read, every time: a file already under `--to` is left alone; any other must be under `--from ID`. If the run stops (Ctrl-C, a reboot, the KMS down), run the same command again. The file it was at is still whole, under the old key or the new one; a hidden `.NAME.kmipkit-....tmp` may stay beside it, which the next run leaves out and you can delete. A file keeps its permissions, its owner and its group; one whose owner or group you may not set fails and is left as it was: run the command as root or as the owner of the files ([more](1)). An error that says that the file was replaced means that it moved, and that only a power cut could undo it: the next run finds it done or moves it again."
-msgstr "用于 KMS 密钥轮换之后（从 1.2.0 起）：把各 PATH 中的每个密封文件原地转到新密钥 `--to ID`，不解密数据。文件夹会连同子文件夹一起遍历。每次都会读取每个文件的头部：已使用 `--to` 的文件不会改动；其他任何文件都必须使用 `--from ID`。如果运行中断（Ctrl-C、重启、KMS 停机），再次运行同一条命令即可。中断时正在处理的文件仍是完整的，使用旧密钥或新密钥；旁边可能会留下一个隐藏的 `.NAME.kmipkit-....tmp`，下一次运行会跳过它，你可以将其删除。文件会保留其权限、所有者和组；如果你不能设置某个文件的所有者或组，该文件会失败并保持原样：请以 root 或文件所有者的身份运行该命令（[详情](1)）。如果错误说明文件已经替换，表示它已经转换，只有断电才可能使其失效：下一次运行会发现它已完成，或再次转换它。"
+msgstr "用于 KMS 密钥轮换之后（自 1.2.0 起）：把各 PATH 中的每个密封文件原地转到新密钥 `--to ID`，不解密数据。文件夹会连同子文件夹一起遍历。每次都会读取每个文件的头部：已使用 `--to` 的文件不会改动；其他任何文件都必须使用 `--from ID`。如果运行中断（Ctrl-C、重启、KMS 停机），再次运行同一条命令即可。中断时正在处理的文件仍是完整的，使用旧密钥或新密钥；旁边可能会留下一个隐藏的 `.NAME.kmipkit-....tmp`，下一次运行会跳过它，你可以将其删除。文件会保留其权限、所有者和组；如果你不能设置某个文件的所有者或组，该文件会失败并保持原样：请以 root 或文件所有者的身份运行该命令（[详情](1)）。如果错误说明文件已经替换，表示它已经转换，只有断电才可能使其失效：下一次运行会发现它已完成，或再次转换它。"
 
 #: docs/cli/envelope.md
 msgid "The exit status is 1 if anything may still be under the old key, and the output says what:"
@@ -10819,7 +10819,7 @@ msgstr "[把一台服务器的密钥转移到另一台](1)说明了如何准备�
 
 #: docs/cli/transfer.md
 msgid "From 1.3.0 on. Moves the keys and other objects of a server to another, wrapped on the way, and says what each became and what it lost. [Its page](1) has what is moved, how to put the wrapping key in both servers and what does not work. Nothing is written in the old server."
-msgstr "从 1.3.0 起。把一台服务器的密钥和其他对象转移到另一台，途中保持包装形式，并说明每个对象变成了什么、丢失了什么。[其页面](1)说明了会转移什么、如何把包装密钥放进两台服务器，以及哪些情况不起作用。不会在旧服务器中写入任何内容。"
+msgstr "自 1.3.0 起。把一台服务器的密钥和其他对象转移到另一台，途中保持包装形式，并说明每个对象变成了什么、丢失了什么。[其页面](1)说明了会转移什么、如何把包装密钥放进两台服务器，以及哪些情况不起作用。不会在旧服务器中写入任何内容。"
 
 #: docs/cli/transfer.md
 msgid "`NAME` is a name you give the old server, and always the same one: it is how a later run knows what it made. The old server is that of [the connection](1). The new one is a server of the configuration file; no flag nor variable `KMIP_...` is for it, `KMIP_PASSWORD` neither: write its `password-file`, or it is asked for."
@@ -10879,7 +10879,7 @@ msgstr "服务器中有什么，以及[密码敏捷性](1)的策略对它们的�
 
 #: docs/cli/policy.md
 msgid "Every key of the server, for who has no policies and wants to know what is in the KMS ([without policies](1)); from 1.4.0 on. Of each key, what `key list` says and whether it resists a quantum computer. It reads every page, and it changes nothing. A key that could not be read says why, in its line. It says nothing of policies: to compare the keys with them, [`kmipkit policy inventory PATH`](2). The exit status is 0 whatever keys there are, and 1 if they cannot be listed."
-msgstr "服务器的每个密钥，供没有策略但想知道 KMS 中有什么的人使用（[不使用策略](1)）；从 1.4.0 起。对每个密钥，给出 `key list` 所说的内容，以及它能否抵抗量子计算机。它读取每一页，不改变任何内容。无法读取的密钥会在其所在行说明原因。它不涉及策略：要把密钥与策略比较，请使用 [`kmipkit policy inventory PATH`](2)。无论有哪些密钥，退出状态都是 0；无法列出时为 1。"
+msgstr "服务器的每个密钥，供没有策略但想知道 KMS 中有什么的人使用（[不使用策略](1)）；自 1.4.0 起。对每个密钥，给出 `key list` 所说的内容，以及它能否抵抗量子计算机。它读取每一页，不改变任何内容。无法读取的密钥会在其所在行说明原因。它不涉及策略：要把密钥与策略比较，请使用 [`kmipkit policy inventory PATH`](2)。无论有哪些密钥，退出状态都是 0；无法列出时为 1。"
 
 #: docs/cli/policy.md
 msgid "`--format` is that of [`policy inventory`](1): `text`, `json`, `csv` or `cbom`. In the CSV the columns of the policies are there, and empty. With `--certificates`, the CBOM has the certificates of the server too ([what it says of each](2)):"
@@ -10903,11 +10903,11 @@ msgstr "把服务器的每个密钥与策略比较（[清单](1)）：它是在�
 
 #: docs/cli/policy.md
 msgid "`--format` says how it is written (from 1.2.0 on): `text`, the default, above; `json`, the same document as `--json`; `csv`, a header and a row per key; `cbom`, a CycloneDX 1.6 CBOM in JSON. CSV and CBOM say, for each key, whether it resists a quantum computer ([the formats](1)). The CSV has no place to say that the inventory is not complete: a warning on standard error does. On standard output the CSV rows end with LF, not CRLF. The exit status is the same in every format."
-msgstr "`--format` 说明以什么形式写出（从 1.2.0 起）：`text`，默认，如上；`json`，与 `--json` 的文档相同；`csv`，一行表头，每个密钥一行；`cbom`，JSON 形式的 CycloneDX 1.6 CBOM。CSV 和 CBOM 会说明每个密钥能否抵抗量子计算机（[各种格式](1)）。CSV 中没有地方说明清单不完整：标准错误上的一条警告会说明。在标准输出上，CSV 的行以 LF 结尾，而不是 CRLF。每种格式的退出状态都相同。"
+msgstr "`--format` 说明以什么形式写出（自 1.2.0 起）：`text`，默认，如上；`json`，与 `--json` 的文档相同；`csv`，一行表头，每个密钥一行；`cbom`，JSON 形式的 CycloneDX 1.6 CBOM。CSV 和 CBOM 会说明每个密钥能否抵抗量子计算机（[各种格式](1)）。CSV 中没有地方说明清单不完整：标准错误上的一条警告会说明。在标准输出上，CSV 的行以 LF 结尾，而不是 CRLF。每种格式的退出状态都相同。"
 
 #: docs/cli/policy.md
 msgid "With `--format cbom`, `--certificates` puts the certificates of the server in the CBOM too ([what it says of each](1)); from 1.4.0 on. With another format it is wrong usage. Without policies, the same is [`kmipkit inventory`](2)."
-msgstr "使用 `--format cbom` 时，`--certificates` 把服务器的证书也放入 CBOM（[对每个证书说明什么](1)）；从 1.4.0 起。与其他格式一起使用属于用法错误。不使用策略时，对应的命令是 [`kmipkit inventory`](2)。"
+msgstr "使用 `--format cbom` 时，`--certificates` 把服务器的证书也放入 CBOM（[对每个证书说明什么](1)）；自 1.4.0 起。与其他格式一起使用属于用法错误。不使用策略时，对应的命令是 [`kmipkit inventory`](2)。"
 
 #: docs/cli/policy.md
 msgid "Rotates, by its recipe, every key that is due (its recipe's `rotate_every` has passed). It says which first and asks; `--dry-run` only says."
@@ -10935,7 +10935,7 @@ msgstr "程序运行时，其环境中带有 KMS 的机密（[程序配置中的
 
 #: docs/cli/run.md
 msgid "`kmipkit run -- PROGRAM [ARGUMENT...]` runs a program with secrets of the KMS in its environment (from 1.3.0 on). A variable whose value is `kmip@name=NAME`, or `kmip@ID`, gets the value of that object; the rest of the environment goes as it is."
-msgstr "`kmipkit run -- PROGRAM [ARGUMENT...]` 运行一个程序，其环境中带有 KMS 的机密（从 1.3.0 起）。值为 `kmip@name=NAME` 或 `kmip@ID` 的变量，会得到该对象的值；环境的其余部分原样传递。"
+msgstr "`kmipkit run -- PROGRAM [ARGUMENT...]` 运行一个程序，其环境中带有 KMS 的机密（自 1.3.0 起）。值为 `kmip@name=NAME` 或 `kmip@ID` 的变量，会得到该对象的值；环境的其余部分原样传递。"
 
 #: docs/cli/run.md
 msgid "It reads a *Secret Data*, an *Opaque Object* or a certificate, as text ([what is accepted](1)). If one cannot be read, the program does not run and the exit status is 1. After that, on Linux and macOS, `kmipkit` *becomes* the program: the same process, with its signals and its exit status. On Windows it waits for it and ends with its status. If no variable names a secret, the program runs and the KMS is not asked. Write the `--`: without it, the options of the program are taken for those of `kmipkit`."
@@ -10959,7 +10959,7 @@ msgstr "产品可以为 KMIP 增加自己的标签、值和属性（[厂商扩�
 
 #: docs/cli/vendor.md
 msgid "From 1.6.0 on. Checks the file with what a vendor's product adds to KMIP ([its format](1)), without a server: for who makes a KMS and [adds it to KMIPKit](2), or loads it in a program. It says all that is wrong at once, each with its line and an example of the right thing. Exit status 3 when there is a problem."
-msgstr "从 1.6.0 起。检查一个文件，其中写有某厂商的产品为 KMIP 增加的内容（[其格式](1)），不需要服务器：供制作 KMS 并[将其加入 KMIPKit](2) 或在程序中加载它的人使用。它一次指出所有错误，每个都给出所在行和一个正确写法的示例。有问题时退出状态为 3。"
+msgstr "自 1.6.0 起。检查一个文件，其中写有某厂商的产品为 KMIP 增加的内容（[其格式](1)），不需要服务器：供制作 KMS 并[将其加入 KMIPKit](2) 或在程序中加载它的人使用。它一次指出所有错误，每个都给出所在行和一个正确写法的示例。有问题时退出状态为 3。"
 
 #: docs/cli/vendor.md
 msgid "As [`policy validate`](1), of one file"
@@ -10971,7 +10971,7 @@ msgstr "KMIP 的任何操作，以及消息本身"
 
 #: docs/cli/send.md
 msgid "From 1.6.0 on. `kmipkit send` is the door to all of KMIP: what no other command does, or not with the field you need, is written in a file and sent. `kmipkit message` reads and converts such files, and the answers, without a server."
-msgstr "从 1.6.0 起。`kmipkit send` 是通向整个 KMIP 的入口：其他命令不能做的事，或不带你所需字段的事，都可以写在文件中发送。`kmipkit message` 读取和转换这样的文件以及响应，不需要服务器。"
+msgstr "自 1.6.0 起。`kmipkit send` 是通向整个 KMIP 的入口：其他命令不能做的事，或不带你所需字段的事，都可以写在文件中发送。`kmipkit message` 读取和转换这样的文件以及响应，不需要服务器。"
 
 #: docs/cli/send.md
 msgid "Look first in [the commands](1): one of its own checks what you give it, says what it did and needs no file."
@@ -11787,7 +11787,7 @@ msgstr "Terraform"
 
 #: docs/terraform.md
 msgid "From 1.3.0 on. The provider `kmipkit/kmip` manages the keys of a KMS as infrastructure, on any server of KMIP 2.0, 2.1 or 3.0, with Terraform or OpenTofu, 1.11.1 or later. It is a program of its own ([`bindings/go-terraform`](1)) written over the [Go package](2), with the C library and OpenSSL inside. Why it is as it is: [decision 0050](3)."
-msgstr "从 1.3.0 起。provider `kmipkit/kmip` 把 KMS 的密钥作为基础设施来管理，适用于任何 KMIP 2.0、2.1 或 3.0 服务器，使用 Terraform 或 OpenTofu 1.11.1 或更高版本。它是一个独立的程序（[`bindings/go-terraform`](1)），基于 [Go 包](2)编写，内含 C 库和 OpenSSL。为什么这样设计：[决策 0050](3)。"
+msgstr "自 1.3.0 起。provider `kmipkit/kmip` 把 KMS 的密钥作为基础设施来管理，适用于任何 KMIP 2.0、2.1 或 3.0 服务器，使用 Terraform 或 OpenTofu 1.11.1 或更高版本。它是一个独立的程序（[`bindings/go-terraform`](1)），基于 [Go 包](2)编写，内含 C 库和 OpenSSL。为什么这样设计：[决策 0050](3)。"
 
 #: docs/terraform.md
 msgid "**`terraform destroy` destroys the keys on the server, for ever**, and so does a change that replaces one: what they encrypted can never be opened again. Put `prevent_destroy` on every key that protects data ([destroying](1))."
@@ -11883,7 +11883,7 @@ msgstr "**在 Utimaco ESKM 8.54.9 上会有两个名称。** 该服务器响应�
 
 #: docs/terraform.md
 msgid "From 1.5.0 on the provider has the settings of TLS for who has [a list to follow](1): `minimum_tls_version`, `maximum_tls_version`, `cipher_list`, `cipher_suites`, `groups` and `signature_algorithms`; and `crl_file`, the [revocation lists](2) of the server's certificate, read for each connection. Also from 1.5.0 on: a PKCS#12 archive (`pkcs12`), `https_path`, the time limits `connect_timeout` and `exchange_timeout`, `connection = \"per-request\"` for a server that closes the connection after its answer, and the *Device* credential (`device_serial_number` and the rest). A wrong setting of TLS is said before connecting, by its name; one of the certificate or the key, when it connects. [All of them](3)."
-msgstr "从 1.5.0 起，provider 具有 TLS 的设置，供[必须遵守某个列表](1)的人使用：`minimum_tls_version`、`maximum_tls_version`、`cipher_list`、`cipher_suites`、`groups` 和 `signature_algorithms`；以及 `crl_file`，即用于服务器证书的[吊销列表](2)，每次连接时读取。同样从 1.5.0 起：PKCS#12 归档（`pkcs12`）、`https_path`、时间限制 `connect_timeout` 和 `exchange_timeout`、用于响应后就关闭连接的服务器的 `connection = \"per-request\"`，以及 *Device* 凭据（`device_serial_number` 等）。错误的 TLS 设置会在连接之前按名称指出；证书或密钥的错误则在连接时指出。[全部设置](3)。"
+msgstr "自 1.5.0 起，provider 具有 TLS 的设置，供[必须遵守某个列表](1)的人使用：`minimum_tls_version`、`maximum_tls_version`、`cipher_list`、`cipher_suites`、`groups` 和 `signature_algorithms`；以及 `crl_file`，即用于服务器证书的[吊销列表](2)，每次连接时读取。同样自 1.5.0 起：PKCS#12 归档（`pkcs12`）、`https_path`、时间限制 `connect_timeout` 和 `exchange_timeout`、用于响应后就关闭连接的服务器的 `connection = \"per-request\"`，以及 *Device* 凭据（`device_serial_number` 等）。错误的 TLS 设置会在连接之前按名称指出；证书或密钥的错误则在连接时指出。[全部设置](3)。"
 
 #: docs/terraform.md
 msgid "A custom attribute `team` is the attribute `team` of the vendor `x`, the one KMIP keeps for those a client makes; `acme:team` is that of the vendor `acme`. The provider changes and removes only the ones the configuration has, or had."
@@ -12023,7 +12023,7 @@ msgstr "Kubernetes"
 
 #: docs/kubernetes.md
 msgid "From 1.3.0 on. Pods get keys and secrets from a KMS without code of their own, and a team declares its keys as Kubernetes objects, on any server of KMIP 2.0, 2.1 or 3.0. It is one image, `ghcr.io/garaguv/kmipkit-kubernetes`, with two uses. Install one or both:"
-msgstr "从 1.3.0 起。Pod 不需要自己的代码就能从 KMS 取得密钥和机密，团队可以把自己的密钥声明为 Kubernetes 对象，适用于任何 KMIP 2.0、2.1 或 3.0 服务器。它是一个镜像 `ghcr.io/garaguv/kmipkit-kubernetes`，有两种用法。可以安装其中一种或两种："
+msgstr "自 1.3.0 起。Pod 不需要自己的代码就能从 KMS 取得密钥和机密，团队可以把自己的密钥声明为 Kubernetes 对象，适用于任何 KMIP 2.0、2.1 或 3.0 服务器。它是一个镜像 `ghcr.io/garaguv/kmipkit-kubernetes`，有两种用法。可以安装其中一种或两种："
 
 #: docs/kubernetes.md
 msgid "Use it when"
@@ -12139,7 +12139,7 @@ msgstr "签发服务器证书的 CA。也可以改为写在 `spec.ca` 中。两�
 
 #: docs/kubernetes.md
 msgid "Optional, from 1.5.0 on: the [revocation lists](1) that the certificate of the server and its chain are looked for in, in PEM. `spec.crl` can have them instead. Without either, nothing is checked"
-msgstr "可选，从 1.5.0 起：用来查找服务器证书及其证书链的[吊销列表](1)，PEM 格式。也可以改为写在 `spec.crl` 中。两者都没有时，不检查任何内容"
+msgstr "可选，自 1.5.0 起：用来查找服务器证书及其证书链的[吊销列表](1)，PEM 格式。也可以改为写在 `spec.crl` 中。两者都没有时，不检查任何内容"
 
 #: docs/kubernetes.md
 msgid "Optional, for a server that asks for them"
@@ -12147,7 +12147,7 @@ msgstr "可选，用于要求它们的服务器"
 
 #: docs/kubernetes.md
 msgid "Optional, from 1.5.0 on: the fields of the *Device* credential, for a server that knows its clients by it. One of them, but the password alone, is enough to send it"
-msgstr "可选，从 1.5.0 起：*Device* 凭据的字段，用于通过它识别客户端的服务器。只要有其中一个（只有密码除外），就足以发送该凭据"
+msgstr "可选，自 1.5.0 起：*Device* 凭据的字段，用于通过它识别客户端的服务器。只要有其中一个（只有密码除外），就足以发送该凭据"
 
 #: docs/kubernetes.md
 msgid "A new list is used from the next look on, as a new certificate is."
@@ -12155,7 +12155,7 @@ msgstr "新的列表从下一次查看起使用，与新证书一样。"
 
 #: docs/kubernetes.md
 msgid "The rest of a connection, each with the default of the library ([configuration](1)): `port`, `transport` (`ttlv-tls`, `ttlv-https`, `json-https`, `xml-https`), `serverName`, `kmipVersion`, `vendors`, and `profile` for a server with habits of its own, as in `profile: Cosmian KMS 5.30.0` ([profiles](2)). From 1.5.0 on, those of TLS for who has [a list to follow](3): `minimumTlsVersion`, `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups` and `signatureAlgorithms`. And these:"
-msgstr "连接的其他设置，每项都使用库的默认值（[配置](1)）：`port`、`transport`（`ttlv-tls`、`ttlv-https`、`json-https`、`xml-https`）、`serverName`、`kmipVersion`、`vendors`，以及用于有自己习惯的服务器的 `profile`，例如 `profile: Cosmian KMS 5.30.0`（[profile](2)）。从 1.5.0 起，还有 TLS 的设置，供[必须遵守某个列表](3)的人使用：`minimumTlsVersion`、`maximumTlsVersion`、`cipherList`、`cipherSuites`、`groups` 和 `signatureAlgorithms`。以及以下设置："
+msgstr "连接的其他设置，每项都使用库的默认值（[配置](1)）：`port`、`transport`（`ttlv-tls`、`ttlv-https`、`json-https`、`xml-https`）、`serverName`、`kmipVersion`、`vendors`，以及用于有自己习惯的服务器的 `profile`，例如 `profile: Cosmian KMS 5.30.0`（[profile](2)）。自 1.5.0 起，还有 TLS 的设置，供[必须遵守某个列表](3)的人使用：`minimumTlsVersion`、`maximumTlsVersion`、`cipherList`、`cipherSuites`、`groups` 和 `signatureAlgorithms`。以及以下设置："
 
 #: docs/kubernetes.md
 msgid "The path of the requests over HTTPS"
@@ -12527,7 +12527,7 @@ msgstr "PKCS#11"
 
 #: docs/pkcs11.md
 msgid "From 1.3.0 on. PKCS#11 is the interface through which programs use keys that are in a device. The module of KMIPKit is such a device for them: a library that turns its calls into KMIP. OpenSSL, nginx, SSH or Java use a key of the KMS by changing their configuration and not their code. The private and the secret keys never leave the KMS: each signature is a request."
-msgstr "从 1.3.0 起。PKCS#11 是程序使用设备中密钥的接口。对这些程序来说，KMIPKit 的模块就是这样一个设备：它是一个把调用转换为 KMIP 的库。OpenSSL、nginx、SSH 或 Java 只需更改配置，不必更改代码，就能使用 KMS 的密钥。私钥和秘密密钥从不离开 KMS：每个签名就是一个请求。"
+msgstr "自 1.3.0 起。PKCS#11 是程序使用设备中密钥的接口。对这些程序来说，KMIPKit 的模块就是这样一个设备：它是一个把调用转换为 KMIP 的库。OpenSSL、nginx、SSH 或 Java 只需更改配置，不必更改代码，就能使用 KMS 的密钥。私钥和秘密密钥从不离开 KMS：每个签名就是一个请求。"
 
 #: docs/pkcs11.md
 msgid "A program of yours that can call a library does not need this: it needs [the library](1), which has all of KMIP. Why the module is as it is: [decision 0055](2)."
@@ -12535,7 +12535,7 @@ msgstr "如果你自己的程序可以调用库，就不需要它：需要的是
 
 #: docs/pkcs11.md
 msgid "The same file is also a [provider of OpenSSL](1), from 1.4.0 on: a TLS server in Python or Node.js has its key in the KMS with it, on Windows and macOS too."
-msgstr "从 1.4.0 起，同一个文件也是 [OpenSSL 的 provider](1)：用 Python 或 Node.js 编写的 TLS 服务器借助它就能把密钥放在 KMS 中，在 Windows 和 macOS 上也可以。"
+msgstr "自 1.4.0 起，同一个文件也是 [OpenSSL 的 provider](1)：用 Python 或 Node.js 编写的 TLS 服务器借助它就能把密钥放在 KMS 中，在 Windows 和 macOS 上也可以。"
 
 #: docs/pkcs11.md
 msgid "Take the file of your platform from the [release `v1.5.1`](1), `kmipkit-pkcs11-1.5.1-<platform>.tar.gz` (`.zip` on Windows):"
@@ -12563,7 +12563,7 @@ msgstr "使用系统的 OpenSSL"
 
 #: docs/pkcs11.md
 msgid "From 1.5.0 on, for Linux. A system that has to use the [FIPS provider](1) of its OpenSSL takes `kmipkit-pkcs11-<version>-linux-x86_64-system-openssl.tar.gz`, or `-linux-aarch64-system-openssl.tar.gz`, of the same release. The file inside has the same name and does the same, but it uses the OpenSSL 3 that is installed (`libssl.so.3`, 3.0 or later), with its configuration, its providers and its updates. It needs glibc 2.34 or later. Without `ca` it trusts the authorities of the system."
-msgstr "从 1.5.0 起，适用于 Linux。如果系统必须使用其 OpenSSL 的 [FIPS provider](1)，请取用同一发布版本的 `kmipkit-pkcs11-<version>-linux-x86_64-system-openssl.tar.gz` 或 `-linux-aarch64-system-openssl.tar.gz`。其中的文件名称相同、功能相同，但它使用已安装的 OpenSSL 3（`libssl.so.3`，3.0 或更高版本），以及它的配置、provider 和更新。它需要 glibc 2.34 或更高版本。没有 `ca` 时，它信任系统的 CA。"
+msgstr "自 1.5.0 起，适用于 Linux。如果系统必须使用其 OpenSSL 的 [FIPS provider](1)，请取用同一发布版本的 `kmipkit-pkcs11-<version>-linux-x86_64-system-openssl.tar.gz` 或 `-linux-aarch64-system-openssl.tar.gz`。其中的文件名称相同、功能相同，但它使用已安装的 OpenSSL 3（`libssl.so.3`，3.0 或更高版本），以及它的配置、provider 和更新。它需要 glibc 2.34 或更高版本。没有 `ca` 时，它信任系统的 CA。"
 
 #: docs/pkcs11.md
 msgid "With OpenSSL inside"
@@ -12659,7 +12659,7 @@ msgstr "同时连接到该服务器的最大连接数。其他线程等待空闲
 
 #: docs/pkcs11.md
 msgid "Seconds that a thread waits for one, from 1.5.0 on. Then its call is `CKR_DEVICE_ERROR`"
-msgstr "线程等待连接的秒数，从 1.5.0 起。之后其调用返回 `CKR_DEVICE_ERROR`"
+msgstr "线程等待连接的秒数，自 1.5.0 起。之后其调用返回 `CKR_DEVICE_ERROR`"
 
 #: docs/pkcs11.md
 msgid "It asks each time"
@@ -12667,7 +12667,7 @@ msgstr "每次都询问"
 
 #: docs/pkcs11.md
 msgid "Seconds that it remembers which objects have a label, from 1.6.0 on ([below](1))"
-msgstr "记住哪些对象具有某个标签的秒数，从 1.6.0 起（[见下文](1)）"
+msgstr "记住哪些对象具有某个标签的秒数，自 1.6.0 起（[见下文](1)）"
 
 #: docs/pkcs11.md
 msgid "A program waits in its call to the module: with the time limits of the library, 30 seconds to connect, `timeout`, and 120 for a whole answer, `exchange-timeout`. Give less if it cannot wait so long."
@@ -12675,7 +12675,7 @@ msgstr "程序在调用模块时等待：使用库的时间限制，连接为 30
 
 #: docs/pkcs11.md
 msgid "The certificates, the key and the files of the secrets (`password-file`, `key-passphrase-file`, `pkcs12-password-file`, `device-password-file`) are read once, when the module starts. The file of `crl-file`, the [revocation lists](1) (from 1.5.0 on), is read again for each connection, so a new list needs no restart. The user the program runs as **then** has to be able to read it: nginx starts as root and works as another."
-msgstr "证书、密钥和机密信息的文件（`password-file`、`key-passphrase-file`、`pkcs12-password-file`、`device-password-file`）只在模块启动时读取一次。`crl-file` 的文件，即[吊销列表](1)（从 1.5.0 起），每次连接时重新读取，因此换用新列表不需要重启。程序**那时**运行所用的用户必须能读取它：nginx 以 root 启动，再以另一个用户工作。"
+msgstr "证书、密钥和机密信息的文件（`password-file`、`key-passphrase-file`、`pkcs12-password-file`、`device-password-file`）只在模块启动时读取一次。`crl-file` 的文件，即[吊销列表](1)（自 1.5.0 起），每次连接时重新读取，因此换用新列表不需要重启。程序**那时**运行所用的用户必须能读取它：nginx 以 root 启动，再以另一个用户工作。"
 
 #: docs/pkcs11.md
 msgid "The variables `KMIP_HOST`, `KMIP_CA` and the rest of the command line do nothing here: only `KMIP_CONFIG` does. Without `ca`, the files with OpenSSL inside trust only what `SSL_CERT_FILE` or `SSL_CERT_DIR` name, because the OpenSSL inside does not know where the system has its authorities."
@@ -12823,7 +12823,7 @@ msgstr "作为 OpenSSL 的 provider"
 
 #: docs/pkcs11.md
 msgid "From 1.4.0 on. OpenSSL 3 and 4 can load the module itself, with nothing between them. It is for a program that reads the key of its TLS from a file: that file has then the address of the key."
-msgstr "从 1.4.0 起。OpenSSL 3 和 4 可以直接加载该模块，中间不需要其他组件。它适用于从文件读取 TLS 密钥的程序：这时该文件中是密钥的地址。"
+msgstr "自 1.4.0 起。OpenSSL 3 和 4 可以直接加载该模块，中间不需要其他组件。它适用于从文件读取 TLS 密钥的程序：这时该文件中是密钥的地址。"
 
 #: docs/pkcs11.md
 msgid "**`default` goes first.** OpenSSL takes the first provider that has what it looks for, and this one only signs with keys of the KMS."
@@ -12983,7 +12983,7 @@ msgstr "随机数"
 
 #: docs/pkcs11.md
 msgid "`C_GenerateRandom`, from 1.5.0 on. `C_SeedRandom` is `CKR_RANDOM_SEED_NOT_SUPPORTED`"
-msgstr "`C_GenerateRandom`，从 1.5.0 起。`C_SeedRandom` 返回 `CKR_RANDOM_SEED_NOT_SUPPORTED`"
+msgstr "`C_GenerateRandom`，自 1.5.0 起。`C_SeedRandom` 返回 `CKR_RANDOM_SEED_NOT_SUPPORTED`"
 
 #: docs/pkcs11.md
 msgid "Any other, `C_DigestKey` and the ones with `Recover` among them, answers `CKR_FUNCTION_NOT_SUPPORTED`. (`C_GetFunctionStatus` and `C_CancelFunction`, `CKR_FUNCTION_NOT_PARALLEL`, as the standard says.)"
@@ -13019,7 +13019,7 @@ msgstr "其他任何机制都返回 `CKR_MECHANISM_INVALID`。`CKM_RSA_PKCS` 只
 
 #: docs/pkcs11.md
 msgid "A key or parameters of PSS that OpenSSL refuses to verify with are an error when the operation begins, from 1.5.0 on, and the KMS is not asked: `CKR_KEY_SIZE_RANGE` or `CKR_MECHANISM_PARAM_INVALID`. What it refuses only later (a salt longer than the hash, or the hash of a *DigestInfo*) has the second code when the operation ends. Without its FIPS provider, OpenSSL refuses none of the table. With it, version 3.6.3, it refused RSA keys of less than 1024 bits and, installed with `-pedantic`, a salt longer than the hash. The provider of a distribution may refuse more: the least RSA key that `C_GetMechanismInfo` gives, 1024 or 2048 bits, is the least that the OpenSSL in use verifies."
-msgstr "从 1.5.0 起，如果 OpenSSL 拒绝用某个密钥或 PSS 参数来验证，在操作开始时就会报错，不询问 KMS：`CKR_KEY_SIZE_RANGE` 或 `CKR_MECHANISM_PARAM_INVALID`。它到后面才拒绝的内容（比哈希更长的盐值，或 *DigestInfo* 的哈希），在操作结束时返回第二个代码。没有 FIPS provider 时，OpenSSL 不会拒绝表中的任何内容。使用 3.6.3 版本的 FIPS provider 时，它拒绝了少于 1024 位的 RSA 密钥，以及在用 `-pedantic` 安装时拒绝了比哈希更长的盐值。发行版的 provider 可能拒绝得更多：`C_GetMechanismInfo` 给出的最小 RSA 密钥（1024 或 2048 位），就是正在使用的 OpenSSL 能验证的最小密钥。"
+msgstr "自 1.5.0 起，如果 OpenSSL 拒绝用某个密钥或 PSS 参数来验证，在操作开始时就会报错，不询问 KMS：`CKR_KEY_SIZE_RANGE` 或 `CKR_MECHANISM_PARAM_INVALID`。它到后面才拒绝的内容（比哈希更长的盐值，或 *DigestInfo* 的哈希），在操作结束时返回第二个代码。没有 FIPS provider 时，OpenSSL 不会拒绝表中的任何内容。使用 3.6.3 版本的 FIPS provider 时，它拒绝了少于 1024 位的 RSA 密钥，以及在用 `-pedantic` 安装时拒绝了比哈希更长的盐值。发行版的 provider 可能拒绝得更多：`C_GetMechanismInfo` 给出的最小 RSA 密钥（1024 或 2048 位），就是正在使用的 OpenSSL 能验证的最小密钥。"
 
 #: docs/pkcs11.md
 msgid "**The random bytes of `C_GenerateRandom` are not of the KMS**: the OpenSSL that the module uses makes them, in the program's machine. KMIP has an operation for it, *RNG Retrieve*, but not every server has the operation, and it would be one more request for each IV. A program that has to use the generator of the KMS asks for it with [the library](1)."
@@ -13035,7 +13035,7 @@ msgstr "**每个签名在交给程序之前，都会用公钥验证**。如果�
 
 #: docs/pkcs11.md
 msgid "**No secret in a log.** `KMIPKIT_LOG=info` says what fails and why, in the standard error or in the file of `KMIPKIT_LOG_FILE` ([logs](1)). PKCS#11 has only numbers for errors, so look there first. When it starts it also says which OpenSSL it has and [whether its FIPS module is in use](2), from 1.5.0 on."
-msgstr "**日志中没有机密信息。** `KMIPKIT_LOG=info` 会说明什么失败了以及原因，写到标准错误或 `KMIPKIT_LOG_FILE` 的文件中（[日志](1)）。PKCS#11 的错误只有编号，所以请先查看日志。从 1.5.0 起，它在启动时还会说明使用的是哪个 OpenSSL，以及[是否在使用其 FIPS 模块](2)。"
+msgstr "**日志中没有机密信息。** `KMIPKIT_LOG=info` 会说明什么失败了以及原因，写到标准错误或 `KMIPKIT_LOG_FILE` 的文件中（[日志](1)）。PKCS#11 的错误只有编号，所以请先查看日志。自 1.5.0 起，它在启动时还会说明使用的是哪个 OpenSSL，以及[是否在使用其 FIPS 模块](2)。"
 
 #: docs/pkcs11.md
 msgid "**In a program with more rights than who runs it** (setuid) the module does not start: that person wrote `KMIP_CONFIG`."
@@ -13167,7 +13167,7 @@ msgstr "在 ESKM 上，EC 密钥是注册进去的，因为它不能创建。在
 
 #: docs/pkcs11.md
 msgid "On 2026-12-24 too, TLS servers in Python 3.14, Node.js 26 and .NET 10, in Debian 13, were tried against Cosmian KMS 5.30.0 with an EC key and an RSA one, in TLS 1.2 and 1.3: all work, .NET with an EC key only from 1.4.0 on. They have not been tried against ESKM."
-msgstr "同样在 2026-12-24，在 Debian 13 中，针对 Cosmian KMS 5.30.0，用 EC 密钥和 RSA 密钥，在 TLS 1.2 和 1.3 上试过 Python 3.14、Node.js 26 和 .NET 10 的 TLS 服务器：全部有效，其中 .NET 使用 EC 密钥要从 1.4.0 起。它们没有针对 ESKM 试过。"
+msgstr "同样在 2026-12-24，在 Debian 13 中，针对 Cosmian KMS 5.30.0，用 EC 密钥和 RSA 密钥，在 TLS 1.2 和 1.3 上试过 Python 3.14、Node.js 26 和 .NET 10 的 TLS 服务器：全部有效，其中 .NET 使用 EC 密钥要自 1.4.0 起。它们没有针对 ESKM 试过。"
 
 #: docs/pkcs11.md
 msgid "On 2026-12-26 the module as a [provider of OpenSSL](1) was tried against Cosmian KMS 5.30.0, on Linux: Python 3.14 and Node.js 26 make handshakes of TLS 1.2 and 1.3 with an RSA key and with keys on P-256, P-384 and P-521. Python makes them from several threads at once and in a child of the process too. This has not been tried against ESKM either."
@@ -13183,7 +13183,7 @@ msgstr "AWS KMS 的外部密钥存储"
 
 #: docs/aws-external-key-store.md
 msgid "From 1.5.0 on. The services of AWS encrypt your data with keys of AWS KMS. With an *external key store* (AWS calls it XKS), the root key is not in AWS: it is in your KMIP server, and AWS KMS asks for each operation through a proxy that you run. If you stop answering, AWS KMS can open nothing more that was encrypted with it."
-msgstr "从 1.5.0 起。AWS 的各项服务用 AWS KMS 的密钥加密你的数据。使用*外部密钥存储*（AWS 称为 XKS）时，根密钥不在 AWS 中：它在你的 KMIP 服务器中，AWS KMS 通过由你运行的代理请求每次操作。如果你停止响应，AWS KMS 就再也打不开用它加密的任何内容。"
+msgstr "自 1.5.0 起。AWS 的各项服务用 AWS KMS 的密钥加密你的数据。使用*外部密钥存储*（AWS 称为 XKS）时，根密钥不在 AWS 中：它在你的 KMIP 服务器中，AWS KMS 通过由你运行的代理请求每次操作。如果你停止响应，AWS KMS 就再也打不开用它加密的任何内容。"
 
 #: docs/aws-external-key-store.md
 msgid "AWS publishes [a sample of that proxy](1), which speaks PKCS#11. With [the PKCS#11 module](2) of KMIPKit, it uses the keys of any KMIP server."
@@ -13315,7 +13315,7 @@ msgstr "**`pool`** 是 KMIP 服务器同时收到的请求数量。代理同时�
 
 #: docs/aws-external-key-store.md
 msgid "**`remember-labels: 5`**, from 1.6.0 on, if the KMIP server is slow for what AWS asks. The proxy looks for the key by its name in every request; with this the module asks the server for it once every five seconds, which is [half the work](1). It is not above because it has a price: for those seconds, a key that was destroyed, or whose name was given to another, is still the one that is used ([read this first](2))."
-msgstr "**`remember-labels: 5`**，从 1.6.0 起，用于 KMIP 服务器相对于 AWS 的要求过慢时。代理在每个请求中都按名称查找密钥；有了它，模块每五秒才向服务器询问一次，工作量[减半](1)。上面没有写它，是因为它有代价：在这几秒内，已销毁的密钥，或名称已转给另一个密钥的密钥，仍然是正在使用的那个（[请先阅读这里](2)）。"
+msgstr "**`remember-labels: 5`**，自 1.6.0 起，用于 KMIP 服务器相对于 AWS 的要求过慢时。代理在每个请求中都按名称查找密钥；有了它，模块每五秒才向服务器询问一次，工作量[减半](1)。上面没有写它，是因为它有代价：在这几秒内，已销毁的密钥，或名称已转给另一个密钥的密钥，仍然是正在使用的那个（[请先阅读这里](2)）。"
 
 #: docs/aws-external-key-store.md
 msgid "4. The proxy"
@@ -13623,7 +13623,7 @@ msgstr "编辑器"
 
 #: docs/editors.md
 msgid "KMIPKit helps in the editor in two ways, from 1.1.0 on:"
-msgstr "从 1.1.0 起，KMIPKit 以两种方式在编辑器中提供帮助："
+msgstr "自 1.1.0 起，KMIPKit 以两种方式在编辑器中提供帮助："
 
 #: docs/editors.md
 msgid "**JSON Schemas** of its YAML files, which any editor with a YAML language server reads: completion of every key and of every name of KMIP (fields, operations, object types, algorithms, the bits of a mask), the documentation of each key, and a mark on a key the format does not have."
@@ -15119,7 +15119,7 @@ msgstr "请以 PEM 提供客户端的身份，或使用[带 PBMAC1](1) 的 PKCS#
 
 #: docs/fips.md
 msgid "Leave the TLS suites and groups as they are, or name approved ones. With the provider, OpenSSL offers no ChaCha20 and no `x25519` alone; the hybrid group `X25519MLKEM768` stays. A suite of TLS 1.3 named that it does not have is refused by its name, from 1.5.0 on. For a list such as CNSA 2.0 there are [settings, tried](1)."
-msgstr "让 TLS 套件和组保持默认，或指定获批准的。使用该 provider 时，OpenSSL 不提供 ChaCha20，也不提供单独的 `x25519`；混合组 `X25519MLKEM768` 仍然提供。从 1.5.0 起，如果指定了它没有的 TLS 1.3 套件，会指出名称并拒绝。对于 CNSA 2.0 这样的列表，有[经过试用的设置](1)。"
+msgstr "让 TLS 套件和组保持默认，或指定获批准的。使用该 provider 时，OpenSSL 不提供 ChaCha20，也不提供单独的 `x25519`；混合组 `X25519MLKEM768` 仍然提供。自 1.5.0 起，如果指定了它没有的 TLS 1.3 套件，会指出名称并拒绝。对于 CNSA 2.0 这样的列表，有[经过试用的设置](1)。"
 
 #: docs/fips.md
 msgid "The program itself can check it, and write it in its log: [below](1)."
@@ -15131,7 +15131,7 @@ msgstr "向库询问"
 
 #: docs/fips.md
 msgid "From 1.5.0 on, a function says what the library runs with. It is the same, with the same answer, in every language and in the [command line](1):"
-msgstr "从 1.5.0 起，有一个函数会说明库使用什么运行。它在每种语言和[命令行](1)中都相同，给出同样的答案："
+msgstr "自 1.5.0 起，有一个函数会说明库使用什么运行。它在每种语言和[命令行](1)中都相同，给出同样的答案："
 
 #: docs/fips.md
 msgid "Command line"
@@ -15187,7 +15187,7 @@ msgstr "模块存在，但没有任何设置使 OpenSSL 使用它，或只使用
 
 #: docs/fips.md
 msgid "OpenSSL as it comes. Or a configuration that OpenSSL did not read, or not whole: OpenSSL 4, which the packages have inside from 1.5.1 on, [stops at a line `engines`](1)"
-msgstr "OpenSSL 的原始状态。或者有一份 OpenSSL 没有读取或没有完整读取的配置：从 1.5.1 起各个包内置的 OpenSSL 4 [遇到 `engines` 行就会停止](1)"
+msgstr "OpenSSL 的原始状态。或者有一份 OpenSSL 没有读取或没有完整读取的配置：自 1.5.1 起各个包内置的 OpenSSL 4 [遇到 `engines` 行就会停止](1)"
 
 #: docs/fips.md
 msgid "**Which OpenSSL it is about.** The one of the library, always:"
@@ -15283,7 +15283,7 @@ msgstr "取决于提供给它的 C 库"
 
 #: docs/fips.md
 msgid "PKCS#11 module, the archives `-system-openssl` of a release, from 1.5.0 on, or built without `vendored-openssl`"
-msgstr "PKCS#11 模块：从 1.5.0 起发布版本中的 `-system-openssl` 归档，或构建时不带 `vendored-openssl`"
+msgstr "PKCS#11 模块：自 1.5.0 起发布版本中的 `-system-openssl` 归档，或构建时不带 `vendored-openssl`"
 
 #: docs/fips.md
 msgid "The system's ([which file to take](1)). Tried, as a PKCS#11 module, with OpenSSL 3.5.5 and 3.0.13. [As a provider of OpenSSL](2), **no**: with `fips=yes` OpenSSL does not take its keys. Tried"
@@ -15315,7 +15315,7 @@ msgstr "不行：在 Linux 上它们是静态程序，不能加载任何 provide
 
 #: docs/fips.md
 msgid "An OpenSSL of one version with the provider of another is something OpenSSL allows and the auditor has to accept. What OpenSSL [says](1) of 4.0, which the packages have inside from 1.5.1 on: a provider built from any validated version may be used with the library of any supported release from 3.0 on, future major ones too. The provider in the source of 4.0 itself has no certificate, and no package brings it."
-msgstr "让一个版本的 OpenSSL 使用另一个版本的 provider，是 OpenSSL 允许的，但需要审计员接受。从 1.5.1 起各个包内置 OpenSSL 4.0，关于它，OpenSSL [说明](1)：由任何经过验证的版本构建的 provider，可以与从 3.0 起任何受支持发布版本的库一起使用，包括未来的主版本。4.0 自身源代码中的 provider 没有证书，也没有任何包附带它。"
+msgstr "让一个版本的 OpenSSL 使用另一个版本的 provider，是 OpenSSL 允许的，但需要审计员接受。自 1.5.1 起各个包内置 OpenSSL 4.0，关于它，OpenSSL [说明](1)：由任何经过验证的版本构建的 provider，可以与从 3.0 起任何受支持发布版本的库一起使用，包括未来的主版本。4.0 自身源代码中的 provider 没有证书，也没有任何包附带它。"
 
 #: docs/fips.md
 msgid "**One OpenSSL for each process.** A library with OpenSSL inside, in a program that also uses the system's OpenSSL, makes two of them, and a `fips.so` serves only the first that loads it. The other gets no algorithm, and its configuration loads without an error (tried, with two copies of OpenSSL 3.5.5). So it is with `kmipkit_c` and `kmipkit_agility_c` in one program, both with OpenSSL inside: the second that starts says `cannot initialise OpenSSL` (tried with 4.0.4). It is a limit of [OpenSSL's provider](1). Where a program uses FIPS, take the libraries that link the system's OpenSSL."
@@ -15331,11 +15331,11 @@ msgstr "开启该 provider 后，KMIPKit 向 OpenSSL 请求的一切都由它处
 
 #: docs/fips.md
 msgid "**Sealing an [envelope](1) with suite 1**, which is the default. It works, and the nonces are made outside the module. From 1.5.0 on there is [suite 2](2), which makes them inside."
-msgstr "**用套件 1 密封[信封](1)**，这是默认方式。它可以工作，但 nonce 在模块外部生成。从 1.5.0 起有[套件 2](2)，在模块内部生成。"
+msgstr "**用套件 1 密封[信封](1)**，这是默认方式。它可以工作，但 nonce 在模块外部生成。自 1.5.0 起有[套件 2](2)，在模块内部生成。"
 
 #: docs/fips.md
 msgid "**Checking an ECDSA signature, in 1.3.0 and before.** It used a function of OpenSSL that computes outside the provider. From 1.4.0 on it does not."
-msgstr "**在 1.3.0 及之前检查 ECDSA 签名。** 它使用了 OpenSSL 中一个在 provider 之外计算的函数。从 1.4.0 起不再如此。"
+msgstr "**在 1.3.0 及之前检查 ECDSA 签名。** 它使用了 OpenSSL 中一个在 provider 之外计算的函数。自 1.4.0 起不再如此。"
 
 #: docs/fips.md
 msgid "**A policy signed with SM2 or SM3** ([crypto-agility](1)): the provider does not have them, and the policy is refused."
@@ -15363,7 +15363,7 @@ msgstr "**套件 1** 在外部生成，由数据密钥和分段的编号得出�
 
 #: docs/fips.md
 msgid "**Suite 2** (from 1.5.0 on) gives no nonce: OpenSSL makes it at random inside the provider, and KMIPKit reads which one it was. It derives its keys with KBKDF ([NIST SP 800-108](1)), the function for deriving keys from a key. It is chosen with one setting, or with `kmipkit encrypt --suite 2`."
-msgstr "**套件 2**（从 1.5.0 起）不提供 nonce：由 OpenSSL 在 provider 内部随机生成，KMIPKit 再读取它是什么。它用 KBKDF（[NIST SP 800-108](1)）派生密钥，这是由密钥派生密钥的函数。它通过一个设置选择，或使用 `kmipkit encrypt --suite 2`。"
+msgstr "**套件 2**（自 1.5.0 起）不提供 nonce：由 OpenSSL 在 provider 内部随机生成，KMIPKit 再读取它是什么。它用 KBKDF（[NIST SP 800-108](1)）派生密钥，这是由密钥派生密钥的函数。它通过一个设置选择，或使用 `kmipkit encrypt --suite 2`。"
 
 #: docs/fips.md
 msgid "`fips_state()` says whether [the module is in use](1), not which suite an envelope writes. What the FIPS provider of OpenSSL 3.6.3 answers, asked on 2026-12-26 from OpenSSL 3.5.5, with the provider as `openssl fipsinstall` configures it and with `-pedantic`:"
@@ -15567,7 +15567,7 @@ msgstr "不使用代码"
 
 #: docs/tls-recipes.md
 msgid "The programs around the library have these settings and `crl_file` too, from 1.5.0 on:"
-msgstr "从 1.5.0 起，围绕该库的各个程序也有这些设置和 `crl_file`："
+msgstr "自 1.5.0 起，围绕该库的各个程序也有这些设置和 `crl_file`："
 
 #: docs/tls-recipes.md
 msgid "How they are written"
@@ -15643,11 +15643,11 @@ msgstr "**只信任 KMS 的 CA**（`ca_file`）：证书链中有什么由它决
 
 #: docs/tls-recipes.md
 msgid "The setting is from 1.5.0 on ([decision 0076](1))."
-msgstr "该设置从 1.5.0 起提供（[决策 0076](1)）。"
+msgstr "该设置自 1.5.0 起提供（[决策 0076](1)）。"
 
 #: docs/tls-recipes.md
 msgid "The CNSA profile asks the client to check whether a certificate was revoked. By default the library does not look. With the setting `crl_file` (from 1.5.0 on; [its names](1)) it looks in the lists (CRL) of a file, and with `crl_pem` in those the program has in memory, for the certificate of the KMS and for each one of its chain."
-msgstr "CNSA 的 profile 要求客户端检查证书是否已吊销。库默认不检查。使用设置 `crl_file`（从 1.5.0 起；[各语言中的名称](1)）时，它在文件的吊销列表（CRL）中查找；使用 `crl_pem` 时，在程序内存中的列表中查找；查找的对象是 KMS 的证书及其证书链中的每个证书。"
+msgstr "CNSA 的 profile 要求客户端检查证书是否已吊销。库默认不检查。使用设置 `crl_file`（自 1.5.0 起；[各语言中的名称](1)）时，它在文件的吊销列表（CRL）中查找；使用 `crl_pem` 时，在程序内存中的列表中查找；查找的对象是 KMS 的证书及其证书链中的每个证书。"
 
 #: docs/tls-recipes.md
 msgid "**What the file has**: the list of every authority of the chain, the root's included, in PEM, one after another. With one authority it is one list. Authorities usually publish them in DER:"
@@ -15699,7 +15699,7 @@ msgstr "哪个设置有误"
 
 #: docs/tls-recipes.md
 msgid "A certificate that cannot be read or a wrong passphrase fails when connecting. To know it before, for example when your program starts or reads its configuration, there is a function that checks the settings of TLS and connects to nothing (from 1.5.0 on):"
-msgstr "无法读取的证书或错误的口令会在连接时失败。如果想提前知道，例如在程序启动或读取配置时，有一个函数可以检查 TLS 设置而不连接任何地方（从 1.5.0 起）："
+msgstr "无法读取的证书或错误的口令会在连接时失败。如果想提前知道，例如在程序启动或读取配置时，有一个函数可以检查 TLS 设置而不连接任何地方（自 1.5.0 起）："
 
 #: docs/tls-recipes.md
 msgid "It reads the files and gives everything to OpenSSL, as a connection does before it opens. Nothing is sent to the KMS and no name is looked up."
@@ -15883,7 +15883,7 @@ msgstr "[`crates/kmipkit/tests/tls_recipes.rs`](1) 用每一行的设置连接�
 
 #: docs/tls-recipes.md
 msgid "Run on 2026-12-26 on Linux with OpenSSL 3.5.5, and again with a FIPS provider compiled from the source of OpenSSL 3.6.3, which is not a validated module. The day after, both ways too with OpenSSL 4.0.4, which the [packages have inside](1) from 1.5.1 on. The tests are of the Rust library; the other seven languages use it through its C interface, with the same settings."
-msgstr "2026-12-26 在 Linux 上用 OpenSSL 3.5.5 运行，并用由 OpenSSL 3.6.3 源代码编译的 FIPS provider 再次运行，它不是经过验证的模块。次日，两种方式又都用 OpenSSL 4.0.4 运行，从 1.5.1 起[各个包内置](1)的就是它。这些测试针对 Rust 库；其他七种语言通过其 C 接口使用它，设置相同。"
+msgstr "2026-12-26 在 Linux 上用 OpenSSL 3.5.5 运行，并用由 OpenSSL 3.6.3 源代码编译的 FIPS provider 再次运行，它不是经过验证的模块。次日，两种方式又都用 OpenSSL 4.0.4 运行，自 1.5.1 起[各个包内置](1)的就是它。这些测试针对 Rust 库；其他七种语言通过其 C 接口使用它，设置相同。"
 
 #: SECURITY.md
 msgid "Security policy"
@@ -16995,7 +16995,7 @@ msgstr "C 发布版本的归档，或从源代码构建，通过 pkg-config 找�
 
 #: bindings/README.md
 msgid "[`kmipkit`](1) on npm, from 1.3.0 on ([install](2)); the same file, `kmipkit-1.5.1.tgz`, is on the GitHub release [`v1.5.1`](3)"
-msgstr "npm 上的 [`kmipkit`](1)，从 1.3.0 起（[安装](2)）；同一个文件 `kmipkit-1.5.1.tgz` 也在 GitHub 发布页 [`v1.5.1`](3) 上"
+msgstr "npm 上的 [`kmipkit`](1)，自 1.3.0 起（[安装](2)）；同一个文件 `kmipkit-1.5.1.tgz` 也在 GitHub 发布页 [`v1.5.1`](3) 上"
 
 #: bindings/README.md
 msgid "Inside the package, for the same five platforms; elsewhere, built from source, with the addon"
