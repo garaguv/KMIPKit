@@ -2763,7 +2763,7 @@ msgstr ""
 
 #: docs/python/troubleshooting.md
 msgid "The library has no profile for it: one can be written and loaded, `Profile.from_file(path, version)` ([loading a profile](1))."
-msgstr ""
+msgstr "库没有适用于它的 profile：可以编写并加载一个，即 `Profile.from_file(path, version)`（[加载 profile](1)）。"
 
 #: docs/python/troubleshooting.md
 msgid "Otherwise, set the field the hint names in `Options`, or in the `Call` of the one request that needs it ([settings](1))."
@@ -3091,11 +3091,11 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "In JSON and XML, whether a structure says its type (`StructureTypes.WRITTEN`)."
-msgstr ""
+msgstr "在 JSON 和 XML 中，结构是否说明其类型（`StructureTypes.WRITTEN`）。"
 
 #: docs/python/settings.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XmlNamespace.WRITTEN`)."
-msgstr ""
+msgstr "在 XML 中，消息是否位于 `urn:oasis:tc:kmip:xmlns` 中（`XmlNamespace.WRITTEN`）。"
 
 #: docs/python/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReading.STRICT` reads only the Profiles' forms."
@@ -3243,7 +3243,7 @@ msgstr ""
 
 #: docs/python/settings.md
 msgid "Operations (`Operation`) sent again besides those that only read."
-msgstr ""
+msgstr "除只进行读取的操作之外，还会再次发送的操作（`Operation`）。"
 
 #: docs/python/settings.md
 msgid "`Options(retry=None)`, the default, is one more attempt at once; a `Retry` given replaces it, so `Retry()` with its own defaults is **never**. What is sent again, and why only what only reads: [connections.md](1)."

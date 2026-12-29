@@ -2927,7 +2927,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "`Close` of a client does not return"
-msgstr ""
+msgstr "客户端的 `Close` 不返回"
 
 #: docs/go/troubleshooting.md
 msgid "It waits for the call another goroutine is making with it."
@@ -2935,7 +2935,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "Bound that call with `Options.ExchangeTimeout` and `Options.Timeout`. A listener's `Close` does not wait for a server: it interrupts the `Accept` in a few milliseconds ([stopping](1))."
-msgstr ""
+msgstr "请用 `Options.ExchangeTimeout` 和 `Options.Timeout` 限制该调用。监听器的 `Close` 不等待服务器：它会在几毫秒之内中断 `Accept`（[停止](1)）。"
 
 #: docs/go/troubleshooting.md
 msgid "Thousands of OS threads, `runtime: program exceeds 10000-thread limit`"
@@ -2951,11 +2951,11 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "`client.Serve(...)` returns with the kind `TIMEOUT`"
-msgstr ""
+msgstr "`client.Serve(...)` 以类别 `TIMEOUT` 返回"
 
 #: docs/go/troubleshooting.md
 msgid "`Timeout: -1` on that client ([answering the server](1))."
-msgstr ""
+msgstr "在该客户端上使用 `Timeout: -1`（[响应服务器](1)）。"
 
 #: docs/go/troubleshooting.md
 msgid "A goroutine dump (`SIGQUIT`, or `runtime/pprof`'s `goroutine` profile with `debug=2`) shows a goroutine waiting in C as `[syscall]`, with a `_Cfunc_kmip_...` function of the package on its stack."
@@ -2983,7 +2983,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "The server, its version, and the KMIP version of the connection (`client.Version()`)."
-msgstr ""
+msgstr "服务器及其版本，以及连接的 KMIP 版本（`client.Version()`）。"
 
 #: docs/go/troubleshooting.md
 msgid "The error with its kind, message, hint and detail (`failure.Kind`, `err.Error()`, `failure.Hint`, `failure.Detail()`)."
@@ -2999,7 +2999,7 @@ msgstr ""
 
 #: docs/go/troubleshooting.md
 msgid "For `INTERNAL` (`the library panicked: this is a defect, report it`), the request that caused it, as `client.PreviewRequest(request, nil)` prints it."
-msgstr ""
+msgstr "对于 `INTERNAL`（`the library panicked: this is a defect, report it`），为引起它的请求，按 `client.PreviewRequest(request, nil)` 输出的样子。"
 
 #: docs/go/settings.md
 msgid "Part of the [Go guide](1). Every field of `Options`, `Retry`, `Vendor`, `Profile`, `Settings`, `CallOptions`, `Batch`, `ListenerOptions` and `Naming`, with its default. The settings and their defaults are the same in every language: [configuration.md](2) says what each decides and when to change it, with the Rust names; this page is how Go spells them. A test of the binding fails if a field is missing from this page."
@@ -3039,7 +3039,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "none: an encrypted key is `StatusConfiguration` when connecting"
-msgstr ""
+msgstr "没有：已加密的密钥在连接时为 `StatusConfiguration`"
 
 #: docs/go/settings.md
 msgid "The passphrase of the PEM private key, if it is encrypted: a `SecretText`. Nothing asks for it on the terminal."
@@ -3087,7 +3087,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "Negative (`-1`)"
-msgstr ""
+msgstr "负数（`-1`）"
 
 #: docs/go/settings.md
 msgid "Waits forever (for `ExchangeTimeout`, no bound beyond `Timeout`)."
@@ -3235,11 +3235,11 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The newest TLS offered: `TLS12` to see whether a server accepts TLS 1.2."
-msgstr ""
+msgstr "所提供的最新 TLS 版本：用 `TLS12` 查看服务器是否接受 TLS 1.2。"
 
 #: docs/go/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `Client.TLSDetails` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "要提供的密钥交换组，采用 OpenSSL 的格式（`\"X25519MLKEM768:x25519\"`）；`Client.TLSDetails` 说明所协商的是哪一个（[后量子 TLS](1)）。"
 
 #: docs/go/settings.md
 msgid "The same lists, in memory. With `CRLFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on."
@@ -3259,31 +3259,31 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or in hexadecimal (`EnumerationNamesHexadecimal`). Both are always read."
-msgstr ""
+msgstr "在 JSON 和 XML 中，枚举值是按名称书写还是以十六进制书写（`EnumerationNamesHexadecimal`）。始终读取两者。"
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a mask is written by the names of its bits (`\"Encrypt\\|Decrypt\"`) or as its number (`MaskNamesNumber`: `12`). Both are always read."
-msgstr ""
+msgstr "在 JSON 和 XML 中，掩码是用各个位的名称书写（`\"Encrypt\\|Decrypt\"`）还是写成数字（`MaskNamesNumber`：`12`）。始终读取两者。"
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether KMIP's tags are written by name or in hexadecimal (`TagNamesHexadecimal`: `\"0x420001\"`)."
-msgstr ""
+msgstr "在 JSON 和 XML 中，KMIP 的标签是按名称书写还是以十六进制书写（`TagNamesHexadecimal`：`\"0x420001\"`）。"
 
 #: docs/go/settings.md
 msgid "In JSON, whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are JSON numbers or hexadecimal strings (`JSONNumbersHexadecimal`)."
-msgstr ""
+msgstr "在 JSON 中，Integer、Long Integer、Interval、Date-Time Extended 和 Boolean 值是 JSON 数字还是十六进制字符串（`JSONNumbersHexadecimal`）。"
 
 #: docs/go/settings.md
 msgid "In JSON, whether Date-Time values are ISO 8601 text or hexadecimal (`JSONDateTimesHexadecimal`)."
-msgstr ""
+msgstr "在 JSON 中，Date-Time 值是 ISO 8601 文本还是十六进制（`JSONDateTimesHexadecimal`）。"
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a structure says its type (`StructureTypesWritten`)."
-msgstr ""
+msgstr "在 JSON 和 XML 中，结构是否说明其类型（`StructureTypesWritten`）。"
 
 #: docs/go/settings.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`XMLNamespaceWritten`)."
-msgstr ""
+msgstr "在 XML 中，消息是否位于 `urn:oasis:tc:kmip:xmlns` 中（`XMLNamespaceWritten`）。"
 
 #: docs/go/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number; `TextReadingStrict` reads only the forms of the KMIP Profiles."
@@ -3303,7 +3303,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "In JSON and XML, whether a vendor's items are written in hexadecimal or by the product's names (`ExtensionNamesByName`)."
-msgstr ""
+msgstr "在 JSON 和 XML 中，厂商的条目是以十六进制书写还是用产品的名称书写（`ExtensionNamesByName`）。"
 
 #: docs/go/settings.md
 msgid "Whether a response must be about the object its request named; `IdentifierCheckOff` does not compare ([below](1))."

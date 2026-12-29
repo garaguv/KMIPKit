@@ -3195,67 +3195,67 @@ msgstr "服务器还是另一个产品，与从一开始就用选项 `vendor` �
 
 #: docs/java/settings.md
 msgid "As the option; the same as `setSettings(new Settings().unreadableAttributes(..))`."
-msgstr ""
+msgstr "与该选项相同；等同于 `setSettings(new Settings().unreadableAttributes(..))`。"
 
 #: docs/java/settings.md
 msgid "Another trace function, or null for none."
-msgstr ""
+msgstr "另一个跟踪函数，或为 null 表示没有。"
 
 #: docs/java/settings.md
 msgid "Another request hook, or null for none ([checking requests](1))."
-msgstr ""
+msgstr "另一个请求钩子，或为 null 表示没有（[检查请求](1)）。"
 
 #: docs/java/settings.md
 msgid "A client is used by one call at a time: a change waits for a call another thread is making on it to end, and applies to the calls that start after. On a client lent by a `Pool` the changes last until it is closed, which gives it back: the pool lends the connection again with its own options. A `Pool` has nothing to change once made, since all its threads share it: a request that needs other settings says so with a `Call` ([concurrency](1)). An `AsyncPool` has the methods of this table; they do not wait, and change it for every thread ([changing the pool](2))."
-msgstr ""
+msgstr "客户端一次由一个调用使用：更改会等待另一个线程正在用它进行的调用结束，并适用于之后开始的调用。在 `Pool` 借出的客户端上，更改持续到将其关闭，即归还给连接池：连接池再次借出该连接时使用自己的选项。`Pool` 创建之后没有可以更改的内容，因为它的所有线程共用它：需要其他设置的请求用 `Call` 说明（[并发](1)）。`AsyncPool` 有此表中的各方法；它们不等待，并为每个线程更改它（[更改连接池](2)）。"
 
 #: docs/java/settings.md
 msgid "`Call` is what one request is sent with besides its fields (`client.send(request, call)`; also `validateRequest`, `previewRequest`, `sendRaw`, and the same methods of `AsyncPool`)."
-msgstr ""
+msgstr "`Call` 说明单个请求在其字段之外随什么一起发送（`client.send(request, call)`；还有 `validateRequest`、`previewRequest`、`sendRaw`，以及 `AsyncPool` 的同名方法）。"
 
 #: docs/java/settings.md
 msgid "Whether the server may perform the request later: a value of `AsynchronousIndicator` ([asynchronous operations](1))."
-msgstr ""
+msgstr "服务器是否可以稍后执行请求：`AsynchronousIndicator` 的一个值（[异步操作](1)）。"
 
 #: docs/java/settings.md
 msgid "A vendor's field, sent after the request's own. Call it once per field ([vendor extensions](1))."
-msgstr ""
+msgstr "厂商的字段，在请求自身的字段之后发送。每个字段调用一次（[厂商扩展](1)）。"
 
 #: docs/java/settings.md
 msgid "As the option of the same name, for this request only."
-msgstr ""
+msgstr "与同名的选项相同，只用于该请求。"
 
 #: docs/java/settings.md
 msgid "The same, for the response to this request."
-msgstr ""
+msgstr "同上，用于该请求的响应。"
 
 #: docs/java/settings.md
 msgid "How many bytes of an answer to this request that cannot be read the exception keeps; 0 keeps nothing, over the connection ([above](1)). It can hold secrets."
-msgstr ""
+msgstr "对该请求的无法读取的响应，异常保留多少字节；0 表示不保留任何内容，优先于连接（[见上文](1)）。它可能含有机密信息。"
 
 #: docs/java/settings.md
 msgid "The longest the exchange of this request may take, instead of the option `exchangeTimeout`; negative: no limit. When it passes the call fails with `TIMEOUT` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limitNextExchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it."
-msgstr ""
+msgstr "该请求的交互最多可以用多长时间，代替选项 `exchangeTimeout`；负数：没有限制。超过之后，调用以 `TIMEOUT` 失败，并关闭连接；服务器仍可能完成所要求的内容。使用程序自己的传输时（`Client.over`），除非该传输有 `limitNextExchange`，否则调用会在发送任何内容之前失败。基于传输的 `AsyncPool`（`AsyncPool.over`）则可以限制它。"
 
 #: docs/java/settings.md
 msgid "One more *Message Extension*. What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.messageExtensions` gives them to one request. From 1.5.0 on."
-msgstr ""
+msgstr "再增加一个 *Message Extension*。即厂商允许客户端在请求的载荷之外对请求作出的说明（[vendors.md](1)）。批处理会拒绝它们：`Batch.messageExtensions` 把它们交给一个请求。自 1.5.0 起。"
 
 #: docs/java/settings.md
 msgid "Sets the twelve of `Settings` at once (the rows above from `tagNames` to `identifierCheck`), from one [`Settings`](1): what it says over what the call said."
-msgstr ""
+msgstr "用一个 [`Settings`](1) 一次设置 `Settings` 的十二个设置（上面从 `tagNames` 到 `identifierCheck` 的各行）：它所指定的内容覆盖该调用原有的指定。"
 
 #: docs/java/settings.md
 msgid "A call cannot change what belongs to the connection, which every call shares: TLS, the transport, the encoding, and the agreement on the version (`negotiation`)."
-msgstr ""
+msgstr "调用不能更改属于连接、由每个调用共用的内容：TLS、传输、编码以及版本协商（`negotiation`）。"
 
 #: docs/java/settings.md
 msgid "A `Batch` is one message, and takes the settings of a call for it: the same setters, `asynchronous`, `tagNames`, `enumerationNames`, `maskNames`, `extensionNames`, `jsonNumbers`, `jsonDateTimes`, `structureTypes`, `xmlNamespace`, `textReading`, `unreadableAttributes`, `keepUnreadAnswer` (an `int`, 0 for none), `identifierCheck`, `exchangeTimeout`, `clientCorrelationValue` and `headerFields`, and `settings(Settings)` for the twelve of `Settings` at once, which return the batch ([batches](1)). `valuesAsGiven()`, from 1.5.0 on, is for the requests added after it. `extensions(Receipt, List)` gives fields of a vendor to one of its requests. Three setters are the batch's alone: `onError(int)`, what the server does with the rest when a request fails; `anyOrder()`, which lets the server perform the requests in any order; and `keepPayloads(boolean)`, off by default, whether `BatchResults.payload` gives the payload of every answer, from 1.5.0 on ([each request has its own outcome](2)). Each of the settings comes before the connection's for the batch's message, and adds to those given before. None of them takes null, which in a `Call` leaves the setting to the connection: it is a `NullPointerException`."
-msgstr ""
+msgstr "`Batch` 是一条消息，并为它接受调用的各设置：同样的设置方法 `asynchronous`、`tagNames`、`enumerationNames`、`maskNames`、`extensionNames`、`jsonNumbers`、`jsonDateTimes`、`structureTypes`、`xmlNamespace`、`textReading`、`unreadableAttributes`、`keepUnreadAnswer`（为 `int`，0 表示不保留）、`identifierCheck`、`exchangeTimeout`、`clientCorrelationValue` 和 `headerFields`，以及一次设置 `Settings` 的十二个设置的 `settings(Settings)`，它们都返回该批处理（[批处理](1)）。`valuesAsGiven()`（自 1.5.0 起）用于在其之后加入的请求。`extensions(Receipt, List)` 为其中一个请求给出厂商的字段。有三个设置方法只属于批处理：`onError(int)`，当某个请求失败时服务器如何处理其余请求；`anyOrder()`，允许服务器以任意顺序执行各请求；以及默认关闭的 `keepPayloads(boolean)`，`BatchResults.payload` 是否给出每个响应的载荷，自 1.5.0 起（[每个请求有自己的结果](2)）。对于批处理的消息，每个设置都优先于连接的设置，并加到之前给出的设置上。它们都不接受 null（在 `Call` 中它表示把该设置交由连接决定）：会抛出 `NullPointerException`。"
 
 #: docs/java/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientOptions.headerFields`), for a call (`Call.headerFields`) or for a batch (`Batch.headerFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "库在 *Request Header* 中写入由它自己掌握的内容：版本、凭据、请求的数量。以下字段只有程序才能指定，可以针对连接（`ClientOptions.headerFields`）、调用（`Call.headerFields`）或批处理（`Batch.headerFields`）；逐个字段以指定它的最近一级为准。自 1.4.0 起。"
 
 #: docs/java/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `ClientOptions.maxMessageSize`, which is what the library reads. 0 is refused."
@@ -3263,123 +3263,123 @@ msgstr "*Maximum Response Size*：程序能够接收的 TTLV 最大字节数。�
 
 #: docs/java/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `timeStampAt(Instant)`."
-msgstr ""
+msgstr "*Time Stamp*：`TimeStamp.OMITTED`、`TimeStamp.NOW` 或 `timeStampAt(Instant)`。"
 
 #: docs/java/settings.md
 msgid "`ListenerOptions` is for a program that receives what a server sends ([answering the server](1)). Its constructor takes the address to listen on: `new ListenerOptions(\"0.0.0.0:5696\")`; port 0 lets the system choose one, which `listener.port()` then says."
-msgstr ""
+msgstr "`ListenerOptions` 用于接收服务器所发送内容的程序（[响应服务器](1)）。它的构造函数接受要监听的地址：`new ListenerOptions(\"0.0.0.0:5696\")`；端口 0 表示由系统选择，之后由 `listener.port()` 说明所选的端口。"
 
 #: docs/java/settings.md
 msgid "The certificate and private key this end presents, PEM files."
-msgstr ""
+msgstr "本端所出示的证书和私钥，为 PEM 文件。"
 
 #: docs/java/settings.md
 msgid "The same as a PKCS#12 archive and its password."
-msgstr ""
+msgstr "同上，为 PKCS#12 归档及其密码。"
 
 #: docs/java/settings.md
 msgid "none: an encrypted key is `CONFIGURATION` from `bind`"
-msgstr ""
+msgstr "没有：已加密的密钥在 `bind` 时为 `CONFIGURATION`"
 
 #: docs/java/settings.md
 msgid "Messages arrive as HTTPS `POST` requests to this path (null: `/kmip`), each in the encoding its `Content-Type` says."
-msgstr ""
+msgstr "消息以 HTTPS `POST` 请求形式到达该路径（null：`/kmip`），每条采用其 `Content-Type` 所说的编码。"
 
 #: docs/java/settings.md
 msgid "How long to wait for each read and write, and so for a server's next request. Negative waits forever; zero is refused."
-msgstr ""
+msgstr "对每次读取和写入等待多久，因此也是等待服务器的下一个请求多久。负数表示一直等待；零会遭到拒绝。"
 
 #: docs/java/settings.md
 msgid "How long `listener.accept()` waits for a server to connect before it throws `TIMEOUT` (hint: \"accept again\"); the listener is still usable, and a loop that serves accepts again. Zero does not wait: it takes a server that has already connected. Negative waits forever. `listener.close()` interrupts the wait either way."
-msgstr ""
+msgstr "`listener.accept()` 等待服务器连接多久，之后抛出 `TIMEOUT`（提示为“accept again”，即再次接受连接）；监听器仍可使用，提供服务的循环会再次接受连接。零表示不等待：只接受已经连接的服务器。负数表示一直等待。无论哪种情况，`listener.close()` 都会中断等待。"
 
 #: docs/java/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `timeout` of each read and write; zero is refused."
-msgstr ""
+msgstr "与已连接的服务器进行的整个 TLS 握手可以用多长时间，无论其各次读取和写入如何分布：超过之后，握手失败并关闭连接，这样偶尔发送一个字节的一方就无法一直占用它。负数：除每次读取和写入的 `timeout` 之外没有限制；零会遭到拒绝。"
 
 #: docs/java/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` throws a `KmipException` of the kind `TIMEOUT` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is the `timeout`. Negative: no bound beyond the `timeout` of each read and write; zero is refused. From 1.2.0 on."
-msgstr ""
+msgstr "一条完整消息在连接上可以用多长时间，从第一个字节到最后一个字节，无论各字节如何分布：包括所接收的内容（使用 HTTPS 时为整个请求）和所发送的响应。超过之后，`serve` 抛出类别为 `TIMEOUT` 的 `KmipException` 并关闭连接，这样偶尔发送一个字节的一方就无法一直占用它。其中不包括对下一条消息的等待：那是 `timeout`。负数：除每次读取和写入的 `timeout` 之外没有限制；零会遭到拒绝。自 1.2.0 起。"
 
 #: docs/java/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TLS` from `accept`). From 1.2.0 on."
-msgstr ""
+msgstr "接受连接方使用的最旧 TLS 版本。使用 `TlsVersion.TLS_1_3` 时，只提供 TLS 1.2 的一方握手会失败（`accept` 给出 `TLS`）。自 1.2.0 起。"
 
 #: docs/java/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "所接受的 TLS 1.2 密码套件和 TLS 1.3 密码套件，各采用 OpenSSL 的语法：与 `ClientOptions` 中一样是两个设置。没有共同套件的一方握手会失败；OpenSSL 不接受的列表在 `bind` 时为 `CONFIGURATION`。KMIP Profiles 2.1（3.1.2）对 TLS 1.2 要求 `\"AES256-SHA256:AES128-SHA256\"`，而默认值不包括它们。自 1.2.0 起。"
 
 #: docs/java/settings.md
 msgid "Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `options.verifiesClients()` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on)."
-msgstr ""
+msgstr "接受任何对端，无论有没有证书。这样，任何能够访问该端口的一方都可以向程序推送密钥。只用于测试。`options.verifiesClients()` 说明使用这些选项的监听器是否要求该证书：除非设置了此项，否则为 true（自 1.4.0 起）。"
 
 #: docs/java/settings.md
 msgid "null: the forms of the standard, KMIP's names only"
-msgstr ""
+msgstr "null：标准的各形式，只使用 KMIP 的名称"
 
 #: docs/java/settings.md
 msgid "How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: for a server that reads only some forms, as for a client."
-msgstr ""
+msgstr "在 JSON 和 XML 中如何书写响应，读取请求时有多严格，以及理解哪些产品的名称：与客户端一样，用于只能读取部分形式的服务器。"
 
 #: docs/java/settings.md
 msgid "`Naming` says how JSON and XML are written and read, with flags, as `kmip_naming` does in C: for a listener (`ListenerOptions.naming`) and for `item.encode(encoding, naming)` and `Item.decode(encoding, bytes, naming)` ([vendors](1)). A new `Naming()` is the standard's forms with KMIP's names only; each setter returns it."
-msgstr ""
+msgstr "`Naming` 用标志说明如何书写和读取 JSON 和 XML，与 C 中的 `kmip_naming` 相同：用于监听器（`ListenerOptions.naming`），以及 `item.encode(encoding, naming)` 和 `Item.decode(encoding, bytes, naming)`（[厂商](1)）。新的 `Naming()` 是标准的各形式，只使用 KMIP 的名称；每个设置方法都返回它。"
 
 #: docs/java/settings.md
 msgid "A product (`Kmip.vendorProduct`) whose names are understood when reading. Call it once per product."
-msgstr ""
+msgstr "读取时理解其名称的产品（`Kmip.vendorProduct`）。每个产品调用一次。"
 
 #: docs/java/settings.md
 msgid "Writes their items by name instead of in hexadecimal."
-msgstr ""
+msgstr "用名称而不是十六进制书写它们的条目。"
 
 #: docs/java/settings.md
 msgid "Writes the enumeration values of KMIP in hexadecimal instead of by name."
-msgstr ""
+msgstr "用十六进制而不是名称书写 KMIP 的枚举值。"
 
 #: docs/java/settings.md
 msgid "Writes the tags of KMIP in hexadecimal instead of by name."
-msgstr ""
+msgstr "用十六进制而不是名称书写 KMIP 的标签。"
 
 #: docs/java/settings.md
 msgid "Writes masks as their numbers instead of the names of their bits."
-msgstr ""
+msgstr "把掩码写成数字，而不是各个位的名称。"
 
 #: docs/java/settings.md
 msgid "JSON only: writes Integer, Long Integer, Interval, Date-Time Extended and Boolean values as hexadecimal strings."
-msgstr ""
+msgstr "只用于 JSON：把 Integer、Long Integer、Interval、Date-Time Extended 和 Boolean 值写成十六进制字符串。"
 
 #: docs/java/settings.md
 msgid "JSON only: writes Date-Time values in hexadecimal instead of ISO 8601 text."
-msgstr ""
+msgstr "只用于 JSON：用十六进制而不是 ISO 8601 文本书写 Date-Time 值。"
 
 #: docs/java/settings.md
 msgid "Writes structures with their type."
-msgstr ""
+msgstr "书写结构时带有其类型。"
 
 #: docs/java/settings.md
 msgid "XML only: puts the root element in KMIP's namespace."
-msgstr ""
+msgstr "只用于 XML：把根元素放在 KMIP 的命名空间中。"
 
 #: docs/java/settings.md
 msgid "Reads only the forms the KMIP Profiles define."
-msgstr ""
+msgstr "只读取 KMIP Profiles 所定义的各形式。"
 
 #: docs/java/settings.md
 msgid "What `toString()` shows"
-msgstr ""
+msgstr "`toString()` 显示什么"
 
 #: docs/java/settings.md
 msgid "`ClientOptions.toString()` and `ListenerOptions.toString()` show every setting but the functions (`trace`, `requestHook`), and of the secrets only that they are there:"
-msgstr ""
+msgstr "`ClientOptions.toString()` 和 `ListenerOptions.toString()` 显示除函数（`trace`、`requestHook`）之外的每个设置，对于机密信息则只显示其存在："
 
 #: docs/java/settings.md
 msgid "An item in a `Call` or anywhere else prints as items do: sizes of bytes and of secret texts, never their content ([secrets](1))."
-msgstr ""
+msgstr "`Call` 或其他任何地方的条目，输出方式与各条目相同：显示字节和机密文本的大小，绝不显示其内容（[机密信息](1)）。"
 
 #: docs/java/batches.md
 msgid "Part of the [Java guide](1). Two things KMIP calls by names that mean something else in Java: a *batch* is several requests in one message, and an *asynchronous operation* is one the server performs later. Neither is about threads or futures; those are in [threads, pools and futures](2)."
-msgstr ""
+msgstr "[Java 指南](1)的一部分。KMIP 用来称呼两件事的名称在 Java 中有其他含义：*批处理*是一条消息中的多个请求，*异步操作*是服务器稍后执行的操作。两者都与线程或 future 无关；那些内容见[线程、连接池和 future](2)。"
 
 #: docs/java/batches.md
 msgid "Program: [`BatchExample.java`](1)."
@@ -3387,15 +3387,15 @@ msgstr "程序：[`BatchExample.java`](1)。"
 
 #: docs/java/batches.md
 msgid "Against the test server of the repository, the program prints:"
-msgstr ""
+msgstr "针对仓库的测试服务器，程序输出："
 
 #: docs/java/batches.md
 msgid "**`client.batch()`** makes an empty batch, which is `AutoCloseable`. It is sent once: after that `add`, `send` and its settings throw, and another batch has to be made. If the exception says that nothing was sent (`nothingWasSent()`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "**`client.batch()`** 创建一个空的批处理，它是 `AutoCloseable`。它只发送一次：之后 `add`、`send` 及其各设置都会抛出异常，必须创建另一个批处理。如果异常表明没有发送任何内容（`nothingWasSent()`：没有请求的批处理、请求钩子拒绝、无法连接的服务器），批处理会保持原样，并可以再次发送。"
 
 #: docs/java/batches.md
 msgid "**`batch.add(request)`** returns a `Receipt<R>`, typed by the response of the operation. The request is one of the request form (`new CreateRequest()...`) or the one a [shortcut](1) built, `.request()`. A request that the connection's KMIP version does not have, or that cannot be written, is refused: `add` throws, and the batch keeps the others."
-msgstr ""
+msgstr "**`batch.add(request)`** 返回 `Receipt<R>`，其类型由该操作的响应决定。请求可以是请求形式的（`new CreateRequest()...`），也可以是[快捷方法](1)所构造的，即 `.request()`。连接的 KMIP 版本所没有的或无法书写的请求会遭到拒绝：`add` 抛出异常，批处理保留其他请求。"
 
 #: docs/java/batches.md
 msgid "**`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** is the *ID Placeholder*: the object of the last request of the batch that had one. The server keeps it; the client never sees the identifier in between."
@@ -3403,47 +3403,47 @@ msgstr "**`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** 是 *ID Placeholde
 
 #: docs/java/batches.md
 msgid "**Data, too.** `OperationData.outputOf(Data.ENCRYPT)` in place of the bytes of `.data(...)`, or of the shortcut (`client.sign(key, output)`, from 1.3.0 on), is the output of an earlier *Encrypt* of the batch (`io.github.kmipkit.spec.Data` has the others), and `OperationData.index(n)` is the nth data of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "**数据也是如此。** 用 `OperationData.outputOf(Data.ENCRYPT)` 代替 `.data(...)` 的字节或快捷方法的字节（`client.sign(key, output)`，自 1.3.0 起），就是批处理中先前某个 *Encrypt* 的输出（`io.github.kmipkit.spec.Data` 中有其他值）；`OperationData.index(n)` 是批处理的第 n 个数据，从 0 开始计数；负数往回计数。"
 
 #: docs/java/batches.md
 msgid "**A batch is for one thread at a time.**"
-msgstr ""
+msgstr "**批处理一次由一个线程使用。**"
 
 #: docs/java/batches.md
 msgid "`batch.send()` throws only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses does not make `send` throw: its error is what `results.get(receipt)` throws for that request."
-msgstr ""
+msgstr "只有当消息无法交互或响应不是有效的 KMIP 时，`batch.send()` 才会抛出异常。服务器拒绝的请求不会使 `send` 抛出异常：它的错误由针对该请求的 `results.get(receipt)` 抛出。"
 
 #: docs/java/batches.md
 msgid "returns the response"
-msgstr ""
+msgstr "返回响应"
 
 #: docs/java/batches.md
 msgid "throws a `KmipException` of the kind `SERVER`"
-msgstr ""
+msgstr "抛出类别为 `SERVER` 的 `KmipException`"
 
 #: docs/java/batches.md
 msgid "throws one of the kind `NOT_PERFORMED`"
-msgstr ""
+msgstr "抛出类别为 `NOT_PERFORMED` 的异常"
 
 #: docs/java/batches.md
 msgid "throws one of the kind `INVALID_RESPONSE`"
-msgstr ""
+msgstr "抛出类别为 `INVALID_RESPONSE` 的异常"
 
 #: docs/java/batches.md
 msgid "The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; [decision 0029](1)). `batch.identifierCheck(IdentifierCheck.OFF)` does not compare."
-msgstr ""
+msgstr "对它的响应无效，或涉及的对象与请求所指明的不同（对于使用占位符的请求，则为批处理中先前任何请求的响应都没有给出过的对象；通过 *Correlation Value* 继续多段操作的请求不作比较；[决策 0029](1)）。`batch.identifierCheck(IdentifierCheck.OFF)` 表示不比较。"
 
 #: docs/java/batches.md
 msgid "throws one of the kind `PENDING`"
-msgstr ""
+msgstr "抛出类别为 `PENDING` 的异常"
 
 #: docs/java/batches.md
 msgid "**`results.payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `addOperation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `IllegalArgumentException`, unless the batch was told `keepPayloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.payload(receipt)`** 是无法读取的响应的载荷，为具有服务器所发送的每个字段的条目；也是对 `addOperation` 请求的响应的载荷（[你自己编写的载荷](1)）。对于服务器拒绝的请求，会抛出其错误。对于已读取的响应，则为 `IllegalArgumentException`，除非在发送批处理之前指定了 `keepPayloads(true)`（自 1.5.0 起）：这时每个响应都有其载荷，并会保存两份。"
 
 #: docs/java/batches.md
 msgid "`results.succeeded(receipt)` says which without throwing, and `results.error(receipt)`, from 1.5.0 on, gives the error, or `null`. What the server does with the rest of a batch when a request fails is said on the batch:"
-msgstr ""
+msgstr "`results.succeeded(receipt)` 说明是哪一种而不抛出异常，`results.error(receipt)`（自 1.5.0 起）给出错误或 `null`。当某个请求失败时，服务器如何处理批处理的其余部分，在批处理上指定："
 
 #: docs/java/batches.md
 msgid "`STOP` is what happens when nothing is said; `CONTINUE` goes on with the next request; `UNDO` asks the server to undo the ones already performed, where the server can."
@@ -3451,11 +3451,11 @@ msgstr "没有指定时为 `STOP`；`CONTINUE` 继续下一个请求；`UNDO` �
 
 #: docs/java/batches.md
 msgid "**A `Call` does not go into a batch.** `batch.add` takes the request alone, and what `.call(...)`, `.asynchronous(...)` and `.extensionField(...)` gave a shortcut is not in it; `batch.asynchronous(...)` says for the whole batch whether the server may answer later, and the batch's own setters say how its message is written ([below](1)). `batch.valuesAsGiven()`, from 1.5.0 on, sends the enumeration values of every request in it as given."
-msgstr ""
+msgstr "**`Call` 不能放入批处理。** `batch.add` 只接受请求，`.call(...)`、`.asynchronous(...)` 和 `.extensionField(...)` 给予快捷方法的内容不在其中；`batch.asynchronous(...)` 为整个批处理说明服务器是否可以稍后响应，批处理自己的设置方法说明如何书写其消息（[见下文](1)）。`batch.valuesAsGiven()`（自 1.5.0 起）按所给的内容发送其中每个请求的枚举值。"
 
 #: docs/java/batches.md
 msgid "**Vendor fields** are given to one request: `batch.extensions(receipt, List.of(item))` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**厂商字段**交给一个请求：`batch.extensions(receipt, List.of(item))` 在该请求的字段之后发送它们，不涉及其他任何请求。再次调用时会增加。自 1.4.0 起（[厂商](1)）。"
 
 #: docs/java/batches.md
 msgid "**The raw message.** `results.rawTtlv()` (or `rawJson()`, `rawXml()`) is the response message as it arrived, readable even when no request succeeded."
@@ -3463,19 +3463,19 @@ msgstr "**原始消息。** `results.rawTtlv()`（或 `rawJson()`、`rawXml()`�
 
 #: docs/java/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal ([interop.md](1)), which its profile does (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). In TTLV it does."
-msgstr ""
+msgstr "**JSON 与某一台服务器。** 除非客户端以十六进制书写枚举，否则 Cosmian KMS 5.30.0 不会读取 JSON 中的占位符（[interop.md](1)），而它的 profile 就是这样做的（`Profile.find(\"Cosmian KMS\", \"5.30.0\")`）。使用 TTLV 时它可以读取。"
 
 #: docs/java/batches.md
 msgid "A batch of an [`AsyncPool`](1) is the same, sent with `batch.sendAsync()`, which returns a `CompletableFuture<BatchResults>`. If the pool is closed, that future fails at once with an `IllegalStateException` and the batch keeps its requests."
-msgstr ""
+msgstr "[`AsyncPool`](1) 的批处理与此相同，用 `batch.sendAsync()` 发送，它返回 `CompletableFuture<BatchResults>`。如果连接池已关闭，该 future 会立即以 `IllegalStateException` 失败，批处理保留其请求。"
 
 #: docs/java/batches.md
 msgid "A batch is one message, and says how it is written as a `Call` does, with the same setters on the batch: `tagNames`, `enumerationNames`, `maskNames`, `extensionNames`, `jsonNumbers`, `jsonDateTimes`, `structureTypes`, `xmlNamespace`, `textReading` and `unreadableAttributes`, or all of them from one [`Settings`](1) with `settings(Settings)`; and `keepUnreadAnswer(int)`, which keeps the start of an answer to the batch that cannot be read in the exception ([settings](2)); and `identifierCheck(IdentifierCheck)`, whether each response must be about the object its request named (by default it must: a request by an ID placeholder, or by the identifier of an earlier item, must be answered with an identifier an earlier item of the batch returned, but for one that goes on with a multi-part operation, by its *Correlation Value*; `OFF` compares nothing); `keepPayloads(boolean)`, whether the payload of every answer is kept ([above](3)); and `exchangeTimeout(Duration)`, `clientCorrelationValue(String)` and `headerFields`, as in a [`Call`](4). None of them takes null (`NullPointerException`). They come before the connection's settings and its profile, for this batch only ([profiles.md](5)):"
-msgstr ""
+msgstr "批处理是一条消息，与 `Call` 一样说明如何书写它，在批处理上使用同样的设置方法：`tagNames`、`enumerationNames`、`maskNames`、`extensionNames`、`jsonNumbers`、`jsonDateTimes`、`structureTypes`、`xmlNamespace`、`textReading` 和 `unreadableAttributes`，或用 `settings(Settings)` 从一个 [`Settings`](1) 设置全部；`keepUnreadAnswer(int)`，在异常中保留对批处理的无法读取的响应的开头（[设置](2)）；`identifierCheck(IdentifierCheck)`，每个响应是否必须涉及其请求所指明的对象（默认必须如此：使用 ID 占位符或先前条目的标识符的请求，其响应的标识符必须是批处理中先前某个条目所返回的，但通过 *Correlation Value* 继续多段操作的请求除外；`OFF` 表示不作任何比较）；`keepPayloads(boolean)`，是否保留每个响应的载荷（[见上文](3)）；以及与 [`Call`](4) 中相同的 `exchangeTimeout(Duration)`、`clientCorrelationValue(String)` 和 `headerFields`。它们都不接受 null（`NullPointerException`）。它们优先于连接及其 profile 的设置，只用于该批处理（[profiles.md](5)）："
 
 #: docs/java/batches.md
 msgid "Each setter adds to what was said before. Over TTLV only `unreadableAttributes`, `keepUnreadAnswer`, `identifierCheck`, `exchangeTimeout`, `clientCorrelationValue` and `headerFields` change anything."
-msgstr ""
+msgstr "每个设置方法都加到之前所指定的内容上。使用 TTLV 时，只有 `unreadableAttributes`、`keepUnreadAnswer`、`identifierCheck`、`exchangeTimeout`、`clientCorrelationValue` 和 `headerFields` 会产生作用。"
 
 #: docs/java/batches.md
 msgid "Program: [`ReencryptExample.java`](1)."
@@ -3483,11 +3483,11 @@ msgstr "程序：[`ReencryptExample.java`](1)。"
 
 #: docs/java/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData.outputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "批处理的每个请求都以其输出作出响应。请求也可以要求服务器保留其 *Data*（*Ephemeral*），由之后的请求用 `OperationData.outputOf(...)` 指明它。这样，数据可以改用新的密钥或新的算法，而明文从不会到达程序："
 
 #: docs/java/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added and returns the batch; a receipt of another batch, or of one already sent, is an `IllegalArgumentException`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has `data()` null."
-msgstr ""
+msgstr "**`batch.ephemeral(receipt)`** 标记已加入的请求，并返回该批处理；属于另一个批处理或已发送的批处理的回执为 `IllegalArgumentException`。KMIP 2.0 和 2.1 把它写成布尔值 true，KMIP 3.0 写成 *Ephemeral* 枚举 *Data*；两者都表示“不返回该操作的 Data 输出”。该请求的响应中 `data()` 为 null。"
 
 #: docs/java/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.anyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind.INVALID_REQUEST`, with nothing sent. From 1.4.0 on."
@@ -3499,7 +3499,7 @@ msgstr "此时，每个响应都必须说明它对应哪个请求（*Unique Batc
 
 #: docs/java/batches.md
 msgid "A server may take a request and perform it later. It does so only when the request lets it, with a [`Call`](1), or `.asynchronous(AsynchronousIndicator.OPTIONAL)` on a [shortcut](2):"
-msgstr ""
+msgstr "服务器可以接受请求而稍后执行。只有当请求用 [`Call`](1)，或在[快捷方法](2)上用 `.asynchronous(AsynchronousIndicator.OPTIONAL)` 允许时，它才会这样做："
 
 #: docs/java/batches.md
 msgid "not said, or `PROHIBITED`"
@@ -3507,111 +3507,111 @@ msgstr "没有指定，或 `PROHIBITED`"
 
 #: docs/java/batches.md
 msgid "may answer *Operation Pending*: the call throws a `KmipException` of the kind `PENDING`, with the *Asynchronous Correlation Value* in `correlationValue()`."
-msgstr ""
+msgstr "可以响应 *Operation Pending*：调用抛出类别为 `PENDING` 的 `KmipException`，`correlationValue()` 中有 *Asynchronous Correlation Value*。"
 
 #: docs/java/batches.md
 msgid "With the correlation value: `client.poll(...)` asks for the result, which `fromPoll` of the response of the operation reads, `client.cancel(...)` asks the server to stop, and, from KMIP 2.1, `client.process(...)` asks it to start without waiting and `client.queryAsynchronousRequests(...)` lists what is pending."
-msgstr ""
+msgstr "有了该关联值：`client.poll(...)` 请求结果，由该操作的响应的 `fromPoll` 读取；`client.cancel(...)` 要求服务器停止；自 KMIP 2.1 起，`client.process(...)` 要求它不再等待而开始执行，`client.queryAsynchronousRequests(...)` 列出待处理的内容。"
 
 #: docs/java/batches.md
 msgid "`PENDING` is the one kind of `KmipException` that is not a failure."
-msgstr ""
+msgstr "`PENDING` 是唯一不表示失败的 `KmipException` 类别。"
 
 #: docs/java/concurrency.md
 msgid "Part of the [Java guide](1). What can be shared between threads, what blocks, and the three ways to talk to a server from more than one place at once."
-msgstr ""
+msgstr "[Java 指南](1)的一部分。哪些内容可以在线程之间共用，哪些会阻塞，以及同时从多处与服务器通信的三种方式。"
 
 #: docs/java/concurrency.md
 msgid "One thread"
-msgstr ""
+msgstr "一个线程"
 
 #: docs/java/concurrency.md
 msgid "blocks the thread until the answer."
-msgstr ""
+msgstr "阻塞线程直到得到响应。"
 
 #: docs/java/concurrency.md
 msgid "Several platform threads"
-msgstr ""
+msgstr "多个平台线程"
 
 #: docs/java/concurrency.md
 msgid "`Pool`: each takes a `Client`, uses it, gives it back"
-msgstr ""
+msgstr "`Pool`：每个线程取得一个 `Client`，使用它，然后归还"
 
 #: docs/java/concurrency.md
 msgid "blocks its thread."
-msgstr ""
+msgstr "阻塞其线程。"
 
 #: docs/java/concurrency.md
 msgid "Virtual threads, or many requests in flight"
-msgstr ""
+msgstr "虚拟线程，或许多进行中的请求"
 
 #: docs/java/concurrency.md
 msgid "`AsyncPool`: every method returns a `CompletableFuture`"
-msgstr ""
+msgstr "`AsyncPool`：每个方法都返回 `CompletableFuture`"
 
 #: docs/java/concurrency.md
 msgid "blocks no thread of yours."
-msgstr ""
+msgstr "不阻塞你的任何线程。"
 
 #: docs/java/concurrency.md
 msgid "What the library does when a connection is lost, and what it sends again, is the same for the three: [connections.md](1)."
-msgstr ""
+msgstr "连接丢失时库会做什么，以及它会再次发送什么，对三者都相同：[connections.md](1)。"
 
 #: docs/java/concurrency.md
 msgid "A `Client` is one connection and serves one request at a time. It has a lock: two threads that share a client do not corrupt anything, they wait for each other. Sharing one client is therefore safe and slow; to work in parallel, each thread needs its own, and a pool is how they get one."
-msgstr ""
+msgstr "`Client` 是一个连接，一次处理一个请求。它有一个锁：共用同一个客户端的两个线程不会破坏任何内容，而是相互等待。因此共用一个客户端是安全的，但很慢；要并行工作，每个线程都需要自己的客户端，而连接池就是取得它们的方式。"
 
 #: docs/java/concurrency.md
 msgid "Every other object of the binding:"
-msgstr ""
+msgstr "绑定的其他每种对象："
 
 #: docs/java/concurrency.md
 msgid "From several threads at once"
-msgstr ""
+msgstr "同时从多个线程使用"
 
 #: docs/java/concurrency.md
 msgid "Safe; one request at a time. `setSettings` and the other changes wait their turn like a request, and apply to the requests that start after."
-msgstr ""
+msgstr "安全；一次一个请求。`setSettings` 和其他更改像请求一样依次等待，并适用于之后开始的请求。"
 
 #: docs/java/concurrency.md
 msgid "Safe: that is what they are for."
-msgstr ""
+msgstr "安全：这就是它们的用途。"
 
 #: docs/java/concurrency.md
 msgid "Its methods are synchronized, but a batch is built and sent by one piece of code: do not share it."
-msgstr ""
+msgstr "它的方法是同步的，但批处理由一段代码构造和发送：请不要共用它。"
 
 #: docs/java/concurrency.md
 msgid "`ClientOptions`, `ListenerOptions`, `ProbeOptions`, `TransferOptions`, `Call`, `Handler`, a request, `Attributes`"
-msgstr ""
+msgstr "`ClientOptions`、`ListenerOptions`、`ProbeOptions`、`TransferOptions`、`Call`、`Handler`、请求、`Attributes`"
 
 #: docs/java/concurrency.md
 msgid "Plain mutable objects with no lock. Build them in one thread; once built and no longer changed, any thread may read them."
-msgstr ""
+msgstr "没有锁的普通可变对象。请在一个线程中构造它们；构造完成并且不再更改之后，任何线程都可以读取。"
 
 #: docs/java/concurrency.md
 msgid "A response, `Item`, `Id`, `Retry`, `Vendor`, `Event`, `Settings`, `Profile`, `Profile.Detected`, `ProbeResult`, `TransferReport`"
-msgstr ""
+msgstr "响应、`Item`、`Id`、`Retry`、`Vendor`、`Event`、`Settings`、`Profile`、`Profile.Detected`、`ProbeResult`、`TransferReport`"
 
 #: docs/java/concurrency.md
 msgid "Immutable. (The `byte[]` a response returns is the response's own array: a thread that changes it changes it for all.)"
-msgstr ""
+msgstr "不可变。（响应所返回的 `byte[]` 是响应自己的数组：更改它的线程会为所有线程更改它。）"
 
 #: docs/java/concurrency.md
 msgid "Safe, each call with a client of its own. A setting of an `Envelope` waits for the calls running."
-msgstr ""
+msgstr "安全，每个调用使用自己的客户端。`Envelope` 的设置会等待正在进行的调用。"
 
 #: docs/java/concurrency.md
 msgid "Immutable: any thread signs with them."
-msgstr ""
+msgstr "不可变：任何线程都可以用它们签名。"
 
 #: docs/java/concurrency.md
 msgid "One thread accepts; each connection is served by one thread ([answering the server](1))."
-msgstr ""
+msgstr "由一个线程接受连接；每个连接由一个线程提供服务（[响应服务器](1)）。"
 
 #: docs/java/concurrency.md
 msgid "A thread that is waiting for an answer is waiting inside native code. `Thread.interrupt()` does not wake it, and neither does closing the client from another thread: `close()` waits for the request to end. What bounds the wait are the timeouts of the options: `timeout`, 30 seconds for each read and write unless said otherwise, and `exchangeTimeout`, 120 seconds for a whole exchange unless said otherwise, which a server that answers a few bytes at a time cannot stretch ([settings](1)). Choose them with that in mind; do not set it to wait forever in a service that must shut down in bounded time. A request of an [`AsyncPool`](2) can be cancelled."
-msgstr ""
+msgstr "等待响应的线程是在本机代码内部等待。`Thread.interrupt()` 不会唤醒它，从另一个线程关闭客户端也不会：`close()` 会等待请求结束。限制等待的是选项中的各超时：`timeout`，除非另行指定，否则对每次读取和写入为 30 秒；以及 `exchangeTimeout`，除非另行指定，否则对整个交互为 120 秒，每次只响应几个字节的服务器也无法延长它（[设置](1)）。请在选择它们时考虑这一点；对于必须在有限时间内关闭的服务，不要将其设为一直等待。[`AsyncPool`](2) 的请求可以取消。"
 
 #: docs/java/concurrency.md
 msgid "Program: [`PoolExample.java`](1)."
@@ -3619,79 +3619,79 @@ msgstr "程序：[`PoolExample.java`](1)。"
 
 #: docs/java/concurrency.md
 msgid "`Pool.open(options, size)` gives up to `size` connections, opened when first needed and lent to whichever thread asks:"
-msgstr ""
+msgstr "`Pool.open(options, size)` 最多给出 `size` 个连接，在首次需要时打开，并借给提出请求的任何线程："
 
 #: docs/java/concurrency.md
 msgid "`pool.get()` waits for a connection; `pool.tryGet()` returns an empty `Optional` instead. `ClientOptions.poolWait` bounds the wait: past it, `get` throws a `KmipException` of the kind `POOL_TIMEOUT`. By default it waits for as long as it takes."
-msgstr ""
+msgstr "`pool.get()` 等待一个连接；`pool.tryGet()` 则返回空的 `Optional`。`ClientOptions.poolWait` 限制等待：超过之后，`get` 抛出类别为 `POOL_TIMEOUT` 的 `KmipException`。默认情况下，需要多久就等多久。"
 
 #: docs/java/concurrency.md
 msgid "`pool.send(request)` and `pool.send(request, call)` send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the short calls (`client.encrypt(...)`), take a client. From 1.5.0 on."
-msgstr ""
+msgstr "`pool.send(request)` 和 `pool.send(request, call)` 发送一个请求而不必取得客户端：连接池为它取得一个客户端，并在结束时收回。如果要逐个发送多个请求，或使用简短的调用（`client.encrypt(...)`），请取得客户端。自 1.5.0 起。"
 
 #: docs/java/concurrency.md
 msgid "`pool.validateRequest(request)` and `pool.previewRequest(request)` check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of those the options allow. From 1.4.0 on ([diagnostics](1))."
-msgstr ""
+msgstr "`pool.validateRequest(request)` 和 `pool.previewRequest(request)` 检查和显示请求，不使用连接池的客户端：它们不需要连接，也不发送任何内容。按第一个连接所协商的 KMIP 版本检查请求；在有连接之前，则按选项所允许的最新版本。自 1.4.0 起（[诊断](1)）。"
 
 #: docs/java/concurrency.md
 msgid "A client of a pool is a `Client` like any other. Closing it gives the connection back; it does not close the connection."
-msgstr ""
+msgstr "连接池的客户端与其他任何 `Client` 相同。关闭它会归还连接，而不会关闭连接。"
 
 #: docs/java/concurrency.md
 msgid "What is changed on a lent client (`setSettings`, `addCredential`, `addVendor`, `setTrace`, `setRequestHook`, `setUnreadableAttributes`) lasts until it is given back: the next borrower has the pool's settings. The pool itself has no settings to change once opened: its threads share them, and a request that needs others says so with a `Call`. An `AsyncPool` [can be changed](1)."
-msgstr ""
+msgstr "对借出的客户端所做的更改（`setSettings`、`addCredential`、`addVendor`、`setTrace`、`setRequestHook`、`setUnreadableAttributes`）持续到将其归还：下一个借用者使用连接池的设置。连接池本身在打开之后没有可以更改的设置：它的各线程共用这些设置，需要其他设置的请求用 `Call` 说明。`AsyncPool` [则可以更改](1)。"
 
 #: docs/java/concurrency.md
 msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many are open and not in use; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
-msgstr ""
+msgstr "`pool.size()` 是它最多可以有的连接数；`pool.idle()` 是已打开而没有使用的连接数；`pool.inUse()`（自 1.2.0 起）是已借出的连接数。对于已关闭的连接池，三者都抛出 `IllegalStateException`。"
 
 #: docs/java/concurrency.md
 msgid "Closing the pool closes the clients it lent first, waiting for a request one of them is making. Using one afterwards throws `IllegalStateException`, and so does a `pool.get()` that waits in another thread when the pool is closed."
-msgstr ""
+msgstr "关闭连接池时，会先关闭它借出的客户端，并等待其中某个正在进行的请求。之后使用这样的客户端会抛出 `IllegalStateException`；关闭连接池时在另一个线程中等待的 `pool.get()` 也是如此。"
 
 #: docs/java/concurrency.md
 msgid "How many connections: as many as requests should be in flight at once. More threads than connections is fine with platform threads; the others wait in `pool.get()`."
-msgstr ""
+msgstr "需要多少个连接：与应该同时进行的请求数相同。使用平台线程时，线程可以多于连接；其他线程在 `pool.get()` 中等待。"
 
 #: docs/java/concurrency.md
 msgid "Virtual threads"
-msgstr ""
+msgstr "虚拟线程"
 
 #: docs/java/concurrency.md
 msgid "A call into the native library **pins** the virtual thread to its carrier thread for as long as the call lasts: the JVM cannot unmount a thread that is inside native code. A request to the server is such a call, and so is the wait inside `pool.get()`. Two consequences:"
-msgstr ""
+msgstr "对本机库的调用在持续期间会把虚拟线程**固定**在其载体线程上：JVM 无法卸载处于本机代码内部的线程。对服务器的请求就是这样的调用，`pool.get()` 内部的等待也是如此。由此有两个后果："
 
 #: docs/java/concurrency.md
 msgid "**A virtual thread in a request holds a carrier thread** until the server answers. With the default scheduler there are as many carriers as processors, so at most that many requests are in flight from virtual threads, whatever the size of the pool."
-msgstr ""
+msgstr "**处于请求中的虚拟线程会占用一个载体线程**，直到服务器作出响应。使用默认的调度器时，载体线程的数量与处理器相同，因此无论连接池有多大，来自虚拟线程的进行中的请求最多只有这么多。"
 
 #: docs/java/concurrency.md
 msgid "**Many virtual threads waiting in `pool.get()` can stop the program.** Each waiter pins a carrier. When every carrier is pinned by a waiter, the threads that hold the connections cannot be scheduled to give them back, and nothing moves again."
-msgstr ""
+msgstr "**许多虚拟线程在 `pool.get()` 中等待可能使程序停住。** 每个等待者都会固定一个载体线程。当每个载体线程都被等待者固定时，持有连接的线程就无法得到调度来归还连接，于是再也没有任何内容推进。"
 
 #: docs/java/concurrency.md
 msgid "The second was reproduced on this project's machine (Java 25, 20 processors) with 2000 virtual threads, each doing `try (Client client = pool.get()) { ... }` over a `Pool` of 4. It depends on timing: three of six runs stopped for good, the others finished. With 20 threads it never stopped. With `poolWait` set to two seconds no run stopped for good, but in four of five some threads (20 to 139 of the 2000) failed with `POOL_TIMEOUT` while connections sat unused: the timeout breaks the standstill, it does not remove the cause."
-msgstr ""
+msgstr "第二种后果已在本项目的机器上重现（Java 25，20 个处理器），使用 2000 个虚拟线程，每个都对大小为 4 的 `Pool` 执行 `try (Client client = pool.get()) { ... }`。它取决于时序：六次运行中有三次永久停住，其他几次完成了。使用 20 个线程时从未停住。把 `poolWait` 设为两秒时，没有任何一次运行永久停住，但五次中有四次出现部分线程（2000 个中的 20 到 139 个）在连接闲置的同时以 `POOL_TIMEOUT` 失败：超时可以打破停顿，但没有消除原因。"
 
 #: docs/java/concurrency.md
 msgid "So, from virtual threads, do not wait in `pool.get()`. Either of these two was run five times with the same 2000 threads and finished every time:"
-msgstr ""
+msgstr "因此，在虚拟线程中不要在 `pool.get()` 中等待。以下两种方式都用同样的 2000 个线程运行了五次，每次都完成："
 
 #: docs/java/concurrency.md
 msgid "**Use the asynchronous pool, and wait on its future.** Waiting on a `CompletableFuture` is Java's own wait: the virtual thread unmounts, and no carrier is held."
-msgstr ""
+msgstr "**使用异步连接池，并等待其 future。** 等待 `CompletableFuture` 是 Java 自己的等待：虚拟线程会卸载，不占用任何载体线程。"
 
 #: docs/java/concurrency.md
 msgid "**Or keep the `Pool` and wait in Java before asking it.** A `Semaphore` with as many permits as the pool has connections makes the wait a Java wait; `pool.get()` then returns at once. The request itself still pins a carrier while it lasts."
-msgstr ""
+msgstr "**或者保留 `Pool`，并在向它请求之前在 Java 中等待。** 许可数与连接池的连接数相同的 `Semaphore`，会使等待成为 Java 的等待；这样 `pool.get()` 会立即返回。请求本身在持续期间仍会固定一个载体线程。"
 
 #: docs/java/concurrency.md
 msgid "Which to choose, measured with 1000 virtual threads against the test server, 8 connections ([decision 0048](1)): the `Semaphore` and `Pool` gave about twice the requests per second of the `AsyncPool`, but each request held a carrier, and with 4 carriers other virtual threads waited up to 26 ms for one; with the `AsyncPool`, under 1 ms. Take the `AsyncPool` when the virtual threads do other work, or the server is slow; the `Pool` when they only call the server."
-msgstr ""
+msgstr "选择哪一种，根据使用 1000 个虚拟线程和 8 个连接针对测试服务器的测量（[决策 0048](1)）：`Semaphore` 加 `Pool` 每秒的请求数约为 `AsyncPool` 的两倍，但每个请求都占用一个载体线程，在有 4 个载体线程时，其他虚拟线程为得到一个最多等待了 26 ms；使用 `AsyncPool` 时不到 1 ms。当虚拟线程还做其他工作或服务器较慢时，请使用 `AsyncPool`；当它们只调用服务器时，请使用 `Pool`。"
 
 #: docs/java/concurrency.md
 msgid "Neither pattern is part of the project's automated tests. Holding the carrier in native calls is how the JVM works in every version that has virtual threads so far. Flight Recorder does **not** report it: a thread that waits in native code never tries to park, so there is no `jdk.VirtualThreadPinned` event. `jcmd <pid> Thread.dump_to_file` lists the virtual threads and where each one is."
-msgstr ""
+msgstr "两种方式都不属于项目的自动测试。到目前为止，在每个具有虚拟线程的版本中，JVM 都是这样在本机调用中占用载体线程的。Flight Recorder **不会**报告它：在本机代码中等待的线程从不尝试停驻，因此没有 `jdk.VirtualThreadPinned` 事件。`jcmd <pid> Thread.dump_to_file` 列出各虚拟线程以及每个所在的位置。"
 
 #: docs/java/concurrency.md
 msgid "Program: [`AsyncPoolExample.java`](1)."
@@ -3699,71 +3699,71 @@ msgstr "程序：[`AsyncPoolExample.java`](1)。"
 
 #: docs/java/concurrency.md
 msgid "An `AsyncPool` sends a request and returns at once with a `CompletableFuture` of its response. All the requests in flight advance on one thread the library owns: a thousand requests are one thread, not a thousand. It has every operation `Client` has, with the same names (the interface `AsyncOperations`), and the same [shortcuts](1) (the interface `AsyncShortcuts`), whose `send()` returns the future; `pool.retire(id, reason).send()` too ([retiring](2)), and `pool.detectProfile()`, the future of `Client.detectProfile()` ([a server's profile](3))."
-msgstr ""
+msgstr "`AsyncPool` 发送请求，并立即返回其响应的 `CompletableFuture`。所有进行中的请求都在库所拥有的一个线程上推进：一千个请求是一个线程，而不是一千个。它具有 `Client` 的每个操作，名称相同（接口 `AsyncOperations`），以及同样的[快捷方法](1)（接口 `AsyncShortcuts`），其 `send()` 返回 future；还有 `pool.retire(id, reason).send()`（[退役](2)）和 `pool.detectProfile()`，即 `Client.detectProfile()` 的 future（[服务器的 profile](3)）。"
 
 #: docs/java/concurrency.md
 msgid "**Opening connects.** `AsyncPool.open` opens the first connection, to agree on the KMIP version: a server that cannot be reached fails here, with a `KmipException`. (`Pool.open` opens nothing until the first `get`.)"
-msgstr ""
+msgstr "**打开时会进行连接。** `AsyncPool.open` 打开第一个连接，以协商 KMIP 版本：无法连接的服务器会在这里以 `KmipException` 失败。（`Pool.open` 在第一次 `get` 之前不打开任何内容。）"
 
 #: docs/java/concurrency.md
 msgid "**The options are the same** as for a `Client`, and mean the same. `size` is the most connections, and so the most requests on the wire at once; the rest wait their turn inside the library, without a thread each."
-msgstr ""
+msgstr "**选项**与 `Client` 的**相同**，含义也相同。`size` 是最多的连接数，因此也是同时传输的最多请求数；其余请求在库内部依次等待，不会各占用一个线程。"
 
 #: docs/java/concurrency.md
 msgid "**Failures arrive in the future.** A refusal of the server completes the future exceptionally with a `KmipException`, and so does a request the library refuses to send (one the connection's KMIP version does not have): the method itself does not throw. `join()` throws the failure wrapped in a `CompletionException`, `get()` in an `ExecutionException`: `getCause()` is the `KmipException`. On a pool that is closed, the future has failed already, with an `IllegalStateException`."
-msgstr ""
+msgstr "**失败通过 future 到达。** 服务器的拒绝会使 future 以 `KmipException` 异常完成，库拒绝发送的请求（连接的 KMIP 版本所没有的请求）也是如此：方法本身不会抛出异常。`join()` 抛出包装在 `CompletionException` 中的失败，`get()` 抛出包装在 `ExecutionException` 中的失败：`getCause()` 就是 `KmipException`。对于已关闭的连接池，future 已经以 `IllegalStateException` 失败。"
 
 #: docs/java/concurrency.md
 msgid "**Where the future completes.** The response is read on the library's thread and the future is completed on an `Executor`: by default `ForkJoinPool.commonPool()`, or the one given to `AsyncPool.open(options, size, executor)`. So what is chained to a future (`thenApply`, `thenCompose`) runs on that executor and cannot hold up the other answers. `Runnable::run` as the executor completes futures on the library's own thread: what is chained must then never block. If the executor throws instead of taking a completion (it is full, or shut down), the common pool completes that future."
-msgstr ""
+msgstr "**future 在哪里完成。** 响应在库的线程上读取，future 在一个 `Executor` 上完成：默认为 `ForkJoinPool.commonPool()`，或交给 `AsyncPool.open(options, size, executor)` 的那个。因此，接在 future 之后的内容（`thenApply`、`thenCompose`）在该执行器上运行，不会耽误其他响应。以 `Runnable::run` 作为执行器会在库自己的线程上完成各 future：这时接在其后的内容绝不能阻塞。如果执行器抛出异常而没有接受某次完成（已满或已关闭），则由公共池完成该 future。"
 
 #: docs/java/concurrency.md
 msgid "**Cancelling a future cancels its request.** After `future.cancel(true)` one that was waiting for a connection is not sent; the connection of one already sent is closed, and the next request opens another. A connection with nothing under way stays open. **The server may have done it all the same**: nothing is undone there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1)). The `CancellationException` is Java's own and does not say whether the request had left, because `cancel` answers before the library knows it. `AsyncPool.wasSent(future)` (from 1.5.0 on) gives a future that says it soon after: `false` is that the server received nothing. Cancel the future that the pool returned: `thenApply` and its like give another, whose `cancel` does not reach the request, and `orTimeout` stops the waiting, not the request."
-msgstr ""
+msgstr "**取消 future 会取消其请求。** 在 `future.cancel(true)` 之后，正在等待连接的请求不会发送；对于已经发送的请求，会关闭其连接，下一个请求会打开另一个。没有进行中内容的连接保持打开。**服务器仍可能已经执行了它**：不会撤销那里的任何内容。要查明，请在再次发送之前，按所给的名称用 *Locate* 查找它所创建的内容，或读取它所更改内容的状态（[是否发送了内容](1)）。`CancellationException` 是 Java 自己的，不说明请求是否已经离开，因为 `cancel` 在库得知这一点之前就已返回。`AsyncPool.wasSent(future)`（自 1.5.0 起）给出一个在不久之后说明这一点的 future：`false` 表示服务器没有收到任何内容。请取消连接池所返回的 future：`thenApply` 等方法会给出另一个 future，其 `cancel` 不会作用到请求，而 `orTimeout` 停止的是等待，而不是请求。"
 
 #: docs/java/concurrency.md
 msgid "**A call's settings.** `pool.send(request, call)` sends one request with a `Call`, as `client.send` does; the pool's own settings [can be changed](1) too."
-msgstr ""
+msgstr "**调用的设置。** `pool.send(request, call)` 与 `client.send` 一样，用 `Call` 发送一个请求；连接池自己的设置[也可以更改](1)。"
 
 #: docs/java/concurrency.md
 msgid "**A response the library will not read.** `pool.sendRaw(request)` (or `sendRaw(request, call)`) completes with the payload as the server sent it ([requests](1))."
-msgstr ""
+msgstr "**库不读取的响应。** `pool.sendRaw(request)`（或 `sendRaw(request, call)`）以服务器所发送的载荷完成（[请求](1)）。"
 
 #: docs/java/concurrency.md
 msgid "**Batches.** `pool.batch()` makes a batch whose `sendAsync()` gives a `CompletableFuture<BatchResults>` ([batches](1))."
-msgstr ""
+msgstr "**批处理。** `pool.batch()` 创建一个批处理，其 `sendAsync()` 给出 `CompletableFuture<BatchResults>`（[批处理](1)）。"
 
 #: docs/java/concurrency.md
 msgid "**Counters.** `pool.inFlight()` is how many requests have not been answered; `pool.size()`, `pool.idle()` and `pool.inUse()` are as in `Pool`."
-msgstr ""
+msgstr "**计数。** `pool.inFlight()` 是尚未得到响应的请求数；`pool.size()`、`pool.idle()` 和 `pool.inUse()` 与 `Pool` 中的相同。"
 
 #: docs/java/concurrency.md
 msgid "**Closing waits** for every answer, then stops the library's thread. The clients taken with [`pool.get()`](1) are closed. From the moment closing starts, a request sent through the pool (also from what is chained to its futures) fails with `IllegalStateException` instead of waiting. Closing it on the library's thread (in a function chained with `Runnable::run`, a trace, a request hook or a transport of this or of another `AsyncPool`), or in the request hook its own `validateRequest` or `previewRequest` asks, throws `IllegalStateException`, since it would wait for itself. Any other function, such as a trace of a `Client`, may close it."
-msgstr ""
+msgstr "**关闭时会等待**每个响应，然后停止库的线程。用 [`pool.get()`](1) 取得的客户端会关闭。从开始关闭的那一刻起，通过连接池发送的请求（包括从接在其 future 之后的内容中发送的）会以 `IllegalStateException` 失败，而不是等待。在库的线程上（在用 `Runnable::run` 接在其后的函数中，在它自己或另一个 `AsyncPool` 的跟踪、请求钩子或传输中），或在它自己的 `validateRequest` 或 `previewRequest` 所询问的请求钩子中关闭它，会抛出 `IllegalStateException`，因为它会等待自己。其他任何函数，例如 `Client` 的跟踪，都可以关闭它。"
 
 #: docs/java/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.get()` gives an `AsyncClient`. Close it to give the connection back. From 1.5.0 on."
-msgstr ""
+msgstr "每个请求使用任意空闲的连接。对于必须通过同一个连接的多个请求，例如服务器与其连接绑定的会话，`pool.get()` 给出一个 `AsyncClient`。请关闭它来归还连接。自 1.5.0 起。"
 
 #: docs/java/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `get` waits for one, as long as `poolWait` says."
-msgstr ""
+msgstr "在将其关闭之前，**其他请求可用的连接会少一个**。如果全部在使用中，`get` 会等待一个，时间由 `poolWait` 指定。"
 
 #: docs/java/concurrency.md
 msgid "**Cancelling the future of `get`** never loses a connection: a client that was on its way goes back by itself. `orTimeout` does not cancel, but a client that arrives after it goes back too."
-msgstr ""
+msgstr "**取消 `get` 的 future** 绝不会丢失连接：正在交付途中的客户端会自行归还。`orTimeout` 不会取消，但在其之后到达的客户端也会归还。"
 
 #: docs/java/concurrency.md
 msgid "**Closing it does not wait**, and may be done on the library's thread: its requests in flight end first. A client that is lost without closing goes back when the garbage collector finds it, which may be never."
-msgstr ""
+msgstr "**关闭它时不等待**，并且可以在库的线程上进行：它的进行中的请求会先结束。没有关闭就丢失的客户端，会在垃圾收集器发现它时归还，而这可能永远不会发生。"
 
 #: docs/java/concurrency.md
 msgid "What the options said can be changed while the pool is used, with the methods of a connected client: `addCredential`, `removeCredential`, `addVendor`, `setUnreadableAttributes`, `setSettings`, `settings`, `setTrace` and `setRequestHook` ([what each does](1)). To renew a ticket, for one:"
-msgstr ""
+msgstr "可以在使用连接池期间更改选项所指定的内容，使用已连接的客户端的各方法：`addCredential`、`removeCredential`、`addVendor`、`setUnreadableAttributes`、`setSettings`、`settings`、`setTrace` 和 `setRequestHook`（[每个的作用](1)）。例如续期票据："
 
 #: docs/java/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any thread may call them, the library's own (a trace, a future completed there) included."
-msgstr ""
+msgstr "它们不发送任何内容，也不等待，无论有什么正在进行。任何线程都可以调用它们，包括库自己的线程（跟踪、在那里完成的 future）。"
 
 #: docs/java/concurrency.md
 msgid "The old trace may still be called by the requests sent before `setTrace` returned, until each is answered. Then it is let go. So it is with the old request hook: no request is sent unjudged because of the change."

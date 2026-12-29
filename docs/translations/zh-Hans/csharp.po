@@ -2595,7 +2595,7 @@ msgstr ""
 
 #: docs/csharp/settings.md
 msgid "Negative (`TimeSpan.FromSeconds(-1)`)"
-msgstr ""
+msgstr "负数（`TimeSpan.FromSeconds(-1)`）"
 
 #: docs/csharp/settings.md
 msgid "Wait forever (no timeout bound)."
