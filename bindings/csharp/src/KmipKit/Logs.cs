@@ -27,6 +27,13 @@ internal static class Logs
     /// <summary>The sinks the library was given and has not replaced for certain.</summary>
     private static readonly List<nint> Given = new();
 
+    /// <summary>
+    /// The <c>kmip_log_set</c> of the other libraries of KMIPKit in the program, each given the level, the function and its
+    /// user, and what the program said last, for one that is loaded later.
+    /// </summary>
+    private static readonly List<Action<uint, nint, nint>> Others = new();
+    private static (uint Level, nint Function, nint User)? _said;
+
     private static int _hooked;
     private static volatile bool _ended;
 
@@ -56,6 +63,23 @@ internal static class Logs
         }
     }
 
+    /// <summary>
+    /// The logs of another library of KMIPKit, <c>kmipkit_agility_c</c>, go where these do, from now on.
+    /// </summary>
+    internal static void Also(Action<uint, nint, nint> set)
+    {
+        (uint Level, nint Function, nint User)? said;
+        lock (Given)
+        {
+            Others.Add(set);
+            said = _said;
+        }
+        if (said is { } last)
+        {
+            set(last.Level, last.Function, last.User);
+        }
+    }
+
     internal static void Disable() => Set(Abi.LogOff, null);
 
     /// <summary>
@@ -82,6 +106,14 @@ internal static class Logs
             }
             return status;
         }
+        Action<uint, nint, nint>[] others;
+        lock (Given)
+        {
+            _said = (level, sink is null ? 0 : Upcalls.LogPtr, user);
+            others = Others.ToArray();
+        }
+        // Before the sinks replaced are forgotten: these had them too.
+        Array.ForEach(others, set => set(level, sink is null ? 0 : Upcalls.LogPtr, user));
         Array.ForEach(before, Upcalls.Unregister);
         if (user != 0)
         {

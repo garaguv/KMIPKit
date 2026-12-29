@@ -281,6 +281,12 @@ internal sealed unsafe class Asking
                 InListener.Depth--;
                 _depth--;
             }
+            if (given.OfAClient() is { } client)
+            {
+                client.Relay(relay => AgilityException.Check(
+                    AgilityNative.kmip_agility_connecting_relay(connecting, relay, out nint refused), refused));
+                return;
+            }
             AgilityException.Check(
                 AgilityNative.kmip_agility_connecting_use(connecting, given.Write(arena), out nint error), error);
         }

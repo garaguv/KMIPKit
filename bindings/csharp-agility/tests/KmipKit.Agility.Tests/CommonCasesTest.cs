@@ -1,11 +1,14 @@
 #nullable enable
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Threading;
+using KmipKit.Spec;
 using Xunit;
 
 namespace KmipKit.Agility.Tests;
@@ -276,5 +279,234 @@ public class CommonCasesTest
         using Client client = Client.Connect(TestServer.Get().Options().WithRequestHook(guard.Hook));
         Assert.NotNull(client.CreateSymmetricKey(Spec.CryptographicAlgorithm.Aes, 128).Send().UniqueIdentifier);
         Assert.Single(told);
+    }
+
+    /// <summary>A central server that gives the policy payments, of its folder, to the program "client".</summary>
+    private static CentralServer Start(
+        Folder folder,
+        string? crlFile = null,
+        byte[]? crlPem = null,
+        string[]? names = null,
+        int items = 0,
+        TimeSpan? every = null)
+    {
+        Put(folder, 1);
+        File.WriteAllText(folder.At("clients.yaml"), "format: 1\nclients:\n  - cn: client\n    policies: [payments]\n");
+        TestServer server = TestServer.Get();
+        return CentralServer.Start(new CentralOptions(
+            folder.Path, server.File("server.pem"), server.File("server.key"), server.File("ca.pem"))
+        {
+            Address = "127.0.0.1:0",
+            CrlFile = crlFile,
+            CrlPem = crlPem,
+            ServerNames = names,
+            MaxMessageItems = items,
+            Every = every,
+        });
+    }
+
+    /// <summary>Whole, then in its place: the server may be reading it.</summary>
+    private static void Put(Folder folder, int serial)
+    {
+        File.WriteAllText(
+            folder.At(".new"),
+            $"format: 1\nname: payments\nserial: {serial}\nrules:\n"
+                + "  - {rule: only-aes-256, field: Cryptographic Length, allow: [256]}\n");
+        File.Move(folder.At(".new"), folder.At("payments.yaml"), overwrite: true);
+    }
+
+    private static ulong Serial(Guard guard)
+    {
+        IReadOnlyList<Policy> policies = guard.Policies();
+        ulong serial = policies.Count == 0 ? 0 : policies[0].Serial;
+        foreach (Policy policy in policies)
+        {
+            policy.Dispose();
+        }
+        return serial;
+    }
+
+    private static void Until(Func<bool> happened) =>
+        Assert.True(SpinWait.SpinUntil(happened, TimeSpan.FromSeconds(10)), "it did not happen in 10 seconds");
+
+    [Fact]
+    public void CommonAgilityCentralThatLooksAtWhoComes()
+    {
+        using var folder = new Folder();
+        TestServer server = TestServer.Get();
+        string none = server.File("ca.crl");
+        string withClient = server.File("revoked.crl");
+        const string elsewhere = "kms.example.com";
+        foreach ((Func<CentralServer> start, bool letIn) in new (Func<CentralServer>, bool)[]
+        {
+            (() => Start(folder, crlFile: none, names: [elsewhere, "client"]), true),
+            (() => Start(folder, names: [elsewhere]), false),
+            (() => Start(folder, crlFile: withClient), false),
+            (() => Start(folder, crlPem: File.ReadAllBytes(none)), true),
+            (() => Start(folder, crlPem: File.ReadAllBytes(withClient)), false),
+            (() => Start(folder, items: 2), false),
+        })
+        {
+            using CentralServer central = start();
+            using var store = new Store(Source.Central(server.Connection(central.Port)));
+            if (letIn)
+            {
+                using Guard guard = store.Guard(Mode.Enforce);
+                Assert.Equal(1UL, Serial(guard));
+            }
+            else
+            {
+                Assert.Equal(
+                    AgilityStatus.Unavailable, Assert.Throws<AgilityException>(() => store.Guard(Mode.Enforce)).Status);
+            }
+        }
+    }
+
+    [Fact]
+    public void CommonAgilityVendorOfTheProgram()
+    {
+        var connection = new ServerConnection(new ClientOptions("kms.example.com").WithVendor(new Vendor("Acme KMS")));
+        Assert.Throws<AgilityException>(() => Source.Central(connection));
+        string path = Path.Combine(TestServer.Repository, "vendors", "example.yaml");
+        LoadedVendors.Load(path);
+        LoadedVendors.LoadText(File.ReadAllText(path));
+        Source.Central(connection).Dispose();
+        AgilityException refused = Assert.Throws<AgilityException>(
+            () => LoadedVendors.LoadText("product: Acme KMS\n"));
+        Assert.Equal(AgilityStatus.InvalidArgument, refused.Status);
+        Assert.NotEmpty(refused.Message);
+    }
+
+    [Fact]
+    public void CommonAgilityLogOfTheProgram()
+    {
+        using var folder = new Folder();
+        File.WriteAllText(folder.At("broken.yaml"), "format: 1\nname: broken\nrules: 7\n");
+        var told = new ConcurrentQueue<(LogLevel Level, string Target)>();
+        Kmip.EnableLogging(LogLevel.Warn, (level, target, text) =>
+        {
+            if (text.Contains("broken.yaml", StringComparison.Ordinal))
+            {
+                told.Enqueue((level, target));
+            }
+        });
+        try
+        {
+            Start(folder).Dispose();
+        }
+        finally
+        {
+            Kmip.DisableLogging();
+        }
+        Assert.Contains((LogLevel.Warn, "KmipKit.agility"), told);
+        told.Clear();
+        Start(folder).Dispose();
+        Assert.Empty(told);
+    }
+
+    /// <summary>A transport of the program: another client carries its messages.</summary>
+    private sealed class Through(Client client) : ITransport
+    {
+        public byte[] Exchange(byte[] request) => client.Exchange(request);
+
+        public void Dispose() => client.Dispose();
+    }
+
+    [Fact]
+    public void CommonAgilityStoreWithAClientOfTheProgram()
+    {
+        using var folder = new Folder();
+        int gets = 0;
+        int asked = 0;
+        using CentralServer central = Start(folder, every: TimeSpan.FromMilliseconds(50));
+        ClientOptions both = TestServer.Get().Options(central.Port);
+        both.Trace = told => Interlocked.Add(ref gets, told.Operation == "Get" ? 1 : 0);
+        both.RequestHook = _ =>
+        {
+            Interlocked.Increment(ref asked);
+            return Verdict.Send();
+        };
+        ulong serial = 1;
+        // A function that gives a client, and the options themselves.
+        foreach (Source source in new[]
+        {
+            Source.Central(() => new ServerConnection(Client.Connect(both))),
+            Source.Central(new ServerConnection(both)),
+        })
+        {
+            (gets, asked) = (0, 0);
+            using var store = new Store(source);
+            using Guard guard = store.Guard(Mode.Enforce);
+            Assert.Equal(serial, Serial(guard));
+            Assert.Equal(1, gets);
+            Assert.True(asked > 1);
+            Until(() => central.Clients().Any(each => each.Listening));
+            Put(folder, (int)++serial);
+            Until(() => Serial(guard) == serial);
+        }
+        foreach (bool refuses in new[] { false, true })
+        {
+            Client Over()
+            {
+                Client under = Client.Connect(TestServer.Get().Options(central.Port));
+                Client over = Client.Over(new Through(under), under.Version);
+                over.SetRequestHook(message =>
+                    refuses && message.Child(Tag.BatchItem)?.Child(Tag.Operation)?.EnumerationValue == Operation.Get
+                        ? Verdict.Refuse("no Get today")
+                        : Verdict.Send());
+                return over;
+            }
+            using var store = new Store(Source.Kmip(() => new ServerConnection(Over()), ["payments"]));
+            if (refuses)
+            {
+                Assert.Contains(
+                    "no Get today", Assert.Throws<AgilityException>(() => store.Guard(Mode.Enforce)).Message);
+            }
+            else
+            {
+                using Guard guard = store.Guard(Mode.Enforce);
+                Assert.Equal(3UL, Serial(guard));
+            }
+        }
+        // To the program it is closed; and one that is closed is not taken.
+        Client kept = Client.Connect(TestServer.Get().Options(central.Port));
+        using (var store = new Store(Source.Kmip(() => new ServerConnection(kept), ["payments"])))
+        using (Guard guard = store.Guard(Mode.Enforce))
+        {
+            Assert.True(kept.IsClosed);
+            kept.Dispose();
+            store.Refresh();
+            Assert.Equal(3UL, Serial(guard));
+        }
+        using (var store = new Store(Source.Kmip(() => new ServerConnection(kept), ["payments"])))
+        {
+            Assert.Throws<AgilityException>(() => store.Guard(Mode.Enforce));
+        }
+        Assert.Throws<InvalidOperationException>(() => Source.Central(new ServerConnection(kept)));
+    }
+
+    [Fact]
+    public void CommonAgilityDefaultsByName()
+    {
+        static string Ms(TimeSpan time) => time.TotalMilliseconds.ToString(CultureInfo.InvariantCulture);
+        static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+        var values = new Dictionary<string, string>
+        {
+            ["every"] = Ms(CentralOptions.DefaultEvery),
+            ["ping"] = Ms(CentralOptions.DefaultPing),
+            ["handshakes"] = Number(CentralOptions.DefaultHandshakes),
+            ["handshakes_per_address"] = Number(CentralOptions.DefaultHandshakesPerAddress),
+            ["handshake_timeout"] = Ms(CentralOptions.DefaultHandshakeTimeout),
+            ["max_connections"] = Number(CentralOptions.DefaultMaxConnections),
+            ["max_connections_per_client"] = Number(CentralOptions.DefaultMaxConnectionsPerClient),
+            ["max_message_size"] = Number(CentralOptions.DefaultMaxMessageSize),
+            ["reconnect_shortest"] = Ms(StoreOptions.DefaultReconnectShortest),
+            ["reconnect_longest"] = Ms(StoreOptions.DefaultReconnectLongest),
+            ["shortest_interval"] = Ms(StoreOptions.ShortestInterval),
+            ["clients_file"] = CentralOptions.ClientsFile,
+            ["state_folder"] = CentralOptions.StateFolder,
+            ["status_file"] = CentralOptions.StatusFile,
+        };
+        Assert.Equal(values, Rows("agility_defaults_by_name").ToDictionary(row => row[0], row => row[1]));
     }
 }

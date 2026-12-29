@@ -594,3 +594,18 @@ internal unsafe struct KmipProbeLost
     public nint Why;
 }
 
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct KmipRelay
+{
+    public nuint Size;
+    public nint Client;
+    public uint Version;
+    public uint UnreadableAttributes;
+    public uint IdentifierCheck;
+    public nint Exchange;
+    public nint Receive;
+    public nint Reply;
+    public nint Close;
+    public nint CloseUser;
+}
+

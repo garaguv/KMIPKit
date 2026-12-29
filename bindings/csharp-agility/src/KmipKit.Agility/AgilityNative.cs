@@ -24,7 +24,7 @@ internal static unsafe partial class AgilityNative
     internal const uint Abi = 2;
 
     // PublicationOnly: a failure is not kept, and the next call looks again.
-    private static readonly Lazy<nint> Loaded = new(Load, LazyThreadSafetyMode.PublicationOnly);
+    private static readonly Lazy<nint> Loaded = new(LoadWithLogs, LazyThreadSafetyMode.PublicationOnly);
 
     static AgilityNative()
     {
@@ -45,6 +45,17 @@ internal static unsafe partial class AgilityNative
             IdKind.Text => false,
             _ => throw new ArgumentException($"it is an identifier or a reference, not a {id.Kind}", name),
         };
+    }
+
+    private static nint LoadWithLogs()
+    {
+        nint loaded = Load();
+        // Two threads that load it at once say it twice, which changes nothing.
+        if (NativeLibrary.TryGetExport(loaded, "kmip_agility_log_set", out nint set))
+        {
+            Logs.Also((level, function, user) => ((delegate* unmanaged[Cdecl]<uint, nint, nint, uint>)set)(level, function, user));
+        }
+        return loaded;
     }
 
     private static nint Load()
@@ -384,6 +395,15 @@ internal static unsafe partial class AgilityNative
     internal static partial uint kmip_agility_profile_load_text(nint text, out nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_vendor_load_file(nint path, out nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_vendor_load_text(nint text, out nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_agility_connecting_relay(nint connecting, nint relay, out nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_agility_source_folder(nint path, out nint made, out nint error);
 
     [LibraryImport(LibraryName)]
@@ -720,4 +740,9 @@ internal struct KmipAgilityCentralOptions
     public nuint MaxMessageSize;
     public nuint MaxDepth;
     public nuint MaxConnectionsPerClient;
+    public nint CrlFile;
+    public KmipBytes CrlPem;
+    public nint ServerNames;
+    public nuint ServerNamesCount;
+    public nuint MaxMessageItems;
 }

@@ -40,6 +40,34 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
         _pool?.ReleaseChild(this);
     }
 
+    /// <summary>
+    /// Gives this client to another library of KMIPKit, which closes it: <paramref name="take"/> is given its
+    /// <c>kmip_relay</c>. To the program it is closed from here on.
+    /// </summary>
+    internal unsafe void Relay(Action<nint> take)
+    {
+        nint handle = _lock.Take();
+        GC.SuppressFinalize(this);
+        KmipRelay relay = default;
+        relay.Size = (nuint)sizeof(KmipRelay);
+        nint error = 0;
+        uint status = Native.kmip_client_relay(handle, (nint)(&relay), (nint)(&error));
+        if (status != 0)
+        {
+            Free(handle);
+            KmipException.Check(status, (nint)(&error));
+        }
+        relay.Close = Upcalls.TransportClosePtr;
+        relay.CloseUser = Upcalls.Register(new Relayed(this, handle));
+        take((nint)(&relay));
+    }
+
+    /// <summary>What another library closes when it is done with a client; until then it keeps what C calls for it.</summary>
+    private sealed class Relayed(Client client, nint handle) : IDisposable
+    {
+        public void Dispose() => client.Free(handle);
+    }
+
     internal static Client Lent(nint handle, Pool pool) =>
         new(handle, new Registration(null), new Registration(null), pool);
 

@@ -18,6 +18,7 @@ namespace KmipKit.Agility;
 public sealed unsafe class ServerConnection(string host)
 {
     private readonly ClientOptions? _options;
+    private readonly Client? _client;
 
     /// <summary>
     /// The connection that <paramref name="options"/> describe, read when a source is made of it or it is given to a store:
@@ -27,6 +28,41 @@ public sealed unsafe class ServerConnection(string host)
     /// <param name="options">What <c>Client.Connect</c> takes.</param>
     public ServerConnection(ClientOptions options)
         : this((options ?? throw new ArgumentNullException(nameof(options))).Host ?? string.Empty) => _options = options;
+
+    /// <summary>
+    /// A client of the core, connected already, for the function that gives each connection: any, also one over a
+    /// transport of the program (<see cref="Client.Over(ITransport, KmipVersion?)"/>), with its trace, its request hook and
+    /// its credentials. The client is the store's, which closes it: it has to be a new one each time, and to the program it
+    /// is closed from then on. For a central server it is one that <see cref="Client.Serve"/> would take: not over HTTPS,
+    /// nor with a connection for each request. Its other settings are the client's. From 1.6.0 on.
+    /// </summary>
+    /// <param name="client">The client, which nothing is using.</param>
+    public ServerConnection(Client client)
+        : this(string.Empty) => _client = client ?? throw new ArgumentNullException(nameof(client));
+
+    /// <summary>Whether only a client of the core can do what the options say: it calls a trace or a request hook.</summary>
+    internal bool NeedsAClient => _options is { Trace: not null } or { RequestHook: not null };
+
+    /// <summary>The client a store uses, a new one if it is made of the options; null if it opens the connection itself.</summary>
+    internal Client? OfAClient()
+    {
+        if (_client is null && !NeedsAClient)
+        {
+            return null;
+        }
+        ThrowIfMore();
+        return _client ?? Client.Connect(_options!);
+    }
+
+    private void ThrowIfMore()
+    {
+        if (Port != 0 || CaFile is not null || CertificateFile is not null || KeyFile is not null || Version is not null
+            || ProfileProduct is not null || ProfileVersion is not null || Timeout is not null)
+        {
+            throw new InvalidOperationException(
+                "a ServerConnection of ClientOptions, or of a Client, takes everything from them");
+        }
+    }
 
     /// <summary>The server's host name.</summary>
     public string Host { get; } = host ?? throw new ArgumentNullException(nameof(host));
@@ -60,18 +96,14 @@ public sealed unsafe class ServerConnection(string host)
 
     internal nint Write(MarshalArena arena)
     {
+        if (_client is not null)
+        {
+            throw new InvalidOperationException(
+                "a Client is for one connection, and a store opens several: give a function that makes one each time");
+        }
         if (_options is not null)
         {
-            if (Port != 0 || CaFile is not null || CertificateFile is not null || KeyFile is not null || Version is not null
-                || ProfileProduct is not null || ProfileVersion is not null || Timeout is not null)
-            {
-                throw new InvalidOperationException("a ServerConnection of ClientOptions takes everything from them");
-            }
-            if (_options.Trace is not null || _options.RequestHook is not null)
-            {
-                throw new InvalidOperationException(
-                    "a trace or a request hook is of a client: nobody would call it here");
-            }
+            ThrowIfMore();
             var whole = (KmipAgilityConnection*)arena.Alloc((nuint)sizeof(KmipAgilityConnection));
             whole->Size = (nuint)sizeof(KmipAgilityConnection);
             whole->Options = _options.Write(arena, 0, 0);
@@ -161,6 +193,10 @@ public sealed unsafe class Source : NativeObject
     {
         ArgumentNullException.ThrowIfNull(connection);
         ArgumentNullException.ThrowIfNull(names);
+        if (connection.NeedsAClient)
+        {
+            return Kmip(() => connection, names);
+        }
         using var arena = new MarshalArena();
         return new Source(Kmip(arena, connection.Write(arena), names));
     }
@@ -202,6 +238,10 @@ public sealed unsafe class Source : NativeObject
     public static Source Central(ServerConnection connection)
     {
         ArgumentNullException.ThrowIfNull(connection);
+        if (connection.NeedsAClient)
+        {
+            return Central(() => connection);
+        }
         using var arena = new MarshalArena();
         return new Source(Central(connection.Write(arena)));
     }
@@ -233,6 +273,15 @@ public enum WhenUnavailable : uint
 /// <summary>How a <see cref="Store"/> reads; every setting has a default.</summary>
 public sealed class StoreOptions
 {
+    /// <summary>The shortest interval of a store or a central server: one above zero and under it is it.</summary>
+    public static readonly TimeSpan ShortestInterval = TimeSpan.FromMilliseconds(10);
+
+    /// <summary><see cref="ReconnectShortest"/>, unless told otherwise.</summary>
+    public static readonly TimeSpan DefaultReconnectShortest = TimeSpan.FromSeconds(1);
+
+    /// <summary><see cref="ReconnectLongest"/>, unless told otherwise.</summary>
+    public static readonly TimeSpan DefaultReconnectLongest = TimeSpan.FromMinutes(5);
+
     /// <summary>
     /// Refresh every so often (at least 10 ms), on a thread of the store's own; by default (or zero) there is none, and the
     /// program calls <see cref="Store.Refresh"/>.
@@ -501,6 +550,11 @@ public sealed unsafe class Store : NativeObject
     public void CheckWith(string name, ServerConnection connection)
     {
         ArgumentNullException.ThrowIfNull(connection);
+        if (connection.NeedsAClient)
+        {
+            CheckWith(name, () => connection);
+            return;
+        }
         using var arena = new MarshalArena();
         CheckWith(arena, name, connection.Write(arena), null);
     }
