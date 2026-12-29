@@ -354,6 +354,10 @@ msgid "A key wrapped for a cloud; moving keys to another server."
 msgstr "Una clave envuelta para una nube; trasladar claves a otro servidor."
 
 #: docs/c-abi.md
+msgid "The attributes of the keys of tapes."
+msgstr "Los atributos de las claves de cintas."
+
+#: docs/c-abi.md
 msgid "Which profile a server needs; the profile probe."
 msgstr "Qué perfil necesita un servidor; la sonda de perfiles."
 
@@ -1066,8 +1070,8 @@ msgid "Tags, enumeration values and mask bits are always the `KMIP_*` constants.
 msgstr "Los tags, los valores de las enumeraciones y los bits de las máscaras son siempre las constantes `KMIP_*`."
 
 #: crates/kmipkit-ffi/examples/README.md
-msgid "`cargo test -p kmipkit-ffi` runs these against the test server of the repository, under the sanitizers: `quickstart`, `batch`, `reencrypt`, `profiles`, `listener` and `post_quantum`, comparing what they print with the guide, and `envelope`, `jwt`, `signing_key`, `byok`, `config_secret`, `transfer`, `probe` and `kmipkit_probe`, checking what they do. `tls_key` is run by the tests of C++, on Windows and macOS ([`test_tls_key.cpp`](1)). The other examples are built by CI with `make` and CMake, and run only against a real server, by hand."
-msgstr "`cargo test -p kmipkit-ffi` ejecuta estos contra el servidor de pruebas del repositorio, con los sanitizers: `quickstart`, `batch`, `reencrypt`, `profiles`, `listener` y `post_quantum`, y compara lo que imprimen con la guía; y `envelope`, `jwt`, `signing_key`, `byok`, `config_secret`, `transfer`, `probe` y `kmipkit_probe`, y comprueba lo que hacen. `tls_key` lo ejecutan las pruebas de C++, en Windows y macOS ([`test_tls_key.cpp`](1)). Los demás ejemplos los compila la CI con `make` y con CMake, y solo se ejecutan contra un servidor real, a mano."
+msgid "`cargo test -p kmipkit-ffi` runs these against the test server of the repository, under the sanitizers: `quickstart`, `batch`, `reencrypt`, `profiles`, `listener` and `post_quantum`, comparing what they print with the guide, and `envelope`, `jwt`, `signing_key`, `byok`, `tape`, `config_secret`, `transfer`, `probe` and `kmipkit_probe`, checking what they do. `tls_key` is run by the tests of C++, on Windows and macOS ([`test_tls_key.cpp`](1)). The other examples are built by CI with `make` and CMake, and run only against a real server, by hand."
+msgstr "`cargo test -p kmipkit-ffi` ejecuta estos contra el servidor de pruebas del repositorio, con los sanitizers: `quickstart`, `batch`, `reencrypt`, `profiles`, `listener` y `post_quantum`, y compara lo que imprimen con la guía; y `envelope`, `jwt`, `signing_key`, `byok`, `tape`, `config_secret`, `transfer`, `probe` y `kmipkit_probe`, y comprueba lo que hacen. `tls_key` lo ejecutan las pruebas de C++, en Windows y macOS ([`test_tls_key.cpp`](1)). Los demás ejemplos los compila la CI con `make` y con CMake, y solo se ejecutan contra un servidor real, a mano."
 
 #: crates/kmipkit-ffi/examples/README.md
 msgid "The nine examples then written (all but `quickstart`, `batch`, `profiles` and `listener`) pass, also under `-fsanitize=address,undefined` with leak detection; `certificate` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`)."
@@ -7244,6 +7248,42 @@ msgstr "Después de un error, lee su mensaje: el KMS crea uno o dos objetos para
 #: docs/c/byok.md
 msgid "[`byok.c`](1) makes a key in the KMS and writes the file for AWS:"
 msgstr "[`byok.c`](1) crea una clave en el KMS y escribe el fichero para AWS:"
+
+#: docs/c/tape.md
+msgid "The keys of tapes, in C"
+msgstr "Las claves de cintas, en C"
+
+#: docs/c/tape.md
+msgid "There are three functions. They ask nothing of the KMS: two of them add attributes to a list of yours, that of the request you send. To make the key:"
+msgstr "Hay tres funciones. No piden nada al KMS: dos de ellas añaden atributos a una lista tuya, la de la petición que envías. Para crear la clave:"
+
+#: docs/c/tape.md
+msgid "**Look at the status before you send.** If one of the two functions fails, the list stays as it was: a key made with it would have no barcode, and a *Locate* with no attributes finds every key."
+msgstr "**Mira el estado antes de enviar.** Si falla una de las dos funciones, la lista se queda como estaba: una clave creada con ella no tendría código de barras, y un *Locate* sin atributos encuentra todas las claves."
+
+#: docs/c/tape.md
+msgid "Adds the *Alternative Name* and the *Application Specific Information*"
+msgstr "Añade el *Alternative Name* y la *Application Specific Information*"
+
+#: docs/c/tape.md
+msgid "Adds only the second"
+msgstr "Añade solo la segunda"
+
+#: docs/c/tape.md
+msgid "The text that the second has, to free with `kmip_string_free`: for a log, or for the table of tapes of the program"
+msgstr "El texto que lleva la segunda, que se libera con `kmip_string_free`: para un log, o para la tabla de cintas del programa"
+
+#: docs/c/tape.md
+msgid "`format` is one of `KMIP_TAPE_FORMAT_LTO`, `KMIP_TAPE_FORMAT_LTO4`, `KMIP_TAPE_FORMAT_LTO5`, `KMIP_TAPE_FORMAT_LTO6` and `KMIP_TAPE_FORMAT_LTO7` ([the formats](1)). There is no default: 0 is refused."
+msgstr "`format` es uno de `KMIP_TAPE_FORMAT_LTO`, `KMIP_TAPE_FORMAT_LTO4`, `KMIP_TAPE_FORMAT_LTO5`, `KMIP_TAPE_FORMAT_LTO6` y `KMIP_TAPE_FORMAT_LTO7` ([los formatos](1)). No hay ninguno por defecto: el 0 se rechaza."
+
+#: docs/c/tape.md
+msgid "A KAD is longer than its format allows, both are empty, the barcode is empty or null, or an argument is missing. The message says which. Nothing was sent"
+msgstr "Un KAD es más largo de lo que permite su formato, los dos están vacíos, el código de barras está vacío o es nulo, o falta un argumento. El mensaje dice cuál de las cosas es. No se envió nada"
+
+#: docs/c/tape.md
+msgid "[`tape.c`](1) makes the key of a tape and finds it:"
+msgstr "[`tape.c`](1) crea la clave de una cinta y la encuentra:"
 
 #: docs/c/transfer.md
 msgid "Moving the keys of a server to another, in C"

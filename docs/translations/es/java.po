@@ -738,8 +738,8 @@ msgid "How they are checked"
 msgstr "Cómo se comprueban"
 
 #: bindings/java/examples/README.md
-msgid "The tests of the binding (`ExamplesTest`) compile every example with every warning an error, check that the table above lists each, and run `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`, `Profiles` (with the HTTPS port of the same server as its second server), `ListenerExample`, `JwtExample`, `TlsKeyExample` and `PostQuantumExample` (if OpenSSL has ML-DSA) against the test server, each in a JVM of its own, comparing what they print with what the guide shows. They run `EnvelopeExample`, `ByokExample`, `TransferExample`, `ProbeExample` and `ConfigSecret` too, and look for what each must say. The others need a real server: the table below is when they last ran against one."
-msgstr "Las pruebas del binding (`ExamplesTest`) compilan todos los ejemplos con todos los avisos tratados como errores, comprueban que la tabla de arriba los tiene todos, y ejecutan `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`, `Profiles` (con el puerto HTTPS del mismo servidor como segundo servidor), `ListenerExample`, `JwtExample`, `TlsKeyExample` y `PostQuantumExample` (si OpenSSL tiene ML-DSA) contra el servidor de pruebas, cada uno en una JVM propia, y comparan lo que imprimen con lo que enseña la guía. Ejecutan también `EnvelopeExample`, `ByokExample`, `TransferExample`, `ProbeExample` y `ConfigSecret`, y buscan lo que tiene que decir cada uno. Los demás necesitan un servidor real: la tabla de más abajo dice cuándo se ejecutaron contra uno por última vez."
+msgid "The tests of the binding (`ExamplesTest`) compile every example with every warning an error, check that the table above lists each, and run `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`, `Profiles` (with the HTTPS port of the same server as its second server), `ListenerExample`, `JwtExample`, `TlsKeyExample` and `PostQuantumExample` (if OpenSSL has ML-DSA) against the test server, each in a JVM of its own, comparing what they print with what the guide shows. They run `EnvelopeExample`, `ByokExample`, `TapeExample`, `TransferExample`, `ProbeExample` and `ConfigSecret` too, and look for what each must say. The others need a real server: the table below is when they last ran against one."
+msgstr "Las pruebas del binding (`ExamplesTest`) compilan todos los ejemplos con todos los avisos tratados como errores, comprueban que la tabla de arriba los tiene todos, y ejecutan `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`, `Profiles` (con el puerto HTTPS del mismo servidor como segundo servidor), `ListenerExample`, `JwtExample`, `TlsKeyExample` y `PostQuantumExample` (si OpenSSL tiene ML-DSA) contra el servidor de pruebas, cada uno en una JVM propia, y comparan lo que imprimen con lo que enseña la guía. Ejecutan también `EnvelopeExample`, `ByokExample`, `TapeExample`, `TransferExample`, `ProbeExample` y `ConfigSecret`, y buscan lo que tiene que decir cada uno. Los demás necesitan un servidor real: la tabla de más abajo dice cuándo se ejecutaron contra uno por última vez."
 
 #: bindings/java/examples/README.md
 msgid "Why `Certificate.java` needs `KMIP_PROFILE` on Cosmian KMS"
@@ -4660,6 +4660,18 @@ msgstr "Falta el `kid` para Azure, o se da para otra nube. No se envió nada"
 #: docs/java/byok.md
 msgid "`Client` is of one call at a time; from a program with a [pool](1), take one of it. [The example](2) makes a key in the KMS and writes the file for AWS: `WRAPPING_KEY` names the file with the public key."
 msgstr "Un `Client` es para una llamada a la vez; en un programa con un [pool](1), toma uno de él. [El ejemplo](2) crea una clave en el KMS y escribe el fichero para AWS: `WRAPPING_KEY` nombra el fichero con la clave pública."
+
+#: docs/java/tape.md
+msgid "The keys of tapes, in Java"
+msgstr "Las claves de cintas, en Java"
+
+#: docs/java/tape.md
+msgid "`Tape` has three functions. They ask nothing of the KMS: two of them give a list of attributes, to which the program adds the rest of the request:"
+msgstr "`Tape` tiene tres funciones. No piden nada al KMS: dos de ellas dan una lista de atributos, a la que el programa añade lo demás de la petición:"
+
+#: docs/java/tape.md
+msgid "A null argument is a `NullPointerException`: give an empty array for a KAD that the tape does not have. [The example](1) makes the key of a tape and finds it."
+msgstr "Un argumento nulo es una `NullPointerException`: da un array vacío para un KAD que la cinta no tiene. [El ejemplo](1) crea la clave de una cinta y la encuentra."
 
 #: docs/java/transfer.md
 msgid "Moving the keys of a server to another, in Java"

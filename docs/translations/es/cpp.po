@@ -2989,6 +2989,18 @@ msgstr "El *key transfer blob*, para `az keyvault key import --byok-file`. Neces
 msgid "An empty `kek_id` is none given. A `Client` is for one call at a time; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS: `WRAPPING_KEY` names the file with the public key."
 msgstr "Un `kek_id` vacío es no dar ninguno. Un `Client` es para una llamada a la vez; en un programa con un [pool](1), usa uno de él. [El ejemplo](2) crea una clave en el KMS y escribe el fichero para AWS: `WRAPPING_KEY` nombra el fichero con la clave pública."
 
+#: docs/cpp/tape.md
+msgid "The keys of tapes, in C++"
+msgstr "Las claves de cintas, en C++"
+
+#: docs/cpp/tape.md
+msgid "`TapeFormat` is `Lto`, `Lto4`, `Lto5`, `Lto6` or `Lto7` ([the formats](1)). They are in `kmipkit/tape.hpp`, which `kmipkit/kmipkit.hpp` includes."
+msgstr "`TapeFormat` es `Lto`, `Lto4`, `Lto5`, `Lto6` o `Lto7` ([los formatos](1)). Están en `kmipkit/tape.hpp`, que incluye `kmipkit/kmipkit.hpp`."
+
+#: docs/cpp/tape.md
+msgid "[The example](1) makes the key of a tape and finds it."
+msgstr "[El ejemplo](1) crea la clave de una cinta y la encuentra."
+
 #: docs/cpp/transfer.md
 msgid "Moving the keys of a server to another, in C++"
 msgstr "Trasladar las claves de un servidor a otro, en C++"

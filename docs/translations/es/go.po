@@ -918,8 +918,8 @@ msgid "PEM files with the certificate this end presents and its key."
 msgstr "Ficheros PEM con el certificado que presenta este extremo y su clave."
 
 #: bindings/go/examples/README.md
-msgid "Without a server of your own, the test server of the repository answers `quickstart`, `batch`, `reencrypt`, `pool`, `async_pool`, `diagnostics`, `request_hook`, `telemetry`, `config_secret` (with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles` (its HTTPS port as the second server of `profiles`), and its `--identity` ports `envelope` and `field_encryption`. The first server carries out *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)). `sign`, `certificate`, `encrypt` and `wrap_export` need what it does not have (key pairs, *Sign*, AES-GCM, key wrapping, certificates); for `post_quantum`, `jwt`, `tls_key`, `byok` and `transfer`, the tests of the binding start others of its servers; `connect` and `key_lifecycle` have not been run against it. [The first request](2) says how to start it, and shows what the quickstart prints."
-msgstr "Sin un servidor tuyo, el servidor de pruebas del repositorio responde a `quickstart`, `batch`, `reencrypt`, `pool`, `async_pool`, `diagnostics`, `request_hook`, `telemetry`, `config_secret` (con `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) y `profiles` (con su puerto HTTPS como el segundo servidor de `profiles`), y sus puertos de `--identity`, a `envelope` y `field_encryption`. El primer servidor ejecuta *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* y *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* y *Decrypt* (un XOR con la clave, no un cifrado de verdad), *Discover Versions* y *Query* (sin decir qué producto es) ([cómo](1)). `sign`, `certificate`, `encrypt` y `wrap_export` necesitan lo que él no tiene (pares de claves, *Sign*, AES-GCM, envolver claves, certificados); para `post_quantum`, `jwt`, `tls_key`, `byok` y `transfer`, las pruebas del binding arrancan otros de sus servidores; `connect` y `key_lifecycle` no se han ejecutado contra él. [La primera petición](2) dice cómo se arranca, y enseña lo que imprime el programa de inicio rápido."
+msgid "Without a server of your own, the test server of the repository answers `quickstart`, `batch`, `reencrypt`, `tape`, `pool`, `async_pool`, `diagnostics`, `request_hook`, `telemetry`, `config_secret` (with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles` (its HTTPS port as the second server of `profiles`), and its `--identity` ports `envelope` and `field_encryption`. The first server carries out *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)). `sign`, `certificate`, `encrypt` and `wrap_export` need what it does not have (key pairs, *Sign*, AES-GCM, key wrapping, certificates); for `post_quantum`, `jwt`, `tls_key`, `byok` and `transfer`, the tests of the binding start others of its servers; `connect` and `key_lifecycle` have not been run against it. [The first request](2) says how to start it, and shows what the quickstart prints."
+msgstr "Sin un servidor tuyo, el servidor de pruebas del repositorio responde a `quickstart`, `batch`, `reencrypt`, `tape`, `pool`, `async_pool`, `diagnostics`, `request_hook`, `telemetry`, `config_secret` (con `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) y `profiles` (con su puerto HTTPS como el segundo servidor de `profiles`), y sus puertos de `--identity`, a `envelope` y `field_encryption`. El primer servidor ejecuta *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* y *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* y *Decrypt* (un XOR con la clave, no un cifrado de verdad), *Discover Versions* y *Query* (sin decir qué producto es) ([cómo](1)). `sign`, `certificate`, `encrypt` y `wrap_export` necesitan lo que él no tiene (pares de claves, *Sign*, AES-GCM, envolver claves, certificados); para `post_quantum`, `jwt`, `tls_key`, `byok` y `transfer`, las pruebas del binding arrancan otros de sus servidores; `connect` y `key_lifecycle` no se han ejecutado contra él. [La primera petición](2) dice cómo se arranca, y enseña lo que imprime el programa de inicio rápido."
 
 #: bindings/go/examples/README.md
 msgid "Every example removes what it creates (`listener` creates nothing). When one fails it prints the kind of error and what happened, the reason the server gave if it was the server that refused, and, when the library can tell, a hint of what to check."
@@ -942,8 +942,8 @@ msgid "The test server of the repository, in the tests of the binding"
 msgstr "El servidor de pruebas del repositorio, en las pruebas del binding"
 
 #: bindings/go/examples/README.md
-msgid "`quickstart`, `batch`, `reencrypt`, `request_hook` and `profiles` run and print what [the guide](1) shows; `config_secret`, `envelope`, `field_encryption`, `post_quantum`, `jwt`, `tls_key`, `byok`, `transfer` and `probe` run too; a test plays a server against `listener`."
-msgstr "`quickstart`, `batch`, `reencrypt`, `request_hook` y `profiles` se ejecutan e imprimen lo que enseña [la guía](1); también se ejecutan `config_secret`, `envelope`, `field_encryption`, `post_quantum`, `jwt`, `tls_key`, `byok`, `transfer` y `probe`; una prueba hace de servidor contra `listener`."
+msgid "`quickstart`, `batch`, `reencrypt`, `request_hook` and `profiles` run and print what [the guide](1) shows; `config_secret`, `envelope`, `field_encryption`, `post_quantum`, `jwt`, `tls_key`, `byok`, `tape`, `transfer` and `probe` run too; a test plays a server against `listener`."
+msgstr "`quickstart`, `batch`, `reencrypt`, `request_hook` y `profiles` se ejecutan e imprimen lo que enseña [la guía](1); también se ejecutan `config_secret`, `envelope`, `field_encryption`, `post_quantum`, `jwt`, `tls_key`, `byok`, `tape`, `transfer` y `probe`; una prueba hace de servidor contra `listener`."
 
 #: bindings/go/README.md
 msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and 3.0) for Go 1.24 and later: every operation, over TLS or HTTPS, in TTLV, JSON or XML, with batches, a pool of connections for goroutines, an asynchronous pool, and what a server sends to the client. It is the C library of KMIPKit called through cgo, with nothing outside Go's standard library."
@@ -5116,6 +5116,26 @@ msgstr "Falta `kekID` para Azure, o se da para otra nube. No se envió nada"
 #: docs/go/byok.md
 msgid "`kekID` is empty for AWS and Google: here an empty one is none given. A `Client` is for one call at a time; in a program with a [pool](1), use one of it. [The example](2) makes a key in the KMS and writes the file for AWS:"
 msgstr "`kekID` está vacío para AWS y Google: aquí, uno vacío es que no se da ninguno. Un `Client` es para una llamada a la vez; en un programa con un [pool](1), usa uno de él. [El ejemplo](2) crea una clave en el KMS y escribe el fichero para AWS:"
+
+#: docs/go/tape.md
+msgid "The keys of tapes, in Go"
+msgstr "Las claves de cintas, en Go"
+
+#: docs/go/tape.md
+msgid "There are three functions. They ask nothing of the KMS: two of them give a list of attributes, to which the program adds the rest of the request. To make the key:"
+msgstr "Hay tres funciones. No piden nada al KMS: dos de ellas dan una lista de atributos, a la que el programa añade lo demás de la petición. Para crear la clave:"
+
+#: docs/go/tape.md
+msgid "**Look at the error before you send**: the attributes are nil then, and a *Locate* without attributes finds every key."
+msgstr "**Mira el error antes de enviar**: los atributos son entonces nil, y un *Locate* sin atributos encuentra todas las claves."
+
+#: docs/go/tape.md
+msgid "`TapeFormat` is `TapeFormatLTO`, `TapeFormatLTO4`, `TapeFormatLTO5`, `TapeFormatLTO6` or `TapeFormatLTO7` ([the formats](1)). There is no default: 0 is refused. A nil KAD is an empty one."
+msgstr "`TapeFormat` es `TapeFormatLTO`, `TapeFormatLTO4`, `TapeFormatLTO5`, `TapeFormatLTO6` o `TapeFormatLTO7` ([los formatos](1)). No hay ninguno por defecto: el 0 se rechaza. Un KAD nil es uno vacío."
+
+#: docs/go/tape.md
+msgid "[The example](1) makes the key of a tape and finds it:"
+msgstr "[El ejemplo](1) crea la clave de una cinta y la encuentra:"
 
 #: docs/go/transfer.md
 msgid "Moving the keys of a server to another, in Go"

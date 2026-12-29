@@ -3178,6 +3178,10 @@ msgid "For programs that speak PKCS#11 to a module that is behind a KMIP server.
 msgstr "Para programas que hablan PKCS#11 con un módulo que está detrás de un servidor KMIP. La petición lleva el número de la función y sus parámetros como bytes, codificados como dice el *perfil PKCS#11* de KMIP; la respuesta, la salida como bytes y el código de retorno. La biblioteca los lleva y no los lee."
 
 #: docs/rust/operations/pkcs11.md
+msgid "The number of each function and of each return code is a constant of the library. In JSON and XML both are written as that number, in hexadecimal, and read by their name in PKCS#11 too: `C_Initialize`, `OK`."
+msgstr "El número de cada función y de cada código de retorno es una constante de la biblioteca. En JSON y XML los dos se escriben como ese número, en hexadecimal, y se leen también por su nombre en PKCS#11: `C_Initialize`, `OK`."
+
+#: docs/rust/operations/pkcs11.md
 msgid "This calls `C_Initialize`, the first function of PKCS#11, and reads its return code. A function is named by its place in the list of functions of PKCS#11, which starts at 1: `Pkcs11Function` has them all."
 msgstr "Esto llama a `C_Initialize`, la primera función de PKCS#11, y lee su código de retorno. Una función se nombra por su puesto en la lista de funciones de PKCS#11, que empieza en 1: `Pkcs11Function` las tiene todas."
 

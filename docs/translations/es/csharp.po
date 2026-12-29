@@ -5161,6 +5161,14 @@ msgstr "`Byok.Wrap` recibe el identificador de la clave en el KMS y la clave pú
 msgid "The key transfer blob, for `az keyvault key import --byok-file`. It needs one argument more, `kekId`, the `kid` of the key exchange key, with its version: `Byok.Wrap(client, key, Cloud.Azure, wrappingKey, kekId)`"
 msgstr "El *key transfer blob*, para `az keyvault key import --byok-file`. Necesita un argumento más, `kekId`, el `kid` de la clave de intercambio de claves, con su versión: `Byok.Wrap(client, key, Cloud.Azure, wrappingKey, kekId)`"
 
+#: docs/csharp/tape.md
+msgid "The keys of tapes, in C#"
+msgstr "Las claves de cintas, en C#"
+
+#: docs/csharp/tape.md
+msgid "A null argument is an `ArgumentNullException`: give an empty array for a KAD that the tape does not have. [The example](1) makes the key of a tape and finds it:"
+msgstr "Un argumento nulo es una `ArgumentNullException`: da un array vacío para un KAD que la cinta no tiene. [El ejemplo](1) crea la clave de una cinta y la encuentra:"
+
 #: docs/csharp/transfer.md
 msgid "Moving the keys of a server to another, in C#"
 msgstr "Trasladar las claves de un servidor a otro, en C#"
