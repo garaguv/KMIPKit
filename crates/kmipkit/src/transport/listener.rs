@@ -122,7 +122,8 @@ pub struct ListenerConfig {
     /// `None`: [`DEFAULT_MESSAGE_TIMEOUT`], or the `timeout` if it is longer.
     message_timeout: Option<Option<Duration>>,
     accept_timeout: Option<Duration>,
-    limits: Limits,
+    /// `None`: not said.
+    limits: Option<Limits>,
     names: Naming,
     hand_over_unreadable: bool,
     minimum_version: TlsVersion,
@@ -154,7 +155,7 @@ impl ListenerConfig {
             max_handshakes_per_address: DEFAULT_MAX_HANDSHAKES_PER_ADDRESS,
             message_timeout: None,
             accept_timeout: Some(DEFAULT_ACCEPT_TIMEOUT),
-            limits: Limits::default(),
+            limits: None,
             names: Naming::default(),
             hand_over_unreadable: false,
             minimum_version: TlsVersion::Tls12,
@@ -438,6 +439,14 @@ impl ListenerConfig {
         self
     }
 
+    /// The same settings, with `limits` unless the program said its own: for a
+    /// central server of policies, whose clients send little.
+    #[doc(hidden)]
+    pub fn limits_unless_said(mut self, limits: Limits) -> ListenerConfig {
+        self.limits.get_or_insert(limits);
+        self
+    }
+
     /// The same settings, with the default of each time that is zero: for a
     /// central server of policies, whose options at zero are not given.
     #[doc(hidden)]
@@ -457,7 +466,7 @@ impl ListenerConfig {
 
     /// The largest request accepted (see [`Limits`]).
     pub fn limits(mut self, limits: Limits) -> ListenerConfig {
-        self.limits = limits;
+        self.limits = Some(limits);
         self
     }
 
@@ -618,7 +627,7 @@ impl fmt::Debug for ListenerConfig {
             )
             .field("message_timeout", &self.message_timeout)
             .field("accept_timeout", &self.accept_timeout)
-            .field("limits", &self.limits)
+            .field("limits", &self.limits.unwrap_or_default())
             .field("names", &self.names)
             .field("hand_over_unreadable", &self.hand_over_unreadable)
             .field("minimum_version", &self.minimum_version)
@@ -1582,7 +1591,7 @@ impl Connection {
             ahead: Ahead::default(),
             message_timeout: config.message_limit(),
             framing: config.framing.clone(),
-            limits: config.limits,
+            limits: config.limits.unwrap_or_default(),
             names: config.names.clone(),
             hand_over_unreadable: config.hand_over_unreadable,
             pending: None,
