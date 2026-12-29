@@ -42,10 +42,8 @@ msgid "Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](1)). A c
 msgstr "純粋な Go ではありません。`CGO_ENABLED=0` ではビルドできません（[cgo とその代償](1)）。暗号ライブラリでもなく、計算するのはサーバーです。例外は、プログラムの中で作る、[エンベロープ](2)がシールするデータと、[ブラインドインデックス](3)のフィンガープリントです。KMIP サーバーでもありません。"
 
 #: docs/go.md
-#, fuzzy
-#| msgid "Version 1.5.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.5.1`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.6.0`, fetched by `go get` ([installing](1)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](2); a program needs a `kmipkit_c` of the ABI it was built for ([releases](3)). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "バージョン 1.5.1（`kmipkit.ModuleVersion`。最初の安定版は 1.0.0）: `go get` が取得するタグ `bindings/go/v1.5.1` です（[インストール](1)）。それぞれのリリースはタグ `bindings/go/vX.Y.Z` で、[変更履歴](2)があります。プログラムには、ビルドの対象の ABI の `kmipkit_c` が必要です（[リリース](3)）。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
+msgstr "バージョン 1.6.0（`kmipkit.ModuleVersion`。最初の安定版は 1.0.0）: `go get` が取得するタグ `bindings/go/v1.6.0` です（[インストール](1)）。それぞれのリリースはタグ `bindings/go/vX.Y.Z` で、[変更履歴](2)があります。プログラムには、ビルドの対象の ABI の `kmipkit_c` が必要です（[リリース](3)）。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
 
 #: docs/go.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Node.js](7)."
@@ -332,10 +330,8 @@ msgid "The package imports nothing outside the standard library: `go.mod` has no
 msgstr "パッケージは、標準ライブラリのほかに何もインポートしません。`go.mod` に `require` はありません。"
 
 #: docs/go/install.md
-#, fuzzy
-#| msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.5.1`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
 msgid "The module is released by tags `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of its repository); the first was `bindings/go/v0.1.0`, the latest is `bindings/go/v1.6.0`. Two things are needed: the Go package, which `go get` fetches, and the native library `kmipkit_c`, which `go get` does not fetch (a Go module cannot carry it without making every download of the repository heavy). From 1.1.0 on one command fetches it:"
-msgstr "モジュールは、タグ `bindings/go/vX.Y.Z`（リポジトリのサブディレクトリにあるモジュールに Go が求める形）でリリースされます。最初は `bindings/go/v0.1.0`、最新は `bindings/go/v1.5.1` です。必要なものは 2 つです: `go get` が取得する Go のパッケージと、`go get` が取得しないネイティブライブラリ `kmipkit_c`（Go モジュールに入れると、リポジトリのダウンロードがすべて重くなってしまいます）。1.1.0 以降は、1 つのコマンドで取得できます。"
+msgstr "モジュールは、タグ `bindings/go/vX.Y.Z`（リポジトリのサブディレクトリにあるモジュールに Go が求める形）でリリースされます。最初は `bindings/go/v0.1.0`、最新は `bindings/go/v1.6.0` です。必要なものは 2 つです: `go get` が取得する Go のパッケージと、`go get` が取得しないネイティブライブラリ `kmipkit_c`（Go モジュールに入れると、リポジトリのダウンロードがすべて重くなってしまいます）。1.1.0 以降は、1 つのコマンドで取得できます。"
 
 #: docs/go/install.md
 msgid "On Linux the library uses the system's OpenSSL 3 (`libssl.so.3`), which must be installed; on macOS and Windows it carries its own. To run with a FIPS provider: [FIPS 140](1). `kmipkit.OpenSSLVersion()` returns which OpenSSL the program runs with."
@@ -378,10 +374,8 @@ msgid "It is written with the standard library only, and builds without cgo and 
 msgstr "標準ライブラリだけで書かれていて、cgo も C ライブラリもなしでビルドできます。行うことを手で行う方法は、次の節にあります。"
 
 #: docs/go/install.md
-#, fuzzy
-#| msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.5.1`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.5.1-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.5.1-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.5.1 are of ABI 2, the ABI the module 1.5.1 is built for: it does not compile against the headers of a library before 1.5.0, of ABI 1. Take the library 1.5.1. That of 1.5.0 works too, without what 1.5.1 [corrects in it](4). No Rust, cargo or clone is needed:"
 msgid "Each release of the C library, `c-vX.Y.Z` (the latest is `c-v1.6.0`), has an archive per platform on its [GitHub release](1): `kmipkit_c-1.6.0-<platform>.tar.gz` for `linux-x86_64`, `linux-aarch64`, `macos-arm64` and `macos-x86_64`, and `kmipkit_c-1.6.0-windows-x86_64.zip` ([what it holds](2), [how to check a download](3)). The archives of 1.6.0 are of ABI 2, the ABI the module 1.6.0 is built for. The module does not compile against the headers of an earlier library, which has not all the functions it calls. No Rust, cargo or clone is needed:"
-msgstr "C ライブラリのそれぞれのリリース `c-vX.Y.Z`（最新は `c-v1.5.1`）には、[GitHub のリリース](1)に、プラットフォームごとのアーカイブがあります: `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64` 用の `kmipkit_c-1.5.1-<platform>.tar.gz` と、`kmipkit_c-1.5.1-windows-x86_64.zip`（[入っているもの](2)、[ダウンロードの照合方法](3)）。1.5.1 のアーカイブの ABI は 2 で、モジュール 1.5.1 のビルドの対象の ABI です。1.5.0 より前の、ABI 1 のライブラリのヘッダーではコンパイルできません。ライブラリ 1.5.1 を使ってください。1.5.0 のものも動作しますが、1.5.1 が[その中で修正したもの](4)は含まれません。Rust も cargo もクローンも必要ありません。"
+msgstr "C ライブラリのそれぞれのリリース `c-vX.Y.Z`（最新は `c-v1.6.0`）には、[GitHub のリリース](1)に、プラットフォームごとのアーカイブがあります: `linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64` 用の `kmipkit_c-1.6.0-<platform>.tar.gz` と、`kmipkit_c-1.6.0-windows-x86_64.zip`（[入っているもの](2)、[ダウンロードの照合方法](3)）。1.6.0 のアーカイブの ABI は 2 で、モジュール 1.6.0 のビルドの対象の ABI です。以前のライブラリには、モジュールが呼び出す関数がすべてはないので、そのヘッダーではコンパイルできません。Rust も cargo もクローンも必要ありません。"
 
 #: docs/go/install.md
 msgid "Unpack it anywhere, and point pkg-config at its `lib/pkgconfig`. Its `kmipkit.pc` finds the headers and the library from where it is, but adds no rpath, so the program must also be told where the library is when it runs: with an rpath written into it when it is linked, or, on Linux, with `LD_LIBRARY_PATH` each time it runs. On macOS the library is named `@rpath/libkmipkit_c.2.dylib`, so the rpath is the way. With `<archive>` the directory it was unpacked into:"
@@ -396,10 +390,8 @@ msgid "The Linux archives link the system's OpenSSL 3 (`libssl.so.3`), which mus
 msgstr "Linux のアーカイブはシステムの OpenSSL 3（`libssl.so.3`）にリンクするので、インストールされていなければなりません。macOS と Windows のアーカイブは OpenSSL を内蔵しています。Windows のアーカイブに `kmipkit.pc` はありません。[Windows の場合](1)のようにタグ `kmipkit_manual` でビルドし、`include/` を `CGO_CFLAGS` に、`bin/kmipkit_c.dll` を `CGO_LDFLAGS` に、`bin/` を `PATH` に指定してください（アーカイブでは試していません。CI は、Windows で cargo を使ってライブラリをビルドします）。ライブラリの取得元を変えた後は、`go build -a` で 1 回ビルドしてください（[ビルドキャッシュ](2)）。"
 
 #: docs/go/install.md
-#, fuzzy
-#| msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.5.1`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
 msgid "For a platform without an archive, a library with other features, or a change not released yet: build it from a clone, at the tag of a release (`c-v1.6.0`) or at `main`. It needs Rust 1.94 or later and OpenSSL 3 with its headers ([platforms.md](1))."
-msgstr "アーカイブのないプラットフォーム、ほかの機能を持つライブラリ、まだリリースされていない変更では、クローンから、リリースのタグ（`c-v1.5.1`）または `main` でビルドしてください。Rust 1.94 以降と、ヘッダーを含む OpenSSL 3 が必要です（[platforms.md](1)）。"
+msgstr "アーカイブのないプラットフォーム、ほかの機能を持つライブラリ、まだリリースされていない変更では、クローンから、リリースのタグ（`c-v1.6.0`）または `main` でビルドしてください。Rust 1.94 以降と、ヘッダーを含む OpenSSL 3 が必要です（[platforms.md](1)）。"
 
 #: docs/go/install.md
 msgid "`make install` builds the library for release with cargo and installs the headers, the shared library named for its ABI (`libkmipkit_c.so.2`, and the link `libkmipkit_c.so`; macOS `libkmipkit_c.2.dylib` and `libkmipkit_c.dylib`), `libkmipkit_c.a`, and `lib/pkgconfig/kmipkit.pc` ([the C guide](1) has the details). With the default `PREFIX=/usr/local` (and `sudo`), pkg-config and the system's loader already look there; under another prefix, say where:"
@@ -410,10 +402,8 @@ msgid "The package, with go get"
 msgstr "go get によるパッケージ"
 
 #: docs/go/install.md
-#, fuzzy
-#| msgid "`@v1.5.1` is the tag `bindings/go/v1.5.1`, published with 1.5.1. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
 msgid "`@v1.6.0` is the tag `bindings/go/v1.6.0`, published with 1.6.0. When it made the tag, the release workflow asked proxy.golang.org for the version, so that the proxy keeps it and pkg.go.dev lists it ([releases](1)). With no version, `go get` takes the newest release. `@main`, or `@<commit>`, takes a commit that is not released, as a pseudo-version (for a commit after the tag, `v1.4.1-0.<date and time>-<commit>`), and needs a native library built from the same commit."
-msgstr "`@v1.5.1` は、1.5.1 とともに公開されたタグ `bindings/go/v1.5.1` です。タグを作ったとき、リリースのワークフローが proxy.golang.org にそのバージョンを求めたので、プロキシがそれを保持し、pkg.go.dev に載ります（[リリース](1)）。バージョンを指定しなければ、`go get` は最新のリリースを使います。`@main` または `@<commit>` は、リリースされていないコミットを擬似バージョン（タグの後のコミットでは `v1.4.1-0.<date and time>-<commit>`）として使い、同じコミットからビルドしたネイティブライブラリが必要です。"
+msgstr "`@v1.6.0` は、1.6.0 とともに公開されたタグ `bindings/go/v1.6.0` です。タグを作ったとき、リリースのワークフローが proxy.golang.org にそのバージョンを求めたので、プロキシがそれを保持し、pkg.go.dev に載ります（[リリース](1)）。バージョンを指定しなければ、`go get` は最新のリリースを使います。`@main` または `@<commit>` は、リリースされていないコミットを擬似バージョン（タグの後のコミットでは `v1.4.1-0.<date and time>-<commit>`）として使い、同じコミットからビルドしたネイティブライブラリが必要です。"
 
 #: docs/go/install.md
 msgid "`go get` brings only the Go package: until the native library is installed, `go build` stops with `Package kmipkit was not found in the pkg-config search path` ([troubleshooting](1))."
@@ -988,10 +978,8 @@ msgid "The guide is [`docs/go.md`](1); the examples, one program per task, are i
 msgstr "ガイドは [`docs/go.md`](1)、作業ごとに 1 つのプログラムのサンプルは [`examples`](2) にあります。すべての型と関数のリファレンスは `go doc` にあります。"
 
 #: bindings/go/README.md
-#, fuzzy
-#| msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.5.1`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
 msgid "Two parts: the Go package, which `go get` fetches, and the native library `kmipkit_c`, of ABI 2: the archive of a release of the C library (`c-v1.6.0`, for Linux x86-64 and arm64, macOS arm64 and x86-64, and Windows x86-64), or built from a clone of the repository (Rust 1.94 and OpenSSL 3 with its headers). It is found with pkg-config (`kmipkit.pc`), or with the build tag `kmipkit_manual` and `CGO_CFLAGS`/`CGO_LDFLAGS`. A C compiler is needed, as for any cgo package: without one Go turns cgo off, and the build stops with `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler`."
-msgstr "2 つの部分があります: `go get` が取得する Go のパッケージと、ABI 2 のネイティブライブラリ `kmipkit_c`。後者は、C ライブラリのリリースのアーカイブ（`c-v1.5.1`。Linux x86-64 と arm64、macOS arm64 と x86-64、Windows x86-64 用）、またはリポジトリのクローンからビルドしたもの（Rust 1.94 と、ヘッダーを含む OpenSSL 3）です。pkg-config（`kmipkit.pc`）、またはビルドタグ `kmipkit_manual` と `CGO_CFLAGS`/`CGO_LDFLAGS` で見つけます。ほかの cgo パッケージと同じく、C コンパイラーが必要です。なければ Go は cgo を無効にし、ビルドは `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler` で止まります。"
+msgstr "2 つの部分があります: `go get` が取得する Go のパッケージと、ABI 2 のネイティブライブラリ `kmipkit_c`。後者は、C ライブラリのリリースのアーカイブ（`c-v1.6.0`。Linux x86-64 と arm64、macOS arm64 と x86-64、Windows x86-64 用）、またはリポジトリのクローンからビルドしたもの（Rust 1.94 と、ヘッダーを含む OpenSSL 3）です。pkg-config（`kmipkit.pc`）、またはビルドタグ `kmipkit_manual` と `CGO_CFLAGS`/`CGO_LDFLAGS` で見つけます。ほかの cgo パッケージと同じく、C コンパイラーが必要です。なければ Go は cgo を無効にし、ビルドは `kmipkit needs cgo: set CGO_ENABLED=1 and install a C compiler` で止まります。"
 
 #: bindings/go/README.md
 msgid "From 1.1.0 on the command `kmipkit-library` fetches that archive for your platform, checks it against the release's `SHA256SUMS`, unpacks it in your cache and prints what to set (it needs neither cgo nor the library):"
@@ -1002,20 +990,16 @@ msgid "The archive can also be taken by hand ([installing](1))."
 msgstr "アーカイブは手で取得することもできます（[インストール](1)）。"
 
 #: bindings/go/README.md
-#, fuzzy
-#| msgid "`go get` fetches the tag `bindings/go/v1.5.1`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
 msgid "`go get` fetches the tag `bindings/go/v1.6.0`, through the default module proxy or from Git itself (`GOPROXY=direct`), with Go 1.24 and later. It brings only the Go package: `go build` needs the native library above, found with pkg-config. The library built from source, and a clone with a `replace` for changes not released yet, work as well. All of it, with Windows, the build tags, static linking, cross-compiling and the race detector, is in [installing and building](1)."
-msgstr "`go get` は、Go 1.24 以降で、デフォルトのモジュールプロキシ、または Git 自体（`GOPROXY=direct`）から、タグ `bindings/go/v1.5.1` を取得します。入るのは Go のパッケージだけです。`go build` には、pkg-config で見つかる、上のネイティブライブラリが必要です。ソースからビルドしたライブラリと、まだリリースされていない変更のために `replace` を使うクローンも動作します。Windows、ビルドタグ、静的リンク、クロスコンパイル、レースディテクターも含めて、すべて[インストールとビルド](1)にあります。"
+msgstr "`go get` は、Go 1.24 以降で、デフォルトのモジュールプロキシ、または Git 自体（`GOPROXY=direct`）から、タグ `bindings/go/v1.6.0` を取得します。入るのは Go のパッケージだけです。`go build` には、pkg-config で見つかる、上のネイティブライブラリが必要です。ソースからビルドしたライブラリと、まだリリースされていない変更のために `replace` を使うクローンも動作します。Windows、ビルドタグ、静的リンク、クロスコンパイル、レースディテクターも含めて、すべて[インストールとビルド](1)にあります。"
 
 #: bindings/go/README.md
 msgid "`operations_gen.go`, `constants_gen.go` and `hints_gen.go` are generated by `cargo xtask go`, from the same source as the C header and from the headers: never edit them. The tests start the fake servers with the workspace's `crates/kmipkit-test-server`, which they build with cargo."
 msgstr "`operations_gen.go`、`constants_gen.go`、`hints_gen.go` は、C のヘッダーと同じソースとヘッダーから `cargo xtask go` が生成します。決して編集しないでください。テストは、cargo でビルドする、ワークスペースの `crates/kmipkit-test-server` で擬似サーバーを起動します。"
 
 #: bindings/go/README.md
-#, fuzzy
-#| msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.5.1), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.5.1. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
 msgid "The module has its own version, `ModuleVersion` in [`version.go`](1) (1.6.0), released as a tag `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory of the repository) by CI ([releases](2)); what changes is in the [changelog](3). The first release was 0.1.0, the latest is 1.6.0. The C library has its own version; what must match is its ABI (`kmipkit.ABI`, 2): a program run with a library of another ABI stops when it starts ([stability](4)). Apache-2.0, by the KMIPKit contributors ([`LICENSE`](5))."
-msgstr "モジュールには独自のバージョン、[`version.go`](1) の `ModuleVersion`（1.5.1）があり、CI がタグ `bindings/go/vX.Y.Z`（リポジトリのサブディレクトリにあるモジュールに Go が求める形）としてリリースします（[リリース](2)）。変更は[変更履歴](3)にあります。最初のリリースは 0.1.0、最新は 1.5.1 です。C ライブラリには独自のバージョンがあり、一致しなければならないのは ABI（`kmipkit.ABI`、2）です。別の ABI のライブラリで実行したプログラムは、起動時に止まります（[安定性](4)）。Apache-2.0、KMIPKit contributors によるものです（[`LICENSE`](5)）。"
+msgstr "モジュールには独自のバージョン、[`version.go`](1) の `ModuleVersion`（1.6.0）があり、CI がタグ `bindings/go/vX.Y.Z`（リポジトリのサブディレクトリにあるモジュールに Go が求める形）としてリリースします（[リリース](2)）。変更は[変更履歴](3)にあります。最初のリリースは 0.1.0、最新は 1.6.0 です。C ライブラリには独自のバージョンがあり、一致しなければならないのは ABI（`kmipkit.ABI`、2）です。別の ABI のライブラリで実行したプログラムは、起動時に止まります（[安定性](4)）。Apache-2.0、KMIPKit contributors によるものです（[`LICENSE`](5)）。"
 
 #: docs/go/connecting.md
 msgid "Part of the [Go guide](1). The program to start from is [`examples/connect`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
@@ -1906,10 +1890,8 @@ msgid "Every mask is a type whose bits combine with `|`: `CryptographicUsageMask
 msgstr "すべてのマスクは、ビットを `|` で組み合わせる型です: `CryptographicUsageMaskEncrypt | CryptographicUsageMaskDecrypt` は `Encrypt | Decrypt` と表示されます。"
 
 #: docs/go/requests.md
-#, fuzzy
-#| msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.5.1`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
 msgid "At run time, `ValueName(tag, value)` names a value of the enumeration (or a bit of the mask) a tag holds, and `DescribeMask(tag, bits)` names every bit, both from a number. `LibraryVersion()` is the version of the native library (`1.6.0`), `LibraryPath()` (from 1.3.0 on) its file, `ABIVersion()` its binary interface (`2`, which must be `ABI`), and `ModuleVersion` the version of this module."
-msgstr "実行時には、`ValueName(tag, value)` が、タグが持つ列挙型の値（またはマスクのビット）の名前を、`DescribeMask(tag, bits)` がすべてのビットの名前を、どちらも番号から返します。`LibraryVersion()` はネイティブライブラリのバージョン（`1.5.1`）、`LibraryPath()`（1.3.0 以降）はそのファイル、`ABIVersion()` はそのバイナリインターフェイス（`2`。`ABI` と等しくなければなりません）、`ModuleVersion` はこのモジュールのバージョンです。"
+msgstr "実行時には、`ValueName(tag, value)` が、タグが持つ列挙型の値（またはマスクのビット）の名前を、`DescribeMask(tag, bits)` がすべてのビットの名前を、どちらも番号から返します。`LibraryVersion()` はネイティブライブラリのバージョン（`1.6.0`）、`LibraryPath()`（1.3.0 以降）はそのファイル、`ABIVersion()` はそのバイナリインターフェイス（`2`。`ABI` と等しくなければなりません）、`ModuleVersion` はこのモジュールのバージョンです。"
 
 #: docs/go/shortcuts.md
 msgid "Shortcuts: the Rust calls in Go"
@@ -3032,10 +3014,8 @@ msgid "A panic of the Rust library is not a crash: it becomes an error of the ki
 msgstr "Rust ライブラリのパニックはクラッシュではなく、種類 `INTERNAL` のエラーになります。"
 
 #: docs/go/troubleshooting.md
-#, fuzzy
-#| msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.5.1`, or a pseudo-version for a commit not released)."
 msgid "The version and ABI of the native library, `kmipkit.LibraryVersion()` and `kmipkit.ABIVersion()`; where the library came from (the archive of a C release, with its platform, or the commit it was built from: `git rev-parse HEAD` in the clone); and the module's version as `go.mod` has it (`v1.6.0`, or a pseudo-version for a commit not released)."
-msgstr "ネイティブライブラリのバージョンと ABI、`kmipkit.LibraryVersion()` と `kmipkit.ABIVersion()`。ライブラリの出どころ（C のリリースのアーカイブとそのプラットフォーム、またはビルドしたコミット: クローンで `git rev-parse HEAD`）。`go.mod` にあるモジュールのバージョン（`v1.5.1`、またはリリースされていないコミットの擬似バージョン）。"
+msgstr "ネイティブライブラリのバージョンと ABI、`kmipkit.LibraryVersion()` と `kmipkit.ABIVersion()`。ライブラリの出どころ（C のリリースのアーカイブとそのプラットフォーム、またはビルドしたコミット: クローンで `git rev-parse HEAD`）。`go.mod` にあるモジュールのバージョン（`v1.6.0`、またはリリースされていないコミットの擬似バージョン）。"
 
 #: docs/go/troubleshooting.md
 msgid "`go version`, `go env CGO_ENABLED CC`, the system and processor, the OpenSSL the library runs with (`kmipkit.OpenSSLVersion()`), and from 1.3.0 on the file that was loaded (`kmipkit.LibraryPath()`)."
@@ -4254,8 +4234,8 @@ msgid "**`Close` of a lent client gives its connection back.** A client that is 
 msgstr "**貸し出されたクライアントの `Close` は、接続を戻します。** 決して閉じられないクライアントは、ガベージコレクターが見つけたときに戻りますが、それはずっと後のことがあります。それまで、プールの接続は 1 つ少なくなります。"
 
 #: docs/go/concurrency.md
-msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many are open and free, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
-msgstr "**`Size`** はプールが持てる最大の接続の数、**`Idle`** は開いていて空いている数、**`InUse`**（1.2.0 以降）は貸し出している数です。プールが閉じられると、3 つとも 0 です。**`Closed`**（1.3.0 以降）は、閉じられているかどうかです。"
+msgid "**`Size`** is the most connections the pool may have, **`Idle`** how many nobody is using, and **`InUse`** (from 1.2.0 on) how many are lent. All three are 0 once the pool is closed. **`Closed`** (from 1.3.0 on) is whether it is."
+msgstr "**`Size`** はプールが持てる最大の接続の数、**`Idle`** は誰も使っていない数、**`InUse`**（1.2.0 以降）は貸し出している数です。プールが閉じられると、3 つとも 0 です。**`Closed`**（1.3.0 以降）は、閉じられているかどうかです。"
 
 #: docs/go/concurrency.md
 msgid "**`ValidateRequest` and `PreviewRequest`** are those of a client ([diagnostics](1)) for a request that would go through the pool. They take no connection, send nothing and do not wait: the request is checked for the version the pool's first connection agreed on."
@@ -5946,16 +5926,12 @@ msgid "Part of the [Go guide](1). What can be relied on today, what can change, 
 msgstr "[Go のガイド](1)の一部です。今日頼れるもの、変わる可能性のあるもの、それにどう対応するかを説明します。すべての言語に共通の、プロジェクトのリリース、バージョン、約束は、[リリース](2)と[ガバナンス](3)にあります。このページは、それらが Go のプログラムにとって何を意味するかです。"
 
 #: docs/go/stability.md
-#, fuzzy
-#| msgid "`1.5.1`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.5.1` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.5.1` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
 msgid "`1.6.0`, the module's own: `ModuleVersion` in `bindings/go/version.go`, released as the tag `bindings/go/v1.6.0` (`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`: [install](1)). The native library has its own version (`kmipkit.LibraryVersion()`, `1.6.0` today) and its ABI (`kmipkit.ABIVersion()`, `2`)."
-msgstr "モジュール自身の `1.5.1`: `bindings/go/version.go` の `ModuleVersion` で、タグ `bindings/go/v1.5.1` としてリリースされます（`go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1`: [インストール](1)）。ネイティブライブラリには、独自のバージョン（`kmipkit.LibraryVersion()`、今日は `1.5.1`）と ABI（`kmipkit.ABIVersion()`、`2`）があります。"
+msgstr "モジュール自身の `1.6.0`: `bindings/go/version.go` の `ModuleVersion` で、タグ `bindings/go/v1.6.0` としてリリースされます（`go get github.com/garaguv/KMIPKit/bindings/go@v1.6.0`: [インストール](1)）。ネイティブライブラリには、独自のバージョン（`kmipkit.LibraryVersion()`、今日は `1.6.0`）と ABI（`kmipkit.ABIVersion()`、`2`）があります。"
 
 #: docs/go/stability.md
-#, fuzzy
-#| msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 1.5.1. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
 msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.1.1, 1.2.0, 1.3.0, 1.4.0, 1.5.0, 1.5.1 and 1.6.0. The release workflow tags the module `bindings/go/vX.Y.Z` (the form Go requires of a module in a subdirectory) and makes a GitHub release whose notes say which `kmipkit_c` and which ABI it needs. `go get ...@vX.Y.Z` fetches it; no registry is involved. After the tag, the workflow asks proxy.golang.org for the new version, so that the proxy keeps it and pkg.go.dev learns of it ([releases](1))."
-msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1。リリースのワークフローは、モジュールにタグ `bindings/go/vX.Y.Z`（サブディレクトリにあるモジュールに Go が求める形）を付け、GitHub のリリースを作ります。そのノートが、どの `kmipkit_c` とどの ABI が必要かを示します。`go get ...@vX.Y.Z` が取得し、レジストリは関係しません。タグの後、ワークフローは proxy.golang.org に新しいバージョンを求めるので、プロキシがそれを保持し、pkg.go.dev がそこから知ります（[リリース](1)）。"
+msgstr "0.1.0、0.2.0、0.3.0、0.4.0、1.0.0、1.1.0、1.1.1、1.2.0、1.3.0、1.4.0、1.5.0、1.5.1、1.6.0。リリースのワークフローは、モジュールにタグ `bindings/go/vX.Y.Z`（サブディレクトリにあるモジュールに Go が求める形）を付け、GitHub のリリースを作ります。そのノートが、どの `kmipkit_c` とどの ABI が必要かを示します。`go get ...@vX.Y.Z` が取得し、レジストリは関係しません。タグの後、ワークフローは proxy.golang.org に新しいバージョンを求めるので、プロキシがそれを保持し、pkg.go.dev がそこから知ります（[リリース](1)）。"
 
 #: docs/go/stability.md
 msgid "[`bindings/go/CHANGELOG.md`](1): a section per release, and what is not released yet under *Unreleased* and in [`docs/changes`](2)."
@@ -5974,10 +5950,8 @@ msgid "Compiled against the C headers, for their ABI (`kmipkit.ABI`, `2`). When 
 msgstr "C のヘッダーに対し、その ABI（`kmipkit.ABI`、`2`）のためにコンパイルされます。プログラムの起動時に、別の ABI のライブラリはプログラムを止めます（[トラブルシューティング](1)）。ABI が同じで、ライブラリがヘッダーのリリースか、より新しいものであれば、一緒に動作します。"
 
 #: docs/go/stability.md
-#, fuzzy
-#| msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.5.1`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.5.1` for 1.5.1), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
 msgid "A program that uses a release has its version in `go.mod` (`github.com/garaguv/KMIPKit/bindings/go v1.6.0`), and runs with a `kmipkit_c` of its ABI: the C release its notes name (`c-v1.6.0` for 1.6.0), or a newer one of that ABI. A program that uses a commit that is not released has a pseudo-version in `go.mod` instead, and needs the native library built from that same commit:"
-msgstr "リリースを使うプログラムは、`go.mod` にそのバージョンを持ち（`github.com/garaguv/KMIPKit/bindings/go v1.5.1`）、その ABI の `kmipkit_c` で動作します: ノートが示す C のリリース（1.5.1 では `c-v1.5.1`）、またはその ABI のより新しいもの。リリースされていないコミットを使うプログラムは、代わりに `go.mod` に擬似バージョンを持ち、同じコミットからビルドしたネイティブライブラリが必要です。"
+msgstr "リリースを使うプログラムは、`go.mod` にそのバージョンを持ち（`github.com/garaguv/KMIPKit/bindings/go v1.6.0`）、その ABI の `kmipkit_c` で動作します: ノートが示す C のリリース（1.6.0 では `c-v1.6.0`）、またはその ABI のより新しいもの。リリースされていないコミットを使うプログラムは、代わりに `go.mod` に擬似バージョンを持ち、同じコミットからビルドしたネイティブライブラリが必要です。"
 
 #: docs/go/stability.md
 msgid "Keep the two the same, and write the commit down where a reviewer reads it (the project's README, the image's labels)."

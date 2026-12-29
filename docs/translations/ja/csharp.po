@@ -42,10 +42,8 @@ msgid "Pure managed C#. A key store, or a provider that `SslStream` could use: t
 msgstr "純粋なマネージドの C# でも、キーストアでも、`SslStream` が使えるプロバイダーでもありません。操作はサーバーのものです。`System.Security.Cryptography` の 2 つのクラス [`KmipRsa` と `KmipECDsa`](1) は、KMS に留まる鍵を使います。プログラムの中で計算するのは、[エンベロープ暗号化とブラインドインデックス](2)、その 2 つのクラス、`KmipEd25519`、または [`JwsKey`](3) の公開鍵だけで済むもの、そして署名する長いメッセージのハッシュです。.NET にクラスがない Ed25519 の鍵は [`KmipEd25519`](4) です。KMIP サーバーでもありません。"
 
 #: docs/csharp.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.5.1`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.5.1` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
 msgid "Version 1.6.0 (the first stable release was 1.0.0): on NuGet as `KmipKit`, tagged `csharp-v1.6.0`, with a [changelog](1). The package needs a `kmipkit_c` of the same ABI (`Abi.AbiVersion`, 2), released apart as `c-v1.6.0` ([releases](2)). Only a MAJOR version breaks a program, though [a MINOR may be stricter](3). Tested against three real servers so far ([what was tested](4)). See [stability](5)."
-msgstr "バージョン 1.5.1（最初の安定版リリースは 1.0.0）: NuGet の `KmipKit` で、タグは `csharp-v1.5.1`、[変更履歴](1)があります。パッケージには、同じ ABI（`Abi.AbiVersion`、2）の `kmipkit_c` が必要で、別に `c-v1.5.1` としてリリースされます（[リリース](2)）。プログラムを壊すのは MAJOR バージョンだけですが、[MINOR がより厳しくなることはあります](3)。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
+msgstr "バージョン 1.6.0（最初の安定版リリースは 1.0.0）: NuGet の `KmipKit` で、タグは `csharp-v1.6.0`、[変更履歴](1)があります。パッケージには、同じ ABI（`Abi.AbiVersion`、2）の `kmipkit_c` が必要で、別に `c-v1.6.0` としてリリースされます（[リリース](2)）。プログラムを壊すのは MAJOR バージョンだけですが、[MINOR がより厳しくなることはあります](3)。これまでに 3 つの実際のサーバーに対してテストしました（[テストしたもの](4)）。[安定性](5)を参照してください。"
 
 #: docs/csharp.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C++](4), [Python](5), [Go](6), [Node.js](7)."
@@ -288,10 +286,8 @@ msgid "In a .NET project"
 msgstr ".NET プロジェクトで使う"
 
 #: docs/csharp/install.md
-#, fuzzy
-#| msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.5.1."
 msgid "The NuGet package ID is **`KmipKit`**, published to NuGet by the release workflow with the release `csharp-vX.Y.Z` ([releases](1)). The latest is 1.6.0."
-msgstr "NuGet のパッケージ ID は **`KmipKit`** で、リリースのワークフローが、リリース `csharp-vX.Y.Z` とともに NuGet に公開します（[リリース](1)）。最新は 1.5.1 です。"
+msgstr "NuGet のパッケージ ID は **`KmipKit`** で、リリースのワークフローが、リリース `csharp-vX.Y.Z` とともに NuGet に公開します（[リリース](1)）。最新は 1.6.0 です。"
 
 #: docs/csharp/install.md
 msgid "From 1.1.0 on the package's library goes to the build output by itself (`runtimes/<rid>/native/`, or next to the program for a build for one runtime identifier). With 1.0.0, or [a library of your own](1), the program is given `kmipkit_c` from a C release archive or a build."
@@ -306,10 +302,8 @@ msgid "[The release of KMIPKit](1) has the NuGet package and the native library,
 msgstr "[KMIPKit のリリース](1)に、それぞれ独自のバージョンを持つ NuGet パッケージとネイティブライブラリがあります（[リリースの内容](2)）。1.3.0 までは、それぞれに独自のリリース `csharp-vX.Y.Z` と `c-vA.B.C` がありました。先に、ダウンロードしたものをチェックサムと証明と照合してください（[ダウンロードの確認](3)）。"
 
 #: docs/csharp/install.md
-#, fuzzy
-#| msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.5.1 it is `c-v1.5.1`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
 msgid "**The native library.** From 1.1.0 on the package has it, and this is needed only for [a library of your own](1) (and for 1.0.0). It is the one in the same release, or a newer one of its ABI. For `KmipKit` 1.6.0 it is `c-v1.6.0`. Unpack `kmipkit_c-A.B.C-<platform>.tar.gz` (`.zip` on Windows) for `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64` or `windows-x86_64`:"
-msgstr "**ネイティブライブラリ。** 1.1.0 以降はパッケージにあり、これが必要なのは[独自のライブラリ](1)（と 1.0.0）の場合だけです。同じリリースのもの、またはその ABI のより新しいものです。`KmipKit` 1.5.1 では `c-v1.5.1` です。`linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`、`windows-x86_64` 用の `kmipkit_c-A.B.C-<platform>.tar.gz`（Windows では `.zip`）を展開してください。"
+msgstr "**ネイティブライブラリ。** 1.1.0 以降はパッケージにあり、これが必要なのは[独自のライブラリ](1)（と 1.0.0）の場合だけです。同じリリースのもの、またはその ABI のより新しいものです。`KmipKit` 1.6.0 では `c-v1.6.0` です。`linux-x86_64`、`linux-aarch64`、`macos-arm64`、`macos-x86_64`、`windows-x86_64` 用の `kmipkit_c-A.B.C-<platform>.tar.gz`（Windows では `.zip`）を展開してください。"
 
 #: docs/csharp/install.md
 msgid "The headers, the static library and `kmipkit.pc` of the archive are for C programs: C# needs none of them."
@@ -672,10 +666,8 @@ msgid "**The guide is [`docs/csharp.md`](1)**: what it needs, a first request in
 msgstr "**ガイドは [`docs/csharp.md`](1) です**: 必要なもの、5 分での最初のリクエスト、作業ごとのページ、すべての設定、すべての例外、並行性、トラブルシューティング。作業ごとに 1 つのプログラムのサンプルは、[`examples`](2) にあります。"
 
 #: bindings/csharp/README.md
-#, fuzzy
-#| msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.5.1."
 msgid "Add the NuGet package `KmipKit` (released as `csharp-vX.Y.Z`: [releases](1)). The latest is 1.6.0."
-msgstr "NuGet パッケージ `KmipKit` を追加してください（`csharp-vX.Y.Z` としてリリース: [リリース](1)）。最新は 1.5.1 です。"
+msgstr "NuGet パッケージ `KmipKit` を追加してください（`csharp-vX.Y.Z` としてリリース: [リリース](1)）。最新は 1.6.0 です。"
 
 #: bindings/csharp/README.md
 msgid "From 1.1.0 on it carries the native library `kmipkit_c` for `linux-x64`, `linux-arm64`, `osx-arm64`, `osx-x64` and `win-x64`; on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 it had none: `kmipkit_c` came from the archive of a C release, or was built from source ([installing](1))."
@@ -3526,10 +3518,8 @@ msgid "Mutations on a lent `Client` (`SetSettings`, `AddCredential`, `AddVendor`
 msgstr "貸し出した `Client` での変更（`SetSettings`、`AddCredential`、`AddVendor`、`SetTrace`、`SetRequestHook`、`SetUnreadableAttributes`）は、クライアントを破棄してプールに戻すまで有効です。"
 
 #: docs/csharp/concurrency.md
-#, fuzzy
-#| msgid "`pool.Size` is the maximum capacity; `pool.Idle` is the number of currently open idle connections, and `pool.InUse` (from 1.2.0 on) that of the lent ones. On a closed pool the three throw `ObjectDisposedException`."
 msgid "`pool.Size` is the maximum capacity; `pool.Idle` is the number of those that nobody is using, closed and to be opened again or not, and `pool.InUse` (from 1.2.0 on) that of the lent ones. On a closed pool the three throw `ObjectDisposedException`."
-msgstr "`pool.Size` は最大の容量、`pool.Idle` は今開いているアイドル中の接続の数、`pool.InUse`（1.2.0 以降）は貸し出している数です。閉じたプールでは、3 つとも `ObjectDisposedException` をスローします。"
+msgstr "`pool.Size` は最大の容量、`pool.Idle` は誰も使っていない接続の数（閉じられていて開き直されるものも含む）、`pool.InUse`（1.2.0 以降）は貸し出している数です。閉じたプールでは、3 つとも `ObjectDisposedException` をスローします。"
 
 #: docs/csharp/concurrency.md
 msgid "`pool.Dispose()` closes the clients it lent, waiting for a call one of them is making, then the pool. Using such a client afterwards throws `ObjectDisposedException`; disposing it does nothing. A `pool.Get()` that waits in another thread throws `ObjectDisposedException` too."
@@ -5672,20 +5662,16 @@ msgid "Part of the [C# guide](1). What can be relied on today, what can change, 
 msgstr "[C# のガイド](1)の一部です。今日頼れるもの、変わる可能性のあるもの、.NET の `KmipKit` のリリースの仕組みを説明します。プロジェクト全体のリリースの方針は、[リリース](2)と[ガバナンス](3)にあります。"
 
 #: docs/csharp/stability.md
-#, fuzzy
-#| msgid "`1.5.1` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
 msgid "`1.6.0` (the first release was 1.0.0), in `bindings/csharp/src/KmipKit/KmipKit.csproj`, independent of the C library's version ([releases](1))."
-msgstr "`bindings/csharp/src/KmipKit/KmipKit.csproj` の `1.5.1`（最初のリリースは 1.0.0）。C ライブラリのバージョンとは独立しています（[リリース](1)）。"
+msgstr "`bindings/csharp/src/KmipKit/KmipKit.csproj` の `1.6.0`（最初のリリースは 1.0.0）。C ライブラリのバージョンとは独立しています（[リリース](1)）。"
 
 #: docs/csharp/stability.md
 msgid "Release line"
 msgstr "リリースの系列"
 
 #: docs/csharp/stability.md
-#, fuzzy
-#| msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.5.1`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
 msgid "Tagged `csharp-vX.Y.Z` ([`csharp-v1.6.0`](1) is the latest). The release workflow builds `KmipKit.X.Y.Z.nupkg` (`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`), attaches it to the GitHub release, and publishes it to NuGet ([releases](2))."
-msgstr "タグは `csharp-vX.Y.Z` です（最新は [`csharp-v1.5.1`](1)）。リリースのワークフローが `KmipKit.X.Y.Z.nupkg` をビルドし（`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`）、GitHub のリリースに添付し、NuGet に公開します（[リリース](2)）。"
+msgstr "タグは `csharp-vX.Y.Z` です（最新は [`csharp-v1.6.0`](1)）。リリースのワークフローが `KmipKit.X.Y.Z.nupkg` をビルドし（`dotnet pack -c Release -p:ContinuousIntegrationBuild=true`）、GitHub のリリースに添付し、NuGet に公開します（[リリース](2)）。"
 
 #: docs/csharp/stability.md
 msgid "[`bindings/csharp/CHANGELOG.md`](1): Keep a Changelog format, with unreleased work under *Unreleased* and in [`docs/changes`](2)."

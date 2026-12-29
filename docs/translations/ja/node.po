@@ -58,10 +58,8 @@ msgid "A KMIP server or proxy. A package for the browser. A cryptography library
 msgstr "KMIP サーバーやプロキシではありません。ブラウザー用のパッケージでも、暗号ライブラリでもありません。計算するのはサーバーです。例外は、プログラムの中で暗号化する[エンベロープ](1)です。"
 
 #: docs/node.md
-#, fuzzy
-#| msgid "Version 1.5.1 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.5.1`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
 msgid "Version 1.6.0 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.6.0`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
-msgstr "バージョン 1.5.1（最初のリリースは 1.3.0）: npm の [`kmipkit`](1)（[インストール](2)）で、タグは `node-v1.5.1` です。[変更履歴](3)があります。私たちが知る限り、本番環境で使った人はまだいません。その下の Rust ライブラリは、1.0.0 以降安定しています（[安定性](4)）。"
+msgstr "バージョン 1.6.0（最初のリリースは 1.3.0）: npm の [`kmipkit`](1)（[インストール](2)）で、タグは `node-v1.6.0` です。[変更履歴](3)があります。私たちが知る限り、本番環境で使った人はまだいません。その下の Rust ライブラリは、1.0.0 以降安定しています（[安定性](4)）。"
 
 #: docs/node.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7)."
@@ -388,10 +386,8 @@ msgid "**One package for every system.** It is about 35 MB to download and has t
 msgstr "**すべてのシステムに 1 つのパッケージです。** ダウンロードは約 35 MB で、5 つのプラットフォームのライブラリが入っています。そのため、あるシステムで作ったロックファイル、キャッシュ、`node_modules` は、別のシステムでも使えます（[理由](1)）。1 つのプラットフォーム用のイメージでは、`node_modules/kmipkit/prebuilt/` のほかのフォルダーを削除してもかまいません。"
 
 #: docs/node/install.md
-#, fuzzy
-#| msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.5.1.tgz`, downloaded from the GitHub release [`v1.5.1`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
 msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.6.0.tgz`, downloaded from the GitHub release [`v1.6.0`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
-msgstr "npm に接続せずにインストールするため、またはどこで作られたかを確認するために、**リリースのファイル** をインストールすることもできます: GitHub のリリース [`v1.5.1`](1) からダウンロードした `npm install ./kmipkit-1.5.1.tgz`（[確認方法](2)）。同じファイルです。`kmipkit-agility` のものもそこにあります。"
+msgstr "npm に接続せずにインストールするため、またはどこで作られたかを確認するために、**リリースのファイル** をインストールすることもできます: GitHub のリリース [`v1.6.0`](1) からダウンロードした `npm install ./kmipkit-1.6.0.tgz`（[確認方法](2)）。同じファイルです。`kmipkit-agility` のものもそこにあります。"
 
 #: docs/node/install.md
 msgid "ES modules and CommonJS"
@@ -1878,10 +1874,8 @@ msgid "A setting cannot be used: a file that is not there, a key that cannot be 
 msgstr "設定を使えません: 存在しないファイル、読み取れない鍵、名前またはアドレスだけではないホスト"
 
 #: docs/node/errors.md
-#, fuzzy
-#| msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a key that does not sign, a signature that cannot be checked here, or an [envelope](1) or a [transfer](2) that fails after its first request. Of a key, an envelope, a cloud or a transfer, `nothingWasSent` is false, whenever it came (from 1.6.0 on)."
-msgstr "いいえ。ただし、署名しない鍵、ここでは検証できない署名、最初のリクエストの後に失敗した[エンベロープ](1)または[移送](2)は別です。`nothing_was_sent` が示します（1.6.0 以降）"
+msgstr "いいえ。ただし、署名しない鍵、ここでは検証できない署名、最初のリクエストの後に失敗した[エンベロープ](1)または[移送](2)は別です。鍵、エンベロープ、クラウド、移送のエラーでは、いつ起きたかにかかわらず、`nothingWasSent` は false です（1.6.0 以降）。"
 
 #: docs/node/errors.md
 msgid "The server cannot be reached, or the connection broke"
@@ -1948,10 +1942,8 @@ msgid "The [request hook](1) refused the request; its reason is in the message"
 msgstr "[リクエストフック](1)がリクエストを拒否した。理由はメッセージにある"
 
 #: docs/node/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothing_was_sent` says (from 1.6.0 on)"
 msgid "No, but for a call that sends several requests (`retire`, `rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `nothingWasSent` says (from 1.6.0 on)."
-msgstr "いいえ。ただし、複数のリクエストを送り（`retire`、`rewrap`、移送、[クリプトアジリティ](1)のタスク）、最初のものの後に拒否された呼び出しは別です。`nothing_was_sent` が示します（1.6.0 以降）"
+msgstr "いいえ。ただし、複数のリクエストを送り（`retire`、`rewrap`、移送、[クリプトアジリティ](1)のタスク）、最初のものの後に拒否された呼び出しは別です。`nothingWasSent` が示します（1.6.0 以降）。"
 
 #: docs/node/errors.md
 msgid "Sealed data of the [envelope](1) does not open: it was changed, or the context or the key is another. One message for all, which does not say which."
@@ -4386,10 +4378,8 @@ msgid "**A library named by the environment** (`KMIPKIT_LIBRARY`) runs in the pr
 msgstr "**環境変数で指定したライブラリ**（`KMIPKIT_LIBRARY`）は、プロセスの中で動作します。変数を設定できる者、またはファイルを書ける者は、好きなものを実行できます。起動したユーザーより高い権限を持つプログラムは、この変数を読み取りません（[ライブラリの見つけ方](1)）。"
 
 #: docs/node/stability.md
-#, fuzzy
-#| msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
 msgid "The package is new. Its interface follows Semantic Versioning from its first version, 1.3.0: only a MAJOR breaks a program ([what a version number says](1)), with one exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4)), and 1.6.0 changed how two items [are compared](5). What is under it, the Rust library and its C ABI, is the one every binding uses, stable since 1.0.0; the JavaScript has the same tests as the other languages, but nobody has used it in production yet that we know of. It has one maintainer."
-msgstr "パッケージは新しいものです。そのインターフェイスは、最初のバージョン 1.3.0 からセマンティックバージョニングに従います。プログラムを壊すのは MAJOR だけで（[バージョン番号の意味](1)）、例外が 1 つあります。プログラムがより安全になるところでは、MINOR がライブラリをより厳しくすることがあります（[どこが厳しくなるか](2)）。それより踏み込んだバージョンは、1.5.0 だけです（[理由](3)、[変更するもの](4)）。その下にある Rust ライブラリとその C ABI は、すべてのバインディングが使うもので、1.0.0 以降安定しています。JavaScript の部分には、ほかの言語と同じテストがありますが、私たちが知る限り、本番環境で使った人はまだいません。メンテナーは 1 人です。"
+msgstr "パッケージは新しいものです。そのインターフェイスは、最初のバージョン 1.3.0 からセマンティックバージョニングに従います。プログラムを壊すのは MAJOR だけで（[バージョン番号の意味](1)）、例外が 1 つあります。プログラムがより安全になるところでは、MINOR がライブラリをより厳しくすることがあります（[どこが厳しくなるか](2)）。それより踏み込んだバージョンは、1.5.0 だけです（[理由](3)、[変更するもの](4)）。また、1.6.0 では、2 つのアイテムの[比較方法](5)が変わりました。その下にある Rust ライブラリとその C ABI は、すべてのバインディングが使うもので、1.0.0 以降安定しています。JavaScript の部分には、ほかの言語と同じテストがありますが、私たちが知る限り、本番環境で使った人はまだいません。メンテナーは 1 人です。"
 
 #: docs/node/stability.md
 msgid "The classes of errors, their `code` and their `kind`"
