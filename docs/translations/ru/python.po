@@ -5155,7 +5155,7 @@ msgstr "Он относится к одному столбцу, обслужив
 
 #: docs/python/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `new_key` without the column makes one that opens for any, as those of 1.5, which `BlindIndex(...)` still reads. `BlindIndex.bind_key(envelope, client, sealed_key, b\"customers.iban\")` seals one of those again for its column, with the same fingerprints, and `BlindIndex.open_bound` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "Начиная с 1.6.0 запечатанный ключ открывается только для своего столбца. `new_key` без столбца создаёт ключ, который открывается для любого, как ключи версии 1.5; их `BlindIndex(...)` по-прежнему читает. `BlindIndex.bind_key(envelope, client, sealed_key, b\"customers.iban\")` запечатывает такой ключ заново для его столбца, с теми же отпечатками, а `BlindIndex.open_bound` другого не принимает: [для одного столбца или для любого](1)."
 
 #: docs/python/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and `seconds`. Zero for either turns it off; less than a millisecond counts as one."

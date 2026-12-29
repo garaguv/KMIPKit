@@ -3979,7 +3979,7 @@ msgstr "Он относится к одному столбцу и обращае
 
 #: docs/node/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `newKey` without the column makes one that opens for any, as those of 1.5, which `open` still reads. `BlindIndex.bindKey(envelope, client, sealedKey, context)` seals one of those again for its column, with the same fingerprints, and `BlindIndex.openBound` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "Начиная с 1.6.0 запечатанный ключ открывается только для своего столбца. `newKey` без столбца создаёт ключ, который открывается для любого, как ключи версии 1.5; их `open` по-прежнему читает. `BlindIndex.bindKey(envelope, client, sealedKey, context)` запечатывает такой ключ заново для его столбца, с теми же отпечатками, а `BlindIndex.openBound` другого не принимает: [для одного столбца или для любого](1)."
 
 #: docs/node/envelope.md
 msgid "`Envelope.info(sealed)` and `Envelope.infoFile(path)` read the header without the KMS: a `SealedInfo` with the `key` it names, `segmentSize`, `headerSize`, `sealedSize` and `plaintextSize`. Nothing of it is authenticated until the data is opened. Both are synchronous: `infoFile` reads the header of the file on the event loop."
