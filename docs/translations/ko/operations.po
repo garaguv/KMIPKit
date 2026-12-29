@@ -3315,511 +3315,511 @@ msgstr "**한도를 요청 사이에만 확인할 때**: 이미 보낸 요청은
 
 #: docs/rust/operations/poll.md
 msgid "**The value may be of no use twice**: once the result is given, the server may forget it."
-msgstr ""
+msgstr "**값을 두 번 쓸 수 없을 수 있습니다.** 결과를 준 뒤에는 서버가 이를 잊어버릴 수 있습니다."
 
 #: docs/rust/operations/poll.md
 msgid "**The server did it at once**: one that is asked to answer later may not, and the first answer is the result."
-msgstr ""
+msgstr "**서버가 바로 처리했을 때**: 나중에 응답해 달라고 요청받은 서버라도 그러지 않을 수 있으며, 그때는 첫 응답이 결과입니다."
 
 #: docs/rust/operations/poll.md
 msgid "[Cancel](1), [Process](2), [Query Asynchronous Requests](3)."
-msgstr ""
+msgstr "[Cancel](1), [Process](2), [Query Asynchronous Requests](3)."
 
 #: docs/rust/operations/cancel.md
 msgid "Cancel (Rust)"
-msgstr ""
+msgstr "Cancel (Rust)"
 
 #: docs/rust/operations/cancel.md
 msgid "The answer has a *Cancellation Result*: *Canceled*, *Unable to Cancel*, *Completed* (it was already done), *Failed* or *Unavailable* (the server knows no such request)."
-msgstr ""
+msgstr "응답에는 *Cancellation Result*가 있습니다: *Canceled*, *Unable to Cancel*, *Completed*(이미 끝났음), *Failed*, *Unavailable*(서버가 그런 요청을 모름)."
 
 #: docs/rust/operations/cancel.md
 msgid "This stops a request that the server is still working on, and prints what happened to it."
-msgstr ""
+msgstr "서버가 아직 처리하고 있는 요청을 멈추고, 어떻게 되었는지 출력합니다."
 
 #: docs/rust/operations/cancel.md
 msgid "The answer to *Cancel* is not always that the request was canceled: it may have finished first. This handles each result for a *Create* with a name, and looks for the key if it may exist."
-msgstr ""
+msgstr "*Cancel*의 응답이 항상 요청이 취소되었다는 것은 아닙니다. 먼저 끝났을 수도 있습니다. 이 예제는 이름이 있는 *Create*에 대해 결과마다 처리하고, 키가 있을 수 있으면 찾아봅니다."
 
 #: docs/rust/operations/cancel.md
 msgid "**Required.** *Asynchronous Correlation Value* of the request to cancel."
-msgstr ""
+msgstr "**필수.** 취소할 요청의 *Asynchronous Correlation Value*."
 
 #: docs/rust/operations/cancel.md
 msgid "*Asynchronous Correlation Value* of the request."
-msgstr ""
+msgstr "요청의 *Asynchronous Correlation Value*."
 
 #: docs/rust/operations/cancel.md
 msgid "*Cancellation Result*: whether it was cancelled."
-msgstr ""
+msgstr "*Cancellation Result*: 취소되었는지 여부."
 
 #: docs/rust/operations/cancel.md
 msgid "**Looking only at whether the call failed**: the answer may be that it was not canceled."
-msgstr ""
+msgstr "**호출이 실패했는지만 볼 때**: 취소되지 않았다는 응답일 수 있습니다."
 
 #: docs/rust/operations/cancel.md
 msgid "**What was half done**: after a cancel that did not arrive in time, the object may exist. Look for it."
-msgstr ""
+msgstr "**반쯤 끝난 것**: 취소가 제때 도착하지 않았다면 객체가 있을 수 있습니다. 찾아보세요."
 
 #: docs/rust/operations/cancel.md
 msgid "[Poll](1), [Query Asynchronous Requests](2)."
-msgstr ""
+msgstr "[Poll](1), [Query Asynchronous Requests](2)."
 
 #: docs/rust/operations/process.md
 msgid "Process (Rust)"
-msgstr ""
+msgstr "Process (Rust)"
 
 #: docs/rust/operations/process.md
 msgid "The next *Poll* of that request will have its result, and not be pending. It is new in KMIP 2.1."
-msgstr ""
+msgstr "그 요청의 다음 *Poll*에는 대기 중이 아니라 결과가 있게 됩니다. KMIP 2.1에 새로 생긴 작업입니다."
 
 #: docs/rust/operations/process.md
 msgid "This asks the server to finish a pending request now. The next *Poll* waits for the result instead of answering that it is pending."
-msgstr ""
+msgstr "대기 중인 요청을 지금 끝내도록 서버에 요청합니다. 다음 *Poll*은 아직 대기 중이라고 응답하는 대신 결과를 기다립니다."
 
 #: docs/rust/operations/process.md
 msgid "Before a program ends, this finishes every request of this client that is still pending. One that fails does not stop the others."
-msgstr ""
+msgstr "프로그램이 끝나기 전에, 아직 대기 중인 이 클라이언트의 모든 요청을 끝냅니다. 하나가 실패해도 나머지는 계속합니다."
 
 #: docs/rust/operations/process.md
 msgid "Each of these *Poll* requests may take as long as the operation itself. The time limit of the client has to allow it."
-msgstr ""
+msgstr "이 *Poll* 요청은 각각 작업 자체만큼 오래 걸릴 수 있습니다. 클라이언트의 시간 제한이 이를 허용해야 합니다."
 
 #: docs/rust/operations/process.md
 msgid "**Required.** *Asynchronous Correlation Value* of the request to process."
-msgstr ""
+msgstr "**필수.** 처리할 요청의 *Asynchronous Correlation Value*."
 
 #: docs/rust/operations/process.md
 msgid "**It does not return the result**: *Poll* does."
-msgstr ""
+msgstr "**결과를 반환하지 않습니다.** 결과는 *Poll*이 반환합니다."
 
 #: docs/rust/operations/process.md
 msgid "**The requests before it in the same batch** may have to be done first."
-msgstr ""
+msgstr "**같은 배치에서 앞에 있는 요청**을 먼저 처리해야 할 수 있습니다."
 
 #: docs/rust/operations/process.md
 msgid "[Poll](1), [Cancel](2), [Query Asynchronous Requests](3)."
-msgstr ""
+msgstr "[Poll](1), [Cancel](2), [Query Asynchronous Requests](3)."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Rust)"
-msgstr ""
+msgstr "Query Asynchronous Requests (Rust)"
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "With nothing in the request, all of this client's; with correlation values or operations, those alone. Each comes with its state. It finds again the requests of a program that was stopped. It is new in KMIP 2.1."
-msgstr ""
+msgstr "요청에 아무것도 없으면 이 클라이언트의 모든 요청을, 상관 값이나 작업을 지정하면 그것만 나열합니다. 요청마다 상태가 함께 옵니다. 중단된 프로그램의 요청을 다시 찾아 줍니다. KMIP 2.1에 새로 생긴 작업입니다."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "This lists the requests of this client that the server performs later."
-msgstr ""
+msgstr "서버가 나중에 수행할 이 클라이언트의 요청을 나열합니다."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "A program that was stopped does not have its correlation values any more. This asks only for its *Create* requests, and waits for the ones that are not finished."
-msgstr ""
+msgstr "중단된 프로그램에는 상관 값이 더 이상 없습니다. 이 예제는 자신의 *Create* 요청만 묻고, 끝나지 않은 것을 기다립니다."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "`submission_date` is in microseconds since 1970. A program that did keep its values asks for those alone, in `asynchronous_correlation_values`."
-msgstr ""
+msgstr "`submission_date`는 1970년부터의 마이크로초입니다. 값을 보관해 둔 프로그램은 `asynchronous_correlation_values`로 그것만 요청합니다."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: 이 요청들만."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations."
-msgstr ""
+msgstr "*Operations*: 이 작업의 요청만."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches."
-msgstr ""
+msgstr "*Asynchronous Request*, 일치하는 요청마다 하나씩."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "**An empty list**: every result was collected, or the server does not keep them."
-msgstr ""
+msgstr "**빈 목록일 때**: 모든 결과를 이미 가져갔거나 서버가 보관하지 않습니다."
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "[Poll](1), [Process](2), [Cancel](3)."
-msgstr ""
+msgstr "[Poll](1), [Process](2), [Cancel](3)."
 
 #: docs/rust/operations/create-user.md
 msgid "Create User (Rust)"
-msgstr ""
+msgstr "Create User (Rust)"
 
 #: docs/rust/operations/create-user.md
 msgid "An object that stands for who uses the server, with its name and, by a *Credential Link*, what it authenticates with. It is new in KMIP 3.0: before, users are managed outside KMIP."
-msgstr ""
+msgstr "서버를 사용하는 사람을 나타내는 객체입니다. 이름이 있고, *Credential Link*로 무엇으로 인증하는지 나타냅니다. KMIP 3.0에 새로 생긴 작업입니다. 전에는 사용자를 KMIP 밖에서 관리합니다."
 
 #: docs/rust/operations/create-user.md
 msgid "This creates a user with a name and a link to the credential that the user authenticates with."
-msgstr ""
+msgstr "이름과, 사용자가 인증에 쓰는 자격 증명으로 가는 링크가 있는 사용자를 만듭니다."
 
 #: docs/rust/operations/create-user.md
 msgid "A new user needs a credential and a group. This makes the three in order. If a step fails, it destroys what it made before, so that nothing is left without an owner."
-msgstr ""
+msgstr "새 사용자에게는 자격 증명과 그룹이 필요합니다. 이 예제는 셋을 순서대로 만듭니다. 한 단계가 실패하면 앞서 만든 것을 파기하므로, 주인 없는 것이 남지 않습니다."
 
 #: docs/rust/operations/create-user.md
 msgid "**The server refuses**: making users is for administrators."
-msgstr ""
+msgstr "**서버가 거부할 때**: 사용자를 만드는 것은 관리자의 일입니다."
 
 #: docs/rust/operations/create-user.md
 msgid "**A user without a credential** cannot authenticate: make the credential first."
-msgstr ""
+msgstr "**자격 증명이 없는 사용자**는 인증할 수 없습니다. 자격 증명을 먼저 만드세요."
 
 #: docs/rust/operations/create-user.md
 msgid "[Create Credential](1), [Create Group](2), [Deactivate](3), [Destroy](4)."
-msgstr ""
+msgstr "[Create Credential](1), [Create Group](2), [Deactivate](3), [Destroy](4)."
 
 #: docs/rust/operations/create-group.md
 msgid "Create Group (Rust)"
-msgstr ""
+msgstr "Create Group (Rust)"
 
 #: docs/rust/operations/create-group.md
 msgid "An object that others join with a *Group Link*. It is new in KMIP 3.0, where it takes the place of the *Object Group* attribute of 2.0 and 2.1."
-msgstr ""
+msgstr "다른 객체가 *Group Link*로 가입하는 객체입니다. KMIP 3.0에 새로 생겼으며, 2.0과 2.1의 *Object Group* 속성을 대신합니다."
 
 #: docs/rust/operations/create-group.md
 msgid "This creates a group with a name."
-msgstr ""
+msgstr "이름이 있는 그룹을 만듭니다."
 
 #: docs/rust/operations/create-group.md
 msgid "An object joins a group with a *Group Link*. This puts a key that already exists in a new group, and then lists the members of the group."
-msgstr ""
+msgstr "객체는 *Group Link*로 그룹에 가입합니다. 이 예제는 이미 있는 키를 새 그룹에 넣고, 그룹의 구성원을 나열합니다."
 
 #: docs/rust/operations/create-group.md
 msgid "For a new key, give the link when you create it: `.group_link(...)` on `create_aes_key`."
-msgstr ""
+msgstr "새 키라면 만들 때 링크를 지정하세요: `create_aes_key`의 `.group_link(...)`."
 
 #: docs/rust/operations/create-group.md
 msgid "**The connection is in 2.0 or 2.1**: the library refuses it before sending anything. There, give the objects an *Object Group*."
-msgstr ""
+msgstr "**연결이 2.0이나 2.1일 때**: 라이브러리가 아무것도 보내기 전에 거부합니다. 거기서는 객체에 *Object Group*을 지정하세요."
 
 #: docs/rust/operations/create-group.md
 msgid "**The server refuses**: making groups may be for administrators."
-msgstr ""
+msgstr "**서버가 거부할 때**: 그룹을 만드는 것이 관리자의 일일 수 있습니다."
 
 #: docs/rust/operations/create-group.md
 msgid "[Create User](1), [Create Credential](2), [Add Attribute](3)."
-msgstr ""
+msgstr "[Create User](1), [Create Credential](2), [Add Attribute](3)."
 
 #: docs/rust/operations/create-credential.md
 msgid "Create Credential (Rust)"
-msgstr ""
+msgstr "Create Credential (Rust)"
 
 #: docs/rust/operations/create-credential.md
 msgid "A password, a certificate or another credential, as an object a user is linked to. It is new in KMIP 3.0."
-msgstr ""
+msgstr "비밀번호, 인증서, 그 밖의 자격 증명을 사용자가 링크되는 객체로 만듭니다. KMIP 3.0에 새로 생긴 작업입니다."
 
 #: docs/rust/operations/create-credential.md
 msgid "This stores a password as a credential. The password comes from the environment, not from the code."
-msgstr ""
+msgstr "비밀번호를 자격 증명으로 저장합니다. 비밀번호는 코드가 아니라 환경에서 가져옵니다."
 
 #: docs/rust/operations/create-credential.md
 msgid "Link it to a user with [Create User](1)."
-msgstr ""
+msgstr "[Create User](1)로 사용자에게 링크하세요."
 
 #: docs/rust/operations/create-credential.md
 msgid "This makes a credential for one time passwords of six digits that change every 30 seconds (TOTP). The seed comes from the generator of the server, and the user puts the same seed in an authenticator program."
-msgstr ""
+msgstr "30초마다 바뀌는 여섯 자리 일회용 비밀번호(TOTP)의 자격 증명을 만듭니다. 시드는 서버의 생성기에서 오며, 사용자는 같은 시드를 인증 프로그램에 넣습니다."
 
 #: docs/rust/operations/create-credential.md
 msgid "HMAC-SHA1 is what most authenticator programs expect."
-msgstr ""
+msgstr "대부분의 인증 프로그램은 HMAC-SHA1을 예상합니다."
 
 #: docs/rust/operations/create-credential.md
 msgid "**Required.** *Credential Type* of the credential."
-msgstr ""
+msgstr "**필수.** 자격 증명의 *Credential Type*."
 
 #: docs/rust/operations/create-credential.md
 msgid "*Attributes* to give the new object."
-msgstr ""
+msgstr "새 객체에 지정할 *Attributes*."
 
 #: docs/rust/operations/create-credential.md
 msgid "**Required.** The credential: a *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* or *Certificate*."
-msgstr ""
+msgstr "**필수.** 자격 증명: *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential*, *Certificate* 중 하나."
 
 #: docs/rust/operations/create-credential.md
 msgid "**The server refuses**: making credentials is for administrators."
-msgstr ""
+msgstr "**서버가 거부할 때**: 자격 증명을 만드는 것은 관리자의 일입니다."
 
 #: docs/rust/operations/create-credential.md
 msgid "**The type and the credential have to agree**: the *Credential Type* says which structure follows."
-msgstr ""
+msgstr "**타입과 자격 증명이 일치해야 합니다.** 어떤 구조체가 뒤따르는지는 *Credential Type*이 알려 줍니다."
 
 #: docs/rust/operations/create-credential.md
 msgid "[Create User](1), [Create Group](2), [Login](3)."
-msgstr ""
+msgstr "[Create User](1), [Create Group](2), [Login](3)."
 
 #: docs/rust/operations/server/put.md
 msgid "Put, sent by the server (Rust)"
-msgstr ""
+msgstr "서버가 보내는 Put(Rust)"
 
 #: docs/rust/operations/server/put.md
 msgid "The server sends a key, a certificate or another object without being asked: a new one, or one that takes the place of another (*Put Function*). The client answers that it has it, with nothing else, or refuses it."
-msgstr ""
+msgstr "서버가 요청받지 않고 키, 인증서, 그 밖의 객체를 보냅니다. 새 객체이거나 다른 객체를 대신하는 것입니다(*Put Function*). 클라이언트는 다른 내용 없이 받았다고 응답하거나 거부합니다."
 
 #: docs/rust/operations/server/put.md
 msgid "Who sends it"
-msgstr ""
+msgstr "보내는 쪽"
 
 #: docs/rust/operations/server/put.md
 msgid "The server; the client answers ([how](1))"
-msgstr ""
+msgstr "서버. 클라이언트가 응답합니다([방법](1))"
 
 #: docs/rust/operations/server/put.md
 msgid "A handler receives each object that the server sends. `Ok(())` tells the server that the client has it."
-msgstr ""
+msgstr "핸들러가 서버가 보내는 객체를 하나씩 받습니다. `Ok(())`는 클라이언트가 객체를 가지고 있다고 서버에 알립니다."
 
 #: docs/rust/operations/server/put.md
 msgid "A program that the server connects to uses the same handler with a [listener](1)."
-msgstr ""
+msgstr "서버가 연결해 오는 프로그램은 같은 핸들러를 [리스너](1)와 함께 사용합니다."
 
 #: docs/rust/operations/server/put.md
 msgid "This keeps symmetric keys, refuses any other object, and takes out the key that the new one replaces. It answers only after the key is stored: if it answered before and then failed, the server would believe that the client has the key."
-msgstr ""
+msgstr "대칭 키를 보관하고, 다른 객체는 모두 거부하며, 새 키가 대체하는 키를 빼냅니다. 키를 저장한 뒤에만 응답합니다. 먼저 응답한 다음 실패하면, 서버는 클라이언트에 키가 있다고 믿게 됩니다."
 
 #: docs/rust/operations/server/put.md
 msgid "The server reads the *Result Reason* and the text of each `Refusal`. A store that writes to disk must also return a `Refusal` when the write fails."
-msgstr ""
+msgstr "서버는 `Refusal`마다 *Result Reason*과 텍스트를 읽습니다. 디스크에 쓰는 저장소는 쓰기가 실패했을 때도 반드시 `Refusal`을 반환해야 합니다."
 
 #: docs/rust/operations/server/put.md
 msgid "What the server sends"
-msgstr ""
+msgstr "서버가 보내는 것"
 
 #: docs/rust/operations/server/put.md
 msgid "**Required.** *Unique Identifier* of the object."
-msgstr ""
+msgstr "**필수.** 객체의 *Unique Identifier*."
 
 #: docs/rust/operations/server/put.md
 msgid "**Required.** *Put Function*: whether the object is new or replaces another."
-msgstr ""
+msgstr "**필수.** *Put Function*: 객체가 새것인지, 다른 것을 대체하는지."
 
 #: docs/rust/operations/server/put.md
 msgid "*Replaced Unique Identifier* of the object this one replaces. If the client does not have that object, this one is new to it."
-msgstr ""
+msgstr "이 객체가 대체하는 객체의 *Replaced Unique Identifier*. 클라이언트에 그 객체가 없으면 이것은 새 객체입니다."
 
 #: docs/rust/operations/server/put.md
 msgid "*Attributes* the server sends with the object."
-msgstr ""
+msgstr "서버가 객체와 함께 보내는 *Attributes*."
 
 #: docs/rust/operations/server/put.md
 msgid "What the client answers"
-msgstr ""
+msgstr "클라이언트가 응답하는 것"
 
 #: docs/rust/operations/server/put.md
 msgid "**Answering before storing it**: the server understands that the client has the object. Store it first."
-msgstr ""
+msgstr "**저장하기 전에 응답할 때**: 서버는 클라이언트에 객체가 있다고 이해합니다. 먼저 저장하세요."
 
 #: docs/rust/operations/server/put.md
 msgid "**Replacing one that is not there**: KMIP says to take it as new."
-msgstr ""
+msgstr "**없는 것을 대체할 때**: KMIP는 새 객체로 받아들이라고 합니다."
 
 #: docs/rust/operations/server/put.md
 msgid "**It is key material from outside**: what arrives is trusted because of the certificate of who sends it. Never accept a server without one."
-msgstr ""
+msgstr "**외부에서 온 키 자료입니다.** 도착하는 것은 보내는 쪽의 인증서 때문에 신뢰합니다. 인증서가 없는 서버는 절대 받아들이지 마세요."
 
 #: docs/rust/operations/server/put.md
 msgid "[Notify](1), [Get](2), [Set Endpoint Role](3)."
-msgstr ""
+msgstr "[Notify](1), [Get](2), [Set Endpoint Role](3)."
 
 #: docs/rust/operations/server/notify.md
 msgid "Notify, sent by the server (Rust)"
-msgstr ""
+msgstr "서버가 보내는 Notify(Rust)"
 
 #: docs/rust/operations/server/notify.md
 msgid "For a client that keeps a copy of what the server has: the notification has the identifier of the object, the attributes that changed, with their new values, and those that were deleted."
-msgstr ""
+msgstr "서버에 있는 것의 사본을 보관하는 클라이언트를 위한 것입니다. 알림에는 객체의 식별자, 바뀐 속성과 그 새 값, 삭제된 속성이 있습니다."
 
 #: docs/rust/operations/server/notify.md
 msgid "This prints what changed in the objects of the server."
-msgstr ""
+msgstr "서버의 객체에서 바뀐 것을 출력합니다."
 
 #: docs/rust/operations/server/notify.md
 msgid "A program that keeps copies of keys uses the notification to drop the copy. The next time that it needs the key, it reads it from the server again. The handler does not read it: while it runs, the connection belongs to the server."
-msgstr ""
+msgstr "키의 사본을 보관하는 프로그램은 알림을 받으면 사본을 버립니다. 다음에 키가 필요할 때 서버에서 다시 읽습니다. 핸들러는 키를 읽지 않습니다. 핸들러가 실행되는 동안 연결은 서버의 것이기 때문입니다."
 
 #: docs/rust/operations/server/notify.md
 msgid "*Attributes* that changed, with their new values; the *Last Change Date* is among them."
-msgstr ""
+msgstr "바뀐 *Attributes*와 그 새 값. *Last Change Date*도 들어 있습니다."
 
 #: docs/rust/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted."
-msgstr ""
+msgstr "*Attribute Reference*, 삭제된 속성마다 하나씩."
 
 #: docs/rust/operations/server/notify.md
 msgid "**It does not bring the object**: if the key changed, read it with *Get*."
-msgstr ""
+msgstr "**객체는 오지 않습니다.** 키가 바뀌었으면 *Get*으로 읽으세요."
 
 #: docs/rust/operations/server/notify.md
 msgid "**One may be lost** while the client is not listening: do not count on having seen them all."
-msgstr ""
+msgstr "클라이언트가 수신하지 않는 동안 **알림을 놓칠 수 있습니다**. 모두 받았다고 생각하지 마세요."
 
 #: docs/rust/operations/server/notify.md
 msgid "[Put](1), [Get Attributes](2), [Set Endpoint Role](3)."
-msgstr ""
+msgstr "[Put](1), [Get Attributes](2), [Set Endpoint Role](3)."
 
 #: docs/rust/operations/server/query.md
 msgid "Query, sent by the server (Rust)"
-msgstr ""
+msgstr "서버가 보내는 Query(Rust)"
 
 #: docs/rust/operations/server/query.md
 msgid "The library answers by itself, with the operations it accepts from a server and the object types of the KMIP version. A program can change the answer, for example to say its name."
-msgstr ""
+msgstr "라이브러리가 서버에서 받아들이는 작업과 그 KMIP 버전의 객체 타입으로 스스로 응답합니다. 프로그램은 응답을 바꿀 수 있습니다. 예를 들어 자신의 이름을 알릴 수 있습니다."
 
 #: docs/rust/operations/server/query.md
 msgid "There is nothing to write: a handler that does not have `on_query` gives the default answer, the operations and the object types that the library accepts."
-msgstr ""
+msgstr "작성할 것이 없습니다. `on_query`가 없는 핸들러는 기본 응답인, 라이브러리가 받아들이는 작업과 객체 타입을 줍니다."
 
 #: docs/rust/operations/server/query.md
 msgid "This handler starts from the default answer, adds who the client is, and takes *Put* out of the operations, because this program only wants notifications. The server then knows it before it sends an object."
-msgstr ""
+msgstr "이 핸들러는 기본 응답에서 시작해 어떤 클라이언트인지를 더하고, 이 프로그램은 알림만 원하므로 작업에서 *Put*을 뺍니다. 그러면 서버는 객체를 보내기 전에 이를 알게 됩니다."
 
 #: docs/rust/operations/server/query.md
 msgid "**Saying more than is done**: the server will send what the answer lists."
-msgstr ""
+msgstr "**실제로 하는 것보다 많이 알릴 때**: 서버는 응답에 나열된 것을 보내게 됩니다."
 
 #: docs/rust/operations/server/query.md
 msgid "[Put](1), [Notify](2), [Discover Versions](3)."
-msgstr ""
+msgstr "[Put](1), [Notify](2), [Discover Versions](3)."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Rust)"
-msgstr ""
+msgstr "서버가 보내는 Discover Versions(Rust)"
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "The library answers by itself with 3.0, 2.1 and 2.0, or with those of the server's list that it has. There is nothing to write in the program."
-msgstr ""
+msgstr "라이브러리가 3.0, 2.1, 2.0으로, 또는 서버의 목록 중 자신에게 있는 것으로 스스로 응답합니다. 프로그램에 작성할 것이 없습니다."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "There is nothing to write. While the client serves, the library answers this operation and the handler does not see it."
-msgstr ""
+msgstr "작성할 것이 없습니다. 클라이언트가 요청을 처리하는 동안 라이브러리가 이 작업에 응답하며, 핸들러는 이를 보지 않습니다."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "A handler can learn in which version of KMIP the server writes each message: the library calls `on_message` before the requests of the message. Use it to write the version in a log, or to read vendor data that depends on it."
-msgstr ""
+msgstr "핸들러는 서버가 메시지마다 어떤 KMIP 버전으로 쓰는지 알 수 있습니다. 라이브러리가 메시지의 요청보다 먼저 `on_message`를 호출합니다. 버전을 로그에 쓰거나, 버전에 따라 달라지는 벤더 데이터를 읽을 때 사용하세요."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "**No version in common**: the answer is an empty list, and the server has nothing to go on with."
-msgstr ""
+msgstr "**공통된 버전이 없을 때**: 응답은 빈 목록이며, 서버는 계속할 수 있는 것이 없습니다."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "[Query](1), [Put](2)."
-msgstr ""
+msgstr "[Query](1), [Put](2)."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Rust)"
-msgstr ""
+msgstr "서버가 보내는 Set Endpoint Role(Rust)"
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "On a connection where the roles were exchanged, the server ends its turn with this operation. The library answers it, stops serving and tells the program, which can send requests again."
-msgstr ""
+msgstr "역할을 바꾼 연결에서 서버는 이 작업으로 자기 차례를 끝냅니다. 라이브러리는 이에 응답하고, 처리를 멈추고, 프로그램에 알립니다. 그러면 프로그램이 다시 요청을 보낼 수 있습니다."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "`serve` returns when the server sends this operation. The same client then sends requests again, on the same connection."
-msgstr ""
+msgstr "서버가 이 작업을 보내면 `serve`가 반환됩니다. 그다음 같은 클라이언트가 같은 연결로 다시 요청을 보냅니다."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "A program that must always be ready for the server handles both endings. If the server gave the role back, it serves again on the same connection. If the connection was closed or failed, it connects again after a pause."
-msgstr ""
+msgstr "서버를 위해 항상 준비되어 있어야 하는 프로그램은 두 가지 끝을 모두 처리합니다. 서버가 역할을 돌려주었으면 같은 연결에서 다시 처리합니다. 연결이 닫혔거나 실패했으면 잠시 쉰 뒤 다시 연결합니다."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "With `.timeout(None)`, a server that disappears without closing the connection is not noticed. Give a limit that is longer than the silences you expect, if that matters: `serve` then returns the error."
-msgstr ""
+msgstr "`.timeout(None)`이면 연결을 닫지 않고 사라진 서버를 알아차리지 못합니다. 이것이 중요하면 예상되는 침묵보다 긴 한도를 지정하세요. 그러면 `serve`가 오류를 반환합니다."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "**The server closes the connection instead**: the program is told that too, and it is another ending. Connect again."
-msgstr ""
+msgstr "**서버가 대신 연결을 닫을 때**: 이것도 프로그램에 알리며, 다른 종류의 끝입니다. 다시 연결하세요."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "**On a connection the server opened** there is no role to give back: the client only answers there."
-msgstr ""
+msgstr "**서버가 연 연결에는** 돌려줄 역할이 없습니다. 거기서 클라이언트는 응답만 합니다."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "[Put](1), [Notify](2)."
-msgstr ""
+msgstr "[Put](1), [Notify](2)."
 
 #: docs/c/operations.md
 msgid "Part of the [C guide](1). KMIP 2.0, 2.1 and 3.0 have 66 operations between them, and each one is a function. A call fills a request, sends it, reads the response if the status is `KMIP_STATUS_OK`, and frees the response in every case:"
-msgstr ""
+msgstr "[C 가이드](1)의 일부입니다. KMIP 2.0, 2.1, 3.0에는 모두 66개의 작업이 있으며 작업마다 함수가 하나입니다. 호출은 요청을 채우고, 보내고, 상태가 `KMIP_STATUS_OK`이면 응답을 읽고, 어느 경우든 응답을 해제합니다:"
 
 #: docs/c/operations.md
 msgid "Each operation below has a page with a basic and an advanced example, its fields and what can go wrong. In the examples:"
-msgstr ""
+msgstr "아래의 작업마다 기본 예제와 고급 예제, 필드, 잘못될 수 있는 것이 있는 페이지가 있습니다. 예제에서:"
 
 #: docs/c/operations.md
 msgid "`client` is a connection that is open ([connecting](1))."
-msgstr ""
+msgstr "`client`는 열려 있는 연결입니다([연결](1))."
 
 #: docs/c/operations.md
 msgid "`error` is a `kmip_error *` that starts as `NULL`. After a failure, print it and free it as above: the examples do not repeat that part."
-msgstr ""
+msgstr "`error`는 `NULL`로 시작하는 `kmip_error *`입니다. 실패한 뒤에는 위와 같이 출력하고 해제하세요. 예제에서는 이 부분을 반복하지 않습니다."
 
 #: docs/c/operations.md
 msgid "`key`, `private_key`, `public_key` and `id` are identifiers of objects that exist."
-msgstr ""
+msgstr "`key`, `private_key`, `public_key`, `id`는 이미 있는 객체의 식별자입니다."
 
 #: docs/c/operations.md
 msgid "A function that returns a `kmip_status` gives its caller the status and, if a call of the library failed, its error ([errors](1)). When the example itself finds the problem, `error` stays `NULL`, and `kmip_error_message(NULL)` is `NULL`: print `kmip_status_name(status)` then."
-msgstr ""
+msgstr "`kmip_status`를 반환하는 함수는 호출한 쪽에 상태를, 그리고 라이브러리 호출이 실패했으면 그 오류를 줍니다([오류](1)). 예제 자체가 문제를 발견하면 `error`는 `NULL`로 남고, `kmip_error_message(NULL)`은 `NULL`입니다. 그때는 `kmip_status_name(status)`를 출력하세요."
 
 #: docs/c/operations.md
 msgid "The header has the same set of names for each operation. For *Create Key Pair*:"
-msgstr ""
+msgstr "헤더에는 작업마다 같은 방식의 이름들이 있습니다. *Create Key Pair*라면 다음과 같습니다:"
 
 #: docs/c/operations.md
 msgid "The request, and how it starts"
-msgstr ""
+msgstr "요청과 그 초깃값"
 
 #: docs/c/operations.md
 msgid "Send it and wait"
-msgstr ""
+msgstr "보내고 기다리기"
 
 #: docs/c/operations.md
 msgid "Add it to a batch, and read its result"
-msgstr ""
+msgstr "배치에 추가하고 그 결과 읽기"
 
 #: docs/c/operations.md
 msgid "`kmip_batch_add_create_key_pair`, `kmip_batch_get_create_key_pair` ([batches](1))"
-msgstr ""
+msgstr "`kmip_batch_add_create_key_pair`, `kmip_batch_get_create_key_pair`([배치](1))"
 
 #: docs/c/operations.md
 msgid "Send it without waiting"
-msgstr ""
+msgstr "기다리지 않고 보내기"
 
 #: docs/c/operations.md
 msgid "`kmip_async_create_key_pair` ([the asynchronous pool](1))"
-msgstr ""
+msgstr "`kmip_async_create_key_pair`([비동기 풀](1))"
 
 #: docs/c/operations.md
 msgid "Its number, for `kmip_send` and the like"
-msgstr ""
+msgstr "`kmip_send`와 비슷한 함수에 쓰는 번호"
 
 #: docs/c/operations.md
 msgid "The name is the specification's in lower case, with `_` for a space or a hyphen: *Re-key Key Pair* is `kmip_re_key_key_pair`. One is irregular: *PKCS#11* is `kmip_pkcs11` (and `KMIP_PKCS11_REQUEST_INIT`), while its number is `KMIP_OPERATION_PKCS_11`."
-msgstr ""
+msgstr "이름은 명세의 이름을 소문자로 쓰고 빈칸이나 하이픈을 `_`로 바꾼 것입니다. *Re-key Key Pair*는 `kmip_re_key_key_pair`입니다. 하나는 규칙에서 벗어납니다. *PKCS#11*은 `kmip_pkcs11`(과 `KMIP_PKCS11_REQUEST_INIT`)이지만 그 번호는 `KMIP_OPERATION_PKCS_11`입니다."
 
 #: docs/c/operations.md
 msgid "The fields of each request and response, with what each means, are in [`kmipkit_operations.h`](1); how each kind of field is written is in [how KMIP looks in C](2)."
-msgstr ""
+msgstr "요청과 응답의 필드와 각각의 뜻은 [`kmipkit_operations.h`](1)에 있고, 필드의 종류마다 쓰는 방법은 [C에서 보는 KMIP](2)에 있습니다."
 
 #: docs/c/operations.md
 msgid "An operation the connection's KMIP version does not have is refused before anything is sent (`KMIP_STATUS_INVALID_REQUEST`; [versioning.md](1)). An operation the server does not have is refused by the server (`KMIP_STATUS_SERVER`, with the *Result Reason* *Operation Not Supported*)."
-msgstr ""
+msgstr "연결의 KMIP 버전에 없는 작업은 아무것도 보내기 전에 거부합니다(`KMIP_STATUS_INVALID_REQUEST`, [versioning.md](1)). 서버에 없는 작업은 서버가 거부합니다(`KMIP_STATUS_SERVER`, *Result Reason*은 *Operation Not Supported*)."
 
 #: docs/c/operations.md
 msgid "Three operations have a function that fills their request for the usual case: *Create* (`kmip_create_request_set_aes_key`, `kmip_create_request_set_symmetric_key`), *Create Key Pair* (`kmip_create_key_pair_request_set_algorithm`) and *Register* (`kmip_register_request_set_object`). For the others, fill the fields of the request ([shortcuts](1))."
-msgstr ""
+msgstr "작업 세 개에는 일반적인 경우의 요청을 채우는 함수가 있습니다: *Create*(`kmip_create_request_set_aes_key`, `kmip_create_request_set_symmetric_key`), *Create Key Pair*(`kmip_create_key_pair_request_set_algorithm`), *Register*(`kmip_register_request_set_object`). 나머지는 요청의 필드를 채우세요([단축 호출](1))."
 
 #: docs/c/operations.md
 msgid "A client receives *Put* and *Notify*, and does not send them. `kmip_put` and `kmip_notify` exist because the structures do: the library's own tests use them to play the server's part."
-msgstr ""
+msgstr "클라이언트는 *Put*과 *Notify*를 받을 뿐 보내지 않습니다. `kmip_put`과 `kmip_notify`는 구조체가 있기 때문에 있는 것이며, 라이브러리 자체의 테스트가 서버 역할을 할 때 사용합니다."
 
 #: docs/c/operations.md
 msgid "This page is complete by construction: `cargo test -p kmipkit-ffi` fails if a `kmip_<operation>` function of the header is missing from the guide."
-msgstr ""
+msgstr "이 페이지는 만드는 방식 때문에 항상 완전합니다. 헤더의 `kmip_<operation>` 함수가 가이드에 하나라도 빠져 있으면 `cargo test -p kmipkit-ffi`가 실패합니다."
 
 #: docs/c/operations.md
 msgid "Not operations"
-msgstr ""
+msgstr "작업이 아닌 것"
 
 #: docs/c/operations.md
 msgid "`kmip_batch_new` ([batches](1))"
@@ -3827,43 +3827,43 @@ msgstr "`kmip_batch_new`([배치](1))"
 
 #: docs/c/operations.md
 msgid "`kmip_retire`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`kmip_retire`: *Get Attributes*, Active이면 *Revoke*(KMIP 3.0에서는 사유가 침해가 아니면 *Deactivate*), *Destroy*. 각각 별도의 메시지로 보냅니다([단축 호출](1))"
 
 #: docs/c/operations.md
 msgid "A request with an *Asynchronous Indicator*, or with fields of a vendor"
-msgstr ""
+msgstr "*Asynchronous Indicator*나 벤더의 필드가 있는 요청"
 
 #: docs/c/operations.md
 msgid "`kmip_send_with` and a `kmip_call` ([more than the fields of a request](1))"
-msgstr ""
+msgstr "`kmip_send_with`와 `kmip_call`([요청의 필드 외에 지정하는 것](1))"
 
 #: docs/c/operations.md
 msgid "The answer of *Poll*, read as the response of the operation polled"
-msgstr ""
+msgstr "*Poll*의 응답을 결과를 물은 작업의 응답으로 읽기"
 
 #: docs/c/operations.md
 msgid "`kmip_<operation>_from_poll` ([poll](1))"
-msgstr ""
+msgstr "`kmip_<operation>_from_poll`([poll](1))"
 
 #: docs/c/operations.md
 msgid "The response as the server wrote it, unread"
-msgstr ""
+msgstr "해석하지 않은, 서버가 쓴 그대로의 응답"
 
 #: docs/c/operations.md
 msgid "`kmip_send_raw`, or `kmip_async_send_raw` through an asynchronous pool ([diagnostics](1))"
-msgstr ""
+msgstr "`kmip_send_raw`, 비동기 풀이면 `kmip_async_send_raw`([진단](1))"
 
 #: docs/c/operations.md
 msgid "An operation of a vendor, which has no structure in the header"
-msgstr ""
+msgstr "헤더에 구조체가 없는 벤더의 작업"
 
 #: docs/c/operations.md
 msgid "`kmip_send_operation`, `kmip_batch_add_operation`, or `kmip_async_send_operation` through an asynchronous pool ([vendors](1)). What a vendor adds *to* a standard operation is sent with `kmip_call.extensions`"
-msgstr ""
+msgstr "`kmip_send_operation`, `kmip_batch_add_operation`, 비동기 풀이면 `kmip_async_send_operation`([벤더](1)). 벤더가 표준 작업에 *추가하는* 것은 `kmip_call.extensions`로 보냅니다"
 
 #: docs/c/operations.md
 msgid "More on each group"
-msgstr ""
+msgstr "그룹마다의 자세한 내용"
 
 #: docs/c/operations/create.md
 msgid "Create (C)"
@@ -3871,31 +3871,31 @@ msgstr "Create (C)"
 
 #: docs/c/operations/create.md
 msgid "Part of the [C guide](1): [every operation](2)."
-msgstr ""
+msgstr "[C 가이드](1)의 일부입니다: [모든 작업](2)."
 
 #: docs/c/operations/create.md
 msgid "An AES-256 key with a name, to encrypt and decrypt. `kmip_create_request_set_aes_key` fills the type, the algorithm and the length; the program adds the rest."
-msgstr ""
+msgstr "암호화와 복호화에 쓸, 이름이 있는 AES-256 키입니다. `kmip_create_request_set_aes_key`가 타입, 알고리즘, 길이를 채우고 프로그램이 나머지를 추가합니다."
 
 #: docs/c/operations/create.md
 msgid "The text of the identifier belongs to the response: copy it before `kmip_response_free` to keep it."
-msgstr ""
+msgstr "식별자의 텍스트는 응답의 것입니다. 보관하려면 `kmip_response_free` 전에 복사하세요."
 
 #: docs/c/operations/create.md
 msgid "A key that can be used at once and that the server never gives in clear. Use it when the program only works with the server's *Encrypt* and *Decrypt*. Here every attribute is written by hand."
-msgstr ""
+msgstr "바로 사용할 수 있고 서버가 절대 평문으로 주지 않는 키입니다. 프로그램이 서버의 *Encrypt*와 *Decrypt*만 사용할 때 쓰세요. 여기서는 모든 속성을 직접 작성합니다."
 
 #: docs/c/operations/create.md
 msgid "To let the key out wrapped, but never in clear, leave *Extractable* out or set it to true."
-msgstr ""
+msgstr "키를 래핑해서만 내보내고 절대 평문으로는 내보내지 않으려면, *Extractable*을 빼거나 true로 지정하세요."
 
 #: docs/c/operations/create.md
 msgid "**Required.** *Object Type*: what to create. Values of `ObjectType`."
-msgstr ""
+msgstr "**필수.** *Object Type*: 무엇을 만들지. `ObjectType`의 값."
 
 #: docs/c/operations/create.md
 msgid "*Object Type* of the object created. Values of `ObjectType`."
-msgstr ""
+msgstr "만든 객체의 *Object Type*. `ObjectType`의 값."
 
 #: docs/c/operations/create-key-pair.md
 msgid "Create Key Pair (C)"
@@ -3903,11 +3903,11 @@ msgstr "Create Key Pair (C)"
 
 #: docs/c/operations/create-key-pair.md
 msgid "An RSA-3072 pair: the private key signs and the public key verifies. What both keys share goes in the common attributes, and the usage of each one in its own."
-msgstr ""
+msgstr "RSA-3072 키 쌍입니다. 개인 키로 서명하고 공개 키로 검증합니다. 두 키에 공통된 것은 공통 속성에, 각각의 용도는 자체 속성에 넣습니다."
 
 #: docs/c/operations/create-key-pair.md
 msgid "An elliptic curve pair on P-256, with a name for each key so that other programs can find them with *Locate*. The curve goes in the *Cryptographic Domain Parameters*."
-msgstr ""
+msgstr "P-256의 타원 곡선 키 쌍입니다. 다른 프로그램이 *Locate*로 찾을 수 있도록 키마다 이름이 있습니다. 곡선은 *Cryptographic Domain Parameters*에 넣습니다."
 
 #: docs/c/operations/register.md
 msgid "Register (C)"
@@ -3915,23 +3915,23 @@ msgstr "Register (C)"
 
 #: docs/c/operations/register.md
 msgid "Stores a 32-byte AES key that the program already has, with its name and its usage."
-msgstr ""
+msgstr "프로그램에 이미 있는 32바이트 AES 키를 이름과 용도와 함께 저장합니다."
 
 #: docs/c/operations/register.md
 msgid "Stores an X.509 certificate read from a file in DER, for example one that another authority issued. A certificate has no key block: its bytes are the whole object."
-msgstr ""
+msgstr "다른 인증 기관이 발급한 것 같은 X.509 인증서를 DER 파일에서 읽어 저장합니다. 인증서에는 키 블록이 없으며, 그 바이트가 객체 전체입니다."
 
 #: docs/c/operations/register.md
 msgid "A private key in PKCS#8 is registered in the same way, with `kmip_item_private_key` around a `kmip_item_key_block` of the format `KMIP_KEY_FORMAT_TYPE_PKCS_8`."
-msgstr ""
+msgstr "PKCS#8 형식의 개인 키도 같은 방법으로 등록합니다. 형식이 `KMIP_KEY_FORMAT_TYPE_PKCS_8`인 `kmip_item_key_block`을 `kmip_item_private_key`로 감쌉니다."
 
 #: docs/c/operations/register.md
 msgid "**Required.** *Object Type* of the object. Values of `ObjectType`."
-msgstr ""
+msgstr "**필수.** 객체의 *Object Type*. `ObjectType`의 값."
 
 #: docs/c/operations/register.md
 msgid "**Required.** The object. An item whose tag is the type of the object."
-msgstr ""
+msgstr "**필수.** 객체. 태그가 객체의 타입인 항목입니다."
 
 #: docs/c/operations/import.md
 msgid "Import (C)"
@@ -3939,23 +3939,23 @@ msgstr "Import (C)"
 
 #: docs/c/operations/import.md
 msgid "Copies an object from one server to another, under the same identifier. *Export* reads it with its attributes, and *Import* stores all of it."
-msgstr ""
+msgstr "한 서버의 객체를 같은 식별자로 다른 서버에 복사합니다. *Export*가 객체를 속성과 함께 읽고, *Import*가 모두 저장합니다."
 
 #: docs/c/operations/import.md
 msgid "If the second server refuses an attribute, for example a *Link* to an object it does not have, send a list with only those it takes."
-msgstr ""
+msgstr "두 번째 서버가 속성을 거부하면(예를 들어 그 서버에 없는 객체로 가는 *Link*), 받아들이는 것만 담은 목록을 보내세요."
 
 #: docs/c/operations/import.md
 msgid "Stores an object again when the server may already have it, for example when a copy is repeated. The first request does not replace anything. Only if the server says that the object exists, and the caller allows it, is it replaced."
-msgstr ""
+msgstr "복사를 반복할 때처럼 서버에 이미 있을 수 있는 객체를 다시 저장합니다. 첫 요청은 아무것도 대체하지 않습니다. 서버가 객체가 있다고 하고 호출한 쪽이 허용할 때만 대체합니다."
 
 #: docs/c/operations/import.md
 msgid "Replacing is final: the object that was there, with its key, is gone."
-msgstr ""
+msgstr "대체는 되돌릴 수 없습니다. 거기에 있던 객체는 키와 함께 없어집니다."
 
 #: docs/c/operations/import.md
 msgid "*Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first. Values of `KeyWrapType`; 0 if absent."
-msgstr ""
+msgstr "*Key Wrap Type*: 키가 래핑되어 있으면, 서버가 그대로 저장할지 먼저 언래핑할지. `KeyWrapType`의 값, 없으면 0."
 
 #: docs/c/operations/derive-key.md
 msgid "Derive Key (C)"
@@ -3963,31 +3963,31 @@ msgstr "Derive Key (C)"
 
 #: docs/c/operations/derive-key.md
 msgid "An AES-256 key from a password, with PBKDF2. The password is already in the server as a *Secret Data* that is Active and has the usage *Derive Key*; `id` is its identifier."
-msgstr ""
+msgstr "PBKDF2로 비밀번호에서 만드는 AES-256 키입니다. 비밀번호는 이미 서버에 Active이고 *Derive Key* 용도가 있는 *Secret Data*로 있으며, `id`가 그 식별자입니다."
 
 #: docs/c/operations/derive-key.md
 msgid "[RNG Retrieve](1) gives the salt, and [Register](2) stores the password: its object is `kmip_item_secret_data(KMIP_SECRET_DATA_TYPE_PASSWORD, block)`."
-msgstr ""
+msgstr "솔트는 [RNG Retrieve](1)가 주고, 비밀번호는 [Register](2)가 저장합니다. 그 객체는 `kmip_item_secret_data(KMIP_SECRET_DATA_TYPE_PASSWORD, block)`입니다."
 
 #: docs/c/operations/derive-key.md
 msgid "One key for each customer from a single master key, with HKDF. The customer's name goes in the *Derivation Data*, so each customer has a different key, and only the master key has to be backed up."
-msgstr ""
+msgstr "HKDF로 마스터 키 하나에서 고객마다 키를 하나씩 만듭니다. 고객의 이름은 *Derivation Data*에 들어가므로 고객마다 키가 다르고, 마스터 키만 백업하면 됩니다."
 
 #: docs/c/operations/derive-key.md
 msgid "A derived key that is lost is derived again from the same master key and the same customer name."
-msgstr ""
+msgstr "잃어버린 파생 키는 같은 마스터 키와 같은 고객 이름에서 다시 파생합니다."
 
 #: docs/c/operations/derive-key.md
 msgid "**Required.** *Object Type* to create: a symmetric key or secret data. Values of `ObjectType`."
-msgstr ""
+msgstr "**필수.** 만들 *Object Type*: 대칭 키 또는 시크릿 데이터. `ObjectType`의 값."
 
 #: docs/c/operations/derive-key.md
 msgid "**Required.** *Derivation Method*. Values of `DerivationMethod`."
-msgstr ""
+msgstr "**필수.** *Derivation Method*. `DerivationMethod`의 값."
 
 #: docs/c/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `KMIP_TAG_DERIVATION_PARAMETERS`."
-msgstr ""
+msgstr "**필수.** *Derivation Parameters*. 태그가 `KMIP_TAG_DERIVATION_PARAMETERS`인 항목입니다."
 
 #: docs/c/operations/create-split-key.md
 msgid "Create Split Key (C)"
@@ -3995,23 +3995,23 @@ msgstr "Create Split Key (C)"
 
 #: docs/c/operations/create-split-key.md
 msgid "A new AES-256 key in 3 parts with XOR: all three are needed to rebuild it."
-msgstr ""
+msgstr "XOR로 조각 3개로 나눈 새 AES-256 키입니다. 다시 만들려면 세 개가 모두 필요합니다."
 
 #: docs/c/operations/create-split-key.md
 msgid "Splits a key the server already has, so that any 2 of 3 people can rebuild it. A lost part is then not a lost key. The *Contact Information* of each part says who holds it."
-msgstr ""
+msgstr "서버에 이미 있는 키를 나누어, 3명 중 아무 2명이나 다시 만들 수 있게 합니다. 그러면 조각 하나를 잃어도 키를 잃지 않습니다. 누가 가지고 있는지는 조각마다의 *Contact Information*이 알려 줍니다."
 
 #: docs/c/operations/create-split-key.md
 msgid "The whole key is still in the server. If nobody should be able to use it alone, destroy it once the parts are safe ([Destroy](1))."
-msgstr ""
+msgstr "온전한 키는 여전히 서버에 있습니다. 아무도 혼자 사용할 수 없어야 한다면, 조각이 안전하게 보관된 뒤에 파기하세요([Destroy](1))."
 
 #: docs/c/operations/create-split-key.md
 msgid "**Required.** *Object Type* to create: a split key. Values of `ObjectType`."
-msgstr ""
+msgstr "**필수.** 만들 *Object Type*: 분할 키. `ObjectType`의 값."
 
 #: docs/c/operations/create-split-key.md
 msgid "**Required.** *Split Key Method*. Values of `SplitKeyMethod`."
-msgstr ""
+msgstr "**필수.** *Split Key Method*. `SplitKeyMethod`의 값."
 
 #: docs/c/operations/join-split-key.md
 msgid "Join Split Key (C)"
@@ -4019,19 +4019,19 @@ msgstr "Join Split Key (C)"
 
 #: docs/c/operations/join-split-key.md
 msgid "Rebuilds an AES key from its three parts."
-msgstr ""
+msgstr "조각 세 개에서 AES 키를 다시 만듭니다."
 
 #: docs/c/operations/join-split-key.md
 msgid "Rebuilds a password, a *Secret Data*, from the parts that are at hand, gives it a name, and takes the parts out of use. Do this when the secret is needed whole again for good. If the parts go back to the people who hold them, leave the loop out."
-msgstr ""
+msgstr "가지고 있는 조각에서 *Secret Data*인 비밀번호를 다시 만들고, 이름을 붙이고, 조각을 사용하지 않게 합니다. 비밀이 앞으로 계속 온전한 상태로 필요할 때 이렇게 하세요. 조각을 가지고 있던 사람들에게 돌려줄 것이라면 반복문을 빼세요."
 
 #: docs/c/operations/join-split-key.md
 msgid "**Required.** *Object Type* to create from the parts. Values of `ObjectType`."
-msgstr ""
+msgstr "**필수.** 조각에서 만들 *Object Type*. `ObjectType`의 값."
 
 #: docs/c/operations/join-split-key.md
 msgid "*Secret Data Type*, when the parts form secret data. Values of `SecretDataType`; 0 if absent."
-msgstr ""
+msgstr "조각이 시크릿 데이터를 이룰 때의 *Secret Data Type*. `SecretDataType`의 값, 없으면 0."
 
 #: docs/c/operations/get.md
 msgid "Get (C)"
@@ -4039,43 +4039,43 @@ msgstr "Get (C)"
 
 #: docs/c/operations/get.md
 msgid "Reads a symmetric key and takes its bytes out of the object."
-msgstr ""
+msgstr "대칭 키를 읽고 객체에서 그 바이트를 꺼냅니다."
 
 #: docs/c/operations/get.md
 msgid "Reads a key wrapped with another key of the server (AES Key Wrap). Use it to hand a key to a device that has the wrapping key: the key is never in clear in the network or in this program."
-msgstr ""
+msgstr "서버의 다른 키로 래핑한 키를 읽습니다(AES Key Wrap). 래핑 키가 있는 장치에 키를 넘길 때 사용하세요. 키는 네트워크에서도 이 프로그램에서도 절대 평문으로 있지 않습니다."
 
 #: docs/c/operations/get.md
 msgid "An AES-256 key gives 40 bytes: the 32 of the key and 8 that AES Key Wrap adds. The wrapping key has to be Active and have the usage *Wrap Key*."
-msgstr ""
+msgstr "AES-256 키이면 40바이트입니다. 키의 32바이트에 AES Key Wrap이 더하는 8바이트입니다. 래핑 키는 Active여야 하고 *Wrap Key* 용도가 있어야 합니다."
 
 #: docs/c/operations/get.md
 msgid "*Unique Identifier* of the object to return. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "반환할 객체의 *Unique Identifier*. 생략은 KMIP 2.x에서만 할 수 있으며 ID Placeholder를 뜻합니다."
 
 #: docs/c/operations/get.md
 msgid "*Key Format Type*: the format to return the key in. Values of `KeyFormatType`; 0 if absent."
-msgstr ""
+msgstr "*Key Format Type*: 키를 반환할 형식. `KeyFormatType`의 값, 없으면 0."
 
 #: docs/c/operations/get.md
 msgid "*Key Wrap Type*: whether to return a wrapped key as it was registered or unwrapped. Values of `KeyWrapType`; 0 if absent."
-msgstr ""
+msgstr "*Key Wrap Type*: 래핑된 키를 등록된 그대로 반환할지, 언래핑해서 반환할지. `KeyWrapType`의 값, 없으면 0."
 
 #: docs/c/operations/get.md
 msgid "*Key Compression Type*, for elliptic curve public keys. Values of `KeyCompressionType`; 0 if absent."
-msgstr ""
+msgstr "타원 곡선 공개 키를 위한 *Key Compression Type*. `KeyCompressionType`의 값, 없으면 0."
 
 #: docs/c/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `KMIP_TAG_KEY_WRAPPING_SPECIFICATION`."
-msgstr ""
+msgstr "*Key Wrapping Specification*: 반환하기 전에 키를 래핑합니다. 태그가 `KMIP_TAG_KEY_WRAPPING_SPECIFICATION`인 항목입니다."
 
 #: docs/c/operations/get.md
 msgid "*Object Type* of the object. Values of `ObjectType`."
-msgstr ""
+msgstr "객체의 *Object Type*. `ObjectType`의 값."
 
 #: docs/c/operations/get.md
 msgid "The object. An item whose tag is the type of the object."
-msgstr ""
+msgstr "객체. 태그가 객체의 타입인 항목입니다."
 
 #: docs/c/operations/export.md
 msgid "Export (C)"
@@ -4083,19 +4083,19 @@ msgstr "Export (C)"
 
 #: docs/c/operations/export.md
 msgid "Reads an object with all its attributes, and prints its state and how many attributes there are."
-msgstr ""
+msgstr "객체를 모든 속성과 함께 읽고, 상태와 속성의 개수를 출력합니다."
 
 #: docs/c/operations/export.md
 msgid "Reads a key wrapped, with its attributes, and stores it in another server that has the wrapping key. Use it to move keys between servers when nothing in between may see them."
-msgstr ""
+msgstr "래핑한 키를 속성과 함께 읽어, 래핑 키가 있는 다른 서버에 저장합니다. 중간에서 아무도 볼 수 없어야 할 때 서버 사이에서 키를 옮기는 데 사용하세요."
 
 #: docs/c/operations/export.md
 msgid "The wrapped key says which key wrapped it by its identifier in the first server, so the second one must have the wrapping key under the same identifier. *Import* keeps it ([Import](1))."
-msgstr ""
+msgstr "래핑된 키는 어떤 키로 래핑했는지를 첫 번째 서버의 식별자로 알려 줍니다. 그래서 두 번째 서버에도 같은 식별자의 래핑 키가 있어야 합니다. *Import*는 식별자를 유지합니다([Import](1))."
 
 #: docs/c/operations/export.md
 msgid "*Unique Identifier* of the object to export. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "내보낼 객체의 *Unique Identifier*. 생략은 KMIP 2.x에서만 할 수 있으며 ID Placeholder를 뜻합니다."
 
 #: docs/c/operations/locate.md
 msgid "Locate (C)"
@@ -4103,23 +4103,23 @@ msgstr "Locate (C)"
 
 #: docs/c/operations/locate.md
 msgid "Finds objects by name. No object found is not an error: the list is empty."
-msgstr ""
+msgstr "이름으로 객체를 찾습니다. 객체를 찾지 못한 것은 오류가 아니며, 목록이 비어 있습니다."
 
 #: docs/c/operations/locate.md
 msgid "**Always look at `built`.** `kmip_attributes_add_*` returns `false`, and adds nothing, if it cannot use what it is given: a text that is null or not UTF-8, a null item. A *Locate* sent without that attribute finds more objects, and one without any attribute finds every object."
-msgstr ""
+msgstr "**항상 `built`를 확인하세요.** `kmip_attributes_add_*`는 넘겨받은 것을 사용할 수 없으면(null이거나 UTF-8이 아닌 텍스트, null인 항목) `false`를 반환하고 아무것도 추가하지 않습니다. 그 속성 없이 보낸 *Locate*는 더 많은 객체를 찾고, 속성이 하나도 없는 것은 모든 객체를 찾습니다."
 
 #: docs/c/operations/locate.md
 msgid "Lists the Active AES keys made between two dates, a hundred at a time. Use pages when there may be more objects than the server returns at once."
-msgstr ""
+msgstr "두 날짜 사이에 만든 Active 상태의 AES 키를 백 개씩 나열합니다. 서버가 한 번에 반환하는 것보다 객체가 많을 수 있으면 페이지를 사용하세요."
 
 #: docs/c/operations/locate.md
 msgid "A key made while the loop runs moves the others one place, because the newest comes first: one of them may then appear twice."
-msgstr ""
+msgstr "최신 것이 먼저 나오므로, 반복하는 동안 만들어진 키는 나머지를 한 자리씩 밉니다. 그러면 하나가 두 번 나올 수 있습니다."
 
 #: docs/c/operations/locate.md
 msgid "*Object Group Member*: which members of an object group to return. KMIP 2.x. Values of `ObjectGroupMember`; 0 if absent."
-msgstr ""
+msgstr "*Object Group Member*: 객체 그룹에서 반환할 구성원. KMIP 2.x. `ObjectGroupMember`의 값, 없으면 0."
 
 #: docs/c/operations/check.md
 msgid "Check (C)"
@@ -4127,19 +4127,19 @@ msgstr "Check (C)"
 
 #: docs/c/operations/check.md
 msgid "Asks whether a key may be used to encrypt. A denial can be a success that returns the usage that is not allowed, or a refusal of the server."
-msgstr ""
+msgstr "키를 암호화에 사용할 수 있는지 묻습니다. 거부는 허용되지 않는 용도를 반환하는 성공일 수도 있고, 서버의 거부일 수도 있습니다."
 
 #: docs/c/operations/check.md
 msgid "Finds a key by name, checks it and reads it, in one message. Each request works on the object of the one before it, the *ID Placeholder*, and the batch stops at the first failure: if the server refuses the *Check*, the key never reaches the program. Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse a *Check* of a use the key does not have. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read (KMIP 2.1 §6.1.7): the function looks at the answer to the *Check* and does not read the key."
-msgstr ""
+msgstr "메시지 하나로 이름으로 키를 찾고, 확인하고, 읽습니다. 요청마다 앞선 요청의 객체인 *ID Placeholder*에 대해 작업하며, 배치는 첫 실패에서 멈춥니다. 서버가 *Check*를 거부하면 키는 프로그램에 절대 도달하지 않습니다. Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9, PQCToday KMIP 0.17.0은 키에 없는 용도의 *Check*를 거부합니다. 거부된 용도에 대해 KMIP에는 다른 응답도 있습니다. 거부된 값이 있고 식별자가 없는 성공이며, 그 뒤의 *Get*에는 읽을 객체가 없습니다(KMIP 2.1 §6.1.7). 이 함수는 *Check*의 응답을 확인하고, 그때는 키를 읽지 않습니다."
 
 #: docs/c/operations/check.md
 msgid "It works only if one object has that name: with none or with several, the *ID Placeholder* is empty and *Check* is refused."
-msgstr ""
+msgstr "그 이름을 가진 객체가 하나일 때만 동작합니다. 없거나 여러 개이면 *ID Placeholder*가 비어 있고 *Check*가 거부됩니다."
 
 #: docs/c/operations/check.md
 msgid "*Unique Identifier* of the object to check. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "확인할 객체의 *Unique Identifier*. 생략은 KMIP 2.x에서만 할 수 있으며 ID Placeholder를 뜻합니다."
 
 #: docs/c/operations/activate.md
 msgid "Activate (C)"
@@ -4147,19 +4147,19 @@ msgstr "Activate (C)"
 
 #: docs/c/operations/activate.md
 msgid "Makes a new key Active, so that it can be used."
-msgstr ""
+msgstr "새 키를 사용할 수 있도록 Active로 만듭니다."
 
 #: docs/c/operations/activate.md
 msgid "Makes a key and activates it in one message. It saves a round trip, and the program does not have to know the identifier between the two requests: *Activate* works on the *ID Placeholder*, the object that *Create* made."
-msgstr ""
+msgstr "메시지 하나로 키를 만들고 활성화합니다. 왕복이 한 번 줄고, 프로그램은 두 요청 사이에 식별자를 알 필요가 없습니다. *Activate*는 *Create*가 만든 객체인 *ID Placeholder*에 대해 작업합니다."
 
 #: docs/c/operations/activate.md
 msgid "An *Activation Date* in the attributes does the same with one request ([Create](1)). Use the batch when the server does not take that date."
-msgstr ""
+msgstr "속성에 넣은 *Activation Date*는 요청 하나로 같은 일을 합니다([Create](1)). 서버가 그 날짜를 받지 않을 때 배치를 사용하세요."
 
 #: docs/c/operations/activate.md
 msgid "*Unique Identifier* of the object to activate. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "활성화할 객체의 *Unique Identifier*. 생략은 KMIP 2.x에서만 할 수 있으며 ID Placeholder를 뜻합니다."
 
 #: docs/c/operations/revoke.md
 msgid "Revoke (C)"
@@ -4167,23 +4167,23 @@ msgstr "Revoke (C)"
 
 #: docs/c/operations/revoke.md
 msgid "Ends the use of a key that is no longer needed, and says why. In KMIP 2.0 and 2.1 the key becomes Deactivated."
-msgstr ""
+msgstr "더 이상 필요 없는 키의 사용을 끝내고 이유를 알립니다. KMIP 2.0과 2.1에서 키는 Deactivated가 됩니다."
 
 #: docs/c/operations/revoke.md
 msgid "In KMIP 3.0 use [Deactivate](1) for this: there, *Revoke* makes the key Compromised whatever the reason."
-msgstr ""
+msgstr "KMIP 3.0에서는 이 용도로 [Deactivate](1)를 사용하세요. 거기서 *Revoke*는 사유가 무엇이든 키를 Compromised로 만듭니다."
 
 #: docs/c/operations/revoke.md
 msgid "Marks a key as compromised, with the date since when it may have been known to others. Everything the key protected after that date is in doubt, so the date is worth giving. The *State* is read after, to be sure."
-msgstr ""
+msgstr "키를 침해된 것으로 표시하고, 언제부터 다른 사람이 알았을 수 있는지 날짜를 넣습니다. 그 날짜 뒤에 키로 보호한 것은 모두 의심해야 하므로 날짜를 지정할 가치가 있습니다. 확인을 위해 그 뒤에 *State*를 읽습니다."
 
 #: docs/c/operations/revoke.md
 msgid "*Unique Identifier* of the object to revoke. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "폐기할 객체의 *Unique Identifier*. 생략은 KMIP 2.x에서만 할 수 있으며 ID Placeholder를 뜻합니다."
 
 #: docs/c/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `KMIP_TAG_REVOCATION_REASON`."
-msgstr ""
+msgstr "*Revocation Reason*. KMIP 2.x에서는 필수입니다. 태그가 `KMIP_TAG_REVOCATION_REASON`인 항목입니다."
 
 #: docs/c/operations/deactivate.md
 msgid "Deactivate (C)"
@@ -4191,15 +4191,15 @@ msgstr "Deactivate (C)"
 
 #: docs/c/operations/deactivate.md
 msgid "Ends the use of a key that is no longer needed. Without a reason, the server takes it as *Unspecified*."
-msgstr ""
+msgstr "더 이상 필요 없는 키의 사용을 끝냅니다. 사유가 없으면 서버는 *Unspecified*로 봅니다."
 
 #: docs/c/operations/deactivate.md
 msgid "Deactivates a key and leaves the reason in the server, for whoever looks at the key later. Then it reads the *State* to check that it changed."
-msgstr ""
+msgstr "키를 비활성화하고, 나중에 키를 볼 사람을 위해 서버에 사유를 남깁니다. 그다음 *State*를 읽어 바뀌었는지 확인합니다."
 
 #: docs/c/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `KMIP_TAG_DEACTIVATION_REASON`."
-msgstr ""
+msgstr "*Deactivation Reason*. 태그가 `KMIP_TAG_DEACTIVATION_REASON`인 항목입니다."
 
 #: docs/c/operations/destroy.md
 msgid "Destroy (C)"
@@ -4207,19 +4207,19 @@ msgstr "Destroy (C)"
 
 #: docs/c/operations/destroy.md
 msgid "Destroys a key that is already Deactivated."
-msgstr ""
+msgstr "이미 Deactivated인 키를 파기합니다."
 
 #: docs/c/operations/destroy.md
 msgid "Takes keys out of use whatever their state. `kmip_retire` reads the *State*, ends the use of the key if it is Active, and destroys it. It is a function of the library, not an operation of KMIP."
-msgstr ""
+msgstr "상태가 무엇이든 키를 사용하지 않게 합니다. `kmip_retire`는 *State*를 읽고, Active이면 키의 사용을 끝내고, 키를 파기합니다. 라이브러리의 함수이며 KMIP의 작업이 아닙니다."
 
 #: docs/c/operations/destroy.md
 msgid "For each key it sends *Get Attributes*; then, only if the key is Active, *Revoke*, or *Deactivate* in KMIP 3.0 when the reason is not a compromise; and then *Destroy*. The first one that fails ends the call, and what was done stays done."
-msgstr ""
+msgstr "키마다 *Get Attributes*를 보냅니다. 그다음 키가 Active일 때만 *Revoke*를, KMIP 3.0이고 사유가 침해가 아니면 *Deactivate*를 보냅니다. 그다음 *Destroy*를 보냅니다. 처음 실패한 것에서 호출이 끝나며, 이미 한 일은 그대로 남습니다."
 
 #: docs/c/operations/destroy.md
 msgid "*Unique Identifier* of the object to destroy. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "파기할 객체의 *Unique Identifier*. 생략은 KMIP 2.x에서만 할 수 있으며 ID Placeholder를 뜻합니다."
 
 #: docs/c/operations/obliterate.md
 msgid "Obliterate (C)"
@@ -4227,11 +4227,11 @@ msgstr "Obliterate (C)"
 
 #: docs/c/operations/obliterate.md
 msgid "Removes an object and everything the server knows about it. The answer has no fields: the status is all there is."
-msgstr ""
+msgstr "객체와, 서버가 객체에 대해 아는 모든 것을 제거합니다. 응답에는 필드가 없으며 상태가 전부입니다."
 
 #: docs/c/operations/obliterate.md
 msgid "Destroys a Deactivated key, removes its record, and checks that the server does not know it any more. Use it when the names and dates of the object must not stay in the server either."
-msgstr ""
+msgstr "Deactivated 키를 파기하고, 그 기록을 제거하고, 서버가 더 이상 키를 모르는지 확인합니다. 객체의 이름과 날짜도 서버에 남아서는 안 될 때 사용하세요."
 
 #: docs/c/operations/archive.md
 msgid "Archive (C)"
@@ -4239,19 +4239,19 @@ msgstr "Archive (C)"
 
 #: docs/c/operations/archive.md
 msgid "Tells the server that a key does not have to be at hand any more."
-msgstr ""
+msgstr "키가 더 이상 가까이 있을 필요가 없다고 서버에 알립니다."
 
 #: docs/c/operations/archive.md
 msgid "Lists the symmetric keys that are in the archive, for example to find one that has to be brought back. *Locate* does not show them unless the *Storage Status Mask* asks for them."
-msgstr ""
+msgstr "다시 가져와야 하는 것을 찾을 때처럼, 보관소에 있는 대칭 키를 나열합니다. *Storage Status Mask*로 요청하지 않으면 *Locate*는 이를 보여 주지 않습니다."
 
 #: docs/c/operations/archive.md
 msgid "A key that was archived a moment ago may not be in the list yet: the server decides when it moves it."
-msgstr ""
+msgstr "방금 보관 처리한 키는 아직 목록에 없을 수 있습니다. 언제 옮길지는 서버가 정합니다."
 
 #: docs/c/operations/archive.md
 msgid "*Unique Identifier* of the object to archive. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "보관 처리할 객체의 *Unique Identifier*. 생략은 KMIP 2.x에서만 할 수 있으며 ID Placeholder를 뜻합니다."
 
 #: docs/c/operations/recover.md
 msgid "Recover (C)"
@@ -4259,19 +4259,19 @@ msgstr "Recover (C)"
 
 #: docs/c/operations/recover.md
 msgid "Brings a key back from the archive, and then reads it."
-msgstr ""
+msgstr "보관소에서 키를 다시 가져온 다음 읽습니다."
 
 #: docs/c/operations/recover.md
 msgid "Recovers a key from a slow archive without keeping the connection waiting. The server may answer that it will do it later; then *Poll* asks until it is done."
-msgstr ""
+msgstr "연결을 기다리게 하지 않고 느린 보관소에서 키를 복구합니다. 서버는 나중에 하겠다고 응답할 수 있으며, 그때는 끝날 때까지 *Poll*로 묻습니다."
 
 #: docs/c/operations/recover.md
 msgid "A server that does not work this way recovers the key at once, or takes longer than the client waits. For that one, connect with a larger `timeout_ms`, which bounds each read (30 seconds), and a larger `exchange_timeout_ms`, which bounds the whole exchange (120 seconds) and does not grow with the other ([options](1))."
-msgstr ""
+msgstr "이렇게 동작하지 않는 서버는 키를 바로 복구하거나, 클라이언트가 기다리는 시간보다 오래 걸립니다. 그런 서버에는 더 큰 `timeout_ms`와 더 큰 `exchange_timeout_ms`로 연결하세요. 앞의 것은 읽기마다(30초), 뒤의 것은 교환 전체를(120초) 제한하며, 앞의 것을 늘려도 뒤의 것은 늘어나지 않습니다([옵션](1))."
 
 #: docs/c/operations/recover.md
 msgid "*Unique Identifier* of the object to recover. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "복구할 객체의 *Unique Identifier*. 생략은 KMIP 2.x에서만 할 수 있으며 ID Placeholder를 뜻합니다."
 
 #: docs/c/operations/re-key.md
 msgid "Re-key (C)"
@@ -4279,19 +4279,19 @@ msgstr "Re-key (C)"
 
 #: docs/c/operations/re-key.md
 msgid "Makes a new key that takes the place of this one, with its name and its attributes."
-msgstr ""
+msgstr "이 키를 대신할, 이름과 속성이 같은 새 키를 만듭니다."
 
 #: docs/c/operations/re-key.md
 msgid "Keep the old identifier with the data it encrypted: that data is decrypted with the old key."
-msgstr ""
+msgstr "이전 식별자는 그 키로 암호화한 데이터와 함께 보관하세요. 그 데이터는 이전 키로 복호화합니다."
 
 #: docs/c/operations/re-key.md
 msgid "Prepares the next key one week before it is used, so that every program has time to read it. After that, anyone who only knows the old key finds the new one by the *Link* between them."
-msgstr ""
+msgstr "모든 프로그램이 읽을 시간이 있도록, 사용하기 일주일 전에 다음 키를 준비합니다. 그 뒤 이전 키만 아는 쪽은 둘 사이의 *Link*로 새 키를 찾습니다."
 
 #: docs/c/operations/re-key.md
 msgid "*Unique Identifier* of the key to replace. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "대체할 키의 *Unique Identifier*. 생략은 KMIP 2.x에서만 할 수 있으며 ID Placeholder를 뜻합니다."
 
 #: docs/c/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (C)"
@@ -4299,11 +4299,11 @@ msgstr "Re-key Key Pair (C)"
 
 #: docs/c/operations/re-key-key-pair.md
 msgid "Replaces both keys of a pair. The request names the private key."
-msgstr ""
+msgstr "키 쌍의 두 키를 모두 대체합니다. 요청은 개인 키를 지정합니다."
 
 #: docs/c/operations/re-key-key-pair.md
 msgid "Moves an RSA pair to 4096 bits and asks for a certificate for the new public key. The certificate of the old pair does not serve the new one, so the two steps go together."
-msgstr ""
+msgstr "RSA 키 쌍을 4096비트로 옮기고 새 공개 키의 인증서를 요청합니다. 이전 키 쌍의 인증서는 새 키 쌍에 쓸 수 없으므로 두 단계를 함께 합니다."
 
 #: docs/c/operations/re-key-key-pair.md
 msgid "The identifier of the private key of the pair to replace. Absent, only in KMIP 2.x, means the ID Placeholder."
@@ -5075,7 +5075,7 @@ msgstr ""
 
 #: docs/c/operations/cancel.md
 msgid "Cancel (C)"
-msgstr ""
+msgstr "Cancel (C)"
 
 #: docs/c/operations/cancel.md
 msgid "Asks the server to stop a request that is pending, and reads whether it did. `value` is the *Asynchronous Correlation Value* that came with *Operation Pending*."
@@ -5095,7 +5095,7 @@ msgstr ""
 
 #: docs/c/operations/process.md
 msgid "Process (C)"
-msgstr ""
+msgstr "Process (C)"
 
 #: docs/c/operations/process.md
 msgid "Asks the server to do a pending request now, and then takes the result with *Poll*. `value` is the *Asynchronous Correlation Value* of the request."
@@ -5107,7 +5107,7 @@ msgstr ""
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (C)"
-msgstr ""
+msgstr "Query Asynchronous Requests (C)"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Lists the requests that the server still has: which operation each one is, and whether it is done."
@@ -5131,7 +5131,7 @@ msgstr ""
 
 #: docs/c/operations/create-user.md
 msgid "Create User (C)"
-msgstr ""
+msgstr "Create User (C)"
 
 #: docs/c/operations/create-user.md
 msgid "Makes a user with a name, and links to it a credential that was made before with [Create Credential](1). `id` is the credential."
@@ -5147,7 +5147,7 @@ msgstr ""
 
 #: docs/c/operations/create-group.md
 msgid "Create Group (C)"
-msgstr ""
+msgstr "Create Group (C)"
 
 #: docs/c/operations/create-group.md
 msgid "Makes a group with a name."
@@ -5163,7 +5163,7 @@ msgstr ""
 
 #: docs/c/operations/create-credential.md
 msgid "Create Credential (C)"
-msgstr ""
+msgstr "Create Credential (C)"
 
 #: docs/c/operations/create-credential.md
 msgid "Makes a password credential. The password comes from the environment, and never from the code."
@@ -5191,7 +5191,7 @@ msgstr ""
 
 #: docs/c/operations/server/put.md
 msgid "Put, sent by the server (C)"
-msgstr ""
+msgstr "서버가 보내는 Put(C)"
 
 #: docs/c/operations/server/put.md
 msgid "A function that stores the key that the server sends. What it returns is the answer: 0 accepts. It is given to the library as `on_put` of a `kmip_handler` ([how to listen](1))."
@@ -5207,7 +5207,7 @@ msgstr ""
 
 #: docs/c/operations/server/notify.md
 msgid "Notify, sent by the server (C)"
-msgstr ""
+msgstr "서버가 보내는 Notify(C)"
 
 #: docs/c/operations/server/notify.md
 msgid "A function that prints what changed. It is given to the library as `on_notify` of a `kmip_handler` ([how to listen](1))."
@@ -5227,7 +5227,7 @@ msgstr ""
 
 #: docs/c/operations/server/query.md
 msgid "Query, sent by the server (C)"
-msgstr ""
+msgstr "서버가 보내는 Query(C)"
 
 #: docs/c/operations/server/query.md
 msgid "There is nothing to write. A handler without `on_query` answers with what the library does; here it listens for one connection."
@@ -5239,7 +5239,7 @@ msgstr ""
 
 #: docs/c/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C)"
-msgstr ""
+msgstr "서버가 보내는 Discover Versions(C)"
 
 #: docs/c/operations/server/discover-versions.md
 msgid "There is nothing to write: no function of `kmip_handler` is for this operation. Any program that listens answers it."
@@ -5255,7 +5255,7 @@ msgstr ""
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C)"
-msgstr ""
+msgstr "서버가 보내는 Set Endpoint Role(C)"
 
 #: docs/c/operations/server/set-endpoint-role.md
 msgid "Answers the server on the client's own connection until the server gives the role back. The library answers this operation, and `kmip_client_serve` returns: the next request is the client's."
@@ -5499,7 +5499,7 @@ msgstr ""
 
 #: docs/java/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag.DERIVATION_PARAMETERS`."
-msgstr ""
+msgstr "**필수.** *Derivation Parameters*. 태그가 `Tag.DERIVATION_PARAMETERS`인 항목입니다."
 
 #: docs/java/operations/create-split-key.md
 msgid "Create Split Key (Java)"
@@ -5555,7 +5555,7 @@ msgstr ""
 
 #: docs/java/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag.KEY_WRAPPING_SPECIFICATION`."
-msgstr ""
+msgstr "*Key Wrapping Specification*: 반환하기 전에 키를 래핑합니다. 태그가 `Tag.KEY_WRAPPING_SPECIFICATION`인 항목입니다."
 
 #: docs/java/operations/export.md
 msgid "Export (Java)"
@@ -5651,7 +5651,7 @@ msgstr ""
 
 #: docs/java/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag.REVOCATION_REASON`."
-msgstr ""
+msgstr "*Revocation Reason*. KMIP 2.x에서는 필수입니다. 태그가 `Tag.REVOCATION_REASON`인 항목입니다."
 
 #: docs/java/operations/deactivate.md
 msgid "Deactivate (Java)"
@@ -5667,7 +5667,7 @@ msgstr ""
 
 #: docs/java/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag.DEACTIVATION_REASON`."
-msgstr ""
+msgstr "*Deactivation Reason*. 태그가 `Tag.DEACTIVATION_REASON`인 항목입니다."
 
 #: docs/java/operations/destroy.md
 msgid "Destroy (Java)"
@@ -6519,7 +6519,7 @@ msgstr ""
 
 #: docs/java/operations/cancel.md
 msgid "Cancel (Java)"
-msgstr ""
+msgstr "Cancel (Java)"
 
 #: docs/java/operations/cancel.md
 msgid "Asks the server to stop a request it has not finished. `correlation` is the *Asynchronous Correlation Value* the program got with the `PENDING` exception."
@@ -6535,7 +6535,7 @@ msgstr ""
 
 #: docs/java/operations/process.md
 msgid "Process (Java)"
-msgstr ""
+msgstr "Process (Java)"
 
 #: docs/java/operations/process.md
 msgid "Asks the server to finish a request now, and then asks for the result. After *Process*, the server does not answer *Operation Pending* to the next *Poll*."
@@ -6555,7 +6555,7 @@ msgstr ""
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Java)"
-msgstr ""
+msgstr "Query Asynchronous Requests (Java)"
 
 #: docs/java/operations/query-asynchronous-requests.md
 msgid "Lists the requests that are not finished, or whose result nobody has asked for."
@@ -6579,7 +6579,7 @@ msgstr ""
 
 #: docs/java/operations/create-user.md
 msgid "Create User (Java)"
-msgstr ""
+msgstr "Create User (Java)"
 
 #: docs/java/operations/create-user.md
 msgid "A user with a name and a credential. `credential` is the identifier [Create Credential](1) gave."
@@ -6595,7 +6595,7 @@ msgstr ""
 
 #: docs/java/operations/create-group.md
 msgid "Create Group (Java)"
-msgstr ""
+msgstr "Create Group (Java)"
 
 #: docs/java/operations/create-group.md
 msgid "A group with a name."
@@ -6611,7 +6611,7 @@ msgstr ""
 
 #: docs/java/operations/create-credential.md
 msgid "Create Credential (Java)"
-msgstr ""
+msgstr "Create Credential (Java)"
 
 #: docs/java/operations/create-credential.md
 msgid "A password, which the program reads from the environment and not from the code."
@@ -6631,7 +6631,7 @@ msgstr ""
 
 #: docs/java/operations/server/put.md
 msgid "Put, sent by the server (Java)"
-msgstr ""
+msgstr "서버가 보내는 Put(Java)"
 
 #: docs/java/operations/server/put.md
 msgid "A handler that keeps the keys the server sends, in a map of the program. When the function returns, the server is told that the client has the object; nothing has to be written in the answer."
@@ -6647,7 +6647,7 @@ msgstr ""
 
 #: docs/java/operations/server/notify.md
 msgid "Notify, sent by the server (Java)"
-msgstr ""
+msgstr "서버가 보내는 Notify(Java)"
 
 #: docs/java/operations/server/notify.md
 msgid "A handler that prints what changed in an object, and what was deleted."
@@ -6671,7 +6671,7 @@ msgstr ""
 
 #: docs/java/operations/server/query.md
 msgid "Query, sent by the server (Java)"
-msgstr ""
+msgstr "서버가 보내는 Query(Java)"
 
 #: docs/java/operations/server/query.md
 msgid "There is nothing to write. A handler without `onQuery` answers with the operations the library accepts from a server and the object types of the KMIP version."
@@ -6687,7 +6687,7 @@ msgstr ""
 
 #: docs/java/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Java)"
-msgstr ""
+msgstr "서버가 보내는 Discover Versions(Java)"
 
 #: docs/java/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no function."
@@ -6703,7 +6703,7 @@ msgstr ""
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Java)"
-msgstr ""
+msgstr "서버가 보내는 Set Endpoint Role(Java)"
 
 #: docs/java/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `serve` returns then, and the same client sends requests again."
@@ -6823,7 +6823,7 @@ msgstr "Derive Key (C#)"
 
 #: docs/csharp/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag.DerivationParameters`."
-msgstr ""
+msgstr "**필수.** *Derivation Parameters*. 태그가 `Tag.DerivationParameters`인 항목입니다."
 
 #: docs/csharp/operations/create-split-key.md
 msgid "Create Split Key (C#)"
@@ -6839,7 +6839,7 @@ msgstr "Get (C#)"
 
 #: docs/csharp/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag.KeyWrappingSpecification`."
-msgstr ""
+msgstr "*Key Wrapping Specification*: 반환하기 전에 키를 래핑합니다. 태그가 `Tag.KeyWrappingSpecification`인 항목입니다."
 
 #: docs/csharp/operations/export.md
 msgid "Export (C#)"
@@ -6875,7 +6875,7 @@ msgstr "Revoke (C#)"
 
 #: docs/csharp/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag.RevocationReason`."
-msgstr ""
+msgstr "*Revocation Reason*. KMIP 2.x에서는 필수입니다. 태그가 `Tag.RevocationReason`인 항목입니다."
 
 #: docs/csharp/operations/deactivate.md
 msgid "Deactivate (C#)"
@@ -6883,7 +6883,7 @@ msgstr "Deactivate (C#)"
 
 #: docs/csharp/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag.DeactivationReason`."
-msgstr ""
+msgstr "*Deactivation Reason*. 태그가 `Tag.DeactivationReason`인 항목입니다."
 
 #: docs/csharp/operations/destroy.md
 msgid "Destroy (C#)"
@@ -7255,7 +7255,7 @@ msgstr ""
 
 #: docs/csharp/operations/cancel.md
 msgid "Cancel (C#)"
-msgstr ""
+msgstr "Cancel (C#)"
 
 #: docs/csharp/operations/cancel.md
 msgid "Asks the server to stop a request it has not finished. `correlation` is the *Asynchronous Correlation Value* the program got with the `ErrorKind.Pending` exception."
@@ -7263,11 +7263,11 @@ msgstr ""
 
 #: docs/csharp/operations/process.md
 msgid "Process (C#)"
-msgstr ""
+msgstr "Process (C#)"
 
 #: docs/csharp/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (C#)"
-msgstr ""
+msgstr "Query Asynchronous Requests (C#)"
 
 #: docs/csharp/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `Tag.AsynchronousCorrelationValues`."
@@ -7283,19 +7283,19 @@ msgstr ""
 
 #: docs/csharp/operations/create-user.md
 msgid "Create User (C#)"
-msgstr ""
+msgstr "Create User (C#)"
 
 #: docs/csharp/operations/create-group.md
 msgid "Create Group (C#)"
-msgstr ""
+msgstr "Create Group (C#)"
 
 #: docs/csharp/operations/create-credential.md
 msgid "Create Credential (C#)"
-msgstr ""
+msgstr "Create Credential (C#)"
 
 #: docs/csharp/operations/server/put.md
 msgid "Put, sent by the server (C#)"
-msgstr ""
+msgstr "서버가 보내는 Put(C#)"
 
 #: docs/csharp/operations/server/put.md
 msgid "A handler that keeps the keys the server sends, in a dictionary of the program. When the callback returns, the server is told that the client has the object; nothing has to be written in the answer."
@@ -7307,7 +7307,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/notify.md
 msgid "Notify, sent by the server (C#)"
-msgstr ""
+msgstr "서버가 보내는 Notify(C#)"
 
 #: docs/csharp/operations/server/notify.md
 msgid "`printing` goes to a [listener](1) or to [`client.Serve`](2)."
@@ -7319,7 +7319,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/query.md
 msgid "Query, sent by the server (C#)"
-msgstr ""
+msgstr "서버가 보내는 Query(C#)"
 
 #: docs/csharp/operations/server/query.md
 msgid "There is nothing to write. A handler without `OnQuery` answers with the operations the library accepts from a server and the object types of the KMIP version."
@@ -7335,7 +7335,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C#)"
-msgstr ""
+msgstr "서버가 보내는 Discover Versions(C#)"
 
 #: docs/csharp/operations/server/discover-versions.md
 msgid "There is nothing to write. Every handler answers, also one that sets no callback."
@@ -7351,7 +7351,7 @@ msgstr ""
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C#)"
-msgstr ""
+msgstr "서버가 보내는 Set Endpoint Role(C#)"
 
 #: docs/csharp/operations/server/set-endpoint-role.md
 msgid "The server answers the requests of the client, then they exchange roles, and at the end the server gives the role back. `Serve` returns then, and the same client sends requests again."
@@ -7463,7 +7463,7 @@ msgstr ""
 
 #: docs/cpp/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `Tag::DerivationParameters`."
-msgstr ""
+msgstr "**필수.** *Derivation Parameters*. 태그가 `Tag::DerivationParameters`인 항목입니다."
 
 #: docs/cpp/operations/create-split-key.md
 msgid "Create Split Key (C++)"
@@ -7519,7 +7519,7 @@ msgstr ""
 
 #: docs/cpp/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `Tag::KeyWrappingSpecification`."
-msgstr ""
+msgstr "*Key Wrapping Specification*: 반환하기 전에 키를 래핑합니다. 태그가 `Tag::KeyWrappingSpecification`인 항목입니다."
 
 #: docs/cpp/operations/export.md
 msgid "Export (C++)"
@@ -7587,7 +7587,7 @@ msgstr ""
 
 #: docs/cpp/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `Tag::RevocationReason`."
-msgstr ""
+msgstr "*Revocation Reason*. KMIP 2.x에서는 필수입니다. 태그가 `Tag::RevocationReason`인 항목입니다."
 
 #: docs/cpp/operations/deactivate.md
 msgid "Deactivate (C++)"
@@ -7603,7 +7603,7 @@ msgstr ""
 
 #: docs/cpp/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `Tag::DeactivationReason`."
-msgstr ""
+msgstr "*Deactivation Reason*. 태그가 `Tag::DeactivationReason`인 항목입니다."
 
 #: docs/cpp/operations/destroy.md
 msgid "Destroy (C++)"
@@ -8279,7 +8279,7 @@ msgstr ""
 
 #: docs/cpp/operations/cancel.md
 msgid "Cancel (C++)"
-msgstr ""
+msgstr "Cancel (C++)"
 
 #: docs/cpp/operations/cancel.md
 msgid "Cancel a pending asynchronous operation using the correlation value from `PendingError`:"
@@ -8291,7 +8291,7 @@ msgstr ""
 
 #: docs/cpp/operations/process.md
 msgid "Process (C++)"
-msgstr ""
+msgstr "Process (C++)"
 
 #: docs/cpp/operations/process.md
 msgid "Ask a KMIP 2.1+ server to execute a deferred asynchronous request immediately:"
@@ -8303,7 +8303,7 @@ msgstr ""
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (C++)"
-msgstr ""
+msgstr "Query Asynchronous Requests (C++)"
 
 #: docs/cpp/operations/query-asynchronous-requests.md
 msgid "List all pending or uncollected asynchronous requests on a KMIP 2.1+ server:"
@@ -8327,7 +8327,7 @@ msgstr ""
 
 #: docs/cpp/operations/create-user.md
 msgid "Create User (C++)"
-msgstr ""
+msgstr "Create User (C++)"
 
 #: docs/cpp/operations/create-user.md
 msgid "Create a user on a KMIP 3.0 server:"
@@ -8339,7 +8339,7 @@ msgstr ""
 
 #: docs/cpp/operations/create-group.md
 msgid "Create Group (C++)"
-msgstr ""
+msgstr "Create Group (C++)"
 
 #: docs/cpp/operations/create-group.md
 msgid "Create a group on a KMIP 3.0 server:"
@@ -8351,7 +8351,7 @@ msgstr ""
 
 #: docs/cpp/operations/create-credential.md
 msgid "Create Credential (C++)"
-msgstr ""
+msgstr "Create Credential (C++)"
 
 #: docs/cpp/operations/create-credential.md
 msgid "Store a password credential on a KMIP 3.0 server:"
@@ -8363,7 +8363,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/put.md
 msgid "Put, sent by the server (C++)"
-msgstr ""
+msgstr "서버가 보내는 Put(C++)"
 
 #: docs/cpp/operations/server/put.md
 msgid "Keep an object pushed by the server, in `Handler::on_put`. Returning tells the server it was delivered, so it is stored before:"
@@ -8375,7 +8375,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/notify.md
 msgid "Notify, sent by the server (C++)"
-msgstr ""
+msgstr "서버가 보내는 Notify(C++)"
 
 #: docs/cpp/operations/server/notify.md
 msgid "Handle attribute change notifications pushed by the server via `Handler::on_notify`:"
@@ -8391,7 +8391,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/query.md
 msgid "Query, sent by the server (C++)"
-msgstr ""
+msgstr "서버가 보내는 Query(C++)"
 
 #: docs/cpp/operations/server/query.md
 msgid "Say who the client is, in the answer the library has made, with `Handler::on_query`:"
@@ -8403,7 +8403,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (C++)"
-msgstr ""
+msgstr "서버가 보내는 Discover Versions(C++)"
 
 #: docs/cpp/operations/server/discover-versions.md
 msgid "The library answers server-sent *Discover Versions* automatically; `Handler::on_message` is told the KMIP version of each message that arrives:"
@@ -8415,7 +8415,7 @@ msgstr ""
 
 #: docs/cpp/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (C++)"
-msgstr ""
+msgstr "서버가 보내는 Set Endpoint Role(C++)"
 
 #: docs/cpp/operations/server/set-endpoint-role.md
 msgid "When the server sends *Set Endpoint Role* (`Client`), `serve()` automatically ends and returns `ServeEnd::RolesRestored`:"
@@ -9511,7 +9511,7 @@ msgstr ""
 
 #: docs/python/operations/cancel.md
 msgid "Cancel (Python)"
-msgstr ""
+msgstr "Cancel (Python)"
 
 #: docs/python/operations/cancel.md
 msgid "Stops a request that the server has not finished. `correlation_value` came with the [`Pending`](1) of that request."
@@ -9523,7 +9523,7 @@ msgstr ""
 
 #: docs/python/operations/process.md
 msgid "Process (Python)"
-msgstr ""
+msgstr "Process (Python)"
 
 #: docs/python/operations/process.md
 msgid "Asks the server to finish now a request that it left for later, and reads its answer. After *Process*, the next *Poll* does not say \"pending\"."
@@ -9543,7 +9543,7 @@ msgstr ""
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Python)"
-msgstr ""
+msgstr "Query Asynchronous Requests (Python)"
 
 #: docs/python/operations/query-asynchronous-requests.md
 msgid "Lists the requests that the server has not delivered yet."
@@ -9559,7 +9559,7 @@ msgstr ""
 
 #: docs/python/operations/create-user.md
 msgid "Create User (Python)"
-msgstr ""
+msgstr "Create User (Python)"
 
 #: docs/python/operations/create-user.md
 msgid "Creates a user with a name, who enters with a credential the server already has ([Create Credential](1))."
@@ -9571,7 +9571,7 @@ msgstr ""
 
 #: docs/python/operations/create-group.md
 msgid "Create Group (Python)"
-msgstr ""
+msgstr "Create Group (Python)"
 
 #: docs/python/operations/create-group.md
 msgid "Creates a group with a name."
@@ -9583,7 +9583,7 @@ msgstr ""
 
 #: docs/python/operations/create-credential.md
 msgid "Create Credential (Python)"
-msgstr ""
+msgstr "Create Credential (Python)"
 
 #: docs/python/operations/create-credential.md
 msgid "Creates a password for a user. The program reads it from the environment, so it is not written in the code."
@@ -9595,7 +9595,7 @@ msgstr ""
 
 #: docs/python/operations/server/put.md
 msgid "Put, sent by the server (Python)"
-msgstr ""
+msgstr "서버가 보내는 Put(Python)"
 
 #: docs/python/operations/server/put.md
 msgid "A handler that stores the object that the server sends. Returning from `on_put` accepts it: the library writes the answer."
@@ -9615,7 +9615,7 @@ msgstr ""
 
 #: docs/python/operations/server/notify.md
 msgid "Notify, sent by the server (Python)"
-msgstr ""
+msgstr "서버가 보내는 Notify(Python)"
 
 #: docs/python/operations/server/notify.md
 msgid "A handler that prints what changed in an object."
@@ -9635,7 +9635,7 @@ msgstr ""
 
 #: docs/python/operations/server/query.md
 msgid "Query, sent by the server (Python)"
-msgstr ""
+msgstr "서버가 보내는 Query(Python)"
 
 #: docs/python/operations/server/query.md
 msgid "There is nothing to write: a handler without `on_query` already answers *Query*. This one only cares about the keys it receives."
@@ -9651,7 +9651,7 @@ msgstr ""
 
 #: docs/python/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Python)"
-msgstr ""
+msgstr "서버가 보내는 Discover Versions(Python)"
 
 #: docs/python/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the handler does, the library answers with 3.0, 2.1 and 2.0, in that order."
@@ -9667,7 +9667,7 @@ msgstr ""
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Python)"
-msgstr ""
+msgstr "서버가 보내는 Set Endpoint Role(Python)"
 
 #: docs/python/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. `serve` returns when that happens."
@@ -9731,7 +9731,7 @@ msgstr ""
 
 #: docs/go/operations.md
 msgid "`client.NewBatch()`, `client.SendBatch` ([batches](1))"
-msgstr ""
+msgstr "`client.NewBatch()`, `client.SendBatch`([배치](1))"
 
 #: docs/go/operations.md
 msgid "`client.Retire(ctx, id, reason)`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless it is compromised), *Destroy*, each in a message of its own ([Destroy](1))"
@@ -9867,7 +9867,7 @@ msgstr ""
 
 #: docs/go/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `TagDerivationParameters`."
-msgstr ""
+msgstr "**필수.** *Derivation Parameters*. 태그가 `TagDerivationParameters`인 항목입니다."
 
 #: docs/go/operations/create-split-key.md
 msgid "Create Split Key (Go)"
@@ -9915,7 +9915,7 @@ msgstr ""
 
 #: docs/go/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `TagKeyWrappingSpecification`."
-msgstr ""
+msgstr "*Key Wrapping Specification*: 반환하기 전에 키를 래핑합니다. 태그가 `TagKeyWrappingSpecification`인 항목입니다."
 
 #: docs/go/operations/export.md
 msgid "Export (Go)"
@@ -9991,7 +9991,7 @@ msgstr ""
 
 #: docs/go/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `TagRevocationReason`."
-msgstr ""
+msgstr "*Revocation Reason*. KMIP 2.x에서는 필수입니다. 태그가 `TagRevocationReason`인 항목입니다."
 
 #: docs/go/operations/deactivate.md
 msgid "Deactivate (Go)"
@@ -10007,7 +10007,7 @@ msgstr ""
 
 #: docs/go/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `TagDeactivationReason`."
-msgstr ""
+msgstr "*Deactivation Reason*. 태그가 `TagDeactivationReason`인 항목입니다."
 
 #: docs/go/operations/destroy.md
 msgid "Destroy (Go)"
@@ -10735,7 +10735,7 @@ msgstr ""
 
 #: docs/go/operations/cancel.md
 msgid "Cancel (Go)"
-msgstr ""
+msgstr "Cancel (Go)"
 
 #: docs/go/operations/cancel.md
 msgid "Cancels a request that is pending, and reads whether it was."
@@ -10755,7 +10755,7 @@ msgstr ""
 
 #: docs/go/operations/process.md
 msgid "Process (Go)"
-msgstr ""
+msgstr "Process (Go)"
 
 #: docs/go/operations/process.md
 msgid "Asks the server to do a pending request now, and then collects its result."
@@ -10767,7 +10767,7 @@ msgstr ""
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Go)"
-msgstr ""
+msgstr "Query Asynchronous Requests (Go)"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "Lists the requests of this client that the server keeps."
@@ -10795,7 +10795,7 @@ msgstr ""
 
 #: docs/go/operations/create-user.md
 msgid "Create User (Go)"
-msgstr ""
+msgstr "Create User (Go)"
 
 #: docs/go/operations/create-user.md
 msgid "A user with a name, linked to a credential that is already in the server."
@@ -10811,7 +10811,7 @@ msgstr ""
 
 #: docs/go/operations/create-group.md
 msgid "Create Group (Go)"
-msgstr ""
+msgstr "Create Group (Go)"
 
 #: docs/go/operations/create-group.md
 msgid "Puts a key that exists in a group, and lists the members. A group does not have a list of them: each member has a *Group Link* to it, and *Locate* finds them by that."
@@ -10819,7 +10819,7 @@ msgstr ""
 
 #: docs/go/operations/create-credential.md
 msgid "Create Credential (Go)"
-msgstr ""
+msgstr "Create Credential (Go)"
 
 #: docs/go/operations/create-credential.md
 msgid "A password, which the program takes from its environment."
@@ -10831,7 +10831,7 @@ msgstr ""
 
 #: docs/go/operations/server/put.md
 msgid "Put, sent by the server (Go)"
-msgstr ""
+msgstr "서버가 보내는 Put(Go)"
 
 #: docs/go/operations/server/put.md
 msgid "A handler that stores the object and then answers. Returning `nil` tells the server that the client has it."
@@ -10847,7 +10847,7 @@ msgstr ""
 
 #: docs/go/operations/server/notify.md
 msgid "Notify, sent by the server (Go)"
-msgstr ""
+msgstr "서버가 보내는 Notify(Go)"
 
 #: docs/go/operations/server/notify.md
 msgid "A handler that prints what changed."
@@ -10867,7 +10867,7 @@ msgstr ""
 
 #: docs/go/operations/server/query.md
 msgid "Query, sent by the server (Go)"
-msgstr ""
+msgstr "서버가 보내는 Query(Go)"
 
 #: docs/go/operations/server/query.md
 msgid "There is nothing to write: an empty `Handler` gives the library's answer."
@@ -10879,7 +10879,7 @@ msgstr ""
 
 #: docs/go/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Go)"
-msgstr ""
+msgstr "서버가 보내는 Discover Versions(Go)"
 
 #: docs/go/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the `Handler` has, the library answers this one by itself."
@@ -10891,7 +10891,7 @@ msgstr ""
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Go)"
-msgstr ""
+msgstr "서버가 보내는 Set Endpoint Role(Go)"
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Serves on the client's own connection, and goes on as a client when the server gives the roles back."
@@ -11343,7 +11343,7 @@ msgstr ""
 
 #: docs/node/operations/cancel.md
 msgid "Cancel (Node.js)"
-msgstr ""
+msgstr "Cancel (Node.js)"
 
 #: docs/node/operations/cancel.md
 msgid "Stops a request that the server has not finished. `correlationValue` came with the [`Pending`](1) of that request."
@@ -11351,7 +11351,7 @@ msgstr ""
 
 #: docs/node/operations/process.md
 msgid "Process (Node.js)"
-msgstr ""
+msgstr "Process (Node.js)"
 
 #: docs/node/operations/process.md
 msgid "`correlationValue` came with the [`Pending`](1) of the request."
@@ -11359,7 +11359,7 @@ msgstr ""
 
 #: docs/node/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Node.js)"
-msgstr ""
+msgstr "Query Asynchronous Requests (Node.js)"
 
 #: docs/node/operations/query-asynchronous-requests.md
 msgid "If the program saved its correlation values, it can ask for those only, with `asynchronousCorrelationValues`."
@@ -11367,19 +11367,19 @@ msgstr ""
 
 #: docs/node/operations/create-user.md
 msgid "Create User (Node.js)"
-msgstr ""
+msgstr "Create User (Node.js)"
 
 #: docs/node/operations/create-group.md
 msgid "Create Group (Node.js)"
-msgstr ""
+msgstr "Create Group (Node.js)"
 
 #: docs/node/operations/create-credential.md
 msgid "Create Credential (Node.js)"
-msgstr ""
+msgstr "Create Credential (Node.js)"
 
 #: docs/node/operations/server/put.md
 msgid "Put, sent by the server (Node.js)"
-msgstr ""
+msgstr "서버가 보내는 Put(Node.js)"
 
 #: docs/node/operations/server/put.md
 msgid "A handler that stores the object that the server sends. Returning from `onPut` accepts it: the library writes the answer."
@@ -11391,11 +11391,11 @@ msgstr ""
 
 #: docs/node/operations/server/notify.md
 msgid "Notify, sent by the server (Node.js)"
-msgstr ""
+msgstr "서버가 보내는 Notify(Node.js)"
 
 #: docs/node/operations/server/query.md
 msgid "Query, sent by the server (Node.js)"
-msgstr ""
+msgstr "서버가 보내는 Query(Node.js)"
 
 #: docs/node/operations/server/query.md
 msgid "There is nothing to write: a handler without `onQuery` already answers *Query*. This one only cares about the keys it receives."
@@ -11407,7 +11407,7 @@ msgstr ""
 
 #: docs/node/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Node.js)"
-msgstr ""
+msgstr "서버가 보내는 Discover Versions(Node.js)"
 
 #: docs/node/operations/server/discover-versions.md
 msgid "A handler is not told which versions were asked for. The version the server uses in each message is told to [`onMessage`](1), before the functions for its requests; `onQuery` receives it too."
@@ -11415,7 +11415,7 @@ msgstr ""
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Node.js)"
-msgstr ""
+msgstr "서버가 보내는 Set Endpoint Role(Node.js)"
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. The promise of `serve` resolves when that happens."
