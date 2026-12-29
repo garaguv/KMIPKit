@@ -1759,7 +1759,7 @@ msgstr "**Забрать его обёрнутым** — это тот же *Get
 
 #: docs/node/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active. Its own *Cryptographic Parameters* have to be those that the request says, or the server refuses (KMIP 2.1, *Key Wrapping Specification*): make it with them, as [`wrap-export.ts`](1) does."
-msgstr ""
+msgstr "Обёртывающему ключу нужна `CryptographicUsageMask.WRAP_KEY`, и он должен быть активным. Его собственные *Cryptographic Parameters* должны быть теми, которые указывает запрос, иначе сервер отклонит его (KMIP 2.1, *Key Wrapping Specification*): создавайте ключ с ними, как это делает [`wrap-export.ts`](1)."
 
 #: docs/node/keys.md
 msgid "*[Export](1)* and *[Import](2)* do the same with the attributes of the object."
