@@ -4379,7 +4379,7 @@ msgstr ""
 
 #: docs/python/server-requests.md
 msgid "`accept` does two things: it waits for a server to connect, and makes the TLS handshake with it. A server that connects and says nothing holds that call for as long as the handshake may take (`handshake_timeout_ms`). From 1.4.0 on `listener.incoming()` only waits, and gives an `Incoming`: its `peer` is the address of the server, and its `handshake()`, in a thread of its own, gives the `Connection`:"
-msgstr ""
+msgstr "`accept` fait deux choses : elle attend qu'un serveur se connecte, et fait avec lui la négociation TLS. Un serveur qui se connecte et ne dit rien retient cet appel aussi longtemps que peut durer la négociation (`handshake_timeout_ms`). À partir de la 1.4.0, `listener.incoming()` ne fait qu'attendre, et donne un `Incoming` : son `peer` est l'adresse du serveur, et son `handshake()`, dans un thread à elle, donne la `Connection` :"
 
 #: docs/python/server-requests.md
 msgid "`incoming` fails as `accept` does, but for the handshake. `close` of an `Incoming` whose handshake was not made closes its connection."
@@ -4463,7 +4463,7 @@ msgstr ""
 
 #: docs/python/probe.md
 msgid "It opens its own connections, so it takes options and not a `Client`, and lasts from some seconds to minutes. [`probe.py`](1) is a whole program."
-msgstr ""
+msgstr "Elle ouvre ses propres connexions : elle prend donc des options et non un `Client`, et dure de quelques secondes à quelques minutes. [`probe.py`](1) est un programme complet."
 
 #: docs/python/probe.md
 msgid "**What is an exception.** Only options that cannot be: `InvalidArgument` before anything is sent, `TypeError` or `ValueError` for a value of another type. A setting the server refuses, a server that does not answer and a run that was stopped are results: `result.exit` says how it ended and `result.problems` why."
@@ -4483,7 +4483,7 @@ msgstr "Ce que dit le serveur. [S'il ne le dit pas](1), l'exécution ne mesure r
 
 #: docs/python/probe.md
 msgid "Keep every exchange, without credentials or key material, in `result.transcript`."
-msgstr ""
+msgstr "Garder chaque échange, sans informations d'identification ni matériel de clé, dans `result.transcript`."
 
 #: docs/python/probe.md
 msgid "A function told each request before it is sent: its number and what it asks. The thread that measures calls it, not the one that called `run`. An exception of it goes to `sys.unraisablehook` and stops nothing."
