@@ -3247,20 +3247,20 @@ msgstr "Une plus ancienne de la même ABI peut ne pas avoir certaines fonctions,
 
 #: docs/cpp/stability.md
 msgid "Supported compilers and platforms"
-msgstr ""
+msgstr "Compilateurs et plateformes pris en charge"
 
 #: docs/cpp/stability.md
 msgid "**C++ standard**: C++20 (`cxx_std_20`)."
-msgstr ""
+msgstr "**Standard de C++** : C++20 (`cxx_std_20`)."
 
 #: docs/cpp/stability.md
 msgid "**Compilers**: one of C++20 with its standard library (the headers use `std::span` and `std::stop_token`). Every pull request builds and tests it with the GCC of `ubuntu-latest`, the Apple Clang of `macos-latest` and the MSVC of `windows-latest`; no older compiler is tested."
-msgstr ""
+msgstr "**Compilateurs** : un de C++20 avec sa bibliothèque standard (les headers utilisent `std::span` et `std::stop_token`). Chaque pull request le compile et le teste avec le GCC d'`ubuntu-latest`, l'Apple Clang de `macos-latest` et le MSVC de `windows-latest` ; aucun compilateur plus ancien n'est testé."
 
 #: docs/cpp/stability.md
 msgid "**CMake**: 3.21+."
-msgstr ""
+msgstr "**CMake** : 3.21 ou ultérieur."
 
 #: docs/cpp/stability.md
 msgid "**Operating systems**: Linux, macOS and Windows, on those three runners of GitHub ([where it is tested](1)). `kmipkit_c` is released for Linux (x86-64, aarch64), macOS (arm64, x86-64) and Windows (x86-64): on the two that the runners are not, the binding is not tested."
-msgstr ""
+msgstr "**Systèmes d'exploitation** : Linux, macOS et Windows, sur ces trois runners de GitHub ([où il est testé](1)). `kmipkit_c` est publiée pour Linux (x86-64, aarch64), macOS (arm64, x86-64) et Windows (x86-64) : sur les deux que ne sont pas les runners, le binding n'est pas testé."
