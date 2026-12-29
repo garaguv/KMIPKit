@@ -169,6 +169,7 @@ Leicht zu verwechseln:
 | known gap | bekannte Lücke |
 | language (of programming) | Sprache |
 | lease | Lease |
+| ledger (of the probe) | Journal |
 | library, shared library | Bibliothek, Shared Library |
 | life of a key | Lebenszyklus eines Schlüssels |
 | lifetime | Lebensdauer |
