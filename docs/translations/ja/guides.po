@@ -18455,7 +18455,7 @@ msgstr "I2 HTTP のヘッドの構文解析は、行の長さ（`MAX_LINE = 8 Ki
 
 #: THREAT-MODEL.md
 msgid "I3 Incoming server-to-client listener requires mTLS client verification unless `insecure_accept_anyone` is set and bounds the time of a handshake. Enforced: `crates/kmipkit/src/transport/listener.rs`."
-msgstr "I3 サーバーからクライアントへの接続を受けるリスナーは、`insecure_accept_anyone` を設定しない限り、mTLS のクライアントの検証を必須とし、ハンドシェイクの時間を制限する。適用箇所: `crates/kmipkit/src/transport/listener.rs`。"
+msgstr "I3 サーバーからクライアントへの接続を受けるリスナーは、mTLS のクライアントの検証を必須とする（`insecure_accept_anyone` を設定した場合を除く）。また、ハンドシェイクの時間を制限する。適用箇所: `crates/kmipkit/src/transport/listener.rs`。"
 
 #: THREAT-MODEL.md
 msgid "I4 Secret wire buffers are held in `Zeroizing<Vec<u8>>` and redacted from logs/traces/errors; write operations are not auto-retried once sent. Enforced: `crates/kmipkit/src/secret.rs`, `crates/kmipkit/src/client/core.rs`."
@@ -18519,7 +18519,7 @@ msgstr "入力: シールしたエンベロープ（バイト列、ストリー�
 
 #: THREAT-MODEL.md
 msgid "I9 `Envelope::open` / `open_stream` / `open_file` enforces accepted KMS key allowlist (`accepted`) unless `accept_any_key` is set and checks key commitment in constant time before decrypting. Enforced: `crates/kmipkit/src/envelope.rs` `Envelope::accepted`, `Keys::check`."
-msgstr "I9 `Envelope::open` / `open_stream` / `open_file` は、`accept_any_key` を設定しない限り、受け入れる KMS の鍵の許可リスト（`accepted`）を適用し、復号の前に、鍵コミットメントを定数時間で検査する。適用箇所: `crates/kmipkit/src/envelope.rs` の `Envelope::accepted`、`Keys::check`。"
+msgstr "I9 `Envelope::open` / `open_stream` / `open_file` は、受け入れる KMS の鍵の許可リスト（`accepted`）を適用する（`accept_any_key` を設定した場合を除く）。また、復号の前に、鍵コミットメントを定数時間で検査する。適用箇所: `crates/kmipkit/src/envelope.rs` の `Envelope::accepted`、`Keys::check`。"
 
 #: THREAT-MODEL.md
 msgid "I10 STREAM segment encryption authenticates segment counter, position, final-segment flag, header, and context; file output writes atomically to a 0600 temp file and removes on error. Enforced: `crates/kmipkit/src/envelope.rs` `Keys::nonce`, `Keys::open`, `Partial`."

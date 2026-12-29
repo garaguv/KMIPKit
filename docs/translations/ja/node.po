@@ -3935,7 +3935,7 @@ msgstr "失敗したストリームは、最初に読み取られる前でも、
 
 #: docs/node/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: only its data key is encrypted again, the data is copied and the context is not needed. `rewrapFile` does it for a file. It takes no link to another file, and no function here a pipe or a device, from 1.6.0 on ([files](1)). `rewrapFiles` moves many files, in place, to the envelope's own key:"
-msgstr "`rewrap` は、同じシールしたデータを、別の KMS の鍵のためのものにして返します。暗号化し直すのはデータ鍵だけで、データはコピーされ、コンテキストは必要ありません。`rewrapFile` は、ファイルについて行います。1.6.0 以降、この関数は別のファイルへのリンクを受け付けず、ここにあるどの関数も、パイプやデバイスを受け付けません（[ファイル](1)）。`rewrapFiles` は、多数のファイルを、その場で、エンベロープ自身の鍵に移します。"
+msgstr "`rewrap` は、同じシールしたデータを、別の KMS の鍵のためのものにして返します。暗号化し直すのはデータ鍵だけで、データはコピーされ、コンテキストは必要ありません。`rewrapFile` は、ファイルについて行います。1.6.0 以降、ファイルに対するこの関数は別のファイルへのリンクを受け付けず、ここにあるどの関数も、パイプやデバイスを受け付けません（[ファイル](1)）。`rewrapFiles` は、多数のファイルを、その場で、エンベロープ自身の鍵に移します。"
 
 #: docs/node/envelope.md
 msgid "A file already under the new key is left alone, so after a stop it is run again and goes on. One that fails is in the report (`RewrapReport`) and the others still move. What to check before the old key is destroyed: [envelope.md](1)."

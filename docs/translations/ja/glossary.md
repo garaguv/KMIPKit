@@ -182,6 +182,7 @@
 | ledger（プローブの） | 台帳 |
 | level（ネストの） | 階層 |
 | library, shared library, native library | ライブラリ、共有ライブラリ、ネイティブライブラリ |
+| let in, get in（リスナー、サーバーが相手を） | 受け入れる。「入れる」とは書かない |
 | life of a key | 鍵のライフサイクル |
 | listener | リスナー |
 | lock | ロック |
@@ -198,6 +199,7 @@
 | nesting | ネスト |
 | not given, left out（設定、引数） | 未指定、指定しない |
 | object | オブジェクト |
+| opaque object | 不透明オブジェクト |
 | on, off | 有効、無効 |
 | on the wire | 通信 |
 | operation | 操作 |
@@ -217,6 +219,7 @@
 | private key, public key | 秘密鍵、公開鍵 |
 | probe | プローブ。動詞は「測定する」 |
 | program | プログラム |
+| program with more rights than who started it（setuid） | 起動したユーザーより高い権限を持つプログラム |
 | protect | 保護する |
 | provider | プロバイダー |
 | published | 公開された |
@@ -286,7 +289,9 @@
 | throwaway（証明書） | 使い捨ての |
 | throw, raise（例外） | スローする |
 | thumbprint（JWK の） | 拇印 |
+| ticket（KMIP、TLS） | チケット |
 | timeout | タイムアウト |
+| TLS session, reuse | TLS セッション、再利用する。「full/whole handshake」は「完全なハンドシェイク」 |
 | to come（コマンドラインの表） | 今後 |
 | token | トークン |
 | trace | トレース |
@@ -308,5 +313,6 @@
 | version | バージョン |
 | warning | 警告 |
 | workflow | ワークフロー |
+| wrong usage（コマンドラインの） | 使い方の誤り |
 | wrap, unwrap, wrapped key | ラップする、アンラップする、ラップされた鍵 |
 | wrapping key | ラッピング鍵 |

@@ -3491,7 +3491,7 @@ msgstr "**`open_stream` は、終わりを検証する前にデータを書き�
 
 #: docs/rust/envelope.md
 msgid "`rewrap(client, sealed, new_key)` gives the same sealed data for another KMS key: only the key part changes, the data is copied, and the context is not needed. The old key must be one the envelope accepts. `rewrap_file` does it for a file; the target may be the source. It takes no link to another file, and no function here a pipe or a device, from 1.6.0 on ([files](1))."
-msgstr "`rewrap(client, sealed, new_key)` は、別の KMS の鍵のための、同じシールしたデータを返します。変わるのは鍵の部分だけで、データはコピーされ、コンテキストは必要ありません。古い鍵は、エンベロープが受け入れるものでなければなりません。`rewrap_file` はファイルについて行います。出力先は入力と同じでもかまいません。1.6.0 以降、この関数は別のファイルへのリンクを受け付けず、ここにあるどの関数も、パイプやデバイスを受け付けません（[ファイル](1)）。"
+msgstr "`rewrap(client, sealed, new_key)` は、別の KMS の鍵のための、同じシールしたデータを返します。変わるのは鍵の部分だけで、データはコピーされ、コンテキストは必要ありません。古い鍵は、エンベロープが受け入れるものでなければなりません。`rewrap_file` はファイルについて行います。出力先は入力と同じでもかまいません。1.6.0 以降、ファイルに対するこの関数は別のファイルへのリンクを受け付けず、ここにあるどの関数も、パイプやデバイスを受け付けません（[ファイル](1)）。"
 
 #: docs/rust/envelope.md
 msgid "`rewrap_files(client, files)` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `failed` with its error, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."

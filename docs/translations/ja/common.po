@@ -6999,7 +6999,7 @@ msgstr "`SealFile` と `OpenFile` は 2 つのパスを受け取ります。出�
 
 #: docs/csharp/envelope.md
 msgid "`Rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `RewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts. It takes no link to another file, and no function here a pipe or a device, from 1.6.0 on ([files](1))."
-msgstr "`Rewrap` は、同じシールしたデータを別の KMS の鍵のものにして返します。KMS は、データ鍵を古い鍵で復号し、新しい鍵で暗号化します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。`RewrapFile` は、ファイルに対して同じことをします（出力先は入力と同じでもかまいません）。古い鍵は、エンベロープが受け入れるものでなければなりません。1.6.0 以降、この関数は別のファイルへのリンクを受け付けず、ここにあるどの関数も、パイプやデバイスを受け付けません（[ファイル](1)）。"
+msgstr "`Rewrap` は、同じシールしたデータを別の KMS の鍵のものにして返します。KMS は、データ鍵を古い鍵で復号し、新しい鍵で暗号化します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。`RewrapFile` は、ファイルに対して同じことをします（出力先は入力と同じでもかまいません）。古い鍵は、エンベロープが受け入れるものでなければなりません。1.6.0 以降、ファイルに対するこの関数は別のファイルへのリンクを受け付けず、ここにあるどの関数も、パイプやデバイスを受け付けません（[ファイル](1)）。"
 
 #: docs/csharp/aspnetcore.md
 msgid "ASP.NET Core"
@@ -7199,7 +7199,7 @@ msgstr "`seal_file` と `open_file` は 2 つのパスを受け取ります。�
 
 #: docs/cpp/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrap_file` does it for a file (the target may be the source). The old key must be one the envelope accepts. It takes no link to another file, and no function here a pipe or a device, from 1.6.0 on ([files](1))."
-msgstr "`rewrap` は、同じシールしたデータを別の KMS の鍵のものにして返します。KMS は、データ鍵を古い鍵で復号し、新しい鍵で暗号化します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。`rewrap_file` は、ファイルに対して同じことをします（出力先は入力と同じでもかまいません）。古い鍵は、エンベロープが受け入れるものでなければなりません。1.6.0 以降、この関数は別のファイルへのリンクを受け付けず、ここにあるどの関数も、パイプやデバイスを受け付けません（[ファイル](1)）。"
+msgstr "`rewrap` は、同じシールしたデータを別の KMS の鍵のものにして返します。KMS は、データ鍵を古い鍵で復号し、新しい鍵で暗号化します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。`rewrap_file` は、ファイルに対して同じことをします（出力先は入力と同じでもかまいません）。古い鍵は、エンベロープが受け入れるものでなければなりません。1.6.0 以降、ファイルに対するこの関数は別のファイルへのリンクを受け付けず、ここにあるどの関数も、パイプやデバイスを受け付けません（[ファイル](1)）。"
 
 #: docs/cpp/safety.md
 msgid "What is safe"

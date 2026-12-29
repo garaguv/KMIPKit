@@ -4867,7 +4867,7 @@ msgstr "`sealFile` と `openFile` は 2 つのパスを受け取ります。出�
 
 #: docs/java/envelope.md
 msgid "`rewrap` gives the same sealed data for another KMS key: the KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes; the data is copied, not decrypted, and the context is not needed. `rewrapFile` does it for a file (the target may be the source). The old key must be one the envelope accepts. It takes no link to another file, and no function here a pipe or a device, from 1.6.0 on ([files](1))."
-msgstr "`rewrap` は、同じシールしたデータを別の KMS の鍵のものにして返します。KMS は、データ鍵を古い鍵で復号し、新しい鍵で暗号化します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。`rewrapFile` は、ファイルに対して同じことをします（出力先は入力と同じでもかまいません）。古い鍵は、エンベロープが受け入れるものでなければなりません。1.6.0 以降、この関数は別のファイルへのリンクを受け付けず、ここにあるどの関数も、パイプやデバイスを受け付けません（[ファイル](1)）。"
+msgstr "`rewrap` は、同じシールしたデータを別の KMS の鍵のものにして返します。KMS は、データ鍵を古い鍵で復号し、新しい鍵で暗号化します。変わるのは鍵の部分だけです。データは復号されずにコピーされ、コンテキストは必要ありません。`rewrapFile` は、ファイルに対して同じことをします（出力先は入力と同じでもかまいません）。古い鍵は、エンベロープが受け入れるものでなければなりません。1.6.0 以降、ファイルに対するこの関数は別のファイルへのリンクを受け付けず、ここにあるどの関数も、パイプやデバイスを受け付けません（[ファイル](1)）。"
 
 #: docs/java/envelope.md
 msgid "`rewrapFiles` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place. A file already under it is left alone; the others must be under a key the envelope accepts. The header of each file is read, every time, so after a stop you run it again and it goes on where it was. A file that fails is in the report's `failed` map with its exception, and the other files still move. What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
