@@ -543,7 +543,7 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_CONSOLE` set for `enableLogging`). Written with the request form (`CreateRequest`), the one example that is."
-msgstr ""
+msgstr "Трассировать сообщения, посмотреть и проверить запрос до отправки, отличить ошибки сервера от ошибок библиотеки, прочитать подсказку и подробности ошибки, включить логи библиотеки (`KMIPKIT_LOG=debug` или заданная `KMIP_LOG_TO_CONSOLE` для `enableLogging`). Единственный пример, написанный в форме с запросом (`CreateRequest`)."
 
 #: bindings/node/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`Options.requestHook`, [the guide](1))."
@@ -623,7 +623,7 @@ msgstr ""
 
 #: bindings/node/examples/README.md
 msgid "For `listener.ts`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required)."
-msgstr ""
+msgstr "Для `listener.ts`: адрес, на котором слушать. `KMIP_CERT` и `KMIP_KEY` тогда — сертификат и ключ слушателя, а `KMIP_CA` — центр серверов, которых он принимает (все три обязательны)."
 
 #: bindings/node/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.ts`, `batch.ts`, `pool.ts`, `async-pool.ts`, `diagnostics.ts`, `request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `tape.ts`, `connect.ts`, `key-lifecycle.ts` and `config-secret.ts` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.ts` (its HTTPS port as the second server). `sign.ts`, `certificate.ts` and `wrap-export.ts` need what it does not have (key pairs, *Sign*, key wrapping, certificates); `encrypt.ts`, `envelope.ts` and `field-encryption.ts` need a port of its `--identity`, which does AES-GCM; `jwt.ts`, `signing-key.ts`, `byok.ts` and `transfer.ts` need the servers it starts when it reads a line ([which](2)). It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
@@ -1063,7 +1063,7 @@ msgstr ""
 
 #: docs/node/connecting.md
 msgid "A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Read each time that is."
-msgstr ""
+msgstr "`TlsDetails`: о чём договорился TLS для соединения, которое открыл транспорт, для `client.tlsDetails()`. Читается каждый раз вместе с ним."
 
 #: docs/node/connecting.md
 msgid "Called before `exchange` for a call of a client with `exchangeTimeoutMs`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true, or a promise of it. A pool keeps the time itself, and only tells it."
@@ -1107,7 +1107,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "[More than the fields: `call`](1)"
-msgstr ""
+msgstr "[Больше, чем поля: `call`](1)"
 
 #: docs/node/requests.md
 msgid "Every operation has a request class and a response class (`CreateRequest`, `CreateResponse`), generated from the same tables as those of the other languages. The fields have the names of the specification in camel case. A method of the client takes them in an object."
@@ -1119,7 +1119,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`string` (an `Id` only for the forms that are not text)"
-msgstr ""
+msgstr "`string` (`Id` — только для форм, которые не являются текстом)"
 
 #: docs/node/requests.md
 msgid "`number`. `0` is \"not given\" where KMIP has no such value."
@@ -1243,7 +1243,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`Item.dateTime` (seconds), `Item.dateTimeExtended` (microseconds), `Item.interval` (seconds)"
-msgstr ""
+msgstr "`Item.dateTime` (секунды), `Item.dateTimeExtended` (микросекунды), `Item.interval` (секунды)"
 
 #: docs/node/requests.md
 msgid "*Link*"
@@ -1315,7 +1315,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`cryptographicParameters` of Encrypt, Sign, MAC...; an attribute"
-msgstr ""
+msgstr "`cryptographicParameters` у Encrypt, Sign, MAC...; атрибут"
 
 #: docs/node/requests.md
 msgid "*Cryptographic Domain Parameters* (`CryptographicDomainParametersFields`)"
@@ -1411,7 +1411,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "`event.kind` ([diagnostics](1))"
-msgstr ""
+msgstr "`event.kind` ([диагностика](1))"
 
 #: docs/node/requests.md
 msgid "what `serve` gives ([answering the server](1))"
@@ -1483,7 +1483,7 @@ msgstr ""
 
 #: docs/node/requests.md
 msgid "More than the fields: `call`"
-msgstr ""
+msgstr "Больше, чем поля: `call`"
 
 #: docs/node/requests.md
 msgid "`call` says what a request is sent with besides its own fields. Every method of an operation takes it, among the fields:"
@@ -1607,7 +1607,7 @@ msgstr ""
 
 #: docs/node/shortcuts.md
 msgid "`name: ['signing', 'verifying']`; one name for both is a `TypeError`: in KMIP a name is of one object only"
-msgstr ""
+msgstr "`name: ['signing', 'verifying']`; одно имя на оба — это `TypeError`: в KMIP имя принадлежит только одному объекту"
 
 #: docs/node/shortcuts.md
 msgid "the same as `.name`"
