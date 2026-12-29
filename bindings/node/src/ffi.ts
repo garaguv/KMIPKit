@@ -3213,6 +3213,22 @@ export const kmip_probe_lost = {
   },
 } as const;
 
+export const kmip_relay = {
+  size: 72,
+  fields: {
+    size: [0, 'z'],
+    client: [8, 'p'],
+    version: [16, 'u'],
+    unreadable_attributes: [20, 'u'],
+    identifier_check: [24, 'u'],
+    exchange: [32, 'p'],
+    receive: [40, 'p'],
+    reply: [48, 'p'],
+    close: [56, 'p'],
+    close_user: [64, 'p'],
+  },
+} as const;
+
 /** Every function the library exports. */
 export interface Functions {
   kmip_buffer_free(buffer: Memory): undefined;
@@ -3605,6 +3621,7 @@ export interface Functions {
   kmip_probe_result_transcript(result: Memory): Pointer | null;
   kmip_probe_result_replay_mismatch(result: Memory): Pointer | null;
   kmip_probe_result_free(result: Memory): undefined;
+  kmip_client_relay(client: Memory, relay: Memory, error: Memory): number;
 }
 
 /** The functions a library built without one of its features lacks, and the

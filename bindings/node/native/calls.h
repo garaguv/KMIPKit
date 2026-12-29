@@ -3540,7 +3540,30 @@ static void call_kmip_probe_result_free(void *f, const value *a, value *r) {
     (void)a, (void)r;
     ((void (*)(kmip_probe_result *))f)(a[0].p);
 }
+_Static_assert(sizeof(kmip_relay) == 72, "kmip_relay");
+_Static_assert(offsetof(kmip_relay, size) == 0, "kmip_relay.size");
+_Static_assert(offsetof(kmip_relay, client) == 8, "kmip_relay.client");
+_Static_assert(offsetof(kmip_relay, version) == 16, "kmip_relay.version");
+_Static_assert(offsetof(kmip_relay, unreadable_attributes) == 20, "kmip_relay.unreadable_attributes");
+_Static_assert(offsetof(kmip_relay, identifier_check) == 24, "kmip_relay.identifier_check");
+_Static_assert(offsetof(kmip_relay, exchange) == 32, "kmip_relay.exchange");
+_Static_assert(offsetof(kmip_relay, receive) == 40, "kmip_relay.receive");
+_Static_assert(offsetof(kmip_relay, reply) == 48, "kmip_relay.reply");
+_Static_assert(offsetof(kmip_relay, close) == 56, "kmip_relay.close");
+_Static_assert(offsetof(kmip_relay, close_user) == 64, "kmip_relay.close_user");
+static void call_kmip_client_relay(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_client *, kmip_relay *, kmip_error **))f)(a[0].p, a[1].p, a[2].p);
+}
 static void call_kmip_agility_abi_version(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((uint32_t (*)(void))f)();
+}
+static void call_kmip_agility_log_set(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(uint32_t, kmip_log_function, void *))f)((uint32_t)a[0].u, (kmip_log_function)a[1].p, a[2].p);
+}
+static void call_kmip_agility_log_level(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((uint32_t (*)(void))f)();
 }
@@ -3902,6 +3925,10 @@ static void call_kmip_agility_connecting_use(void *f, const value *a, value *r) 
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_agility_connecting *, const kmip_agility_connection *, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p);
 }
+static void call_kmip_agility_connecting_relay(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(kmip_agility_connecting *, const kmip_relay *, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p);
+}
 static void call_kmip_agility_connecting_fail(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_agility_connecting *, const char *, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -3911,6 +3938,14 @@ static void call_kmip_agility_profile_load_file(void *f, const value *a, value *
     r->u = ((kmip_status (*)(const char *, kmip_agility_error **))f)(a[0].p, a[1].p);
 }
 static void call_kmip_agility_profile_load_text(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const char *, kmip_agility_error **))f)(a[0].p, a[1].p);
+}
+static void call_kmip_agility_vendor_load_file(void *f, const value *a, value *r) {
+    (void)a, (void)r;
+    r->u = ((kmip_status (*)(const char *, kmip_agility_error **))f)(a[0].p, a[1].p);
+}
+static void call_kmip_agility_vendor_load_text(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const char *, kmip_agility_error **))f)(a[0].p, a[1].p);
 }
@@ -4029,7 +4064,7 @@ static void call_kmip_agility_restore(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const char *, const char *, const kmip_agility_signing_key *, char **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p, a[3].p, a[4].p);
 }
-_Static_assert(sizeof(kmip_agility_central_options) == 280, "kmip_agility_central_options");
+_Static_assert(sizeof(kmip_agility_central_options) == 328, "kmip_agility_central_options");
 _Static_assert(offsetof(kmip_agility_central_options, size) == 0, "kmip_agility_central_options.size");
 _Static_assert(offsetof(kmip_agility_central_options, folder) == 8, "kmip_agility_central_options.folder");
 _Static_assert(offsetof(kmip_agility_central_options, certificate_file) == 16, "kmip_agility_central_options.certificate_file");
@@ -4061,6 +4096,11 @@ _Static_assert(offsetof(kmip_agility_central_options, accept_timeout_ms) == 248,
 _Static_assert(offsetof(kmip_agility_central_options, max_message_size) == 256, "kmip_agility_central_options.max_message_size");
 _Static_assert(offsetof(kmip_agility_central_options, max_depth) == 264, "kmip_agility_central_options.max_depth");
 _Static_assert(offsetof(kmip_agility_central_options, max_connections_per_client) == 272, "kmip_agility_central_options.max_connections_per_client");
+_Static_assert(offsetof(kmip_agility_central_options, crl_file) == 280, "kmip_agility_central_options.crl_file");
+_Static_assert(offsetof(kmip_agility_central_options, crl_pem) == 288, "kmip_agility_central_options.crl_pem");
+_Static_assert(offsetof(kmip_agility_central_options, server_names) == 304, "kmip_agility_central_options.server_names");
+_Static_assert(offsetof(kmip_agility_central_options, server_names_count) == 312, "kmip_agility_central_options.server_names_count");
+_Static_assert(offsetof(kmip_agility_central_options, max_message_items) == 320, "kmip_agility_central_options.max_message_items");
 static void call_kmip_agility_central_start(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(const kmip_agility_central_options *, kmip_agility_central **, kmip_agility_error **))f)(a[0].p, a[1].p, a[2].p);
@@ -4497,7 +4537,10 @@ static const struct function FUNCTIONS[] = {
     {"kmip_probe_result_transcript", call_kmip_probe_result_transcript, "p", 'p'},
     {"kmip_probe_result_replay_mismatch", call_kmip_probe_result_replay_mismatch, "p", 'p'},
     {"kmip_probe_result_free", call_kmip_probe_result_free, "p", 'v'},
+    {"kmip_client_relay", call_kmip_client_relay, "ppp", 'u'},
     {"kmip_agility_abi_version", call_kmip_agility_abi_version, "", 'u'},
+    {"kmip_agility_log_set", call_kmip_agility_log_set, "upp", 'u'},
+    {"kmip_agility_log_level", call_kmip_agility_log_level, "", 'u'},
     {"kmip_agility_error_status", call_kmip_agility_error_status, "p", 'u'},
     {"kmip_agility_error_message", call_kmip_agility_error_message, "p", 'p'},
     {"kmip_agility_error_line", call_kmip_agility_error_line, "p", 'z'},
@@ -4557,9 +4600,12 @@ static const struct function FUNCTIONS[] = {
     {"kmip_agility_inventory_export", call_kmip_agility_inventory_export, "pupp", 'u'},
     {"kmip_agility_inventory_cbom", call_kmip_agility_inventory_cbom, "pppp", 'u'},
     {"kmip_agility_connecting_use", call_kmip_agility_connecting_use, "ppp", 'u'},
+    {"kmip_agility_connecting_relay", call_kmip_agility_connecting_relay, "ppp", 'u'},
     {"kmip_agility_connecting_fail", call_kmip_agility_connecting_fail, "ppp", 'u'},
     {"kmip_agility_profile_load_file", call_kmip_agility_profile_load_file, "pp", 'u'},
     {"kmip_agility_profile_load_text", call_kmip_agility_profile_load_text, "pp", 'u'},
+    {"kmip_agility_vendor_load_file", call_kmip_agility_vendor_load_file, "pp", 'u'},
+    {"kmip_agility_vendor_load_text", call_kmip_agility_vendor_load_text, "pp", 'u'},
     {"kmip_agility_source_folder", call_kmip_agility_source_folder, "ppp", 'u'},
     {"kmip_agility_source_kmip", call_kmip_agility_source_kmip, "ppzpp", 'u'},
     {"kmip_agility_source_central", call_kmip_agility_source_central, "ppp", 'u'},
@@ -4700,21 +4746,40 @@ static void back_kmip_probe_progress(void *user, uint64_t a0, const char *a1) {
     const value given[] = {{.u = a0}, {.c = a1}};
     ask(user, 23, "Up", 2, given, 0);
 }
+static void back_kmip_relay_give(void *user, uint32_t a0, const uint8_t *a1, size_t a2) {
+    const value given[] = {{.u = a0}, {.c = a1}, {.u = a2}};
+    notice(user, 24, "udz", 3, given, NULL);
+}
+static void back_kmip_relay_exchange(void *user, const uint8_t *a0, size_t a1, kmip_relay_give a2, void *a3) {
+    const value given[] = {{.c = a0}, {.u = a1}, {.c = a2}, {.c = a3}};
+    notice(user, 25, "dzpp", 4, given, NULL);
+}
+static void back_kmip_relay_receive(void *user, kmip_relay_give a0, void *a1) {
+    const value given[] = {{.c = a0}, {.c = a1}};
+    notice(user, 26, "pp", 2, given, NULL);
+}
+static void back_kmip_relay_reply(void *user, const uint8_t *a0, size_t a1, kmip_relay_give a2, void *a3) {
+    const value given[] = {{.c = a0}, {.u = a1}, {.c = a2}, {.c = a3}};
+    notice(user, 27, "dzpp", 4, given, NULL);
+}
+static void back_kmip_relay_close(void *user) {
+    notice(user, 28, "", 0, NULL, NULL);
+}
 static void back_kmip_agility_finding_listener(void *user, const kmip_agility_finding *a0) {
     const value given[] = {{.c = a0}};
     static const size_t texts[] = {8, 16, 32, 0};
     static const struct flat flat = {sizeof(kmip_agility_finding), texts};
-    notice(user, 24, "f", 1, given, &flat);
+    notice(user, 29, "f", 1, given, &flat);
 }
 static void back_kmip_agility_connect_function(void *user, kmip_agility_connecting *a0) {
     const value given[] = {{.c = a0}};
-    ask(user, 25, "p", 1, given, 0);
+    ask(user, 30, "p", 1, given, 0);
 }
 static void back_kmip_agility_change_listener(void *user, const kmip_agility_change *a0) {
     const value given[] = {{.c = a0}};
     static const size_t texts[] = {8, 24, 0};
     static const struct flat flat = {sizeof(kmip_agility_change), texts};
-    notice(user, 26, "f", 1, given, &flat);
+    notice(user, 31, "f", 1, given, &flat);
 }
 
 static const struct {
@@ -4745,6 +4810,11 @@ static const struct {
     {"kmip_read_function", (void *)back_kmip_read_function},
     {"kmip_write_function", (void *)back_kmip_write_function},
     {"kmip_probe_progress", (void *)back_kmip_probe_progress},
+    {"kmip_relay_give", (void *)back_kmip_relay_give},
+    {"kmip_relay.exchange", (void *)back_kmip_relay_exchange},
+    {"kmip_relay.receive", (void *)back_kmip_relay_receive},
+    {"kmip_relay.reply", (void *)back_kmip_relay_reply},
+    {"kmip_relay.close", (void *)back_kmip_relay_close},
     {"kmip_agility_finding_listener", (void *)back_kmip_agility_finding_listener},
     {"kmip_agility_connect_function", (void *)back_kmip_agility_connect_function},
     {"kmip_agility_change_listener", (void *)back_kmip_agility_change_listener},

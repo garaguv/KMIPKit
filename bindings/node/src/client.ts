@@ -24,8 +24,8 @@ import { attempt, attemptOff, ConfigurationError, LIBRARY_PREFIX, withArena } fr
 import * as ffi from './ffi.ts';
 import { Item, takeBuffer, takeText } from './item.ts';
 import { keptBy, Life, reasonOf, tell, Turns } from './life.ts';
-import type { Callback, Pointer } from './native.ts';
-import { callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
+import type { Arena, Callback, Pointer } from './native.ts';
+import { callback, callbacks as callbacksOf, lib, off, readBytes } from './native.ts';
 import { DestroyResponse, Operations } from './operations.ts';
 import type { Options, RequestHook, Trace, Vendor } from './options.ts';
 import { credentialOf, hookCallback, optionsToC, traceCallback, vendorToC } from './options.ts';
@@ -412,6 +412,30 @@ export class Client extends Operations<'client'> {
     return client.#call(body);
   }
 
+  /** Gives `client` to another library of KMIPKit, which closes it: `take` is given its `kmip_relay`,
+   * for as long as it runs. To the program it is closed from here on. @internal */
+  static relay(client: Client, arena: Arena, take: (relay: Pointer) => void): void {
+    const { handle, free } = client.#life.take();
+    const relay = arena.struct(ffi.kmip_relay);
+    const closed = (): void => {
+      // It keeps the client, and so what C calls for it, until here.
+      keptBy.delete(client);
+      free().catch(() => undefined);
+    };
+    try {
+      attempt(arena, (error) => lib().kmip_client_relay(handle, relay.address, error));
+    } catch (error) {
+      closed();
+      throw error;
+    }
+    const made = callback('kmip_relay.close', () => {
+      made.release();
+      closed();
+    });
+    relay.set('close', made.function).set('close_user', made.user);
+    take(relay.address);
+  }
+
   /** Makes a call, once those before it have ended. */
   async #call<T>(body: (handle: Pointer, keep: Keep) => T | Promise<T>): Promise<T> {
     return await this.#life.use(
@@ -785,4 +809,9 @@ export class Client extends Operations<'client'> {
       serveWith(handler, (c, how, error) => off().kmip_client_serve(handle, c, how, error)),
     );
   }
+}
+
+/** `Client.relay`, for `kmipkit-agility`. */
+export function relay(client: Client, arena: Arena, take: (relay: Pointer) => void): void {
+  Client.relay(client, arena, take);
 }

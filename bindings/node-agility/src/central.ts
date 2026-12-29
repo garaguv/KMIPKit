@@ -7,6 +7,7 @@ import {
   fields,
   hold,
   Life,
+  list,
   number,
   readText,
   text,
@@ -24,6 +25,31 @@ import { lendBytes } from './migration.ts';
 import type { TrustedKey } from './policy.ts';
 import { lendSigners, SigningKey } from './policy.ts';
 import { duration, limit } from './store.ts';
+
+/** `CentralOptions.everyMs`, unless told otherwise. */
+export const DEFAULT_EVERY_MS: number = ffi.KMIP_AGILITY_DEFAULT_EVERY_MS;
+/** `CentralOptions.pingEveryMs`, unless told otherwise. */
+export const DEFAULT_PING_MS: number = ffi.KMIP_AGILITY_DEFAULT_PING_MS;
+/** The TLS handshakes at once of a central server, unless told otherwise. */
+export const DEFAULT_HANDSHAKES: number = ffi.KMIP_AGILITY_DEFAULT_HANDSHAKES;
+/** Those from one address. */
+export const DEFAULT_HANDSHAKES_PER_ADDRESS: number =
+  ffi.KMIP_AGILITY_DEFAULT_HANDSHAKES_PER_ADDRESS;
+/** How long a handshake may take. */
+export const DEFAULT_HANDSHAKE_TIMEOUT_MS: number = ffi.KMIP_AGILITY_DEFAULT_HANDSHAKE_TIMEOUT_MS;
+/** Its connections open at once. */
+export const DEFAULT_MAX_CONNECTIONS: number = ffi.KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS;
+/** Those with one Common Name. */
+export const DEFAULT_MAX_CONNECTIONS_PER_CLIENT: number =
+  ffi.KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS_PER_CLIENT;
+/** The largest answer to a check it reads, in bytes. */
+export const DEFAULT_MAX_MESSAGE_SIZE: number = ffi.KMIP_AGILITY_DEFAULT_MAX_MESSAGE_SIZE;
+/** The file of the assignments, in the folder of the policies. */
+export const CLIENTS_FILE = 'clients.yaml';
+/** The state folder, in the folder of the policies. */
+export const STATE_FOLDER = '.state';
+/** The file of the status, in the state folder. */
+export const STATUS_FILE = 'status.json';
 
 /** What a central server is started with. Required: `folder`; a certificate, in one of three ways
  * (`certificateFile` and `keyFile`, `certificatePem` and `keyPem`, or `pkcs12`); and the authorities
@@ -97,6 +123,18 @@ export interface CentralOptions {
   /** Connections open at once with one Common Name (256): past it, a new one is closed. The copies of a
    * program that share a certificate are one client. From 1.6.0 on. */
   maxConnectionsPerClient?: number | null | undefined;
+  /** The certificate revocation lists (CRL), a PEM file, in which the certificate of each client, and
+   * those of its chain, are looked for: a revoked one is not let in. The file is read again for each
+   * connection, and while it cannot be used, or its *Next Update* has passed, nobody is let in. Not
+   * given, nothing is looked for. From 1.6.0 on, as the three after it. */
+  crlFile?: string | null | undefined;
+  /** The lists in memory (PEM), those of the server while it runs; with `crlFile`, all count. */
+  crlPem?: Uint8Array | null | undefined;
+  /** Lets in only the clients whose certificate is for one of these names, a host name or an IP
+   * address; none: any that the authorities signed. */
+  serverNames?: readonly string[] | null | undefined;
+  /** The most items of a message of a client, counting each structure and each field; 0: 16,384. */
+  maxMessageItems?: number | null | undefined;
 }
 
 const OPTIONS: ReadonlySet<string> = new Set([
@@ -128,6 +166,10 @@ const OPTIONS: ReadonlySet<string> = new Set([
   'maxMessageSize',
   'maxDepth',
   'maxConnectionsPerClient',
+  'crlFile',
+  'crlPem',
+  'serverNames',
+  'maxMessageItems',
 ]);
 
 function optionsToC(options: CentralOptions, arena: Arena) {
@@ -140,6 +182,14 @@ function optionsToC(options: CentralOptions, arena: Arena) {
   lendBytes(given.keyPem, c.get('key_pem'), arena, 'keyPem');
   lendBytes(given.pkcs12, c.get('pkcs12'), arena, 'pkcs12');
   lendBytes(given.caPem, c.get('ca_pem'), arena, 'caPem');
+  lendBytes(given.crlPem, c.get('crl_pem'), arena, 'crlPem');
+  const names = list(given.serverNames ?? [], 'serverNames').map((name) =>
+    arena.text(text(name, 'a name of serverNames')),
+  );
+  c.set('crl_file', optional(given.crlFile, arena, 'crlFile'))
+    .set('server_names', arena.array('p', names))
+    .set('server_names_count', names.length)
+    .set('max_message_items', size(given.maxMessageItems, 'maxMessageItems'));
   return c
     .set('folder', arena.text(text(given.folder, 'folder')))
     .set('certificate_file', optional(given.certificateFile, arena, 'certificateFile'))

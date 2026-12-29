@@ -30,8 +30,19 @@ export {
   CentralServer,
   CentralStatus,
   checkWithServer,
+  CLIENTS_FILE,
+  DEFAULT_EVERY_MS,
+  DEFAULT_HANDSHAKE_TIMEOUT_MS,
+  DEFAULT_HANDSHAKES,
+  DEFAULT_HANDSHAKES_PER_ADDRESS,
+  DEFAULT_MAX_CONNECTIONS,
+  DEFAULT_MAX_CONNECTIONS_PER_CLIENT,
+  DEFAULT_MAX_MESSAGE_SIZE,
+  DEFAULT_PING_MS,
   deprecate,
   restore,
+  STATE_FOLDER,
+  STATUS_FILE,
   validate,
 } from './central.ts';
 export type {
@@ -85,10 +96,22 @@ export { Inventory, inventory } from './rotation.ts';
 export type {
   AnyConnection,
   Change,
+  ClientConnection,
   Connection,
   ConnectionFunction,
   OptionsConnection,
   Stored,
   StoreOptions,
 } from './store.ts';
-export { ChangeKind, loadProfile, loadProfileText, Source, Store, Unavailable } from './store.ts';
+export {
+  ChangeKind,
+  DEFAULT_RECONNECT_MS,
+  loadProfile,
+  loadProfileText,
+  loadVendor,
+  loadVendorText,
+  SHORTEST_INTERVAL_MS,
+  Source,
+  Store,
+  Unavailable,
+} from './store.ts';

@@ -225,7 +225,7 @@ export const kmip_agility_change = {
 } as const;
 
 export const kmip_agility_central_options = {
-  size: 280,
+  size: 328,
   fields: {
     size: [0, 'z'],
     folder: [8, 'p'],
@@ -258,12 +258,19 @@ export const kmip_agility_central_options = {
     max_message_size: [256, 'z'],
     max_depth: [264, 'z'],
     max_connections_per_client: [272, 'z'],
+    crl_file: [280, 'p'],
+    crl_pem: [288, ffi.kmip_bytes],
+    server_names: [304, 'p'],
+    server_names_count: [312, 'z'],
+    max_message_items: [320, 'z'],
   },
 } as const;
 
 /** Every function the library exports. */
 export interface Functions {
   kmip_agility_abi_version(): number;
+  kmip_agility_log_set(level: number, function_: Memory, context: Memory): number;
+  kmip_agility_log_level(): number;
   kmip_agility_error_status(error: Memory): number;
   kmip_agility_error_message(error: Memory): Pointer | null;
   kmip_agility_error_line(error: Memory): number;
@@ -323,9 +330,12 @@ export interface Functions {
   kmip_agility_inventory_export(inventory: Memory, format: number, out: Memory, error: Memory): number;
   kmip_agility_inventory_cbom(inventory: Memory, certificates: Memory, out: Memory, error: Memory): number;
   kmip_agility_connecting_use(connecting: Memory, connection: Memory, error: Memory): number;
+  kmip_agility_connecting_relay(connecting: Memory, relay: Memory, error: Memory): number;
   kmip_agility_connecting_fail(connecting: Memory, reason: Memory, error: Memory): number;
   kmip_agility_profile_load_file(path: Memory, error: Memory): number;
   kmip_agility_profile_load_text(text: Memory, error: Memory): number;
+  kmip_agility_vendor_load_file(path: Memory, error: Memory): number;
+  kmip_agility_vendor_load_text(text: Memory, error: Memory): number;
   kmip_agility_source_folder(path: Memory, out: Memory, error: Memory): number;
   kmip_agility_source_kmip(connection: Memory, names: Memory, count: number | bigint, out: Memory, error: Memory): number;
   kmip_agility_source_central(connection: Memory, out: Memory, error: Memory): number;
@@ -380,6 +390,17 @@ export const KMIP_AGILITY_STATUS_UNFINISHED = 131;
 export const KMIP_AGILITY_STATUS_PLAINTEXT_NEEDED = 132;
 export const KMIP_AGILITY_STATUS_WRONG_DATA = 133;
 export const KMIP_AGILITY_STATUS_NOT_VERIFIED = 134;
+export const KMIP_AGILITY_DEFAULT_EVERY_MS = 1000;
+export const KMIP_AGILITY_DEFAULT_PING_MS = 10000;
+export const KMIP_AGILITY_DEFAULT_HANDSHAKES = 64;
+export const KMIP_AGILITY_DEFAULT_HANDSHAKES_PER_ADDRESS = 8;
+export const KMIP_AGILITY_DEFAULT_HANDSHAKE_TIMEOUT_MS = 5000;
+export const KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS = 2048;
+export const KMIP_AGILITY_DEFAULT_MAX_CONNECTIONS_PER_CLIENT = 256;
+export const KMIP_AGILITY_DEFAULT_MAX_MESSAGE_SIZE = 2097152;
+export const KMIP_AGILITY_DEFAULT_RECONNECT_SHORTEST_MS = 1000;
+export const KMIP_AGILITY_DEFAULT_RECONNECT_LONGEST_MS = 300000;
+export const KMIP_AGILITY_SHORTEST_INTERVAL_MS = 10;
 export const KMIP_AGILITY_MODE_OFF = 0;
 export const KMIP_AGILITY_MODE_WARN = 1;
 export const KMIP_AGILITY_MODE_ENFORCE = 2;
