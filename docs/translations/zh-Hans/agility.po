@@ -3,563 +3,563 @@ msgstr "Language: zh-Hans\nContent-Type: text/plain; charset=UTF-8\nContent-Tran
 
 #: docs/rust/agility.md
 msgid "Crypto-agility in Rust"
-msgstr ""
+msgstr "Rust 中的密码敏捷性"
 
 #: docs/rust/agility.md
 msgid "Part of the [Rust guide](1). The crate `kmipkit-agility` applies a policy kept outside the program to every request a client sends, and makes keys as the policy's recipes say. What a policy says and how it is applied, in every language: [Crypto-agility](2). The format of a policy: [its reference](3). What crypto-agility does not do, in any language (it reads no calendar, rotates nothing by itself, destroys no key): [what it is not](4)."
-msgstr ""
+msgstr "[Rust 指南](1)的一部分。crate `kmipkit-agility` 把保存在程序之外的策略应用于客户端发送的每个请求，并按策略的配方创建密钥。策略说明什么以及如何应用，适用于每种语言：[密码敏捷性](2)。策略的格式：[参考](3)。密码敏捷性在任何语言中都不做什么（它不查看日历，不自行轮换任何内容，不销毁任何密钥）：[它不是什么](4)。"
 
 #: docs/rust/agility.md
 msgid "The crate is on crates.io from 1.0.0 on, and asks for the `kmipkit` it was released with, or a newer compatible one. For a commit that is not released, take both from the same clone, because a `Client` of the crate of crates.io is another type:"
-msgstr ""
+msgstr "该 crate 自 1.0.0 起在 crates.io 上，并要求与它一同发布的 `kmipkit`，或更新的兼容版本。对于尚未发布的提交，请从同一个克隆的仓库取得两者，因为 crates.io 上的 crate 的 `Client` 是另一个类型："
 
 #: docs/rust/agility.md
 msgid "Its feature `tokio` adds, for the asynchronous client, `Guard::create_key_async`, `key_async`, `rotate_async`, `rotate_if_due_async`, `inventory_async`, `migrate_async`, `reencrypt_async`, `sign_dual_async` and `verify_dual_async`, and the functions `inventory_async`, `certificates_async` and `renew_certificate_async`. `Policy::check_async` is [`check`](1)."
-msgstr ""
+msgstr "它的 feature `tokio` 为异步客户端增加 `Guard::create_key_async`、`key_async`、`rotate_async`、`rotate_if_due_async`、`inventory_async`、`migrate_async`、`reencrypt_async`、`sign_dual_async` 和 `verify_dual_async`，以及函数 `inventory_async`、`certificates_async` 和 `renew_certificate_async`。`Policy::check_async` 就是 [`check`](1)。"
 
 #: docs/rust/agility.md
 msgid "The pieces"
-msgstr ""
+msgstr "各组成部分"
 
 #: docs/rust/agility.md
 msgid "Reads a policy and checks it whole. Fails with `PolicyError::Io` if the file cannot be read, and `PolicyError::Invalid(problem)` if it is not a valid policy: `problem` has the line, the column, the key and why."
-msgstr ""
+msgstr "读取策略并对其进行完整检查。如果文件无法读取，以 `PolicyError::Io` 失败；如果它不是有效的策略，以 `PolicyError::Invalid(problem)` 失败：`problem` 含有行、列、键和原因。"
 
 #: docs/rust/agility.md
 msgid "A policy applied as `mode` says: `Mode::Enforce`, `Mode::Warn` (every rule is reported, past a refusal) or `Mode::Off` (`Mode::default()`). A policy that says `deprecated: true` is not applied (`set_policy` too). A clone of a guard is the same guard."
-msgstr ""
+msgstr "按 `mode` 所说应用的策略：`Mode::Enforce`、`Mode::Warn`（报告每条规则，拒绝之后的规则也继续检查）或 `Mode::Off`（`Mode::default()`）。写有 `deprecated: true` 的策略不会应用（`set_policy` 也是如此）。守卫的克隆就是同一个守卫。"
 
 #: docs/rust/agility.md
 msgid "The function to give to `ClientBuilder::request_hook`, or `Client::set_request_hook`: every request of the client goes through the policy."
-msgstr ""
+msgstr "传给 `ClientBuilder::request_hook` 或 `Client::set_request_hook` 的函数：客户端的每个请求都会经过策略。"
 
 #: docs/rust/agility.md
 msgid "Makes the key `recipe` says, named `name`: a *Create* or a *Create Key Pair*. For a key pair, the private key is named `name` and the public key `name` with `PUBLIC_SUFFIX` (`-public`) after it: names are unique on a server. Returns `Created`, with `unique_identifier` and, for a key pair, `public_key`. `create_key_async` does the same with `kmipkit::aio::Client`."
-msgstr ""
+msgstr "创建 `recipe` 所说的密钥，名为 `name`：使用 *Create* 或 *Create Key Pair*。对于密钥对，私钥名为 `name`，公钥名为 `name` 后加 `PUBLIC_SUFFIX`（`-public`）：名称在一台服务器上是唯一的。返回 `Created`，含有 `unique_identifier`；对于密钥对，还有 `public_key`。`create_key_async` 用 `kmipkit::aio::Client` 做同样的事。"
 
 #: docs/rust/agility.md
 msgid "The identifier of the one *Active* key with that *Name*. None, or several, is a `KeyError`."
-msgstr ""
+msgstr "具有该 *Name* 的唯一一个 *Active* 密钥的标识符。如果没有或有多个，则为 `KeyError`。"
 
 #: docs/rust/agility.md
 msgid "Gives the key in use new material, and returns `Rotated` ([below](1)). `RotateOptions::default()`, or `.offset(seconds)` for an overlap."
-msgstr ""
+msgstr "为正在使用的密钥提供新的材料，并返回 `Rotated`（[见下文](1)）。使用 `RotateOptions::default()`，或用 `.offset(seconds)` 使两者重叠一段时间。"
 
 #: docs/rust/agility.md
 msgid "The same if the key is older than the recipe's `rotate_every` (`recipe.rotate_every()`); `None` if it is not due."
-msgstr ""
+msgstr "同上，但只在密钥的存在时间超过配方的 `rotate_every`（`recipe.rotate_every()`）时进行；尚未到期时为 `None`。"
 
 #: docs/rust/agility.md
 msgid "Every key the client can see, against the policies in force: an `Inventory`. It only reads. `InventoryOptions::default()`, or `.page_size(keys)`: 500 by default, and with 0."
-msgstr ""
+msgstr "客户端可以看到的每个密钥，与生效的策略对照：一个 `Inventory`。它只进行读取。使用 `InventoryOptions::default()`，或 `.page_size(keys)`：默认为 500，给出 0 时也是如此。"
 
 #: docs/rust/agility.md
 msgid "[Which certificates of the server end soon, and their renewal](1). They need no guard (from 1.2.0 on)."
-msgstr ""
+msgstr "[服务器的哪些证书即将到期，以及如何续期](1)。它们不需要守卫（自 1.2.0 起）。"
 
 #: docs/rust/agility.md
 msgid "[What is in the KMS, without policies](1), and its CBOM with the certificates (from 1.3.0 on)."
-msgstr ""
+msgstr "[KMS 中有什么，不使用策略](1)，以及包含证书的 CBOM（自 1.3.0 起）。"
 
 #: docs/rust/agility.md
 msgid "The request `create_key` sends, with the mark: a `KeyRequest::Object` (a `CreateRequest`) or a `KeyRequest::Pair` (a `CreateKeyPairRequest`), for the KMIP `version` of the connection. To send it another way: in a batch, through a pool. Fails as `create_key` fails before sending anything."
-msgstr ""
+msgstr "`create_key` 所发送的请求，带有标记：`KeyRequest::Object`（`CreateRequest`）或 `KeyRequest::Pair`（`CreateKeyPairRequest`），用于连接的 KMIP `version`。用于以其他方式发送：在批处理中，或通过连接池。失败的情况与 `create_key` 在发送任何内容之前失败的情况相同。"
 
 #: docs/rust/agility.md
 msgid "Calls `function` with the name and the new key of each rotation and migration, as soon as the server has made it: for [a future that is dropped](1). It takes the place of the one before. If it panics, that is logged at `error` and the task goes on. From 1.5.0 on."
-msgstr ""
+msgstr "每次轮换和迁移时，服务器一创建新密钥，就以名称和新密钥调用 `function`：用于[被丢弃的 future](1)。它会代替之前的函数。如果它 panic，会以 `error` 级别记入日志，任务继续进行。自 1.5.0 起。"
 
 #: docs/rust/agility.md
 msgid "Calls `function` with every `Finding`: what a rule refused, warned of or filled in, of which policy, in which operation, and whether it was enforced (not in warn mode, nor a field filled in a request that was refused). Besides, `FindingKind::Unavailable` and `FindingKind::NotMarked` (an object not marked because the program wrote the attribute the mark goes in), with no rule. A call's `preview` and `validate` ask the guard too, so what they would send is reported. On the thread that sends the request, before it is sent: it must be quick. A function that panics is logged at `error`, `a listener of findings failed; the request goes on`. `guard.clear_listener()` takes it away."
-msgstr ""
+msgstr "以每个 `Finding` 调用 `function`：某条规则拒绝、警告或填写了什么，属于哪个策略，在哪个操作中，以及是否强制执行（在警告模式下不强制执行，在已遭到拒绝的请求中填写的字段也不算）。此外还有 `FindingKind::Unavailable` 和 `FindingKind::NotMarked`（对象没有标记，因为程序自己写了标记所用的属性），它们没有规则。调用的 `preview` 和 `validate` 也会询问守卫，因此会报告它们将要发送的内容。它在发送请求的线程上、请求发送之前运行：必须很快完成。函数 panic 时会以 `error` 级别记入日志，`a listener of findings failed; the request goes on`。`guard.clear_listener()` 会将其移除。"
 
 #: docs/rust/agility.md
 msgid "Change the policy (one, alone) or the mode for the requests sent from now on."
-msgstr ""
+msgstr "为此后发送的请求更改策略（单独一个）或模式。"
 
 #: docs/rust/agility.md
 msgid "Where the guard writes which policies each object was made under ([the mark](1)): `PolicyTag::ApplicationSpecificInformation` (the default; namespace `TAG_NAMESPACE`, `kmipkit-agility`), `PolicyTag::VendorAttribute` (`TAG_VENDOR`: `kmipkit`, `agility-policy`), `PolicyTag::Description` (only if the request has none) or `PolicyTag::Off`. The hook writes it in Enforce mode, but not in a request where the program wrote that attribute itself (`FindingKind::NotMarked` then); `create_key` in any mode, with the recipe."
-msgstr ""
+msgstr "守卫把每个对象是在哪些策略下创建的写在哪里（[标记](1)）：`PolicyTag::ApplicationSpecificInformation`（默认；命名空间 `TAG_NAMESPACE`，即 `kmipkit-agility`）、`PolicyTag::VendorAttribute`（`TAG_VENDOR`：`kmipkit`、`agility-policy`）、`PolicyTag::Description`（只在请求没有该属性时）或 `PolicyTag::Off`。钩子在 Enforce 模式下写入它，但如果程序在请求中自己写了该属性，则不写入（这时为 `FindingKind::NotMarked`）；`create_key` 在任何模式下都写入，并带有配方。"
 
 #: docs/rust/agility.md
 msgid "The policy's version, the first 16 hexadecimal digits of the SHA-256 of the text it was read from (signature included), as the central server and the mark name it; its `serial`; whether it says `deprecated: true`."
-msgstr ""
+msgstr "策略的版本，即读取它时的文本（包括签名）的 SHA-256 的前 16 个十六进制数字，中央服务器和标记就是用它来指明策略的；它的 `serial`；它是否写有 `deprecated: true`。"
 
 #: docs/rust/agility.md
 msgid "The policies in force, by name (one for `Guard::new`, the set of a store), and the mode."
-msgstr ""
+msgstr "生效的各策略，按名称（`Guard::new` 时为一个，存储时为整个集合），以及模式。"
 
 #: docs/rust/agility.md
 msgid "What the policy says of one request message, as the hook answers: `Verdict::Send`, `Verdict::Refuse(reason)` or `Verdict::Fill(message)`. To try a policy on a message without a client."
-msgstr ""
+msgstr "策略对一条请求消息的结论，与钩子的回答相同：`Verdict::Send`、`Verdict::Refuse(reason)` 或 `Verdict::Fill(message)`。用于在没有客户端时对消息试用策略。"
 
 #: docs/rust/agility.md
 msgid "Whether the client's server can make the key of each recipe, as a `KmsReport` ([below](1))."
-msgstr ""
+msgstr "客户端的服务器能否创建每个配方的密钥，以 `KmsReport` 给出（[见下文](1)）。"
 
 #: docs/rust/agility.md
 msgid "The recipes: what each `makes` (`Makes::Object(object_type)` or `Makes::KeyPair`) and its attributes, as items."
-msgstr ""
+msgstr "各配方：每个配方的 `makes`（`Makes::Object(object_type)` 或 `Makes::KeyPair`）及其属性，以条目形式给出。"
 
 #: docs/rust/agility.md
 msgid "A refusal is the library's `Error::Refused(reason)`, of kind `ErrorKind::Refused`: nothing was sent, and the reason names the policy, the rule and what it found:"
-msgstr ""
+msgstr "拒绝就是库的 `Error::Refused(reason)`，类别为 `ErrorKind::Refused`：没有发送任何内容，原因中指明策略、规则以及所发现的内容："
 
 #: docs/rust/agility.md
 msgid "`create_key` with a recipe the policy does not have fails the same way, before anything is sent. An attribute of the recipe the connection's KMIP version does not have fails with `Error::InvalidRequest`, also before anything is sent."
-msgstr ""
+msgstr "用策略中没有的配方调用 `create_key`，会以同样的方式失败，在发送任何内容之前。如果配方的某个属性是连接的 KMIP 版本所没有的，会以 `Error::InvalidRequest` 失败，同样在发送任何内容之前。"
 
 #: docs/rust/agility.md
 msgid "What the policy does is logged with the `log` facade under the target `kmipkit_agility::LOG_TARGET`, `kmipkit::agility`: refusals and warnings at `warn`, fields filled in at `info`."
-msgstr ""
+msgstr "策略所做的事通过 `log` 门面记入日志，target 为 `kmipkit_agility::LOG_TARGET`，即 `kmipkit::agility`：拒绝和警告为 `warn` 级别，填写的字段为 `info` 级别。"
 
 #: docs/rust/agility.md
 msgid "Making keys by recipe, and a refusal"
-msgstr ""
+msgstr "按配方创建密钥，以及一次拒绝"
 
 #: docs/rust/agility.md
 msgid "The program asks for a \"payments-dek\" of the policy [`payments.yaml`](1), and names no algorithm; a DES key is refused before it leaves. It runs against any server, and against the [test server](2), with the same variables as [the examples of the library](3):"
-msgstr ""
+msgstr "程序请求策略 [`payments.yaml`](1) 的 “payments-dek”，不指明任何算法；DES 密钥在离开程序之前就遭到拒绝。它可以针对任何服务器运行，也可以针对[测试服务器](2)运行，使用与[库的示例](3)相同的变量："
 
 #: docs/rust/agility.md
 msgid "What it prints against the test server, which names objects `fake-1`, `fake-2`... in the order it makes them (another server gives its own identifiers):"
-msgstr ""
+msgstr "它针对测试服务器输出的内容，该服务器按创建顺序把对象命名为 `fake-1`、`fake-2`……（其他服务器会给出自己的标识符）："
 
 #: docs/rust/agility.md
 msgid "Rolling out a stricter policy"
-msgstr ""
+msgstr "推行更严格的策略"
 
 #: docs/rust/agility.md
 msgid "A stricter policy is first tried in warn mode, where every request still goes out and what it would refuse is reported to a function of the program's; then it is enforced; then it is replaced while the program runs, as a refresh from outside would:"
-msgstr ""
+msgstr "更严格的策略先在警告模式下试用，这时每个请求仍会发出，而它将会拒绝的内容会报告给程序的一个函数；然后强制执行；再在程序运行期间替换它，如同来自外部的刷新："
 
 #: docs/rust/agility.md
 msgid "Against the test server, after the program above:"
-msgstr ""
+msgstr "针对测试服务器，在上面的程序之后："
 
 #: docs/rust/agility.md
 msgid "Which policies a key was made under"
-msgstr ""
+msgstr "密钥是在哪些策略下创建的"
 
 #: docs/rust/agility.md
 msgid "The guard writes them in the key, and the program reads them back with *Get Attributes* and finds every key made under the same versions with a *Locate*:"
-msgstr ""
+msgstr "守卫把它们写入密钥，程序用 *Get Attributes* 读回，并用 *Locate* 查找在相同版本下创建的每个密钥："
 
 #: docs/rust/agility.md
 msgid "Keys by name, rotation and the inventory"
-msgstr ""
+msgstr "按名称使用密钥、轮换和清单"
 
 #: docs/rust/agility.md
 msgid "What each does, and what to be careful with, in every language: [keys by name, rotation and the inventory](1). Two things the program does itself: it activates a key it has just made, and it keeps the identifier of the key with the data it encrypts."
-msgstr ""
+msgstr "每一项做什么以及需要注意什么，适用于每种语言：[按名称使用密钥、轮换和清单](1)。有两件事由程序自己做：激活刚创建的密钥，以及把密钥的标识符与它所加密的数据保存在一起。"
 
 #: docs/rust/agility.md
 msgid "`rotate` returns `Rotated`:"
-msgstr ""
+msgstr "`rotate` 返回 `Rotated`："
 
 #: docs/rust/agility.md
 msgid "The new key, as `create_key` gives it: `unique_identifier` and, for a pair, `public_key`."
-msgstr ""
+msgstr "新密钥，与 `create_key` 给出的相同：`unique_identifier`；对于密钥对，还有 `public_key`。"
 
 #: docs/rust/agility.md
 msgid "Its state, and that of its public key, read afterwards; `None` if it could not be read."
-msgstr ""
+msgstr "它的状态以及其公钥的状态，在之后读取；无法读取时为 `None`。"
 
 #: docs/rust/agility.md
 msgid "The same of the old key."
-msgstr ""
+msgstr "旧密钥的同样内容。"
 
 #: docs/rust/agility.md
 msgid "What is not as it should be; empty if nothing is. Each is a `RotationProblem`: its `kind`, a `RotationProblemKind` (`NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`, `NotAsRecipe`), and its `message`. [What to do with each](1)."
-msgstr ""
+msgstr "哪些内容不符合应有的状态；如果没有则为空。每一项都是 `RotationProblem`：它的 `kind`，即 `RotationProblemKind`（`NameNotMoved`、`NotActive`、`Dates`、`ReplacedNotActive`、`NotMarked`、`Unread`、`NotAsRecipe`），以及它的 `message`。[每一项应如何处理](1)。"
 
 #: docs/rust/agility.md
 msgid "`key`, `rotate` and `rotate_if_due` fail with a `KeyError`, which says why:"
-msgstr ""
+msgstr "`key`、`rotate` 和 `rotate_if_due` 以 `KeyError` 失败，它会说明原因："
 
 #: docs/rust/agility.md
 msgid "No *Active* key has the name. If a *Pre-Active* one has, the text has its identifier."
-msgstr ""
+msgstr "没有 *Active* 密钥具有该名称。如果有一个 *Pre-Active* 密钥具有它，文本中会有其标识符。"
 
 #: docs/rust/agility.md
 msgid "More than one has it."
-msgstr ""
+msgstr "有多个密钥具有它。"
 
 #: docs/rust/agility.md
 msgid "The key is not what the recipe says, or its mark names another recipe."
-msgstr ""
+msgstr "该密钥与配方所说的不符，或它的标记指明了另一个配方。"
 
 #: docs/rust/agility.md
 msgid "The server did not say something that has to be known, or says what cannot be."
-msgstr ""
+msgstr "服务器没有说明某项必须知道的内容，或说明了不可能的内容。"
 
 #: docs/rust/agility.md
 msgid "The new key could not protect data, for the dates of the old one."
-msgstr ""
+msgstr "由于旧密钥的日期，新密钥将无法保护数据。"
 
 #: docs/rust/agility.md
 msgid "A request failed or was refused, or no policy in force has the recipe: the library's `Error`."
-msgstr ""
+msgstr "某个请求失败或遭到拒绝，或没有任何生效的策略具有该配方：库的 `Error`。"
 
 #: docs/rust/agility.md
 msgid "If it was the *Re-key* that failed, and not because the server or the hook refused it, the server may have made the key: before trying again, ask for it by name ([why](1))."
-msgstr ""
+msgstr "如果失败的是 *Re-key*，并且不是因为服务器或钩子拒绝了它，那么服务器可能已经创建了密钥：再次尝试之前，请按名称查询它（[原因](1)）。"
 
 #: docs/rust/agility.md
 msgid "In a function that returns the library's `Error`, `?` makes one of it: that of `Client`, or an `Error::Refused` with the text."
-msgstr ""
+msgstr "在返回库的 `Error` 的函数中，`?` 会把它转换为该类型：即 `Client` 中的错误，或带有相应文本的 `Error::Refused`。"
 
 #: docs/rust/agility.md
 msgid "`inventory` returns the `keys`, each an `InventoryKey`, and `complete`, `false` if the server did not give every key it says it has. Of each key, `made_under` is a `MadeUnder` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](1)), `quantum_safe` is `Some(true)`, `Some(false)` or `None` when it is not known (from 1.1.0 on), `today` a `RulesToday` (`Allowed`, `Refused` with the policy, the rule and why, `Unknown` with what was missing; `NotAsked`), `due` is `None` when it is not known, or when the recipe is not, and `error` says why the key could not be read. The names come from the server: escape them before printing them."
-msgstr ""
+msgstr "`inventory` 返回 `keys`，每个都是 `InventoryKey`，以及 `complete`，如果服务器没有给出它所说的全部密钥则为 `false`。对于每个密钥，`made_under` 是 `MadeUnder`（`InForce`、`Other`、`Unmarked`、`Unknown`；`NotAsked`，[不使用策略](1)时）；`quantum_safe` 为 `Some(true)`、`Some(false)`，未知时为 `None`（自 1.1.0 起）；`today` 是 `RulesToday`（`Allowed`；`Refused`，带有策略、规则和原因；`Unknown`，带有所缺少的内容；`NotAsked`）；`due` 在未知时或配方未知时为 `None`；`error` 说明为什么无法读取该密钥。名称来自服务器：在输出之前请对其转义。"
 
 #: docs/rust/agility.md
 msgid "From 1.1.0 on, `inventory.csv()` gives the inventory as CSV and `inventory.cbom()` as a CycloneDX 1.6 CBOM in JSON, both as a `String` ([the formats](1))."
-msgstr ""
+msgstr "自 1.1.0 起，`inventory.csv()` 以 CSV 给出清单，`inventory.cbom()` 以 JSON 形式的 CycloneDX 1.6 CBOM 给出清单，两者都是 `String`（[格式](1)）。"
 
 #: docs/rust/agility.md
 msgid "What it prints against Cosmian KMS 5.30.0:"
-msgstr ""
+msgstr "它针对 Cosmian KMS 5.30.0 输出的内容："
 
 #: docs/rust/agility.md
 msgid "Certificates that expire, and their renewal"
-msgstr ""
+msgstr "到期的证书及其续期"
 
 #: docs/rust/agility.md
 msgid "From 1.2.0 on. What each does, what the server is asked and what to do with each problem, in every language: [Certificates](1). Neither needs a policy nor a guard: a client is enough."
-msgstr ""
+msgstr "自 1.2.0 起。每一项做什么、向服务器请求什么，以及如何处理每个问题，适用于每种语言：[证书](1)。两者都不需要策略或守卫：有客户端就足够了。"
 
 #: docs/rust/agility.md
 msgid "The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; the `page_size` of the `InventoryOptions` is the *Maximum Items* of each *Locate*."
-msgstr ""
+msgstr "客户端可以看到的证书：一个 `CertificateInventory`。`within` 是 `Duration`；`InventoryOptions` 的 `page_size` 就是每次 *Locate* 的 *Maximum Items*。"
 
 #: docs/rust/agility.md
 msgid "Has the server issue it again: a `Renewed`, or a `KeyError`. A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name."
-msgstr ""
+msgstr "让服务器再次签发它：得到 `Renewed` 或 `KeyError`。由 *Certify* 创建的新证书，在取得名称之前以 `RENEWING_SUFFIX` 命名。"
 
 #: docs/rust/agility.md
 msgid "`offset`, in seconds; `public_key`, that of a new pair of the server (an `Identifier`: `Identifier::Reference` for a *Reference* of KMIP 3.0); `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. Each has a method: `RenewOptions::default().public_key(id)`."
-msgstr ""
+msgstr "`offset`，以秒为单位；`public_key`，服务器中一个新密钥对的公钥（`Identifier`：对于 KMIP 3.0 的 *Reference*，为 `Identifier::Reference`）；`certificate_request`，PKCS#10 请求，DER 或 PEM；以及请求的 `attributes`。每个都有一个方法：`RenewOptions::default().public_key(id)`。"
 
 #: docs/rust/agility.md
 msgid "The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before` and `not_after` (seconds since 1970), `public_key`, `replaced_by`, `expiring` (`None` if it is not known) and `error`; from 1.3.0 on, `signature_algorithm` (its name in OpenSSL), `key_algorithm` (that of its public key, its name in KMIP) and `key_length` (of an RSA, a DSA or an EC key)."
-msgstr ""
+msgstr "各 `certificates`，以及它们是否 `complete`。对于每个证书：`unique_identifier`、`names`、`state`、`subject`、`alternative_names`、`issuer`、`serial_number`、`not_before` 和 `not_after`（自 1970 年起的秒数）、`public_key`、`replaced_by`、`expiring`（未知时为 `None`）和 `error`；自 1.3.0 起，还有 `signature_algorithm`（在 OpenSSL 中的名称）、`key_algorithm`（其公钥的算法，在 KMIP 中的名称）和 `key_length`（RSA、DSA 或 EC 密钥的长度）。"
 
 #: docs/rust/agility.md
 msgid "`created` and `replaced`, an `InventoryCertificate` each, read afterwards; and the `problems`, each a `RotationProblem`. `RotationProblemKind::NotAsReplaced` is only of a renewal."
-msgstr ""
+msgstr "`created` 和 `replaced`，各为一个 `InventoryCertificate`，在之后读取；以及 `problems`，每个都是 `RotationProblem`。`RotationProblemKind::NotAsReplaced` 只用于续期。"
 
 #: docs/rust/agility.md
 msgid "The list fails only if the certificates cannot be listed. One whose dates are not known is not one that lasts: tell somebody of it too."
-msgstr ""
+msgstr "只有无法列出证书时，列表才会失败。日期未知的证书并不等于仍然有效的证书：也请将其告知相关人员。"
 
 #: docs/rust/agility.md
 msgid "What a renewal fails with, before there is a new certificate, is `KeyError::NotKnown` if the certificate or its *State* cannot be read, `Several` if it is not known which one renews it, and `Client` with an `Error::Refused` if what is asked cannot be done or with the error of the request. Once there is one it does not fail: look at the problems before you install it."
-msgstr ""
+msgstr "在有新证书之前，续期失败时的错误为：如果无法读取证书或其 *State*，为 `KeyError::NotKnown`；如果不知道由哪个证书续期它，为 `Several`；如果所要求的内容无法完成，为 `Client`，带有 `Error::Refused`；如果请求失败，则同样是它，带有该请求的错误。一旦有了新证书，它就不会失败：在安装之前请查看各个问题。"
 
 #: docs/rust/agility.md
 msgid "The texts come from the server: escape them before they go to a terminal, as the example does with `{:?}` ([`certificate_expiry.rs`](1)). Without an argument it lists, and with an identifier it renews that certificate:"
-msgstr ""
+msgstr "文本来自服务器：在送往终端之前请对其转义，如示例中用 `{:?}` 所做的那样（[`certificate_expiry.rs`](1)）。没有参数时它列出证书，给出标识符时它续期该证书："
 
 #: docs/rust/agility.md
 msgid "What is in the KMS, without policies"
-msgstr ""
+msgstr "KMS 中有什么，不使用策略"
 
 #: docs/rust/agility.md
 msgid "From 1.3.0 on. For a program that has no policies and wants to know what is in the KMS: a client is enough, with no guard. What the CBOM says of a certificate, and what an inventory without policies leaves out: [the certificates in the CBOM](1) and [without policies](2)."
-msgstr ""
+msgstr "自 1.3.0 起。适用于没有策略而想知道 KMS 中有什么的程序：有客户端就足够了，不需要守卫。CBOM 对证书说明了什么，以及不使用策略的清单略去了什么：[CBOM 中的证书](1)和[不使用策略](2)。"
 
 #: docs/rust/agility.md
 msgid "Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](1). Of each key, `made_under` is `MadeUnder::NotAsked`, `today` is `RulesToday::NotAsked`, `policies` is empty, and `recipe` and `due` are `None`. `error` also says which attribute the server gave and cannot be read."
-msgstr ""
+msgstr "客户端可以看到的每个密钥，不与任何内容对照：一个 `Inventory`，与 [`guard.inventory`](1) 的相同。对于每个密钥，`made_under` 为 `MadeUnder::NotAsked`，`today` 为 `RulesToday::NotAsked`，`policies` 为空，`recipe` 和 `due` 为 `None`。`error` 还说明服务器给出的哪个属性无法读取。"
 
 #: docs/rust/agility.md
 msgid "The CBOM with the `CertificateInventory` that `certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent."
-msgstr ""
+msgstr "包含由 `certificates` 给出的 `CertificateInventory` 的 CBOM，用于这个清单或守卫的清单。`inventory.cbom()` 只含有密钥。不发送任何请求。"
 
 #: docs/rust/agility.md
 msgid "The texts of the inventory come from the server: escape them before they go to a terminal. The CBOM is JSON, and has them escaped as JSON does. [`kms_cbom.rs`](1) prints the CBOM of a KMS and changes nothing:"
-msgstr ""
+msgstr "清单的文本来自服务器：在送往终端之前请对其转义。CBOM 是 JSON，其中的文本已按 JSON 的方式转义。[`kms_cbom.rs`](1) 输出一个 KMS 的 CBOM，不更改任何内容："
 
 #: docs/rust/agility.md
 msgid "Migration, re-encryption and two signatures"
-msgstr ""
+msgstr "迁移、重新加密和两个签名"
 
 #: docs/rust/agility.md
 msgid "**The old key has the data.** Nothing here destroys a key: keep the old one while anything is under it, and store what was encrypted again whole before you let go of what it replaces."
-msgstr ""
+msgstr "**数据在旧密钥之下。** 这里没有任何功能会销毁密钥：只要还有任何内容在旧密钥之下，就请保留它；在放弃被替换的内容之前，请先完整存储重新加密后的内容。"
 
 #: docs/rust/agility.md
 msgid "What each does, and what to be careful with: [another algorithm: migration](1)."
-msgstr ""
+msgstr "每一项做什么以及需要注意什么：[另一种算法：迁移](1)。"
 
 #: docs/rust/agility.md
 msgid "`migrate(client, recipe, name)` returns `None` if the key is what the recipe says already, and otherwise a `Rotated`, the one of [a rotation](1): `created` is the new key, `replaced` the old one. Its `problems` have two more kinds, `NotLinked` and `OtherNames`; both have `NotAsRecipe`, a new key that is not what was asked for. `NameNotMoved` is there whenever it stopped before its end: call it again. The new key is named with `MIGRATING_SUFFIX` until then."
-msgstr ""
+msgstr "如果密钥已经符合配方，`migrate(client, recipe, name)` 返回 `None`，否则返回 `Rotated`，与[轮换](1)的相同：`created` 是新密钥，`replaced` 是旧密钥。它的 `problems` 另有两种，即 `NotLinked` 和 `OtherNames`；两者都有 `NotAsRecipe`，即新密钥与所要求的不符。只要它在完成之前停止，就会有 `NameNotMoved`：请再次调用它。在此之前，新密钥以 `MIGRATING_SUFFIX` 命名。"
 
 #: docs/rust/agility.md
 msgid "`reencrypt(client, recipe, name, &data, &options)` takes and gives an `Encrypted`, or gives `None` if the key in use encrypted the data already. Make the first one with `Encrypted::try_from` of what *Encrypt* answered, and add the additional data and the parameters, which an answer does not have. Store all its fields."
-msgstr ""
+msgstr "`reencrypt(client, recipe, name, &data, &options)` 接受并给出 `Encrypted`；如果数据已经由正在使用的密钥加密，则给出 `None`。第一个值用 `Encrypted::try_from` 从 *Encrypt* 的响应创建，并加上附加认证数据和参数，因为响应中没有它们。请存储它的全部字段。"
 
 #: docs/rust/agility.md
 msgid "Whether it is done through the program: the plaintext comes and goes back, and the server is not asked to keep it."
-msgstr ""
+msgstr "是否通过程序进行：明文会到达程序再返回，并且不要求服务器保留它。"
 
 #: docs/rust/agility.md
 msgid "`None`: the key's own"
-msgstr ""
+msgstr "`None`：密钥自身的参数"
 
 #: docs/rust/agility.md
 msgid "Those to encrypt with under the key in use. With GCM, CCM, CTR or ChaCha20, with `random_iv`."
-msgstr ""
+msgstr "用正在使用的密钥加密时的参数。使用 GCM、CCM、CTR 或 ChaCha20 时，要带有 `random_iv`。"
 
 #: docs/rust/agility.md
 msgid "`sign_dual(client, &keys, data)` takes two `SignWith` (a recipe, the name of a key and, if needed, its parameters) and gives two `KeySignature` (the public key, the signature, the parameters), in the same order. `verify_dual(client, data, &signatures, options)` fails if they are not what was asked for, and otherwise gives a `SignatureCheck` of each: `Valid`, `Invalid`, `Denied` with the rule, `Unknown` with why. With a rule on the hash, write it in the parameters of an RSA or ECDSA key: without it, the signature is `Unknown`, and `sign_dual` fails with `Error::Refused` before it signs. Ed25519 and ML-DSA need none ([how the rules are applied](1))."
-msgstr ""
+msgstr "`sign_dual(client, &keys, data)` 接受两个 `SignWith`（一个配方、一个密钥名称，以及需要时的参数），并按相同顺序给出两个 `KeySignature`（公钥、签名、参数）。`verify_dual(client, data, &signatures, options)` 在它们与所要求的不符时失败，否则为每个签名给出 `SignatureCheck`：`Valid`、`Invalid`、带有规则的 `Denied`、带有原因的 `Unknown`。如果有针对哈希的规则，请在 RSA 或 ECDSA 密钥的参数中写明哈希：没有写明时，签名为 `Unknown`，而 `sign_dual` 会在签名之前以 `Error::Refused` 失败。Ed25519 和 ML-DSA 不需要（[如何应用规则](1)）。"
 
 #: docs/rust/agility.md
 msgid "Whether one valid signature is enough."
-msgstr ""
+msgstr "一个有效的签名是否足够。"
 
 #: docs/rust/agility.md
 msgid "Whether a signature counts although the policies in force refuse its key or its parameters, or none is in force."
-msgstr ""
+msgstr "当生效的策略拒绝签名的密钥或参数，或没有任何策略生效时，签名是否仍算数。"
 
 #: docs/rust/agility.md
 msgid "Whether it counts although the server does not say the private key of the public one, as of one imported alone."
-msgstr ""
+msgstr "当服务器没有说明公钥所对应的私钥时，例如单独导入的公钥，签名是否仍算数。"
 
 #: docs/rust/agility.md
 msgid "They fail with a `KeyError`, which has four more:"
-msgstr ""
+msgstr "它们以 `KeyError` 失败，它另有四种："
 
 #: docs/rust/agility.md
 msgid "Of `migrate`: there are keys of an earlier migration it does not go on with. It has an `Unfinished`: `named` (the key with the name, if any), `replaced` (the old keys: **the data is under them**), `waiting` (the new ones) and a `message` that says what to do."
-msgstr ""
+msgstr "属于 `migrate`：有更早的一次迁移的密钥，而它无法继续该迁移。它带有 `Unfinished`：`named`（具有该名称的密钥，如果有）、`replaced`（旧密钥：**数据在它们之下**）、`waiting`（新密钥），以及说明应该怎么做的 `message`。"
 
 #: docs/rust/agility.md
 msgid "Of `reencrypt`: the server cannot do it without giving the plaintext, and the program did not allow it."
-msgstr ""
+msgstr "属于 `reencrypt`：服务器无法在不给出明文的情况下完成，而程序没有允许这样做。"
 
 #: docs/rust/agility.md
 msgid "Of `reencrypt`: what the server encrypted does not decrypt to the same, or has no tag. Keep the old data."
-msgstr ""
+msgstr "属于 `reencrypt`：服务器加密的内容解密后不相同，或没有认证标签。请保留旧数据。"
 
 #: docs/rust/agility.md
 msgid "Of `verify_dual`: the signatures are not what was asked for. `checks` is what each is; `None` if they were not looked at, being one key or one signature twice, or two keys of the same algorithm and length."
-msgstr ""
+msgstr "属于 `verify_dual`：签名与所要求的不符。`checks` 说明每个签名是什么；如果因为同一个密钥或同一个签名出现两次，或两个密钥的算法和长度相同而没有查看它们，则为 `None`。"
 
 #: docs/rust/agility.md
 msgid "With the feature `tokio`, each has its `_async`."
-msgstr ""
+msgstr "使用 feature `tokio` 时，每个都有对应的 `_async`。"
 
 #: docs/rust/agility.md
 msgid "With a pool, and with the asynchronous client"
-msgstr ""
+msgstr "使用连接池，以及使用异步客户端"
 
 #: docs/rust/agility.md
 msgid "The hook is given to the builder, so every client of a pool, and the asynchronous client, goes through the same guard:"
-msgstr ""
+msgstr "钩子交给 builder，因此连接池的每个客户端以及异步客户端都经过同一个守卫："
 
 #: docs/rust/agility.md
 msgid "**A future that is dropped** (`tokio::time::timeout`, `select!`) stops where it was, as any of Rust, and gives nothing. `guard.on_new_key(function)` (from 1.5.0 on) tells which key a rotation or a migration had made: the function is called with the name and the new key as soon as the answer of the server is read, before the rest of the task."
-msgstr ""
+msgstr "**被丢弃的 future**（`tokio::time::timeout`、`select!`）与 Rust 的任何 future 一样，会在当时的位置停止，并且什么也不给出。`guard.on_new_key(function)`（自 1.5.0 起）会告知轮换或迁移已创建了哪个密钥：一读取到服务器的响应，就以名称和新密钥调用该函数，在任务的其余部分之前。"
 
 #: docs/rust/agility.md
 msgid "**If it was dropped before that answer was read, nobody can know**: the server may have made the key. Look for it by its name:"
-msgstr ""
+msgstr "**如果在读取该响应之前就被丢弃，则没有人能知道**：服务器可能已经创建了密钥。请按名称查找它："
 
 #: docs/rust/agility.md
 msgid "After a rotation, `guard.key_async` gives the key with the name if it is *Active*. If the server left it *Pre-Active*, the error has its identifier."
-msgstr ""
+msgstr "轮换之后，如果具有该名称的密钥为 *Active*，`guard.key_async` 会给出它。如果服务器使它处于 *Pre-Active* 状态，错误中会有它的标识符。"
 
 #: docs/rust/agility.md
 msgid "After a migration, call `migrate_async` again: it finds the key and goes on with it."
-msgstr ""
+msgstr "迁移之后，请再次调用 `migrate_async`：它会找到该密钥并继续进行。"
 
 #: docs/rust/agility.md
 msgid "After `create_key_async`, *Locate* the name. It gives the key as soon as it has the answer, so it needs no function."
-msgstr ""
+msgstr "`create_key_async` 之后，请用 *Locate* 查找该名称。它一得到响应就给出密钥，因此不需要函数。"
 
 #: docs/rust/agility.md
 msgid "After `renew_certificate_async`, call it again: it finds the new certificate."
-msgstr ""
+msgstr "`renew_certificate_async` 之后，请再次调用它：它会找到新证书。"
 
 #: docs/rust/agility.md
 msgid "In the other languages a task that makes a key or a certificate, if it is cancelled, waits for the request under way and tells it. For the same here, do the task in one of its own, `tokio::spawn`, and give the limit of time to the wait for its `JoinHandle`, by reference: the task goes on to its end, and its handle still has the answer. The timeouts of the client limit each request."
-msgstr ""
+msgstr "在其他语言中，创建密钥或证书的任务如果被取消，会等待进行中的请求并告知结果。要在这里做到同样的效果，请用 `tokio::spawn` 在单独的任务中执行它，并把时间限制用于按引用等待其 `JoinHandle`：任务会继续到结束，它的句柄中仍有结果。客户端的超时会限制每个请求。"
 
 #: docs/rust/agility.md
 msgid "Policies kept outside the program: the store"
-msgstr ""
+msgstr "保存在程序之外的策略：存储"
 
 #: docs/rust/agility.md
 msgid "A `Store` reads policies from a `Source`, keeps them up to date and puts each new version in force in the guards it gives ([how it works](1)):"
-msgstr ""
+msgstr "`Store` 从 `Source` 读取策略，使其保持最新，并在它给出的守卫中使每个新版本生效（[工作方式](1)）："
 
 #: docs/rust/agility.md
 msgid "Every policy of the folder: each `*.yaml` or `*.yml` file, whatever it is called, is the policy its `name:` says. Two files with one name are an error."
-msgstr ""
+msgstr "文件夹中的每个策略：每个 `*.yaml` 或 `*.yml` 文件，无论文件叫什么，就是其 `name:` 所说的策略。两个文件使用同一个名称是错误。"
 
 #: docs/rust/agility.md
 msgid "The policies `names` (`[\"base\", \"payments\"]`), each the *Opaque Object* of that name on a KMIP server: a KMS knows nothing of who follows what, so the program names them (at least one: with none, the first guard fails). `connect` is a function that makes the store's client, `Fn() -> Result<Client, Error>`: it is called the first time, and again after a failure. A connection the server closed while it was idle is opened again at once, before the policies are said to be unavailable."
-msgstr ""
+msgstr "策略 `names`（`[\"base\", \"payments\"]`），每个都是 KMIP 服务器上同名的 *Opaque Object*：KMS 不知道谁遵循什么，因此由程序指明它们（至少一个：一个也没有时，第一个守卫会失败）。`connect` 是创建存储的客户端的函数，即 `Fn() -> Result<Client, Error>`：第一次时以及失败之后会调用它。服务器在空闲时关闭的连接会立即重新打开，之后才会说策略不可用。"
 
 #: docs/rust/agility.md
 msgid "A [central server](1): every policy it gives the program (what its line of [`clients.yaml`](2) names; the *Opaque Objects* its *Locate* finds), read as `Source::kmip` reads; after the first guard, on a connection of its own, the store listens to what the server pushes, and reads its set again each time that connection comes back."
-msgstr ""
+msgstr "[中央服务器](1)：它给该程序的每个策略（即 [`clients.yaml`](2) 中该程序那一行所指明的；它的 *Locate* 所找到的 *Opaque Objects*），读取方式与 `Source::kmip` 相同；在第一个守卫之后，存储在自己的连接上监听服务器推送的内容，每当该连接恢复时都会再次读取它的集合。"
 
 #: docs/rust/agility.md
 msgid "A `StoreBuilder`, then `.build()`. It reads nothing yet."
-msgstr ""
+msgstr "一个 `StoreBuilder`，然后调用 `.build()`。它还不读取任何内容。"
 
 #: docs/rust/agility.md
 msgid "Refreshes every `interval`, at least `SHORTEST_INTERVAL` (10 ms), on a thread of the store's own (`kmipkit-agility-store`). Without it, or with zero, there is no thread, and the program calls `store.refresh()`."
-msgstr ""
+msgstr "每隔 `interval` 刷新一次，至少为 `SHORTEST_INTERVAL`（10 ms），在存储自己的线程上进行（`kmipkit-agility-store`）。没有它或为零时，没有线程，由程序调用 `store.refresh()`。"
 
 #: docs/rust/agility.md
 msgid "A local policy whose rules come first in every policy of the store (`Policy::under`): none from outside can lower it. Its rules are named `floor/<rule>`."
-msgstr ""
+msgstr "本地策略，其规则在存储的每个策略中都排在最前（`Policy::under`）：来自外部的任何策略都不能降低它。它的规则名为 `floor/<rule>`。"
 
 #: docs/rust/agility.md
 msgid "Accepts only policies signed with the private key of `trusted_key`, or of another key given the same way: a version not signed by one is invalid. Without it, no signature is asked for."
-msgstr ""
+msgstr "只接受用 `trusted_key` 的私钥，或以同样方式给出的另一个密钥签名的策略：没有由其中之一签名的版本无效。没有它时，不要求签名。"
 
 #: docs/rust/agility.md
 msgid "For `Source::central`: the waits before opening a lost connection again, doubling from `shortest` to `longest`, each less a random part of up to half. `RECONNECT_BETWEEN` by default, and with zero: 1 second to 5 minutes."
-msgstr ""
+msgstr "用于 `Source::central`：重新打开丢失的连接之前的等待时间，从 `shortest` 加倍增长到 `longest`，每次减去最多一半的随机部分。默认以及为零时为 `RECONNECT_BETWEEN`：1 秒到 5 分钟。"
 
 #: docs/rust/agility.md
 msgid "When a policy cannot be had, every request of its guards in `Mode::Enforce` is refused, and in `Mode::Warn` reported and sent (a `Finding` of kind `FindingKind::Unavailable`) until it is back. The default, `WhenUnavailable::KeepLast`, keeps the last valid one in force."
-msgstr ""
+msgstr "当无法取得某个策略时，其守卫在 `Mode::Enforce` 下拒绝每个请求，在 `Mode::Warn` 下则报告并发送（类别为 `FindingKind::Unavailable` 的 `Finding`），直到策略恢复。默认的 `WhenUnavailable::KeepLast` 使最后一个有效的策略保持生效。"
 
 #: docs/rust/agility.md
 msgid "A `Guard` that applies every policy of the store at once. The first one reads them all, and fails with `StoreError::Unavailable(why)` or `StoreError::Invalid(error)` if one cannot be had or put in force: a program does not start with part of its policies; the next ones get the policies in force. Each guard has its own mode, and is kept up to date while the program holds it or a clone of it: ask once, then clone. `set_policy` on a store's guard holds until the store's next change."
-msgstr ""
+msgstr "同时应用存储中每个策略的 `Guard`。第一个守卫会读取全部策略，如果其中一个无法取得或生效，以 `StoreError::Unavailable(why)` 或 `StoreError::Invalid(error)` 失败：程序不会只带着部分策略启动；之后的守卫得到的是生效的策略。每个守卫有自己的模式，只要程序持有它或它的克隆，就会保持最新：请只请求一次，然后克隆。对存储的守卫调用 `set_policy`，其效果持续到存储的下一次更改。"
 
 #: docs/rust/agility.md
 msgid "Every policy the store holds, deprecated ones too: `StoredPolicy`, with `policy` (`name()`, `serial()`, `deprecated()`) and `fingerprint`."
-msgstr ""
+msgstr "存储所持有的每个策略，包括已弃用的：`StoredPolicy`，含有 `policy`（`name()`、`serial()`、`deprecated()`）和 `fingerprint`。"
 
 #: docs/rust/agility.md
 msgid "Reads the source again, and returns the `Change`s: what changed, not what did not."
-msgstr ""
+msgstr "再次读取来源，并返回各个 `Change`：有哪些改变，而不包括没有改变的。"
 
 #: docs/rust/agility.md
 msgid "Calls `function` with every `Change`: `policy`, `kind` and `message`. The kinds: `Applied` (a new version in force), `Invalid` (a version not put in force; the previous one stays; or, with `policy` empty, a file of the folder whose policy cannot be known), `Deprecated` (a new version says `deprecated: true`, and the policy is no longer applied), `Withdrawn` (a central server no longer gives the policy; from a folder, a file removed is `Invalid` and the policy stays), `Kept` (the server no longer gives it, and it stays in force: with signatures, or because the others do not go together without it), `Unavailable` and `Available` (the source cannot be read, and can again). On the thread that read the policy (the store's, or the program's in `refresh` and in the first `guard` of a policy), with no lock of the store held; when the program refreshes while the thread does, the two may tell in either order. A function that panics is logged at `error`, `a listener of changes failed; the store goes on`. `store.clear_listener()` takes it away."
-msgstr ""
+msgstr "以每个 `Change` 调用 `function`：`policy`、`kind` 和 `message`。各种类别：`Applied`（新版本已生效）、`Invalid`（某个版本没有生效，之前的版本保留；或者 `policy` 为空，表示文件夹中有一个无法得知属于哪个策略的文件）、`Deprecated`（新版本写有 `deprecated: true`，不再应用该策略）、`Withdrawn`（中央服务器不再给出该策略；对于文件夹，移除文件为 `Invalid`，策略保留）、`Kept`（服务器不再给出它，而它仍然生效：使用签名时，或因为其他策略没有它就不能一起使用）、`Unavailable` 和 `Available`（来源无法读取，以及恢复可读）。它在读取策略的线程上运行（存储的线程，或在 `refresh` 以及某个策略的第一次 `guard` 中为程序的线程），不持有存储的任何锁；如果程序与线程同时刷新，两者的通知可能以任意顺序到达。函数 panic 时会以 `error` 级别记入日志，`a listener of changes failed; the store goes on`。`store.clear_listener()` 会将其移除。"
 
 #: docs/rust/agility.md
 msgid "`store.close()` stops its thread, once a refresh in progress ends; its guards keep the policy they have. A listener of the store may close it: nothing is waited for there, and it is told no more, not even the rest of the changes of that refresh. A store that is dropped goes on while one of its guards, a clone of it or its hook is in use, and ends with the last of them. The client `Source::kmip` makes must not have the store's guards as its hook. What the store does is logged under `kmipkit::agility` too: versions applied and policies available again at `info`, invalid versions, policies unavailable and signed policies whose serials are not remembered at `warn`."
-msgstr ""
+msgstr "`store.close()` 会在进行中的刷新结束之后停止其线程；它的守卫保留已有的策略。存储的监听函数可以关闭存储：在那里不会等待任何内容，也不会再通知它任何内容，包括该次刷新的其余更改。被丢弃的存储，只要它的某个守卫、守卫的克隆或钩子仍在使用，就会继续运行，并与其中最后一个一同结束。`Source::kmip` 所创建的客户端不得把存储的守卫作为它的钩子。存储所做的事同样记在 `kmipkit::agility` 之下：已应用的版本和恢复可用的策略为 `info` 级别，无效的版本、不可用的策略以及没有记住序号的已签名策略为 `warn` 级别。"
 
 #: docs/rust/agility.md
 msgid "From a folder, while the program runs"
-msgstr ""
+msgstr "来自文件夹，在程序运行期间"
 
 #: docs/rust/agility.md
 msgid "The policy is a file; a new version, written to another file and renamed over it, is in force within the interval, and a version with a mistake is reported while the previous one stays:"
-msgstr ""
+msgstr "策略是一个文件；新版本先写入另一个文件，再重命名覆盖原文件，会在间隔时间之内生效；有错误的版本会报告，而之前的版本保留："
 
 #: docs/rust/agility.md
 msgid "What it prints against the test server:"
-msgstr ""
+msgstr "它针对测试服务器输出的内容："
 
 #: docs/rust/agility.md
 msgid "From a KMIP server, and replacing it"
-msgstr ""
+msgstr "来自 KMIP 服务器，以及替换策略"
 
 #: docs/rust/agility.md
 msgid "The policy is an *Opaque Object* on the server, here the KMS the keys are made in. The program registers it, as whoever administers the policies would, and replaces it: the old object removed, then a new one of the same name added, since names are unique on a server. The store refreshes when the program says. Before an object is removed, its *Name* is read back, so that nothing of someone else's is removed:"
-msgstr ""
+msgstr "策略是服务器上的 *Opaque Object*，这里的服务器就是创建密钥的 KMS。程序像管理策略的人那样注册它，然后替换它：先移除旧对象，再增加一个同名的新对象，因为名称在一台服务器上是唯一的。存储在程序要求时刷新。在移除对象之前，会读回它的 *Name*，以免移除他人的任何内容："
 
 #: docs/rust/agility.md
 msgid "What it prints against Cosmian KMS 5.30.0 (the identifiers and the name change with each run):"
-msgstr ""
+msgstr "它针对 Cosmian KMS 5.30.0 输出的内容（标识符和名称在每次运行中都会改变）："
 
 #: docs/rust/agility.md
 msgid "Signed policies"
-msgstr ""
+msgstr "已签名的策略"
 
 #: docs/rust/agility.md
 msgid "Optional, and off by default: a store given a trusted key accepts only policies signed with its private key ([the format of the signature](1))."
-msgstr ""
+msgstr "可选，默认关闭：得到受信任密钥的存储只接受用其私钥签名的策略（[签名的格式](1)）。"
 
 #: docs/rust/agility.md
 msgid "A public key (`-----BEGIN PUBLIC KEY-----`) whose signatures are accepted: any key OpenSSL verifies with (Ed25519, Ed448, ML-DSA, SLH-DSA, RSA, RSA-PSS, ECDSA, DSA, SM2). Fails with `SignatureError` for a key that cannot verify (X25519, ML-KEM...)."
-msgstr ""
+msgstr "接受其签名的公钥（`-----BEGIN PUBLIC KEY-----`）：OpenSSL 能用来验证的任何密钥（Ed25519、Ed448、ML-DSA、SLH-DSA、RSA、RSA-PSS、ECDSA、DSA、SM2）。对于不能用来验证的密钥（X25519、ML-KEM……），以 `SignatureError` 失败。"
 
 #: docs/rust/agility.md
 msgid "A private key (`-----BEGIN PRIVATE KEY-----`) that signs, for whoever administers the policies. Not encrypted: an encrypted one is refused, without asking for a password."
-msgstr ""
+msgstr "用来签名的私钥（`-----BEGIN PRIVATE KEY-----`），供管理策略的人使用。不加密：已加密的私钥会遭到拒绝，不会询问密码。"
 
 #: docs/rust/agility.md
 msgid "`text` with its signature as the last line (`SIGNATURE_PREFIX` and the signature in base64; `sha256:` before it for a key that signs a digest); a signature it had, and blank lines at the end, are dropped, and lines keep their ending (`\\r\\n` if the text has any)."
-msgstr ""
+msgstr "最后一行为签名的 `text`（`SIGNATURE_PREFIX` 加上 base64 形式的签名；对于对摘要签名的密钥，之前加上 `sha256:`）；原有的签名以及末尾的空行会去掉，各行保留其行尾（如果文本中有 `\\r\\n`，则为它）。"
 
 #: docs/rust/agility.md
 msgid "The same with another digest, by the name OpenSSL knows it by ([which ones](1)), for a key that signs a digest; `None` for one that signs the text itself."
-msgstr ""
+msgstr "同上，使用另一种摘要，以 OpenSSL 所认识的名称给出（[有哪些](1)），用于对摘要签名的密钥；对于对文本本身签名的密钥为 `None`。"
 
 #: docs/rust/agility.md
 msgid "Reads a signed policy without a store: what is checked is what was signed. Fails with `PolicyError::Invalid` if it is not signed by one of `keys`."
-msgstr ""
+msgstr "不使用存储来读取已签名的策略：检查的内容就是签名的内容。如果没有由 `keys` 之一签名，以 `PolicyError::Invalid` 失败。"
 
 #: docs/rust/agility.md
 msgid "The store asks every policy for a signature of `key` (or of another key given), and takes a new version only if its `serial` is higher than the one in force."
-msgstr ""
+msgstr "存储要求每个策略都有 `key`（或所给的另一个密钥）的签名，并且只有当新版本的 `serial` 高于生效版本时才接受它。"
 
 #: docs/rust/agility.md
 msgid "With `signed_by`: keeps the highest serial taken of each policy, and the content of that version, in the JSON file at `path`, written whole (to a file beside it, then renamed) each time a serial rises, before the version is put in force: while it cannot be written, the versions in force stay and the policies are `Unavailable`. A program that starts again takes only the version it had, or a later one, and its first guard fails with `StoreError::Unavailable` if a policy it applied, not deprecated, is no longer given. The file says whether each was deprecated. A missing file is a first start; one that cannot be read, or written the first time, makes the first guard fail with `StoreError::Unavailable`. Off by default; with `signed_by` and without it, a line at `warn` says so."
-msgstr ""
+msgstr "与 `signed_by` 一起使用：在 `path` 的 JSON 文件中保存每个策略所接受过的最高序号以及该版本的内容；每当序号升高时，在使该版本生效之前完整写出该文件（先写入旁边的文件，再重命名）：在无法写入期间，生效的版本保留，策略为 `Unavailable`。重新启动的程序只接受它原有的版本或之后的版本；如果它应用过的、未弃用的某个策略不再给出，它的第一个守卫会以 `StoreError::Unavailable` 失败。该文件写明每个策略是否已弃用。没有该文件表示首次启动；如果文件无法读取，或第一次无法写入，第一个守卫会以 `StoreError::Unavailable` 失败。默认关闭；使用 `signed_by` 而没有它时，会有一行 `warn` 级别的日志说明这一点。"
 
 #: docs/rust/agility.md
 msgid "The policy's `serial`, 0 if it has none."
-msgstr ""
+msgstr "策略的 `serial`，没有时为 0。"
 
 #: docs/rust/agility.md
 msgid "A version changed without the private key is refused and the signed one stays; a new version, with a higher `serial`, signed, is put in force; the first version put back, signed as it was, is refused for its serial:"
-msgstr ""
+msgstr "没有用私钥签名就更改的版本会遭到拒绝，已签名的版本保留；带有更高 `serial` 并已签名的新版本会生效；把第一个版本按原来的签名放回，会因其序号而遭到拒绝："
 
 #: docs/rust/agility.md
 msgid "A central server"
-msgstr ""
+msgstr "中央服务器"
 
 #: docs/rust/agility.md
 msgid "`CentralServer` is [the central server of policies](1) inside a Rust program; the program `kmipkit-agility-server` is the same with its settings on the command line. A store listens to it with `Source::central`."
-msgstr ""
+msgstr "`CentralServer` 是 Rust 程序内部的[策略中央服务器](1)；程序 `kmipkit-agility-server` 与它相同，只是在命令行上给出设置。存储用 `Source::central` 监听它。"
 
 #: docs/rust/agility.md
 msgid "A `CentralBuilder`: the policies in `folder` (every `*.yaml` and `*.yml` file, each named by its `name:`), and how to listen, a `kmipkit::transport::listener::ListenerConfig` with the server's certificate (`identity_files`) and the authority of the programs' certificates (`ca_file`); one that accepts anyone (`insecure_accept_anyone`) is refused at `start`. Its [other settings](1) hold here too: the oldest TLS accepted (`minimum_version`), the cipher suites (`cipher_list`, `cipher_suites`) and how long a whole message may take (`message_timeout`)."
-msgstr ""
+msgstr "一个 `CentralBuilder`：`folder` 中的策略（每个 `*.yaml` 和 `*.yml` 文件，各按其 `name:` 命名），以及如何监听，即 `kmipkit::transport::listener::ListenerConfig`，带有服务器的证书（`identity_files`）和各程序证书的 CA（`ca_file`）；接受任何人的配置（`insecure_accept_anyone`）在 `start` 时会遭到拒绝。它的[其他设置](1)在这里同样有效：接受的最旧 TLS 版本（`minimum_version`）、密码套件（`cipher_list`、`cipher_suites`），以及一条完整消息可以用多长时间（`message_timeout`）。"
 
 #: docs/rust/agility.md
 msgid "The assignments ([`clients.yaml`](1)): which policies each program is given, by the Common Name of its certificate. `CLIENTS_FILE` in the folder by default. Required."
-msgstr ""
+msgstr "分配（[`clients.yaml`](1)）：按证书的 Common Name，规定每个程序得到哪些策略。默认为文件夹中的 `CLIENTS_FILE`。必需。"
 
 #: docs/rust/agility.md
 msgid "Where to listen: `0.0.0.0:5696` by default; port 0 for any free one."
-msgstr ""
+msgstr "在哪里监听：默认为 `0.0.0.0:5696`；端口 0 表示任意空闲端口。"
 
 #: docs/rust/agility.md
 msgid "How often the folder is read: `DEFAULT_EVERY`, 1 second, by default."
-msgstr ""
+msgstr "多久读取一次文件夹：默认为 `DEFAULT_EVERY`，即 1 秒。"
 
 #: docs/rust/agility.md
 msgid "How often each store that listens is asked (*Query*) whether it is there, when nothing else was sent: `DEFAULT_PING`, 10 seconds, by default. Keep it well under the stores' client timeout (30 seconds by default)."
-msgstr ""
+msgstr "没有发送其他内容时，多久询问（*Query*）一次每个正在监听的存储是否仍在：默认为 `DEFAULT_PING`，即 10 秒。请使它明显小于各存储的客户端超时（默认 30 秒）。"
 
 #: docs/rust/agility.md
 msgid "Publishes only policies signed by `trusted_key` (or another key given the same way). The stores check signatures themselves."
-msgstr ""
+msgstr "只发布由 `trusted_key`（或以同样方式给出的另一个密钥）签名的策略。各存储自行检查签名。"
 
 #: docs/rust/agility.md
 msgid "How many TLS handshakes are made at once, each on a thread of its own: `DEFAULT_HANDSHAKES`, 64, by default. A connection past it is closed at once."
-msgstr ""
+msgstr "同时进行多少个 TLS 握手，每个都在自己的线程上：默认为 `DEFAULT_HANDSHAKES`，即 64。超出的连接会立即关闭。"
 
 #: docs/rust/agility.md
 msgid "How many of them from one address: `DEFAULT_HANDSHAKES_PER_ADDRESS`, 8, by default. Of IPv6, one address is its network of 64 bits."
-msgstr ""
+msgstr "其中来自同一地址的有多少个：默认为 `DEFAULT_HANDSHAKES_PER_ADDRESS`，即 8。对于 IPv6，一个地址是指它的 64 位网络。"
 
 #: docs/rust/agility.md
 msgid "How long a whole TLS handshake may take, however its bytes are spread: `DEFAULT_HANDSHAKE_TIMEOUT`, 5 seconds, by default. It is the listener's `handshake_timeout`."
