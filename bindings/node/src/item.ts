@@ -785,7 +785,7 @@ export function statusName(status: number): string | null {
   return readText(lib().kmip_status_name(number(status, 'uint32_t', 'the status')));
 }
 
-/** The version of the C library (`'1.5.0'`), for information: which release of `kmipkit_c` was
+/** The version of the C library (`'1.5.1'`), for information: which release of `kmipkit_c` was
  * loaded. Whether the package can use it is `abiVersion()`. */
 export function libraryVersion(): string {
   return readText(lib().kmip_library_version())!;
@@ -871,10 +871,10 @@ export function vendorProduct(name: string): string | null {
  * (`Vendor`, `Naming.vendors`, `vendorTag`).
  *
  * The same table loaded again is the one loaded first. The file is refused with `InvalidArgument`,
- * whose message says the line and the key, if it is not in the format, if it uses a number or a name
- * KMIP does not leave to vendors, if it says something else than the table the library has of that
- * product, or once the process has loaded 256. Its `attributes` are checked and not kept: a vendor
- * attribute is asked for with its two texts. From 1.5.0 on. */
+ * whose message says all that is wrong, each with its line and key, if it is not in the format, if
+ * it uses a number or a name KMIP does not leave to vendors, if it says something else than the
+ * table the library has of that product, or once the process has loaded 256. Its `attributes` are
+ * checked and not kept: a vendor attribute is asked for with its two texts. From 1.5.0 on. */
 export function loadVendor(path: string): string {
   const given = text(path, 'path');
   return loadedVendor((arena, out, error) =>
@@ -921,7 +921,8 @@ export interface VendorEntry {
   itemType: number | null;
   /** The name of the enumeration in the specification; null for a tag. */
   enumeration: string | null;
-  /** The standard tags whose values are of that enumeration; empty for a tag. */
+  /** The standard tags whose values are of that enumeration; empty for a tag, and for an
+   * enumeration of the vendor's own, which has the name of its tag. */
   tags: number[];
   /** The first version of the product known to have it. */
   since: string;
@@ -977,8 +978,8 @@ export function vendorTag(product: string, name: string): number {
   return withArena((arena) => lib().kmip_vendor_tag(arena.text(of), arena.text(given)));
 }
 
-/** The number of a value a vendor adds to the enumeration of the standard tag `tag`; 0 if it is not
- * known. */
+/** The number of a value a vendor adds to the enumeration of the tag `tag`, of KMIP or of the
+ * vendor; 0 if it is not known. */
 export function vendorValue(product: string, tag: number, name: string): number {
   const of = text(product, 'the name of a product');
   const given = text(name, 'the name of a value');

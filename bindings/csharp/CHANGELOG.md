@@ -22,11 +22,34 @@ interface the binding was generated for (`Abi.AbiVersion`).
   attempt that sent nothing. Its requests stay.
 - `KmipException.UnreadEncoding`: the encoding that an answer that cannot be read arrived in, kept or
   not.
+- `Pkcs11ReturnCode`: the return codes of PKCS#11 (`Pkcs11ReturnCode.Ok` is 0), for the
+  return code of a *PKCS#11* answer.
+- A function and a return code of PKCS#11 are read by their names too in JSON and XML
+  (`C_Initialize`, `OK`), as the *PKCS#11 Profiles* of KMIP write them. They are still
+  written as their number, in hexadecimal.
+- `Tape` and `TapeFormat`: the attributes of the key of a tape, as the
+  *Tape Library Client* profile of KMIP asks. The barcode goes in an *Alternative Name*,
+  and the KAD of the tape, as a text, in the *Application Specific Information* by which
+  the key is found ([docs/csharp/tape.md](../../docs/csharp/tape.md)).
+- The profile probe: a server with nothing but JSON or XML over HTTPS gets a profile. Without a channel in TTLV to compare
+  with, each request is compared with the same one without what the setting changes; before, the profile had only
+  the forms without which the server answered nothing, and every setting was *not probed*. What it
+  cannot tell without TTLV is in [docs/probe.md](../../docs/probe.md#without-ttlv).
+- The file with what a vendor's product adds to KMIP has a format with a number, `format: 1`
+  ([the format](../../vendors/README.md)), which `Kmip.LoadVendor` and `Kmip.LoadVendorText` read. Only the
+  name of the product is asked for beside the rows; `source` is `evidence`, `note` is `description`, and they and the
+  versions are optional. A file of 1.5.0, without `format`, is still loaded.
+- An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
+  JSON and XML, and `Kmip.VendorValue` takes the tag of the vendor.
 
 ### Changed
 
 - `Pool` and `AsyncPool` say their counts once they are closed, which threw: `Size` as before, and 0
   for the rest. They can be read in a callback of a call with the pool too.
+- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
+  it must be and an example.
+- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
+  that of its attributes did.
 
 ### Fixed
 
@@ -35,6 +58,26 @@ interface the binding was generated for (`Abi.AbiVersion`).
 - The error of what the server gave (an object that is not a public key, a signature that cannot
   be checked here) does not say that nothing was sent: the server was asked.
 - The text of an answer that cannot be read does not end at a zero of it: it is U+FFFD.
+- In a JSON message, an object is never read as a number: one was, if its member had the name that the
+  parser of JSON gives to numbers of its own.
+- The documentation of `Attributes.VendorAttribute` says what it does: it gives the value of the first
+  attribute with that name that has one, and not that of the first.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- The OpenSSL inside the package, which macOS and Windows use, and Linux where the system has none, is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+- A list of key exchange groups with one that the OpenSSL in use does not have is
+  refused with the name of that group, and not with the whole list.
+
+### Fixed
+
+- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at. The fix is in the native library, which the
+  package carries: one of your own has to be `kmipkit_c` 1.5.1.
 
 ## [1.5.0] - 2026-12-27
 
@@ -593,7 +636,8 @@ or a newer one of that ABI, which the package does not carry
 - No dependency on another package, and nothing that keeps a program from
   native AOT.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/csharp-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/csharp-v1.3.0

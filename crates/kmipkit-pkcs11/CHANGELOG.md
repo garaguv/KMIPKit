@@ -11,10 +11,26 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- `remember-labels`: how many seconds the module remembers which objects have a label, for a program that looks its
+  key up at each use, as AWS's sample proxy for external key stores does. Without it, as before, the KMS is asked
+  each time. What it means for a key that is revoked, destroyed or replaced is in
+  [docs/pkcs11.md](../../docs/pkcs11.md#a-program-that-looks-its-key-up-each-time).
+- The configuration file may have `vendor` and `vendor-file`, the vendor whose tags and values are known by
+  their names, as for the command line ([docs/cli.md](../../docs/cli.md#the-connection)).
+
 ### Changed
 
 - With a user name (or a PIN) and a device, the user name goes first in each request, as in every
   language. KMIP gives the order no meaning.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- The OpenSSL inside the module (not in the archives `-system-openssl`) is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
 
 ## [1.5.0] - 2026-12-27
 
@@ -106,7 +122,8 @@ The first release.
   made, changed or destroyed. What a child of `fork` keeps of its parent is in
   docs/pkcs11.md, *Safety*.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/pkcs11-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/pkcs11-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/pkcs11-v1.3.0

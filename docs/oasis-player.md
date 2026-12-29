@@ -186,12 +186,12 @@ and CS-BC-M-1 to 3.
 
 ## What it cannot do
 
-- **17 of the 609 cases are not read.** They use three names KMIP does not
+- **14 of the 609 cases are not read.** They use two names KMIP does not
   define, which the library's XML decoder refuses
-  ([the known deviations](testing.md#known-deviations)): `PKCS11-M-1` in the
-  three versions, `TC-CERTATTR-1`, `TC-PKCS12-1` and `TC-PKCS12-3-30`, and
-  seven `TC-DLOGIN` cases. The player reports such a case as failed, with
-  the reason.
+  ([the known deviations](testing.md#known-deviations)): `TC-CERTATTR-1` and
+  `TC-PKCS12-1` in the three versions, `TC-PKCS12-3-30`, and
+  seven `TC-DLOGIN` cases. None is a mandatory case. The player reports such a
+  case as failed, with the reason.
 - **It does not choose the encoding of a case.** Those of the HTTPS, JSON and
   XML profiles (`MSGENC-*`) are played as `--encoding` says, like the others: one
   run for each, with `--only`.
@@ -211,16 +211,16 @@ In `crates/kmipkit-oasis-player`, with no server but the player's own:
 
 - **The replay double** (`replay`, in the library) answers a client what
   the case says, with a value of its own for each symbol. `tests/replay.rs`
-  plays every case against it over TLS: the 592 that are read pass, the 49
+  plays every case against it over TLS: the 595 that are read pass, the 49
   above among them, and the double checks that each request was the case's
-  too. The 17 that are not read are listed there with their reason, and a
+  too. The 14 that are not read are listed there with their reason, and a
   case that is read again fails the test until it is taken off the list.
 - **A double that answers something else**: a result that is a failure,
   another identifier, another key, an item less, an item more. The case
   fails, and the test checks the step and the item the player names.
 - **Every item of every response**, changed and then left out, one at a
-  time (`compare.rs`): some 79,000 answers that are not the case's are told
-  apart, and the 5,500 the rules permit pass.
+  time (`compare.rs`): some 78,000 answers that are not the case's are told
+  apart, and the 6,600 the rules permit pass.
 - **The library's client in the player's place**: `tests/client_profiles.rs`
   sends the mandatory cases of each client profile with typed requests
   ([the KMIP client profiles](client-profiles.md)).

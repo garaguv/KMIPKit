@@ -2,14 +2,20 @@
 //! (`crates/kmipkit/tests/fake`): each command, its errors, its `--json`
 //! shapes, the confirmations, the files it writes, the secrets it never
 //! shows, and the configuration file with the order of its settings.
+//!
+//! The commands of a group of `src/commands/` are tested in the file of its name
+//! beside this one, with the [`Lab`] of here.
 #![allow(missing_docs, dead_code, unreachable_pub)]
 
-#[path = "../../kmipkit/tests/certificates/mod.rs"]
+#[path = "../../../kmipkit/tests/certificates/mod.rs"]
 mod certificates;
-#[path = "../../kmipkit/tests/fake/mod.rs"]
+#[path = "../../../kmipkit/tests/fake/mod.rs"]
 mod fake;
-#[path = "../../kmipkit/tests/servers/mod.rs"]
+#[path = "../../../kmipkit/tests/servers/mod.rs"]
 mod servers;
+
+mod framework;
+mod send;
 
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
@@ -90,8 +96,19 @@ impl Lab {
     /// The command with nothing of the environment of the one who runs the
     /// tests: no variable KMIP_..., a home of its own.
     fn bare(&self, args: &[&str], env: &[(&str, &str)]) -> Ran {
+        self.given(args, env, None)
+    }
+
+    /// The same with this on its standard input.
+    fn given(&self, args: &[&str], env: &[(&str, &str)], input: Option<&[u8]>) -> Ran {
         let mut command = Command::new(env!("CARGO_BIN_EXE_kmipkit"));
         command.args(args).stdin(Stdio::null());
+        // A file: one that does not read it all does not break a pipe.
+        if let Some(input) = input {
+            let file = self.dir.join("standard-input");
+            std::fs::write(&file, input).unwrap();
+            command.stdin(std::fs::File::open(file).unwrap());
+        }
         for (name, _) in std::env::vars() {
             if name.starts_with("KMIP") || name == "XDG_CONFIG_HOME" {
                 command.env_remove(name);
@@ -114,8 +131,17 @@ impl Lab {
         self.run_at(self.server.port, args)
     }
 
+    /// The same with this on its standard input.
+    fn run_with(&self, args: &[&str], input: &[u8]) -> Ran {
+        self.at(self.server.port, args, Some(input))
+    }
+
     /// The command against one with the certificates of this lab on that port.
     fn run_at(&self, port: u16, args: &[&str]) -> Ran {
+        self.at(port, args, None)
+    }
+
+    fn at(&self, port: u16, args: &[&str], input: Option<&[u8]>) -> Ran {
         let port = port.to_string();
         let (ca, cert, key) = (
             self.path("ca.pem"),
@@ -139,7 +165,7 @@ impl Lab {
             "Cosmian KMS 5.30.0",
         ];
         all.extend_from_slice(args);
-        self.bare(&all, &[])
+        self.given(&all, &[], input)
     }
 
     fn ok(&self, args: &[&str]) -> Value {
@@ -1754,4 +1780,26 @@ fn the_state_of_the_fips_module_needs_no_server() {
         serde_json::json!({"in_use": false, "openssl_version": version, "fips_by_default": true,
             "provider_loaded": false, "provider_name": null, "provider_version": null})
     );
+}
+
+/// OpenSSL 4 has no engines, and stops at a line `engines` of its configuration
+/// without a word: what comes after it does not count, `fips=yes` for one
+/// (docs/upgrading-to-1.5.1.md). This command is what says it.
+#[test]
+fn openssl_4_reads_its_configuration_up_to_a_line_of_engines() {
+    let lab = Lab::new("engines");
+    let by_default = |section: &str| {
+        let file = lab.path("openssl.cnf");
+        let text = format!(
+            "config_diagnostics = 1\nopenssl_conf = init\n[init]\n{section}\n[none]\n\
+             [algorithms]\ndefault_properties = fips=yes\n"
+        );
+        std::fs::write(&file, text).unwrap();
+        let env = [("OPENSSL_CONF", file.as_str())];
+        lab.bare(&["fips-state", "--json"], &env).json()["fips_by_default"] == true
+    };
+    assert!(by_default("alg_section = algorithms\nengines = none"));
+    if openssl::version::number() >= 0x4000_0000 {
+        assert!(!by_default("engines = none\nalg_section = algorithms"));
+    }
 }

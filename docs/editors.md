@@ -22,6 +22,7 @@ what decides ([decision 0046](decisions/0046-help-in-the-editor.md)).
 | A policy of crypto-agility | [`kmip-policy.schema.json`](schemas/kmip-policy.schema.json) | [The format of a policy](agility/policy-format.md) |
 | `clients.yaml` of a central server | [`kmip-clients.schema.json`](schemas/kmip-clients.schema.json) | [Who is given which policy](agility/clients-format.md) |
 | A server profile | [`kmip-profile.schema.json`](schemas/kmip-profile.schema.json) | [The format of a server profile](profiles/format.md) |
+| What a vendor's product adds to KMIP | [`kmip-vendor.schema.json`](schemas/kmip-vendor.schema.json) | [The file of a vendor](../vendors/README.md) |
 | The configuration file of `kmipkit` | [`kmipkit-cli.schema.json`](schemas/kmipkit-cli.schema.json) | [The configuration file](cli.md#the-configuration-file) |
 
 Their stable addresses are those of this site:
@@ -32,7 +33,8 @@ schemas to the readers: every sample of the repository is valid for both,
 and a set of wrong files is refused by both. A schema cannot see
 everything a reader checks (the type of a number field, a recipe its own
 rules refuse, a policy that `clients.yaml` names and that does not exist):
-`kmipkit policy validate` can.
+`kmipkit policy validate` can, and `kmipkit vendor check` for the file of a
+vendor.
 
 **In any editor** with the YAML language server (Neovim, Helix, Emacs,
 Sublime Text, Zed, VS Code without the plugin), the first line of a file
@@ -44,7 +46,7 @@ format: 1
 name: payments
 ```
 
-The same with `kmip-clients`, `kmip-profile` or `kmipkit-cli`.
+The same with `kmip-clients`, `kmip-profile`, `kmip-vendor` or `kmipkit-cli`.
 
 ## VS Code
 
@@ -66,7 +68,8 @@ which applies the schemas; it can be removed, and only the schemas stop.
 
 **What it gives:**
 
-- The schemas, for files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml`
+- The schemas, for files named `*.kmip-policy.yaml`, `*.kmip-profile.yaml`,
+  `*.kmip-vendor.yaml`, `vendors/<name>/vendor.yaml`
   and `kmipkit/config.yaml`. A `clients.yaml` cannot be told from other
   files of that name: it names its schema in its first line, as above.
 - Snippets: `kmip-connect`, `kmip-create-key`, `kmip-encrypt` (and
@@ -169,6 +172,12 @@ schema by file name without any plugin. The entries for its
   "description": "How KMIPKit talks to one KMIP server product",
   "fileMatch": ["*.kmip-profile.yaml", "*.kmip-profile.yml"],
   "url": "https://garaguv.github.io/KMIPKit/docs/schemas/kmip-profile.schema.json"
+},
+{
+  "name": "KMIPKit vendor file",
+  "description": "What a vendor's product adds to KMIP",
+  "fileMatch": ["*.kmip-vendor.yaml", "*.kmip-vendor.yml"],
+  "url": "https://garaguv.github.io/KMIPKit/docs/schemas/kmip-vendor.schema.json"
 }
 ```
 

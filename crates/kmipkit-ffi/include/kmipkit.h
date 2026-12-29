@@ -1554,7 +1554,7 @@ bool kmip_tag_in_version(uint32_t tag, uint32_t version);
 uint32_t kmip_abi_version(void);
 
 /**
- * The version of the library (`"1.5.0"`), for information: which release
+ * The version of the library (`"1.5.1"`), for information: which release
  * it is. Whether a program can use it is `kmip_abi_version()`.
  */
 const char *kmip_library_version(void);
@@ -3868,8 +3868,8 @@ const char *kmip_vendor_product(const char *name);
  * the program.
  *
  * The same table loaded again is the one loaded first. The file is refused,
- * with its line and key in the message of the error
- * (`KMIP_STATUS_INVALID_ARGUMENT`), if it is not in the format, if it uses a
+ * with all that is wrong in the message of the error, each with its line and
+ * key (`KMIP_STATUS_INVALID_ARGUMENT`), if it is not in the format, if it uses a
  * number or a name KMIP does not leave to vendors, if it says something else
  * than the table the library has of that product, or if the program has
  * loaded as many as it may (256). Its `attributes` are checked and not kept:
@@ -3929,16 +3929,17 @@ typedef struct kmip_vendor_entry {
     const char *wire_name;
     /**
      * The name of the enumeration in the specification (`"Block Cipher
-     * Mode"`); null for a tag.
+     * Mode"`), or that of the vendor's tag it is of; null for a tag.
      */
     const char *enumeration;
     /**
      * The standard tags whose values are of that enumeration; empty for a
-     * tag.
+     * tag, and for an enumeration of the vendor's own.
      */
     kmip_u32_list tags;
     /**
-     * The first version of the product known to have it: `"5.30.0"`.
+     * The first version of the product known to have it: `"5.30.0"`;
+     * `"0.0.0"` if its file says none.
      */
     const char *since;
     /**
@@ -3986,8 +3987,9 @@ const kmip_vendor_entry *kmip_vendor_value_at(const char *product, size_t index)
 uint32_t kmip_vendor_tag(const char *product, const char *name);
 
 /**
- * The number of a value a vendor adds to the enumeration of the standard
- * tag `tag`, from its name; 0 if it is not known.
+ * The number of a value a vendor adds to the enumeration of the tag `tag`,
+ * from its name; 0 if it is not known. The tag is one of the standard or, for
+ * an enumeration of the vendor's own, one of the vendor.
  */
 uint32_t kmip_vendor_value(const char *product, uint32_t tag, const char *name);
 
@@ -6582,6 +6584,92 @@ kmip_status kmip_byok_wrap(
     size_t wrapping_key_len,
     const char *kek_id,
     kmip_buffer *wrapped,
+    kmip_error **error);
+
+/* ---- tape ---- */
+
+/**
+ * `LIBRARY-LTO`: any format. The profile gives it no limits.
+ */
+#define KMIP_TAPE_FORMAT_LTO 1u
+
+/**
+ * `LIBRARY-LTO4`: at most 32 unauthenticated and 12 authenticated bytes.
+ */
+#define KMIP_TAPE_FORMAT_LTO4 2u
+
+/**
+ * `LIBRARY-LTO5`: at most 32 unauthenticated and 60 authenticated bytes.
+ */
+#define KMIP_TAPE_FORMAT_LTO5 3u
+
+/**
+ * `LIBRARY-LTO6`: at most 32 unauthenticated and 60 authenticated bytes.
+ */
+#define KMIP_TAPE_FORMAT_LTO6 4u
+
+/**
+ * `LIBRARY-LTO7`. The profile gives it no limits.
+ */
+#define KMIP_TAPE_FORMAT_LTO7 5u
+
+/**
+ * The key identifier of a tape: its KAD as a text, two hexadecimal digits in
+ * upper case for each byte, first those of the unauthenticated KAD and then
+ * those of the authenticated one. It is the *Application Data* of the key.
+ * `identifier` receives it, to free with `kmip_string_free`. The KMS is not
+ * asked.
+ *
+ * `format` is one of `KMIP_TAPE_FORMAT_*`. Give each KAD with the length it has
+ * on the tape, not filled up to its maximum: other bytes are another key. One
+ * of the two can be empty. A KAD longer than the format allows, and both
+ * empty, fail with `KMIP_STATUS_INVALID_ARGUMENT`.
+ */
+kmip_status kmip_tape_key_identifier(
+    uint32_t format,
+    const uint8_t *unauthenticated_kad,
+    size_t unauthenticated_kad_len,
+    const uint8_t *authenticated_kad,
+    size_t authenticated_kad_len,
+    char **identifier,
+    kmip_error **error);
+
+/**
+ * Adds to `attributes`, the list of the *Create* or the *Register* of the key
+ * of a tape, those that the profile asks for: the *Alternative Name* with the
+ * `barcode`, and the *Application Specific Information* with the namespace of
+ * `format` and the key identifier (`kmip_tape_key_identifier`, which says what
+ * is refused; an empty `barcode` is too). The algorithm, the length, the usage
+ * and a name are for the program to add.
+ *
+ * If it fails, the list stays as it was: do not make the key without them.
+ */
+kmip_status kmip_tape_attributes_to_create(
+    uint32_t format,
+    const uint8_t *unauthenticated_kad,
+    size_t unauthenticated_kad_len,
+    const uint8_t *authenticated_kad,
+    size_t authenticated_kad_len,
+    const char *barcode,
+    kmip_attributes *attributes,
+    kmip_error **error);
+
+/**
+ * Adds to `attributes`, the list of the *Locate* that finds the key of a tape,
+ * the *Application Specific Information* with the namespace of `format` and the
+ * key identifier (`kmip_tape_key_identifier`, which says what is refused).
+ * There is no barcode in it: the profile forbids to look for the key by it,
+ * since two keys can have the same.
+ *
+ * If it fails, the list stays as it was: a *Locate* without it finds other keys.
+ */
+kmip_status kmip_tape_attributes_to_locate(
+    uint32_t format,
+    const uint8_t *unauthenticated_kad,
+    size_t unauthenticated_kad_len,
+    const uint8_t *authenticated_kad,
+    size_t authenticated_kad_len,
+    kmip_attributes *attributes,
     kmip_error **error);
 
 /* ---- transfer ---- */

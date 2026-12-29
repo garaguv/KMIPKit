@@ -16,8 +16,11 @@ namespace KmipKit;
 /// </param>
 /// <param name="ItemType">The type of a tag's value (<see cref="Spec.ItemType"/>); 0 for an enumeration value.</param>
 /// <param name="Enumeration">The name of the enumeration in the specification; null for a tag.</param>
-/// <param name="Tags">The standard tags whose values are of that enumeration; empty for a tag.</param>
-/// <param name="Since">The first version of the product known to have it.</param>
+/// <param name="Tags">
+/// The standard tags whose values are of that enumeration; empty for a tag, and for an enumeration of the vendor's own,
+/// which has the name of its tag.
+/// </param>
+/// <param name="Since">The first version of the product known to have it; <c>0.0.0</c> if its file says none.</param>
 /// <param name="Introduced">
 /// Whether the product introduced it in <paramref name="Since"/>; if not, that is the oldest version checked.
 /// </param>

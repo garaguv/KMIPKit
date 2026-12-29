@@ -23,12 +23,36 @@ its shared library: the notes of each release say which release of
 - `Error.UnreadEncoding`: the encoding that an answer that cannot be read arrived in, kept or not.
 - `Item.Equal`: whether two items are the same, their tags, types and values and those of all that
   is inside. A *Big Integer* is its bytes.
+- `PKCS11ReturnCode`: the return codes of PKCS#11 (`PKCS11ReturnCodeOk` is 0), for the
+  return code of a *PKCS#11* answer.
+- A function and a return code of PKCS#11 are read by their names too in JSON and XML
+  (`C_Initialize`, `OK`), as the *PKCS#11 Profiles* of KMIP write them. They are still
+  written as their number, in hexadecimal.
+- `TapeAttributesToCreate`, `TapeAttributesToLocate`, `TapeKeyIdentifier` and
+  `TapeFormat`: the attributes of the key of a tape, as the *Tape Library Client*
+  profile of KMIP asks. The barcode goes in an *Alternative Name*, and the KAD of the
+  tape, as a text, in the *Application Specific Information* by which the key is found
+  ([docs/go/tape.md](../../docs/go/tape.md)).
+- The profile probe: a server with nothing but JSON or XML over HTTPS gets a profile. Without a channel in TTLV to compare
+  with, each request is compared with the same one without what the setting changes; before, the profile had only
+  the forms without which the server answered nothing, and every setting was *not probed*. What it
+  cannot tell without TTLV is in [docs/probe.md](../../docs/probe.md#without-ttlv).
+- The file with what a vendor's product adds to KMIP has a format with a number, `format: 1`
+  ([the format](../../vendors/README.md)), which `LoadVendor` and `ParseVendor` read. Only the
+  name of the product is asked for beside the rows; `source` is `evidence`, `note` is `description`, and they and the
+  versions are optional. A file of 1.5.0, without `format`, is still loaded.
+- An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
+  JSON and XML, and `VendorValue` takes the tag of the vendor.
 
 ### Changed
 
 - `Size` of a `Pool` and of an `AsyncPool` is as before once they are closed: it was 0. `Closed` says
   whether one is closed. With it take the same version of `bindings/go/otel`: an older one goes on
   reporting a pool that is closed until `stop` is called.
+- A file of a vendor that is refused says all that is wrong, not the first thing, each with its line, what
+  it must be and an example.
+- The documentation of the tags and values of a vendor says their type, their versions and what they are, as
+  that of its attributes did.
 
 ### Fixed
 
@@ -39,6 +63,24 @@ its shared library: the notes of each release say which release of
 - The text of an answer that cannot be read does not end at a zero of it: it is U+FFFD.
 - A setting of a batch that is taken back after an attempt that sent nothing is not sent in the
   next one.
+- In a JSON message, an object is never read as a number: one was, if its member had the name that the
+  parser of JSON gives to numbers of its own.
+- The documentation of `Attributes.VendorAttribute` says what it does: it gives the value of the first
+  attribute with that name that has one, and not that of the first.
+
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- `kmipkit-library` fetches the C library 1.5.1, whose archives for macOS and Windows have
+  OpenSSL 4.0.4 inside ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+
+### Fixed
+
+- A listener lets in a client that comes back with a TLS ticket of its last connection: it was
+  refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at. The fix is in the native library: it needs
+  `kmipkit_c` 1.5.1. The ABI is the same, so an older one loads too, without the fix.
 
 ## [1.5.0] - 2026-12-27
 
@@ -1145,7 +1187,8 @@ OASIS publishes with KMIP and against one real server, Cosmian KMS 5.30.0.
   Cosmian's subject structure when it names Cosmian KMS. `common.Retire`
   and `key_lifecycle` use `client.Retire`.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go/v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/bindings/go/v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/bindings/go/v1.3.0

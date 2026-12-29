@@ -2871,7 +2871,7 @@ fn spec_constants(root: &Path, spec: &Spec) -> Result<Vec<ConstantClass>, String
             entries: vendor
                 .tags
                 .iter()
-                .map(|(name, value)| (screaming(name), *value, format!("The tag {name}."), 6))
+                .map(|tag| (screaming(&tag.name), tag.value, tag.doc.clone(), 6))
                 .collect(),
         }];
         for (enumeration, values) in vendor.enumerations() {
@@ -2881,10 +2881,7 @@ fn spec_constants(root: &Path, spec: &Spec) -> Result<Vec<ConstantClass>, String
                 doc: format!("The values {} adds to {enumeration}.", vendor.product),
                 entries: values
                     .iter()
-                    .map(|(name, value)| {
-                        let doc = format!("{name}, a value of {enumeration}.");
-                        (screaming(name), *value, doc, 8)
-                    })
+                    .map(|value| (screaming(&value.name), value.value, value.doc.clone(), 8))
                     .collect(),
             });
         }

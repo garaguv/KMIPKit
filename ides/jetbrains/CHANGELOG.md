@@ -10,6 +10,15 @@ A change to the plugin adds a line under **Unreleased** in the same commit.
 
 ## [Unreleased]
 
+### Added
+
+- The setting `remember-labels` of the PKCS#11 module, in the command line's configuration file.
+- The schema of the configuration file of `kmipkit` knows `vendor` and `vendor-file`: the vendor whose tags and
+  values are known by their names.
+- The schema of the file with what a vendor's product adds to KMIP, for `*.kmip-vendor.yaml` and
+  `vendors/<name>/vendor.yaml`: completion of its keys and of the names of KMIP, what each key is, and a mark
+  on what is wrong ([the format](../../vendors/README.md)).
+
 ## [1.5.0] - 2026-12-27
 
 ### Added

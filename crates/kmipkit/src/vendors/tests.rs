@@ -17,7 +17,13 @@ pub(crate) fn check_vendor(vendor: &'static Vendor) {
         }
     }
     for entry in vendor.values {
-        assert!(!entry.tags.is_empty(), "{}: no tag", entry.name);
+        if entry.tags.is_empty() {
+            // Of an enumeration of its own, which has the name of its tag.
+            let tag = vendor.tags.iter().find(|tag| tag.name == entry.enumeration);
+            let tag = tag.unwrap_or_else(|| panic!("{}: no tag", entry.name));
+            assert_eq!(tag.item_type, ItemType::Enumeration);
+            assert_eq!(vendor.value(tag.id(), entry.value), Some(entry));
+        }
         for tag in entry.tags {
             assert_eq!(vendor.value(*tag, entry.value), Some(entry));
             if !entry.wire_name.is_empty() {
@@ -272,4 +278,114 @@ fn the_file_of_a_vendor_the_library_has_is_that_vendor() {
         }
     }
     assert_eq!(read, ALL.len());
+}
+
+/// Each file of the folder is wrong in what its last lines say, one by one, and in
+/// nothing else: the line and the column, the key and how the text begins.
+#[cfg(feature = "profile-files")]
+#[test]
+fn a_wrong_file_is_told_all_that_is_wrong() {
+    let folder = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/vendors/wrong");
+    let mut files = 0;
+    for entry in std::fs::read_dir(folder).unwrap() {
+        let path = entry.unwrap().path();
+        let text = std::fs::read_to_string(&path).unwrap();
+        let first = super::check(&text).unwrap_err();
+        let told: Vec<String> = (std::iter::once(&first).chain(&first.others))
+            .map(|one| format!("{}:{} {}: {}", one.line, one.column, one.key, one.message))
+            .collect();
+        let expected: Vec<&str> = (text.lines())
+            .filter_map(|line| line.strip_prefix("#! "))
+            .collect();
+        let same = (told.iter().zip(&expected)).all(|(told, start)| told.starts_with(start));
+        assert!(
+            same && told.len() == expected.len(),
+            "{}:\n{}",
+            path.display(),
+            told.join("\n")
+        );
+        files += 1;
+    }
+    assert!(files >= 28, "{files}");
+}
+
+/// A file of KMIPKit 1.5.0, which has no `format`, is loaded as it was: its keys, what
+/// it asked and what it did not.
+#[cfg(feature = "profile-files")]
+#[test]
+fn a_file_of_1_5_0_is_loaded() {
+    let old = r#"
+product: "Old \"KMS\""
+source: a manual
+since: "2.1.0"
+since_is: verified
+tags:
+  source: page 12
+  rows:
+    - { value: "54A001", name: 1st Rack, wire_name: Rack, type: Integer, note: seen }
+    - { value: "54A002", name: Room, type: Structure, since: "2.2.0", since_is: introduced }
+attributes:
+  vendor_identification: old
+  source: page 14
+  rows:
+    - { attribute_name: tier, name: Tier, type: Integer, client: sets, note: "gold [or] silver" }
+"#;
+    let vendor = super::load_str(old).unwrap();
+    assert_eq!(vendor.product, "Old \"KMS\"");
+    assert_eq!(vendor.tag_named("Rack").unwrap().name, "1st Rack");
+    let at = |major, minor| Product::at(vendor, ProductVersion::new(major, minor, 0));
+    let room = Ttlv::structure(vendor.tags[1].id(), Vec::new());
+    assert_eq!(at(2, 1).missing_in(&room), Some("Room"));
+    assert_eq!(at(2, 2).missing_in(&room), None);
+
+    // What 1.5.0 required is still required of it, and how to go on is said.
+    let refused = super::load_str(&old.replace("  source: page 12\n", "")).unwrap_err();
+    assert!(refused.to_string().contains("(`source`)"), "{refused}");
+    let last = refused.others.last().unwrap();
+    assert!(
+        last.key == "format" && last.message.contains("format: 1"),
+        "{refused}"
+    );
+    // It is not for the repository as it is.
+    assert!(
+        super::check(old)
+            .unwrap_err()
+            .to_string()
+            .contains("`website` now")
+    );
+}
+
+/// The values of a tag of the vendor's own, whose enumeration has its name.
+#[cfg(feature = "profile-files")]
+#[test]
+fn a_vendor_has_enumerations_of_its_own() {
+    let text = r#"
+format: 1
+product: Colour KMS
+tags:
+  rows:
+    - { value: "54A001", name: Rack Color, wire_name: RackColor, type: Enumeration }
+    - { value: "54A002", name: Door Color, wire_name: DoorColor, type: Enumeration }
+enumerations:
+  Rack Color:
+    rows:
+      - { value: "80000001", name: Dark Red, wire_name: DarkRed, since: "2.0.0" }
+"#;
+    let vendor = super::load_str(text).unwrap();
+    check_vendor(vendor);
+    let (rack, door) = (vendor.tags[0].id(), vendor.tags[1].id());
+    assert_eq!(vendor.value(rack, 0x8000_0001).unwrap().name, "Dark Red");
+    assert_eq!(vendor.value(door, 0x8000_0001), None);
+    let names = Naming {
+        vendors: vec![vendor],
+        vendor_names: true,
+        ..Naming::default()
+    };
+    let item = Ttlv::new(rack, Value::Enumeration(0x8000_0001));
+    let text = xml::encode_naming(&item, &names).unwrap();
+    assert!(text.contains(r#"value="DarkRed""#), "{text}");
+    let read = xml::decode_naming(&text, &Limits::default(), &names).unwrap();
+    assert_eq!(read, item);
+    let old = Product::at(vendor, ProductVersion::new(1, 9, 0));
+    assert_eq!(old.missing_in(&item), Some("Dark Red"));
 }

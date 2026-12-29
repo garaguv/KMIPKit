@@ -316,7 +316,7 @@ async fn the_settings_of_tls_reach_the_connection() {
     for (setting, says) in [
         ("cipherList", "cipher list"),
         ("cipherSuites", "cipher suite"),
-        ("groups", "groups"),
+        ("groups", "exchange group \"NO-SUCH-NAME\""),
         ("signatureAlgorithms", "signature algorithm"),
     ] {
         tried(

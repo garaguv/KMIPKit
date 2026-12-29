@@ -6,9 +6,10 @@
 //!   values of each enumeration and mask) come from the same tables of the
 //!   specification as the library's. `kmip-clients.schema.json` and
 //!   `kmipkit-cli.schema.json` are written by hand; the profile's is
-//!   written by `profiles.rs`. The policy's reader is what decides; a test
+//!   written by `profiles.rs`, and that of a vendor's file by
+//!   `vendor_format.rs`. The policy's reader is what decides; a test
 //!   of `kmipkit-agility` (`src/schemas.rs`) keeps the two together.
-//! - A copy of the four in each plugin (`ides/vscode/schemas/`,
+//! - A copy of the five in each plugin (`ides/vscode/schemas/`,
 //!   `ides/jetbrains/src/main/resources/schemas/`).
 //! - The snippets of VS Code and the live templates of JetBrains, from one
 //!   file, `ides/snippets.txt` (its first lines say the format). Every word
@@ -19,7 +20,7 @@ use std::fmt::Write as _;
 use std::fs;
 use std::path::Path;
 
-use crate::codegen::{Spec, TAG_VALUE_OVERRIDES};
+use crate::codegen::{PKCS11_TABLES, Spec, TAG_VALUE_OVERRIDES};
 use crate::profiles::json;
 
 pub const POLICY_SCHEMA: &str = "docs/schemas/kmip-policy.schema.json";
@@ -53,28 +54,24 @@ pub const LANGUAGES: [(&str, Option<&str>); 9] = [
     ("yaml", Some("OTHER")),
 ];
 
-/// The files to write: path and text.
+/// The files to write: path and text. `generated` are the schemas that others
+/// write.
 pub fn generate(
     root: &Path,
     spec: &Spec,
-    profile_schema: &str,
+    generated: &[(String, String)],
 ) -> Result<Vec<(String, String)>, String> {
     let policy = policy_schema(spec);
-    let mut schemas = vec![
-        ("kmip-policy.schema.json".to_string(), policy.clone()),
-        (
-            "kmip-profile.schema.json".to_string(),
-            profile_schema.to_string(),
-        ),
-    ];
+    let mut schemas = vec![(POLICY_SCHEMA.to_string(), policy.clone())];
+    schemas.extend_from_slice(generated);
     for file in HAND_WRITTEN {
         let text = fs::read_to_string(root.join(file)).map_err(|e| format!("{file}: {e}"))?;
-        let name = file.rsplit('/').next().unwrap_or(file);
-        schemas.push((name.to_string(), text));
+        schemas.push((file.to_string(), text));
     }
     let mut out = vec![(POLICY_SCHEMA.to_string(), policy)];
     for dir in COPIES {
-        for (name, text) in &schemas {
+        for (file, text) in &schemas {
+            let name = file.rsplit('/').next().unwrap_or(file);
             out.push((format!("{dir}/{name}"), text.clone()));
         }
     }
@@ -115,8 +112,8 @@ fn named_values(spec: &Spec) -> Vec<(String, Vec<String>)> {
             .map_or(tag.name.as_str(), |(_, table)| *table);
         // The identifier of an object is a text, or a value of Unique
         // Identifier (names::is_identifier): not only names.
-        // KMIP has no names for the functions of PKCS#11 (codegen.rs).
-        if table == "Unique Identifier" || table == "PKCS#11 Function" {
+        // KMIP has no names for the values of PKCS#11 (codegen.rs).
+        if table == "Unique Identifier" || PKCS11_TABLES.iter().any(|(name, _)| *name == table) {
             continue;
         }
         let names: Vec<String> = if table == "Tag" {

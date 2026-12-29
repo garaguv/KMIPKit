@@ -32,7 +32,7 @@ supported: its health classes are elsewhere.
 <dependency>
   <groupId>io.github.kmipkit</groupId>
   <artifactId>kmipkit-spring-boot-starter</artifactId>
-  <version>1.5.0</version>
+  <version>1.5.1</version>
 </dependency>
 ```
 
@@ -82,7 +82,7 @@ public class Application {
 ```
 
 A connection taken from the pool goes back with `close()`. The example
-application, [`examples/`](../../bindings/java-spring-boot/examples/src/main/java/example/KmipKitExample.java),
+application, [`examples/`](../../bindings/java-spring-boot/examples/src/main/java/example/application/KmipKitExample.java),
 also seals and opens a word with the envelope. From the root of the
 repository, after the commands above, against a server of yours:
 

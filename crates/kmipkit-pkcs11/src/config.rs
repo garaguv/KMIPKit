@@ -10,6 +10,7 @@ pub use server::every_page;
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::time::Duration;
 
 use cryptoki_sys::CKR_GENERAL_ERROR;
 use kmipkit::Secret;
@@ -33,6 +34,9 @@ pub struct Server {
     pub asks_for: Option<String>,
     /// The most connections.
     pub pool: usize,
+    /// For how long the token remembers which objects have a label; `None`: it
+    /// asks each time.
+    pub remember_labels: Option<Duration>,
     /// What tells two servers apart, for the serial number of the token.
     pub address: String,
 }
@@ -127,6 +131,7 @@ fn one(name: &str, settings: &BTreeMap<String, String>) -> Result<Server, String
         builder,
         asks_for,
         pool,
+        remember_labels: server::seconds("", "remember-labels", get).map_err(told)?,
         address: format!("{host}:{port}"),
     })
 }

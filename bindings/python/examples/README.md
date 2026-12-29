@@ -45,6 +45,7 @@ whole. Of four it also shows what they print, and its tests run them and compare
 | [`jwt_tokens.py`](jwt_tokens.py) | JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with PyJWT, which it needs (`pip install 'pyjwt[crypto]'`) ([the guide](../../../docs/python/jwt.md)). From 1.3.0 on |
 | [`signing_key.py`](signing_key.py) | A certificate request and a certificate, each signed with a key that never leaves the KMS, with the package `cryptography`, which it needs (`pip install 'kmipkit[cryptography]'`) ([the guide](../../../docs/python/platform-keys.md)). From 1.3.0 on |
 | [`byok_wrap.py`](byok_wrap.py) | A key of the KMS wrapped by the KMS for AWS, Azure or Google, in the file that they import ([the guide](../../../docs/python/byok.md)). It needs `WRAPPING_KEY`, the file with the public key the cloud gave. From 1.3.0 on |
+| [`tape_key.py`](tape_key.py) | The key of a tape, as the *Tape Library Client* profile asks: made with the barcode and the KAD of the tape, and found by the KAD ([the guide](../../../docs/python/tape.md)). From 1.6.0 on |
 | [`transfer_keys.py`](transfer_keys.py) | A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](../../../docs/python/transfer.md)). It needs a second server, `KMIP_TARGET_HOST`, and the wrapping key of both. From 1.3.0 on |
 
 ## Running them
@@ -64,7 +65,7 @@ its own and then asks the system loader
 ([how the library is found](../../../docs/python/install.md#how-the-library-is-found)).
 With the package from PyPI instead (`pip install kmipkit`, a wheel with the
 library inside), no cargo and no `KMIPKIT_LIBRARY` are needed, but take the
-examples from the tag of that release (`python-v1.5.0`): those of this
+examples from the tag of that release (`python-v1.5.1`): those of this
 directory on `main` may use what is not released yet.
 
 The server is named with environment variables, the same ones as for the
@@ -97,7 +98,7 @@ No KMIP server at hand? The test server of the repository answers *Create*,
 not a cipher), *Discover Versions* and *Query* (without saying which
 product it is) ([how](../../../docs/testing.md#the-fake-server)): enough for
 `quickstart.py`, `batch.py`, `pool.py`, `async_pool.py`, `diagnostics.py`,
-`request_hook.py`, `telemetry.py`, `reencrypt.py`, `connect.py`,
+`request_hook.py`, `telemetry.py`, `reencrypt.py`, `tape_key.py`, `connect.py`,
 `key_lifecycle.py` and `config_secret.py` (these last two with
 `KMIP_PROFILE="Cosmian KMS 5.30.0"`) and `profiles.py` (its HTTPS port as the
 second server). `encrypt.py`, `envelope.py` and `field_encryption.py` need AES-GCM,

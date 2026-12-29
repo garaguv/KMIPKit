@@ -20,10 +20,10 @@ use kmipkit::profiles;
 use kmipkit::protocol::Enumerated;
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::message::RequestMessage;
-use kmipkit::spec::{self, Enumeration, Tag};
+use kmipkit::spec::{self, Enumeration};
 use kmipkit::transport::tls::{TlsConfig, TlsDetails, TlsVersion};
 use kmipkit::transport::{self, Encoding, Received, Responder, Transport};
-use kmipkit::ttlv::{self, Limits};
+use kmipkit::ttlv::{self, Limits, TagId};
 use kmipkit::vendors::{self, Product, ProductVersion, Vendor};
 use kmipkit::{Client, Secret, Version};
 
@@ -3153,8 +3153,8 @@ pub unsafe extern "C" fn kmip_vendor_product(name: *const c_char) -> *const c_ch
 /// the program.
 ///
 /// The same table loaded again is the one loaded first. The file is refused,
-/// with its line and key in the message of the error
-/// (`KMIP_STATUS_INVALID_ARGUMENT`), if it is not in the format, if it uses a
+/// with all that is wrong in the message of the error, each with its line and
+/// key (`KMIP_STATUS_INVALID_ARGUMENT`), if it is not in the format, if it uses a
 /// number or a name KMIP does not leave to vendors, if it says something else
 /// than the table the library has of that product, or if the program has
 /// loaded as many as it may (256). Its `attributes` are checked and not kept:
@@ -3248,12 +3248,13 @@ pub struct kmip_vendor_entry {
     /// gives to something else: it is always written in hexadecimal.
     pub wire_name: *const c_char,
     /// The name of the enumeration in the specification (`"Block Cipher
-    /// Mode"`); null for a tag.
+    /// Mode"`), or that of the vendor's tag it is of; null for a tag.
     pub enumeration: *const c_char,
     /// The standard tags whose values are of that enumeration; empty for a
-    /// tag.
+    /// tag, and for an enumeration of the vendor's own.
     pub tags: kmip_list<u32>,
-    /// The first version of the product known to have it: `"5.30.0"`.
+    /// The first version of the product known to have it: `"5.30.0"`;
+    /// `"0.0.0"` if its file says none.
     pub since: *const c_char,
     /// Whether the product introduced it in `since`. If not, `since` is the
     /// oldest version checked, and whether earlier ones have it is not
@@ -3388,8 +3389,9 @@ pub unsafe extern "C" fn kmip_vendor_tag(product: *const c_char, name: *const c_
     })
 }
 
-/// The number of a value a vendor adds to the enumeration of the standard
-/// tag `tag`, from its name; 0 if it is not known.
+/// The number of a value a vendor adds to the enumeration of the tag `tag`,
+/// from its name; 0 if it is not known. The tag is one of the standard or, for
+/// an enumeration of the vendor's own, one of the vendor.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_vendor_value(
     product: *const c_char,
@@ -3398,8 +3400,7 @@ pub unsafe extern "C" fn kmip_vendor_value(
 ) -> u32 {
     guard_value(0, || {
         // SAFETY: C text (kmipkit.h).
-        let (Ok(Some(name)), Some(tag)) = (unsafe { memory::text(name) }, Tag::from_value(tag))
-        else {
+        let (Ok(Some(name)), Ok(tag)) = (unsafe { memory::text(name) }, TagId::new(tag)) else {
             return 0;
         };
         vendor(product)

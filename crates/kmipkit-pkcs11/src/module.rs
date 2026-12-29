@@ -339,6 +339,7 @@ mod tests {
             builder: kmipkit::Client::builder("localhost"),
             asks_for: None,
             pool: 1,
+            remember_labels: None,
             address: "localhost:5696".into(),
         }])
     }

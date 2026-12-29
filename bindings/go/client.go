@@ -1024,12 +1024,12 @@ func VendorProduct(name string) (string, bool) {
 // (Vendor.Product, Naming.Vendors, VendorTag).
 //
 // The same table loaded again is the one loaded first. The file is refused,
-// with its line and key in the error (StatusInvalidArgument), if it is not in
-// the format, if it uses a number or a name KMIP does not leave to vendors, if
-// it says something else than the table the library has of that product, or
-// once the program has loaded 256. Its attributes are checked and not kept: a
-// vendor attribute is asked for with its two texts. Safe from any goroutine.
-// From 1.5.0 on.
+// with all that is wrong in the error (StatusInvalidArgument), each with its
+// line and key, if it is not in the format, if it uses a number or a name KMIP
+// does not leave to vendors, if it says something else than the table the
+// library has of that product, or once the program has loaded 256. Its
+// attributes are checked and not kept: a vendor attribute is asked for with its
+// two texts. Safe from any goroutine. From 1.5.0 on.
 func LoadVendor(path string) (string, error) {
 	return loadVendor(path, func(path *C.char, product **C.char, failure **C.kmip_error) C.kmip_status {
 		return C.kmip_vendor_load_file(path, product, failure)
@@ -1086,9 +1086,11 @@ type VendorEntry struct {
 	// Enumeration is the name of the enumeration in the specification; empty
 	// for a tag.
 	Enumeration string
-	// Tags are the standard tags whose values are of that enumeration.
+	// Tags are the standard tags whose values are of that enumeration; none
+	// for one of the vendor's own, which has the name of its tag.
 	Tags []Tag
-	// Since is the first version of the product known to have it.
+	// Since is the first version of the product known to have it; "0.0.0" if
+	// its file says none.
 	Since string
 	// Introduced says whether the product introduced it in Since; if not,
 	// that is the oldest version checked.
@@ -1156,8 +1158,8 @@ func VendorTag(product, name string) (Tag, bool) {
 	return Tag(tag), tag != 0
 }
 
-// VendorValue is a value a vendor adds to the enumeration of the standard
-// tag, from its name; false if it is not known.
+// VendorValue is a value a vendor adds to the enumeration of the tag, of KMIP
+// or of the vendor, from its name; false if it is not known.
 func VendorValue(product string, tag Tag, name string) (uint32, bool) {
 	a := newArena()
 	defer a.free()

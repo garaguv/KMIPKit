@@ -14,7 +14,10 @@
 //! or it is a conflict for a person.
 //!
 //! A request works in a cell when the server answers it as it answers the
-//! same request in TTLV (the control): see [`crate::cases`].
+//! same request in TTLV (the control): see [`crate::cases`]. Without a channel in
+//! TTLV, a request works when it is answered as the same one without what the
+//! setting changes ([`Case::without_it`]), and one that works with neither value
+//! is not used: the server may read it, and not do what it asks.
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -133,6 +136,9 @@ pub(crate) struct Measure<'a> {
     pub run: &'a str,
     /// The TTLV channel the requests in JSON and XML are compared with.
     pub control: Option<Channel>,
+    /// The forms in which the server reads a message over the channel that is
+    /// measured.
+    start: Choice,
     cache: HashMap<Sent, (Vec<usize>, Answer)>,
     controls: HashMap<(Version, Case), (usize, Answer)>,
     pub loose: Vec<Loose>,
@@ -150,6 +156,7 @@ impl<'a> Measure<'a> {
             session,
             run,
             control,
+            start: Choice::standard(),
             cache: HashMap::new(),
             controls: HashMap::new(),
             loose: Vec::new(),
@@ -248,12 +255,18 @@ impl<'a> Measure<'a> {
         None
     }
 
-    /// The answer to `case` in TTLV in `version`, the first time it is
-    /// asked.
-    fn control(&mut self, version: Version, case: Case) -> Option<(usize, Answer)> {
-        let control = self.control?;
-        if let Some(found) = self.controls.get(&(version, case)) {
-            return Some(found.clone());
+    /// What `case` is answered in `version` if it is read, and the requests
+    /// that show it: the answer in TTLV, the first time it is asked, or, without
+    /// a channel in TTLV, that over `channel` to the same without what it measures.
+    fn control(&mut self, channel: Channel, version: Version, case: Case) -> (Vec<usize>, Answer) {
+        let Some(control) = self.control else {
+            return match case.without_it() {
+                Some(rest) => self.send(channel, version, rest, self.start),
+                None => (Vec::new(), Answer::Done),
+            };
+        };
+        if let Some((number, answer)) = self.controls.get(&(version, case)) {
+            return (vec![*number], answer.clone());
         }
         let found = case.sends(
             self.session,
@@ -264,7 +277,7 @@ impl<'a> Measure<'a> {
             self.object.as_deref(),
         );
         self.controls.insert((version, case), found.clone());
-        Some(found)
+        (vec![found.0], found.1)
     }
 
     /// `case` over `channel` in `version` with `choice`: the numbers of the
@@ -324,8 +337,9 @@ impl<'a> Measure<'a> {
 
     /// Whether every request of `knob`'s corpus works over `channel` in
     /// `version` with `choice`, and the numbers of the requests; `None`
-    /// when TTLV answered none of them in a way they can be compared with,
-    /// or the run was told to stop meanwhile.
+    /// when TTLV answered none of them in a way they can be compared with
+    /// (without TTLV, when none is answered as one that is read with any value of
+    /// `knob`), or the run was told to stop meanwhile.
     fn works(
         &mut self,
         channel: Channel,
@@ -342,23 +356,41 @@ impl<'a> Measure<'a> {
             if self.session.interrupted() {
                 return Err(INTERRUPTED.into());
             }
-            let Some((control_number, control)) = self.control(version, *case) else {
-                return Err("no channel in TTLV to compare with".into());
-            };
-            if !control.is_informative() {
+            let (control_numbers, control) = self.control(channel, version, *case);
+            if self.control.is_some() && !control.is_informative() {
                 uninformative.push(format!(
-                    "{} in TTLV: {} (#{control_number})",
+                    "{} in TTLV: {} ({})",
                     case.label(),
-                    control.describe()
+                    control.describe(),
+                    numbers_text(&control_numbers)
                 ));
                 continue;
+            }
+            if self.control.is_none() {
+                let answers = knob.values().map(|value| {
+                    let choice = choice.with(knob, value);
+                    self.send(channel, version, *case, choice)
+                });
+                if self.session.interrupted() {
+                    return Err(INTERRUPTED.into());
+                }
+                let read = |(_, answer): &(_, Answer)| answer.signature() == control.signature();
+                if !control.is_informative() || !answers.iter().any(read) {
+                    uninformative.push(format!(
+                        "{}: {} ({})",
+                        case.label(),
+                        answers[0].1.describe(),
+                        numbers_text(&answers[0].0)
+                    ));
+                    continue;
+                }
             }
             compared += 1;
             let (sent, answer) = self.send(channel, version, *case, choice);
             if matches!(answer, Answer::NotSent(_)) && self.session.interrupted() {
                 return Err(INTERRUPTED.into());
             }
-            numbers.push(control_number);
+            numbers.extend(control_numbers);
             numbers.extend(sent);
             if answer.signature() != control.signature() {
                 all = false;
@@ -366,7 +398,13 @@ impl<'a> Measure<'a> {
         }
         if compared == 0 {
             return Err(format!(
-                "the server did not take its requests in TTLV either: {}",
+                "{}: {}",
+                if self.control.is_some() {
+                    "the server did not take its requests in TTLV either"
+                } else {
+                    "the server took its requests in no form, and there is no channel in TTLV \
+                     to see whether it takes them"
+                },
                 uninformative.join("; ")
             ));
         }
@@ -417,6 +455,7 @@ impl<'a> Measure<'a> {
             .into_iter()
             .filter(|knob| knob.applies(channel))
             .collect();
+        self.start = start;
         let mut baseline = start;
         let mut results: BTreeMap<Knob, KnobCell> = BTreeMap::new();
         let mut rounds = 0;
@@ -449,7 +488,12 @@ impl<'a> Measure<'a> {
         };
         let worked =
             with(|outcome| matches!(outcome, CellOutcome::Standard | CellOutcome::Needs(_)));
-        let missing = with(|outcome| *outcome == CellOutcome::NoValue);
+        let missing = with(if self.control.is_some() {
+            |outcome| *outcome == CellOutcome::NoValue
+        } else {
+            // Without TTLV, one whose requests work with no value is not probed.
+            |outcome| matches!(outcome, CellOutcome::NoValue | CellOutcome::NotProbed(_))
+        });
         let (found, pairs) = in_pairs(&knobs, worked, &missing, baseline, |knob, choice| {
             matches!(self.works(channel, version, knob, choice), Ok((true, _)))
         });
@@ -497,6 +541,7 @@ impl<'a> Measure<'a> {
             })
             .collect();
         for cell in cells {
+            self.start = cell.baseline;
             let mut choice = Choice::standard();
             for (knob, value) in &needed {
                 if knob.applies(cell.channel) {

@@ -51,6 +51,7 @@ int main(int argc, char** argv) {
         prints("pool", server.port, {"80 messages encrypted by 8 threads over "}),
         prints("async_pool", server.port,
             {"80 messages encrypted by 8 tasks over 3 connections in "}),
+        prints("tape", server.port, {"key identifier: ", "found the key of the tape: 256 bits"}),
         prints("diagnostics", server.port,
             {"--- what would be sent ---", "--- not valid in KMIP ", "the server refused; kind: "}),
         {"profiles", [&] {

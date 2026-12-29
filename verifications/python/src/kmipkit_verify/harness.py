@@ -340,7 +340,6 @@ def _refused(step: str, reason: int, said: str | None) -> Outcome:
 
 
 _TRANSPORT_FAILURES = (
-    Status.CONFIGURATION,
     Status.CONNECTION,
     Status.TIMEOUT,
     Status.TLS,
@@ -363,6 +362,9 @@ def classify(step: str, error: KmipError) -> Outcome:
         return Outcome(Kind.NOT_IN_VERSION, f"not in this version: {message}")
     if is_transport_failure(error.kind):
         return _at(Kind.TRANSPORT, step, "transport error", message)
+    if error.kind == Status.CONFIGURATION:
+        # What the library cannot do with what it has: a public key it cannot read.
+        return _at(Kind.LIBRARY, step, "library error", message)
     if error.kind in (Status.INVALID_REQUEST, Status.INVALID_ARGUMENT):
         # Nothing was sent.
         what = f"the request cannot be encoded: {message}"

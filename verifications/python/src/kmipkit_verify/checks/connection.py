@@ -94,6 +94,10 @@ def _ipv6(s: Session, address: str) -> bool:
 
 def run(s: Session) -> None:
     area = Area.CONNECTION
+    # [connection/tls-1-2]
+    # The server answers a Query to a client that offers TLS 1.2 and nothing newer.
+    # No message here: what is tried is the handshake; the request is a Query of the Server
+    # Information.
     s.check(
         area,
         "TLS 1.2",
@@ -101,6 +105,10 @@ def run(s: Session) -> None:
         "Query (Server Information), offering TLS 1.2 at most",
         _tls_1_2,
     )
+    # [connection/tls-1-3]
+    # The server answers a Query to a client that accepts TLS 1.3 and nothing older.
+    # No message here: what is tried is the handshake; the request is a Query of the Server
+    # Information.
     s.check(
         area,
         "TLS 1.3",
@@ -112,6 +120,11 @@ def run(s: Session) -> None:
     # without the group fails it when connecting.
     number = openssl_number()
     if number is None or number >= 0x30500000:
+        # [connection/tls-1-3-with-x25519mlkem768]
+        # The server agrees on X25519MLKEM768, a key exchange with a post-quantum part, when the
+        # client offers TLS 1.3 and no other group.
+        # No message here: what is tried is the handshake; the request is a Query of the Server
+        # Information.
         s.check(
             area,
             "TLS 1.3 with X25519MLKEM768",
@@ -140,6 +153,11 @@ def run(s: Session) -> None:
             "needs --ipv6-host",
         )
         return
+    # [connection/ipv6]
+    # The server answers at the IPv6 address of --ipv6-host. Without that option the check is not
+    # run.
+    # No message here: what is tried is the network; the request is a Query of the Server
+    # Information.
     s.check(
         area,
         "IPv6",

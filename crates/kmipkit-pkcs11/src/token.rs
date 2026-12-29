@@ -2,6 +2,7 @@
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use cryptoki_sys::*;
 use kmipkit::Error;
@@ -77,7 +78,12 @@ pub struct Token {
     pool: usize,
     access: Mutex<Access>,
     objects: Mutex<Objects>,
+    remember_labels: Option<Duration>,
+    labels: Mutex<Labels>,
 }
+
+/// The identifiers a class has with a label, and when they were asked for.
+type Labels = HashMap<(CK_OBJECT_CLASS, String), (Instant, Vec<String>)>;
 
 struct Access {
     /// What makes the connections, with its credentials; `None` once the module
@@ -111,6 +117,8 @@ impl Token {
                 logged_in: false,
             }),
             objects: Mutex::default(),
+            remember_labels: server.remember_labels,
+            labels: Mutex::default(),
         }
     }
 
@@ -120,6 +128,7 @@ impl Token {
         let mut access = lock(&self.access);
         (access.builder, access.pool) = (None, None);
         *lock(&self.objects) = Objects::default();
+        lock(&self.labels).clear();
     }
 
     /// Erases what makes the connections, in a child of the process whose token
@@ -214,6 +223,7 @@ impl Token {
         if self.needs_pin {
             access.pool = None;
         }
+        lock(&self.labels).clear();
         std::mem::take(&mut access.logged_in)
     }
 
@@ -299,7 +309,7 @@ impl Search<'_> {
                 let half = self.unless_lost(id, read)?.and_then(|read| read.public);
                 vec![half.unwrap_or_else(|| id.to_string())]
             }
-            _ => self.locate(class, label)?,
+            _ => self.with_label(class, label)?,
         };
         let mut all = Vec::new();
         for uid in uids {
@@ -319,6 +329,29 @@ impl Search<'_> {
             }
             Err(why) => Err(failed("Find", &self.token.name, &why)),
         }
+    }
+
+    /// [`Search::locate`], or what it gave for that label if it is remembered
+    /// still. That no object has it is not: one may be made at any time.
+    fn with_label(&mut self, class: CK_OBJECT_CLASS, label: Option<&str>) -> Rv<Vec<String>> {
+        let (Some(label), Some(limit)) = (label, self.token.remember_labels) else {
+            return self.locate(class, label);
+        };
+        let key = (class, label.to_string());
+        if let Some((asked, uids)) = lock(&self.token.labels).get(&key)
+            && asked.elapsed() < limit
+        {
+            return Ok(uids.clone());
+        }
+        let asked = Instant::now();
+        let uids = self.locate(class, Some(label))?;
+        let mut labels = lock(&self.token.labels);
+        if uids.is_empty() {
+            labels.remove(&key);
+        } else {
+            labels.insert(key, (asked, uids.clone()));
+        }
+        Ok(uids)
     }
 
     /// The identifiers of the objects of a class, with a name if it is given,
@@ -914,6 +947,7 @@ mod tests {
             builder: kmipkit::Client::builder("localhost"),
             asks_for: None,
             pool: 1,
+            remember_labels: None,
             address: "localhost:5696".into(),
         });
         lock(&token.objects).all.push(Arc::new(Object {

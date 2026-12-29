@@ -2135,9 +2135,10 @@ fn spec_constants(root: &Path, spec: &Spec) -> Result<Vec<ConstantClass>, String
     for vendor in crate::vendors::constants(root, spec)? {
         let class = upper_camel(&vendor.module);
         let mut tags = Vec::new();
-        for (name, value) in &vendor.tags {
-            let doc = format!("The tag {name}.");
-            tags.push((ident::camel("Tag", name)?, screaming(name), *value, doc, 6));
+        for tag in &vendor.tags {
+            let name = ident::camel("Tag", &tag.name)?;
+            let c_name = screaming(&tag.name);
+            tags.push((name, c_name, tag.value, tag.doc.clone(), 6));
         }
         let mut groups = vec![ConstantGroup {
             class: "Tag".into(),
@@ -2147,12 +2148,12 @@ fn spec_constants(root: &Path, spec: &Spec) -> Result<Vec<ConstantClass>, String
         }];
         for (enumeration, values) in vendor.enumerations() {
             let mut entries = Vec::new();
-            for (name, value) in values {
+            for value in values {
                 entries.push((
-                    ident::camel(enumeration, name)?,
-                    screaming(name),
-                    value,
-                    format!("{name}, a value of {enumeration}."),
+                    ident::camel(enumeration, &value.name)?,
+                    screaming(&value.name),
+                    value.value,
+                    value.doc.clone(),
                     8,
                 ));
             }

@@ -11,7 +11,7 @@
 #include <string.h>
 
 /* The most fields of a line, and the most characters of one. */
-#define FIELDS 5
+#define FIELDS 6
 #define FIELD 2048
 
 typedef struct row {

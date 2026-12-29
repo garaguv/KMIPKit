@@ -101,6 +101,11 @@ number KMIP_STRUCTURE_TYPES_OMITTED 1
 number KMIP_STRUCTURE_TYPES_WRITTEN 2
 number KMIP_TAG_NAMES_BY_NAME 1
 number KMIP_TAG_NAMES_HEXADECIMAL 2
+number KMIP_TAPE_FORMAT_LTO 1
+number KMIP_TAPE_FORMAT_LTO4 2
+number KMIP_TAPE_FORMAT_LTO5 3
+number KMIP_TAPE_FORMAT_LTO6 4
+number KMIP_TAPE_FORMAT_LTO7 5
 number KMIP_TEXT_READING_LENIENT 1
 number KMIP_TEXT_READING_STRICT 2
 number KMIP_TIME_STAMP_AT 3
@@ -2377,6 +2382,9 @@ struct-sized kmip_symmetric_key
     const kmip_key_block * key_block
 function kmip_tag_in_version(uint32_t, uint32_t) -> bool
 function kmip_tag_name(uint32_t) -> const char *
+function kmip_tape_attributes_to_create(uint32_t, const uint8_t *, size_t, const uint8_t *, size_t, const char *, kmip_attributes *, kmip_error **) -> kmip_status
+function kmip_tape_attributes_to_locate(uint32_t, const uint8_t *, size_t, const uint8_t *, size_t, kmip_attributes *, kmip_error **) -> kmip_status
+function kmip_tape_key_identifier(uint32_t, const uint8_t *, size_t, const uint8_t *, size_t, char **, kmip_error **) -> kmip_status
 struct kmip_text_list
     const char *const * items
     size_t count

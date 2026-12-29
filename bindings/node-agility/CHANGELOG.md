@@ -15,6 +15,20 @@ follow [Semantic Versioning](https://semver.org/) as
 - A central server started in a worker (`node:worker_threads`) ends with it, whatever other calls of
   the worker are in progress: a `Listener.accept` without a limit kept it.
 
+## [1.5.1] - 2026-12-28
+
+### Changed
+
+- The OpenSSL inside the package, which macOS and Windows use, and Linux where the system has none, is 4.0.4. It was 3.6.3, whose line has
+  no support since November 2026 ([what a program may notice](../../docs/upgrading-to-1.5.1.md)).
+
+### Fixed
+
+- A central server lets in a client that comes back with a TLS ticket of its last connection: it
+  was refused. It gives no tickets now and keeps no sessions, so every connection makes a whole
+  handshake, in which its certificate is looked at. The fix is in the native library, which the
+  package carries: one of your own has to be `kmipkit_agility_c` 1.5.1.
+
 ## [1.5.0] - 2026-12-27
 
 ### Added
@@ -171,7 +185,8 @@ The first release.
 - It needs `kmipkit` of the same minor version, and has its own native library inside, for
   the same systems.
 
-[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-agility-v1.5.0...HEAD
+[Unreleased]: https://github.com/garaguv/KMIPKit/compare/node-agility-v1.5.1...HEAD
+[1.5.1]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.1
 [1.5.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.5.0
 [1.4.0]: https://github.com/garaguv/KMIPKit/releases/tag/v1.4.0
 [1.3.0]: https://github.com/garaguv/KMIPKit/releases/tag/node-agility-v1.3.0
