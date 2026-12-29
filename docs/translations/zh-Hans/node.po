@@ -3,71 +3,71 @@ msgstr "Language: zh-Hans\nContent-Type: text/plain; charset=UTF-8\nContent-Tran
 
 #: docs/node.md
 msgid "KMIPKit for Node.js"
-msgstr ""
+msgstr "用于 Node.js 的 KMIPKit"
 
 #: docs/node.md
 msgid "`kmipkit` is a client library for [KMIP](1), the OASIS protocol that key management servers (KMS, HSM front ends) speak. A program in TypeScript or JavaScript uses it to have a server create, store, hand out and use keys, certificates and secrets, without knowing how the protocol is written."
-msgstr ""
+msgstr "`kmipkit` 是用于 [KMIP](1) 的客户端库；KMIP 是密钥管理服务器（KMS、HSM 前端）所使用的 OASIS 协议。TypeScript 或 JavaScript 程序用它让服务器创建、存储、提供和使用密钥、证书和机密，而不需要了解协议如何书写。"
 
 #: docs/node.md
 msgid "Every client-to-server operation of those versions is a method of `Client` ([the list](1)); the server-to-client ones are answered ([guide](2)). The shortcuts of the Rust client are there too, with the same names and arguments ([shortcuts](3))."
-msgstr ""
+msgstr "这些版本的每个客户端到服务器操作都是 `Client` 的一个方法（[列表](1)）；对服务器到客户端的操作作出响应（[指南](2)）。Rust 客户端的各快捷方法也在其中，名称和参数相同（[快捷方法](3)）。"
 
 #: docs/node.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by the TLS of Node.js."
-msgstr ""
+msgstr "TTLV、JSON 或 XML；直接基于 TLS（端口 5696）或作为 HTTPS 请求。TLS 1.2 和 1.3，由本机库内的 OpenSSL 提供，而不是由 Node.js 的 TLS 提供。"
 
 #: docs/node.md
 msgid "**The event loop**"
-msgstr ""
+msgstr "**事件循环**"
 
 #: docs/node.md
 msgid "No call that waits for the server blocks it. Each one gives a promise and runs on another thread; there is no synchronous variant ([pools and the event loop](1))."
-msgstr ""
+msgstr "等待服务器的调用都不会阻塞它。每个调用都给出一个 promise，并在另一个线程上运行；没有同步的变体（[连接池和事件循环](1)）。"
 
 #: docs/node.md
 msgid "The default is what KMIP says. A server that reads only some of the forms KMIP allows gets them from a setting of its connection, of one call or of a batch, or from its **profile** (`profile: Profile.find('Cosmian KMS', '5.30.0')`) ([connecting](1), [profiles.md](2)). `client.detectProfile()` asks a server which profile it needs, and only suggests it."
-msgstr ""
+msgstr "默认值就是 KMIP 的规定。对于只能读取 KMIP 所允许的部分形式的服务器，通过其连接、单个调用或批处理的设置，或通过其 **profile**（`profile: Profile.find('Cosmian KMS', '5.30.0')`）使用这些形式（[连接](1)、[profiles.md](2)）。`client.detectProfile()` 询问服务器需要哪个 profile，并且只作建议。"
 
 #: docs/node.md
 msgid "A `Client`, which does one call at a time. A `Pool` that lends clients. An `AsyncPool` that sends any number of requests at once."
-msgstr ""
+msgstr "一次进行一个调用的 `Client`。借出客户端的 `Pool`。同时发送任意数量请求的 `AsyncPool`。"
 
 #: docs/node.md
 msgid "The Rust library of this project behind its [C ABI](1), reached through an addon in C over Node-API ([internals](2))."
-msgstr ""
+msgstr "本项目的 Rust 库，位于其 [C ABI](1) 之后，通过基于 Node-API 的 C addon 访问（[内部结构](2)）。"
 
 #: docs/node.md
 msgid "Node.js 22.13 or later. The package carries the native library and the addon, for Linux (x86-64 and arm64, glibc 2.34 or newer), macOS 11 or newer (arm64 and x86-64) and Windows (x86-64). Nothing is compiled when it is installed, and no script runs."
-msgstr ""
+msgstr "Node.js 22.13 或更高版本。软件包带有本机库和 addon，用于 Linux（x86-64 和 arm64，glibc 2.34 或更新的版本）、macOS 11 或更新的版本（arm64 和 x86-64）以及 Windows（x86-64）。安装时不编译任何内容，也不运行任何脚本。"
 
 #: docs/node.md
 msgid "No dependency. `@opentelemetry/api` is an optional peer, only for `kmipkit/telemetry`."
-msgstr ""
+msgstr "没有依赖项。`@opentelemetry/api` 是可选的 peer 依赖项，只用于 `kmipkit/telemetry`。"
 
 #: docs/node.md
 msgid "**Modules**"
-msgstr ""
+msgstr "**模块**"
 
 #: docs/node.md
 msgid "ES modules, with their TypeScript declarations. A CommonJS program loads them with `require` ([how](1))."
-msgstr ""
+msgstr "ES 模块，带有其 TypeScript 声明。CommonJS 程序用 `require` 加载它们（[做法](1)）。"
 
 #: docs/node.md
 msgid "A KMIP server or proxy. A package for the browser. A cryptography library: the server computes, except for the [envelope](1), which encrypts in the program."
-msgstr ""
+msgstr "KMIP 服务器或代理；用于浏览器的软件包；密码库：由服务器进行计算，但在程序中加密的[信封](1)除外。"
 
 #: docs/node.md
 msgid "Version 1.5.1 (the first release was 1.3.0): on npm as [`kmipkit`](1) ([install](2)), tagged `node-v1.5.1`, with a [changelog](3). It has not been used in production by anyone we know of. The Rust library under it is stable since 1.0.0 ([stability](4))."
-msgstr ""
+msgstr "版本 1.5.1（第一个发布版本为 1.3.0）：在 npm 上为 [`kmipkit`](1)（[安装](2)），Git 标签为 `node-v1.5.1`，并有[变更日志](3)。据我们所知，还没有人在生产环境中使用过它。其下的 Rust 库自 1.0.0 起是稳定的（[稳定性](4)）。"
 
 #: docs/node.md
 msgid "Using it from another language: [Rust](1), [C](2), [Java](3), [C#](4), [C++](5), [Python](6), [Go](7)."
-msgstr ""
+msgstr "从其他语言使用它：[Rust](1)、[C](2)、[Java](3)、[C#](4)、[C++](5)、[Python](6)、[Go](7)。"
 
 #: docs/node.md
 msgid "On a system the package has no library for, build it [from a clone](1)."
-msgstr ""
+msgstr "在软件包没有相应库的系统上，请[从克隆的仓库](1)构建它。"
 
 #: docs/node.md
 msgid "A whole program: connect, have the server make a key, read it back, destroy it. It is [`examples/quickstart.ts`](1); it uses nothing of the other examples, so it can be copied as the first file of a new project."
@@ -75,471 +75,471 @@ msgstr "一个完整的程序：连接，让服务器创建一个密钥，读回
 
 #: docs/node.md
 msgid "Run it against your server. Node.js runs TypeScript as it is from 22.18 on; with an older one, compile it first."
-msgstr ""
+msgstr "请针对你的服务器运行它。Node.js 自 22.18 起可以直接运行 TypeScript；使用更旧的版本时，请先进行编译。"
 
 #: docs/node.md
 msgid "The repository has the one its tests use, which keeps its objects in memory ([what it answers](1)). In a clone, with the package [built](2):"
-msgstr ""
+msgstr "仓库中有其测试所用的服务器，它把对象保存在内存中（[它响应什么](1)）。在克隆的仓库中，并且已经[构建](2)软件包："
 
 #: docs/node.md
 msgid "**When it fails** the program prints the error and, when the library can tell, a hint of what to check. The failures met first are in [troubleshooting](1)."
-msgstr ""
+msgstr "**失败时**，程序会输出错误，并在库能够判断时输出应检查什么的提示。最先遇到的失败见[故障排查](1)。"
 
 #: docs/node.md
 msgid "**`Client.connect(options)`** gives one connection to one server. Everything about the connection is said there, once ([every setting](1)). `close()` ends it."
-msgstr ""
+msgstr "**`Client.connect(options)`** 给出到一台服务器的一个连接。关于连接的一切都在那里说明一次（[每个设置](1)）。`close()` 将其结束。"
 
 #: docs/node.md
 msgid "**A method** per operation, named as the specification names it, in camel case. A field the request does not have is a `TypeError`."
-msgstr ""
+msgstr "每个操作一个**方法**，按规范的名称以 camelCase 形式命名。请求所没有的字段为 `TypeError`。"
 
 #: docs/node.md
 msgid "**A response** has the fields the specification gives that operation: `response.uniqueIdentifier`, `response.object`, `response.data`. One that did not come is `null`. It is a copy and outlives the client."
-msgstr ""
+msgstr "**响应**具有规范为该操作规定的字段：`response.uniqueIdentifier`、`response.object`、`response.data`。没有到达的字段为 `null`。它是一个副本，可以比客户端存在得更久。"
 
 #: docs/node.md
 msgid "**A failure** rejects with a `KmipError`: a `KmipServerError` if the server answered and refused, a `KmipLibraryError` if there was no answer to act on, with a class per kind under them (`ServerError`, `TlsError`, `TimeoutFailure`...). It says what happened, a hint of what may fix it and whether anything was sent ([errors](1)). A mistake of the program is a `TypeError` or a `RangeError`, before anything is sent."
-msgstr ""
+msgstr "**失败**以 `KmipError` 拒绝 promise：如果服务器作出响应并拒绝，则为 `KmipServerError`；如果没有可供处理的响应，则为 `KmipLibraryError`；在它们之下，每个类别有一个类（`ServerError`、`TlsError`、`TimeoutFailure`……）。它说明发生了什么、可能的解决办法的提示，以及是否发送了内容（[错误](1)）。程序的错误是在发送任何内容之前的 `TypeError` 或 `RangeError`。"
 
 #: docs/node.md
 msgid "**A structure of KMIP** that is not a plain field (*Cryptographic Parameters*, a key, a certificate) is an `Item`; a function with named fields makes the ones built most (`cryptographicParameters({ ... })`). Attributes are `Attributes`; tags, enumeration values and mask bits are constants ([how KMIP looks here](1))."
-msgstr ""
+msgstr "**KMIP 的结构**如果不是普通字段（*Cryptographic Parameters*、密钥、证书），则为 `Item`；最常构造的那些由带有具名字段的函数创建（`cryptographicParameters({ ... })`）。属性为 `Attributes`；标签、枚举值和掩码位为常量（[KMIP 在这里的样子](1)）。"
 
 #: docs/node.md
 msgid "Most start from a program of [`bindings/node/examples/`](1) that runs against any KMIP server."
-msgstr ""
+msgstr "多数都从 [`bindings/node/examples/`](1) 的一个程序开始，它可以针对任何 KMIP 服务器运行。"
 
 #: docs/node.md
 msgid "Install the package; how the library is found; CommonJS, containers, a library of your own"
-msgstr ""
+msgstr "安装软件包；如何找到库；CommonJS、容器、你自己的库"
 
 #: docs/node.md
 msgid "Write what a Rust program writes"
-msgstr ""
+msgstr "编写 Rust 程序所写的内容"
 
 #: docs/node.md
 msgid "Create a key, find it, activate it, rotate it, retire it; store one, take one out; certificates"
-msgstr ""
+msgstr "创建密钥，查找、激活、轮换并退役它；存储一个，取出一个；证书"
 
 #: docs/node.md
 msgid "Encrypt, sign, MAC, hash and get random bytes on the server"
-msgstr ""
+msgstr "在服务器上进行加密、签名、MAC、哈希，以及取得随机字节"
 
 #: docs/node.md
 msgid "Know what failed and what to do"
-msgstr ""
+msgstr "了解什么失败了以及应该怎么做"
 
 #: docs/node.md
 msgid "[Errors](1), [Troubleshooting](2)"
-msgstr ""
+msgstr "[错误](1)、[故障排查](2)"
 
 #: docs/node.md
 msgid "See every setting, its default and when to change it"
-msgstr ""
+msgstr "查看每个设置、它的默认值以及何时更改它"
 
 #: docs/node.md
 msgid "Send many requests at once"
-msgstr ""
+msgstr "同时发送许多请求"
 
 #: docs/node.md
 msgid "Talk to servers that read only some forms of KMIP; detect and load profiles"
-msgstr ""
+msgstr "与只能读取 KMIP 部分形式的服务器通信；检测和加载 profile"
 
 #: docs/node.md
 msgid "Receive what a server sends: *Put*, *Notify*, *Query*"
-msgstr ""
+msgstr "接收服务器所发送的内容：*Put*、*Notify*、*Query*"
 
 #: docs/node.md
 msgid "See what is sent, the logs, an answer that cannot be read"
-msgstr ""
+msgstr "查看所发送的内容、日志、无法读取的响应"
 
 #: docs/node.md
 msgid "Send metrics and traces to an OpenTelemetry backend"
-msgstr ""
+msgstr "把指标和跟踪发送到 OpenTelemetry 后端"
 
 #: docs/node.md
 msgid "Sign with ML-DSA; share a secret with ML-KEM"
-msgstr ""
+msgstr "用 ML-DSA 签名；用 ML-KEM 共享机密"
 
 #: docs/node.md
 msgid "Check every request before it leaves"
-msgstr ""
+msgstr "在每个请求离开之前检查它"
 
 #: docs/node.md
 msgid "Change algorithms without changing the program: policies, rotation, migration, a central server (a package of its own)"
-msgstr ""
+msgstr "更改算法而不更改程序：策略、轮换、迁移、中央服务器（单独的软件包）"
 
 #: docs/node.md
 msgid "Encrypt data and files here, with a key that a KMS key protects"
-msgstr ""
+msgstr "在这里用由 KMS 密钥保护的密钥加密数据和文件"
 
 #: docs/node.md
 msgid "Encrypt fields of a database; find a row by its exact value"
-msgstr ""
+msgstr "加密数据库的字段；按精确的值查找行"
 
 #: docs/node.md
 msgid "Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set"
-msgstr ""
+msgstr "用 KMS 的密钥为 JSON Web Token 签名，并发布其 JWK Set"
 
 #: docs/node.md
 msgid "Sign with a private key that stays in the KMS, for a library that asks for the signature"
-msgstr ""
+msgstr "用留在 KMS 中的私钥签名，用于向程序请求签名的库"
 
 #: docs/node.md
 msgid "Take a key of the KMS to AWS, Azure or Google, wrapped for their import"
-msgstr ""
+msgstr "把 KMS 的密钥带到 AWS、Azure 或 Google，并按其导入的要求包装"
 
 #: docs/node.md
 msgid "Move the keys of a server to another"
-msgstr ""
+msgstr "把一台服务器的密钥转移到另一台"
 
 #: docs/node.md
 msgid "Know which certificates of the KMS end soon, and have them issued again"
-msgstr ""
+msgstr "了解 KMS 的哪些证书即将到期，并重新签发它们"
 
 #: docs/node.md
 msgid "Guarantees and internals"
-msgstr ""
+msgstr "保证和内部结构"
 
 #: docs/node.md
 msgid "Know what is closed, checked and erased, and what cannot be"
-msgstr ""
+msgstr "了解关闭、检查和擦除什么，以及什么无法做到"
 
 #: docs/node.md
 msgid "Know what may change, and which versions of Node.js are supported"
-msgstr ""
+msgstr "了解什么可能改变，以及支持哪些 Node.js 版本"
 
 #: docs/node.md
 msgid "Know how the package is made and tested"
-msgstr ""
+msgstr "了解如何构造和测试软件包"
 
 #: docs/node.md
 msgid "[Internals](1)"
-msgstr ""
+msgstr "[内部结构](1)"
 
 #: docs/node.md
 msgid "The declarations (`.d.ts`) have a comment on every class, function and field: an editor shows them. There is no reference published apart from them."
-msgstr ""
+msgstr "声明文件（`.d.ts`）对每个类、函数和字段都有注释：编辑器会显示它们。除此之外没有单独发布的参考文档。"
 
 #: docs/node.md
 msgid "A synchronous call to the server"
-msgstr ""
+msgstr "对服务器的同步调用"
 
 #: docs/node.md
 msgid "It would stop the whole program"
-msgstr ""
+msgstr "它会使整个程序停住"
 
 #: docs/node.md
 msgid "`await`; at the top level of an ES module too"
-msgstr ""
+msgstr "`await`；也可以在 ES 模块的顶层使用"
 
 #: docs/node.md
 msgid "A `Client` for many requests at once"
-msgstr ""
+msgstr "用一个 `Client` 同时进行许多请求"
 
 #: docs/node.md
 msgid "A connection has one request in flight: the others wait for their turn"
-msgstr ""
+msgstr "一个连接只有一个进行中的请求：其他请求要等待轮到自己"
 
 #: docs/node.md
 msgid "`AsyncPool` ([pools](1))"
-msgstr ""
+msgstr "`AsyncPool`（[连接池](1)）"
 
 #: docs/node.md
 msgid "`sync` transformers of an ORM (the converters of TypeORM, Drizzle and Sequelize) with [encrypted fields](1)"
-msgstr ""
+msgstr "在 ORM 的 `sync` 转换器（TypeORM、Drizzle 和 Sequelize 的转换器）中使用[加密字段](1)"
 
 #: docs/node.md
 msgid "Sealing asks the KMS, and gives a promise"
-msgstr ""
+msgstr "密封要询问 KMS，并给出 promise"
 
 #: docs/node.md
 msgid "Seal before the write and open after the read; Prisma's extensions may be asynchronous"
-msgstr ""
+msgstr "在写入之前密封，在读取之后解封；Prisma 的扩展可以是异步的"
 
 #: docs/node.md
 msgid "`node:tls` and `node:https` with a private key that stays in the KMS"
-msgstr ""
+msgstr "使用留在 KMS 中的私钥的 `node:tls` 和 `node:https`"
 
 #: docs/node.md
 msgid "They have no option for a function that signs"
-msgstr ""
+msgstr "它们没有用于签名函数的选项"
 
 #: docs/node.md
 msgid "A proxy in front that ends TLS, with the PKCS#11 module ([TLS](1))"
-msgstr ""
+msgstr "在前面使用终止 TLS 的代理，并使用 PKCS#11 模块（[TLS](1)）"
 
 #: docs/node.md
 msgid "`jose` and `jsonwebtoken` signing with a key of the KMS"
-msgstr ""
+msgstr "用 KMS 的密钥签名的 `jose` 和 `jsonwebtoken`"
 
 #: docs/node.md
 msgid "They take the key itself"
-msgstr ""
+msgstr "它们接受的是密钥自身"
 
 #: docs/node.md
 msgid "[`JwsKey`](1) signs, in a few lines; the library verifies"
-msgstr ""
+msgstr "用 [`JwsKey`](1) 签名，只需几行；由该库验证"
 
 #: docs/node.md
 msgid "The browser, and runtimes without Node-API addons (edge functions)"
-msgstr ""
+msgstr "浏览器，以及没有 Node-API addon 的运行时（边缘函数）"
 
 #: docs/node.md
 msgid "There is no native code there"
-msgstr ""
+msgstr "那里没有本机代码"
 
 #: docs/node.md
 msgid "A service of yours, in Node.js, between them"
-msgstr ""
+msgstr "在两者之间使用你自己的 Node.js 服务"
 
 #: docs/node.md
 msgid "Bun and Deno"
-msgstr ""
+msgstr "Bun 和 Deno"
 
 #: docs/node.md
 msgid "They have Node-API, but **the package was not tried on them**"
-msgstr ""
+msgstr "它们有 Node-API，但**没有在其上试用过该软件包**"
 
 #: docs/node.md
 msgid "Alpine and other systems with musl; Windows on arm64"
-msgstr ""
+msgstr "Alpine 以及其他使用 musl 的系统；arm64 上的 Windows"
 
 #: docs/node.md
 msgid "The release builds no library for them"
-msgstr ""
+msgstr "发布版本没有为它们构建库"
 
 #: docs/node.md
 msgid "A `glibc` image, or [build it](1)"
-msgstr ""
+msgstr "使用 `glibc` 镜像，或[构建它](1)"
 
 #: docs/node.md
 msgid "A bundler that puts everything in one file"
-msgstr ""
+msgstr "把一切放入一个文件的打包工具"
 
 #: docs/node.md
 msgid "The package looks for its library and its addon next to its own files"
-msgstr ""
+msgstr "软件包在自己的文件旁边查找其库和 addon"
 
 #: docs/node.md
 msgid "Mark `kmipkit` as external ([bundlers](1))"
-msgstr ""
+msgstr "把 `kmipkit` 标记为外部（[打包工具](1)）"
 
 #: docs/node.md
 msgid "Erasing a password given as a `string`"
-msgstr ""
+msgstr "擦除以 `string` 给出的密码"
 
 #: docs/node.md
 msgid "JavaScript cannot erase a string"
-msgstr ""
+msgstr "JavaScript 无法擦除字符串"
 
 #: docs/node.md
 msgid "`Buffer` where a setting takes one ([secrets](1))"
-msgstr ""
+msgstr "在设置接受 `Buffer` 的地方使用它（[机密信息](1)）"
 
 #: docs/node.md
 msgid "A program that wants to be able to change library keeps `kmipkit` behind a few functions of its own (`encrypt`, `decrypt`, `newKey`...): nothing in the package works against that. Identifiers are strings, keys and data are `Buffer`s, and the only global state is the loaded library. What stays on the server (the keys, their names and attributes) is KMIP's: any other KMIP client reads it ([adoption](1))."
-msgstr ""
+msgstr "希望能够更换库的程序，可以把 `kmipkit` 放在自己的少数几个函数之后（`encrypt`、`decrypt`、`newKey`……）：软件包中没有任何内容妨碍这样做。标识符是字符串，密钥和数据是 `Buffer`，唯一的全局状态是所加载的库。留在服务器上的内容（密钥、它们的名称和属性）属于 KMIP：其他任何 KMIP 客户端都能读取（[采用](1)）。"
 
 #: docs/node/install.md
 msgid "Part of the [Node.js guide](1)."
-msgstr ""
+msgstr "[Node.js 指南](1)的一部分。"
 
 #: docs/node/install.md
 msgid "The package has three pieces: the JavaScript with its type declarations, the native library `kmipkit_c` (the Rust library of this project behind its C ABI), and a small addon, `kmipkit.node`, that lets the first call the second. All three are in the npm package, for the systems below."
-msgstr ""
+msgstr "软件包有三个部分：带有类型声明的 JavaScript，本机库 `kmipkit_c`（位于 C ABI 之后的本项目的 Rust 库），以及使前者能够调用后者的小型 addon `kmipkit.node`。对于以下系统，三者都在 npm 软件包中。"
 
 #: docs/node/install.md
 msgid "22.13 or later. CI tests 22, 24 and 26."
-msgstr ""
+msgstr "22.13 或更高版本。CI 测试 22、24 和 26。"
 
 #: docs/node/install.md
 msgid "x86-64 or arm64, glibc 2.34 or newer (RHEL 9, Debian 12, Ubuntu 22.04 and newer)"
-msgstr ""
+msgstr "x86-64 或 arm64，glibc 2.34 或更新的版本（RHEL 9、Debian 12、Ubuntu 22.04 及更新的版本）"
 
 #: docs/node/install.md
 msgid "11 or newer, Apple silicon or Intel"
-msgstr ""
+msgstr "11 或更新的版本，Apple 芯片或 Intel"
 
 #: docs/node/install.md
 msgid "10 or newer, x86-64"
-msgstr ""
+msgstr "10 或更新的版本，x86-64"
 
 #: docs/node/install.md
 msgid "Nothing else: no compiler, no Python, no `node-gyp`. Any other system needs the package built [from a clone](1)."
-msgstr ""
+msgstr "不需要其他内容：不需要编译器、Python 或 `node-gyp`。其他任何系统都需要[从克隆的仓库](1)构建软件包。"
 
 #: docs/node/install.md
 msgid "From npm"
-msgstr ""
+msgstr "来自 npm"
 
 #: docs/node/install.md
 msgid "The first version is 1.3.0:"
-msgstr ""
+msgstr "第一个版本为 1.3.0："
 
 #: docs/node/install.md
 msgid "**No script runs** when it is installed: `npm install --ignore-scripts` gives the same result."
-msgstr ""
+msgstr "安装时**不运行任何脚本**：`npm install --ignore-scripts` 的结果相同。"
 
 #: docs/node/install.md
 msgid "**One package for every system.** It is about 35 MB to download and has the libraries of the five platforms, so a lock file, a cache or a `node_modules` made on one system serves on another ([why](1)). An image for one platform may delete the other folders of `node_modules/kmipkit/prebuilt/`."
-msgstr ""
+msgstr "**一个软件包适用于每种系统。** 下载大小约为 35 MB，含有五种平台的库，因此在一种系统上创建的锁文件、缓存或 `node_modules` 也可以用于另一种（[原因](1)）。用于单个平台的镜像可以删除 `node_modules/kmipkit/prebuilt/` 的其他文件夹。"
 
 #: docs/node/install.md
 msgid "**The file of a release** can be installed as well, without a connection to npm or to check where it was made: `npm install ./kmipkit-1.5.1.tgz`, downloaded from the GitHub release [`v1.5.1`](1) ([how to check it](2)). It is the same file. That of `kmipkit-agility` is there too."
-msgstr ""
+msgstr "**也可以安装发布版本的文件**，用于没有到 npm 的连接时，或检查它是在哪里创建的：`npm install ./kmipkit-1.5.1.tgz`，从 GitHub 发布页 [`v1.5.1`](1) 下载（[如何检查它](2)）。它是同一个文件。`kmipkit-agility` 的文件也在那里。"
 
 #: docs/node/install.md
 msgid "ES modules and CommonJS"
-msgstr ""
+msgstr "ES 模块和 CommonJS"
 
 #: docs/node/install.md
 msgid "The package is an ES module. A CommonJS program loads it with `require`, which Node.js allows from 22.12 on:"
-msgstr ""
+msgstr "软件包是 ES 模块。CommonJS 程序用 `require` 加载它，Node.js 自 22.12 起允许这样做："
 
 #: docs/node/install.md
 msgid "There is one copy of the package whichever way it is loaded, so an error is an instance of the same class in both. In TypeScript, use `\"module\": \"nodenext\"` (or `\"node20\"`): with it the compiler reads the `exports` of the package."
-msgstr ""
+msgstr "无论以哪种方式加载，软件包都只有一个副本，因此错误在两者中都是同一个类的实例。在 TypeScript 中，请使用 `\"module\": \"nodenext\"`（或 `\"node20\"`）：这样编译器会读取软件包的 `exports`。"
 
 #: docs/node/install.md
 msgid "Everything but what follows"
-msgstr ""
+msgstr "除以下内容之外的一切"
 
 #: docs/node/install.md
 msgid "The tags and enumerations only, which `kmipkit` has too: it does not load the native library"
-msgstr ""
+msgstr "只有标签和枚举，`kmipkit` 也有它们：它不加载本机库"
 
 #: docs/node/install.md
 msgid "The request and response classes, the structures of KMIP by their fields (`types` in `kmipkit`), the vendor extensions; `kmipkit` has them too"
-msgstr ""
+msgstr "请求类和响应类、按字段表示的 KMIP 结构（`kmipkit` 中的 `types`）、厂商扩展；`kmipkit` 也有它们"
 
 #: docs/node/install.md
 msgid "[Metrics and traces](1); it needs `@opentelemetry/api`"
-msgstr ""
+msgstr "[指标和跟踪](1)；它需要 `@opentelemetry/api`"
 
 #: docs/node/install.md
 msgid "What `kmipkit-agility` uses. Not for programs: it changes without notice"
-msgstr ""
+msgstr "`kmipkit-agility` 所使用的内容。不用于程序：它会在不另行通知的情况下改变"
 
 #: docs/node/install.md
 msgid "The library is loaded the first time something needs it, once per process. It is looked for in this order:"
-msgstr ""
+msgstr "库在首次有内容需要它时加载，每个进程一次。按以下顺序查找它："
 
 #: docs/node/install.md
 msgid "The path given to `loadLibrary(path)`, called before anything else."
-msgstr ""
+msgstr "交给 `loadLibrary(path)` 的路径，要在其他任何内容之前调用。"
 
 #: docs/node/install.md
 msgid "The one in the package, `prebuilt/<platform>-<arch>/`. On Linux there are two: the one linked to the system's OpenSSL 3 is tried first, so that the updates and the configuration of the system apply ([with a FIPS provider](1)); the one with OpenSSL built in is used where the first does not load. macOS and Windows have the second only."
-msgstr ""
+msgstr "软件包中的库，`prebuilt/<platform>-<arch>/`。在 Linux 上有两个：先尝试链接到系统的 OpenSSL 3 的那个，这样系统的更新和配置会生效（[使用 FIPS provider](1)）；在前者无法加载的地方，使用内置 OpenSSL 的那个。macOS 和 Windows 只有第二个。"
 
 #: docs/node/install.md
 msgid "One that an administrator installed. Linux: `libkmipkit_c.so` or `libkmipkit_c.so.2`, where the system's loader looks (`LD_LIBRARY_PATH`, the folders of `ldconfig`). macOS: `libkmipkit_c.dylib` or `libkmipkit_c.2.dylib` in `/usr/local/lib`. Windows: `kmipkit_c.dll` next to `node.exe` or in `System32`. Neither the working folder nor, on Windows, `PATH` is searched."
-msgstr ""
+msgstr "由管理员安装的库。Linux：`libkmipkit_c.so` 或 `libkmipkit_c.so.2`，在系统的加载器查找的位置（`LD_LIBRARY_PATH`、`ldconfig` 的各文件夹）。macOS：`/usr/local/lib` 中的 `libkmipkit_c.dylib` 或 `libkmipkit_c.2.dylib`。Windows：`node.exe` 旁边或 `System32` 中的 `kmipkit_c.dll`。不会在工作文件夹中搜索，在 Windows 上也不会在 `PATH` 中搜索。"
 
 #: docs/node/install.md
 msgid "The first two name one file, and only that file is tried. When none loads, the `LibraryError` says each file that was tried and why it failed ([troubleshooting](1)). `KMIPKIT_OPENSSL=system` or `bundled` takes only that one of step 3 ([configuration](2))."
-msgstr ""
+msgstr "前两项指明一个文件，并且只尝试该文件。如果都无法加载，`LibraryError` 会说明所尝试的每个文件以及失败的原因（[故障排查](1)）。`KMIPKIT_OPENSSL=system` 或 `bundled` 只使用第 3 步中的那一个（[配置](2)）。"
 
 #: docs/node/install.md
 msgid "`loadLibrary()` with no argument loads it now, so that a program finds out at start rather than at its first request:"
-msgstr ""
+msgstr "不带参数的 `loadLibrary()` 立即加载它，使程序在启动时就发现问题，而不是在第一个请求时："
 
 #: docs/node/install.md
 msgid "`libraryPath()` is the file it was loaded from, and `opensslVersion()` the OpenSSL it uses. It is never the one inside Node.js: the two are apart, and the options and variables of the OpenSSL of Node.js (`--openssl-config`) do nothing here."
-msgstr ""
+msgstr "`libraryPath()` 是加载它的文件，`opensslVersion()` 是它所使用的 OpenSSL。它绝不是 Node.js 内部的那个：两者是分开的，Node.js 的 OpenSSL 的选项和变量（`--openssl-config`）在这里没有任何作用。"
 
 #: docs/node/install.md
 msgid "The package is made for one binary interface of the library, its ABI (`2` today). A library of another ABI is refused, with an error that names both numbers; `loadLibrary(path, { checkAbi: false })` loads it anyway, at your own risk. One that lacks a function of this package is refused too. A library built without the asynchronous pool or the probe is accepted: using what it lacks rejects with a `LibraryError` of code `ERR_KMIP_LIBRARY_FEATURE`."
-msgstr ""
+msgstr "软件包是针对库的一个二进制接口，即其 ABI（目前为 `2`）创建的。具有另一个 ABI 的库会遭到拒绝，其错误指明两个编号；`loadLibrary(path, { checkAbi: false })` 仍会加载它，风险由你自行承担。缺少该软件包的某个函数的库也会遭到拒绝。构建时没有包括异步连接池或探测工具的库会得到接受：使用它所缺少的内容时，以代码为 `ERR_KMIP_LIBRARY_FEATURE` 的 `LibraryError` 拒绝。"
 
 #: docs/node/install.md
 msgid "Containers"
-msgstr ""
+msgstr "容器"
 
 #: docs/node/install.md
 msgid "An image with glibc 2.34 or newer works as it is: `node:22-slim`, `node:24-bookworm-slim`. `node:*-alpine` does not, because Alpine uses musl: take a Debian image, or build the library there [from a clone](1), which this project does not test."
-msgstr ""
+msgstr "带有 glibc 2.34 或更新版本的镜像可以直接工作：`node:22-slim`、`node:24-bookworm-slim`。`node:*-alpine` 则不行，因为 Alpine 使用 musl：请使用 Debian 镜像，或在那里[从克隆的仓库](1)构建库，本项目没有测试这种方式。"
 
 #: docs/node/install.md
 msgid "A `-slim` image has no `libssl.so.3`: the library with OpenSSL built in is used, and its fixes come with a new version of the package. To have the system's instead, install `libssl3` in the image; `opensslVersion()` says which one is used."
-msgstr ""
+msgstr "`-slim` 镜像没有 `libssl.so.3`：使用内置 OpenSSL 的库，其修正随软件包的新版本到来。要改用系统的 OpenSSL，请在镜像中安装 `libssl3`；`opensslVersion()` 说明使用的是哪一个。"
 
 #: docs/node/install.md
 msgid "Bundlers"
-msgstr ""
+msgstr "打包工具"
 
 #: docs/node/install.md
 msgid "A bundler (esbuild, webpack, Rollup, Vite for a server) puts JavaScript in one file. This package reads its addon and its library from the folder it is in, so it has to stay a package: mark it as external and install it next to the bundle."
-msgstr ""
+msgstr "打包工具（用于服务器的 esbuild、webpack、Rollup、Vite）把 JavaScript 放入一个文件。该软件包从自己所在的文件夹读取其 addon 和库，因此必须保持为软件包：请将其标记为外部，并安装在打包结果旁边。"
 
 #: docs/node/install.md
 msgid "For a commit that is not released, or a system without a library in the package. It needs Rust 1.94 or newer, a C compiler and OpenSSL 3 with its headers ([what that is on each system](1)):"
-msgstr ""
+msgstr "用于尚未发布的提交，或软件包中没有相应库的系统。它需要 Rust 1.94 或更新的版本、C 编译器以及 OpenSSL 3 及其头文件（[在每种系统上是什么](1)）："
 
 #: docs/node/install.md
 msgid "and in the project:"
-msgstr ""
+msgstr "以及在项目中："
 
 #: docs/node/install.md
 msgid "(`libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows.) The library may also be copied to `prebuilt/<platform>-<arch>/`, as `libkmipkit_c-system.so` (Linux), `libkmipkit_c-bundled.dylib` or `kmipkit_c-bundled.dll`, and then the variable is not needed. Build the package and the library from the same commit."
-msgstr ""
+msgstr "（在 macOS 上为 `libkmipkit_c.dylib`，在 Windows 上为 `kmipkit_c.dll`。）也可以把库复制到 `prebuilt/<platform>-<arch>/`，名称为 `libkmipkit_c-system.so`（Linux）、`libkmipkit_c-bundled.dylib` 或 `kmipkit_c-bundled.dll`，这样就不需要该变量。请从同一个提交构建软件包和库。"
 
 #: docs/node/install.md
 msgid "A library built without its asynchronous pool and [the probe](1) (`cargo build -p kmipkit-ffi --no-default-features`) loads too: only `AsyncPool` and `kmipkit/probe` are refused then."
-msgstr ""
+msgstr "构建时没有包括异步连接池和[探测工具](1)的库（`cargo build -p kmipkit-ffi --no-default-features`）也可以加载：这时只会拒绝 `AsyncPool` 和 `kmipkit/probe`。"
 
 #: docs/node/install.md
 msgid "[`node.yml`](1), on every change:"
-msgstr ""
+msgstr "[`node.yml`](1)，在每次更改时运行："
 
 #: docs/node/install.md
 msgid "The generated modules are up to date (`cargo xtask node --check`); the compiler, ESLint and Prettier over the two packages, their tests and examples, and the battery; a program compiled with the declarations of the built packages"
-msgstr ""
+msgstr "所生成的模块是最新的（`cargo xtask node --check`）；对两个软件包、它们的测试和示例以及验证用例集运行编译器、ESLint 和 Prettier；用已构建软件包的声明编译一个程序"
 
 #: docs/node/install.md
 msgid "22 and 26, and 24 on Linux"
-msgstr ""
+msgstr "22 和 26，在 Linux 上还有 24"
 
 #: docs/node/install.md
 msgid "The library and the addon built, and every test of the two packages, against the test servers"
-msgstr ""
+msgstr "构建库和 addon，并针对各测试服务器运行两个软件包的每个测试"
 
 #: docs/node/install.md
 msgid "The [battery](1): its command line, its tests, and its failure without a server"
-msgstr ""
+msgstr "[验证用例集](1)：它的命令行、它的测试以及它在没有服务器时的失败"
 
 #: docs/node/install.md
 msgid "The runners are x86-64 (Linux, Windows) and arm64 (macOS). Each release also installs the packages in an empty project, with the oldest Node.js supported, on Linux x86-64 and arm64, macOS arm64 and Windows, before it publishes them. **Not tried**: Bun, Deno, musl, Windows on arm64, Electron."
-msgstr ""
+msgstr "运行器为 x86-64（Linux、Windows）和 arm64（macOS）。每个发布版本在发布软件包之前，还会在 Linux x86-64 和 arm64、macOS arm64 以及 Windows 上，用所支持的最旧 Node.js 把它们安装到空的项目中。**没有试用过**：Bun、Deno、musl、arm64 上的 Windows、Electron。"
 
 #: bindings/node/examples/README.md
 msgid "Examples for Node.js"
-msgstr ""
+msgstr "Node.js 示例"
 
 #: bindings/node/examples/README.md
 msgid "Complete programs, one per task, that run against any KMIP server. Each is a single file meant to be read from top to bottom and copied from; none needs any knowledge of the protocol. They are the examples of the C library ([`crates/kmipkit-ffi/examples`](1)) and of the Rust library ([`crates/kmipkit/examples`](2)) written in TypeScript: the same steps, the same output. Node.js runs them as they are, with no compiler. The guide of the Node.js package ([`docs/node.md`](3)) shows `quickstart.ts` whole, with what it prints, and what `batch.ts` and `reencrypt.ts` print is in [batches](4): its tests run the three and compare. `profiles.ts` is `profiles.rs`, `profiles.c`, `Profiles.java`, `Profiles.cs`, `profiles.cpp`, `profiles.py` and `examples/profiles` in the other languages ([profiles.md](5))."
-msgstr ""
+msgstr "完整的程序，每项任务一个，可以针对任何 KMIP 服务器运行。每个都是单独的一个文件，用于从头到尾阅读和从中复制；都不需要了解协议。它们是用 TypeScript 编写的 C 库示例（[`crates/kmipkit-ffi/examples`](1)）和 Rust 库示例（[`crates/kmipkit/examples`](2)）：步骤相同，输出相同。Node.js 直接运行它们，不需要编译器。Node.js 软件包的指南（[`docs/node.md`](3)）完整展示 `quickstart.ts` 及其输出，`batch.ts` 和 `reencrypt.ts` 的输出则见[批处理](4)：由其测试运行这三个并进行比较。`profiles.ts` 在其他语言中为 `profiles.rs`、`profiles.c`、`Profiles.java`、`Profiles.cs`、`profiles.cpp`、`profiles.py` 和 `examples/profiles`（[profiles.md](5)）。"
 
 #: bindings/node/examples/README.md
 msgid "Share a pool of connections between the calls a program makes at once; retries."
-msgstr ""
+msgstr "在程序同时进行的各调用之间共用连接池；重试。"
 
 #: bindings/node/examples/README.md
 msgid "The asynchronous pool: many requests in flight, over a few connections."
-msgstr ""
+msgstr "异步连接池：许多进行中的请求，通过少数几个连接。"
 
 #: bindings/node/examples/README.md
 msgid "Envelope encryption: seal data here with a key of its own that a KMS key protects, open it, and see another context refused; share a data key among many values; move files to a new KMS key ([the guide](1)). It needs a server that authenticates *Encrypt* with AES-GCM: the test server's `--identity` ports do."
-msgstr ""
+msgstr "信封加密：在这里用由 KMS 密钥保护的自有密钥密封数据，将其解封，并查看另一个上下文遭到拒绝；在许多值之间共用数据密钥；把文件改为使用新的 KMS 密钥（[指南](1)）。它需要用 AES-GCM 对 *Encrypt* 进行认证的服务器：测试服务器的 `--identity` 端口就是如此。"
 
 #: bindings/node/examples/README.md
 msgid "Accept the connections a server opens and answer its *Put* and *Notify* with a `Handler`. Runs until stopped (Ctrl+C): five minutes with no server is a `TimeoutFailure`, and it accepts again; Ctrl+C calls `listener.close()`, and `ListenerClosed` ends the loop."
-msgstr ""
+msgstr "接受服务器所打开的连接，并用 `Handler` 对其 *Put* 和 *Notify* 作出响应。一直运行到停止（Ctrl+C）：五分钟没有服务器连接为 `TimeoutFailure`，之后它会再次接受连接；Ctrl+C 调用 `listener.close()`，由 `ListenerClosed` 结束循环。"
 
 #: bindings/node/examples/README.md
 msgid "Measure what a server needs beyond the standard from the program's own code ([the probe](1)); Ctrl-C stops it and nothing is left on the server. `KMIP_HTTPS_PORT`, `KMIP_PROBE_VENDOR` and `KMIP_PROBE_READ_ONLY` are its own variables."
-msgstr ""
+msgstr "从程序自己的代码中实测服务器在标准之外需要什么（[探测工具](1)）；Ctrl-C 会停止它，并且不会在服务器上留下任何内容。`KMIP_HTTPS_PORT`、`KMIP_PROBE_VENDOR` 和 `KMIP_PROBE_READ_ONLY` 是它自己的变量。"
 
 #: bindings/node/examples/README.md
 msgid "Trace the messages, preview and validate a request before sending it, tell the server's errors from the library's, read the hint and the detail of an error, turn the library's logs on (`KMIPKIT_LOG=debug`, or `KMIP_LOG_TO_CONSOLE` set for `enableLogging`). Written with the request form (`CreateRequest`), the one example that is."
@@ -551,43 +551,43 @@ msgstr "在一处规定程序要求服务器创建的密钥：一个在每个请
 
 #: bindings/node/examples/README.md
 msgid "A column of a database sealed on write and opened on read, in SQLite (`node:sqlite`) with `EncryptedString`, and found by the fingerprint of a second column ([the guide](1)). It needs a server as `envelope.ts` does."
-msgstr ""
+msgstr "在 SQLite 中（`node:sqlite`）用 `EncryptedString` 在写入时密封、在读取时解封的数据库列，并用第二列的指纹查找（[指南](1)）。它与 `envelope.ts` 一样需要服务器。"
 
 #: bindings/node/examples/README.md
 msgid "A setting of a program that comes from the KMS, by the name of the secret: a function to copy, and what makes the program not start ([the guide](1))."
-msgstr ""
+msgstr "来自 KMS 的程序设置，按机密的名称取得：一个可以复制的函数，以及什么会使程序不启动（[指南](1)）。"
 
 #: bindings/node/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, verified from the JWK Set alone, through the change of the key ([the guide](1))."
-msgstr ""
+msgstr "用从不离开 KMS 的密钥签名的 JSON Web Token，只用 JWK Set 验证，涵盖更换密钥的过程（[指南](1)）。"
 
 #: bindings/node/examples/README.md
 msgid "A private key that stays in the KMS, for a library that takes a function that signs ([the guide](1))."
-msgstr ""
+msgstr "留在 KMS 中的私钥，用于接受签名函数的库（[指南](1)）。"
 
 #: bindings/node/examples/README.md
 msgid "A key of the KMS wrapped by the KMS for AWS KMS, in the file that AWS imports ([the guide](1)). `WRAPPING_KEY` is the file with the public key AWS gave."
-msgstr ""
+msgstr "由 KMS 为 AWS KMS 包装的 KMS 密钥，位于 AWS 所导入的文件中（[指南](1)）。`WRAPPING_KEY` 是含有 AWS 所给公钥的文件。"
 
 #: bindings/node/examples/README.md
 msgid "A key moved to another KMIP server, wrapped on the way: the rehearsal, the transfer, its report and the table of identifiers ([the guide](1)). `KMIP_TARGET_*` name the other server."
-msgstr ""
+msgstr "转移到另一台 KMIP 服务器的密钥，在途中经过包装：演练、转移、它的报告和标识符对照表（[指南](1)）。`KMIP_TARGET_*` 指明另一台服务器。"
 
 #: bindings/node/examples/README.md
 msgid "Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`Telemetry` of `kmipkit/telemetry`, [the guide](1)). It needs `@opentelemetry/api`, `@opentelemetry/sdk-metrics`, `@opentelemetry/sdk-trace` and `@opentelemetry/context-async-hooks`."
-msgstr ""
+msgstr "通过 OpenTelemetry 得到每个调用的指标和 span：每个操作的调用次数、耗时、按类别和原因区分的失败、连接池的连接（`kmipkit/telemetry` 的 `Telemetry`，[指南](1)）。它需要 `@opentelemetry/api`、`@opentelemetry/sdk-metrics`、`@opentelemetry/sdk-trace` 和 `@opentelemetry/context-async-hooks`。"
 
 #: bindings/node/examples/README.md
 msgid "Post-quantum keys: signs and verifies with ML-DSA, and shares a secret with ML-KEM, up to a message encrypted by one side and decrypted by the other ([the guide](1)). It needs a KMIP 3.0 server."
-msgstr ""
+msgstr "后量子密钥：用 ML-DSA 签名和验证，并用 ML-KEM 共享机密，直到由一方加密、由另一方解密的消息（[指南](1)）。它需要 KMIP 3.0 服务器。"
 
 #: bindings/node/examples/README.md
 msgid "The package, its addon and the C library it calls, from the root of the repository:"
-msgstr ""
+msgstr "软件包、它的 addon 及其所调用的 C 库，在仓库的根目录中构建："
 
 #: bindings/node/examples/README.md
 msgid "`KMIPKIT_LIBRARY` names the library file (`kmipkit_c.dll` on Windows, `libkmipkit_c.dylib` on macOS); without it the package looks for a copy of its own and then asks the system loader ([how the library is found](1)). With the package from npm instead (`npm install kmipkit`, with the library and the addon inside), no cargo, no compiler and no `KMIPKIT_LIBRARY` are needed, but take the examples from the tag of that release: those of this directory on `main` may use what is not released yet. Node.js reads TypeScript without a flag from 22.18 on."
-msgstr ""
+msgstr "`KMIPKIT_LIBRARY` 指明库文件（在 Windows 上为 `kmipkit_c.dll`，在 macOS 上为 `libkmipkit_c.dylib`）；没有它时，软件包会查找自己的副本，然后询问系统的加载器（[如何找到库](1)）。如果改用来自 npm 的软件包（`npm install kmipkit`，内含库和 addon），则不需要 cargo、编译器和 `KMIPKIT_LIBRARY`，但请从该发布版本的 Git 标签取得示例：`main` 上该目录中的示例可能使用尚未发布的内容。Node.js 自 22.18 起不需要标志即可读取 TypeScript。"
 
 #: bindings/node/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `certificate.ts` then sends the subject in Cosmian's own structure. For `profiles.ts`: the profile of the second server; the first has none."
@@ -607,19 +607,19 @@ msgstr "用于 `profiles.ts`：首先要从其文件加载的 profile（[加载 
 
 #: bindings/node/examples/README.md
 msgid "For `transfer.ts`: the server the key is moved to."
-msgstr ""
+msgstr "用于 `transfer.ts`：密钥所转移到的服务器。"
 
 #: bindings/node/examples/README.md
 msgid "As the first server"
-msgstr ""
+msgstr "与第一台服务器相同"
 
 #: bindings/node/examples/README.md
 msgid "For `transfer.ts`: the identifier, in each server, of the AES key both have."
-msgstr ""
+msgstr "用于 `transfer.ts`：两台服务器都有的 AES 密钥在每台服务器中的标识符。"
 
 #: bindings/node/examples/README.md
 msgid "For `byok.ts`: the file with the public key of the cloud."
-msgstr ""
+msgstr "用于 `byok.ts`：含有云的公钥的文件。"
 
 #: bindings/node/examples/README.md
 msgid "For `listener.ts`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's certificate and key, and `KMIP_CA` the authority of the servers it accepts (all three required)."
@@ -627,7 +627,7 @@ msgstr "用于 `listener.ts`：要监听的地址。这时 `KMIP_CERT` 和 `KMIP
 
 #: bindings/node/examples/README.md
 msgid "No KMIP server at hand? The test server of the repository answers *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key*, *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR with the key, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([how](1)): enough for `quickstart.ts`, `batch.ts`, `pool.ts`, `async-pool.ts`, `diagnostics.ts`, `request-hook.ts`, `telemetry.ts`, `reencrypt.ts`, `tape.ts`, `connect.ts`, `key-lifecycle.ts` and `config-secret.ts` (these last two with `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`) and `profiles.ts` (its HTTPS port as the second server). `sign.ts`, `certificate.ts` and `wrap-export.ts` need what it does not have (key pairs, *Sign*, key wrapping, certificates); `encrypt.ts`, `envelope.ts` and `field-encryption.ts` need a port of its `--identity`, which does AES-GCM; `jwt.ts`, `signing-key.ts`, `byok.ts` and `transfer.ts` need the servers it starts when it reads a line ([which](2)). It makes its own certificates in the directory given, prints `ready <TLS port> <HTTPS port>`, and stops when its standard input closes:"
-msgstr ""
+msgstr "手边没有 KMIP 服务器？仓库的测试服务器响应 *Create*、*Register*、*Get*、*Get Attributes*、*Locate*、*Activate*、*Revoke*、*Deactivate*、*Destroy*、*Add*、*Set*、*Modify* 和 *Delete Attribute*、*Re-key*、*Re-key Key Pair*、*Encrypt* 和 *Decrypt*（是与密钥的 XOR，而不是加密算法）、*Discover Versions* 和 *Query*（不说明自己是哪个产品）（[做法](1)）：这对 `quickstart.ts`、`batch.ts`、`pool.ts`、`async-pool.ts`、`diagnostics.ts`、`request-hook.ts`、`telemetry.ts`、`reencrypt.ts`、`tape.ts`、`connect.ts`、`key-lifecycle.ts` 和 `config-secret.ts`（最后两个使用 `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`），以及 `profiles.ts`（以其 HTTPS 端口作为第二台服务器）来说已经足够。`sign.ts`、`certificate.ts` 和 `wrap-export.ts` 需要它所没有的内容（密钥对、*Sign*、密钥包装、证书）；`encrypt.ts`、`envelope.ts` 和 `field-encryption.ts` 需要它的 `--identity` 的一个端口，该端口提供 AES-GCM；`jwt.ts`、`signing-key.ts`、`byok.ts` 和 `transfer.ts` 需要它在读取一行时启动的那些服务器（[有哪些](2)）。它在所给的目录中创建自己的证书，输出 `ready <TLS port> <HTTPS port>`，并在其标准输入关闭时停止："
 
 #: bindings/node/examples/README.md
 msgid "[`_common.ts`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example."
@@ -635,131 +635,131 @@ msgstr "[`_common.ts`](1) 含有它们共用的内容（读取这些变量、报
 
 #: bindings/node/examples/README.md
 msgid "A connection is a `Client`, closed in a `finally`. With a version of Node.js that reads it (24 and later) or a compiler, `await using client = await Client.connect(options)` does the same in one line."
-msgstr ""
+msgstr "连接是在 `finally` 中关闭的 `Client`。使用能够读取它的 Node.js 版本（24 及更高版本）或编译器时，`await using client = await Client.connect(options)` 用一行做同样的事。"
 
 #: bindings/node/examples/README.md
 msgid "Every operation is a method that returns a promise; the fields go by name, as the specification calls them, in the last argument; the calls of the Rust client are there with their names and their arguments in the same order (`client.createAesKey(256, { name, usage })`, `client.encrypt(key, data, { cryptographicParameters })`: [shortcuts](1)). Its answer is an object with the fields (`EncryptResponse`). The request classes (`EncryptRequest`), the request form, are there to build a request first and send, preview or validate it later: `diagnostics.ts` is written that way, and says when to."
-msgstr ""
+msgstr "每个操作都是一个返回 promise 的方法；各字段按规范的名称在最后一个参数中给出；Rust 客户端的各调用也在其中，名称相同，参数顺序相同（`client.createAesKey(256, { name, usage })`、`client.encrypt(key, data, { cryptographicParameters })`：[快捷方法](1)）。它的响应是带有各字段的对象（`EncryptResponse`）。各请求类（`EncryptRequest`），即请求形式，用于先构造请求而之后发送、预览或检查：`diagnostics.ts` 就是这样编写的，并说明何时使用它。"
 
 #: bindings/node/examples/README.md
 msgid "A failure rejects with a `KmipError`: a `KmipServerError` if the server refused, a `KmipLibraryError` if there was no answer to act on. Its subclass, `code` and `kind` say what kind, `resultReason` what the server said, `hint` what may fix it."
-msgstr ""
+msgstr "失败以 `KmipError` 拒绝 promise：如果服务器拒绝，则为 `KmipServerError`；如果没有可供处理的响应，则为 `KmipLibraryError`。它的子类、`code` 和 `kind` 说明类别，`resultReason` 说明服务器给出的原因，`hint` 说明可能的解决办法。"
 
 #: bindings/node/examples/README.md
 msgid "The attributes of an object are an `Attributes` list. A structure of KMIP that is not a field of a request goes in as an `Item`: functions build the common ones from named fields (`cryptographicParameters`, `revocationReason`, the objects of *Register*: [structures](1)), the others (a *Key Wrapping Specification*) are built by tag. What a response holds as an item (a key, a certificate) is read with it."
-msgstr ""
+msgstr "对象的属性是 `Attributes` 列表。不属于请求字段的 KMIP 结构以 `Item` 形式放入：常用的那些由函数根据具名字段构造（`cryptographicParameters`、`revocationReason`、*Register* 的对象：[结构](1)），其他的（*Key Wrapping Specification*）则按标签构造。响应中以条目形式含有的内容（密钥、证书）也用它读取。"
 
 #: bindings/node/examples/README.md
 msgid "Tags, enumeration values and mask bits are always the constants of the package, and a vendor's those of its object (`Cosmian`)."
-msgstr ""
+msgstr "标签、枚举值和掩码位始终是软件包的常量，厂商的则是其对象（`Cosmian`）的常量。"
 
 #: bindings/node/examples/README.md
 msgid "The tests of the package run every example against the test servers of the repository but `sign.ts`, `certificate.ts` and `wrap-export.ts`, which need a real server."
-msgstr ""
+msgstr "软件包的测试针对仓库的测试服务器运行每个示例，但需要真实服务器的 `sign.ts`、`certificate.ts` 和 `wrap-export.ts` 除外。"
 
 #: bindings/node/README.md
 msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and 3.0) for Node.js 22.13 and later, in TypeScript and JavaScript: every operation of the specification, over TLS or HTTPS, in TTLV, JSON or XML, with batches, a pool of clients, an asynchronous pool, and answers to what a server sends to the client. No call that waits for the server blocks the event loop: each one returns a promise. It writes what KMIP says by default; a server that reads only some of the forms KMIP allows gets them from its **profile** (`profile: Profile.find('Cosmian KMS', '5.30.0')`) or from a setting of the connection, of one call or of a batch, so that one program talks to several servers with the same code; `client.detectProfile()` asks a server which profile it needs, and a profile the library does not have is loaded from a file at run time. It is the native library of KMIPKit (Rust, with a C interface) reached through Node-API; the package has no other dependency."
-msgstr ""
+msgstr "用于 Node.js 22.13 及更高版本的密钥管理互操作性协议（KMIP 2.0、2.1 和 3.0）客户端，用于 TypeScript 和 JavaScript：规范的每个操作，基于 TLS 或 HTTPS，采用 TTLV、JSON 或 XML，具有批处理、客户端的连接池、异步连接池，并对服务器发送给客户端的内容作出响应。等待服务器的调用都不会阻塞事件循环：每个都返回 promise。它默认按 KMIP 的规定书写；对于只能读取 KMIP 所允许的部分形式的服务器，通过其 **profile**（`profile: Profile.find('Cosmian KMS', '5.30.0')`）或连接、单个调用或批处理的设置使用这些形式，这样一个程序可以用同样的代码与多台服务器通信；`client.detectProfile()` 询问服务器需要哪个 profile，库所没有的 profile 在运行时从文件加载。它是通过 Node-API 访问的 KMIPKit 本机库（用 Rust 编写，具有 C 接口）；软件包没有其他依赖项。"
 
 #: bindings/node/README.md
 msgid "The package is new: 1.3.0 is its first version. It has one maintainer. What changes is in the [changelog](1). Only a MAJOR version breaks a program, but for 1.5.0, the one exception ([stability](2))."
-msgstr ""
+msgstr "该软件包是新的：1.3.0 是它的第一个版本。它有一名维护者。更改内容见[变更日志](1)。只有 MAJOR 版本会破坏程序，1.5.0 是唯一的例外（[稳定性](2)）。"
 
 #: bindings/node/README.md
 msgid "The package carries the native library and the addon that reaches it, for the systems below. On Linux there are two libraries: the one linked to the system's OpenSSL 3 is tried first, and the one with OpenSSL built in is used where the first does not load; macOS and Windows have the second only. Nothing is compiled and no script runs when it is installed: `--ignore-scripts` changes nothing."
-msgstr ""
+msgstr "对于以下系统，软件包带有本机库以及访问它的 addon。在 Linux 上有两个库：先尝试链接到系统的 OpenSSL 3 的那个，在前者无法加载的地方使用内置 OpenSSL 的那个；macOS 和 Windows 只有第二个。安装时不编译任何内容，也不运行任何脚本：`--ignore-scripts` 不会改变任何内容。"
 
 #: bindings/node/README.md
 msgid "Architecture"
-msgstr ""
+msgstr "架构"
 
 #: bindings/node/README.md
 msgid "Linux, glibc 2.34 or newer"
-msgstr ""
+msgstr "Linux，glibc 2.34 或更新的版本"
 
 #: bindings/node/README.md
 msgid "x86-64, arm64"
-msgstr ""
+msgstr "x86-64、arm64"
 
 #: bindings/node/README.md
 msgid "macOS 11 or newer"
-msgstr ""
+msgstr "macOS 11 或更新的版本"
 
 #: bindings/node/README.md
 msgid "Apple silicon, Intel"
-msgstr ""
+msgstr "Apple 芯片、Intel"
 
 #: bindings/node/README.md
 msgid "x86-64"
-msgstr ""
+msgstr "x86-64"
 
 #: bindings/node/README.md
 msgid "It is an ES module. A CommonJS program loads it with `require('kmipkit')`, which Node.js allows from 22.12 on. Anywhere else, and to use a C library of your own: [install](1)."
-msgstr ""
+msgstr "它是 ES 模块。CommonJS 程序用 `require('kmipkit')` 加载它，Node.js 自 22.12 起允许这样做。对于其他任何系统，以及使用你自己的 C 库：[安装](1)。"
 
 #: bindings/node/README.md
 msgid "[The guide](1): a first request in five minutes, then a page per task, every setting, every error, every operation, and troubleshooting with the real messages."
-msgstr ""
+msgstr "[指南](1)：五分钟内的第一个请求，然后每项任务一页、每个设置、每个错误、每个操作，以及使用真实消息的故障排查。"
 
 #: bindings/node/README.md
 msgid "A failure rejects with a `KmipServerError` (the server answered, and refused) or a `KmipLibraryError` (no answer to act on), both `KmipError`, with a hint. `KMIPKIT_LOG=debug`, or `enableLogging()`, shows what the library does."
-msgstr ""
+msgstr "失败以 `KmipServerError`（服务器作出了响应，并拒绝）或 `KmipLibraryError`（没有可供处理的响应）拒绝 promise，两者都是 `KmipError`，并带有提示。`KMIPKIT_LOG=debug` 或 `enableLogging()` 会显示库所做的事。"
 
 #: bindings/node/README.md
 msgid "[The probe](1): for a server the library has no profile for, the command `kmipkit-probe`, or `run` of `kmipkit/probe`, measures what it needs and writes its profile."
-msgstr ""
+msgstr "[探测工具](1)：对于库没有相应 profile 的服务器，命令 `kmipkit-probe` 或 `kmipkit/probe` 的 `run` 会实测它需要什么，并写出它的 profile。"
 
 #: bindings/node/README.md
 msgid "[Envelope encryption](1): `Envelope` seals data in the program, files and streams too, with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again; `BlindIndex` finds a row by the exact value of an encrypted column."
-msgstr ""
+msgstr "[信封加密](1)：`Envelope` 在程序中用由 KMS 密钥保护的自有密钥密封数据，也包括文件和流，并在不再次加密数据的情况下轮换 KMS 密钥；`BlindIndex` 按加密列的精确值查找行。"
 
 #: bindings/node/README.md
 msgid "Keys that stay in the KMS and sign: [JSON Web Tokens](1) and [anything that asks for a signature](2). Keys that leave it wrapped: [to AWS, Azure or Google](3), or [to another KMIP server](4)."
-msgstr ""
+msgstr "留在 KMS 中并进行签名的密钥：[JSON Web Token](1) 以及[任何请求签名的内容](2)。以包装形式离开它的密钥：[到 AWS、Azure 或 Google](3)，或[到另一台 KMIP 服务器](4)。"
 
 #: bindings/node/README.md
 msgid "Five modules are generated by `cargo xtask node` and are not edited by hand; how the package is made and tested is in [internals](1)."
-msgstr ""
+msgstr "有五个模块由 `cargo xtask node` 生成，不手工编辑；如何构造和测试软件包见[内部结构](1)。"
 
 #: docs/node/connecting.md
 msgid "Everything about a connection is said once, in an object of the type `Options`. `Client.connect(options)` opens the connection, does the TLS handshake and agrees on a KMIP version with the server, or rejects. [`examples/connect.ts`](1) does each step and asks the server what it offers: it is the first thing to run against a new server."
-msgstr ""
+msgstr "关于连接的一切都在类型为 `Options` 的对象中说明一次。`Client.connect(options)` 打开连接，进行 TLS 握手，并与服务器协商 KMIP 版本，否则拒绝 promise。[`examples/connect.ts`](1) 完成每一步，并询问服务器提供什么：它是针对新服务器应首先运行的程序。"
 
 #: docs/node/connecting.md
 msgid "Every setting, with its default, is in [settings.md](1). An option that does not exist is a `TypeError`, not ignored. The TLS is OpenSSL's, inside the native library: `node:tls`, `NODE_EXTRA_CA_CERTS`, `NODE_TLS_REJECT_UNAUTHORIZED` and the certificates that Node.js carries play no part."
-msgstr ""
+msgstr "每个设置及其默认值见 [settings.md](1)。不存在的选项为 `TypeError`，而不会忽略。TLS 由本机库内的 OpenSSL 提供：`node:tls`、`NODE_EXTRA_CA_CERTS`、`NODE_TLS_REJECT_UNAUTHORIZED` 以及 Node.js 所带的证书都不参与。"
 
 #: docs/node/connecting.md
 msgid "Talk to a server that reads only some forms"
-msgstr ""
+msgstr "与只能读取部分形式的服务器通信"
 
 #: docs/node/connecting.md
 msgid "[Credentials](1)"
-msgstr ""
+msgstr "[凭据](1)"
 
 #: docs/node/connecting.md
 msgid "A PEM file with the certificates of the authorities to trust"
-msgstr ""
+msgstr "含有要信任的 CA 证书的 PEM 文件"
 
 #: docs/node/connecting.md
 msgid "The same, in memory (a `Buffer` of PEM)"
-msgstr ""
+msgstr "同上，在内存中（PEM 的 `Buffer`）"
 
 #: docs/node/connecting.md
 msgid "The authorities of the system, as OpenSSL finds them (`SSL_CERT_FILE`, `SSL_CERT_DIR`, its default directory)"
-msgstr ""
+msgstr "系统的 CA，按 OpenSSL 查找它们的方式（`SSL_CERT_FILE`、`SSL_CERT_DIR`、它的默认目录）"
 
 #: docs/node/connecting.md
 msgid "The name the certificate must have, when it is not `host`: connecting by IP address, or through a tunnel"
-msgstr ""
+msgstr "证书必须具有的名称，如果与 `host` 不同：例如按 IP 地址连接或通过隧道连接时"
 
 #: docs/node/connecting.md
 msgid "With a server whose certificate is of a private authority, the handshake fails with a `TlsError` without `caFile` ([what that looks like](1))."
-msgstr ""
+msgstr "如果服务器的证书由私有 CA 签名，没有 `caFile` 时握手以 `TlsError` 失败（[显示的样子](1)）。"
 
 #: docs/node/connecting.md
 msgid "A KMIP server knows the user by the certificate the client presents: the profiles of KMIP 2.0 and 2.1 require it, and those of 3.0 recommend it. Give it in one of three ways:"
-msgstr ""
+msgstr "KMIP 服务器通过客户端所出示的证书识别用户：KMIP 2.0 和 2.1 的各 profile 要求它，3.0 的则建议使用它。请用三种方式之一给出它："
 
 #: docs/node/connecting.md
 msgid "`certificateFile` and `keyFile`"
@@ -767,7 +767,7 @@ msgstr "`certificateFile` 和 `keyFile`"
 
 #: docs/node/connecting.md
 msgid "PEM files: the certificate (followed by its chain, if the server needs it) and its private key"
-msgstr ""
+msgstr "PEM 文件：证书（如果服务器需要，后面跟着其证书链）和它的私钥"
 
 #: docs/node/connecting.md
 msgid "`certificatePem` and `keyPem`"
@@ -775,7 +775,7 @@ msgstr "`certificatePem` 和 `keyPem`"
 
 #: docs/node/connecting.md
 msgid "The same, in memory"
-msgstr ""
+msgstr "同上，在内存中"
 
 #: docs/node/connecting.md
 msgid "`pkcs12` and `pkcs12Password`"
@@ -783,47 +783,47 @@ msgstr "`pkcs12` 和 `pkcs12Password`"
 
 #: docs/node/connecting.md
 msgid "The bytes of a PKCS #12 archive (`.p12`, `.pfx`) with both, and its password"
-msgstr ""
+msgstr "含有两者的 PKCS #12 归档（`.p12`、`.pfx`）的字节，以及它的密码"
 
 #: docs/node/connecting.md
 msgid "A private key in PEM encrypted with a passphrase (`BEGIN ENCRYPTED PRIVATE KEY`) needs it in `keyPassphrase`. Without it the connection fails with a `ConfigurationError` whose hint names the option: nothing asks for a passphrase on the terminal. The formats that work are in [troubleshooting](1)."
-msgstr ""
+msgstr "用口令加密的 PEM 私钥（`BEGIN ENCRYPTED PRIVATE KEY`）需要在 `keyPassphrase` 中给出口令。没有它时，连接以 `ConfigurationError` 失败，其提示指明该选项：不会在终端上询问口令。可以使用的格式见[故障排查](1)。"
 
 #: docs/node/connecting.md
 msgid "The copies of `keyPem` and `pkcs12` that cross to the library are erased. A password is a string, which JavaScript cannot erase ([secrets](1))."
-msgstr ""
+msgstr "进入库的 `keyPem` 和 `pkcs12` 的副本会擦除。密码是字符串，JavaScript 无法将其擦除（[机密信息](1)）。"
 
 #: docs/node/connecting.md
 msgid "Once, when the client opens its first connection. The connections it opens later, and the others of a pool, use what was read. A certificate renewed on disk is used by the clients and pools connected after ([performance](1)). With [`crlFile`](2) they are read for each connection."
-msgstr ""
+msgstr "一次，在客户端打开其第一个连接时。它之后打开的连接以及连接池的其他连接，使用已读取的内容。在磁盘上续期的证书由此后连接的客户端和连接池使用（[性能](1)）。使用 [`crlFile`](2) 时，会为每个连接读取它们。"
 
 #: docs/node/connecting.md
 msgid "the newest OpenSSL has"
-msgstr ""
+msgstr "OpenSSL 所具有的最新版本"
 
 #: docs/node/connecting.md
 msgid "The newest offered, to see whether a server accepts TLS 1.2. Older than the minimum is a `ConfigurationError`."
-msgstr ""
+msgstr "所提供的最新版本，用于查看服务器是否接受 TLS 1.2。如果比最低版本更旧，则为 `ConfigurationError`。"
 
 #: docs/node/connecting.md
 msgid "The TLS 1.2 suites, in OpenSSL's syntax (`'ECDHE-ECDSA-AES256-GCM-SHA384'`)"
-msgstr ""
+msgstr "TLS 1.2 的套件，采用 OpenSSL 的语法（`'ECDHE-ECDSA-AES256-GCM-SHA384'`）"
 
 #: docs/node/connecting.md
 msgid "The TLS 1.3 suites (`'TLS_AES_256_GCM_SHA384'`)"
-msgstr ""
+msgstr "TLS 1.3 的套件（`'TLS_AES_256_GCM_SHA384'`）"
 
 #: docs/node/connecting.md
 msgid "The key exchange groups to offer, the first preferred, separated by colons"
-msgstr ""
+msgstr "要提供的密钥交换组，第一个优先，用冒号分隔"
 
 #: docs/node/connecting.md
 msgid "A list OpenSSL does not accept is a `ConfigurationError` when connecting."
-msgstr ""
+msgstr "OpenSSL 不接受的列表在连接时为 `ConfigurationError`。"
 
 #: docs/node/connecting.md
 msgid "A hybrid group such as `X25519MLKEM768` mixes a classical curve with ML-KEM: a connection recorded today stays safe even if a quantum computer can later break the curve. OpenSSL 3.5 and later offer it by default. To require it, and to see what was agreed:"
-msgstr ""
+msgstr "`X25519MLKEM768` 等混合组把传统曲线与 ML-KEM 结合：即使以后量子计算机能够破解该曲线，今天记录的连接仍是安全的。OpenSSL 3.5 及更高版本默认提供它。要强制使用它，并查看所协商的内容："
 
 #: docs/node/connecting.md
 msgid "`client.tlsDetails()` gives a `TlsDetails` with `version`, `cipherSuite` and `group`, or `null` when no connection is open. The names of the groups are those of the IANA registry of TLS Supported Groups; a group without a name is its number (`'0x11ee'`), and `group` is `null` when TLS 1.2 used none. A name this OpenSSL does not have is a `ConfigurationError`: a hybrid group needs OpenSSL 3.5 or later, on both sides. Over HTTPS, the details are those of the last connection opened. With a connection for each request, they are those of the last one closed after its request."
