@@ -29,6 +29,7 @@ from kmipkit_agility import (
     Rotated,
     RotationProblemKind,
     Rules,
+    Steps,
 )
 from kmipkit_agility._ffi import lib
 from kmipkit_agility._owned import owned_text
@@ -82,6 +83,26 @@ class Between:
             self._before(request)
             self.sent.append(request.OPERATION)
         return self._client.send_batch(batch)
+
+
+def by_hand(steps: Steps[Any], client: Client) -> Any:
+    """Does the task to its end with `client`."""
+    while asked := steps.next():
+        if len(asked) == 1:
+            try:
+                steps.answer(client.send_raw(asked[0].request))
+            except KmipError as why:
+                steps.fail(why)  # The server may have to refuse it.
+            continue
+        batch = client.batch()
+        receipts = [batch.add(step.request) for step in asked]
+        for step, receipt in zip(asked, receipts, strict=True):
+            if step.ephemeral:
+                batch.ephemeral(receipt)
+        results = client.send_batch(batch)
+        for receipt in receipts:
+            steps.answer(results.get(receipt))
+    return steps.result()
 
 
 def make(guard: Guard, client: Client, recipe: str, name: str) -> str | Id:

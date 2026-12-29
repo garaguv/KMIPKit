@@ -22,7 +22,7 @@ import {
 import { checksOf } from '../src/errors.ts';
 import type { Encrypted, Guard, KeySignature, SignatureCheck } from '../src/index.ts';
 import { AgilityError, AgilityStatus, encryptedOf, Policy, SignatureState } from '../src/index.ts';
-import { Between, connected, count, failed, make, requestsIn, Server } from './helpers.ts';
+import { Between, byHand, connected, count, failed, make, requestsIn, Server } from './helpers.ts';
 
 const VALID: SignatureCheck = { state: SignatureState.VALID, why: '' };
 const WRONG: SignatureCheck = { state: SignatureState.INVALID, why: '' };
@@ -306,6 +306,10 @@ test('two signatures', async () => {
   assert.equal(first.cryptographicParameters, null);
   assert.ok(second.cryptographicParameters?.equals(sha256));
   assert.deepEqual(await guard.verifyDual(client, text, signed), [VALID, VALID]);
+  const { version } = client;
+  const again = await byHand(guard.signDualSteps(version, keys, text), client);
+  const checked = await byHand(guard.verifyDualSteps(version, text, again), client);
+  assert.deepEqual(checked, [VALID, VALID]);
 
   const refused = async (pair: readonly [KeySignature, KeySignature], options = {}) => {
     const why = await failed(

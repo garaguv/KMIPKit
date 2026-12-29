@@ -5,6 +5,8 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using KmipKit.Spec;
 using Xunit;
 
@@ -133,6 +135,47 @@ public sealed class ShortcutsTest
 
         Assert.Throws<ArgumentNullException>(() => client.Encrypt("k", null!));
         Assert.Throws<ArgumentNullException>(() => client.Encrypt("k", (OperationData)null!));
+    }
+
+    /// <summary>A client of the program that writes only how a request is sent has a method for each operation.</summary>
+    [Fact]
+    public void AClientOfTheProgramHasAMethodForEachOperation()
+    {
+        var one = new Sends();
+        using var cancel = new CancellationTokenSource();
+        foreach (Type of in new[] { typeof(IOperations), typeof(IAsyncOperations) })
+        {
+            MethodInfo[] methods = of.GetMethods().Where(each => !each.IsAbstract).ToArray();
+            Assert.Equal(66, methods.Length);
+            foreach (MethodInfo method in methods)
+            {
+                object request = Activator.CreateInstance(method.GetParameters()[0].ParameterType)!;
+                bool waits = of == typeof(IOperations);
+                method.Invoke(one, waits ? [request] : [request, cancel.Token]);
+                Assert.Same(request, one.Last);
+                Assert.Equal(waits ? default : cancel.Token, one.Token);
+            }
+        }
+    }
+
+    private sealed class Sends : IOperations, IAsyncOperations
+    {
+        internal object? Last { get; private set; }
+        internal CancellationToken Token { get; private set; }
+
+        public TResponse Send<TResponse>(Request<TResponse> request)
+            where TResponse : Response
+        {
+            (Last, Token) = (request, default);
+            return null!;
+        }
+
+        public Task<TResponse> SendAsync<TResponse>(Request<TResponse> request, CancellationToken cancellationToken = default)
+            where TResponse : Response
+        {
+            (Last, Token) = (request, cancellationToken);
+            return Task.FromResult<TResponse>(null!);
+        }
     }
 
     /// <summary>

@@ -24,7 +24,7 @@ import {
 
 import type { Server } from '../../node/tests/server.ts';
 import { built, closing, ROOT, WINDOWS } from '../../node/tests/server.ts';
-import type { Connection } from '../src/index.ts';
+import type { Connection, Steps } from '../src/index.ts';
 import { AgilityError, Guard, Policy, Mode } from '../src/index.ts';
 
 export { closing, ROOT, Server } from '../../node/tests/server.ts';
@@ -237,6 +237,29 @@ export async function runExample(
     },
   );
   return stdout;
+}
+
+/** Does the task to its end with `client`. */
+export async function byHand<T>(steps: Steps<T>, client: Client): Promise<T> {
+  for (let asked = await steps.next(); asked.length > 0; asked = await steps.next()) {
+    if (asked.length === 1) {
+      try {
+        steps.answer(await client.sendRaw(asked[0]!.request));
+      } catch (error) {
+        steps.fail(error); // The server may have to refuse it.
+      }
+      continue;
+    }
+    const batch = client.batch();
+    const receipts = asked.map(({ request, ephemeral }) => {
+      const receipt = batch.add(request);
+      if (ephemeral) batch.ephemeral(receipt);
+      return receipt;
+    });
+    const results = await client.sendBatch(batch);
+    for (const receipt of receipts) steps.answer(results.get(receipt));
+  }
+  return await steps.result();
 }
 
 const INDEX = pathToFileURL(join(import.meta.dirname, '../src/index.ts')).href;

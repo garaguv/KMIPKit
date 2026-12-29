@@ -251,7 +251,7 @@ class CommonCasesTest {
     }
 
     /** Does the task to its end with {@code client}. */
-    private static <T> T byHand(Steps<T> steps, Client client) {
+    static <T> T byHand(Steps<T> steps, Client client) {
         for (List<Steps.Step> asked = steps.next(); !asked.isEmpty(); asked = steps.next()) {
             if (asked.size() == 1) {
                 try {
@@ -337,6 +337,9 @@ class CommonCasesTest {
             assertTrue(byHand(Inventory.readSteps(version, 0, null), on.client).complete());
             assertTrue(byHand(Certificates.listSteps(version, Duration.ZERO, 0, null), on.client).complete());
             assertNull(byHand(on.guard.migrateSteps(version, "dek", name), on.client));
+            assertNull(byHand(on.guard.rotateIfDueSteps(version, "dek", name, null), on.client));
+            assertEquals(List.of("dek"), byHand(on.guard.inventorySteps(version, 0, null), on.client).keys()
+                .stream().filter(key -> key.uniqueIdentifier().equals(newer)).map(InventoryKey::recipe).toList());
 
             Steps<Id> begun;
             try (Policy policy = Policy.fromYaml(AgilityTest.POLICY); Guard guard = Guard.of(policy, Mode.ENFORCE)) {

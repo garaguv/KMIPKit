@@ -99,6 +99,8 @@ void the_same_key_and_a_new_one() {
     const Id id = renewed.created.unique_identifier;
     KMIP_CHECK_EQ(renewed.replaced.replaced_by.value(), id);
     KMIP_CHECK_EQ(renew_certificate(client, old).created.unique_identifier, id);
+    const auto again = by_hand(renew_certificate_steps(client.version(), old), client);
+    KMIP_CHECK_EQ(again.created.unique_identifier, id);
 
     const std::string key = client.create_key_pair(spec::CryptographicAlgorithm::EC, 256)
                                 .send()

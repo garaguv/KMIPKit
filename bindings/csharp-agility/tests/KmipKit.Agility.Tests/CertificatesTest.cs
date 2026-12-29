@@ -99,6 +99,7 @@ public sealed class CertificatesTest
         Id id = renewed.Created.UniqueIdentifier;
         Assert.Equal(id, renewed.Replaced.ReplacedBy);
         Assert.Equal(id, Certificates.Renew(client, old).Created.UniqueIdentifier);
+        Assert.Equal(id, CommonCasesTest.ByHand(Certificates.RenewSteps(client.Version, old), client).Created.UniqueIdentifier);
 
         string key = client.CreateKeyPair(CryptographicAlgorithm.Ec, 256).Send().PublicKeyUniqueIdentifier!.ToString()!;
         // Without the O of the old one: it does not take the name.
