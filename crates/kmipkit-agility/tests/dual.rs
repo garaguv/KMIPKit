@@ -1173,6 +1173,24 @@ fn what_a_rule_requires_of_a_signature_has_to_be_said() {
     }
 }
 
+/// The fields of KMIP 3.0 that an algorithm uses, and RSA does not.
+#[test]
+fn what_a_rule_requires_of_a_signature_may_be_of_kmip_3_0() {
+    let (mut client, _, guard, mut signatures) = signed(Version::V3_0);
+    guard.set_policy(policy(
+        "rules:\n  - rule: use\n    operations: [Sign]\n    object_types: [Private Key]\n    field: Context String\n    require: true\n",
+    ));
+    let options = VerifyOptions::default();
+    let found = checks(&guard, &mut client, &signatures, options);
+    assert_eq!([is(&found[0]), is(&found[1])], [Good, Refused]);
+    let signed = guard.sign_dual(&mut client, &both(), DATA);
+    assert!(is_refused(&signed, "\"use\""), "{signed:?}");
+    let said = CryptographicParameters::new().context_string(b"payments".to_vec());
+    signatures[1].cryptographic_parameters = Some(said);
+    let found = checks(&guard, &mut client, &signatures, options);
+    assert_eq!([is(&found[0]), is(&found[1])], [Good, Good]);
+}
+
 /// The recipe does not say the length, and a rule does: a key the rules would not
 /// let be made now signs nothing that would count.
 #[test]

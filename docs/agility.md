@@ -860,10 +860,12 @@ version before publishing it, and accepts none over the network.
   policies as from any KMIP server, and listens on a connection of its own.
   A lost connection is opened again after a wait that grows.
 - It runs as a program, `kmipkit-agility-server`, or inside a Rust program.
-- **One trusted certificate can hold every connection.** The server limits the
-  connections open in all, not those of one program: whoever has a certificate
-  of its authority can take them all, and the other programs get no new
-  version meanwhile. Give it an authority of its own.
+- **Many trusted certificates can hold every connection.** The server limits the
+  connections open in all, and those of one Common Name: 256 unless told
+  otherwise, and 32 for all the clients without a line in `clients.yaml`,
+  together (from 1.6.0 on). Whoever has certificates of its authority with
+  enough names that have a line can still take them all, and the other programs
+  get no new version meanwhile. Give it an authority of its own.
 
 [How to run it, and what it does](agility/central-server.md).
 

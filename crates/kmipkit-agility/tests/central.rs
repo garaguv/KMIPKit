@@ -1081,7 +1081,7 @@ fn a_response_is_not_larger_than_it_may_be() {
     );
     // What the client says it takes.
     let mut message = RequestMessage::new(Version::V2_1, many[..1].to_vec());
-    for (most, fits) in [(1000, false), (300 * 1024, true)] {
+    for (most, fits) in [(1000, false), (300 * 1024, true), (-1, false)] {
         message.header.maximum_response_size = Some(most);
         let answer = exchange(&mut transport, &message);
         assert_eq!(answer.batch_items[0].is_success(), fits);
@@ -1105,6 +1105,35 @@ fn too_large(answer: &ResponseMessage) -> bool {
     let reason = answer.batch_items[0].result_reason;
     answer.batch_items.len() == 1
         && reason.and_then(|reason| reason.known()) == Some(ResultReason::ResponseTooLarge)
+}
+
+/// An operation of a later version is refused by its number, and the rest of the
+/// batch is answered.
+#[test]
+fn an_operation_that_the_version_does_not_have_is_refused_alone() {
+    use kmipkit::spec::Enumeration as _;
+    let certificates = Certificates::new();
+    let folder = folder("later-operation");
+    write(&folder, "payments", &policy("payments", "DES", "AES"));
+    let server = server(&certificates, &folder);
+    let port = server.local_addr().port();
+    let mut transport = TlsTransport::connect("localhost", port, &certificates.config()).unwrap();
+    // It is of KMIP 3.0, and the message of 2.1: written by its number.
+    let later = Operation::Obliterate.value();
+    let mut item = RequestBatchItem::new(Operation::Obliterate, Vec::new());
+    item.operation = kmipkit::protocol::Enumerated::Unknown(later);
+    let mut message = talkative(vec![item]);
+    message.header.batch_error_continuation_option =
+        Some(kmipkit::spec::BatchErrorContinuationOption::Continue.into());
+    let answer = exchange(&mut transport, &message);
+    assert_eq!(answer.batch_items.len(), 31);
+    let refused = &answer.batch_items[0];
+    assert_eq!(
+        refused.operation.map(|operation| operation.value()),
+        Some(later)
+    );
+    assert!(!refused.is_success());
+    assert!(answer.batch_items[1..].iter().all(|item| item.is_success()));
 }
 
 #[test]

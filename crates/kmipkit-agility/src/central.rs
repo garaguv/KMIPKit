@@ -31,8 +31,8 @@ use kmipkit::protocol::operations::{
 };
 use kmipkit::s2c::{Refusal, default_message_extensions};
 use kmipkit::spec::{
-    BatchErrorContinuationOption, EndpointRole, HashingAlgorithm, Mask as _, ObjectClassMask,
-    ObjectType, Operation, PutFunction, QueryFunction, ResultReason, ResultStatus,
+    BatchErrorContinuationOption, EndpointRole, Enumeration as _, HashingAlgorithm, Mask as _,
+    ObjectClassMask, ObjectType, Operation, PutFunction, QueryFunction, ResultReason, ResultStatus,
     StorageStatusMask, Tag,
 };
 use kmipkit::transport::listener::{self, Connection, Listener, ListenerConfig};
@@ -1981,7 +1981,8 @@ fn respond(
     // What the client takes (KMIP 2.1, Maximum Response Size), and the server.
     let asked = message.as_ref().ok();
     let asked = asked.and_then(|message| message.header.maximum_response_size);
-    let room = asked.and_then(|size| usize::try_from(size).ok());
+    // In a negative number of bytes nothing fits, as in none.
+    let room = asked.map(|size| usize::try_from(size).unwrap_or(0));
     let most = room.unwrap_or(usize::MAX).min(largest);
     let response = match message {
         Ok(message) => {
@@ -2037,7 +2038,17 @@ fn respond(
                 let failed = answered.is_err();
                 let mut response = match answered {
                     Ok(payload) => ResponseBatchItem::success(item.operation, payload),
-                    Err((reason, why)) => failure(Some(item.operation), reason, why),
+                    Err((reason, why)) => {
+                        // One that the version does not have can only be written by
+                        // its number.
+                        let operation = match item.operation {
+                            Enumerated::Known(known) if !known.is_defined_in(version) => {
+                                Enumerated::Unknown(known.value())
+                            }
+                            operation => operation,
+                        };
+                        failure(Some(operation), reason, why)
+                    }
                 };
                 response.unique_batch_item_id = item.unique_batch_item_id.clone();
                 // Each, whatever it says: a small request may have an answer of

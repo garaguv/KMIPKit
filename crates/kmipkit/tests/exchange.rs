@@ -161,7 +161,11 @@ fn what_is_of_an_answer_that_is_read_is_refused() {
         assert!(refused.nothing_was_sent());
     }
     assert!(server.0.lock().unwrap().received.is_empty());
-    let kept = CallOptions::new().keep_unread_answer(64);
+    // What is so anyway is no reason to refuse it.
+    let kept = CallOptions::new()
+        .keep_unread_answer(64)
+        .identifier_check(IdentifierCheck::Off)
+        .unreadable_attributes(UnreadableAttributes::Fail);
     client.exchange_message(&query, &kept).unwrap();
 }
 
