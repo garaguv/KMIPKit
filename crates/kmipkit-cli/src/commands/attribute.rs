@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 use super::{DRY_RUN, YES};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag};
 use crate::connection::Settings;
-use crate::{Done, Failure, items};
+use crate::{Done, Failure, items, one_line};
 
 const CURRENT: Flag = flag(
     "current",
@@ -107,7 +107,7 @@ fn one(text: &str, version: Version, names: &Naming) -> Result<Attribute, Failur
 
 /// One line for people, whatever the server wrote.
 fn line(id: &str, name: &str, value: &str) -> String {
-    format!("{id}  {name}: {value}").replace('\n', "\\n") + "\n"
+    one_line(&format!("{id}  {name}: {value}")) + "\n"
 }
 
 fn list(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Failure> {
@@ -118,7 +118,7 @@ fn list(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
         .iter()
         .map(|reference| items::name_of(reference, &names))
         .collect();
-    let text = format!("{id}  {}", has.join(", ")).replace('\n', "\\n") + "\n";
+    let text = one_line(&format!("{id}  {}", has.join(", "))) + "\n";
     Ok(Done::ok(json!({"id": id, "attributes": has}), text))
 }
 
@@ -237,7 +237,7 @@ fn delete(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
             items::in_a_line(value)
         ),
     };
-    let what = format!("This deletes {what}, of the object {id}").replace('\n', "\\n");
+    let what = one_line(&format!("This deletes {what}, of the object {id}"));
     confirm(args, &format!("{what}\nIt cannot be read again."))?;
     client.send(&request)?;
     let text = match &value {

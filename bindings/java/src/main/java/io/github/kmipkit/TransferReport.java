@@ -26,8 +26,9 @@ import java.util.List;
  * @param json the report as one JSON document
  * @param csv the table of identifiers, {@code
  *     source_id,target_id,object_type,name,outcome}, with a line for each object
- *     that is in the target; a cell that a spreadsheet would run as a formula
- *     begins with {@code '}
+ *     that is in the target, but for one with a zero character in an
+ *     identifier; what a spreadsheet would run as a formula has a {@code '}
+ *     before it
  */
 public record TransferReport(boolean complete, String stopped, boolean dryRun, String source, List<String> notes,
                              List<TransferredObject> objects, String text, String json, String csv) {
@@ -71,8 +72,10 @@ public record TransferReport(boolean complete, String stopped, boolean dryRun, S
         MemorySegment o = pointer.reinterpret(OBJECT.byteSize());
         int way = o.get(JAVA_INT, WAY);
         int material = o.get(JAVA_INT, MATERIAL);
-        return new TransferredObject(Read.text(o, SOURCE_ID), Read.text(o, TARGET_ID), Read.text(o, OBJECT_TYPE),
-            Read.text(o, NAME), TransferOutcome.of(o.get(JAVA_INT, OUTCOME)), Read.text(o, REASON),
+        String sourceId = Read.text(o, SOURCE_ID);
+        return new TransferredObject(sourceId == null ? "" : sourceId, Read.text(o, TARGET_ID),
+            Read.text(o, OBJECT_TYPE), Read.text(o, NAME), TransferOutcome.of(o.get(JAVA_INT, OUTCOME)),
+            Read.text(o, REASON),
             way == 0 ? null : TransferWay.of(way), material == 0 ? null : TransferMaterial.of(material),
             Read.texts(o, LOST), Read.texts(o, COMPARED), Read.texts(o, NOT_COMPARED));
     }

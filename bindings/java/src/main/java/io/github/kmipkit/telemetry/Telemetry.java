@@ -120,16 +120,21 @@ public final class Telemetry implements Consumer<Event>, TraceContext {
         if (event.errorKind() != null) {
             builder.put(ERROR, event.errorKind().name());
         }
-        if (event.resultReason() != null) {
-            builder.put(REASON, event.resultReason());
+        String reason = event.resultReason();
+        if (reason != null) {
+            // A number KMIP does not name (0x80000001) is the server's to choose, and each value of an
+            // attribute is one more series that a backend keeps.
+            builder.put(REASON, reason.startsWith("0x") ? "_OTHER" : reason);
         }
-        Attributes attributes = builder.build();
-        calls.record(event.durationMicros() / 1e6, attributes);
+        calls.record(event.durationMicros() / 1e6, builder.build());
+        if (reason != null) {
+            builder.put(REASON, reason);
+        }
         Instant end = Instant.now();
         Span span = tracer.spanBuilder("KMIP " + event.operation())
             .setSpanKind(SpanKind.CLIENT)
             .setStartTimestamp(end.minus(event.durationMicros(), ChronoUnit.MICROS))
-            .setAllAttributes(attributes)
+            .setAllAttributes(builder.build())
             .startSpan();
         if (event.errorKind() != null) {
             span.setStatus(StatusCode.ERROR, event.errorKind().name());

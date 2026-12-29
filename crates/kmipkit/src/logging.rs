@@ -63,6 +63,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 pub use log::LevelFilter;
 
+#[doc(hidden)]
+pub use crate::module::privileged;
+
 /// The variable of the environment that turns the logs of the C library
 /// and of every binding on, with a level: `KMIPKIT_LOG=debug`. A Rust
 /// program reads it with [`env_level`], if it wants to.
@@ -114,8 +117,13 @@ pub fn parse_level(text: &str) -> Option<LevelFilter> {
 }
 
 /// The level [`ENV`] (`KMIPKIT_LOG`) names, if it is set to one
-/// ([`parse_level`]). `None` if it is not set, or set to something else.
+/// ([`parse_level`]). `None` if it is not set, or set to something else, or if the
+/// program has more rights than who started it (setuid): that person wrote the
+/// environment.
 pub fn env_level() -> Option<LevelFilter> {
+    if privileged() {
+        return None;
+    }
     parse_level(&std::env::var(ENV).ok()?)
 }
 
@@ -166,12 +174,26 @@ pub(crate) struct Failure<'a>(pub(crate) &'a crate::client::Error);
 
 impl fmt::Display for Failure<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0.to_string().replace(HINT, "; hint\\u{3a} "))?;
+        f.write_str(&cut(self.0.to_string().replace(HINT, "; hint\\u{3a} ")))?;
         match self.0.hint() {
             Some(hint) => write!(f, "{HINT}{hint}"),
             None => Ok(()),
         }
     }
+}
+
+/// The most characters that a line about a failure has of its message.
+const LONGEST: usize = 8192;
+
+/// `text`, cut at [`LONGEST`] characters and with how many it has: a server
+/// writes part of the message of an error, of any length.
+pub(crate) fn cut(mut text: String) -> String {
+    if let Some((end, _)) = text.char_indices().nth(LONGEST) {
+        let length = text.chars().count();
+        text.truncate(end);
+        text.push_str(&format!("... (cut, of {length} characters)"));
+    }
+    text
 }
 
 /// What comes before the hint in the line of a failure.

@@ -132,7 +132,7 @@ starts another thread for the other goroutines. Which calls:
 | `Pool.Acquire` (and the methods of a `Pool`, its `ValidateRequest` and `PreviewRequest` too) | a free connection, up to `Options.PoolWait`, then the request |
 | `Client.Close` | the TLS close, a short write |
 | `AsyncPool.Close` | every request in flight to be answered |
-| `Listener.Accept` | the next connection, up to `ListenerOptions.AcceptTimeout` (5 minutes by default), which `Listener.Close` interrupts within a few milliseconds; then its TLS handshake, up to `ListenerOptions.HandshakeTimeout` |
+| `Listener.Accept` | the next connection, up to `ListenerOptions.AcceptTimeout` (5 minutes by default), which `Listener.Close` interrupts within a few milliseconds, with its TLS handshake made |
 | `Connection.Serve` | the server's requests, until it ends the connection |
 | **Not** in C | `AsyncPool.Go`, `AsyncPool.Send`, `AsyncPool.GoRaw`, `AsyncPool.SendRaw` (wait on a channel), `ValidateRequest` and `PreviewRequest` of a `Client`, building requests, `Encode`, `Decode` (short C calls that return at once) |
 

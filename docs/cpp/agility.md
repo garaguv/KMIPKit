@@ -203,7 +203,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.key(client, name)` | The identifier of the *Active* key named `name`. |
 | `guard.rotate(client, recipe, name, offset)` | Gives it new material. `offset`, if given, is the seconds until the new key is *Active*. Returns a `Rotated`. |
 | `guard.rotate_if_due(client, recipe, name, offset)` | The same if the key is older than the `rotate_every` of its recipe; if not, `std::nullopt`. |
-| `guard.inventory(client, page_size)` | Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*; 500 without it. |
+| `guard.inventory(client, page_size, time_limit)` | Every key the client sees: an `Inventory`. `page_size` is the *Maximum Items* of each *Locate*; 500 without it. `time_limit`, from 1.6.0 on, is how long it may take in all, in milliseconds ([how long it may take](../agility.md#the-inventory)): an hour without it; negative, for as long as it takes. |
 | `Rotated` | `created` and `replaced`, a `Created` each; `state`, `public_state`, `replaced_state` and `replaced_public_state`, read afterwards (none if one could not be read, or there is no public key); and `problems`. |
 | `RotationProblem` | The `message`, with the identifier of the key, and the `kind`: `NameNotMoved`, `NotActive`, `Dates`, `ReplacedNotActive`, `NotMarked`, `Unread`, `NotAsRecipe` ([what to do with each](../agility.md#rotating-a-key)); `Other`, one of a later library. |
 | `Inventory`, `InventoryKey` | The `keys`, and whether they are `complete`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on. Of each: `unique_identifier`, `object_type`, `names`, `state`, `algorithm`, `length`, `quantum_safe` (whether it resists a quantum computer; none if it is not known; from 1.2.0 on), `made_under` (`InForce`, `Other`, `Unmarked`, `Unknown`; `NotAsked`, [without policies](#what-is-in-the-kms-without-policies)), `policies` and `recipe` (those its mark names), `today`, `due` (none if it is not known) and `error`, why it could not be read. |
@@ -366,7 +366,7 @@ policy nor a guard: a client is enough.
 
 | Item | What it is |
 |---|---|
-| `agility::certificates(client, within, page_size)` | The certificates the client sees: a `CertificateInventory`. `within` is a `std::chrono` duration; `page_size`, the *Maximum Items* of each *Locate*; 500 without it. |
+| `agility::certificates(client, within, page_size, time_limit)` | The certificates the client sees: a `CertificateInventory`. `within` is a `std::chrono` duration; `page_size`, the *Maximum Items* of each *Locate*; 500 without it. `time_limit` is that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). |
 | `agility::renew_certificate(client, id, options)` | Has the server issue it again: a `Renewed`. `options` may be left out. A new certificate made by a *Certify* is named with `kRenewingSuffix` until it takes the name. |
 | `RenewOptions` | `offset`, in seconds; `public_key`, that of a new pair of the server; `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. The certificate may be an `Id::reference`, a *Reference* of KMIP 3.0, and `public_key_reference` says that the public key is one (from 1.4.0 on). |
 | `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before` and `not_after` (`std::chrono::sys_seconds`), `public_key`, `replaced_by`, `expiring` (none if it is not known) and `error`; from 1.4.0 on, `signature_algorithm` (its name in OpenSSL), `key_algorithm` (that of its public key, its name in KMIP) and `key_length` (of an RSA, a DSA or an EC key). |
@@ -432,7 +432,7 @@ policies](../agility.md#without-policies).
 
 | Item | What it is |
 |---|---|
-| `agility::inventory(client, page_size)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `made_under` is `MadeUnder::NotAsked`, `today.answer` is `Answer::NotAsked`, `policies` is empty, and `recipe` and `due` are none. `error` also says which attribute the server gave and cannot be read. |
+| `agility::inventory(client, page_size, time_limit)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `made_under` is `MadeUnder::NotAsked`, `today.answer` is `Answer::NotAsked`, `policies` is empty, and `recipe` and `due` are none. `error` also says which attribute the server gave and cannot be read. |
 | `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `agility::certificates` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. As with `csv()`, those there are. |
 
 The texts of the inventory come from the server: escape them before they go to a
@@ -480,7 +480,8 @@ Without options each is as safe as it can be:
 | Option | What it is |
 |---|---|
 | `ReencryptOptions::through_the_client` | Lets the plaintext come to this program and go back. It is never given nor logged, and the memory of the C libraries and of this package is wiped, but **not every copy the core's binding makes** of a message on its way. |
-| `ReencryptOptions::cryptographic_parameters` | Those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); without them, the key's own. |
+| `ReencryptOptions::cryptographic_parameters` | Those of the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*); without them, the key's own. |
+| `ReencryptOptions::old_keys` | From 1.6.0 on. The old keys whose data is encrypted again, each an `OldKey` with its `unique_identifier` and the `cryptographic_parameters` the data has to say, if any. The key and the parameters of the data have to be those of one of them; other data is `Refused`, and is not decrypted. Without them, the key in use and those it replaced, by the server's links, and data with a tag ([why](../agility.md#re-encrypting-what-the-old-key-encrypted)). |
 | `VerifyOptions::one_is_enough` | Accepts one valid signature. |
 | `VerifyOptions::accept_denied` | Accepts one whose key or parameters the policies in force refuse, or when none is in force. |
 | `VerifyOptions::without_private_key` | Accepts one whose private key the server does not say. |
@@ -1053,8 +1054,11 @@ refused, as the new version says: KMIPKit: the request was refused before it was
 A store given trusted keys (`signed_by`) takes only policies signed with one of
 their private keys, and a new version only if its `serial` is higher than
 the one in force
-([signed policies](../agility/policy-format.md#signed-policies)). The
-example signs the sample policy, sees a change made without the key
+([signed policies](../agility/policy-format.md#signed-policies)).
+An empty list asks for no signature, in a store, in a central server and in
+`validate`: a program that reads its keys from somewhere has to look at whether
+it has any.
+The example signs the sample policy, sees a change made without the key
 refused, a later signed version put in force, and the first version, put
 back with its good signature, refused for its serial
 ([`policy_signed.cpp`](../../bindings/cpp-agility/examples/policy_signed.cpp)):
@@ -1152,8 +1156,9 @@ version), `policies()` (a `PublishedPolicy` for each it gives, its `name` and th
 `policies` (a `PolicyStatus` each), its `clients` (a `ClientStatus`, with a
 `PolicyStanding` for each policy), the `problems`, and `has_trouble`, whether
 something needs a person: a problem, a program that no line of `clients.yaml`
-names (its `line` is none), or a policy that a program refused (from 1.4.0
-on). A server that was closed still says its `address()` and its `port()`. The functions
+names (its `line` is none), a policy that a program refused (from 1.4.0
+on) or, from 1.6.0 on, a status `written` over 60 seconds ago: the server writes its
+file every 10, so it does not run, or cannot write. A server that was closed still says its `address()` and its `port()`. The functions
 `agility::validate`, `agility::deprecate` and `agility::restore` are its
 commands.
 
@@ -1163,7 +1168,9 @@ certificate), `address` (from where it connected), `connected`, `listening`,
 `policies` (none if no line of `clients.yaml` matches it) and `deliveries`. A
 `Delivery` is the last version of a policy sent to it: `policy`, `object` (its
 *Unique Identifier*), `answer` (`Delivery::Answer::Applied`, `Refused`, `Failed` or `Kept`) and `why`.
-From 1.4.0 on.
+From 1.4.0 on. `identity` and `why`, here and in the status, are text that a program
+chose: take it as untrusted, and escape its control characters before a terminal or a log
+sees it.
 
 The certificate of the server is given in one of three ways; the authorities of
 the clients, in one of two or in both:
@@ -1187,8 +1194,9 @@ and numbers above:
 | `cipher_list`, `cipher_suites` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `Status::Configuration` from `CentralServer::start`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `timeout` | 0: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, as the three rows below. |
 | `accept_timeout` | 0: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
-| `max_message_size` | 0: 16 MiB | The largest message accepted, in bytes. |
+| `max_message_size` | 0: 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
 | `max_depth` | 0: 64 | The deepest nesting accepted, at most 128. |
+| `max_connections_per_client` | 0: 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
 | `message_timeout` | 0: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on; before, `Status::InvalidArgument`). From 1.2.0 on. |
 
 A central server and a program of the same process that listens to it

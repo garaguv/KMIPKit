@@ -2,15 +2,23 @@ package io.github.kmipkit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.AclEntry;
+import java.nio.file.attribute.AclFileAttributeView;
 import java.nio.file.attribute.FileTime;
+import java.nio.file.attribute.PosixFileAttributeView;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -50,6 +58,32 @@ class NativeLibrariesTest {
     }
 
     @Test
+    void theEnvironmentDoesNotChooseTheLibraryOfAProgramWithMoreRights() {
+        assertNotNull(NativeLibraries.variable("PATH"));
+        assertNotNull(NativeLibraries.variable("PATH", false));
+        assertNull(NativeLibraries.variable("PATH", true));
+    }
+
+    @Test
+    void theDirectoryOfTheCopiesIsOfItsUserOnly(@TempDir Path parent) throws Exception {
+        Path own = NativeLibraries.privateDirectory(parent);
+        try (Stream<Path> all = Files.list(parent)) {
+            assertEquals(List.of(own), all.toList());
+        }
+        Path file = Files.writeString(own.resolve("kmipkit_c-bundled.dll"), "x");
+        PosixFileAttributeView posix = Files.getFileAttributeView(own, PosixFileAttributeView.class);
+        if (posix != null) {
+            assertEquals("rwx------", PosixFilePermissions.toString(posix.readAttributes().permissions()));
+            return;
+        }
+        for (Path each : List.of(own, file)) {
+            List<AclEntry> access = Files.getFileAttributeView(each, AclFileAttributeView.class).getAcl();
+            assertEquals(List.of(Files.getOwner(each)),
+                access.stream().map(AclEntry::principal).distinct().toList(), access.toString());
+        }
+    }
+
+    @Test
     void onlyOldCopiesOfOurOwnAreRemoved(@TempDir Path parent) throws Exception {
         Path old = Files.createDirectory(parent.resolve(NativeLibraries.PREFIX + "1"));
         Files.writeString(old.resolve("kmipkit_c-bundled.dll"), "x");
@@ -62,7 +96,18 @@ class NativeLibrariesTest {
         for (Path each : List.of(old, kept, other)) {
             Files.setLastModifiedTime(each, hoursAgo);
         }
+        // Those of other users, which cannot be read, do not stop it.
+        List<Path> closed = new ArrayList<>();
+        for (int n = 4; n < 12 && Files.getFileAttributeView(parent, PosixFileAttributeView.class) != null; n++) {
+            Path each = Files.createDirectory(parent.resolve(NativeLibraries.PREFIX + n));
+            Files.setLastModifiedTime(each, hoursAgo);
+            Files.setPosixFilePermissions(each, Set.of());
+            closed.add(each);
+        }
         NativeLibraries.removeLeftovers(parent);
+        for (Path each : closed) {
+            Files.deleteIfExists(each);
+        }
         assertFalse(Files.exists(old));
         assertTrue(Files.exists(kept.resolve("notes.txt")));
         assertFalse(Files.exists(kept.resolve("kmipkit_c-bundled.dll")));

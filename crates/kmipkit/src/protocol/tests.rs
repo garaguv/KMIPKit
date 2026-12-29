@@ -997,6 +997,38 @@ mod attributes {
     }
 
     #[test]
+    fn debug_output_hides_the_bytes_of_raw_items() {
+        use crate::client::CallOptions;
+        use crate::protocol::operations::ServerInformation;
+
+        let bytes = || Value::ByteString(vec![0xAB; 3]);
+        let key = || Ttlv::new(Tag::KeyMaterial, bytes());
+        let vendor = |value| Attribute::Vendor(VendorAttribute::new(("x", "y"), value));
+        let shown = [
+            format!("{:?}", Attribute::Other(key())),
+            format!("{:?}", vendor(bytes())),
+            format!("{:?}", vendor(Value::BigInteger(vec![0xAB; 3]))),
+            format!("{:?}", vendor(Value::Structure(vec![key()]))),
+            format!(
+                "{:?}",
+                ServerInformation {
+                    vendor_specific: vec![key()],
+                    ..Default::default()
+                }
+            ),
+            format!("{:?}", CallOptions::new().extension_field(key())),
+        ];
+        for shown in shown {
+            assert!(shown.contains("(3 bytes, hidden)"), "{shown}");
+            assert!(!shown.contains("ABABAB"), "{shown}");
+        }
+        // A secret that is a text too.
+        let password = Ttlv::new(Tag::Password, Value::TextString("hunter2".into()));
+        let shown = format!("{:?}", Attribute::Other(password));
+        assert_eq!(shown, "Other([Password: (hidden)])");
+    }
+
+    #[test]
     fn lists_of_attributes() {
         let attributes = vec![
             Attribute::CryptographicLength(256),

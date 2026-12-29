@@ -197,7 +197,7 @@ test('data is encrypted again inside the server', async () => {
   // That key did it already.
   assert.equal(await guard.reencrypt(client, 'dek', 'node-inside', moved), null);
   // The server refuses data that is not whole: the client's own error.
-  const wrong = { ...kept, authenticatedEncryptionTag: Buffer.from('no') };
+  const wrong = { ...kept, authenticatedEncryptionTag: Buffer.from('no, not this tag') };
   for (const throughTheClient of [false, true]) {
     await assert.rejects(
       guard.reencrypt(client, 'dek', 'node-inside', wrong, {
@@ -225,6 +225,8 @@ test('the plaintext comes only if the program says so', async () => {
   const moved = await reencrypt({ throughTheClient: true });
   assert.deepEqual(await read(client, moved!), ORDER);
   await assert.rejects(reencrypt({ through: true }), /has no field through/);
+  await assert.rejects(reencrypt({ oldKeys: 'a' }), /oldKeys is an array/);
+  await assert.rejects(reencrypt({ oldKeys: [{ key: 'a' }] }), /an OldKey has no field key/);
   const wrong = { ...kept, authenticated_encryption_additional_data: SHELF };
   await assert.rejects(guard.reencrypt(client, 'dek', 'node-through', wrong), /has no field auth/);
   const answer = await client.encrypt(kept.uniqueIdentifier, ORDER, {
@@ -276,6 +278,12 @@ test('data without a tag is wrong', async () => {
   for (const throughTheClient of [false, true]) {
     await failed(
       () => guard.reencrypt(client, 'dek', 'node-wrong', kept, { throughTheClient }),
+      AgilityStatus.REFUSED,
+    );
+    // Also if the program says that this key encrypts without one.
+    const oldKeys = [{ uniqueIdentifier: String(old) }];
+    await failed(
+      () => guard.reencrypt(client, 'dek', 'node-wrong', kept, { throughTheClient, oldKeys }),
       AgilityStatus.WRONG_DATA,
     );
   }

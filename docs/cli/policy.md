@@ -36,7 +36,11 @@ Every key of the server, for who has no policies and wants to know what is in
 the KMS ([without policies](../agility.md#without-policies)); from 1.4.0 on. Of each
 key, what `key list` says and whether it resists a quantum computer. It reads
 every page, and it changes nothing. A key that could not be read says why, in its
-line. It says nothing of policies: to compare the keys with them,
+line. From 1.6.0 on it takes an hour at most, or what `--time-limit SECONDS` says
+([what happens then](../agility.md#the-inventory)): so do `kmipkit policy inventory`,
+`kmipkit policy rotate` and [`kmipkit certificate expiring`](certificate.md#kmipkit-certificate-expiring).
+With `--certificates`, the list of the certificates has as much again.
+It says nothing of policies: to compare the keys with them,
 [`kmipkit policy inventory PATH`](#kmipkit-policy-inventory-path). The exit
 status is 0 whatever keys there are, and 1 if they cannot be listed.
 
@@ -118,6 +122,9 @@ another server, only those marked as policies are looked at, and it says how man
 |---|---|
 | `--trusted FILE` | Only one signed by this public key is good. May be given several times |
 | `--out FOLDER` | A new folder to write them in, for `--policy` and the other commands of this page |
+| `--time-limit SECONDS` | The longest that reading them all may take. Default: 3600 |
+
+It reads 1024 objects at most, and 16 MiB of policies: more is an error.
 
 If one is not good, nothing is written and the exit status is 3: a part of the policies would let through what
 the others refuse.
@@ -139,7 +146,7 @@ Whether the KMS can make what each recipe of the policies asks
 Every key of the server against the policies
 ([the inventory](../agility.md#the-inventory)): under which policies it was
 made, whether they allow it today, whether it is due to rotate. Exit status
-3 when a key breaks them (a rule refuses it).
+3 when a key breaks them (a rule refuses it). `--time-limit` as [`inventory`](#kmipkit-inventory).
 
 ```text
 $ kmipkit policy inventory policies/payments.yaml
@@ -168,7 +175,8 @@ is [`kmipkit inventory`](#kmipkit-inventory).
 ## `kmipkit policy rotate PATH`
 
 Rotates, by its recipe, every key that is due (its recipe's `rotate_every`
-has passed). It says which first and asks; `--dry-run` only says.
+has passed). It says which first and asks; `--dry-run` only says. `--time-limit` is for
+finding them, as [`inventory`](#kmipkit-inventory), and not for rotating them.
 
 > [!WARNING]
 > **It may touch many keys.** Look at `--dry-run` first. What was encrypted with a key that is replaced
@@ -192,6 +200,7 @@ says which first, with the reason, and asks.
 | `--name NAME`, `--recipe NAME` | Only the key with this name, with this recipe: also one that was made without policies |
 | `--dry-run` | Only says which |
 | `--yes` | Does not ask |
+| `--time-limit SECONDS` | For finding them, as [`inventory`](#kmipkit-inventory), and not for replacing them |
 
 ```text
 $ kmipkit policy migrate payments.yaml --dry-run
@@ -236,19 +245,21 @@ Whether both signatures of a `policy sign-dual` are good: the server verifies ea
 
 | Option | |
 |---|---|
+| `--signed-by ID` | A public key that may have signed: `policy sign-dual` says both. Given once for each. If the file names any other, the signatures are not verified |
+| `--any-key` | In place of `--signed-by`: takes the keys that the file names, whoever wrote it |
 | `--one-is-enough` | One good signature is enough. Whoever can forge one of the two algorithms can then forge the whole |
 | `--without-private-key` | Accepts a public key whose private key the server does not have. Whether that one is *Compromised*, you have to know |
 
 ```text
-$ kmipkit policy verify-dual policies/ contract.pdf contract.sig
+$ kmipkit policy verify-dual policies/ contract.pdf contract.sig --signed-by 51e2... --signed-by a7d0...
 51e2...: valid
 a7d0...: valid
 verified
 ```
 
 > [!WARNING]
-> **It says that those keys signed, and not whose they are.** A file of signatures that comes with the data
-> from somebody else may name keys of theirs: compare its public keys with those you expect.
+> **With `--any-key` it says that those keys signed, and not whose they are.** A file of signatures that comes with
+> the data from somebody else may name keys of theirs.
 
 ## JSON
 

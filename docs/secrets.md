@@ -36,7 +36,8 @@ What a program needs to know is short:
   or a Big Integer, its type, its length and the first character that is
   wrong, never the value; for any other value, the value only if it has at
   most 24 characters (twelve bytes in hexadecimal), and otherwise its
-  length; text found where none belongs, only its length.
+  length; text found where none belongs, only its length. A line that is not
+  the HTTP it should be is shown as such a value: it can be a piece of a message.
 - TTLV keeps fewer copies than JSON or XML ([below](#what-is-not-erased)).
 
 ## What is erased, and when
@@ -47,7 +48,7 @@ What a program needs to know is short:
 | `ttlv` | Every Byte String, Big Integer and string of every tree | `impl Drop for Value`. A tree cannot tell a key from a certificate, so it erases them all. |
 | `ttlv::encode` | — | Allocates the buffer once, at its final size: a buffer that grows leaves copies behind. |
 | `client` | The encoded request | `Zeroizing<Vec<u8>>` in `Client::round_trip`. |
-| `client` | The text of a trace or a preview ([diagnostics.md](diagnostics.md)) | Not erased, because no secret is in it: `codec::describe` leaves out every Byte String and Big Integer, and what a credential holds. |
+| `client` | The text of a trace or a preview ([diagnostics.md](diagnostics.md)) | Not erased, because no secret is in it: `codec::describe` leaves out every Byte String and Big Integer, what a credential holds, and the texts and numbers that KMIP does not say what they are (a vendor's). |
 | `client` | The response message as the server sent it, which every response keeps in `raw_ttlv`, `raw_json` or `raw_xml` | `Raw` (`protocol/operations/raw.rs`) holds it in a shared `Secret`: erased when the last response read from that message is dropped. The copies made on the way (the TTLV a JSON or XML message is converted to, the HTTP body) are erased as soon as they are read. |
 | `client` | The start of an answer that could not be read, kept in the error when the call was told to (`keep_unread_answer`) | `UnreadAnswer` holds it in a `Secret<Vec<u8>>`, and `text()` returns a `Secret<String>` written once at its final size: erased when the error is dropped. Its `Debug` shows its encoding and sizes, and the bytes as redacted. In C, the `kmip_error` keeps the bytes and the text in `Secret`s, erased by `kmip_error_free`. |
 | `s2c` | The encoded request received from the server | `Zeroizing<Vec<u8>>` in `s2c::serve`. |

@@ -93,6 +93,7 @@ public sealed partial class Client : IOperations, IShortcuts, IDisposable
             {
                 cTransport->MaxMessageSize = responder.MaxMessageSize;
                 cTransport->MaxDepth = responder.MaxDepth;
+                cTransport->MaxMessageItems = responder.MaxMessageItems;
                 cTransport->Receive = Upcalls.TransportReceivePtr;
                 cTransport->Reply = Upcalls.TransportReplyPtr;
             }

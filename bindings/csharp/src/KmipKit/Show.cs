@@ -144,6 +144,9 @@ internal static class Show
             case string s:
                 sb.Append('"').Append(EscapeControl(s)).Append('"');
                 break;
+            case Id id:
+                sb.Append(EscapeControl(id.ToString()));
+                break;
             case IList list:
                 sb.Append('[');
                 for (int i = 0; i < list.Count; i++)
@@ -169,6 +172,9 @@ internal static class Show
                 break;
         }
     }
+
+    /// <summary>The path of an HTTPS request without its query, which may hold a credential.</summary>
+    internal static string? WithoutQuery(string? path) => path?.Split('?')[0];
 
     internal static string EscapeControl(string text)
     {

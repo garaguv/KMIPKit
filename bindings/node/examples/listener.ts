@@ -14,6 +14,8 @@
 //     KMIP_CA                PEM file with the authority that        required
 //                            signed the certificates of the servers
 //                            to accept.
+//     KMIP_SERVER_NAME       The name their certificate must be for. any of that
+//                                                                    authority
 //
 // It runs until it is stopped (Ctrl-C). Like quickstart.ts, it uses nothing of
 // the other examples.
@@ -73,14 +75,17 @@ async function serve(connection: AcceptedConnection): Promise<void> {
 }
 
 // Like any TLS server, the listener presents a certificate. It accepts only
-// servers whose own certificate is signed by the authority given: what arrives
-// here is key material to trust.
+// servers whose own certificate is signed by the authority given and, if that
+// authority signs others too, is for the name of the server: what arrives here is
+// key material to trust.
 const address = process.env['KMIP_LISTEN'] ?? '127.0.0.1:5696';
+const serverName = process.env['KMIP_SERVER_NAME'];
 const listener = await Listener.bind({
   address,
   certificateFile: required('KMIP_CERT'),
   keyFile: required('KMIP_KEY'),
   caFile: required('KMIP_CA'),
+  serverNames: serverName ? [serverName] : [],
 });
 process.once('SIGINT', () => void listener.close());
 // The port is the one asked for, or the one the system chose for port 0.

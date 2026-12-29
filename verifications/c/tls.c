@@ -148,7 +148,8 @@ static OSSL_LIB_CTX *with_the_module(session *s, char *const files[TLS_FILES])
                                      "[provider_sect]\ndefault = default_sect\n"
                                      "kmipkit = kmipkit_sect\n"
                                      "[default_sect]\nactivate = 1\n"
-                                     "[kmipkit_sect]\nmodule = %s%s\nactivate = 1\n",
+                                     "[kmipkit_sect]\nmodule = %s%s\nactivate = 1\n"
+                                     "keys = *\n",
                                      here, module);
     if (!write_private(s, files[OPENSSL_CONFIG], config)) {
         return NULL;

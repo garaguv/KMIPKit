@@ -98,7 +98,8 @@ written by hand anywhere in the binding.
   does the rest.
 - **Messages.** The library writes its messages and hints with the names of
   the C ABI; the binding rewrites them into Java's with `c-names.txt`
-  before they reach the program.
+  before they reach the program. One of more than 4096 characters stays as it
+  is ([what every binding does](../c/bindings.md#mapping-statuses-to-errors)).
 
 ## How it is tested
 

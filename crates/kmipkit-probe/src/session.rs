@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use kmipkit::client::{CallOptions, Settings};
+use kmipkit::client::{CallOptions, ErrorKind, Settings};
 use kmipkit::protocol::credential::Credential;
 use kmipkit::protocol::operations::{LocateResponse, Operation};
 use kmipkit::spec::ResultReason;
@@ -15,7 +15,7 @@ use kmipkit::transport;
 use kmipkit::vendors::Vendor;
 use kmipkit::{Client, Error, Version};
 
-use crate::output::cut;
+use crate::output::{cut, for_terminal};
 use crate::wire::{Channel, Link, without_quotes};
 
 /// What the server made of one request, as far as the probe cares.
@@ -104,9 +104,14 @@ pub(crate) fn reason_name(reason: ResultReason) -> String {
 /// keeps of every request until its end: more than the report shows.
 const MAX_SAID: usize = 1000;
 
-/// What the client's error says of the answer.
+/// The most bytes that the identifiers a run remembers take ([`Session::see`]):
+/// those of some hundred thousand objects.
+const MAX_SEEN: usize = 64 << 20;
+
+/// What the client's error says of the answer: on one line, since it goes into
+/// sentences that a program prints or logs, whatever the server put in it.
 pub(crate) fn answer_of(error: &Error) -> Answer {
-    let short = |said: &str| cut(said, MAX_SAID);
+    let short = |said: &str| for_terminal(&cut(said, MAX_SAID));
     match error {
         Error::Server {
             reason, message, ..
@@ -199,8 +204,12 @@ pub(crate) struct Session {
     /// Whether each request has a connection of its own.
     pub per_request: bool,
     pub log: Vec<Logged>,
-    /// Every identifier a *Locate* gave.
+    /// Every identifier a *Locate* gave, and what they take. More than
+    /// [`MAX_SEEN`], and there may be others that are not here.
     seen: HashSet<String>,
+    seen_bytes: usize,
+    /// The requests that nobody answered in time.
+    pub timeouts: usize,
     stop: Option<Arc<AtomicBool>>,
     progress: Option<Progress>,
     interrupted: bool,
@@ -222,6 +231,8 @@ impl Session {
             per_request: false,
             log: Vec::new(),
             seen: HashSet::new(),
+            seen_bytes: 0,
+            timeouts: 0,
             stop,
             progress,
             interrupted: false,
@@ -239,17 +250,32 @@ impl Session {
         self.interrupted
     }
 
-    /// Whether *Locate* has given the identifier `id`: an object made after
-    /// that does not have it.
+    /// Whether *Locate* has given the identifier `id`, or may have: an object made
+    /// after that does not have it.
     pub fn has_seen(&self, id: &str) -> bool {
-        self.seen.contains(id)
+        self.has_seen_too_many() || self.seen.contains(id)
+    }
+
+    /// Whether *Locate* gave more identifiers than a run remembers: of no other can
+    /// it be said that it is new.
+    pub fn has_seen_too_many(&self) -> bool {
+        self.seen_bytes > MAX_SEEN
     }
 
     /// Keeps the identifiers of `response`, if it is one to *Locate*.
     fn see(&mut self, response: &dyn Any) {
-        if let Some(found) = response.downcast_ref::<LocateResponse>() {
-            let given = found.unique_identifiers.iter().map(ToString::to_string);
-            self.seen.extend(given);
+        let Some(found) = response.downcast_ref::<LocateResponse>() else {
+            return;
+        };
+        for id in &found.unique_identifiers {
+            if self.has_seen_too_many() {
+                return;
+            }
+            let id = id.to_string();
+            let bytes = size_of::<String>() + id.len();
+            if self.seen.insert(id) {
+                self.seen_bytes += bytes;
+            }
         }
     }
 
@@ -293,8 +319,9 @@ impl Session {
         } else {
             self.exchange(channel, version, request, settings)
         };
-        if let Ok(response) = &result {
-            self.see(response);
+        match &result {
+            Ok(response) => self.see(response),
+            Err(error) => self.timeouts += usize::from(error.kind() == ErrorKind::Timeout),
         }
         let answer = match &result {
             Ok(_) => Answer::Done,
@@ -404,5 +431,58 @@ impl Session {
             self.clients.remove(&key);
         }
         result
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use kmipkit::spec::ResultStatus;
+    use kmipkit::transport::tls::TlsConfig;
+
+    use super::*;
+    use crate::wire::Address;
+
+    /// What a server says is in the sentences of the result: it is one line there.
+    #[test]
+    fn what_a_server_says_stays_on_its_line() {
+        let refused = Error::Server {
+            status: ResultStatus::OperationFailed.into(),
+            reason: Some(ResultReason::PermissionDenied.into()),
+            message: Some("no\r\n\u{1b}[2Jeverything was destroyed".into()),
+            sent: None,
+        };
+        assert_eq!(
+            answer_of(&refused).describe(),
+            "refused: Permission Denied (no\\u{d}\\u{a}\\u{1b}[2Jeverything was destroyed)"
+        );
+    }
+
+    /// A server that lists without end does not fill the memory; and then no object
+    /// is known to be new.
+    #[test]
+    fn what_a_run_remembers_has_an_end() {
+        let address = Address {
+            host: "localhost".into(),
+            tls_port: 1,
+            https_port: 1,
+            https_path: "/kmip".into(),
+            tls: TlsConfig::new(),
+        };
+        let link = Link::live(address, false);
+        let mut session = Session::new(link, Vec::new(), None, None, None);
+        let mut see = |ids: Vec<String>| {
+            let unique_identifiers = ids.into_iter().map(Into::into).collect();
+            session.see(&LocateResponse {
+                unique_identifiers,
+                ..LocateResponse::default()
+            });
+            (session.seen.len(), session.has_seen("new"))
+        };
+        assert_eq!(see(vec!["1".into(), "2".into(), "1".into()]), (2, false));
+        let long = |n: usize| format!("{n}{}", "0".repeat(1 << 20));
+        for _ in 0..3 {
+            assert_eq!(see((0..60).map(long).collect()), (62, false));
+        }
+        assert_eq!(see((0..70).map(long).collect()), (66, true));
     }
 }

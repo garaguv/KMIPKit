@@ -17,10 +17,26 @@ import java.util.stream.Stream;
  * @param clients each program that listens or listened, and each refused
  * @param problems what is wrong now: files left out, assignments not put in force
  * @param hasTrouble whether something needs a person, as the library says it: a problem, a program that no
- *     line of {@code clients.yaml} names, or a policy that a program refused
+ *     line of {@code clients.yaml} names, a policy that a program refused, or a status written over 60
+ *     seconds ago (from 1.6.0 on)
+ * @param written when it was written: the server writes its file every 10 seconds; null in the file of a
+ *     server older than 1.6.0
  */
 public record CentralStatus(List<PolicyStatus> policies, List<ClientStatus> clients, List<String> problems,
-        boolean hasTrouble) {
+        boolean hasTrouble, Instant written) {
+    /**
+     * A status that does not say when it was written.
+     *
+     * @param policies each policy published, by name
+     * @param clients each program that listens or listened, and each refused
+     * @param problems what is wrong now
+     * @param hasTrouble whether something needs a person
+     */
+    public CentralStatus(List<PolicyStatus> policies, List<ClientStatus> clients, List<String> problems,
+            boolean hasTrouble) {
+        this(policies, clients, problems, hasTrouble, null);
+    }
+
     /**
      * A policy published.
      *
@@ -52,7 +68,8 @@ public record CentralStatus(List<PolicyStatus> policies, List<ClientStatus> clie
      *
      * @param policy the name of the policy
      * @param state where it stands
-     * @param why why, if it is {@link State#REFUSED} or {@link State#KEPT}; otherwise null
+     * @param why why, if it is {@link State#REFUSED} or {@link State#KEPT}; otherwise null. The program may have
+     *     written it: escape its control characters before a terminal or a log sees it
      */
     public record PolicyStanding(String policy, State state, String why) {}
 
@@ -96,7 +113,8 @@ public record CentralStatus(List<PolicyStatus> policies, List<ClientStatus> clie
                 (String) client.get("identity"), (String) client.get("cn"), (Long) client.get("line"),
                 (Boolean) client.get("connected"), since(client),
                 maps(client.get("policies")).map(CentralStatus::standing).toList())).toList(),
-            ((List<?>) status.get("problems")).stream().map(String.class::cast).toList(), trouble);
+            ((List<?>) status.get("problems")).stream().map(String.class::cast).toList(), trouble,
+            status.get("written") instanceof Long at ? Instant.ofEpochSecond(at) : null);
     }
 
     private static Stream<Map<?, ?>> maps(Object list) {

@@ -25,7 +25,7 @@ use super::{
 };
 use crate::args::{Args, Command, Flag, Run, command, flag, many};
 use crate::connection::Settings;
-use crate::{Done, Failure, items};
+use crate::{Done, Failure, items, one_line};
 
 const LENGTH: Flag = flag(
     "length",
@@ -296,10 +296,12 @@ pub fn activated(args: &Args, client: &mut Client, ids: &[Identifier]) -> Result
     }
     for id in ids {
         client.activate(id).send().map_err(|error| {
+            let id = id.to_string();
+            let word = shell_word(&id).unwrap_or("ID");
             Failure::Other(
-                format!("{id} was created and is not active: {error}"),
+                one_line(&format!("{id} was created and is not active: {error}")),
                 Some(format!(
-                    "kmipkit key activate {id}, or kmipkit key destroy {id}"
+                    "kmipkit key activate {word}, or kmipkit key destroy {word}"
                 )),
             )
         })?;
@@ -314,7 +316,7 @@ pub fn made(id: &Identifier, activated: bool, more: Value) -> Done {
     if let (Value::Object(json), Value::Object(more)) = (&mut json, more) {
         json.extend(more);
     }
-    Done::ok(json, format!("{id}{state}\n"))
+    Done::ok(json, one_line(&format!("{id}{state}")) + "\n")
 }
 
 /// The curve of NIST a length is of. A server that is given only the length
@@ -328,6 +330,13 @@ fn curve(algorithm: CryptographicAlgorithm, length: Option<i32>) -> Option<Recom
         (A::Ec | A::Ecdsa | A::Ecdh, 521) => Some(RecommendedCurve::P521),
         _ => None,
     }
+}
+
+/// An identifier that a shell takes as it is, for a command to be pasted: the
+/// server chooses it.
+fn shell_word(id: &str) -> Option<&str> {
+    let is_plain = |byte: u8| byte.is_ascii_alphanumeric() || b"-_.:".contains(&byte);
+    (!id.starts_with('-') && id.bytes().all(is_plain)).then_some(id)
 }
 
 fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Done, Failure> {
@@ -415,15 +424,15 @@ fn create(args: &Args, client: &mut Client, guard: Option<&Guard>) -> Result<Don
     Ok(if pair {
         Done::ok(
             json!({"private_key": ids[0].to_string(), "public_key": ids[1].to_string(), "activated": activated}),
-            format!(
-                "private key {} and public key {} ({state})\n",
+            one_line(&format!(
+                "private key {} and public key {} ({state})",
                 ids[0], ids[1]
-            ),
+            )) + "\n",
         )
     } else {
         Done::ok(
             json!({"id": ids[0].to_string(), "activated": activated}),
-            format!("{} ({state})\n", ids[0]),
+            one_line(&format!("{} ({state})", ids[0])) + "\n",
         )
     })
 }
@@ -579,7 +588,7 @@ fn import(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
     Ok(Done::ok(
         json!({"id": id.to_string(), "type": kind, "algorithm": its.map(|its| its.to_string()),
             "length": length, "activated": activated}),
-        format!("{id}: registered from {path}\n"),
+        one_line(&format!("{id}: registered from {path}")) + "\n",
     ))
 }
 

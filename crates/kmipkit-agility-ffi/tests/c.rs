@@ -117,6 +117,8 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         _ => servers::serve(&certificates, 0),
     };
     let references = servers::serve_references(&certificates);
+    let endless = servers::serve(&certificates, 0);
+    endless.state.lock().unwrap().never_ends = true;
     {
         let mut state = server.state.lock().unwrap();
         state.certifies = true; // answers Create Key Pair
@@ -126,7 +128,7 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         state.encrypts_names = name == "migration-forgets";
         state.makes_ivs = name == "migration-forgets";
         state.repeats_names = name == "rotation"; // two keys are "twice"
-        state.authenticates = name == "migration";
+        state.authenticates = name == "migration" || name == "common";
     }
     let directory = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("agility-{name}"));
     fs::create_dir_all(&directory).unwrap();
@@ -136,6 +138,10 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         path
     };
     let (signing, trusted) = policy_keys();
+    let (other_signing, other_trusted) = policy_keys();
+    let policies = directory.join("policies");
+    let _ = fs::remove_dir_all(&policies);
+    fs::create_dir_all(&policies).unwrap();
     let source = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/c/{source}.c"));
     let program = directory.join(name);
     compile(&source, &program, link);
@@ -156,7 +162,17 @@ fn run(source: &str, name: &str, link: &[String]) -> (String, servers::Server) {
         )
         .env("KMIP_TEST_SIGNING_KEY", write("signing.pem", signing))
         .env("KMIP_TEST_TRUSTED_KEY", write("trusted.pem", trusted))
+        .env(
+            "KMIP_TEST_OTHER_SIGNING_KEY",
+            write("other-signing.pem", other_signing),
+        )
+        .env(
+            "KMIP_TEST_OTHER_TRUSTED_KEY",
+            write("other-trusted.pem", other_trusted),
+        )
+        .env("KMIP_TEST_FOLDER", &policies)
         .env("KMIP_TEST_REFERENCES_PORT", references.port.to_string())
+        .env("KMIP_TEST_ENDLESS_PORT", endless.port.to_string())
         .env(
             "KMIP_TEST_CASES",
             Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/common/cases.txt"),
@@ -310,7 +326,9 @@ fn the_header_is_accepted_by_a_c_plus_plus_compiler() {
                    task.encrypted = &encrypted;\n    task.keys[0] = &key;\n    \
                    task.signatures[0] = &signature;\n    \
                    kmip_agility_renewal renewal = KMIP_AGILITY_RENEWAL_INIT;\n    \
-                   kmip_agility_renew_certificate(nullptr, &renewal, &step, nullptr, nullptr);\n}\n";
+                   kmip_agility_renew_certificate(nullptr, &renewal, &step, nullptr, nullptr);\n    \
+                   kmip_agility_inventory_options options = KMIP_AGILITY_INVENTORY_OPTIONS_INIT;\n    \
+                   kmip_agility_inventory_with(nullptr, nullptr, &options, nullptr, nullptr, nullptr);\n}\n";
     fs::write(&source, program).unwrap();
     for standard in ["-std=c++11", "-std=c++17"] {
         let output = Command::new(&compiler)

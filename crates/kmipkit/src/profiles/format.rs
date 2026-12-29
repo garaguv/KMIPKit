@@ -205,9 +205,24 @@ pub(crate) fn problem(at: Position, key: &str, message: impl Into<String>) -> Pr
     Problem {
         line: at.line,
         column: at.column,
-        key: key.to_string(),
-        message: message.into(),
+        key: on_one_line(key),
+        message: on_one_line(&message.into()),
     }
+}
+
+/// `text`, which may quote the file, with what would break or hide a line
+/// escaped: who prints a problem prints one line. Here and not with the
+/// codec's, which the generator does not have.
+fn on_one_line(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        match c {
+            '\u{2028}' | '\u{2029}' => out.extend(c.escape_default()),
+            c if c.is_control() => out.extend(c.escape_default()),
+            c => out.push(c),
+        }
+    }
+    out
 }
 
 /// A value of the document: every scalar is text.

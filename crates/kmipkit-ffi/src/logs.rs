@@ -1,7 +1,7 @@
 //! The library's logs: what it does inside, for whoever develops or
 //! diagnoses a program. Off unless turned on, by code (`kmip_log_set`) or
 //! by the environment (`KMIPKIT_LOG`, `KMIPKIT_LOG_FILE`), read once when
-//! the library is first used.
+//! the library is first used, if who started the program has all its rights.
 //!
 //! The Rust library logs through the `log` facade and never installs a
 //! logger; this crate is the program, in Rust's terms, and installs the one
@@ -322,7 +322,8 @@ fn from_environment() {
 /// What a program says here wins over the environment (`KMIPKIT_LOG`,
 /// `KMIPKIT_LOG_FILE`), which the library reads once, when it is first used
 /// (asking its version does not count): a program that calls this first has
-/// nothing of the environment's. The logs are for developing and diagnosing
+/// nothing of the environment's. Nor has one with more rights than who started
+/// it (setuid, setgid, or a file with capabilities). The logs are for developing and diagnosing
 /// a program; one in production leaves them off. They never carry a secret
 /// (keys, passwords, the data of cryptographic operations), but they do
 /// carry host names, object identifiers and names.

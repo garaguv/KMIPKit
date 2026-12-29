@@ -54,8 +54,7 @@ mvn -q -f bindings/java/pom.xml install -DskipTests
 mvn -q -f bindings/java-agility/pom.xml install
 ```
 
-A program names both libraries, or puts them where the system finds
-libraries:
+A program names both libraries (a released jar has its own):
 
 ```sh
 java --enable-native-access=ALL-UNNAMED \
@@ -68,9 +67,9 @@ java --enable-native-access=ALL-UNNAMED \
 `-Dkmipkit.agility.library.path` (or the environment variable
 `KMIPKIT_AGILITY_LIBRARY`) names the file of `kmipkit_agility_c`, as
 `-Dkmipkit.library.path` names the core's
-([installation](install.md)). Without it, the library is looked for by its
-name where the system's loader looks, then in `java.library.path`, then
-(from 1.1.0 on) inside the jar.
+([installation](install.md#finding-the-native-library)). Without it, the library is the one inside the
+jar (from 1.1.0 on), or else one installed on the system, where the core's is
+looked for.
 
 ## The pieces
 
@@ -175,7 +174,7 @@ it keeps the identifier of the key with the data it encrypts.
 | `guard.key(client, name)` | The identifier of the *Active* key named `name`. |
 | `guard.rotate(client, recipe, name)`, `rotate(client, recipe, name, offset)` | Gives it new material. `offset` is a `Duration`, in whole seconds, until the new key is *Active*. Returns a `Rotated`. |
 | `guard.rotateIfDue(client, recipe, name)`, with an `offset` too | The same if the key is older than the `rotate_every` of its recipe; if not, null. |
-| `guard.inventory(client)`, `inventory(client, pageSize)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate*; 500 without it. |
+| `guard.inventory(client)`, `inventory(client, pageSize)`, `inventory(client, pageSize, timeLimit)` | Every key the client sees: an `Inventory`. `pageSize` is the *Maximum Items* of each *Locate*; 500 without it, and with 0. `timeLimit`, from 1.6.0 on, is how long it may take in all, a `Duration` ([how long it may take](../agility.md#the-inventory)): an hour without it, and with null or zero; negative, for as long as it takes. |
 | `Rotated` | `created()` and `replaced()`, a `Created` each; `state()`, `publicState()`, `replacedState()` and `replacedPublicState()`, read afterwards (null if one could not be read, or there is no public key); and `problems()`. |
 | `RotationProblem` | The `message()`, with the identifier of the key, and the `kind()`: `NAME_NOT_MOVED`, `NOT_ACTIVE`, `DATES`, `REPLACED_NOT_ACTIVE`, `NOT_MARKED`, `UNREAD`, `NOT_AS_RECIPE` ([what to do with each](../agility.md#rotating-a-key)); `OTHER`, one of a later library. |
 | `Inventory`, `InventoryKey` | The `keys()`, and whether they are `complete()`; `csv()` and `cbom()` write it as CSV and as a CycloneDX 1.6 CBOM ([the formats](../agility.md#the-inventory); from 1.2.0 on): the `keys()` there are, so `new Inventory(some, complete)` writes only those, or as the program changed them (from 1.4.0 on; before, what the server had said). Of each: `uniqueIdentifier()`, `objectType()`, `names()`, `state()`, `algorithm()`, `length()`, `quantumSafe()` (whether it resists a quantum computer; null if it is not known; from 1.2.0 on), `madeUnder()` (`IN_FORCE`, `OTHER`, `UNMARKED`, `UNKNOWN`; `NOT_ASKED`, [without policies](#what-is-in-the-kms-without-policies)), `policies()` and `recipe()` (those its mark names), `today()`, `due()` (null if it is not known) and `error()`, why it could not be read. |
@@ -337,7 +336,7 @@ policy nor a guard: a client is enough.
 
 | Item | What it is |
 |---|---|
-| `Certificates.list(client, within)`, `list(client, within, pageSize)` | The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it. |
+| `Certificates.list(client, within)`, `list(client, within, pageSize)`, `list(client, within, pageSize, timeLimit)` | The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; `pageSize`, the *Maximum Items* of each *Locate*; 500 without it. `timeLimit` is that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). |
 | `Certificates.renew(client, id)`, `renew(client, id, options)` | Has the server issue it again: a `Renewed`. `id` is an `Id`, as `list` gives it, or a text. A new certificate made by a *Certify* is named with `Certificates.RENEWING_SUFFIX` until it takes the name. |
 | `RenewOptions` | `offset`, a `Duration`; `publicKey`, that of a new pair of the server; `certificateRequest`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. The certificate and the `publicKey` may be an `Id.reference`, a *Reference* of KMIP 3.0 (from 1.4.0 on). |
 | `CertificateInventory`, `InventoryCertificate` | The `certificates()`, and whether they are `complete()`. Of each: `uniqueIdentifier()`, `names()`, `state()`, `subject()`, `alternativeNames()`, `issuer()`, `serialNumber()`, `notBefore()`, `notAfter()`, `publicKey()`, `replacedBy()`, `expiring()` (null if it is not known) and `error()`; from 1.4.0 on, `signatureAlgorithm()` (its name in OpenSSL), `keyAlgorithm()` (that of its public key, its name in KMIP) and `keyLength()` (of an RSA, a DSA or an EC key). |
@@ -401,7 +400,7 @@ policies](../agility.md#without-policies).
 
 | Item | What it is |
 |---|---|
-| `Inventory.read(client)`, `read(client, pageSize)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `madeUnder()` is `MadeUnder.NOT_ASKED`, `today().answer()` is `Answer.NOT_ASKED`, `policies()` is empty, and `recipe()` and `due()` are null. `error()` also says which attribute the server gave and cannot be read. |
+| `Inventory.read(client)`, `read(client, pageSize)`, `read(client, pageSize, timeLimit)` | Every key the client sees, compared with nothing: an `Inventory`, as that of [`guard.inventory`](#keys-by-name-rotation-and-the-inventory). Of each key, `madeUnder()` is `MadeUnder.NOT_ASKED`, `today().answer()` is `Answer.NOT_ASKED`, `policies()` is empty, and `recipe()` and `due()` are null. `error()` also says which attribute the server gave and cannot be read. |
 | `inventory.cbom(certificates)` | The CBOM with the `CertificateInventory` that `Certificates.list` gave, of this inventory or of a guard's. `inventory.cbom()` has the keys only. No request is sent. `IllegalStateException` if your program made one of the two without its `json()`. |
 
 The texts of the inventory come from the server: escape them before they go to a
@@ -449,7 +448,8 @@ Without options each is as safe as it can be:
 | Option | What it is |
 |---|---|
 | `new ReencryptOptions().throughTheClient(true)` | Lets the plaintext come to this program and go back. It is never given nor logged, and the memory of the C libraries is wiped, but **not every `byte[]` it was in**: the core's package makes some, and the garbage collector may have copied any. They stay in the heap until it is used again. |
-| `.cryptographicParameters(item)` | Those of the new data (with GCM, CCM, CTR or ChaCha20, with *Random IV*); without them, the key's own. |
+| `.cryptographicParameters(item)` | Those of the new data (with GCM, CCM, CTR, OFB, CFB or ChaCha20, with *Random IV*); without them, the key's own. |
+| `.oldKeys(keys)` | From 1.6.0 on. The old keys whose data is encrypted again, a list of `new OldKey(id, parameters)` with the parameters the data has to say, or null. The key and the parameters of the data have to be those of one of them; other data is `REFUSED`, and is not decrypted. Without them, the key in use and those it replaced, by the server's links, and data with a tag ([why](../agility.md#re-encrypting-what-the-old-key-encrypted)). |
 | `new VerifyOptions().oneIsEnough(true)` | Accepts one valid signature. |
 | `.acceptDenied(true)` | Accepts one whose key or parameters the policies in force refuse, or when none is in force. |
 | `.withoutPrivateKey(true)` | Accepts one whose private key the server does not say. |
@@ -981,8 +981,11 @@ refused, as the new version says: KMIPKit: the request was refused before it was
 A store given trusted keys (`signedBy`) takes only policies signed with one of
 their private keys, and a new version only if its `serial` is higher than
 the one in force
-([signed policies](../agility/policy-format.md#signed-policies)). The
-example signs the sample policy, sees a change made without the key
+([signed policies](../agility/policy-format.md#signed-policies)).
+If it is not called no signature is asked for; an empty list is an
+`IllegalArgumentException`, as in a central server and in `Admin.validate`,
+which takes null for none.
+The example signs the sample policy, sees a change made without the key
 refused, a later signed version put in force, and the first version, put
 back with its good signature, refused for its serial
 ([`PolicySignedExample.java`](../../bindings/java-agility/examples/PolicySignedExample.java)):
@@ -1072,11 +1075,12 @@ the folder or `clients.yaml` cannot be published. It has `address()`,
 `CentralStatus.of(json)` reads it, or the text of a `status.json`: its
 `policies()`, its `clients()`, the `problems()`, and `hasTrouble()`, whether
 something needs a person: a problem, a program that no line of `clients.yaml`
-names (its `line()` is null), or a policy that a program refused (from 1.4.0
-on). A server that was closed still says its `address()` and its `port()`. `Admin.validate`,
+names (its `line()` is null), a policy that a program refused (from 1.4.0
+on) or, from 1.6.0 on, a status `written()` over 60 seconds ago: the server writes its
+file every 10, so it does not run, or cannot write. A server that was closed still says its `address()` and its `port()`. `Admin.validate`,
 `Admin.deprecate` and `Admin.restore` are its commands, and need no server:
 `Admin.validate(folder, clients, keys, state)` gives a line for each mistake
-of the folder, none if it can be published (`clients` and `state` may be
+of the folder, none if it can be published (`clients`, `keys` and `state` may be
 null); `Admin.deprecate(folder, name, signing)` and `Admin.restore` give the
 file they wrote, signed again with `signing` if the policy is signed (null
 if it is not).
@@ -1087,7 +1091,9 @@ certificate), `address()` (from where it connected), `connected()`, `listening()
 `policies()` (null if no line of `clients.yaml` matches it) and `deliveries()`. A
 `Delivery` is the last version of a policy sent to it: `policy()`, `object()` (its
 *Unique Identifier*), `answer()` (`APPLIED`, `REFUSED`, `FAILED` or `KEPT`; `OTHER`, one of a later library) and `why()`.
-From 1.4.0 on.
+From 1.4.0 on. `identity()` and `why()`, here and in the status, are text that a program
+chose: take it as untrusted, and escape its control characters before a terminal or a log
+sees it.
 
 `CentralServer.builder(folder)` is given what the other `builder` takes as files:
 the certificate of the server in one of three ways, and the authorities of the
@@ -1112,8 +1118,9 @@ and numbers above:
 | `cipherList(String)`, `cipherSuites(String)` | null: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `start()`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `timeout(Duration)` | null: 30 seconds | How long to wait for each read and write, and so for a program's next request. Negative: for ever. From 1.4.0 on, as the three rows below. |
 | `acceptTimeout(Duration)` | null: 5 minutes | How long each wait for a connection lasts before the server waits again. Negative: for as long as it takes. |
-| `maxMessageSize(long)` | 0: 16 MiB | The largest message accepted, in bytes. |
+| `maxMessageSize(long)` | 0: 2 MiB | The largest answer of a program to a [check](#whether-a-kms-can-make-the-keys) that is read, in bytes. Anything else that a program sends has 64 KiB at most, whatever this says (from 1.6.0 on). |
 | `maxDepth(long)` | 0: 64 | The deepest nesting accepted, at most 128. |
+| `maxConnectionsPerClient(long)` | 0: 256 | How many connections may be open at once with one Common Name. Past it, a new one is closed. The copies of a program that share a certificate are one client: with more than some 200, give a larger number. From 1.6.0 on. |
 | `messageTimeout(Duration)` | null: 120 seconds, or `timeout` if that is longer or for ever | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: past it the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `timeout` (from 1.4.0 on). From 1.2.0 on. |
 
 A central server and a program of the same process that listens to it

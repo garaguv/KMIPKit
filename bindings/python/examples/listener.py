@@ -14,6 +14,8 @@ those two; the library answers the rest and writes the responses.
     KMIP_CA                PEM file with the authority that        required
                            signed the certificates of the servers
                            to accept.
+    KMIP_SERVER_NAME       The name their certificate must be for. any of that
+                                                                   authority
 
 It runs until it is stopped. Like quickstart.py, it uses nothing of the
 other examples.
@@ -74,14 +76,17 @@ def required(name: str) -> str:
 
 def main() -> int:
     # Like any TLS server, the listener presents a certificate. It accepts
-    # only servers whose own certificate is signed by the authority given:
-    # what arrives here is key material to trust.
+    # only servers whose own certificate is signed by the authority given and,
+    # if that authority signs others too, is for the name of the server: what
+    # arrives here is key material to trust.
     address = os.environ.get("KMIP_LISTEN", "127.0.0.1:5696")
+    name = os.environ.get("KMIP_SERVER_NAME")
     options = ListenerOptions(
         address=address,
         certificate_file=required("KMIP_CERT"),
         key_file=required("KMIP_KEY"),
         ca_file=required("KMIP_CA"),
+        server_names=[name] if name else [],
     )
     try:
         with Listener(options) as listener:

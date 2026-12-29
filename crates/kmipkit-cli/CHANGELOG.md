@@ -36,6 +36,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `kmipkit vendor check FILE`: all that is wrong in the file with what a vendor's product adds to
   KMIP, each with its line and an example of the right thing, without a server
   ([docs/cli/vendor.md](../../docs/cli/vendor.md#kmipkit-vendor-check-file)).
+- `--trusted FILE`, once or more: the public keys, one of which has to have signed each policy, those of
+  `--policy` and those of the commands that begin with `kmipkit policy`. One that none signed is
+  refused ([docs/cli.md](../../docs/cli.md#--trusted-file-only-policies-that-a-key-signed)).
+- The configuration file may have `find-timeout`, which is for the PKCS#11 module alone
+  ([docs/pkcs11.md](../../docs/pkcs11.md#how-long-a-search-may-take)).
 - `kmipkit attribute list`, `get`, `add`, `set`, `modify`, `delete` and `adjust`: the attributes of an object, one
   by one, of KMIP or of a vendor by its name, or from a file in JSON, XML or TTLV; `delete` asks first
   ([page](../../docs/cli/attribute.md)).
@@ -64,11 +69,13 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   signature or a code that is not good ends with exit status 3.
 - `kmipkit crypto encapsulate` and `decapsulate`: a shared secret that stays in the server (ML-KEM, KMIP 3.0).
 - `kmipkit crypto reencrypt`: data that an old key encrypted, under the key in use of a recipe, checked before
-  they are written.
+  they are written. Data without a tag, or of a key that no link of the server leads to, only with `--old-key`.
 - `kmipkit jwt sign`, a JSON Web Token signed by a key of the server, and `kmipkit jwt jwks`, the public keys as
   a JWK Set.
 - `kmipkit blind-index create-key` and `kmipkit blind-index fingerprint`: the key of the fingerprints that find a
   row by an encrypted value, and those of the lines of a file.
+  The key is of one column, `--context`, or of `--any-column`, and is opened with the KMS key `--key-id`, or with
+  `--any-key`.
 - `kmipkit constraints get` and `set`, `kmipkit defaults get` and `set`: what the server requires of the attributes
   of its objects, and what it gives to a new one, read, kept in a file and replaced
   ([page](../../docs/cli/administration.md)). What replaces them shows those there are, and asks first.
@@ -96,6 +103,7 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `kmipkit policy migrate`: a new key for every key that is not what its recipe says now, or for one with
   `--name` and `--recipe`. It says which and why, and asks first.
 - `kmipkit policy sign-dual` and `policy verify-dual`: two signatures of the same data, with the keys of two recipes.
+  To verify them it asks for the public keys, `--signed-by`, or for `--any-key`.
 - `kmipkit policy server`: the central server of policies, with `validate`, `deprecate`, `restore`, `status` and
   `check` after it, as in `kmipkit-agility-server` ([page](../../docs/cli/central.md)).
 - `--policy-mode warn`, beside `--policy`: what the policies do not allow is sent and said, with its rule, on standard
@@ -103,10 +111,39 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Changed
 
+- Breaking: `kmipkit rewrap` needs `--from ID`, the KMS key the file is sealed with, as `rewrap-all`
+  does. A file that names another key is refused and left as it was
+  ([docs/cli/envelope.md](../../docs/cli/envelope.md#kmipkit-rewrap-file)).
+- Breaking: `kmipkit decrypt` needs `--key-id ID`, the KMS key that sealed the file, or `--any-key`,
+  which opens it with the key it names, as before without either
+  ([docs/cli/envelope.md](../../docs/cli/envelope.md#kmipkit-decrypt-file)).
+- Breaking: what the configuration file says of a server is for the `host` of that server alone. If
+  `--host` or `KMIP_HOST` says another, the server of `default:` is not used at all: neither its user name,
+  password and certificates, nor its `ca`, `server-name` and `insecure`. If the server was named, with
+  `--server` or `KMIP_SERVER`, it is wrong usage. A server without `host` is for any
+  ([docs/cli.md](../../docs/cli.md#a-server-of-the-file-is-for-its-host)).
+- Breaking: with `--server` and a server that has its own `password-file`, a `KMIP_PASSWORD` that is set is
+  wrong usage, and no password is sent; the same for `device-password-file` and `KMIP_DEVICE_PASSWORD`, and for
+  `credential-file` and `KMIP_CREDENTIAL_FILE`.
+  With `KMIP_SERVER` the variable wins, as before ([docs/cli.md](../../docs/cli.md#the-connection)).
+- `kmipkit key list` takes identifiers of up to 64 MiB in all: more is an error
+  ([docs/cli/key.md](../../docs/cli/key.md#kmipkit-key-list)).
+- What reads every key or certificate of the server (`kmipkit inventory`, `kmipkit policy inventory`,
+  `kmipkit policy rotate`, `kmipkit policy migrate` and `kmipkit certificate expiring`) takes an hour at most, or what
+  `--time-limit SECONDS` says ([docs/cli/policy.md](../../docs/cli/policy.md#kmipkit-inventory)). If the server has not ended
+  its list by then, it is an error; what was listed and not read yet has its error in its line.
 - `kmipkit key create --algorithm DSA` without `--length` is wrong usage: it asked for 256 bits, which is no DSA key.
 - The help of `kmipkit encrypt` and `kmipkit decrypt` says when to use `kmipkit crypto encrypt` and
   `kmipkit crypto decrypt`.
 - `kmipkit key export --json` always has `key_hex`, null without `--show`.
+
+### Fixed
+
+- A text of the server or of a file (an identifier, a name, an error, what is wrong in a policy) stays on its
+  line in the output of every command and in the question of `kmipkit policy rotate`: a line break in it
+  is shown as `\n`. Some commands did it already.
+- The commands that `kmipkit key create --activate` suggests when the key is not activated have its
+  identifier only if it is of letters, digits and `-_.:`; if not, they say `ID`.
 
 ## [1.5.1] - 2026-12-28
 

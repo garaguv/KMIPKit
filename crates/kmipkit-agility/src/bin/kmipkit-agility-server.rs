@@ -3,14 +3,17 @@
 //! The documentation is `docs/agility/central-server.md`.
 
 use std::io::Read as _;
+use std::path::Path;
 use std::process::ExitCode;
 use std::time::Duration;
 
 use kmipkit::transport::listener::ListenerConfig;
 use kmipkit::transport::tls::TlsVersion;
+use kmipkit::ttlv::Limits;
 use kmipkit_agility::{
     CentralServer, DEFAULT_EVERY, DEFAULT_HANDSHAKE_TIMEOUT, DEFAULT_HANDSHAKES,
-    DEFAULT_HANDSHAKES_PER_ADDRESS, DEFAULT_MAX_CONNECTIONS, DEFAULT_PING, TrustedKey,
+    DEFAULT_HANDSHAKES_PER_ADDRESS, DEFAULT_MAX_CONNECTIONS, DEFAULT_MAX_CONNECTIONS_PER_CLIENT,
+    DEFAULT_MAX_MESSAGE_SIZE, DEFAULT_PING, TrustedKey, shown,
 };
 
 const USAGE: &str = "\
@@ -19,8 +22,8 @@ kmipkit-agility-server: a central server of policies over KMIP
 Usage:
   kmipkit-agility-server --folder <folder> --certificate <server.pem> --key <server.key> --ca <ca.pem> [options]
   kmipkit-agility-server validate --folder <folder> [--clients <file>] [--trusted <public.pem>]... [--state <folder>]
-  kmipkit-agility-server deprecate <policy> --folder <folder> [--sign-with <private.pem>]
-  kmipkit-agility-server restore <policy> --folder <folder> [--sign-with <private.pem>]
+  kmipkit-agility-server deprecate <policy> --folder <folder> [--sign-with <private.pem>] [--state <folder>]
+  kmipkit-agility-server restore <policy> --folder <folder> [--sign-with <private.pem>] [--state <folder>]
   kmipkit-agility-server status (--state <folder> | --folder <folder>)
   kmipkit-agility-server check <file.yaml> --cn <pattern> (--state <folder> | --folder <folder>) [--wait <seconds>]
 
@@ -29,8 +32,11 @@ each file, two files with one name, clients.yaml and the sets it gives, and,
 with --state, that no serial goes down. One line per mistake; exit 1 if any.
 deprecate writes a new version of the policy's file with deprecated: true and
 its serial raised; restore takes the mark away. A signed file needs
---sign-with. status shows what the running server knows (its status.json);
-exit 1 if a version or a program was refused, or something is wrong.
+--sign-with. A version older than the one published last, as the journal in
+--state says (default <folder>/.state, if it is there), is refused.
+status shows what the running server knows (its status.json);
+exit 1 if a version or a program was refused, something is wrong, or the server
+has not written it for 60 seconds: it writes it every 10.
 check has the running server ask the programs whose Common Name matches
 --cn (* for any text) whether their KMSs can make the keys of the policy's
 recipes, and waits --wait seconds (default 30) for their answers. Nothing is
@@ -60,18 +66,32 @@ Options:
   --cipher-list <list>      the TLS 1.2 cipher suites accepted, in OpenSSL's syntax
                             (default Mozilla's \"intermediate\" list)
   --cipher-suites <list>    the TLS 1.3 cipher suites accepted, in OpenSSL's syntax
+  --crl-file <lists.pem>    the revocation lists of the authorities (CRL): a client whose
+                            certificate is in one is not let in. Read again for each
+                            connection; while it cannot be used, nobody is let in
   --handshake-timeout <s>   how long a whole TLS handshake may take (default 5)
   --handshakes <number>     how many TLS handshakes are made at once (default 64)
   --handshakes-per-address <number>
                             how many of them from one address (default 8)
   --max-connections <n>     how many connections are kept open at once (default 2048);
                             the limit of open files must allow them (ulimit -n)
+  --max-connections-per-client <n>
+                            how many of them with one Common Name (default 256): the
+                            copies of a program that share a certificate are one client
+  --max-message-size <n>    the largest answer to a check read, in bytes (default 2097152,
+                            2 MiB); any other message has 64 KiB at most
   --trusted <public.pem>    publish only policies signed by this key; may be given more than once
   --help                    this text
 
 It runs until it is stopped (Ctrl-C). Its log goes to the standard error:
 KMIPKIT_LOG=debug for more, KMIPKIT_LOG=warn for less (default info).
 ";
+
+/// The longest line of the log, in characters.
+const LONGEST_LINE: usize = 8192;
+
+/// The largest `status.json` read.
+const LARGEST_STATUS: usize = 64 * 1024 * 1024;
 
 /// Writes the log lines to the standard error.
 struct Logger;
@@ -83,7 +103,10 @@ impl log::Log for Logger {
 
     fn log(&self, record: &log::Record<'_>) {
         if self.enabled(record.metadata()) {
-            eprintln!("{} {}", record.level(), record.args());
+            // One line, and not of any length: others' words are in it.
+            let line = shown(&record.args().to_string());
+            let line: String = line.chars().take(LONGEST_LINE).collect();
+            eprintln!("{} {line}", record.level());
         }
     }
 
@@ -105,12 +128,15 @@ struct Settings {
     minimum_tls_version: Option<TlsVersion>,
     cipher_list: Option<String>,
     cipher_suites: Option<String>,
+    crl_file: Option<String>,
     clients: Option<String>,
     state: Option<String>,
     handshake_timeout: Duration,
     handshakes: usize,
     handshakes_per_address: usize,
     max_connections: usize,
+    max_connections_per_client: usize,
+    max_message_size: usize,
     trusted: Vec<String>,
 }
 
@@ -141,7 +167,9 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
     let (mut handshakes, mut max_connections) = (DEFAULT_HANDSHAKES, DEFAULT_MAX_CONNECTIONS);
     let (mut handshake_timeout, mut handshakes_per_address) =
         (DEFAULT_HANDSHAKE_TIMEOUT, DEFAULT_HANDSHAKES_PER_ADDRESS);
-    let (mut clients, mut state) = (None, None);
+    let (mut max_connections_per_client, mut max_message_size) =
+        (DEFAULT_MAX_CONNECTIONS_PER_CLIENT, DEFAULT_MAX_MESSAGE_SIZE);
+    let (mut clients, mut state, mut crl_file) = (None, None, None);
     let mut trusted = Vec::new();
     let mut rest = arguments.iter();
     while let Some(flag) = rest.next() {
@@ -171,12 +199,15 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
             }
             "--cipher-list" => cipher_list = Some(value),
             "--cipher-suites" => cipher_suites = Some(value),
+            "--crl-file" => crl_file = Some(value),
             "--clients" => clients = Some(value),
             "--state" => state = Some(value),
             "--handshake-timeout" => handshake_timeout = seconds(flag, &value)?,
             "--handshakes" => handshakes = count(flag, &value)?,
             "--handshakes-per-address" => handshakes_per_address = count(flag, &value)?,
             "--max-connections" => max_connections = count(flag, &value)?,
+            "--max-connections-per-client" => max_connections_per_client = count(flag, &value)?,
+            "--max-message-size" => max_message_size = count(flag, &value)?,
             "--trusted" => trusted.push(value),
             _ => return Err(format!("{flag}: not an option of this program")),
         }
@@ -195,18 +226,24 @@ fn settings(arguments: &[String]) -> Result<Option<Settings>, String> {
         minimum_tls_version,
         cipher_list,
         cipher_suites,
+        crl_file,
         clients,
         state,
         handshake_timeout,
         handshakes,
         handshakes_per_address,
         max_connections,
+        max_connections_per_client,
+        max_message_size,
         trusted,
     }))
 }
 
 fn run(settings: Settings) -> Result<CentralServer, String> {
+    let mut limits = Limits::default();
+    limits.max_message_size = settings.max_message_size;
     let mut listener = ListenerConfig::new()
+        .limits(limits)
         .identity_files(&settings.certificate, &settings.key)
         .ca_file(&settings.ca)
         .timeout(Some(settings.timeout));
@@ -222,6 +259,9 @@ fn run(settings: Settings) -> Result<CentralServer, String> {
     if let Some(suites) = settings.cipher_suites {
         listener = listener.cipher_suites(suites);
     }
+    if let Some(lists) = settings.crl_file {
+        listener = listener.crl_file(lists);
+    }
     let mut builder = CentralServer::builder(&settings.folder, listener)
         .address(settings.address)
         .every(settings.every)
@@ -229,7 +269,8 @@ fn run(settings: Settings) -> Result<CentralServer, String> {
         .handshakes(settings.handshakes)
         .handshakes_per_address(settings.handshakes_per_address)
         .handshake_timeout(settings.handshake_timeout)
-        .max_connections(settings.max_connections);
+        .max_connections(settings.max_connections)
+        .max_connections_per_client(settings.max_connections_per_client);
     if let Some(clients) = &settings.clients {
         builder = builder.clients(clients);
     }
@@ -287,7 +328,7 @@ fn command(name: &str, arguments: &[String]) -> Result<bool, String> {
     };
     let known: &[&str] = match name {
         "validate" => &["--folder", "--clients", "--trusted", "--state"],
-        "deprecate" | "restore" => &["--folder", "--sign-with"],
+        "deprecate" | "restore" => &["--folder", "--sign-with", "--state"],
         "check" => &["--folder", "--state", "--cn", "--wait"],
         _ => &["--folder", "--state"],
     };
@@ -303,9 +344,7 @@ fn command(name: &str, arguments: &[String]) -> Result<bool, String> {
     let folder = get("--folder");
     let state = || match (get("--state"), folder) {
         (Some(state), _) => Ok(std::path::PathBuf::from(state)),
-        (None, Some(folder)) => {
-            Ok(std::path::Path::new(folder).join(kmipkit_agility::STATE_FOLDER))
-        }
+        (None, Some(folder)) => Ok(Path::new(folder).join(kmipkit_agility::STATE_FOLDER)),
         (None, None) => Err("--state or --folder is required"),
     };
     match name {
@@ -319,9 +358,9 @@ fn command(name: &str, arguments: &[String]) -> Result<bool, String> {
             let trusted = trusted_keys(&trusted)?;
             let mistakes = kmipkit_agility::validate(
                 folder,
-                get("--clients").map(std::path::Path::new),
+                get("--clients").map(Path::new),
                 &trusted,
-                get("--state").map(std::path::Path::new),
+                get("--state").map(Path::new),
             );
             for mistake in &mistakes {
                 println!("{mistake}");
@@ -349,12 +388,18 @@ fn command(name: &str, arguments: &[String]) -> Result<bool, String> {
                 }
                 None => None,
             };
-            let written = if name == "deprecate" {
-                kmipkit_agility::deprecate(folder, policy, signing.as_ref())
-            } else {
-                kmipkit_agility::restore(folder, policy, signing.as_ref())
-            }?;
-            println!("{}: a new version of {policy:?} written", written.display());
+            let written = kmipkit_agility::mark(
+                Path::new(folder),
+                policy,
+                name == "deprecate",
+                signing.as_ref(),
+                get("--state").map(Path::new),
+            )?;
+            let serial = kmipkit_agility::Policy::from_file(&written)
+                .map_err(|error| error.to_string())?
+                .serial();
+            let path = shown(&written.to_string_lossy());
+            println!("{path}: a new version of {policy:?} written, serial {serial}");
             Ok(true)
         }
         "check" => {
@@ -393,7 +438,7 @@ fn command(name: &str, arguments: &[String]) -> Result<bool, String> {
                     Ok(!answers.is_empty() && !answers.iter().any(|answer| answer.has_trouble()))
                 }
                 Err(why) => {
-                    eprintln!("{why}");
+                    eprintln!("{}", shown(&why));
                     Ok(false)
                 }
             }
@@ -401,8 +446,9 @@ fn command(name: &str, arguments: &[String]) -> Result<bool, String> {
         _ => {
             let state = state()?;
             let path = state.join(kmipkit_agility::STATUS_FILE);
-            let text = std::fs::read_to_string(&path)
+            let text = kmipkit_agility::read_file(&path, LARGEST_STATUS)
                 .map_err(|error| format!("{}: {error}", path.display()))?;
+            let text = String::from_utf8_lossy(&text);
             let status = kmipkit_agility::Status::from_json(&text)
                 .map_err(|why| format!("{}: {why}", path.display()))?;
             print!("{status}");

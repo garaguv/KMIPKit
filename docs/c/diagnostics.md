@@ -211,7 +211,8 @@ once, are [its logs](#the-librarys-logs).
 Every Byte String and Big Integer is replaced by its size
 (`(32 bytes, hidden)`): keys, plaintext, ciphertext, IVs, signatures and
 digests are all hidden. A password, or another secret that is a text or a
-number, is replaced by `(hidden)`, without its size. Names and identifiers
+number, is replaced by `(hidden)`, without its size, and so is, from 1.6.0 on, a
+vendor's text or number, which KMIP does not say what it is. Names and identifiers
 are shown
 ([what a trace never shows](../diagnostics.md#what-a-trace-never-shows)).
 
@@ -376,6 +377,8 @@ readable by its owner only (mode 0600 on Unix); if it cannot be opened,
 the lines go to the standard error, and one line says why.
 `kmip_abi_version` and `kmip_library_version` do not read the environment;
 every other function does, the first time.
+From 1.6.0 on, a program with more rights than who started it (setuid, setgid, or a file with
+capabilities) reads neither variable.
 
 **From the program**, with `kmip_log_set`: the level (`KMIP_LOG_OFF` to
 `KMIP_LOG_TRACE`), and a `kmip_log_function` that receives each line, or

@@ -11,6 +11,7 @@ use kmipkit::{Client, Secret};
 use kmipkit_agility::Guard;
 use serde_json::{Value, json};
 
+use super::envelope::{ANY_KEY, KEY_ID, sealed_by};
 use super::{OWNER_ONLY, kept, one_input, place};
 use crate::args::{Args, Command, Flag, Run, command, flag};
 use crate::connection::Settings;
@@ -42,6 +43,16 @@ const CONTEXT: Flag = flag(
     "TEXT",
     "The column the values are of, as customers.iban: always the same. Required.",
 );
+const COLUMN: Flag = flag(
+    "context",
+    "TEXT",
+    "The column the key is for, as customers.iban: it opens for no other. The same that the program says.",
+);
+const ANY_COLUMN: Flag = flag(
+    "any-column",
+    "",
+    "In place of --context: a key that opens for any column, for one that several share or that a program older than 1.6.0 reads.",
+);
 const WHOLE: Flag = flag(
     "whole",
     "",
@@ -69,17 +80,17 @@ pub const COMMANDS: &[Command] = &[
     command(
         "blind-index create-key",
         "ID",
-        &[OUT],
+        &[COLUMN, ANY_COLUMN, OUT],
         "Makes the key of the fingerprints that find a row by an encrypted value, sealed by the key ID of the server. Make it once and keep it: without it nothing is found.",
-        "kmipkit blind-index create-key 1f0c2a --out index.key",
+        "kmipkit blind-index create-key 1f0c2a --context customers.iban --out index.key",
         Run::Settings(create_key),
     ),
     command(
         "blind-index fingerprint",
         "KEY-FILE FILE|-",
-        &[CONTEXT, WHOLE],
+        &[KEY_ID, ANY_KEY, CONTEXT, WHOLE],
         "The fingerprint of each line of a file, to look for it in the column of the fingerprints.",
-        "kmipkit blind-index fingerprint index.key values.txt --context customers.iban",
+        "kmipkit blind-index fingerprint index.key values.txt --key-id 1f0c2a --context customers.iban",
         Run::Settings(fingerprint),
     ),
 ];
@@ -178,13 +189,24 @@ fn jwks(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fai
 
 fn create_key(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let (id, out) = (args.operand()?, args.needed("out")?);
+    let column = args.value("context");
+    if column.is_some() == args.on("any-column") {
+        return Err(Failure::Usage(
+            "blind-index create-key needs --context TEXT, the column the key is for, or --any-column"
+                .into(),
+        ));
+    }
     let (mut client, _) = settings.connect(args)?;
     let sealed = kept(args, || {
-        let sealed = BlindIndex::new_key(&Envelope::new(id), &mut client)?;
-        Ok(Secret::new(sealed))
+        let envelope = Envelope::new(id);
+        let sealed = match column {
+            Some(column) => BlindIndex::new_key_for(&envelope, &mut client, column.as_bytes()),
+            None => BlindIndex::new_key(&envelope, &mut client),
+        };
+        Ok(Secret::new(sealed?))
     })?;
     Ok(Done::ok(
-        json!({"key": id, "file": out, "bytes": sealed.len()}),
+        json!({"key": id, "context": column, "file": out, "bytes": sealed.len()}),
         format!("{out}: the key of the fingerprints, sealed with {id}{OWNER_ONLY}\n"),
     ))
 }
@@ -202,16 +224,18 @@ fn lines(text: &[u8]) -> Vec<&[u8]> {
 
 fn fingerprint(args: &Args, settings: &Settings) -> Result<Done, Failure> {
     let (key, path) = args.two()?;
-    let context = args.needed("context")?;
+    let (context, by) = (args.needed("context")?, sealed_by(args)?);
     one_input(args)?;
     let (sealed, text) = (items::bytes(key)?, items::bytes(path)?);
     let values = match args.on("whole") {
         true => vec![&text[..]],
         false => lines(&text),
     };
-    let by = envelope::info(&sealed)?.key;
+    let envelope = match by {
+        Some(by) => Envelope::new(by),
+        None => Envelope::new(envelope::info(&sealed)?.key).accept_any_key(),
+    };
     let (mut client, _) = settings.connect(args)?;
-    let envelope = Envelope::new(by).accept_any_key();
     let index = BlindIndex::open(&envelope, &mut client, &sealed, context.as_bytes())?;
     let mut all = Vec::new();
     for value in values {

@@ -15,6 +15,7 @@
 //! | `KMIP_LISTEN` | Address and port to listen on. | `127.0.0.1:5696` |
 //! | `KMIP_CERT`, `KMIP_KEY` | PEM files with the certificate this end presents and its key. Required. | |
 //! | `KMIP_CA` | PEM file with the authority that signed the certificates of the servers to accept. Required. | |
+//! | `KMIP_SERVER_NAME` | The name their certificate must be for. | any certificate of that authority |
 //!
 //! It runs until it is stopped.
 
@@ -75,11 +76,15 @@ fn run() -> Result<(), transport::Error> {
     let address = env::var("KMIP_LISTEN").unwrap_or_else(|_| "127.0.0.1:5696".into());
 
     // Like any TLS server, the listener presents a certificate. It accepts
-    // only servers whose own certificate is signed by the authority given:
-    // what arrives here is key material to trust.
-    let config = ListenerConfig::new()
+    // only servers whose own certificate is signed by the authority given and,
+    // if that authority signs others too, is for the name of the server: what
+    // arrives here is key material to trust.
+    let mut config = ListenerConfig::new()
         .identity_files(variable("KMIP_CERT")?, variable("KMIP_KEY")?)
         .ca_file(variable("KMIP_CA")?);
+    if let Ok(name) = env::var("KMIP_SERVER_NAME") {
+        config = config.server_name(name);
+    }
     let listener = Listener::bind(address, &config)?;
     println!("listening on {}", listener.local_addr()?);
 

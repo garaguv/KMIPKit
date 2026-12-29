@@ -5,6 +5,7 @@ package agility
 import "C"
 
 import (
+	"fmt"
 	"runtime/cgo"
 	"time"
 	"unsafe"
@@ -40,6 +41,17 @@ type Connection struct {
 	// Trace nor a RequestHook, which are of a client. Their Profile is one
 	// built in, or loaded with LoadProfileFile.
 	Options *kmipkit.Options
+}
+
+// Format writes the connection for every verb of fmt: its Options, if it has
+// them, with their secrets as <redacted>.
+func (c Connection) Format(f fmt.State, verb rune) {
+	if c.Options != nil {
+		_, _ = fmt.Fprintf(f, fmt.FormatString(f, verb), *c.Options)
+		return
+	}
+	type fields Connection
+	_, _ = fmt.Fprintf(f, fmt.FormatString(f, verb), fields(c))
 }
 
 // withC calls use with c as the library takes it, which lives until use
@@ -284,15 +296,18 @@ type StoreOptions struct {
 	Every time.Duration
 	// Floor is what no version may be weaker than; nil: none.
 	Floor *Policy
-	// SignedBy are the keys every policy must be signed by; none: no
-	// signature asked for.
+	// SignedBy are the keys every policy must be signed by; nil: no signature
+	// is asked for. An empty list that is not nil is an *Error of
+	// StatusInvalidArgument, but one that nothing was appended to is nil: look
+	// at its length if it is read from somewhere.
 	SignedBy []*TrustedKey
 	// ReconnectShortest and ReconnectLongest are the waits before
 	// connecting again to a central server; 0: 1 second and 5 minutes.
 	ReconnectShortest time.Duration
 	ReconnectLongest  time.Duration
 	// RememberSerials is a file where the serial of each policy is kept,
-	// so that none goes down across restarts; "": none.
+	// so that none goes down across restarts; "": none. From 1.6.0 on the
+	// processes of one program may give the same file; two programs, two files.
 	RememberSerials string
 	// WhenUnavailable is what it does while a policy cannot be had.
 	WhenUnavailable Unavailable
@@ -307,7 +322,8 @@ const (
 	// ChangeInvalid: a new version is invalid, or below the floor: the
 	// previous one stays.
 	ChangeInvalid ChangeKind = 2
-	// ChangeUnavailable: the policy cannot be had.
+	// ChangeUnavailable: the policy cannot be had, or the serial of its new
+	// version cannot be written.
 	ChangeUnavailable ChangeKind = 3
 	// ChangeAvailable: it can be had again, unchanged.
 	ChangeAvailable ChangeKind = 4
@@ -360,7 +376,7 @@ func NewStore(source *Source, options *StoreOptions) (*Store, error) {
 	if options == nil {
 		options = &StoreOptions{}
 	}
-	keys, release, err := trusted(options.SignedBy)
+	keys, release, err := signers(options.SignedBy, "SignedBy")
 	if err != nil {
 		return nil, err
 	}

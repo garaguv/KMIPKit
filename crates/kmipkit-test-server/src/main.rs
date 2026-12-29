@@ -14,7 +14,8 @@
 //! encrypted with the passphrase `kmipkit test passphrase`,
 //! client-encrypted.key, and the server's in server-encrypted.key and, with
 //! its certificate, in server.p12; and two revocation lists of the authority,
-//! ca.crl, with nothing in it, and revoked.crl, with the server's certificate;
+//! ca.crl, with nothing in it, and revoked.crl, with the server's certificate
+//! and the client's, which have the same number;
 //! and of two more clients, other.pem, and ended.pem, which ended yesterday),
 //! prints one line
 //! `ready <tls port> <https port>`, and then answers each line it reads on
@@ -94,6 +95,15 @@
 //! gives one object at most and says how many there are, and which takes a *Name* that
 //! another object has, and is answered with `first-alone <port>`: what the tests of the
 //! secrets in the configuration ask.
+//!
+//! The line `endless` starts, each time, a server like the first whose *Locate* gives, in
+//! each page, one object that it had not given, and is answered with `endless <port>`: what
+//! the tests of the time limit of an inventory ask.
+//!
+//! The line `any-name <milliseconds>` starts, each time, a server like the first whose
+//! *Locate* gives every object, whatever *Name* it is asked for, and which takes so long to
+//! answer each *Get Attributes*, and is answered with `any-name <port>`: what the tests of
+//! the secrets in the configuration ask.
 //!
 //! The line `post-quantum` starts, the first time, a server like the first
 //! but of KMIP 3.0, which makes ML-DSA-65 and ML-KEM-768 key pairs, signs,
@@ -213,6 +223,7 @@ mod servers;
 
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 use std::{env, fs, io};
 
 use fake::moving::Moves;
@@ -445,6 +456,23 @@ fn main() {
                 (state.longest_page, state.repeats_names) = (1, true);
                 drop(state);
                 let answer = format!("first-alone {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            _ if line == "endless" => {
+                let server = servers::serve(&certificates, 0);
+                server.state.lock().unwrap().never_ends = true;
+                let answer = format!("endless {}", server.port);
+                authorities.push(server);
+                answer
+            }
+            Some(("any-name", milliseconds)) => {
+                let server = servers::serve(&certificates, 0);
+                let mut state = server.state.lock().unwrap();
+                state.locates_names = fake::NameSearch::Ignored;
+                state.attributes_take = Duration::from_millis(milliseconds.parse().unwrap());
+                drop(state);
+                let answer = format!("any-name {}", server.port);
                 authorities.push(server);
                 answer
             }

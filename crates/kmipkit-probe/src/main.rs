@@ -4,7 +4,8 @@
 //! guide.
 //!
 //! Ctrl-C or SIGTERM stops the measuring and runs the cleanup, to its end: a
-//! second one does not cut it. A process that is killed leaves the ledger,
+//! second one does not cut it. (`--cleanup` ends while no server has answered
+//! it.) A process that is killed leaves the ledger,
 //! with which `--cleanup` finishes.
 
 mod logs;

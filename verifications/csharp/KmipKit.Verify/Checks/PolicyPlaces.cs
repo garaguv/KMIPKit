@@ -226,6 +226,8 @@ internal static class PolicyPlaces
                 Policy.FromSignedYaml(File.ReadAllText(path), signers).Dispose();
                 return;
             }
+            // None signs nothing: a store that asks for no signature is not this check.
+            Session.Ensure(signers.Count > 0, "--policy-signers has no public key");
             using var store = new Store(Source.Folder(path),
                 new StoreOptions { Every = TimeSpan.FromHours(1), SignedBy = signers });
             using Guard guard = store.Guard(Mode.Enforce);

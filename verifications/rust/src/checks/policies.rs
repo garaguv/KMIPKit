@@ -799,6 +799,8 @@ fn rotation(s: &mut Session) {
     //     <AttributeReference type="Enumeration" value="CryptographicAlgorithm"/>
     //     <AttributeReference type="Enumeration" value="CryptographicLength"/>
     //     <AttributeReference type="Enumeration" value="CryptographicUsageMask"/>
+    //     <AttributeReference type="Enumeration" value="Sensitive"/>
+    //     <AttributeReference type="Enumeration" value="Extractable"/>
     //     <AttributeReference type="Enumeration" value="InitialDate"/>
     //     <AttributeReference type="Enumeration" value="ActivationDate"/>
     //     <AttributeReference type="Enumeration" value="ProtectStopDate"/>

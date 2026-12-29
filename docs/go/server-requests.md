@@ -80,6 +80,8 @@ it accepts:
 //	KMIP_CA                PEM file with the authority that      required
 //	                       signed the certificates of the
 //	                       servers to accept.
+//	KMIP_SERVER_NAME       The name their certificate must be    any of that
+//	                       for.                                  authority
 //
 // It runs until it is stopped. It uses nothing of the other examples.
 package main
@@ -132,13 +134,19 @@ func run() error {
 	}
 
 	// Like any TLS server, the listener presents a certificate. It accepts
-	// only servers whose own certificate is signed by the authority given:
-	// what arrives here is key material to trust.
+	// only servers whose own certificate is signed by the authority given and,
+	// if that authority signs others too, is for the name of the server: what
+	// arrives here is key material to trust.
+	var names []string
+	if name := os.Getenv("KMIP_SERVER_NAME"); name != "" {
+		names = append(names, name)
+	}
 	listener, err := kmipkit.Listen(&kmipkit.ListenerOptions{
 		Address:         address,
 		CertificateFile: required("KMIP_CERT"),
 		KeyFile:         required("KMIP_KEY"),
 		CAFile:          required("KMIP_CA"),
+		ServerNames:     names,
 	})
 	if err != nil {
 		return err
@@ -257,11 +265,43 @@ The functions run on the goroutine that called `Serve`, inside that call:
 A listener is a TLS server, made by `kmipkit.Listen` with
 `*kmipkit.ListenerOptions`. It must be given a certificate to present and
 the authority that signed the certificates of the servers it accepts;
-without either, `Listen` fails with `StatusConfiguration`. **Only a server
-with a certificate of that authority gets in**: what arrives here is key
+without either, `Listen` fails with `StatusConfiguration`. Whoever has no
+certificate of that authority does not get in: what arrives here is key
 material to trust. `InsecureAcceptAnyone` accepts whoever connects, for
 tests; `options.VerifiesClients()` says whether a listener with the options
 asks for that certificate: true unless it is set (from 1.4.0 on).
+
+> [!WARNING]
+> **Every certificate of that authority gets in**, not only the one of the KMS. If the
+> authority also signs the certificates of the clients of the KMS, each of them can push
+> keys to this program. Say which servers are expected with `ServerNames` (from
+> 1.6.0 on), or give an authority that signs nothing else.
+
+```go
+func onlyTheKMS(options *kmipkit.ListenerOptions) {
+	options.CAFile = "kms-ca.pem"
+	options.ServerNames = []string{"kms-1.example.com", "kms-2.example.com"}
+	options.CRLFile = "kms-ca.crl"
+}
+```
+
+`ServerNames` takes host names and IP addresses, and a certificate for any of them is
+enough. They are looked for as a client looks for the name of its server: in the
+*Subject Alternative Name* of the certificate, or in its *Common Name* if it has no
+host name there.
+
+`CRLFile`, or `CRLPEM` in memory, has the revocation lists of the authorities
+of the chain, as [for a client](../tls-recipes.md#revoked-certificates): whose
+certificate is in one does not get in. The file is read again for each connection.
+Replace it before its *Next Update*: **with a list that has ended, or a file that
+cannot be used, nobody gets in**. Without them nothing looks at whether a
+certificate was revoked. From 1.6.0 on.
+
+At most 64 servers may be in their TLS handshake at once (`MaxHandshakes`), and
+16 from one address (`MaxHandshakesPerAddress`): who connects past that is
+closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same
+address, raise the second. Many addresses can still take them all: keep the port
+behind a firewall where others than the servers can reach it. From 1.6.0 on.
 
 Every field of `ListenerOptions` and its default is in
 [settings](settings.md#a-listener); TLS is OpenSSL's, as for a client, with
@@ -348,10 +388,10 @@ as many threads as servers connected.
 ### The handshake apart
 
 `Accept` does two things: it waits for a server to connect, and makes
-the TLS handshake with it. A server that connects and says nothing holds that
-call for as long as the handshake may take
-(`ListenerOptions.HandshakeTimeout`). From 1.4.0 on `Incoming` only waits, and
-gives an `*Incoming`: its `Peer()` is the address of the server, and its
+the TLS handshake with it. The handshakes of several servers go on beside each other: one that
+connects and says nothing holds no other. From 1.4.0 on `Incoming` only waits, and
+gives an `*Incoming`, for a program that looks at who connected first: its `Peer()`
+is the address of the server, and its
 `Handshake()`, in a goroutine of its own, gives the `*Connection`:
 
 ```go
@@ -466,9 +506,8 @@ func acceptUntilDone(ctx context.Context, listener *kmipkit.Listener, handler *k
 }
 ```
 
-A handshake under way when the listener is closed is finished first, within
-`ListenerOptions.HandshakeTimeout` (the `Timeout`, if not set). `Timeout`
-also bounds how long `Serve` waits for
+The servers whose handshake was under way when the listener is closed are closed.
+`ListenerOptions.Timeout` bounds how long `Serve` waits for
 a server's next request (30 seconds unless said otherwise; negative: for
 ever): past it, `Serve` fails with `StatusTimeout`. So it does when a whole
 message takes longer than `ListenerOptions.MessageTimeout` (120 seconds, or
@@ -545,6 +584,11 @@ func answer(handler *kmipkit.Handler, requestMessage []byte) ([]byte, error) {
 *Time Stamp* of the response (zero: now), and `MaxMessageSize` and `MaxDepth`,
 the limits the request is read with (0: 16 MiB and 64 levels). A request over
 them is answered with *Invalid Message*.
+The request may have 262,144 items, or one for each 64 bytes of
+`MaxMessageSize` if that is more, which this call does not change. From 1.6.0
+on the answer has at most the bytes that the *Maximum Response Size* of the
+request says, and at most `MaxMessageSize`, or 64 KiB if that is more: what
+does not fit is refused with *Response Too Large*.
 
 On a connection of a listener, `Receive()` and `Reply(response)` do what `Serve`
 does, one message at a time: for a program that does something between two of

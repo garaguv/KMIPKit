@@ -113,6 +113,9 @@ struct EnvelopeState {
     Id key{};
     /// Calls share the envelope; a setting has it alone.
     mutable std::shared_mutex mutex;
+    /// Held while a setting changes, once it has the envelope alone, and while the data keys are
+    /// cleared: that waits for neither the calls running nor a setting that waits for them.
+    std::mutex changing;
     ~EnvelopeState() noexcept {
         if (handle != nullptr) {
             kmip_envelope_free(handle);
@@ -167,11 +170,16 @@ private:
 };
 
 /// The envelope for a setting, after the calls running; not from a function that one of them calls.
-std::unique_lock<std::shared_mutex> alone(detail::EnvelopeState& state) {
+struct Alone {
+    std::unique_lock<std::shared_mutex> from_calls;
+    std::unique_lock<std::mutex> from_clearing;
+};
+
+Alone alone(detail::EnvelopeState& state) {
     if (detail::Inside::of(&state)) {
         detail::throw_inside("Envelope");
     }
-    return std::unique_lock(state.mutex);
+    return Alone{std::unique_lock(state.mutex), std::unique_lock(state.changing)};
 }
 } // namespace
 
@@ -230,9 +238,10 @@ Envelope& Envelope::cache_data_keys(std::size_t entries, std::chrono::millisecon
 }
 
 void Envelope::clear_data_keys() {
-    const Sharing sharing(live(state_));
+    const auto state = live(state_);
+    const std::lock_guard lock(state->changing);
     kmip_error* error = nullptr;
-    check(kmip_envelope_clear_data_keys(open_handle(state_), &error), &error);
+    check(kmip_envelope_clear_data_keys(open_handle(state), &error), &error);
 }
 
 std::vector<std::uint8_t> Envelope::seal(
@@ -400,6 +409,20 @@ BlindIndex::BlindIndex(const Envelope& envelope, Client& client,
         &error);
 }
 
+BlindIndex::BlindIndex(std::unique_ptr<detail::BlindIndexState> state) noexcept : state_(std::move(state)) {}
+
+BlindIndex BlindIndex::open_bound(const Envelope& envelope, Client& client,
+    std::span<const std::uint8_t> sealed_key, std::string_view context) {
+    auto opened = std::make_unique<detail::BlindIndexState>();
+    const Sharing sharing(live(envelope.state_));
+    const detail::Use use(client.state_);
+    kmip_error* error = nullptr;
+    check(kmip_blind_index_open_bound(open_handle(envelope.state_), use.handle(), sealed_key.data(),
+              sealed_key.size(), bytes(context), context.size(), &opened->handle, &error),
+        &error);
+    return BlindIndex(std::move(opened));
+}
+
 BlindIndex::BlindIndex(BlindIndex&& other) noexcept = default;
 BlindIndex& BlindIndex::operator=(BlindIndex&& other) noexcept = default;
 BlindIndex::~BlindIndex() noexcept = default;
@@ -410,6 +433,30 @@ std::vector<std::uint8_t> BlindIndex::new_key(const Envelope& envelope, Client& 
     Buffer out(false);
     kmip_error* error = nullptr;
     check(kmip_blind_index_new_key(open_handle(envelope.state_), use.handle(), &out.buffer, &error), &error);
+    return {out.buffer.data, out.buffer.data + out.buffer.len};
+}
+
+std::vector<std::uint8_t> BlindIndex::new_key(
+    const Envelope& envelope, Client& client, std::string_view context) {
+    const Sharing sharing(live(envelope.state_));
+    const detail::Use use(client.state_);
+    Buffer out(false);
+    kmip_error* error = nullptr;
+    check(kmip_blind_index_new_key_for(open_handle(envelope.state_), use.handle(), bytes(context),
+              context.size(), &out.buffer, &error),
+        &error);
+    return {out.buffer.data, out.buffer.data + out.buffer.len};
+}
+
+std::vector<std::uint8_t> BlindIndex::bind_key(const Envelope& envelope, Client& client,
+    std::span<const std::uint8_t> sealed_key, std::string_view context) {
+    const Sharing sharing(live(envelope.state_));
+    const detail::Use use(client.state_);
+    Buffer out(false);
+    kmip_error* error = nullptr;
+    check(kmip_blind_index_bind_key(open_handle(envelope.state_), use.handle(), sealed_key.data(),
+              sealed_key.size(), bytes(context), context.size(), &out.buffer, &error),
+        &error);
     return {out.buffer.data, out.buffer.data + out.buffer.len};
 }
 

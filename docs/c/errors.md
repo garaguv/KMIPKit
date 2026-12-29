@@ -41,7 +41,7 @@ says what to do about each). 100, 101 and 102 are the header's own.
 | 1 | `KMIP_STATUS_CONFIGURATION` | A setting cannot be used: a certificate or key that cannot be read, a cipher list that is refused, a host that is not a name or an address alone (`kms.example.com:5696`). From an [envelope](envelope.md): a setting out of its bounds, a KMS key it does not accept, a file or a stream it cannot read or write. | No, but for `kmip_signing_key_sign` and `kmip_jws_key_sign` when the signature cannot be checked here, or the server gave something that is not a public key: the server was asked, and may have signed. `kmip_error_nothing_was_sent` says true there too. |
 | 2 | `KMIP_STATUS_CONNECTION` | The connection could not be opened, or was lost. | Perhaps. |
 | 3 | `KMIP_STATUS_TIMEOUT` | The server did not answer in the time allowed (`timeout_ms` for each read and write, `exchange_timeout_ms` for a whole exchange). From `kmip_listener_accept`: no server connected in the accept timeout (`accept_timeout_ms`, 5 minutes by default); the listener is still usable, accept again. | Perhaps (nothing, from `kmip_listener_accept`, or if it was the connection or its TLS handshake that took too long: `kmip_error_nothing_was_sent`). |
-| 4 | `KMIP_STATUS_TLS` | The TLS handshake failed. | No. |
+| 4 | `KMIP_STATUS_TLS` | The TLS handshake failed. From `kmip_listener_accept`: of one server that connected; the listener is still usable, accept again. | No. |
 | 5 | `KMIP_STATUS_INVALID_REQUEST` | The request is not one KMIP allows in the connection's version, is too large, cannot be written in the connection's XML (a control character in a text), or uses what the declared product lacks. | No. |
 | 6 | `KMIP_STATUS_INVALID_RESPONSE` | What the server answered is not a valid KMIP response: not valid TTLV, not KMIP in the connection's JSON or XML (a name KMIP does not define, an answer in another KMIP version), or a field the version does not have; or it is about another object than the one the request named (`identifier_check`, [options](options.md#a-response-about-another-object)). | Yes: the server may have done it. |
 | 7 | `KMIP_STATUS_SERVER` | The server refused or failed. The error has its *Result Status*, *Result Reason* and *Result Message*. | Yes. |
@@ -151,7 +151,7 @@ the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative).
 
 | Fields | When | What |
 |---|---|---|
-| `requested_identifier`, `answered_identifier` | The answer is about another object. | The identifier the request named, and the one the answer carries. |
+| `requested_identifier`, `answered_identifier` | The answer is about another object. | The identifier the request named, and the one the answer carries, whole: the message has the first 128 characters of each. |
 | `unreadable_attributes` | The answer has attributes that are not as KMIP defines them. | Their tags. |
 | `server_versions` | The server has no version of KMIP in common with the client. | Those it offered: `"1.4"`. |
 | `waited_ms` | Every connection of the pool was in use. | How long the call waited, in whole milliseconds: 0 if it was less than one. |
@@ -180,6 +180,7 @@ the failure is null, empty or 0 (`waited_ms` and `ttlv_offset`: negative).
 | `KMIP_TTLV_PROBLEM_INVALID_UTF8` | A text is not UTF-8. |
 | `KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN` | What a structure contains does not end where it does. |
 | `KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE` | The message does not start with a structure. |
+| `KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS` | The message has more items than `max_message_items`. From 1.6.0 on. |
 
 ```c
 const kmip_error_values *values = kmip_error_get_values(error);

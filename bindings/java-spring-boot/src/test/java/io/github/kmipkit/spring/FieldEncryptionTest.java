@@ -7,6 +7,7 @@ import io.github.kmipkit.BlindIndex;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.Envelope;
+import io.github.kmipkit.ErrorKind;
 import io.github.kmipkit.KmipException;
 import io.github.kmipkit.Pool;
 import io.github.kmipkit.spring.jpa.EncryptedBytesConverter;
@@ -28,12 +29,15 @@ import jakarta.persistence.criteria.CriteriaQuery;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import org.hibernate.annotations.Immutable;
 import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.Test;
@@ -302,6 +306,46 @@ class FieldEncryptionTest {
             .noneMatch(sql -> sql.contains("ES91"));
     }
 
+    /** What {@code KmipFieldEncryption.index} gives, or its failure, to so many threads at once. */
+    private static List<Object> indexes(int threads) throws InterruptedException {
+        List<Object> all = Collections.synchronizedList(new ArrayList<>());
+        List<Thread> running = Stream.generate(() -> Thread.ofPlatform().start(() -> {
+            try {
+                all.add(KmipFieldEncryption.index("customers.threads"));
+            } catch (KmipException failure) {
+                all.add(failure.kind());
+            }
+        })).limit(threads).toList();
+        for (Thread each : running) {
+            each.join();
+        }
+        return all;
+    }
+
+    @Test
+    void nobodyWaitsForAnotherToOpenAnIndex() {
+        String[] key = new String[1];
+        runner().run(context -> key[0] = KmipKitAutoConfigurationTest.aesKey(context.getBean(Pool.class)));
+        runner().withPropertyValues("kmipkit.pool.size=1", "kmipkit.pool.wait=1s").run(spring -> {
+            Pool pool = spring.getBean(Pool.class);
+            Envelope envelope = new Envelope(key[0]);
+            try {
+                try (Client client = pool.get()) {
+                    KmipFieldEncryption.use(envelope, pool, List.of(BlindIndex.newKey(envelope, client)));
+                    // Each has the limit of the pool, and not that of all those before it.
+                    long start = System.nanoTime();
+                    assertThat(indexes(5)).hasSize(5).containsOnly(ErrorKind.POOL_TIMEOUT);
+                    assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(3));
+                }
+                List<Object> same = indexes(5);
+                assertThat(same).hasSize(5).containsOnly(same.get(0));
+                assertThat(((BlindIndex) same.get(0)).fingerprint("x")).hasSize(64);
+            } finally {
+                KmipFieldEncryption.forget(envelope, pool);
+            }
+        });
+    }
+
     @Test
     void textThatIsNotUnicodeIsRefused() {
         assertThatThrownBy(() -> new IbanConverter().convertToDatabaseColumn("ES91 \ud800"))
@@ -494,6 +538,49 @@ class FieldEncryptionTest {
                 .run(spring -> assertThat(spring).getFailure().rootCause()
                     .hasMessageStartingWith("kmipkit.envelope.index-keys: not in base64: "));
         }
+    }
+
+    /** Each column has its key, which opens for no other; a column without one has those of all. */
+    @Test
+    void aColumnHasTheKeyOfItsFingerprints() {
+        byte[] iban = "customers.iban".getBytes(StandardCharsets.UTF_8);
+        String[] settings = new String[5];
+        runner().run(context -> {
+            Pool pool = context.getBean(Pool.class);
+            settings[0] = KmipKitAutoConfigurationTest.aesKey(pool);
+            try (Client client = pool.get(); Envelope envelope = new Envelope(settings[0])) {
+                Base64.Encoder base64 = Base64.getEncoder();
+                byte[] ofAny = BlindIndex.newKey(envelope, client);
+                byte[] next = BlindIndex.newKey(envelope, client, iban);
+                settings[1] = base64.encodeToString(ofAny);
+                settings[2] = base64.encodeToString(BlindIndex.bindKey(envelope, client, ofAny, iban));
+                settings[3] = base64.encodeToString(next);
+                try (BlindIndex index = new BlindIndex(envelope, client, ofAny, iban)) {
+                    settings[4] = index.fingerprint("x");
+                }
+            }
+        });
+        String of = "kmipkit.envelope.column-index-keys";
+        runner().withPropertyValues("kmipkit.envelope.key=" + settings[0], "kmipkit.envelope.index-keys=" + settings[1],
+            of + "[customers.iban][0]=" + settings[2], of + "[customers.iban][1]=" + settings[3],
+            of + "[customers.note]=" + settings[2], of + "[customers.photo]=" + settings[1]).run(spring -> {
+                // The key that was bound gives the fingerprints it gave.
+                assertThat(KmipFieldEncryption.index("customers.iban").fingerprint("x")).isEqualTo(settings[4]);
+                assertThat(KmipFieldEncryption.index("customers.iban", 1).fingerprint("x")).hasSize(64)
+                    .isNotEqualTo(settings[4]);
+                assertThat(KmipFieldEncryption.index("customers.other").fingerprint("x")).hasSize(64);
+                // That of another column, and one of no column.
+                for (String column : List.of("customers.note", "customers.photo")) {
+                    assertThatThrownBy(() -> KmipFieldEncryption.index(column))
+                        .isInstanceOfSatisfying(KmipException.class,
+                            refused -> assertThat(refused.kind()).isEqualTo(ErrorKind.INTEGRITY));
+                }
+                assertThatThrownBy(() -> KmipFieldEncryption.index("customers.iban", 2))
+                    .hasMessageContaining("kmipkit.envelope.column-index-keys[customers.iban]");
+            });
+        runner().withPropertyValues("kmipkit.envelope.key=" + settings[0], of + "[customers.iban]=a_b-")
+            .run(spring -> assertThat(spring).getFailure().rootCause()
+                .hasMessageStartingWith("kmipkit.envelope.column-index-keys[customers.iban]: not in base64: "));
     }
 
     @Test

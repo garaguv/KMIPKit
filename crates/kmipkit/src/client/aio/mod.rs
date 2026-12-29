@@ -18,6 +18,7 @@ use super::Retry;
 use super::Verdict;
 use super::batch::Sealed;
 use super::core::{self, Core};
+use super::failure_of;
 use super::hook::Hook;
 use super::trace::Tracer;
 use super::{Batch, BatchResults, Call, ClientBuilder, Connection, Error, Event, Requests};
@@ -516,7 +517,7 @@ impl Client {
         naming: Option<&Naming>,
         limit: Option<Option<Duration>>,
     ) -> Result<Received, transport::Error> {
-        let mut failures = 0;
+        let (mut failures, mut reached) = (0, None);
         loop {
             let (error, sent) = match self.carry_once(request, naming, limit).await {
                 Ok(Received { ttlv, text }) => {
@@ -538,8 +539,13 @@ impl Client {
             };
             let may_repeat = self.connector.is_some() && (repeatable || !sent);
             match self.core.repeat_after(&error, may_repeat, &mut failures) {
-                Some(pause) => tokio::time::sleep(pause).await,
-                None => return Err(error),
+                Some(pause) => {
+                    if sent {
+                        reached = Some(error);
+                    }
+                    tokio::time::sleep(pause).await;
+                }
+                None => return Err(failure_of(&self.core, error, sent, reached)),
             }
         }
     }

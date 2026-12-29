@@ -1085,6 +1085,7 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
 - [Versions and releases](../releases.md)
   - [Upgrading from 1.4.0 to 1.5.0](../upgrading-to-1.5.0.md)
   - [Upgrading from 1.5.0 to 1.5.1](../upgrading-to-1.5.1.md)
+  - [Upgrading from 1.5 to 1.6.0](../upgrading-to-1.6.0.md)
   - [Changelog: Rust](../../crates/kmipkit/CHANGELOG.md)
   - [Changelog: C](../../crates/kmipkit-ffi/CHANGELOG.md)
   - [Changelog: Java](../../bindings/java/CHANGELOG.md)
@@ -1205,3 +1206,4 @@ The pages of the operations are written by `cargo xtask operation-pages`. -->
   - [0085. Revocation lists from memory, and the settings of TLS checked before connecting](../decisions/0085-revocation-lists-from-memory.md)
   - [0086. Crypto-agility does the same in the eight languages](../decisions/0086-one-behaviour-of-crypto-agility.md)
   - [0087. The OpenSSL inside the packages is one that OpenSSL supports](../decisions/0087-the-openssl-inside-has-support.md)
+  - [0089. Who a listener lets in, and how many at once](../decisions/0089-who-a-listener-lets-in.md)

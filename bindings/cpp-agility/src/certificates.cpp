@@ -75,15 +75,18 @@ Renewed renewed_in(const detail::Done& done) {
 // What each function does, with a `detail::Now` or a `detail::Later`.
 
 template <typename By>
-auto certificates_by(const By& by, std::chrono::seconds within, std::uint32_t page_size) {
+auto certificates_by(
+    const By& by, std::chrono::seconds within, std::uint32_t page_size,
+    std::chrono::milliseconds time_limit) {
     if (within.count() < 0) {
         detail::fail(Status::InvalidArgument, "the time is negative");
     }
+    const auto options = detail::c_listing(page_size, time_limit);
     return by(
         false,
         [&](std::uint32_t version, auto** out, auto** error) {
-            return kmip_agility_certificates_start(
-                static_cast<std::uint64_t>(within.count()), page_size, version, out, error);
+            return kmip_agility_certificates_start_with(
+                static_cast<std::uint64_t>(within.count()), &options, version, out, error);
         },
         certificates_in);
 }
@@ -117,14 +120,17 @@ auto renew_by(const By& by, const Id& certificate, const RenewOptions& options) 
 } // namespace
 
 CertificateInventory certificates(
-    Client& client, std::chrono::seconds within, std::uint32_t page_size) {
-    return certificates_by(detail::Now{client}, within, page_size);
+    Client& client, std::chrono::seconds within, std::uint32_t page_size,
+    std::chrono::milliseconds time_limit) {
+    return certificates_by(detail::Now{client}, within, page_size, time_limit);
 }
 
 std::future<CertificateInventory> certificates_async(
-    AsyncPool& pool, std::chrono::seconds within, std::uint32_t page_size, std::stop_token stop) {
+    AsyncPool& pool, std::chrono::seconds within, std::uint32_t page_size, std::stop_token stop,
+    std::chrono::milliseconds time_limit) {
     return detail::later([&] {
-        return certificates_by(detail::Later{pool, std::move(stop)}, within, page_size);
+        return certificates_by(
+            detail::Later{pool, std::move(stop)}, within, page_size, time_limit);
     });
 }
 

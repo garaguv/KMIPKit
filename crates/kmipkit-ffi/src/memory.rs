@@ -188,7 +188,8 @@ pub unsafe extern "C" fn kmip_buffer_free(buffer: *mut kmip_buffer) {
     })
 }
 
-/// Frees text the library returned as `char *`. Null is accepted.
+/// Frees text the library returned as `char *`, and erases it: it may be a
+/// password (`kmip_item_copy_text`). Null is accepted.
 ///
 /// # Safety
 /// `text` is null or text this library returned for the caller to free.
@@ -197,7 +198,8 @@ pub unsafe extern "C" fn kmip_string_free(text: *mut c_char) {
     guard_void(|| {
         if !text.is_null() {
             // SAFETY: made by `CString::into_raw` in `owned_text`.
-            drop(unsafe { CString::from_raw(text) });
+            let text = unsafe { CString::from_raw(text) };
+            drop(Zeroizing::new(text.into_bytes_with_nul()));
         }
     })
 }
@@ -211,8 +213,22 @@ pub(crate) fn owned_text(text: &str) -> *mut c_char {
 /// the rest would be lost. Not for an identifier, which would then name
 /// another object (`convert::put::id` refuses it).
 pub(crate) fn c_string(text: &str) -> CString {
-    CString::new(text.replace('\0', &char::REPLACEMENT_CHARACTER.to_string()))
-        .expect("no zero byte is left")
+    CString::from_vec_with_nul(c_bytes(text)).expect("the only zero byte is the last")
+}
+
+/// The bytes of [`c_string`], in the exact room: to grow, or to shrink, would
+/// leave a copy of a secret behind.
+fn c_bytes(text: &str) -> Vec<u8> {
+    let zeros = text.bytes().filter(|byte| *byte == 0).count();
+    let mut bytes = Vec::with_capacity(text.len() + 2 * zeros + 1);
+    for (at, part) in text.split('\0').enumerate() {
+        if at > 0 {
+            bytes.extend_from_slice(char::REPLACEMENT_CHARACTER.to_string().as_bytes());
+        }
+        bytes.extend_from_slice(part.as_bytes());
+    }
+    bytes.push(0);
+    bytes
 }
 
 /// C text that lives as long as the program, for names the library knows.
@@ -375,16 +391,7 @@ impl kmip_owner {
 
     /// Keeps a copy of `text` as C text, as [`c_string`] makes it.
     pub(crate) fn text(&mut self, text: &str) -> *const c_char {
-        // The exact room: to grow would leave a copy of a secret behind.
-        let zeros = text.bytes().filter(|byte| *byte == 0).count();
-        let mut bytes = Zeroizing::new(Vec::with_capacity(text.len() + 2 * zeros + 1));
-        for (at, part) in text.split('\0').enumerate() {
-            if at > 0 {
-                bytes.extend_from_slice(char::REPLACEMENT_CHARACTER.to_string().as_bytes());
-            }
-            bytes.extend_from_slice(part.as_bytes());
-        }
-        bytes.push(0);
+        let bytes = Zeroizing::new(c_bytes(text));
         let pointer = bytes.as_ptr();
         self.kept.push(Box::new(bytes));
         pointer.cast()
@@ -674,6 +681,9 @@ mod tests {
             // SAFETY: the owner is alive.
             assert_eq!(unsafe { CStr::from_ptr(owner.text(given)) }, read);
             assert_eq!(&*c_string(given), read);
+            // No room to give back, which would move the text and leave a copy.
+            let bytes = c_bytes(given);
+            assert_eq!(bytes.len(), bytes.capacity());
         }
     }
 

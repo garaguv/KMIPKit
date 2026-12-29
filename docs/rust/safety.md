@@ -123,9 +123,10 @@ For a request that must not be done twice, find out before sending it again
 Everything read from the network is bounded and parsed into errors:
 
 - A response larger than 16 MiB or nested deeper than 64 levels is refused
-  before memory is set aside for it (`.limits(..)` changes both; no
-  depth above 128 is accepted, whatever the limits say, so that a message
-  cannot overflow the stack that reads it).
+  before memory is set aside for it, and one with more than 262,144 items
+  before they are kept (`.limits(..)` changes the three; no depth above 128 is
+  accepted, whatever the limits say, so that a message cannot overflow the
+  stack that reads it).
 - A response that is not valid KMIP is an error
   (`ErrorKind::InvalidResponse`), never skipped over in silence.
 - The server's certificate is verified, and its name, unless the program
@@ -137,7 +138,8 @@ The parsers are fuzzed; what that covers and what it does not is in
 The crate has one file with `unsafe` code,
 [`src/module.rs`](../../crates/kmipkit/src/module.rs) (from 1.5.0 on), which asks OpenSSL for the state
 of its FIPS module, for a nonce made inside it, for a key derivation and to add a revocation list
-that you give as text, and reads nothing of a server; the lint `unsafe_code = "deny"` refuses it
+that you give as text, and reads nothing of a server. From 1.6.0 on it also asks the system whether the
+program has more rights than who started it. The lint `unsafe_code = "deny"` refuses it
 anywhere else. The rest of OpenSSL, which is C, is reached through the `openssl` crate
 ([security.md](../evaluating/security.md#unsafe-and-the-boundary-with-other-languages)).
 
@@ -157,7 +159,7 @@ the program's to erase.
 |---|---|
 | `{:?}` of a `Secret`, or of a request or response that has one | `<redacted>` in its place. |
 | `{:?}` of a `Credential`, a `Ticket`, a `TlsConfig` | No password, key or ticket value. |
-| A trace event, `call.preview()`, `codec::describe(..)` | Every byte string and big integer as its size, passwords hidden. Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\n`), so that a text cannot pass for another item. |
+| A trace event, `call.preview()`, `codec::describe(..)` | Every byte string and big integer as its size, passwords hidden, and so is a text or a number that KMIP does not say what it is (that of a vendor's attribute, or under a tag that is not KMIP's). Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\n`), so that a text cannot pass for another item. |
 | A line of the library's logs, at any level ([diagnostics](diagnostics.md#the-librarys-logs)) | Messages as a trace shows them; hosts, names and identifiers. |
 | `{}` of an `Error`, `error.hint()`, `error.detail()` | What was wrong (a tag, a type, an HTTP header line, OpenSSL's reason) and what the server said (its *Result Message*). Not the values of a request or a response. |
 | `{:?}` of an `Error`, of an `UnreadAnswer` | The same, and of an answer kept because it could not be read only its encoding and sizes (`bytes: <redacted>`). |
@@ -167,14 +169,15 @@ the program's to erase.
 
 So: log errors, events and typed values freely; never log a raw tree, a
 raw message or a kept unread answer. The raw trees of a response (its
-`extensions` and `unread_attributes`, and the `fields` of a `PollResponse`)
-and the payloads of a `RequestMessage` or a `ResponseMessage` (what a request
-hook is given) show in its `{:?}` with the size of each byte string and big
-integer in its place, and passwords hidden. A few other typed values hold raw trees that their `{:?}` shows whole:
-`Attribute::Vendor`, `Attribute::Other`, the `vendor_specific` items of a
-*Server Information* and the `extensions` of `CallOptions`. Print those, and any
-tree taken out of a response, with `kmipkit::codec::describe`, which hides
-what may be secret.
+`extensions` and `unread_attributes`, and the `fields` of a `PollResponse`),
+the payloads of a `RequestMessage` or a `ResponseMessage` (what a request
+hook is given), and from 1.6.0 on those of `Attribute::Vendor` and
+`Attribute::Other`, of the `vendor_specific` items of a *Server Information* and
+of the `extensions` of `CallOptions`, show in the `{:?}` of what holds them with
+the size of each byte string and big
+integer in its place, and passwords hidden. A tree or a `ttlv::Value` taken out
+of any of them (the `attribute_value` of a vendor attribute) shows everything:
+print it with `kmipkit::codec::describe`, which hides what may be secret.
 
 **On the wire.** Everything travels inside TLS. A program that turns
 verification off (`insecure_skip_verification`) has encryption without

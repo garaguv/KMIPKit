@@ -188,6 +188,13 @@ pub struct FakeServer {
     /// Whether it refuses *Get Attributes* when the *Name* is asked for.
     /// False by default.
     pub refuses_names: bool,
+    /// How long it takes to answer *Get Attributes*. Nothing by default.
+    pub attributes_take: std::time::Duration,
+    /// Whether *Locate* gives one identifier more each time, of nothing and for ever,
+    /// and how long it takes to give each. No by default.
+    pub lists_for_ever: Option<fn(usize) -> std::time::Duration>,
+    /// How many it has given.
+    listed: usize,
     /// Whether it answers Create Key Pair (with keys that are not real ones)
     /// and Certify (with a certificate nobody could verify, whose subject is
     /// that of Cosmian's *Certificate Attributes*). False by default.
@@ -297,11 +304,16 @@ pub struct FakeServer {
     /// Whether Get Attributes sends the *Name* when it is not asked for, as a
     /// server that does not look at what is asked. False by default.
     pub sends_names: bool,
+    /// What the identifiers it gives begin with. `fake-` by default.
+    pub identifiers: &'static str,
     /// The most identifiers *Locate* answers with, whatever it is asked.
     pub longest_page: usize,
     /// Whether *Locate* does not look at *Offset Items*, nor says how many
     /// there are. False by default.
     pub ignores_offset_items: bool,
+    /// Whether each page of *Locate* has one object that it had not given, and
+    /// there is always another. False by default.
+    pub never_ends: bool,
     /// Whether *Locate* says how many there are in all. True by default.
     pub says_located_items: bool,
     /// The most objects *Locate* lets a client reach, whatever *Offset
@@ -342,6 +354,8 @@ pub struct FakeServer {
     /// Whether *Locate* does not look at an *Alternative Name* and gives those
     /// that do not have it, as Cosmian KMS 5.30.0 does.
     pub ignores_alternative_names: bool,
+    /// Whether it refuses a *Locate* with a *Storage Status Mask*.
+    pub refuses_storage: bool,
     /// Whether it gives an *Alternative Name* to who asks only for that. True by
     /// default.
     pub gives_names_alone: bool,
@@ -528,6 +542,9 @@ impl FakeServer {
             ignores_types: false,
             locates_twice: false,
             refuses_names: false,
+            attributes_take: std::time::Duration::ZERO,
+            lists_for_ever: None,
+            listed: 0,
             certifies: false,
             issues: false,
             issued_days: 365,
@@ -571,8 +588,10 @@ impl FakeServer {
             garbles: Vec::new(),
             refers: false,
             sends_names: false,
+            identifiers: "fake-",
             longest_page: usize::MAX,
             ignores_offset_items: false,
+            never_ends: false,
             says_located_items: true,
             furthest: usize::MAX,
             gives_sensitive: false,
@@ -588,6 +607,7 @@ impl FakeServer {
             keeps_alternative_names: true,
             locates_alternative_names: true,
             ignores_alternative_names: false,
+            refuses_storage: false,
             gives_names_alone: true,
             unreadable: Vec::new(),
             unreadable_whole: Vec::new(),
@@ -830,7 +850,10 @@ impl FakeServer {
                 self.import(fields, version)
             }
             Some(Operation::Get) => self.get(fields, version),
-            Some(Operation::GetAttributes) => self.get_attributes(fields, version),
+            Some(Operation::GetAttributes) => {
+                std::thread::sleep(self.attributes_take);
+                self.get_attributes(fields, version)
+            }
             Some(Operation::Locate) => self.locate(fields, version),
             Some(Operation::Activate) => self.activate(fields, version),
             Some(Operation::Revoke) => self.revoke(fields, version),
@@ -1245,6 +1268,8 @@ impl FakeServer {
     fn get(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = GetRequest::decode(fields, version).map_err(invalid)?;
         let id = self.target(request.unique_identifier)?;
+        let is_public = matches!(self.object(&id)?.object, ManagedObject::PublicKey(_));
+        let certified = (self.issues && is_public).then(|| self.certified(&id));
         let stored = self.object(&id)?;
         if is_destroyed(stored.state) {
             return Err(destroyed(&id));
@@ -1252,7 +1277,7 @@ impl FakeServer {
         if self.moves() {
             self.may_leave(&id, request.key_wrapping_specification.is_some())?;
         }
-        let mut object = stored.object.clone();
+        let mut object = certified.unwrap_or_else(|| stored.object.clone());
         let wrapped = |block: &KeyBlock| block.key_wrapping_data.is_some();
         if request.key_wrap_type == Some(KeyWrapType::NotWrapped.into())
             && object.key_block().is_some_and(wrapped)
@@ -1441,6 +1466,27 @@ impl FakeServer {
     /// from *Offset Items* and at most *Maximum Items* of them.
     fn locate(&mut self, fields: &[Ttlv], version: Version) -> Result<Vec<Ttlv>, Failure> {
         let request = LocateRequest::decode(fields, version).map_err(invalid)?;
+        if self.refuses_storage && request.storage_status_mask.is_some() {
+            let what = "Storage Status Mask is not supported".into();
+            return Err((ResultReason::FeatureNotSupported, what));
+        }
+        if let Some(takes) = self.lists_for_ever {
+            self.listed += 1;
+            std::thread::sleep(takes(self.listed));
+            let response = LocateResponse {
+                unique_identifiers: vec![format!("listed-{}", self.listed).into()],
+                ..Default::default()
+            };
+            return response.encode(version).map_err(invalid);
+        }
+        if self.never_ends {
+            let next = format!("endless-{}", request.offset_items.unwrap_or(0));
+            let response = LocateResponse {
+                unique_identifiers: vec![next.into()],
+                ..Default::default()
+            };
+            return response.encode(version).map_err(invalid);
+        }
         let date = |attribute: &Attribute| match attribute {
             Attribute::InitialDate(date) => Some(*date),
             _ => None,
@@ -1449,10 +1495,10 @@ impl FakeServer {
         let mut found: Vec<(u64, &String)> = self
             .objects
             .iter()
-            .filter(|(_, stored)| !is_destroyed(stored.state))
-            .filter(|(id, _)| {
+            .filter(|(id, stored)| {
                 let archived = self.archived.contains(id);
-                moving::is_asked(request.storage_status_mask, archived)
+                let destroyed = is_destroyed(stored.state);
+                moving::is_asked(request.storage_status_mask, archived, destroyed)
             })
             .filter(|(_, stored)| {
                 let all = stored.all_attributes();
@@ -1985,7 +2031,7 @@ impl FakeServer {
         let begun = attributes.iter().any(
             |attribute| matches!(attribute, Attribute::ActivationDate(date) if *date <= today()),
         );
-        let id = format!("fake-{}", self.created);
+        let id = format!("{}{}", self.identifiers, self.created);
         let stored = Stored {
             number: self.created,
             object,

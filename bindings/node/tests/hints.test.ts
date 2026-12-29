@@ -90,6 +90,14 @@ test('the check finds what it looks for', () => {
   );
 });
 
+test('a text longer than any of the library stays as it is', () => {
+  const longest = '`mask_names` of kmip_locate'.padEnd(4096);
+  assert.equal(inNode(longest).trimEnd(), '`mask_names` of Client.locate');
+  assert.equal(hintInNode(longest).trimEnd(), '`maskNames` of Client.locate');
+  assert.equal(inNode(`${longest} `), `${longest} `);
+  assert.equal(hintInNode(`${longest} `), `${longest} `);
+});
+
 /** The members of the interfaces and classes of the package that are not in `k`: types. */
 const TYPES = new Map(
   ['envelope', 'probe', 'serve', 'options', 'core', 'profiles', 'client', 'item', 'errors', 'types']

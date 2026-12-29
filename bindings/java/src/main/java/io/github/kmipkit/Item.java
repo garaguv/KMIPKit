@@ -600,7 +600,11 @@ public final class Item {
      * The item as text for a person, as the library writes it: names instead
      * of numbers, one item per line (a line break in a text is written
      * {@code \n}). Like {@link #toString()}, it shows the size of a Byte
-     * String or a Big Integer in place of its bytes, and hides a password.
+     * String or a Big Integer in place of its bytes, and hides a password and,
+     * from 1.6.0 on, a text or a number that KMIP does not say what it is: the
+     * value of a vendor's attribute, and what is under a tag that is not KMIP's.
+     * It is cut at 1 MiB, and its last line then says how many items are not
+     * shown whole.
      *
      * @return the text
      */
@@ -716,8 +720,9 @@ public final class Item {
     /**
      * Reads an item from an encoding within limits, for bytes the program
      * does not trust. {@link #decode(Encoding, byte[])} reads TTLV of any
-     * size, and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0
-     * on.
+     * size, and JSON and XML up to 16 MiB, nested up to 64 levels. The items
+     * have their default limit: {@link #decode(Encoding, byte[], Naming, long,
+     * long, long)}. From 1.4.0 on.
      *
      * @param encoding the encoding
      * @param bytes the bytes of TTLV, or the UTF-8 text of JSON or XML
@@ -732,15 +737,39 @@ public final class Item {
      * @throws IllegalArgumentException if a limit is negative
      */
     public static Item decode(Encoding encoding, byte[] bytes, Naming naming, long maxMessageSize, long maxDepth) {
-        if (maxMessageSize < 0 || maxDepth < 0) {
+        return decode(encoding, bytes, naming, maxMessageSize, maxDepth, 0);
+    }
+
+    /**
+     * Reads an item from an encoding within limits, the items it may have
+     * among them. From 1.6.0 on.
+     *
+     * @param encoding the encoding
+     * @param bytes the bytes of TTLV, or the UTF-8 text of JSON or XML
+     * @param naming the names, or null for those of the specification only
+     * @param maxMessageSize the most bytes read, in the three encodings; 0:
+     *     the default, 16 MiB
+     * @param maxDepth the deepest nesting; 0: the default, 64 levels. At most
+     *     128: more is taken as 128
+     * @param maxMessageItems the most items, counting each structure and each
+     *     field; 0: the default, 262,144, or one for each 64 bytes of
+     *     {@code maxMessageSize} if that is more
+     * @return the item
+     * @throws KmipException if it is not an item in that encoding, or is
+     *     beyond a limit
+     * @throws IllegalArgumentException if a limit is negative
+     */
+    public static Item decode(Encoding encoding, byte[] bytes, Naming naming, long maxMessageSize, long maxDepth,
+                              long maxMessageItems) {
+        if (maxMessageSize < 0 || maxDepth < 0 || maxMessageItems < 0) {
             throw new IllegalArgumentException("a limit is not negative: 0 is its default");
         }
         try (Marshal marshal = new Marshal()) {
             MemorySegment out = marshal.pointer();
             MemorySegment error = marshal.pointer();
             MemorySegment names = naming == null ? MemorySegment.NULL : naming.write(marshal);
-            int status = Native.kmip_item_decode_with(
-                encoding.number(), marshal.cBytes(bytes), bytes.length, names, maxMessageSize, maxDepth, out, error);
+            int status = Native.kmip_item_decode_within(encoding.number(), marshal.cBytes(bytes), bytes.length, names,
+                maxMessageSize, maxDepth, maxMessageItems, out, error);
             KmipException.check(status, error);
             return owned(out.get(ADDRESS, 0), "the decoded item");
         }
@@ -985,17 +1014,24 @@ public final class Item {
     /**
      * Writes the item. {@code described} are the lines of {@link #describe()}
      * from this item on, one for each: what the library hides there, which
-     * may depend on the structure an item is in, is hidden here.
+     * may depend on the structure an item is in, is hidden here. False where
+     * they were cut: nothing says what to hide of this item and the next ones.
      */
-    private void show(StringBuilder out, Iterator<String> described) {
-        boolean hidden = described.next().endsWith(": (hidden)");
+    private boolean show(StringBuilder out, Iterator<String> described) {
+        String line = described.next();
+        if (line.startsWith("...")) {
+            out.append(line);
+            return false;
+        }
+        boolean hidden = line.endsWith(": (hidden)");
+        boolean whole = true;
         out.append(label());
         switch (value) {
             case List<?> items -> {
                 out.append('{');
-                for (int index = 0; index < items.size(); index++) {
+                for (int index = 0; whole && index < items.size(); index++) {
                     out.append(index == 0 ? "" : ", ");
-                    ((Item) items.get(index)).show(out, described);
+                    whole = ((Item) items.get(index)).show(out, described);
                 }
                 out.append('}');
             }
@@ -1011,5 +1047,6 @@ public final class Item {
                 out.append('=').append(Kmip.maskDescribe(tag, number));
             default -> out.append('=').append(value);
         }
+        return whole;
     }
 }

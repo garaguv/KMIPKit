@@ -174,7 +174,7 @@ type cryptographicFields struct {
 
 // WithParameters gives the Cryptographic Parameters (mode, padding, hashing
 // algorithm...), usually CryptographicParameters{...}.Item(); without
-// them, the server uses those of the key.
+// them, or with nil, the server uses those of the key.
 //
 // Rust: `.parameters(parameters)`.
 func WithParameters(parameters *Item) CryptographicOption {
@@ -370,11 +370,24 @@ func WithKeyCompression(compression KeyCompressionType) GetOption {
 }
 
 // WithWrapping asks the server to wrap the key before returning it: the
-// Key Wrapping Specification, a structure built as an item.
+// Key Wrapping Specification, a structure built as an item. A nil one is
+// refused when the request is sent: the key would come unwrapped.
 //
 // Rust: `.wrapped_with(specification)`.
 func WithWrapping(specification *Item) GetOption {
-	return getOption(func(r *GetRequest) { r.KeyWrappingSpecification = specification })
+	return getOption(func(r *GetRequest) {
+		r.KeyWrappingSpecification = orRefused(specification, TagKeyWrappingSpecification)
+	})
+}
+
+// orRefused is item, or if it is nil one with no type, which sending refuses: a
+// Name of a text that is not UTF-8 is nil, and left out would ask for something
+// else.
+func orRefused(item *Item, tag Tag) *Item {
+	if item == nil {
+		return &Item{Tag: tag}
+	}
+	return item
 }
 
 type getAttributesOption func(*GetAttributesRequest)
@@ -411,11 +424,15 @@ type modifyAttributeOption func(*ModifyAttributeRequest)
 func (f modifyAttributeOption) applyModifyAttribute(r *ModifyAttributeRequest) { f(r) }
 
 // WithReplacing says which value to change, for an attribute that has
-// several: Current Attribute.
+// several: Current Attribute. A nil one, as Name gives for a text that cannot
+// be one, is refused when the request is sent: the server would change the
+// attribute whatever its value.
 //
 // Rust: `.replacing(current)`.
 func WithReplacing(current *Item) ModifyAttributeOption {
-	return modifyAttributeOption(func(r *ModifyAttributeRequest) { r.CurrentAttribute = current })
+	return modifyAttributeOption(func(r *ModifyAttributeRequest) {
+		r.CurrentAttribute = orRefused(current, TagCurrentAttribute)
+	})
 }
 
 type decryptOption func(*DecryptRequest)

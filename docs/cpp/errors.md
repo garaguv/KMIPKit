@@ -21,7 +21,7 @@ A `catch` of a class goes before that of its family.
 | `ConnectionError` | TCP connection failed or dropped unexpectedly. |
 | `TimeoutError` | Connect or exchange timed out. |
 | `CancelledError` | The `std::stop_token` of the call was stopped ([cancellation](concurrency.md#cancellation)). Its `kind()` is `ErrorKind::Cancelled`. `nothing_was_sent()` says if it was not sent. From 1.4.0 on. |
-| `TlsError` | TLS handshake or certificate verification failed. |
+| `TlsError` | TLS handshake or certificate verification failed. From `Listener::accept`: of one server that connected; the listener is still usable, accept again. |
 | `HttpError` | HTTPS transport returned an HTTP-level error. |
 | `InvalidRequestError` | Request failed validation or is unsupported in the negotiated KMIP version (`is_not_in_version()`). |
 | `InvalidResponseError` | Response could not be decoded (`unread_answer()` holds raw bytes when `keep_unread_answer` is set). |
@@ -69,7 +69,8 @@ try {
 - `closed_here()`: whether the `Connection` of a listener ended because this program closed it, and was not lost ([stopping](server-requests.md#stopping)). From 1.5.0 on.
 - `values()`: what the error knows as values, an `ErrorValues`, so that a
   program does not look for them in the text: `requested_identifier` and
-  `answered_identifier` (an answer about another object),
+  `answered_identifier` (an answer about another object; they are whole, and
+  the message has the first 128 characters of each),
   `unreadable_attributes` (the tags of the attributes not read),
   `server_versions` (those the server offered when none is in common, as
   `"1.4"`), `waited` (for a pool whose connections were all in use; in whole

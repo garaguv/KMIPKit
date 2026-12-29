@@ -196,6 +196,8 @@ def _signed_by_the_user(s: Session) -> None:
             with _of_the_store(s, "the policy"):
                 Policy.from_signed_yaml(path.read_text(encoding="utf-8"), signers).close()
             return
+        # None signs nothing: a store that asks for no signature is not this check.
+        ensure(s, bool(signers), "--policy-signers has no public key")
         with (
             _of_the_store(s, "the policies"),
             Store(Source.folder(path), signed_by=signers) as store,

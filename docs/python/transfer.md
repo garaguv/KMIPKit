@@ -2,6 +2,8 @@
 
 From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what
 does not work are on the [page for every language](../transfer.md).
+The file of the journal has to be of the user of the program alone, and no link
+([why](../transfer.md#stopping-and-going-on); from 1.6.0 on).
 
 `transfer.run` takes a client of each server, a name for the source that you choose and
 keep, and the file of the journal, and gives a report:
@@ -42,7 +44,7 @@ def move_keys(old_kms: Client, new_kms: Client) -> None:
 
 | `TransferredObject` | |
 |---|---|
-| `source_id`, `target_id` | Its identifier in each server. `target_id` is `None` if it is not in the target |
+| `source_id`, `target_id` | Its identifier in each server. `target_id` is `None` if it is not in the target. One with a zero byte is not given (empty, and `None`), and `reason` says so |
 | `object_type`, `name` | Its *Object Type*, by its name in KMIP, and its first *Name* |
 | `outcome` | A `TransferOutcome`: `MOVED`, `ALREADY_THERE`, `WOULD_MOVE`, `DIFFERS` or `NOT_MOVED` |
 | `reason` | Why it was not moved, or differs |

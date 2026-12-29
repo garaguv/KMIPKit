@@ -191,6 +191,8 @@ void signed_by_the_user(Session& s) {
         });
         return;
     }
+    // None signs nothing: a store that asks for no signature is not this check.
+    ensure(!signers.empty(), "--policy-signers has no public key");
     of_the_store("the policies", [&] {
         const agility::Store store(agility::Source::folder(path), {.signed_by = signers});
         (void)store.guard(agility::Mode::Enforce);

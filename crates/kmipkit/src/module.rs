@@ -3,13 +3,19 @@
 //! AES-GCM with a nonce of the module's own, which has to be read
 //! afterwards, KBKDF (`docs/decisions/0071-envelope-suite-2.md`), a
 //! revocation list that is not in a file
-//! (`docs/decisions/0085-revocation-lists-from-memory.md`), and the ciphers
-//! a TLS context was left with. It is the only file of the library with `unsafe`, which `cargo xtask check`
-//! looks after. Every function called here is a public one of OpenSSL 3.0
+//! (`docs/decisions/0085-revocation-lists-from-memory.md`), the ciphers
+//! a TLS context was left with, and whether a certificate is for one of several
+//! names. And whether the process has more rights than who started it, which only
+//! the system says. It is the only file of the library with `unsafe`, which
+//! `cargo xtask check` looks after. Every function of OpenSSL called here is a
+//! public one of 3.0
 //! and later.
 #![allow(unsafe_code)]
 
+#[cfg(any(target_os = "linux", target_os = "android"))]
+use std::ffi::c_ulong;
 use std::ffi::{CStr, c_char, c_int, c_uint, c_void};
+use std::net::IpAddr;
 use std::ptr;
 
 use foreign_types::{ForeignType, ForeignTypeRef};
@@ -17,8 +23,8 @@ use openssl::cipher::Cipher;
 use openssl::cipher_ctx::CipherCtx;
 use openssl::error::ErrorStack;
 use openssl::ssl::SslContextBuilder;
-use openssl::x509::X509CrlRef;
 use openssl::x509::store::X509StoreBuilderRef;
+use openssl::x509::{GeneralNameRef, X509CrlRef, X509Ref, X509VerifyResult};
 use openssl_sys as ffi;
 
 use crate::Secret;
@@ -61,6 +67,33 @@ unsafe extern "C" {
 }
 
 type Inspect = unsafe extern "C" fn(*mut c_void, *mut c_void) -> c_int;
+
+/// Whether the process has more rights than who started it: a program that is
+/// setuid or setgid or has capabilities of its own. Who started it wrote its
+/// environment, so nothing there may choose a file or a library for it. The one
+/// check of the repository, for what is over this crate too.
+pub fn privileged() -> bool {
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    {
+        unsafe extern "C" {
+            fn getauxval(kind: c_ulong) -> c_ulong;
+        }
+        /// `AT_SECURE` of `linux/auxvec.h`.
+        const SECURE: c_ulong = 23;
+        // SAFETY: of the C library; it reads a number the kernel gave the process.
+        unsafe { getauxval(SECURE) != 0 }
+    }
+    #[cfg(all(unix, not(any(target_os = "linux", target_os = "android"))))]
+    {
+        unsafe extern "C" {
+            fn issetugid() -> c_int;
+        }
+        // SAFETY: of the C library; it has no arguments.
+        unsafe { issetugid() != 0 }
+    }
+    #[cfg(not(unix))]
+    false
+}
 
 /// What the provider `fips` says of itself.
 #[derive(Default)]
@@ -160,6 +193,59 @@ pub(crate) fn add_revocation_list(
         true => Ok(()),
         false => Err(ErrorStack::get()),
     }
+}
+
+/// Whether a certificate is for `name`, an IP address or a host name, as a client
+/// looks at the one of its server: with `*` only as a whole label.
+pub(crate) fn is_for(certificate: &X509Ref, name: &str) -> bool {
+    // X509_CHECK_FLAG_NO_PARTIAL_WILDCARDS of OpenSSL's x509v3.h.
+    const WHOLE_LABELS: c_uint = 4;
+    let flags = WHOLE_LABELS | common_name(certificate);
+    let certificate = certificate.as_ptr();
+    // SAFETY: the certificate is alive during the call, which only reads it. The
+    // name and its length are of a text that outlives the call, and need no zero
+    // at the end; null asks for no copy of the name that was found.
+    let host = |name: &str| unsafe {
+        ffi::X509_check_host(
+            certificate,
+            name.as_ptr().cast(),
+            name.len(),
+            flags,
+            ptr::null_mut(),
+        )
+    };
+    // SAFETY: as above, with the 4 or the 16 bytes of an address.
+    let address =
+        |bytes: &[u8]| unsafe { ffi::X509_check_ip(certificate, bytes.as_ptr(), bytes.len(), 0) };
+    let found = match name.parse() {
+        Ok(IpAddr::V4(ip)) => address(&ip.octets()),
+        Ok(IpAddr::V6(ip)) => address(&ip.octets()),
+        Err(_) => host(name),
+    };
+    found == 1
+}
+
+/// What `X509_check_host` is told of the Common Name: to look at it if the
+/// certificate has no host name, and only then. OpenSSL 3 and 4.0 do that when
+/// they are told nothing, and 4.1 looks at no Common Name.
+fn common_name(certificate: &X509Ref) -> c_uint {
+    // X509_CHECK_FLAG_ALWAYS_CHECK_SUBJECT and X509_CHECK_FLAG_NEVER_CHECK_SUBJECT
+    // of OpenSSL's x509v3.h.
+    const LOOK: c_uint = 0x1;
+    const LEAVE: c_uint = 0x20;
+    let names = certificate.subject_alt_names();
+    // SAFETY: the name is alive while its list is, and says of which kind it is.
+    let is_host = |name: &GeneralNameRef| unsafe { (*name.as_ptr()).type_ == ffi::GEN_DNS };
+    match names.is_some_and(|names| names.iter().any(is_host)) {
+        true => LEAVE,
+        false => LOOK,
+    }
+}
+
+/// What a certificate that is for another name is refused with.
+pub(crate) fn of_another_name() -> X509VerifyResult {
+    // SAFETY: any number is one: it is only looked up in OpenSSL's table of texts.
+    unsafe { X509VerifyResult::from_raw(ffi::X509_V_ERR_HOSTNAME_MISMATCH) }
 }
 
 /// `data` encrypted with AES-256-GCM: a nonce, the ciphertext and the tag.
@@ -271,6 +357,8 @@ mod tests {
     use openssl::hash::MessageDigest;
     use openssl::pkey::PKey;
     use openssl::sign::Signer;
+    use openssl::x509::extension::SubjectAlternativeName;
+    use openssl::x509::{X509, X509Name};
 
     #[test]
     fn kbkdf_is_the_hmac_the_format_writes() {
@@ -280,6 +368,39 @@ mod tests {
         let input = [&[0, 0, 0, 1], &label[..], &[0], &context, &[0, 0, 1, 0]].concat();
         let expected = hmac.sign_oneshot_to_vec(&input).unwrap();
         assert_eq!(kbkdf(&key, label, &context).unwrap()[..], expected);
+    }
+
+    /// The Common Name counts if there is no host name, whatever OpenSSL does by
+    /// itself: the version that is linked is another on each system.
+    #[test]
+    fn a_name_is_looked_for_in_the_same_places_with_every_openssl() {
+        let key = PKey::generate_ed25519().unwrap();
+        let certificate = |names: Option<&SubjectAlternativeName>| {
+            let mut subject = X509Name::builder().unwrap();
+            subject.append_entry_by_text("CN", "client").unwrap();
+            let mut certificate = X509::builder().unwrap();
+            certificate.set_subject_name(&subject.build()).unwrap();
+            if let Some(names) = names {
+                let context = certificate.x509v3_context(None, None);
+                let names = names.build(&context).unwrap();
+                certificate.append_extension(names).unwrap();
+            }
+            certificate.set_pubkey(&key).unwrap();
+            certificate.build()
+        };
+        let bare = certificate(None);
+        let address = certificate(Some(SubjectAlternativeName::new().ip("192.0.2.1")));
+        let host = certificate(Some(SubjectAlternativeName::new().dns("*.example.com")));
+        for (has, certificate) in [("no name", &bare), ("an address", &address)] {
+            assert!(is_for(certificate, "client"), "{has}");
+            assert!(is_for(certificate, "CLIENT"), "{has}");
+            assert!(!is_for(certificate, "clien"), "{has}");
+            // Said, and not left to the version of OpenSSL.
+            assert_eq!(common_name(certificate), 0x1, "{has}");
+        }
+        assert!(is_for(&address, "192.0.2.1") && !is_for(&bare, "192.0.2.1"));
+        assert!(is_for(&host, "kms.example.com") && !is_for(&host, "client"));
+        assert_eq!(common_name(&host), 0x20);
     }
 
     #[test]

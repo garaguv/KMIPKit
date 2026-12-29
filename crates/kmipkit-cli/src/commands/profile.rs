@@ -12,7 +12,7 @@ use super::DRY_RUN;
 use super::vendor::checked;
 use crate::args::{Args, Command, Run, command};
 use crate::connection::Settings;
-use crate::{Done, FAILED, FINDINGS, Failure, OK};
+use crate::{Done, FAILED, FINDINGS, Failure, OK, one_line};
 
 /// Its commands.
 pub const COMMANDS: &[Command] = &[
@@ -60,7 +60,8 @@ fn list(_: &Args, settings: &Settings) -> Result<Done, Failure> {
     let (mut all, mut text) = (Vec::new(), String::new());
     for table in profiles::tables() {
         let versions = versions(table);
-        text.push_str(&format!("{}  {}\n", table.product, versions.join(", ")));
+        let line = format!("{}  {}", table.product, versions.join(", "));
+        text.push_str(&(one_line(&line) + "\n"));
         all.push(json!({"product": table.product, "versions": versions,
             "vendor": table.vendor.map(|vendor| vendor.product),
             "built_in": table.built_in, "source": table.source}));
@@ -79,14 +80,23 @@ fn show(args: &Args, settings: &Settings) -> Result<Done, Failure> {
         )
     })?;
     let table = profile.table();
-    let mut text = format!("{profile}\nmeasured: {}\n", table.source);
+    let own = |text: &str| one_line(text);
+    let mut text = format!(
+        "{}\nmeasured: {}\n",
+        own(&profile.to_string()),
+        own(table.source)
+    );
     let mut all: Vec<Value> = Vec::new();
     for entry in profile.entries() {
         let (setting, note) = (entry.setting, entry.note);
         let (name, value) = (setting.name(), setting.value());
         text.push_str(&format!(
             "{name}={value}\n  what: {}\n  why: {}\n  KMIP: {}\n  shown by: {} ({})\n",
-            note.change, note.reason, note.standard, note.tested, note.date
+            own(note.change),
+            own(note.reason),
+            own(note.standard),
+            own(note.tested),
+            own(note.date)
         ));
         all.push(
             json!({"setting": name, "value": value, "since": entry.since.to_string(),
@@ -206,6 +216,18 @@ fn probe(args: &Args, settings: &Settings) -> Result<Done, Failure> {
             "probe takes the passphrase of the key only from KMIPKIT_PROBE_KEY_PASSPHRASE".into(),
         ));
     }
+    // The settings are of the server that they name, and the last one wins.
+    let another = |option: &&String| {
+        let name = option.trim_start_matches('-');
+        option.starts_with("--") && name.split('=').next() == Some("host")
+    };
+    if args.operands.iter().any(|option| another(&option)) {
+        return Err(Failure::Usage(
+            "probe takes --host before --: what goes after it is sent to the server of the connection"
+                .into(),
+        ));
+    }
+    settings.one_password(args)?;
     let mut all = options(settings)?;
     if args.on("dry-run") {
         all.push("--read-only".into());

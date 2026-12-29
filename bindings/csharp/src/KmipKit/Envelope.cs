@@ -2,10 +2,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Threading;
 
 namespace KmipKit;
@@ -19,7 +21,17 @@ namespace KmipKit;
 /// <param name="HeaderSize">The size of its header.</param>
 /// <param name="SealedSize">Its size, header included.</param>
 /// <param name="PlaintextSize">The size of the data once opened.</param>
-public sealed record SealedInfo(string Key, uint SegmentSize, ulong HeaderSize, ulong SealedSize, ulong PlaintextSize);
+public sealed record SealedInfo(string Key, uint SegmentSize, ulong HeaderSize, ulong SealedSize, ulong PlaintextSize)
+{
+    /// <summary>For ToString, on one line: whoever wrote the data chose the key it names.</summary>
+    private bool PrintMembers(StringBuilder builder)
+    {
+        builder.Append(CultureInfo.InvariantCulture, $"Key = {Show.EscapeControl(Key)}, SegmentSize = {SegmentSize}, ");
+        builder.Append(CultureInfo.InvariantCulture, $"HeaderSize = {HeaderSize}, SealedSize = {SealedSize}, ");
+        builder.Append(CultureInfo.InvariantCulture, $"PlaintextSize = {PlaintextSize}");
+        return true;
+    }
+}
 
 /// <summary>What <see cref="Envelope.RewrapFiles"/> did (<c>kmip_rewrap_report</c> in C): how many files this run
 /// rewrapped, how many were already under the envelope's key, and each file that failed with its
@@ -58,6 +70,9 @@ public sealed unsafe class Envelope : IDisposable
     private readonly HandleLock _lock;
     /// <summary>Calls share the envelope; a setting has it alone.</summary>
     private readonly ReaderWriterLockSlim _settings = new(LockRecursionPolicy.NoRecursion);
+    /// <summary>Held while a setting changes, once it has the envelope alone, and while the data keys are cleared: that
+    /// waits for neither the calls running nor a setting that waits for them.</summary>
+    private readonly object _changing = new();
 
     /// <summary>An envelope that seals with the KMS key <paramref name="key"/> and opens only what it sealed.</summary>
     /// <param name="key">The <em>Unique Identifier</em> of the KMS key: an AES key, <em>Active</em>, that may
@@ -105,7 +120,10 @@ public sealed unsafe class Envelope : IDisposable
         {
             using var arena = new MarshalArena();
             nint errPtr = arena.AllocPointer();
-            KmipException.Check(change(handle, arena, errPtr), errPtr);
+            lock (_changing)
+            {
+                KmipException.Check(change(handle, arena, errPtr), errPtr);
+            }
             return 0;
         });
         return this;
@@ -179,7 +197,7 @@ public sealed unsafe class Envelope : IDisposable
     /// </summary>
     public void ClearDataKeys()
     {
-        Shared(() => Change((handle, _, error) => Native.kmip_envelope_clear_data_keys(handle, error)));
+        Change((handle, _, error) => Native.kmip_envelope_clear_data_keys(handle, error));
     }
 
     /// <summary>
@@ -471,7 +489,7 @@ public sealed unsafe class Envelope : IDisposable
 
     /// <summary><see cref="Rewrap(Client, ReadOnlySpan{byte}, Id)"/> of the file <paramref name="source"/> into the file <paramref name="target"/>,
     /// which may be the source: whole or not at all. An exception after the rename says that the target was
-    /// replaced.</summary>
+    /// replaced. A target that is a link to another file is an error.</summary>
     public void RewrapFile(Client client, string source, string target, Id newKey)
     {
         ArgumentNullException.ThrowIfNull(source);

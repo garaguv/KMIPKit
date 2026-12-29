@@ -799,3 +799,176 @@ fn a_store_of_another_source_may_register_too() {
     store.check_with("main", || panic!("nobody asks"));
     store.guard(Mode::Enforce).unwrap();
 }
+
+/// A program that refuses every question with a message of so many letters.
+struct Refuses(usize);
+
+impl Handler for Refuses {
+    fn on_put(&mut self, _: PutRequest) -> Result<(), Refusal> {
+        Ok(())
+    }
+
+    fn on_notify(&mut self, _: NotifyRequest) -> Result<(), Refusal> {
+        Ok(())
+    }
+
+    fn on_message_extensions(
+        &mut self,
+        _: kmipkit::protocol::Enumerated<Operation>,
+        _: &[kmipkit::protocol::message::MessageExtension],
+        _: Version,
+    ) -> Result<Vec<kmipkit::protocol::message::MessageExtension>, Refusal> {
+        let why = "a".repeat(self.0);
+        let reason = kmipkit::spec::ResultReason::InvalidField;
+        Err(Refusal::new(reason, why))
+    }
+}
+
+#[test]
+fn why_a_program_refuses_a_check_is_cut() {
+    let certificates = Certificates::new();
+    let server = server(&certificates, &folder("refuses"));
+    program(&certificates, &server, Refuses(3 << 20), || {
+        let outcome = only(server.check(RECIPES, "*", LONG).unwrap());
+        assert_eq!(outcome, CheckOutcome::Failed("a".repeat(500)));
+    });
+}
+
+#[test]
+fn the_answers_of_all_the_programs_have_a_size() {
+    let certificates = Certificates::new();
+    let server = server(&certificates, &folder("many-answers"));
+    // Each may answer with 1 MiB, and all of them together with 16.
+    let answer = format!(r#"{{"state":"invalid","why":"{}"}}"#, "a".repeat(1_000_000));
+    for _ in 0..18 {
+        let mut client = Client::builder("localhost")
+            .port(server.local_addr().port())
+            .tls(certificates.config())
+            .connect()
+            .unwrap();
+        let mut says = Says(answer.clone());
+        std::thread::spawn(move || client.serve(&mut says));
+    }
+    eventually("they listen", || (listeners(&server) == 18).then_some(()));
+    let answers = server.check(RECIPES, "*", LONG * 6).unwrap();
+    let (kept, over): (Vec<_>, Vec<_>) = answers
+        .iter()
+        .partition(|answer| matches!(answer.outcome, CheckOutcome::Invalid(_)));
+    assert_eq!((kept.len(), over.len()), (16, 2));
+    for answer in over {
+        let CheckOutcome::Failed(why) = &answer.outcome else {
+            panic!("{answer:?}")
+        };
+        assert!(why.contains("over 16777216 bytes"), "{why}");
+    }
+}
+
+/// The names of the files of `folder`.
+fn names(folder: &Path) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(folder)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    names.sort();
+    names
+}
+
+#[test]
+fn only_what_a_check_leaves_is_taken_away() {
+    let certificates = Certificates::new();
+    let folder = folder("leftovers");
+    let _server = server(&certificates, &folder);
+    let checks = folder.join(".state/checks");
+    let old = |folder: &Path, name: &str| {
+        std::fs::write(folder.join(name), "{}").unwrap();
+        let hours = std::time::SystemTime::now() - Duration::from_secs(3 * 3600);
+        let file = std::fs::File::options().write(true).open(folder.join(name));
+        file.unwrap().set_modified(hours).unwrap();
+    };
+    let own = [
+        "1.answer.json",
+        "2.answer.json.0a1b.new",
+        "3.question.json.0a1b.new",
+    ];
+    let others = ["a.answer.json.txt", "notes.new", "notes.txt"];
+    for name in own.iter().chain(&others) {
+        old(&checks, name);
+    }
+    eventually("its own files go", || {
+        (names(&checks).len() <= others.len()).then_some(())
+    });
+    std::thread::sleep(Duration::from_millis(500));
+    assert_eq!(names(&checks), others);
+
+    // In the place of its folder, a link to another: nothing there is its.
+    #[cfg(unix)]
+    {
+        let elsewhere = common::folder("leftovers-elsewhere");
+        for name in own {
+            old(&elsewhere, name);
+        }
+        std::fs::remove_dir_all(&checks).unwrap();
+        std::os::unix::fs::symlink(&elsewhere, &checks).unwrap();
+        std::thread::sleep(Duration::from_millis(1000));
+        assert_eq!(names(&elsewhere), own);
+    }
+}
+
+#[test]
+fn so_many_questions_are_asked_at_once_and_the_others_wait() {
+    let certificates = Certificates::new();
+    let folder = folder("many-questions");
+    let server = server(&certificates, &folder);
+    let never = r#"{"state":"pending"}"#;
+    program(&certificates, &server, Says(never.into()), || {
+        let checks = folder.join(".state/checks");
+        let question = serde_json::json!({ "policy": RECIPES, "cn": "*", "wait": 3.0 });
+        for number in 0..11 {
+            // Whole at once, as the command writes it.
+            let half = checks.join(format!("{number}.new"));
+            std::fs::write(&half, question.to_string()).unwrap();
+            std::fs::rename(half, checks.join(format!("{number}.question.json"))).unwrap();
+        }
+        let left = |ending: &str| {
+            let names = names(&checks);
+            names.iter().filter(|name| name.ends_with(ending)).count()
+        };
+        eventually("eight are taken", || {
+            (left(".question.json") == 3).then_some(())
+        });
+        std::thread::sleep(Duration::from_millis(500));
+        assert_eq!(left(".question.json"), 3);
+        eventually("the others in their turn", || {
+            (left(".answer.json") == 11).then_some(())
+        });
+    });
+}
+
+/// Whoever may leave a question there may put anything in the place of the
+/// answer: who asked is not held by it.
+#[cfg(unix)]
+#[test]
+fn an_answer_that_is_not_a_file_is_not_waited_for() {
+    let state = folder("answer-pipe");
+    let checks = state.join("checks");
+    std::fs::create_dir(&checks).unwrap();
+    let text = policy("fine", "DES", "AES");
+    let (told, asked) = mpsc::channel();
+    let asking = state.clone();
+    std::thread::spawn(move || {
+        let answer = check_with_server(&asking, &text, "*", Duration::from_secs(2));
+        told.send(answer).unwrap();
+    });
+    let question = eventually("the question", || {
+        let names = names(&checks);
+        names
+            .into_iter()
+            .find(|name| name.ends_with(".question.json"))
+    });
+    let answer = checks.join(question.replace(".question.", ".answer."));
+    let made = Command::new("mkfifo").arg(&answer).status().unwrap();
+    assert!(made.success());
+    let answer = asked.recv_timeout(Duration::from_secs(20));
+    let why = answer.expect("it waits for the pipe").unwrap_err();
+    assert!(why.contains("not a file"), "{why}");
+}

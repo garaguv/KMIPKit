@@ -24,11 +24,17 @@ var noWrapper = map[string]string{
 	"kmip_listener_is_closed":                "Listener.Closed says whether Close was called",
 	"kmip_listener_options_verifies_clients": "ListenerOptions.VerifiesClients reads its field",
 	"kmip_pool_close":                        "Pool.Close closes the clients that Go lent",
+	"kmip_refusal_accept":                    "a function of Go is not ended before its first line",
 
 	// An Item is a Go value, read from the library's tree whole: there is
 	// no tree of the library to change in place.
 	"kmip_item_at_mut":   "items are Go values, changed in Go",
 	"kmip_item_find_mut": "items are Go values, changed in Go",
+	"kmip_item_memory":   "items are Go values, which the collector sees",
+
+	// goRequestHook refuses by itself what gives no Verdict, a panic too.
+	"kmip_request_hook_answered": "goRequestHook refuses what the hook says nothing of",
+	"kmip_verdict_send":          "a Send leaves the verdict as it was",
 
 	// One function behind all: the binding sends with the _with forms, and
 	// a nil CallOptions is what the plain ones do.
@@ -57,6 +63,7 @@ var noWrapper = map[string]string{
 	"kmip_item_copy_text":              "items are copied into Go; the text is read with kmip_item_get_text",
 	"kmip_item_mask":                   "a mask is an Integer item: Mask builds it in Go, kmip_item_integer writes it",
 	"kmip_item_encode":                 "kmip_item_encode_naming with a null naming is the same",
+	"kmip_item_decode_with":            "kmip_item_decode_within with 0 items is the same",
 	"kmip_item_decode":                 "kmip_item_decode_naming with a null naming is the same",
 	"kmip_error_clone":                 "an error is copied into an *Error at once and the C error freed",
 	"kmip_error_origin":                "Error.Origin asks kmip_status_origin of the Kind, which an Error made in Go has too",

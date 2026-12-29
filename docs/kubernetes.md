@@ -109,7 +109,8 @@ and `profile` for a server with habits of its own, as in
 | `exchangeTimeoutSeconds` | 120 | The longest that a request and its whole answer may take |
 | `connection` | `persistent` | `per-request` for a server that closes the connection after its answer |
 
-The operator has no time limit but those. A volume has: the kubelet gives two minutes to mount it. The provider
+From 1.6.0 on, a look at the KMS as a whole has a limit too, which none of those passes: two minutes, unless
+[whoever runs the program](#what-one-namespace-may-take) says another. A volume has less: the kubelet gives two minutes to mount it. The provider
 gives up at nine tenths of the time that the driver tells it, with `KmipTimeout` in the events of the pod. With
 the defaults, a KMS that is not there or says nothing is known before; one that answers very slowly is not:
 to be told which request it was, set `exchangeTimeoutSeconds` to less than 100.
@@ -137,12 +138,14 @@ spec:
 ```
 
 The operator looks for an object with that name and makes it if there is none.
-In place of `symmetricKey`:
+One that is there is compared with the declaration and taken: KMIP does not say
+who made it, so give the team names that no other client of that KMS can give
+to an object. In place of `symmetricKey`:
 
 | | What | Example |
 |---|---|---|
 | `keyPair` | A private key, with the name `spec.name`, and its public key | [key-pair.yaml](../crates/kmipkit-kubernetes/examples/key-pair.yaml) |
-| `secretData` | A secret of yours, read once from a Secret and registered. That Secret can be deleted when the resource is Ready | [secret-data.yaml](../crates/kmipkit-kubernetes/examples/secret-data.yaml) |
+| `secretData` | A secret of yours, read once from a Secret and registered. That Secret can be deleted when the resource is Ready. If the KMS has one of that name already, it must be of the same type and have the same value (from 1.6.0 on) | [secret-data.yaml](../crates/kmipkit-kubernetes/examples/secret-data.yaml) |
 
 Algorithms, curves, usages and types have the names of KMIP. The API server
 refuses any other.
@@ -168,7 +171,9 @@ the KMS is gone for good, set `Retain` and the resource goes, once the attempt t
 is under way ends: about 30 seconds, if the KMS does not answer. What is destroyed
 is the object in the status, or, if it was rotated since the last look, the one
 object that has the name now and is as declared. The ones before it, which lost
-the name, stay. If the operator never had the object as declared, nothing is
+the name, stay. If neither is found by the name and the object in the status is
+still in the KMS, the resource stays too and says `Renamed` (from 1.6.0 on): destroy
+the object in the KMS, give it its name back, or set `Retain`. If the operator never had the object as declared, nothing is
 destroyed, and nothing holds the resource.
 
 > [!WARNING]
@@ -190,18 +195,21 @@ change any annotation: `kubectl annotate kmipobject payments look=1`.
 
 | Reason | Ready | |
 |---|---|---|
-| `Created`, `Found` | True | It was made, or it was there |
+| `Created`, `Found` | True | It was made, or it was there. Of a `secretData` that was there, the message says so if the Secret with its value is not, and then nobody compared them |
 | `AsDeclared` | True | It is as declared again, after a failure |
 | `Rotated` | True | The name leads to another object: the status has the new identifier |
-| `Mismatch` | False | The object with that name is not as declared: another algorithm, length, usage. Nothing is changed |
+| `Mismatch` | False | The object with that name is not as declared: another algorithm, length, usage; or, for a `secretData` seen for the first time, another type or value. Nothing is changed |
 | `Revoked`, `Missing` | False | Somebody revoked it, or it is no longer there. No other is made: it would not open what the first one encrypted. To have a new one, delete the resource and declare it again. First, what still has the name (the revoked object, or the half of a pair that is left) must be destroyed in the KMS or lose the name |
 | `Ambiguous` | False | Several objects have that name. Take the name from the others |
-| `Incomplete`, `TooMany` | False | The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000. No object is made, since the one with that name may be among the others |
+| `Renamed` | False | The resource is being deleted with `Destroy`, and its object is in the KMS without its name: [when the resource is deleted](#when-the-resource-is-deleted) |
+| `Incomplete`, `TooMany` | False | The search for the name did not give every object: the KMS says that it has more than it gives, or it gives more than 100,000, or 4 MiB of identifiers. No object is made, since the one with that name may be among the others |
 | `Forbidden`, `SecretNotFound`, `ConnectionNotFound`, `InvalidSecret` | False | Something is missing in the namespace. The message says what |
 | `AuthenticationFailed` | False | The server refused who the client is: see [the connection](#connect) |
+| `KmipTimeout` | False | The KMS did not answer in time, or [the look](#what-one-namespace-may-take) had no time left |
 | `Kmip...` | False | The server or the connection failed. The message is the library's ([diagnosing](diagnostics.md)) |
 
-What the object may do beyond what was declared is in `status.extraUsage`; it is
+A message has 1024 characters at most, and so has an identifier that the KMS
+gives: a longer one is refused. What the object may do beyond what was declared is in `status.extraUsage`; it is
 not an error.
 
 ## A Secret kept in step
@@ -232,10 +240,15 @@ exists already and is not its own is not touched (`SecretNotOurs`).
   `uniqueIdentifier`, in place of `name`, is always the same object.
 - **Drift**: a Secret somebody changed or deleted is put back at the next look,
   and the status says `Restored` and when.
-- **If the KMS does not answer**, or the object was revoked, the Secret stays as
-  it was and the status says why.
-- **What it says**: `Synced`, `Restored`, or `AsDeclared` after a failure; and
-  `NotFound` if no object has the name. The others are those of
+- **If the KMS does not answer**, or the object that has the `name` was revoked, the
+  Secret stays as it was and the status says why.
+- **An object named by `uniqueIdentifier` is given also when it was revoked**, and,
+  from 1.6.0 on, the resource says so: it is Ready with the reason `Revoked`, and the message says
+  which key of the Secret it is, and whether it is *Deactivated* or *Compromised*. If the
+  KMS does not let this client read the *State* of the object, nothing is said.
+- **What it says**: `Synced`, `Restored`, `Revoked`, or `AsDeclared` after a failure;
+  `NotFound` if no object has the name; and `TooLarge` if the objects have more bytes
+  than a Secret holds ([how many](#what-one-namespace-may-take)). The others are those of
   [a declared key](#what-it-says).
 - An object that is not active yet (*Pre-Active*) is given: KMIP limits what a key
   does in that state, not reading it.
@@ -299,8 +312,10 @@ spec:
 
 `nodePublishSecretRef` is needed: the kubelet gives that Secret to the driver
 with each call, so the provider has no permission to read Secrets on any node.
-As in the operator, an object is given by `name` or by `uniqueIdentifier`. A
+As in the operator, an object is given by `name` or by `uniqueIdentifier`; one
+given by its identifier that was revoked is a line in the log of the provider. A
 volume has 64 files at most, and none of them may be the folder of another.
+`objects` has 256 KiB at most, also once its aliases (`*name`) are put in their place.
 
 The driver's own features work as its documentation says:
 
@@ -312,7 +327,32 @@ The driver's own features work as its documentation says:
   (`syncSecret.enabled=true`, and `secretObjects` in the class), while a pod
   mounts them.
 
-A pod that cannot mount says why in its events: `kubectl describe pod web`.
+A pod that cannot mount says why in its events: `kubectl describe pod web`. `Busy`
+says that other volumes of the namespace wait for the KMS: the kubelet asks again.
+
+## What one namespace may take
+
+From 1.6.0 on. One operator, and one provider in each node, serve every
+namespace, and each namespace names its own KMS. So that one that is slow, or
+gives too much, costs the others nothing, each look at a KMS has a limit. Whoever
+runs the program sets them, in its environment; nothing in a namespace changes them:
+
+| Variable | Default | |
+|---|---|---|
+| `KMIPKIT_LOOK_SECONDS` | 120 | The longest a look at a KMS may take: all the requests for one resource, or for one volume. After it nothing more is asked, and the reason is `KmipTimeout`. The request that is under way ends by the limits of [its connection](#connect), none of which is longer than this |
+| `KMIPKIT_LOOK_BYTES` | 1048576 | The most bytes that the objects of one Secret or of one volume may have, all together: `TooLarge`. The default is what a Secret of Kubernetes holds. An answer of the KMS may have twice as many and 64 KiB more, and 32,768 items, counting each structure and each field: one with more is not read, and the reason is `KmipInvalidResponse` |
+| `KMIPKIT_LOOKS` | 8 | How many looks there may be at once: in the operator, of each of the three kinds of resource; in the provider, of volumes |
+| `KMIPKIT_LOOKS_PER_NAMESPACE` | 2 | How many of those may be of one namespace. The rest of its resources wait, and those of another namespace do not wait for them |
+
+```sh
+kubectl set env deployment/kmipkit-operator --namespace kmipkit-system KMIPKIT_LOOK_SECONDS=600
+kubectl set env daemonset/kmipkit-csi-provider --namespace kmipkit-csi KMIPKIT_LOOK_BYTES=4194304
+```
+
+A value that is not a number from 1 on ends the program, which says which. The
+defaults fit in the 128 MiB of memory that the manifests give: with more bytes or
+more looks, give more memory too. In the provider, 16 volumes of a namespace may
+wait for their turn, and another is told `Busy`.
 
 ## What it may do
 

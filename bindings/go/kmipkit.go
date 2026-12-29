@@ -426,6 +426,8 @@ const (
 	TTLVProblemStructureOverrun TTLVProblem = C.KMIP_TTLV_PROBLEM_STRUCTURE_OVERRUN
 	// TTLVProblemNotAStructure: the message does not start with a structure.
 	TTLVProblemNotAStructure TTLVProblem = C.KMIP_TTLV_PROBLEM_NOT_A_STRUCTURE
+	// TTLVProblemTooManyItems: the message has more items than MaxMessageItems. From 1.6.0 on.
+	TTLVProblemTooManyItems TTLVProblem = C.KMIP_TTLV_PROBLEM_TOO_MANY_ITEMS
 )
 
 // getErrorValues copies the values an error has, or nil if it has none.

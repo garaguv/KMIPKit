@@ -69,7 +69,7 @@ kmipkit completions powershell >> $PROFILE
    kmipkit key create --name reports --activate
    # 9a1d...  (Active)
    kmipkit encrypt q4.pdf --key-id 9a1d... --out q4.pdf.sealed --context q4
-   kmipkit decrypt q4.pdf.sealed --out q4-again.pdf --context q4
+   kmipkit decrypt q4.pdf.sealed --key-id 9a1d... --out q4-again.pdf --context q4
    ```
 
 3. Find it again and retire it:
@@ -83,7 +83,8 @@ kmipkit completions powershell >> $PROFILE
 ## The connection
 
 Each setting comes from, in this order: a flag, a variable, the
-configuration file. The first that says it wins.
+configuration file. The first that says it wins. What the file says of a server
+is for the `host` of that server alone ([below](#a-server-of-the-file-is-for-its-host)).
 
 | Flag | Variable | In the file | What it is |
 |---|---|---|---|
@@ -128,7 +129,10 @@ copied and shared. It comes from `KMIP_PASSWORD`, else from the password
 file, which must be readable by its owner only (`chmod 600`; the tool refuses
 it otherwise), else it is asked on the terminal without echo (on Windows the
 prompt echoes it: use the variable or the file there). Without a terminal
-and without those, no password is sent.
+and without those, no password is sent. If `--server NAME` names a server of the
+configuration file that has its own `password-file`, a `KMIP_PASSWORD` may be that of
+another one, so with both the command stops and sends neither (from 1.6.0 on; the same for the
+*Device* password, and for a `KMIP_CREDENTIAL_FILE` and a server that has its own `credential-file`). Unset the variable, or name the server with `KMIP_SERVER`: then the variable wins.
 
 The other three secrets are the same, but nobody asks for them on the terminal: `KMIP_KEY_PASSPHRASE`,
 `KMIP_PKCS12_PASSWORD` and `KMIP_DEVICE_PASSWORD`, else their files.
@@ -175,13 +179,28 @@ secret (`password:`), is an error with its line. Its JSON Schema,
 [`kmipkit-cli.schema.json`](schemas/kmipkit-cli.schema.json), gives an
 editor the keys and their meaning ([editors](editors.md)). From 1.3.0 on, the
 [PKCS#11 module](pkcs11.md#configure) reads this file too, and `pool`,
-`pool-wait` and `remember-labels`, which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it.
+`pool-wait`, `find-timeout` and `remember-labels` (the last two from 1.6.0 on), which are for it alone. `timeout` is of both: until 1.5.0 the command line did nothing with it.
+
+#### A server of the file is for its host
+
+From 1.6.0 on, everything written under a server (its password file, its certificates, its
+`ca`, its `server-name`, `insecure: true`, its profile and its vendor...) is for its `host` and for no other. If
+`--host` or `KMIP_HOST` says another host:
+
+- The server of `default:` is left out whole. The connection is made of flags, variables and
+  defaults, as with no file, and [`kmipkit config check`](cli/server.md#kmipkit-config-check) says so.
+- A server named with `--server` or `KMIP_SERVER` is wrong usage (exit status 2), and the error says
+  both hosts: nothing says which of the two was meant.
+
+For a second host with the same settings, write it as a second server: until 1.5 `--host` was
+enough. A server without `host` is for whichever `--host` or `KMIP_HOST` says: write one so only if all of
+those hosts may have its password. Another `--port` is still the same host.
 
 ## The commands
 
 `kmipkit COMMAND --help` shows any command with its options and an example, and
 `kmipkit key --help` those that begin with `key`.
-Every command takes the options of the connection, `--policy`, `--trace`, `--json` and
+Every command takes the options of the connection, `--policy`, `--trusted`, `--trace`, `--json` and
 `--help`.
 
 | To | Commands | Page |
@@ -253,6 +272,21 @@ fill in are added. `key create --recipe` makes the key a recipe says.
 ```text
 $ kmipkit key create --length 128 --policy policies/payments.yaml
 kmipkit: error (REFUSED): ... aes-256 ...
+```
+
+### `--trusted FILE`: only policies that a key signed
+
+A [signed policy](agility/policy-format.md#signed-policies) is read as any other unless you say whose
+signature you want: the signature is not looked at, and nothing says so. From 1.6.0 on, `--trusted FILE`
+gives the public key (PEM) that has to have signed every policy, of `--policy` and of the [commands of
+policies](cli/policy.md), the [central server](cli/central.md) too. Given several times, any of the keys will do: for
+when the signing key changes. A policy that none signed, or that was changed since, is
+refused: for `policy validate` it is a problem (exit status 3), for the others an error (1), with no
+key made nor read, also with `--dry-run`.
+
+```bash
+kmipkit policy validate policies/ --trusted signing.pub.pem
+kmipkit key create --name payments --policy policies/ --recipe payments-dek --trusted signing.pub.pem
 ```
 
 `--policy-mode warn` (from 1.6.0 on) tries the policies on what you already do: what they do not allow is
@@ -347,4 +381,10 @@ and a password comes from `KMIP_PASSWORD` or a password file.
   Windows they get the folder's permissions.
 - **No password on the command line or in the configuration file**
   ([above](#the-connection)).
+- **What a server or a file says stays on its line**: an identifier, a name, an error or what is wrong in
+  a policy, with a line break, is shown with `\n` in its place, and other control characters are escaped too. A
+  hint that is a command to paste has the identifier in it only if it is of letters, digits and `-_.:`;
+  if not, it says `ID` (from 1.6.0 on, in every command). With `--json` each text is whole.
+- **What the configuration file says of a server is for its host alone**
+  ([above](#a-server-of-the-file-is-for-its-host)).
 - **No color**, so `NO_COLOR` and pipes need nothing.

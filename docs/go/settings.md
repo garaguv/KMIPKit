@@ -44,7 +44,7 @@ made, and one `Options` can make several.
 |---|---|---|
 | `Host` | none: it is required | The server: a name, an IPv4 address, or an IPv6 address without brackets (`::1`, `fe80::1%eth0`). Never with a port, which is a setting of its own: `kms.example.com:5696`, `[::1]`, or a host with `/`, `?`, `#`, `@`, `\`, `%` (but for the zone of an IPv6 address), a space or a control character, is refused before connecting (`StatusConfiguration`). Without it: `KMIPKit: host is required`. |
 | `Port` | 5696 | The server's port. |
-| `CAFile` | the authorities OpenSSL finds on the system | A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another. |
+| `CAFile` | the authorities OpenSSL finds on the system | A PEM file with who may have signed the server's certificate. Then only those are trusted. Several go in one PEM, one after another. A revocation list in it is refused: that goes in `CRLFile` ([how](../tls-recipes.md#revoked-certificates); from 1.6.0 on). |
 | `CAFiles` | `nil`: none | More such files: the authorities of all of them are trusted. From 1.5.0 on. |
 | `CAPEM` | | The same, in memory. |
 | `CertificateFile` | none | The certificate the client presents (with its chain), a PEM file. |
@@ -139,6 +139,7 @@ The size of a pool is the second argument of `NewPool(options, size)` and
 | `Version` | 0: one is agreed on | The KMIP version to speak, without asking the server; `Versions` does nothing then. From 1.5.0 on. |
 | `MaxMessageSize` | 16 MiB | The largest response read, in bytes. Negative is refused. |
 | `MaxDepth` | 64 levels | The most deeply nested response read. Negative is refused. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it. |
+| `MaxMessageItems` | 262,144, or one for each 64 bytes of `MaxMessageSize` if that is more | The most items a response may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. Negative is refused. |
 | `MinimumTLSVersion` | `TLS12` | The oldest TLS accepted, a `TLSVersion`: `TLS12` or `TLS13`. |
 | `MaximumTLSVersion` | the newest | The newest TLS offered: `TLS12` to see whether a server accepts TLS 1.2. |
 | `CipherList` | OpenSSL's | The TLS 1.2 cipher suites, in OpenSSL's format. |
@@ -485,7 +486,7 @@ Where "" means "not given", in any text of these pages, `kmipkit.EmptyText`
 | `PKCS12` | | Both as a PKCS #12 archive. |
 | `PKCS12Password` | | The archive's password. |
 | `KeyPassphrase` | none: an encrypted key is `StatusConfiguration` from `Listen` | The passphrase of the PEM private key, if it is encrypted. |
-| `CAFile` | none: required, in one of the two forms | The authorities whose servers are accepted, a PEM file. |
+| `CAFile` | none: required, in one of the two forms | The authorities whose servers are accepted, a PEM file. A revocation list in it is refused: that goes in `CRLFile` ([how](../tls-recipes.md#revoked-certificates); from 1.6.0 on). |
 | `CAFiles` | `nil`: none | More such files. From 1.5.0 on. |
 | `CAPEM` | | The same, in memory. |
 | `Encoding` | `EncodingTTLV` | The encoding of the messages, straight over TLS. |
@@ -493,13 +494,18 @@ Where "" means "not given", in any text of these pages, `kmipkit.EmptyText`
 | `HTTPSPath` | `/kmip` | The path of those requests. It turns `HTTPS` on by itself. |
 | `Timeout` | 30 seconds | How long to wait for each read and write, and so for a server's next request. Negative waits forever. |
 | `AcceptTimeout` | 0: 5 minutes | How long `listener.Accept()` waits for a server to connect before it fails with `StatusTimeout` (hint: "accept again"); the listener is still usable, and a loop that serves accepts again. `NoWait`: it does not wait, and takes a server that has already connected. Another negative: for as long as it takes. `listener.Close()` interrupts the wait either way. |
-| `HandshakeTimeout` | 0: `Timeout` | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write. |
+| `HandshakeTimeout` | 0: `Timeout`, and 30 seconds at most | How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond `Timeout` for each read and write. |
 | `MessageTimeout` | 0: 120 seconds, or `Timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `Serve` fails with `StatusTimeout` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `Timeout`. Negative: no bound beyond `Timeout` for each read and write. From 1.2.0 on. |
 | `MinimumTLSVersion` | 0: TLS 1.2 | The oldest TLS accepted from whoever connects. With `kmipkit.TLS13`, one that offers only TLS 1.2 fails the handshake (`StatusTLS` from `Accept`). From 1.2.0 on. |
 | `CipherList`, `CipherSuites` | "": Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `Options`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `StatusConfiguration` from `Listen`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `HandOverUnreadable` | `false` | Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([one message at a time](server-requests.md#carrying-the-messages-yourself)). From 1.5.0 on. |
+| `ServerNames` | none: every certificate of the authorities | The names of the servers accepted: host names or IP addresses ([who gets in](server-requests.md#what-the-listener-accepts)). From 1.6.0 on. |
+| `CRLFile`, `CRLPEM` | `""`, `nil`: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in: a PEM file, read again for each connection, and the same in memory. From 1.6.0 on. |
+| `MaxHandshakes` | 64 | How many servers may be between connecting and the end of their handshake at once. 0 is the default; `math.MaxInt`, no limit. From 1.6.0 on. |
+| `MaxHandshakesPerAddress` | 16 | How many of them may come from one address (one network of 64 bits, in IPv6). 0 is the default; `math.MaxInt`, no limit. From 1.6.0 on. |
 | `MaxMessageSize` | 16 MiB | The largest request read. |
 | `MaxDepth` | 64 levels | The most deeply nested request read. At most 128. |
+| `MaxMessageItems` | 262,144, or one for each 64 bytes of `MaxMessageSize` if that is more | The most items a request may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. Negative is refused. |
 | `InsecureAcceptAnyone` | false | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. |
 | `Naming` | `nil`: the forms of the standard, KMIP's names only | How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: a `*Naming`, below ([answering the server](server-requests.md#what-the-listener-accepts)). |
 

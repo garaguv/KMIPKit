@@ -206,6 +206,7 @@ fn a_wrong_configuration_is_an_error() {
         "servers:\n  default:\n    host: localhost\n    crl-file: /nothing/here\n",
         "servers:\n  default:\n    host: localhost\n    groups: no-such-group\n",
         "servers:\n  default:\n    host: localhost\n    pool-wait: 0\n",
+        "servers:\n  default:\n    host: localhost\n    find-timeout: 0\n",
         "servers:\n  default:\n    host: localhost\n    remember-labels: 0\n",
         "servers:\n  default:\n    host: localhost\n    timeout: soon\n",
         "servers:\n  default:\n    host: localhost\n    retry: often\n",

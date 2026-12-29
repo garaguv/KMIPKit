@@ -51,7 +51,8 @@ What a function throws, other than a `Refusal`, refuses the request with
 request`: the text of the exception may say what only this side should know. It
 goes to [the logs](diagnostics.md#the-librarys-logs) instead, if they are on: a
 line at `LogLevel::Error`, with the target `kmipkit`, that says `a handler
-failed; the request is refused` and the exception's `what()`. `on_message` has
+failed; the request is refused` and the exception's `what()`, from 1.6.0 on with
+a line break or another control character in it as an escape (`\n`). `on_message` has
 nothing to refuse: what it throws is only logged.
 
 Serving uses the functions the `Handler` has when it starts: a change of them is
@@ -101,6 +102,11 @@ argument, a `kmipkit::RespondOptions`, has `time_stamp`, the *Time Stamp* of the
 response (none: now), and `max_message_size` and `max_depth`, the limits the
 request is read with (0: 16 MiB and 64 levels). A request over them is answered
 with *Invalid Message*.
+The request may have 262,144 items, or one for each 64 bytes of
+`max_message_size` if that is more, which this call does not change. From
+1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of
+the request says, and at most `max_message_size`, or 64 KiB if that is more:
+what does not fit is refused with *Response Too Large*.
 
 On a connection of a listener, `receive()` and `reply(response)` do what `serve`
 does, one message at a time: for a program that does something between two of
@@ -144,7 +150,8 @@ kmipkit::ListenerOptions lopts{};
 lopts.address = "127.0.0.1:0";
 lopts.certificate_file = "/etc/kms/listener.pem";
 lopts.key_file = "/etc/kms/listener.key";
-lopts.ca_file = "/etc/kms/ca.pem";
+lopts.ca_file = "/etc/kms/ca.pem";          // who signed the servers to accept
+lopts.server_names = {"kms.example.com"};   // and which of its certificates they have
 
 auto listener = kmipkit::Listener::bind(lopts);
 std::cout << "Listening on port " << listener.port() << '\n';
@@ -159,10 +166,76 @@ connection) or `RolesRestored` (it gave the roles back). Every field of
 [the settings](settings.md#listeneroptions).
 
 `accept()` waits `lopts.accept_timeout` for a server to connect, 5 minutes
-unless set (negative: for ever), and then throws `kmipkit::TimeoutError`. The
-listener is still usable: a loop that serves calls `accept()` again. With zero
+unless set (negative: for ever), and then throws `kmipkit::TimeoutError`. With zero
 it does not wait: it takes a server that has already connected, or throws
-`TimeoutError` at once.
+`TimeoutError` at once. A server that is not accepted, or does not finish its
+handshake in time, is a `kmipkit::TlsError`, which anybody who reaches the port can
+cause. **After either the listener is still usable**: a loop that serves calls
+`accept()` again, and ends with `kmipkit::ListenerClosedError`. What fails in
+`serve()` is that connection, not the listener:
+
+```cpp
+void serve_until_closed(const kmipkit::Listener& from, const kmipkit::Handler& with) {
+    for (;;) {
+        try {
+            auto connection = from.accept();
+            try {
+                (void)connection.serve(with);
+            } catch (const kmipkit::Error& error) {
+                std::cerr << "a connection failed: " << error.what() << '\n';
+            }
+        } catch (const kmipkit::TimeoutError&) {
+            // Nobody connected in 5 minutes: accept again.
+        } catch (const kmipkit::TlsError& error) {
+            std::cerr << "not accepted: " << error.what() << '\n'; // the listener goes on
+        } catch (const kmipkit::ListenerClosedError&) {
+            return; // another thread closed it: the end
+        }
+    }
+}
+```
+
+### What the listener accepts
+
+A listener is a TLS server. It must be given a certificate to present and
+the authority that signed the certificates of the servers it accepts;
+without either, `bind` throws a `kmipkit::ConfigurationError`. Whoever has no
+certificate of that authority does not get in: what arrives here is key material to
+trust.
+
+> [!WARNING]
+> **Every certificate of that authority gets in**, not only the one of the KMS. If the
+> authority also signs the certificates of the clients of the KMS, each of them can push
+> keys to this program. Say which servers are expected with `server_names` (from
+> 1.6.0 on), or give an authority that signs nothing else.
+
+```cpp
+void only_the_kms(kmipkit::ListenerOptions& options) {
+    options.ca_file = "kms-ca.pem";
+    options.server_names = {"kms-1.example.com", "kms-2.example.com"};
+    options.crl_file = "kms-ca.crl";
+}
+```
+
+`server_names` takes host names and IP addresses, and a certificate for any of them is
+enough. They are looked for as a client looks for the name of its server: in the
+*Subject Alternative Name* of the certificate, or in its *Common Name* if it has no
+host name there.
+
+`crl_file`, or `crl_pem` in memory, has the revocation lists of the authorities
+of the chain, as [for a client](../tls-recipes.md#revoked-certificates): whose
+certificate is in one does not get in. The file is read again for each connection.
+Replace it before its *Next Update*: **with a list that has ended, or a file that
+cannot be used, nobody gets in**. Without them nothing looks at whether a
+certificate was revoked. From 1.6.0 on.
+
+At most 64 servers may be in their TLS handshake at once (`max_handshakes`), and
+16 from one address (`max_handshakes_per_address`): who connects past that is
+closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same
+address, raise the second. Many addresses can still take them all: keep the port
+behind a firewall where others than the servers can reach it. From 1.6.0 on.
+
+### Who connected, and how long it may take
 
 `listener.address()` is the whole address it listens at (`"127.0.0.1:5697"`, from
 1.4.0 on). `conn.peer()` is the address of the server that connected, as text, and
@@ -170,12 +243,14 @@ it does not wait: it takes a server that has already connected, or throws
 1.3.0 on both answer in any thread, inside a function of the handler too, and once
 the connection is closed.
 
-`accept()` makes the TLS handshake too, so a server that connects holds it.
+`accept()` makes the TLS handshake too. The handshakes of several servers go on
+beside each other: one that connects and says nothing holds no other.
 `lopts.handshake_timeout` is how long the whole handshake may take, however its
 reads and writes are spread: past it, the handshake fails and the connection is
 closed, so that whoever sends a byte now and then cannot hold it. Unset, it is
-`lopts.timeout`; negative, there is no bound beyond `timeout` for each read and
-write; zero is refused.
+`lopts.timeout`, and 30 seconds at most; negative, there is no bound beyond `timeout`
+for each read and write, and `accept()` makes one handshake after another: a server
+that says nothing holds the rest; zero is refused.
 
 From 1.5.1 on, every connection makes a whole handshake: the listener keeps no
 TLS session and gives no ticket for one. Unless it accepts anyone
@@ -185,9 +260,9 @@ runs with has to be 1.5.1 or newer. An older one of the same ABI loads too, and
 does not do it.
 
 From 1.4.0 on `listener.incoming()` only waits for a server to connect, and
-gives an `Incoming`: its `peer()` is the address of the server, and its
-`handshake()`, in a thread of its own, gives the `Connection`, so that a slow
-server holds no other. It fails as `accept()` does, but for the handshake.
+gives an `Incoming`, for a program that looks at who connected first: its `peer()`
+is the address of the server, and its `handshake()`, in a thread of its own, gives
+the `Connection`. It fails as `accept()` does, but for the handshake.
 Destroying an `Incoming` whose handshake was not made closes its connection,
 and so does its `close()`; `is_open()` says whether the handshake can still be made:
 

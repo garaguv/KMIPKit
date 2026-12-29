@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"regexp"
 	"strconv"
@@ -139,7 +140,11 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 			return []byte(said)
 		}
 		read, err := os.ReadFile(said)
-		if err != nil {
+		var why *fs.PathError
+		if name == "key" && errors.As(err, &why) {
+			// Without what was said: it may be the key itself, in another form.
+			wrong(name, "It is neither PEM text nor a file that can be read: "+why.Err.Error()+".")
+		} else if err != nil {
 			wrong(name, err.Error())
 		}
 		return read
@@ -147,6 +152,8 @@ func (s *settings) options(ctx context.Context, diagnostics *diag.Diagnostics) *
 	if texts {
 		options.CertificatePEM, options.KeyPEM = contents("cert", cert), contents("key", key)
 	} else {
+		// The library would say the name of a file it cannot read.
+		clear(contents("key", key))
 		options.CertificateFile, options.KeyFile = cert, key
 	}
 

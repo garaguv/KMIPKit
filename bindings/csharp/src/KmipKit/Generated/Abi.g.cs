@@ -83,6 +83,11 @@ public static class Abi
     public const uint TtlvProblemNotAStructure = 11u;
 
     /// <summary>
+    /// The message has more items than <c>max_message_items</c>. From 1.6.0 on.
+    /// </summary>
+    public const uint TtlvProblemTooManyItems = 12u;
+
+    /// <summary>
     /// No logs: the default.
     /// </summary>
     public const uint LogOff = 0u;

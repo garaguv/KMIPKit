@@ -8,6 +8,7 @@ and a mistake is a `TypeError` or `ValueError` that names the field.
 
 from __future__ import annotations
 
+import contextlib
 from ctypes import (
     Array,
     addressof,
@@ -88,11 +89,19 @@ def flag(value: object, what: str) -> bool:
     return value
 
 
+def utf8(value: str, what: str) -> bytes:
+    """`value` in UTF-8. Python's error of half a surrogate pair has the whole
+    value, which may be a password: this one only names the field."""
+    with contextlib.suppress(UnicodeEncodeError):
+        return value.encode("utf-8")
+    raise ValueError(f"{what} is not valid Unicode text")
+
+
 def text(value: object, what: str) -> bytes:
     """`value` as a C string: UTF-8, without a zero byte."""
     if not isinstance(value, str):
         raise TypeError(f"{what} is a str, not {type(value).__name__}")
-    encoded = value.encode("utf-8")
+    encoded = utf8(value, what)
     if b"\0" in encoded:
         raise ValueError(f"{what} cannot hold a zero byte")
     return encoded

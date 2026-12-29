@@ -28,9 +28,11 @@ import {
   Client,
   CryptographicUsageMask,
   Envelope,
+  EventKind,
   libraryVersion,
   Pool,
   QueryRequest,
+  Status,
   Version,
 } from '../src/index.ts';
 import { Telemetry } from '../src/telemetry.ts';
@@ -113,6 +115,46 @@ test('every call is a measure and a span', async () => {
   assert.equal(get.instrumentationScope.version, libraryVersion());
   assert.deepEqual(new Set(scopes()), new Set([libraryVersion()]));
   assert.ok(get.endTime[0] * 1e9 + get.endTime[1] > get.startTime[0] * 1e9 + get.startTime[1]);
+});
+
+// The server chooses the number: the span says it, and the measure, whose attributes a backend
+// keeps, does not.
+test('a reason KMIP does not name is one value of the measure', async () => {
+  const { meters, points } = provider();
+  const spans = new InMemorySpanExporter();
+  const tracers = new TracerProvider({
+    spanProcessors: [new SimpleSpanProcessor({ exporter: spans })],
+  });
+  const telemetry = new Telemetry({ meterProvider: meters, tracerProvider: tracers });
+  const reasons = ['0x80000001', '0x80000002', 'Item Not Found'];
+  for (const resultReason of reasons) {
+    telemetry.trace({
+      kind: EventKind.CALL,
+      text: '',
+      message: null,
+      elapsedUs: 0,
+      host: null,
+      port: 0,
+      attempt: 0,
+      attempts: 0,
+      error: null,
+      hint: null,
+      operation: 'Get',
+      durationUs: 1000,
+      errorKind: Status.SERVER,
+      resultReason,
+    });
+  }
+  const measured = (await points('rpc.client.call.duration')).map((point) => [
+    point.attributes['kmip.result_reason'],
+    (point.value as { count: number }).count,
+  ]);
+  assert.deepEqual(measured.sort(), [
+    ['Item Not Found', 1],
+    ['_OTHER', 2],
+  ]);
+  const said = spans.getFinishedSpans().map((span) => span.attributes['kmip.result_reason']);
+  assert.deepEqual(said, reasons);
 });
 
 test('a pool is reported once, under its last name, until it is closed or stopped', async () => {

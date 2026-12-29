@@ -35,6 +35,7 @@ class ExamplesTest {
         import io.github.kmipkit.spring.*;
         import org.springframework.boot.*;
         import org.springframework.boot.autoconfigure.SpringBootApplication;
+        import org.springframework.boot.context.properties.ConfigurationProperties;
         import org.springframework.context.annotation.Bean;
         import org.springframework.beans.factory.annotation.Value;
         import org.springframework.http.*;

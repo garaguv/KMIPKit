@@ -2,8 +2,9 @@
 //! with none, and what is written of them, also with the certificates: read
 //! only. What could not be read is said, never taken for right.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::message::RequestBatchItem;
@@ -13,6 +14,7 @@ use kmipkit::spec::{
     CryptographicAlgorithm, DigitalSignatureAlgorithm, Enumeration, HashingAlgorithm,
     MaskGenerator, ObjectType, Operation, PaddingMethod, State, Tag,
 };
+use kmipkit::transfer::cell;
 use kmipkit::ttlv::{Ttlv, Value};
 use kmipkit::{Client, Error, Version};
 
@@ -30,14 +32,26 @@ pub struct InventoryOptions {
     /// How many objects each *Locate* asks for (*Maximum Items*): 500 by
     /// default, and with zero. The server may give fewer.
     pub page_size: u32,
+    /// How long it may take in all: an hour by default, and with zero;
+    /// `Duration::MAX` is as long as it takes. It is looked at before each
+    /// request, and the one under way has the time limits of the client. If the
+    /// server has not ended its list by then, it is an error; if it has, the
+    /// objects that were not read yet are given with their `error`, and are not
+    /// asked for. From 1.6.0 on.
+    pub time_limit: Duration,
 }
 
 const PAGE_SIZE: u32 = 500;
+
+/// An hour. A server on the same machine gives a million keys in it (Cosmian KMS
+/// 5.31.0, some 300 each second); one that takes 50 ms to answer, 72,000.
+const TIME_LIMIT: Duration = Duration::from_secs(3600);
 
 impl Default for InventoryOptions {
     fn default() -> InventoryOptions {
         InventoryOptions {
             page_size: PAGE_SIZE,
+            time_limit: TIME_LIMIT,
         }
     }
 }
@@ -46,6 +60,12 @@ impl InventoryOptions {
     /// Sets [`page_size`](InventoryOptions::page_size).
     pub fn page_size(mut self, keys: u32) -> InventoryOptions {
         self.page_size = keys;
+        self
+    }
+
+    /// Sets [`time_limit`](InventoryOptions::time_limit).
+    pub fn time_limit(mut self, limit: Duration) -> InventoryOptions {
+        self.time_limit = limit;
         self
     }
 }
@@ -230,16 +250,58 @@ pub enum RulesToday {
 /// with each page would never end.
 const MOST: usize = 1 << 20;
 
+/// The most text kept of the objects of a server, in bytes: their identifiers,
+/// or what is told of them.
+const MOST_TEXT: usize = 256 << 20;
+
+/// Adds `texts` to the bytes `kept`; an error above [`MOST_TEXT`].
+pub(crate) fn keep<'a>(
+    kept: &mut usize,
+    texts: impl IntoIterator<Item = &'a String>,
+) -> Result<(), Failed> {
+    *kept += texts.into_iter().map(String::len).sum::<usize>();
+    if *kept <= MOST_TEXT {
+        return Ok(());
+    }
+    let reason = format!("the server gives more than {MOST_TEXT} bytes of names and identifiers");
+    let tag = Tag::Attributes.into();
+    Err(Error::InvalidResponse(protocol::Error::Invalid { tag, reason }).into())
+}
+
+/// The time limit of a list, which begins when this is made.
+pub(crate) struct Within {
+    limit: Duration,
+    /// `None`: later than can be said.
+    until: Option<Instant>,
+}
+
+impl Within {
+    pub(crate) fn of(options: InventoryOptions) -> Within {
+        let limit = or_default(options.time_limit, TIME_LIMIT);
+        let until = Instant::now().checked_add(limit);
+        Within { limit, until }
+    }
+
+    /// Why nothing more is asked for, once the time is over.
+    pub(crate) fn over(&self) -> Option<String> {
+        let over = self.until.is_some_and(|until| Instant::now() >= until);
+        over.then(|| format!("the time limit of {:?} is over", self.limit))
+    }
+}
+
 /// Every object of `kinds` the client can see, by type, and whether that is
-/// all. An error if there are more than [`MOST`] of a type.
+/// all. An error if there are more than [`MOST`] of a type, more text than
+/// [`keep`] takes, or more pages than there is time for.
 pub(crate) async fn locate(
     client: &mut AnyClient<'_>,
     kinds: &[ObjectType],
     options: InventoryOptions,
+    within: &Within,
 ) -> Result<(Vec<(ObjectType, Identifier)>, bool), Failed> {
     let page_size = i32::try_from(or_default(options.page_size, PAGE_SIZE)).unwrap_or(i32::MAX);
     let mut found = Vec::new();
     let mut known = HashSet::new();
+    let mut kept = 0;
     let mut complete = true;
     for &kind in kinds {
         let mut of_kind = HashSet::new();
@@ -247,6 +309,13 @@ pub(crate) async fn locate(
         // The most the server has said there are.
         let mut total = None;
         loop {
+            if let Some(why) = within.over() {
+                let reason = format!("the server does not end its list: {why}");
+                let tag = Tag::UniqueIdentifier.into();
+                return Err(
+                    Error::InvalidResponse(protocol::Error::Invalid { tag, reason }).into(),
+                );
+            }
             let page = client
                 .send(&LocateRequest {
                     maximum_items: Some(page_size),
@@ -272,6 +341,7 @@ pub(crate) async fn locate(
             let count = i32::try_from(page.unique_identifiers.len()).unwrap_or(i32::MAX);
             for id in page.unique_identifiers {
                 let text = id.to_string();
+                keep(&mut kept, [&text])?;
                 if known.insert(text.clone()) {
                     found.push((kind, id));
                 }
@@ -995,22 +1065,6 @@ fn quantum_safe(
     }
 }
 
-/// A cell of a CSV row: quoted if it must be, and a text that a spreadsheet
-/// would run as a formula (`=`, `+`, `-`, `@`) begins with `'`.
-fn cell(text: &str) -> String {
-    let text = if text.starts_with(['=', '+', '-', '@', '\t', '\r', '\n']) {
-        format!("'{text}")
-    } else {
-        text.to_string()
-    };
-    // `;` too: it is the separator where the comma is the decimal point.
-    if text.contains([',', ';', '"', '\n', '\r']) {
-        format!("\"{}\"", text.replace('"', "\"\""))
-    } else {
-        text
-    }
-}
-
 fn yes_no(value: &serde_json::Value) -> &'static str {
     value
         .as_bool()
@@ -1100,10 +1154,13 @@ fn property(name: &str, value: &str) -> serde_json::Value {
     serde_json::json!({ "name": format!("kmipkit:{name}"), "value": value })
 }
 
+/// The algorithms seen, each with its place.
+type Algorithms = HashMap<String, usize>;
+
 /// The `bom-ref` of the algorithm `name`, whose component is written later.
-fn algorithm_ref(algorithms: &mut Vec<String>, name: &str) -> String {
-    if !algorithms.iter().any(|known| known == name) {
-        algorithms.push(name.to_string());
+fn algorithm_ref(algorithms: &mut Algorithms, name: &str) -> String {
+    if !algorithms.contains_key(name) {
+        algorithms.insert(name.to_string(), algorithms.len());
     }
     format!("algorithm:{name}")
 }
@@ -1114,7 +1171,7 @@ fn algorithm_ref(algorithms: &mut Vec<String>, name: &str) -> String {
 fn certificate_components(
     one: &serde_json::Value,
     keys: &HashSet<&str>,
-    algorithms: &mut Vec<String>,
+    algorithms: &mut Algorithms,
 ) -> Vec<serde_json::Value> {
     use serde_json::json;
     let text = |field: &str| one[field].as_str().filter(|text| !text.is_empty());
@@ -1216,7 +1273,7 @@ fn certificate_components(
 fn cbom_of(inventory: &serde_json::Value, certificates: Option<&serde_json::Value>) -> String {
     use serde_json::{Value as Json, json};
     let mut components = Vec::new();
-    let mut algorithms = Vec::new();
+    let mut algorithms = Algorithms::new();
     for key in inventory["keys"].as_array().into_iter().flatten() {
         let id = key["unique_identifier"].as_str().unwrap_or_default();
         let kind = match name_of::<ObjectType>(&key["object_type"]).as_str() {
@@ -1295,7 +1352,9 @@ fn cbom_of(inventory: &serde_json::Value, certificates: Option<&serde_json::Valu
             components.extend(certificate_components(one, &keys, &mut algorithms));
         }
     }
-    components.extend(algorithms.iter().map(|algorithm| {
+    let mut algorithms: Vec<(String, usize)> = algorithms.into_iter().collect();
+    algorithms.sort_by_key(|(_, place)| *place);
+    components.extend(algorithms.iter().map(|(algorithm, _)| {
         json!({
             "type": "cryptographic-asset",
             "bom-ref": format!("algorithm:{algorithm}"),
@@ -1326,7 +1385,8 @@ fn cbom_of(inventory: &serde_json::Value, certificates: Option<&serde_json::Valu
 impl Inventory {
     /// The inventory as CSV (RFC 4180, from 1.1.0 on): a header and one
     /// row for each key; names are joined by `;`, and a cell that a
-    /// spreadsheet would take for a formula begins with `'`. The columns
+    /// spreadsheet would take for a formula begins with `'`, as does a name
+    /// after a `;`. The columns
     /// are always the same: those of the policies are empty if there were
     /// none.
     pub fn csv(&self) -> String {
@@ -1405,9 +1465,11 @@ impl Guard {
     /// *Locate*, in pages, and one *Get Attributes* for each key, so on a
     /// server with many keys it takes a while.
     ///
-    /// It fails only if a *Locate* does. A key whose attributes cannot be
-    /// read is listed with the [error](InventoryKey::error), and if the
-    /// connection is lost, so are the keys left to read. What the server
+    /// It fails only if the keys cannot be listed: a *Locate* fails, or they do
+    /// not end in the [time limit](InventoryOptions::time_limit). A key whose
+    /// attributes cannot be read is listed with the
+    /// [error](InventoryKey::error), and if the connection is lost or the time
+    /// is over, so are the keys left to read. What the server
     /// does not say is said to be unknown. A key made or destroyed while it
     /// runs may be missing, or make another one be.
     ///
@@ -1454,9 +1516,11 @@ impl Guard {
 /// [`Inventory::csv`], [`Inventory::cbom`] and [`Inventory::cbom_with`] write
 /// it out.
 ///
-/// It changes nothing, and it fails only if a *Locate* does: a key that cannot
-/// be read is listed with the [error](InventoryKey::error), which also says
-/// if the server gave one of those attributes and it cannot be read.
+/// It changes nothing, and it fails only if the keys cannot be listed: a
+/// *Locate* fails, or they do not end in the
+/// [time limit](InventoryOptions::time_limit). A key that cannot be read is
+/// listed with the [error](InventoryKey::error), which also says if the server
+/// gave one of those attributes and it cannot be read.
 ///
 /// If the client has the hook of a [`Guard`], its requests pass it as any
 /// other.
@@ -1485,12 +1549,16 @@ pub(crate) async fn keys_of(
         || WITHOUT_POLICIES.into_iter().map(Into::into).collect(),
         Against::wanted,
     );
-    let (found, complete) = locate(client, &KINDS, options).await?;
+    let within = Within::of(options);
+    let (found, complete) = locate(client, &KINDS, options, &within).await?;
     let mut keys = Vec::new();
-    // The client has tried again by itself: asking for each key left
-    // would wait for the same failure each time.
+    let mut kept = 0;
+    // Why nothing more is asked for. Of a lost connection, the client has
+    // tried again by itself: asking for each key left would wait for the same
+    // failure each time.
     let mut lost: Option<String> = None;
     for (kind, id) in found {
+        lost = lost.or_else(|| within.over());
         let read = match &lost {
             Some(error) => Err(error.clone()),
             None => client
@@ -1512,6 +1580,17 @@ pub(crate) async fn keys_of(
             (None, Ok(read)) => key.error = cannot_be_read(read),
             (None, Err(_)) => {}
         }
+        let made_under = key
+            .policies
+            .iter()
+            .flat_map(|one| [&one.name, &one.version]);
+        let today = match &key.today {
+            RulesToday::Refused { message, .. } | RulesToday::Unknown(message) => Some(message),
+            _ => None,
+        };
+        let said = [&key.recipe, &key.error].into_iter().flatten();
+        let texts = key.names.iter().chain(made_under).chain(today).chain(said);
+        keep(&mut kept, texts)?;
         keys.push(key);
     }
     Ok(Inventory { keys, complete })
@@ -1566,14 +1645,34 @@ mod tests {
     }
 
     #[test]
-    fn a_csv_cell_is_never_a_formula() {
-        assert_eq!(cell("plain"), "plain");
-        assert_eq!(cell("a,b"), "\"a,b\"");
-        assert_eq!(cell("ok;=1+1"), "\"ok;=1+1\"");
-        assert_eq!(cell("say \"x\""), "\"say \"\"x\"\"\"");
-        assert_eq!(cell("=1+1"), "'=1+1");
-        assert_eq!(cell("@x\n"), "\"'@x\n\"");
-        assert_eq!(cell("\n=1+1"), "\"'\n=1+1\"");
+    fn so_much_text_is_kept_and_no_more() {
+        let mut kept = MOST_TEXT - 4;
+        let text = "1234".to_string();
+        assert!(keep(&mut kept, [&text]).is_ok());
+        let Err(Failed::Here(Error::InvalidResponse(why))) = keep(&mut kept, [&text]) else {
+            panic!("kept");
+        };
+        assert!(why.to_string().contains("268435456 bytes"), "{why}");
+    }
+
+    #[test]
+    fn each_algorithm_is_in_the_cbom_once_in_the_order_of_the_keys() {
+        let keys = [8, 3, 8, 4, 3].map(
+            |algorithm| serde_json::json!({ "unique_identifier": "k", "algorithm": algorithm }),
+        );
+        let inventory = serde_json::json!({ "complete": true, "keys": keys });
+        let written = Inventory::export_json(&inventory.to_string(), true).unwrap();
+        let bom: serde_json::Value = serde_json::from_str(&written).unwrap();
+        let of = |component: &serde_json::Value| component["bom-ref"].as_str().unwrap().to_string();
+        let components: Vec<String> = bom["components"].as_array().unwrap()[5..]
+            .iter()
+            .map(of)
+            .collect();
+        let names = [8, 3, 4].map(|number| {
+            let name = Enumerated::<CryptographicAlgorithm>::from_value(number);
+            format!("algorithm:{name}")
+        });
+        assert_eq!(components, names);
     }
 
     #[test]

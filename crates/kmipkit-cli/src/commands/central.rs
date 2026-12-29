@@ -7,16 +7,19 @@ use std::time::Duration;
 
 use kmipkit::transport::listener::ListenerConfig;
 use kmipkit::transport::tls::TlsVersion;
+use kmipkit::ttlv::Limits;
 use kmipkit::{Error, Secret, logging};
 use kmipkit_agility::{
-    CentralServer, Policy, STATE_FOLDER, STATUS_FILE, Status, check_with_server,
+    CentralServer, DEFAULT_MAX_MESSAGE_SIZE, Policy, STATE_FOLDER, STATUS_FILE, Status,
+    check_with_server,
 };
 use serde_json::{Value, json};
 
-use super::policy::{SIGN_WITH, TRUSTED, files, signing_key, text_of, trusted};
+use super::policy::{SIGN_WITH, files, signing_key, text_of};
 use super::{DRY_RUN, YES, positive};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag};
-use crate::{Done, FINDINGS, Failure, OK, items, plain, server};
+use crate::connection::trusted;
+use crate::{Done, FINDINGS, Failure, OK, items, one_line, server};
 
 const FOLDER: Flag = flag(
     "folder",
@@ -73,6 +76,16 @@ const MAX_CONNECTIONS: Flag = flag(
     "NUMBER",
     "The most connections open at once; the next ones wait. Default: 2048.",
 );
+const MAX_CONNECTIONS_PER_CLIENT: Flag = flag(
+    "max-connections-per-client",
+    "NUMBER",
+    "The most of them with one Common Name: the copies of a program that share a certificate are one client. Default: 256.",
+);
+const MAX_MESSAGE_SIZE: Flag = flag(
+    "max-message-size",
+    "BYTES",
+    "The largest answer to policy server check that is read. Default: 2097152, 2 MiB. Any other message has 64 KiB at most.",
+);
 const CN: Flag = flag(
     "cn",
     "PATTERN",
@@ -90,7 +103,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "policy server validate",
         "",
-        &[FOLDER, CLIENTS, TRUSTED, STATE],
+        &[FOLDER, CLIENTS, STATE],
         "Checks the folder as the central server would publish it: each policy, clients.yaml, the sets it gives, and, with --state, that no serial goes down.",
         "kmipkit policy server validate --folder /etc/kmipkit/policies",
         Run::Offline(validate),
@@ -98,7 +111,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "policy server deprecate",
         "POLICY",
-        &[FOLDER, SIGN_WITH, YES, DRY_RUN],
+        &[FOLDER, STATE, SIGN_WITH, YES, DRY_RUN],
         "Writes a new version of the policy that says that it is deprecated: every program that has it stops applying it. Asks first.",
         "kmipkit policy server deprecate payments --folder /etc/kmipkit/policies --sign-with signing.key",
         Run::Offline(deprecate),
@@ -106,7 +119,7 @@ pub const COMMANDS: &[Command] = &[
     command(
         "policy server restore",
         "POLICY",
-        &[FOLDER, SIGN_WITH],
+        &[FOLDER, STATE, SIGN_WITH],
         "Writes a new version of a deprecated policy, as it was: the programs apply it again.",
         "kmipkit policy server restore payments --folder /etc/kmipkit/policies --sign-with signing.key",
         Run::Offline(restore),
@@ -137,12 +150,13 @@ pub const COMMANDS: &[Command] = &[
             ADDRESS,
             EVERY,
             PING,
-            TRUSTED,
             MESSAGE_TIMEOUT,
             HANDSHAKE_TIMEOUT,
             HANDSHAKES,
             HANDSHAKES_PER_ADDRESS,
             MAX_CONNECTIONS,
+            MAX_CONNECTIONS_PER_CLIENT,
+            MAX_MESSAGE_SIZE,
         ],
         "Runs the central server of policies until you stop it (Ctrl-C). --cert and --key, or --pkcs12, are its own certificate, and --ca signs those of the programs: on the command line, as the variables and the configuration file are of a client. validate, deprecate, restore, status and check after it are commands too.",
         "kmipkit policy server --folder /etc/kmipkit/policies --cert server.pem --key server.key --ca clients-ca.pem",
@@ -156,7 +170,7 @@ const OF_A_CLIENT: &[&str] = &[
     "maximum-tls-version",
     "groups",
     "signature-algorithms",
-    "crl-file",
+    "server-name",
 ];
 
 fn no_operands(args: &Args) -> Result<(), Failure> {
@@ -195,7 +209,7 @@ fn validate(args: &Args) -> Result<Done, Failure> {
         json: json!({"folder": folder, "valid": valid, "problems": problems}),
         text: match valid {
             true => format!("{folder}: valid\n"),
-            false => problems.join("\n") + "\n",
+            false => problems.iter().map(|one| one_line(one) + "\n").collect(),
         },
         code: if valid { OK } else { FINDINGS },
     })
@@ -212,13 +226,13 @@ fn deprecate(args: &Args) -> Result<Done, Failure> {
     let what = format!(
         "This deprecates the policy {policy}, of {file}: every program that has it stops applying it, and what only it refused is let through"
     );
-    confirm(args, &what)?;
+    confirm(args, &one_line(&what))?;
     if args.on(DRY_RUN.name) {
         return Ok(Done::ok(
             json!({"policy": policy, "deprecated": false, "file": file}),
-            format!(
-                "not written, as this is a dry run: a new version of {policy} in {file}, deprecated\n"
-            ),
+            one_line(&format!(
+                "not written, as this is a dry run: a new version of {policy} in {file}, deprecated"
+            )) + "\n",
         ));
     }
     mark(args, true)
@@ -232,24 +246,27 @@ fn mark(args: &Args, deprecated: bool) -> Result<Done, Failure> {
     let policy = args.operand()?;
     let folder = args.needed(FOLDER.name)?;
     let key = signing_key(args)?;
-    let written = match deprecated {
-        true => kmipkit_agility::deprecate(folder, policy, key.as_ref()),
-        false => kmipkit_agility::restore(folder, policy, key.as_ref()),
-    };
+    // An older version than the one that the state folder knows is refused.
+    let state = args.value(STATE.name).map(Path::new);
+    let written = kmipkit_agility::mark(Path::new(folder), policy, deprecated, key.as_ref(), state);
     let file = written.map_err(failed)?.display().to_string();
     let now = if deprecated { "deprecated" } else { "in force" };
     Ok(Done::ok(
         json!({"policy": policy, "deprecated": deprecated, "file": file}),
-        format!("{file}: a new version of {policy}, {now}\n"),
+        one_line(&format!("{file}: a new version of {policy}, {now}")) + "\n",
     ))
 }
+
+/// The largest `status.json` that is read.
+const LARGEST_STATUS: usize = 64 << 20;
 
 fn status(args: &Args) -> Result<Done, Failure> {
     no_operands(args)?;
     let path = state(args)?.join(STATUS_FILE);
-    let read = std::fs::read_to_string(&path).map_err(|error| error.to_string());
+    let read = kmipkit_agility::read_file(&path, LARGEST_STATUS);
     let status = read
-        .and_then(|text| Status::from_json(&text))
+        .map_err(|error| error.to_string())
+        .and_then(|text| Status::from_json(&String::from_utf8_lossy(&text)))
         .map_err(|why| {
             let hint = "the central server writes it in its state folder while it runs";
             Failure::Other(format!("{}: {why}", path.display()), Some(hint.into()))
@@ -316,7 +333,10 @@ fn listener(args: &Args) -> Result<ListenerConfig, Failure> {
         let get = |name: &str| args.value(name).map(str::to_string);
         Ok(server::secret("--", name, get)?)
     };
+    let mut limits = Limits::default();
+    limits.max_message_size = count(args, MAX_MESSAGE_SIZE)?.unwrap_or(DEFAULT_MAX_MESSAGE_SIZE);
     let mut listener = ListenerConfig::new()
+        .limits(limits)
         .ca_file(args.needed("ca")?)
         .timeout(Some(
             seconds(args, "timeout")?.unwrap_or(Duration::from_secs(10)),
@@ -348,6 +368,9 @@ fn listener(args: &Args) -> Result<ListenerConfig, Failure> {
             )));
         }
     };
+    if let Some(lists) = args.value("crl-file") {
+        listener = listener.crl_file(lists);
+    }
     if let Some(list) = args.value("cipher-list") {
         listener = listener.cipher_list(list);
     }
@@ -361,6 +384,9 @@ fn listener(args: &Args) -> Result<ListenerConfig, Failure> {
 /// and what each program answers.
 struct Logger;
 
+/// The longest line of the log, in characters.
+const LONGEST_LINE: usize = 8192;
+
 impl log::Log for Logger {
     fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
         metadata.level() <= log::max_level()
@@ -368,7 +394,10 @@ impl log::Log for Logger {
 
     fn log(&self, record: &log::Record<'_>) {
         if self.enabled(record.metadata()) {
-            eprintln!("{} {}", record.level(), plain(&record.args().to_string()));
+            // One line, and not of any length: others' words are in it.
+            let line = one_line(&record.args().to_string());
+            let line: String = line.chars().take(LONGEST_LINE).collect();
+            eprintln!("{} {line}", record.level());
         }
     }
 
@@ -405,6 +434,9 @@ fn serve(args: &Args) -> Result<Done, Failure> {
     }
     if let Some(connections) = count(args, MAX_CONNECTIONS)? {
         builder = builder.max_connections(connections);
+    }
+    if let Some(connections) = count(args, MAX_CONNECTIONS_PER_CLIENT)? {
+        builder = builder.max_connections_per_client(connections);
     }
     for key in trusted(args)? {
         builder = builder.signed_by(key);

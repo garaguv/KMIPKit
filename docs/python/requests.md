@@ -230,7 +230,7 @@ Encrypt | Decrypt
 | KMIP 3.0's Identifier, Reference, Name Reference | `Item.identifier`, `Item.reference`, `Item.name_reference` |
 | An object's identifier, typed as a version writes it | `Item.unique_identifier(tag, text, version)` |
 | An item from TTLV, JSON or XML | `Item.decode(data, encoding, naming=None)` |
-| The same, from data the program does not trust | `Item.decode(data, encoding, max_message_size=65536, max_depth=8)`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it raises `KmipError`. With one set, the other, or 0, is 16 MiB or 64 levels. With none, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on |
+| The same, from data the program does not trust | `Item.decode(data, encoding, max_message_size=65536, max_depth=8, max_message_items=1000)`: the most bytes read, in the three encodings, the deepest nesting (at most 128) and, from 1.6.0 on, the most items, counting each structure and each field; beyond one it raises `KmipError`. With one set, another, or 0, is 16 MiB, 64 levels or 262,144 items (or one for each 64 bytes of `max_message_size` if that is more). With none, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on |
 
 | To read | Use |
 |---|---|
@@ -238,7 +238,7 @@ Encrypt | Decrypt
 | A value | `get_integer()`, `get_long_integer()`, `get_enumeration()`, `get_boolean()`, `get_date_time()`, `get_interval()`, `get_text()`, `get_bytes()`; or `value`, whatever the type |
 | What is inside a structure | `len(item)`, `item[i]`, iteration, `child(tag)` (the first directly inside), `children(tag)` (all of them), `find(tag)` (the first at any depth) |
 | The key of an object | `item.key_bytes(version)`: the *Key Material* of a Symmetric Key, a Secret Data, a key in PKCS #8... in a format whose material is bytes, as long as it is not wrapped. Anything else (a certificate, a wrapped key, a transparent format) raises `InvalidArgument`, whose message says why and whose hint says what to read instead (a certificate's bytes are its `child(Tag.CERTIFICATE_VALUE)`) |
-| It as text for a person | `item.describe()`: names, the size instead of every Byte String and Big Integer, and `(hidden)` instead of a password. `item.describe(Naming(vendors=[Cosmian.PRODUCT]))` writes what is of those products by its name instead of its number (from 1.4.0 on) |
+| It as text for a person | `item.describe()`: names, the size instead of every Byte String and Big Integer, and `(hidden)` instead of a password or of a vendor's text or number. It is cut at 1 MiB. `item.describe(Naming(vendors=[Cosmian.PRODUCT]))` writes what is of those products by its name instead of its number (from 1.4.0 on) |
 | It encoded | `item.encode(encoding, naming=None)`: TTLV, or the UTF-8 text of JSON or XML |
 
 - What is read from an item (`item[0]`, `child`, `find`, iterating) is a
@@ -521,7 +521,7 @@ And the numbers of the library itself:
 | `IdKind` | `IdKind.TEXT`, `IdKind.REFERENCE`, `IdKind.NAME`, `IdKind.PLACEHOLDER`, `IdKind.INDEX` | `Id.kind` |
 | `DataKind` | `DataKind.BYTES`, `DataKind.OUTPUT_OF`, `DataKind.INDEX` | `DataSource.kind` |
 | `Origin` | `Origin.LIBRARY`, `Origin.SERVER` | `KmipError.origin` ([exceptions](errors.md#the-servers-or-the-librarys)) |
-| `TtlvProblem` | `TtlvProblem.TRUNCATED`, `TtlvProblem.TRAILING_BYTES`, `TtlvProblem.TOO_LARGE`, `TtlvProblem.TOO_DEEP`, `TtlvProblem.INVALID_TAG`, `TtlvProblem.UNKNOWN_ITEM_TYPE`, `TtlvProblem.INVALID_LENGTH`, `TtlvProblem.INVALID_BOOLEAN`, `TtlvProblem.INVALID_UTF8`, `TtlvProblem.STRUCTURE_OVERRUN`, `TtlvProblem.NOT_A_STRUCTURE` | `ErrorValues.ttlv_problem` ([exceptions](errors.md)). From 1.4.0 on |
+| `TtlvProblem` | `TtlvProblem.TRUNCATED`, `TtlvProblem.TRAILING_BYTES`, `TtlvProblem.TOO_LARGE`, `TtlvProblem.TOO_DEEP`, `TtlvProblem.INVALID_TAG`, `TtlvProblem.UNKNOWN_ITEM_TYPE`, `TtlvProblem.INVALID_LENGTH`, `TtlvProblem.INVALID_BOOLEAN`, `TtlvProblem.INVALID_UTF8`, `TtlvProblem.STRUCTURE_OVERRUN`, `TtlvProblem.NOT_A_STRUCTURE`, `TtlvProblem.TOO_MANY_ITEMS` | `ErrorValues.ttlv_problem` ([exceptions](errors.md)). From 1.4.0 on |
 | `LogLevel` | `LogLevel.OFF`, `LogLevel.ERROR`, `LogLevel.WARN`, `LogLevel.INFO`, `LogLevel.DEBUG`, `LogLevel.TRACE` | the native library; a program gives the levels of `logging` ([its logs](diagnostics.md#the-librarys-logs)) |
 | `TlsDetail` | `TlsDetail.VERSION`, `TlsDetail.CIPHER_SUITE`, `TlsDetail.GROUP` | the native library; a program reads `Client.tls_details` ([connecting](connecting.md)) |
 | `VersionFrom` | `VersionFrom.SERVER_VERSION` | `version_from` of a profile's `ProfileIdentity` ([connecting](connecting.md#loading-a-profile-from-a-file)) |

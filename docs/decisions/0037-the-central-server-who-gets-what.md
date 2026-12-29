@@ -106,7 +106,10 @@ line, and could have named MD5 or SHA-1.
 
 **6. A program can keep the last serial of each policy in a file**
 (`remember_serials`), so that a restart does not accept an older signed
-version. Off unless asked.
+version. Off unless asked. Since 2026-12-28 the file, and the journal of the
+server, have the last serial of each key that signed, and only those of the keys
+trusted now count: those of a key that is trusted no more say nothing of the
+versions of the others.
 
 **7. Silent connections are closed.** The core's listener makes the TLS
 handshake with a deadline for the whole of it, on the connection's own

@@ -267,6 +267,9 @@ impl Ledger {
     }
 }
 
+/// Where [`server_text`] has the digest of the query.
+const QUERY: &str = "https_query_sha256";
+
 /// The server of a run, as its ledger names it: the host, the ports, the
 /// path, and the name its certificate is checked against if it was given.
 /// The same server gives the same text. A query of the path may be a
@@ -288,9 +291,22 @@ pub(crate) fn server_text(address: &Address) -> Result<String, String> {
         // two servers would pass for the same.
         let digest = hash(MessageDigest::sha256(), query.as_bytes())
             .map_err(|error| format!("OpenSSL cannot make a SHA-256: {error}"))?;
-        server["https_query_sha256"] = hex(&digest).into();
+        server[QUERY] = hex(&digest).into();
     }
     Ok(server.to_string())
+}
+
+/// The server of a ledger ([`server_text`]) for a message, which others may read
+/// than those of the ledger: without the digest of the query, from which a short
+/// credential could be guessed.
+pub(crate) fn without_digest(server: &str) -> String {
+    match serde_json::from_str::<Json>(server) {
+        Ok(Json::Object(mut server)) => {
+            server.remove(QUERY);
+            Json::Object(server).to_string()
+        }
+        _ => "a server that cannot be read".into(),
+    }
 }
 
 /// A place as a ledger writes it.
@@ -811,6 +827,8 @@ mod tests {
         assert!(!text.contains("hunter2") && text.contains("\"/kmip\""));
         assert_ne!(text, of("/kmip?access_token=hunter3"));
         assert_ne!(text, of("/kmip"));
+        assert_eq!(without_digest(&text), of("/kmip"));
+        assert!(!without_digest(&text.replace('}', "")).contains("sha256"));
     }
 
     #[test]

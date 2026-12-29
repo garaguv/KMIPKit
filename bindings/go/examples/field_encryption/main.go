@@ -36,11 +36,11 @@ func openIndex(ctx context.Context, envelope *kmipkit.Envelope, pool *kmipkit.Po
 		return nil, err
 	}
 	defer client.Close()
-	sealedKey, err := kmipkit.NewBlindIndexKey(envelope, client)
+	sealedKey, err := kmipkit.NewBlindIndexKeyFor(envelope, client, []byte(column))
 	if err != nil {
 		return nil, err
 	}
-	return kmipkit.OpenBlindIndex(envelope, client, sealedKey, []byte(column))
+	return kmipkit.OpenBoundBlindIndex(envelope, client, sealedKey, []byte(column))
 }
 
 func example(ctx context.Context, envelope *kmipkit.Envelope, pool *kmipkit.Pool) error {

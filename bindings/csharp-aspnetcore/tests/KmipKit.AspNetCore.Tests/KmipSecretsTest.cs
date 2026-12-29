@@ -139,6 +139,12 @@ public sealed class KmipSecretsTest
             Assert.Contains("2 objects of the KMS have that name", Failure("name=" + twice, optional: true, there));
         }
 
+        // Two are enough to know it: the others are not asked about.
+        string third = Register(twice, SecretData([.. "three"u8]), TestServer.Get().Repeats);
+        string many = Failure("name=" + twice, changes: new() { ["KmipKit:Port"] = $"{TestServer.Get().Repeats}" });
+        Assert.Contains("at least 2 objects of the KMS have that name: ", many);
+        Assert.DoesNotContain(third, many);
+
         Assert.Contains("a setting takes a Secret Data", Failure(AspNetCoreTest.AesKey()));
         string empty = Register(Unique("empty"), Structures.Certificate(CertificateType.X509, []));
         Assert.Contains($"{empty} is empty", Failure(empty));
@@ -194,6 +200,55 @@ public sealed class KmipSecretsTest
     {
         Assert.Equal(Id.Reference("one"), KmipSecretsProvider.OfObject(Id.Reference("one")));
         Assert.All([Id.Name("one"), Id.Index(1), Id.Placeholder()], other => Assert.Null(KmipSecretsProvider.OfObject(other)));
+    }
+
+    /// <summary>What a server calls its objects does not break the line of a message, nor fill a log.</summary>
+    [Fact]
+    public void AnIdentifierInAMessageIsOnOneLine()
+    {
+        string name = Unique("lines");
+        string port = TestServer.Get().Importing();
+        using (Client client = Connect(int.Parse(port, System.Globalization.CultureInfo.InvariantCulture)))
+        {
+            client.Send(new ImportRequest
+            {
+                UniqueIdentifier = "one\nWARN two\u001b[2K\u2028" + new string('x', 500),
+                ObjectType = ObjectType.SecretData,
+                Attributes = new Attributes().AddName(name),
+                Object = SecretData([0xff]),
+            });
+        }
+        Assert.Matches(
+            @"one\\u\{a}WARN two\\u\{1b}\[2K\\u\{2028}x{50,120}\.\.\. is not text in UTF-8",
+            Failure("name=" + name, changes: new() { ["KmipKit:Port"] = port }));
+    }
+
+    /// <summary>A server may name any number of objects, and answer each in time.</summary>
+    [Fact]
+    public void TheObjectsOfANameAreLookedAtForSoLongAtMost()
+    {
+        string port = TestServer.Get().AnyName(100);
+        for (int each = 0; each < 30; each++)
+        {
+            Register(Unique("another"), SecretData([1]), int.Parse(port, System.Globalization.CultureInfo.InvariantCulture));
+        }
+        string name = "name=" + Unique("many");
+        Dictionary<string, string?> settings = new()
+        {
+            ["KmipKit:Port"] = port,
+            ["KmipKit:ExchangeTimeout"] = "00:00:01",
+        };
+        Assert.Contains(
+            "the KMS gave 30 objects for that name, and to look at them took longer than KmipKit:ExchangeTimeout",
+            Failure(name, changes: settings));
+        // It counts as a KMS that does not answer.
+        using (IHost host = Builder(name, optional: true, settings).Build())
+        {
+            Assert.Null(host.Services.GetRequiredService<IOptions<Mail>>().Value.Password);
+        }
+        // Without a limit it goes through all of them.
+        settings["KmipKit:ExchangeTimeout"] = "-00:00:01";
+        Assert.Contains("the KMS has no such object", Failure(name, changes: settings));
     }
 
     /// <summary>A server of KMIP 3.0 that names every object by a Reference, and wants it back so.</summary>

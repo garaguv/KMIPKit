@@ -134,7 +134,7 @@ TypeError: GetRequest.unique_identifier is a str or an Id, not int
 |---|---|---|
 | A number | an `int` (an `IntEnum` is one) within the range of its C type | a `bool`, a `float`, out of range |
 | A boolean | `True` or `False` | anything else, `0` and `1` too |
-| A text | a `str` without a zero byte; that of an `Item` can have one | `bytes`, a zero byte |
+| A text | a `str` without a zero byte; that of an `Item` can have one | `bytes`, a zero byte, half a surrogate pair (a `ValueError` that names the field and has nothing of the text) |
 | Bytes | `bytes`, `bytearray`, `memoryview` (contiguous) | `str`, a list of numbers |
 | A path | a `str` or an `os.PathLike` | `bytes` |
 | An identifier | a `str` or an `Id` | a number |
@@ -150,10 +150,11 @@ Everything read from the network is read by the Rust library, not by
 Python, and is bounded and parsed into errors:
 
 - A response larger than 16 MiB or nested deeper than 64 levels is refused
-  before memory is set aside for it (`Options.max_message_size` and
-  `Options.max_depth` change both; `ListenerOptions` has the same two for
-  what a listener reads; no depth above 128 is accepted, so that a message
-  cannot overflow the stack that reads it).
+  before memory is set aside for it, and one with more than 262,144 items
+  before they are kept (`Options.max_message_size`, `Options.max_depth` and
+  `Options.max_message_items` change the three; `ListenerOptions` has the first
+  two for what a listener reads; no depth above 128 is accepted, so that a
+  message cannot overflow the stack that reads it).
 - A response that is not valid KMIP is an `InvalidResponse`, never skipped
   over in silence; a panic of the library on what it reads would be an
   `InternalError`, not a crash ([native code](#native-code)).
@@ -193,13 +194,13 @@ What is in Python's memory is the program's, and Python cannot erase it:
 | An `Item` (a key in `GetResponse.object`) | Yes: its value lives in the library's memory, erased when the item is collected. Reading it with `get_bytes` or `key_bytes` makes a Python copy. |
 | `raw_ttlv`, `raw_json`, `raw_xml` of a response | No: `bytes`, with everything in the message, key material included. |
 | The request a transport of the program's own is handed (`Transport.exchange(request)`, `AsyncTransport.exchange(request)`, [own transport](connecting.md#custom-transports)) | No: a `bytes` copied from the library's buffer for the call, with everything in the message, key material included. Neither the package nor the transport can overwrite it; it goes when the collector takes it. What `exchange` returns is the program's too; the package erases only the copy it hands to the library. Java, C# and Go erase their copy of the request when `exchange` returns ([secrets.md](../secrets.md#what-is-not-erased)). |
-| The request the guard of [`kmipkit-agility`](agility.md) judges, or one given to `guard.decide` | No: a `bytes` with everything in the message, key material included, that goes when it is collected. |
 | `KmipError.unread_answer` (`data` and `text`), only with `keep_unread_answer` | No: `bytes` and a `str`, copied from the error of the library, which erases its own copy when it is freed. They can hold anything the answer had, a key or a password included ([diagnosing](diagnostics.md#an-answer-that-cannot-be-read)). |
 
 ### What `repr` shows
 
 The fields that can hold a secret are left out of the `repr` of the
-dataclasses (settings, requests and responses), and an item shows its
+dataclasses (settings, requests and responses), `https_path` is shown without
+its query, and an item shows its
 value as `describe()` does, without a Byte String or a Big Integer (a key,
 a digest), which it shows by its size, nor a password:
 
@@ -217,7 +218,7 @@ print(settings)
 
 <!-- python-output: guide#repr -->
 ```text
-Options(host='kms.example.com', port=None, ca_file=None, ca_files=(), ca_pem=None, certificate_file=None, key_file=None, certificate_pem=None, server_name=None, insecure_skip_verification=False, cipher_list=None, cipher_suites=None, groups=None, minimum_tls_version=0, maximum_tls_version=0, https=False, https_path=None, encoding=0, versions=(), timeout_ms=None, connect_timeout_ms=None, exchange_timeout_ms=None, max_message_size=0, max_depth=0, pool_wait_ms=None, username='backup-job', vendors=(), extension_names=0, enumeration_names=0, unreadable_attributes=0, tag_names=0, mask_names=0, json_numbers=0, json_date_times=0, structure_types=0, xml_namespace=0, text_reading=0, keep_unread_answer=None, identifier_check=0, negotiation=0, profile=None, retry=None, connect_retry=None, connection=0, trace=None, request_hook=None, header_fields=None, signature_algorithms=None, crl_file=None, crl_pem=None, version=None)
+Options(host='kms.example.com', port=None, ca_file=None, ca_files=(), ca_pem=None, certificate_file=None, key_file=None, certificate_pem=None, server_name=None, insecure_skip_verification=False, cipher_list=None, cipher_suites=None, groups=None, minimum_tls_version=0, maximum_tls_version=0, https=False, https_path=None, encoding=0, versions=(), timeout_ms=None, connect_timeout_ms=None, exchange_timeout_ms=None, max_message_size=0, max_depth=0, pool_wait_ms=None, username='backup-job', vendors=(), extension_names=0, enumeration_names=0, unreadable_attributes=0, tag_names=0, mask_names=0, json_numbers=0, json_date_times=0, structure_types=0, xml_namespace=0, text_reading=0, keep_unread_answer=None, identifier_check=0, negotiation=0, profile=None, retry=None, connect_retry=None, connection=0, trace=None, request_hook=None, header_fields=None, signature_algorithms=None, crl_file=None, crl_pem=None, version=None, max_message_items=0)
 ```
 
 <!-- python-example: bindings/python/tests/guide.py#repr-response -->
@@ -241,7 +242,8 @@ SymmetricKey
 
 `Attributes` shows its attributes the same way. `describe()`, a trace and
 a preview show every Byte String and Big Integer by its size only, and
-passwords not at all ([diagnostics](diagnostics.md#tracing-every-exchange)). A
+passwords and a vendor's texts and numbers not at all
+([diagnostics](diagnostics.md#tracing-every-exchange)). A
 text stays on its line: a line break or another control character is
 written escaped (`\n`), so that a text cannot pass for another item. The
 raw messages are not in any `repr`.

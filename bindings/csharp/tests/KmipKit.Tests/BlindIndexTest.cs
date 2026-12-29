@@ -44,6 +44,67 @@ public sealed class BlindIndexTest
     }
 
     [Fact]
+    public void CommonBlindIndexKeyOfAColumn()
+    {
+        using var client = Client.Connect(EnvelopeTest.Options());
+        using var envelope = new Envelope(EnvelopeTest.KmsKey(client));
+        const string Iban = "customers.iban", Email = "customers.email";
+
+        // The fingerprint of `a`, or null if the key is not of the column.
+        string? Made(byte[] key, string column, bool bound)
+        {
+            byte[] context = System.Text.Encoding.UTF8.GetBytes(column);
+            try
+            {
+                using BlindIndex index = bound
+                    ? BlindIndex.OpenBound(envelope, client, key, context)
+                    : new BlindIndex(envelope, client, key, context);
+                return index.Fingerprint("a");
+            }
+            catch (KmipException refused) when (refused.Kind == ErrorKind.Integrity)
+            {
+                return null;
+            }
+        }
+
+        byte[] ofIban = BlindIndex.NewKey(envelope, client, "customers.iban"u8);
+        Assert.NotNull(Made(ofIban, Iban, bound: false));
+        Assert.Equal(Made(ofIban, Iban, bound: false), Made(ofIban, Iban, bound: true));
+        Assert.Null(Made(ofIban, Email, bound: false));
+        Assert.Null(Made(ofIban, Email, bound: true));
+
+        byte[] ofAny = BlindIndex.NewKey(envelope, client);
+        Assert.NotNull(Made(ofAny, Iban, bound: false));
+        Assert.Null(Made(ofAny, Iban, bound: true));
+        string? before = Made(ofAny, Email, bound: false);
+        Assert.NotNull(before);
+
+        byte[] ofEmail = BlindIndex.BindKey(envelope, client, ofAny, "customers.email"u8);
+        Assert.Equal(before, Made(ofEmail, Email, bound: false));
+        Assert.Equal(before, Made(ofEmail, Email, bound: true));
+        Assert.Null(Made(ofEmail, Iban, bound: false));
+        Assert.Null(Made(ofEmail, Iban, bound: true));
+
+        foreach (Action unnamed in new Action[]
+        {
+            () => BlindIndex.NewKey(envelope, client, ""u8), () => BlindIndex.BindKey(envelope, client, ofAny, ""u8),
+            () => BlindIndex.OpenBound(envelope, client, ofIban, ""u8),
+        })
+        {
+            Assert.Equal(ErrorKind.Configuration, Assert.ThrowsAny<KmipException>(unnamed).Kind);
+        }
+
+        byte[] sevens = new byte[32];
+        Array.Fill(sevens, (byte)7);
+        foreach (string[] row in Cases.Rows("blind_index_key_of_a_column"))
+        {
+            byte[] byHand = envelope.Seal(client, sevens, Hex(row[0]));
+            Assert.Equal(row[1] == "-" ? null : row[2], Made(byHand, Iban, bound: false));
+            Assert.Equal(row[1] == "bound" ? row[2] : null, Made(byHand, Iban, bound: true));
+        }
+    }
+
+    [Fact]
     public void ANewKeyOutlivesItsKmsKeyAndWhatIsNoKeyDoesNotOpen()
     {
         using var client = Client.Connect(EnvelopeTest.Options());

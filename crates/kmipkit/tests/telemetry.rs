@@ -6,10 +6,12 @@ mod fake;
 mod servers;
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use certificates::Certificates;
+use kmipkit::client::Event;
 use kmipkit::telemetry::Telemetry;
-use kmipkit::{Client, Version};
+use kmipkit::{Client, ErrorKind, Version};
 use opentelemetry::global;
 use opentelemetry_sdk::metrics::data::{AggregatedMetrics, MetricData, ResourceMetrics};
 use opentelemetry_sdk::metrics::{InMemoryMetricExporter, PeriodicReader, SdkMeterProvider};
@@ -245,4 +247,47 @@ fn the_providers_of_the_program_are_used_instead_of_the_global_ones() {
         format!("{:?}", spans[1].status),
         "Error { description: \"CANCELLED\" }"
     );
+}
+
+/// A reason that KMIP does not name is a number the server chooses: the span
+/// says it, and the measure, whose attributes a backend keeps, does not.
+#[test]
+fn a_reason_kmip_does_not_name_is_one_value_of_the_measure() {
+    let metrics = InMemoryMetricExporter::default();
+    let meters = SdkMeterProvider::builder()
+        .with_reader(PeriodicReader::builder(metrics.clone()).build())
+        .build();
+    let spans = InMemorySpanExporter::default();
+    let tracers = SdkTracerProvider::builder()
+        .with_simple_exporter(spans.clone())
+        .build();
+    let telemetry = Telemetry::with_providers(&meters, &tracers);
+    for reason in ["0x80000001", "0x80000002", "Item Not Found"] {
+        telemetry.record(&Event::Call {
+            operation: "Get".into(),
+            duration: Duration::from_millis(1),
+            error: Some(ErrorKind::Server),
+            reason: Some(reason.into()),
+        });
+    }
+    meters.force_flush().unwrap();
+    assert_eq!(
+        histogram_points(
+            &metrics.get_finished_metrics().unwrap(),
+            "rpc.client.call.duration"
+        ),
+        [
+            "error.type=SERVER,kmip.result_reason=Item Not Found,rpc.method=Get,rpc.system.name=kmip x1",
+            "error.type=SERVER,kmip.result_reason=_OTHER,rpc.method=Get,rpc.system.name=kmip x2",
+        ]
+    );
+    let said: Vec<String> = spans
+        .get_finished_spans()
+        .unwrap()
+        .iter()
+        .flat_map(|span| span.attributes.clone())
+        .filter(|attribute| attribute.key.as_str() == "kmip.result_reason")
+        .map(|attribute| attribute.value.to_string())
+        .collect();
+    assert_eq!(said, ["0x80000001", "0x80000002", "Item Not Found"]);
 }

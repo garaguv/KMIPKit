@@ -32,6 +32,9 @@ import (
 //	Byte String, Big Integer                       Bytes (Big Integer: two's complement, big endian)
 //	Structure                                      Items
 //
+// Integer, Enumeration and Interval have 32 bits: a Number that does not fit in
+// them is an error of kind StatusInvalidArgument when the item is sent.
+//
 // The functions named after the types (Integer, Structure, Text, Bytes...)
 // build items with the right fields.
 type Item struct {
@@ -309,7 +312,10 @@ func wipeItems(items []*Item) {
 // String is the item as text for a person, as the library describes it:
 // names instead of numbers, one item per line (a line break in a text is
 // written \n), with no newline after the last. Byte strings, big integers
-// and passwords are left out: an item that holds a key can be printed.
+// and passwords are left out: an item that holds a key can be printed. Left
+// out too, from 1.6.0 on, is a text or a number that KMIP does not say what it is: the value
+// of a vendor's attribute, and what is under a tag that is not KMIP's. It is cut
+// at 1 MiB, and its last line then says how many items are not shown whole.
 func (i *Item) String() string {
 	if i == nil {
 		return "<nil>"
@@ -405,6 +411,12 @@ func (a *arena) items(items []*Item) C.kmip_item_list {
 // it cannot be made.
 func (a *arena) ownedItem(i *Item) *C.kmip_item {
 	tag := C.uint32_t(i.Tag)
+	// Another number is not sent in the place of one that does not fit.
+	if n := i.Number; i.Type == ItemTypeInteger && n != int64(int32(n)) ||
+		(i.Type == ItemTypeEnumeration || i.Type == ItemTypeInterval) && n != int64(uint32(n)) {
+		a.fail(argumentError("the Number of the item %v does not fit in the 32 bits of its type, %v", i.Tag, i.Type))
+		return nil
+	}
 	var item *C.kmip_item
 	switch i.Type {
 	case ItemTypeStructure:
@@ -685,20 +697,42 @@ func DecodeNaming(encoding Encoding, data []byte, naming *Naming) (*Item, error)
 // maxDepth the deepest nesting (at most 128). 0 is the default of each, 16
 // MiB and 64 levels: Decode reads TTLV of any size. What is beyond a limit
 // is an error of kind StatusInvalidArgument, as anything else that cannot be
-// read.
+// read. DecodeWithin takes the most items too.
 func DecodeWith(encoding Encoding, data []byte, naming *Naming, maxMessageSize, maxDepth int) (*Item, error) {
+	return DecodeWithin(encoding, data, naming, DecodeLimits{MaxMessageSize: maxMessageSize, MaxDepth: maxDepth})
+}
+
+// DecodeLimits is what DecodeWithin reads: 0 is the default of each, and a
+// negative one is refused. From 1.6.0 on.
+type DecodeLimits struct {
+	// MaxMessageSize is the most bytes read, in the three encodings. 0: 16 MiB.
+	MaxMessageSize int
+	// MaxDepth is the deepest nesting. 0: 64 levels. At most 128: more is
+	// taken as 128.
+	MaxDepth int
+	// MaxMessageItems is the most items, counting each structure and each
+	// field. 0: 262,144, or one for each 64 bytes of MaxMessageSize if that is
+	// more.
+	MaxMessageItems int
+}
+
+// DecodeWithin is DecodeNaming within limits, for data the program does not
+// trust. What is beyond one is an error of kind StatusInvalidArgument, as
+// anything else that cannot be read. From 1.6.0 on.
+func DecodeWithin(encoding Encoding, data []byte, naming *Naming, limits DecodeLimits) (*Item, error) {
 	a := newArena()
 	defer a.free()
 	bytes := a.bytes(nonNil(data))
 	names := a.naming(naming)
-	size := a.count("maxMessageSize", maxMessageSize)
-	depth := a.count("maxDepth", maxDepth)
+	size := a.count("maxMessageSize", limits.MaxMessageSize)
+	depth := a.count("maxDepth", limits.MaxDepth)
+	items := a.count("maxMessageItems", limits.MaxMessageItems)
 	if a.err != nil {
 		return nil, a.err
 	}
 	var out *C.kmip_item
 	var failure *C.kmip_error
-	status := C.kmip_item_decode_with(C.uint32_t(encoding), bytes.data, bytes.len, names, size, depth, &out, &failure)
+	status := C.kmip_item_decode_within(C.uint32_t(encoding), bytes.data, bytes.len, names, size, depth, items, &out, &failure)
 	if status != C.KMIP_STATUS_OK {
 		return nil, newError(status, failure)
 	}

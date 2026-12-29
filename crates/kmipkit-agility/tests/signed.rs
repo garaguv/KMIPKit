@@ -634,3 +634,205 @@ fn a_version_whose_serial_cannot_be_kept_is_not_put_in_force() {
     let text = std::fs::read_to_string(kept.join("serials.json")).unwrap();
     assert!(text.contains("\"serial\": 8"), "{text}");
 }
+
+/// Two processes of one program keep their serials in one file: neither takes
+/// away what the other took.
+#[test]
+fn stores_that_share_a_file_of_serials_keep_the_highest_of_each() {
+    let (signing, trusted) = keys();
+    let folder = folder("serials-shared");
+    let serials = folder.join("serials.json");
+    let named = |name: &str, serial: u64| {
+        let text = format!("format: 1\nname: {name}\nserial: {serial}\n");
+        signing.sign(&text).unwrap()
+    };
+    // Each reads a folder of its own, as if the source gave them different
+    // versions.
+    let store = |own: &str| {
+        let own = folder.join(own);
+        std::fs::create_dir_all(&own).unwrap();
+        let store = Store::builder(Source::folder(&own))
+            .signed_by(trusted.clone())
+            .remember_serials(&serials)
+            .build();
+        (store, own)
+    };
+    let ((one, its), (other, others)) = (store("one"), store("other"));
+    for own in [&its, &others] {
+        write(own, "payments", &named("payments", 4));
+        write(own, "orders", &named("orders", 1));
+    }
+    let _guards = [&one, &other].map(|store| store.guard(Mode::Enforce).unwrap());
+    write(&its, "payments", &named("payments", 5));
+    assert_eq!(one.refresh()[0].kind, ChangeKind::Applied);
+    write(&others, "orders", &named("orders", 2));
+    assert_eq!(other.refresh()[0].kind, ChangeKind::Applied);
+
+    let kept = std::fs::read_to_string(&serials).unwrap();
+    let kept: serde_json::Value = serde_json::from_str(&kept).unwrap();
+    assert_eq!(kept["payments"]["serial"], 5, "{kept}");
+    assert_eq!(kept["orders"]["serial"], 2, "{kept}");
+    // After a restart, the older one is not taken.
+    let (again, _) = store("other");
+    let why = again.guard(Mode::Enforce).unwrap_err().to_string();
+    assert!(
+        why.contains("older than the version with serial 5"),
+        "{why}"
+    );
+}
+
+/// The highest serial of each key counts while that key is trusted: neither a
+/// key that is taken away lets an older version of another in, nor one that is
+/// put back an older one of its own.
+#[test]
+fn serials_count_for_the_keys_that_are_trusted() {
+    let ((old, old_trusted), (new, new_trusted)) = (keys(), keys());
+    let folder = folder("serials-of-each-key");
+    let serials = folder.join("serials.json");
+    let take = |trusted: &[&TrustedKey], text: &str| {
+        write(&folder, "payments", text);
+        let builder = Store::builder(Source::folder(&folder)).remember_serials(&serials);
+        let store = trusted
+            .iter()
+            .fold(builder, |builder, key| builder.signed_by((*key).clone()))
+            .build();
+        let guard = store
+            .guard(Mode::Enforce)
+            .map_err(|error| error.to_string())?;
+        Ok::<u64, String>(guard.policies()[0].serial())
+    };
+    let refused = |trusted: &[&TrustedKey], text: &str, last: &str| {
+        let why = take(trusted, text).unwrap_err();
+        let says = format!("older than the version with serial {last} ");
+        assert!(why.contains(&says), "{why}");
+    };
+    let both = [&old_trusted, &new_trusted];
+    assert_eq!(take(&both, &version(&new, 2, "[DES]")), Ok(2));
+    assert_eq!(take(&both, &version(&old, u64::MAX, "[DES]")), Ok(u64::MAX));
+    // Trusted no more, the first key says nothing of the versions of the second.
+    let only = [&new_trusted];
+    refused(&only, &version(&new, 1, "[DES]"), "2");
+    refused(&only, &version(&new, 2, "[DES, RC4]"), "2");
+    assert_eq!(take(&only, &version(&new, 2, "[DES]")), Ok(2));
+    assert_eq!(take(&only, &version(&new, 3, "[DES]")), Ok(3));
+    // It was not forgotten: put back, nothing goes under what was seen of it.
+    refused(&both, &version(&old, 40, "[DES]"), "18446744073709551615");
+    refused(&both, &version(&new, 4, "[DES]"), "18446744073709551615");
+    assert_eq!(take(&both, &version(&old, u64::MAX, "[DES]")), Ok(u64::MAX));
+    assert_eq!(take(&only, &version(&new, 4, "[DES]")), Ok(4));
+    refused(&only, &version(&new, 3, "[DES]"), "4");
+}
+
+/// A file that a version before 1.6.0 wrote does not say the key of a serial: it
+/// counts whatever the keys, also once the file is written again; and what is
+/// written has, where that version looks for it, the highest.
+#[test]
+fn a_file_of_serials_without_keys_is_read_and_counts() {
+    let ((_, old_trusted), (new, new_trusted)) = (keys(), keys());
+    let folder = folder("serials-without-keys");
+    let serials = folder.join("serials.json");
+    let before = r#"{
+  "payments": { "content": "00", "deprecated": false, "serial": 7 },
+  "gone": { "content": "00", "deprecated": true, "serial": 3 },
+  "older": { "content": "00", "serial": 2, "deprecated": true }
+}"#;
+    std::fs::write(&serials, before).unwrap();
+    let take = |trusted: &TrustedKey, text: &str| {
+        write(&folder, "payments", text);
+        let store = Store::builder(Source::folder(&folder))
+            .signed_by(trusted.clone())
+            .remember_serials(&serials)
+            .build();
+        store.guard(Mode::Enforce).map(drop)
+    };
+    for serial in [6, 7] {
+        let why = take(&new_trusted, &version(&new, serial, "[DES]")).unwrap_err();
+        assert!(why.to_string().contains("with serial 7 "), "{why}");
+    }
+    assert_eq!(std::fs::read_to_string(&serials).unwrap(), before);
+    take(&new_trusted, &version(&new, 8, "[DES]")).unwrap();
+    let kept = || {
+        let text = std::fs::read_to_string(&serials).unwrap();
+        serde_json::from_str::<serde_json::Value>(&text).unwrap()
+    };
+    let kept = kept();
+    // As that version reads it.
+    assert_eq!(kept["payments"]["serial"], 8, "{kept}");
+    assert_eq!(kept["payments"]["deprecated"], false);
+    assert_eq!(kept["gone"]["serial"], 3);
+    // And by key.
+    let of_each = kept["payments"]["keys"].as_object().unwrap();
+    assert_eq!(of_each.len(), 2);
+    assert_eq!(of_each[""]["serial"], 7);
+    assert_eq!(kept["payments"]["content"].as_str().unwrap().len(), 64);
+    // Without the key of the 8, the 7 is still there.
+    write(&folder, "payments", &version(&new, 8, "[DES]"));
+    let error = take(&old_trusted, &version(&new, 8, "[DES]")).unwrap_err();
+    assert!(
+        error.to_string().contains("not one of a trusted key"),
+        "{error}"
+    );
+}
+
+/// The same text signed by another key is no new version, and is seen under
+/// that key too.
+#[test]
+fn a_version_signed_again_is_seen_under_both_keys() {
+    let ((old, old_trusted), (new, new_trusted)) = (keys(), keys());
+    let folder = folder("serials-signed-again");
+    let serials = folder.join("serials.json");
+    let builder = || Store::builder(Source::folder(&folder)).remember_serials(&serials);
+    write(&folder, "payments", &version(&old, 5, "[DES]"));
+    let both = builder()
+        .signed_by(old_trusted)
+        .signed_by(new_trusted.clone())
+        .build();
+    let _guard = both.guard(Mode::Enforce).unwrap();
+    write(&folder, "payments", &version(&new, 5, "[DES]"));
+    assert_eq!(both.refresh(), []);
+
+    write(&folder, "payments", &version(&new, 4, "[DES]"));
+    let error = builder()
+        .signed_by(new_trusted)
+        .build()
+        .guard(Mode::Enforce);
+    let error = error.unwrap_err().to_string();
+    assert!(
+        error.contains("older than the version with serial 5"),
+        "{error}"
+    );
+}
+
+/// A policy that only a key that was taken away signed is not dropped for that:
+/// it is given again, or another key deprecates it.
+#[test]
+fn a_policy_of_a_key_taken_away_is_not_dropped() {
+    let ((old, old_trusted), (new, new_trusted)) = (keys(), keys());
+    let folder = folder("serials-key-taken-away");
+    let serials = folder.join("serials.json");
+    let policies = folder.join("policies");
+    std::fs::create_dir_all(&policies).unwrap();
+    let guard = |trusted: &TrustedKey| {
+        let builder = Store::builder(Source::folder(&policies)).remember_serials(&serials);
+        let store = builder.signed_by(trusted.clone()).build();
+        store
+            .guard(Mode::Enforce)
+            .map(drop)
+            .map_err(|error| error.to_string())
+    };
+    write(&policies, "payments", &version(&old, 5, "[DES]"));
+    guard(&old_trusted).unwrap();
+    std::fs::remove_file(policies.join("payments.yaml")).unwrap();
+    write(
+        &policies,
+        "orders",
+        &new.sign("format: 1\nname: orders\n").unwrap(),
+    );
+    let why = guard(&new_trusted).unwrap_err();
+    assert!(why.contains("not given: payments"), "{why}");
+    let gone = "format: 1\nname: payments\ndeprecated: true\n";
+    write(&policies, "payments", &new.sign(gone).unwrap());
+    guard(&new_trusted).unwrap();
+    std::fs::remove_file(policies.join("payments.yaml")).unwrap();
+    guard(&new_trusted).unwrap();
+}

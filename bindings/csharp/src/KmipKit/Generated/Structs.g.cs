@@ -311,6 +311,7 @@ internal unsafe struct KmipOptions
     public uint Version;
     public KmipTextList CaFiles;
     public KmipBytes CrlPem;
+    public nuint MaxMessageItems;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -374,6 +375,7 @@ internal unsafe struct KmipTransport
     public nint TlsDetails;
     public nuint MaxMessageSize;
     public nuint MaxDepth;
+    public nuint MaxMessageItems;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -441,6 +443,7 @@ internal unsafe struct KmipHandler
     public nint OnQuery;
     public nint OnMessage;
     public nint OnMessageExtensions;
+    public byte Confirms;
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -473,6 +476,12 @@ internal unsafe struct KmipListenerOptions
     public long MessageTimeoutMs;
     public KmipTextList CaFiles;
     public byte HandOverUnreadable;
+    public KmipTextList ServerNames;
+    public nint CrlFile;
+    public KmipBytes CrlPem;
+    public nuint MaxHandshakes;
+    public nuint MaxHandshakesPerAddress;
+    public nuint MaxMessageItems;
 }
 
 [StructLayout(LayoutKind.Sequential)]

@@ -499,7 +499,8 @@ export class Envelope {
   }
 
   /** `rewrap` of the file `source` into the file `target`, which may be `source`: whole or not at
-   * all. An error after the rename says that `target` was replaced. */
+   * all. An error after the rename says that `target` was replaced. A `target` that is a link to
+   * another file is an error. */
   async rewrapFile(
     client: Client,
     source: string,
@@ -616,16 +617,33 @@ function takeReport(report: Pointer): RewrapReport {
   }
 }
 
+/** Hears the errors of a stream while a call uses it, since the call tells them and Node.js ends the
+ * process for one that nobody hears. What it gives ends that; a stream that is being destroyed may
+ * tell its error until its 'close', so it is heard until then. */
+function hearing(stream: Readable | Writable): () => void {
+  const heard = () => undefined;
+  const deaf = () => void stream.off('error', heard);
+  stream.on('error', heard);
+  return () => {
+    if (stream.destroyed && !stream.closed) stream.once('close', deaf);
+    else deaf();
+  };
+}
+
 /** Reads any source, at most so many bytes each time; no bytes at its end. */
 function readerOf(source: ByteSource): {
   read(most: number): Promise<Uint8Array>;
   release(): Promise<void>;
 } {
   let iterator: AsyncIterator<unknown, undefined> | Iterator<unknown, undefined>;
+  let deaf = () => undefined as void;
   // Leaving either of these two before its end does not close it.
   if (source instanceof ReadableStream) iterator = source.values({ preventCancel: true });
-  else if (source instanceof Readable) iterator = source.iterator({ destroyOnReturn: false });
-  else if (typeof source === 'object' && source !== null && Symbol.asyncIterator in source) {
+  else if (source instanceof Readable) {
+    // The iterator hears nothing until it is first read, and the KMS is asked before that.
+    deaf = hearing(source);
+    iterator = source.iterator({ destroyOnReturn: false });
+  } else if (typeof source === 'object' && source !== null && Symbol.asyncIterator in source) {
     iterator = source[Symbol.asyncIterator]();
   } else if (typeof source === 'object' && source !== null && Symbol.iterator in source) {
     iterator = source[Symbol.iterator]();
@@ -653,6 +671,7 @@ function readerOf(source: ByteSource): {
       } catch {
         // It is only let go: what it failed with was thrown by `next`.
       }
+      deaf();
     },
   };
 }
@@ -660,18 +679,21 @@ function readerOf(source: ByteSource): {
 /** Writes to any target, each time once the target has taken the bytes. */
 function writerOf(target: ByteTarget): { write(chunk: Buffer): Promise<void>; release(): void } {
   if (target instanceof Writable) {
-    // An error is told to the callback of the write too, and is thrown there.
-    const ignored = () => undefined;
-    target.on('error', ignored);
     return {
       write: (chunk) =>
         new Promise((resolve, reject) => {
+          // One that is destroyed does not call back for the write it was at.
+          const closed = () => {
+            reject(target.errored ?? new Error('the target was closed before it took the data'));
+          };
+          target.once('close', closed);
           target.write(chunk, (error) => {
+            target.off('close', closed);
             if (error) reject(error);
             else resolve();
           });
         }),
-      release: () => target.off('error', ignored),
+      release: hearing(target),
     };
   }
   if (target instanceof WritableStream) {

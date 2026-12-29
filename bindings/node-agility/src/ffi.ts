@@ -87,8 +87,17 @@ export const kmip_agility_signature = {
   },
 } as const;
 
+export const kmip_agility_old_key = {
+  size: 40,
+  fields: {
+    size: [0, 'z'],
+    unique_identifier: [8, ffi.kmip_id],
+    cryptographic_parameters: [24, ffi.kmip_bytes],
+  },
+} as const;
+
 export const kmip_agility_task = {
-  size: 120,
+  size: 136,
   fields: {
     size: [0, 'z'],
     kind: [8, 'u'],
@@ -104,6 +113,17 @@ export const kmip_agility_task = {
     keys_1: [96, 'p'],
     signatures_0: [104, 'p'],
     signatures_1: [112, 'p'],
+    old_keys: [120, 'p'],
+    old_keys_count: [128, 'z'],
+  },
+} as const;
+
+export const kmip_agility_inventory_options = {
+  size: 24,
+  fields: {
+    size: [0, 'z'],
+    page_size: [8, 'u'],
+    time_limit_ms: [16, 'l'],
   },
 } as const;
 
@@ -205,7 +225,7 @@ export const kmip_agility_change = {
 } as const;
 
 export const kmip_agility_central_options = {
-  size: 272,
+  size: 280,
   fields: {
     size: [0, 'z'],
     folder: [8, 'p'],
@@ -237,6 +257,7 @@ export const kmip_agility_central_options = {
     accept_timeout_ms: [248, 'l'],
     max_message_size: [256, 'z'],
     max_depth: [264, 'z'],
+    max_connections_per_client: [272, 'z'],
   },
 } as const;
 
@@ -293,6 +314,8 @@ export interface Functions {
   kmip_agility_guard_start(guard: Memory, task: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_inventory_start(pageSize: number, version: number, out: Memory, error: Memory): number;
   kmip_agility_certificates_start(withinSeconds: bigint, pageSize: number, version: number, out: Memory, error: Memory): number;
+  kmip_agility_inventory_start_with(guard: Memory, options: Memory, version: number, out: Memory, error: Memory): number;
+  kmip_agility_certificates_start_with(withinSeconds: bigint, options: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_renewal_start(renewal: Memory, version: number, out: Memory, error: Memory): number;
   kmip_agility_steps_answer(steps: Memory, payload: Memory, payloadLen: number | bigint, failure: Memory, connectionLost: boolean): undefined;
   kmip_agility_steps_next(steps: Memory, out: Memory, error: Memory): number;

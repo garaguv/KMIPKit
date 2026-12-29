@@ -11,6 +11,8 @@ use std::fmt;
 
 use saphyr_parser::{Event, Parser, ScanError, Span};
 
+use crate::names::one_line;
+
 /// The largest file read, in bytes.
 pub const MAX_BYTES: usize = 256 * 1024;
 
@@ -65,13 +67,15 @@ impl Position {
     }
 }
 
-/// A problem at `at`, in `key`.
+/// A problem at `at`, in `key`: both on one line, since they may have a key of
+/// the text.
 pub fn problem(at: Position, key: &str, message: impl Into<String>) -> Problem {
+    let message: String = message.into();
     Problem {
         line: at.line,
         column: at.column,
-        key: key.to_string(),
-        message: message.into(),
+        key: one_line(key),
+        message: one_line(&message),
     }
 }
 
@@ -146,7 +150,7 @@ fn scan_problem(error: &ScanError) -> Problem {
         line: marker.line(),
         column: marker.col() + 1,
         key: String::new(),
-        message: format!("not YAML: {}", error.info()),
+        message: one_line(&format!("not YAML: {}", error.info())),
     }
 }
 

@@ -70,9 +70,10 @@ queries compare. **It shows which rows have equal values**: read
 [what it reveals](../blind-index.md#what-it-reveals) and for which columns not to
 use it, before anything else.
 
-1. Make the key of the fingerprints, once, with `BlindIndex.newKey(envelope,
-   client)` or [the command line](../blind-index.md#the-key), and put it in the
-   settings in base64: `kmipkit.envelope.index-keys`.
+1. Make the key of the fingerprints of the column, once, with
+   `BlindIndex.newKey(envelope, client, column)` or
+   [the command line](../blind-index.md#the-key), and put it in the settings in
+   base64, [by the name of the column](#where-the-keys-are).
 2. Add the column to the entity, and compute it in a callback of JPA, which runs
    before each insert and each update of an entity that changed.
 3. Compare it in the queries.
@@ -114,15 +115,36 @@ List<SearchableCustomer> withIban(EntityManager entities, String iban) {
 
 `KmipFieldEncryption.index` gives the [`BlindIndex`](envelope.md#a-blind-index) of a
 column. It asks the KMS the first time for each, and never again. Without Spring,
-give the keys to `KmipFieldEncryption.use(envelope, pool, indexKeys)`.
+give the keys to `KmipFieldEncryption.use(envelope, pool, List.of(), columnIndexKeys)`.
 
 **The callbacks do not run** for an `UPDATE` in JPQL, a native query or a
 `StatelessSession`: those set both columns.
 
+### Where the keys are
+
+From 1.6.0 on each column has its key in `column-index-keys`, by the context given
+to `KmipFieldEncryption.index`, between brackets because it has a dot:
+
+```yaml
+kmipkit:
+  envelope:
+    column-index-keys:
+      "[customers.iban]": ${IBAN_INDEX_KEY}
+      "[customers.email]": ${EMAIL_INDEX_KEY}
+```
+
+There a key opens for its column alone: that of another column, or one of any column
+as those of 1.5, is a `KmipException` of kind `INTEGRITY`. `index-keys` is one list
+for every column that `column-index-keys` does not name, and goes on taking the keys of
+1.5. To go from it to the other, make the key of each column with
+`BlindIndex.bindKey(envelope, client, sealedKey, column)`: the fingerprints do not
+change ([of one column, or of any](../blind-index.md#of-one-column-or-of-any)).
+
 ### Adding it to a column with data, or changing its key
 
 [The steps](../blind-index.md#adding-it-to-a-column-with-data-and-changing-its-key)
-are the same for both. While the key is being changed, `index-keys` has two: the
+are the same for both. While the key is being changed, the column has two in
+`column-index-keys` (or `index-keys` has two): the
 old one first. The entity has both columns, the second with
 `KmipFieldEncryption.index("customers.iban", 1)`. The walk, with plain JDBC:
 
@@ -150,7 +172,7 @@ void fillFingerprints(Connection database, Envelope envelope, Client client, Bli
 }
 ```
 
-At the end, `index-keys` has only the new key, and the entity only the second
+At the end, the setting has only the new key, and the entity only the second
 column, with `KmipFieldEncryption.index("customers.iban")`.
 
 ## Fewer calls to the KMS
@@ -247,4 +269,5 @@ the clear value when the KMS or the pool fails.
 | `value too long for column` | `@Column(length = ...)` is too short for the [sealed size](../field-encryption.md#what-is-stored). |
 | A query by the column finds nothing | [Sealed values cannot be compared](../field-encryption.md#no-search-no-order-no-unique): [compare its fingerprint](#finding-a-row-by-its-value). |
 | A query by the fingerprint finds nothing | The value is written in another way, the key or the context is another, or the row was written [without its fingerprint](../blind-index.md#what-keeps-the-fingerprint-right). |
-| `no key number 0 for the fingerprints` | `kmipkit.envelope.index-keys` is not set. |
+| `no key number 0 for the fingerprints` | Neither `kmipkit.envelope.column-index-keys` has the column nor `kmipkit.envelope.index-keys` is set. |
+| `KmipException` of kind `INTEGRITY` from `KmipFieldEncryption.index` | The key in `column-index-keys` is of another column, or of any: [where the keys are](#where-the-keys-are). |

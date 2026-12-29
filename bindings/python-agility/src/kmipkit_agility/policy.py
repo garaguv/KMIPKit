@@ -115,6 +115,20 @@ class SigningKey(Owned):
         return owned_text(out)
 
 
+def signers(keys: Sequence[TrustedKey] | None) -> Sequence[TrustedKey]:
+    """The keys that sign policies, none if they are not given (None). An empty
+    list of them is a `ValueError`: it would ask for no signature."""
+    if keys is None:
+        return ()
+    given = tuple(keys)
+    if not given:
+        raise ValueError(
+            "the list of the keys that sign policies is empty: "
+            "None, and not an empty list, asks for no signature"
+        )
+    return given
+
+
 @contextmanager
 def keys_array(keys: Sequence[TrustedKey]) -> Iterator[tuple[object, int]]:
     """A C array of the pointers of `keys`, or None for none, and how many, for
@@ -218,7 +232,7 @@ class Policy(Owned):
             if seconds.value > timedelta.max // timedelta(seconds=1):
                 raise AgilityError(
                     INVALID_POLICY,
-                    f"kmipkit-agility: the rotate_every of the recipe {name} "
+                    f"kmipkit-agility: the rotate_every of the recipe {name!r} "
                     f"({seconds.value} seconds) does not fit in a timedelta",
                 )
             every = timedelta(seconds=seconds.value) if seconds.value else None

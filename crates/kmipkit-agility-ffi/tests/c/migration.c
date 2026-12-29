@@ -276,25 +276,36 @@ static void reencryption(bool forgets)
 
     why = NULL;
     uint32_t options = 0;
+    /* What that server encrypts has no tag: the program says that it is right. */
+    kmip_agility_old_key known = KMIP_AGILITY_OLD_KEY_INIT;
+    known.unique_identifier = old.unique_identifier;
+    const kmip_agility_old_key *const keys[] = {&known};
+    const size_t count = forgets ? 1 : 0;
     if (forgets) {
         status = kmip_agility_reencrypt(client, guard, "dek", "orders", &kept, NULL, 0, &moved,
                                         &why, &error);
+        CHECK(moved.encrypted == NULL);
+        refused(status, KMIP_STATUS_REFUSED, why, error);
+        why = NULL;
+        status = kmip_agility_reencrypt_with_old_keys(client, guard, "dek", "orders", &kept, NULL,
+                                                      0, keys, count, &moved, &why, &error);
         CHECK(moved.encrypted == NULL);
         refused(status, KMIP_AGILITY_STATUS_PLAINTEXT_NEEDED, why, error);
         why = NULL;
         options = KMIP_AGILITY_OPTION_THROUGH_THE_CLIENT;
         /* Its modes authenticate nothing, so nor the additional data. */
         kept.authenticated_encryption_additional_data = bytes_of("shelf 7");
-        status = kmip_agility_reencrypt(client, guard, "dek", "orders", &kept, NULL, options,
-                                        &moved, &why, &error);
+        status = kmip_agility_reencrypt_with_old_keys(client, guard, "dek", "orders", &kept, NULL,
+                                                      options, keys, count, &moved, &why, &error);
         CHECK(moved.encrypted == NULL);
         refused(status, KMIP_AGILITY_STATUS_WRONG_DATA, why, error);
         why = NULL;
         kept.authenticated_encryption_additional_data = bytes_of("");
         kept.authenticated_encryption_additional_data.data = NULL;
     }
-    CHECK(kmip_agility_reencrypt(client, guard, "dek", "orders", &kept, parameters, options,
-                                 &moved, &why, &error) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_reencrypt_with_old_keys(client, guard, "dek", "orders", &kept, parameters,
+                                               options, forgets ? keys : NULL, count, &moved, &why,
+                                               &error) == KMIP_STATUS_OK);
     if (moved.encrypted != NULL) {
         CHECK(leads("orders", moved.encrypted->unique_identifier.text));
         CHECK(same(moved.encrypted->authenticated_encryption_additional_data,
@@ -315,7 +326,7 @@ static void reencryption(bool forgets)
 
     /* Data that is not what the old key encrypted: refused by the server. */
     if (!forgets) {
-        kept.authenticated_encryption_tag = bytes_of("no");
+        kept.authenticated_encryption_tag = bytes_of("no, not this tag");
         status = kmip_agility_reencrypt(client, guard, "dek", "orders", &kept, NULL,
                                         KMIP_AGILITY_OPTION_THROUGH_THE_CLIENT, &moved, &why,
                                         &error);
@@ -330,6 +341,13 @@ static void reencryption(bool forgets)
           == KMIP_STATUS_INVALID_ARGUMENT);
     CHECK(kmip_agility_reencrypt(client, guard, "dek", "orders", &kept, NULL,
                                  KMIP_AGILITY_OPTION_ACCEPT_DENIED, &moved, NULL, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(kmip_agility_reencrypt_with_old_keys(client, guard, "dek", "orders", &kept, NULL, 0, NULL,
+                                               1, &moved, NULL, NULL)
+          == KMIP_STATUS_INVALID_ARGUMENT);
+    known.unique_identifier.text = NULL;
+    CHECK(kmip_agility_reencrypt_with_old_keys(client, guard, "dek", "orders", &kept, NULL, 0, keys,
+                                               1, &moved, NULL, NULL)
           == KMIP_STATUS_INVALID_ARGUMENT);
     kept.cryptographic_parameters = bytes_of("not TTLV");
     CHECK(kmip_agility_reencrypt(client, guard, "dek", "orders", &kept, NULL, 0, &moved, NULL, NULL)
@@ -578,14 +596,20 @@ static void together(void)
 {
     change(true);
     kmip_agility_created key = make("dek", "together");
+    kmip_agility_created before = make("dek", "together-before");
     kmip_agility_encrypted old = KMIP_AGILITY_ENCRYPTED_INIT;
-    old.unique_identifier.text = "old";
+    old.unique_identifier = before.unique_identifier;
     old.data = bytes_of("what the old key encrypted");
     kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
     task.kind = KMIP_AGILITY_TASK_REENCRYPT;
     task.recipe = "dek";
     task.name = "together";
     task.encrypted = &old;
+    kmip_agility_old_key known = KMIP_AGILITY_OLD_KEY_INIT;
+    known.unique_identifier = old.unique_identifier;
+    const kmip_agility_old_key *const keys[] = {&known};
+    task.old_keys = keys;
+    task.old_keys_count = 1;
     kmip_item *parameters = gcm();
     kmip_buffer encoded = KMIP_BUFFER_INIT;
     CHECK(kmip_item_encode(parameters, KMIP_ENCODING_TTLV, &encoded, NULL)
@@ -684,6 +708,7 @@ static void together(void)
     kmip_agility_policy_free(any);
     CHECK(requests == sent && json == NULL);
     kmip_agility_created_free(&key);
+    kmip_agility_created_free(&before);
 }
 
 int main(void)

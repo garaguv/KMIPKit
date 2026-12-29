@@ -123,7 +123,8 @@ of a file, and with `crl_pem` in those the program has in memory, for the certif
   openssl crl -inform DER -in ca.crl.der -out ca.crl
   ```
 
-  A file or a text with no list, or with something in PEM that is not one, is refused.
+  A file or a text with no list, or with something in PEM that is not one, is refused. So is a list among the
+  authorities (`ca_file`, `ca_pem`), from 1.6.0 on: nobody would look at it there.
 
 - **What does not connect**: a certificate that is in a list, and one that cannot be checked because the list of an
   authority is missing, its *Next Update* has passed, or somebody else signed it. The error says which.
@@ -142,6 +143,8 @@ of a file, and with `crl_pem` in those the program has in memory, for the certif
   another client. With both settings, the lists of both count.
 - **Watch the date.** When a list ends and there is no other, no new connection opens. `openssl crl -in ca.crl -noout
   -nextupdate` says when.
+- A listener has the two settings too, for the certificate of the server that connects to it, from 1.6.0 on
+  ([decision 0089](decisions/0089-who-a-listener-lets-in.md)).
 - OCSP is not used, stapled or not ([decision 0077](decisions/0077-revocation-of-the-servers-certificate.md)).
 
 ### Its names in each language

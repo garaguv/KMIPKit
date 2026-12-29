@@ -14,7 +14,7 @@ public record Change(String policy, Kind kind, String message) {
         APPLIED,
         /** A new version is invalid, or below the floor: the previous one stays. */
         INVALID,
-        /** The policy cannot be had. */
+        /** The policy cannot be had, or the serial of its new version cannot be written. */
         UNAVAILABLE,
         /** It can be had again, unchanged. */
         AVAILABLE,

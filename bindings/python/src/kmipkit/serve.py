@@ -34,6 +34,7 @@ from collections.abc import Callable, Iterable, Iterator, Sequence
 from ctypes import (
     addressof,
     byref,
+    c_char_p,
     c_int64,
     c_size_t,
     c_uint32,
@@ -43,7 +44,7 @@ from ctypes import (
     pointer,
     sizeof,
 )
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from functools import cached_property
 from typing import Any
 
@@ -142,7 +143,8 @@ def _refusal_message(message: object) -> bytes:
 class _Functions:
     """The C handler of a Python one, and what its answers point to, alive
     while it serves. Each function C calls returns a defined result whatever
-    happens in it: 0 to accept, a *Result Reason* to refuse."""
+    happens in it: 0 to accept, said also with `kmip_refusal_accept`, and a
+    *Result Reason* to refuse, said also with a message."""
 
     def __init__(self, handler: Handler) -> None:
         self.handler = handler
@@ -156,6 +158,7 @@ class _Functions:
         fields: dict[str, Any] = {name: kind for name, kind, *_ in _ffi.kmip_handler._fields_}
         self.c = _ffi.kmip_handler()
         self.c.size = sizeof(_ffi.kmip_handler)
+        self.c.confirms = True
         if _defines(handler, "on_put"):
             self.c.on_put = fields["on_put"](self._put)
         if _defines(handler, "on_notify"):
@@ -178,8 +181,9 @@ class _Functions:
             message = error.message
         else:
             _log.error("a handler failed; the request is refused", exc_info=error)
-        if refusal and message:
-            _lib().kmip_refusal_set_message(refusal, _refusal_message(message))
+        if refusal:
+            # Without a message, not even an empty one, the reason is not believed.
+            _lib().kmip_refusal_set_message(refusal, _refusal_message(message or ""))
         return reason
 
     def _answer(self, refusal: int | None, handle: Callable[[], Any]) -> int:
@@ -194,6 +198,9 @@ class _Functions:
                     raise TypeError("a method of a Handler returned an awaitable")
             except BaseException as error:  # noqa: BLE001 - nothing may cross back into C
                 return self._refuse(refusal, error)
+            # What C finds when a signal ended the function before its first line may be a
+            # 0 too, or any other number.
+            _library.lib().kmip_refusal_accept(refusal)
             return 0
         except BaseException:  # noqa: BLE001 - not even from refusing
             return int(ResultReason.GENERAL_FAILURE)
@@ -385,7 +392,10 @@ class ListenerOptions:
             `key_pem`, if it is encrypted. None: an encrypted key is a
             `ConfigurationError` of `Listener(options)`; nothing asks for
             it on the terminal.
-        ca_file: A file with the CAs whose servers are accepted, in PEM.
+        ca_file: A file with the CAs whose servers are accepted, in PEM. EVERY
+            certificate of those CAs is accepted, also the one of another
+            client of the KMS, unless `server_names` says which. A revocation
+            list in it is refused: it goes in `crl_file`.
         ca_files: More files like it: those of all of them are accepted. From
             1.5.0 on.
         ca_pem: The same as `ca_file`, in memory.
@@ -395,9 +405,10 @@ class ListenerOptions:
         https: Expect the messages in HTTPS POST requests.
         https_path: The path of those requests. None: `/kmip`. It turns
             `https` on by itself.
-        timeout_ms: How long to wait for a server to speak, in milliseconds,
-            and for its whole TLS handshake. None: the default, 30 seconds;
-            negative: for ever. 0 is refused, as in the two below.
+        timeout_ms: How long to wait for a server to speak, in milliseconds.
+            None: the default, 30 seconds; negative: for ever. 0 is refused, as
+            in `handshake_timeout_ms`, the limit of its TLS handshake, and
+            `message_timeout_ms`.
         accept_timeout_ms: How long `Listener.accept` waits for a server to
             connect, in milliseconds, before it raises `TimeoutFailure`
             (no other failure of `accept` does); the listener is still
@@ -408,8 +419,10 @@ class ListenerOptions:
         handshake_timeout_ms: How long the whole TLS handshake with a
             server that connected may take, in milliseconds, however its
             reads and writes are spread: past it, the handshake fails and
-            the connection is closed. None: the default, `timeout_ms`;
-            negative: no bound beyond `timeout_ms` for each read and write.
+            the connection is closed. None: the default, `timeout_ms`, and 30
+            seconds at most; negative: no bound beyond `timeout_ms` for each
+            read and write, and then `Listener.accept` makes one handshake after
+            another: a server that says nothing holds the rest.
         message_timeout_ms: How long a whole message may take on a
             connection, from its first byte to its last, in milliseconds,
             however its bytes are spread: what is received, and the answer
@@ -450,6 +463,35 @@ class ListenerOptions:
             HTTPS, and the connection goes on: the program answers with
             `Connection.reply`, which writes in the encoding of the request
             (`Connection.encoding`), and receives again. From 1.5.0 on.
+        server_names: The names of the servers accepted, host names or IP
+            addresses: only one whose certificate is for any of them is, as a
+            client looks for the name of its server (in the *Subject Alternative
+            Name*, or in the *Common Name* of a certificate that has no host name
+            there). The rest fail the handshake, although a CA of these options
+            signed their certificate. Empty, the default: every certificate of
+            those CAs is accepted, which is enough only if they sign nothing but
+            the certificates of the servers. From 1.6.0 on.
+        crl_file: A PEM file with the certificate revocation lists (CRL) that
+            the certificate of whoever connects, and every one of its chain, is
+            looked for in, as `ConnectOptions.crl_file` says for a client. It is
+            read again for each connection, and the CAs with it. WHILE IT CANNOT
+            BE USED, OR ITS *Next Update* HAS PASSED, NOBODY IS ACCEPTED: each
+            handshake fails, and says why. None, the default: nothing is
+            checked. From 1.6.0 on.
+        crl_pem: The same lists as those of `crl_file`, in memory: they are those
+            of the listener while it lives. With both, every list counts. From
+            1.6.0 on.
+        max_handshakes: How many servers may be between connecting and the end of
+            their TLS handshake at once: those of `Listener.accept`, and each
+            `Incoming` until its handshake ends or it is closed. Who connects past
+            it is closed at once. 0: the default, 64. From 1.6.0 on.
+        max_handshakes_per_address: How many of them may come from one address, or
+            from one network of 64 bits of IPv6. Behind a balancer or a NAT every
+            server may come from the same: raise it there. 0: the default, 16.
+            From 1.6.0 on.
+        max_message_items: The most items a request may have, counting each
+            structure and each field. 0: the default, 262,144, or one for each 64
+            bytes of `max_message_size` if that is more. From 1.6.0 on.
     """
 
     address: str
@@ -478,6 +520,12 @@ class ListenerOptions:
     naming: Naming | None = None
     message_timeout_ms: int | None = None
     hand_over_unreadable: bool = False
+    server_names: Sequence[str] = field(default_factory=tuple)
+    crl_file: str | os.PathLike[str] | None = None
+    crl_pem: bytes | None = None
+    max_handshakes: int = 0
+    max_handshakes_per_address: int = 0
+    max_message_items: int = 0
 
     @property
     def verifies_clients(self) -> bool:
@@ -486,6 +534,16 @@ class ListenerOptions:
         `insecure_accept_anyone` is set. For a program that takes its options
         from elsewhere and must not start open to anyone. From 1.4.0 on."""
         return not self.insecure_accept_anyone
+
+    def __repr__(self) -> str:
+        shown = []
+        for each in fields(self):
+            value = getattr(self, each.name)
+            if each.name == "https_path" and isinstance(value, str):
+                value = value.split("?")[0]  # a query may have a token
+            if each.repr:
+                shown.append(f"{each.name}={value!r}")
+        return f"{type(self).__qualname__}({', '.join(shown)})"
 
 
 def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
@@ -496,14 +554,20 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
     c = _ffi.kmip_listener_options()
     c.size = sizeof(_ffi.kmip_listener_options)
     c.address = keep.text(options.address, "ListenerOptions.address")
-    for name in ("certificate_file", "key_file", "ca_file"):
+    for name in ("certificate_file", "key_file", "ca_file", "crl_file"):
         setattr(c, name, _path(getattr(options, name), keep, f"ListenerOptions.{name}"))
     c.ca_files = _paths(options.ca_files, keep, "ListenerOptions.ca_files")
+    what = "ListenerOptions.server_names"
+    names = [keep.text(name, what) for name in _convert._sequence(options.server_names, what)]
+    if names:
+        c.server_names.items = keep.array(c_char_p, names)
+        c.server_names.count = len(names)
     for name, secret in (
         ("certificate_pem", False),
         ("key_pem", True),
         ("pkcs12", True),
         ("ca_pem", False),
+        ("crl_pem", False),
     ):
         value = getattr(options, name)
         if value is not None:
@@ -525,6 +589,9 @@ def _listener_options(options: ListenerOptions, keep: _convert.Keep) -> Any:
         "minimum_tls_version",
         "max_message_size",
         "max_depth",
+        "max_handshakes",
+        "max_handshakes_per_address",
+        "max_message_items",
     ):
         set_field(c, name, getattr(options, name), f"ListenerOptions.{name}")
     for name in ("timeout_ms", "handshake_timeout_ms", "message_timeout_ms"):
@@ -770,20 +837,30 @@ class Listener(Uncopied):
 
     `accept` waits for `ListenerOptions.accept_timeout_ms` (5 minutes unless
     told otherwise) and then raises `TimeoutFailure`: nothing is wrong, and a
-    loop that serves accepts again. `close`, from any thread, interrupts an
+    loop that serves accepts again. So it does after a `TlsError`: who connected
+    is not accepted, or did not finish its handshake in time, which anybody who
+    reaches the port can cause, and the listener is still usable. `close`, from
+    any thread, interrupts an
     `accept` that waits within a few milliseconds: it raises
     `ListenerClosed`, and so does every `accept` after it, which is where
-    such a loop ends::
+    such a loop ends. What fails in `Connection.serve` is that connection, not
+    the listener::
 
         while True:
             try:
                 connection = listener.accept()
             except kmipkit.TimeoutFailure:
                 continue  # nobody connected in the accept timeout: accept again
+            except kmipkit.TlsError as error:
+                print("not accepted:", error)
+                continue  # of that connection: the listener goes on
             except kmipkit.ListenerClosed:
                 break  # another thread closed it: the end
             with connection:
-                connection.serve(handler)
+                try:
+                    connection.serve(handler)
+                except kmipkit.KmipError as error:
+                    print("a connection failed:", error)
     """
 
     def __init__(self, options: ListenerOptions) -> None:
@@ -816,10 +893,15 @@ class Listener(Uncopied):
         return self._address
 
     def accept(self) -> Connection:
-        """Waits for a server to connect and does the TLS handshake with it.
+        """Waits for a server to connect and does the TLS handshake with it. The
+        handshakes of several go on beside each other, and the first that ends is
+        the one given: a server that connects and says nothing holds no other
+        (from 1.6.0 on).
 
         Raises `TimeoutFailure` if no server connected within
-        `ListenerOptions.accept_timeout_ms` (5 minutes by default); the
+        `ListenerOptions.accept_timeout_ms` (5 minutes by default), and
+        `TlsError` if a server is not accepted, or does not finish its handshake
+        within `ListenerOptions.handshake_timeout_ms`. After either the
         listener is still usable: accept again. Raises `ListenerClosed` once
         the listener is closed, before or while this waits: the end of
         accepting."""
@@ -833,7 +915,7 @@ class Listener(Uncopied):
         """Waits for a server to connect, as `accept` does, and gives it
         before the TLS handshake: look at who connected (`Incoming.peer`) and
         make the handshake (`Incoming.handshake`) in a thread of the
-        connection's own, so that a slow one holds no other. From 1.4.0 on."""
+        connection's own. From 1.4.0 on."""
         lib = _library.lib()
         with self._next(
             lambda *given: _lib().kmip_listener_incoming(*given), lib.kmip_incoming_free

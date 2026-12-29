@@ -175,15 +175,28 @@ export async function serveWith<T extends number>(
       refusal: Pointer | null,
     ) =>
       answer(refusal, async () => {
-        const said = await handler.onMessageExtensions?.(
-          operation,
-          [...Item.own(lib().kmip_item_clone(extensions))].map((each) =>
-            messageExtension.fromItem(each),
-          ),
-          version,
-        );
+        // Freed here, and not when the collector gets to it: it does not see how much it is.
+        const given = Item.own(lib().kmip_item_clone(extensions));
+        const asked: MessageExtension[] = [];
+        try {
+          for (const each of given) {
+            try {
+              asked.push(messageExtension.fromItem(each));
+            } finally {
+              each.dispose();
+            }
+          }
+        } finally {
+          given.dispose();
+        }
+        const said = await handler.onMessageExtensions?.(operation, asked, version);
         for (const each of said ?? []) {
-          lib().kmip_item_add(answers, messageExtension.toItem(each).copied());
+          const answered = messageExtension.toItem(each);
+          try {
+            lib().kmip_item_add(answers, answered.copied());
+          } finally {
+            answered.dispose();
+          }
         }
       }),
     'kmip_handler.on_query': (
@@ -317,12 +330,38 @@ export interface ListenerOptions {
    * encrypted key is a `ConfigurationError` of `Listener.bind`; nothing asks for it on the
    * terminal. */
   keyPassphrase?: string | null | undefined;
-  /** A file with the CAs whose servers are accepted, in PEM. */
+  /** A file with the CAs whose servers are accepted, in PEM. EVERY certificate of those CAs is
+   * accepted, also the one of another client of the KMS, unless `serverNames` says which. A revocation
+   * list in it is refused: it goes in `crlFile`. */
   caFile?: string | null | undefined;
   /** More files like it: those of all of them are accepted. From 1.5.0 on. */
   caFiles?: readonly string[] | null | undefined;
   /** The same as `caFile`, in memory. */
   caPem?: Uint8Array | null | undefined;
+  /** The names of the servers accepted, host names or IP addresses: only one whose certificate is for
+   * any of them is, as a client looks for the name of its server (in the *Subject Alternative Name*, or
+   * in the *Common Name* of a certificate that has no host name there). The rest fail the handshake,
+   * although a CA of these options signed their certificate. Not given: every certificate of those CAs
+   * is accepted, which is enough only if they sign nothing but the certificates of the servers. From
+   * 1.6.0 on. */
+  serverNames?: readonly string[] | null | undefined;
+  /** A PEM file with the certificate revocation lists (CRL) that the certificate of whoever connects,
+   * and every one of its chain, is looked for in, as `ConnectOptions.crlFile` says for a client. It is
+   * read again for each connection, and the CAs with it. WHILE IT CANNOT BE USED, OR ITS *Next Update*
+   * HAS PASSED, NOBODY IS ACCEPTED: each handshake fails, and says why. Not given: nothing is checked.
+   * From 1.6.0 on. */
+  crlFile?: string | null | undefined;
+  /** The same lists as those of `crlFile`, in memory: they are those of the listener while it lives.
+   * With both, every list counts. From 1.6.0 on. */
+  crlPem?: Uint8Array | null | undefined;
+  /** How many servers may be between connecting and the end of their TLS handshake at once: those of
+   * `Listener.accept`, and each `Incoming` until its handshake ends or it is closed. Who connects past
+   * it is closed at once. 0: the default, 64. From 1.6.0 on. */
+  maxHandshakes?: number | undefined;
+  /** How many of them may come from one address, or from one network of 64 bits of IPv6. Behind a
+   * balancer or a NAT every server may come from the same: raise it there. 0: the default, 16. From
+   * 1.6.0 on. */
+  maxHandshakesPerAddress?: number | undefined;
   /** Accept whoever connects, with or without a certificate. For tests. */
   insecureAcceptAnyone?: boolean | undefined;
   /** 0: TTLV. */
@@ -331,8 +370,9 @@ export interface ListenerOptions {
   https?: boolean | undefined;
   /** The path of those requests. Not given: `/kmip`. It turns `https` on by itself. */
   httpsPath?: string | null | undefined;
-  /** How long to wait for a server to speak, in milliseconds, and for its whole TLS handshake. Not
-   * given: 30 seconds; negative: for ever. 0 is refused, as in the two below. */
+  /** How long to wait for a server to speak, in milliseconds. Not given: 30 seconds; negative: for
+   * ever. 0 is refused, as in `handshakeTimeoutMs`, the limit of its TLS handshake, and
+   * `messageTimeoutMs`. */
   timeoutMs?: number | bigint | undefined;
   /** How long `Listener.accept` waits for a server to connect, in milliseconds, before it fails with
    * a `TimeoutFailure` (no other failure of `accept` is one); the listener is still usable: a loop
@@ -342,7 +382,9 @@ export interface ListenerOptions {
   acceptTimeoutMs?: number | bigint | undefined;
   /** How long the whole TLS handshake with a server that connected may take, in milliseconds, however
    * its reads and writes are spread: past it, the handshake fails and the connection is closed. Not
-   * given: `timeoutMs`; negative: no bound beyond `timeoutMs` for each read and write. */
+   * given: `timeoutMs`, and 30 seconds at most; negative: no bound beyond `timeoutMs` for each read and
+   * write, and then `Listener.accept` makes one handshake after another: a server that says nothing
+   * holds the rest. */
   handshakeTimeoutMs?: number | bigint | undefined;
   /** How long a whole message may take on a connection, from its first byte to its last, in
    * milliseconds, however its bytes are spread: what is received, and the answer sent. Past it,
@@ -367,6 +409,9 @@ export interface ListenerOptions {
   maxMessageSize?: number | undefined;
   /** The deepest nesting accepted. 0: the default, 64 levels. At most 128: more is taken as 128. */
   maxDepth?: number | undefined;
+  /** The most items a request may have, counting each structure and each field. 0: the default,
+   * 262,144, or one for each 64 bytes of `maxMessageSize` if that is more. From 1.6.0 on. */
+  maxMessageItems?: number | undefined;
   /** How the responses are written in JSON and XML, how strictly the requests are read, and which
    * products' names are understood. Not given: the forms of the standard, KMIP's names only. */
   naming?: Naming | null | undefined;
@@ -389,8 +434,9 @@ const LISTENER = {
     'httpsPath',
     'cipherList',
     'cipherSuites',
+    'crlFile',
   ],
-  bytes: ['certificatePem', 'keyPem', 'pkcs12', 'caPem'],
+  bytes: ['certificatePem', 'keyPem', 'pkcs12', 'caPem', 'crlPem'],
   flags: ['insecureAcceptAnyone', 'https', 'handOverUnreadable'],
   numbers: {
     encoding: 'uint32_t',
@@ -401,6 +447,9 @@ const LISTENER = {
     minimumTlsVersion: 'uint32_t',
     maxMessageSize: 'size_t',
     maxDepth: 'size_t',
+    maxHandshakes: 'size_t',
+    maxHandshakesPerAddress: 'size_t',
+    maxMessageItems: 'size_t',
   },
 } as const;
 const LISTENER_FIELDS: ReadonlySet<string> = new Set([
@@ -409,6 +458,7 @@ const LISTENER_FIELDS: ReadonlySet<string> = new Set([
   ...LISTENER.flags,
   ...Object.keys(LISTENER.numbers),
   'caFiles',
+  'serverNames',
   'naming',
 ]);
 
@@ -418,6 +468,9 @@ function listenerToC(options: ListenerOptions, keep: Keep): Pointer {
   scalarsToC(loose(c), given, LISTENER, keep, 'ListenerOptions');
   if (present(given.caFiles)) {
     textsToC(c.get('ca_files'), given.caFiles, 'ListenerOptions.caFiles', keep);
+  }
+  if (present(given.serverNames)) {
+    textsToC(c.get('server_names'), given.serverNames, 'ListenerOptions.serverNames', keep);
   }
   if (given.acceptTimeoutMs === 0 || given.acceptTimeoutMs === 0n) {
     c.set('accept_timeout_ms', -(2n ** 63n)); // KMIP_NO_WAIT
@@ -537,9 +590,12 @@ export function verifiesClients(options: ListenerOptions): boolean {
  * A port servers connect to, made with `Listener.bind`.
  *
  * `accept` waits for `ListenerOptions.acceptTimeoutMs` (5 minutes unless told otherwise) and then
- * fails with a `TimeoutFailure`: nothing is wrong, and a loop that serves accepts again. `close`
+ * fails with a `TimeoutFailure`: nothing is wrong, and a loop that serves accepts again. So it does
+ * after a `TlsError`: who connected is not accepted, or did not finish its handshake in time, which
+ * anybody who reaches the port can cause, and the listener is still usable. `close`
  * interrupts an `accept` that waits within a few milliseconds: it fails with `ListenerClosed`, and so
- * does every `accept` after it, which is where such a loop ends:
+ * does every `accept` after it, which is where such a loop ends. What fails in `serve` is that
+ * connection, not the listener; it is not awaited here, so that one server does not hold the next:
  *
  *     for (;;) {
  *       let connection;
@@ -548,9 +604,13 @@ export function verifiesClients(options: ListenerOptions): boolean {
  *       } catch (error) {
  *         if (error instanceof TimeoutFailure) continue; // nobody connected: accept again
  *         if (error instanceof ListenerClosed) break; // it was closed: the end
+ *         if (error instanceof TlsError) continue; // of that connection: accept again
  *         throw error;
  *       }
- *       await connection.serve(handler).finally(() => connection.close());
+ *       void connection
+ *         .serve(handler)
+ *         .catch((error) => console.error('a connection failed:', error))
+ *         .finally(() => connection.close());
  *     }
  */
 export class Listener {
@@ -586,7 +646,10 @@ export class Listener {
     return this.#address;
   }
 
-  /** Waits for a server to connect and does the TLS handshake with it. */
+  /** Waits for a server to connect and does the TLS handshake with it. A `TlsError` if a server is not
+   * accepted, or does not finish its handshake in time: the listener is still usable, and a loop that
+   * serves accepts again. The handshakes of several go on beside each other, and the first that ends is
+   * the one given: a server that connects and says nothing holds no other (from 1.6.0 on). */
   accept(): Promise<AcceptedConnection> {
     return this.#next(
       (handle, out, error) => off().kmip_listener_accept(handle, out, error),
@@ -596,7 +659,7 @@ export class Listener {
 
   /** Waits for a server to connect, as `accept` does, and gives it before the TLS handshake: look at
    * who connected (`peer`) and make the handshake (`handshake()`) without waiting for it to accept
-   * the next one, so that a slow server holds no other. */
+   * the next one. */
   incoming(): Promise<Incoming> {
     return this.#next(
       (handle, out, error) => off().kmip_listener_incoming(handle, out, error),

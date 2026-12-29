@@ -20,9 +20,10 @@ use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, Name, RevocationReason};
 use kmipkit::spec::{CryptographicUsageMask, Operation, RevocationReasonCode, State, Tag};
 use kmipkit_kubernetes::api::{KmipConnection, KmipObject, KmipSyncedSecret};
-use kmipkit_kubernetes::kms;
+use kmipkit_kubernetes::bounds::Bounds;
+use kmipkit_kubernetes::kms::{self, Credentials};
 use kmipkit_kubernetes::operator::{
-    FINALIZER, Operator, reconcile_connection, reconcile_object, reconcile_synced, serve,
+    FINALIZER, Operator, reconcile_connection, reconcile_object, reconcile_synced, serve, with_kms,
 };
 use kube::runtime::controller::Action;
 use lab::Lab;
@@ -37,6 +38,7 @@ impl Lab {
     fn operator(&self) -> Arc<Operator> {
         Arc::new(Operator {
             client: self.client(MANIFEST),
+            bounds: Bounds::default(),
         })
     }
 
@@ -213,7 +215,9 @@ async fn the_rest_of_a_connection_reaches_the_server() {
         let values = values.into_iter();
         let values = values.map(|(key, value)| (key.to_string(), value));
         let who = kms::Credentials::new(values.collect()).unwrap();
-        kms::with(&one.spec, who, |client| {
+        let here = Arc::new(());
+        let (bounds, waits) = (Bounds::default(), Arc::downgrade(&here));
+        kms::with(&one.spec, who, &bounds, waits, |client| {
             client.locate().send()?;
             client.locate().send()?;
             Ok(())
@@ -561,7 +565,7 @@ async fn an_object_is_found_on_any_page() {
         let (ready, reason, message) = lab.ready("kmipobjects", "payments");
         assert!(ready, "{reason}: {message}");
         assert_eq!(lab.id("payments"), id);
-        let found = kms::fetch(&mut lab.admin(), Some("database"), None);
+        let found = kms::fetch(&mut lab.admin(), Some("database"), None, &mut 7);
         assert_eq!(found.unwrap().id, password);
     }
     assert_eq!(lab.live().len(), 9);
@@ -698,7 +702,7 @@ async fn the_status_it_writes_does_not_wake_it() {
         state.numbers_refusals = true;
     }
     lab.declare(json!({}));
-    let running = tokio::spawn(serve(lab.client(MANIFEST)));
+    let running = tokio::spawn(serve(lab.client(MANIFEST), Bounds::default()));
     let looks = || {
         let patch =
             "PATCH /apis/kmipkit.github.io/v1alpha1/namespaces/team/kmipobjects/payments/status";
@@ -796,6 +800,131 @@ async fn a_secret_is_registered_from_a_secret() {
     lab.object("db").await;
     assert!(lab.ready("kmipobjects", "db").0);
     assert!(!lab.told().contains("hunter2"));
+}
+
+/// What is there with the name of a secret that was never seen is taken only
+/// if it is that secret: another client of the KMS may have made it.
+#[tokio::test]
+async fn a_secret_that_is_there_is_compared() {
+    let lab = Lab::new();
+    let theirs = lab.password("database", b"theirs!");
+    let secret_data = |kind: &str| {
+        json!({"spec": {
+            "connection": "kms", "name": "database",
+            "secretData": {"type": kind, "valueFrom": {"secretName": "initial", "key": "password"}},
+        }})
+    };
+    lab.apply("kmipobjects", "team", "db", secret_data("Password"));
+    for other in ["hunter2", "longer than theirs"] {
+        lab.secret("team", "initial", &[("password", other.into())]);
+        lab.object("db").await;
+        let (ready, reason, message) = lab.ready("kmipobjects", "db");
+        assert_eq!((ready, reason.as_str()), (false, "Mismatch"), "{message}");
+        assert!(message.contains("its value"), "{message}");
+        assert!(lab.status("kmipobjects", "db")["uniqueIdentifier"].is_null());
+    }
+    lab.secret("team", "initial", &[("password", b"theirs!".to_vec())]);
+    lab.apply("kmipobjects", "team", "db", secret_data("Seed"));
+    lab.object("db").await;
+    let (_, reason, message) = lab.ready("kmipobjects", "db");
+    assert!(
+        reason == "Mismatch" && message.contains("its type"),
+        "{reason}: {message}"
+    );
+    lab.apply("kmipobjects", "team", "db", secret_data("Password"));
+    lab.object("db").await;
+    let (_, reason, message) = lab.ready("kmipobjects", "db");
+    assert_eq!(reason, "Found", "{message}");
+    assert!(!message.contains("not known"), "{message}");
+    assert_eq!(lab.id("db"), theirs);
+
+    // Without the Secret, as when it is declared again in another cluster, it
+    // is taken, and that nobody compared it is said.
+    lab.remove("kmipobjects", "team", "db");
+    lab.remove("secrets", "team", "initial");
+    lab.apply("kmipobjects", "team", "db", secret_data("Password"));
+    lab.object("db").await;
+    let (_, reason, message) = lab.ready("kmipobjects", "db");
+    assert!(
+        reason == "Found" && message.contains("not known"),
+        "{reason}: {message}"
+    );
+    let told = lab.told();
+    assert!(!told.contains("theirs!") && !told.contains("hunter2"));
+}
+
+/// Its name was taken off in the KMS: the resource does not go as if the key
+/// had been destroyed.
+#[tokio::test]
+async fn a_destroy_does_not_leave_a_key_unsaid() {
+    let lab = Lab::new();
+    lab.declare(json!({"deletionPolicy": "Destroy"}));
+    lab.object("payments").await;
+    let id = lab.id("payments");
+    let rename = |from: &str, to: &str| {
+        lab.admin()
+            .modify_attribute(id.as_str(), Attribute::Name(Name::new(to)))
+            .replacing(Attribute::Name(Name::new(from)))
+            .send()
+            .unwrap();
+    };
+    rename("payments", "elsewhere");
+    lab.delete();
+    lab.object("payments").await;
+    let (ready, reason, message) = lab.ready("kmipobjects", "payments");
+    assert!(
+        !ready && reason == "Renamed" && message.contains(&id) && message.contains("Retain"),
+        "{reason}: {message}"
+    );
+    assert_eq!(lab.live(), std::slice::from_ref(&id));
+
+    rename("elsewhere", "payments");
+    lab.object("payments").await;
+    assert_eq!(lab.live(), Vec::<String>::new());
+    let gone = lab.get::<Value>("kmipobjects", "team", "payments");
+    assert!(gone.is_none());
+}
+
+/// Destroyed by somebody else: there is nothing left to wait for.
+#[tokio::test]
+async fn a_destroy_of_what_is_gone_is_done() {
+    let lab = Lab::new();
+    lab.declare(json!({"deletionPolicy": "Destroy"}));
+    lab.object("payments").await;
+    let reason = RevocationReason::new(RevocationReasonCode::CessationOfOperation);
+    let id = lab.id("payments");
+    lab.admin().retire(id.as_str(), reason).send().unwrap();
+    lab.delete();
+    lab.object("payments").await;
+    let gone = lab.get::<Value>("kmipobjects", "team", "payments");
+    assert!(gone.is_none());
+}
+
+/// An identifier is of the KMS, and goes to the status and to the log: one that
+/// is no identifier for anybody is refused, and no other object is made.
+#[tokio::test]
+async fn an_identifier_without_an_end() {
+    let lab = Lab::new();
+    lab.declare(json!({}));
+    lab.object("payments").await;
+    let id = lab.id("payments");
+    lab.remove("kmipobjects", "team", "payments");
+    lab.declare(json!({}));
+    let mut last = id;
+    for (length, taken) in [(1025, false), (1024, true)] {
+        let long = "i".repeat(length);
+        lab.kms.state.lock().unwrap().renumber(&last, &long);
+        lab.object("payments").await;
+        let (ready, reason, message) = lab.ready("kmipobjects", "payments");
+        assert_eq!(ready, taken, "{reason}: {message}");
+        assert!(message.chars().count() <= 1024);
+        assert_eq!(lab.live().len(), 1);
+        if !taken {
+            assert_eq!(reason, "KmipInvalidResponse");
+            assert!(lab.status("kmipobjects", "payments")["uniqueIdentifier"].is_null());
+        }
+        last = long;
+    }
 }
 
 /// Declares the Secret `db` with the object named `database`.
@@ -929,6 +1058,130 @@ async fn a_key_and_an_identifier_in_a_secret() {
     assert_eq!(Some(data["by-id"].0.as_slice()), got.object.key_bytes());
     assert_ne!(data["by-id"], data["by-name"]);
     assert_eq!(data["by-name"].0.len(), 32);
+}
+
+/// One that was revoked is given to who names it by its identifier, and the
+/// status says that it was.
+#[tokio::test]
+async fn a_revoked_object_by_its_identifier() {
+    let lab = Lab::new();
+    let id = lab.password("database", b"hunter2");
+    lab.apply(
+        "kmipsyncedsecrets",
+        "team",
+        "db",
+        json!({"spec": {"connection": "kms", "secretName": "db",
+            "data": [{"key": "password", "uniqueIdentifier": id}]}}),
+    );
+    lab.synced("db").await;
+    assert_eq!(lab.ready("kmipsyncedsecrets", "db").1, "Synced");
+    let why = RevocationReason::new(RevocationReasonCode::KeyCompromise);
+    lab.admin().revoke(id.as_str(), why).send().unwrap();
+    for _ in 0..2 {
+        lab.synced("db").await;
+        let (ready, reason, message) = lab.ready("kmipsyncedsecrets", "db");
+        assert!(
+            ready && reason == "Revoked" && message.contains("password is Compromised"),
+            "{reason}: {message}"
+        );
+        assert_eq!(lab.db().unwrap(), b"hunter2");
+    }
+    // A server that lets nobody read the state gives it as before.
+    lab.kms.state.lock().unwrap().refuses = vec![Operation::GetAttributes];
+    lab.remove("secrets", "team", "db");
+    lab.synced("db").await;
+    assert_eq!(lab.db().unwrap(), b"hunter2");
+}
+
+/// What a Secret of Kubernetes cannot hold is not brought: neither in one
+/// object nor in several.
+#[tokio::test]
+async fn a_look_brings_so_many_bytes_and_no_more() {
+    let lab = Lab::new();
+    for (name, size) in [("one", 500_000), ("other", 500_000), ("last", 100_000)] {
+        lab.password(name, &vec![b'x'; size]);
+    }
+    lab.password("huge", &vec![b'x'; 3_000_000]);
+    let declare = |names: &[&str]| {
+        let data: Vec<Value> = names
+            .iter()
+            .map(|name| json!({"key": name, "name": name}))
+            .collect();
+        let spec = json!({"spec": {"connection": "kms", "secretName": "db", "data": data}});
+        lab.apply("kmipsyncedsecrets", "team", "db", spec);
+    };
+    declare(&["one", "other", "last"]);
+    lab.synced("db").await;
+    let (_, reason, message) = lab.ready("kmipsyncedsecrets", "db");
+    assert_eq!(reason, "TooLarge", "{message}");
+    assert!(message.starts_with("last: "), "{message}");
+    // Its answer is not even read whole.
+    declare(&["huge"]);
+    lab.synced("db").await;
+    let (_, reason, message) = lab.ready("kmipsyncedsecrets", "db");
+    assert_eq!(reason, "KmipInvalidResponse", "{message}");
+    assert!(message.contains("size limit"), "{message}");
+    assert!(lab.get::<Secret>("secrets", "team", "db").is_none());
+    declare(&["one", "other"]);
+    lab.synced("db").await;
+    let (ready, reason, message) = lab.ready("kmipsyncedsecrets", "db");
+    assert!(ready, "{reason}: {message}");
+}
+
+/// Asks the KMS twice, with a second between the two: longer than its look has.
+fn ask_twice(client: &mut kmipkit::Client) -> Result<(Version, &'static str), kms::Failure> {
+    kms::check(client)?;
+    std::thread::sleep(Duration::from_secs(1));
+    kms::check(client)
+}
+
+/// After its time a look asks nothing more, however many requests it lacks.
+#[tokio::test]
+async fn a_look_has_an_end() {
+    let lab = Lab::new();
+    let connection: KmipConnection = lab.get("kmipconnections", "team", "kms").unwrap();
+    let contents = lab.identity().into_iter();
+    let who = contents.map(|(key, value)| (key.to_string(), value));
+    let bounds = Bounds {
+        time: Duration::from_secs(1),
+        ..Bounds::default()
+    };
+    let who = Credentials::new(who.collect()).unwrap();
+    let failure = with_kms(connection, who, bounds, ask_twice);
+    let failure = failure.await.unwrap_err();
+    assert_eq!(failure.reason, "KmipTimeout");
+    assert!(failure.message.contains("in 1 seconds"), "{failure}");
+}
+
+/// The KMS of a namespace answers a byte now and then: its resources wait for
+/// one another, and those of the others go on.
+#[tokio::test]
+async fn a_slow_kms_is_waited_for_by_its_namespace_alone() {
+    let lab = Lab::new();
+    let slow = servers::serve_trickling(&lab.certificates, Duration::from_millis(100));
+    lab.secret("slow", "kms-client", &lab.identity());
+    lab.connection("slow");
+    // Not longer than the test, which waits for what it left.
+    let port = json!({"spec": {"port": slow, "exchangeTimeoutSeconds": 4}});
+    lab.apply("kmipconnections", "slow", "kms", port);
+    let key = json!({"spec": {
+        "connection": "kms", "name": "key",
+        "symmetricKey": {"algorithm": "AES", "length": 256, "usage": ["Encrypt"]},
+    }});
+    for number in 0..12 {
+        lab.apply("kmipobjects", "slow", &format!("key-{number}"), key.clone());
+    }
+    let running = tokio::spawn(serve(lab.client(MANIFEST), Bounds::default()));
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    lab.declare(json!({}));
+    let mut waited = 0;
+    while lab.status("kmipobjects", "payments").is_null() {
+        assert!(waited < 100, "it waits for the KMS of another namespace");
+        waited += 1;
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert_eq!(lab.ready("kmipobjects", "payments").1, "Created");
+    running.abort();
 }
 
 /// A connection is of its namespace: one of the same name elsewhere is not

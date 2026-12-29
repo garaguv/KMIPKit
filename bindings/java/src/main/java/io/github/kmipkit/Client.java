@@ -138,8 +138,10 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
             if (transport instanceof Responder responder) {
                 long size = Marshal.size(responder.maxMessageSize(), "maxMessageSize");
                 long depth = Marshal.size(responder.maxDepth(), "maxDepth");
+                long items = Marshal.size(responder.maxMessageItems(), "maxMessageItems");
                 structure.set(JAVA_LONG, Layouts.offset(Structs.KMIP_TRANSPORT, "max_message_size"), size);
                 structure.set(JAVA_LONG, Layouts.offset(Structs.KMIP_TRANSPORT, "max_depth"), depth);
+                structure.set(JAVA_LONG, Layouts.offset(Structs.KMIP_TRANSPORT, "max_message_items"), items);
                 structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "receive"),
                     Upcalls.Transports.RECEIVE);
                 structure.set(ADDRESS, Layouts.offset(Structs.KMIP_TRANSPORT, "reply"),

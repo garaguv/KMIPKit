@@ -40,6 +40,25 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   versions are optional. A file of 1.5.0, without `format`, is still loaded.
 - An enumeration of a vendor's own: its values, under the name of its tag, are read and written by name in
   JSON and XML, and `Kmip.vendorValue` takes the tag of the vendor.
+- `ClientOptions.maxMessageItems`, `ListenerOptions.maxMessageItems` and `Responder.maxMessageItems`: the most items a
+  message may have, counting each structure and each field, in TTLV, JSON and XML. 0 is
+  the default: 262,144, or one for each 64 bytes of `maxMessageSize` if that is more.
+  `Item.decode` takes it as its last argument.
+  ([docs/java/settings.md](../../docs/java/settings.md))
+- `ListenerOptions.serverNames`: the names of the servers that a listener accepts, host names or
+  IP addresses. Without them every certificate of the authorities given is accepted
+  ([docs/java/server-requests.md](../../docs/java/server-requests.md#what-the-listener-accepts)).
+- `ListenerOptions.crlFile` and `crlPem`: the revocation lists that the certificate of whoever
+  connects to a listener, and its chain, is looked for in. The file is read again for each
+  connection, and while it cannot be used nobody is accepted.
+- `ListenerOptions.maxHandshakes` and `maxHandshakesPerAddress`: how many servers may be between
+  connecting to a listener and the end of their TLS handshake at once, 64 in all and 16 from one
+  address unless told otherwise. Who connects past it is closed, and the listener goes on.
+- The sealed key of a blind index can be of one column: `BlindIndex.newKey` with a context makes
+  it with the name of the column, and it opens for no other. One that opens for any, as every one
+  of 1.5, is still read by the constructor, which says so in the logs; `BlindIndex.bindKey` seals
+  it again for its column, with the same fingerprints, and `BlindIndex.openBound` takes no other
+  ([docs/blind-index.md](../../docs/blind-index.md#of-one-column-or-of-any)).
 
 ### Changed
 
@@ -47,6 +66,58 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   it must be and an example.
 - The documentation of the tags and values of a vendor says their type, their versions and what they are, as
   that of its attributes did.
+- Breaking: the library inside the jar comes before one installed on the system, which is the last
+  looked for. A program that uses the installed one names it, with `-Dkmipkit.library.path` or
+  `KMIPKIT_LIBRARY`
+  ([docs/java/install.md](../../docs/java/install.md#finding-the-native-library)).
+- Breaking: in a program with more rights than who started it (setuid, setgid, or a file with
+  capabilities) `KMIPKIT_LIBRARY` and `KMIPKIT_OPENSSL` are not read: who started it wrote its
+  environment. The properties `kmipkit.library.path` and `kmipkit.openssl` serve there.
+- Breaking: on Windows the library of the jar is not copied to a disk without access lists (FAT).
+  Name another directory with `-Dkmipkit.library.extractDir`.
+- Breaking: a message with more than 262,144 items is refused, unless `maxMessageSize`
+  was raised (one more for each 64 bytes) or the program sets the new limit. An item
+  takes 8 bytes of a message and up to some 180 of memory once it is read.
+  `TtlvProblem.TOO_MANY_ITEMS` says it of TTLV.
+- Breaking: `Item.describe()`, `Item.toString()`, a trace and a preview hide a text or a
+  number that KMIP does not say what it is, as `(hidden)`: the value of a vendor's
+  attribute, and what is under a tag that is not KMIP's. The message as it arrived has
+  them ([docs/diagnostics.md](../../docs/diagnostics.md#what-a-trace-never-shows)).
+- The text of an item or a message for a person is cut at 1 MiB, and its last line says
+  how many items are not shown whole.
+- `Client.serve`, `Connection.serve` and `Kmip.respond` answer a server with at most the
+  bytes its *Maximum Response Size* says, and at most those of a message they would read
+  (never fewer than 64 KiB). The first request whose answer does not fit is refused with
+  *Response Too Large*, and those after it are neither performed nor answered.
+- Breaking: an XML message is refused if an element has more than four attributes, those
+  KMIP writes, or is in more than 32 declarations of namespaces, its own and those of
+  the elements around it.
+- Breaking: a target of `rewrapFile` that is a link to another file than the source is an error:
+  give that file. In place, the path is followed once: the file that is read is the one that is
+  replaced, whatever the path leads to by then. On Unix, if another file has taken its place when
+  it ends, that file is left as it is and the call fails ([Files](../../docs/envelope.md#files)).
+- Breaking: `Envelope.openFile`, `rewrapFile`, `rewrapFiles` and `Envelope.info(Path)` take
+  regular files. A pipe or a device is an error (`ErrorKind.CONFIGURATION`), and is not waited
+  for: `openStream` opens what one gives.
+- Breaking: the journal of a transfer is not read if somebody else may have written it:
+  `ErrorKind.CONFIGURATION` for a link and, on Unix, for a file of another user or that others can
+  write ([Stopping and going on](../../docs/transfer.md#stopping-and-going-on)).
+- Breaking: a transfer without its journal says that an object `differs`, and not that it is
+  `already_there`, when it knows it only by its *Alternative Name* and neither the *Digest* nor
+  its use (`checkUse`) shows that it is the same key.
+- Breaking: a file or a text of authorities with a revocation list in it is refused, for a
+  client and for a listener, with a configuration error that says where the list goes (`crlFile`
+  or `crlPem`). A revocation list is read only where
+  it is given as one.
+- Breaking: the whole TLS handshake with a listener has 30 seconds at most unless `handshakeTimeout` says
+  otherwise. It was the `timeout` of the listener, also when that is longer, or none.
+- `Listener.accept` makes the handshakes of several servers beside each other: one that connects
+  and says nothing holds no other. Closing the listener closes the ones under way instead of
+  finishing one of them.
+- The adapter for OpenTelemetry measures a *Result Reason* that KMIP does not name as `_OTHER`, since
+  the server chooses its number: a backend keeps a series for each value. The span still has the
+  number ([docs/telemetry.md](../../docs/telemetry.md#names)).
+- `ClientOptions.toString()` shows `httpsPath` without its query, which may hold a token.
 
 ### Fixed
 
@@ -54,6 +125,68 @@ library inside (of OpenSSL in it, say) is also a release of the jar.
   parser of JSON gives to numbers of its own.
 - The documentation of `Attributes.vendorAttribute` says what it does: it gives the value of the first
   attribute with that name that has one, and not that of the first.
+- The working directory is not searched for the library: the entries of `java.library.path` that
+  are not whole paths are left out.
+- On Windows the directory that the library of the jar is copied to is open to its user only,
+  wherever it is ([docs/java/install.md](../../docs/java/install.md#the-library-inside-the-jar)).
+- `Kmip.libraryPath()` says the whole path of a library found in `java.library.path`.
+- `SealedInfo.toString` is one line: a control character of the key that the data names is escaped.
+- `Envelope.clearDataKeys` does not wait behind a setting or a close that waits for the calls
+  running: a stream that stopped does not hold it.
+- What a stream gave before it failed is erased from the buffer of the binding.
+- A transfer does not copy an *Alternative Name* of the source that is the mark of another
+  transfer (`kmipkit-transfer:`): it is told under `lost`.
+- A transfer without its journal looks for what is archived or destroyed in the target too, so
+  that what somebody destroyed there is not made again. If the target refuses to, or has too many
+  to read each, a note of the report says so.
+- In the table of a transfer, what a spreadsheet would run as a formula has a `'` before it also
+  after blanks, a `;`, a tab or the end of a line inside a cell; and an object with a zero
+  character in one of its identifiers has no line, since it would be read as another: it is in the
+  JSON.
+- An object of the report of a transfer with a zero character in one of its identifiers is given
+  without that identifier, and the reason says why.
+- A transfer of an object with thousands of attributes compares them at once, and a server that
+  lists more than 64 MiB of identifiers is told as one whose list does not end.
+- The error of a request that was sent, and could not be sent again after the connection was lost,
+  is that of the attempt that may have reached the server: `KmipException.nothingWasSent` is false
+  of it.
+- `Listener.accept` passes over a connection that its other end gave up before it was accepted,
+  which some systems report as an error, and while the system has no descriptor for another
+  connection it waits and writes a line in the log.
+- The error of an HTTP message that cannot be read says how long the wrong line is, and quotes
+  it only if it has at most 24 characters: it can be a piece of a message.
+- Looking whether an open connection can be used again takes a second at most, whatever the
+  server sends.
+- The loop in the documentation of `Listener` goes on after a server that is not accepted, and
+  after a connection that fails.
+- `ListenerOptions` prints the path of HTTPS without its query, which may have a token.
+- The message of an error about an answer for another object has the first 128
+  characters of each identifier and, if it has more, how many. `requestedIdentifier()`
+  and `answeredIdentifier()` of `ErrorValues` are
+  whole, as before ([docs/java/errors.md](../../docs/java/errors.md)).
+- A message or a hint of more than 4096 characters, which none of the library's
+  own has, stays as it is: the names in it are not rewritten in those of Java.
+- `Event.text()` and `Event.error()` have what the server wrote as it wrote it:
+  only the hint is rewritten in the names of Java.
+- The `toString()` of a request, a response and the options writes each text on one line: a line
+  break or another control character is an escape (`\n`), as in an `Item`.
+- What stops sending a credential that the options gave does so whatever the version of KMIP that was
+  agreed on, also for a *Password* credential with a salted password.
+- To read an item with many items inside, one by one, takes as long as there are.
+- Each problem in the error of a profile or a vendor table that is refused is on one line, whatever
+  the keys of the file have in them.
+- `KMIPKIT_LOG` and `KMIPKIT_LOG_FILE` are not read in a program with more rights than who started it: one that is
+  setuid or setgid, or whose file has capabilities. Such a program turns its logs on by itself
+  ([docs/diagnostics.md](../../docs/diagnostics.md#the-librarys-logs)).
+- What a run or a cleanup of the probe says of a server (its problems, why an object may be left, what *Destroy*
+  answered) is one line, whatever the server put in its *Result Message*: a control character is written as
+  an escape (`\u{a}`).
+- The command of the probe ends with Ctrl-C while no server has answered its `--cleanup`; and a cleanup, also from
+  a program, asks a server that opens connections and answers nothing 13 times at most.
+- A line of the log about a failure has 8,192 characters of its message at most, and says how many
+  there are: the error has it whole.
+- The errors of wrapping a key for a cloud (BYOK) have the first 128 characters of an identifier
+  that the KMS says.
 
 ## [1.5.1] - 2026-12-28
 

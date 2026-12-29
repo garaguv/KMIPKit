@@ -70,7 +70,7 @@ const EXEMPT: [(&str, &str); 2] = [
 /// Characters the code looks for or puts in the words of others, not in
 /// its own: the file, the literal and why. One that is no longer there has
 /// to leave the list.
-const ALLOWED: [(&str, &str, &str); 7] = [
+const ALLOWED: [(&str, &str, &str); 17] = [
     (
         "crates/kmipkit/src/codec/describe.rs",
         r"\u{2028}",
@@ -81,9 +81,33 @@ const ALLOWED: [(&str, &str, &str); 7] = [
         r"\u{2029}",
         "looked for",
     ),
+    (
+        "crates/kmipkit/src/profiles/format.rs",
+        r"\u{2028}",
+        "looked for",
+    ),
+    (
+        "crates/kmipkit/src/profiles/format.rs",
+        r"\u{2029}",
+        "looked for",
+    ),
+    (
+        "crates/kmipkit-probe/src/logs/environment.rs",
+        r"\u{2028}",
+        "looked for",
+    ),
+    (
+        "crates/kmipkit-probe/src/logs/environment.rs",
+        r"\u{2029}",
+        "looked for",
+    ),
     ("crates/kmipkit/src/codec/xml.rs", r"\u{FFFE}", "looked for"),
     ("crates/kmipkit/src/codec/xml.rs", r"\u{FFFF}", "looked for"),
     ("crates/kmipkit/src/logging.rs", r"\u{b5}", "replaced"),
+    ("crates/kmipkit/src/transfer.rs", r"\u{ff1d}", "looked for"),
+    ("crates/kmipkit/src/transfer.rs", r"\u{ff0b}", "looked for"),
+    ("crates/kmipkit/src/transfer.rs", r"\u{ff0d}", "looked for"),
+    ("crates/kmipkit/src/transfer.rs", r"\u{ff20}", "looked for"),
     (
         "bindings/go/memory.go",
         r"\uFFFD",
@@ -93,6 +117,16 @@ const ALLOWED: [(&str, &str, &str); 7] = [
         "bindings/java/src/main/java/io/github/kmipkit/Marshal.java",
         r"\uFFFD",
         "in a text of the program that is not Unicode",
+    ),
+    (
+        "crates/kmipkit-agility/src/names.rs",
+        r"\u{2028}",
+        "looked for",
+    ),
+    (
+        "crates/kmipkit-agility/src/names.rs",
+        r"\u{2029}",
+        "looked for",
     ),
 ];
 

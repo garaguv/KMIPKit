@@ -51,7 +51,7 @@ from kmipkit import BlindIndex, Envelope
 
 with Envelope(key) as envelope:
     # Once, and kept with the settings of every program that uses the column.
-    sealed_key = BlindIndex.new_key(envelope, client)
+    sealed_key = BlindIndex.new_key(envelope, client, b"customers.iban")
     # When the program starts, for each column: one Decrypt.
     ibans = BlindIndex(envelope, client, sealed_key, b"customers.iban")
 with ibans:  # at the end, its key is erased; or ibans.close()
@@ -60,6 +60,12 @@ with ibans:  # at the end, its key is erased; or ibans.close()
 
 It is of one column, serves many threads at once, and asks the KMS only when it is
 opened. `fingerprint` takes a `str` or bytes, and gives `None` for `None`.
+
+From 1.6.0 on the sealed key opens for its column alone. `new_key` without the column makes
+one that opens for any, as those of 1.5, which `BlindIndex(...)` still reads.
+`BlindIndex.bind_key(envelope, client, sealed_key, b"customers.iban")` seals one of those
+again for its column, with the same fingerprints, and `BlindIndex.open_bound` takes no other:
+[of one column, or of any](../blind-index.md#of-one-column-or-of-any).
 
 ## Settings
 
@@ -101,7 +107,9 @@ envelope.reuse_data_key_bytes(64 * 1024 * 1024)
 `seal_stream` and `open_stream` read a binary file object (`read`) to its
 end and write another (`write`), a segment at a time; neither is closed
 (`kmipkit.envelope.Reader` and `Writer` are their types, for a type checker).
-What a stream raises, the call raises. A stream cannot use the client of the
+What a stream raises, the call raises, and so does what the handler of a signal
+raises meanwhile (Ctrl-C, a time limit of the program): the call ends, and what it
+wrote is not whole. A stream cannot use the client of the
 call, nor close the envelope or change its settings: `RuntimeError` (up to 1.3.0,
 a change waited for the call for ever). So it is in a trace or a request hook of
 that client.
@@ -146,7 +154,9 @@ with kmipkit.Envelope(key) as envelope:
 the data key with the old key and encrypts it with the new one. Only the
 key part changes; the data is copied, not decrypted, and the context is
 not needed. `rewrap_file` does it for a file (the target may be the
-source). The old key must be one the envelope accepts.
+source). The old key must be one the envelope accepts. It takes no link
+to another file, and no function here a pipe or a device, from 1.6.0 on
+([files](../envelope.md#files)).
 
 ```python
 import kmipkit

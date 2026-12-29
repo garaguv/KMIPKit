@@ -5,6 +5,7 @@
 //! a key; and once there is a new key, no later failure hides its
 //! identifier.
 
+use std::collections::HashSet;
 use std::fmt;
 
 use kmipkit::client::Verdict;
@@ -18,9 +19,11 @@ use kmipkit::protocol::operations::{
 use kmipkit::spec::{Enumeration, LinkType, ObjectType, Operation, State, Tag};
 use kmipkit::{Client, Error, Version};
 
+use crate::names::one_line;
 use crate::rotation::{
     AnyClient, Failed, Wanted, as_recipe, ends, find, is_pair, kind_of, left, linked, marked,
-    names_in, now, private_key, public_key, search_all, state, to_compare, today, unread,
+    names_in, now, on_one_line, private_key, public_key, search_all, state, to_compare, today,
+    unread,
 };
 use crate::{
     Created, Guard, KeyError, KeyRequest, PUBLIC_SUFFIX, Recipe, Rotated, RotationProblem,
@@ -148,12 +151,12 @@ impl Unfinished {
             (None, [old]) => format!(", give the name back to {old}"),
             _ => String::new(),
         };
-        let message = format!(
+        let message = one_line(&format!(
             "{why}. The key named {name:?}: {}. The old key: {}. The new key: {}. Another program is migrating it, or one stopped. {data} If no program is at it, and nothing was encrypted or signed with the new key, take the new key and the links to it away{back}, and migrate again",
             list(named.as_slice()),
             list(&replaced),
             list(&waiting),
-        );
+        ));
         Unfinished {
             named,
             replaced,
@@ -169,10 +172,12 @@ impl fmt::Display for Unfinished {
     }
 }
 
-fn add_once(ids: &mut Vec<Identifier>, id: Identifier) {
-    if !ids.iter().any(|known| known.to_string() == id.to_string()) {
-        ids.push(id);
-    }
+/// Each of `ids` once, in their order.
+fn once(ids: impl IntoIterator<Item = Identifier>) -> Vec<Identifier> {
+    let mut known = HashSet::new();
+    ids.into_iter()
+        .filter(|id| known.insert(id.to_string()))
+        .collect()
 }
 
 /// A key whose migration is to be done, and the new one if an earlier call
@@ -607,7 +612,9 @@ fn waiting(mut request: KeyRequest, name: &str) -> KeyRequest {
 impl Guard {
     /// Replaces the key in use named `name` with a new one, made by the
     /// recipe `recipe` as it is now, if it is not what that recipe says:
-    /// another algorithm, length or usage mask, of either key of a pair. `None` if it is: there is
+    /// another algorithm, length or usage mask, of either key of a pair, or one
+    /// that may leave the server where the recipe says *Sensitive* or not
+    /// *Extractable*. `None` if it is: there is
     /// nothing to do, and [`rotate`](Guard::rotate) is what gives it new
     /// material. A key pair is named by its private key, and both its keys
     /// are replaced.
@@ -697,10 +704,11 @@ impl Guard {
             waits: false,
             every: recipe.rotate_every(),
         };
-        Ok(Some(
-            self.replace_with(client, &recipe, name, old, new, &wanted)
-                .await,
-        ))
+        let mut rotated = self
+            .replace_with(client, &recipe, name, old, new, &wanted)
+            .await;
+        on_one_line(&mut rotated.problems);
+        Ok(Some(rotated))
     }
 
     /// The request that makes the new key. The rules are asked about the key
@@ -816,20 +824,19 @@ impl Guard {
         // kept the other: nobody waits then.
         made.retain(|(id, _)| old.as_ref().is_none_or(|(old, _)| old != id));
         let unfinished = |why: String| {
-            let mut waiting: Vec<Identifier> = made.iter().map(|(id, _)| id.clone()).collect();
-            let mut replaced = Vec::new();
-            for (id, read) in &made {
-                for to in links(read, LinkType::ReplacedObjectLink) {
-                    add_once(&mut replaced, linked(to, id));
-                }
-            }
-            if let Some((id, read)) = &old {
-                add_once(&mut replaced, id.clone());
-                for to in links(read, LinkType::ReplacementObjectLink) {
-                    add_once(&mut waiting, linked(to, id));
-                }
-            }
             let named = old.as_ref().map(|(id, _)| id.clone());
+            let led_to = |(id, read): &(Identifier, GetAttributesResponse), kind| {
+                let to = links(read, kind).into_iter();
+                to.map(|to| linked(to, id)).collect::<Vec<_>>()
+            };
+            let replaced = made
+                .iter()
+                .flat_map(|new| led_to(new, LinkType::ReplacedObjectLink));
+            let by = old
+                .iter()
+                .flat_map(|old| led_to(old, LinkType::ReplacementObjectLink));
+            let waiting = once(made.iter().map(|(id, _)| id.clone()).chain(by));
+            let replaced = once(replaced.chain(named.clone()));
             KeyError::Unfinished(Box::new(Unfinished::new(
                 &why, name, named, replaced, waiting,
             )))

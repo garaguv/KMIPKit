@@ -24,15 +24,17 @@ mod transfer;
 mod vendor;
 
 use std::io::Write;
+use std::time::Instant;
 
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::Attribute;
 use kmipkit::spec::{CryptographicUsageMask, Enumeration, Mask, Tag};
 use kmipkit::{Client, Secret, Version};
+use kmipkit_agility::InventoryOptions;
 use serde_json::{Value, json};
 
 use crate::args::{Args, Command, Flag, flag};
-use crate::{Failure, items, plain};
+use crate::{Failure, items, one_line};
 
 /// The commands of each group, in the order `--help` lists them.
 const GROUPS: &[&[Command]] = &[
@@ -95,6 +97,12 @@ const SHOW: Flag = flag(
 );
 /// `--dry-run`.
 const DRY_RUN: Flag = flag("dry-run", "", "Say what would be done, change nothing.");
+/// `--time-limit`, of the commands that read every key or certificate.
+const TIME_LIMIT: Flag = flag(
+    "time-limit",
+    "SECONDS",
+    "The longest that listing and reading them all may take. Default: 3600, an hour.",
+);
 
 /// The value of an option that is one of an enumeration, by its name without
 /// minding case, spaces or hyphens: `pre-active` is *Pre-Active*.
@@ -225,7 +233,7 @@ pub fn line(key: &Value) -> String {
         .flatten()
         .filter_map(Value::as_str)
         .collect();
-    plain(&format!(
+    one_line(&format!(
         "{}  {}  {} {}  {}  {}",
         text("id"),
         text("type"),
@@ -239,9 +247,31 @@ pub fn line(key: &Value) -> String {
         } else {
             names.join(",")
         }
+    )) + "\n"
+}
+
+/// How to read every key or certificate, with the time of `--time-limit`.
+pub fn listing(args: &Args) -> Result<InventoryOptions, Failure> {
+    let given = |name: &str| args.value(name).map(str::to_string);
+    let options = InventoryOptions::default();
+    let limit = crate::server::seconds("--", "time-limit", given)?;
+    Ok(options.time_limit(limit.unwrap_or(options.time_limit)))
+}
+
+/// When the time of `--time-limit` ends, for what a command reads by itself.
+pub fn until(args: &Args) -> Result<Instant, Failure> {
+    Ok(Instant::now() + listing(args)?.time_limit)
+}
+
+/// Refuses to go on after it.
+pub fn in_time(until: Instant) -> Result<(), Failure> {
+    if Instant::now() < until {
+        return Ok(());
+    }
+    Err(Failure::Other(
+        "the time limit is over, and not all is read".into(),
+        Some("--time-limit SECONDS gives more".into()),
     ))
-    .replace('\n', "\\n")
-        + "\n"
 }
 
 /// The number a flag gives, which is not negative.

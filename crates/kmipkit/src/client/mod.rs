@@ -230,7 +230,8 @@ pub enum Error {
         /// The identifier the request named, or, for a request of a batch
         /// that named its object by the *ID Placeholder*, the identifiers
         /// the earlier requests of the batch were answered with, separated
-        /// by `, `.
+        /// by `, `. Whole, as `answered` is: the message quotes the first
+        /// 128 characters of each.
         requested: String,
         /// The identifier the response carries.
         answered: String,
@@ -318,6 +319,26 @@ impl fmt::Display for Error {
     }
 }
 
+/// The most characters of an identifier a message quotes: three UUIDs fit.
+const SHOWN_IDENTIFIER: usize = 128;
+
+/// An identifier as a message quotes it: whole, or its beginning
+/// ([`SHOWN_IDENTIFIER`]) and how long it is. The server writes it, of any
+/// length; the fields of the error have it whole.
+pub(crate) struct Quoted<'a>(pub(crate) &'a str);
+
+impl fmt::Display for Quoted<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.0.char_indices().nth(SHOWN_IDENTIFIER) {
+            None => write!(f, "`{}`", self.0),
+            Some((end, _)) => {
+                let length = self.0.chars().count();
+                write!(f, "`{}...`, of {length} characters", &self.0[..end])
+            }
+        }
+    }
+}
+
 /// What the `Display` of an error says, with the server's words as they
 /// came.
 struct Message<'a>(&'a Error);
@@ -401,8 +422,9 @@ impl fmt::Display for Message<'_> {
                 answered,
             } => write!(
                 f,
-                "the server's answer is about the object `{answered}`, not the one the \
-                 request named (`{requested}`)"
+                "the server's answer is about the object {}, not the one the request named ({})",
+                Quoted(answered),
+                Quoted(requested)
             ),
             Error::Pending(_) => f.write_str(
                 "the request was accepted and is being performed asynchronously: poll for its \
@@ -619,7 +641,9 @@ impl Error {
     /// than it may; and of a client made by [`Client::over`] whose
     /// connection an earlier failure closed. A connection that was open and
     /// timed out or was lost may have carried the request, so those are
-    /// false.
+    /// false. Of a request that was sent more than once ([`Retry`]) it is
+    /// true only if no attempt may have reached the server: when one did and
+    /// the server could not be reached again, the error is that attempt's.
     ///
     /// ```
     /// use std::io;
@@ -776,6 +800,32 @@ fn never_connected(error: &io::Error) -> bool {
         io::ErrorKind::ConnectionRefused | io::ErrorKind::NotFound
     ) || transport::is_opening(error)
         || core::is_connection_lost(error)
+}
+
+/// The error of a request none of whose attempts was answered. `last` is that
+/// of the last one, `sent` whether it may have reached the server, and
+/// `reached` the error of the one before it that may have. If only an earlier
+/// one may, the error is that one's: the last alone would say that nothing was
+/// sent ([`Error::nothing_was_sent`]), and it goes to the log.
+fn failure_of(
+    core: &Core,
+    last: transport::Error,
+    sent: bool,
+    reached: Option<transport::Error>,
+) -> transport::Error {
+    match reached {
+        Some(reached) if !sent => {
+            logging::log_line_of!(
+                warn,
+                logging::CLIENT,
+                core.calls.start(),
+                "the request, which was sent before, could not be sent again: {}",
+                last.summary()
+            );
+            reached
+        }
+        _ => last,
+    }
 }
 
 /// The hint of a response that is not KMIP in the connection's JSON or XML.
@@ -2108,6 +2158,9 @@ impl Client {
     /// A request is sent again only if that cannot do twice what was asked
     /// once: it is `repeatable` (it only reads), or the failure was in
     /// opening the connection, before anything was sent.
+    ///
+    /// The error is that of the last attempt that may have reached the
+    /// server, if there was one: [`failure_of`].
     fn carry(
         &mut self,
         request: &[u8],
@@ -2115,7 +2168,7 @@ impl Client {
         naming: Option<&Naming>,
         limit: Option<Option<Duration>>,
     ) -> Result<transport::Received, transport::Error> {
-        let mut failures = 0;
+        let (mut failures, mut reached) = (0, None);
         loop {
             let (error, sent) = match self.carry_once(request, naming, limit) {
                 Ok(received) => {
@@ -2128,8 +2181,13 @@ impl Client {
             };
             let may_repeat = self.connector.is_some() && (repeatable || !sent);
             match self.core.repeat_after(&error, may_repeat, &mut failures) {
-                Some(pause) => std::thread::sleep(pause),
-                None => return Err(error),
+                Some(pause) => {
+                    if sent {
+                        reached = Some(error);
+                    }
+                    std::thread::sleep(pause);
+                }
+                None => return Err(failure_of(&self.core, error, sent, reached)),
             }
         }
     }
@@ -3112,6 +3170,38 @@ mod tests {
         }
     }
 
+    #[test]
+    fn a_message_quotes_the_beginning_of_a_long_identifier() {
+        let mismatch = |requested: &str, answered: &str| {
+            let error = Error::IdentifierMismatch {
+                requested: requested.into(),
+                answered: answered.into(),
+            };
+            (error.to_string(), logging::Failure(&error).to_string())
+        };
+        // As many characters as are shown, of more than one byte each.
+        let most = "\u{f1}".repeat(SHOWN_IDENTIFIER);
+        let (message, _) = mismatch("a", &most);
+        assert_eq!(
+            message,
+            format!(
+                "KMIPKit: the server's answer is about the object `{most}`, not the one the \
+                 request named (`a`)"
+            )
+        );
+        let longer = "\u{f1}".repeat(1_000_000);
+        let (message, line) = mismatch(&longer, &longer);
+        let quoted = format!("`{most}...`, of 1000000 characters");
+        assert_eq!(
+            message,
+            format!(
+                "KMIPKit: the server's answer is about the object {quoted}, not the one the \
+                 request named ({quoted})"
+            )
+        );
+        assert!(line.len() < 2048, "{} bytes", line.len());
+    }
+
     /// What a server may write where the library expects a name: a line of
     /// its own, and what moves the cursor of a terminal.
     const FORGED: &str = "x\nERROR kmipkit::client: forged\r\u{1b}[31m\u{2028}y";
@@ -3275,6 +3365,23 @@ mod tests {
             "{line}"
         );
         assert!(line.contains("no such key\"; hint\\u{3a} use `Client::poll`"));
+    }
+
+    #[test]
+    fn the_line_of_a_failure_has_a_length_and_keeps_its_hint() {
+        let refused = Error::Server {
+            status: ResultStatus::OperationFailed.into(),
+            reason: Some(ResultReason::ItemNotFound.into()),
+            message: Some("\u{e9}".repeat(1_000_000)),
+            sent: None,
+        };
+        let line = logging::Failure(&refused).to_string();
+        assert!(line.chars().count() < 10_000, "{}", line.len());
+        let (message, hint) = line.split_once("; hint: ").unwrap();
+        assert!(message.contains("... (cut, of 1000"), "{line}");
+        assert_eq!(Some(hint), refused.hint().as_deref());
+        // The error has it whole.
+        assert!(refused.to_string().chars().count() > 1_000_000);
     }
 
     #[test]

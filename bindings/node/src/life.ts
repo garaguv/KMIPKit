@@ -220,9 +220,12 @@ export function tell<A extends unknown[]>(
 ) {
   const failed = (error: unknown) => {
     const said = what.includes(' failed') ? what : `${what} failed`;
-    process.emitWarning(`${said}: ${reasonOf(error)}`, {
+    const reason = reasonOf(error);
+    const stack = error instanceof Error ? (error.stack ?? '') : '';
+    // Node.js writes both as they are, and the reason may quote the server: it stays on its line.
+    process.emitWarning(`${said}: ${onOneLine(reason)}`, {
       type: 'KmipkitWarning',
-      detail: error instanceof Error ? (error.stack ?? '') : '',
+      detail: stack.replace(reason, onOneLine).split('\n').map(onOneLine).join('\n'),
     });
   };
   try {
@@ -231,6 +234,16 @@ export function tell<A extends unknown[]>(
   } catch (error) {
     failed(error);
   }
+}
+
+const SHORT: Readonly<Record<string, string>> = { '\n': '\\n', '\r': '\\r', '\t': '\\t' };
+
+/** `text` with each character that could break or hide a line escaped, as the library writes it. */
+function onOneLine(text: string): string {
+  return text.replace(
+    /[\p{Cc}\u2028\u2029]/gu,
+    (each) => SHORT[each] ?? `\\u{${each.codePointAt(0)!.toString(16)}}`,
+  );
 }
 
 /** The text of what was thrown, as C can have it. */

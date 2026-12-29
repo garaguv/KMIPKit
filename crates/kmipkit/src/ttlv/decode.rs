@@ -29,6 +29,14 @@ pub struct Limits {
     /// overflow the stack of the thread that reads it, which no limit may
     /// allow.
     pub max_depth: usize,
+    /// The most items a message may have, counting each structure and each
+    /// field, in TTLV, JSON and XML alike. 0: the default, 262,144, or one
+    /// for each 64 bytes of `max_message_size` if that is more.
+    ///
+    /// An item takes 8 bytes of a message and up to some 180 of memory once
+    /// it is read: the size of a message alone does not bound what reading it
+    /// costs.
+    pub max_message_items: usize,
 }
 
 impl Limits {
@@ -41,6 +49,7 @@ impl Limits {
 
     const SIZE: usize = 16 * 1024 * 1024;
     const DEPTH: usize = 64;
+    const ITEMS: usize = 256 * 1024;
 
     /// The size the decoders accept: `max_message_size`, or its default if 0.
     #[doc(hidden)]
@@ -59,14 +68,25 @@ impl Limits {
             depth => depth.min(Limits::DEEPEST),
         }
     }
+
+    /// The items the decoders accept: `max_message_items`, or its default if 0.
+    pub(crate) fn items(&self) -> usize {
+        match self.max_message_items {
+            0 => Limits::ITEMS.max(self.size() / 64),
+            items => items,
+        }
+    }
 }
 
 impl Default for Limits {
-    /// 16 MiB and 64 levels: far above what real KMIP messages need.
+    /// 16 MiB, 64 levels and 262,144 items: far above what real KMIP messages
+    /// need.
     fn default() -> Limits {
         Limits {
             max_message_size: Limits::SIZE,
             max_depth: Limits::DEPTH,
+            // Not the number: it grows with the size a program sets.
+            max_message_items: 0,
         }
     }
 }
@@ -74,7 +94,8 @@ impl Default for Limits {
 /// Decodes exactly one item from `bytes`, however many: they are in memory
 /// already, and their size was limited where they came from (a connection:
 /// `max_message_size`). The nesting keeps its default limit, 64 levels, which
-/// protects the stack. [`decode_with`] is for bytes the program does not trust.
+/// protects the stack, and the number of items has none. [`decode_with`] is for
+/// bytes the program does not trust.
 pub fn decode(bytes: &[u8]) -> Result<Ttlv, DecodeError> {
     let limits = Limits {
         max_message_size: usize::MAX,
@@ -89,7 +110,11 @@ pub fn decode_with(bytes: &[u8], limits: &Limits) -> Result<Ttlv, DecodeError> {
     if bytes.len() > limits.size() {
         return Err(DecodeError::at(0, DecodeErrorKind::TooLarge));
     }
-    let mut reader = Reader { bytes, limits };
+    let mut reader = Reader {
+        bytes,
+        limits,
+        left: limits.items(),
+    };
     let (item, end) = reader.item(0, 1)?;
     if end != bytes.len() {
         return Err(DecodeError::at(end, DecodeErrorKind::TrailingBytes));
@@ -138,6 +163,8 @@ pub enum DecodeErrorKind {
     /// Structures are nested deeper than [`Limits::max_depth`], or than
     /// [`Limits::DEEPEST`] if that is less.
     TooDeep,
+    /// The message has more items than [`Limits::max_message_items`].
+    TooManyItems,
     /// The tag is in a range the specification marks as unused.
     InvalidTag(u32),
     /// The type byte is not a KMIP item type.
@@ -173,6 +200,7 @@ impl fmt::Display for DecodeError {
             DecodeErrorKind::TrailingBytes => f.write_str("unexpected bytes after the item"),
             DecodeErrorKind::TooLarge => f.write_str("message exceeds the size limit"),
             DecodeErrorKind::TooDeep => f.write_str("structures nested too deeply"),
+            DecodeErrorKind::TooManyItems => f.write_str("message exceeds the item limit"),
             DecodeErrorKind::InvalidTag(t) => write!(f, "{}", InvalidTag(*t)),
             DecodeErrorKind::UnknownItemType(t) => write!(f, "unknown item type {t:#04X}"),
             DecodeErrorKind::InvalidLength { item_type, length } => {
@@ -193,6 +221,8 @@ impl std::error::Error for DecodeError {}
 struct Reader<'a> {
     bytes: &'a [u8],
     limits: &'a Limits,
+    /// How many more items are accepted.
+    left: usize,
 }
 
 impl Reader<'_> {
@@ -201,6 +231,8 @@ impl Reader<'_> {
         if depth > self.limits.depth() {
             return Err(DecodeError::at(at, DecodeErrorKind::TooDeep));
         }
+        self.left =
+            (self.left.checked_sub(1)).ok_or(DecodeError::at(at, DecodeErrorKind::TooManyItems))?;
         let header = self.slice(at, HEADER_LEN)?;
         let raw_tag = u32::from_be_bytes([0, header[0], header[1], header[2]]);
         let tag = TagId::new(raw_tag)

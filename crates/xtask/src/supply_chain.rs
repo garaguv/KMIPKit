@@ -91,14 +91,19 @@ pub fn problems(root: &Path) -> Result<Vec<String>, String> {
     Ok(found)
 }
 
-/// The crates a manifest depends on, but the optional ones.
+/// The crates a manifest depends on, those of some systems alone among them, but
+/// the optional ones.
 fn direct(manifest: &str) -> Vec<&str> {
+    let mut inside = false;
     manifest
         .lines()
-        .skip_while(|line| *line != "[dependencies]")
-        .skip(1)
-        .take_while(|line| !line.starts_with('['))
-        .filter(|line| !line.starts_with('#') && !line.contains("optional = true"))
+        .filter(|line| {
+            if line.starts_with('[') {
+                inside = *line == "[dependencies]"
+                    || line.starts_with("[target.") && line.ends_with(".dependencies]");
+            }
+            inside && !line.starts_with(['[', '#']) && !line.contains("optional = true")
+        })
         .filter_map(|line| Some(line.split_once(" = ")?.0))
         .collect()
 }
@@ -509,24 +514,25 @@ mod tests {
     fn the_crates_of_the_library_are_counted_and_named() {
         let manifest = "[package]\nname = \"x\"\n\n[dependencies]\n# A note.\nlog = \"0.4\"\n\
                         tokio = { version = \"1\", optional = true }\nopenssl = \"0.10\"\n\n\
+                        [target.'cfg(unix)'.dependencies]\nnix = \"0.32\"\n\n\
                         [dev-dependencies]\njosekit = \"0.11\"\n";
         let direct = direct(manifest);
-        assert_eq!(direct, ["log", "openssl"]);
+        assert_eq!(direct, ["log", "openssl", "nix"]);
         let said = |page: &str| counts(page, "It has {} crates: ", Some(". "), &direct);
         assert_eq!(
-            said("Two.\nIt has two\ncrates: `openssl` and\n`log`. More."),
+            said("Three.\nIt has three\ncrates: `openssl`, `nix` and\n`log`. More."),
             None
         );
         assert_eq!(
             said("It has one crates: `log`.").unwrap(),
-            "it must say \"It has two crates:\""
+            "it must say \"It has three crates:\""
         );
         assert_eq!(
-            said("It has two crates: `log`. And `openssl`.").unwrap(),
-            "it does not name `openssl` after \"It has two crates:\""
+            said("It has three crates: `log` and `nix`. And `openssl`.").unwrap(),
+            "it does not name `openssl` after \"It has three crates:\""
         );
         assert_eq!(
-            counts("there are 2 of them", "are {n} of", None, &direct),
+            counts("there are 3 of them", "are {n} of", None, &direct),
             None
         );
     }

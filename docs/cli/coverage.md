@@ -114,7 +114,7 @@ that is not in these pages, is an error.
 | A Message Extension of a request, and those of its answer | `kmipkit send` |
 | An operation of a vendor (`8XXXXXXX`), or a header field that only the program can say, such as *Maximum Response Size* | `kmipkit send` |
 | The answer as the server wrote it, beside the typed one, in TTLV, JSON or XML | `kmipkit send` with `--as` and `--show` or `--out` |
-| An item read from TTLV, JSON or XML within limits of the program's own: the most bytes and the deepest nesting | Not for a command line: what it reads is a file of yours or the answer of the server, with the limits of the library |
+| An item read from TTLV, JSON or XML within limits of the program's own: the most bytes, the deepest nesting and the most items | Not for a command line: what it reads is a file of yours or the answer of the server, with the limits of the library |
 | The same with no limit given: TTLV of any size, JSON and XML up to 16 MiB; a limit of 0 is its default | `kmipkit message show`, `kmipkit message convert` |
 | A function or a return code of PKCS#11 read by its name in JSON and XML (`C_Initialize`, `OK`), and written as its number | `kmipkit message convert`, `kmipkit send` |
 | A 0 told from a value that is not there, in the length of a *Key Block* and in the *Qlength* of the domain parameters | `kmipkit send`, `kmipkit message convert` |
@@ -171,7 +171,7 @@ that is not in these pages, is an error.
 | The same: asynchronous pool | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | Time limits: connecting, each read, the whole exchange, waiting for the pool | `--connect-timeout`, `--timeout`, `--exchange-timeout` |
 | Opening the connection again, and retrying what is safe to send again | `--retry` |
-| Limits of the size and the depth of a message | Not for a command line: it is the memory of a program that has to be held; a command uses the limits of the library |
+| Limits of the size, the depth and the items of a message | Not for a command line: it is the memory of a program that has to be held; a command uses the limits of the library |
 | A pool of connections | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | An asynchronous pool | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | The version an asynchronous pool speaks | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
@@ -211,6 +211,9 @@ that is not in these pages, is an error.
 | Accepting a connection apart from its TLS handshake; the whole address of the listener | Not for a command line: it is for a program that has many connections and their threads |
 | Reading what comes before the TLS handshake, for the header of a balancer | Not for a command line: it is for a server behind a balancer, which lives |
 | A client that comes back to a listener and offers it a TLS session, let in by a whole handshake | Not for a command line: it is what a listener that lives does by itself |
+| The names of the servers a listener lets in, whoever signed their certificates | `kmipkit listen` with `--server-name`, one name |
+| The revocation lists of a listener, from a file read again for each connection and from memory | `kmipkit listen` with `--crl-file`; from memory is for a program |
+| A server that connects to a listener and says nothing holds no other, and how many may at once | Not for a command line: it is what a listener that lives does by itself |
 | Receiving and answering them one by one; the time and the limits of an answer | `kmipkit listen` |
 | Closing a connection from its own handler, and whether it ended because the program closed it | `kmipkit listen`: Ctrl-C ends it |
 | Whether a listener was closed | Not for a command line: nobody else can close it |
@@ -240,6 +243,7 @@ that is not in these pages, is an error.
 | Its limits as constants, and the key it seals with | `kmipkit inspect` |
 | Envelope encryption with nonces made inside the cryptographic module (`suite` 2, from 1.5.0 on) | `kmipkit encrypt` with `--suite 2` |
 | Blind index | `kmipkit blind-index create-key`, `kmipkit blind-index fingerprint` |
+| The sealed key of a blind index is of one column, and one of 1.5 is still read and can be bound to its own (from 1.6.0 on) | `kmipkit blind-index create-key` with `--context`, or with `--any-column` as those of 1.5; `kmipkit blind-index fingerprint` reads both. Binding one of 1.5 is for a program |
 | Signing JWT and JWS, and the public keys as a JWK Set | `kmipkit jwt sign`, `kmipkit jwt jwks` |
 | Wrapping a key for AWS, Azure or Google (BYOK) | `kmipkit key byok` |
 | Those (envelope, tokens, keys of the platform, BYOK) and *retire* with the identifier the server gave, a *Reference* of KMIP 3.0 too | Every command: an identifier of the server is a text |
@@ -257,11 +261,13 @@ that is not in these pages, is an error.
 
 | What | With |
 |---|---|
-| Policies in YAML, signed or not; from a file, a folder, a KMS or a central server; refreshed | `--policy`; `kmipkit policy validate`, `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch` |
+| Policies in YAML, signed or not; from a file, a folder, a KMS or a central server; refreshed | `--policy`, `--trusted`; `kmipkit policy validate`, `kmipkit policy sign`, `kmipkit policy verify`, `kmipkit policy fetch` |
+| A store that remembers the serials of its policies in a file, the highest of each key that signed them | Not for a command line: a command reads its policies once and ends. `--trusted` looks at who signed them, and not at the serial |
 | Reading them from a KMS over any connection | `kmipkit policy fetch` |
 | A function of the program for each connection of a store, or of a check that a central server asks for: another password, certificate or host each time | Not for a command line: it is code of the program; a command connects once |
 | Refusing or reporting what the policy does not allow; tagging what is made | `--policy`, with `--policy-mode` |
 | Keys by recipe and by name; rotating, migrating, encrypting again, two signatures | `kmipkit key create` with `--recipe`; `kmipkit policy rotate`, `kmipkit policy migrate`, `kmipkit crypto reencrypt`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual` |
+| Encrypting again only what the program, or the links of the server, say: the old keys, and the parameters of their data | `kmipkit crypto reencrypt`, with `--old-key` |
 | The inventory of keys, with policies or without; CSV and CBOM, with the certificates | `kmipkit inventory`, `kmipkit policy inventory` |
 | The CSV and the CBOM of an inventory that the program filtered or changed | Not for a command line: a script filters the JSON or the CSV itself |
 | The certificates that end soon, and renewing them | `kmipkit certificate expiring`, `kmipkit certificate renew` |
@@ -273,10 +279,12 @@ that is not in these pages, is an error.
 | The key to verify, decrypt or renew with, as a *Reference* of KMIP 3.0, and the pairs of a server that names them so | `kmipkit certificate renew` with `--public-key` |
 | Whether a server can make the keys of a policy | `kmipkit policy check` |
 | The central server of policies, its commands and its state | `kmipkit policy server`; `kmipkit-agility-server`, a [program of its own](../agility/central-server.md) |
+| How many connections one client may have with a central server, and when the server wrote its status | `kmipkit policy server` with `--max-connections-per-client`, and `kmipkit policy server status` |
 | Its certificate in PKCS#12 or from memory | `kmipkit policy server` with `--pkcs12`; from memory is for a program |
-| Its limits: the time to read or write, to accept and for a whole message, each of them also without limit; the size and the depth of a message | `kmipkit policy server` with `--timeout`, `--message-timeout`, `--handshake-timeout`; without limit, and the size and the depth, are for a program |
+| Its limits: the time to read or write, to accept and for a whole message, each of them also without limit; the size and the depth of a message | `kmipkit policy server` with `--timeout`, `--message-timeout`, `--handshake-timeout`, `--max-message-size`; without limit, and the depth, are for a program |
 | Its status, field by field, and whether something in it needs a person | `kmipkit policy server status` |
 | A time, a number or a size of zero is the default, as if it were not given, in the options of a store, of a central server and of an inventory | `kmipkit policy server`: an option that is not given is the default, and a zero is refused |
+| How long an inventory, or the list of the certificates, may take in all | `--time-limit`, in every command that lists them |
 | All its reports: address of each client, whether it listens, the object of each delivery, the policies it gives and the version of each | `kmipkit policy server status`, and the log of `kmipkit policy server`; the object of each delivery is for a program |
 | What is inside a recipe; limiting a policy with another (`Policy::under`); signing a policy with another digest (`sign_with`) | `kmipkit policy sign` with `--digest`; the rest is for a program that makes policies |
 

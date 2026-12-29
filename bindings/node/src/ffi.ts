@@ -266,7 +266,7 @@ export const kmip_event = {
 } as const;
 
 export const kmip_options = {
-  size: 504,
+  size: 512,
   fields: {
     size: [0, 'z'],
     host: [8, 'p'],
@@ -329,6 +329,7 @@ export const kmip_options = {
     version: [464, 'u'],
     ca_files: [472, kmip_text_list],
     crl_pem: [488, kmip_bytes],
+    max_message_items: [504, 'z'],
   },
 } as const;
 
@@ -380,7 +381,7 @@ export const kmip_profile_identity = {
 } as const;
 
 export const kmip_transport = {
-  size: 112,
+  size: 120,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
@@ -396,6 +397,7 @@ export const kmip_transport = {
     tls_details: [88, 'p'],
     max_message_size: [96, 'z'],
     max_depth: [104, 'z'],
+    max_message_items: [112, 'z'],
   },
 } as const;
 
@@ -3041,7 +3043,7 @@ export const kmip_validate_response = {
 } as const;
 
 export const kmip_handler = {
-  size: 56,
+  size: 64,
   fields: {
     size: [0, 'z'],
     user: [8, 'p'],
@@ -3050,11 +3052,12 @@ export const kmip_handler = {
     on_query: [32, 'p'],
     on_message: [40, 'p'],
     on_message_extensions: [48, 'p'],
+    confirms: [56, 'b'],
   },
 } as const;
 
 export const kmip_listener_options = {
-  size: 248,
+  size: 312,
   fields: {
     size: [0, 'z'],
     address: [8, 'p'],
@@ -3083,6 +3086,12 @@ export const kmip_listener_options = {
     message_timeout_ms: [216, 'l'],
     ca_files: [224, kmip_text_list],
     hand_over_unreadable: [240, 'b'],
+    server_names: [248, kmip_text_list],
+    crl_file: [264, 'p'],
+    crl_pem: [272, kmip_bytes],
+    max_handshakes: [288, 'z'],
+    max_handshakes_per_address: [296, 'z'],
+    max_message_items: [304, 'z'],
   },
 } as const;
 
@@ -3249,6 +3258,7 @@ export interface Functions {
   kmip_item_text_of(tag: number, itemType: number, text: Memory, len: number | bigint): Pointer | null;
   kmip_item_add(parent: Memory, child: Memory): boolean;
   kmip_item_clone(item: Memory): Pointer | null;
+  kmip_item_memory(item: Memory): number;
   kmip_item_free(item: Memory): undefined;
   kmip_item_tag(item: Memory): number;
   kmip_item_type(item: Memory): number;
@@ -3274,6 +3284,7 @@ export interface Functions {
   kmip_message_length(header: Memory, len: number | bigint, maxMessageSize: number | bigint, out: Memory, error: Memory): number;
   kmip_item_decode_naming(encodingNumber: number, data: Memory, len: number | bigint, names: Memory, out: Memory, error: Memory): number;
   kmip_item_decode_with(encodingNumber: number, data: Memory, len: number | bigint, names: Memory, maxMessageSize: number | bigint, maxDepth: number | bigint, out: Memory, error: Memory): number;
+  kmip_item_decode_within(encodingNumber: number, data: Memory, len: number | bigint, names: Memory, maxMessageSize: number | bigint, maxDepth: number | bigint, maxMessageItems: number | bigint, out: Memory, error: Memory): number;
   kmip_item_describe_naming(item: Memory, names: Memory): Pointer | null;
   kmip_mask_describe(tag: number, bits: number): Pointer | null;
   kmip_tag_name(tag: number): Pointer | null;
@@ -3325,6 +3336,8 @@ export interface Functions {
   kmip_attributes_at(attributes: Memory, index: number | bigint): Pointer | null;
   kmip_attributes_get(attributes: Memory, tag: number): Pointer | null;
   kmip_attributes_copy_name(attributes: Memory): Pointer | null;
+  kmip_verdict_send(verdict: Memory, error: Memory): number;
+  kmip_request_hook_answered(user: Memory, message: Memory, len: number | bigint, verdict: Memory): undefined;
   kmip_verdict_refuse(verdict: Memory, reason: Memory, error: Memory): number;
   kmip_verdict_fill(verdict: Memory, message: Memory, len: number | bigint, error: Memory): number;
   kmip_profile_check(product: Memory, version: Memory, error: Memory): number;
@@ -3446,6 +3459,7 @@ export interface Functions {
   kmip_async_detect_profile(poolPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
   kmip_async_batch_new(poolPointer: Memory): Pointer | null;
   kmip_async_batch_send(poolPointer: Memory, batchPointer: Memory, completion: Memory, user: Memory, error: Memory): number;
+  kmip_refusal_accept(refusal: Memory): undefined;
   kmip_refusal_set_message(refusal: Memory, message: Memory): undefined;
   kmip_client_serve(client: Memory, handlerPointer: Memory, how: Memory, error: Memory): number;
   kmip_respond(handlerPointer: Memory, request: Memory, reply: Memory, role: Memory, error: Memory): number;
@@ -3519,7 +3533,10 @@ export interface Functions {
   kmip_envelope_info_file(path: Memory, info: Memory, error: Memory): number;
   kmip_sealed_info_free(info: Memory): undefined;
   kmip_blind_index_new_key(envelopePointer: Memory, client: Memory, sealedKey: Memory, error: Memory): number;
+  kmip_blind_index_new_key_for(envelopePointer: Memory, client: Memory, context: Memory, contextLen: number | bigint, sealedKey: Memory, error: Memory): number;
+  kmip_blind_index_bind_key(envelopePointer: Memory, client: Memory, sealedKey: Memory, sealedKeyLen: number | bigint, context: Memory, contextLen: number | bigint, boundKey: Memory, error: Memory): number;
   kmip_blind_index_open(envelopePointer: Memory, client: Memory, sealedKey: Memory, sealedKeyLen: number | bigint, context: Memory, contextLen: number | bigint, index: Memory, error: Memory): number;
+  kmip_blind_index_open_bound(envelopePointer: Memory, client: Memory, sealedKey: Memory, sealedKeyLen: number | bigint, context: Memory, contextLen: number | bigint, index: Memory, error: Memory): number;
   kmip_blind_index_fingerprint(index: Memory, value: Memory, valueLen: number | bigint, fingerprint: Memory, error: Memory): number;
   kmip_blind_index_free(index: Memory): undefined;
   kmip_jws_key_read(client: Memory, publicKey: Memory, algorithm: Memory, key: Memory, error: Memory): number;

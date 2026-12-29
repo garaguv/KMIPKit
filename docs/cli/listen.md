@@ -31,6 +31,8 @@ configuration file. It does not connect to that server.
 |---|---|
 | `--cert` and `--key`, or `--pkcs12` | The certificate shown to who connects. Required |
 | `--ca FILE` | The authority of the servers it lets in: who has no certificate of it does not get to send anything. Required |
+| `--server-name NAME` | The name that the certificate of the server has to have: a host or an address. Without it any certificate of `--ca` comes in, enough only if that authority signs nothing but servers |
+| `--crl-file FILE` | The [revocation lists](../tls-recipes.md#revoked-certificates) of `--ca`: who has a certificate in one does not come in. Read again for each connection; while it cannot be used, nobody comes in |
 | `--out FOLDER` | Where the objects are kept. Without it a *Put* is refused, and the server knows that nobody has the object |
 | `--transport` | `ttlv-tls` (default); with any of the three of HTTPS, HTTPS, in the encoding that each request says. `--https-path` is its path |
 | `--minimum-tls-version`, `--cipher-list`, `--cipher-suites` | What it takes of TLS |
@@ -39,7 +41,7 @@ configuration file. It does not connect to that server.
 | `--vendor`, `--vendor-file` | The names of what is of a vendor |
 | `--trace` | Each request as text on standard error, without its secrets |
 
-`--maximum-tls-version`, `--groups`, `--signature-algorithms`, `--crl-file` and `--policy` are wrong usage here: a
+`--maximum-tls-version`, `--groups`, `--signature-algorithms` and `--policy` are wrong usage here: a
 listener does not have them, and to go on without what you asked for would not be right.
 
 Each object goes to a new file, `IDENTIFIER.json`, that only you can read (on Windows, with the permissions of the
@@ -58,7 +60,7 @@ with the same identifier goes to `IDENTIFIER.2.json`, and none is written over.
 
 It also says when a request cannot be read (the server is answered so, and the connection goes on), and when one has a
 *Message Extension*, which it does not understand (`--trace` shows its fields): if it is critical, the request is
-refused, as KMIP says. It has at most 64 connections at once.
+refused, as KMIP says. It has at most 64 connections at once, and 16 from one address before their handshake ends.
 
 ## JSON
 

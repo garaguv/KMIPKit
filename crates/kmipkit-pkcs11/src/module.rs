@@ -234,7 +234,10 @@ impl Session {
         if token.locked() {
             return Err(CKR_USER_NOT_LOGGED_IN);
         }
-        let key = token.object(key).ok_or(CKR_KEY_HANDLE_INVALID)?;
+        let key = match job {
+            Job::Verify => token.now(key)?,
+            _ => token.object(key).ok_or(CKR_KEY_HANDLE_INVALID)?,
+        };
         let operation = Operation::new(job, mechanism, key)?;
         state.operations.insert(job, operation);
         Ok(())
@@ -331,6 +334,8 @@ pub fn append(data: &mut Zeroizing<Vec<u8>>, more: &[u8]) {
 
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use super::*;
 
     fn module() -> Module {
@@ -339,6 +344,8 @@ mod tests {
             builder: kmipkit::Client::builder("localhost"),
             asks_for: None,
             pool: 1,
+            find_timeout: Duration::MAX,
+            exchange_timeout: Duration::MAX,
             remember_labels: None,
             address: "localhost:5696".into(),
         }])

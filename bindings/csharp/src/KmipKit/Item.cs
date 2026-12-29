@@ -246,7 +246,11 @@ public sealed class Item : IEquatable<Item>
     /// <summary>Extracts raw key bytes from a managed object item (equivalent to <see cref="Kmip.ObjectKeyBytes"/>).</summary>
     public byte[] KeyBytes(KmipVersion version) => Kmip.ObjectKeyBytes(this, version);
 
-    /// <summary>Human-readable description from the native library with secrets redacted.</summary>
+    /// <summary>
+    /// Human-readable description from the native library with secrets redacted and, from 1.6.0 on, the texts and
+    /// numbers that KMIP does not say what they are: the value of a vendor's attribute, and what is under a tag that is
+    /// not KMIP's. It is cut at 1 MiB, and its last line then says how many items are not shown whole.
+    /// </summary>
     public string Describe()
     {
         nint ptr = ToNative();
@@ -325,12 +329,24 @@ public sealed class Item : IEquatable<Item>
     /// </summary>
     public static Item Decode(Encoding encoding, byte[] bytes, Naming? naming, nuint maxMessageSize, nuint maxDepth)
     {
-        return Decode(encoding, bytes, naming, (maxMessageSize, maxDepth));
+        return Decode(encoding, bytes, naming, (maxMessageSize, maxDepth, 0));
+    }
+
+    /// <summary>
+    /// Decodes an item within limits, the items it may have among them: <paramref name="maxMessageItems"/> counts each
+    /// structure and each field, and 0 is its default, 262,144, or one for each 64 bytes of
+    /// <paramref name="maxMessageSize"/> if that is more. From 1.6.0 on.
+    /// </summary>
+    public static Item Decode(
+        Encoding encoding, byte[] bytes, Naming? naming, nuint maxMessageSize, nuint maxDepth, nuint maxMessageItems)
+    {
+        return Decode(encoding, bytes, naming, (maxMessageSize, maxDepth, maxMessageItems));
     }
 
     /// <summary>Without <paramref name="limits"/>, TTLV of any size.</summary>
     private static unsafe Item Decode(
-        Encoding encoding, byte[] bytes, Naming? naming, (nuint MaxMessageSize, nuint MaxDepth)? limits)
+        Encoding encoding, byte[] bytes, Naming? naming,
+        (nuint MaxMessageSize, nuint MaxDepth, nuint MaxMessageItems)? limits)
     {
         ArgumentNullException.ThrowIfNull(bytes);
         using var arena = new MarshalArena();
@@ -338,8 +354,8 @@ public sealed class Item : IEquatable<Item>
         nint outSlot = arena.AllocPointer();
         nint err = arena.AllocPointer();
         nint names = arena.WriteNaming(naming);
-        uint status = limits is var (size, depth)
-            ? Native.kmip_item_decode_with((uint)encoding, raw.Data, raw.Len, names, size, depth, outSlot, err)
+        uint status = limits is var (size, depth, items)
+            ? Native.kmip_item_decode_within((uint)encoding, raw.Data, raw.Len, names, size, depth, items, outSlot, err)
             : Native.kmip_item_decode_naming((uint)encoding, raw.Data, raw.Len, names, outSlot, err);
         KmipException.Check(status, err);
         nint ptr = *(nint*)outSlot;

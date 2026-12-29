@@ -41,7 +41,7 @@ functions `inventory_async`, `certificates_async` and `renew_certificate_async`.
 | `guard.key(&mut client, name)` | The identifier of the one *Active* key with that *Name*. None, or several, is a `KeyError`. |
 | `guard.rotate(&mut client, recipe, name, options)` | Gives the key in use new material, and returns `Rotated` ([below](#keys-by-name-rotation-and-the-inventory)). `RotateOptions::default()`, or `.offset(seconds)` for an overlap. |
 | `guard.rotate_if_due(&mut client, recipe, name, options)` | The same if the key is older than the recipe's `rotate_every` (`recipe.rotate_every()`); `None` if it is not due. |
-| `guard.inventory(&mut client, options)` | Every key the client can see, against the policies in force: an `Inventory`. It only reads. `InventoryOptions::default()`, or `.page_size(keys)`: 500 by default, and with 0. |
+| `guard.inventory(&mut client, options)` | Every key the client can see, against the policies in force: an `Inventory`. It only reads. `InventoryOptions::default()`, or `.page_size(keys)`: 500 by default, and with 0; and, from 1.6.0 on, `.time_limit(limit)`: how long it may take in all ([how long it may take](../agility.md#the-inventory)), an hour by default, and with zero; `Duration::MAX`, for as long as it takes. |
 | `certificates(&mut client, within, options)`, `renew_certificate(&mut client, id, &options)` | [Which certificates of the server end soon, and their renewal](#certificates-that-expire-and-their-renewal). They need no guard (from 1.2.0 on). |
 | `inventory(&mut client, options)`, `inventory.cbom_with(&certificates)` | [What is in the KMS, without policies](#what-is-in-the-kms-without-policies), and its CBOM with the certificates (from 1.3.0 on). |
 | `guard.key_request(recipe, name, version)` | The request `create_key` sends, with the mark: a `KeyRequest::Object` (a `CreateRequest`) or a `KeyRequest::Pair` (a `CreateKeyPairRequest`), for the KMIP `version` of the connection. To send it another way: in a batch, through a pool. Fails as `create_key` fails before sending anything. |
@@ -431,7 +431,7 @@ it keeps the identifier of the key with the data it encrypts.
 |---|---|
 | `NotFound` | No *Active* key has the name. If a *Pre-Active* one has, the text has its identifier. |
 | `Several` | More than one has it. |
-| `NotAsRecipe` | The key is not what the recipe says, or its mark names another recipe. |
+| `NotAsRecipe` | The key is not what the recipe says (from 1.6.0 on, *Sensitive* and not *Extractable* too), or its mark names another recipe. |
 | `NotKnown` | The server did not say something that has to be known, or says what cannot be. |
 | `Expired` | The new key could not protect data, for the dates of the old one. |
 | `Client(error)` | A request failed or was refused, or no policy in force has the recipe: the library's `Error`. |
@@ -647,7 +647,7 @@ policy nor a guard: a client is enough.
 
 | Item | What it is |
 |---|---|
-| `certificates(client, within, options)`, `certificates_async` | The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; the `page_size` of the `InventoryOptions` is the *Maximum Items* of each *Locate*. |
+| `certificates(client, within, options)`, `certificates_async` | The certificates the client sees: a `CertificateInventory`. `within` is a `Duration`; the `page_size` of the `InventoryOptions` is the *Maximum Items* of each *Locate*, and their `time_limit` is how long it may take in all. |
 | `renew_certificate(client, id, &options)`, `renew_certificate_async` | Has the server issue it again: a `Renewed`, or a `KeyError`. A new certificate made by a *Certify* is named with `RENEWING_SUFFIX` until it takes the name. |
 | `RenewOptions` | `offset`, in seconds; `public_key`, that of a new pair of the server (an `Identifier`: `Identifier::Reference` for a *Reference* of KMIP 3.0); `certificate_request`, a PKCS#10 one, DER or PEM; and the `attributes` of the request. Each has a method: `RenewOptions::default().public_key(id)`. |
 | `CertificateInventory`, `InventoryCertificate` | The `certificates`, and whether they are `complete`. Of each: `unique_identifier`, `names`, `state`, `subject`, `alternative_names`, `issuer`, `serial_number`, `not_before` and `not_after` (seconds since 1970), `public_key`, `replaced_by`, `expiring` (`None` if it is not known) and `error`; from 1.3.0 on, `signature_algorithm` (its name in OpenSSL), `key_algorithm` (that of its public key, its name in KMIP) and `key_length` (of an RSA, a DSA or an EC key). |
@@ -815,7 +815,10 @@ Store all its fields.
 | `ReencryptOptions` | The default | What it is |
 |---|---|---|
 | `through_the_client` | `false` | Whether it is done through the program: the plaintext comes and goes back, and the server is not asked to keep it. |
-| `cryptographic_parameters` (`parameters`) | `None`: the key's own | Those to encrypt with under the key in use. With GCM, CCM, CTR or ChaCha20, with `random_iv`. |
+| `cryptographic_parameters` (`parameters`) | `None`: the key's own | Those to encrypt with under the key in use. With GCM, CCM, CTR, OFB, CFB or ChaCha20, with `random_iv`. |
+| `old_keys` (`old_key`, once for each) | None: the key in use and those it replaced, by the server's links, and data with a tag | From 1.6.0 on. The old keys whose data is encrypted again: `OldKey::new(id)`, with `.parameters(parameters)` if the data says any. The key and the parameters of `data` have to be those of one of them ([why](../agility.md#re-encrypting-what-the-old-key-encrypted)). |
+
+Data that is not of those keys fails with `KeyError::Client` of an `Error::Refused`, and is not decrypted.
 
 `sign_dual(client, &keys, data)` takes two `SignWith` (a recipe, the name of
 a key and, if needed, its parameters) and gives two `KeySignature` (the
@@ -1532,7 +1535,7 @@ policies signed with its private key
 | `signing_key.sign_with(text, Some("sha384"))` | The same with another digest, by the name OpenSSL knows it by ([which ones](../agility/policy-format.md#signed-policies)), for a key that signs a digest; `None` for one that signs the text itself. |
 | `Policy::from_signed_yaml(text, &keys)` | Reads a signed policy without a store: what is checked is what was signed. Fails with `PolicyError::Invalid` if it is not signed by one of `keys`. |
 | `Store::builder(source).signed_by(key)` | The store asks every policy for a signature of `key` (or of another key given), and takes a new version only if its `serial` is higher than the one in force. |
-| `.remember_serials(path)` | With `signed_by`: keeps the highest serial taken of each policy, and the content of that version, in the JSON file at `path`, written whole (to a file beside it, then renamed) each time a serial rises, before the version is put in force: while it cannot be written, the versions in force stay and the policies are `Unavailable`. A program that starts again takes only the version it had, or a later one, and its first guard fails with `StoreError::Unavailable` if a policy it applied, not deprecated, is no longer given. The file says whether each was deprecated. A missing file is a first start; one that cannot be read, or written the first time, makes the first guard fail with `StoreError::Unavailable`. Off by default; with `signed_by` and without it, a line at `warn` says so. |
+| `.remember_serials(path)` | With `signed_by`: keeps the highest serial taken of each policy, of [each key that signed it](../agility/policy-format.md#signed-policies), and the content of that version, in the JSON file at `path`, written whole (to a file beside it, then renamed) each time a serial rises, before the version is put in force: while it cannot be written, the versions in force stay and the policies are `Unavailable`. A program that starts again takes only the version it had, or a later one, and its first guard fails with `StoreError::Unavailable` if a policy it applied, not deprecated, is no longer given. The file says whether each was deprecated. A missing file is a first start; one that cannot be read, or written the first time, makes the first guard fail with `StoreError::Unavailable`. From 1.6.0 on the processes of one program may share the file: each keeps the higher serials of the others, and they take turns with `<path>.lock`. Two programs need two files. Off by default; with `signed_by` and without it, a line at `warn` says so. |
 | `policy.serial()` | The policy's `serial`, 0 if it has none. |
 
 A version changed without the private key is refused and the signed one
@@ -1694,12 +1697,13 @@ with its settings on the command line. A store listens to it with
 | `.handshake_timeout(duration)` | How long a whole TLS handshake may take, however its bytes are spread: `DEFAULT_HANDSHAKE_TIMEOUT`, 5 seconds, by default. It is the listener's `handshake_timeout`. |
 | `.state(path)` | The server's own folder ([what it keeps](../agility/central-server.md#what-the-server-keeps)): `history/`, `journal.jsonl` and `STATUS_FILE` (`status.json`). `STATE_FOLDER` (`.state`) in the folder of the policies by default. It must be writable, or `start` fails with `Configuration`. |
 | `.max_connections(number)` | How many connections are kept open at once: `DEFAULT_MAX_CONNECTIONS`, 2048, by default. Past it, new ones wait. |
+| `.max_connections_per_client(number)` | How many of them of one client, told by the Common Name of its certificate: `DEFAULT_MAX_CONNECTIONS_PER_CLIENT`, 256, by default. Past it, a new one is closed. The copies of a program that share a certificate are one client. From 1.6.0 on. |
 | `.start()` | Reads the folder and the assignments, listens, and serves on threads of its own; fails with a `kmipkit::transport::Error`: `Configuration` if the assignments are missing or invalid (it says the shortest that would do), or the listener accepts anyone, or if it cannot listen or read its certificates. |
 | `server.local_addr()` | The address it listens on, with the port given. |
 | `server.policies()` | The policies it gives: each name, and the *Unique Identifier* of its version (`payments-26cb2313bcb69d98`). |
 | `server.refresh()` | Reads the folder and the assignments now, sends what changed (*Put*) and tells what is no longer given (*Notify*), and returns the names of the policies with a new version. |
-| `server.clients()` | A `ClientReport` for each connection, open or among the last `ENDED_KEPT` (256) that ended: `number`, `identity` (the subject of the certificate), `address`, `connected`, `listening`, `policies` (what its line of the assignments gives it; `None` if no line matched, and it was refused), and `deliveries`: for each policy, the `Delivery` of the version last sent (`policy`, `object`) and the `Answer`: `Applied`, `Refused(why)`, `Failed(why)` or `Kept(why)` (told the policy is no longer given, the store keeps it: signatures). `ClientReport::to_json` is the JSON the C library gives. |
-| `server.status()` | What it knows now, as its `status.json` says it: a `Status` with `policies` (`PolicyStatus`: `name`, `version`, `serial`, `deprecated`, `since`), `clients` (`ClientStatus`, for each program that listens or was refused: `number`, `identity`, `cn`, `line` of `clients.yaml`, `connected`, `since`, and each policy given with its `PolicyState`: `Applied`, `Deprecated`, `Refused(why)`, `Kept(why)` or `Pending`) and `problems`. `status.has_trouble()`: something was refused or is wrong. `Status::to_json` and `Status::from_json` write and read the file; its `Display` is what `kmipkit-agility-server status` shows. |
+| `server.clients()` | A `ClientReport` for each connection, open or among the `ENDED_KEPT` (256) kept of those that ended: `number`, `identity` (the subject of the certificate), `address`, `connected`, `listening`, `policies` (what its line of the assignments gives it; `None` if no line matched, and it was refused), and `deliveries`: for each policy, the `Delivery` of the version last sent (`policy`, `object`) and the `Answer`: `Applied`, `Refused(why)`, `Failed(why)` or `Kept(why)` (told the policy is no longer given, the store keeps it: signatures). `ClientReport::to_json` is the JSON the C library gives. `identity` and each `why` are texts of that client, not of the server: do not trust them, and escape their control characters before a terminal or a log sees them (`{why:?}` does). |
+| `server.status()` | What it knows now, as its `status.json` says it: a `Status` with `policies` (`PolicyStatus`: `name`, `version`, `serial`, `deprecated`, `since`), `clients` (`ClientStatus`, for each program that listens or was refused: `number`, `identity`, `cn`, `line` of `clients.yaml`, `connected`, `since`, and each policy given with its `PolicyState`: `Applied`, `Deprecated`, `Refused(why)`, `Kept(why)` or `Pending`), `problems`, and `written`, when it was written, in seconds since 1970 (from 1.6.0 on; `None` in the file of an older server). `status.has_trouble()`: something was refused or is wrong, or it was written over 60 seconds ago: the server writes its file every 10. `Status::to_json` and `Status::from_json` write and read the file; its `Display` is what `kmipkit-agility-server status` shows. Its `identity`, `cn` and `why` are texts of the clients too. |
 | `server.check(policy, cn, wait)` | Asks the programs whose Common Name matches `cn` whether their KMSs can make the keys of `policy`, a text ([below](#whether-a-kms-can-make-the-keys)). |
 | `server.stop()` | Stops listening, releasing the port, and reading the folder; closes the connections that listen, and the others at their next request. Dropping it does the same. |
 
@@ -1712,7 +1716,9 @@ The rest of the listener is in the `ListenerConfig` the server is given: how
 long to wait for each read and write (`timeout`) and for a connection
 (`accept_timeout`), how long a whole message may take (`message_timeout`), and
 the largest message and the deepest nesting accepted (`limits`)
-([the settings of a listener](../configuration.md#listeners)).
+([the settings of a listener](../configuration.md#listeners)). A central server
+needs no message over 2 MiB: give its listener limits with `max_message_size` at
+`DEFAULT_MAX_MESSAGE_SIZE`, as the program does.
 
 What it does is logged under `kmipkit::agility`: versions published at
 `info`, files left out and versions refused at `warn`.
@@ -1723,7 +1729,7 @@ these functions too:
 | Item | What it is |
 |---|---|
 | `kmipkit_agility::validate(folder, clients, trusted, state)` | Checks a folder as the server would publish it, without the network: each file (and its signature if `trusted` keys are given), two files with one name, the assignments (`clients`: the folder's `clients.yaml` if `None`) and each set of policies they give, and, with the server's `state` folder, that no serial goes down. Returns one line per mistake, as a compiler writes them; none if the folder can be published. It writes nothing. |
-| `kmipkit_agility::deprecate(folder, name, signing)` | Writes a new version of the policy `name`'s file: `serial` raised by one, `deprecated: true`; its rules and recipes stay. A signed file is signed again with `signing` (a `SigningKey`), which it then needs, and which must be the key that signed it: with `signing`, a file not signed by it, or changed since, is refused. Returns the file written. |
+| `kmipkit_agility::deprecate(folder, name, signing)` | Writes a new version of the policy `name`'s file: `serial` raised by one, `deprecated: true`; its rules and recipes stay. A signed file is signed again with `signing` (a `SigningKey`), which it then needs, and which must be the key that signed it: with `signing`, a file not signed by it, or changed since, is refused. So is a version older than the one published last, as the journal of the server in `STATE_FOLDER` of `folder` says, if it is there. Returns the file written. |
 | `kmipkit_agility::restore(folder, name, signing)` | The same, taking `deprecated` away. |
 
 The example deprecates the policy of a central server, sees the store stop

@@ -45,8 +45,10 @@ public enum TransferMaterial : uint
 }
 
 /// <summary>What became of an object of the source.</summary>
-/// <param name="SourceId">Its <em>Unique Identifier</em> in the source.</param>
-/// <param name="TargetId">That in the target; null if it is not there.</param>
+/// <param name="SourceId">Its <em>Unique Identifier</em> in the source; empty if it has a zero character, and
+/// <paramref name="Reason"/> says so.</param>
+/// <param name="TargetId">That in the target; null if it is not there, or if it has a zero character, and
+/// <paramref name="Reason"/> says so.</param>
 /// <param name="ObjectType">Its <em>Object Type</em>, by its name in KMIP; null if the source did not say.</param>
 /// <param name="Name">Its first <em>Name</em>; null if it has none.</param>
 /// <param name="Outcome">What happened to it.</param>
@@ -84,7 +86,8 @@ public sealed record TransferredObject(
 /// <param name="Text">The report for people.</param>
 /// <param name="Json">The report as one JSON document.</param>
 /// <param name="Csv">The table of identifiers, <c>source_id,target_id,object_type,name,outcome</c>, with a line for each
-/// object that is in the target. A cell that a spreadsheet would run as a formula begins with <c>'</c>.</param>
+/// object that is in the target, but for one with a zero character in an identifier. What a spreadsheet would run as a
+/// formula has a <c>'</c> before it.</param>
 public sealed record TransferReport(
     bool Complete,
     string? Stopped,

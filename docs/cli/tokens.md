@@ -48,8 +48,13 @@ $ cat jwks.json
 Makes the key of the fingerprints, 32 random bytes, and writes it to `--out FILE` (required, a new file) sealed by
 the key `ID` of the server: only the server can open it. The library opens it as it is, in any language.
 
+| Option, one of the two | |
+|---|---|
+| `--context TEXT` | The column the key is for, as the program names it: `customers.iban`. The key [opens for no other](../blind-index.md#of-one-column-or-of-any) |
+| `--any-column` | A key that opens for any column: for one that several share, or that a program older than 1.6.0 reads |
+
 ```text
-$ kmipkit blind-index create-key 3f6c... --out index.key
+$ kmipkit blind-index create-key 3f6c... --context customers.iban --out index.key
 index.key: the key of the fingerprints, sealed with 3f6c... (only you can read it)
 ```
 
@@ -65,7 +70,9 @@ fill a column. The values are never an argument, where other users of the machin
 
 | Option | |
 |---|---|
-| `--context TEXT` | The column, as the program names it: `customers.iban`. Required. **With another nothing is found, and there is no error** |
+| `--key-id ID` | The key of the server that sealed `KEY-FILE`. One that another key sealed is refused |
+| `--any-key` | In place of `--key-id`: opens it with whatever key the file names, which is chosen by who can write the file ([as in `decrypt`](envelope.md#kmipkit-decrypt-file)) |
+| `--context TEXT` | The column, as the program names it: `customers.iban`. Required. **With another, a key of any column finds nothing, and there is no error**; a key of one column does not open |
 | `--whole` | The file is one value, with its line ends, and not one in each line |
 
 The end of a line is not of the value. The rest is, and equal values have to be
@@ -73,7 +80,7 @@ The end of a line is not of the value. The rest is, and equal values have to be
 that the program uses.
 
 ```text
-$ kmipkit blind-index fingerprint index.key values.txt --context customers.iban
+$ kmipkit blind-index fingerprint index.key values.txt --key-id 3f6c... --context customers.iban
 0246b35e0c9314705c01c99f6af1f50306630ee3dff2a0cf900c8f0cb45b8c10
 ```
 
@@ -85,5 +92,5 @@ The document of each with `--json` ([what is promised of it](../cli.md#json)).
 |---|---|
 | `jwt sign` | `{"id", "algorithm", "kid", "file", "token": only with `--show`}`; null where there is none |
 | `jwt jwks` | The JWK Set itself, `{"keys": [...]}`, with `--json` or without |
-| `blind-index create-key` | `{"key": the key of the server, "file", "bytes"}` |
+| `blind-index create-key` | `{"key": the key of the server, "context": the column, or null with `--any-column`, "file", "bytes"}` |
 | `blind-index fingerprint` | `{"context", "fingerprints": [one for each value, in order]}` |

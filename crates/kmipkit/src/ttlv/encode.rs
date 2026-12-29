@@ -34,7 +34,11 @@ pub(crate) fn encode_within(item: &Ttlv, limits: &Limits) -> Result<Vec<u8>, Enc
 /// The number of bytes `item` takes when encoded, padding included. Fails
 /// if it is nested deeper than `max_depth`, or if a value is longer than
 /// its length field can say: before anything is reserved for it.
-fn encoded_length(item: &Ttlv, depth: usize, max_depth: usize) -> Result<usize, EncodeError> {
+pub(crate) fn encoded_length(
+    item: &Ttlv,
+    depth: usize,
+    max_depth: usize,
+) -> Result<usize, EncodeError> {
     if depth > max_depth {
         return Err(EncodeError::TooDeep { max_depth });
     }

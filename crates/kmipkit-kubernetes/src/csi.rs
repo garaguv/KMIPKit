@@ -21,6 +21,7 @@ use tokio_stream::wrappers::UnixListenerStream;
 use tonic::{Request, Response, Status};
 use zeroize::Zeroizing;
 
+use crate::bounds::{Bounds, Turns};
 use crate::kms::{self, Credentials, Failure};
 use crate::operator::{connection, with_kms};
 use crate::v1alpha1::csi_driver_provider_server::{CsiDriverProvider, CsiDriverProviderServer};
@@ -35,6 +36,14 @@ pub const NAME: &str = "kmipkit";
 /// The most files of a volume: as many as the keys of a KmipSyncedSecret. One
 /// provider answers all the pods of the node.
 const MOST: usize = 64;
+
+/// The most bytes of `objects`, and of what its anchors and aliases make of it:
+/// far more than the paths and the names of all the files need.
+const LONGEST: usize = 256 * 1024;
+
+/// How many volumes of a namespace may wait for their turn. Each is in memory
+/// with its Secret, and the driver asks again for one that is not let to.
+const WAITING: usize = 16;
 
 /// What the driver sends of a SecretProviderClass and of the pod.
 #[derive(Deserialize)]
@@ -58,8 +67,20 @@ struct Entry {
 /// The files `objects` asks for.
 fn entries(objects: &str) -> Result<Vec<Entry>, Failure> {
     let invalid = |message: String| Failure::new("InvalidParameters", message);
-    let entries: Vec<Entry> =
-        serde_saphyr::from_str(objects).map_err(|error| invalid(format!("objects: {error}")))?;
+    if objects.len() > LONGEST {
+        return Err(invalid(format!(
+            "objects: it has more than {LONGEST} bytes"
+        )));
+    }
+    let options = serde_saphyr::options! {
+        budget: serde_saphyr::budget! {
+            max_total_scalar_bytes: LONGEST,
+            max_events: 10_000,
+            max_recorded_anchor_events: 10_000,
+        },
+    };
+    let entries: Vec<Entry> = serde_saphyr::from_str_with_options(objects, options)
+        .map_err(|error| invalid(format!("objects: {error}")))?;
     if entries.is_empty() {
         return Err(invalid("objects: there is none".into()));
     }
@@ -68,7 +89,12 @@ fn entries(objects: &str) -> Result<Vec<Entry>, Failure> {
     }
     for (index, entry) in entries.iter().enumerate() {
         // Those the driver takes: inside the volume, and written one way.
-        let fine = |part: &str| !part.is_empty() && part != "." && !part.starts_with("..");
+        let fine = |part: &str| {
+            !part.is_empty()
+                && part != "."
+                && !part.starts_with("..")
+                && !part.contains(char::is_control)
+        };
         if !entry.path.split('/').all(fine) {
             return Err(invalid(format!(
                 "objects: {:?} is not a path inside the volume",
@@ -102,11 +128,21 @@ fn entries(objects: &str) -> Result<Vec<Entry>, Failure> {
 
 /// The provider.
 pub struct Provider {
-    /// The API server.
-    pub client: Client,
+    client: Client,
+    bounds: Bounds,
+    turns: Turns,
 }
 
 impl Provider {
+    /// One that asks `client`, the API server, for the connections.
+    pub fn new(client: Client, bounds: Bounds) -> Provider {
+        Provider {
+            client,
+            bounds,
+            turns: Turns::new(&bounds),
+        }
+    }
+
     async fn files(&self, request: MountRequest) -> Result<MountResponse, Failure> {
         let secrets = Zeroizing::new(request.secrets);
         let invalid = |what: &str| Failure::new("InvalidParameters", what);
@@ -124,6 +160,12 @@ impl Provider {
             .objects
             .ok_or_else(|| invalid("parameters.objects is missing: the objects to mount"))?;
         let entries = entries(&objects)?;
+        let turn = self.turns.take(&namespace, WAITING).await.ok_or_else(|| {
+            Failure::new(
+                "Busy",
+                format!("{WAITING} volumes of the namespace wait for the KMS already"),
+            )
+        })?;
         let connection = connection(&self.client, &namespace, &name).await?;
         // Null, or empty, without a nodePublishSecretRef.
         let given: Option<BTreeMap<String, String>> = serde_json::from_str(&secrets)
@@ -140,17 +182,23 @@ impl Provider {
                 .map(|(key, value)| (key, value.into_bytes()))
                 .collect(),
         )?;
-        with_kms(connection, who, move |client| {
+        let mut left = self.bounds.bytes;
+        with_kms(connection, who, self.bounds, move |client| {
+            // Until the thread ends, which may be after the driver gave up.
+            let _turn = turn;
             let fetch = |entry: Entry| {
-                kms::fetch(
-                    client,
-                    entry.name.as_deref(),
-                    entry.unique_identifier.as_deref(),
-                )
-                .map(|material| (entry.path.clone(), material))
-                .map_err(|error| {
+                let (name, id) = (entry.name.as_deref(), entry.unique_identifier.as_deref());
+                let material = kms::fetch(client, name, id, &mut left).map_err(|error| {
                     Failure::new(&error.reason, format!("{}: {}", entry.path, error.message))
-                })
+                })?;
+                if let Some(state) = &material.revoked {
+                    let what = format!(
+                        "{} is {state} in the KMS, and is given because the volume names it by its identifier: {}",
+                        material.id, entry.path
+                    );
+                    log::warn!("a volume of {namespace}: {}", kms::short(what));
+                }
+                Ok::<_, Failure>((entry.path, material))
             };
             // All of them before the answer, whose copies nobody erases: if one
             // fails, there are none.
@@ -234,7 +282,7 @@ impl CsiDriverProvider for Provider {
 }
 
 /// Answers the driver on `socket`, until the program is told to end.
-pub async fn serve(client: Client, socket: &Path) -> io::Result<()> {
+pub async fn serve(client: Client, socket: &Path, bounds: Bounds) -> io::Result<()> {
     // The socket of a pod that ended before.
     match tokio::fs::remove_file(socket).await {
         Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
@@ -246,7 +294,7 @@ pub async fn serve(client: Client, socket: &Path) -> io::Result<()> {
     log::info!("the provider answers on {}", socket.display());
     let mut end = signal(SignalKind::terminate())?;
     tonic::transport::Server::builder()
-        .add_service(CsiDriverProviderServer::new(Provider { client }))
+        .add_service(CsiDriverProviderServer::new(Provider::new(client, bounds)))
         .serve_with_incoming_shutdown(UnixListenerStream::new(listener), async move {
             end.recv().await;
         })
@@ -305,5 +353,31 @@ mod tests {
         ] {
             assert!(entries(refused).is_err(), "{refused}");
         }
+    }
+
+    /// It is read before anything else is known of who sends it.
+    #[test]
+    fn objects_are_small_and_so_is_what_their_aliases_make() {
+        let said = |objects: &str| entries(objects).err().map(|failure| failure.message);
+        // As many files as there may be, with names as long as the operator takes.
+        let long = |number| format!("- {{path: f{number}, name: {}}}\n", "n".repeat(1024));
+        let all: String = (0..MOST).map(long).collect();
+        assert_eq!(said(&all), None);
+        let more = format!("{all}#{}", " ".repeat(LONGEST));
+        assert!(said(&more).unwrap().contains("bytes"));
+
+        let name = "n".repeat(LONGEST / 8);
+        let aliases = |count: usize| {
+            let rest = (0..count).map(|number| format!("- {{path: f{number}, name: *x}}\n"));
+            format!(
+                "- {{path: f, name: &x {name}}}\n{}",
+                rest.collect::<String>()
+            )
+        };
+        assert_eq!(said(&aliases(6)), None);
+        assert!(said(&aliases(8)).is_some());
+        // Anchors inside anchors: each keeps what is in those within.
+        let deep = format!("{}{}", "&a [".repeat(60), "a,".repeat(1_000));
+        assert!(said(&format!("- {{path: f, <<: {deep}")).is_some());
     }
 }

@@ -2,12 +2,13 @@
 // Decrypt (it says it is Acme KMS).
 
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { createReadStream, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Readable, Writable } from 'node:stream';
+import { PassThrough, Readable, Writable } from 'node:stream';
 import { after, before, test } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 import { closing, ROOT, Server } from './server.ts';
 import {
@@ -414,21 +415,83 @@ test('common_envelope_time_under_a_millisecond', async () => {
   assert.fail('no data key was used twice');
 });
 
-test('the data keys are cleared while other calls seal', async () => {
+test('common_envelope_cleared_while_calls_run', async () => {
+  const pool = closing(await Pool.connect(server.options({ port: server.identity[2]! }), 5));
   const envelope = closing(
     new Envelope(await kmsKey(), { reuseDataKey: { messages: 100, ms: 3_600_000 } }),
   );
-  const sink = new Sink();
-  let cleared = false;
-  // Data that comes once the data keys are cleared.
+  const [reading, cleared] = [Promise.withResolvers<void>(), Promise.withResolvers<boolean>()];
+  let inTime: boolean | undefined;
+  // Data that comes when the data keys are cleared, or after 10 seconds.
   const late = Readable.from(
-    (function* () {
-      envelope.clearDataKeys();
-      cleared = true;
+    (async function* () {
+      reading.resolve();
+      const timer = setTimeout(() => cleared.resolve(false), 10_000);
+      inTime = await cleared.promise;
+      clearTimeout(timer);
       yield data(10);
     })(),
   );
-  await envelope.sealStream(client, late, sink, CONTEXT);
-  assert.ok(cleared);
+  const sink = new Sink();
+  const stream = pool.use((own) => envelope.sealStream(own, late, sink, CONTEXT));
+  await reading.promise;
+  const others = Array.from({ length: 20 }, () =>
+    pool.use((own) => envelope.seal(own, data(10), CONTEXT)),
+  );
+  // It waits for the calls running.
+  const setting = envelope.segmentSize(1024);
+  await sleep(200);
+  envelope.clearDataKeys();
+  cleared.resolve(true);
+  await Promise.all([stream, setting, ...others]);
+  assert.equal(inTime, true, 'clearDataKeys waited for the calls running or for the setting');
   assert.deepEqual(await envelope.open(client, sink.data, CONTEXT), data(10));
+});
+
+test('a source that fails before it is read fails the call with its error', async () => {
+  const envelope = closing(new Envelope(await kmsKey()));
+  // A file that is not there says so while the KMS is asked for the data key.
+  await assert.rejects(
+    envelope.sealStream(client, createReadStream('/nowhere/at/all'), new Sink(), CONTEXT),
+    { code: 'ENOENT' },
+  );
+  const cut = new PassThrough();
+  const sealing = envelope.sealStream(client, cut, new Sink(), CONTEXT);
+  cut.destroy(new Error('the line was cut'));
+  await assert.rejects(sealing, /the line was cut/);
+});
+
+test('a target that is closed while it takes the data ends the call', async () => {
+  const envelope = closing(new Envelope(await kmsKey()));
+  for (const error of [new Error('the reader went away'), undefined]) {
+    const begun = Promise.withResolvers<void>();
+    // It never says that it took what it was given.
+    const target = new Writable({ write: () => begun.resolve() });
+    const sealing = envelope.sealStream(client, Readable.from([data(100)]), target, CONTEXT);
+    await begun.promise;
+    target.destroy(error);
+    await assert.rejects(sealing, error ?? /the target was closed/);
+    assert.equal(target.listenerCount('error'), 0);
+    assert.equal(target.listenerCount('close'), 0);
+  }
+  // The client is free.
+  await envelope.seal(client, data(1), CONTEXT);
+});
+
+test('the error a target tells when it is closed is heard', async () => {
+  const envelope = closing(new Envelope(await kmsKey()));
+  // As a file does: the write fails, and it tells its error once it is closed.
+  const closed = Promise.withResolvers<void>();
+  const target = new Writable({
+    write: (_chunk, _encoding, done) => done(new Error('the disk is full')),
+    destroy: (error, done) => void setTimeout(() => done(error), 300),
+  });
+  target.once('close', () => closed.resolve());
+  await assert.rejects(
+    envelope.sealStream(client, Readable.from([data(100)]), target, CONTEXT),
+    /the disk is full/,
+  );
+  // An 'error' that nobody hears would end the process here.
+  await closed.promise;
+  assert.equal(target.listenerCount('error'), 0);
 });

@@ -155,6 +155,9 @@ internal static unsafe partial class Native
     internal static partial nint kmip_item_clone(nint item);
 
     [LibraryImport(LibraryName)]
+    internal static partial nuint kmip_item_memory(nint item);
+
+    [LibraryImport(LibraryName)]
     internal static partial void kmip_item_free(nint item);
 
     [LibraryImport(LibraryName)]
@@ -234,6 +237,9 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_item_decode_with(uint encodingNumber, nint data, nuint len, nint names, nuint maxMessageSize, nuint maxDepth, nint @out, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_item_decode_within(uint encodingNumber, nint data, nuint len, nint names, nuint maxMessageSize, nuint maxDepth, nuint maxMessageItems, nint @out, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial nint kmip_item_describe_naming(nint item, nint names);
@@ -403,6 +409,12 @@ internal static unsafe partial class Native
 
     [LibraryImport(LibraryName)]
     internal static partial nint kmip_attributes_copy_name(nint attributes);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_verdict_send(nint verdict, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial void kmip_request_hook_answered(nint user, nint message, nuint len, nint verdict);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_verdict_refuse(nint verdict, nint reason, nint error);
@@ -771,6 +783,9 @@ internal static unsafe partial class Native
     internal static partial uint kmip_async_batch_send(nint poolPointer, nint batchPointer, nint completion, nint user, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial void kmip_refusal_accept(nint refusal);
+
+    [LibraryImport(LibraryName)]
     internal static partial void kmip_refusal_set_message(nint refusal, nint message);
 
     [LibraryImport(LibraryName)]
@@ -992,7 +1007,16 @@ internal static unsafe partial class Native
     internal static partial uint kmip_blind_index_new_key(nint envelopePointer, nint client, nint sealedKey, nint error);
 
     [LibraryImport(LibraryName)]
+    internal static partial uint kmip_blind_index_new_key_for(nint envelopePointer, nint client, nint context, nuint contextLen, nint sealedKey, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_blind_index_bind_key(nint envelopePointer, nint client, nint sealedKey, nuint sealedKeyLen, nint context, nuint contextLen, nint boundKey, nint error);
+
+    [LibraryImport(LibraryName)]
     internal static partial uint kmip_blind_index_open(nint envelopePointer, nint client, nint sealedKey, nuint sealedKeyLen, nint context, nuint contextLen, nint index, nint error);
+
+    [LibraryImport(LibraryName)]
+    internal static partial uint kmip_blind_index_open_bound(nint envelopePointer, nint client, nint sealedKey, nuint sealedKeyLen, nint context, nuint contextLen, nint index, nint error);
 
     [LibraryImport(LibraryName)]
     internal static partial uint kmip_blind_index_fingerprint(nint index, nint value, nuint valueLen, nint fingerprint, nint error);
@@ -1224,6 +1248,7 @@ internal static unsafe partial class Native
         "kmip_item_text_of",
         "kmip_item_add",
         "kmip_item_clone",
+        "kmip_item_memory",
         "kmip_item_free",
         "kmip_item_tag",
         "kmip_item_type",
@@ -1249,6 +1274,7 @@ internal static unsafe partial class Native
         "kmip_message_length",
         "kmip_item_decode_naming",
         "kmip_item_decode_with",
+        "kmip_item_decode_within",
         "kmip_item_describe_naming",
         "kmip_mask_describe",
         "kmip_tag_name",
@@ -1300,6 +1326,8 @@ internal static unsafe partial class Native
         "kmip_attributes_at",
         "kmip_attributes_get",
         "kmip_attributes_copy_name",
+        "kmip_verdict_send",
+        "kmip_request_hook_answered",
         "kmip_verdict_refuse",
         "kmip_verdict_fill",
         "kmip_profile_check",
@@ -1421,6 +1449,7 @@ internal static unsafe partial class Native
         "kmip_async_detect_profile",
         "kmip_async_batch_new",
         "kmip_async_batch_send",
+        "kmip_refusal_accept",
         "kmip_refusal_set_message",
         "kmip_client_serve",
         "kmip_respond",
@@ -1494,7 +1523,10 @@ internal static unsafe partial class Native
         "kmip_envelope_info_file",
         "kmip_sealed_info_free",
         "kmip_blind_index_new_key",
+        "kmip_blind_index_new_key_for",
+        "kmip_blind_index_bind_key",
         "kmip_blind_index_open",
+        "kmip_blind_index_open_bound",
         "kmip_blind_index_fingerprint",
         "kmip_blind_index_free",
         "kmip_jws_key_read",

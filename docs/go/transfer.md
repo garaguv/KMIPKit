@@ -2,6 +2,8 @@
 
 From 1.3.0 on. What is moved, what each way loses, the key that wraps the others and what
 does not work are on the [page for every language](../transfer.md).
+The file of the journal has to be of the user of the program alone, and no link
+([why](../transfer.md#stopping-and-going-on); from 1.6.0 on).
 
 `Transfer` takes a client of each server, a name for the source that you choose and keep,
 the file of the journal and the options, and gives a report:
@@ -56,7 +58,8 @@ and `CSV`, the table of identifiers. Of each `TransferredObject`:
 | `Way` (`TransferWay`) | `TransferImport`, `TransferRegister` |
 | `Material` (`TransferMaterial`) | `TransferWrapped`, `TransferAsStored`, `TransferPublic`, `TransferClear` |
 
-A text there is not (`TargetID`, `Name`, `Reason`, `Stopped`) is empty. An object whose *Name* is an
+A text there is not (`TargetID`, `Name`, `Reason`, `Stopped`) is empty. So is an identifier with a
+zero byte, and `Reason` says so. An object whose *Name* is an
 empty text looks the same as one with none: `JSON` has `null` for what there is not.
 
 | `Kind` of the error | What happened |

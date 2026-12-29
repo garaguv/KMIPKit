@@ -31,8 +31,16 @@ final class Show {
         return out.append(']').toString();
     }
 
-    /** A value as it is printed: bytes as how many. */
+    /** The path of an HTTPS request without its query, which may hold a credential. */
+    static String withoutQuery(String path) {
+        return path == null ? null : path.split("\\?", 2)[0];
+    }
+
+    /** A value as it is printed: bytes as how many, and a text on one line, which a server may have sent. */
     static String value(Object value) {
+        if (value instanceof String || value instanceof Id) {
+            return Item.onOneLine(value.toString());
+        }
         if (value instanceof byte[] bytes) {
             return "<" + bytes.length + " bytes>";
         }

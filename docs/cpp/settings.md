@@ -13,14 +13,15 @@ those both speak, a connection that stays open and is opened again when lost, a
 
 A field that is an empty `std::optional`, or a list with nothing in it, is
 "not set": the default of the table holds. So is a 0 in
-`max_message_size` and `max_depth`. A 0 in `port` is refused (`InvalidArgumentError`).
+`max_message_size`, `max_depth` and `max_message_items`. A 0 in `port` is refused
+(`InvalidArgumentError`).
 In the others, the table says what 0 does.
 
 | Field | Type | Default | Meaning |
 |---|---|---|---|
 | `host` | `std::string` | none: required | A name, an IPv4 address or an IPv6 address without brackets, never with a port (`ConfigurationError` otherwise). |
 | `port` | `std::optional<std::uint16_t>` | 5696 | The port of KMIP over TLS; a server's HTTPS port may be another. Zero is refused. |
-| `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::optional<std::vector<std::uint8_t>>` | the system's authorities | The authorities that may have signed the server's certificate, in PEM. Several go in one PEM, one after another. |
+| `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::optional<std::vector<std::uint8_t>>` | the system's authorities | The authorities that may have signed the server's certificate, in PEM. Several go in one PEM, one after another. A revocation list in it is refused: that goes in `crl_file` ([how](../tls-recipes.md#revoked-certificates); from 1.6.0 on). |
 | `ca_files` | `std::vector<std::string>` | none | More files of authorities: those of all of them are trusted. From 1.5.0 on. |
 | `certificate_file` and `key_file` | `std::optional<std::string>` | no client certificate | The client's certificate and its private key, as PEM files. The two go together. |
 | `certificate_pem` and `key_pem` | `std::optional<std::vector<std::uint8_t>>` / `std::optional<Secret>` | | The same two, in memory. |
@@ -43,6 +44,7 @@ In the others, the table says what 0 does.
 | `exchange_timeout` | the same | 120 seconds | The wait for a whole exchange: writing a request and reading all of its response. Negative: no bound beyond `timeout`. |
 | `pool_wait` | the same | for as long as it takes | The longest `Pool::get()` waits for a free connection. Negative: for ever. Zero does not wait. |
 | `max_message_size` / `max_depth` | `std::size_t` | 16 MiB / 64 levels | The largest and the most deeply nested response read. A depth of more than 128 is taken as 128. |
+| `max_message_items` | `std::size_t` | 262,144, or one for each 64 bytes of `max_message_size` if that is more | The most items a response may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. |
 | `username` / `password` | `std::optional<std::string>` / `std::optional<Secret>` | no credential | A *Username and Password* credential sent with every request. |
 | `credentials` | `std::vector<Item>` | none | From 1.4.0 on. More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). |
 | `vendors` | `std::vector<Vendor>` | none, or the profile's product | The products the server is: `Vendor::of("cosmian")`, or with a version, `Vendor::of("cosmian", 5, 30, 0)` ([vendors](vendors.md)). |
@@ -162,19 +164,23 @@ overwrites its secrets with zeros.
 | `address` | `std::string` | none: required | Where to listen: `"0.0.0.0:5696"`. Port 0 lets the system choose: `listener.port()` says which. |
 | `certificate_file` and `key_file`, or `certificate_pem` and `key_pem`, or `pkcs12` and `pkcs12_password` | as in `ClientOptions` | none: one of the three is required | The certificate and private key this end presents. |
 | `key_passphrase` | `std::optional<Secret>` | none | The passphrase of an encrypted PEM key. |
-| `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::optional<std::vector<std::uint8_t>>` | none: required, unless `insecure_accept_anyone` | The authorities whose servers are accepted. |
+| `ca_file` / `ca_pem` | `std::optional<std::string>` / `std::optional<std::vector<std::uint8_t>>` | none: required, unless `insecure_accept_anyone` | The authorities whose servers are accepted. A revocation list in it is refused: that goes in `crl_file` ([how](../tls-recipes.md#revoked-certificates); from 1.6.0 on). |
 | `ca_files` | `std::vector<std::string>` | none | More files of authorities: those of all of them are accepted. From 1.5.0 on. |
 | `insecure_accept_anyone` | `bool` | `false` | Accepts any peer, with or without a certificate. Only for tests. `options.verifies_clients()` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on). |
 | `encoding` | `Encoding` | `Encoding::Ttlv` | The encoding of the messages. |
 | `https` / `https_path` | `bool` / `std::optional<std::string>` | `false` / `"/kmip"` | Messages arrive as HTTPS `POST` requests to that path. A path turns `https` on by itself. |
 | `timeout` | `std::optional<std::chrono::milliseconds>` | 30 seconds | How long to wait for a server to speak. Negative: for ever. |
 | `accept_timeout` | the same | 5 minutes | How long `accept()` waits for a server to connect before it throws `TimeoutError`. 0 does not wait: it takes a server that has already connected. Negative: for ever. |
-| `handshake_timeout` | the same | `timeout` | How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write. |
+| `handshake_timeout` | the same | `timeout`, and 30 seconds at most | How long the whole TLS handshake may take. Negative: no bound beyond `timeout` for each read and write. |
+| `server_names` | `std::vector<std::string>` | none: every certificate of the authorities | The names of the servers accepted: host names or IP addresses ([who gets in](server-requests.md#what-the-listener-accepts)). From 1.6.0 on. |
+| `crl_file` / `crl_pem` | `std::optional<std::string>` / `std::optional<std::vector<std::uint8_t>>` | none: nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. The file is read again for each connection. From 1.6.0 on. |
+| `max_handshakes` / `max_handshakes_per_address` | `std::size_t` | 0: 64 and 16 | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). `SIZE_MAX`: no limit. From 1.6.0 on. |
 | `message_timeout` | the same | 120 seconds, or `timeout` if that is longer; none if that is off | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve()` throws `TimeoutError` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is `timeout`. Negative: no bound beyond `timeout` for each read and write. From 1.2.0 on. |
 | `minimum_tls_version` | `std::optional<TlsVersion>` | none: TLS 1.2 | The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept()`). From 1.2.0 on. |
 | `cipher_list` / `cipher_suites` | `std::optional<std::string>` | none: Mozilla's "intermediate" list for servers (ECDHE and DHE with AES-GCM or ChaCha20-Poly1305); the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener::bind`. KMIP Profiles 2.1 (3.1.2) requires `"AES256-SHA256:AES128-SHA256"` of TLS 1.2, which the default leaves out. From 1.2.0 on. |
 | `hand_over_unreadable` | `bool` | `false` | Over HTTPS, whether the program is told of a request whose JSON or XML cannot be read, to answer it itself, instead of its being answered `400 Bad Request` ([one message at a time](server-requests.md#configuring-a-handler)). From 1.5.0 on. |
 | `max_message_size` / `max_depth` | `std::size_t` | 16 MiB / 64 levels | The largest and the most deeply nested request read. 0: the default. A depth of more than 128 is taken as 128. |
+| `max_message_items` | `std::size_t` | 0: 262,144, or one for each 64 bytes of `max_message_size` if that is more | The most items a request may have, counting each structure and each field: an item takes 8 bytes of a message and up to some 180 of memory once it is read. From 1.6.0 on. |
 | `naming` | `std::optional<Naming>` | none: the forms of the standard | In JSON and XML, a `Naming`: how the answers are written and the requests read. |
 
 ## `Naming`

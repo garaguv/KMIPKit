@@ -74,6 +74,7 @@ answers the calls that the library makes to OpenSSL.
 | `KMIP_PROBE_READ_ONLY` | For `probe.cpp`: set to anything to send only requests that change nothing | off |
 | `KMIP_LOG_TO_PROGRAM` | For `diagnostics.cpp`: set to anything to receive the library's logs in the program | off |
 | `KMIP_LISTEN` | For `listener.cpp`: the address to listen at. `KMIP_CERT` and `KMIP_KEY` are then the listener's, and `KMIP_CA` the authority of the servers it accepts | `127.0.0.1:5696` |
+| `KMIP_SERVER_NAME` | For `listener.cpp`: the name that the certificate of the servers it accepts must be for. | any certificate of `KMIP_CA` |
 | `KMIP_SERVER_NAME`, `KMIP_HTTPS`, `KMIP_ENCODING` | The name in the server's certificate; `1` for KMIP over HTTPS; `json` or `xml` | `KMIP_HOST`; TLS; TTLV |
 | `KMIP_INSECURE` | `1` does not check the server's certificate: for a test only | checked |
 

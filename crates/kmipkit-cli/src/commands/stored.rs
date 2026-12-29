@@ -23,7 +23,7 @@ use super::objects::{ATTRIBUTE, activated, given, made, unless_given};
 use super::{DRY_RUN, OWNER_ONLY, YES, fill, named, owner_file, positive, usage};
 use crate::args::{Args, Command, Flag, Run, command, confirm, flag};
 use crate::connection::Settings;
-use crate::{Done, FINDINGS, Failure, OK, items};
+use crate::{Done, FINDINGS, Failure, OK, items, one_line};
 
 const NAME: Flag = flag("name", "NAME", "Its Name in the server.");
 const ACTIVATE: Flag = flag("activate", "", "Make it Active once it is there.");
@@ -308,7 +308,7 @@ fn split(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, Fa
         .send()?;
     let ids = answer.unique_identifiers.iter().map(ToString::to_string);
     let ids: Vec<String> = ids.collect();
-    let text: String = ids.iter().map(|id| format!("{id}\n")).collect();
+    let text: String = ids.iter().map(|id| one_line(id) + "\n").collect();
     Ok(Done::ok(
         json!({"split": id, "parts": ids, "threshold": threshold, "method": method.name()}),
         text,
@@ -420,7 +420,8 @@ fn backup(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, F
     );
     for name in &left_out {
         text.push_str(&format!(
-            "  not in the file, as it is not what KMIP defines: {name}\n"
+            "  not in the file, as it is not what KMIP defines: {}\n",
+            one_line(name)
         ));
     }
     Ok(Done {
@@ -488,15 +489,16 @@ fn restore(args: &Args, client: &mut Client, _: Option<&Guard>) -> Result<Done, 
             args,
             &format!(
                 "This puts the {kind} {} of {path} in the place of the one the server has with that identifier, if it has one, which is lost",
-                import.unique_identifier
+                one_line(&import.unique_identifier.to_string())
             ),
         )?;
     }
     let id = client.send(&import)?.unique_identifier;
-    let mut text = format!("{id}: {kind} restored from {path}\n");
+    let mut text = one_line(&format!("{id}: {kind} restored from {path}")) + "\n";
     for name in &left_out {
         text.push_str(&format!(
-            "  left out, as KMIP {version} does not have it: {name}\n"
+            "  left out, as KMIP {version} does not have it: {}\n",
+            one_line(name)
         ));
     }
     Ok(Done {

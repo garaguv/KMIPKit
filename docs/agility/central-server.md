@@ -49,7 +49,8 @@ Not Supported*. A version replaced lately is still read by *Get* and *Get
 Attributes* (the last two of each policy), so a store that located it just
 before reads it whole; *Locate* finds only the version in force. A response
 is not larger than the *Maximum Response Size* of the request, nor than the
-largest message the server takes: *Response Too Large*.
+largest message the server takes: *Response Too Large*. The answers are
+counted as they are made, and the batch stops where they are too much.
 
 The periodic refresh of the store stays on, if it was asked for, and is the
 same KMIP on the first connection: a version missed while the second
@@ -81,7 +82,8 @@ kmipkit-agility-server --folder /etc/kmipkit/policies --certificate server.pem -
 | `--state <folder>` | The server's own folder: the history, the journal and the status ([what it keeps](#what-the-server-keeps)). It must be writable, or the server does not start | `<folder>/.state` |
 | `--certificate <file>` | The server's certificate in PEM, and the chain after it | required |
 | `--key <file>` | Its private key in PEM | required |
-| `--ca <file>` | The authorities the programs' certificates must be signed by, in PEM | required |
+| `--ca <file>` | The authorities the programs' certificates must be signed by, in PEM. A file with a revocation list in it is an error (from 1.6.0 on): that goes in `--crl-file` | required |
+| `--crl-file <file>` | The revocation lists (CRL) of those authorities, in PEM: a program whose certificate, or one of its chain, is in them is not let in. The file is read again for each connection, and **while it cannot be used, or a list in it has ended, no program is let in**. A connection already open goes on. From 1.6.0 on | nothing is checked |
 | `--address <host:port>` | Where to listen | `0.0.0.0:5696` |
 | `--every <seconds>` | How often the folder is read | 1 |
 | `--ping <seconds>` | How often each store that listens is asked whether it is there | 10 |
@@ -93,6 +95,8 @@ kmipkit-agility-server --folder /etc/kmipkit/policies --certificate server.pem -
 | `--handshakes <number>` | How many TLS handshakes are made at once, each on a thread of its own; a connection past it is closed | 64 |
 | `--handshakes-per-address <number>` | How many of them from one address | 8 |
 | `--max-connections <number>` | How many connections are kept open at once; past it, new ones wait | 2048 |
+| `--max-connections-per-client <number>` | How many of them of one client: past it, a new one is closed, with a line in the log. A client is a Common Name, so the copies of a program that share a certificate are one: give more for more than some 200 copies. From 1.6.0 on | 256 |
+| `--max-message-size <bytes>` | The largest answer of a program to a [check](#asking-what-the-kmss-can-do) that is read. Anything else that a program sends has 64 KiB at most, whatever this says. Past it, the connection is closed. From 1.6.0 on | 2097152 (2 MiB) |
 | `--trusted <public.pem>` | Publish only policies signed by this key; can be given more than once | none: no signature asked for |
 | `--help` | The options | |
 
@@ -114,8 +118,8 @@ by hand, without the network:
 
 ```bash
 kmipkit-agility-server validate --folder /etc/kmipkit/policies --trusted signing.pub.pem --state /var/lib/kmipkit
-kmipkit-agility-server deprecate payments --folder /etc/kmipkit/policies --sign-with signing.pem
-kmipkit-agility-server restore payments --folder /etc/kmipkit/policies --sign-with signing.pem
+kmipkit-agility-server deprecate payments --folder /etc/kmipkit/policies --sign-with signing.pem --state /var/lib/kmipkit
+kmipkit-agility-server restore payments --folder /etc/kmipkit/policies --sign-with signing.pem --state /var/lib/kmipkit
 kmipkit-agility-server status --state /var/lib/kmipkit
 kmipkit-agility-server check next.yaml --cn 'pay-*' --state /var/lib/kmipkit
 ```
@@ -123,9 +127,9 @@ kmipkit-agility-server check next.yaml --cn 'pay-*' --state /var/lib/kmipkit
 | Command | What it does | Exit code |
 |---|---|---|
 | `validate --folder <f> [--clients <file>] [--trusted <key>]... [--state <s>]` | Checks the folder as the server would publish it: each file (format, names, rules, recipes, and the signature with `--trusted`), two files with one `name:`, `clients.yaml` and that each policy it names exists, each set of policies it gives a program (two recipes of one name, a recipe another policy refuses), and, with `--state`, that no serial goes below the one published last. It writes nothing, not even in `--state`. One line per mistake, as a compiler writes them (`policies/payments.yaml:14:17: rules[0].deny: "ECD" is not a value of ...`): for CI, before publishing | 0 if all is valid, 1 if not |
-| `deprecate <policy> --folder <f> [--sign-with <key>]` | Writes a new version of the file whose `name:` is the policy: `serial` raised by one (refused at the largest serial there is), `deprecated: true` added; its rules and recipes stay. A signed file is signed again with `--sign-with`, which it then needs: the key that signed it, since what the file says is checked against its signature first. With `--sign-with`, a file not signed by that key, or changed since, is refused: read it, and sign it yourself if it is right. Written whole; the server in force sees it at its next read | 0, or 2 with why |
-| `restore <policy> --folder <f> [--sign-with <key>]` | The same, taking `deprecated` away | 0, or 2 with why |
-| `status (--state <s> \| --folder <f>)` | Shows what the running server knows (its `status.json`): each policy, each program and where it stands with each policy it is given, and what is wrong | 1 if a version or a program was refused, or something is wrong: ready for an alarm |
+| `deprecate <policy> --folder <f> [--sign-with <key>] [--state <s>]` | Writes a new version of the file whose `name:` is the policy: `serial` raised by one (refused at the largest serial there is), `deprecated: true` added; its rules and recipes stay. A signed file is signed again with `--sign-with`, which it then needs: the key that signed it, since what the file says is checked against its signature first. With `--sign-with`, a file not signed by that key, or changed since, is refused: read it, and sign it yourself if it is right. So is a version older than the one published last, as the journal in `--state` says (`<folder>/.state` by default, if there is one): signed again, it would come after it. Written whole, and the serial it has now is said; the server in force sees it at its next read | 0, or 2 with why |
+| `restore <policy> --folder <f> [--sign-with <key>] [--state <s>]` | The same, taking `deprecated` away | 0, or 2 with why |
+| `status (--state <s> \| --folder <f>)` | Shows what the running server knows (its `status.json`): each policy, each program and where it stands with each policy it is given, and what is wrong | 1 if a version or a program was refused, something is wrong, or the server has not written it for 60 seconds, since it does not run or cannot write there: ready for an alarm |
 | `check <file.yaml> --cn <pattern> (--state <s> \| --folder <f>) [--wait <seconds>]` | Has the running server ask the programs whose Common Name matches the pattern (`*` for any text) whether their KMSs can make the keys of the policy ([below](#asking-what-the-kmss-can-do)). `--wait` is how long to wait for them: 30 seconds by default, an hour at most | 0 if every program asked answered and no answer is *no*; 1 if not, if no program matches, or if no server runs; 2 if the policy is not valid |
 
 `status` shows:
@@ -151,6 +155,12 @@ longer applies the policy), `refused` (and why), `kept` (no longer given
 to it, and kept, and why: with signatures, only a signed deprecation
 takes a policy away; or its line is gone and it can no longer read its
 policies), or `pending` (no answer for the version published yet).
+
+The server writes `status.json` every 10 seconds, also with nothing new to
+say, and when it did is in it (`written`, from 1.6.0 on). Over 60 seconds old,
+`status` says so among the problems and ends with 1. Read on another machine,
+the two clocks must agree. Of a server before 1.6.0, which does not say when,
+whether it still runs is not known.
 
 A signed policy taken from a program while it is not connected is kept
 there, and the program says so (`on_change`), but `status.json` does not:
@@ -189,7 +199,7 @@ How it travels:
 
 | Step | How |
 |---|---|
-| The command asks the server | A file in `checks/`, in the state folder: the server takes no orders over the network. The answers come back in another, and both are removed |
+| The command asks the server | A file in `checks/`, in the state folder: the server takes no orders over the network. The answers come back in another, and both are removed. Eight are asked at once: the others wait for one to end, and give up after their own `--wait` |
 | The server asks each program | *Query* with a *Message Extension*, not critical, of the vendor `kmipkit_agility`: one Text String (*Attribute Value*) of JSON, `{"check": <text>, "policy": <text>}`; `check` is the number of the question, in hexadecimal |
 | The program checks | On a thread of its own, one check at a time, each KMS with a *Query* |
 | It answers | In a *Message Extension* too: `{"state": "pending"}` until it ends, and the server asks again, 100 milliseconds later and up to a second; then `checked`, with a report for each KMS, `no connections`, or `invalid` and why |
@@ -236,7 +246,11 @@ for a store of a folder:
 - **The serial never goes down**: a version whose `serial` is below that
   of the version published last (with `--trusted`, also the same) is not
   published: an old file put back by mistake. The server remembers the
-  last across restarts, from its journal.
+  last across restarts, from its journal. With `--trusted`, from 1.6.0 on, only the versions
+  signed with a key trusted now count, as in the
+  [file of serials](policy-format.md#signed-policies) of a program: once a key is trusted no
+  more, its serials do not stop the versions signed with another, and they count
+  again if it is trusted again.
 - **A restart takes nothing away either**: if, when it starts, the file of
   a policy is wrong, older, gone while the assignments name it, or one of
   two with its name, the version published last is published again from
@@ -275,16 +289,28 @@ policies/
 - A version that cannot be written there is **not published**: the last one
   stays, the log and `status` say why, and it is tried again at each read.
 - **`journal.jsonl`**: a line for each version published: when, the
-  policy, the version, its serial, whether it is a deprecation, and the
-  file it came from. The server reads it at start to know the last
-  serial of each policy.
+  policy, the version, its serial, whether it is a deprecation, the
+  file it came from and, from 1.6.0 on, the key that signed it (`key`, the SHA-256 of the
+  public key). The server reads it at start to know the last
+  serial of each policy. A line that a version before 1.6.0 wrote has no `key` and counts
+  whatever the keys: it is read as it is, and never written again. If a signing key was
+  stolen and those lines have its serials, move the journal away once, with the
+  server stopped: it begins another with the versions there are.
 - **`status.json`**: what the server knows now (below), rewritten whole
-  within a second of each change. On Windows it cannot be while another program
-  has it open: read it and close it.
+  within a second of each change, and every 10 seconds without one. On
+  Windows it cannot be while another program has it open: read it and close it.
 - **`checks/`**: the questions of the command `check` and their answers,
   for as long as they last. A question (`*.question.json`) that cannot be
-  read is removed with a line in the log; any other file left there for two
-  hours is removed too.
+  read is removed with a line in the log, and a question or an answer left
+  there for two hours is removed too. No other file is touched, and nothing
+  is read or removed if `checks` is a link and not a folder.
+
+> [!WARNING]
+> **With signed policies (`--trusted`), keep the state folder out of the folder of the policies.**
+> The journal tells an older version, signed in its day, from the one published last, so only the
+> server should be able to write it. Its default place is in the folder of the policies: give `--state`
+> another that nobody else writes in. The server starts all the same, and says it in its log; and so
+> it does when the journal has nothing in it, and the serials there are now are taken as the last.
 
 A version is **in force** if it is the last of its policy and not
 deprecated, **deprecated** if it is the last and says so, and
@@ -300,8 +326,15 @@ and why, kept, or not delivered because the connection ended. `clients()` gives
 all of it, in every language. `status` and `status.json` have the
 programs that listen or were refused: who each is, whether it is connected and
 since when, the line of `clients.yaml` that decides for it, and where it stands
-with each policy; not from where it connects. The last 256 connections that
-ended are kept too.
+with each policy; not from where it connects. The reports of 256 connections
+that ended are kept too. Past them, the first to go are those of connections
+that never listened, then those of programs that listened again after; what a
+program that is gone said last goes the last.
+
+Who a program is and why it refused a version are its own words, not the
+server's. The commands show them with their control characters escaped; a
+program of yours that shows what `clients()` or `status.json` give does the
+same.
 
 ## Programs
 
@@ -355,8 +388,22 @@ opened by the program, so that firewalls and NAT are no obstacle.
   addresses of the program. Only those it registered with
   `check_with`, and a program that registers none tells nothing. Whoever
   can write in the state folder can ask. A program's answer is not
-  trusted: at most 1 MiB of it is read, and it is shown with its control
-  characters escaped.
+  trusted: at most 1 MiB of it is read, with 1024 connections and 1024 recipes
+  in each; why it refuses the question is cut at 500 characters; the answers
+  of all the programs to a check are 16 MiB at most; and they are shown with
+  their control characters escaped.
+- **What one client can take of the server has a limit**: 256 connections
+  with one Common Name (`--max-connections-per-client`), and 32 of all those
+  without a line in `clients.yaml`, together. A message has 64 KiB at most, and
+  of a client without a line 4 KiB; the answer to a check, 2 MiB
+  (`--max-message-size`) and 16,384 items. Large messages are read a few at a
+  time, over all the connections.
+- **So has what it keeps** (from 1.6.0 on): it reads 256 MiB of its journal at most, and
+  the command `status` 64 MiB of `status.json`; 8 [checks](#asking-what-the-kmss-can-do)
+  are under way at once; a problem in its status is cut at 4,096 characters, and a line of
+  the log of `kmipkit-agility-server` at 8,192.
+- **A connection ends with the certificate** of the program that opened it,
+  as a new one would be refused.
 - **A connection that says nothing is closed**: within 5 seconds if its
   TLS handshake has not ended (`--handshake-timeout`, all told, however
   its bytes are spread), within 10 if it has and sends no request
@@ -374,10 +421,12 @@ opened by the program, so that firewalls and NAT are no obstacle.
 It is small on purpose: one thread and one TLS connection per program
 that listens, plus one per program that reads, closed when left idle. It
 suits hundreds or a few thousands of programs, not a hundred thousand.
-Past `--max-connections`, new connections wait; the system's limit of open
+The copies of a program that share a certificate share its 256 connections
+(`--max-connections-per-client`): each keeps one open, and another while it
+reads. Past `--max-connections`, new connections wait; the system's limit of open
 files must allow them (on Linux and macOS, `ulimit -n`: 1024 by default on
-many systems, about 500 programs). After an error accepting (out of open
-files, say), the server pauses, up to a second, and logs it once.
+many systems, about 500 programs). While the system has no file for another
+connection the server waits, and logs it once.
 Each server reads its own folder: two servers behind one name need the
 same folder, copied or shared, and a program listens to one of them at a
 time.

@@ -72,11 +72,16 @@ public static class Telemetry
         {
             tags.Add("error.type", KindName(kind));
         }
+        // A copy: a TagList is a struct.
+        var measured = tags;
         if (e.ResultReason is { } reason)
         {
             tags.Add("kmip.result_reason", reason);
+            // A number KMIP does not name (0x80000001) is the server's to choose, and each value of a tag is one
+            // more series that a backend keeps.
+            measured.Add("kmip.result_reason", reason.StartsWith("0x", StringComparison.Ordinal) ? "_OTHER" : reason);
         }
-        Calls.Record(e.DurationUs / 1e6, tags);
+        Calls.Record(e.DurationUs / 1e6, measured);
         if (!Source.HasListeners())
         {
             return;

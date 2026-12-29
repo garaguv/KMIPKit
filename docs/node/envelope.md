@@ -122,16 +122,19 @@ authenticated before it is written, but data cut short is found only at the
 end: when `openStream` fails, discard everything it wrote. `openFile` does
 that for you.
 
-A stream that fails, fails the call with its own error. The client is taken
-while the stream runs: use one of a pool. A stream of the program that asks
-the same client for something would wait for itself: a `StateError`.
+A stream that fails, fails the call with its own error, also before it is
+first read; and so does a target that is closed while it takes the data. The
+client is taken while the stream runs: use one of a pool. A stream of the
+program that asks the same client for something would wait for itself: a
+`StateError`.
 
 ## Rotating the KMS key: rewrap
 
 `rewrap` gives the same sealed data for another KMS key: only its data key is
 encrypted again, the data is copied and the context is not needed.
-`rewrapFile` does it for a file. `rewrapFiles` moves many files, in place, to
-the envelope's own key:
+`rewrapFile` does it for a file. It takes no link to another file, and no function
+here a pipe or a device, from 1.6.0 on ([files](../envelope.md#files)).
+`rewrapFiles` moves many files, in place, to the envelope's own key:
 
 ```ts
 import { Envelope } from 'kmipkit';
@@ -162,9 +165,9 @@ import { BlindIndex, Envelope } from 'kmipkit';
 
 const envelope = new Envelope(key);
 // Once, and kept with the settings of every program that uses the column.
-const sealedKey = await BlindIndex.newKey(envelope, client);
-// When the program starts, for each column: one Decrypt.
 const context = Buffer.from('customers.iban');
+const sealedKey = await BlindIndex.newKey(envelope, client, context);
+// When the program starts, for each column: one Decrypt.
 const ibans = await BlindIndex.open(envelope, client, sealedKey, context);
 const fingerprint = ibans.fingerprint('ES9121000418450200051332'); // 64 hexadecimal digits
 ibans.dispose(); // erases its key
@@ -173,6 +176,12 @@ await envelope.close();
 
 It is of one column, and asks the KMS only when it is opened: `fingerprint` is synchronous,
 and gives `null` for `null`.
+
+From 1.6.0 on the sealed key opens for its column alone. `newKey` without the column makes
+one that opens for any, as those of 1.5, which `open` still reads.
+`BlindIndex.bindKey(envelope, client, sealedKey, context)` seals one of those again for its
+column, with the same fingerprints, and `BlindIndex.openBound` takes no other:
+[of one column, or of any](../blind-index.md#of-one-column-or-of-any).
 
 ## What sealed data says of itself
 

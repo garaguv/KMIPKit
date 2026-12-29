@@ -113,7 +113,7 @@ public sealed record InventoryCertificate(
         : null;
 }
 
-/// <summary>The certificates a client sees (<see cref="Certificates.List"/>). From 1.3.0 on.</summary>
+/// <summary>The certificates a client sees (<see cref="Certificates.List(Client, TimeSpan, int)"/>). From 1.3.0 on.</summary>
 /// <param name="Certificates">The certificates.</param>
 /// <param name="Complete">False if the server did not give every certificate it says it has.</param>
 public sealed record CertificateInventory(IReadOnlyList<InventoryCertificate> Certificates, bool Complete)
@@ -229,25 +229,44 @@ public static unsafe class Certificates
     /// too.
     /// </summary>
     public static CertificateInventory List(Client client, TimeSpan within, int pageSize = 0) =>
-        Steps.Now(ListWith(Steps.Sender.Of(client), within, pageSize));
+        List(client, within, pageSize, TimeSpan.Zero);
 
     /// <summary>
-    /// <see cref="List"/> over the connections of <paramref name="pool"/>, without blocking a thread.
+    /// <see cref="List(Client, TimeSpan, int)"/> with a time limit of its own: <paramref name="timeLimit"/> is how long it
+    /// may take in all; zero is an hour, and a negative one is for as long as it takes. If the server has not ended its list
+    /// by then, it fails; if it has, those left have their <see cref="InventoryCertificate.Error"/>. From 1.6.0 on.
+    /// </summary>
+    public static CertificateInventory List(Client client, TimeSpan within, int pageSize, TimeSpan timeLimit) =>
+        Steps.Now(ListWith(Steps.Sender.Of(client), within, pageSize, timeLimit));
+
+    /// <summary>
+    /// <see cref="List(Client, TimeSpan, int)"/> over the connections of <paramref name="pool"/>, without blocking a
+    /// thread.
     /// </summary>
     public static Task<CertificateInventory> ListAsync(
         AsyncPool pool, TimeSpan within, int pageSize = 0, CancellationToken cancellationToken = default) =>
-        ListWith(Steps.Sender.Of(pool, cancellationToken), within, pageSize);
+        ListAsync(pool, within, pageSize, TimeSpan.Zero, cancellationToken);
 
-    private static Task<CertificateInventory> ListWith(Steps.Sender sender, TimeSpan within, int pageSize)
+    /// <summary>
+    /// <see cref="List(Client, TimeSpan, int, TimeSpan)"/> over the connections of <paramref name="pool"/>, without
+    /// blocking a thread. From 1.6.0 on.
+    /// </summary>
+    public static Task<CertificateInventory> ListAsync(
+        AsyncPool pool, TimeSpan within, int pageSize, TimeSpan timeLimit, CancellationToken cancellationToken = default) =>
+        ListWith(Steps.Sender.Of(pool, cancellationToken), within, pageSize, timeLimit);
+
+    private static Task<CertificateInventory> ListWith(
+        Steps.Sender sender, TimeSpan within, int pageSize, TimeSpan timeLimit)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(within, TimeSpan.Zero);
-        ArgumentOutOfRangeException.ThrowIfNegative(pageSize);
+        KmipAgilityInventoryOptions options = Steps.Listing(pageSize, timeLimit);
         return Steps.Start(sender, makes: false, _ =>
         {
+            KmipAgilityInventoryOptions given = options;
             AgilityException.Check(
-                AgilityNative.kmip_agility_certificates_start(
+                AgilityNative.kmip_agility_certificates_start_with(
                     (ulong)(within.Ticks / TimeSpan.TicksPerSecond),
-                    (uint)pageSize,
+                    (nint)(&given),
                     (uint)sender.Version,
                     out nint steps,
                     out nint error),

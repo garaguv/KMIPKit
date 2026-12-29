@@ -180,6 +180,7 @@ activate = 1
 [kmipkit_sect]
 module = ${module}
 activate = 1
+keys = *
 `;
 
 // The flexible way of `transportOptions`, as the profile file that the module takes.

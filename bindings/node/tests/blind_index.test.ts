@@ -5,10 +5,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 
+import { rows } from './cases.ts';
 import { closing, ROOT, Server } from './server.ts';
 import {
   BlindIndex,
   Client,
+  ConfigurationError,
   CryptographicUsageMask,
   Envelope,
   Integrity,
@@ -55,6 +57,51 @@ test('common_blind_index_vectors', async () => {
     }
   }
   assert.equal(checked, 15);
+});
+
+test('common_blind_index_key_of_a_column', async () => {
+  const envelope = closing(new Envelope(await kmsKey()));
+  const [iban, email] = [Buffer.from('customers.iban'), Buffer.from('customers.email')];
+  /** The fingerprint of `a`, taking any key and only one of the column; null if it is not of it. */
+  const made = async (key: Uint8Array, column: Buffer) => {
+    const found: (string | null)[] = [];
+    for (const opening of ['open', 'openBound'] as const) {
+      try {
+        const index = await BlindIndex[opening](envelope, client, key, column);
+        found.push(index.fingerprint('a'));
+        index.dispose();
+      } catch (error) {
+        assert.ok(error instanceof Integrity, String(error));
+        found.push(null);
+      }
+    }
+    return found;
+  };
+  const ofIban = await BlindIndex.newKey(envelope, client, iban);
+  const [any, bound] = await made(ofIban, iban);
+  assert.ok(any);
+  assert.equal(bound, any);
+  assert.deepEqual(await made(ofIban, email), [null, null]);
+  const ofAny = await BlindIndex.newKey(envelope, client);
+  const [shared, refused] = await made(ofAny, iban);
+  assert.ok(shared);
+  assert.equal(refused, null);
+  const [before] = await made(ofAny, email);
+  assert.ok(before);
+  const ofEmail = await BlindIndex.bindKey(envelope, client, ofAny, email);
+  assert.deepEqual(await made(ofEmail, email), [before, before]);
+  assert.deepEqual(await made(ofEmail, iban), [null, null]);
+  const none = Buffer.alloc(0);
+  await assert.rejects(BlindIndex.newKey(envelope, client, none), ConfigurationError);
+  await assert.rejects(BlindIndex.bindKey(envelope, client, ofAny, none), ConfigurationError);
+  await assert.rejects(BlindIndex.openBound(envelope, client, ofIban, none), ConfigurationError);
+  for (const [context, opens, fingerprint] of rows('blind_index_key_of_a_column')) {
+    const sealed = await envelope.seal(client, Buffer.alloc(32, 7), unhex(context!));
+    assert.deepEqual(await made(sealed, iban), [
+      opens === '-' ? null : fingerprint,
+      opens === 'bound' ? fingerprint : null,
+    ]);
+  }
 });
 
 test('a new key outlives its KMS key, and what is no key does not open', async () => {

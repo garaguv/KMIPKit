@@ -150,13 +150,15 @@ public final class Store extends Owned {
         }
 
         /**
-         * Accept only policies signed by one of {@code keys}.
+         * Accept only policies signed by one of {@code keys}. If it is not
+         * called, no signature is asked for.
          *
          * @param keys the keys (copied)
          * @return this builder
+         * @throws IllegalArgumentException if there is none
          */
         public Builder signedBy(List<TrustedKey> keys) {
-            this.signedBy = List.copyOf(keys);
+            this.signedBy = TrustedKey.signers(keys);
             return this;
         }
 
@@ -177,6 +179,8 @@ public final class Store extends Owned {
         /**
          * With signatures: the file that keeps the highest serial taken of
          * each policy, so that an older version is refused after a restart.
+         * From 1.6.0 on the processes of one program may give the same file;
+         * two programs, two files.
          *
          * @param file the file
          * @return this builder

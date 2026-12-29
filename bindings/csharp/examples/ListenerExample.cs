@@ -21,6 +21,8 @@ namespace KmipKit.Examples;
 /// KMIP_CA                PEM file with the authority that        required
 ///                        signed the certificates of the servers
 ///                        to accept.
+/// KMIP_SERVER_NAME       The name their certificate must be for. any of that
+///                                                                authority
 /// </code>
 /// <para>It runs until it is stopped.</para>
 /// </remarks>
@@ -67,12 +69,14 @@ internal static class ListenerExample
     private static void Example()
     {
         // Like any TLS server, the listener presents a certificate. It accepts only servers whose own certificate is signed by
-        // the authority given: what arrives here is key material to trust.
+        // the authority given and, if that authority signs others too, is for the name of the server: what arrives here is
+        // key material to trust.
         string address = Common.Variable("KMIP_LISTEN") ?? "127.0.0.1:5696";
         using var listener = Listener.Bind(new ListenerOptions(address)
             .WithCertificateFile(Required("KMIP_CERT"))
             .WithKeyFile(Required("KMIP_KEY"))
-            .WithCaFile(Required("KMIP_CA")));
+            .WithCaFile(Required("KMIP_CA"))
+            .WithServerNames(Common.Variable("KMIP_SERVER_NAME") is { } name ? [name] : []));
         // The port is the one asked for, or the one the system chose for port 0.
         Console.WriteLine($"listening on {address} (port {listener.Port})");
         // Ctrl-C: closing the listener ends the accepting, here and in any other thread.

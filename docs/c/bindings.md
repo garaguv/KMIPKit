@@ -42,7 +42,12 @@ should let its user say where it is. The six do it like this:
 - Java, C#, Python and Node.js look at run time: first a path the user
   gives (the environment variable `KMIPKIT_LIBRARY`; in Java, also the
   system property `kmipkit.library.path`), then a copy carried inside the
-  package, then the system's loader.
+  package, then one installed on the system. Two things to do as they do:
+  open it by a whole path, or tell the loader where to look
+  (`LOAD_LIBRARY_SEARCH_DEFAULT_DIRS` on Windows), so that the working
+  directory is not one of the places; and in a program with more
+  rights than who started it (`getauxval(AT_SECURE)` on Linux, `issetugid()`
+  on macOS) do not read the variable.
 - Go links it with pkg-config, and C++ with CMake, at build time.
 
 ## One function behind each family
@@ -185,6 +190,9 @@ binding is where the values live.
   immutable string) is the binding's to say in its guide
   ([secrets.md](../secrets.md)).
 
+A binding whose items are collected by a garbage collector tells it how much memory each
+one keeps in the library: `kmip_item_memory`, from 1.6.0 on.
+
 ## Functions the library calls
 
 Nine kinds of function of the program are called from inside the library.
@@ -252,6 +260,10 @@ What that asks of a binding:
   `longjmp` that leaves a callback crosses frames of Rust, which is
   undefined behaviour. Catch everything inside the callback and carry it
   to the caller's side.
+- **A request hook that ends without having said anything lets the request
+  go.** If a function of the language can end before its first line runs (Python
+  raises there the exception of a signal), give `kmip_request_hook_answered` in its
+  place ([the rules in C](request-hook.md#the-rules-in-c)).
 - **Return soon from a completion.** The pool's one thread delivers every
   answer: hand the response to the language's own machinery
   (`CompletableFuture`, `Task`, `std::future`, an `asyncio` future, a channel, a promise) and return.
@@ -273,7 +285,9 @@ nothing was sent, and the server's *Result Reason*, all of which the
 The library writes its messages and hints with the names of the C ABI
 (`kmip_options.timeout_ms`, `KMIP_UNREADABLE_ATTRIBUTES_KEEP`). A binding
 replaces them with its own names, from a table of C names to its own that
-its generator writes, so the hints stay right when the ABI changes:
+its generator writes, so the hints stay right when the ABI changes. No text of
+the library's own has more than 4096 characters: a binding leaves a longer one,
+which quotes what somebody else wrote, as it is. The tables:
 
 | Binding | The table |
 |---|---|

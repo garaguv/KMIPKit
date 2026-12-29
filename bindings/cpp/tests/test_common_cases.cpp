@@ -151,17 +151,39 @@ int main() {
         {"common_item_read_within_limits", [] {
             for (const auto& row : rows("item_read_within_limits")) {
                 const auto read = [&] {
-                    (void)Item::decode_with(
-                        Encoding::Ttlv, unhex_bytes(row[0]), std::stoul(row[1]), std::stoul(row[2]));
+                    (void)Item::decode_within(
+                        Encoding::Ttlv,
+                        unhex_bytes(row[0]),
+                        std::stoul(row[1]),
+                        std::stoul(row[2]),
+                        std::stoul(row[3]));
                 };
-                if (row[3] == "read") {
+                if (row[4] == "read") {
                     read();
                     continue;
                 }
-                std::string words = row[3];
+                std::string words = row[4];
                 std::replace(words.begin(), words.end(), '_', ' ');
                 KMIP_CHECK(std::string(error_of(read).what()).find(words) != std::string::npos);
             }
+        }},
+        {"common_item_shown_to_a_person", [] {
+            const auto shown = [](const Item& item) {
+                std::string text = item.describe();
+                KMIP_CHECK(text.find("hidden") != std::string::npos);
+                KMIP_CHECK(text.find("s3cr3t") == std::string::npos);
+                return text;
+            };
+            const auto all = rows("item_shown_to_a_person");
+            for (const auto& row : all) {
+                (void)shown(Item::decode(Encoding::Ttlv, unhex_bytes(row[0])));
+            }
+            std::vector<Item> items(50'000, Item::bytes(Tag::Data, std::vector<std::uint8_t>{}));
+            items.push_back(Item::decode(Encoding::Ttlv, unhex_bytes(all[0][0])));
+            const std::string text = shown(Item::structure(Tag::Attributes, std::move(items)));
+            const auto lines = std::count(text.begin(), text.end(), '\n') - 1;
+            KMIP_CHECK(text.ends_with(
+                "\n... (cut at 1 MiB, " + std::to_string(50'002 - lines) + " items not shown whole)\n"));
         }},
         {"common_item_of_pkcs11_by_its_name", [] {
             for (const auto& row : rows("item_of_pkcs11_by_its_name")) {
@@ -315,6 +337,16 @@ int main() {
             text.replace(text.find("8000A002"), 8, "00000002");
             KMIP_CHECK(refused().find("420001") != std::string::npos);
             KMIP_CHECK(refused().find("00000002") != std::string::npos);
+        }},
+        {"common_profile_that_is_refused", [] {
+            for (const auto& row : rows("profile_that_is_refused")) {
+                const auto refused = error_of<InvalidArgumentError>(
+                    [&] { Profile::load_text(unhex(row[0])); }, ErrorKind::InvalidArgument);
+                const std::string message = refused.what();
+                KMIP_CHECK(message.find(row[1]) != std::string::npos);
+                KMIP_CHECK(message.find_first_of("\n\x1b") == std::string::npos);
+                KMIP_CHECK(message.find("\xe2\x80\xa8") == std::string::npos);
+            }
         }},
         {"common_request_with_an_empty_identifier", [] {
             Connected on;
@@ -480,6 +512,20 @@ int main() {
             const auto failed = error_of<ConnectionError>(
                 [] { (void)Client::connect(nobody()); }, ErrorKind::Connection);
             KMIP_CHECK(failed.nothing_was_sent());
+        }},
+        {"common_error_with_a_long_identifier", [] {
+            for (const auto& row : rows("error_with_a_long_identifier")) {
+                const std::string whole(std::stoul(row[0]), 'k');
+                Connected on([&](std::span<const std::uint8_t>) { return unhex_bytes(row[1]); });
+                const auto failed = error_of<InvalidResponseError>(
+                    [&] { (void)on.client.destroy("key").send(); }, ErrorKind::InvalidResponse);
+                KMIP_CHECK_EQ(failed.values().value().answered_identifier, whole);
+                const auto says = [&](const std::string& words) {
+                    return failed.message().find(words) != std::string::npos;
+                };
+                KMIP_CHECK(says(std::string(128, 'k')) && !says(std::string(129, 'k')));
+                KMIP_CHECK_EQ(says("of 300 characters"), whole.size() > 128);
+            }
         }},
 
         // Batches.

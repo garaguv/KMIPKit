@@ -498,8 +498,13 @@ function translate(text: string): string {
     .replace(C_NAME, nodeName);
 }
 
-/** A message or hint of the library with the names Node gives to what it calls by its C name. */
+// No text of the library's own is as long, and a longer one quotes somebody else's.
+const LONGEST = 4096;
+
+/** A message or hint of the library with the names Node gives to what it calls by its C name. One of
+ * more than 4096 characters, as it is. */
 export function inNode(text: string): string {
+  if (text.length > LONGEST) return text;
   if (text.startsWith(LIBRARY_PREFIX)) {
     return LIBRARY_PREFIX + translate(text.slice(LIBRARY_PREFIX.length));
   }
@@ -509,6 +514,7 @@ export function inNode(text: string): string {
 /** A hint in the names of Node: the settings and fields it writes as C does (`trace_x = X`) too. Only
  * a hint has no text of others in its code. */
 export function hintInNode(text: string): string {
+  if (text.length > LONGEST) return text;
   return inNode(text).replace(/`[^`]+`/g, (code) =>
     code
       .replace(/^`([a-z_0-9]+) = /, '`$1: ')

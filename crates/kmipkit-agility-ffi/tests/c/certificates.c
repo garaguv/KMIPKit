@@ -143,8 +143,9 @@ static void renewed(kmip_client *client)
     CHECK(why == NULL && error != NULL);
     kmip_error_free(error);
     error = NULL;
-    /* And after it: the new certificate, and a problem. */
-    refuse_from = requests + 3;
+    /* And after it: the new certificate, and a problem. Before it, the old one
+     * and its key pair are read. */
+    refuse_from = requests + 5;
     CHECK(kmip_agility_renew_certificate(client, &renewal, &step, &why, &error)
           == KMIP_STATUS_OK);
     refuse_from = -1;

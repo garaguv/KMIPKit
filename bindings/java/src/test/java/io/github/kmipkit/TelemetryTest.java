@@ -116,6 +116,31 @@ class TelemetryTest {
         sdk.close();
     }
 
+    /** The server chooses the number: the span says it, and the measure, whose attributes a backend keeps, does not. */
+    @Test
+    void aReasonKmipDoesNotNameIsOneValueOfTheMeasure() {
+        InMemoryMetricReader reader = InMemoryMetricReader.create();
+        InMemorySpanExporter spans = InMemorySpanExporter.create();
+        AttributeKey<String> key = AttributeKey.stringKey("kmip.result_reason");
+        List<String> reasons = List.of("0x80000001", "0x80000002", "Item Not Found");
+        try (OpenTelemetrySdk sdk = OpenTelemetrySdk.builder()
+                .setMeterProvider(SdkMeterProvider.builder().registerMetricReader(reader).build())
+                .setTracerProvider(SdkTracerProvider.builder()
+                    .addSpanProcessor(SimpleSpanProcessor.create(spans)).build())
+                .build()) {
+            Telemetry telemetry = new Telemetry(sdk);
+            for (String reason : reasons) {
+                telemetry.accept(new Event(EventKind.CALL, "", null, 0, null, 0, 0, 0, null, null,
+                    "Get", 1000, ErrorKind.SERVER, reason));
+            }
+            assertEquals(List.of("Item Not Found 1", "_OTHER 2"),
+                metric(reader.collectAllMetrics(), "rpc.client.call.duration").getHistogramData().getPoints().stream()
+                    .map(point -> point.getAttributes().get(key) + " " + point.getCount()).sorted().toList());
+            assertEquals(reasons, spans.getFinishedSpanItems().stream()
+                .map(span -> span.getAttributes().get(key)).toList());
+        }
+    }
+
     private static final QueryRequest QUERY = new QueryRequest();
 
     /** The spans of a program and of the library, in memory. */

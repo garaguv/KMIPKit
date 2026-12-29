@@ -195,8 +195,13 @@ func TestNothingPrintsSecrets(t *testing.T) {
 	values["Attributes"] = kmipkit.NewAttributes().Add(item)
 	options := &kmipkit.Options{Host: "localhost"}
 	fill(reflect.ValueOf(options).Elem(), 0)
+	options.HTTPSPath = "/kmip?token=" + marker
 	values["*Options"] = options
 	values["Options"] = *options
+	shown := fmt.Sprintf("%+v", options)
+	expect(t, strings.Contains(shown, "Host:localhost") && strings.Contains(shown, "HTTPSPath:/kmip "), shown)
+	// Inside another structure too, and by a verb that is not for a pointer.
+	values["a struct with *Options"] = struct{ Connection *kmipkit.Options }{options}
 	listener := &kmipkit.ListenerOptions{Address: "127.0.0.1:0"}
 	fill(reflect.ValueOf(listener).Elem(), 0)
 	values["*ListenerOptions"] = listener

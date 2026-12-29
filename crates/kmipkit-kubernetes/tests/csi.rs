@@ -16,6 +16,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 
 use kmipkit::protocol::attributes::{Attribute, Name};
+use kmipkit_kubernetes::bounds::Bounds;
 use kmipkit_kubernetes::csi;
 use kmipkit_kubernetes::v1alpha1::csi_driver_provider_client::CsiDriverProviderClient;
 use kmipkit_kubernetes::v1alpha1::{MountRequest, MountResponse, VersionRequest};
@@ -26,6 +27,15 @@ use tonic::{Code, Status};
 
 /// The provider of `lab` on a socket of its own, and a client of it.
 async fn provider(lab: &Lab, name: &str) -> (CsiDriverProviderClient<Channel>, PathBuf) {
+    provider_within(lab, name, Bounds::default()).await
+}
+
+/// The same, with other bounds.
+async fn provider_within(
+    lab: &Lab,
+    name: &str,
+    bounds: Bounds,
+) -> (CsiDriverProviderClient<Channel>, PathBuf) {
     // Short: the path of a socket has at most 107 bytes.
     let socket =
         std::env::temp_dir().join(format!("kmipkit-csi-{}-{name}.sock", std::process::id()));
@@ -35,7 +45,7 @@ async fn provider(lab: &Lab, name: &str) -> (CsiDriverProviderClient<Channel>, P
         lab.client(include_str!("../manifests/csi-provider.yaml")),
         socket.clone(),
     );
-    tokio::spawn(async move { csi::serve(client, &path).await.unwrap() });
+    tokio::spawn(async move { csi::serve(client, &path, bounds).await.unwrap() });
     for _ in 0..100 {
         if let Ok(client) =
             CsiDriverProviderClient::connect(format!("unix://{}", socket.display())).await
@@ -93,6 +103,61 @@ async fn a_slow_kms_is_said_before_the_driver_gives_up() {
         assert!(said.starts_with("KmipTimeout: "), "{said}");
         assert!(said.contains(says), "{said}");
     }
+    let _ = std::fs::remove_file(socket);
+}
+
+/// A KMS that does not answer: what the driver gave up asks nothing more of it,
+/// the volumes of its namespace wait, so many and no more, and those of
+/// another namespace are mounted.
+#[tokio::test]
+async fn a_kms_that_does_not_answer_holds_only_its_namespace() {
+    let lab = Lab::new();
+    let other = servers::serve(&lab.certificates, 0);
+    lab.connection("other");
+    let port = json!({"spec": {"port": other.port}});
+    lab.apply("kmipconnections", "other", "kms", port);
+    let bounds = Bounds {
+        looks: 2,
+        looks_per_namespace: 1,
+        ..Bounds::default()
+    };
+    let (provider, socket) = provider_within(&lab, "holds", bounds).await;
+    let objects = "[{path: a, uniqueIdentifier: x}, {path: b, name: y}, {path: c, name: z}]";
+    let mount = |namespace: &str| {
+        let mut provider = provider.clone();
+        let mut mount = tonic::Request::new(request(&lab, namespace, objects));
+        mount.set_timeout(Duration::from_secs(4));
+        tokio::spawn(async move { refused(provider.mount(mount).await) })
+    };
+
+    // It takes the request and does not answer until it is let go.
+    let state = std::sync::Arc::clone(&lab.kms.state);
+    let (hold, held) = std::sync::mpsc::channel::<()>();
+    let holding = std::thread::spawn(move || {
+        let state = state.lock().unwrap();
+        let _ = held.recv();
+        state.received.len()
+    });
+    let waiting: Vec<_> = (0..17).map(|_| mount("team")).collect();
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    let said = mount("team").await.unwrap();
+    assert!(said.starts_with("Busy: "), "{said}");
+    let said = mount("other").await.unwrap();
+    assert!(said.starts_with("KmipServer: a: "), "{said}");
+    for one in waiting {
+        let said = one.await.unwrap();
+        assert!(said.starts_with("KmipTimeout: "), "{said}");
+    }
+
+    // The one that was under way ends with the request it had made.
+    hold.send(()).unwrap();
+    let before = holding.join().unwrap();
+    tokio::time::sleep(Duration::from_secs(1)).await;
+    let after = lab.kms.state.lock().unwrap().received.len();
+    assert!(after <= before + 1, "{} requests more", after - before);
+    // And its turn is free again.
+    let said = mount("team").await.unwrap();
+    assert!(said.starts_with("KmipServer: a: "), "{said}");
     let _ = std::fs::remove_file(socket);
 }
 
@@ -214,6 +279,7 @@ async fn what_cannot_be_mounted_says_why_and_no_secret() {
         ("[{path: a/../../b, name: database}]", "not a path inside"),
         ("[{path: ..data, name: database}]", "not a path inside"),
         ("[{path: a//b, name: database}]", "not a path inside"),
+        ("[{path: \"a\\nb\", name: database}]", "not a path inside"),
         (
             "[{path: a, name: database}, {path: a, name: database}]",
             "written twice",

@@ -92,7 +92,8 @@ children, and one of which may be the very OpenSSL it needs itself.
   says which is which.
 - The objects are kept as they were first seen. A new name, a new state, or a pair of
   keys that changes its links are seen when the program starts again; the KMS is
-  what refuses.
+  what refuses. A verification is made in the module and the KMS cannot refuse it, so from 1.6.0 on
+  the state and the mask of its key are read again when it begins.
 - The first search for every object reads each of them, and a certificate that is asked
   for by its `CKA_ID`, the identifier of another object, is looked for among all. Later
   searches are a *Locate* and what is new. Without *Located Items*, which neither
@@ -102,7 +103,10 @@ children, and one of which may be the very OpenSSL it needs itself.
   (`remember-labels`), for a program that looks its key up at each use. It is off by default: the
   name may be another key's meanwhile, and only who runs the program knows whether that matters.
 - PKCS#11 waits for each answer, and so does the program: a server with one thread for
-  many clients, as nginx, stops with the KMS. A short `timeout` is what there is. To
+  many clients, as nginx, stops with the KMS. A short `timeout` is what there is, and from
+  1.6.0 on `find-timeout` for a whole search, whose requests a server may answer in time and
+  never end. Its default is a day, more than the largest token takes to be read: the module cannot tell a
+  slow list from one without an end, and to cut the first would leave a program without its keys. To
   fail at once for a while after a failure would be a state to explain and to tune.
 - SSH, which signs a hash, does not work with a server that hashes it again
   (Utimaco ESKM 8.54.9).

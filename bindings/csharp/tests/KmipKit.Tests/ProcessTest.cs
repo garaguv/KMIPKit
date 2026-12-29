@@ -41,6 +41,66 @@ public sealed class ProcessTest
         Assert.StartsWith("OpenSSL ", Kmip.OpenSslVersion);
     }
 
+    /// <summary>
+    /// The library that a program started in the folder of <paramref name="library"/> loads, with
+    /// <paramref name="named"/> in KMIPKIT_LIBRARY. That folder is also where the system looks: LD_LIBRARY_PATH on
+    /// Linux, PATH on Windows.
+    /// </summary>
+    private static string LoadedBeside(string library, string named, params string[] package)
+    {
+        string folder = Path.GetDirectoryName(library)!;
+        var environment = new Dictionary<string, string?>
+        {
+            ["KMIPKIT_LIBRARY"] = named,
+            ["LD_LIBRARY_PATH"] = package.Length > 0 ? folder : null,
+        };
+        if (OperatingSystem.IsWindows())
+        {
+            environment["PATH"] = folder + ";" + Environment.GetEnvironmentVariable("PATH");
+        }
+        using var process = ChildProgram.StartIn(folder, environment, ["library-path", .. package]);
+        string output = process.StandardOutput.ReadToEnd().Trim();
+        process.WaitForExit();
+        return output;
+    }
+
+    [Fact]
+    public void ALibraryInTheWorkingFolderIsNotLoaded()
+    {
+        string library = ExamplesTest.LocateNativeLibrary();
+        Assert.Equal("none", LoadedBeside(library, string.Empty));
+        // A name without a folder is not one of the working folder either.
+        Assert.Equal("none", LoadedBeside(library, Path.GetFileName(library)));
+    }
+
+    [Fact]
+    public void ThePackagesOwnLibraryComesBeforeAnInstalledOne()
+    {
+        string library = ExamplesTest.LocateNativeLibrary();
+        DirectoryInfo package = Directory.CreateTempSubdirectory("kmipkit-package-");
+        try
+        {
+            if (OperatingSystem.IsLinux())
+            {
+                Assert.Equal(Native.LibraryName, LoadedBeside(library, string.Empty, package.FullName));
+            }
+            string own = Path.Combine(package.FullName, Library.NativeFileName(Native.LibraryName + "-bundled"));
+            if (OperatingSystem.IsWindows())
+            {
+                File.Copy(library, own); // A link needs a privilege there.
+            }
+            else
+            {
+                File.CreateSymbolicLink(own, library);
+            }
+            Assert.Equal(own, LoadedBeside(library, string.Empty, package.FullName));
+        }
+        finally
+        {
+            package.Delete(recursive: true);
+        }
+    }
+
     [Fact]
     public void TheStateOfTheFipsModuleIsWhatOpenSslSays()
     {

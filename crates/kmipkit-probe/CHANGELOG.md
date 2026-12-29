@@ -17,6 +17,23 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   the forms without which the server answered nothing, and every setting was *not probed*. What it
   cannot tell without TTLV is in [docs/probe.md](../../docs/probe.md#without-ttlv).
 
+### Changed
+
+- A run makes no object once *Locate* has given it more than 64 MiB of identifiers, and the report says so: it
+  remembers no more, and could not tell an object of its own from the others.
+
+### Fixed
+
+- `KMIPKIT_LOG`, `KMIPKIT_LOG_FILE` and `KMIPKIT_PROBE_*` are not read in a program with more rights than who started
+  it: one that is setuid or setgid, or whose file has capabilities.
+- What a run or a cleanup says of a server (`problems`, `Lost::why`, `Checked::destroy`, `Remains`) is one line, whatever
+  the server put in its *Result Message*: a control character is written as an escape (`\u{a}`).
+- `--cleanup` ends with Ctrl-C or SIGTERM while no server has answered it. A server that opens connections and answers
+  nothing is asked 13 times at most, and not in every other form of JSON and XML too.
+- A *Locate* that gives hundreds of thousands of objects takes no longer than its answer takes to read.
+- What `--cleanup` says of a ledger of another server has no digest of the query of the HTTPS path, and the `{:?}` of
+  `Options` has not the query.
+
 ## [1.5.1] - 2026-12-28
 
 ### Changed

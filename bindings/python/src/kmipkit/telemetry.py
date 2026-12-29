@@ -101,9 +101,14 @@ class Telemetry:
         }
         if event.error_kind is not None:
             attributes["error.type"] = event.error_kind.name
-        if event.result_reason is not None:
-            attributes["kmip.result_reason"] = event.result_reason
-        self._calls.record(event.duration_us / 1e6, attributes)
+        measured = dict(attributes)
+        reason = event.result_reason
+        if reason is not None:
+            attributes["kmip.result_reason"] = reason
+            # A number KMIP does not name (0x80000001) is the server's to choose,
+            # and each value of an attribute is one more series that a backend keeps.
+            measured["kmip.result_reason"] = "_OTHER" if reason.startswith("0x") else reason
+        self._calls.record(event.duration_us / 1e6, measured)
         end = time.time_ns()
         span = self._tracer.start_span(
             f"KMIP {event.operation}",

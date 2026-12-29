@@ -7,8 +7,11 @@ use std::collections::{BTreeMap, HashMap};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
+use crate::central::{shown, version_id};
 use crate::clients::Clients;
+use crate::folder::read_file;
 use crate::policy::{Policy, PolicyError, combine};
+use crate::seen::{Seen, counted, last, not_after, see};
 use crate::signature::{SigningKey, TrustedKey};
 use crate::yaml::Problem;
 
@@ -18,9 +21,65 @@ pub(crate) const JOURNAL: &str = "journal.jsonl";
 /// The folder of the history in the state folder.
 pub(crate) const HISTORY: &str = "history";
 
-/// The last version published of each policy, as the journal says: its
-/// serial and its *Unique Identifier*.
-pub(crate) type Published = HashMap<String, (u64, String)>;
+/// The largest journal read: some hundreds of thousands of versions.
+const MAX_JOURNAL: usize = 256 * 1024 * 1024;
+
+/// What the journal says of each policy published.
+pub(crate) type Published = HashMap<String, Journaled>;
+
+/// The versions published of a policy, each by its *Unique Identifier*.
+#[derive(Clone)]
+pub(crate) struct Journaled {
+    /// The last one, whoever signed it.
+    pub(crate) last: Seen,
+    /// The highest of each key.
+    each: Vec<Seen>,
+}
+
+impl Journaled {
+    /// Puts `one`, published now, among those of `known`.
+    pub(crate) fn add(known: &mut Published, policy: &str, one: Seen) {
+        let mut each = known
+            .remove(policy)
+            .map_or_else(Vec::new, |known| known.each);
+        see(&mut each, one.clone());
+        known.insert(policy.to_string(), Journaled { last: one, each });
+    }
+
+    /// The versions that count for who trusts the keys `trusted`; without any,
+    /// the last one.
+    pub(crate) fn counted(&self, trusted: &[TrustedKey]) -> Vec<&Seen> {
+        match trusted {
+            [] => vec![&self.last],
+            trusted => counted(&self.each, trusted),
+        }
+    }
+
+    /// The last version that counts.
+    pub(crate) fn last(&self, trusted: &[TrustedKey]) -> Option<&Seen> {
+        last(&self.counted(trusted))
+    }
+
+    /// The highest of each key.
+    pub(crate) fn each(&self) -> &[Seen] {
+        &self.each
+    }
+}
+
+/// Why the version `id` of a policy, of serial `serial`, may not come after
+/// those `counted`: its serial is below the last, or, with signatures, the
+/// same. The serial is looked at whatever `id` says, which is only the start of
+/// a SHA-256.
+pub(crate) fn not_above(counted: &[&Seen], id: &str, serial: u64, signed: bool) -> Option<String> {
+    let last = match signed {
+        true => not_after(counted, serial, id)?,
+        false => last(counted).filter(|last| serial < last.serial)?,
+    };
+    Some(format!(
+        "serial {serial} is not above {}, that of the version published last ({})",
+        last.serial, last.version
+    ))
+}
 
 /// Reads the journal in `state`: none if there is no journal yet. A last
 /// line without its end is a line cut short (the server stopped while
@@ -29,7 +88,7 @@ pub(crate) type Published = HashMap<String, (u64, String)>;
 /// its version is recorded again when it is published again.
 pub(crate) fn read_journal(state: &Path, repair: bool) -> Result<Published, String> {
     let path = state.join(JOURNAL);
-    let mut bytes = match std::fs::read(&path) {
+    let mut bytes = match read_file(&path, MAX_JOURNAL) {
         Ok(bytes) => bytes,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(HashMap::new()),
         Err(error) => return Err(format!("{}: {error}", path.display())),
@@ -48,7 +107,7 @@ pub(crate) fn read_journal(state: &Path, repair: bool) -> Result<Published, Stri
     }
     let text =
         String::from_utf8(bytes).map_err(|_| format!("{}: not UTF-8 text", path.display()))?;
-    let mut last = HashMap::new();
+    let mut published = Published::new();
     for (index, line) in text.lines().enumerate() {
         if line.trim().is_empty() {
             continue;
@@ -76,9 +135,20 @@ pub(crate) fn read_journal(state: &Path, repair: bool) -> Result<Published, Stri
                 wrong()
             ));
         }
-        last.insert(policy.to_string(), (serial, version.to_string()));
+        // A line of a version before 1.6.0, or of a policy not signed: no key.
+        let key = match &entry["key"] {
+            serde_json::Value::Null => None,
+            key => Some(key.as_str().ok_or_else(wrong)?.to_string()),
+        };
+        let one = Seen {
+            key,
+            serial,
+            version: version.to_string(),
+            deprecated: entry["deprecated"].as_bool().unwrap_or_default(),
+        };
+        Journaled::add(&mut published, policy, one);
     }
-    Ok(last)
+    Ok(published)
 }
 
 /// One version published: a line of the journal, and the version itself
@@ -89,6 +159,8 @@ pub(crate) struct Entry<'a> {
     pub(crate) version: &'a str,
     pub(crate) serial: u64,
     pub(crate) deprecated: bool,
+    /// The key that signed it.
+    pub(crate) key: Option<&'a str>,
     pub(crate) file: &'a Path,
     pub(crate) text: &'a [u8],
 }
@@ -101,7 +173,7 @@ pub(crate) fn record(state: &Path, entry: &Entry<'_>) -> std::io::Result<()> {
         &kept(state, entry.policy, entry.serial, entry.version),
         entry.text,
     )?;
-    let line = serde_json::json!({
+    let mut line = serde_json::json!({
         "time": entry.time,
         "policy": entry.policy,
         "version": entry.version,
@@ -109,6 +181,9 @@ pub(crate) fn record(state: &Path, entry: &Entry<'_>) -> std::io::Result<()> {
         "deprecated": entry.deprecated,
         "file": entry.file.display().to_string(),
     });
+    if let Some(key) = entry.key {
+        line["key"] = key.into();
+    }
     let mut journal = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -165,7 +240,24 @@ pub(crate) fn write_whole(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         .and_then(|()| kmipkit::envelope::replace_file(temporary.as_ref(), path))
         .inspect_err(|_| {
             let _ = std::fs::remove_file(&temporary);
-        })
+        })?;
+    sync_folder(path)
+}
+
+/// Writes the folder of `path` to the disk: until then a power cut may bring
+/// back the file that was replaced. A system that cannot open or sync a folder
+/// (Windows, some network disks) is let be, as in the core's envelope.
+fn sync_folder(path: &Path) -> std::io::Result<()> {
+    let folder = path
+        .parent()
+        .filter(|parent| cfg!(unix) && !parent.as_os_str().is_empty());
+    let Some(Ok(folder)) = folder.map(std::fs::File::open) else {
+        return Ok(());
+    };
+    folder.sync_all().or_else(|error| match error.kind() {
+        std::io::ErrorKind::InvalidInput | std::io::ErrorKind::Unsupported => Ok(()),
+        _ => Err(error),
+    })
 }
 
 /// Checks a folder of policies as a central server would publish it,
@@ -177,14 +269,24 @@ pub(crate) fn write_whole(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 /// together; and, with the server's `state` folder, that no serial goes
 /// down. Returns one line per mistake, as a compiler writes them
 /// (`policies/payments.yaml:14:17: rules[0].deny: ...`); none if the
-/// folder can be published.
+/// folder can be published. What would break a line or a terminal, in the name
+/// of a file or of a policy, is written escaped.
 pub fn validate(
     folder: impl AsRef<Path>,
     clients: Option<&Path>,
     trusted: &[TrustedKey],
     state: Option<&Path>,
 ) -> Vec<String> {
-    let folder = folder.as_ref();
+    let mistakes = mistakes(folder.as_ref(), clients, trusted, state);
+    mistakes.iter().map(|mistake| shown(mistake)).collect()
+}
+
+fn mistakes(
+    folder: &Path,
+    clients: Option<&Path>,
+    trusted: &[TrustedKey],
+    state: Option<&Path>,
+) -> Vec<String> {
     let clients_path = clients.map_or_else(|| folder.join(crate::CLIENTS_FILE), Path::to_path_buf);
     let mut mistakes = Vec::new();
     let files = match crate::folder::files(folder) {
@@ -224,7 +326,7 @@ pub fn validate(
             .and_then(|policy| Ok((policy, crate::store::sha256(&file.bytes)?)));
         match checked {
             Ok((policy, digest)) => {
-                let id = format!("{}-{}", policy.name(), crate::store::hex(&digest[..8]));
+                let id = version_id(policy.name(), &digest);
                 policies
                     .entry(policy.name().to_string())
                     .or_default()
@@ -253,22 +355,11 @@ pub fn validate(
         match read_journal(state, false) {
             Ok(published) => {
                 for (name, found) in &policies {
-                    let Some((serial, version)) = published.get(name) else {
-                        continue;
-                    };
+                    let seen = published.get(name);
+                    let seen = seen.map_or_else(Vec::new, |known| known.counted(trusted));
                     for (path, policy, id) in found {
-                        if id == version {
-                            continue;
-                        }
-                        if policy.serial() < *serial
-                            || (!trusted.is_empty() && policy.serial() == *serial)
-                        {
-                            mistakes.push(format!(
-                                "{}: serial {} is not above {serial}, that of the version published last ({version})",
-                                path.display(),
-                                policy.serial()
-                            ));
-                        }
+                        let why = not_above(&seen, id, policy.serial(), !trusted.is_empty());
+                        mistakes.extend(why.map(|why| format!("{}: {why}", path.display())));
                     }
                 }
             }
@@ -343,13 +434,16 @@ fn located(problem: &Problem) -> String {
 /// then required, and must be the key that signed it: what it says is
 /// checked before it is signed again. Given `signing`, a file that is not
 /// signed by it is refused: whoever can change the file could have taken its
-/// signature away. Returns the file written.
+/// signature away. An older version put back in the folder is refused too: one
+/// after which the server's journal, in its default place
+/// ([`STATE_FOLDER`](crate::STATE_FOLDER) of `folder`), has another. Returns the
+/// file written.
 pub fn deprecate(
     folder: impl AsRef<Path>,
     name: &str,
     signing: Option<&SigningKey>,
 ) -> Result<PathBuf, String> {
-    mark(folder.as_ref(), name, true, signing)
+    mark(folder.as_ref(), name, true, signing, None)
 }
 
 /// Restores the deprecated policy `name` of `folder`: a new version of its
@@ -360,14 +454,34 @@ pub fn restore(
     name: &str,
     signing: Option<&SigningKey>,
 ) -> Result<PathBuf, String> {
-    mark(folder.as_ref(), name, false, signing)
+    mark(folder.as_ref(), name, false, signing, None)
 }
 
-fn mark(
+/// [`deprecate`] or [`restore`], with the server's `state` folder if it is not in
+/// its default place: `--state` of the program.
+pub fn mark(
     folder: &Path,
     name: &str,
     deprecated: bool,
     signing: Option<&SigningKey>,
+    state: Option<&Path>,
+) -> Result<PathBuf, String> {
+    let published = match state {
+        Some(state) => read_journal(state, false),
+        // Nobody said that there is one, nor that it can be read.
+        None => Ok(read_journal(&folder.join(crate::STATE_FOLDER), false).unwrap_or_default()),
+    };
+    published
+        .and_then(|published| marked(folder, name, deprecated, signing, &published))
+        .map_err(|why| shown(&why))
+}
+
+fn marked(
+    folder: &Path,
+    name: &str,
+    deprecated: bool,
+    signing: Option<&SigningKey>,
+    published: &Published,
 ) -> Result<PathBuf, String> {
     let files = crate::folder::files(folder)?;
     let found: Vec<_> = files
@@ -403,6 +517,13 @@ fn mark(
         return Err(format!(
             "{name} is {}deprecated already",
             if deprecated { "" } else { "not " }
+        ));
+    }
+    let id = version_id(name, &crate::store::sha256(&file.bytes)?);
+    let last = published.get(name).map(|known| &known.last);
+    if let Some(why) = not_above(last.as_slice(), &id, policy.serial(), signing.is_some()) {
+        return Err(format!(
+            "{path}: {why}: it is an older version; put back the last one, which the server keeps in {HISTORY}/ of its state folder"
         ));
     }
     let serial = policy.serial().checked_add(1).ok_or_else(|| {
@@ -490,6 +611,50 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "new");
         // Nothing beside it.
         assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 1);
+        std::fs::remove_dir_all(&folder).unwrap();
+    }
+
+    /// The identifier is the start of a SHA-256: two texts may have one.
+    #[test]
+    fn a_lower_serial_is_never_published_after() {
+        let last = Seen {
+            key: None,
+            serial: 7,
+            version: "payments-00".to_string(),
+            deprecated: false,
+        };
+        let refused = |id: &str, serial, signed| not_above(&[&last], id, serial, signed).is_some();
+        for signed in [false, true] {
+            assert!(refused("payments-11", 6, signed));
+            assert!(refused("payments-00", 6, signed));
+            assert!(!refused("payments-00", 7, signed));
+            assert!(!refused("payments-11", 8, signed));
+        }
+        assert!(refused("payments-11", 7, true));
+        assert!(!refused("payments-11", 7, false));
+        assert_eq!(not_above(&[], "payments-11", 0, true), None);
+    }
+
+    #[test]
+    fn only_a_file_is_read_and_no_more_than_so_much() {
+        let folder = std::env::temp_dir().join(format!("kmipkit-files-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let path = folder.join("a");
+        std::fs::write(&path, "1234").unwrap();
+        assert_eq!(read_file(&path, 4).unwrap(), b"1234");
+        let long = read_file(&path, 3).unwrap_err().to_string();
+        assert!(long.starts_with("over 3 bytes"), "{long}");
+        assert!(read_file(&folder, 4).is_err());
+        let missing = read_file(&folder.join("b"), 4).unwrap_err();
+        assert_eq!(missing.kind(), std::io::ErrorKind::NotFound);
+        #[cfg(unix)]
+        {
+            // Nobody writes in it, and nobody will.
+            let pipe = folder.join("pipe");
+            let made = std::process::Command::new("mkfifo").arg(&pipe).status();
+            assert!(made.unwrap().success());
+            assert_eq!(read_file(&pipe, 4).unwrap_err().to_string(), "not a file");
+        }
         std::fs::remove_dir_all(&folder).unwrap();
     }
 

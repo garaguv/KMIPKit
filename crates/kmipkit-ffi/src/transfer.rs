@@ -75,9 +75,11 @@ pub struct kmip_transfer_options {
 pub struct kmip_transferred_object {
     /// `sizeof(kmip_transferred_object)` of the library that made it.
     pub size: usize,
-    /// Its *Unique Identifier* in the source.
+    /// Its *Unique Identifier* in the source; null if it has a zero byte, and
+    /// `reason` says so.
     pub source_id: *const c_char,
-    /// That in the target; null if it is not there.
+    /// That in the target; null if it is not there, or if it has a zero byte,
+    /// and `reason` says so.
     pub target_id: *const c_char,
     /// Its *Object Type*, by its name in KMIP; null if the source did not say.
     pub object_type: *const c_char,
@@ -89,7 +91,8 @@ pub struct kmip_transferred_object {
     pub way: u32,
     /// `KMIP_TRANSFER_MATERIAL_*`; 0 if it was not reached.
     pub material: u32,
-    /// Why it was not moved, or differs; null otherwise.
+    /// Why it was not moved, or differs, or why one of its identifiers is null;
+    /// null otherwise.
     pub reason: *const c_char,
     /// What the target does not have of it, each with its reason.
     pub lost: kmip_list<*const c_char>,
@@ -139,6 +142,19 @@ impl kmip_transfer_report {
     }
 }
 
+/// `id` for a C text. `None` if it has a zero byte, and that is added to `why`:
+/// C would read the identifier of another object.
+fn identifier<'a>(id: &'a str, place: &str, why: &mut Vec<String>) -> Option<&'a str> {
+    if id.contains('\0') {
+        why.push(format!(
+            "its identifier in the {place} has a zero byte, and only the JSON of the report can \
+             give it: {id:?}"
+        ));
+        return None;
+    }
+    Some(id)
+}
+
 fn of_object(object: &TransferredObject, owner: &mut kmip_owner) -> kmip_transferred_object {
     let mut list = |texts: &[String]| {
         let texts = texts.iter().map(|text| owner.text(text)).collect();
@@ -149,17 +165,21 @@ fn of_object(object: &TransferredObject, owner: &mut kmip_owner) -> kmip_transfe
         list(&object.compared),
         list(&object.not_compared),
     );
+    let mut why: Vec<String> = object.reason.iter().cloned().collect();
+    let source_id = identifier(&object.source_id, "source", &mut why);
+    let target_id = (object.target_id.as_deref()).and_then(|id| identifier(id, "target", &mut why));
+    let reason = (!why.is_empty()).then(|| why.join("; "));
     let mut text = |text: Option<&str>| text.map_or(ptr::null(), |text| owner.text(text));
     kmip_transferred_object {
         size: size_of::<kmip_transferred_object>(),
-        source_id: text(Some(&object.source_id)),
-        target_id: text(object.target_id.as_deref()),
+        source_id: text(source_id),
+        target_id: text(target_id),
         object_type: text(object.object_type.as_deref()),
         name: text(object.name.as_deref()),
         outcome: object.outcome.code(),
         way: object.way.map_or(0, TransferWay::code),
         material: object.material.map_or(0, TransferMaterial::code),
-        reason: text(object.reason.as_deref()),
+        reason: text(reason.as_deref()),
         lost,
         compared,
         not_compared,
@@ -373,8 +393,9 @@ pub unsafe extern "C" fn kmip_transfer_report_json(
 }
 
 /// The table of identifiers as CSV, `source_id,target_id,object_type,name,outcome`,
-/// with a line for each object that is in the target. A cell that a
-/// spreadsheet would run as a formula begins with `'`.
+/// with a line for each object that is in the target, but for one with a zero
+/// byte in an identifier. What a spreadsheet would run as a formula has a `'`
+/// before it.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_transfer_report_csv(
     report: *const kmip_transfer_report,
@@ -399,6 +420,25 @@ pub unsafe extern "C" fn kmip_transfer_report_free(report: *mut kmip_transfer_re
 mod tests {
     use super::*;
     use kmipkit::transfer::TransferOutcome;
+
+    #[test]
+    fn an_identifier_with_a_zero_byte_is_not_given_as_another() {
+        let mut owner = kmip_owner::default();
+        let text = |text: *const c_char| {
+            // SAFETY: null or a text that `owner` keeps.
+            unsafe { crate::memory::text(text) }.unwrap()
+        };
+        let mut why = vec!["it differs".to_string()];
+        assert_eq!(identifier("a", "source", &mut why), Some("a"));
+        assert_eq!(why.len(), 1);
+        assert_eq!(identifier("a\0b", "source", &mut why), None);
+        assert_eq!(identifier("\0", "target", &mut why), None);
+        let given = owner.text(&why.join("; "));
+        let given = text(given).unwrap();
+        assert!(given.starts_with("it differs; its identifier in the source has a zero byte"));
+        assert!(given.contains(r#""a\0b""#), "{given}");
+        assert!(given.contains("in the target"), "{given}");
+    }
 
     #[test]
     fn the_numbers_are_those_of_the_library() {

@@ -22,7 +22,7 @@ import { expect, madeOff, optional, ownedText, ownedTexts, several } from './hel
 import { lib, library, off } from './library.ts';
 import { lendBytes } from './migration.ts';
 import type { TrustedKey } from './policy.ts';
-import { lend, SigningKey } from './policy.ts';
+import { lendSigners, SigningKey } from './policy.ts';
 import { duration, limit } from './store.ts';
 
 /** What a central server is started with. Required: `folder`; a certificate, in one of three ways
@@ -53,7 +53,8 @@ export interface CentralOptions {
   everyMs?: number | null | undefined;
   /** How often it asks each client something, in milliseconds (every 10 seconds). */
   pingEveryMs?: number | null | undefined;
-  /** The keys every policy must be signed by. */
+  /** The keys every policy must be signed by; no signature is asked for if it is not given. An empty
+   * array is a `RangeError`. */
   signedBy?: readonly TrustedKey[] | null | undefined;
   /** The assignments: `clients.yaml` in the folder if it is not given. */
   clients?: string | null | undefined;
@@ -88,10 +89,14 @@ export interface CentralOptions {
   /** How long each wait for a connection lasts before the server waits again, in milliseconds (5
    * minutes); negative, for as long as it takes. */
   acceptTimeoutMs?: number | null | undefined;
-  /** The largest message it accepts, in bytes (16 MiB). */
+  /** The largest answer of a program to a check that it reads, in bytes (2 MiB). Anything else that a
+   * program sends has 64 KiB at most (from 1.6.0 on). */
   maxMessageSize?: number | null | undefined;
   /** The deepest nesting it accepts (64), at most 128. */
   maxDepth?: number | null | undefined;
+  /** Connections open at once with one Common Name (256): past it, a new one is closed. The copies of a
+   * program that share a certificate are one client. From 1.6.0 on. */
+  maxConnectionsPerClient?: number | null | undefined;
 }
 
 const OPTIONS: ReadonlySet<string> = new Set([
@@ -122,6 +127,7 @@ const OPTIONS: ReadonlySet<string> = new Set([
   'acceptTimeoutMs',
   'maxMessageSize',
   'maxDepth',
+  'maxConnectionsPerClient',
 ]);
 
 function optionsToC(options: CentralOptions, arena: Arena) {
@@ -160,7 +166,11 @@ function optionsToC(options: CentralOptions, arena: Arena) {
     .set('timeout_ms', limit(given.timeoutMs, 'timeoutMs'))
     .set('accept_timeout_ms', limit(given.acceptTimeoutMs, 'acceptTimeoutMs'))
     .set('max_message_size', size(given.maxMessageSize, 'maxMessageSize'))
-    .set('max_depth', size(given.maxDepth, 'maxDepth'));
+    .set('max_depth', size(given.maxDepth, 'maxDepth'))
+    .set(
+      'max_connections_per_client',
+      size(given.maxConnectionsPerClient, 'maxConnectionsPerClient'),
+    );
 }
 
 /**
@@ -194,7 +204,8 @@ export interface PolicyStanding {
   /** The name of the policy. */
   readonly policy: string;
   readonly state: StandingState;
-  /** Why; null unless it is `refused` or `kept`. */
+  /** Why; null unless it is `refused` or `kept`. The program may have written it: escape it before a
+   * terminal or a log sees it. */
   readonly why: string | null;
 }
 
@@ -236,9 +247,12 @@ export interface CentralStatus {
   readonly clients: readonly ClientStatus[];
   /** What is wrong now: files left out, assignments not put in force. */
   readonly problems: readonly string[];
-  /** Whether something needs a person: a problem, a program that no line of `clients.yaml` names, or a
-   * policy that a program refused. */
+  /** Whether something needs a person: a problem, a program that no line of `clients.yaml` names, a
+   * policy that a program refused, or a status written over 60 seconds ago (from 1.6.0 on). */
   readonly hasTrouble: boolean;
+  /** When it was written: the server writes its file every 10 seconds. Null in the file of a server
+   * older than 1.6.0. */
+  readonly written: Date | null;
 }
 
 export const CentralStatus = {
@@ -254,12 +268,13 @@ export const CentralStatus = {
       return trouble.get('value');
     });
     type Since<T> = Omit<T, 'since'> & { since: number };
-    const { policies, clients, problems } = JSON.parse(given, serials) as {
+    const { policies, clients, problems, written } = JSON.parse(given, serials) as {
       policies: (Since<PolicyStatus> & { state: string })[];
       clients: (Since<ClientStatus> & {
         policies: { policy: string; state: string; why?: string }[];
       })[];
       problems: string[];
+      written?: number | null;
     };
     const date = (seconds: number) => new Date(seconds * 1000);
     return {
@@ -285,6 +300,7 @@ export const CentralStatus = {
       })),
       problems,
       hasTrouble,
+      written: written == null ? null : date(written),
     };
   },
 };
@@ -297,7 +313,8 @@ export interface Delivery {
    * `CentralStatus`. */
   readonly object: string;
   readonly answer: DeliveryAnswer;
-  /** Why; null if it is `applied`. */
+  /** Why; null if it is `applied`. The program may have written it: escape it before a terminal or a
+   * log sees it. */
   readonly why: string | null;
 }
 
@@ -380,7 +397,7 @@ export class CentralServer {
     try {
       await withArenaOff(async (arena) => {
         const c = optionsToC(options, arena);
-        const keys = lend(options.signedBy, arena);
+        const keys = lendSigners(options.signedBy, 'signedBy', arena);
         try {
           c.set('signed_by', keys.array).set('signed_by_count', keys.count);
           await attemptOff(arena, (error) =>
@@ -488,7 +505,8 @@ export class CentralServer {
 export interface ValidateOptions {
   /** The assignments: `clients.yaml` in the folder if it is not given. */
   clients?: string | null | undefined;
-  /** The keys each policy must be signed by. */
+  /** The keys each policy must be signed by; no signature is asked for if it is not given. An empty
+   * array is a `RangeError`. */
   keys?: readonly TrustedKey[] | null | undefined;
   /** The server's state folder: no serial may go down. */
   state?: string | null | undefined;
@@ -504,7 +522,7 @@ export async function validate(folder: string, options: ValidateOptions = {}): P
   const { clients, keys, state } = fields(options, VALIDATE, 'the options of validate');
   return ownedTexts(
     await madeOff(async (arena, out, error) => {
-      const lent = lend(keys, arena);
+      const lent = lendSigners(keys, 'keys', arena);
       try {
         return await off().kmip_agility_validate(
           arena.text(where),

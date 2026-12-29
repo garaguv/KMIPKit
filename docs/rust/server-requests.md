@@ -92,7 +92,8 @@ use kmipkit::transport::listener::{Listener, ListenerConfig, is_accept_timeout};
 
 let config = ListenerConfig::new()
     .identity_files("client.pem", "client.key")   // the certificate this end presents
-    .ca_file("kms-ca.pem");                       // who signed the servers to accept
+    .ca_file("kms-ca.pem")                        // who signed the servers to accept
+    .server_name("kms.example.com");              // and which of its certificates they have
 let listener = Listener::bind("0.0.0.0:5696", &config)?;
 loop {
     let mut connection = match listener.accept() {    // waits for a server
@@ -125,23 +126,61 @@ dropped ([secrets.md](../secrets.md)).
 
 A listener is a TLS server. It must be given a certificate to present and
 the authority that signed the certificates of the servers it accepts;
-without either, `Listener::bind` fails. **Only a server with a certificate
-of that authority gets in**: what arrives here is key material to trust.
+without either, `Listener::bind` fails. Whoever has no certificate of that
+authority does not get in: what arrives here is key material to trust.
+
+> [!WARNING]
+> **Every certificate of that authority gets in**, not only the one of the KMS. If the
+> authority also signs the certificates of the clients of the KMS, each of them can push
+> keys to this program. Say which servers are expected with `.server_name(name)` (from
+> 1.6.0 on), or give an authority that signs nothing else.
+
+```rust
+use kmipkit::transport::listener::ListenerConfig;
+
+let config = ListenerConfig::new()
+    .identity_files("client.pem", "client.key")
+    .ca_file("kms-ca.pem")
+    .server_name("kms-1.example.com")
+    .server_name("kms-2.example.com")
+    .crl_file("kms-ca.crl");
+```
+
+`.server_name(name)` takes host names and IP addresses, and a certificate for any of them is
+enough. They are looked for as a client looks for the name of its server: in the
+*Subject Alternative Name* of the certificate, or in its *Common Name* if it has no
+host name there.
+
+`.crl_file(path)`, or `.crl_pem(pem)` in memory, has the revocation lists of the authorities
+of the chain, as [for a client](../tls-recipes.md#revoked-certificates): whose
+certificate is in one does not get in. The file is read again for each connection.
+Replace it before its *Next Update*: **with a list that has ended, or a file that
+cannot be used, nobody gets in**. Without them nothing looks at whether a
+certificate was revoked. From 1.6.0 on.
+
+At most 64 servers may be in their TLS handshake at once (`.max_handshakes(n)`), and
+16 from one address (`.max_handshakes_per_address(n)`): who connects past that is
+closed, and the listener goes on. Behind a balancer or a NAT, where every server comes from the same
+address, raise the second. Many addresses can still take them all: keep the port
+behind a firewall where others than the servers can reach it. From 1.6.0 on.
 
 | Setting (`ListenerConfig`) | Default | What it decides |
 |---|---|---|
 | `.identity_files(..)`, `.identity_pem(..)`, `.identity_pkcs12(..)` | none: required | The certificate and private key this end presents. |
 | `.key_passphrase(text)` | none: an encrypted PEM key is an error of `bind` | The passphrase of the private key, if it is encrypted. Nothing asks for it on the terminal. |
-| `.ca_file(..)`, `.ca_pem(..)` | none: required | The authorities whose servers are accepted. May be called several times. |
+| `.ca_file(..)`, `.ca_pem(..)` | none: required | The authorities whose servers are accepted. May be called several times. A revocation list in them is refused by `bind`: nobody would look at it. |
+| `.server_name(name)` | none: every certificate of the authorities | The names of the servers accepted: host names or IP addresses. May be called several times. From 1.6.0 on. |
+| `.crl_file(path)`, `.crl_pem(pem)` | nothing is checked | The revocation lists that the certificate of whoever connects, and its chain, is looked for in. May be called several times. From 1.6.0 on. |
+| `.max_handshakes(n)`, `.max_handshakes_per_address(n)` | 64 (`listener::DEFAULT_MAX_HANDSHAKES`), 16 (`listener::DEFAULT_MAX_HANDSHAKES_PER_ADDRESS`) | How many servers may be between connecting and the end of their handshake at once, in all and from one address (one network of 64 bits, in IPv6). 0 is the default; `usize::MAX`, no limit. From 1.6.0 on. |
 | `.encoding(Encoding::..)` | TTLV | The encoding of the messages, straight over TLS. |
 | `.https()`, `.https_path(path)` | straight over TLS | Messages arrive as HTTPS `POST` requests to `/kmip` or `path`, each in the encoding its `Content-Type` says. One that asks to be told before it sends its body (`Expect: 100-continue`) is told `100 Continue`, or the status that refuses it. |
 | `.timeout(Some(d))` / `None` | 30 seconds | How long to wait for each read and write, and so for a server's next request. `None` waits forever. |
-| `.handshake_timeout(Some(d))` / `None` | the `timeout` | How long the whole TLS handshake with a server that connected may take, however its bytes are spread: whoever sends one now and then cannot hold the connection. `None` bounds only each read and write. |
+| `.handshake_timeout(Some(d))` / `None` | the `timeout`, and 30 seconds at most (`listener::DEFAULT_HANDSHAKE_TIMEOUT`) | How long the whole TLS handshake with a server that connected may take, however its bytes are spread: whoever sends one now and then cannot hold the connection. `None` bounds only each read and write, and then `accept` makes one handshake after another: a server that says nothing holds the rest. |
 | `.message_timeout(Some(d))` / `None` | 120 seconds (`listener::DEFAULT_MESSAGE_TIMEOUT`), or the `timeout` if that is longer; none if that is `None` | How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` fails with a timeout and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is the `timeout`. `None` bounds only each read and write. From 1.2.0 on. |
 | `.accept_timeout(Some(d))` / `None` | 5 minutes (`listener::DEFAULT_ACCEPT_TIMEOUT`) | How long `listener.accept()` waits for a server to connect before it fails with a timeout (`is_accept_timeout`). The listener is still usable: accept again. `None` waits for as long as it takes; closing the listener interrupts it either way ([stopping](#stopping)). |
 | `.minimum_version(TlsVersion::..)` | TLS 1.2 | The oldest TLS accepted from whoever connects (`kmipkit::transport::tls::TlsVersion`). With `TlsVersion::Tls13`, one that offers only TLS 1.2 fails the handshake. |
 | `.cipher_list(list)`, `.cipher_suites(suites)` | Mozilla's "intermediate" list; the three suites of TLS 1.3 | The TLS 1.2 cipher suites accepted, in OpenSSL's cipher list format, and the TLS 1.3 ones, separated by colons: two settings, as for the client. Whoever shares none fails the handshake; a list OpenSSL does not accept is an error of `bind`. |
-| `.limits(limits)` | 16 MiB, 64 levels | The largest and most deeply nested request read: `Limits::default()` with the fields changed; 0 is the default of each. The depth is at most `Limits::DEEPEST` (128). |
+| `.limits(limits)` | 16 MiB, 64 levels, 262,144 items (or one for each 64 bytes of `max_message_size` if that is more) | The largest and most deeply nested request read, and the most items it may have (from 1.6.0 on): `Limits::default()` with the fields changed; 0 is the default of each. The depth is at most `Limits::DEEPEST` (128). |
 | `.naming(Naming)` | the forms of the standard, KMIP's names only | How the responses are written in JSON and XML, how strictly the requests are read, and which vendors' names are understood. To answer a server in the forms the client uses with it, give the client's settings: `.naming(settings.naming(&products))` ([profiles.md](../profiles.md)). Nothing changes in TTLV. |
 | `.hand_over_unreadable(true)` | `false` | Over HTTPS, what becomes of a request whose JSON or XML cannot be read. By default it is answered `400 Bad Request` and the program does not hear of it. With `true`, `connection.receive()` gives `Error::DecodeText`, as it does without HTTPS, and the program answers it with `connection.reply()`, in the encoding `connection.encoding()` says; `s2c::serve` ends with that error. From 1.5.0 on. |
 | `.insecure_accept_anyone()` | off | Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `config.verifies_clients()` says whether a client must show a certificate the authorities sign: true unless this was called. |
@@ -206,12 +245,12 @@ loop {
 }
 ```
 
-`accept` makes the TLS handshake on the thread that accepts: a slow server
-holds that thread for up to the `handshake_timeout`. To keep accepting
-meanwhile, take the connection before its handshake with
-`listener.incoming()`, which also tells where it came from
-(`incoming.peer_addr()`), and make the handshake on the connection's
-thread with `incoming.handshake()`.
+The handshakes of several servers go on beside each other: one that
+connects and says nothing holds no other. A program
+that wants to look at who connected before it, or to make it on the connection's
+own thread, takes the connection before its handshake with
+`listener.incoming()`, which tells where it came from
+(`incoming.peer_addr()`), and makes the handshake with `incoming.handshake()`.
 
 ### Behind a balancer
 
@@ -263,8 +302,8 @@ the handshake.
 `listener.close()` stops a listener from any thread: an `accept` that waits
 returns `transport::Error::ListenerClosed` within a few milliseconds (the
 listener looks every 10 ms), and every `accept` after it returns that at
-once. It is the end of accepting, not a failure and not a timeout. A
-handshake already under way is finished first, and the connections already
+once. It is the end of accepting, not a failure and not a timeout. The servers
+whose handshake `accept` had not finished are closed, and the connections already
 accepted are not touched; the port is released when the listener is
 dropped. `listener.is_closed()` says whether `close` was called. Share the
 listener in an `Arc` to close it from another thread:
@@ -389,6 +428,9 @@ connection, reading the request within `Limits::default()`;
 `s2c::respond_with(handler, request_bytes, now, &limits)` takes others.
 `s2c::serve`, `Client::serve` and a listener's connections read each
 request within the limits the connection was made with
-(`Responder::limits`). `kmipkit::protocol::message::request_version` reads,
+(`Responder::limits`). From 1.6.0 on an answer has at most the bytes that the
+*Maximum Response Size* of the request says, and at most `max_message_size`, or
+64 KiB if that is more: what does not fit is refused with *Response Too Large*.
+`kmipkit::protocol::message::request_version` reads,
 from 1.2.0 on, only the version of a decoded request, for a program that
 answers one it cannot otherwise read.

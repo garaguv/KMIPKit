@@ -86,16 +86,18 @@ func customerWithIBAN(db *sql.DB, column sqlfield.Column, ibans *kmipkit.BlindIn
 ```
 
 The index is opened once, when the program starts, with a key that is made once
-(`NewBlindIndexKey`, or [the command line](../blind-index.md#the-key)) and kept
+(`NewBlindIndexKeyFor`, or [the command line](../blind-index.md#the-key)) and kept
 with the settings of the program:
 
 ```go
 func openIBANs(envelope *kmipkit.Envelope, client *kmipkit.Client, sealedKey []byte) (*kmipkit.BlindIndex, error) {
-	return kmipkit.OpenBlindIndex(envelope, client, sealedKey, []byte("customers.iban"))
+	return kmipkit.OpenBoundBlindIndex(envelope, client, sealedKey, []byte("customers.iban"))
 }
 ```
 
-`defer index.Close()` where the program uses it: it erases the key.
+`defer index.Close()` where the program uses it: it erases the key. `OpenBoundBlindIndex`,
+from 1.6.0 on, takes only a key of that column; `OpenBlindIndex` takes one of any column too,
+as those of 1.5 ([of one column, or of any](../blind-index.md#of-one-column-or-of-any)).
 
 The context of the index is that of the column, without the row: with
 `customers.iban.42` nothing would be found.
