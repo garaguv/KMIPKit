@@ -3746,7 +3746,9 @@ msgid "The time of an exchange of an asynchronous transport of the program: `asy
 msgstr "프로그램의 비동기 전송 계층에서 교환에 걸리는 시간: `async_transport_with_a_time_of_its_own`."
 
 #: docs/languages.md
-msgid "The settings of [server compatibility]: `settings_in_each_place`."
+#, fuzzy
+#| msgid "The settings of [server compatibility]: `settings_in_each_place`."
+msgid "The settings of [server compatibility](1): `settings_in_each_place`."
 msgstr "[서버 호환성]의 설정: `settings_in_each_place`."
 
 #: docs/languages.md
