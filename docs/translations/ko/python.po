@@ -719,179 +719,179 @@ msgstr "연결은 `with` 블록에서 사용하는 `Client`입니다. 블록이 
 
 #: bindings/python/examples/README.md
 msgid "Every operation is a method with keyword arguments named as the fields of the specification; the calls of the Rust client are there with their names and their arguments in the same order (`client.create_aes_key(256, name=..., usage=...)`, `client.encrypt(key, data, cryptographic_parameters=...)`: [shortcuts](1)). Its answer is a frozen dataclass (`EncryptResponse`). The request classes (`operations.EncryptRequest`), the request form, are there to build a request first and send, preview or validate it later: `diagnostics.py` is written that way, and says when to."
-msgstr ""
+msgstr "모든 작업은 명세의 필드 이름을 딴 키워드 인수가 있는 메서드입니다. Rust 클라이언트의 호출도 같은 이름과 같은 순서의 인수로 있습니다(`client.create_aes_key(256, name=..., usage=...)`, `client.encrypt(key, data, cryptographic_parameters=...)`: [단축 호출](1)). 응답은 고정된(frozen) 데이터 클래스입니다(`EncryptResponse`). 요청 형식인 요청 클래스(`operations.EncryptRequest`)는 먼저 요청을 만들고 나중에 보내거나, 미리 보거나, 검증하기 위한 것입니다. `diagnostics.py`가 그렇게 작성되어 있으며 언제 쓰는지 말합니다."
 
 #: bindings/python/examples/README.md
 msgid "A failure raises a `KmipError`: a `KmipServerError` if the server refused, a `KmipLibraryError` if there was no answer to act on. Its subclass and `kind` say what kind, `result_reason` what the server said, `hint` what may fix it."
-msgstr ""
+msgstr "실패하면 `KmipError`를 일으킵니다. 서버가 거부했으면 `KmipServerError`, 따를 응답이 없었으면 `KmipLibraryError`입니다. 그 하위 클래스와 `kind`는 어떤 종류인지, `result_reason`은 서버가 말한 것, `hint`는 무엇으로 고칠 수 있을지 말합니다."
 
 #: bindings/python/examples/README.md
 msgid "The attributes of an object are an `Attributes` list. A structure of KMIP that is not a field of a request goes in as an `Item`: the ones built most from named fields (`CryptographicParameters`, `RevocationReason`, `Name`, the objects of *Register*: [structures](1)), whose `to_item()` gives it, the others (a *Key Wrapping Specification*) built by tag. What a response holds as an item (a key, a certificate) is read with it."
-msgstr ""
+msgstr "객체의 속성은 `Attributes` 목록입니다. 요청의 필드가 아닌 KMIP의 구조체는 `Item`으로 넣습니다. 가장 많이 만드는 것은 이름 있는 필드로 만들며(`CryptographicParameters`, `RevocationReason`, `Name`, *Register*의 객체: [구조체](1)) 그 `to_item()`이 항목을 주고, 나머지(*Key Wrapping Specification*)는 태그로 만듭니다. 응답에 항목으로 있는 것(키, 인증서)도 이것으로 읽습니다."
 
 #: bindings/python/examples/README.md
 msgid "Tags, enumeration values and mask bits are always the enumerations of `kmipkit.constants`, and a vendor's of `kmipkit.vendors`."
-msgstr ""
+msgstr "태그, 열거형 값, 마스크 비트는 항상 `kmipkit.constants`의 열거형이고, 벤더의 것은 `kmipkit.vendors`의 열거형입니다."
 
 #: bindings/python/examples/README.md
 msgid "All the examples there were then pass (those from 1.1.0 on came later, and `post_quantum.py` needs KMIP 3.0, which this server does not speak); `certificate.py` needs `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of `docs/interop/`)."
-msgstr ""
+msgstr "그때 있던 모든 예제가 통과합니다(1.1.0 이후의 것은 나중에 생겼으며, `post_quantum.py`에는 이 서버가 쓰지 않는 KMIP 3.0이 필요함). `certificate.py`에는 `KMIP_VENDOR=cosmian`이 필요했으며, 2026-12-10에 `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`이 이를 대체했습니다(서버가 자체 구조체에서만 주체를 읽음: `docs/interop/`의 차이 D13)."
 
 #: bindings/python/README.md
 msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and 3.0) for Python 3.10 and later: every operation of the specification, over TLS or HTTPS, in TTLV, JSON or XML, with batches, a pool of connections for threads, an asynchronous pool for `asyncio`, and answers to what a server sends to the client. It writes what KMIP says by default; a server that reads only some of the forms KMIP allows gets them from its **profile** (`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`) or from a setting of the connection, of one call or of a batch, so that one program talks to several servers with the same code; `client.detect_profile()` asks a server which profile it needs, and a profile the library does not have is loaded from a file at run time. It is the native library of KMIPKit (Rust, with a C interface) called through `ctypes`; the package has no other dependency."
-msgstr ""
+msgstr "Python 3.10 이상을 위한 Key Management Interoperability Protocol(KMIP 2.0, 2.1, 3.0) 클라이언트: TLS나 HTTPS로, TTLV, JSON, XML로 하는 명세의 모든 작업, 배치, 스레드를 위한 연결 풀, `asyncio`를 위한 비동기 풀, 서버가 클라이언트에 보내는 것에 대한 응답. 기본적으로 KMIP가 정한 대로 씁니다. KMIP가 허용하는 형식 중 일부만 읽는 서버에는 그 **프로필**(`Options(profile=Profile.find(\"Cosmian KMS\", \"5.30.0\"))`)이나 연결, 호출 하나, 배치의 설정으로 맞추므로, 한 프로그램이 같은 코드로 여러 서버와 통신합니다. `client.detect_profile()`은 서버에 어떤 프로필이 필요한지 묻고, 라이브러리에 없는 프로필은 실행 중에 파일에서 불러옵니다. KMIPKit의 네이티브 라이브러리(C 인터페이스가 있는 Rust)를 `ctypes`로 호출하며, 패키지에 다른 의존성은 없습니다."
 
 #: bindings/python/README.md
 msgid "Version 1.5.1 (the first stable release was 1.0.0), with one maintainer. Released as `python-v1.5.1` on GitHub, from where the release workflow publishes the sdist and the wheels here ([releases](1)); what changes is in the [changelog](2). Only a MAJOR version breaks a program ([stability](3))."
-msgstr ""
+msgstr "버전 1.5.1(첫 안정 릴리스는 1.0.0), 유지 관리자 한 명. GitHub에 `python-v1.5.1`로 릴리스되며, 거기서 릴리스 워크플로가 sdist와 휠을 여기에 게시합니다([릴리스](1)). 바뀌는 것은 [변경 이력](2)에 있습니다. MAJOR 버전만 프로그램의 호환성을 깹니다([안정성](3))."
 
 #: bindings/python/README.md
 msgid "A wheel carries the native library, with OpenSSL built in, for:"
-msgstr ""
+msgstr "휠에는 OpenSSL이 내장된 네이티브 라이브러리가 들어 있으며, 대상은 다음과 같습니다:"
 
 #: bindings/python/README.md
 msgid "Linux x86-64 and arm64, glibc 2.34 or newer"
-msgstr ""
+msgstr "Linux x86-64와 arm64, glibc 2.34 이상"
 
 #: bindings/python/README.md
 msgid "macOS 11 or newer, Apple silicon and Intel"
-msgstr ""
+msgstr "macOS 11 이상, Apple silicon과 Intel"
 
 #: bindings/python/README.md
 msgid "There `pip install kmipkit` is all a program needs. Anywhere else pip takes the sdist, which has no library: build it from the repository (Rust 1.94, OpenSSL 3 with its headers) and say where it is:"
-msgstr ""
+msgstr "거기서는 프로그램에 `pip install kmipkit`만 필요합니다. 다른 곳에서 pip은 라이브러리가 없는 sdist를 사용합니다. 저장소에서 라이브러리를 빌드하고(Rust 1.94, 헤더가 있는 OpenSSL 3) 어디 있는지 지정하세요:"
 
 #: bindings/python/README.md
 msgid "What each system needs, how the library is found, and installing a commit that is not released, from a clone or from Git: [install](1)."
-msgstr ""
+msgstr "시스템마다 필요한 것, 라이브러리를 찾는 방법, 복제본이나 Git에서 릴리스되지 않은 커밋을 설치하는 방법: [설치](1)."
 
 #: bindings/python/README.md
 msgid "[The guide](1): a first request in five minutes, then a page per task (connecting, server profiles, keys, cryptography, batches, threads and asyncio, what a server sends, vendors), every setting, every exception, every operation, every shortcut of the Rust client with its Python, and troubleshooting with the real messages."
-msgstr ""
+msgstr "[가이드](1): 5분 만에 하는 첫 요청, 그다음 작업마다 페이지 하나(연결, 서버 프로필, 키, 암호, 배치, 스레드와 asyncio, 서버가 보내는 것, 벤더), 모든 설정, 모든 예외, 모든 작업, Rust 클라이언트의 모든 단축 호출과 그 Python, 실제 메시지가 있는 문제 해결."
 
 #: bindings/python/README.md
 msgid "A failure raises a `KmipServerError` (the server answered, and refused) or a `KmipLibraryError` (no answer to act on), both `KmipError`, with a hint. `KMIPKIT_LOG=debug`, or `kmipkit.enable_logging()`, shows what the library does."
-msgstr ""
+msgstr "실패하면 `KmipServerError`(서버가 응답했고 거부함)나 `KmipLibraryError`(따를 응답이 없음)를 일으키며, 둘 다 힌트가 있는 `KmipError`입니다. `KMIPKIT_LOG=debug`나 `kmipkit.enable_logging()`은 라이브러리가 하는 일을 보여 줍니다."
 
 #: bindings/python/README.md
 msgid "[The probe](1): for a server the library has no profile for, the command `kmipkit-probe`, or `kmipkit.probe.run`, measures what it needs and writes its profile. It is in every release from 0.3.0 on."
-msgstr ""
+msgstr "[프로브](1): 라이브러리에 프로필이 없는 서버이면 명령 `kmipkit-probe`나 `kmipkit.probe.run`이 필요한 것을 측정하고 프로필을 씁니다. 0.3.0부터 모든 릴리스에 있습니다."
 
 #: bindings/python/README.md
 msgid "[Envelope encryption](1): from 1.1.0 on, `kmipkit.Envelope` seals data in the program with a key of its own that a KMS key protects, and rotates the KMS key without encrypting the data again."
-msgstr ""
+msgstr "[봉투 암호화](1): 1.1.0부터 `kmipkit.Envelope`는 KMS 키가 보호하는 자체 키로 프로그램 안에서 데이터를 봉인하고, 데이터를 다시 암호화하지 않고 KMS 키를 교체합니다."
 
 #: bindings/python/README.md
 msgid "`help(kmipkit)` and the docstrings: every request and response class says what each field is."
-msgstr ""
+msgstr "`help(kmipkit)`과 docstring: 모든 요청과 응답 클래스가 필드마다 무엇인지 말합니다."
 
 #: bindings/python/README.md
 msgid "Five modules are generated by `cargo xtask python` and are not edited by hand; how the package is made and tested, and how its guide is checked, is in [internals](1)."
-msgstr ""
+msgstr "모듈 다섯 개는 `cargo xtask python`이 생성하며 직접 고치지 않습니다. 패키지를 만들고 테스트하는 방법과 그 가이드를 확인하는 방법은 [내부 구조](1)에 있습니다."
 
 #: docs/python/connecting.md
 msgid "Everything about a connection is said once, in `Options`, and the connection is made when the `Client` is: `Client(options)` opens it, does the TLS handshake and agrees on a KMIP version with the server, or raises. [`examples/connect.py`](1) does each step and asks the server what it offers; it is the first thing to run against a new server."
-msgstr ""
+msgstr "연결에 관한 모든 것은 `Options`에서 한 번 지정하며, 연결은 `Client`를 만들 때 맺습니다. `Client(options)`는 연결을 열고, TLS 핸드셰이크를 하고, 서버와 KMIP 버전을 협상하며, 실패하면 예외를 일으킵니다. [`examples/connect.py`](1)는 각 단계를 하고 서버에 무엇을 제공하는지 묻습니다. 새 서버에는 이것을 먼저 실행하세요."
 
 #: docs/python/connecting.md
 msgid "Every setting, with its default, is in [settings.md](1); this page is how to use them. The TLS of the connection is OpenSSL's, inside the native library: Python's `ssl` module, its default context and its certificate store play no part."
-msgstr ""
+msgstr "모든 설정과 그 기본값은 [settings.md](1)에 있습니다. 이 페이지는 사용하는 방법입니다. 연결의 TLS는 네이티브 라이브러리 안의 OpenSSL이 합니다. Python의 `ssl` 모듈, 그 기본 컨텍스트, 인증서 저장소는 관여하지 않습니다."
 
 #: docs/python/connecting.md
 msgid "Talk to a server that reads only some forms; several servers at once"
-msgstr ""
+msgstr "일부 형식만 읽는 서버, 동시에 여러 서버와 통신하기"
 
 #: docs/python/connecting.md
 msgid "[Detecting a server's profile](1), [loading a profile from a file](2)"
-msgstr ""
+msgstr "[서버의 프로필 감지하기](1), [파일에서 프로필 불러오기](2)"
 
 #: docs/python/connecting.md
 msgid "[User names, passwords and other credentials](1)"
-msgstr ""
+msgstr "[사용자 이름, 비밀번호와 다른 자격 증명](1)"
 
 #: docs/python/connecting.md
 msgid "A PEM file with the certificates of the authorities to trust."
-msgstr ""
+msgstr "신뢰할 인증 기관의 인증서가 있는 PEM 파일."
 
 #: docs/python/connecting.md
 msgid "The same, in memory (`bytes` of PEM)."
-msgstr ""
+msgstr "같은 것. 메모리에 있는 것(PEM의 `bytes`)."
 
 #: docs/python/connecting.md
 msgid "The authorities of the system, as OpenSSL finds them (`SSL_CERT_FILE`, `SSL_CERT_DIR`, its default directory)."
-msgstr ""
+msgstr "OpenSSL이 찾는 시스템의 인증 기관(`SSL_CERT_FILE`, `SSL_CERT_DIR`, 그 기본 디렉터리)."
 
 #: docs/python/connecting.md
 msgid "The name the certificate must have, when it is not `host`: connecting by IP address, or through a tunnel."
-msgstr ""
+msgstr "`host`가 아닐 때 인증서에 있어야 하는 이름: IP 주소나 터널로 연결할 때."
 
 #: docs/python/connecting.md
 msgid "Paths are `str` or any `os.PathLike` (`pathlib.Path`). A KMIP server usually has a private authority: without `ca_file` the handshake fails with `TlsError` ([what that looks like](1))."
-msgstr ""
+msgstr "경로는 `str`이거나 아무 `os.PathLike`(`pathlib.Path`)입니다. KMIP 서버에는 보통 사설 인증 기관이 있습니다. `ca_file`이 없으면 핸드셰이크가 `TlsError`로 실패합니다([그 모습](1))."
 
 #: docs/python/connecting.md
 msgid "Most KMIP servers identify the user by the certificate the client presents. Give it in one of three ways:"
-msgstr ""
+msgstr "대부분의 KMIP 서버는 클라이언트가 제시하는 인증서로 사용자를 식별합니다. 다음 세 가지 방법 중 하나로 주세요:"
 
 #: docs/python/connecting.md
 msgid "PEM files: the certificate (followed by its chain, if the server needs it) and its private key. An encrypted key needs `key_passphrase`."
-msgstr ""
+msgstr "PEM 파일: 인증서(서버에 필요하면 그 체인이 뒤따름)와 그 개인 키. 암호화된 키에는 `key_passphrase`가 필요합니다."
 
 #: docs/python/connecting.md
 msgid "The bytes of a PKCS #12 archive (`.p12`, `.pfx`) with the certificate and key, and its password."
-msgstr ""
+msgstr "인증서와 키가 있는 PKCS #12 아카이브(`.p12`, `.pfx`)의 바이트와 그 비밀번호."
 
 #: docs/python/connecting.md
 msgid "From memory, for keys that come from a secret store or the environment rather than from files:"
-msgstr ""
+msgstr "파일이 아니라 시크릿 저장소나 환경 변수에서 오는 키를 위해 메모리에서:"
 
 #: docs/python/connecting.md
 msgid "A PKCS #12 archive is read as bytes:"
-msgstr ""
+msgstr "PKCS #12 아카이브는 바이트로 읽습니다:"
 
 #: docs/python/connecting.md
 msgid "A private key in PEM that is encrypted with a passphrase (`BEGIN ENCRYPTED PRIVATE KEY`) needs it in `key_passphrase`:"
-msgstr ""
+msgstr "패스프레이즈로 암호화된 PEM 개인 키(`BEGIN ENCRYPTED PRIVATE KEY`)에는 `key_passphrase`에 이것이 필요합니다:"
 
 #: docs/python/connecting.md
 msgid "Without it, an encrypted key is a `ConfigurationError` when connecting, with a hint that names the option: nothing asks for the passphrase on the terminal. A key that is not encrypted ignores it. The key and certificate formats that work, and the messages of those that do not, are in [troubleshooting](1)."
-msgstr ""
+msgstr "없으면 암호화된 키는 연결할 때 옵션의 이름을 말하는 힌트가 있는 `ConfigurationError`입니다. 터미널에서 패스프레이즈를 묻는 것은 없습니다. 암호화되지 않은 키이면 무시합니다. 동작하는 키와 인증서 형식, 그리고 동작하지 않는 것의 메시지는 [문제 해결](1)에 있습니다."
 
 #: docs/python/connecting.md
 msgid "`key_pem`, `pkcs12`, `pkcs12_password` and `key_passphrase` are left out of the `repr` of `Options`. The copies of `key_pem` and `pkcs12` handed to the library are erased once the client is made; the password, a `str`, cannot be ([secrets](1))."
-msgstr ""
+msgstr "`key_pem`, `pkcs12`, `pkcs12_password`, `key_passphrase`는 `Options`의 `repr`에서 빠집니다. 라이브러리에 넘긴 `key_pem`과 `pkcs12`의 사본은 클라이언트를 만든 뒤에 지웁니다. `str`인 비밀번호는 지울 수 없습니다([시크릿](1))."
 
 #: docs/python/connecting.md
 msgid "`0`: the newest OpenSSL has"
-msgstr ""
+msgstr "`0`: OpenSSL에 있는 최신 버전"
 
 #: docs/python/connecting.md
 msgid "The newest TLS offered, to see whether a server accepts TLS 1.2 (`TlsVersion.TLS_1_2`). Older than `minimum_tls_version` is a `ConfigurationError`."
-msgstr ""
+msgstr "제안하는 최신 TLS. 서버가 TLS 1.2를 받아들이는지 보려는 것(`TlsVersion.TLS_1_2`). `minimum_tls_version`보다 오래되면 `ConfigurationError`입니다."
 
 #: docs/python/connecting.md
 msgid "The TLS 1.2 suites, in OpenSSL's syntax (`\"ECDHE-ECDSA-AES256-GCM-SHA384\"`)."
-msgstr ""
+msgstr "OpenSSL 문법으로 된 TLS 1.2 스위트(`\"ECDHE-ECDSA-AES256-GCM-SHA384\"`)."
 
 #: docs/python/connecting.md
 msgid "The TLS 1.3 suites (`\"TLS_AES_256_GCM_SHA384\"`)."
-msgstr ""
+msgstr "TLS 1.3 스위트(`\"TLS_AES_256_GCM_SHA384\"`)."
 
 #: docs/python/connecting.md
 msgid "A list OpenSSL does not accept is a `ConfigurationError` when the client is made."
-msgstr ""
+msgstr "OpenSSL이 받아들이지 않는 목록은 클라이언트를 만들 때 `ConfigurationError`입니다."
 
 #: docs/python/connecting.md
 msgid "`client.tls_details` is a `TlsDetails`, with `version`, `cipher_suite` and `group`, or `None` when no connection is open. (`kmipkit.constants.TlsDetail` numbers the three as the C ABI asks for them; a program has no use for it.)"
-msgstr ""
+msgstr "`client.tls_details`는 `version`, `cipher_suite`, `group`이 있는 `TlsDetails`이거나, 열린 연결이 없으면 `None`입니다. (`kmipkit.constants.TlsDetail`은 C ABI가 요구하는 대로 셋에 번호를 매깁니다. 프로그램에는 쓸모가 없습니다.)"
 
 #: docs/python/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is a `ConfigurationError` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`minimum_tls_version=TlsVersion.TLS_1_3`), and check the group agreed on (`client.tls_details`)."
-msgstr ""
+msgstr "**하이브리드 그룹에는** 이쪽에 **OpenSSL 3.5 이상이**, 그리고 TLS에 ML-KEM 하이브리드가 있는 서버가 **필요합니다.** 이 OpenSSL에 없는 이름은 연결할 때 `ConfigurationError`입니다. 하이브리드 그룹만 있으면, 그중 어느 것도 없는 서버는 TLS 1.3을 거부합니다. 그러나 기본적으로 허용되는 TLS 1.2는 여전히 그룹이 전혀 없는 키 교환(RSA, 유한체 Diffie-Hellman)에 합의할 수 있으며, 이는 양자 내성이 아닙니다. 하이브리드 그룹을 요구하려면 최소 버전도 TLS 1.3으로 설정하고(`minimum_tls_version=TlsVersion.TLS_1_3`), 합의한 그룹을 확인하세요(`client.tls_details`)."
 
 #: docs/python/connecting.md
 msgid "An `AsyncPool` has it too (`pool.tls_details`, from 1.4.0 on): what was agreed on for its connection used last, which is known from the moment the pool is made. It is `None` for a pool over a transport of the program's own that does not say its `tls_details` ([custom transports](1))."
-msgstr ""
+msgstr "`AsyncPool`에도 있습니다(`pool.tls_details`, 1.4.0부터): 마지막에 사용한 연결에서 합의한 것이며, 풀을 만든 순간부터 알 수 있습니다. `tls_details`를 말하지 않는, 프로그램 자체의 전송 계층 위의 풀이면 `None`입니다([사용자 지정 전송 계층](1))."
 
 #: docs/python/connecting.md
 msgid "`Options.check_tls` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing. Nothing is sent and no name is looked up, so a program can say at its start what is wrong in its configuration:"
@@ -899,15 +899,15 @@ msgstr "`Options.check_tls`는 연결할 때처럼 파일을 읽고 모두 OpenS
 
 #: docs/python/connecting.md
 msgid "By default the messages are TTLV, straight over TLS. A server may offer KMIP in HTTPS requests too, and in JSON or XML. The port is 5696 if it is not said, as over TLS; a server may have another for HTTPS (Cosmian KMS: 9998):"
-msgstr ""
+msgstr "기본적으로 메시지는 바로 TLS로 하는 TTLV입니다. 서버는 KMIP를 HTTPS 요청으로도, JSON이나 XML로도 제공할 수 있습니다. 지정하지 않으면 포트는 TLS에서처럼 5696입니다. 서버의 HTTPS 포트는 다를 수 있습니다(Cosmian KMS: 9998):"
 
 #: docs/python/connecting.md
 msgid "Send each message in an HTTPS POST request."
-msgstr ""
+msgstr "메시지마다 HTTPS POST 요청으로 보냅니다."
 
 #: docs/python/connecting.md
 msgid "The path of those requests. It turns `https` on by itself."
-msgstr ""
+msgstr "그 요청의 경로. 이것만으로 `https`가 켜집니다."
 
 #: docs/python/connecting.md
 msgid "`Encoding.JSON` or `Encoding.XML`."
@@ -915,71 +915,71 @@ msgstr "`Encoding.JSON` 또는 `Encoding.XML`."
 
 #: docs/python/connecting.md
 msgid "The test server answers KMIP 3.0 over HTTPS; a real one answers what it offers. TTLV is the encoding every KMIP server must have; JSON and XML are optional, and a server may take them only over HTTPS. Talking TTLV over TLS to an HTTPS port, or the reverse, fails in ways that do not say so at once ([troubleshooting](1))."
-msgstr ""
+msgstr "테스트 서버는 HTTPS로 KMIP 3.0에 응답하며, 실제 서버는 자신이 제공하는 것에 응답합니다. TTLV는 모든 KMIP 서버에 있어야 하는 인코딩입니다. JSON과 XML은 선택적이며, 서버는 이들을 HTTPS로만 받을 수도 있습니다. HTTPS 포트에 TLS로 TTLV를 쓰거나 그 반대로 하면, 바로 그렇다고 말하지 않는 방식으로 실패합니다([문제 해결](1))."
 
 #: docs/python/connecting.md
 msgid "By default the client writes and reads what KMIP says, which every server that follows the standard understands. Where KMIP allows two forms (a mask by the names of its bits or as a number, in JSON and XML), or a server does not follow it, a setting of `Options` chooses ([settings](1)). What a server the library knows needs is its **profile**: a product at a version, `Profile.find(\"Cosmian KMS\", \"5.30.0\")`, given as `Options.profile`."
-msgstr ""
+msgstr "기본적으로 클라이언트는 KMIP가 정한 대로 쓰고 읽으며, 표준을 따르는 모든 서버가 이를 이해합니다. KMIP가 두 형식을 허용하는 곳(JSON과 XML에서 비트의 이름으로 된 마스크나 숫자로 된 마스크)이나 서버가 KMIP를 따르지 않는 곳에서는 `Options`의 설정이 고릅니다([설정](1)). 라이브러리가 아는 서버에 필요한 것이 그 **프로필**입니다. 한 버전의 제품이며, `Profile.find(\"Cosmian KMS\", \"5.30.0\")`을 `Options.profile`로 줍니다."
 
 #: docs/python/connecting.md
 msgid "A program that talks to several servers gives each client its own options, and the code that uses them is the same; it never asks which server it talks to:"
-msgstr ""
+msgstr "여러 서버와 통신하는 프로그램은 클라이언트마다 자체 옵션을 주며, 이를 사용하는 코드는 같습니다. 어느 서버와 통신하는지 절대 묻지 않습니다:"
 
 #: docs/python/connecting.md
 msgid "Four levels decide what a message uses, the most specific first: a [`Call`](1) (or the [`Batch`](2)), then `Options`, then the profile, then the standard. A field of `Options` set with a profile comes before what the profile says for it; `call=Call(mask_names=MaskNames.BY_NAME)` changes one request only."
-msgstr ""
+msgstr "메시지가 무엇을 사용할지는 네 단계가 정하며, 가장 구체적인 것이 먼저입니다: [`Call`](1)(또는 [`Batch`](2)), 그다음 `Options`, 프로필, 표준. 프로필과 함께 설정한 `Options`의 필드는 프로필이 그에 대해 말하는 것보다 우선합니다. `call=Call(mask_names=MaskNames.BY_NAME)`은 요청 하나만 바꿉니다."
 
 #: docs/python/connecting.md
 msgid "The whole program, `examples/profiles.py`: two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, the same code for both, and one request with a setting of its own. It is the same program in every language ([profiles.md](1)), and runs against the test server of the repository, its HTTPS port as the second server ([the examples](2)):"
-msgstr ""
+msgstr "전체 프로그램 `examples/profiles.py`: 서버 두 개, 하나는 KMIP가 정한 대로, 하나는 Cosmian KMS 5.30.0의 프로필로, 둘에 같은 코드, 그리고 자체 설정이 있는 요청 하나. 모든 언어에서 같은 프로그램이며([profiles.md](1)), 저장소의 테스트 서버를 상대로 그 HTTPS 포트를 두 번째 서버로 삼아 실행합니다([예제](2)):"
 
 #: docs/python/connecting.md
 msgid "`Profile.find` knows only the versions a profile was prepared for: another is `InvalidArgument`, whose message names the ones it knows ([troubleshooting](1)). Which profiles exist, what each sets and why, and the same names in the other languages: [profiles.md](2)."
-msgstr ""
+msgstr "`Profile.find`는 프로필이 준비된 버전만 압니다. 다른 버전은 메시지가 아는 것을 말하는 `InvalidArgument`입니다([문제 해결](1)). 어떤 프로필이 있는지, 각각 무엇을 왜 설정하는지, 다른 언어에서의 같은 이름: [profiles.md](2)."
 
 #: docs/python/connecting.md
 msgid "A program that does not know which server it talks to can ask it. `client.detect_profile()` sends one *Query* (*Query Server Information*) and gives a `DetectedProfile`: what the server says it is, and the profile there is for it, built in or [loaded](1) ([profiles.md](2)). **It only suggests**: the connection goes on exactly as it was, no setting changes, and no connection ever asks this by itself. The program decides whether to connect again with the profile:"
-msgstr ""
+msgstr "어떤 서버와 통신하는지 모르는 프로그램은 서버에 물을 수 있습니다. `client.detect_profile()`은 *Query* 하나(*Query Server Information*)를 보내고 `DetectedProfile`을 줍니다. 서버가 자신이 무엇이라고 말하는지와, 내장되었거나 [불러온](1), 그에 맞는 프로필이 있습니다([profiles.md](2)). **제안만 합니다.** 연결은 정확히 있던 그대로 계속되고, 어떤 설정도 바뀌지 않으며, 어떤 연결도 스스로 이를 묻는 일은 절대 없습니다. 그 프로필로 다시 연결할지는 프로그램이 정합니다:"
 
 #: docs/python/connecting.md
 msgid "What the server wrote, without the spaces around it; `None` for what it did not say."
-msgstr ""
+msgstr "앞뒤 공백을 뺀, 서버가 쓴 것. 말하지 않은 것은 `None`."
 
 #: docs/python/connecting.md
 msgid "The *Server Version*, when it is `major.minor.patch` (`\"5.30.0\"`); `None` otherwise."
-msgstr ""
+msgstr "`major.minor.patch`일 때(`\"5.30.0\"`) *Server Version*. 그 밖에는 `None`."
 
 #: docs/python/connecting.md
 msgid "The product a profile recognises in the answer (`\"Cosmian KMS\"`), or `None`."
-msgstr ""
+msgstr "프로필이 응답에서 알아본 제품(`\"Cosmian KMS\"`), 또는 `None`."
 
 #: docs/python/connecting.md
 msgid "The profiles prepared for that product at that version, loaded ones first, as a tuple; `profile` is the first, or `None`. Mostly one."
-msgstr ""
+msgstr "그 버전의 그 제품을 위해 준비된 프로필의 튜플. 불러온 것이 먼저. `profile`은 첫 번째 것, 또는 `None`. 대부분 하나입니다."
 
 #: docs/python/connecting.md
 msgid "When there is none for that version, the profile of the nearest **older** one, or `None`. Never a profile for this server: a newer server may have fixed what it works around, or broken something else. Only the program can decide to try it."
-msgstr ""
+msgstr "그 버전의 것이 없을 때, 가장 가까운 **더 오래된** 버전의 프로필, 또는 `None`. 절대 이 서버를 위한 프로필이 아닙니다. 더 새로운 서버는 프로필이 우회하는 것을 고쳤거나 다른 것을 망가뜨렸을 수 있습니다. 시도할지는 프로그램만 정할 수 있습니다."
 
 #: docs/python/connecting.md
 msgid "A frozen dataclass: a copy, with nothing to close. A refusal of *Query*, or an answer that cannot be read, is a `KmipError`, as for any call. `await async_pool.detect_profile()` does the same on an `AsyncPool`. With an answer to *Query* the program already has (from a `Pool`, or a *Query* of its own), `Profile.identify(answer)` gives the same: only *Vendor Identification* and *Server Information* are read."
-msgstr ""
+msgstr "고정된(frozen) 데이터 클래스: 닫을 것이 없는 사본입니다. *Query*의 거부나 읽을 수 없는 응답은 다른 모든 호출처럼 `KmipError`입니다. `await async_pool.detect_profile()`은 `AsyncPool`에서 같은 일을 합니다. 프로그램에 이미 *Query*의 응답이 있으면(`Pool`에서, 또는 자체 *Query*에서) `Profile.identify(answer)`가 같은 것을 줍니다. *Vendor Identification*과 *Server Information*만 읽습니다."
 
 #: docs/python/connecting.md
 msgid "How each profile recognises its product is `profile.identifies`: a `ProfileIdentity` with the `vendor_identification` (`\"cosmian\"`), the `server_name` and `product_name` it compares (`None` when it does not), and where the version is read, `version_from` (`VersionFrom.SERVER_VERSION`, or the number of a place this package does not name, from a newer library); `None` for a profile that cannot be detected. Texts are compared whole, without regard to ASCII case."
-msgstr ""
+msgstr "프로필마다 제품을 알아보는 방법은 `profile.identifies`입니다. `vendor_identification`(`\"cosmian\"`), 비교하는 `server_name`과 `product_name`(비교하지 않으면 `None`), 그리고 버전을 읽는 곳인 `version_from`(`VersionFrom.SERVER_VERSION`, 또는 더 새로운 라이브러리에서 온, 이 패키지에 이름이 없는 곳의 번호)이 있는 `ProfileIdentity`이며, 감지할 수 없는 프로필이면 `None`입니다. 텍스트는 ASCII 대소문자를 구별하지 않고 전체를 비교합니다."
 
 #: docs/python/connecting.md
 msgid "Load the profile in the file (a `str` or a `pathlib.Path`), or in the text, and give it at that version."
-msgstr ""
+msgstr "파일(`str`이나 `pathlib.Path`)이나 텍스트에 있는 프로필을 불러오고 그 버전의 것을 줍니다."
 
 #: docs/python/connecting.md
 msgid "Whether a profile is built into the library (`False`: loaded), and where what it sets was measured (the `source` of its file)."
-msgstr ""
+msgstr "프로필이 라이브러리에 내장되어 있는지(`False`: 불러옴), 그리고 설정하는 것을 어디에서 측정했는지(파일의 `source`)."
 
 #: docs/python/connecting.md
 msgid "**The file is checked as strictly as a built-in profile**: a file may come from anyone. A refusal is `InvalidArgument` whose message names the file and, for what is wrong in its text, the line, the column and the key (`the profile acme-kms.yaml was refused: line 14, column 12: settings[0].value: ...`); a file that cannot be read, or a version it does not have, is the same. A version the file does not have leaves the profile loaded, at the versions it has."
-msgstr ""
+msgstr "파일은 누구에게서든 올 수 있으므로 **내장된 프로필만큼 엄격하게 확인합니다.** 거부는 `InvalidArgument`이며, 메시지는 파일을, 텍스트에 잘못된 것이 있으면 줄, 열, 키를 말합니다(`the profile acme-kms.yaml was refused: line 14, column 12: settings[0].value: ...`). 읽을 수 없는 파일이나 파일에 없는 버전도 같습니다. 파일에 없는 버전이면 프로필은 있는 버전으로 불러온 상태로 남습니다."
 
 #: docs/python/connecting.md
 msgid "**A loaded profile belongs to the library** for as long as the program runs: `Profile.find`, `Profile.all()` (after the built-in ones), `detect_profile()` and the hints of the errors see it as they see the built-in ones. It is never freed nor changed, and can be used from any thread."
@@ -991,63 +991,63 @@ msgstr "**프로필은 [서버 호환성](1)의 설정만 설정합니다.** TLS
 
 #: docs/python/connecting.md
 msgid "Every connection made with the options sends them: those of a `Pool` or an `AsyncPool`, and those opened again after a failure. `credentials` is in the options from 1.4.0 on. `add_credential` is for a credential the program gets later, such as the ticket of a *Login*."
-msgstr ""
+msgstr "이 옵션으로 만든 모든 연결이 이를 보냅니다: `Pool`이나 `AsyncPool`의 연결과, 실패한 뒤 다시 연 연결. `credentials`는 1.4.0부터 옵션에 있습니다. `add_credential`은 *Login*의 티켓처럼 프로그램이 나중에 얻는 자격 증명을 위한 것입니다."
 
 #: docs/python/connecting.md
 msgid "`remove_credential` removes every credential equal to the one given, added this way or given in the options. A program does this with the ticket of a *Login* after its *Logout*. An `AsyncPool` has both methods too, for every task that shares it ([changing the pool](1)). With a `Pool`, a credential is added to each client it lends, where it lasts until the client is given back."
-msgstr ""
+msgstr "`remove_credential`은 이렇게 추가했든 옵션에서 주었든, 준 것과 같은 자격 증명을 모두 제거합니다. 프로그램은 *Logout* 뒤에 *Login*의 티켓에 이를 합니다. `AsyncPool`에도 이를 공유하는 모든 태스크에 적용되는 두 메서드가 있습니다([풀 바꾸기](1)). `Pool`에서는 빌려주는 클라이언트마다 자격 증명을 추가하며, 클라이언트를 돌려줄 때까지 유지됩니다."
 
 #: docs/python/connecting.md
 msgid "`username` and `password` make a *Username and Password* credential sent in the header of every request, besides the client certificate (most servers want the certificate in any case). Neither the password nor `credentials` is in the `repr` of `Options`, and a trace or a preview shows `(hidden)` in the place of the password."
-msgstr ""
+msgstr "`username`과 `password`는 클라이언트 인증서 외에 모든 요청의 헤더에 보내는 *Username and Password* 자격 증명을 만듭니다(대부분의 서버는 어떤 경우에든 인증서를 요구함). 비밀번호도 `credentials`도 `Options`의 `repr`에 없으며, 트레이스나 미리 보기는 비밀번호 자리에 `(hidden)`을 보여 줍니다."
 
 #: docs/python/connecting.md
 msgid "empty (the default)"
-msgstr ""
+msgstr "비어 있음(기본값)"
 
 #: docs/python/connecting.md
 msgid "Asks the server (*Discover Versions*) and speaks the first of its list that the client has too (2.0, 2.1 or 3.0)."
-msgstr ""
+msgstr "서버에 묻고(*Discover Versions*) 그 목록에서 클라이언트에도 있는(2.0, 2.1, 3.0) 첫 번째 것을 사용합니다."
 
 #: docs/python/connecting.md
 msgid "Agrees on the first of the server's list that is one of those."
-msgstr ""
+msgstr "서버의 목록에서 이들 중 하나인 첫 번째 것으로 협상합니다."
 
 #: docs/python/connecting.md
 msgid "Speaks that one, without asking: for a server that does not answer *Discover Versions*."
-msgstr ""
+msgstr "묻지 않고 그것을 사용합니다: *Discover Versions*에 응답하지 않는 서버를 위한 것."
 
 #: docs/python/connecting.md
 msgid "`client.version` is the version agreed, a `Version`: `str()` and an f-string write it as people do (`2.1`), and it is a number too, `Version.V2_1` being `0x0201` (the major in the high byte, the minor in the low). Every request is then checked against that version before it is sent, and what it does not have is refused as `InvalidRequest` with `is_not_in_version` ([versioning](1)). A server that speaks none of them raises `NoCommonVersion`."
-msgstr ""
+msgstr "`client.version`은 협상한 버전이며 `Version`입니다. `str()`과 f-string은 사람이 쓰는 대로 씁니다(`2.1`). 숫자이기도 하며 `Version.V2_1`은 `0x0201`입니다(상위 바이트에 주 버전, 하위 바이트에 부 버전). 그 뒤 모든 요청을 보내기 전에 그 버전에 대해 확인하며, 버전에 없는 것은 `is_not_in_version`인 `InvalidRequest`로 거부합니다([버전](1)). 이들 중 하나도 쓰지 않는 서버이면 `NoCommonVersion`을 일으킵니다."
 
 #: docs/python/connecting.md
 msgid "A server may list versions the library does not speak (1.4): each is a `Version` too, named `V1_4`, written `1.4`. To ask for some versions only, `client.discover_versions(protocol_versions=[Item.protocol_version(Version.V2_1)])`."
-msgstr ""
+msgstr "서버는 라이브러리가 쓰지 않는 버전(1.4)을 나열할 수 있습니다. 각각 역시 `Version`이고, 이름은 `V1_4`이며 `1.4`로 씁니다. 일부 버전만 물으려면 `client.discover_versions(protocol_versions=[Item.protocol_version(Version.V2_1)])`."
 
 #: docs/python/connecting.md
 msgid "How long to wait for each read and write (a request, each read of its answer) and for the whole TLS handshake, in milliseconds; also for the connection to open when `connect_timeout_ms` is not set. Negative: forever."
-msgstr ""
+msgstr "읽기와 쓰기마다(요청 하나, 그 응답의 읽기마다), 그리고 TLS 핸드셰이크 전체를 기다리는 시간. 밀리초. `connect_timeout_ms`를 설정하지 않았으면 연결이 열리기를 기다리는 시간이기도 함. 음수: 영원히."
 
 #: docs/python/connecting.md
 msgid "How long to wait for the connection to open (TCP, for each address of the host). When set, it is what opening waits, and `timeout_ms` what everything after it waits ([which wins](1))."
-msgstr ""
+msgstr "연결이 열리기를 기다리는 시간(TCP, 호스트의 주소마다). 설정하면 여는 데는 이것이, 그 뒤의 모든 것에는 `timeout_ms`가 적용됩니다([어느 것이 우선하는지](1))."
 
 #: docs/python/connecting.md
 msgid "`None`: 120 seconds"
-msgstr ""
+msgstr "`None`: 120초"
 
 #: docs/python/connecting.md
 msgid "The longest a whole exchange may take (a request and its whole answer), against a server that answers a few bytes at a time; `TimeoutFailure` when it passes. Negative: no bound beyond `timeout_ms`."
-msgstr ""
+msgstr "한 번에 몇 바이트씩 응답하는 서버에 대비해, 교환 전체(요청과 그 응답 전체)에 걸릴 수 있는 최대 시간. 지나면 `TimeoutFailure`. 음수: `timeout_ms` 외에 제한 없음."
 
 #: docs/python/connecting.md
 msgid "one more try, at once, of what only reads"
-msgstr ""
+msgstr "읽기만 하는 것을 즉시 한 번 더 시도"
 
 #: docs/python/connecting.md
 msgid "When to send a request again after the connection failed (`Retry`)."
-msgstr ""
+msgstr "연결이 실패한 뒤 요청을 다시 보내는 경우(`Retry`)."
 
 #: docs/python/connecting.md
 msgid "`None`: one attempt"
@@ -1055,79 +1055,79 @@ msgstr "`None`: 한 번만 시도"
 
 #: docs/python/connecting.md
 msgid "How many more times `Client(options)` (and a pool, when it opens a connection) tries to open the first connection, and the waits (`Retry`; its `also` means nothing here): for a server that is starting or restarting ([connecting to a server that is not ready](1))."
-msgstr ""
+msgstr "`Client(options)`(와 연결을 여는 풀)가 첫 연결 열기를 몇 번 더 시도하는지와 그 대기 시간(`Retry`. 그 `also`는 여기서 아무 의미가 없음): 시작하거나 다시 시작하고 있는 서버를 위한 것([준비되지 않은 서버에 연결하기](1))."
 
 #: docs/python/connecting.md
 msgid "One connection kept open, or one per request (`Connection.PER_REQUEST`)."
-msgstr ""
+msgstr "열어 두는 연결 하나, 또는 요청마다 하나(`Connection.PER_REQUEST`)."
 
 #: docs/python/connecting.md
 msgid "A connection the server closed while it was idle, or that failed in an earlier request, is opened again by the next request, speaking the version agreed the first time. A request that may have reached the server is sent again only if it only reads, unless `Retry.also` names its operation:"
-msgstr ""
+msgstr "사용하지 않는 동안 서버가 닫은 연결이나 앞선 요청에서 실패한 연결은 다음 요청이 처음에 협상한 버전을 쓰며 다시 엽니다. 서버에 도달했을 수 있는 요청은 읽기만 할 때만 다시 보내며, `Retry.also`가 그 작업을 지정했으면 예외입니다:"
 
 #: docs/python/connecting.md
 msgid "What is sent again and why, and how waits add up, is the same in every language: [connections.md](1). A blocking call cannot be interrupted from Python, not even by Ctrl+C: the timeout is what bounds it ([concurrency](2))."
-msgstr ""
+msgstr "무엇을 왜 다시 보내는지와 대기 시간이 더해지는 방식은 모든 언어에서 같습니다: [connections.md](1). 블로킹 호출은 Ctrl+C로도 Python에서 중단할 수 없습니다. 이를 제한하는 것은 타임아웃입니다([동시성](2))."
 
 #: docs/python/connecting.md
 msgid "A `Client` is closed by the end of its `with` block or by `close()`; a closed client raises `ValueError` on the next call, and closing again does nothing. A client nobody closed is closed when it is garbage collected. What closing waits for, and what happens at the exit of the interpreter, is in [safety](1)."
-msgstr ""
+msgstr "`Client`는 `with` 블록의 끝이나 `close()`가 닫습니다. 닫힌 클라이언트는 다음 호출에서 `ValueError`를 일으키며, 다시 닫으면 아무 일도 하지 않습니다. 아무도 닫지 않은 클라이언트는 가비지 수집될 때 닫힙니다. 닫기가 무엇을 기다리는지와 인터프리터가 끝날 때 일어나는 일은 [안전](1)에 있습니다."
 
 #: docs/python/connecting.md
 msgid "`Client.over(transport, version)` makes a client that hands each message, as TTLV bytes, to an object of the program's, to carry KMIP over something the library does not have (a tunnel, a message queue, a test double):"
-msgstr ""
+msgstr "`Client.over(transport, version)`은 라이브러리에 없는 것(터널, 메시지 큐, 테스트 대역) 위에서 KMIP를 전달하도록, 메시지마다 TTLV 바이트로 프로그램의 객체에 넘기는 클라이언트를 만듭니다:"
 
 #: docs/python/connecting.md
 msgid "`exchange(request: bytes) -> bytes` is the `Transport` protocol. An exception it raises fails that request as a `ConnectionFailure` whose message is the exception's text. It runs on the thread of the call."
-msgstr ""
+msgstr "`exchange(request: bytes) -> bytes`는 프로토콜 `Transport`입니다. 이것이 일으킨 예외는 메시지가 예외의 텍스트인 `ConnectionFailure`로 그 요청을 실패하게 합니다. 호출한 스레드에서 실행됩니다."
 
 #: docs/python/connecting.md
 msgid "`request` is an immutable `bytes` with the whole message, key material included, and nothing can erase it: it stays in memory until the collector takes it. The same holds for the `bytes` `exchange` returns ([what is erased](1))."
-msgstr ""
+msgstr "`request`는 키 자료까지 포함한 메시지 전체가 있는 불변 `bytes`이며 아무것도 이를 지울 수 없습니다. 컬렉터가 가져갈 때까지 메모리에 남습니다. `exchange`가 반환하는 `bytes`도 그렇습니다([지우는 것](1))."
 
 #: docs/python/connecting.md
 msgid "`close()` is optional. It is called once: when the client is closed, or as soon as an exchange fails."
-msgstr ""
+msgstr "`close()`는 선택적입니다. 한 번 호출됩니다: 클라이언트를 닫을 때, 또는 교환이 실패하는 즉시."
 
 #: docs/python/connecting.md
 msgid "`version` is the KMIP version to speak, or `None` to ask the server with a first exchange."
-msgstr ""
+msgstr "`version`은 사용할 KMIP 버전이거나, 첫 교환으로 서버에 묻는 `None`입니다."
 
 #: docs/python/connecting.md
 msgid "Such a client reconnects nothing and sends nothing twice: the transport is what it was given. Once an exchange fails (`exchange` raises, or returns something that is not bytes), the transport is closed at once (its `close`, if it has one), since a late answer must not be read as the answer to the next request; every later call raises `ConnectionFailure` without sending anything. Make a new client over a new transport then. Bytes that come back keep the transport, even bytes that cannot be read as a response (the call raises `InvalidResponse`)."
-msgstr ""
+msgstr "이런 클라이언트는 아무것도 다시 연결하지 않고 아무것도 두 번 보내지 않습니다. 전송 계층은 받은 것이기 때문입니다. 교환이 실패하면(`exchange`가 예외를 일으키거나 바이트가 아닌 것을 반환함), 늦은 응답을 다음 요청의 응답으로 읽어서는 안 되므로 전송 계층을 (`close`가 있으면 이를 호출해) 바로 닫습니다. 이후의 모든 호출은 아무것도 보내지 않고 `ConnectionFailure`를 일으킵니다. 그때는 새 전송 계층 위에 새 클라이언트를 만드세요. 돌아온 바이트는 응답으로 읽을 수 없는 것이어도 전송 계층을 유지합니다(호출은 `InvalidResponse`를 일으킴)."
 
 #: docs/python/connecting.md
 msgid "`exchange` cannot use the client that called it (`RuntimeError`)."
-msgstr ""
+msgstr "`exchange`는 자신을 호출한 클라이언트를 사용할 수 없습니다(`RuntimeError`)."
 
 #: docs/python/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `raise kmipkit.ConfigurationError(why)`. The call raises one too, whose `nothing_was_sent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr ""
+msgstr "무언가를 쓰기 전에 보낼 수 없음을 알게 된 전송 계층(터널에 너무 큰 메시지, 아직 열리지 않은 터널)은 `raise kmipkit.ConfigurationError(why)`로 그렇다고 알립니다. 호출도 `nothing_was_sent`가 참인 것을 일으킵니다. 전송 계층은 닫지 않으며 다음 호출이 이를 사용합니다. 1.5.0부터."
 
 #: docs/python/connecting.md
 msgid "Attribute or method"
-msgstr ""
+msgstr "속성 또는 메서드"
 
 #: docs/python/connecting.md
 msgid "A `TlsDetails`: what TLS agreed on for the connection the transport opened, for `client.tls_details`. Read each time that is."
-msgstr ""
+msgstr "`TlsDetails`: 전송 계층이 연 연결에서 TLS가 합의한 것. `client.tls_details`를 위한 것이며, 그것을 읽을 때마다 읽습니다."
 
 #: docs/python/connecting.md
 msgid "Called before `exchange` for a call with `Call.exchange_timeout_ms`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns True."
-msgstr ""
+msgstr "`Call.exchange_timeout_ms`가 있는 호출에서 `exchange` 전에, 그 교환에 걸릴 수 있는 시간(음수: 제한 없음)으로 호출됩니다. 라이브러리가 `exchange`를 중단할 수 없으므로 전송 계층이 이를 지키고 True를 반환합니다."
 
 #: docs/python/connecting.md
 msgid "Such a call raises `ConfigurationError`, nothing sent"
-msgstr ""
+msgstr "그런 호출은 `ConfigurationError`를 일으키며, 아무것도 보내지 않음"
 
 #: docs/python/connecting.md
 msgid "The next request of the server (None: it closed the connection) and the response to it, for [`client.serve`](1)."
-msgstr ""
+msgstr "[`client.serve`](1)를 위한, 서버의 다음 요청(None: 연결을 닫았음)과 그에 대한 응답."
 
 #: docs/python/connecting.md
 msgid "`serve` raises `ConfigurationError`, nothing sent"
-msgstr ""
+msgstr "`serve`가 `ConfigurationError`를 일으키며, 아무것도 보내지 않음"
 
 #: docs/python/connecting.md
 msgid "`max_message_size` and `max_depth`"
@@ -1139,63 +1139,63 @@ msgstr "스트림 위의 전송은 응답의 처음 8바이트를 읽고, 전체
 
 #: docs/python/connecting.md
 msgid "For an `AsyncPool` there is `AsyncTransport`, whose `exchange` is a coroutine, with the same `encoding` and `tls_details`. The pool keeps the time of each call itself, and tells it to `limit_next_exchange(timeout_ms)`, which returns nothing here: [over a transport of your own](1)."
-msgstr ""
+msgstr "`AsyncPool`에는 `exchange`가 코루틴인 `AsyncTransport`가 있으며, `encoding`과 `tls_details`는 같습니다. 호출마다의 시간은 풀이 직접 재고, 여기서는 아무것도 반환하지 않는 `limit_next_exchange(timeout_ms)`에 이를 알려 줍니다: [자체 전송 계층 위에서](1)."
 
 #: docs/python/requests.md
 msgid "How KMIP looks in Python"
-msgstr ""
+msgstr "Python에서 보는 KMIP"
 
 #: docs/python/requests.md
 msgid "What a request and a response are made of, and how each piece of KMIP is written in Python: fields, identifiers, numbers, bytes, attributes, items and the constants of the specification. The task guides use all of it."
-msgstr ""
+msgstr "요청과 응답이 무엇으로 되어 있는지, KMIP의 부분마다 Python에서 어떻게 쓰는지 설명합니다: 필드, 식별자, 숫자, 바이트, 속성, 항목, 명세의 상수. 작업별 가이드는 이를 모두 사용합니다."
 
 #: docs/python/requests.md
 msgid "Build a request first, send it later; the request form, and when to use it"
-msgstr ""
+msgstr "먼저 요청을 만들고 나중에 보내기. 요청 형식과 이를 사용할 때"
 
 #: docs/python/requests.md
 msgid "Write a request as a Rust program does"
-msgstr ""
+msgstr "Rust 프로그램처럼 요청 작성하기"
 
 #: docs/python/requests.md
 msgid "[More than the fields: `Call`](1)"
-msgstr ""
+msgstr "[필드 외의 것: `Call`](1)"
 
 #: docs/python/requests.md
 msgid "Have mypy check all of it"
-msgstr ""
+msgstr "mypy로 모두 확인하기"
 
 #: docs/python/requests.md
 msgid "[Types](1)"
-msgstr ""
+msgstr "[타입](1)"
 
 #: docs/python/requests.md
 msgid "Every operation has a request class and a response class in `kmipkit.operations` (`CreateRequest`, `CreateResponse`), generated from the same declarations as the Rust and C ones: the fields have the names of the specification in snake case, and each class's docstring says what each field is. A method of the client takes the request's fields as keyword arguments, and those of the Rust client's shortcuts also by position, in the order of the Rust call and required as there (`client.encrypt(key, data)`: [shortcuts](1)); the response is a frozen dataclass."
-msgstr ""
+msgstr "모든 작업에는 Rust와 C의 것과 같은 선언에서 생성된 요청 클래스와 응답 클래스가 `kmipkit.operations`에 있습니다(`CreateRequest`, `CreateResponse`). 필드의 이름은 명세의 것을 snake case로 쓴 것이며, 클래스마다 docstring이 필드마다 무엇인지 말합니다. 클라이언트의 메서드는 요청의 필드를 키워드 인수로 받고, Rust 클라이언트의 단축 호출에 있는 것은 위치로도, Rust 호출의 순서대로, 거기서처럼 필수로 받습니다(`client.encrypt(key, data)`: [단축 호출](1)). 응답은 고정된(frozen) 데이터 클래스입니다."
 
 #: docs/python/requests.md
 msgid "`str`, or an `Id` ([below](1))"
-msgstr ""
+msgstr "`str`이나 `Id`([아래](1))"
 
 #: docs/python/requests.md
 msgid "`str` (an `Id` only for the forms that are not text)"
-msgstr ""
+msgstr "`str`(텍스트가 아닌 형식일 때만 `Id`)"
 
 #: docs/python/requests.md
 msgid "`int`: the enumerations of `kmipkit.constants` are `IntEnum` and `IntFlag`. `0` (or `None` where the field is optional) is \"not given\"."
-msgstr ""
+msgstr "`int`: `kmipkit.constants`의 열거형은 `IntEnum`과 `IntFlag`입니다. `0`(필드가 선택적인 곳에서는 `None`)은 \"주지 않음\"입니다."
 
 #: docs/python/requests.md
 msgid "`int`, or `None` if absent. A plain `int`, not the enumeration: compare with it (`== ObjectType.SYMMETRIC_KEY`) or name it with `value_name`."
-msgstr ""
+msgstr "`int`, 없으면 `None`. 열거형이 아니라 평범한 `int`입니다. 열거형과 비교하거나(`== ObjectType.SYMMETRIC_KEY`) `value_name`으로 이름을 얻으세요."
 
 #: docs/python/requests.md
 msgid "A boolean"
-msgstr ""
+msgstr "불리언"
 
 #: docs/python/requests.md
 msgid "`bool`, or `None` for \"not given\""
-msgstr ""
+msgstr "`bool`, \"주지 않음\"은 `None`"
 
 #: docs/python/requests.md
 msgid "`bool` or `None`"
@@ -1207,11 +1207,11 @@ msgstr "`str` 또는 `None`"
 
 #: docs/python/requests.md
 msgid "Bytes (*Data*, *IV/Counter/Nonce*...)"
-msgstr ""
+msgstr "바이트(*Data*, *IV/Counter/Nonce*...)"
 
 #: docs/python/requests.md
 msgid "`bytes`, `bytearray` or `memoryview`; *Data* can also be a `DataSource` in a batch ([batches](1))"
-msgstr ""
+msgstr "`bytes`, `bytearray`, `memoryview`. *Data*는 배치에서 `DataSource`일 수도 있음([배치](1))"
 
 #: docs/python/requests.md
 msgid "`bytes` or `None`"
@@ -1219,19 +1219,19 @@ msgstr "`bytes` 또는 `None`"
 
 #: docs/python/requests.md
 msgid "`int`: seconds since 1970-01-01 UTC"
-msgstr ""
+msgstr "`int`: UTC로 1970-01-01부터의 초"
 
 #: docs/python/requests.md
 msgid "A structure (*Cryptographic Parameters*, *Revocation Reason*...)"
-msgstr ""
+msgstr "구조체(*Cryptographic Parameters*, *Revocation Reason*...)"
 
 #: docs/python/requests.md
 msgid "The object (*Symmetric Key*, *Certificate*...)"
-msgstr ""
+msgstr "객체(*Symmetric Key*, *Certificate*...)"
 
 #: docs/python/requests.md
 msgid "any sequence (`list`, `tuple`)"
-msgstr ""
+msgstr "아무 시퀀스(`list`, `tuple`)"
 
 #: docs/python/requests.md
 msgid "a `tuple`"
@@ -1239,31 +1239,31 @@ msgstr "`tuple`"
 
 #: docs/python/requests.md
 msgid "Every response also has `raw_ttlv`, `raw_json` and `raw_xml` (the whole message as it arrived, in the encoding of the connection; the others are `None`), `extensions` (the fields with a vendor's tag) and `unread_attributes` (what a lenient client could not read: [settings](1)). None of them is in the `repr` of the response."
-msgstr ""
+msgstr "모든 응답에는 `raw_ttlv`, `raw_json`, `raw_xml`(도착한 그대로의, 연결의 인코딩으로 된 메시지 전체. 나머지는 `None`), `extensions`(벤더의 태그가 있는 필드), `unread_attributes`(너그러운 클라이언트가 읽을 수 없었던 것: [설정](1))도 있습니다. 어느 것도 응답의 `repr`에 없습니다."
 
 #: docs/python/requests.md
 msgid "What a request holds is read when it is sent: the same request can be changed and sent again. What a response holds was copied into Python when it arrived, so it stays valid after the client is closed. A zero byte in a text of the server is U+FFFD there; an `Item` has the text whole."
-msgstr ""
+msgstr "요청에 있는 것은 보낼 때 읽으므로, 같은 요청을 바꿔 다시 보낼 수 있습니다. 응답에 있는 것은 도착할 때 Python으로 복사했으므로 클라이언트를 닫은 뒤에도 유효합니다. 서버의 텍스트에 있는 0 바이트는 거기서 U+FFFD이며, `Item`에는 텍스트가 온전히 있습니다."
 
 #: docs/python/requests.md
 msgid "Almost every identifier is the text a server returned, given and received as a `str`. The other forms the specification allows are made by `Id`:"
-msgstr ""
+msgstr "거의 모든 식별자는 서버가 반환한 텍스트이며 `str`로 주고받습니다. 명세가 허용하는 다른 형식은 `Id`로 만듭니다:"
 
 #: docs/python/requests.md
 msgid "In a batch, the object of the request before ([batches](1)). `Id.placeholder(value)` gives another value of the *Unique Identifier* enumeration (`UniqueIdentifier`)."
-msgstr ""
+msgstr "배치에서 바로 앞 요청의 객체([배치](1)). `Id.placeholder(value)`는 *Unique Identifier* 열거형(`UniqueIdentifier`)의 다른 값을 줍니다."
 
 #: docs/python/requests.md
 msgid "In a batch, the `n`th identifier of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "배치에서 0부터 세어 배치의 `n`번째 식별자. 음수는 거꾸로 셉니다."
 
 #: docs/python/requests.md
 msgid "KMIP 3.0: a *Reference*."
-msgstr ""
+msgstr "KMIP 3.0: *Reference*."
 
 #: docs/python/requests.md
 msgid "KMIP 3.0: the object whose *Name* is the text."
-msgstr ""
+msgstr "KMIP 3.0: *Name*이 그 텍스트인 객체."
 
 #: docs/python/requests.md
 msgid "`None` as the identifier of a [shortcut](1) (`client.destroy(None)`, `batch.get(None)`) is a `TypeError`: without an identifier, in a batch, the server takes the object of the request before. Write `Id.placeholder()` when it is what you mean. An empty text is sent as it is, and the server says that there is no such object. `certify` takes `None` with a `certificate_request_value`, which has the key in it. A request object is sent as written, and so is an operation whose fields are all optional (`client.archive()`): without an identifier, the server uses the placeholder. `None` as the data is a `TypeError` too, and `b\"\"` is no data. It is right where the call gives a digest (`digested_data`) or says that it is a part of a longer operation (`correlation_value`, `init_indicator`, `final_indicator`)."
@@ -1271,131 +1271,131 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "An `Id` is a frozen dataclass of `kind` (`IdKind.TEXT`, `IdKind.REFERENCE`, `IdKind.NAME`, `IdKind.PLACEHOLDER`, `IdKind.INDEX`), `text` and `number`; `str()` of it is its text, or its form and its number (`PLACEHOLDER:1`) when it has none. A form the KMIP version of the connection does not have is refused before it is sent ([as here](1)). Inside an item built by hand, where the library cannot know the version, `Item.unique_identifier(tag, text, client.version)` writes an identifier as that version does: a Text String before 3.0, an Identifier from 3.0."
-msgstr ""
+msgstr "`Id`는 `kind`(`IdKind.TEXT`, `IdKind.REFERENCE`, `IdKind.NAME`, `IdKind.PLACEHOLDER`, `IdKind.INDEX`), `text`, `number`의 고정된(frozen) 데이터 클래스입니다. `str()`은 그 텍스트이거나, 텍스트가 없으면 형식과 번호입니다(`PLACEHOLDER:1`). 연결의 KMIP 버전에 없는 형식은 보내기 전에 거부합니다([여기처럼](1)). 라이브러리가 버전을 알 수 없는, 직접 만드는 항목 안에서는 `Item.unique_identifier(tag, text, client.version)`이 그 버전이 쓰는 대로 식별자를 씁니다: 3.0 전에는 Text String, 3.0부터는 Identifier."
 
 #: docs/python/requests.md
 msgid "`Attributes` is a list of items, each an attribute. Its `add_*` methods check that the number is a tag and that the value is of the type and in its range (`TypeError`, `ValueError`), and return the list, so that they chain. Whether the attribute has that type in KMIP, and whether the KMIP version of the connection has the attribute, is checked when the request is sent (`InvalidRequest`, with `is_not_in_version` for the version)."
-msgstr ""
+msgstr "`Attributes`는 각각 속성인 항목의 목록입니다. `add_*` 메서드는 숫자가 태그인지, 값이 그 타입이고 범위 안에 있는지 확인하고(`TypeError`, `ValueError`), 이어서 호출할 수 있도록 목록을 반환합니다. KMIP에서 속성이 그 타입인지, 연결의 KMIP 버전에 그 속성이 있는지는 요청을 보낼 때 확인합니다(`InvalidRequest`. 버전이면 `is_not_in_version`)."
 
 #: docs/python/requests.md
 msgid "Adds an attribute whose value is"
-msgstr ""
+msgstr "값이 다음인 속성을 추가함"
 
 #: docs/python/requests.md
 msgid "an Integer (*Cryptographic Length*)"
-msgstr ""
+msgstr "Integer(*Cryptographic Length*)"
 
 #: docs/python/requests.md
 msgid "a mask (*Cryptographic Usage Mask*, with `CryptographicUsageMask`)"
-msgstr ""
+msgstr "마스크(`CryptographicUsageMask`를 쓰는 *Cryptographic Usage Mask*)"
 
 #: docs/python/requests.md
 msgid "the attribute *Cryptographic Usage Mask*: `add_mask(Tag.CRYPTOGRAPHIC_USAGE_MASK, bits)`, what `usage=` of a shortcut adds"
-msgstr ""
+msgstr "속성 *Cryptographic Usage Mask*: `add_mask(Tag.CRYPTOGRAPHIC_USAGE_MASK, bits)`. 단축 호출의 `usage=`가 추가하는 것"
 
 #: docs/python/requests.md
 msgid "a Long Integer"
-msgstr ""
+msgstr "Long Integer"
 
 #: docs/python/requests.md
 msgid "an Enumeration (*Cryptographic Algorithm*, *Object Type*, *State*)"
-msgstr ""
+msgstr "Enumeration(*Cryptographic Algorithm*, *Object Type*, *State*)"
 
 #: docs/python/requests.md
 msgid "a Boolean (*Sensitive*, *Extractable*)"
-msgstr ""
+msgstr "Boolean(*Sensitive*, *Extractable*)"
 
 #: docs/python/requests.md
 msgid "a Text String (*Object Group*)"
-msgstr ""
+msgstr "Text String(*Object Group*)"
 
 #: docs/python/requests.md
 msgid "a Date Time (*Activation Date*)"
-msgstr ""
+msgstr "Date Time(*Activation Date*)"
 
 #: docs/python/requests.md
 msgid "an Interval"
-msgstr ""
+msgstr "Interval"
 
 #: docs/python/requests.md
 msgid "any item, sent as it is: not checked against the specification. For what a server accepts that KMIP does not say, and for testing servers."
-msgstr ""
+msgstr "그대로 보내는 아무 항목: 명세에 대해 확인하지 않음. KMIP가 정하지 않았지만 서버가 받아들이는 것과, 서버를 테스트하기 위한 것입니다."
 
 #: docs/python/requests.md
 msgid "`Attributes(*items)` makes a list with copies of the items. What a response returns (`client.get_attributes(...).attributes`) reads the same way: `len()`, `attributes[i]`, iteration, `tag in attributes`, `get(tag)` (the first with that tag, or `None`), `get_all(tag)` and `name` (the text of the first *Name*). What is read is a copy: changing it does not change the list."
-msgstr ""
+msgstr "`Attributes(*items)`는 항목의 사본으로 목록을 만듭니다. 응답이 반환하는 것(`client.get_attributes(...).attributes`)도 같은 방식으로 읽습니다: `len()`, `attributes[i]`, 반복, `tag in attributes`, `get(tag)`(그 태그의 첫 번째 것, 또는 `None`), `get_all(tag)`, `name`(첫 *Name*의 텍스트). 읽은 것은 사본이므로, 바꿔도 목록은 바뀌지 않습니다."
 
 #: docs/python/requests.md
 msgid "The first attribute of that name is read, and `None` if the list has none, or has it as another type than KMIP says: its item is still there, by tag. One that is a structure raises what `from_item` does ([below](1)). The links of KMIP 3.0 (*Private Key Link*, *Next Link*...) are each an attribute that only 3.0 has; *Link* is the one of 2.0 and 2.1."
-msgstr ""
+msgstr "그 이름의 첫 번째 속성을 읽으며, 목록에 없거나 KMIP가 정한 것과 다른 타입이면 `None`입니다. 그 항목은 여전히 태그로 얻을 수 있습니다. 구조체인 것은 `from_item`이 일으키는 것을 일으킵니다([아래](1)). KMIP 3.0의 링크(*Private Key Link*, *Next Link*...)는 각각 3.0에만 있는 속성이고, *Link*는 2.0과 2.1의 것입니다."
 
 #: docs/python/requests.md
 msgid "An `Item` is a tag, a type and a value, or a structure of items: anything the specification defines. It is built with a class method per type and read with a getter per type, which returns `None` if the item is not of that type."
-msgstr ""
+msgstr "`Item`은 태그, 타입, 값이거나 항목의 구조체입니다. 명세가 정의하는 모든 것이 될 수 있습니다. 타입마다 클래스 메서드로 만들고 타입마다 getter로 읽으며, getter는 항목이 그 타입이 아니면 `None`을 반환합니다."
 
 #: docs/python/requests.md
 msgid "`Item.structure(tag, *children)`; `item.add(*children)` adds more and returns the item"
-msgstr ""
+msgstr "`Item.structure(tag, *children)`. `item.add(*children)`은 더 추가하고 항목을 반환함"
 
 #: docs/python/requests.md
 msgid "`Item.integer`, `Item.long_integer`, `Item.big_integer` (bytes of the two's complement, or an `int`)"
-msgstr ""
+msgstr "`Item.integer`, `Item.long_integer`, `Item.big_integer`(2의 보수 바이트, 또는 `int`)"
 
 #: docs/python/requests.md
 msgid "`Item.text`, `Item.bytes` (read with `get_bytes()`). The text of an item can have a zero character (`\"\\0\"`), from 1.4.0 on, but it cannot be written in XML; a text field of a request or a structure refuses one"
-msgstr ""
+msgstr "`Item.text`, `Item.bytes`(`get_bytes()`로 읽음). 1.4.0부터 항목의 텍스트에는 0 문자(`\"\\0\"`)가 있을 수 있지만 XML로는 쓸 수 없음. 요청이나 구조체의 텍스트 필드는 이를 거부함"
 
 #: docs/python/requests.md
 msgid "`Item.date_time` (seconds), `Item.date_time_extended` (microseconds), `Item.interval` (seconds)"
-msgstr ""
+msgstr "`Item.date_time`(초), `Item.date_time_extended`(마이크로초), `Item.interval`(초)"
 
 #: docs/python/requests.md
 msgid "An object's identifier, typed as a version writes it"
-msgstr ""
+msgstr "버전이 쓰는 대로의 타입인, 객체의 식별자"
 
 #: docs/python/requests.md
 msgid "`Item.decode(data, encoding, max_message_size=65536, max_depth=8)`: the most bytes read, in the three encodings, and the deepest nesting (at most 128); beyond either it raises `KmipError`. With one set, the other, or 0, is 16 MiB or 64 levels. With none, TTLV of any size and JSON and XML up to 16 MiB, nested up to 64 levels. From 1.4.0 on"
-msgstr ""
+msgstr "`Item.decode(data, encoding, max_message_size=65536, max_depth=8)`: 세 인코딩 모두에서 읽는 최대 바이트 수와 가장 깊은 중첩(최대 128). 어느 쪽이든 넘으면 `KmipError`를 일으킴. 하나를 설정하면 다른 하나나 0은 16 MiB 또는 64단계입니다. 하나도 없으면 TTLV는 크기와 관계없이, JSON과 XML은 최대 16 MiB까지, 중첩은 최대 64단계까지. 1.4.0부터"
 
 #: docs/python/requests.md
 msgid "`item.tag` (a `Tag`, or an `int` for a vendor's), `item.type` (`ItemType`)"
-msgstr ""
+msgstr "`item.tag`(`Tag`, 벤더의 것이면 `int`), `item.type`(`ItemType`)"
 
 #: docs/python/requests.md
 msgid "`get_integer()`, `get_long_integer()`, `get_enumeration()`, `get_boolean()`, `get_date_time()`, `get_interval()`, `get_text()`, `get_bytes()`; or `value`, whatever the type"
-msgstr ""
+msgstr "`get_integer()`, `get_long_integer()`, `get_enumeration()`, `get_boolean()`, `get_date_time()`, `get_interval()`, `get_text()`, `get_bytes()`. 또는 타입이 무엇이든 `value`"
 
 #: docs/python/requests.md
 msgid "`len(item)`, `item[i]`, iteration, `child(tag)` (the first directly inside), `children(tag)` (all of them), `find(tag)` (the first at any depth)"
-msgstr ""
+msgstr "`len(item)`, `item[i]`, 반복, `child(tag)`(바로 안의 첫 번째 것), `children(tag)`(그 모두), `find(tag)`(어느 깊이에서든 첫 번째 것)"
 
 #: docs/python/requests.md
 msgid "`item.key_bytes(version)`: the *Key Material* of a Symmetric Key, a Secret Data, a key in PKCS #8... in a format whose material is bytes, as long as it is not wrapped. Anything else (a certificate, a wrapped key, a transparent format) raises `InvalidArgument`, whose message says why and whose hint says what to read instead (a certificate's bytes are its `child(Tag.CERTIFICATE_VALUE)`)"
-msgstr ""
+msgstr "`item.key_bytes(version)`: 자료가 바이트인 형식의 Symmetric Key, Secret Data, PKCS #8 키 등의 *Key Material*. 래핑되지 않았을 때만. 다른 것(인증서, 래핑된 키, transparent 형식)이면 `InvalidArgument`를 일으키며, 메시지가 이유를, 힌트가 대신 읽을 것을 말함(인증서의 바이트는 `child(Tag.CERTIFICATE_VALUE)`)"
 
 #: docs/python/requests.md
 msgid "`item.describe()`: names, the size instead of every Byte String and Big Integer, and `(hidden)` instead of a password. `item.describe(Naming(vendors=[Cosmian.PRODUCT]))` writes what is of those products by its name instead of its number (from 1.4.0 on)"
-msgstr ""
+msgstr "`item.describe()`: 이름, 모든 Byte String과 Big Integer 대신 크기, 비밀번호 대신 `(hidden)`. `item.describe(Naming(vendors=[Cosmian.PRODUCT]))`는 그 제품들에 속한 것을 번호 대신 이름으로 씀(1.4.0부터)"
 
 #: docs/python/requests.md
 msgid "`item.encode(encoding, naming=None)`: TTLV, or the UTF-8 text of JSON or XML"
-msgstr ""
+msgstr "`item.encode(encoding, naming=None)`: TTLV, 또는 JSON이나 XML의 UTF-8 텍스트"
 
 #: docs/python/requests.md
 msgid "What is read from an item (`item[0]`, `child`, `find`, iterating) is a copy: changing it does not change its parent, and the reverse. `item.clone()`, `copy.copy` and `copy.deepcopy` give a copy too."
-msgstr ""
+msgstr "항목에서 읽은 것(`item[0]`, `child`, `find`, 반복)은 사본이므로, 바꿔도 상위 항목은 바뀌지 않으며 그 반대도 그렇습니다. `item.clone()`, `copy.copy`, `copy.deepcopy`도 사본을 줍니다."
 
 #: docs/python/requests.md
 msgid "`==` compares tag, type and value all the way down. Items are not hashable."
-msgstr ""
+msgstr "`==`는 태그, 타입, 값을 끝까지 비교합니다. 항목은 해시할 수 없습니다."
 
 #: docs/python/requests.md
 msgid "An item is always true (`if parent.child(tag):` means \"if there is one\"), even a structure with nothing in it."
-msgstr ""
+msgstr "항목은 안에 아무것도 없는 구조체라도 항상 참입니다(`if parent.child(tag):`는 \"있으면\"이라는 뜻)."
 
 #: docs/python/requests.md
 msgid "`repr(item)` shows its tag and its value by the names KMIP gives them in JSON and XML, as `repr` of `Attributes` shows each attribute: `<Item State=PreActive>`, `<Item CryptographicUsageMask=Encrypt|Decrypt>`, a structure with its fields in braces. A Byte String or a Big Integer (a key) shows only its size, and a password nothing (`<Item KeyMaterial=(32 bytes, hidden)>`, `<Item Password=(hidden)>`). Whether an item is a structure is its type: a text with a line break is a text (`<Item NameValue='a\\nb'>`). `describe()` keeps each item on its line too, the line break written `\\n`."
-msgstr ""
+msgstr "`repr(item)`은 KMIP가 JSON과 XML에서 부르는 이름으로 태그와 값을 보여 주며, `Attributes`의 `repr`도 속성마다 그렇게 보여 줍니다: `<Item State=PreActive>`, `<Item CryptographicUsageMask=Encrypt|Decrypt>`, 구조체는 중괄호 안에 필드. Byte String이나 Big Integer(키)는 크기만 보여 주고, 비밀번호는 아무것도 보여 주지 않습니다(`<Item KeyMaterial=(32 bytes, hidden)>`, `<Item Password=(hidden)>`). 항목이 구조체인지는 타입으로 정해집니다. 줄 바꿈이 있는 텍스트는 텍스트입니다(`<Item NameValue='a\\nb'>`). `describe()`도 항목마다 자신의 줄에 두며, 줄 바꿈은 `\\n`으로 씁니다."
 
 #: docs/python/requests.md
 msgid "`Naming(vendors=..., vendor_names=..., hexadecimal_enumerations=...)` says, for `decode` and `encode` in JSON and XML, which vendors' names are understood, whether their items are written by name, and whether enumerations are written in hexadecimal ([vendors](1))."

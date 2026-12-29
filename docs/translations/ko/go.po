@@ -1167,7 +1167,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "The product a profile recognises in the answer (`\"Cosmian KMS\"`), or `\"\"`."
-msgstr ""
+msgstr "프로필이 응답에서 알아본 제품(`\"Cosmian KMS\"`), 또는 `\"\"`."
 
 #: docs/go/connecting.md
 msgid "The profiles prepared for that product at that version: those loaded first, then the built-in one. Mostly one. `Profile()` is the first, or `nil`."
@@ -3199,7 +3199,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "The path of those requests. It turns `HTTPS` on by itself."
-msgstr ""
+msgstr "그 요청의 경로. 이것만으로 `HTTPS`가 켜집니다."
 
 #: docs/go/settings.md
 msgid "`EncodingTTLV`, `EncodingJSON` or `EncodingXML`."
