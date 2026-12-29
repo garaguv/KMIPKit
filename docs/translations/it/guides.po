@@ -5131,7 +5131,7 @@ msgstr "Molti programmi condividono un solo server centrale."
 
 #: docs/configuration.md
 msgid "The settings of the central server, the program `kmipkit-agility-server`, are on [its page](1). A central server inside a program also chooses its minimum TLS version, its cipher list, its cipher suites, how long it waits for each read and write and for a connection, how long a whole message may take, and the largest message and the deepest nesting it accepts, with the names and the defaults of [a listener](2): in Rust, in the `ListenerConfig` it is given; in the other languages, in its own options. From 1.6.0 on, what a client sends has 64 KiB at most, and the largest message is that of its answer to a [check](3): 2 MiB by default in the program and in the languages but Rust, where the listener is given it (`limits`, with `max_message_size` at `DEFAULT_MAX_MESSAGE_SIZE`). How many connections one client may have open is `max_connections_per_client`, 256 by default, and `--max-connections-per-client` in the program: the copies of a program that share a certificate are one client."
-msgstr "Le impostazioni del server centrale, il programma `kmipkit-agility-server`, sono nella [sua pagina](1). Un server centrale dentro un programma sceglie anche la versione minima di TLS, l'elenco di suite di TLS 1.2, le suite di TLS 1.3, quanto aspetta ogni lettura e scrittura e una connessione, quanto può durare un messaggio intero, e il messaggio più grande e l'annidamento più profondo che accetta, con i nomi e i valori predefiniti di [un listener](2): in Rust, nel `ListenerConfig` che gli si dà; negli altri linguaggi, nelle sue opzioni. Dalla 1.6.0, ciò che invia un client ha al massimo 64 KiB, e il messaggio più grande è quello della sua risposta a una [verifica](3): 2 MiB di default nel programma e nei linguaggi tranne Rust, dove lo si dà al listener (`limits`, con `max_message_size` a `DEFAULT_MAX_MESSAGE_SIZE`). Quante connessioni può avere aperte un client è `max_connections_per_client`, 256 di default, e `--max-connections-per-client` nel programma: le copie di un programma che condividono un certificato sono un solo client."
+msgstr "Le impostazioni del server centrale, il programma `kmipkit-agility-server`, sono nella [sua pagina](1). Un server centrale dentro un programma sceglie anche la versione minima di TLS, l'elenco di suite di TLS 1.2, le suite di TLS 1.3, quanto aspetta ogni lettura e scrittura e una connessione, quanto può durare un messaggio intero, e il messaggio più grande e l'annidamento più profondo che accetta, con i nomi e i valori predefiniti di [un listener](2): in Rust, nel `ListenerConfig` che gli si dà; negli altri linguaggi, nelle sue opzioni. Dalla 1.6.0, ciò che invia un client ha al massimo 64 KiB, e il messaggio più grande è quello della sua risposta a un [controllo](3): 2 MiB di default nel programma e nei linguaggi tranne Rust, dove lo si dà al listener (`limits`, con `max_message_size` a `DEFAULT_MAX_MESSAGE_SIZE`). Quante connessioni può avere aperte un client è `max_connections_per_client`, 256 di default, e `--max-connections-per-client` nel programma: le copie di un programma che condividono un certificato sono un solo client."
 
 #: docs/configuration.md
 msgid "**Zero, and not given**, are the same in these settings, in every language: a time, a number or a size of zero is the default (in Rust too for the times of the `ListenerConfig` of a central server, from 1.6.0 on), and an interval of zero for `StoreBuilder::every` is no periodic refresh. An interval above zero and under 10 ms is 10 ms."
@@ -19647,7 +19647,7 @@ msgstr "Dillo nel programma: il percorso della libreria, e i log ([configurazion
 
 #: docs/upgrading-to-1.6.0.md
 msgid "An empty list of trusted keys, for a store, a central server or `validate` (not Rust, nor C++)"
-msgstr "Un elenco vuoto di chiavi fidate, per un archivio, un server centrale o `validate` (non in Rust, né in C++)"
+msgstr "Un elenco vuoto di chiavi attendibili, per un archivio, un server centrale o `validate` (non in Rust, né in C++)"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Give none at all to ask for no signature. Where the keys are read from somewhere, look that there is one"
@@ -19695,7 +19695,7 @@ msgstr "Il file dei numeri di serie di un archivio, e il journal di un server ce
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Have the highest serial of each key that signed, and only those of the keys trusted now count. What 1.5 wrote counts whatever the keys"
-msgstr "Hanno il numero di serie più alto di ogni chiave che ha firmato, e contano solo quelli delle chiavi fidate ora. Ciò che ha scritto la 1.5 conta qualunque siano le chiavi"
+msgstr "Hanno il numero di serie più alto di ogni chiave che ha firmato, e contano solo quelli delle chiavi attendibili ora. Ciò che ha scritto la 1.5 conta qualunque siano le chiavi"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Nothing. After a signing key was stolen, delete once the file of serials that 1.5 wrote ([signed policies](1)), or move the journal away once ([what the server keeps](2))"
@@ -19747,7 +19747,7 @@ msgstr "Ciò che invia un client"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "64 KiB at most; the answer to a check, 2 MiB, or what `max_message_size` says"
-msgstr "Al massimo 64 KiB; la risposta a una verifica, 2 MiB, o ciò che dice `max_message_size`"
+msgstr "Al massimo 64 KiB; la risposta a un controllo, 2 MiB, o ciò che dice `max_message_size`"
 
 #: docs/upgrading-to-1.6.0.md
 msgid "Nothing: the library sends less"
