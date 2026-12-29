@@ -939,7 +939,7 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "A program that does not know which server it talks to can ask it. `client.detect_profile()` sends one *Query* (*Query Server Information*) and gives a `DetectedProfile`: what the server says it is, and the profile there is for it, built in or [loaded](1) ([profiles.md](2)). **It only suggests**: the connection goes on exactly as it was, no setting changes, and no connection ever asks this by itself. The program decides whether to connect again with the profile:"
-msgstr ""
+msgstr "Ein Programm, das nicht weiß, mit welchem Server es spricht, kann ihn fragen. `client.detect_profile()` sendet ein *Query* (*Query Server Information*) und liefert ein `DetectedProfile`: was der Server sagt, dass er ist, und das Profil, das es dafür gibt, eingebaut oder [geladen](1) ([profiles.md](2)). **Es schlägt nur vor**: Die Verbindung läuft genau so weiter, wie sie war, keine Einstellung ändert sich, und keine Verbindung fragt dies je von selbst. Das Programm entscheidet, ob es sich mit dem Profil noch einmal verbindet:"
 
 #: docs/python/connecting.md
 msgid "What the server wrote, without the spaces around it; `None` for what it did not say."
@@ -983,11 +983,11 @@ msgstr ""
 
 #: docs/python/connecting.md
 msgid "**A loaded profile belongs to the library** for as long as the program runs: `Profile.find`, `Profile.all()` (after the built-in ones), `detect_profile()` and the hints of the errors see it as they see the built-in ones. It is never freed nor changed, and can be used from any thread."
-msgstr ""
+msgstr "**Ein geladenes Profil gehört der Bibliothek**, solange das Programm läuft: `Profile.find`, `Profile.all()` (nach den eingebauten), `detect_profile()` und die Hinweise der Fehler sehen es, wie sie die eingebauten sehen. Es wird nie freigegeben oder geändert und lässt sich aus jedem Thread verwenden."
 
 #: docs/python/connecting.md
 msgid "**A profile sets only the settings of [server compatibility](1)**: never TLS, credentials, the host, the port, `identifier_check` or `keep_unread_answer`."
-msgstr ""
+msgstr "**Ein Profil setzt nur die Einstellungen zur [Serverkompatibilität](1)**: nie TLS, Zugangsdaten, den Host, den Port, `identifier_check` oder `keep_unread_answer`."
 
 #: docs/python/connecting.md
 msgid "Every connection made with the options sends them: those of a `Pool` or an `AsyncPool`, and those opened again after a failure. `credentials` is in the options from 1.4.0 on. `add_credential` is for a credential the program gets later, such as the ticket of a *Login*."

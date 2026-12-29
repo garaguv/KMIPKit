@@ -1043,7 +1043,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`CAFile: \"ca.pem\"`. Then only that authority is trusted, not the system's."
-msgstr ""
+msgstr "`CAFile: \"ca.pem\"`. Dann wird nur dieser Zertifizierungsstelle vertraut, nicht denen des Systems."
 
 #: docs/go/connecting.md
 msgid "`InsecureSkipVerification: true` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
@@ -1287,7 +1287,7 @@ msgstr "`EncodingJSON` oder `EncodingXML`: `Exchange` bekommt diesen Text, und w
 
 #: docs/go/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.TLSDetails()`. Asked each time that is."
-msgstr ""
+msgstr "Was TLS für die Verbindung vereinbart hat, die der Transport geöffnet hat, für `client.TLSDetails()`. Wird jedes Mal gefragt, wenn danach gefragt wird."
 
 #: docs/go/connecting.md
 msgid "Called before `Exchange` for a call with `CallOptions.ExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true."
@@ -1295,7 +1295,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "Such a call fails with `StatusConfiguration`, nothing sent"
-msgstr ""
+msgstr "Ein solcher Aufruf schlägt mit `StatusConfiguration` fehl, ohne dass etwas gesendet wird"
 
 #: docs/go/connecting.md
 msgid "`Receive() ([]byte, error)` and `Reply(response []byte) error`, the interface `Responder`"
@@ -1307,7 +1307,7 @@ msgstr ""
 
 #: docs/go/connecting.md
 msgid "`Serve` fails with `StatusConfiguration`, nothing sent"
-msgstr ""
+msgstr "`Serve` schlägt mit `StatusConfiguration` fehl, ohne dass etwas gesendet wird"
 
 #: docs/go/connecting.md
 msgid "`MaxMessageSize() int` and `MaxDepth() int`, beside `Receive`"

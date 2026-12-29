@@ -703,7 +703,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "Everything about a connection is said once, in a `ClientOptions`, and `Client.Connect` reads it:"
-msgstr ""
+msgstr "Alles über eine Verbindung wird einmal gesagt, in einem `ClientOptions`, und `Client.Connect` liest es:"
 
 #: docs/csharp/connecting.md
 msgid "The rest of this page is what to add when the server wants something else. Every property and fluent `With...` setter, with its default, is in [settings](1); when to change each is in [configuration.md](2)."
@@ -739,7 +739,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "`.WithCaFile(\"ca.pem\")`. Then only that authority is trusted, not the system's."
-msgstr ""
+msgstr "`.WithCaFile(\"ca.pem\")`. Dann wird nur dieser Zertifizierungsstelle vertraut, nicht denen des Systems."
 
 #: docs/csharp/connecting.md
 msgid "`.WithInsecureSkipVerification(true)` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
@@ -971,7 +971,7 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `new KmipException(ErrorKind.Configuration, why)`. The call fails with that kind and `NothingWasSent` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr ""
+msgstr "Ein Transport, der, bevor er etwas schreibt, feststellt, dass er nicht senden kann (eine zu große Nachricht für den Tunnel, ein Tunnel, der noch nicht steht), sagt es mit `new KmipException(ErrorKind.Configuration, why)`. Der Aufruf schlägt mit dieser Art fehl, und `NothingWasSent` ist true. Der Transport wird nicht geschlossen: Der nächste Aufruf verwendet ihn. Ab 1.5.0."
 
 #: docs/csharp/connecting.md
 msgid "A client created with `Client.Over` cannot reconnect or retry on its own. `Exchange` runs synchronously on the calling thread inside the native call ([what such a callback may do](1))."
@@ -987,7 +987,7 @@ msgstr "`Json` oder `Xml`: `Exchange` bekommt diesen Text, und was es zurückgib
 
 #: docs/csharp/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.TlsDetails()`. Asked each time that is."
-msgstr ""
+msgstr "Was TLS für die Verbindung vereinbart hat, die der Transport geöffnet hat, für `client.TlsDetails()`. Wird jedes Mal gefragt, wenn danach gefragt wird."
 
 #: docs/csharp/connecting.md
 msgid "Called before `Exchange` for a call with `WithExchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `Exchange`, and returns true."
@@ -995,23 +995,23 @@ msgstr ""
 
 #: docs/csharp/connecting.md
 msgid "Such a call fails with `Configuration`, nothing sent"
-msgstr ""
+msgstr "Ein solcher Aufruf schlägt mit `Configuration` fehl, ohne dass etwas gesendet wird"
 
 #: docs/csharp/connecting.md
 msgid "`Receive()` and `Reply(response)`, of the interface `IResponder`"
-msgstr ""
+msgstr "`Receive()` und `Reply(response)`, vom Interface `IResponder`"
 
 #: docs/csharp/connecting.md
 msgid "The next request of the server (null: it closed the connection) and the response to it, for [`client.Serve`](1): the class implements `ITransport` and `IResponder`."
-msgstr ""
+msgstr "Die nächste Anfrage des Servers (null: Er hat die Verbindung geschlossen) und die Antwort darauf, für [`client.Serve`](1): Die Klasse implementiert `ITransport` und `IResponder`."
 
 #: docs/csharp/connecting.md
 msgid "`Serve` fails with `Configuration`, nothing sent"
-msgstr ""
+msgstr "`Serve` schlägt mit `Configuration` fehl, ohne dass etwas gesendet wird"
 
 #: docs/csharp/connecting.md
 msgid "`MaxMessageSize` and `MaxDepth`, of `IResponder`"
-msgstr ""
+msgstr "`MaxMessageSize` und `MaxDepth`, von `IResponder`"
 
 #: docs/csharp/connecting.md
 msgid "The largest request `Receive` may give, and its deepest nesting. A larger one ends `Serve`. Asked once, by `Over`. From 1.5.0 on."
@@ -1023,7 +1023,7 @@ msgstr "Ein Transport über einen Stream liest die ersten 8 Bytes der Antwort, f
 
 #: docs/csharp/connecting.md
 msgid "For an `AsyncPool` there is `IAsyncTransport`, whose `ExchangeAsync` returns the answer as a `Task<byte[]>`, with the same `Encoding` and `TlsDetails`. The pool keeps the time of each call itself, and tells it to `LimitNextExchange(timeout)`, which returns nothing here: [over a transport of your own](1)."
-msgstr ""
+msgstr "Für einen `AsyncPool` gibt es `IAsyncTransport`, dessen `ExchangeAsync` die Antwort als `Task<byte[]>` zurückgibt, mit denselben `Encoding` und `TlsDetails`. Der Pool hält die Zeit jedes Aufrufs selbst ein und teilt sie `LimitNextExchange(timeout)` mit, das hier nichts zurückgibt: [über einem eigenen Transport](1)."
 
 #: docs/csharp/requests.md
 msgid "Part of the [C# guide](1). How KMIP concepts look in C#: operation fields, object attributes, and arbitrary KMIP structures."
