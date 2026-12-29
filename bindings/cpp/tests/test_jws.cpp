@@ -140,6 +140,32 @@ int main(int argc, char** argv) {
                 [&] { (void)Byok::wrap(client, key, Cloud::Aws, none); }, ErrorKind::Configuration);
             KMIP_CHECK(wrapped.nothing_was_sent());
         }},
+        {"common_later_request_refused", [&] {
+            auto client = connected();
+            const Id key = client.create_aes_key(256)
+                               .usage(spec::CryptographicUsageMask::Encrypt | spec::CryptographicUsageMask::Decrypt)
+                               .send()
+                               .unique_identifier;
+            (void)client.activate(key).send();
+            const std::vector<std::uint8_t> data{'d', 'a', 't', 'a'};
+            Envelope envelope(key);
+            const auto sealed = envelope.seal(client, data, {});
+            client.set_request_hook([](const Item& message) {
+                const auto asked = static_cast<spec::Operation>(
+                    message.find(Tag::Operation)->as_enumeration().value());
+                return asked == spec::Operation::Destroy || asked == spec::Operation::Encrypt
+                    ? Verdict::refuse("not now") : Verdict::send();
+            });
+            const auto refused_now = [](bool nothing_was_sent, const auto& call) {
+                const auto why = error_of<RefusedError>(call, ErrorKind::Refused);
+                KMIP_CHECK(why.message().find("not now") != std::string::npos);
+                KMIP_CHECK(why.nothing_was_sent() == nothing_was_sent);
+            };
+            const Item reason = Structures::revocation_reason(spec::RevocationReasonCode::Superseded);
+            refused_now(false, [&] { (void)envelope.rewrap(client, sealed, key); });
+            refused_now(false, [&] { (void)client.retire(key, reason); });
+            refused_now(true, [&] { (void)client.destroy(key).send(); });
+        }},
         {"common_jwt_vectors", [&] {
             auto client = connected();
             const auto registered = [&](Item object, spec::CryptographicUsageMask use) {

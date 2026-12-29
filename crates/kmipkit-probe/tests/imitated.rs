@@ -1963,6 +1963,17 @@ fn the_options_of_tls_reach_the_connection() {
     ] {
         assert!(connect(&refused).is_err(), "{refused:?}");
     }
+    // Its name is in the Common Name alone.
+    let named = servers::serve(&certificates.with_only_a_common_name(), 0);
+    let connect_to_it = |given: &[&str]| {
+        let Ok(Asked::Probe(cli)) = read(&[&["--server-name", "kms.example.com"], given].concat())
+        else {
+            panic!("{given:?} is not a probe");
+        };
+        TlsTransport::connect("localhost", named.port, &cli.options.tls)
+    };
+    assert!(connect_to_it(&[]).is_ok());
+    assert!(connect_to_it(&["--require-subject-alt-name"]).is_err());
     for [name, value] in [
         ["--minimum-tls-version", "1.1"],
         ["--maximum-tls-version", "tls13"],

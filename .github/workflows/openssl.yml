@@ -14,6 +14,11 @@ on:
     paths:
       - Cargo.lock
       - crates/kmipkit-kubernetes/Cargo.lock
+      # A library that is unloaded while its threads live: only with OpenSSL inside
+      # is there something to see (crates/kmipkit-agility-ffi/tests/unload.rs).
+      - crates/kmipkit-ffi/build.rs
+      - crates/kmipkit-ffi/src/loaded.rs
+      - crates/kmipkit-agility-ffi/tests/unload.rs
       - .github/workflows/openssl.yml
   schedule:
     - cron: '23 6 * * *'

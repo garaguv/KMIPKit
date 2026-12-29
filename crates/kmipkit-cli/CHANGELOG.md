@@ -13,6 +13,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `--require-subject-alt-name true`, a variable and a setting of the file too: the name of the server is looked for only in the *Subject
+  Alternative Name* of its certificate, as RFC 9525 asks ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
+- The connections of a command after the first offer the server the TLS session of an earlier one, and the
+  handshake is shorter. `--disable-tls-session-reuse true`, a variable and a setting of the file too, makes a whole handshake for
+  every connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
 - The configuration file can have `remember-labels`, a setting of the PKCS#11 module that the command line does
   nothing with.
 - `--dry-run` in every command that changes something in the server: it shows the first request that would
@@ -73,6 +78,9 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 - `kmipkit user create`, `group create` and `credential create` (KMIP 3.0). They ask first.
 - `kmipkit async list`, `poll`, `cancel` and `process`: the requests that a server answers later. `poll` ends with
   exit status 3 while there is no result.
+- `kmipkit tape create-key`, `tape find` and `tape attributes`: the key of a tape made with its barcode and its KAD, as
+  the *Tape Library Client* profile asks, and found by its KAD; and those attributes for any other command, without
+  a server ([page](../../docs/cli/tape.md)).
 - `kmipkit listen`: the requests that a server sends by itself, *Notify* and *Put*, over TLS or HTTPS, said as they
   come, and the objects kept in a folder ([page](../../docs/cli/listen.md)).
 - `kmipkit profile list`, `show` and `check`, and `kmipkit probe`, which measures a server with the connection of

@@ -1542,6 +1542,74 @@ static kmip_client *connected(void)
     return client;
 }
 
+static void not_now(void *user, const uint8_t *message, size_t length, kmip_verdict *verdict)
+{
+    (void)user;
+    kmip_item *read = NULL;
+    OK(kmip_item_decode(KMIP_ENCODING_TTLV, message, length, &read, &error));
+    uint32_t operation = 0;
+    CHECK(kmip_item_get_enumeration(kmip_item_find(read, KMIP_TAG_OPERATION), &operation));
+    if (operation == KMIP_OPERATION_DESTROY || operation == KMIP_OPERATION_ENCRYPT) {
+        kmip_verdict_refuse(verdict, "not now", NULL);
+    }
+    kmip_item_free(read);
+}
+
+static void refused_now(kmip_status status, kmip_error *why, bool nothing_was_sent)
+{
+    CHECK(status == KMIP_STATUS_REFUSED);
+    CHECK(strstr(kmip_error_message(why), "not now") != NULL);
+    CHECK(kmip_error_nothing_was_sent(why) == nothing_was_sent);
+    kmip_error_free(why);
+}
+
+static void common_later_request_refused(void)
+{
+    kmip_client *client = connected();
+    kmip_create_request request = KMIP_CREATE_REQUEST_INIT;
+    kmip_attributes *attributes = kmip_attributes_new();
+    CHECK(kmip_attributes_add_item(attributes, kmip_item_enumeration(KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM,
+                                                                     KMIP_CRYPTOGRAPHIC_ALGORITHM_AES)));
+    CHECK(kmip_attributes_add_item(attributes, kmip_item_integer(KMIP_TAG_CRYPTOGRAPHIC_LENGTH, 256)));
+    CHECK(kmip_attributes_add_usage(attributes, KMIP_CRYPTOGRAPHIC_USAGE_MASK_ENCRYPT |
+                                                    KMIP_CRYPTOGRAPHIC_USAGE_MASK_DECRYPT));
+    request.object_type = KMIP_OBJECT_TYPE_SYMMETRIC_KEY;
+    request.attributes = attributes;
+    kmip_create_response made = KMIP_CREATE_RESPONSE_INIT;
+    OK(kmip_create(client, &request, &made, &error));
+    kmip_activate_request activate = KMIP_ACTIVATE_REQUEST_INIT;
+    activate.unique_identifier = made.unique_identifier;
+    kmip_activate_response active = KMIP_ACTIVATE_RESPONSE_INIT;
+    OK(kmip_activate(client, &activate, &active, &error));
+    kmip_response_free(&active);
+    kmip_envelope *envelope = NULL;
+    OK(kmip_envelope_new(&made.unique_identifier, &envelope, &error));
+    kmip_buffer sealed = KMIP_BUFFER_INIT, out = KMIP_BUFFER_INIT;
+    OK(kmip_envelope_seal(envelope, client, (const uint8_t *)"data", 4, NULL, 0, &sealed, &error));
+
+    OK(kmip_client_set_request_hook(client, not_now, NULL, &error));
+    kmip_error *why = NULL;
+    kmip_status status = kmip_envelope_rewrap(envelope, client, sealed.data, sealed.len,
+                                              &made.unique_identifier, &out, &why);
+    refused_now(status, why, false);
+    kmip_item *reason = kmip_item_revocation_reason(KMIP_REVOCATION_REASON_CODE_SUPERSEDED, NULL);
+    kmip_destroy_response destroyed = KMIP_DESTROY_RESPONSE_INIT;
+    why = NULL;
+    status = kmip_retire(client, &made.unique_identifier, reason, 0, &destroyed, &why);
+    refused_now(status, why, false);
+    kmip_destroy_request destroy = KMIP_DESTROY_REQUEST_INIT;
+    destroy.unique_identifier = made.unique_identifier;
+    why = NULL;
+    status = kmip_destroy(client, &destroy, &destroyed, &why);
+    refused_now(status, why, true);
+    kmip_item_free(reason);
+    kmip_buffer_free(&sealed);
+    kmip_envelope_free(envelope);
+    kmip_attributes_free(attributes);
+    kmip_response_free(&made);
+    kmip_client_free(client);
+}
+
 static void common_key_error_after_the_server_was_asked(void)
 {
     kmip_client *client = connected();
@@ -1793,6 +1861,7 @@ int main(void)
     common_async_pool_says_its_version();
     common_envelope_limits();
     common_key_error_after_the_server_was_asked();
+    common_later_request_refused();
     common_tape_key_attributes();
     common_tape_key_refused();
     common_jwt_vectors();

@@ -49,6 +49,7 @@ system's authorities, which it trusts when there is no `ca_file`, and
 | `ca_pem` | | The same, in memory: a `kmip_bytes` with the PEM text. |
 | `server_name` | `host` | The name the server's certificate must have, when it is not the host: connecting by IP address, or through a tunnel. |
 | `insecure_skip_verification` | `false` | Do not verify the server's certificate at all. For a test with throwaway certificates, and nothing else. |
+| `require_subject_alt_name` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](../decisions/0090-the-name-of-the-server.md)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
 
 A KMIP server almost always has a certificate from a private authority,
 so `ca_file` is almost always needed.
@@ -194,6 +195,22 @@ nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificate
 
 `crl_pem` takes the same lists from memory, for a program that has no disk to keep them in. They do not
 change while the client or the pool lives; with both settings, the lists of both count.
+
+### Reusing TLS sessions
+
+The first connection to a server makes a whole TLS handshake. The ones after it, of the same client or pool, offer
+the server the TLS session of an earlier one, and the handshake is shorter: a connection opened again, those of a
+pool, one for each request. A server that does not take it makes a whole handshake, and nobody notices.
+
+The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at
+most, only with these same options, and never with `crl_file`: [what is kept, and for how
+long](../tls-recipes.md#reusing-sessions). `disable_tls_session_reuse` makes a whole handshake for every connection:
+
+```c
+options.disable_tls_session_reuse = true;
+```
+
+From 1.6.0 on.
 
 ### Check the settings before connecting
 

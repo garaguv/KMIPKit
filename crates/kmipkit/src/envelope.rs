@@ -696,7 +696,8 @@ impl Envelope {
         let header = Header::read(&mut reader).map_err(Error::before_sending)?;
         let data_key = self.unwrap(client, &header)?;
         Keys::derive(&data_key, &header.fixed)?.check(&header.fixed)?;
-        let part = wrap(client, new_key, &data_key, &header.fixed[..BOUND])?;
+        let part = wrap(client, new_key, &data_key, &header.fixed[..BOUND])
+            .map_err(Error::after_sending)?;
         let failed = |error: io::Error| io_error("the data cannot be copied", &error);
         writer.write_all(&header.fixed).map_err(failed)?;
         writer.write_all(&part).map_err(failed)?;

@@ -170,6 +170,8 @@ that is not in these pages, is an error.
 | The authorities to trust in several files, for a client and for a listener | `--ca`, a file with all of them |
 | Lowest and highest version of TLS, ciphers, groups, the name of the server | `--minimum-tls-version`, `--maximum-tls-version`, `--cipher-list`, `--cipher-suites`, `--groups`, `--server-name` |
 | Signature algorithms of TLS; the lists of revoked certificates, from a file or from memory | `--signature-algorithms`, `--crl-file` |
+| Reusing the TLS session of an earlier connection, or not | `--disable-tls-session-reuse` |
+| Looking for the name of the server only in the *Subject Alternative Name* of its certificate; without that, the same places with every version of OpenSSL | `--require-subject-alt-name` |
 | Checking the settings of TLS without connecting, and which one is wrong (the words) | `kmipkit config check` with `--offline` |
 | The version, cipher and group of an open connection: client | `kmipkit config check` |
 | The version, the cipher and the group, the three of one connection, also over a transport that connects again meanwhile | `kmipkit config check` |
@@ -254,7 +256,7 @@ that is not in these pages, is an error.
 | Signing JWT and JWS, and the public keys as a JWK Set | `kmipkit jwt sign`, `kmipkit jwt jwks` |
 | Wrapping a key for AWS, Azure or Google (BYOK) | `kmipkit key byok` |
 | Those (envelope, tokens, keys of the platform, BYOK) and *retire* with the identifier the server gave, a *Reference* of KMIP 3.0 too | Every command: an identifier of the server is a text |
-| The attributes of the key of a tape, as the *Tape Library Client* profile asks (from 1.6.0 on) | To come: `kmipkit tape attributes` |
+| The attributes of the key of a tape, as the *Tape Library Client* profile asks (from 1.6.0 on) | `kmipkit tape attributes`, `kmipkit tape create-key`, `kmipkit tape find` |
 | Moving keys from a server to another | `kmipkit transfer` |
 | Retiring an object: *Revoke*, *Deactivate* and *Destroy*, as its version wants | `kmipkit key retire` |
 | A key of the KMS that signs as a private key of the platform: RSA and EC | Not for a command line: it is an object of a program. The [PKCS#11 module](../pkcs11.md) gives it to the programs of others |

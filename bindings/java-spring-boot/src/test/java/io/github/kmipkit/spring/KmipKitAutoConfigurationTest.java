@@ -224,6 +224,32 @@ class KmipKitAutoConfigurationTest {
         }
     }
 
+    @Test
+    void theNameOfTheServerIsNotTakenFromTheCommonNameIfToldSo() throws Exception {
+        String port = TestServer.get().say("common-name").split(" ")[1];
+        ApplicationContextRunner named = runner().withPropertyValues("kmipkit.port=" + port, "kmipkit.server-name=kms.example.com");
+        named.run(context -> context.getBean(Pool.class).get().close());
+        named.withPropertyValues("kmipkit.require-subject-alt-name=true").run(context ->
+            assertThatThrownBy(context.getBean(Pool.class)::get).hasMessageContaining("Subject Alternative Name"));
+    }
+
+    @Test
+    void theTlsSessionsAreReusedUnlessToldOtherwise() throws Exception {
+        TestServer server = TestServer.get();
+        String port = server.say("resumes").split(" ")[1];
+        for (boolean disabled : new boolean[] {true, false}) {
+            runner().withPropertyValues("kmipkit.port=" + port, "kmipkit.connection=per-request",
+                    "kmipkit.disable-tls-session-reuse=" + disabled)
+                .run(context -> {
+                    try (Client client = context.getBean(Pool.class).get()) {
+                        client.discoverVersions(new DiscoverVersionsRequest());
+                        client.discoverVersions(new DiscoverVersionsRequest());
+                    }
+                    assertThat(server.say("resumed " + port).endsWith(" 0")).isEqualTo(disabled);
+                });
+        }
+    }
+
     /** An encrypted key and an archive, and what a server receives over HTTPS: the path and the device. */
     @Test
     void theRestOfTheConnectionReachesTheServer() throws Exception {

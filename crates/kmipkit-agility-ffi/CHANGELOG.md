@@ -28,6 +28,12 @@ A change to the library adds a line under **Unreleased** in the same commit.
   `kmip_agility_reencrypt_with_old_keys`: the old keys whose data is encrypted again, each with
   the *Cryptographic Parameters* of its data. The key and the parameters that the data says have
   to be those of one of them.
+- The connection of a store takes `kmip_options.disable_tls_session_reuse` (kmipkit_c 1.6.0): a
+  whole TLS handshake for every connection.
+- `kmip_options.require_subject_alt_name`: the name of the server is looked for only in the
+  *Subject Alternative Name* of its certificate, as RFC 9525 asks, and a certificate without a host name there
+  is an error of TLS that says so. Without it, as before, the *Common Name* of such a certificate counts
+  ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
 
 ### Changed
 
@@ -136,6 +142,11 @@ A change to the library adds a line under **Unreleased** in the same commit.
   keys signed verified. The name was taken for an identifier, and no object was found, or the
   signature was given and then refused. The object that has that *Name* is looked for now, with
   a *Locate*.
+- A program may unload the library (`dlclose`) while a thread that called it is alive: the library stays in
+  memory once it was used, on Linux and macOS. With OpenSSL inside, the program ended when that thread did.
+- The name of the server is looked for in the same places of its certificate with every version of OpenSSL.
+  With OpenSSL 4.1 or later, a certificate that has it only in the *Common Name* was refused, and with an older
+  one it was not.
 
 ## [1.5.1] - 2026-12-28
 

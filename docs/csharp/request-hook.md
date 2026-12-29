@@ -65,7 +65,7 @@ catch (KmipException error)
 
 ```text
 error: KMIPKit: the request was refused before it was sent: this program never destroys keys
-hint: a function given to the client (`ClientOptions.RequestHook`) decided not to send it; its reason is in the message. Nothing reached the server.
+hint: a function given to the client (`ClientOptions.RequestHook`) decided not to send it; its reason is in the message. That request did not reach the server.
 ```
 
 ## Filling

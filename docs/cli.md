@@ -102,6 +102,8 @@ is for the `host` of that server alone ([below](#a-server-of-the-file-is-for-its
 | `--groups LIST` | `KMIP_GROUPS` | `groups` | The key exchange groups, the first preferred. |
 | `--signature-algorithms LIST` | `KMIP_SIGNATURE_ALGORITHMS` | `signature-algorithms` | The signature algorithms of the handshake. |
 | `--crl-file FILE` | `KMIP_CRL_FILE` | `crl-file` | The [revocation lists](tls-recipes.md#revoked-certificates) (PEM) that the server's certificate and its chain are looked for in. Default: nothing is checked. Read for each connection. |
+| `--require-subject-alt-name true` | `KMIP_REQUIRE_SUBJECT_ALT_NAME` | `require-subject-alt-name` | `true`: the name of the server is looked for only in the *Subject Alternative Name* of its certificate. Default `false`: in the *Common Name* too, if it has no host name there ([where](tls-recipes.md#the-name-of-the-server)). From 1.6.0 on. |
+| `--disable-tls-session-reuse true` | `KMIP_DISABLE_TLS_SESSION_REUSE` | `disable-tls-session-reuse` | `true`: a whole TLS handshake for every connection. Default `false`: a later connection offers the server the [TLS session](tls-recipes.md#reusing-sessions) of an earlier one. From 1.6.0 on. |
 | `--kmip-version X.Y` | `KMIP_VERSION` | `kmip-version` | 2.0, 2.1 or 3.0. Default: negotiated. |
 | `--profile NAME` | `KMIP_PROFILE` | `profile` | The server's [profile](profiles.md), product and version: `"Cosmian KMS 5.30.0"`. Default: standard KMIP. |
 | `--profile-file FILE` | `KMIP_PROFILE_FILE` | `profile-file` | A [profile file](profiles/format.md) to load first; `--profile` then names it. |
@@ -217,6 +219,7 @@ Every command takes the options of the connection, `--policy`, `--trusted`, `--t
 | Encrypt files here, of any size | `encrypt`, `decrypt`, `rewrap`, `rewrap-all`, `inspect` | [Files](cli/envelope.md) |
 | Have the server encrypt, sign or give random bytes | `crypto encrypt`, `decrypt`, `sign`, `verify`, `mac`, `mac-verify`, `hash`, `random`, `seed`, `encapsulate`, `decapsulate`, `reencrypt` | [Cryptography of the server](cli/crypto.md) |
 | Sign tokens, and find a row by an encrypted value | `jwt sign`, `jwks`, `blind-index create-key`, `fingerprint` | [Tokens and fingerprints](cli/tokens.md) |
+| Make the key of a tape, and find it by what the tape says | `tape attributes`, `create-key`, `find` | [The keys of tapes](cli/tape.md) |
 | Move everything to another server | `transfer` | [Moving](cli/transfer.md) |
 | Know what there is, what the policies say of it, and have the keys follow them | `inventory`, `policy validate`, `sign`, `verify`, `fetch`, `check`, `inventory`, `rotate`, `migrate`, `sign-dual`, `verify-dual` | [Policies](cli/policy.md) |
 | Serve the policies to other programs | `policy server`, and `validate`, `deprecate`, `restore`, `status`, `check` after it | [The central server](cli/central.md) |
@@ -336,6 +339,7 @@ The shape of each is in the page of its command. These are of all:
 | `certificate expiring`, `certificate renew` | A certificate that ends soon; a new one with a problem |
 | `certificate validate` | A chain that the server does not say is valid |
 | `key check` | You may not use the key so |
+| `tape find` | No key for the tape, or more than one |
 | `object backup`, `object restore` | An attribute that is not in the file, or was left out |
 | `async poll`, `async cancel` | No result yet; a request that was not cancelled in time |
 | `probe` | A setting that a person has to decide |

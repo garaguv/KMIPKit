@@ -64,7 +64,7 @@ except Refused as error:
 <!-- python-output: guide#hook-refused -->
 ```text
 KMIPKit: the request was refused before it was sent: this program never destroys keys
-hint: a function given to the client (`Options.request_hook`) decided not to send it; its reason is in the message. Nothing reached the server.
+hint: a function given to the client (`Options.request_hook`) decided not to send it; its reason is in the message. That request did not reach the server.
 ```
 
 ## Filling

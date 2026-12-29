@@ -74,7 +74,7 @@ impl fmt::Display for Failure {
 /// if the look has no time left.
 impl From<Error> for Failure {
     fn from(error: Error) -> Failure {
-        if let Error::Refused(why) = error {
+        if let Error::Refused(why) = error.cause() {
             return Failure::new("KmipTimeout", why);
         }
         if refused_with(&error, ResultReason::AuthenticationNotSuccessful) {
@@ -307,6 +307,12 @@ fn connect(
     }
     if let Some(lists) = spec.crl.clone().map(String::into_bytes).or(who.crl) {
         tls = tls.crl_pem(lists);
+    }
+    if spec.require_subject_alt_name {
+        tls = tls.require_subject_alt_name();
+    }
+    if spec.disable_tls_session_reuse {
+        tls = tls.disable_session_reuse();
     }
     let time = bounds.time;
     let end = Instant::now() + time;

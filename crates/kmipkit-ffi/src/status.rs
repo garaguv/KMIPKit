@@ -325,6 +325,7 @@ impl Details for Error {
                 error.fill(fields);
                 fields.c.step = fields.text(step);
             }
+            Error::LaterRequest(error) => return error.fill(fields),
             _ => return false,
         }
         true
@@ -837,6 +838,7 @@ fn run_quietly<T>(body: impl FnOnce() -> T) -> std::thread::Result<T> {
         catch_unwind(AssertUnwindSafe(body))
     }
     crate::stack::ready();
+    crate::loaded::stay();
     within(body)
 }
 

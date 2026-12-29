@@ -1221,6 +1221,36 @@ test('common_revocation_lists_from_text', async () => {
   });
 });
 
+test('common_tls_session_reused', async () => {
+  const port = await server.another('resumes');
+  const connection = k.Connection.PER_REQUEST;
+  const resumed = async (options: Partial<k.Options>, requests: number) => {
+    const one = await Client.connect(server.options({ port, ...options }));
+    for (let sent = 0; sent < requests; sent += 1) await one.discoverVersions();
+    await one.close();
+    return (await server.tell(`resumed ${port}`, 'resumed'))[1]!;
+  };
+  const reused = await resumed({ connection }, 3);
+  assert.ok(reused > 0);
+  assert.equal(await resumed({ connection, disableTlsSessionReuse: true }, 3), reused);
+  const other = { certificateFile: server.file('other.pem'), keyFile: server.file('other.key') };
+  assert.equal(await resumed({ ...other, version: k.Version.V2_1 }, 1), reused);
+});
+
+test('common_server_named_by_its_common_name', async () => {
+  const port = await server.another('common-name');
+  const named = { host: '127.0.0.1', port, serverName: 'kms.example.com' };
+  await (await Client.connect(server.options(named))).close();
+  const required = server.options({ ...named, requireSubjectAltName: true });
+  await assert.rejects(Client.connect(required), (error: Error) => {
+    assert.ok(
+      error instanceof k.TlsError && error.message.includes('Subject Alternative Name'),
+      error.message,
+    );
+    return true;
+  });
+});
+
 test('common_tls_checked_without_connecting', async () => {
   const none = server.file('no-such-file');
   const encrypted = server.file('client-encrypted.key');

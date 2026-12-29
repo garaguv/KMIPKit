@@ -222,8 +222,14 @@ class SameEverywhereTest {
         try (pool) {
             CompletableFuture<T> task = start.apply(pool);
             assertTrue(reached.await(20, TimeUnit.SECONDS));
-            assertEquals(!makes, task.cancel(true));
-            assertEquals(!makes, task.isDone());
+            task.cancel(true);
+            if (makes) {
+                assertFalse(task.isDone());
+            } else {
+                // Without the answer of the request. Not always at once: the thread that sent it may still
+                // be on its way to note it down, and cancels it then.
+                assertThrows(CancellationException.class, () -> task.get(10, TimeUnit.SECONDS));
+            }
             go.countDown();
             task.handle((given, why) -> null).get(30, TimeUnit.SECONDS);
             return task;

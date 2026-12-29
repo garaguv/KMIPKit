@@ -56,6 +56,7 @@ made, and one `Options` can make several.
 | `KeyPassphrase` | none: an encrypted key is `StatusConfiguration` when connecting | The passphrase of the PEM private key, if it is encrypted: a `SecretText`. Nothing asks for it on the terminal. |
 | `ServerName` | the host, an IPv6 address without its zone | The name the server's certificate must have. |
 | `InsecureSkipVerification` | false: verify | Whether the server's certificate is checked at all. Only for tests. |
+| `RequireSubjectAltName` | false | Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](../decisions/0090-the-name-of-the-server.md)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
 | `Username` | none | A *Username and Password* credential sent with every request. |
 | `Password` | none | Its password: a `SecretText`. |
 | `Credentials` | none | More credentials, of any type, sent with every request: *Credential* structures ([how](connecting.md#user-names-passwords-and-other-credentials)). From 1.4.0 on. |
@@ -148,6 +149,7 @@ The size of a pool is the second argument of `NewPool(options, size)` and
 | `SignatureAlgorithms` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
 | `CRLFile` | nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
 | `CRLPEM` | nothing is checked | The same lists, in memory. With `CRLFile` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. |
+| `DisableTLSSessionReuse` | `false` | Make a whole TLS handshake for every connection, instead of offering the server the TLS session of an earlier one ([what is kept](connecting.md#reusing-tls-sessions)). From 1.6.0 on. |
 
 ## Server compatibility
 

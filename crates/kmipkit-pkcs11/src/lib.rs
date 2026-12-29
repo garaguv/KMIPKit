@@ -16,6 +16,8 @@
 #![allow(unsafe_code)]
 
 mod config;
+#[path = "../../kmipkit-ffi/src/loaded.rs"]
+mod loaded;
 #[path = "../../kmipkit-probe/src/logs/mod.rs"]
 mod logs;
 mod memory;
@@ -66,6 +68,7 @@ fn caught<T>(body: impl FnOnce() -> T) -> Option<T> {
         .ok()
     }
     stack::ready();
+    loaded::stay();
     within(body)
 }
 

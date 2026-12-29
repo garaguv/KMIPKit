@@ -355,7 +355,9 @@ final class Structs {
         JAVA_INT.withName("version"),
         Structs.KMIP_TEXT_LIST.withName("ca_files"),
         Structs.KMIP_BYTES.withName("crl_pem"),
-        JAVA_LONG.withName("max_message_items"));
+        JAVA_LONG.withName("max_message_items"),
+        JAVA_BOOLEAN.withName("disable_tls_session_reuse"),
+        JAVA_BOOLEAN.withName("require_subject_alt_name"));
 
     /**
      * The settings of a connection, a call or a profile as one value: what a

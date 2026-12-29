@@ -182,6 +182,9 @@ fn options(settings: &Settings) -> Result<Vec<String>, Failure> {
     if settings.insecure().is_some() {
         all.push("--insecure".into());
     }
+    if settings.get("require-subject-alt-name") == Some("true") {
+        all.push("--require-subject-alt-name".into());
+    }
     if let Some(username) = settings.get("username")
         && let Some(password) = settings.password(username)?
     {

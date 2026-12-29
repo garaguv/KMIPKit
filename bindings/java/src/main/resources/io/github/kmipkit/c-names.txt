@@ -1551,6 +1551,7 @@ derivation_method	DeriveKeyRequest.derivationMethod
 derivation_parameters	DeriveKeyRequest.derivationParameters
 digested_data	digestedData
 digital_signature_algorithm	CryptographicParameters.digitalSignatureAlgorithm
+disable_tls_session_reuse	ClientOptions.disableTlsSessionReuse
 enumeration_names	ClientOptions.enumerationNames
 exchange_timeout_ms	ClientOptions.exchangeTimeout
 extension_information	QueryResponse.extensionInformation()
@@ -2259,6 +2260,7 @@ kmip_options.connection	ClientOptions.connection
 kmip_options.credentials	ClientOptions.credential
 kmip_options.crl_file	ClientOptions.crlFile
 kmip_options.crl_pem	ClientOptions.crlPem
+kmip_options.disable_tls_session_reuse	ClientOptions.disableTlsSessionReuse
 kmip_options.encoding	ClientOptions.encoding
 kmip_options.enumeration_names	ClientOptions.enumerationNames
 kmip_options.exchange_timeout_ms	ClientOptions.exchangeTimeout
@@ -2287,6 +2289,7 @@ kmip_options.pkcs12	ClientOptions.pkcs12
 kmip_options.pool_wait_ms	ClientOptions.poolWait
 kmip_options.port	ClientOptions.port
 kmip_options.request_hook	ClientOptions.requestHook
+kmip_options.require_subject_alt_name	ClientOptions.requireSubjectAltName
 kmip_options.retry	ClientOptions.retry
 kmip_options.server_name	ClientOptions.serverName
 kmip_options.signature_algorithms	ClientOptions.signatureAlgorithms
@@ -2561,6 +2564,7 @@ replace_existing	ImportRequest.replaceExisting
 replaced_unique_identifier	PutRequest.replacedUniqueIdentifier
 request_count	requestCount
 request_hook	ClientOptions.requestHook
+require_subject_alt_name	ClientOptions.requireSubjectAltName
 return_code	Pkcs11Response.returnCode()
 revocation_reason	RevokeRequest.revocationReason
 rng_parameters	QueryResponse.rngParameters()

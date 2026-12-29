@@ -36,6 +36,11 @@ pub const SETTINGS: &[(&str, &str)] = &[
     ("groups", "KMIP_GROUPS"),
     ("signature-algorithms", "KMIP_SIGNATURE_ALGORITHMS"),
     ("crl-file", "KMIP_CRL_FILE"),
+    ("require-subject-alt-name", "KMIP_REQUIRE_SUBJECT_ALT_NAME"),
+    (
+        "disable-tls-session-reuse",
+        "KMIP_DISABLE_TLS_SESSION_REUSE",
+    ),
     ("kmip-version", "KMIP_VERSION"),
     ("profile", "KMIP_PROFILE"),
     ("profile-file", "KMIP_PROFILE_FILE"),
@@ -345,6 +350,17 @@ fn algorithms(
     }
     if let Some(path) = get("crl-file") {
         tls = tls.crl_file(path);
+    }
+    let asked = |name: &str| match get(name).as_deref() {
+        None | Some("false") => Ok(false),
+        Some("true") => Ok(true),
+        Some(_) => Err(Problem::usage(format!("{}: true or false", written(name)))),
+    };
+    if asked("require-subject-alt-name")? {
+        tls = tls.require_subject_alt_name();
+    }
+    if asked("disable-tls-session-reuse")? {
+        tls = tls.disable_session_reuse();
     }
     Ok(tls)
 }

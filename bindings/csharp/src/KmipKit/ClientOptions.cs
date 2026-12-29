@@ -93,6 +93,13 @@ public sealed class ClientOptions
     /// <summary>Skips TLS server certificate verification. For tests only.</summary>
     public bool InsecureSkipVerification { get; set; }
 
+    /// <summary>
+    /// Looks for the name of the server only in the Subject Alternative Name of its certificate, as RFC 9525 asks
+    /// (default: a certificate that has no host name there is taken by its Common Name). With it, such a certificate
+    /// fails with <see cref="ErrorKind.Tls"/>, and the message says so. From 1.6.0 on.
+    /// </summary>
+    public bool RequireSubjectAltName { get; set; }
+
     /// <summary>OpenSSL TLS 1.2 cipher list.</summary>
     public string? CipherList { get; set; }
 
@@ -136,6 +143,14 @@ public sealed class ClientOptions
         get => _crlPem is null ? null : (byte[])_crlPem.Clone();
         set => _crlPem = value is null ? null : (byte[])value.Clone();
     }
+
+    /// <summary>
+    /// Makes a whole TLS handshake for every connection. By default, the connections of a client, or of a pool, after
+    /// the first offer the server a TLS session of the ones before, for five minutes at most, and the handshake is
+    /// shorter. A session is only for the same server and these same options, and with <see cref="CrlFile"/> or
+    /// <see cref="CrlPem"/> none is offered. From 1.6.0 on.
+    /// </summary>
+    public bool DisableTlsSessionReuse { get; set; }
 
     /// <summary>Minimum TLS version accepted (default: TLS 1.2).</summary>
     public TlsVersion? MinimumTlsVersion { get; set; }
@@ -327,6 +342,9 @@ public sealed class ClientOptions
     /// <summary>Sets <see cref="InsecureSkipVerification"/>.</summary>
     public ClientOptions WithInsecureSkipVerification(bool insecure = true) { InsecureSkipVerification = insecure; return this; }
 
+    /// <summary>Sets <see cref="RequireSubjectAltName"/>.</summary>
+    public ClientOptions WithRequireSubjectAltName(bool required = true) { RequireSubjectAltName = required; return this; }
+
     /// <summary>Sets <see cref="CipherList"/>.</summary>
     public ClientOptions WithCipherList(string? ciphers) { CipherList = ciphers; return this; }
 
@@ -344,6 +362,9 @@ public sealed class ClientOptions
 
     /// <summary>Sets <see cref="CrlPem"/>.</summary>
     public ClientOptions WithCrlPem(byte[]? pem) { CrlPem = pem; return this; }
+
+    /// <summary>Sets <see cref="DisableTlsSessionReuse"/>.</summary>
+    public ClientOptions WithDisableTlsSessionReuse(bool disable = true) { DisableTlsSessionReuse = disable; return this; }
 
     /// <summary>Sets <see cref="MinimumTlsVersion"/>.</summary>
     public ClientOptions WithMinimumTlsVersion(TlsVersion? version) { MinimumTlsVersion = version; return this; }
@@ -615,12 +636,14 @@ public sealed class ClientOptions
         o->KeyPassphrase = arena.WriteText(KeyPassphrase, "ClientOptions.KeyPassphrase");
         o->ServerName = arena.WriteText(ServerName, "ClientOptions.ServerName");
         o->InsecureSkipVerification = InsecureSkipVerification ? (byte)1 : (byte)0;
+        o->RequireSubjectAltName = RequireSubjectAltName ? (byte)1 : (byte)0;
         o->CipherList = arena.WriteText(CipherList, "ClientOptions.CipherList");
         o->CipherSuites = arena.WriteText(CipherSuites, "ClientOptions.CipherSuites");
         o->Groups = arena.WriteText(Groups, "ClientOptions.Groups");
         o->SignatureAlgorithms = arena.WriteText(SignatureAlgorithms, "ClientOptions.SignatureAlgorithms");
         o->CrlFile = arena.WriteText(CrlFile, "ClientOptions.CrlFile");
         o->CrlPem = arena.WriteBytes(_crlPem);
+        o->DisableTlsSessionReuse = DisableTlsSessionReuse ? (byte)1 : (byte)0;
         o->MinimumTlsVersion = (uint)(MinimumTlsVersion ?? 0);
         o->MaximumTlsVersion = (uint)(MaximumTlsVersion ?? 0);
         o->Https = Https ? (byte)1 : (byte)0;
@@ -705,12 +728,14 @@ public sealed class ClientOptions
         "KeyPassphrase", KeyPassphrase is null ? null : "<set>",
         "ServerName", ServerName,
         "InsecureSkipVerification", InsecureSkipVerification ? true : null,
+        "RequireSubjectAltName", RequireSubjectAltName ? true : null,
         "CipherList", CipherList,
         "CipherSuites", CipherSuites,
         "Groups", Groups,
         "SignatureAlgorithms", SignatureAlgorithms,
         "CrlFile", CrlFile,
         "CrlPem", _crlPem,
+        "DisableTlsSessionReuse", DisableTlsSessionReuse ? true : null,
         "MinimumTlsVersion", MinimumTlsVersion,
         "MaximumTlsVersion", MaximumTlsVersion,
         "Https", Https ? true : null,

@@ -48,12 +48,14 @@ public final class ClientOptions {
     private static final long PKCS12_PASSWORD = offset("pkcs12_password");
     private static final long SERVER_NAME = offset("server_name");
     private static final long INSECURE = offset("insecure_skip_verification");
+    private static final long REQUIRE_SUBJECT_ALT_NAME = offset("require_subject_alt_name");
     private static final long CIPHER_LIST = offset("cipher_list");
     private static final long CIPHER_SUITES = offset("cipher_suites");
     private static final long GROUPS = offset("groups");
     private static final long SIGNATURE_ALGORITHMS = offset("signature_algorithms");
     private static final long CRL_FILE = offset("crl_file");
     private static final long CRL_PEM = offset("crl_pem");
+    private static final long DISABLE_TLS_SESSION_REUSE = offset("disable_tls_session_reuse");
     private static final long MINIMUM_TLS = offset("minimum_tls_version");
     private static final long MAXIMUM_TLS = offset("maximum_tls_version");
     private static final long HTTPS = offset("https");
@@ -115,12 +117,14 @@ public final class ClientOptions {
     private String keyPassphrase;
     private String serverName;
     private boolean insecureSkipVerification;
+    private boolean requireSubjectAltName;
     private String cipherList;
     private String cipherSuites;
     private String groups;
     private String signatureAlgorithms;
     private Path crlFile;
     private byte[] crlPem;
+    private boolean disableTlsSessionReuse;
     private TlsVersion minimumTlsVersion;
     private TlsVersion maximumTlsVersion;
     private boolean https;
@@ -322,6 +326,21 @@ public final class ClientOptions {
     }
 
     /**
+     * Looks for the name of the server only in the <i>Subject Alternative
+     * Name</i> of its certificate, as RFC 9525 asks. Default: a certificate that
+     * has no host name there is taken by its <i>Common Name</i>. With it, such a
+     * certificate is an error of kind {@link ErrorKind#TLS} that says so. From
+     * 1.6.0 on.
+     *
+     * @param required true to look nowhere else
+     * @return these options
+     */
+    public ClientOptions requireSubjectAltName(boolean required) {
+        this.requireSubjectAltName = required;
+        return this;
+    }
+
+    /**
      * The TLS 1.2 ciphers, in OpenSSL's syntax.
      *
      * @param ciphers the list
@@ -406,6 +425,22 @@ public final class ClientOptions {
      */
     public ClientOptions crlPem(byte[] pem) {
         this.crlPem = pem == null ? null : pem.clone();
+        return this;
+    }
+
+    /**
+     * Makes a whole TLS handshake for every connection. Without it, the
+     * connections of a client, or of a pool, after the first offer the server a
+     * TLS session of the ones before, for five minutes at most, and the
+     * handshake is shorter. A session is only for the same server and these same
+     * options, and with {@link #crlFile} or {@link #crlPem} none is offered.
+     * From 1.6.0 on.
+     *
+     * @param disable true to offer none; false by default
+     * @return these options
+     */
+    public ClientOptions disableTlsSessionReuse(boolean disable) {
+        this.disableTlsSessionReuse = disable;
         return this;
     }
 
@@ -1091,6 +1126,7 @@ public final class ClientOptions {
         o.set(ADDRESS, KEY_PASSPHRASE, marshal.cText(keyPassphrase, "ClientOptions.keyPassphrase"));
         o.set(ADDRESS, SERVER_NAME, marshal.cText(serverName, "ClientOptions.serverName"));
         o.set(JAVA_BOOLEAN, INSECURE, insecureSkipVerification);
+        o.set(JAVA_BOOLEAN, REQUIRE_SUBJECT_ALT_NAME, requireSubjectAltName);
         o.set(ADDRESS, CIPHER_LIST, marshal.cText(cipherList, "ClientOptions.cipherList"));
         o.set(ADDRESS, CIPHER_SUITES, marshal.cText(cipherSuites, "ClientOptions.cipherSuites"));
         o.set(ADDRESS, GROUPS, marshal.cText(groups, "ClientOptions.groups"));
@@ -1098,6 +1134,7 @@ public final class ClientOptions {
             marshal.cText(signatureAlgorithms, "ClientOptions.signatureAlgorithms"));
         o.set(ADDRESS, CRL_FILE, marshal.cText(path(crlFile), "ClientOptions.crlFile"));
         marshal.bytes(o, CRL_PEM, crlPem);
+        o.set(JAVA_BOOLEAN, DISABLE_TLS_SESSION_REUSE, disableTlsSessionReuse);
         o.set(JAVA_INT, MINIMUM_TLS, minimumTlsVersion == null ? 0 : minimumTlsVersion.number());
         o.set(JAVA_INT, MAXIMUM_TLS, maximumTlsVersion == null ? 0 : maximumTlsVersion.number());
         o.set(JAVA_BOOLEAN, HTTPS, https);
@@ -1184,12 +1221,14 @@ public final class ClientOptions {
             "keyPassphrase", keyPassphrase == null ? null : "<set>",
             "serverName", serverName,
             "insecureSkipVerification", insecureSkipVerification ? true : null,
+            "requireSubjectAltName", requireSubjectAltName ? true : null,
             "cipherList", cipherList,
             "cipherSuites", cipherSuites,
             "groups", groups,
             "signatureAlgorithms", signatureAlgorithms,
             "crlFile", crlFile,
             "crlPem", crlPem,
+            "disableTlsSessionReuse", disableTlsSessionReuse ? true : null,
             "minimumTlsVersion", minimumTlsVersion,
             "maximumTlsVersion", maximumTlsVersion,
             "https", https ? true : null,

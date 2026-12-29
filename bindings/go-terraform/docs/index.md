@@ -103,7 +103,7 @@ configuration wins. They are those of the
 [command line `kmipkit`](https://github.com/garaguv/KMIPKit/blob/main/docs/cli.md),
 and `KMIP_KEY_PASSPHRASE`, but not `KMIP_PASSWORD_FILE`, `KMIP_CONFIG` nor
 `KMIP_SERVER`, which the provider does not read: the password comes from
-`password` or `KMIP_PASSWORD`. `insecure` and `vendors` have none. All must be known when Terraform plans: a server made
+`password` or `KMIP_PASSWORD`. `insecure`, `require_subject_alt_name`, `disable_tls_session_reuse` and `vendors` have none. All must be known when Terraform plans: a server made
 by the same configuration needs an apply of its own first.
 
 <!-- begin: arguments -->
@@ -119,6 +119,7 @@ by the same configuration needs an apply of its own first.
 - `device_identifier` (text) The device identifier. `KMIP_DEVICE_IDENTIFIER`.
 - `device_password` (text, sensitive) The password of the device. `KMIP_DEVICE_PASSWORD`.
 - `device_serial_number` (text) The serial number of a Device credential, sent with every request to a server that knows its clients by it. Any attribute of the device sends it. `KMIP_DEVICE_SERIAL_NUMBER`.
+- `disable_tls_session_reuse` (true or false) Makes a whole TLS handshake for every connection. Default: `false`, a later connection offers the TLS session of an earlier one.
 - `exchange_timeout` (text) The longest that a request and its whole answer may take. `KMIP_EXCHANGE_TIMEOUT`, in seconds. Default: 2 minutes.
 - `groups` (text) The key exchange groups of TLS, separated by colons, the first preferred: `X25519MLKEM768:x25519`. `KMIP_GROUPS`. Default: OpenSSL's.
 - `host` (text) The server. Required, here or in `KMIP_HOST`.
@@ -138,6 +139,7 @@ by the same configuration needs an apply of its own first.
 - `port` (number) Its port. `KMIP_PORT`. Default: 5696, also over HTTPS, which Cosmian KMS has on 9998.
 - `profile` (text) The server's profile, product and version: `Cosmian KMS 5.30.0`. `KMIP_PROFILE`. Default: standard KMIP.
 - `profile_file` (text) A profile file to load first; `profile` then names it. `KMIP_PROFILE_FILE`.
+- `require_subject_alt_name` (true or false) Looks for the name of the server only in the Subject Alternative Name of its certificate. Default: `false`, a certificate with no host name there is taken by its Common Name.
 - `server_name` (text) The name the server's certificate is checked against, when it is not the host. `KMIP_SERVER_NAME`.
 - `signature_algorithms` (text) The signature algorithms of the TLS handshake, separated by colons: `ecdsa_secp384r1_sha384`. `KMIP_SIGNATURE_ALGORITHMS`. Default: OpenSSL's.
 - `timeout` (text) The longest that connecting, a read or a write may take, as `10s` or `2m`. `KMIP_TIMEOUT`, in seconds. Default: 30 seconds.

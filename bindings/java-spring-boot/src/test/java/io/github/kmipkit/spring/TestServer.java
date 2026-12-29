@@ -82,7 +82,7 @@ final class TestServer {
         }
     }
 
-    private synchronized String say(String order) throws IOException {
+    synchronized String say(String order) throws IOException {
         process.getOutputStream().write((order + "\n").getBytes(StandardCharsets.UTF_8));
         process.getOutputStream().flush();
         return out.readLine();

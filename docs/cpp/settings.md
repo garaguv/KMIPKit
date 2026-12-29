@@ -29,12 +29,14 @@ In the others, the table says what 0 does.
 | `pkcs12` and `pkcs12_password` | `std::optional<Secret>` | | The certificate and key as a PKCS#12 archive, and its password. |
 | `server_name` | `std::optional<std::string>` | `host` | The name the server's certificate must have, when it is not the host. |
 | `insecure_skip_verification` | `bool` | `false` | Do not verify the server's certificate. For a test with throwaway certificates only. |
+| `require_subject_alt_name` | `bool` | `false` | Look for the name of the server only in the *Subject Alternative Name* of its certificate ([decision 0090](../decisions/0090-the-name-of-the-server.md)). Without it, a certificate with no host name there is taken by its *Common Name*. From 1.6.0 on. |
 | `minimum_tls_version` / `maximum_tls_version` | `std::optional<TlsVersion>` | TLS 1.2 / the newest OpenSSL has | `TlsVersion::Tls1_2` or `Tls1_3`. |
 | `cipher_list` / `cipher_suites` | `std::optional<std::string>` | OpenSSL's | The cipher suites of TLS 1.2 and of TLS 1.3, in OpenSSL's syntax. |
 | `groups` | `std::optional<std::string>` | OpenSSL's | The key exchange groups to offer, in OpenSSL's format (`"X25519MLKEM768:x25519"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](connecting.md#key-exchange-groups-and-post-quantum-tls)). |
 | `signature_algorithms` | `std::optional<std::string>` | OpenSSL's | The signature algorithms of the handshake, by OpenSSL's names (`"ecdsa_secp384r1_sha384"`), of the server and of this client ([signature algorithms](connecting.md#signature-algorithms)). From 1.5.0 on. |
 | `crl_file` | `std::optional<std::string>` | none: nothing is checked | A PEM file with the revocation lists of every authority of the server's chain; a certificate that was revoked, or that cannot be checked, does not connect ([revoked certificates](connecting.md#revoked-certificates)). From 1.5.0 on. |
 | `crl_pem` | `std::optional<std::vector<std::uint8_t>>` | none: nothing is checked | The same lists, in memory. With `crl_file` too, the lists of both count. They do not change while the client or the pool lives. From 1.5.0 on. |
+| `disable_tls_session_reuse` | `bool` | `false` | Make a whole TLS handshake for every connection, instead of offering the server the TLS session of an earlier one ([what is kept](connecting.md#reusing-tls-sessions)). From 1.6.0 on. |
 | `https` / `https_path` | `bool` / `std::optional<std::string>` | `false` / `"/kmip"` | Send each message as an HTTPS `POST` request to that path, instead of straight over TLS. A path turns `https` on by itself. |
 | `encoding` | `Encoding` | `Encoding::Ttlv` | `Ttlv`, `Json` or `Xml`. |
 | `versions` | `std::vector<Version>` | 2.0, 2.1 and 3.0 | The KMIP versions accepted; the server's preference decides among them. It is asked also if there is one. |

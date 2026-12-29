@@ -198,12 +198,14 @@ kmip_options Arena::build_options(
     c.pkcs12_password = optional_secret_text(opts.pkcs12_password);
     c.server_name = optional_text(opts.server_name);
     c.insecure_skip_verification = opts.insecure_skip_verification;
+    c.require_subject_alt_name = opts.require_subject_alt_name;
     c.cipher_list = optional_text(opts.cipher_list);
     c.cipher_suites = optional_text(opts.cipher_suites);
     c.groups = optional_text(opts.groups);
     c.signature_algorithms = optional_text(opts.signature_algorithms);
     c.crl_file = optional_text(opts.crl_file);
     c.crl_pem = optional_bytes(opts.crl_pem);
+    c.disable_tls_session_reuse = opts.disable_tls_session_reuse;
     if (opts.minimum_tls_version) {
         c.minimum_tls_version = static_cast<std::uint32_t>(*opts.minimum_tls_version);
     }

@@ -91,12 +91,30 @@ func TestSettingsFromTheEnvironment(t *testing.T) {
 	c.destroy(symmetric, c.make(symmetric, aes("from-the-environment")))
 }
 
+// A certificate with its name in the Common Name alone, unless told not to take it.
+func TestTheNameOfTheServerIsNotTakenFromTheCommonNameIfToldSo(t *testing.T) {
+	kms := startFake(t)
+	var port int
+	fmt.Fprintln(kms.in, "common-name")
+	if _, err := fmt.Fscanf(kms.out, "common-name %d\n", &port); err != nil {
+		t.Fatal(err)
+	}
+	named := values{"server_name": "kms.example.com"}
+	c := kms.core(t, port, named)
+	c.destroy(symmetric, c.make(symmetric, aes("named")))
+	named["require_subject_alt_name"] = true
+	c = kms.core(t, port, named)
+	_, refused := c.apply(symmetric, c.null(symmetric), c.plan(symmetric, c.null(symmetric), aes("named")), aes("named"))
+	says(t, refused, "Subject Alternative Name")
+}
+
 // Each setting of TLS as what the connection is: the fake server has a key of
 // a curve and TLS 1.3 alone.
 func TestTheSettingsOfTLSReachTheConnection(t *testing.T) {
 	kms := startFake(t)
 	c := kms.core(t, kms.tls, values{"minimum_tls_version": "1.3", "cipher_suites": "TLS_AES_128_GCM_SHA256",
-		"groups": "secp384r1", "signature_algorithms": "ecdsa_secp256r1_sha256", "crl_file": filepath.Join(kms.dir, "ca.crl")})
+		"groups": "secp384r1", "signature_algorithms": "ecdsa_secp256r1_sha256", "crl_file": filepath.Join(kms.dir, "ca.crl"),
+		"disable_tls_session_reuse": true})
 	c.destroy(symmetric, c.make(symmetric, aes("tls")))
 	for wanted, wrong := range map[string]values{
 		"revoked":   {"crl_file": filepath.Join(kms.dir, "revoked.crl")},

@@ -536,6 +536,18 @@ pub struct kmip_options {
     /// once it is read. 0: the default, 262,144, or one for each 64 bytes of
     /// `max_message_size` if that is more. From 1.6.0 on.
     pub max_message_items: usize,
+    /// Make a whole TLS handshake for every connection. false: the
+    /// connections of a client, or of a pool, after the first offer the server a
+    /// TLS session of the ones before, for five minutes at most, and the
+    /// handshake is shorter. A session is only for the same server and these
+    /// same options, and with `crl_file` or `crl_pem` none is offered. From
+    /// 1.6.0 on.
+    pub disable_tls_session_reuse: bool,
+    /// Look for the name of the server only in the *Subject Alternative Name*
+    /// of its certificate, as RFC 9525 asks. `false`: a certificate that has no
+    /// host name there is taken by its *Common Name*. With it, such a certificate
+    /// fails with `KMIP_STATUS_TLS`, and the message says so. From 1.6.0 on.
+    pub require_subject_alt_name: bool,
 }
 
 /// KMIP 2.0.
@@ -2003,6 +2015,9 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
     if options.insecure_skip_verification {
         tls = tls.insecure_skip_verification();
     }
+    if options.require_subject_alt_name {
+        tls = tls.require_subject_alt_name();
+    }
     if let Some(list) = text(options.cipher_list)? {
         tls = tls.cipher_list(list);
     }
@@ -2020,6 +2035,9 @@ pub(crate) unsafe fn tls_of(options: &kmip_options) -> Result<TlsConfig, Failure
     }
     if let Some(pem) = bytes(options.crl_pem) {
         tls = tls.crl_pem(pem);
+    }
+    if options.disable_tls_session_reuse {
+        tls = tls.disable_session_reuse();
     }
     tls = match options.minimum_tls_version {
         0 => tls,

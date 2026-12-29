@@ -702,6 +702,11 @@ class Options:
             `host` (an IPv6 host without its zone).
         insecure_skip_verification: Do not verify the server's certificate.
             For tests only.
+        require_subject_alt_name: Look for the name of the server only in the
+            *Subject Alternative Name* of its certificate, as RFC 9525 asks.
+            False: a certificate that has no host name there is taken by its
+            *Common Name*. With it, such a certificate is a `TlsError` that
+            says so. From 1.6.0 on.
         cipher_list: The TLS 1.2 ciphers, in OpenSSL's syntax.
         cipher_suites: The TLS 1.3 cipher suites, in OpenSSL's syntax.
         groups: The key exchange groups to offer, in order of preference, in
@@ -731,8 +736,14 @@ class Options:
         crl_pem: The same as `crl_file`, in memory: one list or several, one
             after another. With both, the lists of both count. They are those
             of the client, or of the pool, for as long as it lives: with new
-            ones the program makes another. From 1.5.0 on. minimum_tls_version:
-            `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2.
+            ones the program makes another. From 1.5.0 on.
+        disable_tls_session_reuse: Make a whole TLS handshake for every
+            connection. False: the connections of a client, or of a pool,
+            after the first offer the server a TLS session of the ones
+            before, for five minutes at most, and the handshake is shorter.
+            A session is only for the same server and these same options, and
+            with `crl_file` or `crl_pem` none is offered. From 1.6.0 on.
+        minimum_tls_version: `TlsVersion.TLS_1_2` or `TLS_1_3`. 0: TLS 1.2.
         maximum_tls_version: The newest TLS offered, to see whether a server
             accepts an older one. 0: the newest OpenSSL has. Older than
             `minimum_tls_version` is a `ConfigurationError`.
@@ -894,6 +905,8 @@ class Options:
     crl_pem: bytes | None = None
     version: int | None = None
     max_message_items: int = 0
+    disable_tls_session_reuse: bool = False
+    require_subject_alt_name: bool = False
 
     def __repr__(self) -> str:
         """The options without the secrets, and `https_path` without its query,
@@ -1175,6 +1188,8 @@ def options_to_c(options: Options, keep: _convert.Keep) -> tuple[Any, Any]:
     c.keep_unread_answer = kept(options.keep_unread_answer, "Options.keep_unread_answer")
     for name in (
         "insecure_skip_verification",
+        "disable_tls_session_reuse",
+        "require_subject_alt_name",
         "minimum_tls_version",
         "maximum_tls_version",
         "https",

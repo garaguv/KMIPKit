@@ -80,6 +80,14 @@ says so, and the heading of the release gives the new number.
   `kmip_blind_index_bind_key` seals it again for its column, with the same fingerprints, and
   `kmip_blind_index_open_bound` takes no other
   ([docs/blind-index.md](../../docs/blind-index.md#of-one-column-or-of-any)).
+- The connections of a client or a pool after the first offer the server the TLS session of an
+  earlier one, and the handshake is shorter: for five minutes at most, only with the same settings, and
+  never with `crl_file` or `crl_pem`. `kmip_options.disable_tls_session_reuse` makes a whole handshake for every
+  connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
+- `kmip_options.require_subject_alt_name`: the name of the server is looked for only in the
+  *Subject Alternative Name* of its certificate, as RFC 9525 asks, and a certificate without a host name there
+  is `KMIP_STATUS_TLS` that says so. Without it, as before, the *Common Name* of such a certificate counts
+  ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
 
 ### Changed
 
@@ -140,6 +148,9 @@ says so, and the heading of the release gives the new number.
 
 ### Fixed
 
+- `kmip_error_nothing_was_sent` is false for a request that is refused before it
+  is sent if the call had sent others: `kmip_retire`, `kmip_envelope_rewrap` or `kmip_transfer`, stopped by the request hook
+  at its second request. It was true.
 - `kmip_error_nothing_was_sent` is false for a `KMIP_STATUS_CONFIGURATION` that comes after the server
   was asked, or may: an object that is not a public key, a signature that cannot be checked here, an
   envelope whose file cannot be written once its data key was wrapped, a transfer that stops after
@@ -195,6 +206,11 @@ says so, and the heading of the release gives the new number.
   there are: the error has it whole.
 - The errors of wrapping a key for a cloud (BYOK) have the first 128 characters of an identifier
   that the KMS says.
+- A program may unload the library (`dlclose`) while a thread that called it is alive: the library stays in
+  memory once it was used, on Linux and macOS. With OpenSSL inside, the program ended when that thread did.
+- The name of the server is looked for in the same places of its certificate with every version of OpenSSL.
+  With OpenSSL 4.1 or later, a certificate that has it only in the *Common Name* was refused, and with an older
+  one it was not.
 
 ## [1.5.1] - 2026-12-28
 

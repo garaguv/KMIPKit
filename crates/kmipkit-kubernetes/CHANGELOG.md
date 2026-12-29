@@ -14,6 +14,8 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `requireSubjectAltName: true` in a `KmipConnection`: the name of the server is looked for only in the *Subject
+  Alternative Name* of its certificate, as RFC 9525 asks ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
 - What one namespace may take of the operator and of the provider, which serve all of them, has limits, in the
   environment of each program
   ([docs/kubernetes.md](../../docs/kubernetes.md#what-one-namespace-may-take)): `KMIPKIT_LOOK_SECONDS` (120),
@@ -22,6 +24,10 @@ A change to the package adds a line under **Unreleased** in the same commit.
   volumes of a namespace whose KMS is slow wait for one another, and those of the others do not.
 - A `KmipSyncedSecret` with an object that was revoked and is named by its `uniqueIdentifier` is Ready with
   the reason `Revoked`, and the message says which. The provider writes it in its log. The object is given, as before.
+- The connections to a KMS after the first offer the server the TLS session of an earlier one, and the
+  handshake is shorter. `disableTlsSessionReuse: true` in a `KmipConnection` makes a whole handshake for
+  every connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
+- Apply `crds.yaml` again: `KmipConnection` has new fields.
 
 ### Changed
 

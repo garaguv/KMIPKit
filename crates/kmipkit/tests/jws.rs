@@ -11,16 +11,17 @@ mod servers;
 use fake::Shared;
 use josekit::jwk::JwkSet;
 use kmipkit::byok;
+use kmipkit::client::Verdict;
 use kmipkit::envelope::Envelope;
 use kmipkit::jws::{self, JwsKey};
-use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters};
+use kmipkit::protocol::attributes::{Attribute, CryptographicDomainParameters, RevocationReason};
 use kmipkit::protocol::objects::{KeyBlock, KeyMaterial, KeyValue, ManagedObject};
 use kmipkit::protocol::operations::CreateKeyPairRequest;
 use kmipkit::protocol::{Enumerated, Identifier};
 use kmipkit::signing::SigningKey;
 use kmipkit::spec::{
-    CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, KeyFormatType,
-    RecommendedCurve,
+    CryptographicAlgorithm, CryptographicUsageMask, HashingAlgorithm, KeyFormatType, Operation,
+    RecommendedCurve, RevocationReasonCode, State,
 };
 use kmipkit::{Client, Error, Version};
 use openssl::pkey::PKey;
@@ -255,6 +256,43 @@ fn common_key_error_after_the_server_was_asked() {
     ] {
         assert_eq!(error.kind(), kmipkit::ErrorKind::Configuration);
         assert_eq!(error.nothing_was_sent(), nothing_was_sent, "{error}");
+    }
+}
+
+#[test]
+fn common_later_request_refused() {
+    let (mut client, _) = connected();
+    let key = client
+        .create_aes_key(256)
+        .usage(CryptographicUsageMask::ENCRYPT | CryptographicUsageMask::DECRYPT)
+        .send()
+        .unwrap()
+        .unique_identifier;
+    client.activate(&key).send().unwrap();
+    let envelope = Envelope::new(&key);
+    let data = envelope.seal(&mut client, b"data", b"").unwrap();
+    client.set_request_hook(|message| match message.batch_items[0].operation.known() {
+        Some(Operation::Destroy | Operation::Encrypt) => Verdict::Refuse("not now".into()),
+        _ => Verdict::Send,
+    });
+    let rewrapped = envelope.rewrap(&mut client, &data, &key).unwrap_err();
+    let reason = RevocationReason::new(RevocationReasonCode::Superseded);
+    let retired = client.retire(&key, reason.clone()).send().unwrap_err();
+    // Of the call, this is the first request.
+    let first = client.retire(&key, reason).state(State::Deactivated);
+    let first = first.send().unwrap_err();
+    let destroyed = client.destroy(&key).send().unwrap_err();
+    for (error, nothing_was_sent) in [
+        (rewrapped, false),
+        (retired, false),
+        (first, true),
+        (destroyed, true),
+    ] {
+        assert_eq!(error.kind(), kmipkit::ErrorKind::Refused);
+        assert_eq!(error.nothing_was_sent(), nothing_was_sent, "{error}");
+        assert!(matches!(error.cause(), Error::Refused(why) if why == "not now"));
+        assert!(error.to_string().contains("not now"), "{error}");
+        assert!(!error.hint().unwrap().contains("nothing"), "{error}");
     }
 }
 

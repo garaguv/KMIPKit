@@ -2903,6 +2903,22 @@ typedef struct kmip_options {
      * `max_message_size` if that is more. From 1.6.0 on.
      */
     size_t max_message_items;
+    /**
+     * Make a whole TLS handshake for every connection. false: the
+     * connections of a client, or of a pool, after the first offer the server a
+     * TLS session of the ones before, for five minutes at most, and the
+     * handshake is shorter. A session is only for the same server and these
+     * same options, and with `crl_file` or `crl_pem` none is offered. From
+     * 1.6.0 on.
+     */
+    bool disable_tls_session_reuse;
+    /**
+     * Look for the name of the server only in the *Subject Alternative Name*
+     * of its certificate, as RFC 9525 asks. `false`: a certificate that has no
+     * host name there is taken by its *Common Name*. With it, such a certificate
+     * fails with `KMIP_STATUS_TLS`, and the message says so. From 1.6.0 on.
+     */
+    bool require_subject_alt_name;
 } kmip_options;
 
 /** A `kmip_options` with nothing set. */

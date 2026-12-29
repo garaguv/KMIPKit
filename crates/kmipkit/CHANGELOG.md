@@ -57,6 +57,14 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   is still read by `BlindIndex::open`, which says so in the logs; `BlindIndex::bind_key` seals it
   again for its column, with the same fingerprints, and `BlindIndex::open_bound` takes no other
   ([docs/blind-index.md](../../docs/blind-index.md#of-one-column-or-of-any)).
+- The connections of a client or a pool after the first offer the server the TLS session of an
+  earlier one, and the handshake is shorter: for five minutes at most, only with the same settings, and
+  never with `crl_file` or `crl_pem`. `TlsConfig::disable_session_reuse` makes a whole handshake for every
+  connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
+- `TlsConfig::require_subject_alt_name`: the name of the server is looked for only in the
+  *Subject Alternative Name* of its certificate, as RFC 9525 asks, and a certificate without a host name there
+  is an `Error::Handshake` that says so. Without it, as before, the *Common Name* of such a certificate counts
+  ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
 
 ### Changed
 
@@ -126,6 +134,10 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
 
 ### Fixed
 
+- `Error::nothing_was_sent` is false for a request that is refused before it
+  is sent if the call had sent others: `Client::retire`, `Envelope::rewrap` or `transfer`, stopped by the request hook
+  at its second request. The error is an `Error::LaterRequest`, with that of the request inside:
+  `kind` answers as before, and a `match` on the variant looks at `cause()`.
 - `Error::nothing_was_sent` is false for an `Error::Key`, an `Error::Envelope` and an
   `Error::Transfer` that come after the KMS was asked, or may: a signature that cannot be checked here,
   a file that cannot be written once its data key was wrapped. It was true for all of them.
@@ -176,6 +188,9 @@ then made by the release workflow ([docs/releases.md](../../docs/releases.md)).
   there are: the error has it whole.
 - The errors of wrapping a key for a cloud (BYOK) have the first 128 characters of an identifier
   that the KMS says.
+- The name of the server is looked for in the same places of its certificate with every version of OpenSSL.
+  With OpenSSL 4.1 or later, a certificate that has it only in the *Common Name* was refused, and with an older
+  one it was not.
 
 ## [1.5.1] - 2026-12-28
 

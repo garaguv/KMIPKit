@@ -44,7 +44,7 @@ use openssl::x509::{X509, X509Crl, X509VerifyResult};
 use zeroize::Zeroizing;
 
 use super::encoding::Ahead;
-use super::{Encoding, Error, Received, Responder, Transport, lines};
+use super::{Encoding, Error, Received, Responder, Transport, lines, sessions};
 use crate::codec::Naming;
 use crate::module;
 use crate::ttlv::Limits;
@@ -177,6 +177,7 @@ pub struct TlsConfig {
     key_passphrase: Option<Zeroizing<String>>,
     server_name: Option<String>,
     verify: bool,
+    require_subject_alt_name: bool,
     cipher_list: Option<String>,
     cipher_suites: Option<String>,
     groups: Option<String>,
@@ -191,6 +192,7 @@ pub struct TlsConfig {
     exchange_timeout: Option<Duration>,
     minimum_version: TlsVersion,
     maximum_version: Option<TlsVersion>,
+    reuse_sessions: bool,
     limits: Limits,
     /// OpenSSL's context, made once and shared by the clones of this
     /// configuration, when a client builder asked for it
@@ -228,6 +230,7 @@ impl TlsConfig {
             key_passphrase: None,
             server_name: None,
             verify: true,
+            require_subject_alt_name: false,
             cipher_list: None,
             cipher_suites: None,
             groups: None,
@@ -238,6 +241,7 @@ impl TlsConfig {
             exchange_timeout: Some(DEFAULT_EXCHANGE_TIMEOUT),
             minimum_version: TlsVersion::Tls12,
             maximum_version: None,
+            reuse_sessions: true,
             limits: Limits::default(),
             context: None,
         }
@@ -341,6 +345,18 @@ impl TlsConfig {
     pub fn insecure_skip_verification(mut self) -> TlsConfig {
         self.context = None;
         self.verify = false;
+        self
+    }
+
+    /// Looks for the name of the server only in the *Subject Alternative Name*
+    /// of its certificate, as RFC 9525 asks. Without this, the default, a
+    /// certificate that has no host name there is taken by its *Common Name*,
+    /// whatever the version of OpenSSL does by itself. With it, such a
+    /// certificate is an [`Error::Handshake`] that says so. An address is
+    /// never looked for in the *Common Name*.
+    pub fn require_subject_alt_name(mut self) -> TlsConfig {
+        self.context = None;
+        self.require_subject_alt_name = true;
         self
     }
 
@@ -488,6 +504,29 @@ impl TlsConfig {
         self
     }
 
+    /// Makes a whole handshake for every connection. By default the
+    /// connections of a client, or of a pool, after the first to the same
+    /// server offer it a TLS session of the ones before, and the handshake is
+    /// shorter: neither side sends its certificate again.
+    ///
+    /// A session is offered only to the same host, port and
+    /// [name](TlsConfig::server_name), by the clients of the same
+    /// [`ClientBuilder`](crate::client::ClientBuilder), for five minutes from
+    /// the whole handshake it comes from, and not once a certificate of the
+    /// server's chain has ended. With revocation lists
+    /// ([`crl_file`](TlsConfig::crl_file), [`crl_pem`](TlsConfig::crl_pem)) none
+    /// is, since the certificate has to be looked up in them each time. A server
+    /// that does not take it makes a whole handshake, and nobody notices. No
+    /// data is ever sent before the handshake ends (0-RTT).
+    ///
+    /// A connection opened without a client
+    /// ([`TlsTransport::connect`]) always makes a whole handshake.
+    pub fn disable_session_reuse(mut self) -> TlsConfig {
+        self.context = None;
+        self.reuse_sessions = false;
+        self
+    }
+
     /// The largest response accepted (see [`Limits`]).
     pub fn limits(mut self, limits: Limits) -> TlsConfig {
         self.limits = limits;
@@ -562,14 +601,29 @@ impl TlsConfig {
     /// Opens a TCP connection to `host:port` and completes the TLS
     /// handshake on it.
     pub(super) fn open(&self, host: &str, port: u16) -> Result<SslStream<Socket>, Error> {
-        self.open_once(host, port)
-            .inspect_err(|error| lines::not_opened(host, port, error))
+        let mut offered = true;
+        let mut opened = self.open_once(host, port, &mut offered);
+        if let (true, Err(error @ Error::Handshake(_))) = (offered, &opened) {
+            lines::whole_handshake(host, port, error);
+            opened = self
+                .open_once(host, port, &mut false)
+                .inspect(|stream| sessions::offer_no_more(stream.ssl()));
+        }
+        opened.inspect_err(|error| lines::not_opened(host, port, error))
     }
 
-    fn open_once(&self, host: &str, port: u16) -> Result<SslStream<Socket>, Error> {
+    /// `offer` is whether a TLS session may be offered, and then whether one
+    /// was.
+    fn open_once(
+        &self,
+        host: &str,
+        port: u16,
+        offer: &mut bool,
+    ) -> Result<SslStream<Socket>, Error> {
+        let may_offer = std::mem::take(offer);
         check_address(host, port)?;
         self.check_timeouts()?;
-        let session = self.session(host)?;
+        let mut session = self.session(host)?;
         let tcp = connect_tcp(host, port, self.time_to_connect())?;
         tcp.set_read_timeout(self.timeout)?;
         tcp.set_write_timeout(self.timeout)?;
@@ -579,6 +633,7 @@ impl TlsConfig {
         // then does not hold the connection open.
         let mut socket = Socket::new(tcp);
         socket.set_deadline(deadline(self.timeout))?;
+        *offer = sessions::begin(&mut session, self.server(host, port), may_offer);
         let mut stream = session
             .connect(socket)
             .map_err(|e| match handshake_timed_out(&e) {
@@ -594,6 +649,15 @@ impl TlsConfig {
     #[cfg(feature = "tokio")]
     pub(super) fn log_handshaking(&self, host: &str, port: u16) {
         lines::handshaking(host, port, self.peer_name(host), self.verify);
+    }
+
+    /// What a TLS session of a connection to `host:port` is only for.
+    pub(super) fn server(&self, host: &str, port: u16) -> sessions::Server {
+        sessions::Server {
+            host: host.to_owned(),
+            port,
+            name: self.peer_name(host).to_owned(),
+        }
     }
 
     /// The TLS session of a connection to `host` that is not open yet, with
@@ -709,8 +773,14 @@ impl TlsConfig {
                 self.key_passphrase.as_deref().map(String::as_str),
             )?;
         }
+        module::look_for_the_name(&mut builder, self.require_subject_alt_name);
         if !self.verify {
             builder.set_verify(SslVerifyMode::NONE);
+        }
+        // Not with revocation lists: a handshake with a session shows no
+        // certificate to look up in them.
+        if self.context.is_some() && self.reuse_sessions && self.revocation_lists.is_empty() {
+            sessions::keep_in(&mut builder);
         }
         Ok(builder.build())
     }
@@ -1003,7 +1073,10 @@ pub(super) fn with_verification(
 ) -> String {
     let failure = tls_failure(error);
     if verification != X509VerifyResult::OK {
-        let why = verification.error_string();
+        let why = match verification {
+            X509VerifyResult::APPLICATION_VERIFICATION => NO_ALT_NAME,
+            _ => verification.error_string(),
+        };
         return super::with_detail(
             format!("the certificate of the other end was not accepted ({why})"),
             format!("{failure}: {why}"),
@@ -1022,6 +1095,11 @@ pub(super) fn with_verification(
     };
     super::with_detail(summary, failure)
 }
+
+/// Why a certificate is not accepted that has no host name where
+/// [`TlsConfig::require_subject_alt_name`] looks for it.
+const NO_ALT_NAME: &str = "it has no host name in its Subject Alternative Name, and \
+     require_subject_alt_name does not take the Common Name";
 
 /// An error of a TLS connection as text without where in OpenSSL's source
 /// it was raised ([`OpenSslErrors`]), of the same kind; any other error as
@@ -1327,6 +1405,7 @@ impl fmt::Debug for TlsConfig {
             .field("key_passphrase", &self.key_passphrase.is_some())
             .field("server_name", &self.server_name)
             .field("verify", &self.verify)
+            .field("require_subject_alt_name", &self.require_subject_alt_name)
             .field("cipher_list", &self.cipher_list)
             .field("cipher_suites", &self.cipher_suites)
             .field("groups", &self.groups)
@@ -1337,6 +1416,7 @@ impl fmt::Debug for TlsConfig {
             .field("exchange_timeout", &self.exchange_timeout)
             .field("minimum_version", &self.minimum_version)
             .field("maximum_version", &self.maximum_version)
+            .field("reuse_sessions", &self.reuse_sessions)
             .field("limits", &self.limits)
             .finish()
     }
@@ -2194,7 +2274,12 @@ mod tests {
         assert!(client.get_ref().deadline.is_none());
         assert!(still_open(&mut client, Encoding::Ttlv));
         drop(server);
-        assert!(!still_open(&mut client, Encoding::Ttlv));
+        // The end of the other side can take a moment to arrive, as on macOS.
+        let until = std::time::Instant::now() + Duration::from_secs(10);
+        while still_open(&mut client, Encoding::Ttlv) {
+            assert!(std::time::Instant::now() < until, "still open");
+            std::thread::sleep(Duration::from_millis(5));
+        }
 
         // One that runs out of time ends the connection for OpenSSL 4, and whoever
         // looks does not use it any more.

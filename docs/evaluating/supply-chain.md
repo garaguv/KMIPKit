@@ -34,12 +34,12 @@ kmipkit v1.5.1
 ├── nix v0.32.0
 │   ├── bitflags v2.13.2
 │   ├── cfg-if v1.0.5
-│   └── libc v0.2.191
+│   └── libc v0.2.192
 ├── openssl v0.10.83
 │   ├── bitflags v2.13.2
 │   ├── cfg-if v1.0.5
 │   ├── foreign-types v0.3.2 (*)
-│   ├── libc v0.2.191
+│   ├── libc v0.2.192
 │   ├── openssl-macros v0.1.2 (proc-macro)
 │   │   ├── proc-macro2 v1.0.107
 │   │   │   └── unicode-ident v1.0.27
@@ -50,7 +50,7 @@ kmipkit v1.5.1
 │   │       ├── quote v1.0.47 (*)
 │   │       └── unicode-ident v1.0.27
 │   └── openssl-sys v0.9.119
-│       └── libc v0.2.191
+│       └── libc v0.2.192
 ├── openssl-sys v0.9.119 (*)
 ├── roxmltree v0.21.3
 │   └── memchr v2.8.4
@@ -110,7 +110,7 @@ what the system is, uses one more, `cfg_aliases`
 The feature `tokio` is off by default. Turned on, it adds `tokio` (with
 only its `net`, `time`, `io-util` and `sync` parts) and `tokio-openssl`,
 which bring `bytes`, `mio`, `pin-project-lite` and `socket2`: 27 crates on
-Linux. On Windows `tokio` also brings Microsoft's `windows-sys`.
+Linux. On Windows `tokio` also brings Microsoft's `windows-sys` and `windows-link`.
 
 ```bash
 cargo tree -p kmipkit -e normal --locked --features tokio
@@ -192,12 +192,12 @@ kmipkit-ffi v1.5.1
 │   ├── nix v0.32.0
 │   │   ├── bitflags v2.13.2
 │   │   ├── cfg-if v1.0.5
-│   │   └── libc v0.2.191
+│   │   └── libc v0.2.192
 │   ├── openssl v0.10.83
 │   │   ├── bitflags v2.13.2
 │   │   ├── cfg-if v1.0.5
 │   │   ├── foreign-types v0.3.2 (*)
-│   │   ├── libc v0.2.191
+│   │   ├── libc v0.2.192
 │   │   ├── openssl-macros v0.1.2 (proc-macro)
 │   │   │   ├── proc-macro2 v1.0.107
 │   │   │   │   └── unicode-ident v1.0.27
@@ -208,7 +208,7 @@ kmipkit-ffi v1.5.1
 │   │   │       ├── quote v1.0.47 (*)
 │   │   │       └── unicode-ident v1.0.27
 │   │   └── openssl-sys v0.9.119
-│   │       └── libc v0.2.191
+│   │       └── libc v0.2.192
 │   ├── openssl-sys v0.9.119 (*)
 │   ├── roxmltree v0.21.3
 │   │   └── memchr v2.8.4
@@ -225,18 +225,18 @@ kmipkit-ffi v1.5.1
 │   │   ├── memchr v2.8.4
 │   │   ├── serde_core v1.0.230
 │   │   └── zmij v1.0.23
-│   ├── tokio v1.54.2
+│   ├── tokio v1.55.0
 │   │   ├── bytes v1.12.2
-│   │   ├── libc v0.2.191
+│   │   ├── libc v0.2.192
 │   │   ├── mio v1.2.5
-│   │   │   └── libc v0.2.191
+│   │   │   └── libc v0.2.192
 │   │   ├── pin-project-lite v0.2.19
 │   │   └── socket2 v0.6.5
-│   │       └── libc v0.2.191
+│   │       └── libc v0.2.192
 │   ├── tokio-openssl v0.6.5
 │   │   ├── openssl v0.10.83 (*)
 │   │   ├── openssl-sys v0.9.119 (*)
-│   │   └── tokio v1.54.2 (*)
+│   │   └── tokio v1.55.0 (*)
 │   └── zeroize v1.9.2
 ├── kmipkit-probe v1.5.1
 │   ├── kmipkit v1.5.1
@@ -245,7 +245,7 @@ kmipkit-ffi v1.5.1
 │   ├── openssl v0.10.83 (*)
 │   └── serde_json v1.0.157 (*)
 ├── log v0.4.35
-├── tokio v1.54.2 (*)
+├── tokio v1.55.0 (*)
 └── zeroize v1.9.2
 ```
 
@@ -269,7 +269,7 @@ cargo tree -p kmipkit-ffi -e normal,build --locked --features vendored-openssl
 
 ### What is in `Cargo.lock` and not in the library
 
-`Cargo.lock` lists 148 packages: the 12 of this workspace and 136 from
+`Cargo.lock` lists 149 packages: the 12 of this workspace and 137 from
 crates.io. More than the trees above, because it also holds:
 
 - **the repository's tooling**, `crates/xtask`: `zip`, `sha2` and what they

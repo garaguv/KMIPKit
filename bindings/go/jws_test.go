@@ -256,6 +256,32 @@ func TestCommonKeyErrorAfterTheServerWasAsked(t *testing.T) {
 	}
 }
 
+func TestCommonLaterRequestRefused(t *testing.T) {
+	_, client := signingClient(t)
+	key := kmipkit.TextID(kmsKey(t, client))
+	envelope := newEnvelope(t, key.Text)
+	sealed := must(envelope.Seal(client, []byte("data"), nil))
+	expect(t, client.SetRequestHook(func(message *kmipkit.Item) kmipkit.Verdict {
+		asked, _ := message.Find(kmipkit.TagOperation).AsEnumeration()
+		if asked == uint32(kmipkit.OperationDestroy) || asked == uint32(kmipkit.OperationEncrypt) {
+			return kmipkit.Refuse("not now")
+		}
+		return kmipkit.Send()
+	}) == nil, "the hook")
+	reason := kmipkit.RevocationReason{Code: kmipkit.RevocationReasonCodeSuperseded}.Item()
+	_, rewrapped := envelope.Rewrap(client, sealed, key)
+	_, retired := client.Retire(t.Context(), key, reason)
+	_, destroyed := client.Destroy(t.Context(), kmipkit.NewDestroyRequest(key))
+	for _, each := range []struct {
+		err            error
+		nothingWasSent bool
+	}{{rewrapped, false}, {retired, false}, {destroyed, true}} {
+		var failed *kmipkit.Error
+		expect(t, errors.As(each.err, &failed) && failed.Kind == kmipkit.StatusRefused &&
+			strings.Contains(failed.Error(), "not now") && failed.NothingWasSent == each.nothingWasSent, fmt.Sprint(each.err))
+	}
+}
+
 func TestCommonJwtVectors(t *testing.T) {
 	_, client := signingClient(t)
 	list := must(os.ReadFile("../../docs/jwt/vectors.txt"))

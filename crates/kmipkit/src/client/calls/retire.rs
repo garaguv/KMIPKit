@@ -215,11 +215,17 @@ fn state_of(response: &GetAttributesResponse) -> Option<Enumerated<State>> {
         })
 }
 
+/// The error of a request, with whether another of the call was `sent` before.
+fn later(sent: bool, error: Error) -> Error {
+    if sent { error.after_sending() } else { error }
+}
+
 impl Retire<'_, Client> {
     /// Sends the requests ([`Client::retire`] lists them) and returns the
     /// response to *Destroy*.
     pub fn send(mut self) -> Result<DestroyResponse, Error> {
-        if self.asks()? {
+        let mut sent = self.asks()?;
+        if sent {
             let response = self
                 .client
                 .send_with(&self.state_request(), &Self::state_options())?;
@@ -227,11 +233,13 @@ impl Retire<'_, Client> {
         }
         if self.state == Some(Enumerated::Known(State::Active)) {
             match self.ending(self.client.version()) {
-                Ending::Revoke(request) => drop(self.client.send(&request)?),
-                Ending::Deactivate(request) => drop(self.client.send(&request)?),
+                Ending::Revoke(request) => self.client.send(&request).map(drop),
+                Ending::Deactivate(request) => self.client.send(&request).map(drop),
             }
+            .map_err(|error| later(sent, error))?;
+            sent = true;
         }
-        self.client.send(&self.destroy_request())
+        (self.client.send(&self.destroy_request())).map_err(|error| later(sent, error))
     }
 }
 
@@ -240,7 +248,8 @@ impl Retire<'_, crate::aio::Client> {
     /// Sends the requests ([`Client::retire`] lists them) and returns the
     /// response to *Destroy*.
     pub async fn send(mut self) -> Result<DestroyResponse, Error> {
-        if self.asks()? {
+        let mut sent = self.asks()?;
+        if sent {
             let response = self
                 .client
                 .send_with(&self.state_request(), &Self::state_options())
@@ -249,10 +258,12 @@ impl Retire<'_, crate::aio::Client> {
         }
         if self.state == Some(Enumerated::Known(State::Active)) {
             match self.ending(self.client.version()) {
-                Ending::Revoke(request) => drop(self.client.send(&request).await?),
-                Ending::Deactivate(request) => drop(self.client.send(&request).await?),
+                Ending::Revoke(request) => self.client.send(&request).await.map(drop),
+                Ending::Deactivate(request) => self.client.send(&request).await.map(drop),
             }
+            .map_err(|error| later(sent, error))?;
+            sent = true;
         }
-        self.client.send(&self.destroy_request()).await
+        (self.client.send(&self.destroy_request()).await).map_err(|error| later(sent, error))
     }
 }

@@ -70,6 +70,7 @@ settings.unreadable_attributes = KMIP_UNREADABLE_ATTRIBUTES_KEEP;
 | `key_passphrase` | Null: an encrypted PEM key is `KMIP_STATUS_CONFIGURATION` | `TlsConfig::key_passphrase` |
 | `server_name` | `host`, an IPv6 address without its zone | `TlsConfig::server_name` |
 | `insecure_skip_verification` | `false`: verify | `TlsConfig::insecure_skip_verification` |
+| `require_subject_alt_name` | `false`: the *Common Name* too, if there is no host name there | `TlsConfig::require_subject_alt_name` |
 | `username` and `password` | No credential | `.credential`, for a user name and password |
 | `credentials` | None | `.credential`, for any other: *Credential* items, sent after that of `username`; from 1.4.0 on ([how](connecting.md#user-names-passwords-and-other-credentials)). One that is not a *Credential* is `KMIP_STATUS_INVALID_ARGUMENT` |
 
@@ -151,6 +152,7 @@ What is sent again and what is not:
 | `signature_algorithms` | OpenSSL's | `TlsConfig::signature_algorithms` |
 | `crl_file` | nothing is checked | `TlsConfig::crl_file` |
 | `crl_pem` | nothing is checked | `TlsConfig::crl_pem` |
+| `disable_tls_session_reuse` | `false`: a later connection offers the TLS session of an earlier one | `TlsConfig::disable_session_reuse` |
 
 ### Server compatibility
 

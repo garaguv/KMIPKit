@@ -275,6 +275,24 @@ nothing is checked: [how to keep the file](../tls-recipes.md#revoked-certificate
 `CRLPEM` takes the same lists from memory, for a program that has no disk to keep them in. They do not
 change while the client or the pool lives; with both settings, the lists of both count.
 
+### Reusing TLS sessions
+
+The first connection to a server makes a whole TLS handshake. The ones after it, of the same client or pool, offer
+the server the TLS session of an earlier one, and the handshake is shorter: a connection opened again, those of a
+pool, one for each request. A server that does not take it makes a whole handshake, and nobody notices.
+
+The server's certificate is not checked again in the shorter one, so a session is offered for five minutes at
+most, only with these same options, and never with `CRLFile`: [what is kept, and for how
+long](../tls-recipes.md#reusing-sessions). `DisableTLSSessionReuse` makes a whole handshake for every connection:
+
+```go
+func wholeHandshakes(options *kmipkit.Options) {
+	options.DisableTLSSessionReuse = true
+}
+```
+
+From 1.6.0 on.
+
 ### Check the settings before connecting
 
 `Options.CheckTLS` reads the files and gives everything to OpenSSL, as connecting does, and keeps nothing.

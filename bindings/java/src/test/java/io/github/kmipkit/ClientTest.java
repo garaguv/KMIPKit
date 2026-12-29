@@ -29,6 +29,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.ToIntFunction;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 
@@ -321,6 +322,38 @@ class ClientTest {
             () -> Client.connect(server.options().crlPem(revoked)));
         assertEquals(ErrorKind.TLS, refused.kind());
         assertTrue(refused.getMessage().contains("certificate revoked"), refused.getMessage());
+    }
+
+    @Test
+    void commonTlsSessionReused() {
+        TestServer server = TestServer.get();
+        int port = Integer.parseInt(server.ask("resumes").split(" ")[1]);
+        ToIntFunction<ClientOptions> resumed = options -> {
+            try (Client client = Client.connect(options.port(port))) {
+                for (int sent = 0; sent < 3; sent++) {
+                    client.discoverVersions(new DiscoverVersionsRequest());
+                }
+            }
+            return Integer.parseInt(server.ask("resumed " + port).split(" ")[2]);
+        };
+        int reused = resumed.applyAsInt(server.options().connection(ConnectionMode.PER_REQUEST));
+        assertTrue(reused > 0);
+        assertEquals(reused, resumed.applyAsInt(
+            server.options().connection(ConnectionMode.PER_REQUEST).disableTlsSessionReuse(true)));
+        assertEquals(reused, resumed.applyAsInt(server.options().version(KmipVersion.V2_1)
+            .certificateFile(server.file("other.pem")).keyFile(server.file("other.key"))));
+    }
+
+    @Test
+    void commonServerNamedByItsCommonName() throws IOException {
+        TestServer server = TestServer.get();
+        int port = Integer.parseInt(server.ask("common-name").split(" ")[1]);
+        ClientOptions named = server.options().host("127.0.0.1").port(port).serverName("kms.example.com");
+        Client.connect(named).close();
+        KmipException refused = assertThrows(KmipException.class,
+            () -> Client.connect(named.requireSubjectAltName(true)));
+        assertEquals(ErrorKind.TLS, refused.kind());
+        assertTrue(refused.getMessage().contains("Subject Alternative Name"), refused.getMessage());
     }
 
     @Test

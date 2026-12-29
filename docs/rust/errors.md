@@ -101,7 +101,9 @@ may have been sent. Of an `Error::Key`, an `Error::Envelope` and an `Error::Tran
 of the kind `Configuration`, it is true only if they come before the KMS was asked, as
 for a hash that the key does not take, and their text then ends with `; nothing was
 sent`. For a signature that cannot be checked here, or a file that cannot be written once
-its data key was wrapped, it is false (from 1.6.0 on; it was true).
+its data key was wrapped, it is false (from 1.6.0 on; it was true). And it is false of
+`Error::LaterRequest`: a request that never left, of a call that had sent others before it
+(`retire`, `rewrap`, `transfer`). Its `kind()` is that of the error inside, which `cause()` gives.
 
 The library already repeats what is safe to repeat
 ([connections.md](../connections.md#what-is-sent-again-and-what-is-not)):
@@ -163,6 +165,7 @@ can be added without breaking programs.
 | `Key(String)` | `Configuration` | The key read to [sign tokens](jwt.md) cannot do it: it is not a public key, JOSE has no algorithm for it, or it is too short. Also of a [`SigningKey`](platform-keys.md), and when it is asked for a hash or a padding it does not have; and of a key that [a cloud](byok.md) does not import. `nothing_was_sent()` says whether the KMS was asked. From 1.3.0 on. |
 | `Byok { step, hint, error }` | That of `error` | Wrapping a key [for a cloud](byok.md) stopped at one of its requests. `step` says which, and what is left in the KMS, if anything; `error` is what failed, and `cause()` gives it. From 1.3.0 on. |
 | `Transfer(String)` | `Configuration` | [Moving the objects of a server to another](transfer.md) cannot begin: the name of the source, the journal or the wrapping key cannot be used, or the target makes no objects. From 1.3.0 on. |
+| `LaterRequest(error)` | That of `error` | A request that was refused before it was sent, of a call that had sent others: `retire`, `rewrap`, `transfer`. `error` is what an only request would give, and `cause()` gives it. From 1.6.0 on. |
 | `InvalidRequest(protocol::Error)` | `InvalidRequest` | The request cannot be written in the connection's KMIP version. `protocol::Error::NotInVersion` says what the version lacks. |
 | `Encode(_)` | `InvalidRequest` | The request is too large or too deeply nested to encode. |
 | `NotInProduct { what, product, version }` | `InvalidRequest` | The request uses something of a vendor that the declared version of its product does not have ([vendors.md](../vendors.md#the-version-of-the-product)). |

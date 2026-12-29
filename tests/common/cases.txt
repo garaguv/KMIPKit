@@ -281,6 +281,12 @@ verify client-hooks Hook: refuses a request
 do Makes a key; sets a hook that refuses every Destroy with the words `not on a friday`; destroys the key; takes the hook away; destroys the key again.
 then The first Destroy is an error of the kind Refused, with those words, which says that nothing was sent. The second one destroys the key.
 
+case later_request_refused
+row A hook that sees, fills or refuses each request
+server test
+do Makes an AES key that encrypts and decrypts, activates it, and seals `data` with an envelope of it. Then sets a hook that refuses every Destroy and every Encrypt with the words `not now`; rewraps what was sealed, for the same key; retires the key; and destroys it.
+then The three are an error of the kind Refused, with those words. The first two, which had sent other requests before, do not say that nothing was sent, and the last one does.
+
 case hook_that_throws
 row A hook that sees, fills or refuses each request
 server none
@@ -400,6 +406,16 @@ row The version, the cipher and the group, the three of one connection
 server none
 do Asks a client what TLS agreed on, over a transport of the program that says another connection each time it is asked: first `TLSv1.2`, `one` and `one`, and then `TLSv1.3`, `two` and `two`.
 then It says `TLSv1.2`, `one` and `one`; asked again, `TLSv1.3`, `two` and `two`.
+case tls_session_reused
+row Reusing the TLS session of an earlier connection, or not
+server test
+do Sends three requests to a server that gives TLS sessions, over a connection each, and asks the test server how many connections took one up (`resumed`). Then the same with a client of `disable_tls_session_reuse`, and one request with a client that has the certificate `other.pem`.
+then Of the first client, some did. The two others add none.
+case server_named_by_its_common_name
+row Looking for the name of the server only
+server test
+do Connects, by its address and with the name `kms.example.com`, to a server whose certificate has that name in the Common Name and no Subject Alternative Name; then with the setting that asks for the second.
+then The first connects, whatever version of OpenSSL there is. The second is a TLS error that says `Subject Alternative Name`.
 
 # Listeners.
 

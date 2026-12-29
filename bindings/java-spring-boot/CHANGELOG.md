@@ -13,10 +13,15 @@ A change to the package adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `kmipkit.require-subject-alt-name=true`: the name of the server is looked for only in the *Subject
+  Alternative Name* of its certificate, as RFC 9525 asks ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
 - `kmipkit.envelope.column-index-keys`: the keys of the fingerprints by column, `[customers.iban]`,
   for `KmipFieldEncryption.index`, and `KmipFieldEncryption.use` takes them too. A key there that is not of
   its column is an error. `index-keys` stays, for the columns it does not name
   ([docs/java/field-encryption.md](../../docs/java/field-encryption.md#where-the-keys-are)).
+- The connections of the pool after the first offer the server the TLS session of an earlier one, and the
+  handshake is shorter. `kmipkit.disable-tls-session-reuse=true` makes a whole handshake for
+  every connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
 
 ### Changed
 

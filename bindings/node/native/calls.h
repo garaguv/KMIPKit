@@ -672,7 +672,7 @@ _Static_assert(offsetof(kmip_event, duration_us) == 88, "kmip_event.duration_us"
 _Static_assert(offsetof(kmip_event, error_kind) == 96, "kmip_event.error_kind");
 _Static_assert(offsetof(kmip_event, result_reason) == 104, "kmip_event.result_reason");
 _Static_assert(offsetof(kmip_event, call_user) == 112, "kmip_event.call_user");
-_Static_assert(sizeof(kmip_options) == 512, "kmip_options");
+_Static_assert(sizeof(kmip_options) == 520, "kmip_options");
 _Static_assert(offsetof(kmip_options, size) == 0, "kmip_options.size");
 _Static_assert(offsetof(kmip_options, host) == 8, "kmip_options.host");
 _Static_assert(offsetof(kmip_options, port) == 16, "kmip_options.port");
@@ -735,6 +735,8 @@ _Static_assert(offsetof(kmip_options, version) == 464, "kmip_options.version");
 _Static_assert(offsetof(kmip_options, ca_files) == 472, "kmip_options.ca_files");
 _Static_assert(offsetof(kmip_options, crl_pem) == 488, "kmip_options.crl_pem");
 _Static_assert(offsetof(kmip_options, max_message_items) == 504, "kmip_options.max_message_items");
+_Static_assert(offsetof(kmip_options, disable_tls_session_reuse) == 512, "kmip_options.disable_tls_session_reuse");
+_Static_assert(offsetof(kmip_options, require_subject_alt_name) == 513, "kmip_options.require_subject_alt_name");
 static void call_kmip_verdict_send(void *f, const value *a, value *r) {
     (void)a, (void)r;
     r->u = ((kmip_status (*)(kmip_verdict *, kmip_error **))f)(a[0].p, a[1].p);

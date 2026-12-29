@@ -13,6 +13,11 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 ### Added
 
+- `require-subject-alt-name: true` in the configuration file: the name of the server is looked for only in the *Subject
+  Alternative Name* of its certificate, as RFC 9525 asks ([decision 0090](../../docs/decisions/0090-the-name-of-the-server.md)).
+- The connections of the module after the first offer the server the TLS session of an earlier one, and the
+  handshake is shorter. `disable-tls-session-reuse: true` in the configuration file makes a whole handshake for
+  every connection ([what is kept](../../docs/tls-recipes.md#reusing-sessions)).
 - `remember-labels`: how many seconds the module remembers which objects have a label, for a program that looks its
   key up at each use, as AWS's sample proxy for external key stores does. Without it, as before, the KMS is asked
   each time. What it means for a key that is revoked, destroyed or replaced is in
@@ -44,6 +49,11 @@ A change to the module adds a line under **Unreleased** in the same commit.
 
 - A line of the log is one line, whatever the KMS puts in an identifier: a control character is written as an escape
   (`\n`). So is what the provider tells OpenSSL.
+
+### Fixed
+
+- On macOS too, the module stays in memory once it was used, if a program closes it while a thread that
+  called it is alive.
 
 ## [1.5.1] - 2026-12-28
 

@@ -99,7 +99,9 @@ The rest of a connection, each with the default of the library
 `ttlv-https`, `json-https`, `xml-https`), `serverName`, `kmipVersion`, `vendors`,
 and `profile` for a server with habits of its own, as in
 `profile: Cosmian KMS 5.30.0` ([profiles](profiles.md)). From 1.5.0 on, those of TLS for who has [a list to follow](tls-recipes.md):
-`minimumTlsVersion`, `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups` and `signatureAlgorithms`. And these:
+`minimumTlsVersion`, `maximumTlsVersion`, `cipherList`, `cipherSuites`, `groups` and `signatureAlgorithms`. From 1.6.0 on, `disableTlsSessionReuse: true` makes a whole
+TLS handshake for every connection ([sessions](tls-recipes.md#reusing-sessions)), and `requireSubjectAltName: true` does not take the name
+of the server from the *Common Name* of its certificate ([where it is looked for](tls-recipes.md#the-name-of-the-server)). And these:
 
 | | Default | |
 |---|---|---|
