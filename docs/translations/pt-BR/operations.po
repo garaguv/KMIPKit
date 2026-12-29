@@ -5983,7 +5983,7 @@ msgstr "Dados que pertencem a alguém: o número do cliente foi dado como dados 
 
 #: docs/java/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one). See which one your server gives before relying on it. To encrypt with additional data, use `.additionalData(...)` there too."
-msgstr "O KMIP não diz qual *Result Reason* uma tag errada recebe, dos que ele dá a *Decrypt* (*Cryptographic Failure* é um). Veja qual dá seu servidor antes de contar com ele. Para criptografar com dados adicionais, use `.additionalData(...)` também ali."
+msgstr "O KMIP não diz qual *Result Reason* uma tag errada recebe, dos que ele dá a *Decrypt* (*Cryptographic Failure* é um). Veja qual seu servidor dá antes de contar com ele. Para criptografar com dados adicionais, use `.additionalData(...)` também ali."
 
 #: docs/java/operations/sign.md
 msgid "Sign (Java)"
@@ -7007,7 +7007,7 @@ msgstr "Decrypt (C#)"
 
 #: docs/csharp/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one). See which one your server gives before relying on it. To encrypt with additional data, use `.WithAdditionalData(...)` there too."
-msgstr "O KMIP não diz qual *Result Reason* uma tag errada recebe, dos que ele dá a *Decrypt* (*Cryptographic Failure* é um). Veja qual dá seu servidor antes de contar com ele. Para criptografar com dados adicionais, use `.WithAdditionalData(...)` também ali."
+msgstr "O KMIP não diz qual *Result Reason* uma tag errada recebe, dos que ele dá a *Decrypt* (*Cryptographic Failure* é um). Veja qual seu servidor dá antes de contar com ele. Para criptografar com dados adicionais, use `.WithAdditionalData(...)` também ali."
 
 #: docs/csharp/operations/sign.md
 msgid "Sign (C#)"
@@ -9059,7 +9059,7 @@ msgstr "Ata um texto cifrado à sua linha de um banco de dados. O número da lin
 
 #: docs/python/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one). See which one your server gives before relying on it: with another, `decrypt_row` raises. Whatever the reason, an error means that there is no data: never use a part of it."
-msgstr "O KMIP não diz qual *Result Reason* uma tag errada recebe, dos que ele dá a *Decrypt* (*Cryptographic Failure* é um). Veja qual dá seu servidor antes de contar com ele: com outro, `decrypt_row` lança uma exceção. Seja qual for o motivo, um erro significa que não há dados: nunca use uma parte deles."
+msgstr "O KMIP não diz qual *Result Reason* uma tag errada recebe, dos que ele dá a *Decrypt* (*Cryptographic Failure* é um). Veja qual seu servidor dá antes de contar com ele: com outro, `decrypt_row` lança uma exceção. Seja qual for o motivo, um erro significa que não há dados: nunca use uma parte deles."
 
 #: docs/python/operations/sign.md
 msgid "Sign (Python)"
@@ -10271,7 +10271,7 @@ msgstr "Um registro criptografado com dados adicionais: aqui o número do client
 
 #: docs/go/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* this gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0 gives for other additional data). See which one your server gives before relying on it: with another, `decryptRecord` returns the server's error as it is. Whatever the *Result Reason* is, there is no data to use."
-msgstr "O KMIP não diz qual *Result Reason* isto recebe, dos que ele dá a *Decrypt* (*Cryptographic Failure* é um, e o que o Cosmian KMS 5.30.0 dá para outros dados adicionais). Veja qual dá seu servidor antes de contar com ele: com outro, `decryptRecord` devolve o erro do servidor como está. Seja qual for o *Result Reason*, não há dados a usar."
+msgstr "O KMIP não diz qual *Result Reason* isto recebe, dos que ele dá a *Decrypt* (*Cryptographic Failure* é um, e o que o Cosmian KMS 5.30.0 dá para outros dados adicionais). Veja qual seu servidor dá antes de contar com ele: com outro, `decryptRecord` devolve o erro do servidor como está. Seja qual for o *Result Reason*, não há dados a usar."
 
 #: docs/go/operations/sign.md
 msgid "Sign (Go)"
@@ -11159,7 +11159,7 @@ msgstr "Decrypt (Node.js)"
 
 #: docs/node/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0 gives for other additional data). See which one your server gives before relying on it: with another, `decryptRow` throws. Whatever the reason, an error means that there is no data: never use a part of it."
-msgstr "O KMIP não diz qual *Result Reason* uma tag errada recebe, dos que ele dá a *Decrypt* (*Cryptographic Failure* é um, e o que o Cosmian KMS 5.30.0 dá para outros dados adicionais). Veja qual dá seu servidor antes de contar com ele: com outro, `decryptRow` lança uma exceção. Seja qual for o motivo, um erro significa que não há dados: nunca use uma parte deles."
+msgstr "O KMIP não diz qual *Result Reason* uma tag errada recebe, dos que ele dá a *Decrypt* (*Cryptographic Failure* é um, e o que o Cosmian KMS 5.30.0 dá para outros dados adicionais). Veja qual seu servidor dá antes de contar com ele: com outro, `decryptRow` lança uma exceção. Seja qual for o motivo, um erro significa que não há dados: nunca use uma parte deles."
 
 #: docs/node/operations/sign.md
 msgid "Sign (Node.js)"

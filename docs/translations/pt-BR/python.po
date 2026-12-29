@@ -139,7 +139,7 @@ msgstr "[`diagnostics.py`](1) (a forma com requisição)"
 
 #: docs/python.md
 msgid "Write what a Rust program writes: `create_aes_key(256, name=...)`, `encrypt(key, data)`; each Rust call and refinement in Python"
-msgstr "Escrever o que escreve um programa em Rust: `create_aes_key(256, name=...)`, `encrypt(key, data)`; cada chamada e variação de Rust em Python"
+msgstr "Escrever o que um programa em Rust escreve: `create_aes_key(256, name=...)`, `encrypt(key, data)`; cada chamada e variação de Rust em Python"
 
 #: docs/python.md
 msgid "[Shortcuts: the Rust calls in Python](1)"
@@ -5271,7 +5271,7 @@ msgstr "[O que pode fazer um servidor defeituoso ou malicioso](1)"
 
 #: docs/python/safety.md
 msgid "What is erased, what `repr` shows, what a log or traceback can show"
-msgstr "O que se apaga, o que mostra o `repr`, o que um log ou um traceback pode mostrar"
+msgstr "O que se apaga, o que o `repr` mostra, o que um log ou um traceback pode mostrar"
 
 #: docs/python/safety.md
 msgid "[Secrets](1)"

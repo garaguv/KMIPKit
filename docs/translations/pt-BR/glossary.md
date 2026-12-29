@@ -245,3 +245,4 @@ de uma palavra que não está aqui a acrescenta na mesma mudança.
 | tape, drive, cartridge | fita, unidade, cartucho |
 | convenience (over the standard) | conveniência |
 | archive (of a server, for objects) | arquivo morto |
+| "a key (that) a KMS key protects" | “uma chave protegida por uma chave do KMS”, ou o sujeito antes do verbo; nunca “que protege uma chave do KMS” |

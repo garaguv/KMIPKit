@@ -283,7 +283,7 @@ msgstr "em parte, 1 de 1"
 
 #: README.md
 msgid "**It is what the tests of this project show, and not a certificate**: nobody else has checked it."
-msgstr "**É o que mostram os testes deste projeto, e não um certificado**: ninguém mais o verificou."
+msgstr "**É o que os testes deste projeto mostram, e não um certificado**: ninguém mais o verificou."
 
 #: README.md
 msgid "It is with [these TLS settings](1). By default the client also offers cipher suites that the profiles do not list."
@@ -8007,7 +8007,7 @@ msgstr "O novo é para outro sujeito, falta-lhe um nome alternativo, ou é de ou
 
 #: docs/certificates.md
 msgid "Do not install it. See what the authority behind the KMS issues, and [undo it](1)."
-msgstr "Não o instale. Veja o que emite a autoridade que está por trás do KMS, e [desfaça-o](1)."
+msgstr "Não o instale. Veja o que a autoridade que está por trás do KMS emite, e [desfaça-o](1)."
 
 #: docs/certificates.md
 msgid "Dates"

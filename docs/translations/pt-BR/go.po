@@ -283,7 +283,7 @@ msgstr "1.24 ou posterior (`go.mod` diz `go 1.24`)"
 
 #: docs/go/install.md
 msgid "`runtime.AddCleanup`, which frees what a forgotten client holds, appeared in 1.24. CI tests 1.24 and the newest Go."
-msgstr "`runtime.AddCleanup`, que libera o que retém um cliente esquecido, apareceu no 1.24. A CI testa o 1.24 e o Go mais novo."
+msgstr "`runtime.AddCleanup`, que libera o que um cliente esquecido retém, apareceu no 1.24. A CI testa o 1.24 e o Go mais novo."
 
 #: docs/go/install.md
 msgid "cgo and a C compiler"
@@ -2767,7 +2767,7 @@ msgstr "`InsecureSkipVerification: true` faz o erro desaparecer por não verific
 
 #: docs/go/troubleshooting.md
 msgid "A server may send a TLS alert instead, which the message has by its name in OpenSSL: `tlsv13 alert certificate required`, `alert unknown ca`, `alert bad certificate`, `alert certificate expired` ([as the Rust guide shows](1)). The server asks every client for a certificate, and this one sent none or one it does not trust. A KMIP server knows the user by that certificate: `CertificateFile` and `KeyFile` ([mutual TLS](2))."
-msgstr "Um servidor pode enviar em vez disso um alerta do TLS, que a mensagem tem pelo nome que lhe dá o OpenSSL: `tlsv13 alert certificate required`, `alert unknown ca`, `alert bad certificate`, `alert certificate expired` ([como mostra o guia de Rust](1)). O servidor pede um certificado a todo cliente, e este não enviou nenhum ou enviou um em que ele não confia. Um servidor KMIP conhece o usuário por esse certificado: `CertificateFile` e `KeyFile` ([TLS mútuo](2))."
+msgstr "Um servidor pode enviar em vez disso um alerta do TLS, que a mensagem tem pelo nome que o OpenSSL lhe dá: `tlsv13 alert certificate required`, `alert unknown ca`, `alert bad certificate`, `alert certificate expired` ([como mostra o guia de Rust](1)). O servidor pede um certificado a todo cliente, e este não enviou nenhum ou enviou um em que ele não confia. Um servidor KMIP conhece o usuário por esse certificado: `CertificateFile` e `KeyFile` ([TLS mútuo](2))."
 
 #: docs/go/troubleshooting.md
 msgid "The path is wrong, or the program may not read the file. A relative path is relative to the working directory of the process, not to the source file or the binary."
@@ -3451,7 +3451,7 @@ msgstr "Deixa-o sem definir: decide o nível seguinte. Para a conexão, não se 
 
 #: docs/go/settings.md
 msgid "Keeps nothing, whatever the connection says: what a call or a batch gives to turn it off for one request."
-msgstr "Não guarda nada, diga a conexão o que disser: é o que dá uma chamada ou um lote para desativá-lo para uma requisição."
+msgstr "Não guarda nada, diga a conexão o que disser: é o que uma chamada ou um lote dá para desativá-lo para uma requisição."
 
 #: docs/go/settings.md
 msgid "Positive"
@@ -5391,7 +5391,7 @@ msgstr "O que é seguro: fechar, funções de callback, código C, segredos"
 
 #: docs/go/safety.md
 msgid "Part of the [Go guide](1). What a reviewer asks of a cgo dependency: what the C side holds and when it is freed, what runs where, what happens when C fails, and where secrets end up."
-msgstr "Parte do [guia de Go](1). O que um revisor pergunta de uma dependência de cgo: o que retém o lado de C e quando é liberado, o que é executado onde, o que acontece quando C falha, e aonde vão parar os segredos."
+msgstr "Parte do [guia de Go](1). O que um revisor pergunta de uma dependência de cgo: o que o lado de C retém e quando é liberado, o que é executado onde, o que acontece quando C falha, e aonde vão parar os segredos."
 
 #: docs/go/safety.md
 msgid "C code in a Go program"

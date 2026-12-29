@@ -675,7 +675,7 @@ msgstr "Uma árvore que pode ser movida: make dist"
 
 #: docs/c/building.md
 msgid "installs the same files under `DISTDIR`, as a tree that can be moved or unpacked anywhere: its `kmipkit.pc` finds the rest from where it is (pkg-config's `${pcfiledir}`), and on macOS the library's install name is `@rpath/libkmipkit_c.2.dylib`, so a program finds it through its rpath. It is what the archive of a release holds."
-msgstr "instala os mesmos arquivos em `DISTDIR`, como uma árvore que pode ser movida ou descompactada em qualquer lugar: seu `kmipkit.pc` encontra o resto a partir de onde está (o `${pcfiledir}` do pkg-config), e em macOS o install name da biblioteca é `@rpath/libkmipkit_c.2.dylib`, portanto um programa a encontra por seu rpath. É o que contém o pacote compactado de uma release."
+msgstr "instala os mesmos arquivos em `DISTDIR`, como uma árvore que pode ser movida ou descompactada em qualquer lugar: seu `kmipkit.pc` encontra o resto a partir de onde está (o `${pcfiledir}` do pkg-config), e em macOS o install name da biblioteca é `@rpath/libkmipkit_c.2.dylib`, portanto um programa a encontra por seu rpath. É o que o pacote compactado de uma release contém."
 
 #: docs/c/building.md
 msgid "The archive of a release is that tree, with `LICENSE`, the `CHANGELOG.md` and a `README.txt` beside it ([what it holds](1)). They are the files of [the GitHub release](2), `https://github.com/garaguv/KMIPKit/releases/latest` (up to 1.3.0, `releases/tag/c-vX.Y.Z`), one per platform:"
@@ -2639,7 +2639,7 @@ msgstr "Copie o texto; seus perfis são da biblioteca"
 
 #: docs/c/memory.md
 msgid "The same holds for what the other objects give: the texts of a report, of a result of the probe, of a key read from a file."
-msgstr "O mesmo vale para o que dão os outros objetos: os textos de um relatório, de um resultado da sonda, de uma chave lida de um arquivo."
+msgstr "O mesmo vale para o que os outros objetos dão: os textos de um relatório, de um resultado da sonda, de uma chave lida de um arquivo."
 
 #: docs/c/memory.md
 msgid "Buffers and text"
@@ -3375,7 +3375,7 @@ msgstr "Um *Name* não é um simples texto: `kmip_item_name(\"payments-old\")` c
 
 #: docs/c/keys.md
 msgid "A program usually keeps the name of a key, not the identifier the server chose. *Locate* takes the attributes the objects wanted have, and returns their identifiers."
-msgstr "Um programa costuma guardar o nome de uma chave, não o identificador que o servidor escolheu. *Locate* recebe os atributos que têm os objetos que se procuram, e retorna seus identificadores."
+msgstr "Um programa costuma guardar o nome de uma chave, não o identificador que o servidor escolheu. *Locate* recebe os atributos que os objetos procurados têm, e retorna seus identificadores."
 
 #: docs/c/keys.md
 msgid "No object found is not an error: the list is empty. `maximum_items` and `offset_items` page through many results ([an optional number is a pointer](1))."
@@ -6843,7 +6843,7 @@ msgstr "`kmip_send_raw` envia uma requisição como `kmip_send_with` e dá o con
 
 #: docs/c/diagnostics.md
 msgid "`kmip_item_describe` gives any item as the same text a trace has, secrets hidden, one item per line (a line break in a text is written `\\n`, [diagnostics](1)); `kmip_item_encode` gives it in TTLV, JSON or XML with everything in it ([items and the three encodings](2)). The item is the caller's, to free with `kmip_item_free`; it is a *Response Payload* with no fields if the server sent no payload."
-msgstr "`kmip_item_describe` dá qualquer item como o mesmo texto que tem um trace, com os segredos ocultos, um item por linha (uma quebra de linha em um texto é escrita `\\n`, [diagnóstico](1)); `kmip_item_encode` o dá em TTLV, JSON ou XML com tudo dentro ([os itens e as três codificações](2)). O item é de quem chama, que o libera com `kmip_item_free`; é um *Response Payload* sem campos se o servidor não enviou nenhum conteúdo."
+msgstr "`kmip_item_describe` dá qualquer item como o mesmo texto que um trace tem, com os segredos ocultos, um item por linha (uma quebra de linha em um texto é escrita `\\n`, [diagnóstico](1)); `kmip_item_encode` o dá em TTLV, JSON ou XML com tudo dentro ([os itens e as três codificações](2)). O item é de quem chama, que o libera com `kmip_item_free`; é um *Response Payload* sem campos se o servidor não enviou nenhum conteúdo."
 
 #: docs/c/diagnostics.md
 msgid "Through an asynchronous pool, `kmip_async_send_raw` does the same without waiting, with the same guarantee: the completion's `response` is the payload, a `const kmip_item *` lent for the call, with nothing set apart whatever `unreadable_attributes` says; `kmip_item_clone` keeps it."

@@ -1047,7 +1047,7 @@ msgstr "Os métodos são os mesmos em todas as versões. O que uma versão não 
 
 #: docs/java/connecting.md
 msgid "`Connect.java` prints this and the versions. A server answers an operation it does not have with a `KmipException` of the kind `SERVER`, whose `resultReason()` is `ResultReason.OPERATION_NOT_SUPPORTED`."
-msgstr "`Connect.java` imprime isto e as versões. A uma operação que não tem um servidor responde com uma `KmipException` do tipo `SERVER`, cujo `resultReason()` é `ResultReason.OPERATION_NOT_SUPPORTED`."
+msgstr "`Connect.java` imprime isto e as versões. A uma operação que não tem, um servidor responde com uma `KmipException` do tipo `SERVER`, cujo `resultReason()` é `ResultReason.OPERATION_NOT_SUPPORTED`."
 
 #: docs/java/connecting.md
 msgid "A client waits 30 seconds for each read and write unless told otherwise (`.timeout(Duration)`, `.connectTimeout(Duration)`; `.exchangeTimeout(Duration)` bounds a whole exchange), opens its connection again when it is lost, and by default sends again only the requests that only read. The rules are in [connections.md](1); the setters, which of them applies to what and which wins, in [settings](2)."
