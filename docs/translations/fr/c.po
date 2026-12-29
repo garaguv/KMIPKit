@@ -3533,7 +3533,7 @@ msgstr ""
 
 #: docs/c/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. A `kmip_signing_key` says them by itself ([keys of the platform](1))."
-msgstr "Indiquez le masque, son hash et le sel, et pas seulement le padding : KMIP a d'autres valeurs pour ce qui n'est pas indiqué, et la plupart des programmes ne vérifient pas cette signature-là. Une `kmip_signing_key` les indique d'elle-même ([clés de la plateforme](1))."
+msgstr "Indiquez le masque, son hachage et le sel, et pas seulement le padding : KMIP a d'autres valeurs pour ce qui n'est pas indiqué, et la plupart des programmes ne vérifient pas cette signature-là. Une `kmip_signing_key` les indique d'elle-même ([clés de la plateforme](1))."
 
 #: docs/c/cryptography.md
 msgid "A signature that does not match is **not an error**: the call succeeds and `validity_indicator` is `KMIP_VALIDITY_INDICATOR_INVALID`. Check it. The private key needs `KMIP_CRYPTOGRAPHIC_USAGE_MASK_SIGN` and the public key `KMIP_CRYPTOGRAPHIC_USAGE_MASK_VERIFY` ([a key pair](1)). The public key can also be fetched with `kmip_get` and used locally."
