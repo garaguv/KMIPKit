@@ -2423,1159 +2423,1159 @@ msgstr "另一方以同样的方式派生密钥，在 *Derivation Data* 中使�
 
 #: docs/rust/operations/decapsulate.md
 msgid "**Required.** *Unique Identifier* of the private key."
-msgstr ""
+msgstr "**必需。** 私钥的 *Unique Identifier*。"
 
 #: docs/rust/operations/decapsulate.md
 msgid "**Required.** *Data*: the encapsulated secret received from the peer."
-msgstr ""
+msgstr "**必需。** *Data*：从对端收到的已封装的秘密。"
 
 #: docs/rust/operations/decapsulate.md
 msgid "**An encapsulation for another key may give no error**: ML-KEM answers with a secret that is not the same. Confirm it with the other end, with a *MAC* for example."
-msgstr ""
+msgstr "**为另一个密钥所做的封装可能不会产生错误**：ML-KEM 会返回一个不同的秘密。请与对端确认，例如使用 *MAC*。"
 
 #: docs/rust/operations/decapsulate.md
 msgid "[Encapsulate](1), [Create Key Pair](2), [Derive Key](3)."
-msgstr ""
+msgstr "[Encapsulate](1)、[Create Key Pair](2)、[Derive Key](3)。"
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "RNG Retrieve (Rust)"
-msgstr ""
+msgstr "RNG Retrieve（Rust）"
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "Random data from the server's generator. To make a key, use *Create*: it does not leave the server."
-msgstr ""
+msgstr "来自服务器生成器的随机数据。要创建密钥，请使用 *Create*：这样密钥不会离开服务器。"
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "This asks the server for 32 random bytes."
-msgstr ""
+msgstr "向服务器请求 32 个随机字节。"
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "The bytes are erased from memory when `random` is dropped."
-msgstr ""
+msgstr "丢弃 `random` 时，这些字节会从内存中擦除。"
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "A server may limit how many bytes it gives in one answer. This asks for 1 MB in blocks, and goes on with what is missing if an answer is shorter."
-msgstr ""
+msgstr "服务器可能会限制一次响应给出多少字节。以下代码分块请求 1 MB，如果某个响应较短，则继续请求缺少的部分。"
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "**Required.** *Data Length*: how many bytes."
-msgstr ""
+msgstr "**必需。** *Data Length*：多少字节。"
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "*Data*: the random bytes."
-msgstr ""
+msgstr "*Data*：随机字节。"
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "**The length is in bytes**, not in bits."
-msgstr ""
+msgstr "**长度以字节为单位**，不是位。"
 
 #: docs/rust/operations/rng-retrieve.md
 msgid "[RNG Seed](1), [Create](2)."
-msgstr ""
+msgstr "[RNG Seed](1)、[Create](2)。"
 
 #: docs/rust/operations/rng-seed.md
 msgid "RNG Seed (Rust)"
-msgstr ""
+msgstr "RNG Seed（Rust）"
 
 #: docs/rust/operations/rng-seed.md
 msgid "The answer says how many bytes were used. A server may ignore the seed and answer zero, which is not an error."
-msgstr ""
+msgstr "响应说明使用了多少字节。服务器可以忽略种子并返回零，这不是错误。"
 
 #: docs/rust/operations/rng-seed.md
 msgid "This gives random bytes to the generator of the server. The answer says how many the server used, which may be none."
-msgstr ""
+msgstr "向服务器的生成器提供随机字节。响应说明服务器使用了多少，可能一个也没有用。"
 
 #: docs/rust/operations/rng-seed.md
 msgid "The seed comes here from the `openssl` crate."
-msgstr ""
+msgstr "这里的种子来自 `openssl` crate。"
 
 #: docs/rust/operations/rng-seed.md
 msgid "This adds the bytes of a hardware generator before asking for random bytes. A server that uses none of them, or that does not accept seeds, still has a generator of its own, so the program goes on."
-msgstr ""
+msgstr "在请求随机字节之前，先加入硬件生成器的字节。即使服务器一个也不使用，或不接受种子，它仍有自己的生成器，因此程序会继续。"
 
 #: docs/rust/operations/rng-seed.md
 msgid "**Required.** *Data*: the seed material."
-msgstr ""
+msgstr "**必需。** *Data*：种子材料。"
 
 #: docs/rust/operations/rng-seed.md
 msgid "*Data Length*: how many bytes of it the server used."
-msgstr ""
+msgstr "*Data Length*：服务器使用了其中多少字节。"
 
 #: docs/rust/operations/rng-seed.md
 msgid "**Zero bytes used**: the server does not take seeds from clients."
-msgstr ""
+msgstr "**使用了零字节**：服务器不接受来自客户端的种子。"
 
 #: docs/rust/operations/rng-seed.md
 msgid "[RNG Retrieve](1)."
-msgstr ""
+msgstr "[RNG Retrieve](1)。"
 
 #: docs/rust/operations/certify.md
 msgid "Certify (Rust)"
-msgstr ""
+msgstr "Certify（Rust）"
 
 #: docs/rust/operations/certify.md
 msgid "The server signs a certificate and stores it; who signs is the server's to say. The request names a public key of the server or brings a certificate request (PKCS#10) made elsewhere. The certificate is then read with *Get*."
-msgstr ""
+msgstr "服务器签发证书并将其存储；由谁签名，由服务器决定。请求指明服务器的一个公钥，或带有在别处创建的证书请求（PKCS#10）。之后用 *Get* 读取证书。"
 
 #: docs/rust/operations/certify.md
 msgid "This asks for a certificate for a public key of the server, with the subject in the attributes, and reads it."
-msgstr ""
+msgstr "为服务器的一个公钥申请证书，主体写在属性中，然后读取证书。"
 
 #: docs/rust/operations/certify.md
 msgid "When the key pair was made outside the server, send a certificate request (PKCS#10). The private key never leaves its place. This also asks for the dates between which the certificate may be used."
-msgstr ""
+msgstr "如果密钥对是在服务器之外创建的，请发送证书请求（PKCS#10）。私钥从不离开它所在的位置。以下代码还请求了证书可以使用的起止日期。"
 
 #: docs/rust/operations/certify.md
 msgid "The subject comes from the certificate request. The server may shorten the dates, or use its own: read them in the certificate."
-msgstr ""
+msgstr "主体来自证书请求。服务器可能会缩短日期范围，或使用自己的日期：请从证书中读取。"
 
 #: docs/rust/operations/certify.md
 msgid "*Unique Identifier* of the public key or of the certificate request object to certify. If absent, the ID Placeholder is used."
-msgstr ""
+msgstr "要为其签发证书的公钥或证书请求对象的 *Unique Identifier*。没有给出时使用 ID Placeholder。"
 
 #: docs/rust/operations/certify.md
 msgid "*Certificate Request Type*, if the request carries a certificate request."
-msgstr ""
+msgstr "*Certificate Request Type*，如果请求带有证书请求。"
 
 #: docs/rust/operations/certify.md
 msgid "*Certificate Request Value*: the certificate request."
-msgstr ""
+msgstr "*Certificate Request Value*：证书请求。"
 
 #: docs/rust/operations/certify.md
 msgid "*Attributes* for the new certificate."
-msgstr ""
+msgstr "新证书的 *Attributes*。"
 
 #: docs/rust/operations/certify.md
 msgid "*Unique Identifier* of the new certificate."
-msgstr ""
+msgstr "新证书的 *Unique Identifier*。"
 
 #: docs/rust/operations/certify.md
 msgid "**No authority is configured** in the server, or this client may not use it."
-msgstr ""
+msgstr "服务器中**没有配置 CA**，或该客户端不能使用它。"
 
 #: docs/rust/operations/certify.md
 msgid "**The subject is missing**: without a certificate request, it goes in the attributes. Cosmian KMS 5.30.0 reads it only from a structure of its own."
-msgstr ""
+msgstr "**缺少主体**：没有证书请求时，主体要写在属性中。Cosmian KMS 5.30.0 只从它自己的一个结构中读取主体。"
 
 #: docs/rust/operations/certify.md
 msgid "**The request and the attributes disagree**: the certificate request wins."
-msgstr ""
+msgstr "**证书请求与属性不一致**：以证书请求为准。"
 
 #: docs/rust/operations/certify.md
 msgid "[Re-certify](1), [Get](2), [Validate](3), [Create Key Pair](4)."
-msgstr ""
+msgstr "[Re-certify](1)、[Get](2)、[Validate](3)、[Create Key Pair](4)。"
 
 #: docs/rust/operations/re-certify.md
 msgid "Re-certify (Rust)"
-msgstr ""
+msgstr "Re-certify（Rust）"
 
 #: docs/rust/operations/re-certify.md
 msgid "The server issues a new certificate for the key of an existing one, with its name, and links each to the other. The old one stays until it is revoked or expires."
-msgstr ""
+msgstr "服务器为已有证书的密钥签发新证书，使用其名称，并把两者互相链接。旧证书会保留，直到吊销或过期。"
 
 #: docs/rust/operations/re-certify.md
 msgid "This makes a new certificate for the same key, with the same subject."
-msgstr ""
+msgstr "为同一个密钥创建新证书，主体相同。"
 
 #: docs/rust/operations/re-certify.md
 msgid "Here the new certificate becomes active one day after it is made, so that there is time to install it. Then, from any old certificate, this follows the links until the one that has no replacement: that is the newest."
-msgstr ""
+msgstr "这里新证书在创建一天之后才成为 Active，以便有时间安装。然后，从任何一个旧证书开始沿着链接查找，直到没有替换者的那个：它就是最新的。"
 
 #: docs/rust/operations/re-certify.md
 msgid "*Unique Identifier* of the certificate to renew. `None`, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "要续期的证书的 *Unique Identifier*。`None` 表示 ID Placeholder，只适用于 KMIP 2.x。"
 
 #: docs/rust/operations/re-certify.md
 msgid "*Certificate Request Unique Identifier* of a certificate request object."
-msgstr ""
+msgstr "证书请求对象的 *Certificate Request Unique Identifier*。"
 
 #: docs/rust/operations/re-certify.md
 msgid "*Offset*: seconds between the *Initial Date* and the *Activation Date* of the new certificate."
-msgstr ""
+msgstr "*Offset*：新证书的 *Initial Date* 与 *Activation Date* 之间的秒数。"
 
 #: docs/rust/operations/re-certify.md
 msgid "**The dates are those of the old one**: without an *Offset* they are copied, and the new certificate may be born expired."
-msgstr ""
+msgstr "**日期是旧证书的日期**：没有 *Offset* 时会照搬它们，新证书可能一创建就已过期。"
 
 #: docs/rust/operations/re-certify.md
 msgid "**Only once for each certificate**: the next time, the one to renew is the new one."
-msgstr ""
+msgstr "**每个证书只能一次**：下一次要续期的是新证书。"
 
 #: docs/rust/operations/re-certify.md
 msgid "**A new key needs *Certify***: this keeps the key."
-msgstr ""
+msgstr "**使用新密钥需要 *Certify***：该操作保留原密钥。"
 
 #: docs/rust/operations/re-certify.md
 msgid "[Certify](1), [Validate](2), [Re-key Key Pair](3)."
-msgstr ""
+msgstr "[Certify](1)、[Validate](2)、[Re-key Key Pair](3)。"
 
 #: docs/rust/operations/validate.md
 msgid "Validate (Rust)"
-msgstr ""
+msgstr "Validate（Rust）"
 
 #: docs/rust/operations/validate.md
 msgid "The request has certificates, or identifiers of those the server holds, and perhaps a date. The answer has a *Validity Indicator*: valid, invalid or unknown."
-msgstr ""
+msgstr "请求中有证书，或服务器所保存证书的标识符，也可以有一个日期。响应中有 *Validity Indicator*：有效、无效或未知。"
 
 #: docs/rust/operations/validate.md
 msgid "This asks whether a certificate of the server is valid now."
-msgstr ""
+msgstr "询问服务器的某个证书现在是否有效。"
 
 #: docs/rust/operations/validate.md
 msgid "The certificates may also be bytes that the program has, such as the chain that another service presented. This asks whether the chain will still be valid in 30 days."
-msgstr ""
+msgstr "证书也可以是程序拥有的字节，例如另一个服务出示的证书链。以下代码询问该证书链在 30 天后是否仍然有效。"
 
 #: docs/rust/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value."
-msgstr ""
+msgstr "*Certificate*：证书链中的证书，直接给出其值。"
 
 #: docs/rust/operations/validate.md
 msgid "*Unique Identifier* of certificates of the chain the server holds."
-msgstr ""
+msgstr "服务器所保存的证书链中证书的 *Unique Identifier*。"
 
 #: docs/rust/operations/validate.md
 msgid "*Validity Date*: the instant the chain must be valid at (now, if absent), in seconds since the Unix epoch."
-msgstr ""
+msgstr "*Validity Date*：证书链必须在哪个时刻有效（没有给出时为现在），以自 Unix 纪元起的秒数表示。"
 
 #: docs/rust/operations/validate.md
 msgid "**Looking only at whether the call failed**: a chain that is not valid is a successful answer that says *Invalid*."
-msgstr ""
+msgstr "**只看调用是否失败**：证书链无效时，响应是成功的，其中写着 *Invalid*。"
 
 #: docs/rust/operations/validate.md
 msgid "**The chain is incomplete**: the server answers *Invalid* or *Unknown* if it does not have the authority."
-msgstr ""
+msgstr "**证书链不完整**：如果服务器没有相应的 CA，会返回 *Invalid* 或 *Unknown*。"
 
 #: docs/rust/operations/validate.md
 msgid "[Certify](1), [Signature Verify](2)."
-msgstr ""
+msgstr "[Certify](1)、[Signature Verify](2)。"
 
 #: docs/rust/operations/re-provision.md
 msgid "Re-Provision (Rust)"
-msgstr ""
+msgstr "Re-Provision（Rust）"
 
 #: docs/rust/operations/re-provision.md
 msgid "The client asks, over a connection made with its current certificate, for the one it will use from now on. It sends a certificate request to be signed, or a certificate it already has, or nothing: then the server makes the key too, and its private key is read with *Get*."
-msgstr ""
+msgstr "客户端通过用当前证书建立的连接，请求从现在起要使用的证书。它可以发送要签发的证书请求，或发送已有的证书，也可以什么都不发送：这时密钥也由服务器创建，其私钥用 *Get* 读取。"
 
 #: docs/rust/operations/re-provision.md
 msgid "**The old certificate stops working**, for every program that uses it: the new one, with its key, has to be stored before closing the connection."
-msgstr ""
+msgstr "对于使用它的每个程序，**旧证书都不再有效**：在关闭连接之前，必须存储新证书及其密钥。"
 
 #: docs/rust/operations/re-provision.md
 msgid "This sends a certificate request, made with a new key of the client, and gets the identifier of the certificate that the client will use from now on."
-msgstr ""
+msgstr "发送用客户端的新密钥生成的证书请求，并得到客户端从现在起将使用的证书的标识符。"
 
 #: docs/rust/operations/re-provision.md
 msgid "The old certificate stops working after the operation, so the new one must be saved before the connection is closed. This stores it and connects again with it."
-msgstr ""
+msgstr "该操作之后旧证书不再有效，因此必须在关闭连接之前保存新证书。以下代码存储新证书，并用它重新连接。"
 
 #: docs/rust/operations/re-provision.md
 msgid "A server may refuse the old certificate at once, also on the open connection. The *Get* then fails: keep the identifier, so that an administrator can send the certificate. The `openssl` crate converts it from DER to PEM."
-msgstr ""
+msgstr "服务器可能立即拒绝旧证书，在已打开的连接上也是如此。这时 *Get* 会失败：请保留标识符，以便由管理员把证书发送给你。`openssl` crate 把它从 DER 转换为 PEM。"
 
 #: docs/rust/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign."
-msgstr ""
+msgstr "由服务器签发的 *Certificate Request*。"
 
 #: docs/rust/operations/re-provision.md
 msgid "*Certificate* to replace the current one with."
-msgstr ""
+msgstr "用来替换当前证书的 *Certificate*。"
 
 #: docs/rust/operations/re-provision.md
 msgid "*Unique Identifier* of the certificate or private key."
-msgstr ""
+msgstr "证书或私钥的 *Unique Identifier*。"
 
 #: docs/rust/operations/re-provision.md
 msgid "**It is too late**: KMIP has it refused when the current certificate was revoked or compromised, and asks for the same when it has expired."
-msgstr ""
+msgstr "**为时已晚**：当前证书已吊销或已泄露时，KMIP 规定要拒绝该操作；证书已过期时，也要求同样处理。"
 
 #: docs/rust/operations/re-provision.md
 msgid "**None of the servers tested has it**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse it."
-msgstr ""
+msgstr "**测试过的服务器都没有它**：Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9 和 PQCToday KMIP 0.17.0 都拒绝。"
 
 #: docs/rust/operations/re-provision.md
 msgid "[Certify](1), [Get](2)."
-msgstr ""
+msgstr "[Certify](1)、[Get](2)。"
 
 #: docs/rust/operations/discover-versions.md
 msgid "Discover Versions (Rust)"
-msgstr ""
+msgstr "Discover Versions（Rust）"
 
 #: docs/rust/operations/discover-versions.md
 msgid "The answer has them from the one it prefers to the one it likes least. The library sends it by itself when it connects without a version fixed, to choose one; a program needs it only to show them."
-msgstr ""
+msgstr "响应按服务器的偏好从高到低列出版本。连接时如果没有固定版本，库会自行发送它来选择一个；程序只有在要显示这些版本时才需要它。"
 
 #: docs/rust/operations/discover-versions.md
 msgid "This prints the versions of KMIP that the server has."
-msgstr ""
+msgstr "输出服务器支持的 KMIP 版本。"
 
 #: docs/rust/operations/discover-versions.md
 msgid "With a list of versions in the request, the server answers with those of the list that it also has. This chooses the first one that both accept, and connects again with only that version."
-msgstr ""
+msgstr "请求中有版本列表时，服务器返回列表中它也支持的版本。以下代码选择双方都接受的第一个版本，并只用该版本重新连接。"
 
 #: docs/rust/operations/discover-versions.md
 msgid "The client does this by itself when it connects: `.versions([...])` on the builder limits what it may choose."
-msgstr ""
+msgstr "客户端在连接时会自行这样做：builder 的 `.versions([...])` 限制它可以选择的版本。"
 
 #: docs/rust/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own."
-msgstr ""
+msgstr "*Protocol Version*：发送方支持的版本，优先的在前。为空时，接收方返回自己的全部版本。"
 
 #: docs/rust/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the receiver supports among those asked for, its preferred one first."
-msgstr ""
+msgstr "*Protocol Version*：所询问的版本中接收方支持的版本，它优先的在前。"
 
 #: docs/rust/operations/discover-versions.md
 msgid "**An empty list**: the server has none of the versions the request named."
-msgstr ""
+msgstr "**空列表**：请求中指明的版本，服务器一个都不支持。"
 
 #: docs/rust/operations/discover-versions.md
 msgid "[Query](1), [Ping](2)."
-msgstr ""
+msgstr "[Query](1)、[Ping](2)。"
 
 #: docs/rust/operations/query.md
 msgid "Query (Rust)"
-msgstr ""
+msgstr "Query（Rust）"
 
 #: docs/rust/operations/query.md
 msgid "Each *Query Function* asks for one thing: the operations, the object types, the name and version of the server, its profiles, its capabilities, its extensions... The answer has what was asked for and the server has to say."
-msgstr ""
+msgstr "每个 *Query Function* 询问一项内容：操作、对象类型、服务器的名称和版本、其 profile、能力、扩展……响应中有所询问的内容中服务器能够说明的部分。"
 
 #: docs/rust/operations/query.md
 msgid "This asks which operations the server has and what server it is."
-msgstr ""
+msgstr "询问服务器有哪些操作，以及它是什么服务器。"
 
 #: docs/rust/operations/query.md
 msgid "This checks, before a program starts its work, that the server has all that the program needs. It returns what is missing, so one run shows everything."
-msgstr ""
+msgstr "在程序开始工作之前，检查服务器是否具备程序所需的一切。它返回缺少的内容，因此运行一次就能看到全部。"
 
 #: docs/rust/operations/query.md
 msgid "Many servers do not list their profiles. Ask for a profile only if the program cannot work without it."
-msgstr ""
+msgstr "很多服务器不列出自己的 profile。只有当程序没有某个 profile 就无法工作时，才要求它。"
 
 #: docs/rust/operations/query.md
 msgid "*Query Function*, once for each thing asked."
-msgstr ""
+msgstr "*Query Function*，每项要询问的内容一个。"
 
 #: docs/rust/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only."
-msgstr ""
+msgstr "*Object Groups*：只针对这些组的成员作出响应。"
 
 #: docs/rust/operations/query.md
 msgid "*Operation*, once for each one supported."
-msgstr ""
+msgstr "*Operation*，每个支持的操作一个。"
 
 #: docs/rust/operations/query.md
 msgid "*Object Type*, once for each one supported."
-msgstr ""
+msgstr "*Object Type*，每个支持的对象类型一个。"
 
 #: docs/rust/operations/query.md
 msgid "*Vendor Identification*: who made the server."
-msgstr ""
+msgstr "*Vendor Identification*：服务器由谁制造。"
 
 #: docs/rust/operations/query.md
 msgid "*Server Information*."
-msgstr ""
+msgstr "*Server Information*."
 
 #: docs/rust/operations/query.md
 msgid "*Application Namespace*, once for each one supported."
-msgstr ""
+msgstr "*Application Namespace*，每个支持的一个。"
 
 #: docs/rust/operations/query.md
 msgid "*Extension Information*, once for each extension."
-msgstr ""
+msgstr "*Extension Information*，每个扩展一个。"
 
 #: docs/rust/operations/query.md
 msgid "*Attestation Type*, once for each one supported."
-msgstr ""
+msgstr "*Attestation Type*，每个支持的一个。"
 
 #: docs/rust/operations/query.md
 msgid "*RNG Parameters*, once for each random number generator."
-msgstr ""
+msgstr "*RNG Parameters*，每个随机数生成器一个。"
 
 #: docs/rust/operations/query.md
 msgid "*Profile Information*, once for each profile."
-msgstr ""
+msgstr "*Profile Information*，每个 profile 一个。"
 
 #: docs/rust/operations/query.md
 msgid "*Validation Information*, once for each validation."
-msgstr ""
+msgstr "*Validation Information*，每项验证一个。"
 
 #: docs/rust/operations/query.md
 msgid "*Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server."
-msgstr ""
+msgstr "*Capability Information*。KMIP 2.x 允许多个；KMIP 3.0 只允许服务器给出一个。"
 
 #: docs/rust/operations/query.md
 msgid "*Client Registration Method*, once for each one supported."
-msgstr ""
+msgstr "*Client Registration Method*，每个支持的一个。"
 
 #: docs/rust/operations/query.md
 msgid "*Defaults Information*."
-msgstr ""
+msgstr "*Defaults Information*."
 
 #: docs/rust/operations/query.md
 msgid "*Protection Storage Masks* the server supports."
-msgstr ""
+msgstr "服务器支持的 *Protection Storage Masks*。"
 
 #: docs/rust/operations/query.md
 msgid "*Credential Information*. KMIP 3.0."
-msgstr ""
+msgstr "*Credential Information*。KMIP 3.0。"
 
 #: docs/rust/operations/query.md
 msgid "**A part is missing**: the server has nothing to say of that function, or does not know it. It is not an error."
-msgstr ""
+msgstr "**缺少某个部分**：服务器对该项没有可说明的，或不认识它。这不是错误。"
 
 #: docs/rust/operations/query.md
 msgid "**What it lists and what it does are not always the same**: Utimaco ESKM 8.54.9 lists *Adjust Attribute* and *Set Endpoint Role*, and denies both."
-msgstr ""
+msgstr "**它列出的内容与它实际能做的并不总是一致**：Utimaco ESKM 8.54.9 列出了 *Adjust Attribute* 和 *Set Endpoint Role*，但两者都不允许。"
 
 #: docs/rust/operations/query.md
 msgid "[Discover Versions](1), [Ping](2)."
-msgstr ""
+msgstr "[Discover Versions](1)、[Ping](2)。"
 
 #: docs/rust/operations/ping.md
 msgid "Ping (Rust)"
-msgstr ""
+msgstr "Ping（Rust）"
 
 #: docs/rust/operations/ping.md
 msgid "It does nothing else, and a server may leave it out of its log. It is new in KMIP 2.1; in 2.0, *Query* or *Discover Versions* do as well."
-msgstr ""
+msgstr "它不做其他任何事，服务器也可以不把它写入日志。它是 KMIP 2.1 新增的；在 2.0 中，*Query* 或 *Discover Versions* 同样可以达到目的。"
 
 #: docs/rust/operations/ping.md
 msgid "This checks that the server answers."
-msgstr ""
+msgstr "检查服务器是否响应。"
 
 #: docs/rust/operations/ping.md
 msgid "A health check must end soon, and must tell a server that does not answer from one that answers with an error. `timeout` limits this call alone; the client keeps its own limit for the others."
-msgstr ""
+msgstr "健康检查必须很快结束，并且必须能区分没有响应的服务器和以错误响应的服务器。`timeout` 只限制这一次调用；客户端对其他调用仍使用自己的限制。"
 
 #: docs/rust/operations/ping.md
 msgid "*Ping* is not among the operations the client sends again after a lost connection; `Retry::also([Operation::Ping])` adds it, and then each attempt has the limit. Over a transport of the program's own the call fails before it is sent, unless the transport implements `limit_next_exchange`."
-msgstr ""
+msgstr "*Ping* 不在连接断开后客户端会重发的操作之列；`Retry::also([Operation::Ping])` 可以加上它，这时每次尝试都受该限制约束。使用程序自己的传输时，调用会在发送之前失败，除非该传输实现了 `limit_next_exchange`。"
 
 #: docs/rust/operations/ping.md
 msgid "**The connection is in 2.0**: the library refuses it before sending anything."
-msgstr ""
+msgstr "**连接使用 2.0**：库会在发送任何内容之前拒绝它。"
 
 #: docs/rust/operations/ping.md
 msgid "**It proves little**: that the server answers says nothing of what this client may do with a key."
-msgstr ""
+msgstr "**它能证明的很少**：服务器有响应，并不说明该客户端可以用密钥做什么。"
 
 #: docs/rust/operations/ping.md
 msgid "[Query](1), [Discover Versions](2)."
-msgstr ""
+msgstr "[Query](1)、[Discover Versions](2)。"
 
 #: docs/rust/operations/log.md
 msgid "Log (Rust)"
-msgstr ""
+msgstr "Log（Rust）"
 
 #: docs/rust/operations/log.md
 msgid "So that what the program did is next to what the server recorded. The answer is empty."
-msgstr ""
+msgstr "这样，程序所做的事情就能与服务器记录的内容放在一起。响应为空。"
 
 #: docs/rust/operations/log.md
 msgid "This writes a message in the log of the server."
-msgstr ""
+msgstr "在服务器的日志中写入一条消息。"
 
 #: docs/rust/operations/log.md
 msgid "Each message of a job has the number of the job, so that the lines of one run can be found together. A server without *Log* must not stop the job, so the error is only printed."
-msgstr ""
+msgstr "任务的每条消息都带有任务编号，这样就能把一次运行的各行一起找出来。没有 *Log* 的服务器不得使任务停止，因此只输出该错误。"
 
 #: docs/rust/operations/log.md
 msgid "Do not put secrets in a message: other people read the log."
-msgstr ""
+msgstr "不要把机密信息放在消息中：其他人会阅读日志。"
 
 #: docs/rust/operations/log.md
 msgid "**Required.** *Log Message*: the message."
-msgstr ""
+msgstr "**必需。** *Log Message*：消息。"
 
 #: docs/rust/operations/log.md
 msgid "**Others read that log**: no keys, passwords or personal data in it."
-msgstr ""
+msgstr "**其他人会阅读该日志**：其中不要有密钥、密码或个人数据。"
 
 #: docs/rust/operations/log.md
 msgid "**It may be nowhere to be seen**: where the server writes it is its own matter."
-msgstr ""
+msgstr "**可能在任何地方都看不到它**：服务器把它写到哪里，由服务器自己决定。"
 
 #: docs/rust/operations/log.md
 msgid "[Query](1)."
-msgstr ""
+msgstr "[Query](1)。"
 
 #: docs/rust/operations/login.md
 msgid "Login (Rust)"
-msgstr ""
+msgstr "Login（Rust）"
 
 #: docs/rust/operations/login.md
 msgid "The client authenticates once, with its credentials, and gets a *Ticket* to send instead of them. The request may limit its life: a date, a number of requests, a kind of use."
-msgstr ""
+msgstr "客户端用自己的凭据认证一次，得到一个 *Ticket*，之后发送它来代替凭据。请求可以限制它的有效范围：日期、请求次数、某种用途。"
 
 #: docs/rust/operations/login.md
 msgid "This gets a ticket and uses it in the requests of another client, instead of the credentials."
-msgstr ""
+msgstr "取得一个票据，并在另一个客户端的请求中用它代替凭据。"
 
 #: docs/rust/operations/login.md
 msgid "A ticket works like a password while it lasts: do not print it or store it in clear."
-msgstr ""
+msgstr "票据在有效期内与密码的作用相同：不要输出它，也不要以明文存储它。"
 
 #: docs/rust/operations/login.md
 msgid "This ticket lasts ten minutes or 100 requests, whichever comes first. The client sends it with every request until it is removed, together with the credentials it had. The work is in a closure, so that the ticket is removed and ended both when the work finishes and when it fails."
-msgstr ""
+msgstr "该票据的有效期为十分钟或 100 个请求，以先达到的为准。客户端会随每个请求发送它，直到将其移除，同时仍发送原有的凭据。工作放在闭包中，这样无论工作完成还是失败，都会移除票据并使其失效。"
 
 #: docs/rust/operations/login.md
 msgid "*Lease Time*: how long the ticket should last."
-msgstr ""
+msgstr "*Lease Time*：票据应该有效多久。"
 
 #: docs/rust/operations/login.md
 msgid "*Request Count*: how many requests may be made with the ticket."
-msgstr ""
+msgstr "*Request Count*：可以用该票据发出多少个请求。"
 
 #: docs/rust/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket."
-msgstr ""
+msgstr "用该票据执行的操作的 *Usage Limits*。"
 
 #: docs/rust/operations/login.md
 msgid "*Ticket*: the ticket."
-msgstr ""
+msgstr "*Ticket*：票据。"
 
 #: docs/rust/operations/login.md
 msgid "**The ticket is a credential**: who has it is the client. Keep it as a password, and end it with *Logout*."
-msgstr ""
+msgstr "**票据就是凭据**：谁拥有它，谁就是该客户端。请像密码一样保管它，并用 *Logout* 使其失效。"
 
 #: docs/rust/operations/login.md
 msgid "**The ticket is not sent by itself**: it goes as a credential in the requests that follow."
-msgstr ""
+msgstr "**票据不会自行发送**：它要作为凭据放在之后的请求中。"
 
 #: docs/rust/operations/login.md
 msgid "**The ticket may not be what authenticates**: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 give a ticket, and also do the request without any credential."
-msgstr ""
+msgstr "**起认证作用的可能不是票据**：Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9 和 PQCToday KMIP 0.17.0 会给出票据，但没有任何凭据的请求它们也会执行。"
 
 #: docs/rust/operations/login.md
 msgid "[Logout](1), [Delegated Login](2)."
-msgstr ""
+msgstr "[Logout](1)、[Delegated Login](2)。"
 
 #: docs/rust/operations/delegated-login.md
 msgid "Delegated Login (Rust)"
-msgstr ""
+msgstr "Delegated Login（Rust）"
 
 #: docs/rust/operations/delegated-login.md
 msgid "As *Login*, with a list of *Rights*: which operations, on which objects, how many times. Who receives the ticket can do that and nothing more, as if it were this client."
-msgstr ""
+msgstr "与 *Login* 相同，另有一个 *Rights* 列表：哪些操作、针对哪些对象、多少次。收到票据的一方只能做这些，不能做更多，就如同它是该客户端一样。"
 
 #: docs/rust/operations/delegated-login.md
 msgid "This gets a ticket for another program that may only encrypt, and only with one key."
-msgstr ""
+msgstr "为另一个程序取得一个票据，它只能加密，并且只能使用一个密钥。"
 
 #: docs/rust/operations/delegated-login.md
 msgid "Give the ticket to the other program over a safe channel: whoever has it can use it."
-msgstr ""
+msgstr "请通过安全的渠道把票据交给另一个程序：谁拥有它，谁就能使用它。"
 
 #: docs/rust/operations/delegated-login.md
 msgid "This ticket has two rights: to encrypt up to 1 MB with one key, and to read the attributes of any object. It ends after an hour. The second client uses it, and any other operation is refused."
-msgstr ""
+msgstr "该票据有两项权利：用一个密钥加密最多 1 MB，以及读取任何对象的属性。它在一小时后失效。第二个客户端使用它，其他任何操作都会遭到拒绝。"
 
 #: docs/rust/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder."
-msgstr ""
+msgstr "**必需。** 票据赋予其持有者的 *Rights*。"
 
 #: docs/rust/operations/delegated-login.md
 msgid "**A right that says too much**: one without objects is a right over every object."
-msgstr ""
+msgstr "**权利给得过多**：没有指明对象的权利适用于所有对象。"
 
 #: docs/rust/operations/delegated-login.md
 msgid "**The ticket is a credential**: send it by a safe way."
-msgstr ""
+msgstr "**票据就是凭据**：请以安全的方式发送。"
 
 #: docs/rust/operations/delegated-login.md
 msgid "**None of the servers tested carried it out**: Cosmian KMS 5.30.0 and PQCToday KMIP 0.17.0 do not have it, and Utimaco ESKM 8.54.9 denied it."
-msgstr ""
+msgstr "**测试过的服务器都没有执行它**：Cosmian KMS 5.30.0 和 PQCToday KMIP 0.17.0 没有它，Utimaco ESKM 8.54.9 不允许它。"
 
 #: docs/rust/operations/delegated-login.md
 msgid "[Login](1), [Logout](2)."
-msgstr ""
+msgstr "[Login](1)、[Logout](2)。"
 
 #: docs/rust/operations/logout.md
 msgid "Logout (Rust)"
-msgstr ""
+msgstr "Logout（Rust）"
 
 #: docs/rust/operations/logout.md
 msgid "The server stops accepting the ticket of *Login* or *Delegated Login*."
-msgstr ""
+msgstr "服务器不再接受 *Login* 或 *Delegated Login* 的票据。"
 
 #: docs/rust/operations/logout.md
 msgid "This ends a ticket before its time. The server does not accept it any more."
-msgstr ""
+msgstr "使票据提前失效。服务器不再接受它。"
 
 #: docs/rust/operations/logout.md
 msgid "This guard ends the ticket when it goes out of scope, also when the function returns early with an error. A ticket that already expired is not a problem: it is what the program wanted."
-msgstr ""
+msgstr "该守卫对象在离开作用域时使票据失效，函数因错误提前返回时也是如此。票据已经过期不是问题：这正是程序想要的。"
 
 #: docs/rust/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate."
-msgstr ""
+msgstr "**必需。** 要使其失效的 *Ticket*。"
 
 #: docs/rust/operations/logout.md
 msgid "**The ticket already expired**: there is nothing left to end, and a refusal needs no action."
-msgstr ""
+msgstr "**票据已经过期**：没有什么需要结束，遭到拒绝也不需要处理。"
 
 #: docs/rust/operations/logout.md
 msgid "[Login](1), [Delegated Login](2)."
-msgstr ""
+msgstr "[Login](1)、[Delegated Login](2)。"
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (Rust)"
-msgstr ""
+msgstr "Set Endpoint Role（Rust）"
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "After it, the server sends requests on the same connection and the client answers them, which lets a server reach a client that nobody can connect to. The library sends it when a program asks to serve on its connection, and goes on to answer: a program hardly ever sends it itself."
-msgstr ""
+msgstr "在此之后，服务器通过同一个连接发送请求，由客户端响应；这样服务器就能联系到没有人能主动连接的客户端。当程序要求在自己的连接上提供服务时，库会发送它，然后开始响应：程序几乎从不需要自己发送。"
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "The usual way is `serve`: it sends this operation and then answers the requests of the server with your handler ([Answering the server](1))."
-msgstr ""
+msgstr "通常的方式是 `serve`：它发送该操作，然后用你的处理程序响应服务器的请求（[响应服务器](1)）。"
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "This uses a client of its own for the server's requests, which waits for them with no time limit, and asks first whether the server has the operation. After each turn it does its own work, if the server gave the role back."
-msgstr ""
+msgstr "以下代码为服务器的请求使用一个单独的客户端，它等待请求时没有时间限制，并先询问服务器是否有该操作。每轮之后，如果服务器归还了角色，它就做自己的工作。"
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "`client.set_endpoint_role(EndpointRole::Server)` sends only the request. After it the connection waits for requests from the server, and `Client` has no call to answer them: use `serve`."
-msgstr ""
+msgstr "`client.set_endpoint_role(EndpointRole::Server)` 只发送该请求。之后连接等待来自服务器的请求，而 `Client` 没有用来响应它们的调用：请使用 `serve`。"
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "**Required.** *Endpoint Role* the receiver should take."
-msgstr ""
+msgstr "**必需。** 接收方应采用的 *Endpoint Role*。"
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "*Endpoint Role* the receiver took."
-msgstr ""
+msgstr "接收方采用的 *Endpoint Role*。"
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "**The connection has to stay open**: with one connection for each request there is nobody to ask."
-msgstr ""
+msgstr "**连接必须保持打开**：如果每个请求一个连接，就没有可以询问的对象。"
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "**Nothing else can be sent meanwhile**: until the roles are exchanged back, this end only answers."
-msgstr ""
+msgstr "**在此期间不能发送其他任何内容**：在角色换回来之前，这一端只作响应。"
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "**Not every server has it**: of the servers tested, PQCToday KMIP 0.17.0 does; Cosmian KMS 5.30.0 and Utimaco ESKM 8.54.9 refuse it."
-msgstr ""
+msgstr "**并非每台服务器都有它**：在测试过的服务器中，PQCToday KMIP 0.17.0 有；Cosmian KMS 5.30.0 和 Utimaco ESKM 8.54.9 拒绝它。"
 
 #: docs/rust/operations/set-endpoint-role.md
 msgid "[Put](1), [Notify](2), [Query](3)."
-msgstr ""
+msgstr "[Put](1)、[Notify](2)、[Query](3)。"
 
 #: docs/rust/operations/get-constraints.md
 msgid "Get Constraints (Rust)"
-msgstr ""
+msgstr "Get Constraints（Rust）"
 
 #: docs/rust/operations/get-constraints.md
 msgid "The answer has the *Constraints*: for some object types or groups, the attributes a new object has to have, such as a length. KMIP does not say if a length is the minimum or the only one allowed: ask the maker of the server. It is new in KMIP 2.1."
-msgstr ""
+msgstr "响应中有 *Constraints*：对于某些对象类型或组，新对象必须具有的属性，例如长度。KMIP 没有说明长度是最小值还是唯一允许的值：请询问服务器的制造商。它是 KMIP 2.1 新增的。"
 
 #: docs/rust/operations/get-constraints.md
 msgid "This prints what the server demands of new objects."
-msgstr ""
+msgstr "输出服务器对新对象的要求。"
 
 #: docs/rust/operations/get-constraints.md
 msgid "This looks for a *Cryptographic Length* for AES keys before it creates one, and uses it if the planned length is shorter. The user then gets a key instead of an error."
-msgstr ""
+msgstr "在创建之前查找针对 AES 密钥的 *Cryptographic Length*，如果计划使用的长度更短，就采用它。这样用户得到的是密钥，而不是错误。"
 
 #: docs/rust/operations/get-constraints.md
 msgid "A constraint with no object types is for all of them."
-msgstr ""
+msgstr "没有对象类型的约束适用于所有类型。"
 
 #: docs/rust/operations/get-constraints.md
 msgid "*Constraints* the server applies."
-msgstr ""
+msgstr "服务器所应用的 *Constraints*。"
 
 #: docs/rust/operations/get-constraints.md
 msgid "**An empty answer**: there are none."
-msgstr ""
+msgstr "**响应为空**：没有任何约束。"
 
 #: docs/rust/operations/get-constraints.md
 msgid "[Set Constraints](1), [Set Defaults](2)."
-msgstr ""
+msgstr "[Set Constraints](1)、[Set Defaults](2)。"
 
 #: docs/rust/operations/set-constraints.md
 msgid "Set Constraints (Rust)"
-msgstr ""
+msgstr "Set Constraints（Rust）"
 
 #: docs/rust/operations/set-constraints.md
 msgid "From then on the server refuses what does not keep to them: a key of a length that is not allowed, for example. The request has all of them, not only the ones that change; without any, there are no constraints. It is new in KMIP 2.1."
-msgstr ""
+msgstr "从此服务器会拒绝不符合约束的内容：例如长度不被允许的密钥。请求中要有全部约束，而不只是更改的那些；如果一个也没有，就没有任何约束。它是 KMIP 2.1 新增的。"
 
 #: docs/rust/operations/set-constraints.md
 msgid "**It is for the whole server**, not for this client, and it replaces them all: those not in the request are gone. Read the current ones first with *Get Constraints*."
-msgstr ""
+msgstr "**它针对整个服务器**，而不是该客户端，并且会替换全部约束：不在请求中的约束都会消失。请先用 *Get Constraints* 读取当前的约束。"
 
 #: docs/rust/operations/set-constraints.md
 msgid "This demands 256 bits for AES keys."
-msgstr ""
+msgstr "要求 AES 密钥为 256 位。"
 
 #: docs/rust/operations/set-constraints.md
 msgid "This replaces all the constraints that the server had. It is for an administrator: it changes what every client can create."
-msgstr ""
+msgstr "这会替换服务器原有的全部约束。它是供管理员使用的：它改变每个客户端可以创建的内容。"
 
 #: docs/rust/operations/set-constraints.md
 msgid "To change one constraint and keep the others, read them all, change the one, and write them all back. Here RSA private keys go to 3072 bits."
-msgstr ""
+msgstr "要更改一个约束而保留其他的，请读取全部约束，更改那一个，然后全部写回。这里把 RSA 私钥改为 3072 位。"
 
 #: docs/rust/operations/set-constraints.md
 msgid "If another administrator writes between the read and the write, that change is lost: KMIP has no lock for it."
-msgstr ""
+msgstr "如果另一名管理员在读取与写入之间写入了内容，那次更改会丢失：KMIP 没有针对这种情况的锁。"
 
 #: docs/rust/operations/set-constraints.md
 msgid "*Constraints* to apply from now on."
-msgstr ""
+msgstr "从现在起要应用的 *Constraints*。"
 
 #: docs/rust/operations/set-constraints.md
 msgid "**The server refuses**: expect to need an administrator's permission."
-msgstr ""
+msgstr "**服务器拒绝**：很可能需要管理员的权限。"
 
 #: docs/rust/operations/set-constraints.md
 msgid "[Get Constraints](1), [Set Defaults](2)."
-msgstr ""
+msgstr "[Get Constraints](1)、[Set Defaults](2)。"
 
 #: docs/rust/operations/set-defaults.md
 msgid "Set Defaults (Rust)"
-msgstr ""
+msgstr "Set Defaults（Rust）"
 
 #: docs/rust/operations/set-defaults.md
 msgid "For example, a length of 256 for every AES key that is made without one. The request has all of them, by object type; without any, there are no defaults. *Query* reads them (*Query Defaults Information*). It is new in KMIP 2.1."
-msgstr ""
+msgstr "例如，创建 AES 密钥而没有给出长度时，一律使用 256。请求中要有按对象类型列出的全部默认值；如果一个也没有，就没有任何默认值。用 *Query* 读取它们（*Query Defaults Information*）。它是 KMIP 2.1 新增的。"
 
 #: docs/rust/operations/set-defaults.md
 msgid "**It is for the whole server**, not for this client, and it replaces them all: those not in the request are gone. Read the current ones first with *Query*."
-msgstr ""
+msgstr "**它针对整个服务器**，而不是该客户端，并且会替换全部默认值：不在请求中的默认值都会消失。请先用 *Query* 读取当前的默认值。"
 
 #: docs/rust/operations/set-defaults.md
 msgid "This gives 256 bits to the AES keys that are made without a length."
-msgstr ""
+msgstr "为没有给出长度的 AES 密钥使用 256 位。"
 
 #: docs/rust/operations/set-defaults.md
 msgid "This replaces all the defaults that the server had."
-msgstr ""
+msgstr "这会替换服务器原有的全部默认值。"
 
 #: docs/rust/operations/set-defaults.md
 msgid "To add one default and keep the others, read the current ones with *Query*, add it, and write them all back. Here private keys cannot be read unless the request that creates them says so."
-msgstr ""
+msgstr "要增加一个默认值而保留其他的，请用 *Query* 读取当前的默认值，加上它，然后全部写回。这里的效果是，除非创建私钥的请求另有说明，否则无法读取私钥。"
 
 #: docs/rust/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had."
-msgstr ""
+msgstr "*Defaults Information*：新的默认值。没有给出时，服务器会移除它原有的每个默认值。"
 
 #: docs/rust/operations/set-defaults.md
 msgid "[Set Constraints](1), [Query](2)."
-msgstr ""
+msgstr "[Set Constraints](1)、[Query](2)。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "PKCS#11 (Rust)"
-msgstr ""
+msgstr "PKCS#11（Rust）"
 
 #: docs/rust/operations/pkcs11.md
 msgid "For programs that speak PKCS#11 to a module that is behind a KMIP server. The request has the number of the function and its parameters as bytes, encoded as the *PKCS#11 profile* of KMIP says; the answer, the output as bytes and the return code. The library carries them and does not read them."
-msgstr ""
+msgstr "适用于通过 PKCS#11 使用 KMIP 服务器背后某个模块的程序。请求中有函数的编号及其参数，参数为按 KMIP 的 *PKCS#11 profile* 编码的字节；响应中有字节形式的输出和返回码。库只负责传递，不解读它们。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "The number of each function and of each return code is a constant of the library. In JSON and XML both are written as that number, in hexadecimal, and read by their name in PKCS#11 too: `C_Initialize`, `OK`."
-msgstr ""
+msgstr "每个函数和每个返回码的编号都是库的一个常量。在 JSON 和 XML 中，两者都写成该编号的十六进制形式；读取时也接受它们在 PKCS#11 中的名称：`C_Initialize`、`OK`。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "This calls `C_Initialize`, the first function of PKCS#11, and reads its return code. A function is named by its place in the list of functions of PKCS#11, which starts at 1: `Pkcs11Function` has them all."
-msgstr ""
+msgstr "调用 PKCS#11 的第一个函数 `C_Initialize`，并读取其返回码。函数由它在 PKCS#11 函数列表中的位置来指明，从 1 开始：`Pkcs11Function` 中有全部函数。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "The call succeeds when the server ran the function. The function itself may have failed: look at the return code."
-msgstr ""
+msgstr "服务器运行了该函数，调用就是成功的。函数本身可能已经失败：请查看返回码。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "An answer may bring a *Correlation Value*: it goes back in the next request, so that the server knows the calls belong together. This starts a session, reads the version of the module and ends it."
-msgstr ""
+msgstr "响应可能带有 *Correlation Value*：要在下一个请求中送回，这样服务器就知道这些调用属于一组。以下代码开始一个会话，读取模块的版本，然后结束会话。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "*PKCS#11 Interface*: the name of the interface (the default one of PKCS#11 3.0, if absent)."
-msgstr ""
+msgstr "*PKCS#11 Interface*：接口的名称（没有给出时为 PKCS#11 3.0 的默认接口）。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "**Required.** *PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1."
-msgstr ""
+msgstr "**必需。** *PKCS#11 Function*：函数，由它在 PKCS#11 3.0 函数列表中的位置指明，从 1 开始。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "*Correlation Value*: the one an earlier response had, if any; it must be sent back."
-msgstr ""
+msgstr "*Correlation Value*：之前的响应所带的值，如果有；必须送回。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "*PKCS#11 Input Parameters*, encoded as the PKCS#11 profile says."
-msgstr ""
+msgstr "*PKCS#11 Input Parameters*，按 PKCS#11 profile 的规定编码。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "*PKCS#11 Function*: the function, by its place in the list of functions of PKCS#11 3.0, from 1."
-msgstr ""
+msgstr "*PKCS#11 Function*：函数，由它在 PKCS#11 3.0 函数列表中的位置指明，从 1 开始。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "*Correlation Value*: a value of the server's, which the next request must send back."
-msgstr ""
+msgstr "*Correlation Value*：服务器的一个值，下一个请求必须把它送回。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "*PKCS#11 Output Parameters*, encoded as the PKCS#11 profile says."
-msgstr ""
+msgstr "*PKCS#11 Output Parameters*，按 PKCS#11 profile 的规定编码。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "*PKCS#11 Return Code*: a `CK_RV` value."
-msgstr ""
+msgstr "*PKCS#11 Return Code*：一个 `CK_RV` 值。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "**The return code is not an error of KMIP**: a function that fails is a successful answer with another code than `CKR_OK`."
-msgstr ""
+msgstr "**返回码不是 KMIP 的错误**：函数失败时，响应是成功的，只是代码不是 `CKR_OK`。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "**The correlation value has to be sent back**: the one an answer brings goes in the next request."
-msgstr ""
+msgstr "**必须送回关联值**：响应带来的值要放在下一个请求中。"
 
 #: docs/rust/operations/pkcs11.md
 msgid "**None of the servers tested carried it out**: Cosmian KMS 5.30.0 asks for a Crypto Officer that was not configured, Utimaco ESKM 8.54.9 does not have it, and what PQCToday KMIP 0.17.0 answers is not valid KMIP."
-msgstr ""
+msgstr "**测试过的服务器都没有执行它**：Cosmian KMS 5.30.0 要求有一个 Crypto Officer，而当时没有配置；Utimaco ESKM 8.54.9 没有它；PQCToday KMIP 0.17.0 的响应不是有效的 KMIP。"
 
 #: docs/rust/operations/interop.md
 msgid "Interop (Rust)"
-msgstr ""
+msgstr "Interop（Rust）"
 
 #: docs/rust/operations/interop.md
 msgid "For the interoperability tests of OASIS: the client says that a test case begins or has ended, and *Reset* takes the server back to the state it had when the tests began. A server in production must not have it."
-msgstr ""
+msgstr "用于 OASIS 的互操作测试：客户端说明某个测试用例开始或已结束，*Reset* 使服务器回到测试开始时的状态。生产环境中的服务器不得有它。"
 
 #: docs/rust/operations/interop.md
 msgid "***Reset* may empty the server**: never send it to one with keys that matter."
-msgstr ""
+msgstr "***Reset* 可能会清空服务器**：绝不要向存有重要密钥的服务器发送它。"
 
 #: docs/rust/operations/interop.md
 msgid "This tells a test server that a test case starts, and then that it ends."
-msgstr ""
+msgstr "告诉测试服务器某个测试用例开始，然后告诉它该用例结束。"
 
 #: docs/rust/operations/interop.md
 msgid "This small runner puts the server in its first state before each case, and ends the case also when it fails, so that the next one can run."
-msgstr ""
+msgstr "这个小型运行程序在每个用例之前使服务器回到初始状态，并在用例失败时也结束该用例，这样下一个就能运行。"
 
 #: docs/rust/operations/interop.md
 msgid "**Required.** *Interop Function*: begin, end or reset."
-msgstr ""
+msgstr "**必需。** *Interop Function*：开始、结束或重置。"
 
 #: docs/rust/operations/interop.md
 msgid "**Required.** *Interop Identifier*: the name of the test case."
-msgstr ""
+msgstr "**必需。** *Interop Identifier*：测试用例的名称。"
 
 #: docs/rust/operations/interop.md
 msgid "**The server refuses it**: that is how it should be outside a test."
-msgstr ""
+msgstr "**服务器拒绝它**：在测试之外就应该如此。"
 
 #: docs/rust/operations/interop.md
 msgid "[Query](1), [Log](2)."
-msgstr ""
+msgstr "[Query](1)、[Log](2)。"
 
 #: docs/rust/operations/poll.md
 msgid "Poll (Rust)"
-msgstr ""
+msgstr "Poll（Rust）"
 
 #: docs/rust/operations/poll.md
 msgid "A request sent with an *Asynchronous Indicator* may be answered with an *Asynchronous Correlation Value* instead of a result. *Poll* asks for that result: it is pending, or it is the answer the request would have had."
-msgstr ""
+msgstr "带有 *Asynchronous Indicator* 的请求，得到的响应可能是 *Asynchronous Correlation Value* 而不是结果。*Poll* 查询该结果：它仍待处理，或就是该请求本来会得到的响应。"
 
 #: docs/rust/operations/poll.md
 msgid "This lets the server create a key later, and asks every second until it is done."
-msgstr ""
+msgstr "允许服务器稍后再创建密钥，并每秒询问一次，直到完成。"
 
 #: docs/rust/operations/poll.md
 msgid "This waits for an RSA pair at most one minute, with longer and longer pauses, and then cancels the request. Use it when a slow server must not stop the program."
-msgstr ""
+msgstr "等待一个 RSA 密钥对，最多一分钟，暂停的时间越来越长，然后取消请求。如果不能让缓慢的服务器使程序停住，请使用这种方式。"
 
 #: docs/rust/operations/poll.md
 msgid "The pair may exist even after the cancel, if it was too late: [Cancel](1) shows what to do."
-msgstr ""
+msgstr "即使取消，如果为时已晚，密钥对仍可能存在：[Cancel](1) 说明了应该怎么做。"
 
 #: docs/rust/operations/poll.md
 msgid "`response(version)` (from 1.5.0 on) reads the answer in the version it is given, that of the connection, with all that came with it: the fields of a vendor, the message as it arrived and the attributes that were not read. `payload(version)` reads only the fields of the operation; the rest stays in the `PollResponse`."
-msgstr ""
+msgstr "`response(version)`（自 1.5.0 起）按给定的版本（即连接的版本）读取响应，连同随它而来的全部内容：厂商的字段、按收到时原样保存的消息，以及没有读取的属性。`payload(version)` 只读取操作的字段；其余内容留在 `PollResponse` 中。"
 
 #: docs/rust/operations/poll.md
 msgid "**Required.** *Asynchronous Correlation Value* of the request polled."
-msgstr ""
+msgstr "**必需。** 所查询请求的 *Asynchronous Correlation Value*。"
 
 #: docs/rust/operations/poll.md
 msgid "The fields of the payload, except those with a vendor's tag."
-msgstr ""
+msgstr "载荷的字段，使用厂商标签的字段除外。"
 
 #: docs/rust/operations/poll.md
 msgid "**Asking without a pause**: wait between one and the next."
-msgstr ""
+msgstr "**不停顿地询问**：两次之间请等待。"
 
 #: docs/rust/operations/poll.md
 msgid "**A limit looked at between requests**: one on its way can take as long as the timeout of the connection."
-msgstr ""
+msgstr "**只在两个请求之间检查时间限制**：正在进行的请求可能用掉与连接超时时间一样长的时间。"
 
 #: docs/rust/operations/poll.md
 msgid "**The value may be of no use twice**: once the result is given, the server may forget it."
-msgstr ""
+msgstr "**该值可能不能使用两次**：给出结果之后，服务器可能会忘记它。"
 
 #: docs/rust/operations/poll.md
 msgid "**The server did it at once**: one that is asked to answer later may not, and the first answer is the result."
-msgstr ""
+msgstr "**服务器立即就完成了**：要求稍后响应的请求也可能不会推迟，这时第一个响应就是结果。"
 
 #: docs/rust/operations/poll.md
 msgid "[Cancel](1), [Process](2), [Query Asynchronous Requests](3)."
-msgstr ""
+msgstr "[Cancel](1)、[Process](2)、[Query Asynchronous Requests](3)。"
 
 #: docs/rust/operations/cancel.md
 msgid "Cancel (Rust)"
-msgstr ""
+msgstr "Cancel（Rust）"
 
 #: docs/rust/operations/cancel.md
 msgid "The answer has a *Cancellation Result*: *Canceled*, *Unable to Cancel*, *Completed* (it was already done), *Failed* or *Unavailable* (the server knows no such request)."
-msgstr ""
+msgstr "响应中有 *Cancellation Result*：*Canceled*、*Unable to Cancel*、*Completed*（已经完成）、*Failed* 或 *Unavailable*（服务器不知道有这样的请求）。"
 
 #: docs/rust/operations/cancel.md
 msgid "This stops a request that the server is still working on, and prints what happened to it."
-msgstr ""
+msgstr "停止服务器仍在处理的请求，并输出它的结果。"
 
 #: docs/rust/operations/cancel.md
 msgid "The answer to *Cancel* is not always that the request was canceled: it may have finished first. This handles each result for a *Create* with a name, and looks for the key if it may exist."
-msgstr ""
+msgstr "*Cancel* 的响应并不总是表示请求已取消：它可能已经先完成了。以下代码处理带名称的 *Create* 的每种结果，如果密钥可能存在，就查找它。"
 
 #: docs/rust/operations/cancel.md
 msgid "**Required.** *Asynchronous Correlation Value* of the request to cancel."
-msgstr ""
+msgstr "**必需。** 要取消的请求的 *Asynchronous Correlation Value*。"
 
 #: docs/rust/operations/cancel.md
 msgid "*Asynchronous Correlation Value* of the request."
-msgstr ""
+msgstr "该请求的 *Asynchronous Correlation Value*。"
 
 #: docs/rust/operations/cancel.md
 msgid "*Cancellation Result*: whether it was cancelled."
-msgstr ""
+msgstr "*Cancellation Result*：是否已取消。"
 
 #: docs/rust/operations/cancel.md
 msgid "**Looking only at whether the call failed**: the answer may be that it was not canceled."
-msgstr ""
+msgstr "**只看调用是否失败**：响应可能说明请求没有取消。"
 
 #: docs/rust/operations/cancel.md
 msgid "**What was half done**: after a cancel that did not arrive in time, the object may exist. Look for it."
-msgstr ""
+msgstr "**只完成了一半的内容**：如果取消没有及时到达，对象可能已经存在。请查找它。"
 
 #: docs/rust/operations/cancel.md
 msgid "[Poll](1), [Query Asynchronous Requests](2)."
-msgstr ""
+msgstr "[Poll](1)、[Query Asynchronous Requests](2)。"
 
 #: docs/rust/operations/process.md
 msgid "Process (Rust)"
-msgstr ""
+msgstr "Process（Rust）"
 
 #: docs/rust/operations/process.md
 msgid "The next *Poll* of that request will have its result, and not be pending. It is new in KMIP 2.1."
-msgstr ""
+msgstr "对该请求的下一次 *Poll* 会得到结果，而不再是待处理。它是 KMIP 2.1 新增的。"
 
 #: docs/rust/operations/process.md
 msgid "This asks the server to finish a pending request now. The next *Poll* waits for the result instead of answering that it is pending."
-msgstr ""
+msgstr "要求服务器立即完成一个待处理的请求。下一次 *Poll* 会等待结果，而不是回复仍待处理。"
 
 #: docs/rust/operations/process.md
 msgid "Before a program ends, this finishes every request of this client that is still pending. One that fails does not stop the others."
-msgstr ""
+msgstr "在程序结束之前，完成该客户端仍待处理的每个请求。其中一个失败不会使其他的停止。"
 
 #: docs/rust/operations/process.md
 msgid "Each of these *Poll* requests may take as long as the operation itself. The time limit of the client has to allow it."
-msgstr ""
+msgstr "这些 *Poll* 请求每个都可能与操作本身用时一样长。客户端的时间限制必须允许这一点。"
 
 #: docs/rust/operations/process.md
 msgid "**Required.** *Asynchronous Correlation Value* of the request to process."
-msgstr ""
+msgstr "**必需。** 要处理的请求的 *Asynchronous Correlation Value*。"
 
 #: docs/rust/operations/process.md
 msgid "**It does not return the result**: *Poll* does."
-msgstr ""
+msgstr "**它不返回结果**：由 *Poll* 返回。"
 
 #: docs/rust/operations/process.md
 msgid "**The requests before it in the same batch** may have to be done first."
-msgstr ""
+msgstr "**同一批处理中在它之前的请求**可能必须先完成。"
 
 #: docs/rust/operations/process.md
 msgid "[Poll](1), [Cancel](2), [Query Asynchronous Requests](3)."
-msgstr ""
+msgstr "[Poll](1)、[Cancel](2)、[Query Asynchronous Requests](3)。"
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Rust)"
-msgstr ""
+msgstr "Query Asynchronous Requests（Rust）"
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "With nothing in the request, all of this client's; with correlation values or operations, those alone. Each comes with its state. It finds again the requests of a program that was stopped. It is new in KMIP 2.1."
-msgstr ""
+msgstr "请求中什么都没有时，返回该客户端的全部请求；给出关联值或操作时，只返回相应的请求。每个请求都带有状态。它可以重新找到已停止的程序所发出的请求。它是 KMIP 2.1 新增的。"
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "This lists the requests of this client that the server performs later."
-msgstr ""
+msgstr "列出该客户端的、由服务器稍后执行的请求。"
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "A program that was stopped does not have its correlation values any more. This asks only for its *Create* requests, and waits for the ones that are not finished."
-msgstr ""
+msgstr "已停止过的程序不再有自己的关联值。以下代码只询问它的 *Create* 请求，并等待尚未完成的那些。"
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "`submission_date` is in microseconds since 1970. A program that did keep its values asks for those alone, in `asynchronous_correlation_values`."
-msgstr ""
+msgstr "`submission_date` 是自 1970 年起的微秒数。保留了关联值的程序可以只询问那些请求，写在 `asynchronous_correlation_values` 中。"
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*：只返回这些请求。"
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations."
-msgstr ""
+msgstr "*Operations*：只返回这些操作的请求。"
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches."
-msgstr ""
+msgstr "*Asynchronous Request*，每个匹配的请求一个。"
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "**An empty list**: every result was collected, or the server does not keep them."
-msgstr ""
+msgstr "**空列表**：所有结果都已取走，或服务器不保留它们。"
 
 #: docs/rust/operations/query-asynchronous-requests.md
 msgid "[Poll](1), [Process](2), [Cancel](3)."
-msgstr ""
+msgstr "[Poll](1)、[Process](2)、[Cancel](3)。"
 
 #: docs/rust/operations/create-user.md
 msgid "Create User (Rust)"
-msgstr ""
+msgstr "Create User（Rust）"
 
 #: docs/rust/operations/create-user.md
 msgid "An object that stands for who uses the server, with its name and, by a *Credential Link*, what it authenticates with. It is new in KMIP 3.0: before, users are managed outside KMIP."
-msgstr ""
+msgstr "代表服务器使用者的对象，带有其名称，并通过 *Credential Link* 指明它用什么来认证。它是 KMIP 3.0 新增的：在此之前，用户在 KMIP 之外管理。"
 
 #: docs/rust/operations/create-user.md
 msgid "This creates a user with a name and a link to the credential that the user authenticates with."
-msgstr ""
+msgstr "创建一个用户，带有名称以及指向该用户认证所用凭据的链接。"
 
 #: docs/rust/operations/create-user.md
 msgid "A new user needs a credential and a group. This makes the three in order. If a step fails, it destroys what it made before, so that nothing is left without an owner."
-msgstr ""
+msgstr "新用户需要一个凭据和一个组。以下代码依次创建这三者。如果某一步失败，它会销毁之前创建的内容，这样就不会留下没有所有者的内容。"
 
 #: docs/rust/operations/create-user.md
 msgid "**The server refuses**: making users is for administrators."
-msgstr ""
+msgstr "**服务器拒绝**：创建用户是管理员的事。"
 
 #: docs/rust/operations/create-user.md
 msgid "**A user without a credential** cannot authenticate: make the credential first."
-msgstr ""
+msgstr "**没有凭据的用户**无法认证：请先创建凭据。"
 
 #: docs/rust/operations/create-user.md
 msgid "[Create Credential](1), [Create Group](2), [Deactivate](3), [Destroy](4)."
-msgstr ""
+msgstr "[Create Credential](1)、[Create Group](2)、[Deactivate](3)、[Destroy](4)。"
 
 #: docs/rust/operations/create-group.md
 msgid "Create Group (Rust)"
-msgstr ""
+msgstr "Create Group（Rust）"
 
 #: docs/rust/operations/create-group.md
 msgid "An object that others join with a *Group Link*. It is new in KMIP 3.0, where it takes the place of the *Object Group* attribute of 2.0 and 2.1."
-msgstr ""
+msgstr "其他对象通过 *Group Link* 加入的对象。它是 KMIP 3.0 新增的，在 3.0 中取代了 2.0 和 2.1 的 *Object Group* 属性。"
 
 #: docs/rust/operations/create-group.md
 msgid "This creates a group with a name."
-msgstr ""
+msgstr "创建一个带名称的组。"
 
 #: docs/rust/operations/create-group.md
 msgid "An object joins a group with a *Group Link*. This puts a key that already exists in a new group, and then lists the members of the group."
-msgstr ""
+msgstr "对象通过 *Group Link* 加入组。以下代码把一个已存在的密钥放入新的组，然后列出该组的成员。"
 
 #: docs/rust/operations/create-group.md
 msgid "For a new key, give the link when you create it: `.group_link(...)` on `create_aes_key`."
-msgstr ""
+msgstr "对于新密钥，请在创建时给出链接：在 `create_aes_key` 上使用 `.group_link(...)`。"
 
 #: docs/rust/operations/create-group.md
 msgid "**The connection is in 2.0 or 2.1**: the library refuses it before sending anything. There, give the objects an *Object Group*."
-msgstr ""
+msgstr "**连接使用 2.0 或 2.1**：库会在发送任何内容之前拒绝它。在那里，请为对象设置 *Object Group*。"
 
 #: docs/rust/operations/create-group.md
 msgid "**The server refuses**: making groups may be for administrators."
-msgstr ""
+msgstr "**服务器拒绝**：创建组可能是管理员的事。"
 
 #: docs/rust/operations/create-group.md
 msgid "[Create User](1), [Create Credential](2), [Add Attribute](3)."
-msgstr ""
+msgstr "[Create User](1)、[Create Credential](2)、[Add Attribute](3)。"
 
 #: docs/rust/operations/create-credential.md
 msgid "Create Credential (Rust)"
-msgstr ""
+msgstr "Create Credential（Rust）"
 
 #: docs/rust/operations/create-credential.md
 msgid "A password, a certificate or another credential, as an object a user is linked to. It is new in KMIP 3.0."
-msgstr ""
+msgstr "密码、证书或其他凭据，作为用户所链接的对象。它是 KMIP 3.0 新增的。"
 
 #: docs/rust/operations/create-credential.md
 msgid "This stores a password as a credential. The password comes from the environment, not from the code."
-msgstr ""
+msgstr "把密码存储为凭据。密码来自环境，而不是写在代码中。"
 
 #: docs/rust/operations/create-credential.md
 msgid "Link it to a user with [Create User](1)."
-msgstr ""
+msgstr "用 [Create User](1) 把它链接到用户。"
 
 #: docs/rust/operations/create-credential.md
 msgid "This makes a credential for one time passwords of six digits that change every 30 seconds (TOTP). The seed comes from the generator of the server, and the user puts the same seed in an authenticator program."
-msgstr ""
+msgstr "创建一个用于一次性密码的凭据，密码为六位数字，每 30 秒更换一次（TOTP）。种子来自服务器的生成器，用户把同样的种子放入身份验证器程序。"
 
 #: docs/rust/operations/create-credential.md
 msgid "HMAC-SHA1 is what most authenticator programs expect."
-msgstr ""
+msgstr "HMAC-SHA1 是大多数身份验证器程序所预期的算法。"
 
 #: docs/rust/operations/create-credential.md
 msgid "**Required.** *Credential Type* of the credential."
-msgstr ""
+msgstr "**必需。** 凭据的 *Credential Type*。"
 
 #: docs/rust/operations/create-credential.md
 msgid "*Attributes* to give the new object."
-msgstr ""
+msgstr "要赋予新对象的 *Attributes*。"
 
 #: docs/rust/operations/create-credential.md
 msgid "**Required.** The credential: a *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* or *Certificate*."
-msgstr ""
+msgstr "**必需。** 凭据：*Password Credential*、*Device Credential*、*Hashed Password Credential*、*OTP Credential* 或 *Certificate*。"
 
 #: docs/rust/operations/create-credential.md
 msgid "**The server refuses**: making credentials is for administrators."
-msgstr ""
+msgstr "**服务器拒绝**：创建凭据是管理员的事。"
 
 #: docs/rust/operations/create-credential.md
 msgid "**The type and the credential have to agree**: the *Credential Type* says which structure follows."
-msgstr ""
+msgstr "**类型与凭据必须一致**：*Credential Type* 说明后面是哪种结构。"
 
 #: docs/rust/operations/create-credential.md
 msgid "[Create User](1), [Create Group](2), [Login](3)."
-msgstr ""
+msgstr "[Create User](1)、[Create Group](2)、[Login](3)。"
 
 #: docs/rust/operations/server/put.md
 msgid "Put, sent by the server (Rust)"
-msgstr ""
+msgstr "Put，由服务器发送（Rust）"
 
 #: docs/rust/operations/server/put.md
 msgid "The server sends a key, a certificate or another object without being asked: a new one, or one that takes the place of another (*Put Function*). The client answers that it has it, with nothing else, or refuses it."
-msgstr ""
+msgstr "服务器主动发送一个密钥、证书或其他对象：可以是新对象，也可以是取代另一个的对象（*Put Function*）。客户端响应说已收到，没有其他内容，或拒绝它。"
 
 #: docs/rust/operations/server/put.md
 msgid "Who sends it"
-msgstr ""
+msgstr "由谁发送"
 
 #: docs/rust/operations/server/put.md
 msgid "The server; the client answers ([how](1))"
-msgstr ""
+msgstr "服务器；由客户端响应（[做法](1)）"
 
 #: docs/rust/operations/server/put.md
 msgid "A handler receives each object that the server sends. `Ok(())` tells the server that the client has it."
-msgstr ""
+msgstr "处理程序会收到服务器发送的每个对象。`Ok(())` 告诉服务器客户端已得到它。"
 
 #: docs/rust/operations/server/put.md
 msgid "A program that the server connects to uses the same handler with a [listener](1)."
-msgstr ""
+msgstr "由服务器来连接的程序，用同样的处理程序配合[监听器](1)。"
 
 #: docs/rust/operations/server/put.md
 msgid "This keeps symmetric keys, refuses any other object, and takes out the key that the new one replaces. It answers only after the key is stored: if it answered before and then failed, the server would believe that the client has the key."
-msgstr ""
+msgstr "保存对称密钥，拒绝其他任何对象，并移除被新密钥取代的密钥。它只在密钥存储之后才响应：如果先响应而后失败，服务器会以为客户端已有该密钥。"
 
 #: docs/rust/operations/server/put.md
 msgid "The server reads the *Result Reason* and the text of each `Refusal`. A store that writes to disk must also return a `Refusal` when the write fails."
