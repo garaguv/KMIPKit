@@ -1383,59 +1383,59 @@ msgstr "`toString()`과 `describe()`는 바이트와 비밀 텍스트의 크기�
 
 #: docs/java/requests.md
 msgid "`Item.decode(encoding, bytes)` reads TTLV of any size, and JSON and XML up to 16 MiB, nested up to 64 levels. For bytes the program does not trust, `Item.decode(encoding, bytes, naming, maxMessageSize, maxDepth)` reads within limits: the most bytes, in the three encodings, and the deepest nesting (at most 128); 0 is the default of each, 16 MiB and 64 levels. What is beyond one is an `INVALID_ARGUMENT`. From 1.4.0 on."
-msgstr ""
+msgstr "`Item.decode(encoding, bytes)`는 어떤 크기든 TTLV를, 16 MiB까지 JSON과 XML을 읽으며, 중첩은 64단계까지입니다. 프로그램이 신뢰하지 않는 바이트에는 `Item.decode(encoding, bytes, naming, maxMessageSize, maxDepth)`가 한도 안에서 읽습니다: 세 인코딩 모두에서 최대 바이트 수와 가장 깊은 중첩(최대 128). 0은 각각의 기본값인 16 MiB와 64단계입니다. 한도를 넘는 것은 `INVALID_ARGUMENT`입니다. 1.4.0부터."
 
 #: docs/java/requests.md
 msgid "An identifier inside an item is written with `client.uniqueIdentifier(tag, text)`, which gives it the type the connection's KMIP version uses (a Text String before 3.0, an Identifier from 3.0). Inside an item the library cannot know which."
-msgstr ""
+msgstr "항목 안의 식별자는 `client.uniqueIdentifier(tag, text)`로 쓰며, 연결의 KMIP 버전이 쓰는 타입(3.0 전에는 Text String, 3.0부터는 Identifier)을 줍니다. 항목 안에서는 라이브러리가 어느 것인지 알 수 없습니다."
 
 #: docs/java/requests.md
 msgid "`client.keyBytes(object)` gives the key of a managed object, whatever the format the server sent it in ([keys](1))."
-msgstr ""
+msgstr "`client.keyBytes(object)`는 서버가 보낸 형식이 무엇이든 관리 객체의 키를 줍니다([키](1))."
 
 #: docs/java/requests.md
 msgid "The structures almost every program sends have a builder of their own, which makes the item from named fields, as the Rust API does, with no tag to write:"
-msgstr ""
+msgstr "거의 모든 프로그램이 보내는 구조체에는 자체 빌더가 있습니다. Rust API처럼 쓸 태그 없이, 이름이 있는 필드로 항목을 만듭니다:"
 
 #: docs/java/requests.md
 msgid "In Java"
-msgstr ""
+msgstr "Java에서"
 
 #: docs/java/requests.md
 msgid "`new CryptographicParameters().blockCipherMode(...).tagLength(16)...item()`: one setter per field, KMIP 3.0's too (refused before sending on an older connection)."
-msgstr ""
+msgstr "`new CryptographicParameters().blockCipherMode(...).tagLength(16)...item()`: 필드마다 setter 하나. KMIP 3.0의 것도 있음(더 오래된 연결에서는 보내기 전에 거부함)."
 
 #: docs/java/requests.md
 msgid "`Structures.name(value)`, for `newAttribute` (in a list of attributes, `Attributes.addName`)"
-msgstr ""
+msgstr "`newAttribute`에 쓰는 `Structures.name(value)`(속성 목록에서는 `Attributes.addName`)"
 
 #: docs/java/requests.md
 msgid "*Attribute Reference*, of *Adjust Attribute* and *Delete Attribute*"
-msgstr ""
+msgstr "*Adjust Attribute*와 *Delete Attribute*의 *Attribute Reference*"
 
 #: docs/java/requests.md
 msgid "`Structures.attributeReference(tag)`; for a vendor attribute, `Structures.attributeReference(new VendorAttributeName(vendor, name))`. From 1.5.0 on."
-msgstr ""
+msgstr "`Structures.attributeReference(tag)`. 벤더 속성이면 `Structures.attributeReference(new VendorAttributeName(vendor, name))`. 1.5.0부터."
 
 #: docs/java/requests.md
 msgid "`Structures.cryptographicDomainParameters(recommendedCurve, qlength)`, 0 for one left out"
-msgstr ""
+msgstr "`Structures.cryptographicDomainParameters(recommendedCurve, qlength)`. 생략하는 것은 0"
 
 #: docs/java/requests.md
 msgid "*Key Block* in the clear, and the objects of *Register* around it"
-msgstr ""
+msgstr "평문인 *Key Block*과, 이를 감싸는 *Register*의 객체"
 
 #: docs/java/requests.md
 msgid "`Structures.keyBlock(format, material, algorithm, length)`; `Structures.symmetricKey(block)`, `privateKey`, `publicKey`, `secretData(type, block)`; `Structures.certificate(type, der)` ([keys](1))"
-msgstr ""
+msgstr "`Structures.keyBlock(format, material, algorithm, length)`. `Structures.symmetricKey(block)`, `privateKey`, `publicKey`, `secretData(type, block)`. `Structures.certificate(type, der)`([키](1))"
 
 #: docs/java/requests.md
 msgid "`ProtocolVersion.all(response.protocolVersions())` reads those of *Discover Versions*; `toString()` is `\"2.1\"`; `new ProtocolVersion(2, 1).item()` writes one"
-msgstr ""
+msgstr "`ProtocolVersion.all(response.protocolVersions())`는 *Discover Versions*의 버전들을 읽음. `toString()`은 `\"2.1\"`. `new ProtocolVersion(2, 1).item()`은 하나를 씀"
 
 #: docs/java/requests.md
 msgid "Cosmian KMS's *Certificate Attributes*"
-msgstr ""
+msgstr "Cosmian KMS의 *Certificate Attributes*"
 
 #: docs/java/requests.md
 msgid "`io.github.kmipkit.vendors.Cosmian.CertificateAttributes` ([vendors](1))"
@@ -1443,15 +1443,15 @@ msgstr "`io.github.kmipkit.vendors.Cosmian.CertificateAttributes`([벤더](1))"
 
 #: docs/java/requests.md
 msgid "Each gives an ordinary `Item`: what it built can be read, changed with `with`, or sent where any item goes."
-msgstr ""
+msgstr "각각 보통의 `Item`을 줍니다. 만든 것을 읽거나, `with`로 바꾸거나, 항목이 들어가는 곳이면 어디로든 보낼 수 있습니다."
 
 #: docs/java/requests.md
 msgid "From 1.4.0 on, each structure of KMIP the Rust API has as a type is a class of `io.github.kmipkit.types`, with the same fields: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` and the rest. A field is set with the method of its name and read with the one without argument, `item()` makes the item that a request, a list of attributes or another item takes, and `of(item)` reads the one of a response. One inside another is given as it is, with no item in between:"
-msgstr ""
+msgstr "1.4.0부터 Rust API에 타입으로 있는 KMIP의 구조체는 모두 같은 필드가 있는 `io.github.kmipkit.types`의 클래스입니다: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` 등. 필드는 그 이름의 메서드로 설정하고 인수가 없는 메서드로 읽습니다. `item()`은 요청, 속성 목록, 다른 항목이 받는 항목을 만들고, `of(item)`은 응답의 것을 읽습니다. 다른 구조체 안의 구조체는 중간에 항목 없이 그대로 줍니다:"
 
 #: docs/java/requests.md
 msgid "**Nothing is lost without a word.** A value of an enumeration the library does not know is its number. A field the class has no place for, a required one that is absent or one repeated where it cannot be is a `KmipException` (`INVALID_ARGUMENT`) that names it, and the item can still be read by tag."
-msgstr ""
+msgstr "**말없이 잃는 것은 없습니다.** 라이브러리가 모르는 열거형의 값은 그 숫자입니다. 클래스에 자리가 없는 필드, 없는 필수 필드, 되풀이될 수 없는데 되풀이된 필드는 그 이름을 말하는 `KmipException`(`INVALID_ARGUMENT`)이며, 항목은 여전히 태그로 읽을 수 있습니다."
 
 #: docs/java/requests.md
 msgid "**The key of a `KeyBlock` is one of three**: `keyMaterial`, the bytes of most formats; `keyMaterialStructure`, an item that `TransparentRsaPrivateKey` and the other transparent formats make and read (and `SeedPrivateKey`); or `wrappedKeyValue`, with `keyWrappingData`."
@@ -1459,211 +1459,211 @@ msgstr "**`KeyBlock`의 키는 셋 중 하나입니다.** `keyMaterial`은 대�
 
 #: docs/java/requests.md
 msgid "**A credential for a request's header** is `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword` or, in KMIP 3.0 only, `CredentialPassword` and `CredentialCertificate`: its item goes in `ClientOptions.credential` or `client.addCredential`. The credentials KMIP 3.0 stores as objects are `PasswordCredential`, `DeviceCredential`, `OtpCredential` and `HashedPasswordCredential`."
-msgstr ""
+msgstr "**요청 헤더에 쓰는 자격 증명은** `CredentialDevice`, `CredentialAttestation`, `CredentialOneTimePassword`, `CredentialHashedPassword`, `CredentialTicket`, `CredentialUsernameAndPassword`이며, KMIP 3.0에서만 `CredentialPassword`와 `CredentialCertificate`도 있습니다. 그 항목은 `ClientOptions.credential`이나 `client.addCredential`에 넣습니다. KMIP 3.0이 객체로 저장하는 자격 증명은 `PasswordCredential`, `DeviceCredential`, `OtpCredential`, `HashedPasswordCredential`입니다."
 
 #: docs/java/requests.md
 msgid "**Secrets are not shown.** `toString()` says how many bytes there are and that there is a password, not what they are ([secrets](1))."
-msgstr ""
+msgstr "**시크릿은 보여 주지 않습니다.** `toString()`은 바이트가 몇 개인지와 비밀번호가 있다는 것을 말하고, 무엇인지는 말하지 않습니다([시크릿](1))."
 
 #: docs/java/requests.md
 msgid "`equals` compares the fields. Bytes and lists are copied when they are set and when they are read."
-msgstr ""
+msgstr "`equals`는 필드를 비교합니다. 바이트와 목록은 설정할 때와 읽을 때 복사합니다."
 
 #: docs/java/requests.md
 msgid "`Call` says what a request is sent with besides its fields. `client.send` takes it:"
-msgstr ""
+msgstr "`Call`은 요청을 필드 외에 무엇과 함께 보내는지 말합니다. `client.send`가 이를 받습니다:"
 
 #: docs/java/requests.md
 msgid "A shortcut takes the same `Call` with `.call(call)`, and sets its *Asynchronous Indicator* and fields of a vendor with `.asynchronous(...)` and `.extensionField(...)` ([shortcuts](1)). Each of the three is in [settings](2); a server that answers later is in [batches and asynchronous operations](3)."
-msgstr ""
+msgstr "단축 호출은 `.call(call)`로 같은 `Call`을 받고, `.asynchronous(...)`와 `.extensionField(...)`로 그 *Asynchronous Indicator*와 벤더의 필드를 설정합니다([단축 호출](1)). 셋 모두 [설정](2)에 있습니다. 나중에 응답하는 서버는 [배치와 비동기 작업](3)에 있습니다."
 
 #: docs/java/requests.md
 msgid "A `Call` also says how its own request is written in JSON and XML, and how its response is read, before what the connection and its profile say ([profiles.md](1)): `tagNames`, `enumerationNames`, `maskNames`, `extensionNames`, `jsonNumbers`, `jsonDateTimes`, `structureTypes`, `xmlNamespace`, `textReading` and `unreadableAttributes`; and with `keepUnreadAnswer` how much of an answer that cannot be read the exception keeps ([settings](2)); and with `identifierCheck` whether its response must be about the object the request named ([settings](3)). What it does not say, the connection decides. The same `Call` goes to `client.validateRequest(request, call)` and `client.previewRequest(request, call)`, which check and show the request as it would be sent with it:"
-msgstr ""
+msgstr "`Call`은 자신의 요청을 JSON과 XML에서 어떻게 쓰고 그 응답을 어떻게 읽는지도 말하며, 연결과 그 프로필이 말하는 것보다 우선합니다([profiles.md](1)): `tagNames`, `enumerationNames`, `maskNames`, `extensionNames`, `jsonNumbers`, `jsonDateTimes`, `structureTypes`, `xmlNamespace`, `textReading`, `unreadableAttributes`. `keepUnreadAnswer`로는 읽을 수 없는 응답을 예외가 얼마나 보관하는지([설정](2)), `identifierCheck`로는 응답이 요청이 지정한 객체에 관한 것이어야 하는지([설정](3)) 말합니다. 말하지 않은 것은 연결이 정합니다. 같은 `Call`을 `client.validateRequest(request, call)`과 `client.previewRequest(request, call)`에 주면, 그것과 함께 보낼 대로의 요청을 확인하고 보여 줍니다:"
 
 #: docs/java/requests.md
 msgid "A call cannot change what the connection shares with every call: TLS, the transport, the encoding and the KMIP version."
-msgstr ""
+msgstr "호출은 연결이 모든 호출과 공유하는 것을 바꿀 수 없습니다: TLS, 전송 방식, 인코딩, KMIP 버전."
 
 #: docs/java/requests.md
 msgid "`client.sendRaw(request)` (or `sendRaw(request, call)`, with what the call adds) sends the request as always and returns the payload of the response as an `Item`, without reading it into a record. It is for a server that does not answer as KMIP says, where `client.send` fails with `INVALID_RESPONSE`. Nothing is set apart or rewritten: with `UnreadableAttributes.KEEP` in the call or the connection, the attributes a typed response would put in `unreadAttributes()` are still where the server put them ([profiles](1)):"
-msgstr ""
+msgstr "`client.sendRaw(request)`(호출이 더하는 것이 있으면 `sendRaw(request, call)`)는 평소처럼 요청을 보내고, 레코드로 읽지 않은 응답의 페이로드를 `Item`으로 반환합니다. KMIP가 정한 대로 응답하지 않아 `client.send`가 `INVALID_RESPONSE`로 실패하는 서버를 위한 것입니다. 따로 두거나 다시 쓰는 것은 없습니다. 호출이나 연결에 `UnreadableAttributes.KEEP`이 있어도, 타입이 있는 응답이 `unreadAttributes()`에 넣을 속성은 여전히 서버가 둔 자리에 있습니다([프로필](1)):"
 
 #: docs/java/requests.md
 msgid "`AsyncPool.sendRaw(request)` and `sendRaw(request, call)` do the same without waiting, with the same guarantee: the future completes with the payload as the server sent it, nothing set apart whatever `unreadableAttributes` says, or fails with a `KmipException` as `send` does."
-msgstr ""
+msgstr "`AsyncPool.sendRaw(request)`와 `sendRaw(request, call)`은 기다리지 않고 같은 보장으로 같은 일을 합니다. future는 서버가 보낸 그대로의 페이로드로 완료되며, `unreadableAttributes`가 무엇이든 따로 두는 것이 없습니다. 또는 `send`처럼 `KmipException`으로 실패합니다."
 
 #: docs/java/requests.md
 msgid "A payload that cannot be read at all (TTLV that is not valid, JSON or XML that is not KMIP) fails the raw send too; `keepUnreadAnswer` on the call or the connection keeps it in the exception, `error.unreadAnswer()` ([exceptions](1))."
-msgstr ""
+msgstr "전혀 읽을 수 없는 페이로드(유효하지 않은 TTLV, KMIP가 아닌 JSON이나 XML)는 원시 전송도 실패하게 합니다. 호출이나 연결의 `keepUnreadAnswer`는 이를 예외에 보관합니다: `error.unreadAnswer()`([예외](1))."
 
 #: docs/java/requests.md
 msgid "`client.sendOperation` takes the number of an operation of KMIP, from 1.5.0 on, and the fields of its *Request Payload* as you write them: for a field that its own request does not have. The payload of the answer comes back as an `Item`, unread:"
-msgstr ""
+msgstr "1.5.0부터 `client.sendOperation`은 KMIP 작업의 번호와, 직접 쓴 그대로의 *Request Payload* 필드를 받습니다. 작업 자체의 요청에 없는 필드를 위한 것입니다. 응답의 페이로드는 읽지 않은 `Item`으로 돌아옵니다:"
 
 #: docs/java/requests.md
 msgid "The fields are sent as given: the library checks none of them, and the server says what is wrong with them. The rest is as in the operation's own request: the credentials, the request hook, whether it is sent again, and that the answer is about the object the payload names. An operation the KMIP version of the connection does not have, and a number that is of no operation, are an `ErrorKind.INVALID_REQUEST`, and nothing is sent. `AsyncPool.sendOperation` does it without waiting, and `Batch.addOperation` in a batch, whose answer `BatchResults.payload` gives."
-msgstr ""
+msgstr "필드는 받은 그대로 보냅니다. 라이브러리는 어느 것도 확인하지 않으며, 무엇이 잘못되었는지는 서버가 말합니다. 나머지는 작업 자체의 요청과 같습니다: 자격 증명, 요청 훅, 다시 보내는지 여부, 그리고 응답이 페이로드가 지정한 객체에 관한 것인지. 연결의 KMIP 버전에 없는 작업과 어떤 작업의 것도 아닌 번호는 `ErrorKind.INVALID_REQUEST`이며, 아무것도 보내지 않습니다. `AsyncPool.sendOperation`은 기다리지 않고 이를 하고, 배치에서는 `Batch.addOperation`이 하며 그 응답은 `BatchResults.payload`가 줍니다."
 
 #: docs/java/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`Call.exchangeTimeout` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.exchange` does it without waiting."
-msgstr ""
+msgstr "**클라이언트의 자격 증명은 추가하지 않습니다.** 메시지에 자체 자격 증명이 있거나, 서버가 인증서로 클라이언트를 알아야 합니다. 메시지는 그대로 보내고 응답은 판단하지 않습니다. 서버의 거부는 예외가 아니라 다른 것과 같은 응답입니다. 연결에 속한 것은 그대로 적용됩니다: 크기 한도, 시간 제한(이 메시지에는 `Call.exchangeTimeout`), 인코딩(JSON이나 XML인 연결은 둘 다 변환함), 끊겼을 때 다시 열기, 트레이스. 서버에 도달했을 수 있는 메시지는 절대 다시 보내지 않습니다. [요청 훅](1)은 이를 보고 통과시키거나 거부합니다. `AsyncPool.exchange`는 기다리지 않고 이를 합니다."
 
 #: docs/java/requests.md
 msgid "The names are the specification's, in Java's case."
-msgstr ""
+msgstr "이름은 명세의 것을 Java의 표기로 쓴 것입니다."
 
 #: docs/java/requests.md
 msgid "*Import*, and the field *Interface* of *PKCS#11*"
-msgstr ""
+msgstr "*Import*, 그리고 *PKCS#11*의 필드 *Interface*"
 
 #: docs/java/requests.md
 msgid "`client.import_(...)`, `Pkcs11Request.interface_(...)`: keywords of Java end with `_`"
-msgstr ""
+msgstr "`client.import_(...)`, `Pkcs11Request.interface_(...)`: Java의 키워드는 `_`로 끝남"
 
 #: docs/java/requests.md
 msgid "No number of KMIP is written by hand anywhere: the constants are generated from the specification's tables ([how it is made](1))."
-msgstr ""
+msgstr "KMIP의 숫자를 직접 쓰는 곳은 없습니다. 상수는 명세의 표에서 생성합니다([만드는 방법](1))."
 
 #: docs/java/shortcuts.md
 msgid "Shortcuts: the Rust calls in Java"
-msgstr ""
+msgstr "단축 호출: Java로 쓰는 Rust의 호출"
 
 #: docs/java/shortcuts.md
 msgid "Part of the [Java guide](1). The Rust client starts a request with a method that takes what the operation always needs, and adds the rest with methods of what it returns. `Client` and `AsyncPool` have the same shortcuts, with the same names in Java's case ([decision 0028](2)):"
-msgstr ""
+msgstr "[Java 가이드](1)의 일부입니다. Rust 클라이언트는 작업에 항상 필요한 것을 받는 메서드로 요청을 시작하고, 그것이 반환한 것의 메서드로 나머지를 추가합니다. `Client`와 `AsyncPool`에는 이름이 같고 Java의 표기를 따르는 같은 단축 호출이 있습니다([결정 0028](2)):"
 
 #: docs/java/shortcuts.md
 msgid "That is the request form's"
-msgstr ""
+msgstr "요청 형식으로는 다음과 같습니다"
 
 #: docs/java/shortcuts.md
 msgid "The shortcut builds that same `CreateRequest`, and what is sent is the same, byte for byte. What each shortcut puts in its request besides its arguments (here the object type, the algorithm and the length, first in the list) is the same in every language, and listed once in [shortcuts.md](1)."
-msgstr ""
+msgstr "단축 호출은 같은 `CreateRequest`를 만들며, 보내는 것은 바이트까지 같습니다. 단축 호출마다 인수 외에 요청에 넣는 것(여기서는 객체 타입과, 목록의 맨 앞에 있는 알고리즘과 길이)은 모든 언어에서 같으며, [shortcuts.md](1)에 한 번 나열되어 있습니다."
 
 #: docs/java/shortcuts.md
 msgid "The [request form](1) stays: it has every field of every operation, and it is what to use for an operation or a field no shortcut covers ([below](2))."
-msgstr ""
+msgstr "[요청 형식](1)은 그대로 있습니다. 모든 작업의 모든 필드가 있으며, 단축 호출이 다루지 않는 작업이나 필드에 사용합니다([아래](2))."
 
 #: docs/java/shortcuts.md
 msgid "**A start** is a method of `Client` (from the interface `Shortcuts`) and of `AsyncPool` (from `AsyncShortcuts`), next to the method of the same operation that takes a request: `client.get(key)` beside `client.get(new GetRequest()...)`. A `Pool` lends `Client`s, which have them."
-msgstr ""
+msgstr "**시작 호출**은 요청을 받는 같은 작업의 메서드 옆에 있는, `Client`(인터페이스 `Shortcuts`에서)와 `AsyncPool`(`AsyncShortcuts`에서)의 메서드입니다: `client.get(new GetRequest()...)` 옆의 `client.get(key)`. `Pool`은 이것이 있는 `Client`를 빌려줍니다."
 
 #: docs/java/shortcuts.md
 msgid "**It returns the request being prepared**: a `CreateCall`, a `GetCall`... (one class per operation that has something to refine; `OperationCall` for the others). Its methods add to the request and return it, so that they chain. Nothing is sent until `.send()`."
-msgstr ""
+msgstr "**준비 중인 요청을 반환합니다**: `CreateCall`, `GetCall`...(세부 지정할 것이 있는 작업마다 클래스 하나. 나머지는 `OperationCall`). 그 메서드는 요청에 추가하고 이어 쓸 수 있도록 요청을 반환합니다. `.send()`까지 아무것도 보내지 않습니다."
 
 #: docs/java/shortcuts.md
 msgid "**What `send()` returns** is the type parameter of the class: the response from a `Client` (`CreateCall<CreateResponse>`), a `CompletableFuture` of it from an `AsyncPool` (`CreateCall<CompletableFuture<CreateResponse>>`)."
-msgstr ""
+msgstr "**`send()`가 반환하는 것**은 클래스의 타입 매개변수입니다: `Client`에서는 응답(`CreateCall<CreateResponse>`), `AsyncPool`에서는 그 `CompletableFuture`(`CreateCall<CompletableFuture<CreateResponse>>`)."
 
 #: docs/java/shortcuts.md
 msgid "**Arguments** are as in the request form: an identifier is a `String` (what the server gave) or an `Id` (any of its forms, a placeholder of a batch among them); data are `byte[]`; algorithms, masks and tags are the `int` constants of `io.github.kmipkit.spec`; a structure is an `Item`."
-msgstr ""
+msgstr "**인수**는 요청 형식에서와 같습니다: 식별자는 `String`(서버가 준 것)이나 `Id`(배치의 자리 표시자를 포함한 아무 형식). 데이터는 `byte[]`. 알고리즘, 마스크, 태그는 `io.github.kmipkit.spec`의 `int` 상수. 구조체는 `Item`."
 
 #: docs/java/shortcuts.md
 msgid "A shortcut can be sent again, or changed and sent again. It is for one thread at a time, like a request."
-msgstr ""
+msgstr "단축 호출은 다시 보내거나, 바꿔서 다시 보낼 수 있습니다. 요청처럼 한 번에 한 스레드를 위한 것입니다."
 
 #: docs/java/shortcuts.md
 msgid "The 24 of [the Rust shortcuts](1), the requests programs write most. Each takes Rust's arguments in Rust's order; where Rust takes an identifier, Java takes a `String` or an `Id`. None takes `null`: it throws `NullPointerException` before anything is sent."
-msgstr ""
+msgstr "프로그램이 가장 많이 쓰는 요청인, [Rust 단축 호출](1)의 24개입니다. 각각 Rust의 인수를 Rust의 순서대로 받으며, Rust가 식별자를 받는 곳에서 Java는 `String`이나 `Id`를 받습니다. 어느 것도 `null`을 받지 않습니다. 무언가를 보내기 전에 `NullPointerException`을 던집니다."
 
 #: docs/java/shortcuts.md
 msgid "A start has the name of the operation's method of the request form when Rust's call does (`register(Item)` and `register(RegisterRequest)`, `get(String)`, `get(Id)` and `get(GetRequest)`): Java chooses by the type of the argument, so the common calls are written as in Rust. A `null` written as is has no type to choose by, and `client.register(null)` does not compile (*reference to register is ambiguous*); neither method would take it anyway. A variable that may be null has its type, and chooses: `client.register(object)` with `Item object` is the shortcut."
-msgstr ""
+msgstr "Rust의 호출이 그렇듯이, 시작 호출의 이름은 요청 형식에 있는 작업의 메서드와 같습니다(`register(Item)`과 `register(RegisterRequest)`, `get(String)`, `get(Id)`, `get(GetRequest)`). Java가 인수의 타입으로 고르므로 흔한 호출은 Rust처럼 씁니다. 그냥 쓴 `null`에는 고를 타입이 없어 `client.register(null)`은 컴파일되지 않습니다(*reference to register is ambiguous*). 어차피 두 메서드 모두 이를 받지 않습니다. null일 수 있는 변수에는 타입이 있으므로 고를 수 있습니다: `Item object`인 `client.register(object)`는 단축 호출입니다."
 
 #: docs/java/shortcuts.md
 msgid "Returns, from a `Client`"
-msgstr ""
+msgstr "`Client`에서 반환하는 것"
 
 #: docs/java/shortcuts.md
 msgid "`client.register(object)`, the object an `Item` (`Structures.symmetricKey(...)`...)"
-msgstr ""
+msgstr "`client.register(object)`. 객체는 `Item`(`Structures.symmetricKey(...)`...)"
 
 #: docs/java/shortcuts.md
 msgid "`client.revoke(id, reason)`, the reason from `Structures.revocationReason(code)`"
-msgstr ""
+msgstr "`client.revoke(id, reason)`. 사유는 `Structures.revocationReason(code)`로 만듦"
 
 #: docs/java/shortcuts.md
 msgid "`client.deleteAttribute(id, attributeTag)`, or `client.deleteAttribute(id, reference)` with an *Attribute Reference* item"
-msgstr ""
+msgstr "`client.deleteAttribute(id, attributeTag)`, 또는 *Attribute Reference* 항목으로 `client.deleteAttribute(id, reference)`"
 
 #: docs/java/shortcuts.md
 msgid "The data of the six cryptographic calls is a `byte[]` or, from 1.3.0 on, an `OperationData`: in a [batch](1), `OperationData.outputOf(...)`, what an earlier request produced (`batch.add(client.encrypt(newKey, OperationData.outputOf(Data.DECRYPT)).request())`)."
-msgstr ""
+msgstr "여섯 암호 호출의 데이터는 `byte[]`이거나, 1.3.0부터 `OperationData`입니다. [배치](1)에서는 앞선 요청이 만든 것인 `OperationData.outputOf(...)`를 씁니다(`batch.add(client.encrypt(newKey, OperationData.outputOf(Data.DECRYPT)).request())`)."
 
 #: docs/java/shortcuts.md
 msgid "`register` reads the *Object Type* from the object, and refuses an item that is not a managed object (`INVALID_ARGUMENT`) before anything is sent. `deleteAttribute` and `.attribute(...)` of *Get Attributes* take the attribute in any of three forms:"
-msgstr ""
+msgstr "`register`는 객체에서 *Object Type*을 읽으며, 관리 객체가 아닌 항목은 무언가를 보내기 전에 거부합니다(`INVALID_ARGUMENT`). `deleteAttribute`와 *Get Attributes*의 `.attribute(...)`는 세 형식 중 어느 것으로든 속성을 받습니다:"
 
 #: docs/java/shortcuts.md
 msgid "**its tag**, an `int` (`Tag.CONTACT_INFORMATION`, or a tag of a vendor, `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`), from which they make the *Attribute Reference*; a number that is not a tag is `INVALID_ARGUMENT`;"
-msgstr ""
+msgstr "**태그**인 `int`(`Tag.CONTACT_INFORMATION`, 또는 벤더의 태그 `Cosmian.Tag.CERTIFICATE_ATTRIBUTES`). 여기에서 *Attribute Reference*를 만들며, 태그가 아닌 숫자는 `INVALID_ARGUMENT`입니다."
 
 #: docs/java/shortcuts.md
 msgid "**the name of a vendor attribute**, a `VendorAttributeName`: its vendor and its name ([vendors](1));"
-msgstr ""
+msgstr "**벤더 속성의 이름**인 `VendorAttributeName`: 벤더와 이름([벤더](1))."
 
 #: docs/java/shortcuts.md
 msgid "**the *Attribute Reference* itself**, an `Item`, sent as it is."
-msgstr ""
+msgstr "***Attribute Reference* 자체**인 `Item`. 그대로 보냅니다."
 
 #: docs/java/shortcuts.md
 msgid "The other operations of KMIP (*Query*, *Export*, *Derive Key*...) have no shortcut in Java: Rust's calls for them, and for the starts above, are in [rust/operations.md](1); in Java they are the request form, `client.query(new QueryRequest()...)`, as [operations](2) lists."
-msgstr ""
+msgstr "KMIP의 다른 작업(*Query*, *Export*, *Derive Key*...)에는 Java 단축 호출이 없습니다. 이들과 위의 시작 호출에 대한 Rust의 호출은 [rust/operations.md](1)에 있습니다. Java에서는 [작업](2)에 나열된 대로 요청 형식 `client.query(new QueryRequest()...)`입니다."
 
 #: docs/java/shortcuts.md
 msgid "What adds to a request. Each is on the classes of the Rust calls that have it, and nowhere else."
-msgstr ""
+msgstr "요청에 추가하는 것입니다. 각각 이것이 있는 Rust 호출의 클래스에만 있고 다른 곳에는 없습니다."
 
 #: docs/java/shortcuts.md
 msgid "`.name(text)`: a *Name* of type *Uninterpreted Text String*"
-msgstr ""
+msgstr "`.name(text)`: 타입이 *Uninterpreted Text String*인 *Name*"
 
 #: docs/java/shortcuts.md
 msgid "`CreateCall`, `RegisterCall`, `LocateCall` (the name to find), `ReKeyCall`, `CertifyCall`"
-msgstr ""
+msgstr "`CreateCall`, `RegisterCall`, `LocateCall`(찾을 이름), `ReKeyCall`, `CertifyCall`"
 
 #: docs/java/shortcuts.md
 msgid "`.attribute(item)`: one more attribute, as an `Item`"
-msgstr ""
+msgstr "`.attribute(item)`: `Item`으로 된 속성 하나 더"
 
 #: docs/java/shortcuts.md
 msgid "`.vendorAttribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`.vendorAttribute(name, value)`: [벤더 속성](1)의 이름과 그 값"
 
 #: docs/java/shortcuts.md
 msgid "`.usage(mask)`: the *Cryptographic Usage Mask*"
-msgstr ""
+msgstr "`.usage(mask)`: *Cryptographic Usage Mask*"
 
 #: docs/java/shortcuts.md
 msgid "`.name(privateName, publicName)`: a name for each key, since in KMIP a name is of one object only"
-msgstr ""
+msgstr "`.name(privateName, publicName)`: 키마다 이름 하나. KMIP에서 이름은 객체 하나만의 것이므로"
 
 #: docs/java/shortcuts.md
 msgid "`.usage(privateMask, publicMask)`: a mask for each key"
-msgstr ""
+msgstr "`.usage(privateMask, publicMask)`: 키마다 마스크 하나"
 
 #: docs/java/shortcuts.md
 msgid "`.keyFormat(format)`: *Key Format Type*"
-msgstr ""
+msgstr "`.keyFormat(format)`: *Key Format Type*"
 
 #: docs/java/shortcuts.md
 msgid "`.keyWrapType(type)`: *Key Wrap Type*"
-msgstr ""
+msgstr "`.keyWrapType(type)`: *Key Wrap Type*"
 
 #: docs/java/shortcuts.md
 msgid "`.keyCompression(type)`: *Key Compression Type*"
-msgstr ""
+msgstr "`.keyCompression(type)`: *Key Compression Type*"
 
 #: docs/java/shortcuts.md
 msgid "`.wrappedWith(item)`: *Key Wrapping Specification*"
-msgstr ""
+msgstr "`.wrappedWith(item)`: *Key Wrapping Specification*"
 
 #: docs/java/shortcuts.md
 msgid "`.attribute(attributeTag)`, or `.attribute(reference)` with an *Attribute Reference* item: one more *Attribute Reference*"
-msgstr ""
+msgstr "`.attribute(attributeTag)`, 또는 *Attribute Reference* 항목으로 `.attribute(reference)`: *Attribute Reference* 하나 더"
 
 #: docs/java/shortcuts.md
 msgid "`.compromisedAt(seconds)`, or `.compromisedAt(instant)`"
@@ -1671,159 +1671,159 @@ msgstr "`.compromisedAt(seconds)` 또는 `.compromisedAt(instant)`"
 
 #: docs/java/shortcuts.md
 msgid "`.replacing(item)`: *Current Attribute*"
-msgstr ""
+msgstr "`.replacing(item)`: *Current Attribute*"
 
 #: docs/java/shortcuts.md
 msgid "`.parameters(parameters)`: *Cryptographic Parameters*, a `new CryptographicParameters()...` (from 1.3.0 on) or its `item()`"
-msgstr ""
+msgstr "`.parameters(parameters)`: *Cryptographic Parameters*. `new CryptographicParameters()...`(1.3.0부터)나 그 `item()`"
 
 #: docs/java/shortcuts.md
 msgid "`.iv(bytes)`: *IV/Counter/Nonce*"
-msgstr ""
+msgstr "`.iv(bytes)`: *IV/Counter/Nonce*"
 
 #: docs/java/shortcuts.md
 msgid "`.additionalData(bytes)`: *Authenticated Encryption Additional Data*"
-msgstr ""
+msgstr "`.additionalData(bytes)`: *Authenticated Encryption Additional Data*"
 
 #: docs/java/shortcuts.md
 msgid "`.tag(bytes)`: *Authenticated Encryption Tag*"
-msgstr ""
+msgstr "`.tag(bytes)`: *Authenticated Encryption Tag*"
 
 #: docs/java/shortcuts.md
 msgid "The attributes a refinement adds come after those the start fills, in the order given: `createAesKey(256).name(\"k\").usage(...)` sends the algorithm, the length, the name and the mask, in that order."
-msgstr ""
+msgstr "세부 지정이 추가하는 속성은 시작 호출이 채우는 것 뒤에, 준 순서대로 옵니다. `createAesKey(256).name(\"k\").usage(...)`는 알고리즘, 길이, 이름, 마스크를 그 순서로 보냅니다."
 
 #: docs/java/shortcuts.md
 msgid "Sends the request with its call: the response, or its future."
-msgstr ""
+msgstr "요청을 그 호출 설정과 함께 보냅니다. 응답이나 그 future를 줍니다."
 
 #: docs/java/shortcuts.md
 msgid "The request, to put in a [batch](1), send later or keep. It is the object the shortcut fills, not a copy."
-msgstr ""
+msgstr "[배치](1)에 넣거나, 나중에 보내거나, 보관할 요청. 사본이 아니라 단축 호출이 채우는 바로 그 객체입니다."
 
 #: docs/java/shortcuts.md
 msgid "Changes any field of the request ([below](1))."
-msgstr ""
+msgstr "요청의 아무 필드나 바꿉니다([아래](1))."
 
 #: docs/java/shortcuts.md
 msgid "a setting of the call, `.mask_names(...)`..."
-msgstr ""
+msgstr "호출의 설정, `.mask_names(...)`..."
 
 #: docs/java/shortcuts.md
 msgid "What the request is sent with: a [`Call`](1)."
-msgstr ""
+msgstr "요청을 무엇과 함께 보내는지: [`Call`](1)."
 
 #: docs/java/shortcuts.md
 msgid "The *Asynchronous Indicator* of that call."
-msgstr ""
+msgstr "그 호출의 *Asynchronous Indicator*."
 
 #: docs/java/shortcuts.md
 msgid "A vendor's field after the request's, in that call."
-msgstr ""
+msgstr "그 호출에서, 요청의 필드 뒤에 오는 벤더의 필드."
 
 #: docs/java/shortcuts.md
 msgid "Checks the request without sending it."
-msgstr ""
+msgstr "보내지 않고 요청을 확인합니다."
 
 #: docs/java/shortcuts.md
 msgid "The message as text, without its secrets. Nothing is sent."
-msgstr ""
+msgstr "시크릿을 뺀, 텍스트로 된 메시지. 아무것도 보내지 않습니다."
 
 #: docs/java/shortcuts.md
 msgid "The same starts on an `AsyncPool` return the same classes, whose `send()` returns at once with a `CompletableFuture`:"
-msgstr ""
+msgstr "`AsyncPool`의 같은 시작 호출은 같은 클래스를 반환하며, 그 `send()`는 `CompletableFuture`와 함께 바로 반환합니다:"
 
 #: docs/java/shortcuts.md
 msgid "A request that fails gives a future that fails with the `KmipException` (`join()` wraps it in a `CompletionException`, which `KmipException.from(failure)` unwraps), as `pool.send(request)` does. `validate()` and `preview()` of a shortcut of the pool are those of the pool ([concurrency](1))."
-msgstr ""
+msgstr "실패한 요청은 `pool.send(request)`처럼 `KmipException`으로 실패하는 future를 줍니다(`join()`은 이를 `CompletionException`으로 감싸며, `KmipException.from(failure)`가 벗겨 냄). 풀의 단축 호출의 `validate()`와 `preview()`는 풀의 것입니다([동시성](1))."
 
 #: docs/java/shortcuts.md
 msgid "A batch takes requests: `.request()` gives the one a shortcut built."
-msgstr ""
+msgstr "배치는 요청을 받습니다. `.request()`가 단축 호출이 만든 것을 줍니다."
 
 #: docs/java/shortcuts.md
 msgid "What `.call(...)`, `.asynchronous(...)` and `.extensionField(...)` add is not in the request: a batch says those for its whole message (`batch.asynchronous(...)`, `batch.maskNames(...)`: [batches](1))."
-msgstr ""
+msgstr "`.call(...)`, `.asynchronous(...)`, `.extensionField(...)`가 추가한 것은 요청에 들어 있지 않습니다. 배치는 메시지 전체에 대해 이를 지정합니다(`batch.asynchronous(...)`, `batch.maskNames(...)`: [배치](1))."
 
 #: docs/java/shortcuts.md
 msgid "They are `client.validateRequest(request, call)` and `client.previewRequest(request, call)` on the shortcut's request and call ([diagnostics](1))."
-msgstr ""
+msgstr "단축 호출의 요청과 호출 설정에 대한 `client.validateRequest(request, call)`과 `client.previewRequest(request, call)`입니다([진단](1))."
 
 #: docs/java/shortcuts.md
 msgid "`.call(call)` gives the [`Call`](1) the request is sent with: the settings of this request where servers differ, before those of the connection and of its profile ([profiles.md](2)). `.asynchronous(indicator)` and `.extensionField(item)` set that call's fields, and make one if none was given:"
-msgstr ""
+msgstr "`.call(call)`은 요청을 함께 보낼 [`Call`](1)을 줍니다: 서버마다 다른 점에 대한 이 요청의 설정이며, 연결과 그 프로필의 것보다 우선합니다([profiles.md](2)). `.asynchronous(indicator)`와 `.extensionField(item)`은 그 호출 설정의 필드를 설정하며, 준 것이 없으면 하나를 만듭니다:"
 
 #: docs/java/shortcuts.md
 msgid "`.call(call)` replaces the call given before; what `.asynchronous` and `.extensionField` do after it, they do to that `Call` object, which the shortcut then holds. `.call(null)` goes back to nothing more than the request."
-msgstr ""
+msgstr "`.call(call)`은 전에 준 호출 설정을 대체합니다. 그 뒤의 `.asynchronous`와 `.extensionField`는 이제 단축 호출이 가지고 있는 그 `Call` 객체에 적용됩니다. `.call(null)`은 요청만 있는 상태로 되돌립니다."
 
 #: docs/java/shortcuts.md
 msgid "Three ways, from the shortest:"
-msgstr ""
+msgstr "가장 짧은 것부터 세 가지 방법:"
 
 #: docs/java/shortcuts.md
 msgid "**Any attribute** of the calls that take attributes is `.attribute(item)`: Rust's one method per attribute (`.extractable(false)`) is `.attribute(Item.bool(Tag.EXTRACTABLE, false))`."
-msgstr ""
+msgstr "속성을 받는 호출의 **아무 속성**은 `.attribute(item)`입니다. 속성마다 하나씩 있는 Rust의 메서드(`.extractable(false)`)는 `.attribute(Item.bool(Tag.EXTRACTABLE, false))`입니다."
 
 #: docs/java/shortcuts.md
 msgid "**Any field** of the request is `.with(request -> ...)`, which gets the request itself: every setter of the [request form](1) is there."
-msgstr ""
+msgstr "요청의 **아무 필드**는 요청 자체를 받는 `.with(request -> ...)`입니다. 거기에 [요청 형식](1)의 모든 setter가 있습니다."
 
 #: docs/java/shortcuts.md
 msgid "**An operation with no shortcut** is the request form."
-msgstr ""
+msgstr "**단축 호출이 없는 작업**은 요청 형식입니다."
 
 #: docs/java/shortcuts.md
 msgid "Is"
-msgstr ""
+msgstr "무엇인지"
 
 #: docs/java/shortcuts.md
 msgid "The starts, as default methods: of `Client` and of `AsyncPool`. Sealed: only those two implement them."
-msgstr ""
+msgstr "`Client`와 `AsyncPool`의 시작 호출. default 메서드입니다. sealed: 이 둘만 구현합니다."
 
 #: docs/java/shortcuts.md
 msgid "What every shortcut has: `send`, `request`, `with`, `call`, `asynchronous`, `extensionField`, `validate`, `preview`. `Q` is the request, `T` what `send()` returns, `S` the class itself. Rust's `kmipkit::client::Call`."
-msgstr ""
+msgstr "모든 단축 호출에 있는 것: `send`, `request`, `with`, `call`, `asynchronous`, `extensionField`, `validate`, `preview`. `Q`는 요청, `T`는 `send()`가 반환하는 것, `S`는 클래스 자체입니다. Rust의 `kmipkit::client::Call`."
 
 #: docs/java/shortcuts.md
 msgid "`attribute`, for the calls that take attributes."
-msgstr ""
+msgstr "속성을 받는 호출을 위한 `attribute`."
 
 #: docs/java/shortcuts.md
 msgid "`name` too, for those of one object."
-msgstr ""
+msgstr "객체 하나의 호출을 위한 `name`도."
 
 #: docs/java/shortcuts.md
 msgid "`parameters`, `firstPart`, `nextPart`, `lastPart`, for the six cryptographic calls."
-msgstr ""
+msgstr "여섯 암호 호출을 위한 `parameters`, `firstPart`, `nextPart`, `lastPart`."
 
 #: docs/java/shortcuts.md
 msgid "One per operation with refinements."
-msgstr ""
+msgstr "세부 지정이 있는 작업마다 하나."
 
 #: docs/java/shortcuts.md
 msgid "The operations with nothing to refine: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*."
-msgstr ""
+msgstr "세부 지정할 것이 없는 작업: *Activate*, *Destroy*, *Add Attribute*, *Set Attribute*, *Delete Attribute*, *Re-key Key Pair*."
 
 #: docs/java/shortcuts.md
 msgid "A variable of a shortcut is written with its class, as above (`CreateCall<CreateResponse> call = client.createAesKey(256)`), or with `var`. The Javadoc of each method names its Rust equivalent."
-msgstr ""
+msgstr "단축 호출의 변수는 위와 같이 그 클래스로(`CreateCall<CreateResponse> call = client.createAesKey(256)`), 또는 `var`로 씁니다. 메서드마다 Javadoc이 이에 해당하는 Rust의 것을 말합니다."
 
 #: docs/java/shortcuts.md
 msgid "`client.retire(id, reason)` is Rust's `client.retire`: not the shortcut of one request but a `RetireCall` that sends up to three, each in a message of its own (*Get Attributes* of the *State*; *Revoke* only if the object is Active, or in KMIP 3.0 *Deactivate* unless the reason is a compromise; *Destroy*), and returns the *Destroy* response. `.state(State.DEACTIVATED)` gives the state the program knows and saves the first. An `AsyncPool` has it too: `pool.retire(id, reason).send()` returns at once with a `CompletableFuture<DestroyResponse>`, and the pool sends the requests one after the other on one of its connections (`RetireCall<T>` is typed by what `send()` returns, as the other shortcuts are). It has no request to put in a batch ([where retire is](1))."
-msgstr ""
+msgstr "`client.retire(id, reason)`은 Rust의 `client.retire`입니다. 요청 하나의 단축 호출이 아니라, 각각 별도의 메시지로 최대 세 개를 보내고(*State*의 *Get Attributes*. 객체가 Active일 때만 *Revoke*, 또는 KMIP 3.0에서는 사유가 침해가 아니면 *Deactivate*. *Destroy*) *Destroy* 응답을 반환하는 `RetireCall`입니다. `.state(State.DEACTIVATED)`는 프로그램이 아는 상태를 주어 첫 번째를 아낍니다. `AsyncPool`에도 있습니다. `pool.retire(id, reason).send()`는 `CompletableFuture<DestroyResponse>`와 함께 바로 반환하고, 풀이 연결 하나에서 요청을 차례로 보냅니다(`RetireCall<T>`의 타입은 다른 단축 호출처럼 `send()`가 반환하는 것임). 배치에 넣을 요청은 없습니다([retire가 있는 곳](1))."
 
 #: docs/java/shortcuts.md
 msgid "`ShortcutsTest` (bindings/java/src/test/java/io/github/kmipkit) sends every start, with every refinement, to the echo server of the repository's test server, and checks that the document it received is the one the request form sends; it compares the requests and their previews too, from a `Client` and from an `AsyncPool`. It makes a round trip with each shortcut the test server carries out (*Create*, *Register*, *Get*, *Get Attributes*, *Locate* by name, *Activate*, *Revoke*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Encrypt* and *Decrypt*), alone and in a batch, and with *Re-key*; sends *Re-key Key Pair* for a symmetric key, which the server refuses as the wrong type of object, and the others (*Create Key Pair*, *Certify*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify*) to be refused as not supported, which shows the message went through, checks that a `null` literal does not compile where a start and the request form share a name, and checks that the 24 starts and the refinements of [the Rust shortcuts](1) are here under their Rust names. `GuideTest` checks that this page lists each of them ([how the guide is checked](2))."
-msgstr ""
+msgstr "`ShortcutsTest`(bindings/java/src/test/java/io/github/kmipkit)는 모든 시작 호출을 모든 세부 지정과 함께 저장소 테스트 서버의 에코 서버에 보내고, 받은 문서가 요청 형식이 보내는 것과 같은지 확인합니다. `Client`와 `AsyncPool`에서 요청과 미리 보기도 비교합니다. 테스트 서버가 수행하는 단축 호출마다(*Create*, *Register*, *Get*, *Get Attributes*, 이름으로 찾는 *Locate*, *Activate*, *Revoke*, *Destroy*, *Add*, *Set*, *Modify*, *Delete Attribute*, *Encrypt*, *Decrypt*) 단독으로, 배치로, 그리고 *Re-key*와 함께 왕복시킵니다. 대칭 키에 *Re-key Key Pair*를 보내 서버가 틀린 객체 타입이라고 거부하는지, 나머지(*Create Key Pair*, *Certify*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify*)는 지원하지 않는다고 거부하는지 보아 메시지가 전달되었음을 확인합니다. 시작 호출과 요청 형식의 이름이 같은 곳에서 `null` 리터럴이 컴파일되지 않는지, [Rust 단축 호출](1)의 시작 호출 24개와 세부 지정이 Rust의 이름으로 여기에 있는지도 확인합니다. `GuideTest`는 이 페이지에 각각이 있는지 확인합니다([가이드를 확인하는 방법](2))."
 
 #: docs/java/keys.md
 msgid "Part of the [Java guide](1). The programs named here are in [`bindings/java/examples/`](2), which says how to run them."
-msgstr ""
+msgstr "[Java 가이드](1)의 일부입니다. 여기에 나오는 프로그램은 [`bindings/java/examples/`](2)에 있으며, 실행하는 방법도 거기에 있습니다."
 
 #: docs/java/keys.md
 msgid "A key on a KMIP server is an *object* with an identifier the server chose, a set of *attributes* (its name, algorithm, length, what it may be used for) and a *state*. [kmip.md](1) explains the model; this page is how to work with it from Java. The requests are started with the [shortcuts](2), named as the Rust client's calls; the operations that have none are written in the [request form](3)."
-msgstr ""
+msgstr "KMIP 서버의 키는 서버가 정한 식별자, *속성*의 집합(이름, 알고리즘, 길이, 무엇에 사용할 수 있는지), *상태*가 있는 *객체*입니다. 모델은 [kmip.md](1)에 설명되어 있으며, 이 페이지는 Java에서 이를 다루는 방법입니다. 요청은 Rust 클라이언트의 호출과 이름이 같은 [단축 호출](2)로 시작하며, 단축 호출이 없는 작업은 [요청 형식](3)으로 씁니다."
 
 #: docs/java/keys.md
 msgid "Program: [`KeyLifecycle.java`](1)."
@@ -1831,75 +1831,75 @@ msgstr "프로그램: [`KeyLifecycle.java`](1)."
 
 #: docs/java/keys.md
 msgid "A key is created *Pre-Active* (nobody can use it yet), becomes *Active*, and is revoked (*Deactivated* or *Compromised*) when it is retired. KMIP destroys an object only in the *Pre-Active* or *Deactivated* state (KMIP 2.1 §6.1.15), and a *Compromised* one becomes *Destroyed Compromised* (the state model, §4.57), so an Active key is taken out of use first (*Revoke*, or *Deactivate* in KMIP 3.0): that works with every server. The library does not check the state; the server does. A server may not enforce the rule; Cosmian KMS 5.30.0 does (it refuses with *Wrong Key Lifecycle State*, in the [verification](1)). KMIP does not say that *Re-key* changes the state of the old key: some servers leave it Deactivated after the Re-key (Cosmian KMS 5.30.0 does), and it can then be destroyed without revoking it. Cosmian KMS 5.30.0 also refuses to revoke a key that is still Pre-Active, unless the reason is a compromise. `client.retire(id, reason)` does the right thing in every state (below)."
-msgstr ""
+msgstr "키는 *Pre-Active*로 만들어지고(아직 아무도 사용할 수 없음), *Active*가 되며, 사용을 끝낼 때 폐기합니다(*Deactivated*나 *Compromised*). KMIP는 *Pre-Active*나 *Deactivated* 상태의 객체만 파기하고(KMIP 2.1 §6.1.15), *Compromised*인 것은 *Destroyed Compromised*가 됩니다(상태 모델, §4.57). 따라서 Active인 키는 먼저 사용을 끝냅니다(*Revoke*, 또는 KMIP 3.0에서는 *Deactivate*). 이렇게 하면 모든 서버에서 동작합니다. 라이브러리는 상태를 확인하지 않으며 서버가 확인합니다. 이 규칙을 강제하지 않는 서버도 있을 수 있습니다. Cosmian KMS 5.30.0은 강제합니다([검증](1)에서 *Wrong Key Lifecycle State*로 거부함). KMIP는 *Re-key*가 이전 키의 상태를 바꾼다고 정하지 않습니다. 어떤 서버는 Re-key 뒤에 이전 키를 Deactivated로 두며(Cosmian KMS 5.30.0이 그렇습니다), 그러면 폐기하지 않고 파기할 수 있습니다. Cosmian KMS 5.30.0은 사유가 침해가 아니면 아직 Pre-Active인 키의 폐기도 거부합니다. `client.retire(id, reason)`은 모든 상태에서 올바른 일을 합니다(아래 참고)."
 
 #: docs/java/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(new ExportRequest().uniqueIdentifier(id))` gives the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0은 Deactivated인 키의 *Get*을 거부하므로, Re-key할 때마다 이전 키의 것도 거부합니다: *Permission Denied*, `DENIED`. 클라이언트의 신원이 아니라 서버의 정책 때문이며, 오류의 힌트가 둘 다 말합니다. `client.export(new ExportRequest().uniqueIdentifier(id))`로 키를 얻습니다([D17](1))."
 
 #: docs/java/keys.md
 msgid "**Revoking** with the reason `KEY_COMPROMISE` (or `CA_COMPROMISE`) leaves the key *Compromised*; any other reason leaves it *Deactivated*, but in KMIP 3.0 *Compromised* too (above). `.compromisedAt(seconds)` (or an `Instant`) says when."
-msgstr ""
+msgstr "사유 `KEY_COMPROMISE`(또는 `CA_COMPROMISE`)로 **폐기하면** 키는 *Compromised*가 됩니다. 다른 사유이면 *Deactivated*가 되지만, KMIP 3.0에서는 이때도 *Compromised*가 됩니다(위 참고). `.compromisedAt(seconds)`(또는 `Instant`)는 언제인지 말합니다."
 
 #: docs/java/keys.md
 msgid "**Destroying** erases the key material; a server may keep the attributes. KMIP 3.0 adds `client.deactivate(...)` and `client.obliterate(...)`, which an older connection refuses before sending ([versioning.md](1))."
-msgstr ""
+msgstr "**파기하면** 키 자료가 지워지며, 서버는 속성을 보관할 수 있습니다. KMIP 3.0은 `client.deactivate(...)`와 `client.obliterate(...)`를 추가하며, 더 오래된 연결은 보내기 전에 이를 거부합니다([versioning.md](1))."
 
 #: docs/java/keys.md
 msgid "**Archive and recover** (`client.archive`, `client.recover`) move an object to and from offline storage, where the server has it."
-msgstr ""
+msgstr "**보관 처리와 복구**(`client.archive`, `client.recover`)는 서버에 오프라인 저장소가 있으면 객체를 그리로 옮기고 다시 가져옵니다."
 
 #: docs/java/keys.md
 msgid "**Retire, whatever the state.** `client.retire(id, reason)` is a convenience of this library over standard operations, not an operation of KMIP. `send()` sends, each in a message of its own: *Get Attributes* of the object's *State* (only the state is read: an attribute of the answer the library cannot read is set aside, whatever the options say); *Revoke* with the reason, only if the state is *Active* (in KMIP 3.0, *Deactivate* instead, unless the reason is a compromise); and *Destroy*, whose response it returns. An object whose state the server does not give is destroyed without revoking it. `.state(State.DEACTIVATED)` gives the state the program knows and saves the *Get Attributes*. The first request that fails throws, and what was done stays done ([retiring an object](1))."
-msgstr ""
+msgstr "**상태가 무엇이든 사용 종료하기.** `client.retire(id, reason)`은 표준 작업 위에 있는 이 라이브러리의 편의 기능이며 KMIP의 작업이 아닙니다. `send()`는 각각 별도의 메시지로 다음을 보냅니다: 객체 *State*의 *Get Attributes*(상태만 읽습니다. 라이브러리가 읽을 수 없는 응답의 속성은 옵션이 무엇이든 따로 둡니다), 상태가 *Active*일 때만 사유가 있는 *Revoke*(KMIP 3.0에서는 사유가 침해가 아니면 대신 *Deactivate*), 그리고 *Destroy*. 이 마지막 것의 응답을 반환합니다. 서버가 상태를 주지 않는 객체는 폐기하지 않고 파기합니다. `.state(State.DEACTIVATED)`는 프로그램이 아는 상태를 주어 *Get Attributes*를 아낍니다. 처음 실패한 요청이 예외를 던지며, 이미 한 일은 그대로 남습니다([객체 사용 종료](1))."
 
 #: docs/java/keys.md
 msgid "The program leaves nothing behind when a step fails: it retires what it created in a `finally`. A program of yours that creates keys in a test should do the same."
-msgstr ""
+msgstr "프로그램은 단계 하나가 실패해도 아무것도 남기지 않습니다. 만든 것을 `finally`에서 사용 종료합니다. 테스트에서 키를 만드는 여러분의 프로그램도 그렇게 하는 것이 좋습니다."
 
 #: docs/java/keys.md
 msgid "A key pair is two objects. Each gets its own usage mask and its own name (in KMIP a name is of one object only); what both share goes in the common attributes:"
-msgstr ""
+msgstr "키 쌍은 객체 두 개입니다. 각각 자체 사용 마스크와 자체 이름을 받으며(KMIP에서 이름은 객체 하나만의 것임), 둘에 공통된 것은 공통 속성에 들어갑니다:"
 
 #: docs/java/keys.md
 msgid "An elliptic curve pair says its curve in the common attributes, with *Cryptographic Domain Parameters*:"
-msgstr ""
+msgstr "타원 곡선 쌍은 공통 속성에 *Cryptographic Domain Parameters*로 곡선을 지정합니다:"
 
 #: docs/java/keys.md
 msgid "`.privateKeyAttribute(item)` and `.publicKeyAttribute(item)` add an attribute for one key only."
-msgstr ""
+msgstr "`.privateKeyAttribute(item)`과 `.publicKeyAttribute(item)`은 한 키에만 속성을 추가합니다."
 
 #: docs/java/keys.md
 msgid "A key derived from another, here with PBKDF2 from a secret the server holds (*Derive Key* has no shortcut: the request form):"
-msgstr ""
+msgstr "다른 것에서 파생한 키. 여기서는 서버가 가지고 있는 시크릿에서 PBKDF2로 파생합니다(*Derive Key*에는 단축 호출이 없음: 요청 형식):"
 
 #: docs/java/keys.md
 msgid "A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with [*Register*](1). Split keys are `client.createSplitKey` and `client.joinSplitKey`. Which algorithms, lengths and curves a server has is the server's to say: [what was tested](2) lists them for the servers this project tests against."
-msgstr ""
+msgstr "키가 아닌 시크릿(비밀번호, 시드)은 [*Register*](1)로 저장하는 *Secret Data* 객체입니다. 분할 키는 `client.createSplitKey`와 `client.joinSplitKey`입니다. 어떤 알고리즘, 길이, 곡선이 있는지는 서버가 말합니다. 이 프로젝트가 테스트하는 서버의 것은 [테스트한 내용](2)에 나열되어 있습니다."
 
 #: docs/java/keys.md
 msgid "How `Attributes` and `Item` are built and read is in [requests, responses, attributes and items](1). This section is the operations on an object's attributes."
-msgstr ""
+msgstr "`Attributes`와 `Item`을 만들고 읽는 방법은 [요청, 응답, 속성, 항목](1)에 있습니다. 이 절은 객체의 속성에 대한 작업입니다."
 
 #: docs/java/keys.md
 msgid "**Links.** A link to another object is a *Link* in KMIP 2.0 and 2.1, with a *Link Type*, and in 3.0 an attribute for each kind of link (*Replacement Object Link*...). `Item.linkTag(linkType, version)` is the tag of the link in a version, `Item.link(linkType, id, version)` makes the attribute, and `item.asLink()` reads one in either form, as an `Item.Link`:"
-msgstr ""
+msgstr "**링크.** 다른 객체로 가는 링크는 KMIP 2.0과 2.1에서 *Link Type*이 있는 *Link*이고, 3.0에서는 링크의 종류마다 있는 속성입니다(*Replacement Object Link*...). `Item.linkTag(linkType, version)`은 한 버전에서 그 링크의 태그이고, `Item.link(linkType, id, version)`은 속성을 만들며, `item.asLink()`는 어느 형식이든 `Item.Link`로 읽습니다:"
 
 #: docs/java/keys.md
 msgid "**Changing them.** The attribute is an item with the attribute's own tag:"
-msgstr ""
+msgstr "**바꾸기.** 속성은 자체 태그가 있는 항목입니다:"
 
 #: docs/java/keys.md
 msgid "What may be changed, and when, is the server's to decide: most attributes that describe the key itself (algorithm, length) are read-only, and a server answers *Attribute Read Only* or *Permission Denied* (`error.resultReason()`)."
-msgstr ""
+msgstr "무엇을 언제 바꿀 수 있는지는 서버가 정합니다. 키 자체를 설명하는 대부분의 속성(알고리즘, 길이)은 읽기 전용이며, 서버는 *Attribute Read Only*나 *Permission Denied*로 응답합니다(`error.resultReason()`)."
 
 #: docs/java/keys.md
 msgid "**An attribute the library cannot read.** An attribute of a newer KMIP version or a vendor's own is kept whole, as the item it is. One that is not encoded as KMIP says makes the response fail, unless the client was made with `.unreadableAttributes(UnreadableAttributes.KEEP)`; then the response is read without it and `response.unreadAttributes()` has it as it arrived ([interop.md](1))."
-msgstr ""
+msgstr "**라이브러리가 읽을 수 없는 속성.** 더 새로운 KMIP 버전의 속성이나 벤더 자체의 속성은 있는 그대로의 항목으로 온전히 보관합니다. KMIP가 정한 대로 인코딩되지 않은 속성은 응답을 실패하게 합니다. 클라이언트를 `.unreadableAttributes(UnreadableAttributes.KEEP)`으로 만든 경우는 예외입니다. 그때는 이를 빼고 응답을 읽으며, `response.unreadAttributes()`에 도착한 그대로 있습니다([interop.md](1))."
 
 #: docs/java/keys.md
 msgid "Without attributes, *Locate* returns every object the client may see. `locatedItems()`, when the server sends it, is how many objects match in all; it is null when it does not."
-msgstr ""
+msgstr "속성이 없으면 *Locate*는 클라이언트가 볼 수 있는 모든 객체를 반환합니다. `locatedItems()`는 서버가 보내면 모두 몇 개의 객체가 맞는지이고, 보내지 않으면 null입니다."
 
 #: docs/java/keys.md
 msgid "Program: [`WrapExport.java`](1)."
@@ -1907,15 +1907,15 @@ msgstr "프로그램: [`WrapExport.java`](1)."
 
 #: docs/java/keys.md
 msgid "`got.object()` is the managed object as an `Item`: a *Symmetric Key* with a *Key Block* inside, which has the format, the algorithm and the length. `client.keyBytes(object)` gives the key when it came as bytes (the Raw, PKCS#1, PKCS#8, X.509 formats...), and throws a `KmipException` when the object has none, as a wrapped key has not. `.keyFormat(KeyFormatType.PKCS_8)` asks for a format."
-msgstr ""
+msgstr "`got.object()`는 `Item`으로 된 관리 객체입니다: 안에 형식, 알고리즘, 길이가 있는 *Key Block*이 든 *Symmetric Key*. `client.keyBytes(object)`는 키가 바이트로 왔을 때(Raw, PKCS#1, PKCS#8, X.509 형식...) 이를 주고, 래핑된 키처럼 객체에 없으면 `KmipException`을 던집니다. `.keyFormat(KeyFormatType.PKCS_8)`은 형식을 요청합니다."
 
 #: docs/java/keys.md
 msgid "The response holds the key too, in Java's memory, until the garbage collector frees it; Java cannot erase it for you ([secrets](1))."
-msgstr ""
+msgstr "가비지 컬렉터가 해제할 때까지 응답에도, Java의 메모리에 키가 있습니다. Java는 이를 대신 지워 줄 수 없습니다([시크릿](1))."
 
 #: docs/java/keys.md
 msgid "**Out, wrapped.** The server encrypts the key with another key before returning it, so it never travels or rests in the clear. *Key Wrapping Specification* is a structure with a [class of its own](1):"
-msgstr ""
+msgstr "**래핑해서 내보내기.** 서버는 키를 반환하기 전에 다른 키로 암호화하므로, 키가 평문으로 오가거나 저장되는 일은 절대 없습니다. *Key Wrapping Specification*은 [자체 클래스](1)가 있는 구조체입니다:"
 
 #: docs/java/keys.md
 msgid "The wrapping key needs `CryptographicUsageMask.WRAP_KEY`, and must be active."
@@ -1923,23 +1923,23 @@ msgstr "래핑 키에는 `CryptographicUsageMask.WRAP_KEY`가 필요하며, 활�
 
 #: docs/java/keys.md
 msgid "**In.** *Register* stores an object the program has. `Structures` builds the objects most programs register around a *Key Block* in the clear, and `register` reads the *Object Type* from the object:"
-msgstr ""
+msgstr "**들여오기.** *Register*는 프로그램에 있는 객체를 저장합니다. `Structures`는 대부분의 프로그램이 등록하는 객체를 평문인 *Key Block*을 감싸 만들고, `register`는 객체에서 *Object Type*을 읽습니다:"
 
 #: docs/java/keys.md
 msgid "The item copied the bytes: erasing `material` does not erase the item's copy, which lives until the garbage collector frees it. `Structures.privateKey(keyBlock)` and `Structures.publicKey(keyBlock)` are the keys of a pair (in `PKCS_8`, `PKCS_1` or `X_509`), `Structures.secretData(SecretDataType.PASSWORD, Structures.keyBlock(KeyFormatType.OPAQUE, bytes))` a secret, and `Structures.certificate(CertificateType.X_509, der)` a certificate. The other kinds of object (opaque objects, split keys, PGP keys) are built as the structure the specification gives each, with `Item.structure`."
-msgstr ""
+msgstr "항목은 바이트를 복사했습니다. `material`을 지워도 항목의 사본은 지워지지 않으며, 가비지 컬렉터가 해제할 때까지 삽니다. `Structures.privateKey(keyBlock)`과 `Structures.publicKey(keyBlock)`은 쌍의 키이고(`PKCS_8`, `PKCS_1`, `X_509`로), `Structures.secretData(SecretDataType.PASSWORD, Structures.keyBlock(KeyFormatType.OPAQUE, bytes))`는 시크릿이며, `Structures.certificate(CertificateType.X_509, der)`는 인증서입니다. 다른 종류의 객체(불투명 객체, 분할 키, PGP 키)는 명세가 각각 정한 구조체로 `Item.structure`로 만듭니다."
 
 #: docs/java/keys.md
 msgid "**From one server to another.** *Export* returns an object with all its attributes, and *Import* stores it elsewhere under the identifier it had (neither has a shortcut: the request form):"
-msgstr ""
+msgstr "**한 서버에서 다른 서버로.** *Export*는 객체를 모든 속성과 함께 반환하고, *Import*는 이를 다른 곳에 원래의 식별자로 저장합니다(둘 다 단축 호출이 없음: 요청 형식):"
 
 #: docs/java/keys.md
 msgid "A password or a token that lives in the KMS, read when the program starts: the configuration has its name (`name=database-password`) or its Unique Identifier. The rules it follows, and how to change a secret, are in [secrets in a program's configuration](1). With Spring Boot there is nothing to write: [its starter](2) reads `${kmip@name=...}` in any setting. For another program, this function takes a *Secret Data*, and no other object of that page, and it accepts one whose *State* the KMS does not give. Copy the method `secret` of this program:"
-msgstr ""
+msgstr "KMS에 있는 비밀번호나 토큰을 프로그램이 시작할 때 읽습니다. 구성에는 그 이름(`name=database-password`)이나 Unique Identifier가 있습니다. 따르는 규칙과 시크릿을 바꾸는 방법은 [프로그램 구성의 시크릿](1)에 있습니다. Spring Boot에서는 작성할 것이 없습니다. [스타터](2)가 아무 설정에서나 `${kmip@name=...}`을 읽습니다. 다른 프로그램을 위한 다음 함수는 *Secret Data*만 받고 그 페이지의 다른 객체는 받지 않으며, KMS가 *State*를 주지 않는 것도 받아들입니다. 이 프로그램의 메서드 `secret`을 복사하세요:"
 
 #: docs/java/keys.md
 msgid "It gives a `String`, which any library of settings takes: `setPassword` of HikariCP, a `Properties`, or a field of your own class. Leave that field out of its `toString`: a record shows all of them. If the secret cannot be read it is an error, and the program should end there: do not go on with an empty password. For a new value, restart the program."
-msgstr ""
+msgstr "모든 설정 라이브러리가 받는 `String`을 줍니다: HikariCP의 `setPassword`, `Properties`, 또는 자체 클래스의 필드. 그 필드는 `toString`에서 빼세요. 레코드는 모든 필드를 보여 줍니다. 시크릿을 읽을 수 없으면 오류이며, 프로그램은 거기서 끝내는 것이 좋습니다. 빈 비밀번호로 계속하지 마세요. 새 값을 쓰려면 프로그램을 다시 시작하세요."
 
 #: docs/java/keys.md
 msgid "Program: [`Certificate.java`](1)."
@@ -1947,39 +1947,39 @@ msgstr "프로그램: [`Certificate.java`](1)."
 
 #: docs/java/keys.md
 msgid "A certificate is a managed object like a key. *Certify* has the server issue one for a public key it holds (or for a certificate request); *Get* returns it in DER."
-msgstr ""
+msgstr "인증서는 키와 같은 관리 객체입니다. *Certify*는 서버가 가지고 있는 공개 키(또는 인증서 요청)에 대해 인증서를 발급하게 하고, *Get*은 이를 DER로 반환합니다."
 
 #: docs/java/keys.md
 msgid "The DER bytes are what `java.security.cert.CertificateFactory` reads, for a program that wants an `X509Certificate`."
-msgstr ""
+msgstr "`X509Certificate`가 필요한 프로그램에서는 `java.security.cert.CertificateFactory`가 DER 바이트를 읽습니다."
 
 #: docs/java/keys.md
 msgid "The request names no authority, and KMIP leaves to the server which one signs then. Cosmian KMS 5.30.0 signs with the private key of the same pair (self-signed), which is why the program makes that key with *Certificate Sign*."
-msgstr ""
+msgstr "요청은 인증 기관을 지정하지 않으며, 그때 어느 것이 서명하는지는 KMIP가 서버에 맡깁니다. Cosmian KMS 5.30.0은 같은 쌍의 개인 키로 서명합니다(자체 서명). 그래서 프로그램은 그 키를 *Certificate Sign*으로 만듭니다."
 
 #: docs/java/keys.md
 msgid "`client.reCertify(...)` renews one. `client.validate(...)` asks the server to validate a chain, given as certificates or as identifiers."
-msgstr ""
+msgstr "`client.reCertify(...)`는 인증서를 갱신합니다. `client.validate(...)`는 인증서나 식별자로 준 체인을 검증해 달라고 서버에 요청합니다."
 
 #: docs/java/keys.md
 msgid "A certificate you already have is stored with `client.register(Structures.certificate(CertificateType.X_509, der))`."
-msgstr ""
+msgstr "이미 있는 인증서는 `client.register(Structures.certificate(CertificateType.X_509, der))`로 저장합니다."
 
 #: docs/java/keys.md
 msgid "How a server reads the subject varies. Cosmian KMS 5.30.0 refuses the standard attributes above and reads the subject only from a structure of its own, which `Cosmian.CertificateAttributes` builds; the program shows that form too (`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), and [vendor extensions](1) explains it."
-msgstr ""
+msgstr "서버가 주체를 읽는 방법은 다양합니다. Cosmian KMS 5.30.0은 위의 표준 속성을 거부하고, `Cosmian.CertificateAttributes`가 만드는 자체 구조체에서만 주체를 읽습니다. 프로그램은 그 형식도 보여 주며(`KMIP_PROFILE=\"Cosmian KMS 5.30.0\"`), 설명은 [벤더 확장](1)에 있습니다."
 
 #: docs/java/cryptography.md
 msgid "Part of the [Java guide](1). The program sends data and gets the result back; the key never leaves the server. That is what a key management server is for: nothing that runs the program can leak the key, and the server decides who may use it."
-msgstr ""
+msgstr "[Java 가이드](1)의 일부입니다. 프로그램은 데이터를 보내고 결과를 돌려받으며, 키는 서버를 절대 벗어나지 않습니다. 키 관리 서버는 이를 위한 것입니다. 프로그램을 실행하는 어떤 것도 키를 유출할 수 없고, 누가 사용할 수 있는지는 서버가 정합니다."
 
 #: docs/java/cryptography.md
 msgid "Every operation on this page is a request to the server: neither the library nor `javax.crypto` computes any of it. To encrypt in the program with a key that the server protects, see [envelope encryption](1). What algorithms and modes exist is the server's to say (`client.query(...)`, in [Connecting](2))."
-msgstr ""
+msgstr "이 페이지의 모든 작업은 서버로 가는 요청입니다. 라이브러리도 `javax.crypto`도 이 중 어느 것도 계산하지 않습니다. 서버가 보호하는 키로 프로그램 안에서 암호화하려면 [봉투 암호화](1)를 참고하세요. 어떤 알고리즘과 모드가 있는지는 서버가 말합니다(`client.query(...)`, [연결](2)에 있음)."
 
 #: docs/java/cryptography.md
 msgid "The fragments use a connected `client` and a `key` that is active ([the life of a key](1)). Each request starts with a [shortcut](2) named as the Rust client's call (`client.encrypt(key, data)`, Rust's `client.encrypt(key, data)`); the operations that have none (*Hash*, *RNG Retrieve*...) are written in the [request form](3)."
-msgstr ""
+msgstr "코드 조각은 연결된 `client`와 활성 상태인 `key`를 사용합니다([키의 수명 주기](1)). 요청마다 Rust 클라이언트의 호출과 이름이 같은 [단축 호출](2)로 시작합니다(`client.encrypt(key, data)`, Rust의 `client.encrypt(key, data)`). 단축 호출이 없는 작업(*Hash*, *RNG Retrieve*...)은 [요청 형식](3)으로 씁니다."
 
 #: docs/java/cryptography.md
 msgid "Program: [`Encrypt.java`](1)."
@@ -1991,23 +1991,23 @@ msgstr "**매개변수를 지정하세요.** `.parameters(...)`가 없으면 서
 
 #: docs/java/cryptography.md
 msgid "**A field the server did not send is null.** `encrypted.ivCounterNonce()` is null for a mode without an IV, `authenticatedEncryptionTag()` for one that does not authenticate."
-msgstr ""
+msgstr "**서버가 보내지 않은 필드는 null입니다.** IV가 없는 모드에서는 `encrypted.ivCounterNonce()`가, 인증하지 않는 모드에서는 `authenticatedEncryptionTag()`가 null입니다."
 
 #: docs/java/cryptography.md
 msgid "**The IV.** `.randomIv(true)` in the parameters asks the server to make it, and the answer has it. Without that, and without an IV in the request, some servers choose one and others refuse (Utimaco ESKM 8.54.9 does). `.iv(bytes)` on the *Encrypt* gives one instead."
-msgstr ""
+msgstr "**IV.** 매개변수의 `.randomIv(true)`는 서버에 IV를 만들어 달라고 요청하며, 응답에 IV가 있습니다. 이것도 요청의 IV도 없으면 어떤 서버는 하나를 고르고 어떤 서버는 거부합니다(Utimaco ESKM 8.54.9가 그렇습니다). *Encrypt*의 `.iv(bytes)`는 대신 직접 지정합니다."
 
 #: docs/java/cryptography.md
 msgid "**A wrong tag or other additional data** makes the server refuse the decryption: a `KmipException` of the kind `SERVER`."
-msgstr ""
+msgstr "**태그가 틀리거나 추가 데이터가 다르면** 서버가 복호화를 거부합니다. 종류가 `SERVER`인 `KmipException`입니다."
 
 #: docs/java/cryptography.md
 msgid "**The plaintext is in Java's memory**, in the array given and the array returned. `toString()` of a request or response shows only how many bytes (`data=<20 bytes>`), and the library erases its own copies; the arrays are the program's to erase ([secrets](1))."
-msgstr ""
+msgstr "**평문은 Java의 메모리에 있습니다**: 준 배열과 반환된 배열. 요청이나 응답의 `toString()`은 바이트가 몇 개인지만 보여 주며(`data=<20 bytes>`), 라이브러리는 자신의 사본을 지웁니다. 배열은 프로그램이 지워야 합니다([시크릿](1))."
 
 #: docs/java/cryptography.md
 msgid "**Not sent again.** If the connection is lost during an *Encrypt*, the library does not repeat it by itself: each use may count against the key's usage limits. A program for which repeating is harmless says so in its `Retry` ([connections.md](1))."
-msgstr ""
+msgstr "**다시 보내지 않습니다.** *Encrypt* 중에 연결이 끊기면 라이브러리는 스스로 되풀이하지 않습니다. 사용할 때마다 키의 사용 한도에서 차감될 수 있기 때문입니다. 되풀이해도 해가 없는 프로그램은 `Retry`에서 그렇다고 지정합니다([connections.md](1))."
 
 #: docs/java/cryptography.md
 msgid "Program: [`Sign.java`](1)."
@@ -2015,27 +2015,27 @@ msgstr "프로그램: [`Sign.java`](1)."
 
 #: docs/java/cryptography.md
 msgid "Say the mask, its hash and the salt, and not only the padding: KMIP has other values for what is left out, and most programs do not verify that signature. The JCA provider says them by itself ([keys of the platform](1))."
-msgstr ""
+msgstr "패딩만이 아니라 마스크, 그 해시, 솔트도 지정하세요. 생략한 것에 대해 KMIP의 값은 다르며, 대부분의 프로그램은 그런 서명을 검증하지 못합니다. JCA 프로바이더는 이를 스스로 지정합니다([플랫폼의 키](1))."
 
 #: docs/java/cryptography.md
 msgid "A signature that does not match is **not an exception**: the call succeeds and `validityIndicator()` is `ValidityIndicator.INVALID`. Check it. The private key needs `CryptographicUsageMask.SIGN` and the public key `VERIFY` ([other key types](1)); the public key can also be fetched with *Get* and used locally."
-msgstr ""
+msgstr "맞지 않는 서명은 **예외가 아닙니다**. 호출은 성공하고 `validityIndicator()`가 `ValidityIndicator.INVALID`입니다. 이를 확인하세요. 개인 키에는 `CryptographicUsageMask.SIGN`이, 공개 키에는 `VERIFY`가 필요합니다([다른 키 타입](1)). 공개 키는 *Get*으로 가져와 로컬에서 사용할 수도 있습니다."
 
 #: docs/java/cryptography.md
 msgid "A digest the program computed is signed in the request form: a `SignRequest` with `.digestedData(bytes)` in place of `.data(bytes)`."
-msgstr ""
+msgstr "프로그램이 계산한 다이제스트는 요청 형식으로 서명합니다: `.data(bytes)` 대신 `.digestedData(bytes)`가 있는 `SignRequest`."
 
 #: docs/java/cryptography.md
 msgid "KMIP 3.0 adds key encapsulation: `client.encapsulate(...)` with a public key and `client.decapsulate(...)` with the private one."
-msgstr ""
+msgstr "KMIP 3.0은 키 캡슐화를 추가합니다: 공개 키로 하는 `client.encapsulate(...)`와 개인 키로 하는 `client.decapsulate(...)`."
 
 #: docs/java/cryptography.md
 msgid "Each response has the ciphertext of what the server could process so far. The shortcuts of *Decrypt*, *Sign*, *Signature Verify*, *MAC* and *MAC Verify* have the same three methods; in the request form they are the setters `.initIndicator(true)`, `.correlationValue(bytes)` and `.finalIndicator(true)`, which `HashRequest` has too. Not every server streams; a *Query* with `QueryFunction.QUERY_CAPABILITIES` is where a server says whether it does. The largest message the library reads is a setting, 16 MiB by default ([settings](1))."
-msgstr ""
+msgstr "응답마다 서버가 그때까지 처리할 수 있었던 것의 암호문이 있습니다. *Decrypt*, *Sign*, *Signature Verify*, *MAC*, *MAC Verify*의 단축 호출에도 같은 세 메서드가 있습니다. 요청 형식에서는 setter `.initIndicator(true)`, `.correlationValue(bytes)`, `.finalIndicator(true)`이며, `HashRequest`에도 있습니다. 모든 서버가 스트리밍하는 것은 아닙니다. 그 여부는 `QueryFunction.QUERY_CAPABILITIES`가 있는 *Query*에서 서버가 말합니다. 라이브러리가 읽는 가장 큰 메시지는 설정이며 기본값은 16 MiB입니다([설정](1))."
 
 #: docs/java/cryptography.md
 msgid "In a [batch](1), the data of a request can be the result of an earlier one, without the program sending it again: `OperationData.outputOf(...)` and `OperationData.index(n)` in place of the bytes. Each request still answers with its output, unless it is marked ephemeral ([batches](2))."
-msgstr ""
+msgstr "[배치](1)에서 요청의 데이터는 프로그램이 다시 보내지 않고 앞선 요청의 결과일 수 있습니다: 바이트 자리에 `OperationData.outputOf(...)`와 `OperationData.index(n)`. ephemeral로 표시하지 않으면 요청마다 여전히 그 출력으로 응답합니다([배치](2))."
 
 #: docs/java/errors.md
 msgid "Part of the [Java guide](1). Every failure of the library or of the server is a `KmipException`. It is unchecked (`RuntimeException`), so no method declares it; this page is where they are declared instead."

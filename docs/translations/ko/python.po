@@ -1755,7 +1755,7 @@ msgstr ""
 
 #: docs/python/requests.md
 msgid "**The credentials of the client are not added**: the message has to have its own, or the server has to know the client by its certificate. The message is sent as it is, and the answer is not judged: a refusal of the server is an answer as any other, not an exception. What is of the connection holds: its limits of size, its time limits (`Call.exchange_timeout_ms` for this message), its encoding (a connection in JSON or XML translates the two), opening it again when it was lost, and the trace. A message that may have reached the server is never sent again. The [request hook](1) is shown it, and lets it go or refuses it. `AsyncPool.exchange` does it without waiting."
-msgstr ""
+msgstr "**클라이언트의 자격 증명은 추가하지 않습니다.** 메시지에 자체 자격 증명이 있거나, 서버가 인증서로 클라이언트를 알아야 합니다. 메시지는 그대로 보내고 응답은 판단하지 않습니다. 서버의 거부는 예외가 아니라 다른 것과 같은 응답입니다. 연결에 속한 것은 그대로 적용됩니다: 크기 한도, 시간 제한(이 메시지에는 `Call.exchange_timeout_ms`), 인코딩(JSON이나 XML인 연결은 둘 다 변환함), 끊겼을 때 다시 열기, 트레이스. 서버에 도달했을 수 있는 메시지는 절대 다시 보내지 않습니다. [요청 훅](1)은 이를 보고 통과시키거나 거부합니다. `AsyncPool.exchange`는 기다리지 않고 이를 합니다."
 
 #: docs/python/requests.md
 msgid "`Client.over(transport, version)` makes a client that hands each message to an object of the program's ([connecting](1)). Over one that sends nothing, every request of every operation can be validated and previewed in any version: for tests, and for seeing what a request will look like before a server is at hand."
@@ -1875,7 +1875,7 @@ msgstr ""
 
 #: docs/python/shortcuts.md
 msgid "`attributes=Attributes().add_vendor_attribute(name, value)`: the name of a [vendor attribute](1) and its value"
-msgstr ""
+msgstr "`attributes=Attributes().add_vendor_attribute(name, value)`: [벤더 속성](1)의 이름과 그 값"
 
 #: docs/python/shortcuts.md
 msgid "`key_wrapping_specification=` ([keys](1))"
@@ -2007,7 +2007,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "Cosmian KMS 5.30.0 refuses a *Get* of a Deactivated key, so of the old key after every Re-key: *Permission Denied*, `DENIED`. It is the server's policy, not the client's identity, and the error's hint says both; `client.export(unique_identifier=key_id)` gives the key ([D17](1))."
-msgstr ""
+msgstr "Cosmian KMS 5.30.0은 Deactivated인 키의 *Get*을 거부하므로, Re-key할 때마다 이전 키의 것도 거부합니다: *Permission Denied*, `DENIED`. 클라이언트의 신원이 아니라 서버의 정책 때문이며, 오류의 힌트가 둘 다 말합니다. `client.export(unique_identifier=key_id)`로 키를 얻습니다([D17](1))."
 
 #: docs/python/keys.md
 msgid "Each call is a shortcut of the Rust client, with its name and its arguments ([shortcuts](1)): `create_aes_key` is a *Create* of a *Symmetric Key* whose attributes are *Cryptographic Algorithm* AES, *Cryptographic Length*, then the *Name* and the *Cryptographic Usage Mask*. `create_symmetric_key(algorithm, length)` is the same for any algorithm, and `create(object_type, attributes=...)` takes the attributes as a list ([how lists are built](2))."
@@ -2043,7 +2043,7 @@ msgstr ""
 
 #: docs/python/keys.md
 msgid "A secret that is not a key (a password, a seed) is a *Secret Data* object, stored with [*Register*](1). Split keys are `client.create_split_key` and `client.join_split_key`. Which algorithms, lengths and curves a server has is the server's to say: [what was tested](2) lists them for the servers this project tests against."
-msgstr ""
+msgstr "키가 아닌 시크릿(비밀번호, 시드)은 [*Register*](1)로 저장하는 *Secret Data* 객체입니다. 분할 키는 `client.create_split_key`와 `client.join_split_key`입니다. 어떤 알고리즘, 길이, 곡선이 있는지는 서버가 말합니다. 이 프로젝트가 테스트하는 서버의 것은 [테스트한 내용](2)에 나열되어 있습니다."
 
 #: docs/python/keys.md
 msgid "Attributes are given to *Create* and *Register* as an `Attributes` list ([how lists are built](1)). On an existing object they are read and changed one by one, each attribute an `Item`:"
