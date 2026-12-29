@@ -4495,7 +4495,7 @@ msgstr "Les enums utilisés dans `ProbeResult` :"
 
 #: docs/csharp/probe.md
 msgid "Whatever stops a probe run cleanly, temporary objects are destroyed first ([stopping a run](1)):"
-msgstr "Quoi que ce soit qui arrête proprement une exécution de la sonde, les objets temporaires sont d'abord détruits ([arrêter une exécution](1)) :"
+msgstr "Quelle que soit la cause de l'arrêt propre d'une exécution de la sonde, les objets temporaires sont d'abord détruits ([arrêter une exécution](1)) :"
 
 #: docs/csharp/probe.md
 msgid "**`CancellationToken`**: `Probe.Run` and `Probe.Command` register the token against the native stop handle (`kmip_probe_stop_now`). When cancelled — including via `Console.CancelKeyPress` or a `CancellationTokenSource` timeout — the probe finishes any in-flight request, destroys all temporary objects it created, and returns a `ProbeResult` with `Stopped == true` and `Exit == ProbeExit.Failed` (it does **not** throw `OperationCanceledException`, so the cleanup report is preserved)."
