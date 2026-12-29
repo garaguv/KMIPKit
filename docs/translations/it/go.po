@@ -3075,7 +3075,7 @@ msgstr ""
 
 #: docs/go/settings.md
 msgid "`nil`: one attempt"
-msgstr ""
+msgstr "`nil`: un tentativo"
 
 #: docs/go/settings.md
 msgid "How many more times `Connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: a `*Retry`, whose `Also` means nothing here. For a server that is starting or restarting ([connecting to a server that is not ready](1))."
