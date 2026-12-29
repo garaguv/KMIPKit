@@ -7295,7 +7295,7 @@ msgstr "`kmip_transfer` prend un client de chaque serveur, un nom pour la source
 
 #: docs/c/transfer.md
 msgid "`NULL` items: all the client can see"
-msgstr ""
+msgstr "Une liste à `NULL` : tout ce que le client peut voir"
 
 #: docs/c/transfer.md
 msgid "Only these objects, by their identifier in the source. A list of none moves none"
@@ -7371,599 +7371,599 @@ msgstr "**Une brique, pas l'endroit où écrire des politiques.** Pour ne permet
 
 #: docs/c/request-hook.md
 msgid "A request hook is a `kmip_request_hook`:"
-msgstr ""
+msgstr "Un hook de requêtes est une `kmip_request_hook` :"
 
 #: docs/c/request-hook.md
 msgid "`message` is the request message in TTLV, `len` bytes long, without the credentials of its header; `kmip_item_decode` reads it into a tree. `verdict` is what the hook says. Left alone, the message is sent as it is. Both live only during the call."
-msgstr ""
+msgstr "`message` est le message de requête en TTLV, long de `len` octets, sans les informations d'identification de son en-tête ; `kmip_item_decode` le lit dans un arbre. `verdict` est ce que dit le hook. Si on n'y touche pas, le message est envoyé tel quel. Les deux ne vivent que pendant l'appel."
 
 #: docs/c/request-hook.md
 msgid "`kmip_verdict_refuse` refuses the request, with a reason. This hook refuses every *Destroy*:"
-msgstr ""
+msgstr "`kmip_verdict_refuse` refuse la requête, avec une raison. Ce hook refuse tout *Destroy* :"
 
 #: docs/c/request-hook.md
 msgid "The call fails with `KMIP_STATUS_REFUSED`, and nothing is sent:"
-msgstr ""
+msgstr "L'appel échoue avec `KMIP_STATUS_REFUSED`, et rien n'est envoyé :"
 
 #: docs/c/request-hook.md
 msgid "`kmip_verdict_fill` sends another message in its place: the same one with fields added, as TTLV. The bytes are read before it returns, so a buffer can be freed right after. To add a field to the tree that `kmip_item_decode` gave, `kmip_item_at_mut` and `kmip_item_find_mut` find its structures as items that can be changed, and `kmip_item_add` adds to them. An item they give lasts until a structure that holds it is changed: adding to a structure may move the items in it, so find an item again after adding beside it. This hook puts the key of every *Create* in a group, unless the program named one (*Object Group*, which KMIP 3.0 does not have: [a request with it fails](1)):"
-msgstr ""
+msgstr "`kmip_verdict_fill` envoie un autre message à sa place : le même avec des champs ajoutés, en TTLV. Les octets sont lus avant qu'elle se termine : un tampon peut donc être libéré juste après. Pour ajouter un champ à l'arbre qu'a donné `kmip_item_decode`, `kmip_item_at_mut` et `kmip_item_find_mut` trouvent ses structures comme des items qui peuvent être changés, et `kmip_item_add` y ajoute. Un item qu'elles donnent dure jusqu'à ce qu'une structure qui le contient soit changée : ajouter à une structure peut déplacer ses items ; cherchez donc de nouveau un item après un ajout à côté de lui. Ce hook met la clé de chaque *Create* dans un groupe, sauf si le programme en a nommé un (*Object Group*, que KMIP 3.0 n'a pas : [une requête avec lui échoue](1)) :"
 
 #: docs/c/request-hook.md
 msgid "A message that changes or takes away what the program wrote fails the call with `KMIP_STATUS_REFUSED` ([the rules](1)). Bytes that are not a KMIP request message, or a null message, make `kmip_verdict_fill` fail with `KMIP_STATUS_INVALID_ARGUMENT`, and the request is then refused, not sent as it was. The same for `kmip_verdict_refuse` with a null reason or one that is not UTF-8: the request is refused all the same, with a reason of the library's."
-msgstr ""
+msgstr "Un message qui change ou retire ce que le programme a écrit fait échouer l'appel avec `KMIP_STATUS_REFUSED` ([les règles](1)). Des octets qui ne sont pas un message de requête KMIP, ou un message null, font échouer `kmip_verdict_fill` avec `KMIP_STATUS_INVALID_ARGUMENT`, et la requête est alors refusée, pas envoyée telle qu'elle était. De même pour `kmip_verdict_refuse` avec une raison null ou qui n'est pas UTF-8 : la requête est refusée quand même, avec une raison de la bibliothèque."
 
 #: docs/c/request-hook.md
 msgid "Where the client is made, in its options; every client of a pool made with them, and an asynchronous client or pool, asks it too:"
-msgstr ""
+msgstr "Là où le client est créé, dans ses options ; chaque client d'un pool créé avec elles, et un client ou un pool asynchrone, l'interroge aussi :"
 
 #: docs/c/request-hook.md
 msgid "`request_hook_user` is given back to the hook as `user`, and must stay valid as long as the client or the pool. On a client that exists, `kmip_client_set_request_hook(client, hook, user, &error)` sets another from its next request, and a null `hook` stops asking. `kmip_async_pool_set_request_hook(pool, hook, user, &error)` does it on an asynchronous pool, from any thread and while requests run; it says when the old hook and its `user` can be freed ([changing the pool](1)). It is how a pool over a transport, made without options, gets a hook."
-msgstr ""
+msgstr "`request_hook_user` est rendu au hook comme `user`, et doit rester valide aussi longtemps que le client ou le pool. Sur un client qui existe, `kmip_client_set_request_hook(client, hook, user, &error)` en fixe un autre à partir de sa prochaine requête, et un `hook` null cesse d'interroger. `kmip_async_pool_set_request_hook(pool, hook, user, &error)` le fait sur un pool asynchrone, depuis n'importe quel thread et pendant que des requêtes s'exécutent ; elle dit quand l'ancien hook et son `user` peuvent être libérés ([changer le pool](1)). C'est ainsi qu'un pool sur un transport, construit sans options, reçoit un hook."
 
 #: docs/c/request-hook.md
 msgid "A client with the hook above previews the group it adds (`kmip_request_preview`), and the trace shows it in the message sent."
-msgstr ""
+msgstr "Un client avec le hook ci-dessus montre dans son aperçu le groupe qu'il ajoute (`kmip_request_preview`), et la trace le montre dans le message envoyé."
 
 #: docs/c/request-hook.md
 msgid "The rules in C"
-msgstr ""
+msgstr "Les règles en C"
 
 #: docs/c/request-hook.md
 msgid "**`kmip_verdict_refuse` and `kmip_verdict_fill` are for the verdict of the call**, during the call. The last of them called is what the hook says."
-msgstr ""
+msgstr "**`kmip_verdict_refuse` et `kmip_verdict_fill` sont pour le verdict de l'appel**, pendant l'appel. La dernière des deux qui est appelée est ce que dit le hook."
 
 #: docs/c/request-hook.md
 msgid "**The hook is called by several threads at once** when it is given to a pool: what `user` points to is protected if the hook writes to it."
-msgstr ""
+msgstr "**Le hook est appelé par plusieurs threads à la fois** quand il est donné à un pool : ce vers quoi pointe `user` est protégé si le hook y écrit."
 
 #: docs/c/request-hook.md
 msgid "**It never unwinds**: a C function cannot throw into the library."
-msgstr ""
+msgstr "**Il ne déroule jamais la pile** : une fonction C ne peut pas lever d'exception dans la bibliothèque."
 
 #: docs/c/envelope.md
 msgid "Part of the [C guide](1). From 1.1.0 on."
-msgstr ""
+msgstr "Fait partie du [guide de C](1). À partir de la 1.1.0."
 
 #: docs/c/envelope.md
 msgid "With envelope encryption the program seals the data itself, with a key of its own that it uses once, and the KMS encrypts only that key with one of its keys. This page is how to do it in C. What it is, when to use it and when not, and what each setting costs, are in [envelope.md](1); the bytes, in [the format](2)."
-msgstr ""
+msgstr "Avec le chiffrement d'enveloppe, c'est le programme lui-même qui scelle les données, avec une clé à elles qu'il n'utilise qu'une fois, et le KMS ne chiffre que cette clé avec une des siennes. Cette page dit comment le faire en C. Ce que c'est, quand l'utiliser et quand ne pas le faire, et ce que coûte chaque paramètre, sont dans [envelope.md](1) ; les octets, dans [le format](2)."
 
 #: docs/c/envelope.md
 msgid "It is synchronous only. The example is [`examples/envelope.c`](1)."
-msgstr ""
+msgstr "C'est synchrone seulement. L'exemple est [`examples/envelope.c`](1)."
 
 #: docs/c/envelope.md
 msgid "Makes an envelope for a KMS key, named by its *Unique Identifier*: an AES key, *Active*, that may *Encrypt* and *Decrypt*."
-msgstr ""
+msgstr "Crée une enveloppe pour une clé du KMS, nommée par son *Unique Identifier* : une clé AES, *Active*, qui peut faire *Encrypt* et *Decrypt*."
 
 #: docs/c/envelope.md
 msgid "Seals bytes, with one *Encrypt* of the client."
-msgstr ""
+msgstr "Scelle des octets, avec un seul *Encrypt* du client."
 
 #: docs/c/envelope.md
 msgid "Opens them, with one *Decrypt* of the client."
-msgstr ""
+msgstr "Les ouvre, avec un seul *Decrypt* du client."
 
 #: docs/c/envelope.md
 msgid "Sealing binds the data to a *context*: bytes of yours that say where the data belongs. The context is not stored, and the same bytes are needed to open."
-msgstr ""
+msgstr "Sceller lie les données à un *contexte* : des octets à vous qui disent à quoi appartiennent les données. Le contexte n'est pas stocké, et il faut les mêmes octets pour ouvrir."
 
 #: docs/c/envelope.md
 msgid "Sealing and opening fill a `kmip_buffer`. The opened data is erased when `kmip_buffer_free` frees it."
-msgstr ""
+msgstr "Sceller et ouvrir remplissent un `kmip_buffer`. Les données ouvertes sont effacées quand `kmip_buffer_free` le libère."
 
 #: docs/c/envelope.md
 msgid "An envelope is used by many threads at once, each with its own client: `kmip_pool_get` gives them ([pools](1)). Set it up before it is shared: its settings must not change while another thread uses it."
-msgstr ""
+msgstr "Une enveloppe est utilisée par de nombreux threads à la fois, chacun avec son propre client : `kmip_pool_get` les donne ([pools](1)). Préparez-la avant de la partager : ses paramètres ne doivent pas changer pendant qu'un autre thread l'utilise."
 
 #: docs/c/envelope.md
 msgid "The data was changed, or the context or the KMS key is not the one it was sealed with, with one message for all, which does not say which; or it is not sealed data, and the message says what is wrong."
-msgstr ""
+msgstr "Les données ont été modifiées, ou le contexte ou la clé du KMS n'est pas celui avec lequel elles ont été scellées, avec un même message pour tous les cas, qui ne dit pas lequel ; ou ce ne sont pas des données scellées, et le message dit ce qui ne va pas."
 
 #: docs/c/envelope.md
 msgid "The data was sealed with a KMS key the envelope does not accept: it fails before anything is sent. Also a segment size out of its bounds, and a file or a stream that cannot be read or written."
-msgstr ""
+msgstr "Les données ont été scellées avec une clé du KMS que n'accepte pas l'enveloppe : cela échoue avant tout envoi. Aussi une taille de segment hors de ses bornes, et un fichier ou un flux qui ne peut pas être lu ou écrit."
 
 #: docs/c/envelope.md
 msgid "From the *Encrypt* or *Decrypt* of the client: the server, the connection, the request hook ([every status](1))."
-msgstr ""
+msgstr "De l'*Encrypt* ou du *Decrypt* du client : le serveur, la connexion, le hook de requêtes ([tous les statuts](1))."
 
 #: docs/c/envelope.md
 msgid "Seal the value before it is bound to the statement, and open it after it is read. Put the table and the column in the context, so that a value copied to another column does not open there."
-msgstr ""
+msgstr "Scellez la valeur avant de la lier à l'instruction, et ouvrez-la après l'avoir lue. Mettez la table et la colonne dans le contexte, pour qu'une valeur copiée dans une autre colonne ne s'y ouvre pas."
 
 #: docs/c/envelope.md
 msgid "The sealed bytes go to a binary column (`BYTEA`, `BLOB`), and a missing value is `NULL`. What to know about a sealed column (its size, no search, rotation) is on the [page for every language](1)."
-msgstr ""
+msgstr "Les octets scellés vont dans une colonne binaire (`BYTEA`, `BLOB`), et une valeur absente est `NULL`. Ce qu'il faut savoir d'une colonne scellée (sa taille, pas de recherche, la rotation) est dans la [page pour tous les langages](1)."
 
 #: docs/c/envelope.md
 msgid "**Once**, by hand or when the column is made, make the key of the fingerprints and store it, sealed, with the settings of every program that uses the column. **Do not make another**: it gives other fingerprints, and the rows already written are not found any more."
-msgstr ""
+msgstr "**Une seule fois**, à la main ou à la création de la colonne, créez la clé des empreintes et stockez-la, scellée, avec la configuration de chaque programme qui utilise la colonne. **N'en créez pas une autre** : elle donne d'autres empreintes, et les lignes déjà écrites ne se trouvent plus."
 
 #: docs/c/envelope.md
 msgid "**When the program starts**, read those bytes and open them, once for each column: it is one *Decrypt*."
-msgstr ""
+msgstr "**Au démarrage du programme**, lisez ces octets et ouvrez-les, une fois pour chaque colonne : c'est un seul *Decrypt*."
 
 #: docs/c/envelope.md
 msgid "An index is of one column, and many threads use it at once. It does not ask the KMS again. A missing value is `NULL` in both columns, and the program sees to it: a `value` of `NULL` with a length of 0 is the empty text, which has a fingerprint. To add it to a column with data, or to change its key: [the steps](1)."
-msgstr ""
+msgstr "Un index est d'une seule colonne, et de nombreux threads l'utilisent à la fois. Il n'interroge plus le KMS. Une valeur absente est `NULL` dans les deux colonnes, et c'est au programme d'y veiller : une `value` à `NULL` avec une longueur de 0 est le texte vide, qui a une empreinte. Pour l'ajouter à une colonne qui a des données, ou pour changer sa clé : [les étapes](1)."
 
 #: docs/c/envelope.md
 msgid "Each is a function that takes the envelope. Call them before the envelope is shared between threads."
-msgstr ""
+msgstr "Chacun est une fonction qui prend l'enveloppe. Appelez-les avant que l'enveloppe soit partagée entre threads."
 
 #: docs/c/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and `time_ms` milliseconds. Zero for either turns it off."
-msgstr ""
+msgstr "Une seule clé de données pour jusqu'à `messages` messages (2^32 au plus) et `time_ms` millisecondes. Zéro pour l'un ou l'autre la désactive."
 
 #: docs/c/envelope.md
 msgid "Keeps up to `entries` opened data keys, each for `time_ms` milliseconds. Zero for either turns it off."
-msgstr ""
+msgstr "Garde jusqu'à `entries` clés de données ouvertes, chacune pendant `time_ms` millisecondes. Zéro pour l'un ou l'autre le désactive."
 
 #: docs/c/envelope.md
 msgid "A `time_ms` of a program that counts in something smaller has to be rounded up: 0 is off. The numbers of the table are constants: `KMIP_ENVELOPE_SEGMENT_SIZE`, `KMIP_ENVELOPE_MIN_SEGMENT_SIZE`, `KMIP_ENVELOPE_MAX_SEGMENT_SIZE`, `KMIP_ENVELOPE_REUSE_BYTES`, `KMIP_ENVELOPE_MAX_REUSE_MESSAGES` and `KMIP_ENVELOPE_MAX_REUSE_BYTES`. `kmip_envelope_key(envelope)` is the identifier of the KMS key it seals with, a `kmip_id` lent by the envelope. All are from 1.4.0 on."
-msgstr ""
+msgstr "Le `time_ms` d'un programme qui compte dans quelque chose de plus petit doit être arrondi au-dessus : 0 désactive. Les nombres du tableau sont des constantes : `KMIP_ENVELOPE_SEGMENT_SIZE`, `KMIP_ENVELOPE_MIN_SEGMENT_SIZE`, `KMIP_ENVELOPE_MAX_SEGMENT_SIZE`, `KMIP_ENVELOPE_REUSE_BYTES`, `KMIP_ENVELOPE_MAX_REUSE_MESSAGES` et `KMIP_ENVELOPE_MAX_REUSE_BYTES`. `kmip_envelope_key(envelope)` est l'identifiant de la clé du KMS avec laquelle elle scelle, un `kmip_id` que prête l'enveloppe. Tout cela est à partir de la 1.4.0."
 
 #: docs/c/envelope.md
 msgid "**While a data key is reused or cached, a KMS key that was revoked goes on working**, until the time given passes. `kmip_envelope_clear_data_keys` (from 1.3.0 on) erases the data keys kept, so that the next call asks the KMS. Unlike the settings, any thread may call it. What else these settings cost, and how to choose the numbers, is in [envelope.md](1)."
-msgstr ""
+msgstr "**Tant qu'une clé de données est réutilisée ou en cache, une clé du KMS révoquée continue de fonctionner**, jusqu'à la fin de la durée donnée. `kmip_envelope_clear_data_keys` (à partir de la 1.3.0) efface les clés de données conservées, pour que l'appel suivant interroge le KMS. Contrairement aux paramètres, n'importe quel thread peut l'appeler. Ce que coûtent par ailleurs ces paramètres, et comment choisir les nombres, est dans [envelope.md](1)."
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_seal_stream` and `kmip_envelope_open_stream` work a segment at a time. They read through a function of yours, a `kmip_read_function`, and write through another, a `kmip_write_function`. Each is given a context pointer of yours. It returns 0, or any other number to fail the call (`KMIP_STATUS_CONFIGURATION`). The one that writes takes all the bytes it is given or fails: it cannot say that it took a part, so one that writes to a socket or a pipe goes round until it has written them all."
-msgstr ""
+msgstr "`kmip_envelope_seal_stream` et `kmip_envelope_open_stream` travaillent un segment à la fois. Elles lisent par une fonction à vous, une `kmip_read_function`, et écrivent par une autre, une `kmip_write_function`. Chacune reçoit un pointeur de contexte à vous. Elle renvoie 0, ou tout autre nombre pour faire échouer l'appel (`KMIP_STATUS_CONFIGURATION`). Celle qui écrit prend tous les octets qu'on lui donne ou échoue : elle ne peut pas dire qu'elle en a pris une partie ; celle qui écrit dans un socket ou un pipe recommence donc jusqu'à les avoir tous écrits."
 
 #: docs/c/envelope.md
 msgid "**Opening a stream writes data before its end is verified.** Each segment is authenticated before it is written, but data cut short is found only at the end: when `kmip_envelope_open_stream` fails, discard everything it wrote."
-msgstr ""
+msgstr "**`kmip_envelope_open_stream` écrit des données avant que leur fin soit vérifiée** : chaque segment est authentifié avant d'être écrit, mais des données coupées ne se découvrent qu'à la fin. Quand elle échoue, jetez tout ce qu'elle a écrit."
 
 #: docs/c/envelope.md
 msgid "`KMIP_STATUS_OK` says that your function took the bytes. A `FILE` may still hold the last of them: check that `fclose(out)` returns 0 before you trust the file."
-msgstr ""
+msgstr "`KMIP_STATUS_OK` dit que votre fonction a pris les octets. Un `FILE` peut encore en détenir les derniers : vérifiez que `fclose(out)` renvoie 0 avant de vous fier au fichier."
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_seal_file` and `kmip_envelope_open_file` take two paths: the source and the target. The target is written whole or not at all: the bytes go to a new file beside it, renamed only at the end. When opening, only its owner can read that new file (on Unix), and a failure removes it and leaves the target as it was. One failure comes later, on Unix: the rename that cannot be written to the disk. Its error says that the target was replaced ([more](1))."
-msgstr ""
+msgstr "`kmip_envelope_seal_file` et `kmip_envelope_open_file` prennent deux chemins : la source et la cible. La cible est écrite en entier ou pas du tout : les octets vont dans un nouveau fichier à côté d'elle, renommé seulement à la fin. À l'ouverture, seul son propriétaire peut lire ce nouveau fichier (sous Unix), et un échec le supprime et laisse la cible telle qu'elle était. Un seul échec vient plus tard, sous Unix : celui du renommage qui ne peut pas être écrit sur le disque. Son erreur dit que la cible a été remplacée ([plus de détails](1))."
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_rewrap` gives the same sealed data for another KMS key. The KMS decrypts the data key with the old key and encrypts it with the new one. Only the key part changes: the data is copied, not decrypted, and the context is not needed. The old key must be one the envelope accepts."
-msgstr ""
+msgstr "`kmip_envelope_rewrap` donne les mêmes données scellées pour une autre clé du KMS. Le KMS déchiffre la clé de données avec l'ancienne clé et la chiffre avec la nouvelle. Seule la partie de la clé change : les données sont copiées, pas déchiffrées, et le contexte n'est pas nécessaire. L'ancienne clé doit être une de celles que l'enveloppe accepte."
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_rewrap_file` does it for a file. The target may be the source."
-msgstr ""
+msgstr "`kmip_envelope_rewrap_file` le fait pour un fichier. La cible peut être la source."
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_rewrap_files` (from 1.2.0 on) moves many sealed files to the envelope's own key, in place:"
-msgstr ""
+msgstr "`kmip_envelope_rewrap_files` (à partir de la 1.2.0) fait passer de nombreux fichiers scellés à la clé propre à l'enveloppe, sur place :"
 
 #: docs/c/envelope.md
 msgid "A file already under that key is left alone. The others must be under a key the envelope accepts."
-msgstr ""
+msgstr "Un fichier déjà sous cette clé est laissé tel quel. Les autres doivent être sous une clé qu'accepte l'enveloppe."
 
 #: docs/c/envelope.md
 msgid "The header of each file is read, every time. So after a stop you run it again and it goes on where it was."
-msgstr ""
+msgstr "L'en-tête de chaque fichier est lu, à chaque fois. Après un arrêt, vous l'exécutez donc de nouveau et elle continue où elle en était."
 
 #: docs/c/envelope.md
 msgid "A file that fails is in the report with its error, and the other files still move. The error is lent with the report: never free it."
-msgstr ""
+msgstr "Un fichier qui échoue est dans le rapport avec son erreur, et les autres fichiers passent quand même. L'erreur est prêtée avec le rapport : ne la libérez jamais."
 
 #: docs/c/envelope.md
 msgid "What the file keeps, and what to check before you destroy the old key: [envelope.md](1)."
-msgstr ""
+msgstr "Ce que garde le fichier, et ce qu'il faut vérifier avant de détruire l'ancienne clé : [envelope.md](1)."
 
 #: docs/c/envelope.md
 msgid "`kmip_envelope_info` (bytes) and `kmip_envelope_info_file` (a path) read the header without the KMS. They give a `kmip_sealed_info`, freed with `kmip_sealed_info_free`: the KMS key the data names (`key`), `segment_size`, `header_size`, `sealed_size` and `plaintext_size`. Nothing of it is authenticated until the data is opened."
-msgstr ""
+msgstr "`kmip_envelope_info` (des octets) et `kmip_envelope_info_file` (un chemin) lisent l'en-tête sans le KMS. Elles donnent un `kmip_sealed_info`, qui se libère avec `kmip_sealed_info_free` : la clé du KMS que nomment les données (`key`), `segment_size`, `header_size`, `sealed_size` et `plaintext_size`. Rien n'en est authentifié avant l'ouverture des données."
 
 #: docs/c/safety.md
 msgid "What is safe: threads, callbacks, closing, secrets"
-msgstr ""
+msgstr "Ce qui est sûr : threads, callbacks, fermeture, secrets"
 
 #: docs/c/safety.md
 msgid "Part of the [C guide](1). What a program may rely on, and what it may not. The compiler checks none of this in C: these are the rules of the header, and the tests of the library keep them ([how it is tested](2))."
-msgstr ""
+msgstr "Fait partie du [guide de C](1). Ce sur quoi un programme peut compter, et ce sur quoi il ne peut pas. Le compilateur ne vérifie rien de cela en C : ce sont les règles du header, et les tests de la bibliothèque les respectent ([comment elle est testée](2))."
 
 #: docs/c/safety.md
 msgid "One connection, one request at a time: **one thread at a time**. It may be used by one thread and later by another; it must not be used by two at once. The library does not lock it."
-msgstr ""
+msgstr "Une connexion, une requête à la fois : **un seul thread à la fois**. Il peut être utilisé par un thread et plus tard par un autre ; il ne doit pas l'être par deux à la fois. La bibliothèque ne le verrouille pas."
 
 #: docs/c/safety.md
 msgid "Shared. Any thread may call `kmip_pool_get`, `kmip_pool_try_get`, `kmip_pool_size`, `kmip_pool_idle` and `kmip_pool_in_use` at any time. A client it lends is a `kmip_client`: for one thread at a time."
-msgstr ""
+msgstr "Partagé. N'importe quel thread peut appeler `kmip_pool_get`, `kmip_pool_try_get`, `kmip_pool_size`, `kmip_pool_idle` et `kmip_pool_in_use` à tout moment. Un client qu'il prête est un `kmip_client` : pour un seul thread à la fois."
 
 #: docs/c/safety.md
 msgid "Shared. Any thread may give it requests, and [change it](1)."
-msgstr ""
+msgstr "Partagé. N'importe quel thread peut lui donner des requêtes, et [le changer](1)."
 
 #: docs/c/safety.md
 msgid "Given back once, from any thread."
-msgstr ""
+msgstr "Se rend une seule fois, depuis n'importe quel thread."
 
 #: docs/c/safety.md
 msgid "Shared: several threads may wait in `kmip_listener_accept`."
-msgstr ""
+msgstr "Partagé : plusieurs threads peuvent attendre dans `kmip_listener_accept`."
 
 #: docs/c/safety.md
 msgid "One thread at a time, but any thread may call `kmip_connection_close`, `kmip_connection_peer` and `kmip_connection_peer_certificate`, also while another is in `kmip_connection_serve` (the last two from 1.3.0 on)."
-msgstr ""
+msgstr "Un seul thread à la fois, mais n'importe quel thread peut appeler `kmip_connection_close`, `kmip_connection_peer` et `kmip_connection_peer_certificate`, même pendant qu'un autre est dans `kmip_connection_serve` (les deux dernières à partir de la 1.3.0)."
 
 #: docs/c/safety.md
 msgid "Shared, each thread with its own client, once its settings are made: they must not change while another thread uses it. Any thread may call `kmip_envelope_clear_data_keys`."
-msgstr ""
+msgstr "Partagée, chaque thread avec son propre client, une fois ses paramètres fixés : ils ne doivent pas changer pendant qu'un autre thread l'utilise. N'importe quel thread peut appeler `kmip_envelope_clear_data_keys`."
 
 #: docs/c/safety.md
 msgid "Shared: they do not change. Each thread signs with its own client."
-msgstr ""
+msgstr "Partagées : elles ne changent pas. Chaque thread signe avec son propre client."
 
 #: docs/c/safety.md
 msgid "The two clients of `kmip_transfer`"
-msgstr ""
+msgstr "Les deux clients de `kmip_transfer`"
 
 #: docs/c/safety.md
 msgid "One thread at a time, as any client: no other thread uses them until it returns."
-msgstr ""
+msgstr "Un seul thread à la fois, comme tout client : aucun autre thread ne les utilise jusqu'à ce qu'elle se termine."
 
 #: docs/c/safety.md
 msgid "One thread at a time. A batch uses its client: while one thread uses the batch, no other uses that client."
-msgstr ""
+msgstr "Un seul thread à la fois. Un lot utilise son client : pendant qu'un thread utilise le lot, aucun autre n'utilise ce client."
 
 #: docs/c/safety.md
 msgid "One thread at a time while they are being changed. They are plain data with no lock: several threads may read one that nobody changes."
-msgstr ""
+msgstr "Un seul thread à la fois pendant qu'on les change. Ce sont de simples données sans verrou : plusieurs threads peuvent lire celles que personne ne change."
 
 #: docs/c/safety.md
 msgid "A response, a `kmip_error`, a `kmip_buffer`"
-msgstr ""
+msgstr "Une réponse, une `kmip_error`, un `kmip_buffer`"
 
 #: docs/c/safety.md
 msgid "Plain data that depends on nothing else: it can be handed to another thread, and freed there."
-msgstr ""
+msgstr "De simples données qui ne dépendent de rien d'autre : elles peuvent être passées à un autre thread, et y être libérées."
 
 #: docs/c/safety.md
 msgid "The functions without an object (`kmip_value_name`, `kmip_item_text`, `kmip_vendor_tag`...)"
-msgstr ""
+msgstr "Les fonctions sans objet (`kmip_value_name`, `kmip_item_text`, `kmip_vendor_tag`...)"
 
 #: docs/c/safety.md
 msgid "From any thread."
-msgstr ""
+msgstr "Depuis n'importe quel thread."
 
 #: docs/c/safety.md
 msgid "To use the server from several threads, use a pool, not one client and a mutex: a pool opens more than one connection, and a thread that waits for the server does not hold the others back ([pools](1))."
-msgstr ""
+msgstr "Pour utiliser le serveur depuis plusieurs threads, utilisez un pool, pas un seul client et un mutex : un pool ouvre plus d'une connexion, et un thread qui attend le serveur ne retient pas les autres ([pools](1))."
 
 #: docs/c/safety.md
 msgid "There is nothing to initialise before the first call and nothing to clean up after the last: OpenSSL initialises itself, and each asynchronous pool starts and stops a thread of its own. Two parts of a program that both use the library share two things: the logs (`kmip_log_set`) and the server profiles loaded (`kmip_profile_load_file`)."
-msgstr ""
+msgstr "Il n'y a rien à initialiser avant le premier appel ni rien à nettoyer après le dernier : OpenSSL s'initialise lui-même, et chaque pool asynchrone démarre et arrête un thread à lui. Deux parties d'un programme qui utilisent toutes deux la bibliothèque partagent deux choses : les logs (`kmip_log_set`) et les profils de serveur chargés (`kmip_profile_load_file`)."
 
 #: docs/c/safety.md
 msgid "The library does not change what the program does with signals. A server that goes away while a request is in flight is `KMIP_STATUS_CONNECTION`, not a `SIGPIPE` (checked on Linux)."
-msgstr ""
+msgstr "La bibliothèque ne change pas ce que fait le programme des signaux. Un serveur qui disparaît pendant qu'une requête est en cours est `KMIP_STATUS_CONNECTION`, pas un `SIGPIPE` (vérifié sous Linux)."
 
 #: docs/c/safety.md
 msgid "Callbacks, and how long they must live"
-msgstr ""
+msgstr "Les callbacks, et combien de temps ils doivent vivre"
 
 #: docs/c/safety.md
 msgid "Nine kinds of function of the program are called by the library. For each of them: the function, and the `user` pointer given with it, must stay valid for as long as the table says; what the function is called with is lent, and lives only during the call ([what is lent](1))."
-msgstr ""
+msgstr "La bibliothèque appelle neuf sortes de fonctions du programme. Pour chacune : la fonction, et le pointeur `user` donné avec elle, doivent rester valides aussi longtemps que le dit le tableau ; ce avec quoi la fonction est appelée est prêté, et ne vit que pendant l'appel ([ce qui est prêté](1))."
 
 #: docs/c/safety.md
 msgid "Called on"
-msgstr ""
+msgstr "Appelée dans"
 
 #: docs/c/safety.md
 msgid "Must stay valid until"
-msgstr ""
+msgstr "Doit rester valide jusqu'à ce que"
 
 #: docs/c/safety.md
 msgid "A trace (`kmip_trace_function`)"
-msgstr ""
+msgstr "Une trace (`kmip_trace_function`)"
 
 #: docs/c/safety.md
 msgid "The thread that makes the request; with a pool, any of its threads, perhaps several at once; with an asynchronous pool, the pool's thread."
-msgstr ""
+msgstr "Le thread qui fait la requête ; avec un pool, n'importe lequel de ses threads, peut-être plusieurs à la fois ; avec un pool asynchrone, le thread du pool."
 
 #: docs/c/safety.md
 msgid "The client or the pool is freed. For a client of a pool changed with `kmip_client_set_trace`: until `kmip_client_free` returns. For one replaced with `kmip_async_pool_set_trace`: until every request sent before that has completed ([changing the pool](1))."
-msgstr ""
+msgstr "Le client ou le pool soit libéré. Pour un client d'un pool changé avec `kmip_client_set_trace` : jusqu'à la fin de `kmip_client_free`. Pour celle remplacée avec `kmip_async_pool_set_trace` : jusqu'à ce que toutes les requêtes envoyées avant aient fini ([changer le pool](1))."
 
 #: docs/c/safety.md
 msgid "A request hook (`kmip_request_hook`)"
-msgstr ""
+msgstr "Un hook de requêtes (`kmip_request_hook`)"
 
 #: docs/c/safety.md
 msgid "The thread that makes the request, before anything is sent; with a pool, any of its threads, perhaps several at once; with an asynchronous pool, the pool's thread, and the one that calls `kmip_async_request_validate` or `kmip_async_request_preview`."
-msgstr ""
+msgstr "Le thread qui fait la requête, avant tout envoi ; avec un pool, n'importe lequel de ses threads, peut-être plusieurs à la fois ; avec un pool asynchrone, le thread du pool, et celui qui appelle `kmip_async_request_validate` ou `kmip_async_request_preview`."
 
 #: docs/c/safety.md
 msgid "As a trace; one replaced on an asynchronous pool, also until those two calls in progress have returned."
-msgstr ""
+msgstr "Comme pour une trace ; pour celui remplacé sur un pool asynchrone, aussi jusqu'à la fin de ces deux appels en cours."
 
 #: docs/c/safety.md
 msgid "A completion (`kmip_completion`, `kmip_batch_completion`)"
-msgstr ""
+msgstr "Une fonction de complétion (`kmip_completion`, `kmip_batch_completion`)"
 
 #: docs/c/safety.md
 msgid "`kmip_async_send`, `kmip_async_batch_send` and the functions like them"
-msgstr ""
+msgstr "`kmip_async_send`, `kmip_async_batch_send` et les fonctions semblables"
 
 #: docs/c/safety.md
 msgid "The thread of the asynchronous pool, once per request."
-msgstr ""
+msgstr "Le thread du pool asynchrone, une fois par requête."
 
 #: docs/c/safety.md
 msgid "It has been called, or the call that was given it failed."
-msgstr ""
+msgstr "Elle ait été appelée, ou que l'appel à qui elle a été donnée ait échoué."
 
 #: docs/c/safety.md
 msgid "A transport (`kmip_transport`: `exchange`, `close`)"
-msgstr ""
+msgstr "Un transport (`kmip_transport` : `exchange`, `close`)"
 
 #: docs/c/safety.md
 msgid "The thread that uses the client."
-msgstr ""
+msgstr "Le thread qui utilise le client."
 
 #: docs/c/safety.md
 msgid "`close` has been called: it is the last call."
-msgstr ""
+msgstr "`close` ait été appelée : c'est le dernier appel."
 
 #: docs/c/safety.md
 msgid "An asynchronous transport (`kmip_async_transport`: `exchange`, `close`)"
-msgstr ""
+msgstr "Un transport asynchrone (`kmip_async_transport` : `exchange`, `close`)"
 
 #: docs/c/safety.md
 msgid "The thread of the asynchronous pool; `close` also on the thread that frees or makes the pool."
-msgstr ""
+msgstr "Le thread du pool asynchrone ; `close` aussi dans le thread qui libère ou construit le pool."
 
 #: docs/c/safety.md
 msgid "A handler (`kmip_handler`: `on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions`)"
-msgstr ""
+msgstr "Un handler (`kmip_handler` : `on_put`, `on_notify`, `on_query`, `on_message`, `on_message_extensions`)"
 
 #: docs/c/safety.md
 msgid "The thread that is inside that function."
-msgstr ""
+msgstr "Le thread qui est à l'intérieur de cette fonction."
 
 #: docs/c/safety.md
 msgid "That function returns. The structure itself is read only during the call."
-msgstr ""
+msgstr "Cette fonction se termine. La structure elle-même n'est lue que pendant l'appel."
 
 #: docs/c/safety.md
 msgid "A log function (`kmip_log_function`)"
-msgstr ""
+msgstr "Une fonction de log (`kmip_log_function`)"
 
 #: docs/c/safety.md
 msgid "Any thread, perhaps several at once."
-msgstr ""
+msgstr "N'importe quel thread, peut-être plusieurs à la fois."
 
 #: docs/c/safety.md
 msgid "A later `kmip_log_set`, called from outside the function, returns: it waits for the calls in progress ([the library's logs](1))."
-msgstr ""
+msgstr "Un `kmip_log_set` ultérieur, appelé de l'extérieur de la fonction, se termine : il attend les appels en cours ([les logs de la bibliothèque](1))."
 
 #: docs/c/safety.md
 msgid "The progress of a probe (`kmip_probe_progress`)"
-msgstr ""
+msgstr "La progression d'une sonde (`kmip_probe_progress`)"
 
 #: docs/c/safety.md
 msgid "The thread that called `kmip_probe_run`, before each request of the measuring."
-msgstr ""
+msgstr "Le thread qui a appelé `kmip_probe_run`, avant chaque requête de la mesure."
 
 #: docs/c/safety.md
 msgid "`kmip_probe_run` returns ([the probe](1))."
-msgstr ""
+msgstr "`kmip_probe_run` se termine ([la sonde](1))."
 
 #: docs/c/safety.md
 msgid "The functions of a stream (`kmip_read_function`, `kmip_write_function`)"
-msgstr ""
+msgstr "Les fonctions d'un flux (`kmip_read_function`, `kmip_write_function`)"
 
 #: docs/c/safety.md
 msgid "That function returns ([streams](1))."
-msgstr ""
+msgstr "Cette fonction se termine ([flux](1))."
 
 #: docs/c/safety.md
 msgid "What every one of them must respect:"
-msgstr ""
+msgstr "Ce que chacune doit respecter :"
 
 #: docs/c/safety.md
 msgid "**Do not free the object that is calling.** A completion function must not call `kmip_async_pool_free`, nor may a trace function, a request hook or a transport of that pool; a trace function must not free its client."
-msgstr ""
+msgstr "**Ne libérez pas l'objet qui appelle.** Une fonction de complétion ne doit pas appeler `kmip_async_pool_free`, pas plus qu'une fonction de trace, un hook de requêtes ou un transport de ce pool ; une fonction de trace ne doit pas libérer son client."
 
 #: docs/c/safety.md
 msgid "**Do not use the client that is calling.** A trace function, a request hook or a transport is called in the middle of a request of that client."
-msgstr ""
+msgstr "**N'utilisez pas le client qui appelle.** Une fonction de trace, un hook de requêtes ou un transport est appelé au milieu d'une requête de ce client."
 
 #: docs/c/safety.md
 msgid "**Do not unwind through the library.** A C++ exception or a `longjmp` that leaves a callback crosses frames of Rust: that is undefined. Catch inside the callback."
-msgstr ""
+msgstr "**Ne déroulez pas la pile à travers la bibliothèque.** Une exception de C++ ou un `longjmp` qui sort d'un callback traverse des trames de Rust : c'est indéfini. Interceptez à l'intérieur du callback."
 
 #: docs/c/safety.md
 msgid "**Return soon from a completion function**, and from the `exchange` of an asynchronous transport. The asynchronous pool has one thread: while a function runs on it, no other answer is delivered. Giving the pool another request from inside a completion is allowed, and is how one request follows another ([pools](1))."
-msgstr ""
+msgstr "**Terminez vite une fonction de complétion**, et l'`exchange` d'un transport asynchrone. Le pool asynchrone a un seul thread : pendant qu'une fonction s'y exécute, aucune autre réponse n'est remise. Donner au pool une autre requête depuis l'intérieur d'une fonction de complétion est permis, et c'est ainsi qu'une requête en suit une autre ([pools](1))."
 
 #: docs/c/safety.md
 msgid "Every function that talks to a server blocks its thread until the answer arrives or the wait ends: `kmip_connect`, every `kmip_<operation>`, `kmip_send`, `kmip_batch_send`, `kmip_pool_get` when the pool is busy. Each read and each write waits at most `timeout_ms` (30 seconds unless told otherwise), so a call can take longer than one timeout: connecting, writing and reading are separate waits, and a retry starts again. `exchange_timeout_ms` bounds one whole exchange, writing the request and reading all of its response: 120 seconds by default; negative, no bound beyond `timeout_ms` for each read and write. To bound a whole call, keep it, use a `kmip_retry` of zero attempts, and set `connect_timeout_ms` too: opening again a connection that was lost happens before the exchange, outside `exchange_timeout_ms` ([timeouts](1))."
-msgstr ""
+msgstr "Toute fonction qui parle à un serveur bloque son thread jusqu'à ce que la réponse arrive ou que l'attente finisse : `kmip_connect`, chaque `kmip_<operation>`, `kmip_send`, `kmip_batch_send`, `kmip_pool_get` quand le pool est occupé. Chaque lecture et chaque écriture attend au plus `timeout_ms` (30 secondes sauf indication contraire) ; un appel peut donc prendre plus longtemps qu'un seul délai : se connecter, écrire et lire sont des attentes séparées, et un nouvel essai recommence. `exchange_timeout_ms` borne un échange entier, écrire la requête et lire toute sa réponse : 120 secondes par défaut ; négatif, aucune borne au-delà de `timeout_ms` pour chaque lecture et chaque écriture. Pour borner un appel entier, gardez-le, utilisez une `kmip_retry` à zéro tentative, et fixez aussi `connect_timeout_ms` : rouvrir une connexion perdue se fait avant l'échange, hors d'`exchange_timeout_ms` ([délais d'attente](1))."
 
 #: docs/c/safety.md
 msgid "Two functions wait without limit unless told otherwise: `kmip_pool_get` (until `pool_wait_ms`, which is forever by default) and `kmip_async_pool_free` (until every request given has been answered). `kmip_listener_accept` waits 5 minutes by default (`accept_timeout_ms`; negative is forever, and `KMIP_NO_WAIT` not at all), and `kmip_listener_close` or `kmip_listener_free` from another thread interrupts it within a few milliseconds ([stopping](1)). `kmip_connection_serve` waits `timeout_ms` for each message and `message_timeout_ms` for the whole of one, and so does `kmip_connection_receive`; `kmip_connection_close` from another thread, or from a function of the handler, ends it."
-msgstr ""
+msgstr "Deux fonctions attendent sans limite sauf indication contraire : `kmip_pool_get` (jusqu'à `pool_wait_ms`, qui est sans fin par défaut) et `kmip_async_pool_free` (jusqu'à ce qu'il ait été répondu à toutes les requêtes données). `kmip_listener_accept` attend 5 minutes par défaut (`accept_timeout_ms` ; négatif est pour toujours, et `KMIP_NO_WAIT` pas du tout), et `kmip_listener_close` ou `kmip_listener_free` depuis un autre thread l'interrompt en quelques millisecondes ([arrêter](1)). `kmip_connection_serve` attend `timeout_ms` pour chaque message et `message_timeout_ms` pour un message entier, et `kmip_connection_receive` aussi ; `kmip_connection_close` depuis un autre thread, ou depuis une fonction du handler, la termine."
 
 #: docs/c/safety.md
 msgid "A request in flight of a `kmip_async_pool` can be cancelled ([how](1)); one of a `kmip_client`, lent by a `kmip_pool` or not, cannot."
-msgstr ""
+msgstr "Une requête en cours d'un `kmip_async_pool` peut être annulée ([comment](1)) ; celle d'un `kmip_client`, prêté par un `kmip_pool` ou non, ne le peut pas."
 
 #: docs/c/safety.md
 msgid "Freed"
-msgstr ""
+msgstr "Libéré"
 
 #: docs/c/safety.md
 msgid "A `kmip_client` from `kmip_connect`"
-msgstr ""
+msgstr "Un `kmip_client` de `kmip_connect`"
 
 #: docs/c/safety.md
 msgid "The connection is closed."
-msgstr ""
+msgstr "La connexion est fermée."
 
 #: docs/c/safety.md
 msgid "A `kmip_client` from a pool"
-msgstr ""
+msgstr "Un `kmip_client` d'un pool"
 
 #: docs/c/safety.md
 msgid "It goes back to the pool, with what was changed on it undone. The connection stays open."
-msgstr ""
+msgstr "Il retourne dans le pool, et ce qui y a été changé est défait. La connexion reste ouverte."
 
 #: docs/c/safety.md
 msgid "A `kmip_client` from `kmip_client_over`"
-msgstr ""
+msgstr "Un `kmip_client` de `kmip_client_over`"
 
 #: docs/c/safety.md
 msgid "The transport's `close` is called."
-msgstr ""
+msgstr "La `close` du transport est appelée."
 
 #: docs/c/safety.md
 msgid "A `kmip_async_pool` from `kmip_async_pool_over`"
-msgstr ""
+msgstr "Un `kmip_async_pool` de `kmip_async_pool_over`"
 
 #: docs/c/safety.md
 msgid "As any `kmip_async_pool`; the transport's `close` is called, unless it was."
-msgstr ""
+msgstr "Comme tout `kmip_async_pool` ; la `close` du transport est appelée, sauf si elle l'a déjà été."
 
 #: docs/c/safety.md
 msgid "Its connections are closed, and the clients it lent: each is still to be freed, before or after."
-msgstr ""
+msgstr "Ses connexions sont fermées, et les clients qu'il a prêtés : chacun reste à libérer, avant ou après."
 
 #: docs/c/safety.md
 msgid "It waits until every request has been answered and its function has returned, then closes the connections and stops its thread."
-msgstr ""
+msgstr "Elle attend qu'il ait été répondu à toutes les requêtes et que leur fonction se soit terminée, puis ferme les connexions et arrête son thread."
 
 #: docs/c/safety.md
 msgid "It stops listening. A thread inside `kmip_listener_accept` with it is interrupted (`KMIP_STATUS_LISTENER_CLOSED`), and the free waits for that call to return; no thread may start one after the free. A connection it accepted is separate, and lives on."
-msgstr ""
+msgstr "Il cesse d'écouter. Un thread à l'intérieur de `kmip_listener_accept` avec lui est interrompu (`KMIP_STATUS_LISTENER_CLOSED`), et la libération attend la fin de cet appel ; aucun thread ne peut en commencer un après la libération. Une connexion qu'il a acceptée est à part, et continue de vivre."
 
 #: docs/c/safety.md
 msgid "Nothing is sent. A batch is sent through its client, so the client is freed after the last use of the batch."
-msgstr ""
+msgstr "Rien n'est envoyé. Un lot s'envoie par son client : le client se libère donc après la dernière utilisation du lot."
 
 #: docs/c/safety.md
 msgid "A response, a `kmip_buffer`"
-msgstr ""
+msgstr "Une réponse, un `kmip_buffer`"
 
 #: docs/c/safety.md
 msgid "The bytes are overwritten with zeros, then freed ([below](1))."
-msgstr ""
+msgstr "Les octets sont écrasés par des zéros, puis libérés ([ci-dessous](1))."
 
 #: docs/c/safety.md
 msgid "The order that is always right is the reverse of the order things were made in. A program that ends without freeing anything closes its sockets as any process does; the server sees the connection end."
-msgstr ""
+msgstr "L'ordre qui est toujours bon est l'inverse de celui dans lequel les choses ont été construites. Un programme qui finit sans rien libérer ferme ses sockets comme le fait n'importe quel processus ; le serveur voit la connexion finir."
 
 #: docs/c/safety.md
 msgid "Everything read from the network is bounded, and what is wrong with it becomes a status:"
-msgstr ""
+msgstr "Tout ce qui est lu du réseau est borné, et ce qui ne va pas devient un statut :"
 
 #: docs/c/safety.md
 msgid "A response larger than `max_message_size` (16 MiB) or nested deeper than `max_depth` (64 levels) is refused before memory is set aside for it. No depth above 128 is accepted, whatever `max_depth` says, so that a message cannot overflow the stack that reads it. A thread that calls the library should have 320 KB of stack free ([what each call uses](1)); on Windows the functions commit them."
-msgstr ""
+msgstr "Une réponse plus grande que `max_message_size` (16 MiB) ou imbriquée plus profondément que `max_depth` (64 niveaux) est refusée avant que de la mémoire lui soit réservée. Aucune profondeur supérieure à 128 n'est acceptée, quoi que dise `max_depth`, pour qu'un message ne puisse pas faire déborder la pile qui le lit. Un thread qui appelle la bibliothèque devrait avoir 320 KB de pile libres ([ce qu'utilise chaque appel](1)) ; sous Windows, les fonctions les réservent."
 
 #: docs/c/safety.md
 msgid "A response that is not valid KMIP is `KMIP_STATUS_INVALID_RESPONSE`, never skipped over in silence."
-msgstr ""
+msgstr "Une réponse qui n'est pas du KMIP valide est `KMIP_STATUS_INVALID_RESPONSE`, jamais sautée en silence."
 
 #: docs/c/safety.md
 msgid "The server's certificate is verified, and its name, unless the program sets `insecure_skip_verification`."
-msgstr ""
+msgstr "Le certificat du serveur est vérifié, et son nom aussi, sauf si le programme fixe `insecure_skip_verification`."
 
 #: docs/c/safety.md
 msgid "The parsers are the Rust library's, and are fuzzed ([what is read from the network](1))."
-msgstr ""
+msgstr "Les analyseurs sont ceux de la bibliothèque Rust, et passent par du fuzzing ([ce qui est lu du réseau](1))."
 
 #: docs/c/safety.md
 msgid "What a program can make the library do"
-msgstr ""
+msgstr "Ce qu'un programme peut faire faire à la bibliothèque"
 
 #: docs/c/safety.md
 msgid "The library checks what it can of what it is given: a null pointer where one is required, a structure whose `size` is not set, text that is not UTF-8 and a number that names nothing are `KMIP_STATUS_INVALID_ARGUMENT`, not a crash. A function that sends checks all of them, the places for its answer too, before anything is sent: such a refusal never leaves a request half done on the server."
-msgstr ""
+msgstr "La bibliothèque vérifie ce qu'elle peut de ce qu'on lui donne : un pointeur null là où il en faut un, une structure dont la `size` n'est pas fixée, un texte qui n'est pas UTF-8 et un nombre qui ne nomme rien sont `KMIP_STATUS_INVALID_ARGUMENT`, pas un plantage. Une fonction qui envoie les vérifie tous, les places pour sa réponse aussi, avant tout envoi : un tel refus ne laisse jamais une requête à moitié faite sur le serveur."
 
 #: docs/c/safety.md
 msgid "A panic inside the library (a defect) never reaches the program: every function of the header runs inside a guard that catches it, and returns what that function returns when it has nothing to work on."
-msgstr ""
+msgstr "Un panic à l'intérieur de la bibliothèque (un défaut) n'arrive jamais au programme : chaque fonction du header s'exécute à l'intérieur d'une garde qui l'intercepte, et renvoie ce que renvoie cette fonction quand elle n'a rien avec quoi travailler."
 
 #: docs/c/safety.md
 msgid "The function returns"
-msgstr ""
+msgstr "La fonction renvoie"
 
 #: docs/c/safety.md
 msgid "After a panic"
-msgstr ""
+msgstr "Après un panic"
 
 #: docs/c/safety.md
 msgid "`KMIP_STATUS_INTERNAL`, with an error object (if `error` is not null) whose message says that the library panicked."
-msgstr ""
+msgstr "`KMIP_STATUS_INTERNAL`, avec un objet d'erreur (si `error` n'est pas null) dont le message dit que la bibliothèque a paniqué."
 
 #: docs/c/safety.md
 msgid "A pointer (a handle, a text, an item)"
-msgstr ""
+msgstr "Un pointeur (un handle, un texte, un item)"
 
 #: docs/c/safety.md
 msgid "A number, a `bool`, a `kmip_bytes`"
-msgstr ""
+msgstr "Un nombre, un `bool`, un `kmip_bytes`"
 
 #: docs/c/safety.md
 msgid "0, `false`, no bytes."
-msgstr ""
+msgstr "0, `false`, aucun octet."
 
 #: docs/c/safety.md
 msgid "Nothing (a `_free`, `kmip_reply_set`...)"
-msgstr ""
+msgstr "Rien (un `_free`, `kmip_reply_set`...)"
 
 #: docs/c/safety.md
 msgid "It returns. What it had not done yet is not done: a `_free` leaves the rest of its object unfreed, never freed twice."
-msgstr ""
+msgstr "Elle se termine. Ce qu'elle n'avait pas encore fait n'est pas fait : un `_free` laisse le reste de son objet non libéré, jamais libéré deux fois."
 
 #: docs/c/safety.md
 msgid "A request given to the asynchronous pool"
-msgstr ""
+msgstr "Une requête donnée au pool asynchrone"
 
 #: docs/c/safety.md
 msgid "Its completion function is called with `KMIP_STATUS_INTERNAL`."
-msgstr ""
+msgstr "Sa fonction de complétion est appelée avec `KMIP_STATUS_INTERNAL`."
 
 #: docs/c/safety.md
 msgid "The panic's own message goes to standard error, as Rust prints it. The object the function was working on may be left half changed: free it and make it again."
-msgstr ""
+msgstr "Le message du panic lui-même va dans la sortie d'erreur standard, comme l'affiche Rust. L'objet sur lequel travaillait la fonction est peut-être resté à moitié changé : libérez-le et construisez-le de nouveau."
 
 #: docs/c/safety.md
 msgid "It cannot check the rest, and this is where a C program can break it:"
-msgstr ""
+msgstr "Elle ne peut pas vérifier le reste, et c'est là qu'un programme en C peut la casser :"
 
 #: docs/c/safety.md
 msgid "A pointer that is not null and does not point to what the function expects, or a `len` or `count` larger than what is there."
-msgstr ""
+msgstr "Un pointeur qui n'est pas null et ne pointe pas vers ce qu'attend la fonction, ou un `len` ou un `count` plus grand que ce qu'il y a."
 
 #: docs/c/safety.md
 msgid "An object used after it was freed, or freed twice."
-msgstr ""
+msgstr "Un objet utilisé après sa libération, ou libéré deux fois."
 
 #: docs/c/safety.md
 msgid "A handle or a request structure used by two threads at once."
-msgstr ""
+msgstr "Un handle ou une structure de requête utilisés par deux threads à la fois."
 
 #: docs/c/safety.md
 msgid "A `response` argument that is not the response structure of that operation. `kmip_send` and the functions like it take `void *`, and trust the operation number; the functions named after the operation are checked by the compiler."
-msgstr ""
+msgstr "Un argument `response` qui n'est pas la structure de réponse de cette opération. `kmip_send` et les fonctions semblables prennent un `void *`, et se fient au numéro de l'opération ; les fonctions qui portent le nom de l'opération sont vérifiées par le compilateur."
 
 #: docs/c/safety.md
 msgid "[Memory](1) says which tools find these."
-msgstr ""
+msgstr "[Mémoire](1) dit quels outils trouvent cela."
 
 #: docs/c/safety.md
 msgid "The full account, with what is not erased, is [secrets.md](1). What a C program should know:"
-msgstr ""
+msgstr "Le compte rendu complet, avec ce qui n'est pas effacé, est [secrets.md](1). Ce que devrait savoir un programme en C :"
 
 #: docs/c/safety.md
 msgid "**In memory.** The library overwrites with zeros what it allocated for key material, passwords and the data of cryptographic operations, when the response or the `kmip_buffer` that holds them is freed. It does not erase what `kmip_string_free` frees. What the program holds itself (the buffers it filled a request from, a copy of a field) is the program's to erase; the library copies what it is given and erases its own copy."
-msgstr ""
+msgstr "**En mémoire.** La bibliothèque écrase par des zéros ce qu'elle a alloué pour le matériel des clés, les mots de passe et les données des opérations cryptographiques, à la libération de la réponse ou du `kmip_buffer` qui les contient. Elle n'efface pas ce que libère `kmip_string_free`. Ce que détient le programme lui-même (les tampons à partir desquels il a rempli une requête, une copie d'un champ), c'est au programme de l'effacer ; la bibliothèque copie ce qu'on lui donne et efface sa propre copie."
 
 #: docs/c/safety.md
 msgid "**In text.** A trace event, `kmip_request_preview` and `kmip_item_describe` show every Byte String and Big Integer as its size, and hide passwords. Names and identifiers are shown. A text stays on its line: a line break or another control character is written escaped (`\\n`), so that a text cannot pass for another item."
