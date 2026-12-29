@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Text.Json.Nodes;
 using Xunit;
 
 namespace KmipKit.Agility.Tests;
@@ -43,6 +44,19 @@ public class CommonCasesTest
             string[] lines = csv.Split('\n', StringSplitOptions.RemoveEmptyEntries);
             Assert.Equal(2, lines.Length);
             Assert.Contains(Utf8(row[1]), lines[1]);
+        }
+    }
+
+    [Fact]
+    public void CommonAgilityReportsAsJson()
+    {
+        foreach (string[] row in Rows("agility_reports_as_json"))
+        {
+            using Policy policy = Policy.FromYaml(Utf8(row[1]));
+            KmsReport report = policy.CheckAnswer(
+                Item.Decode(Encoding.Ttlv, Convert.FromHexString(row[2])),
+                row[0] == "2.1" ? KmipVersion.V2_1 : KmipVersion.V3_0);
+            Assert.True(JsonNode.DeepEquals(JsonNode.Parse(Utf8(row[3])), JsonNode.Parse(report.Json!)), report.Json);
         }
     }
 
@@ -219,6 +233,106 @@ public class CommonCasesTest
         Assert.All(
             Rows("agility_serials_of_each_key"),
             row => Assert.Equal(row[3] == "taken", Taken(row[0], row[1], row[2])));
+    }
+
+    /// <summary>Does the task to its end with <paramref name="client"/>.</summary>
+    private static T ByHand<T>(Steps<T> steps, Client client)
+    {
+        for (IReadOnlyList<Step> asked = steps.Next(); asked.Count > 0; asked = steps.Next())
+        {
+            if (asked.Count == 1)
+            {
+                try
+                {
+                    steps.Answer(client.SendRaw(asked[0].Request));
+                }
+                catch (KmipException why)
+                {
+                    steps.Fail(why); // The server may have to refuse it.
+                }
+                continue;
+            }
+            using Batch batch = client.Batch();
+            var answers = new List<Action<BatchResults>>();
+            foreach (Step step in asked)
+            {
+                Receipt added;
+                if (step.Request is DecryptRequest decrypt)
+                {
+                    Receipt<DecryptResponse> receipt = batch.Add(decrypt);
+                    answers.Add(results => steps.Answer(results.Get(receipt)));
+                    added = receipt;
+                }
+                else
+                {
+                    Receipt<EncryptResponse> receipt = batch.Add((EncryptRequest)step.Request);
+                    answers.Add(results => steps.Answer(results.Get(receipt)));
+                    added = receipt;
+                }
+                if (step.Ephemeral)
+                {
+                    batch.Ephemeral(added);
+                }
+            }
+            BatchResults sent = batch.Send();
+            answers.ForEach(answer => answer(sent));
+        }
+        return steps.Result();
+    }
+
+    [Fact]
+    public void CommonAgilityTaskARequestAtATime()
+    {
+        const string Name = "csharp-common-steps";
+        using Connected on = MigrationTest.On();
+        KmipVersion version = on.Client.Version;
+        Encrypted kept = MigrationTest.Kept(on, Name);
+        using Steps<Rotated> steps = on.Guard.RotateSteps(version, "dek", Name);
+        Assert.Throws<InvalidOperationException>(() => steps.Answer(MigrationTest.Gcm()));
+        Step first = Assert.Single(steps.Next());
+        Assert.Throws<InvalidOperationException>(steps.Next);
+        Assert.Throws<InvalidOperationException>(() => steps.Result());
+        steps.Answer(on.Client.SendRaw(first.Request));
+        Rotated rotated = ByHand(steps, on.Client);
+        Id newer = on.Guard.Key(on.Client, Name);
+        Assert.Empty(rotated.Problems);
+        Assert.Equal(newer, rotated.Created.UniqueIdentifier);
+        Assert.NotEqual(newer, kept.Id);
+
+        using Steps<Encrypted?> moving = on.Guard.ReencryptSteps(
+            version, "dek", Name, kept, new ReencryptOptions { CryptographicParameters = MigrationTest.Gcm() });
+        Encrypted again = ByHand(moving, on.Client)!;
+        Assert.Equal((newer, kept.Data.Length), (again.Id, again.Data.Length));
+
+        using Steps<Inventory> listing = Inventory.ReadSteps(version);
+        IReadOnlyList<Step> asked = listing.Next();
+        for (; asked[0].Request is not GetAttributesRequest; asked = listing.Next())
+        {
+            listing.Answer(on.Client.SendRaw(asked[0].Request));
+        }
+        listing.Fail(new InvalidOperationException("not today"));
+        Inventory listed = ByHand(listing, on.Client);
+        Assert.True(listed.Complete);
+        Assert.Equal(["not today"], listed.Keys.Select(key => key.Error).OfType<string>());
+
+        using Steps<Rotated> failed = on.Guard.RotateSteps(version, "dek", Name);
+        Assert.Single(failed.Next());
+        var why = new InvalidOperationException("not today");
+        failed.Fail(why);
+        Assert.Empty(failed.Next());
+        Assert.Same(why, Assert.Throws<InvalidOperationException>(() => failed.Result()));
+
+        Steps<Rotated> closed = on.Guard.RotateSteps(version, "dek", Name);
+        closed.Next();
+        closed.Dispose();
+        Assert.Empty(closed.Next());
+        Assert.ThrowsAny<OperationCanceledException>(() => closed.Result());
+        Assert.Equal(newer, on.Guard.Key(on.Client, Name));
+
+        // What needs no guard, and what a task gives when there is nothing to do.
+        Assert.True(ByHand(Inventory.ReadSteps(version), on.Client).Complete);
+        Assert.True(ByHand(Certificates.ListSteps(version, TimeSpan.Zero), on.Client).Complete);
+        Assert.Null(ByHand(on.Guard.MigrateSteps(version, "dek", Name), on.Client));
     }
 
     [Fact]

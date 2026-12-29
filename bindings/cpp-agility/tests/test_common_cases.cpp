@@ -5,6 +5,8 @@
 
 #include <algorithm>
 #include <chrono>
+#include <functional>
+#include <stdexcept>
 #include <string>
 
 #include <cases.hpp>
@@ -16,6 +18,12 @@ using kmipkit::test::rows;
 using kmipkit::test::unhex;
 
 namespace {
+
+/// The characters of a JSON, which are the same whatever the order of its keys.
+std::string sorted(std::string json) {
+    std::sort(json.begin(), json.end());
+    return json;
+}
 
 Policy orders(const std::string& days) {
     return Policy::from_yaml(
@@ -55,6 +63,122 @@ Item parameters(spec::BlockCipherMode mode) {
     }
     made.random_iv = true;
     return made.to_item();
+}
+
+/// Does the task to its end with `client`.
+template <typename T>
+T by_hand(Steps<T> steps, Client& client) {
+    for (std::vector<Step> asked = steps.next(); !asked.empty(); asked = steps.next()) {
+        if (asked.size() == 1) {
+            try {
+                steps.answer(std::visit(
+                    [&](const auto& request) { return client.send_raw(request); },
+                    asked.front().request));
+            } catch (const Error&) {
+                steps.fail(); // The server may have to refuse it.
+            }
+            continue;
+        }
+        Batch batch = client.batch();
+        std::vector<std::function<void(const BatchResults&)>> answers;
+        const auto add = [&](const auto& request, bool ephemeral) {
+            const auto receipt = batch.add(request);
+            if (ephemeral) {
+                batch.ephemeral(receipt);
+            }
+            answers.emplace_back(
+                [&steps, receipt](const BatchResults& results) { steps.answer(results.get(receipt)); });
+        };
+        for (const Step& step : asked) {
+            if (const auto* decrypt = std::get_if<DecryptRequest>(&step.request)) {
+                add(*decrypt, step.ephemeral);
+            } else {
+                add(std::get<EncryptRequest>(step.request), step.ephemeral);
+            }
+        }
+        const BatchResults results = batch.send();
+        for (const auto& answer : answers) {
+            answer(results);
+        }
+    }
+    return steps.result();
+}
+
+void common_agility_task_a_request_at_a_time() {
+    const std::string name = "cpp-common-steps";
+    Connected on(pairs(), orders("90"));
+    const Version version = on.client.version();
+    const Item gcm = parameters(spec::BlockCipherMode::GCM);
+    EncryptRequest encrypt{};
+    encrypt.unique_identifier = on.make("dek", name);
+    encrypt.cryptographic_parameters = gcm;
+    encrypt.data = OperationData::of("a text");
+    const Encrypted kept = Encrypted::of(on.client.send(encrypt), std::nullopt, gcm);
+
+    Steps<Rotated> steps = on.guard.rotate_steps(version, "dek", name);
+    fails(Status::InvalidArgument, [&] { steps.answer(gcm); });
+    const std::vector<Step> first = steps.next();
+    fails(Status::InvalidArgument, [&] { (void)steps.next(); });
+    fails(Status::InvalidArgument, [&] { (void)steps.result(); });
+    steps.answer(std::visit(
+        [&](const auto& request) { return on.client.send_raw(request); }, first.at(0).request));
+    const Rotated rotated = by_hand(std::move(steps), on.client);
+    const Id newer = on.guard.key(on.client, name);
+    KMIP_CHECK(rotated.problems.empty() && rotated.created.unique_identifier == newer.text);
+    KMIP_CHECK(newer.text != kept.unique_identifier);
+
+    ReencryptOptions options{};
+    options.cryptographic_parameters = gcm;
+    const auto again =
+        by_hand(on.guard.reencrypt_steps(version, "dek", name, kept, options), on.client);
+    KMIP_CHECK_EQ(again.value().unique_identifier, newer.text);
+    KMIP_CHECK_EQ(again.value().data.size(), kept.data.size());
+
+    Steps<Inventory> listing = inventory_steps(version);
+    std::vector<Step> asked = listing.next();
+    while (!std::holds_alternative<GetAttributesRequest>(asked.at(0).request)) {
+        listing.answer(std::visit(
+            [&](const auto& request) { return on.client.send_raw(request); }, asked[0].request));
+        asked = listing.next();
+    }
+    listing.fail(std::make_exception_ptr(std::domain_error("not today")));
+    const Inventory listed = by_hand(std::move(listing), on.client);
+    KMIP_CHECK(listed.complete);
+    int without = 0;
+    for (const InventoryKey& key : listed.keys) {
+        if (key.error) {
+            ++without;
+            KMIP_CHECK_EQ(*key.error, "not today");
+        }
+    }
+    KMIP_CHECK_EQ(without, 1);
+
+    Steps<Rotated> failed = on.guard.rotate_steps(version, "dek", name);
+    KMIP_CHECK_EQ(failed.next().size(), 1u);
+    failed.fail(std::make_exception_ptr(std::domain_error("not today")));
+    KMIP_CHECK(failed.next().empty());
+    try {
+        (void)failed.result();
+        KMIP_CHECK(false);
+    } catch (const std::domain_error& why) {
+        KMIP_CHECK_EQ(std::string(why.what()), "not today");
+    }
+
+    Steps<Rotated> closed = on.guard.rotate_steps(version, "dek", name);
+    (void)closed.next();
+    closed.close();
+    KMIP_CHECK(closed.next().empty());
+    try {
+        (void)closed.result();
+        KMIP_CHECK(false);
+    } catch (const CancelledError&) {
+    }
+    KMIP_CHECK(on.guard.key(on.client, name) == newer);
+
+    // What needs no guard, and what a task gives when there is nothing to do.
+    KMIP_CHECK(by_hand(inventory_steps(version), on.client).complete);
+    KMIP_CHECK(by_hand(certificates_steps(version, std::chrono::seconds(0)), on.client).complete);
+    KMIP_CHECK(!by_hand(on.guard.migrate_steps(version, "dek", name), on.client).has_value());
 }
 
 void common_agility_old_keys_of_a_reencryption() {
@@ -113,6 +237,17 @@ int main() {
                 KMIP_CHECK(contains(csv, unhex(row[1])));
             }
         }},
+        {"common_agility_reports_as_json", [] {
+            for (const auto& row : rows("agility_reports_as_json")) {
+                const std::string payload = unhex(row[2]);
+                const Item answer = Item::decode(
+                    Encoding::Ttlv,
+                    {reinterpret_cast<const std::uint8_t*>(payload.data()), payload.size()});
+                const KmsReport report = Policy::from_yaml(unhex(row[1])).check_answer(
+                    answer, row[0] == "2.1" ? Version::V2_1 : Version::V3_0);
+                KMIP_CHECK_EQ(sorted(report.json), sorted(unhex(row[3])));
+            }
+        }},
         {"common_agility_status_that_needs_a_person", [] {
             for (const auto& row : rows("agility_status_that_needs_a_person")) {
                 const std::string status = unhex(row[1]);
@@ -146,6 +281,7 @@ int main() {
                 KMIP_CHECK_EQ(taken(folder, row[0], row[1], row[2]), row[3] == "taken");
             }
         }},
+        {"common_agility_task_a_request_at_a_time", common_agility_task_a_request_at_a_time},
         {"common_agility_old_keys_of_a_reencryption", common_agility_old_keys_of_a_reencryption},
         {"common_agility_page_of_size_zero", [] {
             Connected on(server().port, orders("90"));

@@ -49,6 +49,7 @@ import {
 import { keyRequestOf, Policy } from './policy.ts';
 import type { Created, Inventory, InventoryOptions, Rotated } from './rotation.ts';
 import { readInventory, rotatedOf, run } from './rotation.ts';
+import { Steps } from './steps.ts';
 
 /** The namespace of the mark in an *Application Specific Information*. */
 export const TAG_NAMESPACE = 'kmipkit-agility';
@@ -450,6 +451,12 @@ export class Guard extends Held {
     return key ?? '';
   }
 
+  /** `key` a request at a time, which the program sends with a client of KMIP `version`. From
+   * 1.6.0 on. */
+  keySteps(version: Version, name: string): Steps<Identifier> {
+    return new Steps(version, (by, signal) => this.key(by, name, { signal }));
+  }
+
   /** Gives the key named `name`, made as the recipe `recipe` says, new material with *Re-key*
    * (*Re-key Key Pair* for a pair): a new key, *Active*, that has its name. With `offset`, in
    * seconds, it is *Active* only once they pass. The old key is left as the server leaves it.
@@ -471,6 +478,17 @@ export class Guard extends Held {
     return rotatedOf(json!);
   }
 
+  /** `rotate` a request at a time, which the program sends with a client of KMIP `version`. From
+   * 1.6.0 on. */
+  rotateSteps(
+    version: Version,
+    recipe: string,
+    name: string,
+    offset?: number | null,
+  ): Steps<Rotated> {
+    return new Steps(version, (by, signal) => this.rotate(by, recipe, name, offset, { signal }));
+  }
+
   /** `rotate` if the key is older than the `rotate_every` of its recipe; null if it is not, or the
    * recipe has none. Nothing calls it by itself: call it from one program, or one scheduled task. */
   async rotateIfDue(
@@ -483,6 +501,19 @@ export class Guard extends Held {
     const task = ffi.KMIP_AGILITY_TASK_ROTATE_IF_DUE;
     const { json } = await this.#ofKey(client, task, signal, recipe, name, offset);
     return json === null ? null : rotatedOf(json);
+  }
+
+  /** `rotateIfDue` a request at a time, which the program sends with a client of KMIP `version`. From
+   * 1.6.0 on. */
+  rotateIfDueSteps(
+    version: Version,
+    recipe: string,
+    name: string,
+    offset?: number | null,
+  ): Steps<Rotated | null> {
+    return new Steps(version, (by, signal) =>
+      this.rotateIfDue(by, recipe, name, offset, { signal }),
+    );
   }
 
   /** Replaces the *Active* key named `name` with a new one, made as the recipe `recipe` says now, if
@@ -506,6 +537,12 @@ export class Guard extends Held {
     const task = ffi.KMIP_AGILITY_TASK_MIGRATE;
     const { json } = await this.#ofKey(client, task, signal, recipe, name);
     return json === null ? null : rotatedOf(json);
+  }
+
+  /** `migrate` a request at a time, which the program sends with a client of KMIP `version`. From
+   * 1.6.0 on. */
+  migrateSteps(version: Version, recipe: string, name: string): Steps<Rotated | null> {
+    return new Steps(version, (by, signal) => this.migrate(by, recipe, name, { signal }));
   }
 
   #ofKey(
@@ -560,6 +597,20 @@ export class Guard extends Held {
     return done.encrypted;
   }
 
+  /** `reencrypt` a request at a time, which the program sends with a client of KMIP `version`. From
+   * 1.6.0 on. */
+  reencryptSteps(
+    version: Version,
+    recipe: string,
+    name: string,
+    data: EncryptedFields,
+    options: Omit<ReencryptOptions, 'signal'> = {},
+  ): Steps<Encrypted | null> {
+    return new Steps(version, (by, signal) =>
+      this.reencrypt(by, recipe, name, data, { ...options, signal }),
+    );
+  }
+
   /** Signs `data` with the keys in use of two recipes, of different kinds (algorithm or length): two
    * signatures, in the order of `keys`, for the program to keep both. If either fails it fails, and
    * gives none. */
@@ -577,6 +628,16 @@ export class Guard extends Held {
       lendBytes(bytes(data, 'data'), task.get('data'), arena, 'data');
     });
     return done.signatures!;
+  }
+
+  /** `signDual` a request at a time, which the program sends with a client of KMIP `version`. From
+   * 1.6.0 on. */
+  signDualSteps(
+    version: Version,
+    keys: readonly [SignWith, SignWith],
+    data: Uint8Array,
+  ): Steps<readonly [KeySignature, KeySignature]> {
+    return new Steps(version, (by, signal) => this.signDual(by, keys, data, { signal }));
   }
 
   /** Verifies the two signatures of `data`. It ends well only if they are what was asked for, by
@@ -614,6 +675,19 @@ export class Guard extends Held {
     return done.checks;
   }
 
+  /** `verifyDual` a request at a time, which the program sends with a client of KMIP `version`. From
+   * 1.6.0 on. */
+  verifyDualSteps(
+    version: Version,
+    data: Uint8Array,
+    signatures: readonly [KeySignature, KeySignature],
+    options: Omit<VerifyDualOptions, 'signal'> = {},
+  ): Steps<readonly [SignatureCheck, SignatureCheck]> {
+    return new Steps(version, (by, signal) =>
+      this.verifyDual(by, data, signatures, { ...options, signal }),
+    );
+  }
+
   /** The keys `client` sees, and of each, which policies it was made under, whether the rules would
    * allow it today and whether it is due to rotate. It only reads: `pageSize` keys in each *Locate*
    * (500), then a request for each key. It fails only if the keys cannot be listed. */
@@ -623,6 +697,16 @@ export class Guard extends Held {
     options: InventoryOptions = {},
   ): Promise<Inventory> {
     return await readInventory(this.life, client, pageSize, options);
+  }
+
+  /** `inventory` a request at a time, which the program sends with a client of KMIP `version`. From
+   * 1.6.0 on. */
+  inventorySteps(
+    version: Version,
+    pageSize = 500,
+    options: Omit<InventoryOptions, 'signal'> = {},
+  ): Steps<Inventory> {
+    return new Steps(version, (by, signal) => this.inventory(by, pageSize, { ...options, signal }));
   }
 }
 

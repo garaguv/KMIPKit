@@ -63,8 +63,19 @@ struct KmsReport {
     std::optional<MeasuredOn> measured{};
     /// Each recipe of the policy, in its order.
     std::vector<RecipeCheck> recipes{};
+    /// The library's JSON of it, as it was read: the document that every language gives (from 1.6.0
+    /// on). It is not compared.
+    std::string json{};
 
-    bool operator==(const KmsReport&) const = default;
+    bool operator==(const KmsReport& other) const {
+        return vendor_identification == other.vendor_identification &&
+            server_name == other.server_name &&
+            product_name == other.product_name &&
+            server_version == other.server_version &&
+            version == other.version &&
+            measured == other.measured &&
+            recipes == other.recipes;
+    }
 };
 
 /// One connection registered with `Store::check_with`, checked.
@@ -125,8 +136,16 @@ struct CheckAnswer {
     /// Whether it did not answer, or one of its KMSs could not be asked or cannot make the key of
     /// a recipe. A recipe not known, or a program without connections to check, is not trouble.
     bool has_trouble{false};
+    /// The library's JSON of it, as it was read: the document that every language gives (from 1.6.0
+    /// on). It is not compared.
+    std::string json{};
 
-    bool operator==(const CheckAnswer&) const = default;
+    bool operator==(const CheckAnswer& other) const {
+        return cn == other.cn &&
+            connection == other.connection &&
+            outcome == other.outcome &&
+            has_trouble == other.has_trouble;
+    }
 };
 
 } // namespace kmipkit::agility

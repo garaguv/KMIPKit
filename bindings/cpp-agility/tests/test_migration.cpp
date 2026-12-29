@@ -146,7 +146,7 @@ void a_migration_stopped_at_each_request_goes_on() {
             const bool serious = from % 2 == 1;
             const detail::Sender through = detail::sender_of(on.client);
             detail::Sender sender = through;
-            sender.send = [&](const detail::AnyRequest& request) {
+            sender.send = [&](const AnyRequest& request) {
                 if (serious && on.sent.size() >= from) {
                     throw std::string("the program stopped");
                 }
@@ -391,7 +391,7 @@ void a_serious_failure_ends_the_others_and_a_guard_closed_does_not() {
 
     on.old("dek", "cpp-closed");
     sender = through;
-    sender.send = [&](const detail::AnyRequest& request) {
+    sender.send = [&](const AnyRequest& request) {
         Item answer = through.send(request);
         if (std::holds_alternative<CreateRequest>(request)) {
             on.guard.close();

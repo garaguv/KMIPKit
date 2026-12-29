@@ -10,8 +10,9 @@ use std::time::{Duration, Instant};
 use keys::{At, active, connected, fake, is_refused, over, sent};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::CryptographicParameters;
-use kmipkit::protocol::operations::EncryptRequest;
+use kmipkit::protocol::operations::{EncryptRequest, Payload, QueryResponse};
 use kmipkit::spec::{BlockCipherMode, Operation};
+use kmipkit::ttlv::{self, Value};
 use kmipkit::{Client, ErrorKind, Version, client::Verdict};
 use kmipkit_agility::{
     Encrypted, Guard, InventoryOptions, KeyError, KeySignature, Mode, OldKey, Policy, PolicyError,
@@ -36,8 +37,12 @@ fn rows(name: &str) -> Vec<Vec<&'static str>> {
 
 /// The text a line has in hexadecimal.
 fn text(hex: &str) -> String {
+    String::from_utf8(bytes(hex)).unwrap()
+}
+
+fn bytes(hex: &str) -> Vec<u8> {
     let byte = |at| u8::from_str_radix(&hex[at..at + 2], 16).unwrap();
-    String::from_utf8((0..hex.len()).step_by(2).map(byte).collect()).unwrap()
+    (0..hex.len()).step_by(2).map(byte).collect()
 }
 
 #[test]
@@ -53,6 +58,44 @@ fn common_agility_inventory_as_it_is_now() {
         assert_eq!(lines.len(), 2, "{csv}");
         assert!(lines[1].contains(&text(row[1])), "{csv}");
     }
+}
+
+#[test]
+fn common_agility_reports_as_json() {
+    let json = |text: &str| serde_json::from_str::<serde_json::Value>(text).unwrap();
+    for row in rows("agility_reports_as_json") {
+        let version = match row[0] {
+            "2.1" => Version::V2_1,
+            _ => Version::V3_0,
+        };
+        let payload = ttlv::decode(&bytes(row[2])).unwrap();
+        let Value::Structure(fields) = &payload.value else {
+            panic!("{payload:?}");
+        };
+        let answer = QueryResponse::decode(fields, version).unwrap();
+        let policy = Policy::from_yaml(&text(row[1])).unwrap();
+        let report = policy.check_answer(&answer, version);
+        assert_eq!(json(&report.to_json()), json(&text(row[3])));
+    }
+}
+
+/// The lists have the JSON that the C library gives, with each key and certificate.
+#[test]
+fn the_inventories_are_written_as_json() {
+    let (mut client, _, guard) = connected(Version::V2_1);
+    active(&mut client, &guard, "dek", "a-key");
+    let options = InventoryOptions::default();
+    let keys = guard.inventory(&mut client, options).unwrap().to_json();
+    let keys: serde_json::Value = serde_json::from_str(&keys).unwrap();
+    assert_eq!(keys["complete"], true);
+    assert_eq!(keys["keys"][0]["names"][0], "a-key");
+    assert_eq!(keys["keys"][0]["made_under"], "in force");
+    let none = certificates(&mut client, Duration::ZERO, options).unwrap();
+    let none: serde_json::Value = serde_json::from_str(&none.to_json()).unwrap();
+    assert_eq!(
+        none,
+        serde_json::json!({ "complete": true, "certificates": [] })
+    );
 }
 
 #[test]

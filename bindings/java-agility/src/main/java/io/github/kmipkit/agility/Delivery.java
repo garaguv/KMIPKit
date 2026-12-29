@@ -1,5 +1,6 @@
 package io.github.kmipkit.agility;
 
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -39,5 +40,11 @@ public record Delivery(String policy, String object, Answer answer, String why) 
         };
         return new Delivery((String) delivery.get("policy"), (String) delivery.get("object"), answer,
             (String) delivery.get("why"));
+    }
+
+    /** It as the library's JSON has it. */
+    Map<String, Object> written() {
+        return Json.object("policy", policy, "object", object,
+            "answer", answer.name().toLowerCase(Locale.ROOT), "why", why);
     }
 }

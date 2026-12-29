@@ -23,4 +23,14 @@ public record CheckAnswer(String cn, Long connection, CheckOutcome outcome, bool
                 CheckOutcome.of((Map<?, ?>) answer.get("outcome")), (boolean) answer.get("trouble")))
             .toList();
     }
+
+    /**
+     * It as JSON: the document that every language gives (docs/agility.md, "The reports as JSON"). From 1.6.0 on.
+     *
+     * @return the JSON
+     */
+    public String json() {
+        return Json.write(Json.object("cn", cn, "connection", connection, "outcome", outcome.written(),
+            "trouble", hasTrouble));
+    }
 }

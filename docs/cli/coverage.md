@@ -281,6 +281,7 @@ that is not in these pages, is an error.
 | The CSV and the CBOM of an inventory that the program filtered or changed | Not for a command line: a script filters the JSON or the CSV itself |
 | The certificates that end soon, and renewing them | `kmipkit certificate expiring`, `kmipkit certificate renew` |
 | These tasks, the certificates and the next row included, over the asynchronous pool, without a thread that waits | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
+| The same tasks a request at a time, which the program sends its own way: in a queue of its own, or the next one later (how) | Not for a command line: a command does the task to its end |
 | A task that is cancelled once the server made the key says which | `kmipkit policy rotate`, `kmipkit policy migrate` |
 | A task over the asynchronous pool that makes nothing: to cancel it ends the request under way | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | A store that the program lets go goes on while one of its guards is in use; closing it ends it, from its own listener too | Not for a command line: a command ends its store when it ends |
@@ -288,6 +289,7 @@ that is not in these pages, is an error.
 | The key to verify, decrypt or renew with, as a *Reference* of KMIP 3.0, and the pairs of a server that names them so | `kmipkit certificate renew` with `--public-key` |
 | The certificate, the key or the pair that a link of KMIP 3.0 leads to by a *Name Reference*, when it is renewed, migrated or signs with another | `kmipkit certificate renew`, `kmipkit policy migrate`, `kmipkit policy sign-dual`, `kmipkit policy verify-dual` |
 | Whether a server can make the keys of a policy | `kmipkit policy check` |
+| The report of a KMS, the answers of the programs, what a central server knows of a connection, and the keys and the certificates of a server, each as the same JSON | `--json` of `kmipkit policy check`, `kmipkit policy server check`, `kmipkit policy inventory` and `kmipkit certificate expiring`; what a central server knows of a connection is for a program, and a command gives its status |
 | The central server of policies, its commands and its state | `kmipkit policy server`; `kmipkit-agility-server`, a [program of its own](../agility/central-server.md) |
 | How many connections one client may have with a central server, and when the server wrote its status | `kmipkit policy server` with `--max-connections-per-client`, and `kmipkit policy server status` |
 | Its certificate in PKCS#12 or from memory | `kmipkit policy server` with `--pkcs12`; from memory is for a program |

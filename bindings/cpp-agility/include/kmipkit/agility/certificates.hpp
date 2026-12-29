@@ -136,6 +136,12 @@ struct RenewOptions {
     AsyncPool& pool, std::chrono::seconds within, std::uint32_t page_size = 0,
     std::stop_token stop = {}, std::chrono::milliseconds time_limit = {});
 
+/// `certificates` a request at a time, which the program sends with a client of KMIP `version`. From
+/// 1.6.0 on.
+[[nodiscard]] Steps<CertificateInventory> certificates_steps(
+    Version version, std::chrono::seconds within, std::uint32_t page_size = 0,
+    std::chrono::milliseconds time_limit = {});
+
 /// Renews a certificate: the server issues another for the same subject, by *Re-certify* or, for
 /// another key, by *Certify*, and its names move to it. The old one is neither revoked nor
 /// destroyed.
@@ -164,5 +170,9 @@ Renewed renew_certificate(Client& client, const Id& certificate, const RenewOpti
 [[nodiscard]] std::future<Renewed> renew_certificate_async(
     AsyncPool& pool, const Id& certificate, const RenewOptions& options = {},
     std::stop_token stop = {});
+
+/// `renew_certificate` a request at a time, as `certificates_steps`. From 1.6.0 on.
+[[nodiscard]] Steps<Renewed> renew_certificate_steps(
+    Version version, const Id& certificate, const RenewOptions& options = {});
 
 } // namespace kmipkit::agility

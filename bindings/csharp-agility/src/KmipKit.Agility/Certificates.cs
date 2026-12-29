@@ -255,6 +255,14 @@ public static unsafe class Certificates
         AsyncPool pool, TimeSpan within, int pageSize, TimeSpan timeLimit, CancellationToken cancellationToken = default) =>
         ListWith(Steps.Sender.Of(pool, cancellationToken), within, pageSize, timeLimit);
 
+    /// <summary>
+    /// <see cref="List(Client, TimeSpan, int, TimeSpan)"/> a request at a time, which the program sends with a client of KMIP <paramref name="version"/>. From
+    /// 1.6.0 on.
+    /// </summary>
+    public static Steps<CertificateInventory> ListSteps(
+        KmipVersion version, TimeSpan within, int pageSize = 0, TimeSpan timeLimit = default) =>
+        new(version, sender => ListWith(sender, within, pageSize, timeLimit));
+
     private static Task<CertificateInventory> ListWith(
         Steps.Sender sender, TimeSpan within, int pageSize, TimeSpan timeLimit)
     {
@@ -317,6 +325,13 @@ public static unsafe class Certificates
     public static Task<Renewed> RenewAsync(
         AsyncPool pool, Id certificate, RenewOptions? options = null, CancellationToken cancellationToken = default) =>
         RenewWith(Steps.Sender.Of(pool, cancellationToken), certificate, options);
+
+    /// <summary>
+    /// <see cref="Renew(Client, Id, RenewOptions?)"/> a request at a time, which the program sends with a client of KMIP <paramref name="version"/>. From
+    /// 1.6.0 on.
+    /// </summary>
+    public static Steps<Renewed> RenewSteps(KmipVersion version, Id certificate, RenewOptions? options = null) =>
+        new(version, sender => RenewWith(sender, certificate, options));
 
     private static Task<Renewed> RenewWith(Steps.Sender sender, Id certificate, RenewOptions? options)
     {

@@ -274,6 +274,41 @@ key. If the server had made the key, or the certificate, they do not fail: they
 give it, with what was left to do in its `problems`. If it is that request that
 fails, they fail with its error: the server may have made it.
 
+### A request at a time
+
+From 1.6.0 on, each task has another pair, with `Steps` at the end, which takes the version of KMIP in place of the
+client and gives a `Steps`. It sends nothing: the program does, [its own way](../agility.md#a-task-a-request-at-a-time).
+
+| With a `Client` or an `AsyncPool` | A request at a time |
+|---|---|
+| `guard.key`, `guard.rotate`, `guard.rotateIfDue` | `guard.keySteps`, `guard.rotateSteps`, `guard.rotateIfDueSteps` |
+| `guard.inventory`, `guard.migrate`, `guard.reencrypt` | `guard.inventorySteps`, `guard.migrateSteps`, `guard.reencryptSteps` |
+| `guard.signDual`, `guard.verifyDual` | `guard.signDualSteps`, `guard.verifyDualSteps` |
+| `inventory`, `certificates`, `renewCertificate` | `inventorySteps`, `certificatesSteps`, `renewCertificateSteps` |
+
+```ts
+import type { Client } from 'kmipkit';
+import type { Guard, Rotated } from 'kmipkit-agility';
+
+async function rotateByHand(client: Client, guard: Guard): Promise<Rotated> {
+  const steps = guard.rotateSteps(client.version, 'orders-dek', 'orders');
+  for (let asked = await steps.next(); asked.length > 0; asked = await steps.next()) {
+    try {
+      steps.answer(await client.sendRaw(asked[0]!.request));
+    } catch (error) {
+      steps.fail(error);
+    }
+  }
+  return await steps.result();
+}
+```
+
+Of these tasks only `reencryptSteps` gives several `Step` at once. Send them in one batch, in their
+order, with `batch.ephemeral` on those that are `ephemeral`, and call `steps.answer` with what
+`results.get` gives for each, or `steps.fail` once if the batch fails. `next` fails with an `Error`, and
+changes nothing, if an answer is missing. `close` before the end stops the task: `result` gives the new key if
+there is one, and otherwise fails with a `CancelledError`.
+
 ## Certificates that expire, and their renewal
 
 What each does, what the server is asked and what to do with each
@@ -1252,3 +1287,6 @@ for (const { cn, outcome } of answers) {
 }
 guard.dispose();
 ```
+
+The `json` of a `KmsReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](../agility.md#the-reports-as-json)
+(from 1.6.0 on).

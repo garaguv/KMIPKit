@@ -4,6 +4,7 @@ import static java.lang.foreign.ValueLayout.ADDRESS;
 
 import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Client;
+import io.github.kmipkit.KmipVersion;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.time.Duration;
@@ -108,6 +109,18 @@ public record Inventory(List<InventoryKey> keys, boolean complete, String json) 
      */
     public static CompletableFuture<Inventory> readAsync(AsyncPool pool, int pageSize, Duration timeLimit) {
         return Steps.inventory(null, Steps.Sender.of(pool), pageSize, timeLimit);
+    }
+
+    /**
+     * {@link #read(Client, int, Duration)} a request at a time, that the program sends. From 1.6.0 on.
+     *
+     * @param version the version of KMIP of the client that sends them
+     * @param pageSize how many each <em>Locate</em> asks for; 0 for 500
+     * @param timeLimit how long it may take in all; null or zero for an hour, and negative for as long as it takes
+     * @return the task, with nothing sent yet
+     */
+    public static Steps<Inventory> readSteps(KmipVersion version, int pageSize, Duration timeLimit) {
+        return Steps.of(version, sender -> Steps.inventory(null, sender, pageSize, timeLimit));
     }
 
     /** The inventory the library's JSON says. */

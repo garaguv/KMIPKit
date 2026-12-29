@@ -59,6 +59,9 @@ export interface KmsReport {
   readonly measured: { readonly product: string; readonly version: string } | null;
   /** In the policy's order. */
   readonly recipes: readonly RecipeCheck[];
+  /** The library's JSON of it, as it was read: the document that every language gives. It is not
+   * enumerated: the rest says the same. From 1.6.0 on. */
+  readonly json: string;
 }
 
 /** One connection registered with `Store.checkWith`, checked. */
@@ -88,6 +91,9 @@ export interface CheckAnswer {
   /** Whether it did not answer, or one of its KMSs could not be asked or cannot make the key of a
    * recipe. A recipe not known, or a program without connections to check, is not trouble. */
   readonly hasTrouble: boolean;
+  /** The library's JSON of it, as it was read: the document that every language gives. It is not
+   * enumerated: the rest says the same. From 1.6.0 on. */
+  readonly json: string;
 }
 
 /** A report as the library writes it. */
@@ -118,10 +124,17 @@ export function word<T extends string>(value: string, known: readonly T[], other
   return known.find((each) => each === value) ?? other;
 }
 
+/** `value`, with the JSON of what it was read from. */
+export function withJson<T extends object>(value: T, from: unknown): T & { readonly json: string } {
+  return Object.defineProperty(value, 'json', { value: written(from) }) as T & {
+    readonly json: string;
+  };
+}
+
 /** The report the library's JSON says. */
 export function reportOf(value: ReportJson): KmsReport {
   const [major, minor] = value.kmip.split('.').map(Number) as [number, number];
-  return {
+  const report = {
     vendorIdentification: value.vendor,
     serverName: value.server,
     productName: value.product,
@@ -133,10 +146,12 @@ export function reportOf(value: ReportJson): KmsReport {
         : { product: value.measured.product, version: value.measured.version },
     recipes: value.recipes.map(({ recipe, can, why }) => ({
       recipe,
-      can: word(can, ['yes', 'no'], 'unknown'),
+      can: word<Capability>(can, ['yes', 'no'], 'unknown'),
       why,
     })),
   };
+  // In the answer of a program it has the name of its connection too.
+  return withJson(report, { ...value, name: undefined });
 }
 
 const STATES = [
@@ -151,20 +166,24 @@ const STATES = [
 
 /** The answers the library's JSON says. */
 export function answersOf(value: readonly AnswerJson[]): CheckAnswer[] {
-  return value.map(({ cn, connection, trouble, outcome }) => ({
-    cn,
-    connection,
-    outcome: {
-      state: word<CheckState>(outcome.state, STATES, 'other'),
-      connections: (outcome.connections ?? []).map((kms) =>
-        'error' in kms
-          ? { name: kms.name, report: null, error: kms.error }
-          : { name: kms.name, report: reportOf(kms), error: null },
-      ),
-      why: outcome.why ?? null,
-    },
-    hasTrouble: trouble,
-  }));
+  return value.map((said) => {
+    const { cn, connection, trouble, outcome } = said;
+    const answer = {
+      cn,
+      connection,
+      outcome: {
+        state: word<CheckState>(outcome.state, STATES, 'other'),
+        connections: (outcome.connections ?? []).map((kms) =>
+          'error' in kms
+            ? { name: kms.name, report: null, error: kms.error }
+            : { name: kms.name, report: reportOf(kms), error: null },
+        ),
+        why: outcome.why ?? null,
+      },
+      hasTrouble: trouble,
+    };
+    return withJson(answer, said);
+  });
 }
 
 /** `serial` goes up to 2^64 - 1, more than a number holds: from the text of the JSON. */

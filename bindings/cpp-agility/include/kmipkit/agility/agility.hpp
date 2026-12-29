@@ -10,4 +10,5 @@
 #include "kmipkit/agility/guard.hpp"
 #include "kmipkit/agility/keys.hpp"
 #include "kmipkit/agility/policy.hpp"
+#include "kmipkit/agility/steps.hpp"
 #include "kmipkit/agility/store.hpp"

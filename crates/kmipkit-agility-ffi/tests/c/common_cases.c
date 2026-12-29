@@ -918,6 +918,107 @@ static void common_agility_old_keys_of_a_reencryption(struct connected on)
     kmip_agility_created_free(&other);
 }
 
+/* Does `steps` to its end with the client, from its request `step`. */
+static kmip_status by_hand(kmip_client *client, kmip_agility_steps *steps, kmip_agility_step *step)
+{
+    kmip_status status = KMIP_STATUS_OK;
+    while (status == KMIP_STATUS_OK && step->operation != 0) {
+        kmip_error *error = NULL; /* one may have to be refused: it is told all the same */
+        kmip_agility_exchange_(client, steps, step, &error);
+        kmip_error_free(error);
+        kmip_agility_step_free(step);
+        status = kmip_agility_steps_next(steps, step, NULL);
+    }
+    kmip_agility_steps_free(steps);
+    return status;
+}
+
+static void common_agility_task_a_request_at_a_time(struct connected on)
+{
+    static const char name[] = "c-common-steps";
+    kmip_agility_created old = make(on, "dek", name);
+    kmip_buffer gcm = parameters_of(KMIP_BLOCK_CIPHER_MODE_GCM);
+    kmip_item *parameters = NULL;
+    CHECK(kmip_item_decode(KMIP_ENCODING_TTLV, gcm.data, gcm.len, &parameters, NULL)
+          == KMIP_STATUS_OK);
+    kmip_encrypt_request encrypt = KMIP_ENCRYPT_REQUEST_INIT;
+    encrypt.unique_identifier = old.unique_identifier;
+    encrypt.data.data = (const uint8_t *)"a text";
+    encrypt.data.len = 6;
+    encrypt.cryptographic_parameters = parameters;
+    encrypt.iv_counter_nonce = (kmip_bytes){(const uint8_t *)"twelve bytes", 12};
+    kmip_encrypt_response response = KMIP_ENCRYPT_RESPONSE_INIT;
+    CHECK(kmip_encrypt(on.client, &encrypt, &response, NULL) == KMIP_STATUS_OK);
+    kmip_agility_encrypted kept = KMIP_AGILITY_ENCRYPTED_INIT;
+    kept.unique_identifier = old.unique_identifier;
+    kept.data = response.data;
+    kept.iv_counter_nonce = response.iv_counter_nonce;
+    kept.authenticated_encryption_tag = response.authenticated_encryption_tag;
+    kept.cryptographic_parameters = (kmip_bytes){gcm.data, gcm.len};
+
+    kmip_agility_task task = KMIP_AGILITY_TASK_INIT;
+    task.kind = KMIP_AGILITY_TASK_ROTATE;
+    task.recipe = "dek";
+    task.name = name;
+    kmip_agility_steps *steps = NULL;
+    kmip_agility_step step = KMIP_AGILITY_STEP_INIT, again = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_guard_start(on.guard, &task, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK && step.operation != 0);
+    CHECK(kmip_agility_steps_next(steps, &again, NULL) == KMIP_STATUS_INVALID_ARGUMENT);
+    CHECK(by_hand(on.client, steps, &step) == KMIP_STATUS_OK);
+    kmip_agility_step newer = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_key(on.client, on.guard, name, &newer, NULL, NULL) == KMIP_STATUS_OK);
+    CHECK(step.problems == 0 && step.unique_identifier.text != NULL &&
+          strcmp(step.unique_identifier.text, newer.unique_identifier.text) == 0 &&
+          strcmp(step.unique_identifier.text, old.unique_identifier.text) != 0);
+    kmip_agility_step_free(&step);
+
+    task.kind = KMIP_AGILITY_TASK_REENCRYPT;
+    task.encrypted = &kept;
+    task.cryptographic_parameters = kept.cryptographic_parameters;
+    CHECK(kmip_agility_guard_start(on.guard, &task, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
+    CHECK(by_hand(on.client, steps, &step) == KMIP_STATUS_OK);
+    CHECK(step.encrypted != NULL && step.encrypted->data.len == 6 &&
+          strcmp(step.encrypted->unique_identifier.text, newer.unique_identifier.text) == 0);
+    kmip_agility_step_free(&step);
+
+    CHECK(kmip_agility_inventory_start(0, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
+    while (step.operation != 0 && step.operation != KMIP_OPERATION_GET_ATTRIBUTES) {
+        kmip_error *error = NULL;
+        CHECK(kmip_agility_exchange_(on.client, steps, &step, &error) == KMIP_STATUS_OK);
+        kmip_error_free(error);
+        kmip_agility_step_free(&step);
+        CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
+    }
+    kmip_agility_step_free(&step);
+    kmip_agility_steps_answer(steps, NULL, 0, "not today", false);
+    CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
+    CHECK(by_hand(on.client, steps, &step) == KMIP_STATUS_OK);
+    const char *said = step.json == NULL ? NULL : strstr(step.json, "\"error\":\"not today\"");
+    CHECK(said != NULL && strstr(said + 1, "\"error\":\"") == NULL);
+    CHECK(step.json != NULL && strstr(step.json, "\"complete\":true") != NULL);
+    kmip_agility_step_free(&step);
+
+    task.kind = KMIP_AGILITY_TASK_ROTATE;
+    CHECK(kmip_agility_guard_start(on.guard, &task, KMIP_VERSION_2_1, &steps, NULL) == KMIP_STATUS_OK);
+    CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_STATUS_OK);
+    kmip_agility_step_free(&step);
+    kmip_agility_steps_answer(steps, NULL, 0, "not today", false);
+    CHECK(kmip_agility_steps_next(steps, &step, NULL) == KMIP_AGILITY_STATUS_SENDING);
+    kmip_agility_steps_free(steps);
+    kmip_agility_step same = KMIP_AGILITY_STEP_INIT;
+    CHECK(kmip_agility_key(on.client, on.guard, name, &same, NULL, NULL) == KMIP_STATUS_OK);
+    CHECK(strcmp(same.unique_identifier.text, newer.unique_identifier.text) == 0);
+    kmip_agility_step_free(&same);
+    kmip_agility_step_free(&newer);
+    kmip_response_free(&response);
+    kmip_item_free(parameters);
+    kmip_buffer_free(&gcm);
+    kmip_agility_created_free(&old);
+}
+
 int main(void)
 {
     struct connected on = connected("KMIP_TEST_PORT", KMIP_VERSION_2_1, DEK, kmip_agility_hook);
@@ -926,6 +1027,7 @@ int main(void)
     common_agility_later_request_refused(on);
     common_agility_cancelled_rotation_keeps_the_new_key(on);
     common_agility_old_keys_of_a_reencryption(on);
+    common_agility_task_a_request_at_a_time(on);
     tasks_over_the_asynchronous_pool(on);
     disconnect(on);
     common_agility_cancelled_check_ends_its_request();

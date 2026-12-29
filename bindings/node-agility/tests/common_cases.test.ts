@@ -12,9 +12,12 @@ import {
   BlockCipherMode,
   Client,
   cryptographicParameters,
+  GetAttributesRequest,
+  Item,
   Refused,
   Status,
   Tag,
+  Version,
 } from 'kmipkit';
 
 import { rows, unhex } from '../../node/tests/cases.ts';
@@ -24,14 +27,17 @@ import {
   CentralServer,
   CentralStatus,
   certificates,
+  certificatesSteps,
   encryptedOf,
   Guard,
   Inventory,
   inventory,
+  inventorySteps,
   Mode,
   Policy,
   SigningKey,
   Source,
+  type Steps,
   Store,
   TrustedKey,
   validate,
@@ -75,6 +81,15 @@ test('common_agility_inventory_as_it_is_now', async () => {
     const lines = new Inventory([key], true).csv().trimEnd().split(/\r?\n/);
     assert.equal(lines.length, 2);
     assert.ok(lines[1]!.includes(unhex(written!).toString()), lines[1]);
+  }
+});
+
+test('common_agility_reports_as_json', () => {
+  for (const [version, yaml, payload, document] of rows('agility_reports_as_json')) {
+    const read = Policy.fromYaml(unhex(yaml!).toString());
+    const answer = Item.decode(unhex(payload!));
+    const report = read.checkAnswer(answer, version === '2.1' ? Version.V2_1 : Version.V3_0);
+    assert.deepEqual(JSON.parse(report.json), JSON.parse(unhex(document!).toString()));
   }
 });
 
@@ -259,6 +274,94 @@ test('common_agility_serials_of_each_key', async () => {
     const row = [trusted, signer, serial].join(' ');
     assert.equal(await taken(trusted!, signer!, serial!), said === 'taken', row);
   }
+});
+
+/** Does the task to its end with `client`. */
+async function byHand<T>(steps: Steps<T>, client: Client): Promise<T> {
+  for (let asked = await steps.next(); asked.length > 0; asked = await steps.next()) {
+    if (asked.length === 1) {
+      try {
+        steps.answer(await client.sendRaw(asked[0]!.request));
+      } catch (error) {
+        steps.fail(error); // The server may have to refuse it.
+      }
+      continue;
+    }
+    const batch = client.batch();
+    const receipts = asked.map(({ request, ephemeral }) => {
+      const receipt = batch.add(request);
+      if (ephemeral) batch.ephemeral(receipt);
+      return receipt;
+    });
+    const results = await client.sendBatch(batch);
+    for (const receipt of receipts) steps.answer(results.get(receipt));
+  }
+  return await steps.result();
+}
+
+test('common_agility_task_a_request_at_a_time', async () => {
+  const name = 'node-common-steps';
+  const { guard, client } = await connected(server, policy(), server.identity[2]);
+  const { version } = client;
+  const gcm = cryptographicParameters({
+    blockCipherMode: BlockCipherMode.GCM,
+    tagLength: 16,
+    randomIv: true,
+  });
+  const old = await make(guard, client, 'dek', name);
+  const kept = encryptedOf(
+    await client.encrypt(old, Buffer.from('a text'), { cryptographicParameters: gcm }),
+    { cryptographicParameters: gcm },
+  );
+  const steps = guard.rotateSteps(version, 'dek', name);
+  assert.throws(() => steps.answer(gcm), /no request to answer/);
+  const [first] = await steps.next();
+  await assert.rejects(steps.next(), /as many answers/);
+  await assert.rejects(steps.result(), /has not ended/);
+  steps.answer(await client.sendRaw(first!.request));
+  const rotated = await byHand(steps, client);
+  const newer = await guard.key(client, name);
+  assert.deepEqual([rotated.problems, rotated.created.uniqueIdentifier], [[], newer]);
+  assert.notEqual(newer, old);
+
+  const again = await byHand(
+    guard.reencryptSteps(version, 'dek', name, kept, { cryptographicParameters: gcm }),
+    client,
+  );
+  assert.deepEqual([again?.uniqueIdentifier, again?.data.length], [newer, kept.data.length]);
+
+  const listing = inventorySteps(version);
+  let [asked] = await listing.next();
+  while (!(asked!.request instanceof GetAttributesRequest)) {
+    listing.answer(await client.sendRaw(asked!.request));
+    [asked] = await listing.next();
+  }
+  listing.fail(new Error('not today'));
+  const listed = await byHand(listing, client);
+  assert.ok(listed.complete);
+  assert.deepEqual(
+    listed.keys.map(({ error }) => error).filter((error) => error !== null),
+    ['not today'],
+  );
+
+  const failed = guard.rotateSteps(version, 'dek', name);
+  assert.equal((await failed.next()).length, 1);
+  const why = new Error('not today');
+  failed.fail(why);
+  assert.deepEqual(await failed.next(), []);
+  await assert.rejects(failed.result(), (error) => error === why);
+
+  const closed = guard.rotateSteps(version, 'dek', name);
+  await closed.next();
+  await closed.close();
+  assert.deepEqual(await closed.next(), []);
+  await assert.rejects(closed.result(), { name: 'CancelledError' });
+  assert.equal(await guard.key(client, name), newer);
+
+  // What needs no guard, and what a task gives when there is nothing to do.
+  assert.ok((await byHand(inventorySteps(version), client)).complete);
+  assert.ok((await byHand(certificatesSteps(version, 0), client)).complete);
+  assert.equal(await byHand(guard.migrateSteps(version, 'dek', name), client), null);
 });
 
 test('common_agility_old_keys_of_a_reencryption', async () => {

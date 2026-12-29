@@ -15,7 +15,7 @@ import {
 } from 'kmipkit/internal';
 
 import type { AnswerJson, CheckAnswer } from './checks.ts';
-import { answersOf, ownedJson, serials, wait, word } from './checks.ts';
+import { answersOf, ownedJson, serials, wait, withJson, word } from './checks.ts';
 import { attempt, attemptOff } from './errors.ts';
 import * as ffi from './ffi.ts';
 import { expect, madeOff, optional, ownedText, ownedTexts, several } from './held.ts';
@@ -341,6 +341,9 @@ export interface ClientReport {
   readonly policies: readonly string[] | null;
   /** The last version of each policy sent, and the answer. */
   readonly deliveries: readonly Delivery[];
+  /** The library's JSON of it, as it was read: the document that every language gives. It is not
+   * enumerated: the rest says the same. From 1.6.0 on. */
+  readonly json: string;
 }
 
 /** The servers that run: nothing else refers to one that the program does not keep, and collecting
@@ -457,13 +460,17 @@ export class CentralServer {
         madeOff((_, out, error) => off().kmip_agility_central_clients(central, out, error)),
       ),
     );
-    return clients.map((client) => ({
-      ...client,
-      deliveries: client.deliveries.map((sent) => ({
+    return clients.map((client) => {
+      const deliveries = client.deliveries.map((sent) => ({
         ...sent,
-        answer: word(sent.answer, ['applied', 'refused', 'failed', 'kept'], 'other'),
-      })),
-    }));
+        answer: word<DeliveryAnswer>(
+          sent.answer,
+          ['applied', 'refused', 'failed', 'kept'],
+          'other',
+        ),
+      }));
+      return withJson({ ...client, deliveries }, client);
+    });
   }
 
   /** Asks the programs that listen, and whose Common Name matches `cn` (where `*` stands for any

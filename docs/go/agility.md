@@ -384,6 +384,50 @@ func rotateOver(ctx context.Context, pool *kmipkit.AsyncPool, guard *agility.Gua
 }
 ```
 
+### A request at a time
+
+From 1.6.0 on, each task has another pair, with `Steps` at the end, which takes the version of KMIP in place of the
+client and gives a `*Steps`. It sends nothing: the program does, [its own way](../agility.md#a-task-a-request-at-a-time).
+
+| With a `Client` | A request at a time |
+|---|---|
+| `guard.Key`, `guard.Rotate`, `guard.RotateIfDue` | `guard.KeySteps`, `guard.RotateSteps`, `guard.RotateIfDueSteps` |
+| `guard.Inventory`, `guard.Migrate`, `guard.Reencrypt` | `guard.InventorySteps`, `guard.MigrateSteps`, `guard.ReencryptSteps` |
+| `guard.SignDual`, `guard.VerifyDual` | `guard.SignDualSteps`, `guard.VerifyDualSteps` |
+| `agility.ReadInventory`, `agility.Certificates`, `agility.RenewCertificate` | `agility.ReadInventorySteps`, `agility.CertificatesSteps`, `agility.RenewCertificateSteps` |
+
+```go
+func rotateSlowly(ctx context.Context, client *kmipkit.Client, guard *agility.Guard) (*agility.Rotated, error) {
+	steps := guard.RotateSteps(client.Version(), "orders-dek", "orders", nil)
+	defer steps.Close()
+	for {
+		asked, err := steps.Next()
+		if err != nil {
+			return nil, err
+		}
+		if len(asked) == 0 {
+			return steps.Result()
+		}
+		payload, err := client.SendRaw(ctx, asked[0].Request, nil)
+		if err != nil {
+			err = steps.Fail(err)
+		} else {
+			err = steps.Answer(payload)
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+}
+```
+
+Of these tasks only `ReencryptSteps` gives several `Step` at once. Send them in one batch, in their
+order, with `batch.Ephemeral` on those that are `Ephemeral`, and call `steps.AnswerWith` with the
+`*kmipkit.DecryptResponse` or the `*kmipkit.EncryptResponse` of each, or `steps.Fail` once if the batch
+fails. The error of `Next` says that an answer is missing, and nothing changes. `Close` before the end
+stops the task: `Result` gives the new key if there is one, and otherwise `context.Canceled`. Without
+`Close`, a goroutine waits for ever.
+
 ## Certificates that expire, and their renewal
 
 From 1.2.0 on. What each does, what the server is asked and what to do with each
@@ -1675,6 +1719,9 @@ for range 100 {
 	return nil
 }
 ```
+
+The `JSON` of a `KMSReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](../agility.md#the-reports-as-json)
+(from 1.6.0 on).
 
 ## Running the examples
 

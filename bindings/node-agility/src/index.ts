@@ -41,7 +41,13 @@ export type {
   RenewalOptions,
   Renewed,
 } from './certificates.ts';
-export { certificates, RENEWING_SUFFIX, renewCertificate } from './certificates.ts';
+export {
+  certificates,
+  certificatesSteps,
+  RENEWING_SUFFIX,
+  renewCertificate,
+  renewCertificateSteps,
+} from './certificates.ts';
 export type {
   Capability,
   CheckAnswer,
@@ -81,7 +87,9 @@ export type {
   RotationProblemKind,
   RulesToday,
 } from './rotation.ts';
-export { Inventory, inventory } from './rotation.ts';
+export { Inventory, inventory, inventorySteps } from './rotation.ts';
+export type { Step } from './steps.ts';
+export { Steps } from './steps.ts';
 export type {
   AnyConnection,
   Change,

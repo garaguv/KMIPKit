@@ -40,6 +40,19 @@ internal static class Json
     internal static string Word(this JsonElement json, string name) =>
         json.GetProperty(name).GetString() ?? throw new FormatException($"{name} is null");
 
+    /// <summary>The object <paramref name="json"/> as it is written, without the field <paramref name="name"/>.</summary>
+    internal static string Without(JsonElement json, string name)
+    {
+        if (!json.TryGetProperty(name, out _))
+        {
+            return json.GetRawText();
+        }
+        IEnumerable<string> kept = json.EnumerateObject()
+            .Where(field => field.Name != name)
+            .Select(field => $"\"{JsonEncodedText.Encode(field.Name)}\":{field.Value.GetRawText()}");
+        return $"{{{string.Join(',', kept)}}}";
+    }
+
     /// <summary>The JSON of a list of texts.</summary>
     internal static JsonArray Texts(IEnumerable<string> texts) => new([.. texts.Select(text => JsonValue.Create(text))]);
 
@@ -134,8 +147,26 @@ public sealed record KmsReport(
                     "no" => Capability.No,
                     _ => Capability.Unknown,
                 },
-                recipe.Word("why"))));
+                recipe.Word("why"))))
+        {
+            Json = Agility.Json.Without(json, "name"),
+        };
     }
+
+    /// <summary>
+    /// The library's JSON of it, as it was read: the document that every language gives. Null in one that a program made.
+    /// From 1.6.0 on.
+    /// </summary>
+    public string? Json { get; init; }
+
+    private (string?, string?, string?, string?, KmipVersion?, MeasuredOn?, IReadOnlyList<RecipeCheck>) Compared =>
+        (VendorIdentification, ServerName, ProductName, ServerVersion, Version, Measured, Recipes);
+
+    /// <summary>Whether they say the same: <see cref="Json"/> says it again, and is not compared.</summary>
+    public bool Equals(KmsReport? other) => other is not null && Compared.Equals(other.Compared);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Compared.GetHashCode();
 }
 
 /// <summary>One connection registered with <see cref="Store.CheckWith(string, ServerConnection)"/>, checked.</summary>
@@ -221,7 +252,24 @@ public sealed record CheckAnswer(string Cn, ulong? Connection, CheckOutcome Outc
         answer.Word("cn"),
         answer.Value("connection")?.GetUInt64(),
         CheckOutcome.Of(answer.GetProperty("outcome")),
-        answer.GetProperty("trouble").GetBoolean()));
+        answer.GetProperty("trouble").GetBoolean())
+    {
+        Json = answer.GetRawText(),
+    });
+
+    /// <summary>
+    /// The library's JSON of it, as it was read: the document that every language gives. Null in one that a program made.
+    /// From 1.6.0 on.
+    /// </summary>
+    public string? Json { get; init; }
+
+    private (string, ulong?, CheckOutcome, bool) Compared => (Cn, Connection, Outcome, HasTrouble);
+
+    /// <summary>Whether they say the same: <see cref="Json"/> says it again, and is not compared.</summary>
+    public bool Equals(CheckAnswer? other) => other is not null && Compared.Equals(other.Compared);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Compared.GetHashCode();
 }
 
 // ---- what a central server knows of each connection
@@ -304,7 +352,25 @@ public sealed record ClientReport(
         client.GetProperty("connected").GetBoolean(),
         client.GetProperty("listening").GetBoolean(),
         client.Value("policies")?.All(name => name.GetString()!),
-        client.GetProperty("deliveries").All(Delivery.Of)));
+        client.GetProperty("deliveries").All(Delivery.Of))
+    {
+        Json = client.GetRawText(),
+    });
+
+    /// <summary>
+    /// The library's JSON of it, as it was read: the document that every language gives. Null in one that a program made.
+    /// From 1.6.0 on.
+    /// </summary>
+    public string? Json { get; init; }
+
+    private (ulong, string, string?, bool, bool, IReadOnlyList<string>?, IReadOnlyList<Delivery>) Compared =>
+        (Number, Identity, Address, Connected, Listening, Policies, Deliveries);
+
+    /// <summary>Whether they say the same: <see cref="Json"/> says it again, and is not compared.</summary>
+    public bool Equals(ClientReport? other) => other is not null && Compared.Equals(other.Compared);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => Compared.GetHashCode();
 }
 
 /// <summary>
@@ -782,6 +848,13 @@ public sealed record Inventory(IReadOnlyList<InventoryKey> Keys, bool Complete)
     public static Task<Inventory> ReadAsync(
         AsyncPool pool, int pageSize, TimeSpan timeLimit, CancellationToken cancellationToken = default) =>
         Steps.ReadInventory(null, Steps.Sender.Of(pool, cancellationToken), pageSize, timeLimit);
+
+    /// <summary>
+    /// <see cref="Read(Client, int, TimeSpan)"/> a request at a time, which the program sends with a client of KMIP <paramref name="version"/>. From
+    /// 1.6.0 on.
+    /// </summary>
+    public static Steps<Inventory> ReadSteps(KmipVersion version, int pageSize = 0, TimeSpan timeLimit = default) =>
+        new(version, sender => Steps.ReadInventory(null, sender, pageSize, timeLimit));
 
     internal static Inventory Of(JsonElement json) =>
         new(json.GetProperty("keys").All(InventoryKey.Of), json.GetProperty("complete").GetBoolean())

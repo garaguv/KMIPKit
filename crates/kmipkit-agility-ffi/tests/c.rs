@@ -724,10 +724,7 @@ fn the_example_of_an_asynchronous_pool_runs() {
         lines[1].starts_with("refused: ") && lines[1].contains("no-des"),
         "{printed}"
     );
-    assert_eq!(
-        lines[2], "the name leads to another key: yes",
-        "{printed}"
-    );
+    assert_eq!(lines[2], "the name leads to another key: yes", "{printed}");
 }
 
 /// `examples/policy_tag.c`: the mark of a key, read back and looked for.

@@ -29,4 +29,15 @@ public record ClientReport(long number, String identity, String address, boolean
             policies == null ? null : policies.stream().map(String.class::cast).toList(),
             ((List<?>) client.get("deliveries")).stream().map(each -> Delivery.of((Map<?, ?>) each)).toList());
     }
+
+    /**
+     * It as JSON: the document that every language gives (docs/agility.md, "The reports as JSON"). From 1.6.0 on.
+     *
+     * @return the JSON
+     */
+    public String json() {
+        return Json.write(Json.object("number", number, "identity", identity, "address", address,
+            "connected", connected, "listening", listening, "policies", policies,
+            "deliveries", deliveries.stream().map(Delivery::written).toList()));
+    }
 }

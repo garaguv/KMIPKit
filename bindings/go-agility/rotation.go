@@ -716,6 +716,9 @@ func ofContext(failure error) bool {
 // wrong instead: the first failure is returned.
 func exchange(ctx context.Context, client sender, steps *C.kmip_agility_steps, step *C.kmip_agility_step) error {
 	defer C.kmip_agility_step_free(step)
+	if hand, is := client.(*byHand); is {
+		return hand.exchange(ctx, steps, step)
+	}
 	if step.next == nil && !bool(step.ephemeral) {
 		payload, err := send(ctx, client, step)
 		tell(steps, payload, err)

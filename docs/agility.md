@@ -502,6 +502,36 @@ kmipkit policy rotate policies/ --dry-run
 kmipkit key create --policy policies/ --recipe payments-dek --name payments --activate
 ```
 
+### A task a request at a time
+
+A rotation, an inventory, a migration and the other tasks are several requests, and each one depends on
+the answer to the one before. The calls above send them with your client, or with your asynchronous
+pool. A program that has to send them its own way (in a queue that others fill too, a few each second, the
+next one tomorrow) asks for them one at a time: the task says the next request, the program sends it and
+gives its answer, until there are no more. The requests and the result are those of the call.
+
+1. Ask for what comes next. It is one request, or several that go in **one message** (a batch): they
+   decrypt and encrypt again, and one names the output of the other, so that the plaintext does not
+   leave the server. Those that say so go with *Ephemeral*.
+2. Send it with a client whose hook is the guard, as always, and of the KMIP version you said when you
+   began.
+3. Give the answer, or why there is none. **Give every failure**: some requests have to be
+   refused (a tag that is not right, to know that the server looks at it), and once the server made a new
+   key a failure does not end the task: the new key is told, with what was left to do.
+4. When there is nothing more, ask for the result.
+
+A task that is not run to its end is closed. If the server had already made a new key, the result
+has it, as when the call is cancelled. The task lives in the memory of the program: if the program ends in the
+middle, begin again. A rotation that was cut is seen by looking for the key by its name, and a migration goes on by
+itself.
+
+The requests may have a plaintext: do not log them, nor write them to a disk.
+
+How, in [Rust](rust/agility.md#a-task-a-request-at-a-time), [C](c/agility.md#keys-by-name-rotation-and-the-inventory),
+[Java](java/agility.md#a-request-at-a-time), [C#](csharp/agility.md#a-request-at-a-time),
+[C++](cpp/agility.md#a-request-at-a-time), [Python](python/agility.md#a-request-at-a-time),
+[Go](go/agility.md#a-request-at-a-time) and [Node.js](node/agility.md#a-request-at-a-time).
+
 ## Another algorithm: migration
 
 In [Rust](rust/agility.md#migration-re-encryption-and-two-signatures),
@@ -915,6 +945,53 @@ How, in [Rust](rust/agility.md#whether-a-kms-can-make-the-keys),
 [Go](go/agility.md#whether-a-kms-can-make-the-keys) and
 [Node.js](node/agility.md#whether-a-kms-can-make-the-keys). A program that
 registers no KMS answers that it has none to check.
+
+## The reports as JSON
+
+A program that keeps the reports, or hands them to another one, has each as one JSON document. It is
+the same in the eight languages, and [the C library](c/agility.md) gives nothing else. A later version
+may add a key, and does not change one; the order of the keys says nothing. No document has a key, a password or a PIN. The texts of a
+server and of a program are in them as they came: JSON has their control characters escaped, and
+whoever shows them has to do it again.
+
+| Report | What it is |
+|---|---|
+| `KmsReport` | [What a KMS can do of a policy](#can-the-kms-do-it) (from 1.6.0 on) |
+| `CheckAnswer` | What a program answered to the check of a central server (from 1.6.0 on) |
+| `ClientReport` | What a [central server](#the-central-server) knows of a connection (from 1.6.0 on) |
+| `Inventory` | [The keys of a server](#the-inventory) |
+| `CertificateInventory` | [Its certificates](certificates.md) |
+
+It is `to_json()` in Rust, `json()` in Java, `Json` in C#, `json` in C++, Python and Node.js, and
+`JSON` in Go, where the first one is a `KMSReport`. In Rust, and in the three first of Java, it is
+written from the fields that the value has; elsewhere it is what the library gave, and in a value that
+the program made it is empty or null. For the keys that a program left, the
+[CSV and the CBOM](#the-inventory) are written from the fields in every language.
+
+A `KmsReport`:
+
+```json
+{"kmip":"2.1","measured":{"product":"Cosmian KMS","version":"5.30.0"},"product":"KMS","recipes":[{"can":"no","recipe":"legacy","why":"the server does not say that it does Create"}],"server":null,"server_version":"5.30.0","vendor":"Cosmian"}
+```
+
+| Key | |
+|---|---|
+| `kmip` | The version of KMIP of the connection |
+| `vendor`, `server`, `product`, `server_version` | What the server says it is, or null |
+| `measured` | The product and the version that the recipes were compared with, or null |
+| `recipes` | Of each recipe, in the order of the policy: its name, `can` (`yes`, `no` or `unknown`) and `why` |
+
+A `CheckAnswer` has `cn`, `connection` (a number, or null), `trouble` (what `has_trouble` says) and
+`outcome`: its `state` (`checked`, `no connections`, `invalid`, `unsupported`, `not connected`,
+`no answer` or `failed`), with `connections` if it is `checked`, each a `KmsReport` with the `name` of
+the connection, or the `name` and an `error`; and with `why` if it is `invalid` or `failed`.
+
+A `ClientReport` has `number`, `identity`, `address` (or null), `connected`, `listening`, `policies`
+(or null) and `deliveries`, each with `policy`, `object`, `answer` (`applied`, `refused`, `failed` or
+`kept`) and `why` (or null).
+
+The two inventories have `complete` and `keys`, or `certificates`; what is in each of them is
+[in the header of the C library](../crates/kmipkit-agility-ffi/include/kmipkit_agility.h).
 
 ## In each language
 

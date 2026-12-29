@@ -331,6 +331,37 @@ async def rotate_whole(pool: AsyncPool, guard: Guard) -> Rotated:
         raise
 ```
 
+### A request at a time
+
+From 1.6.0 on, each task has another pair, with `_steps` at the end, which takes the version of KMIP in place of the
+client and gives a `Steps`. It sends nothing: the program does, [its own way](../agility.md#a-task-a-request-at-a-time).
+
+| With a `Client` | A request at a time |
+|---|---|
+| `guard.key`, `guard.rotate`, `guard.rotate_if_due` | `guard.key_steps`, `guard.rotate_steps`, `guard.rotate_if_due_steps` |
+| `guard.inventory`, `guard.migrate`, `guard.reencrypt` | `guard.inventory_steps`, `guard.migrate_steps`, `guard.reencrypt_steps` |
+| `guard.sign_dual`, `guard.verify_dual` | `guard.sign_dual_steps`, `guard.verify_dual_steps` |
+| `inventory`, `certificates`, `renew_certificate` | `inventory_steps`, `certificates_steps`, `renew_certificate_steps` |
+
+```python
+def rotate_slowly(client: Client, guard: Guard) -> Rotated:
+    with guard.rotate_steps(client.version, "orders-dek", "orders") as steps:
+        while asked := steps.next():
+            try:
+                steps.answer(client.send_raw(asked[0].request))
+            except KmipError as why:
+                steps.fail(why)
+            time.sleep(1)
+        return steps.result()
+```
+
+Of these tasks only `reencrypt_steps` gives several `Step` at once. Send them in one batch, in their
+order, with `batch.ephemeral` on those that are `ephemeral`, and call `steps.answer` with what
+`results.get` gives for each, or `steps.fail` once if the batch fails. `next` raises a `ValueError`, and
+changes nothing, if an answer is missing. `close`, or the end of the `with`, stops the task before its end:
+`result` then raises an `asyncio.CancelledError`, which has the new key in its attribute `rotated` or
+`renewed` if there is one. No event loop is needed.
+
 ## Certificates that expire, and their renewal
 
 From 1.3.0 on. What each does, what the server is asked and what to do with each
@@ -1346,6 +1377,9 @@ for answer in answers:
             print(f"  {checked.name!r}: KMIP {checked.report.version}")
             show("    ", checked.report)
 ```
+
+The `json` of a `KmsReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](../agility.md#the-reports-as-json)
+(from 1.6.0 on).
 
 ## Running the examples
 

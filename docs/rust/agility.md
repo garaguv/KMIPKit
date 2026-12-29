@@ -644,6 +644,24 @@ fn example(
 }
 ```
 
+### A task a request at a time
+
+A program that sends the requests [its own way](../agility.md#a-task-a-request-at-a-time) begins the
+task with `guard.steps(asked, version)`: `asked` is an `Asked` (`Key`, `Rotate`, `Inventory`, `Migrate`,
+`Reencrypt`, `SignDual` or `VerifyDual`). `Steps::inventory`, `Steps::certificates` and
+`Steps::renew_certificate` need no guard. `next(None)` gives the first `Next`, and
+`next(Some(answer))` the one after it:
+
+| `Next` | What to do |
+|---|---|
+| `Send(step)` | Send the `Step`: its `operation`, and its fields as KMIP writes them. The answer is `SendAnswer::Payload`, its *Response Payload* in TTLV, or `SendAnswer::Failed` |
+| `SendTogether(steps)` | Send them in one batch, with *Ephemeral* on those that are `ephemeral`. The answer is `SendAnswer::Together`, with that of each, or one `Failed` for all |
+| `Done(done)` | It ended: `done` has the key, the problems, and the result as JSON |
+
+`StepsError::Sending` is the failure that the program gave, `StepsError::Key` one of the task, and
+`StepsError::Misused` an answer that is missing, which changes nothing. To stop, drop it; if there may be a
+new key, give a `Failed` for each request until `Done`, which has it.
+
 ## Certificates that expire, and their renewal
 
 From 1.2.0 on. What each does, what the server is asked and what to do with each
@@ -2260,3 +2278,6 @@ kmipkit  connection 2
 trouble: true
 in force: ["payments"]
 ```
+
+`to_json()` of a `KmsReport`, of a `CheckAnswer`, of a `ClientReport`, of an `Inventory` and of a `CertificateInventory` is the document that [every language gives](../agility.md#the-reports-as-json)
+(from 1.6.0 on).

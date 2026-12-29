@@ -71,6 +71,9 @@ type KMSReport struct {
 	Measured *MeasuredOn `json:"measured"`
 	// Recipes are those of the policy, in its order.
 	Recipes []RecipeCheck `json:"recipes"`
+	// JSON is the library's JSON of it, as it was read: the document that every
+	// language gives. "" in one that a program made. From 1.6.0 on.
+	JSON string `json:"-"`
 }
 
 // UnmarshalJSON reads what the library says.
@@ -88,6 +91,7 @@ func (r *KMSReport) UnmarshalJSON(data []byte) error {
 		return fmt.Errorf("%q is not a version of KMIP", read.KMIP)
 	}
 	r.Version = kmipkit.Version(major)<<8 | kmipkit.Version(minor)
+	r.JSON = string(data)
 	return nil
 }
 
@@ -113,7 +117,18 @@ func (k *KMSCheck) UnmarshalJSON(data []byte) error {
 		k.Failure = *read.Error
 		return nil
 	}
-	return json.Unmarshal(data, &k.Report)
+	if err := json.Unmarshal(data, &k.Report); err != nil {
+		return err
+	}
+	// What it is without the name of the connection, as the report of Policy.Check.
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return err
+	}
+	delete(fields, "name")
+	report, err := json.Marshal(fields)
+	k.Report.JSON = string(report)
+	return err
 }
 
 // CheckState is how a program answered to a check.
@@ -176,6 +191,16 @@ type CheckAnswer struct {
 	// be asked or cannot make the key of a recipe. A recipe not known, or a
 	// program without connections to check, is not trouble.
 	HasTrouble bool `json:"trouble"`
+	// JSON is the library's JSON of it, as it was read: the document that every
+	// language gives. "" in one that a program made. From 1.6.0 on.
+	JSON string `json:"-"`
+}
+
+// UnmarshalJSON reads what the library says.
+func (a *CheckAnswer) UnmarshalJSON(data []byte) error {
+	type plain CheckAnswer // without this method
+	a.JSON = string(data)
+	return json.Unmarshal(data, (*plain)(a))
 }
 
 // checked is the T in the JSON that f gives.

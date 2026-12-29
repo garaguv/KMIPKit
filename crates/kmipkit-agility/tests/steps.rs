@@ -7,9 +7,9 @@ mod keys;
 use keys::{fake::Shared, turns};
 use kmipkit::client::CallOptions;
 use kmipkit::protocol::Identifier;
-use kmipkit::protocol::attributes::{Attribute, Link};
+use kmipkit::protocol::attributes::{Attribute, CryptographicParameters, Link};
 use kmipkit::protocol::operations::{self, Payload};
-use kmipkit::spec::{LinkType, Operation, State, Tag};
+use kmipkit::spec::{BlockCipherMode, LinkType, Operation, State, Tag};
 use kmipkit::ttlv::{self, Ttlv, Value};
 use kmipkit::{Client, Error, Secret, Version};
 use kmipkit_agility::{
@@ -200,7 +200,16 @@ fn run_steps(
     client: &mut Client,
     fails: usize,
 ) -> (Result<Done, StepsError>, Vec<Operation>) {
-    let mut next = steps.next(None);
+    let next = steps.next(None);
+    go_on(steps, next, client, fails)
+}
+
+fn go_on(
+    mut steps: Steps,
+    mut next: Result<Next, StepsError>,
+    client: &mut Client,
+    fails: usize,
+) -> (Result<Done, StepsError>, Vec<Operation>) {
     let mut sent = Vec::new();
     loop {
         let step = match next {
@@ -244,6 +253,88 @@ fn run_steps(
             },
         }));
     }
+}
+
+#[test]
+fn common_agility_task_a_request_at_a_time() {
+    let version = Version::V2_1;
+    let (mut client, shared, guard) = with_key("dek", version);
+    shared.0.lock().unwrap().authenticates = true;
+    let gcm = CryptographicParameters {
+        block_cipher_mode: Some(BlockCipherMode::Gcm.into()),
+        tag_length: Some(16),
+        random_iv: Some(true),
+        ..Default::default()
+    };
+    let old = guard.key(&mut client, "k").unwrap();
+    let request = operations::EncryptRequest {
+        unique_identifier: Some(old.clone()),
+        data: Some(b"a text".into()),
+        cryptographic_parameters: Some(gcm.clone()),
+        ..Default::default()
+    };
+    let kept = Encrypted::try_from(client.send(&request).unwrap()).unwrap();
+    let kept = kept.parameters(gcm.clone());
+
+    let mut steps = guard.steps(rotation("dek", false), version);
+    let first = match steps.next(None) {
+        Ok(Next::Send(first)) => first,
+        other => panic!("{other:?}"),
+    };
+    assert!(matches!(steps.next(None), Err(StepsError::Misused(_))));
+    let answer = send(&mut client, &first).unwrap();
+    let next = steps.next(Some(SendAnswer::Payload(&answer)));
+    let done = go_on(steps, next, &mut client, usize::MAX).0.unwrap();
+    assert_eq!(done.problems, []);
+    let newer = guard.key(&mut client, "k").unwrap();
+    assert_eq!(done.key.unwrap().unique_identifier, newer);
+    assert_ne!(newer, old);
+
+    let asked = Asked::Reencrypt {
+        recipe: "dek".into(),
+        name: "k".into(),
+        data: kept.clone(),
+        options: ReencryptOptions::default().parameters(gcm),
+    };
+    let again = run(&guard, &mut client, asked, usize::MAX).0.unwrap();
+    let again = again.encrypted.unwrap();
+    assert_eq!(again.unique_identifier, newer);
+    assert_eq!(again.data.len(), kept.data.len());
+
+    let mut steps = Steps::inventory(InventoryOptions::default(), version);
+    let mut next = steps.next(None);
+    loop {
+        let Ok(Next::Send(step)) = &next else {
+            panic!("{next:?}");
+        };
+        let found = step.operation == Operation::GetAttributes;
+        let answer = if found {
+            Vec::new()
+        } else {
+            send(&mut client, step).unwrap()
+        };
+        next = steps.next(Some(if found {
+            SendAnswer::Failed {
+                message: "not today",
+                connection_lost: false,
+            }
+        } else {
+            SendAnswer::Payload(&answer)
+        }));
+        if found {
+            break;
+        }
+    }
+    let listed = go_on(steps, next, &mut client, usize::MAX).0.unwrap();
+    let listed: serde_json::Value = serde_json::from_str(&listed.json.unwrap()).unwrap();
+    assert_eq!(listed["complete"], true);
+    let errors = listed["keys"].as_array().unwrap().iter();
+    let errors: Vec<_> = errors.filter_map(|key| key["error"].as_str()).collect();
+    assert_eq!(errors, ["not today"]);
+
+    let failed = run(&guard, &mut client, rotation("dek", false), 0).0;
+    assert!(matches!(failed, Err(StepsError::Sending)), "{failed:?}");
+    assert_eq!(guard.key(&mut client, "k").unwrap(), newer);
 }
 
 /// A server of KMIP 3.0 may write the identifiers of a *Locate* as references:

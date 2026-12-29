@@ -1411,6 +1411,12 @@ fn cbom_of(inventory: &serde_json::Value, certificates: Option<&serde_json::Valu
 }
 
 impl Inventory {
+    /// As JSON (from 1.6.0 on): what the C library gives its callers. Its
+    /// format is in `kmipkit_agility.h`: a key may be added, not changed.
+    pub fn to_json(&self) -> String {
+        crate::steps::inventory_json(self).to_string()
+    }
+
     /// The inventory as CSV (RFC 4180, from 1.1.0 on): a header and one
     /// row for each key; names are joined by `;`, and a cell that a
     /// spreadsheet would take for a formula begins with `'`, as does a name

@@ -553,7 +553,7 @@ fn a_run_with_no_object_chosen_says_so() {
     assert_eq!(pair.target(|target| target.stored()), before);
     let said = "no object was chosen, so nothing is moved";
     assert!(report.notes.iter().any(|note| note == said), "{report:#?}");
-    assert!(report.to_string().contains(said) && report.to_json().contains(said));
+    assert!(report.to_text().contains(said) && report.to_json().contains(said));
 }
 
 /// A question about an object that the target does not answer is not a no.

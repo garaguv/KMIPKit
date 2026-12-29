@@ -263,7 +263,12 @@ test('every word of the library is known', () => {
     measured: { product: 'm', version: '2' },
     recipes: ['yes', 'no', 'unknown'].map((can) => ({ recipe: can, can, why: 'w' })),
   };
-  const [full] = answersOf([answer('checked', { connections: [report] })]);
+  const said = answer('checked', { connections: [report] });
+  const [full] = answersOf([said]);
+  // Each has its own JSON: the report, without the name of the connection.
+  assert.deepEqual(JSON.parse(full!.json), said);
+  const { name: _, ...alone } = report;
+  assert.deepEqual(JSON.parse(full!.outcome.connections[0]!.report!.json), alone);
   assert.deepEqual(full?.outcome.connections[0]?.report, {
     vendorIdentification: 'v',
     serverName: 's',

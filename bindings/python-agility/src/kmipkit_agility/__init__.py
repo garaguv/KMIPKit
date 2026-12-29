@@ -80,8 +80,10 @@ from .renewal import (
     Renewed,
     certificates,
     certificates_async,
+    certificates_steps,
     renew_certificate,
     renew_certificate_async,
+    renew_certificate_steps,
 )
 from .rotation import (
     Created,
@@ -96,7 +98,9 @@ from .rotation import (
     RulesToday,
     inventory,
     inventory_async,
+    inventory_steps,
 )
+from .steps import Step, Steps
 from .store import (
     Change,
     ChangeKind,
@@ -185,6 +189,8 @@ __all__ = [
     "SigningKey",
     "Source",
     "StandingState",
+    "Step",
+    "Steps",
     "Store",
     "Stored",
     "TrustedKey",
@@ -192,15 +198,18 @@ __all__ = [
     "Unfinished",
     "certificates",
     "certificates_async",
+    "certificates_steps",
     "check_with_server",
     "deprecate",
     "inventory",
     "inventory_async",
+    "inventory_steps",
     "load_library",
     "load_profile",
     "load_profile_text",
     "renew_certificate",
     "renew_certificate_async",
+    "renew_certificate_steps",
     "restore",
     "validate",
 ]

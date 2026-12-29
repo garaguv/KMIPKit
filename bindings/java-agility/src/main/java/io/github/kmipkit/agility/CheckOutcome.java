@@ -1,6 +1,7 @@
 package io.github.kmipkit.agility;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -54,5 +55,17 @@ public record CheckOutcome(State state, List<KmsCheck> connections, String why) 
         List<KmsCheck> connections = json.get("connections") instanceof List<?> checked
             ? checked.stream().map(kms -> KmsCheck.of((Map<?, ?>) kms)).toList() : List.of();
         return new CheckOutcome(State.of((String) json.get("state")), connections, (String) json.get("why"));
+    }
+
+    /** It as the library's JSON has it. */
+    Map<String, Object> written() {
+        Map<String, Object> json = Json.object("state", state.name().toLowerCase(Locale.ROOT).replace('_', ' '));
+        if (state == State.CHECKED) {
+            json.put("connections", connections.stream().map(KmsCheck::written).toList());
+        }
+        if (why != null) {
+            json.put("why", why);
+        }
+        return json;
     }
 }
