@@ -5913,7 +5913,7 @@ msgstr ""
 
 #: docs/go/stability.md
 msgid "Of what [the probe](1) gives, decide by `ProbeOutcome`, `ProbeRemains`, `ProbeExit`, and the names in `Setting` and `Value`. Its texts, its report and what its command prints are for people, and change between versions ([what can change](2))."
-msgstr ""
+msgstr "对于[探测工具](1)所给出的内容，请依据 `ProbeOutcome`、`ProbeRemains`、`ProbeExit`，以及 `Setting` 和 `Value` 中的名称作出决定。它的文本、报告以及其命令所输出的内容供人阅读，会在各版本之间改变（[什么可能会改变](2)）。"
 
 #: docs/go/stability.md
 msgid "Nothing: an enumeration is a `uint32` type, so a value the package has no constant for is sent and received as it is, and prints as its number."

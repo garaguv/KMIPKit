@@ -4699,7 +4699,7 @@ msgstr "两台服务器说法相同的内容，以及无法比较的内容。只
 
 #: docs/java/transfer.md
 msgid "Neither client serves another thread meanwhile. It can take long: call it in a thread of its own. [The example](1) rehearses and moves a key; it needs the wrapping key of each server, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`, and the second server in `KMIP_TARGET_HOST` ([the variables](2))."
-msgstr "在此期间，两个客户端都不用于其他线程。它可能需要很长时间：请在自己的线程中调用它。[示例](1)演练并转移一个密钥；它需要每台服务器的包装密钥，即 `KMIP_WRAPPING_KEY` 和 `KMIP_TARGET_WRAPPING_KEY`，以及 `KMIP_TARGET_HOST` 中的第二台服务器（[各变量](2)）。"
+msgstr "在此期间，两个客户端都不得用于其他线程。它可能需要很长时间：请在自己的线程中调用它。[示例](1)演练并转移一个密钥；它需要每台服务器的包装密钥，即 `KMIP_WRAPPING_KEY` 和 `KMIP_TARGET_WRAPPING_KEY`，以及 `KMIP_TARGET_HOST` 中的第二台服务器（[各变量](2)）。"
 
 #: docs/java/request-hook.md
 msgid "What a request hook is, what it sees and its rules are the same in every language and are explained once in [request-hook.md](1); this page is how it is written and given in Java."
