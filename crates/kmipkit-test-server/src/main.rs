@@ -204,6 +204,12 @@
 //! is answered with `resumed <port> <n>`: how many of its connections took one up. It is what
 //! the tests of `disable_tls_session_reuse` ask.
 //!
+//! The line `operations` starts a new server each time, over TLS in every version of KMIP
+//! and in TTLV, JSON or XML, that has the whole answer of every operation, those of
+//! `crates/kmipkit-ffi/tests/operations.txt`, and gives it to the request that is byte for byte
+//! that of the same list (`servers::serve_operations`). It is answered with
+//! `operations <port>`: what the tests of the classes of every operation send to.
+//!
 //! The line `posts <port> <what>` posts to the listener over HTTPS of a test,
 //! at `<port>` of this machine, what cannot be read (`unreadable`, `head` or
 //! `large`), or what comes after the header of a balancer (`balanced`, `cut` or
@@ -632,6 +638,9 @@ fn main() {
                 });
                 let valid = receiver::verifies(hash, padding, &public, &message, &signature);
                 format!("verify {}", if valid { "yes" } else { "no" })
+            }
+            _ if line == "operations" => {
+                format!("operations {}", servers::serve_operations(&certificates))
             }
             _ if line == "digests" => {
                 let signed = signing.as_ref().map_or(0, |server| {

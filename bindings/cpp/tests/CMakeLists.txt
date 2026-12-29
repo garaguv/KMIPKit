@@ -37,6 +37,7 @@ target_include_directories(test_hints PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/../src" "${KMIPKIT_C_INCLUDE_DIR}")
 add_kmipkit_cpp_test(test_windows_macros test_windows_macros.cpp)
 add_kmipkit_cpp_test(test_types test_types.cpp)
+add_kmipkit_cpp_test(test_operations test_operations.cpp)
 add_kmipkit_cpp_test(test_common_cases test_common_cases.cpp)
 add_kmipkit_cpp_test(test_types_header test_types_header.cpp)
 

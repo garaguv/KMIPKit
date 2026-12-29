@@ -16,7 +16,7 @@ public sealed class TypesTest
 {
     static TypesTest() => TestServer.EnsureLibraryLoaded();
 
-    private sealed record Line(string Field, string Kind, string Value);
+    internal sealed record Line(string Field, string Kind, string Value);
 
     private sealed record Sample(string Type, List<Line> Lines, byte[] Ttlv);
 
@@ -53,7 +53,7 @@ public sealed class TypesTest
         typeof(KmipStructure).Assembly.GetType($"KmipKit.Types.{name}")
         ?? typeof(KmipStructure).Assembly.GetType($"KmipKit.{name}", throwOnError: true)!;
 
-    private static PropertyInfo Property(Type type, string field)
+    internal static PropertyInfo Property(Type type, string field)
     {
         const BindingFlags Any = BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase;
         string name = field.Replace("_", "");
@@ -62,7 +62,7 @@ public sealed class TypesTest
             ?? throw new InvalidOperationException($"{type.Name} has no {field}");
     }
 
-    private static Item ItemOf(string hex) => Item.Decode(Encoding.Ttlv, Convert.FromHexString(hex));
+    internal static Item ItemOf(string hex) => Item.Decode(Encoding.Ttlv, Convert.FromHexString(hex));
 
     /// <summary>A list of the type of the property's elements.</summary>
     private static Array ListOf(string value, Type type, Func<string, object> of)
@@ -73,7 +73,7 @@ public sealed class TypesTest
         return list;
     }
 
-    private static object Value(Line line, Type type)
+    internal static object Value(Line line, Type type)
     {
         string value = line.Value;
         Type number = Nullable.GetUnderlyingType(type) ?? type;
@@ -97,7 +97,7 @@ public sealed class TypesTest
         };
     }
 
-    private static KmipStructure Build(string name)
+    internal static KmipStructure Build(string name)
     {
         Type type = TypeOf(Samples[name].Type);
         var made = (KmipStructure)Activator.CreateInstance(type)!;

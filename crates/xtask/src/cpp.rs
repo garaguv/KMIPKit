@@ -39,6 +39,7 @@ const TYPES_HPP: &str = "bindings/cpp/include/kmipkit/generated/types.hpp";
 const MESSAGE_EXTENSION_HPP: &str = "bindings/cpp/include/kmipkit/generated/message_extension.hpp";
 const TYPES_CPP: &str = "bindings/cpp/src/generated/types.cpp";
 const TYPES_FIELDS_HPP: &str = "bindings/cpp/tests/types_fields.hpp";
+const OPERATIONS_FIELDS_HPP: &str = "bindings/cpp/tests/operations_fields.hpp";
 const C_NAMES_CPP: &str = "bindings/cpp/src/generated/c_names.cpp";
 
 const HEADERS: &str = "crates/kmipkit-ffi/include";
@@ -56,6 +57,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
     let client_ops_inc = generate_client_ops_inc(&operations, &spec)?;
     let async_pool_ops_inc = generate_async_pool_ops_inc(&operations, &spec)?;
     let batch_ops_inc = generate_batch_ops_inc(&operations, &spec)?;
+    let operations_fields_hpp = generate_operations_fields_hpp(&operations, &spec)?;
     let operations_cpp = generate_operations_cpp(&operations, &spec, &names)?;
     let c_names_cpp = generate_c_names_cpp(root, &operations, &kmip_types, &spec)?;
 
@@ -88,6 +90,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
         (MESSAGE_EXTENSION_HPP, types::alone(&kmip_types, &names)?),
         (TYPES_CPP, types::source(&kmip_types, &names)?),
         (TYPES_FIELDS_HPP, types::test_header(&kmip_types)),
+        (OPERATIONS_FIELDS_HPP, operations_fields_hpp),
         (C_NAMES_CPP, c_names_cpp),
     ];
 
@@ -116,7 +119,7 @@ pub fn run(root: &Path, check: bool) -> Result<(), String> {
     }
     if check {
         println!(
-            "cpp: the generated C++ is up to date ({} operations, 11 files)",
+            "cpp: the generated C++ is up to date ({} operations, 12 files)",
             operations.len()
         );
     }
@@ -1071,6 +1074,57 @@ fn generate_batch_ops_inc(operations: &[Operation], spec: &Spec) -> Result<Strin
              \x20   Receipt<{res_name}> add_{method}(const {req_name}& request);"
         );
     }
+    Ok(out)
+}
+
+/// What the test of the operations needs to go over them, as C++ cannot by itself.
+fn generate_operations_fields_hpp(operations: &[Operation], spec: &Spec) -> Result<String, String> {
+    let mut out = format!(
+        "{NOTICE}\n\n\
+         #pragma once\n\n\
+         #include <stdexcept>\n\
+         #include <string_view>\n\n\
+         #include <kmipkit/kmipkit.hpp>\n\n\
+         namespace kmipkit::test {{\n"
+    );
+    let mut uses = String::new();
+    let op_names = operation_names(operations, spec)?;
+    for operation in operations {
+        let (pascal, _, method) = &op_names[&operation.snake];
+        let request = payload_name(&operation.request, operation, pascal);
+        for payload in [&operation.request, &operation.response] {
+            let name = payload_name(payload, operation, pascal);
+            let _ = writeln!(
+                out,
+                "\ntemplate <typename Visit>\n\
+                 void each_field([[maybe_unused]] {name}& value, [[maybe_unused]] Visit&& visit) {{"
+            );
+            for field in &payload.fields {
+                let member = types::name_of(field);
+                let _ = writeln!(out, "    visit(\"{}\", value.{member});", field.name);
+            }
+            out.push_str("}\n");
+        }
+        let _ = writeln!(
+            uses,
+            "    if (name == \"{}\") {{\n\
+             \x20       return use({request}{{}},\n\
+             \x20           [](auto& on, const {request}& request) {{ return on.{method}(request); }},\n\
+             \x20           [](Batch& batch, const {request}& request) {{ return batch.add_{method}(request); }});\n\
+             \x20   }}",
+            operation.variant
+        );
+    }
+    let _ = writeln!(
+        out,
+        "\n/// Calls `use` with an empty request of the operation named, what calls its method of a\n\
+         /// client or of an asynchronous pool, and what adds it to a batch.\n\
+         template <typename Use>\n\
+         void with_operation(std::string_view name, Use&& use) {{\n\
+         {uses}\
+         \x20   throw std::runtime_error(\"no operation \" + std::string(name));\n}}\n\n\
+         }} // namespace kmipkit::test"
+    );
     Ok(out)
 }
 

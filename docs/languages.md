@@ -344,8 +344,11 @@ The [common tests](testing.md#the-common-tests) are the same in the eight langua
 Those that any server will do for are checks of the eight [verification programs](../verifications/README.md).
 These hold these rows; what the others say, each language tests in its own way.
 
+- *RNG Retrieve*: `operations_in_every_form`.
+- *RNG Seed*: `operations_in_every_form`.
 - *Re-Provision*: `request_of_re_provision`.
-- One call for each operation, with the client and with the asynchronous pool: `async_pool_with_many_at_once`.
+- *Ping*: `operations_in_every_form`.
+- One call for each operation, with the client and with the asynchronous pool: `operations_in_every_form`, `operations_refused_by_a_version`, `operations_in_json_and_xml`, `operations_polled`, `async_pool_with_many_at_once`.
 - A request sent by the blocking pool itself: `pool_sends_by_itself`.
 - Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_is_empty`.
 - The payload of an answer of a batch that could not be read: `batch_answer_that_cannot_be_read`.

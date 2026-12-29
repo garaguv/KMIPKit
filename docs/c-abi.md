@@ -492,6 +492,7 @@ one file of the library ([where it is](evaluating/security.md#unsafe-and-the-bou
 | `src/shortcuts.rs`, `src/structures.rs` | The shortcuts that fill more than their arguments; the structures from named fields. |
 | `src/types.rs`, `src/mirror.rs` | `kmip_type_to_item`, `kmip_type_from_item` and `kmip_type_free`; the Rust types whose shape C does not have (a key block, a credential), as structures that have it. |
 | `src/samples.rs`, `tests/types.txt` | A value of every type, and the bytes Rust writes for it: what the tests of each binding compare theirs with. |
+| `src/operation_samples.rs`, `tests/operations.txt` | A request and a response of every operation in each version, with every field, and the bytes Rust writes for them: what the tests of each binding send to a server that compares them, and read ([testing](testing.md#every-operation-with-every-field)). |
 | `src/envelope.rs`, `src/blind_index.rs` | Envelope encryption and the blind index. |
 | `src/signing.rs`, `src/jws.rs` | A private key of the KMS that signs for other libraries; tokens. |
 | `src/byok.rs`, `src/transfer.rs` | A key wrapped for a cloud; moving keys to another server. |

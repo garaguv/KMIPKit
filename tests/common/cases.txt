@@ -21,6 +21,39 @@
 #   data <fields>   One input and what comes out of it. Every language reads
 #                   them from here. Bytes and texts are in hexadecimal; - is empty.
 
+# Every operation, with every field (crates/kmipkit-ffi/tests/operations.txt).
+
+case operations_in_every_form
+row *Ping*
+row *RNG Seed*
+row *RNG Retrieve*
+row One call for each operation, with the client and with the asynchronous pool
+server test
+file crates/kmipkit-ffi/tests/operations.txt
+do In each version of KMIP, makes the request of each operation that the version has, with the fields of the file and the classes of the language, and sends it to the server `operations` with the call of that operation: with a client, a pool, an asynchronous pool and twice in a batch.
+then The server got the bytes of the file, or it answers with an error; and each field of each answer has the value of the file.
+
+case operations_refused_by_a_version
+row One call for each operation, with the client and with the asynchronous pool
+server test
+file crates/kmipkit-ffi/tests/operations.txt
+do Sends each operation that a version of KMIP does not have with a client of that version, and each of the others with a field that the version does not have.
+then Each is an error of an invalid request, which says what the file does.
+
+case operations_in_json_and_xml
+row One call for each operation, with the client and with the asynchronous pool
+server test
+file crates/kmipkit-ffi/tests/operations.txt
+do The same as `operations_in_every_form` with a client that speaks JSON, and with one that speaks XML.
+then The same.
+
+case operations_polled
+row One call for each operation, with the client and with the asynchronous pool
+server test
+file crates/kmipkit-ffi/tests/operations.txt
+do Polls the server `operations` with the name of each operation as the correlation value, and reads the answer as the response of that operation.
+then Each field has the value of the file.
+
 # Items, structures and requests.
 
 case item_written_and_read

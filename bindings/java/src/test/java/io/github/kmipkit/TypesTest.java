@@ -34,12 +34,12 @@ import org.junit.jupiter.api.Test;
 
 /** The structures of KMIP as classes ({@link KmipStructure}). */
 class TypesTest {
-    private record Line(String field, String kind, String value) {}
+    record Line(String field, String kind, String value) {}
 
-    private record Sample(String type, List<Line> lines, byte[] ttlv) {}
+    record Sample(String type, List<Line> lines, byte[] ttlv) {}
 
     /** The values of tests/types.txt, which Rust wrote, by name ({@code "Name full"}). */
-    private static Map<String, Sample> samples() throws IOException {
+    static Map<String, Sample> samples() throws IOException {
         Map<String, Sample> samples = new LinkedHashMap<>();
         String name = "";
         List<Line> lines = new ArrayList<>();
@@ -78,7 +78,7 @@ class TypesTest {
         return made;
     }
 
-    private static List<Method> setters(Class<?> type, String field) {
+    static List<Method> setters(Class<?> type, String field) {
         String name = field.replace("_", "");
         return Arrays.stream(type.getDeclaredMethods())
             .filter(m -> m.getParameterCount() == 1 && m.getName().replace("_", "").equalsIgnoreCase(name)
@@ -100,7 +100,7 @@ class TypesTest {
         return Item.decode(Encoding.TTLV, HexFormat.of().parseHex(hex));
     }
 
-    private static KmipStructure build(Map<String, Sample> samples, String name) {
+    static KmipStructure build(Map<String, Sample> samples, String name) {
         Sample sample = samples.get(name);
         try {
             Class<? extends KmipStructure> type = typeOf(sample.type());
@@ -119,7 +119,7 @@ class TypesTest {
         }
     }
 
-    private static Object value(Map<String, Sample> samples, Line line, Class<?> type) {
+    static Object value(Map<String, Sample> samples, Line line, Class<?> type) {
         String value = line.value();
         HexFormat hex = HexFormat.of();
         return switch (line.kind()) {
