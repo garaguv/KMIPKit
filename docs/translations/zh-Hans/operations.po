@@ -10695,7 +10695,7 @@ msgstr "函数的编号就是它在 PKCS#11 函数列表中的位置，从 1 开
 
 #: docs/go/operations/pkcs11.md
 msgid "Several calls in a row: each sends the *Correlation Value* the server last gave, which is how the server knows that they belong together. The module is finalized at the end, also when a call in between fails."
-msgstr ""
+msgstr "连续多次调用：每次都发送服务器上次给出的 *Correlation Value*，服务器就是靠它知道这些调用属于一组。最后会结束该模块，中间的调用失败时也是如此。"
 
 #: docs/go/operations/interop.md
 msgid "Interop (Go)"
@@ -10703,11 +10703,11 @@ msgstr "Interop（Go）"
 
 #: docs/go/operations/interop.md
 msgid "Tells a test server where a test case begins and ends."
-msgstr ""
+msgstr "告诉测试服务器某个测试用例从哪里开始、到哪里结束。"
 
 #: docs/go/operations/interop.md
 msgid "A runner for a list of cases. Each one starts from an empty server, and is ended also when it fails, so that a case does not spoil the next."
-msgstr ""
+msgstr "用于一组用例的运行程序。每个用例都从空的服务器开始，失败时也会结束该用例，这样一个用例不会影响下一个。"
 
 #: docs/go/operations/poll.md
 msgid "Poll (Go)"
@@ -10715,19 +10715,19 @@ msgstr "Poll（Go）"
 
 #: docs/go/operations/poll.md
 msgid "Asks for a key pair without waiting for it, and then asks every second whether it is done."
-msgstr ""
+msgstr "请求一个密钥对而不等待它，然后每秒询问一次是否已完成。"
 
 #: docs/go/operations/poll.md
 msgid "`Into` (from 1.4.0 on) reads the answer as the response of the operation polled, whichever it is. `answer.Fields` has the same, as items."
-msgstr ""
+msgstr "`Into`（自 1.4.0 起）把响应作为所查询操作的响应来读取，无论是哪个操作。`answer.Fields` 以条目形式给出同样的内容。"
 
 #: docs/go/operations/poll.md
 msgid "A request that has two minutes to finish. The program asks less and less often, and when the time is over it cancels the request, so that the server does not go on with work nobody waits for."
-msgstr ""
+msgstr "一个必须在两分钟内完成的请求。程序询问的间隔越来越长，时间到了之后取消请求，这样服务器就不会继续做没有人等待的工作。"
 
 #: docs/go/operations/poll.md
 msgid "If the cancellation says *Completed*, the key was made after all: [Cancel](1) shows what to do then."
-msgstr ""
+msgstr "如果取消的结果是 *Completed*，说明密钥还是创建了：[Cancel](1) 说明了这时应该怎么做。"
 
 #: docs/go/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `client.Version()`, or `pool.Version()` of an asynchronous pool. The fields of a vendor that came with it are in the response (`Extensions`)."
@@ -10739,19 +10739,19 @@ msgstr "Cancel（Go）"
 
 #: docs/go/operations/cancel.md
 msgid "Cancels a request that is pending, and reads whether it was."
-msgstr ""
+msgstr "取消一个待处理的请求，并读取它是否已取消。"
 
 #: docs/go/operations/cancel.md
 msgid "`correlation` is the `CorrelationValue` of the error of kind `StatusPending` ([Poll](1))."
-msgstr ""
+msgstr "`correlation` 是类别为 `StatusPending` 的错误的 `CorrelationValue`（[Poll](1)）。"
 
 #: docs/go/operations/cancel.md
 msgid "Cancels the creation of a named key and leaves nothing behind. Each of the five results asks for something different, and when it was too late the key is looked for and destroyed."
-msgstr ""
+msgstr "取消一个带名称的密钥的创建，并且不留下任何内容。五种结果各需要不同的处理；如果为时已晚，则查找该密钥并将其销毁。"
 
 #: docs/go/operations/cancel.md
 msgid "The name has to be one that only this key has."
-msgstr ""
+msgstr "该名称必须是只有这个密钥才有的。"
 
 #: docs/go/operations/process.md
 msgid "Process (Go)"
@@ -10759,11 +10759,11 @@ msgstr "Process（Go）"
 
 #: docs/go/operations/process.md
 msgid "Asks the server to do a pending request now, and then collects its result."
-msgstr ""
+msgstr "要求服务器立即执行一个待处理的请求，然后取得其结果。"
 
 #: docs/go/operations/process.md
 msgid "Before a program stops, it finishes everything it left pending, also from earlier runs. *Query Asynchronous Requests* says what there is. One that fails does not stop the others."
-msgstr ""
+msgstr "在程序停止之前，完成它留下的所有待处理的内容，包括之前各次运行留下的。*Query Asynchronous Requests* 说明有哪些。其中一个失败不会使其他的停止。"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (Go)"
@@ -10771,15 +10771,15 @@ msgstr "Query Asynchronous Requests（Go）"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "Lists the requests of this client that the server keeps."
-msgstr ""
+msgstr "列出服务器保留的该客户端的请求。"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "After a restart, the program has the correlation values it wrote to disk, and asks for those alone. It learns which can be collected with *Poll*, which are still being done, and which the server no longer knows."
-msgstr ""
+msgstr "重启之后，程序有它写入磁盘的关联值，并且只询问那些请求。它由此得知哪些可以用 *Poll* 取得结果，哪些仍在执行，哪些服务器已不再知道。"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "To ask by operation instead, fill `Operations` with a `kmipkit.Structure(kmipkit.TagOperations, ...)` of *Operation* items."
-msgstr ""
+msgstr "要改为按操作询问，请用由 *Operation* 条目组成的 `kmipkit.Structure(kmipkit.TagOperations, ...)` 填写 `Operations`。"
 
 #: docs/go/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `TagAsynchronousCorrelationValues`."
@@ -10799,15 +10799,15 @@ msgstr "Create User（Go）"
 
 #: docs/go/operations/create-user.md
 msgid "A user with a name, linked to a credential that is already in the server."
-msgstr ""
+msgstr "一个带名称的用户，链接到服务器中已有的凭据。"
 
 #: docs/go/operations/create-user.md
 msgid "A new person in a team: the credential first, then the user linked to it and to the group. If the user cannot be made, the credential is destroyed: one without an owner must not stay in the server."
-msgstr ""
+msgstr "团队中的新成员：先创建凭据，再创建链接到该凭据和组的用户。如果无法创建用户，则销毁凭据：服务器中不得留下没有所有者的凭据。"
 
 #: docs/go/operations/create-user.md
 msgid "`password` comes from who is enrolled or from a generator, never from the source of the program."
-msgstr ""
+msgstr "`password` 来自被登记的人员或生成器，绝不来自程序的源代码。"
 
 #: docs/go/operations/create-group.md
 msgid "Create Group (Go)"
@@ -10815,7 +10815,7 @@ msgstr "Create Group（Go）"
 
 #: docs/go/operations/create-group.md
 msgid "Puts a key that exists in a group, and lists the members. A group does not have a list of them: each member has a *Group Link* to it, and *Locate* finds them by that."
-msgstr ""
+msgstr "把一个已存在的密钥放入组中，并列出成员。组没有成员列表：每个成员都有指向该组的 *Group Link*，*Locate* 通过它找到这些成员。"
 
 #: docs/go/operations/create-credential.md
 msgid "Create Credential (Go)"
@@ -10823,11 +10823,11 @@ msgstr "Create Credential（Go）"
 
 #: docs/go/operations/create-credential.md
 msgid "A password, which the program takes from its environment."
-msgstr ""
+msgstr "一个密码，程序从环境取得它。"
 
 #: docs/go/operations/create-credential.md
 msgid "A certificate as the credential of a service, so that there is no password to keep. The certificate is the one the service shows in its TLS connections. Its end is also the end of the credential."
-msgstr ""
+msgstr "用证书作为服务的凭据，这样就没有需要保管的密码。该证书就是服务在 TLS 连接中出示的证书。证书到期时，凭据也随之到期。"
 
 #: docs/go/operations/server/put.md
 msgid "Put, sent by the server (Go)"
@@ -10835,15 +10835,15 @@ msgstr "Put，由服务器发送（Go）"
 
 #: docs/go/operations/server/put.md
 msgid "A handler that stores the object and then answers. Returning `nil` tells the server that the client has it."
-msgstr ""
+msgstr "一个先存储对象再响应的处理程序。返回 `nil` 就是告诉服务器客户端已有该对象。"
 
 #: docs/go/operations/server/put.md
 msgid "A store of keys that takes nothing else, and that respects the *Put Function*: an object that replaces another takes its place. Nothing is answered before the key is stored."
-msgstr ""
+msgstr "一个只接受密钥、并遵守 *Put Function* 的存储：取代另一个的对象会占据其位置。在存储密钥之前不作任何响应。"
 
 #: docs/go/operations/server/put.md
 msgid "It is used with `&kmipkit.Handler{OnPut: store.onPut}`. A program that has to keep the keys after it stops writes them to disk, encrypted, before the `return nil`."
-msgstr ""
+msgstr "用法为 `&kmipkit.Handler{OnPut: store.onPut}`。必须在停止之后仍保留密钥的程序，应在 `return nil` 之前把它们加密写入磁盘。"
 
 #: docs/go/operations/server/notify.md
 msgid "Notify, sent by the server (Go)"
@@ -10851,15 +10851,15 @@ msgstr "Notify，由服务器发送（Go）"
 
 #: docs/go/operations/server/notify.md
 msgid "A handler that prints what changed."
-msgstr ""
+msgstr "一个输出变化内容的处理程序。"
 
 #: docs/go/operations/server/notify.md
 msgid "Keeps a cache of keys up to date. The handler only drops the copy: it runs while the server waits for the answer, and the client it runs on cannot send a request meanwhile. The key is read again when it is next needed, with another client."
-msgstr ""
+msgstr "使密钥缓存保持最新。处理程序只丢弃副本：它运行时服务器正在等待响应，而它所在的客户端在此期间不能发送请求。下次需要该密钥时，再用另一个客户端重新读取。"
 
 #: docs/go/operations/server/notify.md
 msgid "A notification may be lost while nobody listens: after connecting again, empty the cache."
-msgstr ""
+msgstr "没有人监听时，通知可能会丢失：重新连接之后，请清空缓存。"
 
 #: docs/go/operations/server/notify.md
 msgid "*Attribute Reference*, once for each attribute that was deleted. Items with tag `TagAttributeReference`."
@@ -10871,11 +10871,11 @@ msgstr "Query，由服务器发送（Go）"
 
 #: docs/go/operations/server/query.md
 msgid "There is nothing to write: an empty `Handler` gives the library's answer."
-msgstr ""
+msgstr "不需要编写任何内容：空的 `Handler` 会给出库的响应。"
 
 #: docs/go/operations/server/query.md
 msgid "Says who this client is, so that an administrator can tell one from another, and leaves *Notify* out of the operations, since the program has no use for it. The function gets the library's answer and changes it."
-msgstr ""
+msgstr "说明该客户端是谁，这样管理员就能区分各个客户端；并从操作中去掉 *Notify*，因为程序不需要它。该函数得到库的响应并加以更改。"
 
 #: docs/go/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Go)"
@@ -10883,11 +10883,11 @@ msgstr "Discover Versions，由服务器发送（Go）"
 
 #: docs/go/operations/server/discover-versions.md
 msgid "There is nothing to write: whatever the `Handler` has, the library answers this one by itself."
-msgstr ""
+msgstr "不需要编写任何内容：无论 `Handler` 中有什么，库都会自行响应这个操作。"
 
 #: docs/go/operations/server/discover-versions.md
 msgid "Shows the answer without a server, for a test: `kmipkit.Respond` gives what a handler would answer to a message, and a client over it plays the server that asks."
-msgstr ""
+msgstr "不用服务器就能显示响应，用于测试：`kmipkit.Respond` 给出处理程序对某条消息的响应，基于它的客户端则扮演发出询问的服务器。"
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Go)"
@@ -10895,47 +10895,47 @@ msgstr "Set Endpoint Role，由服务器发送（Go）"
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "Serves on the client's own connection, and goes on as a client when the server gives the roles back."
-msgstr ""
+msgstr "在客户端自己的连接上提供服务，并在服务器归还角色之后继续作为客户端。"
 
 #: docs/go/operations/server/set-endpoint-role.md
 msgid "A program that has to go on as a client however the server ends its turn. If the roles came back, it uses the same connection; if the server closed it, it opens another. In both cases the caller gets a client that can send."
-msgstr ""
+msgstr "一个无论服务器如何结束自己的一轮，都必须继续作为客户端的程序。如果角色已归还，就使用同一个连接；如果服务器关闭了连接，就打开另一个。两种情况下，调用方得到的都是可以发送请求的客户端。"
 
 #: docs/node/operations.md
 msgid "Part of the [Node.js guide](1). Each of the 66 operations of KMIP 2.0, 2.1 and 3.0 is a method of `Client`. It takes the fields of the request, sends it, and gives a promise of the response:"
-msgstr ""
+msgstr "属于 [Node.js 指南](1)。KMIP 2.0、2.1 和 3.0 的 66 个操作，每个都是 `Client` 的一个方法。它接受请求的字段，发送请求，并给出响应的 promise："
 
 #: docs/node/operations.md
 msgid "**A method of `Client`**, with the name of the operation in camel case (`reKey`, `getAttributes`). Besides the fields of the request it takes `call` ([`Call`](1))."
-msgstr ""
+msgstr "**`Client` 的一个方法**，名称为操作的驼峰式名称（`reKey`、`getAttributes`）。除请求的字段外，它还接受 `call`（[`Call`](1)）。"
 
 #: docs/node/operations.md
 msgid "**The same method of `AsyncPool`**: `await pool.get(...)` ([pools](1))."
-msgstr ""
+msgstr "**`AsyncPool` 的同一个方法**：`await pool.get(...)`（[连接池](1)）。"
 
 #: docs/node/operations.md
 msgid "**A request class and a response class** (`CreateRequest` and `CreateResponse` for *Create*), whose declarations say what each field is. `client.send(request)` sends a request built beforehand ([requests](1))."
-msgstr ""
+msgstr "**一个请求类和一个响应类**（*Create* 为 `CreateRequest` 和 `CreateResponse`），其声明说明每个字段是什么。`client.send(request)` 发送预先构造的请求（[请求](1)）。"
 
 #: docs/node/operations.md
 msgid "**A function that gives the request without sending it**, for the 24 methods of the shortcuts ([below](1)): named after the method with `Request` (`getRequest(key)`), with the same arguments. For the others, the request class is that."
-msgstr ""
+msgstr "**一个给出请求而不发送的函数**，适用于快捷方法中的 24 个方法（[见下文](1)）：名称为方法名加 `Request`（`getRequest(key)`），参数相同。对于其他方法，请求类就起这个作用。"
 
 #: docs/node/operations.md
 msgid "Most methods take one object with the fields of the request. These 22, the ones used most, take the first ones before it ([shortcuts](1)):"
-msgstr ""
+msgstr "大多数方法接受一个含有请求字段的对象。以下最常用的 22 个，在该对象之前先接受前几个字段（[快捷方法](1)）："
 
 #: docs/node/operations.md
 msgid "*Create* has two more methods: `createSymmetricKey(algorithm, length)` and `createAesKey(length)`. These two, `create`, `createKeyPair`, `register`, `reKey`, `certify` and `locate` take `name`; the ones that create or register take `usage` too ([what they fill](1))."
-msgstr ""
+msgstr "*Create* 还有两个方法：`createSymmetricKey(algorithm, length)` 和 `createAesKey(length)`。这两个方法以及 `create`、`createKeyPair`、`register`、`reKey`、`certify` 和 `locate` 接受 `name`；用于创建或注册的方法还接受 `usage`（[它们填写什么](1)）。"
 
 #: docs/node/operations.md
 msgid "Every other field may be left out, or be `null` or `undefined`: they are the same. What KMIP requires is checked by the library before the request is sent, in the version of the connection. A field the request does not have is a `TypeError`, not ignored."
-msgstr ""
+msgstr "其他所有字段都可以不写，或为 `null` 或 `undefined`：三者相同。KMIP 所要求的内容，由库在发送请求之前按连接的版本检查。请求中没有的字段会产生 `TypeError`，而不是忽略。"
 
 #: docs/node/operations.md
 msgid "**An operation that the server does not have** is refused by the server: none of the servers tested has all of them. *[Query](1)* with `QueryFunction.QUERY_OPERATIONS` asks it, and the [verification battery](2) tries them."
-msgstr ""
+msgstr "**服务器没有的操作**由服务器拒绝：测试过的服务器都没有全部操作。带 `QueryFunction.QUERY_OPERATIONS` 的 *[Query](1)* 可以询问，[验证用例集](2)则会逐一试用。"
 
 #: docs/node/operations.md
 msgid "`client.sendBatch(batch)` ([batches](1))"
@@ -10955,11 +10955,11 @@ msgstr "`client.sendRaw(request)`、`pool.sendRaw(request)`（[诊断](1)）"
 
 #: docs/node/operations.md
 msgid "`client.sendOperation(number, fields)`, also on an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.sendOperation(number, fields)`，也可用于 `AsyncPool`（[请求](1)）"
 
 #: docs/node/operations.md
 msgid "`client.exchange(message)`, also on an `AsyncPool` ([requests](1))"
-msgstr ""
+msgstr "`client.exchange(message)`，也可用于 `AsyncPool`（[请求](1)）"
 
 #: docs/node/operations/create.md
 msgid "Create (Node.js)"
@@ -10967,7 +10967,7 @@ msgstr "Create（Node.js）"
 
 #: docs/node/operations/create.md
 msgid "Part of the [Node.js guide](1): [every operation](2)."
-msgstr ""
+msgstr "属于 [Node.js 指南](1)：[所有操作](2)。"
 
 #: docs/node/operations/create.md
 msgid "Makes an AES key of 256 bits that encrypts and decrypts. `createAesKey` is a [shortcut](1) of *Create*."
@@ -10991,7 +10991,7 @@ msgstr "Register（Node.js）"
 
 #: docs/node/operations/register.md
 msgid "The length (3072) is the one of the key in the file. The other objects are built in the same way: the [table of the guide](1) says with which function."
-msgstr ""
+msgstr "长度（3072）就是文件中密钥的长度。其他对象以同样的方式构造：[指南中的表](1)说明了使用哪个函数。"
 
 #: docs/node/operations/import.md
 msgid "Import (Node.js)"
@@ -10999,7 +10999,7 @@ msgstr "Import（Node.js）"
 
 #: docs/node/operations/import.md
 msgid "Copies an object from one server to another, with its identifier and its attributes. `source` and `target` are two connected clients."
-msgstr ""
+msgstr "把一个对象从一台服务器复制到另一台，连同其标识符和属性。`source` 和 `target` 是两个已连接的客户端。"
 
 #: docs/node/operations/import.md
 msgid "With `restore(backup, true)` the key that was there is lost. Read it with *Export* first if something may still need it."
@@ -11011,7 +11011,7 @@ msgstr "Derive Key（Node.js）"
 
 #: docs/node/operations/derive-key.md
 msgid "Make the salt once, with `randomBytes(16)` of `node:crypto`, and keep it. It is not a secret, but without it the same key cannot be derived again."
-msgstr ""
+msgstr "用 `node:crypto` 的 `randomBytes(16)` 生成一次盐值，并保留它。它不是机密，但没有它就无法再次派生相同的密钥。"
 
 #: docs/node/operations/create-split-key.md
 msgid "Create Split Key (Node.js)"
@@ -11043,11 +11043,11 @@ msgstr "Check（Node.js）"
 
 #: docs/node/operations/check.md
 msgid "What *Check* was made for: find a key by its name, check it and read it, in one message. Each request works on the object of the one before (`Id.placeholder()`). If the check fails, the key is not sent: Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse the *Check*. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read: look at the answer to the *Check* before using the key."
-msgstr ""
+msgstr "这是 *Check* 的设计用途：在一条消息中按名称查找密钥、检查它并读取它。每个请求都处理前一个请求的对象（`Id.placeholder()`）。如果检查失败，则不会发送密钥：Cosmian KMS 5.30.0、Utimaco ESKM 8.54.9 和 PQCToday KMIP 0.17.0 会拒绝 *Check*。对于不允许的用途，KMIP 还有另一种响应：结果为成功，带有不允许的值而没有标识符，之后 *Get* 就没有可以读取的对象：请在使用密钥之前查看 *Check* 的响应。"
 
 #: docs/node/operations/check.md
 msgid "The last line throws an error if the server did not return the key: `NotPerformed`, if it stopped before it."
-msgstr ""
+msgstr "如果服务器没有返回密钥，最后一行会抛出错误：如果在它之前就已停止，则为 `NotPerformed`。"
 
 #: docs/node/operations/activate.md
 msgid "Activate (Node.js)"
@@ -11067,7 +11067,7 @@ msgstr "Destroy（Node.js）"
 
 #: docs/node/operations/destroy.md
 msgid "It sends up to three messages. If one fails, what was done before it stays done, and calling it again goes on from there. If the program knows the state, it is the third argument, which saves the first message: `client.retire(identifier, reason, State.ACTIVE)`."
-msgstr ""
+msgstr "它最多发送三条消息。如果其中一条失败，之前完成的部分保持完成，再次调用会从那里继续。如果程序知道状态，可以作为第三个参数给出，这样能省去第一条消息：`client.retire(identifier, reason, State.ACTIVE)`。"
 
 #: docs/node/operations/obliterate.md
 msgid "Obliterate (Node.js)"
@@ -11159,7 +11159,7 @@ msgstr "Decrypt（Node.js）"
 
 #: docs/node/operations/decrypt.md
 msgid "KMIP does not say which *Result Reason* a wrong tag gets, of those it gives *Decrypt* (*Cryptographic Failure* is one, and the one Cosmian KMS 5.30.0 gives for other additional data). See which one your server gives before relying on it: with another, `decryptRow` throws. Whatever the reason, an error means that there is no data: never use a part of it."
-msgstr ""
+msgstr "KMIP 没有说明在它为 *Decrypt* 规定的 *Result Reason* 中，错误的标签会得到哪一个（*Cryptographic Failure* 是其中之一，也是附加认证数据不同时 Cosmian KMS 5.30.0 给出的那个）。在依赖它之前，请先查看你的服务器给出的是哪一个：如果是其他的，`decryptRow` 会抛出异常。无论原因是什么，错误都表示没有数据：绝不要使用其中的一部分。"
 
 #: docs/node/operations/sign.md
 msgid "Sign (Node.js)"
@@ -11183,7 +11183,7 @@ msgstr "Hash（Node.js）"
 
 #: docs/node/operations/hash.md
 msgid "Computes the digest of a file in parts. It is for a program that has to use the cryptography of the server (a certified module, for example); if not, `createHash` of `node:crypto` does the same without sending the file."
-msgstr ""
+msgstr "分部分计算文件的摘要。适用于必须使用服务器密码功能的程序（例如经过认证的模块）；否则，`node:crypto` 的 `createHash` 不必发送文件就能做到。"
 
 #: docs/node/operations/encapsulate.md
 msgid "Encapsulate (Node.js)"
@@ -11203,7 +11203,7 @@ msgstr "RNG Retrieve（Node.js）"
 
 #: docs/node/operations/rng-retrieve.md
 msgid "Asks for many bytes, in blocks: a server may have a limit for one answer, and may return fewer than it was asked for."
-msgstr ""
+msgstr "分块请求大量字节：服务器对一次响应可能有限制，返回的也可能比请求的少。"
 
 #: docs/node/operations/rng-seed.md
 msgid "RNG Seed (Node.js)"
@@ -11215,7 +11215,7 @@ msgstr "Certify（Node.js）"
 
 #: docs/node/operations/certify.md
 msgid "Who signs is the server's to say: Cosmian KMS 5.30.0 wants the issuer named in a *Link* to its private key, as here, and Utimaco ESKM 8.54.9 signs with an authority of its own. Read the certificate after issuing it, and look in the documentation of the server ([vendors](1))."
-msgstr ""
+msgstr "由谁签名由服务器决定：Cosmian KMS 5.30.0 要求像这里一样，用指向签发者私钥的 *Link* 指明签发者；Utimaco ESKM 8.54.9 用它自己的 CA 签发。请在签发之后读取证书，并查阅服务器的文档（[厂商](1)）。"
 
 #: docs/node/operations/re-certify.md
 msgid "Re-certify (Node.js)"
@@ -11251,7 +11251,7 @@ msgstr "Ping（Node.js）"
 
 #: docs/node/operations/ping.md
 msgid "If it does not answer, the call rejects."
-msgstr ""
+msgstr "如果没有响应，调用会 reject。"
 
 #: docs/node/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. Opening a lost connection again has the limits of the connection (`connectTimeoutMs`). A client over a transport of the program's own (`Client.over`) limits one exchange only if it has `limitNextExchange`: without it the call fails before anything is sent."
@@ -11271,7 +11271,7 @@ msgstr "取得一个票据，并在另一个连接的请求中用它代替用户
 
 #: docs/node/operations/login.md
 msgid "A session that ends by itself: the ticket is good for ten minutes and a hundred requests, and it is closed when `body` ends, whatever happens inside."
-msgstr ""
+msgstr "会自行结束的会话：票据可用于十分钟和一百个请求，并在 `body` 结束时关闭，无论其中发生什么。"
 
 #: docs/node/operations/delegated-login.md
 msgid "Delegated Login (Node.js)"
@@ -11291,11 +11291,11 @@ msgstr "`client.setEndpointRole(...)` 只发送该请求。请使用 `serve`：�
 
 #: docs/node/operations/set-endpoint-role.md
 msgid "A program that receives the changes of the server while its other client goes on working. It tells a server that cannot do this from the two ways in which serving ends."
-msgstr ""
+msgstr "一个接收服务器更改通知、同时其另一个客户端继续工作的程序。它能区分不支持此功能的服务器，以及提供服务的两种结束方式。"
 
 #: docs/node/operations/set-endpoint-role.md
 msgid "This needs a connection over TLS that stays open: over HTTPS, `serve` rejects with `ConfigurationError`."
-msgstr ""
+msgstr "这需要一个保持打开的 TLS 连接：使用 HTTPS 时，`serve` 会以 `ConfigurationError` reject。"
 
 #: docs/node/operations/get-constraints.md
 msgid "Get Constraints (Node.js)"
@@ -11319,11 +11319,11 @@ msgstr "PKCS#11（Node.js）"
 
 #: docs/node/operations/pkcs11.md
 msgid "An error of PKCS#11 is in `returnCode`; it is not an error of the call."
-msgstr ""
+msgstr "PKCS#11 的错误在 `returnCode` 中；它不是调用的错误。"
 
 #: docs/node/operations/pkcs11.md
 msgid "A whole session: initialize, ask who made the module, and finalize. The server gives a *Correlation Value* in its first answer, and each call has to send back the last one it gave."
-msgstr ""
+msgstr "一个完整的会话：初始化，询问模块由谁制造，然后结束。服务器在第一个响应中给出 *Correlation Value*，每次调用都必须送回它上次给出的值。"
 
 #: docs/node/operations/interop.md
 msgid "Interop (Node.js)"
@@ -11339,7 +11339,7 @@ msgstr "每个响应都有 `fromPoll`，它把该响应作为所查询操作的�
 
 #: docs/node/operations/poll.md
 msgid "If the operation failed, *Poll* rejects with its `ServerError`. The server may finish before it reads the *Cancel*: [Cancel](1) says what to do then."
-msgstr ""
+msgstr "如果操作失败，*Poll* 会以它的 `ServerError` reject。服务器可能在读取 *Cancel* 之前就已完成：[Cancel](1) 说明了这时应该怎么做。"
 
 #: docs/node/operations/cancel.md
 msgid "Cancel (Node.js)"
@@ -11383,11 +11383,11 @@ msgstr "Put，由服务器发送（Node.js）"
 
 #: docs/node/operations/server/put.md
 msgid "A handler that stores the object that the server sends. Returning from `onPut` accepts it: the library writes the answer."
-msgstr ""
+msgstr "一个存储服务器所发送对象的处理程序。从 `onPut` 返回就表示接受：响应由库书写。"
 
 #: docs/node/operations/server/put.md
 msgid "If the disk fails, throwing is enough: the server gets a *General Failure*, without the text of the error, and can send the key again."
-msgstr ""
+msgstr "如果磁盘出错，抛出异常就够了：服务器会收到 *General Failure*，不含错误的文本，并可以再次发送该密钥。"
 
 #: docs/node/operations/server/notify.md
 msgid "Notify, sent by the server (Node.js)"
@@ -11399,11 +11399,11 @@ msgstr "Query，由服务器发送（Node.js）"
 
 #: docs/node/operations/server/query.md
 msgid "There is nothing to write: a handler without `onQuery` already answers *Query*. This one only cares about the keys it receives."
-msgstr ""
+msgstr "不需要编写任何内容：没有 `onQuery` 的处理程序已经会响应 *Query*。这一个只关心它收到的密钥。"
 
 #: docs/node/operations/server/query.md
 msgid "Change only what the server asked for: `operations` stays `null` if it did not ask for them, and the `if` leaves out the server information if it did not ask for that."
-msgstr ""
+msgstr "只更改服务器所询问的内容：如果服务器没有询问操作，`operations` 保持为 `null`；如果没有询问服务器信息，`if` 会略过它。"
 
 #: docs/node/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Node.js)"
@@ -11411,7 +11411,7 @@ msgstr "Discover Versions，由服务器发送（Node.js）"
 
 #: docs/node/operations/server/discover-versions.md
 msgid "A handler is not told which versions were asked for. The version the server uses in each message is told to [`onMessage`](1), before the functions for its requests; `onQuery` receives it too."
-msgstr ""
+msgstr "不会告知处理程序询问了哪些版本。服务器在每条消息中使用的版本，会在处理其请求的函数之前告知 [`onMessage`](1)；`onQuery` 也会收到它。"
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Node.js)"
@@ -11419,8 +11419,8 @@ msgstr "Set Endpoint Role，由服务器发送（Node.js）"
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "Serves on the connection of the client until the server gives the role back, and then goes on as a client. The promise of `serve` resolves when that happens."
-msgstr ""
+msgstr "在客户端的连接上提供服务，直到服务器归还角色，然后继续作为客户端。这时 `serve` 的 promise 完成（resolve）。"
 
 #: docs/node/operations/server/set-endpoint-role.md
 msgid "After connecting again, ask the server for what may have changed in the meantime: it may not repeat what it could not send."
-msgstr ""
+msgstr "重新连接之后，请向服务器询问在此期间可能改变的内容：服务器可能不会重新发送未能发送的内容。"
