@@ -117,8 +117,8 @@ public final class ProbeOptions {
     }
 
     /**
-     * The ways of talking to the server to measure. Default: the four. Keep
-     * one in TTLV: JSON and XML are compared with it.
+     * The ways of talking to the server to measure. Default: the four. One
+     * in TTLV says more: JSON and XML are compared with it.
      *
      * @param transports the ways; none, or null, is the default
      * @return this

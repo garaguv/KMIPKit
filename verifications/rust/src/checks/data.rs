@@ -33,6 +33,24 @@ const IBAN: &[u8] = b"ES9121000418450200051332";
 /// Rust has no adapter of a database: the column is the context, as
 /// docs/rust/envelope.md says.
 fn columns(s: &mut Session) {
+    // [data-field-encryption/a-value-opens-in-its-column-and-in-no]
+    // A value that is encrypted for a column is decrypted for it, and is refused if it is moved to
+    // another one.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(
         Area::Fields,
         "Columns: a value opens in its column and in no other",
@@ -50,6 +68,24 @@ fn columns(s: &mut Session) {
             refused(s, "Open in another column", other)
         },
     );
+    // [data-field-encryption/values-moved-to-another-kms-key]
+    // Values of the old key and of the new one are decrypted after the column moves to another key
+    // of the KMS.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(
         Area::Fields,
         "Columns: values moved to another KMS key",
@@ -82,6 +118,24 @@ fn columns(s: &mut Session) {
 
 fn blind_index(s: &mut Session) {
     // The common case blind_index_with_a_new_key.
+    // [data-blind-index/a-new-key-opened-twice]
+    // The same value has the same fingerprint when the key of the index is opened again, and
+    // another value has another.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(
         Area::BlindIndex,
         "Blind index: a new key, opened twice",
@@ -107,6 +161,24 @@ fn blind_index(s: &mut Session) {
             })
         },
     );
+    // [data-blind-index/its-key-moved-to-another-kms-key]
+    // The fingerprints do not change when the key of the index is protected by another key of the
+    // KMS.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Encrypt"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <CryptographicParameters>
+    //       <BlockCipherMode type="Enumeration" value="GCM"/>
+    //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+    //       <IVLength type="Integer" value="96"/>
+    //       <TagLength type="Integer" value="16"/>
+    //     </CryptographicParameters>
+    //     <Data type="ByteString" value="(32 bytes)"/>
+    //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+    //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+    //         value="4B4B45560101000000010000"/>
+    //   </RequestPayload>
     s.check_if(
         Area::BlindIndex,
         "Blind index: its key moved to another KMS key",
@@ -140,6 +212,18 @@ fn fingerprint(index: &BlindIndex, value: &[u8]) -> Checked<String> {
 /// The first two read them with the client, as the function of the example
 /// does (docs/config-secrets.md); the third with that function.
 fn secrets(s: &mut Session) {
+    // [data-secrets/one-by-its-name]
+    // A setting that names a secret by its Name has the value of the KMS.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Locate"/>
+    //   <RequestPayload>
+    //     <Attributes>
+    //       <Name>
+    //         <NameValue type="TextString" value="$NAME_0"/>
+    //         <NameType type="Enumeration" value="UninterpretedTextString"/>
+    //       </Name>
+    //     </Attributes>
+    //   </RequestPayload>
     s.check_if(
         Area::Secrets,
         "Secrets: one by its Name",
@@ -162,6 +246,13 @@ fn secrets(s: &mut Session) {
             is_the_password(s, id)
         },
     );
+    // [data-secrets/one-by-its-identifier]
+    // A setting that names a secret by its identifier has the value of the KMS.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="Get"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //   </RequestPayload>
     s.check_if(
         Area::Secrets,
         "Secrets: one by its identifier",
@@ -173,6 +264,14 @@ fn secrets(s: &mut Session) {
             is_the_password(s, &id)
         },
     );
+    // [data-secrets/a-revoked-one-is-refused]
+    // A secret that was revoked is not given, and the error says why.
+    // It sends, in KMIP 2.1:
+    //   <Operation type="Enumeration" value="GetAttributes"/>
+    //   <RequestPayload>
+    //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+    //     <AttributeReference type="Enumeration" value="State"/>
+    //   </RequestPayload>
     s.check_if(
         Area::Secrets,
         "Secrets: a revoked one is refused",

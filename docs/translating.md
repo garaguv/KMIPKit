@@ -54,7 +54,8 @@ How complete each language is, by catalogue, is what `cargo xtask translations s
 ## What stays in English
 
 - **Whole pages**, in every language: the changelogs, the decision records, the
-  reports of the servers tested, and what is only for people who change KMIPKit
+  reports of the servers tested and the table of what has passed against them, and what
+  is only for people who change KMIPKit
   (contributing, branches, releases, testing, code generation, how each library is
   made). They are in the sidebar of every language and lead to the page in English. The
   list is `ENGLISH_ONLY`, in `crates/xtask/src/translations.rs`.
@@ -157,6 +158,8 @@ It is run before the work begins, and by one person.
 - **A link is `[text](1)`**: the text is translated, and the number says where it leads.
   The links of a text can change their order, each with its number.
 - **A `|` in a cell of a table is written `\|`**, as in the English.
+- **A text that begins with a number and a point is a list for Markdown**: "5696. It is the
+  port" is written `5696\. It is the port`, or begins with another word.
 - **A diagram** is one text with its lines joined by `⏎`. Its labels are
   translated; its arrows and the names of its boxes are not.
 - **Numbers stay**: versions, ports, times, sizes.

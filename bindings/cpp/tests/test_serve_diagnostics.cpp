@@ -530,6 +530,27 @@ int main() {
                                                  : "posts closed");
             }
         }},
+        // A client that comes back, with a TLS session of another server to offer.
+        {"common_listener_whose_client_comes_back", [&] {
+            auto options = listening(server);
+            options.https = true;
+            auto listener = Listener::bind(options);
+            for (const std::string session : {"ticket-1.3", "ticket-1.2", "id-1.2"}) {
+                auto coming = std::async(std::launch::async, [&] {
+                    return server.ask_server(
+                        "posts " + std::to_string(listener.port()) + " " + session);
+                });
+                std::vector<std::vector<std::uint8_t>> certificates;
+                for (int i = 0; i < 2; ++i) {
+                    auto connection = listener.accept();
+                    certificates.push_back(connection.peer_certificate());
+                    KMIP_CHECK(connection.serve(Handler{}) == ServeEnd::Closed);
+                }
+                KMIP_CHECK(!certificates[0].empty() && certificates[0] == certificates[1]);
+                KMIP_CHECK_EQ(coming.get(), "posts 200:application/octet-stream "
+                                            "200:application/octet-stream");
+            }
+        }},
         // What a listener over HTTPS answers to requests that cannot be read, and what the program
         // is told.
         {"common_listener_that_reads_what_it_cannot", [&] {

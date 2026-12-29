@@ -85,7 +85,7 @@ class ExamplesTest {
     @Test
     void theExamplesCompile() {
         // Common.java and the examples: the same as in C.
-        assertEquals(25, sources.size(), sources::toString);
+        assertEquals(26, sources.size(), sources::toString);
     }
 
     @Test
@@ -233,6 +233,12 @@ class ExamplesTest {
         variables.put("WRAPPING_KEY", test.file("wrapping-key.pem").toString());
         assertEquals("wrote 384 bytes for AWS KMS\n", output("ByokExample", java("ByokExample", variables)));
         assertEquals(384, Files.size(test.file("EncryptedKeyMaterial.bin")));
+    }
+
+    @Test
+    void theKeyOfTheTapeIsFound() throws Exception {
+        String said = output("TapeExample", java("TapeExample", server(TestServer.get())));
+        assertTrue(said.contains("found the key of the tape: 256 bits"), said);
     }
 
     /** Between two servers of the test server that have <em>Export</em> and <em>Import</em>. */

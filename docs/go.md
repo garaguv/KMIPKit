@@ -42,7 +42,7 @@ func encryptWithNewKey(ctx context.Context, options *kmipkit.Options, data []byt
 | **Systems** | 64-bit. The tests run on Linux x86-64 (also with `-race`), macOS arm64 and Windows x86-64, with Go 1.24 and the newest Go, on every change ([where it is tested](go/install.md#where-it-is-tested)). |
 | **Brings in** | No Go module: the package imports the standard library and nothing else. One native library, which, built from source, links to the system's OpenSSL; the C release's archives for macOS and Windows have OpenSSL built in ([which OpenSSL](releases.md#openssl-in-the-prebuilt-libraries)). |
 | **Is not** | Pure Go: `CGO_ENABLED=0` does not build it ([cgo, what it costs](go/install.md#what-cgo-costs)). A cryptography library: the server computes, but for the data that an [envelope](go/envelope.md) seals and the fingerprints of a [blind index](go/envelope.md#a-blind-index), which are made in the program. A KMIP server. |
-| **State** | Version 1.5.0 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.5.0`, fetched by `go get` ([installing](go/install.md#installing)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](../bindings/go/CHANGELOG.md); a program needs a `kmipkit_c` of the ABI it was built for ([releases](releases.md)). Tested against three real servers so far ([what was tested](interop.md)). See [stability](go/stability.md). |
+| **State** | Version 1.5.1 (`kmipkit.ModuleVersion`; the first stable release was 1.0.0): the tag `bindings/go/v1.5.1`, fetched by `go get` ([installing](go/install.md#installing)). Each release is a tag `bindings/go/vX.Y.Z`, with a [changelog](../bindings/go/CHANGELOG.md); a program needs a `kmipkit_c` of the ABI it was built for ([releases](releases.md)). Tested against three real servers so far ([what was tested](interop.md)). See [stability](go/stability.md). |
 | **License** | Apache-2.0. |
 
 Using it from another language: [Rust](rust.md), [C](c-abi.md), [Java](java.md), [C#](csharp.md), [C++](cpp.md), [Python](python.md), [Node.js](node.md).
@@ -57,8 +57,8 @@ and a C compiler installed (on Linux, OpenSSL 3 too):
 
 ```bash
 cd your-module
-go get github.com/garaguv/KMIPKit/bindings/go@v1.5.0
-eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.5.0)"
+go get github.com/garaguv/KMIPKit/bindings/go@v1.5.1
+eval "$(go run github.com/garaguv/KMIPKit/bindings/go/cmd/kmipkit-library@v1.5.1)"
 go run .
 ```
 
@@ -427,6 +427,7 @@ of it is needed to start.
 | Sign JSON Web Tokens with a key of the KMS, and publish its JWK Set (from 1.3.0 on) | [Signing JSON Web Tokens](go/jwt.md) | [`jwt`](../bindings/go/examples/jwt/main.go) |
 | Give `crypto/tls` or `crypto/x509` a private key that stays in the KMS (from 1.3.0 on) | [A key of the KMS as a private key](go/platform-keys.md) | [`tls_key`](../bindings/go/examples/tls_key/main.go) |
 | Take a key of the KMS to AWS, Azure or Google, wrapped for their import (from 1.3.0 on) | [Taking a key to a cloud](go/byok.md) | [`byok`](../bindings/go/examples/byok/main.go) |
+| Name the key of a tape, and find it by what the tape says, as the *Tape Library Client* profile asks (from 1.6.0 on) | [The keys of tapes](go/tape.md) | [`tape`](../bindings/go/examples/tape/main.go) |
 | Move the keys of a server to another (from 1.3.0 on) | [Moving keys to another server](go/transfer.md) | [`transfer`](../bindings/go/examples/transfer/main.go) |
 | Know which certificates of the KMS end soon, and have them issued again (from 1.2.0 of the crypto-agility module on) | [Certificates that expire, and their renewal](go/agility.md#certificates-that-expire-and-their-renewal) | [`certificate_expiry`](../bindings/go-agility/examples/certificate_expiry/main.go) |
 | Know which keys and certificates are in the KMS, without any policy, and write a CycloneDX CBOM of them (from 1.3.0 of the crypto-agility module on) | [What is in the KMS, without policies](go/agility.md#what-is-in-the-kms-without-policies) | [`kms_cbom`](../bindings/go-agility/examples/kms_cbom/main.go) |

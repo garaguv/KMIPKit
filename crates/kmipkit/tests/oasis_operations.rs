@@ -206,7 +206,7 @@ fn oasis_operations() {
     assert!(passed > 2500, "only {passed} payloads passed");
     println!("{passed} payloads, {skipped} known deviations");
     // What docs/testing.md and the README say the vectors have.
-    assert_eq!(seen.len(), 56, "{seen:?}");
+    assert_eq!(seen.len(), 57, "{seen:?}");
     println!(
         "not implemented yet: {} payloads of {} operations: {not_implemented:?}",
         not_implemented.values().sum::<usize>(),

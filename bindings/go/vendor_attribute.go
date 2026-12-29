@@ -84,8 +84,8 @@ func (a *Attributes) AddVendorAttribute(name VendorAttributeName, value any) *At
 	return a
 }
 
-// VendorAttribute is the value of the first vendor attribute with this name, or
-// nil if it is not there: an item, read with AsText, AsInteger... which a nil one
+// VendorAttribute is the value of the first vendor attribute with this name that has
+// one, or nil if none has: an item, read with AsText, AsInteger... which a nil one
 // answers with false. Both parts of the name are compared exactly.
 //
 // Rust: `VendorAttribute::find`.

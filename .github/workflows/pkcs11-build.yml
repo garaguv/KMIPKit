@@ -218,7 +218,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$PLATFORM" != *-system-openssl ]]; then
-            source="$(sed -n 's/^version = "\(300\.[0-9.]*+.*\)"$/\1/p' Cargo.lock | head -n 1)"
+            source="$(sed -n '/^name = "openssl-src"$/{n;s/^version = "\(.*\)"$/\1/p;}' Cargo.lock)"
             licence="$(find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -path "*/openssl-src-$source/openssl/LICENSE.txt" | head -n 1)"
             [ -s "$licence" ] || { echo "::error::no LICENSE.txt of openssl-src $source"; exit 1; }
             cp "$licence" "dist/$NAME/LICENSE-OpenSSL.txt"

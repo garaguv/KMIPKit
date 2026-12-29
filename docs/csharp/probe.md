@@ -2,7 +2,7 @@
 
 Part of the [C# guide](../csharp.md). The probe measures what a KMIP server
 needs beyond standard KMIP and generates a ready-to-use [profile](../profiles.md),
-cleaning up every temporary object it creates. [The probe guide](../probe.md)
+leaving nothing of its own on the server that can be used. [The probe guide](../probe.md)
 explains the methodology, cleanup guarantees, permissions needed, and report
 format; this page covers the C# API.
 
@@ -72,7 +72,7 @@ returned inside `ProbeResult` (`Exit` and `Problems`).
 |---|---|---|
 | `Connection` / `WithConnection(ClientOptions?)` | Connection options (`Host`, TLS, timeouts, `MaxMessageSize`, `MaxDepth`, `WithCredential` (once for each), `HttpsPath`, `Versions`). Any other setting on `Connection` is refused because the probe controls it. | Required. |
 | `TlsPort` / `WithTlsPort(int)`, `HttpsPort` / `WithHttpsPort(int)` | KMIP-over-TLS and HTTPS ports. | `5696` both |
-| `Transports` / `WithTransports(params ProbeTransport[])` | Subset of `ProbeTransport.TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. Keep at least one TTLV transport as the baseline. | All four. |
+| `Transports` / `WithTransports(params ProbeTransport[])` | Subset of `ProbeTransport.TtlvTls`, `TtlvHttps`, `JsonHttps`, `XmlHttps`. One in TTLV says more: JSON and XML are compared with it ([without it](../probe.md#without-ttlv)). | All four. |
 | `Vendor` / `WithVendor(string?)` | Vendor extension table name (e.g. `"cosmian"`) to probe `extension_names`. | `null` |
 | `Product`, `ProductVersion`, `ProductVendor` (`With...`) | Override server identity fields written into the profile. | From server's *Query*. |
 | `Run` / `WithRun(string?)` | Run identifier embedded in temporary object names (alphanumeric, max 32). | Generated. |

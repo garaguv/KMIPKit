@@ -36,6 +36,23 @@ public static class Envelopes
 
     public static void Run(Session s)
     {
+        // [data-envelope/seal-and-open]
+        // What is sealed with a new data key, which a key of the KMS encrypts, is opened again.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Encrypt"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <CryptographicParameters>
+        //       <BlockCipherMode type="Enumeration" value="GCM"/>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <IVLength type="Integer" value="96"/>
+        //       <TagLength type="Integer" value="16"/>
+        //     </CryptographicParameters>
+        //     <Data type="ByteString" value="(32 bytes)"/>
+        //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+        //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+        //         value="4B4B45560101000000010000"/>
+        //   </RequestPayload>
         s.CheckIf(TableArea, "Envelope: seal and open", "an Active AES-256 key",
             "Create; Activate; Encrypt (the data key, AES-GCM); Decrypt", Needs, s1 =>
             {
@@ -44,6 +61,25 @@ public static class Envelopes
                 byte[] opened = Step(s1, "Open", c => envelope.Open(c, sealedData, Context));
                 Session.Ensure(opened.AsSpan().SequenceEqual(Plaintext), "the data opened is not the data sealed");
             });
+        // [data-envelope/a-changed-byte-or-another-context]
+        // Sealed data are refused if one byte changes, or if they are opened for something else
+        // than they were sealed for.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Decrypt"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <CryptographicParameters>
+        //       <BlockCipherMode type="Enumeration" value="GCM"/>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <IVLength type="Integer" value="96"/>
+        //       <TagLength type="Integer" value="16"/>
+        //     </CryptographicParameters>
+        //     <Data type="ByteString" value="(32 bytes)"/>
+        //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+        //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+        //         value="4B4B45560101000000010000"/>
+        //     <AuthenticatedEncryptionTag type="ByteString" value="(16 bytes)"/>
+        //   </RequestPayload>
         s.CheckIf(TableArea, "Envelope: a changed byte or another context is refused", "an Active AES-256 key",
             "Create; Activate; Encrypt; Decrypt (twice)", Needs, s1 =>
             {
@@ -54,6 +90,24 @@ public static class Envelopes
                 sealedData[^1] ^= 1;
                 Refused(s1, "Open of a changed byte", c => envelope.Open(c, sealedData, Context));
             });
+        // [data-envelope/rewrap-to-another-key]
+        // The data key goes to another key of the KMS, and the data are opened with it without
+        // being encrypted again.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Encrypt"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <CryptographicParameters>
+        //       <BlockCipherMode type="Enumeration" value="GCM"/>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <IVLength type="Integer" value="96"/>
+        //       <TagLength type="Integer" value="16"/>
+        //     </CryptographicParameters>
+        //     <Data type="ByteString" value="(32 bytes)"/>
+        //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+        //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+        //         value="4B4B45560101000000010000"/>
+        //   </RequestPayload>
         s.CheckIf(TableArea, "Envelope: rewrap to another key", "two Active AES-256 keys",
             "Create; Activate (two keys); Encrypt; Decrypt; Encrypt (with the second key); Decrypt", Needs, s1 =>
             {
@@ -67,6 +121,25 @@ public static class Envelopes
                 Session.Ensure(opened.AsSpan().SequenceEqual(Plaintext),
                     "the data opened after the rewrap is not the data sealed");
             });
+        // [data-envelope/rewrap-of-files-resumable]
+        // Files that are moved to another key of the KMS, and a run that was stopped goes on where
+        // it was.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Decrypt"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <CryptographicParameters>
+        //       <BlockCipherMode type="Enumeration" value="GCM"/>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <IVLength type="Integer" value="96"/>
+        //       <TagLength type="Integer" value="16"/>
+        //     </CryptographicParameters>
+        //     <Data type="ByteString" value="(32 bytes)"/>
+        //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+        //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+        //         value="4B4B45560101000000010000"/>
+        //     <AuthenticatedEncryptionTag type="ByteString" value="(16 bytes)"/>
+        //   </RequestPayload>
         s.CheckIf(TableArea, "Envelope: rewrap of files, resumable",
             "three files sealed with one Active AES-256 key, moved to another",
             "Create; Activate (two keys); Encrypt (three files); Decrypt and Encrypt (each file); Decrypt", Needs, s1 =>
@@ -74,8 +147,42 @@ public static class Envelopes
                 using var folder = new Folder(s1);
                 RewrapFiles(s1, folder);
             });
+        // [data-envelope/the-two-suites]
+        // Both formats of sealed data are opened, and each has the size that is documented.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Encrypt"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <CryptographicParameters>
+        //       <BlockCipherMode type="Enumeration" value="GCM"/>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <IVLength type="Integer" value="96"/>
+        //       <TagLength type="Integer" value="16"/>
+        //     </CryptographicParameters>
+        //     <Data type="ByteString" value="(32 bytes)"/>
+        //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+        //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+        //         value="4B4B45560101000000010000"/>
+        //   </RequestPayload>
         s.CheckIf(TableArea, "Envelope: the two suites", "an Active AES-256 key",
             "Create; Activate; Encrypt and Decrypt (for each suite)", Needs, TheTwoSuites);
+        // [data-envelope/a-data-key-used-again]
+        // Five messages with one data key ask the KMS to encrypt once, and the five are opened.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Encrypt"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <CryptographicParameters>
+        //       <BlockCipherMode type="Enumeration" value="GCM"/>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <IVLength type="Integer" value="96"/>
+        //       <TagLength type="Integer" value="16"/>
+        //     </CryptographicParameters>
+        //     <Data type="ByteString" value="(32 bytes)"/>
+        //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+        //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+        //         value="4B4B45560101000000010000"/>
+        //   </RequestPayload>
         s.CheckIf(TableArea, "Envelope: a data key used again", "5 messages with one data key",
             "Create; Activate; Encrypt (one data key); Decrypt (5 times)", Needs, ADataKeyUsedAgain);
         Streams(s);
@@ -138,11 +245,63 @@ public static class Envelopes
     /// </summary>
     private static void Streams(Session s)
     {
+        // [data-envelope/streams-read-in-pieces]
+        // A stream of any size, read in pieces of any length, is opened as it was, and is refused
+        // in another context.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Encrypt"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <CryptographicParameters>
+        //       <BlockCipherMode type="Enumeration" value="GCM"/>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <IVLength type="Integer" value="96"/>
+        //       <TagLength type="Integer" value="16"/>
+        //     </CryptographicParameters>
+        //     <Data type="ByteString" value="(32 bytes)"/>
+        //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+        //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+        //         value="4B4B45560101000000000010"/>
+        //   </RequestPayload>
         s.CheckIf(TableArea, "Envelope: streams read in pieces", "the 11 sizes of the common test",
             "Create; Activate; Encrypt; Decrypt (for each size)", Needs, StreamsInPieces);
         // A stream of .NET takes all it is given or fails (docs/languages.md, note 24).
+        // [data-envelope/a-writer-that-takes-a-part-each-time]
+        // A destination that takes a part of what it is given each time has it all at the end.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Encrypt"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <CryptographicParameters>
+        //       <BlockCipherMode type="Enumeration" value="GCM"/>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <IVLength type="Integer" value="96"/>
+        //       <TagLength type="Integer" value="16"/>
+        //     </CryptographicParameters>
+        //     <Data type="ByteString" value="(32 bytes)"/>
+        //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+        //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+        //         value="4B4B45560101000000010000"/>
+        //   </RequestPayload>
         s.NotRun(TableArea, "Envelope: a writer that takes a part each time", "100000 bytes, 1000 at most each time",
             "Create; Activate; Encrypt; Decrypt", "C# has no such thing");
+        // [data-envelope/a-writer-that-fails]
+        // When the destination fails, the program has its error, and not one of the library.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Encrypt"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <CryptographicParameters>
+        //       <BlockCipherMode type="Enumeration" value="GCM"/>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <IVLength type="Integer" value="96"/>
+        //       <TagLength type="Integer" value="16"/>
+        //     </CryptographicParameters>
+        //     <Data type="ByteString" value="(32 bytes)"/>
+        //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+        //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+        //         value="4B4B45560101000000010000"/>
+        //   </RequestPayload>
         s.CheckIf(TableArea, "Envelope: a writer that fails", "after 1000 bytes of 100000",
             "Create; Activate; Encrypt", Needs, s1 =>
             {
@@ -158,6 +317,23 @@ public static class Envelopes
                 });
                 Says(s1, c => envelope.SealStream(c, new MemoryStream(Data(100_000)), target, []), "the disk is full");
             });
+        // [data-envelope/a-reader-that-fails]
+        // When the source fails, the program has its error, and not one of the library.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Encrypt"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <CryptographicParameters>
+        //       <BlockCipherMode type="Enumeration" value="GCM"/>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <IVLength type="Integer" value="96"/>
+        //       <TagLength type="Integer" value="16"/>
+        //     </CryptographicParameters>
+        //     <Data type="ByteString" value="(32 bytes)"/>
+        //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+        //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+        //         value="4B4B45560101000000010000"/>
+        //   </RequestPayload>
         s.CheckIf(TableArea, "Envelope: a reader that fails", "after 1000 bytes",
             "Create; Activate; Encrypt", Needs, s1 =>
             {
@@ -175,6 +351,24 @@ public static class Envelopes
                 });
                 Says(s1, c => envelope.SealStream(c, source, Stream.Null, []), "the line was cut");
             });
+        // [data-envelope/data-keys-forgotten-in-the-middle]
+        // A stream that began goes on though the program tells the envelope to forget its data
+        // keys.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Encrypt"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <CryptographicParameters>
+        //       <BlockCipherMode type="Enumeration" value="GCM"/>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <IVLength type="Integer" value="96"/>
+        //       <TagLength type="Integer" value="16"/>
+        //     </CryptographicParameters>
+        //     <Data type="ByteString" value="(32 bytes)"/>
+        //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+        //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+        //         value="4B4B45560101000000010000"/>
+        //   </RequestPayload>
         s.CheckIf(TableArea, "Envelope: data keys forgotten in the middle of a stream",
             "a writer that forgets them each time", "Create; Activate; Encrypt; Decrypt", Needs, s1 =>
             {
@@ -221,6 +415,24 @@ public static class Envelopes
     /// <summary>The common cases envelope_of_a_large_file and envelope_same_file_twice.</summary>
     private static void Files(Session s)
     {
+        // [data-envelope/a-large-file]
+        // A file of --file-size bytes is sealed and opened in pieces, the same. In another context
+        // it is refused, and nothing is left of it.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Encrypt"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <CryptographicParameters>
+        //       <BlockCipherMode type="Enumeration" value="GCM"/>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <IVLength type="Integer" value="96"/>
+        //       <TagLength type="Integer" value="16"/>
+        //     </CryptographicParameters>
+        //     <Data type="ByteString" value="(32 bytes)"/>
+        //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+        //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+        //         value="4B4B45560101000000010000"/>
+        //   </RequestPayload>
         s.CheckIf(TableArea, "Envelope: a large file", "of --file-size bytes",
             "Create; Activate; Encrypt; Decrypt (twice)", Needs, s1 =>
             {
@@ -237,6 +449,25 @@ public static class Envelopes
                     c => envelope.OpenFile(c, sealedFile, none, Kit.Text("another")));
                 Session.Ensure(!File.Exists(none), "a file that does not open was left");
             });
+        // [data-envelope/the-same-file-twice-in-a-rewrap]
+        // A file that is named twice is moved once, and one that is no sealed data is told as a
+        // failure each time.
+        // It sends, in KMIP 2.1:
+        //   <Operation type="Enumeration" value="Decrypt"/>
+        //   <RequestPayload>
+        //     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+        //     <CryptographicParameters>
+        //       <BlockCipherMode type="Enumeration" value="GCM"/>
+        //       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+        //       <IVLength type="Integer" value="96"/>
+        //       <TagLength type="Integer" value="16"/>
+        //     </CryptographicParameters>
+        //     <Data type="ByteString" value="(32 bytes)"/>
+        //     <IVCounterNonce type="ByteString" value="(12 bytes)"/>
+        //     <AuthenticatedEncryptionAdditionalData type="ByteString"
+        //         value="4B4B45560101000000010000"/>
+        //     <AuthenticatedEncryptionTag type="ByteString" value="(16 bytes)"/>
+        //   </RequestPayload>
         s.CheckIf(TableArea, "Envelope: the same file twice in a rewrap", "with a file that is no sealed data, twice",
             "Create; Activate (two keys); Encrypt; Decrypt; Encrypt (with the second key)", Needs, s1 =>
             {

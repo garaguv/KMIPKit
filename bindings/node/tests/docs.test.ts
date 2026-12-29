@@ -89,6 +89,7 @@ test('the guide has every name of the package', () => {
     ...types,
     ...Object.keys(k.probe),
     ...Object.keys(k.byok),
+    ...Object.keys(k.tape),
     ...Object.keys(k.transfer),
   ].filter(
     // The classes and functions of the operations have a page each.

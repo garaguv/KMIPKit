@@ -42,7 +42,7 @@ pub(crate) const DIR: &str = "docs/translations";
 
 /// The pages that stay in English in every language (decision 0088): a
 /// directory of the root, or the end of a path.
-const ENGLISH_ONLY: [&str; 21] = [
+const ENGLISH_ONLY: [&str; 22] = [
     "CHANGELOG.md",
     "CODE_OF_CONDUCT.md",
     "CONTRIBUTING.md",
@@ -58,6 +58,7 @@ const ENGLISH_ONLY: [&str; 21] = [
     "docs/releases.md",
     "docs/testing.md",
     "docs/translating.md",
+    "docs/verification-table.md",
     "docs/website/",
     "fuzz/",
     "profiles/",
@@ -757,6 +758,8 @@ fn update(root: &Path, codes: &[&str]) -> Result<(), String> {
         }
         let dir = root.join(DIR).join(code);
         fs::create_dir_all(&dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
+        // A language that begins has no glossary yet, nor anybody else at work.
+        let _alone = alone(root, code).ok();
         let before = read(root, code)?;
         let after = merge(&english, &before);
         for (name, entries) in &after {
@@ -919,6 +922,17 @@ fn numbered(path: &Path) -> Result<BTreeMap<usize, String>, String> {
     Ok(lines)
 }
 
+/// Held while the catalogues of a language are read and written: several
+/// translators fill them at once.
+fn alone(root: &Path, code: &str) -> Result<fs::File, String> {
+    let glossary = root.join(DIR).join(code).join("glossary.md");
+    let file = fs::File::open(&glossary)
+        .map_err(|e| format!("cannot open {}: {e}", glossary.display()))?;
+    file.lock()
+        .map_err(|e| format!("cannot lock {}: {e}", glossary.display()))?;
+    Ok(file)
+}
+
 /// Puts in the catalogues the translations of what `todo` printed; `=` is the
 /// text as it is in English. One that does not agree with its English is
 /// reported and not put.
@@ -940,12 +954,7 @@ fn fill(root: &Path, code: &str, asked: &Path, answers: &Path) -> Result<(), Str
             problems.extend(wrong.into_iter().map(|wrong| format!("[{n}] {wrong}")));
         }
     }
-    // Two translators fill different texts, perhaps of one catalogue, at once.
-    let glossary = root.join(DIR).join(code).join("glossary.md");
-    let lock = fs::File::open(&glossary)
-        .map_err(|e| format!("cannot open {}: {e}", glossary.display()))?;
-    lock.lock()
-        .map_err(|e| format!("cannot lock {}: {e}", glossary.display()))?;
+    let _alone = alone(root, code)?;
     let mut filled = 0;
     for (name, mut entries) in read(root, code)? {
         let before = filled;
@@ -1131,7 +1140,13 @@ fn disagreements(id: &str, text: &str, standard: &HashSet<String>) -> Vec<String
     same("the code is", &english.code, &here.code);
     same("the links are", &english.links, &here.links);
     same("the HTML is", &english.html, &here.html);
-    same("the paragraphs are", &english.blocks, &here.blocks);
+    if english.blocks != here.blocks {
+        wrong.push(
+            "it is not one paragraph, as in English: a text that begins with a number and \
+             a point is a list, unless it is written `5696\\.`"
+                .into(),
+        );
+    }
     for name in english.italics.difference(&here.italics) {
         if !standard.contains(name) {
             continue;

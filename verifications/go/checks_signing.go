@@ -30,6 +30,20 @@ var signingMessage = []byte("signed by a key that never leaves the KMS")
 
 func checksSigning(s *session) {
 	needs := []string{"Create Key Pair", "Get", "Sign"}
+	// [signing-tokens/the-old-key-and-the-new-one-after]
+	// Of two pairs, before and after a change, both public keys are in one JWK Set, each with its
+	// own `kid`, and verify the tokens of theirs.
+	// It sends, in KMIP 2.1:
+	//   <Operation type="Enumeration" value="Sign"/>
+	//   <RequestPayload>
+	//     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+	//     <CryptographicParameters>
+	//       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+	//       <DigitalSignatureAlgorithm type="Enumeration" value="ECDSAWithSHA256"/>
+	//       <CryptographicAlgorithm type="Enumeration" value="ECDSA"/>
+	//     </CryptographicParameters>
+	//     <Data type="ByteString" value="(41 bytes)"/>
+	//   </RequestPayload>
 	s.checkIf(areaTokens, "JWK Set: the old key and the new one after a change", "two pairs of P-256, ES256",
 		"Create Key Pair; Activate; Get the public key; Sign (for each pair)", needs, changedKeys)
 	for _, one := range []struct {
@@ -44,6 +58,23 @@ func checksSigning(s *session) {
 		}},
 		{"Platform key: EC P-256", kmipkit.CryptographicAlgorithmEC, 256, []crypto.SignerOpts{crypto.SHA256}},
 	} {
+		// [signing-platform-keys/a-message]
+		// A key of the KMS signs as a private key of the platform does: OpenSSL verifies the
+		// signature with the public key.
+		// It makes 2 checks: Platform key: RSA, PKCS#1 v1.5 and PSS | Platform key: EC P-256.
+		// It sends, in KMIP 2.1, for Platform key: RSA, PKCS#1 v1.5 and PSS (in the others change
+		// CryptographicAlgorithm, DigitalSignatureAlgorithm, PaddingMethod):
+		//   <Operation type="Enumeration" value="Sign"/>
+		//   <RequestPayload>
+		//     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+		//     <CryptographicParameters>
+		//       <PaddingMethod type="Enumeration" value="PKCS1V1_5"/>
+		//       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+		//       <DigitalSignatureAlgorithm type="Enumeration" value="SHA_256WithRSAEncryption"/>
+		//       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+		//     </CryptographicParameters>
+		//     <Data type="ByteString" value="(41 bytes)"/>
+		//   </RequestPayload>
 		s.checkIf(areaPlatformKeys, one.row, "a message, with SHA-256",
 			"Create Key Pair; Activate; Get the public key; Sign (Data)", needs, func(s *session) bool {
 				key, ok := s.platformSigner(one.algorithm, one.bits)
@@ -57,6 +88,22 @@ func checksSigning(s *session) {
 				}
 				return true
 			})
+		// [signing-platform-keys/a-digest]
+		// The same with a digest that the program computed: the server does not hash it again.
+		// It makes 2 checks: Platform key: RSA, PKCS#1 v1.5 and PSS | Platform key: EC P-256.
+		// It sends, in KMIP 2.1, for Platform key: RSA, PKCS#1 v1.5 and PSS (in the others change
+		// CryptographicAlgorithm, DigitalSignatureAlgorithm, PaddingMethod):
+		//   <Operation type="Enumeration" value="Sign"/>
+		//   <RequestPayload>
+		//     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+		//     <CryptographicParameters>
+		//       <PaddingMethod type="Enumeration" value="PKCS1V1_5"/>
+		//       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+		//       <DigitalSignatureAlgorithm type="Enumeration" value="SHA_256WithRSAEncryption"/>
+		//       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+		//     </CryptographicParameters>
+		//     <DigestedData type="ByteString" value="(32 bytes)"/>
+		//   </RequestPayload>
 		s.checkIf(areaPlatformKeys, one.row, "a digest made here, of SHA-256",
 			"Create Key Pair; Activate; Get the public key; Sign (Digested Data)", needs, func(s *session) bool {
 				key, ok := s.platformSigner(one.algorithm, one.bits)
@@ -73,6 +120,15 @@ func checksSigning(s *session) {
 				return true
 			})
 	}
+	// [signing-platform-keys/ed25519]
+	// An Ed25519 key of the KMS signs as a private key of the platform does: OpenSSL verifies the
+	// signature with the public key.
+	// It sends, in KMIP 2.1:
+	//   <Operation type="Enumeration" value="Sign"/>
+	//   <RequestPayload>
+	//     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+	//     <Data type="ByteString" value="(41 bytes)"/>
+	//   </RequestPayload>
 	s.checkIf(areaPlatformKeys, "Platform key: Ed25519", "a message",
 		"Create Key Pair; Activate; Get the public key; Sign (Data)", needs, func(s *session) bool {
 			key, ok := s.platformSigner(kmipkit.CryptographicAlgorithmEd25519, 256)
@@ -82,12 +138,55 @@ func checksSigning(s *session) {
 			_, err := key.SignMessage(rand.Reader, signingMessage, crypto.Hash(0))
 			return s.settle("Sign", err)
 		})
+	// [signing-platform-keys/decrypts-rsa-oaep]
+	// A key of the KMS decrypts, as a private key of the platform does, what OpenSSL encrypted with
+	// the public one.
+	// It sends, in KMIP 2.1:
+	//   <Operation type="Enumeration" value="Decrypt"/>
+	//   <RequestPayload>
+	//     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+	//     <CryptographicParameters>
+	//       <PaddingMethod type="Enumeration" value="OAEP"/>
+	//       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+	//       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+	//       <MaskGenerator type="Enumeration" value="MGF1"/>
+	//       <MaskGeneratorHashingAlgorithm type="Enumeration" value="SHA_256"/>
+	//     </CryptographicParameters>
+	//     <Data type="ByteString" value="(bytes)"/>
+	//   </RequestPayload>
 	s.checkIf(areaPlatformKeys, "Platform key: decrypts RSA-OAEP",
 		"SHA-256, of what OpenSSL encrypted here with the public key",
 		"Create Key Pair (RSA-2048); Activate; Get the public key; Decrypt",
 		[]string{"Create Key Pair", "Get", "Decrypt"}, platformKeyDecrypts)
+	// [signing-platform-keys/a-certificate-request]
+	// A key of the KMS signs a certificate request, and OpenSSL verifies it.
+	// It sends, in KMIP 2.1:
+	//   <Operation type="Enumeration" value="Sign"/>
+	//   <RequestPayload>
+	//     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+	//     <CryptographicParameters>
+	//       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+	//       <DigitalSignatureAlgorithm type="Enumeration" value="ECDSAWithSHA256"/>
+	//       <CryptographicAlgorithm type="Enumeration" value="ECDSA"/>
+	//     </CryptographicParameters>
+	//     <Data type="ByteString" value="(bytes)"/>
+	//   </RequestPayload>
 	s.checkIf(areaPlatformKeys, "Platform key: a certificate request", "PKCS#10 of a P-256 key, with SHA-256",
 		"Create Key Pair; Activate; Get the public key; Sign (what the request signs)", needs, platformKeyRequests)
+	// [signing-platform-keys/a-tls-server]
+	// A TLS server on this machine, whose key does not leave the KMS, ends its handshake with a
+	// client.
+	// It sends, in KMIP 2.1:
+	//   <Operation type="Enumeration" value="Sign"/>
+	//   <RequestPayload>
+	//     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+	//     <CryptographicParameters>
+	//       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+	//       <DigitalSignatureAlgorithm type="Enumeration" value="ECDSAWithSHA256"/>
+	//       <CryptographicAlgorithm type="Enumeration" value="ECDSA"/>
+	//     </CryptographicParameters>
+	//     <Data type="ByteString" value="(bytes)"/>
+	//   </RequestPayload>
 	s.checkIf(areaPlatformKeys, "Platform key: a TLS server", "TLS 1.3 on this machine, with a P-256 key",
 		"Create Key Pair; Activate; Get the public key; Sign (in the handshake)", needs, platformKeyServes)
 }

@@ -177,6 +177,27 @@ static void key_generation(session *s)
             "Create (Symmetric Key, %s, %d); Get; Get Attributes (Cryptographic Algorithm, "
             "Cryptographic Length)",
             kmip_value_name(KMIP_TAG_CRYPTOGRAPHIC_ALGORITHM, key->algorithm), (int)key->bits);
+        /* [key-generation/create]
+         * The server makes a key of that algorithm: Get gives as many bytes as its length says, and
+         * its attributes are those that were asked for.
+         * It makes 18 checks: AES-128 | AES-192 | AES-256 | AES-512 (for XTS) | and more.
+         * KMIP: Create (6.1.8); Cryptographic Algorithm (4.13 in 2.0 and 2.1, 4.15 in 3.0);
+         * Cryptographic Length (4.15 in 2.0 and 2.1, 4.17 in 3.0).
+         * It sends, in KMIP 2.1, for AES-128 (in the others change CryptographicAlgorithm,
+         * CryptographicLength, CryptographicUsageMask):
+         *   <Operation type="Enumeration" value="Create"/>
+         *   <RequestPayload>
+         *     <ObjectType type="Enumeration" value="SymmetricKey"/>
+         *     <Attributes>
+         *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+         *       <CryptographicLength type="Integer" value="128"/>
+         *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+         *       <Name>
+         *         <NameValue type="TextString" value="$NAME_0"/>
+         *         <NameType type="Enumeration" value="UninterpretedTextString"/>
+         *       </Name>
+         *     </Attributes>
+         *   </RequestPayload> */
         check(s, AREA_KEY_GENERATION, key->row, "Create and Get", sent, create_and_get, key);
         free(sent);
     }
@@ -456,6 +477,37 @@ static void key_pairs(session *s)
             text_addf(&sent, ", Recommended Curve %s", curve);
         }
         text_add(&sent, "); Get the public key (PKCS#8); Get Attributes (Link)");
+        /* [key-pairs/create]
+         * The server makes a pair of that algorithm: each key has a Link to the other, and OpenSSL
+         * reads the public one as a key of that algorithm, length or curve.
+         * It makes 36 checks: RSA-1024: RSA | RSA-2048: RSA | RSA-3072: RSA | RSA-4096: RSA | and
+         * more.
+         * KMIP: Create Key Pair (6.1.9 in 2.0 and 2.1, 6.1.11 in 3.0); Cryptographic Domain
+         * Parameters (4.14 in 2.0 and 2.1, 4.16 in 3.0).
+         * It sends, in KMIP 2.1, for RSA-1024: RSA (in the others change CryptographicAlgorithm,
+         * CryptographicDomainParameters, CryptographicLength, CryptographicUsageMask, Name and
+         * more):
+         *   <Operation type="Enumeration" value="CreateKeyPair"/>
+         *   <RequestPayload>
+         *     <CommonAttributes>
+         *       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+         *       <CryptographicLength type="Integer" value="1024"/>
+         *     </CommonAttributes>
+         *     <PrivateKeyAttributes>
+         *       <Name>
+         *         <NameValue type="TextString" value="$NAME_0-private"/>
+         *         <NameType type="Enumeration" value="UninterpretedTextString"/>
+         *       </Name>
+         *       <CryptographicUsageMask type="Integer" value="Sign"/>
+         *     </PrivateKeyAttributes>
+         *     <PublicKeyAttributes>
+         *       <Name>
+         *         <NameValue type="TextString" value="$NAME_0-public"/>
+         *         <NameType type="Enumeration" value="UninterpretedTextString"/>
+         *       </Name>
+         *       <CryptographicUsageMask type="Integer" value="Verify"/>
+         *     </PublicKeyAttributes>
+         *   </RequestPayload> */
         check(s, AREA_KEY_PAIR, pair->row, pair->variant, sent.data, create_key_pair, pair);
         free(sent.data);
     }
@@ -722,11 +774,47 @@ static void symmetric_encryption(session *s)
                   ", IV/Counter/Nonce of %zu bytes, %zu bytes of data) compared with OpenSSL; "
                   "Decrypt of OpenSSL's ciphertext",
                   cipher->iv_bytes, cipher->plaintext_bytes);
+        /* [encryption/symmetric]
+         * With a key that was registered, the server encrypts what OpenSSL gives with the same key,
+         * IV and data, and decrypts it again.
+         * It makes 23 checks: AES-GCM: AES-128 | AES-GCM: AES-192 | AES-GCM: AES-256 | AES-CBC
+         * (PKCS#5 padding): AES-256 | and more.
+         * KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Decrypt (6.1.11 in 2.0 and 2.1,
+         * 6.1.16 in 3.0); Cryptographic Parameters (4.16 in 2.0 and 2.1, 4.18 in 3.0).
+         * It sends, in KMIP 2.1, for AES-GCM: AES-128 (in the others change BlockCipherMode,
+         * CryptographicAlgorithm, Data, IVCounterNonce, PaddingMethod and more):
+         *   <Operation type="Enumeration" value="Encrypt"/>
+         *   <RequestPayload>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <CryptographicParameters>
+         *       <BlockCipherMode type="Enumeration" value="GCM"/>
+         *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+         *       <TagLength type="Integer" value="16"/>
+         *     </CryptographicParameters>
+         *     <Data type="ByteString" value="(45 bytes)"/>
+         *     <IVCounterNonce type="ByteString" value="34537291B0CFEE0D2C4B6A89"/>
+         *   </RequestPayload> */
         check(s, of, cipher->row, cipher->variant, sent.data, symmetric_cipher,
               cipher);
         free(sent.data);
     }
     /* What a server does then says something of it, and is no failure. */
+    /* [encryption/aes-gcm]
+     * Without the Tag Length, which KMIP says has to be given with GCM, the server refuses, or
+     * gives the tag that OpenSSL computes, whole or its start.
+     * KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in 2.0
+     * and 2.1, 4.18 in 3.0).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Encrypt"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <CryptographicParameters>
+     *       <BlockCipherMode type="Enumeration" value="GCM"/>
+     *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+     *     </CryptographicParameters>
+     *     <Data type="ByteString" value="(45 bytes)"/>
+     *     <IVCounterNonce type="ByteString" value="34537291B0CFEE0D2C4B6A89"/>
+     *   </RequestPayload> */
     check(s, AREA_ENCRYPTION, "AES-GCM", "AES-256, without Tag Length",
           "Register (AES key of 256 bits); Activate; Encrypt (AES, GCM, IV/Counter/Nonce, no Tag "
           "Length): it is refused, or the tag is the one OpenSSL computes",
@@ -931,11 +1019,49 @@ static bool pair_round_trip(session *s, const void *argument)
 static void asymmetric_encryption(session *s)
 {
     for (size_t i = 0; i < COUNT(RSA_ENCRYPTION); i++) {
+        /* [encryption/rsa]
+         * OpenSSL decrypts what the server encrypts with the public key, and the server decrypts
+         * with the private one what OpenSSL encrypts.
+         * It makes 5 checks: RSA-OAEP: Hashing Algorithm SHA-1 | RSA-OAEP: Hashing Algorithm
+         * SHA-256 | RSA-OAEP: Hashing Algorithm SHA-384 | RSA-OAEP: Hashing Algorithm SHA-512 | and
+         * more.
+         * KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Decrypt (6.1.11 in 2.0 and 2.1,
+         * 6.1.16 in 3.0); Cryptographic Parameters (4.16 in 2.0 and 2.1, 4.18 in 3.0).
+         * It sends, in KMIP 2.1, for RSA-OAEP: Hashing Algorithm SHA-1 (in the others change
+         * HashingAlgorithm, MaskGenerator, MaskGeneratorHashingAlgorithm, PaddingMethod):
+         *   <Operation type="Enumeration" value="Encrypt"/>
+         *   <RequestPayload>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <CryptographicParameters>
+         *       <PaddingMethod type="Enumeration" value="OAEP"/>
+         *       <HashingAlgorithm type="Enumeration" value="SHA_1"/>
+         *       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+         *       <MaskGenerator type="Enumeration" value="MGF1"/>
+         *       <MaskGeneratorHashingAlgorithm type="Enumeration" value="SHA_1"/>
+         *     </CryptographicParameters>
+         *     <Data type="ByteString" value="(32 bytes)"/>
+         *   </RequestPayload> */
         check(s, AREA_ENCRYPTION, RSA_ENCRYPTION[i].row, RSA_ENCRYPTION[i].variant,
               "Register an RSA-2048 pair made here; Activate; Encrypt with the public key and "
               "decrypt with OpenSSL; encrypt with OpenSSL and Decrypt with the private key",
               rsa_encrypt_both_ways, &RSA_ENCRYPTION[i]);
     }
+    /* [encryption/rsa-oaep]
+     * The same without the hash of the mask, which KMIP says is SHA-1 then: the report says whether
+     * the server took that one or the hash of OAEP.
+     * KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Cryptographic Parameters (4.16 in 2.0
+     * and 2.1, 4.18 in 3.0).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Encrypt"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <CryptographicParameters>
+     *       <PaddingMethod type="Enumeration" value="OAEP"/>
+     *       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+     *       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+     *     </CryptographicParameters>
+     *     <Data type="ByteString" value="(32 bytes)"/>
+     *   </RequestPayload> */
     check(s, AREA_ENCRYPTION, "RSA-OAEP", "SHA-256, without Mask Generator Hashing Algorithm",
           "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or "
           "SHA-256",
@@ -943,17 +1069,73 @@ static void asymmetric_encryption(session *s)
 
     /* KMIP does not say how data is encrypted with these keys: each product has
      * its own way. */
+    /* [vendor-cosmian/rsa-oaep-with-aes-128-gcm-hybrid]
+     * Cosmian KMS encrypts data longer than an RSA key with a new AES key, which it encrypts with
+     * the RSA one: Decrypt gives the data back.
+     * KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Decrypt (6.1.11 in 2.0 and 2.1, 6.1.16
+     * in 3.0).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Encrypt"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <CryptographicParameters>
+     *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+     *     </CryptographicParameters>
+     *     <Data type="ByteString" value="(32 bytes)"/>
+     *   </RequestPayload> */
     check(s, AREA_VENDOR_COSMIAN, "RSA-OAEP with AES-128-GCM (hybrid)",
           "an RSA key, Cryptographic Algorithm AES",
           "Register an RSA-2048 pair; Activate; Encrypt with the public key (Cryptographic "
           "Algorithm AES); Decrypt with the private key",
           rsa_hybrid, NULL);
     for (size_t i = 0; i < COUNT(ECIES_PAIRS); i++) {
+        /* [vendor-cosmian/ecies]
+         * Cosmian KMS encrypts with a public key of a curve, with a scheme that KMIP does not have:
+         * Decrypt gives the data back.
+         * It makes 3 checks: P-256 | P-384 | P-521.
+         * KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Decrypt (6.1.11 in 2.0 and 2.1,
+         * 6.1.16 in 3.0).
+         * It sends, in KMIP 2.1, for P-256:
+         *   <Operation type="Enumeration" value="Encrypt"/>
+         *   <RequestPayload>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <Data type="ByteString" value="(32 bytes)"/>
+         *   </RequestPayload> */
         check(s, AREA_VENDOR_COSMIAN, "ECIES (NIST curves)", ECIES_PAIRS[i].variant,
               "Create Key Pair (EC, the curve; Encrypt / Decrypt); Activate; Encrypt with the "
               "public key, no Cryptographic Parameters; Decrypt with the private key",
               pair_round_trip, &ECIES_PAIRS[i]);
     }
+    /* [vendor-cosmian/salsa-sealed-box-x25519]
+     * Cosmian KMS encrypts with an X25519 public key, with a scheme that KMIP does not have:
+     * Decrypt gives the data back.
+     * KMIP: Encrypt (6.1.17 in 2.0 and 2.1, 6.1.23 in 3.0); Decrypt (6.1.11 in 2.0 and 2.1, 6.1.16
+     * in 3.0).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="CreateKeyPair"/>
+     *   <RequestPayload>
+     *     <CommonAttributes>
+     *       <CryptographicAlgorithm type="Enumeration" value="ECDH"/>
+     *       <CryptographicLength type="Integer" value="256"/>
+     *       <CryptographicDomainParameters>
+     *         <RecommendedCurve type="Enumeration" value="CURVE25519"/>
+     *       </CryptographicDomainParameters>
+     *     </CommonAttributes>
+     *     <PrivateKeyAttributes>
+     *       <Name>
+     *         <NameValue type="TextString" value="$NAME_0-private"/>
+     *         <NameType type="Enumeration" value="UninterpretedTextString"/>
+     *       </Name>
+     *       <CryptographicUsageMask type="Integer" value="Decrypt"/>
+     *     </PrivateKeyAttributes>
+     *     <PublicKeyAttributes>
+     *       <Name>
+     *         <NameValue type="TextString" value="$NAME_0-public"/>
+     *         <NameType type="Enumeration" value="UninterpretedTextString"/>
+     *       </Name>
+     *       <CryptographicUsageMask type="Integer" value="Encrypt"/>
+     *     </PublicKeyAttributes>
+     *   </RequestPayload> */
     check(s, AREA_VENDOR_COSMIAN, "Salsa sealed box (X25519)", X25519_PAIR.variant,
           "Create Key Pair (ECDH, CURVE25519; Encrypt / Decrypt); Activate; Encrypt with the "
           "public key, no Cryptographic Parameters; Decrypt with the private key",
@@ -1385,16 +1567,81 @@ static bool digested_ec(session *s, const void *argument)
 static void signatures(session *s)
 {
     for (size_t i = 0; i < COUNT(RSA_SIGNATURES); i++) {
+        /* [signatures/rsa]
+         * OpenSSL verifies what the server signs with an RSA key that was registered, and the
+         * server what OpenSSL signs. A signature of other data is not Valid.
+         * It makes 11 checks: RSASSA-PSS, SHA-256: Padding Method PSS and Hashing Algorithm |
+         * RSASSA-PSS, SHA-256: Digital Signature Algorithm RSASSA-PSS and Hashing Algorithm |
+         * RSASSA-PSS, SHA-384: Padding Method PSS and Hashing Algorithm | RSASSA-PSS, SHA-512:
+         * Padding Method PSS and Hashing Algorithm | and more.
+         * KMIP: Sign (6.1.49 in 2.0, 6.1.55 in 2.1, 6.1.62 in 3.0); Signature Verify (6.1.50 in
+         * 2.0, 6.1.56 in 2.1, 6.1.63 in 3.0); Cryptographic Parameters (4.16 in 2.0 and 2.1, 4.18
+         * in 3.0).
+         * It sends, in KMIP 2.1, for RSASSA-PSS, SHA-256: Padding Method PSS and Hashing Algorithm
+         * (in the others change CryptographicAlgorithm, DigitalSignatureAlgorithm,
+         * HashingAlgorithm, MaskGenerator, MaskGeneratorHashingAlgorithm and more):
+         *   <Operation type="Enumeration" value="Sign"/>
+         *   <RequestPayload>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <CryptographicParameters>
+         *       <PaddingMethod type="Enumeration" value="PSS"/>
+         *       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+         *       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+         *       <SaltLength type="Integer" value="32"/>
+         *       <MaskGenerator type="Enumeration" value="MGF1"/>
+         *       <MaskGeneratorHashingAlgorithm type="Enumeration" value="SHA_256"/>
+         *     </CryptographicParameters>
+         *     <Data type="ByteString" value="(26 bytes)"/>
+         *   </RequestPayload> */
         check(s, AREA_SIGNATURE, RSA_SIGNATURES[i].row, RSA_SIGNATURES[i].variant,
               "Register an RSA-2048 pair made here; Activate; Sign and verify with OpenSSL; sign "
               "with OpenSSL and Signature Verify; Signature Verify of other data",
               sign_with_local_key, &RSA_SIGNATURES[i]);
     }
+    /* [signatures/rsassa-pss-without-the-hash-of-the-mask]
+     * The same without the hash of the mask, which KMIP says is SHA-1 then: the report says whether
+     * the server took that one or the hash of the signature.
+     * KMIP: Sign (6.1.49 in 2.0, 6.1.55 in 2.1, 6.1.62 in 3.0); Signature Verify (6.1.50 in 2.0,
+     * 6.1.56 in 2.1, 6.1.63 in 3.0); Cryptographic Parameters (4.16 in 2.0 and 2.1, 4.18 in 3.0).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Sign"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <CryptographicParameters>
+     *       <PaddingMethod type="Enumeration" value="PSS"/>
+     *       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+     *       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+     *       <SaltLength type="Integer" value="32"/>
+     *     </CryptographicParameters>
+     *     <Data type="ByteString" value="(26 bytes)"/>
+     *   </RequestPayload> */
     check(s, AREA_SIGNATURE, "RSASSA-PSS, SHA-256", "without Mask Generator Hashing Algorithm",
           "The same with nothing of the mask in the Cryptographic Parameters: it is SHA-1 or "
           "SHA-256",
           pss_maskless, NULL);
     for (size_t i = 0; i < COUNT(EC_SIGNATURES); i++) {
+        /* [signatures/ec]
+         * OpenSSL verifies what the server signs with an EC key that was registered, and the server
+         * what OpenSSL signs. A signature of other data is not Valid.
+         * It makes 8 checks: ECDSA P-256, SHA-256: Cryptographic Algorithm ECDSA and Hashing
+         * Algorithm | ECDSA P-256, SHA-256: Digital Signature Algorithm ECDSA with SHA256 | ECDSA
+         * P-256, SHA-256: no Cryptographic Parameters | ECDSA P-384, SHA-384: Cryptographic
+         * Algorithm ECDSA and Hashing Algorithm | and more.
+         * KMIP: Sign (6.1.49 in 2.0, 6.1.55 in 2.1, 6.1.62 in 3.0); Signature Verify (6.1.50 in
+         * 2.0, 6.1.56 in 2.1, 6.1.63 in 3.0); Cryptographic Parameters (4.16 in 2.0 and 2.1, 4.18
+         * in 3.0).
+         * It sends, in KMIP 2.1, for ECDSA P-256, SHA-256: Cryptographic Algorithm ECDSA and
+         * Hashing Algorithm (in the others change CryptographicAlgorithm,
+         * DigitalSignatureAlgorithm, HashingAlgorithm):
+         *   <Operation type="Enumeration" value="Sign"/>
+         *   <RequestPayload>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <CryptographicParameters>
+         *       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+         *       <CryptographicAlgorithm type="Enumeration" value="ECDSA"/>
+         *     </CryptographicParameters>
+         *     <Data type="ByteString" value="(26 bytes)"/>
+         *   </RequestPayload> */
         check(s, AREA_SIGNATURE, EC_SIGNATURES[i].row, EC_SIGNATURES[i].variant,
               "Register an EC pair made here; Activate; Sign and verify with OpenSSL; sign with "
               "OpenSSL and Signature Verify; Signature Verify of other data",
@@ -1407,6 +1654,18 @@ static void signatures(session *s)
         {"Ed448", "a pair the server generates", KMIP_CRYPTOGRAPHIC_ALGORITHM_ED448, 456, true, false},
     };
     for (size_t i = 0; i < COUNT(EDWARDS); i++) {
+        /* [signatures/edwards-curves]
+         * OpenSSL verifies the signature with the public key of a pair that the server made. The
+         * key says how to sign: the request has no parameters.
+         * It makes 2 checks: Ed25519 | Ed448.
+         * KMIP: Sign (6.1.49 in 2.0, 6.1.55 in 2.1, 6.1.62 in 3.0); Signature Verify (6.1.50 in
+         * 2.0, 6.1.56 in 2.1, 6.1.63 in 3.0).
+         * It sends, in KMIP 2.1, for Ed25519:
+         *   <Operation type="Enumeration" value="Sign"/>
+         *   <RequestPayload>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <Data type="ByteString" value="(28 bytes)"/>
+         *   </RequestPayload> */
         check(s, AREA_SIGNATURE, EDWARDS[i].row, EDWARDS[i].variant,
               "Create Key Pair (the algorithm); Activate; Sign with no Cryptographic Parameters; "
               "Get the public key and verify with OpenSSL; Signature Verify (valid, then other "
@@ -1414,15 +1673,66 @@ static void signatures(session *s)
               sign_with_server_key, &EDWARDS[i]);
     }
 
+    /* [signatures/digested-data/rsassa-pss]
+     * The server signs a digest that is computed here, and does not hash it again: OpenSSL verifies
+     * the signature over the message.
+     * KMIP: Sign (6.1.49 in 2.0, 6.1.55 in 2.1, 6.1.62 in 3.0); Signature Verify (6.1.50 in 2.0,
+     * 6.1.56 in 2.1, 6.1.63 in 3.0).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Sign"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <CryptographicParameters>
+     *       <PaddingMethod type="Enumeration" value="PSS"/>
+     *       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+     *       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+     *       <SaltLength type="Integer" value="32"/>
+     *       <MaskGenerator type="Enumeration" value="MGF1"/>
+     *       <MaskGeneratorHashingAlgorithm type="Enumeration" value="SHA_256"/>
+     *     </CryptographicParameters>
+     *     <DigestedData type="ByteString" value="(32 bytes)"/>
+     *   </RequestPayload> */
     check(s, AREA_SIGNATURE, "Digested Data (RSASSA-PSS, SHA-256)", "the digest computed here",
           "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; PSS, "
           "SHA-256); verify with OpenSSL over the message; Signature Verify (Digested Data)",
           digested_rsa, NULL);
+    /* [signatures/digested-data/rsa-pkcs-1-v1-5]
+     * The server signs a digest that is computed here, and does not hash it again: OpenSSL verifies
+     * the signature over the message.
+     * KMIP: Sign (6.1.49 in 2.0, 6.1.55 in 2.1, 6.1.62 in 3.0); Signature Verify (6.1.50 in 2.0,
+     * 6.1.56 in 2.1, 6.1.63 in 3.0).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Sign"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <CryptographicParameters>
+     *       <PaddingMethod type="Enumeration" value="PKCS1V1_5"/>
+     *       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+     *       <DigitalSignatureAlgorithm type="Enumeration" value="SHA_256WithRSAEncryption"/>
+     *       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+     *     </CryptographicParameters>
+     *     <DigestedData type="ByteString" value="(32 bytes)"/>
+     *   </RequestPayload> */
     check(s, AREA_SIGNATURE, "Digested Data (RSA PKCS#1 v1.5, SHA-256)", "the digest computed here",
           "Register an RSA-2048 pair; Activate; Sign (Digested Data: SHA-256 of the message; "
           "PKCS#1 v1.5, SHA-256, also by the Digital Signature Algorithm); verify with OpenSSL "
           "over the message; Signature Verify (Digested Data)",
           digested_rsa_pkcs1, NULL);
+    /* [signatures/digested-data/ecdsa]
+     * The server signs a digest that is computed here, and does not hash it again: OpenSSL verifies
+     * the signature over the message.
+     * KMIP: Sign (6.1.49 in 2.0, 6.1.55 in 2.1, 6.1.62 in 3.0); Signature Verify (6.1.50 in 2.0,
+     * 6.1.56 in 2.1, 6.1.63 in 3.0).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Sign"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <CryptographicParameters>
+     *       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+     *       <CryptographicAlgorithm type="Enumeration" value="ECDSA"/>
+     *     </CryptographicParameters>
+     *     <DigestedData type="ByteString" value="(32 bytes)"/>
+     *   </RequestPayload> */
     check(s, AREA_SIGNATURE, "Digested Data (ECDSA P-256, SHA-256)", "the digest computed here",
           "Register an EC P-256 pair; Activate; Sign (Digested Data: SHA-256 of the message; "
           "ECDSA, SHA-256); verify with OpenSSL over the message; Signature Verify (Digested "
@@ -1441,6 +1751,37 @@ static void signatures(session *s)
         char *sent = format_text("Create Key Pair (%s); Activate; Sign with no Cryptographic "
                                  "Parameters; Signature Verify (valid, then other data)",
                                  POST_QUANTUM[i].row);
+        /* [signatures/post-quantum]
+         * A signature of a pair that the server made is Valid for its data, and is not for other
+         * data. In KMIP 2.x the algorithm has no name: a check sends the number it has in 3.0.
+         * It makes 4 checks: ML-DSA-65: by name | ML-DSA-65: by the KMIP 3.0 value, in this
+         * version's message | SLH-DSA-SHA2-128s: by name | SLH-DSA-SHA2-128s: by the KMIP 3.0
+         * value, in this version's message.
+         * KMIP: Sign (6.1.49 in 2.0, 6.1.55 in 2.1, 6.1.62 in 3.0); Signature Verify (6.1.50 in
+         * 2.0, 6.1.56 in 2.1, 6.1.63 in 3.0); Create Key Pair (6.1.9 in 2.0 and 2.1, 6.1.11 in
+         * 3.0).
+         * It sends, in KMIP 2.1, for ML-DSA-65: by the KMIP 3.0 value, in this version's message
+         * (in the others change CryptographicAlgorithm, Name, NameType, NameValue):
+         *   <Operation type="Enumeration" value="CreateKeyPair"/>
+         *   <RequestPayload>
+         *     <CommonAttributes>
+         *       <CryptographicAlgorithm type="Enumeration" value="ML_DSA_65"/>
+         *     </CommonAttributes>
+         *     <PrivateKeyAttributes>
+         *       <Name>
+         *         <NameValue type="TextString" value="$NAME_0-private"/>
+         *         <NameType type="Enumeration" value="UninterpretedTextString"/>
+         *       </Name>
+         *       <CryptographicUsageMask type="Integer" value="Sign"/>
+         *     </PrivateKeyAttributes>
+         *     <PublicKeyAttributes>
+         *       <Name>
+         *         <NameValue type="TextString" value="$NAME_0-public"/>
+         *         <NameType type="Enumeration" value="UninterpretedTextString"/>
+         *       </Name>
+         *       <CryptographicUsageMask type="Integer" value="Verify"/>
+         *     </PublicKeyAttributes>
+         *   </RequestPayload> */
         check(s, AREA_SIGNATURE, POST_QUANTUM[i].row, POST_QUANTUM[i].variant, sent,
               sign_with_server_key, &POST_QUANTUM[i]);
         free(sent);
@@ -1453,6 +1794,26 @@ static void signatures(session *s)
         {"JWS: EdDSA (Ed25519)", "EdDSA", KMIP_CRYPTOGRAPHIC_ALGORITHM_ED25519, 256, 0},
     };
     for (size_t i = 0; i < COUNT(JWS); i++) {
+        /* [signing-tokens/generated-pair]
+         * With a key of the KMS and the parameters of docs/jwt.md, the signature is the one of a
+         * JSON Web Token of that algorithm: OpenSSL verifies it with the public key.
+         * It makes 4 checks: JWS: RS256 | JWS: PS256 | JWS: ES256 | JWS: EdDSA (Ed25519).
+         * KMIP: Sign (6.1.49 in 2.0, 6.1.55 in 2.1, 6.1.62 in 3.0); Cryptographic Parameters (4.16
+         * in 2.0 and 2.1, 4.18 in 3.0).
+         * It sends, in KMIP 2.1, for JWS: RS256 (in the others change CryptographicAlgorithm,
+         * CryptographicParameters, DigitalSignatureAlgorithm, HashingAlgorithm, MaskGenerator and
+         * more):
+         *   <Operation type="Enumeration" value="Sign"/>
+         *   <RequestPayload>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <CryptographicParameters>
+         *       <PaddingMethod type="Enumeration" value="PKCS1V1_5"/>
+         *       <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+         *       <DigitalSignatureAlgorithm type="Enumeration" value="SHA_256WithRSAEncryption"/>
+         *       <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+         *     </CryptographicParameters>
+         *     <Data type="ByteString" value="(39 bytes)"/>
+         *   </RequestPayload> */
         check(s, AREA_TOKENS, JWS[i].row, "a pair the server generates",
               "Create Key Pair; Activate; Get the public key; Sign (the parameters docs/jwt.md "
               "gives); verify with OpenSSL the signature as JWS writes it",
@@ -1624,6 +1985,25 @@ static void macs(session *s)
     for (size_t i = 0; i < COUNT(HMACS); i++) {
         for (int naming = 0; naming < HMAC_NAMING_COUNT; naming++) {
             hmac_case wanted = {&HMACS[i], (hmac_naming)naming};
+            /* [macs/hmac]
+             * The MAC is the one that OpenSSL computes with the same key, and MAC Verify says Valid
+             * for it and not for other data. The algorithm is said in one of three ways.
+             * It makes 30 checks: HMAC-MD5: Cryptographic Algorithm in the parameters | HMAC-MD5:
+             * no Cryptographic Parameters: the key's algorithm | HMAC-MD5: Hashing Algorithm in the
+             * parameters | HMAC-SHA1: Cryptographic Algorithm in the parameters | and more.
+             * KMIP: MAC (6.1.31 in 2.0, 6.1.32 in 2.1, 6.1.38 in 3.0); MAC Verify (6.1.32 in 2.0,
+             * 6.1.33 in 2.1, 6.1.39 in 3.0); Cryptographic Parameters (4.16 in 2.0 and 2.1, 4.18 in
+             * 3.0).
+             * It sends, in KMIP 2.1, for HMAC-MD5: Cryptographic Algorithm in the parameters (in
+             * the others change CryptographicAlgorithm, CryptographicParameters, HashingAlgorithm):
+             *   <Operation type="Enumeration" value="MAC"/>
+             *   <RequestPayload>
+             *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+             *     <CryptographicParameters>
+             *       <CryptographicAlgorithm type="Enumeration" value="HMAC_MD5"/>
+             *     </CryptographicParameters>
+             *     <Data type="ByteString" value="(31 bytes)"/>
+             *   </RequestPayload> */
             check(s, AREA_MAC, HMACS[i].row, HMAC_VARIANTS[naming],
                   "Register (a 256-bit key of the HMAC algorithm); Activate; MAC compared with "
                   "OpenSSL; MAC Verify (valid, then other data)",
@@ -1635,6 +2015,23 @@ static void macs(session *s)
     for (size_t i = 0; i < COUNT(CMAC_KEY_BYTES); i++) {
         char variant[16];
         snprintf(variant, sizeof variant, "AES-%zu", CMAC_KEY_BYTES[i] * 8);
+        /* [macs/aes-cmac]
+         * The MAC is the one that OpenSSL computes with the same key, and MAC Verify says Valid for
+         * it and not for other data.
+         * It makes 3 checks: AES-128 | AES-192 | AES-256.
+         * KMIP: MAC (6.1.31 in 2.0, 6.1.32 in 2.1, 6.1.38 in 3.0); MAC Verify (6.1.32 in 2.0,
+         * 6.1.33 in 2.1, 6.1.39 in 3.0); Cryptographic Parameters (4.16 in 2.0 and 2.1, 4.18 in
+         * 3.0).
+         * It sends, in KMIP 2.1, for AES-128:
+         *   <Operation type="Enumeration" value="MAC"/>
+         *   <RequestPayload>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <CryptographicParameters>
+         *       <BlockCipherMode type="Enumeration" value="CMAC"/>
+         *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+         *     </CryptographicParameters>
+         *     <Data type="ByteString" value="(31 bytes)"/>
+         *   </RequestPayload> */
         check(s, AREA_MAC, "AES-CMAC", variant,
               "Register (AES key, MAC Generate | MAC Verify); Activate; MAC (AES, Block Cipher "
               "Mode CMAC) compared with OpenSSL; MAC Verify (valid, then other data)",
@@ -1642,6 +2039,22 @@ static void macs(session *s)
     }
 
     /* The answer of MAC has no place for an IV: where it goes is its own. */
+    /* [vendor-cosmian/aes-gmac-the-iv-before-the-tag]
+     * Cosmian KMS puts the IV before the tag in the MAC, since the answer of KMIP has no place for
+     * it: OpenSSL computes the same tag with that IV.
+     * KMIP: MAC (6.1.31 in 2.0, 6.1.32 in 2.1, 6.1.38 in 3.0); MAC Verify (6.1.32 in 2.0, 6.1.33 in
+     * 2.1, 6.1.39 in 3.0).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="MAC"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <CryptographicParameters>
+     *       <BlockCipherMode type="Enumeration" value="GCM"/>
+     *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+     *       <TagLength type="Integer" value="16"/>
+     *     </CryptographicParameters>
+     *     <Data type="ByteString" value="(31 bytes)"/>
+     *   </RequestPayload> */
     check(s, AREA_VENDOR_COSMIAN, "AES-GMAC, the IV before the tag", "AES-256",
           "Register (AES-256 key, MAC Generate | MAC Verify); Activate; MAC (AES, Block Cipher "
           "Mode GCM); check IV || tag with OpenSSL; MAC Verify (valid, then other data)",
@@ -1697,6 +2110,19 @@ static bool hash_one_request(session *s, const void *argument)
 static void hashes(session *s)
 {
     for (size_t i = 0; i < COUNT(HASHES); i++) {
+        /* [hashes/one-request]
+         * The hash is the one that OpenSSL computes of the same data.
+         * It makes 13 checks: MD5 | SHA-1 | SHA-224 | SHA-256 | and more.
+         * KMIP: Hash (6.1.23 in 2.0, 6.1.24 in 2.1, 6.1.30 in 3.0); Hashing Algorithm Enumeration
+         * (11.21 in 2.0 and 2.1, 11.23 in 3.0).
+         * It sends, in KMIP 2.1, for MD5 (in the others change HashingAlgorithm):
+         *   <Operation type="Enumeration" value="Hash"/>
+         *   <RequestPayload>
+         *     <CryptographicParameters>
+         *       <HashingAlgorithm type="Enumeration" value="MD5"/>
+         *     </CryptographicParameters>
+         *     <Data type="ByteString" value="(43 bytes)"/>
+         *   </RequestPayload> */
         check(s, AREA_HASH, HASHES[i].row, "one request",
               "Hash (the Hashing Algorithm, 43 bytes of data); compare with OpenSSL",
               hash_one_request, &HASHES[i]);
@@ -1956,6 +2382,31 @@ static void derivations(session *s)
         {"PBKDF2, SHA-512", KMIP_HASHING_ALGORITHM_SHA_512},
     };
     for (size_t i = 0; i < COUNT(PBKDF2); i++) {
+        /* [derivations/pbkdf2]
+         * The key derived from a password is the one that OpenSSL derives with the same salt,
+         * iterations and hash.
+         * It makes 3 checks: PBKDF2, SHA-1 | PBKDF2, SHA-256 | PBKDF2, SHA-512.
+         * KMIP: Derive Key (6.1.14 in 2.0 and 2.1, 6.1.19 in 3.0); Derivation Parameters (7.8 in
+         * 2.0, 7.12 in 2.1, 7.13 in 3.0).
+         * It sends, in KMIP 2.1, for PBKDF2, SHA-1 (in the others change HashingAlgorithm):
+         *   <Operation type="Enumeration" value="DeriveKey"/>
+         *   <RequestPayload>
+         *     <ObjectType type="Enumeration" value="SymmetricKey"/>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <DerivationMethod type="Enumeration" value="PBKDF2"/>
+         *     <DerivationParameters>
+         *       <CryptographicParameters>
+         *         <HashingAlgorithm type="Enumeration" value="SHA_1"/>
+         *       </CryptographicParameters>
+         *       <Salt type="ByteString" value="466584A3C2E1001F3E5D7C9BBAD9F817"/>
+         *       <IterationCount type="Integer" value="1000"/>
+         *     </DerivationParameters>
+         *     <Attributes>
+         *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+         *       <CryptographicLength type="Integer" value="256"/>
+         *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+         *     </Attributes>
+         *   </RequestPayload> */
         check(s, AREA_DERIVATION, PBKDF2[i].row, "from Secret Data, 1000 iterations",
               "Register (Secret Data, Password); Activate; Derive Key (PBKDF2, the Hashing "
               "Algorithm, Salt, Iteration Count 1000; AES-256); Get; compare with OpenSSL",
@@ -1967,21 +2418,119 @@ static void derivations(session *s)
         {"HKDF, SHA-512", KMIP_HASHING_ALGORITHM_SHA_512},
     };
     for (size_t i = 0; i < COUNT(HKDF); i++) {
+        /* [derivations/hkdf]
+         * The key is the one that OpenSSL derives with the same salt and hash. The Derivation Data
+         * are the `info` of HKDF.
+         * It makes 2 checks: HKDF, SHA-256 | HKDF, SHA-512.
+         * KMIP: Derive Key (6.1.14 in 2.0 and 2.1, 6.1.19 in 3.0); Derivation Parameters (7.8 in
+         * 2.0, 7.12 in 2.1, 7.13 in 3.0).
+         * It sends, in KMIP 2.1, for HKDF, SHA-256 (in the others change HashingAlgorithm):
+         *   <Operation type="Enumeration" value="DeriveKey"/>
+         *   <RequestPayload>
+         *     <ObjectType type="Enumeration" value="SymmetricKey"/>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <DerivationMethod type="Enumeration" value="HKDF"/>
+         *     <DerivationParameters>
+         *       <CryptographicParameters>
+         *         <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+         *       </CryptographicParameters>
+         *       <DerivationData type="ByteString" value="6B6D69706B69742D696E7465726F70"/>
+         *       <Salt type="ByteString" value="486786A5C4E30221405F7E9DBCDBFA19"/>
+         *     </DerivationParameters>
+         *     <Attributes>
+         *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+         *       <CryptographicLength type="Integer" value="256"/>
+         *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+         *     </Attributes>
+         *   </RequestPayload> */
         check(s, AREA_DERIVATION, HKDF[i].row, "with Salt and Derivation Data as info",
               "Register (AES-256, Derive Key); Activate; Derive Key (HKDF, the Hashing "
               "Algorithm, Salt, Derivation Data; AES-256); Get; compare with OpenSSL",
               derive_hkdf, &HKDF[i]);
     }
 
+    /* [derivations/hash-sha-256]
+     * The key is the start of the hash of the base key.
+     * KMIP: Derive Key (6.1.14 in 2.0 and 2.1, 6.1.19 in 3.0); Derivation Parameters (7.8 in 2.0,
+     * 7.12 in 2.1, 7.13 in 3.0).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="DeriveKey"/>
+     *   <RequestPayload>
+     *     <ObjectType type="Enumeration" value="SymmetricKey"/>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <DerivationMethod type="Enumeration" value="HASH"/>
+     *     <DerivationParameters>
+     *       <CryptographicParameters>
+     *         <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+     *       </CryptographicParameters>
+     *     </DerivationParameters>
+     *     <Attributes>
+     *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+     *       <CryptographicLength type="Integer" value="128"/>
+     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+     *     </Attributes>
+     *   </RequestPayload> */
     check(s, AREA_DERIVATION, "HASH, SHA-256", "the hash of the base key",
           "Register (AES-256, Derive Key); Activate; Derive Key (HASH, SHA-256; AES-128); Get; "
           "compare with the first 16 bytes of SHA-256 of the key",
           derive_hash, NULL);
+    /* [derivations/hmac-sha-256]
+     * The key is the start of the HMAC of the Derivation Data with the base key.
+     * KMIP: Derive Key (6.1.14 in 2.0 and 2.1, 6.1.19 in 3.0); Derivation Parameters (7.8 in 2.0,
+     * 7.12 in 2.1, 7.13 in 3.0).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="DeriveKey"/>
+     *   <RequestPayload>
+     *     <ObjectType type="Enumeration" value="SymmetricKey"/>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <DerivationMethod type="Enumeration" value="HMAC"/>
+     *     <DerivationParameters>
+     *       <CryptographicParameters>
+     *         <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+     *       </CryptographicParameters>
+     *       <DerivationData type="ByteString" value="6B6D69706B69742D696E7465726F70"/>
+     *     </DerivationParameters>
+     *     <Attributes>
+     *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+     *       <CryptographicLength type="Integer" value="128"/>
+     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+     *     </Attributes>
+     *   </RequestPayload> */
     check(s, AREA_DERIVATION, "HMAC, SHA-256", "HMAC of the Derivation Data under the base key",
           "Register (AES-256, Derive Key); Activate; Derive Key (HMAC, SHA-256, Derivation Data; "
           "AES-128); Get; compare with the first 16 bytes of the HMAC",
           derive_hmac, NULL);
 
+    /* [derivations/asymmetric-key]
+     * Two pairs agree on one secret, from both sides, and another pair does not get it. It is
+     * looked at in the keys derived from it, because the secret may not leave the server.
+     * KMIP: Derive Key (6.1.14 in 2.0 and 2.1, 6.1.19 in 3.0); Derivation Parameters (7.8 in 2.0,
+     * 7.12 in 2.1, 7.13 in 3.0).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="CreateKeyPair"/>
+     *   <RequestPayload>
+     *     <CommonAttributes>
+     *       <CryptographicAlgorithm type="Enumeration" value="ECDH"/>
+     *       <CryptographicLength type="Integer" value="256"/>
+     *       <CryptographicDomainParameters>
+     *         <RecommendedCurve type="Enumeration" value="CURVE25519"/>
+     *       </CryptographicDomainParameters>
+     *     </CommonAttributes>
+     *     <PrivateKeyAttributes>
+     *       <Name>
+     *         <NameValue type="TextString" value="$NAME_0-private"/>
+     *         <NameType type="Enumeration" value="UninterpretedTextString"/>
+     *       </Name>
+     *       <CryptographicUsageMask type="Integer" value="DeriveKey KeyAgreement"/>
+     *     </PrivateKeyAttributes>
+     *     <PublicKeyAttributes>
+     *       <Name>
+     *         <NameValue type="TextString" value="$NAME_0-public"/>
+     *         <NameType type="Enumeration" value="UninterpretedTextString"/>
+     *       </Name>
+     *       <CryptographicUsageMask type="Integer" value="DeriveKey KeyAgreement"/>
+     *     </PublicKeyAttributes>
+     *   </RequestPayload> */
     check(s, AREA_DERIVATION, "Asymmetric Key",
           "key agreement between two X25519 pairs, from both sides",
           "Create Key Pair twice (ECDH, CURVE25519, Key Agreement | Derive Key); Activate; "
@@ -2005,6 +2554,34 @@ static void derivations(session *s)
             OTHERS[i].method == KMIP_DERIVATION_METHOD_ENCRYPT
                 ? "Get; compare with OpenSSL"
                 : "Get; the same with other Derivation Data, which must give another key");
+        /* [derivations/from-a-key]
+         * The key is the one that is computed here in the same way if KMIP says enough to do it; if
+         * not, the same request gives the same key, and other data another one.
+         * It makes 5 checks: ENCRYPT | NIST 800-108-C | NIST 800-108-F | NIST 800-108-DPI | and
+         * more.
+         * KMIP: Derive Key (6.1.14 in 2.0 and 2.1, 6.1.19 in 3.0); Derivation Parameters (7.8 in
+         * 2.0, 7.12 in 2.1, 7.13 in 3.0).
+         * It sends, in KMIP 2.1, for ENCRYPT (in the others change DerivationMethod):
+         *   <Operation type="Enumeration" value="DeriveKey"/>
+         *   <RequestPayload>
+         *     <ObjectType type="Enumeration" value="SymmetricKey"/>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <DerivationMethod type="Enumeration" value="ENCRYPT"/>
+         *     <DerivationParameters>
+         *       <CryptographicParameters>
+         *         <BlockCipherMode type="Enumeration" value="CBC"/>
+         *         <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+         *         <CryptographicAlgorithm type="Enumeration" value="AES"/>
+         *       </CryptographicParameters>
+         *       <InitializationVector type="ByteString" value="4C6B8AA9C8E70625446382A1C0DFFE1D"/>
+         *       <DerivationData type="ByteString" value="4D6C8BAAC9E80726456483A2C1E0FF1E"/>
+         *     </DerivationParameters>
+         *     <Attributes>
+         *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+         *       <CryptographicLength type="Integer" value="128"/>
+         *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+         *     </Attributes>
+         *   </RequestPayload> */
         check(s, AREA_DERIVATION, OTHERS[i].row, "from an AES-256 key", sent, derive_other,
               &OTHERS[i]);
         free(sent);
@@ -2759,6 +3336,29 @@ static void wrapping(session *s)
     };
     for (size_t i = 0; i < COUNT(SYMMETRIC_WRAPPING); i++) {
         const symmetric_wrapping *wanted = &SYMMETRIC_WRAPPING[i];
+        /* [wrapping/aes-get]
+         * OpenSSL unwraps with the wrapping key what Get gives, and has the bytes of the key.
+         * It makes 6 checks: AES Key Wrap (RFC 3394) | Key Wrapping Data | Key Wrapping
+         * Specification | AES Key Wrap with Padding (RFC 5649) | and more.
+         * KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Key Wrapping Specification (7.14 in
+         * 2.0, 7.18 in 2.1, 7.19 in 3.0); Key Wrapping Data (3.3).
+         * It sends, in KMIP 2.1, for AES Key Wrap (RFC 3394) (in the others change BlockCipherMode,
+         * TagLength):
+         *   <Operation type="Enumeration" value="Get"/>
+         *   <RequestPayload>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <KeyWrappingSpecification>
+         *       <WrappingMethod type="Enumeration" value="Encrypt"/>
+         *       <EncryptionKeyInformation>
+         *         <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_1"/>
+         *         <CryptographicParameters>
+         *           <BlockCipherMode type="Enumeration" value="NISTKeyWrap"/>
+         *           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+         *         </CryptographicParameters>
+         *       </EncryptionKeyInformation>
+         *       <EncodingOption type="Enumeration" value="NoEncoding"/>
+         *     </KeyWrappingSpecification>
+         *   </RequestPayload> */
         check(s, wanted->area, wanted->row,
               "Get wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
               "Register a wrapping key and a key (AES-256); Activate; Get (Key Wrapping "
@@ -2769,18 +3369,119 @@ static void wrapping(session *s)
             also(s, AREA_BASE_OBJECT, "Key Wrapping Data");
             also(s, AREA_BASE_OBJECT, "Key Wrapping Specification");
         }
+        /* [wrapping/aes-export]
+         * OpenSSL unwraps with the wrapping key what Export gives, and has the bytes of the key.
+         * It makes 4 checks: AES Key Wrap (RFC 3394) | AES Key Wrap with Padding (RFC 5649) |
+         * AES-GCM | Key wrapping: AES-GCM, the IV inside the wrapped key.
+         * KMIP: Export (6.1.18 in 2.0 and 2.1, 6.1.24 in 3.0); Key Wrapping Specification (7.14 in
+         * 2.0, 7.18 in 2.1, 7.19 in 3.0); Key Wrapping Data (3.3).
+         * It sends, in KMIP 2.1, for AES Key Wrap (RFC 3394) (in the others change BlockCipherMode,
+         * TagLength):
+         *   <Operation type="Enumeration" value="Export"/>
+         *   <RequestPayload>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <KeyWrappingSpecification>
+         *       <WrappingMethod type="Enumeration" value="Encrypt"/>
+         *       <EncryptionKeyInformation>
+         *         <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_1"/>
+         *         <CryptographicParameters>
+         *           <BlockCipherMode type="Enumeration" value="NISTKeyWrap"/>
+         *           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+         *         </CryptographicParameters>
+         *       </EncryptionKeyInformation>
+         *       <EncodingOption type="Enumeration" value="NoEncoding"/>
+         *     </KeyWrappingSpecification>
+         *   </RequestPayload> */
         check(s, wanted->area, wanted->row,
               "Export wrapped, Encoding Option No Encoding; unwrap with OpenSSL",
               "Register a wrapping key and a key (AES-256); Activate; Export (Key Wrapping "
               "Specification: Encrypt, the wrapping key, the mode, No Encoding); unwrap with "
               "OpenSSL",
               export_wrapped_and_unwrap, wanted);
+        /* [wrapping/aes-register]
+         * The server unwraps a key that OpenSSL wrapped: Get gives its bytes if it is asked for it
+         * not wrapped, and the wrapped ones if it is asked for it as it was registered.
+         * It makes 4 checks: AES Key Wrap (RFC 3394) | AES Key Wrap with Padding (RFC 5649) |
+         * AES-GCM | Key wrapping: AES-GCM, the IV inside the wrapped key.
+         * KMIP: Register (6.1.39 in 2.0, 6.1.43 in 2.1, 6.1.50 in 3.0); Key Wrapping Data (3.3);
+         * Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0).
+         * It sends, in KMIP 2.1, for AES Key Wrap (RFC 3394) (in the others change BlockCipherMode,
+         * IVCounterNonce, KeyValue, TagLength):
+         *   <Operation type="Enumeration" value="Register"/>
+         *   <RequestPayload>
+         *     <ObjectType type="Enumeration" value="SymmetricKey"/>
+         *     <Attributes>
+         *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+         *       <CryptographicLength type="Integer" value="256"/>
+         *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+         *       <Name>
+         *         <NameValue type="TextString" value="$NAME_0"/>
+         *         <NameType type="Enumeration" value="UninterpretedTextString"/>
+         *       </Name>
+         *     </Attributes>
+         *     <SymmetricKey>
+         *       <KeyBlock>
+         *         <KeyFormatType type="Enumeration" value="Raw"/>
+         *         <KeyValue type="ByteString" value="(40 bytes)"/>
+         *         <CryptographicAlgorithm type="Enumeration" value="AES"/>
+         *         <CryptographicLength type="Integer" value="256"/>
+         *         <KeyWrappingData>
+         *           <WrappingMethod type="Enumeration" value="Encrypt"/>
+         *           <EncryptionKeyInformation>
+         *             <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *             <CryptographicParameters>
+         *               <BlockCipherMode type="Enumeration" value="NISTKeyWrap"/>
+         *               <CryptographicAlgorithm type="Enumeration" value="AES"/>
+         *             </CryptographicParameters>
+         *           </EncryptionKeyInformation>
+         *           <EncodingOption type="Enumeration" value="NoEncoding"/>
+         *         </KeyWrappingData>
+         *       </KeyBlock>
+         *     </SymmetricKey>
+         *   </RequestPayload> */
         check(s, wanted->area, wanted->row,
               "Register a key wrapped with OpenSSL; Get it unwrapped and as registered",
               "Register a wrapping key; wrap a key with OpenSSL; Register (Key Value: the "
               "wrapped bytes; Key Wrapping Data: Encrypt, the wrapping key, the mode, No "
               "Encoding); Get (Key Wrap Type Not Wrapped); Get (Key Wrap Type As Registered)",
               register_wrapped, wanted);
+        /* [wrapping/aes-import]
+         * Import takes a key that OpenSSL wrapped, and keeps it not wrapped: Get gives its bytes.
+         * It makes 4 checks: AES Key Wrap (RFC 3394) | AES Key Wrap with Padding (RFC 5649) |
+         * AES-GCM | Key wrapping: AES-GCM, the IV inside the wrapped key.
+         * KMIP: Import (6.1.24 in 2.0, 6.1.25 in 2.1, 6.1.31 in 3.0); Key Wrapping Data (3.3).
+         * It sends, in KMIP 2.1, for AES Key Wrap (RFC 3394) (in the others change BlockCipherMode,
+         * IVCounterNonce, KeyValue, TagLength):
+         *   <Operation type="Enumeration" value="Import"/>
+         *   <RequestPayload>
+         *     <UniqueIdentifier type="TextString" value="$NAME_0"/>
+         *     <ObjectType type="Enumeration" value="SymmetricKey"/>
+         *     <KeyWrapType type="Enumeration" value="NotWrapped"/>
+         *     <Attributes>
+         *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+         *       <CryptographicLength type="Integer" value="256"/>
+         *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+         *     </Attributes>
+         *     <SymmetricKey>
+         *       <KeyBlock>
+         *         <KeyFormatType type="Enumeration" value="Raw"/>
+         *         <KeyValue type="ByteString" value="(40 bytes)"/>
+         *         <CryptographicAlgorithm type="Enumeration" value="AES"/>
+         *         <CryptographicLength type="Integer" value="256"/>
+         *         <KeyWrappingData>
+         *           <WrappingMethod type="Enumeration" value="Encrypt"/>
+         *           <EncryptionKeyInformation>
+         *             <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *             <CryptographicParameters>
+         *               <BlockCipherMode type="Enumeration" value="NISTKeyWrap"/>
+         *               <CryptographicAlgorithm type="Enumeration" value="AES"/>
+         *             </CryptographicParameters>
+         *           </EncryptionKeyInformation>
+         *           <EncodingOption type="Enumeration" value="NoEncoding"/>
+         *         </KeyWrappingData>
+         *       </KeyBlock>
+         *     </SymmetricKey>
+         *   </RequestPayload> */
         check(s, wanted->area, wanted->row,
               "Import a key wrapped with OpenSSL, unwrapping it (Key Wrap Type Not Wrapped)",
               "Register a wrapping key; wrap a key with OpenSSL; Import (Key Wrap Type Not "
@@ -2788,12 +3489,53 @@ static void wrapping(session *s)
               import_wrapped, wanted);
     }
 
+    /* [wrapping/encoding-option-ttlv-encoding/get-wrapped-encoding-option-ttlv]
+     * What is wrapped is the whole Key Value, in TTLV: OpenSSL unwraps it, and it can be read and
+     * has the bytes of the key.
+     * KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Key Wrapping Specification (7.14 in 2.0,
+     * 7.18 in 2.1, 7.19 in 3.0); Encoding Option Enumeration (11.18 in 2.0 and 2.1, 11.19 in 3.0).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Get"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <KeyWrappingSpecification>
+     *       <WrappingMethod type="Enumeration" value="Encrypt"/>
+     *       <EncryptionKeyInformation>
+     *         <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_1"/>
+     *         <CryptographicParameters>
+     *           <BlockCipherMode type="Enumeration" value="AESKeyWrapPadding"/>
+     *           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+     *         </CryptographicParameters>
+     *       </EncryptionKeyInformation>
+     *       <EncodingOption type="Enumeration" value="TTLVEncoding"/>
+     *     </KeyWrappingSpecification>
+     *   </RequestPayload> */
     check(s, AREA_WRAPPING, "Encoding Option: TTLV Encoding",
           "Get wrapped, Encoding Option TTLV Encoding",
           "Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: "
           "Encrypt, AES Key Wrap with Padding, TTLV Encoding); unwrap with OpenSSL; decode the "
           "TTLV",
           ttlv_encoding_asked, NULL);
+    /* [wrapping/encoding-option-ttlv-encoding/get-wrapped-with-no-encoding-option]
+     * With no Encoding Option it is TTLV Encoding, as KMIP says: what is wrapped is the whole Key
+     * Value.
+     * KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Key Wrapping Specification (7.14 in 2.0,
+     * 7.18 in 2.1, 7.19 in 3.0); Encoding Option Enumeration (11.18 in 2.0 and 2.1, 11.19 in 3.0).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Get"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <KeyWrappingSpecification>
+     *       <WrappingMethod type="Enumeration" value="Encrypt"/>
+     *       <EncryptionKeyInformation>
+     *         <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_1"/>
+     *         <CryptographicParameters>
+     *           <BlockCipherMode type="Enumeration" value="AESKeyWrapPadding"/>
+     *           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+     *         </CryptographicParameters>
+     *       </EncryptionKeyInformation>
+     *     </KeyWrappingSpecification>
+     *   </RequestPayload> */
     check(s, AREA_WRAPPING, "Encoding Option: TTLV Encoding",
           "Get wrapped with no Encoding Option (the standard's default is TTLV Encoding)",
           "Register a wrapping key and a key; Activate; Get (Key Wrapping Specification: "
@@ -2804,6 +3546,36 @@ static void wrapping(session *s)
     for (size_t i = 0; i < COUNT(RSA_WRAPPING); i++) {
         char *variant =
             format_text("Get wrapped (%s); unwrap with OpenSSL", RSA_WRAPPING[i].variant);
+        /* [wrapping/rsa-get]
+         * OpenSSL decrypts with the private key what Get gives wrapped with the public one, and has
+         * the bytes of the key.
+         * It makes 4 checks: RSA-OAEP: Get wrapped (SHA-256); unwrap with OpenSSL | RSA-OAEP: Get
+         * wrapped (SHA-1); unwrap with OpenSSL | RSA PKCS#1 v1.5: Get wrapped (Padding Method PKCS1
+         * v1.5); unwrap with OpenSSL | Key wrapping: RSA-AES (CKM_RSA_AES_KEY_WRAP): Get wrapped
+         * (Padding Method None, SHA-256); unwrap with OpenSSL.
+         * KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Key Wrapping Specification (7.14 in
+         * 2.0, 7.18 in 2.1, 7.19 in 3.0); Key Wrapping Data (3.3).
+         * It sends, in KMIP 2.1, for RSA-OAEP: Get wrapped (SHA-256); unwrap with OpenSSL (in the
+         * others change HashingAlgorithm, MaskGenerator, MaskGeneratorHashingAlgorithm,
+         * PaddingMethod):
+         *   <Operation type="Enumeration" value="Get"/>
+         *   <RequestPayload>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <KeyWrappingSpecification>
+         *       <WrappingMethod type="Enumeration" value="Encrypt"/>
+         *       <EncryptionKeyInformation>
+         *         <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_1"/>
+         *         <CryptographicParameters>
+         *           <PaddingMethod type="Enumeration" value="OAEP"/>
+         *           <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+         *           <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+         *           <MaskGenerator type="Enumeration" value="MGF1"/>
+         *           <MaskGeneratorHashingAlgorithm type="Enumeration" value="SHA_256"/>
+         *         </CryptographicParameters>
+         *       </EncryptionKeyInformation>
+         *       <EncodingOption type="Enumeration" value="NoEncoding"/>
+         *     </KeyWrappingSpecification>
+         *   </RequestPayload> */
         check(s, RSA_WRAPPING[i].area, RSA_WRAPPING[i].row, variant,
               "Register an RSA-2048 public key made here and an AES-256 key; Activate; Get (Key "
               "Wrapping Specification: Encrypt, the RSA key, the parameters, No Encoding); "
@@ -2811,12 +3583,74 @@ static void wrapping(session *s)
               rsa_get_wrapped, &RSA_WRAPPING[i]);
         free(variant);
     }
+    /* [wrapping/wrapped-for-a-cloud-rsa-oaep-then-rfc]
+     * A private key goes out as the clouds take it: wrapped by a new AES key, and that one by an
+     * RSA key. OpenSSL opens both, and has the key.
+     * KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Key Wrapping Specification (7.14 in 2.0,
+     * 7.18 in 2.1, 7.19 in 3.0).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Get"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <KeyFormatType type="Enumeration" value="PKCS_8"/>
+     *     <KeyWrappingSpecification>
+     *       <WrappingMethod type="Enumeration" value="Encrypt"/>
+     *       <EncryptionKeyInformation>
+     *         <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_1"/>
+     *         <CryptographicParameters>
+     *           <BlockCipherMode type="Enumeration" value="AESKeyWrapPadding"/>
+     *           <CryptographicAlgorithm type="Enumeration" value="AES"/>
+     *         </CryptographicParameters>
+     *       </EncryptionKeyInformation>
+     *       <EncodingOption type="Enumeration" value="NoEncoding"/>
+     *     </KeyWrappingSpecification>
+     *   </RequestPayload> */
     check(s, AREA_WRAPPING, "Wrapped for a cloud (RSA-OAEP, then RFC 5649)",
           "a private key, PKCS#8; unwrap with OpenSSL",
           "Register an RSA-2048 pair made here; Activate; Register a public key; Create an AES-256 "
           "key; Get it wrapped (RSA-OAEP, SHA-256); Get the private key wrapped by it (PKCS#8, AES "
           "Key Wrap with Padding); unwrap both with OpenSSL",
           wrapped_for_a_cloud, NULL);
+    /* [wrapping/rsa-oaep]
+     * The server unwraps with its private key what OpenSSL wrapped with the public one: Get gives
+     * the bytes of the key.
+     * KMIP: Register (6.1.39 in 2.0, 6.1.43 in 2.1, 6.1.50 in 3.0); Key Wrapping Data (3.3).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Register"/>
+     *   <RequestPayload>
+     *     <ObjectType type="Enumeration" value="SymmetricKey"/>
+     *     <Attributes>
+     *       <CryptographicAlgorithm type="Enumeration" value="AES"/>
+     *       <CryptographicLength type="Integer" value="256"/>
+     *       <CryptographicUsageMask type="Integer" value="Encrypt Decrypt"/>
+     *       <Name>
+     *         <NameValue type="TextString" value="$NAME_0"/>
+     *         <NameType type="Enumeration" value="UninterpretedTextString"/>
+     *       </Name>
+     *     </Attributes>
+     *     <SymmetricKey>
+     *       <KeyBlock>
+     *         <KeyFormatType type="Enumeration" value="Raw"/>
+     *         <KeyValue type="ByteString" value="(bytes)"/>
+     *         <CryptographicAlgorithm type="Enumeration" value="AES"/>
+     *         <CryptographicLength type="Integer" value="256"/>
+     *         <KeyWrappingData>
+     *           <WrappingMethod type="Enumeration" value="Encrypt"/>
+     *           <EncryptionKeyInformation>
+     *             <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *             <CryptographicParameters>
+     *               <PaddingMethod type="Enumeration" value="OAEP"/>
+     *               <HashingAlgorithm type="Enumeration" value="SHA_256"/>
+     *               <CryptographicAlgorithm type="Enumeration" value="RSA"/>
+     *               <MaskGenerator type="Enumeration" value="MGF1"/>
+     *               <MaskGeneratorHashingAlgorithm type="Enumeration" value="SHA_256"/>
+     *             </CryptographicParameters>
+     *           </EncryptionKeyInformation>
+     *           <EncodingOption type="Enumeration" value="NoEncoding"/>
+     *         </KeyWrappingData>
+     *       </KeyBlock>
+     *     </SymmetricKey>
+     *   </RequestPayload> */
     check(s, AREA_WRAPPING, "RSA-OAEP",
           "Register a key wrapped with OpenSSL (SHA-256); Get it unwrapped",
           "Register an RSA-2048 pair made here; wrap a key with OpenSSL (RSA-OAEP, SHA-256); "
@@ -2834,6 +3668,27 @@ static void wrapping(session *s)
         char *variant = format_text(
             "Get wrapped with a %s public key; Import it back with the private key",
             PAIRS[i].variant);
+        /* [vendor-cosmian/wrapped-with-a-public-key]
+         * Cosmian KMS wraps a key with a public key of a curve, with a scheme that KMIP does not
+         * have, and unwraps it with the private one: the key is the same.
+         * It makes 2 checks: ECIES (NIST curves): Get wrapped with a P-256 public key; Import it
+         * back with the private key | Salsa sealed box (X25519): Get wrapped with a X25519 public
+         * key; Import it back with the private key.
+         * KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Import (6.1.24 in 2.0, 6.1.25 in 2.1,
+         * 6.1.31 in 3.0); Key Wrapping Specification (7.14 in 2.0, 7.18 in 2.1, 7.19 in 3.0).
+         * It sends, in KMIP 2.1, for ECIES (NIST curves): Get wrapped with a P-256 public key;
+         * Import it back with the private key:
+         *   <Operation type="Enumeration" value="Get"/>
+         *   <RequestPayload>
+         *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+         *     <KeyWrappingSpecification>
+         *       <WrappingMethod type="Enumeration" value="Encrypt"/>
+         *       <EncryptionKeyInformation>
+         *         <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_1"/>
+         *       </EncryptionKeyInformation>
+         *       <EncodingOption type="Enumeration" value="NoEncoding"/>
+         *     </KeyWrappingSpecification>
+         *   </RequestPayload> */
         check(s, AREA_VENDOR_COSMIAN, PAIRS[i].row, variant,
               "Create Key Pair; Activate; Register an AES-256 key; Get (Key Wrapping "
               "Specification: Encrypt, the public key, No Encoding); Import (Key Wrap Type Not "
@@ -2842,6 +3697,25 @@ static void wrapping(session *s)
         free(variant);
     }
 
+    /* [wrapping/wrapping-method-mac-sign]
+     * Get gives the key with a MAC over it, which is the one that OpenSSL computes.
+     * KMIP: Get (6.1.19 in 2.0 and 2.1, 6.1.25 in 3.0); Key Wrapping Specification (7.14 in 2.0,
+     * 7.18 in 2.1, 7.19 in 3.0); Key Wrapping Data (3.3).
+     * It sends, in KMIP 2.1:
+     *   <Operation type="Enumeration" value="Get"/>
+     *   <RequestPayload>
+     *     <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_0"/>
+     *     <KeyWrappingSpecification>
+     *       <WrappingMethod type="Enumeration" value="MACSign"/>
+     *       <MACSignatureKeyInformation>
+     *         <UniqueIdentifier type="TextString" value="$UNIQUE_IDENTIFIER_1"/>
+     *         <CryptographicParameters>
+     *           <CryptographicAlgorithm type="Enumeration" value="HMAC_SHA256"/>
+     *         </CryptographicParameters>
+     *       </MACSignatureKeyInformation>
+     *       <EncodingOption type="Enumeration" value="NoEncoding"/>
+     *     </KeyWrappingSpecification>
+     *   </RequestPayload> */
     check(s, AREA_WRAPPING, "Wrapping Method: MAC/sign", "Get with a MAC over the key",
           "Register an HMAC-SHA256 key and an AES-256 key; Activate; Get (Key Wrapping "
           "Specification: MAC/sign, MAC/Signature Key Information, No Encoding); compare the key "

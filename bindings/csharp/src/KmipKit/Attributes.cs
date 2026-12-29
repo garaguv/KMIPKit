@@ -96,7 +96,7 @@ public sealed partial class Attributes : IEnumerable<Item>, IEquatable<Attribute
     }
 
     /// <summary>
-    /// The value of the first vendor attribute with this name, or null if it is not there:
+    /// The value of the first vendor attribute with this name that has one, or null if none has:
     /// <c>attributes.VendorAttribute(("example", "tier"))?.TextValue</c>. Both parts of the name are compared exactly.
     /// </summary>
     public Item? VendorAttribute(VendorAttributeName name)

@@ -3557,6 +3557,437 @@ func (v PKCS11Function) String() string {
 	return hexadecimal(uint32(v))
 }
 
+// PKCS11ReturnCode is the KMIP *PKCS#11 Return Code* enumeration.
+type PKCS11ReturnCode uint32
+
+// The values of PKCS11ReturnCode.
+const (
+	// PKCS11ReturnCodeOk is *OK*.
+	PKCS11ReturnCodeOk PKCS11ReturnCode = 0x00000000
+	// PKCS11ReturnCodeCancel is *CANCEL*.
+	PKCS11ReturnCodeCancel PKCS11ReturnCode = 0x00000001
+	// PKCS11ReturnCodeHostMemory is *HOST_MEMORY*.
+	PKCS11ReturnCodeHostMemory PKCS11ReturnCode = 0x00000002
+	// PKCS11ReturnCodeSlotIdInvalid is *SLOT_ID_INVALID*.
+	PKCS11ReturnCodeSlotIdInvalid PKCS11ReturnCode = 0x00000003
+	// PKCS11ReturnCodeGeneralError is *GENERAL_ERROR*.
+	PKCS11ReturnCodeGeneralError PKCS11ReturnCode = 0x00000005
+	// PKCS11ReturnCodeFunctionFailed is *FUNCTION_FAILED*.
+	PKCS11ReturnCodeFunctionFailed PKCS11ReturnCode = 0x00000006
+	// PKCS11ReturnCodeArgumentsBad is *ARGUMENTS_BAD*.
+	PKCS11ReturnCodeArgumentsBad PKCS11ReturnCode = 0x00000007
+	// PKCS11ReturnCodeNoEvent is *NO_EVENT*.
+	PKCS11ReturnCodeNoEvent PKCS11ReturnCode = 0x00000008
+	// PKCS11ReturnCodeNeedToCreateThreads is *NEED_TO_CREATE_THREADS*.
+	PKCS11ReturnCodeNeedToCreateThreads PKCS11ReturnCode = 0x00000009
+	// PKCS11ReturnCodeCantLock is *CANT_LOCK*.
+	PKCS11ReturnCodeCantLock PKCS11ReturnCode = 0x0000000A
+	// PKCS11ReturnCodeAttributeReadOnly is *ATTRIBUTE_READ_ONLY*.
+	PKCS11ReturnCodeAttributeReadOnly PKCS11ReturnCode = 0x00000010
+	// PKCS11ReturnCodeAttributeSensitive is *ATTRIBUTE_SENSITIVE*.
+	PKCS11ReturnCodeAttributeSensitive PKCS11ReturnCode = 0x00000011
+	// PKCS11ReturnCodeAttributeTypeInvalid is *ATTRIBUTE_TYPE_INVALID*.
+	PKCS11ReturnCodeAttributeTypeInvalid PKCS11ReturnCode = 0x00000012
+	// PKCS11ReturnCodeAttributeValueInvalid is *ATTRIBUTE_VALUE_INVALID*.
+	PKCS11ReturnCodeAttributeValueInvalid PKCS11ReturnCode = 0x00000013
+	// PKCS11ReturnCodeActionProhibited is *ACTION_PROHIBITED*.
+	PKCS11ReturnCodeActionProhibited PKCS11ReturnCode = 0x0000001B
+	// PKCS11ReturnCodeDataInvalid is *DATA_INVALID*.
+	PKCS11ReturnCodeDataInvalid PKCS11ReturnCode = 0x00000020
+	// PKCS11ReturnCodeDataLenRange is *DATA_LEN_RANGE*.
+	PKCS11ReturnCodeDataLenRange PKCS11ReturnCode = 0x00000021
+	// PKCS11ReturnCodeDeviceError is *DEVICE_ERROR*.
+	PKCS11ReturnCodeDeviceError PKCS11ReturnCode = 0x00000030
+	// PKCS11ReturnCodeDeviceMemory is *DEVICE_MEMORY*.
+	PKCS11ReturnCodeDeviceMemory PKCS11ReturnCode = 0x00000031
+	// PKCS11ReturnCodeDeviceRemoved is *DEVICE_REMOVED*.
+	PKCS11ReturnCodeDeviceRemoved PKCS11ReturnCode = 0x00000032
+	// PKCS11ReturnCodeEncryptedDataInvalid is *ENCRYPTED_DATA_INVALID*.
+	PKCS11ReturnCodeEncryptedDataInvalid PKCS11ReturnCode = 0x00000040
+	// PKCS11ReturnCodeEncryptedDataLenRange is *ENCRYPTED_DATA_LEN_RANGE*.
+	PKCS11ReturnCodeEncryptedDataLenRange PKCS11ReturnCode = 0x00000041
+	// PKCS11ReturnCodeAeadDecryptFailed is *AEAD_DECRYPT_FAILED*.
+	PKCS11ReturnCodeAeadDecryptFailed PKCS11ReturnCode = 0x00000042
+	// PKCS11ReturnCodeFunctionCanceled is *FUNCTION_CANCELED*.
+	PKCS11ReturnCodeFunctionCanceled PKCS11ReturnCode = 0x00000050
+	// PKCS11ReturnCodeFunctionNotParallel is *FUNCTION_NOT_PARALLEL*.
+	PKCS11ReturnCodeFunctionNotParallel PKCS11ReturnCode = 0x00000051
+	// PKCS11ReturnCodeFunctionNotSupported is *FUNCTION_NOT_SUPPORTED*.
+	PKCS11ReturnCodeFunctionNotSupported PKCS11ReturnCode = 0x00000054
+	// PKCS11ReturnCodeKeyHandleInvalid is *KEY_HANDLE_INVALID*.
+	PKCS11ReturnCodeKeyHandleInvalid PKCS11ReturnCode = 0x00000060
+	// PKCS11ReturnCodeKeySizeRange is *KEY_SIZE_RANGE*.
+	PKCS11ReturnCodeKeySizeRange PKCS11ReturnCode = 0x00000062
+	// PKCS11ReturnCodeKeyTypeInconsistent is *KEY_TYPE_INCONSISTENT*.
+	PKCS11ReturnCodeKeyTypeInconsistent PKCS11ReturnCode = 0x00000063
+	// PKCS11ReturnCodeKeyNotNeeded is *KEY_NOT_NEEDED*.
+	PKCS11ReturnCodeKeyNotNeeded PKCS11ReturnCode = 0x00000064
+	// PKCS11ReturnCodeKeyChanged is *KEY_CHANGED*.
+	PKCS11ReturnCodeKeyChanged PKCS11ReturnCode = 0x00000065
+	// PKCS11ReturnCodeKeyNeeded is *KEY_NEEDED*.
+	PKCS11ReturnCodeKeyNeeded PKCS11ReturnCode = 0x00000066
+	// PKCS11ReturnCodeKeyIndigestible is *KEY_INDIGESTIBLE*.
+	PKCS11ReturnCodeKeyIndigestible PKCS11ReturnCode = 0x00000067
+	// PKCS11ReturnCodeKeyFunctionNotPermitted is *KEY_FUNCTION_NOT_PERMITTED*.
+	PKCS11ReturnCodeKeyFunctionNotPermitted PKCS11ReturnCode = 0x00000068
+	// PKCS11ReturnCodeKeyNotWrappable is *KEY_NOT_WRAPPABLE*.
+	PKCS11ReturnCodeKeyNotWrappable PKCS11ReturnCode = 0x00000069
+	// PKCS11ReturnCodeKeyUnextractable is *KEY_UNEXTRACTABLE*.
+	PKCS11ReturnCodeKeyUnextractable PKCS11ReturnCode = 0x0000006A
+	// PKCS11ReturnCodeMechanismInvalid is *MECHANISM_INVALID*.
+	PKCS11ReturnCodeMechanismInvalid PKCS11ReturnCode = 0x00000070
+	// PKCS11ReturnCodeMechanismParamInvalid is *MECHANISM_PARAM_INVALID*.
+	PKCS11ReturnCodeMechanismParamInvalid PKCS11ReturnCode = 0x00000071
+	// PKCS11ReturnCodeObjectHandleInvalid is *OBJECT_HANDLE_INVALID*.
+	PKCS11ReturnCodeObjectHandleInvalid PKCS11ReturnCode = 0x00000082
+	// PKCS11ReturnCodeOperationActive is *OPERATION_ACTIVE*.
+	PKCS11ReturnCodeOperationActive PKCS11ReturnCode = 0x00000090
+	// PKCS11ReturnCodeOperationNotInitialized is *OPERATION_NOT_INITIALIZED*.
+	PKCS11ReturnCodeOperationNotInitialized PKCS11ReturnCode = 0x00000091
+	// PKCS11ReturnCodePinIncorrect is *PIN_INCORRECT*.
+	PKCS11ReturnCodePinIncorrect PKCS11ReturnCode = 0x000000A0
+	// PKCS11ReturnCodePinInvalid is *PIN_INVALID*.
+	PKCS11ReturnCodePinInvalid PKCS11ReturnCode = 0x000000A1
+	// PKCS11ReturnCodePinLenRange is *PIN_LEN_RANGE*.
+	PKCS11ReturnCodePinLenRange PKCS11ReturnCode = 0x000000A2
+	// PKCS11ReturnCodePinExpired is *PIN_EXPIRED*.
+	PKCS11ReturnCodePinExpired PKCS11ReturnCode = 0x000000A3
+	// PKCS11ReturnCodePinLocked is *PIN_LOCKED*.
+	PKCS11ReturnCodePinLocked PKCS11ReturnCode = 0x000000A4
+	// PKCS11ReturnCodeSessionClosed is *SESSION_CLOSED*.
+	PKCS11ReturnCodeSessionClosed PKCS11ReturnCode = 0x000000B0
+	// PKCS11ReturnCodeSessionCount is *SESSION_COUNT*.
+	PKCS11ReturnCodeSessionCount PKCS11ReturnCode = 0x000000B1
+	// PKCS11ReturnCodeSessionHandleInvalid is *SESSION_HANDLE_INVALID*.
+	PKCS11ReturnCodeSessionHandleInvalid PKCS11ReturnCode = 0x000000B3
+	// PKCS11ReturnCodeSessionParallelNotSupported is *SESSION_PARALLEL_NOT_SUPPORTED*.
+	PKCS11ReturnCodeSessionParallelNotSupported PKCS11ReturnCode = 0x000000B4
+	// PKCS11ReturnCodeSessionReadOnly is *SESSION_READ_ONLY*.
+	PKCS11ReturnCodeSessionReadOnly PKCS11ReturnCode = 0x000000B5
+	// PKCS11ReturnCodeSessionExists is *SESSION_EXISTS*.
+	PKCS11ReturnCodeSessionExists PKCS11ReturnCode = 0x000000B6
+	// PKCS11ReturnCodeSessionReadOnlyExists is *SESSION_READ_ONLY_EXISTS*.
+	PKCS11ReturnCodeSessionReadOnlyExists PKCS11ReturnCode = 0x000000B7
+	// PKCS11ReturnCodeSessionReadWriteSoExists is *SESSION_READ_WRITE_SO_EXISTS*.
+	PKCS11ReturnCodeSessionReadWriteSoExists PKCS11ReturnCode = 0x000000B8
+	// PKCS11ReturnCodeSignatureInvalid is *SIGNATURE_INVALID*.
+	PKCS11ReturnCodeSignatureInvalid PKCS11ReturnCode = 0x000000C0
+	// PKCS11ReturnCodeSignatureLenRange is *SIGNATURE_LEN_RANGE*.
+	PKCS11ReturnCodeSignatureLenRange PKCS11ReturnCode = 0x000000C1
+	// PKCS11ReturnCodeTemplateIncomplete is *TEMPLATE_INCOMPLETE*.
+	PKCS11ReturnCodeTemplateIncomplete PKCS11ReturnCode = 0x000000D0
+	// PKCS11ReturnCodeTemplateInconsistent is *TEMPLATE_INCONSISTENT*.
+	PKCS11ReturnCodeTemplateInconsistent PKCS11ReturnCode = 0x000000D1
+	// PKCS11ReturnCodeTokenNotPresent is *TOKEN_NOT_PRESENT*.
+	PKCS11ReturnCodeTokenNotPresent PKCS11ReturnCode = 0x000000E0
+	// PKCS11ReturnCodeTokenNotRecognized is *TOKEN_NOT_RECOGNIZED*.
+	PKCS11ReturnCodeTokenNotRecognized PKCS11ReturnCode = 0x000000E1
+	// PKCS11ReturnCodeTokenWriteProtected is *TOKEN_WRITE_PROTECTED*.
+	PKCS11ReturnCodeTokenWriteProtected PKCS11ReturnCode = 0x000000E2
+	// PKCS11ReturnCodeUnwrappingKeyHandleInvalid is *UNWRAPPING_KEY_HANDLE_INVALID*.
+	PKCS11ReturnCodeUnwrappingKeyHandleInvalid PKCS11ReturnCode = 0x000000F0
+	// PKCS11ReturnCodeUnwrappingKeySizeRange is *UNWRAPPING_KEY_SIZE_RANGE*.
+	PKCS11ReturnCodeUnwrappingKeySizeRange PKCS11ReturnCode = 0x000000F1
+	// PKCS11ReturnCodeUnwrappingKeyTypeInconsistent is *UNWRAPPING_KEY_TYPE_INCONSISTENT*.
+	PKCS11ReturnCodeUnwrappingKeyTypeInconsistent PKCS11ReturnCode = 0x000000F2
+	// PKCS11ReturnCodeUserAlreadyLoggedIn is *USER_ALREADY_LOGGED_IN*.
+	PKCS11ReturnCodeUserAlreadyLoggedIn PKCS11ReturnCode = 0x00000100
+	// PKCS11ReturnCodeUserNotLoggedIn is *USER_NOT_LOGGED_IN*.
+	PKCS11ReturnCodeUserNotLoggedIn PKCS11ReturnCode = 0x00000101
+	// PKCS11ReturnCodeUserPinNotInitialized is *USER_PIN_NOT_INITIALIZED*.
+	PKCS11ReturnCodeUserPinNotInitialized PKCS11ReturnCode = 0x00000102
+	// PKCS11ReturnCodeUserTypeInvalid is *USER_TYPE_INVALID*.
+	PKCS11ReturnCodeUserTypeInvalid PKCS11ReturnCode = 0x00000103
+	// PKCS11ReturnCodeUserAnotherAlreadyLoggedIn is *USER_ANOTHER_ALREADY_LOGGED_IN*.
+	PKCS11ReturnCodeUserAnotherAlreadyLoggedIn PKCS11ReturnCode = 0x00000104
+	// PKCS11ReturnCodeUserTooManyTypes is *USER_TOO_MANY_TYPES*.
+	PKCS11ReturnCodeUserTooManyTypes PKCS11ReturnCode = 0x00000105
+	// PKCS11ReturnCodeWrappedKeyInvalid is *WRAPPED_KEY_INVALID*.
+	PKCS11ReturnCodeWrappedKeyInvalid PKCS11ReturnCode = 0x00000110
+	// PKCS11ReturnCodeWrappedKeyLenRange is *WRAPPED_KEY_LEN_RANGE*.
+	PKCS11ReturnCodeWrappedKeyLenRange PKCS11ReturnCode = 0x00000112
+	// PKCS11ReturnCodeWrappingKeyHandleInvalid is *WRAPPING_KEY_HANDLE_INVALID*.
+	PKCS11ReturnCodeWrappingKeyHandleInvalid PKCS11ReturnCode = 0x00000113
+	// PKCS11ReturnCodeWrappingKeySizeRange is *WRAPPING_KEY_SIZE_RANGE*.
+	PKCS11ReturnCodeWrappingKeySizeRange PKCS11ReturnCode = 0x00000114
+	// PKCS11ReturnCodeWrappingKeyTypeInconsistent is *WRAPPING_KEY_TYPE_INCONSISTENT*.
+	PKCS11ReturnCodeWrappingKeyTypeInconsistent PKCS11ReturnCode = 0x00000115
+	// PKCS11ReturnCodeRandomSeedNotSupported is *RANDOM_SEED_NOT_SUPPORTED*.
+	PKCS11ReturnCodeRandomSeedNotSupported PKCS11ReturnCode = 0x00000120
+	// PKCS11ReturnCodeRandomNoRng is *RANDOM_NO_RNG*.
+	PKCS11ReturnCodeRandomNoRng PKCS11ReturnCode = 0x00000121
+	// PKCS11ReturnCodeDomainParamsInvalid is *DOMAIN_PARAMS_INVALID*.
+	PKCS11ReturnCodeDomainParamsInvalid PKCS11ReturnCode = 0x00000130
+	// PKCS11ReturnCodeCurveNotSupported is *CURVE_NOT_SUPPORTED*.
+	PKCS11ReturnCodeCurveNotSupported PKCS11ReturnCode = 0x00000140
+	// PKCS11ReturnCodeBufferTooSmall is *BUFFER_TOO_SMALL*.
+	PKCS11ReturnCodeBufferTooSmall PKCS11ReturnCode = 0x00000150
+	// PKCS11ReturnCodeSavedStateInvalid is *SAVED_STATE_INVALID*.
+	PKCS11ReturnCodeSavedStateInvalid PKCS11ReturnCode = 0x00000160
+	// PKCS11ReturnCodeInformationSensitive is *INFORMATION_SENSITIVE*.
+	PKCS11ReturnCodeInformationSensitive PKCS11ReturnCode = 0x00000170
+	// PKCS11ReturnCodeStateUnsaveable is *STATE_UNSAVEABLE*.
+	PKCS11ReturnCodeStateUnsaveable PKCS11ReturnCode = 0x00000180
+	// PKCS11ReturnCodeCryptokiNotInitialized is *CRYPTOKI_NOT_INITIALIZED*.
+	PKCS11ReturnCodeCryptokiNotInitialized PKCS11ReturnCode = 0x00000190
+	// PKCS11ReturnCodeCryptokiAlreadyInitialized is *CRYPTOKI_ALREADY_INITIALIZED*.
+	PKCS11ReturnCodeCryptokiAlreadyInitialized PKCS11ReturnCode = 0x00000191
+	// PKCS11ReturnCodeMutexBad is *MUTEX_BAD*.
+	PKCS11ReturnCodeMutexBad PKCS11ReturnCode = 0x000001A0
+	// PKCS11ReturnCodeMutexNotLocked is *MUTEX_NOT_LOCKED*.
+	PKCS11ReturnCodeMutexNotLocked PKCS11ReturnCode = 0x000001A1
+	// PKCS11ReturnCodeNewPinMode is *NEW_PIN_MODE*.
+	PKCS11ReturnCodeNewPinMode PKCS11ReturnCode = 0x000001B0
+	// PKCS11ReturnCodeNextOtp is *NEXT_OTP*.
+	PKCS11ReturnCodeNextOtp PKCS11ReturnCode = 0x000001B1
+	// PKCS11ReturnCodeExceededMaxIterations is *EXCEEDED_MAX_ITERATIONS*.
+	PKCS11ReturnCodeExceededMaxIterations PKCS11ReturnCode = 0x000001B5
+	// PKCS11ReturnCodeFipsSelfTestFailed is *FIPS_SELF_TEST_FAILED*.
+	PKCS11ReturnCodeFipsSelfTestFailed PKCS11ReturnCode = 0x000001B6
+	// PKCS11ReturnCodeLibraryLoadFailed is *LIBRARY_LOAD_FAILED*.
+	PKCS11ReturnCodeLibraryLoadFailed PKCS11ReturnCode = 0x000001B7
+	// PKCS11ReturnCodePinTooWeak is *PIN_TOO_WEAK*.
+	PKCS11ReturnCodePinTooWeak PKCS11ReturnCode = 0x000001B8
+	// PKCS11ReturnCodePublicKeyInvalid is *PUBLIC_KEY_INVALID*.
+	PKCS11ReturnCodePublicKeyInvalid PKCS11ReturnCode = 0x000001B9
+	// PKCS11ReturnCodeFunctionRejected is *FUNCTION_REJECTED*.
+	PKCS11ReturnCodeFunctionRejected PKCS11ReturnCode = 0x00000200
+	// PKCS11ReturnCodeTokenResourceExceeded is *TOKEN_RESOURCE_EXCEEDED*.
+	PKCS11ReturnCodeTokenResourceExceeded PKCS11ReturnCode = 0x00000201
+	// PKCS11ReturnCodeOperationCancelFailed is *OPERATION_CANCEL_FAILED*.
+	PKCS11ReturnCodeOperationCancelFailed PKCS11ReturnCode = 0x00000202
+	// PKCS11ReturnCodeKeyExhausted is *KEY_EXHAUSTED*.
+	PKCS11ReturnCodeKeyExhausted PKCS11ReturnCode = 0x00000203
+	// PKCS11ReturnCodePending is *PENDING*.
+	PKCS11ReturnCodePending PKCS11ReturnCode = 0x00000204
+	// PKCS11ReturnCodeSessionAsyncNotSupported is *SESSION_ASYNC_NOT_SUPPORTED*.
+	PKCS11ReturnCodeSessionAsyncNotSupported PKCS11ReturnCode = 0x00000205
+	// PKCS11ReturnCodeSeedRandomRequired is *SEED_RANDOM_REQUIRED*.
+	PKCS11ReturnCodeSeedRandomRequired PKCS11ReturnCode = 0x00000206
+	// PKCS11ReturnCodeOperationNotValidated is *OPERATION_NOT_VALIDATED*.
+	PKCS11ReturnCodeOperationNotValidated PKCS11ReturnCode = 0x00000207
+	// PKCS11ReturnCodeTokenNotInitialized is *TOKEN_NOT_INITIALIZED*.
+	PKCS11ReturnCodeTokenNotInitialized PKCS11ReturnCode = 0x00000208
+	// PKCS11ReturnCodeParameterSetNotSupported is *PARAMETER_SET_NOT_SUPPORTED*.
+	PKCS11ReturnCodeParameterSetNotSupported PKCS11ReturnCode = 0x00000209
+)
+
+// String returns the name the specification gives the value, or its
+// number in hexadecimal if it defines none.
+func (v PKCS11ReturnCode) String() string {
+	switch v {
+	case PKCS11ReturnCodeOk:
+		return "OK"
+	case PKCS11ReturnCodeCancel:
+		return "CANCEL"
+	case PKCS11ReturnCodeHostMemory:
+		return "HOST_MEMORY"
+	case PKCS11ReturnCodeSlotIdInvalid:
+		return "SLOT_ID_INVALID"
+	case PKCS11ReturnCodeGeneralError:
+		return "GENERAL_ERROR"
+	case PKCS11ReturnCodeFunctionFailed:
+		return "FUNCTION_FAILED"
+	case PKCS11ReturnCodeArgumentsBad:
+		return "ARGUMENTS_BAD"
+	case PKCS11ReturnCodeNoEvent:
+		return "NO_EVENT"
+	case PKCS11ReturnCodeNeedToCreateThreads:
+		return "NEED_TO_CREATE_THREADS"
+	case PKCS11ReturnCodeCantLock:
+		return "CANT_LOCK"
+	case PKCS11ReturnCodeAttributeReadOnly:
+		return "ATTRIBUTE_READ_ONLY"
+	case PKCS11ReturnCodeAttributeSensitive:
+		return "ATTRIBUTE_SENSITIVE"
+	case PKCS11ReturnCodeAttributeTypeInvalid:
+		return "ATTRIBUTE_TYPE_INVALID"
+	case PKCS11ReturnCodeAttributeValueInvalid:
+		return "ATTRIBUTE_VALUE_INVALID"
+	case PKCS11ReturnCodeActionProhibited:
+		return "ACTION_PROHIBITED"
+	case PKCS11ReturnCodeDataInvalid:
+		return "DATA_INVALID"
+	case PKCS11ReturnCodeDataLenRange:
+		return "DATA_LEN_RANGE"
+	case PKCS11ReturnCodeDeviceError:
+		return "DEVICE_ERROR"
+	case PKCS11ReturnCodeDeviceMemory:
+		return "DEVICE_MEMORY"
+	case PKCS11ReturnCodeDeviceRemoved:
+		return "DEVICE_REMOVED"
+	case PKCS11ReturnCodeEncryptedDataInvalid:
+		return "ENCRYPTED_DATA_INVALID"
+	case PKCS11ReturnCodeEncryptedDataLenRange:
+		return "ENCRYPTED_DATA_LEN_RANGE"
+	case PKCS11ReturnCodeAeadDecryptFailed:
+		return "AEAD_DECRYPT_FAILED"
+	case PKCS11ReturnCodeFunctionCanceled:
+		return "FUNCTION_CANCELED"
+	case PKCS11ReturnCodeFunctionNotParallel:
+		return "FUNCTION_NOT_PARALLEL"
+	case PKCS11ReturnCodeFunctionNotSupported:
+		return "FUNCTION_NOT_SUPPORTED"
+	case PKCS11ReturnCodeKeyHandleInvalid:
+		return "KEY_HANDLE_INVALID"
+	case PKCS11ReturnCodeKeySizeRange:
+		return "KEY_SIZE_RANGE"
+	case PKCS11ReturnCodeKeyTypeInconsistent:
+		return "KEY_TYPE_INCONSISTENT"
+	case PKCS11ReturnCodeKeyNotNeeded:
+		return "KEY_NOT_NEEDED"
+	case PKCS11ReturnCodeKeyChanged:
+		return "KEY_CHANGED"
+	case PKCS11ReturnCodeKeyNeeded:
+		return "KEY_NEEDED"
+	case PKCS11ReturnCodeKeyIndigestible:
+		return "KEY_INDIGESTIBLE"
+	case PKCS11ReturnCodeKeyFunctionNotPermitted:
+		return "KEY_FUNCTION_NOT_PERMITTED"
+	case PKCS11ReturnCodeKeyNotWrappable:
+		return "KEY_NOT_WRAPPABLE"
+	case PKCS11ReturnCodeKeyUnextractable:
+		return "KEY_UNEXTRACTABLE"
+	case PKCS11ReturnCodeMechanismInvalid:
+		return "MECHANISM_INVALID"
+	case PKCS11ReturnCodeMechanismParamInvalid:
+		return "MECHANISM_PARAM_INVALID"
+	case PKCS11ReturnCodeObjectHandleInvalid:
+		return "OBJECT_HANDLE_INVALID"
+	case PKCS11ReturnCodeOperationActive:
+		return "OPERATION_ACTIVE"
+	case PKCS11ReturnCodeOperationNotInitialized:
+		return "OPERATION_NOT_INITIALIZED"
+	case PKCS11ReturnCodePinIncorrect:
+		return "PIN_INCORRECT"
+	case PKCS11ReturnCodePinInvalid:
+		return "PIN_INVALID"
+	case PKCS11ReturnCodePinLenRange:
+		return "PIN_LEN_RANGE"
+	case PKCS11ReturnCodePinExpired:
+		return "PIN_EXPIRED"
+	case PKCS11ReturnCodePinLocked:
+		return "PIN_LOCKED"
+	case PKCS11ReturnCodeSessionClosed:
+		return "SESSION_CLOSED"
+	case PKCS11ReturnCodeSessionCount:
+		return "SESSION_COUNT"
+	case PKCS11ReturnCodeSessionHandleInvalid:
+		return "SESSION_HANDLE_INVALID"
+	case PKCS11ReturnCodeSessionParallelNotSupported:
+		return "SESSION_PARALLEL_NOT_SUPPORTED"
+	case PKCS11ReturnCodeSessionReadOnly:
+		return "SESSION_READ_ONLY"
+	case PKCS11ReturnCodeSessionExists:
+		return "SESSION_EXISTS"
+	case PKCS11ReturnCodeSessionReadOnlyExists:
+		return "SESSION_READ_ONLY_EXISTS"
+	case PKCS11ReturnCodeSessionReadWriteSoExists:
+		return "SESSION_READ_WRITE_SO_EXISTS"
+	case PKCS11ReturnCodeSignatureInvalid:
+		return "SIGNATURE_INVALID"
+	case PKCS11ReturnCodeSignatureLenRange:
+		return "SIGNATURE_LEN_RANGE"
+	case PKCS11ReturnCodeTemplateIncomplete:
+		return "TEMPLATE_INCOMPLETE"
+	case PKCS11ReturnCodeTemplateInconsistent:
+		return "TEMPLATE_INCONSISTENT"
+	case PKCS11ReturnCodeTokenNotPresent:
+		return "TOKEN_NOT_PRESENT"
+	case PKCS11ReturnCodeTokenNotRecognized:
+		return "TOKEN_NOT_RECOGNIZED"
+	case PKCS11ReturnCodeTokenWriteProtected:
+		return "TOKEN_WRITE_PROTECTED"
+	case PKCS11ReturnCodeUnwrappingKeyHandleInvalid:
+		return "UNWRAPPING_KEY_HANDLE_INVALID"
+	case PKCS11ReturnCodeUnwrappingKeySizeRange:
+		return "UNWRAPPING_KEY_SIZE_RANGE"
+	case PKCS11ReturnCodeUnwrappingKeyTypeInconsistent:
+		return "UNWRAPPING_KEY_TYPE_INCONSISTENT"
+	case PKCS11ReturnCodeUserAlreadyLoggedIn:
+		return "USER_ALREADY_LOGGED_IN"
+	case PKCS11ReturnCodeUserNotLoggedIn:
+		return "USER_NOT_LOGGED_IN"
+	case PKCS11ReturnCodeUserPinNotInitialized:
+		return "USER_PIN_NOT_INITIALIZED"
+	case PKCS11ReturnCodeUserTypeInvalid:
+		return "USER_TYPE_INVALID"
+	case PKCS11ReturnCodeUserAnotherAlreadyLoggedIn:
+		return "USER_ANOTHER_ALREADY_LOGGED_IN"
+	case PKCS11ReturnCodeUserTooManyTypes:
+		return "USER_TOO_MANY_TYPES"
+	case PKCS11ReturnCodeWrappedKeyInvalid:
+		return "WRAPPED_KEY_INVALID"
+	case PKCS11ReturnCodeWrappedKeyLenRange:
+		return "WRAPPED_KEY_LEN_RANGE"
+	case PKCS11ReturnCodeWrappingKeyHandleInvalid:
+		return "WRAPPING_KEY_HANDLE_INVALID"
+	case PKCS11ReturnCodeWrappingKeySizeRange:
+		return "WRAPPING_KEY_SIZE_RANGE"
+	case PKCS11ReturnCodeWrappingKeyTypeInconsistent:
+		return "WRAPPING_KEY_TYPE_INCONSISTENT"
+	case PKCS11ReturnCodeRandomSeedNotSupported:
+		return "RANDOM_SEED_NOT_SUPPORTED"
+	case PKCS11ReturnCodeRandomNoRng:
+		return "RANDOM_NO_RNG"
+	case PKCS11ReturnCodeDomainParamsInvalid:
+		return "DOMAIN_PARAMS_INVALID"
+	case PKCS11ReturnCodeCurveNotSupported:
+		return "CURVE_NOT_SUPPORTED"
+	case PKCS11ReturnCodeBufferTooSmall:
+		return "BUFFER_TOO_SMALL"
+	case PKCS11ReturnCodeSavedStateInvalid:
+		return "SAVED_STATE_INVALID"
+	case PKCS11ReturnCodeInformationSensitive:
+		return "INFORMATION_SENSITIVE"
+	case PKCS11ReturnCodeStateUnsaveable:
+		return "STATE_UNSAVEABLE"
+	case PKCS11ReturnCodeCryptokiNotInitialized:
+		return "CRYPTOKI_NOT_INITIALIZED"
+	case PKCS11ReturnCodeCryptokiAlreadyInitialized:
+		return "CRYPTOKI_ALREADY_INITIALIZED"
+	case PKCS11ReturnCodeMutexBad:
+		return "MUTEX_BAD"
+	case PKCS11ReturnCodeMutexNotLocked:
+		return "MUTEX_NOT_LOCKED"
+	case PKCS11ReturnCodeNewPinMode:
+		return "NEW_PIN_MODE"
+	case PKCS11ReturnCodeNextOtp:
+		return "NEXT_OTP"
+	case PKCS11ReturnCodeExceededMaxIterations:
+		return "EXCEEDED_MAX_ITERATIONS"
+	case PKCS11ReturnCodeFipsSelfTestFailed:
+		return "FIPS_SELF_TEST_FAILED"
+	case PKCS11ReturnCodeLibraryLoadFailed:
+		return "LIBRARY_LOAD_FAILED"
+	case PKCS11ReturnCodePinTooWeak:
+		return "PIN_TOO_WEAK"
+	case PKCS11ReturnCodePublicKeyInvalid:
+		return "PUBLIC_KEY_INVALID"
+	case PKCS11ReturnCodeFunctionRejected:
+		return "FUNCTION_REJECTED"
+	case PKCS11ReturnCodeTokenResourceExceeded:
+		return "TOKEN_RESOURCE_EXCEEDED"
+	case PKCS11ReturnCodeOperationCancelFailed:
+		return "OPERATION_CANCEL_FAILED"
+	case PKCS11ReturnCodeKeyExhausted:
+		return "KEY_EXHAUSTED"
+	case PKCS11ReturnCodePending:
+		return "PENDING"
+	case PKCS11ReturnCodeSessionAsyncNotSupported:
+		return "SESSION_ASYNC_NOT_SUPPORTED"
+	case PKCS11ReturnCodeSeedRandomRequired:
+		return "SEED_RANDOM_REQUIRED"
+	case PKCS11ReturnCodeOperationNotValidated:
+		return "OPERATION_NOT_VALIDATED"
+	case PKCS11ReturnCodeTokenNotInitialized:
+		return "TOKEN_NOT_INITIALIZED"
+	case PKCS11ReturnCodeParameterSetNotSupported:
+		return "PARAMETER_SET_NOT_SUPPORTED"
+	}
+	return hexadecimal(uint32(v))
+}
+
 // PaddingMethod is the KMIP *Padding Method* enumeration.
 type PaddingMethod uint32
 

@@ -5,7 +5,7 @@
 //! 1. the XML decoder reads it;
 //! 2. writing the result back as XML gives the same elements, types and values
 //!    (comparing values in a normalized form: hexadecimal case, order of mask
-//!    bits);
+//!    bits, the number of a function or a return code of PKCS#11 for its name);
 //! 3. the tree survives a round trip through TTLV, XML and JSON unchanged.
 //!
 //! Placeholders for server-generated values (`$NOW`, `$KEY_MATERIAL`, ...)
@@ -16,6 +16,7 @@
 mod common;
 
 use kmipkit::codec::{json, xml};
+use kmipkit::spec::{Enumeration, Pkcs11Function, Pkcs11ReturnCode};
 use kmipkit::ttlv::{self, Ttlv};
 
 /// Names used by the vectors that the specification does not define:
@@ -32,12 +33,18 @@ const KNOWN_DEVIATIONS: &[(&str, &str)] = &[
         "Cryptographic Usage Mask 0x40 was Content Commitment in KMIP 1.x and is reserved \
          since 2.0 (TC-CERTATTR-1-*, TC-PKCS12-*)",
     ),
-    (
-        "write \"C_",
-        "PKCS#11 Function values are PKCS#11 function names, which the KMIP specification \
-         does not list, so they must be written in hexadecimal (PKCS11-M-1-*)",
-    ),
 ];
+
+/// What the encoder writes for a function or a return code of PKCS#11 that a
+/// vector has by its name: its number. KMIP does not list those names.
+fn pkcs11_number(tag: &str, name: &str) -> Option<String> {
+    let value = match tag {
+        "PKCS_11Function" => Pkcs11Function::from_wire_name(name)?.value(),
+        "PKCS_11ReturnCode" => Pkcs11ReturnCode::from_wire_name(name)?.value(),
+        _ => return None,
+    };
+    Some(format!("0x{value:08X}"))
+}
 
 /// Checks that `ours` (written by the encoder) says the same as `theirs` (the
 /// vector).
@@ -62,6 +69,10 @@ fn compare(theirs: roxmltree::Node<'_, '_>, ours: roxmltree::Node<'_, '_>, path:
             a_bits.sort_unstable();
             b_bits.sort_unstable();
             assert_eq!(a_bits, b_bits, "{path}");
+        }
+        "Enumeration" => {
+            let number = pkcs11_number(theirs.tag_name().name(), a.unwrap());
+            assert_eq!(number.as_deref().or(a), b, "{path}");
         }
         // Covered by the date-time unit tests; the vectors use several zones.
         "DateTime" | "DateTimeExtended" => {}

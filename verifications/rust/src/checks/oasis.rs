@@ -74,6 +74,26 @@ pub(super) fn play_all(s: &mut Session, area: Area, row: &str, mut cases: Vec<Pa
     clean_up(s, &made.alive);
 }
 
+/// Every case, once whatever the versions that have it, with its row.
+#[cfg(test)]
+pub fn every_case() -> Vec<(Area, &'static str, String)> {
+    let mut found = Vec::new();
+    for area in [Area::OasisProfiles, Area::OasisCases] {
+        for row in table(area).rows {
+            let mut cases = case_files(Path::new(CASES)).expect("the cases are in the repository");
+            cases.retain(|file| prefix_of(&name_of(file)) == prefix_of_row(row));
+            cases.sort_by_key(|file| order(&name_of(file)));
+            for file in cases {
+                let case = (area, *row, without_version(&name_of(&file)));
+                if !found.contains(&case) {
+                    found.push(case);
+                }
+            }
+        }
+    }
+    found
+}
+
 fn one(s: &mut Session, area: Area, row: &str, file: &Path, made: &mut Made) {
     let name = name_of(file);
     let text = std::fs::read_to_string(file).unwrap_or_default();
@@ -116,6 +136,13 @@ fn one(s: &mut Session, area: Area, row: &str, file: &Path, made: &mut Made) {
     let made = std::cell::RefCell::new(made);
     let played: OnceCell<Checked> = OnceCell::new();
     let before = made.borrow().alive.clone();
+    // [oasis/case]
+    // A case of OASIS, or of a maker in the same form: the requests of its file are sent in order,
+    // and each answer has to be that of the file, but for what the KMIP Profiles let vary.
+    // It makes 255 checks: Those of the product: AES-GCM-SIV-1 | Those of --vendor-cases:
+    // DESTROYED-1 | BL-M: Baseline: BL-M-1 | BL-M: Baseline: BL-M-2 | and more.
+    // No message here: the messages are those of the file: tests/vectors/oasis, or the folder of
+    // --vendor-cases.
     s.check_if(area, row, &variant, &sent, needs, |s| {
         let made = &mut *made.borrow_mut();
         if let Some(result) = played.get() {

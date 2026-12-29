@@ -1490,18 +1490,20 @@ fn constants_header(root: &Path, spec: &Spec) -> Result<String, String> {
             "/* {product} (vendors/{module} in the repository). The values of an\n \
              * enumeration are given where the standard ones are. */"
         );
-        let mut define = |name: String, value: u32, digits: usize| {
+        let mut define = |name: String, one: crate::vendors::Constant, digits: usize| {
             if !names.insert(name.clone()) {
                 return Err(format!("the C constant {name} is defined twice"));
             }
-            let _ = writeln!(out, "#define {name} 0x{value:0digits$X}u");
+            let (doc, value) = (one.doc, one.value);
+            let _ = writeln!(out, "/* {doc} */\n#define {name} 0x{value:0digits$X}u");
             Ok(())
         };
-        for (name, value) in tags {
-            define(format!("KMIP_{vendor}_TAG_{}", screaming(&name)), value, 6)?;
+        for tag in tags {
+            let name = format!("KMIP_{vendor}_TAG_{}", screaming(&tag.name));
+            define(name, tag, 6)?;
         }
-        for (enumeration, name, value) in values {
-            let name = format!("{}_{}", screaming(&enumeration), screaming(&name));
+        for (enumeration, value) in values {
+            let name = format!("{}_{}", screaming(&enumeration), screaming(&value.name));
             define(format!("KMIP_{vendor}_{name}"), value, 8)?;
         }
         if !attributes.is_empty() {
