@@ -3671,155 +3671,155 @@ msgstr "Não há nada a escrever: um handler que não tem `on_query` dá a respo
 
 #: docs/rust/operations/server/query.md
 msgid "This handler starts from the default answer, adds who the client is, and takes *Put* out of the operations, because this program only wants notifications. The server then knows it before it sends an object."
-msgstr ""
+msgstr "Este handler parte da resposta padrão, acrescenta quem é o cliente, e tira *Put* das operações, porque este programa só quer notificações. O servidor então o sabe antes de enviar um objeto."
 
 #: docs/rust/operations/server/query.md
 msgid "**Saying more than is done**: the server will send what the answer lists."
-msgstr ""
+msgstr "**Dizer mais do que se faz**: o servidor enviará o que a resposta lista."
 
 #: docs/rust/operations/server/query.md
 msgid "[Put](1), [Notify](2), [Discover Versions](3)."
-msgstr ""
+msgstr "[Put](1), [Notify](2), [Discover Versions](3)."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "Discover Versions, sent by the server (Rust)"
-msgstr ""
+msgstr "Discover Versions, enviada pelo servidor (Rust)"
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "The library answers by itself with 3.0, 2.1 and 2.0, or with those of the server's list that it has. There is nothing to write in the program."
-msgstr ""
+msgstr "A biblioteca responde por conta própria com 3.0, 2.1 e 2.0, ou com as da lista do servidor que ela tem. Não há nada a escrever no programa."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "There is nothing to write. While the client serves, the library answers this operation and the handler does not see it."
-msgstr ""
+msgstr "Não há nada a escrever. Enquanto o cliente atende, a biblioteca responde a esta operação e o handler não a vê."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "A handler can learn in which version of KMIP the server writes each message: the library calls `on_message` before the requests of the message. Use it to write the version in a log, or to read vendor data that depends on it."
-msgstr ""
+msgstr "Um handler pode saber em qual versão do KMIP o servidor escreve cada mensagem: a biblioteca chama `on_message` antes das requisições da mensagem. Use-o para escrever a versão em um log, ou para ler dados de fabricante que dependem dela."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "**No version in common**: the answer is an empty list, and the server has nothing to go on with."
-msgstr ""
+msgstr "**Nenhuma versão em comum**: a resposta é uma lista vazia, e o servidor não tem com que continuar."
 
 #: docs/rust/operations/server/discover-versions.md
 msgid "[Query](1), [Put](2)."
-msgstr ""
+msgstr "[Query](1), [Put](2)."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "Set Endpoint Role, sent by the server (Rust)"
-msgstr ""
+msgstr "Set Endpoint Role, enviada pelo servidor (Rust)"
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "On a connection where the roles were exchanged, the server ends its turn with this operation. The library answers it, stops serving and tells the program, which can send requests again."
-msgstr ""
+msgstr "Em uma conexão em que os papéis foram trocados, o servidor termina seu turno com esta operação. A biblioteca a responde, deixa de atender e avisa o programa, que pode enviar requisições de novo."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "`serve` returns when the server sends this operation. The same client then sends requests again, on the same connection."
-msgstr ""
+msgstr "`serve` retorna quando o servidor envia esta operação. O mesmo cliente envia então requisições de novo, na mesma conexão."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "A program that must always be ready for the server handles both endings. If the server gave the role back, it serves again on the same connection. If the connection was closed or failed, it connects again after a pause."
-msgstr ""
+msgstr "Um programa que tem que estar sempre pronto para o servidor trata os dois finais. Se o servidor devolveu o papel, atende de novo na mesma conexão. Se a conexão foi fechada ou falhou, conecta de novo depois de uma pausa."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "With `.timeout(None)`, a server that disappears without closing the connection is not noticed. Give a limit that is longer than the silences you expect, if that matters: `serve` then returns the error."
-msgstr ""
+msgstr "Com `.timeout(None)`, não se percebe um servidor que desaparece sem fechar a conexão. Dê um limite mais longo que os silêncios que você espera, se isso importa: `serve` devolve então o erro."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "**The server closes the connection instead**: the program is told that too, and it is another ending. Connect again."
-msgstr ""
+msgstr "**O servidor fecha a conexão em vez disso**: o programa também é avisado disso, e é outro final. Conecte de novo."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "**On a connection the server opened** there is no role to give back: the client only answers there."
-msgstr ""
+msgstr "**Em uma conexão que o servidor abriu** não há papel a devolver: ali o cliente só responde."
 
 #: docs/rust/operations/server/set-endpoint-role.md
 msgid "[Put](1), [Notify](2)."
-msgstr ""
+msgstr "[Put](1), [Notify](2)."
 
 #: docs/c/operations.md
 msgid "Part of the [C guide](1). KMIP 2.0, 2.1 and 3.0 have 66 operations between them, and each one is a function. A call fills a request, sends it, reads the response if the status is `KMIP_STATUS_OK`, and frees the response in every case:"
-msgstr ""
+msgstr "Parte do [guia de C](1). O KMIP 2.0, 2.1 e 3.0 têm entre si 66 operações, e cada uma é uma função. Uma chamada preenche uma requisição, envia-a, lê a resposta se o status é `KMIP_STATUS_OK`, e libera a resposta em todos os casos:"
 
 #: docs/c/operations.md
 msgid "Each operation below has a page with a basic and an advanced example, its fields and what can go wrong. In the examples:"
-msgstr ""
+msgstr "Cada operação abaixo tem uma página com um exemplo básico e um avançado, seus campos e o que pode dar errado. Nos exemplos:"
 
 #: docs/c/operations.md
 msgid "`client` is a connection that is open ([connecting](1))."
-msgstr ""
+msgstr "`client` é uma conexão que está aberta ([conectar](1))."
 
 #: docs/c/operations.md
 msgid "`error` is a `kmip_error *` that starts as `NULL`. After a failure, print it and free it as above: the examples do not repeat that part."
-msgstr ""
+msgstr "`error` é um `kmip_error *` que começa como `NULL`. Depois de uma falha, imprima-o e libere-o como acima: os exemplos não repetem essa parte."
 
 #: docs/c/operations.md
 msgid "`key`, `private_key`, `public_key` and `id` are identifiers of objects that exist."
-msgstr ""
+msgstr "`key`, `private_key`, `public_key` e `id` são identificadores de objetos que existem."
 
 #: docs/c/operations.md
 msgid "A function that returns a `kmip_status` gives its caller the status and, if a call of the library failed, its error ([errors](1)). When the example itself finds the problem, `error` stays `NULL`, and `kmip_error_message(NULL)` is `NULL`: print `kmip_status_name(status)` then."
-msgstr ""
+msgstr "Uma função que devolve um `kmip_status` dá a quem a chama o status e, se uma chamada da biblioteca falhou, seu erro ([erros](1)). Quando é o próprio exemplo que encontra o problema, `error` continua `NULL`, e `kmip_error_message(NULL)` é `NULL`: imprima então `kmip_status_name(status)`."
 
 #: docs/c/operations.md
 msgid "The header has the same set of names for each operation. For *Create Key Pair*:"
-msgstr ""
+msgstr "O header tem o mesmo conjunto de nomes para cada operação. Para *Create Key Pair*:"
 
 #: docs/c/operations.md
 msgid "The request, and how it starts"
-msgstr ""
+msgstr "A requisição, e como ela começa"
 
 #: docs/c/operations.md
 msgid "Send it and wait"
-msgstr ""
+msgstr "Enviá-la e esperar"
 
 #: docs/c/operations.md
 msgid "Add it to a batch, and read its result"
-msgstr ""
+msgstr "Acrescentá-la a um lote, e ler seu resultado"
 
 #: docs/c/operations.md
 msgid "`kmip_batch_add_create_key_pair`, `kmip_batch_get_create_key_pair` ([batches](1))"
-msgstr ""
+msgstr "`kmip_batch_add_create_key_pair`, `kmip_batch_get_create_key_pair` ([lotes](1))"
 
 #: docs/c/operations.md
 msgid "Send it without waiting"
-msgstr ""
+msgstr "Enviá-la sem esperar"
 
 #: docs/c/operations.md
 msgid "`kmip_async_create_key_pair` ([the asynchronous pool](1))"
-msgstr ""
+msgstr "`kmip_async_create_key_pair` ([o pool assíncrono](1))"
 
 #: docs/c/operations.md
 msgid "Its number, for `kmip_send` and the like"
-msgstr ""
+msgstr "Seu número, para `kmip_send` e similares"
 
 #: docs/c/operations.md
 msgid "The name is the specification's in lower case, with `_` for a space or a hyphen: *Re-key Key Pair* is `kmip_re_key_key_pair`. One is irregular: *PKCS#11* is `kmip_pkcs11` (and `KMIP_PKCS11_REQUEST_INIT`), while its number is `KMIP_OPERATION_PKCS_11`."
-msgstr ""
+msgstr "O nome é o da especificação em minúsculas, com `_` por um espaço ou um hífen: *Re-key Key Pair* é `kmip_re_key_key_pair`. Um é irregular: *PKCS#11* é `kmip_pkcs11` (e `KMIP_PKCS11_REQUEST_INIT`), enquanto seu número é `KMIP_OPERATION_PKCS_11`."
 
 #: docs/c/operations.md
 msgid "The fields of each request and response, with what each means, are in [`kmipkit_operations.h`](1); how each kind of field is written is in [how KMIP looks in C](2)."
-msgstr ""
+msgstr "Os campos de cada requisição e resposta, com o que cada um significa, estão em [`kmipkit_operations.h`](1); como se escreve cada tipo de campo está em [como o KMIP se vê em C](2)."
 
 #: docs/c/operations.md
 msgid "An operation the connection's KMIP version does not have is refused before anything is sent (`KMIP_STATUS_INVALID_REQUEST`; [versioning.md](1)). An operation the server does not have is refused by the server (`KMIP_STATUS_SERVER`, with the *Result Reason* *Operation Not Supported*)."
-msgstr ""
+msgstr "Uma operação que a versão do KMIP da conexão não tem é recusada antes de enviar qualquer coisa (`KMIP_STATUS_INVALID_REQUEST`; [versioning.md](1)). Uma operação que o servidor não tem é recusada pelo servidor (`KMIP_STATUS_SERVER`, com o *Result Reason* *Operation Not Supported*)."
 
 #: docs/c/operations.md
 msgid "Three operations have a function that fills their request for the usual case: *Create* (`kmip_create_request_set_aes_key`, `kmip_create_request_set_symmetric_key`), *Create Key Pair* (`kmip_create_key_pair_request_set_algorithm`) and *Register* (`kmip_register_request_set_object`). For the others, fill the fields of the request ([shortcuts](1))."
-msgstr ""
+msgstr "Três operações têm uma função que preenche sua requisição para o caso habitual: *Create* (`kmip_create_request_set_aes_key`, `kmip_create_request_set_symmetric_key`), *Create Key Pair* (`kmip_create_key_pair_request_set_algorithm`) e *Register* (`kmip_register_request_set_object`). Para as outras, preencha os campos da requisição ([atalhos](1))."
 
 #: docs/c/operations.md
 msgid "A client receives *Put* and *Notify*, and does not send them. `kmip_put` and `kmip_notify` exist because the structures do: the library's own tests use them to play the server's part."
-msgstr ""
+msgstr "Um cliente recebe *Put* e *Notify*, e não as envia. `kmip_put` e `kmip_notify` existem porque as estruturas existem: os testes da própria biblioteca as usam para fazer o papel do servidor."
 
 #: docs/c/operations.md
 msgid "This page is complete by construction: `cargo test -p kmipkit-ffi` fails if a `kmip_<operation>` function of the header is missing from the guide."
-msgstr ""
+msgstr "Esta página é completa por construção: `cargo test -p kmipkit-ffi` falha se falta no guia uma função `kmip_<operation>` do header."
 
 #: docs/c/operations.md
 msgid "Not operations"
-msgstr ""
+msgstr "O que não é uma operação"
 
 #: docs/c/operations.md
 msgid "`kmip_batch_new` ([batches](1))"
@@ -3827,43 +3827,43 @@ msgstr "`kmip_batch_new` ([lotes](1))"
 
 #: docs/c/operations.md
 msgid "`kmip_retire`: *Get Attributes*, *Revoke* if Active (*Deactivate* in KMIP 3.0, unless the reason is a compromise), *Destroy*, each in a message of its own ([shortcuts](1))"
-msgstr ""
+msgstr "`kmip_retire`: *Get Attributes*, *Revoke* se está Active (*Deactivate* no KMIP 3.0, a menos que o motivo seja um comprometimento), *Destroy*, cada uma em uma mensagem própria ([atalhos](1))"
 
 #: docs/c/operations.md
 msgid "A request with an *Asynchronous Indicator*, or with fields of a vendor"
-msgstr ""
+msgstr "Uma requisição com um *Asynchronous Indicator*, ou com campos de um fabricante"
 
 #: docs/c/operations.md
 msgid "`kmip_send_with` and a `kmip_call` ([more than the fields of a request](1))"
-msgstr ""
+msgstr "`kmip_send_with` e um `kmip_call` ([mais que os campos de uma requisição](1))"
 
 #: docs/c/operations.md
 msgid "The answer of *Poll*, read as the response of the operation polled"
-msgstr ""
+msgstr "A resposta de *Poll*, lida como a resposta da operação pela qual se perguntou"
 
 #: docs/c/operations.md
 msgid "`kmip_<operation>_from_poll` ([poll](1))"
-msgstr ""
+msgstr "`kmip_<operation>_from_poll` ([poll](1))"
 
 #: docs/c/operations.md
 msgid "The response as the server wrote it, unread"
-msgstr ""
+msgstr "A resposta como o servidor a escreveu, sem interpretar"
 
 #: docs/c/operations.md
 msgid "`kmip_send_raw`, or `kmip_async_send_raw` through an asynchronous pool ([diagnostics](1))"
-msgstr ""
+msgstr "`kmip_send_raw`, ou `kmip_async_send_raw` através de um pool assíncrono ([diagnóstico](1))"
 
 #: docs/c/operations.md
 msgid "An operation of a vendor, which has no structure in the header"
-msgstr ""
+msgstr "Uma operação de um fabricante, que não tem estrutura no header"
 
 #: docs/c/operations.md
 msgid "`kmip_send_operation`, `kmip_batch_add_operation`, or `kmip_async_send_operation` through an asynchronous pool ([vendors](1)). What a vendor adds *to* a standard operation is sent with `kmip_call.extensions`"
-msgstr ""
+msgstr "`kmip_send_operation`, `kmip_batch_add_operation`, ou `kmip_async_send_operation` através de um pool assíncrono ([fabricantes](1)). O que um fabricante acrescenta *a* uma operação do padrão KMIP é enviado com `kmip_call.extensions`"
 
 #: docs/c/operations.md
 msgid "More on each group"
-msgstr ""
+msgstr "Mais sobre cada grupo"
 
 #: docs/c/operations/create.md
 msgid "Create (C)"
@@ -3871,31 +3871,31 @@ msgstr "Create (C)"
 
 #: docs/c/operations/create.md
 msgid "Part of the [C guide](1): [every operation](2)."
-msgstr ""
+msgstr "Parte do [guia de C](1): [todas as operações](2)."
 
 #: docs/c/operations/create.md
 msgid "An AES-256 key with a name, to encrypt and decrypt. `kmip_create_request_set_aes_key` fills the type, the algorithm and the length; the program adds the rest."
-msgstr ""
+msgstr "Uma chave AES-256 com um nome, para criptografar e descriptografar. `kmip_create_request_set_aes_key` preenche o tipo, o algoritmo e o comprimento; o programa acrescenta o resto."
 
 #: docs/c/operations/create.md
 msgid "The text of the identifier belongs to the response: copy it before `kmip_response_free` to keep it."
-msgstr ""
+msgstr "O texto do identificador pertence à resposta: copie-o antes de `kmip_response_free` para mantê-lo."
 
 #: docs/c/operations/create.md
 msgid "A key that can be used at once and that the server never gives in clear. Use it when the program only works with the server's *Encrypt* and *Decrypt*. Here every attribute is written by hand."
-msgstr ""
+msgstr "Uma chave que pode ser usada na hora e que o servidor nunca dá em claro. Use-a quando o programa só trabalha com o *Encrypt* e o *Decrypt* do servidor. Aqui cada atributo é escrito à mão."
 
 #: docs/c/operations/create.md
 msgid "To let the key out wrapped, but never in clear, leave *Extractable* out or set it to true."
-msgstr ""
+msgstr "Para deixar a chave sair empacotada, mas nunca em claro, omita *Extractable* ou defina-o como verdadeiro."
 
 #: docs/c/operations/create.md
 msgid "**Required.** *Object Type*: what to create. Values of `ObjectType`."
-msgstr ""
+msgstr "**Obrigatório.** *Object Type*: o que criar. Valores de `ObjectType`."
 
 #: docs/c/operations/create.md
 msgid "*Object Type* of the object created. Values of `ObjectType`."
-msgstr ""
+msgstr "*Object Type* do objeto criado. Valores de `ObjectType`."
 
 #: docs/c/operations/create-key-pair.md
 msgid "Create Key Pair (C)"
@@ -3903,11 +3903,11 @@ msgstr "Create Key Pair (C)"
 
 #: docs/c/operations/create-key-pair.md
 msgid "An RSA-3072 pair: the private key signs and the public key verifies. What both keys share goes in the common attributes, and the usage of each one in its own."
-msgstr ""
+msgstr "Um par RSA-3072: a chave privada assina e a pública verifica. O que as duas chaves compartilham vai nos atributos comuns, e o uso de cada uma nos seus próprios."
 
 #: docs/c/operations/create-key-pair.md
 msgid "An elliptic curve pair on P-256, with a name for each key so that other programs can find them with *Locate*. The curve goes in the *Cryptographic Domain Parameters*."
-msgstr ""
+msgstr "Um par de curva elíptica em P-256, com um nome para cada chave para que outros programas possam encontrá-las com *Locate*. A curva vai nos *Cryptographic Domain Parameters*."
 
 #: docs/c/operations/register.md
 msgid "Register (C)"
@@ -3915,23 +3915,23 @@ msgstr "Register (C)"
 
 #: docs/c/operations/register.md
 msgid "Stores a 32-byte AES key that the program already has, with its name and its usage."
-msgstr ""
+msgstr "Guarda uma chave AES de 32 bytes que o programa já tem, com seu nome e seu uso."
 
 #: docs/c/operations/register.md
 msgid "Stores an X.509 certificate read from a file in DER, for example one that another authority issued. A certificate has no key block: its bytes are the whole object."
-msgstr ""
+msgstr "Guarda um certificado X.509 lido de um arquivo em DER, por exemplo um que outra autoridade emitiu. Um certificado não tem bloco de chave: seus bytes são o objeto inteiro."
 
 #: docs/c/operations/register.md
 msgid "A private key in PKCS#8 is registered in the same way, with `kmip_item_private_key` around a `kmip_item_key_block` of the format `KMIP_KEY_FORMAT_TYPE_PKCS_8`."
-msgstr ""
+msgstr "Uma chave privada em PKCS#8 é registrada do mesmo modo, com `kmip_item_private_key` em torno de um `kmip_item_key_block` do formato `KMIP_KEY_FORMAT_TYPE_PKCS_8`."
 
 #: docs/c/operations/register.md
 msgid "**Required.** *Object Type* of the object. Values of `ObjectType`."
-msgstr ""
+msgstr "**Obrigatório.** *Object Type* do objeto. Valores de `ObjectType`."
 
 #: docs/c/operations/register.md
 msgid "**Required.** The object. An item whose tag is the type of the object."
-msgstr ""
+msgstr "**Obrigatório.** O objeto. Um item cuja tag é o tipo do objeto."
 
 #: docs/c/operations/import.md
 msgid "Import (C)"
@@ -3939,23 +3939,23 @@ msgstr "Import (C)"
 
 #: docs/c/operations/import.md
 msgid "Copies an object from one server to another, under the same identifier. *Export* reads it with its attributes, and *Import* stores all of it."
-msgstr ""
+msgstr "Copia um objeto de um servidor para outro, sob o mesmo identificador. *Export* o lê com seus atributos, e *Import* guarda tudo."
 
 #: docs/c/operations/import.md
 msgid "If the second server refuses an attribute, for example a *Link* to an object it does not have, send a list with only those it takes."
-msgstr ""
+msgstr "Se o segundo servidor recusa um atributo, por exemplo um *Link* para um objeto que ele não tem, envie uma lista só com os que ele aceita."
 
 #: docs/c/operations/import.md
 msgid "Stores an object again when the server may already have it, for example when a copy is repeated. The first request does not replace anything. Only if the server says that the object exists, and the caller allows it, is it replaced."
-msgstr ""
+msgstr "Guarda um objeto de novo quando o servidor pode já tê-lo, por exemplo quando se repete uma cópia. A primeira requisição não substitui nada. Só se o servidor diz que o objeto existe, e quem chama o permite, ele é substituído."
 
 #: docs/c/operations/import.md
 msgid "Replacing is final: the object that was there, with its key, is gone."
-msgstr ""
+msgstr "Substituir é definitivo: o objeto que estava ali, com sua chave, desaparece."
 
 #: docs/c/operations/import.md
 msgid "*Key Wrap Type*: if the key is wrapped, whether the server stores it as it is or unwraps it first. Values of `KeyWrapType`; 0 if absent."
-msgstr ""
+msgstr "*Key Wrap Type*: se a chave está empacotada, se o servidor a guarda como está ou a desempacota antes. Valores de `KeyWrapType`; 0 se falta."
 
 #: docs/c/operations/derive-key.md
 msgid "Derive Key (C)"
@@ -3963,31 +3963,31 @@ msgstr "Derive Key (C)"
 
 #: docs/c/operations/derive-key.md
 msgid "An AES-256 key from a password, with PBKDF2. The password is already in the server as a *Secret Data* that is Active and has the usage *Derive Key*; `id` is its identifier."
-msgstr ""
+msgstr "Uma chave AES-256 a partir de uma senha, com PBKDF2. A senha já está no servidor como um *Secret Data* que está Active e tem o uso *Derive Key*; `id` é seu identificador."
 
 #: docs/c/operations/derive-key.md
 msgid "[RNG Retrieve](1) gives the salt, and [Register](2) stores the password: its object is `kmip_item_secret_data(KMIP_SECRET_DATA_TYPE_PASSWORD, block)`."
-msgstr ""
+msgstr "[RNG Retrieve](1) dá o salt, e [Register](2) guarda a senha: seu objeto é `kmip_item_secret_data(KMIP_SECRET_DATA_TYPE_PASSWORD, block)`."
 
 #: docs/c/operations/derive-key.md
 msgid "One key for each customer from a single master key, with HKDF. The customer's name goes in the *Derivation Data*, so each customer has a different key, and only the master key has to be backed up."
-msgstr ""
+msgstr "Uma chave para cada cliente a partir de uma só chave mestra, com HKDF. O nome do cliente vai nos *Derivation Data*, portanto cada cliente tem uma chave diferente, e só é preciso ter backup da chave mestra."
 
 #: docs/c/operations/derive-key.md
 msgid "A derived key that is lost is derived again from the same master key and the same customer name."
-msgstr ""
+msgstr "Uma chave derivada que se perde é derivada de novo da mesma chave mestra e do mesmo nome de cliente."
 
 #: docs/c/operations/derive-key.md
 msgid "**Required.** *Object Type* to create: a symmetric key or secret data. Values of `ObjectType`."
-msgstr ""
+msgstr "**Obrigatório.** *Object Type* a criar: uma chave simétrica ou dados secretos. Valores de `ObjectType`."
 
 #: docs/c/operations/derive-key.md
 msgid "**Required.** *Derivation Method*. Values of `DerivationMethod`."
-msgstr ""
+msgstr "**Obrigatório.** *Derivation Method*. Valores de `DerivationMethod`."
 
 #: docs/c/operations/derive-key.md
 msgid "**Required.** *Derivation Parameters*. An item with tag `KMIP_TAG_DERIVATION_PARAMETERS`."
-msgstr ""
+msgstr "**Obrigatório.** *Derivation Parameters*. Um item com a tag `KMIP_TAG_DERIVATION_PARAMETERS`."
 
 #: docs/c/operations/create-split-key.md
 msgid "Create Split Key (C)"
@@ -3995,23 +3995,23 @@ msgstr "Create Split Key (C)"
 
 #: docs/c/operations/create-split-key.md
 msgid "A new AES-256 key in 3 parts with XOR: all three are needed to rebuild it."
-msgstr ""
+msgstr "Uma chave AES-256 nova em 3 partes com XOR: as três são necessárias para reconstruí-la."
 
 #: docs/c/operations/create-split-key.md
 msgid "Splits a key the server already has, so that any 2 of 3 people can rebuild it. A lost part is then not a lost key. The *Contact Information* of each part says who holds it."
-msgstr ""
+msgstr "Divide uma chave que o servidor já tem, de modo que 2 quaisquer de 3 pessoas possam reconstruí-la. Uma parte perdida não é então uma chave perdida. A *Contact Information* de cada parte diz quem a tem."
 
 #: docs/c/operations/create-split-key.md
 msgid "The whole key is still in the server. If nobody should be able to use it alone, destroy it once the parts are safe ([Destroy](1))."
-msgstr ""
+msgstr "A chave inteira continua no servidor. Se ninguém deveria poder usá-la sozinho, destrua-a quando as partes estiverem a salvo ([Destroy](1))."
 
 #: docs/c/operations/create-split-key.md
 msgid "**Required.** *Object Type* to create: a split key. Values of `ObjectType`."
-msgstr ""
+msgstr "**Obrigatório.** *Object Type* a criar: uma chave dividida. Valores de `ObjectType`."
 
 #: docs/c/operations/create-split-key.md
 msgid "**Required.** *Split Key Method*. Values of `SplitKeyMethod`."
-msgstr ""
+msgstr "**Obrigatório.** *Split Key Method*. Valores de `SplitKeyMethod`."
 
 #: docs/c/operations/join-split-key.md
 msgid "Join Split Key (C)"
@@ -4019,19 +4019,19 @@ msgstr "Join Split Key (C)"
 
 #: docs/c/operations/join-split-key.md
 msgid "Rebuilds an AES key from its three parts."
-msgstr ""
+msgstr "Reconstrói uma chave AES a partir de suas três partes."
 
 #: docs/c/operations/join-split-key.md
 msgid "Rebuilds a password, a *Secret Data*, from the parts that are at hand, gives it a name, and takes the parts out of use. Do this when the secret is needed whole again for good. If the parts go back to the people who hold them, leave the loop out."
-msgstr ""
+msgstr "Reconstrói uma senha, um *Secret Data*, a partir das partes que há à mão, dá-lhe um nome, e tira as partes de uso. Faça isso quando o segredo volta a ser necessário inteiro de modo definitivo. Se as partes voltam às pessoas que as têm, omita o laço."
 
 #: docs/c/operations/join-split-key.md
 msgid "**Required.** *Object Type* to create from the parts. Values of `ObjectType`."
-msgstr ""
+msgstr "**Obrigatório.** *Object Type* a criar a partir das partes. Valores de `ObjectType`."
 
 #: docs/c/operations/join-split-key.md
 msgid "*Secret Data Type*, when the parts form secret data. Values of `SecretDataType`; 0 if absent."
-msgstr ""
+msgstr "*Secret Data Type*, quando as partes formam dados secretos. Valores de `SecretDataType`; 0 se falta."
 
 #: docs/c/operations/get.md
 msgid "Get (C)"
@@ -4039,43 +4039,43 @@ msgstr "Get (C)"
 
 #: docs/c/operations/get.md
 msgid "Reads a symmetric key and takes its bytes out of the object."
-msgstr ""
+msgstr "Lê uma chave simétrica e tira seus bytes do objeto."
 
 #: docs/c/operations/get.md
 msgid "Reads a key wrapped with another key of the server (AES Key Wrap). Use it to hand a key to a device that has the wrapping key: the key is never in clear in the network or in this program."
-msgstr ""
+msgstr "Lê uma chave empacotada com outra chave do servidor (AES Key Wrap). Use-o para entregar uma chave a um dispositivo que tem a chave de empacotamento: a chave nunca está em claro na rede nem neste programa."
 
 #: docs/c/operations/get.md
 msgid "An AES-256 key gives 40 bytes: the 32 of the key and 8 that AES Key Wrap adds. The wrapping key has to be Active and have the usage *Wrap Key*."
-msgstr ""
+msgstr "Uma chave AES-256 dá 40 bytes: os 32 da chave e 8 que AES Key Wrap acrescenta. A chave de empacotamento tem que estar Active e ter o uso *Wrap Key*."
 
 #: docs/c/operations/get.md
 msgid "*Unique Identifier* of the object to return. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto a devolver. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/get.md
 msgid "*Key Format Type*: the format to return the key in. Values of `KeyFormatType`; 0 if absent."
-msgstr ""
+msgstr "*Key Format Type*: o formato em que devolver a chave. Valores de `KeyFormatType`; 0 se falta."
 
 #: docs/c/operations/get.md
 msgid "*Key Wrap Type*: whether to return a wrapped key as it was registered or unwrapped. Values of `KeyWrapType`; 0 if absent."
-msgstr ""
+msgstr "*Key Wrap Type*: se uma chave empacotada é devolvida como foi registrada ou desempacotada. Valores de `KeyWrapType`; 0 se falta."
 
 #: docs/c/operations/get.md
 msgid "*Key Compression Type*, for elliptic curve public keys. Values of `KeyCompressionType`; 0 if absent."
-msgstr ""
+msgstr "*Key Compression Type*, para as chaves públicas de curva elíptica. Valores de `KeyCompressionType`; 0 se falta."
 
 #: docs/c/operations/get.md
 msgid "*Key Wrapping Specification*: wrap the key before returning it. An item with tag `KMIP_TAG_KEY_WRAPPING_SPECIFICATION`."
-msgstr ""
+msgstr "*Key Wrapping Specification*: empacotar a chave antes de devolvê-la. Um item com a tag `KMIP_TAG_KEY_WRAPPING_SPECIFICATION`."
 
 #: docs/c/operations/get.md
 msgid "*Object Type* of the object. Values of `ObjectType`."
-msgstr ""
+msgstr "*Object Type* do objeto. Valores de `ObjectType`."
 
 #: docs/c/operations/get.md
 msgid "The object. An item whose tag is the type of the object."
-msgstr ""
+msgstr "O objeto. Um item cuja tag é o tipo do objeto."
 
 #: docs/c/operations/export.md
 msgid "Export (C)"
@@ -4083,19 +4083,19 @@ msgstr "Export (C)"
 
 #: docs/c/operations/export.md
 msgid "Reads an object with all its attributes, and prints its state and how many attributes there are."
-msgstr ""
+msgstr "Lê um objeto com todos os seus atributos, e imprime seu estado e quantos atributos há."
 
 #: docs/c/operations/export.md
 msgid "Reads a key wrapped, with its attributes, and stores it in another server that has the wrapping key. Use it to move keys between servers when nothing in between may see them."
-msgstr ""
+msgstr "Lê uma chave empacotada, com seus atributos, e a guarda em outro servidor que tem a chave de empacotamento. Use-o para mover chaves entre servidores quando nada no meio pode vê-las."
 
 #: docs/c/operations/export.md
 msgid "The wrapped key says which key wrapped it by its identifier in the first server, so the second one must have the wrapping key under the same identifier. *Import* keeps it ([Import](1))."
-msgstr ""
+msgstr "A chave empacotada diz qual chave a empacotou por seu identificador no primeiro servidor, portanto o segundo tem que ter a chave de empacotamento sob o mesmo identificador. *Import* o mantém ([Import](1))."
 
 #: docs/c/operations/export.md
 msgid "*Unique Identifier* of the object to export. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto a exportar. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/locate.md
 msgid "Locate (C)"
@@ -4103,23 +4103,23 @@ msgstr "Locate (C)"
 
 #: docs/c/operations/locate.md
 msgid "Finds objects by name. No object found is not an error: the list is empty."
-msgstr ""
+msgstr "Encontra objetos pelo nome. Não encontrar nenhum objeto não é um erro: a lista está vazia."
 
 #: docs/c/operations/locate.md
 msgid "**Always look at `built`.** `kmip_attributes_add_*` returns `false`, and adds nothing, if it cannot use what it is given: a text that is null or not UTF-8, a null item. A *Locate* sent without that attribute finds more objects, and one without any attribute finds every object."
-msgstr ""
+msgstr "**Olhe sempre `built`.** `kmip_attributes_add_*` devolve `false`, e não acrescenta nada, se não pode usar o que recebe: um texto que é nulo ou não é UTF-8, um item nulo. Um *Locate* enviado sem esse atributo encontra mais objetos, e um sem nenhum atributo encontra todos os objetos."
 
 #: docs/c/operations/locate.md
 msgid "Lists the Active AES keys made between two dates, a hundred at a time. Use pages when there may be more objects than the server returns at once."
-msgstr ""
+msgstr "Lista as chaves AES Active criadas entre duas datas, cem de cada vez. Use páginas quando pode haver mais objetos do que o servidor devolve de uma vez."
 
 #: docs/c/operations/locate.md
 msgid "A key made while the loop runs moves the others one place, because the newest comes first: one of them may then appear twice."
-msgstr ""
+msgstr "Uma chave criada enquanto o laço é executado desloca as outras um lugar, porque a mais nova vem primeiro: uma delas pode então aparecer duas vezes."
 
 #: docs/c/operations/locate.md
 msgid "*Object Group Member*: which members of an object group to return. KMIP 2.x. Values of `ObjectGroupMember`; 0 if absent."
-msgstr ""
+msgstr "*Object Group Member*: quais membros de um grupo de objetos devolver. KMIP 2.x. Valores de `ObjectGroupMember`; 0 se falta."
 
 #: docs/c/operations/check.md
 msgid "Check (C)"
@@ -4127,19 +4127,19 @@ msgstr "Check (C)"
 
 #: docs/c/operations/check.md
 msgid "Asks whether a key may be used to encrypt. A denial can be a success that returns the usage that is not allowed, or a refusal of the server."
-msgstr ""
+msgstr "Pergunta se uma chave pode ser usada para criptografar. Uma negação pode ser um sucesso que devolve o uso não permitido, ou uma recusa do servidor."
 
 #: docs/c/operations/check.md
 msgid "Finds a key by name, checks it and reads it, in one message. Each request works on the object of the one before it, the *ID Placeholder*, and the batch stops at the first failure: if the server refuses the *Check*, the key never reaches the program. Cosmian KMS 5.30.0, Utimaco ESKM 8.54.9 and PQCToday KMIP 0.17.0 refuse a *Check* of a use the key does not have. KMIP has another answer for a use that is denied, a success with the values denied and no identifier, after which the *Get* has no object to read (KMIP 2.1 §6.1.7): the function looks at the answer to the *Check* and does not read the key."
-msgstr ""
+msgstr "Encontra uma chave pelo nome, verifica-a e a lê, em uma só mensagem. Cada requisição trabalha sobre o objeto da anterior, o *ID Placeholder*, e o lote para na primeira falha: se o servidor recusa o *Check*, a chave nunca chega ao programa. O Cosmian KMS 5.30.0, o Utimaco ESKM 8.54.9 e o PQCToday KMIP 0.17.0 recusam um *Check* de um uso que a chave não tem. O KMIP tem outra resposta para um uso negado, um sucesso com os valores negados e nenhum identificador, depois da qual o *Get* não tem um objeto para ler (KMIP 2.1 §6.1.7): a função olha a resposta ao *Check* e não lê a chave."
 
 #: docs/c/operations/check.md
 msgid "It works only if one object has that name: with none or with several, the *ID Placeholder* is empty and *Check* is refused."
-msgstr ""
+msgstr "Só funciona se um único objeto tem esse nome: com nenhum ou com vários, o *ID Placeholder* está vazio e *Check* é recusado."
 
 #: docs/c/operations/check.md
 msgid "*Unique Identifier* of the object to check. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto a verificar. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/activate.md
 msgid "Activate (C)"
@@ -4147,19 +4147,19 @@ msgstr "Activate (C)"
 
 #: docs/c/operations/activate.md
 msgid "Makes a new key Active, so that it can be used."
-msgstr ""
+msgstr "Deixa Active uma chave nova, para que possa ser usada."
 
 #: docs/c/operations/activate.md
 msgid "Makes a key and activates it in one message. It saves a round trip, and the program does not have to know the identifier between the two requests: *Activate* works on the *ID Placeholder*, the object that *Create* made."
-msgstr ""
+msgstr "Cria uma chave e a ativa em uma só mensagem. Economiza uma ida e volta, e o programa não precisa saber o identificador entre as duas requisições: *Activate* trabalha sobre o *ID Placeholder*, o objeto que *Create* criou."
 
 #: docs/c/operations/activate.md
 msgid "An *Activation Date* in the attributes does the same with one request ([Create](1)). Use the batch when the server does not take that date."
-msgstr ""
+msgstr "Uma *Activation Date* nos atributos faz o mesmo com uma requisição ([Create](1)). Use o lote quando o servidor não aceita essa data."
 
 #: docs/c/operations/activate.md
 msgid "*Unique Identifier* of the object to activate. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto a ativar. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/revoke.md
 msgid "Revoke (C)"
@@ -4167,23 +4167,23 @@ msgstr "Revoke (C)"
 
 #: docs/c/operations/revoke.md
 msgid "Ends the use of a key that is no longer needed, and says why. In KMIP 2.0 and 2.1 the key becomes Deactivated."
-msgstr ""
+msgstr "Termina o uso de uma chave que não é mais necessária, e diz por quê. No KMIP 2.0 e 2.1 a chave fica Deactivated."
 
 #: docs/c/operations/revoke.md
 msgid "In KMIP 3.0 use [Deactivate](1) for this: there, *Revoke* makes the key Compromised whatever the reason."
-msgstr ""
+msgstr "No KMIP 3.0 use [Deactivate](1) para isto: ali, *Revoke* deixa a chave Compromised seja qual for o motivo."
 
 #: docs/c/operations/revoke.md
 msgid "Marks a key as compromised, with the date since when it may have been known to others. Everything the key protected after that date is in doubt, so the date is worth giving. The *State* is read after, to be sure."
-msgstr ""
+msgstr "Marca uma chave como comprometida, com a data desde a qual outros podem tê-la conhecido. Tudo o que a chave protegeu depois dessa data está em dúvida, portanto vale a pena dar a data. O *State* é lido depois, para ter certeza."
 
 #: docs/c/operations/revoke.md
 msgid "*Unique Identifier* of the object to revoke. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto a revogar. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/revoke.md
 msgid "*Revocation Reason*. Required in KMIP 2.x. An item with tag `KMIP_TAG_REVOCATION_REASON`."
-msgstr ""
+msgstr "*Revocation Reason*. Obrigatório no KMIP 2.x. Um item com a tag `KMIP_TAG_REVOCATION_REASON`."
 
 #: docs/c/operations/deactivate.md
 msgid "Deactivate (C)"
@@ -4191,15 +4191,15 @@ msgstr "Deactivate (C)"
 
 #: docs/c/operations/deactivate.md
 msgid "Ends the use of a key that is no longer needed. Without a reason, the server takes it as *Unspecified*."
-msgstr ""
+msgstr "Termina o uso de uma chave que não é mais necessária. Sem um motivo, o servidor o toma como *Unspecified*."
 
 #: docs/c/operations/deactivate.md
 msgid "Deactivates a key and leaves the reason in the server, for whoever looks at the key later. Then it reads the *State* to check that it changed."
-msgstr ""
+msgstr "Desativa uma chave e deixa o motivo no servidor, para quem olhar a chave depois. Então lê o *State* para verificar que mudou."
 
 #: docs/c/operations/deactivate.md
 msgid "*Deactivation Reason*. An item with tag `KMIP_TAG_DEACTIVATION_REASON`."
-msgstr ""
+msgstr "*Deactivation Reason*. Um item com a tag `KMIP_TAG_DEACTIVATION_REASON`."
 
 #: docs/c/operations/destroy.md
 msgid "Destroy (C)"
@@ -4207,19 +4207,19 @@ msgstr "Destroy (C)"
 
 #: docs/c/operations/destroy.md
 msgid "Destroys a key that is already Deactivated."
-msgstr ""
+msgstr "Destrói uma chave que já está Deactivated."
 
 #: docs/c/operations/destroy.md
 msgid "Takes keys out of use whatever their state. `kmip_retire` reads the *State*, ends the use of the key if it is Active, and destroys it. It is a function of the library, not an operation of KMIP."
-msgstr ""
+msgstr "Tira chaves de uso seja qual for seu estado. `kmip_retire` lê o *State*, termina o uso da chave se está Active, e a destrói. É uma função da biblioteca, não uma operação do KMIP."
 
 #: docs/c/operations/destroy.md
 msgid "For each key it sends *Get Attributes*; then, only if the key is Active, *Revoke*, or *Deactivate* in KMIP 3.0 when the reason is not a compromise; and then *Destroy*. The first one that fails ends the call, and what was done stays done."
-msgstr ""
+msgstr "Para cada chave envia *Get Attributes*; depois, só se a chave está Active, *Revoke*, ou *Deactivate* no KMIP 3.0 quando o motivo não é um comprometimento; e depois *Destroy*. A primeira que falha termina a chamada, e o que foi feito continua feito."
 
 #: docs/c/operations/destroy.md
 msgid "*Unique Identifier* of the object to destroy. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto a destruir. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/obliterate.md
 msgid "Obliterate (C)"
@@ -4227,11 +4227,11 @@ msgstr "Obliterate (C)"
 
 #: docs/c/operations/obliterate.md
 msgid "Removes an object and everything the server knows about it. The answer has no fields: the status is all there is."
-msgstr ""
+msgstr "Remove um objeto e tudo o que o servidor sabe dele. A resposta não tem campos: o status é tudo o que há."
 
 #: docs/c/operations/obliterate.md
 msgid "Destroys a Deactivated key, removes its record, and checks that the server does not know it any more. Use it when the names and dates of the object must not stay in the server either."
-msgstr ""
+msgstr "Destrói uma chave Deactivated, remove seu registro, e verifica que o servidor não a conhece mais. Use-o quando os nomes e as datas do objeto também não devem ficar no servidor."
 
 #: docs/c/operations/archive.md
 msgid "Archive (C)"
@@ -4239,19 +4239,19 @@ msgstr "Archive (C)"
 
 #: docs/c/operations/archive.md
 msgid "Tells the server that a key does not have to be at hand any more."
-msgstr ""
+msgstr "Diz ao servidor que uma chave não precisa mais estar à mão."
 
 #: docs/c/operations/archive.md
 msgid "Lists the symmetric keys that are in the archive, for example to find one that has to be brought back. *Locate* does not show them unless the *Storage Status Mask* asks for them."
-msgstr ""
+msgstr "Lista as chaves simétricas que estão no arquivo morto, por exemplo para encontrar uma que tem que ser trazida de volta. *Locate* não as mostra a menos que a *Storage Status Mask* as peça."
 
 #: docs/c/operations/archive.md
 msgid "A key that was archived a moment ago may not be in the list yet: the server decides when it moves it."
-msgstr ""
+msgstr "Uma chave que foi arquivada há um momento pode ainda não estar na lista: é o servidor que decide quando a move."
 
 #: docs/c/operations/archive.md
 msgid "*Unique Identifier* of the object to archive. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto a arquivar. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/recover.md
 msgid "Recover (C)"
@@ -4259,19 +4259,19 @@ msgstr "Recover (C)"
 
 #: docs/c/operations/recover.md
 msgid "Brings a key back from the archive, and then reads it."
-msgstr ""
+msgstr "Traz uma chave de volta do arquivo morto, e depois a lê."
 
 #: docs/c/operations/recover.md
 msgid "Recovers a key from a slow archive without keeping the connection waiting. The server may answer that it will do it later; then *Poll* asks until it is done."
-msgstr ""
+msgstr "Recupera uma chave de um arquivo morto lento sem manter a conexão esperando. O servidor pode responder que o fará mais tarde; então *Poll* pergunta até que esteja feito."
 
 #: docs/c/operations/recover.md
 msgid "A server that does not work this way recovers the key at once, or takes longer than the client waits. For that one, connect with a larger `timeout_ms`, which bounds each read (30 seconds), and a larger `exchange_timeout_ms`, which bounds the whole exchange (120 seconds) and does not grow with the other ([options](1))."
-msgstr ""
+msgstr "Um servidor que não trabalha assim recupera a chave na hora, ou demora mais do que o cliente espera. Para esse, conecte com um `timeout_ms` maior, que limita cada leitura (30 segundos), e um `exchange_timeout_ms` maior, que limita a troca inteira (120 segundos) e não cresce com o outro ([opções](1))."
 
 #: docs/c/operations/recover.md
 msgid "*Unique Identifier* of the object to recover. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto a recuperar. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/re-key.md
 msgid "Re-key (C)"
@@ -4279,19 +4279,19 @@ msgstr "Re-key (C)"
 
 #: docs/c/operations/re-key.md
 msgid "Makes a new key that takes the place of this one, with its name and its attributes."
-msgstr ""
+msgstr "Cria uma chave nova que toma o lugar desta, com seu nome e seus atributos."
 
 #: docs/c/operations/re-key.md
 msgid "Keep the old identifier with the data it encrypted: that data is decrypted with the old key."
-msgstr ""
+msgstr "Guarde o identificador antigo com os dados que ela criptografou: esses dados são descriptografados com a chave antiga."
 
 #: docs/c/operations/re-key.md
 msgid "Prepares the next key one week before it is used, so that every program has time to read it. After that, anyone who only knows the old key finds the new one by the *Link* between them."
-msgstr ""
+msgstr "Prepara a próxima chave uma semana antes de ela ser usada, para que todos os programas tenham tempo de lê-la. Depois disso, quem só conhece a chave antiga encontra a nova pelo *Link* entre elas."
 
 #: docs/c/operations/re-key.md
 msgid "*Unique Identifier* of the key to replace. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* da chave a substituir. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/re-key-key-pair.md
 msgid "Re-key Key Pair (C)"
@@ -4299,15 +4299,15 @@ msgstr "Re-key Key Pair (C)"
 
 #: docs/c/operations/re-key-key-pair.md
 msgid "Replaces both keys of a pair. The request names the private key."
-msgstr ""
+msgstr "Substitui as duas chaves de um par. A requisição nomeia a chave privada."
 
 #: docs/c/operations/re-key-key-pair.md
 msgid "Moves an RSA pair to 4096 bits and asks for a certificate for the new public key. The certificate of the old pair does not serve the new one, so the two steps go together."
-msgstr ""
+msgstr "Passa um par RSA a 4096 bits e pede um certificado para a nova chave pública. O certificado do par antigo não serve para o novo, portanto os dois passos vão juntos."
 
 #: docs/c/operations/re-key-key-pair.md
 msgid "The identifier of the private key of the pair to replace. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "O identificador da chave privada do par a substituir. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/obtain-lease.md
 msgid "Obtain Lease (C)"
@@ -4315,19 +4315,19 @@ msgstr "Obtain Lease (C)"
 
 #: docs/c/operations/obtain-lease.md
 msgid "Asks for how long a copy of the key may be used, and when the key last changed."
-msgstr ""
+msgstr "Pergunta por quanto tempo uma cópia da chave pode ser usada, e quando a chave mudou pela última vez."
 
 #: docs/c/operations/obtain-lease.md
 msgid "Keeps a copy of a key and uses it until the lease ends. Then it asks for another lease, and reads the key again only if it changed. Use it in a program that encrypts much data by itself."
-msgstr ""
+msgstr "Mantém uma cópia de uma chave e a usa até que a concessão termine. Então pede outra concessão, e só lê a chave de novo se ela mudou. Use-o em um programa que criptografa muitos dados ele mesmo."
 
 #: docs/c/operations/obtain-lease.md
 msgid "If it fails, do not use the copy: its lease has ended. Free it with `kmip_buffer_free` when the program is done."
-msgstr ""
+msgstr "Se falha, não use a cópia: sua concessão terminou. Libere-a com `kmip_buffer_free` quando o programa acabar."
 
 #: docs/c/operations/obtain-lease.md
 msgid "*Unique Identifier* of the object to lease. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto de que se pede a concessão. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/get-usage-allocation.md
 msgid "Get Usage Allocation (C)"
@@ -4335,15 +4335,15 @@ msgstr "Get Usage Allocation (C)"
 
 #: docs/c/operations/get-usage-allocation.md
 msgid "Reserves 1000 units of a key that has *Usage Limits*, before using a copy of it. The answer only repeats the identifier: that it succeeded is the result."
-msgstr ""
+msgstr "Reserva 1000 unidades de uma chave que tem *Usage Limits*, antes de usar uma cópia dela. A resposta só repete o identificador: que tenha tido sucesso é o resultado."
 
 #: docs/c/operations/get-usage-allocation.md
 msgid "Makes a key that may only encrypt ten million bytes, and reserves them a million at a time. A program that stops then loses one block at most. When the key is spent, the server refuses, and that is the sign to replace it."
-msgstr ""
+msgstr "Cria uma chave que só pode criptografar dez milhões de bytes, e os reserva de um milhão em um milhão. Um programa que para perde então no máximo um bloco. Quando a chave se esgota, o servidor recusa, e esse é o sinal para substituí-la."
 
 #: docs/c/operations/get-usage-allocation.md
 msgid "*Unique Identifier* of the object whose usage is reserved. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto cujo uso se reserva. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/get-attributes.md
 msgid "Get Attributes (C)"
@@ -4351,19 +4351,19 @@ msgstr "Get Attributes (C)"
 
 #: docs/c/operations/get-attributes.md
 msgid "Reads two attributes of a key by their tags."
-msgstr ""
+msgstr "Lê dois atributos de uma chave por suas tags."
 
 #: docs/c/operations/get-attributes.md
 msgid "Prints every attribute of an object, for a report or to find out what a server keeps. After that, it reads one attribute of a vendor, which is named by the vendor and a text because KMIP has no tag for it."
-msgstr ""
+msgstr "Imprime todos os atributos de um objeto, para um relatório ou para descobrir o que um servidor guarda. Depois disso, lê um atributo de um fabricante, que é nomeado pelo fabricante e um texto porque o KMIP não tem uma tag para ele."
 
 #: docs/c/operations/get-attributes.md
 msgid "*Unique Identifier* of the object whose attributes are wanted. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto cujos atributos se querem. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/get-attributes.md
 msgid "*Attribute Reference*: the attributes wanted; all of them if empty. Items with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*: os atributos que se querem; todos se está vazio. Itens com a tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
 
 #: docs/c/operations/get-attribute-list.md
 msgid "Get Attribute List (C)"
@@ -4371,23 +4371,23 @@ msgstr "Get Attribute List (C)"
 
 #: docs/c/operations/get-attribute-list.md
 msgid "Prints the name of every attribute the object has. An attribute of KMIP comes as its tag; one of a vendor, as a structure with its name."
-msgstr ""
+msgstr "Imprime o nome de cada atributo que o objeto tem. Um atributo do KMIP vem como sua tag; um de um fabricante, como uma estrutura com seu nome."
 
 #: docs/c/operations/get-attribute-list.md
 msgid "Gives a key a *Contact Information* only if it does not have one, so that what somebody else wrote is never replaced."
-msgstr ""
+msgstr "Dá a uma chave uma *Contact Information* só se ela não tem uma, para que nunca se substitua o que outra pessoa escreveu."
 
 #: docs/c/operations/get-attribute-list.md
 msgid "It uses *Add Attribute*, not *Set Attribute*: if another program adds one in between, *Add Attribute* does not change it."
-msgstr ""
+msgstr "Usa *Add Attribute*, não *Set Attribute*: se outro programa acrescenta uma nesse meio-tempo, *Add Attribute* não a muda."
 
 #: docs/c/operations/get-attribute-list.md
 msgid "*Unique Identifier* of the object whose attributes are listed. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto cujos atributos se listam. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/get-attribute-list.md
 msgid "*Attribute Reference*: the attributes the object has. Items with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*: os atributos que o objeto tem. Itens com a tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
 
 #: docs/c/operations/add-attribute.md
 msgid "Add Attribute (C)"
@@ -4395,23 +4395,23 @@ msgstr "Add Attribute (C)"
 
 #: docs/c/operations/add-attribute.md
 msgid "Gives a key a second name. The first one stays. `kmip_item_name` makes the *Name* in the form that the KMIP version of the connection has."
-msgstr ""
+msgstr "Dá a uma chave um segundo nome. O primeiro fica. `kmip_item_name` cria o *Name* na forma que a versão do KMIP da conexão tem."
 
 #: docs/c/operations/add-attribute.md
 msgid "Keeps with the key something KMIP has no attribute for, here the number of a ticket. An attribute of your own has a *Vendor Identification*, which says whose it is, a name and a value."
-msgstr ""
+msgstr "Guarda com a chave algo para o qual o KMIP não tem atributo, aqui o número de um ticket. Um atributo seu tem uma *Vendor Identification*, que diz de quem é, um nome e um valor."
 
 #: docs/c/operations/add-attribute.md
 msgid "[Get Attributes](1) reads it back by the vendor and the name. KMIP reserves the vendors `x` and `y`: use a name of your own."
-msgstr ""
+msgstr "[Get Attributes](1) o lê de volta pelo fabricante e pelo nome. O KMIP reserva os fabricantes `x` e `y`: use um nome seu."
 
 #: docs/c/operations/add-attribute.md
 msgid "*Unique Identifier* of the object to add the attribute to. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto a que acrescentar o atributo. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/add-attribute.md
 msgid "**Required.** *New Attribute*: the attribute to add. The item of one attribute."
-msgstr ""
+msgstr "**Obrigatório.** *New Attribute*: o atributo a acrescentar. O item de um atributo."
 
 #: docs/c/operations/set-attribute.md
 msgid "Set Attribute (C)"
@@ -4419,19 +4419,19 @@ msgstr "Set Attribute (C)"
 
 #: docs/c/operations/set-attribute.md
 msgid "Says whom to ask about a key, whether it had a *Contact Information* before or not."
-msgstr ""
+msgstr "Diz a quem perguntar por uma chave, tivesse ela antes uma *Contact Information* ou não."
 
 #: docs/c/operations/set-attribute.md
 msgid "Makes a key expire in a year. On its *Deactivation Date* the server ends the use of the key by itself, so a key nobody remembers does not stay in use for ever."
-msgstr ""
+msgstr "Faz uma chave expirar em um ano. Em sua *Deactivation Date* o servidor termina o uso da chave por conta própria, portanto uma chave de que ninguém se lembra não fica em uso para sempre."
 
 #: docs/c/operations/set-attribute.md
 msgid "*Unique Identifier* of the object to set the attribute of. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto cujo atributo se define. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/set-attribute.md
 msgid "**Required.** *New Attribute*: the attribute and its new value. The item of one attribute."
-msgstr ""
+msgstr "**Obrigatório.** *New Attribute*: o atributo e seu valor novo. O item de um atributo."
 
 #: docs/c/operations/modify-attribute.md
 msgid "Modify Attribute (C)"
@@ -4439,27 +4439,27 @@ msgstr "Modify Attribute (C)"
 
 #: docs/c/operations/modify-attribute.md
 msgid "Changes an attribute that the object has, and that has a single value. Only the new value is needed."
-msgstr ""
+msgstr "Muda um atributo que o objeto tem, e que tem um só valor. Só é preciso o valor novo."
 
 #: docs/c/operations/modify-attribute.md
 msgid "Renames a key. An object may have several names, so the request also has the current one: that name changes and the others stay."
-msgstr ""
+msgstr "Muda o nome de uma chave. Um objeto pode ter vários nomes, portanto a requisição tem também o atual: esse nome muda e os outros ficam."
 
 #: docs/c/operations/modify-attribute.md
 msgid "It is refused if no name of the key is `from`, or if another object already has the name `to`."
-msgstr ""
+msgstr "É recusada se nenhum nome da chave é `from`, ou se outro objeto já tem o nome `to`."
 
 #: docs/c/operations/modify-attribute.md
 msgid "*Unique Identifier* of the object to modify. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto a modificar. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/modify-attribute.md
 msgid "*Current Attribute*: the value to replace, needed when the attribute has several. The item of one attribute."
-msgstr ""
+msgstr "*Current Attribute*: o valor a substituir, necessário quando o atributo tem vários. O item de um atributo."
 
 #: docs/c/operations/modify-attribute.md
 msgid "**Required.** *New Attribute*: the new value. The item of one attribute."
-msgstr ""
+msgstr "**Obrigatório.** *New Attribute*: o valor novo. O item de um atributo."
 
 #: docs/c/operations/delete-attribute.md
 msgid "Delete Attribute (C)"
@@ -4467,23 +4467,23 @@ msgstr "Delete Attribute (C)"
 
 #: docs/c/operations/delete-attribute.md
 msgid "Removes the *Contact Information* of a key, named by its reference. For an attribute with several values, this removes all of them."
-msgstr ""
+msgstr "Remove a *Contact Information* de uma chave, nomeada por sua referência. Para um atributo com vários valores, isto remove todos."
 
 #: docs/c/operations/delete-attribute.md
 msgid "Takes one name off a key and leaves the others, for example when no program uses the old name any more. A name that is already gone is not a problem here, so that the function can be called twice."
-msgstr ""
+msgstr "Tira um nome de uma chave e deixa os outros, por exemplo quando nenhum programa usa mais o nome antigo. Um nome que já não está ali não é um problema aqui, para que a função possa ser chamada duas vezes."
 
 #: docs/c/operations/delete-attribute.md
 msgid "*Unique Identifier* of the object to delete the attribute from. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto do qual apagar o atributo. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/delete-attribute.md
 msgid "*Current Attribute*: the attribute and value to delete. The item of one attribute."
-msgstr ""
+msgstr "*Current Attribute*: o atributo e o valor a apagar. O item de um atributo."
 
 #: docs/c/operations/delete-attribute.md
 msgid "*Attribute Reference*: the attribute to delete, with all its values. An item with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "*Attribute Reference*: o atributo a apagar, com todos os seus valores. Um item com a tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
 
 #: docs/c/operations/adjust-attribute.md
 msgid "Adjust Attribute (C)"
@@ -4491,27 +4491,27 @@ msgstr "Adjust Attribute (C)"
 
 #: docs/c/operations/adjust-attribute.md
 msgid "Adds 30 days to the *Protection Period* of a key. The amount has the type of the attribute, here an interval in seconds."
-msgstr ""
+msgstr "Soma 30 dias ao *Protection Period* de uma chave. A quantidade tem o tipo do atributo, aqui um intervalo em segundos."
 
 #: docs/c/operations/adjust-attribute.md
 msgid "Takes some days off the *Protection Period* and reads what is left. The answer of *Adjust Attribute* does not have the new value, so it is asked for in the same message."
-msgstr ""
+msgstr "Tira alguns dias do *Protection Period* e lê o que resta. A resposta de *Adjust Attribute* não tem o valor novo, portanto ele é pedido na mesma mensagem."
 
 #: docs/c/operations/adjust-attribute.md
 msgid "*Unique Identifier* of the object to adjust. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do objeto a ajustar. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/adjust-attribute.md
 msgid "**Required.** *Attribute Reference*: the attribute to adjust. An item with tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
-msgstr ""
+msgstr "**Obrigatório.** *Attribute Reference*: o atributo a ajustar. Um item com a tag `KMIP_TAG_ATTRIBUTE_REFERENCE`."
 
 #: docs/c/operations/adjust-attribute.md
 msgid "**Required.** *Adjustment Type*: what to do to the value. Values of `AdjustmentType`."
-msgstr ""
+msgstr "**Obrigatório.** *Adjustment Type*: o que fazer com o valor. Valores de `AdjustmentType`."
 
 #: docs/c/operations/adjust-attribute.md
 msgid "*Adjustment Value*: by how much (one, if absent). An item with tag `KMIP_TAG_ADJUSTMENT_VALUE`."
-msgstr ""
+msgstr "*Adjustment Value*: em quanto (um, se falta). Um item com a tag `KMIP_TAG_ADJUSTMENT_VALUE`."
 
 #: docs/c/operations/encrypt.md
 msgid "Encrypt (C)"
@@ -4519,23 +4519,23 @@ msgstr "Encrypt (C)"
 
 #: docs/c/operations/encrypt.md
 msgid "Encrypts with AES-GCM. The server makes the IV (*Random IV*), and the program keeps three things: the ciphertext, the IV and the tag. None of them is secret."
-msgstr ""
+msgstr "Criptografa com AES-GCM. O servidor faz o IV (*Random IV*), e o programa guarda três coisas: o texto cifrado, o IV e a tag. Nenhuma delas é secreta."
 
 #: docs/c/operations/encrypt.md
 msgid "Encrypts a file that does not fit in one message, in parts. The first request has the *Init Indicator*; its answer brings the *Correlation Value* that the others give back; the last one has the *Final Indicator*, and its answer brings the tag."
-msgstr ""
+msgstr "Criptografa um arquivo que não cabe em uma mensagem, em partes. A primeira requisição tem o *Init Indicator*; sua resposta traz o *Correlation Value* que as outras devolvem; a última tem o *Final Indicator*, e sua resposta traz a tag."
 
 #: docs/c/operations/encrypt.md
 msgid "If it fails, throw away what was written. Not every server works in parts. The shorter way for much data is a key of its own: encrypt the data in the program with a new key, and only that key here."
-msgstr ""
+msgstr "Se falha, jogue fora o que foi escrito. Nem todo servidor trabalha em partes. A maneira mais curta para muitos dados é uma chave própria: criptografe os dados no programa com uma chave nova, e aqui só essa chave."
 
 #: docs/c/operations/encrypt.md
 msgid "*Unique Identifier* of the key. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* da chave. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/encrypt.md
 msgid "*Cryptographic Parameters* (mode, padding, hashing algorithm...); if absent, those of the key are used. An item with tag `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS`."
-msgstr ""
+msgstr "*Cryptographic Parameters* (modo, padding, algoritmo de hash...); se faltam, usam-se os da chave. Um item com a tag `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS`."
 
 #: docs/c/operations/decrypt.md
 msgid "Decrypt (C)"
@@ -4543,15 +4543,15 @@ msgstr "Decrypt (C)"
 
 #: docs/c/operations/decrypt.md
 msgid "Decrypts what the basic example of [Encrypt](1) gave: the ciphertext, with the same mode, the IV and the tag."
-msgstr ""
+msgstr "Descriptografa o que o exemplo básico de [Encrypt](1) deu: o texto cifrado, com o mesmo modo, o IV e a tag."
 
 #: docs/c/operations/decrypt.md
 msgid "Decrypts a record that was encrypted with *Additional Data*: here the number of the customer, which is not encrypted but is part of the tag. A record copied to another customer, or changed, does not decrypt."
-msgstr ""
+msgstr "Descriptografa um registro que foi criptografado com *dados adicionais*: aqui o número do cliente, que não é criptografado mas faz parte da tag. Um registro copiado para outro cliente, ou alterado, não é descriptografado."
 
 #: docs/c/operations/decrypt.md
 msgid "Servers do not agree on the *Result Reason* of a wrong tag. A key that is not Active is refused too, so write the message down before blaming the data."
-msgstr ""
+msgstr "Os servidores não estão de acordo no *Result Reason* de uma tag errada. Uma chave que não está Active também é recusada, portanto anote a mensagem antes de culpar os dados."
 
 #: docs/c/operations/sign.md
 msgid "Sign (C)"
@@ -4559,15 +4559,15 @@ msgstr "Sign (C)"
 
 #: docs/c/operations/sign.md
 msgid "Signs a document with an RSA key: PKCS#1 v1.5 with SHA-256. The server computes the digest."
-msgstr ""
+msgstr "Assina um documento com uma chave RSA: PKCS#1 v1.5 com SHA-256. O servidor calcula o hash."
 
 #: docs/c/operations/sign.md
 msgid "Signs a digest that the program computed, with RSASSA-PSS. Use it for a large file, or for a document that must not leave the program: only 32 bytes are sent."
-msgstr ""
+msgstr "Assina um hash que o programa calculou, com RSASSA-PSS. Use-o para um arquivo grande, ou para um documento que não deve sair do programa: só se enviam 32 bytes."
 
 #: docs/c/operations/sign.md
 msgid "Who verifies needs the same padding, hash and salt length ([Signature Verify](1))."
-msgstr ""
+msgstr "Quem verifica precisa do mesmo padding, do mesmo hash e do mesmo comprimento do salt ([Signature Verify](1))."
 
 #: docs/c/operations/signature-verify.md
 msgid "Signature Verify (C)"
@@ -4575,19 +4575,19 @@ msgstr "Signature Verify (C)"
 
 #: docs/c/operations/signature-verify.md
 msgid "Verifies the signature of the basic example of [Sign](1), with the public key. The call succeeds also for a signature that is not valid: the answer is in the *Validity Indicator*."
-msgstr ""
+msgstr "Verifica a assinatura do exemplo básico de [Sign](1), com a chave pública. A chamada tem sucesso também para uma assinatura que não é válida: a resposta está no *Validity Indicator*."
 
 #: docs/c/operations/signature-verify.md
 msgid "Verifies an RSASSA-PSS signature over a digest, and keeps apart three things that are not the same: the signature is not valid, the server cannot tell, and there was no answer. Only the last one is worth trying again."
-msgstr ""
+msgstr "Verifica uma assinatura RSASSA-PSS sobre um hash, e separa três coisas que não são a mesma: a assinatura não é válida, o servidor não sabe dizer, e não houve resposta. Só na última vale a pena tentar de novo."
 
 #: docs/c/operations/signature-verify.md
 msgid "Whatever is not `GOOD` is not accepted."
-msgstr ""
+msgstr "O que não é `GOOD` não é aceito."
 
 #: docs/c/operations/signature-verify.md
 msgid "*Validity Indicator*: valid, invalid or unknown. Values of `ValidityIndicator`; 0 if absent."
-msgstr ""
+msgstr "*Validity Indicator*: válida, inválida ou desconhecida. Valores de `ValidityIndicator`; 0 se falta."
 
 #: docs/c/operations/mac.md
 msgid "MAC (C)"
@@ -4595,11 +4595,11 @@ msgstr "MAC (C)"
 
 #: docs/c/operations/mac.md
 msgid "Makes an HMAC-SHA256 of a message with a key of the server."
-msgstr ""
+msgstr "Faz um HMAC-SHA256 de uma mensagem com uma chave do servidor."
 
 #: docs/c/operations/mac.md
 msgid "Makes the code of data that arrives little by little, such as a log or a download, without having all of it in memory."
-msgstr ""
+msgstr "Faz o código de dados que chegam aos poucos, como um log ou um download, sem ter todos na memória."
 
 #: docs/c/operations/mac-verify.md
 msgid "MAC Verify (C)"
@@ -4607,11 +4607,11 @@ msgstr "MAC Verify (C)"
 
 #: docs/c/operations/mac-verify.md
 msgid "Checks the code of a message, made as in the basic example of [MAC](1). The call succeeds also for a wrong code: the answer is in the *Validity Indicator*."
-msgstr ""
+msgstr "Verifica o código de uma mensagem, feito como no exemplo básico de [MAC](1). A chamada tem sucesso também para um código errado: a resposta está no *Validity Indicator*."
 
 #: docs/c/operations/mac-verify.md
 msgid "Accepts or rejects a token that came from outside: its text, followed by 32 bytes of HMAC-SHA256. Any answer that is not a clear yes is a no: a short token, a wrong code, a refusal, a server that does not answer."
-msgstr ""
+msgstr "Aceita ou rejeita um token que veio de fora: seu texto, seguido de 32 bytes de HMAC-SHA256. Toda resposta que não é um sim claro é um não: um token curto, um código errado, uma recusa, um servidor que não responde."
 
 #: docs/c/operations/hash.md
 msgid "Hash (C)"
@@ -4619,15 +4619,15 @@ msgstr "Hash (C)"
 
 #: docs/c/operations/hash.md
 msgid "Computes the SHA-256 of some data. There is no key: the algorithm goes in the *Cryptographic Parameters*."
-msgstr ""
+msgstr "Calcula o SHA-256 de alguns dados. Não há chave: o algoritmo vai nos *Cryptographic Parameters*."
 
 #: docs/c/operations/hash.md
 msgid "Computes the SHA-256 of a file of any size, in parts. Use it when a rule asks for the digest to come from the server's cryptographic module; in any other case it is faster to compute it in the program."
-msgstr ""
+msgstr "Calcula o SHA-256 de um arquivo de qualquer tamanho, em partes. Use-o quando uma regra pede que o hash venha do módulo criptográfico do servidor; em qualquer outro caso é mais rápido calculá-lo no programa."
 
 #: docs/c/operations/hash.md
 msgid "**Required.** *Cryptographic Parameters*: the hashing algorithm. An item with tag `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS`."
-msgstr ""
+msgstr "**Obrigatório.** *Cryptographic Parameters*: o algoritmo de hash. Um item com a tag `KMIP_TAG_CRYPTOGRAPHIC_PARAMETERS`."
 
 #: docs/c/operations/encapsulate.md
 msgid "Encapsulate (C)"
@@ -4635,11 +4635,11 @@ msgstr "Encapsulate (C)"
 
 #: docs/c/operations/encapsulate.md
 msgid "Makes a shared secret for the holder of an ML-KEM private key. The secret stays in the server, under the identifier of the answer; the *Data* of the answer is what is sent."
-msgstr ""
+msgstr "Cria um segredo compartilhado para quem tem uma chave privada ML-KEM. O segredo fica no servidor, sob o identificador da resposta; os *Data* da resposta são o que se envia."
 
 #: docs/c/operations/encapsulate.md
 msgid "The whole agreement between two ends, each with its own connection. The sender encapsulates, the receiver decapsulates, and a *MAC* made by one and verified by the other confirms that both have the same secret. ML-KEM does not say by itself that they do not."
-msgstr ""
+msgstr "O acordo completo entre dois lados, cada um com sua própria conexão. Quem envia encapsula, quem recebe desencapsula, e um *MAC* feito por um e verificado pelo outro confirma que os dois têm o mesmo segredo. O ML-KEM não diz por si que não o têm."
 
 #: docs/c/operations/decapsulate.md
 msgid "Decapsulate (C)"
@@ -4647,11 +4647,11 @@ msgstr "Decapsulate (C)"
 
 #: docs/c/operations/decapsulate.md
 msgid "Recovers the secret that the other end encapsulated. The secret stays in the server: the answer has its identifier."
-msgstr ""
+msgstr "Recupera o segredo que o outro lado encapsulou. O segredo fica no servidor: a resposta tem seu identificador."
 
 #: docs/c/operations/decapsulate.md
 msgid "Recovers the secret and derives an AES-256 key from it, which is what encrypts the data of the session. The *Attributes* of *Decapsulate* give the secret the usage *Derive Key* and make it Active."
-msgstr ""
+msgstr "Recupera o segredo e deriva dele uma chave AES-256, que é a que criptografa os dados da sessão. Os *Attributes* de *Decapsulate* dão ao segredo o uso *Derive Key* e o deixam Active."
 
 #: docs/c/operations/rng-retrieve.md
 msgid "RNG Retrieve (C)"
@@ -4659,11 +4659,11 @@ msgstr "RNG Retrieve (C)"
 
 #: docs/c/operations/rng-retrieve.md
 msgid "Asks for 32 random bytes."
-msgstr ""
+msgstr "Pede 32 bytes aleatórios."
 
 #: docs/c/operations/rng-retrieve.md
 msgid "Fills a buffer of any size, asking for at most 1024 bytes each time. A server may return fewer bytes than it was asked for, so the loop counts what arrives."
-msgstr ""
+msgstr "Preenche um buffer de qualquer tamanho, pedindo no máximo 1024 bytes de cada vez. Um servidor pode devolver menos bytes do que lhe foi pedido, portanto o laço conta o que chega."
 
 #: docs/c/operations/rng-seed.md
 msgid "RNG Seed (C)"
@@ -4671,11 +4671,11 @@ msgstr "RNG Seed (C)"
 
 #: docs/c/operations/rng-seed.md
 msgid "Gives the server's generator some bytes to mix in, and prints how many it used."
-msgstr ""
+msgstr "Dá ao gerador do servidor alguns bytes para misturar, e imprime quantos ele usou."
 
 #: docs/c/operations/rng-seed.md
 msgid "Gives a seed, for example from a hardware generator of the program, and then asks for random bytes. The seed is a help and not a condition: a server that uses none of it, or does not have the operation, still gives good random bytes."
-msgstr ""
+msgstr "Dá uma semente, por exemplo de um gerador de hardware do programa, e depois pede bytes aleatórios. A semente é uma ajuda e não uma condição: um servidor que não usa nada dela, ou que não tem a operação, ainda dá bons bytes aleatórios."
 
 #: docs/c/operations/certify.md
 msgid "Certify (C)"
@@ -4683,15 +4683,15 @@ msgstr "Certify (C)"
 
 #: docs/c/operations/certify.md
 msgid "Asks for an X.509 certificate for a public key of the server, and reads it. The subject goes in the attributes."
-msgstr ""
+msgstr "Pede um certificado X.509 para uma chave pública do servidor, e o lê. O sujeito vai nos atributos."
 
 #: docs/c/operations/certify.md
 msgid "Signs a certificate request (PKCS#10) that was made outside the server, for example by a web server that keeps its own key. The *Link* to a private key says which authority signs, when the server has more than one."
-msgstr ""
+msgstr "Assina uma requisição de certificado (PKCS#10) que foi feita fora do servidor, por exemplo por um servidor web que guarda sua própria chave. O *Link* para uma chave privada diz qual autoridade assina, quando o servidor tem mais de uma."
 
 #: docs/c/operations/certify.md
 msgid "*Certificate Request Type*, if the request carries a certificate request. Values of `CertificateRequestType`; 0 if absent."
-msgstr ""
+msgstr "*Certificate Request Type*, se a requisição leva uma requisição de certificado. Valores de `CertificateRequestType`; 0 se falta."
 
 #: docs/c/operations/re-certify.md
 msgid "Re-certify (C)"
@@ -4699,15 +4699,15 @@ msgstr "Re-certify (C)"
 
 #: docs/c/operations/re-certify.md
 msgid "Renews a certificate. `id` is the one that is about to expire."
-msgstr ""
+msgstr "Renova um certificado. `id` é o que está perto de expirar."
 
 #: docs/c/operations/re-certify.md
 msgid "Renews a certificate with new dates, and finds later which one is current. With an *Offset* of 0 the new certificate is valid from now on, for as long as the old one was; without it, it has the same dates. The name passes to the new certificate, so the one that has the name is the current one."
-msgstr ""
+msgstr "Renova um certificado com datas novas, e descobre depois qual é o atual. Com um *Offset* de 0 o certificado novo é válido a partir de agora, por tanto tempo quanto o antigo era; sem ele, tem as mesmas datas. O nome passa para o certificado novo, portanto o que tem o nome é o atual."
 
 #: docs/c/operations/re-certify.md
 msgid "*Unique Identifier* of the certificate to renew. Absent, only in KMIP 2.x, means the ID Placeholder."
-msgstr ""
+msgstr "*Unique Identifier* do certificado a renovar. Se falta, só no KMIP 2.x, significa o ID Placeholder."
 
 #: docs/c/operations/validate.md
 msgid "Validate (C)"
@@ -4715,19 +4715,19 @@ msgstr "Validate (C)"
 
 #: docs/c/operations/validate.md
 msgid "Asks whether a certificate of the server is valid today. `id` is its identifier."
-msgstr ""
+msgstr "Pergunta se um certificado do servidor é válido hoje. `id` é seu identificador."
 
 #: docs/c/operations/validate.md
 msgid "Checks a chain that the program received, at the date of a signature: a certificate that has expired since then was still good on that day. The certificates are sent as they are, and the server stores none of them."
-msgstr ""
+msgstr "Verifica uma cadeia que o programa recebeu, na data de uma assinatura: um certificado que expirou desde então ainda valia naquele dia. Os certificados são enviados como estão, e o servidor não guarda nenhum deles."
 
 #: docs/c/operations/validate.md
 msgid "*Certificate*: certificates of the chain, given by value. Items with tag `KMIP_TAG_CERTIFICATE`."
-msgstr ""
+msgstr "*Certificate*: certificados da cadeia, dados por valor. Itens com a tag `KMIP_TAG_CERTIFICATE`."
 
 #: docs/c/operations/validate.md
 msgid "*Validity Indicator*: valid, invalid or unknown. Values of `ValidityIndicator`."
-msgstr ""
+msgstr "*Validity Indicator*: válida, inválida ou desconhecida. Valores de `ValidityIndicator`."
 
 #: docs/c/operations/re-provision.md
 msgid "Re-Provision (C)"
@@ -4735,23 +4735,23 @@ msgstr "Re-Provision (C)"
 
 #: docs/c/operations/re-provision.md
 msgid "Asks for a new certificate for this client, with a certificate request made with a new key."
-msgstr ""
+msgstr "Pede um certificado novo para este cliente, com uma requisição de certificado feita com uma chave nova."
 
 #: docs/c/operations/re-provision.md
 msgid "Goes from the old certificate to the new one without being locked out: it reads the new certificate, stores it, and connects with it. The old connection is closed only when the new one works."
-msgstr ""
+msgstr "Passa do certificado antigo para o novo sem ficar trancado do lado de fora: lê o certificado novo, guarda-o, e conecta com ele. A conexão antiga só é fechada quando o novo funciona."
 
 #: docs/c/operations/re-provision.md
 msgid "Store the new private key before sending *Re-Provision*: from its answer on, the server may refuse the old certificate."
-msgstr ""
+msgstr "Guarde a nova chave privada antes de enviar *Re-Provision*: a partir da resposta, o servidor pode recusar o certificado antigo."
 
 #: docs/c/operations/re-provision.md
 msgid "*Certificate Request* for the server to sign. An item with tag `KMIP_TAG_CERTIFICATE_REQUEST`."
-msgstr ""
+msgstr "*Certificate Request* para o servidor assinar. Um item com a tag `KMIP_TAG_CERTIFICATE_REQUEST`."
 
 #: docs/c/operations/re-provision.md
 msgid "*Certificate* to replace the current one with. An item with tag `KMIP_TAG_CERTIFICATE`."
-msgstr ""
+msgstr "*Certificate* pelo qual substituir o atual. Um item com a tag `KMIP_TAG_CERTIFICATE`."
 
 #: docs/c/operations/discover-versions.md
 msgid "Discover Versions (C)"
@@ -4759,23 +4759,23 @@ msgstr "Discover Versions (C)"
 
 #: docs/c/operations/discover-versions.md
 msgid "Prints the versions of KMIP that the server has, its preferred one first."
-msgstr ""
+msgstr "Imprime as versões do KMIP que o servidor tem, sua preferida primeiro."
 
 #: docs/c/operations/discover-versions.md
 msgid "Sends the versions that this program accepts, and takes the first one that both ends have. Use it to say clearly why a server does not serve, before the program starts."
-msgstr ""
+msgstr "Envia as versões que este programa aceita, e toma a primeira que os dois lados têm. Use-o para dizer com clareza por que um servidor não serve, antes de o programa começar."
 
 #: docs/c/operations/discover-versions.md
 msgid "To use the version, give it in `version` of the options when connecting ([connecting](1))."
-msgstr ""
+msgstr "Para usar a versão, dê-a em `version` das opções ao conectar ([conectar](1))."
 
 #: docs/c/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the sender supports, the preferred one first. If empty, the receiver answers with all of its own. Items with tag `KMIP_TAG_PROTOCOL_VERSION`."
-msgstr ""
+msgstr "*Protocol Version*: as versões que quem envia aceita, a preferida primeiro. Se está vazia, quem recebe responde com todas as suas. Itens com a tag `KMIP_TAG_PROTOCOL_VERSION`."
 
 #: docs/c/operations/discover-versions.md
 msgid "*Protocol Version*: the versions the receiver supports among those asked for, its preferred one first. Items with tag `KMIP_TAG_PROTOCOL_VERSION`."
-msgstr ""
+msgstr "*Protocol Version*: as versões que quem recebe aceita entre as pedidas, sua preferida primeiro. Itens com a tag `KMIP_TAG_PROTOCOL_VERSION`."
 
 #: docs/c/operations/query.md
 msgid "Query (C)"
@@ -4783,67 +4783,67 @@ msgstr "Query (C)"
 
 #: docs/c/operations/query.md
 msgid "Asks for the operations the server has, and for its name and version."
-msgstr ""
+msgstr "Pergunta pelas operações que o servidor tem, e por seu nome e sua versão."
 
 #: docs/c/operations/query.md
 msgid "Checks, before the program starts its work, that the server has what it needs: an operation, an object type and a profile. One clear message at the start is better than a refusal in the middle."
-msgstr ""
+msgstr "Verifica, antes de o programa começar seu trabalho, que o servidor tem o que ele precisa: uma operação, um tipo de objeto e um perfil. Uma mensagem clara no começo é melhor que uma recusa no meio."
 
 #: docs/c/operations/query.md
 msgid "*Query Function*, once for each thing asked. Values of `QueryFunction`."
-msgstr ""
+msgstr "*Query Function*, uma vez para cada coisa que se pede. Valores de `QueryFunction`."
 
 #: docs/c/operations/query.md
 msgid "*Object Groups*: answer for the members of these groups only. An item with tag `KMIP_TAG_OBJECT_GROUPS`."
-msgstr ""
+msgstr "*Object Groups*: responder só para os membros destes grupos. Um item com a tag `KMIP_TAG_OBJECT_GROUPS`."
 
 #: docs/c/operations/query.md
 msgid "*Operation*, once for each one supported. Values of `Operation`."
-msgstr ""
+msgstr "*Operation*, uma vez para cada uma que se oferece. Valores de `Operation`."
 
 #: docs/c/operations/query.md
 msgid "*Object Type*, once for each one supported. Values of `ObjectType`."
-msgstr ""
+msgstr "*Object Type*, uma vez para cada um que se oferece. Valores de `ObjectType`."
 
 #: docs/c/operations/query.md
 msgid "*Server Information*. An item with tag `KMIP_TAG_SERVER_INFORMATION`."
-msgstr ""
+msgstr "*Server Information*. Um item com a tag `KMIP_TAG_SERVER_INFORMATION`."
 
 #: docs/c/operations/query.md
 msgid "*Extension Information*, once for each extension. Items with tag `KMIP_TAG_EXTENSION_INFORMATION`."
-msgstr ""
+msgstr "*Extension Information*, uma vez para cada extensão. Itens com a tag `KMIP_TAG_EXTENSION_INFORMATION`."
 
 #: docs/c/operations/query.md
 msgid "*Attestation Type*, once for each one supported. Values of `AttestationType`."
-msgstr ""
+msgstr "*Attestation Type*, uma vez para cada um que se oferece. Valores de `AttestationType`."
 
 #: docs/c/operations/query.md
 msgid "*RNG Parameters*, once for each random number generator. Items with tag `KMIP_TAG_RNG_PARAMETERS`."
-msgstr ""
+msgstr "*RNG Parameters*, uma vez para cada gerador de números aleatórios. Itens com a tag `KMIP_TAG_RNG_PARAMETERS`."
 
 #: docs/c/operations/query.md
 msgid "*Profile Information*, once for each profile. Items with tag `KMIP_TAG_PROFILE_INFORMATION`."
-msgstr ""
+msgstr "*Profile Information*, uma vez para cada perfil. Itens com a tag `KMIP_TAG_PROFILE_INFORMATION`."
 
 #: docs/c/operations/query.md
 msgid "*Validation Information*, once for each validation. Items with tag `KMIP_TAG_VALIDATION_INFORMATION`."
-msgstr ""
+msgstr "*Validation Information*, uma vez para cada validação. Itens com a tag `KMIP_TAG_VALIDATION_INFORMATION`."
 
 #: docs/c/operations/query.md
 msgid "*Capability Information*. KMIP 2.x allows several; KMIP 3.0 only one from a server. Items with tag `KMIP_TAG_CAPABILITY_INFORMATION`."
-msgstr ""
+msgstr "*Capability Information*. O KMIP 2.x permite várias; o KMIP 3.0, só uma de um servidor. Itens com a tag `KMIP_TAG_CAPABILITY_INFORMATION`."
 
 #: docs/c/operations/query.md
 msgid "*Client Registration Method*, once for each one supported. Values of `ClientRegistrationMethod`."
-msgstr ""
+msgstr "*Client Registration Method*, uma vez para cada um que se oferece. Valores de `ClientRegistrationMethod`."
 
 #: docs/c/operations/query.md
 msgid "*Defaults Information*. An item with tag `KMIP_TAG_DEFAULTS_INFORMATION`."
-msgstr ""
+msgstr "*Defaults Information*. Um item com a tag `KMIP_TAG_DEFAULTS_INFORMATION`."
 
 #: docs/c/operations/query.md
 msgid "*Credential Information*. KMIP 3.0. An item with tag `KMIP_TAG_CREDENTIAL_INFORMATION`."
-msgstr ""
+msgstr "*Credential Information*. KMIP 3.0. Um item com a tag `KMIP_TAG_CREDENTIAL_INFORMATION`."
 
 #: docs/c/operations/ping.md
 msgid "Ping (C)"
@@ -4851,15 +4851,15 @@ msgstr "Ping (C)"
 
 #: docs/c/operations/ping.md
 msgid "Asks whether the server answers. There is nothing to read in the answer."
-msgstr ""
+msgstr "Pergunta se o servidor responde. Não há nada a ler na resposta."
 
 #: docs/c/operations/ping.md
 msgid "A check for a monitor, which must not wait long. The call has a time limit of its own, so the check uses the program's connection. It tells a server that does not answer from one that answers with an error."
-msgstr ""
+msgstr "Uma verificação para um monitor, que não deve esperar muito. A chamada tem um limite de tempo próprio, portanto a verificação usa a conexão do programa. Distingue um servidor que não responde de um que responde com um erro."
 
 #: docs/c/operations/ping.md
 msgid "The limit covers sending the request and reading the answer. If the connection was lost, opening it again has the limits of the connection (`connect_timeout_ms`). A *Ping* whose connection fails is not sent again, unless the `also` of the connection's `retry` has it. A connection over a transport of the program's own (`kmip_client_over`) limits one exchange only if it has `limit_next_exchange`: without it the call fails before anything is sent."
-msgstr ""
+msgstr "O limite cobre enviar a requisição e ler a resposta. Se a conexão se perdeu, abri-la de novo tem os limites da conexão (`connect_timeout_ms`). Um *Ping* cuja conexão falha não é enviado de novo, a menos que o `also` do `retry` da conexão o tenha. Uma conexão sobre um transporte próprio do programa (`kmip_client_over`) só limita uma troca se tem `limit_next_exchange`: sem isso a chamada falha antes de enviar qualquer coisa."
 
 #: docs/c/operations/log.md
 msgid "Log (C)"
@@ -4867,11 +4867,11 @@ msgstr "Log (C)"
 
 #: docs/c/operations/log.md
 msgid "Writes a message in the log of the server."
-msgstr ""
+msgstr "Escreve uma mensagem no log do servidor."
 
 #: docs/c/operations/log.md
 msgid "Marks the steps of a job with its own number, to find later in the log of the server what the job did. A server may not have *Log*, and the job must not fail because of that."
-msgstr ""
+msgstr "Marca os passos de um job com seu próprio número, para encontrar depois no log do servidor o que o job fez. Um servidor pode não ter *Log*, e o job não deve falhar por causa disso."
 
 #: docs/c/operations/login.md
 msgid "Login (C)"
@@ -4879,27 +4879,27 @@ msgstr "Login (C)"
 
 #: docs/c/operations/login.md
 msgid "Gets a ticket and sends it with every request that follows on this connection, as a *Credential*."
-msgstr ""
+msgstr "Obtém um ticket e o envia com cada requisição seguinte nesta conexão, como uma *Credential*."
 
 #: docs/c/operations/login.md
 msgid "Does some work with a ticket that lasts ten minutes and a hundred requests at most, and ends it whatever the result. If the ticket is stolen or the program stops half way, it is soon of no use."
-msgstr ""
+msgstr "Faz algum trabalho com um ticket que dura no máximo dez minutos e cem requisições, e o termina seja qual for o resultado. Se o ticket é roubado ou o programa para no meio do caminho, ele logo não serve para nada."
 
 #: docs/c/operations/login.md
 msgid "`session` goes on without the ticket: it can be used again, or logged in again."
-msgstr ""
+msgstr "`session` continua sem o ticket: pode ser usada de novo, ou fazer login de novo."
 
 #: docs/c/operations/login.md
 msgid "*Lease Time*: how long the ticket should last. An item with tag `KMIP_TAG_LEASE_TIME`."
-msgstr ""
+msgstr "*Lease Time*: quanto o ticket deve durar. Um item com a tag `KMIP_TAG_LEASE_TIME`."
 
 #: docs/c/operations/login.md
 msgid "*Usage Limits* for the operations performed with the ticket. An item with tag `KMIP_TAG_USAGE_LIMITS`."
-msgstr ""
+msgstr "*Usage Limits* das operações executadas com o ticket. Um item com a tag `KMIP_TAG_USAGE_LIMITS`."
 
 #: docs/c/operations/login.md
 msgid "*Ticket*: the ticket. An item with tag `KMIP_TAG_TICKET`."
-msgstr ""
+msgstr "*Ticket*: o ticket. Um item com a tag `KMIP_TAG_TICKET`."
 
 #: docs/c/operations/delegated-login.md
 msgid "Delegated Login (C)"
@@ -4907,23 +4907,23 @@ msgstr "Delegated Login (C)"
 
 #: docs/c/operations/delegated-login.md
 msgid "Gets a ticket that can only encrypt, and only with one key. It can be given to a program that must not do anything else."
-msgstr ""
+msgstr "Obtém um ticket que só pode criptografar, e só com uma chave. Pode ser dado a um programa que não deve fazer mais nada."
 
 #: docs/c/operations/delegated-login.md
 msgid "**Check every `kmip_item_add`**, as `built` does. It returns `false`, and adds nothing, if the identifier is null or not UTF-8. The right would then have no object, and a right without objects is over every object."
-msgstr ""
+msgstr "**Verifique cada `kmip_item_add`**, como faz `built`. Ele devolve `false`, e não acrescenta nada, se o identificador é nulo ou não é UTF-8. O direito não teria então nenhum objeto, e um direito sem objetos é sobre todos os objetos."
 
 #: docs/c/operations/delegated-login.md
 msgid "Gives a worker two rights: to encrypt a thousand times with one key, and to verify with another without a limit. The worker sends the ticket on its own connection, and can do nothing else with it."
-msgstr ""
+msgstr "Dá a um worker dois direitos: criptografar mil vezes com uma chave, e verificar com outra sem limite. O worker envia o ticket em sua própria conexão, e não pode fazer mais nada com ele."
 
 #: docs/c/operations/delegated-login.md
 msgid "When the worker is another program, send it the ticket as you would send a password."
-msgstr ""
+msgstr "Quando o worker é outro programa, envie-lhe o ticket como enviaria uma senha."
 
 #: docs/c/operations/delegated-login.md
 msgid "**Required.** *Rights* the ticket gives its holder. An item with tag `KMIP_TAG_RIGHTS`."
-msgstr ""
+msgstr "**Obrigatório.** *Rights* que o ticket dá a quem o tem. Um item com a tag `KMIP_TAG_RIGHTS`."
 
 #: docs/c/operations/logout.md
 msgid "Logout (C)"
@@ -4931,15 +4931,15 @@ msgstr "Logout (C)"
 
 #: docs/c/operations/logout.md
 msgid "Ends a ticket. `login` is the answer of [Login](1), which still holds it."
-msgstr ""
+msgstr "Termina um ticket. `login` é a resposta de [Login](1), que ainda o contém."
 
 #: docs/c/operations/logout.md
 msgid "Ends the ticket on every way out of a function. All the steps that can fail jump to the same place, where the ticket is ended and freed. A ticket that expired before is already what was wanted, so that refusal is not a problem."
-msgstr ""
+msgstr "Termina o ticket em todas as saídas de uma função. Todos os passos que podem falhar saltam para o mesmo lugar, onde o ticket é terminado e liberado. Um ticket que expirou antes já é o que se queria, portanto essa recusa não é um problema."
 
 #: docs/c/operations/logout.md
 msgid "**Required.** *Ticket* to invalidate. An item with tag `KMIP_TAG_TICKET`."
-msgstr ""
+msgstr "**Obrigatório.** *Ticket* a invalidar. Um item com a tag `KMIP_TAG_TICKET`."
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Set Endpoint Role (C)"
@@ -4947,23 +4947,23 @@ msgstr "Set Endpoint Role (C)"
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Exchanges the roles and answers what the server sends on this connection. `kmip_client_serve` sends *Set Endpoint Role* and goes on to serve, until the server gives the role back or closes."
-msgstr ""
+msgstr "Troca os papéis e responde ao que o servidor envia nesta conexão. `kmip_client_serve` envia *Set Endpoint Role* e passa a atender, até que o servidor devolva o papel ou feche."
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Each wait for a request of the server ends with the `timeout_ms` of the connection. `kmip_set_endpoint_role` sends the operation alone: after it the library does not answer the server, so it is of use only for tests."
-msgstr ""
+msgstr "Cada espera por uma requisição do servidor termina com o `timeout_ms` da conexão. `kmip_set_endpoint_role` envia só a operação: depois dela a biblioteca não responde ao servidor, portanto só serve para testes."
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "Gives the server a connection of its own to send its news, so that the program keeps sending requests on another one. It waits for as long as it takes, and it tells a server without this operation from a failure: in that case the program has to ask by itself from time to time."
-msgstr ""
+msgstr "Dá ao servidor uma conexão própria para enviar suas novidades, para que o programa continue enviando requisições por outra. Espera o tempo que for preciso, e distingue um servidor sem esta operação de uma falha: nesse caso o programa tem que perguntar ele mesmo de vez em quando."
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "**Required.** *Endpoint Role* the receiver should take. Values of `EndpointRole`."
-msgstr ""
+msgstr "**Obrigatório.** O *Endpoint Role* que quem recebe deve assumir. Valores de `EndpointRole`."
 
 #: docs/c/operations/set-endpoint-role.md
 msgid "*Endpoint Role* the receiver took. Values of `EndpointRole`."
-msgstr ""
+msgstr "O *Endpoint Role* que quem recebeu assumiu. Valores de `EndpointRole`."
 
 #: docs/c/operations/get-constraints.md
 msgid "Get Constraints (C)"
@@ -4971,19 +4971,19 @@ msgstr "Get Constraints (C)"
 
 #: docs/c/operations/get-constraints.md
 msgid "Prints the constraints that the server applies."
-msgstr ""
+msgstr "Imprime as restrições que o servidor aplica."
 
 #: docs/c/operations/get-constraints.md
 msgid "Checks a planned AES key against the constraints before making it, to choose another length or to tell the user why it cannot be done."
-msgstr ""
+msgstr "Verifica uma chave AES prevista contra as restrições antes de criá-la, para escolher outro comprimento ou para dizer ao usuário por que não pode ser feito."
 
 #: docs/c/operations/get-constraints.md
 msgid "It reads the length of a constraint as the shortest allowed. KMIP does not say whether it is that or the only one: look at what your server does. The last word is the server's, which refuses a key with the *Result Reason* *Constraint Violation*."
-msgstr ""
+msgstr "Lê o comprimento de uma restrição como o menor permitido. O KMIP não diz se é isso ou o único: olhe o que seu servidor faz. A última palavra é do servidor, que recusa uma chave com o *Result Reason* *Constraint Violation*."
 
 #: docs/c/operations/get-constraints.md
 msgid "*Constraints* the server applies. An item with tag `KMIP_TAG_CONSTRAINTS`."
-msgstr ""
+msgstr "As *Constraints* que o servidor aplica. Um item com a tag `KMIP_TAG_CONSTRAINTS`."
 
 #: docs/c/operations/set-constraints.md
 msgid "Set Constraints (C)"
@@ -4991,23 +4991,23 @@ msgstr "Set Constraints (C)"
 
 #: docs/c/operations/set-constraints.md
 msgid "From now on the server only takes AES keys of 256 bits. This replaces every constraint there was."
-msgstr ""
+msgstr "A partir de agora o servidor só aceita chaves AES de 256 bits. Isto substitui todas as restrições que havia."
 
 #: docs/c/operations/set-constraints.md
 msgid "KMIP does not say whether a length in a constraint is the shortest allowed or the only one. With 256, the longest of AES, it is the same."
-msgstr ""
+msgstr "O KMIP não diz se um comprimento em uma restrição é o menor permitido ou o único. Com 256, o maior de AES, dá no mesmo."
 
 #: docs/c/operations/set-constraints.md
 msgid "Adds one constraint and keeps those that other people set: it reads them, adds the new one, and writes them all back. The second function removes them all."
-msgstr ""
+msgstr "Acrescenta uma restrição e mantém as que outras pessoas definiram: lê-as, acrescenta a nova, e escreve todas de volta. A segunda função remove todas."
 
 #: docs/c/operations/set-constraints.md
 msgid "Nothing stops another program from writing between the two requests: let only one program change them."
-msgstr ""
+msgstr "Nada impede outro programa de escrever entre as duas requisições: deixe um só programa mudá-las."
 
 #: docs/c/operations/set-constraints.md
 msgid "*Constraints* to apply from now on. An item with tag `KMIP_TAG_CONSTRAINTS`."
-msgstr ""
+msgstr "As *Constraints* a aplicar a partir de agora. Um item com a tag `KMIP_TAG_CONSTRAINTS`."
 
 #: docs/c/operations/set-defaults.md
 msgid "Set Defaults (C)"
@@ -5015,19 +5015,19 @@ msgstr "Set Defaults (C)"
 
 #: docs/c/operations/set-defaults.md
 msgid "A symmetric key that is made without a length is of 256 bits from now on. This replaces every default there was."
-msgstr ""
+msgstr "Uma chave simétrica que é criada sem um comprimento é de 256 bits a partir de agora. Isto substitui todos os valores padrão que havia."
 
 #: docs/c/operations/set-defaults.md
 msgid "Adds the defaults of one more object type and keeps the others. There is no operation to read them: *Query* does it, with *Query Defaults Information*."
-msgstr ""
+msgstr "Acrescenta os valores padrão de mais um tipo de objeto e mantém os outros. Não há uma operação para lê-los: *Query* faz isso, com *Query Defaults Information*."
 
 #: docs/c/operations/set-defaults.md
 msgid "It replaces all the defaults there were. A request without `defaults_information` removes them."
-msgstr ""
+msgstr "Substitui todos os valores padrão que havia. Uma requisição sem `defaults_information` os remove."
 
 #: docs/c/operations/set-defaults.md
 msgid "*Defaults Information*: the new defaults. If absent, the server removes every default it had. An item with tag `KMIP_TAG_DEFAULTS_INFORMATION`."
-msgstr ""
+msgstr "*Defaults Information*: os novos valores padrão. Se falta, o servidor remove todos os que tinha. Um item com a tag `KMIP_TAG_DEFAULTS_INFORMATION`."
 
 #: docs/c/operations/pkcs11.md
 msgid "PKCS#11 (C)"
@@ -5035,11 +5035,11 @@ msgstr "PKCS#11 (C)"
 
 #: docs/c/operations/pkcs11.md
 msgid "Calls `C_Initialize` through the server. The return code of the function is in the answer, apart from the status of the call."
-msgstr ""
+msgstr "Chama `C_Initialize` através do servidor. O código de retorno da função está na resposta, à parte do status da chamada."
 
 #: docs/c/operations/pkcs11.md
 msgid "A whole session: it starts, asks for the information of the module, and ends. An answer may bring a *Correlation Value*: it goes back in the next request, so that the server knows the calls belong together."
-msgstr ""
+msgstr "Uma sessão inteira: inicia, pede as informações do módulo, e termina. Uma resposta pode trazer um *Correlation Value*: ele volta na requisição seguinte, para que o servidor saiba que as chamadas vão juntas."
 
 #: docs/c/operations/interop.md
 msgid "Interop (C)"
@@ -5047,15 +5047,15 @@ msgstr "Interop (C)"
 
 #: docs/c/operations/interop.md
 msgid "Tells the server that a test case begins, and that it ends."
-msgstr ""
+msgstr "Diz ao servidor que um caso de teste começa, e que termina."
 
 #: docs/c/operations/interop.md
 msgid "Runs several test cases one after another. Each starts from a clean server, and *End* is sent also when the case fails, so that one failure does not spoil the next case."
-msgstr ""
+msgstr "Executa vários casos de teste um depois do outro. Cada um parte de um servidor limpo, e *End* é enviado também quando o caso falha, para que uma falha não estrague o caso seguinte."
 
 #: docs/c/operations/interop.md
 msgid "**Required.** *Interop Function*: begin, end or reset. Values of `InteropFunction`."
-msgstr ""
+msgstr "**Obrigatório.** *Interop Function*: começar, terminar ou restaurar. Valores de `InteropFunction`."
 
 #: docs/c/operations/poll.md
 msgid "Poll (C)"
@@ -5063,15 +5063,15 @@ msgstr "Poll (C)"
 
 #: docs/c/operations/poll.md
 msgid "Asks for a key that the server may make later, and then asks until it is made. `kmip_call` carries the permission to answer later."
-msgstr ""
+msgstr "Pede uma chave que o servidor pode criar mais tarde, e depois pergunta até que esteja criada. `kmip_call` leva a permissão para responder mais tarde."
 
 #: docs/c/operations/poll.md
 msgid "Waits for a limited time. After it, the program asks the server to cancel, so that the work does not go on when nobody wants its result."
-msgstr ""
+msgstr "Espera por um tempo limitado. Depois dele, o programa pede ao servidor que cancele, para que o trabalho não continue quando ninguém quer seu resultado."
 
 #: docs/c/operations/poll.md
 msgid "The answer of *Poll* does not say in which version it was written, so the program does: that of the connection, `kmip_client_version(client)`, or `kmip_async_pool_version(pool)`. The fields of a vendor that came with it are in the response. For an operation known only when the program runs, `kmip_from_poll(polled, operation, version, response, &error)` takes its number."
-msgstr ""
+msgstr "A resposta de *Poll* não diz em qual versão foi escrita, portanto o programa a diz: a da conexão, `kmip_client_version(client)`, ou `kmip_async_pool_version(pool)`. Os campos de um fabricante que vieram com ela estão na resposta. Para uma operação que só se conhece quando o programa é executado, `kmip_from_poll(polled, operation, version, response, &error)` recebe seu número."
 
 #: docs/c/operations/cancel.md
 msgid "Cancel (C)"
@@ -5079,19 +5079,19 @@ msgstr "Cancel (C)"
 
 #: docs/c/operations/cancel.md
 msgid "Asks the server to stop a request that is pending, and reads whether it did. `value` is the *Asynchronous Correlation Value* that came with *Operation Pending*."
-msgstr ""
+msgstr "Pede ao servidor que interrompa uma requisição que está pendente, e lê se ele o fez. `value` é o *Asynchronous Correlation Value* que veio com *Operation Pending*."
 
 #: docs/c/operations/cancel.md
 msgid "Cancels the creation of a key and makes sure that no key is left behind. Each *Cancellation Result* asks for something different, and if it was too late the key is looked for by its name and destroyed. The name has to be one that no other key has."
-msgstr ""
+msgstr "Cancela a criação de uma chave e garante que nenhuma chave fique para trás. Cada *Cancellation Result* pede algo diferente, e se era tarde demais a chave é procurada pelo nome e destruída. O nome tem que ser um que nenhuma outra chave tenha."
 
 #: docs/c/operations/cancel.md
 msgid "**Check what `kmip_attributes_add_*` returns before a *Destroy***: it is `false`, and nothing is added, if the text is null or not UTF-8 ([Locate](1))."
-msgstr ""
+msgstr "**Verifique o que `kmip_attributes_add_*` devolve antes de um *Destroy***: é `false`, e nada é acrescentado, se o texto é nulo ou não é UTF-8 ([Locate](1))."
 
 #: docs/c/operations/cancel.md
 msgid "*Cancellation Result*: whether it was cancelled. Values of `CancellationResult`."
-msgstr ""
+msgstr "*Cancellation Result*: se ela foi cancelada. Valores de `CancellationResult`."
 
 #: docs/c/operations/process.md
 msgid "Process (C)"
@@ -5099,11 +5099,11 @@ msgstr "Process (C)"
 
 #: docs/c/operations/process.md
 msgid "Asks the server to do a pending request now, and then takes the result with *Poll*. `value` is the *Asynchronous Correlation Value* of the request."
-msgstr ""
+msgstr "Pede ao servidor que faça agora uma requisição pendente, e depois recolhe o resultado com *Poll*. `value` é o *Asynchronous Correlation Value* da requisição."
 
 #: docs/c/operations/process.md
 msgid "Finishes everything that is pending, for example before the server is stopped or when the program starts again after a failure. *Query Asynchronous Requests* says what there is."
-msgstr ""
+msgstr "Termina tudo o que está pendente, por exemplo antes de o servidor ser parado ou quando o programa inicia de novo depois de uma falha. *Query Asynchronous Requests* diz o que há."
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Query Asynchronous Requests (C)"
@@ -5111,23 +5111,23 @@ msgstr "Query Asynchronous Requests (C)"
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Lists the requests that the server still has: which operation each one is, and whether it is done."
-msgstr ""
+msgstr "Lista as requisições que o servidor ainda tem: qual operação é cada uma, e se está feita."
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "Asks, after a restart, for the keys that the program had asked for and whose *Asynchronous Correlation Value* it had stored. One that is not in the answer was collected before, or the server forgot it."
-msgstr ""
+msgstr "Pergunta, depois de um reinício, pelas chaves que o programa tinha pedido e cujo *Asynchronous Correlation Value* tinha guardado. Uma que não está na resposta foi recolhida antes, ou o servidor a esqueceu."
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Correlation Values*: only these requests. An item with tag `KMIP_TAG_ASYNCHRONOUS_CORRELATION_VALUES`."
-msgstr ""
+msgstr "*Asynchronous Correlation Values*: só estas requisições. Um item com a tag `KMIP_TAG_ASYNCHRONOUS_CORRELATION_VALUES`."
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "*Operations*: only the requests of these operations. An item with tag `KMIP_TAG_OPERATIONS`."
-msgstr ""
+msgstr "*Operations*: só as requisições destas operações. Um item com a tag `KMIP_TAG_OPERATIONS`."
 
 #: docs/c/operations/query-asynchronous-requests.md
 msgid "*Asynchronous Request*, once for each request that matches. Items with tag `KMIP_TAG_ASYNCHRONOUS_REQUEST`."
-msgstr ""
+msgstr "*Asynchronous Request*, uma vez para cada requisição que coincide. Itens com a tag `KMIP_TAG_ASYNCHRONOUS_REQUEST`."
 
 #: docs/c/operations/create-user.md
 msgid "Create User (C)"
@@ -5135,15 +5135,15 @@ msgstr "Create User (C)"
 
 #: docs/c/operations/create-user.md
 msgid "Makes a user with a name, and links to it a credential that was made before with [Create Credential](1). `id` is the credential."
-msgstr ""
+msgstr "Cria um usuário com um nome, e liga a ele uma credencial que foi criada antes com [Create Credential](1). `id` é a credencial."
 
 #: docs/c/operations/create-user.md
 msgid "Makes a user ready to work: its password, and the user with that password and in a group. If the user cannot be made, the credential is destroyed, so that no password is left that belongs to nobody."
-msgstr ""
+msgstr "Cria um usuário pronto para trabalhar: sua senha, e o usuário com essa senha e em um grupo. Se o usuário não pode ser criado, a credencial é destruída, para que não fique nenhuma senha que não é de ninguém."
 
 #: docs/c/operations/create-user.md
 msgid "If the connection is lost during *Create User*, the user may exist: look for its name before trying again."
-msgstr ""
+msgstr "Se a conexão se perde durante *Create User*, o usuário pode existir: procure o nome dele antes de tentar de novo."
 
 #: docs/c/operations/create-group.md
 msgid "Create Group (C)"
@@ -5151,15 +5151,15 @@ msgstr "Create Group (C)"
 
 #: docs/c/operations/create-group.md
 msgid "Makes a group with a name."
-msgstr ""
+msgstr "Cria um grupo com um nome."
 
 #: docs/c/operations/create-group.md
 msgid "Puts in the group a key that already exists, and lists who is in it. The membership is in the member, as a *Group Link* to the group: the group itself has no list."
-msgstr ""
+msgstr "Põe no grupo uma chave que já existe, e lista quem está nele. O pertencimento está no membro, como um *Group Link* para o grupo: o próprio grupo não tem lista."
 
 #: docs/c/operations/create-group.md
 msgid "A new key can be in the group from the start: give the same *Group Link* in the attributes of [Create](1)."
-msgstr ""
+msgstr "Uma chave nova pode estar no grupo desde o começo: dê o mesmo *Group Link* nos atributos de [Create](1)."
 
 #: docs/c/operations/create-credential.md
 msgid "Create Credential (C)"
@@ -5167,27 +5167,27 @@ msgstr "Create Credential (C)"
 
 #: docs/c/operations/create-credential.md
 msgid "Makes a password credential. The password comes from the environment, and never from the code."
-msgstr ""
+msgstr "Cria uma credencial de senha. A senha vem do ambiente, e nunca do código."
 
 #: docs/c/operations/create-credential.md
 msgid "A credential alone lets nobody in: link it to a user with [Create User](1)."
-msgstr ""
+msgstr "Uma credencial sozinha não deixa ninguém entrar: ligue-a a um usuário com [Create User](1)."
 
 #: docs/c/operations/create-credential.md
 msgid "Makes two stronger credentials: a certificate, for a program, and one-time passwords (TOTP), for a person with an application in the telephone."
-msgstr ""
+msgstr "Cria duas credenciais mais fortes: um certificado, para um programa, e senhas de uso único (TOTP), para uma pessoa com um aplicativo no telefone."
 
 #: docs/c/operations/create-credential.md
 msgid "The caller reads `created->unique_identifier.text` and frees `created` with `kmip_response_free`."
-msgstr ""
+msgstr "Quem chama lê `created->unique_identifier.text` e libera `created` com `kmip_response_free`."
 
 #: docs/c/operations/create-credential.md
 msgid "**Required.** *Credential Type* of the credential. Values of `CredentialType`."
-msgstr ""
+msgstr "**Obrigatório.** *Credential Type* da credencial. Valores de `CredentialType`."
 
 #: docs/c/operations/create-credential.md
 msgid "**Required.** The credential: a *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* or *Certificate*. An item whose tag is the type of the object."
-msgstr ""
+msgstr "**Obrigatório.** A credencial: um *Password Credential*, *Device Credential*, *Hashed Password Credential*, *OTP Credential* ou *Certificate*. Um item cuja tag é o tipo do objeto."
 
 #: docs/c/operations/server/put.md
 msgid "Put, sent by the server (C)"
@@ -5195,15 +5195,15 @@ msgstr "Put, enviada pelo servidor (C)"
 
 #: docs/c/operations/server/put.md
 msgid "A function that stores the key that the server sends. What it returns is the answer: 0 accepts. It is given to the library as `on_put` of a `kmip_handler` ([how to listen](1))."
-msgstr ""
+msgstr "Uma função que guarda a chave que o servidor envia. O que ela devolve é a resposta: 0 aceita. É dada à biblioteca como `on_put` de um `kmip_handler` ([como escutar](1))."
 
 #: docs/c/operations/server/put.md
 msgid "Takes only symmetric keys, and replaces the old key when the server says so. The old one is removed only after the new one is stored, so the program is never without a key."
-msgstr ""
+msgstr "Aceita só chaves simétricas, e substitui a chave antiga quando o servidor o diz. A antiga só é retirada depois que a nova está guardada, portanto o programa nunca fica sem uma chave."
 
 #: docs/c/operations/server/put.md
 msgid "**Required.** *Put Function*: whether the object is new or replaces another. Values of `PutFunction`."
-msgstr ""
+msgstr "**Obrigatório.** *Put Function*: se o objeto é novo ou substitui outro. Valores de `PutFunction`."
 
 #: docs/c/operations/server/notify.md
 msgid "Notify, sent by the server (C)"
