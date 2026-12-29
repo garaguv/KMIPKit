@@ -2827,139 +2827,139 @@ msgstr "接続での、それぞれの読み取りと書き込みと、TLS ハ�
 
 #: docs/java/settings.md
 msgid "How long to wait for the connection to open (TCP), each address of the host in turn."
-msgstr ""
+msgstr "接続が開くのを待つ時間（TCP）。ホストの各アドレスについて順に適用します。"
 
 #: docs/java/settings.md
 msgid "The longest a whole exchange may take: writing a request and reading its whole response. Opening the connection is not part of it. When it passes, the call fails with `TIMEOUT` and the connection is closed. One request can have its own: `Call.exchangeTimeout` ([a call](1))."
-msgstr ""
+msgstr "やり取り全体にかけてよい最長の時間: リクエストの書き出しと、レスポンス全体の読み取り。接続を開くことは含まれません。過ぎると、呼び出しは `TIMEOUT` で失敗し、接続は閉じられます。1 つのリクエストに独自のものを付けられます: `Call.exchangeTimeout`（[呼び出しの設定](1)）。"
 
 #: docs/java/settings.md
 msgid "How long `pool.get()` waits when every connection is in use, before throwing `POOL_TIMEOUT`."
-msgstr ""
+msgstr "すべての接続が使用中のときに、`pool.get()` が `POOL_TIMEOUT` をスローするまでどれだけ待つか。"
 
 #: docs/java/settings.md
 msgid "Which applies to what, and which wins:"
-msgstr ""
+msgstr "どれが何に適用され、どれが優先されるか:"
 
 #: docs/java/settings.md
 msgid "**Opening** the TCP connection waits `connectTimeout` when it is set, and `timeout` when it is not: the two never add up for this step. A host with several addresses gives each that long."
-msgstr ""
+msgstr "TCP 接続を **開くこと** は、`connectTimeout` を設定していればそれを、していなければ `timeout` を待ちます。この段階で 2 つが足されることは決してありません。複数のアドレスを持つホストでは、それぞれにその時間を使います。"
 
 #: docs/java/settings.md
 msgid "**The TLS handshake**, as a whole, has `timeout`, however its reads and writes are spread."
-msgstr ""
+msgstr "**TLS ハンドシェイク** 全体の時間は、読み書きがどのように分散していても `timeout` です。"
 
 #: docs/java/settings.md
 msgid "**Every exchange** waits `timeout` for each read and each write, over TLS and over HTTPS alike. It bounds each step, not the whole request: a server that answers slowly, but keeps answering, can take longer in total. A timeout is the kind `TIMEOUT`, and the request may have reached the server ([timeouts](1))."
-msgstr ""
+msgstr "**すべてのやり取り** は、TLS でも HTTPS でも、それぞれの読み取りと書き込みを `timeout` まで待ちます。制限するのは各段階で、リクエスト全体ではありません。遅くても応答し続けるサーバーでは、合計がより長くなることがあります。タイムアウトの種類は `TIMEOUT` で、リクエストがサーバーに届いた可能性があります（[タイムアウト](1)）。"
 
 #: docs/java/settings.md
 msgid "**`exchangeTimeout`** bounds the whole exchange: writing the request and reading its whole response, each read and write still within `timeout`. When it passes, the request fails with the kind `TIMEOUT`, and is sent again only as `retry` says. It is 120 seconds unless set: without a bound, a server that answers a few bytes at a time could stretch a request for as long as each read stays within `timeout`. A negative duration sets no bound."
-msgstr ""
+msgstr "**`exchangeTimeout`** は、やり取り全体を制限します: リクエストの書き出しと、レスポンス全体の読み取り。それぞれの読み取りと書き込みには、引き続き `timeout` が適用されます。過ぎると、リクエストは種類 `TIMEOUT` で失敗し、`retry` が示すとおりにだけ再送されます。設定しなければ 120 秒です。制限がなければ、数バイトずつ応答するサーバーは、各読み取りが `timeout` に収まる限り、リクエストを長引かせられます。負の期間では、制限がなくなります。"
 
 #: docs/java/settings.md
 msgid "**A retry** (`retry(Retry)`) is a new attempt with the same timeouts; the delays of the retry are added between attempts."
-msgstr ""
+msgstr "**再試行**（`retry(Retry)`）は、同じタイムアウトを使う新しい試みです。試みの間に、再試行の待ち時間が加わります。"
 
 #: docs/java/settings.md
 msgid "**`poolWait`** is only the wait for a free connection of a `Pool` or `AsyncPool`, before any of the above; a request then has its own timeouts."
-msgstr ""
+msgstr "**`poolWait`** は、上のどれよりも前の、`Pool` または `AsyncPool` の空いている接続を待つ時間だけです。その後、リクエストには自身のタイムアウトがあります。"
 
 #: docs/java/settings.md
 msgid "These are settings of the connection: a `Call` or a profile does not change them. There is one of each, here; the Rust library's two places for the same timeout (`ClientBuilder` and `TlsConfig`) are one in Java."
-msgstr ""
+msgstr "これらは接続の設定で、`Call` やプロファイルでは変わりません。それぞれ、ここに 1 つだけあります。Rust ライブラリで同じタイムアウトを指定する 2 つの場所（`ClientBuilder` と `TlsConfig`）は、Java では 1 つです。"
 
 #: docs/java/settings.md
 msgid "A `Duration` here means:"
-msgstr ""
+msgstr "ここでの `Duration` の意味:"
 
 #: docs/java/settings.md
 msgid "Negative (`Duration.ofSeconds(-1)`)"
-msgstr ""
+msgstr "負の値（`Duration.ofSeconds(-1)`）"
 
 #: docs/java/settings.md
 msgid "Waits forever (`exchangeTimeout`: no bound beyond `timeout`)."
-msgstr ""
+msgstr "無制限に待ちます（`exchangeTimeout`: `timeout` のほかに制限なし）。"
 
 #: docs/java/settings.md
 msgid "Waits forever."
-msgstr ""
+msgstr "無制限に待ちます。"
 
 #: docs/java/settings.md
 msgid "Refused with `IllegalArgumentException`: every read would fail at once."
-msgstr ""
+msgstr "すべての読み取りがすぐに失敗してしまうので、`IllegalArgumentException` で拒否されます。"
 
 #: docs/java/settings.md
 msgid "Less than a millisecond"
-msgstr ""
+msgstr "1 ミリ秒未満"
 
 #: docs/java/settings.md
 msgid "When a request is sent again after the connection failed."
-msgstr ""
+msgstr "接続が失敗した後、いつリクエストを再送するか。"
 
 #: docs/java/settings.md
 msgid "null: one attempt"
-msgstr ""
+msgstr "null: 1 回だけ試す"
 
 #: docs/java/settings.md
 msgid "How many more times `Client.connect` (and a pool, when it opens a connection) tries to open the first connection, and the waits: for a server that is starting or restarting ([connecting to a server that is not ready](1)). `also` means nothing here."
-msgstr ""
+msgstr "`Client.connect`（と、接続を開くときのプール）が、最初の接続を開くことをあと何回試すかと、その待ち時間: 起動中または再起動中のサーバーのためのものです（[準備ができていないサーバーへの接続](1)）。ここでは `also` に意味はありません。"
 
 #: docs/java/settings.md
 msgid "null: none"
-msgstr ""
+msgstr "null: なし"
 
 #: docs/java/settings.md
 msgid "`Retry` is a record: `new Retry(attempts, delay, backoff, maxDelay, also)`, or `Retry.of(attempts, delay)` for the usual case."
-msgstr ""
+msgstr "`Retry` はレコードです: `new Retry(attempts, delay, backoff, maxDelay, also)`、または普通の場合の `Retry.of(attempts, delay)`。"
 
 #: docs/java/settings.md
 msgid "Component"
-msgstr ""
+msgstr "コンポーネント"
 
 #: docs/java/settings.md
 msgid "How many more times, at most. 0 is never, and then saying anything else is refused."
-msgstr ""
+msgstr "最大で、あと何回試すか。0 では再試行せず、その場合、ほかのものを指定すると拒否されます。"
 
 #: docs/java/settings.md
 msgid "The wait before the first repetition. `Duration.ZERO` for none, and less than a millisecond is one; null is refused."
-msgstr ""
+msgstr "最初に繰り返す前の待ち時間。待たない場合は `Duration.ZERO`、1 ミリ秒未満は 1 ミリ秒になります。null は拒否されます。"
 
 #: docs/java/settings.md
 msgid "2 with `Retry.of`"
-msgstr ""
+msgstr "`Retry.of` では 2"
 
 #: docs/java/settings.md
 msgid "By how much the wait is multiplied each time. 1 waits the same every time; 0 is refused."
-msgstr ""
+msgstr "待ち時間に毎回掛ける倍率。1 なら、毎回同じ時間を待ちます。0 は拒否されます。"
 
 #: docs/java/settings.md
 msgid "null, which means 30 seconds"
-msgstr ""
+msgstr "null。30 秒を意味する"
 
 #: docs/java/settings.md
 msgid "The longest wait, however much it has grown. `Duration.ZERO`, from 1.5.0 on, is no wait, whatever `delay` says (it was 1 ms), and less than a millisecond is one."
-msgstr ""
+msgstr "どれだけ増えても超えない、最長の待ち時間。1.5.0 以降、`Duration.ZERO` では、`delay` の指定にかかわらず待ちません（以前は 1 ms でした）。1 ミリ秒未満は 1 ミリ秒になります。"
 
 #: docs/java/settings.md
 msgid "an empty list"
-msgstr ""
+msgstr "空のリスト"
 
 #: docs/java/settings.md
 msgid "Operations (`io.github.kmipkit.spec.Operation`) sent again besides those that only read."
-msgstr ""
+msgstr "読み取るだけのもののほかに再送する操作（`io.github.kmipkit.spec.Operation`）。"
 
 #: docs/java/settings.md
 msgid "A negative number or duration is refused with `IllegalArgumentException`. What is sent again by default, and why nothing else is, is in [connections.md](1)."
-msgstr ""
+msgstr "負の数または期間は `IllegalArgumentException` で拒否されます。デフォルトで何が再送され、ほかがなぜ再送されないかは、[connections.md](1) にあります。"
 
 #: docs/java/settings.md
 msgid "Whether the connection stays open between requests, or one is opened and closed for each (`PER_REQUEST`)."
-msgstr ""
+msgstr "リクエストの間も接続を開いたままにするか、リクエストごとに開いて閉じるか（`PER_REQUEST`）。"
 
 #: docs/java/settings.md
 msgid "The path of those requests. It turns HTTPS on by itself."
-msgstr ""
+msgstr "それらのリクエストのパス。これだけで HTTPS が有効になります。"
 
 #: docs/java/settings.md
 msgid "`TTLV`, `JSON` or `XML`."
@@ -2967,63 +2967,63 @@ msgstr "`TTLV`、`JSON`、または `XML`。"
 
 #: docs/java/settings.md
 msgid "The size of a pool is the second argument of `Pool.open(options, size)` and `AsyncPool.open(options, size)`; the executor on which an asynchronous pool's futures complete, the third of `AsyncPool.open(options, size, executor)` (`ForkJoinPool.commonPool()` if not given)."
-msgstr ""
+msgstr "プールのサイズは、`Pool.open(options, size)` と `AsyncPool.open(options, size)` の 2 つ目の引数です。非同期プールの future を完了させるエグゼキューターは、`AsyncPool.open(options, size, executor)` の 3 つ目の引数です（指定しなければ `ForkJoinPool.commonPool()`）。"
 
 #: docs/java/settings.md
 msgid "The KMIP versions the client may agree on with the server: the first of the server's list, its order of preference, that is one of them."
-msgstr ""
+msgstr "クライアントがサーバーと合意してよい KMIP バージョン。サーバーのリスト（サーバーの優先順）のうち、この中にある最初のものになります。1 つしかない場合も、サーバーに問い合わせます。"
 
 #: docs/java/settings.md
 msgid "The largest response read, in bytes. 0 is the default."
-msgstr ""
+msgstr "読み取る最大のレスポンス（バイト数）。0 はデフォルトです。"
 
 #: docs/java/settings.md
 msgid "The most deeply nested response read. 0 is the default. At most 128: more is taken as 128, so that no message can overflow the stack of the thread that reads it."
-msgstr ""
+msgstr "読み取るレスポンスの最も深いネスト。0 はデフォルトです。最大は 128 です。それより大きい値は 128 とみなされるので、読み取るスレッドのスタックをあふれさせるメッセージはありえません。"
 
 #: docs/java/settings.md
 msgid "The oldest TLS accepted: `TLS_1_2` or `TLS_1_3`."
-msgstr ""
+msgstr "受け入れる最も古い TLS: `TLS_1_2` または `TLS_1_3`。"
 
 #: docs/java/settings.md
 msgid "The newest TLS offered: `TLS_1_2` to see whether a server accepts TLS 1.2."
-msgstr ""
+msgstr "提示する最も新しい TLS: サーバーが TLS 1.2 を受け入れるかどうかを調べるには `TLS_1_2`。"
 
 #: docs/java/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `client.tlsDetails()` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "提示する鍵交換グループ。OpenSSL の形式です（`\"X25519MLKEM768:x25519\"`）。どれに合意したかは `client.tlsDetails()` で分かります（[耐量子の TLS](1)）。"
 
 #: docs/java/settings.md
 msgid "Where KMIP servers differ, the default is what KMIP says ([interop.md](1)). What a known server needs is its **profile**; what the options say comes before the profile, and what a call or a batch says comes before the options ([profiles.md](2), the same in every language):"
-msgstr ""
+msgstr "KMIP サーバーによって異なる点では、デフォルトは KMIP が定めるものです（[interop.md](1)）。既知のサーバーに必要なものは、その **プロファイル** です。オプションの指定はプロファイルより、呼び出しまたはバッチの指定はオプションより優先されます（すべての言語で同じです。[profiles.md](2)）。"
 
 #: docs/java/settings.md
 msgid "`Profile.find(product, version)` finds the profile of a product, named as people name it (`\"Cosmian KMS\"`, in any case) or by its name, in lower case with `_` between its words (`\"cosmian_kms\"`), at one version. A version the profile was not prepared for throws `KmipException` of kind `INVALID_ARGUMENT`, whose message names the versions it knows: a newer server may have fixed what the profile works around, or broken something else, so only the program can decide to use the profile of another version. `profile.product()` and `profile.version()` are what was found, with the product's own name whatever name was given (`\"Cosmian KMS\"` for `\"cosmian_kms\"`); `toString()` is `\"Cosmian KMS 5.30.0\"`."
-msgstr ""
+msgstr "`Profile.find(product, version)` は、あるバージョンの製品のプロファイルを、人が使う名前（`\"Cosmian KMS\"`。大文字と小文字は区別しない）、または語の間を `_` でつないだ小文字の名前（`\"cosmian_kms\"`）で見つけます。プロファイルが用意されていないバージョンでは、種類 `INVALID_ARGUMENT` の `KmipException` がスローされ、メッセージが知っているバージョンを示します。新しいサーバーでは、プロファイルが回避していることが修正されているかもしれず、ほかの何かが壊れているかもしれないので、別のバージョンのプロファイルを使うと決められるのは、プログラムだけです。`profile.product()` と `profile.version()` は見つかったもので、どの名前を渡しても製品自身の名前です（`\"cosmian_kms\"` では `\"Cosmian KMS\"`）。`toString()` は `\"Cosmian KMS 5.30.0\"` です。"
 
 #: docs/java/settings.md
 msgid "What a profile is, a program can read: every one of them, what each sets and why (the fields of the note the library keeps with each setting, [profiles.md](1)). Which one a server needs, the server can be asked (`client.detectProfile()`, only a suggestion), and a profile the library does not have is loaded from its file (`Profile.fromFile(path, version)`): both are in [connecting](2)."
-msgstr ""
+msgstr "プロファイルが何であるかは、プログラムも読み取れます: すべてのプロファイルと、それぞれが何をなぜ設定するか（ライブラリがそれぞれの設定とともに持つ注記のフィールド、[profiles.md](1)）。サーバーにどれが必要かはサーバーに尋ねられ（`client.detectProfile()`、提案だけ）、ライブラリにないプロファイルはファイルから読み込みます（`Profile.fromFile(path, version)`）。どちらも[接続](2)にあります。"
 
 #: docs/java/settings.md
 msgid "Every profile the library has, one per product and version: the built-in ones, then those [loaded](1), as they are when it is called."
-msgstr ""
+msgstr "呼び出した時点でライブラリにある、製品とバージョンごとに 1 つの、すべてのプロファイル: 組み込みのもの、次に[読み込んだ](1)もの。"
 
 #: docs/java/settings.md
 msgid "The product in lower case with `_` between its words, which `find` also accepts, and the name of its function in Rust for a built-in one: `\"cosmian_kms\"`."
-msgstr ""
+msgstr "語の間を `_` でつないだ小文字の製品名。`find` も受け取り、組み込みのものでは Rust の関数の名前でもあります: `\"cosmian_kms\"`。"
 
 #: docs/java/settings.md
 msgid "Whether it is built into the library (false: loaded), and where what it sets was measured (the `source` of its file)."
-msgstr ""
+msgstr "ライブラリに組み込みかどうか（false: 読み込んだもの）と、設定するものをどこで測定したか（ファイルの `source`）。"
 
 #: docs/java/settings.md
 msgid "How the server says it is the product, in its answer to *Query*: a `Profile.Identifies` (`vendorIdentification()`, `serverName()`, `productName()`, `versionFrom()`), or null if the profile cannot be detected."
-msgstr ""
+msgstr "*Query* への応答で、サーバーが自身をその製品であるとどう示すか: `Profile.Identifies`（`vendorIdentification()`、`serverName()`、`productName()`、`versionFrom()`）。プロファイルを検出できなければ null。"
 
 #: docs/java/settings.md
 msgid "The product the connection is told, at the profile's version (`Vendor.of(\"Cosmian KMS\", 5, 30, 0)`), or null if the library has no extensions of it."
-msgstr ""
+msgstr "プロファイルのバージョンで、接続に宣言される製品（`Vendor.of(\"Cosmian KMS\", 5, 30, 0)`）。ライブラリにその拡張がなければ null。"
 
 #: docs/java/settings.md
 msgid "What it sets: a list of `Profile.Entry`, each `setting()` (`\"mask_names\"`), `value()` (the constant: `MaskNames.NUMBER`), `since()` and `until()` (the versions that need it; `until()` null for every later one the profile knows), and `note()`: a `Profile.Note` with `date()`, `change()`, `reason()`, `standard()` and `tested()`."
@@ -3031,15 +3031,15 @@ msgstr ""
 
 #: docs/java/settings.md
 msgid "The same as one [`Settings`](1), null where it says nothing."
-msgstr ""
+msgstr "同じものを 1 つの [`Settings`](1) で。指定がないところは null。"
 
 #: docs/java/settings.md
 msgid "What it says of the agreement on the version, or null."
-msgstr ""
+msgstr "バージョンの合意についての指定、または null。"
 
 #: docs/java/settings.md
 msgid "The settings below that one product at one version needs; the product is also told, as `vendor` would ([profiles.md](1))."
-msgstr ""
+msgstr "あるバージョンの 1 つの製品に必要な、下の設定。`vendor` と同じように、製品も宣言されます（[profiles.md](1)）。"
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether enumeration values are written by name or in hexadecimal (`HEXADECIMAL`). Both are always read."
@@ -3047,79 +3047,79 @@ msgstr ""
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether a mask is written by the names of its bits (`\"Encrypt\\|Decrypt\"`) or as its number (`NUMBER`: `12`). Both are always read."
-msgstr ""
+msgstr "JSON と XML で、マスクをビットの名前（`\"Encrypt\\|Decrypt\"`）で書くか、数値（`NUMBER`: `12`）で書くか。読み取りでは常に両方を受け付けます。"
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether KMIP's tags are written by name or in hexadecimal (`HEXADECIMAL`: `\"0x420001\"`)."
-msgstr ""
+msgstr "JSON と XML で、KMIP のタグを名前で書くか、16 進数（`HEXADECIMAL`: `\"0x420001\"`）で書くか。"
 
 #: docs/java/settings.md
 msgid "In JSON, whether Integer, Long Integer, Interval, Date-Time Extended and Boolean values are JSON numbers or hexadecimal strings (`HEXADECIMAL`)."
-msgstr ""
+msgstr "JSON で、Integer、Long Integer、Interval、Date-Time Extended、Boolean の値を、JSON の数値で書くか、16 進数の文字列（`HEXADECIMAL`）で書くか。"
 
 #: docs/java/settings.md
 msgid "In JSON, whether Date-Time values are ISO 8601 text or hexadecimal (`HEXADECIMAL`)."
-msgstr ""
+msgstr "JSON で、Date-Time の値を ISO 8601 のテキストで書くか、16 進数（`HEXADECIMAL`）で書くか。"
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether a structure says its type (`WRITTEN`)."
-msgstr ""
+msgstr "JSON と XML で、構造体に型を付けて書くかどうか（`WRITTEN`）。"
 
 #: docs/java/settings.md
 msgid "In XML, whether the message is in `urn:oasis:tc:kmip:xmlns` (`WRITTEN`)."
-msgstr ""
+msgstr "XML で、メッセージを `urn:oasis:tc:kmip:xmlns` に入れるかどうか（`WRITTEN`）。"
 
 #: docs/java/settings.md
 msgid "Whether a response in JSON or XML may also use a name that differs from KMIP's only in underscores or in upper and lower case, or a short hexadecimal number (`STRICT`: only the forms of the Profiles)."
-msgstr ""
+msgstr "JSON または XML のレスポンスで、KMIP の名前とアンダースコアまたは大文字と小文字だけが異なる名前や、短い 16 進数も認めるかどうか（`STRICT`: Profiles の形式だけ）。"
 
 #: docs/java/settings.md
 msgid "What happens to a response with an attribute that is not as KMIP defines it: the response fails, or (`KEEP`) is read without it, and the attribute is in `response.unreadAttributes()`."
-msgstr ""
+msgstr "KMIP の定義どおりでない属性を含むレスポンスをどう扱うか: レスポンスを失敗とするか、（`KEEP` では）その属性を除いて読み取り、属性を `response.unreadAttributes()` に入れます。"
 
 #: docs/java/settings.md
 msgid "Whether an answer to *Discover Versions* that cannot be read is a refusal of that version (the next is tried) or ends the agreement (`ONLY_REFUSALS`). The connection's only: the version is agreed once."
-msgstr ""
+msgstr "読み取れない *Discover Versions* のレスポンスを、そのバージョンの拒否とみなすか（次を試す）、合意を終わらせるか（`ONLY_REFUSALS`）。バージョンの合意は 1 回だけなので、接続だけの設定です。"
 
 #: docs/java/settings.md
 msgid "Which product the server is. It adds one: call it once per product ([vendor extensions](1))."
-msgstr ""
+msgstr "サーバーがどの製品か。1 つを追加するので、製品ごとに 1 回呼び出してください（[ベンダー拡張](1)）。"
 
 #: docs/java/settings.md
 msgid "In JSON and XML, whether a vendor's items are written in hexadecimal or by the product's names (`BY_NAME`)."
-msgstr ""
+msgstr "JSON と XML で、ベンダーのアイテムを 16 進数で書くか、製品の名前（`BY_NAME`）で書くか。"
 
 #: docs/java/settings.md
 msgid "Whether a response to an operation on one object (Get, Activate, Revoke, Destroy, Encrypt, Decrypt, Sign, Get Attributes...) must carry the *Unique Identifier* its request named, as KMIP says: one about another object fails with `INVALID_RESPONSE`. A request with no identifier that goes on with a multi-part operation (it has a *Correlation Value*) is not compared: its key is the one of the operation it continues. `OFF` does not compare it, for a server known to write identifiers in a form of its own. Nothing changes on the wire, and no profile sets it ([decision 0029](1))."
-msgstr ""
+msgstr "1 つのオブジェクトに対する操作（Get、Activate、Revoke、Destroy、Encrypt、Decrypt、Sign、Get Attributes など）のレスポンスが、KMIP の定めるとおり、リクエストが示した *Unique Identifier* を持たなければならないかどうか。別のオブジェクトについてのものは `INVALID_RESPONSE` で失敗します。複数パートの操作を続ける（*Correlation Value* を持つ）、識別子のないリクエストは比較されません。その鍵は、続けている操作のものです。`OFF` は、識別子を独自の形で書くと分かっているサーバーのために、比較をやめます。送信されるものは何も変わらず、これを設定するプロファイルはありません（[決定 0029](1)）。"
 
 #: docs/java/settings.md
 msgid "Sets the eleven settings above that are not `profile`, `negotiation` or `vendor` at once, from one [`Settings`](1), and [`keepUnreadAnswer`](2): what it says over what was set."
-msgstr ""
+msgstr "1 つの [`Settings`](1) から、上の設定のうち `profile`、`negotiation`、`vendor` ではない 11 と、[`keepUnreadAnswer`](2) を一度に設定します: 指定しているものは、前に設定したものより優先されます。"
 
 #: docs/java/settings.md
 msgid "The default of each is what applies when neither a call, nor the options, nor the profile says anything; null leaves it to the next level. Each value is an enum with the number the C ABI gives it (`MaskNames.NUMBER.number()`, `MaskNames.of(2)`). Over TTLV only `unreadableAttributes`, `identifierCheck` and [`keepUnreadAnswer`](1) change anything: TTLV has one form."
-msgstr ""
+msgstr "それぞれのデフォルトは、呼び出し、オプション、プロファイルのどれも指定していない場合に適用されるものです。null では、次のレベルに任せます。それぞれの値は、C ABI での番号を持つ enum です（`MaskNames.NUMBER.number()`、`MaskNames.of(2)`）。TTLV で何かを変えるのは `unreadableAttributes`、`identifierCheck`、[`keepUnreadAnswer`](1) だけです。TTLV の形は 1 つです。"
 
 #: docs/java/settings.md
 msgid "`Settings` holds the twelve settings that a connection, a call and a batch share (all of the table above but `profile`, `negotiation` and `vendor`, and [`keepUnreadAnswer`](1); no profile sets it or `identifierCheck`), for a program that reads them from its configuration or passes them around. It is immutable: `new Settings()` says nothing, and each wither returns a new value; the getters of the same names (`maskNames()`) give the value or null."
-msgstr ""
+msgstr "`Settings` は、設定から読み取るか、受け渡すプログラムのために、接続、呼び出し、バッチが共有する 12 の設定を持ちます（上の表の `profile`、`negotiation`、`vendor` を除くすべてと、[`keepUnreadAnswer`](1)。それと `identifierCheck` を設定するプロファイルはありません）。不変です。`new Settings()` は何も指定せず、それぞれの設定メソッドは新しい値を返します。同じ名前のゲッター（`maskNames()`）は、値または null を返します。"
 
 #: docs/java/settings.md
 msgid "Set what the settings say over what was set; what they do not say stays."
-msgstr ""
+msgstr "設定が指定するものを、前に設定したものより優先して設定します。指定しないものは以前のままです。"
 
 #: docs/java/settings.md
 msgid "These settings, and those of `fallback` for what these do not say."
-msgstr ""
+msgstr "これらの設定と、指定しないものについては `fallback` の設定。"
 
 #: docs/java/settings.md
 msgid "The connection's, later ([below](1))."
-msgstr ""
+msgstr "後からの、接続の設定（[下記](1)）。"
 
 #: docs/java/settings.md
 msgid "A function told about every exchange, reconnection and retry ([diagnostics](1))."
-msgstr ""
+msgstr "すべてのやり取り、再接続、再試行を伝えられる関数（[診断](1)）。"
 
 #: docs/java/settings.md
 msgid "A function asked about every request before it leaves: send it, refuse it, or send it with fields added ([checking requests](1))."
@@ -3127,135 +3127,135 @@ msgstr ""
 
 #: docs/java/settings.md
 msgid "null: off"
-msgstr ""
+msgstr "null: 無効"
 
 #: docs/java/settings.md
 msgid "Keeps up to this many bytes of an answer that arrived whole and cannot be read in the exception, for `unreadAnswer()` ([below](1)). 0 keeps nothing. It can hold secrets."
-msgstr ""
+msgstr "全体が届いたが読み取れないレスポンスのうち、最大でこのバイト数を、`unreadAnswer()` のために例外に保持します（[下記](1)）。0 では何も保持しません。シークレットを含むことがあります。"
 
 #: docs/java/settings.md
 msgid "When an answer arrives whole and cannot be read (TTLV that is not valid, JSON or XML that is not KMIP), the exception says where and what was found, and nobody sees the answer: the trace is made of messages that were read, and `sendRaw` fails the same way. `keepUnreadAnswer(bytes)` keeps its start in the exception, where `error.unreadAnswer()` gives it ([exceptions](1)):"
-msgstr ""
+msgstr "レスポンス全体が届いても読み取れない場合（有効ではない TTLV、KMIP ではない JSON または XML）、例外はどこで何が見つかったかを示しますが、レスポンスは見えません。トレースは読み取れたメッセージから作られ、`sendRaw` も同じように失敗します。`keepUnreadAnswer(bytes)` は、その先頭を例外に保持し、`error.unreadAnswer()` で得られます（[例外](1)）。"
 
 #: docs/java/settings.md
 msgid "null (the default)"
-msgstr ""
+msgstr "null（デフォルト）"
 
 #: docs/java/settings.md
 msgid "What the next level says; at the connection, nothing."
-msgstr ""
+msgstr "次のレベルが示すもの。接続では、なし。"
 
 #: docs/java/settings.md
 msgid "Nothing, whatever the connection says: how a call turns it off."
-msgstr ""
+msgstr "接続の指定にかかわらず、なし。呼び出しで無効にする方法です。"
 
 #: docs/java/settings.md
 msgid "A number of bytes"
-msgstr ""
+msgstr "バイト数"
 
 #: docs/java/settings.md
 msgid "Up to that many, the start of the answer. More than `UnreadAnswer.MAX` (1 MiB) keeps 1 MiB."
-msgstr ""
+msgstr "最大でその数の、レスポンスの先頭。`UnreadAnswer.MAX`（1 MiB）を超えると、1 MiB を保持します。"
 
 #: docs/java/settings.md
 msgid "Negative"
-msgstr ""
+msgstr "負の値"
 
 #: docs/java/settings.md
 msgid "Refused: `IllegalArgumentException`."
-msgstr ""
+msgstr "拒否: `IllegalArgumentException`。"
 
 #: docs/java/settings.md
 msgid "It is off by default, and no profile turns it on, because the answer can hold secrets: a key the server sent, a password. Keeping it is a decision for someone diagnosing a server, not a property of the server. It applies to every answer read: those of the operations and of `send`, of `sendRaw`, of a batch, of an `AsyncPool`, and of the agreement on the version when connecting (with `negotiation(Negotiation.ONLY_REFUSALS)` an answer to *Discover Versions* that cannot be read fails the connection, and keeps it). A call, a batch and `Client.setSettings` say it over the connection; `client.settings().keepUnreadAnswer()` reads it back (null, 0 or the number). What is kept, and what never shows it, is in [secrets](1)."
-msgstr ""
+msgstr "レスポンスは、サーバーが送った鍵やパスワードなどのシークレットを含むことがあるので、デフォルトでは無効で、有効にするプロファイルもありません。保持することは、サーバーの性質ではなく、サーバーを診断する人の判断です。読み取るすべてのレスポンスに適用されます: 操作と `send`、`sendRaw`、バッチ、`AsyncPool`、接続時のバージョンの合意のもの（`negotiation(Negotiation.ONLY_REFUSALS)` では、読み取れない *Discover Versions* のレスポンスは接続を失敗させ、保持されます）。呼び出し、バッチ、`Client.setSettings` の指定は、接続のものより優先されます。`client.settings().keepUnreadAnswer()` で読み返せます（null、0、または数）。何を保持し、何が決してそれを示さないかは、[シークレット](1)にあります。"
 
 #: docs/java/settings.md
 msgid "Unless its logs are turned on ([from the program, or with `KMIPKIT_LOG` or `-Dkmipkit.log`](1)), the library writes nothing anywhere by itself: no standard output, no file. The one exception is the message of a panic of the library (a defect), on standard error ([safety](2)). It reads no system property and no environment variable to decide how to connect; OpenSSL reads its own (`SSL_CERT_FILE`, `SSL_CERT_DIR`) to find the system's authorities. (Finding the native library is the binding's own business, and does read one of each: [install](3).)"
-msgstr ""
+msgstr "ログを有効にしない限り（[プログラムから、または `KMIPKIT_LOG` か `-Dkmipkit.log` で](1)）、ライブラリが自分でどこかに何かを書くことはありません。標準出力にも、ファイルにも書きません。唯一の例外は、標準エラーに出るライブラリのパニック（欠陥）のメッセージです（[安全性](2)）。どう接続するかを決めるために、システムプロパティや環境変数を読み取ることはありません。OpenSSL は、システムの認証局を見つけるために自身のもの（`SSL_CERT_FILE`、`SSL_CERT_DIR`）を読み取ります。（ネイティブライブラリを見つけるのはバインディング自身の仕事で、それぞれ 1 つを読み取ります: [インストール](3)。）"
 
 #: docs/java/settings.md
 msgid "After `Client.connect`, these change the client from now on; a call or a batch still says otherwise for its own message. What belongs to the connection itself (TLS, the transport, the encoding, the version and `negotiation`) does not change."
-msgstr ""
+msgstr "`Client.connect` の後、これらは以後のクライアントを変えます。呼び出しまたはバッチは、引き続き自身のメッセージについて別の指定ができます。接続自体に属するもの（TLS、トランスポート、エンコーディング、バージョン、`negotiation`）は変わりません。"
 
 #: docs/java/settings.md
 msgid "The settings of how the library behaves with a server: what it says over what the client had (its options, their profile, what it was told since); what it does not say stays."
-msgstr ""
+msgstr "サーバーに対するライブラリの動作の設定: 指定するものは、クライアントがそれまで持っていたもの（オプション、そのプロファイル、以後に指定したもの）より優先されます。指定しないものは以前のままです。"
 
 #: docs/java/settings.md
 msgid "The settings of the connection: what it was told, and its profile's where it was told nothing. Null in it is the standard."
-msgstr ""
+msgstr "接続の設定: 指定されたものと、指定がないところではプロファイルのもの。null は標準を意味します。"
 
 #: docs/java/settings.md
 msgid "Stops sending a credential: every one equal to the item given is removed, added this way or given in the options. Returns whether there was one."
-msgstr ""
+msgstr "認証情報の送信をやめます。この方法で追加したものでも、オプションで渡したものでも、渡されたアイテムと等しいものがすべて取り除かれます。あったかどうかを返します。"
 
 #: docs/java/settings.md
 msgid "One more product the server is, as the option `vendor` says from the start: a request that uses what its version does not have fails without being sent, and from now on its names in JSON and XML (tags, enumerations...) are written and read as that product does."
-msgstr ""
+msgstr "最初から指定するオプション `vendor` と同じように、サーバーがどの製品であるかを、さらに 1 つ追加します。そのバージョンにないものを使うリクエストは、送信されずに失敗し、以後、JSON と XML でのその名前（タグ、列挙型など）を、その製品と同じように書き、読み取ります。"
 
 #: docs/java/settings.md
 msgid "As the option; the same as `setSettings(new Settings().unreadableAttributes(..))`."
-msgstr ""
+msgstr "オプションと同じもので、`setSettings(new Settings().unreadableAttributes(..))` と同じです。"
 
 #: docs/java/settings.md
 msgid "Another trace function, or null for none."
-msgstr ""
+msgstr "別のトレース関数。null ではなし。"
 
 #: docs/java/settings.md
 msgid "Another request hook, or null for none ([checking requests](1))."
-msgstr ""
+msgstr "別のリクエストフック。null ではなし（[リクエストの検査](1)）。"
 
 #: docs/java/settings.md
 msgid "A client is used by one call at a time: a change waits for a call another thread is making on it to end, and applies to the calls that start after. On a client lent by a `Pool` the changes last until it is closed, which gives it back: the pool lends the connection again with its own options. A `Pool` has nothing to change once made, since all its threads share it: a request that needs other settings says so with a `Call` ([concurrency](1)). An `AsyncPool` has the methods of this table; they do not wait, and change it for every thread ([changing the pool](2))."
-msgstr ""
+msgstr "クライアントは、一度に 1 つの呼び出しが使います。変更は、別のスレッドがそれで行っている呼び出しが終わるのを待ち、その後に始まる呼び出しに適用されます。`Pool` が貸し出したクライアントでは、変更は、閉じてプールに戻すまで有効です。プールは、自身のオプションで接続をもう一度貸し出します。すべてのスレッドが共有するので、`Pool` には作った後に変えるものはありません。別の設定が必要なリクエストは、`Call` で指定します（[並行性](1)）。`AsyncPool` には、この表のメソッドがあります。待つことはなく、すべてのスレッドについて変えます（[プールの変更](2)）。"
 
 #: docs/java/settings.md
 msgid "`Call` is what one request is sent with besides its fields (`client.send(request, call)`; also `validateRequest`, `previewRequest`, `sendRaw`, and the same methods of `AsyncPool`)."
-msgstr ""
+msgstr "`Call` は、1 つのリクエストをフィールドのほかに何とともに送るかです（`client.send(request, call)`。`validateRequest`、`previewRequest`、`sendRaw` と、`AsyncPool` の同じメソッドも）。"
 
 #: docs/java/settings.md
 msgid "Whether the server may perform the request later: a value of `AsynchronousIndicator` ([asynchronous operations](1))."
-msgstr ""
+msgstr "サーバーがリクエストを後で実行してよいかどうか: `AsynchronousIndicator` の値（[非同期操作](1)）。"
 
 #: docs/java/settings.md
 msgid "A vendor's field, sent after the request's own. Call it once per field ([vendor extensions](1))."
-msgstr ""
+msgstr "リクエスト自身のフィールドの後に送る、ベンダーのフィールド。フィールドごとに 1 回呼び出してください（[ベンダー拡張](1)）。"
 
 #: docs/java/settings.md
 msgid "As the option of the same name, for this request only."
-msgstr ""
+msgstr "同じ名前のオプションと同じもので、このリクエストだけに適用されます。"
 
 #: docs/java/settings.md
 msgid "The same, for the response to this request."
-msgstr ""
+msgstr "同じもので、このリクエストへのレスポンスのためのもの。"
 
 #: docs/java/settings.md
 msgid "How many bytes of an answer to this request that cannot be read the exception keeps; 0 keeps nothing, over the connection ([above](1)). It can hold secrets."
-msgstr ""
+msgstr "このリクエストへの読み取れないレスポンスを、例外が何バイト保持するか。接続の指定より優先され、0 では何も保持しません（[上記](1)）。シークレットを含むことがあります。"
 
 #: docs/java/settings.md
 msgid "The longest the exchange of this request may take, instead of the option `exchangeTimeout`; negative: no limit. When it passes the call fails with `TIMEOUT` and the connection is closed; the server may still do what was asked. Over a transport of the program's own (`Client.over`) the call fails before anything is sent, unless the transport has `limitNextExchange`. An `AsyncPool` over one (`AsyncPool.over`) does limit it."
-msgstr ""
+msgstr "オプション `exchangeTimeout` の代わりの、このリクエストのやり取りにかけてよい最長の時間。負の値: 制限なし。過ぎると、呼び出しは `TIMEOUT` で失敗し、接続は閉じられます。求めたことを、サーバーが行う可能性はまだあります。プログラム独自のトランスポート（`Client.over`）では、トランスポートに `limitNextExchange` がない限り、呼び出しは何かを送信する前に失敗します。その上の `AsyncPool`（`AsyncPool.over`）は、制限します。"
 
 #: docs/java/settings.md
 msgid "One more *Message Extension*. What a vendor lets a client say of a request beside its payload ([vendors.md](1)). A batch refuses them: `Batch.messageExtensions` gives them to one request. From 1.5.0 on."
-msgstr ""
+msgstr "*Message Extension* をもう 1 つ。ペイロードとは別に、リクエストについてクライアントが伝えられるようベンダーが定めたもの（[vendors.md](1)）。バッチでは拒否されます。`Batch.messageExtensions` を使うと、1 つのリクエストに付けられます。1.5.0 以降。"
 
 #: docs/java/settings.md
 msgid "Sets the twelve of `Settings` at once (the rows above from `tagNames` to `identifierCheck`), from one [`Settings`](1): what it says over what the call said."
-msgstr ""
+msgstr "1 つの [`Settings`](1) から、`Settings` の 12（上の `tagNames` から `identifierCheck` までの行）を一度に設定します: 指定するものは、呼び出しに前に指定したものより優先されます。"
 
 #: docs/java/settings.md
 msgid "A call cannot change what belongs to the connection, which every call shares: TLS, the transport, the encoding, and the agreement on the version (`negotiation`)."
-msgstr ""
+msgstr "すべての呼び出しが共有する、接続に属するものは、呼び出しでは変えられません: TLS、トランスポート、エンコーディング、バージョンの合意（`negotiation`）。"
 
 #: docs/java/settings.md
 msgid "A `Batch` is one message, and takes the settings of a call for it: the same setters, `asynchronous`, `tagNames`, `enumerationNames`, `maskNames`, `extensionNames`, `jsonNumbers`, `jsonDateTimes`, `structureTypes`, `xmlNamespace`, `textReading`, `unreadableAttributes`, `keepUnreadAnswer` (an `int`, 0 for none), `identifierCheck`, `exchangeTimeout`, `clientCorrelationValue` and `headerFields`, and `settings(Settings)` for the twelve of `Settings` at once, which return the batch ([batches](1)). `valuesAsGiven()`, from 1.5.0 on, is for the requests added after it. `extensions(Receipt, List)` gives fields of a vendor to one of its requests. Three setters are the batch's alone: `onError(int)`, what the server does with the rest when a request fails; `anyOrder()`, which lets the server perform the requests in any order; and `keepPayloads(boolean)`, off by default, whether `BatchResults.payload` gives the payload of every answer, from 1.5.0 on ([each request has its own outcome](2)). Each of the settings comes before the connection's for the batch's message, and adds to those given before. None of them takes null, which in a `Call` leaves the setting to the connection: it is a `NullPointerException`."
-msgstr ""
+msgstr "`Batch` は 1 つのメッセージで、そのための呼び出しの設定を受け取ります。バッチを返す同じセッター `asynchronous`、`tagNames`、`enumerationNames`、`maskNames`、`extensionNames`、`jsonNumbers`、`jsonDateTimes`、`structureTypes`、`xmlNamespace`、`textReading`、`unreadableAttributes`、`keepUnreadAnswer`（`int`。なしは 0）、`identifierCheck`、`exchangeTimeout`、`clientCorrelationValue`、`headerFields` と、`Settings` の 12 を一度に設定する `settings(Settings)` があります（[バッチ](1)）。1.5.0 以降の `valuesAsGiven()` は、その後に追加するリクエストのためのものです。`extensions(Receipt, List)` は、リクエストの 1 つにベンダーのフィールドを与えます。3 つのセッターはバッチだけのものです: リクエストが失敗したときにサーバーが残りをどうするかの `onError(int)`、サーバーがどの順序でもリクエストを実行できるようにする `anyOrder()`、そして、`BatchResults.payload` がすべてのレスポンスのペイロードを返すかどうかの、デフォルトでは無効な `keepPayloads(boolean)`（1.5.0 以降、[それぞれのリクエストにそれぞれの結果](2)）。それぞれの設定は、バッチのメッセージについて接続のものより優先され、前に指定したものに追加されます。null を受け取るものはなく、`NullPointerException` になります。`Call` の null は、設定を接続に任せます。"
 
 #: docs/java/settings.md
 msgid "The library writes in the *Request Header* what is its own to know: the version, the credentials, the number of requests. These fields only the program can say, for a connection (`ClientOptions.headerFields`), for a call (`Call.headerFields`) or for a batch (`Batch.headerFields`); the nearest that says one is heard, field by field. From 1.4.0 on."
-msgstr ""
+msgstr "ライブラリは、自身が知っているものを *Request Header* に書きます: バージョン、認証情報、リクエストの数。次のフィールドを示せるのはプログラムだけで、接続（`ClientOptions.headerFields`）、呼び出し（`Call.headerFields`）、バッチ（`Batch.headerFields`）で指定します。フィールドごとに、指定しているもののうち最も近いものが使われます。1.4.0 以降。"
 
 #: docs/java/settings.md
 msgid "*Maximum Response Size*: the most bytes of TTLV the program can receive. A server that would answer with more refuses instead (`ResultReason.RESPONSE_TOO_LARGE`). It is never taken from `ClientOptions.maxMessageSize`, which is what the library reads. 0 is refused."
@@ -3263,123 +3263,123 @@ msgstr "*Maximum Response Size*: プログラムが受け取れる、TTLV の最
 
 #: docs/java/settings.md
 msgid "*Time Stamp*: `TimeStamp.OMITTED`, `TimeStamp.NOW`, or `timeStampAt(Instant)`."
-msgstr ""
+msgstr "*Time Stamp*: `TimeStamp.OMITTED`、`TimeStamp.NOW`、または `timeStampAt(Instant)`。"
 
 #: docs/java/settings.md
 msgid "`ListenerOptions` is for a program that receives what a server sends ([answering the server](1)). Its constructor takes the address to listen on: `new ListenerOptions(\"0.0.0.0:5696\")`; port 0 lets the system choose one, which `listener.port()` then says."
-msgstr ""
+msgstr "`ListenerOptions` は、サーバーが送るものを受け取るプログラムのためのものです（[サーバーへの応答](1)）。コンストラクターは、待ち受けるアドレスを受け取ります: `new ListenerOptions(\"0.0.0.0:5696\")`。ポート 0 ではシステムが選び、その後 `listener.port()` で分かります。"
 
 #: docs/java/settings.md
 msgid "The certificate and private key this end presents, PEM files."
-msgstr ""
+msgstr "こちら側が提示する証明書と秘密鍵。PEM ファイルです。"
 
 #: docs/java/settings.md
 msgid "The same as a PKCS#12 archive and its password."
-msgstr ""
+msgstr "同じものを、PKCS#12 アーカイブとそのパスワードで。"
 
 #: docs/java/settings.md
 msgid "none: an encrypted key is `CONFIGURATION` from `bind`"
-msgstr ""
+msgstr "なし: 暗号化された鍵は、`bind` の `CONFIGURATION`"
 
 #: docs/java/settings.md
 msgid "Messages arrive as HTTPS `POST` requests to this path (null: `/kmip`), each in the encoding its `Content-Type` says."
-msgstr ""
+msgstr "メッセージは、このパス（null: `/kmip`）への HTTPS の `POST` リクエストとして届き、それぞれ `Content-Type` が示すエンコーディングです。"
 
 #: docs/java/settings.md
 msgid "How long to wait for each read and write, and so for a server's next request. Negative waits forever; zero is refused."
-msgstr ""
+msgstr "それぞれの読み取りと書き込みを待つ時間、つまりサーバーの次のリクエストを待つ時間。負の値では無制限に待ち、ゼロは拒否されます。"
 
 #: docs/java/settings.md
 msgid "How long `listener.accept()` waits for a server to connect before it throws `TIMEOUT` (hint: \"accept again\"); the listener is still usable, and a loop that serves accepts again. Zero does not wait: it takes a server that has already connected. Negative waits forever. `listener.close()` interrupts the wait either way."
-msgstr ""
+msgstr "サーバーが接続するのを `listener.accept()` が待つ時間。過ぎると `TIMEOUT` をスローします（ヒント:「もう一度受け入れる」）。リスナーはまだ使え、応答を続けるループは、もう一度受け入れます。ゼロでは待たずに、すでに接続しているサーバーを受け入れます。負の値では無制限に待ちます。どの場合も、`listener.close()` で中断されます。"
 
 #: docs/java/settings.md
 msgid "How long the whole TLS handshake with a server that connected may take, however its reads and writes are spread: past it, the handshake fails and the connection is closed, so that whoever sends a byte now and then cannot hold it. Negative: no bound beyond the `timeout` of each read and write; zero is refused."
-msgstr ""
+msgstr "接続してきたサーバーとの TLS ハンドシェイク全体にかけられる時間。読み書きがどのように分散していても、全体で数えます。この時間を過ぎるとハンドシェイクは失敗し、接続は閉じられます。そのため、ときどき 1 バイトを送るだけの相手が接続を占有し続けることはできません。負の数を指定すると、読み書きごとの `timeout` のほかに制限はありません。ゼロは拒否されます。"
 
 #: docs/java/settings.md
 msgid "How long a whole message may take on a connection, from its first byte to its last, however its bytes are spread: what is received (over HTTPS, the whole request) and the answer sent. Past it, `serve` throws a `KmipException` of the kind `TIMEOUT` and the connection is closed, so that whoever sends a byte now and then cannot hold it. The wait for the next message is not in it: that is the `timeout`. Negative: no bound beyond the `timeout` of each read and write; zero is refused. From 1.2.0 on."
-msgstr ""
+msgstr "接続で、最初のバイトから最後のバイトまで、メッセージ全体にかけてよい時間。バイトがどのように分かれて届いても適用されます。受け取るもの（HTTPS ではリクエスト全体）と、送るレスポンスが対象です。過ぎると、`serve` は種類 `TIMEOUT` の `KmipException` をスローし、接続は閉じられるので、ときどき 1 バイトずつ送る相手が占有することはできません。次のメッセージを待つ時間は含まれません。それは `timeout` です。負の値: それぞれの読み取りと書き込みの `timeout` のほかに制限はありません。ゼロは拒否されます。1.2.0 以降。"
 
 #: docs/java/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion.TLS_1_3`, one that offers only TLS 1.2 fails the handshake (`TLS` from `accept`). From 1.2.0 on."
-msgstr ""
+msgstr "接続してくる相手から受け入れる、最も古い TLS。`TlsVersion.TLS_1_3` では、TLS 1.2 だけを提示する相手はハンドシェイクに失敗します（`accept` からの `TLS`）。1.2.0 以降。"
 
 #: docs/java/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is `CONFIGURATION` from `bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
-msgstr ""
+msgstr "受け入れる TLS 1.2 の暗号スイートと TLS 1.3 の暗号スイート。それぞれ OpenSSL の構文で書く、`ClientOptions` と同じ、2 つの設定です。共通のものがない相手はハンドシェイクに失敗します。OpenSSL が受け付けない一覧は、`bind` の `CONFIGURATION` です。KMIP Profiles 2.1（3.1.2）は、TLS 1.2 で `\"AES256-SHA256:AES128-SHA256\"` を必須としますが、デフォルトには含まれていません。1.2.0 以降。"
 
 #: docs/java/settings.md
 msgid "Accepts any peer, with or without a certificate. Whoever reaches the port can then push keys to the program. Only for tests. `options.verifiesClients()` says whether a listener with the options asks for that certificate: true unless this is set (from 1.4.0 on)."
-msgstr ""
+msgstr "証明書の有無にかかわらず、任意の相手を受け入れます。その場合、ポートに到達できる者は、プログラムに鍵をプッシュできます。テスト専用です。`options.verifiesClients()` は、このオプションを使うリスナーがその証明書を求めるかどうかを示します。これを設定していなければ true です（1.4.0 以降）。"
 
 #: docs/java/settings.md
 msgid "null: the forms of the standard, KMIP's names only"
-msgstr ""
+msgstr "null: 標準の形式、KMIP の名前だけ"
 
 #: docs/java/settings.md
 msgid "How the answers are written in JSON and XML, how strictly the requests are read, and which products' names are understood: for a server that reads only some forms, as for a client."
-msgstr ""
+msgstr "JSON と XML でレスポンスをどう書くか、リクエストをどれだけ厳密に読み取るか、どの製品の名前を理解するか: 一部の形式だけを読み取るサーバーのためのもので、クライアントと同じです。"
 
 #: docs/java/settings.md
 msgid "`Naming` says how JSON and XML are written and read, with flags, as `kmip_naming` does in C: for a listener (`ListenerOptions.naming`) and for `item.encode(encoding, naming)` and `Item.decode(encoding, bytes, naming)` ([vendors](1)). A new `Naming()` is the standard's forms with KMIP's names only; each setter returns it."
-msgstr ""
+msgstr "`Naming` は、C の `kmip_naming` と同じように、JSON と XML をどう書き、読み取るかをフラグで示します。リスナー（`ListenerOptions.naming`）と、`item.encode(encoding, naming)` と `Item.decode(encoding, bytes, naming)` のためのものです（[ベンダー](1)）。新しい `Naming()` は、KMIP の名前だけを使う標準の形式です。それぞれのセッターは、それ自身を返します。"
 
 #: docs/java/settings.md
 msgid "A product (`Kmip.vendorProduct`) whose names are understood when reading. Call it once per product."
-msgstr ""
+msgstr "読み取るときに名前を理解する製品（`Kmip.vendorProduct`）。製品ごとに 1 回呼び出してください。"
 
 #: docs/java/settings.md
 msgid "Writes their items by name instead of in hexadecimal."
-msgstr ""
+msgstr "そのアイテムを、16 進数ではなく名前で書きます。"
 
 #: docs/java/settings.md
 msgid "Writes the enumeration values of KMIP in hexadecimal instead of by name."
-msgstr ""
+msgstr "KMIP の列挙型の値を、名前ではなく 16 進数で書きます。"
 
 #: docs/java/settings.md
 msgid "Writes the tags of KMIP in hexadecimal instead of by name."
-msgstr ""
+msgstr "KMIP のタグを、名前ではなく 16 進数で書きます。"
 
 #: docs/java/settings.md
 msgid "Writes masks as their numbers instead of the names of their bits."
-msgstr ""
+msgstr "マスクを、ビットの名前ではなく数値で書きます。"
 
 #: docs/java/settings.md
 msgid "JSON only: writes Integer, Long Integer, Interval, Date-Time Extended and Boolean values as hexadecimal strings."
-msgstr ""
+msgstr "JSON だけ: Integer、Long Integer、Interval、Date-Time Extended、Boolean の値を 16 進数の文字列で書きます。"
 
 #: docs/java/settings.md
 msgid "JSON only: writes Date-Time values in hexadecimal instead of ISO 8601 text."
-msgstr ""
+msgstr "JSON だけ: Date-Time の値を、ISO 8601 のテキストではなく 16 進数で書きます。"
 
 #: docs/java/settings.md
 msgid "Writes structures with their type."
-msgstr ""
+msgstr "構造体に型を付けて書きます。"
 
 #: docs/java/settings.md
 msgid "XML only: puts the root element in KMIP's namespace."
-msgstr ""
+msgstr "XML だけ: ルート要素を KMIP の名前空間に入れます。"
 
 #: docs/java/settings.md
 msgid "Reads only the forms the KMIP Profiles define."
-msgstr ""
+msgstr "KMIP Profiles が定める形式だけを読み取ります。"
 
 #: docs/java/settings.md
 msgid "What `toString()` shows"
-msgstr ""
+msgstr "`toString()` が示すもの"
 
 #: docs/java/settings.md
 msgid "`ClientOptions.toString()` and `ListenerOptions.toString()` show every setting but the functions (`trace`, `requestHook`), and of the secrets only that they are there:"
-msgstr ""
+msgstr "`ClientOptions.toString()` と `ListenerOptions.toString()` は、関数（`trace`、`requestHook`）を除くすべての設定を示し、シークレットについては、あることだけを示します。"
 
 #: docs/java/settings.md
 msgid "An item in a `Call` or anywhere else prints as items do: sizes of bytes and of secret texts, never their content ([secrets](1))."
-msgstr ""
+msgstr "`Call` の中やほかのところのアイテムは、アイテムと同じように表示されます: バイト列とシークレットのテキストのサイズで、内容は決して示しません（[シークレット](1)）。"
 
 #: docs/java/batches.md
 msgid "Part of the [Java guide](1). Two things KMIP calls by names that mean something else in Java: a *batch* is several requests in one message, and an *asynchronous operation* is one the server performs later. Neither is about threads or futures; those are in [threads, pools and futures](2)."
-msgstr ""
+msgstr "[Java のガイド](1)の一部です。KMIP の 2 つの名前は、Java では別の意味を持ちます。*バッチ* は 1 つのメッセージの中の複数のリクエストで、*非同期操作* は、サーバーが後で実行するものです。どちらも、スレッドや future のことではありません。それらは[スレッド、プール、future](2) にあります。"
 
 #: docs/java/batches.md
 msgid "Program: [`BatchExample.java`](1)."
@@ -3387,15 +3387,15 @@ msgstr "プログラム: [`BatchExample.java`](1)。"
 
 #: docs/java/batches.md
 msgid "Against the test server of the repository, the program prints:"
-msgstr ""
+msgstr "リポジトリのテストサーバーに対して、プログラムは次のように表示します。"
 
 #: docs/java/batches.md
 msgid "**`client.batch()`** makes an empty batch, which is `AutoCloseable`. It is sent once: after that `add`, `send` and its settings throw, and another batch has to be made. If the exception says that nothing was sent (`nothingWasSent()`: a batch with no request, a request hook that refused, a server that cannot be reached), the batch stays as it was, and can be sent again."
-msgstr ""
+msgstr "**`client.batch()`** は、`AutoCloseable` の空のバッチを作ります。1 回だけ送信されます。その後は、`add`、`send`、設定が例外をスローし、別のバッチを作らなければなりません。例外が、何も送信されなかったことを示す場合は（`nothingWasSent()`: リクエストのないバッチ、拒否したリクエストフック、到達できないサーバー）、バッチは以前のままで、もう一度送信できます。"
 
 #: docs/java/batches.md
 msgid "**`batch.add(request)`** returns a `Receipt<R>`, typed by the response of the operation. The request is one of the request form (`new CreateRequest()...`) or the one a [shortcut](1) built, `.request()`. A request that the connection's KMIP version does not have, or that cannot be written, is refused: `add` throws, and the batch keeps the others."
-msgstr ""
+msgstr "**`batch.add(request)`** は、操作のレスポンスの型を持つ `Receipt<R>` を返します。リクエストは、リクエスト形式のもの（`new CreateRequest()...`）か、[ショートカット](1)が組み立てたもの（`.request()`）です。接続の KMIP バージョンにないか、書けないリクエストは拒否されます。`add` は例外をスローし、バッチはほかのものを保ちます。"
 
 #: docs/java/batches.md
 msgid "**`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** is the *ID Placeholder*: the object of the last request of the batch that had one. The server keeps it; the client never sees the identifier in between."
@@ -3403,47 +3403,47 @@ msgstr "**`Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`** は *ID Placeholde
 
 #: docs/java/batches.md
 msgid "**Data, too.** `OperationData.outputOf(Data.ENCRYPT)` in place of the bytes of `.data(...)`, or of the shortcut (`client.sign(key, output)`, from 1.3.0 on), is the output of an earlier *Encrypt* of the batch (`io.github.kmipkit.spec.Data` has the others), and `OperationData.index(n)` is the nth data of the batch, counting from 0; a negative number counts back."
-msgstr ""
+msgstr "**データも同じです。** `.data(...)` のバイト列、またはショートカットのバイト列（`client.sign(key, output)`、1.3.0 以降）の代わりの `OperationData.outputOf(Data.ENCRYPT)` は、バッチの前の *Encrypt* の出力で（ほかは `io.github.kmipkit.spec.Data` にあります）、`OperationData.index(n)` は、0 から数えてバッチの n 番目のデータです。負の数は後ろから数えます。"
 
 #: docs/java/batches.md
 msgid "**A batch is for one thread at a time.**"
-msgstr ""
+msgstr "**バッチは、一度に 1 つのスレッドのためのものです。**"
 
 #: docs/java/batches.md
 msgid "`batch.send()` throws only if the message could not be exchanged or the answer is not valid KMIP. A request the server refuses does not make `send` throw: its error is what `results.get(receipt)` throws for that request."
-msgstr ""
+msgstr "`batch.send()` が例外をスローするのは、メッセージをやり取りできなかったか、レスポンスが有効な KMIP ではない場合だけです。サーバーがリクエストを拒否しても、`send` は例外をスローしません。そのエラーは、そのリクエストについて `results.get(receipt)` がスローします。"
 
 #: docs/java/batches.md
 msgid "returns the response"
-msgstr ""
+msgstr "レスポンスを返す"
 
 #: docs/java/batches.md
 msgid "throws a `KmipException` of the kind `SERVER`"
-msgstr ""
+msgstr "種類 `SERVER` の `KmipException` をスローする"
 
 #: docs/java/batches.md
 msgid "throws one of the kind `NOT_PERFORMED`"
-msgstr ""
+msgstr "種類 `NOT_PERFORMED` のものをスローする"
 
 #: docs/java/batches.md
 msgid "throws one of the kind `INVALID_RESPONSE`"
-msgstr ""
+msgstr "種類 `INVALID_RESPONSE` のものをスローする"
 
 #: docs/java/batches.md
 msgid "The answer to it is not valid, or is about another object than the request named (for a request by the placeholder, about an object no earlier request of the batch was answered with; a request that goes on with a multi-part operation, by its *Correlation Value*, is not compared; [decision 0029](1)). `batch.identifierCheck(IdentifierCheck.OFF)` does not compare."
-msgstr ""
+msgstr "それへの応答が有効でないか、リクエストが示したものとは別のオブジェクトについてのものです（プレースホルダーを使ったリクエストでは、バッチの前のどのリクエストのレスポンスにもなかったオブジェクトについて。複数パートの操作を *Correlation Value* で続けるリクエストは、比較しません。[決定 0029](1)）。`batch.identifierCheck(IdentifierCheck.OFF)` は比較しません。"
 
 #: docs/java/batches.md
 msgid "throws one of the kind `PENDING`"
-msgstr ""
+msgstr "種類 `PENDING` のものをスローする"
 
 #: docs/java/batches.md
 msgid "**`results.payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `addOperation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `IllegalArgumentException`, unless the batch was told `keepPayloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.payload(receipt)`** は、読み取れなかったレスポンスと、`addOperation` のリクエストへのレスポンス（[自分で書くペイロード](1)）の、サーバーが送ったすべてのフィールドを持つアイテムとしてのペイロードです。サーバーが拒否したリクエストでは、そのエラーがスローされます。読み取れたレスポンスでは、1.5.0 以降、送信する前にバッチに `keepPayloads(true)` を指定していない限り、`IllegalArgumentException` です。指定していれば、すべてのレスポンスにペイロードがあり、二重に保持されます。"
 
 #: docs/java/batches.md
 msgid "`results.succeeded(receipt)` says which without throwing, and `results.error(receipt)`, from 1.5.0 on, gives the error, or `null`. What the server does with the rest of a batch when a request fails is said on the batch:"
-msgstr ""
+msgstr "`results.succeeded(receipt)` は、例外をスローせずにどちらかを示し、1.5.0 以降の `results.error(receipt)` は、エラーまたは `null` を返します。リクエストが失敗したときに、サーバーがバッチの残りをどうするかは、バッチで指定します。"
 
 #: docs/java/batches.md
 msgid "`STOP` is what happens when nothing is said; `CONTINUE` goes on with the next request; `UNDO` asks the server to undo the ones already performed, where the server can."
@@ -3451,11 +3451,11 @@ msgstr "指定しなければ `STOP` です。`CONTINUE` は次のリクエス�
 
 #: docs/java/batches.md
 msgid "**A `Call` does not go into a batch.** `batch.add` takes the request alone, and what `.call(...)`, `.asynchronous(...)` and `.extensionField(...)` gave a shortcut is not in it; `batch.asynchronous(...)` says for the whole batch whether the server may answer later, and the batch's own setters say how its message is written ([below](1)). `batch.valuesAsGiven()`, from 1.5.0 on, sends the enumeration values of every request in it as given."
-msgstr ""
+msgstr "**`Call` はバッチに入りません。** `batch.add` が受け取るのはリクエストだけで、`.call(...)`、`.asynchronous(...)`、`.extensionField(...)` でショートカットに指定したものは含まれません。サーバーが後で応答してよいかどうかは、バッチ全体について `batch.asynchronous(...)` で、メッセージをどう書くかは、バッチ自身のセッターで指定します（[下記](1)）。1.5.0 以降の `batch.valuesAsGiven()` は、中のすべてのリクエストの列挙型の値を、指定したまま送ります。"
 
 #: docs/java/batches.md
 msgid "**Vendor fields** are given to one request: `batch.extensions(receipt, List.of(item))` sends them after the fields of that request, and of no other. Called again, it adds. From 1.4.0 on ([vendors](1))."
-msgstr ""
+msgstr "**ベンダーのフィールド** は、1 つのリクエストに与えます。`batch.extensions(receipt, List.of(item))` は、そのリクエストだけの、フィールドの後に送ります。もう一度呼び出すと、追加されます。1.4.0 以降（[ベンダー](1)）。"
 
 #: docs/java/batches.md
 msgid "**The raw message.** `results.rawTtlv()` (or `rawJson()`, `rawXml()`) is the response message as it arrived, readable even when no request succeeded."
@@ -3463,19 +3463,19 @@ msgstr "**生のメッセージ。** `results.rawTtlv()`（または `rawJson()`
 
 #: docs/java/batches.md
 msgid "**JSON and one server.** Cosmian KMS 5.30.0 does not read the placeholder in JSON unless the client writes enumerations in hexadecimal ([interop.md](1)), which its profile does (`Profile.find(\"Cosmian KMS\", \"5.30.0\")`). In TTLV it does."
-msgstr ""
+msgstr "**JSON と、あるサーバー。** Cosmian KMS 5.30.0 は、クライアントが列挙型を 16 進数で書かなければ、JSON でプレースホルダーを読み取りません（[interop.md](1)）。そのプロファイル（`Profile.find(\"Cosmian KMS\", \"5.30.0\")`）は 16 進数で書きます。TTLV では読み取ります。"
 
 #: docs/java/batches.md
 msgid "A batch of an [`AsyncPool`](1) is the same, sent with `batch.sendAsync()`, which returns a `CompletableFuture<BatchResults>`. If the pool is closed, that future fails at once with an `IllegalStateException` and the batch keeps its requests."
-msgstr ""
+msgstr "[`AsyncPool`](1) のバッチも同じで、`CompletableFuture<BatchResults>` を返す `batch.sendAsync()` で送信します。プールが閉じていると、その future はすぐに `IllegalStateException` で失敗し、バッチはリクエストを保ちます。"
 
 #: docs/java/batches.md
 msgid "A batch is one message, and says how it is written as a `Call` does, with the same setters on the batch: `tagNames`, `enumerationNames`, `maskNames`, `extensionNames`, `jsonNumbers`, `jsonDateTimes`, `structureTypes`, `xmlNamespace`, `textReading` and `unreadableAttributes`, or all of them from one [`Settings`](1) with `settings(Settings)`; and `keepUnreadAnswer(int)`, which keeps the start of an answer to the batch that cannot be read in the exception ([settings](2)); and `identifierCheck(IdentifierCheck)`, whether each response must be about the object its request named (by default it must: a request by an ID placeholder, or by the identifier of an earlier item, must be answered with an identifier an earlier item of the batch returned, but for one that goes on with a multi-part operation, by its *Correlation Value*; `OFF` compares nothing); `keepPayloads(boolean)`, whether the payload of every answer is kept ([above](3)); and `exchangeTimeout(Duration)`, `clientCorrelationValue(String)` and `headerFields`, as in a [`Call`](4). None of them takes null (`NullPointerException`). They come before the connection's settings and its profile, for this batch only ([profiles.md](5)):"
-msgstr ""
+msgstr "バッチは 1 つのメッセージで、`Call` と同じように、どう書くかを示します。バッチに同じセッターがあります: `tagNames`、`enumerationNames`、`maskNames`、`extensionNames`、`jsonNumbers`、`jsonDateTimes`、`structureTypes`、`xmlNamespace`、`textReading`、`unreadableAttributes`。または `settings(Settings)` で、1 つの [`Settings`](1) からすべてを設定します。さらに、バッチへの読み取れないレスポンスの先頭を例外に保持する `keepUnreadAnswer(int)`（[設定](2)）、それぞれのレスポンスが、リクエストの示したオブジェクトについてのものでなければならないかどうかの `identifierCheck(IdentifierCheck)`（デフォルトでは必須です。ID プレースホルダー、または前の項目の識別子によるリクエストには、バッチの前の項目が返した識別子での応答がなければなりません。ただし、複数パートの操作を *Correlation Value* で続けるものは除きます。`OFF` は何も比較しません）、すべてのレスポンスのペイロードを保持するかどうかの `keepPayloads(boolean)`（[上記](3)）、そして [`Call`](4) と同じ `exchangeTimeout(Duration)`、`clientCorrelationValue(String)`、`headerFields` があります。null を受け取るものはありません（`NullPointerException`）。このバッチだけについて、接続の設定とそのプロファイルより優先されます（[profiles.md](5)）。"
 
 #: docs/java/batches.md
 msgid "Each setter adds to what was said before. Over TTLV only `unreadableAttributes`, `keepUnreadAnswer`, `identifierCheck`, `exchangeTimeout`, `clientCorrelationValue` and `headerFields` change anything."
-msgstr ""
+msgstr "それぞれのセッターは、前に指定したものに追加されます。TTLV で何かを変えるのは `unreadableAttributes`、`keepUnreadAnswer`、`identifierCheck`、`exchangeTimeout`、`clientCorrelationValue`、`headerFields` だけです。"
 
 #: docs/java/batches.md
 msgid "Program: [`ReencryptExample.java`](1)."
@@ -3483,11 +3483,11 @@ msgstr "プログラム: [`ReencryptExample.java`](1)。"
 
 #: docs/java/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData.outputOf(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "バッチの各リクエストは、その出力で応答します。リクエストは、代わりに *Data* を保持するようサーバーに求めることができ（*Ephemeral*）、後のリクエストは `OperationData.outputOf(...)` でそれを指定します。そのため、平文がプログラムに届くことが決してないまま、データを新しい鍵、または新しいアルゴリズムに移せます。"
 
 #: docs/java/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added and returns the batch; a receipt of another batch, or of one already sent, is an `IllegalArgumentException`. KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has `data()` null."
-msgstr ""
+msgstr "**`batch.ephemeral(receipt)`** は、すでに追加したリクエストに印を付け、バッチを返します。別のバッチのレシート、または送信済みのバッチのレシートは `IllegalArgumentException` です。KMIP 2.0 と 2.1 では Boolean の true、KMIP 3.0 では *Ephemeral* の列挙型 *Data* として書かれます。どちらも「操作の Data の出力を返さない」という意味です。そのリクエストのレスポンスの `data()` は null です。"
 
 #: docs/java/batches.md
 msgid "A server performs the requests in the order they were added in. `Batch.anyOrder` lets it choose the order (the *Batch Order Option*, false), when none names the object of another. KMIP 2.0 and 2.1 only: 3.0 has no such field, and sending the batch is an `ErrorKind.INVALID_REQUEST`, with nothing sent. From 1.4.0 on."
@@ -3499,7 +3499,7 @@ msgstr "その場合、各レスポンスは、どのリクエストに対する
 
 #: docs/java/batches.md
 msgid "A server may take a request and perform it later. It does so only when the request lets it, with a [`Call`](1), or `.asynchronous(AsynchronousIndicator.OPTIONAL)` on a [shortcut](2):"
-msgstr ""
+msgstr "サーバーは、リクエストを受け取り、後で実行することがあります。そうするのは、[`Call`](1)、または[ショートカット](2)の `.asynchronous(AsynchronousIndicator.OPTIONAL)` で、リクエストが許している場合だけです。"
 
 #: docs/java/batches.md
 msgid "not said, or `PROHIBITED`"
@@ -3507,111 +3507,111 @@ msgstr "未指定、または `PROHIBITED`"
 
 #: docs/java/batches.md
 msgid "may answer *Operation Pending*: the call throws a `KmipException` of the kind `PENDING`, with the *Asynchronous Correlation Value* in `correlationValue()`."
-msgstr ""
+msgstr "*Operation Pending* で応答することがある: 呼び出しは、`correlationValue()` に *Asynchronous Correlation Value* を持つ、種類 `PENDING` の `KmipException` をスローする。"
 
 #: docs/java/batches.md
 msgid "With the correlation value: `client.poll(...)` asks for the result, which `fromPoll` of the response of the operation reads, `client.cancel(...)` asks the server to stop, and, from KMIP 2.1, `client.process(...)` asks it to start without waiting and `client.queryAsynchronousRequests(...)` lists what is pending."
-msgstr ""
+msgstr "相関値を使って、`client.poll(...)` は結果を求め、それを操作のレスポンスの `fromPoll` が読み取ります。`client.cancel(...)` はサーバーにやめるよう求めます。KMIP 2.1 以降では、`client.process(...)` が、待たずに開始するよう求め、`client.queryAsynchronousRequests(...)` が、保留中のものを一覧にします。"
 
 #: docs/java/batches.md
 msgid "`PENDING` is the one kind of `KmipException` that is not a failure."
-msgstr ""
+msgstr "失敗ではない `KmipException` の種類は、`PENDING` だけです。"
 
 #: docs/java/concurrency.md
 msgid "Part of the [Java guide](1). What can be shared between threads, what blocks, and the three ways to talk to a server from more than one place at once."
-msgstr ""
+msgstr "[Java のガイド](1)の一部です。スレッドの間で何を共有でき、何がブロックするかと、同時に複数の場所からサーバーと通信する 3 つの方法を説明します。"
 
 #: docs/java/concurrency.md
 msgid "One thread"
-msgstr ""
+msgstr "1 つのスレッド"
 
 #: docs/java/concurrency.md
 msgid "blocks the thread until the answer."
-msgstr ""
+msgstr "応答があるまでスレッドをブロックする。"
 
 #: docs/java/concurrency.md
 msgid "Several platform threads"
-msgstr ""
+msgstr "複数のプラットフォームスレッド"
 
 #: docs/java/concurrency.md
 msgid "`Pool`: each takes a `Client`, uses it, gives it back"
-msgstr ""
+msgstr "`Pool`: それぞれが `Client` を取り出し、使い、戻す"
 
 #: docs/java/concurrency.md
 msgid "blocks its thread."
-msgstr ""
+msgstr "そのスレッドをブロックする。"
 
 #: docs/java/concurrency.md
 msgid "Virtual threads, or many requests in flight"
-msgstr ""
+msgstr "仮想スレッド、または多数の処理中のリクエスト"
 
 #: docs/java/concurrency.md
 msgid "`AsyncPool`: every method returns a `CompletableFuture`"
-msgstr ""
+msgstr "`AsyncPool`: すべてのメソッドが `CompletableFuture` を返す"
 
 #: docs/java/concurrency.md
 msgid "blocks no thread of yours."
-msgstr ""
+msgstr "自分のスレッドはブロックしない。"
 
 #: docs/java/concurrency.md
 msgid "What the library does when a connection is lost, and what it sends again, is the same for the three: [connections.md](1)."
-msgstr ""
+msgstr "接続が失われたときにライブラリが何をし、何を再送するかは、3 つとも同じです: [connections.md](1)。"
 
 #: docs/java/concurrency.md
 msgid "A `Client` is one connection and serves one request at a time. It has a lock: two threads that share a client do not corrupt anything, they wait for each other. Sharing one client is therefore safe and slow; to work in parallel, each thread needs its own, and a pool is how they get one."
-msgstr ""
+msgstr "`Client` は 1 つの接続で、一度に 1 つのリクエストを処理します。ロックがあり、クライアントを共有する 2 つのスレッドは、何も壊さず、互いを待ちます。そのため、1 つのクライアントの共有は安全ですが、遅くなります。並列に動作するには、それぞれのスレッドに専用のものが必要で、プールで得られます。"
 
 #: docs/java/concurrency.md
 msgid "Every other object of the binding:"
-msgstr ""
+msgstr "バインディングのほかのすべてのオブジェクト:"
 
 #: docs/java/concurrency.md
 msgid "From several threads at once"
-msgstr ""
+msgstr "同時に複数のスレッドから"
 
 #: docs/java/concurrency.md
 msgid "Safe; one request at a time. `setSettings` and the other changes wait their turn like a request, and apply to the requests that start after."
-msgstr ""
+msgstr "安全。一度に 1 つのリクエスト。`setSettings` とほかの変更は、リクエストと同じように順番を待ち、その後に始まるリクエストに適用されます。"
 
 #: docs/java/concurrency.md
 msgid "Safe: that is what they are for."
-msgstr ""
+msgstr "安全: そのためのものです。"
 
 #: docs/java/concurrency.md
 msgid "Its methods are synchronized, but a batch is built and sent by one piece of code: do not share it."
-msgstr ""
+msgstr "メソッドは同期化されていますが、バッチは 1 つのコードが組み立てて送信するものです。共有しないでください。"
 
 #: docs/java/concurrency.md
 msgid "`ClientOptions`, `ListenerOptions`, `ProbeOptions`, `TransferOptions`, `Call`, `Handler`, a request, `Attributes`"
-msgstr ""
+msgstr "`ClientOptions`、`ListenerOptions`、`ProbeOptions`、`TransferOptions`、`Call`、`Handler`、リクエスト、`Attributes`"
 
 #: docs/java/concurrency.md
 msgid "Plain mutable objects with no lock. Build them in one thread; once built and no longer changed, any thread may read them."
-msgstr ""
+msgstr "ロックのない、変更できる普通のオブジェクトです。1 つのスレッドで組み立ててください。組み立て終わり、もう変えなければ、どのスレッドも読み取れます。"
 
 #: docs/java/concurrency.md
 msgid "A response, `Item`, `Id`, `Retry`, `Vendor`, `Event`, `Settings`, `Profile`, `Profile.Detected`, `ProbeResult`, `TransferReport`"
-msgstr ""
+msgstr "レスポンス、`Item`、`Id`、`Retry`、`Vendor`、`Event`、`Settings`、`Profile`、`Profile.Detected`、`ProbeResult`、`TransferReport`"
 
 #: docs/java/concurrency.md
 msgid "Immutable. (The `byte[]` a response returns is the response's own array: a thread that changes it changes it for all.)"
-msgstr ""
+msgstr "不変。（レスポンスが返す `byte[]` は、レスポンス自身の配列です。あるスレッドが変えると、すべてのスレッドで変わります。）"
 
 #: docs/java/concurrency.md
 msgid "Safe, each call with a client of its own. A setting of an `Envelope` waits for the calls running."
-msgstr ""
+msgstr "それぞれの呼び出しが自身のクライアントを使えば、安全。`Envelope` の設定は、実行中の呼び出しを待ちます。"
 
 #: docs/java/concurrency.md
 msgid "Immutable: any thread signs with them."
-msgstr ""
+msgstr "不変: どのスレッドも、これで署名できます。"
 
 #: docs/java/concurrency.md
 msgid "One thread accepts; each connection is served by one thread ([answering the server](1))."
-msgstr ""
+msgstr "1 つのスレッドが受け入れ、それぞれの接続は 1 つのスレッドが応答します（[サーバーへの応答](1)）。"
 
 #: docs/java/concurrency.md
 msgid "A thread that is waiting for an answer is waiting inside native code. `Thread.interrupt()` does not wake it, and neither does closing the client from another thread: `close()` waits for the request to end. What bounds the wait are the timeouts of the options: `timeout`, 30 seconds for each read and write unless said otherwise, and `exchangeTimeout`, 120 seconds for a whole exchange unless said otherwise, which a server that answers a few bytes at a time cannot stretch ([settings](1)). Choose them with that in mind; do not set it to wait forever in a service that must shut down in bounded time. A request of an [`AsyncPool`](2) can be cancelled."
-msgstr ""
+msgstr "応答を待っているスレッドは、ネイティブコードの中で待っています。`Thread.interrupt()` では起きず、別のスレッドからクライアントを閉じても起きません。`close()` はリクエストが終わるのを待ちます。待ち時間を制限するのは、オプションのタイムアウトです: 指定しなければ、それぞれの読み取りと書き込みに 30 秒の `timeout` と、数バイトずつ応答するサーバーでも延ばせない、やり取り全体に 120 秒の `exchangeTimeout`（[設定](1)）。それを考えて選んでください。限られた時間で終了しなければならないサービスでは、無制限に待つ設定にしないでください。[`AsyncPool`](2) のリクエストは取り消せます。"
 
 #: docs/java/concurrency.md
 msgid "Program: [`PoolExample.java`](1)."
@@ -3619,11 +3619,11 @@ msgstr "プログラム: [`PoolExample.java`](1)。"
 
 #: docs/java/concurrency.md
 msgid "`Pool.open(options, size)` gives up to `size` connections, opened when first needed and lent to whichever thread asks:"
-msgstr ""
+msgstr "`Pool.open(options, size)` は、最大 `size` 個の接続を、最初に必要になったときに開き、求めたスレッドに貸し出します。"
 
 #: docs/java/concurrency.md
 msgid "`pool.get()` waits for a connection; `pool.tryGet()` returns an empty `Optional` instead. `ClientOptions.poolWait` bounds the wait: past it, `get` throws a `KmipException` of the kind `POOL_TIMEOUT`. By default it waits for as long as it takes."
-msgstr ""
+msgstr "`pool.get()` は接続を待ちます。`pool.tryGet()` は、待つ代わりに空の `Optional` を返します。`ClientOptions.poolWait` は待ち時間を制限します。過ぎると、`get` は種類 `POOL_TIMEOUT` の `KmipException` をスローします。デフォルトでは、必要なだけ待ちます。"
 
 #: docs/java/concurrency.md
 msgid "`pool.send(request)` and `pool.send(request, call)` send one request without taking a client: the pool takes one for it and has it back at the end. For several requests one after another, or for the short calls (`client.encrypt(...)`), take a client. From 1.5.0 on."
@@ -3631,67 +3631,67 @@ msgstr ""
 
 #: docs/java/concurrency.md
 msgid "`pool.validateRequest(request)` and `pool.previewRequest(request)` check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of those the options allow. From 1.4.0 on ([diagnostics](1))."
-msgstr ""
+msgstr "`pool.validateRequest(request)` と `pool.previewRequest(request)` は、プールのクライアントなしでリクエストを検査し、表示します。接続は必要なく、何も送信しません。リクエストは、最初の接続が合意した KMIP バージョンについて検査します。まだなければ、オプションが許す最新のものです。1.4.0 以降（[診断](1)）。"
 
 #: docs/java/concurrency.md
 msgid "A client of a pool is a `Client` like any other. Closing it gives the connection back; it does not close the connection."
-msgstr ""
+msgstr "プールのクライアントは、ほかと同じ `Client` です。閉じると接続が戻され、接続自体は閉じません。"
 
 #: docs/java/concurrency.md
 msgid "What is changed on a lent client (`setSettings`, `addCredential`, `addVendor`, `setTrace`, `setRequestHook`, `setUnreadableAttributes`) lasts until it is given back: the next borrower has the pool's settings. The pool itself has no settings to change once opened: its threads share them, and a request that needs others says so with a `Call`. An `AsyncPool` [can be changed](1)."
-msgstr ""
+msgstr "貸し出したクライアントで変えたもの（`setSettings`、`addCredential`、`addVendor`、`setTrace`、`setRequestHook`、`setUnreadableAttributes`）は、戻すまで有効です。次に借りる側には、プールの設定があります。プール自体には、開いた後に変える設定はありません。スレッドが共有するためで、ほかの設定が必要なリクエストは `Call` で指定します。`AsyncPool` は[変更できます](1)。"
 
 #: docs/java/concurrency.md
 msgid "`pool.size()` is the most connections it may have; `pool.idle()` how many are open and not in use; `pool.inUse()` (from 1.2.0 on) how many are lent. On a closed pool the three throw `IllegalStateException`."
-msgstr ""
+msgstr "`pool.size()` は持てる接続の最大の数、`pool.idle()` は開いていて使われていない数、`pool.inUse()`（1.2.0 以降）は貸し出している数です。閉じたプールでは、3 つとも `IllegalStateException` をスローします。"
 
 #: docs/java/concurrency.md
 msgid "Closing the pool closes the clients it lent first, waiting for a request one of them is making. Using one afterwards throws `IllegalStateException`, and so does a `pool.get()` that waits in another thread when the pool is closed."
-msgstr ""
+msgstr "プールを閉じると、先に、貸し出したクライアントを、その 1 つが行っているリクエストを待って閉じます。その後に使うと `IllegalStateException` がスローされ、プールを閉じたときに別のスレッドで待っていた `pool.get()` も同じです。"
 
 #: docs/java/concurrency.md
 msgid "How many connections: as many as requests should be in flight at once. More threads than connections is fine with platform threads; the others wait in `pool.get()`."
-msgstr ""
+msgstr "接続の数: 同時に処理するリクエストの数と同じにします。プラットフォームスレッドでは、接続より多いスレッドがあってもかまいません。ほかは `pool.get()` で待ちます。"
 
 #: docs/java/concurrency.md
 msgid "Virtual threads"
-msgstr ""
+msgstr "仮想スレッド"
 
 #: docs/java/concurrency.md
 msgid "A call into the native library **pins** the virtual thread to its carrier thread for as long as the call lasts: the JVM cannot unmount a thread that is inside native code. A request to the server is such a call, and so is the wait inside `pool.get()`. Two consequences:"
-msgstr ""
+msgstr "ネイティブライブラリの呼び出しは、その間、仮想スレッドをキャリアスレッドに **固定します**（pin）。JVM は、ネイティブコードの中にいるスレッドを切り離せません。サーバーへのリクエストはそのような呼び出しで、`pool.get()` の中で待つことも同じです。2 つの結果があります。"
 
 #: docs/java/concurrency.md
 msgid "**A virtual thread in a request holds a carrier thread** until the server answers. With the default scheduler there are as many carriers as processors, so at most that many requests are in flight from virtual threads, whatever the size of the pool."
-msgstr ""
+msgstr "**リクエスト中の仮想スレッドは**、サーバーが応答するまで **キャリアスレッドを占有します**。デフォルトのスケジューラーでは、キャリアはプロセッサーと同じ数なので、プールのサイズにかかわらず、仮想スレッドから同時に処理されるリクエストは最大でその数です。"
 
 #: docs/java/concurrency.md
 msgid "**Many virtual threads waiting in `pool.get()` can stop the program.** Each waiter pins a carrier. When every carrier is pinned by a waiter, the threads that hold the connections cannot be scheduled to give them back, and nothing moves again."
-msgstr ""
+msgstr "**`pool.get()` で待つ多数の仮想スレッドが、プログラムを止めることがあります。** 待つものはそれぞれキャリアを固定します。すべてのキャリアが待つものに固定されると、接続を持っているスレッドは、戻すためにスケジュールされることができず、もう何も動きません。"
 
 #: docs/java/concurrency.md
 msgid "The second was reproduced on this project's machine (Java 25, 20 processors) with 2000 virtual threads, each doing `try (Client client = pool.get()) { ... }` over a `Pool` of 4. It depends on timing: three of six runs stopped for good, the others finished. With 20 threads it never stopped. With `poolWait` set to two seconds no run stopped for good, but in four of five some threads (20 to 139 of the 2000) failed with `POOL_TIMEOUT` while connections sat unused: the timeout breaks the standstill, it does not remove the cause."
-msgstr ""
+msgstr "2 つ目は、このプロジェクトのマシン（Java 25、20 プロセッサー）で、2000 の仮想スレッドがそれぞれ 4 接続の `Pool` で `try (Client client = pool.get()) { ... }` を行って再現しました。タイミングによります。6 回の実行のうち 3 回は完全に止まり、ほかは終わりました。20 のスレッドでは一度も止まりませんでした。`poolWait` を 2 秒に設定すると、完全に止まった実行はありませんでしたが、5 回のうち 4 回で、接続が使われていないのに、一部のスレッド（2000 のうち 20 から 139）が `POOL_TIMEOUT` で失敗しました。タイムアウトは停止を破りますが、原因を取り除きません。"
 
 #: docs/java/concurrency.md
 msgid "So, from virtual threads, do not wait in `pool.get()`. Either of these two was run five times with the same 2000 threads and finished every time:"
-msgstr ""
+msgstr "したがって、仮想スレッドからは `pool.get()` で待たないでください。次の 2 つのどちらも、同じ 2000 のスレッドで 5 回実行し、毎回終わりました。"
 
 #: docs/java/concurrency.md
 msgid "**Use the asynchronous pool, and wait on its future.** Waiting on a `CompletableFuture` is Java's own wait: the virtual thread unmounts, and no carrier is held."
-msgstr ""
+msgstr "**非同期プールを使い、その future で待つ。** `CompletableFuture` で待つのは Java 自身の待ち方です。仮想スレッドは切り離され、キャリアを占有しません。"
 
 #: docs/java/concurrency.md
 msgid "**Or keep the `Pool` and wait in Java before asking it.** A `Semaphore` with as many permits as the pool has connections makes the wait a Java wait; `pool.get()` then returns at once. The request itself still pins a carrier while it lasts."
-msgstr ""
+msgstr "**または、`Pool` を使い続け、求める前に Java で待つ。** プールの接続と同じ数の許可を持つ `Semaphore` を使うと、待つのは Java の待ち方になり、その後 `pool.get()` はすぐに戻ります。リクエスト自体は、その間、引き続きキャリアを固定します。"
 
 #: docs/java/concurrency.md
 msgid "Which to choose, measured with 1000 virtual threads against the test server, 8 connections ([decision 0048](1)): the `Semaphore` and `Pool` gave about twice the requests per second of the `AsyncPool`, but each request held a carrier, and with 4 carriers other virtual threads waited up to 26 ms for one; with the `AsyncPool`, under 1 ms. Take the `AsyncPool` when the virtual threads do other work, or the server is slow; the `Pool` when they only call the server."
-msgstr ""
+msgstr "どちらを選ぶかを、テストサーバーに対し、1000 の仮想スレッドと 8 接続で測定しました（[決定 0048](1)）。`Semaphore` と `Pool` は、1 秒あたりのリクエストが `AsyncPool` の約 2 倍でしたが、各リクエストがキャリアを占有し、キャリアが 4 つのとき、ほかの仮想スレッドは最長 26 ms 待ちました。`AsyncPool` では 1 ms 未満でした。仮想スレッドがほかの処理も行うか、サーバーが遅い場合は `AsyncPool` を、サーバーを呼び出すだけの場合は `Pool` を使ってください。"
 
 #: docs/java/concurrency.md
 msgid "Neither pattern is part of the project's automated tests. Holding the carrier in native calls is how the JVM works in every version that has virtual threads so far. Flight Recorder does **not** report it: a thread that waits in native code never tries to park, so there is no `jdk.VirtualThreadPinned` event. `jcmd <pid> Thread.dump_to_file` lists the virtual threads and where each one is."
-msgstr ""
+msgstr "どちらの方法も、プロジェクトの自動テストには含まれません。ネイティブの呼び出しでキャリアを占有するのは、これまで仮想スレッドがあるすべてのバージョンでの JVM の動作です。Flight Recorder はそれを **報告しません**。ネイティブコードで待つスレッドは park しようとしないので、`jdk.VirtualThreadPinned` イベントはありません。`jcmd <pid> Thread.dump_to_file` が、仮想スレッドと、それぞれがどこにいるかを一覧にします。"
 
 #: docs/java/concurrency.md
 msgid "Program: [`AsyncPoolExample.java`](1)."
@@ -3699,67 +3699,67 @@ msgstr "プログラム: [`AsyncPoolExample.java`](1)。"
 
 #: docs/java/concurrency.md
 msgid "An `AsyncPool` sends a request and returns at once with a `CompletableFuture` of its response. All the requests in flight advance on one thread the library owns: a thousand requests are one thread, not a thousand. It has every operation `Client` has, with the same names (the interface `AsyncOperations`), and the same [shortcuts](1) (the interface `AsyncShortcuts`), whose `send()` returns the future; `pool.retire(id, reason).send()` too ([retiring](2)), and `pool.detectProfile()`, the future of `Client.detectProfile()` ([a server's profile](3))."
-msgstr ""
+msgstr "`AsyncPool` はリクエストを送信し、レスポンスの `CompletableFuture` をすぐに返します。処理中のすべてのリクエストが、ライブラリが所有する 1 つのスレッドで進みます。1000 のリクエストに使うのは、1000 ではなく 1 つのスレッドです。`Client` のすべての操作が同じ名前であり（インターフェイス `AsyncOperations`）、同じ[ショートカット](1)（インターフェイス `AsyncShortcuts`）もあって、その `send()` は future を返します。`pool.retire(id, reason).send()`（[廃止](2)）と、`Client.detectProfile()` の future である `pool.detectProfile()`（[サーバーのプロファイル](3)）もあります。"
 
 #: docs/java/concurrency.md
 msgid "**Opening connects.** `AsyncPool.open` opens the first connection, to agree on the KMIP version: a server that cannot be reached fails here, with a `KmipException`. (`Pool.open` opens nothing until the first `get`.)"
-msgstr ""
+msgstr "**開くと接続します。** `AsyncPool.open` は、KMIP のバージョンに合意するために最初の接続を開きます。到達できないサーバーでは、ここで `KmipException` で失敗します。（`Pool.open` は、最初の `get` まで何も開きません。）"
 
 #: docs/java/concurrency.md
 msgid "**The options are the same** as for a `Client`, and mean the same. `size` is the most connections, and so the most requests on the wire at once; the rest wait their turn inside the library, without a thread each."
-msgstr ""
+msgstr "**オプションは** `Client` と **同じで**、意味も同じです。`size` は接続の最大の数、つまり同時に送信中のリクエストの最大の数です。残りは、それぞれにスレッドを使うことなく、ライブラリの中で順番を待ちます。"
 
 #: docs/java/concurrency.md
 msgid "**Failures arrive in the future.** A refusal of the server completes the future exceptionally with a `KmipException`, and so does a request the library refuses to send (one the connection's KMIP version does not have): the method itself does not throw. `join()` throws the failure wrapped in a `CompletionException`, `get()` in an `ExecutionException`: `getCause()` is the `KmipException`. On a pool that is closed, the future has failed already, with an `IllegalStateException`."
-msgstr ""
+msgstr "**失敗は future に届きます。** サーバーの拒否は、`KmipException` で future を例外的に完了させます。ライブラリが送信を拒否するリクエスト（接続の KMIP バージョンにないもの）でも同じで、メソッド自体は例外をスローしません。`join()` は `CompletionException` で、`get()` は `ExecutionException` で包んだ失敗をスローし、`getCause()` が `KmipException` です。閉じたプールでは、future はすでに `IllegalStateException` で失敗しています。"
 
 #: docs/java/concurrency.md
 msgid "**Where the future completes.** The response is read on the library's thread and the future is completed on an `Executor`: by default `ForkJoinPool.commonPool()`, or the one given to `AsyncPool.open(options, size, executor)`. So what is chained to a future (`thenApply`, `thenCompose`) runs on that executor and cannot hold up the other answers. `Runnable::run` as the executor completes futures on the library's own thread: what is chained must then never block. If the executor throws instead of taking a completion (it is full, or shut down), the common pool completes that future."
-msgstr ""
+msgstr "**future が完了するところ。** レスポンスはライブラリのスレッドで読み取られ、future は `Executor` で完了します。デフォルトは `ForkJoinPool.commonPool()`、または `AsyncPool.open(options, size, executor)` に渡したものです。そのため、future につないだもの（`thenApply`、`thenCompose`）はそのエグゼキューターで実行され、ほかのレスポンスを引き止めることはありません。エグゼキューターに `Runnable::run` を渡すと、future はライブラリ自身のスレッドで完了します。その場合、つないだものは決してブロックしてはなりません。エグゼキューターが完了を受け取る代わりに例外をスローすると（いっぱい、または終了している）、共通プールがその future を完了させます。"
 
 #: docs/java/concurrency.md
 msgid "**Cancelling a future cancels its request.** After `future.cancel(true)` one that was waiting for a connection is not sent; the connection of one already sent is closed, and the next request opens another. A connection with nothing under way stays open. **The server may have done it all the same**: nothing is undone there. To find out, *Locate* what it made by the name it was given, or read the state of what it changed, before you send it again ([was anything sent](1)). The `CancellationException` is Java's own and does not say whether the request had left, because `cancel` answers before the library knows it. `AsyncPool.wasSent(future)` (from 1.5.0 on) gives a future that says it soon after: `false` is that the server received nothing. Cancel the future that the pool returned: `thenApply` and its like give another, whose `cancel` does not reach the request, and `orTimeout` stops the waiting, not the request."
-msgstr ""
+msgstr "**future を取り消すと、そのリクエストが取り消されます。** `future.cancel(true)` の後、接続を待っていたものは送信されません。すでに送信したものの接続は閉じられ、次のリクエストが別の接続を開きます。進行中のものがない接続は、開いたままです。**それでも、サーバーが行った可能性があります**。そこでは何も元に戻りません。調べるには、もう一度送信する前に、作ったものを付けた名前で *Locate* で探すか、変更したものの状態を読み取ってください（[何かが送信されたか](1)）。`CancellationException` は Java 自身のもので、リクエストが出たかどうかを示しません。ライブラリがそれを知る前に `cancel` が答えるためです。`AsyncPool.wasSent(future)`（1.5.0 以降）は、直後にそれを示す future を返します。`false` は、サーバーが何も受け取っていないことを示します。プールが返した future を取り消してください。`thenApply` などは別のものを返し、その `cancel` はリクエストに届きません。`orTimeout` が止めるのは、リクエストではなく、待つことです。"
 
 #: docs/java/concurrency.md
 msgid "**A call's settings.** `pool.send(request, call)` sends one request with a `Call`, as `client.send` does; the pool's own settings [can be changed](1) too."
-msgstr ""
+msgstr "**呼び出しの設定。** `pool.send(request, call)` は、`client.send` と同じように、`Call` を付けて 1 つのリクエストを送信します。プール自身の設定も[変更できます](1)。"
 
 #: docs/java/concurrency.md
 msgid "**A response the library will not read.** `pool.sendRaw(request)` (or `sendRaw(request, call)`) completes with the payload as the server sent it ([requests](1))."
-msgstr ""
+msgstr "**ライブラリが読み取らないレスポンス。** `pool.sendRaw(request)`（または `sendRaw(request, call)`）は、サーバーが送ったままのペイロードで完了します（[リクエスト](1)）。"
 
 #: docs/java/concurrency.md
 msgid "**Batches.** `pool.batch()` makes a batch whose `sendAsync()` gives a `CompletableFuture<BatchResults>` ([batches](1))."
-msgstr ""
+msgstr "**バッチ。** `pool.batch()` は、`sendAsync()` が `CompletableFuture<BatchResults>` を返すバッチを作ります（[バッチ](1)）。"
 
 #: docs/java/concurrency.md
 msgid "**Counters.** `pool.inFlight()` is how many requests have not been answered; `pool.size()`, `pool.idle()` and `pool.inUse()` are as in `Pool`."
-msgstr ""
+msgstr "**カウンター。** `pool.inFlight()` は、まだ応答のないリクエストの数です。`pool.size()`、`pool.idle()`、`pool.inUse()` は `Pool` と同じです。"
 
 #: docs/java/concurrency.md
 msgid "**Closing waits** for every answer, then stops the library's thread. The clients taken with [`pool.get()`](1) are closed. From the moment closing starts, a request sent through the pool (also from what is chained to its futures) fails with `IllegalStateException` instead of waiting. Closing it on the library's thread (in a function chained with `Runnable::run`, a trace, a request hook or a transport of this or of another `AsyncPool`), or in the request hook its own `validateRequest` or `previewRequest` asks, throws `IllegalStateException`, since it would wait for itself. Any other function, such as a trace of a `Client`, may close it."
-msgstr ""
+msgstr "**閉じるときは**、すべてのレスポンスを **待ち**、その後にライブラリのスレッドを止めます。[`pool.get()`](1) で取り出したクライアントは閉じられます。閉じ始めた時点から、プールを通して送信するリクエストは（future につないだものからも）、待つ代わりに `IllegalStateException` で失敗します。ライブラリのスレッドで（`Runnable::run` でつないだ関数、このまたは別の `AsyncPool` のトレース、リクエストフック、トランスポートの中で）、またはプール自身の `validateRequest` か `previewRequest` が問い合わせるリクエストフックの中で閉じると、自分自身を待つことになるので、`IllegalStateException` がスローされます。`Client` のトレースなど、ほかの関数からは閉じてもかまいません。"
 
 #: docs/java/concurrency.md
 msgid "Each request takes whichever connection is free. For several that have to go over the same one, such as a session that the server ties to its connection, `pool.get()` gives an `AsyncClient`. Close it to give the connection back. From 1.5.0 on."
-msgstr ""
+msgstr "それぞれのリクエストは、空いている接続のどれかを使います。サーバーが接続に結び付けるセッションのように、同じ接続を通さなければならない複数のリクエストには、`pool.get()` が `AsyncClient` を返します。閉じると接続が戻されます。1.5.0 以降。"
 
 #: docs/java/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `get` waits for one, as long as `poolWait` says."
-msgstr ""
+msgstr "閉じるまで、**ほかが使える接続が 1 つ減ります**。すべてが使用中なら、`get` は、`poolWait` が示す時間まで 1 つを待ちます。"
 
 #: docs/java/concurrency.md
 msgid "**Cancelling the future of `get`** never loses a connection: a client that was on its way goes back by itself. `orTimeout` does not cancel, but a client that arrives after it goes back too."
-msgstr ""
+msgstr "**`get` の future を取り消しても**、接続が失われることは決してありません。届く途中だったクライアントは、自動的に戻ります。`orTimeout` は取り消しませんが、その後に届いたクライアントも戻ります。"
 
 #: docs/java/concurrency.md
 msgid "**Closing it does not wait**, and may be done on the library's thread: its requests in flight end first. A client that is lost without closing goes back when the garbage collector finds it, which may be never."
-msgstr ""
+msgstr "**閉じるときは待たず**、ライブラリのスレッドで閉じてもかまいません。処理中のリクエストは先に終わります。閉じずに失われたクライアントは、ガベージコレクターが見つけたときに戻りますが、それは決して来ないことがあります。"
 
 #: docs/java/concurrency.md
 msgid "What the options said can be changed while the pool is used, with the methods of a connected client: `addCredential`, `removeCredential`, `addVendor`, `setUnreadableAttributes`, `setSettings`, `settings`, `setTrace` and `setRequestHook` ([what each does](1)). To renew a ticket, for one:"
-msgstr ""
+msgstr "オプションで指定したものは、プールを使っている間に、接続済みのクライアントと同じメソッドで変えられます: `addCredential`、`removeCredential`、`addVendor`、`setUnreadableAttributes`、`setSettings`、`settings`、`setTrace`、`setRequestHook`（[それぞれが行うこと](1)）。たとえば、チケットを更新するには:"
 
 #: docs/java/concurrency.md
 msgid "They send nothing and do not wait, whatever is in flight. Any thread may call them, the library's own (a trace, a future completed there) included."

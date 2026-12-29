@@ -1847,7 +1847,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "The key exchange groups to offer, in OpenSSL's format (`\"X25519MLKEM768:x25519\"`); `Client::tls_details` says which one was agreed on ([post-quantum TLS](1))."
-msgstr ""
+msgstr "提示する鍵交換グループ。OpenSSL の形式です（`\"X25519MLKEM768:x25519\"`）。どれに合意したかは `Client::tls_details` で分かります（[耐量子の TLS](1)）。"
 
 #: docs/cpp/settings.md
 msgid "none: nothing is checked"
@@ -2099,7 +2099,7 @@ msgstr ""
 
 #: docs/cpp/settings.md
 msgid "The oldest TLS accepted from whoever connects. With `TlsVersion::Tls1_3`, one that offers only TLS 1.2 fails the handshake (`TlsError` from `accept()`). From 1.2.0 on."
-msgstr ""
+msgstr "接続してくる相手から受け入れる、最も古い TLS。`TlsVersion::Tls1_3` では、TLS 1.2 だけを提示する相手はハンドシェイクに失敗します（`accept()` からの `TlsError`）。1.2.0 以降。"
 
 #: docs/cpp/settings.md
 msgid "The TLS 1.2 cipher suites accepted and the TLS 1.3 ones, each in OpenSSL's syntax: two settings, as in `ClientOptions`. Whoever shares none fails the handshake; a list OpenSSL does not accept is a `ConfigurationError` of `Listener::bind`. KMIP Profiles 2.1 (3.1.2) requires `\"AES256-SHA256:AES128-SHA256\"` of TLS 1.2, which the default leaves out. From 1.2.0 on."
@@ -2175,7 +2175,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "**`results.payload(receipt)`** is the payload of an answer that could not be read, as an item with every field the server sent, and of the answer to a request of `add_operation` ([a payload you write yourself](1)). The error of a request the server refused is thrown. For a response that was read it is an `InvalidArgumentError`, unless the batch was told `keep_payloads(true)` before it was sent, from 1.5.0 on: then every answer has its payload, and is kept twice."
-msgstr ""
+msgstr "**`results.payload(receipt)`** は、読み取れなかったレスポンスと、`add_operation` のリクエストへのレスポンス（[自分で書くペイロード](1)）の、サーバーが送ったすべてのフィールドを持つアイテムとしてのペイロードです。サーバーが拒否したリクエストでは、そのエラーがスローされます。読み取れたレスポンスでは、1.5.0 以降、送信する前にバッチに `keep_payloads(true)` を指定していない限り、`InvalidArgumentError` です。指定していれば、すべてのレスポンスにペイロードがあり、二重に保持されます。"
 
 #: docs/cpp/batches.md
 msgid "`results.count()` is how many answers the batch has, and `results.raw(encoding)` the whole response as it arrived, a `Secret`: empty for an encoding it did not arrive in."
@@ -2207,7 +2207,7 @@ msgstr ""
 
 #: docs/cpp/batches.md
 msgid "Each request of a batch answers with its output. A request can ask the server to keep its *Data* instead (*Ephemeral*), and a later request names it with `OperationData::output_of(...)`. So data moves to a new key, or to a new algorithm, without the plaintext ever reaching the program:"
-msgstr ""
+msgstr "バッチの各リクエストは、その出力で応答します。リクエストは、代わりに *Data* を保持するようサーバーに求めることができ（*Ephemeral*）、後のリクエストは `OperationData::output_of(...)` でそれを指定します。そのため、平文がプログラムに届くことが決してないまま、データを新しい鍵、または新しいアルゴリズムに移せます。"
 
 #: docs/cpp/batches.md
 msgid "**`batch.ephemeral(receipt)`** marks a request already added. A receipt that is not of this batch throws `InvalidArgumentError`, and so does `results.get` (from 1.4.0 on; before, one of another batch was not detected). KMIP 2.0 and 2.1 write it as the Boolean true, KMIP 3.0 as the *Ephemeral* enumeration *Data*; both mean \"the Data output of the operation is not returned\". The response of that request has no `data`."
@@ -2363,7 +2363,7 @@ msgstr ""
 
 #: docs/cpp/concurrency.md
 msgid "**It is one connection less for the others** until it is closed. If all are in use, `get` waits for one, as long as `ClientOptions::pool_wait` says."
-msgstr ""
+msgstr "閉じるまで、**ほかが使える接続が 1 つ減ります**。すべてが使用中なら、`get` は、`ClientOptions::pool_wait` が示す時間まで 1 つを待ちます。"
 
 #: docs/cpp/concurrency.md
 msgid "**A `stop_token` that is stopped** ends the waiting and never loses a connection: if the client was already on its way, the future has it. If you have dropped the future, the client goes back by itself."
