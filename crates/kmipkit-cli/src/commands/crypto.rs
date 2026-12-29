@@ -898,19 +898,25 @@ fn reencrypt_as_told(
             Failure::Other(one_line(&why), Some(hint.into()))
         }
         // Of the data, and not of the policies: the library says what it lacks.
-        KeyError::Client(Error::Refused(why)) if why.contains(" among the old keys") => {
-            let hint = "--old-key ID says so, with --mode and the rest as the data were encrypted";
-            Failure::Other(one_line(&why), Some(hint.into()))
-        }
-        error => Failure::Kmip(error.into()),
+        error => match findings::refusal(&error) {
+            Some(why) if why.contains(" among the old keys") => {
+                let hint =
+                    "--old-key ID says so, with --mode and the rest as the data were encrypted";
+                Failure::Other(one_line(why), Some(hint.into()))
+            }
+            _ => Failure::Kmip(error.into()),
+        },
     };
     if guard.mode() == Mode::Enforce {
         return again(guard, client).map_err(failed);
     }
     match again(&guard_in(args, policies, Mode::Enforce)?, client) {
-        Err(KeyError::Client(Error::Refused(why))) => {
+        Err(error) => {
+            let Some(why) = findings::refusal(&error) else {
+                return Err(failed(error));
+            };
             let made = again(guard, client).map_err(failed)?;
-            findings::refused("Encrypt", &why);
+            findings::refused("Encrypt", why);
             Ok(made)
         }
         made => made.map_err(failed),

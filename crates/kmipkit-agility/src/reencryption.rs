@@ -601,7 +601,8 @@ impl Guard {
     /// old was. The key has to be the one in use or one it replaced, as the
     /// links of the server say, and the data has to have a tag; or both have to
     /// be those of one of the [`old_keys`](ReencryptOptions::old_keys) given.
-    /// Otherwise it is refused ([`Error::Refused`]), and not decrypted.
+    /// Otherwise it is refused ([`ErrorKind::Refused`](kmipkit::ErrorKind::Refused)),
+    /// and not decrypted.
     pub fn reencrypt(
         &self,
         client: &mut Client,
@@ -610,7 +611,9 @@ impl Guard {
         data: &Encrypted,
         options: &ReencryptOptions,
     ) -> Result<Option<Encrypted>, KeyError> {
-        now(self.reencrypted(&mut AnyClient::Sync(client), recipe, name, data, options))
+        let client = &mut AnyClient::of(client);
+        let ended = now(self.reencrypted(client, recipe, name, data, options));
+        client.ended(ended)
     }
 
     /// [`reencrypt`](Guard::reencrypt), with the asynchronous client.
@@ -623,8 +626,9 @@ impl Guard {
         data: &Encrypted,
         options: &ReencryptOptions,
     ) -> Result<Option<Encrypted>, KeyError> {
-        self.reencrypted(&mut AnyClient::Async(client), recipe, name, data, options)
-            .await
+        let client = &mut AnyClient::of_async(client);
+        let ended = self.reencrypted(client, recipe, name, data, options).await;
+        client.ended(ended)
     }
 
     pub(crate) async fn reencrypted(

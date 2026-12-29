@@ -5,7 +5,9 @@
 
 mod keys;
 
-use keys::{Answers, At, Lost, active, after, connected, names, over, read, sent, set, turns};
+use keys::{
+    Answers, At, Lost, active, after, connected, is_refused, names, over, read, sent, set, turns,
+};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, Link, Name};
 use kmipkit::protocol::operations::{AddAttributeRequest, ReKeyRequest};
@@ -231,11 +233,8 @@ rules:
         guard.set_policy(Policy::from_yaml(&text).unwrap());
     };
     with("field: Cryptographic Length\n    deny: 256");
-    let error = guard.migrate(&mut client, "dek", "k").unwrap_err();
-    assert!(
-        matches!(&error, KeyError::Client(Error::Refused(why)) if why.contains("about-k")),
-        "{error:?}"
-    );
+    let error = guard.migrate(&mut client, "dek", "k");
+    assert!(is_refused(&error, "about-k"), "{error:?}");
     assert_eq!(shared.0.lock().unwrap().stored(), 1);
     with("field: Comment\n    fill: of k");
     let migrated = guard.migrate(&mut client, "dek", "k").unwrap().unwrap();

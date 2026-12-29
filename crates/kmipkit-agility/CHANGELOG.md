@@ -39,7 +39,7 @@ A change to the crate adds a line under **Unreleased** in the same commit.
   has. A key whose server does not say it is rotated as before.
 - Breaking: `Guard::reencrypt` decrypts data only of the key in use, or of one it replaced as the
   links of the server say, up to 64 back, and with a tag of 12 bytes at least that the server
-  checks. Other data is refused, with `Error::Refused`, and no *Decrypt* is sent: give its key, with
+  checks. Other data is refused, with an error of the kind `Refused`, and no *Decrypt* is sent: give its key, with
   the *Cryptographic Parameters* of its data, in `old_keys`
   ([the page](../../docs/agility.md#re-encrypting-what-the-old-key-encrypted)).
 - Breaking: re-encrypting in the modes OFB and CFB needs the IV in the server's answer, as in CTR: ask
@@ -87,6 +87,11 @@ A change to the crate adds a line under **Unreleased** in the same commit.
 
 ### Fixed
 
+- `Error::nothing_was_sent` is false for what a rotation, a migration, a re-encryption, a renewal, a
+  dual signature, an inventory or `Guard::key` refuses once it has asked the server something. The
+  error is an `Error::LaterRequest`, with that of before inside, also when a `KeyError` other than
+  `Client` is made an `Error`: `kind` answers as before, and a `match` on the variant looks at
+  `cause()`.
 - On a server of KMIP 3.0 whose links say the *Name* of the object they lead to (a *Name
   Reference*), a certificate can be renewed, a key or a pair migrated or rotated, and what two
   keys signed verified. The name was taken for an identifier, and no object was found, or the

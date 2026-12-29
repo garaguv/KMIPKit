@@ -198,8 +198,8 @@ pub fn certificates(
     within: Duration,
     options: InventoryOptions,
 ) -> Result<CertificateInventory, Error> {
-    let client = &mut AnyClient::Sync(client);
-    Ok(now(certificates_of(client, within, options))?)
+    let client = &mut AnyClient::of(client);
+    now(certificates_of(client, within, options)).map_err(|why| client.later(why))
 }
 
 /// [`certificates`], with the asynchronous client.
@@ -209,8 +209,9 @@ pub async fn certificates_async(
     within: Duration,
     options: InventoryOptions,
 ) -> Result<CertificateInventory, Error> {
-    let client = &mut AnyClient::Async(client);
-    Ok(certificates_of(client, within, options).await?)
+    let client = &mut AnyClient::of_async(client);
+    let found = certificates_of(client, within, options).await;
+    found.map_err(|why| client.later(why))
 }
 
 /// Renews the certificate `certificate`: the server issues another with the
@@ -251,8 +252,9 @@ pub fn renew_certificate(
     certificate: impl Into<Identifier>,
     options: &RenewOptions,
 ) -> Result<Renewed, KeyError> {
-    let client = &mut AnyClient::Sync(client);
-    now(renewed(client, &certificate.into(), options))
+    let client = &mut AnyClient::of(client);
+    let ended = now(renewed(client, &certificate.into(), options));
+    client.ended(ended)
 }
 
 /// [`renew_certificate`], with the asynchronous client. A future dropped
@@ -263,7 +265,9 @@ pub async fn renew_certificate_async(
     certificate: impl Into<Identifier>,
     options: &RenewOptions,
 ) -> Result<Renewed, KeyError> {
-    renewed(&mut AnyClient::Async(client), &certificate.into(), options).await
+    let client = &mut AnyClient::of_async(client);
+    let ended = renewed(client, &certificate.into(), options).await;
+    client.ended(ended)
 }
 
 /// What is asked of each certificate.
@@ -660,14 +664,13 @@ pub(crate) async fn certificates_of(
     within: Duration,
     options: InventoryOptions,
 ) -> Result<CertificateInventory, Failed> {
-    let time = Within::of(options);
-    let (found, complete) = locate(client, &[ObjectType::Certificate], options, &time).await?;
+    client.within = Some(Within::of(options));
+    let (found, complete) = locate(client, &[ObjectType::Certificate], options).await?;
     let mut certificates = Vec::new();
     let mut kept = 0;
-    // As the inventory of keys: no waiting for the same failure each time.
+    // As the inventory of keys: nothing more is asked for once that is no use.
     let mut lost: Option<String> = None;
     for (_, id) in found {
-        lost = lost.or_else(|| time.over());
         let read = match &lost {
             Some(why) => Err(why.clone()),
             None => Read::of(client, &id, within).await.map_err(|error| {

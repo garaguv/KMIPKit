@@ -4,7 +4,7 @@
 
 mod keys;
 
-use keys::{Answers, At, Lost, active, after, connected, over, sent, set, turns};
+use keys::{Answers, At, Lost, active, after, connected, is_refused, over, sent, set, turns};
 use kmipkit::protocol::Identifier;
 use kmipkit::protocol::attributes::{Attribute, CryptographicParameters};
 use kmipkit::protocol::operations::{DecryptRequest, EncryptRequest, EncryptResponse};
@@ -351,20 +351,14 @@ rules:
         shared.0.lock().unwrap().received.clear();
         let new = guard.reencrypt(&mut client, "dek", "k", &data, &options);
         if refused {
-            assert!(
-                matches!(&new, Err(KeyError::Client(Error::Refused(why))) if why.contains("no-ecb")),
-                "{scope}: {new:?}"
-            );
+            assert!(is_refused(&new, "no-ecb"), "{scope}: {new:?}");
             let used = [Operation::Decrypt, Operation::Encrypt];
             assert!(!sent(&shared).iter().any(|sent| used.contains(sent)));
             guard.set_mode(Mode::Off);
             let new = guard.reencrypt(&mut client, "dek", "k", &data, &options);
-            assert!(!matches!(new, Err(KeyError::Client(Error::Refused(_)))));
+            assert!(!is_refused(&new, ""));
         } else {
-            assert!(
-                !matches!(&new, Err(KeyError::Client(Error::Refused(_)))),
-                "{scope}: {new:?}"
-            );
+            assert!(!is_refused(&new, ""), "{scope}: {new:?}");
         }
     }
 }
@@ -638,13 +632,13 @@ fn refused(
 ) -> String {
     shared.0.lock().unwrap().received.clear();
     let error = guard.reencrypt(client, "dek", "k", data, options);
-    let Err(KeyError::Client(Error::Refused(why))) = error else {
-        panic!("{error:?}");
-    };
-    assert!(why.starts_with("the data is not decrypted: "), "{why}");
+    assert!(
+        is_refused(&error, "the data is not decrypted: "),
+        "{error:?}"
+    );
     let decrypts = [Operation::Decrypt, Operation::Encrypt];
     assert!(!sent(shared).iter().any(|it| decrypts.contains(it)));
-    why
+    error.unwrap_err().to_string()
 }
 
 /// Without a list, the key is one that the key in use replaced, and the data

@@ -434,14 +434,14 @@ it keeps the identifier of the key with the data it encrypts.
 | `NotAsRecipe` | The key is not what the recipe says (from 1.6.0 on, *Sensitive* and not *Extractable* too), or its mark names another recipe. |
 | `NotKnown` | The server did not say something that has to be known, or says what cannot be. |
 | `Expired` | The new key could not protect data, for the dates of the old one. |
-| `Client(error)` | A request failed or was refused, or no policy in force has the recipe: the library's `Error`. |
+| `Client(error)` | A request failed or was refused, or no policy in force has the recipe: the library's `Error`. What is refused once the server was asked something is an `Error::LaterRequest`, whose `kind()` is that of the refusal and whose `nothing_was_sent()` is false (from 1.6.0 on). |
 
 If it was the *Re-key* that failed, and not because the server or the hook
 refused it, the server may have made the key: before trying again, ask for it
 by name ([why](../agility.md#rotating-a-key)).
 
 In a function that returns the library's `Error`, `?` makes one of it: that
-of `Client`, or an `Error::Refused` with the text.
+of `Client`, or an `Error::Refused` with the text, in an `Error::LaterRequest` (from 1.6.0 on).
 
 `inventory` returns the `keys`, each an
 `InventoryKey`, and `complete`, `false` if the server did not give every
@@ -659,7 +659,7 @@ known is not one that lasts: tell somebody of it too.
 
 What a renewal fails with, before there is a new certificate, is
 `KeyError::NotKnown` if the certificate or its *State* cannot be read, `Several` if it is not known
-which one renews it, and `Client` with an `Error::Refused` if what is asked cannot be done
+which one renews it, and `Client` with an error of the kind `Refused` if what is asked cannot be done
 or with the error of the request.
 Once there is one it does not fail: look at the problems before you install it.
 
@@ -819,7 +819,7 @@ Store all its fields.
 | `cryptographic_parameters` (`parameters`) | `None`: the key's own | Those to encrypt with under the key in use. With GCM, CCM, CTR, OFB, CFB or ChaCha20, with `random_iv`. |
 | `old_keys` (`old_key`, once for each) | None: the key in use and those it replaced, by the server's links, and data with a tag | From 1.6.0 on. The old keys whose data is encrypted again: `OldKey::new(id)`, with `.parameters(parameters)` if the data says any. The key and the parameters of `data` have to be those of one of them ([why](../agility.md#re-encrypting-what-the-old-key-encrypted)). |
 
-Data that is not of those keys fails with `KeyError::Client` of an `Error::Refused`, and is not decrypted.
+Data that is not of those keys fails with `KeyError::Client` of an error whose `kind()` is `Refused`, and is not decrypted.
 
 `sign_dual(client, &keys, data)` takes two `SignWith` (a recipe, the name of
 a key and, if needed, its parameters) and gives two `KeySignature` (the
@@ -828,7 +828,7 @@ public key, the signature, the parameters), in the same order.
 was asked for, and otherwise gives a `SignatureCheck` of each: `Valid`,
 `Invalid`, `Denied` with the rule, `Unknown` with why. With a rule on the
 hash, write it in the parameters of an RSA or ECDSA key: without it, the
-signature is `Unknown`, and `sign_dual` fails with `Error::Refused` before it
+signature is `Unknown`, and `sign_dual` fails with an error of the kind `Refused` before it
 signs. Ed25519 and ML-DSA need none
 ([how the rules are applied](../agility.md#two-signatures)).
 

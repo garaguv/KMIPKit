@@ -13,7 +13,7 @@ use kmipkit::protocol::attributes::Attribute;
 use kmipkit::protocol::objects::ManagedObject;
 use kmipkit::protocol::operations::LocateRequest;
 use kmipkit::spec::{Enumeration, LinkType, ObjectType, State, Tag};
-use kmipkit::{Client, Error, Version};
+use kmipkit::{Client, Version};
 use kmipkit_agility::{
     Capability, Guard, Inventory, InventoryKey, KeyError, KeySignature, MIGRATING_SUFFIX,
     MadeUnder, Mode, POLICY_DATA_TYPE, PUBLIC_SUFFIX, Policy, PolicyError, Recipe, RotateOptions,
@@ -1058,11 +1058,6 @@ fn sign_as_told(
     let [one, other] = keys.clone();
     for (turn, order) in [keys.clone(), [other, one]].iter().enumerate() {
         match guard.sign_dual(client, order, data) {
-            Err(KeyError::Client(Error::Refused(why))) => {
-                if !refusals.contains(&why) {
-                    refusals.push(why);
-                }
-            }
             // Allowed, also if the key was refused a moment ago.
             Ok(mut signed) => {
                 if turn == 1 {
@@ -1070,7 +1065,11 @@ fn sign_as_told(
                 }
                 return Ok(signed);
             }
-            Err(error) => return Err(failed(error)),
+            Err(error) => match findings::refusal(&error) {
+                Some(why) if refusals.iter().any(|told| told == why) => {}
+                Some(why) => refusals.push(why.to_string()),
+                None => return Err(failed(error)),
+            },
         }
     }
     guard.set_mode(mode);

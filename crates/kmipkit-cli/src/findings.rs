@@ -3,8 +3,9 @@
 
 use std::sync::Mutex;
 
+use kmipkit::Error;
 use kmipkit::spec::Enumeration;
-use kmipkit_agility::{FindingKind, Guard, Mode};
+use kmipkit_agility::{FindingKind, Guard, KeyError, Mode};
 use serde_json::{Value, json};
 
 use crate::args::Args;
@@ -49,6 +50,17 @@ pub fn listen(guard: &Guard) {
                 "operation": operation, "message": finding.message}),
         );
     });
+}
+
+/// Why the library refused it, before or after it asked the server something.
+pub fn refusal(error: &KeyError) -> Option<&str> {
+    let KeyError::Client(error) = error else {
+        return None;
+    };
+    match error.cause() {
+        Error::Refused(why) => Some(why),
+        _ => None,
+    }
 }
 
 /// Says what the library refuses by itself with the policies enforced, and does
