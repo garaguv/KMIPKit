@@ -22,6 +22,7 @@
 #include "kmipkit/agility/error.hpp"
 #include "kmipkit/agility/keys.hpp"
 #include "kmipkit/agility/policy.hpp"
+#include "kmipkit/agility/steps.hpp"
 
 namespace kmipkit::agility {
 
@@ -196,6 +197,10 @@ public:
     [[nodiscard]] std::future<Id> key_async(
         AsyncPool& pool, std::string_view name, std::stop_token stop = {}) const;
 
+    /// `key` a request at a time, which the program sends with a client of KMIP `version`; so do the
+    /// functions with `_steps` that follow. From 1.6.0 on.
+    [[nodiscard]] Steps<Id> key_steps(Version version, std::string_view name) const;
+
     /// Gives the key named `name`, made as the recipe `recipe` says, new material with *Re-key*
     /// (*Re-key Key Pair* for a pair): a new key that has its name, *Active* after `offset`, or at
     /// once. The old one is left as the server leaves it.
@@ -225,6 +230,11 @@ public:
         std::optional<std::chrono::seconds> offset = std::nullopt,
         std::stop_token stop = {}) const;
 
+    /// `rotate` a request at a time. From 1.6.0 on.
+    [[nodiscard]] Steps<Rotated> rotate_steps(
+        Version version, std::string_view recipe, std::string_view name,
+        std::optional<std::chrono::seconds> offset = std::nullopt) const;
+
     /// `rotate` if the key is older than the `rotate_every` of its recipe; none if it is not, or
     /// its recipe has none. Nothing calls it by itself: call it from one program, or one scheduled
     /// task.
@@ -242,6 +252,11 @@ public:
         std::optional<std::chrono::seconds> offset = std::nullopt,
         std::stop_token stop = {}) const;
 
+    /// `rotate_if_due` a request at a time. From 1.6.0 on.
+    [[nodiscard]] Steps<std::optional<Rotated>> rotate_if_due_steps(
+        Version version, std::string_view recipe, std::string_view name,
+        std::optional<std::chrono::seconds> offset = std::nullopt) const;
+
     /// The keys `client` sees, and of each, which policies it was made under, whether the rules
     /// would allow it today and whether it is due to rotate. It only reads: a *Locate* for each
     /// `page_size` keys (0: 500), then a request for each key. It fails only if the keys cannot be
@@ -253,6 +268,11 @@ public:
     /// `inventory` over `pool`.
     [[nodiscard]] std::future<Inventory> inventory_async(
         AsyncPool& pool, std::uint32_t page_size = 0, std::stop_token stop = {},
+        std::chrono::milliseconds time_limit = {}) const;
+
+    /// `inventory` a request at a time. From 1.6.0 on.
+    [[nodiscard]] Steps<Inventory> inventory_steps(
+        Version version, std::uint32_t page_size = 0,
         std::chrono::milliseconds time_limit = {}) const;
 
     /// Replaces the *Active* key named `name` with a new one, made as the recipe says now, if it
@@ -275,6 +295,10 @@ public:
     [[nodiscard]] std::future<std::optional<Rotated>> migrate_async(
         AsyncPool& pool, std::string_view recipe, std::string_view name,
         std::stop_token stop = {}) const;
+
+    /// `migrate` a request at a time. From 1.6.0 on.
+    [[nodiscard]] Steps<std::optional<Rotated>> migrate_steps(
+        Version version, std::string_view recipe, std::string_view name) const;
 
     /// Encrypts `data`, which an old key did, under the key in use named `name`, which has to be
     /// what the recipe says now; none if that key encrypted it already. Store what it gives whole
@@ -303,6 +327,11 @@ public:
         const ReencryptOptions& options = {},
         std::stop_token stop = {}) const;
 
+    /// `reencrypt` a request at a time. From 1.6.0 on.
+    [[nodiscard]] Steps<std::optional<Encrypted>> reencrypt_steps(
+        Version version, std::string_view recipe, std::string_view name, const Encrypted& data,
+        const ReencryptOptions& options = {}) const;
+
     /// Signs `data`, which may be empty, with the keys in use of two recipes, of different kinds
     /// (algorithm or length), for the program to keep both signatures, in the order of `keys`. If
     /// either fails it fails, and gives none. Throws `Status::Refused` if the two are of one kind;
@@ -318,6 +347,11 @@ public:
         const std::array<SignWith, 2>& keys,
         std::span<const std::uint8_t> data,
         std::stop_token stop = {}) const;
+
+    /// `sign_dual` a request at a time. From 1.6.0 on.
+    [[nodiscard]] Steps<std::array<KeySignature, 2>> sign_dual_steps(
+        Version version, const std::array<SignWith, 2>& keys,
+        std::span<const std::uint8_t> data) const;
 
     /// Verifies the two signatures of `data`, and gives what each is. It returns only if they are
     /// what was asked for, by default both valid; else it throws `Status::NotVerified`, with what
@@ -338,6 +372,11 @@ public:
         const std::array<KeySignature, 2>& signatures,
         const VerifyOptions& options = {},
         std::stop_token stop = {}) const;
+
+    /// `verify_dual` a request at a time. From 1.6.0 on.
+    [[nodiscard]] Steps<std::array<SignatureCheck, 2>> verify_dual_steps(
+        Version version, std::span<const std::uint8_t> data,
+        const std::array<KeySignature, 2>& signatures, const VerifyOptions& options = {}) const;
 
 private:
     friend class Store;

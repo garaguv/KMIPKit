@@ -7,6 +7,7 @@ import static java.lang.foreign.ValueLayout.JAVA_LONG;
 import io.github.kmipkit.AsyncPool;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.Id;
+import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.spec.Tag;
 import java.lang.foreign.MemorySegment;
@@ -96,6 +97,20 @@ public final class Certificates {
     public static CompletableFuture<CertificateInventory> listAsync(AsyncPool pool, Duration within, int pageSize,
             Duration timeLimit) {
         return list(Steps.Sender.of(pool), within, pageSize, timeLimit);
+    }
+
+    /**
+     * {@link #list(Client, Duration, int, Duration)} a request at a time, that the program sends. From 1.6.0 on.
+     *
+     * @param version the version of KMIP of the client that sends them
+     * @param within how long before its end a certificate is <em>expiring</em>
+     * @param pageSize how many each <em>Locate</em> asks for; 0 for 500
+     * @param timeLimit how long it may take in all; null or zero for an hour, and negative for as long as it takes
+     * @return the task, with nothing sent yet
+     */
+    public static Steps<CertificateInventory> listSteps(KmipVersion version, Duration within, int pageSize,
+            Duration timeLimit) {
+        return Steps.of(version, sender -> list(sender, within, pageSize, timeLimit));
     }
 
     private static CompletableFuture<CertificateInventory> list(Steps.Sender sender, Duration within, int pageSize,
@@ -197,6 +212,18 @@ public final class Certificates {
      */
     public static CompletableFuture<Renewed> renewAsync(AsyncPool pool, Id certificate, RenewOptions options) {
         return renew(Steps.Sender.of(pool), certificate, options);
+    }
+
+    /**
+     * {@link #renew(Client, Id, RenewOptions)} a request at a time, that the program sends. From 1.6.0 on.
+     *
+     * @param version the version of KMIP of the client that sends them
+     * @param certificate the certificate
+     * @param options how it is renewed
+     * @return the task, with nothing sent yet
+     */
+    public static Steps<Renewed> renewSteps(KmipVersion version, Id certificate, RenewOptions options) {
+        return Steps.of(version, sender -> renew(sender, certificate, options));
     }
 
     private static CompletableFuture<Renewed> renew(Steps.Sender sender, Id certificate, RenewOptions options) {

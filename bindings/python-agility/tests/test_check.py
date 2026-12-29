@@ -4,6 +4,7 @@ and through its state folder."""
 from __future__ import annotations
 
 import asyncio
+import json
 import threading
 import time
 from collections.abc import Callable
@@ -264,6 +265,13 @@ def test_every_word_of_the_library_is_known() -> None:
     }
     outcome = {"state": "checked", "connections": [report]}
     (answer,) = answers_of([{"cn": "c", "connection": 1, "trouble": False, "outcome": outcome}])
+    # Each has its own JSON: the report, without the name of the connection.
+    said = {"cn": "c", "connection": 1, "trouble": False, "outcome": outcome}
+    assert answer.json is not None and json.loads(answer.json) == said
+    of_the_report = answer.outcome.connections[0].report
+    assert of_the_report is not None and of_the_report.json is not None
+    del report["name"]
+    assert json.loads(of_the_report.json) == report
     assert answer.outcome.connections[0].report == KmsReport(
         "v",
         "s",

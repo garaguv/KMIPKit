@@ -31,7 +31,7 @@ def move_keys(old_kms: Client, new_kms: Client) -> None:
 | Argument | Default | |
 |---|---|---|
 | `dry_run` | `False` | A rehearsal: nothing is written in either server, nor in the journal |
-| `only` | `None`: all the client can see | Only these objects, by their identifier in the source. An empty list moves none |
+| `only` | `None`: all the client can see | Only these objects, by their identifier in the source. An empty list moves none, and a note of the report says so |
 | `wrapping_key` | `None` | The AES key, in both servers, that wraps the others on the way, as a pair: its identifier in the source and that in the target |
 | `allow_clear_material` | `False` | Secret material may pass through the memory of this process in clear |
 | `register_only` | `False` | *Register* also where the target has *Import* |

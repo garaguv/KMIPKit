@@ -625,4 +625,47 @@ std::future<std::array<SignatureCheck, 2>> Guard::verify_dual_async(
     });
 }
 
+Steps<Id> Guard::key_steps(Version version, std::string_view name) const {
+    return key_by(state_, detail::Stepwise{version}, name);
+}
+
+Steps<Rotated> Guard::rotate_steps(
+    Version version, std::string_view recipe, std::string_view name, std::optional<std::chrono::seconds> offset) const {
+    return rotate_by(state_, detail::Stepwise{version}, recipe, name, offset);
+}
+
+Steps<std::optional<Rotated>> Guard::rotate_if_due_steps(
+    Version version, std::string_view recipe, std::string_view name, std::optional<std::chrono::seconds> offset) const {
+    return detail::replace(
+        state_, detail::Stepwise{version}, KMIP_AGILITY_TASK_ROTATE_IF_DUE, recipe, name, offset,
+        detail::replaced);
+}
+
+Steps<Inventory> Guard::inventory_steps(
+    Version version, std::uint32_t page_size, std::chrono::milliseconds time_limit) const {
+    return inventory_by(state_, detail::Stepwise{version}, page_size, time_limit);
+}
+
+Steps<std::optional<Rotated>> Guard::migrate_steps(
+    Version version, std::string_view recipe, std::string_view name) const {
+    return detail::replace(
+        state_, detail::Stepwise{version}, KMIP_AGILITY_TASK_MIGRATE, recipe, name, std::nullopt,
+        detail::replaced);
+}
+
+Steps<std::optional<Encrypted>> Guard::reencrypt_steps(
+    Version version, std::string_view recipe, std::string_view name, const Encrypted& data, const ReencryptOptions& options) const {
+    return reencrypt_by(state_, detail::Stepwise{version}, recipe, name, data, options);
+}
+
+Steps<std::array<KeySignature, 2>> Guard::sign_dual_steps(
+    Version version, const std::array<SignWith, 2>& keys, std::span<const std::uint8_t> data) const {
+    return sign_dual_by(state_, detail::Stepwise{version}, keys, data);
+}
+
+Steps<std::array<SignatureCheck, 2>> Guard::verify_dual_steps(
+    Version version, std::span<const std::uint8_t> data, const std::array<KeySignature, 2>& signatures, const VerifyOptions& options) const {
+    return verify_dual_by(state_, detail::Stepwise{version}, data, signatures, options);
+}
+
 } // namespace kmipkit::agility

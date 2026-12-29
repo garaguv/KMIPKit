@@ -5,12 +5,14 @@ files."""
 
 from __future__ import annotations
 
+import asyncio
 import runpy
 import time
 from collections.abc import Callable
 from dataclasses import replace
 from datetime import timedelta
 from functools import partial
+from json import loads
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +23,7 @@ from kmipkit import (
     CryptographicParameters,
     Event,
     Item,
+    KmipError,
     Options,
     Refuse,
     Refused,
@@ -28,7 +31,15 @@ from kmipkit import (
     Send,
     Verdict,
 )
-from kmipkit.constants import BlockCipherMode, CryptographicAlgorithm, Operation, Status, Tag
+from kmipkit.constants import (
+    BlockCipherMode,
+    CryptographicAlgorithm,
+    Operation,
+    Status,
+    Tag,
+    Version,
+)
+from kmipkit.operations import GetAttributesRequest
 
 import kmipkit_agility as agility
 from kmipkit_agility import (
@@ -43,13 +54,14 @@ from kmipkit_agility import (
     Policy,
     SigningKey,
     Source,
+    Steps,
     Store,
     TrustedKey,
 )
 
 from .conftest import Server
 from .test_agility import connection, keys, options, serial, version, write
-from .test_migration import gcm, old_key
+from .test_migration import encrypted, gcm, old_key
 from .test_rotation import connected, make
 
 CASES = runpy.run_path(str(Path(__file__).parents[2] / "python" / "tests" / "cases.py"))
@@ -65,6 +77,16 @@ def test_common_agility_inventory_as_it_is_now(server: Server) -> None:
         lines = one.csv().splitlines()
         assert len(lines) == 2
         assert unhex(written).decode() in lines[1]
+
+
+def test_common_agility_reports_as_json() -> None:
+    for over, policy, payload, document in rows("agility_reports_as_json"):
+        major, minor = over.split(".")
+        with Policy.from_yaml(unhex(policy).decode()) as read:
+            answer = Item.decode(unhex(payload))
+            report = read.check_answer(answer, Version(int(major) << 8 | int(minor)))
+        assert report.json is not None
+        assert loads(report.json) == loads(unhex(document))
 
 
 def test_common_agility_status_that_needs_a_person() -> None:
@@ -221,6 +243,85 @@ def test_common_agility_serials_of_each_key(tmp_path: Path) -> None:
     assert taken("both", "two", "2") and taken("both", "one", "9")
     for trusted, signer, number, said in rows("agility_serials_of_each_key"):
         assert taken(trusted, signer, number) == (said == "taken"), (trusted, signer, number)
+
+
+def by_hand(steps: Steps[Any], client: Client) -> Any:
+    """Does the task to its end with `client`."""
+    while asked := steps.next():
+        if len(asked) == 1:
+            try:
+                steps.answer(client.send_raw(asked[0].request))
+            except KmipError as why:
+                steps.fail(why)  # The server may have to refuse it.
+            continue
+        batch = client.batch()
+        receipts = [batch.add(step.request) for step in asked]
+        for step, receipt in zip(asked, receipts, strict=True):
+            if step.ephemeral:
+                batch.ephemeral(receipt)
+        results = client.send_batch(batch)
+        for receipt in receipts:
+            steps.answer(results.get(receipt))
+    return steps.result()
+
+
+def test_common_agility_task_a_request_at_a_time(server: Server) -> None:
+    name = "python-common-steps"
+    with connected(server, server.pairs) as (guard, client):
+        kept = encrypted(guard, client, name)
+        steps = guard.rotate_steps(client.version, "dek", name)
+        with pytest.raises(ValueError, match="no request to answer"):
+            steps.answer(gcm())
+        (first,) = steps.next()
+        with pytest.raises(ValueError, match="as many answers"):
+            steps.next()
+        with pytest.raises(ValueError, match="has not ended"):
+            steps.result()
+        steps.answer(client.send_raw(first.request))
+        rotated = by_hand(steps, client)
+        newer = guard.key(client, name)
+        assert rotated.problems == [] and rotated.created.unique_identifier == newer
+        assert newer != kept.unique_identifier
+
+        again = by_hand(
+            guard.reencrypt_steps(
+                client.version, "dek", name, kept, cryptographic_parameters=gcm()
+            ),
+            client,
+        )
+        assert again.unique_identifier == newer and len(again.data) == len(kept.data)
+
+        listing = agility.inventory_steps(client.version)
+        (asked,) = listing.next()
+        while not isinstance(asked.request, GetAttributesRequest):
+            listing.answer(client.send_raw(asked.request))
+            (asked,) = listing.next()
+        listing.fail(RuntimeError("not today"))
+        listed = by_hand(listing, client)
+        assert listed.complete
+        assert [key.error for key in listed.keys if key.error] == ["not today"]
+
+        failed = guard.rotate_steps(client.version, "dek", name)
+        assert len(failed.next()) == 1
+        why = RuntimeError("not today")
+        failed.fail(why)
+        assert failed.next() == []
+        with pytest.raises(RuntimeError) as raised:
+            failed.result()
+        assert raised.value is why
+
+        with guard.rotate_steps(client.version, "dek", name) as closed:
+            closed.next()
+        assert closed.next() == []
+        with pytest.raises(asyncio.CancelledError):
+            closed.result()
+        assert guard.key(client, name) == newer
+
+        # What needs no guard, and what a task gives when there is nothing to do.
+        assert by_hand(agility.inventory_steps(client.version), client).complete
+        nothing = agility.certificates_steps(client.version, timedelta(0))
+        assert by_hand(nothing, client).complete
+        assert by_hand(guard.migrate_steps(client.version, "dek", name), client) is None
 
 
 def test_common_agility_old_keys_of_a_reencryption(server: Server) -> None:

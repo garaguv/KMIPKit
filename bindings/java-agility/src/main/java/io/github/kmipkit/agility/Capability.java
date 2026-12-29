@@ -1,5 +1,7 @@
 package io.github.kmipkit.agility;
 
+import java.util.Locale;
+
 /** Whether a KMS can make the key of a recipe. */
 public enum Capability {
     /** The verification made such a key on this product, over this version of KMIP. */
@@ -18,5 +20,9 @@ public enum Capability {
             case "no" -> NO;
             default -> UNKNOWN;
         };
+    }
+
+    String word() {
+        return name().toLowerCase(Locale.ROOT);
     }
 }

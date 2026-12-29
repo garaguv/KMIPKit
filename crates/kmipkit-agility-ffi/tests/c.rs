@@ -715,7 +715,7 @@ fn the_example_of_a_central_server_runs() {
 fn the_example_of_an_asynchronous_pool_runs() {
     let printed = run_example("policy_async");
     let lines: Vec<&str> = printed.lines().collect();
-    assert_eq!(lines.len(), 2, "{printed}");
+    assert_eq!(lines.len(), 3, "{printed}");
     assert!(
         lines[0].starts_with("made ") && lines[0].ends_with(" as the recipe payments-dek says"),
         "{printed}"
@@ -724,6 +724,7 @@ fn the_example_of_an_asynchronous_pool_runs() {
         lines[1].starts_with("refused: ") && lines[1].contains("no-des"),
         "{printed}"
     );
+    assert_eq!(lines[2], "the name leads to another key: yes", "{printed}");
 }
 
 /// `examples/policy_tag.c`: the mark of a key, read back and looked for.

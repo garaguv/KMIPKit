@@ -39,6 +39,10 @@ public:
                          : std::optional(static_cast<T>(static_cast<std::uint32_t>(number())));
     }
 
+    /// The text of it, as the library writes it; of an object, but for the key `without`. The numbers
+    /// are those without a sign.
+    [[nodiscard]] std::string write(std::string_view without = {}) const;
+
 private:
     friend class JsonReader;
     using Object = std::vector<std::pair<std::string, Json>>;
@@ -56,5 +60,8 @@ private:
     std::variant<std::monostate, bool, std::uint64_t, std::string, std::vector<Json>, Object>
         value_{};
 };
+
+/// A text in JSON, with its quotes.
+[[nodiscard]] std::string json_text(std::string_view text);
 
 } // namespace kmipkit::agility::detail

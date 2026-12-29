@@ -18,7 +18,7 @@ namespace kmipkit::agility::detail {
 
 namespace {
 
-using Step = Filled<kmip_agility_step, kmip_agility_step_free>;
+using CStep = Filled<kmip_agility_step, kmip_agility_step_free>;
 
 /// What a request threw instead of its answer.
 struct Failure {
@@ -180,7 +180,7 @@ public:
 
     /// Fills `step` with the next request, or what the task gave: true if it ended. Throws if it
     /// ends without it.
-    bool next(Step& step) {
+    bool next(CStep& step) {
         kmip_agility_error* error = nullptr;
         const kmip_status status = kmip_agility_steps_next(steps_.get(), &step.value, &error);
         if (status != KMIP_STATUS_OK) {
@@ -240,6 +240,83 @@ private:
 
 Done done_of(const kmip_agility_step& step);
 
+} // namespace
+
+/// The requests of a step, and who waits for their answers. Nothing here is of another thread.
+class Mail {
+public:
+    using Tell = std::function<void(std::vector<Answer>)>;
+
+    void ask(std::vector<Step> steps, Tell tell) {
+        if (stop_.stop_requested()) {
+            tell(closed());
+            return;
+        }
+        asked_ = std::move(steps);
+        tell_ = std::move(tell);
+    }
+
+    std::vector<Step> next() {
+        if (handed_) {
+            if (given_.size() != asked_.size() &&
+                (given_.size() != 1 || std::holds_alternative<Secret>(given_.front()))) {
+                given_.clear();
+                fail(Status::InvalidArgument,
+                     "as many answers have to be given as requests were to be sent");
+            }
+            tell(std::exchange(given_, {}));
+        }
+        handed_ = tell_ != nullptr;
+        return asked_;
+    }
+
+    void give(Answer answer) {
+        if (!handed_) {
+            fail(Status::InvalidArgument, "there is no request to answer: next() gives it");
+        }
+        given_.push_back(std::move(answer));
+    }
+
+    void close() {
+        stop_.request_stop();
+        if (tell_ != nullptr) {
+            given_.clear();
+            tell(closed());
+        }
+    }
+
+    [[nodiscard]] std::stop_token stop() const { return stop_.get_token(); }
+
+private:
+    /// Goes on with the task until it asks again, or ends.
+    void tell(std::vector<Answer> answers) {
+        const Tell waits = std::exchange(tell_, nullptr);
+        asked_.clear();
+        handed_ = false;
+        waits(std::move(answers));
+    }
+
+    static std::vector<Answer> closed() {
+        kmipkit::Error::Fields why;
+        why.kind = static_cast<ErrorKind>(KMIP_STATUS_CANCELLED);
+        why.message = "the task was closed";
+        try {
+            throw CancelledError(std::move(why));
+        } catch (...) {
+            return failed(current_failure());
+        }
+    }
+
+    std::vector<Step> asked_{};
+    std::vector<Answer> given_{};
+    Tell tell_{};
+    /// Whether the program has the requests, and owes their answers.
+    bool handed_{false};
+    std::stop_source stop_{};
+};
+
+namespace {
+
 /// A task over a pool. Each answer goes on with it, on the thread that has it.
 class Async : public std::enable_shared_from_this<Async> {
 public:
@@ -256,7 +333,7 @@ public:
         std::optional<Done> done;
         try {
             while (true) {
-                Step step(KMIP_AGILITY_STEP_INIT);
+                CStep step(KMIP_AGILITY_STEP_INIT);
                 if (progress_.next(step)) {
                     done = done_of(step.value);
                     break;
@@ -290,6 +367,17 @@ private:
             self->arrived(failed(std::move(failure)));
         };
         try {
+            if (sender_.by_hand) {
+                std::vector<agility::Step> steps;
+                for (const kmip_agility_step* part = &step; part != nullptr; part = part->next) {
+                    steps.push_back({request_of(*part), part->ephemeral});
+                }
+                // It is there while the task is: the `Steps` closes it before.
+                sender_.mail.lock()->ask(std::move(steps), [self](std::vector<Answer> answers) {
+                    self->arrived(std::move(answers));
+                });
+                return;
+            }
             if (alone(step)) {
                 sender_.send(
                     request_of(step), [self](Item payload) { self->read([&] { return answered(payload); }); },
@@ -607,7 +695,15 @@ AsyncSender sender_of(AsyncPool& pool, std::stop_token stop, bool makes) {
             batch.send_async_then(
                 makes ? before(stop) : stop, std::move(on_ok), std::move(on_error));
         },
-        stop};
+        stop,
+        {},
+        false};
+}
+
+std::shared_ptr<Mail> new_mail() { return std::make_shared<Mail>(); }
+
+AsyncSender sender_of(Version version, const std::shared_ptr<Mail>& mail) {
+    return AsyncSender{version, {}, {}, {}, mail->stop(), mail, true};
 }
 
 Inventory inventory_in(Done done) {
@@ -630,7 +726,7 @@ Done run(const kmip_agility_guard* guard, const Sender& sender, const kmip_agili
 Done run(const Sender& sender, bool makes, const Start& start) {
     Progress progress(sender.version, makes, start);
     while (true) {
-        Step step(KMIP_AGILITY_STEP_INIT);
+        CStep step(KMIP_AGILITY_STEP_INIT);
         if (progress.next(step)) {
             return done_of(step.value);
         }
@@ -701,3 +797,62 @@ CEncrypted::CEncrypted(const Encrypted& data)
 }
 
 } // namespace kmipkit::agility::detail
+
+namespace kmipkit::agility {
+
+StepsBase::StepsBase(std::shared_ptr<detail::Mail> mail) noexcept : mail_(std::move(mail)) {}
+
+StepsBase::~StepsBase() { close(); }
+
+StepsBase::StepsBase(StepsBase&&) noexcept = default;
+
+StepsBase& StepsBase::operator=(StepsBase&& other) noexcept {
+    if (this != &other) {
+        close();
+        mail_ = std::move(other.mail_);
+    }
+    return *this;
+}
+
+detail::Mail& StepsBase::mail() const {
+    if (mail_ == nullptr) {
+        detail::fail(Status::InvalidArgument, "the task was moved from");
+    }
+    return *mail_;
+}
+
+std::vector<Step> StepsBase::next() { return mail().next(); }
+
+void StepsBase::answer(const Item& payload) {
+    mail().give(Secret(payload.encode(Encoding::Ttlv)));
+}
+
+void StepsBase::answer(const DecryptResponse& response) { mail().give(detail::payload_of(response)); }
+
+void StepsBase::answer(const EncryptResponse& response) { mail().give(detail::payload_of(response)); }
+
+void StepsBase::fail(std::exception_ptr why) {
+    if (why == nullptr) {
+        detail::fail(Status::InvalidArgument, "there is no exception");
+    }
+    try {
+        std::rethrow_exception(std::move(why));
+    } catch (...) {
+        mail().give(detail::current_failure());
+    }
+}
+
+void StepsBase::close() noexcept {
+    if (mail_ != nullptr) {
+        mail_->close();
+    }
+}
+
+void StepsBase::needs(bool ended) {
+    if (!ended) {
+        detail::fail(
+            Status::InvalidArgument, "the task has not ended: next() gives its next request");
+    }
+}
+
+} // namespace kmipkit::agility

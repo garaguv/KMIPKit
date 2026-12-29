@@ -304,6 +304,7 @@ func TestEveryWordOfTheLibraryIsKnown(t *testing.T) {
 		Measured: &MeasuredOn{Product: "m", Version: "2"},
 		Recipes:  []RecipeCheck{{"a", CapabilityYes, "w"}, {"b", CapabilityNo, "w"}, {"c", CapabilityUnknown, "w"}},
 	}
+	want.JSON = report.JSON // Its own: TestEachReportHasItsJSON.
 	if err != nil || !reflect.DeepEqual(report, want) {
 		t.Errorf("report %+v, %v", report, err)
 	}

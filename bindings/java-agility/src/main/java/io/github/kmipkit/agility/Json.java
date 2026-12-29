@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 /**
@@ -38,6 +39,15 @@ final class Json {
         }
         throw new AgilityException(AgilityException.INTERNAL,
             "kmipkit-agility: the library's JSON cannot be read at " + json.at, 0, 0, "");
+    }
+
+    /** An object of these names, each before its value, in the order the library writes them. */
+    static Map<String, Object> object(Object... named) {
+        Map<String, Object> object = new TreeMap<>();
+        for (int at = 0; at < named.length; at += 2) {
+            object.put((String) named[at], named[at + 1]);
+        }
+        return object;
     }
 
     /** The JSON of a map, a list, a text, a number, a boolean or null. */

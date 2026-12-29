@@ -28,6 +28,7 @@ import io.github.kmipkit.Id;
 import io.github.kmipkit.IdKind;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.KmipException;
+import io.github.kmipkit.KmipVersion;
 import io.github.kmipkit.LocateRequest;
 import io.github.kmipkit.ModifyAttributeRequest;
 import io.github.kmipkit.OperationData;
@@ -51,6 +52,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -60,11 +62,22 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Keys by name, rotation, the inventory, the migration and the certificates:
- * the library says each request and what the answers mean, and the program's
- * client sends it (decisions 0039, 0040 and 0059).
+ * A task of crypto-agility a request at a time (docs/agility.md, "A task a
+ * request at a time"): the library says each request and what the answers mean,
+ * and the program sends it as it wants, with a client, in a queue of its own, or
+ * the next one tomorrow. {@link Guard#rotateSteps} and the other methods with
+ * that ending begin one, and send nothing. From 1.6.0 on.
+ *
+ * <p>Until {@link #next} gives none: send what it gave, and give its answer
+ * ({@link #answer(Item)}), or why there is none ({@link #fail}). Then
+ * {@link #result} is what the task gives. One thread at a time uses it.
+ *
+ * <p><b>Give it every failure</b>: once the server made a key it does not end the
+ * task, and the new key is told. One that is not run to its end has to be closed.
+ *
+ * @param <T> what the task gives
  */
-final class Steps {
+public final class Steps<T> implements AutoCloseable {
     static final int KEY = 1;
     static final int ROTATE = 2;
     static final int ROTATE_IF_DUE = 3;
@@ -74,7 +87,155 @@ final class Steps {
     static final int SIGN_DUAL = 7;
     static final int VERIFY_DUAL = 8;
 
-    private Steps() {}
+    /** Where the task leaves its requests, and finds the answers. */
+    private final Mail mail;
+    private final CompletableFuture<T> ended;
+
+    private Steps(Mail mail, CompletableFuture<T> ended) {
+        this.mail = mail;
+        this.ended = ended;
+    }
+
+    /** The task that {@code begin} begins with a sender that asks the program, of KMIP {@code version}. */
+    static <T> Steps<T> of(KmipVersion version, Function<Sender, CompletableFuture<T>> begin) {
+        Mail mail = new Mail();
+        return new Steps<>(mail, begin.apply(new Sender(version.number(), null, null, null, mail::ask)));
+    }
+
+    /**
+     * A request to send.
+     *
+     * @param request the request; it may have a plaintext: do not log it
+     * @param ephemeral whether its batch item says <em>Ephemeral</em> ({@link Batch#ephemeral}), so that the
+     *     server does not return the data
+     */
+    public record Step(Request<?> request, boolean ephemeral) {}
+
+    private static final class Mail {
+        List<Step> asked = List.of();
+        final List<Answer> given = new ArrayList<>();
+        CompletableFuture<List<Answer>> told;
+        /** Whether the program has the requests, and owes their answers. */
+        boolean handed;
+        boolean closed;
+
+        CompletableFuture<List<Answer>> ask(List<Step> steps) {
+            if (closed) {
+                return CompletableFuture.failedFuture(new CancellationException("the task was closed"));
+            }
+            asked = steps;
+            told = new CompletableFuture<>();
+            return told;
+        }
+
+        /** Goes on with the task, on this thread, until it asks again or ends. */
+        void tell() {
+            List<Answer> answers = List.copyOf(given);
+            CompletableFuture<List<Answer>> waits = told;
+            given.clear();
+            asked = List.of();
+            told = null;
+            handed = false;
+            waits.complete(answers);
+        }
+    }
+
+    /**
+     * What to send now, once the last was answered. One step: send its request alone ({@link Client#sendRaw}),
+     * and give its answer. Several: send them in one message, a {@link Batch}, since one names the output of
+     * another, and give the answer of each in order, or one failure for all.
+     *
+     * @return the requests; none if the task ended
+     * @throws IllegalStateException if there are not as many answers as requests: those given are dropped, and
+     *     nothing else changes
+     */
+    public List<Step> next() {
+        if (mail.handed) {
+            List<Answer> given = mail.given;
+            if (given.size() != mail.asked.size() && (given.size() != 1 || given.get(0).failure() == null)) {
+                given.forEach(answer -> wipe(answer.payload()));
+                given.clear();
+                throw new IllegalStateException("as many answers have to be given as requests were to be sent");
+            }
+            mail.tell();
+        }
+        mail.handed = mail.told != null;
+        return mail.asked;
+    }
+
+    /**
+     * Gives the answer of a request that was sent alone.
+     *
+     * @param payload its <em>Response Payload</em>, as {@link Client#sendRaw} gives it
+     */
+    public void answer(Item payload) {
+        give(new Answer(payload.encode(Encoding.TTLV), null));
+    }
+
+    /**
+     * Gives the answer of a <em>Decrypt</em> of a batch.
+     *
+     * @param response what {@link BatchResults#get} gives
+     */
+    public void answer(DecryptResponse response) {
+        give(new Answer(payload(response), null));
+    }
+
+    /**
+     * Gives the answer of an <em>Encrypt</em> of a batch.
+     *
+     * @param response what {@link BatchResults#get} gives
+     */
+    public void answer(EncryptResponse response) {
+        give(new Answer(payload(response), null));
+    }
+
+    /**
+     * Says why a request has no answer, or, given alone, why none of the message has.
+     *
+     * @param why what was thrown: the task may end with it
+     */
+    public void fail(Throwable why) {
+        give(new Answer(null, Objects.requireNonNull(why, "why")));
+    }
+
+    private void give(Answer answer) {
+        if (!mail.handed) {
+            throw new IllegalStateException("there is no request to answer: next() gives it");
+        }
+        mail.given.add(answer);
+    }
+
+    /**
+     * What the task gave, once {@link #next} gave none: what the method of the same name without
+     * {@code Steps} returns.
+     *
+     * @return the result
+     * @throws IllegalStateException if the task has not ended
+     * @throws RuntimeException what that method throws, or what the last request failed with
+     */
+    public T result() {
+        if (!ended.isDone()) {
+            throw new IllegalStateException("the task has not ended: next() gives its next request");
+        }
+        return now(ended);
+    }
+
+    /**
+     * Ends the task, which asks for nothing more; nothing if it ended. If the server had made a key or a
+     * certificate, {@link #result} gives it, with what was left to do in its problems; otherwise it throws a
+     * {@link CancellationException}.
+     */
+    @Override
+    public void close() {
+        mail.closed = true;
+        if (mail.told != null) {
+            mail.given.forEach(answer -> wipe(answer.payload()));
+            mail.given.clear();
+            mail.given.add(new Answer(null, new CancellationException("the task was closed")));
+            mail.tell();
+        }
+    }
 
     /**
      * What a task gave: each field, of the tasks that have it.
@@ -97,9 +258,17 @@ final class Steps {
      * @param send sends one request
      * @param batch an empty batch
      * @param together sends a batch
+     * @param ask in place of the three before it, gives the requests of a step to the program, who has them
+     *     answered; null if it does not send them itself
      */
     record Sender(int version, Function<Request<?>, CompletableFuture<Item>> send, Supplier<Batch> batch,
-            Function<Batch, CompletableFuture<BatchResults>> together) {
+            Function<Batch, CompletableFuture<BatchResults>> together,
+            Function<List<Step>, CompletableFuture<List<Answer>>> ask) {
+        private Sender(int version, Function<Request<?>, CompletableFuture<Item>> send, Supplier<Batch> batch,
+                Function<Batch, CompletableFuture<BatchResults>> together) {
+            this(version, send, batch, together, null);
+        }
+
         static Sender of(Client client) {
             return now(client.version().number(), request -> client.sendRaw(request), client::batch);
         }
@@ -265,7 +434,7 @@ final class Steps {
     }
 
     /** The answer of a request, or why there is none. */
-    private record Answer(byte[] payload, Throwable failure) {}
+    record Answer(byte[] payload, Throwable failure) {}
 
     /** A task in progress: one request after the other, on the thread that has the answer of the last. */
     private static final class Task {
@@ -426,7 +595,14 @@ final class Steps {
             MemorySegment step, Sender sender, Consumer<CompletableFuture<?>> sent) {
         CompletableFuture<List<Answer>> answers;
         try {
-            if (next(step).equals(MemorySegment.NULL) && !ephemeral(step)) {
+            if (sender.ask() != null) {
+                List<Step> asked = new ArrayList<>();
+                for (MemorySegment part = step; !part.equals(MemorySegment.NULL);
+                        part = Native.at(next(part), Native.STEP.byteSize())) {
+                    asked.add(new Step(request(part), ephemeral(part)));
+                }
+                answers = sender.ask().apply(List.copyOf(asked));
+            } else if (next(step).equals(MemorySegment.NULL) && !ephemeral(step)) {
                 CompletableFuture<Item> request = sender.send().apply(request(step));
                 answers = request.thenApply(answer -> List.of(new Answer(answer.encode(Encoding.TTLV), null)));
                 sent.accept(request);

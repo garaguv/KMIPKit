@@ -192,8 +192,19 @@ struct ClientReport {
     std::optional<std::vector<std::string>> policies{};
     /// The last version of each policy sent, and the answer.
     std::vector<Delivery> deliveries{};
+    /// The library's JSON of it, as it was read: the document that every language gives (from 1.6.0
+    /// on). It is not compared.
+    std::string json{};
 
-    bool operator==(const ClientReport&) const = default;
+    bool operator==(const ClientReport& other) const {
+        return number == other.number &&
+            identity == other.identity &&
+            address == other.address &&
+            connected == other.connected &&
+            listening == other.listening &&
+            policies == other.policies &&
+            deliveries == other.deliveries;
+    }
 };
 
 /// A policy that a central server publishes (`CentralStatus`).

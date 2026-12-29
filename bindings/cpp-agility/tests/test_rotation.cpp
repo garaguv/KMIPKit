@@ -271,7 +271,7 @@ void a_serious_failure_is_not_taken_for_another() {
         // The second request of an operation finds no memory.
         int asked = 0;
         detail::Sender second = through;
-        second.send = [&](const detail::AnyRequest& request) {
+        second.send = [&](const AnyRequest& request) {
             const bool counts = inventory ? std::holds_alternative<GetAttributesRequest>(request)
                                           : std::holds_alternative<LocateRequest>(request);
             if (counts && ++asked == 2) {
@@ -292,7 +292,7 @@ void a_serious_failure_is_not_taken_for_another() {
     // After the Re-key, the new key is told.
     detail::Sender after = through;
     bool made = false;
-    after.send = [&](const detail::AnyRequest& request) {
+    after.send = [&](const AnyRequest& request) {
         if (made) {
             throw 1;
         }

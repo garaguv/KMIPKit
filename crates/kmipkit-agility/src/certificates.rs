@@ -60,6 +60,14 @@ pub struct CertificateInventory {
     pub complete: bool,
 }
 
+impl CertificateInventory {
+    /// As JSON (from 1.6.0 on): what the C library gives its callers. Its
+    /// format is in `kmipkit_agility.h`: a key may be added, not changed.
+    pub fn to_json(&self) -> String {
+        crate::steps::certificates_json(self).to_string()
+    }
+}
+
 /// A certificate of a server: its attributes, and what its X.509 value says.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]

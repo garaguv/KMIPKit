@@ -446,7 +446,7 @@ impl Steps {
             let client = &mut AnyClient::of_steps(version, &mail);
             let inventory = keys_of(client, None, options).await?;
             Ok(Done {
-                json: Some(inventory_json(&inventory).to_string()),
+                json: Some(inventory.to_json()),
                 ..Done::default()
             })
         })
@@ -459,7 +459,7 @@ impl Steps {
             let client = &mut AnyClient::of_steps(version, &mail);
             let found = certificates_of(client, within, options).await?;
             Ok(Done {
-                json: Some(certificates_json(&found).to_string()),
+                json: Some(found.to_json()),
                 ..Done::default()
             })
         })
@@ -597,7 +597,8 @@ impl Guard {
     /// [`inventory`](Guard::inventory),
     /// [`migrate`](Guard::migrate), [`reencrypt`](Guard::reencrypt),
     /// [`sign_dual`](Guard::sign_dual) and
-    /// [`verify_dual`](Guard::verify_dual). A program in Rust calls those.
+    /// [`verify_dual`](Guard::verify_dual). A program in Rust calls those, unless it
+    /// sends each request its own way.
     pub fn steps(&self, asked: Asked, version: Version) -> Steps {
         let guard = self.clone();
         Steps::new(|mail| async move {
@@ -660,7 +661,7 @@ impl Guard {
                 Asked::Inventory(options) => {
                     let inventory = guard.inventory_of(client, options).await?;
                     Ok(Done {
-                        json: Some(inventory_json(&inventory).to_string()),
+                        json: Some(inventory.to_json()),
                         ..Done::default()
                     })
                 }

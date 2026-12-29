@@ -331,6 +331,38 @@ request that fails, the future fails with its error: the server may have made
 it. An `orTimeout` does not stop the task and loses its result: to give up
 waiting, do it on a `copy()` of the future and keep the first.
 
+### A request at a time
+
+From 1.6.0 on, each task has another pair, with `Steps` at the end, which takes the version of KMIP in place of the
+client and gives a `Steps`. It sends nothing: the program does, [its own way](../agility.md#a-task-a-request-at-a-time).
+
+| With a `Client` | A request at a time |
+|---|---|
+| `guard.key`, `guard.rotate`, `guard.rotateIfDue` | `guard.keySteps`, `guard.rotateSteps`, `guard.rotateIfDueSteps` |
+| `guard.inventory`, `guard.migrate`, `guard.reencrypt` | `guard.inventorySteps`, `guard.migrateSteps`, `guard.reencryptSteps` |
+| `guard.signDual`, `guard.verifyDual` | `guard.signDualSteps`, `guard.verifyDualSteps` |
+| `Inventory.read`, `Certificates.list`, `Certificates.renew` | `Inventory.readSteps`, `Certificates.listSteps`, `Certificates.renewSteps` |
+
+```java
+try (Steps<Rotated> steps = guard.rotateSteps(client.version(), "orders-dek", "orders", null)) {
+    for (List<Steps.Step> asked = steps.next(); !asked.isEmpty(); asked = steps.next()) {
+        try {
+            steps.answer(client.sendRaw(asked.get(0).request()));
+        } catch (KmipException why) {
+            steps.fail(why);
+        }
+    }
+    System.out.println("the new key is " + steps.result().created().uniqueIdentifier());
+}
+```
+
+Of these tasks only `reencryptSteps` gives several `Steps.Step` at once. Send them in one `Batch`, in
+their order, with `batch.ephemeral` on those that are `ephemeral()`, and call `steps.answer` with
+the `DecryptResponse` or the `EncryptResponse` of each, or `steps.fail` once if the batch fails.
+`next` throws an `IllegalStateException`, and changes nothing, if an answer is missing. `close` before the
+end stops the task: `result` gives the new key if there is one, and otherwise throws a
+`CancellationException`.
+
 ## Certificates that expire, and their renewal
 
 From 1.3.0 on. What each does, what the server is asked and what to do with each
@@ -1404,6 +1436,9 @@ for (CheckAnswer answer : answers) {
     }
 }
 ```
+
+`KmsReport.json()`, `CheckAnswer.json()`, `ClientReport.json()` give the document that [every language gives](../agility.md#the-reports-as-json)
+(from 1.6.0 on).
 
 ## Running the examples
 

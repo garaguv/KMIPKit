@@ -116,7 +116,7 @@ impl TransferOptions {
     }
 
     /// Only these objects, by their *Unique Identifier* in the source; an
-    /// empty list moves none. By default, all the client of the source can see.
+    /// empty list moves none, and the report says so in its notes. By default, all the client of the source can see.
     pub fn only(mut self, ids: impl IntoIterator<Item = impl Into<String>>) -> TransferOptions {
         self.only = Some(ids.into_iter().map(Into::into).collect());
         self
@@ -1327,6 +1327,10 @@ impl Run<'_> {
                 )),
             }
             ids = all;
+        } else if ids.is_empty() {
+            self.report
+                .notes
+                .push("no object was chosen, so nothing is moved".into());
         }
         let mut known = HashSet::new();
         ids.retain(|id| known.insert(id.clone()));

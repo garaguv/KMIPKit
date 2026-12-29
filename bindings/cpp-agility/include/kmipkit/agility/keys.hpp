@@ -18,6 +18,8 @@
 #include <kmipkit/item.hpp>
 #include <kmipkit/types.hpp>
 
+#include "kmipkit/agility/steps.hpp"
+
 namespace kmipkit::agility {
 
 /// The request that makes a key by recipe (`Guard::key_request`), with the mark of the policies:
@@ -233,6 +235,11 @@ struct Inventory {
 [[nodiscard]] std::future<Inventory> inventory_async(
     AsyncPool& pool, std::uint32_t page_size = 0, std::stop_token stop = {},
     std::chrono::milliseconds time_limit = {});
+
+/// `inventory` without policies a request at a time, which the program sends with a client of KMIP
+/// `version`. From 1.6.0 on.
+[[nodiscard]] Steps<Inventory> inventory_steps(
+    Version version, std::uint32_t page_size = 0, std::chrono::milliseconds time_limit = {});
 
 /// Data a key encrypted, and all that *Decrypt* needs: what a program keeps, whole.
 struct Encrypted {

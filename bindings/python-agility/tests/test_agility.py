@@ -6,6 +6,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import gc
+import json
 import os
 import pickle
 import queue
@@ -503,6 +504,10 @@ def test_the_central_server(tmp_path: Path, server: Server) -> None:
         assert listening.address and listening.address.startswith("127.0.0.1:")
         assert listening.connected and listening.number > 0
         assert listening.policies == ["payments"]
+        assert listening.json is not None
+        said = json.loads(listening.json)
+        assert (said["number"], said["address"]) == (listening.number, listening.address)
+        assert said["policies"] == ["payments"] and "deliveries" in said
 
         # Deprecated: no longer applied.
         written = agility.deprecate(tmp_path, "payments")

@@ -539,6 +539,23 @@ fn what_the_target_may_have_made_is_not_said_to_have_failed() {
     }
 }
 
+/// A list of none moves none, and says it: it is not to be read as all done.
+#[test]
+fn a_run_with_no_object_chosen_says_so() {
+    let pair = Pair::new(
+        (Version::V2_1, Version::V2_1),
+        Moves::ExportAndImport,
+        Moves::ExportAndImport,
+    );
+    let before = pair.target(|target| target.stored());
+    let report = pair.run(&wrapped().only([""; 0]));
+    assert!(report.objects.is_empty(), "{report:#?}");
+    assert_eq!(pair.target(|target| target.stored()), before);
+    let said = "no object was chosen, so nothing is moved";
+    assert!(report.notes.iter().any(|note| note == said), "{report:#?}");
+    assert!(report.to_text().contains(said) && report.to_json().contains(said));
+}
+
 /// A question about an object that the target does not answer is not a no.
 #[test]
 fn an_object_that_could_not_be_looked_for_is_not_made() {

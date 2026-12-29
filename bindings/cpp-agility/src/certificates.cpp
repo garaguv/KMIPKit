@@ -157,4 +157,15 @@ std::future<Renewed> renew_certificate_async(
     });
 }
 
+Steps<CertificateInventory> certificates_steps(
+    Version version, std::chrono::seconds within, std::uint32_t page_size,
+    std::chrono::milliseconds time_limit) {
+    return certificates_by(detail::Stepwise{version}, within, page_size, time_limit);
+}
+
+Steps<Renewed> renew_certificate_steps(
+    Version version, const Id& certificate, const RenewOptions& options) {
+    return renew_by(detail::Stepwise{version}, certificate, options);
+}
+
 } // namespace kmipkit::agility

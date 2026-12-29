@@ -2,17 +2,28 @@ package io.github.kmipkit.agility;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.kmipkit.Batch;
+import io.github.kmipkit.BatchResults;
 import io.github.kmipkit.Client;
 import io.github.kmipkit.ClientOptions;
 import io.github.kmipkit.CryptographicParameters;
+import io.github.kmipkit.DecryptRequest;
+import io.github.kmipkit.DecryptResponse;
+import io.github.kmipkit.Encoding;
+import io.github.kmipkit.EncryptRequest;
+import io.github.kmipkit.EncryptResponse;
 import io.github.kmipkit.ErrorKind;
+import io.github.kmipkit.GetAttributesRequest;
 import io.github.kmipkit.Id;
 import io.github.kmipkit.Item;
 import io.github.kmipkit.Kmip;
 import io.github.kmipkit.KmipException;
+import io.github.kmipkit.KmipVersion;
+import io.github.kmipkit.Receipt;
 import io.github.kmipkit.Transport;
 import io.github.kmipkit.Vendor;
 import io.github.kmipkit.Verdict;
@@ -26,14 +37,18 @@ import java.nio.file.Path;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 import java.util.logging.Handler;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
@@ -73,6 +88,18 @@ class CommonCasesTest {
             List<String> lines = new Inventory(List.of(named), true).csv().lines().toList();
             assertEquals(2, lines.size());
             assertTrue(lines.get(1).contains(utf8(row[1])), lines.get(1));
+        }
+    }
+
+    @Test
+    void commonAgilityReportsAsJson() throws IOException {
+        for (String[] row : rows("agility_reports_as_json")) {
+            KmipVersion version = row[0].equals("2.1") ? KmipVersion.V2_1 : KmipVersion.V3_0;
+            try (Policy policy = Policy.fromYaml(utf8(row[1]))) {
+                KmsReport report = policy.checkAnswer(
+                    Item.decode(Encoding.TTLV, HexFormat.of().parseHex(row[2])), version);
+                assertEquals(Json.read(utf8(row[3])), Json.read(report.json()));
+            }
         }
     }
 
@@ -219,6 +246,96 @@ class CommonCasesTest {
                         () -> on.guard.reencrypt(on.client, "dek", "java-common-old-keys", data, options)).status());
                 }
             }
+        }
+    }
+
+    /** Does the task to its end with {@code client}. */
+    private static <T> T byHand(Steps<T> steps, Client client) {
+        for (List<Steps.Step> asked = steps.next(); !asked.isEmpty(); asked = steps.next()) {
+            if (asked.size() == 1) {
+                try {
+                    steps.answer(client.sendRaw(asked.get(0).request()));
+                } catch (KmipException why) {
+                    steps.fail(why); // The server may have to refuse it.
+                }
+                continue;
+            }
+            try (Batch batch = client.batch()) {
+                List<Consumer<BatchResults>> answers = new ArrayList<>();
+                for (Steps.Step step : asked) {
+                    Receipt<?> added;
+                    if (step.request() instanceof DecryptRequest decrypt) {
+                        Receipt<DecryptResponse> receipt = batch.add(decrypt);
+                        answers.add(results -> steps.answer(results.get(receipt)));
+                        added = receipt;
+                    } else {
+                        Receipt<EncryptResponse> receipt = batch.add((EncryptRequest) step.request());
+                        answers.add(results -> steps.answer(results.get(receipt)));
+                        added = receipt;
+                    }
+                    if (step.ephemeral()) {
+                        batch.ephemeral(added);
+                    }
+                }
+                BatchResults results = batch.send();
+                answers.forEach(answer -> answer.accept(results));
+            }
+        }
+        return steps.result();
+    }
+
+    @Test
+    void commonAgilityTaskARequestAtATime() {
+        String name = "java-common-steps";
+        try (MigrationTest.Connected on = new MigrationTest.Connected(TestServer.get().pairs)) {
+            KmipVersion version = on.client.version();
+            Encrypted kept = on.encrypted(name);
+            Steps<Rotated> steps = on.guard.rotateSteps(version, "dek", name, null);
+            assertThrows(IllegalStateException.class, () -> steps.answer(MigrationTest.gcm()));
+            List<Steps.Step> first = steps.next();
+            assertThrows(IllegalStateException.class, steps::next);
+            assertThrows(IllegalStateException.class, steps::result);
+            steps.answer(on.client.sendRaw(first.get(0).request()));
+            Rotated rotated = byHand(steps, on.client);
+            assertEquals(List.of(), rotated.problems());
+            Id newer = on.guard.key(on.client, name);
+            assertEquals(newer, rotated.created().uniqueIdentifier());
+            assertTrue(!newer.equals(kept.id()));
+
+            Encrypted again = byHand(on.guard.reencryptSteps(version, "dek", name, kept,
+                new ReencryptOptions().cryptographicParameters(MigrationTest.gcm())), on.client);
+            assertEquals(newer, again.id());
+            assertEquals(kept.data().length, again.data().length);
+
+            Steps<Inventory> listing = Inventory.readSteps(version, 0, null);
+            List<Steps.Step> asked = listing.next();
+            for (; !(asked.get(0).request() instanceof GetAttributesRequest); asked = listing.next()) {
+                listing.answer(on.client.sendRaw(asked.get(0).request()));
+            }
+            listing.fail(new IllegalStateException("not today"));
+            Inventory listed = byHand(listing, on.client);
+            assertTrue(listed.complete());
+            assertEquals(List.of("not today"),
+                listed.keys().stream().map(InventoryKey::error).filter(Objects::nonNull).toList());
+
+            Steps<Rotated> failed = on.guard.rotateSteps(version, "dek", name, null);
+            assertEquals(1, failed.next().size());
+            IllegalStateException why = new IllegalStateException("not today");
+            failed.fail(why);
+            assertEquals(List.of(), failed.next());
+            assertEquals(why, assertThrows(IllegalStateException.class, failed::result));
+
+            Steps<Rotated> closed = on.guard.rotateSteps(version, "dek", name, null);
+            closed.next();
+            closed.close();
+            assertEquals(List.of(), closed.next());
+            assertThrows(CancellationException.class, closed::result);
+            assertEquals(newer, on.guard.key(on.client, name));
+
+            // What needs no guard, and what a task gives when there is nothing to do.
+            assertTrue(byHand(Inventory.readSteps(version, 0, null), on.client).complete());
+            assertTrue(byHand(Certificates.listSteps(version, Duration.ZERO, 0, null), on.client).complete());
+            assertNull(byHand(on.guard.migrateSteps(version, "dek", name), on.client));
         }
     }
 

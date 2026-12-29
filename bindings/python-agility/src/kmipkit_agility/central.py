@@ -7,7 +7,7 @@ import json
 import os
 from collections.abc import Sequence
 from ctypes import addressof, byref, c_bool, c_char_p, c_size_t, c_void_p, sizeof
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 from pathlib import Path
@@ -18,7 +18,7 @@ from ._ffi import lib
 from ._owned import Owned, c_bytes, expect, made, owned_text, strings, whole, wipe
 from ._owned import c_text as _c
 from ._owned import ms as _ms
-from .checks import CheckAnswer, answers_of, asked, wait_ms
+from .checks import CheckAnswer, answers_of, asked, wait_ms, written
 from .errors import check
 from .policy import SigningKey, TrustedKey, keys_array, signers
 
@@ -225,7 +225,8 @@ class ClientReport:
     not known); whether it is open (`connected`) and new versions are pushed
     on it (`listening`); the `policies` clients.yaml gives it (None if no
     line matches it: it is refused); and the last version of each policy
-    sent, `deliveries`."""
+    sent, `deliveries`. `json` is the library's JSON of it, as it was read
+    (from 1.6.0 on)."""
 
     number: int
     identity: str
@@ -234,6 +235,8 @@ class ClientReport:
     listening: bool
     policies: list[str] | None
     deliveries: list[Delivery]
+    #: Not compared nor shown: it says the same as the others again.
+    json: str | None = field(default=None, compare=False, repr=False)
 
 
 class CentralServer(Owned):
@@ -458,6 +461,7 @@ class CentralServer(Owned):
                     )
                     for sent in client["deliveries"]
                 ],
+                written(client),
             )
             for client in clients
         ]

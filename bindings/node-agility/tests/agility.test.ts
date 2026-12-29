@@ -716,6 +716,8 @@ test('the central server gives its policies to a store', async () => {
   assert.match(listening.identity, /client/);
   assert.match(listening.address!, /^127\.0\.0\.1:/);
   assert.ok(listening.connected && listening.number > 0);
+  const { deliveries: _, ...said } = JSON.parse(listening.json) as typeof listening;
+  assert.deepEqual({ ...said, deliveries: listening.deliveries }, listening);
   assert.deepEqual(listening.policies, ['payments']);
 
   // Deprecated: no longer applied.

@@ -10,6 +10,7 @@ import type {
   ObjectType,
   Response,
   State,
+  Version,
 } from 'kmipkit';
 import {
   ActivateRequest,
@@ -69,6 +70,8 @@ import {
   namedFromC,
   signatureFromC,
 } from './migration.ts';
+import type { Answer, Secret } from './steps.ts';
+import { ByHand, payloadOf, Steps } from './steps.ts';
 
 /** A key that was made, or replaced. */
 export interface Created {
@@ -374,9 +377,6 @@ function doneOf(step: Step): Done {
   };
 }
 
-/** What may hold a plaintext: erased when its request was answered. */
-type Secret = Buffer | Item;
-
 /** Sends the request of `step`, or all in one message if there are several, and tells the library
  * their answers, or what was thrown instead: that of the first that failed is returned. `signal`
  * cancels them in a pool; nothing interrupts a request of a client. */
@@ -388,9 +388,21 @@ export async function exchange(
 ): Promise<unknown> {
   const during = client instanceof AsyncPool ? { signal } : {};
   const secrets: Secret[] = [];
-  let answers: { payload: Buffer | null; failure: unknown }[];
+  let answers: Answer[];
+  const byHand: unknown = client;
   try {
-    if (step.get('next') === null && !step.get('ephemeral')) {
+    if (byHand instanceof ByHand) {
+      const asked = [];
+      for (let part: Step | null = step; part !== null;) {
+        asked.push({
+          request: requestOf(part, secrets),
+          ephemeral: part.get('ephemeral'),
+        });
+        const next: Pointer | null = part.get('next');
+        part = next === null ? null : readSized(ffi.kmip_agility_step, next);
+      }
+      answers = await byHand.ask(asked);
+    } else if (step.get('next') === null && !step.get('ephemeral')) {
       const answer = await client.sendRaw(requestOf(step, secrets), during);
       secrets.push(answer);
       answers = [{ payload: answer.encode(), failure: undefined }];
@@ -431,29 +443,6 @@ export async function exchange(
   }
   for (const { payload, failure } of answers) tellSteps(steps, payload, failure);
   return answers.find(({ payload }) => payload === null)?.failure;
-}
-
-/** The answer of a *Decrypt* or an *Encrypt* of a batch as a payload: what the library reads of it,
- * which is all but the identifier it asked with. */
-function payloadOf(response: Response, secrets: Secret[]): Buffer {
-  const { data, ivCounterNonce, authenticatedEncryptionTag } = response as {
-    data?: Buffer | null;
-    ivCounterNonce?: Buffer | null;
-    authenticatedEncryptionTag?: Buffer | null;
-  };
-  const payload = Item.structure(Tag.RESPONSE_PAYLOAD);
-  secrets.push(payload);
-  for (const [tag, value] of [
-    [Tag.DATA, data],
-    [Tag.IV_COUNTER_NONCE, ivCounterNonce],
-    [Tag.AUTHENTICATED_ENCRYPTION_TAG, authenticatedEncryptionTag],
-  ] as const) {
-    if (!value) continue;
-    const item = Item.bytes(tag, value);
-    secrets.push(value, item);
-    payload.add(item);
-  }
-  return payload.encode();
 }
 
 /** Gives the library an answer, which is erased, or why there is none: after the failure of a
@@ -731,6 +720,16 @@ export async function inventory(
   options: InventoryOptions = {},
 ): Promise<Inventory> {
   return await readInventory(null, client, pageSize, options);
+}
+
+/** `inventory` a request at a time, which the program sends with a client of KMIP `version`. From
+ * 1.6.0 on. */
+export function inventorySteps(
+  version: Version,
+  pageSize = 500,
+  options: Omit<InventoryOptions, 'signal'> = {},
+): Steps<Inventory> {
+  return new Steps(version, (by, signal) => inventory(by, pageSize, { ...options, signal }));
 }
 
 /** The inventory the library's JSON says. Without policies, what is said of them is not there. */

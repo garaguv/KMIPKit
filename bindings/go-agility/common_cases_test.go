@@ -8,12 +8,14 @@ package agility_test
 import (
 	"context"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"os"
 	"path/filepath"
 	"slices"
+	"reflect"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -51,6 +53,26 @@ func TestCommonAgilityInventoryAsItIsNow(t *testing.T) {
 		lines := strings.Split(strings.TrimSpace(csv), "\n")
 		if len(lines) != 2 || !strings.Contains(lines[1], commonText(row[1])) {
 			t.Error(csv)
+		}
+	}
+}
+
+func TestCommonAgilityReportsAsJson(t *testing.T) {
+	read := func(text string) (value any) {
+		check(t, json.Unmarshal([]byte(text), &value))
+		return value
+	}
+	for _, row := range commonRows(t, "agility_reports_as_json") {
+		version := kmipkit.Version30
+		if row[0] == "2.1" {
+			version = kmipkit.Version21
+		}
+		policy := must(agility.PolicyFromYAML(commonText(row[1])))
+		answer := must(kmipkit.Decode(kmipkit.EncodingTTLV, []byte(commonText(row[2]))))
+		report := must(policy.CheckAnswer(answer, version))
+		check(t, policy.Close())
+		if !reflect.DeepEqual(read(report.JSON), read(commonText(row[3]))) {
+			t.Error(report.JSON)
 		}
 	}
 }
@@ -205,6 +227,128 @@ func TestCommonAgilitySerialsOfEachKey(t *testing.T) {
 		if taken(row[0], row[1], row[2]) != (row[3] == "taken") {
 			t.Error(row)
 		}
+	}
+}
+
+// byHand does the task to its end with client.
+func byHand[T any](t *testing.T, steps *agility.Steps[T], client *kmipkit.Client) (T, error) {
+	t.Helper()
+	for {
+		asked := must(steps.Next())
+		if len(asked) == 0 {
+			return steps.Result()
+		}
+		if len(asked) == 1 {
+			payload, err := client.SendRaw(context.Background(), asked[0].Request, nil)
+			if err != nil {
+				check(t, steps.Fail(err)) // The server may have to refuse it.
+			} else {
+				check(t, steps.Answer(payload))
+			}
+			continue
+		}
+		batch, responses := client.NewBatch(), make([]kmipkit.Response, len(asked))
+		for index, step := range asked {
+			responses[index] = &kmipkit.EncryptResponse{}
+			if _, is := step.Request.(*kmipkit.DecryptRequest); is {
+				responses[index] = &kmipkit.DecryptResponse{}
+			}
+			receipt := must(batch.Add(step.Request, responses[index]))
+			if step.Ephemeral {
+				check(t, batch.Ephemeral(receipt))
+			}
+		}
+		must(client.SendBatch(context.Background(), batch))
+		for _, response := range responses {
+			check(t, steps.AnswerWith(response))
+		}
+	}
+}
+
+func TestCommonAgilityTaskARequestAtATime(t *testing.T) {
+	const name = "go-common-steps"
+	on := connect(t, needServer(t).pairs)
+	version := on.client.Version()
+	kept := on.encrypted(name)
+	steps := on.guard.RotateSteps(version, "dek", name, nil)
+	if err := steps.Answer(gcm()); kindOf(err) != agility.StatusInvalidArgument {
+		t.Errorf("an answer to nothing: %v", err)
+	}
+	first := must(steps.Next())
+	if _, err := steps.Next(); kindOf(err) != agility.StatusInvalidArgument {
+		t.Errorf("no answer: %v", err)
+	}
+	if _, err := steps.Result(); kindOf(err) != agility.StatusInvalidArgument {
+		t.Errorf("not ended: %v", err)
+	}
+	check(t, steps.Answer(must(on.client.SendRaw(context.Background(), first[0].Request, nil))))
+	rotated := must(byHand(t, steps, on.client))
+	newer := must(on.guard.Key(context.Background(), on.client, name))
+	if len(rotated.Problems) != 0 || rotated.Created.UniqueIdentifier != newer || newer.Text == kept.UniqueIdentifier {
+		t.Errorf("%+v, and the key is %v", rotated, newer)
+	}
+
+	again := must(byHand(t, on.guard.ReencryptSteps(version, "dek", name, kept,
+		&agility.ReencryptOptions{CryptographicParameters: gcm()}), on.client))
+	if again.UniqueIdentifier != newer.Text || len(again.Data) != len(kept.Data) {
+		t.Errorf("%+v", again)
+	}
+
+	listing := agility.ReadInventorySteps(version, nil)
+	for {
+		asked := must(listing.Next())
+		if _, is := asked[0].Request.(*kmipkit.GetAttributesRequest); is {
+			break
+		}
+		check(t, listing.Answer(must(on.client.SendRaw(context.Background(), asked[0].Request, nil))))
+	}
+	check(t, listing.Fail(errors.New("not today")))
+	listed, without := must(byHand(t, listing, on.client)), 0
+	for _, key := range listed.Keys {
+		if key.Failure != "" {
+			without++
+			if key.Failure != "not today" {
+				t.Error(key.Failure)
+			}
+		}
+	}
+	if !listed.Complete || without != 1 {
+		t.Errorf("%d keys without an answer: %+v", without, listed)
+	}
+
+	failed := on.guard.RotateSteps(version, "dek", name, nil)
+	must(failed.Next())
+	why := errors.New("not today")
+	check(t, failed.Fail(why))
+	if left := must(failed.Next()); len(left) != 0 {
+		t.Errorf("%+v", left)
+	}
+	if _, err := failed.Result(); err != why {
+		t.Errorf("%v", err)
+	}
+
+	closed := on.guard.RotateSteps(version, "dek", name, nil)
+	must(closed.Next())
+	check(t, closed.Close())
+	if left := must(closed.Next()); len(left) != 0 {
+		t.Errorf("%+v", left)
+	}
+	if _, err := closed.Result(); !errors.Is(err, context.Canceled) {
+		t.Errorf("%v", err)
+	}
+	if same := must(on.guard.Key(context.Background(), on.client, name)); same != newer {
+		t.Errorf("%v is not %v", same, newer)
+	}
+
+	// What needs no guard, and what a task gives when there is nothing to do.
+	if keys := must(byHand(t, agility.ReadInventorySteps(version, nil), on.client)); !keys.Complete {
+		t.Errorf("%+v", keys)
+	}
+	if none := must(byHand(t, agility.CertificatesSteps(version, 0, nil), on.client)); !none.Complete {
+		t.Errorf("%+v", none)
+	}
+	if none, err := byHand(t, on.guard.MigrateSteps(version, "dek", name), on.client); none != nil || err != nil {
+		t.Errorf("%+v %v", none, err)
 	}
 }
 

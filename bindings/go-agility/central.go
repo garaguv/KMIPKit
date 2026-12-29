@@ -509,6 +509,16 @@ type ClientReport struct {
 	Policies []string `json:"policies"`
 	// Deliveries are the last version of each policy sent, and the answer.
 	Deliveries []Delivery `json:"deliveries"`
+	// JSON is the library's JSON of it, as it was read: the document that every
+	// language gives. "" in one that a program made. From 1.6.0 on.
+	JSON string `json:"-"`
+}
+
+// UnmarshalJSON reads what the library says.
+func (r *ClientReport) UnmarshalJSON(data []byte) error {
+	type plain ClientReport // without this method
+	r.JSON = string(data)
+	return json.Unmarshal(data, (*plain)(r))
 }
 
 // Delivery is the last version of a policy that a central server sent to a

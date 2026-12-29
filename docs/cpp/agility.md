@@ -360,6 +360,39 @@ the server had already made the new key, or the new certificate, the future does
 not throw, and gives it, with what was left to do in its `problems`. If it is that
 request that fails, the future throws its error: the server may have made it.
 
+### A request at a time
+
+From 1.6.0 on, each task has another pair, with `_steps` at the end, which takes the version of KMIP in place of the
+client and gives a `Steps`. It sends nothing: the program does, [its own way](../agility.md#a-task-a-request-at-a-time).
+
+| With a `Client` | A request at a time |
+|---|---|
+| `guard.key`, `guard.rotate`, `guard.rotate_if_due` | `guard.key_steps`, `guard.rotate_steps`, `guard.rotate_if_due_steps` |
+| `guard.inventory`, `guard.migrate`, `guard.reencrypt` | `guard.inventory_steps`, `guard.migrate_steps`, `guard.reencrypt_steps` |
+| `guard.sign_dual`, `guard.verify_dual` | `guard.sign_dual_steps`, `guard.verify_dual_steps` |
+| `agility::inventory`, `agility::certificates`, `agility::renew_certificate` | `agility::inventory_steps`, `agility::certificates_steps`, `agility::renew_certificate_steps` |
+
+```cpp
+agility::Steps<agility::Rotated> steps = guard.rotate_steps(client.version(), "orders-dek", "orders");
+for (std::vector<agility::Step> asked = steps.next(); !asked.empty(); asked = steps.next()) {
+    try {
+        steps.answer(std::visit(
+            [&](const auto& request) { return client.send_raw(request); }, asked.front().request));
+    } catch (const kmipkit::Error&) {
+        steps.fail(); // With the exception being handled.
+    }
+}
+std::cout << "the new key is " << steps.result().created.unique_identifier.text << "\n";
+```
+
+The `request` of a `Step` is an `AnyRequest`, a `std::variant` of all there may be. Of these tasks only
+`reencrypt_steps` gives several at once. Send them in one `Batch`, in their order, with
+`batch.ephemeral` on those that are `ephemeral`, and call `steps.answer` with the `DecryptResponse` or the
+`EncryptResponse` of each, or `steps.fail` once if the batch fails. `next` throws
+`Status::InvalidArgument`, and changes nothing, if an answer is missing. `close`, or the destructor, stops
+the task before its end: `result` gives the new key if there is one, and otherwise throws a
+`CancelledError`.
+
 ## Certificates that expire, and their renewal
 
 From 1.3.0 on. What each does, what the server is asked and what to do with each
@@ -1485,6 +1518,9 @@ for (const auto& answer : answers) {
     }
 }
 ```
+
+The `json` of a `KmsReport`, of a `CheckAnswer` and of a `ClientReport` is the document that [every language gives](../agility.md#the-reports-as-json)
+(from 1.6.0 on).
 
 ## Running the examples
 
