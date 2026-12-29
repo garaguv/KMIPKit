@@ -915,7 +915,7 @@ msgstr "プログラムが信頼しないバイト列には、`Item::decode_with
 
 #: docs/cpp/requests.md
 msgid "An item that cannot be written throws `InvalidArgumentError`, and nothing is sent: an empty `Item` inside another, a tag that is not one, or a text that is not UTF-8. The text of an item can have a zero character, from 1.4.0 on, so an item that was read is written again as it was, but in XML, which has no such character. A text field of a request or a structure still refuses one. In such a field of a response it is given as U+FFFD; an `Item` has the text whole."
-msgstr "書けないアイテムでは `InvalidArgumentError` がスローされ、何も送信されません: 別のものの中の空の `Item`、タグではないタグ、UTF-8 ではないテキスト。1.4.0 以降、アイテムのテキストはゼロの文字を含められるので、読み取ったアイテムは元のとおりに書かれます。ただし、XML にはその文字がないので除きます。リクエストまたは構造体のテキストのフィールドは、引き続き拒否します。レスポンスのそのようなフィールドでは U+FFFD として渡されます。`Item` には、テキストの全体があります。"
+msgstr "書けないアイテムでは `InvalidArgumentError` がスローされ、何も送信されません: 別のものの中の空の `Item`、タグではないタグ、UTF-8 ではないテキスト。1.4.0 以降、アイテムのテキストはゼロの文字を含められるので、読み取ったアイテムは、その文字がない XML の場合を除き、元のとおりに書かれます。リクエストまたは構造体のテキストのフィールドは、引き続き拒否します。レスポンスのそのようなフィールドでは U+FFFD として渡されます。`Item` には、テキストの全体があります。"
 
 #: docs/cpp/requests.md
 msgid "`kmipkit::types` has a structure for each one of KMIP the Rust API has as a type, with the same fields: `UsageLimits`, `KeyWrappingSpecification`, `Digest`, `SplitKey`, `OpaqueObject`, `KeyBlock` and the rest. `to_item()` makes the item that a request, a list of attributes or another item takes, and `from_item(item)` reads the one of a response. One inside another is given as it is, with no item in between:"
@@ -2795,7 +2795,7 @@ msgstr "やり取りのトレース"
 
 #: docs/cpp/diagnostics.md
 msgid "Attach a `TraceCallback` on `ClientOptions::trace` (or `client.set_trace(...)`, or `set_trace` of an `AsyncPool`, [while requests run](1)) to be told of every request, response, retry, reconnection and failure:"
-msgstr "`ClientOptions::trace` に `TraceCallback` を付けると（または `client.set_trace(...)`、`AsyncPool` では [リクエストの実行中に](1) `set_trace`）、すべてのリクエスト、レスポンス、再試行、再接続、失敗が伝えられます。"
+msgstr "`ClientOptions::trace` に `TraceCallback` を付けると（または `client.set_trace(...)`、`AsyncPool` では[リクエストの実行中に](1) `set_trace`）、すべてのリクエスト、レスポンス、再試行、再接続、失敗が伝えられます。"
 
 #: docs/cpp/diagnostics.md
 msgid "Field of `TraceEvent`"
@@ -2875,7 +2875,7 @@ msgstr "`EventKind::PoolWaited`。すべての接続が使用中のプールの�
 
 #: docs/cpp/telemetry.md
 msgid "The clients of a pool call the trace from several threads, perhaps at once: what it counts is guarded by a lock."
-msgstr "プールのクライアントは、複数のスレッドから、同時である可能性もある形でトレースを呼び出します。数えるものはロックで守ってください。"
+msgstr "プールのクライアントは、複数のスレッドから、場合によっては同時に、トレースを呼び出します。数えるものはロックで守ってください。"
 
 #: docs/cpp/telemetry.md
 msgid "`Pool::in_use()` says how many connections the pool has lent and not had back, `idle()` how many are open and unused, and `size()` the most it opens; `AsyncPool` has the same three, and `in_flight()`, how many requests and batches sent with it have not finished. A program reads them when its metrics are collected."
@@ -3131,7 +3131,7 @@ msgstr "オブジェクトは、どの順序で破棄してもかまいません
 
 #: docs/cpp/safety.md
 msgid "A function that the library calls (trace, request hook, transport, handler) cannot use or close the client or connection it runs under: that would wait for itself, so it throws `LibraryError`. So does closing the `Pool` of that client, or waiting in its `get()`. Destroying an object from there is allowed. The functions of an `AsyncPool` (trace, `TraceContext`, request hook, `AsyncTransport`) may use the pool ([change it](1), send a request), but not close it nor another `AsyncPool`, nor wait for an answer; nor may a logger close one, since it may run on the pool's thread. Any other function, such as a trace of a `Client`, may close it. An `AsyncClient` may be closed from any of them, but the request hook that its own `validate_request` or `preview_request` asks. A trace or a request hook replaced on one is destroyed once no request can call it, perhaps on the library's thread."
-msgstr "ライブラリが呼び出す関数（トレース、リクエストフック、トランスポート、ハンドラー）は、自身が動作しているクライアントまたは接続を、使うことも閉じることもできません。自分自身を待つことになるので、`LibraryError` をスローします。そのクライアントの `Pool` を閉じること、その `get()` で待つことも同じです。そこからオブジェクトを破棄してもかまいません。`AsyncPool` の関数（トレース、`TraceContext`、リクエストフック、`AsyncTransport`）は、プールを使えます（[変更](1)、リクエストの送信）が、それも別の `AsyncPool` も閉じられず、応答を待つこともできません。ロガーも、プールのスレッドで実行されることがあるので、閉じられません。`Client` のトレースなど、ほかの関数からは閉じてもかまいません。`AsyncClient` は、それらのどこからでも閉じられます。ただし、自身の `validate_request` または `preview_request` が問い合わせるリクエストフックは除きます。そこで置き換えられたトレースまたはリクエストフックは、それを呼び出しうるリクエストがなくなってから、ライブラリのスレッドである可能性もある形で破棄されます。"
+msgstr "ライブラリが呼び出す関数（トレース、リクエストフック、トランスポート、ハンドラー）は、自身が動作しているクライアントまたは接続を、使うことも閉じることもできません。自分自身を待つことになるので、`LibraryError` をスローします。そのクライアントの `Pool` を閉じること、その `get()` で待つことも同じです。そこからオブジェクトを破棄してもかまいません。`AsyncPool` の関数（トレース、`TraceContext`、リクエストフック、`AsyncTransport`）は、プールを使えます（[変更](1)、リクエストの送信）が、それも別の `AsyncPool` も閉じられず、応答を待つこともできません。ロガーも、プールのスレッドで実行されることがあるので、閉じられません。`Client` のトレースなど、ほかの関数からは閉じてもかまいません。`AsyncClient` は、それらのどこからでも閉じられます。ただし、自身の `validate_request` または `preview_request` が問い合わせるリクエストフックは除きます。そこで置き換えられたトレースまたはリクエストフックは、それを呼び出しうるリクエストがなくなってから破棄されます。ライブラリのスレッドで破棄されることもあります。"
 
 #: docs/cpp/safety.md
 msgid "Response structs, `Item` trees, `Attributes`, `BatchResults`, and `Error` objects copy all data into standard C++ containers before returning, so they remain valid after the `Client` or `Pool` that produced them is destroyed."
