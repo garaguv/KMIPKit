@@ -128,7 +128,14 @@ public sealed class SigningKeyTest : IDisposable
             Assert.Throws<NotSupportedException>(() => key.ImportParameters(other.ExportParameters(false)));
             Assert.Throws<NotSupportedException>(() => key.GenerateKey(ECCurve.NamedCurves.nistP256));
             Assert.Throws<CryptographicException>(() => key.ExportExplicitParameters(true));
-            Assert.Equal(other.ExportParameters(false).Q.X, key.ExportExplicitParameters(false).Q.X);
+            if (OperatingSystem.IsMacOS())
+            {
+                Assert.Throws<PlatformNotSupportedException>(() => key.ExportExplicitParameters(false));
+            }
+            else
+            {
+                Assert.Equal(other.ExportParameters(false).Q.X, key.ExportExplicitParameters(false).Q.X);
+            }
             // R and S are short once in 128 times or so.
             foreach (byte[] message in Enumerable.Range(0, 100).Select(BitConverter.GetBytes).Append(new byte[(1 << 20) + 1]))
             {

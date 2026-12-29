@@ -7,7 +7,6 @@ import asyncio
 import contextlib
 import dataclasses
 import gc
-import os
 import pathlib
 import signal
 import socket
@@ -1383,7 +1382,7 @@ def test_common_listener_behind_a_balancer(
         posting = threading.Thread(target=lambda: said.append(servers.posts(port, what)))
         posting.start()
         incoming = listener.incoming()
-        with socket.socket(fileno=os.dup(incoming.fileno())) as tcp:
+        with socket.socket(fileno=socket.dup(incoming.fileno())) as tcp:
             assert tcp.getsockname()[1] == port
         assert incoming.read_exactly(0) == b""
         with pytest.raises((ValueError, OverflowError)):

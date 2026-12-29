@@ -486,7 +486,9 @@ mod asynchronous {
         let mut client = over_https(&server).connect_async().await.unwrap();
         let error = client.create_aes_key(256).send().await.unwrap_err();
         assert!(!error.nothing_was_sent(), "{error:?}");
-        assert_eq!(error.kind(), ErrorKind::InvalidResponse, "{error:?}");
+        // As the OpenSSL tells it: an end like any other, or a connection cut (always, in 4).
+        let kinds = [ErrorKind::InvalidResponse, ErrorKind::Connection];
+        assert!(kinds.contains(&error.kind()), "{error:?}");
     }
 
     /// JSON and XML as a setting says, with their own transport, and that of the
@@ -524,8 +526,8 @@ mod asynchronous {
             let call = client.create_aes_key(256);
             call.tag_names(TagNames::Hexadecimal).send().unwrap();
         }
-        let seen = SEEN.lock().unwrap();
-        for request in seen.iter() {
+        let seen = std::mem::take(&mut *SEEN.lock().unwrap());
+        for request in &seen {
             let text = String::from_utf8(request.clone()).unwrap();
             assert!(
                 text.contains("0x420078") && !text.contains("RequestMessage"),
@@ -533,10 +535,9 @@ mod asynchronous {
             );
         }
         assert_eq!(seen.len(), 4);
-        drop(seen);
         let started = Instant::now();
         while ENDED.lock().unwrap().len() < 4 && started.elapsed() < Duration::from_secs(20) {
-            thread::sleep(Duration::from_millis(5));
+            tokio::time::sleep(Duration::from_millis(5)).await;
         }
         assert_eq!(*ENDED.lock().unwrap(), [Some(0); 4]);
     }

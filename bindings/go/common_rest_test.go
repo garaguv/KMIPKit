@@ -248,7 +248,8 @@ func TestCommonRetryAsItWasSaid(t *testing.T) {
 		took := func(started time.Time) {
 			waited := time.Since(started)
 			least := time.Duration(commonNumber(row[1])) * time.Millisecond
-			expect(t, waited >= least && waited < 20*time.Second, fmt.Sprint(row, waited))
+			// The clock of Windows goes in steps of up to 16 ms.
+			expect(t, waited >= least-20*time.Millisecond && waited < 20*time.Second, fmt.Sprint(row, waited))
 		}
 		options := commonTo(t, commonWatch(t, "loses-2"))
 		options.Retry = retry

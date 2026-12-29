@@ -324,13 +324,13 @@ def test_common_retry_as_it_was_said(servers: Servers) -> None:
 
         least_wait = int(least) / 1000
         with Client(to(servers, watch(servers, "loses-2"), retry=retry)) as client:
-            started = time.monotonic()
+            started = time.perf_counter()
             client.locate()
-            assert least_wait <= time.monotonic() - started < 20
+            assert least_wait <= time.perf_counter() - started < 20
         closes = to(servers, watch(servers, "closes-2"), connect_retry=retry)
-        started = time.monotonic()
+        started = time.perf_counter()
         with Client(closes):
-            assert least_wait <= time.monotonic() - started < 20
+            assert least_wait <= time.perf_counter() - started < 20
     create = CreateRequest(object_type=ObjectType.SYMMETRIC_KEY, attributes=usage())
     with Client(to(servers, watch(servers, "loses-1"), retry=Retry(attempts=1))) as client:
         with pytest.raises(ConnectionFailure) as lost:

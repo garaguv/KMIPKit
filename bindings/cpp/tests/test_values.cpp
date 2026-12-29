@@ -170,9 +170,9 @@ int put(std::optional<Value>& to);
 template <typename Value>
 int put(std::vector<Value>& to);
 template <typename Value>
-bool there(const std::optional<Value>& in);
+bool there(std::optional<Value>& in);
 template <typename Value>
-bool there(const std::vector<Value>& in);
+bool there(std::vector<Value>& in);
 
 // Puts a secret in what holds one; the rest stays as it is. Says how many it put.
 int put(Secret& to) {
@@ -231,18 +231,17 @@ bool there(const Other&) {
     return false;
 }
 template <Listed Value>
-bool there(const Value& in) {
-    Value copy = in; // the fields are listed of one that may change
+bool there(Value& in) {
     bool any = false;
-    each_field(copy, [&](const auto&, auto& of) { any = any || there(of); });
+    each_field(in, [&](const auto&, auto& of) { any = any || there(of); });
     return any;
 }
 template <typename Value>
-bool there(const std::optional<Value>& in) {
+bool there(std::optional<Value>& in) {
     return in && there(*in);
 }
 template <typename Value>
-bool there(const std::vector<Value>& in) {
+bool there(std::vector<Value>& in) {
     return !in.empty() && there(in.front());
 }
 
