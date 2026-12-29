@@ -3009,7 +3009,7 @@ msgstr ""
 
 #: docs/cpp/transfer.md
 msgid "`Transfer::run` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`Transfer::run` nimmt einen Client je Server, einen Namen für die Quelle, den Sie wählen und beibehalten, die Datei des Journals und die Optionen und liefert einen Bericht:"
 
 #: docs/cpp/transfer.md
 msgid "Why it stopped before the end, or empty. After a connection that was lost or a journal that could not be written, run it again. A source that gave in clear a key it was asked for wrapped, or that does not list all of its objects, stops it too"

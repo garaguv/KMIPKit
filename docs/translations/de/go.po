@@ -5145,7 +5145,7 @@ msgstr ""
 
 #: docs/go/transfer.md
 msgid "`Transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`Transfer` nimmt einen Client je Server, einen Namen für die Quelle, den Sie wählen und beibehalten, die Datei des Journals und die Optionen und liefert einen Bericht:"
 
 #: docs/go/transfer.md
 msgid "All the client can see. An error with `Only`"

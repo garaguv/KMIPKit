@@ -7295,7 +7295,7 @@ msgstr ""
 
 #: docs/c/transfer.md
 msgid "`kmip_transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
-msgstr ""
+msgstr "`kmip_transfer` nimmt einen Client je Server, einen Namen für die Quelle, den Sie wählen und beibehalten, die Datei des Journals und die Optionen und liefert einen Bericht:"
 
 #: docs/c/transfer.md
 msgid "`NULL` items: all the client can see"
