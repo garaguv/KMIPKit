@@ -623,39 +623,39 @@ msgstr "从程序自己的代码中实测服务器在标准之外需要什么（
 
 #: bindings/java/examples/README.md
 msgid "A rule for the keys the program asks the server to create, in one place: a function that sees each request before it leaves refuses a *Create* that is not of AES and every *Create Key Pair*, and puts the key of a *Create* in a group. *Register*, *Import*, *Derive Key* and the others that make keys pass (`ClientOptions.requestHook`, [the guide](1))."
-msgstr ""
+msgstr "在一处规定程序要求服务器创建的密钥：一个在每个请求离开之前看到它的函数，拒绝不属于 AES 的 *Create* 以及每个 *Create Key Pair*，并把 *Create* 的密钥放入一个组。*Register*、*Import*、*Derive Key* 以及其他创建密钥的操作会放行（`ClientOptions.requestHook`，[指南](1)）。"
 
 #: bindings/java/examples/README.md
 msgid "Metrics and spans of every call through OpenTelemetry: calls per operation, duration, failures by kind and reason, the connections of a pool (`io.github.kmipkit.telemetry.Telemetry`, [the guide](1)). It needs `opentelemetry-sdk` and `opentelemetry-sdk-testing` on the class path. From 1.2.0 on."
-msgstr ""
+msgstr "通过 OpenTelemetry 得到每个调用的指标和 span：每个操作的调用次数、耗时、按类别和原因区分的失败、连接池的连接（`io.github.kmipkit.telemetry.Telemetry`，[指南](1)）。它需要类路径上有 `opentelemetry-sdk` 和 `opentelemetry-sdk-testing`。自 1.2.0 起。"
 
 #: bindings/java/examples/README.md
 msgid "JSON Web Tokens signed with a key that never leaves the KMS, and the JWK Set that verifies them, through the change of the key: with Nimbus JOSE + JWT, which it needs on the class path (`com.nimbusds:nimbus-jose-jwt`) ([the guide](1)). From 1.3.0 on."
-msgstr ""
+msgstr "用从不离开 KMS 的密钥签名的 JSON Web Token，以及验证它们的 JWK Set，涵盖更换密钥的过程：使用 Nimbus JOSE + JWT，需要将其放在类路径上（`com.nimbusds:nimbus-jose-jwt`）（[指南](1)）。自 1.3.0 起。"
 
 #: bindings/java/examples/README.md
 msgid "A TLS server whose private key never leaves the KMS, with `SSLContext`; its certificate is made with Bouncy Castle, which it needs on the class path (`org.bouncycastle:bcpkix-jdk18on`) ([the guide](1)). From 1.3.0 on."
-msgstr ""
+msgstr "私钥从不离开 KMS 的 TLS 服务器，使用 `SSLContext`；它的证书用 Bouncy Castle 制作，需要将其放在类路径上（`org.bouncycastle:bcpkix-jdk18on`）（[指南](1)）。自 1.3.0 起。"
 
 #: bindings/java/examples/README.md
 msgid "A key moved to another KMIP server, wrapped on the way: a rehearsal, the transfer, its report and its table ([the guide](1)). It needs the identifier of the wrapping key on each server, `KMIP_WRAPPING_KEY` and `KMIP_TARGET_WRAPPING_KEY`; the second server is in `KMIP_TARGET_HOST`. From 1.3.0 on."
-msgstr ""
+msgstr "把一个密钥转移到另一台 KMIP 服务器，途中经过包装：演练、转移、它的报告和它的对照表（[指南](1)）。它需要每台服务器上包装密钥的标识符，即 `KMIP_WRAPPING_KEY` 和 `KMIP_TARGET_WRAPPING_KEY`；第二台服务器在 `KMIP_TARGET_HOST` 中。自 1.3.0 起。"
 
 #: bindings/java/examples/README.md
 msgid "(Many names end with `Example` so that they do not hide a class of the binding, such as `Pool` or `Envelope`.)"
-msgstr ""
+msgstr "（许多名称以 `Example` 结尾，以免遮蔽绑定的类，例如 `Pool` 或 `Envelope`。）"
 
 #: bindings/java/examples/README.md
 msgid "The C library and the binding, from the root of the repository (Rust, Java 22 or later, Maven 3.9 or later):"
-msgstr ""
+msgstr "C 库和绑定，在仓库的根目录中构建（Rust、Java 22 或更高版本、Maven 3.9 或更高版本）："
 
 #: bindings/java/examples/README.md
 msgid "Each example is run as a source file: the `java` launcher compiles it in memory, and `Common.java` next to it when it uses it."
-msgstr ""
+msgstr "每个示例都作为源文件运行：`java` 启动器在内存中编译它，在它使用 `Common.java` 时也一并编译旁边的该文件。"
 
 #: bindings/java/examples/README.md
 msgid "`-Dkmipkit.library.path` names the library file (`libkmipkit_c.dylib` on macOS, `kmipkit_c.dll` on Windows); the environment variable `KMIPKIT_LIBRARY` does the same, and without either the binding asks the system's loader ([finding the native library](1)). `--enable-native-access` lets the binding call the library without a warning ([native access](2))."
-msgstr ""
+msgstr "`-Dkmipkit.library.path` 指明库文件（在 macOS 上为 `libkmipkit_c.dylib`，在 Windows 上为 `kmipkit_c.dll`）；环境变量 `KMIPKIT_LIBRARY` 的作用相同，两者都没有时，绑定会询问系统的加载器（[查找本机库](1)）。`--enable-native-access` 允许绑定调用库而不发出警告（[本机访问](2)）。"
 
 #: bindings/java/examples/README.md
 msgid "The product and version of the server's profile, `Cosmian KMS 5.30.0` for that server ([profiles](1)): every example connects with it, and `Certificate.java` then sends the subject in Cosmian's own structure. For `Profiles.java`: the profile of the second server; the first has none."
@@ -671,219 +671,219 @@ msgstr "用于 `Profiles.java`：第二台服务器在 `KMIP_HOST` 上的端口�
 
 #: bindings/java/examples/README.md
 msgid "For `Profiles.java`: a profile to load first, from its file ([loading a profile](1)), which `KMIP_PROFILE` can then name."
-msgstr ""
+msgstr "用于 `Profiles.java`：首先要从其文件加载的 profile（[加载 profile](1)），之后 `KMIP_PROFILE` 可以指明它。"
 
 #: bindings/java/examples/README.md
 msgid "For `TransferExample.java`, which needs both: the identifier of the wrapping key on the first server and on the second."
-msgstr ""
+msgstr "用于 `TransferExample.java`，两者都是它所需要的：第一台服务器和第二台服务器上包装密钥的标识符。"
 
 #: bindings/java/examples/README.md
 msgid "For `TransferExample.java`: the second server."
-msgstr ""
+msgstr "用于 `TransferExample.java`：第二台服务器。"
 
 #: bindings/java/examples/README.md
 msgid "those of the first"
-msgstr ""
+msgstr "第一台服务器的值"
 
 #: bindings/java/examples/README.md
 msgid "[`Common.java`](1) holds what they share (reading those variables, reporting an error, creating a key, removing an object); it is not an example. `Quickstart.java` and `ListenerExample.java` do not use it."
-msgstr ""
+msgstr "[`Common.java`](1) 含有它们共用的内容（读取这些变量、报告错误、创建密钥、移除对象）；它不是示例。`Quickstart.java` 和 `ListenerExample.java` 不使用它。"
 
 #: bindings/java/examples/README.md
 msgid "The server the tests of this repository use carries out *Create*, *Register*, *Get*, *Get Attributes*, *Locate*, *Activate*, *Revoke*, *Deactivate*, *Destroy*, *Add*, *Set*, *Modify* and *Delete Attribute*, *Re-key* and *Re-key Key Pair*, *Encrypt* and *Decrypt* (a XOR, not a cipher), *Discover Versions* and *Query* (without saying which product it is) ([the fake server](1)); not *Create Key Pair*, *Sign* or *Certify*. That is enough for `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample` and `Profiles` (its HTTPS port as the second server); the others are written for a real server. From the root of the repository:"
-msgstr ""
+msgstr "本仓库的测试所使用的服务器执行 *Create*、*Register*、*Get*、*Get Attributes*、*Locate*、*Activate*、*Revoke*、*Deactivate*、*Destroy*、*Add*、*Set*、*Modify* 和 *Delete Attribute*、*Re-key* 和 *Re-key Key Pair*、*Encrypt* 和 *Decrypt*（是 XOR，而不是加密算法）、*Discover Versions* 和 *Query*（不说明自己是哪个产品）（[模拟服务器](1)）；不执行 *Create Key Pair*、*Sign* 或 *Certify*。这对 `Quickstart`、`BatchExample`、`ReencryptExample`、`RequestHookExample` 和 `Profiles`（以其 HTTPS 端口作为第二台服务器）来说已经足够；其他示例是为真实的服务器编写的。在仓库的根目录中："
 
 #: bindings/java/examples/README.md
 msgid "It writes `ca.pem`, `client.pem` and `client.key` into that directory, prints `ready` and two ports (KMIP over TLS, then HTTPS), and runs until its standard input is closed. In another terminal, in `bindings/java`, with the first port:"
-msgstr ""
+msgstr "它把 `ca.pem`、`client.pem` 和 `client.key` 写入该目录，输出 `ready` 和两个端口（先是基于 TLS 的 KMIP，然后是 HTTPS），并一直运行到其标准输入关闭。在另一个终端中，在 `bindings/java` 中，使用第一个端口："
 
 #: bindings/java/examples/README.md
 msgid "What `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample` and `Profiles` print there is in the guide ([the first request](1), [batches](2), [keeping an output on the server](3), [checking requests](4), [a server's profile](5)). For `Profiles`, the second server is the HTTPS port of the same test server:"
-msgstr ""
+msgstr "`Quickstart`、`BatchExample`、`ReencryptExample`、`RequestHookExample` 和 `Profiles` 在那里输出的内容见指南（[第一个请求](1)、[批处理](2)、[把输出留在服务器上](3)、[检查请求](4)、[服务器的 profile](5)）。对于 `Profiles`，第二台服务器是同一测试服务器的 HTTPS 端口："
 
 #: bindings/java/examples/README.md
 msgid "`ListenerExample.java` is a server for the five operations a KMIP server may send to a client, so it reads other variables:"
-msgstr ""
+msgstr "`ListenerExample.java` 是用于 KMIP 服务器可以向客户端发送的五个操作的服务器，因此它读取其他变量："
 
 #: bindings/java/examples/README.md
 msgid "It runs until it is stopped: five minutes with no server is an accept timeout (`TIMEOUT`), after which it accepts again, and a closed listener (`LISTENER_CLOSED`) ends it. [Answering the server](1) explains it."
-msgstr ""
+msgstr "它一直运行到将其停止：五分钟没有服务器连接为接受超时（`TIMEOUT`），之后它会再次等待连接，而监听器关闭（`LISTENER_CLOSED`）会使它结束。说明见[响应服务器](1)。"
 
 #: bindings/java/examples/README.md
 msgid "A connection is a `Client`, opened in a try-with-resources block: it is closed when the block ends (and, failing that, when it is garbage collected, which may be never)."
-msgstr ""
+msgstr "连接是在 try-with-resources 块中打开的 `Client`：块结束时将其关闭（如果没有这样做，则在垃圾回收时关闭，而这可能永远不会发生）。"
 
 #: bindings/java/examples/README.md
 msgid "A request starts with a [shortcut](1) of the client, refined and sent: `client.encrypt(key, data).parameters(p).send()`. Its answer is a record (`EncryptResponse`). The request form, the method of the operation taking a request built with setters named as its fields (`client.encrypt(new EncryptRequest().uniqueIdentifier(key).data(bytes))`), has every field of every operation; `Connect.java` and `Diagnostics.java` use it. A request can also be built first and sent, previewed or validated later (`client.send(request)`, `client.previewRequest(request)`)."
-msgstr ""
+msgstr "请求从客户端的[快捷方法](1)开始，加以细化后发送：`client.encrypt(key, data).parameters(p).send()`。它的响应是一个 record（`EncryptResponse`）。请求形式，即该操作的方法接受用与字段同名的设置方法构造的请求（`client.encrypt(new EncryptRequest().uniqueIdentifier(key).data(bytes))`），具有每个操作的每个字段；`Connect.java` 和 `Diagnostics.java` 使用它。也可以先构造请求，之后再发送、预览或检查（`client.send(request)`、`client.previewRequest(request)`）。"
 
 #: bindings/java/examples/README.md
 msgid "A failure throws a `KmipException`: `kind()` says what kind, `resultReason()` what the server said, `hint()` what may fix it."
-msgstr ""
+msgstr "失败会抛出 `KmipException`：`kind()` 说明类别，`resultReason()` 说明服务器给出的原因，`hint()` 说明可能的解决办法。"
 
 #: bindings/java/examples/README.md
 msgid "The attributes of an object are an `Attributes` list. A structure of KMIP that is not a field of a request (*Cryptographic Parameters*, a *Key Wrapping Specification*, a *Revocation Reason*) is built as an `Item`, and what a response holds as an item (a key, a certificate) is read with it."
-msgstr ""
+msgstr "对象的属性是 `Attributes` 列表。不属于请求字段的 KMIP 结构（*Cryptographic Parameters*、*Key Wrapping Specification*、*Revocation Reason*）构造为 `Item`，响应中以条目形式含有的内容（密钥、证书）也用它读取。"
 
 #: bindings/java/examples/README.md
 msgid "Tags, enumeration values and mask bits are always the constants of `io.github.kmipkit.spec`, and a vendor's of `io.github.kmipkit.vendors`."
-msgstr ""
+msgstr "标签、枚举值和掩码位始终是 `io.github.kmipkit.spec` 的常量，厂商的则是 `io.github.kmipkit.vendors` 的常量。"
 
 #: bindings/java/examples/README.md
 msgid "The asynchronous pool's methods return a `CompletableFuture` at once; `thenCompose` chains a request to the answer of another, `join()` waits."
-msgstr ""
+msgstr "异步连接池的方法会立即返回 `CompletableFuture`；`thenCompose` 把一个请求接在另一个请求的响应之后，`join()` 进行等待。"
 
 #: bindings/java/examples/README.md
 msgid "How they are checked"
-msgstr ""
+msgstr "如何检查它们"
 
 #: bindings/java/examples/README.md
 msgid "The tests of the binding (`ExamplesTest`) compile every example with every warning an error, check that the table above lists each, and run `Quickstart`, `BatchExample`, `ReencryptExample`, `RequestHookExample`, `Profiles` (with the HTTPS port of the same server as its second server), `ListenerExample`, `JwtExample`, `TlsKeyExample` and `PostQuantumExample` (if OpenSSL has ML-DSA) against the test server, each in a JVM of its own, comparing what they print with what the guide shows. They run `EnvelopeExample`, `ByokExample`, `TapeExample`, `TransferExample`, `ProbeExample` and `ConfigSecret` too, and look for what each must say. The others need a real server: the table below is when they last ran against one."
-msgstr ""
+msgstr "绑定的测试（`ExamplesTest`）编译每个示例，并把每个警告当作错误，检查上表是否列出了每个示例，并针对测试服务器运行 `Quickstart`、`BatchExample`、`ReencryptExample`、`RequestHookExample`、`Profiles`（以同一台服务器的 HTTPS 端口作为其第二台服务器）、`ListenerExample`、`JwtExample`、`TlsKeyExample` 和 `PostQuantumExample`（如果 OpenSSL 有 ML-DSA），每个都在自己的 JVM 中，并把它们的输出与指南所示的比较。还会运行 `EnvelopeExample`、`ByokExample`、`TapeExample`、`TransferExample`、`ProbeExample` 和 `ConfigSecret`，并查找每个必须输出的内容。其他示例需要真实的服务器：下表说明它们最后一次针对真实服务器运行的时间。"
 
 #: bindings/java/examples/README.md
 msgid "Why `Certificate.java` needs `KMIP_PROFILE` on Cosmian KMS"
-msgstr ""
+msgstr "为什么 `Certificate.java` 在 Cosmian KMS 上需要 `KMIP_PROFILE`"
 
 #: bindings/java/examples/README.md
 msgid "Without a vendor the example sends the standard request: Certify with the subject in the Certificate Subject attribute of KMIP. Cosmian KMS 5.30.0 ignores that attribute and reads the subject only from a structure of its own (`CertificateAttributes`, tag 0x540001), so it refuses the request. Run on 2026-12-08 without a vendor, it answered:"
-msgstr ""
+msgstr "没有指定厂商时，示例发送标准的请求：在 KMIP 的 Certificate Subject 属性中带有主体的 Certify。Cosmian KMS 5.30.0 会忽略该属性，只从自有的结构（`CertificateAttributes`，标签 0x540001）中读取主体，因此会拒绝该请求。2026-12-08 在没有指定厂商的情况下运行时，它的响应为："
 
 #: bindings/java/examples/README.md
 msgid "With `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` the example sends that structure instead, which `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` builds with every field ([vendors](1)). A server that follows the standard needs no profile. The error's hint says the same, and names the profile when the connection has none. The fake server of the tests (`crates/kmipkit-test-server`) cannot stand in: it does not carry out Create Key Pair or Certify ([what it does](2))."
-msgstr ""
+msgstr "使用 `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` 时，示例改为发送该结构，由 `io.github.kmipkit.vendors.Cosmian.CertificateAttributes` 以每个字段构造（[厂商](1)）。遵循标准的服务器不需要 profile。错误的提示内容相同，并在连接没有 profile 时指明 profile。测试的模拟服务器（`crates/kmipkit-test-server`）不能代替它：它不执行 Create Key Pair 或 Certify（[它做什么](2)）。"
 
 #: bindings/java/examples/README.md
 msgid "`Connect`, `KeyLifecycle`, `Encrypt`, `Sign`, `WrapExport`, `Certificate`, `PoolExample`, `AsyncPoolExample` and `Diagnostics` pass; `Certificate.java` run with `KMIP_VENDOR=cosmian`, which `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` replaced on 2026-12-10 (the server reads the subject only from a structure of its own: discrepancy D13 of [`docs/interop/`](1))."
-msgstr ""
+msgstr "`Connect`、`KeyLifecycle`、`Encrypt`、`Sign`、`WrapExport`、`Certificate`、`PoolExample`、`AsyncPoolExample` 和 `Diagnostics` 通过；`Certificate.java` 使用 `KMIP_VENDOR=cosmian` 运行，它在 2026-12-10 由 `KMIP_PROFILE=\"Cosmian KMS 5.30.0\"` 代替（服务器只从自有的结构中读取主体：[`docs/interop/`](1) 的差异 D13）。"
 
 #: bindings/java/examples/README.md
 msgid "`Quickstart` and `BatchExample` pass, on every run of the tests. They were written after the run above and have not been run against a real server."
-msgstr ""
+msgstr "`Quickstart` 和 `BatchExample` 在测试的每次运行中都通过。它们是在上述运行之后编写的，没有针对真实的服务器运行过。"
 
 #: bindings/java/examples/README.md
 msgid "The test server of this repository: TTLV over TLS, and JSON over HTTPS with the profile of Cosmian KMS 5.30.0"
-msgstr ""
+msgstr "本仓库的测试服务器：基于 TLS 的 TTLV，以及使用 Cosmian KMS 5.30.0 的 profile、基于 HTTPS 的 JSON"
 
 #: bindings/java/examples/README.md
 msgid "`Profiles` passes, on every run of the tests. It has not been run against a real Cosmian KMS."
-msgstr ""
+msgstr "`Profiles` 在测试的每次运行中都通过。它没有针对真实的 Cosmian KMS 运行过。"
 
 #: bindings/java/examples/README.md
 msgid "The binding's own client, sending *Put* and *Notify*"
-msgstr ""
+msgstr "绑定自己的客户端，发送 *Put* 和 *Notify*"
 
 #: bindings/java/examples/README.md
 msgid "`ListenerExample` receives and answers both, on every run of the tests. No real server that pushes to clients has been tried."
-msgstr ""
+msgstr "`ListenerExample` 在测试的每次运行中都会接收两者并作出响应。没有试用过向客户端推送的真实服务器。"
 
 #: bindings/java/README.md
 msgid "A client of the Key Management Interoperability Protocol (KMIP 2.0, 2.1 and 3.0) for Java 22 and later: every operation, over TLS or HTTPS, in TTLV, JSON or XML, with batches, a pool of connections for threads and an asynchronous pool of `CompletableFuture`s, and the profiles of the servers that need more than the standard, built in or loaded from a file, with a way to ask the server which one it needs ([profiles](1)). It is the Rust library of KMIPKit behind its C ABI, called through the Foreign Function & Memory API (`java.lang.foreign`): no JNI, no C code of its own, no Java dependency."
-msgstr ""
+msgstr "用于 Java 22 及更高版本的密钥管理互操作性协议（KMIP 2.0、2.1 和 3.0）客户端：每个操作，基于 TLS 或 HTTPS，采用 TTLV、JSON 或 XML，具有批处理、用于线程的连接池和使用 `CompletableFuture` 的异步连接池，以及针对需要标准之外内容的服务器的 profile（内置的或从文件加载的），并可以询问服务器需要哪一个（[profile](1)）。它是 KMIPKit 的 Rust 库，位于其 C ABI 之后，通过外部函数和内存 API（`java.lang.foreign`）调用：没有 JNI，自身没有 C 代码，没有 Java 依赖项。"
 
 #: bindings/java/README.md
 msgid "The calls are the Rust client's, with the same names in Java's case (`create_aes_key` is `createAesKey`): the [shortcuts](1) start the requests programs write most. Every operation of KMIP also has its request class (`connected.create(new CreateRequest()...)`), with a setter for every field."
-msgstr ""
+msgstr "各调用就是 Rust 客户端的调用，名称相同，采用 Java 的大小写形式（`create_aes_key` 为 `createAesKey`）：[快捷方法](1)用于开始程序最常编写的请求。KMIP 的每个操作还有自己的请求类（`connected.create(new CreateRequest()...)`），每个字段都有设置方法。"
 
 #: bindings/java/README.md
 msgid "**The guide is [`docs/java.md`](1)**: what it needs, a first request in five minutes, a page per task, every setting, every exception, threads, troubleshooting. The examples, one program per task, are in [`examples`](2)."
-msgstr ""
+msgstr "**指南是 [`docs/java.md`](1)**：需要什么、五分钟内的第一个请求、每项任务一页、每个设置、每个异常、线程、故障排查。各示例（每项任务一个程序）在 [`examples`](2) 中。"
 
 #: bindings/java/README.md
 msgid "The jar is on Maven Central as `io.github.kmipkit:kmipkit:1.5.1` (released as `java-v1.5.1`: [releases](1)):"
-msgstr ""
+msgstr "该 jar 在 Maven Central 上为 `io.github.kmipkit:kmipkit:1.5.1`（以 `java-v1.5.1` 发布：[发布版本](1)）："
 
 #: bindings/java/README.md
 msgid "From 1.1.0 on it carries the native library for Linux (x86-64, arm64), macOS (arm64, x86-64) and Windows (x86-64); on Linux it uses the system's OpenSSL 3 when there is one, its own otherwise. Up to 1.0.0 the library came from the archive of a C release, or was built from source ([installing](1))."
-msgstr ""
+msgstr "自 1.1.0 起，它带有用于 Linux（x86-64、arm64）、macOS（arm64、x86-64）和 Windows（x86-64）的本机库；在 Linux 上，如果有系统的 OpenSSL 3 就使用它，否则使用自带的。在 1.0.0 及之前，库来自 C 发布版本的归档，或从源代码构建（[安装](1)）。"
 
 #: bindings/java/README.md
 msgid "A failure is a `KmipServerException` (the server answered, and refused) or a `KmipLibraryException` (no answer to act on), both `KmipException`, with a hint of what may fix it ([exceptions](1)). `KMIPKIT_LOG=debug`, `-Dkmipkit.log=debug` or `Kmip.enableLogging` shows what the library does ([its logs](2))."
-msgstr ""
+msgstr "失败为 `KmipServerException`（服务器作出了响应，并拒绝）或 `KmipLibraryException`（没有可供处理的响应），两者都是 `KmipException`，并带有说明可能解决办法的提示（[异常](1)）。`KMIPKIT_LOG=debug`、`-Dkmipkit.log=debug` 或 `Kmip.enableLogging` 会显示库所做的事（[它的日志](2)）。"
 
 #: bindings/java/README.md
 msgid "For a server the library has no profile for, `Probe.run`, or the command in the jar (`java -jar`), measures what it needs and writes its profile ([the probe](1)). It is in every release from 0.3.0 on."
-msgstr ""
+msgstr "对于库没有相应 profile 的服务器，`Probe.run` 或 jar 中的命令（`java -jar`）会实测它需要什么，并写出它的 profile（[探测工具](1)）。自 0.3.0 起的每个发布版本中都有它。"
 
 #: bindings/java/README.md
 msgid "From a clone of the repository, with Rust, OpenSSL 3 and its headers, a JDK 22 or later and Maven 3.9 or later:"
-msgstr ""
+msgstr "从克隆的仓库构建，需要 Rust、OpenSSL 3 及其头文件、JDK 22 或更高版本以及 Maven 3.9 或更高版本："
 
 #: bindings/java/README.md
 msgid "`-DskipTests` skips the tests, which use the library of `target/debug` (the pom names it with `kmipkit.library.path`) and start the fake servers of the Rust tests ([`crates/kmipkit-test-server`](1)). A Maven or Gradle project can then depend on the jar just built, from the local repository (`mavenLocal()`), under the version of the `pom.xml`."
-msgstr ""
+msgstr "`-DskipTests` 会跳过测试，这些测试使用 `target/debug` 的库（pom 用 `kmipkit.library.path` 指明它），并启动 Rust 测试的模拟服务器（[`crates/kmipkit-test-server`](1)）。然后，Maven 或 Gradle 项目可以从本地仓库（`mavenLocal()`）依赖刚构建的 jar，版本为 `pom.xml` 中的版本。"
 
 #: bindings/java/README.md
 msgid "The program is started with `--enable-native-access`:"
-msgstr ""
+msgstr "程序用 `--enable-native-access` 启动："
 
 #: bindings/java/README.md
 msgid "A library of your own, named with the system property `kmipkit.library.path` or the environment variable `KMIPKIT_LIBRARY`, or where the system's loader looks, comes before the jar's."
-msgstr ""
+msgstr "你自己的库，无论是用系统属性 `kmipkit.library.path` 或环境变量 `KMIPKIT_LIBRARY` 指明的，还是位于系统加载器查找的位置，都优先于 jar 中的库。"
 
 #: bindings/java/README.md
 msgid "[Installing and running](1) has the details: the files of a release (the jar, and the native library from the archive of the C release: [from a release's files](2)), the module path, what to ship, the systems tested."
-msgstr ""
+msgstr "[安装和运行](1)含有详细说明：发布版本的文件（jar，以及来自 C 发布版本归档的本机库：[来自发布版本的文件](2)）、模块路径、要分发的内容、测试过的系统。"
 
 #: bindings/java/README.md
 msgid "The library. The `*Request`/`*Response` classes, `Operations`, `AsyncOperations`, `Native`, `Structs`, `Abi`, `ErrorKind`, `CryptographicParameters`, `types/`, `spec/` and `vendors/` are generated by `cargo xtask java`; the rest, the shortcuts among it (`Shortcuts`, `AsyncShortcuts`, `CreateCall`...), is written by hand ([how it is made](1))."
-msgstr ""
+msgstr "库。各 `*Request`/`*Response` 类、`Operations`、`AsyncOperations`、`Native`、`Structs`、`Abi`、`ErrorKind`、`CryptographicParameters`、`types/`、`spec/` 和 `vendors/` 由 `cargo xtask java` 生成；其余部分，包括各快捷方法（`Shortcuts`、`AsyncShortcuts`、`CreateCall`……），是手工编写的（[如何构造](1)）。"
 
 #: bindings/java/README.md
 msgid "The front page of the Javadoc: `mvn javadoc:javadoc` writes the site to `target/reports/apidocs`."
-msgstr ""
+msgstr "Javadoc 的首页：`mvn javadoc:javadoc` 把网站写到 `target/reports/apidocs`。"
 
 #: bindings/java/README.md
 msgid "The tests: what the C ABI's own test (`crates/kmipkit-ffi/tests/c/abi.c`) does, in Java, and the checks that the examples and the guide say what the binding does."
-msgstr ""
+msgstr "测试：用 Java 做 C ABI 自己的测试（`crates/kmipkit-ffi/tests/c/abi.c`）所做的事，并检查示例和指南所说的与绑定所做的一致。"
 
 #: bindings/java/README.md
 msgid "One program per task."
-msgstr ""
+msgstr "每项任务一个程序。"
 
 #: bindings/java/README.md
 msgid "Licence: Apache-2.0. Version 1.5.1 (the first stable release was 1.0.0) ([stability](1), [changelog](2)). The jar needs a native library of the ABI it was generated for (`Abi.ABI_VERSION`, 2), and refuses one of another when it loads it."
-msgstr ""
+msgstr "许可证：Apache-2.0。版本 1.5.1（第一个稳定发布版本为 1.0.0）（[稳定性](1)、[变更日志](2)）。该 jar 需要具有它生成时所针对的 ABI（`Abi.ABI_VERSION`，2）的本机库，并在加载时拒绝 ABI 不同的库。"
 
 #: docs/java/connecting.md
 msgid "Part of the [Java guide](1). The program to start from is [`Connect.java`](2): it connects with mutual TLS and prints which KMIP versions, operations and object types the server offers. Run it first against a new server; if it works, the certificates are right."
-msgstr ""
+msgstr "[Java 指南](1)的一部分。可以从 [`Connect.java`](2) 这个程序开始：它使用双向 TLS 连接，并输出服务器提供哪些 KMIP 版本、操作和对象类型。请先针对新的服务器运行它；如果成功，证书就是正确的。"
 
 #: docs/java/connecting.md
 msgid "Everything about a connection is said once, in a `ClientOptions`, and `Client.connect` reads it:"
-msgstr ""
+msgstr "关于连接的一切都在 `ClientOptions` 中说明一次，由 `Client.connect` 读取："
 
 #: docs/java/connecting.md
 msgid "The rest of this page is what to add when the server wants something else. Every setter, with its default, is in [settings](1); when to change each is in [configuration.md](2)."
-msgstr ""
+msgstr "本页的其余部分说明当服务器需要其他内容时应加入什么。每个设置方法及其默认值见[设置](1)；何时更改每个设置见 [configuration.md](2)。"
 
 #: docs/java/connecting.md
 msgid "The options are read when the client is made. Changing the `ClientOptions` afterwards changes nothing in a client that exists; the same options can make several clients."
-msgstr ""
+msgstr "选项在创建客户端时读取。之后更改 `ClientOptions` 不会更改已存在的客户端；同样的选项可以创建多个客户端。"
 
 #: docs/java/connecting.md
 msgid "OpenSSL, not the JDK's TLS"
-msgstr ""
+msgstr "使用 OpenSSL，而不是 JDK 的 TLS"
 
 #: docs/java/connecting.md
 msgid "`javax.net.ssl` takes no part: no `SSLContext`, `KeyStore`, `TrustManager`, and none of the `javax.net.ssl.*` or `jdk.tls.*` system properties."
-msgstr ""
+msgstr "`javax.net.ssl` 不参与：不使用 `SSLContext`、`KeyStore`、`TrustManager`，也不使用任何 `javax.net.ssl.*` 或 `jdk.tls.*` 系统属性。"
 
 #: docs/java/connecting.md
 msgid "The JDK's trust store (`cacerts`) is not read. \"The system's authorities\" below are the ones OpenSSL finds on the machine (`SSL_CERT_FILE`, `SSL_CERT_DIR`, its default directory)."
-msgstr ""
+msgstr "不读取 JDK 的信任库（`cacerts`）。下文的“系统的 CA”是 OpenSSL 在机器上找到的 CA（`SSL_CERT_FILE`、`SSL_CERT_DIR`、它的默认目录）。"
 
 #: docs/java/connecting.md
 msgid "Certificates and keys are given as PEM, or as a PKCS#12 archive. A JKS key store is not read: export it to PKCS#12 with `keytool`."
-msgstr ""
+msgstr "证书和密钥以 PEM 或 PKCS#12 归档形式给出。不读取 JKS 密钥库：请用 `keytool` 将其导出为 PKCS#12。"
 
 #: docs/java/connecting.md
 msgid "A security provider registered in the JVM (a FIPS provider, an HSM provider) is not used. What OpenSSL does is configured as OpenSSL is."
-msgstr ""
+msgstr "不使用在 JVM 中注册的安全 provider（FIPS provider、HSM provider）。OpenSSL 所做的事按 OpenSSL 的方式配置。"
 
 #: docs/java/connecting.md
 msgid "`.caFile(Path.of(\"ca.pem\"))`. Then only that authority is trusted, not the system's."
-msgstr ""
+msgstr "`.caFile(Path.of(\"ca.pem\"))`。这时只信任该 CA，而不信任系统的 CA。"
 
 #: docs/java/connecting.md
 msgid "`.insecureSkipVerification(true)` accepts any certificate. The connection is then encrypted but not authenticated: whoever can intercept it reads and changes every message. It is for tests against servers with throwaway certificates, and for nothing else."
@@ -891,15 +891,15 @@ msgstr "`.insecureSkipVerification(true)` 接受任何证书。这时连接是�
 
 #: docs/java/connecting.md
 msgid "Without `keyPassphrase`, an encrypted key is a `KmipException` of kind `CONFIGURATION` at once, with a hint that names the setting: nothing asks for the passphrase on the terminal. A key that is not encrypted ignores it."
-msgstr ""
+msgstr "没有 `keyPassphrase` 时，已加密的密钥会立即成为类别为 `CONFIGURATION` 的 `KmipException`，并有指明该设置的提示：不会在终端上询问口令。没有加密的密钥会忽略它。"
 
 #: docs/java/connecting.md
 msgid "Files are read when connecting, not when the options are built, so a file that is missing or not PEM is a `KmipException` of `Client.connect`, of the kind `CONFIGURATION`."
-msgstr ""
+msgstr "文件在连接时读取，而不是在构造选项时读取，因此不存在或不是 PEM 的文件是 `Client.connect` 的 `KmipException`，类别为 `CONFIGURATION`。"
 
 #: docs/java/connecting.md
 msgid "`ClientOptions` keeps what it was given (the arrays are copied, the password and the passphrase are `String`s) for as long as it is reachable, and `toString()` shows none of it ([secrets](1))."
-msgstr ""
+msgstr "只要 `ClientOptions` 仍可访问，它就会保留所给的内容（数组会复制，密码和口令是 `String`），`toString()` 不会显示其中任何内容（[机密信息](1)）。"
 
 #: docs/java/connecting.md
 msgid "A client reads the files of the authorities and of its certificate and key once, when it opens its first connection, and makes OpenSSL's context from them; the connections it opens after (again after one is lost, one for each request, the others of a pool) use that context, without reading the files or the system's authorities again ([performance](1)). A certificate renewed on disk is used by the clients and pools connected after. With [`crlFile`](2) they are read for each connection."
@@ -907,7 +907,7 @@ msgstr "客户端只在打开第一个连接时读取一次 CA 文件及其证�
 
 #: docs/java/connecting.md
 msgid "Both lists are in OpenSSL's format, not the JDK's names. The library leaves the default choice to OpenSSL ([decision 0008](1))."
-msgstr ""
+msgstr "两个列表都采用 OpenSSL 的格式，而不是 JDK 的名称。库把默认的选择交给 OpenSSL（[决策 0008](1)）。"
 
 #: docs/java/connecting.md
 msgid "**A hybrid group needs OpenSSL 3.5 or later**, on this side, and a server whose TLS has the ML-KEM hybrids. A name this OpenSSL does not have is an error of the kind `ErrorKind.CONFIGURATION` when connecting. With only hybrid groups, a server that has none of them refuses TLS 1.3; but TLS 1.2, allowed by default, can still agree on a key exchange without any group (RSA, finite-field Diffie-Hellman), which is not post-quantum. To require a hybrid group, set the minimum to TLS 1.3 as well (`.minimumTlsVersion(TlsVersion.TLS_1_3)`), and check the group agreed on (`client.tlsDetails()`)."
@@ -927,111 +927,111 @@ msgstr "`ClientOptions.checkTls` 会像连接时那样读取文件并把一切�
 
 #: docs/java/connecting.md
 msgid "The HTTPS requests are made by the native library too, not by `java.net.http`: no proxy setting of the JVM applies."
-msgstr ""
+msgstr "HTTPS 请求同样由本机库发出，而不是由 `java.net.http` 发出：JVM 的代理设置都不适用。"
 
 #: docs/java/connecting.md
 msgid "A server that reads JSON or XML but not every form KMIP allows is talked to with its profile, or with the setting it needs ([below](1))."
-msgstr ""
+msgstr "对于能读取 JSON 或 XML 但不能读取 KMIP 所允许的每种形式的服务器，使用其 profile 或它所需要的设置来通信（[见下文](1)）。"
 
 #: docs/java/connecting.md
 msgid "The library writes what KMIP says unless told otherwise. What a known server needs beyond that is its **profile**: the settings that one product at one version needs, each with its reason ([profiles.md](1)). It is chosen per connection, by the product and its version:"
-msgstr ""
+msgstr "除非另行指定，库按 KMIP 的规定书写。某台已知服务器在此之外的需要就是它的 **profile**：某个产品的某个版本所需的各项设置，每项都附有理由（[profiles.md](1)）。它针对连接选择，按产品及其版本指明："
 
 #: docs/java/connecting.md
 msgid "`Profile.find` knows only the versions the profile was prepared for: any other throws `KmipException` of kind `INVALID_ARGUMENT`, whose message names the versions it knows, for the program to choose one explicitly. For a program that reads the server from its configuration, it says so before anything connects."
-msgstr ""
+msgstr "`Profile.find` 只知道 profile 所针对的那些版本：其他任何版本都会抛出类别为 `INVALID_ARGUMENT` 的 `KmipException`，其消息指明它所知道的版本，由程序明确选择一个。对于从自己的配置中读取服务器的程序，它会在建立任何连接之前说明这一点。"
 
 #: docs/java/connecting.md
 msgid "A program that talks to several servers makes one client for each, each with its server's profile, and the same calls go to all of them: it never asks which server it is talking to. A setting of the options comes before the profile, and a [`Call`](1) or a [batch](2) before the options:"
-msgstr ""
+msgstr "与多台服务器通信的程序为每台创建一个客户端，各使用其服务器的 profile，同样的调用可以发给所有服务器：它从不询问自己在与哪台服务器通信。选项的设置优先于 profile，[`Call`](1) 或[批处理](2)优先于选项："
 
 #: docs/java/connecting.md
 msgid "A whole program that does this is [`examples/Profiles.java`](1): two servers, one as KMIP says and one with the profile of Cosmian KMS 5.30.0, the same code for both, and one request with a setting of its own. The second server is named by `KMIP_PROFILE_PORT`, `KMIP_PROFILE_HTTPS` and `KMIP_PROFILE` ([the examples](2)):"
-msgstr ""
+msgstr "完整演示这一点的程序是 [`examples/Profiles.java`](1)：两台服务器，一台按 KMIP 的规定，一台使用 Cosmian KMS 5.30.0 的 profile，两者使用同样的代码，以及一个带有自己设置的请求。第二台服务器由 `KMIP_PROFILE_PORT`、`KMIP_PROFILE_HTTPS` 和 `KMIP_PROFILE` 指明（[各示例](2)）："
 
 #: docs/java/connecting.md
 msgid "Against the test server of the repository, its HTTPS port as the second server:"
-msgstr ""
+msgstr "针对仓库的测试服务器，以其 HTTPS 端口作为第二台服务器："
 
 #: docs/java/connecting.md
 msgid "What a profile sets, and why, a program reads too: `Profile.all()` lists every profile the library has, and `entries()` gives each setting with the note that explains it, `settings()` the same as one [`Settings`](1):"
-msgstr ""
+msgstr "程序也可以读取 profile 设置什么以及原因：`Profile.all()` 列出库所具有的每个 profile，`entries()` 给出每个设置以及解释它的说明，`settings()` 以一个 [`Settings`](1) 给出同样的内容："
 
 #: docs/java/connecting.md
 msgid "Every setting, the default and who may change it are in [settings](1)."
-msgstr ""
+msgstr "每个设置、默认值以及谁可以更改它，见[设置](1)。"
 
 #: docs/java/connecting.md
 msgid "A program that does not know which server it talks to can ask it. `client.detectProfile()` sends one *Query* (*Query Server Information*) and gives a `Profile.Detected`: what the server says it is, and the profile there is for it, built in or [loaded](1) ([profiles.md](2)). **It only suggests**: the connection goes on exactly as it was, no setting changes, and no connection ever asks this by itself. The program decides whether to connect again with the profile:"
-msgstr ""
+msgstr "不知道自己在与哪台服务器通信的程序可以询问它。`client.detectProfile()` 发送一次 *Query*（*Query Server Information*），并给出 `Profile.Detected`：服务器说明自己是什么，以及有哪个适用于它的 profile，内置的或[已加载的](1)（[profiles.md](2)）。**它只是建议**：连接完全保持原样，不会更改任何设置，也没有任何连接会自行询问这一点。由程序决定是否使用该 profile 重新连接："
 
 #: docs/java/connecting.md
 msgid "What the server wrote, without the spaces around it; null for what it did not say."
-msgstr ""
+msgstr "服务器所写的内容，去掉前后的空格；对于它没有说明的内容为 null。"
 
 #: docs/java/connecting.md
 msgid "The *Server Version*, when it is `major.minor.patch`; null otherwise."
-msgstr ""
+msgstr "*Server Version*，当它为 `major.minor.patch` 时；否则为 null。"
 
 #: docs/java/connecting.md
 msgid "The product a profile recognises in the answer (`\"Cosmian KMS\"`), or null."
-msgstr ""
+msgstr "profile 在响应中识别出的产品（`\"Cosmian KMS\"`），或 null。"
 
 #: docs/java/connecting.md
 msgid "The profiles prepared for that product at that version, loaded ones first; `profile()` is the first, or null. Mostly one."
-msgstr ""
+msgstr "为该产品的该版本准备的 profile，已加载的在前；`profile()` 是第一个，或 null。多数情况下只有一个。"
 
 #: docs/java/connecting.md
 msgid "When there is none for that version, the profile of the nearest **older** one, or null. Never a profile for this server: a newer server may have fixed what it works around, or broken something else. Only the program can decide to try it."
-msgstr ""
+msgstr "没有针对该版本的 profile 时，最接近的**更旧**版本的 profile，或 null。它绝不是针对这台服务器的 profile：更新的服务器可能已修正它所规避的问题，或破坏了其他内容。只有程序才能决定试用它。"
 
 #: docs/java/connecting.md
 msgid "It is a copy, with nothing to close. A refusal of *Query*, or an answer that cannot be read, is a `KmipException`, as for any call. `pool.detectProfile()` does the same on an [`AsyncPool`](1), without waiting: a `CompletableFuture`, which fails as a request of the pool does."
-msgstr ""
+msgstr "它是一个副本，没有需要关闭的内容。拒绝 *Query* 或无法读取的响应，与任何调用一样为 `KmipException`。`pool.detectProfile()` 在 [`AsyncPool`](1) 上不等待地做同样的事：得到一个 `CompletableFuture`，其失败方式与连接池的请求相同。"
 
 #: docs/java/connecting.md
 msgid "With an answer to *Query* the program already has (from a [`Pool`](1), an `AsyncPool`, or a *Query* of its own), `Profile.identify(answer)` gives the same: only *Vendor Identification* and *Server Information* are read."
-msgstr ""
+msgstr "如果程序已有对 *Query* 的响应（来自 [`Pool`](1)、`AsyncPool` 或自己的 *Query*），`Profile.identify(answer)` 给出同样的内容：只读取 *Vendor Identification* 和 *Server Information*。"
 
 #: docs/java/connecting.md
 msgid "How each profile recognises its product is `profile.identifies()`: a `Profile.Identifies` with the `vendorIdentification()` (`\"cosmian\"`), the `serverName()` and `productName()` it compares (null when it does not), and where the version is read, `versionFrom()` (`Profile.VersionFrom.SERVER_VERSION`); null for a profile that cannot be detected. Texts are compared whole, without regard to ASCII case."
-msgstr ""
+msgstr "每个 profile 如何识别其产品由 `profile.identifies()` 给出：即 `Profile.Identifies`，含有 `vendorIdentification()`（`\"cosmian\"`）、它所比较的 `serverName()` 和 `productName()`（不比较时为 null），以及从哪里读取版本，`versionFrom()`（`Profile.VersionFrom.SERVER_VERSION`）；对于无法检测的 profile 为 null。文本整体比较，不区分 ASCII 大小写。"
 
 #: docs/java/connecting.md
 msgid "Load the profile in the file, or in the text, and give it at that version."
-msgstr ""
+msgstr "加载文件或文本中的 profile，并给出该版本的 profile。"
 
 #: docs/java/connecting.md
 msgid "Whether a profile is built into the library (false: loaded), and where what it sets was measured (the `source` of its file)."
-msgstr ""
+msgstr "profile 是否内置在库中（false：已加载的），以及它所设置的内容是在哪里实测的（其文件的 `source`）。"
 
 #: docs/java/connecting.md
 msgid "**The file is checked as strictly as a built-in profile**: a file may come from anyone. A refusal is a `KmipException` of the kind `INVALID_ARGUMENT` whose message names the file and, for what is wrong in its text, the line, the column and the key (`the profile acme-kms.yaml was refused: line 14, column 12: settings[0].value: ...`); a file that cannot be read, or a version it does not have, is the same kind. A version the file does not have leaves the profile loaded, at the versions it has."
-msgstr ""
+msgstr "**对文件的检查与内置 profile 一样严格**：文件可能来自任何人。拒绝为类别是 `INVALID_ARGUMENT` 的 `KmipException`，其消息指明文件，对于文本中的错误还指明行、列和键（`the profile acme-kms.yaml was refused: line 14, column 12: settings[0].value: ...`）；无法读取的文件，或文件中没有的版本，属于同一类别。文件中没有该版本时，profile 仍以它所具有的版本保持加载。"
 
 #: docs/java/connecting.md
 msgid "**A loaded profile belongs to the library** for as long as the program runs: `Profile.find`, `Profile.all()` (after the built-in ones), `detectProfile()` and the hints of the errors see it as they see the built-in ones. It is never freed nor changed, and can be used from any thread."
-msgstr ""
+msgstr "在程序运行期间，**已加载的 profile 归库所有**：`Profile.find`、`Profile.all()`（在内置的之后）、`detectProfile()` 和错误的提示都像看到内置的 profile 一样看到它。它绝不会释放或更改，并且可以从任何线程使用。"
 
 #: docs/java/connecting.md
 msgid "**A profile sets only the settings of [server compatibility](1)**: never TLS, credentials, the host, the port, `identifierCheck` or `keepUnreadAnswer`."
-msgstr ""
+msgstr "**profile 只设置[服务器兼容性](1)的各设置**：绝不设置 TLS、凭据、主机、端口、`identifierCheck` 或 `keepUnreadAnswer`。"
 
 #: docs/java/connecting.md
 msgid "The other kinds KMIP defines (device, attestation, one-time password, hashed password, ticket and, in KMIP 3.0, password and certificate) are built as the *Credential* structure they are, and given to the options too, one call for each (from 1.4.0 on):"
-msgstr ""
+msgstr "KMIP 所定义的其他种类（设备、证明、一次性密码、哈希后的密码、票据，以及 KMIP 3.0 中的密码和证书），构造为相应的 *Credential* 结构，同样交给选项，每个调用一次（自 1.4.0 起）："
 
 #: docs/java/connecting.md
 msgid "A credential the program gets later is added to a client that is connected. A ticket comes from the server:"
-msgstr ""
+msgstr "程序之后得到的凭据，加入已连接的客户端。票据来自服务器："
 
 #: docs/java/connecting.md
 msgid "`client.removeCredential(credential)` stops sending it, and says whether there was one: a program does this with the ticket of a *Login* after its *Logout*. An `AsyncPool` has both methods too, for every thread that shares it ([changing the pool](1)). With a `Pool`, add it to each client it lends, where it lasts until the client is given back."
-msgstr ""
+msgstr "`client.removeCredential(credential)` 会停止发送它，并说明是否曾有这样的凭据：程序在 *Logout* 之后对 *Login* 的票据会这样做。`AsyncPool` 也有这两个方法，对共用它的每个线程有效（[更改连接池](1)）。使用 `Pool` 时，请将其加入它所借出的每个客户端，在那里持续到归还该客户端。"
 
 #: docs/java/connecting.md
 msgid "`toString()` of the options says `password=<set>`, and no preview or trace shows a *Password*."
-msgstr ""
+msgstr "选项的 `toString()` 显示 `password=<set>`，任何预览或跟踪都不会显示 *Password*。"
 
 #: docs/java/connecting.md
 msgid "By default `Client.connect` asks the server which versions it speaks (*Discover Versions*) and uses the first of its list that the client has too. The program can narrow that:"
@@ -1039,51 +1039,51 @@ msgstr "默认情况下，`Client.connect` 会询问服务器支持哪些版本�
 
 #: docs/java/connecting.md
 msgid "`client.version()` says which one the connection speaks. All those the server lists, those this library does not speak too, are in its answer to *Discover Versions*, which `ProtocolVersion` reads:"
-msgstr ""
+msgstr "`client.version()` 说明连接使用哪个版本。服务器列出的全部版本，包括该库不支持的版本，都在它对 *Discover Versions* 的响应中，由 `ProtocolVersion` 读取："
 
 #: docs/java/connecting.md
 msgid "The methods are the same in every version. What a version does not have is refused before it is sent, with a `KmipException` whose `isNotInVersion()` is true ([versioning.md](1))."
-msgstr ""
+msgstr "各方法在每个版本中都相同。某个版本所没有的内容，会在发送之前遭到拒绝，抛出 `isNotInVersion()` 为 true 的 `KmipException`（[versioning.md](1)）。"
 
 #: docs/java/connecting.md
 msgid "`Connect.java` prints this and the versions. A server answers an operation it does not have with a `KmipException` of the kind `SERVER`, whose `resultReason()` is `ResultReason.OPERATION_NOT_SUPPORTED`."
-msgstr ""
+msgstr "`Connect.java` 会输出这些内容和各版本。对于服务器没有的操作，它的响应成为类别为 `SERVER` 的 `KmipException`，其 `resultReason()` 为 `ResultReason.OPERATION_NOT_SUPPORTED`。"
 
 #: docs/java/connecting.md
 msgid "A client waits 30 seconds for each read and write unless told otherwise (`.timeout(Duration)`, `.connectTimeout(Duration)`; `.exchangeTimeout(Duration)` bounds a whole exchange), opens its connection again when it is lost, and by default sends again only the requests that only read. The rules are in [connections.md](1); the setters, which of them applies to what and which wins, in [settings](2)."
-msgstr ""
+msgstr "除非另行指定，客户端对每次读取和写入等待 30 秒（`.timeout(Duration)`、`.connectTimeout(Duration)`；`.exchangeTimeout(Duration)` 限制整个交互），在连接丢失时重新打开它，并且默认只再次发送只进行读取的请求。规则见 [connections.md](1)；各设置方法、哪个适用于什么以及哪个优先，见[设置](2)。"
 
 #: docs/java/connecting.md
 msgid "Connecting is tried once: a server that is not listening yet, or whose TLS is not ready, is an error of `Client.connect` at once. A program that may start before its server says how long to keep trying, with the same `Retry`; each attempt is a `RETRYING` event of the trace ([connecting to a server that is not ready](1)):"
-msgstr ""
+msgstr "只尝试连接一次：尚未监听的服务器，或其 TLS 尚未就绪的服务器，会立即成为 `Client.connect` 的错误。可能先于服务器启动的程序，用同样的 `Retry` 说明持续尝试多久；每次尝试都是跟踪的一个 `RETRYING` 事件（[连接到尚未就绪的服务器](1)）："
 
 #: docs/java/connecting.md
 msgid "A thread waiting in a request is waiting in native code: `Thread.interrupt()` does not wake it. The timeouts are what bound the wait: `exchangeTimeout` a whole exchange, `timeout` each read and write; a request of an `AsyncPool` is cancelled with its future ([threads](1))."
-msgstr ""
+msgstr "在请求中等待的线程是在本机代码中等待：`Thread.interrupt()` 不会唤醒它。限制等待的是各超时：`exchangeTimeout` 限制整个交互，`timeout` 限制每次读取和写入；`AsyncPool` 的请求通过其 future 取消（[线程](1)）。"
 
 #: docs/java/connecting.md
 msgid "`Client` is `AutoCloseable`: open it in a try-with-resources. Closing tells the server first, as TLS asks ([connections.md](1)), and frees the native memory of the client. What closing waits for, and what happens to a client that is never closed, is in [safety](2)."
-msgstr ""
+msgstr "`Client` 是 `AutoCloseable`：请在 try-with-resources 中打开它。关闭时会先按 TLS 的要求告知服务器（[connections.md](1)），并释放客户端的本机内存。关闭会等待什么，以及从未关闭的客户端会怎样，见[安全](2)。"
 
 #: docs/java/connecting.md
 msgid "`Client.connect` covers TLS and HTTPS. For anything else (a tunnel, a test double, a transport the library does not have) implement `Transport`, one method that takes a request message and returns the response message, both in TTLV unless it says another encoding, and give it to `Client.over`:"
-msgstr ""
+msgstr "`Client.connect` 涵盖 TLS 和 HTTPS。对于其他任何方式（隧道、测试替身、库所没有的传输），请实现 `Transport`，它只有一个方法，接受请求消息并返回响应消息，除非它指明另一种编码，否则两者都为 TTLV，并把它交给 `Client.over`："
 
 #: docs/java/connecting.md
 msgid "The version is the one to speak; null asks the other end with *Discover Versions*. What the transport throws fails the request, as a `KmipException` with its message; so does an answer of null, with the message `Transport.exchange returned null`. The `byte[]` the transport is handed is filled with zeros as soon as `exchange` returns or throws, since it holds the whole message, key material included: copy what must outlive the call ([secrets](1)). A client made this way was given its connection and cannot open another: it does not reconnect and repeats nothing. Once an exchange fails (the transport throws, or answers null), the transport is closed at once (`Transport.close()`), and every later call of the client fails with the kind `CONNECTION` without sending anything: make a new client over a new transport then. An answer that comes back keeps the transport, even one that cannot be read (the call fails with `INVALID_RESPONSE`). Otherwise the client closes the transport when it is closed; either way `close()` is called once."
-msgstr ""
+msgstr "版本是要使用的版本；null 表示用 *Discover Versions* 询问对端。传输所抛出的内容会使请求失败，成为带有其消息的 `KmipException`；为 null 的响应也是如此，消息为 `Transport.exchange returned null`。交给传输的 `byte[]` 在 `exchange` 返回或抛出时立即用零填充，因为它含有整条消息，包括密钥材料：请复制在调用之后仍需要的内容（[机密信息](1)）。以这种方式创建的客户端得到的是现成的连接，不能打开另一个：它不会重新连接，也不重复任何内容。一旦某次交互失败（传输抛出，或响应为 null），会立即关闭传输（`Transport.close()`），客户端之后的每个调用都以类别 `CONNECTION` 失败，不发送任何内容：这时请基于新的传输创建新的客户端。只要有响应返回，即使是无法读取的响应，也会保留传输（该调用以 `INVALID_RESPONSE` 失败）。其他情况下，客户端在自身关闭时关闭传输；无论哪种情况，`close()` 都只调用一次。"
 
 #: docs/java/connecting.md
 msgid "A transport that finds, before it writes anything, that it cannot send (a message too large for the tunnel, a tunnel that is not up yet) says so with `new KmipException(ErrorKind.CONFIGURATION, why)`. The call fails with that kind and `nothingWasSent()` is true. The transport is not closed: the next call uses it. From 1.5.0 on."
-msgstr ""
+msgstr "如果传输在写入任何内容之前发现无法发送（消息对隧道来说过大、隧道尚未建立），则用 `new KmipException(ErrorKind.CONFIGURATION, why)` 说明。调用以该类别失败，`nothingWasSent()` 为 true。不关闭该传输：下一个调用会使用它。自 1.5.0 起。"
 
 #: docs/java/connecting.md
 msgid "The method runs on the thread that called the client, inside the call: [what such a function may do](1)."
-msgstr ""
+msgstr "该方法在调用客户端的线程上运行，处于该调用内部：[这样的函数可以做什么](1)。"
 
 #: docs/java/connecting.md
 msgid "The rest is optional: methods of `Transport` with a default. From 1.4.0 on."
-msgstr ""
+msgstr "其余内容是可选的：即 `Transport` 中具有默认实现的方法。自 1.4.0 起。"
 
 #: docs/java/connecting.md
 msgid "`JSON` or `XML`: `exchange` is given that text, and what it returns is read as it. The library translates, with the names and settings of the client."
@@ -1091,35 +1091,35 @@ msgstr "`JSON` 或 `XML`：传给 `exchange` 的是该格式的文本，它返�
 
 #: docs/java/connecting.md
 msgid "What TLS agreed on for the connection the transport opened, for `client.tlsDetails()`. Asked each time that is."
-msgstr ""
+msgstr "TLS 为传输所打开的连接协商的内容，用于 `client.tlsDetails()`。每次使用后者时都会询问。"
 
 #: docs/java/connecting.md
 msgid "Empty"
-msgstr ""
+msgstr "空"
 
 #: docs/java/connecting.md
 msgid "Called before `exchange` for a call with `Call.exchangeTimeout`, with what that exchange may take (negative: no limit). The transport keeps it, since the library cannot interrupt `exchange`, and returns true."
-msgstr ""
+msgstr "对于带有 `Call.exchangeTimeout` 的调用，在 `exchange` 之前调用，给出该次交互可以使用的时间（负数：没有限制）。由于库无法中断 `exchange`，由传输遵守该限制，并返回 true。"
 
 #: docs/java/connecting.md
 msgid "Such a call fails with `CONFIGURATION`, nothing sent"
-msgstr ""
+msgstr "这样的调用以 `CONFIGURATION` 失败，不发送任何内容"
 
 #: docs/java/connecting.md
 msgid "`receive()` and `reply(response)`, of the interface `Responder`"
-msgstr ""
+msgstr "`receive()` 和 `reply(response)`，属于接口 `Responder`"
 
 #: docs/java/connecting.md
 msgid "The next request of the server (null: it closed the connection) and the response to it, for [`client.serve`](1): the class implements `Transport` and `Responder`."
-msgstr ""
+msgstr "服务器的下一个请求（null：它关闭了连接）以及对它的响应，用于 [`client.serve`](1)：该类要实现 `Transport` 和 `Responder`。"
 
 #: docs/java/connecting.md
 msgid "`serve` fails with `CONFIGURATION`, nothing sent"
-msgstr ""
+msgstr "`serve` 以 `CONFIGURATION` 失败，不发送任何内容"
 
 #: docs/java/connecting.md
 msgid "`maxMessageSize()` and `maxDepth()`, of `Responder`"
-msgstr ""
+msgstr "`maxMessageSize()` 和 `maxDepth()`，属于 `Responder`"
 
 #: docs/java/connecting.md
 msgid "A transport over a stream reads the first 8 bytes of the answer, asks `Kmip.messageLength(header)` how long the whole message is, and reads the rest. It fails if what arrived is not the start of a KMIP message, or if the message is larger than the limit it is given (16 MiB without one). From 1.4.0 on."
@@ -1127,159 +1127,159 @@ msgstr "基于流的传输读取响应的前 8 个字节，用 `Kmip.messageLeng
 
 #: docs/java/connecting.md
 msgid "For an `AsyncPool` there is `AsyncTransport`, whose `exchange` returns the answer as a `CompletionStage`, with the same `encoding()` and `tlsDetails()`. The pool keeps the time of each call itself, and tells it to `limitNextExchange(timeout)`, which returns nothing here: [over a transport of your own](1)."
-msgstr ""
+msgstr "对于 `AsyncPool` 有 `AsyncTransport`，它的 `exchange` 以 `CompletionStage` 返回响应，并有同样的 `encoding()` 和 `tlsDetails()`。连接池自行计算每个调用的时间，并将其告知 `limitNextExchange(timeout)`，后者在这里不返回任何内容：[基于你自己的传输](1)。"
 
 #: docs/java/requests.md
 msgid "Part of the [Java guide](1). How the things of KMIP look in Java: the fields of an operation, the attributes of an object, and any structure the specification defines."
-msgstr ""
+msgstr "[Java 指南](1)的一部分。KMIP 的各项内容在 Java 中的样子：操作的字段、对象的属性，以及规范所定义的任何结构。"
 
 #: docs/java/requests.md
 msgid "This page is the request form: a request object per operation, with a setter per field, given to the method of its operation. The [shortcuts](1) (`client.createAesKey(256).name(\"k\").send()`) build the same objects for the 24 requests programs write most, and are what the other pages start with. The request form is the one to use:"
-msgstr ""
+msgstr "本页讲述请求形式：每个操作一个请求对象，每个字段一个设置方法，交给该操作的方法。[快捷方法](1)（`client.createAesKey(256).name(\"k\").send()`）为程序最常编写的 24 个请求构造同样的对象，其他各页都从它们开始。在以下情况使用请求形式："
 
 #: docs/java/requests.md
 msgid "for an operation that has no shortcut (*Query*, *Export*, *Import*, *Derive Key*, *Check*, *Poll*...);"
-msgstr ""
+msgstr "用于没有快捷方法的操作（*Query*、*Export*、*Import*、*Derive Key*、*Check*、*Poll*……）；"
 
 #: docs/java/requests.md
 msgid "for a field no shortcut sets, when `.with(request -> ...)` on the shortcut is not simpler;"
-msgstr ""
+msgstr "用于没有快捷方法设置的字段，并且在快捷方法上使用 `.with(request -> ...)` 并不更简单时；"
 
 #: docs/java/requests.md
 msgid "in code that handles requests of any operation, with `client.send(request)`;"
-msgstr ""
+msgstr "在处理任意操作的请求的代码中，使用 `client.send(request)`；"
 
 #: docs/java/requests.md
 msgid "to build a request in one place and send it in another, or several times."
-msgstr ""
+msgstr "在一处构造请求而在另一处发送，或发送多次。"
 
 #: docs/java/requests.md
 msgid "`bindings/java/examples/Diagnostics.java` is written this way."
-msgstr ""
+msgstr "`bindings/java/examples/Diagnostics.java` 就是这样编写的。"
 
 #: docs/java/requests.md
 msgid "One method per operation (the interface `Operations`)."
-msgstr ""
+msgstr "每个操作一个方法（接口 `Operations`）。"
 
 #: docs/java/requests.md
 msgid "A shortcut: the request of the operation, started as Rust starts it ([shortcuts](1)); `.request()` is that request."
-msgstr ""
+msgstr "快捷方法：该操作的请求，以与 Rust 相同的方式开始（[快捷方法](1)）；`.request()` 就是该请求。"
 
 #: docs/java/requests.md
 msgid "The request (a class with fluent setters) and the response (a record) of each operation."
-msgstr ""
+msgstr "每个操作的请求（具有链式设置方法的类）和响应（record）。"
 
 #: docs/java/requests.md
 msgid "Sends any request; the response has the type the request says."
-msgstr ""
+msgstr "发送任何请求；响应具有请求所指明的类型。"
 
 #: docs/java/requests.md
 msgid "Sends any request and gives the payload of the response unread, as an `Item` ([below](1))."
-msgstr ""
+msgstr "发送任何请求，并以 `Item` 形式给出响应的载荷，不作读取（[见下文](1)）。"
 
 #: docs/java/requests.md
 msgid "A *Unique Identifier*: a text, or one of the special forms."
-msgstr ""
+msgstr "一个 *Unique Identifier*：文本，或特殊形式之一。"
 
 #: docs/java/requests.md
 msgid "The attributes of an object: a list of items."
-msgstr ""
+msgstr "对象的属性：条目的列表。"
 
 #: docs/java/requests.md
 msgid "Any structure of KMIP that is not a field of a request."
-msgstr ""
+msgstr "不属于请求字段的任何 KMIP 结构。"
 
 #: docs/java/requests.md
 msgid "A class for each structure, that makes an `Item` or reads one ([below](1))."
-msgstr ""
+msgstr "每个结构一个类，用于创建或读取 `Item`（[见下文](1)）。"
 
 #: docs/java/requests.md
 msgid "Every tag, enumeration and mask of the specification, as `int` constants."
-msgstr ""
+msgstr "规范的每个标签、枚举和掩码，为 `int` 常量。"
 
 #: docs/java/requests.md
 msgid "Names of tags and values, the library's version."
-msgstr ""
+msgstr "标签和值的名称，以及库的版本。"
 
 #: docs/java/requests.md
 msgid "`client.create(request)` and `client.send(request)` do the same. `send` is the one that takes a [`Call`](1), and the one to use in code that handles requests of any operation."
-msgstr ""
+msgstr "`client.create(request)` 和 `client.send(request)` 做同样的事。`send` 接受 [`Call`](1)，在处理任意操作的请求的代码中也使用它。"
 
 #: docs/java/requests.md
 msgid "The fields are those of the specification, in lower camel case. The Javadoc of each request and response says what each one is."
-msgstr ""
+msgstr "各字段就是规范的字段，采用小驼峰形式。每个请求和响应的 Javadoc 说明每个字段是什么。"
 
 #: docs/java/requests.md
 msgid "In a request (setter)"
-msgstr ""
+msgstr "在请求中（设置方法）"
 
 #: docs/java/requests.md
 msgid "In a response (record component)"
-msgstr ""
+msgstr "在响应中（record 组件）"
 
 #: docs/java/requests.md
 msgid "`String`, or an `Id`"
-msgstr ""
+msgstr "`String` 或 `Id`"
 
 #: docs/java/requests.md
 msgid "`Id`: `text()` is the identifier"
-msgstr ""
+msgstr "`Id`：`text()` 就是标识符"
 
 #: docs/java/requests.md
 msgid "`int` (the constants of `spec`); 0 is \"not given\""
-msgstr ""
+msgstr "`int`（`spec` 的常量）；0 表示“没有给出”"
 
 #: docs/java/requests.md
 msgid "`int`; 0 if absent"
-msgstr ""
+msgstr "`int`；没有时为 0"
 
 #: docs/java/requests.md
 msgid "An optional number or boolean (*Offset*, *Init Indicator*...)"
-msgstr ""
+msgstr "可选的数字或布尔值（*Offset*、*Init Indicator*……）"
 
 #: docs/java/requests.md
 msgid "`Integer`, `Long`, `Boolean`; null is \"not given\""
-msgstr ""
+msgstr "`Integer`、`Long`、`Boolean`；null 表示“没有给出”"
 
 #: docs/java/requests.md
 msgid "the same; null if absent"
-msgstr ""
+msgstr "同左；没有时为 null"
 
 #: docs/java/requests.md
 msgid "`String` or null"
-msgstr ""
+msgstr "`String` 或 null"
 
 #: docs/java/requests.md
 msgid "`byte[]` or null"
-msgstr ""
+msgstr "`byte[]` 或 null"
 
 #: docs/java/requests.md
 msgid "`byte[]`, or an `OperationData` in a batch"
-msgstr ""
+msgstr "`byte[]`，在批处理中也可以是 `OperationData`"
 
 #: docs/java/requests.md
 msgid "A structure (*Cryptographic Parameters*...), the object"
-msgstr ""
+msgstr "结构（*Cryptographic Parameters*……）、对象"
 
 #: docs/java/requests.md
 msgid "`Item` or null"
-msgstr ""
+msgstr "`Item` 或 null"
 
 #: docs/java/requests.md
 msgid "an unmodifiable `List`, empty if absent"
-msgstr ""
+msgstr "不可修改的 `List`，没有时为空列表"
 
 #: docs/java/requests.md
 msgid "A request is a plain object. It can be built first and sent later, sent twice, or changed between two sends: what it holds is copied when it is sent. A response is a record whose values were copied into Java when it arrived: nothing in it points into the library, and it stays valid after the client is closed."
-msgstr ""
+msgstr "请求是普通的对象。可以先构造而之后发送，可以发送两次，也可以在两次发送之间更改：它所含的内容在发送时复制。响应是一个 record，其各值在到达时就已复制到 Java 中：其中没有任何内容指向库，在客户端关闭之后仍然有效。"
 
 #: docs/java/requests.md
 msgid "Enumerations are `int`, not Java `enum`s, so that a value the binding does not know (a vendor's, a later KMIP's) can be sent and received as it is. `Kmip.valueName(Tag.STATE, value)` gives the name of a value, and `Kmip.tagName(tag)` of a tag; both return null for a number they do not know."
-msgstr ""
+msgstr "枚举是 `int`，而不是 Java 的 `enum`，这样绑定所不认识的值（厂商的，或以后的 KMIP 的）可以按原样发送和接收。`Kmip.valueName(Tag.STATE, value)` 给出值的名称，`Kmip.tagName(tag)` 给出标签的名称；对于不认识的数字，两者都返回 null。"
 
 #: docs/java/requests.md
 msgid "An identifier is a text the server chose. Where KMIP allows other forms, an `Id` says which:"
-msgstr ""
+msgstr "标识符是服务器所选的文本。在 KMIP 允许其他形式的地方，由 `Id` 说明是哪一种："
 
 #: docs/java/requests.md
 msgid "`\"7c2e...\"` or `Id.of(\"7c2e...\")`"
@@ -1287,11 +1287,11 @@ msgstr "`\"7c2e...\"` 或 `Id.of(\"7c2e...\")`"
 
 #: docs/java/requests.md
 msgid "An object by a reference."
-msgstr ""
+msgstr "用引用指明的对象。"
 
 #: docs/java/requests.md
 msgid "An identifier that is missing (`null`) is refused by the shortcuts: it is never taken for the placeholder, which is said with `Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)`. An empty text (`Id.of(\"\")`) is sent as it is, and the server says that there is no such object. A form the connection's version does not have is refused before anything is sent. In a response, `id.text()` is the identifier, and `id.toString()` prints it."
-msgstr ""
+msgstr "快捷方法会拒绝缺失的标识符（`null`）：绝不会把它当作占位符，占位符要用 `Id.placeholder(UniqueIdentifier.ID_PLACEHOLDER)` 指明。空文本（`Id.of(\"\")`）会按原样发送，由服务器说明没有这样的对象。连接的版本所没有的形式，会在发送任何内容之前遭到拒绝。在响应中，`id.text()` 就是标识符，`id.toString()` 会输出它。"
 
 #: docs/java/requests.md
 msgid "A zero byte in a text of a response is given as U+FFFD; an `Item` has the text whole."

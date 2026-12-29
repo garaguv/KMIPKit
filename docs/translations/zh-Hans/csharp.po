@@ -11,7 +11,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "Every client-to-server operation of those versions is a method of `Client` that takes its request ([the list](1)); the 22 asked most also start with a shortcut named as in Rust (24 in all), `client.CreateAesKey(256).WithName(\"k\").Send()` ([shortcuts](2)). The server-to-client ones are answered ([guide](3))."
-msgstr ""
+msgstr "这些版本的每个客户端到服务器操作都是 `Client` 的一个方法，接受其请求（[列表](1)）；最常用的 22 个还可以从与 Rust 同名的快捷方法开始（共 24 个），即 `client.CreateAesKey(256).WithName(\"k\").Send()`（[快捷方法](2)）。对服务器到客户端的操作作出响应（[指南](3)）。"
 
 #: docs/csharp.md
 msgid "TTLV, JSON or XML; straight over TLS (port 5696) or as HTTPS requests. TLS 1.2 and 1.3, by OpenSSL inside the native library, not by `SslStream` or `HttpClient`."
@@ -99,7 +99,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "**A request** is a plain object: `CreateRequest`, `GetRequest`... A shortcut fills one (`.Request` gives it). Nothing happens until it is sent. Before that it can be checked (`.Validate()`, `client.ValidateRequest(request)`) and printed (`.Preview()`, `client.PreviewRequest(request)`) without a server ([diagnostics](1))."
-msgstr ""
+msgstr "**请求**是普通的对象：`CreateRequest`、`GetRequest`……快捷方法会填写一个（由 `.Request` 给出）。在发送之前不会发生任何事。在此之前，可以在没有服务器的情况下检查它（`.Validate()`、`client.ValidateRequest(request)`）和输出它（`.Preview()`、`client.PreviewRequest(request)`）（[诊断](1)）。"
 
 #: docs/csharp.md
 msgid "**A response** is an immutable managed object with the fields the specification gives that operation: `response.UniqueIdentifier`, `response.Object`, `response.Data`. It is a copy in .NET memory: it stays valid after the client is disposed."
@@ -111,7 +111,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "**The numbers of the protocol** (tags, enumeration values, mask bits) are `uint` constants in `KmipKit.Spec`: `ObjectType.SymmetricKey`, `Tag.CryptographicLength`. A structure of KMIP that is not a field of a request is an `Item`; the attributes of an object are an `Attributes` list ([requests, responses, attributes and items](1))."
-msgstr ""
+msgstr "**协议的数字**（标签、枚举值、掩码位）是 `KmipKit.Spec` 中的 `uint` 常量：`ObjectType.SymmetricKey`、`Tag.CryptographicLength`。不属于请求字段的 KMIP 结构是 `Item`；对象的属性是 `Attributes` 列表（[请求、响应、属性和条目](1)）。"
 
 #: docs/csharp.md
 msgid "The names are the specification's in C# PascalCase: *Re-key* is `client.ReKey(key)` and `client.ReKey(new ReKeyRequest())`, *Unique Identifier* is `UniqueIdentifier`, *Import* is `client.Import(...)`, and *PKCS#11* *Interface* is `Pkcs11Request.Interface`."
@@ -227,7 +227,7 @@ msgstr ""
 
 #: docs/csharp.md
 msgid "A program that wants to be able to move to another library keeps this one behind an interface of its own with the few things it does (`Encrypt`, `Decrypt`, `NewKey`...); [adoption](1) shows how. Nothing in the library works against that: identifiers are text, and keys and data come out as `byte[]`. What stays on the other side of the server (the keys, their names and attributes) is KMIP's, not this library's: any other KMIP client reads it."
-msgstr ""
+msgstr "如果程序希望能够更换为另一个库，可以把该库放在自己的一个接口之后，其中只有它所做的少数几件事（`Encrypt`、`Decrypt`、`NewKey`……）；[采用](1)说明了做法。库中没有任何内容妨碍这样做：标识符是文本，密钥和数据以 `byte[]` 给出。留在服务器那一侧的内容（密钥、它们的名称和属性）属于 KMIP，而不属于该库：其他任何 KMIP 客户端都能读取。"
 
 #: docs/csharp/install.md
 msgid "Part of the [C# guide](1). What the binding needs, how to add it to a .NET project, how it locates `kmipkit_c`, and how to build or ship it."
@@ -391,11 +391,11 @@ msgstr ""
 
 #: docs/csharp/install.md
 msgid "`kmipkit_c-system`: linked to the system's OpenSSL 3"
-msgstr ""
+msgstr "`kmipkit_c-system`：链接到系统的 OpenSSL 3"
 
 #: docs/csharp/install.md
 msgid "`kmipkit_c-bundled`: OpenSSL built in"
-msgstr ""
+msgstr "`kmipkit_c-bundled`：内置 OpenSSL"
 
 #: docs/csharp/install.md
 msgid "`KMIPKIT_OPENSSL=system` or `bundled` takes only that one; `system` on macOS or Windows is an error, as is any other value ([configuration](1)). `Kmip.OpenSslVersion` says which OpenSSL is in use. A fix of OpenSSL reaches the `bundled` library only with a new release of the package ([releases](2)). The names differ from `kmipkit_c` so that a library of your own, with that name, is never mistaken for the package's."
