@@ -4379,7 +4379,7 @@ msgstr "연결해 *Put*으로 256비트 키를 보내고, *Notify*로 그 상태
 
 #: docs/go/server-requests.md
 msgid "`connection.Serve(handler)` reads each request, calls the handler, writes the response and returns when the server closes the connection (`ServeEndClosed`) or gives the roles back (`ServeEndRolesRestored`). A `ServeEnd` prints as `CLOSED` or `ROLES_RESTORED`, the names Java and Python give them."
-msgstr "`connection.Serve(handler)`는 요청을 각각 읽고, 핸들러를 호출하고, 응답을 쓰며, 서버가 연결을 닫거나(`ServeEndClosed`) 역할을 돌려주면(`ServeEndRolesRestored`) 반환합니다. `ServeEnd`는 Java와 Python이 붙인 이름인 `CLOSED`나 `ROLES_RESTORED`로 출력됩니다."
+msgstr "`connection.Serve(handler)`는 요청을 각각 읽고, 핸들러를 호출하고, 응답을 쓰며, 서버가 연결을 닫거나(`ServeEndClosed`) 역할을 되돌려주면(`ServeEndRolesRestored`) 반환합니다. `ServeEnd`는 Java와 Python이 붙인 이름인 `CLOSED`나 `ROLES_RESTORED`로 출력됩니다."
 
 #: docs/go/server-requests.md
 msgid "returns `nil`"
@@ -5015,7 +5015,7 @@ msgstr "[`examples/post_quantum`](1)는 한쪽이 암호화하고 다른 쪽이 
 
 #: docs/go/jwt.md
 msgid "Signing JSON Web Tokens in Go"
-msgstr "Go에서 JSON Web Token 서명하기"
+msgstr "Go에서 JSON Web Token에 서명하기"
 
 #: docs/go/jwt.md
 msgid "A `JWSKey` is the public key, read once with one *Get*. It gives what goes in the header of the tokens, and it signs:"
@@ -5119,7 +5119,7 @@ msgstr "AWS와 Google에서 `kekID`는 비워 둡니다. 여기서 빈 것은 �
 
 #: docs/go/tape.md
 msgid "The keys of tapes, in Go"
-msgstr "Go의 테이프 키"
+msgstr "Go에서 테이프의 키"
 
 #: docs/go/tape.md
 msgid "There are three functions. They ask nothing of the KMS: two of them give a list of attributes, to which the program adds the rest of the request. To make the key:"
@@ -5139,7 +5139,7 @@ msgstr "[예제](1)는 테이프의 키를 만들고 찾습니다:"
 
 #: docs/go/transfer.md
 msgid "Moving the keys of a server to another, in Go"
-msgstr "Go에서 서버의 키를 다른 서버로 이전하기"
+msgstr "Go에서 한 서버의 키를 다른 서버로 이전하기"
 
 #: docs/go/transfer.md
 msgid "`Transfer` takes a client of each server, a name for the source that you choose and keep, the file of the journal and the options, and gives a report:"
@@ -5175,7 +5175,7 @@ msgstr "요청 훅이 무엇이고, 무엇을 보며, 규칙이 무엇인지는 
 
 #: docs/go/request-hook.md
 msgid "**A building block, not where policies are written.** To allow only some algorithms, or to say how every key is made, write a policy file for [`kmipkit-agility`](1) ([in Go](2)): it reads the file and gives the client its hook, `guard.Hook()`, with no code of yours. Write a hook yourself for what a policy does not cover: a rule of your own program, or a log of what it sends."
-msgstr "**정책을 쓰는 곳이 아니라 구성 요소입니다.** 일부 알고리즘만 허용하거나 모든 키를 어떻게 만드는지 지정하려면 [`kmipkit-agility`](1)를 위한 정책 파일을 쓰세요([Go에서](2)). 이것이 파일을 읽고, 여러분의 코드 없이 클라이언트에 훅 `guard.Hook()`을 줍니다. 정책이 다루지 않는 것, 즉 프로그램 자체의 규칙이나 보내는 것의 로그에는 훅을 직접 작성하세요."
+msgstr "**구성 요소이지 정책을 작성하는 곳이 아닙니다.** 일부 알고리즘만 허용하거나 모든 키를 어떻게 만드는지 지정하려면 [`kmipkit-agility`](1)를 위한 정책 파일을 쓰세요([Go에서](2)). 이것이 파일을 읽고, 여러분의 코드 없이 클라이언트에 훅 `guard.Hook()`을 줍니다. 정책이 다루지 않는 것, 즉 프로그램 자체의 규칙이나 보내는 것의 로그에는 훅을 직접 작성하세요."
 
 #: docs/go/request-hook.md
 msgid "A request hook is a `kmipkit.RequestHook`, `func(message *kmipkit.Item) kmipkit.Verdict`. It is given the request message as an `Item`, without the credentials of its header, and returns a `Verdict`:"
@@ -5295,7 +5295,7 @@ msgstr "`kmipkit.EnvelopeInfo`(바이트)와 `kmipkit.EnvelopeInfoFile`(경로)�
 
 #: docs/go/field-encryption.md
 msgid "Encrypted columns with database/sql"
-msgstr "database/sql로 쓰는 암호화된 컬럼"
+msgstr "database/sql로 암호화된 컬럼"
 
 #: docs/go/field-encryption.md
 msgid "From 1.2.0 on. A value that is sealed when it is an argument of a statement and opened when a row is scanned, with the program's envelope and whatever driver it uses. What is stored, what cannot be done with a sealed column and how the context works are on the [page for every language](1): read it first."
@@ -5387,7 +5387,7 @@ msgstr "유효한 UTF-8이 아닌 `String`이나 `NullString`은 쓸 때와 읽�
 
 #: docs/go/safety.md
 msgid "What is safe: closing, callbacks, C code, secrets"
-msgstr "안전한 것: 닫기, 콜백, C 코드, 시크릿"
+msgstr "안전한 사용: 닫기, 콜백, C 코드, 시크릿"
 
 #: docs/go/safety.md
 msgid "Part of the [Go guide](1). What a reviewer asks of a cgo dependency: what the C side holds and when it is freed, what runs where, what happens when C fails, and where secrets end up."
@@ -6039,7 +6039,7 @@ msgstr "`removed` 블록은 `terraform state rm`처럼 서버를 건드리지 �
 
 #: bindings/go-terraform/docs/index.md
 msgid "A key to be replaced by another while both are needed (what one encrypted is still to be read) is not a change of its resource: write a second resource, and take the first away when nothing needs it."
-msgstr "둘 다 필요한 동안(하나로 암호화한 것을 아직 읽어야 함) 다른 것으로 대체할 키는 그 리소스를 바꾸는 것이 아닙니다. 두 번째 리소스를 쓰고, 첫 번째 것이 필요한 것이 없어지면 빼세요."
+msgstr "둘 다 필요한 동안(하나로 암호화한 것을 아직 읽어야 함) 다른 것으로 대체할 키는 그 리소스를 바꾸는 것이 아닙니다. 두 번째 리소스를 쓰고, 첫 번째 것은 더 이상 아무 데도 필요하지 않을 때 빼세요."
 
 #: bindings/go-terraform/docs/index.md
 msgid "What is in the state"
@@ -6047,7 +6047,7 @@ msgstr "상태(state)에 들어 있는 것"
 
 #: bindings/go-terraform/docs/index.md
 msgid "The identifiers, names, states and attributes of the objects: never a key, which does not leave the server, nor the value of a `kmip_secret_data`, which is a write-only argument. The settings of the provider are not in the state either. A saved plan has those the configuration gives: give `password`, `key_passphrase` and the PEM text of `key` in the environment or as ephemeral variables, and they are not in it. `key` as the path of a file puts only the path there."
-msgstr "객체의 식별자, 이름, 객체의 상태, 속성입니다. 서버를 벗어나지 않는 키는 절대 없고, 쓰기 전용(write-only) 인수인 `kmip_secret_data`의 값도 없습니다. 프로바이더의 설정도 상태(state)에 없습니다. 저장한 계획에는 구성이 주는 설정이 있습니다. `password`, `key_passphrase`, `key`의 PEM 텍스트를 환경 변수나 임시(ephemeral) 변수로 주면 거기에 들어가지 않습니다. 파일의 경로로 준 `key`이면 경로만 들어갑니다."
+msgstr "객체의 식별자, 이름, 객체의 상태, 속성입니다. 키는 서버를 벗어나지 않으므로 절대 없고, 쓰기 전용(write-only) 인수인 `kmip_secret_data`의 값도 없습니다. 프로바이더의 설정도 상태(state)에 없습니다. 저장한 계획에는 구성이 주는 설정이 있습니다. `password`, `key_passphrase`, `key`의 PEM 텍스트를 환경 변수나 임시(ephemeral) 변수로 주면 거기에 들어가지 않습니다. 파일의 경로로 준 `key`이면 경로만 들어갑니다."
 
 #: bindings/go-terraform/docs/index.md
 msgid "What changes in place"
