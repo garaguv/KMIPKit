@@ -2991,7 +2991,7 @@ msgstr ""
 
 #: docs/node/concurrency.md
 msgid "`await pool.validateRequest(request)` and `await pool.previewRequest(request)` (from 1.4.0 on) check and show a request without a client of the pool: they need no connection, and send nothing. The request is checked for the KMIP version the first connection agreed on; before there is one, for the newest of `Options.versions` ([diagnostics](1))."
-msgstr ""
+msgstr "`await pool.validateRequest(request)` e `await pool.previewRequest(request)` (dalla 1.4.0) controllano e mostrano una richiesta senza un client del pool: non hanno bisogno di una connessione, e non inviano nulla. La richiesta si controlla per la versione di KMIP che ha concordato la prima connessione; prima che ce ne sia una, per la più recente di `Options.versions` ([diagnostica](1))."
 
 #: docs/node/concurrency.md
 msgid "`pool.close()` closes the clients it lent, each after the call it is in, and waits for them. On a closed pool `size`, `idle` and `inUse` throw a `StateError`; a `get` that waits for a client rejects with a `StateError`. Do not call it, nor `get`, inside a function that a call is waiting for (a request hook): it is a `StateError`."
