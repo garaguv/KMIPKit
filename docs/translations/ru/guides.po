@@ -12131,7 +12131,7 @@ msgstr "Ключ в Secret"
 
 #: docs/kubernetes.md
 msgid "The certificate of the client and its private key, in PEM, without a passphrase"
-msgstr "Сертификат клиента и его закрытый ключ, в PEM, без парольной фразы"
+msgstr "Клиентский сертификат и его закрытый ключ, в PEM, без парольной фразы"
 
 #: docs/kubernetes.md
 msgid "The authority that signed the certificate of the server. `spec.ca` can have it instead. One of the two is needed: the image trusts no authority by itself"
@@ -15115,7 +15115,7 @@ msgstr "В Java, C# и Node.js в Linux задайте `KMIPKIT_OPENSSL=system`:
 
 #: docs/fips.md
 msgid "Give the client's identity in PEM, or in a PKCS#12 archive [with PBMAC1](1)."
-msgstr "Передавайте сертификат и ключ клиента в PEM или в архиве PKCS#12 [с PBMAC1](1)."
+msgstr "Передавайте клиентские сертификат и ключ в PEM или в архиве PKCS#12 [с PBMAC1](1)."
 
 #: docs/fips.md
 msgid "Leave the TLS suites and groups as they are, or name approved ones. With the provider, OpenSSL offers no ChaCha20 and no `x25519` alone; the hybrid group `X25519MLKEM768` stays. A suite of TLS 1.3 named that it does not have is refused by its name, from 1.5.0 on. For a list such as CNSA 2.0 there are [settings, tried](1)."

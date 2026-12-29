@@ -2767,7 +2767,7 @@ msgstr "Каждый запрос и ответ, в TTLV и в том текст
 
 #: docs/probe.md
 msgid "A program can measure a server itself, and have the findings, the objects, the profile and the report as values:"
-msgstr "Программа может измерить сервер сама и получить находки, объекты, профиль и отчёт в виде значений:"
+msgstr "Программа может измерить сервер сама и получить замечания, объекты, профиль и отчёт в виде значений:"
 
 #: docs/probe.md
 msgid "Finish a run that was killed"
@@ -2831,7 +2831,7 @@ msgstr "Функции программы можно сообщать о каж�
 
 #: docs/probe.md
 msgid "The profile is for programs, and its format is settled ([`format: 1`](1)). So are the exit codes and the names of the settings and their values. The report, what the command prints and the words of a finding or of an observation are for people, and change between versions; so do the requests of a run and their numbers, so a transcript may play back only with the version that recorded it. A later version may measure more settings."
-msgstr "Профиль предназначен для программ, и его формат закреплён ([`format: 1`](1)). Закреплены и коды завершения, и имена настроек и их значений. Отчёт, то, что печатает команда, и формулировки находок и наблюдений предназначены для людей и меняются от версии к версии; меняются и запросы прогона с их номерами, поэтому запись обмена может воспроизводиться только той версией, которая её сделала. Более поздняя версия может измерять больше настроек."
+msgstr "Профиль предназначен для программ, и его формат закреплён ([`format: 1`](1)). Закреплены и коды завершения, и имена настроек и их значений. Отчёт, то, что печатает команда, и формулировки замечаний и наблюдений предназначены для людей и меняются от версии к версии; меняются и запросы прогона с их номерами, поэтому запись обмена может воспроизводиться только той версией, которая её сделала. Более поздняя версия может измерять больше настроек."
 
 #: docs/probe.md
 msgid "How it is tested, and against what: [testing.md](1). Why it is made this way: [decision 0033](2)."
@@ -3059,7 +3059,7 @@ msgstr "Имя хоста или адрес сервера. Обязательн
 
 #: docs/interop.md
 msgid "A PKCS#12 archive with the client certificate and key, instead of `CERT` and `KEY`."
-msgstr "Архив PKCS#12 с сертификатом и ключом клиента, вместо `CERT` и `KEY`."
+msgstr "Архив PKCS#12 с клиентскими сертификатом и ключом, вместо `CERT` и `KEY`."
 
 #: docs/interop.md
 msgid "The name in the server's certificate, when it is not `HOST`."
@@ -3323,7 +3323,7 @@ msgstr "Cosmian KMS 5.30.0, полная верификация на Rust, C, Ja
 
 #: docs/interop.md
 msgid "2521 of 3588 checks pass (1756 the standard way), the same in the five languages. TLS 1.3 with `X25519MLKEM768` alone works; re-encrypting in one batch with *Ephemeral* does not (D27), nor *Rotate Automatic* as shipped (D28), and *Register* leaves no *Last Change Date* (D29)."
-msgstr "Пройдено 2521 из 3588 проверок (1756 стандартным способом), одинаково на пяти языках. TLS 1.3 только с `X25519MLKEM768` работает; повторное шифрование одним батчем с *Ephemeral* — нет (D27), как и *Rotate Automatic* в поставляемом виде (D28), а *Register* не оставляет *Last Change Date* (D29)."
+msgstr "Пройдено 2521 из 3588 проверок (1756 стандартным способом), одинаково на пяти языках. TLS 1.3 только с `X25519MLKEM768` работает; перешифрование одним батчем с *Ephemeral* — нет (D27), как и *Rotate Automatic* в поставляемом виде (D28), а *Register* не оставляет *Last Change Date* (D29)."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the five languages, with the checks of the mark of `kmipkit-agility`"
@@ -3343,11 +3343,11 @@ msgstr "Работает для симметричного ключа и пар�
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the migration, the re-encryption and the two signatures of `kmipkit-agility` (example `policy_migrate`)"
-msgstr "Cosmian KMS 5.30.0, миграция, повторное шифрование и две подписи из `kmipkit-agility` (пример `policy_migrate`)"
+msgstr "Cosmian KMS 5.30.0, миграция, перешифрование и две подписи из `kmipkit-agility` (пример `policy_migrate`)"
 
 #: docs/interop.md
 msgid "Works: AES-128 to AES-256, the links written by the client, the name moved with *Delete Attribute* and *Modify Attribute*, and signatures of RSA and Ed25519. The data is re-encrypted only through the client (D27). An object whose only name was deleted says a *Name* with nothing in it, which is taken for none; two keys may have the same name."
-msgstr "Работает: с AES-128 на AES-256, связи, которые записывает клиент, имя, перенесённое через *Delete Attribute* и *Modify Attribute*, и подписи RSA и Ed25519. Данные повторно шифруются только через клиента (D27). Объект, единственное имя которого удалено, сообщает *Name*, в котором ничего нет, и это считается отсутствием имени; у двух ключей может быть одно и то же имя."
+msgstr "Работает: с AES-128 на AES-256, связи, которые записывает клиент, имя, перенесённое через *Delete Attribute* и *Modify Attribute*, и подписи RSA и Ed25519. Данные перешифровываются только через клиента (D27). Объект, единственное имя которого удалено, сообщает *Name*, в котором ничего нет, и это считается отсутствием имени; у двух ключей может быть одно и то же имя."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with the checks of policies (*Policy: ...*), done with the crypto-agility package of each"
@@ -3355,7 +3355,7 @@ msgstr "Cosmian KMS 5.30.0, полная верификация на семи я
 
 #: docs/interop.md
 msgid "2635 of 3714 checks pass (1834 the standard way), the same in the seven languages. Keys by recipe, rules, the mark, the inventory, rotation, migration and two signatures work; re-encrypting inside the server does not (D27), and through the program it does."
-msgstr "Пройдено 2635 из 3714 проверок (1834 стандартным способом), одинаково на семи языках. Ключи по рецепту, правила, метка, инвентаризация, ротация, миграция и две подписи работают; повторное шифрование внутри сервера — нет (D27), а через программу — да."
+msgstr "Пройдено 2635 из 3714 проверок (1834 стандартным способом), одинаково на семи языках. Ключи по рецепту, правила, метка, инвентаризация, ротация, миграция и две подписи работают; перешифрование внутри сервера — нет (D27), а через программу — да."
 
 #: docs/interop.md
 msgid "Cosmian KMS 5.30.0, the complete verification in the seven languages, with stricter checks"
@@ -3679,7 +3679,7 @@ msgstr "У ключа, обёрнутого с AES-GCM, IV находится в
 
 #: docs/interop.md
 msgid "None: the bytes are given as they come. Who unwraps takes the IV from the first 12, or uses AES Key Wrap with Padding."
-msgstr "Ничего: байты отдаются такими, какими пришли. Тот, кто снимает обёртку, берёт IV из первых 12 или использует AES Key Wrap with Padding."
+msgstr "Ничего: байты отдаются такими, какими пришли. Тот, кто его разворачивает, берёт IV из первых 12 или использует AES Key Wrap with Padding."
 
 #: docs/interop.md
 msgid "When the server refuses a request for one of these reasons, the hint of the error ([diagnostics](1)) names the setting and the profile; a request refused as malformed in JSON or XML on a connection without a profile, and every hint that names the profiles, also say to detect the server's (`client.detect_profile()`). The profile recognises the server by the *Vendor Identification* `cosmian` and the *Server Name* `Cosmian KMS` of its answer to *Query*, and the version by its *Server Version* (`5.30.0`; measured over TTLV and JSON on 2026-12-10)."
@@ -3903,7 +3903,7 @@ msgstr "TLS 1.3"
 
 #: docs/client-profiles.md
 msgid "Client certificate"
-msgstr "Сертификат клиента"
+msgstr "Клиентский сертификат"
 
 #: docs/client-profiles.md
 msgid "yours"
@@ -5415,7 +5415,7 @@ msgstr "`transfer:servers` переносит созданные им ключи
 
 #: verifications/README.md
 msgid "Three checks of `kmip` say what a server does of what a move asks of the target. In the row *Import*, \"a Deactivated key of another server, with its dates\": whether it keeps the state, the dates and the Alternative Name that marks the object. In the row *Register*, \"a key of another server, with its dates and an Alternative Name\": the same of what *Register* takes, and whether *Locate* finds the object by that name, which is how a run that lost its journal knows what is there. *Wrong result* names the attributes that it did not keep. In the rows of *key wrapping*, \"Import a key wrapped with OpenSSL, unwrapping it\": whether the target opens the key, so that the wrapping key is not needed after the move. Of the source, look at the rows *Export*, and at \"Export wrapped\" in those of *key wrapping*."
-msgstr "Три проверки из `kmip` говорят, как сервер справляется с тем, чего перенос требует от приёмника. В строке *Import*, \"a Deactivated key of another server, with its dates\": сохраняет ли он состояние, даты и Alternative Name, которым помечен объект. В строке *Register*, \"a key of another server, with its dates and an Alternative Name\": то же о том, что принимает *Register*, и находит ли *Locate* объект по этому имени: так прогон, потерявший свой журнал, узнаёт, что там есть. *Wrong result* называет атрибуты, которые он не сохранил. В строках *key wrapping*, \"Import a key wrapped with OpenSSL, unwrapping it\": снимает ли приёмник обёртку с ключа, чтобы обёртывающий ключ после переноса был не нужен. Для источника смотрите строки *Export* и \"Export wrapped\" в строках *key wrapping*."
+msgstr "Три проверки из `kmip` говорят, как сервер справляется с тем, чего перенос требует от приёмника. В строке *Import*, \"a Deactivated key of another server, with its dates\": сохраняет ли он состояние, даты и Alternative Name, которым помечен объект. В строке *Register*, \"a key of another server, with its dates and an Alternative Name\": то же о том, что принимает *Register*, и находит ли *Locate* объект по этому имени: так прогон, потерявший свой журнал, узнаёт, что там есть. *Wrong result* называет атрибуты, которые он не сохранил. В строках *key wrapping*, \"Import a key wrapped with OpenSSL, unwrapping it\": разворачивает ли приёмник ключ, чтобы обёртывающий ключ после переноса был не нужен. Для источника смотрите строки *Export* и \"Export wrapped\" в строках *key wrapping*."
 
 #: verifications/rust/README.md
 msgid "kmipkit-verify"
@@ -5499,7 +5499,7 @@ msgstr "Что своего определяет каждая версия KMIP.
 
 #: verifications/rust/README.md
 msgid "What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*)."
-msgstr "Что требуется от сервера, чтобы со временем менять ключи и алгоритмы: куда попадает Name при Re-key, поиск используемого ключа, повторное шифрование одним батчем без возврата открытого текста (*Ephemeral*), связи замены, автоматическая ротация, *Quantum Safe*, применяются ли *Protect Stop Date* и *Set Constraints* и где сохраняется *Application Specific Information*, которую `kmipkit-agility` записывает в каждый объект (два экземпляра, длинный текст, общие атрибуты пары ключей, *Register*, *Re-key*)."
+msgstr "Что требуется от сервера, чтобы со временем менять ключи и алгоритмы: куда попадает Name при Re-key, поиск используемого ключа, перешифрование одним батчем без возврата открытого текста (*Ephemeral*), связи замены, автоматическая ротация, *Quantum Safe*, применяются ли *Protect Stop Date* и *Set Constraints* и где сохраняется *Application Specific Information*, которую `kmipkit-agility` записывает в каждый объект (два экземпляра, длинный текст, общие атрибуты пары ключей, *Register*, *Re-key*)."
 
 #: verifications/rust/README.md
 msgid "[The package of crypto-agility](1), and where its policies are: a folder, the KMS and a central server."
@@ -5875,7 +5875,7 @@ msgstr "Целевые системы — Linux и macOS (gcc и clang). Windows
 
 #: verifications/c/README.md
 msgid "It needs a C11 compiler, the two KMIPKit libraries and their headers, and OpenSSL 3 (`libcrypto` and its headers). OpenSSL is what the battery computes with on its own side, to compare with what the server answers (a signature the server makes is verified here, a key the server wraps is unwrapped here); the Rust battery uses the `openssl` crate for the same. The KMIP client itself is only the C ABI."
-msgstr "Нужны компилятор C11, две библиотеки KMIPKit с заголовочными файлами и OpenSSL 3 (`libcrypto` и её заголовочные файлы). С помощью OpenSSL набор вычисляет на своей стороне то, с чем сравнивает ответы сервера (здесь проверяется подпись, созданная сервером, и снимается обёртка с ключа, обёрнутого сервером); набор на Rust использует для того же крейт `openssl`. Сам клиент KMIP — это только C ABI."
+msgstr "Нужны компилятор C11, две библиотеки KMIPKit с заголовочными файлами и OpenSSL 3 (`libcrypto` и её заголовочные файлы). С помощью OpenSSL набор вычисляет на своей стороне то, с чем сравнивает ответы сервера (здесь проверяется подпись, созданная сервером, и разворачивается ключ, обёрнутый сервером); набор на Rust использует для того же крейт `openssl`. Сам клиент KMIP — это только C ABI."
 
 #: verifications/c/README.md
 msgid "`--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), it left objects on the server, or the constraints or the defaults of the server are not those of before."
@@ -5967,7 +5967,7 @@ msgstr "Что своего определяет каждая версия KMIP:
 
 #: verifications/c/README.md
 msgid "Crypto-agility: Re-key and where the Name goes, finding the key in use, re-encrypting in one batch, replacement links, Rotate Automatic, Quantum Safe, and whether Protect Stop Date and Set Constraints are applied, and where the Application Specific Information that kmipkit-agility writes in each object is kept"
-msgstr "Криптогибкость: Re-key и куда попадает Name, поиск используемого ключа, повторное шифрование одним батчем, связи замены, Rotate Automatic, Quantum Safe, применяются ли Protect Stop Date и Set Constraints и где сохраняется Application Specific Information, которую kmipkit-agility записывает в каждый объект"
+msgstr "Криптогибкость: Re-key и куда попадает Name, поиск используемого ключа, перешифрование одним батчем, связи замены, Rotate Automatic, Quantum Safe, применяются ли Protect Stop Date и Set Constraints и где сохраняется Application Specific Information, которую kmipkit-agility записывает в каждый объект"
 
 #: verifications/c/README.md
 msgid "The package of crypto-agility, `kmipkit_agility.h`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1))"
@@ -5995,7 +5995,7 @@ msgstr "Ключи, перенесённые на другой сервер, о�
 
 #: verifications/c/README.md
 msgid "What the library does between the program and the server: pools, cancelling, batches, what is sent again after a lost connection, hooks, telemetry, the log, errors, calls the program writes, the listener and the profile of the server"
-msgstr "Что делает библиотека между программой и сервером: пулы, отмена, батчи, что отправляется снова после потери соединения, перехватчики, телеметрия, лог, ошибки, вызовы, которые пишет программа, слушатель и профиль сервера"
+msgstr "Что делает библиотека между программой и сервером: пулы, отмена, батчи, что отправляется снова после потери соединения, хуки, телеметрия, лог, ошибки, вызовы, которые пишет программа, слушатель и профиль сервера"
 
 #: verifications/c/README.md
 msgid "The suite `vendor`: what Cosmian KMS adds that no other check is near to. The rest of its rows are beside those of KMIP. The cases in files are only in Rust"
@@ -6071,7 +6071,7 @@ msgstr "Что своего определяет каждая версия KMIP:
 
 #: verifications/java/README.md
 msgid "What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept"
-msgstr "Что требуется от сервера, чтобы со временем менять ключи и алгоритмы: куда попадает Name при Re-key, поиск используемого ключа, повторное шифрование одним батчем без возврата открытого текста (*Ephemeral*), связи замены, автоматическая ротация, *Quantum Safe*, применяются ли *Protect Stop Date* и *Set Constraints* и где сохраняется *Application Specific Information*, которую `kmipkit-agility` записывает в каждый объект"
+msgstr "Что требуется от сервера, чтобы со временем менять ключи и алгоритмы: куда попадает Name при Re-key, поиск используемого ключа, перешифрование одним батчем без возврата открытого текста (*Ephemeral*), связи замены, автоматическая ротация, *Quantum Safe*, применяются ли *Protect Stop Date* и *Set Constraints* и где сохраняется *Application Specific Information*, которую `kmipkit-agility` записывает в каждый объект"
 
 #: verifications/java/README.md
 msgid "The package of crypto-agility, `bindings/java-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures and certificates ([what these rows are](1))"
@@ -6099,7 +6099,7 @@ msgstr "Проверка — это `Session.Body`, который переда�
 
 #: verifications/java/README.md
 msgid "The battery computes on its own side what it compares with the server's answers (a signature the server makes is verified here, a key it wraps is unwrapped here). The Rust battery uses OpenSSL; this one uses the JDK (JCA) for everything it has: hashes, HMAC, AES in GCM, CBC, ECB, CTR, CFB and OFB, ChaCha20 and ChaCha20-Poly1305, 3DES, AES key wrap (RFC 3394 and 5649), RSA (PKCS #1 v1.5, OAEP, PSS signing), DSA, EdDSA, X25519, PKCS #12."
-msgstr "Набор вычисляет на своей стороне то, с чем сравнивает ответы сервера (здесь проверяется подпись, созданная сервером, и снимается обёртка с ключа, обёрнутого сервером). Набор на Rust использует OpenSSL, а этот — JDK (JCA) для всего, что в нём есть: хеши, HMAC, AES в GCM, CBC, ECB, CTR, CFB и OFB, ChaCha20 и ChaCha20-Poly1305, 3DES, обёртывание ключей AES (RFC 3394 и 5649), RSA (PKCS #1 v1.5, OAEP, подпись PSS), DSA, EdDSA, X25519, PKCS #12."
+msgstr "Набор вычисляет на своей стороне то, с чем сравнивает ответы сервера (здесь проверяется подпись, созданная сервером, и разворачивается ключ, обёрнутый сервером). Набор на Rust использует OpenSSL, а этот — JDK (JCA) для всего, что в нём есть: хеши, HMAC, AES в GCM, CBC, ECB, CTR, CFB и OFB, ChaCha20 и ChaCha20-Poly1305, 3DES, обёртывание ключей AES (RFC 3394 и 5649), RSA (PKCS #1 v1.5, OAEP, подпись PSS), DSA, EdDSA, X25519, PKCS #12."
 
 #: verifications/java/README.md
 msgid "What the JDK lacks is written here, small and checked against the test vectors of its standard, rather than adding a dependency:"
@@ -6195,7 +6195,7 @@ msgstr "Ключ, обёрнутый для облака, и ключи, пер�
 
 #: verifications/csharp/README.md
 msgid "What the library does between the program and the server: pools, cancelling, batches, what is sent again, hooks, the log, errors, the listener and the profile"
-msgstr "Что делает библиотека между программой и сервером: пулы, отмена, батчи, что отправляется снова, перехватчики, лог, ошибки, слушатель и профиль"
+msgstr "Что делает библиотека между программой и сервером: пулы, отмена, батчи, что отправляется снова, хуки, лог, ошибки, слушатель и профиль"
 
 #: verifications/csharp/README.md
 msgid "What Cosmian KMS adds to KMIP that no other check is near to. The cases in files (`--vendor-cases`) are only in the program of Rust"
@@ -6211,7 +6211,7 @@ msgstr "Проверка — это `Session.Body`, который переда�
 
 #: verifications/csharp/README.md
 msgid "The battery computes on its own side what it compares with the server's answers (a signature the server makes is verified here, a key it wraps is unwrapped here). It uses .NET 8 `System.Security.Cryptography` (MD5, SHA-1, SHA-256, SHA-384, SHA-512, AES-ECB, AES-CBC, AES-GCM, 3DES-CBC, RSA, DSA, ECDsa, X.509 PKCS #12 export) and small self-contained implementations for what .NET 8 does not expose directly (SHA-224, SHA-512/224, SHA-512/256, SHA-3, HMAC, AES-CTR/CFB/OFB/CMAC/XTS/CCM, AES Key Wrap RFC 3394/5649, ChaCha20/ChaCha20-Poly1305, PBKDF2 over raw bytes, HKDF, RSA-PSS auto salt length verification, prime-field EC including secp256k1, Ed25519/Ed448 verification, and ASN.1 DER)."
-msgstr "Набор вычисляет на своей стороне то, с чем сравнивает ответы сервера (здесь проверяется подпись, созданная сервером, и снимается обёртка с ключа, обёрнутого сервером). Он использует `System.Security.Cryptography` из .NET 8 (MD5, SHA-1, SHA-256, SHA-384, SHA-512, AES-ECB, AES-CBC, AES-GCM, 3DES-CBC, RSA, DSA, ECDsa, экспорт X.509 в PKCS #12) и небольшие самостоятельные реализации того, чего .NET 8 напрямую не предоставляет (SHA-224, SHA-512/224, SHA-512/256, SHA-3, HMAC, AES-CTR/CFB/OFB/CMAC/XTS/CCM, AES Key Wrap из RFC 3394/5649, ChaCha20/ChaCha20-Poly1305, PBKDF2 для произвольных байтов, HKDF, проверка RSA-PSS с автоматической длиной соли, EC над простым полем, включая secp256k1, проверка Ed25519/Ed448 и ASN.1 DER)."
+msgstr "Набор вычисляет на своей стороне то, с чем сравнивает ответы сервера (здесь проверяется подпись, созданная сервером, и разворачивается ключ, обёрнутый сервером). Он использует `System.Security.Cryptography` из .NET 8 (MD5, SHA-1, SHA-256, SHA-384, SHA-512, AES-ECB, AES-CBC, AES-GCM, 3DES-CBC, RSA, DSA, ECDsa, экспорт X.509 в PKCS #12) и небольшие самостоятельные реализации того, чего .NET 8 напрямую не предоставляет (SHA-224, SHA-512/224, SHA-512/256, SHA-3, HMAC, AES-CTR/CFB/OFB/CMAC/XTS/CCM, AES Key Wrap из RFC 3394/5649, ChaCha20/ChaCha20-Poly1305, PBKDF2 для произвольных байтов, HKDF, проверка RSA-PSS с автоматической длиной соли, EC над простым полем, включая secp256k1, проверка Ed25519/Ed448 и ASN.1 DER)."
 
 #: verifications/cpp/README.md
 msgid "kmipkit-verify-cpp"
@@ -6295,7 +6295,7 @@ msgstr "Что файлы проверок используют друг у др
 
 #: verifications/cpp/README.md
 msgid "The checks: connection, messages, operations, objects, algorithms, attributes, versions, crypto-agility, the package of crypto-agility (`checks_policies.cpp`: [what its rows are](1)), where its policies are kept (`checks_policy_places.cpp`: in the KMS, signed, and in a central server that the program starts), envelope encryption (`checks_envelope.cpp`: [what its rows are](2)), the columns of a database, the blind index and the secrets of a configuration (`checks_data.cpp`), signing with a key of the KMS (`checks_signing.cpp`), keys moved to another server or wrapped for a cloud (`checks_transfer.cpp`), and what the library does between the program and the server: pools, cancelling, batches, lost connections, hooks, the log, errors, the listener and the profile (`checks_client.cpp`), and what a product adds to KMIP (`checks_vendor.cpp`; the cases in files are only in Rust). Each is the counterpart of the C file of the same name, with the same checks in the same order"
-msgstr "Проверки: соединение, сообщения, операции, объекты, алгоритмы, атрибуты, версии, криптогибкость, пакет криптогибкости (`checks_policies.cpp`: [что это за строки](1)), где хранятся его политики (`checks_policy_places.cpp`: в KMS, с подписью и на центральном сервере, который запускает программа), конвертное шифрование (`checks_envelope.cpp`: [что это за строки](2)), столбцы базы данных, слепой индекс и секреты конфигурации (`checks_data.cpp`), подпись ключом KMS (`checks_signing.cpp`), ключи, перенесённые на другой сервер или обёрнутые для облака (`checks_transfer.cpp`), что делает библиотека между программой и сервером: пулы, отмена, батчи, потерянные соединения, перехватчики, лог, ошибки, слушатель и профиль (`checks_client.cpp`), и что продукт добавляет к KMIP (`checks_vendor.cpp`; тесты в файлах есть только в Rust). Каждый — аналог одноимённого файла на C, с теми же проверками в том же порядке"
+msgstr "Проверки: соединение, сообщения, операции, объекты, алгоритмы, атрибуты, версии, криптогибкость, пакет криптогибкости (`checks_policies.cpp`: [что это за строки](1)), где хранятся его политики (`checks_policy_places.cpp`: в KMS, с подписью и на центральном сервере, который запускает программа), конвертное шифрование (`checks_envelope.cpp`: [что это за строки](2)), столбцы базы данных, слепой индекс и секреты конфигурации (`checks_data.cpp`), подпись ключом KMS (`checks_signing.cpp`), ключи, перенесённые на другой сервер или обёрнутые для облака (`checks_transfer.cpp`), что делает библиотека между программой и сервером: пулы, отмена, батчи, потерянные соединения, хуки, лог, ошибки, слушатель и профиль (`checks_client.cpp`), и что продукт добавляет к KMIP (`checks_vendor.cpp`; тесты в файлах есть только в Rust). Каждый — аналог одноимённого файла на C, с теми же проверками в том же порядке"
 
 #: verifications/cpp/README.md
 msgid "A check is a function `void body(Session&)` given to `Session::check()`. It passes if it returns; a step that fails throws `Fail`, which says why."
@@ -6315,7 +6315,7 @@ msgstr "Вторая его цель — проверить пакет Python: �
 
 #: verifications/python/README.md
 msgid "It needs Python 3.10 or later, the KMIPKit packages and libraries, and the package `cryptography`, which is what the battery computes with on its own side, to compare with what the server answers (a signature the server makes is verified here, a key the server wraps is unwrapped here); the Rust battery uses the `openssl` crate and the C battery OpenSSL for the same. The KMIP client itself is only `kmipkit`, which needs nothing. An installation made before the battery used `kmipkit-agility` needs the second `uv pip install` again."
-msgstr "Нужны Python 3.10 или новее, пакеты и библиотеки KMIPKit и пакет `cryptography`, с помощью которого набор вычисляет на своей стороне то, с чем сравнивает ответы сервера (здесь проверяется подпись, созданная сервером, и снимается обёртка с ключа, обёрнутого сервером); набор на Rust использует для того же крейт `openssl`, а набор на C — OpenSSL. Сам клиент KMIP — это только `kmipkit`, которому ничего не нужно. Если набор установлен до того, как стал использовать `kmipkit-agility`, второй `uv pip install` нужно выполнить снова."
+msgstr "Нужны Python 3.10 или новее, пакеты и библиотеки KMIPKit и пакет `cryptography`, с помощью которого набор вычисляет на своей стороне то, с чем сравнивает ответы сервера (здесь проверяется подпись, созданная сервером, и разворачивается ключ, обёрнутый сервером); набор на Rust использует для того же крейт `openssl`, а набор на C — OpenSSL. Сам клиент KMIP — это только `kmipkit`, которому ничего не нужно. Если набор установлен до того, как стал использовать `kmipkit-agility`, второй `uv pip install` нужно выполнить снова."
 
 #: verifications/python/README.md
 msgid "`python -m kmipkit_verify` is the same program. `--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), left objects on the server, or left it with other constraints or defaults."
@@ -6351,7 +6351,7 @@ msgstr "Что своего определяет каждая версия KMIP 
 
 #: verifications/python/README.md
 msgid "Crypto-agility: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*)"
-msgstr "Криптогибкость: куда попадает Name при Re-key, поиск используемого ключа, повторное шифрование одним батчем без возврата открытого текста (*Ephemeral*), связи замены, автоматическая ротация, *Quantum Safe*, применяются ли *Protect Stop Date* и *Set Constraints* и где сохраняется *Application Specific Information*, которую `kmipkit-agility` записывает в каждый объект (два экземпляра, длинный текст, общие атрибуты пары ключей, *Register*, *Re-key*)"
+msgstr "Криптогибкость: куда попадает Name при Re-key, поиск используемого ключа, перешифрование одним батчем без возврата открытого текста (*Ephemeral*), связи замены, автоматическая ротация, *Quantum Safe*, применяются ли *Protect Stop Date* и *Set Constraints* и где сохраняется *Application Specific Information*, которую `kmipkit-agility` записывает в каждый объект (два экземпляра, длинный текст, общие атрибуты пары ключей, *Register*, *Re-key*)"
 
 #: verifications/python/README.md
 msgid "The package of crypto-agility, `kmipkit_agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1)); from 1.3.0 on, the certificates that end soon and their renewal ([certificates](2))"
@@ -6379,7 +6379,7 @@ msgstr "Набор `transfer`: ключи, обёрнутые для облак�
 
 #: verifications/python/README.md
 msgid "The suite `client`: pools, cancelling, batches, lost connections, hooks, errors, calls, the listener and the profiles"
-msgstr "Набор `client`: пулы, отмена, батчи, потерянные соединения, перехватчики, ошибки, вызовы, слушатель и профили"
+msgstr "Набор `client`: пулы, отмена, батчи, потерянные соединения, хуки, ошибки, вызовы, слушатель и профили"
 
 #: verifications/python/README.md
 msgid "The suite `vendor`: what the product that `--vendor` names adds to KMIP; the rows of its algorithms are beside those of KMIP. The cases in files are only in Rust"
@@ -6463,7 +6463,7 @@ msgstr "Почему OpenSSL, а не криптография Go"
 
 #: verifications/go/README.md
 msgid "The battery computes on its own side, to compare with what the server answers: a signature the server makes is verified here, a key the server wraps is unwrapped here, a key pair the server generates is checked to be one. Go's standard library covers part of that and not the rest: it has no Ed448 or X448, no secp256k1, no finite-field Diffie-Hellman (and its DSA is deprecated), no CCM, XTS or plain ChaCha20, no AES Key Wrap (RFC 3394 and 5649), no CMAC, no RIPEMD-160, and does not write PKCS #12. A module outside the standard library for each would be several dependencies, each computing its own way. OpenSSL does all of it, is what the Rust battery (the `openssl` crate) and the C battery compute with, and is already linked by the library under test, so the three batteries compute the same thing the same way and their reports can be compared line for line. `local.c` holds the OpenSSL code; `local.go` the Go side of it. The KMIP client itself is only the Go package."
-msgstr "Набор вычисляет на своей стороне то, с чем сравнивает ответы сервера: здесь проверяется подпись, созданная сервером, снимается обёртка с ключа, обёрнутого сервером, и проверяется, что созданная сервером пара ключей — действительно пара. Стандартная библиотека Go покрывает часть этого, но не всё: в ней нет Ed448 и X448, secp256k1, Диффи — Хеллмана над конечным полем (а DSA в ней устарел), CCM, XTS и простого ChaCha20, AES Key Wrap (RFC 3394 и 5649), CMAC, RIPEMD-160, и она не записывает PKCS #12. Отдельный модуль вне стандартной библиотеки для каждого — это несколько зависимостей, каждая со своим способом вычислений. OpenSSL делает всё это, с её помощью вычисляют набор на Rust (крейт `openssl`) и набор на C, и она уже слинкована с проверяемой библиотекой, поэтому три набора вычисляют одно и то же одинаково, а их отчёты можно сравнить строка в строку. Код с OpenSSL находится в `local.c`, а его сторона на Go — в `local.go`. Сам клиент KMIP — это только пакет Go."
+msgstr "Набор вычисляет на своей стороне то, с чем сравнивает ответы сервера: здесь проверяется подпись, созданная сервером, разворачивается ключ, обёрнутый сервером, и проверяется, что созданная сервером пара ключей — действительно пара. Стандартная библиотека Go покрывает часть этого, но не всё: в ней нет Ed448 и X448, secp256k1, Диффи — Хеллмана над конечным полем (а DSA в ней устарел), CCM, XTS и простого ChaCha20, AES Key Wrap (RFC 3394 и 5649), CMAC, RIPEMD-160, и она не записывает PKCS #12. Отдельный модуль вне стандартной библиотеки для каждого — это несколько зависимостей, каждая со своим способом вычислений. OpenSSL делает всё это, с её помощью вычисляют набор на Rust (крейт `openssl`) и набор на C, и она уже слинкована с проверяемой библиотекой, поэтому три набора вычисляют одно и то же одинаково, а их отчёты можно сравнить строка в строку. Код с OpenSSL находится в `local.c`, а его сторона на Go — в `local.go`. Сам клиент KMIP — это только пакет Go."
 
 #: verifications/go/README.md
 msgid "`--help` lists every option; they are those of the Rust battery but for what only it has, and each one can also come from the environment (`KMIPKIT_INTEROP_<OPTION>`). The report is written to `<output>/<name>-results.md`. The program ends with 0 when the battery ran, whatever the server answered, and with 1 when it could not run (wrong options, no connection), it left objects on the server (it removes every object it creates, and names those it could not), or the constraints or the defaults of the server are not those of before."
@@ -6479,7 +6479,7 @@ msgstr "Что своего определяет каждая версия KMIP:
 
 #: verifications/go/README.md
 msgid "What changing keys and algorithms over time needs of a server: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (*Ephemeral*), replacement links, automatic rotation, *Quantum Safe*, and whether *Protect Stop Date* and *Set Constraints* are applied, and where the *Application Specific Information* that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, *Register*, *Re-key*)"
-msgstr "Что требуется от сервера, чтобы со временем менять ключи и алгоритмы: куда попадает Name при Re-key, поиск используемого ключа, повторное шифрование одним батчем без возврата открытого текста (*Ephemeral*), связи замены, автоматическая ротация, *Quantum Safe*, применяются ли *Protect Stop Date* и *Set Constraints* и где сохраняется *Application Specific Information*, которую `kmipkit-agility` записывает в каждый объект (два экземпляра, длинный текст, общие атрибуты пары ключей, *Register*, *Re-key*)"
+msgstr "Что требуется от сервера, чтобы со временем менять ключи и алгоритмы: куда попадает Name при Re-key, поиск используемого ключа, перешифрование одним батчем без возврата открытого текста (*Ephemeral*), связи замены, автоматическая ротация, *Quantum Safe*, применяются ли *Protect Stop Date* и *Set Constraints* и где сохраняется *Application Specific Information*, которую `kmipkit-agility` записывает в каждый объект (два экземпляра, длинный текст, общие атрибуты пары ключей, *Register*, *Re-key*)"
 
 #: verifications/go/README.md
 msgid "The package of crypto-agility, `bindings/go-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again, two signatures and certificates ([what these rows are](1))"
@@ -6531,7 +6531,7 @@ msgstr "Вторая его цель — проверить пакет Node.js: 
 
 #: verifications/node/README.md
 msgid "It needs Node.js 22.18 or later, which runs TypeScript as it is, and the two packages, taken from their folders. What the battery computes on its own side, to compare with what the server answers (a signature the server makes is verified here, a key the server wraps is unwrapped here), it does with `node:crypto`, the OpenSSL of Node.js; the Rust battery uses the `openssl` crate and the C battery OpenSSL for the same. No other package is needed."
-msgstr "Нужны Node.js 22.18 или новее, который выполняет TypeScript как есть, и два пакета, взятые из их папок. То, с чем набор сравнивает ответы сервера, он вычисляет на своей стороне (здесь проверяется подпись, созданная сервером, и снимается обёртка с ключа, обёрнутого сервером) с помощью `node:crypto`, то есть OpenSSL из Node.js; набор на Rust использует для того же крейт `openssl`, а набор на C — OpenSSL. Других пакетов не нужно."
+msgstr "Нужны Node.js 22.18 или новее, который выполняет TypeScript как есть, и два пакета, взятые из их папок. То, с чем набор сравнивает ответы сервера, он вычисляет на своей стороне (здесь проверяется подпись, созданная сервером, и разворачивается ключ, обёрнутый сервером) с помощью `node:crypto`, то есть OpenSSL из Node.js; набор на Rust использует для того же крейт `openssl`, а набор на C — OpenSSL. Других пакетов не нужно."
 
 #: verifications/node/README.md
 msgid "If at the end they are not those of before, the program says which there were, and ends with 1. It does not show a value that may say something of somebody: write yours down first, with _Get Constraints_, and _Query_ with _Query Defaults Information_."
@@ -6551,7 +6551,7 @@ msgstr "Нужный для этого DER: сертификаты, запрос
 
 #: verifications/node/README.md
 msgid "Crypto-agility: where the Name goes on Re-key, finding the key in use, re-encrypting in one batch without the plaintext coming back (_Ephemeral_), replacement links, automatic rotation, _Quantum Safe_, and whether _Protect Stop Date_ and _Set Constraints_ are applied, and where the _Application Specific Information_ that `kmipkit-agility` writes in each object is kept (two instances, a long text, the common attributes of a key pair, _Register_, _Re-key_)"
-msgstr "Криптогибкость: куда попадает Name при Re-key, поиск используемого ключа, повторное шифрование одним батчем без возврата открытого текста (_Ephemeral_), связи замены, автоматическая ротация, _Quantum Safe_, применяются ли _Protect Stop Date_ и _Set Constraints_ и где сохраняется _Application Specific Information_, которую `kmipkit-agility` записывает в каждый объект (два экземпляра, длинный текст, общие атрибуты пары ключей, _Register_, _Re-key_)"
+msgstr "Криптогибкость: куда попадает Name при Re-key, поиск используемого ключа, перешифрование одним батчем без возврата открытого текста (_Ephemeral_), связи замены, автоматическая ротация, _Quantum Safe_, применяются ли _Protect Stop Date_ и _Set Constraints_ и где сохраняется _Application Specific Information_, которую `kmipkit-agility` записывает в каждый объект (два экземпляра, длинный текст, общие атрибуты пары ключей, _Register_, _Re-key_)"
 
 #: verifications/node/README.md
 msgid "The package of crypto-agility, `kmipkit-agility`, against the server: keys by recipe, what rules refuse, fill in and report, the mark, the inventory, a new version from a folder, rotation, migration, encrypting again and two signatures ([what these rows are](1))"
@@ -6595,7 +6595,7 @@ msgstr "Cosmian KMS для набора проверок"
 
 #: verifications/cosmian/README.md
 msgid "Cosmian KMS 5.31.0 in a container, set up as the published report of it ([`docs/interop/cosmian-kms-5.31.0.md`](1)) was made: KMIP in TTLV over TLS on port 5696, and in TTLV and JSON over HTTPS on port 9998, both with client certificates."
-msgstr "Cosmian KMS 5.31.0 в контейнере, настроенный так, как для опубликованного отчёта о нём ([`docs/interop/cosmian-kms-5.31.0.md`](1)): KMIP в TTLV поверх TLS на порту 5696 и в TTLV и JSON через HTTPS на порту 9998, в обоих случаях с сертификатами клиентов."
+msgstr "Cosmian KMS 5.31.0 в контейнере, настроенный так, как для опубликованного отчёта о нём ([`docs/interop/cosmian-kms-5.31.0.md`](1)): KMIP в TTLV поверх TLS на порту 5696 и в TTLV и JSON через HTTPS на порту 9998, в обоих случаях с клиентскими сертификатами."
 
 #: verifications/cosmian/README.md
 msgid "Starts the container `cosmian-kms` (the image pinned by its digest) and waits until both ports answer. Makes the certificates in `DIR` first if they are not there. With `KMIPKIT_START_UNLESS=HOST:PORT`, it does not start if something answers there: another server under test that must not run at the same time. Its ports are published on 127.0.0.1, or on the address of `KMIPKIT_COSMIAN_BIND` (`0.0.0.0` for a client on another machine, as the benchmark in the cloud has)."
@@ -6603,7 +6603,7 @@ msgstr "Запускает контейнер `cosmian-kms` (образ закр
 
 #: verifications/cosmian/README.md
 msgid "A certificate authority, a certificate for `localhost` and a client certificate (Common Name `kmipkit`), valid 30 days. Test keys, made fresh."
-msgstr "Центр сертификации, сертификат для `localhost` и сертификат клиента (Common Name `kmipkit`), действительные 30 дней. Тестовые ключи, созданные заново."
+msgstr "Центр сертификации, сертификат для `localhost` и клиентский сертификат (Common Name `kmipkit`), действительные 30 дней. Тестовые ключи, созданные заново."
 
 #: verifications/cosmian/README.md
 msgid "The server's settings."
@@ -6635,7 +6635,7 @@ msgstr "Сервер KMIP PQCToday для набора проверок"
 
 #: verifications/pqctoday/README.md
 msgid "The KMIP 3.0 server of [PQCToday](1) (`pqctoday-kmip`), set up as the published report of it ([`docs/interop/pqctoday-kmip-0.17.0.md`](2)) was made: KMIP 3.0 only, in TTLV over TLS 1.3 on port 5696, with client certificates, everything kept in memory. It is a server written in Rust on a PKCS#11 engine of its own, aimed at post-quantum algorithms, under the AGPL-3.0; there is no image of it, so it is built from its sources."
-msgstr "Сервер KMIP 3.0 от [PQCToday](1) (`pqctoday-kmip`), настроенный так, как для опубликованного отчёта о нём ([`docs/interop/pqctoday-kmip-0.17.0.md`](2)): только KMIP 3.0, в TTLV поверх TLS 1.3 на порту 5696, с сертификатами клиентов, всё хранится в памяти. Это сервер, написанный на Rust поверх собственного движка PKCS#11 и ориентированный на постквантовые алгоритмы, под AGPL-3.0; готового образа нет, поэтому он собирается из исходного кода."
+msgstr "Сервер KMIP 3.0 от [PQCToday](1) (`pqctoday-kmip`), настроенный так, как для опубликованного отчёта о нём ([`docs/interop/pqctoday-kmip-0.17.0.md`](2)): только KMIP 3.0, в TTLV поверх TLS 1.3 на порту 5696, с клиентскими сертификатами, всё хранится в памяти. Это сервер, написанный на Rust поверх собственного движка PKCS#11 и ориентированный на постквантовые алгоритмы, под AGPL-3.0; готового образа нет, поэтому он собирается из исходного кода."
 
 #: verifications/pqctoday/README.md
 msgid "Starts the server in the background and waits until the port answers. Makes the certificates in `DIR` first if they are not there, with [`../cosmian/certs.sh`](1). Its log and process number go to `DIR/server.log` and `DIR/server.pid`. `PQCTODAY_KMIP` names its program. With `KMIPKIT_START_UNLESS=HOST:PORT`, it does not start if something answers there."
