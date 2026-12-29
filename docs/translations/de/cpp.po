@@ -3141,7 +3141,7 @@ msgstr "Ein `BlindIndex` gehört zu einer Spalte, und viele Threads verwenden ih
 
 #: docs/cpp/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `BlindIndex::new_key` without the column makes one that opens for any, as those of 1.5, which the constructor still reads. `BlindIndex::bind_key(envelope, client, sealed_key, \"customers.iban\")` seals one of those again for its column, with the same fingerprints, and `BlindIndex::open_bound` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "Ab 1.6.0 lässt sich der versiegelte Schlüssel nur für seine Spalte öffnen. `BlindIndex::new_key` ohne die Spalte erzeugt einen, der sich für jede öffnen lässt, wie die von 1.5, die der Konstruktor weiterhin liest. `BlindIndex::bind_key(envelope, client, sealed_key, \"customers.iban\")` versiegelt einen davon neu für seine Spalte, mit denselben Fingerabdrücken, und `BlindIndex::open_bound` nimmt keinen anderen: [für eine Spalte oder für jede](1)."
 
 #: docs/cpp/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `std::chrono::milliseconds`. Zero for either turns it off; a negative time throws `InvalidArgumentError`."

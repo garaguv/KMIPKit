@@ -8087,7 +8087,7 @@ msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1): ein Abschnitt je Release; was au
 
 #: docs/c/stability.md
 msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4))."
-msgstr "Die ABI-Nummer, unten, und Semantic Versioning: Ab 1.0.0 macht nur eine MAJOR-Version ein Programm inkompatibel, in seiner API (Namen, was eine Funktion tut) oder in seiner ABI ([was eine Versionsnummer sagt](1)). Was veraltet ist, wird eine MINOR vor dem Entfernen gesagt. Eine Ausnahme: Ein MINOR darf die Bibliothek dort strikter machen, wo das ein Programm sicherer macht ([wo](2)). 1.5.0 ist die eine Version, die weiter ging ([warum](3), [was zu ändern ist](4))."
+msgstr "Die ABI-Nummer, unten, und Semantic Versioning: Ab 1.0.0 macht nur eine MAJOR-Version ein Programm inkompatibel, in seiner API (Namen, was eine Funktion tut) oder in seiner ABI ([was eine Versionsnummer sagt](1)). Was veraltet ist, wird eine MINOR vor dem Entfernen gesagt. Eine Ausnahme: Eine MINOR darf die Bibliothek dort strikter machen, wo das ein Programm sicherer macht ([wo](2)). 1.5.0 ist die eine Version, die weiter ging ([warum](3), [was zu ändern ist](4))."
 
 #: docs/c/stability.md
 msgid "The ABI number"

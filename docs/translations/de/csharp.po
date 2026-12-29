@@ -4019,7 +4019,7 @@ msgstr "Er gehört zu einer Spalte, dient vielen Threads zugleich und fragt das 
 
 #: docs/csharp/envelope.md
 msgid "From 1.6.0 on the sealed key opens for its column alone. `NewKey` without the column makes one that opens for any, as those of 1.5, which the constructor still reads. `BlindIndex.BindKey(envelope, client, sealedKey, \"customers.iban\"u8)` seals one of those again for its column, with the same fingerprints, and `BlindIndex.OpenBound` takes no other: [of one column, or of any](1)."
-msgstr ""
+msgstr "Ab 1.6.0 lässt sich der versiegelte Schlüssel nur für seine Spalte öffnen. `NewKey` ohne die Spalte erzeugt einen, der sich für jede öffnen lässt, wie die von 1.5, die der Konstruktor weiterhin liest. `BlindIndex.BindKey(envelope, client, sealedKey, \"customers.iban\"u8)` versiegelt einen davon neu für seine Spalte, mit denselben Fingerabdrücken, und `BlindIndex.OpenBound` nimmt keinen anderen: [für eine Spalte oder für jede](1)."
 
 #: docs/csharp/envelope.md
 msgid "One data key for up to `messages` messages (2^32 at most) and a `TimeSpan`. Zero for either turns it off; less than a millisecond counts as one."
@@ -5281,7 +5281,7 @@ msgstr "`TransferReport` hat `Objects`, `Notes`, `Complete`, `Stopped`, `Source`
 
 #: docs/csharp/transfer.md
 msgid "Its identifier in each server. One with a zero character is not given (empty, and `null`), and `Reason` says so"
-msgstr ""
+msgstr "Seine Kennung in jedem Server. Eine mit einem Nullzeichen wird nicht geliefert (leer und `null`), und `Reason` sagt es"
 
 #: docs/csharp/transfer.md
 msgid "A `TransferOutcome`: `Moved`, `AlreadyThere`, `WouldMove`, `Differs` or `NotMoved`"
