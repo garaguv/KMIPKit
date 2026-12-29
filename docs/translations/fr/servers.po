@@ -458,10 +458,8 @@ msgid "it makes the code of the eight languages, and the table of [what is inclu
 msgstr "elle construit le code des huit langages, et le tableau de [ce qui est inclus](1) ;"
 
 #: docs/vendors.md
-#, fuzzy
-#| msgid "it adds the line of each changelog, and commits all that, signed off by you."
 msgid "it writes the change for the changelogs in `docs/changes`, and commits all that, signed off by you."
-msgstr "elle ajoute la ligne de chaque changelog, et fait un commit de tout cela, signé par vous."
+msgstr "elle écrit le changement pour les changelogs dans `docs/changes`, et fait un commit de tout cela, signé par vous."
 
 #: docs/vendors.md
 msgid "It pushes nothing. What it prints at the end is what is left: to push the branch and to open the pull request, which closes the vendor's."
@@ -2357,7 +2355,7 @@ msgstr "détruit ce que listent les registres de ce répertoire, le vérifie com
 
 #: docs/probe.md
 msgid "An identifier that the server gave as a *Reference* of KMIP 3.0 is in the ledger as one, and a `kmipkit-probe` of before 1.6.0 does not read that ledger."
-msgstr ""
+msgstr "Un identifiant que le serveur a donné comme une *Reference* de KMIP 3.0 est dans le registre comme telle, et un `kmipkit-probe` d'avant la 1.6.0 ne lit pas ce registre."
 
 #: docs/probe.md
 msgid "**A ledger is not believed.** Time has passed and the file may have changed, so each object must be proved to be the probe's: the server must say that it has exactly the name in the ledger and no other, and the type. If it says another, none, one that cannot be read, or does not answer, the object is not touched, and the report has it under *Objects that may be left*. There is one exception: a certificate without a name, if the ledger says it is one, the server says so too, and its subject is the one the probe gives (`O=KMIPKit probe`, and the name as `CN`). Cosmian KMS 5.30.0 keeps no name of a certificate, so this is how those of a run are proved there; one made while that server did not read the subject cannot be, and has to be destroyed by hand."
@@ -2725,7 +2723,7 @@ msgstr "Les [listes de révocation](1) (PEM) dans lesquelles sont cherchés le c
 
 #: docs/probe.md
 msgid "Make a whole TLS handshake for every connection, and not one that takes up [the session](1) of an earlier one. From 1.6.0 on."
-msgstr ""
+msgstr "Faire une négociation TLS entière à chaque connexion, et pas une qui reprend [la session](1) d'une connexion antérieure. À partir de la 1.6.0."
 
 #: docs/probe.md
 msgid "The passphrase of `--key`, when it is encrypted. Only a variable: a command line is seen by every user of the machine. From 1.5.0 on."

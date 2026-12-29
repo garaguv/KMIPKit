@@ -1738,10 +1738,8 @@ msgid "Lists"
 msgstr "Listes"
 
 #: docs/c/messages.md
-#, fuzzy
-#| msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list."
 msgid "Every list is a pointer and a count. In a request it points to an array of the program; in a response, into the response. A list of the program with a null pointer and a count that is not 0 is refused (`KMIP_STATUS_INVALID_ARGUMENT`): from 1.4.0 on; before, it was read as an empty list. So are bytes (`kmip_bytes`) with a null pointer and a length that is not 0, from 1.6.0 on; before, they were read as not given."
-msgstr "Chaque liste est un pointeur et un nombre d'éléments. Dans une requête, il pointe vers un tableau du programme ; dans une réponse, à l'intérieur de la réponse. Une liste du programme avec un pointeur null et un nombre qui n'est pas 0 est refusée (`KMIP_STATUS_INVALID_ARGUMENT`) : à partir de la 1.4.0 ; avant, elle était lue comme une liste vide."
+msgstr "Chaque liste est un pointeur et un nombre d'éléments. Dans une requête, il pointe vers un tableau du programme ; dans une réponse, à l'intérieur de la réponse. Une liste du programme avec un pointeur null et un nombre qui n'est pas 0 est refusée (`KMIP_STATUS_INVALID_ARGUMENT`) : à partir de la 1.4.0 ; avant, elle était lue comme une liste vide. De même pour des octets (`kmip_bytes`) avec un pointeur null et une longueur qui n'est pas 0, à partir de la 1.6.0 ; avant, ils étaient lus comme non donnés."
 
 #: docs/c/messages.md
 msgid "Of"
@@ -3668,10 +3666,8 @@ msgid "The request hook (`kmip_options.request_hook`) refused the request (`kmip
 msgstr "Le hook de requêtes (`kmip_options.request_hook`) a refusé la requête (`kmip_verdict_refuse`), ou en a rendu une qui change ce que le programme a écrit ; sa raison est dans le message ([vérifier les requêtes](1))."
 
 #: docs/c/errors.md
-#, fuzzy
-#| msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
 msgid "No, but for a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer, a task of [crypto-agility](1)) and is refused after the first: `kmip_error_nothing_was_sent` says (from 1.6.0 on)."
-msgstr "Non, sauf pour un appel qui envoie plusieurs requêtes (`kmip_retire`, `kmip_envelope_rewrap`, un transfert) et qui est refusé après la première : `kmip_error_nothing_was_sent` le dit (à partir de la 1.6.0)."
+msgstr "Non, sauf pour un appel qui envoie plusieurs requêtes (`kmip_retire`, `kmip_envelope_rewrap`, un transfert, une tâche de [crypto-agilité](1)) et qui est refusé après la première : `kmip_error_nothing_was_sent` le dit (à partir de la 1.6.0)."
 
 #: docs/c/errors.md
 msgid "The program gave the function something it cannot use: a null pointer where one is required, a structure without its `_INIT`, text that is not UTF-8, a number that names nothing."
@@ -3738,10 +3734,8 @@ msgid "The technical detail, apart from the message: what OpenSSL or the operati
 msgstr "Le détail technique, à part du message : ce qu'ont dit OpenSSL ou le système d'exploitation, où est le problème dans la réponse du serveur."
 
 #: docs/c/errors.md
-#, fuzzy
-#| msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer) has sent one, whatever stops it (from 1.6.0 on)."
 msgid "Whether it is certain that the server received nothing. False once a call that sends several requests (`kmip_retire`, `kmip_envelope_rewrap`, a transfer, a task of [crypto-agility](1)) has sent one, whatever stops it (from 1.6.0 on)."
-msgstr "S'il est certain que le serveur n'a rien reçu. Faux dès qu'un appel qui envoie plusieurs requêtes (`kmip_retire`, `kmip_envelope_rewrap`, un transfert) en a envoyé une, quoi que ce soit qui l'arrête (à partir de la 1.6.0)."
+msgstr "S'il est certain que le serveur n'a rien reçu. Faux dès qu'un appel qui envoie plusieurs requêtes (`kmip_retire`, `kmip_envelope_rewrap`, un transfert, une tâche de [crypto-agilité](1)) en a envoyé une, quoi que ce soit qui l'arrête (à partir de la 1.6.0)."
 
 #: docs/c/errors.md
 msgid "Whether the connection is what failed, and connecting again may help."
@@ -3793,7 +3787,7 @@ msgstr "Si une réponse est arrivée entière et n'a pas pu être lue, gardée o
 
 #: docs/c/errors.md
 msgid "The encoding it arrived in, kept or not: `KMIP_ENCODING_*`. From 1.6.0 on."
-msgstr ""
+msgstr "L'encodage dans lequel elle est arrivée, gardée ou non : `KMIP_ENCODING_*`. À partir de la 1.6.0."
 
 #: docs/c/errors.md
 msgid "0 (`KMIP_ENCODING_TTLV`): `kmip_error_has_unread_answer` tells whether there was one"
@@ -3801,7 +3795,7 @@ msgstr "0 (`KMIP_ENCODING_TTLV`) : `kmip_error_has_unread_answer` dit s'il y en
 
 #: docs/c/errors.md
 msgid "The same, only if it was kept."
-msgstr ""
+msgstr "Le même, seulement si elle a été gardée."
 
 #: docs/c/errors.md
 msgid "The same answer as text for a person: JSON and XML as they are, TTLV in hexadecimal, and a last line `[truncated: 12 of 93 bytes kept]` if only its start was kept. It can hold secrets."
@@ -7724,10 +7718,8 @@ msgid "To use the server from several threads, use a pool, not one client and a 
 msgstr "Pour utiliser le serveur depuis plusieurs threads, utilisez un pool, pas un seul client et un mutex : un pool ouvre plus d'une connexion, et un thread qui attend le serveur ne retient pas les autres ([pools](1))."
 
 #: docs/c/safety.md
-#, fuzzy
-#| msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory on Linux and macOS until the program ends."
 msgid "A program that loads the library while it runs (`dlopen`, `LoadLibrary`) may unload it once it has freed every object of it, although threads that called it go on: they end well. From 1.6.0 on, the library then stays in memory until the program ends."
-msgstr "Un programme qui charge la bibliothèque pendant qu'il s'exécute (`dlopen`, `LoadLibrary`) peut la décharger une fois qu'il en a libéré tous les objets, même si des threads qui l'ont appelée continuent : ils se terminent bien. À partir de la 1.6.0, la bibliothèque reste alors en mémoire sous Linux et macOS jusqu'à la fin du programme."
+msgstr "Un programme qui charge la bibliothèque pendant qu'il s'exécute (`dlopen`, `LoadLibrary`) peut la décharger une fois qu'il en a libéré tous les objets, même si des threads qui l'ont appelée continuent : ils se terminent bien. À partir de la 1.6.0, la bibliothèque reste alors en mémoirejusqu'à la fin du programme."
 
 #: docs/c/safety.md
 msgid "There is nothing to initialise before the first call and nothing to clean up after the last: OpenSSL initialises itself, and each asynchronous pool starts and stops a thread of its own. Two parts of a program that both use the library share two things: the logs (`kmip_log_set`) and the server profiles loaded (`kmip_profile_load_file`)."
@@ -8094,10 +8086,8 @@ msgid "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 and 
 msgstr "0.1.0, 0.2.0, 0.3.0, 0.4.0, 1.0.0, 1.1.0, 1.2.0, 1.3.0, 1.4.0, 1.5.0 et 1.5.1, [`v1.5.1`](1). La 1.5.0 et la 1.5.1 sont de l'ABI 2, et les précédentes de l'ABI 1. Compilées par la CI : une archive par plateforme avec les headers, la bibliothèque partagée et la statique et `kmipkit.pc`, avec sommes de contrôle, SBOM et provenance ([ce que contient une version publiée](2)). La bibliothèque peut aussi se compiler à partir d'un clone ([compiler](3)). Aucun paquet pour un système."
 
 #: docs/c/stability.md
-#, fuzzy
-#| msgid "[`crates/kmipkit/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased*."
 msgid "[`crates/kmipkit-ffi/CHANGELOG.md`](1): a section per release; what is on `main` and not released yet is under *Unreleased* and in [`docs/changes`](2)."
-msgstr "[`crates/kmipkit/CHANGELOG.md`](1) : une section par version publiée ; ce qui est sur `main` et pas encore publié est sous *Unreleased*."
+msgstr "[`crates/kmipkit-ffi/CHANGELOG.md`](1) : une section par version publiée ; ce qui est sur `main` et pas encore publié est sous *Unreleased* et dans [`docs/changes`](2)."
 
 #: docs/c/stability.md
 msgid "The ABI number, below, and Semantic Versioning: from 1.0.0 on, only a MAJOR version breaks a program, in its API (names, what a function does) or in its ABI ([what a version number says](1)). What is deprecated is said one MINOR before it is removed. One exception: a MINOR may make the library stricter where that makes a program safer ([where](2)). 1.5.0 is the one version that went further ([why](3), [what to change](4))."
@@ -8256,10 +8246,8 @@ msgid "Write down the version you have (`kmip_library_version()`), or, for a bui
 msgstr "Notez la version que vous avez (`kmip_library_version()`) ou, pour une compilation à partir d'un clone, le commit (`git rev-parse HEAD`)."
 
 #: docs/c/stability.md
-#, fuzzy
-#| msgid "To move, read what changed: the sections of [`CHANGELOG.md`](1) between the two versions, which say what breaks a program under *Changed* and *Removed*, and whether the ABI number moved. Between two commits of `main`, its **Unreleased** section and `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` in the clone."
 msgid "To move, read what changed: the sections of [`CHANGELOG.md`](1) between the two versions, which say what breaks a program under *Changed* and *Removed*, and whether the ABI number moved. Between two commits of `main`, its **Unreleased** section, the files of `docs/changes` that name `c` and `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` in the clone."
-msgstr "Pour passer à une autre, lisez ce qui a changé : les sections du [`CHANGELOG.md`](1) entre les deux versions, qui disent ce qui casse un programme sous *Changed* et *Removed*, et si le numéro de l'ABI a changé. Entre deux commits de `main`, sa section **Unreleased** et `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` dans le clone."
+msgstr "Pour passer à une autre, lisez ce qui a changé : les sections du [`CHANGELOG.md`](1) entre les deux versions, qui disent ce qui casse un programme sous *Changed* et *Removed*, et si le numéro de l'ABI a changé. Entre deux commits de `main`, sa section **Unreleased**, les fichiers de `docs/changes` qui nomment `c` et `git log <old>..<new> -- crates/kmipkit-ffi crates/kmipkit` dans le clone."
 
 #: docs/c/stability.md
 msgid "See whether the binary interface broke: the release's `KMIP_ABI_VERSION` says it. Between two commits, keep the `abi.txt` of the old one and run `cargo xtask ffi --since <that abi.txt>` in the new one; it names every function and structure that changed in a way an older program would notice."
