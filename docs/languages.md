@@ -195,13 +195,18 @@ language have a type as objects.
 | The version an asynchronous pool speaks | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A pool of size zero is refused | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Closing a pool closes the clients it lent, each after its call [(10)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Closing a pool without waiting, or waiting, for the calls under way [(28)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Opening an asynchronous pool without holding the thread, and ending it [(29)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The attempts of a retry, without a wait between them [(11)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Cancelling a request that is under way [(12)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | What was cancelled says whether it had been sent [(13)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Whether a cancelled call was sent, in the trace | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | One client of an asynchronous pool kept for several calls | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A transport of the program's own, synchronous or asynchronous, for TTLV | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The same, also with JSON or XML, its TLS details, a time limit for each call and requests of the server | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A transport of the program that says that nothing was sent, and is kept | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The kind of error of a transport of the program: out of time, of TLS, of HTTP, or an answer that is not KMIP | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The time of an exchange of an asynchronous transport of the program, if its call does not say | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The size of the TTLV message that starts with a header, for a transport over a stream | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Servers that differ from the standard
@@ -228,6 +233,7 @@ language have a type as objects.
 | The encoding of each request of a listener over HTTPS, and one that cannot be read given to the program | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Accepting a connection apart from its TLS handshake; the whole address of the listener | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Reading what comes before the TLS handshake, for the header of a balancer | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| The socket of a connection that came in, before its TLS handshake [(30)](#notes) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | A client that comes back to a listener and offers it a TLS session, let in by a whole handshake | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The names of the servers a listener lets in, whoever signed their certificates | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | The revocation lists of a listener, from a file read again for each connection and from memory | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -332,6 +338,7 @@ means in each language is in the notes and in [Zero, and not given](configuratio
 | A mistake of the program: a value that cannot be, or an object that is closed | Python and Node.js use the exceptions of the platform, which are no `KmipError`, for nearly all. Java and C# use them for an object that is closed and for a value out of its range, and a `KmipException` of the kind `InvalidArgument` for a field left out or a text that C cannot hold. In C, C++ and Go it is an error of the library, of the kind `InvalidArgument`; in C a pool that is closed, and the clients it lent, give `Configuration`. In Rust most do not compile. | Do not count on one class to catch them: the page of errors of each language has the list |
 | Where the library's log goes | Rust: to the logger the program installs, and `KMIPKIT_LOG` does nothing. Java, Python and Go: to a logger of the platform. C, C++, C# and Node.js: to a function of the program. | [The library's logs](diagnostics.md#the-librarys-logs) |
 | How many connections a pool has, after closing it | Rust and C still say its size. C++ and Go give 0. Java, C#, Python and Node.js fail. | Read it before closing |
+| What `close` of a pool waits for | Rust and C (`kmip_pool_close`, `kmip_async_pool_close`): nothing. The others: the calls under way and, in an asynchronous pool, those that wait for a connection. | Each has the other way too [(28)](#notes) |
 | The hash of the mask of RSA-OAEP, if nothing says it | The `Cipher` of Java uses SHA-1, as the JDK. Python asks for it. The rest use the hash of the data. | Say it: [Java](java/platform-keys.md#decrypting) |
 | When a guard or a store calls its listener | Node.js: a moment after the call that caused it. The rest: before that call ends. | Do not count on having been told when the call returns |
 | Where the native library is looked for, if the program names none | Java, C#, Python and Node.js: the package's own, then one installed on the system, and never one of the working directory. C, C++ and Go are linked with it: the loader of the system finds it when the program starts. Rust has none. | Name it, or link with its directory: the page of installation of each language |
@@ -350,6 +357,7 @@ These hold these rows; what the others say, each language tests in its own way.
 - *Ping*: `operations_in_every_form`.
 - One call for each operation, with the client and with the asynchronous pool: `operations_in_every_form`, `operations_refused_by_a_version`, `operations_in_json_and_xml`, `operations_polled`, `async_pool_with_many_at_once`.
 - A request sent by the blocking pool itself: `pool_sends_by_itself`.
+- Each common request from the few values it needs: `shortcut_of_each_operation`.
 - Several requests in one message: `batch_each_request_has_its_answer`, `batch_that_is_empty`.
 - The payload of an answer of a batch that could not be read: `batch_answer_that_cannot_be_read`.
 - A receipt of another batch is refused: `batch_with_the_receipt_of_another`.
@@ -381,21 +389,26 @@ These hold these rows; what the others say, each language tests in its own way.
 - Looking for the name of the server only: `server_named_by_its_common_name`.
 - Checking the settings of TLS without connecting: `tls_checked_without_connecting`, `tls_suite_that_openssl_does_not_have`.
 - The version, the cipher and the group, the three of one connection: `tls_details_of_one_connection`.
-- Limits of the size, the depth and the items of a message: `message_of_too_many_items`, `listener_that_takes_so_many_items`.
+- Limits of the size, the depth and the items of a message: `message_of_too_many_items`, `respond_to_so_many_items`, `listener_that_takes_so_many_items`.
 - A pool of connections: `pool_shared_by_threads`.
 - An asynchronous pool: `async_pool_with_many_at_once`.
 - The version an asynchronous pool speaks: `async_pool_says_its_version`.
 - A pool of size zero is refused: `pool_of_size_zero`.
 - Closing a pool closes the clients it lent: `pool_closed_with_a_client_lent`.
+- Closing a pool without waiting, or waiting: `pool_closed_at_once`, `async_pool_closed_at_once`.
+- Opening an asynchronous pool without holding the thread, and ending it: `async_pool_opening_that_is_ended`.
 - The attempts of a retry, without a wait between them: `retry_without_a_wait`.
 - Cancelling a request that is under way: `async_pool_after_a_cancel`.
+- Whether a cancelled call was sent, in the trace: `trace_of_a_cancelled_call`.
 - A transport of the program's own: `transport_that_throws`.
+- The kind of error of a transport of the program: `transport_that_says_its_error`.
+- The time of an exchange of an asynchronous transport of the program: `async_transport_with_a_time_of_its_own`.
 - The profiles of the servers known, one from a file or a text: `profile_that_is_refused`.
 - A vendor the library does not know, from its file: `vendor_of_the_program`.
 - All that is wrong in the file of a vendor, in one error: `vendor_of_the_program`.
 - The values of an enumeration of a vendor's own, by name: `vendor_of_the_program`.
 - An item as text for a person: `item_shown_to_a_person`.
-- Measuring what a server needs: `probe_scenarios`.
+- Measuring what a server needs: `probe_scenarios`, `probe_with_a_connection_for_each_request`.
 - The encoding of each request of a listener over HTTPS: `listener_that_reads_what_it_cannot`.
 - Reading what comes before the TLS handshake: `listener_behind_a_balancer`.
 - A client that comes back to a listener and offers it a TLS session: `listener_whose_client_comes_back`.
@@ -436,7 +449,7 @@ These hold these rows; what the others say, each language tests in its own way.
 ## Notes
 
 - **(1)** It takes a client, sends, and gives it back, also after an error. In C it is `kmip_pool_send_with`, with the number of the operation, as `kmip_send_with`. In Go the pool also has a method for each operation. For several requests in a row, take a client.
-- **(2)** In the others there is a method for each, on the client. In Go there is a function for each that makes the request, as `NewEncryptRequest`, and the method of its operation sends it ([shortcuts](go/shortcuts.md)). In C the program fills the structure of the request. There is a function for each one that fills more than its arguments ([shortcuts](c/shortcuts.md)).
+- **(2)** In the others there is a method for each, on the client. In Go there is a function for each that makes the request, as `NewEncryptRequest`, and the method of its operation sends it ([shortcuts](go/shortcuts.md)). In C the program fills the structure of the request. This is its way for every operation: a C structure is as short. There is a function for each one that fills more than its arguments ([shortcuts](c/shortcuts.md)).
 - **(3)** In C++, Python and Node.js `get` gives it too, for a request added by the number of its operation. In the others only the function of the payload does.
 - **(4)** In Rust and C, always. In the others, when the batch is told to keep them (`keep_payloads`, in the case of each language), as each is then read twice, which takes longer.
 - **(5)** One not given is another matter. In C a text left null, and in Go `ID{}`, is one not given: `ID{Text: ""}` in Go too, so write `TextID("")`.
@@ -462,6 +475,9 @@ These hold these rows; what the others say, each language tests in its own way.
 - **(25)** In Python, Go and Node.js the settings of a batch are fields, and those of now are the ones that are sent. In Rust, C, Java, C# and C++ each is told by a call that adds to those before, and one call takes them all back: `clear_settings`, `kmip_batch_clear_settings`, `clearSettings`, `ClearSettings`.
 - **(26)** In C a text ends at its zero, and the library cannot see what comes after. An item can have a zero in its text, in every language, and is sent whole: the payload of `send_operation`, or the *Attribute Value* of a vendor attribute. An answer whose identifier has one is given by Rust, and in the others it cannot be read (`InvalidResponse`): the payload as an item has it.
 - **(27)** A *Big Integer* is its bytes: `01` is not `00 01`, though TTLV may write both alike.
+- **(28)** In Rust, `Pool::close` does not wait and `Pool::close_and_wait` does, and the same in `aio`. In C, `kmip_pool_close` and `kmip_pool_close_and_wait`; of an asynchronous pool, `kmip_async_pool_close` does not wait and `kmip_async_pool_free` does. In the others `close` (`Dispose` in C#) waits, and `closeNow`, as each language writes it, does not. Without waiting, the calls under way end as they would, and those that wait for a connection are not sent.
+- **(29)** In Rust the opening is a future, and dropping it ends it. In C the program calls `kmip_async_pool_open` in a thread of its own, and `kmip_async_opening_cancel` ends it. In Java it is `AsyncPool.openAsync`, whose future is cancelled; in C#, `OpenAsync` with its token; in C++, `open_async` with a `std::stop_token`; in Python, `AsyncPool.connect`, whose task is cancelled; in Go, `NewAsyncPoolContext`, in a goroutine; in Node.js, `AsyncPool.connect` with a `signal`. While the system looks for the address of the host, the thread that opens it goes on until the system answers.
+- **(30)** In Rust it is the `TcpStream`. In the others it is its number, for what sets an option of a socket: Python, Go, C# and C++ have it (`socket.socket(fileno=...)`, `syscall.SetsockoptInt`, `Socket`, `setsockopt`). Java and Node.js have none for a socket they did not open: in Java, `setsockopt` is called with `java.lang.foreign`; in Node.js, from a native module.
 
 ## How it is known
 

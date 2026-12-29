@@ -33,7 +33,8 @@ extern "C" void transport_exchange_trampoline(
         if (const char* why = detail::not_sent(ex)) {
             kmip_reply_fail_unsent(reply, why);
         } else {
-            kmip_reply_fail(reply, ex.what());
+            kmip_reply_fail_with(
+                reply, static_cast<kmip_status>(detail::kind_of(ex)), ex.what());
         }
     } catch (...) {
         kmip_reply_fail(reply, "custom transport threw an unknown exception");

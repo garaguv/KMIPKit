@@ -356,6 +356,7 @@ The handles, which a structure cannot replace:
 | `kmip_client` | A connection to a server. | `kmip_client_free` |
 | `kmip_pool` | Connections shared by several threads. | `kmip_pool_free` |
 | `kmip_async_pool` | Connections for requests that do not block. | `kmip_async_pool_free` |
+| `kmip_async_opening` | What ends the opening of one from another thread. | `kmip_async_opening_free` |
 | `kmip_attributes` | A list of attributes. | `kmip_attributes_free` |
 | `kmip_item` | An item of a message: a value with its tag, or a structure of items. | `kmip_item_free` |
 | `kmip_batch`, `kmip_batch_results` | Several operations in one message, and their results. | `kmip_batch_free`, `kmip_batch_results_free` |

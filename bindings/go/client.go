@@ -309,6 +309,12 @@ func Connect(options *Options) (*Client, error) {
 // what the transport finds before it writes anything: the call fails with that
 // kind and NothingWasSent, and the next one uses the transport. From 1.5.0 on.
 //
+// Any other error is one of kind StatusConnection in the call, but for an *Error
+// of the other kinds a connection fails with, which is that of the call too, from
+// 1.6.0 on: StatusTimeout, StatusTLS (the handshake failed, so that nothing was
+// sent), StatusHTTP and StatusInvalidResponse, as in
+// &Error{Kind: StatusTimeout, Message: why}.
+//
 // The value may have these methods too, from 1.4.0 on:
 //
 //   - Encoding() Encoding: what the messages are written in, asked once, by
@@ -325,6 +331,9 @@ func Connect(options *Options) (*Client, error) {
 //     StatusConfiguration and nothing is sent. A pool keeps the time
 //     itself: there it is only told, on a thread of the pool, whatever it
 //     returns, and must not block.
+//   - ExchangeTimeout() time.Duration, from 1.6.0 on: how long an exchange of a
+//     pool may take if its call does not say, asked once, by AsyncPoolOver. 0:
+//     120 seconds, as without it; negative: no limit. A Client does not ask it.
 //   - Those of a Responder, for Client.Serve.
 type Transport interface {
 	Exchange(request []byte) ([]byte, error)
@@ -362,6 +371,9 @@ func (a *arena) carried(transport Transport) *C.kmipkit_go_carried {
 	}
 	if _, ok := transport.(limiter); ok {
 		c.limits = 1
+	}
+	if limited, ok := transport.(interface{ ExchangeTimeout() time.Duration }); ok {
+		c.exchange_timeout_ms = milliseconds(limited.ExchangeTimeout())
 	}
 	if _, ok := transport.(Responder); ok {
 		c.responds = 1
@@ -557,7 +569,7 @@ func (c *Client) run(ctx context.Context, f func(client *C.kmip_client) error) e
 		c.turn.leave()
 		failed.close()
 	}()
-	if c.held == nil {
+	if c.held == nil || c.held.pool.isStopped() {
 		return errClosed("client")
 	}
 	return f(c.held.client)

@@ -148,6 +148,12 @@ public:
     /// after the handshake.
     [[nodiscard]] const std::string& peer() const noexcept { return peer_; }
 
+    /// The socket of the connection, for an option of it that the listener has no setting for
+    /// (`setsockopt`): a file descriptor or, on Windows, a `SOCKET`. It stays the library's: do not
+    /// close, read nor write it, and do not use it once this is closed or has made the handshake.
+    /// -1 once it is. From 1.6.0 on.
+    [[nodiscard]] std::int64_t socket() const noexcept;
+
     /// Reads the next `length` bytes of what comes before the TLS handshake: the header by which a
     /// balancer tells who connected (the PROXY protocol). It takes that many from the connection,
     /// and none beyond. Call it as many times as the header needs, and ask for no byte that is not
@@ -249,6 +255,9 @@ struct RespondOptions {
     std::size_t max_message_size{0};
     /// The deepest nesting read. 0: 64 levels.
     std::size_t max_depth{0};
+    /// The most items read, counting each structure and each field. 0: 262,144, or one for each 64
+    /// bytes of `max_message_size` if that is more. From 1.6.0 on.
+    std::size_t max_message_items{0};
 };
 
 /// Answers one request message of a server (TTLV) with `handler`, for whoever carries the

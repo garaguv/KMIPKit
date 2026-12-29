@@ -1744,12 +1744,15 @@ kmip_async_poll	AsyncPool.PollAsync
 kmip_async_pool_add_credential	AsyncPool.AddCredential()
 kmip_async_pool_add_vendor	AsyncPool.AddVendor()
 kmip_async_pool_cancel	CancellationToken
+kmip_async_pool_close	AsyncPool.Dispose()
 kmip_async_pool_copy_tls_details	AsyncPool.TlsDetails()
 kmip_async_pool_get	AsyncPool.GetAsync()
 kmip_async_pool_idle	AsyncPool.Idle
 kmip_async_pool_in_flight	AsyncPool.InFlight
 kmip_async_pool_in_use	AsyncPool.InUse
+kmip_async_pool_is_closed	AsyncPool.IsClosed
 kmip_async_pool_new	AsyncPool.Open()
+kmip_async_pool_open	AsyncPool.Open()
 kmip_async_pool_over	AsyncPool.Over()
 kmip_async_pool_remove_credential	AsyncPool.RemoveCredential()
 kmip_async_pool_set_request_hook	AsyncPool.SetRequestHook()
@@ -2185,6 +2188,7 @@ kmip_event.hint	Event.Hint
 kmip_event.host	Event.Host
 kmip_event.kind	Event.Kind
 kmip_event.message	Event.Message
+kmip_event.nothing_was_sent	Event.NothingWasSent
 kmip_event.operation	Event.Operation
 kmip_event.port	Event.Port
 kmip_event.result_reason	Event.ResultReason
@@ -2447,6 +2451,7 @@ kmip_pool_close	Pool.Dispose()
 kmip_pool_get	Pool.Get()
 kmip_pool_idle	Pool.Idle
 kmip_pool_in_use	Pool.InUse
+kmip_pool_is_closed	Pool.IsClosed
 kmip_pool_new	Pool.Open()
 kmip_pool_send_with	Pool.Send()
 kmip_pool_size	Pool.Size

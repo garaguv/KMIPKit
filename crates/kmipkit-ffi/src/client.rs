@@ -10,7 +10,7 @@ use std::time::Duration;
 use zeroize::Zeroizing;
 
 use kmipkit::client::{
-    ClientBuilder, Connection, EnumerationNames, Event, ExtensionNames, HeaderFields,
+    ClientBuilder, Connection, EnumerationNames, ErrorKind, Event, ExtensionNames, HeaderFields,
     IdentifierCheck, JsonDateTimes, JsonNumbers, MaskNames, Negotiation, Pool, PooledClient, Retry,
     Settings, StructureTypes, TagNames, TextReading, TimeStamp, UnreadableAttributes, Verdict,
     XmlNamespace,
@@ -23,7 +23,7 @@ use kmipkit::protocol::message::RequestMessage;
 use kmipkit::spec::{self, Enumeration};
 use kmipkit::transport::tls::{TlsConfig, TlsDetails, TlsVersion};
 use kmipkit::transport::{self, Encoding, Received, Responder, Transport};
-use kmipkit::ttlv::{self, Limits, TagId};
+use kmipkit::ttlv::{self, DecodeError, Limits, TagId};
 use kmipkit::vendors::{self, Product, ProductVersion, Vendor};
 use kmipkit::{Client, Secret, Version};
 
@@ -274,6 +274,12 @@ pub struct kmip_event {
     /// request it was: where it was made, and under which span. From 1.4.0
     /// on.
     pub call_user: *mut c_void,
+    /// Of a call that was cancelled (`KMIP_EVENT_CALL`, with an `error_kind` of
+    /// `KMIP_STATUS_CANCELLED`): whether it is certain that nothing of it was
+    /// sent, as `kmip_error_nothing_was_sent` says of its error. False: the
+    /// server may have done it. In every other event it is false, and says
+    /// nothing. From 1.6.0 on.
+    pub nothing_was_sent: bool,
 }
 
 /// The trace function: called with the `trace_user` given with it and an
@@ -687,6 +693,18 @@ pub(crate) fn wait(milliseconds: i64) -> Option<Option<Duration>> {
     }
 }
 
+/// What `connection` says, or `None` if it says nothing.
+pub(crate) fn connection_of(options: &kmip_options) -> Result<Option<Connection>, Failure> {
+    match options.connection {
+        0 => Ok(None),
+        KMIP_CONNECTION_PERSISTENT => Ok(Some(Connection::Persistent)),
+        KMIP_CONNECTION_PER_REQUEST => Ok(Some(Connection::PerRequest)),
+        _ => Err(Failure::argument(
+            "connection is not one of KMIP_CONNECTION_*",
+        )),
+    }
+}
+
 /// The *Credential* of an item of the caller, in KMIP `version`.
 pub(crate) fn credential(
     credential: *const kmip_item,
@@ -881,6 +899,7 @@ impl Tracer {
             error_kind: 0,
             result_reason: ptr::null(),
             call_user: ptr::with_exposed_provenance_mut(CALL_USER.get()),
+            nothing_was_sent: false,
         };
         match event {
             Event::Request { message: sent } => {
@@ -934,12 +953,13 @@ impl Tracer {
             Event::Cancelled {
                 operation: called,
                 duration,
-                ..
+                sent,
             } => {
                 told.kind = KMIP_EVENT_CALL;
                 operation = optional(Some(called));
                 told.duration_us = duration.as_micros() as u64;
                 told.error_kind = crate::status::KMIP_STATUS_CANCELLED;
+                told.nothing_was_sent = !sent;
             }
             Event::PoolWaited { waited } => {
                 told.kind = KMIP_EVENT_POOL_WAITED;
@@ -2266,16 +2286,9 @@ pub(crate) unsafe fn builder(options: *const kmip_options) -> Result<ClientBuild
     if let Some(retry) = unsafe { retry_of(options.connect_retry, "connect_retry") }? {
         builder = builder.connect_retry(retry);
     }
-    builder = match options.connection {
-        0 => builder,
-        KMIP_CONNECTION_PERSISTENT => builder.connection(Connection::Persistent),
-        KMIP_CONNECTION_PER_REQUEST => builder.connection(Connection::PerRequest),
-        _ => {
-            return Err(Failure::argument(
-                "connection is not one of KMIP_CONNECTION_*",
-            ));
-        }
-    };
+    if let Some(connection) = connection_of(&options)? {
+        builder = builder.connection(connection);
+    }
     if let Some(trace) = tracer(options.trace, options.trace_user) {
         builder = builder.trace(trace);
     }
@@ -2716,8 +2729,8 @@ pub unsafe extern "C" fn kmip_pool_in_use(pool_pointer: *const kmip_pool) -> usi
 /// of a client lent before fail with `KMIP_STATUS_CONFIGURATION`, and nothing
 /// is sent. The connections nobody uses are closed now, and that of each
 /// client lent when it is freed. The clients and the pool are still to be
-/// freed. Closing twice does nothing. Null is accepted. From
-/// 1.5.0 on.
+/// freed. Closing twice does nothing. Null is accepted. It does not wait for
+/// the calls under way: `kmip_pool_close_and_wait` does. From 1.5.0 on.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_pool_close(pool_pointer: *const kmip_pool) {
     guard_void(|| {
@@ -2725,6 +2738,26 @@ pub unsafe extern "C" fn kmip_pool_close(pool_pointer: *const kmip_pool) {
             pool.close();
         }
     })
+}
+
+/// `kmip_pool_close`, and waits until no request of the clients it lent is
+/// under way. It does not wait for those clients to be freed. Not to be called
+/// from a function that a request waits for (a trace, a request hook, a
+/// `kmip_transport`): it would wait for itself. Null is accepted. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_pool_close_and_wait(pool_pointer: *const kmip_pool) {
+    guard_void(|| {
+        if let Ok(pool) = pool(pool_pointer) {
+            pool.close_and_wait();
+        }
+    })
+}
+
+/// Whether the pool was closed (`kmip_pool_close`, `kmip_pool_close_and_wait`).
+/// True if `pool` is null. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_pool_is_closed(pool_pointer: *const kmip_pool) -> bool {
+    guard_value(true, || pool(pool_pointer).map_or(true, Pool::is_closed))
 }
 
 /// Closes the pool, as `kmip_pool_close` does, and frees it. No other call may
@@ -2799,7 +2832,8 @@ pub unsafe extern "C" fn kmip_reply_set(reply: *mut kmip_reply, data: *const u8,
 /// Says why there is no answer: the exchange fails, also if an answer was
 /// given, with `KMIP_STATUS_CONNECTION`, and the transport is closed.
 /// `message` is copied, and may be null. If nothing was sent and the
-/// connection is as it was, `kmip_reply_fail_unsent`.
+/// connection is as it was, `kmip_reply_fail_unsent`; to say another kind of
+/// error, `kmip_reply_fail_with`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn kmip_reply_fail(reply: *mut kmip_reply, message: *const c_char) {
     guard_void(|| {
@@ -2808,6 +2842,28 @@ pub unsafe extern "C" fn kmip_reply_fail(reply: *mut kmip_reply, message: *const
             // SAFETY: as above.
             let message = unsafe { memory::reason(message) };
             reply.failure = Some(failed(message));
+        }
+    })
+}
+
+/// `kmip_reply_fail` with the kind of error the call fails with, as those of the
+/// library's own connections: `KMIP_STATUS_TIMEOUT` (the time of
+/// `limit_next_exchange` was over), `KMIP_STATUS_TLS` (the TLS handshake
+/// failed, so that nothing was sent), `KMIP_STATUS_HTTP` or
+/// `KMIP_STATUS_INVALID_RESPONSE`. Any other `status` is
+/// `KMIP_STATUS_CONNECTION`. The transport is closed. From 1.6.0 on.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn kmip_reply_fail_with(
+    reply: *mut kmip_reply,
+    status: kmip_status,
+    message: *const c_char,
+) {
+    guard_void(|| {
+        // SAFETY: the reply given to the function of the transport; C text.
+        if let Some(reply) = unsafe { reply.as_mut() } {
+            // SAFETY: as above.
+            let message = unsafe { memory::reason(message) };
+            reply.failure = Some(failed_with(status, message));
         }
     })
 }
@@ -2873,7 +2929,7 @@ pub struct kmip_transport {
     /// Sends one request message (in TTLV, or in `encoding`) and leaves the
     /// response, written in the same, in `reply`
     /// with `kmip_reply_set`, or the reason there is none with
-    /// `kmip_reply_fail`.
+    /// `kmip_reply_fail` or `kmip_reply_fail_with`.
     pub exchange: Option<unsafe extern "C" fn(*mut c_void, *const u8, usize, *mut kmip_reply)>,
     /// Called once: when the client is freed; when an exchange fails (the
     /// function said `kmip_reply_fail`, or gave no answer), since a late
@@ -3075,6 +3131,22 @@ fn asked(
 
 pub(crate) fn failed(why: Option<String>) -> transport::Error {
     transport::Error::Io(io::Error::other(why.unwrap_or_else(|| NO_RESPONSE.into())))
+}
+
+/// The error of a transport that says its kind, which decides that of the call.
+pub(crate) fn failed_with(status: kmip_status, why: Option<String>) -> transport::Error {
+    const TIMEOUT: u32 = ErrorKind::Timeout.code();
+    const TLS: u32 = ErrorKind::Tls.code();
+    const HTTP: u32 = ErrorKind::Http.code();
+    const INVALID_RESPONSE: u32 = ErrorKind::InvalidResponse.code();
+    let said = |why: Option<String>| why.unwrap_or_else(|| NO_RESPONSE.into());
+    match status {
+        TIMEOUT => transport::Error::Io(io::Error::new(io::ErrorKind::TimedOut, said(why))),
+        TLS => transport::Error::Handshake(said(why)),
+        HTTP => transport::Error::Http(said(why)),
+        INVALID_RESPONSE => transport::Error::Framing(DecodeError::other(said(why))),
+        _ => failed(why),
+    }
 }
 
 /// The error of a transport that sent nothing and can be used again.

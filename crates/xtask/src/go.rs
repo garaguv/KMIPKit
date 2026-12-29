@@ -19,6 +19,7 @@ use crate::attributes::{self, Kind};
 use crate::codegen::Spec;
 use crate::ffi::{self, Field, Operation, Payload, load};
 use crate::ident;
+use crate::starts;
 
 const CONSTANTS_OUT: &str = "bindings/go/constants_gen.go";
 const OPERATIONS_OUT: &str = "bindings/go/operations_gen.go";
@@ -847,6 +848,66 @@ fn go_fields<'a>(payload: &'a Payload, names: &Names) -> Result<Vec<GoField<'a>>
         .collect()
 }
 
+/// The constructor of a request that takes what the call of the Rust client does:
+/// those of the other operations are written by hand (shortcuts.go).
+fn go_start(
+    out: &mut String,
+    start: &starts::Start,
+    request_type: &str,
+    spec_name: &str,
+    fields: &[GoField<'_>],
+) -> Result<(), String> {
+    let mut parameters = Vec::new();
+    let mut sets = Vec::new();
+    for name in start.takes {
+        let field = fields.iter().find(|each| each.field.name == *name);
+        let field = field.ok_or_else(|| format!("{}: no field {name}", start.operation))?;
+        let parameter = match starts::parameter(start.operation, name) {
+            "id" => "id".to_string(),
+            "function" => "function".to_string(),
+            other => {
+                let go = field_name(other);
+                go[..1].to_ascii_lowercase() + &go[1..]
+            }
+        };
+        let (go, value) = match field.crossing.go.as_str() {
+            "[]ID" if (start.operation, *name) == starts::ONE => {
+                ("ID", format!("[]ID{{given({parameter})}}"))
+            }
+            "ID" => ("ID", format!("given({parameter})")),
+            "OperationData" => ("[]byte", format!("DataBytes({parameter})")),
+            _ if *name == "attribute_reference" => {
+                ("AttributeReference", format!("referenceOf({parameter})"))
+            }
+            go => (go, parameter.clone()),
+        };
+        parameters.push(format!("{parameter} {go}"));
+        sets.push(format!("{}: {value}", field.go_name));
+    }
+    match start.fills {
+        None => {}
+        Some((field, starts::Fill::TypeOf(object))) => {
+            sets.push(format!("{}: objectTypeOf({object})", field_name(field)))
+        }
+        Some((field, starts::Fill::Value(table, value))) => sets.push(format!(
+            "{}: {}{}",
+            field_name(field),
+            go_camel(table)?,
+            go_camel(value)?
+        )),
+    }
+    let _ = writeln!(
+        out,
+        "\n// New{request_type} is a *{spec_name}* with these fields; the others are set in what it\n\
+         // returns. From 1.6.0 on.\n//\n// Rust: `client.{}`.\n\
+         func New{request_type}({}) *{request_type} {{\n\treturn &{request_type}{{{}}}\n}}",
+        start.operation,
+        parameters.join(", "),
+        sets.join(", ")
+    );
+    Ok(())
+}
+
 fn operations_file(operations: &[Operation], spec: &Spec, names: &Names) -> Result<String, String> {
     let mut out = format!(
         "{NOTICE}\n\n\
@@ -896,6 +957,9 @@ fn operations_file(operations: &[Operation], spec: &Spec, names: &Names) -> Resu
              \treturn response, nil\n\
              }}"
         );
+        if let Some(start) = starts::of(&operation.snake)? {
+            go_start(&mut out, start, &request_type, spec_name, &request)?;
+        }
         constants.push((constant, request_type.clone(), response_type.clone()));
     }
     out.push_str(

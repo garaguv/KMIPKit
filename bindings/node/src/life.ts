@@ -188,6 +188,12 @@ export class Life {
     await this.#closing;
   }
 
+  /** Runs `body`, which must not wait, with the handle, also while this waits for the calls in
+   * progress to free it; nothing once it is being freed. */
+  whileOpen(body: (handle: Pointer) => unknown): void {
+    if (this.#handle !== null) body(this.#handle);
+  }
+
   /** `close` from such a function: it does not wait for the call that waits for it. */
   closeInside(): void {
     this.#closing ??= this.#end();

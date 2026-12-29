@@ -316,6 +316,11 @@ typedef struct kmip_batch_results kmip_batch_results;
 typedef struct kmip_async_pool kmip_async_pool;
 
 /**
+ * What ends a `kmip_async_pool_open` from another thread. From 1.6.0 on.
+ */
+typedef struct kmip_async_opening kmip_async_opening;
+
+/**
  * One connection of an asynchronous pool, kept by the program for several
  * calls: what `kmip_pool_get` gives of a pool that blocks. From 1.5.0 on.
  */
@@ -2535,6 +2540,14 @@ typedef struct kmip_event {
      * on.
      */
     void *call_user;
+    /**
+     * Of a call that was cancelled (`KMIP_EVENT_CALL`, with an `error_kind` of
+     * `KMIP_STATUS_CANCELLED`): whether it is certain that nothing of it was
+     * sent, as `kmip_error_nothing_was_sent` says of its error. False: the
+     * server may have done it. In every other event it is false, and says
+     * nothing. From 1.6.0 on.
+     */
+    bool nothing_was_sent;
 } kmip_event;
 
 /**
@@ -3776,10 +3789,24 @@ size_t kmip_pool_in_use(const kmip_pool *pool_pointer);
  * of a client lent before fail with `KMIP_STATUS_CONFIGURATION`, and nothing
  * is sent. The connections nobody uses are closed now, and that of each
  * client lent when it is freed. The clients and the pool are still to be
- * freed. Closing twice does nothing. Null is accepted. From
- * 1.5.0 on.
+ * freed. Closing twice does nothing. Null is accepted. It does not wait for
+ * the calls under way: `kmip_pool_close_and_wait` does. From 1.5.0 on.
  */
 void kmip_pool_close(const kmip_pool *pool_pointer);
+
+/**
+ * `kmip_pool_close`, and waits until no request of the clients it lent is
+ * under way. It does not wait for those clients to be freed. Not to be called
+ * from a function that a request waits for (a trace, a request hook, a
+ * `kmip_transport`): it would wait for itself. Null is accepted. From 1.6.0 on.
+ */
+void kmip_pool_close_and_wait(const kmip_pool *pool_pointer);
+
+/**
+ * Whether the pool was closed (`kmip_pool_close`, `kmip_pool_close_and_wait`).
+ * True if `pool` is null. From 1.6.0 on.
+ */
+bool kmip_pool_is_closed(const kmip_pool *pool_pointer);
 
 /**
  * Closes the pool, as `kmip_pool_close` does, and frees it. No other call may
@@ -3802,9 +3829,20 @@ void kmip_reply_set(kmip_reply *reply, const uint8_t *data, size_t len);
  * Says why there is no answer: the exchange fails, also if an answer was
  * given, with `KMIP_STATUS_CONNECTION`, and the transport is closed.
  * `message` is copied, and may be null. If nothing was sent and the
- * connection is as it was, `kmip_reply_fail_unsent`.
+ * connection is as it was, `kmip_reply_fail_unsent`; to say another kind of
+ * error, `kmip_reply_fail_with`.
  */
 void kmip_reply_fail(kmip_reply *reply, const char *message);
+
+/**
+ * `kmip_reply_fail` with the kind of error the call fails with, as those of the
+ * library's own connections: `KMIP_STATUS_TIMEOUT` (the time of
+ * `limit_next_exchange` was over), `KMIP_STATUS_TLS` (the TLS handshake
+ * failed, so that nothing was sent), `KMIP_STATUS_HTTP` or
+ * `KMIP_STATUS_INVALID_RESPONSE`. Any other `status` is
+ * `KMIP_STATUS_CONNECTION`. The transport is closed. From 1.6.0 on.
+ */
+void kmip_reply_fail_with(kmip_reply *reply, kmip_status status, const char *message);
 
 /**
  * Says that nothing was sent, why, and that the connection is as it was: the
@@ -3844,7 +3882,7 @@ typedef struct kmip_transport {
      * Sends one request message (in TTLV, or in `encoding`) and leaves the
      * response, written in the same, in `reply`
      * with `kmip_reply_set`, or the reason there is none with
-     * `kmip_reply_fail`.
+     * `kmip_reply_fail` or `kmip_reply_fail_with`.
      */
     void (*exchange)(void *, const uint8_t *, size_t, kmip_reply *);
     /**
@@ -4681,10 +4719,47 @@ typedef void (*kmip_async_client_completion)(void *, kmip_status, kmip_async_cli
  * An asynchronous pool of at most `size` connections, with its thread.
  * The first connection is opened now, to agree with the server on the
  * version of KMIP: if the server cannot be reached, this is what fails.
+ *
+ * It returns when that is done. A program that must not wait calls it in
+ * another thread, and `kmip_async_pool_open` if it may have to end it.
  */
 kmip_status kmip_async_pool_new(
     const kmip_options *options,
     size_t size,
+    kmip_async_pool **pool_out,
+    kmip_error **error);
+
+/**
+ * What to give to `kmip_async_pool_open`, to free with
+ * `kmip_async_opening_free`. From 1.6.0 on.
+ */
+kmip_async_opening *kmip_async_opening_new(void);
+
+/**
+ * Ends the `kmip_async_pool_open` that was given `opening`, or that is given
+ * it later: it fails with `KMIP_STATUS_CANCELLED`, its connection closed. A
+ * pool already made is left as it is. It does not wait, and may be called from
+ * any thread, more than once. Null is accepted. From 1.6.0 on.
+ */
+void kmip_async_opening_cancel(const kmip_async_opening *opening);
+
+/**
+ * Frees what `kmip_async_opening_new` gave, once the
+ * `kmip_async_pool_open` it was given to has returned. Null is accepted. From
+ * 1.6.0 on.
+ */
+void kmip_async_opening_free(kmip_async_opening *opening);
+
+/**
+ * `kmip_async_pool_new` that another thread can end with
+ * `kmip_async_opening_cancel`; `opening` may be null. While the system looks
+ * for the address of the host it returns once the system has answered, for
+ * that cannot be interrupted. From 1.6.0 on.
+ */
+kmip_status kmip_async_pool_open(
+    const kmip_options *options,
+    size_t size,
+    const kmip_async_opening *opening,
     kmip_async_pool **pool_out,
     kmip_error **error);
 
@@ -4728,6 +4803,26 @@ size_t kmip_async_pool_in_flight(const kmip_async_pool *pool_pointer);
  * `pool` is null.
  */
 size_t kmip_async_pool_cancel(const kmip_async_pool *pool_pointer, const void *user);
+
+/**
+ * Closes the pool without waiting, and may be called from any thread, a
+ * completion function included. A request that waits for a connection, and
+ * every one given from now on, fails with `KMIP_STATUS_CONFIGURATION` and is
+ * not sent, those of the clients taken from the pool too; those under way end as they
+ * would. The connections nobody uses are closed now, and each of the others
+ * when its request ends. The pool is still to be freed, and
+ * `kmip_async_pool_free` waits for the requests under way: to close it once
+ * all that was given is answered, call only that one. Closing twice does
+ * nothing. Null is accepted. It does nothing with the pool of a client
+ * (`kmip_async_client_pool`). From 1.6.0 on.
+ */
+void kmip_async_pool_close(const kmip_async_pool *pool_pointer);
+
+/**
+ * Whether the pool was closed (`kmip_async_pool_close`), or is null; false for
+ * the pool of a client (`kmip_async_client_pool`). From 1.6.0 on.
+ */
+bool kmip_async_pool_is_closed(const kmip_async_pool *pool_pointer);
 
 /**
  * How many connections the pool may have open at once.
@@ -4881,7 +4976,8 @@ kmip_status kmip_async_pool_set_request_hook(
  * returned, closes the connections and stops the thread. Not to be called
  * on the thread of the pool: from a completion function, a trace function,
  * a request hook or a function of a `kmip_async_transport`. Null is accepted.
- * `kmip_async_pool_cancel` ends sooner what is not worth waiting for.
+ * `kmip_async_pool_cancel` ends sooner what is not worth waiting for, and
+ * `kmip_async_pool_close`, called before, what waits for a connection.
  *
  * The clients taken from the pool (`kmip_async_pool_get`) are closed too: from
  * then on their calls fail with `KMIP_STATUS_CONFIGURATION`, and nothing is
@@ -4891,8 +4987,9 @@ kmip_status kmip_async_pool_set_request_hook(
  * request that waits for one fails with `KMIP_STATUS_CONFIGURATION`, and is not sent.
  *
  * A request a `kmip_async_transport` never answers fails when its time is
- * over (120 seconds, or `kmip_call.exchange_timeout_ms`), so this does not
- * wait for ever for it, unless the call was given no limit.
+ * over (`kmip_async_transport.exchange_timeout_ms`, or that of its
+ * `kmip_call`), so this does not wait for ever for it, unless it was given no
+ * limit.
  */
 void kmip_async_pool_free(kmip_async_pool *pool);
 
@@ -4965,9 +5062,20 @@ void kmip_async_reply_set(kmip_async_reply *reply, const uint8_t *data, size_t l
  * `KMIP_STATUS_CONNECTION` and the pool closes the transport. `message` is
  * copied, and may be null. May be called inside `exchange` itself. Null is
  * accepted as `reply`, and does nothing. If nothing was sent and the
- * connection is as it was, `kmip_async_reply_fail_unsent`.
+ * connection is as it was, `kmip_async_reply_fail_unsent`; to say another kind
+ * of error, `kmip_async_reply_fail_with`.
  */
 void kmip_async_reply_fail(kmip_async_reply *reply, const char *message);
+
+/**
+ * `kmip_async_reply_fail` with the kind of error the call fails with: what
+ * `kmip_reply_fail_with` is for a client, with the same `status`. It frees
+ * `reply`. From 1.6.0 on.
+ */
+void kmip_async_reply_fail_with(
+    kmip_async_reply *reply,
+    kmip_status status,
+    const char *message);
 
 /**
  * Says that nothing was sent, why, and that the connection is as it was, and
@@ -5003,8 +5111,8 @@ typedef struct kmip_async_transport {
      * The bytes of the request live only until this function returns: what
      * is needed later is copied, and erased after, as they can carry a key
      * or a password. One request is given at a time: the next comes after
-     * the answer to this one. An exchange not answered in 120 seconds, or
-     * in the `kmip_call.exchange_timeout_ms` of the call, fails with
+     * the answer to this one. An exchange not answered in 120 seconds, in
+     * `exchange_timeout_ms`, or in the `kmip_call.exchange_timeout_ms` of the call, fails with
      * `KMIP_STATUS_TIMEOUT`, and the pool closes the transport.
      */
     void (*exchange)(void *, const uint8_t *, size_t, kmip_async_reply *);
@@ -5057,6 +5165,13 @@ typedef struct kmip_async_transport {
      * thread of the pool, and must not block. May be null.
      */
     void (*limit_next_exchange)(void *, int64_t);
+    /**
+     * How long an exchange may take if its call does not say
+     * (`kmip_call.exchange_timeout_ms`), in milliseconds. 0: the default, 120
+     * seconds. Negative: no limit. From 1.6.0 on: an earlier library does not
+     * look at it, and gives the default.
+     */
+    int64_t exchange_timeout_ms;
 } kmip_async_transport;
 
 /** A `kmip_async_transport` with nothing set. */
@@ -5437,6 +5552,22 @@ kmip_status kmip_respond_with(
     kmip_error **error);
 
 /**
+ * `kmip_respond_with`, with the most items of the request too:
+ * `max_message_items`, counting each structure and each field, as that of
+ * `kmip_listener_options`; 0 is the default. From 1.6.0 on.
+ */
+kmip_status kmip_respond_within(
+    const kmip_handler *handler_pointer,
+    kmip_bytes request,
+    const int64_t *time_stamp,
+    size_t max_message_size,
+    size_t max_depth,
+    size_t max_message_items,
+    kmip_buffer *reply,
+    uint32_t *role,
+    kmip_error **error);
+
+/**
  * Where servers connect to: what `kmip_listener_bind` needs to know.
  */
 typedef struct kmip_listener_options {
@@ -5650,6 +5781,16 @@ typedef struct kmip_listener_options {
 #else
 #define KMIP_LISTENER_OPTIONS_INIT { .size = sizeof(kmip_listener_options) }
 #endif
+
+/**
+ * The socket of the connection, for an option of it that this library has no
+ * setting for: a file descriptor or, on Windows, a `SOCKET`. It is the
+ * library's: it is not closed, read nor written, and is not used once
+ * `incoming` is freed or given to `kmip_incoming_handshake`. A time limit set on
+ * it is that of the whole connection (`timeout_ms`). -1 if `incoming` is null.
+ * From 1.6.0 on.
+ */
+int64_t kmip_incoming_socket(const kmip_incoming *incoming);
 
 /**
  * Starts listening.
@@ -7327,7 +7468,8 @@ typedef struct kmip_probe_options {
      * `signature_algorithms`, `crl_*`, `minimum_tls_version`, `maximum_tls_version`), the waiting (`timeout_ms`,
      * `connect_timeout_ms`, `exchange_timeout_ms`), `username`,
      * `password` and `credentials`, `https_path`, `max_message_size`, `max_depth`,
-     * `max_message_items`, and in
+     * `max_message_items`, `connection` (from 1.6.0 on: `KMIP_CONNECTION_PER_REQUEST`
+     * for a server that closes the connection after its answer), and in
      * `versions` the versions of KMIP to measure (none: every one the server answers in), or
      * in `version` the only one, whatever `versions` says. The probe opens
      * every connection and tries every setting itself, so any other field

@@ -281,6 +281,29 @@ do In KMIP 3.0, over a transport of the program, gives the Reference `k1` to ret
 then The first message of each names the object by a Reference, `k1`. The envelope says the same of its key.
 data 30820122300d06092a864886f70d01010105000382010f003082010a0282010100ad280de87bf7bdfefe0ea867631850e652ea7e8879c14ac03876234e2d463e3e6a7362ebc2c60132e7ba19f5284e325e7fcbf27e4003e09a883e1ec86bc68ff2dcf5bb8a5e583c13ba4f5793eda115094b8dc5358373b09edf950ea6b075ee21048a13b59fc274a38b4b83e197770c3e44775e4541ff359151a0a083caedaa5781b55e8d5aaba647aca09682e83ae302f675fecd4607984df3ca9b08e0ba005583ae56b98045a6b83fb9bf1aed6943a6b043c318f0b298a945c9c62eee47ae8bae70ba6e455713422589717a47c964b3209b9db772c05c7944e0a8c06b6aad69ff357b3b2ca0ecca42fa0953f137482a7ece849e473067e37ba9fc78d6edd8450203010001
 
+case transport_that_says_its_error
+row The kind of error of a transport of the program
+server none
+do For each line, sends a request over a transport of the program that fails with the error of the library of the kind of the line and the words `the tunnel is gone`; and then with an asynchronous pool over one.
+then Both fail with that kind and say the words.
+data timeout
+data tls
+data http
+data invalid_response
+data connection
+
+case async_transport_with_a_time_of_its_own
+row The time of an exchange of an asynchronous transport of the program
+server none
+do Sends a request with an asynchronous pool over a transport of the program that says 50 milliseconds as the time of an exchange, and never answers.
+then It fails with the kind Timeout in less than 20 seconds.
+
+case trace_of_a_cancelled_call
+row Whether a cancelled call was sent, in the trace
+server none
+do With an asynchronous pool over a transport of the program that never answers, cancels a request in its request hook; and then another, once the transport has it.
+then The trace is told of each as one call that was cancelled. It says of the first that nothing was sent, and does not say it of the second.
+
 case retry_without_a_wait
 row The attempts of a retry, without a wait between them
 server none
@@ -460,6 +483,13 @@ then The first connects, whatever version of OpenSSL there is. The second is a T
 
 # Listeners.
 
+case respond_to_so_many_items
+row Limits of the size, the depth and the items of a message
+server none
+do Answers the request of the line, a Discover Versions of 9 items (`respond`), with 2 as its most items, and then saying none.
+then The first answer is a failure whose text has `item limit`; the second is not.
+data 42007801000000604200770100000038420069010000002042006a0200000004000000020000000042006b0200000004000000010000000042000d0200000004000000010000000042000f010000001842005c05000000040000001e000000004200790100000000
+
 case listener_that_reads_what_it_cannot
 row The encoding of each request of a listener over HTTPS
 server test
@@ -469,8 +499,8 @@ then With the option each of the first two is an error for the program, which re
 case listener_behind_a_balancer
 row Reading what comes before the TLS handshake
 server test
-do Connects to a listener over HTTPS, sends the 28 bytes of a header of version 2 of the PROXY protocol, makes the TLS handshake and posts a request. Then sends four bytes of that header and closes; and sends it a byte each 50 milliseconds, to a listener whose handshake may take 300.
-then The program reads 16 bytes, and then as many as those say, before the handshake; the request is answered. The second is a lost connection, and the third a time that is over.
+do Connects to a listener over HTTPS, sends the 28 bytes of a header of version 2 of the PROXY protocol, makes the TLS handshake and posts a request. The program asks for the socket of the connection before that handshake. Then sends four bytes of that header and closes; and sends it a byte each 50 milliseconds, to a listener whose handshake may take 300.
+then The program reads 16 bytes, and then as many as those say, before the handshake; the request is answered. The socket is one of the port of the listener, or where the platform cannot ask it that, a number that is not negative. The second is a lost connection, and the third a time that is over.
 
 case listener_whose_client_comes_back
 row A client that comes back to a listener and offers it a TLS session
@@ -501,6 +531,25 @@ row Limits of the size, the depth and the items of a message
 server test
 do Posts a request in TTLV to a listener over HTTPS with 2 as the most items of a request, and the same to one that says none.
 then Both are answered. The program is told of the message by the second one only.
+
+case shortcut_of_each_operation
+row Each common request from the few values it needs
+server none
+except c 2
+do For each line starts its operation with the values that its payload has, but for what the shortcut fills by itself (an Object Type, the Put Function), and sends it over a transport of the program in KMIP 3.0. Python and Node.js, whose methods take every field, are given that too.
+then The payload that is sent is the one of the line.
+data hash 420079010000002842002b0100000010420038050000000400000006000000004200c208000000036162630000000000
+data check 42007901000000104200940c000000016b00000000000000
+data encapsulate 42007901000000104200940c000000016b00000000000000
+data derive_key 4200790100000050420057050000000400000007000000004200940c000000016b00000000000000420031050000000400000003000000004200320100000010420030080000000164000000000000004201250100000000
+data import 42007901000000504200940c000000016b00000000000000420057050000000400000001000000004201250100000000420013010000002042001d0500000004000000010000000042001e08000000036465720000000000
+data put 42007901000000484200940c000000016b0000000000000042007005000000040000000100000000420013010000002042001d0500000004000000010000000042001e08000000036465720000000000
+data create_split_key 42007901000000484200570500000004000000050000000042008b0200000004000000030000000042008c0200000004000000020000000042008a050000000400000001000000004201250100000000
+data query 420079010000001042007405000000040000000100000000
+data adjust_attribute 42007901000000304200940c000000016b0000000000000042013b0500000004004200960000000042015805000000040000000100000000
+data interop 42007901000000204201600500000004000000010000000042016107000000026d31000000000000
+data get_usage_allocation 42007901000000204200940c000000016b0000000000000042009603000000080000000000000005
+data ping 4200790100000000
 
 # Pools.
 
@@ -557,6 +606,24 @@ server any
 verify client-cancel Cancel: the pool goes on after it
 do With an asynchronous pool of 1 connection, starts 6 Discover Versions, cancels 3 of them, one yes and one no, and waits for all. Then sends another.
 then Each that was cancelled ended as the language ends what is cancelled, and never as out of time, or has its answer if that came first. The others and the last one have their answers. Then no connection is in use.
+
+case pool_closed_at_once
+row Closing a pool without waiting, or waiting
+server test
+do Sends a request with a pool of 1 connection whose request hook waits, and meanwhile closes the pool without waiting. Then the same with another pool, which it closes waiting, and lets the hook go on 200 milliseconds after.
+then The first close returns with the request under way; the pool says that it is closed, and another request with it is the error of what is closed. The second returns once the request has ended. Both requests are answered.
+
+case async_pool_closed_at_once
+row Closing a pool without waiting, or waiting
+server none
+do Gives two requests to an asynchronous pool over a transport of the program that answers when it is told to, and with the first in the transport closes the pool without waiting; then the transport answers. Then the same with another pool, which it closes waiting.
+then The first pool says that it is closed, the request that waited for the connection is not sent and is the error of what is closed, and the other is answered. With the second pool both are answered before it is closed.
+
+case async_pool_opening_that_is_ended
+row Opening an asynchronous pool without holding the thread, and ending it
+server none
+do Opens an asynchronous pool, with 60 seconds for each time limit, to a port of 127.0.0.1 where somebody listens and never says anything, and ends the opening after 200 milliseconds.
+then It ends in less than 20 seconds, as the language ends what is cancelled.
 
 case async_pool_says_its_version
 row The version an asynchronous pool speaks
@@ -754,6 +821,12 @@ server test
 file crates/kmipkit-probe/tests/scenarios
 do Probes the server of each scenario.
 then The result is the one of the scenario, and the server is left as it was.
+
+case probe_with_a_connection_for_each_request
+row Measuring what a server needs
+server none
+do Probes port 1 of 127.0.0.1, where nobody listens, with a connection for each request; and then with a setting that is not for a probe, the names of masks.
+then The first is a probe that found no server. The second is an error of the program, which names the setting; in Rust there is no such setting.
 
 # Crypto-agility.
 

@@ -127,7 +127,11 @@ public:
     /// The handle; throws if it is closed.
     [[nodiscard]] auto* handle() const {
         auto* open = state_->handle.load();
-        if (open == nullptr) {
+        bool closed = open == nullptr;
+        if constexpr (requires { state_->pool; }) {
+            closed = closed || (state_->pool && state_->pool->closing);
+        }
+        if (closed) {
             throw_closed(State::kName);
         }
         return open;
@@ -249,6 +253,8 @@ struct PoolFunctions {
 
 struct AsyncPoolState : SharedState<kmip_async_pool> {
     std::mutex freeing;
+    /// Whether a thread of its own is closing it (`close_now`): who destroys the pool does not wait.
+    std::atomic<bool> left{false};
     std::unique_ptr<AsyncTransport> transport;
     std::mutex functions_mutex;
     PoolFunctions functions;

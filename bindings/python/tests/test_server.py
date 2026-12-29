@@ -7,6 +7,7 @@ import asyncio
 import contextlib
 import dataclasses
 import gc
+import os
 import pathlib
 import signal
 import socket
@@ -1377,6 +1378,8 @@ def test_common_listener_behind_a_balancer(
         posting = threading.Thread(target=lambda: said.append(servers.posts(port, what)))
         posting.start()
         incoming = listener.incoming()
+        with socket.socket(fileno=os.dup(incoming.fileno())) as tcp:
+            assert tcp.getsockname()[1] == port
         assert incoming.read_exactly(0) == b""
         with pytest.raises((ValueError, OverflowError)):
             incoming.read_exactly(-1)
@@ -1393,8 +1396,42 @@ def test_common_listener_behind_a_balancer(
             incoming.close()
         with pytest.raises(kmipkit.ClosedError):
             incoming.read_exactly(1)
+        with pytest.raises(kmipkit.ClosedError):
+            incoming.fileno()
         posting.join(30)
         assert said == [answers]
+
+
+@pytest.mark.parametrize("waits", [False, True])
+def test_common_pool_closed_at_once(servers: Servers, waits: bool) -> None:
+    asked, goes_on = threading.Event(), threading.Event()
+
+    def hook(message: Item) -> kmipkit.Send:
+        asked.set()
+        assert goes_on.wait(30)
+        return kmipkit.Send()
+
+    pool = Pool(options(servers, request_hook=hook), 1)
+    answers: list[object] = []
+    client = pool.get()
+    sending = threading.Thread(target=lambda: answers.append(client.discover_versions()))
+    sending.start()
+    assert asked.wait(30)
+    if waits:
+        threading.Timer(0.2, goes_on.set).start()
+        pool.close()
+        assert goes_on.is_set()
+    else:
+        pool.close_now()
+        assert sending.is_alive() and not answers
+    assert pool.closed
+    for refused in (pool.get, client.discover_versions):
+        with pytest.raises(kmipkit.ClosedError):
+            refused()
+    goes_on.set()
+    sending.join(30)
+    assert len(answers) == 1
+    pool.close()
 
 
 @pytest.mark.parametrize("session", ["ticket-1.3", "ticket-1.2", "id-1.2"])

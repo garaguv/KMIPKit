@@ -27,7 +27,7 @@ package io.github.kmipkit;
  * <p>{@link AsyncShortcuts} has the same on an {@link AsyncPool}; a
  * {@link Pool} lends {@link Client}s, which have these.
  */
-public sealed interface Shortcuts permits Client {
+public sealed interface Shortcuts extends OperationShortcuts permits Client {
     /**
      * Sends a request with what {@code call} adds to it and waits for the
      * answer ({@link Client#send(Request, Call)}).

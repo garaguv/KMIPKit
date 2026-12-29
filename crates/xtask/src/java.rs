@@ -22,6 +22,7 @@ use crate::codegen::Spec;
 use crate::ffi;
 use crate::ffi_header;
 use crate::ident;
+use crate::starts;
 
 const HEADER: &str = "crates/kmipkit-ffi/include/kmipkit.h";
 const OPERATIONS_HEADER: &str = "crates/kmipkit-ffi/include/kmipkit_operations.h";
@@ -212,6 +213,14 @@ fn generate(root: &Path) -> Result<Vec<(String, String)>, String> {
     files.push((
         "AsyncOperations.java".into(),
         operations_interface(&operations, true),
+    ));
+    files.push((
+        "OperationShortcuts.java".into(),
+        operation_shortcuts(&operations, false)?,
+    ));
+    files.push((
+        "AsyncOperationShortcuts.java".into(),
+        operation_shortcuts(&operations, true)?,
     ));
     let types = ffi::load_types(root)?;
     for each in &types {
@@ -2669,6 +2678,130 @@ fn operations_interface(operations: &[Operation], asynchronous: bool) -> String 
     }
     out.push_str("}\n");
     out
+}
+
+/// `OperationShortcuts` or `AsyncOperationShortcuts`: the starts of the Rust
+/// client that `Shortcuts` does not have ([`starts`]).
+fn operation_shortcuts(operations: &[Operation], asynchronous: bool) -> Result<String, String> {
+    let (prefix, returns, by, owner) = if asynchronous {
+        (
+            "Async",
+            "CompletableFuture<R>",
+            "AsyncShortcuts",
+            "AsyncPool",
+        )
+    } else {
+        ("", "R", "Shortcuts", "Client")
+    };
+    let mut imports = vec![
+        "io.github.kmipkit.spec.ObjectType",
+        "io.github.kmipkit.spec.PutFunction",
+        "java.util.List",
+    ];
+    if asynchronous {
+        imports.push("java.util.concurrent.CompletableFuture");
+    }
+    let mut out = file_start(&imports, PACKAGE);
+    let _ = writeln!(
+        out,
+        "/**\n * The shortcuts of the operations that {{@link {by}}} has no class for: each takes\n \
+         * what the Rust client's call of the same name takes, and gives an\n \
+         * {{@link OperationCall}}, whose {{@code with}} sets any other field:\n \
+         * {{@code client.check(id).with(request -> request.leaseTime(60)).send()}}.\n \
+         * docs/java/shortcuts.md has the list. From 1.6.0 on.\n */\n\
+         public sealed interface {prefix}OperationShortcuts permits {by} {{\n    \
+         /**\n     * {{@link {owner}#send(Request, Call)}}.\n     *\n     \
+         * @param <R> the response of the operation\n     * @param request the request\n     \
+         * @param call what it is sent with, or null\n     * @return the response\n     */\n    \
+         <R extends Response> {returns} send(Request<R> request, Call call);\n\n    \
+         /**\n     * {{@link {owner}#validateRequest(Request, Call)}}.\n     *\n     \
+         * @param request the request\n     * @param call what it would be sent with, or null\n     */\n    \
+         void validateRequest(Request<?> request, Call call);\n\n    \
+         /**\n     * {{@link {owner}#previewRequest(Request, Call)}}.\n     *\n     \
+         * @param request the request\n     * @param call what it would be sent with, or null\n     \
+         * @return the message as text\n     */\n    \
+         String previewRequest(Request<?> request, Call call);\n"
+    );
+    for operation in operations {
+        let Some(start) = starts::of(&operation.snake)? else {
+            continue;
+        };
+        let class = operation.request_class();
+        let mut taken = Vec::new();
+        for name in start.takes {
+            let field = operation.request.fields.iter().find(|f| f.name == *name);
+            let field = field.ok_or_else(|| format!("{}: no field {name}", operation.snake))?;
+            let parameter = lower_camel(starts::parameter(&operation.snake, name));
+            let given = |java: &str, value: String| (parameter.clone(), java.to_string(), value);
+            taken.push(match field.kind {
+                Kind::Ids if (operation.snake.as_str(), *name) == starts::ONE => vec![
+                    given("String", format!("List.of(Id.of({parameter}))")),
+                    given("Id", format!("List.of({parameter})")),
+                ],
+                Kind::Id => vec![
+                    given("String", format!("Id.of({parameter})")),
+                    given("Id", format!("Starts.required({parameter})")),
+                ],
+                Kind::Data => vec![
+                    given("byte[]", format!("Starts.data({parameter})")),
+                    given("OperationData", parameter.clone()),
+                ],
+                Kind::Item if *name == "attribute_reference" => {
+                    ["int", "VendorAttributeName", "Item"]
+                        .map(|java| given(java, format!("Starts.attributeReference({parameter})")))
+                        .to_vec()
+                }
+                kind => vec![given(kind.java(), parameter.clone())],
+            });
+        }
+        let fills = match start.fills {
+            None => String::new(),
+            Some((field, starts::Fill::TypeOf(object))) => format!(
+                "\n            .{}(Starts.objectTypeOf({}))",
+                lower_camel(field),
+                lower_camel(object)
+            ),
+            Some((field, starts::Fill::Value(table, value))) => format!(
+                "\n            .{}({}.{})",
+                lower_camel(field),
+                ident::camel(table, table)?,
+                screaming(value)
+            ),
+        };
+        for given in starts::choices(&taken) {
+            let mut docs = format!(
+                "    /**\n     * Starts <em>{}</em>.\n     *\n",
+                operation.title
+            );
+            let mut sets = String::new();
+            let mut parameters = Vec::new();
+            for ((parameter, java, value), name) in given.iter().zip(start.takes) {
+                let _ = writeln!(
+                    docs,
+                    "     * @param {parameter} {{@link {class}#{}}}",
+                    lower_camel(name)
+                );
+                let _ = write!(sets, "\n            .{}({value})", lower_camel(name));
+                parameters.push(format!("{java} {parameter}"));
+            }
+            docs.push_str("     * @return the shortcut, to refine and {@code send()}\n     */\n");
+            let result = if asynchronous {
+                format!("CompletableFuture<{}>", operation.response_class())
+            } else {
+                operation.response_class()
+            };
+            let _ = write!(
+                out,
+                "\n{docs}    default OperationCall<{class}, {result}> {}({}) {{\n        \
+                 return new OperationCall<>(new {class}(){sets}{fills},\n            \
+                 new Shortcut.Via<>(this::send, this::validateRequest, this::previewRequest));\n    }}\n",
+                operation.method(),
+                parameters.join(", "),
+            );
+        }
+    }
+    out.push_str("}\n");
+    Ok(out)
 }
 
 // ---------------------------------------------------------------------------

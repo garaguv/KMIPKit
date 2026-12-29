@@ -8,6 +8,7 @@
 #include <array>
 #include <atomic>
 #include <cstddef>
+#include <future>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -38,6 +39,11 @@ AsyncPool& AsyncPool::operator=(AsyncPool&& other) noexcept {
 }
 
 AsyncPool::~AsyncPool() noexcept {
+#ifndef KMIP_NO_ASYNC
+    if (state_ && state_->left) {
+        return;
+    }
+#endif
     try {
         close();
     } catch (...) {
@@ -63,7 +69,10 @@ namespace {
 
 } // namespace
 
-AsyncPool AsyncPool::open(const ClientOptions&, std::size_t) { throw_no_async(); }
+AsyncPool AsyncPool::open(const ClientOptions&, std::size_t, std::stop_token) { throw_no_async(); }
+std::future<AsyncPool> AsyncPool::open_async(ClientOptions, std::size_t, std::stop_token) {
+    throw_no_async();
+}
 AsyncPool AsyncPool::over(std::unique_ptr<AsyncTransport>, std::optional<Version>) {
     throw_no_async();
 }
@@ -79,8 +88,10 @@ AsyncReply::AsyncReply(std::shared_ptr<detail::AsyncReplyState> state) noexcept
     : state_(std::move(state)) {}
 void AsyncReply::set(std::span<const std::uint8_t>) const noexcept {}
 void AsyncReply::fail(std::string_view) const {}
+void AsyncReply::fail(ErrorKind, std::string_view) const {}
 void AsyncReply::fail_unsent(std::string_view) const {}
 void AsyncPool::close() {}
+void AsyncPool::close_now() {}
 bool AsyncPool::is_open() const noexcept { return false; }
 Version AsyncPool::version() const { throw_no_async(); }
 std::optional<TlsDetails> AsyncPool::tls_details() const { throw_no_async(); }
@@ -175,6 +186,9 @@ struct AsyncReplyState {
     /// The reply, for the first that asks; C takes null from the others.
     [[nodiscard]] kmip_async_reply* take() noexcept { return reply.exchange(nullptr); }
     void fail(const char* why) noexcept { kmip_async_reply_fail(take(), why); }
+    void fail(ErrorKind kind, const char* why) noexcept {
+        kmip_async_reply_fail_with(take(), static_cast<kmip_status>(kind), why);
+    }
     void fail_unsent(const char* why) noexcept {
         kmip_async_reply_fail_unsent(take(), why);
     }
@@ -196,6 +210,12 @@ void AsyncReply::set(std::span<const std::uint8_t> response) const noexcept {
 void AsyncReply::fail(std::string_view why) const {
     if (state_) {
         state_->fail(std::string(why).c_str());
+    }
+}
+
+void AsyncReply::fail(ErrorKind kind, std::string_view why) const {
+    if (state_) {
+        state_->fail(kind, std::string(why).c_str());
     }
 }
 
@@ -228,7 +248,7 @@ extern "C" void async_exchange_trampoline(
         if (const char* why = detail::not_sent(ex)) {
             reply->fail_unsent(why);
         } else {
-            reply->fail(ex.what());
+            reply->fail(detail::kind_of(ex), ex.what());
         }
     } catch (...) {
         reply->fail("the transport threw an unknown exception");
@@ -559,11 +579,45 @@ void AsyncPool::close() {
     transport = std::move(state->transport);
 }
 
+void AsyncPool::close_now() {
+    const auto state = state_;
+    if (!state) {
+        return;
+    }
+    {
+        const detail::Share pool(state);
+        state->closing = true;
+        if (pool.handle() != nullptr) {
+            kmip_async_pool_close(pool.handle());
+        }
+    }
+    // shortcut: as in `let_go`, a program that ends at once may end before that thread.
+    std::thread([state] { AsyncPool(state).close(); }).detach();
+    state->left = true;
+}
+
 bool AsyncPool::is_open() const noexcept {
     return detail::Share(state_).handle() != nullptr;
 }
 
-AsyncPool AsyncPool::open(const ClientOptions& options, std::size_t size) {
+std::future<AsyncPool> AsyncPool::open_async(
+    ClientOptions options, std::size_t size, std::stop_token stop) {
+    std::promise<AsyncPool> promise;
+    auto future = promise.get_future();
+    std::thread(
+        [promise = std::move(promise), options = std::move(options), size,
+            stop = std::move(stop)]() mutable {
+            try {
+                promise.set_value(open(options, size, std::move(stop)));
+            } catch (...) {
+                promise.set_exception(std::current_exception());
+            }
+        })
+        .detach();
+    return future;
+}
+
+AsyncPool AsyncPool::open(const ClientOptions& options, std::size_t size, std::stop_token stop) {
     check_abi();
     auto state = new_state(options.trace, options.request_hook);
     detail::Arena arena;
@@ -576,7 +630,12 @@ AsyncPool AsyncPool::open(const ClientOptions& options, std::size_t size) {
         c_opts.request_hook = &async_hook_trampoline;
     }
     kmip_error* err = nullptr;
-    const kmip_status st = kmip_async_pool_new(&c_opts, size, &state->handle, &err);
+    const detail::Owned<kmip_async_opening, kmip_async_opening_free> opening(
+        kmip_async_opening_new());
+    const std::stop_callback ending(
+        std::move(stop), [&opening] { kmip_async_opening_cancel(opening.get()); });
+    const kmip_status st =
+        kmip_async_pool_open(&c_opts, size, opening.get(), &state->handle, &err);
     if (st != KMIP_STATUS_OK) {
         detail::throw_error(st, err);
     }
@@ -602,6 +661,7 @@ AsyncPool AsyncPool::over(
     detail::say_carried(c_transport, *state->transport);
     c_transport.tls_details = &async_tls_trampoline;
     c_transport.limit_next_exchange = &async_limit_trampoline;
+    c_transport.exchange_timeout_ms = state->transport->exchange_timeout().count();
 
     kmip_error* err = nullptr;
     const kmip_status st = kmip_async_pool_over(

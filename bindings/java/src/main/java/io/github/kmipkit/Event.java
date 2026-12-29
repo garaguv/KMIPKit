@@ -1,6 +1,7 @@
 package io.github.kmipkit;
 
 import static java.lang.foreign.ValueLayout.ADDRESS;
+import static java.lang.foreign.ValueLayout.JAVA_BOOLEAN;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
 import static java.lang.foreign.ValueLayout.JAVA_LONG;
 import static java.lang.foreign.ValueLayout.JAVA_SHORT;
@@ -34,6 +35,10 @@ import java.lang.foreign.MemorySegment;
  *     succeeded ({@link EventKind#CALL}); from 1.2.0 on
  * @param resultReason the server's Result Reason as KMIP names it
  *     ({@code Item Not Found}), or null ({@link EventKind#CALL}); from 1.2.0 on
+ * @param nothingWasSent of a call that was cancelled ({@link EventKind#CALL},
+ *     with {@link ErrorKind#CANCELLED}), whether it is certain that nothing of
+ *     it was sent: false if the server may have done it. In every other event
+ *     it is false, and says nothing. From 1.6.0 on
  */
 @SuppressWarnings("restricted")
 public record Event(
@@ -50,7 +55,8 @@ public record Event(
         String operation,
         long durationMicros,
         ErrorKind errorKind,
-        String resultReason) {
+        String resultReason,
+        boolean nothingWasSent) {
 
     private static final long KIND = Layouts.offset(Structs.KMIP_EVENT, "kind");
     private static final long TEXT = Layouts.offset(Structs.KMIP_EVENT, "text");
@@ -67,6 +73,7 @@ public record Event(
     private static final long DURATION = Layouts.offset(Structs.KMIP_EVENT, "duration_us");
     private static final long ERROR_KIND = Layouts.offset(Structs.KMIP_EVENT, "error_kind");
     private static final long RESULT_REASON = Layouts.offset(Structs.KMIP_EVENT, "result_reason");
+    private static final long NOTHING_WAS_SENT = Layouts.offset(Structs.KMIP_EVENT, "nothing_was_sent");
     private static final long CALL_USER = Layouts.offset(Structs.KMIP_EVENT, "call_user");
 
     /**
@@ -87,6 +94,31 @@ public record Event(
             int port, int attempt, int attempts, String error, String hint) {
         this(kind, text, message, elapsedMicros, host, port, attempt, attempts, error, hint,
             null, 0, null, null);
+    }
+
+    /**
+     * An event with the fields it had before 1.6.0: {@link #nothingWasSent} is false.
+     *
+     * @param kind what happened
+     * @param text the event as text
+     * @param message the message sent or received
+     * @param elapsedMicros how long the server took
+     * @param host where it connects again
+     * @param port where it connects again
+     * @param attempt which attempt this is
+     * @param attempts how many attempts there may be
+     * @param error the error
+     * @param hint what may fix it
+     * @param operation the operation of the call
+     * @param durationMicros how long the call took, or waited
+     * @param errorKind the kind of error the call failed with
+     * @param resultReason the server's Result Reason
+     */
+    public Event(EventKind kind, String text, String message, long elapsedMicros, String host,
+            int port, int attempt, int attempts, String error, String hint, String operation,
+            long durationMicros, ErrorKind errorKind, String resultReason) {
+        this(kind, text, message, elapsedMicros, host, port, attempt, attempts, error, hint,
+            operation, durationMicros, errorKind, resultReason, false);
     }
 
     /** The kind; one this binding does not know is {@link EventKind#OTHER}, not lost. */
@@ -124,7 +156,8 @@ public record Event(
             Read.cText(event.get(ADDRESS, OPERATION)),
             event.get(JAVA_LONG, DURATION),
             errorKind == 0 ? null : ErrorKind.of(errorKind),
-            Read.cText(event.get(ADDRESS, RESULT_REASON)));
+            Read.cText(event.get(ADDRESS, RESULT_REASON)),
+            event.get(JAVA_BOOLEAN, NOTHING_WAS_SENT));
     }
 
     /** The {@code user} of the request of an asynchronous pool the event is of; 0 if none is said. */

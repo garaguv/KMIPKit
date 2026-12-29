@@ -1652,12 +1652,15 @@ kmip_async_poll	AsyncPool.poll
 kmip_async_pool_add_credential	AsyncPool.addCredential
 kmip_async_pool_add_vendor	AsyncPool.addVendor
 kmip_async_pool_cancel	CompletableFuture.cancel
+kmip_async_pool_close	AsyncPool.close()
 kmip_async_pool_copy_tls_details	AsyncPool.tlsDetails()
 kmip_async_pool_get	AsyncPool.get()
 kmip_async_pool_idle	AsyncPool.idle()
 kmip_async_pool_in_flight	AsyncPool.inFlight()
 kmip_async_pool_in_use	AsyncPool.inUse()
+kmip_async_pool_is_closed	AsyncPool.isClosed()
 kmip_async_pool_new	AsyncPool.open
+kmip_async_pool_open	AsyncPool.open
 kmip_async_pool_over	AsyncPool.over
 kmip_async_pool_remove_credential	AsyncPool.removeCredential
 kmip_async_pool_set_request_hook	AsyncPool.setRequestHook
@@ -1696,6 +1699,7 @@ kmip_async_signature_verify	AsyncPool.signatureVerify
 kmip_async_transport	AsyncTransport
 kmip_async_transport.close	AsyncTransport.close()
 kmip_async_transport.encoding	AsyncTransport.encoding()
+kmip_async_transport.exchange_timeout_ms	AsyncTransport.exchangeTimeout()
 kmip_async_transport.limit_next_exchange	AsyncTransport.limitNextExchange
 kmip_async_transport.tls_details	AsyncTransport.tlsDetails()
 kmip_async_validate	AsyncPool.validate
@@ -2066,6 +2070,7 @@ kmip_event.hint	Event.hint()
 kmip_event.host	Event.host()
 kmip_event.kind	Event.kind()
 kmip_event.message	Event.message()
+kmip_event.nothing_was_sent	Event.nothingWasSent()
 kmip_event.operation	Event.operation()
 kmip_event.port	Event.port()
 kmip_event.result_reason	Event.resultReason()
@@ -2115,6 +2120,7 @@ kmip_import_response	ImportResponse
 kmip_incoming_handshake	Incoming.handshake()
 kmip_incoming_peer	Incoming.peer()
 kmip_incoming_read_exactly	Incoming.readExactly
+kmip_incoming_socket	Incoming.socket()
 kmip_interop	Client.interop
 kmip_interop_request	InteropRequest
 kmip_interop_response	InteropResponse
@@ -2321,6 +2327,7 @@ kmip_pool_close	Pool.close()
 kmip_pool_get	Pool.get()
 kmip_pool_idle	Pool.idle()
 kmip_pool_in_use	Pool.inUse()
+kmip_pool_is_closed	Pool.isClosed()
 kmip_pool_new	Pool.open
 kmip_pool_send_with	Pool.send
 kmip_pool_size	Pool.size()

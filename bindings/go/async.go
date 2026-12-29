@@ -51,6 +51,9 @@ type AsyncPool struct {
 	mu sync.RWMutex
 	// held is nil once the pool is closed.
 	held *asyncHeld
+	// stopped is whether CloseNow was called: held is there until its requests
+	// end.
+	stopped bool
 	// closing makes a second Close wait for the first.
 	closing sync.Mutex
 	// transport is that of an AsyncPoolOver.
@@ -119,6 +122,17 @@ func (p *AsyncPool) number() C.uintptr_t { return C.uintptr_t(uintptr(unsafe.Poi
 // its thread. The first connection is opened now, to agree with the server
 // on the version of KMIP: if the server cannot be reached, this fails.
 func NewAsyncPool(options *Options, size int) (*AsyncPool, error) {
+	return NewAsyncPoolContext(context.Background(), options, size)
+}
+
+// NewAsyncPoolContext is NewAsyncPool until ctx ends: then it fails with an error
+// of kind StatusCancelled, in which errors.Is finds that of ctx. While the system
+// looks for the address of the host, it returns once the system has answered. The
+// pool does not keep ctx. From 1.6.0 on.
+func NewAsyncPoolContext(ctx context.Context, options *Options, size int) (*AsyncPool, error) {
+	if err := ended(ctx); err != nil {
+		return nil, err
+	}
 	a := newArena()
 	defer a.free()
 	c, handles := a.options(options)
@@ -130,9 +144,24 @@ func NewAsyncPool(options *Options, size int) (*AsyncPool, error) {
 	C.kmipkit_go_async_options(c)
 	var pool *C.kmip_async_pool
 	var failure *C.kmip_error
-	if status := C.kmip_async_pool_new(c, cSize, &pool, &failure); status != C.KMIP_STATUS_OK {
+	opening := C.kmip_async_opening_new()
+	cancelled := make(chan struct{})
+	stop := context.AfterFunc(ctx, func() {
+		C.kmip_async_opening_cancel(opening)
+		close(cancelled)
+	})
+	status := C.kmip_async_pool_open(c, cSize, opening, &pool, &failure)
+	if !stop() {
+		<-cancelled
+	}
+	C.kmip_async_opening_free(opening)
+	if status != C.KMIP_STATUS_OK {
 		handles.delete()
-		return nil, newError(status, failure)
+		err := newError(status, failure)
+		if err.Kind == StatusCancelled {
+			err.cause = ctx.Err()
+		}
+		return nil, err
 	}
 	p := newAsyncPool(pool, handles)
 	return p, nil
@@ -158,7 +187,7 @@ func (p *AsyncPool) WithContext(ctx context.Context) *AsyncPool {
 // A call that starts meanwhile fails. Closing twice does nothing. It fails,
 // and closes nothing, if a function the pool calls (its trace, its request
 // hook, its transport) calls it, or a handler of the logs in the
-// middle of a line: it could wait for itself.
+// middle of a line: it could wait for itself. CloseNow does not wait.
 func (p *AsyncPool) Close() error {
 	p = original(p.self, p)
 	if p.from != nil {
@@ -186,12 +215,31 @@ func (p *AsyncPool) Close() error {
 	return nil
 }
 
+// CloseNow is Close without waiting, and may be called from anywhere. The
+// requests under way end as they would, and what the pool has is freed then, in
+// another goroutine; those that wait for a connection fail with an error of kind
+// StatusConfiguration, and are not sent; those made from now on, with ErrClosed.
+// A Close after it waits. From 1.6.0 on.
+func (p *AsyncPool) CloseNow() {
+	p = original(p.self, p)
+	p.mu.Lock()
+	p.stopped = true
+	p.mu.Unlock()
+	// Not alone with the lock: a handler of the logs may use the pool.
+	p.mu.RLock()
+	if p.held != nil {
+		C.kmip_async_pool_close(p.held.pool)
+	}
+	p.mu.RUnlock()
+	go func() { _ = p.Close() }()
+}
+
 // Closed is whether it is closed, or being closed. From 1.3.0 on.
 func (p *AsyncPool) Closed() bool {
 	p = original(p.self, p)
 	p.mu.RLock()
 	defer p.mu.RUnlock()
-	return p.held == nil
+	return p.held == nil || p.stopped
 }
 
 // Version is the version of KMIP the pool speaks.
@@ -252,7 +300,7 @@ func (p *AsyncPool) with(f func(pool *C.kmip_async_pool) error) error {
 	p = original(p.self, p)
 	p.mu.RLock()
 	defer p.mu.RUnlock()
-	if p.held == nil {
+	if p.held == nil || p.stopped {
 		return p.closed()
 	}
 	return f(p.held.pool)

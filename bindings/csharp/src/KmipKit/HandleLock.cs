@@ -228,6 +228,35 @@ internal sealed class HandleLock
     }
 
     /// <summary>
+    /// Refuses new calls, and runs <paramref name="tell"/> with the handle if nobody has freed it. It does not wait for
+    /// the calls under way.
+    /// </summary>
+    internal void Stop(Action<nint> tell)
+    {
+        nint handle;
+        lock (_sync)
+        {
+            _closing = true;
+            Monitor.PulseAll(_sync);
+            if (_handle == 0 || _freer != 0)
+            {
+                return;
+            }
+            handle = _handle;
+            _held++;
+        }
+        try
+        {
+            // Not under the lock: a log sink may use the pool.
+            tell(handle);
+        }
+        finally
+        {
+            Release();
+        }
+    }
+
+    /// <summary>
     /// Refuses new calls, waits for those under way and frees the handle. <paramref name="closeLent"/>
     /// closes what the handle has lent, which is waited for too. From a function that freeing it calls (the
     /// Dispose of a transport), it does nothing: it is being closed.

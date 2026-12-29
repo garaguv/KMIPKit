@@ -89,6 +89,10 @@ static Item[] FetchAll(ClientOptions options, IReadOnlyList<string> keys)
   making, then the pool. Using such a client afterwards throws
   `ObjectDisposedException`; disposing it does nothing. A `pool.Get()` that
   waits in another thread throws `ObjectDisposedException` too.
+- `pool.CloseNow()`, from 1.6.0 on, closes it without waiting: the calls under
+  way end as they would, and what the pool has is freed then, on the thread
+  pool. Every other call of the pool and of its clients throws
+  `ObjectDisposedException`. A `Dispose()` after it waits.
 
 ## Without blocking: the asynchronous pool
 
@@ -165,6 +169,12 @@ static async Task<Id> CreateAndDestroyAsync(AsyncPool pool, CreateRequest reques
   in-flight operations to finish, closes every connection, and stops the native
   worker thread. Use `await using` (`DisposeAsync()`) in async methods so
   shutdown does not block the caller's thread.
+- **Closing without waiting (`CloseNow`).** From 1.6.0 on, and from any
+  function. The requests under way end as they would; those that wait for a
+  connection fail with `ErrorKind.Configuration` and are not sent; those sent
+  later fault with `ObjectDisposedException`.
+- **Ending an opening.** Cancelling the token of `OpenAsync` ends the opening of
+  the first connection too, from 1.6.0 on, and the task is cancelled.
 - **Avoiding deadlocks on the pool thread.** `AsyncPool.Dispose()` and
   `DisposeAsync()` throw `InvalidOperationException` if called from a function
   that an `AsyncPool` calls, this or another: its trace, its request hook (also
@@ -262,8 +272,8 @@ await using var pool = AsyncPool.Over(
 - If that is a `KmipException` with `ErrorKind.Configuration`, it says that
   nothing was sent: the request fails with that kind, `NothingWasSent` is true,
   and the transport stays for the next one.
-- An exchange that is not answered in 120 seconds, or in the
-  `WithExchangeTimeout` of its `Call`, fails with `ErrorKind.Timeout`. An answer
+- An exchange that is not answered in the time that `ExchangeTimeout` of the transport (from 1.6.0 on; null: 120 seconds; negative: no limit)
+  says, or in the `WithExchangeTimeout` of its `Call`, fails with `ErrorKind.Timeout`. An answer
   that comes later is dropped. A transport that passes the limit of a call on
   implements `LimitNextExchange(timeout)`, which is called before
   `ExchangeAsync`.

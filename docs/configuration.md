@@ -66,7 +66,12 @@ for one slow operation. A transport of the program's own limits one exchange
 only if it can (`limit_next_exchange`, with the case of each language): over
 another, a call that asks for it fails before it is sent. An asynchronous
 transport needs nothing: the client ends an exchange over it after the time of
-the call, or after 120 seconds.
+the call, or after the time that the transport says, 120 seconds unless told otherwise:
+`AsyncTransport::exchange_timeout` in Rust and, from 1.6.0 on, `exchange_timeout_ms` of
+`kmip_async_transport` in C, `AsyncTransport.exchangeTimeout` in Java,
+`IAsyncTransport.ExchangeTimeout` in C#, `AsyncTransport::exchange_timeout` in C++,
+`exchange_timeout_ms` of the transport in Python, its `ExchangeTimeout` in Go and its
+`exchangeTimeoutMs` in Node.js.
 
 In Rust the three timeouts are also settings of `TlsConfig`, for a
 transport used on its own; which one counts on a builder is in

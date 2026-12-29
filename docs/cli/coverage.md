@@ -184,13 +184,18 @@ that is not in these pages, is an error.
 | The version an asynchronous pool speaks | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | A pool of size zero is refused | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | Closing a pool closes the clients it lent, each after its call | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
+| Closing a pool without waiting, or waiting, for the calls under way | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
+| Opening an asynchronous pool without holding the thread, and ending it | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | The attempts of a retry, without a wait between them | `--retry`, as `5,0` |
 | Cancelling a request that is under way | Ctrl-C ends any command; what the server did is not undone |
 | What was cancelled says whether it had been sent | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
+| Whether a cancelled call was sent, in the trace | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | One client of an asynchronous pool kept for several calls | Not for a command line: one command makes one call at a time; pools and futures are for a program that makes many |
 | A transport of the program's own, synchronous or asynchronous, for TTLV | Not for a command line: it is code of the program |
 | The same, also with JSON or XML, its TLS details, a time limit for each call and requests of the server | Not for a command line: it is code of the program |
 | A transport of the program that says that nothing was sent, and is kept | Not for a command line: it is code of the program |
+| The kind of error of a transport of the program: out of time, of TLS, of HTTP, or an answer that is not KMIP | Not for a command line: it is code of the program |
+| The time of an exchange of an asynchronous transport of the program, if its call does not say | Not for a command line: it is code of the program |
 | The size of the TTLV message that starts with a header, for a transport over a stream | Not for a command line: it is code of the program |
 
 ## Servers that differ from the standard
@@ -217,6 +222,7 @@ that is not in these pages, is an error.
 | The encoding of each request of a listener over HTTPS, and one that cannot be read given to the program | `kmipkit listen` |
 | Accepting a connection apart from its TLS handshake; the whole address of the listener | Not for a command line: it is for a program that has many connections and their threads |
 | Reading what comes before the TLS handshake, for the header of a balancer | Not for a command line: it is for a server behind a balancer, which lives |
+| The socket of a connection that came in, before its TLS handshake | Not for a command line: it is for a program that sets an option of the socket |
 | A client that comes back to a listener and offers it a TLS session, let in by a whole handshake | Not for a command line: it is what a listener that lives does by itself |
 | The names of the servers a listener lets in, whoever signed their certificates | `kmipkit listen` with `--server-name`, one name |
 | The revocation lists of a listener, from a file read again for each connection and from memory | `kmipkit listen` with `--crl-file`; from memory is for a program |

@@ -46,7 +46,7 @@ returns, with `report.stopped` true and no profile.
 
 | Field of `ProbeOptions` | What it is | If not set |
 |---|---|---|
-| `connection` | The host, TLS, the waiting, `max_message_size`, `max_depth`, the credentials, and in `versions` the versions to measure. | `host` is required. |
+| `connection` | The host, TLS, the waiting, `max_message_size`, `max_depth`, the credentials, `connection` (`ConnectionMode::PerRequest`, from 1.6.0 on, for a server that closes the connection after its answer), and in `versions` the versions to measure. | `host` is required. |
 | `tls_port`, `https_port` | The ports of KMIP over TLS and over HTTPS. | 5696 both |
 | `transports` | Which of `ProbeTransport` to measure. One in TTLV says more: JSON and XML are compared with it ([without it](../probe.md#without-ttlv)). | The four. |
 | `vendor` | The [vendor tables](../vendors.md) of the product, `"cosmian"`. | None. |

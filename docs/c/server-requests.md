@@ -394,6 +394,7 @@ In the four times a 0 is one not given: its default. A negative one is no limit.
 | `kmip_listener_incoming` | The first half of `kmip_listener_accept`: waits for a server to connect and gives a `kmip_incoming`, before the TLS handshake. From 1.4.0 on. |
 | `kmip_incoming_peer` | The address that server connected from, to free with `kmip_string_free`. |
 | `kmip_incoming_read_exactly` | The next bytes of what comes before the TLS handshake, as many as asked for ([behind a balancer](#behind-a-balancer)). From 1.5.0 on. |
+| `kmip_incoming_socket` | The number of its socket (a file descriptor or, on Windows, a `SOCKET`), for `setsockopt` of what the listener has no setting for. The socket stays the library's: it is not closed, read nor written, nor used after the handshake. From 1.6.0 on. |
 | `kmip_incoming_handshake` | The second half: makes the handshake and gives the connection. It takes the `kmip_incoming`, also when it fails. It can run in another thread. |
 | `kmip_incoming_free` | Closes the connection of a server whose handshake was not made. |
 | `kmip_connection_peer` | The address of the server that connected, to free with `kmip_string_free`. Any thread may ask, also while the connection serves (from 1.3.0 on). |
@@ -689,8 +690,8 @@ since 1970 (null: now), and the largest size and the deepest nesting of the
 request (0: 16 MiB and 64 levels). A request over them is answered with
 *Invalid Message*.
 The request may have 262,144 items, or one for each 64 bytes of
-`max_message_size` if that is more, which this call does not change. From
-1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of
+`max_message_size` if that is more. `kmip_respond_within`, from 1.6.0 on, takes
+the most items too, in `max_message_items` (0: those). From 1.6.0 on the answer has at most the bytes that the *Maximum Response Size* of
 the request says, and at most `max_message_size`, or 64 KiB if that is more:
 what does not fit is refused with *Response Too Large*.
 

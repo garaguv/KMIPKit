@@ -71,7 +71,7 @@ await traced.close();
 | `EventKind.RECONNECTING` | The connection is opened again | `host`, `port` |
 | `EventKind.RETRYING` | A request is sent again, or connecting is tried again | `attempt`, `attempts`, `error` |
 | `EventKind.FAILED` | A call failed | `error`, `hint` |
-| `EventKind.CALL` | A call ended, well or not: what [metrics](telemetry.md) are made of | `operation`, `durationUs`, `errorKind`, `resultReason` |
+| `EventKind.CALL` | A call ended, well or not: what [metrics](telemetry.md) are made of | `operation`, `durationUs`, `errorKind`, `resultReason`; `nothingWasSent` (from 1.6.0 on), of a call that was cancelled, whether it is certain that nothing of it was sent |
 | `EventKind.POOL_WAITED` | A call waited for a connection of a pool | `durationUs` |
 
 `event.text` is all of it as text.

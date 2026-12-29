@@ -198,6 +198,9 @@ public final class Client implements Operations, Shortcuts, AutoCloseable {
     }
 
     MemorySegment pointer() {
+        if (pool != null && pool.isClosed()) {
+            throw new IllegalStateException("the client is closed: its pool was");
+        }
         return handle.get("client");
     }
 

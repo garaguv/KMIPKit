@@ -5,7 +5,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using KmipKit.Spec;
 using KmipKit.Types;
@@ -578,6 +581,52 @@ public sealed class CommonCasesTest
     }
 
     [Fact]
+    public async Task CommonTransportThatSaysItsError()
+    {
+        foreach (string[] row in Rows("transport_that_says_its_error"))
+        {
+            var kind = Enum.Parse<ErrorKind>(row[0].Replace("_", "", StringComparison.Ordinal), ignoreCase: true);
+            byte[] Gone(byte[] request) => throw new KmipException(kind, "the tunnel is gone");
+            (Client client, _) = Connected(Gone);
+            using (client)
+            {
+                KmipException failed = Fails(kind, () => client.DiscoverVersions(new DiscoverVersionsRequest()));
+                Assert.Contains("the tunnel is gone", failed.Message + failed.Detail);
+            }
+            await using AsyncPool pool = AsyncPool.Over(new InMemory(Gone), KmipVersion.V2_1);
+            KmipException failedToo = await Assert.ThrowsAnyAsync<KmipException>(
+                () => pool.SendAsync(new DiscoverVersionsRequest()));
+            Assert.Equal(kind, failedToo.Kind);
+            Assert.Contains("the tunnel is gone", failedToo.Message + failedToo.Detail);
+        }
+    }
+
+    [Fact]
+    public void CommonRespondToSoManyItems()
+    {
+        foreach (string[] row in Rows("respond_to_so_many_items"))
+        {
+            foreach (nuint most in (nuint[])[2, 0])
+            {
+                Reply answer = Kmip.Respond(new Handler(), Unhex(row[0]), null, 0, 0, most);
+                string text = Item.Decode(Encoding.Ttlv, answer.Bytes).ToString();
+                Assert.Equal(most == 2, text.Contains("item limit", StringComparison.Ordinal));
+                Assert.Equal(most == 2, text.Contains("OperationFailed", StringComparison.Ordinal));
+            }
+        }
+    }
+
+    [Fact]
+    public void CommonProbeWithAConnectionForEachRequest()
+    {
+        ClientOptions connection = new ClientOptions("127.0.0.1").WithConnection(ConnectionMode.PerRequest);
+        ProbeOptions options = new ProbeOptions().WithConnection(connection).WithTlsPort(1).WithHttpsPort(1);
+        Assert.Equal(ProbeExit.Failed, Probe.Run(options).Exit);
+        connection.WithMaskNames(MaskNames.Number);
+        Assert.Contains("mask_names", Fails(ErrorKind.InvalidArgument, () => Probe.Run(options)).Message);
+    }
+
+    [Fact]
     public void CommonRetryWithoutAWait()
     {
         int retries = 0;
@@ -813,6 +862,159 @@ public sealed class CommonCasesTest
             Assert.Equal(KmipVersion.V2_0, pool.Version);
         }
         Assert.Empty(transport.Sent);
+    }
+
+    [Fact]
+    public void CommonShortcutOfEachOperation()
+    {
+        foreach (string[] row in Rows("shortcut_of_each_operation"))
+        {
+            Item payload = Item.Decode(Encoding.Ttlv, Unhex(row[1]));
+            (Client client, List<Item> sent) = Connected(version: KmipVersion.V3_0);
+            using (client)
+            {
+                Action send = row[0] switch
+                {
+                    "hash" => () => client.Hash(payload.Child(Tag.CryptographicParameters)!, "abc"u8.ToArray()).Send(),
+                    "check" => () => client.Check("k").Send(),
+                    "encapsulate" => () => client.Encapsulate("k").Send(),
+                    "derive_key" => () => client.DeriveKey(
+                        ObjectType.SecretData, "k", DerivationMethod.Hmac,
+                        payload.Child(Tag.DerivationParameters)!).Send(),
+                    "import" => () => client.Import("k", payload.Child(Tag.Certificate)!).Send(),
+                    "put" => () => client.Put("k", payload.Child(Tag.Certificate)!).Send(),
+                    "create_split_key" => () => client.CreateSplitKey(3, 2, SplitKeyMethod.Xor).Send(),
+                    "query" => () => client.Query([QueryFunction.QueryOperations]).Send(),
+                    "adjust_attribute" => () => client.AdjustAttribute(
+                        "k", Tag.UsageLimitsCount, AdjustmentType.Increment).Send(),
+                    "interop" => () => client.Interop(InteropFunction.Begin, "m1").Send(),
+                    "get_usage_allocation" => () => client.GetUsageAllocation("k", 5).Send(),
+                    "ping" => () => client.Ping().Send(),
+                    _ => throw new InvalidOperationException(row[0]),
+                };
+                // What is sent is what matters: some have no answer here.
+                KmipException? refused = Record.Exception(send) as KmipException;
+                Assert.True(refused is null or KmipServerException, refused?.Message);
+            }
+            Item written = Assert.Single(sent).Child(Tag.BatchItem)!.Child(Tag.RequestPayload)!;
+            Assert.Equal(Unhex(row[1]), written.Encode(Encoding.Ttlv));
+        }
+    }
+
+    /// <summary>A transport of the program that answers when it is told to.</summary>
+    private sealed class Told(TimeSpan? limit = null) : IAsyncTransport
+    {
+        internal SemaphoreSlim Asked { get; } = new(0);
+
+        internal TaskCompletionSource Answers { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public TimeSpan? ExchangeTimeout => limit;
+
+        public async Task<byte[]> ExchangeAsync(byte[] request)
+        {
+            byte[] answer = InMemory.Respond(request);
+            Asked.Release();
+            await Answers.Task;
+            return answer;
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CommonAsyncPoolClosedAtOnce(bool waits)
+    {
+        var told = new Told();
+        AsyncPool pool = AsyncPool.Over(told, KmipVersion.V2_1);
+        Task first = pool.SendAsync(new DiscoverVersionsRequest());
+        await told.Asked.WaitAsync();
+        Task second = pool.SendAsync(new DiscoverVersionsRequest());
+        Task closed = Task.CompletedTask;
+        if (waits)
+        {
+            closed = pool.DisposeAsync().AsTask();
+            Assert.True(SpinWait.SpinUntil(() => pool.IsClosed, TimeSpan.FromSeconds(30)));
+        }
+        else
+        {
+            pool.CloseNow();
+            Assert.True(pool.IsClosed);
+            KmipException refused = await Assert.ThrowsAnyAsync<KmipException>(() => second);
+            Assert.True(refused.Kind == ErrorKind.Configuration && refused.NothingWasSent);
+        }
+        await Assert.ThrowsAsync<ObjectDisposedException>(() => pool.SendAsync(new DiscoverVersionsRequest()));
+        await Task.Delay(50);
+        Assert.False(first.IsCompleted);
+        Assert.Equal(!waits, closed.IsCompleted);
+        told.Answers.SetResult();
+        await first;
+        if (waits)
+        {
+            await second;
+        }
+        await closed;
+        await pool.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task CommonAsyncPoolOpeningThatIsEnded()
+    {
+        using var silent = new TcpListener(IPAddress.Loopback, 0);
+        silent.Start();
+        TimeSpan minute = TimeSpan.FromMinutes(1);
+        ClientOptions options = new ClientOptions("127.0.0.1").WithPort(((IPEndPoint)silent.LocalEndpoint).Port)
+            .WithTimeout(minute).WithConnectTimeout(minute);
+        using var ending = new CancellationTokenSource(200);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => AsyncPool.OpenAsync(options, 1, ending.Token));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(20));
+    }
+
+    [Fact]
+    public async Task CommonAsyncTransportWithATimeOfItsOwn()
+    {
+        var told = new Told(TimeSpan.FromMilliseconds(50));
+        await using AsyncPool pool = AsyncPool.Over(told, KmipVersion.V2_1);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        KmipException failed = await Assert.ThrowsAnyAsync<KmipException>(
+            () => pool.SendAsync(new DiscoverVersionsRequest()));
+        Assert.Equal(ErrorKind.Timeout, failed.Kind);
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(20));
+        told.Answers.SetResult();
+    }
+
+    [Fact]
+    public async Task CommonTraceOfACancelledCall()
+    {
+        var told = new Told();
+        var unsent = new List<bool>();
+        await using (AsyncPool pool = AsyncPool.Over(told, KmipVersion.V2_1))
+        {
+            pool.SetTrace(each =>
+            {
+                if (each.Kind == EventKind.Call)
+                {
+                    Assert.Equal(ErrorKind.Cancelled, each.ErrorKind);
+                    unsent.Add(each.NothingWasSent);
+                }
+            });
+            using var inHook = new CancellationTokenSource();
+            pool.SetRequestHook(_ =>
+            {
+                inHook.Cancel();
+                return Verdict.Send();
+            });
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(
+                () => pool.SendAsync(new DiscoverVersionsRequest(), inHook.Token));
+            pool.SetRequestHook(null);
+            using var underWay = new CancellationTokenSource();
+            Task request = pool.SendAsync(new DiscoverVersionsRequest(), underWay.Token);
+            await told.Asked.WaitAsync();
+            await underWay.CancelAsync();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => request);
+            told.Answers.SetResult();
+        }
+        Assert.Equal([true, false], unsent);
     }
 
     // The envelope.

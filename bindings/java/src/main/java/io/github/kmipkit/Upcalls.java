@@ -282,6 +282,11 @@ final class Upcalls {
         return failure instanceof KmipException error && error.kind() == ErrorKind.CONFIGURATION;
     }
 
+    /** The kind of failure that what a transport threw says. */
+    private static ErrorKind kindOf(Throwable failure) {
+        return failure instanceof KmipException error ? error.kind() : ErrorKind.CONNECTION;
+    }
+
     /** A transport of the caller ({@link Transport}). */
     static final class Transports {
         static final MemorySegment EXCHANGE =
@@ -368,13 +373,14 @@ final class Upcalls {
         }
 
         private static void fail(MemorySegment reply, Throwable failure) {
-            String reason = failure.getMessage() != null ? failure.getMessage() : failure.toString();
-            if (sentNothing(failure)) {
-                try (Marshal marshal = new Marshal()) {
-                    Native.kmip_reply_fail_unsent(reply, marshal.cText(reason));
+            try (Marshal marshal = new Marshal()) {
+                MemorySegment reason = marshal.cText(
+                    failure.getMessage() != null ? failure.getMessage() : failure.toString());
+                if (sentNothing(failure)) {
+                    Native.kmip_reply_fail_unsent(reply, reason);
+                } else {
+                    Native.kmip_reply_fail_with(reply, kindOf(failure).number(), reason);
                 }
-            } else {
-                fail(reply, reason);
             }
         }
 
@@ -477,19 +483,19 @@ final class Upcalls {
             if (failure != null) {
                 Throwable cause = failure instanceof java.util.concurrent.CompletionException
                     && failure.getCause() != null ? failure.getCause() : failure;
-                give(null, sentNothing(cause),
+                give(null, cause,
                     () -> cause.getMessage() != null ? cause.getMessage() : cause.toString());
             } else {
-                give(response, false, () -> "the stage of AsyncTransport.exchange gave null: it gives the response "
+                give(response, null, () -> "the stage of AsyncTransport.exchange gave null: it gives the response "
                     + "message, or fails to say there is none");
             }
         }
 
         void fail(String reason) {
-            give(null, false, () -> reason);
+            give(null, null, () -> reason);
         }
 
-        private void give(byte[] response, boolean unsent, Supplier<String> reason) {
+        private void give(byte[] response, Throwable failure, Supplier<String> reason) {
             MemorySegment waiting = reply.getAndSet(null);
             if (waiting == null) {
                 return;
@@ -503,10 +509,10 @@ final class Upcalls {
                 } else {
                     MemorySegment text = marshal.cText(reason.get());
                     given = true;
-                    if (unsent) {
+                    if (sentNothing(failure)) {
                         Native.kmip_async_reply_fail_unsent(waiting, text);
                     } else {
-                        Native.kmip_async_reply_fail(waiting, text);
+                        Native.kmip_async_reply_fail_with(waiting, kindOf(failure).number(), text);
                     }
                 }
             } finally {

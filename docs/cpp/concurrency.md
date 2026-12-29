@@ -31,7 +31,10 @@ how many are lent with `pool.in_use()` (from 1.2.0 on) and whether the pool is
 open with `pool.is_open()` (from 1.3.0 on),
 and close the pool early with `pool.close()`: it waits for the calls in
 progress, and closes the clients still borrowed; `size`, `idle` and `in_use` are
-0 from then on. `pool_wait` is how long
+0 from then on. `pool.close_now()`, from 1.6.0 on, does not wait: the calls in
+progress end as they would, and what the pool has is freed then, on a thread of its
+own; every other call of the pool and of its clients throws `ClosedError`.
+`pool_wait` is how long
 `get()` waits for a free connection; with zero, and with `try_get()`, it does
 not wait.
 
@@ -151,6 +154,21 @@ void renew_ticket(
 - `{}` takes the trace or the request hook away.
 - Once `close()` has begun, they throw `ClosedError`, as on a closed pool.
 
+### Opening and closing it without waiting
+
+From 1.6.0 on.
+
+`AsyncPool::open_async(options, size, stop)` gives a `std::future` of the pool,
+which is opened on a thread of its own. A `std::stop_token` ends the opening,
+with a `CancelledError`; `AsyncPool::open` takes one too.
+
+`pool.close()` waits for every request given, and so does the destructor.
+`pool.close_now()` does not, nor the destructor after it. The requests under way
+end as they would; those that wait for a connection fail with a
+`ConfigurationError` and are not sent; those sent later fail with a
+`ClosedError`. It may be called from anywhere, a function that the pool calls
+included.
+
 ### The asynchronous pool over a transport of your own
 
 `AsyncPool::over(transport, version)` is
@@ -194,8 +212,8 @@ auto pool = kmipkit::AsyncPool::over(std::make_unique<Tunnel>(
   `ErrorKind::Configuration`, says that nothing was sent: the request fails with
   a `ConfigurationError`, its `nothing_was_sent()` is true, and the transport
   stays for the next one.
-- An exchange that is not answered in 120 seconds, or in the `exchange_timeout`
-  of its `CallOptions`, fails with a `TimeoutError`. An answer that comes later,
+- An exchange that is not answered in the time that `exchange_timeout()` of the transport (from 1.6.0 on; 0: 120 seconds; negative: no limit)
+  says, or in the `exchange_timeout` of its `CallOptions`, fails with a `TimeoutError`. An answer that comes later,
   even after the pool was closed, is dropped. With no limit (a negative one), an
   answer that never comes holds up `pool.close()` for ever. A transport that
   passes the limit of a call on overrides `limit_next_exchange(timeout)`, which

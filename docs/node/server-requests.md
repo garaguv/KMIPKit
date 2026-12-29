@@ -122,6 +122,12 @@ for (;;) {
   function has ended.
   `listener.closed` and `connection.closed` say whether `close` was called.
 
+`incoming.socket`, from 1.6.0 on, is the number of its socket (a file descriptor
+or, on Windows, a `SOCKET`), for an option that the listener has no setting for.
+It is for a native module: Node.js sets no option of a socket it did not open.
+The socket stays the library's: it is not closed, read nor written, nor used
+after the handshake.
+
 ## Behind a balancer
 
 A balancer that passes the TLS on can say who connected, in a header that it
@@ -288,8 +294,8 @@ response in seconds since 1970 (not given: now), and `maxMessageSize` and
 `maxDepth`, the limits the request is read with (not given: 16 MiB and 64
 levels). A request over them is answered with *Invalid Message*.
 The request may have 262,144 items, or one for each 64 bytes of
-`maxMessageSize` if that is more, which this call does not change. From 1.6.0
-on the answer has at most the bytes that the *Maximum Response Size* of the
+`maxMessageSize` if that is more. `maxMessageItems`, from 1.6.0 on, sets it. From 1.6.0 on the
+answer has at most the bytes that the *Maximum Response Size* of the
 request says, and at most `maxMessageSize`, or 64 KiB if that is more: what
 does not fit is refused with *Response Too Large*.
 

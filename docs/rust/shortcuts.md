@@ -23,8 +23,9 @@ written in C, Java, C#, C++, Python, Go and Node.js, in
 
 The Rust client has a call for each of the 64 operations a client sends.
 The bindings have the 24 starts below, the ones programs write most
-(marked "all"); for the other operations, and for any field a shortcut does
-not cover, they use the request form, which has everything. Every call,
+(marked "all"), with their refinements. Java, C#, C++ and Go have the other calls
+too, from 1.6.0 on, with the same arguments; in Python and Node.js the method of
+each operation takes every field. Every call,
 with the arguments it always needs, is in [operations](operations.md), and
 in the rustdoc of `kmipkit::Client`.
 
